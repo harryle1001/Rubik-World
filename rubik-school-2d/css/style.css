@@ -885,3 +885,194 @@ body.v44fs #mSudoku .sdkpad button{min-height:0!important;height:100%}
 body.v44fs #mSudoku .sdkpad{max-height:none!important;flex:0 0 auto!important;grid-auto-rows:auto!important}
 body.v44fs #mSudoku .sdkpad button{height:clamp(54px, calc((100dvh - 100vw - 250px)/2), 112px)!important;font-size:26px!important}
 @media (orientation:landscape){body.v44fs #mSudoku .sdkpad button{height:clamp(44px, 9dvh, 70px)!important}}
+/* ===== v45 shop ===== */
+/* golden ratio: picture 1.618 : 1, picture : info = φ : 1, spacing 5 / 8 / 13 / 21 (Fibonacci) */
+#mShop .mbox{font-family:"Nunito",system-ui,sans-serif}
+#mShop .cstatus{font:800 17px/1.3 "Nunito",sans-serif;color:#ffd23f}
+#mShop #shopTabs{flex-shrink:0;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#mShop #shopTabs button{flex:0 0 auto;font:700 16px/1.2 "Nunito",sans-serif;min-height:44px;padding:5px 13px;border-radius:13px;gap:5px;box-shadow:none}
+#mShop #shopTabs .v45ti{font-size:18px;line-height:1}
+#mShop .legend{font:700 16px/1.4 "Nunito",sans-serif;color:#c3c9de}
+.shopgrid.v45grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:13px}
+.scard.v45c{container-type:inline-size;padding:0;gap:0;border-radius:13px;overflow:hidden;background:linear-gradient(180deg,#1b2348,#121835);border:2px solid rgba(255,255,255,.13);box-shadow:0 5px 13px rgba(0,0,0,.35)}
+.scard.v45c:hover{border-color:rgba(255,210,63,.7)}
+.v45c .v45fig{position:relative;height:calc(100cqw / 1.618);background:#0f142e;overflow:hidden}
+.v45c .v45fig canvas{display:block;width:100%;height:100%;aspect-ratio:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+.v45badge{position:absolute;left:8px;top:8px;font:800 16px/1 "Nunito",sans-serif;color:#0b1020;background:#e8ecf6;border-radius:999px;padding:4px 8px}
+.v45badge.on{background:#2fbf71;color:#06240f}.v45badge.have{background:#ffd23f;color:#2a1f00}.v45badge.lk{background:rgba(11,16,32,.85);color:#f7f5ef;border:1px solid rgba(255,255,255,.25)}
+.v45c .v45info{display:flex;flex-direction:column;gap:5px;padding:8px 13px 5px;min-height:calc(100cqw / 2.618);flex:1}
+.v45c .sname{font:800 18px/1.25 "Nunito",sans-serif;color:#f7f5ef;letter-spacing:0}
+.v45c .sdesc{font:700 16px/1.35 "Nunito",sans-serif;color:#c3c9de;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;flex:0 0 auto}
+.v45c .sdesc.open{-webkit-line-clamp:unset;display:block}
+.v45stat{display:flex;align-items:center;gap:8px;font:800 16px/1 "Nunito",sans-serif;color:#ffd23f;margin-top:auto;padding-top:3px}
+.v45stat .v45bar{flex:1;height:8px;border-radius:5px;background:rgba(255,255,255,.13);overflow:hidden}
+.v45stat .v45bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ffd23f,#ff8a2b)}
+.v45c .v16col{font:700 16px/1.2 "Nunito",sans-serif;color:#c3c9de;padding:3px 13px 0}
+.v45c .v16col input{width:44px;height:30px;border-radius:8px}
+.v45c > button{margin:8px 13px 13px;min-height:44px;font:800 17px/1.2 "Nunito",sans-serif;border-radius:11px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.scard.v45c.eq{border-color:#2fbf71;box-shadow:0 0 0 1px #2fbf71 inset,0 5px 13px rgba(0,0,0,.35)}
+.scard.v45c.lock{opacity:1}
+.v45c.lock .v45fig canvas{filter:grayscale(.75) brightness(.7)}
+.v45c.lock > button:disabled{opacity:1;color:#c3c9de;background:rgba(255,255,255,.06)}
+
+/* ===== v45 farm ===== */
+#v45Act{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 32px);pointer-events:none}
+#v45Act[hidden]{display:none}
+#v45Act .v45b{pointer-events:auto;width:auto;aspect-ratio:auto;flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:50px;padding:10px 16px;border-radius:16px;border:2px solid rgba(255,255,255,.85);background:#2f7d4a;color:#fff;font:700 17px/1 Nunito,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer;touch-action:manipulation;animation:v45pop .25s ease-out}
+#v45Act .v45b .ic{font-size:22px}
+#v45Act .v45b.v45ride{background:#3d6bd6}
+#v45Act .v45b.v45help{background:#d6457a}
+#v45Act .v45b.v45down{background:#5b4636}
+#v45Act .v45b:active{transform:scale(.95)}
+@keyframes v45pop{from{transform:translateY(8px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.prof .v45heart{color:#ff8fab;font:800 15px/1 Nunito,sans-serif;white-space:nowrap}
+body.v32phone #stage .prof .v45heart{font-size:16px}
+.v45shopnote{grid-column:1/-1;margin:0 0 6px;font:700 16px/1.4 Nunito,sans-serif;color:#ffd7e1}
+.scard.v45card button.primary{background:#d6457a;border-color:#ff8fab}
+@media (orientation:landscape) and (max-height:500px){#v45Act{bottom:calc(14px + env(safe-area-inset-bottom))}#v45Act .v45b{min-height:46px;padding:8px 14px}}
+/* ===== v45 pond ===== */
+#v45pQ{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:16px;background:rgba(10,20,30,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#v45pQ[hidden]{display:none}
+#v45pQ .v45pcard{position:relative;width:min(420px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#fffaf0;color:#1b2a33;border-radius:22px;padding:22px 20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35);font:700 16px/1.45 Nunito,'Be Vietnam Pro',system-ui,sans-serif;text-align:center}
+#v45pQ canvas{width:84px;height:56px;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+#v45pQ h3{margin:10px 0 2px;font:900 22px Nunito,system-ui,sans-serif}
+#v45pQ .v45pcap{margin:0 0 10px;color:#4a6470}
+#v45pQ .v45pq{margin:6px 0 12px;font-size:18px}
+#v45pQ .v45popts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#v45pQ .v45popts button{min-height:52px;padding:8px 10px;border:2px solid #d7e3e8;border-radius:14px;background:#fff;color:#1b2a33;font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}
+#v45pQ .v45popts button.ok{background:#dff5e3;border-color:#2fbf71}
+#v45pQ .v45popts button.no{background:#fde4e4;border-color:#ef4b4b}
+#v45pQ .v45pfact{margin:12px 0 0;color:#2e4b3a;min-height:1em}
+#v45pQ .v45px{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:50%;background:#eef3f5;color:#1b2a33;font:900 18px Nunito,sans-serif;cursor:pointer}
+
+/* ===== v45 sports ===== */
+/* ski, football, tanks fill the whole screen in both orientations: no "rotate your phone" hint */
+body.v45arc #v44Rot{display:none!important}
+body.v45arc #mArcade #arcCv{touch-action:none}
+/* ===== v45 rubik chess ===== */
+/* golden split: cube 1.618 : controls 1 (landscape); one column on portrait phones */
+body.v44fs #mRubik .rubikwrap,body.v44fs #mLab .arcwrap{display:grid!important;grid-template-columns:minmax(0,1.618fr) minmax(0,1fr);gap:14px;align-items:start}
+body.v44fs #mRubik .rside,body.v44fs #mLab .arcside{min-width:0;max-height:calc(100dvh - 120px);overflow:auto}
+.v45col{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;width:100%}
+.v45stage{position:relative;width:min(100%, calc(100dvh - 250px));aspect-ratio:1}
+.v45stage #rubikCv{width:100%!important;max-width:none!important;height:100%;display:block}
+.v45ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+body.v44fs #mLab .arcmain{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+body.v44fs #mLab #labCv{width:min(100%, calc((100dvh - 270px)*560/520))!important;max-width:none!important;height:auto}
+.v45sol{width:100%;max-width:640px;font:700 16px/1.35 Nunito,system-ui,sans-serif;color:#F7F5EF}
+.v45bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.v45b{min-width:48px;min-height:44px;border-radius:12px;font:800 18px Nunito,system-ui,sans-serif;background:#1d2a5c;color:#fff;border:1px solid rgba(232,194,122,.45)}
+.v45b.v45go{background:#2fbf71;color:#0b1020;padding:0 16px}
+.v45b.v45play{background:#ffd23f;color:#1a1206}
+.v45ctl{display:inline-flex;gap:8px}
+.v45ctl[hidden],.v45b[hidden],.v45plan[hidden]{display:none!important}
+.v45cnt{font-weight:800;color:#ffe9a8;margin-left:4px}
+.v45say{margin:6px 0 0;min-height:1.35em;color:#dfe6ff}
+.v45hist,.v45plan{margin-top:6px;display:flex;align-items:center;gap:8px}
+.v45hist>b,.v45plan>b{flex:0 0 auto;font-size:14px;color:#e8c27a}
+.v45mv{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:2px 0;flex:1 1 auto;min-height:32px;align-items:center}
+.v45mv i{color:#9aa6cf;font-style:normal;font-size:14px}
+.v45m{flex:0 0 auto;min-width:30px;padding:3px 7px;border-radius:8px;background:#26315e;color:#fff;font:800 15px Nunito,system-ui,sans-serif;text-align:center}
+.v45m.scr{background:#1a2142;color:#8d97bf}
+.v45m.sol{background:#1f5a3c;color:#c8ffe0}
+.v45m.done{background:#1f5a3c;color:#c8ffe0;opacity:.7}
+.v45m.now{background:#ffd23f;color:#1a1206;outline:2px solid #fff}
+@media (orientation:portrait){
+  body.v44fs #mRubik .rubikwrap,body.v44fs #mLab .arcwrap{grid-template-columns:1fr}
+  body.v44fs #mRubik .rside,body.v44fs #mLab .arcside{max-height:none;overflow:visible}
+  .v45stage{width:min(100%, calc(100dvh - 430px))}
+  body.v44fs #mLab #labCv{width:min(100%, calc((100dvh - 460px)*560/520))!important}
+  body.v44fs #mRubik .mbox,body.v44fs #mLab .mbox{overflow-y:auto}
+}
+@media (orientation:landscape) and (max-height:520px){.v45stage{width:min(100%, calc(100dvh - 175px))}body.v44fs #mLab #labCv{width:min(100%, calc((100dvh - 190px)*560/520))!important}.v45say{font-size:15px}}
+/* chess window: board fits the screen (board 1.618 : side panel 1) */
+body.v44fs #mChess .chesswrap{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+body.v44fs #mChess .cboardwrap{width:min(calc(100vw*.618), calc(100dvh - 80px));max-width:none!important;flex:none}
+@media (orientation:portrait){body.v44fs #mChess .chesswrap{grid-template-columns:1fr}body.v44fs #mChess .cboardwrap{width:min(100%, calc(100dvh - 300px))}}
+@media (orientation:landscape) and (max-height:520px){body.v44fs #mChess .cboardwrap{width:calc(100dvh - 66px)}}
+/* ===== v45 online ===== */
+#mArena{--phi:1.618;--a1:#0b1020;--a2:#141b33;--a3:rgba(255,255,255,.07);--al:rgba(255,255,255,.14);--at:#f7f5ef;--am:#b9c0dc;--ay:#ffd43b;padding:0!important;z-index:60;background:var(--a1)}
+#mArena .v45box{width:100%;height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--a1),var(--a2));color:var(--at);font:700 16px/1.35 "Nunito",system-ui,sans-serif}
+#mArena button{font:700 16px/1.2 "Nunito",system-ui,sans-serif;color:var(--at);background:var(--a3);border:1px solid var(--al);border-radius:13px;box-shadow:none;min-height:44px;padding:8px 13px;cursor:pointer;text-transform:none;letter-spacing:0}
+#mArena button:disabled{opacity:.45;cursor:not-allowed}
+#mArena button[aria-pressed="true"]{border-color:var(--ay);background:rgba(255,212,59,.16)}
+#mArena .v45top{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(13px,env(safe-area-inset-right)) 8px max(13px,env(safe-area-inset-left));border-bottom:1px solid var(--al)}
+#mArena .v45top h2{margin:0;font:800 21px "Nunito",sans-serif;flex:0 0 auto}
+#mArena .v45net{flex:1;min-width:0;color:var(--am);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mArena .v45x{width:44px;padding:0;font-size:18px}
+#mArena .v45body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.618fr) minmax(0,1fr);gap:13px;padding:13px max(13px,env(safe-area-inset-right)) max(13px,env(safe-area-inset-bottom)) max(13px,env(safe-area-inset-left))}
+#mArena .v45main,#mArena .v45side{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.03);border:1px solid var(--al);border-radius:21px;padding:13px}
+#mArena h3{margin:0;font:800 19px "Nunito",sans-serif}#mArena h3 small{color:var(--am);font-size:16px;font-weight:700}
+#mArena h4{margin:5px 0 0;font:800 16px "Nunito",sans-serif;color:var(--am)}
+#mArena .v45empty,#mArena .v45tip{margin:0;color:var(--am);font-size:16px}
+#mArena .v45rooms{display:flex;flex-direction:column;gap:8px}
+#mArena .v45room{display:flex;align-items:center;gap:13px;text-align:left;justify-content:flex-start;padding:8px 13px;min-height:60px}
+#mArena .v45room .ic,#mArena .v45game .ic{font-size:26px;line-height:1}
+#mArena .v45room .tx{flex:1;display:flex;flex-direction:column;min-width:0}#mArena .v45room small{color:var(--am);font-size:16px}
+#mArena .v45room .ct{font:800 19px "Nunito",sans-serif;color:var(--ay)}
+#mArena .v45games{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+#mArena .v45game{flex-direction:column;aspect-ratio:1.618/1;gap:3px;padding:8px;text-align:center}
+#mArena .v45game small{color:var(--am);font-size:16px}
+#mArena .v45hero{display:flex;gap:13px;align-items:center}#mArena .v45hero .ic{font-size:42px}#mArena .v45hero p{margin:3px 0 0;color:var(--am)}
+#mArena .v45seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#mArena .v45seg button{font-size:19px}
+#mArena .v45btn{width:100%}#mArena .v45btn.pri{background:var(--ay);color:#1a1400;border-color:var(--ay);font-weight:800}
+#mArena .v45seats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#mArena .v45seat{border:2px solid;border-radius:13px;padding:8px;min-height:44px;display:flex;align-items:center;font-size:16px;overflow:hidden;text-overflow:ellipsis}#mArena .v45seat.bot{border-style:dashed;color:var(--am)}
+#mArena .v45chat{min-height:55px;max-height:110px;overflow-y:auto;background:rgba(0,0,0,.25);border-radius:13px;padding:8px;font-size:16px;display:flex;flex-direction:column;gap:3px}#mArena .v45chat b{color:var(--ay)}
+#mArena .v45quick{display:flex;flex-wrap:wrap;gap:5px}#mArena .v45quick button{min-height:40px;padding:5px 10px;font-size:16px;border-radius:21px}
+#mArena .v45act{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+#mArena .v45stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#mArena .v45cw,#mArena .v45rw{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#mArena .v45cw canvas{width:min(100%,100%);max-height:100%;aspect-ratio:1;height:auto;max-width:100%;border-radius:13px;touch-action:none}
+#mArena .v45rw canvas{height:100%;max-height:100%;max-width:100%;aspect-ratio:360/582;border-radius:13px;touch-action:none}
+#mArena .v45mq{display:flex;flex-direction:column;align-items:center;gap:21px;width:100%;max-width:520px}
+#mArena .v45q{font:900 clamp(42px,9vw,68px) "Nunito",sans-serif;color:var(--ay)}
+#mArena .v45opts{display:grid;grid-template-columns:1fr 1fr;gap:13px;width:100%}#mArena .v45opt{min-height:68px;font-size:30px;font-weight:900}#mArena .v45opt.bad{border-color:#ff6b6b;background:rgba(255,107,107,.2)}
+#mArena .v45srow{position:relative;display:flex;justify-content:space-between;gap:8px;padding:8px 13px 13px;background:var(--a3);border-radius:13px;overflow:hidden}#mArena .v45srow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mArena .v45srow i{position:absolute;left:0;bottom:0;height:5px;background:var(--ay);transition:width .3s}
+#mArena #v45Score{display:flex;flex-direction:column;gap:8px}
+#mArena .v45over{display:flex;flex-direction:column;gap:8px;padding:13px;border-radius:13px;background:rgba(255,212,59,.14);border:1px solid var(--ay)}#mArena .v45over b{font:900 21px "Nunito",sans-serif}#mArena .v45over[hidden]{display:none}
+@media (orientation:portrait),(max-width:700px){
+  #mArena .v45body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.618fr) minmax(0,1fr)}
+  #mArena .v45body.inroom{grid-template-rows:minmax(0,1fr) minmax(0,1.618fr)}
+  #mArena .v45body.play{grid-template-rows:minmax(0,1.618fr) minmax(0,1fr)}
+  #mArena .v45games{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+}
+@media (orientation:landscape) and (max-height:500px){#mArena .v45game{aspect-ratio:auto}#mArena .v45hero .ic{font-size:30px}#mArena .v45body{gap:8px;padding-top:8px}}
+#mArena .v45act{position:sticky;bottom:-13px;margin:0 -13px -13px;padding:8px 13px 13px;background:linear-gradient(180deg,rgba(20,27,51,0),#141b33 21%)}
+/* ===== v47 golden ===== */
+/* scale φ: 8 · 13 · 21 · 34 · 55 (khoảng cách) — 16 · 21 · 26 (chữ, 16×φ = 26) — line-height 1.618 */
+:root{--g1:8px;--g2:13px;--g3:21px;--g4:34px;--g5:55px;--gf:16px;--gf2:21px;--gf3:26px}
+#v44Bar{gap:var(--g2);padding:max(var(--g2),env(safe-area-inset-top)) max(var(--g2),env(safe-area-inset-right)) var(--g2) max(var(--g2),env(safe-area-inset-left))}
+#v44Bar>*{gap:var(--g2)}
+.v44b{width:var(--g5);height:var(--g5);font:900 var(--gf2) Nunito,sans-serif;border-width:2px}
+.v44b.v44mode{font-size:var(--gf3)}
+@media (max-height:500px){.v44b{width:47px;height:47px}#v44Bar>*{gap:var(--g1)}}
+#v44Again{top:61.8%;bottom:auto;transform:translate(-50%,-50%);padding:var(--g2) var(--g4);border-radius:var(--g4);font:900 var(--gf3)/1.2 Nunito,sans-serif;min-height:var(--g5);letter-spacing:.01em}
+#v44Help{top:calc(max(var(--g2),env(safe-area-inset-top)) + var(--g5) + var(--g3));width:min(440px,calc(100vw - 2*var(--g3)));padding:var(--g3);border-radius:var(--g3);font:700 var(--gf)/1.618 Nunito,sans-serif}
+#v44Help b{font-size:var(--gf3);line-height:1.236;margin-bottom:var(--g2)}
+#v44Help .v44tip{font-size:var(--gf);margin-top:var(--g2);padding-top:var(--g2);border-top:1px solid rgba(255,255,255,.12)}
+#v44Rot{display:none!important}
+#v40Coach.v44chat .v40h{padding:var(--g2) var(--g3)}
+#v40Coach.v44chat #v40Name{font-size:var(--gf2)}#v40Coach.v44chat #v40Sub{font-size:var(--gf)}
+#v40Coach.v44chat .v40log{padding:var(--g3);gap:var(--g2)}
+#v40Coach.v44chat .v40m{font-size:var(--gf);line-height:1.5;padding:var(--g2) var(--g3);border-radius:var(--g3)}
+#v40Coach.v44chat .v40form{padding:var(--g2) var(--g3) max(var(--g2),env(safe-area-inset-bottom));gap:var(--g2)}
+#v40Coach.v44chat #v40In{border-radius:var(--gf3);padding:var(--g2) var(--g3);font:700 var(--gf) Nunito,sans-serif;min-height:var(--g5);box-sizing:border-box}
+@media (max-width:899px) and (orientation:portrait){#v40Coach.v44chat{height:61.8dvh}}
+@media (min-width:900px){#v40Coach.v44chat{width:377px}}
+/* cờ các nước: thẻ câu hỏi theo φ */
+#v45pQ .v45pcard{width:min(440px,100%);padding:var(--g4) var(--g3) var(--g3);border-radius:var(--g3);font:700 var(--gf)/1.618 Nunito,'Be Vietnam Pro',system-ui,sans-serif}
+#v45pQ canvas{width:89px;height:55px}
+#v45pQ h3{margin:var(--g2) 0 var(--g1);font:900 var(--gf3)/1.236 Nunito,system-ui,sans-serif}
+#v45pQ .v45pcap{margin:0 0 var(--g2)}
+#v45pQ .v45pq{margin:var(--g2) 0 var(--g3);font-size:var(--gf2);line-height:1.382}
+#v45pQ .v45popts{gap:var(--g2)}
+#v45pQ .v45popts button{min-height:var(--g5);padding:var(--g1) var(--g2);border-radius:var(--g2);font:800 var(--gf)/1.3 Nunito,system-ui,sans-serif}
+#v45pQ .v45pfact{margin:var(--g3) 0 0}
+#v45pQ .v45px{top:var(--g2);right:var(--g2);width:44px;height:44px}
+#v45pQ{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(10,20,30,.62)}
+#v44Again{white-space:nowrap}
+@media (max-width:460px){.v44b{width:47px;height:47px}#v44Bar>*{gap:var(--g1)}#v44Bar{padding-left:max(var(--g1),env(safe-area-inset-left));padding-right:max(var(--g1),env(safe-area-inset-right))}}
+#v44Help{max-height:calc(100dvh - 110px);overflow:auto;box-sizing:border-box}
+@media (max-height:500px){#v44Help{top:max(var(--g2),env(safe-area-inset-top));max-height:calc(100dvh - 2*var(--g2))}}
