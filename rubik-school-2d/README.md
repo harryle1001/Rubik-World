@@ -13,4 +13,4 @@ Kết nối repo này trên app.netlify.com, để trống Build command, Publis
 
 ## Bảng chủ game
 `/admin.html`: đăng nhập Google bằng email chủ game để tặng tiền, đặt level cho từng người hoặc cả trường.
-Trong `firestore.rules`, thay `EMAIL_CHU_GAME` bằng email chủ game trước khi dán vào Firebase Console.
+`firestore.rules` đã có email chủ game, dán nguyên file vào Firebase Console → Firestore → Rules.

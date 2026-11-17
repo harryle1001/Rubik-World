@@ -4,8 +4,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signed() { return request.auth != null; }
     function me(id) { return signed() && request.auth.uid == id; }
-    // Thay EMAIL_CHU_GAME bằng email Google của chủ game khi dán vào Firebase Console
-    function admin() { return signed() && request.auth.token.email == 'EMAIL_CHU_GAME' && request.auth.token.email_verified == true; }
+    function admin() { return signed() && request.auth.token.email == 'harryle1010@gmail.com' && request.auth.token.email_verified == true; }
 
     // Tài khoản và tiến độ: chỉ chính chủ đọc, ghi
     match /data/users/{uid}/{doc} { allow read, write: if me(uid); }
