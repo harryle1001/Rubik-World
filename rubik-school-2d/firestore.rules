@@ -4,6 +4,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signed() { return request.auth != null; }
     function me(id) { return signed() && request.auth.uid == id; }
+    // Thay EMAIL_CHU_GAME bằng email Google của chủ game khi dán vào Firebase Console
+    function admin() { return signed() && request.auth.token.email == 'EMAIL_CHU_GAME' && request.auth.token.email_verified == true; }
 
     // Tài khoản và tiến độ: chỉ chính chủ đọc, ghi
     match /data/users/{uid}/{doc} { allow read, write: if me(uid); }
@@ -17,6 +19,12 @@ service cloud.firestore {
 
     // Tiến độ học: chỉ chính chủ
     match /learn/{uid} { allow read, write: if me(uid); }
+
+    // Quà chủ game gửi: chỉ chủ game tạo, người nhận đọc và xóa
+    match /grants/{uid}/g/{id} {
+      allow create: if admin();
+      allow read, delete: if me(uid) || admin();
+    }
 
     // Phòng cờ vua online theo mã phòng
     match /chess/{code} { allow read, write: if signed(); }

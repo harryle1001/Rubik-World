@@ -394,7 +394,7 @@ function finishCreator(){
   const all = accLoad(); if(all.users && all.users[ACC_NAME]){ all.users[ACC_NAME].profile = PROF; accSaveAll(all); }
   hideModal(); enterGame(true);
 }
-function enterGame(first){
+function enterGame(first){ if(typeof grantsPull === 'function') setTimeout(grantsPull, 2500);
   if(!PLAYER){ PLAYER = mkAgent({id:'player', name:PROF.name, role:'Người chơi', log:'event', icon:null}, 99, false); PLAYER.isPlayer = true; PLAYER.speed = 80;
     const r = $('#roster'), h = el('h3', {}, 'Người chơi'), bt = el('button', {type:'button', className:'who'}); bt.innerHTML = '<span class="n"><span class="dot"></span><b class="pn"></b></span><span class="t"></span>'; bt.onclick = () => { backToPlayer(); locateAgent(PLAYER); }; r.insertBefore(bt, r.firstChild); r.insertBefore(h, bt); PLAYER.btn = bt; agents.push(PLAYER); }
   PLAYER.btn.querySelector('.pn').textContent = PROF.name; PLAYER.btn.querySelector('.dot').style.background = PROF.look.shirt;

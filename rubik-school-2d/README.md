@@ -10,3 +10,7 @@ Thế giới trường học Rubik 2D cho học sinh: vừa học vừa chơi.
 
 ## Đưa lên Netlify
 Kết nối repo này trên app.netlify.com, để trống Build command, Publish directory là `.` (đã có trong `netlify.toml`).
+
+## Bảng chủ game
+`/admin.html`: đăng nhập Google bằng email chủ game để tặng tiền, đặt level cho từng người hoặc cả trường.
+Trong `firestore.rules`, thay `EMAIL_CHU_GAME` bằng email chủ game trước khi dán vào Firebase Console.
