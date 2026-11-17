@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Sơ Đồ Thế Giới Hà Quân</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,7 +72,7 @@ textarea{width:100%;box-sizing:border-box;min-height:110px;font:500 var(--t1)/1.
 <div class="app">
   <div class="mapwrap">
     <canvas id="cv" aria-label="Bản đồ thế giới tròn. Kéo công trình để dời chỗ, kéo chỗ trống để di chuyển bản đồ, lăn chuột hoặc chụm hai ngón để phóng to"></canvas>
-    <div class="mapbar"><button id="zin" aria-label="Phóng to">+</button><button id="zout" aria-label="Thu nhỏ">−</button><button id="zfit" aria-label="Xem toàn cảnh">◎</button></div>
+    <div class="mapbar"><button id="zin" aria-label="Phóng to">+</button><button id="zout" aria-label="Thu nhỏ">−</button><button id="zfit" aria-label="Xem toàn cảnh">◎</button><button id="spreadOut" aria-label="Giãn các khu ra xa nhau" title="Giãn rộng">⤢</button><button id="spreadIn" aria-label="Kéo các khu lại gần nhau" title="Thu hẹp">⤡</button></div>
     <div class="legend" id="legend"></div>
   </div>
   <aside>
@@ -130,10 +131,11 @@ const SRC = [
   ['dalat','Phố nhà Đà Lạt',2636,588,1200,96,'home'],['houses','Khu nhà học sinh (13 nhà)',2252,48,374,562,'home'],
   ['pier','Bến tàu',1294,818,52,160,'sea'],['lighthouse','Hải đăng',2440,875,60,60,'sea']
 ];
-const R_ISLAND = 3400, R_GRASS = 3060, CORE_C = [1110, 380];
+const SPREAD = 1.5, R_ISLAND = 5200, R_GRASS = 4700, CORE_C = [1110, 380];   // world 1.5x bigger
+const OWNER_LAYOUT = {"rubik":[-887,-615],"chess":[-979,-50],"music":[-424,-1084],"hall":[150,-891],"rubikyard":[-977,456],"office":[-530,853],"attend":[-37,-5],"elec":[696,-146],"field":[1060,610],"giantchess":[1506,-88],"rubikpark":[280,700],"pond":[1354,-1515],"flowerfield":[127,-1836],"bpad":[2502,-472],"skate":[2223,298],"patin":[2081,986],"basket":[1431,1111],"ski":[2132,-1591],"art":[573,1523],"farm":[1639,-745],"garden":[-563,1555],"picnic":[-1996,-675],"lotus":[-2694,-186],"lake":[-1964,823],"dalat":[-2043,-1335],"houses":[-1658,1704],"pier":[-848,-2547],"lighthouse":[-1054,-1363]};
 const ZONES = SRC.map(([id,name,x,y,w,h,cat]) => ({id,name,ox:x,oy:y,w,h,cat}));
 const byId = Object.fromEntries(ZONES.map(z => [z.id, z]));
-const KEY = 'haquan-sodo-v1';
+const KEY = 'haquan-sodo-v2', KEY_OLD = 'haquan-sodo-v1';
 
 function defaults(){
   const z = {};
@@ -151,9 +153,12 @@ function defaults(){
     z[o.id] = {x: Math.round(Math.cos(a)*r), y: Math.round(Math.sin(a)*r)}; });
   return z;
 }
-let pos = defaults();
-try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if(s && s.pos) for(const k in s.pos) if(pos[k]) pos[k] = s.pos[k]; } catch(e){}
+let pos = defaults(); for(const k in OWNER_LAYOUT) if(pos[k]) pos[k] = {x: Math.round(OWNER_LAYOUT[k][0]*SPREAD), y: Math.round(OWNER_LAYOUT[k][1]*SPREAD)};
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if(s && s.pos){ for(const k in s.pos) if(pos[k]) pos[k] = s.pos[k]; }
+  else { const o = JSON.parse(localStorage.getItem(KEY_OLD) || 'null'); if(o && o.pos){ for(const k in o.pos) if(pos[k]) pos[k] = {x: Math.round(o.pos[k].x*SPREAD), y: Math.round(o.pos[k].y*SPREAD)}; localStorage.setItem(KEY, JSON.stringify({pos})); } } } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({pos})); } catch(e){} };
+function spread(f){ for(const k in pos){ const z = byId[k]; let x = pos[k].x*f, y = pos[k].y*f; const r = Math.hypot(x, y) + Math.hypot(z.w, z.h)/2, lim = R_GRASS - 40; if(r > lim){ const k2 = (lim - Math.hypot(z.w, z.h)/2)/Math.max(1, Math.hypot(x, y)); x *= k2; y *= k2; } pos[k] = {x: Math.round(x), y: Math.round(y)}; } save(); }
+setTimeout(() => { const o = document.getElementById('spreadOut'), i = document.getElementById('spreadIn'); if(o) o.onclick = () => { spread(1.1); draw(); try { renderList(); } catch(e){} }; if(i) i.onclick = () => { spread(1/1.1); draw(); try { renderList(); } catch(e){} }; }, 0);
 
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 let W = 0, H = 0, dpr = 1, view = {x:0, y:0, s:.1}, sel = null, colors = {};
