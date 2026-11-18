@@ -1164,3 +1164,506 @@ body.v50on .floater,body.v50on #lvlUp{z-index:80!important}
 #v50Enter small{font-size:16px;font-weight:700;opacity:.85}
 @media (max-width:520px){.v50tt small{display:none}.v50tt b{font-size:16px}.v50ib{width:44px;height:44px}#v50Act,#v50Enter{font-size:17px;padding:8px 16px}#v50Act small,#v50Enter small{display:none}}
 @media (prefers-reduced-motion:reduce){#v50Act,#v50Enter{animation:none}}
+/* ================= v51a · Phố Cầu Vồng Phép Thuật ================= */
+#v51a{position:fixed;inset:0;z-index:60;background:#0b1028;font-family:"Nunito",system-ui,sans-serif;color:#F7F5EF;overflow:hidden;user-select:none;-webkit-user-select:none}
+#v51a[hidden],#v51a [hidden],#v51aEnter[hidden]{display:none!important}
+#v51aCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+body.v51aon #stage #toast.toast{z-index:80!important}
+body.v51aon .floater,body.v51aon #lvlUp{z-index:80!important}
+#v51aAct{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 22px);min-height:54px;padding:8px 22px;border-radius:30px;background:#ffd23f!important;color:#1a1430!important;border:0!important;font:800 18px "Nunito",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);animation:v50pulse 1.6s ease-in-out infinite;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+#v51aAct small{font-size:16px;font-weight:700;opacity:.75}
+#v51aQ{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 66px);display:flex;align-items:center;gap:8px;padding:4px 4px 4px 16px;border-radius:26px;background:rgba(11,16,32,.82);border:1px solid rgba(255,233,168,.35);font:800 16px "Nunito",sans-serif;max-width:calc(100vw - 20px);z-index:2}
+#v51aQ span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v51aQ .v50ib{width:40px;height:40px;flex:none}
+#v51aPan{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,8,20,.55);padding:16px;z-index:3}
+#v51aPan .v50grid button:disabled,#v51aPan .v50wide:disabled{opacity:.45}
+.v51aic{font-size:30px;line-height:1.1}
+.v51asw{display:block;width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.3)}
+.v51achips{display:flex;flex-wrap:wrap;gap:8px}
+.v51achips button{min-height:44px;padding:8px 14px;border-radius:22px;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important;color:#F7F5EF!important;font:700 16px "Nunito",sans-serif;box-shadow:none!important}
+.v51achips button.on{background:#ffd23f!important;color:#1a1430!important;border-color:#ffd23f!important}
+.v51acone{font-size:32px;text-align:center;margin:10px 0;font-weight:800;color:#ffe9a8}
+.v51aclr{margin-top:8px}
+.v51abank{display:grid;grid-template-columns:1.618fr 1fr 1fr;gap:8px;margin:6px 0}
+.v51abank div{background:rgba(255,255,255,.06);border:1px solid rgba(255,233,168,.25);border-radius:14px;padding:10px;text-align:center}
+.v51abank small{display:block;font-size:16px;color:#c8cde0}
+.v51abank b{font-size:22px;color:#ffd23f}
+.v51atbl{width:100%;border-collapse:collapse;font-size:16px}
+.v51atbl td,.v51atbl th{padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left}
+.v51atbl th{color:#ffe9a8}
+#v51aEnter{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:7;min-height:54px;padding:8px 22px;border-radius:30px;background:linear-gradient(90deg,#ef4b4b,#ffd23f,#2fbf71,#3d7bff)!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6);border:0!important;font:800 18px "Nunito",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);animation:v50pulse 1.6s ease-in-out infinite}
+#v51aEnter small{font-size:16px;font-weight:700;opacity:.9}
+@media (max-width:520px){#v51aAct,#v51aEnter{font-size:17px;padding:8px 16px}#v51aAct small,#v51aEnter small{display:none}.v51abank{grid-template-columns:1fr 1fr 1fr}.v51abank b{font-size:19px}}
+@media (prefers-reduced-motion:reduce){#v51aAct,#v51aEnter{animation:none}}
+/* ===== v51p · Máy bay: HUD khi bay, cần ga, bảng Hangar / mini game (tỷ lệ vàng 1 : 1.618, Nunito ≥ 16px) ===== */
+#v51pHud{position:absolute;inset:0;z-index:40;pointer-events:none;font-family:Nunito,'Be Vietnam Pro',sans-serif;--g:1.618}
+#v51pHud[hidden],#v51pPanel[hidden],#v51pMsg[hidden],#v51pMg[hidden],#v51pAct[hidden]{display:none!important}
+#v51pPad{position:absolute;inset:0;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}
+#v51pKnob{display:none;position:fixed;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,210,63,.35);border:3px solid rgba(255,255,255,.85);box-shadow:0 0 0 30px rgba(255,255,255,.08);pointer-events:none}
+.v51pTop{position:absolute;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;pointer-events:none}
+.v51pTop>*{pointer-events:auto}
+#v51pStat{flex:1;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding:8px 16px;border-radius:16px;background:rgba(11,16,32,.62);color:#fff;font-size:16px;font-weight:700;backdrop-filter:blur(3px)}
+#v51pStat b{color:#ffe9a8}
+.v51pIb{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(11,16,32,.62);color:#fff;font:800 20px Nunito,sans-serif;cursor:pointer;flex:none}
+#v51pMg{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;max-width:92vw;padding:8px 18px;border-radius:14px;background:rgba(29,53,87,.85);color:#fff;font-size:17px;font-weight:800;pointer-events:none}
+#v51pMg b{color:#ffe9a8}#v51pMg .v51pCd{font-size:44px;line-height:1.1;color:#ffd23f}
+#v51pMsg{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 74px);transform:translateX(-50%);max-width:min(560px,86vw);padding:10px 18px;border-radius:14px;background:rgba(11,16,32,.8);color:#fff;font-size:16px;font-weight:700;text-align:center;line-height:1.35;pointer-events:none}
+#v51pThr{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 20px);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;color:#fff;font:800 16px Nunito,sans-serif}
+#v51pThr .v51pTrk{position:relative;width:56px;height:calc(56px*1.618*1.618);border-radius:28px;background:rgba(11,16,32,.62);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none;overflow:visible;cursor:ns-resize}
+#v51pThrF{position:absolute;left:6px;right:6px;bottom:6px;max-height:calc(100% - 12px);border-radius:22px;background:linear-gradient(#ff8a3d,#ffd23f)}
+#v51pThrK{position:absolute;left:-6px;width:68px;height:28px;border-radius:14px;background:#fff;border:3px solid #1d3557;box-sizing:border-box}
+#v51pAct{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 14px);transform:translateX(-50%);pointer-events:auto;min-height:48px;padding:10px 24px;border-radius:24px;border:0;background:#ffd23f;color:#1d2238;font:800 17px Nunito,sans-serif;box-shadow:0 4px 0 #c99a10;cursor:pointer}
+body.v51pOn #v41Col,body.v51pOn #mJoy,body.v51pOn .mobctl,body.v51pOn #v50Enter,body.v51pOn #prof,body.v51pOn #quick,body.v51pOn #mtrack,body.v51pOn #mlog,body.v51pOn #mini,body.v51pOn #v32MenuBtn,body.v51pOn #v32MisBtn,body.v51pOn #v32LogBtn,body.v51pOn #hint,body.v51pOn #stage .hud{display:none!important}
+#v51pPanel{position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(5,8,20,.55);font-family:Nunito,'Be Vietnam Pro',sans-serif;padding:12px}
+.v51pBox{width:min(680px,100%);max-height:calc(100% - 8px);overflow:auto;border-radius:18px;background:#141b33;border:2px solid #2c3a66;color:#f3f4fa;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.v51pHd{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 12px 18px;background:#1d2547;border-bottom:1px solid #2c3a66;font-size:19px;z-index:1}
+.v51pGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;padding:12px}
+.v51pCard{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px;border-radius:14px;background:#1a2242;border:2px solid transparent}
+.v51pCard.on{border-color:#ffd23f}.v51pCard.lock canvas{filter:grayscale(1) brightness(.6)}
+.v51pCard canvas{width:96px;height:96px;border-radius:12px;background:#4f9a5a;image-rendering:pixelated}
+.v51pCi b{font-size:17px}.v51pCi b small{font-size:14px;color:#9fb0d8;font-weight:700}.v51pCi p{margin:4px 0 6px;font-size:16px;line-height:1.3;color:#d5dbef}
+.v51pBar{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:6px;font-size:14px;color:#9fb0d8;margin:2px 0}
+.v51pBar i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#43c463,#ffd23f)}
+.v51pBox button:not(.v51pIb){min-height:44px;padding:8px 16px;margin:6px 6px 0 0;border-radius:12px;border:0;background:#2f7ad8;color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer}
+.v51pBox button:disabled{opacity:.45;cursor:not-allowed}
+.v51pBox .v51pGo{background:#ffd23f;color:#1d2238}
+.v51pTag{display:inline-block;margin:6px 6px 0 0;padding:6px 10px;border-radius:10px;background:#26305a;font-size:14px;font-weight:800;color:#ffe9a8}
+.v51pFt{display:flex;flex-wrap:wrap;gap:4px;padding:6px 14px 14px}
+.v51pList{padding:8px 12px}.v51pRow{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #26305a}
+.v51pRow p{margin:2px 0;font-size:16px;color:#d5dbef}.v51pRow small{font-size:14px;color:#9fb0d8}.v51pBig{font-size:34px;text-align:center}
+.v51pHelp{margin:0;padding:12px 18px 6px 34px;font-size:16px;line-height:1.5}.v51pHelp li{margin:6px 0}
+.v51pRes{padding:16px 20px 4px;text-align:center;font-size:17px}.v51pStars{font-size:44px;color:#ffd23f;letter-spacing:6px}.v51pStars i{font-style:normal;color:#3a4470}
+@media (max-width:520px){#v51pStat{font-size:16px;padding:6px 10px;gap:2px 10px}#v51pMg{font-size:16px}.v51pIb{width:44px;height:44px}}
+@media (orientation:landscape) and (max-height:500px){#v51pThr .v51pTrk{height:calc(56px*1.618)}#v51pMg{top:calc(max(8px,env(safe-area-inset-top)) + 56px);padding:4px 14px}#v51pMsg{bottom:70px}}
+
+/* ================= v51t · Trường Tin học Rubik (Rubik Code School) ================= */
+#v51t{position:fixed;inset:0;z-index:60;background:#0b1028;font-family:"Nunito",system-ui,sans-serif;color:#F7F5EF;overflow:hidden;user-select:none;-webkit-user-select:none}
+#v51t[hidden],#v51t [hidden],#v51tEnter[hidden]{display:none!important}
+#v51tCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+body.v51ton #stage #toast.toast{z-index:80!important}
+body.v51ton .floater,body.v51ton #lvlUp{z-index:80!important}
+.v51tib{display:grid;place-items:center;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:rgba(11,16,32,.62)!important;border:1px solid rgba(255,255,255,.16)!important;color:#F7F5EF!important;font:800 18px "Nunito",sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.3);flex:none}
+.v51tib.on{background:#5ff0ff!important;color:#0b1028!important}
+.v51tlv{width:auto;padding:0 12px;border-radius:23px;font-size:17px;white-space:nowrap}
+.v51ttop,.v51tgbar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left));background:linear-gradient(180deg,rgba(11,16,40,.82),rgba(11,16,40,0));pointer-events:none;z-index:2}
+.v51ttop>*,.v51tgbar>*{pointer-events:auto}
+.v51ttt{flex:1;min-width:0;text-align:center;line-height:1.15;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.v51ttt b{font-size:18px}
+.v51ttt small{display:block;font-size:16px;font-weight:700;color:#bff6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v51ttr,.v51tgl,.v51tgr{display:flex;gap:8px}
+.v51tgm{flex:1;min-width:0;text-align:center;font-weight:800;font-size:16px;line-height:1.2;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+#v51tAct{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 22px);min-height:54px;padding:8px 22px;border-radius:30px;background:#5ff0ff!important;color:#0b1028!important;border:0!important;font:800 18px "Nunito",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);white-space:nowrap;animation:v51tpulse 1.6s ease-in-out infinite;z-index:2}
+#v51tAct small{font-size:16px;font-weight:700;opacity:.75}
+#v51tEnter{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:7;min-height:54px;padding:8px 22px;border-radius:30px;background:linear-gradient(90deg,#28b5c8,#2fbf71)!important;color:#fff!important;border:0!important;font:800 18px "Nunito",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);animation:v51tpulse 1.6s ease-in-out infinite;white-space:nowrap}
+#v51tEnter small{font-size:16px;font-weight:700;opacity:.85}
+@keyframes v51tpulse{50%{transform:translateX(-50%) scale(1.05)}}
+#v51tPan,#v51tGHow,#v51tGEnd{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,8,20,.6);padding:16px;z-index:5}
+.v51tcard{position:relative;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:linear-gradient(180deg,#14223a,#0b1324);border:1px solid rgba(95,240,255,.28);border-radius:20px;padding:18px 16px 16px;box-shadow:0 20px 60px rgba(0,0,0,.55);font-size:16px}
+.v51tcard h2{margin:0 44px 10px 0;font-size:20px;line-height:1.2}
+.v51tcard h2 small,.v51tcard h3 small{display:block;font-size:16px;color:#bff6ff;font-weight:700}
+.v51tcard h3{margin:14px 0 8px;font-size:17px;color:#bff6ff}
+.v51tx{position:absolute;top:10px;right:10px;width:40px;height:40px}
+.v51tnote{color:#d6e2f0;margin:6px 0;line-height:1.4}
+.v51thow{margin:0;padding-left:4px;list-style:none;display:grid;gap:8px}
+.v51thow li{line-height:1.4}
+.v51ttt2{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 12px}
+.v51ttt2 b{display:inline-block;min-width:52px;color:#ffe36e}
+.v51tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.v51tgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;min-height:44px;border-radius:14px;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;color:#F7F5EF!important;font:700 16px "Nunito",sans-serif;text-align:left}
+.v51tgrid button.done{border-color:#ffd23f!important;background:rgba(255,210,63,.12)!important}
+.v51tgrid button small,.v51tgrid button em,.v51tgrid button i{font-size:16px;font-style:normal;font-weight:700;line-height:1.25}
+.v51tgrid button small{color:#c8d3e6}
+.v51tgrid button em{color:#ffd23f}
+.v51tgrid button i{color:#7dff9a}
+.v51tboard{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.v51tboard .lb{color:#9fb0c8!important}
+.v51twide{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:24px;background:#5ff0ff!important;color:#0b1028!important;border:0!important;font:800 17px "Nunito",sans-serif;text-align:center;text-decoration:none;line-height:48px;padding:0 14px}
+.v51twide:disabled{opacity:.45}
+.v51tcertb{background:#ffd23f!important}
+.v51tagain{background:#2fbf71!important;color:#fff!important}
+.v51trow{display:flex;gap:8px}
+.v51tcert{display:block;width:100%;height:auto;border-radius:10px;margin:4px 0}
+.v51tend{text-align:center}
+.v51tstars{font-size:38px;color:#ffd23f;letter-spacing:4px}
+.v51tstars span{color:rgba(255,255,255,.18)}
+.v51tbig{font-size:30px;font-weight:800;margin:2px 0;color:#bff6ff}
+.v51tlvs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.v51tlvs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;border-radius:14px;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;font:800 20px "Nunito",sans-serif}
+.v51tlvs button.on{border-color:#5ff0ff!important}
+.v51tlvs button:disabled{opacity:.45}
+.v51tlvs i{font-style:normal;color:#ffd23f;font-size:16px;letter-spacing:1px}
+.v51tlvs i span{color:rgba(255,255,255,.2)}
+/* khung bài chơi: nền sáng, nội dung xếp dọc */
+#v51tG{position:absolute;inset:0;z-index:4;background:linear-gradient(180deg,#0e2036,#0b1324)}
+#v51tGB{position:absolute;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top) + 64px);overflow:auto;padding:6px max(12px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(12px, env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center;gap:10px}
+#v51tGB>*{width:100%;max-width:620px}
+.v51ttip{font-size:16px;font-weight:700;line-height:1.35;color:#d6e2f0;text-align:center;padding:4px 6px}
+.v51tempty{color:#9fb0c8;font-size:16px;font-weight:700;padding:10px;text-align:center}
+.v51tbtn{flex:1;min-height:50px;border-radius:25px;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;font:800 17px "Nunito",sans-serif;padding:0 10px}
+.v51tbtn small{font-size:16px;opacity:.75;font-weight:700}
+.v51tgo{background:#2fbf71!important;border-color:#2fbf71!important}
+.v51tctl{display:flex;gap:8px}
+/* 🧩 lập trình khối */
+.v51tmz{display:flex;flex-direction:column;align-items:center;gap:6px}
+.v51tmzc{display:block;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.35);image-rendering:pixelated}
+.v51tprog{min-height:64px;max-height:28vh;overflow:auto;background:rgba(255,255,255,.05);border:2px dashed rgba(95,240,255,.35);border-radius:16px;padding:6px}
+.v51tpl{display:flex;flex-direction:column;gap:4px}
+.v51tpal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.v51tblk{--c:#2fbf71;display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px 4px 8px;border-radius:12px;background:var(--c);color:#fff;font:800 16px "Nunito",sans-serif;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22);touch-action:none;cursor:grab;user-select:none;line-height:1.1}
+.v51tblk span{font-size:20px}
+.v51tblk small{font-size:16px;font-weight:700;opacity:.85;margin-left:auto;padding-left:6px}
+.v51tpal .v51tblk{flex:1 1 140px;max-width:220px}
+.v51tpl .v51tblk{align-self:flex-start}
+.v51tblk.cur{outline:3px solid #ffe36e;transform:scale(1.04)}
+.v51tblk.sel{outline:3px dashed #ffe36e}
+.v51tblk.drag{opacity:.35}
+.v51tghost{position:fixed;z-index:200;pointer-events:none;opacity:.92;transform:rotate(-3deg);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.v51tmark{height:6px;border-radius:3px;background:#ffe36e;margin:2px 0}
+/* 🧊 Rubik */
+.v51tcube{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:6px}
+.v51tf{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:min(15vw,72px);padding:3px;background:#1b2235;border-radius:8px}
+.v51tf i{display:block;aspect-ratio:1;border-radius:3px}
+.v51tfF{width:min(23vw,104px);outline:3px solid #ffe36e}
+.v51tfB{opacity:.75}
+.v51talg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:50px}
+.v51talg button{min-height:44px;padding:0 12px;border-radius:12px;background:#3d7bff!important;border:0!important;color:#fff!important;font:800 17px "Nunito",sans-serif}
+.v51talg button.cur{background:#ffd23f!important;color:#1a1430!important}
+.v51tmoves{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.v51tmv{display:flex;flex-direction:column;align-items:center;min-height:56px;border-radius:14px;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;font:800 20px "Nunito",sans-serif;padding:4px}
+.v51tmv small{font-size:16px;font-weight:700;color:#c8d3e6}
+/* 💡 nhị phân */
+.v51tbin{display:flex;flex-direction:column;align-items:center;gap:12px}
+.v51tbtarget,.v51tbsum{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:16px;color:#d6e2f0}
+.v51tbtarget b{font-size:48px;color:#ffe36e;line-height:1}
+.v51tbsum b{font-size:38px;color:#7dff9a;line-height:1}
+.v51tbsum.ok b{color:#ffe36e;transform:scale(1.2);transition:transform .2s}
+.v51tsw{display:block;width:72px;height:72px;border-radius:14px;border:3px solid #fff;image-rendering:pixelated}
+.v51tbulbs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.v51tgap{width:10px}
+.v51tbulb{display:flex;flex-direction:column;align-items:center;gap:2px;width:min(11vw,58px);min-height:96px;padding:6px 0;border-radius:14px;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;font:800 18px "Nunito",sans-serif}
+.v51tbulb i{display:block;width:30px;height:30px;border-radius:50%;background:#3b4664}
+.v51tbulb.on i{background:#ffd23f;box-shadow:0 0 18px #ffd23f}
+.v51tbulb.c0.on i{background:#ef4b4b;box-shadow:0 0 18px #ef4b4b}
+.v51tbulb.c1.on i{background:#2fbf71;box-shadow:0 0 18px #2fbf71}
+.v51tbulb.c2.on i{background:#3d7bff;box-shadow:0 0 18px #3d7bff}
+.v51tbulb small{font-size:16px;color:#9fb0c8}
+/* 🎨 pixel */
+.v51tpx{display:flex;flex-direction:column;align-items:center;gap:8px}
+.v51tpxi{font-size:17px;font-weight:700;text-align:center;min-height:48px;line-height:1.4}
+.v51tchip{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:middle;border:2px solid #fff}
+.v51tpxg{--n:7;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;width:min(100%,62vh,520px)}
+.v51tpxg i{display:grid;place-items:center;font:800 16px "Nunito",sans-serif;font-style:normal;color:#bff6ff;aspect-ratio:1;min-width:0;overflow:hidden}
+.v51tpxg button{aspect-ratio:1;min-height:0;min-width:0;padding:0;border-radius:3px;background:#e9eef5;border:0!important}
+.v51tpxg button.bad{background:#ffb3b3!important;animation:v51tshake .3s}
+.v51tpxpal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.v51tpxpal [data-c]{width:44px;height:44px;min-height:0;border-radius:50%;border:3px solid rgba(255,255,255,.3)!important}
+.v51tpxpal [data-c].on{border-color:#fff!important;transform:scale(1.12)}
+.v51tpxpal .v51tbtn{flex:none;min-width:110px}
+@keyframes v51tshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+/* ⌨️ gõ phím */
+.v51tty{display:flex;flex-direction:column;align-items:center;gap:10px}
+.v51tword{text-align:center}
+.v51tword small{display:block;font-size:17px;font-weight:700;color:#bff6ff}
+.v51tword b{display:block;font:800 36px "Nunito",monospace;letter-spacing:2px;color:#9fb0c8}
+.v51tword i{font-style:normal}
+.v51tword i.ok{color:#7dff9a}
+.v51tword i.cur{color:#fff;border-bottom:4px solid #ffe36e}
+.v51ttyped{font:800 22px "Nunito",monospace;min-height:30px;color:#fff}
+.v51tkb{display:flex;flex-direction:column;gap:6px;width:100%;max-width:620px}
+.v51tkr{display:flex;gap:4px;justify-content:center}
+.v51tkr button{flex:1;min-width:0;max-width:56px;min-height:52px;padding:0;border-radius:10px;background:#e9eef5!important;color:#1b2235!important;border:0!important;box-shadow:inset 0 -4px 0 #b9c3d4;font:800 20px "Nunito",sans-serif;touch-action:manipulation}
+.v51tkr button.wide{max-width:80px;flex:1.5}
+.v51tkr button.space{max-width:none;font-size:16px}
+.v51tkr button.hit{background:#7dff9a!important}
+.v51tkr button.miss{background:#ffb3b3!important;animation:v51tshake .2s}
+/* 🛡️ an toàn mạng */
+.v51tsafe{display:flex;flex-direction:column;gap:10px}
+.v51tsq{font-size:19px;font-weight:700;line-height:1.45;background:rgba(255,255,255,.06);border-radius:16px;padding:14px}
+.v51tsa{display:grid;gap:8px}
+.v51tans{min-height:54px;border-radius:16px;background:rgba(255,255,255,.08)!important;border:2px solid rgba(255,255,255,.2)!important;color:#fff!important;font:700 17px "Nunito",sans-serif;text-align:left;padding:10px 14px;line-height:1.3}
+.v51tans.ok{border-color:#2fbf71!important;background:rgba(47,191,113,.25)!important}
+.v51tans.bad{border-color:#ef4b4b!important;background:rgba(239,75,75,.2)!important}
+.v51tans:disabled{opacity:1}
+.v51tse{font-size:17px;line-height:1.45;color:#e6eef8}
+@media (max-width:520px){.v51ttt small{display:none}.v51ttt b{font-size:16px}.v51tib{width:44px;height:44px}#v51tAct,#v51tEnter{font-size:17px;padding:8px 16px}#v51tAct small,#v51tEnter small,.v51tblk small,.v51tbtn small{display:none}.v51tpal .v51tblk{flex:1 1 100px}}
+@media (max-height:500px){#v51tGB{top:calc(env(safe-area-inset-top) + 58px)}.v51tprog{max-height:22vh}.v51tkr button{min-height:40px}.v51tbulb{min-height:80px}}
+@media (prefers-reduced-motion:reduce){#v51tAct,#v51tEnter{animation:none}}
+
+/* ================= v52w · Thế giới rộng: đi trong nhà, TTTM Cầu Vồng, laptop ================= */
+#v52s{position:fixed;inset:0;z-index:60;background:#111522;font-family:"Nunito",system-ui,sans-serif;color:#F7F5EF;overflow:hidden;user-select:none;-webkit-user-select:none}
+#v52s[hidden],#v52s [hidden],#v52wdev[hidden],#v52wdev [hidden]{display:none!important}
+#v52wsCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+body.v52on #stage #toast.toast,body.v52wdevon #stage #toast.toast{z-index:90!important}
+body.v52on .floater,body.v52on #lvlUp,body.v52wdevon .floater{z-index:90!important}
+.v52ib{display:grid;place-items:center;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:rgba(11,16,32,.62)!important;border:1px solid rgba(255,255,255,.18)!important;color:#F7F5EF!important;font:800 20px "Nunito",sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer}
+.v52top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left));background:linear-gradient(180deg,rgba(11,16,32,.6),rgba(11,16,32,0));pointer-events:none}
+.v52top>*{pointer-events:auto}
+.v52tt{flex:1;min-width:0;text-align:center;line-height:1.15;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.v52tt b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v52tt small{display:block;font-size:16px;font-weight:700;color:#ffe9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v52tr{display:flex;gap:8px}
+#v52wsAct{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 22px);min-height:54px;max-width:92vw;padding:8px 22px;border-radius:30px;background:#ffd23f!important;color:#1a1430!important;border:0!important;font:800 18px "Nunito",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:v52pulse 1.6s ease-in-out infinite}
+@keyframes v52pulse{50%{transform:translateX(-50%) scale(1.05)}}
+#v52wsFade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#v52wsFade.go{animation:v52fade .55s ease-out}
+@keyframes v52fade{0%{opacity:1}100%{opacity:0}}
+#v52wsPan{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,8,20,.55);padding:16px;z-index:3}
+.v52card{position:relative;width:min(640px,100%);max-height:calc(100dvh - 40px);overflow:auto;background:#fffaf0;color:#2b1d14;border-radius:18px;padding:20px 18px 18px;box-shadow:0 18px 50px rgba(0,0,0,.5);font-size:16px;line-height:1.45}
+.v52card h2{margin:0 44px 8px 0;font-size:21px;font-weight:800}
+.v52card p{margin:6px 0}
+.v52px{position:absolute;right:10px;top:10px;width:40px;height:40px;background:#2b1d14!important;color:#fff!important}
+.v52money{font-weight:700;color:#5d4037}
+.v52grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.v52item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#fff;border:2px solid #efe2c6;border-radius:14px;padding:10px 8px}
+.v52item canvas{width:64px;height:64px;image-rendering:pixelated}
+.v52item b{font-size:16px;line-height:1.2}
+.v52item small{font-size:16px;color:#6d5a48;line-height:1.25}
+.v52pr{font-weight:800;color:#2e7d32}
+.v52item button,.v52lift button,.v52wdapp button,.v52walkbtn{min-height:44px;padding:6px 14px;border-radius:12px;border:0;background:#2fbf71;color:#fff;font:800 16px "Nunito",sans-serif;cursor:pointer}
+.v52item button.poor{background:#b0a596}
+.v52lift{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.v52lift button{display:flex;flex-direction:column;align-items:center;min-height:86px;background:#37474f}
+.v52lift button b{font-size:30px}
+.v52lift button small{font-size:16px;font-weight:700}
+.v52lift button.on{background:#ffd23f;color:#1a1430}
+.v52film canvas,#v52Film{width:100%;height:auto;border-radius:10px;background:#000;image-rendering:pixelated}
+.v52walkbtn{margin-left:auto;margin-right:8px;background:#ffd23f;color:#1a1430}
+.v52pf{margin-top:12px}
+#v52wdev{position:fixed;inset:0;z-index:75;display:grid;place-items:center;background:rgba(5,8,20,.72);padding:12px;font-family:"Nunito",system-ui,sans-serif}
+.v52wdframe{width:min(860px,100%);display:flex;flex-direction:column;align-items:center}
+.v52wdscreen{width:100%;aspect-ratio:1.618;max-height:calc(100dvh - 70px);background:#0f1b2d;border:14px solid #2b2f36;border-radius:16px 16px 6px 6px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.v52wdbase{width:108%;max-width:calc(100% + 40px);height:18px;background:linear-gradient(#a7adb5,#7b828c);border-radius:0 0 18px 18px}
+#v52wdev[data-k="tablet"] .v52wdscreen,#v52wdev[data-k="phone"] .v52wdscreen{border-radius:26px;border-width:16px}
+#v52wdev[data-k="tablet"] .v52wdbase,#v52wdev[data-k="phone"] .v52wdbase{display:none}
+#v52wdev[data-k="phone"] .v52wdframe{width:min(420px,100%)}
+#v52wdev[data-k="phone"] .v52wdscreen{aspect-ratio:.618}
+.v52wdbar{display:flex;align-items:center;gap:10px;padding:6px 10px;background:rgba(255,255,255,.08);color:#fff;font-size:16px}
+.v52wdbar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v52wdbar button{width:44px;height:44px;border-radius:50%;border:0;background:#ef5350;color:#fff;font:800 18px "Nunito",sans-serif;cursor:pointer}
+.v52wdbody{flex:1;overflow:auto;padding:14px;background:linear-gradient(135deg,#1e3c72,#2a5298 61.8%,#6dd5ed);color:#fff}
+.v52wdhello{font-size:17px;margin-bottom:12px}
+.v52wdapps{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+.v52wdapps button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:104px;padding:10px 6px;border-radius:16px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.14);color:#fff;font:800 16px "Nunito",sans-serif;cursor:pointer}
+.v52wdapps button span{font-size:36px;line-height:1}
+.v52wdapps button.dim{opacity:.6}
+.v52wdapp{background:rgba(10,15,34,.55);border-radius:16px;padding:14px;font-size:16px}
+.v52wdapp h3{margin:0 0 8px;font-size:20px}
+.v52wdapp button{margin:10px 8px 0 0}
+.v52wdapp .v52wdback{background:#37474f}
+.v52wdapp .v52wdagain{background:#ffd23f;color:#1a1430}
+.v52wdstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.v52wdstats div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px;text-align:center;font-size:16px}
+.v52wdstats b{display:block;font-size:22px;color:#ffd23f}
+.v52wdhud{font-size:18px;margin-bottom:8px}
+.v52wdq{font-size:clamp(28px,7vw,46px);font-weight:800;text-align:center;margin:10px 0 14px;letter-spacing:1px}
+#v52gIn{width:100%;min-height:52px;font:800 22px "Nunito",sans-serif;border-radius:12px;border:3px solid #ffd23f;padding:6px 12px;text-align:center}
+#v52gIn.bad{border-color:#ef5350}
+#v52gA{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.v52wdch{min-width:96px;min-height:56px;font-size:22px!important;background:#fff!important;color:#1a1430!important}
+.v52wdch.bad{background:#ef9a9a!important}
+.v52wdbig{font-size:34px;font-weight:800;color:#ffd23f;margin:6px 0}
+.v52wdapp .v52grid .v52item{color:#2b1d14}
+
+/* ===== v52 · CUỘC SỐNG: no bụng, bếp, căn tin, nấu ăn, flycam (tỷ lệ vàng 1:1.618, Nunito ≥16px) ===== */
+.v52lhun{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:2px 8px;min-height:26px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.18);border-radius:13px;color:#fff6dc;font:800 16px/1 Nunito,'Be Vietnam Pro',sans-serif;cursor:pointer;white-space:nowrap}
+.v52lhun .ic{font-size:16px}.v52lhun .bar{display:inline-block;width:42px;height:8px;background:rgba(0,0,0,.45);border-radius:4px;overflow:hidden}
+.v52lhun .bar i{display:block;height:100%;width:80%;background:linear-gradient(90deg,#9be38a,#2fbf71);transition:width .6s}
+.v52lhun[data-lv="1"] .bar i{background:linear-gradient(90deg,#ffe066,#ffd23f)}
+.v52lhun[data-lv="2"] .bar i,.v52lhun[data-lv="3"] .bar i{background:linear-gradient(90deg,#ffb74d,#ff8a2b)}
+.v52lhun[data-lv="2"],.v52lhun[data-lv="3"]{border-color:#ff8a2b;animation:v52lPulse 1.6s ease-in-out infinite}
+@keyframes v52lPulse{50%{box-shadow:0 0 0 4px rgba(255,138,43,.35)}}
+@media (max-width:600px){.v52lhun{font-size:16px;padding:2px 6px;gap:3px}.v52lhun .bar{width:26px}}
+#v52lEnter{display:block;max-width:min(320px,80vw);white-space:nowrap;position:absolute;left:50%;bottom:calc(132px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;padding:10px 20px;min-height:52px;border:2px solid #0a0f22;border-radius:26px;background:linear-gradient(180deg,#ffd23f,#ff8a2b);color:#2b1400;font:800 18px/1.15 Nunito,sans-serif;box-shadow:0 6px 0 #7a3a08;cursor:pointer;text-align:center}
+#v52lEnter small{display:block;font:700 16px/1.2 Nunito,sans-serif;opacity:.85}
+#v52lEnter[hidden]{display:none}
+.v52lbox{max-width:min(960px,96vw);font-family:Nunito,'Be Vietnam Pro',sans-serif}
+.v52lbox h2{font-family:Nunito,sans-serif;font-weight:800}
+.v52ltop{display:grid;grid-template-columns:1.618fr 1fr;gap:8px 14px;align-items:center;margin:4px 0 8px}
+.v52lmeter{display:flex;align-items:center;gap:8px;font:800 17px Nunito,sans-serif}
+.v52lmeter .bar{flex:1;height:12px;background:rgba(0,0,0,.4);border-radius:6px;overflow:hidden}.v52lmeter .bar i{display:block;height:100%;background:linear-gradient(90deg,#9be38a,#2fbf71)}
+.v52lmeter[data-lv="2"] .bar i,.v52lmeter[data-lv="3"] .bar i{background:linear-gradient(90deg,#ffb74d,#ff8a2b)}
+.v52lmeals{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.v52lmeals span{font:700 16px Nunito,sans-serif;padding:3px 8px;border-radius:12px;background:rgba(255,255,255,.08)}.v52lmeals .ok{background:#2fbf71;color:#05210f}
+.v52ltip{grid-column:1/-1;margin:0;font:700 16px/1.35 Nunito,sans-serif;color:#cfe8ff}
+.v52ltabs{margin:4px 0 10px}.v52ltabs button,.v52lbody .seg button{font:800 16px Nunito,sans-serif}
+.v52lbody{max-height:min(58vh,520px);overflow:auto;-webkit-overflow-scrolling:touch}
+.v52lbody .now{font:700 16px/1.4 Nunito,sans-serif}
+.v52lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.v52lcard{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;padding:8px 10px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:12px}
+.v52lcard .ic{width:62px;height:52px;display:grid;place-items:center;font-size:34px;background:rgba(0,0,0,.25);border-radius:10px}
+.v52lcard .ic canvas{width:58px;height:48px;image-rendering:pixelated;object-fit:contain}
+.v52lgrid.ing .v52lcard .ic canvas{width:44px;height:44px}
+.v52lcard .tx b{display:block;font:800 17px/1.2 Nunito,sans-serif}.v52lcard .tx b i{font-style:normal}
+.v52lcard .tx small{display:block;font:700 16px/1.35 Nunito,sans-serif;color:#b9c4ea}
+.v52lcard .tx small span{white-space:nowrap}.v52lcard .tx small .ok{color:#9be38a}.v52lcard .tx small .no{color:#ffab91;text-decoration:line-through}
+.v52lcard button{font:800 16px Nunito,sans-serif;min-height:44px;padding:6px 12px;white-space:nowrap}
+.v52lroomk{margin:4px 0 8px;font:800 17px Nunito,sans-serif;min-height:44px}
+@media (max-width:600px){.v52ltop{grid-template-columns:1fr}.v52lmeals{justify-content:flex-start}.v52lgrid{grid-template-columns:1fr}.v52lcard{grid-template-columns:52px 1fr auto}.v52lcard .ic{width:52px}}
+
+/* mini game nấu ăn: tràn viền, thanh trên mỏng trong suốt (trái: món · giữa: các bước · phải: ? ✕) */
+#v52lc{position:fixed;inset:0;z-index:62;background:#2b1d14;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;font-family:Nunito,'Be Vietnam Pro',sans-serif;color:#fff6dc}
+#v52lc[hidden],#v52lc [hidden]{display:none!important}
+#v52lc>canvas{position:absolute;inset:0;touch-action:none}
+.v52lc-top{position:absolute;left:0;right:0;top:0;height:52px;display:grid;grid-template-columns:1fr 1.618fr 1fr;align-items:center;padding:0 max(10px,env(safe-area-inset-left));background:linear-gradient(180deg,rgba(11,16,32,.72),rgba(11,16,32,.25));pointer-events:none}
+.v52lc-top>*{pointer-events:auto}.v52lc-top .l{display:flex;align-items:center;gap:6px;font:800 17px Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v52lc-top .l .em{font-size:22px}
+.v52lc-top .c{display:flex;justify-content:center;gap:4px}.v52lc-top .c span{display:flex;flex-direction:column;align-items:center;font-size:18px;opacity:.45;padding:0 4px;border-radius:8px}
+.v52lc-top .c span i{font:800 16px/1 Nunito,sans-serif;font-style:normal}.v52lc-top .c .on{opacity:1;background:rgba(255,210,63,.25)}.v52lc-top .c .ok{opacity:.85;color:#9be38a}
+.v52lc-top .r{display:flex;justify-content:flex-end;gap:8px}
+.v52lc-top .r button,.v52ld-top .r button{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(11,16,32,.55);color:#fff;font:800 18px Nunito,sans-serif;cursor:pointer}
+@media (max-width:600px){.v52lc-top{grid-template-columns:auto 1fr auto;gap:6px}.v52lc-top .l .nm{display:none}.v52lc-top .c span{padding:0 1px}.v52lc-top .c span i{display:none}.v52lc-top .c span.on i{display:block}}
+.v52lc-hint{position:absolute;left:50%;top:62px;transform:translateX(-50%);max-width:92vw;padding:8px 16px;border-radius:20px;background:rgba(11,16,32,.8);font:800 17px/1.3 Nunito,sans-serif;text-align:center;pointer-events:none;transition:opacity .5s}
+.v52lc-hint.off{opacity:0}
+.v52lc-help,.v52ld-help{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);padding:16px 18px;border-radius:16px;background:#17203f;border:2px solid #34427a;box-shadow:0 12px 40px rgba(0,0,0,.5);font:700 16px/1.45 Nunito,sans-serif;color:#eef1ff;z-index:3}
+.v52lc-help h3,.v52ld-help h3{margin:0 0 8px;font:800 20px Nunito,sans-serif}.v52lc-help p,.v52ld-help p{margin:0 0 8px}.v52lc-help button,.v52ld-help button{width:100%;min-height:44px;font:800 17px Nunito,sans-serif}
+.v52lc-end{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,16,32,.45);z-index:2}
+.v52lc-end .box{width:min(420px,92vw);padding:18px;border-radius:18px;background:#17203f;border:2px solid #ffd23f;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.v52lc-end canvas{width:154px;height:128px;image-rendering:pixelated}
+.v52lc-end h3{margin:6px 0 2px;font:800 22px Nunito,sans-serif}.v52lc-end .stars{margin:0;font-size:30px;color:#ffd23f;letter-spacing:4px}.v52lc-end .info{font:700 16px/1.4 Nunito,sans-serif;color:#cfe8ff}
+.v52lc-end .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.v52lc-end .row button{min-height:48px;font:800 16px Nunito,sans-serif;padding:4px}
+.v52lc-end .again{min-height:48px;width:61.8%;font:800 18px Nunito,sans-serif;background:#2fbf71;color:#05210f;border:2px solid #0a0f22;border-radius:24px;cursor:pointer}
+
+/* flycam chủ game: khung camera kiểu drone, phủ trong suốt lên thế giới */
+#v52ldBtn{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(210px + env(safe-area-inset-bottom));z-index:6;width:62px;height:62px;border-radius:50%;border:2px solid #0a0f22;background:radial-gradient(circle at 40% 35%,#7fe3ff,#1d5a8a);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 0 #0a2a44;cursor:pointer}
+#v52ldBtn span{font-size:24px;line-height:1}#v52ldBtn small{font:800 12px/1 Nunito,sans-serif;margin-top:2px}
+#v52ldBtn[hidden]{display:none}
+#v52ld{position:fixed;inset:0;z-index:61;touch-action:none;user-select:none;-webkit-user-select:none;font-family:Nunito,'Be Vietnam Pro',sans-serif;color:#fff}
+#v52ld[hidden],#v52ld [hidden]{display:none!important}
+#v52ld canvas.fr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+body.v52ld-on #stage>*:not(#world):not(#toast):not(canvas){visibility:hidden}
+.v52ld-top{position:absolute;left:0;right:0;top:0;height:52px;display:grid;grid-template-columns:1fr 1.618fr 1fr;align-items:center;padding:0 max(10px,env(safe-area-inset-left));background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0));text-shadow:0 1px 2px #000}
+.v52ld-top .l{display:flex;gap:8px;align-items:center;font:800 17px Nunito,sans-serif;white-space:nowrap;overflow:hidden}
+.v52ld-top .rec{color:#ff4d4d;font:800 16px Nunito,sans-serif;animation:v52ldRec 1s steps(2) infinite}@keyframes v52ldRec{50%{opacity:.2}}
+.v52ld-top .c{display:flex;justify-content:center;gap:12px;font:800 16px Nunito,sans-serif;white-space:nowrap}.v52ld-top .c .low{color:#ff8a65}
+.v52ld-top .r{display:flex;justify-content:flex-end;gap:8px}
+@media (max-width:600px){.v52ld-top{grid-template-columns:auto 1fr auto;gap:6px}.v52ld-top .l b{display:none}.v52ld-top .c{gap:8px}.v52ld-top .c .tm{display:none}}
+.v52ld-bar{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;max-width:calc(100vw - 16px);overflow-x:auto;padding:6px;border-radius:18px;background:rgba(11,16,32,.72)}
+.v52ld-bar button{flex:0 0 auto;min-width:58px;height:58px;border-radius:14px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.v52ld-bar button span{font-size:22px;line-height:1}.v52ld-bar button i{font:800 16px/1 Nunito,sans-serif;font-style:normal}.v52ld-bar button.on{background:#ff8fc4;color:#2b0a1a}
+@media (max-width:600px){.v52ld-bar button{min-width:50px;height:56px}.v52ld-bar button i{font-size:16px}}
+.v52ld-pop{position:absolute;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,94vw);max-height:42vh;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:14px;background:rgba(11,16,32,.86);border:1.5px solid rgba(255,255,255,.2)}
+.v52ld-pop button{min-height:44px;padding:6px 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer}.v52ld-pop button.on{background:#2fbf71;color:#05210f}
+.v52ld-chip{position:absolute;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:94vw;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px 12px;border-radius:16px;background:rgba(11,16,32,.82);border:1.5px solid #ffd23f;font:800 16px Nunito,sans-serif}
+.v52ld-chip small{font:700 16px Nunito,sans-serif;color:#b9c4ea}.v52ld-chip button{min-height:40px;padding:4px 10px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:800 16px Nunito,sans-serif;cursor:pointer}
+.v52ld-thumb{position:absolute;left:14px;top:64px;width:min(160px,36vw);border:3px solid #fff;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.5);transform:rotate(-3deg)}
+#v52ld:has(.v52ld-pop:not([hidden])) .v52ld-chip{display:none}
+@media (pointer:coarse){.v52ld-bar [data-k=zo],.v52ld-bar [data-k=zi]{display:none}}
+@media (max-height:520px){.v52lc-end .box{max-height:94vh;overflow:auto;padding:10px 14px;display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;text-align:left;width:min(640px,94vw)}.v52lc-end canvas{grid-row:1/4;width:116px;height:96px}.v52lc-end .row,.v52lc-end .again{grid-column:1/-1}.v52lc-end .again{justify-self:center}.v52lc-end .row{margin:6px 0}}
+/* ================= v53c · Thành phố an toàn: trạm cứu hỏa 114, đồn cảnh sát 113, Tháp Rubik 81, sự cố máy bay (tỷ lệ vàng, Nunito ≥ 16px) ================= */
+#v53cHud,#v53cDeck{position:absolute;inset:0;z-index:40;pointer-events:none;font-family:Nunito,'Be Vietnam Pro',sans-serif}
+#v53cHud[hidden],#v53cDeck[hidden],#v53cPanel[hidden],#v53cMsg[hidden],#v53cMis[hidden],#v53cAct[hidden],#v53cAct2[hidden],#v53cEnter[hidden],#v53cEm[hidden],#v53cEmB[hidden],#v53cLift[hidden],#v53cMgR[hidden],#v53cMgEnd[hidden],#v53cMgHelp[hidden],#v53cPop[hidden],#v53cQf[hidden]{display:none!important}
+#v53cPad,#v53cDeckPad{position:absolute;inset:0;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}
+#v53cKnob{display:none;position:fixed;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,80,60,.32);border:3px solid rgba(255,255,255,.85);box-shadow:0 0 0 30px rgba(255,255,255,.08);pointer-events:none}
+#v53cStat,#v53cDS{flex:1;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding:8px 16px;border-radius:16px;background:rgba(11,16,32,.62);color:#fff;font-size:16px;font-weight:700}
+#v53cStat b,#v53cDS b{color:#ffe9a8}
+#v53cSir.on{background:#d62828;border-color:#fff;animation:v53cBlink .5s steps(2) infinite}
+#v53cMis{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);max-width:min(560px,92vw);padding:8px 18px;border-radius:14px;background:rgba(31,79,191,.9);color:#fff;font-size:17px;font-weight:800;text-align:center}
+#v53cMsg{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px);transform:translateX(-50%);max-width:min(560px,86vw);padding:10px 18px;border-radius:14px;background:rgba(11,16,32,.82);color:#fff;font-size:16px;font-weight:700;text-align:center;line-height:1.35;pointer-events:none}
+#v53cBtns{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 14px);transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
+#v53cBtns button{pointer-events:auto;min-height:52px;padding:10px 22px;border-radius:26px;border:0;font:800 17px Nunito,sans-serif;white-space:nowrap;cursor:pointer}
+#v53cAct{background:#ffd23f;color:#1d2238;box-shadow:0 4px 0 #c99a10}#v53cAct2{background:#2f7ad8;color:#fff;box-shadow:0 4px 0 #1d4f99}
+body.v53cOn #v41Col,body.v53cOn #mJoy,body.v53cOn .mobctl,body.v53cOn #v50Enter,body.v53cOn #v51tEnter,body.v53cOn #prof,body.v53cOn #quick,body.v53cOn #mtrack,body.v53cOn #mlog,body.v53cOn #mini,body.v53cOn #v32MenuBtn,body.v53cOn #v32MisBtn,body.v53cOn #v32LogBtn,body.v53cOn #hint,body.v53cOn #stage .hud{display:none!important}
+.v53cEnter{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:7;min-height:54px;padding:8px 22px;border-radius:30px;color:#fff!important;border:0!important;font:800 18px Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);white-space:nowrap;cursor:pointer;animation:v51tpulse 1.6s ease-in-out infinite}
+.v53cEnter small{font-size:16px;font-weight:700;opacity:.85}
+.v53c-fire{background:linear-gradient(90deg,#d62828,#ff8a1e)!important}.v53c-police{background:linear-gradient(90deg,#1d2c55,#2f62c9)!important}.v53c-tower81{background:linear-gradient(90deg,#2a6f9c,#9b6bff)!important}
+#v53cPanel{position:absolute;inset:0;z-index:46;display:flex;align-items:center;justify-content:center;background:rgba(5,8,20,.5);font-family:Nunito,'Be Vietnam Pro',sans-serif;padding:12px}
+.v53cGold{display:grid;grid-template-columns:1.618fr 1fr;gap:14px;padding:14px}
+.v53cBig{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}.v53cBig p{grid-column:1/-1;margin:0;font-size:16px;line-height:1.45;color:#d5dbef}
+.v53cBig canvas{width:160px;height:99px;border-radius:12px;background:#4f9a5a;image-rendering:pixelated}.v53cBig canvas[height="160"]{width:99px;height:160px;background:linear-gradient(#7ec8f0,#cfeefc)}
+.v53cAct{display:flex;flex-direction:column;gap:8px}.v53cAct button{margin:0!important;width:100%;text-align:left}
+.v53cLiftT{font-size:17px;color:#ffe9a8}
+.v53cHot{color:#ffb3a8!important;font-weight:800}
+.v53cNote{margin:0;padding:6px 16px 10px;font-size:16px;line-height:1.45;color:#d5dbef}
+.v53cBad{display:flex;flex-wrap:wrap;gap:6px;padding:4px 14px 14px}.v53cBad span{padding:6px 10px;border-radius:10px;background:#1a2242;color:#6f7aa6;font-size:15px;font-weight:800;filter:grayscale(1)}.v53cBad span.on{background:#2b3a1f;color:#ffe9a8;filter:none;box-shadow:inset 0 0 0 2px #ffd23f}
+.v53cBigIc{display:block;font-size:46px;line-height:1.2}
+.v53cLes{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#1a2a4a;font-size:16px;line-height:1.45;text-align:left;color:#e8eefc}
+.v53cQ{padding:14px 16px}.v53cQt{margin:0 0 12px;font-size:19px;font-weight:800;text-align:center}
+.v53cOpts{display:grid;gap:8px}.v53cOpts button{margin:0!important;min-height:52px!important;font-size:17px!important;text-align:left}.v53cOpts button.ok{background:#2fbf71!important}.v53cOpts button.no{background:#c0392b!important}
+.v53cNums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}.v53cNums div{display:flex;flex-direction:column;align-items:center;padding:12px 6px;border-radius:14px;background:#1a2242}.v53cNums b{font-size:40px;color:#ffd23f;line-height:1.1}.v53cNums span{font-size:16px;font-weight:700;text-align:center}
+.v53cFood{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;padding:6px 14px}.v53cFood button{margin:0!important;display:flex!important;flex-direction:column;align-items:center;gap:2px;background:#1a2242!important;border:2px solid transparent!important}.v53cFood button.on{border-color:#ffd23f!important;background:#2b3a1f!important}.v53cFood i{font-style:normal;font-size:30px}.v53cFood small{font-size:14px;color:#9fb0d8}
+#v53cPop{position:absolute;left:50%;top:max(64px,7%);transform:translateX(-50%);z-index:70;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 26px;border-radius:20px;background:linear-gradient(#26305a,#141b33);border:3px solid #ffd23f;color:#fff;font-family:Nunito,sans-serif;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5);pointer-events:none;max-width:88vw}
+#v53cPop i{font-style:normal;font-size:54px;line-height:1.1}#v53cPop b{font-size:20px;color:#ffe9a8}#v53cPop span{font-size:16px}
+#v53cPop.go{animation:v53cPopIn .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes v53cPopIn{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+@keyframes v53cBlink{50%{background:#1d4fd8}}
+/* sự cố máy bay */
+#v53cEm{position:absolute;inset:0;z-index:42;pointer-events:none;font-family:Nunito,sans-serif}
+#v53cEmV{position:absolute;inset:0;box-shadow:inset 0 0 0 6px rgba(255,40,30,.9),inset 0 0 90px rgba(255,40,30,.55);animation:v53cWarn 1s ease-in-out infinite}
+@keyframes v53cWarn{50%{box-shadow:inset 0 0 0 3px rgba(255,40,30,.4),inset 0 0 40px rgba(255,40,30,.2)}}
+.v53cEmBox{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 64px);width:min(330px,calc(100vw - 100px));padding:10px 14px;border-radius:16px;background:rgba(40,8,12,.88);border:2px solid #ff5a4a;color:#fff;pointer-events:auto}
+.v53cEmHd{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center}.v53cEmHd b{font-size:18px;color:#ffd0c8}.v53cEmHd span{grid-column:2;font-size:16px;font-weight:700}
+#v53cLamp{grid-row:1/3;width:34px;height:34px;border-radius:50%;background:#ff2b20;box-shadow:0 0 18px #ff2b20;animation:v53cLampK .6s steps(2) infinite}
+@keyframes v53cLampK{50%{background:#5a0d0a;box-shadow:none}}
+#v53cEmL{margin:8px 0;padding-left:4px;list-style:none;font-size:16px}#v53cEmL li{margin:4px 0;opacity:.55}#v53cEmL li.ok{opacity:.9}#v53cEmL li.now{opacity:1}#v53cEmL li span{display:block;font-weight:700;color:#ffe9a8;line-height:1.35}
+#v53cEmB{width:100%;min-height:50px;border-radius:14px;border:0;background:#ffd23f;color:#1d2238;font:800 17px Nunito,sans-serif;cursor:pointer}#v53cEmB.red{background:#e8372c;color:#fff;box-shadow:0 4px 0 #8f1611}
+@media (orientation:landscape) and (max-height:500px){.v53cEmBox{top:62px;padding:6px 10px}#v53cEmL{margin:4px 0}#v53cEmL li:not(.now){display:none}}
+/* thang máy + đài quan sát */
+#v53cLift{position:absolute;inset:0;z-index:48;display:flex;align-items:center;justify-content:center;background:#1b2130;font-family:Nunito,sans-serif;color:#fff}
+.v53cLD{position:absolute;inset:0;display:flex}.v53cLD i{flex:1;background:linear-gradient(90deg,#9aa4b5,#d9dee8 40%,#8d97a8);transition:transform .5s ease-in}.v53cLD i:first-child{border-right:2px solid #5a6374}
+#v53cLift.open .v53cLD i:first-child{transform:translateX(-100%)}#v53cLift.open .v53cLD i:last-child{transform:translateX(100%)}
+.v53cLC{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 26px;border-radius:18px;background:rgba(11,16,32,.85);max-width:86vw;text-align:center}
+#v53cLN{font:800 64px Nunito,sans-serif;color:#ffd23f;font-variant-numeric:tabular-nums;min-width:2.5ch}#v53cLT{font-size:17px;font-weight:700}
+.v53cWin{position:absolute;inset:0;pointer-events:none;border:clamp(10px,2.4vw,22px) solid #232a3a;box-shadow:inset 0 0 60px rgba(150,200,255,.25);background:linear-gradient(90deg,transparent calc(38.2% - 3px),rgba(35,42,58,.9) calc(38.2% - 3px),rgba(35,42,58,.9) calc(38.2% + 3px),transparent calc(38.2% + 3px))}
+#v53cDF{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 14px);transform:translateX(-50%);width:min(560px,88vw);padding:10px 16px;border-radius:14px;background:rgba(11,16,32,.82);color:#fff;font-size:16px;font-weight:700;line-height:1.4;text-align:center;pointer-events:none}
+/* mini game dập lửa */
+#v53cMgR{position:absolute;inset:0;z-index:60;background:#0b1028;font-family:Nunito,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#v53cMgC{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.v53cMgTop{position:absolute;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;gap:8px}
+#v53cMgS{flex:1;text-align:center;padding:8px 14px;border-radius:16px;background:rgba(11,16,32,.45);font-size:17px;font-weight:800}
+#v53cMgEnd,#v53cMgHelp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,88vw);padding:16px 20px;border-radius:18px;background:rgba(20,27,51,.94);border:2px solid #2c3a66;text-align:center;font-size:16px;line-height:1.45}
+#v53cMgEnd b{display:block;font-size:19px}#v53cMgEnd button{margin-top:10px;min-height:50px;padding:10px 26px;border-radius:24px;border:0;background:#ffd23f;color:#1d2238;font:800 18px Nunito,sans-serif;cursor:pointer}
+#v53cMgHelp{text-align:left}#v53cMgHelp ol{margin:6px 0;padding-left:22px}
+@media (max-width:600px){.v53cGold{grid-template-columns:1fr}.v53cNums b{font-size:32px}#v53cBtns button{padding:10px 16px;font-size:16px}.v53cEnter small{display:none}#v53cStat,#v53cDS{font-size:16px;padding:6px 10px;gap:2px 10px}}
+@media (orientation:landscape) and (max-height:500px){#v53cMis{top:58px;padding:4px 14px}#v53cMsg{bottom:74px}}
+@media (prefers-reduced-motion:reduce){.v53cEnter,#v53cEmV,#v53cLamp,#v53cSir.on{animation:none}}
+/* ===== v53s · biển khơi: nút nổi Câu cá / Nhảy sang tàu, sổ tay cá (tỷ lệ vàng 1:1.618) ===== */
+#v53sAct{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;max-width:calc(100vw - 32px);pointer-events:none;font-family:"Nunito",sans-serif}
+#v53sAct[hidden]{display:none}
+#v53sAct button{pointer-events:auto;min-height:52px;padding:0 26px;border-radius:30px;border:0;font:800 18px "Nunito",sans-serif;color:#0b1028;background:#ffd23f;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer;touch-action:manipulation;white-space:nowrap}
+#v53sAct button[hidden]{display:none}
+#v53sAct #v53sJumpB{background:#ff8a2b;animation:v53spulse 1.6s ease-in-out infinite}
+#v53sAct #v53sBookB{min-width:52px;padding:0;background:#f7f5ef;font-size:22px}
+#v53sAct small{flex-basis:100%;text-align:center;font:700 16px "Nunito",sans-serif;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.8)}
+#v53sAct small:empty{display:none}
+@keyframes v53spulse{50%{transform:scale(1.06)}}
+body.touchdev #v53sAct{bottom:calc(env(safe-area-inset-bottom) + 168px)}
+#v53sBook{position:fixed;inset:0;z-index:60;background:rgba(5,8,20,.72);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))}
+#v53sBook[hidden]{display:none}
+#v53sBook .v53sbk{width:min(100%,680px);max-height:min(88dvh,820px);display:flex;flex-direction:column;background:#10203c;color:#f7f5ef;border-radius:20px;border:2px solid #2d4a7a;font:700 16px "Nunito",sans-serif;overflow:hidden}
+#v53sBook header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;font-size:20px}
+#v53sBook .v53sx{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:20px}
+#v53sBook nav{display:flex;gap:8px;padding:0 16px}
+#v53sBook nav button{flex:1;min-height:46px;border-radius:14px;border:0;background:rgba(255,255,255,.08);color:#f7f5ef;font:800 17px "Nunito",sans-serif}
+#v53sBook nav button[aria-pressed="true"]{background:#ffd23f;color:#0b1028}
+#v53sBook .v53ssum{margin:10px 16px 6px;color:#bcd0f5;font-size:16px}
+#v53sBook .v53sbody{overflow-y:auto;padding:4px 16px 16px;display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:600px){#v53sBook .v53sbody{grid-template-columns:1fr 1fr}}
+.v53scard,.v53srow{display:grid;grid-template-columns:38.2fr 61.8fr;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:14px;padding:8px;border-left:5px solid #b0bec5}
+.v53scard.v53sr1{border-left-color:#4fc3f7}.v53scard.v53sr2{border-left-color:#b06bff}.v53scard.v53sr3{border-left-color:#ffd23f}
+.v53scard img,.v53srow img{width:100%;max-width:120px;image-rendering:pixelated}
+.v53scard.v53sunk img{filter:brightness(0) opacity(.45)}
+.v53scard b,.v53srow b{display:block;font-size:17px}
+.v53scard small,.v53srow small{display:block;color:#ffd23f;font-size:16px}
+.v53scard span{display:block;color:#d6e4ff;font-size:16px;line-height:1.35}
+.v53srow{grid-template-columns:72px 1fr auto auto}
+.v53srow img{width:72px}
+.v53srow button,.v53sall button{min-height:46px;padding:0 14px;border-radius:12px;border:0;background:#ffd23f;color:#0b1028;font:800 16px "Nunito",sans-serif}
+.v53srow button[data-a="cook"]{background:#ff8a65}
+.v53srow button:disabled{opacity:.45}
+.v53sall{display:block;grid-column:1/-1;background:none;border:0;padding:0}
+.v53sall button{width:100%}
+@media (max-width:420px){.v53srow{grid-template-columns:56px 1fr 1fr}.v53srow img{width:56px;grid-row:1/3}.v53srow>div{grid-column:2/4}}
+@media (prefers-reduced-motion:reduce){#v53sAct #v53sJumpB{animation:none}}
+/* ===== v53v: nhịp chill — menu/modal hiện ra mượt, thông báo dễ đọc; nhân vật sắc nét vẽ trong canvas ===== */
+body.v53chill .modal:not([hidden]){animation:v53vFade .32s cubic-bezier(.22,.8,.3,1) both}
+body.v53chill .modal:not([hidden]) > *{animation:v53vPop .38s cubic-bezier(.22,.8,.3,1) both}
+body.v53chill #toast:not([hidden]){animation:v53vToast .45s cubic-bezier(.22,.8,.3,1) both;font-family:Nunito,"Be Vietnam Pro",sans-serif;font-weight:700}
+body.v32phone.v53chill #stage #toast.toast{font-size:16px}
+@keyframes v53vFade{from{opacity:0}to{opacity:1}}
+@keyframes v53vPop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes v53vToast{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){body.v53chill .modal:not([hidden]),body.v53chill .modal:not([hidden]) > *,body.v53chill #toast:not([hidden]){animation:none}}
+/* v56p · góc nhìn hành tinh */
+#v56pBtn.on .ic{border-color:#7fe3ff;box-shadow:0 0 0 2px rgba(127,227,255,.55),0 4px 12px rgba(0,0,0,.35)}
+#v56pBtn .ic{font-size:26px}
+#v56pBtn.v56p-float{position:absolute;z-index:6;right:12px;top:40%}
+#v56pBack{position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom));padding:10px 21px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(11,16,32,.82);color:#F7F5EF;font:800 17px/1.2 Nunito,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer}
+#v56pBack[hidden]{display:none}

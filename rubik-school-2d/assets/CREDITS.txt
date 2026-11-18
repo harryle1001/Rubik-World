@@ -29,3 +29,40 @@ v50 · Học viện Phép thuật Rubik (Rubik Spellcraft Academy)
     License: CC0 1.0 Universal (public domain). https://creativecommons.org/publicdomain/zero/1.0/
   Mọi thứ khác (lâu đài, núi, hồ, cầu, nhà kính, áo choàng, huy hiệu 6 nhà, cú, nến, hạt phép, 7 mini game, âm thanh)
   vẽ / tạo bằng code (canvas + WebAudio), thiết kế gốc, không dùng hình từ phim, game hay trang bán hàng.
+
+v51a · Phố Cầu Vồng Phép Thuật (Rainbow Spell Lane)
+  KHÔNG tải tài nguyên bên ngoài nào. Toàn bộ hình được vẽ bằng code (canvas), thiết kế gốc, cache thành sprite:
+  phố lát đá cong, nhà khung gỗ nhiều tầng nghiêng, mái nhọn lệch, biển treo, đèn lồng, cờ 6 màu Rubik, quầy hàng,
+  Tháp Đồng Hồ Cầu Vồng, ngân hàng heo đất, bưu cục cú, xe kem, xe bóng bay, đài phun, 7 thú cưng, 5 chổi, 5 đồ chơi Rubik.
+  Âm thanh dùng lại bộ tạo âm WebAudio của v50. Hình đũa trong Tiệm Đũa dùng lại atlas CC0 "Simple Wands" (đã ghi ở trên).
+  Tên phố, tên tiệm, nhân vật, vật phẩm đều tự đặt, không dùng tên/hình từ phim, truyện hay game nào.
+v51p · Máy bay & Sân bay Rubik (2D)
+  Không tải tài nguyên ngoài. Toàn bộ máy bay (Cánh Én, Hải Âu, Chuồn Chuồn, Băng Rôn, Sao Băng, Chong Chóng),
+  sân bay (đường băng, hangar, tháp điều khiển, ống gió, đèn đường băng), đảo nhỏ, mây, khói, vòng số, cột mốc,
+  bưu phẩm và tiếng động cơ đều vẽ / tạo bằng code (canvas pixel art + WebAudio), thiết kế gốc,
+  không dùng hình từ hãng máy bay, game hay phim. Giấy phép: cùng giấy phép với mã nguồn của game.
+v51t · Trường Tin học Rubik (Rubik Code School)
+  Không dùng file tài nguyên bên ngoài. Toà nhà (kính, mái xanh, biển chữ pixel, ăng-ten), sân robot, phòng máy,
+  phòng robot, góc thư viện code, học sinh / cô giáo, 7 bài học, chứng chỉ và âm thanh đều vẽ / tạo bằng code
+  (canvas + WebAudio) trong js/ext/v51t-*.js. Thiết kế gốc: không dùng tên, logo, giao diện của Scratch, Code.org, Minecraft
+  hay sản phẩm khác. Chữ pixel = font Nunito / Be Vietnam Pro (đã có trong game) vẽ nhỏ rồi phóng to không làm mịn.
+v52 Thế giới rộng (đất liền, cầu, sông, đồi, rừng, đồng lúa, bãi biển, làng, phố đi bộ, TTTM Cầu Vồng, nội thất, laptop):
+không dùng tệp ảnh/âm thanh ngoài. Mọi hình (địa hình, nhà, TTTM, quầy hàng, sản phẩm điện máy, người, đèn) là pixel art
+tự vẽ bằng code canvas trong js/ext/v52w-*.js và cache thành sprite/ô nền. Tên cửa hàng, sản phẩm là tên tự đặt, không dùng thương hiệu thật.
+Nội thất trong nhà tái dùng bộ đồ nội thất vẽ bằng code có sẵn (drawDecor, drawWallFloor, demoRoom).
+v52 (Cuộc sống: no bụng, bếp, căn tin, quầy ăn, flycam chủ game) — js/ext/v52l-*.js
+  Không dùng file ảnh hay âm thanh bên ngoài. 21 nguyên liệu, 13 món ăn, chòi bếp, quầy căn tin, xe đẩy đồ ăn,
+  bong bóng "đói" đều là pixel art tự vẽ bằng code (canvas), vẽ một lần rồi cache thành sprite.
+  Tiếng bụng kêu, tiếng xèo xèo, tiếng dao, tiếng cánh quạt flycam và tiếng màn trập tạo bằng Web Audio API.
+  Tên flycam "Chuồn Chuồn RB-1" và mọi thiết kế là tự đặt, không dùng tên thương hiệu thật.
+
+v53c · Thành phố an toàn (Trạm cứu hỏa 114, Đồn cảnh sát 113, Tháp Rubik 81, sự cố máy bay)
+  Không dùng ảnh hay âm thanh bên ngoài. Toà nhà, xe cứu hỏa, xe cảnh sát, ngọn lửa, khói, tia nước, đèn LED
+  đều vẽ pixel bằng code (canvas) rồi cache thành sprite; còi xe, chuông báo sự cố, tiếng phun nước tạo bằng WebAudio
+  trong js/ext/v53c-*.js. "Tháp Rubik 81" là thiết kế gốc (kiểu bó tre, tỷ lệ vàng), không dùng tên, logo hay hình
+  của toà nhà thương mại nào.
+
+v53s Biển khơi (câu cá thả neo ngoài biển, sổ tay cá, tàu hải tặc Râu Cam):
+không dùng file ảnh hay âm thanh bên ngoài. Chim hải âu, phao câu, rác biển, bản đồ kho báu kiểu Rubik,
+boong tàu, buồm, cờ và mũ hải tặc đều tự vẽ pixel art bằng code canvas (js/ext/v53s-*.js) và cache thành sprite.
+Cá dùng lại hình vẽ bằng code sẵn có (drawSea2, EXT12); âm thanh dùng lại các hàm WebAudio sẵn có và file CC0 đã ghi ở trên.
