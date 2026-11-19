@@ -1,3 +1,25 @@
 [build]
   publish = "."
   command = ""
+
+# v61l: file có hash trong tên không bao giờ đổi → cache 1 năm
+[[headers]]
+  for = "/dist/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/js/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# trang chính và service worker: luôn hỏi lại → bản mới có hiệu lực ngay
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
