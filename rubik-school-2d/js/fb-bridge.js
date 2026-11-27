@@ -100,19 +100,28 @@
     const beat = () => uid() && pRef().set({ uid: uid(), at: Date.now(), p: myPres }).catch(() => {});
     setInterval(beat, 25000);
     addEventListener('pagehide', () => { try { pRef().delete(); } catch (e) {} });
+    // Không so giờ giữa các máy (đồng hồ máy có thể lệch nhau vài phút → máy này thấy máy kia, máy kia không thấy).
+    // Mỗi máy tự ghi lại lúc NÓ nhận được nhịp tim mới của từng bạn (theo đồng hồ của chính nó) và xét theo đó.
+    const seen = new Map();   // peer → {at: giá trị 'at' gần nhất, local: Date.now() lúc thấy nó đổi}
     function emitPeers() {
       const now = Date.now(), live = new Map();
-      lastDocs.forEach(d => { const v = d.data(); if (v && now - (v.at || 0) < 70000) live.set(d.id, v); });
+      lastDocs.forEach(d => { const v = d.data(); if (!v) return; const s = seen.get(d.id);
+        if (!s) seen.set(d.id, { at: v.at, local: d.id === peer || Math.abs(now - (v.at || 0)) < 600000 ? now : 0 });
+        else if (s.at !== v.at) { s.at = v.at; s.local = now; }
+        if (now - seen.get(d.id).local < 70000) live.set(d.id, v); });
       const left = [...known.keys()].filter(k => !live.has(k)).map(k => ({ peer: k }));
       known = live;
       const peers = [...live.entries()].map(([k, v]) => ({ peer: k, sameTab: k === peer, kind: 'viewer', presence: v.p || {} }));
       if (!peers.some(p => p.sameTab)) peers.push({ peer, sameTab: true, kind: 'viewer', presence: myPres });
       peerFns.forEach(f => { try { f({ peers, left }); } catch (e) {} });
-      lastDocs.forEach(d => { const v = d.data(); if (v && now - (v.at || 0) > 86400000) d.ref.delete().catch(() => {}); });
+      lastDocs.forEach(d => { const v = d.data(), sl = seen.get(d.id); if (v && sl && now - sl.local > 86400000) d.ref.delete().catch(() => {}); });
     }
     fs.collection('rt_presence').onSnapshot(s => { lastDocs = s.docs; emitPeers(); }, () => {});
     setInterval(emitPeers, 30000);
-    fs.collection('rt_events').where('at', '>', t0).orderBy('at').onSnapshot(s => {
+    // sự kiện: lấy rộng 10 phút về trước để chịu được đồng hồ lệch, bỏ những cái đã có sẵn lúc mở trang (lần chụp đầu)
+    let evFirst = true;
+    fs.collection('rt_events').where('at', '>', t0 - 600000).orderBy('at').onSnapshot(s => {
+      if (evFirst) { evFirst = false; return; }
       s.docChanges().forEach(ch => {
         if (ch.type !== 'added') return; const v = ch.doc.data(); if (!v) return;
         (handlers[v.topic] || []).forEach(f => { try { f({ data: v.data, peer: v.peer, isMe: v.peer === peer }); } catch (e) {} });
