@@ -6,7 +6,7 @@
 // 3. Cùng giờ: rsNow() = giờ máy chủ (fb-bridge đo độ lệch đồng hồ máy). Giờ trong ngày, mùa, thời tiết đều tính từ giờ đó
 //    bằng số ngẫu nhiên có hạt giống chung → mọi máy online cùng thấy một mùa, một thời tiết.
 // Tên toàn cục tiền tố v76o / V76O.
-const V76O = {st:{}, lastKey:'', lastSend:0, DELAY:1300, MAXGAP:1600};
+const V76O = {st:{}, lastKey:'', lastSend:0, DELAY:1300, MAXGAP:1600, WMIN:15};   // WMIN: thời tiết đổi mỗi 15 phút thật
 function rsNow(){ try { if(window.HQFB && typeof window.HQFB.now === 'function') return window.HQFB.now(); } catch(e){} return Date.now(); }
 // số ngẫu nhiên có hạt giống (mọi máy ra cùng dãy số)
 function v76oRng(seed){ let a = (seed ^ 0x9e3779b9) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0)/4294967296; }; }
@@ -17,7 +17,7 @@ const V76O_TZ = 7*3600e3;   // giờ Việt Nam: ô thời gian cắt theo giờ
 v49rDaySeason = function(){ const k = Math.floor((rsNow() + V76O_TZ)/(V49R_SEASON_MIN*60e3)); if(V49R.d !== k || !V49R.s){ V49R.d = k; V49R.s = V49R_SEASONS[Math.floor(v76oRng(k*7 + 1)()*4)]; } return V49R.s; };
 function v76oWeather(force){
   if(typeof SETTINGS !== 'undefined' && !SETTINGS.weatherHourly) return;
-  const slot = Math.floor((rsNow() + V76O_TZ)/(V49R_WEATHER_MIN*60e3)); if(!force && typeof V25 !== 'undefined' && slot === V25.wslot) return; if(typeof V25 !== 'undefined') V25.wslot = slot;
+  const slot = Math.floor((rsNow() + V76O_TZ)/(V76O.WMIN*60e3)); if(!force && typeof V25 !== 'undefined' && slot === V25.wslot) return; if(typeof V25 !== 'undefined') V25.wslot = slot;
   const s = v49rDaySeason(); if(s !== season) v49rSS0(s, true);
   const wts = Object.assign({}, W_WEIGHTS[season]); ['songthan', 'dongdat', 'sieubao'].forEach(k => delete wts[k]); let tot = 0; for(const k in wts) tot += wts[k];
   let r = v76oRng(slot*13 + 5)()*tot, choice = 'nang'; for(const k in wts){ r -= wts[k]; if(r <= 0){ choice = k; break; } }

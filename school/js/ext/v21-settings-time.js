@@ -44,7 +44,7 @@ function renderSettings(){
   $('#stNow').textContent = `Bây giờ: ${['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'][dow()]} · ${String(Math.floor(clock/60) % 24).padStart(2, '0')}:${String(Math.floor(clock % 60)).padStart(2, '0')} · mùa ${SEASONS[season].name} · ${WEATHERS[weather].name}`;
   const box = $('#stKeys'); box.innerHTML = '';
   Object.keys(KEY_NAMES).forEach(a => { const row = el('div', {className:'strow'}); row.appendChild(el('span', {}, KEY_NAMES[a])); const b = el('button', {type:'button', className:'kbd'}, SET_WAIT === a ? 'Nhấn phím mới…' : keyLabel(S0.keys[a])); if(SET_WAIT === a) b.classList.add('wait'); b.onclick = () => { SET_WAIT = a; renderSettings(); }; row.appendChild(b); box.appendChild(row); });
-  [['Mũi tên', 'Di chuyển (cố định)'], ['Space', 'Dừng / chạy thời gian'], ['F', 'Camera theo dõi'], ['Esc', 'Đóng cửa sổ'], ['Lăn chuột', 'Phóng to / thu nhỏ']].forEach(([k, n]) => { const row = el('div', {className:'strow fixed'}); row.appendChild(el('span', {}, n)); row.appendChild(el('b', {className:'kbd'}, k)); box.appendChild(row); });
+  [['Mũi tên', 'Di chuyển (cố định)'], ['F', 'Camera theo dõi'], ['Esc', 'Đóng cửa sổ'], ['Lăn chuột', 'Phóng to / thu nhỏ']].forEach(([k, n]) => { const row = el('div', {className:'strow fixed'}); row.appendChild(el('span', {}, n)); row.appendChild(el('b', {className:'kbd'}, k)); box.appendChild(row); });
 }
 function setCapture(e){
   if(!SET_WAIT || !openModal || openModal.id !== 'mSet') return; e.preventDefault(); e.stopPropagation();
