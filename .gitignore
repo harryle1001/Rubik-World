@@ -1,9 +1,9 @@
 node_modules/
-data/players.json
+rubik-school-2d/ban-online-phaser-cu/data/players.json
+rubik-school-2d/ban-online-phaser-cu/data/admin.json
+rubik-school-2d/ban-online-phaser-cu/data/world.json
 *.png
-!public/assets/**/*.png
-!client/icons/*.png
-data/admin.json
-data/world.json
-school/tools/qa/out/
-school/tools/qa/v74q/out/
+!rubik-school-2d/ban-online-phaser-cu/public/assets/**/*.png
+!rubik-school-2d/ban-online-phaser-cu/client/icons/*.png
+rubik-school-2d/tools/qa/out/
+rubik-school-2d/tools/qa/v74q/out/
