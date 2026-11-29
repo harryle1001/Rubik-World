@@ -11,8 +11,8 @@ function setSave(){ try { localStorage.setItem(SET_KEY, JSON.stringify(SETTINGS)
 function applyKeymap(){ Object.keys(KEYMAP).forEach(k => { if(!k.startsWith('Arrow')) delete KEYMAP[k]; }); const K = SETTINGS.keys; [['up2', 'up'], ['down2', 'down'], ['left2', 'left'], ['right2', 'right']].forEach(([a, d]) => { if(K[a]) KEYMAP[K[a]] = d; }); }
 function applyDisplay(){ stage.classList.toggle('nomini', !SETTINGS.minimap); stage.classList.toggle('notrack', !SETTINGS.tracker); }
 // ---------- real time ----------
-const realMin = () => { const d = new Date(); return d.getHours()*60 + d.getMinutes() + d.getSeconds()/60; };
-const realDow = () => (new Date().getDay() + 6) % 7; // 0 = Thứ 2
+const realMin = () => { const d = new Date(typeof rsNow === 'function' ? rsNow() : Date.now()); return d.getHours()*60 + d.getMinutes() + d.getSeconds()/60; };
+const realDow = () => (new Date(typeof rsNow === 'function' ? rsNow() : Date.now()).getDay() + 6) % 7; // 0 = Thứ 2
 const SEASON_ORDER = ['xuan', 'ha', 'thu', 'dong'];
 function realSeason(){ const d = new Date(), idx = Math.floor((d.getTime() - d.getTimezoneOffset()*60000)/86400000); return SEASON_ORDER[((idx % 4) + 4) % 4]; }
 function rtSync(){
