@@ -97,7 +97,9 @@
     const t0 = Date.now(), handlers = {}, peerFns = [];
     let myPres = {}, known = new Map(), lastDocs = [];
     const pRef = () => fs.collection('rt_presence').doc(peer);
-    const beat = () => uid() && pRef().set({ uid: uid(), at: Date.now(), p: myPres }).catch(() => {});
+    // giờ máy chủ: mỗi nhịp tim ghi kèm serverTimestamp; đọc lại thì biết đồng hồ máy này lệch bao nhiêu → HQFB.now()
+    let sentAt = 0;
+    const beat = () => { if (!uid()) return; sentAt = Date.now(); return pRef().set({ uid: uid(), at: sentAt, st: firebase.firestore.FieldValue.serverTimestamp(), p: myPres }).catch(() => {}); };
     setInterval(beat, 25000);
     addEventListener('pagehide', () => { try { pRef().delete(); } catch (e) {} });
     // Không so giờ giữa các máy (đồng hồ máy có thể lệch nhau vài phút → máy này thấy máy kia, máy kia không thấy).
@@ -116,7 +118,10 @@
       peerFns.forEach(f => { try { f({ peers, left }); } catch (e) {} });
       lastDocs.forEach(d => { const v = d.data(), sl = seen.get(d.id); if (v && sl && now - sl.local > 86400000) d.ref.delete().catch(() => {}); });
     }
-    fs.collection('rt_presence').onSnapshot(s => { lastDocs = s.docs; emitPeers(); }, () => {});
+    fs.collection('rt_presence').onSnapshot(s => { lastDocs = s.docs;
+      const me = s.docs.find(d => d.id === peer), v = me && me.data(), recv = Date.now();
+      if (v && v.st && v.st.toMillis && v.at === sentAt && recv - sentAt < 10000) { const o = v.st.toMillis() - (sentAt + recv) / 2; srvOff = srvOff == null ? o : srvOff * .7 + o * .3; }
+      emitPeers(); }, () => {});
     setInterval(emitPeers, 30000);
     // sự kiện: lấy rộng 10 phút về trước để chịu được đồng hồ lệch, bỏ những cái đã có sẵn lúc mở trang (lần chụp đầu)
     let evFirst = true;
@@ -138,9 +143,9 @@
       join: () => makeRoom(), leave: async () => { try { await pRef().delete(); } catch (e) {} }
     };
   }
-  let roomInst = null;
+  let roomInst = null, srvOff = null;
 
-  window.HQFB = { ready, account, logout, uid };
+  window.HQFB = { ready, account, logout, uid, now: () => Date.now() + (srvOff || 0), offset: () => srvOff };
   window.claude = {
     use: async name => {
       if (!(await ready)) return null;
