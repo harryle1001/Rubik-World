@@ -21,7 +21,7 @@ Mỗi lần sửa bất kỳ file trong `js/` hoặc danh sách FILES, **trướ
 - đổi danh sách FILES → web tự tải từng file (chậm nhưng đúng) và in cảnh báo `v61l:` trong console;
 - chỉ sửa nội dung file → web vẫn chạy bản gói CŨ. Vì vậy luôn build rồi mới copy lên repo web.
 
-## Đưa lên web (repo RubikSchool2D)
+## Đưa lên web (repo harryle1001/rubik)
 Copy cả `index.html`, `sw.js`, `dist/` (và `js/` để dự phòng). Header cache đề xuất: `NETLIFY_HEADERS.md`.
 
 ## Công cụ đo

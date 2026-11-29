@@ -1,8 +1,8 @@
 # HA QUAN RUBIK SCHOOL 2D — hướng dẫn cho Claude
 
 ## Nguồn chính và các nơi chạy game
-- **Nguồn chính = repo này** (github.com/harryle1001/rubikschool2d, nhánh main). Mọi nâng cấp làm ở đây.
-- **Web:** https://harryle1001.github.io/RubikSchool2D/ — GitHub Pages (nhánh `main`, gốc `/`, có `.nojekyll`), tự cập nhật 1–2 phút sau khi push. Netlify đã bỏ (từ v76).
+- **Nguồn chính = repo này** (github.com/harryle1001/rubik, nhánh main). Mọi nâng cấp làm ở đây.
+- **Web:** https://harryle1001.github.io/rubik/ — GitHub Pages (nhánh `main`, gốc `/`, có `.nojekyll`), tự cập nhật 1–2 phút sau khi push. Netlify đã bỏ (từ v76).
 - **Giám đốc dự án:** agent `giam-doc-du-an` (`.claude/agents/`) — soát tình trạng, chạy kiểm tra, lên kế hoạch vNN, ghi `docs/giam-doc/tinh-trang.md`. Gọi nó sau mỗi bản cập nhật và trước khi push.
 - **Artifact claude.ai:** https://claude.ai/artifact/TwTDUtsCB7WB8wjDz41oKv — bản cũ (~v42, 2026-11-17). Chỉ cập nhật khi người dùng yêu cầu, từ thư mục này (index.html, sw.js, css/, dist/, js/, assets/ cần dùng). Giới hạn artifact: tối đa 511 file/bản, 255 file/lần đăng. assets/cc0 có ~1.180 file nên chỉ đưa lên file game thực sự dùng.
 - Trong claude.ai game dùng window.claude (db/room/user); ngoài claude.ai thì `js/fb-bridge.js` nối Firebase (`firestore.rules`).

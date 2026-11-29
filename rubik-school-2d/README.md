@@ -9,7 +9,7 @@ Thế giới trường học Rubik 2D cho học sinh: vừa học vừa chơi.
 - `firestore.rules` — luật bảo mật Firestore (dán vào Firebase Console → Firestore → Rules)
 
 ## Đưa lên Netlify
-Trang chạy trên GitHub Pages: https://harryle1001.github.io/RubikSchool2D/ (Settings → Pages → Deploy from a branch → `main` / `(root)`). File `.nojekyll` giúp GitHub phục vụ đúng mọi file. Mỗi lần push lên `main`, trang tự cập nhật sau 1–2 phút.
+Trang chạy trên GitHub Pages: https://harryle1001.github.io/rubik/ (Settings → Pages → Deploy from a branch → `main` / `(root)`). File `.nojekyll` giúp GitHub phục vụ đúng mọi file. Mỗi lần push lên `main`, trang tự cập nhật sau 1–2 phút.
 
 ## Bảng chủ game
 `/admin.html`: đăng nhập Google bằng email chủ game để tặng tiền, đặt level cho từng người hoặc cả trường.
