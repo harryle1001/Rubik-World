@@ -11,8 +11,8 @@ function setSave(){ try { localStorage.setItem(SET_KEY, JSON.stringify(SETTINGS)
 function applyKeymap(){ Object.keys(KEYMAP).forEach(k => { if(!k.startsWith('Arrow')) delete KEYMAP[k]; }); const K = SETTINGS.keys; [['up2', 'up'], ['down2', 'down'], ['left2', 'left'], ['right2', 'right']].forEach(([a, d]) => { if(K[a]) KEYMAP[K[a]] = d; }); }
 function applyDisplay(){ stage.classList.toggle('nomini', !SETTINGS.minimap); stage.classList.toggle('notrack', !SETTINGS.tracker); }
 // ---------- real time ----------
-const realMin = () => { const d = new Date(); return d.getHours()*60 + d.getMinutes() + d.getSeconds()/60; };
-const realDow = () => (new Date().getDay() + 6) % 7; // 0 = Thứ 2
+const realMin = () => { const d = new Date(typeof rsNow === 'function' ? rsNow() : Date.now()); return d.getHours()*60 + d.getMinutes() + d.getSeconds()/60; };
+const realDow = () => (new Date(typeof rsNow === 'function' ? rsNow() : Date.now()).getDay() + 6) % 7; // 0 = Thứ 2
 const SEASON_ORDER = ['xuan', 'ha', 'thu', 'dong'];
 function realSeason(){ const d = new Date(), idx = Math.floor((d.getTime() - d.getTimezoneOffset()*60000)/86400000); return SEASON_ORDER[((idx % 4) + 4) % 4]; }
 function rtSync(){
@@ -44,7 +44,7 @@ function renderSettings(){
   $('#stNow').textContent = `Bây giờ: ${['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'][dow()]} · ${String(Math.floor(clock/60) % 24).padStart(2, '0')}:${String(Math.floor(clock % 60)).padStart(2, '0')} · mùa ${SEASONS[season].name} · ${WEATHERS[weather].name}`;
   const box = $('#stKeys'); box.innerHTML = '';
   Object.keys(KEY_NAMES).forEach(a => { const row = el('div', {className:'strow'}); row.appendChild(el('span', {}, KEY_NAMES[a])); const b = el('button', {type:'button', className:'kbd'}, SET_WAIT === a ? 'Nhấn phím mới…' : keyLabel(S0.keys[a])); if(SET_WAIT === a) b.classList.add('wait'); b.onclick = () => { SET_WAIT = a; renderSettings(); }; row.appendChild(b); box.appendChild(row); });
-  [['Mũi tên', 'Di chuyển (cố định)'], ['Space', 'Dừng / chạy thời gian'], ['F', 'Camera theo dõi'], ['Esc', 'Đóng cửa sổ'], ['Lăn chuột', 'Phóng to / thu nhỏ']].forEach(([k, n]) => { const row = el('div', {className:'strow fixed'}); row.appendChild(el('span', {}, n)); row.appendChild(el('b', {className:'kbd'}, k)); box.appendChild(row); });
+  [['Mũi tên', 'Di chuyển (cố định)'], ['F', 'Camera theo dõi'], ['Esc', 'Đóng cửa sổ'], ['Lăn chuột', 'Phóng to / thu nhỏ']].forEach(([k, n]) => { const row = el('div', {className:'strow fixed'}); row.appendChild(el('span', {}, n)); row.appendChild(el('b', {className:'kbd'}, k)); box.appendChild(row); });
 }
 function setCapture(e){
   if(!SET_WAIT || !openModal || openModal.id !== 'mSet') return; e.preventDefault(); e.stopPropagation();
