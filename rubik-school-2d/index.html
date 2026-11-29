@@ -1,5 +1,5 @@
 <!doctype html><html lang="vi"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<!--v61l-build--><script>window.V61L_BUILD={"js":"dist/game.aab50bbf73.js","sig":"57ccc6ee","kb":546,"lazy":{"piano":"dist/piano.666dfec6ba.json","cat":"dist/cat.3e417e9e52.json","books":"dist/books.ac53496e42.json","code":"dist/lazy.ab031713bc.json"}};</script><!--/v61l-build-->
+<!--v61l-build--><script>window.V61L_BUILD={"js":"dist/game.bb6d779953.js","sig":"4ae1d605","kb":547,"lazy":{"piano":"dist/piano.666dfec6ba.json","cat":"dist/cat.3e417e9e52.json","books":"dist/books.ac53496e42.json","code":"dist/lazy.ab031713bc.json"}};</script><!--/v61l-build-->
 
 <script>(function(){var B=window.V61L_BUILD;if(!B)return;var q=location.search,d=location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);if(/nobundle/.test(q)||(d&&!/[?&]bundle/.test(q)))return;var l=document.createElement('link');l.rel='preload';l.as='script';l.href=B.js;document.head.appendChild(l);})();</script>
 <meta name="description" content="HA QUAN RUBIK SCHOOL 2D – thế giới trường học Rubik cho học sinh: vừa học vừa chơi. Giải Rubik 3D, cờ vua, cờ vây, thư viện sách, toán nhanh, piano, câu cá, nông trại, đấu online với bạn bè. Miễn phí, chơi ngay trên điện thoại và máy tính.">
@@ -714,6 +714,7 @@ fail:function(m){ok=true;if(hint)hint.textContent=m}};})();</script>
 </div>
 
 <script src="js/fb-bridge.js"></script>
+<script src="js/fb-rtdb-room.js"></script>
 <div id="rsBoot" style="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0b1028;color:#ffd23f;font:24px VT323,monospace">Đang tải The Rubik School…</div>
 <script>
 // Game code lives in the js/ files below (in this order). They are joined and run as ONE program.
@@ -924,6 +925,7 @@ const FILES = [
   'js/ext/v76o-online.js',
   'js/ext/v76t-realtime.js',
   'js/ext/v76g-together.js',
+  'js/ext/v77n-net.js',
   'js/main.js'
 ];
 const boot = document.getElementById('rsBoot');

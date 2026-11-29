@@ -99,7 +99,7 @@
     const pRef = () => fs.collection('rt_presence').doc(peer);
     // giờ máy chủ: mỗi nhịp tim ghi kèm serverTimestamp; đọc lại thì biết đồng hồ máy này lệch bao nhiêu → HQFB.now()
     let sentAt = 0;
-    const beat = () => { if (!uid()) return; sentAt = Date.now(); return pRef().set({ uid: uid(), at: sentAt, st: firebase.firestore.FieldValue.serverTimestamp(), p: myPres }).catch(() => {}); };
+    const beat = () => { if (!uid()) return; sentAt = Date.now(); return pRef().set({ uid: uid(), at: sentAt + (srvOff || 0), lt: sentAt, st: firebase.firestore.FieldValue.serverTimestamp(), p: myPres }).catch(() => {}); };
     setInterval(beat, 25000);
     addEventListener('pagehide', () => { try { pRef().delete(); } catch (e) {} });
     // Không so giờ giữa các máy (đồng hồ máy có thể lệch nhau vài phút → máy này thấy máy kia, máy kia không thấy).
@@ -108,7 +108,7 @@
     function emitPeers() {
       const now = Date.now(), live = new Map();
       lastDocs.forEach(d => { const v = d.data(); if (!v) return; const s = seen.get(d.id);
-        if (!s) seen.set(d.id, { at: v.at, local: d.id === peer || Math.abs(now - (v.at || 0)) < 600000 ? now : 0 });
+        if (!s) seen.set(d.id, { at: v.at, local: d.id === peer || Math.abs(now + (srvOff || 0) - (v.at || 0)) < 600000 ? now : 0 });
         else if (s.at !== v.at) { s.at = v.at; s.local = now; }
         if (now - seen.get(d.id).local < 70000) live.set(d.id, v); });
       const left = [...known.keys()].filter(k => !live.has(k)).map(k => ({ peer: k }));
@@ -120,7 +120,7 @@
     }
     fs.collection('rt_presence').onSnapshot(s => { lastDocs = s.docs;
       const me = s.docs.find(d => d.id === peer), v = me && me.data(), recv = Date.now();
-      if (v && v.st && v.st.toMillis && v.at === sentAt && recv - sentAt < 10000) { const o = v.st.toMillis() - (sentAt + recv) / 2; srvOff = srvOff == null ? o : srvOff * .7 + o * .3; }
+      if (v && v.st && v.st.toMillis && v.lt === sentAt && recv - sentAt < 10000) { const o = v.st.toMillis() - (sentAt + recv) / 2; srvOff = srvOff == null ? o : srvOff * .7 + o * .3; }
       emitPeers(); }, () => {});
     setInterval(emitPeers, 30000);
     // sự kiện: lấy rộng 10 phút về trước để chịu được đồng hồ lệch, bỏ những cái đã có sẵn lúc mở trang (lần chụp đầu)
@@ -134,7 +134,7 @@
     }, () => {});
     return {
       emit: async (topic, data) => {
-        const ref = await fs.collection('rt_events').add({ topic, data: data === undefined ? null : JSON.parse(JSON.stringify(data)), peer, uid: uid(), at: Date.now() });
+        const ref = await fs.collection('rt_events').add({ topic, data: data === undefined ? null : JSON.parse(JSON.stringify(data)), peer, uid: uid(), at: Date.now() + (srvOff || 0) });
         setTimeout(() => ref.delete().catch(() => {}), 90000);
       },
       on: (topic, fn) => { (handlers[topic] = handlers[topic] || []).push(fn); return () => { handlers[topic] = handlers[topic].filter(f => f !== fn); }; },

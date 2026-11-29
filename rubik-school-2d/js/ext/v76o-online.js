@@ -6,7 +6,7 @@
 // 3. Cùng giờ: rsNow() = giờ máy chủ (fb-bridge đo độ lệch đồng hồ máy). Giờ trong ngày, mùa, thời tiết đều tính từ giờ đó
 //    bằng số ngẫu nhiên có hạt giống chung → mọi máy online cùng thấy một mùa, một thời tiết.
 // Tên toàn cục tiền tố v76o / V76O.
-const V76O = {st:{}, lastKey:'', lastSend:0, DELAY:1300, MAXGAP:1600, WMIN:15};   // WMIN: thời tiết đổi mỗi 15 phút thật
+const V76O = {st:{}, lastKey:'', lastSend:0, DELAY:1300, MAXGAP:3000, WMIN:15};   // WMIN: thời tiết đổi mỗi 15 phút thật
 function rsNow(){ try { if(window.HQFB && typeof window.HQFB.now === 'function') return window.HQFB.now(); } catch(e){} return Date.now(); }
 // số ngẫu nhiên có hạt giống (mọi máy ra cùng dãy số)
 function v76oRng(seed){ let a = (seed ^ 0x9e3779b9) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0)/4294967296; }; }
@@ -50,7 +50,10 @@ function v76oTrack(id, pr){
     if(last && Math.hypot(+pr.x - last.x, +pr.y - last.y) > 900) q.length = 0;          // dịch chuyển xa (vào nhà, bay): nhảy luôn
     q.push({t:tt, x:+pr.x, y:+pr.y}); if(q.length > 12) q.splice(0, q.length - 12);
   }
-  const play = now - (S.off || 0) - V76O.DELAY; let x = q[q.length - 1].x, y = q[q.length - 1].y;
+  const tgt = now - (S.off || 0) - V76O.DELAY, pn = performance.now(), dt = S.pn ? Math.min(250, pn - S.pn) : 0; S.pn = pn;
+  // đồng hồ phát lại chạy đều, chỉ nhanh/chậm nhẹ (±25%) để đuổi theo → độ trễ mạng thay đổi không làm nhân vật giật
+  if(S.pt == null || Math.abs(tgt - S.pt) > 2500) S.pt = tgt; else S.pt += dt*Math.max(.75, Math.min(1.25, 1 + (tgt - S.pt)/800));
+  const play = S.pt; let x = q[q.length - 1].x, y = q[q.length - 1].y;
   if(play <= q[0].t){ x = q[0].x; y = q[0].y; }
   else for(let i = q.length - 1; i > 0; i--){ const a = q[i - 1], b = q[i]; if(play >= a.t && play <= b.t){ const k = (play - a.t)/Math.max(1, b.t - a.t); x = a.x + (b.x - a.x)*k; y = a.y + (b.y - a.y)*k; break; } }
   const sp = Math.hypot(x - S.x, y - S.y); S.moving = sp > .15; if(S.moving) S.walk += Math.min(.35, sp*.12); if(x !== S.x) S.dir = x > S.x ? 1 : -1; S.x = x; S.y = y;
