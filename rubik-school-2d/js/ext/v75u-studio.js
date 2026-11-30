@@ -94,7 +94,7 @@ function v75uFit(k, el, d){
   if(t === 'panel'){ set('width', fw + 'px'); set('height', fh + 'px'); set('overflow', 'auto'); }
   else if(t === 'line'){ set('width', fw + 'px'); set('height', 'auto'); set('max-height', fh + 'px'); set('overflow', 'hidden'); set('white-space', 'nowrap'); set('text-overflow', 'ellipsis'); }
   else if(t === 'toast'){ set('max-width', fw + 'px'); }
-  else if(t === 'prof'){ el.classList.toggle('v75uLow', fh < 70); set('width', fw + 'px'); set('height', 'auto'); set('max-height', Math.max(fh, 40) + 'px'); set('overflow', 'hidden'); }
+  else if(t === 'prof'){ el.classList.toggle('v75uLow', fh < 70); set('width', fw + 'px'); set('height', 'auto'); set('max-height', Math.max(fh, 44) + 'px'); set('min-height', '44px'); set('overflow', 'hidden'); } // v77b: vùng bấm ≥ 44px
   else if(t === 'mentor'){ set('width', fw + 'px'); const op = el.classList.contains('v75uOpen'); set('max-height', op ? 'none' : fh + 'px'); set('overflow', 'hidden');
     if(!el.__v75uM){ el.__v75uM = 1; el.addEventListener('click', e => { if(!el.classList.contains('v75uFit') || el.classList.contains('mini') || (e.target.closest && e.target.closest('.v39x'))) return; el.classList.toggle('v75uOpen'); const D = v75uD('mentor'); if(D) v75uPlace('mentor', true); }); } }
   else if(t === 'hud'){ set('width', fw + 'px'); set('overflow', 'hidden'); set('flex-wrap', 'nowrap'); el.querySelectorAll('.v75uCut').forEach(c => c.classList.remove('v75uCut'));
