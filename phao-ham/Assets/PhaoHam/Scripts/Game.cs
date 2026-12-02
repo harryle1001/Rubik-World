@@ -20,22 +20,12 @@ namespace PhaoHam
         void Awake()
         {
             I = this;
-            // điện thoại (hoặc -dienthoai để thử trên PC): mức chất lượng "Mobile", 60 khung/giây, ít hạt hơn, điều khiển cảm ứng
+            // điện thoại (hoặc -dienthoai để thử trên PC): điều khiển cảm ứng; chất lượng/FPS/âm lượng do CaiDat quyết
+            // (mặc định điện thoại = Vừa · khóa 60 FPS, PC = Cao · VSync; người chơi đổi trong menu Cài đặt)
             LaDienThoai = Application.isMobilePlatform || Arg("-dienthoai") != null;
             DieuKhien.CamUng = LaDienThoai || Arg("-camung") != null;
-            if (LaDienThoai)
-            {
-                int mb = System.Array.FindIndex(QualitySettings.names, n => n.ToLower().Contains("mobile"));
-                if (mb >= 0) QualitySettings.SetQualityLevel(mb, true);
-                Application.targetFrameRate = 60;
-                Screen.sleepTimeout = SleepTimeout.NeverSleep;
-                HieuUng.SoHatToiDa = 14;
-            }
-            else
-            {
-                QualitySettings.vSyncCount = Application.isBatchMode ? 0 : 1;   // PC: khóa theo tần số màn hình, đỡ phí GPU
-                Application.targetFrameRate = Application.isBatchMode ? 50 : -1;
-            }
+            if (Application.isBatchMode) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = 50; }
+            else { CaiDat.Tai(); CaiDat.ApDung(); AmThanh.ChuanBi(); }
             HoSo = HoSo.Tai();
         }
 
@@ -75,6 +65,8 @@ namespace PhaoHam
             GetComponent<TheGioi>().Dung();
             if (!Application.isBatchMode)
             {
+                CaiDat.ApDung();   // áp lại sau TheGioi.Dung (nó đặt bóng mặt trời mặc định)
+                gameObject.AddComponent<NhacNen>();
                 GetComponent<GiaoDien>().Dung();
                 Shader.WarmupAllShaders();
                 var c = Camera.main;
