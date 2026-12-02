@@ -166,7 +166,9 @@ export function createEmotes(ctx) {
     const S = nearestSeat(); if (!S) { toast('🪑 Gần đây chưa có ghế/băng đá — em <b>ngồi bệt</b> nghỉ chân nhé!'); return play('sitFloor'); }
     const p = pl.pos; let dx = p.x - S.x, dz = p.z - S.z, d = Math.hypot(dx, dz); if (d < 0.05) { dx = Math.sin(pl.rot); dz = Math.cos(pl.rot); d = 1; }
     dx /= d; dz /= d; const yaw = Math.atan2(dx, dz), FRONT = 0.62;   // đứng trước ghế 0,62 m (ngoài vật cản), quay lưng vào ghế
-    pl.teleport(S.x + dx * FRONT, S.z + dz * FRONT, S.y); pl.setRot && pl.setRot(yaw);
+    const fx = S.x + dx * FRONT, fz = S.z + dz * FRONT, T = ctx.terrain, gx = ctx.groundExtra;   // mặt đất thật chỗ đứng (ghế có thể đặt trên bục/sàn)
+    const G = Math.max(T && T.heightAt ? T.heightAt(fx, fz) : -1e9, gx ? gx(fx, fz, S.top + 0.5) : -1e9); S.y = G > -1e8 && G < S.top + 0.2 && G > S.top - 1.5 ? G : S.y;
+    pl.teleport(fx, fz, S.y); pl.setRot && pl.setRot(yaw);
     const h = pl.hero; if (!play('sitChair', { seat: 1 })) return false;
     if (h.isVrm) { const K = sitOffsets(h); pl.emoOff.set(0, S.top + 0.09 - S.y - K.hy, -FRONT + 0.06 - K.dz); }
     else pl.emoOff.set(0, S.top - S.y - 0.42, -FRONT + 0.15);
@@ -248,9 +250,10 @@ export function createEmotes(ctx) {
       else if (st.oneShot && st.oneShot.emo !== cur) { cur = held = null; pl.emoOff.set(0, 0, 0); }      // hệ khác (reo khi trả lời đúng…) chen vào
     }
     // idle sống động: đứng yên 8 s → 1 động tác nhỏ, rồi cách 13–21 s (Fibonacci)
-    const still = !cur && !(st.oneShot && st.oneShot.until > performance.now()) && !pl.vehicle && pl.grounded && pl.speed < 0.1 && !pl.frozen && !ctx.mgActive && !wheel && !(ctx.dive && ctx.dive.swimming);
-    idleT = still ? idleT + dt : 0;
-    if (idleT > idleNext && (!h.isVrm || ready)) { idleT = 0; idleNext = 13 + Math.random() * 8; const I = ['stretch', 'hair', 'look', 'shift', 'look']; play(I[(Math.random() * I.length) | 0], { local: 1, quiet: 1 }); }
+    const busy = st.oneShot && st.oneShot.until > performance.now();   // hệ khác đang cho làm động tác (chào bạn, reo…): tạm ngừng đếm, không đếm lại từ đầu
+    const still = !cur && !pl.vehicle && pl.grounded && pl.speed < 0.1 && !pl.frozen && !ctx.mgActive && !wheel && !(ctx.dive && ctx.dive.swimming);
+    idleT = still ? (busy ? idleT : idleT + dt) : 0;
+    if (idleT > idleNext && !busy && (!h.isVrm || ready)) { idleT = 0; idleNext = 13 + Math.random() * 8; const I = ['stretch', 'hair', 'look', 'shift', 'look']; play(I[(Math.random() * I.length) | 0], { local: 1, quiet: 1 }); }
     // gợi ý ✋ cho thú ăn / tưới cây (quét 2 lần/giây)
     if (!pl.vehicle && !ctx.mgActive) { if ((scanT -= dt) <= 0) { scanT = 0.5; scanNear(); } if (near) { const n = near; ctx.offer(n.k === 'feed' ? '🥕 Cho bạn thú ăn' : '💧 Tưới cây', () => doNear(n), -1); } }
   }

@@ -7,8 +7,8 @@
   },
   {
    "ca": "nút 😊 hiện",
-   "kết_quả": "LỖI",
-   "ghi_chú": "{\"cls\":\"st-cut\",\"disp\":\"none\",\"x\":0,\"y\":0,\"frozen\":false}"
+   "kết_quả": "ĐẠT",
+   "ghi_chú": "{\"cls\":\"\",\"disp\":\"block\",\"x\":16,\"y\":774,\"frozen\":false}"
   },
   {
    "ca": "vòng 21 ô, nằm trọn màn hình, ô ≥ 40 px",
@@ -28,7 +28,7 @@
   {
    "ca": "ngồi ghế/băng gần nhất (kit-prop_bench)",
    "kết_quả": "ĐẠT",
-   "ghi_chú": "{\"r\":true,\"cur\":\"sitChair\",\"off\":[0,0.03,-0.29]}"
+   "ghi_chú": "{\"r\":true,\"cur\":\"sitChair\",\"off\":[0,-0.48,-0.29]}"
   },
   {
    "ca": "đi → đứng dậy, bỏ lệch ngồi",
@@ -42,13 +42,13 @@
   },
   {
    "ca": "đứng yên 8 s → tự đổi tư thế",
-   "kết_quả": "ĐẠT",
-   "ghi_chú": "shift"
+   "kết_quả": "LỖI",
+   "ghi_chú": ""
   },
   {
    "ca": "online: B nhận cử chỉ của A (emo)",
    "kết_quả": "ĐẠT",
-   "ghi_chú": "{\"got\":[[\"Roda1DGLRWZcZyz2AAAJ\",7]],\"os\":true,\"clip\":\"Cheer\"}"
+   "ghi_chú": "{\"got\":[[\"GxbYmfstarOVYscwAAAA\",7]],\"os\":true,\"clip\":\"Cheer\"}"
   },
   {
    "ca": "máy chủ giới hạn tần suất (20 gói → ≤ 3)",
