@@ -62,9 +62,9 @@ export function createDestiny(ctx) {
   // =====================================================================================
   // ----- A1. 13 đá bước qua lạch (Fibonacci) -----
   { const [a, b] = P.STONES, n = 13;
-    for (let i = 0; i < n; i++) { const t = i / (n - 1), x = a[0] + (b[0] - a[0]) * t + (i % 2 ? 0.16 : -0.16), z = a[1] + (b[1] - a[1]) * t, r = 1.05 * [1, 0.9, 1.1][i % 3], y = 0.34;
+    for (let i = 0; i < n; i++) { const t = i / (n - 1), x = a[0] + (b[0] - a[0]) * t + (i % 2 ? 0.16 : -0.16), z = a[1] + (b[1] - a[1]) * t, r = 1.3 * [1, 0.92, 1.08][i % 3], y = 0.34;
       stones.push([x, y - 0.9, z, r, 0.9, i * 1.3, i % 5 === 2 ? '#86a868' : '#aaa393']);
-      ctx.decks.push({ x0: x - 1.0, x1: x + 1.0, z0: z - 1.0, z1: z + 1.0, y }); }   // mặt đá 2 × 2 m (trước 1,64 m: lối chéo hẹp, trẻ dùng joystick hụt chân rơi lạch)
+      ctx.decks.push({ x0: x - 1.25, x1: x + 1.25, z0: z - 1.25, z1: z + 1.25, y }); }   // mặt đá 2,5 × 2,5 m (trước 1,64 m: lối chéo + đá vuông → góc khuyết, lệch 0,7 m là rơi lạch)
     // bậc đá chân khe dốc: đá cuối (0,34 m) → chân dốc 0,9 m dốc 1,3 (> 48°) bị luật dốc chặn → kẹt/rơi lạch. Phiến phẳng 0,9 m nối 2 bên.
     const lx = P.RAMP.x, lz = P.RAMP.z0 + 0.35; stones.push([lx, 0, lz, 1.05, 0.9, 0, '#a8a192']);   // hình đá nằm trọn trong mặt đỡ (lòi ra ngoài → lưới va chạm coi là vách 0,56 m)
     ctx.decks.push({ x0: lx - 1.6, x1: lx + 1.6, z0: lz - 1.2, z1: lz + 1.2, y: 0.9 }); }
