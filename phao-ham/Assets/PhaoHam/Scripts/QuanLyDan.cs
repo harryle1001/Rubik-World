@@ -69,7 +69,7 @@ namespace PhaoHam
                     var tau = h.collider.GetComponentInParent<ShipNet>();
                     if (tau == d.chu) continue;
                     if (tau != null) { if (tau.chim.Value) continue; tau.NhanDan(d, h.point, h.normal); het = true; }
-                    else het = true; // đảo
+                    else { var sv = h.collider.GetComponentInParent<SinhVatMang>(); if (sv != null) sv.NhanDan(d, h.point); het = true; } // đảo hoặc sinh vật biển
                 }
                 if (np.y < 0 || d.t > 26) het = true;
                 if (het) ds.RemoveAt(i); else d.p = np;

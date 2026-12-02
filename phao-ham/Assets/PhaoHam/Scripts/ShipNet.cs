@@ -383,6 +383,18 @@ namespace PhaoHam
             TruMau(dmg, d.chu);
         }
 
+        /// <summary>Sinh vật biển (megalodon, cá mập) cắn tàu — chỉ máy chủ gọi. Mất `tiLe` × máu tối đa nhưng
+        /// không bao giờ tự đánh chìm: giữ lại ≥ SinhVat.MauGiuLai (9%) máu. Có thể gây cháy (lửa thì vẫn có thể làm chìm).</summary>
+        public float NhanCanSinhVat(float tiLe, bool gayChay)
+        {
+            if (!IsServer || chim.Value) return 0;
+            float san = Mathf.Min(hp.Value, S.hp * SinhVat.MauGiuLai);
+            float dmg = Mathf.Max(0, Mathf.Min(S.hp * tiLe, hp.Value - san));
+            hp.Value -= dmg;
+            if (gayChay && !chay.Value) { chay.Value = true; thoiGianChay = 26; nguoiDot = null; }
+            return dmg;
+        }
+
         void TruMau(float dmg, ShipNet ai)
         {
             if (dmg <= 0 || chim.Value) return;
