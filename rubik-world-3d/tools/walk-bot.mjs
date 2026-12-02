@@ -25,7 +25,8 @@ const info = await B(async () => {
   for (const b of L.BLOCKS.slice(1)) add(b.id, b.name, (b.r[0] + b.r[2]) / 2, (b.r[1] + b.r[3]) / 2, 21);
   for (const e of L.EXTRA) add(e.id, e.name, (e.r[0] + e.r[2]) / 2, (e.r[1] + e.r[3]) / 2, e.sea ? 34 : 21);
   add('plaza', 'Quảng trường', L.GATE3[0] - 30, L.GATE3[1], 13);
-  for (const q of c.mapPlaces || []) add('mp:' + q.n, q.n, q.x, q.z, 13);
+  const mpLate = [];   // địa danh bản đồ: thêm sau cùng, bỏ cái trùng (≤ 34 m) với mốc khác
+  for (const q of c.mapPlaces || []) mpLate.push(['mp:' + q.n, q.n, q.x, q.z, 13]);
   add('zen', 'Rừng Thiền (Đền Tri Thức)', ...L.TEMPLE_C, 13);
   add('destiny', 'Rừng Thiên Định', ...DP.O, 21);
   add('acad-quay', 'Học viện Pha Lê — bến', ...AP.toWorld(AP.DOCK[0] - 8, AP.DOCK[1]), 13);
@@ -34,6 +35,7 @@ const info = await B(async () => {
   add('acad-forest', 'Rừng Phép Thuật', ...AP.toWorld(AP.FOREST.u, AP.FOREST.v + 60), 21);
   add('acad-village', 'Làng Học viện', ...AP.toWorld(AP.VILLAGE.u0 + 10, AP.VILLAGE.v0 + 10), 13);
   for (const R of RP.REGIONS) add('reg:' + R.id, R.name, R.c[0], R.c[1], 34);
+  for (const m of mpLate) if (!A.some(a => Math.hypot(a.x - m[2], a.z - m[3]) < 34)) add(...m);
   { const i = Math.round(TR.S_A / TR.STEP), j = Math.round(TR.S_B / TR.STEP); add('trainA', 'Ga tàu (đảo chính)', TR.X[i], TR.Z[i], 13); add('trainB', 'Ga tàu (Học viện)', TR.X[j], TR.Z[j], 13); add('islet', 'Đảo Đồi Thông', ...TR.ISLET.c, 34); }
   // vùng quét: đảo chính + mọi đảo phụ
   const boxes = [[L.WORLD.x0, L.WORLD.z0, L.WORLD.x1, L.WORLD.z1]];
@@ -45,6 +47,8 @@ const info = await B(async () => {
 });
 let X0 = 1e9, Z0 = 1e9, X1 = -1e9, Z1 = -1e9; for (const b of info.boxes) { X0 = Math.min(X0, b[0]); Z0 = Math.min(Z0, b[1]); X1 = Math.max(X1, b[2]); Z1 = Math.max(Z1, b[3]); }
 X0 = Math.floor(X0); Z0 = Math.floor(Z0); X1 = Math.ceil(X1); Z1 = Math.ceil(Z1);
+// tàu đang chạy không phải vật cản cố định (đoàn tàu dài 99 m che chỗ băng ray ~10 s) → cất khỏi cảnh trong lúc bot quét
+await B(() => { const t = __island.scene.getObjectByName('train-consist'); if (t) { t.visible = false; t.parent.remove(t); } });
 console.log(`mốc: ${info.A.length} · lưới ${X1 - X0} × ${Z1 - Z0} m`);
 
 // ---------- 2. nền (độ cao) + đất ----------

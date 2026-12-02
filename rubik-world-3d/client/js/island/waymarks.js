@@ -47,7 +47,9 @@ export function createWaymarks(ctx) {
       s.y = ground(s.x, s.z); o.position.set(s.x, s.y, s.z); o.rotation.set(0, 0, 0); o.updateMatrix(); parts.push(PG.clone().applyMatrix4(o.matrix));
       s.to.filter(id => places.has(id)).forEach((id, k) => { const P = places.get(id); o.position.set(s.x, s.y + POST_H - 0.34 - k * 0.3, s.z); o.rotation.set(0, -Math.atan2(P.z - s.z, P.x - s.x), 0); o.updateMatrix(); parts.push(BG.clone().applyMatrix4(o.matrix)); });
     }
+    for (const g of ctx.unifyGeoms || []) parts.push(g.index ? g.toNonIndexed() : g.clone());   // cầu bộ hành + bậc đá (links.js)
     if (!parts.length) return;
+    for (const g of parts) for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k);   // cùng bộ thuộc tính để gộp
     mesh = new THREE.Mesh(mergeGeometries(parts), matV()); mesh.name = 'waymarks'; mesh.castShadow = false; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
     parts.forEach(g => g.dispose()); scene.add(mesh); ctx.waymarkList = live;
   }
@@ -71,6 +73,6 @@ export function createWaymarks(ctx) {
     const html = '<b>🪧 Biển chỉ đường</b>' + rows.join('<br>');
     if (html !== lastHtml) { el.innerHTML = html; lastHtml = html; } el.hidden = false;
   }
-  return { place, sign, update, places, signs, get near() { return near; } };
+  return { place, sign, update, places, signs, touch: () => { dirty = true; }, get near() { return near; } };
 }
 export { MOD };
