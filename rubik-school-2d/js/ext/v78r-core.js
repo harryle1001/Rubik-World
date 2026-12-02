@@ -32,11 +32,11 @@ function v78rNote(t){ try { toast(t); } catch(e){} try { blipSfx(988); } catch(e
 // ---------- 3. nghe tiến độ cốt truyện / màn chơi ----------
 function v78rOnProgress(d){
   if(!d) return;
-  try { if(d.type === 'level') v78rLevel(String(d.id || ''), +d.stars || 0); else if(d.type === 'chapter') v78rChapter(v78rChN(d.id)); } catch(e){ console.warn('v78r progress', e); }
+  try { if(d.type === 'level') v78rLevel(String(d.id || ''), +d.stars || 0, d.first); else if(d.type === 'chapter') v78rChapter(v78rChN(d.id)); } catch(e){ console.warn('v78r progress', e); }
 }
 // màn chơi: lần đầu qua màn + mỗi sao mới (so với kỷ lục cũ) đều có thưởng, nhân φ theo chương
-function v78rLevel(id, stars){
-  const c = v78rChN(id); if(c < 1 || c > 6) return; const s = v78rS(), first = !(id in s.lv), old = s.lv[id] || 0; stars = Math.max(0, Math.min(3, Math.round(stars)));
+function v78rLevel(id, stars, first0){
+  const c = v78rChN(id); if(c < 1 || c > 6) return; const s = v78rS(), first = !(id in s.lv) && first0 !== false, old = s.lv[id] || 0; stars = Math.max(0, Math.min(3, Math.round(stars)));
   if(!first && stars <= old) return; s.lv[id] = Math.max(old, stars);
   const gain = Math.max(0, stars - old), k = v78rMul(c), exp = Math.round(((first ? 10 : 0) + 12*gain)*k), money = Math.round(((first ? 3 : 0) + 3*gain)*k);
   try { if(exp || money) reward(exp, money, `Màn ${id}${gain ? ' · ' + stars + ' sao' : ''}`); } catch(e){}
@@ -52,6 +52,13 @@ function v78rChapter(n){
   if(n === 6){ v78rDex('k7', true); v78rHeart('bong', 1, true); }
   v78rSave();
   setTimeout(() => { try { v78rAbPop(n - 1); } catch(e){} }, 1200);
+}
+// tải lại game: đồng bộ với tiến độ cốt truyện v78s (PROF.v78s, v78sDoneCh) — mở năng lực, ghi sổ, KHÔNG thưởng lặp
+function v78rSync(){
+  if(!v78rLogged()) return; const s = v78rS(), V = PROF.v78s; let ch = 0;
+  try { if(V && V.lv) Object.keys(V.lv).forEach(id => { const c = v78rChN(id), st = +V.lv[id] || 0; if(c < 1 || c > 6) return; if(!(id in s.lv) || st > s.lv[id]){ s.lv[id] = Math.max(s.lv[id] || 0, st); v78rDex(id, true); ch = 1; } }); } catch(e){}
+  if(typeof v78sDoneCh === 'function') for(let n = 1; n <= 6; n++){ let d = false; try { d = !!v78sDoneCh('c' + n); } catch(e){} if(d && !s.ch[n]){ s.ch[n] = v78rDay(); v78rDex('k' + n, true); v78rDex('r' + n, true); if(n === 6) v78rDex('k7', true); ch = 1; } }
+  if(ch) v78rSaveSoon();
 }
 // hàm thử (localhost qua __dbg) — phát đúng sự kiện như cốt truyện thật
 function v78rGrant(type, id, stars){
@@ -130,7 +137,7 @@ function v78rTick(){
   const p = v46Pos(P), G = v78rGeo(), s = v78rS(), now = performance.now();
   // khu có sẵn → sổ
   try { const z = v46ZoneNew(p[0], p[1]); if(z && V78R_ZONE[z.id]) V78R_ZONE[z.id].forEach(id => v78rDex(id)); } catch(e){}
-  if(now - V78R.plT > 5000){ V78R.plT = now; try { const pl = (PROF && PROF.v70e && PROF.v70e.pl) || {}; Object.keys(V78R_PLACE).forEach(k => { if(pl[k]) v78rDex(V78R_PLACE[k]); }); if(PROF && PROF.stats && PROF.stats.catches > 0) v78rDex('ca'); } catch(e){} }
+  if(now - V78R.plT > 5000){ V78R.plT = now; try { v78rSync(); } catch(e){} try { const pl = (PROF && PROF.v70e && PROF.v70e.pl) || {}; Object.keys(V78R_PLACE).forEach(k => { if(pl[k]) v78rDex(V78R_PLACE[k]); }); if(PROF && PROF.stats && PROF.stats.catches > 0) v78rDex('ca'); } catch(e){} }
   let btn = null;
   // chuông gió (năng lực Vàng): chạm chuông 1 rồi tới chuông 2 kịp giờ
   const foot = !P.mount && !P.cycling && !P.boat;
