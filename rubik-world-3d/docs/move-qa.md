@@ -100,6 +100,7 @@ Số đo lượt 3 (máy tính · dọc · ngang):
 | 2 | Nút 🐾 Rón rén (traverse) đè nút hành động 💬 trên máy tính | cùng vị trí giữa đáy | nhánh traverse đã tự sửa trước khi ghép (+63 px) — kiểm lại `ui` xanh |
 | 3 | Cử chỉ từ vòng 😊 không làm NPC đáp lại | `emotes.js` chơi thẳng clip, không qua `player.emote` | `emotes.js` báo `ctx.playerEmote` (bỏ qua động tác idle) |
 | 4 | Trùng tên clip `Wave` (up-char VRM ↔ cử chỉ NPC) | 2 nhánh cùng thêm | VRM dùng clip của up-char (ghi đè), chibi dùng clip mới; gộp bảng `NAMES` |
+| 6 | Mở game báo 72 lỗi 404 `assets/noel/Textures/colormap.png` (cảnh Giáng sinh mới ghép) | `.gitignore` chặn `*.png` nên texture không vào repo | lấy lại file CC0 (Kenney Holiday Kit) từ artifact chơi thử, thêm ngoại lệ `.gitignore` |
 | 5 | NPC đáp cử chỉ bỏ sót người gần | `break` khi gặp người đầu tiên > 8 m (danh sách xếp theo khoảng cách cũ) | `continue` |
 
 Lỗi của kịch bản thử (không phải game): đoạn dẫn chuyện chương 1 tự bật làm nhân vật đứng yên (thêm gỡ thoại + đi lại), bãi tập greybox dựng cạnh biển (dựng cạnh trường), nút ⏭ Tới bến là nút riêng.
