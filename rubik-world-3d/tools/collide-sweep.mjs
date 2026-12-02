@@ -108,6 +108,7 @@ if (ONLY !== 'interior' && ONLY !== 'doors') {
   const fps = (L, start) => { const out = [start], dm = L.map(p => Math.hypot(p[0] - start[0], p[1] - start[1])); while (out.length < L.length) { let bi = 0; for (let i = 1; i < L.length; i++) if (dm[i] > dm[bi]) bi = i; if (dm[bi] <= 0) break; const q = L[bi]; out.push(q); for (let i = 0; i < L.length; i++) dm[i] = Math.min(dm[i], Math.hypot(L[i][0] - q[0], L[i][1] - q[1])); } return out; };
   const pl = land.length ? fps(land, land.reduce((b, p) => Math.hypot(p[0], p[1]) < Math.hypot(b[0], b[1]) ? p : b)) : [], pb = bx.length ? fps(bx, bx[0]) : [];
   const pick = []; for (let i = 0; i < Math.max(pl.length, pb.length); i++) { if (pb[i]) pick.push(pb[i]); if (pl[i]) pick.push(pl[i]); }
+  const AT = arg('at', ''); if (AT) { const [ax, az] = AT.split(',').map(Number); pick.sort((p, q) => Math.hypot(p[0] - ax, p[1] - az) - Math.hypot(q[0] - ax, q[1] - az)); pick.length = 1; }   // --at=x,z: chỉ thử điểm gần nhất
   for (const p of pick) spots.push({ kind: 'outdoor', name: p[3] || `(${p[0]}, ${p[1]})`, x: p[0], z: p[1] });
   log('đất liền:', land.length, 'điểm lưới 34 m ·', bx.length, 'điểm cạnh toà nhà');
 }
