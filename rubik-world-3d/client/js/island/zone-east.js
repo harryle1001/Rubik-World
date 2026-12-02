@@ -496,6 +496,7 @@ export function buildZoneEast({ ctx, RS, env, B, DG, trees, lamp, measure, rnd, 
       sign(e, 'ĐÀI THIÊN VĂN', 3.8, 0.6, 0, 3.4, 3.98, 0, '#1f2b4f', '#ffe28a', '#7fd0ff');
     });
     collide(ox - 3.9, oz - 3.9, ox + 3.9, oz + 3.9, 9);
+    ctx.observatory = { x: ox, z: oz, y: Y, door: [ox, oz + 3.95] };   // rooms/observatory.js: cửa vào nội thất đài thiên văn (arch-coast)
     // kính viễn vọng ngoài trời trên chân 3 càng, đặt cạnh cửa (không che)
     e.group(tx + 1.8, Y, tz - 1.6, -0.6, () => { for (let i = 0; i < 3; i++) e.box(0.07, 1.5, 0.07, Math.cos(i * 2.1) * 0.35, 0, Math.sin(i * 2.1) * 0.35, K.ink, 0, Math.sin(i * 2.1) * 0.25, -Math.cos(i * 2.1) * 0.25); e.cyl(0.16, 0.22, 1.5, 0, 1.6, 0, '#d9a441', 8, 0, 1.0); e.cyl(0.24, 0.24, 0.2, 0, 2.1, 0.62, K.ink, 8, 0, 1.0); });
     // ăng-ten chảo vô tuyến
