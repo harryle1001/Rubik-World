@@ -10,6 +10,7 @@ import { dressVrm, PALETTE } from './vrm-outfit.js';
 import { setHairStyle, HAIRS } from './vrm-hair.js';
 import { emoteClips, makeBook } from './vrm-emotes.js';
 import { CFG } from '../config.js';
+import { animCtl } from '../models.js';
 
 export const NAMES = { idle: 'Idle', walk: 'Walking_A', run: 'Running_A', jump: 'Jump_Idle', cheer: 'Cheer', interact: 'Interact', pickup: 'PickUp', sit: 'Sit_Chair', floor: 'Sit_Floor_Idle', no: 'Head_No', hit: 'Hit_A', use: 'Use_Item',
   wave: 'Wave', joy: 'Joy_Jump', read: 'Read', cast: 'Cast', celebrate: 'Celebrate', bow: 'Bow' };   // vrm-emotes.js
@@ -64,11 +65,12 @@ export async function loadVrmHero(look = {}, opt = {}) {
   // khung bọc ngoài để code cũ đặt vị trí/xoay/scale (model) mà không đè phép xoay 180° của VRM 0.x
   const outer = new THREE.Group(); outer.name = 'vrm-hero'; outer.add(model); model.scale.setScalar(height / nat);
   outer.updateMatrixWorld(true); if (vrm.springBoneManager) vrm.springBoneManager.setInitState();
-  const mixer = new THREE.AnimationMixer(vrm.scene), actions = {}; let cur = null;
+  const mixer = new THREE.AnimationMixer(vrm.scene), actions = {};
   for (const c of clips) actions[c.name] = mixer.clipAction(c);
   const exKey = base + set; if (!exCache.has(exKey)) exCache.set(exKey, emoteClips(vrm, clips.find(c => c.name === 'Idle')));
   for (const c of exCache.get(exKey)) actions[c.name] = mixer.clipAction(c);
   for (const [k, v] of Object.entries({ ...NAMES, drive: NAMES.sit })) if (!actions[k] && actions[v]) actions[k] = actions[v];
+  const ctl = animCtl(mixer, actions);
   // bí danh xương KayKit: hướng như KayKit lúc nghỉ, gắn vào xương thật của VRM
   const S0 = await kaykitRest(), H = vrm.humanoid, alias = {};
   for (const [kay, vb] of [['head', 'head'], ['chest', 'upperChest'], ['handr', 'rightHand'], ['handl', 'leftHand'], ['lowerarmr', 'rightLowerArm'], ['upperlegl', 'leftUpperLeg'], ['upperlegr', 'rightUpperLeg']]) {
@@ -104,15 +106,14 @@ export async function loadVrmHero(look = {}, opt = {}) {
   hero.setWand = on => { hero.wandOn = !!on; fit.setWand(on && hero.vrmMode === 'full'); };
   let blinkT = 1 + Math.random() * 3, t = 0, sbT = 0, sbF = 0;
   hero.anim = {
-    mixer, actions, has: n => !!actions[n], get current() { return cur; },
+    mixer, actions, has: n => !!actions[n], get current() { return ctl.current; },
     play(n, fade = 0.2, once = false) {
-      const a = actions[n]; if (!a || a === cur) return a;
-      a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once; a.enabled = true; a.setEffectiveWeight(1);
-      if (cur) a.crossFadeFrom(cur, fade, false); a.play(); cur = a;
+      const prev = ctl.current, a = ctl.play(n, fade, once); if (!a || a === prev) return a;
       book.visible = n === 'Read' || n === 'read'; if (n === 'Cast' || n === 'cast') { hero.setWand(true); hero.castWand = true; } else if (hero.castWand) { hero.castWand = false; hero.setWand(!!look.wand); }
       if (JOY.test(a.getClip().name)) hero.happyUntil = Math.max(hero.happyUntil, performance.now() + a.getClip().duration * 1000 / (a.timeScale || 1) - 200);
       return a;
     },
+    blend(list, fade, dt) { const a = ctl.blend(list, fade, dt); if (book.visible) book.visible = false; if (hero.castWand) { hero.castWand = false; hero.setWand(!!look.wand); } return a; },
     update(dt) {
       mixer.update(dt); t += dt;
       if (hero.vrmMode === 'full') {
