@@ -1,4 +1,58 @@
-# Va chạm chung — nhân vật không xuyên cây, ghế đá, cột đèn… (collide.js)
+# Va chạm kín toàn đảo — không xuyên tường, cây, vật (collide.js · 12/2026)
+
+## Kết quả cuối (bot dò toàn đảo, sau khi ghép up-arch-academy/coast/school)
+
+| Chế độ | Điểm thử | Lần lao (chạy · xe đạp · chổi bay thấp, thẳng + chéo 35°) | Xuyên | Thân lấn sâu > 12 cm | Cửa qua được | Lỗi console |
+|---|---|---|---|---|---|---|
+| Máy tính 1280×800 | 25 (16 ngoài trời + 9 trong nhà) | 396 | 1 → **0** (đã sửa, thử lại điểm đó 18/18) | 0 | **86/86** | 0 |
+| Điện thoại 390×844 | 25 | 396 | 1 → **0** (cùng chỗ, đã sửa) | 6 | **86/86** | 0 |
+
+Lần dò ĐẦU (trước khi sửa): 216 lần lao → **29 xuyên**, 82/86 cửa (`docs/shots/collide-all/truoc/`).
+Máy thử không GPU chạy 4–8 khung/s → dt luôn bị kẹp 1/20 s: mọi lần thử đều là tình huống "máy chậm" (bước dài nhất).
+
+Trong nhà đã dò: Học viện Pha Lê tầng −1…3 (lớp học, phòng nhà, phòng Hiệu trưởng, Phòng Thư Cú, tháp xoắn), Toà học tập 3 tầng, trong tháp hải đăng.
+Ngoài trời: lưới điểm 34 m trên mọi vùng đất + cạnh từng toà nhà/tường (ctx.boxes), rải đều; điểm trống (không vật trong 16 m) bỏ qua.
+
+Ảnh: `docs/shots/collide-all/dat/` (nhân vật dừng sát vật — đạt) · `truoc/` (lỗi trước khi sửa: lọt trong bình gốm Học viện, xuyên cây sồi, chổi xuyên trường…).
+Chi tiết từng lần: `sweep.json`, `sweep-mobile.json`.
+
+### Lỗi tìm ra và cách sửa
+| Lỗi (bot tìm) | Nguyên nhân | Sửa |
+|---|---|---|
+| Đồ nội thất Học viện (bình, sofa, ghế bành, bàn) không chặn | độ cao lưu Int16 1/32 m chỉ ±1000 m; nội thất ở ~1600 m → bị kẹp | độ cao **tương đối gốc chunk** (`ch.y0`); chunk dựng lại khi người lên/xuống > 600 m |
+| Chổi xuyên trường, nhà, đồ trong lâu đài | `fly` bỏ qua mọi va chạm; trong lâu đài camera "cao" so với mặt đất đảo | chổi/khinh khí cầu tra lưới khi cách mặt đỡ < 21 m; collide.js chỉ nghỉ khi thật sự bay cao |
+| Chổi bị nhấc vọt lên đỉnh hải đăng qua vách | mặt đỡ trong bề dày vách = đỉnh tháp | bay thấp: mặt đỡ phía trước cao hơn chân > 1,1 m = tường |
+| Xuyên thân cây (cây khu khác thêm, cây khổng lồ ×27) | vòng tròn đặt tay (hoặc không có) | `terrain.js trunkCols`: bán kính **đo từ model** (dải 0,3–1,4 m trên gốc), cho mọi cây/đá/gốc/khúc gỗ |
+| Vừa dịch chuyển/vào khu lao ngay → xuyên | lưới cần 2 lần quét (~1,6 s) + ngân sách nhỏ | **làm nóng đồng bộ** khi vào game (600/400 ms) và khi dịch chuyển > 12 m (250/150 ms máy tính/điện thoại); vật mới trong 60 m đăng ký ngay; 3 s sau đó quét 0,2 s, ngân sách ×4 |
+| Tâm lọt vào ô vừa nạp → bị đẩy ra SAU tường | hướng đẩy tính từ tâm ô tới chỗ mới | đẩy về phía **chỗ cũ** |
+| Nhà nhiều tầng: tường tầng trên bị bỏ | mỗi ô ≤ 2 dải độ cao, dải thứ 3 bị vứt | giữ 2 dải **gần chân người chơi**; người lên/xuống > 6 m → dựng lại chunk |
+| Kẹt ở cửa tháp xoắn | mép bậc xoắn đầu tiên (0,41 m) chạy đúng tim cửa, mặt đỡ chỉ tính trong cung bậc | ô mép bậc tìm mặt đỡ trong ô ± 0,2 m |
+| Khựng ở cửa hẹp khi đi chéo | 3 lượt đẩy vẫn bị 2 phía ép → đứng lại | 4 lượt; còn lấn ≤ 3 cm thì cho đi |
+| Phòng khách 1 (T2) / Nhà Long (T3) bị bịt kín | cửa (7, 30) nằm lọt trong tháp xoắn tây | dời cửa ra hành lang (11,5; 30) |
+| Đồ chắn lối cửa (bàn, sofa Hiệu trưởng, bàn viết thư Phòng Thư Cú) | trước đây đồ không chặn nên không lộ | lùi đồ; furnish.js bỏ model đặt trong 1,6 m quanh ô cửa |
+
+Ghi riêng (không tính xuyên): **bậc thềm/gờ thấp ~0,45 m chưa có mặt đỡ** (bậc trước Học viện Trí Tuệ, chân tháp hải đăng, thùng hàng…: 10–11 chỗ) — nhân vật lướt qua thay vì bước lên; cần mặt đỡ (groundExtra) → việc của session mặt đi/dốc (up-slope).
+
+### Hiệu năng (`tools/perf-opt-cpu.mjs`, điện thoại 390×844, CPU chậm 4×, 30 s/kịch bản) — `docs/perf/collide/`
+| Kịch bản | collide.js ms/khung trước → sau | JS/khung TB trước → sau | p99 |
+|---|---|---|---|
+| Thị trấn | 3,60 → **1,48** | 76,2 → 72,5 | 169 → 146 |
+| Quảng trường | 0,86 → 0,90 | 69,5 → 69,0 | 135 → 138 |
+| Học viện | 2,43 → 2,51 | 76,1 → 80,5 | 160 → 181 |
+Không tụt (chênh trong biên nhiễu máy ảo; Học viện có 1 khung làm nóng khi dịch chuyển). Không lỗi console.
+
+## Bot dò toàn đảo — `node tools/collide-test.mjs <thư-mục> --sweep [--mobile]`
+- Trọng tài **độc lập** với lưới: tia raycast vào mesh thật. Mỗi khung: tia chỗ cũ → chỗ mới ở 0,45 m và 1,0 m trên chân cắt mặt đứng (cao hơn sàn > 0,32 m) = **XUYÊN**; 8 tia quanh thân 0,23 m = **LẤN SÂU**; chỉ vướng ở 0,45 m = bậc thấp (ghi riêng).
+- Không làm nóng lưới trước khi lao (dịch chuyển 0,4 s là lao) → bắt cả lỗi "vừa vào khu".
+- Cửa: Học viện (mọi tầng) + hải đăng; tới tâm cửa trước, chọn chỗ đứng trống 2 bên, đi thẳng qua; qua = vượt tâm cửa ≥ 1,2 m.
+- Tuỳ chọn: `--spots=N` · `--modes=run,bike,broom` · `--only=outdoor|interior|doors` · `--at=x,z` · `--shots=N` · `--okshots=N`. Lâu: ~45 phút máy tính, ~32 phút điện thoại.
+- Gỡ lỗi trong trang: `__island.collide.srcAt(x, z)`, `.debugSrc(mesh)`, `.cellAt/.idx`, `resolve(...)` với `out.dbg = []` → danh sách ô đã đẩy.
+
+**Chuẩn cho session khác thêm nhà/nội thất:** không cần đăng ký va chạm (tự quét). Mesh nào không được chặn: `userData.noCollide = true`. Cửa phải rộng ≥ 1,5 m thông thuỷ; không kê đồ trong 1,6 m trước/sau ô cửa. Chạy `--sweep --only=interior` (hoặc `--at=x,z`) sau khi ghép.
+
+---
+
+# (Lần 1, 11/2026) Va chạm chung — nhân vật không xuyên cây, ghế đá, cột đèn… (collide.js)
 
 Lỗi chủ dự án báo: nhân vật đi **xuyên** cây, ghế đá và nhiều loại vật thể.
 
