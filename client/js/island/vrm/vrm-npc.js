@@ -7,7 +7,7 @@
 // ở Trường Rubik: đồng phục VRoid + khăn quàng đỏ, thầy giáo gile + cà vạt (Fumiriya).
 import * as THREE from 'three';
 import { CFG } from '../config.js';
-import { setNpcHook } from '../characters.js';
+import { setNpcHook, lookAtTarget } from '../characters.js';
 import { loadVrmHero, HAIR, EYES } from './vrm-hero.js';
 import { prefetch } from './vrm-core.js';
 import { weakDevice } from './avatar.js';
@@ -24,9 +24,10 @@ export function createVrmNpc(ctx) {
   const pool = new Map();   // VRM đã tháo, dùng lại theo kiểu (không parse lại)
   setNpcHook((hero, kind, look, height) => {
     const role = (look && look.role) || 'student'; if (role !== 'student' && role !== 'teacher') return;
-    const e = { hero, kind, role, height, seed: seq++, vrm: null, key: null, d: 1e9, hidden: [], saved: null };
+    const e = { hero, kind, role, height, seed: seq++, vrm: null, key: null, d: 1e9, hidden: [], saved: null, lk: {}, solo: 0 };
     const A = hero.anim, play = A.play.bind(A), upd = A.update;
-    A.play = (n, fade, once) => { const a = play(n, fade, once); if (e.vrm) e.vrm.anim.play(n, fade, once); return a; };
+    // clip chỉ VRM có (vẫy tay, nhảy vui… vrm-emotes.js): chạy riêng trên VRM tới hết clip, chibi (đang ẩn) giữ dáng cũ
+    A.play = (n, fade, once) => { const a = play(n, fade, once); if (e.vrm) { const va = e.vrm.anim.play(n, fade, once); if (!a && va) { e.solo = performance.now() + va.getClip().duration * 1000 / (va.timeScale || 1) - 100; return va; } } if (a) e.solo = 0; return a; };
     A.update = dt => { if (e.parked) { e.parked = false; reg.push(e); } upd(dt); if (e.vrm) sync(e, dt); };   // người được gắn lại vào cảnh (hoạt ảnh chạy tiếp) → vào lại danh sách
     reg.push(e); st.n = reg.length;
   });
@@ -39,9 +40,14 @@ export function createVrmNpc(ctx) {
   };
   const keyOf = L => [L.base, L.hairStyle, L.role, L.house, L.outfit, L.robe, L.hat, L.glasses, L.hair, L.skin].join('|');
   function sync(e, dt) {
-    const v = e.vrm, ca = e.hero.anim.current; v.happyUntil = e.hero.happyUntil || 0;
-    if (ca) { const n = ca.getClip().name, va = v.anim.actions[n]; if (va && v.anim.current !== va) v.anim.play(n, 0.2); if (va) va.timeScale = ca.timeScale; }
+    const v = e.vrm, ca = e.hero.anim.current; v.happyUntil = Math.max(v.happyUntil, e.hero.happyUntil || 0);
+    if (ca && !(e.solo > performance.now())) { const n = ca.getClip().name, va = v.anim.actions[n]; if (va && v.anim.current !== va) v.anim.play(n, 0.2); if (va) va.timeScale = ca.timeScale; }
     v.anim.update(dt);
+    // người chơi lại gần (< 5 m, Fibonacci): quay đầu + đưa mắt nhìn (đầu: lookAtTarget như người chibi; mắt: vrm.lookAt)
+    const pl = ctx.player, near = pl && e.d < 5;
+    if (near) { E.copy(pl.pos); E.y += (pl.hero && pl.hero.height || 1.5) * 0.9; }
+    if (v.vrmMode === 'full') v.eyeAt(near ? E : null);
+    if (near || e.lk.look) { e.lk.facing = e.hero.model.rotation.y; lookAtTarget(v, near ? E : null, e.lk, dt); }
   }
   function attach(e, v) {
     const m = e.hero.model; e.hidden = []; m.traverse(o => { if (o.isMesh && o.visible) { e.hidden.push(o); o.visible = false; } });
@@ -49,10 +55,10 @@ export function createVrmNpc(ctx) {
     e.saved = e.hero.outlines; e.hero.outlines = v.outlines; for (const o of v.outlines) o.visible = e.hero.outlineOn !== false; v._ol = undefined;
     v.model.updateMatrixWorld(true); if (v.vrm.springBoneManager) v.vrm.springBoneManager.reset();
     const ca = e.hero.anim.current; if (ca) v.anim.play(ca.getClip().name, 0);
-    e.vrm = v; st.attached++;
+    e.vrm = v; e.hero.vrmOn = true; e.lk = {}; st.attached++;
   }
   function detach(e) {
-    const v = e.vrm; if (!v) return; e.vrm = null; st.attached--;
+    const v = e.vrm; if (!v) return; e.vrm = null; e.hero.vrmOn = false; e.solo = 0; st.attached--;
     v.model.removeFromParent(); for (const o of e.hidden) o.visible = true; e.hidden = [];
     if (e.saved) { e.hero.outlines = e.saved; for (const o of e.saved) o.visible = e.hero.outlineOn !== false; e.saved = null; }
     const list = pool.get(e.key) || []; list.push(v); pool.set(e.key, list);
@@ -69,7 +75,7 @@ export function createVrmNpc(ctx) {
     } catch (err) { console.warn('VRM NPC', err); e.fail = true; }
     loading = false;
   }
-  const P = new THREE.Vector3(), Q = new THREE.Vector3();
+  const P = new THREE.Vector3(), Q = new THREE.Vector3(), E = new THREE.Vector3();
   // Điện thoại: số NPC anime tự co theo draw call thật của khung (≤ 233): đo 1 khung mỗi giây, vượt → bớt 1 VRM (về chibi), dư nhiều → thêm lại
   let cap = MAX, capT = 0;
   function budget(dt) {
