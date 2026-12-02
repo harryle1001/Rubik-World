@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { Batch } from './geo.js';
 import { placeKit } from '../kit.js';
 import { loadHero } from '../characters.js';
+import { toon } from '../style.js';
 
 const PY = 987, RW = 6.5, RD = 8, RH = 5, PI = Math.PI;
 const WALL = { plaster: ['#e8dcc4', '#6e4a30'], wood: ['#a8744a', '#4a3020'], stone: ['#8d857a', '#4a4440'] };
@@ -105,7 +106,7 @@ export function createShopRooms(ctx) {
     }
     // hàng hoá: 1 InstancedMesh tô màu từng món
     const kind = T.item, geo = itemGeo(kind), per = kind === 'box' || kind === 'coin' ? 3 : 1;
-    const N = slots.length * per, im = new THREE.InstancedMesh(geo, lift(new THREE.MeshLambertMaterial({ color: '#ffffff' }), true), N);
+    const N = slots.length * per, im = new THREE.InstancedMesh(geo, lift(toon('#ffffff', { unique: true }), true), N);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), col = new THREE.Color();
     let i = 0, r = 13; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
     for (const [x, h, z, a] of slots) for (let k = 0; k < per; k++) {
@@ -118,7 +119,7 @@ export function createShopRooms(ctx) {
     if (T.globe) { B.add(new THREE.CylinderGeometry(0.06, 0.25, 1.0, 6), '#6e4a30', -4.4, 0.5, 3); B.add(new THREE.SphereGeometry(0.5, 12, 8), '#3f7fa8', -4.4, 1.5, 3); B.add(new THREE.TorusGeometry(0.58, 0.03, 4, 20), '#c9a24a', -4.4, 1.5, 3, 0, 0, 0.4); }
     // đèn lồng treo + thảm lối đi
     B.box(-1.2, 1.2, 0.005, 0.02, 0.6, 5.4, '#7a3040');
-    const mesh = new THREE.Mesh(B.build(), lift(new THREE.MeshLambertMaterial({ vertexColors: true }), true)), glow = new THREE.Mesh(G.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+    const mesh = new THREE.Mesh(B.build(), lift(toon('#ffffff', { vertexColors: true, unique: true }), true)), glow = new THREE.Mesh(G.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
     mesh.userData.own = glow.userData.own = true; g.add(mesh, glow);
     placeKit(g, 'prop_lantern_hanging', [[-3.2, RH - 1.4, 3.2, 1.6, 0], [3.2, RH - 1.4, 3.2, 1.6, 0]], { shadow: false });
     const hero = {}; for (const [name, x, z, s, ry, dy] of T.hero) (hero[name] = hero[name] || []).push([x, dy, z, s, ry]);

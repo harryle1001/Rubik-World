@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { loadModel } from '../../models.js';
 import { CFG } from '../../config.js';
+import { toon } from '../../style.js';
 
 const PI = Math.PI, GOLD = '#c9a24a';
 // [điểm neo/phòng, tầng, x, z, hướng, tiêu đề, môn learn.js, tag, bài giảng]
@@ -35,7 +36,7 @@ export function createInteriorV3(ctx, I) {
     // bục bài giảng (gộp 1 mesh/tầng): chân gỗ, mặt nghiêng, sách mở phát sáng
     const here = LESSONS.filter(L => L[1] === k);
     if (here.length) {
-      const wood = new THREE.MeshLambertMaterial({ color: '#6e4a30' }), page = new THREE.MeshBasicMaterial({ color: '#fff3c8' });
+      const wood = toon('#6e4a30'), page = new THREE.MeshBasicMaterial({ color: '#fff3c8' });
       for (const L of here) {
         const b = new THREE.Group(); b.position.set(L[2], y, L[3]); b.rotation.y = L[4];
         const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.32, 1.1, 6), wood); leg.position.y = 0.55;
@@ -45,7 +46,7 @@ export function createInteriorV3(ctx, I) {
       }
     }
     if (k === 0) {   // nến bay Nhà Ăn
-      candles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.06, 0.42, 5).translate(0, 0.21, 0), new THREE.MeshLambertMaterial({ color: '#f6efd8' }), NC);
+      candles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.06, 0.42, 5).translate(0, 0.21, 0), toon('#f6efd8'), NC);
       flames = new THREE.InstancedMesh(new THREE.ConeGeometry(0.09, 0.26, 5).translate(0, 0.55, 0), new THREE.MeshBasicMaterial({ color: '#ffc35a' }), NC);
       for (const m of [candles, flames]) { m.frustumCulled = false; m.userData.y = y; g.add(m); }
       animCandles(0);
