@@ -88,5 +88,27 @@
  "school-office-far": {
   "go": "async c => { const m = await import('/js/island/layout.js'); return m.to3(565, 420); }",
   "cam": "async c => { const m = await import('/js/island/layout.js'); const a = m.to3(330, 330), b = m.to3(590, 560); return [[a[0], 16, a[1]], [b[0], 6, b[1]]]; }"
+ },
+ "shop-book-in": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-book'); c.player.teleport(d.door.x, d.door.z + 1.5, 1.2); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); return null; }",
+  "pitch": 0.42,
+  "dist": 7,
+  "wait": 5000
+ },
+ "shop-bake-in": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-bake'); c.player.teleport(d.door.x, d.door.z + 1.5, 1.2); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); return null; }",
+  "pitch": 0.42,
+  "dist": 7,
+  "wait": 5000
+ },
+ "shop-mart-in": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-mart'); c.player.teleport(d.door.x, d.door.z + 1.5, 1.2); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); return null; }",
+  "pitch": 0.42,
+  "dist": 7,
+  "wait": 5000
+ },
+ "shop-street": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-bake'); return [d.door.x, d.door.z + 6]; }",
+  "cam": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-bake'); return [[d.door.x - 2, 6, d.door.z + 16], [d.door.x - 2, 3, d.door.z - 3]]; }"
  }
 }

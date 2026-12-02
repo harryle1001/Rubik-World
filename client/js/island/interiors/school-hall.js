@@ -13,7 +13,7 @@ import { PHI } from '../layout.js';
 export const HALL = { x0: -21, x1: 0, z0: -6.5, z1: 27.5, H: 13, GY: 5.5 };   // sảnh + độ cao tầng lửng
 const LIB = { z0: -27.5, z1: -6.5 }, GYM = { z0: 27.5, z1: 48.5, H: 8.5 };
 const RISE = 5.5 / 32, RUN = 0.28, SW = 2.6;                               // cầu thang: 32 bậc
-const ink = '#3d2b3f', teal = '#2c6455';
+const ink = C.ink, teal = C.teal;
 
 export function* buildSchoolHall(K, ctx, opt = {}) {   // generator: yield giữa các phần → dựng dần qua nhiều khung (ctx.slice)
   const { DB, GL, CB, A } = K, { x0, x1, z0, z1, H, GY } = HALL, mz = (z0 + z1) / 2;
@@ -59,15 +59,15 @@ export function* buildSchoolHall(K, ctx, opt = {}) {   // generator: yield giữ
   // tượng Rubik pha lê trên bệ tròn 3 cấp (tâm mặt khảm)
   DB.cyl(1.3, 1.4, 0.3, mx, 0, mz, C.stone, 16); DB.cyl(1.0, 1.1, 0.3, mx, 0.3, mz, C.wallL, 16); DB.cyl(0.75, 0.8, 0.6, mx, 0.6, mz, C.brass, 16); K.solid(mx, mz, 2.4, 2.4, 1.2);
   { const cs = [C.R, C.G, C.B, C.Y, C.O, C.Wt], q = 0.36; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) GL.box(q * 0.94, q * 0.94, q * 0.94, mx + i * q, 1.9 + j * q, mz + k * q, cs[(i + j * 2 + k * 3 + 9) % 6], 0.6, 0, 0); }
-  A.add(512, 64, plate('KHỐI RUBIK PHA LÊ · biểu tượng của trường', ink, '#f7efdc', 'bold 28px system-ui'), 2.2, mx - 1.42, 0.45, mz, -Math.PI / 2);
+  A.add(512, 64, plate('KHỐI RUBIK PHA LÊ · biểu tượng của trường', ink, C.wallL, 'bold 28px system-ui'), 2.2, mx - 1.42, 0.45, mz, -Math.PI / 2);
   yield;
   // quầy lễ tân (gỗ + mặt đá) và ghế; biển tên toà trên vòm đông; đồng hồ trên cửa chính
   DB.box(4.2, 1.05, 0.9, -9, 0, 18.6, C.woodD); DB.box(4.4, 0.08, 1.1, -9, 1.05, 18.6, C.wallL); for (let i = 0; i < 4; i++) DB.box(0.9, 0.7, 0.04, -10.5 + i, 0.2, 18.13, C.wood); K.solid(-9, 18.6, 4.4, 1.1, 1.1);
   K.kit('furn_chair', -9, 19.6, 0.7, Math.PI); K.kit('furn_lamp', -10.6, 18.6, 0.5, 0, 1.1); K.kit('furn_book_set', -8, 18.6, 0.45, 0.4, 1.12);
   A.add(256, 64, plate('LỄ TÂN · HỎI ĐƯỜNG', teal), 1.6, -9, 1.6, 18.13, Math.PI);
-  A.add(1024, 96, plate('TOÀ HỌC TẬP TRƯỜNG RUBIK', C.R, '#f7efdc', 'bold 56px Georgia, serif'), 7.0, x1 - 0.17, 4.2, mz, -Math.PI / 2);
-  A.add(512, 64, plate('➡ Hành lang lớp học · căng tin · cầu thang lên tầng 2, 3', teal, '#f7efdc', 'bold 26px system-ui'), 4.2, x1 - 0.17, 3.7 - 0.6 + 0.2, mz, -Math.PI / 2);
-  A.add(256, 256, (g, w, h) => { g.fillStyle = '#f7efdc'; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 4, 0, 7); g.fill(); g.lineWidth = 10; g.strokeStyle = C.brass; g.stroke(); g.fillStyle = ink; g.font = 'bold 26px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 1; i <= 12; i++) { const a = i / 6 * Math.PI - Math.PI / 2; g.fillText(i, w / 2 + Math.cos(a) * 96, h / 2 + Math.sin(a) * 96); } g.lineWidth = 8; g.beginPath(); g.moveTo(w / 2, h / 2); g.lineTo(w / 2, 52); g.moveTo(w / 2, h / 2); g.lineTo(w / 2 + 58, h / 2); g.stroke(); }, 1.6, x0 + 0.17, 6.0 - 0.6, mz, Math.PI / 2);
+  A.add(1024, 96, plate('TOÀ HỌC TẬP TRƯỜNG RUBIK', C.R, C.wallL, 'bold 56px Georgia, serif'), 7.0, x1 - 0.17, 4.2, mz, -Math.PI / 2);
+  A.add(512, 64, plate('➡ Hành lang lớp học · căng tin · cầu thang lên tầng 2, 3', teal, C.wallL, 'bold 26px system-ui'), 4.2, x1 - 0.17, 3.7 - 0.6 + 0.2, mz, -Math.PI / 2);
+  A.add(256, 256, (g, w, h) => { g.fillStyle = C.wallL; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 4, 0, 7); g.fill(); g.lineWidth = 10; g.strokeStyle = C.brass; g.stroke(); g.fillStyle = ink; g.font = 'bold 26px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 1; i <= 12; i++) { const a = i / 6 * Math.PI - Math.PI / 2; g.fillText(i, w / 2 + Math.cos(a) * 96, h / 2 + Math.sin(a) * 96); } g.lineWidth = 8; g.beginPath(); g.moveTo(w / 2, h / 2); g.lineTo(w / 2, 52); g.moveTo(w / 2, h / 2); g.lineTo(w / 2 + 58, h / 2); g.stroke(); }, 1.6, x0 + 0.17, 6.0 - 0.6, mz, Math.PI / 2);
   // biển chỉ lối trên các cửa
   A.add(256, 64, plate('📚 THƯ VIỆN', teal), 2.2, -18.25, 3.95, z0 + 0.17); A.add(256, 64, plate('🏀 NHÀ THI ĐẤU', C.B), 2.2, -18.25, 3.95, z1 - 0.17, Math.PI);
   A.add(256, 64, plate('📚 Tầng lửng thư viện', teal), 1.8, -2.5, GY + 2.95, z0 + 0.17);
@@ -118,7 +118,7 @@ export function* buildSchoolHall(K, ctx, opt = {}) {   // generator: yield giữ
   for (const [x, z] of [[-14.5, -20.5], [-10.5, -20.5], [-6.5, -20.5], [-14.5, -13.5], [-10.5, -13.5], [-6.5, -13.5]]) {
     K.kit('furn_table_long', x, z, 0.75, Math.PI / 2); K.solid(x, z, 1.5, 2.25, 0.75);
     for (const s of [-1, 1]) for (const u of [-0.6, 0.6]) K.kit('furn_chair_wood', x + s * 0.95, z + u, 0.6, s > 0 ? -Math.PI / 2 : Math.PI / 2);
-    DB.cyl(0.08, 0.1, 0.05, x, 0.75, z, C.brass, 6); DB.cyl(0.015, 0.015, 0.3, x, 0.8, z, C.brass, 4); GL.box(0.28, 0.1, 0.14, x, 1.1, z, '#5fae55');
+    DB.cyl(0.08, 0.1, 0.05, x, 0.75, z, C.brass, 6); DB.cyl(0.015, 0.015, 0.3, x, 0.8, z, C.brass, 4); GL.box(0.28, 0.1, 0.14, x, 1.1, z, C.greenLamp);
     K.kit('furn_book_set', x - 0.3, z + 0.5, 0.4, 0.6, 0.75);
   }
   for (const [x, z] of [[-17, -17], [-4, -17]]) { K.bookcase(x, z + 0.25, 0, 2.6, 1.8, 0, seed++); K.bookcase(x, z - 0.25, Math.PI, 2.6, 1.8, 0, seed++); K.solid(x, z, 2.7, 1.0, 1.9); }
@@ -134,7 +134,7 @@ export function* buildSchoolHall(K, ctx, opt = {}) {   // generator: yield giữ
   // bục đọc sách (sách mở) — đọc 1 đoạn ngắn rồi trả lời
   DB.group(-11, 0, -17, 0, () => { DB.box(0.5, 1.0, 0.4, 0, 0, 0, C.woodD); DB.box(0.8, 0.06, 0.6, 0, 1.0, 0, C.wood, 0, -0.3); DB.box(0.34, 0.02, 0.46, -0.18, 1.08, 0, C.paper, 0, -0.3, 0.06); DB.box(0.34, 0.02, 0.46, 0.18, 1.08, 0, C.paper, 0, -0.3, -0.06); });
   K.spot(-11, -17.8, 0, 2.0, '📖 Đọc sách ở bục', () => readCard(ctx));
-  A.add(512, 128, plate('Sách là ngọn đèn sáng bất diệt của trí tuệ con người', teal, '#f7efdc', 'italic bold 26px Georgia'), 6.5, lmx, GY + 7.2 - 0.6, L0 + 0.62);
+  A.add(512, 128, plate('Sách là ngọn đèn sáng bất diệt của trí tuệ con người', teal, C.wallL, 'italic bold 26px Georgia'), 6.5, lmx, GY + 7.2 - 0.6, L0 + 0.62);
   // tầng lửng: góc đọc ghế bành, bàn nhỏ
   for (const x of [-15, -7]) { K.kit('furn_armchair', x, L0 + 1.8, 0.55, Math.PI, GY); K.kit('furn_table_small', x + 1.1, L0 + 1.8, 0.6, 0, GY); K.kit('furn_lamp', x + 1.1, L0 + 1.8, 0.4, 0, GY + 0.62); }
 
@@ -163,7 +163,7 @@ export function* buildSchoolHall(K, ctx, opt = {}) {   // generator: yield giữ
   [C.R, C.B, C.G, C.Y, C.O].forEach((c, i) => DB.box(0.04, 1.8, 1.1, x1 - 0.2, GH - 2.8, G0 + 3 + i * 3.4, c));
   for (let i = 0; i < 6; i++) K.kit('sport_ball_basket', x1 - 0.7, G0 + 17 + (i % 3) * 0.3, 1, 0, 0.12 + Math.floor(i / 3) * 0.26); DB.box(0.6, 0.62, 1.2, x1 - 0.7, 0, G0 + 17.3, C.woodD); K.solid(x1 - 0.7, G0 + 17.3, 0.6, 1.2, 0.6);
   K.kit('sport_bench', x1 - 1.2, G0 + 8, 0.9, Math.PI / 2); K.kit('sport_bench', x1 - 1.2, G0 + 12, 0.9, Math.PI / 2);
-  A.add(512, 64, plate('NHÀ THI ĐẤU · Rèn luyện thân thể', C.B, '#f7efdc', 'bold 30px system-ui'), 4.4, -10.5, 7.8 - 0.4 + 0.15 - 0.4, G0 + 0.17);
+  A.add(512, 64, plate('NHÀ THI ĐẤU · Rèn luyện thân thể', C.B, C.wallL, 'bold 30px system-ui'), 4.4, -10.5, 7.8 - 0.4 + 0.15 - 0.4, G0 + 0.17);
   K.spot(ccx, cz1 - 2.6, 0, 2.6, '🏀 Ném rổ (tính nhẩm)', () => ctx.learn && ctx.learn.ask({ s: 'toan', title: 'Ném rổ · trả lời đúng là vào!', ava: '🏀' }).then(ok => { ctx.toast && ctx.toast(ok ? '🏀 Vào rổ! +1 ⭐' : '🏀 Trượt rồi — thử lại nhé!', 2000); if (ok) reward(1, 'Ném rổ'); }));
 }
 
