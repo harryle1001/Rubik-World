@@ -25,7 +25,13 @@ const FAR_K = 89, FAR_MIN = 34, OUTLINE_D = 34, SMALL_R = 1.6;   // ngưỡng Fi
 const NOSHADOW_R = CFG.isMobile ? 1 / PHI : 0.5;                  // vật nhỏ hơn: không đổ bóng
 const _m = new THREE.Matrix4(), _sc = new THREE.Vector3();
 const _s = new THREE.Sphere(), _v = new THREE.Vector3();
-const SKBS = new WeakMap(), DEPTH = new Map(), NOSPLIT = /[?&]nosplit/.test(location.search);   // ?nosplit: so sánh khi đo
+const DEPTH = new Map(), NOSPLIT = /[?&]nosplit/.test(location.search);   // ?nosplit: so sánh khi đo
+// SkinnedMesh: three tính hình cầu bao lần đầu vẽ bằng biến đổi xương TỪNG ĐỈNH (VRM ~20k đỉnh: ~100 ms CPU 4×/người → khựng khi khu đông
+//   người/thú xuất hiện). Dùng hình cầu của lưới ở tư thế gốc × φ (tay chân vung) — đủ cho cắt khung hình/tia chọn.
+THREE.SkinnedMesh.prototype.computeBoundingSphere = function () {
+  const g = this.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+  (this.boundingSphere ||= new THREE.Sphere()).copy(g.boundingSphere); this.boundingSphere.radius *= PHI; return this.boundingSphere;
+};
 
 export function createPerf(ctx) {
   const { scene, camera } = ctx, list = [], ins = [], pts = [];
@@ -47,8 +53,8 @@ export function createPerf(ctx) {
     }
     if (o.isSkinnedMesh) {
       if (!o.frustumCulled) {   // hình cầu bao theo tư thế hiện tại, nới rộng φ lần (tay chân vung, chạy nhảy); tính 1 lần cho mỗi lưới dùng chung
-        try { let b = SKBS.get(g); if (!b) { o.computeBoundingSphere(); SKBS.set(g, b = o.boundingSphere.clone()); }   // (biến đổi xương từng đỉnh — rất tốn; người cùng kiểu dùng chung lưới)
-          o.boundingSphere = b.clone(); o.boundingSphere.radius *= PHI; o.frustumCulled = true; } catch (e) { return; }
+        try { o.computeBoundingSphere();   // tư thế gốc × φ (vá ở trên; trước: biến đổi xương từng đỉnh ~650 ms CPU 4× khi nạp VRM → khựng)
+          o.frustumCulled = true; } catch (e) { return; }
       }
       keep(list, { o, kind: ud.outline ? 'outline' : 'skin' }); return;
     }
