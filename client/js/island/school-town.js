@@ -23,6 +23,7 @@ export const REGION_COL = {   // nền các khu: dịu, ấm (docs/art-style.md)
   hills: '#7dbf5c', garden: '#f6c7c0', picnic: '#a3d77a', forest: '#5fa04c', dalat: '#d3b58e',
 };
 
+const EDGE_GRASS = new THREE.Color('#79b65b');   // ≈ trung bình cỏ phẳng của terrain.js (cG1 #72ad58 ↔ cG2 #7fbf5e)
 export function createSchoolTown(ctx) {
   const { scene, terrain } = ctx; ctx.boxes = ctx.boxes || [];
   // dữ liệu trường (island/data/): bản đồ, đồng hồ, người — town.RS giữ tên cũ cho các module dựng 3D (world-map, zone-*…)
@@ -65,7 +66,10 @@ export function createSchoolTown(ctx) {
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i) + (x0 + x1) / 2, z = pos.getZ(i) + (z0 + z1) / 2, q = to2(Math.min(x, x1 - 0.01), Math.min(z, z1 - 0.01)) || [0, 0]; let reg = 'north'; try { reg = q[0] < 0 ? 'plaza' : RS.regionAt(q[0], q[1]); } catch (e) {}
         c.set(REGION_COL[reg] || '#d8cdb5'); if (q[1] > 690 && q[1] < 740 && q[0] > 1572) c.set(REGION_COL.road);
-        c.offsetHSL(0, 0, (Math.random() - 0.5) * 0.03); col.set([c.r, c.g, c.b], i * 3);
+        c.offsetHSL(0, 0, (Math.random() - 0.5) * 0.03);
+        // mép khu: hoà dần vào cỏ địa hình trong dải 8 m gợn theo sóng (world-standard.md §3 — không ranh giới cắt thẳng)
+        { const e = Math.min(x - x0, x1 - x, z - z0, z1 - z) + 2.2 * Math.sin(x * 0.21 + z * 0.07) + 1.6 * Math.sin(z * 0.29 - x * 0.11), t = Math.max(0, Math.min(1, e / 8)); c.lerp(EDGE_GRASS, (1 - t * t * (3 - 2 * t)) * 0.85); }
+        col.set([c.r, c.g, c.b], i * 3);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
       const ground = new THREE.Mesh(geo, gmat); ground.position.set((x0 + x1) / 2, TOWN_Y, (z0 + z1) / 2); ground.receiveShadow = true; scene.add(ground);

@@ -13,11 +13,12 @@ import { CFG } from '../config.js';
 import { animCtl } from '../models.js';
 
 export const NAMES = { idle: 'Idle', walk: 'Walking_A', run: 'Running_A', jump: 'Jump_Idle', cheer: 'Cheer', interact: 'Interact', pickup: 'PickUp', sit: 'Sit_Chair', floor: 'Sit_Floor_Idle', no: 'Head_No', hit: 'Hit_A', use: 'Use_Item',
-  wave: 'Wave', joy: 'Joy_Jump', read: 'Read', cast: 'Cast', celebrate: 'Celebrate', bow: 'Bow' };   // vrm-emotes.js
+  wave: 'Wave', joy: 'Joy_Jump', read: 'Read', cast: 'Cast', celebrate: 'Celebrate', bow: 'Bow',
+  nod: 'Head_Yes', talk: 'Talk', laugh: 'Laugh', lecture: 'Lecture' };   // vrm-emotes.js · cử chỉ NPC khi nói chuyện (people-model.js GESTURES)
 // biểu cảm (VRoid: happy · sad · angry · relaxed · Surprised); 'surprised' kèm há miệng nhẹ
 const FEEL = { happy: { happy: 1 }, surprised: { Surprised: 1, aa: 0.3 }, sad: { sad: 0.8 }, angry: { angry: 0.7 }, calm: { relaxed: 0.6 }, yawn: { aa: 0.8, relaxed: 0.5 } };   // yawn: emotes.js (ngáp)
 const FEEL_KEYS = ['happy', 'Surprised', 'aa', 'sad', 'angry', 'relaxed'];
-const JOY = /^(Cheer|Wave|Joy_Jump|Celebrate)$/;   // clip vui → mắt cười
+const JOY = /^(Cheer|Wave|Joy_Jump|Celebrate|Laugh)$/;   // clip vui → mắt cười
 const exCache = new Map();
 export const HAIR = ['#2a2230', '#4a3226', '#7a5236', '#9c4a32', '#d9b46a', '#3a4a78', '#e8a0b8', '#c8ccd8', '#2f6b64', '#6a3a7a', '#e07a3a'];   // + xanh rêu · tím mận · cam (thêm 3)
 export const EYES = ['#6a4630', '#2a2a36', '#3a78c8', '#3f9a5a', '#8a5ac8', '#d89a3a', '#7a8a96', '#2fa3a0'];   // + xám · lam ngọc
