@@ -96,16 +96,18 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
   // ---------- cập nhật ----------
   let vyPrev = 0, shake = 0, t = 0, veilT = 0, hold = 0, mgPrev = null, inPrev = null; let mv = 0; const lastP = new THREE.Vector3().copy(player.pos), lastCam = new THREE.Vector3().copy(camera.position), q = new THREE.Quaternion(), e3 = new THREE.Euler();
   const transition = () => { veil.style.transition = 'none'; veil.style.opacity = 1; veilT = 0.146; };
+  // biên dịch shader/tải texture phần chưa vẽ lần nào quanh chỗ mới (smooth.js) trong lúc màn còn che
+  const warmHere = () => { if (!ctx.prewarm || !ctx.warmed) return; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; setTimeout(() => ctx.prewarm().then(ctx.settle).finally(() => { ctx.zoneBusy--; }), 0); };
   // dịch chuyển xa (bản đồ, cửa, phà…): che ngay lúc dịch chuyển (camera có thể bám theo từ từ → không thấy "nhảy" ở update)
-  { const tp = player.teleport; player.teleport = function (...a) { const x = player.pos.x, z = player.pos.z, r = tp.apply(this, a); if ((player.pos.x - x) ** 2 + (player.pos.z - z) ** 2 > 21 * 21) transition(); return r; }; }
+  { const tp = player.teleport; player.teleport = function (...a) { const x = player.pos.x, z = player.pos.z, r = tp.apply(this, a); if ((player.pos.x - x) ** 2 + (player.pos.z - z) ** 2 > 21 * 21) { transition(); warmHere(); } return r; }; }
   function update(dt) {
     t += dt;
     // màn chuyển: camera nhảy xa (vào nhà, lên tầng, dịch chuyển) hoặc vào/ra mini game, toà nhà → che tối rồi mở dần (~0,4 s)
     const mgk = ctx.mgActive || null, ink = ctx.indoor ? ctx.indoor.floor : null;
     if (camera.position.distanceToSquared(lastCam) > 21 * 21 || mgk !== mgPrev || ink !== inPrev) transition();
     mgPrev = mgk; inPrev = ink; lastCam.copy(camera.position);
-    // khu đang dựng/biên dịch shader (ctx.zoneBusy, smooth.js) ngay sau dịch chuyển: giữ màn tối (≤ 2,6 s) → không thấy khựng/hiện dở
-    if (veilT > 0 && (veilT -= dt) <= 0) { if (ctx.zoneBusy > 0 && (hold += dt) < 2.618) veilT = 1e-3; else { hold = 0; veil.style.transition = 'opacity .382s ease-out'; veil.style.opacity = 0; } }
+    // khu đang dựng/biên dịch shader (ctx.zoneBusy, smooth.js) ngay sau dịch chuyển: giữ màn tối (≤ φ³ ≈ 4,2 s) → không thấy khựng/hiện dở
+    if (veilT > 0 && (veilT -= dt) <= 0) { if (ctx.zoneBusy > 0 && (hold += dt) < 4.236) veilT = 1e-3; else { hold = 0; veil.style.transition = 'opacity .382s ease-out'; veil.style.opacity = 0; } }
     ctx.veiled = veilT > 0;
     // rung camera khi tiếp đất từ trên cao (xoay nhẹ, không dời vị trí → không lẫn với camera bám nhân vật)
     const vy = player.vy, p = player.pos;

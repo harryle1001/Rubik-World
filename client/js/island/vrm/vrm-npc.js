@@ -62,7 +62,7 @@ export function createVrmNpc(ctx) {
     loading = true; lastLoad = performance.now(); const L = lookOf(e), k = keyOf(L), t0 = performance.now();
     try {
       let v = (pool.get(k) || []).pop();
-      if (!v) { v = await loadVrmHero(L, { set: 'mobile', height: Math.max(1.42, Math.min(1.8, e.height * (e.role === 'teacher' ? 1.05 : 1.16) * (L.hScale || 1))) }); st.loads++; st.loadMs = Math.round(performance.now() - t0); }
+      if (!v) { v = await loadVrmHero(L, { set: 'mobile', height: Math.max(1.42, Math.min(1.8, e.height * (e.role === 'teacher' ? 1.05 : 1.16) * (L.hScale || 1))) }); st.loads++; st.loadMs = Math.round(performance.now() - t0); if (ctx.prewarm) await ctx.prewarm(v.model); }   // shader + texture lên GPU trước khi gắn (smooth.js) → không khựng khung đầu
       v.npc = true; v.setWand(!!L.wand);
       const ok = st.on && inScene(e.hero.model) && e.d < FAR + HY && st.attached < cap;
       if (ok) { e.key = k; attach(e, v); } else { const l = pool.get(k) || []; l.push(v); pool.set(k, l); }

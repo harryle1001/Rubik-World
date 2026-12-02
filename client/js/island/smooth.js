@@ -14,18 +14,22 @@ export function createSmooth(ctx) {
   // vẽ 2 khung dưới màn chuyển (shader bóng đổ/biến thể còn lại biên dịch lúc vẽ) rồi mới cho mở màn
   ctx.settle = () => ctx.yieldFrame().then(ctx.yieldFrame);
   ctx.slice = gen => new Promise((res, rej) => { const step = () => { try { const r = gen.next(); if (r.done) res(r.value); else q.unshift(step); } catch (e) { rej(e); } }; q.push(step); });
-  const seenTex = new WeakSet(), isDraw = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
+  const seenTex = new WeakMap(), texKeys = new WeakMap(), one = [null], isDraw = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
+  // tải 1 texture lên GPU ngay (lượt rảnh) nếu ảnh đổi mà GPU còn bản cũ (biển chữ canvas thu nhỏ, ảnh model mới nạp) → lần vẽ đầu không phải chờ
+  ctx.upload = t => { const R = ctx.renderer; if (t && t.version > 0 && R.properties.get(t).__version !== t.version) R.initTexture(t); };
   ctx.prewarm = (root = ctx.scene, full = false) => {
     const R = ctx.renderer, P = R.properties, objs = [], mats = new Set(), texs = [];
     root.traverse(o => { if (!isDraw(o) || !o.material) return; let need = full;
-      for (const m of [].concat(o.material)) { if (!P.get(m).currentProgram) need = true;
-        for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture && v.version > 0 && !seenTex.has(v)) { seenTex.add(v); texs.push(v); } } }
+      const ms = Array.isArray(o.material) ? o.material : (one[0] = o.material, one);
+      for (const m of ms) { if (!P.get(m).currentProgram) need = true;
+        let ks = texKeys.get(m); if (!ks) { ks = []; for (const k in m) { const v = m[k]; if (v && v.isTexture) ks.push(k); } texKeys.set(m, ks); }   // khoá texture của vật liệu: tìm 1 lần
+        for (const k of ks) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture && v.version > 0 && seenTex.get(v) !== v.version && P.get(v).__version !== v.version) { seenTex.set(v, v.version); texs.push(v); } } }
       if (need) objs.push(o); });
     return new Promise(res => {
       for (let i = 0; i < objs.length; i += 21) { const part = objs.slice(i, i + 21), it = f => part.forEach(f);
         q.push(() => { const post = ctx.post, rt = R.getRenderTarget(); if (post) R.setRenderTarget(post.composer.readBuffer);   // đúng biến thể (vẽ vào render target hậu kỳ)
           try { for (const m of R.compile({ traverse: it, traverseVisible: it }, ctx.camera, ctx.scene)) mats.add(m); } catch (e) {} R.setRenderTarget(rt); }); }
-      for (const t of texs) q.push(() => { if (t.version > 0 && !P.get(t).__webglTexture) R.initTexture(t); });   // 1 texture/lượt (ảnh lớn ~ vài ms)
+      for (const t of texs) q.push(() => ctx.upload(t));   // 1 texture/lượt (ảnh lớn ~ vài ms)
       // ép liên kết TỪNG shader một mỗi lượt (getUniforms → three kiểm tra trạng thái liên kết): không có KHR_parallel_shader_compile thì việc chờ
       //   liên kết dồn hết vào khung vẽ đầu tiên (đo: 1,2 s khi vào Học viện); có thì chờ GPU xong (isReady) rồi mới lấy → không chặn
       q.push(() => { for (const m of mats) { const link = () => { const pg = P.get(m).currentProgram; if (!pg) return; if (!pg.isReady()) { setTimeout(() => q.push(link), 16); return; } pg.getUniforms(); mats.delete(m); if (!mats.size) res(); }; q.push(link); } if (!mats.size) res(); });

@@ -51,7 +51,7 @@ const CASES = {
   'mo-shop': [3, () => __island.shop.open('wear')], 'dong-shop': [2, () => __island.shop.close()],
   'mo-ban-do': [3, () => __island.worldMap.toggle()], 'dong-ban-do': [2, () => __island.worldMap.toggle()],
   'so-tay': [3, () => { dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyY' })); setTimeout(() => dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })), 1500); }],
-  'mini-game': [8, () => { const c = __island, [x, z] = c.__L.plaza; c.player.teleport(x + 8, z); c.mg.start('caro', c.mg.doorOf('caro')); setTimeout(() => c.mg.skipFly && c.mg.skipFly(), 600); }],
+  'mini-game': [8, () => { const c = __island, [x, z] = c.__L.plaza; c.player.teleport(x + 8, z); if (!c.mg.start('caro', c.mg.doorOf('caro'))) console.error('mini game không vào được'); setTimeout(() => c.mg.skipFly && c.mg.skipFly(), 600); }],
   'thoat-mg': [5, () => __island.mg.exit(true)],
   'xe-dap': [4, () => __island.vehicles.toggleBike()], 'xuong-xe': [2, () => __island.vehicles.toggleBike()],
   'may-bay': [8, () => __island.aircraft.board()],
@@ -64,6 +64,7 @@ async function tap(sel) { return page.evaluate(sel => new Promise(res => { const
 const rows = [], allJs = [];
 for (const [name, [sec, fn]] of Object.entries(CASES)) {
   if (ONLY && !ONLY.includes(name) && name !== 'spin0') continue;
+  for (let k = 0; k < 6; k++) { const busy = await page.evaluate(() => { for (const b of document.querySelectorAll('#stSay button')) if (/Bỏ qua|Xong|Tiếp/.test(b.textContent) && b.offsetParent) b.click(); return document.body.classList.contains('st-cut'); }); if (!busy) break; await page.waitForTimeout(500); }   // hộp thoại cốt truyện
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: THR });
   await page.evaluate(() => { const F = __sm; F.js.length = F.t.length = F.v.length = F.lt.length = 0; F.on = true; });
   if (PROF) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start'); }
