@@ -73,10 +73,20 @@ export function furnish(k, y, B) {
       // Tiền Sảnh (cửa ra Đại sảnh): cột, ghế dài, cờ
       for (const x of [33, 39, 50, 56]) put('column', x, 6, 5);
       put('furn_couch', 33, 10.2, 1, PI); put('furn_couch', 56, 10.2, 1, PI); banner(40.5, 0.4, 0, '#7a3040'); banner(48.5, 0.4, 0, '#2f4f9a');
-      // Phòng Truyền Thống: tủ + cúp + tượng
-      row(4, 4, 1, 25, 1, (x, z) => { put('furn_cabinet', x, z, 1.2); put('prop_trophy', x - 0.5, z, 1.6, 0, 1.2); put('prop_trophy', x + 0.6, z, 1.3, 0.5, 1.2); });
-      row(3, 1, 6, 1, 20, (x, z) => { put('furn_cabinet', x, z, 1.2, H); put('prop_trophy', x, z, 1.8, H, 1.2); });
-      put('prop_statue', 14.5, 12, 3, 0); put('furn_rug', 14.5, 12, 2.4); for (const [x, z] of [[9, 18], [20, 18]]) put('prop_lantern', x, z, 2.2);
+      // NHÀ ĂN TỨ LINH (v3, thay Phòng Truyền Thống): 4 bàn dài theo nhà (chạy bắc–nam) + ghế băng, bàn giáo viên ngang phía bắc,
+      // 4 cờ nhà sau bàn giáo viên, 2 lò sưởi tường tây, đĩa đồ ăn/chum/nến trên bàn (nến bay: interior/v3.js)
+      for (const [i, x] of [5, 11.5, 18, 24.5].entries()) {
+        const col = Object.values(HOUSE)[i][0];
+        row(6, x, 5.5, x, 20.5, (xx, z, j) => { put('furn_table_long', xx, z, 1, H); put(j % 2 ? 'kk_plate_food_A' : 'kk_plate_food_B', xx + (j % 2 ? 0.4 : -0.4), z, 0.9, j, 1.0); if (j % 3 === 1) put('kk_candle_triple', xx, z + 0.9, 0.7, 0, 1.0); if (j % 3 === 2) put('kk_jar_a', xx - 0.3, z - 0.9, 0.8, 0, 1.0); });
+        for (const sd of [-1, 1]) row(4, x + sd * 1.5, 7, x + sd * 1.5, 19, (xx, z) => put('prop_bench', xx, z, 2.4, sd > 0 ? H : -H));
+        S.add(new THREE.BoxGeometry(0.5, 0.03, 18.5), col, x, y + 1.01, 13);   // khăn trải bàn màu nhà
+      }
+      row(6, 6.5, 2.4, 22.5, 2.4, (x, z, j) => { put('furn_table_long', x, z, 0.95, 0); put('furn_chair', x, z - 1.4, 1, 0); if (j % 2) put('kk_candle_triple', x, z, 0.8, 0, 0.95); else put('kk_plate_stack', x, z, 0.9, 0, 0.95); });
+      S.add(new THREE.BoxGeometry(19, 0.35, 3.6), '#5a4a3a', 14.5, y + 0.17, 2.0);   // bục bàn giáo viên
+      for (const [i, x] of [5, 11.5, 18, 24.5].entries()) banner(x, 0.35, 0, Object.values(HOUSE)[i][0], 4.2);
+      fireplace(0.9, 8, H, 4); fireplace(0.9, 18, H, 4);
+      for (const [x, z] of [[1.4, 2], [27.6, 2], [27.6, 13]]) put('plant_qt_plant', x, z, 1.1, x);
+      put('furn_cabinet', 28, 6, 1.2, -H); put('kk_plate_stack', 28, 6, 1, 0, 1.0); put('furn_cabinet', 28, 20, 1.2, -H); put('kk_jar_b', 28, 20, 1, 0, 1.0);
       // Phòng Sinh Hoạt Chung: lò sưởi, sofa, ghế bành, thảm, kệ sách
       fireplace(74.5, 0.9, 0, 5); put('furn_rug', 74.5, 8, 2.2);
       put('furn_couch', 74.5, 12, 1.3, PI); put('furn_armchair', 69, 7, 1.2, H); put('furn_armchair', 80, 7, 1.2, -H); put('furn_table_low', 74.5, 7.5, 1.1);
@@ -131,7 +141,12 @@ export function furnish(k, y, B) {
       for (const [x, col] of [[3.5, '#e86a8a'], [10.5, '#e8c65a']]) { bed(x, 52.6, PI, col); put('furn_table_small', x + 2.2, 54, 0.6); }
       for (const [x, col] of [[18, '#5a9ae8'], [25, '#5ad8a0']]) bed(x, 52.6, PI, col);
       put('furn_rug', 7, 43, 1.8); put('furn_cabinet', 1, 40, 1.1, H); put('furn_lamp', 13, 33, 1.1); put('furn_rug', 21.5, 43, 1.8); put('furn_cabinet', 28, 40, 1.1, -H); put('furn_chair', 16, 33, 1, 0.6);
-      bed(66, 52.6, PI, '#f0a040'); bed(74, 52.6, PI, '#a07ae8'); put('furn_rug', 70, 43, 2); put('furn_armchair', 78, 34, 1.1, -H); put('furn_lamp', 62, 33, 1.1);
+      // LỚP THẢO DƯỢC (v3, thay Phòng ngủ khách 3): 3 dãy bàn trồng cây có chậu, kệ chum hạt giống, giàn treo cây, bể nước, bảng
+      for (const z of [38, 44, 50]) row(3, 64, z, 76, z, (x, zz, j) => { put('furn_table', x, zz, 1.1); put('prop_pot_large', x - 0.5, zz, 2.2, j, 1.1); put('plant_qt_flowers_a', x - 0.5, zz, 0.45, j, 1.5); put('plant_qt_fern', x + 0.55, zz, 0.28, j * 2, 1.1); });
+      row(4, 61, 31.2, 79, 31.2, (x, z) => { put('furn_shelf_big', x, z, 1.6, 0); put('prop_urn', x - 0.5, z + 0.25, 1.8, 0, 0.62); put('prop_pot_small', x + 0.5, z + 0.25, 2, 0, 0.62); });
+      for (const x of [62, 70, 78]) { S.add(new THREE.CylinderGeometry(0.04, 0.04, 1.6, 4), IRON, x, y + 6.6, 41); put('plant_qt_fern', x, 41, 0.6, x, 5.4); }
+      S.add(new THREE.BoxGeometry(3.4, 0.7, 1.6), '#5a5650', 78.2, y + 0.35, 53); G.add(new THREE.BoxGeometry(3.1, 0.05, 1.3), '#5ac8d8', 78.2, y + 0.71, 53);
+      put('school_chalkboard', 70, 54.6, 1.6, PI, 1.0); put('plant_qt_plant', 61.4, 54, 1.2, 1); put('plant_qt_plant', 61.4, 33.5, 1.0, 2);
       // Phòng Pha Chế (điểm neo lớp 'potion'): vạc + bàn
       for (const [x, z] of [[34, 47], [40, 47], [49, 47], [55, 47], [37, 52], [52, 52]]) cauldron(x, z); row(3, 31, 54.4, 58, 54.4, (x, z) => { put('furn_shelf_big', x, z, 1.8, PI); put('prop_urn', x - 0.6, z - 0.2, 2, 0, 0.6); put('prop_urn', x + 0.6, z - 0.2, 2, 1, 0.6); });
       // Phòng Tự Học
@@ -159,8 +174,14 @@ export function furnish(k, y, B) {
         put('furn_couch', cx, 42, 1, PI); put('furn_armchair', cx - 2.4, 48, 1, H * 0.5); put('furn_armchair', cx + 2.4, 48, 1, -H * 0.5); put('furn_rug', cx, 46, 1.6);
         G.add(new THREE.OctahedronGeometry(0.5), col, cx, y + 4.6, 54.2, 0, 0, 0, 1, 1.4, 0.3);
       }
-      // Phòng Chờ Tầng 3
-      put('furn_couch', 38.5, 3, 1.2); put('plant_qt_plant', 31, 2, 1.2); put('plant_qt_plant', 46, 2, 1.2, 2);
+      // PHÒNG THƯ CÚ (v3, thay Phòng Chờ): giàn đậu gỗ nhiều tầng (cú CC0 đậu + quay đầu: interior/v3.js), rơm lót sàn,
+      // bàn viết thư + chồng thư, hộp thư 4 nhà, cửa sổ tròn trên tường bắc (thư bay vào/ra)
+      for (const x of [32, 37, 42, 46]) { S.add(new THREE.BoxGeometry(0.3, 6.4, 0.3), WOOD, x, y + 3.2, 1.2); for (const h of [2.2, 3.8, 5.4]) S.add(new THREE.BoxGeometry(4.4, 0.16, 0.5), WOODL, x, y + h, 1.5); }
+      S.add(new THREE.BoxGeometry(18, 0.06, 4.5), '#c9a85a', 39, y + 0.03, 3);
+      for (const x of [32.5, 39, 45.5]) { G.add(new THREE.CircleGeometry(1.1, 16), '#bfe3ff', x, y + 6.6, 0.32); S.add(new THREE.TorusGeometry(1.15, 0.12, 4, 16), WOOD, x, y + 6.6, 0.35); }
+      put('furn_table_long', 39, 9, 1.0, 0); put('furn_chair', 37.6, 10.4, 1, PI); put('furn_chair', 40.4, 10.4, 1, PI); put('furn_book_set', 38.6, 9, 1.2, 0.3, 1.0);
+      for (let i = 0; i < 6; i++) S.add(new THREE.BoxGeometry(0.42, 0.04, 0.3), '#f3e6c4', 39.6 + (i % 3) * 0.45, y + 1.03 + Math.floor(i / 3) * 0.05, 8.8 + (i % 2) * 0.2, i * 0.4);
+      for (const [i, x] of [31, 33, 45, 47].entries()) { S.add(new THREE.BoxGeometry(1.6, 1.2, 0.8), Object.values(HOUSE)[i][0], x, y + 0.6, 11.4); S.add(new THREE.BoxGeometry(1.0, 0.1, 0.05), '#1a1410', x, y + 0.95, 10.98); }
       break;
     }
     case 4: {   // đỉnh tháp chính
@@ -184,7 +205,7 @@ export function furnish(k, y, B) {
       break;
     case 1: put('kk_candle_triple', 13.5, 9, 1, 0, 1.2); put('kk_candle_triple', 16, 15, 1, 0, 1.2); torchRow(31, 59, 0.3, 0); put('kk_shelf_small_candles', 2, 30.3, 1.3, 0, 1.5); break;
     case 2:
-      for (const x of [3.5, 10.5, 18, 25, 66, 74]) put('kk_trunk_large_A', x, 50.3, 1.1, PI);
+      for (const x of [3.5, 10.5, 18, 25]) put('kk_trunk_large_A', x, 50.3, 1.1, PI);
       for (const x of [35, 44.5, 54]) put('kk_candle_triple', x + 0.6, 6, 0.8, 0, 1.05);
       put('kk_shelves', 62, 1, 1.3, 0); put('kk_shelves', 87, 12, 1.3, -H); torchRow(31, 59, 54.7, PI);
       break;

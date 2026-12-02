@@ -197,11 +197,14 @@ export function createRegions(ctx) {
 
   // ---------- bản đồ M: ảnh nền từng vùng (vẽ 1 lần từ độ cao) + tên, điểm khám phá, cầu/đường thuyền ----------
   const thumbs = new Map();
-  const thumb = R => { if (thumbs.has(R.id)) return thumbs.get(R.id); const S = R.span * 2, PX = 1, n = Math.round(S / 2 * PX), c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), img = g.createImageData(n, n);
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = -R.span + (i + 0.5) / n * S, v = -R.span + (j + 0.5) / n * S, h = R.h(u, v), o = (j * n + i) * 4;
+  // vẽ dần (generator, yield mỗi 8 hàng): lúc rảnh sau khi vào game (ctx.slice) → mở bản đồ lần đầu không khựng; chưa xong thì vẽ nốt ngay
+  const thumbGen = function* (R) { const S = R.span * 2, PX = 1, n = Math.round(S / 2 * PX), c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), img = g.createImageData(n, n);
+    for (let j = 0; j < n; j++) { if (j % 8 === 7) yield; for (let i = 0; i < n; i++) { const u = -R.span + (i + 0.5) / n * S, v = -R.span + (j + 0.5) / n * S, h = R.h(u, v), o = (j * n + i) * 4;
       const col = h < -0.3 ? null : h < 1.3 ? [234, 217, 166] : R.id === 'snow' && h > 30 ? [244, 247, 250] : R.id === 'future' ? [205, 210, 216] : h > 13 ? [154, 146, 134] : [134, 194, 92];
-      if (col) { img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255; } else if (h > -3) { img.data[o] = 92; img.data[o + 1] = 190; img.data[o + 2] = 190; img.data[o + 3] = 200; } }
+      if (col) { img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255; } else if (h > -3) { img.data[o] = 92; img.data[o + 1] = 190; img.data[o + 2] = 190; img.data[o + 3] = 200; } } }
     g.putImageData(img, 0, 0); thumbs.set(R.id, c); return c; };
+  const gens = new Map(), thumb = R => { if (thumbs.has(R.id)) return thumbs.get(R.id); const it = gens.get(R.id) || thumbGen(R); gens.set(R.id, it); let r; while (!(r = it.next()).done); return r.value; };
+  { const iv = setInterval(() => { if (!ctx.warmed || !ctx.slice) return; clearInterval(iv); for (const R of REGIONS) { const it = thumbGen(R); gens.set(R.id, it); ctx.slice(it); } }, 1000); }
   (ctx.mapLayers = ctx.mapLayers || []).push(M => {
     const { g, sx, sy, zoom, text, bubble, icons } = M;
     g.lineWidth = Math.max(2, zoom * 2.5); g.lineCap = 'round';

@@ -161,7 +161,7 @@ export function createLiving(ctx) {
     if (!ph || pl.vehicle) return; const p = pl.pos; let best = null, bd = 1.7;
     for (const b of ph.bodies) { if (b.dead || (b.kind !== 'bottle' && b.kind !== 'can')) continue; const d = Math.hypot(b.pos.x - p.x, b.pos.z - p.z); if (d < bd) { bd = d; best = b; } }
     if (best) ctx.offer('♻️ Nhặt rác', () => {
-      ph.remove(best); picked++; localStorage.setItem('island.litter', picked); ctx.sfx && ctx.sfx('coin'); pl.emote && pl.emote('pick');
+      ph.remove(best); picked++; localStorage.setItem('island.litter', picked); ctx.sfx && ctx.sfx('coin'); pl.emote && pl.emote('pickup');
       ctx.toast(picked === 8 ? '🏆 <b>Thành tựu: Bạn của biển</b> — đã nhặt 8 món rác! (8 là số Fibonacci 🌀)' : `♻️ Đã nhặt ${picked} món rác<br><small>${FACT.litter}</small>`, 4200);
     }, 2);
   }
