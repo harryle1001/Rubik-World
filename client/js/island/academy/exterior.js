@@ -50,7 +50,7 @@ export function createExterior(ctx, { Y, toLocal }) {
     for (const s of [-1, 1]) {
       for (let k = 0; k < 13; k++) { const va = s * (34 - k), vb = s * (33 - k), top = Y + (k + 1) * Cw.h / 13; b.box(Math.min(va, vb), Math.max(va, vb), Y, top, ui - 1.8, ui, STONE); B(ui - 1.8, ui, Math.min(va, vb), Math.max(va, vb), top); }
       b.box(s > 0 ? 20.6 : -21, s > 0 ? 21 : -20.6, Y, wt, ui - 1.8, ui, STONE_D);   // chiếu nghỉ
-      const segs = s > 0 ? [[WATCH.r + 10, Cw.hv - WATCH.r]] : [[-126.5 + 0.7, -10 - WATCH.r]];
+      const segs = s > 0 ? [[WATCH.r + 10, 123.6], [131.2, Cw.hv - WATCH.r]] : [[-126.5 + 0.7, -10 - WATCH.r]];   // chừa khe cổng Phố Phép Thuật (castle.js front gap 123,6–131,2): hộp lan can không có đáy → chặn cả lối dưới đất
       for (const [a0, a1] of segs) { const v0 = s > 0 ? a0 : a0, v1 = s > 0 ? a1 : a1; B(Cw.u1 - 0.6, Cw.u1 + 0.05, Math.min(v0, v1), Math.max(v0, v1), wt + 1.35); }   // lan can răng cưa (không rơi xuống vách)
     }
     // ---------- vườn tượng: 2 dãy ở Sân Đại Sảnh (v = ±24) ----------

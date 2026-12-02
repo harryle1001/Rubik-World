@@ -61,7 +61,9 @@ function cageGeo() {                                             // lồng chim 
   const g = mergeGeometries(parts.map(p => (p.index ? p.toNonIndexed() : p))); g.deleteAttribute('uv'); return g;
 }
 const WALL_TINT = [[1, 1, 1], [1, 0.93, 0.8], [1, 0.86, 0.84], [0.9, 0.97, 0.88], [0.94, 0.92, 1]];
-const ROOF_TINT = [[1, 1, 1], [1.28, 0.86, 0.74], [0.82, 1.04, 1.02], [0.72, 0.72, 0.84], [1.1, 1, 0.8]];
+// mái theo bảng chuẩn (docs/world-standard.md §1.4): ngói mô-đun gốc màu tím nhạt ≈ (0,67, 0,67, 0,82) → nhân ra đá phiến #3f4a56,
+// đá phiến sáng, đồng xanh #4f6f66, ngói đỏ đất #c45a3a, ngói sẫm #93402a (trước: tím/xanh lavender lệch bảng màu cả đảo)
+const ROOF_TINT = [[0.37, 0.43, 0.41], [0.46, 0.54, 0.51], [0.46, 0.65, 0.49], [1.15, 0.53, 0.28], [0.86, 0.37, 0.2]];
 const STYLE = {
   plaster: { plain: 'wall', door: 'wall-door', doorR: 'wall-doorway-round', win: ['wall-window-glass', 'wall-window-shutters', 'wall-window-round'], side: ['wall', 'wall-side'] },
   wood: { plain: 'wall-wood', door: 'wall-wood-door', doorR: 'wall-wood-doorway-round', win: ['wall-wood-window-glass', 'wall-wood-window-shutters', 'wall-wood-window-round', 'wall-wood-window-small'], side: ['wall-wood', 'wall-wood-detail-cross'] },
@@ -101,7 +103,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     }
     // ngân hàng: 4 gian × 2 sâu × 4 tầng, chắn cuối hẻm, mặt tiền quay về nam (+u)
     const bank = SHOPS.find(s => s.id === 'bank');
-    const hb = { u: U1 - 0.4, v: vc(U1) - 1.75, side: 0, w: 4, d: 2, fl: 4, shop: bank, style: 'plaster', top: 'plaster', tint: [1, 0.95, 0.86], roof: [0.82, 1.04, 1.02], lean: [0, 0], bank: true, jet: 0, balc: 0, stair: false, cross: false, box: false };
+    const hb = { u: U1 - 0.4, v: vc(U1) - 1.75, side: 0, w: 4, d: 2, fl: 4, shop: bank, style: 'plaster', top: 'plaster', tint: [1, 0.95, 0.86], roof: [0.46, 0.65, 0.49], lean: [0, 0], bank: true, jet: 0, balc: 0, stair: false, cross: false, box: false };
     houses.push(hb); shopAt.set(bank, hb);
     return houses;
   }

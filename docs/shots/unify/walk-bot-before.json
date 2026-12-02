@@ -1,0 +1,529 @@
+{
+ "at": "2026-12-02T16:22:50.952Z",
+ "ok": 17,
+ "ferry": 9,
+ "total": 32,
+ "home": 1719,
+ "comps": [
+  [
+   1719,
+   357537
+  ],
+  [
+   0,
+   160863
+  ],
+  [
+   2490,
+   88952
+  ],
+  [
+   598,
+   39495
+  ],
+  [
+   2341,
+   28258
+  ],
+  [
+   2077,
+   5319
+  ],
+  [
+   2799,
+   4874
+  ],
+  [
+   2798,
+   2066
+  ]
+ ],
+ "links": [
+  {
+   "n": "Phà đèn lồng → Học viện",
+   "kind": "ferry",
+   "a": [
+    -198.7,
+    -198.7
+   ],
+   "b": [
+    -801.8,
+    -754.3
+   ],
+   "ca": 2516,
+   "cb": 598
+  },
+  {
+   "n": "Tàu Pha Lê",
+   "kind": "train",
+   "a": [
+    -234,
+    -108.6
+   ],
+   "b": [
+    -942,
+    -818.4
+   ],
+   "ca": 1719,
+   "cb": 598
+  },
+  {
+   "n": "Thuyền → Quần đảo San Hô",
+   "kind": "boat",
+   "a": [
+    27.6,
+    303.2
+   ],
+   "b": [
+    55.7,
+    612.7
+   ],
+   "ca": 1719,
+   "cb": 2799
+  },
+  {
+   "n": "Thuyền → Thành phố Tương lai",
+   "kind": "boat",
+   "a": [
+    320.2,
+    -29.1
+   ],
+   "b": [
+    491.7,
+    -44.7
+   ],
+   "ca": 1719,
+   "cb": 2490
+  },
+  {
+   "n": "Phà vòng Làng chài Vịnh Én → Làng nổi trên biển",
+   "kind": "ferry",
+   "a": [
+    278.6,
+    100.9
+   ],
+   "b": [
+    254.9,
+    253.9
+   ],
+   "ca": 1719,
+   "cb": 2703
+  },
+  {
+   "n": "Phà vòng Làng chài Vịnh Én → Bến Tây (cầu Làng Cổ)",
+   "kind": "ferry",
+   "a": [
+    278.6,
+    100.9
+   ],
+   "b": [
+    -262.2,
+    151.4
+   ],
+   "ca": 1719,
+   "cb": 2681
+  },
+  {
+   "n": "Thuyền ra Hải đăng",
+   "kind": "boat",
+   "a": [
+    -197.6,
+    215.7
+   ],
+   "b": [
+    -363.4,
+    396.7
+   ],
+   "ca": 1719,
+   "cb": 2758
+  }
+ ],
+ "rows": [
+  {
+   "id": "spawn",
+   "n": "Cổng trường (xuất phát)",
+   "x": -65.6,
+   "z": 9,
+   "comp": 1719,
+   "walk": 0,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "B",
+   "n": "Đồi thông & Phố Đà Lạt",
+   "x": 0,
+   "z": -223,
+   "comp": 1719,
+   "walk": 258,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "C",
+   "n": "Thư viện & Phố mua sắm",
+   "x": 157.7,
+   "z": -157.7,
+   "comp": 1719,
+   "walk": 300,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "D",
+   "n": "Thể thao & Rubik Kart",
+   "x": 223,
+   "z": 0,
+   "comp": 1719,
+   "walk": 308,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "E",
+   "n": "Làng nổi trên biển",
+   "x": 285.7,
+   "z": 285.7,
+   "comp": 2703,
+   "walk": null,
+   "ferry": true,
+   "snapD": 6.4,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "K",
+   "n": "Sân bay Cánh Diều",
+   "x": 157.7,
+   "z": 157.7,
+   "comp": 1719,
+   "walk": 291,
+   "ferry": false,
+   "snapD": 2,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "F",
+   "n": "Công viên Safari",
+   "x": 0,
+   "z": 223,
+   "comp": 1719,
+   "walk": 240,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "G",
+   "n": "Học viện Hoa Phượng",
+   "x": -157.7,
+   "z": 157.7,
+   "comp": 1719,
+   "walk": 185,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "H",
+   "n": "Resort Biển Xanh",
+   "x": -223,
+   "z": 0,
+   "comp": 1719,
+   "walk": 177,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "I",
+   "n": "Rừng & Đền Tri Thức",
+   "x": -157.7,
+   "z": -157.7,
+   "comp": 1719,
+   "walk": 201,
+   "ferry": false,
+   "snapD": 2.8,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "plaza",
+   "n": "Quảng trường",
+   "x": -88.6,
+   "z": 9,
+   "comp": 1719,
+   "walk": 24,
+   "ferry": false,
+   "snapD": 1,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "mp:Hải đăng Mũi Sóng",
+   "n": "Hải đăng Mũi Sóng",
+   "x": -363.4,
+   "z": 396.7,
+   "comp": 2758,
+   "walk": null,
+   "ferry": true,
+   "snapD": 5.7,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "mp:Bến thuyền ra Hải đăng",
+   "n": "Bến thuyền ra Hải đăng",
+   "x": -197.6,
+   "z": 215.7,
+   "comp": 1719,
+   "walk": 259,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "mp:Làng chài Vịnh Én",
+   "n": "Làng chài Vịnh Én",
+   "x": 230.6,
+   "z": 97.9,
+   "comp": 1719,
+   "walk": 335,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "mp:Bến phà Làng chài",
+   "n": "Bến phà Làng chài",
+   "x": 278.6,
+   "z": 100.9,
+   "comp": 1719,
+   "walk": 385,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "mp:Bến phà Làng nổi",
+   "n": "Bến phà Làng nổi",
+   "x": 254.9,
+   "z": 253.9,
+   "comp": 2703,
+   "walk": null,
+   "ferry": true,
+   "snapD": 0,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "mp:Bến phà Tây (cầu Làng Cổ)",
+   "n": "Bến phà Tây (cầu Làng Cổ)",
+   "x": -262.2,
+   "z": 151.4,
+   "comp": 2681,
+   "walk": null,
+   "ferry": true,
+   "snapD": 0,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "mp:Lồng bè nuôi cá",
+   "n": "Lồng bè nuôi cá",
+   "x": 306.9,
+   "z": 71.6,
+   "comp": 2639,
+   "walk": null,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "zen",
+   "n": "Rừng Thiền (Đền Tri Thức)",
+   "x": -157.7,
+   "z": -157.7,
+   "comp": 1719,
+   "walk": 201,
+   "ferry": false,
+   "snapD": 2.8,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "destiny",
+   "n": "Rừng Thiên Định",
+   "x": -180,
+   "z": -280,
+   "comp": 2077,
+   "walk": null,
+   "ferry": false,
+   "snapD": 2.2,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "acad-quay",
+   "n": "Học viện Pha Lê — bến",
+   "x": -801.8,
+   "z": -751.8,
+   "comp": 598,
+   "walk": null,
+   "ferry": true,
+   "snapD": 6,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "acad-castle",
+   "n": "Học viện Pha Lê — lâu đài",
+   "x": -811.8,
+   "z": -805.8,
+   "comp": 598,
+   "walk": null,
+   "ferry": true,
+   "snapD": 0,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "alley",
+   "n": "Phố Phép Thuật",
+   "x": -685.8,
+   "z": -825.8,
+   "comp": 1594,
+   "walk": null,
+   "ferry": false,
+   "snapD": 1.4,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "acad-forest",
+   "n": "Rừng Phép Thuật",
+   "x": -1128.8,
+   "z": -845.8,
+   "comp": 0,
+   "walk": null,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "acad-village",
+   "n": "Làng Học viện",
+   "x": -767.8,
+   "z": -658.8,
+   "comp": 0,
+   "walk": null,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "reg:snow",
+   "n": "Núi Tuyết & Đài khí tượng",
+   "x": 0,
+   "z": -650,
+   "comp": 1719,
+   "walk": 690,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "reg:village",
+   "n": "Làng Cổ Việt Nam",
+   "x": -660,
+   "z": 140,
+   "comp": 1719,
+   "walk": 646,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "reg:coral",
+   "n": "Quần đảo San Hô",
+   "x": 60,
+   "z": 660,
+   "comp": 2799,
+   "walk": null,
+   "ferry": true,
+   "snapD": 0,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "reg:future",
+   "n": "Thành phố Tương lai",
+   "x": 660,
+   "z": -60,
+   "comp": 2490,
+   "walk": null,
+   "ferry": true,
+   "snapD": 0,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "trainA",
+   "n": "Ga tàu (đảo chính)",
+   "x": -234,
+   "z": -108.6,
+   "comp": 1719,
+   "walk": 230,
+   "ferry": false,
+   "snapD": 2,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "trainB",
+   "n": "Ga tàu (Học viện)",
+   "x": -942,
+   "z": -818.4,
+   "comp": 598,
+   "walk": null,
+   "ferry": true,
+   "snapD": 2,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "islet",
+   "n": "Đảo Đồi Thông",
+   "x": -491.4,
+   "z": -152,
+   "comp": 2341,
+   "walk": null,
+   "ferry": false,
+   "snapD": 1.4,
+   "seen": 1,
+   "ok": false
+  }
+ ],
+ "errors": [],
+ "sec": 421
+}
