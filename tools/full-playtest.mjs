@@ -649,11 +649,12 @@ await run('ferry', 'Phà: lên phà ở bến → phà chạy, đứng/đi trên
   await T(1500); if (!(await ev(() => __island.sea.pilot.aboard))) throw new Error('không lên được phà');
   const pos = () => ev(() => { const c = __island, f = c.sea.fleet && c.sea.fleet.ferry, q = c.player.pos; return { x: q.x, y: q.y, z: q.z, fx: f && f.x, fz: f && f.z, w: c.CFG ? c.CFG.island.waterLevel : 0 }; });
   const a0 = await pos(); let wet = 0, far = 0, moved = 0; const t1 = Date.now();
-  while (Date.now() - t1 < 75000) { const a = await pos(); if (a.y < a.w - 0.3) wet++; if (a.fx != null && Math.hypot(a.x - a.fx, a.z - a.fz) > 16) far++; moved = Math.max(moved, Math.hypot(a.x - a0.x, a.z - a0.z)); if (moved > 8) break; await T(500); }
-  await forward(1200); await T(500); const a1 = await pos(); await shot('dung-tren-pha');
+  while (Date.now() - t1 < 90000) { const a = await pos(); if (a.y < a.w - 0.3) wet++; if (a.fx != null && Math.hypot(a.x - a.fx, a.z - a.fz) > 16) far++; moved = Math.max(moved, Math.hypot(a.x - a0.x, a.z - a0.z)); if (moved > 21) break; await T(500); }
+  await ev(() => { const p = __island.player, f = __island.sea.fleet.ferry; p.cam.yaw = f.h + Math.PI / 2; });   // phà đã xa bến: quay ngang mạn rồi đi dạo 0,6 s trên boong (thành boong giữ lại)
+  await forward(600); await T(500); const a1 = await pos(); await shot('dung-tren-pha');
   row.note += ` phà đi ${moved.toFixed(1)} m · người dưới nước ${wet} lần · rời boong ${far} lần · còn trên phà ${await ev(() => __island.sea.pilot.aboard)}`;
   if (wet || far || a1.y < a1.w - 0.3) throw new Error('rơi khỏi phà');
-  if (moved < 8) throw new Error('phà không chạy trong 75 s');
+  if (moved < 8) throw new Error('phà không chạy trong 90 s');
   // tua tới bến rồi xuống
   for (let i = 0; i < 70 && (await ev(() => __island.sea.pilot.aboard)); i++) { await tapText(/Tới bến/, 'body', { must: false }); await act(/🏝️|Xuống phà/, { sec: 2, must: false }); await T(1500); }   // ⏭ Tới bến: nút riêng (không phải nút hành động)
   if (await ev(() => __island.sea.pilot.aboard)) throw new Error('không xuống được phà · ' + JSON.stringify(await F()) + ' nút: ' + (await ev(() => { const b = document.getElementById('bAct'); return b && !b.hidden ? b.textContent.trim().slice(0, 30) : null; })));
