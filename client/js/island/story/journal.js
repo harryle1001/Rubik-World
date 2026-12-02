@@ -96,7 +96,7 @@ export function createJournal(ctx, { S, save, CHAPTERS, say }) {
   }
   function open(t) {
     if (t) tab = t; if (!el) { el = document.createElement('div'); el.id = 'stBook'; document.body.appendChild(el); el.onclick = click; }
-    el.hidden = false; ctx.player.frozen = true; document.body.classList.add('rs-modal'); render(); ctx.sfx && ctx.sfx('ui');
+    el.hidden = false; ctx.player.frozen = true; document.body.classList.add('rs-modal'); render(); ctx.sfx && ctx.sfx('ui'); ctx.player.emote && ctx.player.emote('read');   // nhân vật anime: mở sách đọc
   }
   function close() { if (!el || el.hidden) return; el.hidden = true; document.body.classList.remove('rs-modal'); ctx.player.frozen = false; }
   function click(e) {
