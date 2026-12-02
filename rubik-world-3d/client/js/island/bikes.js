@@ -29,6 +29,7 @@ export const BIKES = [
 ];
 
 const DARK = '#2a2630', METAL = '#c9c9cf';
+export const STAND_UP = 1.35;   // góc gập chân chống (rad) — mặc định gập (xe NPC đang chạy)
 function wheel(r, t, rim = DARK, spokes = METAL) {
   return mesh([paint(new THREE.TorusGeometry(r, t, 4, 14).rotateY(Math.PI / 2), rim), box(0.02, r * 1.9, 0.025, spokes), box(0.02, 0.025, r * 1.9, spokes), paint(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 6).rotateZ(Math.PI / 2), METAL)]);
 }
@@ -102,13 +103,18 @@ export function makeBike(idx) {
   cr.add(mesh([paint(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 8).rotateZ(Math.PI / 2), METAL), box(0.03, 0.03, 0.34, DARK, 0.08), box(0.03, 0.03, 0.34, DARK, -0.08), box(0.12, 0.03, 0.08, DARK, 0.15, 0, 0.17), box(0.12, 0.03, 0.08, DARK, -0.15, 0, -0.17)]));
   if (S.uni || S.penny) cr.scale.set(1.6, 1, 1);
   g.add(cr);
+  // chân chống (bên trái xe = +x): dựng xuống khi đỗ, gập dọc khung sau khi đạp (vehicles.js)
+  let stand = null;
+  if (!trike && !S.uni) { stand = new THREE.Group(); stand.position.set(0.07, C[1] - 0.04, C[2] - 0.12); stand.add(mesh([tube([0, 0, 0], [0.1, -C[1] + 0.07, -0.08], 0.018, METAL, 4), box(0.05, 0.02, 0.07, METAL, 0.1, -C[1] + 0.06, -0.08)])); stand.rotation.x = STAND_UP; g.add(stand); }
   addOutline(g);
-  mode = { speed: CFG.player.run * 1.35 * (S.sp || 1), boost: 1.35, turn: S.uni ? 3.5 : trike ? 3.6 : 5, accel: 2.6, anim: S.recumb || S.velo ? 'sit' : 'drive', seat: saddle[1] - 0.44 - (S.recumb || S.velo ? 0.12 : 0), seatZ: saddle[2] + 0.04, camAdd: S.penny ? 2.5 : 1.5 };
+  mode = { speed: CFG.player.run * 1.35 * (S.sp || 1), boost: 1.35, turn: S.uni ? 3.5 : trike ? 3.6 : 5, accel: 2.6, anim: S.recumb || S.velo ? 'sit' : 'drive', seat: saddle[1] - 0.44 - (S.recumb || S.velo ? 0.12 : 0), seatZ: saddle[2] + 0.04, camAdd: S.penny ? 2.5 : 1.5,
+    bike: true, coast: 0.1, brakeK: 4.2, push: 0, wb: [zB, zF] };   // vật lý xe (player.js): thả ga lăn quán tính (cản 0,1/s) · phanh · dốc đẩy · trục bánh sau/trước (bám địa hình)
+  mode.vmax = mode.speed * 1.618;   // xuống dốc dài thả trôi tối đa φ × tốc độ đạp
   // tư thế lái (ride-pose.js): tay nắm ghi đông (xe 1 bánh: dang tay giữ thăng bằng) · chân bám bàn đạp · thân nghiêng tới
   const ride = { hand: steer || g, hands: grips || [new THREE.Vector3(0.62, saddle[1] + 0.3, 0.05), new THREE.Vector3(-0.62, saddle[1] + 0.3, 0.05)], foot: cr,
     feet: [new THREE.Vector3(0.15, 0.03, 0.17), new THREE.Vector3(-0.15, 0.03, -0.17)], ankle: new THREE.Vector3(0, 0.07, -0.04),
     lean: S.drop ? 0.5 : S.fixie ? 0.42 : S.bmx || S.mtb ? 0.3 : S.recumb || S.velo ? -0.15 : S.upright || S.cruiser || S.uni ? 0.06 : 0.18,
     gear: S.uni || S.penny ? 1 : S.bmx ? 2.2 : S.drop || S.fixie ? 3.2 : 2.6, fixed: !!(S.uni || S.penny || S.fixie), drive: S.uni || S.penny ? 0 : S.rickshaw ? 1 : wheels.length - 1, steer };
   if (!trike && !S.uni && wheels[0]) wheels[0].m.rotation.order = 'YXZ', ride.fork = wheels[0].m;   // bánh trước xoay theo tay lái
-  return { type: 'bike', style: idx % BIKES.length, info: S, group: g, wheels, crank: cr, mode, ride, lean: !trike && !S.uni, tris: tris(g), r: 2.6, label: `🚲 Lên xe: ${S.name} (${S.from})` };
+  return { stand, tilt: stand ? -0.11 : 0, type: 'bike', style: idx % BIKES.length, info: S, group: g, wheels, crank: cr, mode, ride, lean: !trike && !S.uni, tris: tris(g), r: 2.6, label: `🚲 Lên xe: ${S.name} (${S.from})` };
 }
