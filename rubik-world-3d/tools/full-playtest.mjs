@@ -105,6 +105,8 @@ async function clearUi(max = 30) {   // bấm qua thoại cốt truyện/hướn
 }
 // mở menu ☰ rồi bấm 1 mục (đợi menu hiện, thử lại 1 lần nếu menu chưa mở)
 // đoạn dẫn chuyện cốt truyện (body.st-cut) ẩn menu ☰ đúng thiết kế → bấm tiếp hội thoại tới khi xong (tối đa ~20 s) rồi mới mở menu
+// Gói Phụ huynh khoá khách (đúng thiết kế) → test mở khoá; gọi ở mọi bước cần nội dung trả phí (chạy --only không qua bước mg)
+const unlock = () => ev(() => { const pm = __island.premium; if (pm) { pm.allow = () => true; pm.on = () => true; } });
 async function storyDone() { for (let i = 0; i < 28; i++) { if (!(await ev(() => document.body.classList.contains('st-cut')))) return; if (!(await tap('[data-s]', { must: false }))) await tap('.nx', { must: false }); await T(700); } }
 async function menu(item) { await storyDone(); for (let k = 0; k < 3; k++) { if (!(await rectOf(item))) { await tap('#bMore'); for (let i = 0; i < 8 && !(await rectOf(item)); i++) await T(250); } if (await rectOf(item)) return tap(item); } throw new Error('menu ☰ không hiện mục ' + item); }
 // chờ nút hành động #bAct có nhãn khớp rồi bấm (như người chơi bấm nút/E)
@@ -452,6 +454,7 @@ await run('academy', 'Học viện: đi bộ tới cổng lâu đài → sân �
   await walkTo(I.foot[0], I.foot[2], { sec: 30 });
 });
 await run('house', 'Lễ chọn Nhà (Quả cầu) → phòng sinh hoạt nhà', async row => {
+  await unlock();
   await ev(() => { const i = __island.academy.interior; if (i.inside) i.leave && i.leave(); }); await T(1500);
   if (await ev(async () => { const g = await import('/js/island/academy/plan.js'), q = __island.player.pos, [u, v] = g.toLocal(q.x, q.z); return !(u > g.CASTLE_L.hall.u0 && u < g.CASTLE_L.hall.u1 && Math.abs(v) < 10.5); })) { await goNear(...AC.yard); await walkTo(AC.hallDoor[0], AC.hallDoor[1], { sec: 40, run: true }); await walkTo(AC.hall[0], AC.hall[1], { sec: 20 }); } await T(1000);
   if (!(await ev(() => __island.houses && __island.houses.houseId()))) {
@@ -474,7 +477,7 @@ await run('house', 'Lễ chọn Nhà (Quả cầu) → phòng sinh hoạt nhà',
   await act(/Ra sân/, { sec: 2, must: false }); const r = await walkTo((await P()).x + 1.5, (await P()).z, { sec: 3 }); await act(/Ra sân/, { sec: 6, must: false }); await T(2500);
 });
 await run('class', 'Lớp học Học viện: tới cửa lớp → vào → ✕ Thoát', async row => {
-  await ev(() => { const pm = __island.premium; if (pm) { pm.allow = () => true; pm.on = () => true; } });   // như bước mg: Gói Phụ huynh khoá khách (đúng thiết kế) → mở trong test (cần khi chạy --only=class)
+  await unlock();
   // điểm đứng = trước cửa Lớp Bùa Chú Ánh Sáng (classes/index.js: cửa v −31,8 + 2 m ra sân; trước đây −33,6 nằm sau tường cửa); lớp có thể chưa dựng kịp → chờ, thử lại (tối đa 3 lượt)
   let lab = '';
   for (let k = 0; k < 3 && !lab; k++) { await goNear(AC.cls[0], AC.cls[1]); await T(k ? 4000 : 0); await walkTo(AC.cls[0], AC.cls[1], { sec: 8, near: 1.5 }); lab = await act(/lớp|Lớp|Vào|📚|✨|🔆|💡/, { sec: 20, must: k === 2 }); }
