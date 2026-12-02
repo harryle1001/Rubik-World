@@ -142,6 +142,19 @@ function loco(hero, st, speed, runAt, fadeIdle = 0.3) {
   else if (speed > (st.walk ? 0.12 : 0.25)) { st.walk = true; playLoco(hero, N.walk, 0.25, clampN(speed / (STRIDE.walk * hh), 0.45, 2.9)); }
   else { st.walk = false; hero.anim.play(N.idle, fadeIdle); }
 }
+// Người chơi: blend space 1D — đứng ↔ đi ↔ chạy trộn liên tục theo tốc độ thật (không "bật" dáng ở 1 ngưỡng);
+// hai clip bước chung một nhịp (chu kỳ/giây trộn theo trọng số) và khớp pha → chân không đổi giữa chừng, ít trượt trên đất.
+const frac = x => ((x % 1) + 1) % 1, sstep = (e0, e1, x) => { const t = clampN((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+function locoBlend(hero, st, speed, runAt, dt) {
+  const a = hero.anim, N = hero.set || NAMES.person, W = a.actions[N.walk], R = a.actions[N.run];
+  if (!a.blend || !W || !R || !a.actions[N.idle]) return loco(hero, st, speed, runAt);
+  const hh = hero.height || 1.65, wMove = sstep(0.12, 1.3, speed), wRun = sstep(runAt * 0.87, runAt * 1.28, speed);
+  const dW = W.getClip().duration, dR = R.getClip().duration, sp = Math.max(speed, 0.8);
+  const cW = clampN(sp / (STRIDE.walk * hh), 0.45, 2.9) / dW, cR = clampN(sp / (STRIDE.run * hh), 0.8, 3.3) / dR, c = cW + (cR - cW) * wRun;
+  a.blend([[N.idle, 1 - wMove], [N.walk, wMove * (1 - wRun), c * dW], [N.run, wMove * wRun, c * dR]], 0.2, dt);
+  if (W.isScheduled() && R.isScheduled()) { if (wRun < 0.5) R.time = frac(W.time / dW + STRIDE.phase) * dR; else W.time = frac(R.time / dR - STRIDE.phase) * dW; }
+  st.walk = wMove > 0.5; st.run = wRun > 0.5;
+}
 // Người chơi: bật nhảy (Jump_Start) → lơ lửng (Jump_Idle) → tiếp đất (Jump_Land, khi rơi mạnh mà đứng yên) → đi/chạy theo pha.
 export function drivePlayer(hero, st, { speed, grounded, vy = 0, impact = 0, dt = 1 / 60, walk = 5.5, oneShot }) {
   const a = hero.anim, N = hero.set || NAMES.person;
@@ -153,7 +166,7 @@ export function drivePlayer(hero, st, { speed, grounded, vy = 0, impact = 0, dt 
     return;
   }
   if (st.landT > 0) { st.landT -= dt; if (speed < walk * 0.5 && a.has('Jump_Land')) { a.play('Jump_Land', 0.06, true); return; } st.landT = 0; }
-  loco(hero, st, speed, walk * 1.15);
+  locoBlend(hero, st, speed, walk * 1.15, dt);
 }
 
 // Chọn animation theo trạng thái di chuyển

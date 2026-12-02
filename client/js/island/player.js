@@ -51,7 +51,7 @@ export function createPlayer(ctx) {
   const el = renderer.domElement, joy = document.getElementById('joy'), knob = document.getElementById('knob');
   let jid = null, jx = 0, jy = 0; const drags = new Map();
   // nhả joystick + xoay camera: gọi khi mất ngón tay (huỷ chạm, mất capture, đổi tab/app, không còn ngón nào trên màn hình)
-  const joyReset = () => { jid = null; input.x = input.z = 0; input.run = false; joy.style.opacity = 0; knob.style.transform = ''; };
+  const joyReset = () => { jid = null; input.x = input.z = 0; input.raw = null; input.run = false; joy.style.opacity = 0; knob.style.transform = ''; };
   const allUp = () => { joyReset(); drags.clear(); keys.clear(); };
   el.addEventListener('pointerdown', e => {
     // ngón đầu tiên chạm (isPrimary = không còn ngón nào khác) mà joystick vẫn giữ id cũ → id cũ đã mất pointerup (iOS/thông báo hệ thống) → nhả
@@ -61,14 +61,19 @@ export function createPlayer(ctx) {
     drags.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp }); cam.yawV = cam.pitchV = 0;
   });
   el.addEventListener('pointermove', e => {
-    if (e.pointerId === jid) { let dx = e.clientX - jx, dy = e.clientY - jy; const L = Math.hypot(dx, dy), R = 50; if (L > R) { dx *= R / L; dy *= R / L; } knob.style.transform = `translate(${dx}px,${dy}px)`; input.x = dx / R; input.z = dy / R; return; }
+    if (e.pointerId === jid) { let dx = e.clientX - jx, dy = e.clientY - jy; const L = Math.hypot(dx, dy), R = 50, DZ = 0.12;
+      if (L > R * 1.3) { const k = (L - R * 1.3) / L; jx += dx * k; jy += dy * k; dx -= dx * k; dy -= dy * k; joy.style.left = jx + 'px'; joy.style.top = jy + 'px'; }   // gốc trôi theo ngón
+      const Lc = Math.min(Math.hypot(dx, dy), R); if (Lc > 0) { dx *= Lc / Math.hypot(dx, dy); dy *= Lc / Math.hypot(dx, dy); }
+      knob.style.transform = `translate(${dx}px,${dy}px)`;
+      const m = Lc / R, g = m < DZ ? 0 : (m - DZ) / (1 - DZ), u = g * (0.4 + 0.6 * g) / (m || 1);   // vùng chết 12 % (ngón rung không đi), đường cong: dễ đi chậm, cuối vòng = chạy
+      input.x = dx / R * u; input.z = dy / R * u; input.raw = m; return; }
     const d = drags.get(e.pointerId); if (!d) return;
     const dy = -(e.clientX - d.x) * 0.006, dp = (e.clientY - d.y) * 0.004, ms = Math.max(8, e.timeStamp - d.t);
     cam.yaw += dy; cam.pitch = clamp(cam.pitch + dp, 0.05, 1.2); d.x = e.clientX; d.y = e.clientY; d.t = e.timeStamp; cam.drag = performance.now();
     d.vy = (d.vy || 0) * 0.5 + dy / ms * 500; d.vp = (d.vp || 0) * 0.5 + dp / ms * 500; // vận tốc kéo (rad/s), làm mượt
   });
   const up = e => {
-    if (e.pointerId === jid) { jid = null; input.x = input.z = 0; joy.style.opacity = 0; knob.style.transform = ''; }
+    if (e.pointerId === jid) { jid = null; input.x = input.z = 0; input.raw = null; joy.style.opacity = 0; knob.style.transform = ''; }
     const d = drags.get(e.pointerId); if (d && e.timeStamp - d.t < 80) { cam.yawV = clamp(d.vy || 0, -6, 6); cam.pitchV = clamp(d.vp || 0, -3, 3); } // vuốt nhanh rồi thả → camera trôi tiếp
     drags.delete(e.pointerId);
   };
@@ -100,14 +105,14 @@ export function createPlayer(ctx) {
   // trạng thái chuyển động mượt (tạo 1 lần, không cấp phát mỗi khung hình)
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), pivot = new THREE.Vector3(), pivV = new THREE.Vector3(), ZERO = new THREE.Vector3();
   const visOff = new THREE.Vector3(), visV = new THREE.Vector3(), extPos = new THREE.Vector3(), extQ = new THREE.Quaternion(), orbQ = new THREE.Quaternion(), lastCam = new THREE.Vector3();
-  const rotSt = { v: 0 }, distSt = { v: 0 }, colSt = { v: 0 }, liftSt = { v: 0 }, leanSt = { v: 0 }, tiltSt = { v: 0 }, extSt = { v: 0 }, pyS = { v: 0 }, yawFSt = { v: 0 }, stepSt = { v: 0 };
+  const rotSt = { v: 0 }, distSt = { v: 0 }, colSt = { v: 0 }, liftSt = { v: 0 }, leanSt = { v: 0 }, tiltSt = { v: 0 }, extSt = { v: 0 }, pyS = { v: 0 }, yawFSt = { v: 0 }, stepSt = { v: 0 }, camStepSt = { v: 0 }, rotOffSt = { v: 0 };
   let yawF = 0; const slide = new THREE.Vector3(), slideSt = { x: { v: 0 }, z: { v: 0 } };
-  let camDist = CAM.dist, colDist = CAM.dist, camLift = 0, lean = 0, tilt = 0, dip = 0, dipV = 0, ext = 0, snapCam = true, idleT = 0, lookT = 0, prevSpeed = 0, prevY = pos.y, prevDy = 0, stepY = 0, wasGrounded = true;
+  let camDist = CAM.dist, colDist = CAM.dist, camLift = 0, lean = 0, tilt = 0, dip = 0, dipV = 0, ext = 0, snapCam = true, idleT = 0, lookT = 0, prevSpeed = 0, prevY = pos.y, prevDy = 0, stepY = 0, camStep = 0, rotOff = 0, prevDt = 0, prevOnT = true, wasGrounded = true;
   const hs = {}, lookSt = {}, lookPt = { x: 0, z: 0, on: false };
   const occ = ctx.camOcc = ctx.camOcc || createCamOcclude(ctx), camTo = new THREE.Vector3();
   // Phương tiện (vehicles.js gán): self.vehicle = { speed, turn, accel, water, fly, lift, anim, seat, camAdd, maxAlt } hoặc null
   self.glide = null; self.airJump = false;   // diều lượn (glider.js gán): { on, steer, sink, camAdd } · airJump: bấm Nhảy giữa không trung
-  self.vehicle = null; self.vel = vel; self.setRot = r => { rot = r; rotSt.v = 0; };
+  self.vehicle = null; self.vel = vel; self.setRot = r => { rotOff = wrapAngle(rot + rotOff - r); if (Math.abs(rotOff) > 2.4) rotOff = 0; rot = r; rotSt.v = 0; };   // lên xe/thuyền: hướng mới có hiệu lực ngay, hình xoay dần (≈ 1/φ³ s)
   Object.defineProperty(self, 'hero', { get: () => hero });
   Object.defineProperty(self, 'vy', { get: () => vy, set: v => { vy = v; } });
   self.update = (dt) => {
@@ -116,7 +121,7 @@ export function createPlayer(ctx) {
     if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1; if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1;
     if (keys.has('KeyW') || keys.has('ArrowUp')) iz -= 1; if (keys.has('KeyS') || keys.has('ArrowDown')) iz += 1;
     const mag = self.frozen ? 0 : Math.min(1, Math.hypot(ix, iz)), n = Math.hypot(ix, iz) || 1; self.mag = mag;   // độ ga (vehicles.js: thả ga thì ngừng đạp)
-    const running = input.run || keys.has('ShiftLeft') || keys.has('ShiftRight') || (input.x * input.x + input.z * input.z > 0.9);
+    const running = input.run || keys.has('ShiftLeft') || keys.has('ShiftRight') || (input.raw != null ? input.raw > 0.92 : input.x * input.x + input.z * input.z > 0.9);   // joystick: theo bán kính thật (trước đường cong)
     const D = ctx.dive, swim = !V && D && D.swimming;   // bơi/lặn (dive.js)
     const sp = (V ? V.speed : swim ? D.speed : running ? P.run : P.walk) * mag;
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), mx = (Math.cos(cam.yaw) * ix - fx * iz) / n, mz = (-Math.sin(cam.yaw) * ix - fz * iz) / n;
@@ -219,9 +224,12 @@ export function createPlayer(ctx) {
     // animation KayKit + tiếng bước chân
     // bậc thang/lề đường: độ cao hiển thị trượt dần thay vì nhảy cóc (dốc thường không bị ảnh hưởng)
     // bậc = độ cao đổi đột ngột so với khung trước (dốc đổi đều nên không bị ảnh hưởng); xe đạp cũng được làm mượt
-    const dyS = pos.y - prevY; if ((!V || !(V.fly || V.water)) && grounded && wasGrounded && Math.abs(dyS - prevDy) > 0.07 && Math.abs(dyS) < 0.8) { stepY = clamp(stepY - dyS + prevDy, 0, 0.6); prevDy = 0; } // chỉ làm mượt khi xuống bậc (lệch dương = hơi lơ lửng); lên bậc không cho lệch âm (chân chìm) else prevDy = grounded ? dyS : 0;
-    prevY = pos.y; wasGrounded = grounded;
-    dampV3(visOff, ZERO, visV, T.soft, dt); stepY = damp(stepY, 0, stepSt, T.soft, dt);
+    // chỉ làm mượt người khi xuống bậc (lệch dương = hơi lơ lửng); lên bậc không cho lệch âm (chân chìm). Camera: hấp thụ cả 2 chiều (camStep)
+    // (trước đây `else` nằm trong chú thích → prevDy luôn 0 → chạy xuống dốc bị coi là xuống bậc, người lơ lửng tới 0,5 m)
+    const dyS = pos.y - prevY, onT = Math.abs(pos.y - hT(pos.x, pos.z)) < 0.02; prevDy *= dt / (prevDt || dt); prevDt = dt;   // onT: đứng trên địa hình (liền mạch, không có bậc — đỉnh dốc không bị nhận là bậc)
+    if ((!V || !(V.fly || V.water)) && grounded && wasGrounded && !(onT && prevOnT) && Math.abs(dyS - prevDy) > 0.07 && Math.abs(dyS) < 0.8) { const j = dyS - prevDy; stepY = clamp(stepY - j, 0, 0.6); camStep = clamp(camStep - j, -0.8, 0.8); prevDy *= 0.5; } else prevDy = grounded && wasGrounded ? dyS : 0;   // khung tiếp đất/dịch chuyển không làm mốc dốc
+    prevY = pos.y; wasGrounded = grounded; prevOnT = onT;
+    dampV3(visOff, ZERO, visV, T.soft, dt); stepY = damp(stepY, 0, stepSt, T.soft, dt); camStep = damp(camStep, 0, camStepSt, T.slow, dt);
     // nghiêng người vào khúc cua (theo lực hướng tâm v·ω/g), chúi nhẹ khi tăng tốc, nhún gối khi tiếp đất
     if (!V) {
       lean = damp(lean, clamp(-Math.atan(self.speed * rotSt.v / P.gravity) * 0.4, -0.2, 0.2), leanSt, T.quick, dt);
@@ -251,7 +259,8 @@ export function createPlayer(ctx) {
     // dáng chạy (nhân vật dựng bằng khối, dùng khi chưa nạp xong model)
     phase += dt * self.speed * 2.1;
     const a = Math.min(1, self.speed / P.walk) * (running ? 1.0 : 0.7);
-    h.root.position.copy(pos); h.root.position.y += stepY; h.root.rotation.y = rot; // lệch độ cao hiển thị (bậc) áp cho cả người lẫn xe
+    rotOff = Math.abs(rotOff) < 1e-3 ? 0 : damp(rotOff, 0, rotOffSt, T.soft, dt);
+    h.root.position.copy(pos); h.root.position.y += stepY; h.root.rotation.y = rot + rotOff; // lệch độ cao hiển thị (bậc) áp cho cả người lẫn xe
     h.legL.rotation.x = Math.sin(phase) * a; h.legR.rotation.x = -Math.sin(phase) * a;
     h.armL.rotation.x = -Math.sin(phase) * a; h.armR.rotation.x = Math.sin(phase) * a;
     h.body.position.y = Math.abs(Math.cos(phase)) * 0.08 * a; h.body.rotation.x = running ? 0.15 * a : 0;
@@ -270,7 +279,7 @@ export function createPlayer(ctx) {
     const follow = mag > 0.2 && -iz > 0.2 && self.speed > 1 && performance.now() - cam.drag > 1500;
     yawF = damp(yawF, follow ? wrapAngle(rot + Math.PI - cam.yaw) * (0.5 + Math.min(PHI, self.speed / P.walk)) / PHI : 0, yawFSt, T.soft, dt); cam.yaw += yawF * dt;
     // điểm nhìn: cao φ m trên chân, nhìn trước theo hướng chạy (vận tốc × 1/φ³ s); trên không bám độ cao chậm hơn (nhảy không làm rung camera)
-    tmp.set(pos.x + vel.x * CAM.lead, pos.y + CAM.height, pos.z + vel.z * CAM.lead);
+    tmp.set(pos.x + vel.x * CAM.lead, pos.y + CAM.height + camStep, pos.z + vel.z * CAM.lead);   // camStep: độ cao bậc thang hấp thụ dần (≈ 1/φ² s) → camera lên/xuống bậc êm
     const cAdd = (V ? V.camAdd || 0 : 0) + (D ? D.camAdd : 0) + (self.glide ? self.glide.camAdd : 0);
     if (snapCam) { pivot.copy(tmp); pivV.set(0, 0, 0); pyS.v = 0; camDist = colDist = cam.dist + cAdd; distSt.v = colSt.v = 0; ext = 0; }
     else { const py = damp(pivot.y, tmp.y, pyS, grounded || V ? T.quick : T.slow, dt); dampV3(pivot, tmp, pivV, T.quick, dt); pivot.y = py; }

@@ -9,6 +9,7 @@ import { vrmClips, kaykitRest } from './vrm-anim.js';
 import { dressVrm, PALETTE } from './vrm-outfit.js';
 import { setHairStyle, HAIRS } from './vrm-hair.js';
 import { CFG } from '../config.js';
+import { animCtl } from '../models.js';
 
 export const NAMES = { idle: 'Idle', walk: 'Walking_A', run: 'Running_A', jump: 'Jump_Idle', cheer: 'Cheer', interact: 'Interact', pickup: 'PickUp', sit: 'Sit_Chair', floor: 'Sit_Floor_Idle', no: 'Head_No', hit: 'Hit_A', use: 'Use_Item' };
 export const HAIR = ['#2a2230', '#4a3226', '#7a5236', '#9c4a32', '#d9b46a', '#3a4a78', '#e8a0b8', '#c8ccd8'];
@@ -57,9 +58,10 @@ export async function loadVrmHero(look = {}, opt = {}) {
   // khung bọc ngoài để code cũ đặt vị trí/xoay/scale (model) mà không đè phép xoay 180° của VRM 0.x
   const outer = new THREE.Group(); outer.name = 'vrm-hero'; outer.add(model); model.scale.setScalar(height / nat);
   outer.updateMatrixWorld(true); if (vrm.springBoneManager) vrm.springBoneManager.setInitState();
-  const mixer = new THREE.AnimationMixer(vrm.scene), actions = {}; let cur = null;
+  const mixer = new THREE.AnimationMixer(vrm.scene), actions = {};
   for (const c of clips) actions[c.name] = mixer.clipAction(c);
   for (const [k, v] of Object.entries({ ...NAMES, drive: NAMES.sit })) if (!actions[k] && actions[v]) actions[k] = actions[v];
+  const ctl = animCtl(mixer, actions);
   // bí danh xương KayKit: hướng như KayKit lúc nghỉ, gắn vào xương thật của VRM
   const S0 = await kaykitRest(), H = vrm.humanoid, alias = {};
   for (const [kay, vb] of [['head', 'head'], ['chest', 'upperChest'], ['handr', 'rightHand'], ['handl', 'leftHand'], ['lowerarmr', 'rightLowerArm'], ['upperlegl', 'leftUpperLeg'], ['upperlegr', 'rightUpperLeg']]) {
@@ -85,12 +87,8 @@ export async function loadVrmHero(look = {}, opt = {}) {
   hero.setWand = on => { hero.wandOn = !!on; fit.setWand(on && hero.vrmMode === 'full'); };
   let blinkT = 1 + Math.random() * 3, t = 0, sbT = 0, sbF = 0;
   hero.anim = {
-    mixer, actions, has: n => !!actions[n], get current() { return cur; },
-    play(n, fade = 0.2, once = false) {
-      const a = actions[n]; if (!a || a === cur) return a;
-      a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once; a.enabled = true; a.setEffectiveWeight(1);
-      if (cur) a.crossFadeFrom(cur, fade, false); a.play(); cur = a; return a;
-    },
+    mixer, actions, has: n => !!actions[n], get current() { return ctl.current; },
+    play: ctl.play, blend: ctl.blend,
     update(dt) {
       mixer.update(dt); t += dt;
       if (hero.vrmMode === 'full') {
