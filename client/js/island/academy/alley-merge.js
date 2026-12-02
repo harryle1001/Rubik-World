@@ -35,7 +35,9 @@ export async function mergeModels(list, root, opts = {}) {
     });
   });
   const out = [], M = new THREE.Matrix4(), N = new THREE.Matrix3(), v = new THREE.Vector3(), n = new THREE.Vector3(), uv = new THREE.Vector3(), col = new THREE.Color();
+  let t0 = performance.now(); const pause = async () => { if (performance.now() - t0 > 6) { await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); } };   // nhường luồng chính ~6 ms/lượt → gộp hàng nghìn đỉnh không khựng
   for (const [key, G] of groups) {
+    await pause();
     let nv = 0, ni = 0;
     for (const p of G.parts) { const c = p.geo.attributes.position.count, k = p.geo.index ? p.geo.index.count : c; nv += c * p.items.length; ni += k * p.items.length; }
     if (!nv) continue;
@@ -45,6 +47,7 @@ export async function mergeModels(list, root, opts = {}) {
     for (const p of G.parts) {
       const P = p.geo.attributes.position, VC = p.geo.attributes.color, Nn = p.geo.attributes.normal, U = p.geo.attributes.uv, I = p.geo.index, cnt = P.count;
       for (const it of p.items) {
+        await pause();
         M.multiplyMatrices(it.m, p.mw); N.getNormalMatrix(M);
         col.copy(p.base); if (it.c) col.multiply(it.c);
         for (let j = 0; j < cnt; j++) {

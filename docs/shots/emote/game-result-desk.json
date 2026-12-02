@@ -1,0 +1,65 @@
+{
+ "R": [
+  {
+   "ca": "nhân vật VRM đã nạp",
+   "kết_quả": "ĐẠT",
+   "ghi_chú": "{\"vrm\":true,\"weak\":false,\"n\":32}"
+  },
+  {
+   "ca": "nút 😊 hiện",
+   "kết_quả": "ĐẠT",
+   "ghi_chú": "{\"cls\":\"\",\"disp\":\"block\",\"x\":16,\"y\":730,\"frozen\":false}"
+  },
+  {
+   "ca": "vòng 21 ô, nằm trọn màn hình, ô ≥ 40 px",
+   "kết_quả": "ĐẠT",
+   "ghi_chú": "{\"n\":21,\"inside\":true,\"minD\":58}"
+  },
+  {
+   "ca": "chạm 👋 → vẫy tay, vòng đóng",
+   "kết_quả": "ĐẠT",
+   "ghi_chú": "{\"cur\":\"wave\",\"clip\":\"Wave\",\"wheel\":false}"
+  },
+  {
+   "ca": "nhảy giữ tới khi đi, đi thì dừng",
+   "kết_quả": "ĐẠT",
+   "ghi_chú": "{\"cur\":null,\"clip\":\"Walking_A\",\"os\":null}"
+  },
+  {
+   "ca": "phím G mở vòng, phím 3 → vỗ tay",
+   "kết_quả": "ĐẠT",
+   "ghi_chú": "[false,\"clap\"]"
+  },
+  {
+   "ca": "ngồi ghế/băng gần nhất (kit-prop_bench)",
+   "kết_quả": "ĐẠT",
+   "ghi_chú": "{\"r\":true,\"cur\":\"sitChair\",\"off\":[0,0.06,-0.57]}"
+  },
+  {
+   "ca": "đi → đứng dậy, bỏ lệch ngồi",
+   "kết_quả": "ĐẠT",
+   "ghi_chú": "[null,0]"
+  },
+  {
+   "ca": "không có ghế → ngồi bệt + nhắc",
+   "kết_quả": "ĐẠT",
+   "ghi_chú": "[false,\"sitFloor\"]"
+  },
+  {
+   "ca": "đứng yên 8 s → tự đổi tư thế",
+   "kết_quả": "ĐẠT",
+   "ghi_chú": "look"
+  },
+  {
+   "ca": "online: B nhận cử chỉ của A (emo)",
+   "kết_quả": "ĐẠT",
+   "ghi_chú": "{\"got\":[[\"hlPBr_CDmi8YRrh8AAAC\",7]],\"os\":true,\"clip\":\"Cheer\"}"
+  },
+  {
+   "ca": "máy chủ giới hạn tần suất (20 gói → ≤ 3)",
+   "kết_quả": "ĐẠT",
+   "ghi_chú": "2"
+  }
+ ],
+ "errors": []
+}

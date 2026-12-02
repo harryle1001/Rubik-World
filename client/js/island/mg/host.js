@@ -311,6 +311,8 @@ export function createMiniGameHost(ctx) {
     meta.start(api, G);
     try { const ex = () => host.exit(); S.game = G.start(ctx, { ...opts, key, door, api, onExit: ex, exit: ex }) || {}; }   // mọi nút Thoát của game (stage.js, kit.js) gọi về host.exit
     catch (e) { console.error('[mg] lỗi khởi động', key, e); S.game = {}; host.exit(); return false; }
+    // biên dịch shader/tải texture khu chơi dưới màn chuyển (feel.js giữ tối khi ctx.zoneBusy) → không khựng khung đầu (đo: ~1,2 s CPU 4×)
+    if (ctx.prewarm) { ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; ctx.prewarm(api.root).then(ctx.settle).finally(() => { ctx.zoneBusy--; }); }
     S.camNow = null; S.occD = null; return true;
   }
   function hideWorld(api, anchor, R) { const sp = new THREE.Sphere(), c = new THREE.Vector3(anchor[0], anchor[3], anchor[1]), RR = R * 1.15;
