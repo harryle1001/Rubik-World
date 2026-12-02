@@ -16,7 +16,8 @@ namespace PhaoHam
         static readonly object khoa = new();
         public static float AmLuong = 0.854f;          // âm lượng hiệu ứng (CaiDat.AmHieuUng)
 
-        public static readonly string[] TatCaTen = { "ban", "nuoc", "trung", "nay", "no", "song", "gio", "go", "bam", "luot", "trungdich", "ha", "canhbao" };
+        public static readonly string[] TatCaTen = { "ban", "nuoc", "trung", "nay", "no", "song", "gio", "go", "bam", "luot", "trungdich", "ha", "canhbao",
+                                                             "veo", "songthan", "chuong", "ho1", "ho2", "ho3" };
         static bool daChuanBi;
 
         /// <summary>Tổng hợp mọi âm trên luồng phụ (gọi 1 lần khi khởi động).</summary>
@@ -79,6 +80,12 @@ namespace PhaoHam
                 case "trungdich": return ChuanHoa(TrungDich(), 0.5f);
                 case "ha": return ChuanHoa(Ha(), 0.6f);
                 case "canhbao": return ChuanHoa(CanhBao(), 0.55f);
+                case "veo": return ChuanHoa(Veo(r), 0.8f);
+                case "songthan": return ChuanHoa(SongThan(r), 0.75f, true);
+                case "chuong": return ChuanHoa(Chuong(), 0.6f);
+                case "ho1": return ChuanHoa(Ho(r, 0), 0.7f);
+                case "ho2": return ChuanHoa(Ho(r, 1), 0.7f);
+                case "ho3": return ChuanHoa(Ho(r, 2), 0.7f);
                 default: return null;
             }
         }
@@ -316,6 +323,88 @@ namespace PhaoHam
             return d;
         }
 
+        // đạn bay vèo qua: nhiễu thông dải trượt 1800→600 Hz + tiếng rít nhẹ, to dần rồi tắt (Doppler thật do nguồn bám viên đạn)
+        static float[] Veo(System.Random r)
+        {
+            int n = (int)(1.0f * SR); var d = new float[n]; var s = new Svf();
+            float ph = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SR, k = t / 1.0f;
+                float env = Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Pow(k, 0.618f)), 2.6f);
+                float fc = 1800 - 1200 * k;
+                ph += 2 * Mathf.PI * (fc * 0.5f) / SR;
+                d[i] = (s.Bp(Nh(r), F(fc), 0.38f) + Mathf.Sin(ph) * 0.16f) * env;
+            }
+            return d;
+        }
+
+        // nước rẽ dọc thân tàu (lặp 6,8 s): ào thông dải 300–900 Hz + bọt lăn tăn; to/nhỏ theo tốc độ tàu
+        static float[] SongThan(System.Random r)
+        {
+            int moi = SR / 4, n = (int)(6.8f * SR) + moi; var d = new float[n];
+            Svf a = new(), b = new();
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SR, x = Nh(r);
+                float m = 0.6f + 0.25f * Mathf.Sin(2 * Mathf.PI * t / 3.4f) + 0.15f * Mathf.Sin(2 * Mathf.PI * t / 1.36f);
+                d[i] = a.Bp(x, F(380 + 420 * m), 0.7f) * m + b.Bp(x, F(2600), 1.2f) * 0.16f * m * m;
+            }
+            return NoiVong(d, moi);
+        }
+
+        // chuông máy (tay chuông buồng lái): hai tiếng “boong” họa âm chuông 1 · 2,76 · 5,4
+        static float[] Chuong()
+        {
+            int n = (int)(1.3f * SR); var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)SR, v = 0;
+                for (int h = 0; h < 2; h++)
+                {
+                    float t0 = h * 0.262f;
+                    if (t < t0) continue;
+                    float u = t - t0, f = 1046.5f;
+                    v += (Mathf.Sin(2 * Mathf.PI * f * u) + 0.5f * Mathf.Sin(2 * Mathf.PI * f * 2.76f * u) * Mathf.Exp(-u * 4) + 0.25f * Mathf.Sin(2 * Mathf.PI * f * 5.4f * u) * Mathf.Exp(-u * 9))
+                         * Mathf.Exp(-u * 3.2f) * Mathf.Min(1, u * 800);
+                }
+                d[i] = v;
+            }
+            return d;
+        }
+
+        // thủy thủ hô (tổng hợp formant, không phải giọng thật): 3 giọng lệch cao độ & thời điểm → tiếng cả đội
+        // kieu 0: “Hô!” (ô) · 1: “Hây!” (a→ê) · 2: “Bắn!” (a, cụt)
+        static float[] Ho(System.Random r, int kieu)
+        {
+            int n = (int)(0.62f * SR); var d = new float[n];
+            float[] f0 = { 196, 165, 220 };
+            for (int g = 0; g < 3; g++)
+            {
+                int i0 = (int)((float)r.NextDouble() * 0.042f * SR);
+                float goc = f0[g] * (0.94f + (float)r.NextDouble() * 0.12f), ph = 0;
+                Svf a = new(), b = new(), c = new();
+                float dai = kieu == 2 ? 0.3f : 0.46f;
+                for (int i = 0; i + i0 < n && i < dai * SR; i++)
+                {
+                    float t = i / (float)SR, k = t / dai;
+                    // cao độ: vút lên rồi rơi (tiếng hô), rung giọng nhẹ
+                    float f = goc * (1 + 0.26f * Mathf.Sin(Mathf.PI * Mathf.Min(k * 1.6f, 1)) - 0.16f * k) * (1 + 0.012f * Mathf.Sin(2 * Mathf.PI * 6.8f * t));
+                    ph += f / SR; if (ph >= 1) ph -= 1;
+                    float xung = (1 - 2 * ph) * 0.6f + Nh(r) * 0.05f;          // nguồn thanh quản (răng cưa) + hơi
+                    float f1, f2, f3;
+                    if (kieu == 0) { f1 = 470; f2 = 820; f3 = 2550; }
+                    else if (kieu == 1) { f1 = Mathf.Lerp(780, 480, k); f2 = Mathf.Lerp(1250, 2050, k); f3 = 2600; }
+                    else { f1 = 760; f2 = 1220; f3 = 2500; }
+                    float v = a.Bp(xung, F(f1), 0.16f) + b.Bp(xung, F(f2), 0.16f) * 0.62f + c.Bp(xung, F(f3), 0.12f) * 0.26f;
+                    float env = Mathf.Min(1, t * 26) * (kieu == 2 ? Mathf.Exp(-t * 6) : Mathf.Min(1, (1 - k) * 3.2f));
+                    float hoi = t < 0.05f ? Nh(r) * (1 - t / 0.05f) * 0.3f : 0;   // âm “h” đầu
+                    d[i0 + i] += (v + hoi) * env;
+                }
+            }
+            return d;
+        }
+
         // ───────────────────────── phát
         static AudioSource[] nguon;
         static AudioLowPassFilter[] locXa;
@@ -365,6 +454,90 @@ namespace PhaoHam
             locXa[i].cutoffFrequency = Mathf.Lerp(22000, 900, Mathf.Sqrt(xa));   // xa nghe ù
             float tre = Mathf.Min(kc / 343f * 0.382f, 1f);
             if (tre > 0.03f) s.PlayDelayed(tre); else s.Play();
+        }
+
+        // ── nguồn bám theo vật đang bay (để Unity tự tính Doppler theo vận tốc thật)
+        static AudioSource[] nguonBam;
+        static readonly Transform[] bamVao = new Transform[4];
+        static readonly float[] bamHet = new float[4];
+        static int luotBam;
+
+        /// <summary>Phát âm 3D bám theo một vật (đạn), Doppler nhẹ 0,618.</summary>
+        public static void PhatBam(string ten, Transform t, float co)
+        {
+            if (Application.isBatchMode || AmLuong <= 0.001f || t == null) return;
+            var c = Lay(ten);
+            if (c == null) return;
+            if (nguon == null || nguon[0] == null) DungNguon();
+            if (nguonBam == null || nguonBam[0] == null)
+            {
+                nguonBam = new AudioSource[bamVao.Length];
+                for (int i = 0; i < nguonBam.Length; i++)
+                {
+                    var g = new GameObject("NguonBam" + i); g.transform.SetParent(nguon[0].transform.parent);
+                    var a = g.AddComponent<AudioSource>();
+                    a.playOnAwake = false; a.spatialBlend = 1; a.dopplerLevel = 0.618f; a.maxDistance = 686;
+                    a.rolloffMode = AudioRolloffMode.Logarithmic; a.minDistance = 16;
+                    nguonBam[i] = a;
+                }
+            }
+            int k = luotBam = (luotBam + 1) % nguonBam.Length;
+            var s = nguonBam[k];
+            bamVao[k] = t; bamHet[k] = Time.unscaledTime + c.length;
+            s.transform.position = t.position;
+            s.clip = c; s.volume = AmLuong * Mathf.Clamp(0.62f + co * 0.2f, 0.42f, 1);
+            s.pitch = Random.Range(0.92f, 1.08f) / Mathf.Sqrt(Mathf.Max(co, 0.38f));
+            s.Play();
+        }
+
+        // ── theo dõi đạn đang bay để phát tiếng “vèo” khi lướt qua gần người nghe
+        struct DanBay { public Transform t; public ShipNet chu; public float co, kcTruoc; public bool daVeo; }
+        static readonly List<DanBay> dans = new();
+
+        /// <summary>Móc từ QuanLyDan.TaoDanHinh: đăng ký viên đạn hình vừa bắn.</summary>
+        public static void TheoDoiDan(Transform t, ShipNet chu, float co)
+        {
+            if (Application.isBatchMode || t == null) return;
+            if (dans.Count >= 64) dans.RemoveAt(0);
+            dans.Add(new DanBay { t = t, chu = chu, co = co, kcTruoc = float.MaxValue });
+            var toi = ShipNet.CuaToi;
+            if (toi != null && chu != null && chu != toi && (chu.transform.position - toi.transform.position).sqrMagnitude < 1100f * 1100f)
+                NhacNen.TangCuongDo(0.1f);
+        }
+
+        /// <summary>Gọi mỗi khung hình (NhacNen.Update): tiếng vèo + cho nguồn bám đi theo vật. Không cấp phát.</summary>
+        public static void CapNhat()
+        {
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                Vector3 nghe = cam.transform.position;
+                var toi = ShipNet.CuaToi;
+                for (int i = dans.Count - 1; i >= 0; i--)
+                {
+                    var d = dans[i];
+                    if (d.t == null || !d.t.gameObject.activeSelf) { dans.RemoveAt(i); continue; }
+                    float kc = Vector3.Distance(d.t.position, nghe);
+                    float banKinh = 110 * Mathf.Sqrt(Mathf.Max(d.co, 0.38f));
+                    if (!d.daVeo && kc < banKinh && kc < d.kcTruoc && (toi == null || d.chu != toi))
+                    {
+                        d.daVeo = true;
+                        PhatBam("veo", d.t, d.co);
+                        NhacNen.TangCuongDo(0.16f);
+                    }
+                    d.kcTruoc = kc;
+                    dans[i] = d;
+                }
+            }
+            if (nguonBam == null) return;
+            float now = Time.unscaledTime;
+            for (int k = 0; k < nguonBam.Length; k++)
+            {
+                var t = bamVao[k];
+                if (t == null) continue;
+                if (now > bamHet[k] || !t.gameObject.activeInHierarchy) { bamVao[k] = null; continue; }
+                nguonBam[k].transform.position = t.position;
+            }
         }
 
         /// <summary>Âm giao diện (2D, không vị trí).</summary>

@@ -37,7 +37,7 @@ namespace PhaoHam
         {
             g = gd;
             // khung giữa trên (dưới bảng tỉ số), rộng 618 — chữ to vừa đọc lúc đang lái
-            khung = GiaoDien.Hop(hud, "HuongDan", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-309, -226 - 136), new Vector2(309, -226));
+            khung = GiaoDien.Hop(hud, "HuongDan", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-309, -236 - 136), new Vector2(309, -236));
             g.Nen(khung, GiaoDien.NenKinh, g.bo).raycastTarget = false;
             cg = GiaoDien.Nhom(khung);
             var vien = GiaoDien.Hop(khung, "Vien", new Vector2(0, 0), new Vector2(0, 1), new Vector2(0, 10), new Vector2(4, -10));

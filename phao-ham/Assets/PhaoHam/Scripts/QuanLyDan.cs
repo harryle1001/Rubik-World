@@ -111,6 +111,7 @@ namespace PhaoHam
             g.transform.position = goc;
             g.GetComponent<TrailRenderer>().Clear();   // không kéo vệt từ chỗ cũ
             hinh[id] = new DanHinh { p = goc, v = v, t = g.transform, co = co };
+            AmThanh.TheoDoiDan(g.transform, chu, co);   // móc phiên 5: tiếng đạn bay vèo qua (Doppler)
         }
 
         // bể viên đạn: dùng lại GameObject + vệt sáng thay vì tạo/xóa mỗi phát

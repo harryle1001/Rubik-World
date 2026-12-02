@@ -325,6 +325,7 @@ namespace PhaoHam
         {
             var g = GiaoDien.I;
             if (g == null || g.canLai == null) return;
+            if (GiaoDien.ChanNhapLieu) return;   // móc phiên 5: đang mở Cài đặt/Kết quả → không xoay camera khi kéo thanh trượt
             if (g.canLai.DangGiu)
             {
                 Vector2 j = g.canLai.GiaTri;

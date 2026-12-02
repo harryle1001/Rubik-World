@@ -28,6 +28,7 @@ namespace PhaoHam
         internal Font font;
         internal Sprite tron, vong, bo, tamGiac, cung, trang;
         Canvas canvas;
+        RectTransform vungAnToan; Rect vungCu; Vector2Int coManCu;
         RectTransform hud, bangDiem;
         CanvasGroup cgMenu, cgHud, cgKetQua, cgCaiDat, cgMan;
         bool daDung, trongTran;
@@ -50,6 +51,7 @@ namespace PhaoHam
                 var es = new GameObject("EventSystem"); es.AddComponent<EventSystem>();
                 es.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
             }
+            vungAnToan = Hop(canvas.transform, "VungAnToan", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             DungMenu(); DungHud(); DungKetQua(); DungCaiDat();
             if (DieuKhien.CamUng) DungCamUng();
             huongDan = new HuongDan(this, hud);
@@ -59,6 +61,7 @@ namespace PhaoHam
             cgMan = Nhom(man); cgMan.alpha = 1; cgMan.blocksRaycasts = false;
             CongHud.KhiCoCanhBao += _ => AmThanh.PhatGiaoDien("canhbao", 0.7f);
             CongHud.KhiBiBan += ThemChiBao;
+            TranDau.KhiCoChiTietThuong += CoChiTietThuong;
             HienMenu();
             Mo(cgMan, false, 0.686f);   // mở màn lần đầu
             daDung = true;
@@ -145,8 +148,8 @@ namespace PhaoHam
 
         internal static CanvasGroup Nhom(RectTransform r) => r.gameObject.AddComponent<CanvasGroup>();
 
-        /// <summary>Điện thoại: chữ nhỏ (≤16) phóng √φ cho dễ đọc.</summary>
-        internal static int CoChu(int co) => Game.LaDienThoai && co <= 16 ? Mathf.RoundToInt(co * 1.272f) : co;
+        /// <summary>Điện thoại: chữ nhỏ (≤16) phóng √φ; PC: chữ 10 lên 13 — HUD đọc được ở khoảng cách màn hình.</summary>
+        internal static int CoChu(int co) => Game.LaDienThoai ? (co <= 16 ? Mathf.RoundToInt(co * 1.272f) : co) : (co <= 10 ? 13 : co);   // PC: 10 → 13 cho dễ đọc
 
         internal Text Chu(Transform cha, string s, int co, Color mau, TextAnchor canh, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax, FontStyle kieu = FontStyle.Normal)
         {
@@ -174,6 +177,7 @@ namespace PhaoHam
             var t = ChuDay(r, s, co, chu, TextAnchor.MiddleCenter, FontStyle.Bold);
             t.name = "Nhan";
             b.onClick.AddListener(() => { AmThanh.PhatGiaoDien("bam"); bam(); });
+            r.gameObject.AddComponent<NutNhan>();   // nhún 0,94 khi nhấn
             return b;
         }
 
@@ -242,12 +246,12 @@ namespace PhaoHam
             }
         }
 
-        /// <summary>Tối màn 262 ms → đổi cảnh → sáng lại 424 ms.</summary>
+        /// <summary>Mờ dần ra 424 ms → đổi cảnh → hiện dần 424 ms.</summary>
         void ChuyenCanh(System.Action giua)
         {
             if (!daDung) { giua(); return; }
             AmThanh.PhatGiaoDien("luot", 0.6f);
-            Mo(cgMan, true, 0.262f, () => { giua(); Mo(cgMan, false, 0.424f); });
+            Mo(cgMan, true, 0.424f, () => { giua(); Mo(cgMan, false, 0.424f); });
             cgMan.blocksRaycasts = true;
         }
 
@@ -268,7 +272,7 @@ namespace PhaoHam
 
         void DungMenu()
         {
-            menu = Hop(canvas.transform, "Menu", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            menu = Hop(vungAnToan, "Menu", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             cgMenu = Nhom(menu);
             var keyArt = Resources.Load<Texture2D>("UI/keyart");
             if (keyArt != null)
@@ -525,6 +529,8 @@ namespace PhaoHam
                 hpTruoc = -1; toiTruoc = null;
                 for (int i = 0; i < 4; i++) chiBaoT[i] = -99;
                 huongDan?.BatDau();
+                foreach (var (t, _) in tinChim) if (t != null) Destroy(t.gameObject);
+                tinChim.Clear(); chuoiHa = 0; kVung = -9; kCho = -9; kChoDoi = -1;
                 NhacNen.I?.ChuyenSang(true);
             });
         }
@@ -638,7 +644,8 @@ namespace PhaoHam
         readonly List<(Text t, float het)> tinChim = new();
         RectTransform khungTin, laBan, hangPhao, hitMarker, khungHa, chiBaoGoc, vungKyNang, nonMap1, nonMap2;
         readonly List<(RectTransform r, float goc)> vachLaBan = new();
-        RectTransform dauVong;
+        RectTransform dauVong, dauMui;
+        readonly RectTransform[] dauDich = new RectTransform[6];
         CanvasGroup cgHa;
         Button nutVeCang, nutCaiDatHud;
         float nhipHud, hetBang, hetThongBao, hetHa, tHit = -9, xacNhanVe;
@@ -658,11 +665,12 @@ namespace PhaoHam
         // khóa bộ nhớ đệm chữ (chỉ dựng chuỗi khi giá trị đổi → đỡ rác GC)
         int kSoTau = -1, kDongHo = -1, kNgam = int.MinValue, kTau = -1, kMau = -1, kTocDo = -1, kLua = -1, kDan = -1, kFps = -1, kGa = -9, kGiua = -1;
 
-        const float BanKinhMap = 118;   // nửa cạnh bản đồ nhỏ (px)
+        const float BanKinhMap = 144;   // nửa cạnh bản đồ nhỏ (px) — 288 px
+        Image vongChinhMap; readonly Image[] vungMap = new Image[3];
 
         void DungHud()
         {
-            hud = Hop(canvas.transform, "Hud", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            hud = Hop(vungAnToan, "Hud", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             cgHud = Nhom(hud);
             var giua = new Vector2(0.5f, 0.5f);
             Color bong = new(0, 0, 0, 0.6f);
@@ -699,7 +707,7 @@ namespace PhaoHam
             }
 
             // ── la bàn (trên cùng) — canvas con: chạy mỗi khung hình mà không dựng lại cả HUD
-            laBan = Hop(hud, "LaBan", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-309, -58), new Vector2(309, -16));
+            laBan = Hop(hud, "LaBan", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-343, -68), new Vector2(343, -16));
             laBan.gameObject.AddComponent<Canvas>();
             Nen(laBan, NenNhat, bo).raycastTarget = false;
             laBan.gameObject.AddComponent<RectMask2D>();
@@ -710,18 +718,28 @@ namespace PhaoHam
                 RectTransform r;
                 if (chinh)
                 {
-                    var t = Chu(laBan, huong[g / 45], g % 90 == 0 ? 16 : 10, g == 0 ? Vang : Kem, TextAnchor.MiddleCenter, giua, giua, new Vector2(-26, -21), new Vector2(26, 21), FontStyle.Bold);
+                    var t = Chu(laBan, huong[g / 45], g % 90 == 0 ? 26 : 16, g == 0 ? Vang : Kem, TextAnchor.MiddleCenter, giua, giua, new Vector2(-26, -21), new Vector2(26, 21), FontStyle.Bold);
                     r = t.rectTransform;
                 }
-                else { r = Hop(laBan, "Vach", giua, giua, new Vector2(-1, -6), new Vector2(1, 6)); Nen(r, new Color(1, 1, 1, 0.42f)).raycastTarget = false; }
+                else { r = Hop(laBan, "Vach", giua, giua, new Vector2(-1, -8), new Vector2(1, 8)); Nen(r, new Color(1, 1, 1, 0.5f)).raycastTarget = false; }
                 vachLaBan.Add((r, g));
             }
-            dauVong = Hop(laBan, "VongGiua", giua, giua, new Vector2(-5, -16), new Vector2(5, -6));
+            for (int i = 0; i < dauDich.Length; i++)   // dấu tàu địch trong tầm 2.618 m (tam giác đỏ chỉ xuống)
+            {
+                dauDich[i] = Hop(laBan, "Dich", giua, giua, new Vector2(-6, 10), new Vector2(6, 22));
+                dauDich[i].localRotation = Quaternion.Euler(0, 0, 180);
+                Nen(dauDich[i], ShipNet.MauDoi[1], tamGiac).raycastTarget = false;
+                dauDich[i].gameObject.SetActive(false);
+            }
+            dauMui = Hop(laBan, "MuiTau", giua, giua, new Vector2(-6, 10), new Vector2(6, 22));
+            dauMui.localRotation = Quaternion.Euler(0, 0, 180);
+            Nen(dauMui, Color.white, tamGiac).raycastTarget = false;
+            dauVong = Hop(laBan, "VongGiua", giua, giua, new Vector2(-6, -24), new Vector2(6, -12));
             Nen(dauVong, Vang, tamGiac).raycastTarget = false;
             Nen(Hop(laBan, "Kim", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-1, 0), new Vector2(1, 10)), Vang).raycastTarget = false;
 
             // ── bảng tỉ số: XANH n · đồng hồ · n ĐỎ + thanh chiếm vùng
-            var tren = Hop(hud, "Tren", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-233, -152), new Vector2(233, -68));
+            var tren = Hop(hud, "Tren", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-233, -162), new Vector2(233, -78));
             Nen(tren, NenKinh, bo);
             tXanh = Chu(tren, "", 26, ShipNet.MauDoi[0], TextAnchor.MiddleLeft, Vector2.zero, Vector2.one, new Vector2(26, 16), new Vector2(0, 0), FontStyle.Bold);
             tDo = Chu(tren, "", 26, ShipNet.MauDoi[1], TextAnchor.MiddleRight, Vector2.zero, Vector2.one, new Vector2(0, 16), new Vector2(-26, 0), FontStyle.Bold);
@@ -734,7 +752,7 @@ namespace PhaoHam
             thanhChiemDo.sprite = trang; thanhChiemDo.type = Image.Type.Filled; thanhChiemDo.fillMethod = Image.FillMethod.Horizontal; thanhChiemDo.fillOrigin = 0;
 
             // ── cảnh báo sinh vật (dưới bảng tỉ số) + mũi tên mép màn hình
-            var cb = Hop(hud, "CanhBao", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-309, -214), new Vector2(309, -162));
+            var cb = Hop(hud, "CanhBao", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-309, -224), new Vector2(309, -172));
             nenCanhBao = Nen(cb, new Color(0.6f, 0.25f, 0.05f, 0.86f), bo); nenCanhBao.raycastTarget = false;
             tCanhBao = ChuDay(cb, "", 26, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
             cb.gameObject.SetActive(false);
@@ -794,7 +812,7 @@ namespace PhaoHam
 
             // ── tin hạ tàu (trên phải), địa chỉ phòng + FPS
             khungTin = Hop(hud, "TinChim", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-466 - 26, -26 - 168), new Vector2(-26, -26));
-            tPhong = Chu(hud, "", 10, new Color(1, 1, 1, 0.7f), TextAnchor.LowerRight, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-466, 26 + 236 + 6), new Vector2(-26, 26 + 236 + 32));
+            tPhong = Chu(hud, "", 10, new Color(1, 1, 1, 0.7f), TextAnchor.LowerRight, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-466, 26 + 2 * BanKinhMap + 6), new Vector2(-26, 26 + 2 * BanKinhMap + 32));
 
             // ── bản đồ nhỏ (dưới phải) — canvas con
             var map = Hop(hud, "BanDo", new Vector2(1, 0), new Vector2(1, 0), new Vector2(-26 - 2 * BanKinhMap, 26), new Vector2(-26, 26 + 2 * BanKinhMap));
@@ -802,7 +820,14 @@ namespace PhaoHam
             nenMap = Nen(map, new Color(0.08f, 0.36f, 0.48f, 0.82f), bo); nenMap.raycastTarget = false;
             map.gameObject.AddComponent<RectMask2D>();
             float rv = TranDau.BanKinhChiem / BangTau.NuaBanDo * BanKinhMap;
-            Nen(Hop(map, "Vong", giua, giua, Vector2.one * -rv, Vector2.one * rv), new Color(1, 0.86f, 0.4f, 0.7f), vong).raycastTarget = false;
+            vongChinhMap = Nen(Hop(map, "Vong", giua, giua, Vector2.one * -rv, Vector2.one * rv), new Color(1, 0.86f, 0.4f, 0.7f), vong); vongChinhMap.raycastTarget = false;
+            float rz = TranDau.BanKinhVung / BangTau.NuaBanDo * BanKinhMap;
+            for (int i = 0; i < 3; i++)
+            {
+                var c = TranDau.ViTriVung(i); var pz = new Vector2(c.x, c.z) / BangTau.NuaBanDo * BanKinhMap;
+                vungMap[i] = Nen(Hop(map, "Vung", giua, giua, pz - Vector2.one * rz, pz + Vector2.one * rz), new Color(1, 1, 1, 0.62f), vong);
+                vungMap[i].raycastTarget = false; vungMap[i].gameObject.SetActive(false);
+            }
             for (int i = -1; i <= 1; i++)   // lưới
             {
                 Nen(Hop(map, "Luoi", new Vector2(0.5f + i * 0.25f, 0), new Vector2(0.5f + i * 0.25f, 1), new Vector2(-0.5f, 0), new Vector2(0.5f, 0)), new Color(1, 1, 1, 0.08f)).raycastTarget = false;
@@ -817,7 +842,7 @@ namespace PhaoHam
             nonMap1 = Hop(map, "Non", giua, giua, new Vector2(-0.75f, 0), new Vector2(0.75f, 42)); nonMap1.pivot = new Vector2(0.5f, 0);
             nonMap2 = Hop(map, "Non", giua, giua, new Vector2(-0.75f, 0), new Vector2(0.75f, 42)); nonMap2.pivot = new Vector2(0.5f, 0);
             Nen(nonMap1, new Color(1, 1, 1, 0.42f)).raycastTarget = false; Nen(nonMap2, new Color(1, 1, 1, 0.42f)).raycastTarget = false;
-            tauToiMap = Nen(Hop(map, "Toi", giua, giua, new Vector2(-8, -8), new Vector2(8, 8)), Color.white, tamGiac); tauToiMap.raycastTarget = false;
+            tauToiMap = Nen(Hop(map, "Toi", giua, giua, new Vector2(-10, -10), new Vector2(10, 10)), Color.white, tamGiac); tauToiMap.raycastTarget = false;
 
             tHuongDan = Chu(hud, "", 16, Color.white, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.3f), new Vector2(0.5f, 0.3f), new Vector2(-466, -21), new Vector2(466, 21), FontStyle.Bold);
             tHuongDan.gameObject.AddComponent<Shadow>().effectColor = bong;
@@ -848,6 +873,86 @@ namespace PhaoHam
                 hangDiem.Add((r, ten, m, nen));
             }
             bangDiem.gameObject.SetActive(false);
+            DungManCho();
+        }
+
+        // ═════════════════════════ MÀN CHỜ (đếm ngược / đang kết nối)
+        RectTransform manCho; CanvasGroup cgCho;
+        Text tChoTieuDe, tChoSo, tChoCheDo, tChoMucTieu, tChoXanh, tChoDo, tChoMeo;
+        int kCho = -9, kChoDoi = -1, meoSo; float hetMeo, nhunSo;
+        static readonly string[] MeoChoi =
+        {
+            "Đạn bay vòng cung 3–6 giây: ngắm ĐÓN ĐẦU theo hướng tàu địch đang chạy.",
+            "Đặt tàu CHÉO GÓC với địch: đạn xuyên giáp chạm mạn chéo quá 60° sẽ NẢY.",
+            "Pháo mỗi mạn chỉ bắn được ±62° — quay mạn về phía địch trước khi bắn.",
+            "Đạn NỔ MẢNH gây cháy, hợp đốt tàu lớn; XUYÊN GIÁP mạnh khi đánh trúng mạn.",
+            "Đổi số máy liên tục để đạn địch rơi trượt — đừng chạy thẳng đều.",
+            "Đang cháy? Dập lửa đúng lúc: đội sửa chữa nghỉ 68 giây sau mỗi lần.",
+            "Đảo che đạn rất tốt: nấp sau đảo rồi trồi ra bắn một loạt mạn.",
+        };
+
+        void DungManCho()
+        {
+            var giua = new Vector2(0.5f, 0.5f);
+            manCho = Hop(hud, "ManCho", giua, giua, new Vector2(-377, -233), new Vector2(377, 233));
+            Nen(manCho, NenKinh, bo).raycastTarget = false;
+            cgCho = Nhom(manCho); cgCho.blocksRaycasts = false; cgCho.alpha = 0;
+            tChoTieuDe = ChuTL(manCho, "", 16, Phu, TextAnchor.MiddleCenter, 26, 16, 702, 26, FontStyle.Bold);
+            tChoSo = ChuTL(manCho, "", 110, Vang, TextAnchor.MiddleCenter, 26, 42, 702, 136, FontStyle.Bold);
+            tChoSo.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.5f);
+            tChoCheDo = ChuTL(manCho, "", 26, Kem, TextAnchor.MiddleCenter, 26, 178, 702, 42, FontStyle.Bold);
+            tChoMucTieu = ChuTL(manCho, "", 16, Phu, TextAnchor.MiddleCenter, 26, 220, 702, 26);
+            Nen(TL(manCho, "Gach", 377 - 55, 256, 110, 3), Vang).raycastTarget = false;
+            tChoXanh = ChuTL(manCho, "", 16, Kem, TextAnchor.UpperRight, 26, 272, 326, 136);
+            tChoDo = ChuTL(manCho, "", 16, Kem, TextAnchor.UpperLeft, 754 - 26 - 326, 272, 326, 136);
+            ChuTL(manCho, "VS", 26, Vang, TextAnchor.UpperCenter, 377 - 26, 290, 52, 42, FontStyle.Bold);
+            tChoMeo = ChuTL(manCho, "", 16, Kem, TextAnchor.MiddleCenter, 26, 466 - 68, 702, 52, FontStyle.Italic);
+            manCho.gameObject.SetActive(false);
+        }
+
+        /// <summary>10 lần/giây. Hiện khi đang kết nối hoặc đếm ngược; số đếm nhún 1,272 → 1 và kêu tích 3 giây cuối.</summary>
+        void CapNhatManCho(TranDau td)
+        {
+            bool hien = trongTran && (td == null || td.trangThai.Value == 0) && !cgKetQua.gameObject.activeSelf;
+            if (hien != (manCho.gameObject.activeSelf && cgCho.interactable))
+            {
+                if (hien) { Mo(cgCho, true, 0.262f); cgCho.blocksRaycasts = false; } else if (manCho.gameObject.activeSelf) Mo(cgCho, false, 0.424f);
+            }
+            if (!hien) { kCho = -9; return; }
+            int t = td == null ? -1 : Mathf.CeilToInt(td.dongHo.Value);
+            if (t != kCho)
+            {
+                kCho = t;
+                bool noi = NetworkManager.Singleton != null && NetworkManager.Singleton.IsConnectedClient;
+                tChoTieuDe.text = td == null ? (noi ? "ĐANG VÀO TRẬN" : "ĐANG KẾT NỐI") : "TRẬN BẮT ĐẦU SAU";
+                tChoSo.text = td == null ? "···" : t.ToString();
+                if (td != null)
+                {
+                    int cd = td.cheDo.Value;
+                    tChoCheDo.text = "Chế độ: " + (cd < TranDau.TenCheDo.Length ? TranDau.TenCheDo[cd] : "?");
+                    tChoMucTieu.text = cd == 1 ? "Giữ 3 vùng trên biển để ghi điểm — đội nào đủ điểm trước thắng"
+                                               : "Chiếm vòng tròn giữa biển hoặc đánh chìm cả hạm đội địch";
+                    nhunSo = Time.unscaledTime;
+                    if (t <= 3 && t > 0) AmThanh.PhatGiaoDien("bam", 0.8f);
+                }
+                else { tChoCheDo.text = ""; tChoMucTieu.text = ""; }
+            }
+            // danh sách hai đội (chỉ dựng lại khi số tàu đổi)
+            int so = ShipNet.TatCa.Count;
+            if (so != kChoDoi)
+            {
+                kChoDoi = so;
+                var sx = new System.Text.StringBuilder(); var sd = new System.Text.StringBuilder();
+                foreach (var s in ShipNet.TatCa)
+                {
+                    var sb = s.doi.Value == 0 ? sx : sd;
+                    string ten = s.ten.Value.ToString();
+                    sb.Append(s == ShipNet.CuaToi ? $"<b><color=#FFD040>{ten}</color></b>" : ten).Append("  <color=#A8BCD0>").Append(s.S != null ? s.S.ten : "").Append("</color>\n");
+                }
+                tChoXanh.text = $"<b><color=#{ColorUtility.ToHtmlStringRGB(ShipNet.MauDoi[0])}>ĐỘI XANH</color></b>\n{sx}";
+                tChoDo.text = $"<b><color=#{ColorUtility.ToHtmlStringRGB(ShipNet.MauDoi[1])}>ĐỘI ĐỎ</color></b>\n{sd}";
+            }
+            if (Time.unscaledTime > hetMeo) { hetMeo = Time.unscaledTime + 6.854f; tChoMeo.text = "Mẹo: " + MeoChoi[meoSo++ % MeoChoi.Length]; }
         }
 
         /// <summary>Điện thoại: cần lái trái dưới, cụm nút phải dưới; bảng tàu lên trên trái, bản đồ lên trên phải.</summary>
@@ -887,22 +992,62 @@ namespace PhaoHam
         }
 
         // ═════════════════════════ KẾT QUẢ
-        Text tKetQua, tKetQuaChiTiet, tKetQuaXp;
+        Text tKetQua, tKetQuaChiTiet, tKetQuaXp, tMvp;
+        readonly Text[] theNhan = new Text[6], theSo = new Text[6];
+        readonly RectTransform[] theKQ = new RectTransform[6];
         int xpDich; float xpBatDau;
 
+        /// <summary>Màn kết thúc: tiêu đề + lý do, 6 thẻ thông số (lấy từ chuỗi chi tiết thưởng của phiên lối chơi:
+        /// "Sát thương 12.345 · Hạ 2 · Hỗ trợ 1 · …"), KN đếm dần, 3 thuyền trưởng điểm cao nhất.</summary>
         void DungKetQua()
         {
-            var k = Hop(canvas.transform, "KetQua", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-377, -233), new Vector2(377, 233));
+            var phu = Hop(canvas.transform, "KetQua", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            Nen(phu, new Color(0.01f, 0.03f, 0.06f, 0.5f)).raycastTarget = true;
+            cgKetQua = Nhom(phu);
+            var vua = Hop(phu, "Vua", Vector2.zero, Vector2.one, new Vector2(26, 26), new Vector2(-26, -26));
+            var k = KhungVua(vua, new Vector2(932, 618));
+            k.anchorMin = k.anchorMax = new Vector2(0.5f, 0.5f); k.pivot = new Vector2(0.5f, 0.5f); k.anchoredPosition = Vector2.zero;
             Nen(k, NenKinh, bo);
-            cgKetQua = Nhom(k);
-            Nen(TL(k, "Gach", 377 - 55, 120, 110, 3), Vang);
-            tKetQua = ChuTL(k, "", 68, Vang, TextAnchor.MiddleCenter, 26, 26, 702, 94, FontStyle.Bold);
-            tKetQuaChiTiet = ChuTL(k, "", 26, Kem, TextAnchor.UpperCenter, 26, 140, 702, 120);
-            tKetQuaXp = ChuTL(k, "", 42, Cam, TextAnchor.MiddleCenter, 26, 262, 702, 68, FontStyle.Bold);
-            NutTL(k, "Về cảng nâng cấp", 26, Cam, Color.white, 42, 466 - 42 - 68, 326, 68, () => Game.I.VeCang());
-            NutTL(k, "Ở lại trận sau", 26, XanhNut, Color.white, 754 - 42 - 326, 466 - 42 - 68, 326, 68, () => Mo(cgKetQua, false, 0.262f, null, true));
+            tKetQua = ChuTL(k, "", 68, Vang, TextAnchor.MiddleCenter, 26, 26, 880, 94, FontStyle.Bold);
+            tKetQua.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.5f);
+            tKetQuaChiTiet = ChuTL(k, "", 26, Kem, TextAnchor.MiddleCenter, 26, 120, 880, 42);
+            Nen(TL(k, "Gach", 466 - 55, 172, 110, 3), Vang);
+            float w = (932 - 2 * 42 - 5 * 16) / 6f;
+            for (int i = 0; i < 6; i++)
+            {
+                theKQ[i] = TL(k, "The", 42 + i * (w + 16), 194, w, 110);
+                Nen(theKQ[i], NenNhat, bo);
+                theSo[i] = ChuTL(theKQ[i], "", 42, Kem, TextAnchor.MiddleCenter, 6, 10, w - 12, 58, FontStyle.Bold);
+                theNhan[i] = ChuTL(theKQ[i], "", 16, Phu, TextAnchor.UpperCenter, 6, 68, w - 12, 36);
+            }
+            tKetQuaXp = ChuTL(k, "", 42, Cam, TextAnchor.MiddleCenter, 26, 320, 880, 68, FontStyle.Bold);
+            tMvp = ChuTL(k, "", 16, Kem, TextAnchor.MiddleCenter, 26, 396, 880, 68);
+            NutTL(k, "Về cảng nâng cấp", 26, Cam, Color.white, 42, 618 - 42 - 68, 404, 68, () => Game.I.VeCang());
+            NutTL(k, "Ở lại trận sau", 26, XanhNut, Color.white, 932 - 42 - 404, 618 - 42 - 68, 404, 68, () => Mo(cgKetQua, false, 0.262f, null, true));
             cgKetQua.alpha = 0;
-            k.gameObject.SetActive(false);
+            phu.gameObject.SetActive(false);
+        }
+
+        void DatThe(int i, string nhan, string so)
+        {
+            theKQ[i].gameObject.SetActive(true);
+            theNhan[i].text = nhan; theSo[i].text = so;
+        }
+
+        /// <summary>TranDau.KhiCoChiTietThuong: "Nhãn giá trị · Nhãn giá trị · …" → thẻ (giá trị là từ cuối).</summary>
+        void CoChiTietThuong(string ct)
+        {
+            if (string.IsNullOrEmpty(ct)) return;
+            var phan = ct.Split(new[] { " · " }, System.StringSplitOptions.RemoveEmptyEntries);
+            int n = 0;
+            foreach (var x in phan)
+            {
+                if (n >= 6) break;
+                var y = x.Trim(); int cach = y.LastIndexOf(' ');
+                if (cach <= 0) continue;
+                DatThe(n++, y.Substring(0, cach), y.Substring(cach + 1));
+            }
+            for (int i = n; i < 6; i++) theKQ[i].gameObject.SetActive(false);
         }
 
         // ═════════════════════════ sự kiện từ mạng
@@ -917,10 +1062,18 @@ namespace PhaoHam
             if (toi != null)
             {
                 string ten = toi.ten.Value.ToString();
-                if (ai == ten && nanNhan != ten) { HienHa($"ĐÃ HẠ  ·  {nanNhan}", new Color(0.45f, 0.08f, 0.06f, 0.9f)); AmThanh.PhatGiaoDien("ha", 0.8f); }
+                if (ai == ten && nanNhan != ten)
+                {
+                    chuoiHa = Time.time - lanHaCuoi < 16 ? chuoiHa + 1 : 1; lanHaCuoi = Time.time;
+                    HienHa(chuoiHa > 1 ? $"HẠ LIÊN TIẾP ×{chuoiHa}  ·  {nanNhan}" : $"ĐÃ HẠ  ·  {nanNhan}", new Color(0.45f, 0.08f, 0.06f, 0.9f));
+                    AmThanh.PhatGiaoDien("ha", 0.8f);
+                    NhacNen.TangCuongDo(0.618f); NhacNen.I?.Ho(1);
+                }
                 else if (nanNhan == ten) HienHa("TÀU BẠN ĐÃ CHÌM", new Color(0.12f, 0.16f, 0.22f, 0.92f));
             }
         }
+
+        int chuoiHa; float lanHaCuoi = -99;
 
         void HienHa(string s, Color nen)
         {
@@ -946,26 +1099,93 @@ namespace PhaoHam
             // dấu trúng ở tâm ngắm
             tHit = Time.unscaledTime;
             mauHit = dmg <= 0 ? new Color(0.8f, 0.85f, 0.9f) : k == KieuTrung.Xuyen ? Vang : Color.white;
-            if (dmg > 0) AmThanh.PhatGiaoDien("trungdich", 0.6f);
+            if (dmg > 0) { AmThanh.PhatGiaoDien("trungdich", 0.6f); NhacNen.TangCuongDo(0.262f); }
         }
 
         public void ThongBao(string s) { tThongBao.text = s; hetThongBao = Time.time + 4.2f; if (!trongTran) TrangThai(s); }
 
         public void KetQua(bool thang, string lyDo, int satThuong, int ha, int xp)
         {
-            tKetQua.text = thang ? "CHIẾN THẮNG!" : "THUA RỒI";
+            tKetQua.text = thang ? "CHIẾN THẮNG!" : "THẤT BẠI";
             tKetQua.color = thang ? Vang : Phu;
-            tKetQuaChiTiet.text = $"{lyDo}\n\nSát thương {satThuong:N0}  ·  Hạ {ha} tàu";
+            tKetQuaChiTiet.text = lyDo;
+            // thẻ tạm (chi tiết đầy đủ đến ngay sau qua TranDau.KhiCoChiTietThuong)
+            DatThe(0, "Sát thương", satThuong.ToString("N0")); DatThe(1, "Hạ tàu", ha.ToString());
+            for (int i = 2; i < 6; i++) theKQ[i].gameObject.SetActive(false);
+            // 3 thuyền trưởng điểm cao nhất
+            ShipNet a = null, b = null, c = null;
+            foreach (var s in ShipNet.TatCa)
+            {
+                if (s == null) continue;
+                int d = s.diemTran.Value;
+                if (a == null || d > a.diemTran.Value) { c = b; b = a; a = s; }
+                else if (b == null || d > b.diemTran.Value) { c = b; b = s; }
+                else if (c == null || d > c.diemTran.Value) c = s;
+            }
+            var sb = new System.Text.StringBuilder("<color=#A8BCD0>XUẤT SẮC NHẤT</color>\n");
+            int hang = 1;
+            foreach (var s in new[] { a, b, c })
+            {
+                if (s == null) continue;
+                string mau = ColorUtility.ToHtmlStringRGB(ShipNet.MauDoi[Mathf.Min(s.doi.Value, (byte)1)]);
+                sb.Append(hang++).Append(". <b><color=#").Append(mau).Append('>').Append(s.ten.Value.ToString()).Append("</color></b> ").Append(s.diemTran.Value.ToString("N0")).Append(" điểm    ");
+            }
+            tMvp.text = sb.ToString();
             xpDich = xp; xpBatDau = Time.unscaledTime + 0.424f; tKetQuaXp.text = "+0 kinh nghiệm";
             Mo(cgKetQua, true, 0.424f, null, true);
             cgKetQua.transform.SetAsLastSibling(); cgMan.transform.SetAsLastSibling();
             AmThanh.PhatGiaoDien(thang ? "ha" : "luot", 0.8f);
+            if (thang) NhacNen.I?.Ho(1);
             DieuKhien.KhoaChuot(false);
         }
 
         public static bool ChuotTrenUI() => EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         /// <summary>(móc nối phiên 2) Bảng Cài đặt / Kết quả đang mở → DieuKhien ngừng đọc thao tác lái/bắn.</summary>
         public bool DangMoBangPhu => (cgCaiDat != null && cgCaiDat.gameObject.activeSelf) || (cgKetQua != null && cgKetQua.gameObject.activeSelf);
+
+        /// <summary>Đang mở bảng phủ màn hình (cài đặt / kết quả) → điều khiển tàu nên bỏ qua vuốt/chạm (DieuKhien đọc).</summary>
+        public static bool ChanNhapLieu => I != null && ((I.cgCaiDat != null && I.cgCaiDat.gameObject.activeSelf) || (I.cgKetQua != null && I.cgKetQua.gameObject.activeSelf));
+
+        float xacNhanThoat;
+        /// <summary>Esc (PC) / nút Back (Android — Input System báo là phím Escape):
+        /// đóng cài đặt → đóng bảng kết quả → điện thoại trong trận: mở tạm dừng/cài đặt → ở cảng: bấm 2 lần để thoát.</summary>
+        void XuLyQuayLai()
+        {
+            var kb = Keyboard.current;
+            if (kb == null || !kb.escapeKey.wasPressedThisFrame) return;
+            if (cgCaiDat != null && cgCaiDat.gameObject.activeSelf) { if (cgCaiDat.interactable) MoCaiDat(false); return; }
+            if (cgKetQua != null && cgKetQua.gameObject.activeSelf) { if (cgKetQua.interactable) Mo(cgKetQua, false, 0.262f, null, true); return; }
+            if (!Game.LaDienThoai) return;   // PC trong trận: Esc thả/khóa chuột (DieuKhien)
+            if (trongTran) { MoCaiDat(true); return; }
+            if (Time.unscaledTime < xacNhanThoat) { Application.Quit(); return; }
+            xacNhanThoat = Time.unscaledTime + 2.618f;
+            TrangThai("Bấm Quay lại lần nữa để thoát game");
+        }
+
+        /// <summary>Điện thoại bị chuyển ra ngoài / tắt màn: tắt tiếng, trong trận thì mở bảng tạm dừng (trận mạng vẫn chạy).</summary>
+        void OnApplicationPause(bool dung)
+        {
+            if (!Game.LaDienThoai || !daDung) return;
+            AudioListener.pause = dung;
+            if (dung && trongTran && !cgCaiDat.gameObject.activeSelf) MoCaiDat(true);
+        }
+
+        void OnApplicationFocus(bool co) { if (Game.LaDienThoai && daDung) AudioListener.pause = !co; }
+
+        /// <summary>Tai thỏ / viền cong: menu + HUD nằm trong Screen.safeArea (cập nhật khi xoay màn hoặc đổi độ phân giải).</summary>
+        void CapNhatVungAnToan()
+        {
+            if (vungAnToan == null) return;
+            var sa = Screen.safeArea; var co = new Vector2Int(Screen.width, Screen.height);
+            if (sa == vungCu && co == coManCu) return;
+            vungCu = sa; coManCu = co;
+            if (co.x <= 0 || co.y <= 0) return;
+            vungAnToan.anchorMin = new Vector2(sa.xMin / co.x, sa.yMin / co.y);
+            vungAnToan.anchorMax = new Vector2(sa.xMax / co.x, sa.yMax / co.y);
+            vungAnToan.offsetMin = vungAnToan.offsetMax = Vector2.zero;
+        }
+
+        void OnDestroy() { TranDau.KhiCoChiTietThuong -= CoChiTietThuong; CongHud.KhiBiBan -= ThemChiBao; }
 
         void ThemChiBao(Vector3 tu)
         {
@@ -981,7 +1201,13 @@ namespace PhaoHam
             CoKhung();
             if (cgMenu != null && cgMenu.gameObject.activeSelf && tauMau != null) tauMau.rotation = Quaternion.Euler(0, Time.unscaledTime * 16, 0);
             if (tauXem != null) tauXem.transform.rotation = Quaternion.Euler(0, Time.time * 6.8f, 0);
-            if (cgCaiDat != null && cgCaiDat.gameObject.activeSelf && cgCaiDat.interactable && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) MoCaiDat(false);
+            CapNhatVungAnToan();
+            XuLyQuayLai();
+            if (manCho != null && manCho.gameObject.activeSelf)
+            {
+                float kNhun = Mathf.Clamp01((Time.unscaledTime - nhunSo) / 0.262f);
+                tChoSo.rectTransform.localScale = Vector3.one * (1 + 0.272f * (1 - kNhun) * (1 - kNhun));
+            }
             if (cgKetQua != null && cgKetQua.gameObject.activeSelf && xpBatDau > 0)
             {
                 float k = Mathf.Clamp01((Time.unscaledTime - xpBatDau) / 1.618f);
@@ -1032,6 +1258,8 @@ namespace PhaoHam
             int fps = Mathf.RoundToInt(Game.FPS);
             if (fps != kFps) { kFps = fps; tPhong.text = $"{diaChiPhong}   ·   {fps} FPS"; }
 
+            CapNhatManCho(td);
+            CapNhatVungMap(td);
             int song0 = 0, song1 = 0;
             foreach (var s in ShipNet.TatCa) if (!s.chim.Value) { if (s.doi.Value == 0) song0++; else song1++; }
             if (song0 * 100 + song1 != kSoTau) { kSoTau = song0 * 100 + song1; tXanh.text = $"XANH  {song0}"; tDo.text = $"{song1}  ĐỎ"; }
@@ -1047,16 +1275,12 @@ namespace PhaoHam
                 if (giuaMoi != kGiua)
                 {
                     kGiua = giuaMoi;
-                    tGiua.text = tt == 0 ? $"Trận bắt đầu sau {t}\n<size=26>Chiếm vòng tròn giữa biển hoặc đánh chìm cả hạm đội địch</size>"
+                    tGiua.text = tt == 0 ? ""   // màn chờ lo phần đếm ngược
                         : tt == 2 ? (giuaMoi == 2001 ? "CHIẾN THẮNG!" : giuaMoi == 2002 ? "THUA RỒI" : "HẾT TRẬN")
                         : giuaMoi == 3000 ? $"Tàu bạn đã chìm\n<size=26>Đang xem đồng đội · {(DieuKhien.CamUng ? "chạm" : "bấm chuột")} để đổi</size>" : "";
                 }
             }
-            else if (kGiua != -2)
-            {
-                bool noi = NetworkManager.Singleton != null && NetworkManager.Singleton.IsConnectedClient;
-                tGiua.text = noi ? "" : "Đang kết nối..."; kGiua = noi ? -3 : -2;
-            }
+            else if (kGiua != -2) { tGiua.text = ""; kGiua = -2; }
 
             if (xemBang) CapNhatBangDiem(toi);
 
@@ -1130,19 +1354,56 @@ namespace PhaoHam
 
         void CapNhatLaBan(float yaw, ShipNet toi)
         {
-            const float pxDo = 618f / 120f;   // ±60° trên 618 px
+            const float pxDo = 686f / 120f;   // ±60° trên 686 px
             foreach (var (r, g) in vachLaBan)
             {
                 float x = Mathf.DeltaAngle(yaw, g) * pxDo;
                 r.anchoredPosition = new Vector2(x, r.anchoredPosition.y);
             }
+            int n = 0;
+            if (toi != null)
+            {
+                var vt = toi.transform.position;
+                dauMui.anchoredPosition = new Vector2(Mathf.Clamp(Mathf.DeltaAngle(yaw, toi.transform.eulerAngles.y) * pxDo, -330, 330), dauMui.anchoredPosition.y);
+                foreach (var s in ShipNet.TatCa)
+                {
+                    if (n >= dauDich.Length) break;
+                    if (s == null || s == toi || s.chim.Value || s.doi.Value == toi.doi.Value) continue;
+                    var d = s.transform.position - vt;
+                    if (d.sqrMagnitude > 2618f * 2618f) continue;
+                    float x = Mathf.DeltaAngle(yaw, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg) * pxDo;
+                    if (Mathf.Abs(x) > 336) continue;
+                    var r = dauDich[n++];
+                    if (!r.gameObject.activeSelf) r.gameObject.SetActive(true);
+                    r.anchoredPosition = new Vector2(x, r.anchoredPosition.y);
+                }
+            }
+            if (dauMui.gameObject.activeSelf != (toi != null)) dauMui.gameObject.SetActive(toi != null);
+            for (int i = n; i < dauDich.Length; i++) if (dauDich[i].gameObject.activeSelf) dauDich[i].gameObject.SetActive(false);
             // dấu vàng: hướng về vòng chiếm giữa biển
             if (toi != null)
             {
                 var p = toi.transform.position;
                 float hv = Mathf.Atan2(-p.x, -p.z) * Mathf.Rad2Deg;
-                float x = Mathf.Clamp(Mathf.DeltaAngle(yaw, hv) * pxDo, -300, 300);
+                float x = Mathf.Clamp(Mathf.DeltaAngle(yaw, hv) * pxDo, -330, 330);
                 dauVong.anchoredPosition = new Vector2(x, dauVong.anchoredPosition.y);
+            }
+        }
+
+        int kVung = -9;
+        void CapNhatVungMap(TranDau td)
+        {
+            int cd = td != null ? td.cheDo.Value : 0;
+            int k = cd == 1 ? 100 + (td.ChuVung(0) + 1) * 9 + (td.ChuVung(1) + 1) * 3 + (td.ChuVung(2) + 1) : 0;
+            if (k == kVung) return;
+            kVung = k;
+            vongChinhMap.gameObject.SetActive(cd != 1);
+            for (int i = 0; i < 3; i++)
+            {
+                vungMap[i].gameObject.SetActive(cd == 1);
+                if (cd != 1) continue;
+                int chu = td.ChuVung(i);
+                vungMap[i].color = chu >= 0 ? ShipNet.MauDoi[chu] : new Color(1, 1, 1, 0.62f);
             }
         }
 
@@ -1151,7 +1412,7 @@ namespace PhaoHam
             var ds = ShipNet.TatCa;
             while (chamMap.Count < ds.Count)
             {
-                var img = Nen(Hop(nenMap.transform, "Cham", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.one * -5, Vector2.one * 5), Color.white, tron);
+                var img = Nen(Hop(nenMap.transform, "Cham", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.one * -6, Vector2.one * 6), Color.white, tamGiac);
                 img.raycastTarget = false;
                 chamMap.Add(img);
             }
@@ -1164,7 +1425,10 @@ namespace PhaoHam
                 var s = ds[i];
                 var p = s.transform.position;
                 c.rectTransform.anchoredPosition = new Vector2(p.x, p.z) / BangTau.NuaBanDo * BanKinhMap;
-                c.color = s.chim.Value ? new Color(0.3f, 0.3f, 0.3f, 0.6f) : ShipNet.MauDoi[s.doi.Value];
+                bool chim = s.chim.Value;
+                c.sprite = chim ? tron : tamGiac;
+                c.rectTransform.localRotation = chim ? Quaternion.identity : Quaternion.Euler(0, 0, -s.transform.eulerAngles.y);
+                c.color = chim ? new Color(0.3f, 0.3f, 0.3f, 0.6f) : ShipNet.MauDoi[s.doi.Value];
             }
             bool coToi = toi != null;
             if (tauToiMap.gameObject.activeSelf != coToi) { tauToiMap.gameObject.SetActive(coToi); nonMap1.gameObject.SetActive(coToi); nonMap2.gameObject.SetActive(coToi); }
@@ -1195,6 +1459,7 @@ namespace PhaoHam
                         if (d < tot) { tot = d; ai = s; }
                     }
                     if (ai != null) { ThemChiBao(ai.transform.position); lanBaoCuoi = Time.time; }
+                    NhacNen.TangCuongDo(0.382f);
                 }
                 hpTruoc = hp;
             }
@@ -1312,6 +1577,22 @@ namespace PhaoHam
                 h.mau.color = ShipNet.MauDoi[d];
                 h.nen.color = s == toi ? new Color(1, 0.82f, 0.25f, 0.2f) : TrangMo;
             }
+        }
+    }
+
+    /// <summary>Phản hồi hình cho mọi nút: nhấn xuống thu 0,94, thả ra bật về 1 (162 ms).</summary>
+    public class NutNhan : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    {
+        float dich = 1, hienTai = 1;
+        public void OnPointerDown(PointerEventData e) { var b = GetComponent<Selectable>(); if (b == null || b.interactable) dich = 0.94f; }
+        public void OnPointerUp(PointerEventData e) => dich = 1;
+        public void OnPointerExit(PointerEventData e) => dich = 1;
+        void OnDisable() { dich = hienTai = 1; transform.localScale = Vector3.one; }
+        void Update()
+        {
+            if (Mathf.Approximately(hienTai, dich)) return;
+            hienTai = Mathf.MoveTowards(hienTai, dich, Time.unscaledDeltaTime * 0.06f / 0.162f);
+            transform.localScale = new Vector3(hienTai, hienTai, 1);
         }
     }
 }
