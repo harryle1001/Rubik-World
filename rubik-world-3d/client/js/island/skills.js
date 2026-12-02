@@ -195,6 +195,7 @@ export function createSkills(ctx, { S, save, addXP, prof }) {
     if ((lvT -= dt) <= 0) { lvT = 0.5; const p = prof();
       if (p && lastLv && lastLv.n === ctx.account.name && p.level > lastLv.l) levelUp(lastLv.l, p.level); lastLv = p && { n: ctx.account.name, l: p.level }; }
     if ((scanT -= dt) <= 0) { scanT = 2; scan(); }
+    ctx.trials && ctx.trials.tick(dt);   // 🏆 thử thách Học viện (academy/trials.js) chạy ở mọi nơi
     if (scr && (waitT -= dt) <= 0) closeScr();
     if (!scr && queue.length && !busy()) { const a = queue.shift(), b = queue.length ? queue.splice(0).pop() : a; show([a[0], b[1]]); }   // gộp nhiều lần lên cấp liền nhau thành 1 màn
   }

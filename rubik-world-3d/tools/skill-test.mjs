@@ -74,13 +74,13 @@ if (ONLY.includes('trial')) {
   if (log.trials) {
     await B(() => __island.trials.menu()); await page.waitForTimeout(600); await shot('12-menu-thu-thach');
     await B(() => __island.trials.start('quick')); await page.waitForTimeout(900); await shot('13-do-nhanh');
-    await B(() => __island.trials.auto(8)); await page.waitForTimeout(1500); await B(() => __island.trials.finish()); await page.waitForTimeout(900); await shot('14-ket-qua-huy-hieu');
+    await B(() => __island.trials.auto(8)); await page.waitForTimeout(12500); await B(() => __island.trials.finish()); await page.waitForTimeout(900); await shot('14-ket-qua-huy-hieu');
     await B(() => __island.trials.close && __island.trials.close());
     await B(() => __island.trials.start('aim')); await page.waitForTimeout(1500); await shot('15-luyen-ngam');
-    await B(() => __island.trials.auto(9)); await page.waitForTimeout(800); await B(() => __island.trials.finish()); await page.waitForTimeout(900); await shot('16-ket-qua-ngam');
+    for (let i = 0; i < 6; i++) { await B(() => __island.trials.auto(2)); await page.waitForTimeout(700); } await B(() => __island.trials.finish()); await page.waitForTimeout(900); await shot('16-ket-qua-ngam');
     await B(() => __island.trials.close && __island.trials.close());
     await B(() => __island.trials.start('word')); await page.waitForTimeout(900); await shot('17-ghep-chu');
-    await B(() => __island.trials.auto(5)); await page.waitForTimeout(800); await B(() => __island.trials.finish()); await page.waitForTimeout(900);
+    await B(() => __island.trials.auto(5)); await page.waitForTimeout(8000); await B(() => __island.trials.finish()); await page.waitForTimeout(900);
     await B(() => __island.trials.close && __island.trials.close());
     await B(() => { __island.skills.sub = 'trial'; __island.story.journal.open('skill'); }); await page.waitForTimeout(500); await shot('18-huy-hieu');
     log.badges = await B(() => __island.story.state().badges);
