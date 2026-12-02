@@ -66,3 +66,8 @@ XP huy hiệu 3/13/21/34; vàng → danh hiệu "Vô địch …"; vàng cả 3 
 Đã sửa trong lúc kiểm thử: chú thích nuốt mã trong `trials.js` (lỗi `on is not defined`), nhãn số che pha lê (dời xuống dưới viên), huy hiệu đè tiêu đề, gói phụ huynh chặn phép khi kiểm thử (công cụ bỏ qua `premium.allow`).
 
 Còn lại: camera không tự lùi xa khi luyện ngắm (vài pha lê ra ngoài khung trên điện thoại dọc — vẫn chạm được các viên còn lại); cầu dây leo dùng chung vật liệu trong suốt của cầu băng (ánh xanh nhẹ).
+
+## 7. Sau khi ghép vào `claude/elegant-archimedes-mdknl3`
+Ghép sạch (không xung đột). `node tools/full-playtest.mjs --size=port`: **24/29**.
+- Đỏ sẵn từ trước (HANDOFF §4): `academy` (cầu thang tầng 1), `destiny`, `lighthouse`. Ca `class` trước đỏ — nay đạt.
+- `avatar`, `plane` đỏ khi chạy cả bộ nhưng **chạy riêng `--only=avatar,plane` đều đạt** → chập chờn (thời gian chờ), không do phần kỹ năng.
