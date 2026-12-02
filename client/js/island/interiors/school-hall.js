@@ -15,7 +15,7 @@ const LIB = { z0: -27.5, z1: -6.5 }, GYM = { z0: 27.5, z1: 48.5, H: 8.5 };
 const RISE = 5.5 / 32, RUN = 0.28, SW = 2.6;                               // cầu thang: 32 bậc
 const ink = '#3d2b3f', teal = '#2c6455';
 
-export function buildSchoolHall(K, ctx, opt = {}) {
+export function* buildSchoolHall(K, ctx, opt = {}) {   // generator: yield giữa các phần → dựng dần qua nhiều khung (ctx.slice)
   const { DB, GL, CB, A } = K, { x0, x1, z0, z1, H, GY } = HALL, mz = (z0 + z1) / 2;
   const reward = (n, why) => ctx.reward && ctx.reward(n, why);
   // ===================== SẢNH LỚN =====================
@@ -29,6 +29,7 @@ export function buildSchoolHall(K, ctx, opt = {}) {
   for (const z of [-2.2, 3.5, 17.5, 23.2]) { K.window(x0 + 0.16, z, Math.PI / 2, 2.2, 4.4, 1.1); K.window(x0 + 0.16, z, Math.PI / 2, 2.2, 2.6, 7.6); }
   GL.push(new THREE.CircleGeometry(1.4, 16), C.skyL, x0 + 0.17, 7.6, mz, Math.PI / 2); DB.push(new THREE.TorusGeometry(1.45, 0.12, 4, 20), C.woodD, x0 + 0.18, 7.6, mz, Math.PI / 2);
   for (let k = 0; k < 4; k++) DB.box(0.05, 0.05, 2.8, x0 + 0.2, 7.6, mz, C.woodD, 0, k * Math.PI / 4);
+  yield;
   // trần ô kiểu + phào; 3 đèn chùm theo trục giữa
   K.ceiling(x0, z0, x1, z1, H, C.wallL, 3.4);
   for (const z of [1.5, mz, 19.5]) K.chandelier(-11, H - 2.8, z, 1.6, 10);
@@ -43,6 +44,7 @@ export function buildSchoolHall(K, ctx, opt = {}) {
     // thảm đỏ chạy dọc thang
     for (let i = 0; i < 32; i++) DB.box(RUN, 0.012, SW * 0.618, -5 - 32 * RUN + (i + 0.5) * RUN, (i + 1) * RISE, zs, SH('rubikR', 0.8));
   }
+  yield;
   // lan can mép tầng lửng + hàng cột khổng lồ (đỡ tầng lửng, vươn lên trần)
   const zr0 = z0 + 0.2 + SW, zr1 = z1 - 0.2 - SW;
   K.rail(-5, zr0, -5, 8.2, GY, GY, C.woodD); K.rail(-5, 12.8, -5, zr1, GY, GY, C.woodD); K.rail(-5, 8.2, -5, 12.8, GY, GY, C.brass);
@@ -58,6 +60,7 @@ export function buildSchoolHall(K, ctx, opt = {}) {
   DB.cyl(1.3, 1.4, 0.3, mx, 0, mz, C.stone, 16); DB.cyl(1.0, 1.1, 0.3, mx, 0.3, mz, C.wallL, 16); DB.cyl(0.75, 0.8, 0.6, mx, 0.6, mz, C.brass, 16); K.solid(mx, mz, 2.4, 2.4, 1.2);
   { const cs = [C.R, C.G, C.B, C.Y, C.O, C.Wt], q = 0.36; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) GL.box(q * 0.94, q * 0.94, q * 0.94, mx + i * q, 1.9 + j * q, mz + k * q, cs[(i + j * 2 + k * 3 + 9) % 6], 0.6, 0, 0); }
   A.add(512, 64, plate('KHỐI RUBIK PHA LÊ · biểu tượng của trường', ink, '#f7efdc', 'bold 28px system-ui'), 2.2, mx - 1.42, 0.45, mz, -Math.PI / 2);
+  yield;
   // quầy lễ tân (gỗ + mặt đá) và ghế; biển tên toà trên vòm đông; đồng hồ trên cửa chính
   DB.box(4.2, 1.05, 0.9, -9, 0, 18.6, C.woodD); DB.box(4.4, 0.08, 1.1, -9, 1.05, 18.6, C.wallL); for (let i = 0; i < 4; i++) DB.box(0.9, 0.7, 0.04, -10.5 + i, 0.2, 18.13, C.wood); K.solid(-9, 18.6, 4.4, 1.1, 1.1);
   K.kit('furn_chair', -9, 19.6, 0.7, Math.PI); K.kit('furn_lamp', -10.6, 18.6, 0.5, 0, 1.1); K.kit('furn_book_set', -8, 18.6, 0.45, 0.4, 1.12);
@@ -85,6 +88,7 @@ export function buildSchoolHall(K, ctx, opt = {}) {
   for (const z of [5, 16]) K.kit('furn_cactus_pot', -0.6, z, 0.7, 0, GY);
   for (let i = 0; i < 6; i++) A.add(256, 192, poster(['#f7d38a', '#c9e7b9', '#9fd0e8', '#f2b6c6', '#fff3c4', '#d8f0c8'][i], ['Ngôi trường của em', 'Biển quê hương', 'Khối Rubik', 'Cây phượng', 'Bạn thân', 'Ước mơ'][i], 'Tranh học sinh lớp ' + (i + 1), ['🏫', '🌊', '🧊', '🌳', '🤝', '🚀'][i]), 1.3, x1 - 0.17, GY + 1.9, [-3, -0.5, 2, 12.5, 15, 17.5][i], -Math.PI / 2);
 
+  yield;
   // ===================== THƯ VIỆN 2 TẦNG =====================
   const L0 = LIB.z0, L1 = LIB.z1, lmx = (x0 + x1) / 2, lmz = (L0 + L1) / 2, RD = 3;   // RD: độ sâu vòng tầng lửng
   K.floor(x0, L0, x1, L1, 0, 'herringbone_parquet', 1.618);
@@ -109,6 +113,7 @@ export function buildSchoolHall(K, ctx, opt = {}) {
   K.box(x0, L0, x1, L0 + 0.8, 4.2); K.box(x0, L0, x0 + 0.8, L1, 4.2); K.box(x1 - 0.8, L0, x1, L1, 4.2);
   // thang trượt gỗ dựa kệ (trang trí)
   for (const [x, z, ry] of [[x0 + 0.9, lmz, Math.PI / 2], [x1 - 0.9, lmz - 4, -Math.PI / 2]]) DB.group(x, GY, z, ry, () => { for (const s of [-1, 1]) DB.box(0.07, 3.6, 0.07, s * 0.28, 0, 0.35, C.wood, 0, -0.12); for (let k = 0; k < 10; k++) DB.box(0.6, 0.04, 0.05, 0, 0.3 + k * 0.34, 0.33 - k * 0.04, C.wood); });
+  yield;
   // tầng trệt: 6 bàn đọc dài + đèn xanh, giá sách đứng giữa, quầy thủ thư, góc truyện tranh có thảm
   for (const [x, z] of [[-14.5, -20.5], [-10.5, -20.5], [-6.5, -20.5], [-14.5, -13.5], [-10.5, -13.5], [-6.5, -13.5]]) {
     K.kit('furn_table_long', x, z, 0.75, Math.PI / 2); K.solid(x, z, 1.5, 2.25, 0.75);
@@ -133,6 +138,7 @@ export function buildSchoolHall(K, ctx, opt = {}) {
   // tầng lửng: góc đọc ghế bành, bàn nhỏ
   for (const x of [-15, -7]) { K.kit('furn_armchair', x, L0 + 1.8, 0.55, Math.PI, GY); K.kit('furn_table_small', x + 1.1, L0 + 1.8, 0.6, 0, GY); K.kit('furn_lamp', x + 1.1, L0 + 1.8, 0.4, 0, GY + 0.62); }
 
+  yield;
   // ===================== NHÀ THI ĐẤU =====================
   const G0 = GYM.z0, G1 = GYM.z1, GH = GYM.H, gmz = (G0 + G1) / 2;
   K.floor(x0, G0, x1, G1, 0, 'wood_floor', 2.618);
@@ -148,6 +154,7 @@ export function buildSchoolHall(K, ctx, opt = {}) {
   for (const s of [-1, 1]) { const hz = s < 0 ? cz0 + 0.4 : cz1 - 0.4; K.kit('sport_hoop', ccx, hz, 1.1, s < 0 ? 0 : Math.PI); K.solid(ccx, hz, 1.6, 0.8, 3.4); DB.push(new THREE.RingGeometry(4.2, 4.27, 24, 1, s < 0 ? 0 : Math.PI, Math.PI).rotateX(-Math.PI / 2), C.Wt, ccx, ly + 0.008, hz); DB.box(3.6, 0.006, 4.6, ccx, ly - 0.002, hz - s * 2.3, SH('rubikB', 0.9)); }
   // khán đài 4 bậc dọc tường nam (bậc cao 0,382, sâu 0,618 · ghế màu Rubik)
   for (let i = 0; i < 4; i++) { const z = G1 - 0.9 - (3 - i) * 0.618 - 0.3, top = 0.382 * (i + 1); DB.box(18, top, 0.618, -10.5, 0, z, i % 2 ? C.stone : C.stoneL); K.deck(-19.5, z - 0.309, -1.5, z + 0.309, top); for (let k = 0; k < 24; k++) DB.box(0.46, 0.12, 0.4, -19.2 + k * 0.75, top, z - 0.04, [C.R, C.Y, C.B, C.G, C.O][(k + i) % 5]); }
+  yield;
   // tường leo núi (tây) — mấu bám màu, nệm xanh dưới chân
   for (let k = 0; k < 48; k++) { const z = G0 + 3 + (k * 7 % 13) * 0.62, y = 0.5 + (k * 5 % 11) * 0.62; DB.ball(0.12, x0 + 0.24, y, z, [C.R, C.Y, C.B, C.G, C.O][k % 5], 0.7, 1, 1.2); }
   DB.box(1.2, 0.3, 8.4, x0 + 0.9, 0, G0 + 6.7, C.B); A.add(256, 64, plate('🧗 TƯỜNG LEO · nhớ đội mũ', ink), 1.8, x0 + 0.17, 6.4 + 0.2, G0 + 6.7, Math.PI / 2);

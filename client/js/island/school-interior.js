@@ -130,7 +130,7 @@ export function createSchoolInterior(ctx) {
   let door = null; const doorOut = () => { if (door) return door; const S = ctx.school, r = S && S.ready && S.RS && S.RS.R && S.RS.R.office; if (!r || !r.dw) return null; return (door = to3(r.dw[0], r.dw[1])); };
 
   // ===================== DỰNG 1 TẦNG =====================
-  function buildFloor(f) {
+  function* buildFloor(f) {   // generator (yield giữa các phần): dựng sẵn dần qua nhiều khung khi tới gần cửa, hoặc chạy hết 1 lần (drain)
     const g = new THREE.Group(); g.name = 'school-interior-' + f; g.position.set(fx(f), fy(f), OZ); g.visible = false; scene.add(g);
     const WB = new Batch('si-wall' + f), FB = new Batch('si-floor' + f), DB = new Batch('si-deco' + f), A = makeAtlas(), kits = {};
     const kit = (n, x, z, s = 1, ry = 0, y = 0) => (kits[n] = kits[n] || []).push([x, y, z, s, ry]);
@@ -171,12 +171,12 @@ export function createSchoolInterior(ctx) {
       // biển tên phòng trên cửa, phía hành lang
       const zz = r.s === 'n' ? CZ0 + T / 2 + 0.02 : CZ1 - T / 2 - 0.02, ry = r.s === 'n' ? 0 : Math.PI;
       A.add(256, 64, plate(r.name, C.ink, '#f7efdc', 'bold 30px system-ui'), 1.6, r.dx, 2.5, zz, ry);
-      furnish(r);
+      furnish(r); yield;
     }
     // sàn để đi (decks): cả tầng trừ ô cầu thang; sảnh ngoài cửa chính (tầng 1)
     deck(0, 0, SX0, D); deck(SX1, 0, W, D); deck(SX0, 0, SX1, LA[0] - 0.2); deck(SX0, LB[1] + 0.2, SX1, D);
     let hall = null;
-    if (f === 0) { const K = roomKit(ctx, g, 'si-hall'); buildSchoolHall(K, ctx); hall = { K, ready: K.finish() }; A.add(256, 64, plate('⬅ Sảnh lớn · ra sân trường', '#2c6455'), 1.6, 0.13, 2.5, 7.3, Math.PI / 2); }
+    if (f === 0) { const K = roomKit(ctx, g, 'si-hall'); yield* buildSchoolHall(K, ctx); yield; hall = { K, ready: K.finish() }; yield; A.add(256, 64, plate('⬅ Sảnh lớn · ra sân trường', '#2c6455'), 1.6, 0.13, 2.5, 7.3, Math.PI / 2); }
     stairs(f, WB, FB, DB, A, kit, deck, box);
     // biển tầng trong hành lang
     A.add(512, 64, plate(FLOOR_NAME[f], '#2c6455', '#f7efdc', 'bold 34px system-ui'), 4.2, 6, 2.55, CZ0 + T / 2 + 0.02);
@@ -416,13 +416,21 @@ export function createSchoolInterior(ctx) {
 
   // ===================== VÀO / RA / ĐỔI TẦNG =====================
   // dựng TỪNG TẦNG khi cần (bước qua cửa: tầng 1; các tầng còn lại dựng sẵn lúc rảnh, mỗi tầng 1 lượt → không khựng khi lên thang)
+  const gens = [];   // generator đang dựng dở (dựng trước)
+  const drain = it => { let r; while (!(r = it.next()).done); return r.value; };
   function ensure(f) {
     if (floors[f]) return floors[f];
-    const t0 = performance.now(); floors[f] = buildFloor(f); built = true;
+    const t0 = performance.now(); floors[f] = drain(gens[f] || buildFloor(f)); gens[f] = null; built = true;
     console.info('[SI] dựng tầng', f + 1, Math.round(performance.now() - t0), 'ms'); return floors[f];
   }
   const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 600));
   function prebuild() { for (let f = 0; f < NF; f++) if (!floors[f]) { idle(() => { ensure(f); prebuild(); }); return; } }
+  // tới gần cửa (≤ 34 m): dựng tầng 1 (sảnh lớn, thư viện, nhà thi đấu) dần qua nhiều khung → bước vào không khựng
+  function preFloor0() {
+    if (floors[0] || gens[0] || !ctx.slice) return;
+    const it = gens[0] = buildFloor(0), t0 = performance.now();
+    ctx.slice(it).then(F => { if (!floors[0] && F) { floors[0] = F; gens[0] = null; built = true; console.info('[SI] dựng trước tầng 1', Math.round(performance.now() - t0), 'ms (chia khung)'); } }).catch(() => {});
+  }
   function show(f) { if (f >= 0) ensure(f); cur = f; floors.forEach((F, i) => { if (F) F.g.visible = i === f; }); ctx.indoor = f >= 0 ? { name: 'Toà học tập', floor: f } : null; }
   function enter() {
     ensure(0); const p = ctx.player; entry = doorOut();
@@ -449,8 +457,10 @@ export function createSchoolInterior(ctx) {
     const p = ctx.player.pos;
     if (staged) { U.uP.value.set(p.x, p.y + 1.0, p.z); U.uC.value.copy(ctx.camera.position); updateCrew(dt); return; }
     if (cur < 0) {   // ngoài trời: bước qua cửa Văn phòng (mặt bắc) → vào toà
-      const d = doorOut(); if (!d || ctx.player.vehicle) return;
+      const d = doorOut(); if (!d) return;
       const dxp = p.x - d[0], dzp = p.z - d[1];
+      if (!floors[0] && dxp * dxp + dzp * dzp < 34 * 34) preFloor0();
+      if (ctx.player.vehicle) return;
       if (Math.abs(dxp) < 1.2 && dzp > 0.1 && dzp < 1.6 && Math.abs(p.y - TOWN_Y) < 1.5) enter();
       else if (Math.abs(dxp) < 3 && dzp > -4 && dzp < 0.1) ctx.offer && ctx.offer('🏫 Vào Toà học tập (3 tầng)', enter, 1);
       return;
