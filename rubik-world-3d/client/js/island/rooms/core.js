@@ -65,7 +65,7 @@ export function createRooms(ctx) {
   const list = []; let cur = null, entry = null, near = null;
   const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 300));
 
-  function make(R) {
+  function* makeGen(R) {   // dựng theo từng bước (yield) → ctx.slice chia qua nhiều khung khi dựng sẵn
     const O = R.O, g = new THREE.Group(); g.name = 'room-' + R.id; g.position.set(O[0], O[1], O[2]); g.visible = false; scene.add(g);
     const B = new Batch(), WB = new Batch(), A = makeAtlas(R.atlas || 1024), kits = {}, boxes = [], decks = [], hots = [], ticks = [], dyn = [];
     const wx = x => O[0] + x, wz = z => O[2] + z;
@@ -114,7 +114,7 @@ export function createRooms(ctx) {
       // người trong phòng: đứng/ngồi tại (x, z), quay mặt ry; lại gần quay nhìn người chơi; E → nói lần lượt các câu trong lines
       npc(kind, h, look, x, z, ry, { name = 'Bác', lines = [], y = 0, anim = 'idle' } = {}) {
         if (GREY) return; const st = { hero: null, i: 0 };
-        loadHero(kind, h, look).then(H => { if (!H || !R.S || R.S.g !== g) return; H.npc = true; H.model.position.set(x, y, z); H.model.rotation.y = ry; g.add(H.model); H.anim.play(H.set[anim] || H.set.idle, 0); st.hero = H; }).catch(() => {});
+        loadHero(kind, h, look).then(H => { if (!H || !g.parent) return; H.npc = true; H.model.position.set(x, y, z); H.model.rotation.y = ry; g.add(H.model); H.anim.play(H.set[anim] || H.set.idle, 0); st.hero = H; }).catch(() => {});
         ticks.push((dt, lx, lz) => { const H = st.hero; if (!H) return; H.anim.update(dt); const d = Math.hypot(lx - x, lz - z); if (d < 6) { const want = Math.atan2(lx - x, lz - z), a = Math.atan2(Math.sin(want - H.model.rotation.y), Math.cos(want - H.model.rotation.y)); H.model.rotation.y += a * Math.min(1, dt * 3); } });
         if (lines.length) hots.push({ x, z, y, r: 2.4, label: `💬 Nói chuyện với ${name}`, pri: 9, fn: () => { ctx.toast && ctx.toast(`<b>${name}:</b> ${lines[st.i % lines.length]}`, 6500); st.i++; } });
         solid(x, z, 0.6, 0.6, 1.7);
@@ -123,7 +123,7 @@ export function createRooms(ctx) {
     // sàn + void (che trời/biển) mặc định
     deck(-1, -1, R.W + 1, R.D + 1, 0);
     if (R.floor !== false) B.box(0, R.W, -0.2, 0, 0, R.D, R.floor || '#b98a5a');
-    R.build(api);
+    R.build(api); yield;
     // cửa ra: khung cửa + biển "Lối ra" ở giữa tường trước (z = 0)
     const dx = R.exitX ?? R.W / 2;
     if (!R.noFrame) { B.box(dx - 1.1, dx - 0.95, 0, 2.75, -0.22, 0.12, '#5a3a22'); B.box(dx + 0.95, dx + 1.1, 0, 2.75, -0.22, 0.12, '#5a3a22'); B.box(dx - 1.1, dx + 1.1, 2.6, 2.8, -0.22, 0.12, '#5a3a22'); B.box(dx - 0.95, dx + 0.95, 0, 2.6, -0.2, -0.1, '#f6e7b5'); }
@@ -131,17 +131,18 @@ export function createRooms(ctx) {
     const vh = R.voidH || R.H + 13, vg = new THREE.Mesh(new THREE.BoxGeometry(R.W + 55, vh, R.D + 55), new THREE.MeshBasicMaterial({ color: R.void || '#2c2633', side: THREE.BackSide, fog: false }));
     vg.position.set(R.W / 2, vh / 2 - 2, R.D / 2); vg.name = 'room-void'; vg.userData.noCamOcc = true; g.add(vg);
     const out = (m, sh, occ) => { if (!m) return; m.castShadow = sh; m.receiveShadow = true; m.userData.noCamOcc = occ; g.add(m); return m; };
-    out(new THREE.Mesh(WB.build(), wallMat), true, true).name = 'room-walls';
-    out(new THREE.Mesh(B.build(), vmat), true, true).name = 'room-body';
-    out(A.mesh(), false, true);
+    out(new THREE.Mesh(WB.build(), wallMat), true, true).name = 'room-walls'; yield;
+    out(new THREE.Mesh(B.build(), vmat), true, true).name = 'room-body'; yield;
+    out(A.mesh(), false, true); yield;
     const ready = Promise.all(Object.entries(kits).map(([n, l]) => placeKit(g, n, l, { shadow: false }).then(ms => ms.forEach(m => { m.userData.noCamOcc = true; m.receiveShadow = true; })))).catch(e => console.warn('rooms kit', e));
     return { g, boxes, decks, hots, ticks, ready, dyn };
   }
-  function unmake(R) {
-    const S = R.S; if (!S) return; R.S = null;
+  const make = R => { const it = makeGen(R); let r; while (!(r = it.next()).done); return r.value; };
+  function unmake(R) { const S = R.S; if (!S) return; R.S = null; dropS(S); R.dispose && R.dispose(); }
+  function dropS(S) {
     for (const b of S.boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); }
     for (const d of S.decks) { const i = ctx.decks.indexOf(d); if (i >= 0) ctx.decks.splice(i, 1); }
-    scene.remove(S.g); freeAll(S.g); R.dispose && R.dispose();
+    scene.remove(S.g); freeAll(S.g);
   }
 
   function enter(R) {
@@ -182,7 +183,7 @@ export function createRooms(ctx) {
     for (const R of list) {
       const d = R.door; if (!d || (R.active && !R.active())) continue;
       const dx = p.x - d.x, dz = p.z - d.z, d2 = dx * dx + dz * dz;
-      if (d2 < 441) { R.idle = 0; if (!R.S && !R._pend) { R._pend = true; idle(() => { R._pend = false; if (!R.S) { const t0 = performance.now(); R.S = make(R); console.info('[rooms] dựng trước', R.id, Math.round(performance.now() - t0), 'ms'); } }); } }   // lại gần cửa < 21 m: dựng sẵn lúc rảnh → bước vào không khựng
+      if (d2 < 441) { R.idle = 0; if (!R.S && !R._pend) { R._pend = true; const t0 = performance.now(); (ctx.slice ? ctx.slice(makeGen(R)) : new Promise(res => idle(() => res(make(R))))).then(S => { R._pend = false; if (R.S) dropS(S); else { R.S = S; console.info('[rooms] dựng trước', R.id, Math.round(performance.now() - t0), 'ms (chia khung)'); } }); } }   // lại gần cửa < 21 m: dựng sẵn lúc rảnh → bước vào không khựng
       if (d2 > 25 || Math.abs(p.y - d.y) > 2.2) continue;
       const ox = Math.sin(d.ry), oz = Math.cos(d.ry), fwd = dx * ox + dz * oz, side = Math.abs(-dx * oz + dz * ox);   // fwd > 0: đã bước qua ngưỡng
       if (side < 1.4 && fwd > -3.4 && fwd < 1.2) { const s = Math.abs(fwd) + side; if (s < best) { best = s; near = R; R._fwd = fwd; } }

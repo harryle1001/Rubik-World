@@ -61,13 +61,16 @@ export function vnFrame(B, xs, zs, y0, h, { r = 0.22, beam = VN.woodL } = {}) {
   for (const x of xs) B.box(x - 0.14, x + 0.14, y0 + h - 0.05, y0 + h + 0.25, zs[0] - 0.3, zs[zs.length - 1] + 0.3, beam);
 }
 
-/** sân gạch Bát Tràng: ô 0,618 m (1/φ) hai sắc đỏ gạch, mạch vữa vàng nhạt */
+/** sân gạch Bát Tràng: ô 0,618 m (1/φ) hai sắc đỏ gạch, mạch vữa vàng nhạt — mỗi viên chỉ là 1 mặt trên (2 tam giác) gộp 1 lưới */
 export function brickYard(B, x0, x1, z0, z1, y, { a = VN.brick, b = VN.brick2, grout = '#d9c49a', step = 1 / PHI } = {}) {
   B.box(x0, x1, y - 0.06, y, z0, z1, grout);
-  for (let x = x0; x < x1 - 0.05; x += step) for (let z = z0; z < z1 - 0.05; z += step) {
-    const i = Math.round((x - x0) / step), j = Math.round((z - z0) / step);
-    B.box(x + 0.03, Math.min(x1, x + step) - 0.03, y, y + 0.025, z + 0.03, Math.min(z1, z + step) - 0.03, (i + j) % 2 ? a : b);
+  const P = [], C = [], ca = new THREE.Color(a), cb = new THREE.Color(b), yy = y + 0.012;
+  for (let x = x0, i = 0; x < x1 - 0.05; x += step, i++) for (let z = z0, j = 0; z < z1 - 0.05; z += step, j++) {
+    const u0 = x + 0.03, u1 = Math.min(x1, x + step) - 0.03, w0 = z + 0.03, w1 = Math.min(z1, z + step) - 0.03, c = (i + j) % 2 ? ca : cb;
+    P.push(u0, yy, w0, u0, yy, w1, u1, yy, w1, u0, yy, w0, u1, yy, w1, u1, yy, w0); for (let k = 0; k < 6; k++) C.push(c.r, c.g, c.b);
   }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  B.list.push(g);   // (thêm thẳng: giữ màu từng viên, Batch.add sẽ tô 1 màu)
 }
 
 /** lan can con tiện (chấn song gỗ) dọc trục x hoặc z */
