@@ -323,6 +323,11 @@ namespace PhaoHam
             tauLac = tau; lacManh = LaMega ? 11f : 4.236f; hetLac = Time.time + 1.618f;
             if (toi) SinhVat.Rung(LaMega ? 0.618f : 0.26f, 1.0f);
             string ten = tenTau.ToString();
+            if (dmg < 1)
+            {
+                SinhVat.Bao(toi ? $"{D.ten} đớp hụt tàu bạn!" : $"{D.ten} đớp hụt {ten}!", Loai, 1, dau, toi);
+                return;
+            }
             SinhVat.Bao(LaMega ? (toi ? $"MEGALODON cắn tàu bạn! −{dmg:F0} máu" : $"MEGALODON cắn {ten}! −{dmg:F0}")
                                : (toi ? $"Cá mập cắn tàu bạn! −{dmg:F0} máu" : $"Cá mập cắn {ten}! −{dmg:F0}"),
                         Loai, (byte)(LaMega ? 2 : 1), dau, toi);

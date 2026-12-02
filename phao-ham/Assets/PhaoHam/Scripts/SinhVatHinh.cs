@@ -155,6 +155,8 @@ namespace PhaoHam
             public Mesh TaoMesh(string ten)
             {
                 var m = new Mesh { name = ten };
+                // màu khai báo sRGB → tuyến tính (dự án Linear), khớp vertex color trong FBX của sinhvat.py
+                if (QualitySettings.activeColorSpace == ColorSpace.Linear) for (int i = 0; i < c.Count; i++) c[i] = c[i].linear;
                 m.SetVertices(v); m.SetColors(c); m.SetTriangles(tri, 0);
                 m.RecalculateNormals(); m.RecalculateBounds();
                 // khung bao nới rộng: thân uốn trong shader không bị cắt khi ra rìa màn hình

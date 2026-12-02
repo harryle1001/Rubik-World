@@ -17,6 +17,7 @@ Unity.exe -batchmode -quit -projectPath <thư mục> -buildTarget Android -execu
 ## Tham số dòng lệnh (thử tự động)
 `-autohost` `-autojoin <ip>` `-server` (dùng với `-batchmode -nographics`) `-bots N` `-demnguoc s` `-thoigiantran s`
 `-lop 0|1|2` `-mokhoa` `-tulai` `-dienthoai` `-camung` `-chup file.png -chupsau s` `-thoatsau s`
+Sinh vật biển: `-megalodon [giây]` (ép megalodon xuất hiện, mặc định giây 26 của trận) `-camap` (ép cá mập cắn tàu cháy/dưới 61,8% máu) `-khongsinhvat` (tắt cảnh vật)
 
 ## Mã nguồn chính (`Assets/PhaoHam/Scripts`)
 Core (thông số φ, nâng cấp, hồ sơ, đạn đạo) · Mang (mạng) · TranDau (luật trận) · ShipNet (tàu) · NaoBot · QuanLyDan ·
