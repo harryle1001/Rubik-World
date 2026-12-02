@@ -28,7 +28,8 @@ export function createCollide(ctx) {
     if (key !== clipKey) return;
     if (key !== lastKey) { lastKey = key; lastCh = chunks.get(key); } const ch = lastCh; if (!ch) return;
     const a = ch.a, i = (((cj & 63) << 6) | (ci & 63)) << 2;
-    let lo = Math.floor(y0 * Q), hi = Math.ceil(y1 * Q); lo = lo < -32000 ? -32000 : lo > 32000 ? 32000 : lo; hi = hi < -32000 ? -32000 : hi > 32000 ? 32000 : hi;
+    let lo = Math.floor((y0 - ch.y0) * Q), hi = Math.ceil((y1 - ch.y0) * Q);   // độ cao TƯƠNG ĐỐI gốc chunk (Int16 1/32 m chỉ ±1000 m — nội thất Học viện ở ~1600 m)
+    lo = lo < -32000 ? -32000 : lo > 32000 ? 32000 : lo; hi = hi < -32000 ? -32000 : hi > 32000 ? 32000 : hi;
     if (a[i] > a[i + 1]) { a[i] = lo; a[i + 1] = hi; ch.n++; return; }
     if (lo <= a[i + 1] + GAP && hi >= a[i] - GAP) { if (lo < a[i]) a[i] = lo; if (hi > a[i + 1]) a[i + 1] = hi; return; }
     if (a[i + 2] > a[i + 3]) { a[i + 2] = lo; a[i + 3] = hi; return; }
@@ -168,7 +169,7 @@ export function createCollide(ctx) {
   function plan() {
     const P = ctx.player && ctx.player.pos; if (!P) return;
     for (const [key, ch] of chunks) { const i = Math.floor(key / 65536) - 32768, j = key % 65536 - 32768; if (Math.hypot((i + 0.5) * CM - P.x, (j + 0.5) * CM - P.z) > DROP) { chunks.delete(key); dirty.delete(key); if (ch === lastCh) { lastKey = -1; lastCh = null; } } }
-    for (const [key, ch] of chunks) if (ch.ov && Math.abs(P.y * Q - ch.ry) > 6 * Q) dirty.add(key);   // chunk đầy 3 dải: người lên/xuống > 6 m → dựng lại theo độ cao mới
+    for (const [key, ch] of chunks) if ((ch.ov && Math.abs((P.y - ch.y0) * Q - ch.ry) > 6 * Q) || Math.abs(P.y - ch.y0) > 600) dirty.add(key);   // chunk đầy 3 dải: người lên/xuống > 6 m → dựng lại theo độ cao mới
     want.length = 0; const r = Math.ceil(BUILD / CM), pi = Math.floor(P.x / CM), pj = Math.floor(P.z / CM);
     for (let i = pi - r; i <= pi + r; i++) for (let j = pj - r; j <= pj + r; j++) {
       const key = ck(i, j), d = Math.hypot(Math.max(0, Math.abs((i + 0.5) * CM - P.x) - CM / 2), Math.max(0, Math.abs((j + 0.5) * CM - P.z) - CM / 2));
@@ -177,7 +178,7 @@ export function createCollide(ctx) {
     want.sort((a, b) => a - b);
   }
   let bjob = null; const pending = [];
-  function newChunk(key) { const a = new Int16Array(CN * CN * 4); for (let i = 0; i < a.length; i += 2) { a[i] = EMPTY_LO; a[i + 1] = EMPTY_HI; } const ch = { a, n: 0, ov: false, ry: ((ctx.player && ctx.player.pos.y) || 0) * Q }; chunks.set(key, ch); if (key === lastKey) lastCh = ch; return ch; }
+  function newChunk(key) { const a = new Int16Array(CN * CN * 4); for (let i = 0; i < a.length; i += 2) { a[i] = EMPTY_LO; a[i + 1] = EMPTY_HI; } const y0 = Math.round((ctx.player && ctx.player.pos.y) || 0), ch = { a, n: 0, ov: false, y0, ry: (((ctx.player && ctx.player.pos.y) || 0) - y0) * Q }; chunks.set(key, ch); if (key === lastKey) lastCh = ch; return ch; }
   function work(budget) {
     const until = performance.now() + budget;
     while (performance.now() < until) {
@@ -199,10 +200,12 @@ export function createCollide(ctx) {
     }
   }
   // ---------- tra cứu ----------
-  const cellAt = (ci, cj) => { const ch = chunks.get(ck(ci >> 6, cj >> 6)); return ch && ch.n ? ch.a : null; };
+  let CB = 0;   // gốc độ cao của chunk vừa tra (cellAt) — cellBlocks/camClear trừ đi
+  const cellAt = (ci, cj) => { const ch = chunks.get(ck(ci >> 6, cj >> 6)); if (!ch || !ch.n) return null; CB = ch.y0; return ch.a; };
   const idx = (ci, cj) => (((cj & 63) << 6) | (ci & 63)) << 2;
   // ô (ci, cj) có chặn thân người đứng ở chân y, nền đích g không? (vật thấp ≤ LOW trên nền: bước qua; đáy cao hơn đầu: đi dưới)
   function cellBlocks(a, i, y, g) {
+    y -= CB; g -= CB;
     const base = (y > g ? y : g) * Q + LOW * Q, head = (y + HEAD) * Q, thin = LOW * Q, top = base + LOW * Q;   // tấm mỏng (lát lối, gờ, bậc ≤ 0,3 m dày) cao hơn chân ≤ 0,6 m → bước qua
     return (a[i] <= a[i + 1] && a[i + 1] > base && a[i] < head && !(a[i + 1] - a[i] <= thin && a[i + 1] <= top)) || (a[i + 2] <= a[i + 3] && a[i + 3] > base && a[i + 2] < head && !(a[i + 3] - a[i + 2] <= thin && a[i + 3] <= top));
   }
@@ -236,7 +239,7 @@ export function createCollide(ctx) {
   function camClear(px, py, pz, dx, dy, dz, dist) {
     for (let t = 0.75; t < dist; t += CS * 0.75) {
       const x = px + dx * t, y = py + dy * t, z = pz + dz * t, ci = Math.floor(x / CS), cj = Math.floor(z / CS), a = cellAt(ci, cj); if (!a) continue;
-      const i = idx(ci, cj), yq = y * Q, lim = (py + 0.5) * Q, m = 0.2 * Q;
+      const i = idx(ci, cj), yq = (y - CB) * Q, lim = (py + 0.5 - CB) * Q, m = 0.2 * Q;
       if ((a[i] <= a[i + 1] && a[i] < lim && yq > a[i] - m && yq < a[i + 1] + m) || (a[i + 2] <= a[i + 3] && a[i + 2] < lim && yq > a[i + 2] - m && yq < a[i + 3] + m)) return Math.max(0.5, t - 0.35);
     }
     return dist;

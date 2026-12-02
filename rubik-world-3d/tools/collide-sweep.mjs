@@ -100,11 +100,13 @@ const wait = gs => B(gs => new Promise(r => { const g0 = __sw.gt, w0 = performan
 const spots = [];
 if (ONLY !== 'interior') {
   const land = await B(() => { const c = __island, T = __sw, out = []; for (let x = -610; x <= 610; x += 34) for (let z = -610; z <= 610; z += 34) { const g = c.terrain.heightAt(x, z); if (g > 0.6) out.push([x, z, +g.toFixed(1), T.zone(x, z)]); } return out; });
-  // rải đều: điểm xa nhất so với các điểm đã chọn (bắt đầu từ thị trấn)
-  const pick = [land.reduce((b, p) => Math.hypot(p[0], p[1]) < Math.hypot(b[0], b[1]) ? p : b)];
-  while (pick.length < Math.min(SPOTS, land.length)) { let best = null, bd = -1; for (const p of land) { const d = Math.min(...pick.map(q => Math.hypot(p[0] - q[0], p[1] - q[1]))); if (d > bd) { bd = d; best = p; } } pick.push(best); }
+  // cạnh toà nhà/tường (ctx.boxes): đứng cách mép 2,6 m — rải đều; xen kẽ với điểm lưới đất liền (rải đều). Điểm trống (không có vật trong 16 m) không tính.
+  const bx = await B(() => (__island.boxes || []).filter(b => b.top - __sw.sup((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2) > 1.5 && b.top < 900).map(b => [+(b.x1 + 2.6).toFixed(1), +((b.z0 + b.z1) / 2).toFixed(1), 0, __sw.zone(b.x1 + 2.6, (b.z0 + b.z1) / 2)]));
+  const fps = (L, start) => { const out = [start], dm = L.map(p => Math.hypot(p[0] - start[0], p[1] - start[1])); while (out.length < L.length) { let bi = 0; for (let i = 1; i < L.length; i++) if (dm[i] > dm[bi]) bi = i; if (dm[bi] <= 0) break; const q = L[bi]; out.push(q); for (let i = 0; i < L.length; i++) dm[i] = Math.min(dm[i], Math.hypot(L[i][0] - q[0], L[i][1] - q[1])); } return out; };
+  const pl = land.length ? fps(land, land.reduce((b, p) => Math.hypot(p[0], p[1]) < Math.hypot(b[0], b[1]) ? p : b)) : [], pb = bx.length ? fps(bx, bx[0]) : [];
+  const pick = []; for (let i = 0; i < Math.max(pl.length, pb.length); i++) { if (pb[i]) pick.push(pb[i]); if (pl[i]) pick.push(pl[i]); }
   for (const p of pick) spots.push({ kind: 'outdoor', name: p[3] || `(${p[0]}, ${p[1]})`, x: p[0], z: p[1] });
-  log('đất liền:', land.length, 'điểm lưới 34 m → chọn', pick.length);
+  log('đất liền:', land.length, 'điểm lưới 34 m ·', bx.length, 'điểm cạnh toà nhà');
 }
 if (ONLY !== 'outdoor') {
   for (const k of [-1, 0, 1, 2, 3]) spots.push({ kind: 'interior', name: `Học viện tầng ${k}`, academy: k });
@@ -131,7 +133,9 @@ const goSpot = s => B(async s => {
 const res = { spots: [], pens: [], deeps: [], doors: [] }; let shots = 0;
 const shot = async name => { if (shots >= MAXSHOT) return null; await lowRes(false); await page.waitForTimeout(700); const f = `${OUT}/${String(++shots).padStart(2, '0')}-${name.replace(/[^a-z0-9à-ỹ]+/gi, '-').slice(0, 40)}${sfx}.png`; await page.screenshot({ path: f }); await lowRes(true); return f.split('/').pop(); };
 
+let tested = 0;
 for (const s of spots) {
+  if (s.kind === 'outdoor' && tested >= SPOTS) continue;
   const at = await goSpot(s).catch(e => ({ err: String(e) }));
   if (!at || at.err) { res.spots.push({ ...s, skip: at ? at.err : 'không vào được' }); log('bỏ', s.name, at && at.err); continue; }
   const n = await B(([x, z]) => __sw.setArea(x, z), [at.x, at.z]);
@@ -142,7 +146,7 @@ for (const s of spots) {
     out.sort((a, b) => a.d - b.d); const pick = []; for (const q of out) if (pick.every(p => Math.abs(Math.atan2(Math.sin(p.a - q.a), Math.cos(p.a - q.a))) > 0.7)) pick.push(q);
     return { sx, sz, sy, targets: pick.slice(0, 3) }; }, at);
   const S = { name: s.name, kind: s.kind, zone: at.zone, at: [+at.x.toFixed(1), +at.z.toFixed(1), +at.y.toFixed(1)], cands: n, dashes: 0, pen: 0, deep: 0 };
-  if (!plan || !plan.targets.length) { S.skip = plan ? 'không có vật trong 16 m' : 'không có chỗ đứng trống'; res.spots.push(S); log('bỏ', s.name, S.skip); continue; }
+  if (!plan || !plan.targets.length) { S.skip = plan ? 'không có vật trong 16 m' : 'không có chỗ đứng trống'; if (s.kind !== 'outdoor') { res.spots.push(S); log('bỏ', s.name, S.skip); } continue; }
   for (const mode of MODES) for (const tg of plan.targets) for (const slant of [0, 0.61]) {
     const r = await B(async ([p, tg, slant, mode]) => { const c = __island, P = c.player, T = __sw;
       T.off(); P.teleport(p.sx, p.sz, p.sy); await new Promise(r => setTimeout(r, 150)); const got = T.mode(mode); if (mode !== 'run' && got === 'foot') return { skip: 'không lên được ' + mode };
@@ -157,7 +161,7 @@ for (const s of spots) {
     if (r.pen) { S.pen++; const e = { spot: s.name, zone: at.zone, mode, slant, target: tg.hit.name, ...r.pen, path: r.path }; e.shot = await shot(`xuyen-${mode}-${e.name}`); res.pens.push(e); log('  ✗ XUYÊN', mode, slant ? 'chéo' : 'thẳng', e.name, '/', e.par, e.from.map(v => +v.toFixed(2)), '→', e.to.map(v => +v.toFixed(2)), 'v=' + e.v.toFixed(1)); }
     else if (r.deep) { S.deep++; res.deeps.push({ spot: s.name, zone: at.zone, mode, slant, ...r.deep }); log('  ~ lấn', mode, r.deep.name, r.deep.at.map(v => +v.toFixed(2))); }
   }
-  await B(() => __sw.off());
+  await B(() => __sw.off()); if (s.kind === 'outdoor') tested++;
   res.spots.push(S); log(S.name, '|', S.zone, '| vật', n, '| lao', S.dashes, '| xuyên', S.pen, '| lấn', S.deep);
 }
 

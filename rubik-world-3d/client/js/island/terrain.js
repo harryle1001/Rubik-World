@@ -224,6 +224,25 @@ export function createTerrain(scene) {
   const NAT = { add: (k, l) => addNature(k, l), skip: null, relayout: () => { for (const S of lodSets) S.relayout(S.last); } };
   const pick = a => a[Math.floor(rand() * a.length)];
   const view = { x: 0, z: 0, dx: 0, dz: -1, cos: -2, yaw: 0, on: false };   // hình nón nhìn (mặt phẳng XZ), cos < -1 → tắt lọc
+  // vòng va chạm thân cây/đá ĐO TỪ MODEL (bán kính lớn nhất trong dải 0,3–1,4 m trên gốc, theo tỷ lệ từng cây) — cho MỌI cây/đá/gốc/khúc gỗ,
+  // kể cả cây do khu khác thêm (nature.add); vòng cũ (plant colR) nhỏ hơn thì nới ra. Bụi, hoa, cỏ: không.
+  const colAt = new Map(); let colN = 0;
+  const colKey = (x, z) => Math.round(x * 2) * 100003 + Math.round(z * 2);
+  function trunkCols(set, def, kind) {
+    if (!/tree|pine|palm|rock/.test(def.type) && !/stump|log/.test(kind)) return;
+    if (!set.prof) { const p = set.geo.attributes.position; set.geo.computeBoundingBox(); const y0 = set.geo.boundingBox.min.y, y1 = set.geo.boundingBox.max.y, NB = 32, pr = new Float32Array(NB);
+      for (let i = 0; i < p.count; i++) { const b = Math.min(NB - 1, Math.floor((p.getY(i) - y0) / (y1 - y0 + 1e-6) * NB)), r = Math.hypot(p.getX(i), p.getZ(i)); if (r > pr[b]) pr[b] = r; }
+      set.prof = { y0, y1, NB, pr }; set.colDone = 0; }
+    for (; colN < colliders.length; colN++) { const c = colliders[colN]; colAt.set(colKey(c.x, c.z), c); }
+    const P = set.prof, h = P.y1 - P.y0;
+    for (; set.colDone < items.length; set.colDone++) {
+      const e = items[set.colDone].m.elements, sc = Math.hypot(e[0], e[1], e[2]), x = e[12], z = e[14];
+      let r = 0; for (let b = 0; b < P.NB; b++) { const yb = (P.y0 + (b + 0.5) / P.NB * h) * sc; if (yb > 0.3 - h * sc / P.NB && yb < 1.4) r = Math.max(r, P.pr[b] * sc); }
+      r = Math.min(r * 0.92, def.type === 'rock' || /log/.test(kind) ? 2.6 : 1.2); if (r < 0.08) continue;
+      let c = null; for (let dx = -1; dx <= 1 && !c; dx++) for (let dz = -1; dz <= 1 && !c; dz++) c = colAt.get(colKey(x + dx * 0.5, z + dz * 0.5)) || null;
+      if (c && Math.hypot(c.x - x, c.z - z) < 0.5) { if (c.r < r) c.r = r; } else { const n = { x, z, r }; colliders.push(n); colAt.set(colKey(x, z), n); colN = colliders.length; }
+    }
+  }
   function kitSet(kind, items = []) {
     const def = NATURE[kind], mat = natureMat(def.wind || 0, def.push || 0);
     const lodOK = def.far && def.type !== 'rock';   // cây: tầng thứ 3 > 89 m dùng khối giản lược (lowGeo)
@@ -231,6 +250,7 @@ export function createTerrain(scene) {
     const mk = (geo, shadow, mt = mat) => { const m = new THREE.InstancedMesh(geo, mt, set.cap); m.castShadow = shadow; m.receiveShadow = true; m.name = 'nature-' + kind; scene.add(m); return m; };
     set.build = () => {
       if (!set.geo || !items.length) return;
+      trunkCols(set, def, kind);
       if (set.cap >= items.length) return set.relayout(set.last);
       for (const m of [set.near, set.far, set.lod]) if (m) { scene.remove(m); m.dispose(); }
       set.cap = Math.ceil(items.length * 1.1); set.near = mk(set.geo, !!def.shadow); set.far = def.far ? mk(set.lodGeo || set.geo, false) : null;
