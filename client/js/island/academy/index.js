@@ -29,6 +29,9 @@ import { create as createBuild } from './build.js';           // Đồng Pha Lê
 import { createWear } from './wear.js';                        // đồ mua ở Phố Phép Thuật: áo choàng, mũ, chổi, thú cưng
 import { L as CL } from './castle.js';
 import { createInterior } from './interior/index.js';   // nội thất 7 tầng (không gian phép trên cao)
+import { createInteriorV3 } from './interior/v3.js';
+import { createShopRooms } from './shop-rooms.js';
+import { createFacade } from './facade.js';             // v3: trụ chống + tháp nhọn + gờ đá mặt tường ngoài       // v3: cửa hiệu Phố Phép Thuật vào được (phòng đầy hàng)     // v3: nến bay Nhà Ăn, cú Phòng Thư Cú, bục bài giảng 7 phòng học (learn.js)
 import { createForest } from './forest.js';                // rừng phép thuật (thuỳ tây)
 import { createLake } from './forest-lake.js';             // hồ trong rừng
 import { createLife } from './forest-life.js';             // sinh vật phép thuật
@@ -50,7 +53,7 @@ import { createPhoLife } from './pho-life.js';            // v4: khách dạo ph
 import { createHallMagic } from './hall-magic.js';        // v4: Đại sảnh phép cao 210 m, kính màu, nắng màu
 
 const LOAD = 351, UNLOAD = 610, PIER_Y = 1.6;
-const CLASS_AT = [['class0', 'cls-light'], ['class1', 'cls-shape'], ['class1b', 'cls-creature'], ['potion', 'cls-brew']];   // điểm neo lớp (interior/plan.js) → lớp phép thuật (classes/index.js)
+const CLASS_AT = [['class0', 'cls-light'], ['class1', 'cls-shape'], ['class1b', 'cls-creature'], ['potion', 'cls-brew'], ['herbcls', 'cls-herb'], ['astrocls', 'cls-astro']];   // điểm neo lớp (interior/plan.js) → lớp phép thuật (classes/index.js)
 
 export function createAcademy(ctx) {
   const { terrain, scene, player } = ctx;
@@ -118,6 +121,7 @@ export function createAcademy(ctx) {
   const wear = ctx.wear = createWear(ctx);
   const spells = createSpells(ctx, magic, { toWorld, L: CL, Y: BASE }), content = createContent(ctx, magic, { toWorld, L: CL, Y: BASE });
   const extras = [createPaintings, createCreatures, createTree, createHouses, createCommons, createClasses, createWonders, createAlley, createVillage, createPitch, createBuild].map(f => f(ctx, magic, { toWorld, toLocal, L: CL, Y: BASE }));   // mỗi mô-đun 1 file riêng
+  extras.push(createFacade(ctx, { Y: BASE }));
   const shop = pw(pr0 - 5, -7), shopY = base(shop[0], shop[1]);
   {
     const b = new Batch(), wood = '#a8744a', woodD = '#6e4a30';
@@ -141,6 +145,7 @@ export function createAcademy(ctx) {
     gate: [CL.box.u1 - CL.T - 0.05, -14, BASE, -1, 0], balcony: [A0.u + A0.r2 + 0.05, A0.v, BASE + A0.h1, 1, 0],
   };
   const interior = createInterior(ctx, { OX: C[0] - 44.5, OZ: C[1] - 27.5, exitTo: id => { const d = DOORS[id]; if (!d) return null; const [x, z] = toWorld(d[0] + d[3] * 2.4, d[1] + d[4] * 2.4); return [x, z, d[2], face(d[3], d[4]) + Math.PI]; } });
+  const interiorV3 = createInteriorV3(ctx, interior), shopRooms = createShopRooms(ctx);
   const guide = createGuide(ctx, { toWorld, Y: BASE, interior }), ext = createExterior(ctx, { Y: BASE, toLocal }), broom = ctx.broomPitch = createBroom(ctx, magic, { Y: BASE, toWorld, toLocal }), life = ctx.academyLife = createAcademyLife(ctx, magic, { Y: BASE, toWorld, toLocal, interior, L: CL });
   const north = ctx.academyNorth = createNorth(ctx, magic, { Y: BASE, toWorld, toLocal }), v3 = [north, createStairs(ctx, { Y: BASE, toWorld, toLocal }), createPractice(ctx, magic, { Y: BASE, toWorld, toLocal }), createPho2(ctx, magic, { Y: BASE, toWorld, toLocal }), createTrials(ctx, magic, { Y: BASE, toWorld }), createSeats(ctx, magic, { Y: BASE, toWorld, toLocal, interior, L: CL }), createPhoLife(ctx, { Y: BASE, toWorld }), createHallMagic(ctx, { Y: BASE, toWorld, toLocal, L: CL, getCastle: () => isle && isle.castle })];   // mô-đun mở rộng v3: build / unbuild / update
   let doorG = null;
@@ -187,7 +192,7 @@ export function createAcademy(ctx) {
     life.update(dt, performance.now() / 1000);
     forest.update(dt, performance.now() / 1000);
     dragons.update(dt, performance.now() / 1000); flyers.update(dt);
-    magic.update(dt); wear.update(dt); spells.update(dt); content.update(dt, performance.now() / 1000); interior.update(dt); guide.update();
+    magic.update(dt); wear.update(dt); spells.update(dt); content.update(dt, performance.now() / 1000); interior.update(dt); interiorV3.update(dt); shopRooms.update(dt); guide.update();
     if (ferry.riding || player.vehicle) return;
     const pp = player.pos;
     if (Math.hypot(pp.x - shop[0], pp.z - shop[1]) < 4.2) ctx.offer(magic.hasWand ? '🪄 Đổi đũa phép' : '🪄 Chọn đũa phép (miễn phí)', () => magic.chooseWand(!magic.hasWand), 9);
