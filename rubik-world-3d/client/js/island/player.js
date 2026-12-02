@@ -51,7 +51,7 @@ export function createPlayer(ctx) {
   const el = renderer.domElement, joy = document.getElementById('joy'), knob = document.getElementById('knob');
   let jid = null, jx = 0, jy = 0; const drags = new Map();
   // nhả joystick + xoay camera: gọi khi mất ngón tay (huỷ chạm, mất capture, đổi tab/app, không còn ngón nào trên màn hình)
-  const joyReset = () => { jid = null; input.x = input.z = 0; input.run = false; joy.style.opacity = 0; knob.style.transform = ''; };
+  const joyReset = () => { jid = null; input.x = input.z = 0; input.raw = null; input.run = false; joy.style.opacity = 0; knob.style.transform = ''; };
   const allUp = () => { joyReset(); drags.clear(); keys.clear(); };
   el.addEventListener('pointerdown', e => {
     // ngón đầu tiên chạm (isPrimary = không còn ngón nào khác) mà joystick vẫn giữ id cũ → id cũ đã mất pointerup (iOS/thông báo hệ thống) → nhả
@@ -61,14 +61,19 @@ export function createPlayer(ctx) {
     drags.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp }); cam.yawV = cam.pitchV = 0;
   });
   el.addEventListener('pointermove', e => {
-    if (e.pointerId === jid) { let dx = e.clientX - jx, dy = e.clientY - jy; const L = Math.hypot(dx, dy), R = 50; if (L > R) { dx *= R / L; dy *= R / L; } knob.style.transform = `translate(${dx}px,${dy}px)`; input.x = dx / R; input.z = dy / R; return; }
+    if (e.pointerId === jid) { let dx = e.clientX - jx, dy = e.clientY - jy; const L = Math.hypot(dx, dy), R = 50, DZ = 0.12;
+      if (L > R * 1.3) { const k = (L - R * 1.3) / L; jx += dx * k; jy += dy * k; dx -= dx * k; dy -= dy * k; joy.style.left = jx + 'px'; joy.style.top = jy + 'px'; }   // gốc trôi theo ngón
+      const Lc = Math.min(Math.hypot(dx, dy), R); if (Lc > 0) { dx *= Lc / Math.hypot(dx, dy); dy *= Lc / Math.hypot(dx, dy); }
+      knob.style.transform = `translate(${dx}px,${dy}px)`;
+      const m = Lc / R, g = m < DZ ? 0 : (m - DZ) / (1 - DZ), u = g * (0.4 + 0.6 * g) / (m || 1);   // vùng chết 12 % (ngón rung không đi), đường cong: dễ đi chậm, cuối vòng = chạy
+      input.x = dx / R * u; input.z = dy / R * u; input.raw = m; return; }
     const d = drags.get(e.pointerId); if (!d) return;
     const dy = -(e.clientX - d.x) * 0.006, dp = (e.clientY - d.y) * 0.004, ms = Math.max(8, e.timeStamp - d.t);
     cam.yaw += dy; cam.pitch = clamp(cam.pitch + dp, 0.05, 1.2); d.x = e.clientX; d.y = e.clientY; d.t = e.timeStamp; cam.drag = performance.now();
     d.vy = (d.vy || 0) * 0.5 + dy / ms * 500; d.vp = (d.vp || 0) * 0.5 + dp / ms * 500; // vận tốc kéo (rad/s), làm mượt
   });
   const up = e => {
-    if (e.pointerId === jid) { jid = null; input.x = input.z = 0; joy.style.opacity = 0; knob.style.transform = ''; }
+    if (e.pointerId === jid) { jid = null; input.x = input.z = 0; input.raw = null; joy.style.opacity = 0; knob.style.transform = ''; }
     const d = drags.get(e.pointerId); if (d && e.timeStamp - d.t < 80) { cam.yawV = clamp(d.vy || 0, -6, 6); cam.pitchV = clamp(d.vp || 0, -3, 3); } // vuốt nhanh rồi thả → camera trôi tiếp
     drags.delete(e.pointerId);
   };
@@ -116,7 +121,7 @@ export function createPlayer(ctx) {
     if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1; if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1;
     if (keys.has('KeyW') || keys.has('ArrowUp')) iz -= 1; if (keys.has('KeyS') || keys.has('ArrowDown')) iz += 1;
     const mag = self.frozen ? 0 : Math.min(1, Math.hypot(ix, iz)), n = Math.hypot(ix, iz) || 1; self.mag = mag;   // độ ga (vehicles.js: thả ga thì ngừng đạp)
-    const running = input.run || keys.has('ShiftLeft') || keys.has('ShiftRight') || (input.x * input.x + input.z * input.z > 0.9);
+    const running = input.run || keys.has('ShiftLeft') || keys.has('ShiftRight') || (input.raw != null ? input.raw > 0.92 : input.x * input.x + input.z * input.z > 0.9);   // joystick: theo bán kính thật (trước đường cong)
     const D = ctx.dive, swim = !V && D && D.swimming;   // bơi/lặn (dive.js)
     const sp = (V ? V.speed : swim ? D.speed : running ? P.run : P.walk) * mag;
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), mx = (Math.cos(cam.yaw) * ix - fx * iz) / n, mz = (-Math.sin(cam.yaw) * ix - fz * iz) / n;
