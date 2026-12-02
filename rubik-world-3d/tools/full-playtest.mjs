@@ -398,7 +398,7 @@ await run('boat', 'Thuyền: lên thuyền buồm/ca nô ở làng chài, lái, 
 // ---------- Tàu Pha Lê → Học viện ----------
 const AC = await ev(async () => { const g = await import('/js/island/academy/plan.js'); const W = g.toWorld, L2 = g.CASTLE_L, V = g.VILLAGE, F = g.FOREST, H = g.HOUSE_AT || {};
   return { gate: W(g.CASTLE.u1 + 10, 0), inGate: W(g.CASTLE.u1 - 12, 0), yard: W(-20, 0), hall: W((L2.hall.u0 + L2.hall.u1) / 2, 0), hallDoor: W(L2.hall.u1 + 4, 0), inDoor: W(L2.hall.u1 - 3, -5.3), orb: W(g.HALL_HOUSE.orb[0] + 2.2, 0), alley: W(V.u0 + 8, V.v0 + 8), forestGate: W(F.gate[0], F.gate[1] + 8), forestIn: W(F.u + 40, F.v),
-    lake: W(F.lake.u + F.lake.ring + 4, F.lake.v), houseLong: H.long ? W(H.long[0], H.long[1]) : null, cls: W(-30, -33.6), Y: g.PLAT.y }; });
+    lake: W(F.lake.u + F.lake.ring + 4, F.lake.v), houseLong: H.long ? W(H.long[0], H.long[1]) : null, cls: W(-30, -29.8), Y: g.PLAT.y }; });
 await run('train', 'Tàu Pha Lê: lên tàu ở ga đảo Rubik → tới ga Học viện → xuống tàu', async row => {
   await ev(() => { const pm = __island.premium; if (pm) { pm.allow = () => true; pm.on = () => true; } });
   const car = await ev(() => { const c = __island.train.consist.cars[2] || __island.train.consist.cars[0]; return c && [c.o.position.x, c.o.position.z]; });
@@ -469,7 +469,11 @@ await run('house', 'Lễ chọn Nhà (Quả cầu) → phòng sinh hoạt nhà',
   await act(/Ra sân/, { sec: 2, must: false }); const r = await walkTo((await P()).x + 1.5, (await P()).z, { sec: 3 }); await act(/Ra sân/, { sec: 6, must: false }); await T(2500);
 });
 await run('class', 'Lớp học Học viện: tới cửa lớp → vào → ✕ Thoát', async row => {
-  await goNear(AC.cls[0], AC.cls[1] - 3); await walkTo(AC.cls[0], AC.cls[1], { sec: 8, near: 1.5 }); const lab = await act(/lớp|Lớp|Vào|📚|✨|🔆|💡/, { sec: 20 }); row.note = lab.slice(0, 30); await T(2500);
+  await ev(() => { const pm = __island.premium; if (pm) { pm.allow = () => true; pm.on = () => true; } });   // như bước mg: Gói Phụ huynh khoá khách (đúng thiết kế) → mở trong test (cần khi chạy --only=class)
+  // điểm đứng = trước cửa Lớp Bùa Chú Ánh Sáng (classes/index.js: cửa v −31,8 + 2 m ra sân; trước đây −33,6 nằm sau tường cửa); lớp có thể chưa dựng kịp → chờ, thử lại (tối đa 3 lượt)
+  let lab = '';
+  for (let k = 0; k < 3 && !lab; k++) { await goNear(AC.cls[0], AC.cls[1]); await T(k ? 4000 : 0); await walkTo(AC.cls[0], AC.cls[1], { sec: 8, near: 1.5 }); lab = await act(/lớp|Lớp|Vào|📚|✨|🔆|💡/, { sec: 20, must: k === 2 }); }
+  row.note = lab.slice(0, 30); await T(2500);
   for (let i = 0; i < 10 && !(await ev(() => !!__island.mg.active)); i++) { if (await rectOf('#rwQ .ch button[data-k="0"]') && !(await rectOf('#rwQ p.ex'))) await tap('#rwQ .ch button[data-k="0"]'); else await tapText(/Vào|Bắt đầu|▶/, 'body', { must: false }); await T(1000); }
   if (!(await ev(() => !!__island.mg.active))) throw new Error('không vào được lớp');
   await T(2500); await shot('lop-hoc'); await tap('#mgHud .mg-x'); await T(1500); const h = await health(); if (h.mg || h.frozen) throw new Error('thoát lớp vẫn kẹt');
