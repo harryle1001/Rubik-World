@@ -33,6 +33,8 @@ Material:
     - _BienDo: 1
     - _CoTex: 42
     - _DoSauNong: 6.8
+    - _DoTrong: 4.2
+    - _KhucXa: 0.42
     m_Colors:
     - _MauBot: {r: 1, g: 1, b: 1, a: 1}
     - _MauNong: {r: 0.11999995, g: 0.74, b: 0.8, a: 1}

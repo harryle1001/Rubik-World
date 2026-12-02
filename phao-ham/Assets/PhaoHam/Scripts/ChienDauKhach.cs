@@ -60,6 +60,7 @@ namespace PhaoHam
             var toi = ShipNet.CuaToi;
             bool song = toi != null && toi.IsSpawned && !toi.chim.Value;
             if (song) DocPhim(toi);
+            DangKyHud(song ? toi : null);
             VeVach(song ? toi : null);
             VeKhoi();
             if ((nhipAn -= Time.deltaTime) <= 0) { nhipAn = 0.2f; AnTrongKhoi(toi); }
@@ -76,9 +77,67 @@ namespace PhaoHam
             if (kb.digit3Key.wasPressedThisFrame) toi.YeuCau(HanhDong.NapXich);
         }
 
+        // ───────────────────────── nối vào HUD chung (CongHud → GiaoDien vẽ ô kỹ năng, cảnh báo)
+        ShipNet tauHud; CheDoBan cheDoHud; byte hongHud; bool dinhViHud;
+
+        void DangKyHud(ShipNet toi)
+        {
+            if (toi != tauHud)
+            {
+                foreach (var id in new[] { "kn1", "kn2", "chedo", "xich" }) CongHud.XoaKyNang(id);
+                tauHud = toi; hongHud = 0; dinhViHud = false;
+                if (toi == null) return;
+                for (int k = 0; k < 2; k++)
+                {
+                    int kk = k; var kn = toi.KyNangCua(k);
+                    CongHud.DangKyKyNang(new CongHud.KyNang
+                    {
+                        id = k == 0 ? "kn1" : "kn2", ten = kn.ten, phim = k == 0 ? "F" : "G",
+                        hoiChieu = () => tauHud != null ? tauHud.TiLeHoi(kk) : 1,
+                        dangDung = () => tauHud != null && tauHud.DangHieuLuc(kk),
+                        bam = () => tauHud?.YeuCau(kk == 0 ? HanhDong.KyNang1 : HanhDong.KyNang2),
+                        mau = k == 0 ? new Color(0.3f, 0.62f, 0.95f) : new Color(0.38f, 0.8f, 0.55f)
+                    });
+                }
+                DangKyCheDo(toi);
+                CongHud.DangKyKyNang(new CongHud.KyNang
+                {
+                    id = "xich", ten = "Đạn xích", phim = "3",
+                    hoiChieu = () => tauHud == null ? 1 : tauHud.napXich.Value ? 0.618f : tauHud.soXich.Value == 0 ? 1 : 0,
+                    dangDung = () => tauHud != null && tauHud.napXich.Value,
+                    bam = () => tauHud?.YeuCau(HanhDong.NapXich),
+                    mau = new Color(0.95f, 0.62f, 0.3f)
+                });
+            }
+            if (toi == null) return;
+            if (toi.CheDoBanHienTai != cheDoHud) DangKyCheDo(toi);
+
+            // bộ phận vừa hỏng / bị định vị → cảnh báo đỏ trên HUD
+            byte h = toi.hong.Value, moi = (byte)(h & ~hongHud);
+            if ((moi & (byte)BoPhan.BanhLai) != 0) CongHud.BaoSinhVat("KẸT BÁNH LÁI!", 2.6f, 3);
+            if ((moi & (byte)BoPhan.May) != 0) CongHud.BaoSinhVat("HỎNG BUỒM — tàu chậm lại", 2.6f, 3);
+            if ((moi & (byte)BoPhan.Thung) != 0) CongHud.BaoSinhVat("THỦNG NƯỚC — bấm sửa chữa!", 2.6f, 3);
+            if ((moi & (byte)BoPhan.KhoDan) != 0) CongHud.BaoSinhVat("KHO ĐẠN NỔ!", 2.6f, 3);
+            hongHud = h;
+            if (toi.DangBiDinhVi && !dinhViHud) CongHud.BaoSinhVat("Tàu bạn BỊ ĐỊNH VỊ", 2.6f, 2);
+            dinhViHud = toi.DangBiDinhVi;
+        }
+
+        void DangKyCheDo(ShipNet toi)
+        {
+            cheDoHud = toi.CheDoBanHienTai;
+            CongHud.DangKyKyNang(new CongHud.KyNang
+            {
+                id = "chedo", ten = cheDoHud == CheDoBan.CaMan ? "Cả mạn" : "So le", phim = "X",
+                hoiChieu = () => 0, dangDung = () => tauHud != null && tauHud.CheDoBanHienTai == CheDoBan.SoLe,
+                bam = () => tauHud?.YeuCau(HanhDong.DoiCheDoBan),
+                mau = new Color(0.62f, 0.5f, 0.9f)
+            });
+        }
+
         /// <summary>Dòng chữ thử tối thiểu (kỹ năng, chế độ bắn, xích, tản, bộ phận hỏng).
         /// Giao diện chính (GiaoDien) vẽ HUD đẹp thì đặt HienChuThu = false.</summary>
-        public static bool HienChuThu = true;
+        public static bool HienChuThu = false;   // HUD chính vẽ qua CongHud (DangKyHud)
         GUIStyle kieuChu;
         readonly System.Text.StringBuilder sb = new();
 

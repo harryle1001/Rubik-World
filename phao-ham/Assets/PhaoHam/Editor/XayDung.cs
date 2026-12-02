@@ -371,9 +371,11 @@ namespace PhaoHam
             f.passMaterial = mat;
             f.injectionPoint = FullScreenPassRendererFeature.InjectionPoint.AfterRenderingPostProcessing;
             f.fetchColorBuffer = true;
-            f.SetActive(true);
+            // TẮT: FullScreenPass sau hậu kỳ làm PostProcessPassRenderGraph (URP 17, Unity 6000.3) ném NullReference
+            // mỗi khung → màn hình xám. Giữ feature trong asset để bật lại khi URP sửa lỗi.
+            f.SetActive(false);
             EditorUtility.SetDirty(f); EditorUtility.SetDirty(data);
-            Debug.Log("[PH] làm nét (LamNet) trên " + data.name);
+            Debug.Log("[PH] làm nét (LamNet) trên " + data.name + " — đang tắt (lỗi hậu kỳ URP)");
         }
 
         static void CaiPlayer()

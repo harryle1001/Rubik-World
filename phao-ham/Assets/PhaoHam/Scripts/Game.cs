@@ -68,7 +68,7 @@ namespace PhaoHam
                 CaiDat.ApDung();   // áp lại sau TheGioi.Dung (nó đặt bóng mặt trời mặc định)
                 gameObject.AddComponent<NhacNen>();
                 GetComponent<GiaoDien>().Dung();
-                Shader.WarmupAllShaders();
+                // Shader.WarmupAllShaders() bỏ: thỉnh thoảng làm player văng (URP 17); HieuUng.LamNong bên dưới làm nóng đúng thứ cần
                 var c = Camera.main;
                 if (c) HieuUng.LamNong(c.transform.position + c.transform.forward * 80);
             }

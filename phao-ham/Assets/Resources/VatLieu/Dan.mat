@@ -27,6 +27,7 @@ Material:
     m_Floats:
     - _DstBlend: 0
     - _Kieu: 3
+    - _MemDo: 0
     - _SrcBlend: 1
     - _ZWrite: 1
     m_Colors:

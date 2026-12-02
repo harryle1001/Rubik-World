@@ -58,7 +58,11 @@ namespace PhaoHam
             Debug.Log($"[PH] sinh vật: {tin}");
             var tb = new ThongBaoSinhVat { tin = tin, loai = loai, mucDo = mucDo, viTri = viTri, tauToi = tauToi };
             if (KhiXuatHien != null) KhiXuatHien(tb);
-            else if (mucDo >= 1) GiaoDien.I?.ThongBao(tin);   // chưa ai vẽ riêng → dùng dòng thông báo có sẵn
+            else if (mucDo >= 1)   // chưa ai vẽ riêng → cảnh báo trên HUD chung (có mũi tên mép màn hình khi biết vị trí)
+            {
+                int md = Mathf.Clamp(mucDo, 1, 3);
+                if (viTri != Vector3.zero) CongHud.BaoSinhVat(tin, viTri, 4.2f, md); else CongHud.BaoSinhVat(tin, 4.2f, md);
+            }
         }
 
         static string Arg(string ten)

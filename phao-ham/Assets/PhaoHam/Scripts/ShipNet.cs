@@ -237,7 +237,6 @@ namespace PhaoHam
             BuocDiChuyenMayChu(danh, dt);          // vật lý tàu + gửi trạng thái (ShipNet.DiChuyen.cs)
             ChienDauMayChu(dt, danh);              // bắn, đổi đạn, sửa chữa, cháy/thủng (ShipNet.ChienDau.cs)
         }
-        }
 
         void KhiChim()
         {

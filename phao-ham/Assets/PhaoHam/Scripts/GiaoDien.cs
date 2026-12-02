@@ -1258,7 +1258,7 @@ namespace PhaoHam
                 foreach (var o in oKyNang) if (o.nen != null) Destroy(o.nen.gameObject);
                 oKyNang.Clear();
                 var ds = CongHud.KyNangs;
-                Vector2[] viTriDt = { new(-300, 470), new(-420, 470), new(-540, 470), new(-560, 300) };
+                Vector2[] viTriDt = { new(-300, 470), new(-420, 470), new(-540, 470), new(-660, 470) };   // một hàng, cách 120 ≈ nút 100 + khe 16 (φ)
                 for (int i = 0; i < ds.Count; i++)
                 {
                     var k = ds[i];
@@ -1274,7 +1274,7 @@ namespace PhaoHam
                     vien.raycastTarget = false; vien.transform.SetAsFirstSibling();
                     var hoi = Nen(Hop(r, "Hoi", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), new Color(0, 0, 0, 0.62f), tron);
                     hoi.type = Image.Type.Filled; hoi.fillMethod = Image.FillMethod.Radial360; hoi.fillClockwise = false; hoi.raycastTarget = false;
-                    ChuDay(r, k.ten, 10, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold).gameObject.AddComponent<Shadow>();
+                    ChuDay(r, k.ten, DieuKhien.CamUng ? 16 : 10, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold).gameObject.AddComponent<Shadow>();
                     if (!DieuKhien.CamUng && !string.IsNullOrEmpty(k.phim))
                         Chu(r, k.phim, 10, Vang, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, new Vector2(6, 0), new Vector2(0, -3), FontStyle.Bold);
                     if (DieuKhien.CamUng)
