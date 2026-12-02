@@ -26,6 +26,7 @@
 - `client/js/island/emotes.js` 😊 vòng cử chỉ 21 ô (G) + ngồi ghế/tựa lan can/cho thú ăn/tưới cây/idle + đồng bộ 'emo'; clip: `vrm/vrm-emote.js` (UAL CC0 `models/ual-emotes.glb` + dựng code) & `vrm/vrm-emotes.js` (up-char) · thử: `/emote-lab.html`, `node tools/emote-test.mjs`, `node tools/emote-game-test.mjs` (docs/emote.md).
 - `server/index.js` Express + Socket.io (namespace `/island` cho đảo 3D).
 - 🚲 Xe đạp: `bikes.js` (20 kiểu, chân chống) · `vehicles.js` (dốc, bám 2 bánh, nghiêng cua, va chạm, lên/xuống) · `ride-pose.js` (IK tay/chân) · vật lý `player.js` nhánh `V.bike` · kiểm thử: `node tools/bike-test.mjs docs/shots/bike [--size=port|land]` (docs/bike-upgrade.md).
+- 🧗 Kiểu di chuyển mới `client/js/island/traverse/`: leo mép 0,6–1,6 m, nhảy rào, lội/bơi sải, 🐾 rón rén (C), 🛝 trượt dốc, 🪜 thang (`T.addLadder`/`T.ladderAtEdge`), đứng trên phà/thuyền đang chạy (`deck.js`), nút điện thoại theo ngữ cảnh ≤ 2 · móc nối `player.js` (`TR.pre/act/pose/post`) · kiểm thử: `node tools/traverse-test.mjs docs/shots/traverse [--mobile]` (docs/traverse.md).
 - `client/js/island/silver-board.js` 🏄 Ván bạc bay (phím U) · `mg/sport/board-race.js` đua ván 3 đường · kiểm thử: `node tools/board-test.mjs <thư-mục> [--mobile] [--track=coast|canyon|cloud]`.
 - `client/assets/` model .glb, âm thanh; nguồn ghi trong `client/assets/CREDITS.txt` (chỉ dùng tài nguyên CC0).
 - `.claude/skills/` skill dùng chung: `lowpoly-style`, `open-world-lowpoly` (giới hạn tam giác, instancing, fog, chunk).
