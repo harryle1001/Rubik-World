@@ -57,4 +57,12 @@ XP huy hiệu 3/13/21/34; vàng → danh hiệu "Vô địch …"; vàng cả 3 
 | `feel.js` | bỏ chữ "Lên cấp" trùng khi có màn lên cấp |
 
 ## 6. Kết quả kiểm thử
-(cập nhật bên dưới sau khi chạy 3 cỡ màn hình)
+| Cỡ | Ảnh | Lỗi console | Ghi chú |
+|---|---|---|---|
+| Dọc 390×844 | 19/19 | 0 | lên cấp 1→4, học node, hạng KH Khá, nâng 3 phép, đèn thật ban đêm (1 PointLight), cầu dây leo, 3 thử thách có huy hiệu |
+| Ngang 844×390 | 19/19 | 0 | sửa: màn lên cấp tràn che nút → gọn 1 hàng chip ở màn thấp |
+| Máy tính 1280×800 | 19/19 | 0 | |
+
+Đã sửa trong lúc kiểm thử: chú thích nuốt mã trong `trials.js` (lỗi `on is not defined`), nhãn số che pha lê (dời xuống dưới viên), huy hiệu đè tiêu đề, gói phụ huynh chặn phép khi kiểm thử (công cụ bỏ qua `premium.allow`).
+
+Còn lại: camera không tự lùi xa khi luyện ngắm (vài pha lê ra ngoài khung trên điện thoại dọc — vẫn chạm được các viên còn lại); cầu dây leo dùng chung vật liệu trong suốt của cầu băng (ánh xanh nhẹ).
