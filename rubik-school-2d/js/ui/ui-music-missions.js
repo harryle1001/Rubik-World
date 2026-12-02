@@ -45,24 +45,24 @@ function whereText(a){
   return R[regionAt(a.x,a.y)].name + (down(a) ? ' (đang ngã)' : '');
 }
 function updatePanel(){
-  $('#hudClock').innerHTML = `<b>${DOWN[dow()]}</b> · ngày ${day} · <b>${fmt(clock)}</b>${paused ? ' · tạm dừng' : ''}`;
-  $('#hudPeriod').textContent = festival ? FEST_NAME[festival.kind] : concert ? `Biểu diễn "${SONG}"` : pname(period(clock));
-  $('#hudWeather').textContent = `Mùa ${SEASONS[season].name} · ${WEATHERS[weather].name}`;
+  v78pHtml($('#hudClock'), `<b>${DOWN[dow()]}</b> · ngày ${day} · <b>${fmt(clock)}</b>${paused ? ' · tạm dừng' : ''}`);
+  v78pText($('#hudPeriod'), festival ? FEST_NAME[festival.kind] : concert ? `Biểu diễn "${SONG}"` : pname(period(clock)));
+  v78pText($('#hudWeather'), `Mùa ${SEASONS[season].name} · ${WEATHERS[weather].name}`);
   applyVolume();
   const ir = lightLevel() > .3;
   FEEDS.forEach(f => { if(!f.btn) return;
     const n = f.dynamic ? (A.haquan.visible ? agents.filter(a => a.visible && a !== A.haquan && dist(a.x, a.y, f.cx, f.cy) < 170).length : 0) : agents.filter(a => a.visible && regionAt(a.x, a.y) === f.rid).length;
-    f.btn.querySelector('.ft').textContent = (ir ? 'IR ' : '') + fmt(clock);
-    f.btn.querySelector('.fc').textContent = n + ' người';
-    if(f.dynamic) f.btn.querySelector('.fn').textContent = A.haquan.visible ? 'Hà Quân · ' + R[regionAt(A.haquan.x, A.haquan.y)].name : 'Máy quay Hà Quân';
+    v78pText(f.btn.querySelector('.ft'), (ir ? 'IR ' : '') + fmt(clock));
+    v78pText(f.btn.querySelector('.fc'), n + ' người');
+    if(f.dynamic) v78pText(f.btn.querySelector('.fn'), A.haquan.visible ? 'Hà Quân · ' + R[regionAt(A.haquan.x, A.haquan.y)].name : 'Máy quay Hà Quân');
     f.btn.classList.toggle('alert', (f.alertUntil || 0) > realT);
   });
   agents.forEach(a => {
-    a.btn.setAttribute('aria-pressed', a === selected);
-    a.btn.querySelector('.t').textContent = a.visible ? (a.flying ? 'Bị lốc cuốn bay!' : down(a) ? 'Đang bị ngã' : (a.task || '…')) : (a.student ? (a.mark.sang === 'cn' ? 'Ở nhà (Chủ nhật)' : a.mark.sang === 'phep' || a.mark.sang === 'vang' ? 'Nghỉ học hôm nay' : a.wentHome ? 'Đã về nhà' : 'Ở nhà, chưa đi học') : 'Không ở trường');
+    v78pAttr(a.btn, 'aria-pressed', a === selected);   // v78p: chỉ ghi khi đổi
+    v78pText(a.btn.querySelector('.t'), a.visible ? (a.flying ? 'Bị lốc cuốn bay!' : down(a) ? 'Đang bị ngã' : (a.task || '…')) : (a.student ? (a.mark.sang === 'cn' ? 'Ở nhà (Chủ nhật)' : a.mark.sang === 'phep' || a.mark.sang === 'vang' ? 'Nghỉ học hôm nay' : a.wentHome ? 'Đã về nhà' : 'Ở nhà, chưa đi học') : 'Không ở trường'));
   });
-  $('#festBtn').textContent = festival && festival.kind !== 'picnic' ? 'Kết thúc lễ hội' : FEST_NAME[FEST_KIND[season]];
-  $('#picnicBtn').textContent = festival && festival.kind === 'picnic' ? 'Kết thúc dã ngoại' : 'Dã ngoại vào rừng';
+  v78pText($('#festBtn'), festival && festival.kind !== 'picnic' ? 'Kết thúc lễ hội' : FEST_NAME[FEST_KIND[season]]);
+  v78pText($('#picnicBtn'), festival && festival.kind === 'picnic' ? 'Kết thúc dã ngoại' : 'Dã ngoại vào rừng');
   const a = selected;
   if(!a){ $('#insp').innerHTML = '<dd class="empty">Bấm vào một nhân vật trên bản đồ hoặc trong danh sách.</dd>'; return; }
   $('#inspTitle').textContent = 'Quan sát: ' + a.name;
