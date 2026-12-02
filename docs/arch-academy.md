@@ -55,6 +55,22 @@ tiệm, kệ, hàng hoá nhỏ, trụ chống, nến bay, bục giảng) dựng 
 
 Lỗi console khi chụp: 0 (máy tính và điện thoại).
 
+## Kiểm thử sau khi ghép nhánh chính (2/12/2026)
+**perf-gpu** (điện thoại 390×844, 4 hướng; trước = nhánh chính gốc, sau = nhánh này; `docs/perf/gpu/arch-academy-sau.json`):
+
+| Điểm | Draw call max (trước → sau) | TB | Tam giác max | GPU MB |
+|---|---|---|---|---|
+| hv-san | 221 → 223 | 190 → 191 | 558k → 561k | 183 → 179 |
+| hv-dai-sanh | 178 → 180 | 160 → 162 | 436k → 438k | 168 → 177 |
+| hv-noi-that | 126 → 140 | 119 → 123 | 165k → 188k | 184 → 180 |
+| pho-phep-thuat | 177 → 176 | 157 → 157 | 438k → 440k | 184 → 181 |
+
+Nội thất vẫn ≤ 150. Sân / Đại sảnh / Phố vượt 150 **từ trước** (chỉ +2 do trụ chống) → việc của `up-smooth`.
+
+**collide-test**: 39/40 (ca trượt: thùng rác sân trường `school-kit-prop_bin`, không liên quan Học viện).
+**full-playtest --size=desk**: 25/29. Đỏ: `academy` (chân cầu thang đá ở Sảnh Đón — đỏ từ trước, `up-fix` đang sửa), `destiny`, `lighthouse`
+(đỏ từ trước theo HANDOFF), `broom` (chỉ khi chạy song song collide-test; chạy riêng 2/2 đạt, nhánh chính gốc cũng đạt).
+
 ## Va chạm
 Nội thất: đồ kit được `collide.js` tự quét như cũ · trong tiệm: kẹp người chơi trong lòng phòng trước quầy (phòng xoay theo mặt tiền) ·
 chân trụ chống ngoài lâu đài → `ctx.boxes`.
