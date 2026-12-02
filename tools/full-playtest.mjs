@@ -75,6 +75,7 @@ async function walkTo(tx, tz, { sec = 30, run = false, near = 2.5, label = '' } 
       if (p.frozen || await ev(() => !!document.querySelector('#stSay button.nx') && document.querySelector('#stSay').getClientRects().length > 0)) {   // thoại cốt truyện bật giữa đường → bấm Tiếp như người chơi rồi đi tiếp
         if (!TOUCH) { await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft'); } else await joyUp();
         await clearUi(20); lastBest = Date.now();
+        if ((await P()).frozen) { const x = await ev(() => { const b = [...document.querySelectorAll('button')].find(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && (/^(✕|×|✖)$/.test(e.textContent.trim()) || e.getAttribute('aria-label') === 'Đóng')); if (!b) return null; if (!b.id) b.id = '__px' + Math.random().toString(36).slice(2, 7); return '#' + b.id; }); if (x) await tap(x, { must: false }); await T(600); }   /* thẻ NPC (ông Bảy…) tự mở khi tới gần → đọc rồi bấm ✕ */
         if (!TOUCH) { await page.keyboard.down('KeyW'); if (run) await page.keyboard.down('ShiftLeft'); } continue; }
       let dx = tx - p.x, dz = tz - p.z; const d = Math.hypot(dx, dz);
       if (d < near) break;
@@ -522,7 +523,7 @@ await run('lighthouse', 'Hải đăng: thuyền ra đảo đá → vào tháp �
   await tapText(/Tới nơi|⏭/, 'body', { must: false }); for (let i = 0; i < 40 && (await ev(() => __island.lighthouse.ride.active)); i++) { await act(/⏭/, { sec: 1, must: false }); await T(1500); }
   await T(1500); const pi = await P(); row.note = `xuống bến ${[pi.x, pi.z].map(Math.round)}`;
   // dọc tim cầu tàu (rộng 3 m, không lan can) → 21 bậc đá → cửa tháp
-  for (const e of [40, 30, 24, 16]) { const w = await ev(async e => (await import('/js/island/lighthouse/plan.js')).toWorld(e, 0), e); await walkTo(w[0], w[1], { sec: 25, near: 0.8 }); }
+  for (const e of [40, 30, 24, 16]) { const w = await ev(async e => (await import('/js/island/lighthouse/plan.js')).toWorld(e, 0), e); const q = await walkTo(w[0], w[1], { sec: 25, near: 0.8 }); if (!q.ok) row.note += ` bến e${e}:${JSON.stringify(q)}`; }
   let r = await walkTo(LH.door[0], LH.door[1], { sec: 60 }); row.note += ` cửa tháp ${r.ok}`; if (!r.ok) throw new Error('không tới được cửa tháp ' + JSON.stringify(r));
   const inside = await ev(async () => { const pl = await import('/js/island/lighthouse/plan.js'); return pl.toWorld(pl.T.R0 - 1.6, 0); }); r = await walkTo(inside[0], inside[1], { sec: 20, near: 0.8 }); row.note += ` vào tháp ${r.ok}`;
   // leo cầu thang xoắn: đi vòng ngược chiều kim đồng hồ (theo hệ e,n của tháp), bám bán kính lối đi
