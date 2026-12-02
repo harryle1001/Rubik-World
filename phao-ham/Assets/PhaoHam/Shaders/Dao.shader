@@ -1,5 +1,7 @@
 // Đất đảo: chiếu 3 mặt (triplanar) 3 texture do Gemini vẽ — cát (gần mặt nước), cỏ (mặt bằng), đá (dốc).
 // Trộn theo độ cao thế giới và độ dốc pháp tuyến, có viền cát ướt sẫm sát nước. Nhận bóng, đổ bóng.
+// PC: thêm lớp texture thứ hai ở tỉ lệ φ² trộn theo nhiễu lớn → không thấy ô lặp khi nhìn xa; ướt sẫm khi mưa;
+// vệt ướt sát mép nước nhấp nhô theo nhịp sóng vỗ. Điện thoại (PH_THAP): một lớp.
 Shader "PhaoHam/Dao"
 {
     Properties
@@ -23,8 +25,10 @@ Shader "PhaoHam/Dao"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
+            #pragma multi_compile _ PH_THAP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "PhaoHamChung.hlsl"
             TEXTURE2D(_Co); SAMPLER(sampler_Co);
             TEXTURE2D(_Cat); SAMPLER(sampler_Cat);
             TEXTURE2D(_Da); SAMPLER(sampler_Da);
@@ -51,14 +55,27 @@ Shader "PhaoHam/Dao"
                 half3 co = Tri(TEXTURE2D_ARGS(_Co, sampler_Co), p, w);
                 half3 cat = Tri(TEXTURE2D_ARGS(_Cat, sampler_Cat), p * 0.618, w);
                 half3 da = Tri(TEXTURE2D_ARGS(_Da, sampler_Da), p * 0.618, w);
+            #if !defined(PH_THAP)
+                // lớp thứ hai to gấp φ², trộn theo nhiễu ~42 m → phá ô lặp
+                float tron = smoothstep(0.3, 0.7, PH_Nhieu(i.ws.xz / 42));
+                co = lerp(co, Tri(TEXTURE2D_ARGS(_Co, sampler_Co), p * 0.382 + 0.5, w), tron * 0.5);
+                da = lerp(da, Tri(TEXTURE2D_ARGS(_Da, sampler_Da), p * 0.236 + 0.3, w), tron * 0.5);
+                co *= 0.9 + 0.2 * PH_Nhieu(i.ws.xz / 10);   // loang màu cỏ
+            #endif
                 float nhieu = sin(i.ws.x * 0.13) * sin(i.ws.z * 0.17) * 0.8;        // mép cát–cỏ gợn tự nhiên
                 float kCat = 1 - smoothstep(_CaoCat - 0.8, _CaoCat + 0.8, i.ws.y + nhieu);
                 float kDa = smoothstep(0.82, 0.62, n.y);                            // dốc → đá
                 half3 alb = lerp(co, cat, kCat);
                 alb = lerp(alb, da, kDa * (1 - kCat * 0.5));
-                alb *= lerp(0.62, 1, saturate((i.ws.y + 0.4) / 1.2));               // cát ướt sẫm sát nước
+                float song = 0.26 * sin(_Time.y * 1.618 + (i.ws.x + i.ws.z) * 0.042);   // mép ướt dâng/rút theo sóng vỗ
+                float uot = 1 - saturate((i.ws.y - song + 0.4) / 1.2);
+                uot = max(uot, _PH_Mua * 0.62);                                     // mưa: cả đảo sẫm ướt
+                alb *= lerp(1, 0.62, uot);
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 half3 col = alb * (SampleSH(n) + l.color * saturate(dot(n, l.direction)) * l.shadowAttenuation);
+                // ánh bóng nhẹ của bề mặt ướt
+                float3 v = normalize(GetCameraPositionWS() - i.ws);
+                col += l.color * pow(saturate(dot(n, normalize(l.direction + v))), 68) * uot * 0.42 * l.shadowAttenuation;
                 return half4(MixFog(col, i.fog), 1);
             }
             ENDHLSL
