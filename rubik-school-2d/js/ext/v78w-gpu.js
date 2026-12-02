@@ -421,7 +421,10 @@ function v78wInit(){
   v78wLoad(); v78wZoneInit(); V78W.rm = typeof RM === 'object' && RM && RM.matches;
   if(typeof render !== 'function' || typeof v46Render !== 'function') return;
   const vr0 = v46Render; v46Render = function(dt){ const r = vr0.apply(this, arguments); V78W.drew = true; if(!V78W.on) try { v78wZone2D(); } catch(e){} return r; };
-  const r0 = render; render = function(dt){ V78W.drew = false; const t = performance.now(), r = r0.apply(this, arguments); if(V78W.drew){ const fd = t - (V78W.lastT || t); if(fd > 0 && fd < 250) V78W.fpsEma += (fd - V78W.fpsEma)*.05; V78W.lastT = t; } v78wAfter(dt); return r; };
+  // lớp GPU chạy SAU pháo giấy (drawConfetti vẽ thẳng lên canvas thế giới sau render) để không mất hình nào
+  const r0 = render; render = function(dt){ V78W.drew = false; const t = performance.now(), r = r0.apply(this, arguments); if(V78W.drew){ const fd = t - (V78W.lastT || t); if(fd > 0 && fd < 250) V78W.fpsEma += (fd - V78W.fpsEma)*.05; V78W.lastT = t; }
+    if(V78W.on && typeof drawConfetti === 'function'){ V78W.pend = true; V78W.pdt = dt; } else v78wAfter(dt); return r; };
+  if(typeof drawConfetti === 'function'){ const dc0 = drawConfetti; drawConfetti = function(){ const r = dc0.apply(this, arguments); if(V78W.pend){ V78W.pend = false; v78wAfter(V78W.pdt); } return r; }; }
   if(typeof v25Collect === 'function'){ const c0 = v25Collect; v25Collect = function(){ const r = c0.apply(this, arguments); V78W.lf = V78W.fr; return r; }; }
   if(typeof v70fSetUi === 'function'){ const u0 = v70fSetUi; v70fSetUi = function(){ const r = u0.apply(this, arguments); try { v78wUi(); } catch(e){} return r; }; }
   setInterval(() => { try { v78wAuto(); } catch(e){ console.warn('v78w auto', e); } }, 1000);
