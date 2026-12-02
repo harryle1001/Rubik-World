@@ -3,6 +3,7 @@ data/players.json
 *.png
 !public/assets/**/*.png
 !client/icons/*.png
+!client/assets/noel/Textures/*.png
 data/admin.json
 data/world.json
 data/builds.json
