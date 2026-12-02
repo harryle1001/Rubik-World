@@ -438,13 +438,14 @@ namespace PhaoHam
 
         /// <summary>Sinh vật biển (megalodon, cá mập) cắn tàu — chỉ máy chủ gọi. Mất `tiLe` × máu tối đa nhưng
         /// không bao giờ tự đánh chìm: giữ lại ≥ SinhVat.MauGiuLai (9%) máu. Có thể gây cháy (lửa thì vẫn có thể làm chìm).</summary>
-        public float NhanCanSinhVat(float tiLe, bool gayChay)
+        public float NhanCanSinhVat(float tiLe, bool gayChay, bool gayThung = false)
         {
             if (!IsServer || chim.Value) return 0;
             float san = Mathf.Min(hp.Value, S.hp * SinhVat.MauGiuLai);
             float dmg = Mathf.Max(0, Mathf.Min(S.hp * tiLe, hp.Value - san));
             hp.Value -= dmg;
             if (gayChay && !chay.Value) { chay.Value = true; thoiGianChay = LuatChoi.ChayGiay; nguoiDot = null; }
+            if (gayThung && !Hong(BoPhan.Thung)) { DatHong(BoPhan.Thung); conThung = LuatChoi.ThungGiay; nguoiThung = null; }   // răng megalodon khoét thủng mạn
             return dmg;
         }
 

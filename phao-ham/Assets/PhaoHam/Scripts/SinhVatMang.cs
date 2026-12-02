@@ -200,7 +200,14 @@ namespace PhaoHam
                     float R = (mucTieu != null ? mucTieu.S.L * 0.5f : 26) + L * 0.618f;
                     gocLuon += 10f / R * dt;
                     Vector3 dich = tam + new Vector3(Mathf.Cos(gocLuon), 0, Mathf.Sin(gocLuon)) * R;
-                    dich.y = -L * 0.09f;
+                    bool tauGan = false;   // tàu khác chạy ngang qua → lặn sâu tránh xuyên thân tàu
+                    foreach (var s in ShipNet.TatCa)
+                        if (s != null && s.IsSpawned && !s.chim.Value && s != mucTieu)
+                        {
+                            Vector3 k = s.transform.position - p; k.y = 0;
+                            if (k.magnitude < s.S.L * 0.618f + L * 0.5f) { tauGan = true; break; }
+                        }
+                    dich.y = tauGan ? -L * 0.236f : -L * 0.09f;
                     Vector3 moi = Vector3.Lerp(p, dich, 1 - Mathf.Exp(-dt * 1.618f));
                     Vector3 h = moi - p; h.y = 0;
                     if (h.sqrMagnitude > 1e-4f) yawLuon = Mathf.LerpAngle(yawLuon, Mathf.Atan2(h.x, h.z) * Mathf.Rad2Deg, dt * 2.618f);
@@ -241,7 +248,8 @@ namespace PhaoHam
             if (mucTieu == null) return;
             soLanCan++;
             bool chay = Random.value < (LaMega ? SinhVat.ChayMegalodon : SinhVat.ChayCaMap);
-            float dmg = mucTieu.NhanCanSinhVat(LaMega ? SinhVat.CanMegalodon : SinhVat.CanCaMap, chay);
+            bool thung = LaMega && Random.value < SinhVat.ThungMegalodon;
+            float dmg = mucTieu.NhanCanSinhVat(LaMega ? SinhVat.CanMegalodon : SinhVat.CanCaMap, chay, thung);
             Vector3 dau = transform.position + transform.forward * L * 0.4f;
             Debug.Log($"[PH] {D.ten} cắn {mucTieu.ten.Value}: −{dmg:F0}{(chay ? ", cháy" : "")} (lần {soLanCan})");
             CanRpc(mucTieu.NetworkObjectId, dmg, dau, mucTieu.ten.Value);
@@ -286,7 +294,7 @@ namespace PhaoHam
                     {
                         SinhVat.Phat("tram", p, 1, 0.618f);
                         float gan = Camera.main != null ? (Camera.main.transform.position - p).magnitude : 999;
-                        if (toi || gan < 420) SinhVat.Rung(toi ? 0.26f : 0.16f, 2.618f);
+                        if (toi || gan < 420) SinhVat.Rung(toi ? 0.382f : 0.236f, 2.618f);
 #if UNITY_ANDROID || UNITY_IOS
                         if (toi) Handheld.Vibrate();
 #endif
@@ -298,6 +306,8 @@ namespace PhaoHam
                     break;
                 case Vot:
                     HieuUng.CotNuoc(p, LaMega ? 2.618f : 0.618f);
+                    VongSong.Tao(p, L * 0.236f, L * (LaMega ? 1.618f : 1f), 2.618f, LaMega ? 0.786f : 0.382f);   // nước dâng quanh chỗ vọt
+                    if (LaMega) SinhVat.Phat("tram", p, 0.618f, 0.382f);
                     AmThanh.Phat("nuoc", p, LaMega ? 1.618f : 0.618f);
                     break;
                 case Roi:
@@ -321,7 +331,9 @@ namespace PhaoHam
             SinhVat.Phat("can", dau, 1);
             AmThanh.Phat("trung", dau, LaMega ? 1.618f : 0.618f);
             tauLac = tau; lacManh = LaMega ? 11f : 4.236f; hetLac = Time.time + 1.618f;
-            if (toi) SinhVat.Rung(LaMega ? 0.618f : 0.26f, 1.0f);
+            if (toi) SinhVat.Rung(LaMega ? 0.786f : 0.382f, 1.0f);
+            else if (LaMega && Camera.main != null && (Camera.main.transform.position - dau).magnitude < 420) SinhVat.Rung(0.236f, 0.618f);
+            VongSong.Tao(new Vector3(dau.x, 0, dau.z), L * 0.146f, L * (LaMega ? 1.0f : 0.618f), 1.618f, LaMega ? 0.618f : 0.382f);
             string ten = tenTau.ToString();
             if (dmg < 1)
             {
@@ -391,7 +403,8 @@ namespace PhaoHam
                 Vector3 p = transform.position; p.y = 0;
                 HieuUng.CotNuoc(p, LaMega ? 2.618f : 0.618f);
                 AmThanh.Phat("nuoc", p, LaMega ? 1.618f : 0.618f);
-                if (LaMega && cam < 420) SinhVat.Rung(0.16f, 0.618f);
+                if (LaMega && cam < 420) SinhVat.Rung(0.236f, 0.618f);
+                VongSong.Tao(p, L * 0.236f, L * (LaMega ? 1.618f : 0.786f), 2.618f, LaMega ? 0.618f : 0.382f);
             }
         }
 
@@ -401,6 +414,9 @@ namespace PhaoHam
             if (tauLac == null || Time.time >= hetLac || tauLac.model == null || tauLac.chim.Value) return;
             float k = (hetLac - Time.time) / 1.618f, t = Time.time;
             tauLac.model.localRotation *= Quaternion.Euler(Mathf.Sin(t * 26) * lacManh * 0.382f * k, 0, Mathf.Sin(t * 21) * lacManh * k);
+            // tàu bị kéo trĩu xuống rồi bật lên (cộng thêm sau ShipNet.HinhTau đặt tư thế mỗi khung)
+            float u = 1 - k;
+            tauLac.model.localPosition += Vector3.up * (-tauLac.S.fb * (LaMega ? 0.236f : 0.09f) * Mathf.Sin(u * Mathf.PI * 1.5f) * k);
         }
     }
 }

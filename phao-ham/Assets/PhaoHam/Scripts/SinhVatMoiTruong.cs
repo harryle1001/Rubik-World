@@ -6,17 +6,40 @@ namespace PhaoHam
 {
     /// <summary>Bộ sinh sinh vật biển (tự tạo lúc khởi động, không cần móc vào TranDau):
     ///  • Máy chủ: mỗi trận gieo xúc xắc megalodon (1/42), hẹn giờ xuất hiện giữa trận; định kỳ cho cá mập cắn tàu thủng nặng.
-    ///  • Máy khách: cảnh vật chỉ để ngắm, không đồng bộ — đàn cá heo nhảy theo tàu, cá voi xanh / cá nhà táng trồi lên phun nước
-    ///    rồi lặn khoe đuôi, cá voi trắng ở vùng nước nông quanh đảo, vây cá mập lượn quanh tàu đang cháy/chìm.
-    ///    Mật độ thấp; điện thoại còn ít hơn; xa camera thì tắt hình.</summary>
+    ///  • Máy khách: cảnh vật chỉ để ngắm, không đồng bộ — đàn cá heo nhảy từng cặp trước mũi tàu, cá voi xanh / cá nhà táng
+    ///    trồi lên phun nước, đôi khi VỌT khỏi mặt nước rồi đổ ầm (sóng dâng), lặn khoe đuôi, lướt ngầm dưới tàu (chỉ thấy bóng);
+    ///    cá voi trắng và đàn cá nhỏ lấp lánh ở vùng nước nông quanh đảo; vây cá mập lượn quanh tàu đang cháy/chìm.
+    ///    Mật độ theo CaiDat.MatDoSinhVat; xa camera thì tắt hình; không bao giờ trồi lên xuyên thân tàu; về cảng thì dọn sạch.</summary>
     public class SinhVatQuanLy : MonoBehaviour
     {
         void Update()
         {
             float dt = Time.deltaTime;
             LichMayChu(dt);
-            if (!Application.isBatchMode && !SinhVat.TatCanh) Canh(dt);
+            if (Application.isBatchMode) return;   // máy chủ riêng: không tạo hình ảnh nào
+            SinhVat.DuyTriRung(dt);
+            // về cảng / mất kết nối: dọn sạch cảnh vật đang bám tàu, tắt rung
+            var nm = NetworkManager.Singleton;
+            bool dangMang = nm != null && nm.IsListening;
+            if (dangMangCu && !dangMang) DonCanh();
+            dangMangCu = dangMang;
+            if (!SinhVat.TatCanh) Canh(dt);
         }
+
+        bool dangMangCu;
+
+        void DonCanh()
+        {
+            SinhVat.DungRung();
+            tauCaHeo = null;
+            foreach (var ds in new[] { caHeo, caVoi, beluga, caMap })
+                foreach (var c in ds) { c.trangThai = -1; c.tau = null; c.luot = false; c.mh.Hien(false); }
+            foreach (var d in danCa) d.An();
+            Debug.Log("[PH] sinh vật: dọn cảnh khi rời trận");
+        }
+
+        /// <summary>Số con thật sự dùng theo CaiDat.MatDoSinhVat (Thấp 38,2% · Vừa 61,8% · Cao/Siêu 100%).</summary>
+        static int SoDung(int toiDa) => Mathf.Clamp(Mathf.RoundToInt(toiDa * CaiDat.MatDoSinhVat), 1, toiDa);
 
         // ═════════════ máy chủ: lịch tấn công
         byte ttCu = 255;
@@ -89,13 +112,14 @@ namespace PhaoHam
             public Transform t, bong;
             public SinhVatHinh.MoHinh mh;
             public int trangThai, chiSo;
-            public float moc, hen, yaw, pitch, y, goc;
+            public float moc, hen, yaw, pitch, roll, y, goc;
             public Vector3 p, v;
             public ShipNet tau;
             public bool coMat, luot;
         }
 
         readonly List<Con> caHeo = new(), caVoi = new(), beluga = new(), caMap = new();
+        readonly List<DanCaNho> danCa = new();
         bool daTao;
         ShipNet tauCaHeo;
         float henDoiTau;
@@ -123,6 +147,7 @@ namespace PhaoHam
             else { caVoi.Add(TaoCon(LoaiSinhVat.CaVoiXanh, 0, false)); caVoi.Add(TaoCon(LoaiSinhVat.CaNhaTang, 1, false)); }
             for (int i = 0; i < (dt ? 1 : 2); i++) beluga.Add(TaoCon(LoaiSinhVat.CaVoiTrang, i, false));
             for (int i = 0; i < (dt ? 2 : 3); i++) caMap.Add(TaoCon(LoaiSinhVat.CaMap, i, false));
+            for (int i = 0; i < (dt ? 1 : 2); i++) danCa.Add(new DanCaNho(transform, dt ? 16 : 26, i));
             SinhVat.LamNong();
         }
 
@@ -141,9 +166,15 @@ namespace PhaoHam
                 tieuDiem = cam.transform.position + f * k; tieuDiem.y = 0;
             }
             CaHeo(dt);
-            foreach (var c in caVoi) CaVoi(c, dt);
-            foreach (var c in beluga) Beluga(c, dt);
+            int nVoi = SoDung(caVoi.Count), nBe = SoDung(beluga.Count), nCa = SoDung(danCa.Count);
+            for (int i = 0; i < caVoi.Count; i++) if (i < nVoi) CaVoi(caVoi[i], dt); else caVoi[i].mh.Hien(false);
+            for (int i = 0; i < beluga.Count; i++) if (i < nBe) Beluga(beluga[i], dt); else beluga[i].mh.Hien(false);
             CaMap(dt);
+            for (int i = 0; i < danCa.Count; i++)
+            {
+                if (i >= nCa || TheGioi.I == null || TheGioi.I.daos.Count == 0) { danCa[i].An(); continue; }
+                danCa[i].CapNhat(dt, cam.transform.position, tieuDiem);
+            }
         }
 
         float XaCam(Vector3 p) => (p - cam.transform.position).magnitude;
@@ -163,7 +194,8 @@ namespace PhaoHam
             c.mh.Hien(hien);
             if (hien)
             {
-                c.t.SetPositionAndRotation(new Vector3(c.p.x, c.y, c.p.z), Quaternion.Euler(c.pitch, c.yaw, 0));
+                float song = SongBien.Cao(c.p.x, c.p.z) * Mathf.Clamp01(1 + c.y / 6.854f);   // sát mặt nước thì nhấp nhô theo sóng
+                c.t.SetPositionAndRotation(new Vector3(c.p.x, c.y + song, c.p.z), Quaternion.Euler(c.pitch, c.yaw, c.roll));
                 c.mh.CapNhatBong(c.y);   // bóng in hình con vật trên mặt biển khi nó bơi dưới nước
             }
         }
@@ -194,9 +226,11 @@ namespace PhaoHam
             var S = tau.S;
             Vector3 vTau = tau.VanToc; vTau.y = 0;
             float tocTau = vTau.magnitude;
+            int nHeo = SoDung(caHeo.Count);
             foreach (var c in caHeo)
             {
                 int i = c.chiSo;
+                if (i >= nHeo) { c.mh.Hien(false); continue; }
                 float ben = i % 2 == 0 ? 1 : -1;
                 Vector3 cb;
                 if (tocTau > 2.618f)   // tàu chạy: bơi đùa trước mũi, hai bên
@@ -217,6 +251,14 @@ namespace PhaoHam
                 vMong = Vector3.ClampMagnitude(vMong, Mathf.Max(tocTau * 1.618f, 6.854f));
                 c.v = Vector3.Lerp(c.v, vMong, 1 - Mathf.Exp(-dt * 1.618f));
                 c.p += c.v * dt;
+                // không xuyên thân tàu: đẩy ra ngoài mạn nếu lọt vào khung tàu
+                Vector3 cucBo = tau.transform.InverseTransformPoint(new Vector3(c.p.x, tau.transform.position.y, c.p.z));
+                float bx = S.B * 0.5f + 1.618f, bz = S.L * 0.5f + 1.618f;
+                if (Mathf.Abs(cucBo.x) < bx && Mathf.Abs(cucBo.z) < bz)
+                {
+                    cucBo.x = (cucBo.x >= 0 ? 1 : -1) * bx;
+                    c.p = tau.transform.TransformPoint(cucBo); c.p.y = 0;
+                }
                 float vNgang = Mathf.Max(c.v.magnitude, 0.5f);
                 if (c.v.sqrMagnitude > 0.25f) c.yaw = Mathf.LerpAngle(c.yaw, Mathf.Atan2(c.v.x, c.v.z) * Mathf.Rad2Deg, dt * 4.236f);
 
@@ -229,7 +271,9 @@ namespace PhaoHam
                     if (Time.time >= c.hen)
                     {
                         c.trangThai = 1; c.moc = Time.time;
-                        if (hien) { HieuUng.CotNuoc(new Vector3(c.p.x, 0, c.p.z), 0.382f); if (Random.value < 0.382f) SinhVat.Phat("keu", c.p, 0.618f); }
+                        int ban = i ^ 1;   // bạn bơi cặp nhảy theo sau 0,236 s
+                        if (ban < caHeo.Count && ban < nHeo && caHeo[ban].trangThai == 0) caHeo[ban].hen = Mathf.Min(caHeo[ban].hen, Time.time + 0.236f);
+                        if (hien) { HieuUng.CotNuoc(new Vector3(c.p.x, SongBien.Cao(c.p.x, c.p.z), c.p.z), 0.382f); if (Random.value < 0.382f) SinhVat.Phat("keu", c.p, 0.618f); }
                     }
                 }
                 else
@@ -241,7 +285,7 @@ namespace PhaoHam
                     if (u >= 1)
                     {
                         c.trangThai = 0; c.hen = Time.time + Random.Range(2.618f, 11f);
-                        if (hien) HieuUng.CotNuoc(new Vector3(c.p.x, 0, c.p.z), 0.382f);
+                        if (hien) HieuUng.CotNuoc(new Vector3(c.p.x, SongBien.Cao(c.p.x, c.p.z), c.p.z), 0.382f);
                     }
                 }
                 c.mh.DatBoi(c.trangThai == 1 ? 4.236f : 6.854f);
@@ -253,7 +297,7 @@ namespace PhaoHam
         void CaVoi(Con c, float dt)
         {
             var d = c.mh.dang; float L = d.L;
-            const int Lan = 0, Troi = 1, Tho = 2, LanXuong = 3;
+            const int Lan = 0, Troi = 1, Tho = 2, LanXuong = 3, VotKhoi = 4;
             if (c.trangThai < 0 || (c.trangThai == Lan && (c.p - tieuDiem).magnitude > 1100))
             {   // đặt lại ở vành 420–682 m quanh tiêu điểm, tránh đảo
                 for (int k = 0; k < 16; k++)
@@ -275,7 +319,7 @@ namespace PhaoHam
                 }
             }
             float tg = Time.time - c.moc;
-            float toc = c.luot ? 4.236f : c.loai == LoaiSinhVat.CaVoiXanh ? 2.618f : 2f;
+            float toc = c.trangThai == VotKhoi ? 6.854f : c.luot ? 4.236f : c.loai == LoaiSinhVat.CaVoiXanh ? 2.618f : 2f;
             if (!c.luot) c.yaw += Mathf.Sin(Time.time * 0.0618f + c.chiSo * 2) * dt * 6.854f;
             else if (XaCam(c.p) < 420 && (c.p - tieuDiem).magnitude < 42)
                 SinhVat.Bao(c.loai == LoaiSinhVat.CaVoiXanh ? "Bóng cá voi xanh khổng lồ lướt qua dưới tàu!" : "Bóng cá nhà táng lướt qua dưới tàu!",
@@ -288,8 +332,27 @@ namespace PhaoHam
             {
                 case Lan:
                     c.y = c.luot ? -L * 0.16f : ySau; c.pitch = 0;
-                    if (tg >= c.hen) { c.trangThai = Troi; c.moc = Time.time; c.luot = false; }
+                    if (tg >= c.hen)
+                    {
+                        if (GanTau(c.p, L * 0.5f)) { c.hen += 6.854f; break; }   // không trồi lên xuyên qua tàu: đợi tàu đi qua
+                        // 23,6% lần trồi là cú VỌT KHỎI MẶT NƯỚC (khi đủ gần camera để thấy)
+                        c.trangThai = Random.value < 0.236f && XaCam(c.p) < 900 ? VotKhoi : Troi;
+                        c.moc = Time.time; c.luot = false; c.coMat = false;
+                    }
                     break;
+                case VotKhoi:
+                {   // lao vút lên, nửa thân khỏi nước, xoay nghiêng rồi đổ ầm xuống bằng sườn
+                    const float T = 4.236f;
+                    float u = Mathf.Clamp01(tg / T);
+                    float yDinh = L * 0.236f;
+                    c.y = ySau + (yDinh - ySau) * 4 * u * (1 - u);
+                    c.pitch = Mathf.Lerp(-62, 26, Mathf.SmoothStep(0, 1, u));
+                    c.roll = Mathf.Lerp(0, 68, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.3f, 0.9f, u)));
+                    if (!c.coMat && u >= 0.16f) { c.coMat = true; TeNuoc(c, 1); Phun(c); SinhVat.Bao(c.loai == LoaiSinhVat.CaVoiXanh ? "Cá voi xanh VỌT khỏi mặt nước!" : "Cá nhà táng vọt khỏi mặt nước!", c.loai, 0, c.p, false, "votvoi", 68); }
+                    if (u >= 0.86f && c.hen > 0) { c.hen = -1; TeNuoc(c, 1.618f); }
+                    if (u >= 1) { c.trangThai = Lan; c.moc = Time.time; c.hen = Random.Range(26f, 68f); c.roll = 0; }
+                    break;
+                }
                 case Troi:
                 {
                     float u = Mathf.Clamp01(tg / 2.618f);
@@ -313,6 +376,29 @@ namespace PhaoHam
             }
             c.mh.DatBoi(d.tanSo);
             Dat(c);
+        }
+
+        static bool GanTau(Vector3 p, float le)
+        {
+            foreach (var s in ShipNet.TatCa)
+            {
+                if (s == null || !s.IsSpawned || s.chim.Value) continue;
+                Vector3 k = s.transform.position - p; k.y = 0;
+                if (k.magnitude < le + s.S.L * 0.618f) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Té nước khi thân cá voi xé mặt biển: cột nước lớn + vòng sóng dâng lan ra + tiếng ầm.</summary>
+        void TeNuoc(Con c, float manh)
+        {
+            float L = c.mh.dang.L, xa = XaCam(c.p);
+            if (xa > 1100) return;
+            Vector3 p = new Vector3(c.p.x, 0, c.p.z);
+            HieuUng.CotNuoc(p, L / 26f * 2.618f * manh);
+            VongSong.Tao(p, L * 0.236f, L * 1.618f * manh, 2.618f, 0.618f);
+            AmThanh.Phat("nuoc", p, 1.618f * manh);
+            if (xa < 262) SinhVat.Rung(0.16f * manh, 0.618f);
         }
 
         void Phun(Con c)
@@ -372,9 +458,11 @@ namespace PhaoHam
                 bool chim = s.chim.Value && s.thoiDiemChim > 0 && Time.time - s.thoiDiemChim < 26;
                 if ((s.chay.Value && !s.chim.Value) || chim) tauMoi.Add(s);
             }
+            int nMap = SoDung(caMap.Count);
             for (int k = 0; k < caMap.Count; k++)
             {
                 var c = caMap[k];
+                if (k >= nMap) { c.mh.Hien(false); continue; }
                 ShipNet tau = tauMoi.Count > 0 ? tauMoi[k % tauMoi.Count] : null;
                 if (tau != c.tau)
                 {

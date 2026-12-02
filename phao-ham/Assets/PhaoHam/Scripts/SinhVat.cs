@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace PhaoHam
 {
@@ -31,6 +30,8 @@ namespace PhaoHam
         public const float MauGiuLai = 0.09f;
         /// <summary>Megalodon gây cháy với xác suất 61,8%; cắn tối đa 3 lần (mỗi lần cách ~11 s lượn vây).</summary>
         public const float ChayMegalodon = 0.618f;
+        /// <summary>Megalodon khoét thủng mạn (tàu rò nước như trúng đạn dưới mớn nước) với xác suất 38,2%.</summary>
+        public const float ThungMegalodon = 0.382f;
         public const int SoLanCanToiDa = 3;
         /// <summary>Bắn trúng tổng 16.800 sát thương (= máu Cá Voi) thì megalodon bỏ chạy sớm.</summary>
         public const float MauMegalodon = 16800f;
@@ -97,42 +98,30 @@ namespace PhaoHam
             var go = new GameObject("SinhVat");
             UnityEngine.Object.DontDestroyOnLoad(go);
             go.AddComponent<SinhVatQuanLy>();
-            if (!Application.isBatchMode)
-            {
-                RenderPipelineManager.beginCameraRendering += TruocKhiVe;
-                RenderPipelineManager.endCameraRendering += SauKhiVe;
-            }
             Debug.Log($"[PH] sinh vật biển sẵn sàng{(EpMegalodon ? $" · ép megalodon sau {GiayEpMegalodon:F0} s" : "")}{(EpCaMap ? " · ép cá mập cắn" : "")}{(TatCanh ? " · tắt cảnh" : "")}");
         }
 
-        // ───────────── rung camera (chỉ lúc vẽ, không đụng logic camera của DieuKhien)
+        // ───────────── rung camera: đi qua móc công khai DieuKhien.Rung (không tự đụng transform camera)
         static float rung, hetRung;
-        static Vector3 lechRung;
-        static Camera camRung;
 
-        /// <summary>Rung camera với cường độ `m` (mét) trong `giay` giây (lấy mức lớn nhất nếu đang rung).</summary>
+        /// <summary>Rung camera mức `m` (0…1, theo thang DieuKhien.Rung) kéo dài `giay` giây; lấy mức lớn nhất nếu đang rung.</summary>
         public static void Rung(float m, float giay)
         {
+            if (Application.isBatchMode) return;
             if (Time.time < hetRung && rung > m) return;
             rung = m; hetRung = Time.time + giay;
+            if (DieuKhien.I != null) DieuKhien.I.Rung(m * 0.618f);   // cú giật đầu
         }
 
-        static void TruocKhiVe(ScriptableRenderContext ctx, Camera c)
+        /// <summary>Gọi mỗi khung (SinhVatQuanLy): bù đúng tốc độ tắt dần của DieuKhien (1,618/giây) → giữ rung đều.</summary>
+        internal static void DuyTriRung(float dt)
         {
-            if (c != Camera.main || Time.time >= hetRung) return;
-            float k = rung * Mathf.Clamp01((hetRung - Time.time) / 0.618f);
-            float t = Time.time * 26;
-            lechRung = new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0) * 2 * k;
-            camRung = c;
-            c.transform.position += c.transform.rotation * lechRung;
+            if (Time.time >= hetRung || DieuKhien.I == null) return;
+            float k = Mathf.Clamp01((hetRung - Time.time) / 0.618f);
+            DieuKhien.I.Rung(rung * 1.618f * dt * k);
         }
 
-        static void SauKhiVe(ScriptableRenderContext ctx, Camera c)
-        {
-            if (c != camRung || camRung == null) return;
-            c.transform.position -= c.transform.rotation * lechRung;
-            camRung = null;
-        }
+        public static void DungRung() { hetRung = 0; rung = 0; }
 
         // ───────────── âm thanh tổng hợp riêng (âm trầm megalodon, cắn, phun nước, tiếng cá heo)
         static readonly Dictionary<string, AudioClip> clips = new();
