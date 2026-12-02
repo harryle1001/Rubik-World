@@ -30,6 +30,31 @@ tiệm, kệ, hàng hoá nhỏ, trụ chống, nến bay, bục giảng) dựng 
 - Vật liệu toon theo `docs/world-standard.md`; nội thất & tiệm chỉ vẽ khi ở trong (không gian phép cao 1597 m / 987 m, ngoài tầm cắt 296 m).
 - Bảng đo đầy đủ trước/sau: mục "Số đo" bên dưới.
 
+## Số đo (draw call / nghìn tam giác, SwiftShader; ngoài trời dao động ±20 theo lúc tải)
+
+| Góc | Trước | Sau (máy tính) | Sau (điện thoại) |
+|---|---|---|---|
+| `ngoai-mat-tien` | 119 / 161k | 121 / 164k | 118 / 166k |
+| `ngoai-tren-cao` | 116 / 152k | 120 / 158k | 134 / 180k |
+| `ngoai-cong` | 153 / 451k | 180 / 477k | 182 / 295k |
+| `san-trong` | 248 / 543k | 247 / 545k | 201 / 415k |
+| `dai-sanh` | 245 / 371k | 224 / 357k | 222 / 357k |
+| `pho-phep` | 200 / 608k | 195 / 602k | 176 / 576k |
+| `trong-sanh-don` | 97 / 185k | 124 / 215k | 86 / 166k |
+| `trong-hanh-lang` | 110 / 193k | 110 / 203k | 100 / 193k |
+| `trong-gieng` | 95 / 160k | 109 / 179k | 99 / 180k |
+| `trong-thu-vien` | 78 / 166k | 86 / 181k | 86 / 190k |
+| `trong-lop-anh-sang` | 85 / 158k | 94 / 172k | 83 / 170k |
+| `trong-nha-long` | 53 / 67k | 50 / 63k | 47 / 59k |
+| `trong-bep` | 71 / 113k | 80 / 136k | 83 / 138k |
+| `trong-nha-an` | — (phòng mới) | 88 / 158k | 77 / 146k |
+| `trong-thu-cu` | — (phòng mới) | 67 / 114k | 66 / 114k |
+| `trong-lop-thao-duoc` | — (phòng mới) | 96 / 158k | 92 / 172k |
+| `tiem-dua` | — (phòng mới) | 58 / 80k | 38 / 56k |
+| `tiem-banh-keo` | — (phòng mới) | 62 / 79k | 40 / 54k |
+
+Lỗi console khi chụp: 0 (máy tính và điện thoại).
+
 ## Va chạm
 Nội thất: đồ kit được `collide.js` tự quét như cũ · trong tiệm: kẹp người chơi trong lòng phòng trước quầy (phòng xoay theo mặt tiền) ·
 chân trụ chống ngoài lâu đài → `ctx.boxes`.
