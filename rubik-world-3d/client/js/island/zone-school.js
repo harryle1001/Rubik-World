@@ -321,6 +321,26 @@ export function buildSchoolZone(a) {
     }
   }
 
+  // ================= ĐÀI PHUN NƯỚC 3 TẦNG + VƯỜN HOA φ (bãi trống nam-đông Hội trường) =================
+  // bể r = 2,6 m (≈ φ²), tầng giữa r = 2,6/φ², tầng trên r = 2,6/φ⁴; 8 bồn hoa trên vòng r = 2,6·φ lệch góc vàng; khối Rubik trên đỉnh
+  { const [fx, fz] = P(1580, 775), b = SB, d = DG.follow(null), w1 = PH('glass'), w2 = SH('glass', 1.382), R0 = 2.6, R1 = R0 / PHI ** 2, R2 = R0 / PHI ** 4, GA = Math.PI * (3 - Math.sqrt(5));
+    addFoot(fx - R0 * PHI - 1.2, fz - R0 * PHI - 1.2, fx + R0 * PHI + 1.2, fz + R0 * PHI + 1.2);
+    GR.cyl(R0 * PHI + 0.9, R0 * PHI + 0.9, 0.05, fx, Y, fz, C.walk, 32); for (let k = 0; k < 13; k++) { const a = k * GA; GR.box(0.5, 0.012, 1.1, fx + Math.cos(a) * (R0 + 0.8), Y + 0.05, fz + Math.sin(a) * (R0 + 0.8), SH('stoneWarmL', 0.9), -a); }
+    b.cyl(R0, R0 + 0.12, 0.55, fx, Y, fz, C.trim, 32); b.cyl(R0 + 0.16, R0 + 0.16, 0.08, fx, Y + 0.55, fz, C.stone, 32); GR.cyl(R0 - 0.22, R0 - 0.22, 0.02, fx, Y + 0.56, fz, w1, 32);
+    b.cyl(0.32, 0.45, 1.1, fx, Y + 0.55, fz, C.trim, 12); b.cyl(R1 + 0.1, 0.35, 0.36, fx, Y + 1.62, fz, C.trim, 16); GR.cyl(R1 - 0.02, R1 - 0.02, 0.02, fx, Y + 1.97, fz, w1, 16);
+    b.cyl(0.13, 0.18, 0.55, fx, Y + 1.98, fz, C.trim, 8); b.cyl(R2 + 0.08, 0.16, 0.2, fx, Y + 2.52, fz, C.trim, 12); GR.cyl(R2, R2, 0.02, fx, Y + 2.71, fz, w1, 12);
+    rubikCube(d, fx, Y + 3.05, fz, 0.42, 0.3, true, true);
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; for (let i = 1; i <= 5; i++) { const t = i / 6, r = R1 + (R0 - 0.5 - R1) * t; d.ball(0.06 + 0.02 * (1 - t), fx + Math.cos(a) * r, Y + 1.95 + Math.sin(t * Math.PI) * 0.5 - t * 1.35, fz + Math.sin(a) * r, w2); } }   // tia nước toả 8 hướng
+    d.cyl(0.035, 0.07, 0.55, fx, Y + 2.72, fz, w2, 6);
+    for (let k = 0; k < 8; k++) {   // 8 bồn hoa lệch góc vàng, xen 2 ghế đá
+      const a = k * Math.PI / 4 + GA / 8, r = R0 * PHI, x = fx + Math.cos(a) * r, z = fz + Math.sin(a) * r;
+      if (k === 2 || k === 6) { stoneBench(SB, x, z, -a + Math.PI / 2); continue; }
+      b.cyl(0.62, 0.66, 0.32, x, Y, z, C.stone, 10); d.cyl(0.55, 0.55, 0.04, x, Y + 0.3, z, PH('soil'), 10);
+      for (let j = 0; j < 5; j++) { const q = j * GA; d.ball(0.14, x + Math.cos(q) * 0.32 * Math.sqrt(j / 5), Y + 0.42, z + Math.sin(q) * 0.32 * Math.sqrt(j / 5), C.fl[(j + k) % 4]); } d.ball(0.24, x, Y + 0.38, z, C.leaf, 1, 0.6, 1);
+    }
+    signAt(d, atlas.sign('ĐÀI PHUN NƯỚC φ · 1,618', C.board, '#fff', C.gold), 2.2, 0.3, fx, Y + 0.3, fz + R0 + 0.14);
+  }
+
   // ================= SÂN BÓNG ĐÁ =================
   if (R.field) {
     const f = R.field, b = GR, x0 = X3(f.x + 20), x1 = X3(f.x + f.w - 20), z0 = Z3(f.y + 20), z1 = Z3(f.y + f.h - 20), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, L = x1 - x0, W = z1 - z0, ly = Y + 0.03;

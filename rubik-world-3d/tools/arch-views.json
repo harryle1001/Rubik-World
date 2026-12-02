@@ -138,5 +138,13 @@
  "airport-term": {
   "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'airport'); const o = d.doors[0]; return [o.x, o.z + 6, o.y]; }",
   "cam": "async c => { const d = c.pockets.defs.find(q => q.id === 'airport'); const o = d.doors[0]; return [[o.x - 12, o.y + 7, o.z + 20], [o.x, o.y + 3, o.z - 3]]; }"
+ },
+ "school-top": {
+  "go": "async c => { const m = await import('/js/island/layout.js'); return m.to3(1000, 450); }",
+  "cam": "async c => { const m = await import('/js/island/layout.js'); const a = m.to3(1000, 450); return [[a[0] - 8, 95, a[1] + 30], [a[0], 0, a[1]]]; }"
+ },
+ "school-fountain": {
+  "go": "async c => { const m = await import('/js/island/layout.js'); return m.to3(1580, 700); }",
+  "cam": "async c => { const m = await import('/js/island/layout.js'); const a = m.to3(1660, 900), b = m.to3(1580, 775); return [[a[0], 6, a[1]], [b[0], 1.2, b[1]]]; }"
  }
 }
