@@ -98,6 +98,7 @@ export function createPlayer(ctx) {
   const self = { pos, cam, input, get rot() { return rot; }, frozen: false, speed: 0, root: h.root, get grounded() { return grounded; } };
   // Nhân vật KayKit có animation: nạp xong thì thay cho nhân vật dựng bằng khối
   let hero = null; const animState = {};
+  self.animState = animState; self.emoOff = new THREE.Vector3();   // emotes.js: khoá hoạt ảnh cử chỉ + lệch hình khi ngồi ghế (khung nhân vật: x phải, y lên, z trước)
   self.ready = loadHero(ctx.heroKind || 'student-male-a').then(r => { if (!r) { h.body.visible = true; self.heroFailed = true; return; } hero = r; h.body.visible = false; h.root.add(r.model); r.anim.play(r.set.idle, 0); });
   self.emote = name => { if (hero) emote(hero, animState, name); };
   self.setHero = r => { if (!r || r === hero) return; if (hero) hero.model.removeFromParent(); hero = r; h.body.visible = false; h.root.add(r.model); r.anim.play(r.set.idle, 0); };   // đổi nhân vật (vrm/player-vrm.js)
@@ -250,7 +251,7 @@ export function createPlayer(ctx) {
     if (hero) {
       const m = hero.model;
       if (V) { if (!animState.oneShot || animState.oneShot.until < performance.now()) hero.anim.play(V.anim, 0.25); m.position.set(V.seatX || 0, V.seat || 0, V.seatZ || 0); }
-      else { m.position.set(0, dip, 0); drivePlayer(hero, hs, { speed: self.speed, grounded, vy, impact, dt, walk: P.walk, oneShot: animState.oneShot }); }
+      else { m.position.set(0, dip, 0).add(self.emoOff); drivePlayer(hero, hs, { speed: self.speed, grounded, vy, impact, dt, walk: P.walk, oneShot: animState.oneShot }); }
       const c = Math.cos(rot), s = Math.sin(rot); m.position.x += visOff.x * c - visOff.z * s; m.position.y += visOff.y; m.position.z += visOff.x * s + visOff.z * c;
       m.rotation.set(tilt, 0, lean);
       hero.anim.update(dt);
