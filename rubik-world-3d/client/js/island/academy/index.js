@@ -30,7 +30,8 @@ import { createWear } from './wear.js';                        // đồ mua ở 
 import { L as CL } from './castle.js';
 import { createInterior } from './interior/index.js';   // nội thất 7 tầng (không gian phép trên cao)
 import { createInteriorV3 } from './interior/v3.js';
-import { createShopRooms } from './shop-rooms.js';       // v3: cửa hiệu Phố Phép Thuật vào được (phòng đầy hàng)     // v3: nến bay Nhà Ăn, cú Phòng Thư Cú, bục bài giảng 7 phòng học (learn.js)
+import { createShopRooms } from './shop-rooms.js';
+import { createFacade } from './facade.js';             // v3: trụ chống + tháp nhọn + gờ đá mặt tường ngoài       // v3: cửa hiệu Phố Phép Thuật vào được (phòng đầy hàng)     // v3: nến bay Nhà Ăn, cú Phòng Thư Cú, bục bài giảng 7 phòng học (learn.js)
 import { createForest } from './forest.js';                // rừng phép thuật (thuỳ tây)
 import { createLake } from './forest-lake.js';             // hồ trong rừng
 import { createLife } from './forest-life.js';             // sinh vật phép thuật
@@ -120,6 +121,7 @@ export function createAcademy(ctx) {
   const wear = ctx.wear = createWear(ctx);
   const spells = createSpells(ctx, magic, { toWorld, L: CL, Y: BASE }), content = createContent(ctx, magic, { toWorld, L: CL, Y: BASE });
   const extras = [createPaintings, createCreatures, createTree, createHouses, createCommons, createClasses, createWonders, createAlley, createVillage, createPitch, createBuild].map(f => f(ctx, magic, { toWorld, toLocal, L: CL, Y: BASE }));   // mỗi mô-đun 1 file riêng
+  extras.push(createFacade(ctx, { Y: BASE }));
   const shop = pw(pr0 - 5, -7), shopY = base(shop[0], shop[1]);
   {
     const b = new Batch(), wood = '#a8744a', woodD = '#6e4a30';
