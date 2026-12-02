@@ -10,7 +10,8 @@ namespace PhaoHam
         public static float Mu(float n) => Mathf.Pow(V, n);
     }
 
-    public enum LoaiDan : byte { XuyenGiap = 0, NoManh = 1 }
+    /// <summary>Xích (đạn thứ ba): ít sát thương, xé buồm → làm chậm. Có giới hạn số viên mỗi trận.</summary>
+    public enum LoaiDan : byte { XuyenGiap = 0, NoManh = 1, Xich = 2 }
 
     public enum KieuTrung : byte { Xuyen, XuyenQua, KhongXuyen, NayDan, NoManh, NoManhNho, Dao }
 
@@ -22,7 +23,7 @@ namespace PhaoHam
         public float hp, tocDo, giaToc, quay, xoayThap, napDan, vDan;
         public float satThuongAP, satThuongHE, xuyenAP, xuyenHE, tamBan, tan;
         public float giapMan, giapBoong, giapMui, chayHE, coDan;
-        public int soNong;
+        public int soNong, soXich;
         public ThongSo Sao() => (ThongSo)MemberwiseClone();
     }
 
@@ -32,21 +33,26 @@ namespace PhaoHam
         public const float NuaBanDo = 1309f;   // bản đồ 2618 m
         public const int CapToiDa = 5;
 
-        // Chiều dài 26/42/68, máu 6.8k/16.8k/42k, xuyên giáp 68/178/466 — dãy φ.
+        // BẢNG CÂN BẰNG — mỗi bậc lớp (Cá Heo → Cá Voi → Rùa Biển) nhân theo φ:
+        //   máu, sát thương/phát, xuyên giáp ×φ²   (tàu to chịu đòn gấp φ² nhưng mỗi phát cũng đau gấp φ²)
+        //   thời gian nạp, tản đạn, cháy (HE)  ×φ    → sát thương/giây mỗi khẩu chỉ tăng ×φ: tàu nhỏ không bị "một loạt chết"
+        //   tầm bắn ×√φ, tốc độ ×1/√φ, bẻ lái & xoay pháo ×1/φ → tàu nhỏ đổi tầm lấy cơ động
+        //   số pháo mỗi mạn 3/4/5, đạn xích 5/8/13 (Fibonacci ≈ φ)
+        // Giáp mạn 16/110/288: AP Cá Heo (68) không thủng mạn Rùa → buộc dùng nổ mảnh/xích, đúng vai "đốt tàu lớn".
         public static readonly ThongSo[] Lop =
         {
-            new ThongSo { ten = "Cá Heo", model = "Tau_KhuTruc", vaiTro = "Thuyền nhẹ: nhanh, xoay gắt, nạp nhanh. Dùng đạn nổ đốt tàu lớn.",
+            new ThongSo { ten = "Cá Heo", model = "Tau_KhuTruc", vaiTro = "Thuyền nhẹ: nhanh, xoay gắt, nạp nhanh. Dùng đạn nổ đốt tàu lớn, khói để thoát.",
                 L = 26, B = 8.19f, fb = 2.98f, hp = 6800, tocDo = 16, giaToc = 2.6f, quay = 10, xoayThap = 26, napDan = 4.2f, vDan = 260,
-                satThuongAP = 560, satThuongHE = 350, xuyenAP = 68, xuyenHE = 16, tamBan = 1100, tan = 42,
-                giapMan = 16, giapBoong = 10, giapMui = 10, chayHE = 0.068f, coDan = 0.62f, soNong = 1 },
-            new ThongSo { ten = "Cá Voi", model = "Tau_TuanDuong", vaiTro = "Thuyền buồm: cân bằng. Xuyên giáp tốt vào mạn Cá Heo và Cá Voi.",
-                L = 42, B = 13.23f, fb = 4.82f, hp = 16800, tocDo = 13, giaToc = 1.6f, quay = 6.5f, xoayThap = 16, napDan = 6.8f, vDan = 300,
-                satThuongAP = 1650, satThuongHE = 990, xuyenAP = 178, xuyenHE = 26, tamBan = 1600, tan = 68,
-                giapMan = 110, giapBoong = 26, giapMui = 16, chayHE = 0.11f, coDan = 1f, soNong = 1 },
-            new ThongSo { ten = "Rùa Biển", model = "Tau_ThietGiap", vaiTro = "Chiến hạm: chậm, trâu, một loạt đạn có thể xóa sổ đối thủ đứng ngang.",
-                L = 68, B = 21.43f, fb = 7.8f, hp = 42000, tocDo = 10.5f, giaToc = 1.0f, quay = 4.2f, xoayThap = 10, napDan = 11, vDan = 360,
-                satThuongAP = 5200, satThuongHE = 3200, xuyenAP = 466, xuyenHE = 68, tamBan = 2200, tan = 110,
-                giapMan = 288, giapBoong = 68, giapMui = 26, chayHE = 0.26f, coDan = 1.62f, soNong = 1 },
+                satThuongAP = 560, satThuongHE = 350, xuyenAP = 68, xuyenHE = 16, tamBan = 1272, tan = 42,
+                giapMan = 16, giapBoong = 10, giapMui = 10, chayHE = 0.068f, coDan = 0.62f, soNong = 1, soXich = 5 },
+            new ThongSo { ten = "Cá Voi", model = "Tau_TuanDuong", vaiTro = "Thuyền buồm: cân bằng. Định vị địch cho cả đội, tự sửa nhanh.",
+                L = 42, B = 13.23f, fb = 4.82f, hp = 17800, tocDo = 12.6f, giaToc = 1.6f, quay = 6.18f, xoayThap = 16, napDan = 6.8f, vDan = 300,
+                satThuongAP = 1466, satThuongHE = 916, xuyenAP = 178, xuyenHE = 26, tamBan = 1618, tan = 68,
+                giapMan = 110, giapBoong = 26, giapMui = 16, chayHE = 0.11f, coDan = 1f, soNong = 1, soXich = 8 },
+            new ThongSo { ten = "Rùa Biển", model = "Tau_ThietGiap", vaiTro = "Chiến hạm: chậm, trâu. Giáp tạm để chịu đòn, bắn chụm để kết liễu.",
+                L = 68, B = 21.43f, fb = 7.8f, hp = 46600, tocDo = 9.9f, giaToc = 1.0f, quay = 3.82f, xoayThap = 10, napDan = 11, vDan = 360,
+                satThuongAP = 3838, satThuongHE = 2399, xuyenAP = 466, xuyenHE = 68, tamBan = 2058, tan = 110,
+                giapMan = 288, giapBoong = 68, giapMui = 26, chayHE = 0.178f, coDan = 1.62f, soNong = 1, soXich = 13 },
         };
 
         // Mở khóa bằng kinh nghiệm — không thể mua.

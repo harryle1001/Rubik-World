@@ -74,7 +74,9 @@ namespace PhaoHam
         void BuocDiChuyenMayChu(bool danh, float dt)
         {
             stTruoc = st;
-            VatLyTau.Buoc(ref st, danh ? vao.ga : 0, danh ? LaiTu(vao) : 0, S, dt, this);
+            float lai = danh ? LaiTu(vao) : 0;
+            if (Hong(BoPhan.BanhLai)) lai = laiKet;   // kẹt lái (ShipNet.ChienDau.cs): bánh lái đứng yên ở góc lúc hỏng
+            VatLyTau.Buoc(ref st, danh ? vao.ga : 0, lai, S, dt, this);
             if (buocTuVao < 255) buocTuVao++;
             tocDoNV.Value = st.tocDo;
             if ((nhipGuiMC++ & 1) == 0)
