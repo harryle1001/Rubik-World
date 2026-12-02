@@ -1,0 +1,24 @@
+# Pháo Hạm
+
+Hải chiến tàu buồm hoạt hình 3 đấu 3, chơi mạng — kỹ năng quyết định, không bán sức mạnh.
+Thiết kế chi tiết: [THIET-KE.md](THIET-KE.md).
+
+- **Engine:** Unity 6000.3.29f1 (URP), Netcode for GameObjects 2.14 (máy chủ quyết định mọi thứ).
+- **Tàu:** dựng bằng mã Blender 5.3 — `Tools/art/tau.py` → FBX vào `Assets/Resources/Tau/`.
+- **Ảnh nền, texture (gỗ, buồm, nước, cỏ, cát, đá, bầu trời):** vẽ bằng Gemini (Nano Banana Pro), xóa dấu bằng `Tools/art/xoa_dau*.py`.
+- **Mọi con số theo φ = 1,61803.**
+
+## Dựng & build
+```
+Unity.exe -batchmode -quit -projectPath <thư mục> -executeMethod PhaoHam.XayDung.ChayHet      # PC → Build/PhaoHam.exe
+Unity.exe -batchmode -quit -projectPath <thư mục> -buildTarget Android -executeMethod PhaoHam.XayDung.BuildAndroid   # → Build/PhaoHam.apk
+```
+
+## Tham số dòng lệnh (thử tự động)
+`-autohost` `-autojoin <ip>` `-server` (dùng với `-batchmode -nographics`) `-bots N` `-demnguoc s` `-thoigiantran s`
+`-lop 0|1|2` `-mokhoa` `-tulai` `-dienthoai` `-camung` `-chup file.png -chupsau s` `-thoatsau s`
+
+## Mã nguồn chính (`Assets/PhaoHam/Scripts`)
+Core (thông số φ, nâng cấp, hồ sơ, đạn đạo) · Mang (mạng) · TranDau (luật trận) · ShipNet (tàu) · NaoBot · QuanLyDan ·
+HieuUng (hạt + âm thanh tổng hợp) · TheGioi (biển, đảo) · DieuKhien (camera ngang mạn, bàn phím/chuột/cảm ứng) · GiaoDien (uGUI) · CamUng · Game.
+Editor: `Assets/PhaoHam/Editor/XayDung.cs`. Shader: `Assets/PhaoHam/Shaders`.
