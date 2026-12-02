@@ -206,7 +206,20 @@ export function dressVrm(vrm, model, opt = {}) {
   // ---- mũ chóp nhọn (thân A, dải T), gắn xương đầu ----
   let headTop = head.y + 0.2 * S, hx = head.x, hz = head.z;
   if (hairPts.length) { let my = -9, sx = 0, sz = 0, n = 0; for (const p of hairPts) if (Math.abs(p.x - head.x) < 0.12 * S) { my = Math.max(my, p.y); } for (const p of hairPts) if (p.y > my - 0.06 * S) { sx += p.x; sz += p.z; n++; } headTop = my; if (n) { hx = sx / n; hz = sz / n; } }
-  if (opt.hat) {
+  if (opt.hat === 'beret') {   // mũ nồi: vòm dẹt nghiêng nhẹ (màu áo choàng) + núm nhỏ (màu viền) — Fibonacci 13:8
+    const w = { [iHd]: 1 }, nA = 16, nY = 5, r0 = 0.118 * S, rM = 0.13 * S * PHI * 0.618, y0 = headTop - 0.058 * S, rows = [];
+    for (let k = 0; k <= nY; k++) { const t = k / nY, r = t < 0.38 ? lerp(r0, rM, t / 0.38) : rM * Math.cos((t - 0.38) / 0.62 * Math.PI / 2), yy = y0 + 0.055 * S * Math.sin(t * Math.PI / 2);
+      rows.push([...Array(nA + 1)].map((_, i) => { const a = 2 * Math.PI * i / nA; return A.v(hx + 0.02 * S * t + r * Math.sin(a), yy + 0.013 * S * t * Math.sin(a), hz + r * Math.cos(a), w); })); }
+    A.grid(rows, true);
+    const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Zv = new THREE.Vector3(0, 0, 1);
+    T.box(new THREE.Vector3(hx + 0.02 * S, y0 + 0.062 * S, hz), X, Y, Zv, 0.008 * S, 0.01 * S, 0.008 * S, w);
+    parts.hatY = y0;
+  } else if (opt.hat === 'band') {   // băng đô ngang tóc (màu viền nhà): vòng dẹt ôm theo tóc
+    const w = { [iHd]: 1 }, nA = 24, yb = headTop - 0.06 * S, rows = [];
+    let rx = 0.105 * S, rz = 0.115 * S; { let mx = 0, mz = 0; for (const p of hairPts) if (Math.abs(p.y - yb) < 0.01 * S) { mx = Math.max(mx, Math.abs(p.x - hx)); mz = Math.max(mz, Math.abs(p.z - hz)); } if (mx) rx = mx + 0.006 * S; if (mz) rz = mz + 0.006 * S; }
+    for (const [dy, k] of [[-0.009, 1], [0.009, 1]]) rows.push([...Array(nA + 1)].map((_, i) => { const a = 2 * Math.PI * i / nA, tilt = 0.035 * S * Math.cos(a); return T.v(hx + rx * k * Math.sin(a), yb + dy * S + tilt, hz + rz * k * Math.cos(a), w); }));
+    T.grid(rows, true);
+  } else if (opt.hat) {
     const y0 = headTop - 0.075 * S, rB = 0.21 * S, rC = 0.118 * S, hC = 1.6 / Math.pow(PHI, 3) * S * 0.9, w = { [iHd]: 1 }, nA = 16;
     const brim = [0, 1].map(k => [...Array(nA + 1)].map((_, i) => { const a = 2 * Math.PI * i / nA, r = k ? rB : rC * 0.98; return A.v(hx + r * Math.sin(a), y0 - (k ? 0.012 * S : 0), hz + r * Math.cos(a), w); }));
     A.grid(brim); A.grid(brim.map(row => row.map(i => { const p = A.P.slice(i * 3, i * 3 + 3); return A.v(p[0], p[1] - 0.008 * S, p[2], w); })), true);

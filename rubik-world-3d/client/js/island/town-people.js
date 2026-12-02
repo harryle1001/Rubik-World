@@ -129,7 +129,7 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
     const doTalk = talkT <= 0; if (doTalk) talkT = 0.6;
     // tránh nhau: người đang đi lách nhẹ khỏi người gần (≤ 1/φ m mỗi bên), độ lệch qua lò xo nên không giật
     for (const e of pool) { if (!e.a) continue; e.sx = 0; e.sz = 0; }
-    const pe = ctx.playerEmote; if (pe && pe.t > peSeen) { peSeen = pe.t; const r = REPLY[pe.name]; if (r && now - pe.t < 1500) { let k = 0; for (const e of rank) { if (e.d > 8 || k >= 5) break; e.react = { g: r[0], b: r[1], at: now + 200 + k * 233 + Math.random() * 150 }; k++; } } }
+    const pe = ctx.playerEmote; if (pe && pe.t > peSeen) { peSeen = pe.t; const r = REPLY[pe.name]; if (r && now - pe.t < 1500) { let k = 0; for (const e of rank) { if (k >= 5) break; if (e.d > 8 || e.seat) continue; e.react = { g: r[0], b: r[1], at: now + 200 + k * 233 + Math.random() * 150 }; k++; } } }
     for (let i = 0; i < pool.length; i++) { const A = pool[i]; if (!A.a || A.seat) continue;
       for (let j = i + 1; j < pool.length; j++) { const B = pool[j]; if (!B.a || B.seat) continue;
         const ex = A.px - B.px, ez = A.pz - B.pz, d2 = ex * ex + ez * ez; if (d2 > 0.81 || d2 < 1e-6) continue; const d = Math.sqrt(d2), k = (0.9 - d) * 0.5 / d;
