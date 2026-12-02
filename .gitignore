@@ -10,3 +10,6 @@ www/
 data/houses.json
 data/mg-top.json
 data/*.db*
+
+# cache lưới đi bộ của tools/walk-bot.mjs (nhị phân, lớn)
+docs/shots/unify/walk-grid*/

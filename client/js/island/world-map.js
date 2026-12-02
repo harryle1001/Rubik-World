@@ -102,6 +102,30 @@ body.rs-modal #bMap{display:none}`;
     baseTown = !!RS; baseDone = true;
   }
 
+  // ---------- Nền NGOÀI KHƠI (Học viện, hải đăng, 4 vùng mới, đảo Đồi Thông): vẽ dần từ ĐÚNG độ cao thế giới (terrain.heightAt) ----------
+  // → bản đồ khớp thế giới mà không vẽ tay; 0,4 điểm ảnh/m, mỗi khung tối đa 21 hàng (không khựng); bỏ phần đảo chính (đã có `base`).
+  const OB = { x0: -1400, x1: 900, z0: -1150, z1: 900 }, OPPM = 0.4, outer = document.createElement('canvas');
+  outer.width = Math.round((OB.x1 - OB.x0) * OPPM); outer.height = Math.round((OB.z1 - OB.z0) * OPPM);
+  let outRow = 0; const og = outer.getContext('2d'), orow = og.createImageData(outer.width, 1);
+  function buildOuter(rows) {
+    const Wd = outer.width, d = orow.data;
+    for (let n = 0; n < rows && outRow < outer.height; n++, outRow++) {
+      const z = OB.z0 + (outRow + 0.5) / OPPM;
+      for (let px = 0; px < Wd; px++) {
+        const x = OB.x0 + (px + 0.5) / OPPM, o = px * 4;
+        if (x > B.x0 && x < B.x1 && z > B.z0 && z < B.z1) { d[o + 3] = 0; continue; }
+        const h = ctx.terrain.heightAt(x, z); let c;
+        if (h < 0.15) { if (h < -7.5) { d[o + 3] = 0; continue; } const t = Math.min(1, Math.max(0, -h / 6)); c = [116 + (52 - 116) * t, 214 + (160 - 214) * t, 205 + (168 - 205) * t]; }
+        else if (h < 1.4) c = [244, 221, 156];
+        else if (h > 34) c = [240, 240, 236];
+        else { const t = Math.min(1, (h - 1.4) / 21); c = h > 21 ? [205, 186, 140] : [166 + (96 - 166) * t, 216 + (158 - 216) * t, 115 + (72 - 115) * t]; }
+        d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+      }
+      og.putImageData(orow, 0, outRow);
+    }
+  }
+  ctx.mapBounds = { x0: OB.x0 + 89, x1: OB.x1 - 34, z0: OB.z0 + 89, z1: OB.z1 - 34 };
+
   // ---------- Địa danh ----------
   function places() {
     const L = [];
@@ -113,7 +137,8 @@ body.rs-modal #bMap{display:none}`;
     { const t = ctx.story && ctx.story.state().started && ctx.story.target(); if (t) L.push({ n: '🧩 Nhiệm vụ cốt truyện', x: t[0], z: t[1], ic: '🧩' }); }   // story/: điểm cần tới tiếp theo
     if (ctx.glider) for (const q of ctx.glider.spots()) L.push({ n: q.n, x: q.x, z: q.z, ic: q.ic });   // bệ lượn 🪁 (glider.js)
     // mốc do phần khác đăng ký (ctx.mapPlaces: hải đăng…); mốc ngoài khung bản đồ → ghim ở mép gần nhất kèm ghi chú q.far
-    for (const q of ctx.mapPlaces || []) { const x = Math.max(B.x0 + 13, Math.min(B.x1 - 13, q.x)), z = Math.max(B.z0 + 13, Math.min(B.z1 - 13, q.z)), out = x !== q.x || z !== q.z; L.push({ n: out && q.far ? `${q.n} (${q.far})` : q.n, x, z, ic: q.ic }); }
+    const V = ctx.mapBounds || B;
+    for (const q of ctx.mapPlaces || []) { const x = Math.max(V.x0 + 13, Math.min(V.x1 - 13, q.x)), z = Math.max(V.z0 + 13, Math.min(V.z1 - 13, q.z)), out = x !== q.x || z !== q.z; L.push({ n: out && q.far ? `${q.n} (${q.far})` : q.n, x, z, ic: q.ic }); }
     const sc = ctx.school; if (!sc) return L;
     if (sc.gate) L.push({ n: 'Cổng trường', x: sc.gate[0], z: sc.gate[1], ic: '🏫' });
     const RS = sc.RS;
@@ -226,6 +251,8 @@ body.rs-modal #bMap{display:none}`;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#3aa3a9'; g.fillRect(0, 0, w, h);
     g.imageSmoothingEnabled = zoom < PPM * 2;
+    if (outRow < outer.height) buildOuter(21);
+    g.drawImage(outer, sx(OB.x0), sy(OB.z0), (OB.x1 - OB.x0) * zoom, (OB.z1 - OB.z0) * zoom);
     g.drawImage(base, sx(B.x0), sy(B.z0), (B.x1 - B.x0) * zoom, (B.z1 - B.z0) * zoom);
     const p = ctx.player.pos, inView = (x, z, m = 30) => { const X = sx(x), Y = sy(z); return X > -m && X < w + m && Y > -m && Y < h + m; };
     const near = (x, z) => !opts.near || Math.hypot(x - p.x, z - p.z) < NEAR;

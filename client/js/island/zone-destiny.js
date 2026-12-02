@@ -60,8 +60,8 @@ export function createDestiny(ctx) {
   // =====================================================================================
   // A. LỐI MÒN BÍ MẬT
   // =====================================================================================
-  // ----- A1. 13 đá bước qua lạch (Fibonacci) -----
-  { const [a, b] = P.STONES, n = 13;
+  // ----- A1. 21 đá bước qua lạch (Fibonacci; trước 13 viên cách 1,62 m → khe nước giữa 2 viên, đi bộ hụt chân) -----
+  { const [a, b] = P.STONES, n = 21;
     for (let i = 0; i < n; i++) { const t = i / (n - 1), x = a[0] + (b[0] - a[0]) * t + (i % 2 ? 0.16 : -0.16), z = a[1] + (b[1] - a[1]) * t, r = 0.86 * [1, 0.9, 1.1][i % 3], y = 0.34;
       stones.push([x, y - 0.9, z, r, 0.9, i * 1.3, i % 5 === 2 ? '#86a868' : '#aaa393']);
       ctx.decks.push({ x0: x - 0.82, x1: x + 0.82, z0: z - 0.82, z1: z + 0.82, y }); } }
@@ -112,6 +112,8 @@ export function createDestiny(ctx) {
     for (let k = 0; k < 8; k++) moss(B, x + (rnd() - 0.5) * 0.5, y + 0.4 + k * 0.62, z - 0.6, 0.4 + rnd() * 0.16, 0.9); }   // rêu chỉ ở mặt bắc (−z)
   // nhánh đúng có lối đá mờ; nhánh sai cũng có vài viên để không lộ đáp án
   pathStones([P.F1, [P.F1[0] + 4.4, P.F1[1]], P.FOG.in], 1.2); pathStones([P.F1, [P.F1[0], P.F1[1] - 7]], 1.2); pathStones([P.F1, [P.F1[0] - 7, P.F1[1]]], 1.2);
+  // ngưỡng đá ở cửa ra bãi sương (x −107,6) dày 0,31–0,56 m > 0,3 → collide.js chặn: 2 bậc mặt đi (vô hình) nâng chân lên trước khi bước qua
+  ctx.decks.push({ x0: -109.4, x1: -105.2, z0: -309.6, z1: -306.4, y: H(P.FOG.out[0], P.FOG.out[1]) + 0.2 }, { x0: -108.4, x1: -106.6, z0: -309.6, z1: -306.4, y: H(P.FOG.out[0], P.FOG.out[1]) + 0.4 });
   pathStones([P.FOG.out, P.F2, [P.F2[0], P.F2[1] + 6], [-113, -299], [-119, -297], P.BRIDGE[0]], 1.2); pathStones([P.F2, [P.F2[0], P.F2[1] - 7]], 1.2); pathStones([P.F2, [P.F2[0] - 7.5, P.F2[1]]], 1.2);
   // ----- A7. bãi sương: 6 đèn đá dẫn đường + đá lát thưa -----
   for (const [x, z] of P.LANTERNS) lantern(x, z, 1.3);
@@ -121,17 +123,17 @@ export function createDestiny(ctx) {
   const STUMP = [-116.5, -293.2];
   { const [x, z] = STUMP, y = H(x, z); B.cyl(0.95, 1.15, 0.7, x, y - 0.1, z, '#7a5a3c', 9); for (let k = 0; k < 4; k++) G.cyl(0.9 - k * 0.2, 0.9 - k * 0.2, 0.012, x, y + 0.6 + k * 0.006, z, k % 2 ? '#c9a77a' : '#b08a5c', 13); col(x, z, 1.1); N('mushrooms', x + 1.3, z + 0.4, 1.2); N('log', -112, -300.5, 2.4, undefined); col(-112, -300.5, 0.9); }
 
-  // ----- A9. cầu khỉ: 2 thân tre để đi + tay vịn, chân chống chữ X cắm xuống vực -----
-  { const [[ax, az], [bx]] = P.BRIDGE, L = ax - bx, n = 21, sag = 0.45, yA = P.PLAT.y, Y = t => yA - sag * Math.sin(Math.PI * t), bam = '#b7a14f', bamD = '#8f7d3a';
+  // ----- A9. cầu khỉ: 2 thân tre để đi + tay vịn, chân chống chữ X cắm xuống vực (đầu tây cao hơn 0,25 m: khớp nền cửa hang 8,2 m) -----
+  { const [[ax, az], [bx]] = P.BRIDGE, L = ax - bx, n = 21, sag = 0.45, yA = P.PLAT.y, Y = t => yA + 0.25 * t - sag * Math.sin(Math.PI * t), bam = '#b7a14f', bamD = '#8f7d3a';
     for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, x = ax - L * (t0 + t1) / 2, y = (Y(t0) + Y(t1)) / 2, len = L / n + 0.03, pitch = Math.atan2(Y(t0) - Y(t1), L / n);
       for (const s of [-0.13, 0.13]) B.cyl(0.11, 0.11, len, x, y - 0.12 - len / 2, az + s, i % 2 ? bam : bamD, 6, 0, 0, Math.PI / 2 + pitch);
-      B.cyl(0.05, 0.05, len, x, y + 0.98 - len / 2, az - 0.55, bamD, 5, 0, 0, Math.PI / 2 + pitch);       // tay vịn tre (bờ bắc)
-      B.cyl(0.03, 0.03, len, x, y + 0.9 - len / 2, az + 0.55, '#7a6a4a', 4, 0, 0, Math.PI / 2 + pitch);   // dây thừng (bờ nam)
-      ctx.decks.push({ x0: x - len / 2 - 0.05, x1: x + len / 2 + 0.05, z0: az - 0.42, z1: az + 0.42, y: y + 0.02 });
-      if (i % 3 === 0) for (const s of [-0.55, 0.55]) B.cyl(0.04, 0.04, 1.1, x, y - 0.1, az + s, bamD, 5);
-      for (const s of [-0.62, 0.62]) col(x, az + s, 0.2); }
-    for (const t of [0.24, 0.5, 0.76]) { const x = ax - L * t, y = Y(t); for (const s of [-1, 1]) B.cyl(0.09, 0.11, 13.5, x, y - 12.4, az + s * 2.1, bam, 6, 0, -s * 0.31, 0); }   // chân chống chéo
-    for (const x of [ax + 0.3, bx - 0.3]) for (const s of [-0.75, 0.75]) { B.cyl(0.1, 0.12, 1.7, x, yA - 0.2, az + s, bamD, 6); col(x, az + s, 0.28); }
+      B.cyl(0.05, 0.05, len, x, y + 0.98 - len / 2, az - 0.7, bamD, 5, 0, 0, Math.PI / 2 + pitch);       // tay vịn tre (bờ bắc)
+      B.cyl(0.03, 0.03, len, x, y + 0.9 - len / 2, az + 0.7, '#7a6a4a', 4, 0, 0, Math.PI / 2 + pitch);   // dây thừng (bờ nam)
+      ctx.decks.push({ x0: x - len / 2 - 0.05, x1: x + len / 2 + 0.05, z0: az - 0.55, z1: az + 0.55, y: y + 0.02 });   // mặt đi ±0,55 (lối 1,1 m — trước ±0,42 + cột ±0,62: hở 0,07 m mỗi bên, kẹt)
+      if (i % 3 === 0) for (const s of [-0.7, 0.7]) B.cyl(0.04, 0.04, 1.1, x, y - 0.1, az + s, bamD, 5);   // tay vịn/dây/cột ±0,7 (ngoài lối 1,1 m)
+      for (const s of [-0.75, 0.75]) col(x, az + s, 0.2); }
+    for (const t of [0.24, 0.5, 0.76]) { const x = ax - L * t, y = Y(t); for (const s of [-1, 1]) B.cyl(0.09, 0.11, 13.5, x, y - 13.4, az + s * 2.1, bam, 6, 0, -s * 0.31, 0); }   // chân chống chéo: đỉnh dưới mặt cầu 0,2 m (trước chụm ở giữa lối, nhô 0,78 m → chặn)
+    for (const x of [ax + 0.3, bx - 0.3]) for (const s of [-0.9, 0.9]) { B.cyl(0.1, 0.12, 1.7, x, yA - 0.2, az + s, bamD, 6); col(x, az + s, 0.28); }
     budget.bridge = n; }
 
   // ----- A10. hang đom đóm: ống đá xù xì nằm trong khe vách, đá tảng lấp phía trên -----
