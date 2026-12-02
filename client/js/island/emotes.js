@@ -179,7 +179,7 @@ export function createEmotes(ctx) {
     return false;
   }
   // ---------- gợi ý hành động (nút ✋): cho thú ăn · tưới cây ----------
-  const PLANT_RE = /^kit-(flower|plant|bush|crop|garden|tulip|rose|sunflower)|prop-flower|^flower|^bush/i;
+  const PLANT_RE = /^kit-(flower|bush|plant_(flower|bush|lily)|crop)|prop-flower/i;   // hoa, bụi cây, hoa súng (không tính cỏ, cọ, hàng rào cây)
   let plants = [], plantsAt = -1e9, scanT = 0, near = null;
   function scanNear() {
     near = null; const p = pl.pos;
