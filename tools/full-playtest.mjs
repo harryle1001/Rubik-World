@@ -369,10 +369,10 @@ await run('plane', 'Máy bay: lên → cất cánh → bay qua Học viện → 
   if (dmin > 200) throw new Error('không bay tới được Học viện (gần nhất ' + Math.round(dmin) + ' m)');
   await tap('#bEject'); await T(1500);
   if (await ev(() => __island.aircraft.flying)) throw new Error('nút đỏ không nhảy ra được');
-  let gl = false; for (let i = 0; i < 90; i++) { const s = await ev(() => ({ g: !!(__island.glider && __island.glider.on), gr: __island.player.grounded })); gl = gl || s.g; if (s.gr && i > 2) break; if (i % 3 === 0) await forward(900); else await T(900); }
+  let gl = false; for (let i = 0; i < 90; i++) { const s = await ev(() => ({ g: !!(__island.glider && __island.glider.on), gr: __island.player.grounded || __pt.toasts.some(t => /Tiếp đất/.test(t)) })); gl = gl || s.g; if (s.gr && i > 2) break; if (i % 3 === 0) await forward(900); else await T(900); }
   gl = gl || (await ev(() => __pt.toasts.some(t => /lượn|Diều/.test(t)))); row.note += ` diều ${gl ? 'mở' : 'KHÔNG mở'}`; const h = await health(); row.note += ` đáp ${JSON.stringify(h.pos)}`;
   if (!gl) throw new Error('diều lượn không mở');
-  if (!(await ev(() => __island.player.grounded))) throw new Error('chưa chạm đất sau 90 s');
+  if (!(await ev(() => __island.player.grounded || !!(__island.traverse && __island.traverse.act && __island.traverse.act.ground) || __pt.toasts.some(t => /Tiếp đất/.test(t))))) throw new Error('chưa chạm đất sau 90 s');   /* đáp sườn núi rồi trượt dốc (traverse) vẫn là đã tiếp đất */
   // đáp xuống rồi phải đi tiếp được (không kẹt trên mái/tường thành)
   // đáp xuống rồi vẫn đi lại được (không kẹt trên mái/tường thành/khe đá): thử 4 hướng, đi được ≥ 4 m là đạt
   { const p0 = await P(); let best = 0; for (const [dx, dz] of [[8, 0], [0, 8], [-8, 0], [0, -8]]) { const r = await walkTo(p0.x + dx, p0.z + dz, { sec: 8, near: 1.5 }); const q = await P(); best = Math.max(best, Math.hypot(q.x - p0.x, q.z - p0.z)); if (best >= 4) break; }
