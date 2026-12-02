@@ -236,7 +236,7 @@ export function createVehicles(ctx) {
     if (!cur) {
       if (pl.frozen) return;
       const v = nearestAny(); if (v) { if (v.offer) v.offer(); else ctx.offer(v.label, () => v.type === 'balloon' ? toggleBalloon() : mount(v), 3); } // thú cưỡi tự quyết định nhãn (thuần phục / cưỡi)
-      if ((scanT -= dt) <= 0) { dimUI(); scanT = 0.25; edge = onLand() && p.y < W + 3.5 && pl.grounded ? findAround(isWater, 1.5, 4.5) : null; }
+      if ((scanT -= dt) <= 0) { dimUI(); scanT = 0.25; edge = !ctx.indoor && onLand() && p.y < W + 3.5 && pl.grounded ? findAround(isWater, 1.5, 4.5) : null; }
       if (edge) ctx.offer('⛵ Lên thuyền', boardEdge, 1);
       return;
     }

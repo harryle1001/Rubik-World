@@ -98,6 +98,7 @@ export function createPlayer(ctx) {
   const self = { pos, cam, input, get rot() { return rot; }, frozen: false, speed: 0, root: h.root, get grounded() { return grounded; } };
   // Nhân vật KayKit có animation: nạp xong thì thay cho nhân vật dựng bằng khối
   let hero = null; const animState = {};
+  self.animState = animState; self.emoOff = new THREE.Vector3();   // emotes.js: khoá hoạt ảnh cử chỉ + lệch hình khi ngồi ghế (khung nhân vật: x phải, y lên, z trước)
   self.ready = loadHero(ctx.heroKind || 'student-male-a').then(r => { if (!r) { h.body.visible = true; self.heroFailed = true; return; } hero = r; h.body.visible = false; h.root.add(r.model); r.anim.play(r.set.idle, 0); });
   self.emote = name => { if (hero) emote(hero, animState, name); };
   self.setHero = r => { if (!r || r === hero) return; if (hero) hero.model.removeFromParent(); hero = r; h.body.visible = false; h.root.add(r.model); r.anim.play(r.set.idle, 0); };   // đổi nhân vật (vrm/player-vrm.js)
@@ -123,7 +124,8 @@ export function createPlayer(ctx) {
     const mag = self.frozen ? 0 : Math.min(1, Math.hypot(ix, iz)), n = Math.hypot(ix, iz) || 1; self.mag = mag;   // độ ga (vehicles.js: thả ga thì ngừng đạp)
     const running = input.run || keys.has('ShiftLeft') || keys.has('ShiftRight') || (input.raw != null ? input.raw > 0.92 : input.x * input.x + input.z * input.z > 0.9);   // joystick: theo bán kính thật (trước đường cong)
     const D = ctx.dive, swim = !V && D && D.swimming;   // bơi/lặn (dive.js)
-    const sp = (V ? V.speed * (V.skill || 1) : swim ? D.speed : running ? P.run : P.walk) * mag;
+    const TR = !V && ctx.traverse; if (TR) TR.pre(dt, ix, iz, mag, running); const ACT = TR && TR.act;   // leo mép, thang, trượt… (traverse/)
+    const sp = (V ? V.speed * (V.skill || 1) : swim ? D.speed : running ? P.run : P.walk) * mag * (TR ? TR.speedMul : 1);
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), mx = (Math.cos(cam.yaw) * ix - fx * iz) / n, mz = (-Math.sin(cam.yaw) * ix - fz * iz) / n;
     // quán tính mềm: tăng tốc ≈ φ⁴/s, hãm ≈ φ⁵/s, trên không φ²/s
     const GL = !V && self.glide && self.glide.on ? self.glide : null;   // đang lượn: glider.js lo vận tốc ngang, hướng và tốc độ rơi
@@ -143,6 +145,7 @@ export function createPlayer(ctx) {
     else rotSt.v *= Math.exp(-dt * 12);
     }
     let impact = 0;
+    if (ACT) { vel.x = vel.z = 0; slide.set(0, 0, 0); }   // đang leo/trèo: hành động tự đặt vị trí
 
     // di chuyển + va chạm (phần vật lý — physics.js dựng lưới ctx.grid để tra nhanh vật cản gần)
     // chia nhỏ bước (≤ 0.25 m) để chạy nhanh/đi xe không xuyên tường mỏng; leo bậc ≤ STEP, vách cao hơn thì chặn
@@ -223,6 +226,7 @@ export function createPlayer(ctx) {
     } else if (pos.y > g + (grounded && vy <= 0 ? Math.max(0.45, Math.hypot(pos.x - sx0, pos.z - sz0) * SNAP + 0.1) : 0.3)) grounded = false;
     else if (grounded && vy <= 0) { pos.y = g; vy = 0; } // xuống dốc/bậc: bám mặt đất, không "bay" lơ lửng
     }
+    if (ACT) { ACT.step(dt * TR.ts); if (TR.act === ACT) vy = 0; grounded = ACT.ground !== false; }
     // LƯỚI AN TOÀN vị trí: NaN/vô cực, ra ngoài thế giới (±3 km), lọt dưới mặt đất > 3 m (không phải đang lặn/đi xe)
     // → đặt về điểm an toàn gần nhất trên đất liền (vị trí đứng vững gần nhất); không bao giờ ra biển
     if (!Number.isFinite(pos.x + pos.y + pos.z) || Math.abs(pos.x) > 2900 || Math.abs(pos.z) > 2900 || pos.y < -50 || (!V && !(D && (D.swimming || D.diving)) && self.hover == null && pos.y < g - 3)) {
@@ -258,10 +262,11 @@ export function createPlayer(ctx) {
     if (hero) {
       const m = hero.model;
       if (V) { if (!animState.oneShot || animState.oneShot.until < performance.now()) hero.anim.play(V.anim, 0.25); m.position.set(V.seatX || 0, V.seat || 0, V.seatZ || 0); }
-      else { m.position.set(0, dip, 0); drivePlayer(hero, hs, { speed: self.speed, grounded, vy, impact, dt, walk: P.walk, oneShot: animState.oneShot }); }
+      else if (ACT && ACT.anim) { m.position.set(0, 0, 0); ACT.anim(hero, dt); }   // leo mép/thang/trượt (traverse/)
+      else { m.position.set(0, dip, 0).add(self.emoOff); drivePlayer(hero, hs, { speed: self.speed, grounded, vy, impact, dt, walk: P.walk, oneShot: animState.oneShot }); }
       const c = Math.cos(rot), s = Math.sin(rot); m.position.x += visOff.x * c - visOff.z * s; m.position.y += visOff.y; m.position.z += visOff.x * s + visOff.z * c;
       m.rotation.set(tilt, 0, lean);
-      hero.anim.update(dt);
+      hero.anim.update(dt); if (TR) TR.pose(hero, dt);
       // đứng yên lâu (≥ 5 s, Fibonacci) → ngó quanh; đi tiếp → đầu quay về phía trước
       idleT = !V && grounded && self.speed < 0.3 ? idleT + dt : 0;
       if (idleT > 5 && (lookT -= dt) <= 0) { lookT = 2 + Math.random() * 3; const a = rot + (Math.random() - 0.5) * 2.4; lookPt.x = pos.x + Math.sin(a) * 5; lookPt.z = pos.z + Math.cos(a) * 5; lookPt.on = Math.random() < 0.75; }
@@ -327,6 +332,7 @@ export function createPlayer(ctx) {
     camera.position.set(cx, cy, cz); camera.lookAt(pivot);
     if (ext > 0.002) { ext = damp(ext, 0, extSt, T.lazy, dt); orbQ.copy(camera.quaternion); camera.position.lerp(extPos, ext); camera.quaternion.slerpQuaternions(orbQ, extQ, ext); }
     lastCam.copy(camera.position); snapCam = false;
+    if (ctx.traverse) ctx.traverse.post(dt);   // cả khi đi xe: ẩn nút ngữ cảnh
   };
   // dịch chuyển gần (lên/xuống xe, thuyền, máy bay): nhân vật trượt mượt tới chỗ mới; dịch chuyển xa: camera đặt lại ngay
   self.teleport = (x, z, y) => {

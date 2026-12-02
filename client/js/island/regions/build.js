@@ -10,6 +10,7 @@ import { scatterModel } from '../models.js';
 import { CFG } from '../config.js';
 import { fbm } from '../terrain.js';
 import { PEAK, SNOW_Y, TERRACE, ISLETS, REEF_Y, FUT_Y, FUT_RW } from './plan.js';
+import { vnRoof, vnColumn, brickYard, lantern, VN } from '../rooms/vn.js';   // arch-coast: mái ngói cong, cột lim, sân gạch
 
 const C = new THREE.Color(), C2 = new THREE.Color();
 const glowM = () => new THREE.MeshBasicMaterial({ vertexColors: true });
@@ -114,13 +115,16 @@ function village(R) {
     const D = [34, -34], du = 6.5, dv = 4;
     for (let s = 0; s < 3; s++) b.box(D[0] - du - 1.6 + s * 0.4, D[0] + du + 1.6 - s * 0.4, Y + s * 0.15, Y + (s + 1) * 0.15, D[1] - dv - 1.6 + s * 0.4, D[1] + dv + 1.6 - s * 0.4, '#bdb2a0');
     const fy = Y + 0.45;
-    for (const x of [-6, -2, 2, 6]) for (const z of [-3.5, 0, 3.5]) b.cyl(D[0] + x, fy, D[1] + z, 0.25, 3.4, '#7a3f22', 8);
+    // (arch-coast) cột lim trên chân tảng, mái ngói cong 2 tầng chồng diêm có 4 đầu đao, sân gạch Bát Tràng + 2 trụ biểu + lư hương
+    for (const x of [-6, -2, 2, 6]) for (const z of [-3.5, 0, 3.5]) vnColumn(b, D[0] + x, D[1] + z, fy, 3.5, 0.25);
     b.box(D[0] - du, D[0] + du, fy, fy + 3.2, D[1] - dv, D[1] - dv + 0.25, '#93402a');           // vách sau
     b.box(D[0] - du - 0.6, D[0] + du + 0.6, fy + 3.4, fy + 3.7, D[1] - dv - 0.6, D[1] + dv + 0.6, '#6e4a30');
-    b.gable(D[0] - du - 1.4, D[0] + du + 1.4, D[1] - dv - 1.6, D[1] + dv + 1.6, fy + 3.7, 2.4, '#b4452e');
-    b.gable(D[0] - du + 1.2, D[0] + du - 1.2, D[1] - dv + 0.2, D[1] + dv - 0.2, fy + 5.2, 2.6, '#c45a3a');
-    b.box(D[0] - du + 1, D[0] + du - 1, fy + 7.7, fy + 8.0, D[1] - 0.15, D[1] + 0.15, '#93402a');    // bờ nóc
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.add(new THREE.ConeGeometry(0.22, 1.6, 5), '#93402a', D[0] + sx * (du + 1.4), fy + 4.3, D[1] + sz * (dv + 1.6), 0, sz * 0.7, -sx * 0.7);   // đầu đao cong vút
+    vnRoof(b, D[0] - du - 0.6, D[0] + du + 0.6, D[1] - dv - 0.6, D[1] + dv + 0.6, fy + 3.7, 2.2, { over: 1.0, lift: 1.1 });
+    b.box(D[0] - du + 1.6, D[0] + du - 1.6, fy + 5.0, fy + 5.9, D[1] - dv + 1.6, D[1] + dv - 1.6, '#93402a');   // cổ diêm
+    vnRoof(b, D[0] - du + 1.4, D[0] + du - 1.4, D[1] - dv + 1.4, D[1] + dv - 1.4, fy + 5.9, 2.2, { over: 0.8, lift: 0.9 });
+    brickYard(b, D[0] - 8, D[0] + 8, D[1] + dv + 1.7, D[1] + dv + 13, Y + 0.01);
+    for (const sx of [-1, 1]) { const x = D[0] + sx * 7.2, z = D[1] + dv + 12.4; b.box(x - 0.45, x + 0.45, Y, Y + 0.5, z - 0.45, z + 0.45, VN.stone); b.box(x - 0.32, x + 0.32, Y + 0.5, Y + 5.0, z - 0.32, z + 0.32, VN.lime); b.add(new THREE.SphereGeometry(0.42, 8, 6), VN.gold, x, Y + 5.35, z); b.box(x - 0.4, x + 0.4, Y + 4.6, Y + 4.8, z - 0.4, z + 0.4, VN.tile); }
+    b.cyl(D[0], Y, D[1] + dv + 6, 0.7, 0.5, VN.stone, 10); b.cyl(D[0], Y + 0.5, D[1] + dv + 6, 0.55, 0.7, '#8a6a3a', 10, 0.7);
     for (const x of [-4, 4]) { b.cyl(D[0] + x, fy + 2.4, D[1] + dv + 0.2, 0.02, 0.5, '#3a3344', 4); glow.add(new THREE.SphereGeometry(0.42, 8, 6), '#e0503e', D[0] + x, fy + 2.2, D[1] + dv + 0.2); }   // đèn lồng đỏ
     boxes.push(boxW(R, D[0] - du, D[0] + du, D[1] - dv, D[1] - dv + 0.3, fy + 6));
     // trống đồng Đông Sơn trên bệ đá (điểm 🥁)
