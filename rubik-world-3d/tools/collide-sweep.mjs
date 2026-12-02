@@ -7,12 +7,12 @@
 //    8 tia quanh thân dài 0,23 m (R − 0,12): chạm = LẤN SÂU (thân lún vào vật).
 //  · Cửa: đi xuyên qua từng ô cửa (Học viện, Toà học tập, hải đăng) 2,5 m trước → 2,5 m sau; không tới trong 5 s = KẸT CỬA.
 //  Máy thử không GPU chạy 4–8 khung/s → dt luôn bị kẹp 1/20 s = đúng tình huống "máy chậm" (bước dài nhất).
-// Tuỳ chọn: --spots=N (điểm ngoài trời, mặc định 30) · --modes=run,bike,broom · --only=interior|outdoor|doors · --shots=N
+// Tuỳ chọn: --spots=N (điểm ngoài trời, mặc định 30) · --modes=run,bike,broom · --only=interior|outdoor|doors · --shots=N · --okshots=N (ảnh lần lao đạt đầu tiên mỗi điểm) · --at=x,z
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
 const { chromium } = require('playwright'); import fs from 'fs';
 const arg = (k, d) => { const a = process.argv.find(s => s.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const MOBILE = process.argv.includes('--mobile'), OUT = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'docs/shots/collide-all';
-const SPOTS = +arg('spots', 30), MODES = arg('modes', 'run,bike,broom').split(','), ONLY = arg('only', ''), MAXSHOT = +arg('shots', 12), sfx = MOBILE ? '-mobile' : '';
+const OKSHOT = +arg('okshots', 0), SPOTS = +arg('spots', 30), MODES = arg('modes', 'run,bike,broom').split(','), ONLY = arg('only', ''), MAXSHOT = +arg('shots', 12), sfx = MOBILE ? '-mobile' : '';
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [], t0 = Date.now();
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -134,7 +134,7 @@ const goSpot = s => B(async s => {
   const p = P.pos; return { x: p.x, z: p.z, y: p.y, zone: T.zone(p.x, p.z) };
 }, s);
 
-const res = { spots: [], pens: [], deeps: [], doors: [] }; let shots = 0;
+const res = { spots: [], pens: [], deeps: [], doors: [], okShots: 0 }; let shots = 0;
 const shot = async name => { if (shots >= MAXSHOT) return null; await lowRes(false); await page.waitForTimeout(700); const f = `${OUT}/${String(++shots).padStart(2, '0')}-${name.replace(/[^a-z0-9à-ỹ]+/gi, '-').slice(0, 40)}${sfx}.png`; await page.screenshot({ path: f }); await lowRes(true); return f.split('/').pop(); };
 
 let tested = 0;
@@ -163,6 +163,7 @@ for (const s of spots) {
     if (r.skip) { S.skipMode = r.skip; break; }
     S.dashes++;
     if (r.pen) { S.pen++; const e = { spot: s.name, zone: at.zone, mode, slant, target: tg.hit.name, ...r.pen, path: r.path }; e.shot = await shot(`xuyen-${mode}-${e.name}`); res.pens.push(e); log('  ✗ XUYÊN', mode, slant ? 'chéo' : 'thẳng', e.name, '/', e.par, e.from.map(v => +v.toFixed(2)), '→', e.to.map(v => +v.toFixed(2)), 'v=' + e.v.toFixed(1)); }
+    if (!r.pen && OKSHOT && S.dashes === 1 && res.okShots < OKSHOT) { res.okShots++; await shot(`dung-${mode}-${(at.zone || s.name)}`); }   // ảnh ĐẠT: nhân vật dừng sát vật
     if (r.low && !r.pen) { res.lows = res.lows || []; res.lows.push({ spot: s.name, mode, ...r.low }); }
     if (r.pen) {} else if (r.deep) { S.deep++; res.deeps.push({ spot: s.name, zone: at.zone, mode, slant, ...r.deep }); log('  ~ lấn', mode, r.deep.name, r.deep.at.map(v => +v.toFixed(2))); }
   }
