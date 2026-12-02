@@ -29,7 +29,7 @@ namespace PhaoHam
 
     /// <summary>Một con tàu. Máy chủ mô phỏng và quyết định mọi thứ (chống gian lận);
     /// máy khách chỉ gửi phím bấm + điểm ngắm và vẽ lại.</summary>
-    public class ShipNet : NetworkBehaviour
+    public partial class ShipNet : NetworkBehaviour
     {
         public static readonly List<ShipNet> TatCa = new();
         public static ShipNet CuaToi;
@@ -76,6 +76,7 @@ namespace PhaoHam
                 ngam.Value = vao.ngam;
                 if (tuLai) nao = new NaoBot(this);
             }
+            KhoiTaoChienDau();   // ShipNet.ChienDau.cs: bộ phận, kỹ năng, tản đạn
             if (LaCuaToi) { CuaToi = this; DieuKhien.I?.KhiCoTau(this); }
             viTriTruoc = transform.position;
             chim.OnValueChanged += (a, b) => { if (b) KhiChim(); };
@@ -257,29 +258,10 @@ namespace PhaoHam
 
             ngam.Value = vao.ngam;
             gaNV.Value = vao.ga;
-            DiChuyen(danh ? vao.ga : 0, danh ? vao.lai : 0, dt);
-
-            if (danh)
-            {
-                if (vao.dan != danNV.Value && vao.dan <= 1)
-                {
-                    danNV.Value = vao.dan;
-                    foreach (var th in thaps) th.nap = S.napDan;   // đổi đạn = nạp lại từ đầu
-                    DoiDanRpc(vao.dan);
-                }
-                if (vao.ban) BanNeuSan();
-                if (vao.suaChua && chay.Value && NetworkManager.ServerTime.Time >= mocSuaChua.Value)
-                {
-                    chay.Value = false; thoiGianChay = 0;
-                    mocSuaChua.Value = NetworkManager.ServerTime.Time + 68;
-                }
-            }
-            if (chay.Value)
-            {
-                thoiGianChay -= dt;
-                TruMau(S.hp * 0.0031f * dt, nguoiDot);
-                if (thoiGianChay <= 0) chay.Value = false;
-            }
+            int ga = danh ? vao.ga : 0, lai = danh ? vao.lai : 0;
+            HanCheDiChuyen(ref ga, ref lai, dt);   // bộ phận hỏng, kỹ năng (ShipNet.ChienDau.cs)
+            DiChuyen(ga, lai, dt);
+            ChienDauMayChu(dt, danh);              // bắn, đổi đạn, sửa chữa, cháy/thủng (ShipNet.ChienDau.cs)
         }
 
         void DiChuyen(int ga, int lai, float dt)
@@ -309,102 +291,6 @@ namespace PhaoHam
             sau.x = Mathf.Clamp(sau.x, -gioiHan, gioiHan); sau.z = Mathf.Clamp(sau.z, -gioiHan, gioiHan); sau.y = 0;
             transform.position = sau;
             tocDoNV.Value = tocDo;
-        }
-
-        void BanNeuSan()
-        {
-            for (int i = 0; i < thaps.Count; i++)
-            {
-                var th = thaps[i];
-                if (th.nap > 0 || !th.trongCung || th.lech > SaiSoBan) continue;
-                th.nap = S.napDan;
-                Vector3 dich0 = KepTam(th.mieng.position, vao.ngam);
-                Vector3 huong = dich0 - th.mieng.position; huong.y = 0;
-                float kc = huong.magnitude; huong.Normalize();
-                Vector3 ngang = Vector3.Cross(Vector3.up, huong);
-                float r = S.tan * Mathf.Max(kc, 100) / S.tamBan;
-                var loai = (LoaiDan)danNV.Value;
-                for (int k = 0; k < S.soNong; k++)
-                {
-                    Vector2 tan = Random.insideUnitCircle * r;
-                    Vector3 dich = dich0 + ngang * tan.x + huong * tan.y * Phi.V;   // tản dọc dài hơn ngang
-                    Vector3 goc = th.mieng.position + ngang * ((k - (S.soNong - 1) * 0.5f) * 0.42f * S.coDan);
-                    DanDao.Goc(goc, dich, S.vDan, out float ang);
-                    Vector3 h = dich - goc; h.y = 0; h.Normalize();
-                    Vector3 v = (h * Mathf.Cos(ang * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(ang * Mathf.Deg2Rad)) * S.vDan;
-                    uint id = QuanLyDan.I.TaoDanMayChu(this, goc, v, loai);
-                    BanRpc(id, (byte)i, goc, v, (byte)loai);
-                }
-            }
-        }
-
-        [Rpc(SendTo.ClientsAndHost)]
-        void BanRpc(uint id, byte thap, Vector3 goc, Vector3 v, byte loai)
-        {
-            if (thap < thaps.Count && !IsServer) thaps[thap].nap = S.napDan;
-            QuanLyDan.I.TaoDanHinh(id, goc, v, (LoaiDan)loai, S.coDan, this);
-        }
-
-        [Rpc(SendTo.ClientsAndHost)]
-        void DoiDanRpc(byte dan)
-        {
-            if (!IsServer) foreach (var th in thaps) th.nap = S.napDan;
-        }
-
-        // ───────────────────────── trúng đạn (máy chủ)
-        public void NhanDan(DanMayChu d, Vector3 diem, Vector3 phapTuyen)
-        {
-            if (chim.Value) return;
-            Vector3 cucBo = transform.InverseTransformPoint(diem);
-            Vector3 nCucBo = transform.InverseTransformDirection(phapTuyen);
-            float giap, heSo = 1;
-            if (Mathf.Abs(cucBo.z) > S.L * 0.32f) { giap = S.giapMui; heSo = 0.382f; }   // mũi/đuôi: mỏng nhưng ít trúng chỗ hiểm
-            else if (nCucBo.y > 0.7f) giap = S.giapBoong;
-            else giap = S.giapMan;
-
-            float goc = Vector3.Angle(-d.v.normalized, phapTuyen);   // 0° = đánh vuông góc
-            float dmg = 0; KieuTrung k;
-            if (d.loai == LoaiDan.XuyenGiap)
-            {
-                float xuyen = d.xuyen * Mathf.Lerp(1f, 0.618f, Mathf.Clamp01(d.quangDuong / d.tamBan));
-                float hieuDung = giap / Mathf.Max(Mathf.Cos(goc * Mathf.Deg2Rad), 0.1f);
-                if (goc > 60) k = KieuTrung.NayDan;                        // tàu đặt chéo góc → đạn nảy
-                else if (xuyen < hieuDung) k = KieuTrung.KhongXuyen;
-                else if (xuyen > hieuDung * 4.236f) { k = KieuTrung.XuyenQua; dmg = d.satThuong * 0.1f; }
-                else { k = KieuTrung.Xuyen; dmg = d.satThuong * heSo; }
-            }
-            else
-            {
-                if (d.xuyen >= giap) { k = KieuTrung.NoManh; dmg = d.satThuong * heSo; }
-                else { k = KieuTrung.NoManhNho; dmg = d.satThuong * 0.236f; }
-                if (!chay.Value && Random.value < d.chay) { chay.Value = true; thoiGianChay = 26; nguoiDot = d.chu; }
-            }
-            TrungRpc(d.id, diem, (byte)k, dmg, d.chu != null ? d.chu.NetworkObjectId : 0);
-            TruMau(dmg, d.chu);
-        }
-
-        void TruMau(float dmg, ShipNet ai)
-        {
-            if (dmg <= 0 || chim.Value) return;
-            float that = Mathf.Min(dmg, hp.Value);
-            hp.Value -= that;
-            if (ai != null && ai.doi.Value != doi.Value) TranDau.I?.GhiSatThuong(ai, that);
-            if (hp.Value <= 0.5f)
-            {
-                hp.Value = 0; chim.Value = true; chay.Value = false;
-                than.enabled = false;
-                TranDau.I?.GhiChim(ai, this);
-            }
-        }
-
-        [Rpc(SendTo.ClientsAndHost)]
-        void TrungRpc(uint id, Vector3 diem, byte kieu, float dmg, ulong ai)
-        {
-            QuanLyDan.I.KetThucDanHinh(id);
-            var k = (KieuTrung)kieu;
-            HieuUng.Trung(diem, k, S.coDan);
-            AmThanh.Phat(k == KieuTrung.NayDan || k == KieuTrung.KhongXuyen ? "nay" : "trung", diem, 1);
-            if (CuaToi != null && CuaToi.NetworkObjectId == ai && ai != 0) GiaoDien.I?.Bang(k, dmg);
         }
 
         void KhiChim()

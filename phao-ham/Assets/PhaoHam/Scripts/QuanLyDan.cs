@@ -35,12 +35,13 @@ namespace PhaoHam
         public uint TaoDanMayChu(ShipNet chu, Vector3 goc, Vector3 v, LoaiDan loai)
         {
             var S = chu.S;
-            bool ap = loai == LoaiDan.XuyenGiap;
+            bool ap = loai == LoaiDan.XuyenGiap, xich = loai == LoaiDan.Xich;
             var d = new DanMayChu
             {
                 id = dem++, p = goc, goc = goc, v = v, loai = loai, chu = chu,
-                satThuong = ap ? S.satThuongAP : S.satThuongHE, xuyen = ap ? S.xuyenAP : S.xuyenHE,
-                tamBan = S.tamBan, chay = ap ? 0 : S.chayHE
+                satThuong = ap ? S.satThuongAP : xich ? S.satThuongHE * LuatChoi.XichSatThuong : S.satThuongHE,
+                xuyen = ap ? S.xuyenAP : xich ? 0 : S.xuyenHE,
+                tamBan = S.tamBan, chay = ap || xich ? 0 : S.chayHE
             };
             ds.Add(d);
             return d.id;
@@ -74,6 +75,24 @@ namespace PhaoHam
                 if (np.y < 0 || d.t > 26) het = true;
                 if (het) ds.RemoveAt(i); else d.p = np;
             }
+        }
+
+        /// <summary>Máy chủ: có đạn của đội khác sắp rơi trong bán kính r quanh p không (bot dùng để né).</summary>
+        public bool DanSapRoiGan(Vector3 p, float r, int doiMinh, float trongGiay = 6.8f)
+        {
+            float g = BangTau.G;
+            foreach (var d in ds)
+            {
+                if (d.chu == null || d.chu.doi.Value == doiMinh) continue;
+                // thời gian tới mặt nước: y + vy·t − g·t²/2 = 0
+                float disc = d.v.y * d.v.y + 2 * g * Mathf.Max(d.p.y, 0);
+                float t = (d.v.y + Mathf.Sqrt(disc)) / g;
+                if (t > trongGiay) continue;
+                Vector3 roi = d.p + new Vector3(d.v.x, 0, d.v.z) * t; roi.y = 0;
+                Vector3 q = p; q.y = 0;
+                if ((roi - q).sqrMagnitude < r * r) return true;
+            }
+            return false;
         }
 
         class SoKhoangCach : IComparer<RaycastHit>
@@ -116,7 +135,8 @@ namespace PhaoHam
             g.GetComponent<MeshRenderer>().sharedMaterial = HieuUng.VatLieu(loai == LoaiDan.XuyenGiap ? "Dan" : "DanHE");
             var tr = g.GetComponent<TrailRenderer>();
             tr.widthCurve = new AnimationCurve(new Keyframe(0, 0.42f * co), new Keyframe(1, 0));
-            tr.colorGradient = HieuUng.DoiMau(loai == LoaiDan.XuyenGiap ? new Color(1, 0.86f, 0.5f, 0.9f) : new Color(1, 0.55f, 0.3f, 0.9f), new Color(1, 1, 1, 0));
+            var mauVet = loai == LoaiDan.XuyenGiap ? new Color(1, 0.86f, 0.5f, 0.9f) : loai == LoaiDan.Xich ? new Color(0.72f, 0.78f, 0.86f, 0.9f) : new Color(1, 0.55f, 0.3f, 0.9f);
+            tr.colorGradient = HieuUng.DoiMau(mauVet, new Color(1, 1, 1, 0));
             tr.Clear();
             g.SetActive(true);
             tr.Clear();
