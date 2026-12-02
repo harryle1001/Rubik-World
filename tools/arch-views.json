@@ -11,5 +11,10 @@
  {"name":"trong-thu-vien","k":1,"cam":[26,22,1.7],"look":[8,6,3]},
  {"name":"trong-lop-anh-sang","k":0,"cam":[26,52,1.7],"look":[8,34,1.5]},
  {"name":"trong-nha-long","k":3,"cam":[7,32,1.7],"look":[7,50,1.5]},
- {"name":"trong-bep","k":-1,"cam":[26,22,1.7],"look":[6,4,1.5]}
+ {"name":"trong-bep","k":-1,"cam":[26,22,1.7],"look":[6,4,1.5]},
+ {"name":"trong-nha-an","k":0,"cam":[14.5,24,2.6],"look":[14.5,2,2.2]},
+ {"name":"trong-thu-cu","k":3,"cam":[44,10.5,1.8],"look":[35,1,3.5]},
+ {"name":"trong-lop-thao-duoc","k":2,"cam":[78.5,53.5,2.4],"look":[63,33,0.8]},
+ {"name":"tiem-dua","shop":"wand","near":[10,128],"cam":[-4.6,0.8,2.3],"look":[2,6.5,1.6]},
+ {"name":"tiem-banh-keo","shop":"sweet","near":[10,128],"cam":[-4.5,1.2,2.4],"look":[3,6,1.4]}
 ]
