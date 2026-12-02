@@ -112,6 +112,8 @@ export function createDestiny(ctx) {
     for (let k = 0; k < 8; k++) moss(B, x + (rnd() - 0.5) * 0.5, y + 0.4 + k * 0.62, z - 0.6, 0.4 + rnd() * 0.16, 0.9); }   // rêu chỉ ở mặt bắc (−z)
   // nhánh đúng có lối đá mờ; nhánh sai cũng có vài viên để không lộ đáp án
   pathStones([P.F1, [P.F1[0] + 4.4, P.F1[1]], P.FOG.in], 1.2); pathStones([P.F1, [P.F1[0], P.F1[1] - 7]], 1.2); pathStones([P.F1, [P.F1[0] - 7, P.F1[1]]], 1.2);
+  // ngưỡng đá ở cửa ra bãi sương (x −107,6) dày 0,31–0,56 m > 0,3 → collide.js chặn: 2 bậc mặt đi (vô hình) nâng chân lên trước khi bước qua
+  ctx.decks.push({ x0: -109.4, x1: -105.2, z0: -309.6, z1: -306.4, y: H(P.FOG.out[0], P.FOG.out[1]) + 0.2 }, { x0: -108.4, x1: -106.6, z0: -309.6, z1: -306.4, y: H(P.FOG.out[0], P.FOG.out[1]) + 0.4 });
   pathStones([P.FOG.out, P.F2, [P.F2[0], P.F2[1] + 6], [-113, -299], [-119, -297], P.BRIDGE[0]], 1.2); pathStones([P.F2, [P.F2[0], P.F2[1] - 7]], 1.2); pathStones([P.F2, [P.F2[0] - 7.5, P.F2[1]]], 1.2);
   // ----- A7. bãi sương: 6 đèn đá dẫn đường + đá lát thưa -----
   for (const [x, z] of P.LANTERNS) lantern(x, z, 1.3);
