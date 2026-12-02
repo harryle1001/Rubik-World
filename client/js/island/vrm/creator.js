@@ -31,10 +31,10 @@ export function createCreator(ctx) {
       <div class="rw"><i>Kiểu tóc</i><div class="ch">${Object.entries(HAIRS).filter(([, h]) => h.g.includes(BASES[L.base].gender)).map(([v, h]) => chip(h.name, (L.hairStyle || L.base) === v, 'hairStyle', v)).join('')}</div></div>
       <div class="rw"><i>Tóc</i><div class="ch">${HAIR.map(c => sw(c, L.hair === c, 'hair', c)).join('')}</div></div>
       <div class="rw"><i>Mắt</i><div class="ch">${EYES.map(c => sw(c, L.eye === c, 'eye', c)).join('')}</div></div>
-      <div class="rw"><i>Da</i><div class="ch">${['#f6dcc6', '#e6c2a2', '#c89a74'].map((c, i) => sw(c, (L.skin | 0) === i, 'skin', i)).join('')}</div></div>
+      <div class="rw"><i>Da</i><div class="ch">${['#f6dcc6', '#e6c2a2', '#c89a74', '#ad8160', '#8a6248'].map((c, i) => sw(c, (L.skin | 0) === i, 'skin', i)).join('')}</div></div>
       <div class="rw"><i>Kính</i><div class="ch">${[['none', 'Không'], ['round', '◯ Tròn'], ['square', '▢ Vuông']].map(([v, t]) => chip(t, L.glasses === v, 'glasses', v)).join('')}</div></div>
       <div class="rw"><i>Khăn</i><div class="ch">${chip('Không', !L.scarf, 'scarf', 0)}${chip('🧣 Khăn sọc', !!L.scarf, 'scarf', 1)}</div></div>
-      <div class="rw"><i>Mũ</i><div class="ch">${chip('Không', !L.hat, 'hat', 0)}${chip('🧙 Mũ chóp', !!L.hat, 'hat', 1)}</div></div>
+      <div class="rw"><i>Mũ</i><div class="ch">${chip('Không', !L.hat, 'hat', 0)}${chip('🧙 Mũ chóp', L.hat === true, 'hat', 1)}${chip('🎨 Mũ nồi', L.hat === 'beret', 'hat', 'beret')}${chip('🎀 Băng đô', L.hat === 'band', 'hat', 'band')}</div></div>
       <div class="rw"><i>Hiển thị</i><div class="ch">${chip('✨ Anime', L.mode !== 'chibi', 'mode', 'vrm')}${chip('🧸 Chibi (máy yếu)', L.mode === 'chibi', 'mode', 'chibi')}</div></div>
       <div class="ft"><button data-a="x">Huỷ</button><button class="ok" data-a="ok">💾 Lưu nhân vật</button></div>`;
   }
@@ -68,7 +68,7 @@ export function createCreator(ctx) {
       if (b.dataset.a === 'x') return close();
       if (b.dataset.a === 'ok') { saveAvatar(ctx, { ...L }); close(); ctx.toast && ctx.toast('🎨 Đã lưu nhân vật!'); ctx.onAvatar && ctx.onAvatar({ ...L }); return; }
       const k = b.dataset.k, v = b.dataset.v; if (!k) return;
-      L[k] = k === 'skin' ? +v : k === 'hat' || k === 'scarf' ? v === '1' : v;
+      L[k] = k === 'skin' ? +v : k === 'scarf' ? v === '1' : k === 'hat' ? (v === '0' ? false : v === '1' ? true : v) : v;
       render();
       if (k === 'base') L.hairStyle = v;   // đổi mẫu → về tóc gốc của mẫu
       if (['base', 'glasses', 'hat', 'scarf', 'hairStyle'].includes(k)) rebuild();
