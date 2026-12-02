@@ -35,7 +35,7 @@ export function cutawayMat() {
     Object.assign(sh.uniforms, CUT);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uP; uniform vec3 uC; varying vec3 vWP;')
-      .replace('void main() {', 'void main() {\n  vec3 sd = uP - uC; float st = clamp(dot(vWP - uC, sd) / dot(sd, sd), 0.0, 1.0);\n  if (st < 0.96 && length(vWP - (uC + sd * st)) < 2.618 && vWP.y > uP.y - 0.9) discard;');
+      .replace('void main() {', 'void main() {\n  vec3 sd = uP - uC; float L = length(sd); vec3 dn = sd / max(L, 1e-3); float t = dot(vWP - uC, dn);\n  vec3 lat = vWP - uC - dn * t; lat.y = 0.0;\n  if (t < L - 1.0 && t > 0.0 && length(lat) < 6.854 && vWP.y > uP.y - 0.9) discard;');   // bỏ mảng tường TRƯỚC người chơi (rộng φ²·2,618 m) — nhìn kiểu nhà búp bê
   };
   m.customProgramCacheKey = () => 'interior-cutaway'; m.userData.shared = true;
   return m;
@@ -127,12 +127,12 @@ export function roomKit(ctx, g, name) {
   };
   // cửa sổ vòm (mặt trong tường): kính sáng (GL), khung gỗ, song chia ô, bậu đá. (x, z) chân giữa cửa trên mặt tường, ry hướng ra phòng
   K.window = (x, z, ry, w = 1.6, h = 3.2, y = 1.0, arch = true) => {
-    DB.group(x, y, z, ry, () => {
-      DB.box(w + 0.3, 0.12, 0.3, 0, -0.12, 0.1, C.wallL);                                       // bậu
-      for (const s of [-1, 1]) DB.box(0.12, h, 0.1, s * (w / 2 + 0.06), 0, 0.05, C.woodD);       // khung
-      DB.box(w + 0.24, 0.12, 0.1, 0, h, 0.05, C.woodD); DB.box(0.06, h, 0.06, 0, 0, 0.06, C.woodD);
-      for (let k = 1; k < 4; k++) DB.box(w, 0.05, 0.06, 0, k * h / 4, 0.06, C.woodD);
-      if (arch) DB.push(new THREE.TorusGeometry(w / 2 + 0.06, 0.07, 4, 10, Math.PI), C.woodD, 0, h, 0.05);
+    WB.group(x, y, z, ry, () => {
+      WB.box(w + 0.3, 0.12, 0.3, 0, -0.12, 0.1, C.wallL);                                       // bậu
+      for (const s of [-1, 1]) WB.box(0.12, h, 0.1, s * (w / 2 + 0.06), 0, 0.05, C.woodD);       // khung
+      WB.box(w + 0.24, 0.12, 0.1, 0, h, 0.05, C.woodD); WB.box(0.06, h, 0.06, 0, 0, 0.06, C.woodD);
+      for (let k = 1; k < 4; k++) WB.box(w, 0.05, 0.06, 0, k * h / 4, 0.06, C.woodD);
+      if (arch) WB.push(new THREE.TorusGeometry(w / 2 + 0.06, 0.07, 4, 10, Math.PI), C.woodD, 0, h, 0.05);
     });
     GL.group(x, y, z, ry, () => { GL.plane(w, h, 0, h / 2, 0.02, C.sky); if (arch) GL.push(new THREE.CircleGeometry(w / 2, 10, 0, Math.PI), C.skyL, 0, h, 0.02); });
   };
@@ -166,12 +166,12 @@ export function roomKit(ctx, g, name) {
   };
   // đèn chùm: vòng đồng + bóng phát sáng (GL), treo bằng xích từ trần
   K.chandelier = (x, y, z, r = 1.2, n = 8) => {
-    DB.cyl(0.02, 0.02, 1.6, x, y, z, C.iron, 4); DB.push(new THREE.TorusGeometry(r, 0.05, 4, 16), C.brass, x, y - 0.1, z, 0, Math.PI / 2); DB.push(new THREE.TorusGeometry(r * 0.55, 0.04, 4, 12), C.brass, x, y + 0.35, z, 0, Math.PI / 2);
-    DB.ball(0.16, x, y - 0.35, z, C.brass);
+    CB.cyl(0.02, 0.02, 1.6, x, y, z, C.iron, 4); CB.push(new THREE.TorusGeometry(r, 0.05, 4, 16), C.brass, x, y - 0.1, z, 0, Math.PI / 2); CB.push(new THREE.TorusGeometry(r * 0.55, 0.04, 4, 12), C.brass, x, y + 0.35, z, 0, Math.PI / 2);
+    CB.ball(0.16, x, y - 0.35, z, C.brass);
     for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; GL.ball(0.12, x + Math.cos(a) * r, y + 0.08, z + Math.sin(a) * r, C.lamp, 1, 1.4, 1); } for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; GL.ball(0.09, x + Math.cos(a) * r * 0.55, y + 0.45, z + Math.sin(a) * r * 0.55, C.lamp); }
   };
   // đèn ống/đèn trần vuông
-  K.panel = (x, y, z, w = 1.2, d = 0.3) => { DB.box(w + 0.08, 0.05, d + 0.08, x, y - 0.05, z, C.ironL); GL.box(w, 0.03, d, x, y - 0.08, z, C.lamp); };
+  K.panel = (x, y, z, w = 1.2, d = 0.3) => { CB.box(w + 0.08, 0.05, d + 0.08, x, y - 0.05, z, C.ironL); GL.box(w, 0.03, d, x, y - 0.08, z, C.lamp); };
   // kệ sách cao: thân gỗ + mặt gáy sách (texture gáy sách dùng chung, 4 kiểu), quay mặt theo ry; (x, z) chân giữa mặt trước
   K.bookcase = (x, z, ry, w = 2, h = 2.6, y = 0, seed = 1) => {
     DB.group(x, y, z, ry, () => { DB.box(w, h, 0.45, 0, 0, -0.22, C.woodD); DB.box(w + 0.1, 0.12, 0.5, 0, h, -0.22, C.wood); for (const s of [-1, 1]) DB.box(0.06, h, 0.47, s * w / 2, 0, -0.22, C.wood); });

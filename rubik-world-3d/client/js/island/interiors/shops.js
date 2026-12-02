@@ -13,8 +13,8 @@ const shell = (K, floorTex, wallCol, title, acc) => {
   K.wall(x0, -D, x1, -D, { h: H, col: wallCol }); K.wall(x0, -D, x0, 0, { h: H, col: wallCol }); K.wall(x1, -D, x1, 0, { h: H, col: wallCol });
   K.wall(x0, 0, x1, 0, { h: H, col: wallCol, gaps: [[DX - 0.8, DX + 0.8, 2.5]] });
   for (const [a, b] of [[x0 + 0.6, DX - 1.3], [DX + 1.3, x1 - 0.4]]) if (b - a > 0.6) {   // tủ kính mặt tiền
-    GL.plane(b - a, 2.2, (a + b) / 2, 1.75, -0.17, C.sky, Math.PI); DB.box(b - a + 0.2, 0.12, 0.3, (a + b) / 2, 0.55, -0.2, C.woodD); DB.box(b - a + 0.2, 0.1, 0.2, (a + b) / 2, 2.85, -0.18, C.woodD);
-    for (let x = a + 1.2; x < b - 0.3; x += 1.2) DB.box(0.06, 2.3, 0.08, x, 0.6, -0.18, C.woodD);
+    GL.plane(b - a, 2.2, (a + b) / 2, 1.75, -0.17, C.sky, Math.PI); K.WB.box(b - a + 0.2, 0.12, 0.3, (a + b) / 2, 0.55, -0.2, C.woodD); K.WB.box(b - a + 0.2, 0.1, 0.2, (a + b) / 2, 2.85, -0.18, C.woodD);
+    for (let x = a + 1.2; x < b - 0.3; x += 1.2) K.WB.box(0.06, 2.3, 0.08, x, 0.6, -0.18, C.woodD);
   }
   DB.box(W, 0.9, 0.05, 0, 0, -D + 0.17, SH('wood', 0.9)); DB.box(W, 0.06, 0.08, 0, 0.9, -D + 0.18, C.woodD);   // ốp chân tường gỗ
   K.ceiling(x0, -D, x1, 0, H, C.wallL, 0);
