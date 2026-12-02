@@ -276,6 +276,7 @@ export function createVehicles(ctx) {
       }
       if (pl.hitWater) { pl.hitWater = false; bounce = Math.max(bounce, 1); if (clock > (update.waterT ?? 0)) { update.waterT = clock + 3; ctx.toast('🌊 Xe không chạy dưới nước — đi thuyền ⛵ hoặc xuống xe bơi nhé!', 2600); } } // player.js chặn ở mép nước
       if (bounce > 0.05) { p.x -= hx * bounce * dt; p.z -= hz * bounce * dt; bounce *= Math.exp(-dt * 6); } // lùi về chỗ vừa đi qua (luôn trống)
+      V.camAdd = M.camAdd + Math.min(1.618, sp * 0.1);   // camera lùi xa dần khi chạy nhanh (player.js làm mượt khoảng cách)
       if (bumpT > 0) { bumpT -= dt; V.speed = 0; }
       // 🧍 lên/xuống xe: bước tới bên trái, vắt chân qua yên (≈ 0,45 s) · chân chống gập/dựng theo
       if (mDir) { mA = cl(mA + mDir * dt / (mDir > 0 ? 0.45 : 0.36), 0, 1); if (mDir > 0 && mA >= 1) mDir = 0; else if (mDir < 0 && mA <= 0) { dismount(null, true); return; } }
