@@ -200,7 +200,8 @@ export function buildTownArchitecture(ctx, RS, env) {
     g.push(new THREE.RingGeometry(M.r * 0.62, M.r * 0.62 + 1.3, 40, 1).rotateX(-Math.PI / 2), '#d8cdb5', M.x, Y + 0.02, M.z);
     // lối nối vào đường gần nhất (hướng về tâm thế giới)
     { const P = M.path, L = Math.hypot(P.bx - P.ax, P.bz - P.az), ux = (P.bx - P.ax) / L, uz = (P.bz - P.az) / L, t0 = M.r * 0.62 + 1.3 - M.r * 0.7; for (let t = t0, k = 0; t < L + 0.3; t += 0.85, k++) g.box(1.2, 0.05, 0.6, P.ax + ux * t, Y + 0.012, P.az + uz * t, k % 2 ? '#d8cdb5' : '#cfc2a6', P.ry); }
-    for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2, r = M.r * 0.88; d.ball(0.26, M.x + Math.cos(a) * r, Y + 0.28, M.z + Math.sin(a) * r, ['#e8392f', '#f5c518', '#e85d8a', '#9b59d0', '#ffffff'][(i + M.k) % 5], 1, 0.8, 1); }
+    for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2, r = M.r * 0.88; if (pathDist(M.x + Math.cos(a) * r, M.z + Math.sin(a) * r) < PATH_W / 2 + 0.5) continue;   // chừa lối vào (hoa không chắn lối)
+      d.ball(0.26, M.x + Math.cos(a) * r, Y + 0.28, M.z + Math.sin(a) * r, ['#e8392f', '#f5c518', '#e85d8a', '#9b59d0', '#ffffff'][(i + M.k) % 5], 1, 0.8, 1); }
     trees.push([M.x, M.z, M.k % 2 ? 'phuong' : 'leaf', 1.25]);
     for (let i = 0; i < 3; i++) { const a = M.a + Math.PI / 3 + i * 2 * Math.PI / 3, r = M.r * 0.62 - 1.1; b.group(M.x + Math.cos(a) * r, Y, M.z + Math.sin(a) * r, Math.atan2(-Math.cos(a), -Math.sin(a)), () => { b.box(1.8, 0.14, 0.55, 0, 0.42, 0, '#bdb8ae'); for (const s2 of [-1, 1]) b.box(0.18, 0.42, 0.5, s2 * 0.7, 0, 0, '#a19c93'); }); addFoot(M.x + Math.cos(a) * r - 1, M.z + Math.sin(a) * r - 1, M.x + Math.cos(a) * r + 1, M.z + Math.sin(a) * r + 1); }
   } });
