@@ -105,14 +105,14 @@ export function createPlayer(ctx) {
   // trạng thái chuyển động mượt (tạo 1 lần, không cấp phát mỗi khung hình)
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), pivot = new THREE.Vector3(), pivV = new THREE.Vector3(), ZERO = new THREE.Vector3();
   const visOff = new THREE.Vector3(), visV = new THREE.Vector3(), extPos = new THREE.Vector3(), extQ = new THREE.Quaternion(), orbQ = new THREE.Quaternion(), lastCam = new THREE.Vector3();
-  const rotSt = { v: 0 }, distSt = { v: 0 }, colSt = { v: 0 }, liftSt = { v: 0 }, leanSt = { v: 0 }, tiltSt = { v: 0 }, extSt = { v: 0 }, pyS = { v: 0 }, yawFSt = { v: 0 }, stepSt = { v: 0 }, camStepSt = { v: 0 };
+  const rotSt = { v: 0 }, distSt = { v: 0 }, colSt = { v: 0 }, liftSt = { v: 0 }, leanSt = { v: 0 }, tiltSt = { v: 0 }, extSt = { v: 0 }, pyS = { v: 0 }, yawFSt = { v: 0 }, stepSt = { v: 0 }, camStepSt = { v: 0 }, rotOffSt = { v: 0 };
   let yawF = 0; const slide = new THREE.Vector3(), slideSt = { x: { v: 0 }, z: { v: 0 } };
-  let camDist = CAM.dist, colDist = CAM.dist, camLift = 0, lean = 0, tilt = 0, dip = 0, dipV = 0, ext = 0, snapCam = true, idleT = 0, lookT = 0, prevSpeed = 0, prevY = pos.y, prevDy = 0, stepY = 0, camStep = 0, prevDt = 0, prevOnT = true, wasGrounded = true;
+  let camDist = CAM.dist, colDist = CAM.dist, camLift = 0, lean = 0, tilt = 0, dip = 0, dipV = 0, ext = 0, snapCam = true, idleT = 0, lookT = 0, prevSpeed = 0, prevY = pos.y, prevDy = 0, stepY = 0, camStep = 0, rotOff = 0, prevDt = 0, prevOnT = true, wasGrounded = true;
   const hs = {}, lookSt = {}, lookPt = { x: 0, z: 0, on: false };
   const occ = ctx.camOcc = ctx.camOcc || createCamOcclude(ctx), camTo = new THREE.Vector3();
   // Phương tiện (vehicles.js gán): self.vehicle = { speed, turn, accel, water, fly, lift, anim, seat, camAdd, maxAlt } hoặc null
   self.glide = null; self.airJump = false;   // diều lượn (glider.js gán): { on, steer, sink, camAdd } · airJump: bấm Nhảy giữa không trung
-  self.vehicle = null; self.vel = vel; self.setRot = r => { rot = r; rotSt.v = 0; };
+  self.vehicle = null; self.vel = vel; self.setRot = r => { rotOff = wrapAngle(rot + rotOff - r); if (Math.abs(rotOff) > 2.4) rotOff = 0; rot = r; rotSt.v = 0; };   // lên xe/thuyền: hướng mới có hiệu lực ngay, hình xoay dần (≈ 1/φ³ s)
   Object.defineProperty(self, 'hero', { get: () => hero });
   Object.defineProperty(self, 'vy', { get: () => vy, set: v => { vy = v; } });
   self.update = (dt) => {
@@ -259,7 +259,8 @@ export function createPlayer(ctx) {
     // dáng chạy (nhân vật dựng bằng khối, dùng khi chưa nạp xong model)
     phase += dt * self.speed * 2.1;
     const a = Math.min(1, self.speed / P.walk) * (running ? 1.0 : 0.7);
-    h.root.position.copy(pos); h.root.position.y += stepY; h.root.rotation.y = rot; // lệch độ cao hiển thị (bậc) áp cho cả người lẫn xe
+    rotOff = Math.abs(rotOff) < 1e-3 ? 0 : damp(rotOff, 0, rotOffSt, T.soft, dt);
+    h.root.position.copy(pos); h.root.position.y += stepY; h.root.rotation.y = rot + rotOff; // lệch độ cao hiển thị (bậc) áp cho cả người lẫn xe
     h.legL.rotation.x = Math.sin(phase) * a; h.legR.rotation.x = -Math.sin(phase) * a;
     h.armL.rotation.x = -Math.sin(phase) * a; h.armR.rotation.x = Math.sin(phase) * a;
     h.body.position.y = Math.abs(Math.cos(phase)) * 0.08 * a; h.body.rotation.x = running ? 0.15 * a : 0;
