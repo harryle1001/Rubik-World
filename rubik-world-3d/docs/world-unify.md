@@ -96,7 +96,13 @@ Công cụ: `node tools/unify-shots.mjs --out=… [--url=…] [--only=id,…]` (
 - Chênh còn lại (sân trường +15…+29) là nhiễu: học sinh/NPC VRM đứng ngẫu nhiên khác nhau giữa 2 trang (bật/tắt lưới trên cùng trang cho ±30 draw call ngược chiều).
 - Các điểm > 150 draw call đã vượt từ TRƯỚC nhánh này (trường, quảng trường, thị trấn, Học viện, Rừng Thiền, Thiên Định) → việc của session tối ưu GPU.
 
-## 6. Việc cho session khác
+## 6. Kiểm thử sau khi ghép nhánh chính
+- `collide-test` (máy tính): **40/40** — có loại mới "biển chỉ đường".
+- `full-playtest --size=desk`: **24/29**. Đỏ có sẵn: `academy` (cầu thang xoay trong lâu đài), `destiny` (kịch bản bot nhắm đúng vị trí đèn đá trên lối), `lighthouse` (leo 144 bậc). `broom`, `class`: nhánh chính gốc `ad63f80` chạy riêng cũng đỏ y hệt → không do nhánh này. `train`, `bike` xanh.
+- Sau khi ghép thêm traverse (leo mép, thang…): `walk-drive` 10/10 ✅.
+- Lỗi có sẵn của nhánh chính: `assets/noel/Textures/colormap.png` 404 (commit Giáng sinh — `.gitignore` chặn `*.png`, cần `git add -f`).
+
+## 7. Việc cho session khác
 - Nhiều điểm đã > 150 draw call TỪ TRƯỚC (không do nhánh này): xem bảng §5 — cần session tối ưu GPU.
 - Rừng Thiên Định: bãi sương có cổng sương dịch chuyển về nếu rẽ sai — đúng thiết kế đố hướng; lối đúng đi bộ được.
 - Khu mới / dựng lại: lấy số đo từ `standard.js`, màu từ `PAL`, cầu từ `links.bridge()`, biển từ `ctx.waymarks.sign()`.
