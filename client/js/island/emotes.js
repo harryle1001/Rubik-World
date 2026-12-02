@@ -107,6 +107,7 @@ export function createEmotes(ctx) {
     if (h.isVrm && !h.anim.has(E.clip) && !opt.retry) { addEmoteClips(h).then(() => play(id, { ...opt, retry: 1 })); return true; }   // lần đầu: chờ nạp clip (~140 KB)
     stop(true);
     if (E.seat && !opt.seat) return sitNearest();
+    if (E.id === 'lay' && ctx.skyshow && ctx.skyshow.gaze && !opt.local) { ctx.skyshow.gaze(true); send(E); return true; }   // 🌌 = chế độ ngắm trời có sẵn (skyshow.js: nằm ngửa, camera ngửa lên, sao băng, ước điều)
     if (E.rail && !opt.force && !railAhead()) { toast('🌅 Đứng sát lan can / hàng rào rồi chọn <b>Tựa lan can</b> nhé!'); return false; }
     const dur = playOn(h, st, E); if (!dur) return false;
     cur = E; held = E.loop ? E : null; idleT = 0;
@@ -263,6 +264,6 @@ export function createEmotes(ctx) {
     o.hero._props = o.hero._props || emoteProps(o.hero); playOn(o.hero, o.est, E);
     if (!o.hero.isVrm && net.bubble) net.bubble(id, E.icon, true);
   });
-  const api = { update, play, stop, open: openWheel, close: closeWheel, list: EMOTES, get current() { return cur; }, nearestSeat, get ready() { return ready; } };
+  const api = { update, play, stop, open: openWheel, close: closeWheel, list: EMOTES, get current() { return cur; }, nearestSeat, get ready() { return ready; }, get idleT() { return idleT; } };
   return api;
 }
