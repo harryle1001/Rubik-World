@@ -121,7 +121,7 @@ function v70fSky(d){
     g.globalCompositeOperation = 'source-over'; }
   if(q >= 1 && clear && t >= 1010 && t <= 1110){ const a = Math.min(1, (t - 1010)/30, (1110 - t)/30); const gr = g.createLinearGradient(cw, 0, 0, ch);
     gr.addColorStop(0, `rgba(255,170,80,${.2*a})`); gr.addColorStop(.62, `rgba(255,140,90,${.06*a})`); gr.addColorStop(1, 'rgba(255,120,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, cw, ch); }
-  if(q >= 1 && d > .15){ g.globalAlpha = Math.min(.55, (d - .15)*1.1); g.drawImage(S.vig, -cw*.12, -ch*.12, cw*1.24, ch*1.24); g.globalAlpha = 1; }
+  if(q >= 1 && d > .15) v78pVig(g, S.vig, Math.min(.55, (d - .15)*1.1));   // v78p: viền tối vẽ sẵn đúng cỡ, bỏ phần giữa trong suốt
   g.restore();
 }
 
@@ -198,8 +198,9 @@ function v70fFxInit(){
     try { v70fLandmarks(VBn, d); if(run) v70fFireworks(dt, VBn); ctx.save(); ctx.globalCompositeOperation = 'lighter'; v70fDrawP(run ? dt : 0, true); ctx.restore(); v70fSky(d); v70fNear(run ? dt : 0); v70fLightning(run ? dt : 0); }
     catch(e){ if(!V70F.stat.e2){ V70F.stat.e2 = 1; console.warn('v70f over', e); } }
     V70F.stat.ms = performance.now() - t; }; }
-  if(typeof v25Dark === 'function'){ const k0 = v25Dark; v25Dark = function(d){ const r = k0.apply(this, arguments);   // đêm sâu hơn: phủ lại lớp tối có lỗ sáng (đèn vẫn sáng)
-    if(r && V70F.on && V70F.q >= 1 && d > .2 && SPR.dc && !(typeof FEED !== 'undefined' && FEED)){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = (V70F.q === 2 ? .6 : .45)*Math.min(1, (d - .2)/.3); ctx.imageSmoothingEnabled = true; ctx.drawImage(SPR.dc, 0, 0, cvs.width, cvs.height); ctx.restore(); }
-    return r; }; }
+  if(typeof v25Dark === 'function'){ const k0 = v25Dark; v25Dark = function(d){   // đêm sâu hơn: lớp tối đậm thêm (đèn vẫn sáng)
+    // v78p: không vẽ lớp tối lần 2 nữa — báo v25Dark độ đậm thêm (V25.boost) để nó dựng sẵn, chỉ tô màn hình 1 lần
+    const kb = V70F.on && V70F.q >= 1 && d > .2 && !(typeof FEED !== 'undefined' && FEED) ? (V70F.q === 2 ? .6 : .45)*Math.min(1, (d - .2)/.3) : 0;
+    V25.boost = kb; try { return k0.apply(this, arguments); } finally { V25.boost = 0; } }; }
   if(typeof strike === 'function'){ const k0 = strike; strike = function(){ const r = k0.apply(this, arguments); v70fShake(.35); return r; }; }
 }

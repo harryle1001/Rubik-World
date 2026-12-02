@@ -42,3 +42,32 @@ Copy cả `index.html`, `sw.js`, `dist/` (và `js/` để dự phòng). Header c
   cache rồi hỏi lại ở nền (ETag), đổi thì báo trang (còn ở màn chờ → tự tải lại).
 - **Ảnh**: `python3 v74l-png.py ../../assets` nén lại PNG không mất chất lượng (kiểm tra từng điểm ảnh RGBA), −65% dung lượng.
 - Đo: `NET=fast3g|4g CPU=4 node v74l-perf.js <url>` (tốc độ mở, lần 1 + lần 2) · `node v74l-mem.js <url> [phút] [zones|play]` (heap + canvas).
+
+## v78p — ngân sách hiệu năng (BẮT BUỘC trước khi gộp bản mới)
+**Vì sao phonecheck "tụt FPS" dù code không đổi:** game chạy theo GIỜ THẬT (v76t) — giờ trong ngày, mùa (6 giờ/lần) và thời tiết
+(15 phút/lần) đổi theo đồng hồ. Chạy phonecheck buổi tối giờ VN = luôn gặp ĐÊM (lớp tối + đèn), có khi thêm bão tuyết → FPS thấp hơn
+ban ngày nhiều. Đo xen kẽ v76 / v77 / v77b / main ở cùng giờ + thời tiết: không có chênh lệch do code. phonecheck giờ ghi cột
+"Giờ game · thời tiết"; ghim giờ để so: `PC_AT=2026-12-02T21:30:00+07:00 node tools/build/phonecheck.js`.
+
+**Kiểm ngân sách** (máy chủ 8761 đang chạy):
+```bash
+node tools/build/v78p-perf.js --budget          # ~4 phút. FAIL (mã thoát 1) nếu điện thoại dọc < 50 fps hoặc khung chậm nhất > 50 ms
+node tools/build/v78p-perf.js --budget --cpu=2  # trên máy mạnh (cloud): CPU chậm ×2 ≈ điện thoại tầm trung
+```
+Đo tình huống XẤU NHẤT (đêm 21:30 + bão tuyết) và ngày nắng, khoá mức đồ hoạ "Cân bằng" (không cho game tự hạ để che lỗi), chờ 6 giây
+cho ổn định, 3 lần lấy trung vị. Hiệu ứng mới (ánh sáng, hạt, lớp phủ) phải thử ở `--scene=dem-baotuyet`.
+
+**Tìm chỗ chậm:** `--profile` (hàm JS tốn nhất), `--overdraw` (mỗi hàm tô bao nhiêu "màn hình" mỗi khung), `--diag` (DOM bị ghi liên tục,
+hẹn giờ tốn nhất), `--timeline=20` (FPS từng giây từ lúc vào game), `--eval="code"` (thử tắt/bật một phần), `--trace=t.json`.
+So hai bản: chạy 2 máy chủ (git worktree) rồi đo XEN KẼ (A B A B…) — đo lần lượt dễ bị trôi do máy.
+
+**Quy tắc vẽ rút ra (v78p):**
+- Mỗi lượt tô cả màn hình (fillRect/drawImage phủ hết canvas) tốn ~1 ms trên điện thoại yếu. Ban ngày ~4 lượt/khung; đừng thêm lớp phủ
+  toàn màn hình mới — gộp vào lớp có sẵn (`v78pTint(a, b)` gộp 2 màu phủ thành 1; lớp tối ban đêm nhận độ đậm thêm qua `V25.boost`).
+- Không `drawImage` phóng to cả màn hình mỗi khung (lọc ảnh rất đắt): vẽ sẵn đúng cỡ 1 lần, mỗi khung chỉ chép (xem `v78pVig`).
+- DOM: chỉ ghi khi giá trị đổi — `v78pText(el, v)`, `v78pAttr(el, k, v)`, `v78pHtml(el, v)`.
+- Không gọi `getImageData` trên canvas chính mỗi khung (trình duyệt có thể chuyển canvas sang vẽ bằng CPU).
+
+**Đồ hoạ tự động (v78p + v70f):** Cài đặt → Đồ hoạ: Mượt / Cân bằng / Đẹp, "Tự hạ khi máy chậm". 6 giây đầu sau khi vào game là khởi động
+(không tự hạ, không giảm độ nét); sau đó đo 5 giây, FPS trung bình < 45 → hạ 1 mức. Mức do máy tự hạ KHÔNG lưu (lần sau đo lại);
+chỉ lưu mức người chơi tự chọn.

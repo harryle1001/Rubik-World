@@ -1,6 +1,9 @@
 // Kiểm tra game trên điện thoại + máy tính bằng Playwright (Chromium).
 // Dùng: node tools/build/phonecheck.js [url=http://localhost:8761/] [thư-mục-kết-quả=tools/build/phonecheck-out]
 // Cần máy chủ đang chạy (node tools/build/serve.js . 8761). Kết quả: report.md, report.json, ảnh *.png.
+// v78p: game chạy theo GIỜ THẬT → đêm/thời tiết nặng làm FPS thấp hơn ban ngày. Báo cáo ghi giờ trong game + thời tiết lúc đo.
+//   Muốn so giữa các lần chạy thì ghim giờ: PC_AT=2026-12-02T21:30:00+07:00 node tools/build/phonecheck.js (giờ VN, giả đồng hồ trình duyệt).
+//   Đo kỹ / ngân sách hiệu năng: node tools/build/v78p-perf.js --budget (xem README).
 // Kiểm: lỗi console, tràn ngang, nút < 44px, chữ < 14px, nút lọt ra ngoài màn hình, FPS đứng yên / khi đi, nhân vật có đi được không.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -83,10 +86,12 @@ async function moveFor(page, v, ms) {
   const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu-rasterization'] });
   const report = { url: URL, at: new Date().toISOString(), views: [] };
   for (const v of VIEWS) {
-    const ctx = await browser.newContext({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: v.touch ? 2 : 1, isMobile: v.touch, hasTouch: v.touch,
+    const ctx = await browser.newContext({ timezoneId: 'Asia/Ho_Chi_Minh', viewport: { width: v.w, height: v.h }, deviceScaleFactor: v.touch ? 2 : 1, isMobile: v.touch, hasTouch: v.touch,
       userAgent: v.touch ? 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36' : undefined });
     // Không đụng Firebase thật: chặn SDK + API Google, nhân vật thử chỉ sống trong trình duyệt thử này.
     await ctx.route(/gstatic\.com\/firebasejs|googleapis\.com|firebaseio\.com|firebaseapp\.com/, r => r.abort());
+    if (process.env.PC_AT) await ctx.addInitScript(at => { const off = Date.parse(at) - Date.now(), D = Date;
+      window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } }; }, process.env.PC_AT);
     const page = await ctx.newPage(); const errors = [];
     page.on('pageerror', e => errors.push('lỗi JS: ' + e.message.slice(0, 200)));
     page.on('console', m => { if (m.type() !== 'error' || IGNORE.test(m.text())) return; const u = (m.location() || {}).url || '';
@@ -130,6 +135,7 @@ async function moveFor(page, v, ms) {
     await page.screenshot({ path: path.join(OUT, v.name + '-1-vao.png') });
     const MIN_TAP = v.touch ? MIN_TAP_TOUCH : MIN_TAP_MOUSE;
     const a = await page.evaluate(audit, { MIN_TAP, MIN_FONT });
+    const scene = await page.evaluate(() => { try { return window.__dbg('fmt(clock) + " · " + WEATHERS[weather].name + (lightLevel() > .05 ? " · đêm" : "")'); } catch (e) { return '?'; } });
     const idle = await fpsFor(page, 4000);
     const p0 = await pos(page);
     const [moving, how] = await Promise.all([fpsFor(page, 4000), moveFor(page, v, 3600)]);
@@ -137,17 +143,17 @@ async function moveFor(page, v, ms) {
     const p1 = await pos(page);
     const walked = p0 && p1 ? Math.round(Math.hypot(p1[0] - p0[0], p1[1] - p0[1])) : null;
     await page.screenshot({ path: path.join(OUT, v.name + '-2-sau-khi-di.png') });
-    report.views.push({ ...v, loadMs, idle, moving, moveBy: how, walked, popups, errors: [...new Set(errors)], ...a });
+    report.views.push({ ...v, scene, loadMs, idle, moving, moveBy: how, walked, popups, errors: [...new Set(errors)], ...a });
     await ctx.close();
-    console.log(`${v.name}: ${idle.fps} fps đứng / ${moving.fps} fps đi, đi được ${walked}px, ${errors.length} lỗi, ${a.smallTap.length} nút nhỏ, ${a.smallText.length} chữ nhỏ`);
+    console.log(`${v.name} (${scene}): ${idle.fps} fps đứng / ${moving.fps} fps đi, đi được ${walked}px, ${errors.length} lỗi, ${a.smallTap.length} nút nhỏ, ${a.smallText.length} chữ nhỏ`);
   }
   await browser.close();
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 2));
   const warn = (x, bad) => bad ? x + ' ⚠' : x;
   const md = ['# Kiểm tra điện thoại — ' + report.at, '', 'URL: ' + URL, '',
-    '| Màn hình | Tải (s) | FPS đứng | FPS khi đi | Khung chậm nhất | Đi được | Lỗi | Tràn ngang | Nút nhỏ (cảm ứng < 44px, chuột < 24px) | Chữ < 14px | Nút ra ngoài |',
-    '|---|---|---|---|---|---|---|---|---|---|---|',
-    ...report.views.map(v => `| ${v.name} ${v.w}×${v.h} | ${(v.loadMs / 1000).toFixed(1)} | ${warn(v.idle.fps, v.idle.fps < FPS_OK)} | ${warn(v.moving.fps, v.moving.fps < FPS_OK)} | ${v.moving.worstMs} ms | ${warn(v.walked == null ? '?' : v.walked + 'px', !v.walked)} | ${warn(v.errors.length, v.errors.length)} | ${warn(v.overflowX > 0 ? v.overflowX + 'px' : 'không', v.overflowX > 0)} | ${v.smallTap.length} | ${v.smallText.length} | ${v.offscreen.length} |`)];
+    '| Màn hình | Giờ game · thời tiết | Tải (s) | FPS đứng | FPS khi đi | Khung chậm nhất | Đi được | Lỗi | Tràn ngang | Nút nhỏ (cảm ứng < 44px, chuột < 24px) | Chữ < 14px | Nút ra ngoài |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|',
+    ...report.views.map(v => `| ${v.name} ${v.w}×${v.h} | ${v.scene} | ${(v.loadMs / 1000).toFixed(1)} | ${warn(v.idle.fps, v.idle.fps < FPS_OK)} | ${warn(v.moving.fps, v.moving.fps < FPS_OK)} | ${v.moving.worstMs} ms | ${warn(v.walked == null ? '?' : v.walked + 'px', !v.walked)} | ${warn(v.errors.length, v.errors.length)} | ${warn(v.overflowX > 0 ? v.overflowX + 'px' : 'không', v.overflowX > 0)} | ${v.smallTap.length} | ${v.smallText.length} | ${v.offscreen.length} |`)];
   for (const v of report.views) {
     md.push('', `## ${v.name} (đi bằng ${v.moveBy})`, '', `Ảnh: ${v.name}-1-vao.png, ${v.name}-2-sau-khi-di.png`);
     if (v.popups.length) md.push('', 'Bảng tự hiện khi vào game (đã đóng): ' + v.popups.map(p => '“' + p + '”').join(', '));
