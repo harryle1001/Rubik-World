@@ -15,7 +15,7 @@ import { animCtl } from '../models.js';
 export const NAMES = { idle: 'Idle', walk: 'Walking_A', run: 'Running_A', jump: 'Jump_Idle', cheer: 'Cheer', interact: 'Interact', pickup: 'PickUp', sit: 'Sit_Chair', floor: 'Sit_Floor_Idle', no: 'Head_No', hit: 'Hit_A', use: 'Use_Item',
   wave: 'Wave', joy: 'Joy_Jump', read: 'Read', cast: 'Cast', celebrate: 'Celebrate', bow: 'Bow' };   // vrm-emotes.js
 // biểu cảm (VRoid: happy · sad · angry · relaxed · Surprised); 'surprised' kèm há miệng nhẹ
-const FEEL = { happy: { happy: 1 }, surprised: { Surprised: 1, aa: 0.3 }, sad: { sad: 0.8 }, angry: { angry: 0.7 }, calm: { relaxed: 0.6 } };
+const FEEL = { happy: { happy: 1 }, surprised: { Surprised: 1, aa: 0.3 }, sad: { sad: 0.8 }, angry: { angry: 0.7 }, calm: { relaxed: 0.6 }, yawn: { aa: 0.8, relaxed: 0.5 } };   // yawn: emotes.js (ngáp)
 const FEEL_KEYS = ['happy', 'Surprised', 'aa', 'sad', 'angry', 'relaxed'];
 const JOY = /^(Cheer|Wave|Joy_Jump|Celebrate)$/;   // clip vui → mắt cười
 const exCache = new Map();
