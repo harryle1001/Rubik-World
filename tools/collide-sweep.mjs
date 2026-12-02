@@ -7,7 +7,7 @@
 //    8 tia quanh thân dài 0,23 m (R − 0,12): chạm = LẤN SÂU (thân lún vào vật).
 //  · Cửa: đi xuyên qua từng ô cửa (Học viện, Toà học tập, hải đăng) 2,5 m trước → 2,5 m sau; không tới trong 5 s = KẸT CỬA.
 //  Máy thử không GPU chạy 4–8 khung/s → dt luôn bị kẹp 1/20 s = đúng tình huống "máy chậm" (bước dài nhất).
-// Tuỳ chọn: --spots=N (điểm ngoài trời, mặc định 30) · --modes=run,bike,broom · --only=interior|outdoor · --shots=N
+// Tuỳ chọn: --spots=N (điểm ngoài trời, mặc định 30) · --modes=run,bike,broom · --only=interior|outdoor|doors · --shots=N
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
 const { chromium } = require('playwright'); import fs from 'fs';
 const arg = (k, d) => { const a = process.argv.find(s => s.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
@@ -47,7 +47,8 @@ await B(async () => {
     while (st.length) { const o = st.pop(); if (!o.visible || o === root || o.isBone || o.isSkinnedMesh || o.userData.outline || o.userData.noCollide || SKIP.test(o.name || '')) continue;
       for (const ch of o.children) st.push(ch);
       if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || (Array.isArray(o.material) ? !o.material.every(solid) : !solid(o.material))) continue;
-      if (o.isInstancedMesh && !o.count) continue; const d = C.debugSrc(o); if (d.dead) continue;   // vật động (người, xe chạy, chim…)
+      if (o.isInstancedMesh && !o.count) continue; const d = C.debugSrc(o); if (d.dead) continue;
+      if (/^nature-/.test(o.name) && !o.castShadow) continue;   // cây/đá terrain: chỉ bản GẦN (bản xa/LOD là khối thô, đổi chỗ theo khoảng cách)   // vật động (người, xe chạy, chim…)
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.isInstancedMesh && !o.boundingSphere) o.computeBoundingSphere && o.computeBoundingSphere();
       s.copy(o.isInstancedMesh && o.boundingSphere ? o.boundingSphere : o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
       if (Math.hypot(s.center.x - x, s.center.z - z) < s.radius + R) out.push({ o, c: s.center.clone(), r: s.radius }); }
@@ -68,7 +69,7 @@ await B(async () => {
   };
   const R0 = 0.35, DEEP = R0 - 0.12;
   T.overlap = (x, y, z) => { const L = nearAt(x, z, 1); if (!L.length) return null; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, h = T.ray(x, y + 0.6, z, Math.cos(a), Math.sin(a), DEEP, L); if (h) return h; } return null; };
-  T.freeAt = (x, z, y) => !T.overlap(x, y, z) && !C.blocked(x, z, y, y);
+  T.freeAt = (x, z, y) => { if (T.overlap(x, y, z) || C.blocked(x, z, y, y)) return false; for (let k = 0; k < 8; k++) if (C.blocked(x + Math.cos(k * 0.785) * 0.5, z + Math.sin(k * 0.785) * 0.5, y, y)) return false; return true; };
   // vòng điều khiển + trọng tài mỗi khung
   const loop = () => { try { step(); } catch (e) { T.err = String(e.stack || e).slice(0, 400); if (T.drive) T.drive.done = true; console.error('sweep loop', T.err); } requestAnimationFrame(loop); };
   const step = () => {
@@ -77,10 +78,12 @@ await B(async () => {
       const p = P.pos; if (D.g0 == null) { D.g0 = T.gt; D.w0 = performance.now(); D.lx = p.x; D.lz = p.z; D.ly = p.y; D.wasIn = !!T.overlap(p.x, p.y, p.z); } const t = T.gt - D.g0;
       // trọng tài: đoạn đi trong khung vừa rồi
       const dx = p.x - D.lx, dz = p.z - D.lz, L = Math.hypot(dx, dz);
-      if (L > 1e-3) for (const h of [0.45, 1.0]) { const hit = T.ray(D.lx, Math.min(D.ly, p.y) + h, D.lz, dx, dz, L); if (hit) { D.pen = { ...hit, from: [D.lx, D.lz, D.ly], to: [p.x, p.z, p.y], h, t, v: L / Math.max(1e-3, T.gt - (D.lt ?? D.g0)) }; break; } }
+      if (L > 1e-3) for (const h of [0.45, 1.0]) { const hit = T.ray(D.lx, Math.min(D.ly, p.y) + h, D.lz, dx, dz, L); if (hit) { if (h < 0.5 && !T.ray(D.lx, Math.min(D.ly, p.y) + 1.0, D.lz, dx, dz, L + 0.6)) { if (!D.low) D.low = { ...hit, at: [p.x, p.z, p.y] }; continue; }   // chỉ vướng ở 0,45 m, 1 m thông: bậc/gờ thấp chưa có mặt đỡ (việc của mặt đi), ghi riêng
+        D.pen = { ...hit, from: [D.lx, D.lz, D.ly], to: [p.x, p.z, p.y], h, t, v: L / Math.max(1e-3, T.gt - (D.lt ?? D.g0)) }; break; } }
       if (!D.pen) { const ov = T.overlap(p.x, p.y, p.z); if (ov && !D.wasIn && !D.deep) D.deep = { ...ov, at: [p.x, p.z, p.y], t }; D.wasIn = !!ov; }
       D.lx = p.x; D.lz = p.z; D.ly = p.y; D.lt = T.gt; D.path.push([+p.x.toFixed(2), +p.z.toFixed(2)]);
-      let ux = D.gx - p.x, uz = D.gz - p.z; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l;
+      if (D.wx != null && Math.hypot(D.wx - p.x, D.wz - p.z) < 0.45) D.wx = null;
+      let ux = (D.wx ?? D.gx) - p.x, uz = (D.wz ?? D.gz) - p.z; const l = D.wx != null ? 9 : Math.hypot(ux, uz) || 1, lu = Math.hypot(ux, uz) || 1; ux /= lu; uz /= lu;
       const y = P.cam.yaw, m = D.mag; P.input.x = (Math.cos(y) * ux - Math.sin(y) * uz) * m; P.input.z = (Math.sin(y) * ux + Math.cos(y) * uz) * m; P.input.run = D.run;
       if (D.pen || t > D.dur || performance.now() - D.w0 > D.dur * 15000 || (D.reach && l < D.reach)) { P.input.x = P.input.z = 0; P.input.run = false; D.done = true; D.end = [p.x, p.z, p.y]; D.L = l; }
     }
@@ -98,7 +101,7 @@ const wait = gs => B(gs => new Promise(r => { const g0 = __sw.gt, w0 = performan
 
 // ---------- điểm thử ----------
 const spots = [];
-if (ONLY !== 'interior') {
+if (ONLY !== 'interior' && ONLY !== 'doors') {
   const land = await B(() => { const c = __island, T = __sw, out = []; for (let x = -610; x <= 610; x += 34) for (let z = -610; z <= 610; z += 34) { const g = c.terrain.heightAt(x, z); if (g > 0.6) out.push([x, z, +g.toFixed(1), T.zone(x, z)]); } return out; });
   // cạnh toà nhà/tường (ctx.boxes): đứng cách mép 2,6 m — rải đều; xen kẽ với điểm lưới đất liền (rải đều). Điểm trống (không có vật trong 16 m) không tính.
   const bx = await B(() => (__island.boxes || []).filter(b => b.top - __sw.sup((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2) > 1.5 && b.top < 900).map(b => [+(b.x1 + 2.6).toFixed(1), +((b.z0 + b.z1) / 2).toFixed(1), 0, __sw.zone(b.x1 + 2.6, (b.z0 + b.z1) / 2)]));
@@ -108,7 +111,7 @@ if (ONLY !== 'interior') {
   for (const p of pick) spots.push({ kind: 'outdoor', name: p[3] || `(${p[0]}, ${p[1]})`, x: p[0], z: p[1] });
   log('đất liền:', land.length, 'điểm lưới 34 m ·', bx.length, 'điểm cạnh toà nhà');
 }
-if (ONLY !== 'outdoor') {
+if (ONLY !== 'outdoor' && ONLY !== 'doors') {
   for (const k of [-1, 0, 1, 2, 3]) spots.push({ kind: 'interior', name: `Học viện tầng ${k}`, academy: k });
   for (const f of [0, 1, 2]) spots.push({ kind: 'interior', name: `Toà học tập tầng ${f}`, school: f });
   spots.push({ kind: 'interior', name: 'Hải đăng (trong tháp)', lighthouse: 1 });
@@ -154,12 +157,13 @@ for (const s of spots) {
       P.setRot(Math.atan2(Math.cos(a), Math.sin(a))); P.cam.yaw = Math.atan2(-Math.cos(a), -Math.sin(a)); P.snapCamera && P.snapCamera();
       T.drive = { gx, gz, dur: (d + 3) / T.speed(mode) + 1.2, mag: 1, run: true, path: [] };
       await new Promise(r => { const f = () => T.drive.done ? r() : setTimeout(f, 60); f(); });
-      const D = T.drive; return { mode: got, pen: D.pen || null, deep: D.deep || null, end: D.end, path: D.pen ? D.path.slice(-6) : undefined };
+      const D = T.drive; return { mode: got, pen: D.pen || null, deep: D.deep || null, low: D.low || null, end: D.end, path: D.pen ? D.path.slice(-6) : undefined };
     }, [plan, tg, slant, mode]);
     if (r.skip) { S.skipMode = r.skip; break; }
     S.dashes++;
     if (r.pen) { S.pen++; const e = { spot: s.name, zone: at.zone, mode, slant, target: tg.hit.name, ...r.pen, path: r.path }; e.shot = await shot(`xuyen-${mode}-${e.name}`); res.pens.push(e); log('  ✗ XUYÊN', mode, slant ? 'chéo' : 'thẳng', e.name, '/', e.par, e.from.map(v => +v.toFixed(2)), '→', e.to.map(v => +v.toFixed(2)), 'v=' + e.v.toFixed(1)); }
-    else if (r.deep) { S.deep++; res.deeps.push({ spot: s.name, zone: at.zone, mode, slant, ...r.deep }); log('  ~ lấn', mode, r.deep.name, r.deep.at.map(v => +v.toFixed(2))); }
+    if (r.low && !r.pen) { res.lows = res.lows || []; res.lows.push({ spot: s.name, mode, ...r.low }); }
+    if (r.pen) {} else if (r.deep) { S.deep++; res.deeps.push({ spot: s.name, zone: at.zone, mode, slant, ...r.deep }); log('  ~ lấn', mode, r.deep.name, r.deep.at.map(v => +v.toFixed(2))); }
   }
   await B(() => __sw.off()); if (s.kind === 'outdoor') tested++;
   res.spots.push(S); log(S.name, '|', S.zone, '| vật', n, '| lao', S.dashes, '| xuyên', S.pen, '| lấn', S.deep);
@@ -181,16 +185,16 @@ if (ONLY !== 'outdoor') {
       const mx = (d.a[0] + d.b[0]) / 2, mz = (d.a[1] + d.b[1]) / 2, free = q => { const ux = q[0] - mx, uz = q[1] - mz, L = Math.hypot(ux, uz); for (const r of [2.5, 1.8, 3.2, 4]) for (const sd of [0, 0.6, -0.6, 1.2, -1.2]) { const x = mx + ux / L * r - uz / L * sd, z = mz + uz / L * r + ux / L * sd, y = T.sup(x, z, q[2] + 1); if (Math.abs(y - q[2]) < 1.2 && T.freeAt(x, z, y)) return [x, z, y]; } return q; };
       T.setArea(mx, mz); A = free(A); Bp = free(Bp); if (!d.lh && !I.inside) { I.enter('hall'); await new Promise(r => setTimeout(r, 2500)); }
       P.teleport(A[0], A[1], Math.max(A[2], T.sup(A[0], A[1], A[2] + 1))); await new Promise(r => setTimeout(r, 900)); if (Math.abs(P.pos.y - A[2]) > 2) return { skip: 'không đứng được ở đầu cửa', y: P.pos.y };
-      P.cam.yaw = Math.atan2(-(Bp[0] - A[0]), -(Bp[1] - A[1])); T.drive = { gx: Bp[0], gz: Bp[1], dur: 5, mag: 0.85, run: false, reach: 0.6, path: [] };
+      P.cam.yaw = Math.atan2(-(Bp[0] - A[0]), -(Bp[1] - A[1])); T.drive = { gx: Bp[0], gz: Bp[1], wx: mx, wz: mz, dur: 7, mag: 0.85, run: false, reach: 0.6, path: [] };
       await new Promise(r => { const f = () => T.drive.done ? r() : setTimeout(f, 60); f(); });
-      return { ok: T.drive.L < 0.6 && !T.drive.pen, L: +T.drive.L.toFixed(2), end: T.drive.end.map(v => +v.toFixed(2)), pen: T.drive.pen ? T.drive.pen.name : null }; }, [d, dir]);
+      return { ok: T.drive.L < 0.6 && T.drive.wx == null && !T.drive.pen, L: +T.drive.L.toFixed(2), end: T.drive.end.map(v => +v.toFixed(2)), pen: T.drive.pen ? T.drive.pen.name : null }; }, [d, dir]);
     const e = { name: d.name, dir, ...r }; res.doors.push(e);
     if (!r.skip && !r.ok) { e.shot = await shot('ket-cua-' + d.name); log('  ✗ KẸT CỬA', d.name, dir, r); }
   }
   log('cửa:', res.doors.filter(d => d.ok).length, '/', res.doors.filter(d => !d.skip).length, 'đi qua được', '| bỏ', res.doors.filter(d => d.skip).length);
 }
 
-const sum = { mobile: MOBILE, spots: res.spots.filter(s => !s.skip).length, skipped: res.spots.filter(s => s.skip).length, dashes: res.spots.reduce((a, s) => a + (s.dashes || 0), 0), pen: res.pens.length, deep: res.deeps.length,
+const sum = { mobile: MOBILE, spots: res.spots.filter(s => !s.skip).length, skipped: res.spots.filter(s => s.skip).length, dashes: res.spots.reduce((a, s) => a + (s.dashes || 0), 0), pen: res.pens.length, deep: res.deeps.length, lowStep: (res.lows || []).length,
   doors: res.doors.filter(d => !d.skip).length, doorStuck: res.doors.filter(d => !d.skip && !d.ok).length, modes: MODES, minutes: +((Date.now() - t0) / 60000).toFixed(1), errors: errors.slice(0, 10) };
 console.log('TÓM TẮT', JSON.stringify(sum));
 fs.writeFileSync(`${OUT}/sweep${sfx}.json`, JSON.stringify({ sum, ...res }, null, 1));

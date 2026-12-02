@@ -2,6 +2,7 @@
 // xem CREDITS.txt) → instancing qua placeKit; đồ không có model (giường, lò sưởi, vạc, quả địa cầu, đồng hồ, kính thiên văn) → khối greybox gộp.
 // furnish(k, y, B) → { kit: { tên model: [[x, y, z, scale, rotY], …] } } và vẽ khối vào B.stone / B.glow (toạ độ mặt bằng, y tuyệt đối).
 import * as THREE from 'three';
+import { FLOORS } from './plan.js';
 
 const PI = Math.PI, H = PI / 2;
 const WOOD = '#6e4a30', WOODL = '#a8744a', GOLD = '#c9a24a', IRON = '#3a3a44';
@@ -197,5 +198,8 @@ export function furnish(k, y, B) {
       torchRow(6, 24, 24.7, PI); put('kk_candle_triple', 23, 5.6, 0.9, 0, 1.0);
       break;
   }
+  // lối cửa luôn thông: bỏ đồ (model kit) đặt trong khoảng 1,6 m hai bên ô cửa (rộng cửa + 0,6 m) — trước đây đồ không chặn nên không lộ
+  const doors = (FLOORS[k] && FLOORS[k].doors) || [];
+  for (const n in kit) kit[n] = kit[n].filter(([x, , z]) => !doors.some(([dx, dz, ax, w = 3]) => ax === 'x' ? Math.abs(x - dx) < w / 2 + 0.3 && Math.abs(z - dz) < 1.6 : Math.abs(z - dz) < w / 2 + 0.3 && Math.abs(x - dx) < 1.6));
   return { kit };
 }
