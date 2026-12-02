@@ -21,6 +21,7 @@ export function createPlayerVrm(ctx) {
         if (!h) continue;
         st.loadMs = Math.round(performance.now() - t0);
         h.model.traverse(o => { if (o.isMesh && o.castShadow) o.receiveShadow = true; });
+        if (ctx.prewarm) await ctx.prewarm(h.model);   // biên dịch shader + tải texture trước khi hiện → không khựng lần đầu quay camera (smooth.js)
         const old = cur; P.setHero(h); cur = h; st.active = true; lastHouse = houseOf(ctx, look); if (old) old.dispose();
       }
     } finally { busy = false; }

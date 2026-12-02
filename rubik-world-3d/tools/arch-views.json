@@ -1,150 +1,20 @@
-{
- "plaza": {
-  "go": "async c => { const m = await import('/js/island/sample/plaza.js'); return [m.PLAZA.x - 16, m.PLAZA.z + 4]; }",
-  "yaw": 1.9,
-  "pitch": 0.35,
-  "dist": 14
- },
- "school-gate": {
-  "go": "async c => { const m = await import('/js/island/layout.js'); return [m.GATE3[0] - 4, m.GATE3[1]]; }",
-  "yaw": 1.57,
-  "pitch": 0.28,
-  "dist": 12
- },
- "school-hall": {
-  "go": "async c => { const m = await import('/js/island/layout.js'); const r = c.school.RS.R.hall; const p = m.to3(r.x - 120, r.y + r.h / 2); return p; }",
-  "yaw": 1.57,
-  "pitch": 0.3,
-  "dist": 14
- },
- "school-yard": {
-  "go": "async c => { const m = await import('/js/island/layout.js'); return m.to3(700, 600); }",
-  "yaw": 0.6,
-  "pitch": 0.5,
-  "dist": 22
- },
- "school-in": {
-  "go": "async c => { c.schoolInterior.enter(); return null; }",
-  "pitch": 0.45,
-  "dist": 9,
-  "wait": 7000
- },
- "town-shops": {
-  "go": "async c => { const m = await import('/js/island/layout.js'); const b = m.BLOCKS[2]; return [b.c[0], b.c[1]]; }",
-  "yaw": 0.8,
-  "pitch": 0.45,
-  "dist": 20
- },
- "airport": {
-  "go": "async c => { const m = await import('/js/island/layout.js'); const e = m.EXTRA.find(q => q.id === 'K'); return [(e.r[0] + e.r[2]) / 2, (e.r[1] + e.r[3]) / 2 - 8]; }",
-  "yaw": 0.4,
-  "pitch": 0.4,
-  "dist": 26
- },
- "station": {
-  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'station'); const o = d.doors[1]; return [o.x + Math.sin(o.ry) * 4, o.z + Math.cos(o.ry) * 4, o.y]; }",
-  "cam": "async c => { const d = c.pockets.defs.find(q => q.id === 'station'); const o = d.doors[0]; return [[o.x + Math.sin(o.ry) * 22 + Math.cos(o.ry) * 6, o.y + 7, o.z + Math.cos(o.ry) * 22 - Math.sin(o.ry) * 6], [o.x, o.y + 5, o.z]]; }"
- },
- "school-lobby": {
-  "go": "async c => { c.schoolInterior.enter(); await new Promise(r=>setTimeout(r,800)); return [684, 720, 1.2]; }",
-  "yaw": -2.4,
-  "pitch": 0.32,
-  "dist": 11,
-  "wait": 6000
- },
- "school-gallery": {
-  "go": "async c => { c.schoolInterior.enter(); await new Promise(r=>setTimeout(r,800)); return [697.5, 716, 6.7]; }",
-  "yaw": -1.57,
-  "pitch": 0.25,
-  "dist": 9,
-  "wait": 6000
- },
- "school-library": {
-  "go": "async c => { c.schoolInterior.enter(); await new Promise(r=>setTimeout(r,800)); return [689, 694, 1.2]; }",
-  "yaw": 3.14,
-  "pitch": 0.3,
-  "dist": 10,
-  "wait": 6000
- },
- "school-library-up": {
-  "go": "async c => { c.schoolInterior.enter(); await new Promise(r=>setTimeout(r,800)); return [698.5, 684, 6.7]; }",
-  "yaw": -1.57,
-  "pitch": 0.35,
-  "dist": 8,
-  "wait": 6000
- },
- "school-gym": {
-  "go": "async c => { c.schoolInterior.enter(); await new Promise(r=>setTimeout(r,800)); return [689.5, 731, 1.2]; }",
-  "yaw": 0,
-  "pitch": 0.3,
-  "dist": 11,
-  "wait": 6000
- },
- "school-office": {
-  "go": "async c => { const m = await import('/js/island/layout.js'); return m.to3(565, 420); }",
-  "cam": "async c => { const m = await import('/js/island/layout.js'); const a = m.to3(500, 335), b = m.to3(580, 560); return [[a[0], 3.2, a[1]], [b[0], 8, b[1]]]; }"
- },
- "school-office-far": {
-  "go": "async c => { const m = await import('/js/island/layout.js'); return m.to3(565, 420); }",
-  "cam": "async c => { const m = await import('/js/island/layout.js'); const a = m.to3(330, 330), b = m.to3(590, 560); return [[a[0], 16, a[1]], [b[0], 6, b[1]]]; }"
- },
- "shop-book-in": {
-  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-book'); c.player.teleport(d.door.x, d.door.z + 1.5, 1.2); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); return null; }",
-  "pitch": 0.42,
-  "dist": 7,
-  "wait": 5000
- },
- "shop-bake-in": {
-  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-bake'); c.player.teleport(d.door.x, d.door.z + 1.5, 1.2); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); return null; }",
-  "pitch": 0.42,
-  "dist": 7,
-  "wait": 5000
- },
- "shop-mart-in": {
-  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-mart'); c.player.teleport(d.door.x, d.door.z + 1.5, 1.2); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); return null; }",
-  "pitch": 0.42,
-  "dist": 7,
-  "wait": 5000
- },
- "shop-street": {
-  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-bake'); return [d.door.x, d.door.z + 6]; }",
-  "cam": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-bake'); return [[d.door.x - 2, 6, d.door.z + 16], [d.door.x - 2, 3, d.door.z - 3]]; }"
- },
- "station-in": {
-  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'station'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d, 0); return null; }",
-  "pitch": 0.62,
-  "dist": 13,
-  "wait": 6000
- },
- "station-in2": {
-  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'station'); const o = d.doors[1]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d, 1); return null; }",
-  "pitch": 0.3,
-  "dist": 12,
-  "wait": 6000
- },
- "airport-in": {
-  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'airport'); const o = d.doors[0]; c.player.teleport(o.x, o.z + 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d, 0); return null; }",
-  "pitch": 0.55,
-  "dist": 13,
-  "wait": 6000
- },
- "airport-in2": {
-  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'airport'); const o = d.doors[0]; c.player.teleport(o.x, o.z + 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d, 0); await new Promise(r => setTimeout(r, 1500)); return [0 - 4, 1100 - 2, 1.2]; }",
-  "yaw": 2.4,
-  "pitch": 0.45,
-  "dist": 12,
-  "wait": 5000
- },
- "airport-term": {
-  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'airport'); const o = d.doors[0]; return [o.x, o.z + 6, o.y]; }",
-  "cam": "async c => { const d = c.pockets.defs.find(q => q.id === 'airport'); const o = d.doors[0]; return [[o.x - 12, o.y + 7, o.z + 20], [o.x, o.y + 3, o.z - 3]]; }"
- },
- "school-top": {
-  "go": "async c => { const m = await import('/js/island/layout.js'); return m.to3(1000, 450); }",
-  "cam": "async c => { const m = await import('/js/island/layout.js'); const a = m.to3(1000, 450); return [[a[0] - 8, 95, a[1] + 30], [a[0], 0, a[1]]]; }"
- },
- "school-fountain": {
-  "go": "async c => { const m = await import('/js/island/layout.js'); return m.to3(1580, 700); }",
-  "cam": "async c => { const m = await import('/js/island/layout.js'); const a = m.to3(1660, 900), b = m.to3(1580, 775); return [[a[0], 6, a[1]], [b[0], 1.2, b[1]]]; }"
- }
-}
+[
+ {"name":"ngoai-mat-tien","cam":[200,-160,130],"look":[-30,0,75]},
+ {"name":"ngoai-tren-cao","cam":[120,190,260],"look":[-34,0,55]},
+ {"name":"ngoai-cong","cam":[70,0,62],"look":[30,0,68]},
+ {"name":"san-trong","cam":[25,-40,62],"look":[-40,0,70]},
+ {"name":"dai-sanh","cam":[-58,0,58],"look":[-89,0,64]},
+ {"name":"pho-phep","cam":[34,128,60],"look":[-10,128,59]},
+ {"name":"trong-sanh-don","k":0,"cam":[44.5,53,1.7],"look":[44.5,40,3]},
+ {"name":"trong-hanh-lang","k":0,"cam":[12,27.5,1.7],"look":[30,27.5,2]},
+ {"name":"trong-gieng","k":1,"cam":[31,14,2],"look":[45,28,0]},
+ {"name":"trong-thu-vien","k":1,"cam":[26,22,1.7],"look":[8,6,3]},
+ {"name":"trong-lop-anh-sang","k":0,"cam":[26,52,1.7],"look":[8,34,1.5]},
+ {"name":"trong-nha-long","k":3,"cam":[7,32,1.7],"look":[7,50,1.5]},
+ {"name":"trong-bep","k":-1,"cam":[26,22,1.7],"look":[6,4,1.5]},
+ {"name":"trong-nha-an","k":0,"cam":[14.5,24,2.6],"look":[14.5,2,2.2]},
+ {"name":"trong-thu-cu","k":3,"cam":[44,10.5,1.8],"look":[35,1,3.5]},
+ {"name":"trong-lop-thao-duoc","k":2,"cam":[78.5,53.5,2.4],"look":[63,33,0.8]},
+ {"name":"tiem-dua","shop":"wand","near":[10,128],"cam":[-4.6,0.8,2.3],"look":[2,6.5,1.6]},
+ {"name":"tiem-banh-keo","shop":"sweet","near":[10,128],"cam":[-4.5,1.2,2.4],"look":[3,6,1.4]}
+]
