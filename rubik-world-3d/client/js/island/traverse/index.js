@@ -65,7 +65,7 @@ body.rs-modal #trBtns,body.st-cut #trBtns{display:none}`;
   }
 
   // ---------- hành động (leo, nhảy rào, thang, trượt) ----------
-  T.start = a => { if (!a) return; T.act = a; pl.act = a; T.stat[a.name] = (T.stat[a.name] || 0) + 1; T.last = a.name; };
+  T.start = a => { if (!a) return; T.jumpReq = false; T.act = a; pl.act = a; T.stat[a.name] = (T.stat[a.name] || 0) + 1; T.last = a.name; };
   T.end = (a, o = {}) => {
     if (T.act !== a) return; T.act = null; pl.act = null; cool = o.cool ?? COOL;
     if (o.vx != null) { pl.vel.x = o.vx; pl.vel.z = o.vz; }

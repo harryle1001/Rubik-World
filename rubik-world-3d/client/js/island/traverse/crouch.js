@@ -8,8 +8,8 @@ import { CFG } from '../config.js';
 import { T as TM, damp } from '../motion.js';
 import { apply } from './pose.js';
 
-const G = CFG.player.gravity, MU = 1 / PHI ** 3, VMAX = 13, R0 = 0.35;
-const S0 = Math.tan(14 * Math.PI / 180), S1 = Math.tan(54 * Math.PI / 180), SLIDE_ON = { grass: 1, sand: 1, mud: 1 };
+const G = CFG.player.gravity, MU = 1 / PHI ** 3, VMAX = 13, R0 = 0.35;   // 'gravel': audio.js gọi sườn cỏ dốc > 0,9 là sỏi
+const S0 = Math.tan(14 * Math.PI / 180), S1 = Math.tan(54 * Math.PI / 180), SLIDE_ON = { grass: 1, sand: 1, mud: 1, gravel: 1 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function createCrouch(ctx, T) {
@@ -66,6 +66,7 @@ export function createCrouch(ctx, T) {
   const btnC = { ownKey: true, id: 'crouch', icon: '🐾', text: 'Rón rén', key: 'KeyC', prio: 1, fn: d => d && toggle() };
   const btnJ = { ownKey: true, id: 'sjump', icon: '⤴', text: 'Bật ra', key: 'Space', prio: 4, fn: d => { if (d) T.jumpReq = true; } };
   let ctrl = false;
+  T.slideOk = slideOk; T.toggleCrouch = toggle;
   return T.use({
     get w() { return w; },
     pre(dt) {
