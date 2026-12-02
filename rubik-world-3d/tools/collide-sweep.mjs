@@ -182,8 +182,8 @@ if (ONLY !== 'outdoor') {
     const r = await B(async ([d, dir]) => { const c = __island, P = c.player, T = __sw, I = c.academy.interior, L0 = 1; T.off();
       let A = dir ? d.b : d.a, Bp = dir ? d.a : d.b;
       // điểm đầu/cuối: chỗ đứng trống gần nhất cùng phía cửa (tránh đặt trúng giường, ghế, bàn ngay sau cửa)
-      const mx = (d.a[0] + d.b[0]) / 2, mz = (d.a[1] + d.b[1]) / 2, free = q => { const ux = q[0] - mx, uz = q[1] - mz, L = Math.hypot(ux, uz); for (const r of [2.5, 1.8, 3.2, 4]) for (const sd of [0, 0.6, -0.6, 1.2, -1.2]) { const x = mx + ux / L * r - uz / L * sd, z = mz + uz / L * r + ux / L * sd, y = T.sup(x, z, q[2] + 1); if (Math.abs(y - q[2]) < 1.2 && T.freeAt(x, z, y)) return [x, z, y]; } return q; };
-      T.setArea(mx, mz); A = free(A); Bp = free(Bp); if (!d.lh && !I.inside) { I.enter('hall'); await new Promise(r => setTimeout(r, 2500)); }
+      const mx = (d.a[0] + d.b[0]) / 2, mz = (d.a[1] + d.b[1]) / 2, free = q => { const ux = q[0] - mx, uz = q[1] - mz, L = Math.hypot(ux, uz); for (const r of [2.5, 1.8, 3.2, 1.2, 4]) for (const sd of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) { const x = mx + ux / L * r - uz / L * sd, z = mz + uz / L * r + ux / L * sd, y = T.sup(x, z, q[2] + 1); if (Math.abs(y - q[2]) < 1.2 && T.freeAt(x, z, y)) return [x, z, y]; } return null; };
+      T.setArea(mx, mz); A = free(A); Bp = free(Bp); if (!A || !Bp) return { skip: 'không có chỗ đứng trống cạnh cửa (đồ kê sát)' }; if (!d.lh && !I.inside) { I.enter('hall'); await new Promise(r => setTimeout(r, 2500)); }
       P.teleport(A[0], A[1], Math.max(A[2], T.sup(A[0], A[1], A[2] + 1))); await new Promise(r => setTimeout(r, 900)); if (Math.abs(P.pos.y - A[2]) > 2) return { skip: 'không đứng được ở đầu cửa', y: P.pos.y };
       P.cam.yaw = Math.atan2(-(Bp[0] - A[0]), -(Bp[1] - A[1])); T.drive = { gx: Bp[0], gz: Bp[1], wx: mx, wz: mz, dur: 7, mag: 0.85, run: false, reach: 0.6, path: [] };
       await new Promise(r => { const f = () => T.drive.done ? r() : setTimeout(f, 60); f(); });
