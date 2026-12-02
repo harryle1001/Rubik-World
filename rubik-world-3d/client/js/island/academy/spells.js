@@ -28,19 +28,24 @@ function leverQ() {
 export function createSpells(ctx, magic, { toWorld, L, Y }) {
   const lit = load('academy.lit', []), stone = { lifted: load('academy.stone', false) };
   // ---------- phép ----------
-  let orb = null, orbT = 0;
+  let orb = null, orbT = 0, lamp = null, lampI = 0;
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fffbe8'); r.addColorStop(0.3, '#ffe3a0aa'); r.addColorStop(1, '#ffe3a000'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const halo = (s = 2.6) => { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); h.scale.setScalar(s); return h; };
   magic.addSpell({
     id: 'light', name: 'Sáng lên', icon: '☀️', subjects: ['khoahoc'], learn: 'thắp sáng nơi tối (học về ánh sáng).',
     cast(api) {   // không có đèn gần: quả cầu sáng bay theo 21 s
       if (!orb) { orb = new THREE.Group(); orb.add(new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), mat('lampGlow')), halo(2.2)); ctx.scene.add(orb); }
-      orb.position.copy(api.from); orbT = 21; orb.visible = true;
-      api.toast('☀️ <b>Sáng lên!</b> Quả cầu sáng đi theo em 21 giây. ' + LIGHT_FACTS[ri(0, 4)], 4500);
+      const L = ctx.skills ? ctx.skills.spellLv('light') : 1, sec = [0, 21, 34, 55][L];
+      if (L > 1 && !lamp) { lamp = new THREE.PointLight('#ffe3a0', 0, 13, 1.3); ctx.scene.add(lamp); }   // cấp 2+: đèn thật soi hang tối/ban đêm (tạo 1 lần, gắn thẳng vào cảnh, tắt = cường độ 0 chứ không ẩn → không biên dịch lại shader)
+      if (lamp) { lamp.distance = [0, 0, 13, 21][L]; lampI = [0, 0, 8, 13][L]; }
+      orb.children[1].scale.setScalar(2.2 * (1 + 0.382 * (L - 1))); orb.position.copy(api.from); orbT = sec; orb.visible = true;
+      api.toast(`☀️ <b>Sáng lên!</b> Quả cầu sáng đi theo em ${sec} giây${L > 1 ? ` và soi sáng ${lamp.distance} m quanh em — vào hang tối hay đi đêm đều thấy đường` : ''}. ` + LIGHT_FACTS[ri(0, 4)], 4500);
     },
     update(dt) {
       if (!orb || !orb.visible) return; orbT -= dt; const p = ctx.player.pos, t = performance.now() / 1000;
       orb.position.lerp(new THREE.Vector3(p.x + Math.sin(t) * 0.8, p.y + 2.4 + Math.sin(t * 1.7) * 0.2, p.z + Math.cos(t) * 0.8), Math.min(1, dt * 3));
+      if (lamp) lamp.position.copy(orb.position);
+      if (lamp) lamp.intensity = orbT > 0 ? lampI * Math.min(1, orbT / 3) * (0.92 + Math.sin(t * 7) * 0.08) : 0;   // tắt dần 3 s cuối, lung linh nhẹ
       if (orbT <= 0) orb.visible = false;
     },
   });
