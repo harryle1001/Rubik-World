@@ -131,8 +131,8 @@ function innerGeo() {
     wedge(b, rd - 0.06, rd, g0, g1, f + 0.98, f + 1.05, WOOD_D, 21, false); wedge(b, rd - 0.05, rd - 0.01, g0, g1, f + 0.5, f + 0.54, WOOD_D, 21, false);
     for (let q = 0; q <= 13; q++) cylAt(b, g0 + (g1 - g0) * q / 13, rd - 0.03, f, 0.03, 1.0, IRON, 4);
   });
-  for (const k of [1, 2, 3]) for (const s of [-1, 1]) for (const z of [-1, 1]) {                          // dầm kéo dài tới tường (dưới gầm sàn)
-    const f = FLOORS[k], rd = rIn(f) - T.SW, zz = z * rd * 0.42, xe = Math.sqrt(Math.max(0, rIn(f) ** 2 - zz * zz)); b.box(s > 0 ? rd * 0.85 : -xe, s > 0 ? xe : -rd * 0.85, f - 0.42, f - 0.24, zz - 0.09, zz + 0.09, WOOD_D);
+  for (const k of [1, 2, 3]) for (const s of [-1, 1]) for (const z of [-1, 1]) {                          // dầm kéo dài tới tường (dưới gầm sàn); trừ dầm +x −z: cầu thang đi ngay dưới sàn, dầm dài tới tường nằm trên mặt bậc 31–32 → kẹt
+    const f = FLOORS[k], rd = rIn(f) - T.SW, zz = z * rd * 0.42, xe = s > 0 && z < 0 ? rd : Math.sqrt(Math.max(0, rIn(f) ** 2 - zz * zz)); b.box(s > 0 ? rd * 0.85 : -xe, s > 0 ? xe : -rd * 0.85, f - 0.42, f - 0.24, zz - 0.09, zz + 0.09, WOOD_D);
   }
   // buồng đèn: sàn (hở ô cầu thang), lan can ô cầu thang, bệ thấu kính, trục truyền từ phòng máy
   const ri = T.R1 - T.WALL, aEnd = T.A0 + T.STEPS * T.DTH;
