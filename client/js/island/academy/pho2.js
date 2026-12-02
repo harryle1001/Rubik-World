@@ -66,7 +66,7 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
   function build() {
     if (built) return;
     const g = new THREE.Group(); g.name = 'academy-pho2'; ctx.scene.add(g);
-    const inst = new Map(), boxes = [], keepers = [], signs = [], put = (n, m, c) => { if (!inst.has(n)) inst.set(n, []); inst.get(n).push({ m, c }); };
+    const inst = new Map(), boxes = [], keepers = [], doors = [], signs = [], put = (n, m, c) => { if (!inst.has(n)) inst.set(n, []); inst.get(n).push({ m, c }); };
     const T = new THREE.Matrix4(), Rm = new THREE.Matrix4(), Sc = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
     for (const h of layout()) {
       const n = new THREE.Vector3(0, 0, h.R.n), X = new THREE.Vector3().crossVectors(up, n).normalize(), fx = W(h.R.f, h.v, Y - 0.05);   // thế giới: z = u → n dọc ∓z
@@ -84,7 +84,7 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
       boxes.push({ x0: Math.min(...cs.map(p => p.x)) + 0.25, x1: Math.max(...cs.map(p => p.x)) - 0.25, z0: Math.min(...cs.map(p => p.z)) + 0.25, z1: Math.max(...cs.map(p => p.z)) - 0.25, top: Y + h.fl * S + rh });
       if (h.shop) {   // biển tiệm treo trên cửa (mặt quay ra phố) + chủ tiệm
         const fp = fx.clone().addScaledVector(n, -0.35); signs.push({ x: fp.x, y: Y + S * 0.78, z: fp.z, ry: Math.atan2(-n.x, -n.z), t: h.shop.name + '\n✨ chạm để vào tiệm', post: false });
-        const kp = fx.clone().addScaledVector(n, -1.3).addScaledVector(X, 1.3); keepers.push({ sh: h.shop, p: kp, face: Math.atan2(-n.x, -n.z), hero: null, line: 0 });
+        const kp = fx.clone().addScaledVector(n, -1.3).addScaledVector(X, 1.3); const kk = { sh: h.shop, p: kp, face: Math.atan2(-n.x, -n.z), hero: null, line: 0 }; keepers.push(kk); doors.push({ id: 'p2-' + keepers.length, name: h.shop.name, p: fx.clone().setY(Y), n: n.clone(), open: () => doJob(kk), hero: [STUDENTS[((keepers.length - 1) * 5 + 3) % STUDENTS.length], 1.62, { role: 'shop', shirt: ['#7a3b2e', '#2e5a4a', '#3d4f7a', '#8a6a2e'][(keepers.length - 1) % 4], pants: '#2a2a30' }] });
       }
     }
     // đèn lồng 2 bên phố (13 m/cột)
@@ -110,10 +110,11 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
     const nk = CFG.isMobile ? 4 : keepers.length;
     keepers.slice(0, nk).forEach((k, i) => loadHero(STUDENTS[(i * 5 + 3) % STUDENTS.length], 1.62, { role: 'shop', shirt: ['#7a3b2e', '#2e5a4a', '#3d4f7a', '#8a6a2e'][i % 4], pants: '#2a2a30' }).then(h => { if (!h || !built || built.g !== g) return; h.npc = true; h.model.position.copy(k.p); h.model.rotation.y = k.face; g.add(h.model); h.anim.play(h.set.idle, 0); k.hero = h; }));
     ctx.boxes.push(...boxes);
-    built = { g, boxes, keepers };
+    built = { g, boxes, keepers, doors };
   }
   function unbuild() { if (!built) return; ctx.scene.remove(built.g); built.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); freeAll(built.g); for (const b of built.boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); } built = null; }
   let cool = 0, top = null, topT = 0;
+  (ctx.shopDoors = ctx.shopDoors || {}).pho2 = () => (built ? built.doors : []);   // cửa vào trong tiệm (shop-rooms.js)
   function doJob(k) {
     const J = JOB[k.sh.name] || {}; cool = 1.2; ctx.sfx && ctx.sfx('ui'); k.work = 3;
     if (J.buy) { const [price, mana, what] = J.buy; if (!ctx.account || !ctx.account.addCoins(-price)) return ctx.toast('🪙 Chưa đủ đồng vàng — làm nhiệm vụ, trả lời câu đố để có thêm đồng vàng nhé!', 3500); magic.setMana && magic.setMana((magic.mana || 0) + mana); ctx.sfx && ctx.sfx('coin'); return ctx.toast(`${k.sh.name}: “${what}, của cháu đây!” +${mana} năng lượng phép. 🔬 ${k.sh.fact}`, 6500); }

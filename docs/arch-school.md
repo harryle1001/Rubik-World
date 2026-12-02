@@ -2,8 +2,8 @@
 
 Mục tiêu: to hơn, đẹp hơn, nhiều chi tiết — nhất là **bên trong vào được, đi khắp nơi**. Theo chuẩn chung `docs/world-standard.md`
 (tầng 3,4 m, bảng màu `sample/palette.js`, φ/Fibonacci) và ngân sách `docs/perf/budget.md`.
-Ảnh trước/sau: `docs/shots/arch-school/` (`*-truoc.jpg` / `*-sau.jpg`). Chụp lại: `node tools/arch-shot.mjs docs/shots/arch-school sau [--only=…] [--stats] [--mobile]`
-(cảnh khai báo trong `tools/arch-views.json`).
+Ảnh trước/sau: `docs/shots/arch-school/` (`*-truoc.jpg` / `*-sau.jpg`). Chụp lại: `node tools/arch-school-shot.mjs docs/shots/arch-school sau [--only=…] [--stats] [--mobile]`
+(cảnh khai báo trong `tools/arch-school-views.json`).
 
 ## 1. Đã làm (mỗi toà/khu 1 commit)
 

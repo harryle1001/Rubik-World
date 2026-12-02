@@ -1,0 +1,70 @@
+{
+ "rows": [
+  {
+   "name": "ngoai-mat-tien.png",
+   "calls": 119,
+   "tris": 161633
+  },
+  {
+   "name": "ngoai-tren-cao.png",
+   "calls": 116,
+   "tris": 152350
+  },
+  {
+   "name": "ngoai-cong.png",
+   "calls": 153,
+   "tris": 451591
+  },
+  {
+   "name": "san-trong.png",
+   "calls": 248,
+   "tris": 543639
+  },
+  {
+   "name": "dai-sanh.png",
+   "calls": 245,
+   "tris": 371884
+  },
+  {
+   "name": "pho-phep.png",
+   "calls": 200,
+   "tris": 608335
+  },
+  {
+   "name": "trong-sanh-don.png",
+   "calls": 97,
+   "tris": 185416
+  },
+  {
+   "name": "trong-hanh-lang.png",
+   "calls": 110,
+   "tris": 193854
+  },
+  {
+   "name": "trong-gieng.png",
+   "calls": 95,
+   "tris": 160677
+  },
+  {
+   "name": "trong-thu-vien.png",
+   "calls": 78,
+   "tris": 166947
+  },
+  {
+   "name": "trong-lop-anh-sang.png",
+   "calls": 85,
+   "tris": 158682
+  },
+  {
+   "name": "trong-nha-long.png",
+   "calls": 53,
+   "tris": 67952
+  },
+  {
+   "name": "trong-bep.png",
+   "calls": 71,
+   "tris": 113383
+  }
+ ],
+ "errors": []
+}
