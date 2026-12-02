@@ -72,7 +72,7 @@ async function walkTo(tx, tz, { sec = 30, run = false, near = 2.5, label = '' } 
   try {
     while (Date.now() - t0 < sec * 1000) {
       p = await P();
-      if (p.frozen || await ev(() => !!document.querySelector('#stSay button.nx') && document.querySelector('#stSay').getClientRects().length > 0)) {   // thoại cốt truyện bật giữa đường → bấm Tiếp như người chơi rồi đi tiếp
+      if (p.frozen || await ev(() => { const e = document.querySelector('#stSay'), c = e && getComputedStyle(e); return document.body.classList.contains('st-cut') || !!(e && e.querySelector('button.nx') && e.getClientRects().length && c.visibility !== 'hidden' && +c.opacity > 0.1 && c.pointerEvents !== 'none'); })) {   // thoại cốt truyện bật giữa đường → bấm Tiếp như người chơi rồi đi tiếp
         if (!TOUCH) { await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft'); } else await joyUp();
         await clearUi(20); lastBest = Date.now();
         if ((await P()).frozen) { const x = await ev(() => { const b = [...document.querySelectorAll('button')].find(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && (/^(✕|×|✖)$/.test(e.textContent.trim()) || e.getAttribute('aria-label') === 'Đóng')); if (!b) return null; if (!b.id) b.id = '__px' + Math.random().toString(36).slice(2, 7); return '#' + b.id; }); if (x) await tap(x, { must: false }); await T(600); }   /* thẻ NPC (ông Bảy…) tự mở khi tới gần → đọc rồi bấm ✕ */
@@ -111,7 +111,7 @@ async function clearUi(max = 30) {   // bấm qua thoại cốt truyện/hướn
   return false;
 }
 // mở menu ☰ rồi bấm 1 mục (đợi menu hiện, thử lại 1 lần nếu menu chưa mở)
-async function menu(item) { for (let k = 0; k < 3; k++) { if (!(await rectOf(item))) { await tap('#bMore'); for (let i = 0; i < 8 && !(await rectOf(item)); i++) await T(250); } if (await rectOf(item) && await tap(item, { must: false })) return true; await T(600); } throw new Error('menu ☰ không hiện mục ' + item + ' ' + tapWhy); }   /* đoạn dẫn chuyện tự bật có thể đóng menu giữa chừng → mở lại */
+async function menu(item) { for (let k = 0; k < 4; k++) { if (!(await rectOf(item))) { if (!(await tap('#bMore', { must: false }))) { await clearUi(10); await T(1200); continue; } for (let i = 0; i < 8 && !(await rectOf(item)); i++) await T(250); } if (await rectOf(item) && await tap(item, { must: false })) return true; await T(600); } throw new Error('menu ☰ không hiện mục ' + item + ' ' + tapWhy); }   /* đoạn dẫn chuyện tự bật có thể đóng menu giữa chừng → mở lại */
 // chờ nút hành động #bAct có nhãn khớp rồi bấm (như người chơi bấm nút/E)
 async function act(re, { sec = 8, must = true } = {}) {
   const t0 = Date.now(); let lab = null;
@@ -330,9 +330,10 @@ await run('bike', 'Xe đạp 🚲: lên, đạp 4 s, xuống', async row => {
   await goNear(L.school[0], L.school[1]); await tap('#bBike'); await T(1500);
   if (!(await ev(() => __island.vehicles.riding === 'bike'))) throw new Error('không lên được xe');
   await clearUi(10); for (let i = 0; i < 20 && (await ev(() => ((__island.vehicles.bikeState || {}).mA ?? 1) < 1)); i++) await T(250);   // thoại tự bật + hoạt ảnh trèo lên xe xong mới đo
-  const p0 = await P(), s0 = await ev(() => __pt.sim); await forward(4000); for (let k = 0; k < 4 && (await ev(() => __pt.sim)) - s0 < 1.5; k++) { await clearUi(5); await forward(2000); }   // thoại/đoạn dẫn chuyện tự bật (camera tự do) ăn mất thời gian mô phỏng → lái tiếp cho đủ
+  await ev(() => { const p = __island.player; p.cam.yaw = p.rot + Math.PI; });   /* camera ra sau lưng xe như người chơi (W ngược đầu xe = phanh) */
+  const p0 = await P(), s0 = await ev(() => __pt.sim); await ev(() => { __pt.vmax = 0; const f = () => { if (__pt.vmax == null) return; __pt.vmax = Math.max(__pt.vmax, __island.player.speed || 0); requestAnimationFrame(f); }; f(); }); await forward(4000); for (let k = 0; k < 5 && (await ev(() => __pt.sim)) - s0 < 3; k++) { await clearUi(5); await forward(2000); }   // thoại/đoạn dẫn chuyện tự bật (camera tự do) ăn mất thời gian mô phỏng → lái tiếp cho đủ
   const p1 = await P(), sim = (await ev(() => __pt.sim)) - s0; const m = Math.hypot(p1.x - p0.x, p1.z - p0.z); row.note = `đi ${m.toFixed(1)} m / ${sim.toFixed(1)} s mô phỏng`;
-  await tap('#bBike'); for (let i = 0; i < 16 && (await ev(() => !!__island.player.vehicle)); i++) await T(250); if (await ev(() => !!__island.player.vehicle)) throw new Error('không xuống được xe'); if (m < 2 * sim) throw new Error('xe không chạy');   // xuống xe có hoạt ảnh ~0,36 s
+  await tap('#bBike'); for (let i = 0; i < 16 && (await ev(() => !!__island.player.vehicle)); i++) await T(250); if (await ev(() => !!__island.player.vehicle)) throw new Error('không xuống được xe'); const vm = await ev(() => { const v = __pt.vmax; __pt.vmax = null; return v; }); row.note += ` · tốc độ cao nhất ${vm.toFixed(1)} m/s`; if (m < 2 * sim && vm < 3) throw new Error('xe không chạy');   /* xe mới tăng tốc dần + có thể đụng vật trước mặt → xét tốc độ cao nhất */   // xuống xe có hoạt ảnh ~0,36 s
 });
 await run('balloon', 'Khinh khí cầu: lên, bay cao, bay tới, hạ, rời', async row => {
   await ensureOwn(['ride-balloon']);
