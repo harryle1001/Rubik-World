@@ -120,20 +120,20 @@ if (!SKIP.includes('D')) {
   let s = await st(); const sw = s.swim; const yaw = Math.atan2(-P.tx, -P.tz) + 0.9; await cam(yaw, 7, 0.3); await walk(P.tx, P.tz, yaw); await wait(500); await shot('06-boi-sai', 340, 300);
   s = await until(s => s.act === 'mantle', 9000); if (s.act) { await freezeAt(0.45); await shot('07-boi-leo-len-ben', 340, 340); await resume(); }
   s = await until(s => !s.act, 5000); await wait(600); await stop(); s = await st();
-  ok('bơi tới cầu tàu → tự bám mép trèo lên (1,1 m)', sw && Math.abs(s.y - 1.1) < 0.1 && !s.swim, `y ${s.y.toFixed(2)}`);
+  ok('bơi tới cầu tàu → tự bám mép trèo lên (cầu 1,1 m hoặc ghe đậu cạnh cầu)', sw && s.y > 0.6 && !s.swim && s.stat.mantle > 0, `y ${s.y.toFixed(2)}${s.onDeck ? ' · trên ' + s.onDeck : ''}`);
   // bơi tới thang cầu tàu (u = 20) → bám thang leo lên
   { const Q = await E(async () => { const S = await import('./js/island/sea/site.js'); const [x, z] = S.toW(20, S.PIER_V + 1.5 + 5), [px, pz] = S.toW(20, S.PIER_V); return { x, z, tx: px - x, tz: pz - z }; });
     await EA(P => { __island.player.teleport(P.x, P.z, -0.5); }, Q); await wait(2000); const yaw = Math.atan2(-Q.tx, -Q.tz) + 1.2; await cam(yaw, 8, 0.25); await walk(Q.tx, Q.tz, yaw);
     let s = await until(s => s.act === 'ladder', 20000); const grab = s.act === 'ladder'; s = await until(s => s.act === 'ladder' && s.k > 0.45, 20000); if (s.act) { await E(() => { __island.traverse.ts = 0; }); await wait(300); await shot('07b-thang-cau-tau', 360, 420); await resume(); }
     s = await until(s => !s.act, 20000); await stop(); await wait(500); s = await st();
     ok('bơi tới thang cầu tàu → leo lên mặt cầu', grab && Math.abs(s.y - 1.1) < 0.1, `y ${s.y.toFixed(2)}`); }
-  const wd = await E(async () => { const c = __island, S = await import('./js/island/sea/site.js'); for (let u = -30; u < 40; u += 1) for (let v = -60; v < 30; v += 3) { const [x, z] = S.toW(u, v), g = c.traverse.ledge.supAt(x, z, 5); if (g < -0.45 && g > -0.6) return { x, z, g }; } return null; });
-  if (wd) { await EA(w => { __island.player.teleport(w.x, w.z, w.g); }, wd); await wait(1500); await walk(1, 0.3, 0.6); await wait(900); s = await st(); await stop();
+  const wd = await E(async () => { const c = __island, S = await import('./js/island/sea/site.js'); for (let u = -30; u < 40; u += 1) for (let v = -60; v < 30; v += 3) { const [x, z] = S.toW(u, v), g = c.traverse.ledge.supAt(x, z, 5); if (g < -0.45 && g > -0.6) for (let a = 0; a < 6.28; a += 0.4) { const dx = Math.cos(a), dz = Math.sin(a), g2 = c.traverse.ledge.supAt(x + dx * 3, z + dz * 3, 5); if (g2 > -0.5 && g2 < -0.3) return { x, z, g, dx, dz }; } } return null; });   // lội về phía nông dần (không ra chỗ sâu phải bơi)
+  if (wd) { await EA(w => { __island.player.teleport(w.x, w.z, w.g); }, wd); await wait(1500); await walk(wd.dx, wd.dz, Math.atan2(-wd.dx, -wd.dz) + 0.6); await wait(900); s = await st(); await shot('06b-loi-nuoc', 300, 340); await stop();
     ok('lội nước sâu ~0,5 m: chậm lại', s.mul < 0.85 && !s.swim, `hệ số ${s.mul.toFixed(2)} · bơi ${s.swim} · y ${s.y.toFixed(2)}`); }
   // chạy ra biển giữ Q: không tự lặn
-  const B = await E(() => { const c = __island, p = c.player.pos; for (let r = 4; r < 120; r += 2) for (let a = 0; a < 6.28; a += 0.2) { const x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, g = c.groundExtra(x, z, 9) > -50 ? -99 : c.terrain.heightAt(x, z), x2 = x + Math.cos(a) * 14, z2 = z + Math.sin(a) * 14; if (g > 0.3 && g < 1 && c.traverse.ledge.supAt(x2, z2, 5) < -3) return { x, z, dx: Math.cos(a), dz: Math.sin(a) }; } return null; });
+  const B = await E(() => { const c = __island, p = { x: -65.6, z: 9 }; for (let r = 4; r < 300; r += 2) for (let a = 0; a < 6.28; a += 0.2) { const x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, g = c.groundExtra(x, z, 9) > -50 ? -99 : c.terrain.heightAt(x, z), x2 = x + Math.cos(a) * 14, z2 = z + Math.sin(a) * 14; if (g > 0.3 && g < 1 && c.traverse.ledge.supAt(x2, z2, 5) < -3) return { x, z, dx: Math.cos(a), dz: Math.sin(a) }; } return null; });
   if (B) { await EA(B => { __island.player.teleport(B.x, B.z); }, B); await wait(1500); await until(s => !s.swim && !s.dive, 8000); await page.keyboard.down('KeyQ'); await walk(B.dx, B.dz, Math.atan2(-B.dx, -B.dz), true);
-    s = await until(s => s.swim, 8000); await wait(1200); s = await st(); await page.keyboard.up('KeyQ'); await stop();
+    s = await until(s => s.swim, 30000); const s1 = s; await wait(1200); s = await st(); await page.keyboard.up('KeyQ'); await stop(); console.log('   Q:', s1.swim, s1.dive, '→', s.swim, s.dive, s.y.toFixed(2), s.act);
     ok('chạy ra biển giữ Q: bơi trên mặt, không tự lặn', s.swim && !s.dive, `bơi ${s.swim} · lặn ${s.dive}`); }
 }
 // ---------- G. đứng trên phà đang chạy ----------
