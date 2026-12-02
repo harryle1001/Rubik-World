@@ -238,7 +238,7 @@ export function createTerrain(scene) {
     for (const items = set.items; set.colDone < items.length; set.colDone++) {
       const e = items[set.colDone].m.elements, sc = Math.hypot(e[0], e[1], e[2]), x = e[12], z = e[14];
       let r = 0; for (let b = 0; b < P.NB; b++) { const yb = (P.y0 + (b + 0.5) / P.NB * h) * sc; if (yb > 0.3 - h * sc / P.NB && yb < 1.4) r = Math.max(r, P.pr[b] * sc); }
-      r = Math.min(r * 0.92, def.type === 'rock' || /log/.test(kind) ? 2.6 : 1.2); if (r < 0.08) continue;
+      r = Math.min(r * 0.92, def.type === 'rock' || /log/.test(kind) ? 2.6 : Math.max(1.2, h * sc * 0.12));   // cây khổng lồ (×27, cao 33 m): gốc rộng tới ~4 m if (r < 0.08) continue;
       let c = null; for (let dx = -1; dx <= 1 && !c; dx++) for (let dz = -1; dz <= 1 && !c; dz++) c = colAt.get(colKey(x + dx * 0.5, z + dz * 0.5)) || null;
       if (c && Math.hypot(c.x - x, c.z - z) < 0.5) { if (c.r < r) c.r = r; } else { const n = { x, z, r }; colliders.push(n); colAt.set(colKey(x, z), n); colN = colliders.length; }
     }
