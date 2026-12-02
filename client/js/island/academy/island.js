@@ -5,7 +5,7 @@ import { BUILD_SITE } from './build.js';
 import { CFG } from '../config.js';
 import { matV, mat } from '../sample/palette.js';
 import { Batch } from './geo.js';
-import { buildCastle } from './castle.js';
+import { buildCastleSteps, buildCastle } from './castle.js';
 import { ROT, C, ISLE, PLAT, QUAY, RUNWAY, heightLocal, toWorld, plateauDist, isleDist, forestDist, LAKE, quayY, villageDist } from './plan.js';
 import { freeTex, freeAll } from '../free.js';
 
@@ -114,11 +114,12 @@ function cragMesh() {
   const m = new THREE.InstancedMesh(geo, matV(), list.length); list.forEach((mx, i) => m.setMatrixAt(i, mx)); m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); return m;
 }
 
-export function buildIsland(ctx) {
+export const buildIsland = ctx => { const it = buildIslandSteps(ctx); let r; while (!(r = it.next()).done); return r.value; };
+export function* buildIslandSteps(ctx) {   // generator: dựng dần (academy/index.js qua ctx.slice)
   const group = new THREE.Group(); group.position.set(C[0], 0, C[1]); group.rotation.y = ROT; group.name = 'academy';
   const add = (geo, m, shadow = false) => { const o = new THREE.Mesh(geo, m); o.receiveShadow = true; o.castShadow = shadow; o.matrixAutoUpdate = false; o.updateMatrix(); group.add(o); return o; };
-  const land = add(terrainGeo(), matV());
-  const castle = buildCastle(ctx); group.add(castle.group); group.add(cragMesh());
+  const land = add(terrainGeo(), matV()); yield;
+  const castle = yield* buildCastleSteps(ctx); group.add(castle.group); group.add(cragMesh());
   const qb = []; add(quayGeo(qb), matV(), true); add(lampGeo(), mat('lampGlow')); add(runwayGeo(), matV());
   for (const b of qb) { const [x0, z0] = toWorld(b.u0, b.v0), [x1, z1] = toWorld(b.u1, b.v1); castle.boxes.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), top: b.top }); }
   group.updateMatrixWorld(true); ctx.scene.add(group);

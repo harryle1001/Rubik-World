@@ -2,6 +2,7 @@
 // Người chơi lên máy bay đỗ ở sân bay, cất cánh trên đường băng và bay khắp bản đồ (camera thứ 3 bám đuôi).
 // Tự chứa: chỉ cần ocean.js gọi createAircraft(ctx) và aircraft.update(dt, t) sau vehicles.update.
 import * as THREE from 'three';
+import { PAL, shade } from './sample/palette.js';
 import { T, dampV3 } from './motion.js';
 import { CFG } from './config.js';
 import { gradientMap, addOutline } from './style.js';
@@ -11,7 +12,7 @@ import { placeKit } from './kit.js';
 
 const AIR = EXTRA.find(e => e.id === 'K').r;                // khu sân bay [x0,z0,x1,z1]
 const RWY = { x0: AIR[0] + 6, x1: AIR[2] - 6, z: AIR[3] - 13, w: 12 }; // đường băng chạy theo trục x
-const GY = TOWN_Y;                                            // cao độ mặt sân bay
+const GY = TOWN_Y, hx = c => '#' + c.getHexString();                                            // cao độ mặt sân bay
 const CENTER = [65, 0];                                       // tâm quỹ đạo máy bay AI
 const BOUND = 377, EDGE = 89;                                 // vùng bay: bán kính 377 m (Fibonacci, tính từ tâm đảo, phủ cả Làng nổi) + dải mép 89 m rẽ dần về
 const CEIL = 89;                                              // trần bay 89 m (Fibonacci): cao hơn thì sương che hết mặt đất
@@ -187,10 +188,17 @@ export function createAircraft(ctx) {
     ctx.colliders.push({ x: tx, z: tz, r: 2.8 });
     // nhà ga kiểu xưa có đồng hồ
     const gx = AIR[0] + 96, gz = AIR[1] + 4;
-    p.push(part(box(20, 5, 9), '#f1e7cf', gx, GY + 2.5, gz)); p.push(part(box(21, 0.5, 10), '#a0522d', gx, GY + 5.2, gz));
-    p.push(part(cyl(5.8, 5.8, 21, 3), '#a0522d', gx, GY + 6.75, gz, 0, Math.PI / 2, Math.PI / 2, 1, 1, 0.45)); // mái dốc 2 bên
-    for (let i = -3; i <= 3; i++) if (i) p.push(part(box(1.6, 2, 0.15), '#7fc4e0', gx + i * 2.6, GY + 2.2, gz + 4.55));
-    p.push(part(box(2.6, 3.2, 0.2), '#6b4226', gx, GY + 1.6, gz + 4.6));
+    // NHÀ GA HÀNH KHÁCH (nâng cấp kiến trúc, docs/arch-school.md): thân đá kem 20 × 9 m cao 5,5 m, MẶT KÍNH khung thép nhịp 1,6 m,
+    // mái cong như cánh diều đua 1,6 m, sảnh đón có mái che 2 cột, cửa kính đôi (vào được: interiors/airport.js)
+    const PC = n => PAL[n].hex;
+    p.push(part(box(20, 0.55, 9.4), PC('stoneWarm'), gx, GY + 0.27, gz)); p.push(part(box(20, 5.0, 9), PC('stoneCream'), gx, GY + 3.0, gz));
+    p.push(part(box(17.6, 4.0, 0.12), PC('glass'), gx, GY + 2.75, gz + 4.52));
+    for (let i = 0; i <= 11; i++) p.push(part(box(0.14, 4.1, 0.2), PC('iron'), gx - 8.8 + i * 1.6, GY + 2.75, gz + 4.58));
+    for (const y of [1.0, 3.0, 4.75]) p.push(part(box(17.8, 0.12, 0.2), PC('iron'), gx, GY + y, gz + 4.58));
+    p.push(part(box(2.8, 2.8, 0.14), hx(shade('glass', 1 / PHI)), gx, GY + 1.95, gz + 4.62));
+    { const R = 34, th = 21 / R, g = new THREE.CylinderGeometry(R, R, 12.2, 12, 1, true, -th / 2, th); p.push(part(g, PC('stoneCreamL'), gx, GY + 5.5 - R + 1.2, gz + 0.2, -Math.PI / 2, 0, 0)); p.push(part(box(21.2, 0.3, 0.3), PC('ironL'), gx, GY + 5.45, gz + 6.2)); }   // mái cong + diềm mái
+    p.push(part(box(6.4, 0.24, 3.2), PC('stoneCreamL'), gx, GY + 3.45, gz + 6.1)); for (const s of [-1, 1]) p.push(part(cyl(0.16, 0.18, 3.35, 8), PC('iron'), gx + s * 2.9, GY + 1.75, gz + 7.4));   // mái che sảnh đón
+    p.push(part(box(6.8, 0.06, 4.0), PC('stoneWarmL'), gx, GY + 0.03, gz + 6.5));
     // đồng hồ trên tháp điều khiển
     p.push(part(cyl(1.1, 1.1, 0.2, 16), '#fafafa', tx, GY + 8.5, tz + 2.45, Math.PI / 2)); p.push(part(cyl(1.25, 1.25, 0.15, 16), '#e2b33c', tx, GY + 8.5, tz + 2.38, Math.PI / 2));
     p.push(part(box(0.1, 0.8, 0.05), '#222', tx, GY + 8.75, tz + 2.6)); p.push(part(box(0.6, 0.1, 0.05), '#222', tx + 0.25, GY + 8.5, tz + 2.6));

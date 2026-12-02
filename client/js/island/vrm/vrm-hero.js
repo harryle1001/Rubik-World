@@ -16,7 +16,7 @@ export const NAMES = { idle: 'Idle', walk: 'Walking_A', run: 'Running_A', jump: 
   wave: 'Wave', joy: 'Joy_Jump', read: 'Read', cast: 'Cast', celebrate: 'Celebrate', bow: 'Bow',
   nod: 'Head_Yes', talk: 'Talk', laugh: 'Laugh', lecture: 'Lecture' };   // vrm-emotes.js · cử chỉ NPC khi nói chuyện (people-model.js GESTURES)
 // biểu cảm (VRoid: happy · sad · angry · relaxed · Surprised); 'surprised' kèm há miệng nhẹ
-const FEEL = { happy: { happy: 1 }, surprised: { Surprised: 1, aa: 0.3 }, sad: { sad: 0.8 }, angry: { angry: 0.7 }, calm: { relaxed: 0.6 } };
+const FEEL = { happy: { happy: 1 }, surprised: { Surprised: 1, aa: 0.3 }, sad: { sad: 0.8 }, angry: { angry: 0.7 }, calm: { relaxed: 0.6 }, yawn: { aa: 0.8, relaxed: 0.5 } };   // yawn: emotes.js (ngáp)
 const FEEL_KEYS = ['happy', 'Surprised', 'aa', 'sad', 'angry', 'relaxed'];
 const JOY = /^(Cheer|Wave|Joy_Jump|Celebrate|Laugh)$/;   // clip vui → mắt cười
 const exCache = new Map();
