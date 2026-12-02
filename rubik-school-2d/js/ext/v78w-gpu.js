@@ -236,8 +236,7 @@ function v78wSetup(){
     V78W.gl = gl; V78W.cv = cv; cvs.after(cv);
     const st = document.createElement('style'); st.id = 'v78wCss';
     st.textContent = '#v78wGl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;display:none}'
-      + 'body.v78w-on #v78wGl{display:block}body.v78w-on #world{opacity:0}'
-      + '.v78wgpu{margin-top:16px}.v78wgpu h3{margin:0 0 10px;font-size:18px}';
+      + 'body.v78w-on #v78wGl{display:block}body.v78w-on #world{opacity:0}';
     document.head.appendChild(st);
     const sp = getComputedStyle(cvs.parentNode).position; if(sp === 'static') cvs.parentNode.style.position = 'relative';
     V78W.ok = true; return true;
@@ -405,7 +404,9 @@ function v78wAuto(){
 const V78W_MN = [['auto', 'Tự động'], ['gpu', 'Cao (GPU)'], ['low', 'Thấp']];
 function v78wUi(){
   const host = document.getElementById('v70fGfx'); if(!host) return; let d = document.getElementById('v78wGpu');
-  if(!d){ d = document.createElement('div'); d.id = 'v78wGpu'; d.className = 'v78wgpu';
+  if(!d){ if(!document.getElementById('v78wUiCss')){ const st = document.createElement('style'); st.id = 'v78wUiCss';
+      st.textContent = '.v78wgpu{margin-top:16px}.v78wgpu h3{margin:0 0 10px;font-size:18px}.v78wgpu .v70fseg button{min-height:44px}'; document.head.appendChild(st); }
+    d = document.createElement('div'); d.id = 'v78wGpu'; d.className = 'v78wgpu';
     d.innerHTML = '<h3>Hiệu ứng GPU (thế giới sống động)</h3><div class="v70fseg" role="radiogroup" aria-label="Hiệu ứng GPU">'
       + V78W_MN.map(([k, n]) => `<button type="button" role="radio" data-v78w="${k}">${n}</button>`).join('') + '</div><p class="v70fnote" id="v78wNote"></p>';
     host.appendChild(d); d.querySelectorAll('[data-v78w]').forEach(b => b.onclick = () => { v78wSetMode(b.dataset.v78w); try { v39Sfx('select', .4); } catch(e){} }); }

@@ -94,3 +94,12 @@ v70f (Cảm giác & không khí): không thêm file âm thanh hay hình ảnh m�
   - Bước chân theo mặt đất (cỏ, đá, gỗ, cát, tuyết), tiếng mưa, sấm xa, pháo hoa, chuông lên cấp: tổng hợp bằng Web Audio API trong js/ext/v70f-snd.js (tự làm).
   - Âm chuyển cảnh dùng lại assets/sfx/swipe.mp3 (uisfx, CC0 — như trên).
   - Tia nắng, quầng sáng, vũng nước, pháo hoa, lá/hoa/tuyết bay, lấp lánh: vẽ bằng code canvas trong js/ext/v70f-fx.js và v70f-ui.js (tự làm).
+
+v78w · Thế giới sống động (GPU) + chi tiết bãi cỏ
+  js/ext/v78w-deco.js dùng lại 2 bộ CC0 đã có trong assets/cc0 (không thêm file ảnh mới):
+    - Ninja Adventure (Pixel-boy & AAA, CC0 1.0) — Backgrounds/Tilesets/TilesetNature.png: cây ăn quả theo mùa,
+      bụi quả, đá, gốc cây, cỏ, hoa, sỏi.  https://pixel-boy.itch.io/ninja-adventure-asset-pack
+    - Tiny Swords (Pixel Frog, CC0 1.0) — Deco/01–03.png: nấm.  https://pixelfrog-assets.itch.io/tiny-swords
+  Khu cắm trại (lều, lửa trại, khúc gỗ, dây cờ) vẽ bằng code, thiết kế gốc.
+  js/ext/v78w-gpu.js: mọi hiệu ứng (nước gợn, phản chiếu, lấp lánh, mưa, tuyết, sương, cầu vồng, mây, đom đóm, bướm,
+  lá rơi, cá nhảy, chim bay, ánh đèn, bloom, chỉnh màu) tính bằng shader WebGL2 tự viết, không dùng hình ngoài.
