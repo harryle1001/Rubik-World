@@ -253,7 +253,7 @@ export function createCollide(ctx) {
   }
   function update() {   // theo đồng hồ thật (không theo dt bị kẹp khi khung chậm)
     const now = performance.now(), el = lastU ? now - lastU : 16.7; lastU = now;
-    const pl = ctx.player; if (ctx.high && pl && pl.vehicle && pl.vehicle.fly) { wasUp = true; return; }   // bay cao (máy bay, chổi, tàu lượn): không đi bộ → nghỉ quét/lập chỉ mục (bay nhanh dựng chunk liên tục, vô ích)
+    const pl = ctx.player; if (ctx.high && pl && pl.vehicle && pl.vehicle.fly && pl.pos.y - Math.max(ctx.terrain.heightAt(pl.pos.x, pl.pos.z), ctx.groundExtra ? ctx.groundExtra(pl.pos.x, pl.pos.z, pl.pos.y) : -99) > 21) { wasUp = true; return; }   // bay cao (máy bay, chổi, tàu lượn): không đi bộ → nghỉ quét/lập chỉ mục (bay nhanh dựng chunk liên tục, vô ích)
     if (wasUp) { wasUp = false; nextScan = Math.min(nextScan, now); }   // hạ thấp: quét ngay
     // vừa vào game / dịch chuyển > 12 m trong 1 khung: làm nóng ngay (≤ 60 ms điện thoại, 120 ms máy tính), rồi 3 s quét dày + ngân sách ×4 (khu vừa dựng xong cũng kịp chặn)
     const P = pl && pl.pos; if (P) { if (Math.abs(P.x - lx) + Math.abs(P.z - lz) > 12) { warm(lastU && lx < 1e8 ? (CFG.isMobile ? 60 : 120) : (CFG.isMobile ? 150 : 300)); boost = now + 3000; nextScan = now + 200; } lx = P.x; lz = P.z; }
