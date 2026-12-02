@@ -4,7 +4,7 @@
 
 | Chế độ | Điểm thử | Lần lao (chạy · xe đạp · chổi bay thấp, thẳng + chéo 35°) | Xuyên | Thân lấn sâu > 12 cm | Cửa qua được | Lỗi console |
 |---|---|---|---|---|---|---|
-| Máy tính 1280×800 | 25 (16 ngoài trời + 9 trong nhà) | 396 | 1 → **0** (đã sửa, thử lại điểm đó 18/18) | 0 | **86/86** | 0 |
+| Máy tính 1280×800 (sau ghép up-traverse/up-unify) | 25 (16 ngoài trời + 9 trong nhà) | 396 | **0** | 6 | **86/86** | 0 (chỉ 404 tài nguyên của nhánh khác) |
 | Điện thoại 390×844 | 25 | 396 | 1 → **0** (cùng chỗ, đã sửa) | 6 | **86/86** | 0 |
 
 Lượt kiểm chứng trên code cuối (`dat/`, chạy + chổi, 14 điểm): **164 lần lao, 0 xuyên, 86/86 cửa**.
@@ -32,14 +32,17 @@ Chi tiết từng lần: `sweep.json`, `sweep-mobile.json`.
 | Phòng khách 1 (T2) / Nhà Long (T3) bị bịt kín | cửa (7, 30) nằm lọt trong tháp xoắn tây | dời cửa ra hành lang (11,5; 30) |
 | Đồ chắn lối cửa (bàn, sofa Hiệu trưởng, bàn viết thư Phòng Thư Cú) | trước đây đồ không chặn nên không lộ | lùi đồ; furnish.js bỏ model đặt trong 1,6 m quanh ô cửa |
 
+Còn 404 tải tài nguyên (không thuộc va chạm) xuất hiện sau khi ghép nhánh chính 12/2026.
+
 Ghi riêng (không tính xuyên): **bậc thềm/gờ thấp ~0,45 m chưa có mặt đỡ** (bậc trước Học viện Trí Tuệ, chân tháp hải đăng, thùng hàng…: 10–11 chỗ) — nhân vật lướt qua thay vì bước lên; cần mặt đỡ (groundExtra) → việc của session mặt đi/dốc (up-slope).
 
 ### Hiệu năng (`tools/perf-opt-cpu.mjs`, điện thoại 390×844, CPU chậm 4×, 30 s/kịch bản) — `docs/perf/collide/`
-| Kịch bản | collide.js ms/khung trước → sau | JS/khung TB trước → sau | p99 |
+| Kịch bản | collide.js ms/khung: trước → sau → **cuối** | JS/khung TB trước → cuối | p99 trước → cuối |
 |---|---|---|---|
-| Thị trấn | 3,60 → **1,48** | 76,2 → 72,5 | 169 → 146 |
-| Quảng trường | 0,86 → 0,90 | 69,5 → 69,0 | 135 → 138 |
-| Học viện | 2,43 → 2,51 | 76,1 → 80,5 | 160 → 181 |
+| Thị trấn | 3,60 → 1,48 → **1,69** | 76,2 → 77,1 | 169 → 150 |
+| Quảng trường | 0,86 → 0,90 → **0,72** | 69,5 → 58,7 | 135 → 92 |
+| Học viện | 2,43 → 2,51 → **2,87** | 76,1 → 79,4 | 160 → 147 |
+("cuối" = có thêm làm ngay khi ô dưới chân chưa dựng; +0,44 ms ở CPU chậm 4× ≈ +0,1 ms máy thật · `sau-cuoi.txt`)
 Không tụt (chênh trong biên nhiễu máy ảo; Học viện có 1 khung làm nóng khi dịch chuyển). Không lỗi console.
 
 ## Bot dò toàn đảo — `node tools/collide-test.mjs <thư-mục> --sweep [--mobile]`
