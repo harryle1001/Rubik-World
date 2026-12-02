@@ -7,6 +7,7 @@
 | Máy tính 1280×800 | 25 (16 ngoài trời + 9 trong nhà) | 396 | 1 → **0** (đã sửa, thử lại điểm đó 18/18) | 0 | **86/86** | 0 |
 | Điện thoại 390×844 | 25 | 396 | 1 → **0** (cùng chỗ, đã sửa) | 6 | **86/86** | 0 |
 
+Lượt kiểm chứng trên code cuối (`dat/`, chạy + chổi, 14 điểm): **164 lần lao, 0 xuyên, 86/86 cửa**.
 Lần dò ĐẦU (trước khi sửa): 216 lần lao → **29 xuyên**, 82/86 cửa (`docs/shots/collide-all/truoc/`).
 Máy thử không GPU chạy 4–8 khung/s → dt luôn bị kẹp 1/20 s: mọi lần thử đều là tình huống "máy chậm" (bước dài nhất).
 
