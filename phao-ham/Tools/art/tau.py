@@ -241,6 +241,14 @@ def sheer(t, fb):
     return s
 
 
+def rake(t, z, L, fb):
+    """Độ vát mũi: phần trên của mũi chồm về trước (sống mũi cong kiểu galleon), đáy giữ nguyên.
+    Chỉ tác động t < 0,18 → không đụng pháo mạn, cột, ca-bin. Trả về độ dời theo Y (âm = về mũi)."""
+    u = max(0.0, 1 - t / 0.18)
+    zz = min(1.3, max(0.0, (z + fb * 0.382) / (fb * 2.0)))
+    return -L * 0.075 * u * u * zz ** 1.5
+
+
 NSTRAKE = 4   # số hàng ván chồng mí giữa nẹp mạn và mớn nước
 
 
@@ -267,19 +275,25 @@ def hull_side(w, sh, fb, rail, kl, sc):
     top = sh + rail
     wale = fb * 0.045 * sc
     lip = fb * 0.024 * sc
-    P = [(w * 0.90, sh, TRIM), (w * 0.90, top, TRIM), (w * 1.03, top, TRIM), (w * 1.02, sh - fb * 0.04, FLAG),
-         (w * 1.02 + wale, sh - fb * 0.06, FLAG), (w * 1.02 + wale, sh - fb * 0.15, FLAG)]
+    # mạn chắn sóng: nửa trên trắng, nửa dưới sơn màu đội (dải sơn kiểu galleon) → nẹp mạn trên
+    P = [(w * 0.90, sh, TRIM), (w * 0.90, top, TRIM), (w * 1.03, top, TRIM), (w * 1.026, sh + rail * 0.55, FLAG),
+         (w * 1.02, sh - fb * 0.04, BOTTOM),
+         (w * 1.02 + wale, sh - fb * 0.06, BOTTOM), (w * 1.02 + wale, sh - fb * 0.15, BOTTOM)]
     zs = strake_z(sh, fb)
     for k in range(NSTRAKE):
         P.append((w * belly(zs[k], sh, fb), zs[k] - (fb * 0.02 if k == 0 else 0), WOOD))   # mép trên hàng ván
-        if k < NSTRAKE - 1:
+        if k == 1:   # nẹp mạn dưới (gỗ sẫm, dày) thay cho mí ván thứ hai
+            xb = w * belly(zs[2], sh, fb)
+            P.append((xb + wale * 1.2, zs[2] + fb * 0.05, BOTTOM))
+            P.append((xb + wale * 1.2, zs[2] - fb * 0.01, BOTTOM))
+        elif k < NSTRAKE - 1:
             P.append((w * belly(zs[k + 1], sh, fb) + lip, zs[k + 1] + fb * 0.012, WOOD))  # mí ván chìa ra
     P += [(w * 0.99, fb * 0.1, WATERLINE), (w * 0.97, -fb * 0.12, BOTTOM), (w * 0.78, kl * 0.62, BOTTOM),
           (w * 0.38, kl, BOTTOM), (0, kl * 1.05, None)]
     return P
 
 
-def hull(bm, L, B, fb, dr, rail, N=30):
+def hull(bm, L, B, fb, dr, rail, N=26):
     rings = []
     mats = None
     for i in range(N + 1):
@@ -287,11 +301,11 @@ def hull(bm, L, B, fb, dr, rail, N=30):
         y = -L / 2 + t * L
         w = max(half_width(t, B), 0.05)
         sh = sheer(t, fb)
-        kl = -dr * (0.618 + 0.382 * min(1, t / 0.146))
+        kl = -dr * (0.382 + 0.618 * min(1, t / 0.146) ** 0.618)   # đáy mũi vát tròn lên
         side = hull_side(w, sh, fb, rail, kl, min(1.0, w / (B / 2)))
         mats = [m for _, _, m in side[:-1]]
         prof = [(-x, z) for x, z, _ in side] + [(x, z) for x, z, _ in reversed(side[:-1])]
-        rings.append([bm.verts.new((x, y, z)) for x, z in prof])
+        rings.append([bm.verts.new((x, y + rake(t, z, L, fb), z)) for x, z in prof])
     n = len(rings[0]); m = len(mats)
     for a, b in zip(rings, rings[1:]):
         for k in range(n - 1):
@@ -306,7 +320,7 @@ def hull(bm, L, B, fb, dr, rail, N=30):
 def baluster(bm, x, y, z0, h, r, mi=TRIM):
     """Chấn song tiện: chân – bầu – eo – cổ (5 vòng, 5 cạnh)."""
     lathe(bm, (x, y, z0), (0, 0, 1), [(r * 1.0, 0), (r * 1.25, h * 0.146), (r * 0.62, h * 0.382),
-                                      (r * 1.0, h * 0.618), (r * 0.7, h)], mi, seg=5, cap0=False, cap1=False)
+                                      (r * 1.0, h * 0.618), (r * 0.7, h)], mi, seg=4, cap0=False, cap1=False)
 
 
 # ───────────────────────────── buồm
@@ -320,8 +334,12 @@ def sail_square(bm, cx, cy, z0, w, h, billow, emblem):
         u = r / rows
         bu = math.sin(math.pi * (0.25 + 0.75 * u))       # 0,71 ở chân → 1 ở 1/3 → 0 ở mép trên
         bh = 0.382 + 0.618 * math.sin(math.pi * c / cols)
-        y = cy - billow * bu * bh + (seam if c % 2 else 0) * (1 - u * 0.618)
-        return Vector((cx + (c / cols - 0.5) * w * (1 - 0.09 * (1 - u)), y, z0 + u * h))
+        y = cy - billow * 1.3 * bu * bh + (seam if c % 2 else 0) * (1 - u * 0.618)
+        # kiểu galleon (theo ảnh tham khảo Gemini): hình thang hẹp dần lên trên, hai mép lõm nhẹ,
+        # chân buồm cong vồng lên ở giữa (roach), bụng phồng sâu
+        wu = w * (0.82 + 0.18 * (1 - u)) * (1 - 0.05 * math.sin(math.pi * u))
+        lift = (1 - u) ** 2 * h * 0.1 * math.sin(math.pi * c / cols)
+        return Vector((cx + (c / cols - 0.5) * wu, y, z0 + u * h + lift))
     g = [[bm.verts.new(P(c, r)) for c in range(cols + 1)] for r in range(rows + 1)]
     for r in range(rows):
         for c in range(cols):
@@ -334,15 +352,14 @@ def sail_square(bm, cx, cy, z0, w, h, billow, emblem):
     # hàng dây cuốn buồm (reef) ở 0,786 chiều cao
     ur = 0.786
     for c in range(1, cols, 2):
-        x = cx + (c / cols - 0.5) * w * (1 - 0.09 * (1 - ur))
-        yy = cy - billow * math.sin(math.pi * (0.25 + 0.75 * ur)) * (0.382 + 0.618 * math.sin(math.pi * c / cols))
-        rod(bm, (x, yy - 0.03, z0 + ur * h + h * 0.03), (x, yy - 0.03, z0 + ur * h - h * 0.04), rr * 0.8, ROPE, seg=3, cap=False)
+        pr = P(c, rows * ur) + Vector((0, -0.03, 0))
+        rod(bm, pr + Vector((0, 0, h * 0.03)), pr - Vector((0, 0, h * 0.04)), rr * 0.8, ROPE, seg=3, cap=False)
     if emblem:
         # biểu tượng "mặt trời biển" riêng của game: vòng tròn + 10 tia (màu đội)
         rr2 = min(w, h) * 0.2
         u = 0.52
         zc = z0 + h * u
-        yc = cy - billow * math.sin(math.pi * (0.25 + 0.75 * u)) - 0.05
+        yc = cy - billow * 1.3 * math.sin(math.pi * (0.25 + 0.75 * u)) - 0.05
         # vành tròn phẳng (1 dải 20 ô) + 10 tia hình thoi phẳng — vật liệu cờ hai mặt
         ring = [(bm.verts.new((cx + math.cos(a) * rr2 * 0.6, yc, zc + math.sin(a) * rr2 * 0.6)),
                  bm.verts.new((cx + math.cos(a) * rr2, yc, zc + math.sin(a) * rr2)))
@@ -358,7 +375,7 @@ def sail_square(bm, cx, cy, z0, w, h, billow, emblem):
             bm.faces.new(vs).material_index = FLAG
 
 
-def sail_tri(bm, a, b, c, stripes, bulge_dir, bulge):
+def sail_tri(bm, a, b, c, stripes, bulge_dir, bulge, plain=False):
     """Buồm tam giác (cột sau / buồm mũi) chia sọc màu đội xen trắng, phồng nhẹ, viền dây."""
     a, b, c = Vector(a), Vector(b), Vector(c)
     for k in range(stripes):
@@ -368,7 +385,7 @@ def sail_tri(bm, a, b, c, stripes, bulge_dir, bulge):
         m0 = Vector(bulge_dir) * bulge * math.sin(math.pi * u0)
         m1 = Vector(bulge_dir) * bulge * math.sin(math.pi * u1)
         mid0 = (p0 + q0) / 2 + m0; mid1 = (p1 + q1) / 2 + m1
-        mt = STRIPE if k % 2 == 0 else SAIL
+        mt = SAIL if plain or k % 2 else STRIPE
         if k == 0:   # đỉnh là tam giác
             bm.faces.new([bm.verts.new(x) for x in (p0, p1, mid1)]).material_index = mt
             bm.faces.new([bm.verts.new(x) for x in (p0, mid1, q1)]).material_index = mt
@@ -400,15 +417,19 @@ def pennant(bm, base, length, h, axis=(1, 0, 0)):
 
 
 # ───────────────────────────── tượng mũi (thú riêng của game, khối tròn mềm)
-def figurehead(bm, kind, B, y0, zb):
-    """Tượng nhô ra dưới cột mũi, mặt hướng về trước–lên. Trả về điểm cao nhất để cột mũi tránh."""
-    r = B * 0.22
+def figurehead(bm, kind, r, base, tail=None):
+    """Tượng chạm gắn ở đầu mỏ mũi (dưới cột mũi), cưỡi trên cuộn sóng mạ vàng, mặt hướng trước–lên.
+    Trả về điểm cao nhất để cột mũi tránh."""
     d = Vector((0, -1, 0.38)).normalized()           # hướng thân tượng
-    base = Vector((0, y0 + r * 0.55, zb - r * 0.75))  # chân tượng gắn vào sống mũi
+    base = Vector(base)
+    # đế cuộn sóng mạ vàng: vòng cổ + hai cuộn sóng hai bên
+    torus(bm, base + d * r * 0.25, d, r * (1.0 if kind == "cavoi" else 0.72), r * 0.12, BRONZE, segM=10, segm=3)
+    for s in (-1, 1):
+        ball(bm, base + Vector((s * r * 0.5, r * 0.3, -r * 0.55)), r * 0.34, BRONZE, s=(0.5, 1.2, 0.8), seg=6)
 
     def eye(c, rr):
-        ball(bm, c, rr, EYEW, seg=10)
-        ball(bm, c + Vector((0, -rr * 0.55, rr * 0.08)), rr * 0.5, EYEB, seg=8)
+        ball(bm, c, rr, EYEW, seg=8)
+        ball(bm, c + Vector((0, -rr * 0.55, rr * 0.08)), rr * 0.5, EYEB, seg=6)
 
     if kind == "caheo":
         # cá heo: thân thuôn + trán tròn + mỏ dài, vây lưng cong, hai vây ngực, bụng trắng
@@ -476,6 +497,11 @@ def figurehead(bm, kind, B, y0, zb):
             ball(bm, mai + Vector((s * r * 1.25, r * 0.35, -r * 0.45)), r * 0.78, FIGURE, s=(0.85, 0.42, 0.16), seg=10,
                  rot=Matrix.Rotation(s * 0.62, 3, "Y") @ Matrix.Rotation(-s * 0.5, 3, "Z"))
         top = head + Vector((0, 0, r * 0.55))
+    if tail is not None:   # thân thú kéo dài ôm dọc mỏ mũi về phía sống mũi + vây đuôi xòe áp vào thân tàu
+        tail = Vector(tail); e = tail - base; ln = e.length
+        lathe(bm, base + d * r * 0.2, e, [(r * 0.62, 0), (r * 0.5, ln * 0.4), (r * 0.26, ln * 0.85), (r * 0.12, ln)], FIGURE, seg=8, cap0=False)
+        for s in (-1, 1):
+            slab(bm, [tail, tail + Vector((s * r * 0.9, r * 0.15, r * 0.5)), tail + Vector((s * r * 0.75, r * 0.5, -r * 0.1))], r * 0.1, FIGURE)
     return top
 
 
@@ -487,13 +513,13 @@ def barrel(bm, c, r, h):
 
 def crate(bm, c, s):
     box(bm, c, (s, s, s), WOOD)
-    for k in (-1, 1):
+    for k in (1,):
         box(bm, Vector(c) + Vector((0, 0, k * s * 0.4)), (s * 1.04, s * 1.04, s * 0.12), BOTTOM)   # đai ván
     box(bm, Vector(c) + Vector((0, -s * 0.51, 0)), (s * 0.12, 0.02, s * 1.1), BOTTOM, rot=Matrix.Rotation(0.785, 3, "Y"))
 
 
 def coil(bm, c, R, r):
-    for k in range(3):
+    for k in range(2):
         torus(bm, Vector(c) + Vector((0, 0, r * (1 + 1.6 * k))), (0, 0, 1), R * (1 - 0.146 * k), r, ROPE, segM=10, segm=3)
 
 
@@ -574,6 +600,7 @@ def build(ten, p):
         return o
 
     # ── thân: ván chồng mí, nẹp mạn màu đội, đinh tán đồng trên nẹp, đinh sắt trên ván
+    Yr = lambda t, z: Y(t) + rake(t, z, L, fb)     # Y có tính độ vát mũi
     bm = bmesh.new(); hull(bm, L, B, fb, dr, rail)
     for i in range(3, 30):
         t = i / 30
@@ -582,12 +609,54 @@ def build(ten, p):
         zs = strake_z(sh, fb)
         for s in (-1, 1):
             nrm = Vector((s, 0, 0))
-            plate(bm, (s * (w * 1.02 + fb * 0.045 * sc_ + 0.012), Y(t), sh - fb * 0.105), nrm, fb * 0.034, BRONZE)
+            zr = sh - fb * 0.105
+            plate(bm, (s * (w * 1.02 + fb * 0.045 * sc_ + 0.012), Yr(t, zr), zr), nrm, fb * 0.034, BRONZE)
+            if i % 2 and not any(abs(t - tp) < 0.03 for tp in pho_t):   # hoa thoi mạ vàng trên dải sơn
+                zd = sh + rail * 0.27; xd = s * (w * 1.024 + 0.015); dd = rail * 0.2
+                vs = [bm.verts.new((xd, Yr(t, zd) + a, zd + b)) for a, b in ((-dd, 0), (0, -dd * 0.618), (dd, 0), (0, dd * 0.618))]
+                f = bm.faces.new(vs); f.normal_update()
+                if f.normal.x * s < 0: f.normal_flip()
+                f.material_index = BRONZE
             if i % 2 == 0:
-                for k in range(NSTRAKE):
+                for k in (0, 2, 3):
                     zm = (zs[k] + zs[k + 1]) / 2
                     x = w * belly(zm, sh, fb) + fb * 0.024 * sc_ * 0.5 + 0.012
-                    plate(bm, (s * x, Y(t), zm), nrm, fb * 0.024, IRON)
+                    plate(bm, (s * x, Yr(t, zm), zm), nrm, fb * 0.024, IRON)
+    # sống mũi (cutwater) gỗ sẫm chạy theo đường mũi vát
+    kl0 = -dr * 0.382
+    path(bm, [(0, Yr(0, z) - fb * 0.03, z) for z in (kl0 * 1.05, 0, fb * 0.5, fb, sheer(0, fb) + rail)], fb * 0.075, BOTTOM, seg=4)
+    # ô cửa tròn viền đồng dọc mạn (giữa các cửa pháo + phía đuôi)
+    tpo = [(a + b) / 2 for a, b in zip(pho_t, pho_t[1:])] + [pho_t[0] - 0.07, pho_t[-1] + 0.075, 0.8, 0.88]
+    for t in tpo:
+        w = half_width(t, B); sh = sheer(t, fb); zs = strake_z(sh, fb)
+        zc = (zs[0] + zs[1]) / 2; rp = fb * 0.085
+        for s in (-1, 1):
+            x = s * (w * belly(zc, sh, fb) + fb * 0.03)
+            ring = [(bm.verts.new((x, Yr(t, zc) + math.cos(a) * rp * 0.66, zc + math.sin(a) * rp * 0.66)),
+                     bm.verts.new((x, Yr(t, zc) + math.cos(a) * rp, zc + math.sin(a) * rp))) for a in (math.pi * k / 4 for k in range(8))]
+            fs = [bm.faces.new((ring[k][0], ring[(k + 1) % 8][0], ring[(k + 1) % 8][1], ring[k][1])) for k in range(8)]
+            fg = bm.faces.new([r0 for r0, _ in ring])
+            for f in fs + [fg]:
+                f.normal_update()
+                if f.normal.x * s < 0: f.normal_flip()
+                f.material_index = BRONZE
+            fg.material_index = GLASS
+    # bệ dây chằng (channel) + bản sắt giữ (chainplate) dưới mỗi cột
+    for tm in p["masts"]:
+        w = half_width(tm, B); sh = sheer(tm, fb)
+        for s in (-1, 1):
+            xc = s * (w * 1.03 + fb * 0.07)
+            box(bm, (xc, Y(tm), sh + rail * 0.5), (fb * 0.16, L * 0.1, fb * 0.05), BOTTOM)
+            for dy in (-0.04, 0.0, 0.04):
+                rod(bm, (xc, Y(tm + dy), sh + rail * 0.5), (s * (w * 1.02 + fb * 0.05), Y(tm + dy), sh - fb * 0.14), fb * 0.02, IRON, seg=3, cap=False)
+    # bậc thang gỗ lên tàu ở mạn (sau cột chính, tránh cửa pháo)
+    tl = p["masts"][0] + 0.085
+    while any(abs(tl - tp) < 0.04 for tp in pho_t): tl += 0.02
+    w = half_width(tl, B); sh = sheer(tl, fb)
+    for k in range(5):
+        z = fb * 0.18 + (sh - fb * 0.38) * k / 4
+        for s in (-1, 1):
+            box(bm, (s * (w * belly(z, sh, fb) + fb * 0.06), Y(tl), z), (fb * 0.08, L * 0.024, fb * 0.035), TRIM)
     done(ten + "_Hull", bm)
 
     # ── lan can tiện + tay vịn; chừa chỗ cửa pháo
@@ -598,9 +667,9 @@ def build(ten, p):
         w = half_width(t, B); z = sheer(t, fb)
         if any(abs(t - tp) < 0.028 for tp in pho_t): continue
         for s in (-1, 1):
-            baluster(bm, s * w * 0.965, Y(t), z, hr, L * 0.0048)
+            baluster(bm, s * w * 0.965, Yr(t, z), z, hr, L * 0.0048)
     for s in (-1, 1):
-        path(bm, [(s * half_width(i / 26, B) * 0.965, Y(i / 26), sheer(i / 26, fb) + hr) for i in range(0, 20)], L * 0.0068, TRIM, seg=6)
+        path(bm, [(s * half_width(i / 26, B) * 0.965, Yr(i / 26, sheer(i / 26, fb)), sheer(i / 26, fb) + hr) for i in range(0, 20)], L * 0.0068, TRIM, seg=5)
     done(ten + "_Rail", bm)
 
     # ── cửa pháo trên mạn chắn sóng: lỗ tối + khung + nắp bản lề vén lên trên nòng + 2 bản lề sắt
@@ -622,28 +691,46 @@ def build(ten, p):
 
     # ── tượng mũi + dải đồng chạm nối vào sống mũi
     zb = sheer(0, fb)
-    bm = bmesh.new(); ftop = figurehead(bm, p["linh"], B, Y(0), zb)
+    # mỏ mũi (beakhead) kiểu galleon: tấm gỗ chìa ra trước từ sống mũi, hai nẹp má mạ vàng mỗi bên
+    # ôm từ mạn vào đầu mỏ, tay vịn trắng phía trên; tượng chạm nhỏ gọn gắn ở đầu mỏ, dưới cột mũi
+    stemTop = Vector((0, Yr(0, zb), zb))
+    K = stemTop + Vector((0, -L * 0.062, fb * 0.1))
+    bm = bmesh.new()
+    slab(bm, [(0, Yr(0, fb * 0.55), fb * 0.55), K + Vector((0, 0, -fb * 0.16)), K, stemTop + Vector((0, 0, -fb * 0.05))], fb * 0.12, WOOD)
     for s in (-1, 1):
-        path(bm, [(s * half_width(tt, B) * 1.06, Y(tt), sheer(tt, fb) - fb * (0.3 + tt * 2)) for tt in (0.12, 0.07, 0.035, 0.012)],
-             L * 0.006, BRONZE, seg=5)
+        for zo in (-0.12, -0.5):
+            pts = [(s * (half_width(tt, B) * 1.05 + fb * 0.03), Yr(tt, sheer(tt, fb) + zo * fb), sheer(tt, fb) + zo * fb) for tt in (0.11, 0.07, 0.035, 0.008)]
+            pts.append(K + Vector((s * fb * 0.07, 0, zo * fb * 0.3)))
+            path(bm, pts, L * 0.0055, BRONZE, seg=4)
+        hrl = [(s * half_width(tt, B) * 0.97, Yr(tt, sheer(tt, fb)), sheer(tt, fb) + rail) for tt in (0.05, 0.02)]
+        hrl.append(K + Vector((s * fb * 0.08, 0, fb * 0.22)))
+        path(bm, hrl, L * 0.0048, TRIM, seg=4)
+        rod(bm, hrl[1], Vector(hrl[1]) - Vector((0, 0, rail + fb * 0.1)), L * 0.004, TRIM, seg=4, cap=False)
+    rF = B * 0.13
+    ftop = figurehead(bm, p["linh"], rF, K + Vector((0, rF * 0.15, rF * 0.1)),
+                      tail=None if p["linh"] == "rua" else stemTop + Vector((0, fb * 0.02, -fb * 0.3)))
     done(ten + "_Figurehead", bm)
 
     # ── cột mũi (bowsprit) ngóc 0,618 rad, luôn vượt qua đỉnh tượng; dây néo
     bm = bmesh.new()
     ang = 0.618
     dvec = Vector((0, -math.cos(ang), math.sin(ang)))
-    heel = Vector((0, Y(0.06), sheer(0.06, fb) + rail * 0.6))
+    heel = Vector((0, Yr(0.06, sheer(0.06, fb)), sheer(0.06, fb) + rail * 0.6))
     s_at = (ftop.y - heel.y) / dvec.y            # quãng dọc cột tới ngang đỉnh tượng
     z_at = heel.z + dvec.z * s_at
     if z_at < ftop.z + L * 0.012: heel.z += ftop.z + L * 0.012 - z_at
-    blen = max(L * 0.26, s_at + L * 0.07)
+    blen = max(L * 0.3, s_at + L * 0.1)
     tip = heel + dvec * blen
     rod(bm, heel, tip, L * 0.01, WOOD, seg=8, r2=L * 0.006)
     for u in (0.3, 0.62):
         disc(bm, heel + dvec * blen * u, L * 0.0115, dvec, IRON, seg=8, depth=L * 0.006)
+    ys = heel + dvec * blen * 0.72 - Vector((0, 0, L * 0.012))                                       # trục buồm mũi (spritsail yard)
+    rod(bm, ys - Vector((B * 0.32, 0, 0)), ys + Vector((B * 0.32, 0, 0)), L * 0.005, WOOD, seg=5, r2=L * 0.0035)
     mtop = Vector((0, Y(p["masts"][0]), fb + L * 0.68 * 0.86))
     path(bm, [tip, mtop], L * 0.0026, ROPE, seg=3)                                                   # dây néo mũi
-    path(bm, [tip, tip - Vector((0, 0, L * 0.05)), Vector((0, Y(0.012), fb * 0.4))], L * 0.0022, ROPE, seg=3)  # dây dưới cột mũi
+    path(bm, [tip, tip - Vector((0, 0, L * 0.05)), Vector((0, Yr(0, fb * 0.5) - fb * 0.05, fb * 0.5))], L * 0.0022, ROPE, seg=3)  # dây dưới cột mũi
+    for s in (-1, 1):
+        path(bm, [ys + Vector((s * B * 0.32, 0, 0)), (s * half_width(0.1, B), Yr(0.1, sheer(0.1, fb)), sheer(0.1, fb) + hr)], L * 0.0018, ROPE, seg=3)
     done(ten + "_Bowsprit", bm)
 
     bm = bmesh.new()
@@ -651,7 +738,11 @@ def build(ten, p):
         a = tip.lerp(heel, 0.0 if j == 0 else 0.3) + Vector((0, 0, L * 0.004))   # chân trước
         b = tip.lerp(mtop, 0.5 if j == 0 else 0.62)                               # đỉnh trên dây néo
         c = heel.lerp(tip, 0.36 - 0.2 * j) + Vector((0, 0, L * 0.03))            # góc sau
-        sail_tri(bm, b, a, c, 4, (1, 0, 0), L * 0.016)
+        sail_tri(bm, b, a, c, 4, (1, 0, 0), L * 0.016, plain=True)
+    if len(p["masts"]) > 1:   # buồm tam giác giữa hai cột (staysail), vải mộc
+        yq = Y(p["masts"][1]) - B * 0.34
+        sail_tri(bm, (0, yq, fb + L * 0.68 * 0.86 * 0.8), (0, Y(p["masts"][0]) + L * 0.02, fb + L * 0.68 * 0.24),
+                 (0, yq, fb + L * 0.68 * 0.86 * 0.44), 3, (1, 0, 0), L * 0.012, plain=True)
     done(ten + "_Sail_Jib", bm)
 
     # ── tầng đuôi (1–2 tầng) + cửa sổ đuôi + nẹp, cầu thang
@@ -666,6 +757,15 @@ def build(ten, p):
     for k in range(cs):   # cửa sổ đuôi hàng dưới
         x = (k - (cs - 1) / 2) * wst / (cs + 0.618)
         window(bm, (x, Y(t1) + 0.04, fb + ch0 * 0.5), (0, 1, 0), wst / (cs + 0.618) * 0.618, ch0 * 0.42)
+    # vòm mạ vàng trên hàng cửa sổ đuôi + buồng hông đuôi (quarter gallery) hai bên
+    path(bm, [(math.cos(a) * wst * 0.46, Y(t1) + 0.07, fb + ch0 * 0.8 + math.sin(a) * ch0 * 0.13) for a in (math.pi * k / 6 for k in range(7))],
+         L * 0.004, BRONZE, seg=4)
+    for s in (-1, 1):
+        qx = s * half_width(0.9, B) * 1.0; qy = Y(0.895); qz = sheer(0.9, fb) + fb * 0.12
+        box(bm, (qx, qy, qz), (fb * 0.3, L * 0.07, fb * 0.5), CABIN)
+        box(bm, (qx, qy, qz + fb * 0.29), (fb * 0.37, L * 0.078, fb * 0.08), TRIM)
+        box(bm, (qx, qy, qz - fb * 0.31), (fb * 0.2, L * 0.058, fb * 0.12), BOTTOM)
+        window(bm, (qx + s * fb * 0.16, qy, qz), (s, 0, 0), L * 0.04, fb * 0.28)
     zp = zt
     if p["tangDuoi"] >= 2:   # tầng thượng đuôi (chỉ tàu lớn)
         tp0 = 0.86; hp = fb * 0.618
@@ -802,7 +902,7 @@ def build(ten, p):
     wy, wz, wr = Y(0.81), zt + fb * 0.5, fb * 0.32
     box(bm, (0, wy + wr * 0.4, (zt + wz) / 2), (wr * 0.36, wr * 0.36, wz - zt), WOOD)
     box(bm, (0, wy + wr * 0.4, zt + 0.04), (wr * 0.6, wr * 0.6, 0.08), BRONZE)
-    torus(bm, (0, wy, wz), (0, 1, 0), wr, wr * 0.065, WOOD, segM=16, segm=4)
+    torus(bm, (0, wy, wz), (0, 1, 0), wr, wr * 0.065, WOOD, segM=12, segm=3)
     torus(bm, (0, wy, wz), (0, 1, 0), wr * 0.5, wr * 0.04, BRONZE, segM=10, segm=3)
     nc = p["cam"]
     for k in range(nc):
@@ -810,7 +910,7 @@ def build(ten, p):
         dv = Vector((math.cos(a), 0, math.sin(a)))
         rod(bm, Vector((0, wy, wz)) + dv * wr * 0.12, Vector((0, wy, wz)) + dv * wr * 1.02, wr * 0.035, WOOD, seg=4, cap=False)
         lathe(bm, Vector((0, wy, wz)) + dv * wr * 1.02, dv, [(wr * 0.05, 0), (wr * 0.08, wr * 0.12), (wr * 0.05, wr * 0.24), (0, wr * 0.3)],
-              WOOD, seg=5, cap0=False)
+              WOOD, seg=4, cap0=False)
     disc(bm, (0, wy, wz), wr * 0.16, (0, 1, 0), BRONZE, seg=10, depth=wr * 0.3)
     done(ten + "_SteeringWheel", bm)
 
@@ -819,9 +919,9 @@ def build(ten, p):
     for s in ((1,) if p["neo"] == 1 else (1, -1)):
         ax, ay = s * half_width(0.14, B) * 1.08, Y(0.14)
         ring = anchor(bm, (ax, ay, fb * 0.62), fb * 0.82)
-        hawse = Vector((s * half_width(0.06, B) * 1.07, Y(0.06), sheer(0.06, fb) - fb * 0.25))
+        hawse = Vector((s * half_width(0.06, B) * 1.07, Yr(0.06, sheer(0.06, fb) - fb * 0.25), sheer(0.06, fb) - fb * 0.25))
         disc(bm, hawse, fb * 0.07, (s, -0.3, 0), BRONZE, seg=10, depth=fb * 0.05)
-        chain(bm, ring, hawse, fb * 0.22, fb * 0.09)
+        chain(bm, ring, hawse, fb * 0.22, fb * 0.13)
     done(ten + "_Anchor", bm)
 
     # ── cột buồm chính, buồm vuông nhiều tầng, đài canh, cờ, dây chằng + thang dây, ròng rọc, dây kéo trục
@@ -852,7 +952,7 @@ def build(ten, p):
         done(f"{ten}_Mast_Main_{j}", bm)
         bm = bmesh.new()
         for ti, (a, hh, wk) in enumerate(tiers):
-            sail_square(bm, 0, y - 0.3, z0 + cao * a, w * wk, cao * hh, B * (0.2 if ti == 0 else 0.13 if ti == 1 else 0.09), emblem=(ti == 0))
+            sail_square(bm, 0, y - 0.3, z0 + cao * a, w * wk, cao * hh, B * (0.2 if ti == 0 else 0.13 if ti == 1 else 0.09), emblem=(ti == 0 and j == 0))
         done(f"{ten}_Sail_Main_{j}", bm)
         if j == 0:
             bm = bmesh.new()
