@@ -40,7 +40,8 @@ async function rectOf(sel) { return ev(s => { const e = document.querySelector(s
 let tapWhy = '';
 async function tap(sel, { must = true } = {}) {
   if (!/stSay|intro|data-s/.test(sel) && await ev(() => document.body.classList.contains('st-cut'))) await clearUi(20);   // đoạn dẫn chuyện tự bật (chương 1) → xem/bỏ qua trước như người chơi
-  const r = await rectOf(sel);
+  let r = await rectOf(sel);
+  for (let k = 0; r && k < 4; k++) { await T(150); const r2 = await rectOf(sel); if (r2 && Math.abs(r2[0] - r[0]) < 3 && Math.abs(r2[1] - r[1]) < 3) break; r = r2; await T(350); }   /* nút còn đang trượt (HUD vừa hiện thêm ô) → chờ đứng yên mới bấm */
   if (!r) { if (must) throw new Error(`không thấy nút ${sel}`); return false; }
   const top = await ev(([x, y, s]) => { const e = document.elementFromPoint(x, y), t = document.querySelector(s); return !e ? 'không có' : (t === e || t.contains(e) || e.contains(t)) ? null : (e.id || e.className || e.tagName) + ''; }, [r[0], r[1], sel]);
   if (top) { tapWhy = `nút ${sel} bị che bởi ${String(top).slice(0, 40)}`; if (must) throw new Error(tapWhy); return false; }
