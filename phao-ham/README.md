@@ -16,9 +16,9 @@ Unity.exe -batchmode -quit -projectPath <thư mục> -buildTarget Android -execu
 
 ## Tham số dòng lệnh (thử tự động)
 `-autohost` `-autojoin <ip>` `-server` (dùng với `-batchmode -nographics`) `-bots N` `-demnguoc s` `-thoigiantran s`
-`-lop 0|1|2` `-mokhoa` `-tulai` `-dienthoai` `-camung` `-chup file.png -chupsau s` `-thoatsau s`
+`-lop 0|1|2` `-chedo 0|1` (0 Hạm đội · 1 Chiếm 3 vùng) `-mokhoa` `-tulai` `-dienthoai` `-camung` `-chup file.png -chupsau s` `-thoatsau s`
 
 ## Mã nguồn chính (`Assets/PhaoHam/Scripts`)
-Core (thông số φ, nâng cấp, hồ sơ, đạn đạo) · Mang (mạng) · TranDau (luật trận) · ShipNet (tàu) · NaoBot · QuanLyDan ·
+Core (thông số φ, nâng cấp, hồ sơ, đạn đạo) · KyNang (kỹ năng, luật bộ phận/thưởng) · Mang (mạng) · TranDau (luật trận, chế độ) · ShipNet (tàu) + ShipNet.ChienDau (bắn, trúng, bộ phận, kỹ năng) · ChienDauKhach (vạch quỹ đạo, khói, phím F/G/X/3) · NaoBot · QuanLyDan ·
 HieuUng (hạt + âm thanh tổng hợp) · TheGioi (biển, đảo) · DieuKhien (camera ngang mạn, bàn phím/chuột/cảm ứng) · GiaoDien (uGUI) · CamUng · Game.
 Editor: `Assets/PhaoHam/Editor/XayDung.cs`. Shader: `Assets/PhaoHam/Shaders`.

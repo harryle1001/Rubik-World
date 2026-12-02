@@ -149,8 +149,8 @@ namespace PhaoHam
                     break;
                 case MaKyNang.SuaNhanh:
                     bool coSua = SuaChuaHet();
-                    float hoi = Mathf.Min(mauCoTheHoi.Value, S.hp * LuatChoi.SuaNhanhToiDa,
-                                          S.hp * LuatChoi.HoiToiDaTran - hoiDaDung, S.hp - hp.Value);
+                    float hoi = Mathf.Min(Mathf.Min(mauCoTheHoi.Value, S.hp * LuatChoi.SuaNhanhToiDa),
+                                          Mathf.Min(S.hp * LuatChoi.HoiToiDaTran - hoiDaDung, S.hp - hp.Value));
                     if (hoi > 0) { hp.Value += hoi; mauCoTheHoi.Value -= hoi; hoiDaDung += hoi; }
                     if (!coSua && hoi <= 0) return;
                     break;
