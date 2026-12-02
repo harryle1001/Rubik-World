@@ -49,7 +49,7 @@ export function* buildSchoolHall(K, ctx, opt = {}) {   // generator: yield giữ
   const zr0 = z0 + 0.2 + SW, zr1 = z1 - 0.2 - SW;
   K.rail(-5, zr0, -5, 8.2, GY, GY, C.woodD); K.rail(-5, 12.8, -5, zr1, GY, GY, C.woodD); K.rail(-5, 8.2, -5, 12.8, GY, GY, C.brass);
   for (const z of [zr0 + 0.3, 3.2, 7.6, 13.4, 17.8, zr1 - 0.3]) { K.column(-5.35, z, GY - 0.35, 0.34); K.column(-5.35, z, H - GY - 0.3, 0.3, GY, C.wallL, false); }
-  DB.box(0.5, 0.6, z1 - z0, -5.35, H - 0.9, mz, C.wallL);   // dầm đỡ trần trên hàng cột
+  CB.box(0.5, 0.6, z1 - z0, -5.35, H - 0.9, mz, C.wallL);   // dầm đỡ trần trên hàng cột
   // mặt khảm sàn: vòng đồng + sao 8 cánh + ô Fibonacci (1,1,2,3,5,8 → xoắn ốc vàng)
   const mx = -12; for (const [r0, r1, c] of [[3.9, 4.1, C.brass], [3.3, 3.9, SH('stoneWarmL', 0.9)], [2.4, 2.55, C.brass]]) DB.push(new THREE.RingGeometry(r0, r1, 40).rotateX(-Math.PI / 2), c, mx, 0.02, mz);
   for (let i = 0; i < 8; i++) DB.push(new THREE.PlaneGeometry(0.5, 2.3).rotateX(-Math.PI / 2).translate(0, 0, 1.15), i % 2 ? C.B : C.R, mx, 0.022, mz, i * Math.PI / 4);
@@ -95,7 +95,7 @@ export function* buildSchoolHall(K, ctx, opt = {}) {   // generator: yield giữ
   K.wall(x0, L0, x0, L1, { h: H }); K.wall(x1, L0, x1, L1, { h: H }); K.wall(x0, L0, x1, L0, { h: H });
   K.ceiling(x0, L0, x1, L1, H, C.wallL, 0);
   for (let x = x0 + 3; x < x1 - 1; x += 3) CB.box(0.3, 0.5, L1 - L0, x, H - 0.5, lmz, C.woodD);   // xà gỗ trần
-  GL.plane(8, 8, lmx, H - 0.02, lmz, C.skyL, 0, Math.PI / 2); DB.box(8.6, 0.3, 0.3, lmx, H - 0.3, lmz - 4.15, C.woodD); DB.box(8.6, 0.3, 0.3, lmx, H - 0.3, lmz + 4.15, C.woodD);   // giếng trời
+  GL.plane(8, 8, lmx, H - 0.02, lmz, C.skyL, 0, Math.PI / 2); CB.box(8.6, 0.3, 0.3, lmx, H - 0.3, lmz - 4.15, C.woodD); CB.box(8.6, 0.3, 0.3, lmx, H - 0.3, lmz + 4.15, C.woodD);   // giếng trời
   K.chandelier(lmx, H - 3.4, lmz, 2.2, 13);
   // vòng tầng lửng (sâu 3 m) + lan can mép trong + cột đỡ
   const ix0 = x0 + RD, ix1 = x1 - RD, iz0 = L0 + RD, iz1 = L1 - RD;
