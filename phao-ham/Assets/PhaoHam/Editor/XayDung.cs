@@ -31,6 +31,7 @@ namespace PhaoHam
             VatLieuTau();
             VatLieuHieuUng();
             Prefab();
+            XayDungSinhVat.Dung();   // phiên Sinh vật biển (Editor/XayDungSinhVat.cs)
             DungCanh();
             CaiPlayer();
             AssetDatabase.SaveAssets();

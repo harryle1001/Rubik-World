@@ -26,6 +26,7 @@ namespace PhaoHam
             prefabTranDau = Resources.Load<GameObject>("Mang/TranDau");
             nm.AddNetworkPrefab(prefabTau);
             nm.AddNetworkPrefab(prefabTranDau);
+            SinhVat.DangKyMang(nm);   // phiên Sinh vật biển: prefab megalodon / cá mập tấn công
             nm.NetworkConfig.ConnectionApproval = true;
             nm.ConnectionApprovalCallback = Duyet;
             // Nhịp mạng (phiên 2): vật lý 50 Hz cố định ở MỌI máy — dự đoán phía khách phải chạy đúng bước như máy chủ.

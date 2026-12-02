@@ -413,6 +413,18 @@ namespace PhaoHam
             if (CuaToi != null && CuaToi.NetworkObjectId == ai && ai != 0) GiaoDien.I?.Bang(k, dmg);
         }
 
+        /// <summary>Sinh vật biển (megalodon, cá mập) cắn tàu — chỉ máy chủ gọi. Mất `tiLe` × máu tối đa nhưng
+        /// không bao giờ tự đánh chìm: giữ lại ≥ SinhVat.MauGiuLai (9%) máu. Có thể gây cháy (lửa thì vẫn có thể làm chìm).</summary>
+        public float NhanCanSinhVat(float tiLe, bool gayChay)
+        {
+            if (!IsServer || chim.Value) return 0;
+            float san = Mathf.Min(hp.Value, S.hp * SinhVat.MauGiuLai);
+            float dmg = Mathf.Max(0, Mathf.Min(S.hp * tiLe, hp.Value - san));
+            hp.Value -= dmg;
+            if (gayChay && !chay.Value) { chay.Value = true; thoiGianChay = LuatChoi.ChayGiay; nguoiDot = null; }
+            return dmg;
+        }
+
         // ───────────────────────── hồi sinh / người bỏ trận (máy chủ, TranDau gọi)
         public void HoiSinh(Vector3 pos, Quaternion q)
         {
