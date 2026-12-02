@@ -260,3 +260,8 @@ Hải đăng Mũi Sóng (client/js/island/lighthouse/): chỉ dùng lại model 
   prop_crate_tomatoes, plant_bush_small, plant_beach_grass, furn_table_small, furn_chair_wood, furn_cabinet, furn_table_round,
   furn_bookshelf_full (Kenney / KayKit / Quaternius, CC0 — xem trên) và models/rua.glb (rùa biển). Tháp, cầu thang, thấu kính, bọt sóng,
   hải âu, chùm sáng dựng bằng code (không có model CC0 đi vào được); còi sương mù tổng hợp bằng WebAudio. Không tải thêm tài nguyên mới.
+
+Hoạt ảnh biểu cảm nhân vật anime (client/js/island/vrm/vrm-emotes.js: Wave, Joy_Jump, Read, Cast, Celebrate, Bow):
+  tự soạn khung hình bằng code trên xương chuẩn hoá VRM — KHÔNG dùng tài nguyên ngoài (0 byte tải thêm), thuộc dự án.
+  Ngồi ghế (Sit_Chair) dựng từ KayKit Adventurers (CC0, đã ghi ở trên). Quaternius Universal Animation Library (CC0,
+  https://quaternius.itch.io/universal-animation-library) chưa tải được trong môi trường build tự động — có thể thêm sau qua vrm-anim.js.

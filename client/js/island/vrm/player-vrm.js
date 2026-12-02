@@ -27,6 +27,12 @@ export function createPlayerVrm(ctx) {
     } finally { busy = false; }
   }
   ctx.onAvatar = L => apply(L);
+  // trả lời câu hỏi (learn.js phát 'learn:answer'): đúng → mắt cười 2,6 s; sai → ngạc nhiên 0,6 s rồi hơi buồn 1,6 s (nhẹ nhàng, không trách)
+  let feelT = 0;
+  addEventListener('learn:answer', ev => {
+    if (!cur) return; clearTimeout(feelT); const ok = ev.detail && ev.detail.ok;
+    if (ok) cur.feel('happy', 2.618); else { cur.feel('surprised', 0.618); feelT = setTimeout(() => cur && cur.feel('sad', 1.618), 618); }
+  });
   // vào game xong (màn che đã mở hẳn) → nạp nhân vật anime
   const iv = setInterval(() => { if (!ctx.warmed || !P.hero || ctx.loading && ctx.loading.veil) return; clearInterval(iv); setTimeout(() => apply(loadAvatar(ctx)), 600); }, 300);
   // đăng nhập tài khoản khác / lễ chọn nhà xong

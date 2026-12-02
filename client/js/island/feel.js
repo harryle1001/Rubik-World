@@ -62,7 +62,7 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
       const dm = now.m - last.m, dl = now.l - last.l, de = dl > 0 ? now.e + 1 : now.e - last.e;
       if (dm > 0) { coins(dm); pop('+' + dm + ' 🪙'); ctx.sfx && ctx.sfx('coin'); }
       if (de > 0) setTimeout(() => pop('+' + de + ' XP', 'xp'), dm > 0 ? 380 : 0);
-      if (dl > 0) setTimeout(() => { pop('⭐ Lên cấp ' + now.l + '!', 'lv'); ctx.sfx && ctx.sfx('open'); }, 760);
+      if (dl > 0 && !ctx.skills) setTimeout(() => { pop('⭐ Lên cấp ' + now.l + '!', 'lv'); ctx.sfx && ctx.sfx('open'); }, 760);   // có skills.js: màn lên cấp riêng
       if (dm > 0 || de > 0) ctx.vibrate(dl > 0 ? [34, 55, 34, 55, 89] : [21, 34, 21]);
     }
     last = Object.assign(now, { n: acc.name });
