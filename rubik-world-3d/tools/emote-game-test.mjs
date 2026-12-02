@@ -37,8 +37,8 @@ async function clearUi(page) {   // thoại cốt truyện tự bật (Coach Ru 
     if (!busy) return; await page.waitForTimeout(600);
   }
 }
-async function toSchool(page) { await page.evaluate(() => document.getElementById('bSchool').click()); await page.waitForTimeout(3500); await clearUi(page); await page.waitForTimeout(2500); await clearUi(page); }   // Coach Ru ở cổng tự bắt chuyện ~3 s sau
-const shot = (page, n) => page.screenshot({ path: `${OUT}/game-${n}.png` });
+async function toSchool(page) { await page.evaluate(() => { const S = __island.story; if (S && S.jump && !S.state().started) S.jump(1, 0); document.getElementById('bSchool').click(); });   // chương 1 coi như đã mở (không tự bật đoạn dẫn chuyện) await page.waitForTimeout(3500); await clearUi(page); await page.waitForTimeout(2500); await clearUi(page); }   // Coach Ru ở cổng tự bắt chuyện ~3 s sau
+const shot = (page, n) => page.screenshot({ path: `${OUT}/game-${n}${DESK ? "-desk" : ""}.png` });
 const front = page => page.evaluate(() => { const p = __island.player; p.cam.yaw = p.rot + Math.PI; p.cam.pitch = 0.18; p.cam.dist = 4.2; p.snapCamera && p.snapCamera(); });   // camera trước mặt nhân vật
 const page = await boot(DESK ? { viewport: { width: 1280, height: 800 } } : MOB, 'A');
 const info = await page.evaluate(() => ({ vrm: !!(__island.player.hero && __island.player.hero.isVrm), weak: __island.playerVrm.weak, n: __island.emotes.list.length }));
