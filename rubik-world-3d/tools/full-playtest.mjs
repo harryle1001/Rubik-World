@@ -116,7 +116,7 @@ async function menu(item) { for (let k = 0; k < 4; k++) { if (!(await rectOf(ite
 // chờ nút hành động #bAct có nhãn khớp rồi bấm (như người chơi bấm nút/E)
 async function act(re, { sec = 8, must = true } = {}) {
   const t0 = Date.now(); let lab = null;
-  while (Date.now() - t0 < sec * 1000) { lab = await ev(() => { const b = document.getElementById('bAct'); return b && !b.hidden && b.getClientRects().length ? b.textContent.trim() : null; }); if (lab && re.test(lab) && await tap('#bAct', { must: false })) { await ev(() => { window.__pt.actT = performance.now(); }); return lab; } await T(300); }
+  while (Date.now() - t0 < sec * 1000) { lab = await ev(() => { const b = document.getElementById('bAct'); return b && !b.hidden && b.getClientRects().length ? b.textContent.trim() : null; }); if (lab && re.test(lab) && await tap('#bAct', { must: false })) { await ev(() => { window.__pt.actT = performance.now(); }); return lab; } if (lab && /🌠/.test(lab) && !re.test(lab)) await tap('#bAct', { must: false });   /* sự kiện sao băng chiếm nút: ước xong rồi chờ tiếp */ await T(300); }
   if (must) throw new Error(`không có nút hành động /${re.source}/ (đang: ${lab})`); return null;
 }
 const hold = async (k, ms) => { await page.keyboard.down(k); await T(ms); await page.keyboard.up(k); };
