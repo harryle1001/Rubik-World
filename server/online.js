@@ -250,6 +250,12 @@ module.exports = async function setupOnline(app, io, { ADMIN_KEY, express, rateL
       const t = d.t === 'e' ? 'e' : 'p', i = d.i | 0; if (i < 0 || i >= (t === 'e' ? EMOTES : PHRASES).length) return;
       for (const o of islanders.values()) if (visibleTo(o, me) || o === me) island.to(o.id).emit('say', { id: me.id, t, i });
     });
+    // cử chỉ nhân vật (emotes.js): chỉ SỐ THỨ TỰ (−1 = dừng), tối đa ~2 lần/giây, chỉ người nhìn thấy mình nhận
+    let lastEmo = 0;
+    socket.on('emo', d => {
+      const now = Date.now(), i = d | 0; if (!me || me.hidden || now - lastEmo < 450 || i < -1 || i >= 64) return; lastEmo = now;
+      for (const o of islanders.values()) if (o !== me && visibleTo(o, me)) island.to(o.id).emit('emo', [me.id, i]);
+    });
     // học tập: mỗi câu trả lời → thống kê theo môn (cho giáo viên, phụ huynh, nhiệm vụ học)
     socket.on('learn', d => {
       const now = Date.now(); if (!me || !u || !d || now - lastLearn < 600) return; lastLearn = now;
