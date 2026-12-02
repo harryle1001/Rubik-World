@@ -182,7 +182,7 @@ if (ONLY !== 'outdoor') {
     const r = await B(async ([d, dir]) => { const c = __island, P = c.player, T = __sw, I = c.academy.interior, L0 = 1; T.off();
       let A = dir ? d.b : d.a, Bp = dir ? d.a : d.b;
       // điểm đầu/cuối: chỗ đứng trống gần nhất cùng phía cửa (tránh đặt trúng giường, ghế, bàn ngay sau cửa)
-      const mx = (d.a[0] + d.b[0]) / 2, mz = (d.a[1] + d.b[1]) / 2, free = q => { const ux = q[0] - mx, uz = q[1] - mz, L = Math.hypot(ux, uz); for (const r of [2.5, 1.8, 3.2, 1.2, 4]) for (const sd of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) { const x = mx + ux / L * r - uz / L * sd, z = mz + uz / L * r + ux / L * sd, y = T.sup(x, z, q[2] + 1); if (Math.abs(y - q[2]) < 1.2 && T.freeAt(x, z, y)) return [x, z, y]; } return null; };
+      const mx = (d.a[0] + d.b[0]) / 2, mz = (d.a[1] + d.b[1]) / 2, free = q => { const ux = q[0] - mx, uz = q[1] - mz, L = Math.hypot(ux, uz); for (const sd of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) for (const r of [2.5, 1.8, 3.2, 1.2, 4]) { const x = mx + ux / L * r - uz / L * sd, z = mz + uz / L * r + ux / L * sd, y = T.sup(x, z, q[2] + 1); if (Math.abs(y - q[2]) < 1.2 && T.freeAt(x, z, y)) return [x, z, y]; } return null; };
       if (!d.lh && !I.inside) { I.enter('hall'); await new Promise(r => setTimeout(r, 2500)); }
       P.teleport(mx, mz, Math.max(d.a[2], T.sup(mx, mz, d.a[2] + 1))); await new Promise(r => setTimeout(r, 1200)); __island.collide.warm(200);   // tới tâm cửa trước: tầng dựng xong, lưới nạp xong rồi mới chọn chỗ đứng
       T.setArea(mx, mz); A = free(A); Bp = free(Bp); if (!A || !Bp) return { skip: 'không có chỗ đứng trống cạnh cửa (đồ kê sát)' };
