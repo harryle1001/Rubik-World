@@ -550,7 +550,8 @@ await run('slopes', `Leo ${SLOPES.length} dốc chính (đi bộ/chạy lên t�
   let bad = 0;
   for (const s of SLOPES) {
     await goNear(s.x, s.z, s.a + Math.PI); await clearUi(10); const g0 = await gnd(); let fl = 0;
-    const t0 = Date.now(), r = await walkTo(s.top[0], s.top[1], { sec: 35, run: true, near: 2 });
+    const t0 = Date.now(); let r = await walkTo(s.top[0], s.top[1], { sec: 35, run: true, near: 2 });
+    if (!r.ok && (await gnd()).g - g0.g < 0.5 && await ev(() => document.body.classList.contains('st-cut') || __island.player.frozen)) { row.note += ' (đoạn dẫn chuyện bật giữa đường → bỏ qua, đi lại)'; await clearUi(10); r = await walkTo(s.top[0], s.top[1], { sec: 35, run: true, near: 2 }); }
     const g1 = await gnd(); fl = Math.max(fl, g1.y - g1.g);
     const up = g1.g - g0.g, ok = r.ok && up > s.rise * 0.6 && fl < 0.35;
     row.note += ` [${Math.round(s.x)},${Math.round(s.z)} dốc ${Math.round(s.g * 100)}%: lên ${up.toFixed(1)}/${s.rise} m ${r.secs}s${r.stuck ? ' KẸT' : ''}${fl >= 0.35 ? ' lơ lửng ' + fl.toFixed(2) : ''}]`;
