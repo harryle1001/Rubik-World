@@ -80,8 +80,6 @@ namespace PhaoHam
         public const float NayDao = 0.236f;        // nảy nhẹ khi chạm bờ
         public const float MaSatBo = 0.382f;       // cọ bờ mất tốc (1/s)
 
-        static readonly Collider[] dem = new Collider[4];
-
         /// <summary>Một bước vật lý. <paramref name="ga"/>: nấc máy −1..4; <paramref name="lai"/>: lệnh lái −1..1.</summary>
         public static void Buoc(ref TrangThaiDC st, int ga, float lai, ThongSo S, float dt, ShipNet tauNay)
         {
@@ -170,7 +168,7 @@ namespace PhaoHam
             for (int i = -1; i <= 1; i++)
             {
                 Vector3 p = goc + truoc * (S.L * 0.45f * i);
-                if (Physics.OverlapSphereNonAlloc(p, r, dem, TheGioi.LopDao, QueryTriggerInteraction.Ignore) == 0) continue;
+                if (!Physics.CheckSphere(p, r, TheGioi.LopDao, QueryTriggerInteraction.Ignore)) continue;
                 cham = true;
                 n += PhapTuyen(goc, p, vel, r);
             }

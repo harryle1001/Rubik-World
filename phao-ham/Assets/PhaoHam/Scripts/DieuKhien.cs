@@ -255,7 +255,7 @@ namespace PhaoHam
                 }
             // độ nhạy theo inch (đồng đều mọi máy), lọc nhẹ 38 ms cho hết rung tay mà vẫn không trễ
             float dpi = Screen.dpi > 1 ? Screen.dpi : 160 * Screen.height / 720f;
-            Vector2 d = tong * (26f / dpi) * nhayCam * tiLeFov;
+            Vector2 d = tong * (42f / dpi) * nhayCam * tiLeFov;          // vuốt 1 inch = xoay 42°
             vuotMuot = Vector2.Lerp(vuotMuot, d, 1 - Mathf.Exp(-dt / 0.0382f));
             if (tong == Vector2.zero) vuotMuot *= Mathf.Exp(-dt / 0.0382f);
             lechMan += vuotMuot.x; pitch -= vuotMuot.y * dao;
