@@ -37,6 +37,7 @@ import { createTreasure } from './island/treasure.js';
 import { createLiving } from './island/living.js';
 import { createSkyshow } from './island/skyshow.js';
 import { createDive } from './island/dive.js';
+import { createTraverse } from './island/traverse/index.js';
 import { createPerf } from './island/perf.js';
 import { createSmooth } from './island/smooth.js';
 import { createFeel } from './island/feel.js';
@@ -119,6 +120,7 @@ ctx.playerName = localStorage.getItem('island.name') || ('Bạn nhỏ ' + Math.f
 ctx.hue = +(localStorage.getItem('island.hue') || Math.floor(Math.random() * 360)); localStorage.setItem('island.hue', ctx.hue);
 ctx.heroKind = KINDS[Math.floor(ctx.hue / 30) % KINDS.length]; // học sinh (12 kiểu) theo màu đã chọn
 const player = ctx.player = createPlayer(ctx);
+createTraverse(ctx); // leo mép, nhảy rào, lội/bơi, rón rén, trượt dốc, thang, đứng trên phà/thuyền + nút theo ngữ cảnh (traverse/)
 
 // Model Blender (.glb): đá (Draco) và rùa (Meshopt) rải trên bãi cát
 {
@@ -278,6 +280,7 @@ renderer.setAnimationLoop(now => {
   wild.update(dt);
   treasure.update(dt);
   sea.update(dt, clock.elapsedTime);
+  ctx.traverse.late(dt); // sau khi tàu thuyền di chuyển: người đứng trên boong đi theo
   teacherQuiz.update(dt);
   schoolInterior.update(dt); shopIn.update(); pockets.update(dt);
   arch.update(dt);
