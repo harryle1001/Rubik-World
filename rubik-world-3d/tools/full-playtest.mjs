@@ -587,8 +587,8 @@ await run('bike-curve', 'Xe đạp vào cua: ghi đông bẻ, xe nghiêng vào c
   if (lean < 0.05 || steer < 0.03) throw new Error('xe không nghiêng/bẻ lái khi vào cua');
 });
 // bơi lên bờ: thả xuống nước sâu cách bờ ~13 m → bơi vào → tự đứng lên đi bộ (bến cao thì trèo lên)
-const SHORE = await ev(() => { const c = __island, W = c.CFG ? c.CFG.island.waterLevel : 0, gy = (x, z) => Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 400) : -99), sp = c.player.pos;
-  for (let r = 40; r < 600; r += 7) for (let k = 0; k < 48; k++) { const x = sp.x + Math.cos(k * 0.131) * r, z = sp.z + Math.sin(k * 0.131) * r; if (gy(x, z) < W + 0.6 || gy(x, z) > W + 3) continue;
+const SHORE = await ev(() => { const c = __island, W = c.CFG ? c.CFG.island.waterLevel : 0, gy = (x, z) => Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 400) : -99), sp = { x: 0, z: 0 };   // dò từ tâm đảo (không phụ thuộc người đang đứng đâu)
+  for (let r = 40; r < 760; r += 5) for (let k = 0; k < 96; k++) { const x = sp.x + Math.cos(k * 0.0654) * r, z = sp.z + Math.sin(k * 0.0654) * r; if (gy(x, z) < W + 0.6 || gy(x, z) > W + 3) continue;
     for (let j = 0; j < 16; j++) { const a = j * Math.PI / 8, ux = Math.sin(a), uz = Math.cos(a); let ok = true; for (let s = 1; s <= 8; s++) if (gy(x + ux * s, z + uz * s) < W + 0.3) ok = false;   // 8 m đất phía trong
       for (let s = 6; s <= 16 && ok; s++) if (gy(x - ux * s, z - uz * s) > W - 1.2) ok = false;   // nước sâu phía ngoài
       for (let s = -6; s < 8 && ok; s++) { const d = gy(x + ux * (s + 1), z + uz * (s + 1)) - gy(x + ux * s, z + uz * s); if (d < -0.05 || d > 0.45) ok = false; }   // bãi thoải: đáy lên dần, không bờ kè đứng
