@@ -2,10 +2,10 @@
 // Một kiểu cầu chung theo docs/world-standard.md: mặt đá xám ấm (stoneWarm) rộng 3 m, lan can gỗ 0,9 m (wood/woodD), trụ đá dưới nước
 // mỗi 13 m, đèn đồng mỗi 21 m (iron + lampGlow); vồng giữa nhịp 3 m. Mặt đi = ctx.groundExtra; va chạm lan can do collide.js tự quét.
 // Đoạn băng qua đường ray (Tàu Pha Lê): mặt cầu hạ bằng mặt ray, lát ván gỗ giữa 2 ray (kiểu đường ngang) → tàu chạy qua không vướng.
-// Mỗi cầu 2 draw call (khối + đèn).
+// Hình gộp vào lưới chung của waymarks.js → cả biển + cầu + bậc chỉ 1 draw call.
 import * as THREE from 'three';
 import { Batch } from './academy/geo.js';
-import { PAL, matV, mat, ROADS, MOD } from './standard.js';
+import { PAL, ROADS, MOD } from './standard.js';
 import { X as TX, Z as TZ, Y as TY, NS, STEP as TSTEP } from './train/route.js';
 
 const C = n => PAL[n].hex;
@@ -13,7 +13,7 @@ const C = n => PAL[n].hex;
 function railNear(x, z) { let d = 1e9, y = 0; for (let i = 0; i < NS; i += 2) { const q = Math.hypot(TX[i] - x, TZ[i] - z); if (q < d) { d = q; y = TY[i]; } } return { d, y }; }
 
 export function createLinks(ctx) {
-  const { scene, terrain } = ctx, decks = [], H = (x, z) => terrain.heightAt(x, z);
+  const { terrain } = ctx, decks = [], geoms = ctx.unifyGeoms = ctx.unifyGeoms || [], H = (x, z) => terrain.heightAt(x, z);
 
   /** cầu thẳng A → B (A, B trên bờ). opt: { name, hump, w } */
   function bridge(A, B, opt = {}) {
@@ -43,9 +43,10 @@ export function createLinks(ctx) {
     for (let s = 0; s <= L; s += 3.4) { if (onRail(s) || onRail(s + 1) || onRail(s - 1)) continue; const y = deckY(s); for (const sd of [-1, 1]) b.cyl(sd * (w - 0.08), y, s, 0.07, MOD.rail + 0.06, C('woodD'), 5); }   // cột lan can
     for (let s = 6.5; s < L - 3; s += 13) { if (onRail(s)) continue; const y = deckY(s), g = H(A[0] + D[0] * s, A[1] + D[1] * s); if (g < y - 1.5) b.cyl(0, Math.min(g, -1) - 2, s, w * 0.42, y - 0.5 - Math.min(g, -1) + 2, C('stoneWarmD'), 8); }   // trụ đá
     for (let s = 10.5; s < L - 3; s += 21) { if (onRail(s)) continue; const y = deckY(s), sd = (Math.round(s / 21) % 2) ? 1 : -1; b.cyl(sd * (w + 0.15), y, s, 0.06, 2.6, C('iron'), 5); glow.box(sd * (w + 0.15) - 0.17, sd * (w + 0.15) + 0.17, y + 2.6, y + 2.95, s - 0.17, s + 0.17, C('lampGlow')); }
-    const g = new THREE.Group(); g.position.set(A[0], 0, A[1]); g.rotation.y = Math.atan2(D[0], D[1]); g.name = 'link-bridge-' + (opt.id || decks.length);
-    const m = new THREE.Mesh(b.build(), matV()); m.castShadow = m.receiveShadow = true; m.name = 'link-bridge';
-    g.add(m, new THREE.Mesh(glow.build(), mat('lampGlow'))); scene.add(g);
+    // không tạo mesh riêng: đưa vào lưới chung của waymarks.js (biển + cầu + bậc = 1 draw call cả đảo; đèn cầu tô màu lampGlow, không emissive)
+    const M = new THREE.Matrix4().makeRotationY(Math.atan2(D[0], D[1])).setPosition(A[0], 0, A[1]);
+    for (const gg of [b.build(), glow.build()]) if (gg.attributes.position) geoms.push(gg.applyMatrix4(M));
+    ctx.waymarks && ctx.waymarks.touch();
     if (ctx.waymarks && opt.signs) { ctx.waymarks.sign(A[0] - D[0] * 2 + N[0] * (w + 1), A[1] - D[1] * 2 + N[1] * (w + 1), opt.signs[0]); ctx.waymarks.sign(B[0] + D[0] * 2 - N[0] * (w + 1), B[1] + D[1] * 2 - N[1] * (w + 1), opt.signs[1]); }
     return d;
   }
@@ -55,7 +56,7 @@ export function createLinks(ctx) {
     const b = new Batch();
     for (const [[ax, az], [bx, bz], y] of list) { const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), z0 = Math.min(az, bz), z1 = Math.max(az, bz); pads.push({ x0, x1, z0, z1, y });
       b.box(x0, x1, y - 0.6, y, z0, z1, C('stoneWarm')); b.box(x0 - 0.03, x1 + 0.03, y - 0.66, y - 0.56, z0 - 0.03, z1 + 0.03, C('stoneWarmD')); }
-    const m = new THREE.Mesh(b.build(), matV()); m.receiveShadow = true; m.name = 'link-steps'; scene.add(m);
+    geoms.push(b.build()); ctx.waymarks && ctx.waymarks.touch();
   }
   // mặt đi
   const prevExtra = ctx.groundExtra;

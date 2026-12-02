@@ -43,8 +43,8 @@ export function createUnify(ctx) {
   // ---------- cầu bộ hành nối đảo phụ (links.js) ----------
   const links = ctx.links = createLinks(ctx);
   // Đảo Đồi Thông: trước chỉ có Tàu Pha Lê chạy xuyên qua (không ga) → cầu 201 m từ bãi tây bắc, băng qua đường ray ngang mặt ray ở km 0,146
-  // (cách đuôi tàu đỗ ở ga ≥ 25 m: tàu dài 99 m, sân ga s 22–77)
-  links.bridge([-250, -5], [-410, -127], { id: 'islet', hump: 3, signs: [['islet', 'trainA', 'school'], ['school', 'trainA', 'islet']] });
+  // (cách đuôi tàu đỗ ở ga ≥ 25 m: tàu dài 99 m, sân ga s 22–77); lệch 2,5 m tránh cột đèn khu resort ở bãi (-274,5, -23,3)
+  links.bridge([-248.5, -7], [-408.5, -129], { id: 'islet', hump: 3, signs: [['islet', 'trainA', 'school'], ['school', 'trainA', 'islet']] });
   { const i = Math.round(S_A / TSTEP); wm.sign(TX[i] + 9, TZ[i] + 5, ['trainA', 'islet', 'school', 'academy']); }
   // Phố Phép Thuật: gờ tường thấp 0,5 m (u 44–46,2) dọc mặt nam lâu đài chắn cổng hẻm → 2 bậc đá 0,25 m mỗi bên ở trục hẻm (v 123,6–131,2)
   links.steps([[acadW(46.19, 123.6), acadW(47.4, 131.2), 55.65], [acadW(43.99, 123.6), acadW(46.19, 131.2), 55.9], [acadW(42.8, 123.6), acadW(43.99, 131.2), 55.65]]);
