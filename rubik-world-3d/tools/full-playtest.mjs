@@ -504,9 +504,10 @@ await run('destiny', 'Rừng Thiên Định (đảo chính): đi bộ vào thung
   // theo lối mòn bí mật như người chơi: bia khắc đá → đom đóm → đá bước → khe dốc → ngã ba → sương → cầu khỉ → hang → thung lũng → hồ gương
   await goNear(D.guide[0][0] + 3, D.guide[0][1] + 3); let r = null, i = 0;
   const st = (t, a = D.trail[0], b = D.trail[1]) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];   /* đá bước: đi dọc tim hàng đá như người chơi cẩn thận */
-  const route = [...D.guide.slice(1, 6), st(0.25), st(0.5), st(0.75), ...D.guide.slice(6), ...D.trail.slice(2), D.lake], fogIn = route.findIndex(w => String(w) === String(D.fogIn));
+  const T2 = []; D.trail.slice(2).forEach((w, j, A) => { if (!D.lan.includes(String(w))) return T2.push(w); const a = A[j - 1], b = A[j + 1]; T2.push([(a[0] + w[0]) / 2, (a[1] + w[1]) / 2]); if (!D.lan.includes(String(b))) T2.push([(w[0] + b[0]) / 2, (w[1] + b[1]) / 2]); });   /* bãi sương: đi qua trung điểm giữa 2 đèn (đèn đá nằm ngay trên đường thẳng tới đèn kế) */
+  const route = [...D.guide.slice(1, 6), st(0.25), st(0.5), st(0.75), ...D.guide.slice(6), ...T2, D.lake], fogIn = route.findIndex(w => String(w) === String(D.fogIn));
   for (let k = 0, back = 0; k < route.length; k++) { const w = route[k];
-    r = await walkTo(w[0], w[1], { sec: 40, run: false, near: D.lan.includes(String(w)) ? 1.8 : 0.7 });   /* đèn đá là vật cản: đi vòng sát đèn */ i = k + 1;
+    r = await walkTo(w[0], w[1], { sec: 40, run: false, near: 0.9 }); i = k + 1;
     const lost = await ev(() => __pt.toasts.slice(-2).some(t => /lạc trong sương/.test(t)) && (__pt.toasts.length = 0, true));   /* sương đưa về đầu bãi → đi lại từ đèn đầu như người chơi */
     if (lost && back++ < 2 && fogIn >= 0) { k = fogIn - 1; continue; }
     if (!r.ok) { row.note = `kẹt ở điểm ${i}/${route.length} ${JSON.stringify(w)} ${JSON.stringify(r)}`; await shot('rtd-ket'); break; } }
@@ -583,7 +584,7 @@ await run('photo', '📷 Chụp ảnh con vật (sổ tay thiên nhiên ghi nh�
       if (b) { p.cam.yaw = Math.atan2(-(b.x - p.pos.x), -(b.z - p.pos.z)); p.cam.pitch = 0.2; } });
     /* xoay camera về phía con vật gần nhất như người chơi ngắm */ await face(); await T(800);
     if (!(await tap('#bCam', { must: false }))) { row.note += ' không thấy nút 📷'; break; }
-    await T(1500); const aim = await rectOf('#natCam'); if (!aim) { await closeAll(); continue; } await face(); await T(1000);
+    await T(1500); const aim = await rectOf('#natCam'); row.note += aim ? ' A' : ' -' + (await ev(() => (__island.dive && __island.dive.swimming) ? 'nước' : '')); if (!aim) { await closeAll(); continue; } await face(); await T(1000);
     await tap('#bCam', { must: false }) || await tapText(/📷|Chụp/, '#natCam', { must: false }); await T(2000);
     const n1 = await ev(() => { try { return Object.keys(JSON.parse(localStorage.getItem('island.nature') || '{}').photo || {}).length; } catch (e) { return 0; } });
     await closeAll(); if (n1 > n0) { ok = true; row.note += ` ảnh ${n0}→${n1}`; break; }
