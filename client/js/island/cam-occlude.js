@@ -48,20 +48,36 @@ export function createCamOcclude(ctx) {
   const solid = m => m && m.visible !== false && !(m.transparent && (m.depthWrite === false || m.opacity < 0.6));
   // danh sách mục: { o, x, y, z, r (hình cầu bao thế giới), k: 1 mesh thường (qua BVH) · 2 một bản sao của InstancedMesh (i, m) }
   const _m = new THREE.Matrix4(), tmp = new THREE.Mesh();
-  function rebuild(c) {
-    list.length = 0; at.copy(c); n0 = ctx.scene.children.length;
-    const add = (o, k, i, m) => { if (sp.radius >= MIN_R && sp.center.distanceTo(c) < sp.radius + R) list.push({ o, k, i, m, x: sp.center.x, y: sp.center.y, z: sp.center.z, r: sp.radius }); };
+  // dựng danh sách: generator (yield mỗi 55 vật) → lần đầu chạy hết ngay; sau đó chạy dần lúc rảnh (ctx.slice), dùng danh sách cũ trong lúc chờ
+  //   (trước: duyệt cả cảnh + Matrix4 mỗi bản sao trong 1 khung mỗi khi cảnh thêm/bớt nhóm → khựng ~200 ms CPU 4×)
+  function* rebuildGen(c) {
+    at.copy(c); n0 = ctx.scene.children.length; const out = [], cands = [];
+    const add = (o, k, i, m) => { if (sp.radius >= MIN_R && sp.center.distanceTo(c) < sp.radius + R) out.push({ o, k, i, m, x: sp.center.x, y: sp.center.y, z: sp.center.z, r: sp.radius }); };
     ctx.scene.traverse(o => {   // traverse (không phải traverseVisible): perf.js ẩn/hiện vật theo khung nhìn, vật sau lưng camera vẫn phải tính
       if (!o.isMesh || !o.visible || o.isSkinnedMesh || !o.geometry || SKIP_NAME.test(o.name)) return;
       if (Array.isArray(o.material) ? !o.material.every(solid) : !solid(o.material)) return;
       if (o.isInstancedMesh && o.count > 377) return;   // cỏ/hoa rất nhiều bản sao: bỏ qua
-      for (let p = o; p; p = p.parent) if (p === skipRoot || !p.visible || p.userData.noCamOcc) return;   // nhóm cha đang ẩn (vd người dựng bằng khối) → bỏ
+      cands.push(o); });
+    let n = 0;
+    for (const o of cands) {
+      if (++n % 55 === 0) yield;
+      if (!o.parent) continue; let skip = false; for (let p = o; p; p = p.parent) if (p === skipRoot || !p.visible || p.userData.noCamOcc) { skip = true; break; }   // nhóm cha đang ẩn (vd người dựng bằng khối) → bỏ
+      if (skip) continue;
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
       if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) {   // từng cây/đá riêng: lọc bằng hình cầu của chính bản sao
         o.getMatrixAt(i, _m); const m = new THREE.Matrix4().multiplyMatrices(o.matrixWorld, _m); sp.copy(o.geometry.boundingSphere).applyMatrix4(m); add(o, 2, i, m);
       } else { sp.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); add(o, 1); }
-    });
+    }
+    list.length = 0; for (const e of out) list.push(e);
   }
+  let busy = null;
+  function rebuild(c) {
+    if (!list.length || !ctx.slice || at.x > 1e8) { const it = rebuildGen(c); while (!it.next().done); return; }   // lần đầu / đổi nhóm bỏ qua: cần ngay
+    if (busy) return; busy = rebuildGen(c); ctx.slice(busy).finally(() => { busy = null; });
+  }
+  // cây BVH cho lưới lớn: lập lúc rảnh (1 lưới/lượt); chưa có thì tạm bỏ qua vật đó vài khung (trước: lập ngay trong khung → 50–320 ms)
+  const indexQ = new Set();
+  const indexSoon = o => { if (indexQ.has(o)) return; indexQ.add(o); ctx.idle(() => { indexQ.delete(o); if (!idxOf.get(o) || idxOf.get(o).g !== o.geometry) idxOf.set(o, buildIndex(o)); }); };
   // tia qua BVH: bỏ nhánh có hộp bao không chạm tia hoặc xa hơn điểm chạm tốt nhất
   //   lray.direction = phần tuyến tính của M⁻¹ nhân hướng thế giới (không chuẩn hoá) → tham số t dọc tia cục bộ = khoảng cách thế giới
   function bvhHit(I, far) {
@@ -99,7 +115,7 @@ export function createCamOcclude(ctx) {
         const o = it.o; if (!o.visible || !solid(Array.isArray(o.material) ? o.material[0] : o.material)) continue;   // mái đang mờ (người chơi trong nhà)
         if (it.k === 1) {
           let I = idxOf.get(o); if (I && I.g !== o.geometry) I = null;   // đổi lưới → lập lại cây
-          if (!I) idxOf.set(o, I = buildIndex(o));
+          if (!I) { const nt = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (ctx.idle && nt > 2048) { indexSoon(o); continue; } idxOf.set(o, I = buildIndex(o)); }   // lưới nhỏ: lập ngay (rẻ)
           inv.copy(o.matrixWorld).invert(); lray.origin.copy(from).applyMatrix4(inv); lray.direction.copy(_e.copy(from).add(dir)).applyMatrix4(inv).sub(lray.origin);
           best = bvhHit(I, best); continue;
         }
