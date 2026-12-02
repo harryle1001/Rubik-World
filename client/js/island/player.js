@@ -100,9 +100,9 @@ export function createPlayer(ctx) {
   // trạng thái chuyển động mượt (tạo 1 lần, không cấp phát mỗi khung hình)
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), pivot = new THREE.Vector3(), pivV = new THREE.Vector3(), ZERO = new THREE.Vector3();
   const visOff = new THREE.Vector3(), visV = new THREE.Vector3(), extPos = new THREE.Vector3(), extQ = new THREE.Quaternion(), orbQ = new THREE.Quaternion(), lastCam = new THREE.Vector3();
-  const rotSt = { v: 0 }, distSt = { v: 0 }, colSt = { v: 0 }, liftSt = { v: 0 }, leanSt = { v: 0 }, tiltSt = { v: 0 }, extSt = { v: 0 }, pyS = { v: 0 }, yawFSt = { v: 0 }, stepSt = { v: 0 };
+  const rotSt = { v: 0 }, distSt = { v: 0 }, colSt = { v: 0 }, liftSt = { v: 0 }, leanSt = { v: 0 }, tiltSt = { v: 0 }, extSt = { v: 0 }, pyS = { v: 0 }, yawFSt = { v: 0 }, stepSt = { v: 0 }, camStepSt = { v: 0 };
   let yawF = 0; const slide = new THREE.Vector3(), slideSt = { x: { v: 0 }, z: { v: 0 } };
-  let camDist = CAM.dist, colDist = CAM.dist, camLift = 0, lean = 0, tilt = 0, dip = 0, dipV = 0, ext = 0, snapCam = true, idleT = 0, lookT = 0, prevSpeed = 0, prevY = pos.y, prevDy = 0, stepY = 0, wasGrounded = true;
+  let camDist = CAM.dist, colDist = CAM.dist, camLift = 0, lean = 0, tilt = 0, dip = 0, dipV = 0, ext = 0, snapCam = true, idleT = 0, lookT = 0, prevSpeed = 0, prevY = pos.y, prevDy = 0, stepY = 0, camStep = 0, prevDt = 0, prevOnT = true, wasGrounded = true;
   const hs = {}, lookSt = {}, lookPt = { x: 0, z: 0, on: false };
   const occ = ctx.camOcc = ctx.camOcc || createCamOcclude(ctx), camTo = new THREE.Vector3();
   // Phương tiện (vehicles.js gán): self.vehicle = { speed, turn, accel, water, fly, lift, anim, seat, camAdd, maxAlt } hoặc null
@@ -219,9 +219,12 @@ export function createPlayer(ctx) {
     // animation KayKit + tiếng bước chân
     // bậc thang/lề đường: độ cao hiển thị trượt dần thay vì nhảy cóc (dốc thường không bị ảnh hưởng)
     // bậc = độ cao đổi đột ngột so với khung trước (dốc đổi đều nên không bị ảnh hưởng); xe đạp cũng được làm mượt
-    const dyS = pos.y - prevY; if ((!V || !(V.fly || V.water)) && grounded && wasGrounded && Math.abs(dyS - prevDy) > 0.07 && Math.abs(dyS) < 0.8) { stepY = clamp(stepY - dyS + prevDy, 0, 0.6); prevDy = 0; } // chỉ làm mượt khi xuống bậc (lệch dương = hơi lơ lửng); lên bậc không cho lệch âm (chân chìm) else prevDy = grounded ? dyS : 0;
-    prevY = pos.y; wasGrounded = grounded;
-    dampV3(visOff, ZERO, visV, T.soft, dt); stepY = damp(stepY, 0, stepSt, T.soft, dt);
+    // chỉ làm mượt người khi xuống bậc (lệch dương = hơi lơ lửng); lên bậc không cho lệch âm (chân chìm). Camera: hấp thụ cả 2 chiều (camStep)
+    // (trước đây `else` nằm trong chú thích → prevDy luôn 0 → chạy xuống dốc bị coi là xuống bậc, người lơ lửng tới 0,5 m)
+    const dyS = pos.y - prevY, onT = Math.abs(pos.y - hT(pos.x, pos.z)) < 0.02; prevDy *= dt / (prevDt || dt); prevDt = dt;   // onT: đứng trên địa hình (liền mạch, không có bậc — đỉnh dốc không bị nhận là bậc)
+    if ((!V || !(V.fly || V.water)) && grounded && wasGrounded && !(onT && prevOnT) && Math.abs(dyS - prevDy) > 0.07 && Math.abs(dyS) < 0.8) { const j = dyS - prevDy; stepY = clamp(stepY - j, 0, 0.6); camStep = clamp(camStep - j, -0.8, 0.8); prevDy *= 0.5; } else prevDy = grounded && wasGrounded ? dyS : 0;   // khung tiếp đất/dịch chuyển không làm mốc dốc
+    prevY = pos.y; wasGrounded = grounded; prevOnT = onT;
+    dampV3(visOff, ZERO, visV, T.soft, dt); stepY = damp(stepY, 0, stepSt, T.soft, dt); camStep = damp(camStep, 0, camStepSt, T.slow, dt);
     // nghiêng người vào khúc cua (theo lực hướng tâm v·ω/g), chúi nhẹ khi tăng tốc, nhún gối khi tiếp đất
     if (!V) {
       lean = damp(lean, clamp(-Math.atan(self.speed * rotSt.v / P.gravity) * 0.4, -0.2, 0.2), leanSt, T.quick, dt);
@@ -270,7 +273,7 @@ export function createPlayer(ctx) {
     const follow = mag > 0.2 && -iz > 0.2 && self.speed > 1 && performance.now() - cam.drag > 1500;
     yawF = damp(yawF, follow ? wrapAngle(rot + Math.PI - cam.yaw) * (0.5 + Math.min(PHI, self.speed / P.walk)) / PHI : 0, yawFSt, T.soft, dt); cam.yaw += yawF * dt;
     // điểm nhìn: cao φ m trên chân, nhìn trước theo hướng chạy (vận tốc × 1/φ³ s); trên không bám độ cao chậm hơn (nhảy không làm rung camera)
-    tmp.set(pos.x + vel.x * CAM.lead, pos.y + CAM.height, pos.z + vel.z * CAM.lead);
+    tmp.set(pos.x + vel.x * CAM.lead, pos.y + CAM.height + camStep, pos.z + vel.z * CAM.lead);   // camStep: độ cao bậc thang hấp thụ dần (≈ 1/φ² s) → camera lên/xuống bậc êm
     const cAdd = (V ? V.camAdd || 0 : 0) + (D ? D.camAdd : 0) + (self.glide ? self.glide.camAdd : 0);
     if (snapCam) { pivot.copy(tmp); pivV.set(0, 0, 0); pyS.v = 0; camDist = colDist = cam.dist + cAdd; distSt.v = colSt.v = 0; ext = 0; }
     else { const py = damp(pivot.y, tmp.y, pyS, grounded || V ? T.quick : T.slow, dt); dampV3(pivot, tmp, pivV, T.quick, dt); pivot.y = py; }
