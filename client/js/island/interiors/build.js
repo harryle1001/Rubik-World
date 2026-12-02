@@ -185,7 +185,7 @@ export function roomKit(ctx, g, name) {
   // xuất: gom thành mesh trong g; trả promise khi kit nạp xong
   K.finish = () => {
     const add = (m, n, cut, shadow = false) => { if (!m) return; m.name = name + '-' + n; m.castShadow = shadow; m.receiveShadow = true; m.userData.noCamOcc = !!cut; g.add(m); meshes.push(m); return m; };
-    add(WB.mesh(cutawayMat(), false), 'wall', true); add(DB.mesh(vmat, false), 'deco', true); add(CB.mesh(ceilMat, false), 'ceil', true);
+    add(WB.mesh(cutawayMat(), false), 'wall', true); add(DB.mesh(vmat, false), 'deco', true); { const cm = add(CB.mesh(ceilMat, false), 'ceil', true); if (cm) cm.userData.noCollide = true; }
     const gm = GL.mesh(glowMat, false); if (gm) { add(gm, 'glow', true); gm.userData.noCollide = true; }
     const am = A.mesh(); if (am) { add(am, 'text', true); am.userData.noCollide = true; }
     if (books.length) { const m = new THREE.Mesh(merge(books, ['position', 'normal', 'uv']), new THREE.MeshToonMaterial({ map: booksTex(), gradientMap })); add(m, 'books', true); m.userData.noCollide = true; }

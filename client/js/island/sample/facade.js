@@ -279,7 +279,7 @@ export function bellTower(b, x, yb, z, a, ry, clock = true) {
     cbox(b, a + 0.2, 0.12, a + 0.2, 0, y3, 0, FC.trim, 0.04); cbox(b, a + 0.46, 0.14, a + 0.46, 0, y3 + 0.12, 0, FC.trim, 0.04);
     const rh = a * PHI * 0.72;                                                        // mái chóp cong 4 mái
     const rg = new THREE.ConeGeometry(Math.SQRT1_2 * (a + 0.6), rh, 4, 4).rotateY(Math.PI / 4), p = rg.attributes.position;
-    for (let i = 0; i < p.count; i++) { const t = (p.getY(i) + rh / 2) / rh, k = 1 - Math.pow(t, 0.62) + 0.0; if (t < 1) { const f = (1 - t) > 0 ? k / (1 - t) : 1; p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); } }
+    for (let i = 0; i < p.count; i++) { const t = Math.max(0, (p.getY(i) + rh / 2) / rh), k = 1 - Math.pow(t, 0.62) + 0.0; if (t < 1) { const f = (1 - t) > 0 ? k / (1 - t) : 1; p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); } }
     b.push(rg, FC.roof, 0, y3 + 0.26 + rh / 2);
     for (const s of [-1, 1]) for (const t of [-1, 1]) eaveTip(b, s * (a + 0.6) / 2, y3 + 0.26, t * (a + 0.6) / 2, s * 0.7, t * 0.7);
     scyl(b, 0.05, 0.07, 0.7, 0, y3 + 0.2 + rh, 0, FC.gold, 6); b.ball(0.16, 0, y3 + 0.5 + rh, 0, FC.gold);
