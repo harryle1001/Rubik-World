@@ -30,6 +30,7 @@ if (ok) {
   // NPC anime: dịch tới cạnh 1 bạn học sinh ở sân trường
   R.npc = await p.evaluate(async () => {
     const c = __island, V = c.vrmNpc; if (!V) return 'không có vrmNpc';
+    if (c.sky && c.sky.state) c.sky.state.lock = 9.75;   // giờ ra chơi: học sinh ở sân
     const l = await import('/js/island/layout.js'), sc = l.to3(1000, 380); c.player.teleport(sc[0], sc[1]);   // sân trường
     let tp = null; for (let k = 0; k < 40 && !tp; k++) { await new Promise(r => setTimeout(r, 1000)); tp = c.townPeople && c.townPeople.find(e => e.a && e.a.student !== false && !e.a.kind && !e.seat && e.hero.model.visible); }
     if (!tp) return 'không thấy học sinh';
