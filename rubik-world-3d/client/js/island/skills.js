@@ -119,7 +119,7 @@ export function createSkills(ctx, { S, save, addXP, prof }) {
 #luScr i.sp{position:absolute;font-style:normal;pointer-events:none;animation:luFly 1.618s ease-out forwards}
 @keyframes luIn{from{opacity:0}}@keyframes luSpin{to{transform:rotate(1turn)}}@keyframes luPop{from{opacity:0;transform:scale(.3)}}@keyframes luUp{from{opacity:0;transform:translateY(13px)}}
 @keyframes luFly{0%{opacity:1;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(144deg)}}
-@media (max-height:500px){#luScr .star{font-size:55px}#luScr h2{font-size:34px}#luScr .bx{padding:8px}}
+@media (max-height:500px){#luScr .star{font-size:44px}#luScr h2{font-size:34px;margin:0}#luScr .sub{margin:3px 0 5px}#luScr .bx{padding:5px}#luScr .nw{flex-flow:row wrap;justify-content:center;margin-bottom:5px}#luScr .nw div{padding:3px 8px;font-size:12px}#luScr .nw div:first-child{flex-basis:100%;padding:0}#luScr .nw div:nth-child(n+5){display:none}}
 #stBook .bn{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:3px 0 8px}#stBook .bn button{flex:none;min-height:40px;border:2px solid #e2cfa6;border-radius:21px;padding:0 10px;background:#fff;font-weight:800;font-size:13px;color:#5a3a12}#stBook .bn button.on{background:var(--c,#f0a23a);border-color:var(--c,#f0a23a);color:#fff;text-shadow:0 1px 2px #0006}
 #stBook .tree{position:relative;padding-left:21px}#stBook .tree:before{content:'';position:absolute;left:21px;top:21px;bottom:21px;width:3px;margin-left:-1px;background:linear-gradient(var(--c,#f0a23a),#e2cfa6);border-radius:2px}
 #stBook .nd{position:relative;display:flex;align-items:center;gap:8px;margin:0 0 8px -21px;padding:5px 8px 5px 0;border-radius:13px}
