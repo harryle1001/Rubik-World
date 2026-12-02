@@ -70,4 +70,7 @@
 - **Bến Học viện (−811, −750)**: 2/5 lần chạy bị 1 ô lưới va chạm chặn trên đất bằng (nguồn: mesh `academy`), chạy riêng tuyến thì thông. Nghi vật động (thuyền/NPC) đứng yên đủ 2 lần quét bị tính là vật tĩnh — cần xem `collide.js` (bỏ vật có `userData.dynamic`).
 - **Xe đạp** (`claude/up-bike`): kiểu lái mới "vận tốc theo đầu xe" áp sát tường thì dừng hẳn (không trượt dọc tường) — kẹt ở tường bến, khúc cua chiếu nghỉ 180° đường mòn Học viện, đầu cầu khỉ.
 - **Vật nhỏ 0,5 m ở đầu 3 lối vườn tròn** (InstancedMesh không tên, 21 bản sao): đi bộ né được, xe đạp đi thẳng bị chặn.
+- **Cầu khỉ Rừng Thiên Định**: thỉnh thoảng bot tuyến đứng yên ở đầu cầu (tốc độ 0, không có ô chặn) — dò riêng (đi bộ, xe đạp, khung 1/20 s) đều qua; nghi sự kiện trên cầu tạm khoá điều khiển.
+- **Làng chài (sau khi ghép nhánh chính 02/12)**: nhà `fish-market-out` mới (arch-coast) nằm trên tuyến thử đầu cầu tàu — không phải dốc, cần xem lại lối đi quanh chợ cá.
+- **full-playtest** (máy tính, trước lần ghép cuối): **26/29** (nhánh chính trước đó 25/29) — đỏ `academy` (cầu thang trong lâu đài), `lighthouse` (leo tháp, chỉ máy tính), `destiny`; cả 3 đỏ sẵn từ trước. `destiny` trong lượt chạy đầy đủ kẹt ở cửa khe sau khi bot rơi xuống lạch; dò riêng (phím W thật, 250 ms đổi hướng, cả xuất phát dưới nước) đều leo qua khe tới y 3,5 m.
 - `collide-test`: máy tính **40/40**, điện thoại **39/40** (ca thùng rác sân trường — đã đỏ từ trước trên nhánh chính, `docs/arch-academy.md`).
