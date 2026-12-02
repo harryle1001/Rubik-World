@@ -94,7 +94,9 @@ export function createPlayer(ctx) {
   // Nhân vật KayKit có animation: nạp xong thì thay cho nhân vật dựng bằng khối
   let hero = null; const animState = {};
   self.ready = loadHero(ctx.heroKind || 'student-male-a').then(r => { if (!r) { h.body.visible = true; self.heroFailed = true; return; } hero = r; h.body.visible = false; h.root.add(r.model); r.anim.play(r.set.idle, 0); });
-  self.emote = name => { if (hero) emote(hero, animState, name); };
+  // cử chỉ của người chơi: NPC gần đó nhìn thấy và đáp lại (town-people.js · ctx.playerEmote); cử chỉ từ nơi khác báo qua sự kiện 'rw-emote'
+  self.emote = name => { if (hero) emote(hero, animState, name); ctx.playerEmote = { name, t: performance.now() }; };
+  addEventListener('rw-emote', e => { const n = e.detail && (e.detail.name || e.detail); if (n) ctx.playerEmote = { name: n, t: performance.now() }; });
   self.setHero = r => { if (!r || r === hero) return; if (hero) hero.model.removeFromParent(); hero = r; h.body.visible = false; h.root.add(r.model); r.anim.play(r.set.idle, 0); };   // đổi nhân vật (vrm/player-vrm.js)
   let stepT = 0, stepPh = 1, jumpBuf = 0, coyote = 0;
   // trạng thái chuyển động mượt (tạo 1 lần, không cấp phát mỗi khung hình)
