@@ -35,3 +35,6 @@ Mọi điểm < +10 % (yêu cầu). Sách chỉ hiện khi đọc (1 lần vẽ)
 ## Còn lại / ghi chú
 - **Quaternius Universal Animation Library (CC0)** không tải được từ môi trường build tự động (itch.io chặn bước tải). Hoạt ảnh hiện tự soạn bằng code; muốn thay bằng UAL: tải gói Standard, đặt glb vào `client/assets/anim/`, chuyển xương qua `vrm-anim.js` (giữ tên clip để code gọi không đổi).
 - Góc nhìn đầu NPC = 0 khi NPC đã quay cả người về phía người chơi (đúng thiết kế); thấy rõ khi người chơi đứng lệch bên.
+
+## Sau khi ghép vào `claude/elegant-archimedes-mdknl3` (cùng up-skill… đã có trên nhánh chính)
+`node tools/full-playtest.mjs --size=desk`: **24/29 đạt** (trước: 25/29). Đỏ: `academy`, `destiny`, `lighthouse`, `class` (đã đỏ từ trước, HANDOFF mục 4.1) và `broom` — chạy riêng `--only=broom` trên bản đã ghép thì **đạt** (cao 2,3 m, xuống chổi được), bản trước ghép cũng đạt → chập chờn do bot/thời gian, không phải do thay đổi nhân vật. `train` (máy tính) nay đạt.
