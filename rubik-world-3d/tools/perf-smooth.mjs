@@ -2,6 +2,7 @@
 // Chạy: node server/index.js &  rồi  node tools/perf-smooth.mjs --json=docs/perf/smooth/truoc.json [--only=a,b] [--px=0.25] [--throttle=4]
 // Mỗi ca: chạy hành động (quay camera lần đầu, đi vào khu, mở bảng, bắt đầu mini game, lên xe…) rồi ghi mọi khung trong N giây:
 //   JS/khung TB · p95 · p99 · max · số khung > 50 / > 100 ms · long task (PerformanceObserver) · thời gian phản hồi chạm (bấm nút → khung vẽ kế tiếp).
+// Chỉ tính khung THẤY ĐƯỢC (không bị màn chuyển feel.js / màn tải che); khung bị che ghi riêng (hidden, hidMax).
 // Ca 'spin0' chạy NGAY khi màn che mở (trước mọi ca khác) để đo khựng quay camera lần đầu.
 // GPU giả lập SwiftShader → giảm điểm ảnh (--px) để đo đúng phần JS/CPU; ms chỉ so TRƯỚC/SAU trên cùng máy.
 import { createRequire } from 'module';
@@ -10,7 +11,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
 const URL = arg('url') || 'http://localhost:3000/ocean.html', JSONF = arg('json'), THR = +(arg('throttle') ?? 4), PX = +(arg('px') ?? 0.25);
-const ONLY = arg('only') ? arg('only').split(',') : null;
+const ONLY = arg('only') ? arg('only').split(',') : null, PROF = arg('prof');   // --prof=thư-mục: lưu .cpuprofile + in hàm tốn nhất mỗi ca
 const errors = [];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] });
 const page = await browser.newPage({
@@ -21,8 +22,8 @@ page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 await page.addInitScript(() => { if (window.top !== window) return; try { localStorage.setItem('island.intro', '1'); } catch (e) {}
   // ghi khung từ đầu (cả lúc màn che): thời điểm + độ dài JS của vòng lặp chính
-  const F = window.__sm = { on: false, js: [], t: [], lt: [], marks: [] };
-  const raf = window.requestAnimationFrame; window.requestAnimationFrame = cb => raf(ts => { if (cb.name !== 'onAnimationFrame') return cb(ts); const s = performance.now(); cb(ts); if (F.on) { F.js.push(performance.now() - s); F.t.push(s); } });
+  const F = window.__sm = { on: false, js: [], t: [], v: [], lt: [], marks: [] };
+  const raf = window.requestAnimationFrame; window.requestAnimationFrame = cb => raf(ts => { if (cb.name !== 'onAnimationFrame') return cb(ts); const s = performance.now(); cb(ts); if (F.on) { const c = window.__island; F.js.push(performance.now() - s); F.t.push(s); F.v.push(c && (c.veiled || (c.loading && c.loading.veil)) ? 1 : 0); } });
   try { new PerformanceObserver(l => { if (F.on) for (const e of l.getEntries()) F.lt.push(e.duration); }).observe({ type: 'longtask', buffered: false }); } catch (e) {}
 });
 const cdp = await page.context().newCDPSession(page);
@@ -64,14 +65,21 @@ const rows = [], allJs = [];
 for (const [name, [sec, fn]] of Object.entries(CASES)) {
   if (ONLY && !ONLY.includes(name) && name !== 'spin0') continue;
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: THR });
-  await page.evaluate(() => { const F = __sm; F.js.length = F.t.length = F.lt.length = 0; F.on = true; });
+  await page.evaluate(() => { const F = __sm; F.js.length = F.t.length = F.v.length = F.lt.length = 0; F.on = true; });
+  if (PROF) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start'); }
   await page.evaluate(src => { (0, eval)('(' + src + ')')(); }, fn.toString()).catch(e => errors.push(name + ': ' + e.message));
   await page.waitForTimeout(sec * 1000);
-  const P = await page.evaluate(() => { const F = __sm; F.on = false; return { js: F.js.slice(), lt: F.lt.slice() }; });
+  if (PROF) { const { profile } = await cdp.send('Profiler.stop'); fs.mkdirSync(PROF, { recursive: true }); fs.writeFileSync(`${PROF}/${name}.cpuprofile`, JSON.stringify(profile));
+    // tổng thời gian (gồm hàm con) theo hàm của mã game (bỏ three) → biết khối dựng nào gây khựng
+    const byId = new Map(profile.nodes.map(q => [q.id, q])), par = new Map(); for (const q of profile.nodes) for (const c of q.children || []) par.set(c, q.id);
+    const tot = new Map(), dts = profile.timeDeltas; for (let i = 0; i < profile.samples.length; i++) { const seen = new Set(); let id = profile.samples[i]; const d = (dts[i + 1] || 0) / 1000;
+      while (id) { const cf = byId.get(id).callFrame; if (/\/js\//.test(cf.url) && !/three/.test(cf.url)) { const k = `${cf.functionName || '(anon)'} ${cf.url.replace(/^.*\/js\//, '')}:${cf.lineNumber + 1}`; if (!seen.has(k)) { seen.add(k); tot.set(k, (tot.get(k) || 0) + d); } } id = par.get(id); } }
+    console.log('  ' + [...tot].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => `${k} ${Math.round(v)}`).join('\n  ')); }
+  const P = await page.evaluate(() => { const F = __sm; F.on = false; return { js: F.js.filter((_, i) => !F.v[i]), hid: F.js.filter((_, i) => F.v[i]), lt: F.lt.slice() }; });   // js = khung THẤY ĐƯỢC; hid = dưới màn chuyển/màn tải
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   const js = [...P.js].sort((a, b) => a - b); allJs.push(...P.js);
   const r = { name, frames: js.length, jsAvg: +(js.reduce((a, b) => a + b, 0) / (js.length || 1)).toFixed(1), p95: pct(js, 0.95), p99: pct(js, 0.99), max: Math.round(js.at(-1) || 0),
-    over50: js.filter(t => t > 50).length, over100: js.filter(t => t > 100).length, longTasks: P.lt.length, longMax: Math.round(Math.max(0, ...P.lt)) };
+    over50: js.filter(t => t > 50).length, over100: js.filter(t => t > 100).length, hidden: P.hid.length, hidMax: Math.round(Math.max(0, ...P.hid)), longTasks: P.lt.length, longMax: Math.round(Math.max(0, ...P.lt)) };
   rows.push(r); console.log(JSON.stringify(r));
   await page.waitForTimeout(800);
 }
