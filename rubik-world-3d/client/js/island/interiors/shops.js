@@ -118,15 +118,15 @@ function* market(K, ctx) {
   yield;
 }
 
-// đăng ký 3 tiệm theo cửa thật ở Phố mua sắm (zone-east.js ghi ctx.shopDoors); gốc túi: biển tây bắc xa, cách nhau 55 m
+// đăng ký 3 tiệm theo cửa thật ở Phố mua sắm (zone-east.js ghi ctx.townShopDoors); gốc túi: biển tây bắc xa, cách nhau 55 m
 const KINDS = { book: { b: bookshop, name: 'Hiệu sách Sách & Bút', icon: '📚', hint: 'Đọc thử sách mới · tính tiền ở quầy' },
   bake: { b: bakery, name: 'Tiệm bánh ngọt', icon: '🧁', hint: 'Xem thực đơn · học làm bánh · tính tiền' },
   mart: { b: market, name: 'Siêu thị mini', icon: '🛒', hint: 'Đi chợ tính tiền · phân loại thực phẩm' } };
 export function createShopInteriors(ctx) {
   const P = ctx.pockets || createPockets(ctx); let done = false;
   return { update() {
-    if (done || !ctx.shopDoors) return; done = true;
-    ctx.shopDoors.forEach((d, i) => { const k = KINDS[d.kind]; if (!k) return;
+    if (done || !ctx.townShopDoors) return; done = true;
+    ctx.townShopDoors.forEach((d, i) => { const k = KINDS[d.kind]; if (!k) return;
       P.add({ id: 'shop-' + d.kind, name: k.name, icon: k.icon, hint: k.hint, door: { x: d.x, z: d.z, ry: d.ry }, origin: [-760 - i * 55, 760], spawn: [DX, -1.6, 0], exit: [DX, 1.5, 0.9], wallCollide: false, void: [W + 34, 13, D + 34, 0, -D / 2], build: k.b }); });
   } };
 }
