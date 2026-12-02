@@ -1,7 +1,7 @@
 // tools/move-test.mjs — Đo ĐỘ MƯỢT DI CHUYỂN (player.js, characters.js, cam-occlude.js): 6 kịch bản điều khiển bằng "joystick ảo"
 // (ghi player.input như ngón tay) + 1 kịch bản chạm thật (CDP): đi→chạy→dừng, quay đầu 180°, chạy dốc, bậc đá hải đăng,
 // trượt dọc tường, đa chạm/nhả ngón. Mỗi khung ghi dt, vị trí, camera, tốc độ, trọng số animation → tính chỉ số mượt.
-// Chạy: node server/index.js &  rồi  node tools/move-test.mjs <thư-mục-ảnh> [--desk] [--label=truoc|sau] [--cpu=4]
+// Chạy: node server/index.js &  rồi  node tools/move-test.mjs <thư-mục-ảnh> [--desk] [--label=truoc|sau] [--cpu=4] [--only=walk,slope,stairs,wall,touch] [--url=http://localhost:3001]
 // In JSON + ghi <thư-mục>/<label>.json; ảnh <thư-mục>/<label>-<ca>.png (ảnh dải 5 khung cho đi→chạy).
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
 const { chromium } = require('playwright'); import fs from 'fs';
@@ -15,7 +15,7 @@ const page = await browser.newPage(DESK ? { viewport: { width: 1280, height: 800
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 await page.addInitScript(() => { try { localStorage.setItem('island.tut', '1'); localStorage.setItem('island.intro', '1'); localStorage.setItem('island.grade', '3'); } catch (e) {} });
-await page.goto('http://localhost:3000/ocean.html');
+await page.goto(arg('url', 'http://localhost:3000') + '/ocean.html');
 await page.waitForFunction(() => window.__island && __island.school && __island.school.ready && __island.player.hero, null, { timeout: 300000 });
 await page.locator('#accBox button[data-a="guest"]').first().click({ timeout: 300000 }).catch(() => {});
 await page.waitForTimeout(500); await page.evaluate(() => document.getElementById('accBox') && document.getElementById('accBox').remove());
