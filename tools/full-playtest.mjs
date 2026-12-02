@@ -384,7 +384,7 @@ await run('broom', 'Chổi 🧹: gọi, bay lên, bay tới, hạ, xuống', asy
   if (!(await ev(() => __island.vehicles.riding === 'broom'))) throw new Error('không lên được chổi (' + (await ev(() => document.getElementById('info').textContent.slice(0, 80))) + ')');
   for (let i = 0; i < 4 && (await ground()) < 3; i++) await up(1500); const g = await ground(); await forward(3000);
   for (let i = 0; i < 16 && !(await ev(() => __island.player.grounded)); i++) await down(1500);
-  await tap('#bBroom'); await T(1200); if (await ev(() => !!__island.player.vehicle)) await act(/Xuống|🧹/, { sec: 3, must: false }); await T(1200);
+  for (let k = 0; k < 4 && (await ev(() => !!__island.player.vehicle)); k++) { if (k) await down(2500); await tap('#bBroom'); await T(1200); if (await ev(() => !!__island.player.vehicle)) await act(/Xuống|🧹/, { sec: 3, must: false }); await T(1200); }   /* chưa chạm đất thì bị từ chối → hạ thêm rồi thử lại */
   row.note = `cao ${g} m`; if (await ev(() => !!__island.player.vehicle)) throw new Error('không xuống chổi được');
   if (g < 1.5) throw new Error('chổi không bay lên');
 });
