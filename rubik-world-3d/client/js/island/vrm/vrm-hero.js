@@ -8,18 +8,26 @@ import { loadVrm, tint, hideParts, hasPart, cutBelow, outlineMats, BASES } from 
 import { vrmClips, kaykitRest } from './vrm-anim.js';
 import { dressVrm, PALETTE } from './vrm-outfit.js';
 import { setHairStyle, HAIRS } from './vrm-hair.js';
+import { emoteClips, makeBook } from './vrm-emotes.js';
 import { CFG } from '../config.js';
+import { animCtl } from '../models.js';
 
-export const NAMES = { idle: 'Idle', walk: 'Walking_A', run: 'Running_A', jump: 'Jump_Idle', cheer: 'Cheer', interact: 'Interact', pickup: 'PickUp', sit: 'Sit_Chair', floor: 'Sit_Floor_Idle', no: 'Head_No', hit: 'Hit_A', use: 'Use_Item' };
-export const HAIR = ['#2a2230', '#4a3226', '#7a5236', '#9c4a32', '#d9b46a', '#3a4a78', '#e8a0b8', '#c8ccd8'];
-export const EYES = ['#6a4630', '#2a2a36', '#3a78c8', '#3f9a5a', '#8a5ac8', '#d89a3a'];
-export const SKINS = ['#ffffff', '#f1dccb', '#d9b496'];   // nhân màu da gốc (sáng · vừa · ngăm)
+export const NAMES = { idle: 'Idle', walk: 'Walking_A', run: 'Running_A', jump: 'Jump_Idle', cheer: 'Cheer', interact: 'Interact', pickup: 'PickUp', sit: 'Sit_Chair', floor: 'Sit_Floor_Idle', no: 'Head_No', hit: 'Hit_A', use: 'Use_Item',
+  wave: 'Wave', joy: 'Joy_Jump', read: 'Read', cast: 'Cast', celebrate: 'Celebrate', bow: 'Bow' };   // vrm-emotes.js
+// biểu cảm (VRoid: happy · sad · angry · relaxed · Surprised); 'surprised' kèm há miệng nhẹ
+const FEEL = { happy: { happy: 1 }, surprised: { Surprised: 1, aa: 0.3 }, sad: { sad: 0.8 }, angry: { angry: 0.7 }, calm: { relaxed: 0.6 } };
+const FEEL_KEYS = ['happy', 'Surprised', 'aa', 'sad', 'angry', 'relaxed'];
+const JOY = /^(Cheer|Wave|Joy_Jump|Celebrate)$/;   // clip vui → mắt cười
+const exCache = new Map();
+export const HAIR = ['#2a2230', '#4a3226', '#7a5236', '#9c4a32', '#d9b46a', '#3a4a78', '#e8a0b8', '#c8ccd8', '#2f6b64', '#6a3a7a', '#e07a3a'];   // + xanh rêu · tím mận · cam (thêm 3)
+export const EYES = ['#6a4630', '#2a2a36', '#3a78c8', '#3f9a5a', '#8a5ac8', '#d89a3a', '#7a8a96', '#2fa3a0'];   // + xám · lam ngọc
+export const SKINS = ['#ffffff', '#f1dccb', '#d9b496', '#c49a78', '#a87a5c'];   // nhân màu da gốc (sáng → ngăm, 5 mức)
 // Bộ đồ mặc định theo vai: học sinh Học viện (phù thuỷ) · học sinh Trường Rubik (khăn quàng đỏ) · thầy cô
 export function outfitFor(look) {
   const L = look || {};
-  if (L.role === 'teacher') return { house: 'teacher', robe: L.robe !== false, hood: false, scarf: false, tie: false, hat: !!L.hat, glasses: L.glasses || 'none', wand: !!L.wand };
+  if (L.role === 'teacher') return { house: 'teacher', robe: L.robe !== false, hood: false, scarf: false, tie: false, hat: L.hat || false, glasses: L.glasses || 'none', wand: !!L.wand };
   if (L.outfit === 'school') return { house: 'school', robe: false, scarf: true, tie: false, hat: false, glasses: L.glasses || 'none', wand: false };
-  return { house: L.house || 'long', robe: true, hood: true, scarf: L.scarf === true, tie: L.tie !== false, hat: !!L.hat, glasses: L.glasses || 'none', wand: !!L.wand };
+  return { house: L.house || 'long', robe: true, hood: true, scarf: L.scarf === true, tie: L.tie !== false, hat: L.hat || false, glasses: L.glasses || 'none', wand: !!L.wand };
 }
 
 const _q = new THREE.Quaternion(), _qa = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
@@ -57,9 +65,12 @@ export async function loadVrmHero(look = {}, opt = {}) {
   // khung bọc ngoài để code cũ đặt vị trí/xoay/scale (model) mà không đè phép xoay 180° của VRM 0.x
   const outer = new THREE.Group(); outer.name = 'vrm-hero'; outer.add(model); model.scale.setScalar(height / nat);
   outer.updateMatrixWorld(true); if (vrm.springBoneManager) vrm.springBoneManager.setInitState();
-  const mixer = new THREE.AnimationMixer(vrm.scene), actions = {}; let cur = null;
+  const mixer = new THREE.AnimationMixer(vrm.scene), actions = {};
   for (const c of clips) actions[c.name] = mixer.clipAction(c);
+  const exKey = base + set; if (!exCache.has(exKey)) exCache.set(exKey, emoteClips(vrm, clips.find(c => c.name === 'Idle')));
+  for (const c of exCache.get(exKey)) actions[c.name] = mixer.clipAction(c);
   for (const [k, v] of Object.entries({ ...NAMES, drive: NAMES.sit })) if (!actions[k] && actions[v]) actions[k] = actions[v];
+  const ctl = animCtl(mixer, actions);
   // bí danh xương KayKit: hướng như KayKit lúc nghỉ, gắn vào xương thật của VRM
   const S0 = await kaykitRest(), H = vrm.humanoid, alias = {};
   for (const [kay, vb] of [['head', 'head'], ['chest', 'upperChest'], ['handr', 'rightHand'], ['handl', 'leftHand'], ['lowerarmr', 'rightLowerArm'], ['upperlegl', 'leftUpperLeg'], ['upperlegr', 'rightUpperLeg']]) {
@@ -77,27 +88,44 @@ export async function loadVrmHero(look = {}, opt = {}) {
     tris: bodyTris + fit.tris, prims, happyUntil: 0, vrmMode: 'full', look: { ...look, base }, fit, isVrm: true, loadMs: 0,
     setHouse: id => { fit.setHouse(id); tint(vrm, { bow: bowOf(id) }); },
     setLook(L) { tint(vrm, { hair: L.hair, eye: L.eye, skin: SKINS[L.skin | 0], bow: L.house ? bowOf(L.house) : null }); if (L.house) fit.setHouse(L.house); Object.assign(hero.look, L); },
-    dispose() { outer.removeFromParent(); mixer.stopAllAction(); vrm.scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); } }); for (const me of fit.group) me.geometry.dispose(); },
+    dispose() { outer.removeFromParent(); mixer.stopAllAction(); vrm.scene.traverse(o => { if (o.isMesh && !o.geometry.userData.shared) { o.geometry.dispose(); } }); for (const me of fit.group) me.geometry.dispose(); },
+    // biểu cảm trong sec giây: 'happy' | 'surprised' | 'sad' | 'angry' | 'calm' (trả lời đúng/sai, chào…)
+    feel(name, sec = 1.618) { hero.feelName = FEEL[name] ? name : null; hero.feelUntil = performance.now() + sec * 1000; },
+    // mắt nhìn theo điểm (thế giới) — đầu do lookAtTarget (characters.js) xoay; null = nhìn thẳng
+    eyeAt(p) { if (p) { eyeWant.set(p.x, p.y ?? eyeWant.y, p.z); hero.eyeOn = true; } else hero.eyeOn = false; },
   };
+  // sách (đọc) gắn tay trái · mắt nhìn theo (vrm.lookAt) qua 1 điểm đích làm mượt
+  // (gắn vào khung model — mặt nhìn +Z — giữa 2 bàn tay ở dáng Read, nghiêng về phía mặt; model đã co theo height/nat)
+  const book = makeBook(), kS = height / nat; model.add(book); book.position.set(0, 0.6 * height / kS, 0.24 / kS); book.rotation.x = -0.75; book.scale.setScalar(1 / kS);
+  const eyeObj = new THREE.Object3D(), eyeWant = new THREE.Vector3(), _hp = new THREE.Vector3(), _fw = new THREE.Vector3();
+  if (vrm.lookAt) { vrm.lookAt.target = eyeObj; vrm.lookAt.autoUpdate = true; }
+  const feelW = Object.fromEntries(FEEL_KEYS.map(k => [k, 0]));
   // chi tiết nhỏ chỉ cần khi ở gần (LOD 'lite': ẩn ánh mắt, kẻ mắt, đũa → bớt 3 lần vẽ/người)
   const detail = []; vrm.scene.traverse(o => { if (o.isMesh && /EyeHighlight|FaceEyeline/.test([].concat(o.material)[0].name)) detail.push(o); });
   hero.setLod = mode => { if (hero.vrmMode === mode) return; hero.vrmMode = mode; const near = mode === 'full'; for (const o of detail) o.visible = near; if (fit.parts.wand) fit.parts.wand.visible = near && hero.wandOn !== false; };
   hero.setWand = on => { hero.wandOn = !!on; fit.setWand(on && hero.vrmMode === 'full'); };
   let blinkT = 1 + Math.random() * 3, t = 0, sbT = 0, sbF = 0;
   hero.anim = {
-    mixer, actions, has: n => !!actions[n], get current() { return cur; },
+    mixer, actions, has: n => !!actions[n], get current() { return ctl.current; },
     play(n, fade = 0.2, once = false) {
-      const a = actions[n]; if (!a || a === cur) return a;
-      a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once; a.enabled = true; a.setEffectiveWeight(1);
-      if (cur) a.crossFadeFrom(cur, fade, false); a.play(); cur = a; return a;
+      const prev = ctl.current, a = ctl.play(n, fade, once); if (!a || a === prev) return a;
+      book.visible = n === 'Read' || n === 'read'; if (n === 'Cast' || n === 'cast') { hero.setWand(true); hero.castWand = true; } else if (hero.castWand) { hero.castWand = false; hero.setWand(!!look.wand); }
+      if (JOY.test(a.getClip().name)) hero.happyUntil = Math.max(hero.happyUntil, performance.now() + a.getClip().duration * 1000 / (a.timeScale || 1) - 200);
+      return a;
     },
+    blend(list, fade, dt) { const a = ctl.blend(list, fade, dt); if (book.visible) book.visible = false; if (hero.castWand) { hero.castWand = false; hero.setWand(!!look.wand); } return a; },
     update(dt) {
       mixer.update(dt); t += dt;
       if (hero.vrmMode === 'full') {
-        if (exprs) {   // chớp mắt 2–5 s/lần · mắt cười khi reo/chào
-          const happy = performance.now() < hero.happyUntil; let b = 0;
-          if (!happy && t > blinkT) { const k = (t - blinkT) / 0.14; if (k >= 1) { t = 0; blinkT = 2 + Math.random() * 3; } else b = 1 - Math.abs(k * 2 - 1); }
-          exprs.setValue('blink', b); exprs.setValue('happy', happy ? 0.8 : 0);
+        if (exprs) {   // chớp mắt 2–5 s/lần · mắt cười khi reo/chào · biểu cảm feel() chuyển mượt (≈ 0,2 s)
+          const now = performance.now(), fz = now < (hero.feelUntil || 0) && FEEL[hero.feelName], happy = !fz && now < hero.happyUntil;
+          const want = fz || (happy ? { happy: 0.8 } : null), k = 1 - Math.exp(-dt * 13);
+          let shut = 0; for (const n of FEEL_KEYS) { feelW[n] += ((want && want[n] || 0) - feelW[n]) * k; exprs.setValue(n, feelW[n]); if (n === 'happy' || n === 'Surprised') shut = Math.max(shut, feelW[n]); }
+          let b = 0;
+          if (shut < 0.3 && t > blinkT) { const q = (t - blinkT) / 0.14; if (q >= 1) { t = 0; blinkT = 2 + Math.random() * 3; } else b = 1 - Math.abs(q * 2 - 1); }
+          exprs.setValue('blink', b * (1 - shut));
+          // mắt: đích làm mượt; không nhìn gì → điểm trước mặt 3 m
+          if (vrm.lookAt) { hero.head.getWorldPosition(_hp); if (!hero.eyeOn) { _fw.set(0, 0, 3).applyQuaternion(outer.getWorldQuaternion(_q)); eyeWant.copy(_hp).add(_fw); } eyeObj.position.lerp(eyeWant, 1 - Math.exp(-dt * 8)); }
         }
         if (CFG.isMobile && vrm.springBoneManager) {   // điện thoại: tóc/áo (lò xo) 30 Hz với bước 2·dt — khung bỏ qua tóc vẫn bám đầu; thân, mặt, mắt vẫn mỗi khung
           vrm.humanoid.update(); if (vrm.lookAt) vrm.lookAt.update(dt); if (vrm.expressionManager) vrm.expressionManager.update(); if (vrm.nodeConstraintManager) vrm.nodeConstraintManager.update();
