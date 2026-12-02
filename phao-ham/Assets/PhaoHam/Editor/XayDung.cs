@@ -244,10 +244,7 @@ namespace PhaoHam
         {
             var g = new GameObject("TauMang");
             g.AddComponent<NetworkObject>();
-            var nt = g.AddComponent<NetworkTransform>();
-            nt.SyncPositionY = false; nt.SyncRotAngleX = false; nt.SyncRotAngleZ = false;
-            nt.SyncScaleX = false; nt.SyncScaleY = false; nt.SyncScaleZ = false;
-            nt.Interpolate = true;
+            // (phiên 2) không dùng NetworkTransform: ShipNet tự đồng bộ vị trí (dự đoán + nội suy), xem ShipNet.DiChuyen.cs
             g.AddComponent<ShipNet>();
             PrefabUtility.SaveAsPrefabAsset(g, "Assets/Resources/Mang/TauMang.prefab");
             Object.DestroyImmediate(g);

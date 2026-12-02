@@ -7,13 +7,16 @@ namespace PhaoHam
 {
     public struct DauVao : INetworkSerializable
     {
-        public sbyte ga, lai;        // ga: −1 lùi, 0 dừng, 1..4 = 1/4..hết máy · lai: −1 trái, 0, 1 phải
+        public sbyte ga, lai;        // ga: −1 lùi, 0 dừng, 1..4 = 1/4..hết máy · lai: −1 trái, 0, 1 phải (bot)
+        public sbyte laiTho;         // bánh lái analog −100..100 của người chơi (≠ 0 thì dùng thay lai)
+        public ushort so;            // số thứ tự gói (dự đoán + hòa giải phía khách)
         public Vector3 ngam;
         public bool ban, suaChua;
         public byte dan;
         public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
         {
-            s.SerializeValue(ref ga); s.SerializeValue(ref lai); s.SerializeValue(ref ngam);
+            s.SerializeValue(ref ga); s.SerializeValue(ref lai); s.SerializeValue(ref laiTho); s.SerializeValue(ref so);
+            s.SerializeValue(ref ngam);
             s.SerializeValue(ref ban); s.SerializeValue(ref suaChua); s.SerializeValue(ref dan);
         }
     }
@@ -29,7 +32,7 @@ namespace PhaoHam
 
     /// <summary>Một con tàu. Máy chủ mô phỏng và quyết định mọi thứ (chống gian lận);
     /// máy khách chỉ gửi phím bấm + điểm ngắm và vẽ lại.</summary>
-    public class ShipNet : NetworkBehaviour
+    public partial class ShipNet : NetworkBehaviour
     {
         public static readonly List<ShipNet> TatCa = new();
         public static ShipNet CuaToi;
@@ -53,11 +56,9 @@ namespace PhaoHam
 
         // phía máy chủ
         DauVao vao;
-        float tocDo, laiHienTai, thoiGianChay, nhipBot;
+        float thoiGianChay, nhipBot;
         ShipNet nguoiDot;
         NaoBot nao;
-        public Vector3 VanToc { get; private set; }
-        Vector3 viTriTruoc;
 
         TrailRenderer vet; ParticleSystem lua; Transform hinhLua;
 
@@ -76,8 +77,8 @@ namespace PhaoHam
                 ngam.Value = vao.ngam;
                 if (tuLai) nao = new NaoBot(this);
             }
+            KhoiTaoDiChuyen();   // ShipNet.DiChuyen.cs
             if (LaCuaToi) { CuaToi = this; DieuKhien.I?.KhiCoTau(this); }
-            viTriTruoc = transform.position;
             chim.OnValueChanged += (a, b) => { if (b) KhiChim(); };
             Debug.Log($"[PH] spawn {ten.Value} lớp {S.ten} đội {doi.Value} chủ {OwnerClientId}{(LaCuaToi ? " (của tôi)" : "")}");
         }
@@ -167,31 +168,13 @@ namespace PhaoHam
         void Update()
         {
             float dt = Time.deltaTime;
+            CapNhatChuyenDong(dt);   // thân tàu + nhấp nhô/nghiêng (ShipNet.DiChuyen.cs)
             Vector3 diemNgam = LaCuaToi && DieuKhien.I != null ? DieuKhien.I.diemNgam : ngam.Value;
             if (!chim.Value) CapNhatThap(diemNgam, dt);
             foreach (var th in thaps) th.nap = Mathf.Max(0, th.nap - dt);
 
-            if (model != null)
-            {
-                if (chim.Value)
-                {
-                    float t = Time.time - thoiDiemChim;
-                    model.localPosition = new Vector3(0, -Mathf.Min(t, 26) * S.fb * 0.162f, 0);
-                    model.localRotation = Quaternion.Euler(Mathf.Min(t * 1.6f, 16), 0, Mathf.Min(t * 2.6f, 26));
-                }
-                else
-                {
-                    float t = Time.time * (6.8f / S.L) + NetworkObjectId;
-                    model.localPosition = new Vector3(0, Mathf.Sin(t * 2.6f) * 0.16f, 0);
-                    model.localRotation = Quaternion.Euler(Mathf.Sin(t * 1.6f) * 0.62f, 0, Mathf.Sin(t) * 1.6f);
-                }
-            }
             if (vet != null) vet.emitting = !chim.Value && tocDoNV.Value > 1.6f;
             HieuUngLua();
-
-            if (IsServer) VanToc = (transform.position - viTriTruoc) / Mathf.Max(dt, 1e-4f);
-            else VanToc = Vector3.Lerp(VanToc, (transform.position - viTriTruoc) / Mathf.Max(dt, 1e-4f), 0.1f);
-            viTriTruoc = transform.position;
         }
 
         void HieuUngLua()
@@ -234,30 +217,22 @@ namespace PhaoHam
             return diem;
         }
 
-        // ───────────────────────── nhập liệu
-        [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]
-        public void DauVaoRpc(DauVao v, RpcParams p = default)
-        {
-            if (p.Receive.SenderClientId != OwnerClientId || laBotNV.Value || tuLai) return;
-            v.ga = (sbyte)Mathf.Clamp(v.ga, -1, 4); v.lai = (sbyte)Mathf.Clamp(v.lai, -1, 1);
-            if (!float.IsFinite(v.ngam.x) || !float.IsFinite(v.ngam.z)) return;
-            vao = v;
-        }
-
         // ───────────────────────── mô phỏng máy chủ
         void FixedUpdate()
         {
-            if (!IsServer || !IsSpawned) return;
+            if (!IsSpawned) return;
             float dt = Time.fixedDeltaTime;
+            if (!IsServer) { BuocKhach(dt); return; }   // khách: dự đoán tàu của mình
             var td = TranDau.I;
             bool danh = td != null && td.trangThai.Value == 1;
 
             if (nao != null && !chim.Value && danh && (nhipBot -= dt) <= 0) { nhipBot = 0.26f; vao = nao.NghiRa(); }
-            if (chim.Value) { tocDo = Mathf.MoveTowards(tocDo, 0, S.giaToc * dt); tocDoNV.Value = tocDo; return; }
+            if (LaCuaToi && !tuLai) LayVaoChuPhong();
+            if (chim.Value) { BuocDiChuyenMayChu(false, dt); return; }
 
             ngam.Value = vao.ngam;
             gaNV.Value = vao.ga;
-            DiChuyen(danh ? vao.ga : 0, danh ? vao.lai : 0, dt);
+            BuocDiChuyenMayChu(danh, dt);
 
             if (danh)
             {
@@ -280,35 +255,6 @@ namespace PhaoHam
                 TruMau(S.hp * 0.0031f * dt, nguoiDot);
                 if (thoiGianChay <= 0) chay.Value = false;
             }
-        }
-
-        void DiChuyen(int ga, int lai, float dt)
-        {
-            float muc = ga >= 0 ? S.tocDo * ga / 4f : -S.tocDo * 0.382f;
-            tocDo = Mathf.MoveTowards(tocDo, muc, S.giaToc * dt);
-            laiHienTai = Mathf.MoveTowards(laiHienTai, lai, dt / 1.618f);           // bánh lái cần thời gian bẻ
-            float hieuLuc = Mathf.Max(0.236f, Mathf.Clamp01(Mathf.Abs(tocDo) / (S.tocDo * 0.618f)));
-            float quay = S.quay * laiHienTai * hieuLuc * (tocDo >= 0 ? 1 : -1);
-            transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y + quay * dt, 0);
-
-            Vector3 truoc = transform.position;
-            Vector3 sau = truoc + transform.forward * tocDo * dt;
-            // va đảo: dừng lại
-            Vector3 mui = sau + transform.forward * (S.L * 0.5f * Mathf.Sign(tocDo == 0 ? 1 : tocDo));
-            if (Physics.CheckSphere(new Vector3(mui.x, 0.5f, mui.z), S.B * 0.5f, TheGioi.LopDao))
-            { sau = truoc; tocDo = -tocDo * 0.236f; }
-            // va tàu khác: đẩy nhau ra
-            foreach (var o in TatCa)
-            {
-                if (o == this || o.chim.Value) continue;
-                Vector3 d = sau - o.transform.position; d.y = 0;
-                float r = (S.L + o.S.L) * 0.2f;
-                if (d.magnitude < r && d.sqrMagnitude > 1e-4f) { sau += d.normalized * (r - d.magnitude) * 0.5f; tocDo *= 0.9f; }
-            }
-            float gioiHan = BangTau.NuaBanDo - S.L;
-            sau.x = Mathf.Clamp(sau.x, -gioiHan, gioiHan); sau.z = Mathf.Clamp(sau.z, -gioiHan, gioiHan); sau.y = 0;
-            transform.position = sau;
-            tocDoNV.Value = tocDo;
         }
 
         void BanNeuSan()
