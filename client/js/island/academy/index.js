@@ -96,6 +96,7 @@ export function createAcademy(ctx) {
   const landB = toWorld(QUAY.u0 + 2.5, 10), landA = pw(pr1 - 3, 0);
   ctx.academyLook = [-S[0] - F[0] * 0.38, -S[1] - F[1] * 0.38];   // hướng nhìn khi cập bến lâu đài: lên dốc đá, chếch về vách
   const ferry = ctx.ferry = createFerry(ctx, { pierA: pierEnd, dockB: dock, pathAB: path, toAcademy: [landB[0], landB[1], QUAY.y], toMain: [landA[0], landA[1], PIER_Y] });
+  ferry.ends = { main: landA, academy: landB };   // unify.js / walk-bot: cạnh phà bến ↔ bến
 
   // ---------- máy bay: vùng bay, đường băng, chỗ hạ cánh, tên vùng ----------
   const yawRw = Math.atan2(S[0], S[1]), rwStart = toWorld(RUNWAY.u, -RUNWAY.hl + 8);

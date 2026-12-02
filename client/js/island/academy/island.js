@@ -50,8 +50,10 @@ const LAMPS = [[-55, 1], [-21, 1], [2, 1], [19, 1], [-70, 2], [-40, 2]];   // [v
 function quayGeo(boxes) {
   const Q = QUAY, b = new Batch(), u0 = Q.u0, u1 = Q.u0 + Q.w, stone = '#9a958c', stoneD = '#7d786f';
   b.box(0, Q.v1, Q.y - 1.2, Q.y, u0, u1 + 3, stone);                                          // bến cập thuyền (nhô ra hồ 3 m)
-  const ramp = (va, vb, ya, yb, ua, ub, rail) => {                                             // dải dốc đều từ (va, ya) tới (vb, yb)
-    const L = Math.abs(vb - va), len = Math.hypot(L, yb - ya), ang = Math.atan2(yb - ya, vb - va), vm = (va + vb) / 2, ym = (ya + yb) / 2;
+  // dải dốc đều từ (va, ya) tới (vb, yb). Góc = atan (không atan2): nhánh đi theo v GIẢM (nhánh 1) với atan2 bị lật 180° → khối dốc nằm
+  // cao hơn mặt đi (quayY) 1,2 m, chân dốc thành bức tường 1,14 m → từ bến không đi bộ lên lâu đài được
+  const ramp = (va, vb, ya, yb, ua, ub, rail) => {
+    const L = Math.abs(vb - va), len = Math.hypot(L, yb - ya), ang = Math.atan((yb - ya) / (vb - va)), vm = (va + vb) / 2, ym = (ya + yb) / 2;
     b.add(new THREE.BoxGeometry(len, 1.2, ub - ua), stone, vm, ym - 0.6 / Math.cos(ang), (ua + ub) / 2, 0, 0, ang);
     if (rail != null) b.add(new THREE.BoxGeometry(len, 0.9, 0.4), stoneD, vm, ym + 0.45, rail, 0, 0, ang);   // lan can 0,9 m phía vực
   };

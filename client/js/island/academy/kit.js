@@ -158,7 +158,9 @@ export function makeKit(B, { far = false, Y, ground }) {
       const ac = a0 + (k + 0.5) * S, db = lerp(y0, y1, (k + 0.5) / n) - 1.2, g = Math.min(gAt(a0 + k * S), gAt(ac), gAt(a0 + (k + 1) * S));
       if (db - g < 0.5) continue;
       if (db - g > ARCH.H + 1) { const [x, y, z] = P(ac, db - ARCH.H); put('arch', ARCH_GEO, COL.wall, x, y, z, axis === 'v' ? 0 : Math.PI / 2, axis === 'v' ? 0 : -ang, axis === 'v' ? ang : 0, Math.abs(S) / ARCH.S / Math.cos(ang)); }
-      else { const [x, y, z] = P(ac, 0), hs = Math.abs(S) / 2; if (axis === 'v') wall.box(x - hs, x + hs, g - 1, db, z - w, z + w, COL.wallD); else wall.box(x - w, x + w, g - 1, db, z - hs, z + hs, COL.wallD); }
+      else { const [x, y, z] = P(ac, 0), hs = Math.abs(S) / 2, dlo = Math.min(lerp(y0, y1, k / n), lerp(y0, y1, (k + 1) / n)) - 1.2;   // đỉnh khối chèn = đáy mặt cầu ở ĐẦU THẤP của nhịp
+        // (trước: lấy đáy ở giữa nhịp → cầu dốc thì khối nhô 0,6 m xuyên mặt cầu ở đầu thấp, chặn lối lên cầu cạn từ đường băng)
+        if (axis === 'v') wall.box(x - hs, x + hs, g - 1, dlo, z - w, z + w, COL.wallD); else wall.box(x - w, x + w, g - 1, dlo, z - hs, z + hs, COL.wallD); }
     }
     for (let k = 0; k <= n; k++) {                                                          // trụ: từ đáy hồ / đất lên chân vòm
       const a = a0 + k * S, top = lerp(y0, y1, k / n) - 1.2 - ARCH.H + 0.6, g = gAt(a) - 2;
