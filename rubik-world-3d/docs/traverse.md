@@ -39,9 +39,25 @@ Hiệu năng: không cấp phát mỗi khung; dò mép chỉ khi đang đẩy jo
 
 ## 3. Kiểm thử
 
-Kết quả xem `docs/shots/traverse/ket-qua*.json` (cập nhật mỗi lần chạy). Bảng dưới: lần chạy cuối trên nhánh chính sau khi ghép.
+Kết quả chi tiết: `docs/shots/traverse/ket-qua.json` (máy tính) · `ket-qua-dt.json` (điện thoại 390 × 844). Lần chạy cuối **sau khi ghép nhánh chính** (`f0c52a7`):
 
-KẾT_QUẢ_ĐIỀN_SAU
+| Ca | Máy tính | Điện thoại | Ghi chú |
+|---|---|---|---|
+| Leo mép 0,6 / 1,0 / 1,6 m | ✅✅✅ | ✅✅✅ | đứng đúng nóc khối |
+| Mép 2,2 m: không leo | ✅ | ✅ | phải dùng thang |
+| Nhảy rào 0,9 m · tường 1,5 m không qua | ✅ ✅ | ✅ ✅ | |
+| Thang tháp 5 m: lên đỉnh / xuống đất | ✅ ✅ | ✅ ✅ | điện thoại: nút 🪜 Xuống thang ở đỉnh, ⬆ ⬇ trên thang (2 nút) |
+| Rón rén (≤ 3,4 m/s, nút Đứng) · đứng dậy | ✅ ✅ | ✅ ✅ | |
+| Trượt dốc cỏ 32–36° | ✅ | ✅ | nút 🛝 chỉ hiện khi xuống dốc |
+| Bơi vào cầu tàu → tự trèo lên | ✅ | ⚠️ 21/22 | lúc đạt lúc trượt trên điện thoại: ghe chạy ra/vào bến che chỗ bơi (đứng dưới thân ghe thì không leo — đúng) |
+| Bơi tới thang cầu tàu → lên mặt cầu | ✅ | ✅ | |
+| Lội nước sâu 0,5 m chậm lại (×0,65) | ✅ | ✅ | |
+| Chạy ra biển giữ Q: bơi trên mặt, không tự lặn | ✅ | ✅ | |
+| Phà chạy 8 m/s: đứng yên không trượt (trôi 0,000 m) · đi dạo trên boong | ✅ ✅ | ✅ ✅ | |
+| Thang trong thế giới · chòi cây thang dây 5 m | ✅ ✅ | ✅ ✅ | |
+| **Tổng** | **20/20** | **21/22** | 0 lỗi console |
+
+**Full-playtest máy tính** (`tools/full-playtest.mjs --size=desk`, sau khi ghép): 23/29. Đỏ: `academy`, `destiny`, `lighthouse` (đã đỏ từ trước — HANDOFF.md mục 4), `bike`, `broom`, `house`: chạy riêng `--only=bike,broom,house` thì **đạt cả 3** ở nhánh này lẫn nhánh chính gốc → đỏ do trạng thái tích luỹ trong lượt chạy dài (sau 520 s mini game), không do traverse.
 
 ## 4. Còn lại / gợi ý
 

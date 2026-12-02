@@ -51,7 +51,7 @@ export function createLedge(ctx, T) {
     let t = 0;
     pl.setRot(Math.atan2(dx, dz)); ctx.sfx && ctx.sfx('jump');
     return {
-      name: 'mantle', ground: false, k: 0,
+      name: 'mantle', ground: true, k: 0,   // ground: player.js coi như đứng đất (không hiện nút 🪁 Bung diều, không bật diều khi bấm Nhảy)
       step(dt) {
         t += dt / dur; const k = this.k = Math.min(1, t);
         if (k < 0.55) { const u = ease(k / 0.55); P.x = x0 + (ax - x0) * u; P.z = z0 + (az - z0) * u; P.y = y0 + (p.top - y0) * (u * u * (2 - u)) - 0.05 * (1 - u); }
@@ -96,7 +96,7 @@ export function createLedge(ctx, T) {
     const P = pl.pos, x0 = P.x, z0 = P.z, y0 = P.y, dur = clamp(p.ls / Math.max(speed, 4.5), 1 / PHI ** 2, 1 / PHI), side = Math.random() < 0.5 ? -1 : 1;
     let t = 0; pl.setRot(Math.atan2(dx, dz)); ctx.sfx && ctx.sfx('jump');
     return {
-      name: 'vault', ground: false, k: 0,
+      name: 'vault', ground: true, k: 0,
       step(dt) {
         t += dt / dur; const k = this.k = Math.min(1, t), m = y0 + (p.g - y0) * k;
         P.x = x0 + (p.lx - x0) * k; P.z = z0 + (p.lz - z0) * k;
