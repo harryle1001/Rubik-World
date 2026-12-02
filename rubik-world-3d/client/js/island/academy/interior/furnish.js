@@ -143,7 +143,7 @@ export function furnish(k, y, B) {
       // PHÒNG HIỆU TRƯỞNG: bàn lớn, ghế bành, kệ sách tường tây (có giá xoay bí mật), chân dung, quả cầu, sào chim
       put('furn_table_long', 76, 9, 1.4, 0); put('furn_armchair', 76, 5.6, 1.2, 0); put('furn_chair', 74.5, 12.6, 1, PI); put('furn_chair', 77.5, 12.6, 1, PI);
       for (const z of [1.8, 10, 14.2, 18.4]) tallShelf(60.6, z, H, 3, 1.6);
-      put('furn_rug', 76, 11, 2.6); globe(84, 4, 0.6, 1.2); orrery(68, 18, 1.2); put('furn_couch', 76, 23, 1.2, PI); put('furn_lamp', 87, 1.5, 1.3); put('furn_lamp', 66, 1.5, 1.3);
+      put('furn_rug', 76, 11, 2.6); globe(84, 4, 0.6, 1.2); orrery(68, 18, 1.2); put('furn_couch', 76, 21, 1.2, PI);   // cách cửa 4 m (trước 2 m: chắn lối vào) put('furn_lamp', 87, 1.5, 1.3); put('furn_lamp', 66, 1.5, 1.3);
       for (const x of [66, 71, 81, 86]) put('furn_picture', x, 0.3, 1.8, 0, 5.2);
       S.add(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 5), GOLD, 84, y + 1.1, 12); S.add(new THREE.CylinderGeometry(0.04, 0.04, 1.2, 4), GOLD, 84, y + 2.2, 12, 0, 0, H); G.add(new THREE.SphereGeometry(0.28, 8, 6), '#ff7a3a', 84.3, y + 2.5, 12);   // sào chim lửa
       // Phòng Gương Bí Mật

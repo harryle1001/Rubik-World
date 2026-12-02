@@ -226,7 +226,7 @@ export function createCollide(ctx) {
         const px = ox < x0 ? x0 : ox > x0 + CS ? x0 + CS : ox, pz = oz < z0 ? z0 : oz > z0 + CS ? z0 + CS : oz, dO = Math.sqrt((ox - px) ** 2 + (oz - pz) ** 2), Rc = dO + 0.02 < R ? dO + 0.02 : R;   // đã lấn: mỗi bước đẩy ra thêm ≤ 2 cm (tự thoát êm)
         let d = Math.sqrt(d2); if (d >= Rc - 1e-4) continue;
         if (d < 1e-5) { if (Rc < 1e-3) continue; dx = nx - (x0 + CS / 2); dz = nz - (z0 + CS / 2); d = Math.hypot(dx, dz) || 1; d2 = 0; }
-        const k = d2 ? (Rc - d) / d : (Rc + CS) / d; nx += dx * k; nz += dz * k; out.hit = moved = true;
+        const k = d2 ? (Rc - d) / d : (Rc + CS) / d; nx += dx * k; nz += dz * k; out.hit = moved = true; if (out.dbg) out.dbg.push([ci, cj, a[i] / Q + CB, a[i + 1] / Q + CB, a[i + 2] / Q + CB, a[i + 3] / Q + CB, pass]);   // gỡ lỗi: ô đã đẩy (đặt out.dbg = [])
       }
       if (!moved) break;
       if (pass === 2) { nx = ox; nz = oz; }   // khe hẹp hơn thân người (kẹp giữa 2 vật): không chen vào, đứng lại chỗ cũ
