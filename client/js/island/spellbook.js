@@ -17,6 +17,7 @@ const PHI = 1.618, W = CFG.island.waterLevel, G = CFG.player.gravity;
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const UP = new THREE.Vector3(0, 1, 0);
+const LVv = (a, L) => a[Math.max(1, Math.min(3, L))];   // giá trị theo cấp phép 1·2·3 (skills.js)
 const css = `
 .spFly{position:fixed;left:0;top:0;z-index:25;pointer-events:none;font:800 21px system-ui;color:#fff;white-space:nowrap;text-shadow:0 0 8px var(--c,#ffe3a0),0 2px 3px #000;transform:translate(-50%,-100%);will-change:transform,opacity}
 #mgk button[aria-pressed=true]{background:#3a2a6a;border-color:#ffe3a0}
@@ -29,6 +30,7 @@ export function createSpellbook(ctx, magic) {
   const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), col = new THREE.Color();
   const net = () => ctx.net && ctx.net.connected ? ctx.net : null;
+  const lv = id => ctx.skills ? ctx.skills.spellLv(id) : 1;
   const ground = (x, z, y = 99) => Math.max(ctx.terrain.heightAt(x, z), ctx.groundExtra ? ctx.groundExtra(x, z, y) : -99);
 
   // ---------- HÔ THẦN CHÚ ----------
@@ -55,26 +57,26 @@ export function createSpellbook(ctx, magic) {
   // ---------- tia sáng: 1 mesh trụ kéo dài từ đầu đũa tới điểm ngắm, mờ dần 1/φ² s ----------
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.07, 1, 6, 1, true).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   beam.frustumCulled = false; beam.visible = false; scene.add(beam); let beamT = 0;
-  function shoot(from, to, color) {
+  function shoot(from, to, color, w = 1) {
     tmp.subVectors(to, from); const L = Math.min(34, tmp.length()); if (L < 0.2) return;
-    beam.position.copy(from); beam.quaternion.setFromUnitVectors(UP, tmp.normalize()); beam.scale.set(1, L, 1); beam.material.color.set(color); beamT = 0.382; beam.visible = true;
+    beam.position.copy(from); beam.quaternion.setFromUnitVectors(UP, tmp.normalize()); beam.scale.set(w, L, w); beam.material.color.set(color); beamT = 0.382; beam.visible = true;
     magic.burst(tmp2.copy(from).addScaledVector(tmp, L), UP, color, 13, 3, 1);
   }
 
   // ---------- 🪶 BAY LÊN: vật vật lý / người trong thị trấn lơ lửng, đi theo đũa ----------
   const floats = [];   // { kind:'body'|'npc', o, t, caster }
   const HOLD = 5.5;
-  function nearestFloatable(from, fw, aim) {
+  function nearestFloatable(from, fw, aim, R = 13) {
     let best = null, bs = 1e9;
-    const score = (p) => { const dx = p.x - player.pos.x, dz = p.z - player.pos.z, d = Math.hypot(dx, dz); if (d > 13 || d < 0.3) return 1e9; const c = (dx * fw.x + dz * fw.z) / d; if (c < 0.5 && d > 2.2) return 1e9; return Math.min(d * (1.5 - c), Math.hypot(p.x - aim.x, p.z - aim.z) * 0.618); };
+    const score = (p) => { const dx = p.x - player.pos.x, dz = p.z - player.pos.z, d = Math.hypot(dx, dz); if (d > R || d < 0.3) return 1e9; const c = (dx * fw.x + dz * fw.z) / d; if (c < 0.5 && d > 2.2) return 1e9; return Math.min(d * (1.5 - c), Math.hypot(p.x - aim.x, p.z - aim.z) * 0.618); };
     for (const b of (ctx.physics && ctx.physics.bodies) || []) { if (b.dead || floats.some(f => f.o === b)) continue; const s = score(b.pos); if (s < bs) { bs = s; best = { kind: 'body', o: b }; } }
     for (const e of ctx.townPeople || []) { if (!e.a || !e.hero || !e.hero.model.visible || floats.some(f => f.o === e)) continue; const s = score(e.hero.model.position) + 1; if (s < bs) { bs = s; best = { kind: 'npc', o: e }; } }
     return best;
   }
   const bodyKey = b => ({ k: b.kind, h: [+b.home.x.toFixed(1), +b.home.z.toFixed(1)] });
   const findBody = d => { let best = null, bd = 1.5; for (const b of (ctx.physics && ctx.physics.bodies) || []) if (b.kind === d.k && !b.dead) { const e = Math.hypot(b.home.x - d.h[0], b.home.z - d.h[1]); if (e < bd) { bd = e; best = b; } } return best; };
-  function startFloat(f, caster) {
-    if (floats.length >= 5) floats.shift(); f.t = HOLD; f.caster = caster; f.y0 = 0; f.ph = Math.random() * 6; floats.push(f);
+  function startFloat(f, caster, hold = HOLD) {
+    if (floats.length >= 5) floats.shift(); f.t = hold; f.caster = caster; f.y0 = 0; f.ph = Math.random() * 6; floats.push(f);
     if (f.kind === 'npc') f.o.floatY = 0;
   }
   const casterPos = (c, out) => c === 'me' ? out.copy(player.pos) : c && c.h ? out.copy(c.h.root.position) : null;
@@ -105,9 +107,9 @@ export function createSpellbook(ctx, magic) {
   for (const m of [stems, blooms]) { m.count = 0; m.frustumCulled = false; scene.add(m); }
   const flowers = Array.from({ length: NF }, () => ({ t: -1, x: 0, y: 0, z: 0, s: 1, r: 0 })); let flI = 0, flAlive = 0;
   const PETAL = ['#ff6fae', '#ffd34d', '#ffffff', '#a78bfa', '#ff9f43', '#5ac8fa', '#ff5a4e'];
-  function growAt(x, z, seed) {
+  function growAt(x, z, seed, cnt = 8) {
     let n = 0;
-    for (let k = 0; k < 8; k++) {   // 8 bông theo góc vàng 137,5°
+    for (let k = 0; k < cnt; k++) {   // 8 · 13 · 21 bông (cấp phép) theo góc vàng 137,5°
       const a = k * 2.39996 + seed, r = 0.4 + Math.sqrt(k) * 0.62, fx = x + Math.cos(a) * r, fz = z + Math.sin(a) * r, gy = ground(fx, fz);
       if (gy < W + 0.05) continue;
       const F = flowers[flI = (flI + 1) % NF]; Object.assign(F, { t: 0, x: fx, y: gy, z: fz, s: 0.8 + ((k * 7 + seed * 13) % 5) / 8, r: a, life: 89 });
@@ -132,33 +134,34 @@ export function createSpellbook(ctx, magic) {
   }
 
   // ---------- 🌬️ GỌI GIÓ: đẩy vật nhẹ trong hình nón trước mặt ----------
-  function windFrom(p, fwx, fwz) {
+  function windFrom(p, fwx, fwz, pow = 1) {
+    const RW = 13 * Math.sqrt(pow);
     let n = 0;
     for (const b of (ctx.physics && ctx.physics.bodies) || []) {
-      if (b.dead) continue; const dx = b.pos.x - p.x, dz = b.pos.z - p.z, d = Math.hypot(dx, dz); if (d > 13 || d < 0.1) continue;
+      if (b.dead) continue; const dx = b.pos.x - p.x, dz = b.pos.z - p.z, d = Math.hypot(dx, dz); if (d > RW || d < 0.1) continue;
       if ((dx * fwx + dz * fwz) / d < 0.64) continue;   // nón ±50°
-      const k = (1 - d / 13) * 11 / Math.sqrt(Math.max(0.05, b.K.m)); b.vel.x += fwx * Math.min(13, k); b.vel.z += fwz * Math.min(13, k); b.vel.y += Math.min(4, k * 0.3); b.sleep = false; b.still = 0; n++;
+      const k = pow * (1 - d / RW) * 11 / Math.sqrt(Math.max(0.05, b.K.m)); b.vel.x += fwx * Math.min(13, k); b.vel.z += fwz * Math.min(13, k); b.vel.y += Math.min(4, k * 0.3); b.sleep = false; b.still = 0; n++;
     }
     for (let k = 0; k < 4; k++) magic.burst(tmp.set(p.x + fwx * k * 2, p.y + 1 + k * 0.2, p.z + fwz * k * 2), tmp2.set(fwx, 0.08, fwz), '#e8f6ff', 8, 13, 0.18);
     return n;
   }
 
   // ---------- 🧊 ĐÓNG BĂNG NƯỚC: cầu băng tạm qua mặt nước (đi được nhờ ctx.groundExtra) ----------
-  const NI = 144, iceM = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.5, 1.05), new THREE.MeshLambertMaterial({ color: '#cdefff', transparent: true, opacity: 0.86, emissive: '#3a6f8a', emissiveIntensity: 0.25 }), NI);
+  const NI = 144, iceM = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.5, 1.05), new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, emissive: '#3a6f8a', emissiveIntensity: 0.25 }), NI);
   iceM.count = 0; iceM.frustumCulled = false; iceM.receiveShadow = true; scene.add(iceM); zero(iceM);
   const bridges = [];   // { x, z, dx, dz, len, w, t, life, i0, n }
   const ICE_TOP = W + 0.3, ICE_LIFE = 34; let iceI = 0;
-  function planBridge(x, z, dx, dz) {   // tìm nước trong 8 m trước mặt, cầu dài tới bờ bên kia (tối đa 34 m)
+  function planBridge(x, z, dx, dz, MAX = 34) {   // tìm nước trong 8 m trước mặt, cầu dài tới bờ bên kia (tối đa 34 m)
     let s0 = -1;
     for (let s = 0; s <= 8; s += 0.5) if (ctx.terrain.heightAt(x + dx * s, z + dz * s) < W - 0.15) { s0 = Math.max(0, s - 1.5); break; }
     if (s0 < 0) return null;
-    let s1 = s0 + 34; for (let s = s0 + 3; s <= s0 + 34; s += 0.5) if (ctx.terrain.heightAt(x + dx * s, z + dz * s) > W + 0.1) { s1 = s + 1.5; break; }
+    let s1 = s0 + MAX; for (let s = s0 + 3; s <= s0 + MAX; s += 0.5) if (ctx.terrain.heightAt(x + dx * s, z + dz * s) > W + 0.1) { s1 = s + 1.5; break; }
     return { x: x + dx * s0, z: z + dz * s0, dx, dz, len: s1 - s0 };
   }
   function buildBridge(B) {
     if (bridges.length >= 3) dropBridge(bridges[0]);
-    const n = Math.min(Math.ceil(B.len), 55); Object.assign(B, { w: 1.3, t: 0, life: ICE_LIFE, i0: iceI, n, warned: false }); iceI = (iceI + n) % NI; bridges.push(B);
-    for (let k = 0; k < n; k++) iceM.setColorAt((B.i0 + k) % NI, col.set(k % 3 ? '#d8f4ff' : '#bfe8ff'));
+    const n = Math.min(Math.ceil(B.len), 55); Object.assign(B, { w: 1.3, t: 0, life: B.life0 || ICE_LIFE, i0: iceI, n, warned: false }); iceI = (iceI + n) % NI; bridges.push(B);
+    for (let k = 0; k < n; k++) iceM.setColorAt((B.i0 + k) % NI, col.set(B.kind === 'vine' ? (k % 3 ? '#7fae4a' : '#9a6a3a') : (k % 3 ? '#b0e4ff' : '#9ad6f5')));
     if (iceM.instanceColor) iceM.instanceColor.needsUpdate = true;
   }
   function dropBridge(B) { const k = bridges.indexOf(B); if (k >= 0) bridges.splice(k, 1); om.scale.setScalar(0); om.updateMatrix(); for (let j = 0; j < B.n; j++) iceM.setMatrixAt((B.i0 + j) % NI, om.matrix); iceM.instanceMatrix.needsUpdate = true; }
@@ -173,7 +176,7 @@ export function createSpellbook(ctx, magic) {
     if (!bridges.length) return;
     for (let i = bridges.length - 1; i >= 0; i--) {
       const B = bridges[i]; B.t += dt; if (B.t > B.life) { dropBridge(B); continue; }
-      if (!B.warned && B.life - B.t < 5 && B.mine) { B.warned = true; ctx.toast('🧊 Cầu băng sắp tan! Băng gặp nắng ấm (trên 0 °C) sẽ chảy thành nước.', 4000); }
+      if (!B.warned && B.life - B.t < 5 && B.mine) { B.warned = true; ctx.toast(B.kind === 'vine' ? '🌿 Cầu dây leo sắp héo — mau sang bờ nhé!' : '🧊 Cầu băng sắp tan! Băng gặp nắng ấm (trên 0 °C) sẽ chảy thành nước.', 4000); }
       const y = iceY(B), grow = Math.min(B.n, B.t * 21);
       for (let k = 0; k < B.n; k++) {
         const s = k < grow ? Math.min(1, grow - k) : 0, wob = Math.sin(k * 1.7) * 0.06;
@@ -230,8 +233,8 @@ export function createSpellbook(ctx, magic) {
   patch('light', { name: 'Sáng lên', say: 'Sáng Lên!', order: 1, cd: 2.6 });
   patch('lift', { name: 'Bay lên', say: 'Bay Lên!', order: 0, cd: 2.6, learn: 'làm vật lơ lửng rồi thả cho trọng lực kéo xuống (Vật lý).',
     cast(api) {
-      const f = nearestFloatable(api.from, api.fw, api.aim); if (!f) { api.toast('🪶 Không có đồ vật nào gần để <b>Bay Lên</b>. Thử nhắm vào quả bóng, thùng gỗ, hòn đá hoặc một người bạn trong thị trấn.', 3500); return false; }
-      startFloat(f, 'me'); const p = f.kind === 'body' ? f.o.pos : f.o.hero.model.position; api.aim = p.clone();
+      const L = lv('lift'), f = nearestFloatable(api.from, api.fw, api.aim, LVv([0, 13, 16, 21], L)); if (!f) { api.toast('🪶 Không có đồ vật nào gần để <b>Bay Lên</b>. Thử nhắm vào quả bóng, thùng gỗ, hòn đá hoặc một người bạn trong thị trấn.', 3500); return false; }
+      startFloat(f, 'me', LVv([0, HOLD, 8, 13], L)); const p = f.kind === 'body' ? f.o.pos : f.o.hero.model.position; api.aim = p.clone();
       api.share = f.kind === 'body' ? { b: bodyKey(f.o) } : { n: f.o.a.id };
       api.toast(f.kind === 'body' ? '🪶 <b>Bay Lên!</b> Vật lơ lửng theo đũa em. Hết phép, <b>trọng lực</b> kéo nó rơi xuống.' : '🪶 <b>Bay Lên!</b> Bạn ấy lơ lửng cười khúc khích rồi được hạ xuống nhẹ nhàng.', 3500);
     },
@@ -239,21 +242,40 @@ export function createSpellbook(ctx, magic) {
   patch('unlock', { name: 'Mở ra', say: 'Mở Ra!', order: 6, cd: 2.6 });
   patch('grow', { name: 'Mọc lên', say: 'Mọc Lên!', order: 2, cd: 3.4,
     cast(api) {
-      const seed = Math.random() * 6, n = growAt(api.aim.x, api.aim.z, seed); if (!n) { api.toast('🌱 Hoa không mọc trên mặt nước — hãy nhắm vào đất nhé!', 3000); return false; }
-      api.share = { p: [+api.aim.x.toFixed(2), +api.aim.z.toFixed(2)], s: +seed.toFixed(3) };
+      const seed = Math.random() * 6, n = growAt(api.aim.x, api.aim.z, seed, LVv([0, 8, 13, 21], lv('grow'))); if (!n) { api.toast('🌱 Hoa không mọc trên mặt nước — hãy nhắm vào đất nhé!', 3000); return false; }
+      api.share = { p: [+api.aim.x.toFixed(2), +api.aim.z.toFixed(2)], s: +seed.toFixed(3), n };
       api.toast('🌱 <b>Mọc Lên!</b> Cây cần <b>ánh sáng, nước, không khí và đất</b> để lớn. Hoa xếp theo góc vàng 137,5° giống hạt hướng dương!', 4500);
-    }, remote(d) { if (d.p) growAt(d.p[0], d.p[1], d.s || 0); } });
+    }, remote(d) { if (d.p) growAt(d.p[0], d.p[1], d.s || 0, Math.min(21, d.n || 8)); } });
   patch('wind', { name: 'Gọi gió', say: 'Gọi Gió!', order: 3, cd: 2.6,
-    cast(api) { const n = windFrom(player.pos, api.fw.x, api.fw.z); api.share = { f: [+api.fw.x.toFixed(3), +api.fw.z.toFixed(3)] }; api.toast(`🌬️ <b>Gọi Gió!</b> ${n ? 'Gió đẩy đồ vật bay đi — vật càng nhẹ bay càng xa.' : 'Gió là không khí chuyển động, đi từ nơi áp suất cao tới nơi áp suất thấp.'}`, 3500); },
-    remote(d, c) { if (d.f && casterPos(c, tmp)) windFrom(tmp.clone(), d.f[0], d.f[1]); } });
+    cast(api) { const pw = LVv([0, 1, 1.3, 1.6], lv('wind')), n = windFrom(player.pos, api.fw.x, api.fw.z, pw); api.share = { f: [+api.fw.x.toFixed(3), +api.fw.z.toFixed(3)], p: pw };
+      if (updraft(pw)) return api.toast('🌬️🪁 <b>Gọi Gió!</b> Luồng gió thổi <b>ngược lên</b> nâng diều lượn lên cao — chim đại bàng cũng nương gió như thế!', 4000); api.toast(`🌬️ <b>Gọi Gió!</b> ${n ? 'Gió đẩy đồ vật bay đi — vật càng nhẹ bay càng xa.' : 'Gió là không khí chuyển động, đi từ nơi áp suất cao tới nơi áp suất thấp.'}`, 3500); },
+    remote(d, c) { if (d.f && casterPos(c, tmp)) windFrom(tmp.clone(), d.f[0], d.f[1], Math.min(1.6, d.p || 1)); } });
   patch('stars', { name: 'Soi sao', say: 'Soi Sao!', order: 9, unlocked: () => !!(ctx.academy && ctx.academy.loaded) });
+  // 🪁 Gọi Gió khi đang lượn diều: thêm 1 cột gió nâng tạm (glider.js đọc mảng thermals) trước mặt, mạnh theo cấp phép × kỹ năng Cưỡi Gió
+  function updraft(pw) {
+    const gl = ctx.glider; if (!gl || !gl.on || !gl.thermals) return false;
+    const m = pw * [1, 1.3, 1.6, 2.1][ctx.skills ? ctx.skills.tier('updraft') : 0], p = player.pos, fx = Math.sin(player.rot), fz = Math.cos(player.rot);
+    const th = { x: p.x + fx * 8, z: p.z + fz * 8, y0: p.y - 34, top: p.y + 21 * m, r: 8 + 5 * m, pow: 2.6 * m, kind: 'ridge', spell: 1 };
+    for (let i = gl.thermals.length - 1; i >= 0; i--) if (gl.thermals[i].spell) gl.thermals.splice(i, 1);   // mỗi lúc 1 cột gió phép
+    gl.thermals.push(th); setTimeout(() => { const k = gl.thermals.indexOf(th); if (k >= 0) gl.thermals.splice(k, 1); }, 8000 * Math.min(1.6, m));
+    for (let k = 0; k < 13; k++) magic.burst(tmp.set(th.x + Math.cos(k * 2.4) * th.r * 0.5, p.y - 3 + k * 0.6, th.z + Math.sin(k * 2.4) * th.r * 0.5), UP, '#e8f6ff', 3, 8, 0.2);
+    return true;
+  }
+  register({ id: 'vine', name: 'Mọc cầu', icon: '🌿', say: 'Mọc Cầu!', order: 4.5, cost: 21, cd: 13, subjects: ['khoahoc'], learn: 'mọc cầu dây leo qua sông hồ (cây leo quấn thân, bám rễ).',
+    unlocked: () => !!(ctx.skills && ctx.skills.rank('kh') >= 1), hint: 'Đứng ở bờ nước nhìn sang bờ bên kia.',
+    cast(api) {
+      const L = lv('vine'), B = planBridge(player.pos.x, player.pos.z, api.fw.x, api.fw.z, LVv([0, 21, 34, 55], L)); if (!B) { api.toast('🌿 Hãy đứng ở <b>bờ sông/hồ</b> và nhìn sang bờ bên kia để niệm <b>Mọc Cầu</b>.', 3500); return false; }
+      Object.assign(B, { mine: true, kind: 'vine', life0: LVv([0, 55, 89, 144], L) }); buildBridge(B); api.aim = new THREE.Vector3(B.x + B.dx * 3, ICE_TOP, B.z + B.dz * 3);
+      api.share = { s: [+B.x.toFixed(2), +B.z.toFixed(2), +B.dx.toFixed(3), +B.dz.toFixed(3), +B.len.toFixed(1)], l: B.life0 };
+      api.toast(`🌿 <b>Mọc Cầu!</b> Dây leo đan thành cầu dài ${Math.round(B.len)} m, giữ ${B.life0} giây. Cây leo (bầu, bí, trầu không) quấn <b>tua cuốn</b> quanh vật đỡ để vươn lên đón nắng.`, 5000);
+    }, remote(d) { if (d.s) buildBridge({ x: d.s[0], z: d.s[1], dx: d.s[2], dz: d.s[3], len: Math.min(55, d.s[4]), kind: 'vine', life0: Math.min(144, d.l || 55) }); } });
   register({ id: 'freeze', name: 'Đóng băng nước', icon: '🧊', say: 'Đóng Băng Nước!', order: 4, cost: 21, cd: 8, subjects: ['khoahoc'], learn: 'biến mặt nước thành cầu băng tạm (nước đông đặc ở 0 °C).',
     cast(api) {
-      const B = planBridge(player.pos.x, player.pos.z, api.fw.x, api.fw.z); if (!B) { api.toast('🧊 Hãy đứng ở <b>bờ nước</b> và nhìn ra mặt nước để niệm <b>Đóng Băng Nước</b>.', 3500); return false; }
-      B.mine = true; buildBridge(B); api.aim = new THREE.Vector3(B.x + B.dx * 3, ICE_TOP, B.z + B.dz * 3);
-      api.share = { s: [+B.x.toFixed(2), +B.z.toFixed(2), +B.dx.toFixed(3), +B.dz.toFixed(3), +B.len.toFixed(1)] };
-      api.toast(`🧊 <b>Đóng Băng Nước!</b> Cầu băng dài ${Math.round(B.len)} m, tan sau ${ICE_LIFE} giây. Băng <b>nhẹ hơn nước</b> nên nổi — vì vậy hồ đóng băng từ mặt xuống.`, 5000);
-    }, remote(d) { if (d.s) buildBridge({ x: d.s[0], z: d.s[1], dx: d.s[2], dz: d.s[3], len: Math.min(34, d.s[4]) }); } });
+      const L = lv('freeze'), B = planBridge(player.pos.x, player.pos.z, api.fw.x, api.fw.z, LVv([0, 34, 44, 55], L)); if (!B) { api.toast('🧊 Hãy đứng ở <b>bờ nước</b> và nhìn ra mặt nước để niệm <b>Đóng Băng Nước</b>.', 3500); return false; }
+      B.mine = true; B.life0 = LVv([0, ICE_LIFE, 55, 89], L); buildBridge(B); api.aim = new THREE.Vector3(B.x + B.dx * 3, ICE_TOP, B.z + B.dz * 3);
+      api.share = { s: [+B.x.toFixed(2), +B.z.toFixed(2), +B.dx.toFixed(3), +B.dz.toFixed(3), +B.len.toFixed(1)], l: B.life0 };
+      api.toast(`🧊 <b>Đóng Băng Nước!</b> Cầu băng dài ${Math.round(B.len)} m, tan sau ${B.life0} giây. Băng <b>nhẹ hơn nước</b> nên nổi — vì vậy hồ đóng băng từ mặt xuống.`, 5000);
+    }, remote(d) { if (d.s) buildBridge({ x: d.s[0], z: d.s[1], dx: d.s[2], dz: d.s[3], len: Math.min(55, d.s[4]), life0: Math.min(89, d.l || ICE_LIFE) }); } });
   register({ id: 'liftfriend', name: 'Nâng bạn', icon: '🤝', say: 'Nâng Bạn!', order: 5, cost: 13, cd: 8, subjects: ['khoahoc'], learn: 'nâng một người bạn (đã cho phép) bay lên vài giây.',
     cast(api) {
       const N = net(); if (!N) { api.toast('🤝 <b>Nâng Bạn</b> cần chơi trực tuyến cùng bạn bè (đang chơi một mình).', 3500); return false; }
@@ -274,7 +296,7 @@ export function createSpellbook(ctx, magic) {
   magic.onCast((s, api, ok) => {
     if (!ok) return;
     const say = s.say || s.name + '!'; flyText(`${s.icon} ${say}`, api.color, 'me'); speak(say);
-    shoot(api.from, api.aim || api.from, api.color);
+    shoot(api.from, api.aim || api.from, api.color, 1 + 0.618 * (lv(s.id) - 1));   // cấp phép cao: tia to hơn
     const N = net(); if (N) N.send('spell', { s: s.id, a: [+api.aim.x.toFixed(2), +api.aim.y.toFixed(2), +api.aim.z.toFixed(2)], c: api.color, x: api.share || undefined });
   });
 
@@ -321,6 +343,6 @@ export function createSpellbook(ctx, magic) {
     if (beamT > 0) { beamT -= dt; beam.material.opacity = Math.max(0, beamT / 0.382) * 0.9; if (beamT <= 0) beam.visible = false; }
     updFlies(dt); updFloats(dt); updFlowers(dt); updIce(dt); updLifted(dt); updCloak(dt);
   }
-  const api = { register, update, speak, flyText, hooks: {}, growAt, windFrom, get bridges() { return bridges; }, get floats() { return floats; }, getLifted, get state() { return st; } };
+  const api = { register, update, speak, flyText, hooks: {}, growAt, windFrom, updraft, planBridge, buildBridge, get bridges() { return bridges; }, get floats() { return floats; }, getLifted, get state() { return st; } };
   return api;
 }
