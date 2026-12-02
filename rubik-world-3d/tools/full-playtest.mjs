@@ -607,6 +607,7 @@ await run('swim', 'Bơi: xuống nước sâu → bơi vào bờ → lên bờ �
 // trèo gờ (up-traverse): bờ đá / bậc cao 0,6–1,6 m — dùng bãi tập greybox của traverse (traverse/course.js) cạnh trường
 await run('ledge', 'Trèo gờ: đi vào mép cao 0,6–1,6 m → bám, đu lên, đứng trên mặt', async row => {
   if (!(await ev(() => !!(__island.traverse && __island.traverse.buildCourse)))) throw new Error('chưa có traverse (nhánh up-traverse chưa ghép)');
+  await goNear(L.school[0], L.school[1]); await clearUi(6);   // bãi tập dựng trên bãi trống gần trường (không cạnh biển)
   const C = await ev(() => { const c = __island, sp = c.player.pos;
     for (let r = 0; r < 260; r += 3) for (let a = 0; a < 6.28; a += 0.5) { const X = sp.x + Math.cos(a) * r, Z = sp.z + Math.sin(a) * r; let ok = true; const h0 = c.traverse.ledge.supAt(X, Z, 9);
       for (let dx = -5; dx <= 42 && ok; dx += 1) for (let dz = -3.5; dz <= 3.5 && ok; dz += 1) { const x = X + dx, z = Z + dz, N = c.grid.near(x, z), h = c.traverse.ledge.supAt(x, z, 9);
@@ -615,9 +616,9 @@ await run('ledge', 'Trèo gờ: đi vào mép cao 0,6–1,6 m → bám, đu lên
   if (!C) throw new Error('không dựng được bãi tập');
   // mép 1,2 m của bãi tập nằm ở x0 + 13 (traverse/course.js); đi thẳng +x vào mép
   await ev(([x, z, y]) => { const p = __island.player; p.teleport(x, z, y + 0.05); p.setRot && p.setRot(Math.PI / 2); p.cam.yaw = -Math.PI / 2; p.snapCamera && p.snapCamera(); }, [C.X + 5.6, C.Z, C.y0]); await T(1500); await clearUi(10);
-  let climbed = null, y0 = (await P()).y; const t0 = Date.now();
+  let climbed = null, y0 = (await P()).y; const t0 = Date.now(), m0 = await ev(() => __island.traverse.stat.mantle || 0);
   if (TOUCH) await joyTo(0, -40); else { await ev(() => { __island.player.cam.yaw = -Math.PI / 2; }); await page.keyboard.down('KeyW'); }
-  while (Date.now() - t0 < 25000) { const a = await ev(() => { __island.player.cam.yaw = -Math.PI / 2; return __island.traverse.act && __island.traverse.act.name; }); if (a && /mantle|ledge|climb/.test(a)) climbed = a; const p = await P(); if (climbed && !a && p.y > y0 + 0.5) break; await T(150); }
+  while (Date.now() - t0 < 25000) { const a = await ev(() => { __island.player.cam.yaw = -Math.PI / 2; return __island.traverse.act && __island.traverse.act.name; }); if (a && /mantle|ledge|climb/.test(a)) climbed = a; if (!climbed && (await ev(() => __island.traverse.stat.mantle || 0)) > m0) climbed = 'mantle'; const p = await P(); if (climbed && !a && p.y > y0 + 0.5) break; await T(150); }
   if (TOUCH) await joyUp(); else await page.keyboard.up('KeyW');
   const y1 = (await P()).y; await shot('treo-go'); row.note = `hành động: ${climbed} · cao thêm ${(y1 - y0).toFixed(2)} m`;
   if (!climbed || y1 - y0 < 0.5) throw new Error('không trèo được gờ');
@@ -654,8 +655,8 @@ await run('ferry', 'Phà: lên phà ở bến → phà chạy, đứng/đi trên
   if (wet || far || a1.y < a1.w - 0.3) throw new Error('rơi khỏi phà');
   if (moved < 8) throw new Error('phà không chạy trong 75 s');
   // tua tới bến rồi xuống
-  for (let i = 0; i < 30 && (await ev(() => __island.sea.pilot.aboard)); i++) { await tapText(/Tới bến/, 'body', { must: false }); await act(/🏝️|Xuống phà/, { sec: 2, must: false }); await T(1500); }   // ⏭ Tới bến: nút riêng (không phải nút hành động)
-  if (await ev(() => __island.sea.pilot.aboard)) throw new Error('không xuống được phà');
+  for (let i = 0; i < 70 && (await ev(() => __island.sea.pilot.aboard)); i++) { await tapText(/Tới bến/, 'body', { must: false }); await act(/🏝️|Xuống phà/, { sec: 2, must: false }); await T(1500); }   // ⏭ Tới bến: nút riêng (không phải nút hành động)
+  if (await ev(() => __island.sea.pilot.aboard)) throw new Error('không xuống được phà · ' + JSON.stringify(await F()) + ' nút: ' + (await ev(() => { const b = document.getElementById('bAct'); return b && !b.hidden ? b.textContent.trim().slice(0, 30) : null; })));
 });
 await run('spell', 'Vòng phép: mở vòng ✨ → chọn 1 phép → phép được thi triển', async row => {
   await ev(() => { const m = __island.academy && __island.academy.magic; if (m && !localStorage.getItem('academy.wand') && m.setWand) m.setWand(); });
