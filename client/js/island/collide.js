@@ -11,7 +11,7 @@ import { isOutlineMat } from './style.js';
 export const CS = 0.25;                 // cạnh ô (m)
 const CN = 64, CM = CS * CN, Q = 32;    // ô/chunk · cạnh chunk (16 m) · lượng tử độ cao 1/32 m (Int16)
 export const LOW = 0.3, HEAD = 1.4;     // vật/mép cao ≤ 0,3 m trên chân (cỏ, hoa, nấm, gờ thấp): bước qua · đáy vật cao hơn đầu 1,4 m: đi dưới
-const OVER = 1.8 * Q, GAP = 1.7 * Q, SCAN = 0.809, BUDGET = CFG.isMobile ? 0.25 : 0.5;   // ms/khung cho việc nền (lập chỉ mục, vẽ chunk)
+const GAP = 1.7 * Q, SCAN = 0.809, BUDGET = CFG.isMobile ? 0.25 : 0.5;   // ms/khung cho việc nền (lập chỉ mục, vẽ chunk)
 // nature-*: cây/đá/bụi của terrain.js đổi bản sao theo khoảng cách người chơi → đã có collider tròn riêng (terrain.js), không quét
 // person-*: người (NPC) đứng/ngồi yên vẫn là vật động — không đăng ký
 const SKIP_NAME = /^(ground|seafloor|ocean|sky|nature-|person)|water|grass|flower|fern|reed|vine|ivy|moss|kelp|seaweed/i, EMPTY_LO = 32767, EMPTY_HI = -32768;
@@ -32,10 +32,11 @@ export function createCollide(ctx) {
     if (a[i] > a[i + 1]) { a[i] = lo; a[i + 1] = hi; ch.n++; return; }
     if (lo <= a[i + 1] + GAP && hi >= a[i] - GAP) { if (lo < a[i]) a[i] = lo; if (hi > a[i + 1]) a[i + 1] = hi; return; }
     if (a[i + 2] > a[i + 3]) { a[i + 2] = lo; a[i + 3] = hi; return; }
-    const j = Math.abs(lo - a[i + 2]) < Math.abs(lo - a[i]) ? i + 2 : i;
-    // đầy 2 khoảng: không gộp qua khe > 1,8 m (gộp dây cờ/đèn treo/mái với gờ dưới đất → bức tường giả, kẹt ở cổng) — phần treo cao hơn thì bỏ
-    if (lo - a[j + 1] > OVER) return; if (a[j] - hi > OVER) { a[j] = lo; a[j + 1] = hi; return; }
-    if (lo < a[j]) a[j] = lo; if (hi > a[j + 1]) a[j + 1] = hi;
+    if (lo <= a[i + 3] + GAP && hi >= a[i + 2] - GAP) { if (lo < a[i + 2]) a[i + 2] = lo; if (hi > a[i + 3]) a[i + 3] = hi; return; }
+    // đầy 2 khoảng mà gặp dải thứ 3 cách xa (nhà nhiều tầng, nội thất trên cao trùng chỗ lâu đài bên dưới, dây đèn treo…):
+    // giữ 2 dải GẦN CHÂN NGƯỜI CHƠI nhất (ry = độ cao lúc dựng chunk), bỏ dải xa nhất; người lên/xuống xa → dựng lại chunk (ch.ov)
+    ch.ov = true; const ry = ch.ry, dn = lo > ry ? lo - ry : ry > hi ? ry - hi : 0, d0 = a[i] > ry ? a[i] - ry : ry > a[i + 1] ? ry - a[i + 1] : 0, d1 = a[i + 2] > ry ? a[i + 2] - ry : ry > a[i + 3] ? ry - a[i + 3] : 0;
+    if (dn >= d0 && dn >= d1) return; const j = d0 >= d1 ? i : i + 2; a[j] = lo; a[j + 1] = hi;
   }
   // cạnh tam giác chiếu xuống mặt phẳng ngang, mỗi bước ≤ ½ ô; mỗi bước ghi khoảng độ cao cạnh đi qua
   function edge(ax, ay, az, bx, by, bz) {
@@ -129,6 +130,10 @@ export function createCollide(ctx) {
   }
   // InstancedMesh: khoảng cách tới bản sao gần nhất (mesh rải khắp đảo không còn chen trước vật ngay cạnh người chơi)
   function instD(o, e, P) { const a = o.instanceMatrix.array, n = o.count; let m = 1e9; for (let i = 0; i < n; i++) { const d = Math.hypot(e[12] + a[i * 16 + 12] - P.x, e[14] + a[i * 16 + 14] - P.z); if (d < m) m = d; } return Math.max(0, m - 3); }
+  // vật mới xuất hiện trong 60 m quanh người chơi (InstancedMesh rải rộng: luôn tính là gần)
+  const _bs = new THREE.Sphere();
+  function nearNew(o) { const P = ctx.player && ctx.player.pos; if (!P || o.isInstancedMesh) return true; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+    _bs.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); return Math.hypot(_bs.center.x - P.x, _bs.center.z - P.z) - _bs.radius < 60; }
   function scan() {
     scanId++; const skipRoot = ctx.player && ctx.player.root;
     stack.length = 0; stack.push(ctx.scene);
@@ -139,7 +144,9 @@ export function createCollide(ctx) {
       if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || (Array.isArray(o.material) ? !o.material.every(solid) : !solid(o.material))) continue;
       if (o.isInstancedMesh && o.count === 0) continue;
       let s = src.get(o); const sg = sig(o);
-      if (!s) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); src.set(o, s = { o, sg, seen: scanId, state: 0, moves: 0, b: new Map(), ti: 0 }); continue; }
+      if (!s) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); src.set(o, s = { o, sg, seen: scanId, state: 0, moves: 0, b: new Map(), ti: 0 });
+        if (nearNew(o)) { s.state = 1; pending.push(s); }   // vật mới gần người chơi: đăng ký NGAY (không chờ lần quét 2) — vật động sẽ tự bị gỡ khi đổi chỗ
+        continue; }
       s.seen = scanId; if (s.hid) { s.hid = false; if (s.sg === sg) { s.state = 1; s.ti = 0; pending.push(s); continue; } }   // hiện lại, không đổi chỗ: đăng ký ngay
       if (s.sg !== sg) {   // vừa di chuyển / đổi bản sao (cây nạp theo ô đất…): gỡ rồi đăng ký lại; đổi ở 3 lần quét LIÊN TIẾP → vật động (người, xe, thuyền, chim…) bỏ hẳn
         s.sg = sg; if (s.state) unregister(s); if (++s.moves >= 3) { dead.add(o); src.delete(o); } continue;
@@ -152,7 +159,7 @@ export function createCollide(ctx) {
     { let k = 0; for (const s of pending) if (s.state === 1 && src.get(s.o) === s) pending[k++] = s; pending.length = k; }   // hàng chờ: bỏ nguồn đã gỡ/ẩn (không giữ tham chiếu tới khu đã dỡ)
     // nguồn chờ lập chỉ mục: gần người chơi trước
     const P = ctx.player && ctx.player.pos;
-    if (P && pending.length > 1) { for (const q of pending) { const e = q.o.matrixWorld.elements, g = q.o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+    if (P && pending.length) { for (const q of pending) { const e = q.o.matrixWorld.elements, g = q.o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
       q.d = q.o.isInstancedMesh ? instD(q.o, e, P) : Math.max(0, Math.hypot(e[12] + g.boundingSphere.center.x - P.x, e[14] + g.boundingSphere.center.z - P.z) - g.boundingSphere.radius * Math.hypot(e[0], e[1], e[2])); }
       pending.sort((a, b) => a.d - b.d); }
   }
@@ -161,6 +168,7 @@ export function createCollide(ctx) {
   function plan() {
     const P = ctx.player && ctx.player.pos; if (!P) return;
     for (const [key, ch] of chunks) { const i = Math.floor(key / 65536) - 32768, j = key % 65536 - 32768; if (Math.hypot((i + 0.5) * CM - P.x, (j + 0.5) * CM - P.z) > DROP) { chunks.delete(key); dirty.delete(key); if (ch === lastCh) { lastKey = -1; lastCh = null; } } }
+    for (const [key, ch] of chunks) if (ch.ov && Math.abs(P.y * Q - ch.ry) > 6 * Q) dirty.add(key);   // chunk đầy 3 dải: người lên/xuống > 6 m → dựng lại theo độ cao mới
     want.length = 0; const r = Math.ceil(BUILD / CM), pi = Math.floor(P.x / CM), pj = Math.floor(P.z / CM);
     for (let i = pi - r; i <= pi + r; i++) for (let j = pj - r; j <= pj + r; j++) {
       const key = ck(i, j), d = Math.hypot(Math.max(0, Math.abs((i + 0.5) * CM - P.x) - CM / 2), Math.max(0, Math.abs((j + 0.5) * CM - P.z) - CM / 2));
@@ -169,7 +177,7 @@ export function createCollide(ctx) {
     want.sort((a, b) => a - b);
   }
   let bjob = null; const pending = [];
-  function newChunk(key) { const a = new Int16Array(CN * CN * 4); for (let i = 0; i < a.length; i += 2) { a[i] = EMPTY_LO; a[i + 1] = EMPTY_HI; } const ch = { a, n: 0 }; chunks.set(key, ch); if (key === lastKey) lastCh = ch; return ch; }
+  function newChunk(key) { const a = new Int16Array(CN * CN * 4); for (let i = 0; i < a.length; i += 2) { a[i] = EMPTY_LO; a[i + 1] = EMPTY_HI; } const ch = { a, n: 0, ov: false, ry: ((ctx.player && ctx.player.pos.y) || 0) * Q }; chunks.set(key, ch); if (key === lastKey) lastCh = ch; return ch; }
   function work(budget) {
     const until = performance.now() + budget;
     while (performance.now() < until) {
@@ -233,18 +241,27 @@ export function createCollide(ctx) {
     }
     return dist;
   }
-  let nextScan = 0, nextPlan = 0, lastU = 0, wasUp = false;
+  let nextScan = 0, nextPlan = 0, lastU = 0, wasUp = false, boost = 0, lx = 1e9, lz = 1e9;
+  // làm nóng ĐỒNG BỘ quanh người chơi (vừa vào game / dịch chuyển xa): quét + lập chỉ mục vật gần + dựng các chunk trong 40 m ngay trong khung này
+  function warm(ms) {
+    const until = performance.now() + ms; scan(); plan();
+    while (performance.now() < until && (bjob || want.length || (pending.length && pending[0].d < 24))) work(until - performance.now());
+    nextPlan = 0;
+  }
   function update() {   // theo đồng hồ thật (không theo dt bị kẹp khi khung chậm)
     const now = performance.now(), el = lastU ? now - lastU : 16.7; lastU = now;
     const pl = ctx.player; if (ctx.high && pl && pl.vehicle && pl.vehicle.fly) { wasUp = true; return; }   // bay cao (máy bay, chổi, tàu lượn): không đi bộ → nghỉ quét/lập chỉ mục (bay nhanh dựng chunk liên tục, vô ích)
     if (wasUp) { wasUp = false; nextScan = Math.min(nextScan, now); }   // hạ thấp: quét ngay
-    if (now >= nextScan) { nextScan = now + (nextScan ? SCAN * 1000 : 500); scan(); return; }
-    if (now >= nextPlan) { nextPlan = now + 250; plan(); }
-    work(BUDGET * Math.min(8, Math.max(1, el / 16.7)) * (pending.length > 55 ? 3 : 1));   // máy chậm (khung dài): giữ cùng tỉ lệ ≈ 1,5 % thời gian; hàng chờ dài (vừa vào game/vùng mới) ×3 → vật kịp chặn, không đi xuyên
+    // vừa vào game / dịch chuyển > 12 m trong 1 khung: làm nóng ngay (≤ 60 ms điện thoại, 120 ms máy tính), rồi 3 s quét dày + ngân sách ×4 (khu vừa dựng xong cũng kịp chặn)
+    const P = pl && pl.pos; if (P) { if (Math.abs(P.x - lx) + Math.abs(P.z - lz) > 12) { warm(lastU && lx < 1e8 ? (CFG.isMobile ? 60 : 120) : (CFG.isMobile ? 150 : 300)); boost = now + 3000; nextScan = now + 200; } lx = P.x; lz = P.z; }
+    const hot = now < boost;
+    if (now >= nextScan) { nextScan = now + (hot ? 200 : nextScan ? SCAN * 1000 : 500); scan(); return; }
+    if (now >= nextPlan) { nextPlan = now + (hot ? 100 : 250); plan(); }
+    work(BUDGET * Math.min(8, Math.max(1, el / 16.7)) * (hot ? 4 : pending.length > 55 ? 3 : 1));   // máy chậm (khung dài): giữ cùng tỉ lệ ≈ 1,5 % thời gian; hàng chờ dài (vừa vào game/vùng mới) ×3 → vật kịp chặn, không đi xuyên
   }
   const stats = () => { let n = 0, q = 0, idx = 0; for (const s of src.values()) { if (s.state === 2) n++; else if (s.state === 1) q++; for (const b of s.b.values()) idx += b.length; } return { chunks: chunks.size, sources: n, queued: q, idx, want: want.length, kb: chunks.size * CN * CN * 8 / 1024 | 0 }; };
   // gỡ lỗi: nguồn nào đang chiếm chunk chứa (x, z) (tên, cha, số lần đổi)
   const srcAt = (x, z) => [...(byKey.get(ck(Math.floor(x / CM), Math.floor(z / CM))) || [])].map(s => { const e = s.o.matrixWorld.elements, bs = s.o.geometry.boundingSphere; return [s.o.name || s.o.type, s.o.parent && s.o.parent.name, s.o.isInstancedMesh ? s.o.count : 'm', bs ? +(Math.hypot(e[12] + bs.center.x - x, e[14] + bs.center.z - z) - bs.radius).toFixed(1) : null]; }).filter(r => r[3] === null || r[3] < 3);
   const debugSrc = o => { const s = src.get(o); return s ? { state: s.state, moves: s.moves, keys: s.b.size, dead: dead.has(o) } : { none: true, dead: dead.has(o) }; };
-  return { srcAt, debugSrc, update, resolve, blocked, camClear, stats, scan, work, plan, cellAt, idx, CS, LOW, HEAD };
+  return { srcAt, debugSrc, update, warm, resolve, blocked, camClear, stats, scan, work, plan, cellAt, idx, CS, LOW, HEAD };
 }
