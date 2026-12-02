@@ -373,7 +373,7 @@ await run('broom', 'Chổi 🧹: gọi, bay lên, bay tới, hạ, xuống', asy
   await ensureOwn(['broom-tap']);
   const fld = await ev(async () => (await import('/js/island/layout.js')).to3(1000, 600)); await goNear(fld[0], fld[1]); await tap('#bBroom'); await T(2500);
   if (!(await ev(() => __island.vehicles.riding === 'broom'))) throw new Error('không lên được chổi (' + (await ev(() => document.getElementById('info').textContent.slice(0, 80))) + ')');
-  for (let i = 0; i < 4 && (await ground()) < 3; i++) await up(1500); const g = await ground(); await forward(3000);
+  for (let i = 0; i < 10 && (await ground()) < 3; i++) await up(1500); const g = await ground(); await forward(3000);   // máy ảo SwiftShader có lúc ~2 fps: giữ theo giờ thật → giữ tới khi đủ cao (≤ 10 lượt)
   for (let i = 0; i < 16 && !(await ev(() => __island.player.grounded)); i++) await down(1500);
   await tap('#bBroom'); await T(1200); if (await ev(() => !!__island.player.vehicle)) await act(/Xuống|🧹/, { sec: 3, must: false }); await T(1200);
   row.note = `cao ${g} m`; if (await ev(() => !!__island.player.vehicle)) throw new Error('không xuống chổi được');
