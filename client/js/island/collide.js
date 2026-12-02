@@ -225,7 +225,7 @@ export function createCollide(ctx) {
         // vị trí cũ đã chồng ô (vừa lên/xuống xe, dịch chuyển, ô mới nạp): không cho lún sâu thêm, đi ra thì được
         const px = ox < x0 ? x0 : ox > x0 + CS ? x0 + CS : ox, pz = oz < z0 ? z0 : oz > z0 + CS ? z0 + CS : oz, dO = Math.sqrt((ox - px) ** 2 + (oz - pz) ** 2), Rc = dO + 0.02 < R ? dO + 0.02 : R;   // đã lấn: mỗi bước đẩy ra thêm ≤ 2 cm (tự thoát êm)
         let d = Math.sqrt(d2); if (d >= Rc - 1e-4) continue;
-        if (d < 1e-5) { if (Rc < 1e-3) continue; dx = nx - (x0 + CS / 2); dz = nz - (z0 + CS / 2); d = Math.hypot(dx, dz) || 1; d2 = 0; }
+        if (d < 1e-5) { if (Rc < 1e-3) continue; dx = ox - (x0 + CS / 2); dz = oz - (z0 + CS / 2); d = Math.hypot(dx, dz); if (d < 1e-4) { dx = nx - ox; dz = nz - oz; d = -Math.hypot(dx, dz) || 1; } d2 = 0; }   // tâm đã lọt vào ô (ô vừa nạp): đẩy về phía VỊ TRÍ CŨ — không đẩy xuyên ra sau tường
         if (Rc - d > pen) pen = Rc - d; const k = d2 ? (Rc - d) / d : (Rc + CS) / d; nx += dx * k; nz += dz * k; out.hit = moved = true; if (out.dbg) out.dbg.push([ci, cj, a[i] / Q + CB, a[i + 1] / Q + CB, a[i + 2] / Q + CB, a[i + 3] / Q + CB, pass]);   // gỡ lỗi: ô đã đẩy (đặt out.dbg = [])
       }
       if (!moved) break;
