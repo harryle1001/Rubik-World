@@ -44,7 +44,7 @@ export function createLadders(ctx, T) {
     const P = pl.pos, s0 = P.clone(); let ph = 0, top = -1, sway = 0, enter = 0;   // enter: trượt mượt từ chỗ đứng vào thang (≈ 1/φ² s)
     const face = Math.atan2(L.fx, L.fz);
     return {
-      name: 'ladder', ground: false, k: 0, L,
+      name: 'ladder', ground: true, k: 0, L,   // bám thang = đứng vững (nút Nhảy = buông tay, không bung diều)
       step(dt) {
         if (top >= 0) {   // bước lên sàn ở đỉnh (≈ 1/φ s)
           top = Math.min(1, top + dt / (1 / PHI)); const u = top * top * (3 - 2 * top);
