@@ -62,8 +62,15 @@ Cá Voi mở khi đạt 2.618 kinh nghiệm tổng, Rùa Biển 6.854.
 Pháo −4,2% nạp · Đạn +4,2% sát thương · Máy +2,6% tốc độ · Giáp +4,2% máu · Lái +6,8% bẻ lái/xoay pháo.
 Tối đa ~21% — người mới vẫn thắng được người cày nếu chơi giỏi hơn. Kỹ năng, đạn xích, hồi máu **không** nâng cấp được.
 
+## Luồng trận (vòng 2)
+- **Đếm ngược**: đầu vòng báo luật của chế độ; 3 · 2 · 1 · **KHAI HỎA!**; trong trận báo còn 60 / 30 / 10 giây; vùng bị chiếm; tàu mình hồi sinh sau 11 s.
+- **Hồi sinh** (chế độ 3 vùng): ở ô xuất phát xa địch nhất, **được bảo vệ 2,618 s** (đạn chỉ nảy), nạp sẵn pháo, xóa định vị/xích.
+- **Kết thúc**: đạn đang bay bị xóa (không ai chìm sau khi chấm điểm); **bảng thành tích** mọi tàu (điểm, sát thương, hạ, hỗ trợ, chiếm, phát hiện, số lần chìm, bỏ trận) + **MVP** (điểm cao nhất, hòa thì đội thắng) gửi cho mọi máy qua `CongTran` để giao diện vẽ.
+- **Chống lạm dụng**: hành động (kỹ năng/chế độ bắn/xích) tối đa ~10 lần/s mỗi tàu; nòng pháo chạm hoặc bị đảo che thì không bắn được (không bắn xuyên đảo); đạn va đảo do máy chủ dò từng bước.
+- **Tự kiểm**: `-batchmode -nographics -server -tuthu N` chạy N trận bot-đấu-bot, ghi `[PH-TUTHU]` tóm tắt mỗi trận + bất biến (máu, vị trí, tản), đếm lỗi, thoát mã 0/1 (`Tools/tuthu.bat`).
+
 ## Bot
-Chọn mục tiêu theo điểm ưu tiên (gần · yếu máu · thủng được giáp · đang lộ mạn · bị định vị; bỏ qua tàu trong khói) · giữ cự ly 0,618 tầm và đặt chéo góc (Rùa chéo hơn) · **né đạn bằng đổi số máy** khi thấy đạn địch sắp rơi quanh mình · đổi nhịp tốc độ định kỳ cho khó đoán · ngắm đón đầu có sai số riêng · chọn đạn theo giáp, dùng xích hãm tàu nhanh · dùng kỹ năng theo lớp · sửa chữa khi hỏng lái/máy · chế độ 3 vùng: mỗi bot ưu tiên một vùng.
+Chọn mục tiêu theo điểm ưu tiên (gần · yếu máu · thủng được giáp · đang lộ mạn · bị định vị; bỏ qua tàu trong khói) · giữ cự ly 0,618 tầm và đặt chéo góc (Rùa chéo hơn) · **né đạn bằng đổi số máy** khi thấy đạn địch sắp rơi quanh mình · đổi nhịp tốc độ định kỳ cho khó đoán · ngắm đón đầu có sai số riêng · chọn đạn theo giáp, dùng xích hãm tàu nhanh · dùng kỹ năng theo lớp · sửa chữa khi hỏng lái/máy · chế độ 3 vùng: mỗi bot ưu tiên một vùng · **giữ đội hình** (lạc xa đồng đội quá φ× tầm thì nhập lại) · **rút lui khi máu < 38,2%** · **gỡ kẹt đảo** (đứng yên > 4,2 s khi đang chạy → lùi + bẻ ngược) · **không bắn** khi đồng đội ở trong vòng tản quanh điểm rơi hoặc chắn trước nòng · bẻ lái analog tỉ lệ góc lệch.
 
 ## Điều khiển (bổ sung)
 F / G kỹ năng · X đổi chế độ bắn · 3 nạp/bỏ đạn xích · E sửa chữa (dập lửa, bịt thủng, sửa lái/máy).

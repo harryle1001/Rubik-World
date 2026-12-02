@@ -32,6 +32,7 @@ namespace PhaoHam
         class ThongKe
         {
             public float satThuong, chiem, phatHien, dongDoi; public int ha, hoTro, haDongDoi;
+            public int chim;
             public ulong chu; public bool nguoi, boTran, daNhacDongDoi; public string ten;
         }
         readonly Dictionary<ulong, ThongTinNguoiChoi> nguoi = new();
@@ -41,12 +42,15 @@ namespace PhaoHam
         readonly List<(ShipNet s, float luc)> choHoiSinh = new();
         static readonly Dictionary<string, int> boTranTruoc = new();          // tên → số lần bỏ trận (phạt trận kế)
         int[] soTauDoi = new int[2];
-        float gioTran;
+        float gioTran, thoatLuc = -1;
+        int demTruoc = -1, chuVungTruoc0 = -1, chuVungTruoc1 = -1, chuVungTruoc2 = -1;
+        static readonly string[] TenVung = { "A", "B", "C" };
 
         public override void OnNetworkSpawn()
         {
             I = this;
             if (!IsServer) return;
+            TuThu.DocThamSo();
             var a = System.Environment.GetCommandLineArgs();
             for (int i = 0; i + 1 < a.Length; i++)
                 if (a[i] == "-chedo" && byte.TryParse(a[i + 1], out byte cd)) CheDoMacDinh = (byte)Mathf.Clamp(cd, 0, 1);
@@ -129,7 +133,7 @@ namespace PhaoHam
                     t.boTran = true; t.nguoi = false;
                     boTranTruoc[t.ten] = (boTranTruoc.TryGetValue(t.ten, out int n) ? n : 0) + 1;
                     Debug.Log($"[PH] {t.ten} bỏ trận — bot lái thay");
-                    ThongBaoRpc(new FixedString128Bytes($"{t.ten} rời trận — bot lái thay"), RpcTarget.ClientsAndHost);
+                    SuKienRpc((byte)CongTran.SuKien.BoTran, new FixedString128Bytes(CatChuoi($"{t.ten} rời trận — bot lái thay", 120)), 1, RpcTarget.ClientsAndHost);
                 }
                 else s.NetworkObject.Despawn(true);
             }
@@ -138,12 +142,15 @@ namespace PhaoHam
         void BatDauVong()
         {
             foreach (var s in ShipNet.TatCa.ToArray()) if (s.IsSpawned) s.NetworkObject.Despawn(true);
+            QuanLyDan.I?.XoaHet();
             tk.Clear(); daBanVao.Clear(); choHoiSinh.Clear(); soTauDoi = new int[2];
+            demTruoc = -1; chuVungTruoc0 = chuVungTruoc1 = chuVungTruoc2 = -1;
             cheDo.Value = CheDoMacDinh;
             trangThai.Value = 0; dongHo.Value = Mang.DemNguoc; chiem.Value = 0; doiThang.Value = -1;
             vung0.Value = 0; vung1.Value = 0; vung2.Value = 0; diemXanh.Value = 0; diemDo.Value = 0;
             foreach (var kv in nguoi) TaoTau(kv.Value, doiCua[kv.Key], kv.Key, false);
             Debug.Log($"[PH] VÒNG MỚI — {TenCheDo[cheDo.Value]} — đếm ngược");
+            SuKienRpc((byte)CongTran.SuKien.DemNguoc, new FixedString128Bytes(CatChuoi(CongTran.MoTaCheDo(cheDo.Value), 120)), 1, RpcTarget.ClientsAndHost);
         }
 
         static readonly string[] TenBot = { "Hải Âu", "Bạch Đằng", "Sóng Thần", "Rạn San Hô", "Mũi Né", "Côn Lôn", "Hòn Khoai", "Vân Đồn", "Cửa Việt", "Ghềnh Ráng" };
@@ -181,19 +188,33 @@ namespace PhaoHam
         void Update()
         {
             if (!IsServer) return;
+            if (thoatLuc > 0 && Time.realtimeSinceStartup >= thoatLuc) { thoatLuc = -1; Application.Quit(TuThu.MaThoat); return; }
             float dt = Time.deltaTime;
             dongHo.Value = Mathf.Max(0, dongHo.Value - dt);
+            int giay = Mathf.CeilToInt(dongHo.Value);
             switch (trangThai.Value)
             {
                 case 0:
+                    // đếm ngược rõ ràng: 3 · 2 · 1 · KHAI HỎA!
+                    if (giay != demTruoc && giay >= 1 && giay <= 3)
+                        SuKienRpc((byte)CongTran.SuKien.DemNguoc, new FixedString128Bytes(giay.ToString()), 2, RpcTarget.ClientsAndHost);
+                    demTruoc = giay;
                     if (dongHo.Value <= 0)
                     {
                         LapBot();
-                        trangThai.Value = 1; dongHo.Value = ThoiGianTran; gioTran = 0;
+                        trangThai.Value = 1; dongHo.Value = ThoiGianTran; gioTran = 0; demTruoc = -1;
                         Debug.Log($"[PH] BẮT ĐẦU TRẬN ({TenCheDo[cheDo.Value]}): {ShipNet.TatCa.Count} tàu");
+                        SuKienRpc((byte)CongTran.SuKien.BatDau, new FixedString128Bytes("KHAI HỎA!"), 3, RpcTarget.ClientsAndHost);
                     }
                     break;
-                case 1: gioTran += dt; Danh(dt); break;
+                case 1:
+                    gioTran += dt;
+                    if (giay != demTruoc && (giay == 60 || giay == 30 || giay == 10) && demTruoc > giay)
+                        SuKienRpc((byte)CongTran.SuKien.ConGiay, new FixedString128Bytes($"Còn {giay} giây"), (byte)(giay <= 10 ? 3 : 2), RpcTarget.ClientsAndHost);
+                    demTruoc = giay;
+                    TuThu.KiemTra(dt);
+                    Danh(dt);
+                    break;
                 case 2:
                     if (dongHo.Value <= 0) BatDauVong();
                     break;
@@ -219,8 +240,11 @@ namespace PhaoHam
                 if (gioTran < luc) continue;
                 choHoiSinh.RemoveAt(i);
                 int slot = Random.Range(0, 3);
-                s.HoiSinh(ViTriXuatPhat(s.doi.Value, slot), Quaternion.Euler(0, s.doi.Value == 0 ? 0 : 180, 0));
+                s.HoiSinh(ViTriHoiSinh(s.doi.Value, slot), Quaternion.Euler(0, s.doi.Value == 0 ? 0 : 180, 0));
+                TuThu.SoHoiSinh++;
                 Debug.Log($"[PH] HỒI SINH: {s.ten.Value}");
+                if (tk.TryGetValue(s, out var tt) && tt.nguoi)
+                    SuKienRpc((byte)CongTran.SuKien.DaHoiSinh, new FixedString128Bytes("Đã hồi sinh — được bảo vệ 2,6 giây"), 1, RpcTarget.Single(tt.chu, RpcTargetUse.Temp));
             }
 
             if (cheDo.Value == 0) ChiemGiua(dt); else ChiemBaVung(dt);
@@ -283,6 +307,10 @@ namespace PhaoHam
                 else if (d > 0 && x == 0) bien.Value = Mathf.Max(-100, cu - toc(d) * dt);
                 GhiChiem(trong[x > 0 ? 0 : 1], Mathf.Abs(bien.Value - cu));
                 int chu = ChuVung(i);
+                int truoc = i == 0 ? chuVungTruoc0 : i == 1 ? chuVungTruoc1 : chuVungTruoc2;
+                if (chu != truoc && chu >= 0)
+                    SuKienRpc((byte)CongTran.SuKien.VungBiChiem, new FixedString128Bytes($"Đội {(chu == 0 ? "Xanh" : "Đỏ")} chiếm vùng {TenVung[i]}"), 2, RpcTarget.ClientsAndHost);
+                if (i == 0) chuVungTruoc0 = chu; else if (i == 1) chuVungTruoc1 = chu; else chuVungTruoc2 = chu;
                 if (chu == 0) diemXanh.Value += LuatChoi.DiemMoiVung * dt;
                 else if (chu == 1) diemDo.Value += LuatChoi.DiemMoiVung * dt;
             }
@@ -297,14 +325,57 @@ namespace PhaoHam
 
         void KetThuc(sbyte thang, string lyDo)
         {
+            if (trangThai.Value != 1) return;
             trangThai.Value = 2; dongHo.Value = NghiSauTran; doiThang.Value = thang;
             Debug.Log($"[PH] KẾT THÚC: đội {(thang == 0 ? "Xanh" : "Đỏ")} thắng — {lyDo}");
+            // đạn đang bay: bỏ hết (máy chủ + hình ảnh) để không còn ai trúng đạn / chìm sau khi đã chấm điểm
+            QuanLyDan.I?.XoaHet();
+            DonDanRpc();
+            choHoiSinh.Clear();
+
+            // bảng thành tích + MVP (điểm đóng góp cao nhất; hòa thì đội thắng)
+            var ds = new List<CongTran.Dong>();
+            var xpCua = new List<(ThongKe t, int xp, bool win)>();
+            int mvp = -1; float diemMvp = float.MinValue;
             foreach (var kv in tk)
             {
                 var s = kv.Key; var t = kv.Value;
-                if (!t.nguoi || s == null) continue;
+                if (s == null) continue;
                 bool win = s.doi.Value == thang;
                 int xp = LuatChoi.TinhXp(t.satThuong, t.ha, t.hoTro, t.chiem, t.phatHien, t.dongDoi, t.haDongDoi, win);
+                float diem = LuatChoi.DiemDongGop(t.satThuong, t.ha, t.hoTro, t.chiem, t.phatHien, t.dongDoi, t.haDongDoi);
+                var d = new CongTran.Dong
+                {
+                    ten = new FixedString64Bytes(CatChuoi(t.ten, 18)), doi = s.doi.Value, lop = s.lop.Value,
+                    co = (byte)((t.nguoi || t.boTran ? 0 : 1) | (t.boTran ? 4 : 0) | (s.IsSpawned && !s.chim.Value ? 8 : 0)),
+                    satThuong = t.satThuong, chiem = t.chiem, phatHien = t.phatHien, dongDoi = t.dongDoi,
+                    ha = (ushort)t.ha, hoTro = (ushort)t.hoTro, chim = (ushort)t.chim,
+                    diem = Mathf.RoundToInt(diem), xp = t.nguoi ? xp : 0
+                };
+                float xet = diem + (win ? 0.5f : 0);
+                if (!t.boTran && xet > diemMvp) { diemMvp = xet; mvp = ds.Count; }
+                ds.Add(d);
+                if (t.nguoi) xpCua.Add((t, xp, win));
+            }
+            ds.Sort((x, y) => y.diem.CompareTo(x.diem));
+            if (mvp >= 0)
+            {
+                // tìm lại MVP sau khi sắp xếp: điểm cao nhất, ưu tiên đội thắng
+                int best = -1; float bd = float.MinValue;
+                for (int i = 0; i < ds.Count; i++)
+                {
+                    if (ds[i].BoTran) continue;
+                    float x = ds[i].diem + (ds[i].doi == thang ? 0.5f : 0);
+                    if (x > bd) { bd = x; best = i; }
+                }
+                if (best >= 0) { var m = ds[best]; m.co |= 2; ds[best] = m; }
+            }
+            var bang = new CongTran.Bang { dong = ds.ToArray() };
+            ThanhTichRpc(bang, thang, new FixedString128Bytes(CatChuoi(lyDo, 120)));
+
+            foreach (var (t, xp0, win) in xpCua)
+            {
+                int xp = xp0;
                 string phat = "";
                 if (boTranTruoc.TryGetValue(t.ten, out int bt) && bt > 0)
                 {
@@ -315,8 +386,36 @@ namespace PhaoHam
                 if (t.dongDoi > 0) ct += $" · Bắn đồng đội −{t.dongDoi:N0}";
                 ct += phat;
                 Debug.Log($"[PH] thưởng {t.ten}: {ct} → +{xp} XP");
-                ThuongRpc(win, lyDo, Mathf.RoundToInt(t.satThuong), t.ha, xp, new FixedString512Bytes(ct), RpcTarget.Single(t.chu, RpcTargetUse.Temp));
+                ThuongRpc(win, lyDo, Mathf.RoundToInt(t.satThuong), t.ha, xp, new FixedString512Bytes(CatChuoi(ct, 160)), RpcTarget.Single(t.chu, RpcTargetUse.Temp));
             }
+
+            if (TuThu.XongTran(cheDo.Value, thang, lyDo, gioTran, bang.dong)) thoatLuc = Time.realtimeSinceStartup + 1.618f;
+        }
+
+        /// <summary>Cắt chuỗi cho vừa FixedString (UTF-8 tiếng Việt tới 3 byte/ký tự): giới hạn theo SỐ BYTE.</summary>
+        static string CatChuoi(string s, int toiDaByte)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            var enc = System.Text.Encoding.UTF8;
+            if (enc.GetByteCount(s) <= toiDaByte) return s;
+            int n = s.Length;
+            while (n > 0 && enc.GetByteCount(s.Substring(0, n)) > toiDaByte - 3) n--;
+            if (n > 0 && char.IsHighSurrogate(s[n - 1])) n--;
+            return s.Substring(0, n) + "…";
+        }
+
+        static Vector3 ViTriHoiSinh(byte doi, int slot)
+        {
+            // chọn ô xuất phát xa địch nhất trong 3 ô của đội
+            Vector3 tot = ViTriXuatPhat(doi, slot); float xa = -1;
+            for (int i = 0; i < 3; i++)
+            {
+                var p = ViTriXuatPhat(doi, i); float gan = float.MaxValue;
+                foreach (var o in ShipNet.TatCa)
+                    if (o.doi.Value != doi && !o.chim.Value) gan = Mathf.Min(gan, (o.transform.position - p).sqrMagnitude);
+                if (gan > xa) { xa = gan; tot = p; }
+            }
+            return tot;
         }
 
         void CapNhatDiem(ShipNet s, ThongKe t)
@@ -359,6 +458,7 @@ namespace PhaoHam
                 if (ai.doi.Value != nanNhan.doi.Value) t.ha++; else t.haDongDoi++;
                 CapNhatDiem(ai, t);
             }
+            if (tk.TryGetValue(nanNhan, out var tn)) tn.chim++;
             if (daBanVao.TryGetValue(nanNhan, out var ds))
             {
                 foreach (var h in ds)
@@ -368,7 +468,12 @@ namespace PhaoHam
             if (cheDo.Value == 1 && trangThai.Value == 1)
             {
                 if (nanNhan.doi.Value == 0) diemDo.Value += LuatChoi.DiemHaTau; else diemXanh.Value += LuatChoi.DiemHaTau;
-                if (nanNhan.hoiSinhConLai.Value > 0) choHoiSinh.Add((nanNhan, gioTran + LuatChoi.HoiSinhSau));
+                if (nanNhan.hoiSinhConLai.Value > 0 && !choHoiSinh.Exists(x => x.s == nanNhan))
+                {
+                    choHoiSinh.Add((nanNhan, gioTran + LuatChoi.HoiSinhSau));
+                    if (tn != null && tn.nguoi)
+                        SuKienRpc((byte)CongTran.SuKien.HoiSinhSau, new FixedString128Bytes($"Hồi sinh sau {LuatChoi.HoiSinhSau:F0} giây"), 2, RpcTarget.Single(tn.chu, RpcTargetUse.Temp));
+                }
             }
             string a = ai != null ? ai.ten.Value.ToString() : "Hỏa hoạn";
             Debug.Log($"[PH] CHÌM: {nanNhan.ten.Value} bởi {a}");
@@ -389,6 +494,17 @@ namespace PhaoHam
             GiaoDien.I?.KetQua(thang, lyDo.ToString(), satThuong, ha, xp);
             KhiCoChiTietThuong?.Invoke(chiTiet.ToString());
         }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        void SuKienRpc(byte loai, FixedString128Bytes tin, byte mucDo, RpcParams p = default)
+            => CongTran.NhanSuKien((CongTran.SuKien)loai, tin.ToString(), mucDo);
+
+        [Rpc(SendTo.ClientsAndHost)]
+        void ThanhTichRpc(CongTran.Bang bang, sbyte thang, FixedString128Bytes lyDo)
+            => CongTran.NhanKetQua(bang.dong, thang, lyDo.ToString());
+
+        [Rpc(SendTo.NotServer)]
+        void DonDanRpc() => QuanLyDan.I?.XoaHet();
 
         [Rpc(SendTo.SpecifiedInParams)]
         void ThongBaoRpc(FixedString128Bytes tin, RpcParams p = default) => GiaoDien.I?.ThongBao(tin.ToString());

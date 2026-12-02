@@ -67,7 +67,7 @@ namespace PhaoHam
         public const float HoiDuocTiLe = 0.382f, HoiToiDaTran = 0.382f; // 38% sát thương đạn thành "máu có thể hồi"; cả trận hồi tối đa 38% máu
 
         // ───── luật trận
-        public const float HoiSinhSau = 11;
+        public const float HoiSinhSau = 11, KhienHoiSinh = 2.618f;   // hồi sinh sau 11 s, được bảo vệ 2,6 s
         public const float PhanBanDongDoi = 0.1f;   // bắn đồng đội quá 10% máu của chính mình → từ đó sát thương phản lại bản thân
         public const float DiemThangVung = 1000, DiemMoiVung = 1.618f, DiemHaTau = 110;
 

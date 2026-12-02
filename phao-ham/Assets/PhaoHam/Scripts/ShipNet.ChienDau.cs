@@ -34,6 +34,8 @@ namespace PhaoHam
         float yawTruoc, gocNgamTruoc, xoayNgamTB;
         float laiKet; bool khoDanDaNo;
         ShipNet nguoiThung;
+        double khienDen;                  // vừa hồi sinh: miễn sát thương tới lúc này
+        float choHanhDong;                // chống spam RPC hành động (tối đa ~10 lần/s)
         public ShipNet NguoiDinhVi { get; private set; }
 
         double Gio => NetworkManager != null ? NetworkManager.ServerTime.Time : 0;
@@ -102,6 +104,8 @@ namespace PhaoHam
         void HanhDongRpc(byte h, RpcParams p = default)
         {
             if (p.Receive.SenderClientId != OwnerClientId || laBotNV.Value || tuLai || h > 3) return;
+            if (Time.unscaledTime < choHanhDong) return;            // chống spam: bỏ gói dồn dập
+            choHanhDong = Time.unscaledTime + 0.1f;
             ThucHien((HanhDong)h);
         }
 
@@ -157,6 +161,7 @@ namespace PhaoHam
             }
             san.Value = now + kn.hoi;
             het.Value = now + kn.keoDai;
+            TuThu.SoKyNang++;
         }
 
         /// <summary>Dập lửa, bịt thủng, sửa lái + máy. Trả về true nếu có gì để sửa.</summary>
@@ -275,6 +280,7 @@ namespace PhaoHam
                 if (th.nap > 0 || !th.trongCung || th.lech > SaiSoBan) continue;
                 if (loai == LoaiDan.Xich && soXich.Value == 0) break;
                 th.nap = S.napDan;
+                if (PhaoBiDaoChan(th.mieng.position)) continue;   // nòng chạm/bị đảo che: không cho bắn xuyên đảo
                 Vector3 dich0 = KepTam(th.mieng.position, vao.ngam);
                 Vector3 huong = dich0 - th.mieng.position; huong.y = 0;
                 float kc = huong.magnitude; huong.Normalize();
@@ -289,6 +295,7 @@ namespace PhaoHam
                     Vector3 h = dich - goc; h.y = 0; h.Normalize();
                     Vector3 v = (h * Mathf.Cos(ang * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(ang * Mathf.Deg2Rad)) * S.vDan;
                     uint id = QuanLyDan.I.TaoDanMayChu(this, goc, v, loai);
+                    TuThu.SoPhat++;
                     BanRpc(id, (byte)i, goc, v, (byte)loai);
                 }
                 if (loai == LoaiDan.Xich) soXich.Value--;
@@ -297,6 +304,14 @@ namespace PhaoHam
             }
             if (daBan) tanHT = Mathf.Min(LuatChoi.TanMax, tanHT + LuatChoi.TanGiat * (soLe ? 0.382f : 1));
             if (loai == LoaiDan.Xich && soXich.Value == 0) napXich.Value = false;
+        }
+
+        /// <summary>Đầu nòng nằm trong đảo, hoặc đường từ giữa tàu ra đầu nòng cắt qua đảo → pháo bị chắn.</summary>
+        bool PhaoBiDaoChan(Vector3 mieng)
+        {
+            if (Physics.CheckSphere(mieng, 0.618f, TheGioi.LopDao, QueryTriggerInteraction.Ignore)) return true;
+            Vector3 tam = transform.position; tam.y = mieng.y;
+            return Physics.Linecast(tam, mieng, TheGioi.LopDao, QueryTriggerInteraction.Ignore);
         }
 
         [Rpc(SendTo.ClientsAndHost)]
@@ -316,6 +331,13 @@ namespace PhaoHam
         public void NhanDan(DanMayChu d, Vector3 diem, Vector3 phapTuyen)
         {
             if (chim.Value) return;
+            TuThu.SoTrung++;
+            if (Gio < khienDen)
+            {
+                // vừa hồi sinh: được bảo vệ ngắn, đạn chỉ nảy
+                TrungRpc(d.id, diem, (byte)KieuTrung.KhongXuyen, 0, d.chu != null ? d.chu.NetworkObjectId : 0);
+                return;
+            }
             Vector3 cucBo = transform.InverseTransformPoint(diem);
             Vector3 nCucBo = transform.InverseTransformDirection(phapTuyen);
             bool muiDuoi = Mathf.Abs(cucBo.z) > S.L * 0.32f;
@@ -350,6 +372,7 @@ namespace PhaoHam
                 if (!chay.Value && Random.value < d.chay) { chay.Value = true; thoiGianChay = LuatChoi.ChayGiay; nguoiDot = d.chu; }
             }
             if (KN(MaKyNang.GiapTam)) dmg *= LuatChoi.GiapTamHeSo;
+            if (k == KieuTrung.NayDan || k == KieuTrung.KhongXuyen) TuThu.SoNayXuyen++;
 
             // ── hư hại bộ phận
             if (dmg > 0)
@@ -361,7 +384,7 @@ namespace PhaoHam
                 { DatHong(BoPhan.Thung); conThung = LuatChoi.ThungGiay; nguoiThung = d.chu; }
                 if (k == KieuTrung.Xuyen && !muiDuoi && cucBo.y < S.fb * 0.5f && !khoDanDaNo && Random.value < LuatChoi.KhoDanTiLe)
                 {
-                    khoDanDaNo = true; DatHong(BoPhan.KhoDan);                      // kho đạn nổ: hiếm nhưng rất đau
+                    khoDanDaNo = true; DatHong(BoPhan.KhoDan); TuThu.SoKhoDan++;                      // kho đạn nổ: hiếm nhưng rất đau
                     dmg += S.hp * LuatChoi.KhoDanNo;
                     if (!chay.Value) { chay.Value = true; thoiGianChay = LuatChoi.ChayGiay; nguoiDot = d.chu; }
                 }
@@ -437,6 +460,9 @@ namespace PhaoHam
             khoDanDaNo = false; thoiGianChay = 0; yawTruoc = q.eulerAngles.y;
             vao = new DauVao { ga = 0, ngam = pos + q * Vector3.forward * S.tamBan * 0.618f, dan = danNV.Value };
             if (hoiSinhConLai.Value > 0) hoiSinhConLai.Value--;
+            khienDen = Gio + LuatChoi.KhienHoiSinh;
+            dinhViDen.Value = 0; NguoiDinhVi = null; napXich.Value = false;
+            foreach (var th in thaps) th.nap = 0;
             if (than != null) than.enabled = true;
             chim.Value = false;
         }
@@ -454,7 +480,7 @@ namespace PhaoHam
             if (!IsServer) return;
             laBotNV.Value = true; tuLai = true;
             nao ??= new NaoBot(this);
-            vao.ban = false; vao.suaChua = false;
+            vao.ban = false; vao.suaChua = false; vao.laiTho = 0; vao.lai = 0;
         }
     }
 }

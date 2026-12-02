@@ -4,14 +4,17 @@ namespace PhaoHam
 {
     /// <summary>Bộ não bot (máy chủ): chọn mục tiêu theo ưu tiên (gần, yếu máu, thủng được giáp, đang lộ mạn, bị định vị),
     /// giữ cự ly 0,618 tầm và đặt chéo góc giáp, né đạn bằng đổi số máy khi thấy đạn sắp rơi gần, ngắm đón đầu có sai số,
-    /// chọn đạn theo giáp, dùng kỹ năng + đạn xích, sửa chữa, chiếm vùng (chế độ 3 vùng).</summary>
+    /// chọn đạn theo giáp, dùng kỹ năng + đạn xích, sửa chữa, chiếm vùng (chế độ 3 vùng).
+    /// Vòng 2: giữ đội hình (không lạc xa đồng đội), rút lui khi yếu máu, gỡ kẹt đảo, không bắn khi đồng đội ở gần điểm rơi,
+    /// bẻ lái analog tỉ lệ theo góc lệch (mượt, không lắc).</summary>
     public class NaoBot
     {
         const float Nhip = 0.26f;
         readonly ShipNet s;
         readonly float saiSo, lechHuong;
         ShipNet muc;
-        float doiMuc, conNe, doiTocDinhKy, nghiKyNang;
+        float doiMuc, conNe, doiTocDinhKy, nghiKyNang, giayKet, conGo;
+        int huongGo = 1;
         sbyte gaNe = 4, gaThuong = 4;
 
         public NaoBot(ShipNet s)
@@ -69,6 +72,10 @@ namespace PhaoHam
                 else if (kc < cuLy * 0.786f) huongMuon = goc + 180 - 32 * lechHuong;      // lùi ra
                 else huongMuon = goc + chech * lechHuong;                                 // giữ cự ly, quay mạn bắn
 
+                // rút lui khi yếu máu và địch đã trong tầm: chạy chéo ra xa, vẫn giữ mạn chéo để đạn nảy
+                if (s.TiLeMau < 0.382f && kc < muc.S.tamBan * 1.1f && ConDongDoiSong())
+                    huongMuon = goc + 180 - 42 * lechHuong;
+
                 // chiếm vùng khi cần (mục tiêu ở xa)
                 if (td != null && kc > S.tamBan)
                 {
@@ -88,7 +95,7 @@ namespace PhaoHam
                 dich += Random.insideUnitSphere * (muc.S.B * 2.6f * saiSo);
                 dich.y = muc.S.fb * 0.5f;
                 v.ngam = dich;
-                v.ban = kc < S.tamBan * 1.02f;
+                v.ban = kc < S.tamBan * 1.02f && !DongDoiGanDiemRoi(dich, muc);
                 // đạn: xuyên giáp nếu thủng được mạn, không thì nổ mảnh
                 float xuyenTaiCho = S.xuyenAP * Mathf.Lerp(1f, 0.618f, kc / S.tamBan);
                 bool thung = xuyenTaiCho > muc.S.giapMan * 1.2f && xuyenTaiCho < muc.S.giapMan * 4.236f * 0.8f;
@@ -117,6 +124,17 @@ namespace PhaoHam
 
             DungKyNang(nguy, kc);
 
+            // giữ đội hình: lạc quá xa đồng đội gần nhất (>φ×tầm) thì nhập lại, trừ khi đang đánh tầm gần
+            if (muc == null || kc > S.tamBan)
+            {
+                Vector3? ban = DongDoiGanNhat(p, out float kcBan);
+                if (ban.HasValue && kcBan > S.tamBan * Phi.V)
+                {
+                    Vector3 toiBan = ban.Value - p;
+                    huongMuon = Mathf.Atan2(toiBan.x, toiBan.z) * Mathf.Rad2Deg + 16 * lechHuong;
+                }
+            }
+
             // né đảo và biên bản đồ
             Vector3 f = s.transform.forward;
             float nhin = Mathf.Max(S.L * 2.6f, Mathf.Abs(s.tocDoNV.Value) * 6.8f);
@@ -130,8 +148,28 @@ namespace PhaoHam
             float bien = BangTau.NuaBanDo - 168;
             if (Mathf.Abs(p.x) > bien || Mathf.Abs(p.z) > bien) huongMuon = Mathf.Atan2(-p.x, -p.z) * Mathf.Rad2Deg;
 
+            // gỡ kẹt: đặt máy chạy tới mà tàu gần như đứng yên quá 2,6 s → lùi + bẻ lái ngược 2,6 s
+            if (conGo > 0)
+            {
+                conGo -= Nhip;
+                v.ga = -1; v.ban = v.ban && muc != null;
+                huongMuon = s.transform.eulerAngles.y + 90 * huongGo;
+            }
+            else if (v.ga >= 2 && Mathf.Abs(s.tocDoNV.Value) < S.tocDo * 0.09f)
+            {
+                if ((giayKet += Nhip) > 4.236f)
+                {
+                    giayKet = 0; conGo = 2.618f; huongGo = -huongGo;
+                    TuThu.SoKetDao++;
+                }
+            }
+            else giayKet = 0;
+
             float sai = Mathf.DeltaAngle(s.transform.eulerAngles.y, huongMuon);
             v.lai = (sbyte)(Mathf.Abs(sai) < 4 ? 0 : sai > 0 ? 1 : -1);
+            if (conGo > 0) v.lai = (sbyte)(-huongGo);   // lùi: lái ngược chiều để đuôi quay ra
+            else v.laiTho = (sbyte)Mathf.Clamp(Mathf.RoundToInt(sai * 2.618f), -100, 100);   // analog: lệch 38° trở lên thì hết lái
+            if (v.laiTho == 0 && v.lai != 0) v.laiTho = (sbyte)(v.lai * 100);
             bool hongNang = s.Hong(BoPhan.BanhLai) || s.Hong(BoPhan.May);
             v.suaChua = hongNang || ((s.chay.Value || s.Hong(BoPhan.Thung)) && s.hp.Value < s.S.hp * 0.786f);
             return v;
@@ -158,6 +196,44 @@ namespace PhaoHam
             Vector3 toi = TranDau.ViTriVung(chon) - p;
             if (toi.magnitude < TranDau.BanKinhVung * 0.5f) return s.transform.eulerAngles.y + 26 * lechHuong;   // lượn trong vùng
             return Mathf.Atan2(toi.x, toi.z) * Mathf.Rad2Deg;
+        }
+
+        bool ConDongDoiSong()
+        {
+            foreach (var o in ShipNet.TatCa) if (o != s && o.doi.Value == s.doi.Value && !o.chim.Value) return true;
+            return false;
+        }
+
+        Vector3? DongDoiGanNhat(Vector3 p, out float kc)
+        {
+            kc = float.MaxValue; Vector3? tot = null;
+            foreach (var o in ShipNet.TatCa)
+            {
+                if (o == s || o.doi.Value != s.doi.Value || o.chim.Value) continue;
+                float d = (o.transform.position - p).magnitude;
+                if (d < kc) { kc = d; tot = o.transform.position; }
+            }
+            return tot;
+        }
+
+        /// <summary>Không bắn nếu có đồng đội trong vòng tản quanh điểm rơi (hoặc sát mạn mình theo hướng bắn).</summary>
+        bool DongDoiGanDiemRoi(Vector3 dich, ShipNet mucTieu)
+        {
+            Vector3 p = s.transform.position;
+            float r = s.BanKinhTan(p, dich) * Phi.V;
+            Vector3 huong = dich - p; huong.y = 0; float dai = huong.magnitude;
+            if (dai < 1) return false;
+            huong /= dai;
+            foreach (var o in ShipNet.TatCa)
+            {
+                if (o == s || o == mucTieu || o.doi.Value != s.doi.Value || o.chim.Value) continue;
+                Vector3 q = o.transform.position; q.y = 0; Vector3 d = dich; d.y = 0;
+                if ((q - d).magnitude < r + o.S.L * 0.618f) return true;
+                Vector3 tu = q - new Vector3(p.x, 0, p.z);
+                float doc = Vector3.Dot(tu, huong);
+                if (doc > 0 && doc < 110 && (tu - huong * doc).magnitude < o.S.L * 0.5f) return true;   // đồng đội chắn ngay trước nòng
+            }
+            return false;
         }
 
         bool San(int k) => s.HoiConLai(k) <= 0 && !s.DangHieuLuc(k);
