@@ -1067,7 +1067,7 @@ namespace PhaoHam
                     chuoiHa = Time.time - lanHaCuoi < 16 ? chuoiHa + 1 : 1; lanHaCuoi = Time.time;
                     HienHa(chuoiHa > 1 ? $"HẠ LIÊN TIẾP ×{chuoiHa}  ·  {nanNhan}" : $"ĐÃ HẠ  ·  {nanNhan}", new Color(0.45f, 0.08f, 0.06f, 0.9f));
                     AmThanh.PhatGiaoDien("ha", 0.8f);
-                    NhacNen.TangCuongDo(0.618f); NhacNen.I?.Ho(1);
+                    NhacNen.TangCuongDo(0.618f);
                 }
                 else if (nanNhan == ten) HienHa("TÀU BẠN ĐÃ CHÌM", new Color(0.12f, 0.16f, 0.22f, 0.92f));
             }
@@ -1135,7 +1135,6 @@ namespace PhaoHam
             Mo(cgKetQua, true, 0.424f, null, true);
             cgKetQua.transform.SetAsLastSibling(); cgMan.transform.SetAsLastSibling();
             AmThanh.PhatGiaoDien(thang ? "ha" : "luot", 0.8f);
-            if (thang) NhacNen.I?.Ho(1);
             DieuKhien.KhoaChuot(false);
         }
 

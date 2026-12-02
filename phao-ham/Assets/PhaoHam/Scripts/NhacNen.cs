@@ -8,7 +8,7 @@ namespace PhaoHam
     /// · Trận: 4/4 nhịp 132, Rê thứ — 2 lớp chạy khớp nhịp: NỀN (đệm, bass, ostinato) luôn có; MẠNH (trống trận, kèn đồng)
     ///   to dần theo CƯỜNG ĐỘ giao tranh (địch gần, đạn bay qua, trúng/bị trúng, hạ tàu) rồi lắng xuống.
     /// Chuyển mượt 1,618 s (công suất bằng nhau); mở cài đặt thì nhạc nhỏ xuống 38,2%.
-    /// Môi trường: gió trên buồm + nước rẽ thân tàu to theo tốc độ, gỗ kẽo kẹt, chuông máy khi đổi số, thủy thủ hô khi khai hỏa.</summary>
+    /// Môi trường: gió trên buồm + nước rẽ thân tàu to theo tốc độ, gỗ kẽo kẹt, chuông máy khi đổi số.</summary>
     public class NhacNen : MonoBehaviour
     {
         public static NhacNen I;
@@ -17,7 +17,7 @@ namespace PhaoHam
         AudioSource nhacCang, tranNen, tranManh, gio, nuocThan, bien;
         Task<float[]> soanCang; Task<float[][]> soanTran;
         bool trongTran, daChayTran;
-        float xf, giam = 1, giamHT = 1, nhipGo = 6.8f, timBien, hetHo;
+        float xf, giam = 1, giamHT = 1, nhipGo = 6.8f, timBien;
         static float cuongDo, cuongDoMuot;
         sbyte gaTruoc = -9; ShipNet toiTruoc;
         readonly bool[] sanTruoc = new bool[16];
@@ -53,16 +53,6 @@ namespace PhaoHam
         /// <summary>Đẩy cường độ giao tranh lên (0…1). Gọi từ HUD/âm thanh: trúng đích +0,262, bị trúng +0,382, hạ tàu +0,618…</summary>
         public static void TangCuongDo(float x) => cuongDo = Mathf.Min(1, cuongDo + x);
         public static float CuongDo => cuongDoMuot;
-
-        /// <summary>Thủy thủ hô (hạ tàu, khai hỏa…). Có nghỉ 2,618 s để không ồn.</summary>
-        public void Ho(int kieu = -1)
-        {
-            var toi = ShipNet.CuaToi;
-            if (toi == null || Time.unscaledTime < hetHo) return;
-            hetHo = Time.unscaledTime + 2.618f;
-            int k = kieu >= 0 ? kieu : Random.Range(0, 3);
-            AmThanh.Phat(k == 0 ? "ho1" : k == 1 ? "ho2" : "ho3", toi.transform.position + Vector3.up * toi.S.fb * 2, 0.618f);
-        }
 
         void Update()
         {
@@ -129,7 +119,7 @@ namespace PhaoHam
                 if (gaTruoc != -9 && dk.ga != gaTruoc) AmThanh.PhatGiaoDien("chuong", 0.42f);
                 gaTruoc = dk.ga;
             }
-            // khai hỏa: một khẩu vừa từ sẵn sàng nhảy về nạp → đôi khi thủy thủ hô
+            // khai hỏa: một khẩu vừa từ sẵn sàng nhảy về nạp → nhạc trận mạnh lên
             bool ban = false;
             for (int i = 0; i < toi.thaps.Count && i < sanTruoc.Length; i++)
             {
@@ -137,7 +127,7 @@ namespace PhaoHam
                 if (sanTruoc[i] && th.nap > toi.S.napDan * 0.9f) ban = true;
                 sanTruoc[i] = th.nap <= 0;
             }
-            if (ban) { TangCuongDo(0.1f); if (Random.value < 0.382f) Ho(); }
+            if (ban) TangCuongDo(0.1f);
         }
 
         static void DatAm(AudioSource a, float v)

@@ -16,7 +16,6 @@ hay nhạc của bên thứ ba nào → không phát sinh nghĩa vụ giấy ph�
 | Đạn bay vèo qua (`veo`) | `Scripts/AmThanh.cs` | nhiễu thông dải trượt 1800→600 Hz + rít nhẹ; nguồn bám viên đạn nên Doppler là thật |
 | Nước rẽ thân tàu (`songthan`, lặp 6,8 s) | `Scripts/AmThanh.cs` | nhiễu thông dải 380–800 Hz dao động + bọt; to theo tốc độ tàu |
 | Chuông máy (`chuong`) | `Scripts/AmThanh.cs` | hai tiếng chuông họa âm 1 · 2,76 · 5,4 (Đô 6) khi đổi số |
-| Thủy thủ hô (`ho1`–`ho3`) | `Scripts/AmThanh.cs` | tổng hợp formant (nguồn răng cưa + 3 bộ lọc cộng hưởng nguyên âm ô / a→ê / a), 3 giọng lệch nhau — **không dùng giọng người thật** |
 | Giao diện (`bam`, `luot`, `trungdich`, `ha`, `canhbao`) | `Scripts/AmThanh.cs` | sine/nhiễu ngắn; `ha` = hợp âm chuông Rê trưởng |
 | Nhạc cảng | `Scripts/NhacNen.cs` | sáng tác gốc: hò biển 6/8, Rê dorian — đàn hạc Karplus–Strong, sáo, đệm hợp âm, trống bodhrán |
 | Nhạc trận | `Scripts/NhacNen.cs` | sáng tác gốc: 4/4 nhịp 132, Rê thứ — 2 lớp khớp nhịp: NỀN (đệm, bass dồn, ostinato gảy) + MẠNH (trống trận, kèn đồng) to theo cường độ giao tranh |

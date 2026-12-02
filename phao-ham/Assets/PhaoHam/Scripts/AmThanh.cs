@@ -17,7 +17,7 @@ namespace PhaoHam
         public static float AmLuong = 0.854f;          // âm lượng hiệu ứng (CaiDat.AmHieuUng)
 
         public static readonly string[] TatCaTen = { "ban", "nuoc", "trung", "nay", "no", "song", "gio", "go", "bam", "luot", "trungdich", "ha", "canhbao",
-                                                             "veo", "songthan", "chuong", "ho1", "ho2", "ho3" };
+                                                             "veo", "songthan", "chuong" };
         static bool daChuanBi;
 
         /// <summary>Tổng hợp mọi âm trên luồng phụ (gọi 1 lần khi khởi động).</summary>
@@ -83,9 +83,6 @@ namespace PhaoHam
                 case "veo": return ChuanHoa(Veo(r), 0.8f);
                 case "songthan": return ChuanHoa(SongThan(r), 0.75f, true);
                 case "chuong": return ChuanHoa(Chuong(), 0.6f);
-                case "ho1": return ChuanHoa(Ho(r, 0), 0.7f);
-                case "ho2": return ChuanHoa(Ho(r, 1), 0.7f);
-                case "ho3": return ChuanHoa(Ho(r, 2), 0.7f);
                 default: return null;
             }
         }
@@ -369,38 +366,6 @@ namespace PhaoHam
                          * Mathf.Exp(-u * 3.2f) * Mathf.Min(1, u * 800);
                 }
                 d[i] = v;
-            }
-            return d;
-        }
-
-        // thủy thủ hô (tổng hợp formant, không phải giọng thật): 3 giọng lệch cao độ & thời điểm → tiếng cả đội
-        // kieu 0: “Hô!” (ô) · 1: “Hây!” (a→ê) · 2: “Bắn!” (a, cụt)
-        static float[] Ho(System.Random r, int kieu)
-        {
-            int n = (int)(0.62f * SR); var d = new float[n];
-            float[] f0 = { 196, 165, 220 };
-            for (int g = 0; g < 3; g++)
-            {
-                int i0 = (int)((float)r.NextDouble() * 0.042f * SR);
-                float goc = f0[g] * (0.94f + (float)r.NextDouble() * 0.12f), ph = 0;
-                Svf a = new(), b = new(), c = new();
-                float dai = kieu == 2 ? 0.3f : 0.46f;
-                for (int i = 0; i + i0 < n && i < dai * SR; i++)
-                {
-                    float t = i / (float)SR, k = t / dai;
-                    // cao độ: vút lên rồi rơi (tiếng hô), rung giọng nhẹ
-                    float f = goc * (1 + 0.26f * Mathf.Sin(Mathf.PI * Mathf.Min(k * 1.6f, 1)) - 0.16f * k) * (1 + 0.012f * Mathf.Sin(2 * Mathf.PI * 6.8f * t));
-                    ph += f / SR; if (ph >= 1) ph -= 1;
-                    float xung = (1 - 2 * ph) * 0.6f + Nh(r) * 0.05f;          // nguồn thanh quản (răng cưa) + hơi
-                    float f1, f2, f3;
-                    if (kieu == 0) { f1 = 470; f2 = 820; f3 = 2550; }
-                    else if (kieu == 1) { f1 = Mathf.Lerp(780, 480, k); f2 = Mathf.Lerp(1250, 2050, k); f3 = 2600; }
-                    else { f1 = 760; f2 = 1220; f3 = 2500; }
-                    float v = a.Bp(xung, F(f1), 0.16f) + b.Bp(xung, F(f2), 0.16f) * 0.62f + c.Bp(xung, F(f3), 0.12f) * 0.26f;
-                    float env = Mathf.Min(1, t * 26) * (kieu == 2 ? Mathf.Exp(-t * 6) : Mathf.Min(1, (1 - k) * 3.2f));
-                    float hoi = t < 0.05f ? Nh(r) * (1 - t / 0.05f) * 0.3f : 0;   // âm “h” đầu
-                    d[i0 + i] += (v + hoi) * env;
-                }
             }
             return d;
         }
