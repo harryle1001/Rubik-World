@@ -38,6 +38,7 @@ import { createLiving } from './island/living.js';
 import { createSkyshow } from './island/skyshow.js';
 import { createDive } from './island/dive.js';
 import { createPerf } from './island/perf.js';
+import { createSmooth } from './island/smooth.js';
 import { createFeel } from './island/feel.js';
 import { createPhoto } from './island/photo.js';
 import { createAutoQ, SK } from './island/autoq.js';
@@ -92,6 +93,7 @@ const post = createPost(renderer, scene, camera);
 const terrain = createTerrain(scene);
 terrain.state.camera = camera;   // cây/đá chỉ dựng trong hình nón nhìn (terrain.js)
 const ctx = { scene, camera, renderer, terrain, colliders: terrain.colliders, loading };
+const smooth = createSmooth(ctx); // ctx.idle / ctx.yieldFrame / ctx.slice: chia việc nặng qua nhiều khung (smooth.js)
 // Nút hành động dùng chung (E hoặc nút giữa màn hình): mỗi khung hình các phần gọi ctx.offer(nhãn, hàm, độ ưu tiên)
 {
   // 2 đối tượng dùng luân phiên (không cấp phát mỗi khung: mỗi phần gọi offer mỗi khung)
@@ -293,6 +295,7 @@ renderer.setAnimationLoop(() => {
   if (!worldMap.open && !loading.veil) post.render(); // bản đồ / màn che lúc vào game phủ kín → không vẽ 3D (dồn CPU cho nạp nhân vật, dựng thị trấn)
   worldMap.update();
   quality(dt);
+  smooth.update();
   stats.frame();
 });
 
