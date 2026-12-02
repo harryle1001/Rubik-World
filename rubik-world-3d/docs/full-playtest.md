@@ -35,6 +35,15 @@ Ghi chú kịch bản: khách bị Gói Phụ huynh khoá Học viện/tàu/26 m
 | 18 | 🟡 | Đại sảnh: lễ chọn nhà của NPC bắn toast mỗi 5 s, đè lời nhắc | 1 lần/34 s | `academy/life.js` |
 | 19 | 🟡 | Bấm 🎈 khi chưa đứng vững: im lặng | báo lý do | `vehicles.js` |
 | 20 | 🟡 console | Lỗi `reading 'isReady'` lúc tải (three `compileAsync` gặp vật liệu bị huỷ) | tự chờ biên dịch, bỏ vật liệu không còn chương trình | `ocean.js` |
+| 21 | 🔴 kẹt | **Hải đăng (máy tính)**: kẹt ở bậc 31 — dầm gác tầng 1 (+x −z) kéo dài tới tường nằm ngay trên mặt bậc | dầm phía đó dừng ở mép cầu thang | `lighthouse/build.js` |
+| 22 | 🔴 kẹt | **Hải đăng**: 2 thùng gỗ giữa bến 3 m không lan can (lối còn ~1,4 m) → né thùng rơi xuống đá | thùng sát mép, nhỏ lại | `lighthouse/build.js` |
+| 23 | 🔴 kẹt | **Tàu Pha Lê**: đứng chờ ở sân ga mà tàu đỗ ở ga kia → không bao giờ về (chỉ gọi tàu khi người chơi xa cả 2 ga) | tàu đỗ ngoài tầm mắt (> 377 m) thì về ga gần người chơi | `train/index.js` |
+| 24 | 🔴 kẹt | **Rừng Thiên Định**: đá bước cuối (0,34 m) → chân khe dốc 0,9 m dốc 1,3 (> 48°) bị luật dốc chặn → không lên được, rơi lạch | phiến đá phẳng 0,9 m ở chân dốc | `zone-destiny.js` |
+| 25 | 🔴 kẹt | Rừng Thiên Định: cửa đông Ngã ba Mặt Trời bị tán bụi rào (lưới va chạm quét bụi ~2 m) bít gần kín | bụi chặn bằng vòng r 1,05 (vẫn kín tường), tán bụi `noCollide` | `zone-destiny.js` |
+| 26 | 🔴 kẹt | Rừng Thiên Định: **chân chống chéo cầu khỉ đâm xuyên mặt cầu 0,8 m** giữa lối đi; cầu rộng ±0,55 m (lệch 0,12 m là vướng); cuối cầu thấp hơn nền hang 0,3 m (gờ chặn) | hạ chân chống, cầu rộng ±0,8 m, mặt cầu dâng 0,22 m về đầu tây | `zone-destiny.js` |
+| 27 | 🟠 trẻ em | Rừng Thiên Định: đá bước 1,64 m đặt chéo → góc hở, lệch 0,7 m là rơi lạch; cây/đá tự nhiên chắn lối đom đóm từ bia khắc | đá 2,5 × 2,5 m; dọn vật tự nhiên 2,4 m quanh lối đom đóm | `zone-destiny.js` |
+
+**Sửa kịch bản bot (không phải lỗi game):** academy đi theo hành lang vòng quanh giếng cầu thang xoay (trước: đi thẳng qua lỗ giếng) · thoại cốt truyện / thẻ NPC (ông Bảy) tự mở giữa đường → bấm Tiếp/✕ · class tới đúng trước cửa lớp (điểm cũ sau cánh cửa, ngoài vùng nút 3,4 m) + mở khoá Gói Phụ huynh khi chạy riêng · house tự tính câu đố toán ở cửa phòng nhà (trước đoán bừa 25 %) · destiny đi dọc tim hàng đá, qua trung điểm giữa 2 đèn đá, lạc sương thì đi lại từ đèn đầu · 📷 xoay camera về con vật · menu ☰ mở lại nếu đoạn dẫn chuyện đóng menu · quán tính khi nhả phím: ngưỡng tới nơi ≥ 2 m.
 
 Kiểm lại không hỏng chỗ khác: `tools/collide-test.mjs` **40/40** (không xuyên vật) sau các sửa va chạm.
 

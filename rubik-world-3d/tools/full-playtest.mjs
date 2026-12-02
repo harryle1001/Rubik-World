@@ -67,7 +67,7 @@ async function joyTo(dx, dy) {   // giữ joystick, đặt núm lệch (dx,dy) p
 async function joyUp() { if (joyOn) { await touch('touchEnd', []); joyOn = false; } }
 // đi bộ tới (tx,tz) như người chơi: máy tính giữ W + xoay camera về hướng đích; điện thoại kéo joystick theo hướng đích (giữ nguyên camera)
 async function walkTo(tx, tz, { sec = 30, run = false, near = 2.5, label = '' } = {}) {
-  const t0 = Date.now(); let p = await P(), best = Infinity, lastBest = Date.now(), stuck = false, detours = 0, detourUntil = 0, side = 1;
+  const t0 = Date.now(), trace = []; let p = await P(), best = Infinity, lastBest = Date.now(), stuck = false, detours = 0, detourUntil = 0, side = 1;
   if (!TOUCH) { await page.keyboard.down('KeyW'); if (run) await page.keyboard.down('ShiftLeft'); }
   try {
     while (Date.now() - t0 < sec * 1000) {
@@ -77,7 +77,7 @@ async function walkTo(tx, tz, { sec = 30, run = false, near = 2.5, label = '' } 
         await clearUi(20); lastBest = Date.now();
         if ((await P()).frozen) { const x = await ev(() => { const b = [...document.querySelectorAll('button')].find(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && (/^(✕|×|✖)$/.test(e.textContent.trim()) || e.getAttribute('aria-label') === 'Đóng')); if (!b) return null; if (!b.id) b.id = '__px' + Math.random().toString(36).slice(2, 7); return '#' + b.id; }); if (x) await tap(x, { must: false }); await T(600); }   /* thẻ NPC (ông Bảy…) tự mở khi tới gần → đọc rồi bấm ✕ */
         if (!TOUCH) { await page.keyboard.down('KeyW'); if (run) await page.keyboard.down('ShiftLeft'); } continue; }
-      let dx = tx - p.x, dz = tz - p.z; const d = Math.hypot(dx, dz);
+      let dx = tx - p.x, dz = tz - p.z; const d = Math.hypot(dx, dz); trace.push(`${p.x.toFixed(1)},${p.z.toFixed(1)}`); if (trace.length > 16) trace.shift();
       if (d < near) break;
       if (d < best - 0.5) { best = d; lastBest = Date.now(); detourUntil = 0; } else if (Date.now() - lastBest > 2500 && !detourUntil) { if (++detours > 5) { stuck = true; break; } detourUntil = Date.now() + 1600; side = -side; }
       if (detourUntil && Date.now() > detourUntil) { detourUntil = 0; lastBest = Date.now(); }
@@ -88,7 +88,7 @@ async function walkTo(tx, tz, { sec = 30, run = false, near = 2.5, label = '' } 
     }
   } finally { if (TOUCH) await joyUp(); else { await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft'); } }
   p = await P(); const d = Math.hypot(tx - p.x, tz - p.z);
-  return { ok: d < Math.max(near * 2, 2), d: +d.toFixed(1), stuck, secs: +((Date.now() - t0) / 1000).toFixed(1), fz: p.frozen || undefined, at: [p.x, p.z].map(v => +v.toFixed(1)) };
+  return { ok: d < Math.max(near * 2, 2), d: +d.toFixed(1), stuck, secs: +((Date.now() - t0) / 1000).toFixed(1), fz: p.frozen || undefined, at: [p.x, p.z].map(v => +v.toFixed(1)), tr: d < Math.max(near * 2, 2) ? undefined : trace.filter((v, i) => i % 3 === 0).join(' ') };
 }
 // dịch chuyển tới chỗ trống NGOÀI TRỜI gần (x,z) (giống 🏫/bản đồ): dò vòng xoắn, tránh hộp nhà, ô va chạm, nước
 async function goNear(x, z, yaw) {
