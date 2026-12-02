@@ -65,7 +65,7 @@ export function createPlayer(ctx) {
       if (L > R * 1.3) { const k = (L - R * 1.3) / L; jx += dx * k; jy += dy * k; dx -= dx * k; dy -= dy * k; joy.style.left = jx + 'px'; joy.style.top = jy + 'px'; }   // gốc trôi theo ngón
       const Lc = Math.min(Math.hypot(dx, dy), R); if (Lc > 0) { dx *= Lc / Math.hypot(dx, dy); dy *= Lc / Math.hypot(dx, dy); }
       knob.style.transform = `translate(${dx}px,${dy}px)`;
-      const m = Lc / R, g = m < DZ ? 0 : (m - DZ) / (1 - DZ), u = g * (0.4 + 0.6 * g) / (m || 1);   // vùng chết 12 % (ngón rung không đi), đường cong: dễ đi chậm, cuối vòng = chạy
+      const m = Lc / R, g = m < DZ ? 0 : (m - DZ) / (1 - DZ), u = g / (m || 1);   // vùng chết 12 % (ngón rung không đi), ngoài vùng chết tuyến tính (kéo 80 % ≈ 77 % tốc độ), cuối vòng = chạy
       input.x = dx / R * u; input.z = dy / R * u; input.raw = m; return; }
     const d = drags.get(e.pointerId); if (!d) return;
     const dy = -(e.clientX - d.x) * 0.006, dp = (e.clientY - d.y) * 0.004, ms = Math.max(8, e.timeStamp - d.t);

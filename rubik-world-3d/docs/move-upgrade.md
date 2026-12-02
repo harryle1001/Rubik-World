@@ -52,3 +52,10 @@ node tools/move-test.mjs /tmp/x --only=stairs,slope --dump        # gỡ lỗi
 ## Còn có thể làm
 - IK bàn chân (đặt bàn chân theo mặt bậc) — cần xương chân, để sau.
 - Bước chân ở tốc độ tối đa vẫn trượt nhẹ do clip bị giới hạn timeScale (đi 5,5 m/s nhanh hơn clip đi bộ tự nhiên).
+
+## Sau khi ghép vào nhánh chính (02/12)
+- Giải xung đột với up-char (`player.js`: nhìn theo hướng rẽ; `vrm-hero.js`: play() bọc `animCtl` giữ sách/đũa/mắt cười).
+- Joystick: bỏ đường cong, ngoài vùng chết tăng tuyến tính (kéo 80 % ≈ 77 % tốc độ như cũ).
+- `collide-test --mobile`: 39/40 (ca lều "tooClose" 0,33 m, không xuyên — lưới va chạm không đổi).
+- `full-playtest --size=port`: 25/29. Đỏ: `avatar`, `destiny`, `lighthouse` (đều đỏ cả trên nhánh chính trước khi ghép — đã chạy lại bản 8402bc2 để so),
+  `bike` (1,9 m/s < 2 m/s): vẫn đỏ khi trả toàn bộ code up-move về bản gốc → do thay đổi vật lý xe đạp của nhánh khác (`e2e7e66`), không phải up-move.
