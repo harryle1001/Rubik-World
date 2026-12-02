@@ -38,6 +38,7 @@ import { createLiving } from './island/living.js';
 import { createSkyshow } from './island/skyshow.js';
 import { createDive } from './island/dive.js';
 import { createPerf } from './island/perf.js';
+import { createSmooth } from './island/smooth.js';
 import { createFeel } from './island/feel.js';
 import { createPhoto } from './island/photo.js';
 import { createAutoQ, SK } from './island/autoq.js';
@@ -54,6 +55,10 @@ import { createLearn } from './island/learn.js';
 import { createStory } from './island/story/index.js';
 import { createLessons } from './island/lessons.js';
 import { createSchoolInterior } from './island/school-interior.js';
+import { createPockets } from './island/interiors/pockets.js';
+import { createShopInteriors } from './island/interiors/shops.js';
+import { createStationHall } from './island/interiors/station-hall.js';
+import { createAirportHall } from './island/interiors/airport.js';
 import { createSchoolYard } from './island/school-yard.js';
 import { createAcademy } from './island/academy/index.js';
 import { createSpellbook } from './island/spellbook.js';
@@ -62,6 +67,7 @@ import { createRegions } from './island/regions/index.js';
 import { createDestiny } from './island/zone-destiny.js';
 import { createSea } from './island/sea/index.js';
 import { createLighthouse } from './island/lighthouse/index.js';
+import { createArch } from './island/rooms/index.js';
 // mini game 3D: mỗi nhóm 1 dòng import register (xem mg/host.js)
 import { createVrmNpc } from './island/vrm/vrm-npc.js';
 import { createPlayerVrm } from './island/vrm/player-vrm.js';
@@ -72,6 +78,7 @@ import { register as registerSport } from './island/mg/sport/index.js';
 import { register as registerVisit } from './island/mg/visit/index.js';
 import { createWallet } from './island/economy/wallet.js';
 import { createHudBar } from './island/hud-bar.js';
+import { createEmotes } from './island/emotes.js';
 import { createBackpack } from './island/economy/backpack.js';
 import { createShop } from './island/economy/shop.js';
 import { createPickups } from './island/economy/pickups.js';
@@ -92,14 +99,15 @@ const post = createPost(renderer, scene, camera);
 const terrain = createTerrain(scene);
 terrain.state.camera = camera;   // cây/đá chỉ dựng trong hình nón nhìn (terrain.js)
 const ctx = { scene, camera, renderer, terrain, colliders: terrain.colliders, loading };
+const smooth = createSmooth(ctx); // ctx.idle / ctx.yieldFrame / ctx.slice: chia việc nặng qua nhiều khung (smooth.js)
 // Nút hành động dùng chung (E hoặc nút giữa màn hình): mỗi khung hình các phần gọi ctx.offer(nhãn, hàm, độ ưu tiên)
 {
   // 2 đối tượng dùng luân phiên (không cấp phát mỗi khung: mỗi phần gọi offer mỗi khung)
   const act = document.getElementById('bAct'), slots = [{}, {}]; let best = null, cur = null, si = 0;
   ctx.offer = (label, fn, pri = 0) => { if (!best || pri > best.pri) { best = best || slots[si]; best.label = label; best.fn = fn; best.pri = pri; } };
   ctx.flushOffer = () => { cur = best; best = null; si ^= 1; const h = !cur || ctx.player.frozen; if (act.hidden !== h) act.hidden = h; if (cur && act._l !== cur.label) { act._l = cur.label; const m = cur.label.match(/^\s*(<svg[\s\S]*?<\/svg>|\p{Extended_Pictographic}\uFE0F?)\s*/u); act.innerHTML = `<i>${m ? m[1] : '✋'}</i><span class="cap">${m ? cur.label.slice(m[0].length) : cur.label}</span>`; } };   // điện thoại: nút tròn nhỏ (biểu tượng) + chú thích nhỏ bên trái   // nhãn có thể chứa biểu tượng SVG
-  act.onclick = () => cur && cur.fn();
-  addEventListener('keydown', e => { if (e.code === 'KeyE' && cur && !ctx.player.frozen) cur.fn(); });
+  act.onclick = () => { if (!cur) return; ctx.onAct && ctx.onAct(cur.label); cur.fn(); };   // emotes.js: cử chỉ mở/gõ cửa, nhặt đồ
+  addEventListener('keydown', e => { if (e.code === 'KeyE' && cur && !ctx.player.frozen) { ctx.onAct && ctx.onAct(cur.label); cur.fn(); } });
 }
 // thông báo ngắn
 // đủ lâu cho học sinh lớp 1 đọc (≥ 5 s), luôn có biểu tượng; trên điện thoại "bấm E" → "chạm nút ✋"
@@ -169,6 +177,7 @@ const learn = createLearn(ctx); // ngân hàng câu hỏi chung + học thích �
 const quests = ctx.questsMod = createQuests(ctx); // bảng nhiệm vụ hằng ngày 📋: 3 khu · 3 câu đố · 5 pha lê → thưởng (quests.js)
 const teacherQuiz = createTeacherQuiz(ctx); // nói chuyện với 21 bạn & thầy cô, nhiệm vụ nhỏ, chủ trò mini game — bong bóng 3D (teacher-quiz.js, data/talk.js)
 const schoolInterior = ctx.schoolInterior = createSchoolInterior(ctx); // Toà học tập 3 tầng: vào qua cửa Văn phòng, lớp học/phòng chức năng, tiết học có thầy cô & bạn (school-interior.js)
+const pockets = createPockets(ctx), shopIn = createShopInteriors(ctx); createStationHall(ctx); createAirportHall(ctx); // nội thất vào được: tiệm thị trấn, nhà ga, sảnh sân bay (interiors/, docs/arch-school.md)
 const schoolYard = createSchoolYard(ctx); // sân trường: vườn rau học sinh trồng (tưới → thu hoạch ⭐), nhà xe đạp (school-yard.js)
 const lessons = ctx.lessons = createLessons(ctx); // thời khoá biểu 3D + tiết học ngay trong lớp + chip giờ học góc HUD (lessons.js)
 const story = createStory(ctx); // cốt truyện 8 chương "Khối Rubik Pha Lê": nhiệm vụ, dẫn đường, đoạn dẫn chuyện, sổ tay, cấp độ, kỹ năng (story/)
@@ -180,12 +189,14 @@ const vrmNpc = ctx.vrmNpc = createVrmNpc(ctx); ctx.playerVrm = createPlayerVrm(c
 const brooms = ctx.brooms = createBrooms(ctx); // 🧹 chổi bay cưỡi khắp đảo (nút 🧹 / phím J), giá chổi ở Sân Đại Sảnh Học viện
 const photo = createPhoto(ctx); // 📷 chế độ chụp ảnh: dừng thời gian, camera tự do, bộ lọc, lưu ảnh có khung logo (photo.js)
 const sea = ctx.sea = createSea(ctx); // thế giới đại dương: đội tàu thuyền theo tuyến, làng chài, ngư dân, lái thuyền buồm/ca nô, phà, cá heo/cá voi (sea/)
+const arch = ctx.arch = createArch(ctx); // nâng cấp kiến trúc biển – rừng – đền – vùng mới: nội thất vào được (phòng trong túi) + phần ngoài mới (rooms/)
 const feel = ctx.feel = createFeel(ctx); // juice: vệt gió, rung camera tiếp đất, đồng vàng bay vào ví HUD, màn chuyển, tên vùng điện ảnh (feel.js)
 const glider = createGlider(ctx); // Diều Lượn Rubik: rơi từ cao tự bung, cột khí nóng, 3·5·8 vòng, nút đỏ nhảy khỏi máy bay (glider.js)
 const silverBoard = ctx.silverBoard = createSilverBoard(ctx); // 🏄 Ván bạc bay (phím U) + đua ván (mg/sport/board-race.js)
 // 🪙 đồng vàng · 💎 kim cương hồng (ví HUD) · 🎒 cặp sách 4 ngăn (B/I) · 🛒 cửa hàng (quầy trước cổng trường, Phố Phép Thuật) · ✨ nhặt đồ (economy/)
 const wallet = createWallet(ctx), backpack = createBackpack(ctx), shop = createShop(ctx), pickups = ctx.pickups = createPickups(ctx);
 document.getElementById('bSchool').onclick = () => school.goSchool();
+const emotes = ctx.emotes = createEmotes(ctx); // 😊 vòng cử chỉ (G), ngồi ghế, cho thú ăn, tưới cây, idle sống động, đồng bộ online (emotes.js)
 createHudBar(ctx); // dải HUD gọn 1 hàng trên cùng + viên nhiệm vụ + menu ☰ (hud-bar.js)
 // Vào game: đứng trước cổng trường (giữa thế giới), camera nhìn về phía cổng
 player.teleport(SPAWN[0], SPAWN[1]); player.pos.y = Math.max(player.pos.y, 1.2); player.cam.yaw = -Math.PI / 2 + 0.75; player.cam.pitch = 0.3; player.cam.dist = 11; // nhìn chéo φ: tượng Rubik lệch sang bên, cổng + biển tên trọn khung
@@ -226,10 +237,13 @@ function warm() {
 }
 const perf = ctx.perf = createPerf(ctx); // cắt vật nhỏ ở xa, viền, người/thú ngoài khung hình (perf.js)
 window.__island = ctx; Object.assign(ctx, { sky, post });
-renderer.setAnimationLoop(() => {
+let lastF = 0;
+renderer.setAnimationLoop(now => {
+  if (Q.cap30) { if (now - lastF < 1000 / 30 - 4) return; lastF = now; }   // 30 fps đều (autoq.js, máy yếu): bỏ khung theo thời gian → nhịp 33 ms đều ở màn 60/90/120 Hz
   const dt = stepDt(clock.getDelta()); // dt ổn định (motion.js): làm mượt khi FPS dao động, giới hạn bước
   if (ctx.photoMode) { photo.update(dt); post.render(); stats.frame(); return; }   // 📷 chụp ảnh: thế giới đứng yên, chỉ camera tự do
   if (!ctx.freeCam) player.update(dt); // freeCam: camera tự do để gỡ lỗi
+  emotes.update(dt);
   physics.update(dt);
   ctx.collide.update(dt);
   terrain.update(dt, clock.elapsedTime, player.pos);
@@ -265,7 +279,8 @@ renderer.setAnimationLoop(() => {
   treasure.update(dt);
   sea.update(dt, clock.elapsedTime);
   teacherQuiz.update(dt);
-  schoolInterior.update(dt);
+  schoolInterior.update(dt); shopIn.update(); pockets.update(dt);
+  arch.update(dt);
   schoolYard.update(dt);
   lessons.update(dt);
   quests.update(dt);
@@ -282,17 +297,18 @@ renderer.setAnimationLoop(() => {
   // biên dịch trước mọi shader của thế giới (song song nếu GPU hỗ trợ KHR_parallel_shader_compile) khi trường dựng xong
   // → không khựng lần đầu khi quay camera/đi tới khu mới (three chỉ biên dịch lúc vật thể lần đầu vào khung hình)
   // làm ngay sau khi trường dựng xong + nhân vật đã nạp, khi màn che còn phủ (người chơi không thấy khựng), rồi mới mở màn che
-  // biên dịch ĐÚNG biến thể: cảnh vẽ vào render target hậu kỳ (warm()). Sau đó: mỗi 5 s, nếu cảnh có vật mới (khu/model nạp thêm,
+  // biên dịch ĐÚNG biến thể: cảnh vẽ vào render target hậu kỳ (warm()). Sau đó: mỗi 1,6 s, nếu cảnh có vật mới (khu/model nạp thêm,
   // đèn đêm bật…) → biên dịch trước phần mới.
   if (!ctx.warmed && school.ready && (player.hero || player.heroFailed) && (ctx.warmT = (ctx.warmT || 0) + dt) > 0.382) { ctx.warmed = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob); warm().finally(() => { loading.end(wj); requestAnimationFrame(() => requestAnimationFrame(() => loading.lift())); }); setTimeout(() => loading.lift(), 8000); }   // máy chậm: tối đa 8 s rồi mở màn che
-  else if (ctx.warmed && (ctx.warmT += dt) > 5) { ctx.warmT = 0; const sig = scene.children.length + ':' + perf.list.length + ':' + (sky.state.night > 0.5); if (sig !== ctx.warmSig && !ctx.mgActive) { ctx.warmSig = sig; warm(); } }   // đang chơi mini game: không biên dịch đồ của game (thoát game dispose vật liệu giữa lúc compileAsync → lỗi isReady)
+  else if (ctx.warmed && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + perf.list.length + ':' + (sky.state.night > 0.5); if (sig !== ctx.warmSig && !ctx.mgActive) { const full = ctx.warmSig && ctx.warmSig.split(':')[2] !== sig.split(':')[2]; ctx.warmSig = sig; ctx.prewarm(scene, full); } }   // chỉ phần CHƯA biên dịch, chia nhiều khung (smooth.js); đổi đêm/ngày: xét lại hết (đèn → biến thể mới)   // đang chơi mini game: không biên dịch đồ của game (thoát game dispose vật liệu giữa lúc compileAsync → lỗi isReady)
   // bóng đổ thưa (điện thoại): vẽ lại bản đồ bóng mỗi 2 khung (cây/nhà đứng yên; người/xe ở 30 Hz vẫn mượt) → pass bóng tốn ½
   if (ctx.shadowHold) renderer.shadowMap.autoUpdate = false;   // trong không gian kín (Đại sảnh phép): giữ nguyên bóng, không vẽ lại cả thế giới
   else if (CFG.isMobile) { renderer.shadowMap.autoUpdate = false; if ((ctx.shF = (ctx.shF || 0) + 1) % 2 === 1) renderer.shadowMap.needsUpdate = true; }
   else renderer.shadowMap.autoUpdate = true;
-  if (!worldMap.open && !loading.veil) post.render(); // bản đồ / màn che lúc vào game phủ kín → không vẽ 3D (dồn CPU cho nạp nhân vật, dựng thị trấn)
+  if (!worldMap.open && !loading.veil && !(ctx.veiled && ctx.zoneBusy > 0 && smooth.pending)) post.render(); // màn chuyển đang che khu dựng dở (feel.js): không vẽ, dồn CPU dựng khu // bản đồ / màn che lúc vào game phủ kín → không vẽ 3D (dồn CPU cho nạp nhân vật, dựng thị trấn)
   worldMap.update();
   quality(dt);
+  smooth.update();
   stats.frame();
 });
 
@@ -308,7 +324,7 @@ function unfreezeGuard(dt) {
 
 // ---------- Chất lượng tự động: mức (0..3) + độ phân giải động (logic trong autoq.js) ----------
 // mức 0: đầy đủ · 1: tắt bloom, giảm độ phân giải · 2: không MSAA, cỏ/cây chi tiết gần hơn, bóng nhỏ · 3: tắt bóng đổ
-const AQ = createAutoQ({ low: CFG.quality.lowFps, high: CFG.quality.highFps, prl: [pr, Math.min(pr, 1.15), 1.0, 0.85], step: CFG.isMobile ? 2 : 1, crit: CFG.isMobile ? 1.618 : 2.618 }), Q = AQ.q;
+const AQ = createAutoQ({ low: CFG.quality.lowFps, high: CFG.quality.highFps, prl: [pr, Math.min(pr, 1.15), 1.0, 0.85], step: CFG.isMobile ? 2 : 1, crit: CFG.isMobile ? 1.618 : 2.618, cap: CFG.isMobile }), Q = AQ.q;
 let qLock = false, appliedL = -1; const cheapMSAA = renderer.extensions.has('WEBGL_multisampled_render_to_texture');
 const base = { grass: terrain.state.grassDist, tree: terrain.state.treeDist };
 function applyQuality() {

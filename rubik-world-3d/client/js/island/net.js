@@ -3,6 +3,7 @@
 // chỉ biểu cảm + câu nói có sẵn (server gửi danh sách, ta chỉ gửi số thứ tự) hiện thành bong bóng trên đầu (social.js dùng net.on / net.emit).
 // Đăng nhập tài khoản server → token gửi kèm khi kết nối; đổi tài khoản → kết nối lại.
 import * as THREE from 'three';
+import { endOn } from './emotes.js';
 import { makeHero } from './player.js';
 import { loadHero, driveHero, KINDS, actorLod, stepAnim } from './characters.js';
 import { T, dampV3, dampAngle } from './motion.js';
@@ -108,7 +109,8 @@ export function createNet(ctx) {
       if (root.position.distanceToSquared(o.pred) > 64) { root.position.copy(o.pred); o.pv.set(0, 0, 0); } else dampV3(root.position, o.pred, o.pv, T.soft, dt);
       root.rotation.y = dampAngle(root.rotation.y, o.r, o.kr, T.quick, dt, 12);
       if (o.hero) {   // LOD như người trong thị trấn: viền/bóng chỉ khi gần, animation thưa dần theo khoảng cách, > 60 m đứng yên
-        const d = root.position.distanceTo(ctx.player.pos); driveHero(o.hero, { speed: o.s, grounded: Math.abs(o.to.y - o.from.y) < 0.6 });
+        const d = root.position.distanceTo(ctx.player.pos); if (o.est && o.est.oneShot && o.s > 0.6) endOn(o.hero, o.est);   // bạn đi tiếp → hết cử chỉ (emotes.js)
+        driveHero(o.hero, { speed: o.s, grounded: Math.abs(o.to.y - o.from.y) < 0.6, oneShot: o.est && o.est.oneShot });
         actorLod(o.hero, o.hero.model, d); if (d < 60) stepAnim(o.hero.anim, o.an || (o.an = {}), d, dt); continue;
       }
       o.phase += dt * o.s * 2.1; const a = Math.min(1, o.s / 5.5) * 0.8;
