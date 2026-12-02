@@ -219,7 +219,7 @@ export function createRegions(ctx) {
     if (r) { const X = sx(r.start[0] + 108), Y = sy(r.start[1]); bubble(X, Y, '✈️', 12); icons.push({ x: X, y: Y, t: '✈️ Đường băng Thành phố Tương lai' }); }
     { const X = sx(ACADEMY.c[0]), Y = sy(ACADEMY.c[1]); bubble(X, Y, '🏰', 16, '#8a6ad8'); text('HỌC VIỆN PHA LÊ', X, Y + 28, Math.round(Math.max(13, Math.min(24, zoom * 9))), '#fff3d6'); icons.push({ x: X, y: Y, t: '🏰 Học viện Pha Lê — đi thuyền đèn lồng, tàu Pha Lê hoặc máy bay' }); }
   });
-  ctx.mapBounds = { x0: -900, x1: 900, z0: -900, z1: 900 };
+  ctx.mapBounds = ctx.mapBounds || { x0: -900, x1: 900, z0: -900, z1: 900 };   // world-map.js đã đặt khung rộng hơn (cả Học viện) → giữ
 
   return { update, regions: REGIONS, links, boats, live, get riding() { return !!ride; }, open: openSpot, spots: SP, seen: () => seen };
 }
