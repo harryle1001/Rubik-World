@@ -306,7 +306,7 @@ export function createDestiny(ctx) {
   { const b = new Batch('thick'); b.ball(1.25, 0, 1.0, 0, '#4f8f4a', 1, 0.86, 1); b.ball(0.92, 0.85, 0.72, 0.3, '#427f42', 1, 0.85, 1); b.ball(0.88, -0.72, 0.78, -0.42, '#5a9a52', 1, 0.85, 1);
     const im = new THREE.InstancedMesh(mergeGeometries(b.geos), toon('#ffffff', { vertexColors: true }), thick.length);
     thick.forEach(([x, y, z, s, ry, tc], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.set(s, s * (0.52 + (i % 3) * 0.07), s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.set(tc).lerp(c.clone().set('#ffffff'), 0.6)); });
-    im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere(); im.name = 'dest-thicket'; root.add(im); }
+    im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere(); im.name = 'dest-thicket'; im.userData.noCollide = true; root.add(im); }   // va chạm = vòng tròn r 1,3 m (col ở trên), không quét hình cầu tán bụi (tới 1,8 m → bít cửa ngã ba)
   { const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 0.9, 1, 7).translate(0, 0.5, 0), toon('#ffffff'), stones.length);
     stones.forEach(([x, y, z, r, h, ry, sc], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.set(r, h, r * 0.86); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.set(sc)); });
     im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere(); im.name = 'dest-stones'; root.add(im); budget.stones = stones.length; }
