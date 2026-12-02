@@ -9,12 +9,12 @@ const OUT = process.argv.slice(2).find(a => !a.startsWith('--')) || 'docs/shots/
 fs.mkdirSync(OUT, { recursive: true });
 // id, clip, thời điểm chụp (s), góc, tuỳ chọn (đạo cụ, mặt, ghế…)
 const SHOTS = [
-  ['wave', 'E_wave', 0.83], ['bow', 'E_bow', 1.0, 'side'], ['clap', 'E_clap', 0.64], ['thumb', 'E_thumb', 1.0, 'front', { mood: { happy: 0.6 } }], ['cheer', 'Cheer', 0.5, 'front', { happy: 1 }],
+  ['wave', 'Wave', 0.9], ['bow', 'Bow', 0.75, 'side'], ['clap', 'E_clap', 0.64], ['thumb', 'E_thumb', 1.0, 'front', { mood: 'happy' }], ['cheer', 'Celebrate', 0.6, 'front', { happy: 1 }], ['joy', 'Joy_Jump', 0.45, 'front', { happy: 1 }],
   ['dance1', 'U_Dance_Loop', 0.25, 'three', { happy: 1 }], ['dance2', 'E_dance2', 0.5, 'front', { happy: 1 }], ['dance3', 'E_dance3', 0.4, 'three', { happy: 1 }],
-  ['point', 'E_point', 1.0, 'three'], ['think', 'E_think', 1.6, 'front', { mood: { relaxed: 0.3 } }], ['yawn', 'E_yawn', 1.6, 'front', { mood: { aa: 0.7 } }],
-  ['read', 'E_read', 1.0, 'three', { prop: 'book' }], ['selfie', 'E_selfie', 1.0, 'three', { prop: 'phone', happy: 1 }], ['wand', 'U_Spell_Simple_Shoot', 0.2, 'three', { wand: 1 }],
-  ['sad', 'E_sad', 1.0, 'front', { mood: { sad: 0.8 } }], ['pout', 'U_Idle_FoldArms_Loop', 1.0, 'front', { mood: { angry: 0.45 } }], ['sitFloor', 'Sit_Floor_Idle', 0.5, 'three'],
-  ['sitChair', 'U_Sit_Hold', 0.2, 'side', { chair: 1 }], ['lay', 'U_Lay', 0.2, 'top', { mood: { relaxed: 0.6 } }], ['lean', 'U_Idle_Rail_Loop', 1.0, 'side', { rail: 1 }], ['yes', 'U_Yes', 0.6, 'side'],
+  ['point', 'E_point', 1.0, 'three'], ['think', 'E_think', 1.6, 'front', { mood: 'calm' }], ['yawn', 'E_yawn', 1.6, 'front', { mood: 'yawn' }],
+  ['read', 'Read', 2.0, 'three'], ['selfie', 'E_selfie', 1.0, 'three', { prop: 'phone', happy: 1 }], ['wand', 'Cast', 0.75, 'three'],
+  ['sad', 'E_sad', 1.0, 'front', { mood: 'sad' }], ['pout', 'U_Idle_FoldArms_Loop', 1.0, 'front', { mood: 'angry' }], ['sitFloor', 'Sit_Floor_Idle', 0.5, 'three'],
+  ['sitChair', 'U_Sit_Hold', 0.2, 'side', { chair: 1 }], ['lay', 'U_Lay', 0.2, 'top', { mood: 'calm' }], ['lean', 'U_Idle_Rail_Loop', 1.0, 'side', { rail: 1 }], ['yes', 'U_Yes', 0.6, 'side'],
   ['no', 'U_Idle_No_Loop', 0.8, 'front'], ['knock', 'E_knock', 0.66, 'side'], ['open', 'U_Interact', 0.8, 'side'], ['pick', 'PickUp', 0.6, 'side'], ['feed', 'U_Farm_PlantSeed', 1.2, 'three'],
   ['water', 'U_Farm_Watering', 1.6, 'three', { prop: 'can' }], ['stretch', 'E_stretch', 1.3, 'front'], ['hair', 'E_hair', 0.9, 'front'], ['look', 'E_look', 1.2, 'front'], ['shift', 'E_shift', 1.2, 'front'],
 ];
