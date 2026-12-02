@@ -107,7 +107,7 @@ export function createPlayer(ctx) {
   const occ = ctx.camOcc = ctx.camOcc || createCamOcclude(ctx), camTo = new THREE.Vector3();
   // Phương tiện (vehicles.js gán): self.vehicle = { speed, turn, accel, water, fly, lift, anim, seat, camAdd, maxAlt } hoặc null
   self.glide = null; self.airJump = false;   // diều lượn (glider.js gán): { on, steer, sink, camAdd } · airJump: bấm Nhảy giữa không trung
-  self.vehicle = null; self.vel = vel; self.setRot = r => { rot = r; rotSt.v = 0; };
+  self.vehicle = null; self.vel = vel; self.slide = slide;   // slide: vận tốc trượt dốc hiện tại (tools/slope-test.mjs đọc) self.setRot = r => { rot = r; rotSt.v = 0; };
   Object.defineProperty(self, 'hero', { get: () => hero });
   Object.defineProperty(self, 'vy', { get: () => vy, set: v => { vy = v; } });
   self.update = (dt) => {
@@ -133,13 +133,19 @@ export function createPlayer(ctx) {
 
     // di chuyển + va chạm (phần vật lý — physics.js dựng lưới ctx.grid để tra nhanh vật cản gần)
     // chia nhỏ bước (≤ 0.25 m) để chạy nhanh/đi xe không xuyên tường mỏng; leo bậc ≤ STEP, vách cao hơn thì chặn
-    const fly = V && V.fly, STEP = 1.1, BSTEP = 0.6, R0 = 0.35, SLOPE = Math.tan(48 * Math.PI / 180);
+    const fly = V && V.fly, STEP = 1.1, BSTEP = 0.6, R0 = 0.35, SLOPE = Math.tan(46 * Math.PI / 180), LOOK = 0.5, SNAP = Math.tan(55 * Math.PI / 180), SLIDE = Math.tan(50 * Math.PI / 180);   // trễ: chặn leo > 46°, chỉ trượt > 50° → mép dốc không rung qua lại
     const sup = (x, z, y) => Math.max(terrain.heightAt(x, z), ctx.groundExtra ? ctx.groundExtra(x, z, y) : -99);
     const near = (x, z) => ctx.grid ? ctx.grid.near(x, z) : { cols: ctx.colliders, boxes: ctx.boxes || [] };
-    // giới hạn độ dốc địa hình (SLOPE ≈ 48°): dốc hơn thì không leo được, đứng trên đó thì trượt xuống; bậc thềm/sàn (groundExtra, hộp) không tính
+    // giới hạn độ dốc địa hình (SLOPE ≈ 46°, ~45° như game thật): dốc hơn thì không leo được, đứng trên đó thì trượt xuống; bậc thềm/sàn (groundExtra, hộp) không tính
     const hT = (x, z) => terrain.heightAt(x, z), onTerrain = (x, z, y) => !ctx.groundExtra || hT(x, z) >= ctx.groundExtra(x, z, y) - 0.01;
-    const steep = (ox, oz, nx, nz) => { if (!onTerrain(nx, nz, pos.y)) return false; const d = Math.hypot(nx - ox, nz - oz); return hT(nx, nz) - sup(ox, oz, pos.y) > SLOPE * d + 0.02; };
-    const swimNow = D && D.swimming, blocked = (ox, oz, nx, nz) => sup(nx, nz, pos.y) > pos.y + STEP || (grounded && !swimNow && steep(ox, oz, nx, nz));
+    // dốc đo trên đoạn nhìn trước LOOK m theo hướng đi (không theo từng bước 0,25 m): mép tam giác lưới đất gắt hơn trung bình không còn chặn oan
+    const steep = (ox, oz, nx, nz) => { if (!onTerrain(nx, nz, pos.y)) return false; const d = Math.hypot(nx - ox, nz - oz); if (d < 1e-5) return false; const h0 = sup(ox, oz, pos.y); if (hT(nx, nz) <= h0 + 0.01) return false;
+      const L = Math.max(d, LOOK), k = L / d, hx = ox + (nx - ox) * k, hz = oz + (nz - oz) * k; if (Math.max(hT(nx, nz) - h0 - SLOPE * d, hT(hx, hz) - h0 - SLOPE * L) <= 0.03) return false;
+      // bước bậc (step offset): gờ/bậc đất cao ≤ BSTEP mà mặt phía trên đi được (dốc ≤ SLOPE) → bước lên, không coi là vách (VD đá bước → chân khe dốc Rừng Thiên Định)
+      const hn = hT(nx, nz), ux = (nx - ox) / d, uz = (nz - oz) / d; return !(hn - h0 <= BSTEP && hT(nx + ux * LOOK, nz + uz * LOOK) - hn <= SLOPE * LOOK + 0.03); };
+    // đang rơi/nhảy: không 'trèo' lên vách đất cao hơn chân > 0,45 m (rơi dọc vách dốc không bị nhấc lên rồi trượt lại → hết giật)
+    const swimNow = D && D.swimming, blocked = (ox, oz, nx, nz) => sup(nx, nz, pos.y) > pos.y + STEP || (grounded ? !swimNow && steep(ox, oz, nx, nz) : !GL && !swimNow && onTerrain(nx, nz, pos.y) && hT(nx, nz) > pos.y + 0.45 && hT(nx, nz) > hT(ox, oz) + 0.05);
+    { const sm = Math.hypot(slide.x, slide.z); if (sm > 0.2) { const up = -(vel.x * slide.x + vel.z * slide.z) / sm; if (up > 0) { vel.x += slide.x / sm * up; vel.z += slide.z / sm * up; } } }   // đang trượt dốc gắt: không đẩy ngược lên dốc được
     const sx0 = pos.x, sz0 = pos.z, ddx = (vel.x + slide.x) * dt, ddz = (vel.z + slide.z) * dt, ns = Math.max(1, Math.ceil(Math.hypot(ddx, ddz) / 0.25));
     for (let s = 0; s < ns; s++) {
       const ox = pos.x, oz = pos.z; let nx = ox + ddx / ns, nz = oz + ddz / ns;
@@ -174,9 +180,9 @@ export function createPlayer(ctx) {
         if (nx !== ox || nz !== oz) { if (ctx.collide) { const r = ctx.collide.resolve(ox, oz, nx, nz, pos.y, R0, sup); nx = r.x; nz = r.z; }
           for (const c of N.cols) { const rr = c.r + R0 - 0.01, dn = Math.hypot(nx - c.x, nz - c.z); if (dn < rr && dn < Math.hypot(ox - c.x, oz - c.z) - 0.005 && !(GL && pos.y > terrain.heightAt(c.x, c.z) + (c.h || 8))) { nx = ox; nz = oz; break; } } }
       }
-      if (V && V.water) { if (sup(nx, nz) > CFG.island.waterLevel - 0.3) { nx = ox; nz = oz; vel.multiplyScalar(0.3); } } // thuyền: chỉ đi trên nước
-      else if (V && !fly && sup(nx, nz) < CFG.island.waterLevel - 0.3) { nx = ox; nz = oz; vel.multiplyScalar(-0.5); self.hitWater = true; } // xe đạp: dừng ở mép nước, bật lùi nhẹ (vehicles.js báo)
-      else if (!fly && !D && sup(nx, nz) < CFG.island.waterLevel - 0.7) { nx = ox; nz = oz; vel.set(0, 0, 0); } // đi bộ: có dive.js thì được xuống nước bơi
+      if (V && V.water) { if (sup(nx, nz, pos.y) > CFG.island.waterLevel - 0.3) { nx = ox; nz = oz; vel.multiplyScalar(0.3); } } // thuyền: chỉ đi trên nước
+      else if (V && !fly && sup(nx, nz, pos.y) < CFG.island.waterLevel - 0.3) { nx = ox; nz = oz; vel.multiplyScalar(-0.5); self.hitWater = true; } // xe đạp: dừng ở mép nước, bật lùi nhẹ (vehicles.js báo)
+      else if (!fly && !D && sup(nx, nz, pos.y) < CFG.island.waterLevel - 0.7) { nx = ox; nz = oz; vel.set(0, 0, 0); } // đi bộ: có dive.js thì được xuống nước bơi
       pos.x = nx; pos.z = nz;
     }
     // vướng tường/vật cản: vận tốc = phần thật sự đi được (trượt dọc tường) → không "chạy tại chỗ", camera không nhìn xuyên tường
@@ -201,7 +207,7 @@ export function createPlayer(ctx) {
       if (!grounded) impact = -vy;
       if (!grounded && vy < -6) { puff(8, 2.5); ctx.sfx && ctx.sfx('land'); }
       pos.y = g; vy = 0; grounded = true;   // lên bậc: đặt chân ngay trên mặt (không nội suy dưới đất → chân không chìm)
-    } else if (pos.y > g + (grounded && vy <= 0 ? 0.45 : 0.3)) grounded = false;
+    } else if (pos.y > g + (grounded && vy <= 0 ? Math.max(0.45, Math.hypot(pos.x - sx0, pos.z - sz0) * SNAP + 0.1) : 0.3)) grounded = false;
     else if (grounded && vy <= 0) { pos.y = g; vy = 0; } // xuống dốc/bậc: bám mặt đất, không "bay" lơ lửng
     }
     // LƯỚI AN TOÀN vị trí: NaN/vô cực, ra ngoài thế giới (±3 km), lọt dưới mặt đất > 3 m (không phải đang lặn/đi xe)
@@ -209,11 +215,13 @@ export function createPlayer(ctx) {
     if (!Number.isFinite(pos.x + pos.y + pos.z) || Math.abs(pos.x) > 2900 || Math.abs(pos.z) > 2900 || pos.y < -50 || (!V && !(D && (D.swimming || D.diving)) && self.hover == null && pos.y < g - 3)) {
       pos.copy(safe); pos.y = Math.max(safe.y, sup(safe.x, safe.z, safe.y + 1)); vel.set(0, 0, 0); vy = 0; grounded = true; slide.set(0, 0, 0); prevY = pos.y; snapCam = true; self.rescued = (self.rescued || 0) + 1;
     } else if (grounded && !V && !self.frozen && !(D && D.swimming) && g > CFG.island.waterLevel + 0.3) safe.copy(pos);
-    // trượt dốc: đứng trên địa hình dốc hơn SLOPE → trượt xuống theo hướng dốc (tốc độ tăng dần theo độ dốc, mượt)
+    // trượt dốc: đứng trên địa hình dốc hơn SLIDE (50°) → trượt xuống theo hướng dốc (tốc độ tăng dần theo độ dốc, mượt)
     { let tx = 0, tz = 0;
       if (grounded && !fly && !(V && V.water) && !(D && D.swimming) && onTerrain(pos.x, pos.z, pos.y) && pos.y <= hT(pos.x, pos.z) + 0.05) {
-        const e = 0.3, gx = (hT(pos.x + e, pos.z) - hT(pos.x - e, pos.z)) / (2 * e), gz = (hT(pos.x, pos.z + e) - hT(pos.x, pos.z - e)) / (2 * e), gm = Math.hypot(gx, gz);
-        if (gm > SLOPE) { const sv = Math.min(PHI ** 4, (gm - SLOPE) * PHI ** 3 + PHI); tx = -gx / gm * sv; tz = -gz / gm * sv; }
+        // pháp tuyến kiểu minmod: lấy sai phân phía thoải hơn (cùng chiều), khác chiều (đỉnh/rãnh) = 0 → chân vách / mép đỉnh dốc không bị 'thấy' vách bên cạnh mà trượt oan
+        const e = 0.3, h0 = hT(pos.x, pos.z), mm = (a, b) => a * b <= 0 ? 0 : Math.abs(a) < Math.abs(b) ? a : b;
+        const gx = mm(hT(pos.x + e, pos.z) - h0, h0 - hT(pos.x - e, pos.z)) / e, gz = mm(hT(pos.x, pos.z + e) - h0, h0 - hT(pos.x, pos.z - e)) / e, gm = Math.hypot(gx, gz);
+        if (gm > SLIDE) { const sv = Math.min(PHI ** 4, (gm - SLIDE) * PHI ** 3 + PHI); tx = -gx / gm * sv; tz = -gz / gm * sv; }
       }
       slide.x = damp(slide.x, tx, slideSt.x, T.quick, dt); slide.z = damp(slide.z, tz, slideSt.z, T.quick, dt); }
     // animation KayKit + tiếng bước chân
@@ -303,7 +311,7 @@ export function createPlayer(ctx) {
     if (y != null && !Number.isFinite(y)) y = undefined;
     const ny = y ?? terrain.heightAt(x, z); tmp2.set(x - pos.x, ny - pos.y, z - pos.z);
     if (tmp2.lengthSq() < 36) visOff.sub(tmp2); else { visOff.set(0, 0, 0); visV.set(0, 0, 0); snapCam = true; }
-    pos.set(x, ny, z); vel.set(0, 0, 0); vy = 0; prevY = ny; prevDy = 0;
+    pos.set(x, ny, z); vel.set(0, 0, 0); vy = 0; prevY = ny; prevDy = 0; slide.set(0, 0, 0); slideSt.x.v = slideSt.z.v = 0;   // không mang vận tốc trượt dốc sang chỗ mới
   };
   self.snapCamera = () => { snapCam = true; };
   return self;
