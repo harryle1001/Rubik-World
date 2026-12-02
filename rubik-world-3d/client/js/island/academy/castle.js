@@ -16,7 +16,7 @@ const C_WALL = COL.wall, C_WALL_D = COL.wallD, C_ROOF = COL.roof, C_ROOF_G = COL
 const ground = (u, v) => { const [x, z] = toWorld(u, v); return heightLocal(u, v, x, z); };
 
 /** Dựng toàn bộ hình lâu đài vào các batch. far = true: chỉ khối ngoài (bóng xa). Trả về hộp va chạm cục bộ, chóp tháp, mặt cầu, instancing. */
-function layout(B, far = false) {
+function* layoutSteps(B, far = false) {   // generator: yield giữa các phần → buildCastleSteps dựng dần qua nhiều khung (smooth.js)
   const { glow, glass } = B, wall = B.wall, roof = B.roof, win = B.win, det = far ? null : B.det, seg = far ? 6 : 10;
   const K = makeKit(B, { far, Y, ground }), { boxes, tips, solid, winAt, range, tower } = K;
   const { box: X, H, T } = L;
@@ -25,19 +25,24 @@ function layout(B, far = false) {
   range(X.u0, X.u0 + T, -X.hv, X.hv, H, 8, [[-L.back, L.back]], 8, -1);                              // dãy sau + cổng sau 8 × 8 m
   range(X.u0, X.u1, -X.hv, -X.hv + T, H, 8, [[L.bridge.u - 3.5, L.bridge.u + 3.5]], 8, -1);          // dãy tây (cửa ra cầu)
   range(X.u0, X.u1, X.hv - T, X.hv, H, 8, [], 8, 1);                                                  // dãy đông
+  yield;
   // --- 2 dãy ngăn 3 sân (lối qua giữa) ---
   range(X.u0 + T, X.u1 - T, -40, -32, 13, 5, [[-L.pass, L.pass]]);
   range(X.u0 + T, X.u1 - T, 32, 40, 13, 5, [[-L.pass, L.pass]]);
+  yield;
   // --- tháp ---
   for (const [u, v, r, h, rh] of TOWERS) tower(u, v, r, h, rh, h > 40 ? C_ROOF : C_ROOF_G, h > 30 || Math.abs(v) < 20);
+  yield;
   // --- khối mái chồng lớp + tháp góc nhỏ trên nóc → bóng mái nhiều cấp ---
   for (const m of L.masses) K.mass(...m);
   for (const t of L.turrets) K.turret(...t);
+  yield;
   // --- tường thành + 8 tháp canh quanh mép vách ---
   const Cw = L.curtain, Bg0 = L.bridge;
   K.curtain(Cw, { front: [[-133.5, -126.5], [-L.gate, L.gate]],   // khe tây: đường Tàu Pha Lê (train/route.js B_V = −130)
  back: [[-L.back, L.back]], west: [[Bg0.u - Bg0.w - 1, Bg0.u + Bg0.w + 1]], east: [] });
   for (const [u, v] of WATCH.at) K.watch(u, v, WATCH.r, WATCH.h);
+  yield;
   // --- cầu cạn nhiều nhịp vòm: đường băng → cổng sau (nhánh A dọc v, nhánh B dọc u) ---
   const vw = VIA.w, yA0 = ground(VIA.uA, VIA.vA0) + 0.3, sl = (Y - yA0) / (-vw - VIA.vA0 + VIA.uB1 - VIA.uA - vw), yC = yA0 + (-vw - VIA.vA0) * sl;
   K.arcade('v', VIA.vA0, -vw, VIA.uA, yA0, yC, vw);                 // nhánh A
@@ -54,6 +59,7 @@ function layout(B, far = false) {
   for (let y = Y + 8; y < Y + A.h - 4; y += 8.4) { const R = (y < Y + A.h1 ? A.r : A.r2) * 0.97 + 0.02; if (far && y % 3 > 1) continue; winAt('u', A.u + R, 1, A.v, y, 1, 2.6); winAt('u', A.u - R, -1, A.v, y, 1, 2.6); winAt('v', A.v + R, 1, A.u, y, 1, 2.6); winAt('v', A.v - R, -1, A.u, y, 1, 2.6); }
   if (det) det.cyl(A.v, Y + A.h + A.roof - 0.4, A.u, 0.07, 5, C_WOOD, 5);
   if (!far) { solid(A.u - A.r, A.u + A.r, A.v - A.r, A.v + A.r, Y + A.h1); solid(A.u - A.r2, A.u + A.r2, A.v - A.r2, A.v + A.r2, Y + A.h); }
+  yield;
   // --- đại sảnh 34 × 21 × 21, mái dốc cao 13 ---
   const Hh = L.hall, t = 1.6;
   wall.box(Hh.v0, Hh.v1, Y, Y + Hh.h, Hh.u0, Hh.u0 + t, C_WALL);                                     // tường sau
@@ -78,6 +84,7 @@ function layout(B, far = false) {
     solid(Hh.u0 + 1.6, Hh.u0 + 5, -6.8, 6.8, Y + 1.6); solid(Hh.u0 + 2.6, Hh.u0 + 4, -5.6, 5.6, Y + 2.4);
     for (const v of [Hh.v0 + t, Hh.v1 - t]) for (let u = Hh.u0 + 5; u < Hh.u1 - 3; u += 5.5) (win || glow).box(v - 0.08, v + 0.08, Y + 6, Y + 15, u - 0.9, u + 0.9, '#ffffff');   // cửa sổ cao
   }
+  yield;
   // --- thư viện 13 × 34 × 21 ---
   const Lb = L.library, lt = 1.2, lc = (Lb.v0 + Lb.v1) / 2;
   // thư viện rỗng (vào được, trong tối — nơi luyện phép "Sáng lên"): tường 1,2 m, cửa 5 × 6 m ở mặt trước
@@ -96,11 +103,13 @@ function layout(B, far = false) {
     wall.box(Lb.v0 + 3, Lb.v1 - 3, Y, Y + 3.4, Lb.u0 + lt, Lb.u0 + lt + 0.8, C_WOOD); solid(Lb.u0 + lt, Lb.u0 + lt + 0.8, Lb.v0 + 3, Lb.v1 - 3, Y + 3.4);
   }
   if (!far) for (let v = Lb.v0 + 3; v < Lb.v1 - 2; v += 4) if (Math.abs(v - (Lb.v0 + Lb.v1) / 2) > 3.5) win.box(v - 0.8, v + 0.8, Y + 7, Y + 16, Lb.u1 + 0.02, Lb.u1 + 0.1, '#ffffff');
+  yield;
   // --- nhà kính 21 × 13: tường thấp + vòm kính bán trụ ---
   const G = L.green, gc = (G.v0 + G.v1) / 2, gr = (G.v1 - G.v0) / 2;
   wall.box(G.v0, G.v1, Y, Y + 1.5, G.u0, G.u1, C_PAVE);
   glass.add(new THREE.CylinderGeometry(gr, gr, G.u1 - G.u0, 12, 1, true, -Math.PI / 2, Math.PI), '#9fd9c4', gc, Y + 1.5, (G.u0 + G.u1) / 2, 0, -Math.PI / 2);
   if (!far) { solid(G.u0, G.u1, G.v0, G.v0 + 0.6, Y + 6); solid(G.u0, G.u1, G.v1 - 0.6, G.v1, Y + 6); solid(G.u0, G.u0 + 0.6, G.v0, G.v1, Y + 6); solid(G.u1 - 0.6, G.u1, G.v0, gc - 2, Y + 6); solid(G.u1 - 0.6, G.u1, gc + 2, G.v1, Y + 6); }
+  yield;
   // --- cầu đá có mái 89 m + Tháp Gió ---
   const Bg = L.bridge, bu = Bg.u, w = Bg.w;
   wall.box(Bg.v1, Bg.v0, Y - 1.2, Y, bu - w, bu + w, C_WALL);                                                     // mặt cầu
@@ -113,6 +122,7 @@ function layout(B, far = false) {
   const [tu, tv, tr] = Bg.tower; tower(tu, tv, tr, 21, tr * PHI ** 3, C_ROOF_G, true);
   wall.cyl(tv, -4, tu, tr * 1.05, Y + 1, C_WALL_D, seg);                                                                 // chân Tháp Gió từ đáy hồ lên
   if (!far) for (const s of [-1, 1]) solid(bu + s * w - 0.25, bu + s * w + 0.25, Bg.v1 + 6, vRail, Y + 1.1);
+  yield;
   // --- sân luyện đũa: vòng lát + 5 bia tập ---
   if (!far) {
     const Yd = L.yard;
@@ -122,6 +132,8 @@ function layout(B, far = false) {
   }
   return { boxes, tips, decks: K.decks, inst: K.inst };
 }
+const run = it => { let r; while (!(r = it.next()).done); return r.value; };
+const layout = (B, far = false) => run(layoutSteps(B, far));
 
 /** Bóng xa: khối (1 geometry tô màu đỉnh) + ô cửa sổ (để sáng ban đêm) */
 export function castleFarGeo() {
@@ -169,12 +181,14 @@ export function stoneMaterial(look) {
 export const lookChoice = () => { let v = new URLSearchParams(location.search).get('castle'); try { if (v) localStorage.setItem('academy.look', v); else v = localStorage.getItem('academy.look'); } catch (e) {} return v === 'a' ? 'a' : 'b'; };   // v2: mặc định vân đá + rêu (B); ?castle=a để về toon thuần
 
 /** Lâu đài gần: trả về { group, boxes (thế giới), deckY(u,v), update(dt, t, playerPos) } */
-export function buildCastle(ctx) {
+export const buildCastle = ctx => run(buildCastleSteps(ctx));
+export function* buildCastleSteps(ctx) {
   const B = { wall: new Batch(), roof: null, glow: new Batch(), glass: new Batch(), win: new Batch(), det: new Batch(), hallRoof: new Batch() }; B.roof = B.wall;
-  const { boxes: local, tips, decks, inst } = layout(B), look = lookChoice(), stone = stoneMaterial(look);
+  const { boxes: local, tips, decks, inst } = yield* layoutSteps(B), look = lookChoice(), stone = stoneMaterial(look);
   const g = new THREE.Group(); g.name = 'academy-castle';
   const add = (geo, m, shadow) => { const o = new THREE.Mesh(geo, m); o.castShadow = shadow; o.receiveShadow = true; o.matrixAutoUpdate = false; g.add(o); return o; };
   add(B.wall.build(), stone, true);
+  yield;
   const detail = add(B.det.build(), stone, true), hallRoof = add(B.hallRoof.build(), stone, true);
   const merl = instMesh(MERLON, C_WALL_D, inst.merlon, stone), arch = instMesh(ARCH_GEO, C_WALL, inst.arch, stone);   // răng cưa · nhịp vòm (instancing)
   g.add(merl, arch);
