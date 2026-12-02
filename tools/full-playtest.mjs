@@ -104,7 +104,9 @@ async function clearUi(max = 30) {   // bấm qua thoại cốt truyện/hướn
   return false;
 }
 // mở menu ☰ rồi bấm 1 mục (đợi menu hiện, thử lại 1 lần nếu menu chưa mở)
-async function menu(item) { for (let k = 0; k < 3; k++) { if (!(await rectOf(item))) { await tap('#bMore'); for (let i = 0; i < 8 && !(await rectOf(item)); i++) await T(250); } if (await rectOf(item)) return tap(item); } throw new Error('menu ☰ không hiện mục ' + item); }
+// đoạn dẫn chuyện cốt truyện (body.st-cut) ẩn menu ☰ đúng thiết kế → bấm tiếp hội thoại tới khi xong (tối đa ~20 s) rồi mới mở menu
+async function storyDone() { for (let i = 0; i < 28; i++) { if (!(await ev(() => document.body.classList.contains('st-cut')))) return; if (!(await tap('[data-s]', { must: false }))) await tap('.nx', { must: false }); await T(700); } }
+async function menu(item) { await storyDone(); for (let k = 0; k < 3; k++) { if (!(await rectOf(item))) { await tap('#bMore'); for (let i = 0; i < 8 && !(await rectOf(item)); i++) await T(250); } if (await rectOf(item)) return tap(item); } throw new Error('menu ☰ không hiện mục ' + item); }
 // chờ nút hành động #bAct có nhãn khớp rồi bấm (như người chơi bấm nút/E)
 async function act(re, { sec = 8, must = true } = {}) {
   const t0 = Date.now(); let lab = null;
@@ -218,6 +220,7 @@ await run('intro', 'Clip mở đầu → bấm Bỏ qua ⏭', async row => {
   if (row.bad) return false;
 });
 await run('avatar', 'Tạo nhân vật (☰ → 🎨 Nhân vật → chọn → 💾 Lưu)', async row => {
+  for (let i = 0; i < 12 && !(await ev(() => document.body.classList.contains('st-cut'))); i++) await T(500);   // hội thoại Coach Ru tự bật ~3 s sau khi vào đảo → chờ nó rồi bỏ qua (menu() → storyDone)
   await menu('#bAvatar'); await page.waitForSelector('#vcr', { timeout: 10000 }); await T(2500);
   const a = await uiAudit('#vcr'); if (a.off.length || a.over.length) row.note += ` bảng tạo nhân vật: ngoài màn ${a.off.slice(0, 3)} chồng ${a.over.slice(0, 3)}`;
   await tap('#vcr [data-k="base"][data-v="hair-m"]'); await T(1500);
