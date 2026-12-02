@@ -53,10 +53,10 @@ const OUT = [
 // biển trong lâu đài theo tầng: [x, z, ry, chữ] — 2 đầu hành lang chính + cạnh giếng cầu thang
 const IN = {
   [-1]: [[22, 25.6, 0, '⬅ Bếp Lớn · Hầm Rượu\n🌀 Tháp Xoắn Tây'], [67, 25.6, 0, 'Ngục Tối Cũ · Kho Thảo Dược ➡\n🔥 Lò Sưởi Ngầm ⬆']],
-  [0]: [[22, 25.6, 0, '⬅ Phòng Truyền Thống · Lớp học\n🌀 Tháp Xoắn Tây (−1…3)'], [67, 25.6, 0, 'P. Sinh Hoạt · Đồng Hồ Pha Lê ➡\n🌀 Tháp Chính (lên mái)'], [40, 13.6, 0, '🌀 Cầu thang xoay: lên/xuống tầng\n🗺️ Phím M: bản đồ tầng']],
+  [0]: [[22, 25.6, 0, '⬅ 🍲 Nhà Ăn Tứ Linh · Lớp học\n🌀 Tháp Xoắn Tây (−1…3)'], [67, 25.6, 0, 'P. Sinh Hoạt · Đồng Hồ Pha Lê ➡\n🌀 Tháp Chính (lên mái)'], [40, 13.6, 0, '🌀 Cầu thang xoay: lên/xuống tầng\n🗺️ Phím M: bản đồ tầng']],
   [1]: [[22, 25.6, 0, '⬅ 📚 Thư Viện · 🎵 Phòng Nhạc\n🌀 Tháp Xoắn Tây'], [67, 25.6, 0, '📖 Lớp Học tầng 1 (2 phòng) ➡\n🌀 Tháp Chính'], [40, 13.6, 0, '⬆ Phòng Bản Đồ Cổ\n⬇ Phòng Tranh · cầu thang lớn']],
-  [2]: [[22, 25.6, 0, '⬅ Tầng lửng Thư viện\n🛏️ Phòng ngủ khách 1 · 2'], [67, 25.6, 0, '🔭 Phòng Khí Cụ · 🛏️ Khách 3 ➡\n🌀 Tháp Chính'], [50, 41.4, Math.PI, '⬇ 🧪 Phòng Pha Chế (lớp)\n⬆ ✏️ Phòng Tự Học']],
-  [3]: [[22, 25.6, 0, '⬅ 🔭 Thiên Văn\n🐉 Nhà Long · 🦁 Nhà Lân'], [67, 25.6, 0, '🧙 Hiệu Trưởng ➡\n🐢 Nhà Quy · 🐦 Nhà Phụng'], [44.5, 13.6, 0, '⬆ Phòng Chờ Tầng 3\n🗺️ Phím M: bản đồ tầng']],
+  [2]: [[22, 25.6, 0, '⬅ Tầng lửng Thư viện\n🛏️ Phòng ngủ khách 1 · 2'], [67, 25.6, 0, '🔭 Phòng Khí Cụ · 🌱 Lớp Thảo Dược ➡\n🌀 Tháp Chính'], [50, 41.4, Math.PI, '⬇ 🧪 Phòng Pha Chế (lớp)\n⬆ ✏️ Phòng Tự Học']],
+  [3]: [[22, 25.6, 0, '⬅ 🔭 Thiên Văn\n🐉 Nhà Long · 🦁 Nhà Lân'], [67, 25.6, 0, '🧙 Hiệu Trưởng ➡\n🐢 Nhà Quy · 🐦 Nhà Phụng'], [44.5, 13.6, 0, '⬆ 🦉 Phòng Thư Cú\n🗺️ Phím M: bản đồ tầng']],
 };
 
 export function createGuide(ctx, { toWorld, Y, interior }) {

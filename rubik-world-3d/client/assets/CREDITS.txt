@@ -8,6 +8,10 @@ models/hero-*.glb (Knight, Rogue, Mage, Barbarian + 14 animation)
 Nhân vật học sinh/thầy cô/người dân hiện tại (client/js/island/people-model.js): khối low-poly tự dựng bằng code, gắn lên bộ xương + animation của models/hero-rogue.glb (KayKit Adventurers, CC0) ở trên.
   models/hero-rogue-rig.glb = bộ xương + 12 animation rút từ hero-rogue.glb (bỏ mesh/ảnh, giải nén meshopt, không mất mát) bằng tools/strip-rig.mjs — cùng giấy phép CC0.
 
+models/ual-emotes.glb (cử chỉ nhân vật: nhảy, ngồi ghế, nằm, tựa lan can, khoanh tay, gật đầu, mở cửa, cho thú ăn, tưới cây…)
+  Quaternius – Universal Animation Library 1 & 2 [Standard], CC0 1.0 — https://quaternius.com/packs/universalanimationlibrary.html
+  Rút 19 clip + bộ xương (bỏ mesh, ngón tay; góc xoay int16) bằng tools/ual-strip.mjs; retarget sang VRM ở client/js/island/vrm/vrm-emote.js.
+
 models/student-*.glb (KHÔNG còn dùng trong game — bản cũ: 12 học sinh chibi; code tô lại áo trắng, quần xanh, thêm khăn quàng đỏ, cặp sách): Kenney Mini Characters 1.0, CC0 — https://kenney.nl/assets/mini-characters (qua "@netforge/asset-library-files")
 
 models/animal-*.glb (hươu, cáo, ếch, mèo, cua, chó shiba – có animation), models/prop-*.glb (lửa trại, hoa, nấm, khúc gỗ, gốc cây, lều, pha lê, ngọc)
@@ -261,6 +265,13 @@ Hải đăng Mũi Sóng (client/js/island/lighthouse/): chỉ dùng lại model 
   furn_bookshelf_full (Kenney / KayKit / Quaternius, CC0 — xem trên) và models/rua.glb (rùa biển). Tháp, cầu thang, thấu kính, bọt sóng,
   hải âu, chùm sáng dựng bằng code (không có model CC0 đi vào được); còi sương mù tổng hợp bằng WebAudio. Không tải thêm tài nguyên mới.
 
+Nội thất kiến trúc khu Trường/Thị trấn/Ga/Sân bay (client/js/island/interiors/, docs/arch-school.md):
+  Texture sàn CC0 1.0 từ Poly Haven (https://polyhaven.com/license — "CC0"), bản 1k thu nhỏ còn 512 px:
+    tex/herringbone_parquet-512.jpg  https://polyhaven.com/a/herringbone_parquet
+    tex/marble_tiles-512.jpg         https://polyhaven.com/a/marble_tiles (pha sáng 50 % màu kem cho hợp tông toon)
+    tex/wood_floor-512.jpg           https://polyhaven.com/a/wood_floor
+    tex/interior_tiles-512.jpg       https://polyhaven.com/a/interior_tiles
+  Đồ đạc dùng lại models/kit/* đã có (KayKit Furniture/Restaurant Bits, Kenney Furniture/City Kit — CC0, xem trên).
 Hoạt ảnh biểu cảm nhân vật anime (client/js/island/vrm/vrm-emotes.js: Wave, Joy_Jump, Read, Cast, Celebrate, Bow):
   tự soạn khung hình bằng code trên xương chuẩn hoá VRM — KHÔNG dùng tài nguyên ngoài (0 byte tải thêm), thuộc dự án.
   Ngồi ghế (Sit_Chair) dựng từ KayKit Adventurers (CC0, đã ghi ở trên). Quaternius Universal Animation Library (CC0,
