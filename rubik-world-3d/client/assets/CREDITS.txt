@@ -260,3 +260,7 @@ Hải đăng Mũi Sóng (client/js/island/lighthouse/): chỉ dùng lại model 
   prop_crate_tomatoes, plant_bush_small, plant_beach_grass, furn_table_small, furn_chair_wood, furn_cabinet, furn_table_round,
   furn_bookshelf_full (Kenney / KayKit / Quaternius, CC0 — xem trên) và models/rua.glb (rùa biển). Tháp, cầu thang, thấu kính, bọt sóng,
   hải âu, chùm sáng dựng bằng code (không có model CC0 đi vào được); còi sương mù tổng hợp bằng WebAudio. Không tải thêm tài nguyên mới.
+Chi tiết thế giới (client/js/island/world-detail.js, 12/2026): chỉ dùng lại model CC0 đã có — không tải thêm tài nguyên mới.
+  Kenney (CC0): kit/prop_stall_red, prop_stall_green, prop_cart, prop_crate_tomatoes, prop_crate_carrots, prop_bench_park, prop_planter,
+  prop_lamppost, prop_signpost, plant_hedge, path_stones, plant_beach_grass (màu texture bảng màu nướng vào màu đỉnh lúc nạp — terrain.js NATURE.bake).
+  Quaternius Ultimate Nature (CC0): qn_tree_*, qn_birch_a, qn_pine_*, qn_bush_a, qn_flowers, qn_grass_b, qn_plant_a, qn_log (lùm cây, đồng hoa, gỗ trôi dạt).
