@@ -2,7 +2,7 @@
 //   chòm sao THẬT (toạ độ xích kinh/xích vĩ, xoay theo giờ trong đêm và đổi theo mùa: mỗi ngày game ≈ 1 tháng, vĩ độ Việt Nam 16°B)
 //   sao băng lẻ mỗi đêm + MƯA SAO BĂNG định kỳ (báo trước lúc chiều tối, có sao băng lớn kèm đuôi) · ước điều → thành tựu
 //   mây ti tầng cao (vệt mảnh, ửng hồng bình minh/hoàng hôn) · mây tích tầng thấp (sky.js) đổi hình chậm
-//   CHẾ ĐỘ NGẮM TRỜI (nút ⭐ / phím G): nằm xuống, camera ngửa lên; chạm sao → tên + điều thú vị; ban ngày chạm mây → đoán hình
+//   CHẾ ĐỘ NGẮM TRỜI (nút ⭐ / 😊 › 🌌 Nằm ngắm sao): nằm xuống, camera ngửa lên; chạm sao → tên + điều thú vị; ban ngày chạm mây → đoán hình
 // Draw call: sao 1 · đường nối chòm 1 · sao băng 1 · sao băng lớn 1 · mây ti 1. Mọi chuyển động trên GPU; CPU chỉ tính lại ~90 sao mỗi 0,5 s.
 import * as THREE from 'three';
 import { PHI } from './layout.js';
@@ -183,7 +183,7 @@ export function createSkyshow(ctx) {
   }
 
   // ---------- Chế độ ngắm trời ----------
-  const btn = document.createElement('button'); btn.id = 'bGaze'; btn.title = 'Ngắm trời (G)'; btn.textContent = '⭐';
+  const btn = document.createElement('button'); btn.id = 'bGaze'; btn.title = 'Ngắm trời (hoặc 😊 › 🌌)'; btn.textContent = '⭐';
   (document.querySelector('.vbtns') || document.body).appendChild(btn);
   const savedFov = camera.fov; let fadeIn = 0;
   function gaze(on = !st.gaze) {
@@ -217,7 +217,8 @@ export function createSkyshow(ctx) {
     for (let i = 0; i < 21 && bs > 0; i++) { const y = pl.cam.yaw + i * 2 * Math.PI / 21, v = bad(y, 1.05); if (v < bs - 1e-4) { bs = v; best = y; } }
     pl.cam.yaw = best; if (bs > 0) st.look.pitch = 1.42;
   }
-  btn.onclick = () => gaze(); addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat) gaze(); else if (st.gaze && /^(Key[WASD]|Arrow)/.test(e.code)) gaze(false); });
+  btn.onclick = () => gaze();   // phím G nay mở vòng cử chỉ 😊 (emotes.js) — ô 🌌 Nằm ngắm sao trong vòng gọi gaze()
+  addEventListener('keydown', e => { if (st.gaze && /^(Key[WASD]|Arrow)/.test(e.code)) gaze(false); });
   // chạm sao / mây
   const el = renderer.domElement, ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
   el.addEventListener('pointerdown', e => { down = st.gaze ? { x: e.clientX, y: e.clientY, py: e.clientY } : null; });
@@ -259,7 +260,7 @@ export function createSkyshow(ctx) {
     const eve = h < 12 ? S.day - 1 : S.day, showerNight = st.force || eve % 3 === 1;
     if (showerNight && h > 17.2 && h < 20.5 && st.announced !== eve) {
       st.announced = eve; st.shower = SHOWERS[st.sunRA >= 5 && st.sunRA < 14 ? 0 : 1];
-      ctx.toast(`🌠 <b>Đêm nay có mưa sao băng ${st.shower.name}!</b><br><small>Từ 21 giờ, nằm xuống bãi cỏ (nút ⭐ hoặc phím G) để ngắm và ước điều.</small>`, 8000);
+      ctx.toast(`🌠 <b>Đêm nay có mưa sao băng ${st.shower.name}!</b><br><small>Từ 21 giờ, nằm xuống bãi cỏ (nút ⭐ hoặc 😊 › 🌌) để ngắm và ước điều.</small>`, 8000);
     }
     const peak = showerNight && (h > 20.8 || h < 4.6);
     if (peak && !st.shower) st.shower = SHOWERS[st.sunRA >= 5 && st.sunRA < 14 ? 0 : 1];

@@ -24,8 +24,8 @@ Máy chuẩn: điện thoại tầm trung (đo giả lập: 390×844, DPR 2, UA 
 | NPC/thú có hoạt ảnh | ≤ 13 cùng lúc gần người chơi; xa > 34 m: cập nhật 1/2–1/4 khung hoặc dừng |
 | Cấp phát trong vòng lặp | 0 `new Vector3/Matrix4/[]/{}` mỗi khung — dùng biến tạm ở đầu module |
 | DOM mỗi khung | không đọc `innerHeight`/`getBoundingClientRect`/`offsetWidth` mỗi khung; ghi `textContent` chỉ khi giá trị đổi |
-| Chuyển cảnh (vào khu, mở bảng, bắt đầu mini game, lên xe) | **không khung > 100 ms**; dựng nặng chia nhỏ qua nhiều khung (`ctx.idle` / `await ctx.yieldFrame()`), không dựng đồng bộ cả khu trong 1 khung |
-| Biên dịch shader | vật liệu mới phải đi qua `warm()` (ocean.js) / `renderer.compileAsync` TRƯỚC khi hiện; không tạo vật liệu mới mỗi lần mở (dùng lại) |
+| Chuyển cảnh (vào khu, mở bảng, bắt đầu mini game, lên xe) | **không khung > 100 ms**; dựng nặng chia nhỏ qua nhiều khung (mục 6), không dựng đồng bộ cả khu trong 1 khung |
+| Biên dịch shader | vật mới nạp SAU lúc vào game (model, VRM, khu) → `await ctx.prewarm(obj)` TRƯỚC khi gắn vào cảnh; không tạo vật liệu mới mỗi lần mở (dùng lại) |
 
 ## 3. Ngân sách tải
 
@@ -51,3 +51,16 @@ node tools/perf-opt-cpu.mjs --out=docs/perf/opt-cpu/<nhanh> --sec=30  # CPU từ
 node tools/perf-gpu.mjs --json=docs/perf/gpu/<nhanh>.json             # draw call / tam giác / bộ nhớ GPU
 ```
 Số liệu trước/sau và lịch sử tối ưu: `docs/perf/smooth.md`.
+
+## 6. API chống khựng (client/js/island/smooth.js) — dùng khi thêm khu/nội dung
+| API | Dùng khi |
+|---|---|
+| `ctx.slice(gen)` | dựng khu bằng generator `function*` có `yield` giữa các phần (≤ ~5 ms mỗi phần); trả Promise. Mẫu: `academy/index.js` `buildSteps`, `castle.js` `layoutSteps` |
+| `ctx.idle(fn)` | việc nhỏ không gấp (lập chỉ mục, vẽ ảnh nền bản đồ, tải texture) — chạy cuối khung, ≤ 5 ms/khung (màn che: 55 ms) |
+| `await ctx.yieldFrame()` | trong hàm async: nhường 1 khung |
+| `await ctx.prewarm(obj)` | biên dịch shader + tải texture của `obj` (chỉ phần chưa vẽ lần nào) trước khi hiện |
+| `ctx.zoneBusy++` … `ctx.zoneBusy--` | khu đang dựng sau khi dịch chuyển: màn chuyển (feel.js) giữ tối tới khi xong (≤ φ³ ≈ 4,2 s). Mẫu: `ctx.slice(gen).then(ctx.settle).finally(() => ctx.zoneBusy--)` |
+| `ctx.upload(tex)` | ảnh canvas/texture vừa đổi → tải lên GPU lúc rảnh thay vì lúc vẽ |
+| Tự động | dịch chuyển xa (`player.teleport` > 21 m) và vào mini game: tự prewarm phần mới dưới màn chuyển; mỗi 1,6 s prewarm vật mới trong cảnh; SkinnedMesh dùng hình cầu bao tư thế gốc × φ (perf.js) |
+
+Điện thoại yếu: chất lượng tự động (autoq.js) khoá **30 fps đều** trước khi tắt bóng (mức 3) — đừng giả định 60 fps cho logic, luôn dùng `dt`.

@@ -403,7 +403,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     g.add(fx.group);
     ctx.boxes.push(...boxes);
     // ---------- chủ tiệm (NPC): đứng trước cửa, quay ra lối ----------
-    const keepers = [];
+    const keepers = [], shopDoors = [];
     SHOPS.forEach(sh => {
       const h = houses.find(x => x.shop === sh), T = SHOP_TALK[sh.id];
       let p, face;
@@ -411,6 +411,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       else { p = stalls[1].clone().add(new THREE.Vector3(0.95, 0, 0)); face = -Math.PI / 2; }
       const [u, v] = toLocal(p.x, p.z); p.y = gy(u, v);
       const k = { sh, p, face, hero: null, line: 0 }; keepers.push(k);
+      if (h) { const fp = h.front.clone(); const [fu, fv] = toLocal(fp.x, fp.z); fp.y = gy(fu, fv); shopDoors.push({ id: sh.id, name: sh.name, p: fp, n: h.n.clone(), open: () => shop.open(k), hero: [T.kind, T.h || 1.66, T.look] }); }   // cửa vào trong tiệm (shop-rooms.js)
       loadHero(T.kind, T.h || 1.66, T.look).then(hero => {
         if (!hero || !built || built.g !== g) return;
         hero.npc = true; hero.model.position.copy(p); hero.model.rotation.y = face; g.add(hero.model); hero.anim.play(hero.set.idle, 0); k.hero = hero;
@@ -421,7 +422,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       loadHero(SHOP_TALK.night.kind, 1.66, SHOP_TALK.night.look).then(hero => { if (!hero || !built || built.g !== g) return; hero.npc = true; hero.model.position.copy(p); hero.model.rotation.y = k.face; g.add(hero.model); hero.anim.play(hero.set.idle, 0); k.hero = hero; });
       ctx.colliders.push({ x: p.x, z: p.z, r: 0.35, alley: true }); }
     const life = createLife(ctx, { W, gy, vc, hw, U0, U1, PLAZA, keepers }); g.add(life.g);
-    built = { g, boxes, houses, lamps, stalls, meshes, keepers, fx, night, life, clock };
+    built = { g, boxes, houses, lamps, stalls, meshes, keepers, fx, night, life, clock, shopDoors };
   }
 
   function unbuild() {
@@ -435,6 +436,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
 
   const center = () => W((U0 + U1) / 2, vc(-30), Y);
   const shop = createShop(ctx, magic), bag = (ctx.bag = createBag(ctx, magic));
+  (ctx.shopDoors = ctx.shopDoors || {}).alley = () => (built ? built.shopDoors : []);
   function update(dt) {
     bag.update(dt);
     if (!built) return;
