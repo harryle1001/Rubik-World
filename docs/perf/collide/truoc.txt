@@ -1,0 +1,71 @@
+
+## thi-tran {"name":"thi-tran","frames":208,"fps":6.9,"jsAvg":76.2,"jsP95":125.6,"jsP99":169.5,"jsMax":228,"logicAvg":29.9,"logicP99":95,"renderAvg":46.3,"over33":208,"over50":198,"over100":31,"gcMinor":48,"gcMajor":4,"gcMs":297,"heapMB":[274.4,334.9,315.5],"heapSlopeMBmin":82.2,"mods":"perf 5.52 · school 4.27 · collide 3.60 · wild 0.68 · ambience 0.56 · academy 0.54 · train 0.49 · eggs 0.46","ivLive":2,"toPerS":0.6,"rafPerF":1,"listeners":220,"geo":318,"tex":213,"prog":182}
+┌─────────┬──────────────────────────────────────────────────────────────────────┬───────┬─────┐
+│ (index) │ fn                                                                   │ msF   │ pct │
+├─────────┼──────────────────────────────────────────────────────────────────────┼───────┼─────┤
+│ 0       │ 'updateMatrixWorld three/build/three.module.js:7772'                 │ 11.16 │ 6.7 │
+│ 1       │ 'projectObject three/build/three.module.js:30038'                    │ 4.3   │ 2.6 │
+│ 2       │ 'multiplyMatrices three/build/three.module.js:6262'                  │ 3.8   │ 2.3 │
+│ 3       │ 'renderObject three/build/three.module.js:22551'                     │ 1.53  │ 0.9 │
+│ 4       │ 'denormalize three/build/three.module.js:537'                        │ 1.53  │ 0.9 │
+│ 5       │ 'o.update :5'                                                        │ 1.15  │ 0.7 │
+│ 6       │ 'still island/perf.js:99'                                            │ 1.06  │ 0.6 │
+│ 7       │ 'WebGLRenderer.renderBufferDirect three/build/three.module.js:29463' │ 1.05  │ 0.6 │
+│ 8       │ 'bindVertexArray :0'                                                 │ 1.04  │ 0.6 │
+│ 9       │ 'texSubImage2D :0'                                                   │ 1.03  │ 0.6 │
+│ 10      │ 'update island/perf.js:158'                                          │ 1     │ 0.6 │
+│ 11      │ 'traverse three/build/three.module.js:7720'                          │ 0.98  │ 0.6 │
+│ 12      │ 'setProgram three/build/three.module.js:30501'                       │ 0.98  │ 0.6 │
+│ 13      │ 'normalizeSkinWeights three/build/three.module.js:32833'             │ 0.95  │ 0.6 │
+│ 14      │ 'update three/build/three.module.js:18021'                           │ 0.9   │ 0.5 │
+└─────────┴──────────────────────────────────────────────────────────────────────┴───────┴─────┘
+
+## quang-truong {"name":"quang-truong","frames":225,"fps":7.5,"jsAvg":69.5,"jsP95":111.8,"jsP99":134.5,"jsMax":168,"logicAvg":20.2,"logicP99":49.4,"renderAvg":49.3,"over33":222,"over50":199,"over100":18,"gcMinor":30,"gcMajor":2,"gcMs":187,"heapMB":[260,273.5,263],"heapSlopeMBmin":6,"mods":"perf 3.83 · ambience 2.36 · school 1.93 · collide 0.86 · academy 0.58 · wild 0.45 · train 0.43 · questsMod 0.38","ivLive":2,"toPerS":0.1,"rafPerF":1,"listeners":220,"geo":360,"tex":252,"prog":184}
+┌─────────┬──────────────────────────────────────────────────────────────────────┬───────┬─────┐
+│ (index) │ fn                                                                   │ msF   │ pct │
+├─────────┼──────────────────────────────────────────────────────────────────────┼───────┼─────┤
+│ 0       │ 'updateMatrixWorld three/build/three.module.js:7772'                 │ 11.67 │ 8.1 │
+│ 1       │ 'multiplyMatrices three/build/three.module.js:6262'                  │ 4.73  │ 3.3 │
+│ 2       │ 'projectObject three/build/three.module.js:30038'                    │ 4.1   │ 2.9 │
+│ 3       │ 'renderObject three/build/three.module.js:22551'                     │ 1.58  │ 1.1 │
+│ 4       │ 'update three/build/three.module.js:33064'                           │ 1.51  │ 1   │
+│ 5       │ 'update three/build/three.module.js:18021'                           │ 1.25  │ 0.9 │
+│ 6       │ 'still island/perf.js:99'                                            │ 1.13  │ 0.8 │
+│ 7       │ 'bindVertexArray :0'                                                 │ 1.11  │ 0.8 │
+│ 8       │ 'WebGLRenderer.renderBufferDirect three/build/three.module.js:29463' │ 1.09  │ 0.8 │
+│ 9       │ 'upload three/build/three.module.js:19283'                           │ 1.06  │ 0.7 │
+│ 10      │ 'update island/perf.js:158'                                          │ 1.03  │ 0.7 │
+│ 11      │ 'setProgram three/build/three.module.js:30501'                       │ 1.01  │ 0.7 │
+│ 12      │ 'o.update :5'                                                        │ 0.94  │ 0.7 │
+│ 13      │ 'applyMatrix4 three/build/three.module.js:4168'                      │ 0.78  │ 0.5 │
+│ 14      │ 'arraysEqual three/build/three.module.js:18261'                      │ 0.74  │ 0.5 │
+└─────────┴──────────────────────────────────────────────────────────────────────┴───────┴─────┘
+
+## hoc-vien {"name":"hoc-vien","frames":220,"fps":7.3,"jsAvg":76.1,"jsP95":117,"jsP99":160.4,"jsMax":275,"logicAvg":25.2,"logicP99":72.4,"renderAvg":50.9,"over33":220,"over50":219,"over100":21,"gcMinor":54,"gcMajor":2,"gcMs":333,"heapMB":[327.1,377,331.5],"heapSlopeMBmin":8.8,"mods":"academy 5.93 · perf 4.77 · collide 2.43 · academyLife 1.37 · academyCreatures 1.07 · forest 1.03 · school 0.90 · alley 0.65","ivLive":2,"toPerS":0.7,"rafPerF":1,"listeners":220,"geo":574,"tex":365,"prog":227}
+┌─────────┬──────────────────────────────────────────────────────────────────────┬──────┬──────┐
+│ (index) │ fn                                                                   │ msF  │ pct  │
+├─────────┼──────────────────────────────────────────────────────────────────────┼──────┼──────┤
+│ 0       │ 'updateMatrixWorld three/build/three.module.js:7772'                 │ 17.2 │ 11.4 │
+│ 1       │ 'multiplyMatrices three/build/three.module.js:6262'                  │ 5.04 │ 3.3  │
+│ 2       │ 'projectObject three/build/three.module.js:30038'                    │ 3.58 │ 2.4  │
+│ 3       │ 'texSubImage2D :0'                                                   │ 1.46 │ 1    │
+│ 4       │ 'update island/perf.js:158'                                          │ 1.38 │ 0.9  │
+│ 5       │ 'traverse three/build/three.module.js:7720'                          │ 1.28 │ 0.9  │
+│ 6       │ 'renderObject three/build/three.module.js:22551'                     │ 1.21 │ 0.8  │
+│ 7       │ 'still island/perf.js:99'                                            │ 1.19 │ 0.8  │
+│ 8       │ 'setProgram three/build/three.module.js:30501'                       │ 1.13 │ 0.8  │
+│ 9       │ 'o.update :5'                                                        │ 1.06 │ 0.7  │
+│ 10      │ 'applyMatrix4 three/build/three.module.js:4168'                      │ 1.04 │ 0.7  │
+│ 11      │ 'bindVertexArray :0'                                                 │ 0.95 │ 0.6  │
+│ 12      │ 'upload three/build/three.module.js:19283'                           │ 0.87 │ 0.6  │
+│ 13      │ 'WebGLRenderer.renderBufferDirect three/build/three.module.js:29463' │ 0.87 │ 0.6  │
+│ 14      │ 'update three/build/three.module.js:18021'                           │ 0.68 │ 0.5  │
+└─────────┴──────────────────────────────────────────────────────────────────────┴──────┴──────┘
+┌─────────┬────────────────┬────────┬─────┬───────┬───────┬───────┬───────┬──────────┬──────────┬───────────┬────────┬────────┬─────────┬─────────┬─────────┬──────┬────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬────────┬────────┬─────────┬───────────┬─────┬─────┬──────┬─────────────────────┐
+│ (index) │ name           │ frames │ fps │ jsAvg │ jsP95 │ jsP99 │ jsMax │ logicAvg │ logicP99 │ renderAvg │ over33 │ over50 │ over100 │ gcMinor │ gcMajor │ gcMs │ heapSlopeMBmin │ mods                                                                                                                          │ ivLive │ toPerS │ rafPerF │ listeners │ geo │ tex │ prog │ heap                │
+├─────────┼────────────────┼────────┼─────┼───────┼───────┼───────┼───────┼──────────┼──────────┼───────────┼────────┼────────┼─────────┼─────────┼─────────┼──────┼────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────┼────────┼─────────┼───────────┼─────┼─────┼──────┼─────────────────────┤
+│ 0       │ 'thi-tran'     │ 208    │ 6.9 │ 76.2  │ 125.6 │ 169.5 │ 228   │ 29.9     │ 95       │ 46.3      │ 208    │ 198    │ 31      │ 48      │ 4       │ 297  │ 82.2           │ 'perf 5.52 · school 4.27 · collide 3.60 · wild 0.68 · ambience 0.56 · academy 0.54 · train 0.49 · eggs 0.46'                  │ 2      │ 0.6    │ 1       │ 220       │ 318 │ 213 │ 182  │ '274.4/334.9/315.5' │
+│ 1       │ 'quang-truong' │ 225    │ 7.5 │ 69.5  │ 111.8 │ 134.5 │ 168   │ 20.2     │ 49.4     │ 49.3      │ 222    │ 199    │ 18      │ 30      │ 2       │ 187  │ 6              │ 'perf 3.83 · ambience 2.36 · school 1.93 · collide 0.86 · academy 0.58 · wild 0.45 · train 0.43 · questsMod 0.38'             │ 2      │ 0.1    │ 1       │ 220       │ 360 │ 252 │ 184  │ '260/273.5/263'     │
+│ 2       │ 'hoc-vien'     │ 220    │ 7.3 │ 76.1  │ 117   │ 160.4 │ 275   │ 25.2     │ 72.4     │ 50.9      │ 220    │ 219    │ 21      │ 54      │ 2       │ 333  │ 8.8            │ 'academy 5.93 · perf 4.77 · collide 2.43 · academyLife 1.37 · academyCreatures 1.07 · forest 1.03 · school 0.90 · alley 0.65' │ 2      │ 0.7    │ 1       │ 220       │ 574 │ 365 │ 227  │ '327.1/377/331.5'   │
+└─────────┴────────────────┴────────┴─────┴───────┴───────┴───────┴───────┴──────────┴──────────┴───────────┴────────┴────────┴─────────┴─────────┴─────────┴──────┴────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴────────┴────────┴─────────┴───────────┴─────┴─────┴──────┴─────────────────────┘
+Không lỗi console
