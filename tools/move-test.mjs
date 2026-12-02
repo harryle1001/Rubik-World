@@ -177,7 +177,7 @@ if (!DESK && want('touch')) {
   await touch('touchEnd', []); await T(900); out.released = await S();                                                                                     // nhả hết → dừng hẳn
   // ngón kéo xa vượt vòng rồi đổi hướng ngược: joystick nổi đi theo ngón → đổi hướng tức thì
   await touch('touchStart', [{ x: 90, y: 650, id: 3 }]); await touch('touchMove', [{ x: 90, y: 560, id: 3 }]); await T(300);
-  await touch('touchMove', [{ x: 90, y: 640, id: 3 }]); await T(80); out.reverseAfterOvershoot = await S();
+  await touch('touchMove', [{ x: 90, y: 640, id: 3 }]); await T(300); out.joyTop = await B(() => document.getElementById('joy').style.top); out.reverseAfterOvershoot = await S();
   await touch('touchEnd', []); await T(300);
   res.cases.touch = out;
 }
