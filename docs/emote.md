@@ -33,14 +33,32 @@ Quét cảnh khi cần (≤ 1 lần/8 s): InstancedMesh `kit-prop_bench|sport_be
 | Lệnh | Kết quả |
 |---|---|
 | `node tools/emote-test.mjs docs/shots/emote` (trang `/emote-lab.html`) | 32/32 cử chỉ chụp được, không lỗi — ảnh `docs/shots/emote/<id>.png` |
-| `node tools/emote-game-test.mjs docs/shots/emote` (game thật, điện thoại 390×844, 2 người) | xem bảng dưới — ảnh `docs/shots/emote/game-*.png` |
+| `node tools/emote-game-test.mjs docs/shots/emote [--desktop]` (game thật, 2 người) | điện thoại 10/11, máy tính 12/12 — bảng dưới |
 
-KẾT_QUẢ_GAME
+| Ca | Điện thoại 390×844 | Máy tính 1280×800 |
+|---|---|---|
+| Nhân vật VRM nạp, có 32 clip cử chỉ | ĐẠT | ĐẠT |
+| Nút 😊 hiện (ẩn khi đoạn phim/bảng mở) | ĐẠT | ĐẠT |
+| Vòng 21 ô nằm trọn màn hình, ô ≥ 40 px | ĐẠT (46 px) | ĐẠT (58 px) |
+| Chạm 👋 → vẫy tay, vòng tự đóng | ĐẠT | ĐẠT |
+| Nhảy giữ tới khi đi; đi là dừng ngay, chuyển sang bước đi | ĐẠT | ĐẠT |
+| Phím G mở vòng, phím 3 → vỗ tay | — | ĐẠT |
+| Ngồi băng ghế gần nhất (kit-prop_bench) — ảnh `game-sit-chair.png` | ĐẠT | ĐẠT |
+| Đi → đứng dậy, bỏ lệch ngồi | ĐẠT | ĐẠT |
+| Không có ghế → nhắc + ngồi bệt | ĐẠT | ĐẠT |
+| Đứng yên 8 s → tự đổi tư thế | chưa thấy trong 45 s* | ĐẠT (nhìn quanh) |
+| Online: người B thấy cử chỉ của A | ĐẠT | ĐẠT |
+| Máy chủ chặn gửi dồn (20 gói → 2) | ĐẠT | ĐẠT |
+
+\* Máy ảo không GPU (SwiftShader) chạy thời gian game ~⅓ đồng hồ thật, cộng Coach Ru đứng cạnh hay chào (động tác chen vào → tạm ngừng đếm) nên 8 s game chưa tới trong 45 s thật; bản máy tính cùng mã đạt. Ảnh trong game: `docs/shots/emote/game-*.png` (điện thoại), `game-*-desk.png` (máy tính).
 
 ## Đã sửa trong lúc kiểm tra
 - Clip dựng bằng code thiếu xương Idle → tay bật T-pose khi Idle mờ hết → thêm track giữ dáng Idle cho mọi xương.
 - Dấu xoắn tay phải (soi gương) sai → bỏ nhân dấu ở trục xoắn.
 - Sách lệch khỏi tay / nghiêng ra ngoài → (về sau dùng sách của up-char).
+- Phím G trùng với “ngắm trời” (skyshow.js) → G mở vòng cử chỉ; ô 🌌 *Nằm ngắm sao* gọi đúng chế độ ngắm trời có sẵn (nằm ngửa, camera ngửa, sao băng, ước điều); nút ⭐ giữ nguyên.
+- Idle bị khoá vĩnh viễn bởi `oneShot` cũ đã hết hạn của hệ khác → chỉ tính khi còn hạn; hệ khác chen động tác thì tạm ngừng đếm.
+- Ngồi ghế đặt trên bục: lấy mặt đất thật chỗ đứng (terrain + groundExtra) thay vì gốc model ghế.
 - `living.js` gọi `emote('pick')` (không có clip) → `pickup`.
 - Chờ nạp clip lần đầu có thể lặp vô hạn nếu tải lỗi → chỉ thử lại 1 lần, rồi dùng clip KayKit gần nghĩa.
 
