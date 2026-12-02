@@ -614,10 +614,10 @@ await run('ledge', 'Trèo gờ: đi vào mép cao 0,6–1,6 m → bám, đu lên
       if (ok) { const K = c.traverse.buildCourse(X, Z); return { X, Z, y0: K.y0, ledges: K.ledges || null }; } } return null; });
   if (!C) throw new Error('không dựng được bãi tập');
   // mép 1,2 m của bãi tập nằm ở x0 + 13 (traverse/course.js); đi thẳng +x vào mép
-  await ev(([x, z]) => { const p = __island.player; p.teleport(x, z); p.setRot && p.setRot(Math.PI / 2); p.cam.yaw = -Math.PI / 2; p.snapCamera && p.snapCamera(); }, [C.X + 6, C.Z]); await T(1500);
+  await ev(([x, z, y]) => { const p = __island.player; p.teleport(x, z, y + 0.05); p.setRot && p.setRot(Math.PI / 2); p.cam.yaw = -Math.PI / 2; p.snapCamera && p.snapCamera(); }, [C.X + 5.6, C.Z, C.y0]); await T(1500); await clearUi(10);
   let climbed = null, y0 = (await P()).y; const t0 = Date.now();
   if (TOUCH) await joyTo(0, -40); else { await ev(() => { __island.player.cam.yaw = -Math.PI / 2; }); await page.keyboard.down('KeyW'); }
-  while (Date.now() - t0 < 25000) { const a = await ev(() => __island.traverse.act && __island.traverse.act.name); if (a && /ledge|climb|mép/.test(a)) climbed = a; const p = await P(); if (climbed && !a && p.y > y0 + 0.5) break; await T(150); }
+  while (Date.now() - t0 < 25000) { const a = await ev(() => { __island.player.cam.yaw = -Math.PI / 2; return __island.traverse.act && __island.traverse.act.name; }); if (a && /mantle|ledge|climb/.test(a)) climbed = a; const p = await P(); if (climbed && !a && p.y > y0 + 0.5) break; await T(150); }
   if (TOUCH) await joyUp(); else await page.keyboard.up('KeyW');
   const y1 = (await P()).y; await shot('treo-go'); row.note = `hành động: ${climbed} · cao thêm ${(y1 - y0).toFixed(2)} m`;
   if (!climbed || y1 - y0 < 0.5) throw new Error('không trèo được gờ');
@@ -654,7 +654,7 @@ await run('ferry', 'Phà: lên phà ở bến → phà chạy, đứng/đi trên
   if (wet || far || a1.y < a1.w - 0.3) throw new Error('rơi khỏi phà');
   if (moved < 8) throw new Error('phà không chạy trong 75 s');
   // tua tới bến rồi xuống
-  for (let i = 0; i < 30 && (await ev(() => __island.sea.pilot.aboard)); i++) { await act(/⏭|🏝️|Xuống phà/, { sec: 2, must: false }); await T(1500); }
+  for (let i = 0; i < 30 && (await ev(() => __island.sea.pilot.aboard)); i++) { await tapText(/Tới bến/, 'body', { must: false }); await act(/🏝️|Xuống phà/, { sec: 2, must: false }); await T(1500); }   // ⏭ Tới bến: nút riêng (không phải nút hành động)
   if (await ev(() => __island.sea.pilot.aboard)) throw new Error('không xuống được phà');
 });
 await run('spell', 'Vòng phép: mở vòng ✨ → chọn 1 phép → phép được thi triển', async row => {
