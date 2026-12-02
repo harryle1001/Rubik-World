@@ -949,7 +949,7 @@ namespace PhaoHam
             if (dmg > 0) AmThanh.PhatGiaoDien("trungdich", 0.6f);
         }
 
-        public void ThongBao(string s) { tThongBao.text = s; hetThongBao = Time.time + 4.2f; }
+        public void ThongBao(string s) { tThongBao.text = s; hetThongBao = Time.time + 4.2f; if (!trongTran) TrangThai(s); }
 
         public void KetQua(bool thang, string lyDo, int satThuong, int ha, int xp)
         {

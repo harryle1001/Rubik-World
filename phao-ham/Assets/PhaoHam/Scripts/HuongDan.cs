@@ -100,7 +100,7 @@ namespace PhaoHam
             if (buoc < 0) return;
             if (!DieuKhien.CamUng && Keyboard.current != null && Keyboard.current.hKey.wasPressedThisFrame) { Xong(); return; }
             var toi = ShipNet.CuaToi; var dk = DieuKhien.I;
-            if (toi == null || dk == null || !toi.IsSpawned || toi.chim.Value) return;
+            if (toi == null || dk == null || !toi.IsSpawned || toi.chim.Value) { batDauBuoc = Time.time; return; }
             bool xong = buoc switch
             {
                 0 => dk.ga > gaDau || toi.gaNV.Value >= 2,
