@@ -80,3 +80,33 @@ Khu vực rừng đền (khu I) và vịnh làng chài không thêm gì (đã đ
 | mini-game | 59,2 → 58,6 | 120 → 119 |
 | giao-dien | 49,3 → 47,1 | 105 → 102 |
 Chênh ±5 ms là nhiễu giữa 2 lần chạy (máy ảo, SwiftShader); không kịch bản nào tệ đi rõ rệt. Số đầy đủ: `docs/perf/world-up/cpu-nodetail/`, `cpu-sau/`.
+
+### Vòng 2 (sau up-arch-school, up-arch-academy, up-emote, up-bike)
+| Cỡ | Kết quả | Đỏ |
+|---|---|---|
+| Máy tính | 25/29 | `academy`, `destiny`, `lighthouse` (cũ) · `bike` (chạy riêng `--only=bike` và `--only=shop,bike` đều đạt 5,4–5,7 m) |
+| Dọc | 26/29 | `academy`, `destiny` (cũ) · `plane` (chập chờn — đã ghi ở docs/skill-upgrade.md) |
+| Ngang | 25/29 | `academy`, `destiny`, `lighthouse` (cũ) · `bike` (như trên) |
+| Va chạm máy tính | 39/40 | `school-kit-bush` (-23,-9) đi sát bụi — vật có sẵn ở sân trường |
+| Va chạm điện thoại | 38/40 | ghế kit (47,-2), thùng rác trường (-1,11) — vật có sẵn, không thuộc world-detail |
+
+`bike` chỉ đỏ khi chạy sau bước `mg` (26 mini game, ~8 phút): xe đi 1,5–3,4 m trong 1,8–3 s (≈ tốc độ đi bộ). Chạy riêng đạt → nghi trạng thái để lại sau chuỗi mini game dài hoặc thời gian mô phỏng bị thoại tự bật ăn mất; cần theo dõi thêm (chưa tái hiện được ngoài chuỗi đầy đủ).
+
+### Vòng 3 — sau up-traverse
+**Lỗi do ghép đã sửa:** cảnh Giáng sinh (`paint/noel.js`, Kenney Holiday Kit) trỏ tới `assets/noel/Textures/colormap.png` nhưng `.gitignore` (`*.png`) làm file không vào repo → 24 lỗi 404 mỗi lần vào game, model Noel mất màu. Thêm texture gốc CC0 (512², từ bản sao `github.com/shorepine/kenney` 3d/holiday) + ngoại lệ `.gitignore` đúng thư mục. Sau sửa: 0 lỗi console; người tuyết trắng, tuần lộc nâu, kẹo gậy sọc đỏ-trắng.
+
+**Vòng 3 — kết quả (bản nhánh chính + up-world):**
+| Cỡ | Kết quả | Đỏ |
+|---|---|---|
+| Máy tính | 25/29 | `walk` (đã sửa sau đó), `broom` (đã sửa kịch bản), `academy`, `destiny` |
+| Dọc | 25/29 | `walk` (đã sửa), `house` (chạy `academy,house` đạt — chạy riêng cần bước nhận đũa), `destiny`, `lighthouse` |
+| Ngang | 26/29 | `academy`, `destiny`, `lighthouse` (cũ) — `walk` đạt với bản sửa |
+
+Sửa trong vòng 3:
+- **walk** (lỗi game do ghép): bồn cây phượng + bồn đá 0,4 m ngay sau cổng trường (zone-school.js, toạ độ 2D [120, 380]) nằm giữa trục điểm xuất phát → sân trường; sau up-traverse bot kẹt ở (-41, 9) cả máy tính lẫn dọc. Bỏ đúng cây này (giữ 4 cây sân trường còn lại) → walk đạt 2 cỡ.
+- **broom** (kịch bản): máy ảo có lúc ~2 fps, giữ ⬆ 1,5 s giờ thật chỉ được vài khung mô phỏng (chổi lên 0,1 m) → giữ tới khi đủ cao (≤ 10 lượt). Chạy riêng: 4,6–5,1 m.
+- `unlock()` dùng chung mở khoá Gói Phụ huynh trong test (class, house) cho lượt `--only`.
+- Kiểm tra cuối `--only=walk,bike,broom,class` (máy tính): walk ✅ broom ✅ class ✅; **bike** ❌ khi chạy sau walk (0,2 m) nhưng chạy riêng ✅ 5,7 m — trùng lỗi kịch bản "thẻ NPC tự mở khi đang đi" mà nhánh `claude/up-fix` đã sửa (chưa ghép lúc viết báo cáo).
+
+**Còn đỏ có sẵn (không do đợt ghép):** `academy` (chân cầu thang tầng 1), `destiny` (lối đá bước qua lạch), `lighthouse` (cầu thang xoắn chỉ tới 5,6/25,9 m).
+**Chờ:** `claude/up-fix` chưa ghép vào nhánh chính → khi ghép cần chạy lại full-playtest 3 cỡ.
