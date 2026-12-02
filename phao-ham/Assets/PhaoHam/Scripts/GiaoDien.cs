@@ -964,6 +964,8 @@ namespace PhaoHam
         }
 
         public static bool ChuotTrenUI() => EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+        /// <summary>(móc nối phiên 2) Bảng Cài đặt / Kết quả đang mở → DieuKhien ngừng đọc thao tác lái/bắn.</summary>
+        public bool DangMoBangPhu => (cgCaiDat != null && cgCaiDat.gameObject.activeSelf) || (cgKetQua != null && cgKetQua.gameObject.activeSelf);
 
         void ThemChiBao(Vector3 tu)
         {

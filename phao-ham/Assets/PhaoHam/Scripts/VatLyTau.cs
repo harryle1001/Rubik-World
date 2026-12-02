@@ -62,9 +62,15 @@ namespace PhaoHam
         public TrangThaiDC s;
         public ushort ack;      // số thứ tự nhập liệu mới nhất máy chủ đang dùng
         public byte buoc;       // số bước vật lý máy chủ đã chạy với nhập liệu đó
+        public byte doiCho;     // tăng mỗi lần máy chủ đặt thẳng vị trí (hồi sinh, dịch chuyển) → khách nhảy thẳng, không nội suy trượt
+        public sbyte laiKhoa;   // bánh lái kẹt −100..100 · KhongKhoa = không kẹt
+        public float tocMax, quayMax, giaToc;   // thông số đang hiệu lực (tăng tốc, hỏng máy, thủng…) để khách dự đoán khớp
+        public const sbyte KhongKhoa = sbyte.MinValue;
         public void NetworkSerialize<T>(BufferSerializer<T> b) where T : IReaderWriter
         {
             b.SerializeValue(ref t); b.SerializeValue(ref ack); b.SerializeValue(ref buoc);
+            b.SerializeValue(ref doiCho); b.SerializeValue(ref laiKhoa);
+            b.SerializeValue(ref tocMax); b.SerializeValue(ref quayMax); b.SerializeValue(ref giaToc);
             s.NetworkSerialize(b);
         }
     }

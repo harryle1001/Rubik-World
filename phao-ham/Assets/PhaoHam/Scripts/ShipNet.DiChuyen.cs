@@ -21,6 +21,8 @@ namespace PhaoHam
 
         // ── máy chủ
         ushort soVao; int buocTuVao; bool coVao; int nhipGuiMC;
+        TrangThaiDC stSauBuoc; byte doiChoMC;          // phát hiện vị trí bị đặt thẳng (HoiSinh) giữa 2 bước
+        int doiChoKhach = -1; float laiKhoaKhach = float.NaN;
 
         // ── khách: dự đoán tàu của mình
         struct MucLS { public int buoc; public TrangThaiDC s; }
@@ -40,8 +42,9 @@ namespace PhaoHam
 
         void KhoiTaoDiChuyen()
         {
-            st = stTruoc = TrangThaiDC.Tu(transform);
+            st = stTruoc = stSauBuoc = TrangThaiDC.Tu(transform);
             tocDoHinhTruoc = 0;
+            chim.OnValueChanged += KhiChimRung;
             nhipGuiMC = (int)(NetworkObjectId & 1);   // so le các tàu để gói gửi đều đặn
             hp.OnValueChanged += KhiMatMau;
             danNV.OnValueChanged += KhiDoiDan;
@@ -73,14 +76,22 @@ namespace PhaoHam
         // ───────────────────────── máy chủ: một bước vật lý + gửi trạng thái
         void BuocDiChuyenMayChu(bool danh, float dt)
         {
+            // ai đó (HoiSinh…) đặt thẳng st giữa 2 bước → đánh dấu để khách nhảy thẳng thay vì trượt dài
+            if ((st.viTri - stSauBuoc.viTri).sqrMagnitude > 0.01f || Mathf.Abs(Mathf.DeltaAngle(st.huong, stSauBuoc.huong)) > 0.5f) doiChoMC++;
             stTruoc = st;
             float lai = danh ? LaiTu(vao) : 0;
             if (Hong(BoPhan.BanhLai)) lai = laiKet;   // kẹt lái (ShipNet.ChienDau.cs): bánh lái đứng yên ở góc lúc hỏng
             VatLyTau.Buoc(ref st, danh ? vao.ga : 0, lai, S, dt, this);
+            stSauBuoc = st;
             if (buocTuVao < 255) buocTuVao++;
             tocDoNV.Value = st.tocDo;
             if ((nhipGuiMC++ & 1) == 0)
-                TrangThaiRpc(new GoiDC { t = Time.fixedTimeAsDouble, s = st, ack = soVao, buoc = (byte)Mathf.Max(1, buocTuVao) });
+                TrangThaiRpc(new GoiDC
+                {
+                    t = Time.fixedTimeAsDouble, s = st, ack = soVao, buoc = (byte)Mathf.Max(1, buocTuVao), doiCho = doiChoMC,
+                    laiKhoa = Hong(BoPhan.BanhLai) ? (sbyte)Mathf.RoundToInt(Mathf.Clamp(laiKet, -1, 1) * 100) : GoiDC.KhongKhoa,
+                    tocMax = S.tocDo, quayMax = S.quay, giaToc = S.giaToc,
+                });
         }
 
         [Rpc(SendTo.NotServer, Delivery = RpcDelivery.Unreliable)]
@@ -88,6 +99,25 @@ namespace PhaoHam
         {
             DongHoMayChu.NhanGoi(g.t);
             if (soGoi > 0 && g.t <= demGoi[soGoi - 1].t) return;       // đến sai thứ tự → bỏ
+            if (S != null)
+            {
+                // thông số đang hiệu lực (tăng tốc / hỏng máy / thủng / xích) — dự đoán dùng đúng số như máy chủ
+                S.tocDo = g.tocMax; S.quay = g.quayMax; S.giaToc = g.giaToc;
+                laiKhoaKhach = g.laiKhoa == GoiDC.KhongKhoa ? float.NaN : g.laiKhoa / 100f;
+            }
+            if (doiChoKhach >= 0 && g.doiCho != doiChoKhach)
+            {
+                // hồi sinh / dịch chuyển: bỏ bộ đệm, nhảy thẳng, xóa lịch sử dự đoán
+                soGoi = 0;
+                st = stTruoc = g.s; lechHinh = Vector3.zero; lechHuong = 0;
+                for (int i = 0; i < SoLichSu; i++) lichSu[i].buoc = -1;
+                caoSong = chuiSong = nghiengSong = 0; nghieng = nghiengV = chui = chuiV = nay = nayV = 0;
+                tocDoHinhTruoc = g.s.tocDo; giaLoc = 0;
+                doiChoKhach = g.doiCho;
+                demGoi[soGoi++] = g;
+                return;
+            }
+            doiChoKhach = g.doiCho;
             if (soGoi == demGoi.Length) { System.Array.Copy(demGoi, 1, demGoi, 0, soGoi - 1); soGoi--; }
             demGoi[soGoi++] = g;
             if (LaCuaToi && !chim.Value) HoaGiai(g);
@@ -111,7 +141,9 @@ namespace PhaoHam
             // dự đoán bằng đúng nhập liệu đã gửi (máy chủ cũng chỉ có nó) → hai bên khớp nhau
             bool danh = !chim.Value && TranDau.I != null && TranDau.I.trangThai.Value == 1;
             stTruoc = st;
-            VatLyTau.Buoc(ref st, danh ? vaoGui.ga : 0, danh ? LaiTu(vaoGui) : 0, S, dt, this);
+            float lai = danh ? LaiTu(vaoGui) : 0;
+            if (!float.IsNaN(laiKhoaKhach)) lai = laiKhoaKhach;       // kẹt lái: như máy chủ
+            VatLyTau.Buoc(ref st, danh ? vaoGui.ga : 0, lai, S, dt, this);
             lichSu[buocKhach % SoLichSu] = new MucLS { buoc = buocKhach, s = st };
         }
 
@@ -261,7 +293,7 @@ namespace PhaoHam
             float k = 4.236f * Mathf.Sqrt(26f / S.L) * (0.618f + 0.236f * Mathf.Max(1, S.soNong));
             nghiengV += d.x * k;             // phản lực trên boong: bắn sang phải → thân nghiêng sang trái
             chuiV -= d.z * k * 0.618f;       // bắn về trước → ngóc mũi
-            if (LaCuaToi) DieuKhien.I?.Rung(0.16f);
+            if (LaCuaToi) { DieuKhien.I?.Rung(0.1f); RungTay.Phat(0); }   // cả loạt pháo cộng dồn vẫn chỉ rung vừa
         }
 
         void KhiMatMau(float cu, float moi)
@@ -276,6 +308,18 @@ namespace PhaoHam
         }
 
         void KhiDoiDan(byte cu, byte moi) => BoQuaGiat();
+
+        /// <summary>Tàu chìm gần camera: rung theo khoảng cách (tàu mình chìm: rung mạnh nhất).</summary>
+        void KhiChimRung(bool cu, bool moi)
+        {
+            if (!moi || cu || Application.isBatchMode) return;
+            var dk = DieuKhien.I;
+            if (dk == null || dk.cam == null) return;
+            if (LaCuaToi) { dk.Rung(1f); RungTay.Phat(2); return; }
+            float d = Vector3.Distance(dk.cam.transform.position, transform.position);
+            float m = 0.618f * Mathf.Clamp01(1 - d / 686f);
+            if (m > 0.05f) dk.Rung(m);
+        }
 
         /// <summary>Đổi đạn làm mọi pháo nạp lại — không phải phát bắn, đừng giật.</summary>
         public void BoQuaGiat() => boQuaGiatDen = Time.time + 0.262f;

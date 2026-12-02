@@ -89,7 +89,7 @@ namespace PhaoHam
     public static class RungTay
     {
         public static bool Bat { get => PlayerPrefs.GetInt("ph_rung", 1) == 1; set => PlayerPrefs.SetInt("ph_rung", value ? 1 : 0); }
-        static float hetTay = -1;
+        static float hetTay = -1, hetChan = -1;
         static bool coBat = true; static float hetHanBat;
         static readonly int[] Ms = { 16, 42, 68 };
         static readonly float[] Motor = { 0.16f, 0.42f, 0.68f };
@@ -100,6 +100,8 @@ namespace PhaoHam
             if (Time.unscaledTime >= hetHanBat) { hetHanBat = Time.unscaledTime + 1; coBat = Bat; }
             if (!coBat) return;
             muc = Mathf.Clamp(muc, 0, 2);
+            // tiết chế: rung mạnh (trúng đạn) cách nhau ≥ 0,262 s để máy không rung liên hồi khi bị bắn dồn
+            if (muc > 0) { if (Time.unscaledTime < hetChan) return; hetChan = Time.unscaledTime + 0.262f; }
             var gp = Gamepad.current;
             if (gp != null)
             {
@@ -107,6 +109,13 @@ namespace PhaoHam
                 hetTay = Time.unscaledTime + TgTay[muc];
             }
             if (DieuKhien.CamUng) RungMay(Ms[muc]);
+        }
+
+        /// <summary>Tắt ngay motor tay cầm (về cảng, mất focus, tạm dừng).</summary>
+        public static void Dung()
+        {
+            hetTay = -1;
+            Gamepad.current?.SetMotorSpeeds(0, 0);
         }
 
         /// <summary>Gọi mỗi khung (DieuKhien.Update): tắt motor tay cầm khi hết giờ.</summary>
