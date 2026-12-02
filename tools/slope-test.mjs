@@ -161,7 +161,8 @@ for (const [name, wps] of ROUTES.filter(r => !RF || r[0].includes(RF))) for (con
         const q = P.pos, L = Math.hypot(tx - q.x, tz - q.z); if (L < (mode === 'bike' ? 2.5 : 1.2)) { done = true; break; }
         if (L < best - 0.3) { best = L; bestT = t; } if (t - bestT > 3) break;   // 3 s không tiến (đã thử né) = kẹt
         let ux = (tx - q.x) / L, uz = (tz - q.z) / L;
-        if (mode === 'walk' && t - bestT > 0.5 && side <= 0) { side = 0.7; sgn = -sgn; dodge++; }   // vướng vật nhỏ: né sang bên 0,7 s như người chơi thật
+        if (mode === 'walk' && t - bestT > 0.5 && side <= 0 && !(S.ge(q.x, q.z, q.y + 0.6) > S.hT(q.x, q.z) + 0.5)) {   // trên cầu/sàn cao: không né ngang (rơi khỏi cầu)
+          side = 0.7; sgn = -sgn; dodge++; }   // vướng vật nhỏ: né sang bên 0,7 s như người chơi thật
         if (side > 0) { side -= dt; const c1 = Math.cos(1.1 * sgn), s1 = Math.sin(1.1 * sgn); [ux, uz] = [ux * c1 - uz * s1, ux * s1 + uz * c1]; }
         P.cam.yaw = 0; const s = mode === 'walk' ? 0.9 : 1; P.input.x = ux * s; P.input.z = uz * s; P.input.run = false;
         S.U(dt); t += dt; frames++; if (!P.grounded) air++;
@@ -169,7 +170,7 @@ for (const [name, wps] of ROUTES.filter(r => !RF || r[0].includes(RF))) for (con
       }
       if (!done) { const q = P.pos, ux = (tx - q.x), uz = (tz - q.z), l = Math.hypot(ux, uz) || 1;
         const deg = Math.atan(Math.abs(sup(q.x + ux / l * 0.8, q.z + uz / l * 0.8, q.y + 0.6) - q.y) / 0.8) * 180 / Math.PI;
-        P.input.x = P.input.z = 0; stuck.push({ leg: k, at: [+q.x.toFixed(1), +q.z.toFixed(1), +q.y.toFixed(1)], to: [tx, tz], left: +Math.hypot(ux, uz).toFixed(1), deg: +deg.toFixed(0), wall: C.blocked(q.x + ux / l * 0.5, q.z + uz / l * 0.5, q.y, sup(q.x + ux / l * 0.5, q.z + uz / l * 0.5, q.y + 0.6)), who: S.who(q.x + ux / l * 0.6, q.z + uz / l * 0.6), st: [P.vehicle ? 'V:' + Object.keys(P.vehicle).slice(0, 4).join(',') : '', P.hover != null ? 'H' : '', P.glide && P.glide.on ? 'G' : '', c.dive && c.dive.swimming ? 'S' : '', 'sp' + P.speed.toFixed(2), 'in' + P.input.x.toFixed(2) + ',' + P.input.z.toFixed(2)].join(' ') });
+        P.input.x = P.input.z = 0; stuck.push({ leg: k, at: [+q.x.toFixed(1), +q.z.toFixed(1), +q.y.toFixed(1)], to: [tx, tz], left: +Math.hypot(ux, uz).toFixed(1), deg: +deg.toFixed(0), wall: C.blocked(q.x + ux / l * 0.5, q.z + uz / l * 0.5, q.y, sup(q.x + ux / l * 0.5, q.z + uz / l * 0.5, q.y + 0.6)), who: S.who(q.x + ux / l * 0.6, q.z + uz / l * 0.6) + " | src:" + JSON.stringify(C.srcAt(q.x + ux / l * 0.6, q.z + uz / l * 0.6)), st: [P.vehicle ? 'V:' + Object.keys(P.vehicle).slice(0, 4).join(',') : '', P.hover != null ? 'H' : '', P.glide && P.glide.on ? 'G' : '', c.dive && c.dive.swimming ? 'S' : '', 'sp' + P.speed.toFixed(2), 'in' + P.input.x.toFixed(2) + ',' + P.input.z.toFixed(2)].join(' ') });
         const yy = P.pos.y; P.vehicle = null; P.teleport(tx, tz, sup(tx, tz, yy + 1.2)); await sleep(600); for (let i = 0; i < 2; i++) { C.plan(); C.work(300); } }
     }
     P.vehicle = null; return { stuck, frames, air, dodge };
@@ -181,7 +182,8 @@ fs.writeFileSync(`${OUT}/routes.json`, JSON.stringify(routeRes, null, 1));
 console.log(`Tuyến chính: ${routeRes.filter(r => !r.stuck.length).length}/${routeRes.length} thông · chỗ kẹt: ${routeRes.reduce((s, r) => s + r.stuck.length, 0)}`);
 
 // ---------- ảnh chụp các chỗ lỗi nặng nhất (đường chính trước) ----------
-const worst = [...main, ...bad.filter(r => !main.includes(r))].slice(0, SHOTS);
+const SAME = arg('same', '');   // --same=<slope.json cũ>: chụp lại đúng các chỗ đó (so trước/sau)
+const worst = SAME ? JSON.parse(fs.readFileSync(SAME, 'utf8')).list.slice(0, SHOTS) : [...main, ...bad.filter(r => !main.includes(r))].slice(0, SHOTS);
 await page.evaluate(() => { __island.player.update = __sl.U; });
 for (let i = 0; i < worst.length; i++) {
   const r = worst[i], iss = r.issues[0];

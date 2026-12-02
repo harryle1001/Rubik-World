@@ -22,6 +22,7 @@
 - **Hiệu năng (bắt buộc đọc khi thêm nội dung):** `docs/perf/budget.md` ngân sách mỗi khu + API chống khựng `smooth.js` (`ctx.slice`/`ctx.idle`/`ctx.prewarm`/`ctx.zoneBusy`); đo khựng chuyển cảnh: `node tools/perf-smooth.mjs --json=<file>` (docs/perf/smooth.md).
 - Đo CPU/bộ nhớ điện thoại (CPU 4×, 8 kịch bản + rò rỉ vào/ra): `node tools/perf-opt-cpu.mjs --out=<thư-mục> [--leak]` (docs/perf/opt-cpu.md). Dỡ khu/nhóm: dùng `freeAll(root)` (client/js/island/free.js); lưới/texture dùng chung đánh dấu `userData.shared`.
 - `client/js/island/collide.js` lưới va chạm CHUNG cho mọi mesh tĩnh (tự quét, không cần đăng ký; vật mới tự chặn) · kiểm thử: `node tools/collide-test.mjs docs/shots/collide [--mobile]` (docs/collide-test.md).
+- Dốc (player.js): leo ≤ 46°, trượt > 50°, bước bậc ≤ 0,6 m, hút mặt đất theo tốc độ · mặt đất mới (heightAt lo độ cao) gắn `userData.noCollide` · kiểm thử: `node tools/slope-test.mjs <thư-mục> [--routes-only]` (docs/slope-fix.md).
 - `server/index.js` Express + Socket.io (namespace `/island` cho đảo 3D).
 - 🚲 Xe đạp: `bikes.js` (20 kiểu, chân chống) · `vehicles.js` (dốc, bám 2 bánh, nghiêng cua, va chạm, lên/xuống) · `ride-pose.js` (IK tay/chân) · vật lý `player.js` nhánh `V.bike` · kiểm thử: `node tools/bike-test.mjs docs/shots/bike [--size=port|land]` (docs/bike-upgrade.md).
 - `client/js/island/silver-board.js` 🏄 Ván bạc bay (phím U) · `mg/sport/board-race.js` đua ván 3 đường · kiểm thử: `node tools/board-test.mjs <thư-mục> [--mobile] [--track=coast|canyon|cloud]`.

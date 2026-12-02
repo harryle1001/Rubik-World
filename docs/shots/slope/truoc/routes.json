@@ -1,0 +1,639 @@
+[
+ {
+  "name": "Học viện: bến → đường mòn gấp khúc khắc vách (2 nhánh) → cổng → sân → đại sảnh",
+  "mode": "walk",
+  "legs": 10,
+  "stuck": [
+   {
+    "leg": 6,
+    "at": [
+     -824.8,
+     -761.2,
+     55
+    ],
+    "to": [
+     -817.76,
+     -763.76
+    ],
+    "left": 7.5,
+    "deg": 28,
+    "wall": false,
+    "who": "",
+    "st": "    sp3.27 in0.00,0.00"
+   }
+  ],
+  "frames": 1871,
+  "air": 0,
+  "dodge": 4
+ },
+ {
+  "name": "Học viện: bến → đường mòn gấp khúc khắc vách (2 nhánh) → cổng → sân → đại sảnh",
+  "mode": "bike",
+  "legs": 10,
+  "stuck": [
+   {
+    "leg": 2,
+    "at": [
+     -811.1,
+     -748.8,
+     1.6
+    ],
+    "to": [
+     -896.76,
+     -752.76
+    ],
+    "left": 85.7,
+    "deg": 4,
+    "wall": true,
+    "who": "",
+    "st": "V:speed,accel,turn,anim    sp0.00 in0.00,0.00"
+   },
+   {
+    "leg": 3,
+    "at": [
+     -900.1,
+     -756.3,
+     30.2
+    ],
+    "to": [
+     -904.76,
+     -756.76
+    ],
+    "left": 4.6,
+    "deg": 14,
+    "wall": true,
+    "who": "",
+    "st": "V:speed,accel,turn,anim    sp0.00 in0.00,0.00"
+   },
+   {
+    "leg": 6,
+    "at": [
+     -824.8,
+     -762,
+     55
+    ],
+    "to": [
+     -817.76,
+     -763.76
+    ],
+    "left": 7.2,
+    "deg": 28,
+    "wall": false,
+    "who": "inst<academy-castle",
+    "st": "V:speed,accel,turn,anim    sp0.00 in0.00,0.00"
+   },
+   {
+    "leg": 9,
+    "at": [
+     -809.2,
+     -821.9,
+     55.2
+    ],
+    "to": [
+     -811.76,
+     -831.76
+    ],
+    "left": 10.2,
+    "deg": 0,
+    "wall": false,
+    "who": "mesh<",
+    "st": "V:speed,accel,turn,anim    sp0.00 in0.00,0.00"
+   }
+  ],
+  "frames": 799,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Rừng Học viện: cổng rừng → hồ",
+  "mode": "walk",
+  "legs": 2,
+  "stuck": [],
+  "frames": 918,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Rừng Học viện: cổng rừng → hồ",
+  "mode": "bike",
+  "legs": 2,
+  "stuck": [],
+  "frames": 309,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Rừng Thiên Định: bia đá → khe dốc → cầu khỉ → hồ gương",
+  "mode": "walk",
+  "legs": 31,
+  "stuck": [
+   {
+    "leg": 7,
+    "at": [
+     -113.8,
+     -257.1,
+     -0.3
+    ],
+    "to": [
+     -112,
+     -263
+    ],
+    "left": 6.2,
+    "deg": 51,
+    "wall": false,
+    "who": "dest-stones<destiny;dest-vines<destiny;kit-plant_beach_grass<",
+    "st": "    sp3.89 in0.00,0.00"
+   },
+   {
+    "leg": 11,
+    "at": [
+     -108.7,
+     -278.1,
+     8.1
+    ],
+    "to": [
+     -105,
+     -278
+    ],
+    "left": 3.7,
+    "deg": 0,
+    "wall": true,
+    "who": "dest-thicket<destiny;dest-stones<destiny",
+    "st": "    sp1.10 in0.00,0.00"
+   },
+   {
+    "leg": 25,
+    "at": [
+     -128.4,
+     -296.9,
+     7.7
+    ],
+    "to": [
+     -140.4,
+     -297
+    ],
+    "left": 12,
+    "deg": 4,
+    "wall": true,
+    "who": "",
+    "st": "    sp0.00 in0.00,0.00"
+   }
+  ],
+  "frames": 2004,
+  "air": 7,
+  "dodge": 19
+ },
+ {
+  "name": "Rừng Thiên Định: bia đá → khe dốc → cầu khỉ → hồ gương",
+  "mode": "bike",
+  "legs": 31,
+  "stuck": [
+   {
+    "leg": 6,
+    "at": [
+     -100.1,
+     -244.2,
+     -0.3
+    ],
+    "to": [
+     -112,
+     -257.2
+    ],
+    "left": 17.7,
+    "deg": 11,
+    "wall": false,
+    "who": "",
+    "st": "V:speed,accel,turn,anim    sp0.00 in0.00,0.00"
+   },
+   {
+    "leg": 11,
+    "at": [
+     -108.6,
+     -278.1,
+     8.1
+    ],
+    "to": [
+     -105,
+     -278
+    ],
+    "left": 3.6,
+    "deg": 0,
+    "wall": true,
+    "who": "dest-thicket<destiny;dest-stones<destiny",
+    "st": "V:speed,accel,turn,anim    sp0.00 in0.00,0.00"
+   },
+   {
+    "leg": 25,
+    "at": [
+     -125.6,
+     -296.9,
+     8
+    ],
+    "to": [
+     -140.4,
+     -297
+    ],
+    "left": 14.8,
+    "deg": 6,
+    "wall": false,
+    "who": "",
+    "st": "V:speed,accel,turn,anim    sp0.00 in0.00,0.00"
+   }
+  ],
+  "frames": 854,
+  "air": 16,
+  "dodge": 0
+ },
+ {
+  "name": "Hải đăng: bến → bậc đá → cửa tháp",
+  "mode": "walk",
+  "legs": 4,
+  "stuck": [],
+  "frames": 221,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Hải đăng: bến → bậc đá → cửa tháp",
+  "mode": "bike",
+  "legs": 4,
+  "stuck": [],
+  "frames": 79,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Đền Tri Thức: đường → đồi rừng → sân đền",
+  "mode": "walk",
+  "legs": 2,
+  "stuck": [],
+  "frames": 526,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Đền Tri Thức: đường → đồi rừng → sân đền",
+  "mode": "bike",
+  "legs": 2,
+  "stuck": [],
+  "frames": 159,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Núi Tuyết: chân núi → Đài khí tượng",
+  "mode": "walk",
+  "legs": 3,
+  "stuck": [
+   {
+    "leg": 2,
+    "at": [
+     -1.4,
+     -590.9,
+     28
+    ],
+    "to": [
+     0,
+     -620
+    ],
+    "left": 29.2,
+    "deg": 49,
+    "wall": false,
+    "who": "",
+    "st": "    sp3.48 in0.00,0.00"
+   }
+  ],
+  "frames": 704,
+  "air": 0,
+  "dodge": 5
+ },
+ {
+  "name": "Núi Tuyết: chân núi → Đài khí tượng",
+  "mode": "bike",
+  "legs": 3,
+  "stuck": [
+   {
+    "leg": 2,
+    "at": [
+     0,
+     -588.9,
+     25.9
+    ],
+    "to": [
+     0,
+     -620
+    ],
+    "left": 31.1,
+    "deg": 44,
+    "wall": true,
+    "who": "",
+    "st": "V:speed,accel,turn,anim    sp0.00 in0.00,0.00"
+   }
+  ],
+  "frames": 267,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Làng Cổ: đình → ruộng bậc thang → đỉnh đồi",
+  "mode": "walk",
+  "legs": 4,
+  "stuck": [
+   {
+    "leg": 2,
+    "at": [
+     -692.6,
+     146.1,
+     1.7
+    ],
+    "to": [
+     -720,
+     150
+    ],
+    "left": 27.7,
+    "deg": 50,
+    "wall": false,
+    "who": "",
+    "st": "    sp3.63 in0.00,0.00"
+   },
+   {
+    "leg": 3,
+    "at": [
+     -719.8,
+     153.1,
+     8.6
+    ],
+    "to": [
+     -760,
+     160
+    ],
+    "left": 40.8,
+    "deg": 51,
+    "wall": false,
+    "who": "",
+    "st": "    sp4.03 in0.00,0.00"
+   },
+   {
+    "leg": 4,
+    "at": [
+     -762,
+     142.1,
+     19.7
+    ],
+    "to": [
+     -778,
+     140
+    ],
+    "left": 16.2,
+    "deg": 48,
+    "wall": false,
+    "who": "",
+    "st": "    sp1.90 in0.00,0.00"
+   }
+  ],
+  "frames": 997,
+  "air": 0,
+  "dodge": 21
+ },
+ {
+  "name": "Làng Cổ: đình → ruộng bậc thang → đỉnh đồi",
+  "mode": "bike",
+  "legs": 4,
+  "stuck": [
+   {
+    "leg": 2,
+    "at": [
+     -693.2,
+     149.9,
+     1.7
+    ],
+    "to": [
+     -720,
+     150
+    ],
+    "left": 26.8,
+    "deg": 48,
+    "wall": false,
+    "who": "",
+    "st": "V:speed,accel,turn,anim    sp0.14 in0.00,0.00"
+   },
+   {
+    "leg": 3,
+    "at": [
+     -719.8,
+     159.1,
+     8.6
+    ],
+    "to": [
+     -760,
+     160
+    ],
+    "left": 40.2,
+    "deg": 51,
+    "wall": false,
+    "who": "",
+    "st": "V:speed,accel,turn,anim    sp0.51 in0.00,0.00"
+   },
+   {
+    "leg": 4,
+    "at": [
+     -762,
+     140,
+     19.7
+    ],
+    "to": [
+     -778,
+     140
+    ],
+    "left": 16,
+    "deg": 48,
+    "wall": false,
+    "who": "",
+    "st": "V:speed,accel,turn,anim    sp1.12 in0.00,0.00"
+   }
+  ],
+  "frames": 564,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Làng chài Vịnh Én: cầu tàu",
+  "mode": "walk",
+  "legs": 1,
+  "stuck": [],
+  "frames": 251,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Làng chài Vịnh Én: cầu tàu",
+  "mode": "bike",
+  "legs": 1,
+  "stuck": [],
+  "frames": 80,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Lối vườn tròn 1: đường → vườn",
+  "mode": "walk",
+  "legs": 1,
+  "stuck": [],
+  "frames": 374,
+  "air": 0,
+  "dodge": 2
+ },
+ {
+  "name": "Lối vườn tròn 1: đường → vườn",
+  "mode": "bike",
+  "legs": 1,
+  "stuck": [
+   {
+    "leg": 1,
+    "at": [
+     19.9,
+     -140.4,
+     1.2
+    ],
+    "to": [
+     52.57,
+     -140.43
+    ],
+    "left": 32.7,
+    "deg": 0,
+    "wall": true,
+    "who": "inst<",
+    "st": "V:speed,accel,turn,anim    sp0.00 in0.00,0.00"
+   }
+  ],
+  "frames": 132,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Lối vườn tròn 2: đường → vườn",
+  "mode": "walk",
+  "legs": 1,
+  "stuck": [],
+  "frames": 351,
+  "air": 0,
+  "dodge": 1
+ },
+ {
+  "name": "Lối vườn tròn 2: đường → vườn",
+  "mode": "bike",
+  "legs": 1,
+  "stuck": [
+   {
+    "leg": 1,
+    "at": [
+     112.4,
+     -86.3,
+     1.2
+    ],
+    "to": [
+     136.47,
+     -62.13
+    ],
+    "left": 34.1,
+    "deg": 0,
+    "wall": true,
+    "who": "mesh<;inst<;town-parks@2,-2<town-parks",
+    "st": "V:speed,accel,turn,anim    sp0.00 in0.00,0.00"
+   }
+  ],
+  "frames": 129,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Lối vườn tròn 3: đường → vườn",
+  "mode": "walk",
+  "legs": 1,
+  "stuck": [
+   {
+    "leg": 1,
+    "at": [
+     134.7,
+     63,
+     1.2
+    ],
+    "to": [
+     136.47,
+     62.13
+    ],
+    "left": 2,
+    "deg": 0,
+    "wall": true,
+    "who": "town-parks@2,1<town-parks;mesh<detail-cell",
+    "st": "    sp2.50 in0.00,0.00"
+   }
+  ],
+  "frames": 399,
+  "air": 0,
+  "dodge": 4
+ },
+ {
+  "name": "Lối vườn tròn 3: đường → vườn",
+  "mode": "bike",
+  "legs": 1,
+  "stuck": [],
+  "frames": 103,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Lối vườn tròn 4: đường → vườn",
+  "mode": "walk",
+  "legs": 1,
+  "stuck": [],
+  "frames": 332,
+  "air": 0,
+  "dodge": 1
+ },
+ {
+  "name": "Lối vườn tròn 4: đường → vườn",
+  "mode": "bike",
+  "legs": 1,
+  "stuck": [],
+  "frames": 94,
+  "air": 0,
+  "dodge": 0
+ },
+ {
+  "name": "Lối vườn tròn 5: đường → vườn",
+  "mode": "walk",
+  "legs": 1,
+  "stuck": [],
+  "frames": 341,
+  "air": 0,
+  "dodge": 1
+ },
+ {
+  "name": "Lối vườn tròn 5: đường → vườn",
+  "mode": "bike",
+  "legs": 1,
+  "stuck": [
+   {
+    "leg": 1,
+    "at": [
+     -46.4,
+     140.4,
+     1.2
+    ],
+    "to": [
+     -52.57,
+     140.43
+    ],
+    "left": 6.2,
+    "deg": 0,
+    "wall": true,
+    "who": "inst<",
+    "st": "V:speed,accel,turn,anim    sp0.00 in0.00,0.00"
+   }
+  ],
+  "frames": 178,
+  "air": 0,
+  "dodge": 0
+ }
+]
