@@ -549,7 +549,7 @@ await run('slopes', `Leo ${SLOPES.length} dốc chính (đi bộ/chạy lên t�
   if (SLOPES.length < 3) throw new Error('dò được ít dốc chính: ' + SLOPES.length);
   let bad = 0;
   for (const s of SLOPES) {
-    await goNear(s.x, s.z, s.a + Math.PI); const g0 = await gnd(); let fl = 0;
+    await goNear(s.x, s.z, s.a + Math.PI); await clearUi(10); const g0 = await gnd(); let fl = 0;
     const t0 = Date.now(), r = await walkTo(s.top[0], s.top[1], { sec: 35, run: true, near: 2 });
     const g1 = await gnd(); fl = Math.max(fl, g1.y - g1.g);
     const up = g1.g - g0.g, ok = r.ok && up > s.rise * 0.6 && fl < 0.35;
@@ -648,10 +648,11 @@ await run('ferry', 'Phà: lên phà ở bến → phà chạy, đứng/đi trên
   await T(1500); if (!(await ev(() => __island.sea.pilot.aboard))) throw new Error('không lên được phà');
   const pos = () => ev(() => { const c = __island, f = c.sea.fleet && c.sea.fleet.ferry, q = c.player.pos; return { x: q.x, y: q.y, z: q.z, fx: f && f.x, fz: f && f.z, w: c.CFG ? c.CFG.island.waterLevel : 0 }; });
   const a0 = await pos(); let wet = 0, far = 0, moved = 0; const t1 = Date.now();
-  while (Date.now() - t1 < 20000) { const a = await pos(); if (a.y < a.w - 0.3) wet++; if (a.fx != null && Math.hypot(a.x - a.fx, a.z - a.fz) > 16) far++; moved = Math.max(moved, Math.hypot(a.x - a0.x, a.z - a0.z)); if (moved > 8) break; await T(500); }
+  while (Date.now() - t1 < 75000) { const a = await pos(); if (a.y < a.w - 0.3) wet++; if (a.fx != null && Math.hypot(a.x - a.fx, a.z - a.fz) > 16) far++; moved = Math.max(moved, Math.hypot(a.x - a0.x, a.z - a0.z)); if (moved > 8) break; await T(500); }
   await forward(1200); await T(500); const a1 = await pos(); await shot('dung-tren-pha');
   row.note += ` phà đi ${moved.toFixed(1)} m · người dưới nước ${wet} lần · rời boong ${far} lần · còn trên phà ${await ev(() => __island.sea.pilot.aboard)}`;
   if (wet || far || a1.y < a1.w - 0.3) throw new Error('rơi khỏi phà');
+  if (moved < 8) throw new Error('phà không chạy trong 75 s');
   // tua tới bến rồi xuống
   for (let i = 0; i < 30 && (await ev(() => __island.sea.pilot.aboard)); i++) { await act(/⏭|🏝️|Xuống phà/, { sec: 2, must: false }); await T(1500); }
   if (await ev(() => __island.sea.pilot.aboard)) throw new Error('không xuống được phà');
