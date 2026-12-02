@@ -1,5 +1,5 @@
 // rooms/core.js — BỘ MÁY "PHÒNG TRONG TÚI" dùng chung cho nội thất các khu biển – rừng – đền – vùng mới (arch-coast).
-// Mỗi nội thất dựng ở một ô riêng ngoài khơi xa (X = 1597 + i·233, Z = 1597, cao 21 m — ngoài tầm cắt 296 m của mọi khu)
+// Mỗi nội thất dựng ở một ô riêng ngoài khơi xa (X = 1597 + i·89, Z = 1597, cao 21 m — ngoài tầm cắt 296 m của mọi khu)
 // → khi ở trong, thế giới bị camera.far cắt khỏi khung hình: chỉ vẽ đúng phòng đang đứng (nội thất chỉ vẽ khi ở trong).
 // - Dựng LẦN ĐẦU khi bước vào (0 chi phí lúc vào game); ra ngoài 34 s thì dỡ hẳn (freeAll) để trả bộ nhớ GPU.
 // - Sàn/bậc = ctx.decks (đi được, cầu thang = dãy bậc thấp 0,17 m), tường/đồ to = ctx.boxes (chặn chắc), đồ nhỏ do collide.js tự quét.
@@ -18,7 +18,7 @@ import { PHI } from '../layout.js';
 import { loadHero } from '../characters.js';
 
 export const GREY = /[?&]greybox\b/.test(typeof location !== 'undefined' ? location.search : '');
-const PX = 1597, PZ = 1597, PY = 21, SLOT = 233, KEEP = 34;
+const PX = 1597, PZ = 1597, PY = 21, SLOT = 89, KEEP = 34;   // ô cách nhau 89 m (chỉ phòng đang ở mới hiện; thế giới giới hạn ~3 300 m)
 
 // ---------- vật liệu tường cắt (giống school-interior.js, khoá chương trình riêng) ----------
 function cutawayMat(U) {
@@ -63,7 +63,7 @@ export function createRooms(ctx) {
   const U = { uP: { value: new THREE.Vector3(0, -999, 0) }, uC: { value: new THREE.Vector3() } };
   const wallMat = cutawayMat(U), vmat = toon('#ffffff', { vertexColors: true });
   const list = []; let cur = null, entry = null, near = null;
-  const t3 = new THREE.Vector3();
+  const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 300));
 
   function make(R) {
     const O = R.O, g = new THREE.Group(); g.name = 'room-' + R.id; g.position.set(O[0], O[1], O[2]); g.visible = false; scene.add(g);
@@ -83,6 +83,17 @@ export function createRooms(ctx) {
         for (const [ga, gb, gh = 2.6] of gs) { seg(s, ga, 0, 0.21, base); seg(s, ga, 0.21, h, col); seg(ga, gb, gh, h, col); if (alongX) box(s, c - t / 2, ga, c + t / 2, h); else box(c - t / 2, s, c + t / 2, ga, h); s = gb; }
         seg(s, a1, 0, 0.21, base); seg(s, a1, 0.21, h, col); if (alongX) box(s, c - t / 2, a1, c + t / 2, h); else box(c - t / 2, s, c + t / 2, a1, h);
         if (top) { if (alongX) WB.box(a0, a1, h - 0.21, h, c - t / 2 - 0.06, c + t / 2 + 0.06, top); else WB.box(c - t / 2 - 0.06, c + t / 2 + 0.06, h - 0.21, h, a0, a1, top); }
+      },
+      // tường tròn (đa giác n cạnh) tâm (cx, cz) bán kính r; chừa khe cửa quanh góc gap (rad, 0 = hướng −z) rộng gw m; va chạm = chuỗi hộp nhỏ 0,4 m
+      ringWall(cx, cz, r, { h = R.H, t = 0.3, col = R.wall, n = 34, gap = 0, gw = 2.0, top = null } = {}) {
+        for (let k = 0; k < n; k++) {
+          const a0 = k / n * Math.PI * 2, a1 = (k + 1) / n * Math.PI * 2, am = (a0 + a1) / 2, d = Math.atan2(Math.sin(am - gap), Math.cos(am - gap));
+          if (Math.abs(d) * r < gw / 2 + 0.05) continue;
+          const x0 = cx + Math.sin(a0) * r, z0 = cz - Math.cos(a0) * r, x1 = cx + Math.sin(a1) * r, z1 = cz - Math.cos(a1) * r, L = Math.hypot(x1 - x0, z1 - z0) + 0.04;
+          WB.add(new THREE.BoxGeometry(L, h, t), col, (x0 + x1) / 2, h / 2, (z0 + z1) / 2, -Math.atan2(z1 - z0, x1 - x0));
+          if (top) WB.add(new THREE.BoxGeometry(L, 0.2, t + 0.12), top, (x0 + x1) / 2, h - 0.1, (z0 + z1) / 2, -Math.atan2(z1 - z0, x1 - x0));
+          for (let q = 0; q <= 1; q += 0.25) { const x = x0 + (x1 - x0) * q, z = z0 + (z1 - z0) * q; box(x - 0.2, z - 0.2, x + 0.2, z + 0.2, h); }
+        }
       },
       // cầu thang thẳng: n bậc từ (x0,z0) đi theo hướng (dx,dz) đơn vị, rộng w, mỗi bậc sâu run cao rise, bắt đầu ở cao y0
       stairs(x0, z0, dx, dz, n, w, { run = 0.3, rise = 0.17, y0 = 0, col = '#8a6a4a', side = null } = {}) {
@@ -170,16 +181,19 @@ export function createRooms(ctx) {
     near = null; let best = 9;
     for (const R of list) {
       const d = R.door; if (!d || (R.active && !R.active())) continue;
-      const dx = p.x - d.x, dz = p.z - d.z; if (dx * dx + dz * dz > 25 || Math.abs(p.y - d.y) > 2.2) continue;
+      const dx = p.x - d.x, dz = p.z - d.z, d2 = dx * dx + dz * dz;
+      if (d2 < 441) { R.idle = 0; if (!R.S && !R._pend) { R._pend = true; idle(() => { R._pend = false; if (!R.S) { const t0 = performance.now(); R.S = make(R); console.info('[rooms] dựng trước', R.id, Math.round(performance.now() - t0), 'ms'); } }); } }   // lại gần cửa < 21 m: dựng sẵn lúc rảnh → bước vào không khựng
+      if (d2 > 25 || Math.abs(p.y - d.y) > 2.2) continue;
       const ox = Math.sin(d.ry), oz = Math.cos(d.ry), fwd = dx * ox + dz * oz, side = Math.abs(-dx * oz + dz * ox);   // fwd > 0: đã bước qua ngưỡng
       if (side < 1.4 && fwd > -3.4 && fwd < 1.2) { const s = Math.abs(fwd) + side; if (s < best) { best = s; near = R; R._fwd = fwd; } }
     }
-    if (near) { if (near._fwd > -0.55 && (ctx.player.speed || 0) > 0.3) enter(near); else ctx.offer(`🚪 Vào ${near.name}`, () => enter(near), 7); }
+    if (near) { const R = near; if (R.auto !== false && R._fwd > -0.55 && (ctx.player.mag || 0) > 0.3) enter(R); else ctx.offer(`🚪 Vào ${R.name}`, () => enter(R), R.auto === false ? -1 : 7); }   // auto:false (đình/đền mở) — chỉ mời, nhường nút cho việc khác
   }
 
   return {
     add(spec) {
-      const R = Object.assign({ W: 13, D: 8, H: 4.2, wall: '#e9dcc0' }, spec); R.slot = list.length; R.O = [PX + R.slot * SLOT, PY, PZ]; R.S = null; R.idle = 0; list.push(R);
+      const R = spec; for (const [k, v] of Object.entries({ W: 13, D: 8, H: 4.2, wall: '#e9dcc0' })) if (!(k in R)) R[k] = v;   // giữ getter (cửa tính muộn)
+      R.slot = list.length; R.O = [PX + R.slot * SLOT, PY, PZ]; R.S = null; R.idle = 0; list.push(R);
       return { enter: () => enter(R), exit, get inside() { return cur === R; }, R };
     },
     update, exit, get cur() { return cur; }, list, GREY,

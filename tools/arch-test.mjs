@@ -10,7 +10,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 720 } });
-page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
+const builds = []; page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); else if (/\[(rooms|arch)\] dựng/.test(m.text())) builds.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 await page.addInitScript(() => { try { localStorage.setItem('island.tut', '1'); localStorage.setItem('island.intro', '1'); } catch (e) {} });
 await page.goto(`http://localhost:3000/ocean.html?test${GREY ? '&greybox' : ''}${BEFORE ? '&noarch' : ''}`);
@@ -19,7 +19,7 @@ await page.locator('#accBox button[data-a="guest"]').first().click({ timeout: 60
 await page.waitForTimeout(500); await page.evaluate(() => document.getElementById('accBox') && document.getElementById('accBox').remove());
 await page.waitForFunction(() => !__island.player.frozen, null, { timeout: 30000 }).catch(() => {});
 await page.evaluate(() => Object.defineProperty(__island.sky.state, 'hour', { get: () => 10, set() {}, configurable: true }));
-await page.waitForFunction(() => __island.arch && __island.rooms && __island.rooms.list.length > 0, null, { timeout: 60000 });
+await page.waitForFunction(() => __island.arch && __island.rooms && __island.rooms.list.length > 0, null, { timeout: 120000 }).catch(async e => { console.log('state', await page.evaluate(() => [!!__island.arch, !!__island.rooms, __island.rooms && __island.rooms.list.length])); throw e; });
 await page.evaluate(() => __island.arch.ready);
 async function clearUi(max = 30) {   // bấm qua thoại cốt truyện/hướng dẫn (như full-playtest.mjs)
   for (let k = 0; k < max; k++) {
@@ -57,7 +57,7 @@ for (const id of ids) {
     await page.waitForTimeout(600);
     await page.keyboard.down('KeyW'); for (let i = 0; i < 30; i++) { await page.waitForTimeout(100); if (await page.evaluate(() => !!__island.rooms.cur)) break; } await page.keyboard.up('KeyW');
     r.walkedIn = await page.evaluate(() => !!__island.rooms.cur);
-    if (!r.walkedIn) await page.evaluate(id => __island.rooms.go(id), id);
+    if (!r.walkedIn) await page.evaluate(id => { __island.player.vehicle = null; __island.rooms.go(id); }, id);
     await page.waitForTimeout(2500);
     // 3) ảnh trong: góc cửa nhìn vào + góc cao chéo
     await page.evaluate(() => { const c = __island, R = c.rooms.cur.R || c.rooms.cur; c.player.cam.pitch = 0.5; c.player.cam.dist = 9; });
@@ -76,6 +76,7 @@ for (const id of ids) {
   } catch (e) { r.err = e.message.slice(0, 200); await page.evaluate(() => __island.rooms.exit()).catch(() => {}); }
   console.log(JSON.stringify(r)); res.push(r);
 }
-fs.writeFileSync(`${OUT}/result${sfx}-${TAG}.json`, JSON.stringify({ res, errors: errors.slice(0, 30) }, null, 1));
+fs.writeFileSync(`${OUT}/result${sfx}-${TAG}.json`, JSON.stringify({ res, builds, errors: errors.slice(0, 30) }, null, 1));
+console.log('builds', builds.join(' | '));
 console.log('errors', errors.length, errors.slice(0, 8));
 await browser.close();
