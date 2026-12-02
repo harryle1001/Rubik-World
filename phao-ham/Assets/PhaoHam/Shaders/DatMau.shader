@@ -88,7 +88,37 @@ Shader "PhaoHam/DatMau"
             half4 frag() : SV_Target { return 0; }
             ENDHLSL
         }
-        UsePass "Universal Render Pipeline/Lit/DEPTHONLY"
-        UsePass "Universal Render Pipeline/Lit/DEPTHNORMALS"
+        // depth / depth-normals lay cùng ForwardLit → khớp prepass (SSAO), bọt bờ nước, hạt mềm
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode"="DepthOnly" }
+            ZWrite On ColorMask R
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            struct A { float4 pos : POSITION; float4 c : COLOR; };
+            float4 vert(A i) : SV_POSITION { return TransformWorldToHClip(Lay(TransformObjectToWorld(i.pos.xyz), i.c.a)); }
+            half frag() : SV_Target { return 0; }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode"="DepthNormals" }
+            ZWrite On
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            struct A { float4 pos : POSITION; float3 n : NORMAL; float4 c : COLOR; };
+            struct V { float4 cs : SV_POSITION; float3 n : TEXCOORD0; };
+            V vert(A i)
+            {
+                V o; o.cs = TransformWorldToHClip(Lay(TransformObjectToWorld(i.pos.xyz), i.c.a));
+                o.n = TransformObjectToWorldNormal(i.n); return o;
+            }
+            half4 frag(V i) : SV_Target { return half4(NormalizeNormalPerPixel(i.n), 0); }
+            ENDHLSL
+        }
     }
 }
