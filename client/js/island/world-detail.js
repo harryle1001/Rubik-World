@@ -9,12 +9,16 @@
 import { RADIALS, RING_ROAD_R, ROAD_W, ISLAND_R, PHI, TOWN_DISC, blocked, roadDist, lotAt, landDist, lagoonDist, pathDist, PATH_W } from './layout.js';
 import { CFG } from './config.js';
 import { PLAZA } from './sample/plaza.js';
+import { TEMPLE_C } from './layout.js';
+import { BAY } from './sea/site.js';
 
 export function buildWorldDetail(ctx, { isBuilt, rnd }) {
   const T = ctx.terrain, H = (x, z) => T.heightAt(x, z), SL = (x, z) => T.slopeAt(x, z), W = CFG.island.waterLevel;
   const L = {}, add = (k, x, z, s = 1, ry = rnd() * 6.283, dy = -0.04) => (L[k] || (L[k] = [])).push([x, H(x, z) + dy, z, s, ry]);
   const col = (x, z, r) => ctx.colliders.push({ x, z, r });
-  const free = (x, z, m = 1.2) => H(x, z) > W + 0.9 && SL(x, z) < 0.5 && !isBuilt(x, z, m) && !lotAt(x, z, m) && lagoonDist(x, z) > 3 && pathDist(x, z) > PATH_W / 2 + m && Math.hypot(x - PLAZA.x, z - PLAZA.z) > PLAZA.R + 3;
+  // rừng đền (khu I) vốn rậm, vịnh làng chài đã đủ chi tiết → không thêm (giữ draw call/tam giác 2 khu này như cũ)
+  const busy = (x, z) => Math.hypot(x - TEMPLE_C[0], z - TEMPLE_C[1]) < 89 || Math.hypot(x - BAY.O[0], z - BAY.O[1]) < 89;
+  const free = (x, z, m = 1.2) => !busy(x, z) && H(x, z) > W + 0.9 && SL(x, z) < 0.5 && !isBuilt(x, z, m) && !lotAt(x, z, m) && lagoonDist(x, z) > 3 && pathDist(x, z) > PATH_W / 2 + m && Math.hypot(x - PLAZA.x, z - PLAZA.z) > PLAZA.R + 3;
   const spots = { vig: [], garden: [], grove: [], meadow: [] };   // vị trí tâm từng tiểu cảnh (kiểm thử/chụp ảnh: ctx.worldDetail)
   const used = []; const room = (x, z, r) => !used.some(([a, b, q]) => Math.hypot(a - x, b - z) < q + r) && (used.push([x, z, r]), true);
 
@@ -75,7 +79,7 @@ export function buildWorldDetail(ctx, { isBuilt, rnd }) {
   const NB = CFG.isMobile ? 233 : 377;
   for (let i = 0, k = 0; i < NB * 5 && k < NB; i++) {
     const a = rnd() * 6.283, r = ISLAND_R * (0.6 + rnd() * 0.5), x = Math.cos(a) * r, z = Math.sin(a) * r, h = H(x, z);
-    if (blocked(x, z, 1.5) || isBuilt(x, z, 1) || SL(x, z) > 0.6) continue;
+    if (busy(x, z) || blocked(x, z, 1.5) || isBuilt(x, z, 1) || SL(x, z) > 0.6) continue;
     if (h > W + 0.75 && h < W + 1.75) { add('beachGrass', x, z, 1.0 + rnd() * 0.5); k++; }
     else if (h > W + 0.25 && h < W + 0.7 && rnd() < 0.08) { add('drift', x, z, 0.8 + rnd() * 0.5, undefined, -0.12); k++; }
   }
