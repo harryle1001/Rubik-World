@@ -244,7 +244,7 @@ await run('avatar', 'Tạo nhân vật (☰ → 🎨 Nhân vật → chọn → 
 await run('walk', 'Đi bộ từ cổng vào sân trường bằng joystick/phím (không rơi biển, không xuyên, không kẹt)', async row => {
   await tap('#bMore'); await T(500); const ok = await tapText(/Đến trường|🏫/, '#moreMenu', { must: false }); if (!ok) { await tap('#bMore'); await goNear(...L.spawn); }
   await T(2500); await clearUi(10);
-  const legs = [[L.gate[0] + 6, L.gate[1]], L.school];
+  const legs = [[L.gate[0] + 6, L.gate[1]], [-44, 7.3], [-38, 7.3], L.school];   /* vòng qua bồn cây giữa lối (−41,3; 9,1) phía nam — né lung tung dễ lạc vào cửa Toà học tập (tự vào khi bước qua) */
   for (const [x, z] of legs) { const r = await walkTo(x, z, { sec: 90, label: 'trường' }); row.note += ` → (${x | 0},${z | 0}) ${JSON.stringify(r)}`; if (!r.ok) throw new Error('không tới được sân trường ' + JSON.stringify(r)); }
   // đi lang thang trong sân 13 s (đổi hướng), xem có kẹt/xuyên không
   const p = await P(); for (const [dx, dz] of [[13, 0], [0, 13], [-13, 0], [0, -13]]) await walkTo(p.x + dx, p.z + dz, { sec: 8, run: true });
