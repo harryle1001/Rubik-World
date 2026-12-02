@@ -10,7 +10,7 @@ import { dressVrm, PALETTE } from './vrm-outfit.js';
 import { setHairStyle, HAIRS } from './vrm-hair.js';
 import { CFG } from '../config.js';
 
-export const NAMES = { idle: 'Idle', walk: 'Walking_A', run: 'Running_A', jump: 'Jump_Idle', cheer: 'Cheer', interact: 'Interact', pickup: 'PickUp', sit: 'Sit_Chair', floor: 'Sit_Floor_Idle', no: 'Head_No', hit: 'Hit_A', use: 'Use_Item' };
+export const NAMES = { idle: 'Idle', walk: 'Walking_A', run: 'Running_A', jump: 'Jump_Idle', cheer: 'Cheer', interact: 'Interact', pickup: 'PickUp', sit: 'Sit_Chair', floor: 'Sit_Floor_Idle', no: 'Head_No', hit: 'Hit_A', use: 'Use_Item', nod: 'Head_Yes', wave: 'Wave', talk: 'Talk', laugh: 'Laugh', lecture: 'Lecture' };
 export const HAIR = ['#2a2230', '#4a3226', '#7a5236', '#9c4a32', '#d9b46a', '#3a4a78', '#e8a0b8', '#c8ccd8'];
 export const EYES = ['#6a4630', '#2a2a36', '#3a78c8', '#3f9a5a', '#8a5ac8', '#d89a3a'];
 export const SKINS = ['#ffffff', '#f1dccb', '#d9b496'];   // nhân màu da gốc (sáng · vừa · ngăm)

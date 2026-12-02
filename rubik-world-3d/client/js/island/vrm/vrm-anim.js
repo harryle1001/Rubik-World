@@ -10,7 +10,7 @@ const MAP = { hips: 'hips', spine: 'spine', chest: 'chest', head: 'head',
   upperarml: 'leftUpperArm', lowerarml: 'leftLowerArm', wristl: 'leftHand', upperarmr: 'rightUpperArm', lowerarmr: 'rightLowerArm', wristr: 'rightHand',
   upperlegl: 'leftUpperLeg', lowerlegl: 'leftLowerLeg', footl: 'leftFoot', toesl: 'leftToes', upperlegr: 'rightUpperLeg', lowerlegr: 'rightLowerLeg', footr: 'rightFoot', toesr: 'rightToes' };
 // tay VRoid thon hơn KayKit: hạ tay thêm cho sát người (rad, quanh trục trước–sau); chân không đổi
-const ARM_IN = 0.16, ARM_CLIPS = /^(Idle|Walking_A|Running_A|Jump_|Sit_|Hit_A|Head_No)/;
+const ARM_IN = 0.16, ARM_CLIPS = /^(Idle|Walking_A|Running_A|Jump_|Sit_|Hit_A|Head_No|Head_Yes|Wave|Talk|Laugh|Lecture)/;
 const B1 = { KL: 1, KA: 1 };   // giữ nguyên tỷ lệ KayKit (không kéo dài chân/tay như người chibi)
 
 let srcP = null;
