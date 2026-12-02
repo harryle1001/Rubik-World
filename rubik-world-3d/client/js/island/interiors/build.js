@@ -16,7 +16,7 @@ export const C = {
   wall: PH('stoneCream'), wallL: PH('stoneCreamL'), base: PH('stoneWarmD'), stone: PH('stoneWarm'), stoneL: PH('stoneWarmL'), wood: PH('wood'), woodD: PH('woodD'),
   glass: PH('glass'), shutter: PH('shutter'), ink: PH('ink'), brass: PH('brass'), lamp: PH('lampGlow'), leaf: PH('leaf'), leafD: PH('leafD'), roof: PH('roof'),
   R: PH('rubikR'), G: PH('rubikG'), B: PH('rubikB'), Y: PH('rubikY'), O: PH('rubikO'), Wt: PH('rubikW'), iron: PH('iron'), ironL: PH('ironL'), plaster: PH('plaster'),
-  sky: '#cfe9f7', skyL: '#eaf6fb', paper: '#f6f1e6',
+  sky: SH('glass', 1.382), skyL: SH('glass', 1.618), paper: PH('flowerWhite'), teal: PH('shutterD'), greenLamp: PH('grass'),
 };
 // ---------- texture sàn CC0 (dùng chung toàn game, không dispose) ----------
 const TEX = {}, loader = new THREE.TextureLoader();
@@ -183,9 +183,9 @@ export function roomKit(ctx, g, name) {
   K.spot = (x, z, y, r, label, fn) => spots.push({ x: O.x + x, z: O.z + z, y: O.y + y, r, label, fn });
 
   // xuất: gom thành mesh trong g; trả promise khi kit nạp xong
-  K.finish = () => {
+  K.finish = (o = {}) => {   // o.wallCollide = false: tường chỉ chặn bằng ctx.boxes (phòng 1 tầng) → camera không bị tường kéo sát, nhìn kiểu nhà búp bê
     const add = (m, n, cut, shadow = false) => { if (!m) return; m.name = name + '-' + n; m.castShadow = shadow; m.receiveShadow = true; m.userData.noCamOcc = !!cut; g.add(m); meshes.push(m); return m; };
-    add(WB.mesh(cutawayMat(), false), 'wall', true); add(DB.mesh(vmat, false), 'deco', true); { const cm = add(CB.mesh(ceilMat, false), 'ceil', true); if (cm) cm.userData.noCollide = true; }
+    { const wm = add(WB.mesh(cutawayMat(), false), 'wall', true); if (wm && o.wallCollide === false) wm.userData.noCollide = true; } add(DB.mesh(vmat, false), 'deco', true); { const cm = add(CB.mesh(ceilMat, false), 'ceil', true); if (cm) cm.userData.noCollide = true; }
     const gm = GL.mesh(glowMat, false); if (gm) { add(gm, 'glow', true); gm.userData.noCollide = true; }
     const am = A.mesh(); if (am) { add(am, 'text', true); am.userData.noCollide = true; }
     if (books.length) { const m = new THREE.Mesh(merge(books, ['position', 'normal', 'uv']), new THREE.MeshToonMaterial({ map: booksTex(), gradientMap })); add(m, 'books', true); m.userData.noCollide = true; }
