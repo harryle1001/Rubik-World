@@ -1,0 +1,248 @@
+{
+ "tPlay": 10.059,
+ "total": {
+  "frames": 866,
+  "p95": 71.5,
+  "p99": 196.5,
+  "max": 1795,
+  "over50": 167,
+  "over100": 20
+ },
+ "rows": [
+  {
+   "name": "spin0",
+   "frames": 21,
+   "jsAvg": 107.1,
+   "p95": 531.9,
+   "p99": 689.4,
+   "max": 689,
+   "over50": 10,
+   "over100": 4,
+   "longTasks": 22,
+   "longMax": 1807
+  },
+  {
+   "name": "vao-hoc-vien",
+   "frames": 28,
+   "jsAvg": 158.9,
+   "p95": 872.4,
+   "p99": 1794.8,
+   "max": 1795,
+   "over50": 22,
+   "over100": 4,
+   "longTasks": 28,
+   "longMax": 2446
+  },
+  {
+   "name": "ve-thi-tran",
+   "frames": 52,
+   "jsAvg": 60.4,
+   "p95": 110.9,
+   "p99": 317.7,
+   "max": 318,
+   "over50": 25,
+   "over100": 4,
+   "longTasks": 52,
+   "longMax": 478
+  },
+  {
+   "name": "lang-chai",
+   "frames": 77,
+   "jsAvg": 42.4,
+   "p95": 80.6,
+   "p99": 182.5,
+   "max": 183,
+   "over50": 9,
+   "over100": 2,
+   "longTasks": 78,
+   "longMax": 325
+  },
+  {
+   "name": "spin-lang",
+   "frames": 56,
+   "jsAvg": 35.7,
+   "p95": 51.9,
+   "p99": 59.6,
+   "max": 60,
+   "over50": 4,
+   "over100": 0,
+   "longTasks": 56,
+   "longMax": 125
+  },
+  {
+   "name": "mo-cap",
+   "frames": 36,
+   "jsAvg": 35.8,
+   "p95": 50.7,
+   "p99": 79.6,
+   "max": 80,
+   "over50": 2,
+   "over100": 0,
+   "longTasks": 37,
+   "longMax": 252
+  },
+  {
+   "name": "dong-cap",
+   "frames": 23,
+   "jsAvg": 36.4,
+   "p95": 48.4,
+   "p99": 50,
+   "max": 50,
+   "over50": 0,
+   "over100": 0,
+   "longTasks": 23,
+   "longMax": 112
+  },
+  {
+   "name": "mo-shop",
+   "frames": 39,
+   "jsAvg": 30.8,
+   "p95": 44.4,
+   "p99": 44.9,
+   "max": 45,
+   "over50": 0,
+   "over100": 0,
+   "longTasks": 40,
+   "longMax": 104
+  },
+  {
+   "name": "dong-shop",
+   "frames": 23,
+   "jsAvg": 33.9,
+   "p95": 42,
+   "p99": 44.1,
+   "max": 44,
+   "over50": 0,
+   "over100": 0,
+   "longTasks": 23,
+   "longMax": 107
+  },
+  {
+   "name": "mo-ban-do",
+   "frames": 54,
+   "jsAvg": 20,
+   "p95": 37.2,
+   "p99": 193.8,
+   "max": 194,
+   "over50": 1,
+   "over100": 1,
+   "longTasks": 22,
+   "longMax": 290
+  },
+  {
+   "name": "dong-ban-do",
+   "frames": 24,
+   "jsAvg": 30.5,
+   "p95": 45.7,
+   "p99": 46.7,
+   "max": 47,
+   "over50": 0,
+   "over100": 0,
+   "longTasks": 23,
+   "longMax": 121
+  },
+  {
+   "name": "so-tay",
+   "frames": 26,
+   "jsAvg": 43.3,
+   "p95": 91.7,
+   "p99": 104.5,
+   "max": 105,
+   "over50": 4,
+   "over100": 1,
+   "longTasks": 27,
+   "longMax": 287
+  },
+  {
+   "name": "mini-game",
+   "frames": 74,
+   "jsAvg": 44.4,
+   "p95": 62.5,
+   "p99": 248.7,
+   "max": 249,
+   "over50": 11,
+   "over100": 2,
+   "longTasks": 80,
+   "longMax": 554
+  },
+  {
+   "name": "thoat-mg",
+   "frames": 41,
+   "jsAvg": 46.1,
+   "p95": 74,
+   "p99": 76.4,
+   "max": 76,
+   "over50": 13,
+   "over100": 0,
+   "longTasks": 42,
+   "longMax": 201
+  },
+  {
+   "name": "xe-dap",
+   "frames": 38,
+   "jsAvg": 41.5,
+   "p95": 52.9,
+   "p99": 55,
+   "max": 55,
+   "over50": 7,
+   "over100": 0,
+   "longTasks": 38,
+   "longMax": 148
+  },
+  {
+   "name": "xuong-xe",
+   "frames": 20,
+   "jsAvg": 43,
+   "p95": 63.7,
+   "p99": 63.7,
+   "max": 64,
+   "over50": 3,
+   "over100": 0,
+   "longTasks": 20,
+   "longMax": 138
+  },
+  {
+   "name": "may-bay",
+   "frames": 90,
+   "jsAvg": 42.5,
+   "p95": 64.4,
+   "p99": 186.4,
+   "max": 186,
+   "over50": 15,
+   "over100": 1,
+   "longTasks": 90,
+   "longMax": 238
+  },
+  {
+   "name": "roi-may-bay",
+   "frames": 46,
+   "jsAvg": 45.1,
+   "p95": 67.2,
+   "p99": 68.8,
+   "max": 69,
+   "over50": 11,
+   "over100": 0,
+   "longTasks": 47,
+   "longMax": 204
+  },
+  {
+   "name": "chay-xa",
+   "frames": 98,
+   "jsAvg": 50.4,
+   "p95": 85.2,
+   "p99": 291.3,
+   "max": 291,
+   "over50": 30,
+   "over100": 1,
+   "longTasks": 99,
+   "longMax": 379
+  }
+ ],
+ "taps": {
+  "#bMore": [
+   96.4,
+   149.5
+  ]
+ },
+ "errors": []
+}
