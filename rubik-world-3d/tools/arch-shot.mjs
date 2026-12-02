@@ -33,6 +33,8 @@ for (const [name, v] of Object.entries(VIEWS)) {
       const r = v.go ? await (new Function('c', 'return (' + v.go + ')(c)'))(c) : null;
       const at = r && r.length ? r : v.at;
       if (at) P.teleport(at[0], at[1], at[2] ?? undefined);
+      c.freeCam = false;
+      if (v.cam) { const L = await (new Function('c', 'return (' + v.cam + ')(c)'))(c); c.freeCam = true; c.camera.position.set(...L[0]); c.camera.lookAt(...L[1]); c.camera.updateMatrixWorld(); return; }
       P.cam.yaw = v.yaw ?? P.cam.yaw; P.cam.pitch = v.pitch ?? P.cam.pitch; if (v.dist) P.cam.dist = v.dist; P.snapCamera && P.snapCamera();
     }, v);
     await page.waitForTimeout(v.wait || 3500);

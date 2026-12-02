@@ -31,7 +31,7 @@ const ROOM = {
   chess:     { wall: PH('stoneCream'), acc: '#3b4a6b', sign: ['KHU CỜ VUA', '#2f3b59'] },
   music:     { wall: PH('stoneCream'), acc: '#8f4f8a', sign: ['KHU ÂM NHẠC', '#6b3a8a'] },
   hall:      { wall: PH('stoneCream'), acc: '#b9502f', sign: ['HỘI TRƯỜNG LỚN', '#b5432f'] },
-  office:    { wall: PH('stoneCream'), acc: '#4f6f94', sign: ['VĂN PHÒNG', '#3d4f6b'], flat: true },
+  office:    { wall: PH('stoneCream'), acc: '#4f6f94', sign: ['TOÀ HỌC TẬP', '#2c6455'], flat: true },
   elec:      { wall: PH('stoneCream'), acc: '#2f7f6f', sign: ['LỚP LẮP RÁP ĐIỆN', '#2f5f6b'] },
   rubikyard: { wall: PH('stoneCream'), acc: '#d9542b', sign: ['KHU CHƠI RUBIK', '#d9542b'], yard: true },
 };
@@ -196,18 +196,51 @@ export function buildSchoolZone(a) {
     if (st.yard) return;
     const OV = 0.9, fx0 = ax - (side === 'l' ? VD + 0.6 : OV), fx1 = bx + (side === 'r' ? VD + 0.6 : OV), fz0 = az - (side === 't' ? VD + 0.6 : OV), fz1 = bz + (side === 'b' ? VD + 0.6 : OV);
     const rb = new Batch('roof-' + id), t0 = rb.tris;
-    if (st.flat) {
-      const gx0 = fx0 + 0.6, gx1 = fx1 - 0.6, gz0 = fz0 + 0.6, gz1 = fz1 - 0.6, gcx = (gx0 + gx1) / 2, gcz = (gz0 + gz1) / 2;   // sân thượng: tường chắn mái có phào, chậu cây
-      rb.box(gx1 - gx0, 0.3, gz1 - gz0, gcx, Y + HV - 0.2, gcz, C.stone);
-      for (const [w, d, x, z] of [[gx1 - gx0, 0.3, gcx, gz0], [gx1 - gx0, 0.3, gcx, gz1], [0.3, gz1 - gz0, gx0, gcz], [0.3, gz1 - gz0, gx1, gcz]]) { rb.box(w, 0.5, d, x, Y + HV, z, FC.wall); cbox(rb, w + 0.2, 0.12, d + 0.2, x, Y + HV + 0.5, z, FC.trim, 0.03); }
-      for (const [x, z] of [[gx0 + 1, gz0 + 1], [gx1 - 1, gz0 + 1], [gx0 + 1, gz1 - 1], [gx1 - 1, gz1 - 1]]) { rb.cyl(0.4, 0.3, 0.5, x, Y + HV + 0.1, z, C.pot, 8); rb.ball(0.5, x, Y + HV + 0.85, z, C.leaf); }
+    if (st.flat) {   // VĂN PHÒNG → mặt ngoài TOÀ HỌC TẬP 3 TẦNG (khớp nội thất school-interior.js, tầng cao 3,4 m): 2 tầng trên lùi 0,
+      // dải phào mỗi tầng, cửa sổ vòm có chớp, ban công đá + lan can con tiện ở mặt tiền, mái hiên ngói che hành lang tầng trệt,
+      // mái 4 mái cong + tháp đồng hồ trên trục cửa chính; khoảng cửa sổ φ², cao tầng 3,4 m (= φ² + φ⁻¹ ≈ 3,4)
+      const FLH = 3.4, NFU = 2, yb = Y + HV, top = yb + NFU * FLH, O2 = 0.25;
+      const faces = [['t', ax, az, bx, az], ['b', ax, bz, bx, bz], ['l', ax, az, ax, bz], ['r', bx, az, bx, bz]];
+      for (const [fs, px, pz, qx, qz] of faces) {
+        const len = Math.hypot(qx - px, qz - pz) + 2 * O2, front = fs === side;
+        rb.group((px + qx) / 2, yb, (pz + qz) / 2, FACE[fs], () => {
+          for (let k = 0; k < NFU; k++) {
+            const y0 = k * FLH; rb.box(len, FLH, T + 0.04, 0, y0, 0, FC.wall);
+            cbox(rb, len + 0.2, 0.16, T + 0.3, 0, y0, 0, FC.trim, 0.03); rb.box(len + 0.06, 0.08, T + 0.16, 0, y0 + 0.95, 0, FC.trim);   // dải phào sàn + gờ bậu
+            const sp = PHI * PHI, n = Math.floor((len - 1.6) / sp);
+            for (let i = 0; i < n; i++) { const u = -len / 2 + (len - (n - 1) * sp) / 2 + i * sp; archWindow(rb, rb, rb, u, y0 + 1.0, T / 2 + 0.02, WIN_W, WIN_H, front && k === 0 ? 1 + (i % 4) : 0); }
+            for (let i = 0; i <= n; i++) { const u = -len / 2 + (len - (n - 1) * sp) / 2 + (i - 0.5) * sp; if (Math.abs(u) < len / 2 - 0.3) rb.box(0.34, FLH - 0.2, 0.12, u, y0 + 0.16, T / 2 + 0.06, FC.trim); }   // trụ áp tường
+            if (front) {   // ban công giữa mặt tiền: sàn đá đỡ bằng 3 công-xon, lan can con tiện
+              const bw = sp * 3 + 0.4, bd = 1.0, by = y0 + 0.02;
+              cbox(rb, bw, 0.18, bd, 0, by - 0.18, T / 2 + bd / 2, FC.stone, 0.03); for (const s2 of [-1, 0, 1]) rb.box(0.2, 0.4, 0.7, s2 * (bw / 2 - 0.3), by - 0.56, T / 2 + 0.35, FC.trim);
+              for (let j = 0; j <= 16; j++) { const u = -bw / 2 + 0.1 + j * (bw - 0.2) / 16; rb.cyl(0.05, 0.06, 0.78, u, by, T / 2 + bd - 0.08, FC.trim, 5); }
+              for (const s2 of [-1, 1]) rb.box(0.1, 0.78, bd, s2 * (bw / 2 - 0.05), by, T / 2 + bd / 2, FC.trim);
+              cbox(rb, bw, 0.1, 0.16, 0, by + 0.78, T / 2 + bd - 0.08, FC.trim, 0.02); rb.box(bw, 0.08, 0.14, 0, by + 0.1, T / 2 + bd - 0.08, FC.trim);
+              for (const s2 of [-1, 1]) { rb.cyl(0.24, 0.18, 0.3, s2 * (bw / 2 - 0.4), by, T / 2 + bd - 0.35, C.pot, 8); rb.ball(0.3, s2 * (bw / 2 - 0.4), by + 0.45, T / 2 + bd - 0.35, C.leaf); rb.ball(0.1, s2 * (bw / 2 - 0.4) + 0.1, by + 0.66, T / 2 + bd - 0.3, C.fl[k + 1]); }
+            }
+          }
+          cbox(rb, len + 0.3, 0.14, T + 0.4, 0, NFU * FLH - 0.26, 0, FC.trim, 0.04); cbox(rb, len + 0.5, 0.16, T + 0.6, 0, NFU * FLH - 0.12, 0, FC.trim, 0.04);   // phào mái 2 bậc
+          if (front) {   // mái hiên ngói (lớp mái dưới) che hành lang vòm tầng trệt + bảng tên toà
+            const sd = VD + 0.9, rise = 0.9, ang = Math.atan2(rise, sd), PW2 = (DOORBAY + 0.5) / 2 + 0.35;   // chừa chỗ trán cửa chính
+            for (const [u0, u1] of [[-len / 2 - 0.3, du - PW2], [du + PW2, len / 2 + 0.3]]) {
+              const L = u1 - u0, um = (u0 + u1) / 2; if (L < 0.5) continue;
+              rb.push(new THREE.BoxGeometry(L, 0.12, Math.hypot(sd, rise) + 0.2), FC.roof, um, -0.05 + rise / 2 - 0.12, T / 2 + sd / 2, 0, ang);
+              for (let j = 0; j < 6; j++) rb.push(new THREE.BoxGeometry(L + 0.02, 0.05, 0.08), FC.roof2, um, -0.05 + rise * (1 - (j + 0.5) / 6) - 0.05, T / 2 + sd * (j + 0.5) / 6, 0, ang);
+              rb.box(L + 0.06, 0.16, 0.2, um, -0.2, T / 2 + sd + 0.02, FC.ridge);
+            }
+          }
+        });
+      }
+      const rr = hipRoofPlus(rb, ax - 0.7, az - 0.7, bx + 0.7, bz + 0.7, top + 0.02, (bx - ax) / (2 * PHI * PHI));   // mái 4 mái (cao = nửa bề rộng / φ²)
+      const tx = side === 't' || side === 'b' ? dx : rr.cx, tz = side === 'l' || side === 'r' ? dz : rr.cz;
+      bellTower(rb, tx, top + (bx - ax) / (2 * PHI * PHI) + 0.4, tz, 2.4, FACE[side]);
     } else if (big) {   // toà chính: mái 4 mái + tháp chuông trên trục cổng trường
       const rr = hipRoofPlus(rb, fx0, fz0, fx1, fz1, Y + HV + 0.02, HV);
       const alongZ = fz1 - fz0 > fx1 - fx0, tx = alongZ ? rr.cx : (side === 't' || side === 'b' ? dx : rr.cx), tz = alongZ ? (side === 'l' || side === 'r' ? dz : rr.cz) : rr.cz;
       bellTower(rb, tx, Y + HV + 0.02 + HV, tz, 1.9, FACE[side]);
     } else gableRoof(rb, fx0, fz0, fx1, fz1, Y + HV + 0.02, HV / PHI, OV - T / 2 - 0.02, side === 't' || side === 'b');
     budget['roof-' + id] = Math.round(rb.tris - t0);
-    roofs.push({ b: rb, x0: fx0 - 0.3, x1: fx1 + 0.3, z0: fz0 - 0.3, z1: fz1 + 0.3 });
+    roofs.push(st.flat ? { b: rb, x0: ax, x1: bx, z0: az, z1: bz } : { b: rb, x0: fx0 - 0.3, x1: fx1 + 0.3, z0: fz0 - 0.3, z1: fz1 + 0.3 });   // toà học tập: chỉ mờ khi ở hẳn trong tường (vào cửa là sang nội thất)
   }
   for (const [id, r] of Object.entries(R)) if (r.walls && r.w && r.y + r.h > env.Y_MIN && r.y < env.Y_MAX) measure(SB, id, () => classroom(id, r));
 

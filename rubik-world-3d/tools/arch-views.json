@@ -80,5 +80,13 @@
   "pitch": 0.3,
   "dist": 11,
   "wait": 6000
+ },
+ "school-office": {
+  "go": "async c => { const m = await import('/js/island/layout.js'); return m.to3(565, 420); }",
+  "cam": "async c => { const m = await import('/js/island/layout.js'); const a = m.to3(500, 335), b = m.to3(580, 560); return [[a[0], 3.2, a[1]], [b[0], 8, b[1]]]; }"
+ },
+ "school-office-far": {
+  "go": "async c => { const m = await import('/js/island/layout.js'); return m.to3(565, 420); }",
+  "cam": "async c => { const m = await import('/js/island/layout.js'); const a = m.to3(330, 330), b = m.to3(590, 560); return [[a[0], 16, a[1]], [b[0], 6, b[1]]]; }"
  }
 }
