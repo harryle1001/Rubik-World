@@ -14,6 +14,7 @@ import { createWater } from './water.js';
 import { createCrouch } from './crouch.js';
 import { createLadders } from './ladder.js';
 import { placeSites } from './sites.js';
+import { createDecks } from './deck.js';
 
 const COOL = 1 / PHI ** 2;   // nghỉ ≈ 0,38 s giữa 2 lần leo (không leo liên tục khi đứng sát mép)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

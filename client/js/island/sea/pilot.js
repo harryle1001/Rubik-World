@@ -119,7 +119,7 @@ export function createPilot(ctx, { fleet }) {
   }
 
   // ---------- đi phà ----------
-  const F = fleet.ferry; let aboard = false, deckY = 1.0, factI = 0, factT = 21, measured = false;
+  const F = fleet.ferry; let aboard = false, deckY = 1.0, factI = 0, factT = 21, measured = false, offT = 0;
   const fh = document.createElement('div'); fh.style.cssText = hud.style.cssText.replace('padding:5px 13px 5px 5px', 'padding:6px 13px;text-align:center;width:max-content').replace('border-radius:34px', 'border-radius:16px').replace('align-items:center;', ''); document.body.appendChild(fh);
   const btns = document.querySelector('.btns'), bSkip = document.createElement('button'); bSkip.textContent = '⏭ Tới bến'; bSkip.hidden = true; bSkip.style.background = '#2c6455cc'; bSkip.onclick = () => { if (aboard && F.state === 'sail') F.warp = 8; else if (aboard) F.dwell = 0; }; btns && btns.appendChild(bSkip);
   const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -130,13 +130,14 @@ export function createPilot(ctx, { fleet }) {
   }
   const nextName = () => F.stops[(F.k + (F.state === 'dock' ? 1 : 0)) % F.stops.length].stop.name;
   function board() {
-    if (aboard || pl.vehicle || pl.frozen) return; aboard = true; F.warp = 1;
-    pl.vehicle = { speed: 0, turn: 0, accel: 4, fly: true, lift: 0, maxAlt: 999, anim: 'idle', seat: 0, seatZ: 0, camAdd: 8, ferry: true };
-    bSkip.hidden = false; fh.style.display = 'block'; fh.style.top = TOP(); for (const id of ['bRun', 'bJump']) { const b = document.getElementById(id); if (b) b.hidden = true; }
-    ctx.sfx && ctx.sfx('splash'); ctx.toast(`⛴️ Lên phà! Bến kế: <b>${nextName()}</b>. Đứng trên boong ngắm biển nhé — tới bến bấm <b>E</b> để xuống.`, 5000); factT = 21;
+    if (aboard || pl.vehicle || pl.frozen) return; aboard = true; F.warp = 1; offT = 0;
+    // đứng trên boong (traverse/deck.js giữ người theo phà): đi lại tự do, không bị ghim 1 chỗ
+    fleet.deckPoint(F, 0, deckY - F.K.dy, 3.2, _p); pl.teleport(_p.x, _p.z, _p.y + 0.05);
+    bSkip.hidden = false; fh.style.display = 'block'; fh.style.top = TOP();
+    ctx.sfx && ctx.sfx('splash'); ctx.toast(`⛴️ Lên phà! Bến kế: <b>${nextName()}</b>. Đi dạo trên boong ngắm biển nhé — tới bến bấm <b>E</b> để xuống.`, 5000); factT = 21;
   }
   function leave(stop) {
-    aboard = false; pl.vehicle = null; bSkip.hidden = true; fh.style.display = 'none'; F.warp = 1; for (const id of ['bRun', 'bJump']) { const b = document.getElementById(id); if (b) b.hidden = false; }
+    aboard = false; bSkip.hidden = true; fh.style.display = 'none'; F.warp = 1;
     const [x, z] = stop.land; pl.teleport(x, z, Math.max(terrain.heightAt(x, z), ctx.groundExtra(x, z, 9))); pl.root.quaternion.identity(); pl.root.rotation.set(0, 0, 0);
     ctx.toast(`🏝️ Đã tới <b>${stop.name}</b>.`, 3500); ctx.questEvent && ctx.questEvent('ferry');
   }
@@ -155,8 +156,9 @@ export function createPilot(ctx, { fleet }) {
       else if (!pl.vehicle && !pl.frozen) for (const s of STOPS) if (Math.hypot(p.x - s.land[0], p.z - s.land[1]) < 6) { once('wait' + s.id, `⛴️ <b>Bến phà ${s.name}</b> — phà chạy vòng 3 bến: Làng chài · Làng nổi · Bến Tây. Chờ phà cập bến rồi lên nhé!`, 5000); }
       return;
     }
-    // đứng trên boong: vị trí theo thân phà (nhấp nhô theo sóng)
-    fleet.deckPoint(F, 0, deckY - F.K.dy, 3.2, _p); pl.pos.copy(_p); pl.root.position.copy(_p); _e.set(F.pitch, F.h, F.roll); pl.root.quaternion.setFromEuler(_e); void _q;
+    // người đi theo phà do traverse/deck.js lo; rời boong (nhảy xuống biển, bay đi…) > 1 s → thôi đi phà
+    const T = ctx.traverse; offT = T && T.onDeck === 'ferry' ? 0 : offT + dt; void _q; void _e;
+    if (offT > 1) { aboard = false; bSkip.hidden = true; fh.style.display = 'none'; F.warp = 1; ctx.toast('🌊 Đã rời phà. Muốn đi tiếp thì chờ phà ở bến nhé!', 3500); return; }
     let rem = F.stops[F.k].s - F.s; if (rem < -1) rem += F.path.L;
     fh.innerHTML = F.state === 'dock' ? `⛴️ Phà đang đậu ở <b>${F.at.name}</b> · rời bến sau ${Math.max(0, Math.ceil(F.dwell))} s` : `⛴️ Phà → <b>${F.at.name}</b> · còn ${Math.round(rem)} m · ${(F.sp / KNOT).toFixed(0)} hải lý/giờ`;
     if (F.state === 'dock') ctx.offer(`🏝️ Xuống phà ở ${F.at.name}`, () => leave(F.at), 6);
