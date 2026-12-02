@@ -46,7 +46,17 @@ const rows = [];
 for (const v of views) {
   const ok = await page.evaluate(async v => {
     const c = __island, g = await import('/js/island/academy/plan.js');
-    if (v.k !== undefined) {
+    if (v.shop) {   // trong cửa hiệu (shop-rooms.js): cam/look = [x, z, h] toạ độ phòng (x ±6,5, z 0..8 vào trong)
+      const S = c.shopRooms; if (!S) return false;
+      if (c.academy && c.academy.interior && c.academy.interior.inside) { c.academy.interior.leave('hall'); await new Promise(r => setTimeout(r, 600)); }
+      if (S.inside) { S.leave(); await new Promise(r => setTimeout(r, 800)); }
+      const [ax, az] = g.toWorld(v.near ? v.near[0] : 0, v.near ? v.near[1] : 128); c.player.teleport(ax, az); await new Promise(r => setTimeout(r, 5000));
+      const d = S.doors().find(q => q.id === v.shop || q.name.includes(v.shop)); if (!d) return false;
+      S.enter(d); await new Promise(r => setTimeout(r, 1500));
+      const F = S.room.F, W = (x, z) => [F.o.x + x * F.c + z * F.s, F.o.z - x * F.s + z * F.c];
+      const a = W(v.cam[0], v.cam[1]), b = W(v.look[0], v.look[1]);
+      window.__cam = { cam: [a[0], F.o.y + v.cam[2], a[1]], look: [b[0], F.o.y + v.look[2], b[1]] };
+    } else if (v.k !== undefined) {
       const I = c.academy && c.academy.interior; if (!I) return false;
       if (!I.inside) { const [x, z] = g.toWorld(-60, 0); c.player.teleport(x, z); await new Promise(r => setTimeout(r, 2500)); I.enter('hall'); await new Promise(r => setTimeout(r, 900)); }
       const a = I.toWorld(v.cam[0], v.cam[1], v.k), b = I.toWorld(v.look[0], v.look[1], v.k);
