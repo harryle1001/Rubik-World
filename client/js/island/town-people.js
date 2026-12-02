@@ -160,7 +160,7 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
         if (e.partner && dist < 15 && Math.random() < 0.06) { emote(e.hero, e.st, Math.random() < 0.7 ? 'cheer' : 'no'); if (Math.random() < 0.4) say(e, TALK[(Math.random() * TALK.length) | 0]); } // gật / lắc đầu khi nói chuyện
       }
       // người chơi lại gần (≤3 m) → gật đầu / vẫy tay + bong bóng chào, 25 giây 1 lần
-      if (dist < 3 && !moving && !sit && now > e.greet) { const role = a._look3d.look.role; e.greet = now + 25000; emote(e.hero, e.st, 'cheer'); const g = GREET[role] || GREET.adult; say(e, g[(Math.random() * g.length) | 0]); }
+      if (dist < 3 && !moving && !sit && now > e.greet) { const role = a._look3d.look.role; e.greet = now + 25000; emote(e.hero, e.st, e.hero.vrmOn ? 'wave' : 'cheer');   // bạn anime (vrm-npc.js): vẫy tay const g = GREET[role] || GREET.adult; say(e, g[(Math.random() * g.length) | 0]); }
       if ((dist > LOD_D || !e.full) && !sit && !e.seat && m.visible) {   // xa / quá số người vẽ đầy đủ: hình khối LOD, bỏ qua animation (dồn thời gian cho lúc lại gần)
         m.visible = false; impPut(e, gx, gy, gz, e.yaw, moving ? Math.abs(Math.sin(now * 0.012 + e.tick)) * 0.05 : 0); e.an.acc = Math.min(1, (e.an.acc || 0) + dt);
         setOutline(e.hero, false); continue;
