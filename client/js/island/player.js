@@ -108,7 +108,7 @@ export function createPlayer(ctx) {
   const rotSt = { v: 0 }, distSt = { v: 0 }, colSt = { v: 0 }, liftSt = { v: 0 }, leanSt = { v: 0 }, tiltSt = { v: 0 }, extSt = { v: 0 }, pyS = { v: 0 }, yawFSt = { v: 0 }, stepSt = { v: 0 }, camStepSt = { v: 0 }, rotOffSt = { v: 0 };
   let yawF = 0; const slide = new THREE.Vector3(), slideSt = { x: { v: 0 }, z: { v: 0 } };
   let camDist = CAM.dist, colDist = CAM.dist, camLift = 0, lean = 0, tilt = 0, dip = 0, dipV = 0, ext = 0, snapCam = true, idleT = 0, lookT = 0, prevSpeed = 0, prevY = pos.y, prevDy = 0, stepY = 0, camStep = 0, rotOff = 0, prevDt = 0, prevOnT = true, wasGrounded = true;
-  const hs = {}, lookSt = {}, lookPt = { x: 0, z: 0, on: false };
+  const hs = {}, lookSt = {}, lookPt = { x: 0, y: 0, z: 0, on: false }, turnPt = { x: 0, y: 0, z: 0 };
   const occ = ctx.camOcc = ctx.camOcc || createCamOcclude(ctx), camTo = new THREE.Vector3();
   // Phương tiện (vehicles.js gán): self.vehicle = { speed, turn, accel, water, fly, lift, anim, seat, camAdd, maxAlt } hoặc null
   self.glide = null; self.airJump = false;   // diều lượn (glider.js gán): { on, steer, sink, camAdd } · airJump: bấm Nhảy giữa không trung
@@ -249,7 +249,13 @@ export function createPlayer(ctx) {
       // đứng yên lâu (≥ 5 s, Fibonacci) → ngó quanh; đi tiếp → đầu quay về phía trước
       idleT = !V && grounded && self.speed < 0.3 ? idleT + dt : 0;
       if (idleT > 5 && (lookT -= dt) <= 0) { lookT = 2 + Math.random() * 3; const a = rot + (Math.random() - 0.5) * 2.4; lookPt.x = pos.x + Math.sin(a) * 5; lookPt.z = pos.z + Math.cos(a) * 5; lookPt.on = Math.random() < 0.75; }
-      lookSt.facing = rot; lookAtTarget(hero, idleT > 5 && lookPt.on ? lookPt : null, lookSt, dt);
+      // nhìn: bạn/thầy cô đứng gần (≤ 2,6 m, town-people.js) → đầu + mắt (VRM) hướng về họ; đứng lâu → ngó quanh; đang rẽ → đầu đón trước hướng rẽ
+      const nn = !V && ctx.nearNpc && ctx.nearNpc.e && ctx.nearNpc.e.hero;
+      let lt = null;
+      if (nn) { lookPt.x = nn.model.position.x; lookPt.z = nn.model.position.z; lookPt.y = nn.model.position.y + (nn.vrmOn ? 1.35 : 1.2); lt = lookPt; }
+      else if (idleT > 5 && lookPt.on) { lookPt.y = pos.y + 1.4; lt = lookPt; }
+      else if (!V && self.speed > 0.5 && Math.abs(rotSt.v) > 0.8) { const a = rot + clamp(rotSt.v * 0.21, -0.9, 0.9); turnPt.x = pos.x + Math.sin(a) * 5; turnPt.z = pos.z + Math.cos(a) * 5; turnPt.y = pos.y + 1.4; lt = turnPt; }
+      lookSt.facing = rot; lookAtTarget(hero, lt, lookSt, dt); if (hero.eyeAt) hero.eyeAt(lt);
     }
     // bước chân: tiếng + bụi đúng lúc bàn chân chạm đất (theo pha animation đi/chạy: chân trước ở 0,875 / 0, mỗi nửa chu kỳ 1 bước)
     const A = hero && hero.anim.current, NS = hero && hero.set, isW = A && A === hero.anim.actions[NS.walk], isR = A && A === hero.anim.actions[NS.run];

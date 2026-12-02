@@ -181,8 +181,13 @@ export function driveHero(hero, { speed, grounded, walk = 5.5, oneShot, sitting 
 }
 
 // Hành động một lần (cheer, interact, pickup…) rồi quay lại di chuyển
+// tên mới (vrm-emotes.js) có dự phòng cho người chibi; người anime reo thay phiên Cheer · Celebrate · Joy_Jump
+const EMOTE_FALL = { wave: 'cheer', joy: 'cheer', celebrate: 'cheer', cast: 'interact', read: 'interact', bow: 'no' };
 export function emote(hero, state, name) {
-  const N = hero.set || NAMES.person, act = hero.anim.play(N[name] || name, 0.15, true); if (!act) return;
+  const N = hero.set || NAMES.person;
+  if (name === 'cheer' && hero.isVrm) name = ['cheer', 'celebrate', 'joy'][hero._cv = ((hero._cv | 0) + 1) % 3];
+  if (EMOTE_FALL[name] && !hero.anim.has(N[name] || name)) name = EMOTE_FALL[name];
+  const act = hero.anim.play(N[name] || name, 0.15, true); if (!act) return;
   state.oneShot = { until: performance.now() + act.getClip().duration * 1000 / (act.timeScale || 1) - 120 };
   if (name === 'cheer' && 'happyUntil' in hero) hero.happyUntil = state.oneShot.until - 200; // reo/chào: mắt cười
 }
