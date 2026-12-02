@@ -102,7 +102,8 @@ export function createMagic(ctx) {
   const avail = s => !s.unlocked || s.unlocked();
   const list = () => spells.filter(avail).sort((a, b) => (a.order ?? 50) - (b.order ?? 50));
   const cur = () => spells.find(s => s.id === st.spell && avail(s)) || list()[0];
-  const cds = {}; const cdOf = s => s.cd ?? CD; const costOf = s => s.cost ?? COST;
+  const cds = {}; const sk = (f, id) => ctx.skills && ctx.skills[f] ? ctx.skills[f](id) : 1;   // hệ số cây kỹ năng + cấp phép (skills.js)
+  const cdOf = s => (s.cd ?? CD) * sk('cdMul', s.id); const costOf = s => s.cost ?? COST;
   function refresh() {
     const s = cur(); hud.hidden = !st.wand || document.body.classList.contains('rs-modal'); bSpell.hidden = !st.wand;
     hud.querySelector('#mgkName').textContent = s ? `${s.icon} ${s.name}` : ''; bSpell.firstChild.textContent = s ? s.icon : '✨'; bLbl.textContent = s ? s.name : '';
@@ -227,7 +228,7 @@ export function createMagic(ctx) {
     if (ctx.premium && !ctx.premium.allow('magic')) return;
     if (cds[s.id] > 0) { ctx.toast(`⏳ ${s.icon} <b>${s.name}</b> đang hồi phép: ${cds[s.id].toFixed(1)} giây`, 1600); return; }
     if (st.mana < costOf(s)) { ctx.toast('🔋 Hết năng lượng phép! Bấm <b>📚 +34</b> và trả lời đúng 1 câu để nạp.', 3500); return; }
-    cds[s.id] = cdOf(s); player.emote && player.emote('interact');
+    cds[s.id] = cdOf(s); player.emote && player.emote('cast');   // VRM: vung đũa (vrm-emotes.js) · chibi: interact
     const aim = aimAt().clone(); fw.set(aim.x - player.pos.x, 0, aim.z - player.pos.z); if (fw.lengthSq() < 1e-4) ctx.camera.getWorldDirection(fw).setY(0); fw.normalize();
     player.setRot && player.setRot(Math.atan2(fw.x, fw.z));
     // mục tiêu gần nhất của phép này, trước mặt (±60°), trong tầm 13 m
@@ -235,11 +236,12 @@ export function createMagic(ctx) {
     for (const T of targets) {
       if (T.spell !== s.id || (T.done && T.done())) continue;
       const dx = T.pos.x - player.pos.x, dz = T.pos.z - player.pos.z, d = Math.hypot(dx, dz), dy = Math.abs(T.pos.y - player.pos.y);
-      if (d < Math.min(bd, T.reach || REACH) && dy < 13 && (d < 2.5 || (dx * fw.x + dz * fw.z) / d > 0.5)) { bd = d; best = T; }
+      if (d < Math.min(bd, (T.reach || REACH) * sk('reachMul', s.id)) && dy < 13 && (d < 2.5 || (dx * fw.x + dz * fw.z) / d > 0.5)) { bd = d; best = T; }
     }
     setMana(st.mana - costOf(s)); ctx.sfx && ctx.sfx('magic');
     const from = tipW.clone(), to = best ? best.pos.clone() : aim, dir = to.clone().sub(from).normalize(), col = fxCol();
-    burst(from, dir, col, 21, best ? Math.min(13, bd * 1.6) : 8, 0.25);
+    const fx = sk('fxMul', s.id); burst(from, dir, col, Math.round(21 * fx), (best ? Math.min(13, bd * 1.6) : 8) * Math.sqrt(fx), 0.25);   // cấp phép cao: nhiều hạt hơn, bay xa hơn
+    if (fx > 1.5) setTimeout(() => { for (let k = 0; k < 8; k++) { const a = k * 0.785; burst(to, vA.set(Math.cos(a), 0.382, Math.sin(a)), k % 2 ? col : '#ffffff', 5, 4 * fx, 0.15); } }, 236);   // cấp 3: vòng hoa sáng nở ở điểm trúng
     const api = { ask, toast: ctx.toast, burst, color: col, player, from, dir, aim: to, fw: fw.clone(), spell: s, target: best, share: null };
     let ok = true;
     if (best) best.onCast(api); else if (s.cast) ok = s.cast(api) !== false; else ctx.toast(`${s.icon} Phép bay đi… nhưng gần đây không có gì để <b>${s.name.toLowerCase()}</b>. ${s.hint || ''}`, 3000);
