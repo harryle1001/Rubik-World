@@ -11,6 +11,7 @@ import { apply } from './pose.js';
 import { createLedge } from './ledge.js';
 import { buildCourse } from './course.js';
 import { createWater } from './water.js';
+import { createCrouch } from './crouch.js';
 
 const COOL = 1 / PHI ** 2;   // nghỉ ≈ 0,38 s giữa 2 lần leo (không leo liên tục khi đứng sát mép)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -26,8 +27,8 @@ export function createTraverse(ctx) {
   // ---------- phím ----------
   const keys = new Set();
   const typing = () => /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
-  addEventListener('keydown', e => { if (typing()) return; if (!keys.has(e.code)) { keys.add(e.code); for (const b of slots) if (b.key === e.code && b.fn) b.fn(true); } });
-  addEventListener('keyup', e => { keys.delete(e.code); for (const b of slots) if (b.key === e.code && b.up) b.up(); });
+  addEventListener('keydown', e => { if (typing()) return; if (!keys.has(e.code)) { keys.add(e.code); for (const b of slots) if (b.key === e.code && b.fn && !b.ownKey) b.fn(true); } });
+  addEventListener('keyup', e => { keys.delete(e.code); for (const b of slots) if (b.key === e.code && b.up && !b.ownKey) b.up(); });
   addEventListener('blur', () => keys.clear());
   T.keys = keys;
 
@@ -92,6 +93,7 @@ body.rs-modal #trBtns,body.st-cut #trBtns{display:none}`;
     for (const m of mods) if (m.pose) m.pose(hero, dt);
   };
   T.water = createWater(ctx, T);   // lội nước, bơi sải, lặn (nối dive.js)
+  T.crouchMod = createCrouch(ctx, T);   // rón rén (C) + trượt dốc cỏ/cát
   T.buildCourse = (x, z) => { let y = -99; for (let k = 0; k < 40; k++) y = Math.max(y, ledge.supAt(x + k, z, 99)); return (T.course = buildCourse(ctx, x, z, y)); };   // bãi tập greybox (kiểm thử)
   return T;
 }

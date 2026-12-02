@@ -11,7 +11,7 @@ export function bones(hero) {
   const m = hero.model, H = hero.isVrm && hero.vrm && hero.vrm.humanoid;
   // VRM (anime): xương thật được chép lại từ xương chuẩn hoá mỗi lần anim.update → chỉnh sau đó không cộng dồn
   const g = H ? (n => H.getRawBoneNode({ hips: 'hips', spine: 'spine', chest: 'chest', 'upperarm.l': 'leftUpperArm', 'upperarm.r': 'rightUpperArm', 'lowerarm.l': 'leftLowerArm', 'lowerarm.r': 'rightLowerArm',
-    'upperleg.l': 'leftUpperLeg', 'upperleg.r': 'rightUpperLeg', 'lowerleg.l': 'leftLowerLeg', 'lowerleg.r': 'rightLowerLeg' }[n]) || null) : (n => m.getObjectByName(n) || null);
+    'upperleg.l': 'leftUpperLeg', 'upperleg.r': 'rightUpperLeg', 'lowerleg.l': 'leftLowerLeg', 'lowerleg.r': 'rightLowerLeg' }[n]) || null) : (n => m.getObjectByName(n) || m.getObjectByName(n.replace('.', '')) || null);   // three.js bỏ dấu '.' trong tên xương glTF
   b = { hips: g('hips'), spine: g('spine'), chest: g('chest'), armL: g('upperarm.l'), armR: g('upperarm.r'), foreL: g('lowerarm.l'), foreR: g('lowerarm.r'),
     legL: g('upperleg.l'), legR: g('upperleg.r'), shinL: g('lowerleg.l'), shinR: g('lowerleg.r') };
   b.ok = !!(b.armL && b.legL && b.hips); cache.set(hero, b); return b;
