@@ -4,7 +4,8 @@ using UnityEngine;
 namespace PhaoHam
 {
     /// <summary>Dựng thế giới giống hệt nhau trên mọi máy (hạt giống cố định 1618):
-    /// biển, đảo nhiệt đới có cây dừa, phao biên, vòng chiếm vùng giữa.</summary>
+    /// biển, đảo nhiệt đới (đá, bãi cát, cỏ, cây dừa), phao biên, vòng chiếm vùng giữa.
+    /// Va chạm đảo (MeshCollider) giữ nguyên lưới thô cũ — chi tiết thêm chỉ là hình ảnh, có LOD xa/gần.</summary>
     public class TheGioi : MonoBehaviour
     {
         public const int LopSoDao = 9;
@@ -12,16 +13,24 @@ namespace PhaoHam
         public static TheGioi I;
         public readonly List<(Vector3 tam, float r)> daos = new();
         LineRenderer vong;
+        Transform bien; float buocBien;
 
         class LuoiMau
         {
             public readonly List<Vector3> v = new(); public readonly List<Color> c = new(); public readonly List<int> t = new();
-            public void Tam(Vector3 a, Vector3 b, Vector3 d, Color m)
+            /// <summary>Mức lay theo gió cho các tam giác thêm vào sau (ghi vào alpha màu đỉnh; 0 = đứng yên).</summary>
+            public float lay;
+            public void Tam(Vector3 a, Vector3 b, Vector3 d, Color m) => Tam(a, b, d, m, m, m, lay, lay, lay);
+            public void Tam(Vector3 a, Vector3 b, Vector3 d, Color ma, Color mb, Color md, float la, float lb, float ld)
             {
                 int i = v.Count; v.Add(a); v.Add(b); v.Add(d);
-                Color lm = m.linear; c.Add(lm); c.Add(lm); c.Add(lm);
+                Color A = ma.linear, B = mb.linear, D = md.linear; A.a = la; B.a = lb; D.a = ld;
+                c.Add(A); c.Add(B); c.Add(D);
                 t.Add(i); t.Add(i + 1); t.Add(i + 2);
             }
+            /// <summary>Tam giác hai mặt (lá, cỏ).</summary>
+            public void Tam2(Vector3 a, Vector3 b, Vector3 d, Color ma, Color mb, Color md, float la, float lb, float ld)
+            { Tam(a, b, d, ma, mb, md, la, lb, ld); Tam(a, d, b, ma, md, mb, la, ld, lb); }
             public void Tu(Vector3 a, Vector3 b, Vector3 d, Vector3 e, Color m) { Tam(a, b, d, m); Tam(a, d, e, m); }
             public void Lang(Vector3 duoi, Vector3 tren, float r0, float r1, int canh, Color m)
             {
@@ -35,6 +44,7 @@ namespace PhaoHam
                     Tam(tren, tren + d1 * r1, tren + d0 * r1, m);
                 }
             }
+            public bool Rong => t.Count == 0;
             /// <summary>Hàn các đỉnh trùng vị trí để pháp tuyến mịn (dùng cho đất đảo).</summary>
             public Mesh TaoMin(string ten)
             {
@@ -64,8 +74,12 @@ namespace PhaoHam
         public void Dung()
         {
             I = this;
-            CaiAnhSang();
-            if (!Application.isBatchMode) TaoBien();
+            gameObject.AddComponent<ThoiTiet>().Cai();   // trời, nắng, sương, mưa (hạt giống do máy chủ phát)
+            if (!Application.isBatchMode)
+            {
+                if (Game.LaDienThoai) Shader.EnableKeyword("PH_THAP"); else Shader.DisableKeyword("PH_THAP");
+                TaoBien();
+            }
             var rnd = new System.Random(1618);
             var dat = HieuUng.VatLieu("Dat");
             float vang = 137.508f;
@@ -81,133 +95,330 @@ namespace PhaoHam
                 foreach (var d in daos) if ((d.tam - p).magnitude < d.r + r + 110) trung = true;
                 if (trung) continue;
                 daos.Add((p, r));
-                TaoDao(p, r, rnd, dat);
+                TaoDao(p, r, rnd, dat, daos.Count);
             }
             if (!Application.isBatchMode) { TaoPhao(); TaoVongChiem(); }
             Debug.Log($"[PH] thế giới: {daos.Count} đảo");
         }
 
-        void CaiAnhSang()
-        {
-            var troi = Resources.Load<Material>("VatLieu/BauTroi");   // bầu trời 360° do Gemini vẽ
-            if (troi != null) RenderSettings.skybox = troi;
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.78f, 0.9f, 0.98f);
-            RenderSettings.fogStartDistance = 1618; RenderSettings.fogEndDistance = 4236;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.72f, 0.84f, 0.98f);
-            RenderSettings.ambientEquatorColor = new Color(0.68f, 0.80f, 0.86f);
-            RenderSettings.ambientGroundColor = new Color(0.38f, 0.46f, 0.5f);
-            var sun = RenderSettings.sun != null ? RenderSettings.sun : FindFirstObjectByType<Light>();
-            if (sun != null)
-            {
-                sun.transform.rotation = Quaternion.Euler(42, -26, 0);
-                sun.color = new Color(1f, 0.96f, 0.88f); sun.intensity = 1.618f;
-                sun.shadows = LightShadows.Soft;
-            }
-        }
+        // ───────────────────────── biển: lưới xuyên tâm dày ở gần, thưa ở xa, bám theo camera
 
         void TaoBien()
         {
-            int n = Game.LaDienThoai ? 96 : 168; float rong = 4236, buoc = rong / n;   // điện thoại: lưới nước thưa hơn
-            var v = new Vector3[(n + 1) * (n + 1)];
-            var t = new int[n * n * 6];
-            for (int z = 0; z <= n; z++) for (int x = 0; x <= n; x++) v[z * (n + 1) + x] = new Vector3(-rong / 2 + x * buoc, 0, -rong / 2 + z * buoc);
-            int k = 0;
-            for (int z = 0; z < n; z++) for (int x = 0; x < n; x++)
+            bool dt = Game.LaDienThoai;
+            int n = dt ? 96 : 192;                 // số cạnh quanh vòng
+            float r0 = dt ? 4.2f : 2.6f, rMax = 4436;
+            buocBien = r0;
+            var banKinh = new List<float> { r0 };
+            while (banKinh[banKinh.Count - 1] < rMax) { float rk = banKinh[banKinh.Count - 1]; banKinh.Add(rk + Mathf.Max(r0, rk * Mathf.PI * 2 / n)); }
+            var v = new List<Vector3> { Vector3.zero };
+            foreach (float rk in banKinh)
+                for (int k = 0; k < n; k++) { float a = k * Mathf.PI * 2 / n; v.Add(new Vector3(Mathf.Cos(a) * rk, 0, Mathf.Sin(a) * rk)); }
+            var t = new List<int>(banKinh.Count * n * 6);
+            for (int k = 0; k < n; k++) { t.Add(0); t.Add(1 + (k + 1) % n); t.Add(1 + k); }
+            for (int j = 0; j + 1 < banKinh.Count; j++)
+            {
+                int a0 = 1 + j * n, a1 = 1 + (j + 1) * n;
+                for (int k = 0; k < n; k++)
                 {
-                    int a = z * (n + 1) + x;
-                    t[k++] = a; t[k++] = a + n + 1; t[k++] = a + 1; t[k++] = a + 1; t[k++] = a + n + 1; t[k++] = a + n + 2;
+                    int k1 = (k + 1) % n;
+                    t.Add(a0 + k); t.Add(a0 + k1); t.Add(a1 + k);
+                    t.Add(a0 + k1); t.Add(a1 + k1); t.Add(a1 + k);
                 }
-            var m = new Mesh { name = "Bien", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32, vertices = v, triangles = t };
-            m.RecalculateNormals(); m.bounds = new Bounds(Vector3.zero, new Vector3(rong, 26, rong));
+            }
+            var m = new Mesh { name = "Bien", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            m.SetVertices(v); m.SetTriangles(t, 0);
+            var pt = new Vector3[v.Count]; for (int i = 0; i < pt.Length; i++) pt[i] = Vector3.up;
+            m.normals = pt;
+            m.bounds = new Bounds(Vector3.zero, new Vector3(rMax * 2.2f, 26, rMax * 2.2f));
             var g = new GameObject("Bien");
+            bien = g.transform;
             g.AddComponent<MeshFilter>().sharedMesh = m;
-            var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = HieuUng.VatLieu("Nuoc");
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = HieuUng.VatLieu("Nuoc");
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             var am = g.AddComponent<AudioSource>();
             am.clip = AmThanh.Lay("song"); am.loop = true; am.volume = 0.16f; am.spatialBlend = 0; am.Play();
+            Debug.Log($"[PH] biển: {v.Count} đỉnh, {banKinh.Count} vòng");
         }
+
+        // ───────────────────────── đảo
 
         static readonly Color Cat = new(0.98f, 0.90f, 0.66f), Co = new(0.42f, 0.80f, 0.32f), CoDam = new(0.26f, 0.62f, 0.26f), Da = new(0.62f, 0.6f, 0.56f);
 
-        void TaoDao(Vector3 tam, float r, System.Random rnd, Material dat)
+        struct Cay { public float a, u, cao, xoay; }
+
+        void TaoDao(Vector3 tam, float r, System.Random rnd, Material dat, int so)
         {
             int vong = 10, canh = 42;
             float cao = r * (0.236f + (float)rnd.NextDouble() * 0.236f);
             float pha = (float)rnd.NextDouble() * 10;
-            var lm = new LuoiMau();
-            Vector3 Diem(int i, int k)
+
+            // hình đảo theo (u: 0 tâm → 1 mép, a: góc). chiTiet: thêm gồ ghề nhỏ trên cạn (chỉ hình ảnh).
+            Vector3 DiemF(float u, float a, bool chiTiet)
             {
-                float u = i / (float)vong;                     // 0 tâm → 1 mép
-                float a = k * Mathf.PI * 2 / canh;
                 float meo = 1 + 0.236f * Mathf.Sin(a * 3 + pha) + 0.146f * Mathf.Sin(a * 5 + pha * 1.6f);
                 float rr = r * meo * Mathf.Lerp(0, 1.25f, u);
                 float h = u < 0.8f ? cao * (1 - Mathf.Pow(u / 0.8f, 2.6f)) * (0.85f + 0.15f * Mathf.Sin(a * 4 + pha)) + 1.6f : Mathf.Lerp(1.6f, -6, (u - 0.8f) / 0.2f);
-                return new Vector3(Mathf.Cos(a) * rr, h, Mathf.Sin(a) * rr);
+                var p = new Vector3(Mathf.Cos(a) * rr, h, Mathf.Sin(a) * rr);
+                if (chiTiet && u < 0.72f)
+                {
+                    float gg = Mathf.PerlinNoise(p.x * 0.062f + pha * 7, p.z * 0.062f) - 0.5f;
+                    float nho = Mathf.PerlinNoise(p.x * 0.26f + 31, p.z * 0.26f + pha) - 0.5f;
+                    p.y += (gg * 2.6f + nho * 0.618f) * Mathf.SmoothStep(0, 1, (0.72f - u) / 0.16f);
+                }
+                return p;
             }
-            Color MauTai(Vector3 a, Vector3 b, Vector3 c, int i)
-            {
-                float h = (a.y + b.y + c.y) / 3;
-                if (h < 2.6f) return Cat;
-                if (h > cao * 0.86f && cao > 42) return Da;
-                return ((i + (int)(h * 0.3f)) % 3 == 0) ? CoDam : Co;
-            }
+            Vector3 Diem(int i, int k) => DiemF(i / (float)vong, k * Mathf.PI * 2 / canh, false);
+
+            // va chạm: lưới thô y hệt bản cũ (máy chủ & máy khách giống nhau)
+            var lm = new LuoiMau();
             for (int i = 0; i < vong; i++)
                 for (int k = 0; k < canh; k++)
                 {
                     Vector3 a = Diem(i, k), b = Diem(i + 1, k), c = Diem(i + 1, k + 1), d = Diem(i, k + 1);
-                    if (i == 0) lm.Tam(a, c, b, MauTai(a, b, c, i));
-                    else { lm.Tam(a, c, b, MauTai(a, b, c, i)); lm.Tam(a, d, c, MauTai(a, c, d, i)); }
+                    if (i == 0) lm.Tam(a, c, b, Color.white);
+                    else { lm.Tam(a, c, b, Color.white); lm.Tam(a, d, c, Color.white); }
                 }
             var g = new GameObject("Dao");
             g.layer = LopSoDao;
             g.transform.position = tam;
-            var mesh = lm.TaoMin("Dao");   // đất: hàn đỉnh → pháp tuyến mịn cho texture Gemini
-            g.AddComponent<MeshCollider>().sharedMesh = mesh;
-            if (!Application.isBatchMode)
+            var meshTho = lm.TaoMin("Dao");
+            g.AddComponent<MeshCollider>().sharedMesh = meshTho;
+
+            // cây dừa: luôn rút đúng 4 số ngẫu nhiên/cây như bản cũ để thứ tự hạt giống không lệch giữa máy chủ (batchmode) và máy khách
+            int soCay = 3 + (int)(r / 26);
+            var cays = new List<Cay>(soCay);
+            for (int c = 0; c < soCay; c++)
             {
-                g.AddComponent<MeshFilter>().sharedMesh = mesh;
-                g.AddComponent<MeshRenderer>().sharedMaterial = HieuUng.VatLieu("DaoTex");
-                // cây dừa trên vùng cỏ (lưới riêng, màu theo đỉnh)
-                var cay = new LuoiMau();
-                int soCay = 3 + (int)(r / 26);
-                for (int c = 0; c < soCay; c++)
+                var cy = new Cay { a = (float)rnd.NextDouble() * Mathf.PI * 2, u = 0.2f + (float)rnd.NextDouble() * 0.5f };
+                cy.cao = 10 + (float)rnd.NextDouble() * 6.8f; cy.xoay = (float)rnd.NextDouble() * 6.28f;
+                cays.Add(cy);
+            }
+            if (Application.isBatchMode) return;
+
+            bool dt = Game.LaDienThoai;
+            var rr2 = new System.Random(1618 * 26 + so);        // ngẫu nhiên riêng cho trang trí — không ảnh hưởng va chạm
+            float Ng() => (float)rr2.NextDouble();
+
+            // đất chi tiết (gần)
+            int vongMin = dt ? 18 : 26, canhMin = dt ? 68 : 110;
+            var lmMin = new LuoiMau();
+            for (int i = 0; i < vongMin; i++)
+                for (int k = 0; k < canhMin; k++)
                 {
-                    float a = (float)rnd.NextDouble() * Mathf.PI * 2, u = 0.2f + (float)rnd.NextDouble() * 0.5f;
-                    int kk = Mathf.RoundToInt(a / (Mathf.PI * 2) * canh) % canh; int ii = Mathf.RoundToInt(u * vong);
-                    Vector3 goc = Diem(ii, kk); goc.y -= 0.6f;
-                    CayDua(cay, goc, 10 + (float)rnd.NextDouble() * 6.8f, (float)rnd.NextDouble() * 6.28f);
+                    float u0 = i / (float)vongMin, u1 = (i + 1) / (float)vongMin;
+                    float a0 = k * Mathf.PI * 2 / canhMin, a1 = (k + 1) * Mathf.PI * 2 / canhMin;
+                    Vector3 a = DiemF(u0, a0, true), b = DiemF(u1, a0, true), c = DiemF(u1, a1, true), d = DiemF(u0, a1, true);
+                    if (i == 0) lmMin.Tam(a, c, b, Color.white);
+                    else { lmMin.Tam(a, c, b, Color.white); lmMin.Tam(a, d, c, Color.white); }
                 }
-                var gc = new GameObject("CayDua");
-                gc.transform.SetParent(g.transform, false);
-                gc.AddComponent<MeshFilter>().sharedMesh = cay.Tao("CayDua");
-                gc.AddComponent<MeshRenderer>().sharedMaterial = dat;
+            var meshMin = lmMin.TaoMin("DaoMin");
+
+            var full = new LuoiMau(); var vua = new LuoiMau(); var tho = new LuoiMau();
+            bool coDinhDa = cao > 42;
+            bool LaDatCo(float u, float a, out Vector3 p)
+            {
+                p = DiemF(u, a, true);
+                return p.y > 3.6f && !(coDinhDa && p.y > cao * 0.8f);
+            }
+
+            // cây dừa: dáng nghiêng, số tàu lá, chùm dừa khác nhau
+            foreach (var cy in cays)
+            {
+                Vector3 goc = DiemF(cy.u, cy.a, true); goc.y -= 0.6f;
+                float nghieng = 0.16f + Ng() * 0.26f; int soLa = 6 + (int)(Ng() * 4);
+                CayDua(full, goc, cy.cao, cy.xoay, nghieng, soLa, Ng(), true);
+                CayDua(vua, goc, cy.cao, cy.xoay, nghieng, soLa, 0.5f, true);
+                CayDua(tho, goc, cy.cao, cy.xoay, nghieng, 5, 0.5f, false);
+            }
+            // thêm dừa ven bãi, ngả ra biển
+            int soVen = (int)(r / 42) + (int)(Ng() * 2);
+            for (int c = 0; c < soVen; c++)
+            {
+                float a = Ng() * Mathf.PI * 2, u = 0.6f + Ng() * 0.1f;
+                Vector3 goc = DiemF(u, a, true); goc.y -= 0.4f;
+                if (goc.y < 2.2f) continue;
+                float cao2 = 8.5f + Ng() * 6.8f, nghieng = 0.38f + Ng() * 0.26f;
+                float xoay = a + (Ng() - 0.5f) * 0.8f;           // ngả ra phía biển
+                int soLa = 6 + (int)(Ng() * 3);
+                CayDua(full, goc, cao2, xoay, nghieng, soLa, Ng(), true);
+                CayDua(vua, goc, cao2, xoay, nghieng, soLa, 0.5f, true);
+                CayDua(tho, goc, cao2, xoay, nghieng, 5, 0.5f, false);
+            }
+            // đá: ven bờ (nửa chìm) + vài tảng trên cạn
+            int soDa = 3 + (int)(r / 16);
+            for (int c = 0; c < soDa; c++)
+            {
+                float a = Ng() * Mathf.PI * 2, u = 0.74f + Ng() * 0.18f;
+                Vector3 p = DiemF(u, a, true);
+                float co = 1.6f + Ng() * Ng() * 5.2f;
+                TangDa(full, p + Vector3.down * co * 0.3f, co, rr2);
+                if (co > 3.2f) TangDa(vua, p + Vector3.down * co * 0.3f, co, rr2);
+            }
+            int soDaCan = 2 + (int)(Ng() * 3);
+            for (int c = 0; c < soDaCan; c++)
+            {
+                float a = Ng() * Mathf.PI * 2, u = 0.3f + Ng() * 0.3f;
+                Vector3 p = DiemF(u, a, true);
+                float co = 1.2f + Ng() * 2.6f;
+                TangDa(full, p + Vector3.down * co * 0.38f, co, rr2);
+                TangDa(vua, p + Vector3.down * co * 0.38f, co, rr2);
+            }
+            // bụi cây thấp quanh gốc dừa
+            int soBui = (int)(r / 13);
+            for (int c = 0; c < soBui; c++)
+                if (LaDatCo(0.16f + Ng() * 0.5f, Ng() * Mathf.PI * 2, out var p))
+                {
+                    Bui(full, p, 1.2f + Ng() * 1.6f, rr2);
+                    Bui(vua, p, 1.2f + Ng() * 1.6f, rr2);
+                }
+            // cỏ lay (chỉ lưới gần)
+            int soCo = (int)(r * (dt ? 0.618f : 1.618f));
+            for (int c = 0; c < soCo; c++)
+                if (LaDatCo(0.12f + Ng() * 0.56f, Ng() * Mathf.PI * 2, out var p)) BuiCo(full, p + Vector3.down * 0.1f, rr2);
+
+            // LOD: gần = đất chi tiết + cây + đá + cỏ · vừa = bỏ cỏ, đá nhỏ · xa = đất thô + cây đơn giản
+            var dao = HieuUng.VatLieu("DaoTex");
+            Renderer Con(string ten, Mesh mesh, Material vl, bool bong)
+            {
+                var o = new GameObject(ten);
+                o.transform.SetParent(g.transform, false);
+                o.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = o.AddComponent<MeshRenderer>(); mr.sharedMaterial = vl;
+                mr.shadowCastingMode = bong ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                return mr;
+            }
+            var rDatMin = Con("DatGan", meshMin, dao, true);
+            var rDatTho = Con("DatXa", meshTho, dao, true);
+            var rFull = Con("TrangTriGan", full.Tao("TrangTriGan"), dat, true);
+            var rVua = Con("TrangTriVua", vua.Tao("TrangTriVua"), dat, true);
+            var rTho = Con("TrangTriXa", tho.Tao("TrangTriXa"), dat, false);
+            var lg = g.AddComponent<LODGroup>();
+            lg.fadeMode = LODFadeMode.None;
+            lg.SetLODs(new[]
+            {
+                new LOD(0.42f, new[] { rDatMin, rFull }),
+                new LOD(0.12f, new[] { rDatMin, rVua }),
+                new LOD(0f, new[] { rDatTho, rTho }),
+            });
+            lg.RecalculateBounds();
+        }
+
+        /// <summary>Cây dừa. nghieng: độ cong thân · soLa: số tàu lá · bien: biến thể màu/chùm dừa · chiTiet: lá cong nhiều đốt.</summary>
+        static void CayDua(LuoiMau lm, Vector3 goc, float cao, float xoay, float nghieng, int soLa, float bien, bool chiTiet)
+        {
+            Color than = new(0.62f, 0.44f, 0.26f), thanDam = new(0.48f, 0.34f, 0.2f);
+            Color la = Color.Lerp(new(0.30f, 0.72f, 0.26f), new(0.36f, 0.66f, 0.2f), bien), laSang = new(0.46f, 0.84f, 0.30f), laVang = new(0.72f, 0.80f, 0.32f);
+            Vector3 huong = new Vector3(Mathf.Cos(xoay), 0, Mathf.Sin(xoay));
+            Vector3 cong = huong * cao * nghieng;
+            int dot = chiTiet ? 6 : 3;
+            Vector3 p = goc;
+            lm.lay = 0;
+            for (int s = 0; s < dot; s++)
+            {
+                float u0 = s / (float)dot, u1 = (s + 1) / (float)dot;
+                Vector3 a = goc + Vector3.up * cao * u0 + cong * u0 * u0, b = goc + Vector3.up * cao * u1 + cong * u1 * u1;
+                lm.lay = u0 * 0.16f;
+                lm.Lang(a, b, 0.5f - u0 * 0.18f, 0.5f - u1 * 0.18f, chiTiet ? 7 : 5, s % 2 == 0 ? than : thanDam);   // đốt thân sáng/tối xen kẽ
+                p = b;
+            }
+            lm.lay = 0;
+            if (chiTiet && bien > 0.3f)
+            {   // chùm dừa dưới tán
+                Color qua = bien > 0.7f ? new Color(0.5f, 0.62f, 0.2f) : new Color(0.46f, 0.32f, 0.16f);
+                for (int q = 0; q < 3; q++)
+                {
+                    float aq = xoay + q * 2.1f;
+                    Vector3 c = p + new Vector3(Mathf.Cos(aq), 0, Mathf.Sin(aq)) * 0.42f + Vector3.down * 0.5f;
+                    lm.Lang(c + Vector3.down * 0.36f, c + Vector3.up * 0.36f, 0.36f, 0.26f, 5, qua);
+                }
+            }
+            for (int k = 0; k < soLa; k++)
+            {
+                float a = xoay + k * Mathf.PI * 2 / soLa + (k % 2) * 0.2f;
+                Vector3 h = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                Vector3 ngang = Vector3.Cross(Vector3.up, h);
+                float dai = cao * (0.5f + (k % 3) * 0.06f), ru = 0.16f + (k % 2) * 0.06f;
+                var m = k % 3 == 0 ? laSang : k % 3 == 1 ? la : Color.Lerp(la, laVang, 0.3f);
+                if (!chiTiet)
+                {
+                    Vector3 giua = p + h * dai * 0.54f + Vector3.up * 0.8f, cuoi = p + h * dai - Vector3.up * dai * ru * 1.6f;
+                    lm.Tam2(p, giua + ngang * 1.3f, giua - ngang * 1.3f, m, m, m, 0, 0.6f, 0.6f);
+                    lm.Tam2(giua + ngang * 1.3f, cuoi, giua - ngang * 1.3f, m, m, m, 0.6f, 1, 0.6f);
+                    continue;
+                }
+                // tàu lá cong 4 đốt: cuống → ngọn, rộng giữa, rủ xuống ở ngọn
+                const int D = 4;
+                Vector3 truoc = p; float rongTruoc = 0.1f;
+                for (int s = 1; s <= D; s++)
+                {
+                    float u = s / (float)D;
+                    Vector3 q = p + h * dai * u + Vector3.up * (dai * 0.26f * u - dai * (0.26f + ru) * u * u * 1.3f);
+                    float rong = Mathf.Sin(Mathf.PI * Mathf.Min(u * 1.1f, 1)) * 1.6f + 0.06f;
+                    Color mu0 = Color.Lerp(m, laSang, 0.2f), mu1 = Color.Lerp(m, laVang, u * 0.26f);
+                    float l0 = (u - 1f / D), l1 = u;
+                    // nửa trái và nửa phải của lá, gân giữa hơi gập lên
+                    Vector3 gan0 = truoc + Vector3.up * 0.06f, gan1 = q + Vector3.up * 0.06f;
+                    lm.Tam2(gan0, truoc + ngang * rongTruoc, q + ngang * rong, mu0, mu0, mu1, l0, l0, l1);
+                    lm.Tam2(gan0, q + ngang * rong, gan1, mu0, mu1, mu1, l0, l1, l1);
+                    lm.Tam2(gan0, gan1, q - ngang * rong, mu0, mu1, mu1, l0, l1, l1);
+                    lm.Tam2(gan0, q - ngang * rong, truoc - ngang * rongTruoc, mu0, mu1, mu0, l0, l1, l0);
+                    truoc = q; rongTruoc = rong;
+                }
             }
         }
 
-        static void CayDua(LuoiMau lm, Vector3 goc, float cao, float xoay)
+        /// <summary>Tảng đá đa giác méo (phẳng mặt — hợp phong cách hoạt hình). Đáy sẫm như ướt.</summary>
+        static void TangDa(LuoiMau lm, Vector3 tam, float co, System.Random rr)
         {
-            Color than = new(0.62f, 0.44f, 0.26f), la = new(0.30f, 0.72f, 0.26f), laSang = new(0.46f, 0.84f, 0.30f);
-            Vector3 cong = new Vector3(Mathf.Cos(xoay), 0, Mathf.Sin(xoay)) * cao * 0.236f;
-            Vector3 p = goc;
-            for (int s = 0; s < 4; s++)
+            const int V = 4, K = 6;
+            var diem = new Vector3[V + 1, K];
+            float det = (float)rr.NextDouble() * 6.28f, det2 = 0.62f + (float)rr.NextDouble() * 0.38f;
+            for (int i = 0; i <= V; i++)
+                for (int k = 0; k < K; k++)
+                {
+                    float vi = Mathf.PI * i / V - Mathf.PI / 2, kinh = k * Mathf.PI * 2 / K + det;
+                    float meo = 0.72f + 0.42f * (float)rr.NextDouble();
+                    diem[i, k] = tam + new Vector3(Mathf.Cos(vi) * Mathf.Cos(kinh) * co, Mathf.Sin(vi) * co * det2, Mathf.Cos(vi) * Mathf.Sin(kinh) * co) * meo;
+                }
+            Color sang = Color.Lerp(Da, Color.white, (float)rr.NextDouble() * 0.16f), toi = new(0.36f, 0.36f, 0.34f);
+            lm.lay = 0;
+            for (int i = 0; i < V; i++)
+                for (int k = 0; k < K; k++)
+                {
+                    int k1 = (k + 1) % K;
+                    Vector3 a = diem[i, k], b = diem[i + 1, k], c = diem[i + 1, k1], d = diem[i, k1];
+                    float hh = ((a.y + c.y) * 0.5f - tam.y + co * 0.6f) / (co * 1.2f);   // thấp (sát nước) sẫm, cao sáng
+                    Color m = Color.Lerp(toi, sang, hh + 0.2f);
+                    lm.Tam(a, b, c, m); lm.Tam(a, c, d, m);
+                }
+        }
+
+        static void Bui(LuoiMau lm, Vector3 p, float co, System.Random rr)
+        {
+            Color xanh = Color.Lerp(new Color(0.22f, 0.56f, 0.22f), new Color(0.36f, 0.68f, 0.26f), (float)rr.NextDouble());
+            for (int j = 0; j < 3; j++)
             {
-                float u0 = s / 4f, u1 = (s + 1) / 4f;
-                Vector3 a = goc + Vector3.up * cao * u0 + cong * u0 * u0, b = goc + Vector3.up * cao * u1 + cong * u1 * u1;
-                lm.Lang(a, b, 0.5f - u0 * 0.16f, 0.5f - u1 * 0.16f, 6, than);
-                p = b;
+                float a = j * 2.1f + (float)rr.NextDouble();
+                Vector3 c = p + new Vector3(Mathf.Cos(a), 0.4f, Mathf.Sin(a)) * co * 0.5f;
+                float s = co * (0.5f + (float)rr.NextDouble() * 0.3f);
+                lm.lay = 0.2f;
+                lm.Lang(c - Vector3.up * s * 0.4f, c + Vector3.up * s * 0.6f, s, s * 0.3f, 6, xanh);
             }
-            for (int k = 0; k < 6; k++)
+            lm.lay = 0;
+        }
+
+        static void BuiCo(LuoiMau lm, Vector3 p, System.Random rr)
+        {
+            Color goc = new(0.2f, 0.5f, 0.18f), ngon = Color.Lerp(new Color(0.52f, 0.82f, 0.3f), new Color(0.74f, 0.82f, 0.36f), (float)rr.NextDouble());
+            for (int j = 0; j < 5; j++)
             {
-                float a = xoay + k * Mathf.PI * 2 / 6;
-                Vector3 h = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
-                Vector3 ngang = Vector3.Cross(Vector3.up, h) * 1.3f;
-                Vector3 giua = p + h * cao * 0.3f + Vector3.up * 0.8f, cuoi = p + h * cao * 0.56f - Vector3.up * cao * 0.16f;
-                var m = k % 2 == 0 ? la : laSang;
-                lm.Tam(p, giua + ngang, giua - ngang, m); lm.Tam(p, giua - ngang, giua + ngang, m);
-                lm.Tam(giua + ngang, cuoi, giua - ngang, m); lm.Tam(giua - ngang, cuoi, giua + ngang, m);
+                float a = (float)rr.NextDouble() * Mathf.PI * 2, cao = 0.8f + (float)rr.NextDouble() * 0.8f;
+                Vector3 h = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)), ngang = Vector3.Cross(Vector3.up, h) * 0.16f;
+                Vector3 g0 = p + h * (float)rr.NextDouble() * 0.6f;
+                Vector3 dinh = g0 + Vector3.up * cao + h * cao * 0.3f;
+                lm.Tam2(g0 - ngang, dinh, g0 + ngang, goc, ngon, goc, 0, 0.62f, 0);
             }
         }
 
@@ -244,13 +455,46 @@ namespace PhaoHam
             vong.alignment = LineAlignment.View;
         }
 
+        // ───────────────────────── mỗi khung (chỉ hình ảnh)
+
+        static readonly int idTau = Shader.PropertyToID("_PH_Tau"), idTauHuong = Shader.PropertyToID("_PH_TauHuong"), idSoTau = Shader.PropertyToID("_PH_SoTau");
+        readonly Vector4[] tauVT = new Vector4[12], tauHuong = new Vector4[12];
+
         void Update()
         {
-            if (vong == null) return;
-            float c = TranDau.I != null ? TranDau.I.chiem.Value / 100f : 0;
-            Color m = c > 0.01f ? Color.Lerp(Color.white, ShipNet.MauDoi[0], c) : c < -0.01f ? Color.Lerp(Color.white, ShipNet.MauDoi[1], -c) : Color.white;
-            m.a = 0.42f + 0.2f * Mathf.Sin(Time.time * 2.6f);
-            vong.startColor = vong.endColor = m;
+            if (Application.isBatchMode) return;
+            if (vong != null)
+            {
+                float c = TranDau.I != null ? TranDau.I.chiem.Value / 100f : 0;
+                Color m = c > 0.01f ? Color.Lerp(Color.white, ShipNet.MauDoi[0], c) : c < -0.01f ? Color.Lerp(Color.white, ShipNet.MauDoi[1], -c) : Color.white;
+                m.a = 0.42f + 0.2f * Mathf.Sin(Time.time * 2.6f);
+                vong.startColor = vong.endColor = m;
+            }
+            // tàu → shader nước (lặng sóng quanh thân, bọt mạn/mũi) + gắn vệt bọt đuôi tàu nếu chưa có
+            int n = 0;
+            foreach (var s in ShipNet.TatCa)
+            {
+                if (s == null || s.S == null) continue;
+                if (s.GetComponent<VetTau>() == null) HieuUng.GanVetTau(s.transform, s.S.L, s.S.B);
+                if (s.chim.Value || n >= tauVT.Length) continue;
+                var p = s.transform.position; var f = s.transform.forward; f.y = 0; f.Normalize();
+                tauVT[n] = new Vector4(p.x, p.z, s.S.L * 0.5f, s.S.B * 0.5f);
+                tauHuong[n] = new Vector4(f.x, f.z, Mathf.Clamp01(Mathf.Abs(s.tocDoNV.Value) / Mathf.Max(s.S.tocDo, 1)), 0);
+                n++;
+            }
+            Shader.SetGlobalVectorArray(idTau, tauVT);
+            Shader.SetGlobalVectorArray(idTauHuong, tauHuong);
+            Shader.SetGlobalFloat(idSoTau, n);
+        }
+
+        void LateUpdate()
+        {
+            if (bien == null) return;
+            var cam = Camera.main;
+            if (cam == null) return;
+            // biển bám camera, nhảy theo bước lưới gần nhất → sóng không "bơi" theo camera
+            var p = cam.transform.position;
+            bien.position = new Vector3(Mathf.Round(p.x / buocBien) * buocBien, 0, Mathf.Round(p.z / buocBien) * buocBien);
         }
     }
 }
