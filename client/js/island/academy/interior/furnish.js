@@ -180,8 +180,8 @@ export function furnish(k, y, B) {
       for (const x of [32, 37, 42, 46]) { S.add(new THREE.BoxGeometry(0.3, 6.4, 0.3), WOOD, x, y + 3.2, 1.2); for (const h of [2.2, 3.8, 5.4]) S.add(new THREE.BoxGeometry(4.4, 0.16, 0.5), WOODL, x, y + h, 1.5); }
       S.add(new THREE.BoxGeometry(18, 0.06, 4.5), '#c9a85a', 39, y + 0.03, 3);
       for (const x of [32.5, 39, 45.5]) { G.add(new THREE.CircleGeometry(1.1, 16), '#bfe3ff', x, y + 6.6, 0.32); S.add(new THREE.TorusGeometry(1.15, 0.12, 4, 16), WOOD, x, y + 6.6, 0.35); }
-      put('furn_table_long', 39, 9, 1.0, 0); put('furn_chair', 37.6, 10.4, 1, PI); put('furn_chair', 40.4, 10.4, 1, PI); put('furn_book_set', 38.6, 9, 1.2, 0.3, 1.0);
-      for (let i = 0; i < 6; i++) S.add(new THREE.BoxGeometry(0.42, 0.04, 0.3), '#f3e6c4', 39.6 + (i % 3) * 0.45, y + 1.03 + Math.floor(i / 3) * 0.05, 8.8 + (i % 2) * 0.2, i * 0.4);
+      put('furn_table_long', 39, 7, 1.0, 0); put('furn_chair', 37.6, 8.4, 1, PI); put('furn_chair', 40.4, 8.4, 1, PI); put('furn_book_set', 38.6, 7, 1.2, 0.3, 1.0);   // bàn viết thư lùi 2 m: trước đây chắn lối cửa (38,5; 12)
+      for (let i = 0; i < 6; i++) S.add(new THREE.BoxGeometry(0.42, 0.04, 0.3), '#f3e6c4', 39.6 + (i % 3) * 0.45, y + 1.03 + Math.floor(i / 3) * 0.05, 6.8 + (i % 2) * 0.2, i * 0.4);
       for (const [i, x] of [31, 33, 45, 47].entries()) { S.add(new THREE.BoxGeometry(1.6, 1.2, 0.8), Object.values(HOUSE)[i][0], x, y + 0.6, 11.4); S.add(new THREE.BoxGeometry(1.0, 0.1, 0.05), '#1a1410', x, y + 0.95, 10.98); }
       break;
     }
