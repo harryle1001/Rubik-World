@@ -52,70 +52,10 @@
  },
  "rows": [
   {
-   "id": "flat",
-   "name": "Đường bằng: tăng tốc, bánh lăn đúng quãng đường, đạp theo tốc độ",
-   "ok": true,
-   "note": "v=12.69 m/s · quãng 20.72 m · bánh lăn 20.72 m · nhịp đạp 1.48 vòng/s"
-  },
-  {
-   "id": "coast-brake",
-   "name": "Quán tính & phanh: thả ga xe lăn tiếp, bấm phanh dừng nhanh, dừng thì chống chân",
-   "ok": true,
-   "note": "thả ga 17.07→16.22 m/s, lăn 8.6 m/0,8 s · phanh từ 17.08 m/s: dừng sau 4.97 m / 1.22 s · chống chân 1"
-  },
-  {
-   "id": "slope",
-   "name": "Dốc: lên chậm + đứng đạp, xuống nhanh (thả ga vẫn lăn), 2 bánh bám mặt dốc",
-   "ok": true,
-   "note": "dốc 0.21 · bằng 9.1 m/s · lên 5.25 m/s (đứng đạp 1) · xuống thả ga tới 16.19 m/s · lệch chúc xe/dốc 0.03 rad · dốc đo 0.52"
-  },
-  {
-   "id": "bridge",
-   "name": "Cầu: chạy qua cầu không rơi xuống nước",
-   "ok": true,
-   "note": "cầu 34.5 m (mặt cầu y=1.2, bên dưới -2.6) · đi 78.4 m · khung trên mặt cầu 370/370 · rơi xuống dưới: 0"
-  },
-  {
-   "id": "curve",
-   "name": "Đường cong: ghi đông bẻ theo lái, xe nghiêng vào cua theo tốc độ",
-   "ok": true,
-   "note": "nghiêng tối đa 0.45 rad (lý thuyết ≈ 1.04) · ghi đông 0.39 rad · cùng phía: true"
-  },
-  {
-   "id": "tree",
-   "name": "Va cây: dừng/nảy nhẹ, không xuyên",
-   "ok": true,
-   "note": "nảy lùi ✓ · cách vật 0.35 m · tốc độ cuối 0 m/s"
-  },
-  {
-   "id": "wall",
-   "name": "Va tường: dừng/nảy nhẹ, không xuyên",
-   "ok": true,
-   "note": "nảy lùi ✓ · cách vật 0.35 m · tốc độ cuối 0 m/s"
-  },
-  {
-   "id": "water",
-   "name": "Mép biển: xe dừng ở mép, không chạy xuống nước",
-   "ok": true,
-   "note": "khung dưới nước: 0 · y cuối 1.2 · cách nước 0.25 m · có nhắc 🌊"
-  },
-  {
-   "id": "mount",
-   "name": "Lên/xuống xe có hoạt ảnh, chân chống dựng/gập, chuông 🔔",
-   "ok": true,
-   "note": "lên: mA 0.3→1 · chuông 1 lần · xuống: đang bike mA 0.54 → đi bộ · chân chống 0 rad, nghiêng -0.11, cách người 0.7 m"
-  },
-  {
    "id": "touch",
    "name": "Điện thoại: joystick lái + nút Phanh/Chuông hiện, không che nhau",
-   "ok": false,
-   "note": "joystick: 0.15 m/s · Phanh ✓ · Chuông ✓ · chồng: không · tràn: không"
-  },
-  {
-   "id": "pose",
-   "name": "Tư thế cận cảnh: tay nắm ghi đông, chân trên bàn đạp, mông trên yên",
    "ok": true,
-   "note": "VRM · tay–ghi đông 0.055 m · chân–bàn đạp 0.081 m"
+   "note": "joystick: tối đa 10.94 m/s · Phanh ✓ · Chuông ✓ · chồng: không · tràn: không"
   }
  ],
  "errs": []
