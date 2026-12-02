@@ -2,6 +2,7 @@
 // xem CREDITS.txt) → instancing qua placeKit; đồ không có model (giường, lò sưởi, vạc, quả địa cầu, đồng hồ, kính thiên văn) → khối greybox gộp.
 // furnish(k, y, B) → { kit: { tên model: [[x, y, z, scale, rotY], …] } } và vẽ khối vào B.stone / B.glow (toạ độ mặt bằng, y tuyệt đối).
 import * as THREE from 'three';
+import { FLOORS } from './plan.js';
 
 const PI = Math.PI, H = PI / 2;
 const WOOD = '#6e4a30', WOODL = '#a8744a', GOLD = '#c9a24a', IRON = '#3a3a44';
@@ -157,7 +158,7 @@ export function furnish(k, y, B) {
       // PHÒNG HIỆU TRƯỞNG: bàn lớn, ghế bành, kệ sách tường tây (có giá xoay bí mật), chân dung, quả cầu, sào chim
       put('furn_table_long', 76, 9, 1.4, 0); put('furn_armchair', 76, 5.6, 1.2, 0); put('furn_chair', 74.5, 12.6, 1, PI); put('furn_chair', 77.5, 12.6, 1, PI);
       for (const z of [1.8, 10, 14.2, 18.4]) tallShelf(60.6, z, H, 3, 1.6);
-      put('furn_rug', 76, 11, 2.6); globe(84, 4, 0.6, 1.2); orrery(68, 18, 1.2); put('furn_couch', 76, 23, 1.2, PI); put('furn_lamp', 87, 1.5, 1.3); put('furn_lamp', 66, 1.5, 1.3);
+      put('furn_rug', 76, 11, 2.6); globe(84, 4, 0.6, 1.2); orrery(68, 18, 1.2); put('furn_couch', 76, 21, 1.2, PI); put('furn_lamp', 87, 1.5, 1.3); put('furn_lamp', 66, 1.5, 1.3);   // sofa cách cửa 4 m (trước 2 m: chắn lối vào)
       for (const x of [66, 71, 81, 86]) put('furn_picture', x, 0.3, 1.8, 0, 5.2);
       S.add(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 5), GOLD, 84, y + 1.1, 12); S.add(new THREE.CylinderGeometry(0.04, 0.04, 1.2, 4), GOLD, 84, y + 2.2, 12, 0, 0, H); G.add(new THREE.SphereGeometry(0.28, 8, 6), '#ff7a3a', 84.3, y + 2.5, 12);   // sào chim lửa
       // Phòng Gương Bí Mật
@@ -179,8 +180,8 @@ export function furnish(k, y, B) {
       for (const x of [32, 37, 42, 46]) { S.add(new THREE.BoxGeometry(0.3, 6.4, 0.3), WOOD, x, y + 3.2, 1.2); for (const h of [2.2, 3.8, 5.4]) S.add(new THREE.BoxGeometry(4.4, 0.16, 0.5), WOODL, x, y + h, 1.5); }
       S.add(new THREE.BoxGeometry(18, 0.06, 4.5), '#c9a85a', 39, y + 0.03, 3);
       for (const x of [32.5, 39, 45.5]) { G.add(new THREE.CircleGeometry(1.1, 16), '#bfe3ff', x, y + 6.6, 0.32); S.add(new THREE.TorusGeometry(1.15, 0.12, 4, 16), WOOD, x, y + 6.6, 0.35); }
-      put('furn_table_long', 39, 9, 1.0, 0); put('furn_chair', 37.6, 10.4, 1, PI); put('furn_chair', 40.4, 10.4, 1, PI); put('furn_book_set', 38.6, 9, 1.2, 0.3, 1.0);
-      for (let i = 0; i < 6; i++) S.add(new THREE.BoxGeometry(0.42, 0.04, 0.3), '#f3e6c4', 39.6 + (i % 3) * 0.45, y + 1.03 + Math.floor(i / 3) * 0.05, 8.8 + (i % 2) * 0.2, i * 0.4);
+      put('furn_table_long', 39, 7, 1.0, 0); put('furn_chair', 37.6, 8.4, 1, PI); put('furn_chair', 40.4, 8.4, 1, PI); put('furn_book_set', 38.6, 7, 1.2, 0.3, 1.0);   // bàn viết thư lùi 2 m: trước đây chắn lối cửa (38,5; 12)
+      for (let i = 0; i < 6; i++) S.add(new THREE.BoxGeometry(0.42, 0.04, 0.3), '#f3e6c4', 39.6 + (i % 3) * 0.45, y + 1.03 + Math.floor(i / 3) * 0.05, 6.8 + (i % 2) * 0.2, i * 0.4);
       for (const [i, x] of [31, 33, 45, 47].entries()) { S.add(new THREE.BoxGeometry(1.6, 1.2, 0.8), Object.values(HOUSE)[i][0], x, y + 0.6, 11.4); S.add(new THREE.BoxGeometry(1.0, 0.1, 0.05), '#1a1410', x, y + 0.95, 10.98); }
       break;
     }
@@ -218,5 +219,8 @@ export function furnish(k, y, B) {
       torchRow(6, 24, 24.7, PI); put('kk_candle_triple', 23, 5.6, 0.9, 0, 1.0);
       break;
   }
+  // lối cửa luôn thông: bỏ đồ (model kit) đặt trong khoảng 1,6 m hai bên ô cửa (rộng cửa + 0,6 m) — trước đây đồ không chặn nên không lộ
+  const doors = (FLOORS[k] && FLOORS[k].doors) || [];
+  for (const n in kit) kit[n] = kit[n].filter(([x, , z]) => !doors.some(([dx, dz, ax, w = 3]) => ax === 'x' ? Math.abs(x - dx) < w / 2 + 0.3 && Math.abs(z - dz) < 1.6 : Math.abs(z - dz) < w / 2 + 0.3 && Math.abs(x - dx) < 1.6));
   return { kit };
 }
