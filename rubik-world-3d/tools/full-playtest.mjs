@@ -479,7 +479,7 @@ await run('house', 'Lễ chọn Nhà (Quả cầu) → phòng sinh hoạt nhà',
   const door = await ev(async id => { const g = await import('/js/island/academy/plan.js'); const H = g.HOUSE_AT[id]; return g.toWorld(H[0], H[1]); }, id);
   await goNear(door[0], door[1]); 
   for (let k = 0; k < 8; k++) {
-    if (!(await act(new RegExp('— '), { sec: 5, must: false }))) { await walkTo(door[0], door[1], { sec: 6, near: 1 }); continue; }
+    if (!(await act(new RegExp('— '), { sec: 5, must: false }))) { const r = await walkTo(door[0], door[1], { sec: 6, near: 1 }); row.note += ` [${k}: ${await ev(() => { const b = document.getElementById('bAct'); return (b && !b.hidden ? b.textContent.slice(0, 20) : '∅') + (__island.houses.card ? ' thẻ' : ''); })} d${r.d}]`; continue; }
     await T(1200); if (await rectOf('#rwQ .ch button')) { await tap(`#rwQ .ch button[data-k="${await solveRiddle(k)}"]`); await T(2500); await closeAll(); }
     await T(3000); if (await ev(() => __island.player.pos.y > 200)) break;
   }
