@@ -129,7 +129,7 @@ export default function (ctx, { rooms, ext, quiz, fact }) {
 
   // ---------- phần ngoài: nhà lồng chợ + bến cảng ----------
   ext({
-    id: 'fish-out', c: toW((M.u0 + PIER_U1) / 2, PIER_V), load: 210,
+    id: 'fish-out', c: toW((M.u0 + PIER_U1) / 2, PIER_V), load: 160,
     build() {
       const g = new THREE.Group(); g.position.set(BAY.O[0], 0, BAY.O[1]); g.rotation.y = BAY.ry;
       const B = new Batch(), kits = {}, K = (n, u, v, y, s = 1, r = 0) => { const p = toW(u, v); (kits[n] = kits[n] || []).push([p[0] - BAY.O[0], y, p[1] - BAY.O[1], s, r]); };
