@@ -60,6 +60,12 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
   };
   const GREET = { student: ['👋 Chào bạn!', '😊 Hi!', '🧩 Chơi Rubik không?', '✌️ Chào!'], teacher: ['📚 Chào em!', '😊 Học vui nhé!', '👋 Chào em!'], adult: ['👋 Xin chào!', '😊 Chào cháu!', '🌞 Trời đẹp quá!'] };
   const TALK = ['💬', '😄', '🤔', '🎵', '👍'];
+  // cử chỉ khi nói chuyện (people-model.js GESTURES): khoát tay > gật đầu > cười > lắc đầu; người nghe gật/cười đáp lại
+  const CHAT = [['talk', 0.4, '💬'], ['nod', 0.25, '👍'], ['laugh', 0.2, '😄'], ['no', 0.15, '🤔']];
+  const pickChat = () => { let r = Math.random(); for (const c of CHAT) if ((r -= c[1]) <= 0) return c; return CHAT[0]; };
+  // người chơi làm cử chỉ → NPC trong 8 m (tối đa 5 người gần nhất) đáp lại sau 0,2–1,2 s (lần lượt, không đồng loạt)
+  const REPLY = { wave: ['wave', '👋'], cheer: ['wave', '👋'], hello: ['wave', '👋'], hi: ['wave', '👋'], nod: ['nod', '👍'], bow: ['nod', '🙇'], laugh: ['laugh', '😄'], clap: ['laugh', '👏'], dance: ['laugh', '🎶'], heart: ['wave', '💖'], no: ['no', '🤔'], talk: ['nod', '💬'] };
+  let peSeen = 0;
   let talkT = 0, perfMs = 0, perfN = 0; ctx.perfPeople = () => perfN ? perfMs / perfN : 0;
   // Bảng tên: 1 sprite dùng chung, vẽ lại khi đổi người
   const tc = document.createElement('canvas'); tc.width = 512; tc.height = 80;
@@ -123,6 +129,7 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
     const doTalk = talkT <= 0; if (doTalk) talkT = 0.6;
     // tránh nhau: người đang đi lách nhẹ khỏi người gần (≤ 1/φ m mỗi bên), độ lệch qua lò xo nên không giật
     for (const e of pool) { if (!e.a) continue; e.sx = 0; e.sz = 0; }
+    const pe = ctx.playerEmote; if (pe && pe.t > peSeen) { peSeen = pe.t; const r = REPLY[pe.name]; if (r && now - pe.t < 1500) { let k = 0; for (const e of rank) { if (e.d > 8 || k >= 5) break; e.react = { g: r[0], b: r[1], at: now + 200 + k * 233 + Math.random() * 150 }; k++; } } }
     for (let i = 0; i < pool.length; i++) { const A = pool[i]; if (!A.a || A.seat) continue;
       for (let j = i + 1; j < pool.length; j++) { const B = pool[j]; if (!B.a || B.seat) continue;
         const ex = A.px - B.px, ez = A.pz - B.pz, d2 = ex * ex + ez * ez; if (d2 > 0.81 || d2 < 1e-6) continue; const d = Math.sqrt(d2), k = (0.9 - d) * 0.5 / d;
@@ -145,8 +152,8 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
       let gx = x + e.ox, gz = z + e.oz, face = null;
       if (e.seat) { sit = 'sit'; gx = e.seat.x; gz = e.seat.z; face = 0; }
       else if (e.spd > 0.25) face = Math.atan2(dx, dz);
-      else if (e.partner && e.partner.a) face = Math.atan2(e.partner.px - x, e.partner.pz - z); // nói chuyện: quay vào nhau
-      else if (dist < 4 && !sit) face = Math.atan2(p.x - x, p.z - z); // đứng gần → quay về phía người chơi
+      else if (e.partner && e.partner.a && !(e.react && !e.react.quiet) && now >= (e.faceT || 0)) face = Math.atan2(e.partner.px - x, e.partner.pz - z); // nói chuyện: quay vào nhau
+      else if ((dist < 4 || (e.react && !e.react.quiet) || now < (e.faceT || 0)) && !sit) face = Math.atan2(p.x - x, p.z - z); // đứng gần / đang đáp lại cử chỉ → quay về phía người chơi
       if (face !== null) e.yaw = dampAngle(e.yaw, face, e.ky, T.soft, dt, 2 * Math.PI); else e.ky.v = 0; // rẽ mềm, quay tối đa 1 vòng/s
       e.px = x; e.pz = z; const m = e.hero.model, gy = groundY(gx, gz); m.position.set(gx, gy + (e.seat ? SEAT_Y : 0), gz); m.rotation.y = e.yaw; m.visible = !(ctx.mgHide && ctx.mgHide(gx, gz));   // khu mini game: ẩn người đi ngang
       // người đạp xe: gắn xe đạp thật dưới người (bù tỉ lệ model), nâng người lên yên; bánh + bàn đạp quay theo tốc độ
@@ -156,11 +163,15 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
       // đứng nói chuyện: 2 người đứng yên cách nhau < 1.8 m (kiểm tra thưa, 0.6 s/lần)
       if (doTalk) {
         e.partner = null;
-        if (!moving && !sit && dist < NEAR_ANIM) for (const o of pool) if (o !== e && o.a && !o.seat && Math.hypot(o.px - x, o.pz - z) < 1.8 && !(o.a.moving && o.spd > 0.2)) { e.partner = o; break; }
-        if (e.partner && dist < 15 && Math.random() < 0.06) { emote(e.hero, e.st, Math.random() < 0.7 ? 'cheer' : 'no'); if (Math.random() < 0.4) say(e, TALK[(Math.random() * TALK.length) | 0]); } // gật / lắc đầu khi nói chuyện
+        if (!moving && !sit && dist < NEAR_ANIM) for (const o of pool) if (o !== e && o.a && !o.seat && Math.hypot(o.px - x, o.pz - z) < 2.1 && !(o.a.moving && o.spd > 0.2)) { e.partner = o; break; }
+        if (e.partner && dist < 21 && Math.random() < 0.13 && !(e.st.oneShot && e.st.oneShot.until > now)) {   // nói chuyện: khoát tay / gật / cười / lắc đầu; bạn nghe đáp lại
+          const c = pickChat(); emote(e.hero, e.st, c[0]); if (Math.random() < 0.4) say(e, Math.random() < 0.5 ? c[2] : TALK[(Math.random() * TALK.length) | 0]);
+          const o = e.partner; if (c[0] === 'talk' && !o.react && !(o.st.oneShot && o.st.oneShot.until > now)) o.react = { g: Math.random() < 0.6 ? 'nod' : 'laugh', at: now + 900 + Math.random() * 600, quiet: true };
+        }
       }
       // người chơi lại gần (≤3 m) → gật đầu / vẫy tay + bong bóng chào, 25 giây 1 lần
-      if (dist < 3 && !moving && !sit && now > e.greet) { const role = a._look3d.look.role; e.greet = now + 25000; emote(e.hero, e.st, 'cheer'); const g = GREET[role] || GREET.adult; say(e, g[(Math.random() * g.length) | 0]); }
+      if (dist < 3 && !moving && !sit && now > e.greet) { const role = a._look3d.look.role; e.greet = now + 25000; emote(e.hero, e.st, role === 'teacher' ? 'nod' : 'wave'); const g = GREET[role] || GREET.adult; say(e, g[(Math.random() * g.length) | 0]); }
+      if (e.react && now >= e.react.at) { const r = e.react; e.react = null; if (!sit) { emote(e.hero, e.st, r.g); if (!r.quiet) { say(e, r.b); e.greet = Math.max(e.greet, now + 8000); e.faceT = now + 2600; } } }   // đáp lại cử chỉ (người chơi / bạn đang nói)
       if ((dist > LOD_D || !e.full) && !sit && !e.seat && m.visible) {   // xa / quá số người vẽ đầy đủ: hình khối LOD, bỏ qua animation (dồn thời gian cho lúc lại gần)
         m.visible = false; impPut(e, gx, gy, gz, e.yaw, moving ? Math.abs(Math.sin(now * 0.012 + e.tick)) * 0.05 : 0); e.an.acc = Math.min(1, (e.an.acc || 0) + dt);
         setOutline(e.hero, false); continue;
