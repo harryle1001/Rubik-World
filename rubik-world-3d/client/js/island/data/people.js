@@ -137,6 +137,11 @@ export function createPeople(clock) {
   function update(dt) {
     const d = new Date(), dk = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); if (dk !== dayKey) newDay();
     const t = clock.minutes, p = clock.period(t), jump = Math.abs(t - lastT) > 20 && !first; lastT = t;   // ☀️ đổi giờ → đặt thẳng tới chỗ mới
+    // đi tới cạnh 1 bạn đang đứng (≤ 10 m, cùng khu) và dừng cách 1,3 m → đứng nói chuyện (town-people.js: cử chỉ khoát tay/gật/cười)
+    const joinFriend = a => {
+      const f = agents.find(b => b !== a && b.student && b.visible && !b.moving && !b.path.length && !b.leaving && Math.hypot(b.x - a.x, b.y - a.y) < 200 && Math.hypot(b.x - a.x, b.y - a.y) > 30 && regionAt(b.x, b.y) === regionAt(a.x, a.y)); if (!f) return false;
+      const d = Math.hypot(a.x - f.x, a.y - f.y) || 1; a.path = [[f.x + (a.x - f.x) / d * 26, f.y + (a.y - f.y) / d * 26]]; f.wanderAt = Math.max(f.wanderAt || 0, performance.now() + 13000); return true;
+    };
     for (const a of agents) {
       const tg = targetOf(a, p, t), key = p + ':' + JSON.stringify(tg);
       const now = performance.now();
@@ -149,7 +154,8 @@ export function createPeople(clock) {
           if (!a.visible || first || jump) { a.visible = false; a.path = []; if (a.student) placeAt(a, dst); continue; }
           go(a, dst); a.leaving = true; continue;
         }
-        const dst = tg || ROUND[a.id][(Math.random() * ROUND[a.id].length) | 0];
+        let dst = tg || ROUND[a.id][(Math.random() * ROUND[a.id].length) | 0];
+        if (a.student && a.wander && tg) { const k = a.idx * 2.4; dst = [tg[0] + Math.cos(k) * 26, tg[1] + Math.sin(k) * 26]; }   // giờ chơi: các bạn cùng khu đứng vòng tròn 1,3 m quanh điểm hẹn → nhóm nói chuyện
         if (!a.visible) { a.visible = true; a.leaving = false; placeAt(a, first || jump ? dst : a.student && a.home ? a.home : GATE); if (first || jump) continue; }
         a.leaving = false; if (first || jump) placeAt(a, dst); else go(a, dst);
       }
@@ -161,12 +167,16 @@ export function createPeople(clock) {
         if (dd <= st) { a.x = q[0]; a.y = q[1]; a.path.shift(); } else { a.x += dx / dd * st; a.y += dy / dd * st; }
         if (Math.abs(dx) > 0.5) a.dir = dx < 0 ? -1 : 1; a.moving = true;
         if (!a.path.length && a.leaving) { a.visible = false; a.leaving = false; }
+        else if (!a.path.length && a.student && a.wander && !a.joined && Math.random() < 0.5) { a.joined = true; joinFriend(a); }   // giờ chơi, tới nơi: 1/2 số bạn bước lại cạnh bạn đang đứng gần → nhóm nói chuyện
+        else if (!a.path.length) a.joined = false;
         continue;
       }
       // giờ chơi / đi tuần: lang thang quanh đích (bán kính 1/φ của 100 px), nghỉ 8–21 s (Fibonacci)
       if (a.wander && performance.now() > a.wanderAt) {
         a.wanderAt = performance.now() + (8 + Math.random() * 13) * 1000;
         if (a.id in ROUND && !targetOf(a, p, t)) go(a, ROUND[a.id][(Math.random() * ROUND[a.id].length) | 0]);
+        else if (a.student && a.goal && Math.hypot(a.x - a.goal[0], a.y - a.goal[1]) < 40 && Math.random() < 0.5) { /* đang đứng cùng nhóm: ở lại nói chuyện tiếp */ }
+        else if (a.student && Math.random() < 0.38 && joinFriend(a)) a.wanderAt += 5000;
         else if (a.goal) { const g = a.goal, nx = g[0] + (Math.random() - 0.5) * 124, ny = g[1] + (Math.random() - 0.5) * 124; if (regionAt(nx, ny) === regionAt(g[0], g[1])) a.path = [[nx, ny]]; }
       }
     }

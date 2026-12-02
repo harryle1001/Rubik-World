@@ -46,7 +46,7 @@ export function room(api, { floor = '#8d857a', rug = '#6b3b5a', desks = 3, wall 
 export async function teacher(api, kind, name, look, lines, at = [-3.4, -R_T]) {
   const a = await api.actor(kind, { name, height: 1.62, look: { role: 'teacher', ...look } }); if (!a) return null;
   a.place(at[0], at[1], 0); a.face(0, 0);
-  for (const t of lines) { if (!api.root.parent) break; a.say(t, 3400); api.hud.msg(`<b>${name}:</b> ${t}`, 3400); a.emote('interact'); await wait(3500); }
+  let gi = 0; for (const t of lines) { if (!api.root.parent) break; a.say(t, 3400); api.hud.msg(`<b>${name}:</b> ${t}`, 3400); a.emote(['lecture', 'talk', 'nod'][gi++ % 3]); await wait(3500); }   // giảng bài: chỉ bảng · khoát tay · gật đầu
   return a;
 }
 const R_T = ROOM_R - 2.2;

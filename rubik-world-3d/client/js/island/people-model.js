@@ -53,6 +53,7 @@ export function rigClips(clips, B, model) {
   const idle = by('Idle');
   if (idle) out.push(chairSit(idle, model));
   if (idle) out.push(headNo(idle));
+  if (idle) for (const g of GESTURES) out.push(gesture(idle, model, g));
   // Cắt track thừa (mixer nhẹ hơn ~4 lần: 123 → ~30 track/clip): track của xương không biến dạng (không phải tổ tiên
   // của xương DEFORM) và track hằng số có CÙNG giá trị ở mọi clip → đặt giá trị đó lên xương 1 lần (out.pose, loadHero).
   const keep = new Set(); for (const n of DEFORM) for (let o = model.getObjectByName(n); o && o !== model; o = o.parent) keep.add(o.name);
@@ -89,6 +90,44 @@ function headNo(src) {
   const t = c.tracks.find(t => t.name === 'head.quaternion');
   if (t) mapQuat(t, (q, i) => { const a = t.times[i] / c.duration; q.multiply(_q2.setFromAxisAngle(_y, Math.sin(a * Math.PI * 4) * 0.45 * Math.sin(a * Math.PI))); });
   return c;
+}
+// Cử chỉ khi nói chuyện (dựng thủ tục từ dáng đứng, không cần file animation mới): gật đầu, vẫy tay, khoát tay, cười, giảng bài.
+// Mỗi xương: danh sách [trục thế giới, góc(a)] (a = 0..1 theo thời gian) — xoay quanh trục thế giới tại khớp (quy về khung cha lúc nghỉ);
+// khuỷu tay ('lowerarm*') xoay trong khung riêng (bản lề đi theo cánh tay). env: vào/ra mềm 0,2 s. Thời lượng theo Fibonacci/φ.
+const X = 'x', Y = 'y', Z = 'z', GW = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
+const SN = Math.sin, PI = Math.PI;
+export const GESTURES = [
+  { name: 'Head_Yes', dur: 1.3, bones: { head: [[X, a => 0.32 * Math.max(0, SN(a * PI * 6))]], chest: [[X, a => 0.06 * SN(a * PI * 6)]] } },
+  { name: 'Wave', dur: 1.6, bones: {   // vẫy tay phải: giơ cao sang bên, cẳng tay lắc trái–phải 3 lần
+    upperarmr: [[Z, () => -1.3], [X, () => -0.3]], lowerarmr: [[Z, a => -0.75 - 0.4 * SN(a * PI * 6)]], head: [[Z, () => 0.1]], chest: [[Y, () => -0.12]] } },
+  { name: 'Talk', dur: 2.1, bones: {   // khoát tay: mở tay phải ra trước rồi phẩy ra ngoài 2 lần, tay trái phụ hoạ nhẹ
+    upperarmr: [[X, a => -0.75 - 0.15 * SN(a * PI * 4)], [Y, a => -0.35 - 0.3 * Math.max(0, SN(a * PI * 4))]], lowerarmr: [[Y, () => 0.9]],
+    upperarml: [[X, a => -0.35 - 0.1 * SN(a * PI * 4 + 1)], [Y, () => 0.15]], lowerarml: [[Y, () => -0.6]], head: [[Z, a => 0.08 * SN(a * PI * 2)], [X, a => 0.06 * SN(a * PI * 4)]] } },
+  { name: 'Laugh', dur: 1.3, bones: {   // cười: ngửa đầu, vai rung nhanh, tay ôm bụng
+    head: [[X, a => -0.28 + 0.07 * SN(a * PI * 10)]], chest: [[X, a => -0.08 + 0.06 * SN(a * PI * 10)]], spine: [[X, a => 0.05 * SN(a * PI * 10)]],
+    upperarml: [[X, () => -0.35]], lowerarml: [[Y, () => -1.1]], upperarmr: [[X, () => -0.35]], lowerarmr: [[Y, () => 1.1]] } },
+  { name: 'Lecture', dur: 3.4, bones: {   // giảng bài: tay phải chỉ lên bảng quét chậm, tay trái mở ra, đầu quay theo
+    upperarmr: [[X, a => -1.25 - 0.15 * SN(a * PI * 2)], [Y, a => -0.5 + 0.45 * SN(a * PI * 2)]], lowerarmr: [[Y, () => 0.25]],
+    upperarml: [[X, a => -0.45 * Math.max(0, SN(a * PI * 2 + PI))], [Y, () => 0.2]], lowerarml: [[Y, a => -0.8 * Math.max(0, SN(a * PI * 2 + PI))]],
+    head: [[Y, a => -0.25 * SN(a * PI * 2)], [X, a => 0.05 * SN(a * PI * 6)]], chest: [[Y, a => -0.1 * SN(a * PI * 2)]] } },
+];
+function gesture(src, model, G) {
+  const fps = 30, n = Math.round(G.dur * fps) + 1, times = new Float32Array(n), W0 = new THREE.Quaternion(), qa = new THREE.Quaternion();
+  for (let i = 0; i < n; i++) times[i] = i / fps;
+  const tracks = src.tracks.map(t => {
+    const [bn, p] = t.name.split('.'), z = t.getValueSize(), I = t.createInterpolant(), v = new Float32Array(n * z), rot = p === 'quaternion' && G.bones[bn];
+    let ax = null;
+    if (rot) { const b = model.getObjectByName(bn), local = /^lowerarm/.test(bn); (local ? b : b.parent).getWorldQuaternion(W0).invert(); ax = rot.map(([k]) => GW[k].clone().applyQuaternion(W0)); }
+    for (let i = 0; i < n; i++) {
+      const tt = times[i], a = tt / G.dur, env = Math.min(1, tt / 0.2, (G.dur - tt) / 0.2), r = I.evaluate(tt % src.duration);
+      if (!rot) { v.set(r, i * z); continue; }
+      _q.fromArray(r);
+      for (let k = 0; k < rot.length; k++) { qa.setFromAxisAngle(ax[k], rot[k][1](a) * env); if (/^lowerarm/.test(bn)) _q.multiply(qa); else _q.premultiply(qa); }
+      _q.toArray(v, i * z);
+    }
+    return new (t.constructor)(t.name, times, v);
+  });
+  return new THREE.AnimationClip(G.name, G.dur, tracks);
 }
 
 // ---------- Khối hình cơ bản ----------
