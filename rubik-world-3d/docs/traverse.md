@@ -57,7 +57,9 @@ Kết quả chi tiết: `docs/shots/traverse/ket-qua.json` (máy tính) · `ket-
 | Thang trong thế giới · chòi cây thang dây 5 m | ✅ ✅ | ✅ ✅ | |
 | **Tổng** | **20/20** | **21/22** | 0 lỗi console |
 
-**Full-playtest máy tính** (`tools/full-playtest.mjs --size=desk`, sau khi ghép): 23/29. Đỏ: `academy`, `destiny`, `lighthouse` (đã đỏ từ trước — HANDOFF.md mục 4), `bike`, `broom`, `house`: chạy riêng `--only=bike,broom,house` thì **đạt cả 3** ở nhánh này lẫn nhánh chính gốc → đỏ do trạng thái tích luỹ trong lượt chạy dài (sau 520 s mini game), không do traverse.
+**Full-playtest máy tính trên nhánh chính sau khi ghép (`0509418`): 25/29** — bằng mức trước khi ghép (HANDOFF/emote: 25/29). Đỏ: `academy`, `destiny`, `lighthouse` (đỏ sẵn), `bike` (chạy riêng thì đạt, xem dưới).
+
+**Full-playtest máy tính** (lượt trước, trên nhánh riêng) (`tools/full-playtest.mjs --size=desk`, sau khi ghép): 23/29. Đỏ: `academy`, `destiny`, `lighthouse` (đã đỏ từ trước — HANDOFF.md mục 4), `bike`, `broom`, `house`: chạy riêng `--only=bike,broom,house` thì **đạt cả 3** ở nhánh này lẫn nhánh chính gốc → đỏ do trạng thái tích luỹ trong lượt chạy dài (sau 520 s mini game), không do traverse.
 
 ## 4. Còn lại / gợi ý
 
