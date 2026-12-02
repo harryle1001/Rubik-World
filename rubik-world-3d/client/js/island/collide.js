@@ -221,7 +221,7 @@ export function createCollide(ctx) {
         let dx = nx - qx, dz = nz - qz, d2 = dx * dx + dz * dz; if (d2 >= R * R) continue;
         if (g === null) g = gAt ? gAt(nx, nz, y) : y;
         if (!cellBlocks(a, i, y, g)) continue;
-        if (gAt) { const gc = Math.max(gAt(x0 + CS / 2, z0 + CS / 2, y), gAt(x0 + 0.02, z0 + 0.02, y), gAt(x0 + CS - 0.02, z0 + 0.02, y), gAt(x0 + 0.02, z0 + CS - 0.02, y), gAt(x0 + CS - 0.02, z0 + CS - 0.02, y)); if (gc > g && !cellBlocks(a, i, y, gc)) continue; }   // ô vắt qua mép bậc (tháp xoắn, cầu thang): lấy mặt đỡ cao nhất trong ô   // mép bậc thang có mặt đỡ ngay tại ô (bậc kế tiếp trong tầm bán kính) → bước lên, không chặn
+        if (gAt) { const gc = Math.max(gAt(x0 + CS / 2, z0 + CS / 2, y), gAt(x0 - 0.2, z0 - 0.2, y), gAt(x0 + CS + 0.2, z0 - 0.2, y), gAt(x0 - 0.2, z0 + CS + 0.2, y), gAt(x0 + CS + 0.2, z0 + CS + 0.2, y)); if (gc > g && !cellBlocks(a, i, y, gc)) continue; }   // ô ở mép bậc (tháp xoắn, cầu thang): mặt đỡ cao nhất trong ô ± 0,2 m — mép bậc ≤ 0,3 m trên mặt đó thì bước lên, không chặn   // mép bậc thang có mặt đỡ ngay tại ô (bậc kế tiếp trong tầm bán kính) → bước lên, không chặn
         // vị trí cũ đã chồng ô (vừa lên/xuống xe, dịch chuyển, ô mới nạp): không cho lún sâu thêm, đi ra thì được
         const px = ox < x0 ? x0 : ox > x0 + CS ? x0 + CS : ox, pz = oz < z0 ? z0 : oz > z0 + CS ? z0 + CS : oz, dO = Math.sqrt((ox - px) ** 2 + (oz - pz) ** 2), Rc = dO + 0.02 < R ? dO + 0.02 : R;   // đã lấn: mỗi bước đẩy ra thêm ≤ 2 cm (tự thoát êm)
         let d = Math.sqrt(d2); if (d >= Rc - 1e-4) continue;
