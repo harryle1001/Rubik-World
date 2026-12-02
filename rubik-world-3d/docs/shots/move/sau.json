@@ -1,0 +1,167 @@
+{
+ "label": "sau",
+ "mobile": true,
+ "cpu": 1,
+ "cases": {
+  "walkRunStop": {
+   "frames": 44,
+   "dtMax": 1729,
+   "dtP95": 309,
+   "hitch50": 38,
+   "camAccY_rms": 0.08,
+   "camAccY_p95": 0.17,
+   "camAccH_rms": 9.55,
+   "camAccH_p95": 13.3,
+   "rotVmax": 3.32,
+   "speedMax": 7.77,
+   "speedEnd": 0,
+   "animWeightMin": 1,
+   "animSwitches": 4,
+   "animPairs": [
+    "Idle→Walking_A",
+    "Walking_A→Running_A",
+    "Running_A→Walking_A",
+    "Walking_A→Idle"
+   ],
+   "visFloatMax": 0,
+   "visSinkMin": 0,
+   "t90walk": 1.38,
+   "path": 0
+  },
+  "turn180": {
+   "frames": 40,
+   "dtMax": 80,
+   "dtP95": 52,
+   "hitch50": 3,
+   "camAccY_rms": 0,
+   "camAccY_p95": 0,
+   "camAccH_rms": 39.61,
+   "camAccH_p95": 95.29,
+   "rotVmax": 8.69,
+   "speedMax": 9.5,
+   "speedEnd": 9.5,
+   "animWeightMin": 1,
+   "animSwitches": 2,
+   "animPairs": [
+    "Running_A→Walking_A",
+    "Walking_A→Running_A"
+   ],
+   "visFloatMax": 0,
+   "visSinkMin": 0,
+   "turnTime": 0.56
+  },
+  "slope": {
+   "frames": 105,
+   "dtMax": 151,
+   "dtP95": 82,
+   "hitch50": 66,
+   "camAccY_rms": 6.87,
+   "camAccY_p95": 16.08,
+   "camAccH_rms": 27.22,
+   "camAccH_p95": 50.75,
+   "rotVmax": 7.26,
+   "speedMax": 9.5,
+   "speedEnd": 9.5,
+   "animWeightMin": 1,
+   "animSwitches": 6,
+   "animPairs": [
+    "Idle→Walking_A",
+    "Walking_A→Running_A",
+    "Running_A→Walking_A",
+    "Walking_A→Idle"
+   ],
+   "visFloatMax": 0,
+   "visSinkMin": 0,
+   "rise": 9,
+   "maxStep": 0.5
+  },
+  "stairs": {
+   "frames": 219,
+   "dtMax": 58,
+   "dtP95": 49,
+   "hitch50": 9,
+   "camAccY_rms": 3.04,
+   "camAccY_p95": 6.54,
+   "camAccH_rms": 21.35,
+   "camAccH_p95": 46.81,
+   "rotVmax": 8.36,
+   "speedMax": 4.67,
+   "speedEnd": 0.21,
+   "animWeightMin": 1,
+   "animSwitches": 8,
+   "animPairs": [
+    "Idle→Walking_A",
+    "Walking_A→Idle"
+   ],
+   "visFloatMax": 0,
+   "visSinkMin": 0,
+   "yEnd": 5,
+   "rise": 3.8
+  },
+  "wallSlide": {
+   "frames": 52,
+   "dtMax": 68,
+   "dtP95": 61,
+   "hitch50": 4,
+   "camAccY_rms": 0.02,
+   "camAccY_p95": 0.05,
+   "camAccH_rms": 36.37,
+   "camAccH_p95": 84.41,
+   "rotVmax": 8.59,
+   "speedMax": 9.37,
+   "speedEnd": 9.37,
+   "animWeightMin": 0.999,
+   "animSwitches": 28,
+   "animPairs": [
+    "Idle→Walking_A",
+    "Walking_A→Running_A",
+    "Running_A→Walking_A"
+   ],
+   "visFloatMax": 0,
+   "visSinkMin": 0,
+   "slideSpeed": 7.49,
+   "expect": 6.72,
+   "zEnd": 2.29
+  },
+  "touch": {
+   "deadZone": {
+    "x": 0,
+    "z": 0,
+    "sp": 0
+   },
+   "half": {
+    "x": 0,
+    "z": -0.285,
+    "sp": 1.46
+   },
+   "full": {
+    "x": 0,
+    "z": -1,
+    "sp": 9.14
+   },
+   "twoFinger": {
+    "x": 0,
+    "z": -1,
+    "sp": 9.44
+   },
+   "afterLift2": {
+    "x": 0,
+    "z": -1,
+    "sp": 9.46
+   },
+   "released": {
+    "x": 0,
+    "z": 0,
+    "sp": 0
+   },
+   "joyTop": "625px",
+   "reverseAfterOvershoot": {
+    "x": 0,
+    "z": 0.107,
+    "sp": 0.65
+   }
+  }
+ },
+ "errors": [],
+ "note": "ca touch đo lại (chờ 300 ms sau đổi hướng)"
+}
