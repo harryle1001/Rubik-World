@@ -209,6 +209,12 @@ Shader "PhaoHam/Nuoc"
                 half texSang = dot(tex, half3(0.2126, 0.7152, 0.0722));
 
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.ws));
+            #if defined(PH_THAP)
+                half bongMay = PH_BongMay(i.ws, 1);
+            #else
+                half bongMay = PH_BongMay(i.ws, 2);
+            #endif
+                l.shadowAttenuation *= bongMay;                     // bóng mây trôi: tối cả ánh nắng lẫn lấp lánh
                 half bong = lerp(0.5, 1, l.shadowAttenuation);
                 half3 L = l.direction;
                 half3 amb = SampleSH(half3(0, 1, 0));

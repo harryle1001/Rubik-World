@@ -5,17 +5,24 @@ namespace PhaoHam
 {
     /// <summary>Dựng thế giới giống hệt nhau trên mọi máy (hạt giống cố định 1618):
     /// biển, đảo nhiệt đới (đá, bãi cát, cỏ, cây dừa), phao biên, vòng chiếm vùng giữa.
-    /// Va chạm đảo (MeshCollider) giữ nguyên lưới thô cũ — chi tiết thêm chỉ là hình ảnh, có LOD xa/gần.</summary>
-    public class TheGioi : MonoBehaviour
+    /// Bốn kiểu đảo (cát dừa · vách đá cao · san hô vòng có phá nước · đá nhọn) — kiểu suy từ số thứ tự đảo nên mọi máy giống nhau.
+    /// Va chạm đảo (MeshCollider, lớp LopDao) dựng từ lưới thô theo kiểu đảo (cả cột đá) — giống hệt trên máy chủ và máy khách;
+    /// chi tiết thêm (điểm nhấn, hoa, san hô… xem CanhVatDao.cs) chỉ là hình ảnh, có LOD xa/gần.</summary>
+    public partial class TheGioi : MonoBehaviour
     {
         public const int LopSoDao = 9;
         public static readonly int LopDao = 1 << LopSoDao;
         public static TheGioi I;
         public readonly List<(Vector3 tam, float r)> daos = new();
+        public enum KieuDao : byte { CatDua, VachDa, SanHoVong, DaNhon }
+        /// <summary>Kiểu của từng đảo, song song với <see cref="daos"/>.</summary>
+        public readonly List<KieuDao> kieuDaos = new();
+        /// <summary>Vị trí đèn hải đăng (thế giới) — CanhVat.cs vẽ chùm sáng quay khi trời tối/mưa.</summary>
+        public readonly List<Vector3> denHaiDang = new();
         LineRenderer vong;
         Transform bien; float buocBien;
 
-        class LuoiMau
+        internal class LuoiMau
         {
             public readonly List<Vector3> v = new(); public readonly List<Color> c = new(); public readonly List<int> t = new();
             /// <summary>Mức lay theo gió cho các tam giác thêm vào sau (ghi vào alpha màu đỉnh; 0 = đứng yên).</summary>
@@ -43,6 +50,21 @@ namespace PhaoHam
                     Tu(duoi + d0 * r0, tren + d0 * r1, tren + d1 * r1, duoi + d1 * r0, m);
                     Tam(tren, tren + d1 * r1, tren + d0 * r1, m);
                 }
+            }
+            /// <summary>Tam giác tự quay mặt ra phía <paramref name="ngoai"/> (khỏi phải nhớ chiều cuốn đỉnh).</summary>
+            public void TamNgoai(Vector3 a, Vector3 b, Vector3 d, Vector3 ngoai, Color m)
+            {
+                if (Vector3.Dot(Vector3.Cross(b - a, d - a), ngoai) < 0) (b, d) = (d, b);
+                Tam(a, b, d, m);
+            }
+            public void TuNgoai(Vector3 a, Vector3 b, Vector3 d, Vector3 e, Vector3 ngoai, Color m)
+            { TamNgoai(a, b, d, ngoai, m); TamNgoai(a, d, e, ngoai, m); }
+            /// <summary>Hộp xoay q, nửa kích thước h (m).</summary>
+            public void Hop(Vector3 c, Quaternion q, Vector3 h, Color m)
+            {
+                Vector3 X = q * Vector3.right * h.x, Y = q * Vector3.up * h.y, Z = q * Vector3.forward * h.z;
+                void Mat(Vector3 N, Vector3 U, Vector3 W) => TuNgoai(c + N - U - W, c + N + U - W, c + N + U + W, c + N - U + W, N, m);
+                Mat(Y, X, Z); Mat(-Y, X, Z); Mat(X, Y, Z); Mat(-X, Y, Z); Mat(Z, X, Y); Mat(-Z, X, Y);
             }
             public bool Rong => t.Count == 0;
             /// <summary>Hàn các đỉnh trùng vị trí để pháp tuyến mịn (dùng cho đất đảo).</summary>
@@ -97,8 +119,12 @@ namespace PhaoHam
                 daos.Add((p, r));
                 TaoDao(p, r, rnd, dat, daos.Count);
             }
-            if (!Application.isBatchMode) { TaoPhao(); TaoVongChiem(); }
-            Debug.Log($"[PH] thế giới: {daos.Count} đảo");
+            if (!Application.isBatchMode)
+            {
+                TaoPhao(); TaoVongChiem();
+                gameObject.AddComponent<CanhVat>().Dung(this);   // hải âu, cá chuồn, cầu vồng, đèn hải đăng (chỉ hình ảnh)
+            }
+            Debug.Log($"[PH] thế giới: {daos.Count} đảo ({string.Join(", ", kieuDaos)}), {denHaiDang.Count} hải đăng");
         }
 
         // ───────────────────────── biển: lưới xuyên tâm dày ở gần, thưa ở xa, bám theo camera
@@ -148,18 +174,62 @@ namespace PhaoHam
 
         struct Cay { public float a, u, cao, xoay; }
 
+        // kiểu đảo theo số thứ tự (1..13) — cố định, không rút thêm số ngẫu nhiên → vị trí đảo y như bản cũ
+        static readonly KieuDao[] MauKieu =
+        {
+            KieuDao.CatDua, KieuDao.VachDa, KieuDao.SanHoVong, KieuDao.CatDua, KieuDao.DaNhon, KieuDao.VachDa, KieuDao.CatDua,
+            KieuDao.SanHoVong, KieuDao.CatDua, KieuDao.VachDa, KieuDao.DaNhon, KieuDao.CatDua, KieuDao.VachDa,
+        };
+        readonly int[] demKieu = new int[4];   // đã có bao nhiêu đảo mỗi kiểu (chia điểm nhấn)
+
         void TaoDao(Vector3 tam, float r, System.Random rnd, Material dat, int so)
         {
             int vong = 10, canh = 42;
             float cao = r * (0.236f + (float)rnd.NextDouble() * 0.236f);
             float pha = (float)rnd.NextDouble() * 10;
+            var kieu = MauKieu[(so - 1) % MauKieu.Length];
+            if (kieu == KieuDao.SanHoVong && r < 68) kieu = KieuDao.CatDua;   // đảo nhỏ quá thì không đủ chỗ cho phá nước
+            kieuDaos.Add(kieu);
+            switch (kieu)
+            {
+                case KieuDao.CatDua: cao *= 0.618f; break;                       // đồi thấp, bãi cát dài
+                case KieuDao.VachDa: cao = Mathf.Max(cao * 1.382f, 26); break;   // cao nguyên dựng đứng
+                case KieuDao.SanHoVong: cao = 4.2f; break;
+                case KieuDao.DaNhon: cao = 6.8f; break;                          // nền thấp, cột đá dựng riêng
+            }
 
-            // hình đảo theo (u: 0 tâm → 1 mép, a: góc). chiTiet: thêm gồ ghề nhỏ trên cạn (chỉ hình ảnh).
+            // độ cao theo (u: 0 tâm → 1 mép, a: góc) cho từng kiểu đảo; mép ngoài chung: 1,6 m ở u=0,8 → -6 m ở u=1
+            float CaoTai(float u, float a)
+            {
+                if (u >= 0.8f) return Mathf.Lerp(1.6f, -6, (u - 0.8f) / 0.2f);
+                switch (kieu)
+                {
+                    case KieuDao.VachDa:
+                    {
+                        float dinh = cao * (0.9f + 0.1f * Mathf.Sin(a * 3 + pha)) * (1 - 0.16f * Mathf.Pow(Mathf.Min(u, 0.5f) / 0.5f, 2));
+                        if (u < 0.5f) return dinh;
+                        if (u < 0.62f) return Mathf.Lerp(dinh, 4.2f, Mathf.SmoothStep(0, 1, (u - 0.5f) / 0.12f));   // vách
+                        return Mathf.Lerp(4.2f, 1.6f, (u - 0.62f) / 0.18f);                                         // bãi dưới chân vách
+                    }
+                    case KieuDao.SanHoVong:
+                    {
+                        float dinhVong = cao + 1.6f * Mathf.Sin(a * 2 + pha);
+                        if (u < 0.42f) return -2.2f + 0.62f * Mathf.Sin(a * 5 + pha) * (u / 0.42f);                // phá nước nông
+                        if (u < 0.56f) return Mathf.Lerp(-2.2f, dinhVong, Mathf.SmoothStep(0, 1, (u - 0.42f) / 0.14f));
+                        if (u < 0.72f) return dinhVong;
+                        return Mathf.Lerp(dinhVong, 1.6f, (u - 0.72f) / 0.08f);
+                    }
+                    default:
+                        return cao * (1 - Mathf.Pow(u / 0.8f, 2.6f)) * (0.85f + 0.15f * Mathf.Sin(a * 4 + pha)) + 1.6f;
+                }
+            }
+
+            // hình đảo theo (u, a). chiTiet: thêm gồ ghề nhỏ trên cạn (chỉ hình ảnh).
             Vector3 DiemF(float u, float a, bool chiTiet)
             {
                 float meo = 1 + 0.236f * Mathf.Sin(a * 3 + pha) + 0.146f * Mathf.Sin(a * 5 + pha * 1.6f);
                 float rr = r * meo * Mathf.Lerp(0, 1.25f, u);
-                float h = u < 0.8f ? cao * (1 - Mathf.Pow(u / 0.8f, 2.6f)) * (0.85f + 0.15f * Mathf.Sin(a * 4 + pha)) + 1.6f : Mathf.Lerp(1.6f, -6, (u - 0.8f) / 0.2f);
+                float h = CaoTai(u, a);
                 var p = new Vector3(Mathf.Cos(a) * rr, h, Mathf.Sin(a) * rr);
                 if (chiTiet && u < 0.72f)
                 {
@@ -180,6 +250,23 @@ namespace PhaoHam
                     if (i == 0) lm.Tam(a, c, b, Color.white);
                     else { lm.Tam(a, c, b, Color.white); lm.Tam(a, d, c, Color.white); }
                 }
+            // đảo đá nhọn: 3–5 cột đá dựng (có va chạm — chắn đạn, làm chỗ nấp). Hạt giống riêng theo số đảo,
+            // không đụng chuỗi ngẫu nhiên chung → máy chủ (batchmode) và máy khách dựng y hệt.
+            var cots = new List<(Vector3 goc, float cao, float bk, float xoay, float nghieng)>();
+            if (kieu == KieuDao.DaNhon)
+            {
+                var rk = new System.Random(1618 * 42 + so);
+                int soCot = 3 + rk.Next(3);
+                for (int c = 0; c < soCot; c++)
+                {
+                    float a = (float)rk.NextDouble() * Mathf.PI * 2, u = 0.1f + (float)rk.NextDouble() * 0.42f;
+                    float caoCot = Mathf.Clamp(r * (0.382f + (float)rk.NextDouble() * 0.472f), 26, 86);
+                    float bk = Mathf.Clamp(caoCot * 0.13f + (float)rk.NextDouble() * 2.6f, 4.2f, 11);
+                    float xoay = (float)rk.NextDouble() * Mathf.PI * 2, nghieng = (float)rk.NextDouble() * 0.16f;
+                    cots.Add((DiemF(u, a, false), caoCot, bk, xoay, nghieng));
+                }
+                foreach (var ct in cots) CotDa(lm, ct.goc, ct.cao, ct.bk, ct.xoay, ct.nghieng, 4, 6);
+            }
             var g = new GameObject("Dao");
             g.layer = LopSoDao;
             g.transform.position = tam;
@@ -213,20 +300,28 @@ namespace PhaoHam
                     if (i == 0) lmMin.Tam(a, c, b, Color.white);
                     else { lmMin.Tam(a, c, b, Color.white); lmMin.Tam(a, d, c, Color.white); }
                 }
+            foreach (var ct in cots) CotDa(lmMin, ct.goc, ct.cao, ct.bk, ct.xoay, ct.nghieng, 8, 9);
             var meshMin = lmMin.TaoMin("DaoMin");
 
             var full = new LuoiMau(); var vua = new LuoiMau(); var tho = new LuoiMau();
-            bool coDinhDa = cao > 42;
             bool LaDatCo(float u, float a, out Vector3 p)
             {
                 p = DiemF(u, a, true);
-                return p.y > 3.6f && !(coDinhDa && p.y > cao * 0.8f);
+                return p.y > 3.6f;
             }
+            // cây dừa trong đảo: dời vào đúng phần đất có thể trồng của từng kiểu đảo (chỉ hình ảnh)
+            float UCay(float u) => kieu switch
+            {
+                KieuDao.SanHoVong => 0.56f + (u - 0.2f) / 0.5f * 0.16f,   // trên vành san hô
+                KieuDao.VachDa => u * 0.68f,                               // trên cao nguyên
+                _ => u,
+            };
 
             // cây dừa: dáng nghiêng, số tàu lá, chùm dừa khác nhau
             foreach (var cy in cays)
             {
-                Vector3 goc = DiemF(cy.u, cy.a, true); goc.y -= 0.6f;
+                Vector3 goc = DiemF(UCay(cy.u), cy.a, true); goc.y -= 0.6f;
+                if (goc.y < 2.2f) continue;
                 float nghieng = 0.16f + Ng() * 0.26f; int soLa = 6 + (int)(Ng() * 4);
                 CayDua(full, goc, cy.cao, cy.xoay, nghieng, soLa, Ng(), true);
                 CayDua(vua, goc, cy.cao, cy.xoay, nghieng, soLa, 0.5f, true);
@@ -277,6 +372,9 @@ namespace PhaoHam
             int soCo = (int)(r * (dt ? 0.618f : 1.618f));
             for (int c = 0; c < soCo; c++)
                 if (LaDatCo(0.12f + Ng() * 0.56f, Ng() * Mathf.PI * 2, out var p)) BuiCo(full, p + Vector3.down * 0.1f, rr2);
+
+            // theo kiểu đảo: hải đăng, xác tàu, cầu tàu + chòi, lều ngư dân, cây tán, hoa, san hô, rong, đá ngầm (CanhVatDao.cs)
+            TrangTriKieu(kieu, tam, r, (uu, aa) => DiemF(uu, aa, true), cots, full, vua, tho, rr2, dt);
 
             // LOD: gần = đất chi tiết + cây + đá + cỏ · vừa = bỏ cỏ, đá nhỏ · xa = đất thô + cây đơn giản
             var dao = HieuUng.VatLieu("DaoTex");

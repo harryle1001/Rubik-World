@@ -72,6 +72,11 @@ Shader "PhaoHam/Dao"
                 uot = max(uot, _PH_Mua * 0.62);                                     // mưa: cả đảo sẫm ướt
                 alb *= lerp(1, 0.62, uot);
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.ws));
+            #if defined(PH_THAP)
+                l.shadowAttenuation *= PH_BongMay(i.ws, 1);
+            #else
+                l.shadowAttenuation *= PH_BongMay(i.ws, 2);
+            #endif
                 half3 col = alb * (SampleSH(n) + l.color * saturate(dot(n, l.direction)) * l.shadowAttenuation);
                 // ánh bóng nhẹ của bề mặt ướt
                 float3 v = normalize(GetCameraPositionWS() - i.ws);

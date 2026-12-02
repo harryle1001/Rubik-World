@@ -174,6 +174,21 @@ namespace PhaoHam
                 if (id != nm.LocalClientId) Gui(id);
         }
 
+        static int epKieu = -2;   // -2: chưa đọc dòng lệnh · -1: không ép
+        /// <summary>Tham số dòng lệnh <c>-thoitiet N</c> (chỉ để thử/chụp ảnh): ép kiểu trời trên máy này.</summary>
+        static int EpKieu
+        {
+            get
+            {
+                if (epKieu != -2) return epKieu;
+                epKieu = -1;
+                var a = System.Environment.GetCommandLineArgs();
+                for (int i = 0; i + 1 < a.Length; i++)
+                    if (a[i] == "-thoitiet" && int.TryParse(a[i + 1], out int k)) epKieu = Mathf.Clamp(k, 0, 3);
+                return epKieu;
+            }
+        }
+
         void DatHatGiong(int s)
         {
             if (s == hatGiong) return;
@@ -181,6 +196,7 @@ namespace PhaoHam
             var r = new System.Random(s);
             double x = r.NextDouble();
             Kieu k = x < 0.382 ? Kieu.NangTrua : x < 0.618 ? Kieu.HoangHon : x < 0.854 ? Kieu.NhieuMay : Kieu.MuaNhe;   // 38/24/24/15 %
+            if (EpKieu >= 0) k = (Kieu)EpKieu;   // thử nghiệm: -thoitiet 0..3 (0 nắng trưa · 1 hoàng hôn · 2 nhiều mây · 3 mưa nhẹ)
             var c = Mau(k);
             c.phuongVi += (float)(r.NextDouble() * 2 - 1) * 68;
             c.cao += (float)(r.NextDouble() * 2 - 1) * (k == Kieu.HoangHon ? 2.6f : 6.8f);

@@ -35,16 +35,19 @@ Shader "PhaoHam/DatMau"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             struct A { float4 pos : POSITION; float3 n : NORMAL; float4 c : COLOR; };
-            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float4 c : COLOR; float fog : TEXCOORD2; };
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float4 c : COLOR; float fog : TEXCOORD2; float may : TEXCOORD3; };
             V vert(A i)
             {
                 V o; o.ws = Lay(TransformObjectToWorld(i.pos.xyz), i.c.a); o.cs = TransformWorldToHClip(o.ws);
-                o.n = TransformObjectToWorldNormal(i.n); o.c = i.c; o.fog = ComputeFogFactor(o.cs.z); return o;
+                o.n = TransformObjectToWorldNormal(i.n); o.c = i.c; o.fog = ComputeFogFactor(o.cs.z);
+                o.may = PH_BongMay(o.ws, 1);   // bóng mây trôi — tính theo đỉnh (rẻ, vật trang trí nhỏ hơn đốm mây nhiều)
+                return o;
             }
             half4 frag(V i, bool truoc : SV_IsFrontFace) : SV_Target
             {
                 float3 n = normalize(i.n) * (truoc ? 1 : -1);
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.ws));
+                l.shadowAttenuation *= i.may;
                 half nl = saturate(dot(n, l.direction));
                 half3 alb = i.c.rgb * lerp(1, 0.72, _PH_Mua);
                 half3 col = alb * (SampleSH(n) + l.color * nl * l.shadowAttenuation) * _Sang;

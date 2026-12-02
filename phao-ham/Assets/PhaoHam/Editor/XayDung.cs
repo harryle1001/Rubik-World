@@ -238,6 +238,29 @@ namespace PhaoHam
             }
             var dat = TaoHoacLay("Assets/Resources/VatLieu/Dat.mat", Shader.Find("PhaoHam/DatMau"));
             EditorUtility.SetDirty(dat);
+
+            // (phiên Môi trường) cảnh vật sống: hải âu, cá chuồn — GPU instancing (CanhVat.cs)
+            var shCv = Shader.Find("PhaoHam/CanhVat");
+            void CV(string ten, float toc, float bienDo, float luon)
+            {
+                var m = TaoHoacLay($"Assets/Resources/VatLieu/{ten}.mat", shCv);
+                m.enableInstancing = true;
+                m.SetFloat("_TocDo", toc); m.SetFloat("_BienDo", bienDo); m.SetFloat("_Luon", luon);
+                EditorUtility.SetDirty(m);
+            }
+            CV("HaiAu", 6.8f, 0.62f, 1);
+            CV("CaChuon", 42, 0.042f, 0);
+            // cầu vồng, chùm đèn hải đăng, quầng đèn — ánh sáng cộng
+            var shPt = Shader.Find("PhaoHam/PhuTrong");
+            void PT(string ten, float kieu, Color mau, int hang)
+            {
+                var m = TaoHoacLay($"Assets/Resources/VatLieu/{ten}.mat", shPt);
+                m.SetFloat("_Kieu", kieu); m.SetColor("_Mau", mau); m.SetFloat("_CuongDo", 0); m.renderQueue = hang;
+                EditorUtility.SetDirty(m);
+            }
+            PT("CauVong", 0, Color.white, 3005);
+            PT("ChumDen", 1, new Color(1f, 0.9f, 0.62f), 3070);
+            PT("QuangDen", 2, new Color(1f, 0.86f, 0.5f), 3071);
             AssetDatabase.SaveAssets();
         }
 

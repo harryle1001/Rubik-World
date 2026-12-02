@@ -94,9 +94,26 @@ half3 PH_MauTroi(float3 d, int tangMay, half doSangMatTroi)
     half dia = smoothstep(0.99955, 0.99975, mu);
     c += mt * dia * _PH_MatTroi.w * doSangMatTroi * (1 - che * 0.9);
 
-    // chân trời chìm vào màu sương — mặt biển ở xa và trời gặp nhau không thấy đường nối
-    c = lerp(unity_FogColor.rgb, c, smoothstep(-0.02, 0.16, y));
+    // chân trời chìm vào màu sương — mặt biển ở xa và trời gặp nhau không thấy đường nối.
+    // Trời mây/mưa: dải sương chân trời dày hơn (φ: 0,16 → 0,42).
+    float dai = 0.16 + 0.16 * _PH_May + 0.1 * _PH_Mua;
+    c = lerp(unity_FogColor.rgb, c, smoothstep(-0.02, dai, y));
     return c;
+}
+
+// Bóng mây trôi trên mặt biển/đảo: chiếu điểm thế giới theo hướng mặt trời lên tầng mây (cao 686 m),
+// nhiễu trôi theo gió. Trả về hệ số ánh nắng trực tiếp (1 = nắng đủ, nhỏ = trong bóng mây).
+// tang = số tầng nhiễu (PC 2 · điện thoại 1). Độ phủ theo _PH_May — trời nắng trong gần như không có bóng.
+half PH_BongMay(float3 ws, int tang)
+{
+    float3 s = normalize(_PH_MatTroi.xyz + float3(0, 1e-3, 0));
+    float2 p = ws.xz + s.xz / max(s.y, 0.16) * (686.0 - ws.y);
+    p = p / 424.0 + _PH_Gio.xy * (_Time.y * 0.016 * (0.62 + _PH_Gio.z));
+    float n = PH_Fbm(p, tang) / (1.0 - exp2(-(float)tang));   // chuẩn hóa về 0..1 dù 1 hay 2 tầng
+    float phu = saturate(_PH_May * 1.16 + 0.1);
+    float nguong = 0.618 - phu * 0.16;                      // nắng ~20 % mặt biển có bóng · mây ~50 % · mưa ~60 %
+    float che = smoothstep(nguong, nguong + 0.1, n);
+    return (half)(1.0 - che * 0.618 * saturate(_PH_May * 1.618 + 0.16));
 }
 
 #endif
