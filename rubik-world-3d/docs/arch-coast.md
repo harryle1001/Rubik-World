@@ -68,6 +68,11 @@ node tools/arch-top.mjs out.jpg x z [cao]                               # ảnh 
 Mỗi lượt: tới trước cửa (ảnh ngoài) → đi bộ phím W qua ngưỡng (cửa kín) hoặc bấm vào (đình/đền mở) → 2 ảnh trong → chạy vào tường 4 s → ra cửa. Kết quả `docs/shots/arch-coast/result-*.json`.
 Gỡ lỗi trong trò chơi (`?test`): `__island.rooms.go('zen-hall')` vào thẳng phòng · `__island.rooms.exit()` · `?greybox` · `?noarch`.
 
+### Sau khi ghép nhánh chính
+- `tools/collide-test.mjs`: **40/40 đạt** (va chạm chung không đổi).
+- `tools/perf-gpu.mjs` (toàn bản đồ, hướng xấu nhất): hải đăng 101 call max · 136k tam giác; làng chài 168 / 259k; bờ biển 150 / 269k; Rừng Thiền 206 / 442k; Thiên Định 202 / 438k; TP Tương lai 77 / 90k; Làng Cổ 74 / 106k. Các khu vùng mới/hải đăng trong ngân sách; làng chài, Rừng Thiền, Thiên Định vượt từ trước (rừng + nhìn cả vịnh) — gói này chỉ thêm ~5–8 call/khu, không làm vượt thêm đáng kể. Gợi ý cho up-smooth: gộp/ẩn xa cây rừng và đội tàu.
+- Lỗi console perf-gpu `Cannot set properties of null (setting 'speed')`: từ kịch bản đo phương tiện (đặt `player.vehicle.speed` khi xe chưa sẵn), không thuộc rooms/.
+
 ## 6. Còn lại / gợi ý
 - Phòng đèn trên đỉnh hải đăng giữ nguyên bản cũ (đã đi vào được, có thấu kính quay) — chưa thêm đồ.
 - Nhà chài: đi bộ tới cửa qua cầu ván hẹp; bản đo tự động vào bằng lệnh `go()` (cầu ván 1,8 m dễ hụt chân trong kịch bản bot).
