@@ -191,7 +191,7 @@ export function buildZoneEast({ ctx, RS, env, B, DG, trees, lamp, measure, rnd, 
     const n = SHOPS.length, sw = (sh.w - 2) / n, fz = sh.z0 + 10;
     SHOPS.forEach(([name, wall, acc, kind], i) => {
       const x = sh.x0 + 1 + sw * (i + 0.5), w = sw - 0.6, h = 5 + (i % 2) * 1.2;
-      if (kind) (ctx.shopDoors = ctx.shopDoors || []).push({ kind, name, x: x + w * 0.36, z: fz - 4.5 + 4.26, ry: 0 });   // cửa vào nội thất (interiors/shops.js)
+      if (kind) (ctx.townShopDoors = ctx.townShopDoors || []).push({ kind, name, x: x + w * 0.36, z: fz - 4.5 + 4.26, ry: 0 });   // cửa vào nội thất (interiors/shops.js)
       b.group(x, Y, fz - 4.5, 0, () => {
         body(b, w, h, 8.5, wall, K.white);
         if (i % 2) barrel(b, 9, 2.0, w + 0.4, 0, h + 0.1, 0, i === 3 ? K.tileD : K.tile, PI / 2); else { b.box(w + 0.5, 0.5, 9, 0, h + 0.1, 0, K.white); for (let j = 0; j < 5; j++) b.box(w * 0.18, 0.4, 0.4, -w / 2 + w * (j + 0.5) / 5, h + 0.6, 4.3, j % 2 ? wall : K.white); }
