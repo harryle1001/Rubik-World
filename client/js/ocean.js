@@ -37,6 +37,9 @@ import { createTreasure } from './island/treasure.js';
 import { createLiving } from './island/living.js';
 import { createSkyshow } from './island/skyshow.js';
 import { createDive } from './island/dive.js';
+import { createMeadow } from './island/paint/meadow.js';
+import { createNoel } from './island/paint/noel.js';
+import { createTraverse } from './island/traverse/index.js';
 import { createPerf } from './island/perf.js';
 import { createSmooth } from './island/smooth.js';
 import { createFeel } from './island/feel.js';
@@ -101,6 +104,8 @@ const terrain = createTerrain(scene);
 terrain.state.camera = camera;   // cây/đá chỉ dựng trong hình nón nhìn (terrain.js)
 const ctx = { scene, camera, renderer, terrain, colliders: terrain.colliders, loading };
 const smooth = createSmooth(ctx); // ctx.idle / ctx.yieldFrame / ctx.slice: chia việc nặng qua nhiều khung (smooth.js)
+const meadow = ctx.meadow = createMeadow(ctx);   // thảm cỏ & hoa dại vẽ tay quanh người chơi + vân đất chi tiết (paint/meadow.js)
+const noel = ctx.noel = createNoel(ctx);   // khung cảnh Giáng sinh quanh cổng trường (paint/noel.js · tự bật 1/12 → 6/1)
 // Nút hành động dùng chung (E hoặc nút giữa màn hình): mỗi khung hình các phần gọi ctx.offer(nhãn, hàm, độ ưu tiên)
 {
   // 2 đối tượng dùng luân phiên (không cấp phát mỗi khung: mỗi phần gọi offer mỗi khung)
@@ -120,6 +125,7 @@ ctx.playerName = localStorage.getItem('island.name') || ('Bạn nhỏ ' + Math.f
 ctx.hue = +(localStorage.getItem('island.hue') || Math.floor(Math.random() * 360)); localStorage.setItem('island.hue', ctx.hue);
 ctx.heroKind = KINDS[Math.floor(ctx.hue / 30) % KINDS.length]; // học sinh (12 kiểu) theo màu đã chọn
 const player = ctx.player = createPlayer(ctx);
+createTraverse(ctx); // leo mép, nhảy rào, lội/bơi, rón rén, trượt dốc, thang, đứng trên phà/thuyền + nút theo ngữ cảnh (traverse/)
 
 // Model Blender (.glb): đá (Draco) và rùa (Meshopt) rải trên bãi cát
 {
@@ -249,6 +255,7 @@ renderer.setAnimationLoop(now => {
   physics.update(dt);
   ctx.collide.update(dt);
   terrain.update(dt, clock.elapsedTime, player.pos);
+  meadow.update(); noel.update(dt);
   temples.update(dt, clock.elapsedTime);
   audio.update(dt, { night: sky.state.night, school: !!ctx.schoolHours });
   net.update(dt); events.update(dt);
@@ -281,6 +288,7 @@ renderer.setAnimationLoop(now => {
   wild.update(dt);
   treasure.update(dt);
   sea.update(dt, clock.elapsedTime);
+  ctx.traverse.late(dt); // sau khi tàu thuyền di chuyển: người đứng trên boong đi theo
   teacherQuiz.update(dt);
   schoolInterior.update(dt); shopIn.update(); pockets.update(dt);
   arch.update(dt);
