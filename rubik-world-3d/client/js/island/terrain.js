@@ -235,7 +235,7 @@ export function createTerrain(scene) {
       set.prof = { y0, y1, NB, pr }; set.colDone = 0; }
     for (; colN < colliders.length; colN++) { const c = colliders[colN]; colAt.set(colKey(c.x, c.z), c); }
     const P = set.prof, h = P.y1 - P.y0;
-    for (; set.colDone < items.length; set.colDone++) {
+    for (const items = set.items; set.colDone < items.length; set.colDone++) {
       const e = items[set.colDone].m.elements, sc = Math.hypot(e[0], e[1], e[2]), x = e[12], z = e[14];
       let r = 0; for (let b = 0; b < P.NB; b++) { const yb = (P.y0 + (b + 0.5) / P.NB * h) * sc; if (yb > 0.3 - h * sc / P.NB && yb < 1.4) r = Math.max(r, P.pr[b] * sc); }
       r = Math.min(r * 0.92, def.type === 'rock' || /log/.test(kind) ? 2.6 : 1.2); if (r < 0.08) continue;
