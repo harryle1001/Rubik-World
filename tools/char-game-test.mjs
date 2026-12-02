@@ -16,7 +16,8 @@ const ok = await p.waitForFunction(() => __island.player.hero && __island.player
 const R = { vrmPlayer: ok, emotes: {}, feel: {}, npc: null };
 if (ok) {
   // camera nhìn chính diện nhân vật
-  const face = () => p.evaluate(() => { const c = __island, pl = c.player; if (pl.cam) { pl.cam.yaw = pl.rot + Math.PI; pl.cam.pitch = 0.12; pl.cam.dist = 3.4; } });
+  // xoay người chơi quay mặt về camera (không đụng camera)
+  const face = () => p.evaluate(() => { const c = __island, pl = c.player, cp = c.camera.position; pl.setRot && pl.setRot(Math.atan2(cp.x - pl.pos.x, cp.z - pl.pos.z)); });
   for (const n of ['wave', 'joy', 'read', 'cast', 'celebrate', 'bow']) {
     await face(); await p.evaluate(n => __island.player.emote(n), n); await p.waitForTimeout(MOBILE ? 900 : 700);
     R.emotes[n] = await p.evaluate(() => { const h = __island.player.hero, a = h.anim.current; return a ? a.getClip().name : null; });
@@ -29,11 +30,13 @@ if (ok) {
   // NPC anime: dịch tới cạnh 1 bạn học sinh ở sân trường
   R.npc = await p.evaluate(async () => {
     const c = __island, V = c.vrmNpc; if (!V) return 'không có vrmNpc';
-    const tp = c.townPeople && c.townPeople.find(e => e.a && e.a.student !== false && !e.a.kind && !e.seat); if (!tp) return 'không thấy học sinh';
-    c.player.teleport(tp.px + 1.6, tp.pz + 1.6); await new Promise(r => setTimeout(r, 9000));
+    const l = await import('/js/island/layout.js'), sc = l.to3(1000, 380); c.player.teleport(sc[0], sc[1]);   // sân trường
+    let tp = null; for (let k = 0; k < 40 && !tp; k++) { await new Promise(r => setTimeout(r, 1000)); tp = c.townPeople && c.townPeople.find(e => e.a && e.a.student !== false && !e.a.kind && !e.seat && e.hero.model.visible); }
+    if (!tp) return 'không thấy học sinh';
+    c.player.teleport(tp.px + 1.6, tp.pz + 1.6); await new Promise(r => setTimeout(r, 13000));
     const e = V.reg.find(r => r.hero === tp.hero); return { attached: V.attached, vrmOn: !!tp.hero.vrmOn, d: e && +e.d.toFixed(1), look: e && e.lk && +(e.lk.look || 0).toFixed(2) };
   });
-  await p.evaluate(() => { const pl = __island.player; if (pl.cam) { pl.cam.yaw = pl.rot; pl.cam.pitch = 0.2; pl.cam.dist = 4.2; } }); await p.waitForTimeout(800);
+  await face(); await p.waitForTimeout(800);
   await p.screenshot({ path: `${OUT}/game-${TAG}-npc.jpg` });
 }
 R.errors = errs.slice(0, 8); console.log(JSON.stringify(R, null, 1)); await b.close();
