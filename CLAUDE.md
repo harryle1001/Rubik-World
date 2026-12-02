@@ -23,6 +23,7 @@
 - Đo CPU/bộ nhớ điện thoại (CPU 4×, 8 kịch bản + rò rỉ vào/ra): `node tools/perf-opt-cpu.mjs --out=<thư-mục> [--leak]` (docs/perf/opt-cpu.md). Dỡ khu/nhóm: dùng `freeAll(root)` (client/js/island/free.js); lưới/texture dùng chung đánh dấu `userData.shared`.
 - `client/js/island/collide.js` lưới va chạm CHUNG cho mọi mesh tĩnh (tự quét, không cần đăng ký; vật mới tự chặn) · kiểm thử: `node tools/collide-test.mjs docs/shots/collide [--mobile]` (docs/collide-test.md).
 - `server/index.js` Express + Socket.io (namespace `/island` cho đảo 3D).
+- 🚲 Xe đạp: `bikes.js` (20 kiểu, chân chống) · `vehicles.js` (dốc, bám 2 bánh, nghiêng cua, va chạm, lên/xuống) · `ride-pose.js` (IK tay/chân) · vật lý `player.js` nhánh `V.bike` · kiểm thử: `node tools/bike-test.mjs docs/shots/bike [--size=port|land]` (docs/bike-upgrade.md).
 - `client/js/island/silver-board.js` 🏄 Ván bạc bay (phím U) · `mg/sport/board-race.js` đua ván 3 đường · kiểm thử: `node tools/board-test.mjs <thư-mục> [--mobile] [--track=coast|canyon|cloud]`.
 - `client/assets/` model .glb, âm thanh; nguồn ghi trong `client/assets/CREDITS.txt` (chỉ dùng tài nguyên CC0).
 - `.claude/skills/` skill dùng chung: `lowpoly-style`, `open-world-lowpoly` (giới hạn tam giác, instancing, fog, chunk).
