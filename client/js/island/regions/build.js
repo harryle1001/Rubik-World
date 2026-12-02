@@ -24,7 +24,7 @@ function ground(R, color, seg) {
     p.setY(i, h); color(C, h, u, v, sl); col.set([C.r, C.g, C.b], i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, matV()); m.receiveShadow = true; m.name = 'region-ground-' + R.id; return m;
+  const m = new THREE.Mesh(g, matV()); m.receiveShadow = true; m.name = 'region-ground-' + R.id; m.userData.noCollide = true; return m;   // mặt đất: độ cao do heightAt lo (player.js), không quét mặt dốc thành tường
 }
 const sandOrSea = (c, h) => h < -0.4 ? c.set('#3f8fa0').lerp(C2.set('#24546e'), Math.min(1, (-0.4 - h) / 7)) : h < 1.3 ? c.set('#ead9a6') : null;
 

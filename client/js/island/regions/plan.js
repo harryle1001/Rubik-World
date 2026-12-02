@@ -20,16 +20,18 @@ export const PEAK = 55, SNOW_Y = 34;
 function hSnow(u, v) {
   const d = Math.hypot(u, v), R = wob(u, v, 144), base = coast(d, R, 1.6);
   if (d > R - 8) return base;
-  const k = 1 - sm(8, R - 21, d), ridge = (fbm(u * 0.04, v * 0.04) - 0.5) * 8 * k * (1 - k) * 4;
+  const k = 1 - sm(8, R - 21, d), ridge = (fbm(u * 0.04, v * 0.04) - 0.5) * 3 * k * (1 - k) * 4;   // sống núi ×3 (trước ×8): mọi sườn ≤ 45° → đi bộ/xe đạp lên tới Đài khí tượng được (ngoài cáp treo)
   return Math.max(base, d < 8 ? PEAK : 1.6 + (PEAK - 1.6) * Math.pow(k, 1.25) + ridge);
 }
-// Làng cổ: đồng bằng phía đông (làng, đình, ao) · đồi ruộng bậc thang phía tây: bậc cao 1 m (≤ bước leo 1,1 m), đỉnh 21 m
+// Làng cổ: đồng bằng phía đông (làng, đình, ao) · đồi ruộng bậc thang phía tây: bậc cao 1 m, bờ ruộng là dốc ≤ ~40° (đi bộ/xe đạp lên được), đỉnh 21 m
 export const TERRACE = 1;
 function hVillage(u, v) {
   const d = Math.hypot(u, v), R = wob(u, v, 144), base = coast(d, R, 1.6);
   if (d > R - 8) return base;
-  const hill = 19.4 * sm(-21, -110, u) * (1 - sm(89, 130, Math.abs(v))), raw = 1.6 + hill;
-  let h = hill > 0.3 ? 1.6 + Math.floor(hill / TERRACE) * TERRACE + 0.12 * sm(0.82, 1, (hill / TERRACE) % 1) * TERRACE : raw;
+  const hl = (u, v) => 19.4 * sm(-21, -110, u) * (1 - sm(89, 130, Math.abs(v))), hill = hl(u, v), raw = 1.6 + hill;
+  // bờ ruộng = dốc thẳng cuối mỗi bậc (≥ 36 % bậc, rộng thêm chỗ đồi dốc) → mọi bờ ≤ ~40°, đi bộ/xe đạp lên được (trước: vách 0,88 m chặn đường)
+  const gr = Math.hypot(hl(u + 0.5, v) - hill, hl(u, v + 0.5) - hill) / 0.5, f = Math.min(1, Math.max(0.36, gr / 0.84));
+  let h = hill > 0 ? 1.6 + Math.floor(hill / TERRACE) * TERRACE + Math.max(0, ((hill / TERRACE) % 1 - (1 - f)) / f) * TERRACE : raw;
   const pd = Math.hypot(u - 34, v - 34); if (pd < 13) h = Math.min(h, 1.6 - 2.6 * sm(13, 8, pd));   // ao làng r 8 (bờ thoải tới 13)
   return h;
 }
