@@ -1,0 +1,84 @@
+{
+ "plaza": {
+  "go": "async c => { const m = await import('/js/island/sample/plaza.js'); return [m.PLAZA.x - 16, m.PLAZA.z + 4]; }",
+  "yaw": 1.9,
+  "pitch": 0.35,
+  "dist": 14
+ },
+ "school-gate": {
+  "go": "async c => { const m = await import('/js/island/layout.js'); return [m.GATE3[0] - 4, m.GATE3[1]]; }",
+  "yaw": 1.57,
+  "pitch": 0.28,
+  "dist": 12
+ },
+ "school-hall": {
+  "go": "async c => { const m = await import('/js/island/layout.js'); const r = c.school.RS.R.hall; const p = m.to3(r.x - 120, r.y + r.h / 2); return p; }",
+  "yaw": 1.57,
+  "pitch": 0.3,
+  "dist": 14
+ },
+ "school-yard": {
+  "go": "async c => { const m = await import('/js/island/layout.js'); return m.to3(700, 600); }",
+  "yaw": 0.6,
+  "pitch": 0.5,
+  "dist": 22
+ },
+ "school-in": {
+  "go": "async c => { c.schoolInterior.enter(); return null; }",
+  "pitch": 0.45,
+  "dist": 9,
+  "wait": 7000
+ },
+ "town-shops": {
+  "go": "async c => { const m = await import('/js/island/layout.js'); const b = m.BLOCKS[2]; return [b.c[0], b.c[1]]; }",
+  "yaw": 0.8,
+  "pitch": 0.45,
+  "dist": 20
+ },
+ "airport": {
+  "go": "async c => { const m = await import('/js/island/layout.js'); const e = m.EXTRA.find(q => q.id === 'K'); return [(e.r[0] + e.r[2]) / 2, (e.r[1] + e.r[3]) / 2 - 8]; }",
+  "yaw": 0.4,
+  "pitch": 0.4,
+  "dist": 26
+ },
+ "station": {
+  "go": "async c => { const m = await import('/js/island/train/route.js'); const p = m.at(m.S_A); return [p.x - p.tz * 12, p.z + p.tx * 12]; }",
+  "pitch": 0.35,
+  "dist": 20
+ },
+ "school-lobby": {
+  "go": "async c => { c.schoolInterior.enter(); await new Promise(r=>setTimeout(r,800)); return [684, 720, 1.2]; }",
+  "yaw": -2.4,
+  "pitch": 0.32,
+  "dist": 11,
+  "wait": 6000
+ },
+ "school-gallery": {
+  "go": "async c => { c.schoolInterior.enter(); await new Promise(r=>setTimeout(r,800)); return [697.5, 716, 6.7]; }",
+  "yaw": -1.57,
+  "pitch": 0.25,
+  "dist": 9,
+  "wait": 6000
+ },
+ "school-library": {
+  "go": "async c => { c.schoolInterior.enter(); await new Promise(r=>setTimeout(r,800)); return [689, 694, 1.2]; }",
+  "yaw": 3.14,
+  "pitch": 0.3,
+  "dist": 10,
+  "wait": 6000
+ },
+ "school-library-up": {
+  "go": "async c => { c.schoolInterior.enter(); await new Promise(r=>setTimeout(r,800)); return [698.5, 684, 6.7]; }",
+  "yaw": -1.57,
+  "pitch": 0.35,
+  "dist": 8,
+  "wait": 6000
+ },
+ "school-gym": {
+  "go": "async c => { c.schoolInterior.enter(); await new Promise(r=>setTimeout(r,800)); return [689.5, 731, 1.2]; }",
+  "yaw": 0,
+  "pitch": 0.3,
+  "dist": 11,
+  "wait": 6000
+ }
+}

@@ -260,3 +260,11 @@ Hải đăng Mũi Sóng (client/js/island/lighthouse/): chỉ dùng lại model 
   prop_crate_tomatoes, plant_bush_small, plant_beach_grass, furn_table_small, furn_chair_wood, furn_cabinet, furn_table_round,
   furn_bookshelf_full (Kenney / KayKit / Quaternius, CC0 — xem trên) và models/rua.glb (rùa biển). Tháp, cầu thang, thấu kính, bọt sóng,
   hải âu, chùm sáng dựng bằng code (không có model CC0 đi vào được); còi sương mù tổng hợp bằng WebAudio. Không tải thêm tài nguyên mới.
+
+Nội thất kiến trúc khu Trường/Thị trấn/Ga/Sân bay (client/js/island/interiors/, docs/arch-school.md):
+  Texture sàn CC0 1.0 từ Poly Haven (https://polyhaven.com/license — "CC0"), bản 1k thu nhỏ còn 512 px:
+    tex/herringbone_parquet-512.jpg  https://polyhaven.com/a/herringbone_parquet
+    tex/marble_tiles-512.jpg         https://polyhaven.com/a/marble_tiles (pha sáng 50 % màu kem cho hợp tông toon)
+    tex/wood_floor-512.jpg           https://polyhaven.com/a/wood_floor
+    tex/interior_tiles-512.jpg       https://polyhaven.com/a/interior_tiles
+  Đồ đạc dùng lại models/kit/* đã có (KayKit Furniture/Restaurant Bits, Kenney Furniture/City Kit — CC0, xem trên).
