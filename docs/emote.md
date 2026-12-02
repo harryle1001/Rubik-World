@@ -52,6 +52,10 @@ Quét cảnh khi cần (≤ 1 lần/8 s): InstancedMesh `kit-prop_bench|sport_be
 
 \* Máy ảo không GPU (SwiftShader) chạy thời gian game ~⅓ đồng hồ thật, cộng Coach Ru đứng cạnh hay chào (động tác chen vào → tạm ngừng đếm) nên 8 s game chưa tới trong 45 s thật; bản máy tính cùng mã đạt. Ảnh trong game: `docs/shots/emote/game-*.png` (điện thoại), `game-*-desk.png` (máy tính).
 
+## Chơi thử toàn bộ sau khi ghép nhánh chính
+`node tools/full-playtest.mjs --size=port` trên bản đã ghép (claude/up-emote = nhánh chính + cử chỉ): **25/29**, 1754 s. Mini game 35 game 0 lỗi; rà giao diện cuối (nút chồng/tràn/cắt/nhỏ) sạch — nút 😊 không đè nút nào.
+Đỏ: `house`, `class`, `destiny`, `lighthouse` — chạy đối chứng cùng 4 ca trên nhánh chính **chưa có cử chỉ** (90b3939): cũng đỏ cả 4 → lỗi có sẵn, không do cử chỉ.
+
 ## Đã sửa trong lúc kiểm tra
 - Clip dựng bằng code thiếu xương Idle → tay bật T-pose khi Idle mờ hết → thêm track giữ dáng Idle cho mọi xương.
 - Dấu xoắn tay phải (soi gương) sai → bỏ nhân dấu ở trục xoắn.
