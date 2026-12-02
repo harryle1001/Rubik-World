@@ -37,10 +37,11 @@ export function createTraverse(ctx) {
 
   // ---------- nút theo ngữ cảnh (điện thoại: tròn 56 px trên nút Nhảy; máy tính: nhãn phím) ----------
   const st = document.createElement('style');
-  st.textContent = `#trBtns{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 97px);display:flex;gap:8px;pointer-events:none;z-index:5}
+  // điện thoại: cột 2 nút ngay trên nút Chạy (không đè 📷/💬/cột phương tiện ở mép phải) · máy tính: nhãn phím giữa đáy, trên nút hành động
+  st.textContent = `#trBtns{position:fixed;right:calc(max(16px,env(safe-area-inset-right)) + 104px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 83px);display:flex;flex-direction:column-reverse;gap:8px;pointer-events:none;z-index:26}
 #trBtns button{pointer-events:auto;width:56px;height:56px;border-radius:50%;border:2px solid #fff8;background:#2c5f7acc;color:#fff;font:700 21px system-ui;line-height:1;touch-action:none;-webkit-user-select:none;user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
 #trBtns button small{font:700 9px system-ui;opacity:.9}#trBtns button.on{background:#c9962acc}
-@media (pointer:fine){#trBtns{bottom:max(13px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%)}#trBtns button{width:auto;height:34px;border-radius:17px;padding:0 13px;flex-direction:row;gap:6px;font:700 14px system-ui;background:#1b1626b0}#trBtns button small{font:700 12px system-ui;padding:1px 6px;border-radius:5px;background:#fff3}}
+@media (pointer:fine){#trBtns{bottom:calc(max(13px,env(safe-area-inset-bottom)) + 63px);right:50%;transform:translateX(50%);flex-direction:row}#trBtns button{width:auto;height:34px;border-radius:17px;padding:0 13px;flex-direction:row;gap:6px;font:700 14px system-ui;background:#1b1626b0}#trBtns button small{font:700 12px system-ui;padding:1px 6px;border-radius:5px;background:#fff3}}
 body.rs-modal #trBtns,body.st-cut #trBtns{display:none}`;
   document.head.appendChild(st);
   const box = document.createElement('div'); box.id = 'trBtns'; document.body.appendChild(box);
