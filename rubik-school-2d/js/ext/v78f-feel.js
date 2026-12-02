@@ -157,7 +157,7 @@ function v78fBurst(x, y, n, col){
 }
 function v78fFloat(text, col, at){
   const p = at || v78fPlayerXY(); if(!p) return false; const d = document.createElement('div'); d.className = 'v78ff'; d.textContent = text; d.style.color = col || '#fff6c8';
-  const n = document.querySelectorAll('.v78ff').length; d.style.left = p[0] + 'px'; d.style.top = (p[1] - n*26) + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1400);
+  const n = document.querySelectorAll('.v78ff').length; d.style.left = p[0] + 'px'; d.style.top = (p[1] - n*42) + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1400);
   v78fBurst(p[0], p[1] + 10, 8, col); return true;
 }
 

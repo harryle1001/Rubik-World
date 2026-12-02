@@ -99,6 +99,12 @@ async function moveFor(page, v, ms) {
     await sleep(2500);
     await page.locator('#cv-cover').click({ timeout: 5000 }).catch(() => {});
     await sleep(800);
+    // v78f: màn hình tiêu đề — chụp ảnh rồi bấm “Bỏ qua” (thử luôn đường bỏ qua nhanh)
+    if (await page.locator('#v78fTitle').count()) {
+      await page.screenshot({ path: path.join(OUT, `${v.name}-title.png`) }).catch(() => {});
+      await page.locator('#v78fTitle .v78ft-skip').click({ timeout: 5000 }).catch(() => errors.push('không bấm được "Bỏ qua" ở màn hình tiêu đề'));
+      await sleep(600);
+    }
     await page.locator('#lgGuest').click({ timeout: 8000 }).catch(() => errors.push('không bấm được "Chỉ xem, chưa chơi"'));
     await sleep(1200);
     // vào game bằng nhân vật thử (chỉ localhost có __dbg); không tạo tài khoản
