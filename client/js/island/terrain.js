@@ -408,22 +408,22 @@ export const NATURE = {
   stump:    { type: 'plant', r: 0.25, model: 'qn_stump', w: 0.37, tints: ['#6aae55'], dist: 60 },
   log:      { type: 'plant', r: 0.5, model: 'qn_log', w: 1.0, tints: ['#6aae55'], dist: 60 },
   // đồ vật đời sống & lấp khoảng trống (world-detail.js) — model Kenney CC0, màu texture nướng vào đỉnh (bake); h = cao thật (m) ở tỷ lệ 1
-  cart:     { type: 'prop', r: 0.9, model: 'prop_cart', h: 1.3, bake: true, tints: ['#ffffff'], shadow: true, dist: 55 },
+  cart:     { type: 'prop', r: 0.9, model: 'prop_cart', w: 2.3, bake: true, tints: ['#ffffff'], dist: 55 },
   stall:    { type: 'prop', r: 1.4, model: 'prop_stall_red', h: 2.6, bake: true, tints: ['#ffffff'], shadow: true, dist: 89 },
   stallG:   { type: 'prop', r: 1.4, model: 'prop_stall_green', h: 2.6, bake: true, tints: ['#ffffff'], shadow: true, dist: 89 },
   lamppost: { type: 'prop', r: 0.2, model: 'prop_lamppost', h: 3.2, bake: true, tints: ['#ffffff'], dist: 55 },
   signpost: { type: 'prop', r: 0.3, model: 'prop_signpost', h: 2.1, bake: true, tints: ['#ffffff'], dist: 45 },
-  barrel:   { type: 'prop', r: 0.4, model: 'barrel', h: 0.95, bake: true, tints: ['#ffffff'], copies: 2, spread: 0.7, dist: 40 },
-  crates:   { type: 'prop', r: 0.5, model: 'crate', h: 0.75, bake: true, tints: ['#ffffff'], copies: 3, spread: 0.6, dist: 40 },
+  barrel:   { type: 'prop', r: 0.4, model: 'prop_crate_carrots', w: 0.8, bake: true, tints: ['#ffffff'], dist: 40 },
+  crates:   { type: 'prop', r: 0.5, model: 'prop_crate_tomatoes', w: 0.8, bake: true, tints: ['#ffffff'], dist: 40 },
   planter:  { type: 'prop', r: 0.5, model: 'prop_planter', h: 0.9, bake: true, tints: ['#ffffff'], dist: 40 },
-  bench:    { type: 'prop', r: 0.8, model: 'prop_bench_park', h: 0.9, bake: true, tints: ['#ffffff'], dist: 45 },
+  bench:    { type: 'prop', r: 0.8, model: 'prop_bench_park', w: 1.9, bake: true, tints: ['#ffffff'], dist: 45 },
   hedge:    { type: 'bush', r: 0.6, model: 'plant_hedge', h: 1.1, bake: true, tints: ['#ffffff'], dist: 55 },
   picket:   { type: 'prop', r: 0.5, model: 'fence_picket', h: 0.9, bake: true, tints: ['#ffffff'], dist: 40 },
   stones:   { type: 'rock', r: 0.6, model: 'path_stones', w: 1.3, bake: true, tints: ['#ffffff'], dist: 34 },
   beachGrass:{ type: 'plant', r: 0.4, model: 'plant_beach_grass', h: 0.7, bake: true, tints: ['#ffffff'], copies: 3, spread: 0.6, wind: 0.12, push: 1, dist: 'grass' },
   drift:    { type: 'plant', r: 0.6, model: 'qn_log', w: 1.6, sy: 0.6, tints: ['#c9b394'], dist: 45 },
 };
-const geoCache = new Map(), texPix = new WeakMap();
+const geoCache = new Map(), texPix = new WeakMap(), _hsl = {};
 // lấy màu texture tại uv từng đỉnh (bảng màu low-poly: mỗi mặt 1 ô màu) → Float32 rgb tuyến tính (khớp vertexColors)
 function bakeTex(tex, uv) {
   const n = uv ? uv.count : 0, out = new Float32Array(n * 3).fill(1), img = tex.image; if (!img || !n) return out;
@@ -433,7 +433,9 @@ function bakeTex(tex, uv) {
   for (let j = 0; j < n; j++) {
     let u = uv.getX(j), v = uv.getY(j); u -= Math.floor(u); v -= Math.floor(v); if (tex.flipY) v = 1 - v;
     const x = Math.min(P.w - 1, Math.floor(u * P.w)), y = Math.min(P.h - 1, Math.floor(v * P.h)), i = (y * P.w + x) * 4;
-    c.setRGB(P.d[i] / 255, P.d[i + 1] / 255, P.d[i + 2] / 255, THREE.SRGBColorSpace); out.set([c.r, c.g, c.b], j * 3);
+    c.setRGB(P.d[i] / 255, P.d[i + 1] / 255, P.d[i + 2] / 255, THREE.SRGBColorSpace);
+    c.getHSL(_hsl); if (_hsl.s < 0.62 && _hsl.h > 0.55 && _hsl.h < 0.92) c.setHSL(0.09, 0.16, _hsl.l * 1.08);   // xám tím lạnh của bảng màu Kenney → xám đá ấm (palette.js)
+    out.set([c.r, c.g, c.b], j * 3);
   }
   return out;
 }
