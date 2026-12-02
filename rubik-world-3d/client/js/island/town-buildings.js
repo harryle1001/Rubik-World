@@ -15,6 +15,7 @@ import { buildExtraZones, buildBoats, placePalms, placeKitCells } from './zone-e
 import { buildNorth, house } from './zone-north.js';
 import { buildZen } from './zone-zen.js';
 import * as MAP from './data/map.js';
+import { buildWorldDetail } from './world-detail.js';
 
 const _o = new THREE.Object3D(), _c = new THREE.Color();
 const shade = (hex, l) => '#' + new THREE.Color(hex).offsetHSL(0, 0, l).getHexString();
@@ -188,7 +189,7 @@ export function buildTownArchitecture(ctx, RS, env) {
       const px = -R.s, pz = R.c, off = ROAD_W / 2 + 2.2;
       for (let t = R.r0 + 6, k = 0; t < R.r1 - 6; t += 13, k++) {
         if (Math.abs(t - RING_ROAD_R) < 9) continue;
-        for (const sd of [-1, 1]) { const x = R.c * t + px * sd * off, z = R.s * t + pz * sd * off; if (okTree(x, z)) trees.push([x, z, k % 3 ? 'leaf' : 'phuong', 0.95 + rnd() * 0.15]); }
+        for (const sd of [-1, 1]) { const x = R.c * t + px * sd * off, z = R.s * t + pz * sd * off; if (okTree(x, z)) trees.push([x, z, k % 5 ? 'leaf' : 'phuong', 0.95 + rnd() * 0.15]); }
         if (k % 2 === 0 && t > RING_ROAD_R + 12) { const sd = k % 4 ? 1 : -1, x = R.c * (t + 6.5) + px * sd * (ROAD_W / 2 + 0.8), z = R.s * (t + 6.5) + pz * sd * (ROAD_W / 2 + 0.8); if (lagoonDist(x, z) > 2 && landDist(x, z) > 2) lamp(B.parks, x, z); }
       }
     }
@@ -271,12 +272,12 @@ export function buildTownArchitecture(ctx, RS, env) {
   if (env.debug !== false) console.info('[town-buildings] bỏ cây/dừa/hoa trùng công trình:', nT - trees.length, nP - palms.length, nF - fl.length);
   const T2 = trees.map(([x, z, k, s]) => ({ x, z, k, s, ry: rnd() * 6.28, col: (k === 'pine' ? PINE : k === 'phuong' ? PHUONG : LEAF)[Math.floor(rnd() * 3)] }));
   // cây của thị trấn: model kit CC0 (tán tròn / phượng đỏ / thông) qua terrain.nature — instancing + LOD gần/xa dùng chung với cây đảo
-  { const T = { oak: [], fat: [], phuong: [], pine: [], pineTall: [] };
+  { const T = { oak: [], fat: [], round: [], birch: [], phuong: [], pine: [], pineTall: [] };
     for (const q of T2) {
       const it = [q.x, Y - 0.05, q.z, 0, q.ry, q.col];
       if (q.k === 'pine') { it[3] = q.s * 3.2; (rnd() < 0.5 ? T.pine : T.pineTall).push(it); }
       else if (q.k === 'phuong') { it[3] = q.s * 3.0; T.phuong.push(it); }   // phượng tán xoè ~3,7 m
-      else { it[3] = q.s * 3.1; (rnd() < 0.6 ? T.oak : T.fat).push(it); }
+      else { const u = rnd(); it[3] = q.s * (u < 0.85 ? 3.1 : 2.6); (u < 0.42 ? T.oak : u < 0.68 ? T.fat : u < 0.85 ? T.round : T.birch).push(it); }   // 4 loài tán xanh, 3 sắc mỗi loài (NATURE.tints)
     }
     for (const k of Object.keys(T)) if (T[k].length) ctx.terrain.nature.add(k, T[k]);
   }
@@ -299,6 +300,7 @@ export function buildTownArchitecture(ctx, RS, env) {
     for (const q of far) if (!q.m.isInstancedMesh) q.m.visible = q.c.distanceTo(p) - q.r < fogFar + 10;
   }
   if (env.debug !== false) console.info('[town-buildings] tam giác mỗi công trình:', budget, '— draw call kiến trúc:', out.length);
+  if (!/[?&]nodetail/.test(location.search)) try { buildWorldDetail(ctx, { isBuilt, rnd }); } catch (e) { console.warn('[world-detail]', e); }   // đồ vật đời sống, tiểu cảnh vườn, viền cỏ–cát (world-detail.js)
   const plants = [...T2.map(q => [q.x, q.z, plantR(q.k) * q.s, q.k]), ...palms.map(q => [q.x, q.z, 0.5, 'palm']), ...fl.map(([x, z]) => [x, z, 0.2, 'flower']), ...north.plants];
   return { meshes: out, budget, update, plants, foot, footC, isBuilt };
 }
