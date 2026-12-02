@@ -39,7 +39,7 @@ for (const [name, v] of Object.entries(VIEWS)) {
     }, v);
     await page.waitForTimeout(v.wait || 3500);
     await page.evaluate(() => document.querySelectorAll('.toast,#toast,.offer').forEach(e => e.style && (e.style.display = 'none')));
-    await page.screenshot({ path: `${OUT}/${name}-${SFX}${MOBILE ? '-mobile' : ''}.png` });
+    await page.screenshot({ path: `${OUT}/${name}-${SFX}${MOBILE ? '-mobile' : ''}.jpg`, type: 'jpeg', quality: 78 });
     if (STATS) { await page.evaluate(() => Object.assign(__pg, { calls: 0, tris: 0 })); for (const k of [0, 1, 2, 3]) { await page.evaluate(k => { __island.player.cam.yaw += Math.PI / 2; }, k); await page.waitForTimeout(700); }
       res[name] = await page.evaluate(() => ({ callsMax: __pg.calls, trisMaxK: Math.round(__pg.tris / 1000), pos: __island.player.pos.toArray().map(n => +n.toFixed(1)) })); }
   } catch (e) { res[name] = { err: String(e).slice(0, 200) }; }
