@@ -121,12 +121,14 @@ namespace PhaoHam
             }
         }
 
-        static Texture2D NapTexture(string p)
+        /// <summary>Texture Gemini: giữ 2048 px, nén chất lượng cao (BC7), mipmap + lọc dị hướng; lệch mip âm nhẹ cho sắc nét.</summary>
+        static Texture2D NapTexture(string p, float lechMip = -0.236f, int diHuong = 8)
         {
             if (!File.Exists(p)) return null;
             var ti = (TextureImporter)AssetImporter.GetAtPath(p);
             ti.wrapMode = TextureWrapMode.Repeat; ti.sRGBTexture = true; ti.mipmapEnabled = true;
-            ti.anisoLevel = 8; ti.maxTextureSize = 2048; ti.textureCompression = TextureImporterCompression.CompressedHQ;
+            ti.mipmapFilter = TextureImporterMipFilter.KaiserFilter; ti.mipMapBias = lechMip;
+            ti.anisoLevel = diHuong; ti.maxTextureSize = 2048; ti.textureCompression = TextureImporterCompression.CompressedHQ;
             DatAndroid(ti, 1024);
             ti.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Texture2D>(p);
@@ -178,22 +180,27 @@ namespace PhaoHam
         static void VatLieuHieuUng()
         {
             var hu = Shader.Find("PhaoHam/HieuUng");
-            void HU(string ten, float kieu, BlendMode src, BlendMode dst, bool zw, Color mau, int hang)
+            void HU(string ten, float kieu, BlendMode src, BlendMode dst, bool zw, Color mau, int hang, float memDo = 0)
             {
                 var m = TaoHoacLay($"Assets/Resources/VatLieu/{ten}.mat", hu);
                 m.SetFloat("_Kieu", kieu); m.SetFloat("_SrcBlend", (float)src); m.SetFloat("_DstBlend", (float)dst);
                 m.SetFloat("_ZWrite", zw ? 1 : 0); m.SetColor("_Mau", mau); m.renderQueue = hang;
+                m.SetFloat("_MemDo", memDo);   // hạt mềm: mờ khi chạm đảo/tàu (mét)
                 EditorUtility.SetDirty(m);
             }
-            HU("HatCong", 0, BlendMode.One, BlendMode.One, false, Color.white, 3100);
-            HU("HatMo", 1, BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, false, Color.white, 3050);
+            HU("HatCong", 0, BlendMode.One, BlendMode.One, false, Color.white, 3100, 1.6f);
+            HU("HatMo", 1, BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, false, Color.white, 3050, 2.6f);
             HU("Vet", 2, BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, false, Color.white, 3010);
             HU("Vong", 2, BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, false, Color.white, 3020);
             HU("Dan", 3, BlendMode.One, BlendMode.Zero, true, new Color(1f, 0.92f, 0.62f), 2000);
             HU("DanHE", 3, BlendMode.One, BlendMode.Zero, true, new Color(1f, 0.52f, 0.26f), 2000);
+            HU("VetTau", 4, BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, false, Color.white, 2950, 0.62f);   // vệt bọt đuôi tàu
+            HU("BotHat", 6, BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, false, Color.white, 2960, 0.42f);   // bọt nổi, sóng mũi
+            HU("Mua", 5, BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, false, Color.white, 3060);             // hạt mưa
             var nuoc = TaoHoacLay("Assets/Resources/VatLieu/Nuoc.mat", Shader.Find("PhaoHam/Nuoc"));
             nuoc.renderQueue = 2900;
-            var texNuoc = NapTexture("Assets/PhaoHam/TexTheGioi/mat_nuoc.png");
+            nuoc.SetFloat("_DoTrong", 4.2f); nuoc.SetFloat("_KhucXa", 0.42f);
+            var texNuoc = NapTexture("Assets/PhaoHam/TexTheGioi/mat_nuoc.png", 0, 16);   // mặt nước nhìn xiên → dị hướng 16, không lệch mip (tránh lấp lóa)
             if (texNuoc) nuoc.SetTexture("_TexNuoc", texNuoc);
             EditorUtility.SetDirty(nuoc);
 
@@ -215,12 +222,18 @@ namespace PhaoHam
                 ti.mipmapEnabled = false; ti.npotScale = TextureImporterNPOTScale.None; ti.maxTextureSize = 4096;
                 ti.textureCompression = TextureImporterCompression.CompressedHQ;
                 ti.SaveAndReimport();
-                var troi = TaoHoacLay("Assets/Resources/VatLieu/BauTroi.mat", Shader.Find("Skybox/Panoramic"));
-                troi.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(pTroi));
-                troi.SetFloat("_Mapping", 1); troi.SetFloat("_ImageType", 0); troi.SetFloat("_Exposure", 1.05f);
-                troi.SetFloat("_Rotation", 0);
+                var anh = AssetDatabase.LoadAssetAtPath<Texture2D>(pTroi);
+                var shTroi = Shader.Find("PhaoHam/BauTroi");   // trời theo thời tiết + mây trôi; nước phản chiếu đúng hàm này
+                var troi = TaoHoacLay("Assets/Resources/VatLieu/BauTroi.mat", shTroi != null ? shTroi : Shader.Find("Skybox/Panoramic"));
+                if (shTroi != null) troi.SetTexture("_PH_TexTroi", anh);
+                else
+                {
+                    troi.SetTexture("_MainTex", anh);
+                    troi.SetFloat("_Mapping", 1); troi.SetFloat("_ImageType", 0); troi.SetFloat("_Exposure", 1.05f);
+                    troi.SetFloat("_Rotation", 0);
+                }
                 EditorUtility.SetDirty(troi);
-                Debug.Log("[PH] bầu trời Gemini OK");
+                Debug.Log("[PH] bầu trời Gemini OK (" + troi.shader.name + ")");
             }
             var dat = TaoHoacLay("Assets/Resources/VatLieu/Dat.mat", Shader.Find("PhaoHam/DatMau"));
             EditorUtility.SetDirty(dat);
@@ -263,16 +276,20 @@ namespace PhaoHam
             var ucd = cam.GetComponent<UniversalAdditionalCameraData>();
             if (ucd == null) ucd = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
             ucd.renderPostProcessing = true;
-            ucd.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            ucd.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;   // điện thoại đổi sang FXAA lúc chạy (ThoiTiet)
+            ucd.antialiasingQuality = AntialiasingQuality.High;
 
             string duongDanVP = "Assets/PhaoHam/HauKy.asset";
             var vp = AssetDatabase.LoadAssetAtPath<VolumeProfile>(duongDanVP);
             if (vp == null) { vp = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(vp, duongDanVP); }
             T Them<T>() where T : VolumeComponent { if (vp.TryGet<T>(out var c)) return c; var n = vp.Add<T>(true); AssetDatabase.AddObjectToAsset(n, vp); return n; }
-            var bloom = Them<Bloom>(); bloom.intensity.Override(0.618f); bloom.threshold.Override(1f);
+            // hậu kỳ tươi sáng: bloom bắt mặt trời/lấp lánh nước/lửa (ngưỡng ~1 → chỉ vùng HDR), màu ấm nhẹ, tương phản vừa
+            var bloom = Them<Bloom>(); bloom.intensity.Override(0.42f); bloom.threshold.Override(0.92f);
+            bloom.scatter.Override(0.618f); bloom.highQualityFiltering.Override(true);
             var tm = Them<Tonemapping>(); tm.mode.Override(TonemappingMode.Neutral);
-            var ca = Them<ColorAdjustments>(); ca.saturation.Override(16); ca.postExposure.Override(0.16f);
-            var vg = Them<Vignette>(); vg.intensity.Override(0.16f);
+            var ca = Them<ColorAdjustments>(); ca.saturation.Override(16); ca.postExposure.Override(0.1f); ca.contrast.Override(10);
+            var wb = Them<WhiteBalance>(); wb.temperature.Override(4); wb.tint.Override(0);
+            var vg = Them<Vignette>(); vg.intensity.Override(0.16f); vg.smoothness.Override(0.42f);
             EditorUtility.SetDirty(vp);
             AssetDatabase.SaveAssets();
             var vol = new GameObject("HauKy").AddComponent<Volume>();
@@ -304,16 +321,17 @@ namespace PhaoHam
                 {
                     bool mb = a.name.ToLower().Contains("mobile");
                     if (mb)
-                    {   // điện thoại: bóng gần, 1 tầng, không MSAA/HDR, vẽ ở 80% độ phân giải
+                    {   // điện thoại: bóng gần, 1 tầng, không MSAA/HDR, vẽ ở 80% độ phân giải, không chép màu cảnh (nước không khúc xạ)
                         u.shadowDistance = 262; u.shadowCascadeCount = 1; u.msaaSampleCount = 1; u.supportsHDR = false;
-                        u.renderScale = 0.8f;
+                        u.renderScale = 0.8f; u.supportsCameraOpaqueTexture = false;
                     }
                     else
-                    {   // PC: bóng 424 m 2 tầng, MSAA 2× (+ SMAA trên camera)
-                        u.shadowDistance = 424; u.shadowCascadeCount = 2; u.msaaSampleCount = 2; u.supportsHDR = true;
-                        u.renderScale = 1f;
+                    {   // PC: bóng 424 m 2 tầng, MSAA 4× (dây buồm, mép tàu) + SMAA trên camera; chép màu cảnh cho khúc xạ nước
+                        u.shadowDistance = 424; u.shadowCascadeCount = 2; u.msaaSampleCount = 4; u.supportsHDR = true;
+                        u.renderScale = 1f; u.supportsCameraOpaqueTexture = true;
+                        ThemLamNet(u);
                     }
-                    u.supportsCameraDepthTexture = true;   // nước đọc độ sâu để vẽ bọt bờ
+                    u.supportsCameraDepthTexture = true;   // nước đọc độ sâu: bọt bờ, vùng nông; hạt mềm
                     EditorUtility.SetDirty(u);
                     Debug.Log($"[PH] URP {a.name}: bóng {u.shadowDistance} m, MSAA {u.msaaSampleCount}, scale {u.renderScale}");
                 }
@@ -323,6 +341,41 @@ namespace PhaoHam
             int pc = System.Array.FindIndex(QualitySettings.names, n => n.ToLower().Contains("pc") || n.ToLower().Contains("high"));
             if (pc >= 0) QualitySettings.SetQualityLevel(pc, true);
             Debug.Log("[PH] chất lượng: " + string.Join(",", QualitySettings.names) + " → " + QualitySettings.names[QualitySettings.GetQualityLevel()]);
+        }
+
+        /// <summary>Làm nét nhẹ sau hậu kỳ (chỉ renderer PC): FullScreenPassRendererFeature + shader PhaoHam/LamNet.</summary>
+        static void ThemLamNet(UniversalRenderPipelineAsset u)
+        {
+            var so = new SerializedObject(u);
+            var ds = so.FindProperty("m_RendererDataList");
+            if (ds == null || ds.arraySize == 0) return;
+            var data = ds.GetArrayElementAtIndex(0).objectReferenceValue as ScriptableRendererData;
+            var sh = Shader.Find("PhaoHam/LamNet");
+            if (data == null || sh == null || data.name.ToLower().Contains("mobile")) { Debug.LogWarning("[PH] bỏ qua làm nét"); return; }
+            var mat = TaoHoacLay(ThuMucVL + "/LamNet.mat", sh);
+            mat.SetFloat("_DoNet", 0.26f);
+            EditorUtility.SetDirty(mat);
+            FullScreenPassRendererFeature f = null;
+            foreach (var rf in data.rendererFeatures) if (rf is FullScreenPassRendererFeature fs && rf.name == "LamNet") f = fs;
+            if (f == null)
+            {   // giống cách trình biên tập URP thêm feature: thêm vào asset + danh sách + bản đồ localId
+                f = ScriptableObject.CreateInstance<FullScreenPassRendererFeature>();
+                f.name = "LamNet";
+                AssetDatabase.AddObjectToAsset(f, data);
+                AssetDatabase.TryGetGUIDAndLocalFileIdentifier(f, out _, out long id);
+                var sd = new SerializedObject(data);
+                var ls = sd.FindProperty("m_RendererFeatures");
+                ls.arraySize++; ls.GetArrayElementAtIndex(ls.arraySize - 1).objectReferenceValue = f;
+                var map = sd.FindProperty("m_RendererFeatureMap");
+                map.arraySize++; map.GetArrayElementAtIndex(map.arraySize - 1).longValue = id;
+                sd.ApplyModifiedProperties();
+            }
+            f.passMaterial = mat;
+            f.injectionPoint = FullScreenPassRendererFeature.InjectionPoint.AfterRenderingPostProcessing;
+            f.fetchColorBuffer = true;
+            f.SetActive(true);
+            EditorUtility.SetDirty(f); EditorUtility.SetDirty(data);
+            Debug.Log("[PH] làm nét (LamNet) trên " + data.name);
         }
 
         static void CaiPlayer()

@@ -82,5 +82,6 @@ Shader "PhaoHam/Dao"
         }
         UsePass "Universal Render Pipeline/Lit/SHADOWCASTER"
         UsePass "Universal Render Pipeline/Lit/DEPTHONLY"
+        UsePass "Universal Render Pipeline/Lit/DEPTHNORMALS"
     }
 }
