@@ -1,0 +1,161 @@
+{
+ "res": [
+  {
+   "id": "future-lobby",
+   "door": {
+    "x": 605,
+    "z": -100.4,
+    "y": 2.6,
+    "ground": 2.6,
+    "py": 2.6
+   },
+   "out": {
+    "calls": 63,
+    "tris": 105051
+   },
+   "walkedIn": true,
+   "in": {
+    "calls": 51,
+    "tris": 73656
+   },
+   "wall": {
+    "lz": 8.2,
+    "D": 13,
+    "lx": 11.51,
+    "ly": 0,
+    "inside": true
+   },
+   "hots": 5,
+   "exited": true
+  },
+  {
+   "id": "fish-market",
+   "door": {
+    "x": 225.9,
+    "z": 78.5,
+    "y": 5.21,
+    "ground": 4.1,
+    "py": 1.59
+   },
+   "out": {
+    "calls": 145,
+    "tris": 380886
+   },
+   "walkedIn": false,
+   "in": {
+    "calls": 53,
+    "tris": 92588
+   },
+   "wall": {
+    "lz": 9.5,
+    "D": 13,
+    "lx": 5.99,
+    "ly": 0,
+    "inside": true
+   },
+   "hots": 9,
+   "exited": true
+  },
+  {
+   "id": "resort-aqua",
+   "door": {
+    "x": -222,
+    "z": -41.4,
+    "y": 5.05,
+    "ground": 4.48,
+    "py": 1.52
+   },
+   "out": {
+    "calls": 113,
+    "tris": 212917
+   },
+   "walkedIn": true,
+   "in": {
+    "calls": 54,
+    "tris": 83678
+   },
+   "wall": {
+    "lz": 12.5,
+    "D": 13,
+    "lx": 2.85,
+    "ly": 0,
+    "inside": true
+   },
+   "hots": 8,
+   "exited": true
+  },
+  {
+   "id": "lh-house",
+   "door": {
+    "x": -365.7,
+    "z": 387.1,
+    "y": 5,
+    "ground": 5,
+    "py": 5
+   },
+   "out": {
+    "calls": 73,
+    "tris": 109147
+   },
+   "walkedIn": true,
+   "in": {
+    "calls": 57,
+    "tris": 78841
+   },
+   "wall": {
+    "lz": 12.4,
+    "D": 13,
+    "lx": 4.67,
+    "ly": 0,
+    "inside": true
+   },
+   "hots": 7,
+   "exited": true
+  },
+  {
+   "id": "zen-hall",
+   "door": {
+    "x": -158.8,
+    "z": -158.8,
+    "y": 3,
+    "ground": 3,
+    "py": 3
+   },
+   "out": {
+    "calls": 147,
+    "tris": 250369
+   },
+   "walkedIn": false,
+   "in": {
+    "calls": 48,
+    "tris": 84908
+   },
+   "wall": {
+    "lz": 12.5,
+    "D": 13,
+    "lx": 2.93,
+    "ly": 0,
+    "inside": true
+   },
+   "hots": 5,
+   "exited": true
+  }
+ ],
+ "builds": [
+  "[arch] dựng ngoài resort-aqua-out 11 ms",
+  "[arch] dựng ngoài future-out 16 ms",
+  "[rooms] dựng trước future-lobby 19 ms",
+  "[arch] dựng ngoài fish-out 21 ms",
+  "[rooms] dựng trước fish-market 33 ms",
+  "[rooms] dựng trước fish-home 17 ms",
+  "[arch] dựng ngoài resort-aqua-out 6 ms",
+  "[arch] dựng ngoài zen-out 10 ms",
+  "[rooms] dựng trước resort-aqua 26 ms",
+  "[arch] dựng ngoài lh-out 12 ms",
+  "[rooms] dựng trước lh-house 21 ms",
+  "[arch] dựng ngoài resort-aqua-out 6 ms",
+  "[arch] dựng ngoài zen-out 6 ms",
+  "[rooms] dựng zen-hall 27 ms"
+ ],
+ "errors": []
+}
