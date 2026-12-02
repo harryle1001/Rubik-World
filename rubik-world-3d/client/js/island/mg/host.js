@@ -25,7 +25,7 @@
 //                         toạ độ CỤC BỘ; host tự gỡ + dispose geometry/material khi thoát.
 //     api.cam             { x, y, z, yaw, pitch, dist } (cục bộ) — đổi bất kỳ lúc nào, camera bám theo mượt. api.orbit = true: vuốt để xoay.
 //     api.me              nhân vật người chơi (actor). api.actor(kind, { look, height, name }) → Promise<actor> NPC.
-//                         actor: place(x, z, yaw) · walkTo(x, z, { speed }) → Promise · face(x, z) · emote('cheer'|'interact'|'pickup'|'no'|'hit'|'use')
+//                         actor: place(x, z, yaw) · walkTo(x, z, { speed }) → Promise · face(x, z) · emote('cheer'|'interact'|'pickup'|'no'|'hit'|'use'|'nod'|'wave'|'talk'|'laugh'|'lecture')
 //                                · sit('sit'|'floor'|false) · say(text, ms) · model (Group) · pos (Vector3 cục bộ)
 //     api.hud             score(v) · time(giây) · msg(html, ms) · button(label, fn, cls) → <button> · bar (div dưới cùng) · clearBar()
 //     api.end({ score, title, text, lowerBetter }) → thẻ kết quả + lưu kỷ lục (localStorage 'mg.best.<key>')

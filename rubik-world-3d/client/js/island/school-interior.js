@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { Batch } from './decor.js';
 import { toon, gradientMap } from './style.js';
 import { placeKit } from './kit.js';
-import { loadHero, driveHero, STUDENTS, actorLod, stepAnim } from './characters.js';
+import { loadHero, driveHero, STUDENTS, actorLod, stepAnim, emote } from './characters.js';
 import { PHI, TOWN_Y, to3 } from './layout.js';
 import { PAL, shade } from './sample/palette.js';
 import { LESSON } from './data/talk.js';
@@ -402,12 +402,14 @@ export function createSchoolInterior(ctx) {
       e.h.model.position.set(fx(room.f) + s[0], yb + (s[2] ?? 0.42) - 0.0, OZ + s[1]); e.h.model.rotation.y = s[3] ?? -Math.PI / 2; e.h.model.visible = true;
     }
   }
-  const DV = { speed: 0, grounded: true, sitting: false };
+  const DV = { speed: 0, grounded: true, sitting: false, oneShot: null };
   function updateCrew(dt) {   // LOD như người ngoài thị trấn: viền/bóng/animation thưa dần theo khoảng cách (characters.js)
     const p = ctx.player.pos;
     for (const e of crew.heroes) if (e.h.model.visible) {
       const m = e.h.model, dist = Math.hypot(m.position.x - p.x, m.position.z - p.z);
-      DV.sitting = e.sit ? 'sit' : false; driveHero(e.h, DV); stepAnim(e.h.anim, e.an || (e.an = {}), dist, dt); actorLod(e.h, m, dist);
+      // thầy cô giảng bài: chỉ bảng · khoát tay · gật đầu luân phiên (~3,4 s/lần); học sinh thỉnh thoảng gật đầu khi đứng
+      if (!e.sit && e === crew.heroes[0] && crew.mode === 'lesson' && dist < 21 && (e.gT = (e.gT || 0) - dt) <= 0) { e.gT = 3.4 + Math.random() * 2.1; emote(e.h, e.st, ['lecture', 'talk', 'lecture', 'nod'][(e.gN = (e.gN || 0) + 1) % 4]); }
+      DV.sitting = e.sit ? 'sit' : false; DV.oneShot = e.st.oneShot; driveHero(e.h, DV); stepAnim(e.h.anim, e.an || (e.an = {}), dist, dt); actorLod(e.h, m, dist);
     }
   }
 
