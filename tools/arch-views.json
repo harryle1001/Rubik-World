@@ -1,0 +1,15 @@
+[
+ {"name":"ngoai-mat-tien","cam":[200,-160,130],"look":[-30,0,75]},
+ {"name":"ngoai-tren-cao","cam":[120,190,260],"look":[-34,0,55]},
+ {"name":"ngoai-cong","cam":[70,0,62],"look":[30,0,68]},
+ {"name":"san-trong","cam":[25,-40,62],"look":[-40,0,70]},
+ {"name":"dai-sanh","cam":[-58,0,58],"look":[-89,0,64]},
+ {"name":"pho-phep","cam":[34,128,60],"look":[-10,128,59]},
+ {"name":"trong-sanh-don","k":0,"cam":[44.5,53,1.7],"look":[44.5,40,3]},
+ {"name":"trong-hanh-lang","k":0,"cam":[12,27.5,1.7],"look":[30,27.5,2]},
+ {"name":"trong-gieng","k":1,"cam":[31,14,2],"look":[45,28,0]},
+ {"name":"trong-thu-vien","k":1,"cam":[26,22,1.7],"look":[8,6,3]},
+ {"name":"trong-lop-anh-sang","k":0,"cam":[26,52,1.7],"look":[8,34,1.5]},
+ {"name":"trong-nha-long","k":3,"cam":[7,32,1.7],"look":[7,50,1.5]},
+ {"name":"trong-bep","k":-1,"cam":[26,22,1.7],"look":[6,4,1.5]}
+]
