@@ -187,7 +187,8 @@ if (ONLY !== 'outdoor') {
       P.teleport(A[0], A[1], Math.max(A[2], T.sup(A[0], A[1], A[2] + 1))); await new Promise(r => setTimeout(r, 900)); if (Math.abs(P.pos.y - A[2]) > 2) return { skip: 'không đứng được ở đầu cửa', y: P.pos.y };
       P.cam.yaw = Math.atan2(-(Bp[0] - A[0]), -(Bp[1] - A[1])); T.drive = { gx: Bp[0], gz: Bp[1], wx: mx, wz: mz, dur: 7, mag: 0.85, run: false, reach: 0.6, path: [] };
       await new Promise(r => { const f = () => T.drive.done ? r() : setTimeout(f, 60); f(); });
-      return { ok: T.drive.L < 0.6 && T.drive.wx == null && !T.drive.pen, L: +T.drive.L.toFixed(2), end: T.drive.end.map(v => +v.toFixed(2)), pen: T.drive.pen ? T.drive.pen.name : null }; }, [d, dir]);
+      const e = T.drive.end, past = ((e[0] - mx) * (Bp[0] - mx) + (e[1] - mz) * (Bp[1] - mz)) / (Math.hypot(Bp[0] - mx, Bp[1] - mz) || 1);   // đã vượt tâm cửa bao xa về phía đích
+      return { past: +past.toFixed(2), ok: (T.drive.L < 0.6 || past > 1.2) && T.drive.wx == null && !T.drive.pen, L: +T.drive.L.toFixed(2), end: T.drive.end.map(v => +v.toFixed(2)), pen: T.drive.pen ? T.drive.pen.name : null }; }, [d, dir]);
     const e = { name: d.name, dir, ...r }; res.doors.push(e);
     if (!r.skip && !r.ok) { e.shot = await shot('ket-cua-' + d.name); log('  ✗ KẸT CỬA', d.name, dir, r); }
   }
