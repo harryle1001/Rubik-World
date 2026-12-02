@@ -42,9 +42,8 @@
   "dist": 26
  },
  "station": {
-  "go": "async c => { const m = await import('/js/island/train/route.js'); const p = m.at(m.S_A); return [p.x - p.tz * 12, p.z + p.tx * 12]; }",
-  "pitch": 0.35,
-  "dist": 20
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'station'); const o = d.doors[1]; return [o.x + Math.sin(o.ry) * 4, o.z + Math.cos(o.ry) * 4, o.y]; }",
+  "cam": "async c => { const d = c.pockets.defs.find(q => q.id === 'station'); const o = d.doors[0]; return [[o.x + Math.sin(o.ry) * 22 + Math.cos(o.ry) * 6, o.y + 7, o.z + Math.cos(o.ry) * 22 - Math.sin(o.ry) * 6], [o.x, o.y + 5, o.z]]; }"
  },
  "school-lobby": {
   "go": "async c => { c.schoolInterior.enter(); await new Promise(r=>setTimeout(r,800)); return [684, 720, 1.2]; }",
@@ -110,5 +109,34 @@
  "shop-street": {
   "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-bake'); return [d.door.x, d.door.z + 6]; }",
   "cam": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-bake'); return [[d.door.x - 2, 6, d.door.z + 16], [d.door.x - 2, 3, d.door.z - 3]]; }"
+ },
+ "station-in": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'station'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d, 0); return null; }",
+  "pitch": 0.62,
+  "dist": 13,
+  "wait": 6000
+ },
+ "station-in2": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'station'); const o = d.doors[1]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d, 1); return null; }",
+  "pitch": 0.3,
+  "dist": 12,
+  "wait": 6000
+ },
+ "airport-in": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'airport'); const o = d.doors[0]; c.player.teleport(o.x, o.z + 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d, 0); return null; }",
+  "pitch": 0.55,
+  "dist": 13,
+  "wait": 6000
+ },
+ "airport-in2": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'airport'); const o = d.doors[0]; c.player.teleport(o.x, o.z + 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d, 0); await new Promise(r => setTimeout(r, 1500)); return [0 - 4, 1100 - 2, 1.2]; }",
+  "yaw": 2.4,
+  "pitch": 0.45,
+  "dist": 12,
+  "wait": 5000
+ },
+ "airport-term": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'airport'); const o = d.doors[0]; return [o.x, o.z + 6, o.y]; }",
+  "cam": "async c => { const d = c.pockets.defs.find(q => q.id === 'airport'); const o = d.doors[0]; return [[o.x - 12, o.y + 7, o.z + 20], [o.x, o.y + 3, o.z - 3]]; }"
  }
 }
