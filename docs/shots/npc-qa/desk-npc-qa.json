@@ -7,7 +7,7 @@
  {
   "id": "chase",
   "ok": true,
-  "note": "3 bạn chạy (Running_A,Running_A,Running_A), quãng 4 s (máy ảo ~1–5 FPS): 2.3, 2.5, 2.4 m {\"d\":7.3,\"h\":12,\"vis\":true}"
+  "note": "3 bạn chạy (Running_A,Running_A,Running_A), quãng 4 s (máy ảo ~1–5 FPS): 2.4, 2.1, 2.4 m {\"d\":7.3,\"h\":12,\"vis\":true}"
  },
  {
   "id": "lunch",
@@ -17,12 +17,12 @@
  {
   "id": "wave-back",
   "ok": true,
-  "note": "người chơi vẫy → 1 NPC trong 8 m, clip: Wave,Walking_A"
+  "note": "người chơi vẫy → 1 NPC trong 8 m, clip: Idle,Wave"
  },
  {
   "id": "pair-talk",
   "ok": true,
-  "note": "cặp đứng nói chuyện: {\"seen\":{\"Walking_A\":29,\"Idle\":98,\"Talk\":3,\"Head_Yes\":3,\"Head_No\":1,\"Laugh\":1},\"diag\":{\"pairs\":135,\"still\":11,\"n\":23,\"min\":0.41,\"h\":9.1}}"
+  "note": "cặp đứng nói chuyện: {\"seen\":{\"Idle\":112,\"Head_Yes\":2,\"Talk\":2,\"Walking_A\":14},\"diag\":{\"pairs\":130,\"still\":12,\"n\":23,\"min\":0.73,\"h\":9.1}}"
  },
  {
   "id": "teacher-clip",

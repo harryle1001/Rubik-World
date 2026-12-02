@@ -54,8 +54,61 @@ Lần đo đầu (chưa nạp lười) quảng trường tăng (82,6 → 112,9) 
 
 \* lần đầu đỏ do kịch bản thử chờ ngắn (máy ảo nạp người chậm) và 1 lỗi thật: vòng chọn NPC đáp lại dừng (`break`) khi gặp người đầu tiên > 8 m → bỏ sót người gần. Đã sửa (`continue`).
 
+Sau khi ghép up-emote + up-traverse (người chơi vẫy bằng vòng 😊): chạy lại **21/21 PASS** cả 3 cỡ màn hình.
+
 Ảnh: `docs/shots/npc-qa/{desk,port,land}-{nhom-noi-chuyen,duoi-bat,an-trua,vay-lai,cap-noi-chuyen}.jpg`.
 
 ## B. Chơi thử tổng phần di chuyển
 
-KẾT_QUẢ_B
+Nhánh đã ghép (theo dõi `git fetch`): **up-move** ✅ · **up-bike** ✅ · **up-emote** ✅ · **up-traverse** ✅ (ghép lần lượt vào nhánh chính, rồi ghép về `claude/up-npc-qa`).
+**up-slope**: không có nhánh — phần dốc (không lơ lửng khi chạy xuống dốc, camera hấp thụ bậc) nằm trong up-move (`docs/move-upgrade.md`), lực dốc xe đạp trong up-bike.
+
+### Ca mới trong `tools/full-playtest.mjs` (điều khiển thật: phím / joystick chạm CDP)
+| Ca | Kiểm tra | Đạt khi |
+|---|---|---|
+| `slopes` | Tự dò **5 dốc chính** trên đường/lối đi (10–45 %, dài 21 m, cách nhau ≥ 89 m), đi/chạy lên từng dốc | tới đỉnh, lên ≥ 60 % độ cao, không kẹt, không lơ lửng > 0,35 m |
+| `bike-slope` | Xe đạp lên dốc cao nhất rồi quay xuống | lên/xuống hết dốc, đứng đạp khi leo |
+| `bike-curve` | Xe đạp chạy nhanh rồi bẻ lái liên tục | xe nghiêng ≥ 0,05 rad, ghi đông ≥ 0,03 rad |
+| `swim` | Thả xuống nước sâu cách bãi thoải ~13 m → bơi vào | đang bơi → lên bờ, chạm đất, hết trạng thái bơi |
+| `ledge` | Bãi tập greybox traverse cạnh trường, đi vào mép 1,0 m | hành động `mantle`, đứng trên mặt (cao thêm ≥ 0,5 m) |
+| `emotes` | Mở vòng 😊 (nút/phím G) → vẫy tay, cúi chào, vỗ tay, ăn mừng, nhảy; đi thì dừng | đúng cử chỉ + clip, vòng đóng, đi thì thôi nhảy |
+| `ferry` | Lên phà ở bến → phà chạy ≥ 21 m → đi dạo ngang mạn → ⏭ tới bến → xuống | không rơi xuống biển, không rời boong, xuống được |
+
+Chạy: `node tools/full-playtest.mjs --size=desk|port|land --only=slopes,bike-slope,bike-curve,swim,ledge,emotes,ferry,ui`
+
+### Kết quả — 3 lượt liên tiếp PASS (lượt 3 → 5), nhánh đã ghép đủ
+| Lượt | Máy tính 1280×720 | Dọc 390×844 | Ngang 844×390 |
+|---|---|---|---|
+| 1 | 11/11 | 10/11 (dốc: đoạn dẫn chuyện bật giữa đường) | 11/11 |
+| 2 | 11/11 | 10/11 (bơi: bộ dò bờ phụ thuộc vị trí) | 11/11 |
+| 3 | **11/11** | **11/11** | **11/11** |
+| 4 | **11/11** | **11/11** | **11/11** |
+| 5 | **11/11** | **11/11** | **11/11** |
+
+(11 = 3 bước khởi động + 8 ca: 7 ca di chuyển + rà giao diện `ui`.)
+
+Số đo lượt 3 (máy tính · dọc · ngang):
+- Dốc: 5/5 dốc lên tới đỉnh (37 % · 31–33 % · 30 % · 29 % · 28/20 %), mỗi dốc 4–20 s, không kẹt/lơ lửng.
+- Xe đạp dốc 22–27 %: lên 8,4–8,5 m (đứng đạp 0,64–0,81), xuống 8,7–8,8 m. Vào cua: nghiêng 0,43–0,45 rad, ghi đông 0,56–0,60 rad.
+- Bơi: vào bờ 9,9–11,4 s, lên bờ hết bơi. Trèo gờ 1,0 m: `mantle`, +1,00 m. 5 cử chỉ đúng clip (Wave, Bow, E_clap, Celebrate, U_Dance_Loop).
+- Phà: đi 22,8–23,6 m, 0 lần dưới nước, 0 lần rời boong. Giao diện: 0 nút chồng/tràn.
+
+### Lỗi phát sinh do ghép — đã sửa
+| # | Lỗi | Nguyên nhân | Sửa |
+|---|---|---|---|
+| 1 | Đứng trên phà bước lên phần boong cao hơn → **rơi xuống biển** khi phà chạy (điện thoại) | `traverse/deck.js` coi lệch cao > 0,4 m là rời boong → thôi mang người theo phà | đang ở boong đó: cho lệch −0,9…+1,6 m; thành boong giữ tới 2 m/khung (máy chậm) |
+| 2 | Nút 🐾 Rón rén (traverse) đè nút hành động 💬 trên máy tính | cùng vị trí giữa đáy | nhánh traverse đã tự sửa trước khi ghép (+63 px) — kiểm lại `ui` xanh |
+| 3 | Cử chỉ từ vòng 😊 không làm NPC đáp lại | `emotes.js` chơi thẳng clip, không qua `player.emote` | `emotes.js` báo `ctx.playerEmote` (bỏ qua động tác idle) |
+| 4 | Trùng tên clip `Wave` (up-char VRM ↔ cử chỉ NPC) | 2 nhánh cùng thêm | VRM dùng clip của up-char (ghi đè), chibi dùng clip mới; gộp bảng `NAMES` |
+| 5 | NPC đáp cử chỉ bỏ sót người gần | `break` khi gặp người đầu tiên > 8 m (danh sách xếp theo khoảng cách cũ) | `continue` |
+
+Lỗi của kịch bản thử (không phải game): đoạn dẫn chuyện chương 1 tự bật làm nhân vật đứng yên (thêm gỡ thoại + đi lại), bãi tập greybox dựng cạnh biển (dựng cạnh trường), nút ⏭ Tới bến là nút riêng.
+
+### Toàn bộ full-playtest trên bản ghép (máy tính): 29/36
+Đỏ còn lại **không do ghép** — chạy đối chứng trên nhánh không có traverse cũng đỏ y hệt (đã có trong HANDOFF): `academy` (lên cầu thang tầng 1), `class` (vào lớp Học viện), `destiny` (kẹt ở điểm 7–10/33 thung lũng), `lighthouse` (máy tính: cầu thang xoắn). Cần một phiên riêng xử lý.
+
+Ảnh: `docs/shots/move-qa/{desk,port,land}-{doc-dinh,xe-len-doc,xe-vao-cua,boi-len-bo,treo-go,cu-chi-nhay,dung-tren-pha}.jpg`.
+
+### Ghi chú
+- Máy ảo SwiftShader ~1–8 khung/s: các ca đo theo quãng đường/độ cao, không theo thời gian thật.
+- Bờ kè đứng (hồ cạnh trường): trước traverse không bơi lên được; nay traverse tự trèo bến ≤ 2,4 m.

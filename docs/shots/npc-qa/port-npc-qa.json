@@ -2,12 +2,12 @@
  {
   "id": "group-talk",
   "ok": true,
-  "note": "3 bạn nói chuyện, cử chỉ thấy trong 8 s: Idle,Head_Yes,Wave,Talk,Laugh"
+  "note": "3 bạn nói chuyện, cử chỉ thấy trong 8 s: Idle,Talk,Head_Yes,Wave"
  },
  {
   "id": "chase",
   "ok": true,
-  "note": "3 bạn chạy (Running_A,Running_A,Running_A), quãng 4 s (máy ảo ~1–5 FPS): 5.0, 3.9, 4.0 m {\"d\":7.3,\"h\":12,\"vis\":true}"
+  "note": "3 bạn chạy (Running_A,Running_A,Running_A), quãng 4 s (máy ảo ~1–5 FPS): 4.6, 4.1, 4.6 m {\"d\":7.3,\"h\":12,\"vis\":true}"
  },
  {
   "id": "lunch",
@@ -16,13 +16,13 @@
  },
  {
   "id": "wave-back",
-  "ok": false,
-  "note": "không thấy NPC thị trấn đứng yên gần"
+  "ok": true,
+  "note": "người chơi vẫy → 1 NPC trong 8 m, clip: Idle,Wave"
  },
  {
   "id": "pair-talk",
   "ok": true,
-  "note": "cặp đứng nói chuyện: {\"seen\":{\"Idle\":177,\"Walking_A\":10,\"Talk\":8,\"Laugh\":3,\"Head_Yes\":4,\"Head_No\":1},\"diag\":{\"pairs\":203,\"still\":17,\"n\":20,\"min\":0.21,\"h\":9.1}}"
+  "note": "cặp đứng nói chuyện: {\"seen\":{\"Idle\":43,\"Walking_A\":5,\"Head_No\":2},\"diag\":{\"pairs\":50,\"still\":14,\"n\":20,\"min\":0.39,\"h\":9.1}}"
  },
  {
   "id": "teacher-clip",

@@ -63,7 +63,8 @@ if (!npc) check('wave-back', false, 'không thấy NPC thị trấn đứng yên
 else {
   await tp(npc[0] + 3.4, npc[1] + 1.6); await T(2500);
   const r = await ev(async () => { const c = __island, P = c.player.pos, near = c.townPeople.filter(e => e.a && Math.hypot(e.px - P.x, e.pz - P.z) < 8 && !e.seat);
-    if (c.emotes && c.emotes.play) c.emotes.play('wave'); else c.player.emote('wave');   // vòng cử chỉ 😊 (emotes.js) nếu có const seen = new Set(); for (let i = 0; i < 12; i++) { await new Promise(r => setTimeout(r, 200)); for (const e of near) { const n = e.hero.anim.current && e.hero.anim.current.getClip().name; if (n) seen.add(n); } }
+    if (c.emotes && c.emotes.play) c.emotes.play('wave'); else c.player.emote('wave');   // vòng cử chỉ 😊 (emotes.js) nếu có
+    const seen = new Set(); for (let i = 0; i < 12; i++) { await new Promise(r => setTimeout(r, 200)); for (const e of near) { const n = e.hero.anim.current && e.hero.anim.current.getClip().name; if (n) seen.add(n); } }
     return { n: near.length, seen: [...seen] }; });
   await look(npc[0], npc[1], 5); await T(300); await shot('vay-lai');
   check('wave-back', r.n > 0 && r.seen.includes('Wave'), `người chơi vẫy → ${r.n} NPC trong 8 m, clip: ${r.seen.join(',')}`);
