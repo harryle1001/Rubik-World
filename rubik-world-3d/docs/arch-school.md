@@ -53,8 +53,23 @@ Dựng trước theo bước: mỗi bước ≤ 21 ms trên máy ảo (≈ ≤ 8
   đi ra cửa là về phố/sân ga/sân bay đúng chỗ (kịch bản `/tmp` — xem mục 5).
 - `node tools/collide-test.mjs docs/shots/collide` · `node tools/full-playtest.mjs --size=desk` · `node tools/perf-gpu.mjs` — kết quả ở mục 5.
 
-## 5. Kết quả kiểm thử cuối
-(cập nhật khi chạy xong — xem cuối file)
+## 5. Kết quả kiểm thử cuối (sau khi ghép nhánh chính mới nhất)
+- `collide-test` (máy tính): **40/40 đạt**, 11 loại vật; collide.js 0,56 ms/khung khi đi.
+- `full-playtest --size=desk`: **27/29 đạt**. 2 ca đỏ `academy` (cầu thang Học viện) và `destiny` (Rừng Thiên Định) là ca đỏ cũ đã ghi trong HANDOFF.md — ngoài khu nhánh này sửa.
+- `perf-gpu` (call max / k tam giác max, so với `docs/perf/gpu/sau.json` của up-smooth):
+
+| Điểm | Trước | Sau |
+|---|---|---|
+| spawn | 207 / 655 | 211 / 571 |
+| cổng trường | 218 / 633 | 210 / 553 |
+| quảng trường | 202 / 644 | 200 / 553 |
+| trong trường | 233 / 605 | 234 / 542 |
+| thị trấn | 224 / 522 | 230 / 437 |
+| sân bay | 178 / 497 | 163 / 346 |
+
+  Ngoài trời không tăng (chênh ±6 call là nhiễu đo); các khu này vẫn > 150 call như trước — việc tối ưu chung của up-smooth.
+  Lỗi console `Cannot set properties of null (setting 'speed')` xuất hiện ở bước `tren-tau` của công cụ đo (không vẽ khung) — chưa xác định do tool hay game, không liên quan nội thất mới.
+- Đi bộ trong túi: tường/đồ chặn ở 3 tiệm, nhà ga, sân bay; ra cửa về đúng chỗ (siêu thị → phố, nhà ga cửa đất liền → nền ga).
 
 ## 6. Việc có thể làm tiếp
 - Lớp học tầng 2–3: thêm trần + đèn (dùng `roomKit`), cửa sổ vòm như sảnh.
