@@ -43,6 +43,10 @@ async function clearUi(page) {   // thoại cốt truyện tự bật (Coach Ru 
   }
 }
 async function toSchool(page) { await page.evaluate(() => { const S = __island.story; if (S && S.jump && !S.state().started) S.jump(1, 0); document.getElementById('bSchool').click(); });   /* chương 1 coi như đã mở (không tự bật đoạn dẫn chuyện) */ await page.waitForTimeout(3500); await clearUi(page); await page.waitForTimeout(2500); await clearUi(page); }   // Coach Ru ở cổng tự bắt chuyện ~3 s sau
+// ảnh chính diện: dừng camera bám người (freeCam) 1 nhịp, đặt camera trước mặt nhân vật 3,2 m, chụp rồi trả lại
+async function frontShot(page, n) { await page.evaluate(() => { const c = __island, p = c.player, cam = c.camera; c.freeCam = true; const fx = Math.sin(p.rot), fz = Math.cos(p.rot);
+  cam.position.set(p.pos.x + fx * 3.2 + fz * 0.8, p.pos.y + 1.5, p.pos.z + fz * 3.2 - fx * 0.8); cam.lookAt(p.pos.x, p.pos.y + 0.85, p.pos.z); });
+  await page.waitForTimeout(500); await shot(page, n); await page.evaluate(() => { __island.freeCam = false; }); }
 const shot = (page, n) => page.screenshot({ path: `${OUT}/game-${n}${DESK ? "-desk" : ""}.png` });
 const front = page => page.evaluate(() => { const p = __island.player; p.cam.yaw = p.rot + Math.PI; p.cam.pitch = 0.22; p.cam.dist = 4.2; p.snapCamera && p.snapCamera(); });   // camera trước mặt nhân vật
 const page = await boot(DESK ? { viewport: { width: 1280, height: 800 } } : MOB, 'A');
@@ -60,12 +64,12 @@ const wheel = await page.evaluate(() => { const w = document.getElementById('emo
 ok('vòng 21 ô, nằm trọn màn hình, ô ≥ 40 px', wheel && wheel.n === 21 && wheel.inside && wheel.minD >= 40, JSON.stringify(wheel));
 await shot(page, 'wheel');
 // 2) chạm "Vẫy tay" trong vòng
-await page.click('#emoWheel button[data-e="wave"]'); await front(page); await page.waitForTimeout(900);
+await page.click('#emoWheel button[data-e="wave"]'); await page.waitForTimeout(900);
 const w1 = await page.evaluate(() => ({ cur: __island.emotes.current && __island.emotes.current.id, clip: __island.player.hero.anim.current && __island.player.hero.anim.current.getClip().name, wheel: !!document.getElementById('emoWheel') }));
-ok('chạm 👋 → vẫy tay, vòng đóng', w1.cur === 'wave' && /wave|Interact/i.test(w1.clip) && !w1.wheel, JSON.stringify(w1)); await shot(page, 'wave');
+ok('chạm 👋 → vẫy tay, vòng đóng', w1.cur === 'wave' && /wave|Interact/i.test(w1.clip) && !w1.wheel, JSON.stringify(w1)); await frontShot(page, 'wave');
 // 3) chụp các cử chỉ trong game
 for (const [id, t] of [['dance2', 1200], ['clap', 900], ['selfie', 1400], ['think', 1300], ['wand', 450], ['sad', 1200], ['lay', 1500]]) {
-  await page.evaluate(id => __island.emotes.play(id), id); await front(page); await page.waitForTimeout(t + 1800); await shot(page, id);   // máy ảo: thời gian game chạy chậm hơn đồng hồ thật → chờ camera dịch tới
+  await page.evaluate(id => __island.emotes.play(id), id); await front(page); await page.waitForTimeout(t + 1200); await frontShot(page, id);   // máy ảo: thời gian game chạy chậm hơn đồng hồ thật → chờ camera dịch tới
 }
 // 4) đang nhảy (giữ) → đi thì dừng ngay
 await page.evaluate(() => __island.emotes.play('dance1')); await page.waitForTimeout(1500);
@@ -85,7 +89,7 @@ const bench = await page.evaluate(() => { const c = __island, p = c.player.pos; 
 if (bench) {
   await page.evaluate(b => { const p = __island.player; p.teleport(b.x + 1.4, b.z + 0.3, b.y + 0.2); }, bench); await page.waitForTimeout(1200);
   const s = await page.evaluate(() => { const r = __island.emotes.play('sitChair'); const p = __island.player; return { r, cur: __island.emotes.current && __island.emotes.current.id, off: p.emoOff.toArray().map(v => +v.toFixed(2)) }; });
-  await page.waitForTimeout(1300); await front(page); await page.waitForTimeout(400); await shot(page, 'sit-chair');
+  await page.waitForTimeout(1800); await frontShot(page, 'sit-chair');
   ok('ngồi ghế/băng gần nhất (' + bench.n + ')', s.r && s.cur === 'sitChair', JSON.stringify(s));
   await page.evaluate(() => { __island.player.input.z = -1; }); await page.waitForTimeout(500); await page.evaluate(() => { __island.player.input.z = 0; });
   const s2 = await page.evaluate(() => [__island.emotes.current, __island.player.emoOff.length()]); ok('đi → đứng dậy, bỏ lệch ngồi', !s2[0] && s2[1] === 0, JSON.stringify(s2));
@@ -100,7 +104,7 @@ await toSchool(page);
 await page.evaluate(() => { window.__idle = []; const iv = setInterval(() => { const c = __island.emotes.current; if (c && !window.__idle.includes(c.id)) window.__idle.push(c.id); }, 150); setTimeout(() => clearInterval(iv), 20000); });
 await page.waitForFunction(() => window.__idle.length > 0, null, { timeout: 45000 }).catch(() => {});   // 8 s thời gian GAME (máy ảo ~⅓ tốc độ thật)
 const idl = await page.evaluate(() => window.__idle); ok('đứng yên 8 s → tự đổi tư thế', idl.some(i => /stretch|hair|look|shift/.test(i)), idl.join(','));
-await front(page); await page.waitForTimeout(300); await shot(page, 'idle');
+await frontShot(page, 'idle');
 // 9) online: người B thấy A vẫy tay
 const pageB = await boot(MOB, 'B');
 await page.waitForFunction(() => __island.net && __island.net.connected && __island.net.others.size > 0, null, { timeout: 60000 }).catch(() => {});
