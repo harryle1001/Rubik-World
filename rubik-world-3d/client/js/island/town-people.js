@@ -64,7 +64,7 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
   const CHAT = [['talk', 0.4, '💬'], ['nod', 0.25, '👍'], ['laugh', 0.2, '😄'], ['no', 0.15, '🤔']];
   const pickChat = () => { let r = Math.random(); for (const c of CHAT) if ((r -= c[1]) <= 0) return c; return CHAT[0]; };
   // người chơi làm cử chỉ → NPC trong 8 m (tối đa 5 người gần nhất) đáp lại sau 0,2–1,2 s (lần lượt, không đồng loạt)
-  const REPLY = { wave: ['wave', '👋'], cheer: ['wave', '👋'], hello: ['wave', '👋'], hi: ['wave', '👋'], nod: ['nod', '👍'], bow: ['nod', '🙇'], laugh: ['laugh', '😄'], clap: ['laugh', '👏'], dance: ['laugh', '🎶'], heart: ['wave', '💖'], no: ['no', '🤔'], talk: ['nod', '💬'] };
+  const REPLY = { wave: ['wave', '👋'], cheer: ['wave', '👋'], hello: ['wave', '👋'], hi: ['wave', '👋'], nod: ['nod', '👍'], bow: ['nod', '🙇'], laugh: ['laugh', '😄'], clap: ['laugh', '👏'], dance: ['laugh', '🎶'], heart: ['wave', '💖'], no: ['no', '🤔'], talk: ['nod', '💬'], thumb: ['nod', '👍'], joy: ['laugh', '😄'], celebrate: ['laugh', '🎉'], dance1: ['laugh', '🎶'], dance2: ['laugh', '🎶'], dance3: ['laugh', '🎶'], yes: ['nod', '🙆'], point: ['nod', '👀'], selfie: ['wave', '📸'] };   // + id vòng cử chỉ (emotes.js)
   let peSeen = 0;
   let talkT = 0, perfMs = 0, perfN = 0; ctx.perfPeople = () => perfN ? perfMs / perfN : 0;
   // Bảng tên: 1 sprite dùng chung, vẽ lại khi đổi người
