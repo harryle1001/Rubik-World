@@ -317,8 +317,9 @@ await run('shop', 'Cặp sách 🎒 → 🛒 Cửa hàng → mua 1 món bằng v
 await run('bike', 'Xe đạp 🚲: lên, đạp 4 s, xuống', async row => {
   await goNear(L.school[0], L.school[1]); await tap('#bBike'); await T(1500);
   if (!(await ev(() => __island.vehicles.riding === 'bike'))) throw new Error('không lên được xe');
+  await clearUi(10); for (let i = 0; i < 20 && (await ev(() => ((__island.vehicles.bikeState || {}).mA ?? 1) < 1)); i++) await T(250);   // thoại tự bật + hoạt ảnh trèo lên xe xong mới đo
   const p0 = await P(), s0 = await ev(() => __pt.sim); await forward(4000); const p1 = await P(), sim = (await ev(() => __pt.sim)) - s0; const m = Math.hypot(p1.x - p0.x, p1.z - p0.z); row.note = `đi ${m.toFixed(1)} m / ${sim.toFixed(1)} s mô phỏng`;
-  await tap('#bBike'); await T(1200); if (await ev(() => !!__island.player.vehicle)) throw new Error('không xuống được xe'); if (m < 2 * sim) throw new Error('xe không chạy');
+  await tap('#bBike'); for (let i = 0; i < 16 && (await ev(() => !!__island.player.vehicle)); i++) await T(250); if (await ev(() => !!__island.player.vehicle)) throw new Error('không xuống được xe'); if (m < 2 * sim) throw new Error('xe không chạy');   // xuống xe có hoạt ảnh ~0,36 s
 });
 await run('balloon', 'Khinh khí cầu: lên, bay cao, bay tới, hạ, rời', async row => {
   await ensureOwn(['ride-balloon']);
