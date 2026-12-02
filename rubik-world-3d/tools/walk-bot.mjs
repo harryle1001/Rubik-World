@@ -87,9 +87,17 @@ for (const [x, z] of (QUICK ? pts.filter((_, i) => i % 3 === 0) : pts)) {
       if (blk) { const src = C.srcAt(xx + 0.5, zz + 0.5); if (src.length && src.every(q => DYN.test((q[0] || '') + '/' + (q[1] || '')))) blk = false; }
       if (!blk && c.grid) { const q = c.grid.near(xx + 0.5, zz + 0.5); for (const o of q.cols) if (Math.hypot(o.x - xx - 0.5, o.z - zz - 0.5) < o.r + 0.2) { blk = true; break; }
         if (!blk) for (const b of q.boxes) if (xx + 0.5 > b.x0 && xx + 0.5 < b.x1 && zz + 0.5 > b.z0 && zz + 0.5 < b.z1 && (b.top == null || b.top > s + 0.6) && (b.y0 == null || b.y0 < s + 1.4)) { blk = true; break; } }
-      if (blk) G.blk[i] = 1; G.seen[i] = 1;
+      if (blk) (G.cand = G.cand || []).push(i); G.seen[i] = 1;
     }
   }, [x, z]);
+  // lấy mẫu lần 2 sau 1,2 s: vật đang chạy (tàu, thuyền, thú) đã rời chỗ → collide.js gỡ; chỉ giữ ô chặn ở CẢ 2 lần
+  await page.waitForTimeout(1200);
+  await B(async () => { const c = __island, C = c.collide, G = __wb, CS = C.CS; for (let it = 0; it < 30; it++) { C.scan(); C.plan(); C.work(250); const s = C.stats(); if (!s.want && !s.queued) break; await new Promise(r => setTimeout(r, 30)); }
+    for (const i of G.cand || []) { const xx = G.X0 + i % G.W, zz = G.Z0 + ((i / G.W) | 0), s = G.s[i]; let n = 0;
+      for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) if (C.blocked(xx + (a + 0.5) * CS, zz + (b + 0.5) * CS, s, s)) n++;
+      let blk = n >= 3; if (!blk && c.grid) { const q = c.grid.near(xx + 0.5, zz + 0.5); blk = q.cols.some(o => Math.hypot(o.x - xx - 0.5, o.z - zz - 0.5) < o.r + 0.2) || q.boxes.some(b => xx + 0.5 > b.x0 && xx + 0.5 < b.x1 && zz + 0.5 > b.z0 && zz + 0.5 < b.z1 && (b.top == null || b.top > s + 0.6) && (b.y0 == null || b.y0 < s + 1.4)); }
+      if (blk) G.blk[i] = 1; }
+    G.cand = []; });
   if (++k % 25 === 0) console.log(`  quét ${k}/${pts.length} · ${((Date.now() - t0) / 1000) | 0}s`);
 }
 
