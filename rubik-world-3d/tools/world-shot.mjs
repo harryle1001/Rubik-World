@@ -26,7 +26,7 @@ await page.evaluate(H => {
 }, HOUR);
 const rows = [];
 for (const v of views) {
-  await page.evaluate(v => { const c = __island; for (let i = 0; i < 6; i++) { const b = document.querySelector('[data-s]'); if (!b) break; b.click(); } c.player.vehicle = null; c.player.teleport(v.look[0], v.look[2]); window.__cam = v;
+  await page.evaluate(v => { const c = __island; for (let i = 0; i < 6; i++) { const b = document.querySelector('[data-s]'); if (!b) break; b.click(); } c.player.vehicle = null; c.player.teleport(v.look[0], v.look[2]); if (v.rel) { const h = Math.max(c.terrain.heightAt(v.look[0], v.look[2]), 0.4), hc = Math.max(c.terrain.heightAt(v.cam[0], v.cam[2]), h); v = { ...v, cam: [v.cam[0], v.cam[1] + hc, v.cam[2]], look: [v.look[0], v.look[1] + h, v.look[2]] }; } window.__cam = v;
     const p = c.player, dx = v.cam[0] - v.look[0], dz = v.cam[2] - v.look[2]; p.cam.yaw = Math.atan2(dx, dz); }, v);
   await page.waitForTimeout(+(arg('wait') || 6000));
   const ri = await page.evaluate(() => window.__ri);
