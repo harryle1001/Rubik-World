@@ -171,7 +171,7 @@ export function createDive(ctx) {
   // ---------- Vật lý bơi/lặn: player.js gọi thay cho trọng lực. Trả về true nếu đang bơi ----------
   S.step = (dt, g) => {
     const p = pl.pos, V = pl.vehicle;
-    if (V || pl.frozen && !S.swimming) { S.swimming = S.diving = false; return false; }
+    if (V || pl.frozen && !S.swimming || (ctx.traverse && ctx.traverse.act)) { S.swimming = S.diving = false; return false; }   // đang leo mép/thang (traverse/): không bơi
     const sy = surf(p.x, p.z), depth = sy - g; S.depth = Math.max(0, sy - p.y);
     if (!S.swimming) {
       if (depth < SWIM_IN || p.y > sy - 0.15) return false;

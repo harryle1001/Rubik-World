@@ -280,3 +280,12 @@ Hoạt ảnh biểu cảm nhân vật anime (client/js/island/vrm/vrm-emotes.js:
   tự soạn khung hình bằng code trên xương chuẩn hoá VRM — KHÔNG dùng tài nguyên ngoài (0 byte tải thêm), thuộc dự án.
   Ngồi ghế (Sit_Chair) dựng từ KayKit Adventurers (CC0, đã ghi ở trên). Quaternius Universal Animation Library (CC0,
   https://quaternius.itch.io/universal-animation-library) chưa tải được trong môi trường build tự động — có thể thêm sau qua vrm-anim.js.
+
+models/kit/pk_*.glb (thuyền buồm nhỏ/vừa/lớn, xác tàu, thuyền chèo, cột buồm, chai lớn, mái chèo, bến gỗ, mái lều, khung chòi, cờ hiệu) — nâng cấp kiến trúc biển (arch-coast, 12/2026)
+  Kenney – Pirate Kit 2.1, CC0 1.0 — https://opengameart.org/content/pirate-kit (License.txt trong gói: "Creative Commons Zero, CC0")
+  Bản GLB gốc + Textures/colormap.png → tools/kit/process.mjs (gộp mesh, texture 128 px nhúng, nén Meshopt). Chỉ lấy model tàu buôn/đồ hàng hải, không dùng cờ đầu lâu.
+tex/ground-detail.jpg  "Leafy Grass" — Poly Haven (Rob Tuytel), CC0 1.0 — https://polyhaven.com/a/leafy_grass (bản diffuse 1k → 512 px, đen trắng, tăng tương phản; vân đất nhìn gần trong js/island/paint/meadow.js)
+Thảm cỏ & hoa dại (js/island/paint/meadow.js): tranh 8 ô cỏ/hoa vẽ bằng canvas 2D trong code — không dùng ảnh ngoài.
+== Giáng sinh (js/island/paint/noel.js) ==
+assets/noel/pack.wasm, pack.json, Textures/colormap.png — "Holiday Kit" 2.0 của Kenney (www.kenney.nl), giấy phép CC0 1.0. 24 model: cây thông, quà, người tuyết, tuần lộc, xe trượt, kẹo gậy, lính gỗ, vòng nguyệt quế, tàu hoả đồ chơi, bánh gừng, đèn lồng.
+Cây thông lớn, ngôi sao, bóng đèn nháy, đường ray: tự vẽ bằng code. Nhạc chuông "Jingle Bells" (J. Pierpont, 1857 — phạm vi công cộng), tổng hợp bằng Web Audio.

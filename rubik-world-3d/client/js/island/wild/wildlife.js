@@ -460,7 +460,7 @@ export function createWildlife(ctx) {
     env.p = p; env.night = st.night; env.day = st.day || 0; env.time += dt; env.rain = wt === 'rain' || wt === 'storm'; env.rainSoon = env.rain || wt === 'cloudy';
     W.season = ((env.day % 4) + 4) % 4;
     env.hide = hides.find(h => Math.hypot(h.x - p.x, h.z - p.z) < h.r) || null;
-    const spd = ctx.player.speed || 0; env.shyK = env.hide ? 0.25 : spd > 7 ? 1.35 : spd < 3 ? 0.7 : 1;   // nấp trong chòi / đi rón rén thì thú ít sợ; chạy thì thú sợ từ xa
+    const spd = ctx.player.speed || 0; env.shyK = env.hide ? 0.25 : ctx.player.crouch ? 0.38 : spd > 7 ? 1.35 : spd < 3 ? 0.7 : 1;   // nấp trong chòi / đi rón rén (C, traverse/crouch.js: 1/φ²) thì thú ít sợ; chạy thì thú sợ từ xa
     if (ctx.player.frozen && ctx.mapOpen) return;
     if ((scanT -= dt) < 0) { scanT = 0.4; scan(p, env.night, env.rain); for (const G of groups) if (G.on && (G.S.beh || []).includes('climb')) findTree(G); }
     nests(env);
