@@ -28,6 +28,11 @@ namespace PhaoHam
             nm.AddNetworkPrefab(prefabTranDau);
             nm.NetworkConfig.ConnectionApproval = true;
             nm.ConnectionApprovalCallback = Duyet;
+            // Nhịp mạng (phiên 2): vật lý 50 Hz cố định ở MỌI máy — dự đoán phía khách phải chạy đúng bước như máy chủ.
+            // Tick NGO giữ 30 Hz (máu, trạng thái…); vị trí tàu tự gửi 25 gói/s không reliable (ShipNet.DiChuyen.cs),
+            // nhập liệu khách gửi 25 gói/s + gửi ngay khi đổi số máy/bắn/đạn → nhẹ cho 4G điện thoại (~1,5 KB/s/tàu).
+            Time.fixedDeltaTime = 0.02f;
+            nm.NetworkConfig.TickRate = 30;
             nm.OnServerStarted += () =>
             {
                 Debug.Log("[PH] SERVER chạy");
@@ -56,6 +61,9 @@ namespace PhaoHam
         }
 
         UnityTransport Utp => (UnityTransport)nm.NetworkConfig.NetworkTransport;
+
+        /// <summary>Ping tới máy chủ (ms) — 0 nếu là chủ phòng / chưa kết nối. Giao diện có thể hiện ra.</summary>
+        public int PingMs => nm != null && nm.IsConnectedClient && !nm.IsServer ? (int)Utp.GetCurrentRtt(NetworkManager.ServerClientId) : 0;
 
         public bool ChoiVoiMay(ThongTinNguoiChoi t)
         {
