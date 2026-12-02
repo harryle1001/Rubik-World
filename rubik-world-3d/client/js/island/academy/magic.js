@@ -227,7 +227,7 @@ export function createMagic(ctx) {
     if (ctx.premium && !ctx.premium.allow('magic')) return;
     if (cds[s.id] > 0) { ctx.toast(`⏳ ${s.icon} <b>${s.name}</b> đang hồi phép: ${cds[s.id].toFixed(1)} giây`, 1600); return; }
     if (st.mana < costOf(s)) { ctx.toast('🔋 Hết năng lượng phép! Bấm <b>📚 +34</b> và trả lời đúng 1 câu để nạp.', 3500); return; }
-    cds[s.id] = cdOf(s); player.emote && player.emote('interact');
+    cds[s.id] = cdOf(s); player.emote && player.emote('cast');   // VRM: vung đũa (vrm-emotes.js) · chibi: interact
     const aim = aimAt().clone(); fw.set(aim.x - player.pos.x, 0, aim.z - player.pos.z); if (fw.lengthSq() < 1e-4) ctx.camera.getWorldDirection(fw).setY(0); fw.normalize();
     player.setRot && player.setRot(Math.atan2(fw.x, fw.z));
     // mục tiêu gần nhất của phép này, trước mặt (±60°), trong tầm 13 m
