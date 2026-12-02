@@ -54,6 +54,15 @@ const DEF = {
   rubikY:      ['#f0c232', 'Rubik vàng'],
   rubikO:      ['#ef8530', 'Rubik cam'],
   rubikW:      ['#f3efe6', 'Rubik trắng'],
+  // ĐẤT NỀN / VÙNG (world-standard.md §1.2 — terrain.js, chuyển tiếp mềm giữa các vùng: cỏ → cát → đá, đồng bằng → rừng)
+  sand:        ['#f3d6a8', 'bãi cát khô'],
+  sandWet:     ['#e8c391', 'cát ướt mép nước'],
+  soil:        ['#a9845c', 'đất lối mòn, đất rừng'],
+  rock:        ['#b3aa9b', 'đá núi, vách đá'],
+  rockSea:     ['#8d8790', 'đá biển xám tím (hải đăng, mỏm đá)'],
+  meadow:      ['#a7c172', 'đồng cỏ khô / chuyển tiếp cỏ → cát'],
+  forest:      ['#4d8659', 'nền rừng mát (dưới tán)'],
+  path:        ['#cdb894', 'lối đi đất nện / sỏi (mạng lối đi chung)'],
   // KHÁC
   plaster:     ['#f3ead6', 'trần, mặt trong hiên'],
   ink:         ['#3d2b3f', 'chữ, viền outline (CFG.outline.color)'],
