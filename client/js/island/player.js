@@ -118,13 +118,21 @@ export function createPlayer(ctx) {
     const mag = self.frozen ? 0 : Math.min(1, Math.hypot(ix, iz)), n = Math.hypot(ix, iz) || 1; self.mag = mag;   // độ ga (vehicles.js: thả ga thì ngừng đạp)
     const running = input.run || keys.has('ShiftLeft') || keys.has('ShiftRight') || (input.x * input.x + input.z * input.z > 0.9);
     const D = ctx.dive, swim = !V && D && D.swimming;   // bơi/lặn (dive.js)
-    const sp = (V ? V.speed : swim ? D.speed : running ? P.run : P.walk) * mag;
+    const sp = (V ? V.speed * (V.skill || 1) : swim ? D.speed : running ? P.run : P.walk) * mag;
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), mx = (Math.cos(cam.yaw) * ix - fx * iz) / n, mz = (-Math.sin(cam.yaw) * ix - fz * iz) / n;
     // quán tính mềm: tăng tốc ≈ φ⁴/s, hãm ≈ φ⁵/s, trên không φ²/s
     const GL = !V && self.glide && self.glide.on ? self.glide : null;   // đang lượn: glider.js lo vận tốc ngang, hướng và tốc độ rơi
     if (GL) { rot = GL.steer(dt, self.frozen ? 0 : clamp(ix, -1, 1), self.frozen ? 0 : clamp(iz, -1, 1), rot, vel, cam); rotSt.v = 0; self.speed = Math.hypot(vel.x, vel.z); } else {
+    if (V && V.bike) {   // 🚲 xe đạp (vehicles.js): vận tốc luôn theo hướng đầu xe (không trượt ngang) · thả ga = lăn theo quán tính · phanh · dốc đẩy (V.push m/s²)
+      const hx = Math.sin(rot), hz = Math.cos(rot), cd = mag > 0.05 ? (mx * hx + mz * hz) / Math.hypot(mx, mz) : 1;
+      V.back = mag > 0.05 && cd < -0.5 && self.speed > 0.6;   // kéo ngược hướng đang chạy = bóp phanh
+      const brake = V.brake || V.back, tgt = brake ? 0 : sp * Math.max(0.25, (1 + cd) / 2), k = ease(brake ? V.brakeK : mag > 0.05 ? V.accel : V.coast, dt);
+      const fwd = Math.max(0, vel.x * hx + vel.z * hz) + (grounded && !brake ? V.push * dt : 0), s = Math.min(V.vmax, Math.max(0, fwd + (tgt - fwd) * (mag > 0.05 || brake ? k : 0) - (mag > 0.05 || brake ? 0 : fwd * k)));
+      vel.x = hx * s; vel.z = hz * s; self.speed = s;
+    } else {
     const k = ease(V ? V.accel : !grounded ? AIR : mag > 0.05 ? ACC : DEC, dt);
     vel.x += (mx * sp - vel.x) * k; vel.z += (mz * sp - vel.z) * k; self.speed = Math.hypot(vel.x, vel.z);
+    }
     // xoay người: lò xo giảm chấn có giới hạn tốc độ quay → đổi hướng gấp vẫn mượt, không giật
     if (mag > 0.05) { const wa = Math.atan2(mx, mz); if (V) { const d = wrapAngle(wa - rot) * Math.min(1, dt * V.turn); rot += d; rotSt.v = d / dt; } else rot = dampAngle(rot, wa, rotSt, T.fast, dt, TURN_MAX); }
     else rotSt.v *= Math.exp(-dt * 12);
@@ -233,7 +241,7 @@ export function createPlayer(ctx) {
     // animation: đứng/đi/chạy/nhảy/tiếp đất chuyển mượt + tiếng bước chân
     if (hero) {
       const m = hero.model;
-      if (V) { if (!animState.oneShot || animState.oneShot.until < performance.now()) hero.anim.play(V.anim, 0.25); m.position.set(0, V.seat || 0, V.seatZ || 0); }
+      if (V) { if (!animState.oneShot || animState.oneShot.until < performance.now()) hero.anim.play(V.anim, 0.25); m.position.set(V.seatX || 0, V.seat || 0, V.seatZ || 0); }
       else { m.position.set(0, dip, 0); drivePlayer(hero, hs, { speed: self.speed, grounded, vy, impact, dt, walk: P.walk, oneShot: animState.oneShot }); }
       const c = Math.cos(rot), s = Math.sin(rot); m.position.x += visOff.x * c - visOff.z * s; m.position.y += visOff.y; m.position.z += visOff.x * s + visOff.z * c;
       m.rotation.set(tilt, 0, lean);
