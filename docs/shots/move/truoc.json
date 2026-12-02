@@ -1,0 +1,165 @@
+{
+ "label": "truoc",
+ "mobile": true,
+ "cpu": 1,
+ "cases": {
+  "walkRunStop": {
+   "frames": 42,
+   "dtMax": 2406,
+   "dtP95": 461,
+   "hitch50": 42,
+   "camAccY_rms": 9.88,
+   "camAccY_p95": 11.96,
+   "camAccH_rms": 32.36,
+   "camAccH_p95": 47.58,
+   "rotVmax": 3.34,
+   "speedMax": 9.5,
+   "speedEnd": 0.11,
+   "animWeightMin": 1,
+   "animSwitches": 4,
+   "animPairs": [
+    "Idle→Walking_A",
+    "Walking_A→Running_A",
+    "Running_A→Walking_A",
+    "Walking_A→Idle"
+   ],
+   "visFloatMax": 0,
+   "visSinkMin": 0,
+   "t90walk": 1.46,
+   "path": 0
+  },
+  "turn180": {
+   "frames": 21,
+   "dtMax": 96,
+   "dtP95": 82,
+   "hitch50": 21,
+   "camAccY_rms": 9.55,
+   "camAccY_p95": 21.69,
+   "camAccH_rms": 51.97,
+   "camAccH_p95": 99.18,
+   "rotVmax": 5.97,
+   "speedMax": 9.49,
+   "speedEnd": 9.49,
+   "animWeightMin": 1,
+   "animSwitches": 4,
+   "animPairs": [
+    "Running_A→Walking_A",
+    "Walking_A→Idle",
+    "Idle→Walking_A",
+    "Walking_A→Running_A"
+   ],
+   "visFloatMax": 0,
+   "visSinkMin": 0,
+   "turnTime": 0.87
+  },
+  "slope": {
+   "frames": 93,
+   "dtMax": 88,
+   "dtP95": 82,
+   "hitch50": 93,
+   "camAccY_rms": 19.91,
+   "camAccY_p95": 33.87,
+   "camAccH_rms": 66.36,
+   "camAccH_p95": 100.2,
+   "rotVmax": 7.02,
+   "speedMax": 9.5,
+   "speedEnd": 9.5,
+   "animWeightMin": 1,
+   "animSwitches": 4,
+   "animPairs": [
+    "Idle→Walking_A",
+    "Walking_A→Running_A",
+    "Running_A→Walking_A"
+   ],
+   "visFloatMax": 0.486,
+   "visSinkMin": 0,
+   "rise": 9.9,
+   "maxStep": 0.52
+  },
+  "stairs": {
+   "frames": 234,
+   "dtMax": 48,
+   "dtP95": 43,
+   "hitch50": 0,
+   "camAccY_rms": 4.63,
+   "camAccY_p95": 11.46,
+   "camAccH_rms": 20.05,
+   "camAccH_p95": 40.77,
+   "rotVmax": 9.15,
+   "speedMax": 4.67,
+   "speedEnd": 0.25,
+   "animWeightMin": 1,
+   "animSwitches": 1,
+   "animPairs": [
+    "Idle→Walking_A"
+   ],
+   "visFloatMax": 0,
+   "visSinkMin": 0,
+   "yEnd": 5,
+   "rise": 3.8
+  },
+  "wallSlide": {
+   "frames": 48,
+   "dtMax": 61,
+   "dtP95": 53,
+   "hitch50": 4,
+   "camAccY_rms": 0,
+   "camAccY_p95": 0,
+   "camAccH_rms": 48.11,
+   "camAccH_p95": 102.69,
+   "rotVmax": 8.27,
+   "speedMax": 8.87,
+   "speedEnd": 8.47,
+   "animWeightMin": 1,
+   "animSwitches": 6,
+   "animPairs": [
+    "Idle→Walking_A",
+    "Walking_A→Running_A",
+    "Running_A→Walking_A"
+   ],
+   "visFloatMax": 0,
+   "visSinkMin": 0,
+   "slideSpeed": 6.68,
+   "expect": 6.72,
+   "zEnd": 0.44
+  },
+  "touch": {
+   "deadZone": {
+    "x": 0.06,
+    "z": -0.08,
+    "sp": 0.53
+   },
+   "half": {
+    "x": 0,
+    "z": -0.5,
+    "sp": 2.73
+   },
+   "full": {
+    "x": 0,
+    "z": -1,
+    "sp": 9.45
+   },
+   "twoFinger": {
+    "x": 0,
+    "z": -1,
+    "sp": 9.41
+   },
+   "afterLift2": {
+    "x": 0,
+    "z": -1,
+    "sp": 9.45
+   },
+   "released": {
+    "x": 0,
+    "z": 0,
+    "sp": 0
+   },
+   "reverseAfterOvershoot": {
+    "x": 0,
+    "z": -1,
+    "sp": 9.1
+   }
+  }
+ },
+ "errors": []
+}

@@ -107,19 +107,44 @@ export function loadAnimated(name, merge = false) {
   });
 }
 
-// Bộ điều khiển animation: play('Idle') tự chuyển mượt (crossfade) từ animation đang chạy
-export function animator(scene, clips, rename = n => n) {
-  const mixer = new THREE.AnimationMixer(scene), actions = {}; let cur = null;
-  for (const c of clips) actions[rename(c.name)] = mixer.clipAction(c);
+// Bộ điều khiển animation dùng chung (KayKit + VRM): play(n) chuyển mượt (crossfade) · blend(list) trộn nhiều clip theo trọng số
+// (blend space đứng/đi/chạy): trọng số đổi tuyến tính trong `fade` giây, luôn chuẩn hoá tổng = 1 → không lộ tư thế nghỉ (T-pose).
+export function animCtl(mixer, actions) {
+  let cur = null, mixing = false; const tg = new Map(), live = [];
   return {
-    mixer, actions,
-    has: n => !!actions[n],
+    get current() { return cur; },
     play(n, fade = 0.2, once = false) {
-      const a = actions[n]; if (!a || a === cur) return a;
+      const a = actions[n]; if (!a || (a === cur && !mixing)) return a;
+      if (mixing) {   // đang trộn → mọi clip khác mờ dần từ trọng số hiện tại (fadeOut nhân với weight) — tổng vẫn = 1
+        mixing = false; for (const b of mixer._actions.slice(0, mixer._nActiveActions)) if (b !== a && b !== cur) b.fadeOut(fade);
+        if (a === cur) { const w = a.getEffectiveWeight(); a.setEffectiveWeight(1)._scheduleFading(fade, w, 1); return a; }
+      }
       a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once; a.enabled = true; a.setEffectiveWeight(1);
       if (cur) a.crossFadeFrom(cur, fade, false); a.play(); cur = a; return a;
     },
-    get current() { return cur; },
+    // list: [[tên, trọng số, timeScale?], …] (tổng trọng số = 1) · gọi mỗi khung hình với dt
+    blend(list, fade, dt) {
+      tg.clear(); let best = null, bw = -1;
+      for (const [n, w, ts] of list) { const a = actions[n]; if (!a) continue; tg.set(a, w); if (ts != null) a.timeScale = ts; if (w > bw) { bw = w; best = a; }
+        if (!a.isScheduled() && w > 0) { a.reset(); a.setLoop(THREE.LoopRepeat, Infinity); a.clampWhenFinished = false; a.setEffectiveWeight(0); a.play(); } }
+      if (!best) return null;
+      live.length = 0; for (const a of mixer._actions.slice(0, mixer._nActiveActions)) live.push(a);
+      const k = dt / Math.max(1e-3, fade); let sum = 0;
+      for (const a of live) { const c = a.getEffectiveWeight(), t = tg.get(a) || 0; a._bw = c < t ? Math.min(t, c + k) : Math.max(t, c - k); sum += a._bw; }
+      for (const a of live) { if (a._bw <= 1e-3 && !tg.get(a)) { a.stop(); continue; } a.setEffectiveWeight(sum > 0 ? a._bw / sum : 0); }
+      mixing = true; cur = best; return best;
+    },
+  };
+}
+export function animator(scene, clips, rename = n => n) {
+  const mixer = new THREE.AnimationMixer(scene), actions = {};
+  for (const c of clips) actions[rename(c.name)] = mixer.clipAction(c);
+  const ctl = animCtl(mixer, actions);
+  return {
+    mixer, actions,
+    has: n => !!actions[n],
+    play: ctl.play, blend: ctl.blend,
+    get current() { return ctl.current; },
     update: dt => mixer.update(dt),
   };
 }
