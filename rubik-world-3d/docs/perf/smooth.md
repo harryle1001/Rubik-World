@@ -67,7 +67,11 @@ GC: không đổi (~1 % thời gian; mảng ma trận đều kiểu double, khô
 8. **Giao diện** — mọi nút: `touch-action: manipulation` (không chờ chạm đúp) + thu nhẹ `scale .94` khi nhấn (thuộc tính `scale` riêng, chạy 60 fps, không đè `transform`, không đổi bố cục).
 9. **Tải đầu** — thú rừng đền/bãi biển nạp sau khi màn che mở (−500 KB tranh băng thông).
 
-## 5. Còn lại / đề xuất
+## 5. Chơi thử toàn bộ (`node tools/full-playtest.mjs --size=port`, sau khi ghép)
+**24/30 đạt** trên điện thoại dọc. Đỏ: `academy`, `destiny`, `lighthouse`, `class` (đã đỏ từ trước — HANDOFF mục 4.1), `avatar` (đỏ cả ở nhánh chính TRƯỚC: chạy riêng `--only=avatar` trên `c46e670` cũng lỗi),
+`house` (dao động: chạy riêng TRƯỚC ❌, SAU ✅). Không có ca nào đỏ mới do thay đổi hiệu năng.
+
+## 6. Còn lại / đề xuất
 - **Vào Học viện bằng dịch chuyển** trên máy rất chậm: khu dựng ~3,5 s CPU 4× — có thể vượt φ³ s giữ màn → 1 khung dài khi màn mở. Muốn triệt để: chia tiếp `buildIsland` lớn nhất (`range()` cửa sổ lâu đài) hoặc dựng sẵn lúc rảnh khi người chơi tới gần bến phà.
 - **Quay camera ngay lúc vào game**: còn tải texture canvas lớn (biển chữ thu nhỏ ½) + vài shader vật nạp sau màn che. Có thể giữ màn che tới khi hàng chờ `smooth` rỗng (đổi: vào chơi chậm hơn ~0,5 s).
 - **Tải đầu 9 s (4G)**: ~400 file JS/glb qua HTTP/1.1 — cần đóng gói JS (bundler) + HTTP/2 trên máy chủ thật; `hero-rogue.glb` 890 KB (14 hoạt ảnh) nằm trên đường tải bắt buộc — nén/lọc khung hoạt ảnh bằng gltf-transform (MIT) sẽ còn ~⅓ (chưa làm: công cụ cần chủ dự án cho phép cài).
