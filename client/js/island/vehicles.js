@@ -8,7 +8,7 @@ import { CFG } from './config.js';
 import { addOutline } from './style.js';
 import { mergeGeos } from './terrain.js';
 import { colorMat, paint, at, tube, mesh, tris, ICON } from './geo.js';
-import { makeBike, BIKES } from './bikes.js';
+import { makeBike, BIKES, STAND_UP } from './bikes.js';
 import { ridePose, rideReset, cadence } from './ride-pose.js';
 import { T, damp, wrapAngle } from './motion.js';
 
@@ -73,7 +73,7 @@ export function createVehicles(ctx) {
   let clock = 0;
   const all = [];
   const register = v => { if (!all.includes(v)) all.push(v); if (!v.group.parent) scene.add(v.group); return v; };
-  const park = (v, x, z, ry) => { v.group.position.set(x, v.type === 'boat' ? waterY(x, z) : sup(x, z), z); v.group.rotation.set(0, ry, 0); return register(v); };
+  const park = (v, x, z, ry) => { v.group.position.set(x, v.type === 'boat' ? waterY(x, z) : sup(x, z), z); v.group.rotation.set(0, ry, v.tilt || 0); if (v.stand) v.stand.rotation.x = 0; return register(v); };   // xe đạp đỗ: dựng chân chống, hơi nghiêng trái
   const BOAT_MODE = { speed: 5.2, boost: 1.4, turn: 1.8, accel: 0.9, water: true, anim: 'sit', seat: -0.05, seatZ: -0.35, camAdd: 2.5, waterY: (x, z) => waterY(x, z) };
   const BALLOON_MODE = { speed: 6.5, turn: 1.2, accel: 0.6, fly: true, climb: 4, lift: 0, maxAlt: 75, anim: 'idle', seat: 0.12, seatZ: 0, camAdd: 9 };
   const boat = c => Object.assign(makeBoat(c), { mode: BOAT_MODE });
@@ -113,16 +113,16 @@ export function createVehicles(ctx) {
     const t = cur && cur.type, fly = cur && cur.mode.fly;
     ui('bBike').textContent = t === 'bike' ? '🚶' : '🚲'; ui('bBalloon').innerHTML = t === 'balloon' ? '🚶' : ICON.balloon;
     dimUI(); ui('bBell').hidden = ui('bStyle').hidden = t !== 'bike'; ui('bUp').hidden = ui('bDown').hidden = !fly;
-    ui('bJump').hidden = !!t; ui('bRun').hidden = !!t && !cur.mode.boost; ui('bRun').textContent = t ? 'Nhanh' : 'Chạy';
+    ui('bJump').hidden = !!t; ui('bBrake').hidden = t !== 'bike'; ui('bRun').hidden = !!t && !cur.mode.boost; ui('bRun').textContent = t ? 'Nhanh' : 'Chạy';
   }
   const say = (v, txt, ms = 3500) => ctx.toast(txt, ms);
   function mount(v) {
     if (cur || pl.frozen) return;
-    cur = v; lastRot = null; lastSp = 0; cad = steer = vy = 0; update.py = undefined; lean = roll = pitch = 0; leanSt.v = rollSt.v = pitchSt.v = 0; const g = v.group, x = g.position.x, z = g.position.z, r = g.rotation.y;
+    cur = v; lastRot = null; lastSp = 0; cad = steer = vy = 0; update.py = update.px = undefined; mA = v.type === 'bike' ? 0 : 1; mDir = 1; grade = stand = bumpT = bounce = downW = 0; gradeSt.v = standSt.v = downSt.v = 0; lean = roll = pitch = 0; leanSt.v = rollSt.v = pitchSt.v = 0; const g = v.group, x = g.position.x, z = g.position.z, r = g.rotation.y;
     if (v.type === 'boat') pl.teleport(x, z, waterY(x, z));
     else pl.teleport(x, z, v.mode.fly ? Math.max(g.position.y, supB(x, z, g.position.y)) : supB(x, z, g.position.y));   // trên mái: không tụt vào nhà
-    if (g.parent) g.parent.remove(g); g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.visible = true; pl.root.add(g);
-    pl.vehicle = Object.assign({}, v.mode); pl.setRot(r); lift = 0; takeoff = v.takeoff || 0;
+    if (g.parent) g.parent.remove(g); g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.visible = true; pl.root.add(g); pl.root.rotation.order = 'YXZ';   // YXZ: chúc/ngóc (x) và nghiêng (z) theo trục của xe, không theo trục thế giới
+    pl.vehicle = Object.assign({}, v.mode, v.type === 'bike' ? { anim: 'idle', seatX: 0.62, seat: 0, seatZ: 0 } : null); pl.setRot(r);   // xe đạp: khung đầu đứng cạnh xe (update dựng hoạt ảnh trèo lên) lift = 0; takeoff = v.takeoff || 0;
     v.onMount && v.onMount();
     if (v.type === 'balloon') { ctx.sfx('burner'); say(v, `${ICON.balloon} Bay lên ngắm toàn cảnh! <b>Space/⬆</b> lên · <b>C/⬇</b> xuống · chạm đất bấm <b>E</b> để rời`, 4500); }
     else if (v.type === 'bike') { ctx.sfx('bell'); myStyle = v.style; try { localStorage.setItem('island.bike', myStyle); } catch (e) {} say(v, `🚲 <b>${v.info.name}</b> (${v.info.from})<br>${v.info.fact}<br><small><b>Shift</b> nhanh · <b>V</b> đổi xe · <b>R</b> chuông · <b>E</b> xuống</small>`, 5500); }
@@ -130,14 +130,20 @@ export function createVehicles(ctx) {
     else if (v.hello) say(v, v.hello, 5500);
     setUI();
   }
-  function dismount(land) {
+  function dismount(land, now) {
     if (!cur) return; const v = cur, g = v.group;
+    if (v.type === 'bike' && !now) { if (mDir >= 0) { mDir = -1; mA = Math.min(mA, 1); } return; }   // xe đạp: bước xuống có hoạt ảnh (update gọi lại với now)
     if (v.mode.fly && !(pl.grounded && sup(pl.pos.x, pl.pos.z, pl.pos.y) > W)) { ctx.toast('Hạ xuống chạm đất rồi mới xuống nhé (C/⬇)', 2200); return; }
     cur = null; pl.root.remove(g); pl.root.rotation.z = pl.root.rotation.x = 0; pl.vehicle = null; rideReset(pl.hero);
     const r = pl.rot, p = pl.pos;
     g.rotation.set(0, r, 0); scene.add(g);
     if (v.type === 'boat') { g.position.set(p.x, waterY(p.x, p.z), p.z); pl.teleport(land[0], land[1], sup(land[0], land[1], 9)); ctx.sfx('splash'); }
-    else if (v.type === 'bike') g.position.set(p.x + Math.cos(r) * 0.9, supB(p.x, p.z, p.y), p.z - Math.sin(r) * 0.9);
+    else if (v.type === 'bike') {   // xe đứng tại chỗ, dựng chân chống; người bước sang trái (+x của xe) nếu chỗ đó trống
+      g.position.set(p.x, supB(p.x, p.z, p.y), p.z); g.rotation.z = v.tilt || 0; if (v.stand) v.stand.rotation.x = 0; pl.root.rotation.order = 'XYZ';
+      const sx = p.x + Math.cos(r) * 0.7, sz = p.z - Math.sin(r) * 0.7, sy = supB(sx, sz, p.y);
+      if (Math.abs(sy - p.y) < 0.6 && sy > W && !(ctx.collide && ctx.collide.blocked && ctx.collide.blocked(sx, sz, sy + 0.1))) pl.teleport(sx, sz, sy);
+      if (pl.vel) pl.vel.set(0, 0, 0);
+    }
     else { g.position.set(p.x, p.y, p.z); const sx = p.x + Math.cos(r) * (v.side || 1.4), sz = p.z - Math.sin(r) * (v.side || 1.4); pl.teleport(sx, sz, supB(sx, sz, p.y)); }
     v.onDismount && v.onDismount();
     setUI();
@@ -167,7 +173,7 @@ export function createVehicles(ctx) {
     if (ns === cur.style) return ctx.toast('🔒 Mở khoá thêm kiểu xe đạp ở <b>🛒 Cửa hàng</b> (nút 🎒 → 🛒)', 3000);
     const old = cur, nb = makeBike(ns); pl.root.remove(old.group); all.splice(all.indexOf(old), 1);
     if (mine.bike === old) mine.bike = null; register(nb); scene.remove(nb.group); cur = null; pl.vehicle = null;
-    nb.group.position.copy(pl.pos); nb.group.rotation.set(0, pl.rot, 0); scene.add(nb.group); mount(nb);
+    nb.group.position.copy(pl.pos); nb.group.rotation.set(0, pl.rot, 0); scene.add(nb.group); mount(nb); mA = 1;
   }
   function toggleBalloon() {
     if (cur && cur.type === 'balloon') return dismount();
@@ -199,8 +205,8 @@ export function createVehicles(ctx) {
   });
   const tap = (id, fn) => ui(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fn(); });
   tap('bBike', toggleBike); tap('bBalloon', toggleBalloon); tap('bBell', ring); tap('bStyle', () => nextStyle(1));
-  const held = { up: false, down: false };
-  for (const [id, k] of [['bUp', 'up'], ['bDown', 'down']]) { const b = ui(id); b.addEventListener('pointerdown', e => { e.preventDefault(); held[k] = true; }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { held[k] = false; }); }
+  const held = { up: false, down: false, brake: false };
+  for (const [id, k] of [['bUp', 'up'], ['bDown', 'down'], ['bBrake', 'brake']]) { const b = ui(id); b.addEventListener('pointerdown', e => { e.preventDefault(); held[k] = true; }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { held[k] = false; }); }
   const keys = new Set(); addEventListener('keydown', e => keys.add(e.code)); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 
   // ---------- Vệt nước sau thuyền ----------
@@ -212,6 +218,8 @@ export function createVehicles(ctx) {
   wake.frustumCulled = false; scene.add(wake); let wi = 0;
 
   let scanT = 0, edge = null, landPt = null, cullT = 0, lastRot = null, splashT = 0, cad = 0, vy = 0, steer = 0; const vySt = { v: 0 }, steerSt = { v: 0 };
+  // xe đạp: mA hoạt ảnh lên(0→1)/xuống(1→0) xe · grade độ dốc dưới 2 bánh · stand đứng đạp khi leo dốc · bump va chạm · downW chân chống đất khi dừng
+  let mA = 1, mDir = 0, grade = 0, stand = 0, bumpT = 0, bounce = 0, bumpCd = 0, downW = 0; const gradeSt = { v: 0 }, standSt = { v: 0 }, downSt = { v: 0 };
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const BALLOON_RIDE = { hand: pl.root, hands: [V3(0.4, 1.3, 0.42), V3(-0.4, 1.3, 0.42)] };
   const reins = M => { const y = M.seat || 0, z = M.seatZ || 0; return { hand: pl.root, hands: [V3(0.12, y + 0.38, z + 0.36), V3(-0.12, y + 0.38, z + 0.36)], foot: pl.root, feet: [V3(0.3, y - 0.42, z + 0.12), V3(-0.3, y - 0.42, z + 0.12)], lean: 0.15 }; };
@@ -244,20 +252,57 @@ export function createVehicles(ctx) {
     }
     // nghiêng khi rẽ
     const wr = lastRot === null ? 0 : wrapAngle(pl.rot - lastRot) / Math.max(dt, 1e-3), acc = (sp - lastSp) / Math.max(dt, 1e-3); // tốc độ rẽ (rad/s), gia tốc
-    lastRot = pl.rot; lastSp = sp;
+    lastRot = pl.rot; const sp0 = lastSp; lastSp = sp;
     lean = damp(lean, THREE.MathUtils.clamp(-wr * sp * 0.035, -0.4, 0.4), leanSt, T.quick, dt); // nghiêng vào cua (lò xo)
     if (cur.type === 'bike') {
-      for (const w of cur.wheels) w.m.rotation.x += sp * dt / w.r;
-      // nhịp đạp khớp bánh dẫn (ride-pose.js: quãng đường / (chu vi × tỉ số líp), ≤ 1,5 vòng/s); líp tự do: thả ga / xuống dốc thì ngừng đạp
-      const Rd = cur.ride, dy = (p.y - (update.py ?? p.y)) / Math.max(dt, 1e-3); update.py = p.y; vy = damp(vy, dy, vySt, T.soft, dt);
-      const coast = !Rd.fixed && ((pl.mag ?? 1) < 0.05 || (vy < -1.2 && sp > 2));
-      cad += ((coast || sp < 0.05 ? 0 : cadence(sp, cur.wheels[Rd.drive].r, Rd.gear)) - cad) * Math.min(1, dt * (Rd.fixed ? 8 : 2.6)); cur.crank.rotation.x += cad * 2 * Math.PI * dt;
-      steer = damp(steer, THREE.MathUtils.clamp(wr * 0.09, -0.45, 0.45), steerSt, T.quick, dt); if (Rd.steer) Rd.steer.rotation.y = steer; if (Rd.fork) Rd.fork.rotation.y = steer;
-      pl.root.rotation.z = cur.lean ? lean : 0;
-      pitch = damp(pitch, THREE.MathUtils.clamp(-acc * 0.012, -0.06, 0.04), pitchSt, T.soft, dt); pl.root.rotation.x = pitch; // phanh: chúi đầu xe nhẹ
-      ridePose(pl.hero, pl.root, Rd);   // tay nắm ghi đông, chân bám bàn đạp, thân nghiêng
-      ctx.offer('🚶 Xuống xe', dismount, 0.5);
-      if (pl.hitWater) { pl.hitWater = false; if (clock > (update.waterT ?? 0)) { update.waterT = clock + 3; ctx.toast('🌊 Xe không chạy dưới nước — đi thuyền ⛵ hoặc xuống xe bơi nhé!', 2600); } } // player.js chặn ở mép nước + bật lùi
+      const Rd = cur.ride, hx = Math.sin(pl.rot), hz = Math.cos(pl.rot), cl = THREE.MathUtils.clamp;
+      // bánh lăn không trượt: quay đúng quãng đường thật theo hướng đầu xe (vướng vật thì bánh đứng)
+      const ds = update.px == null ? 0 : (p.x - update.px) * hx + (p.z - update.pz) * hz; update.px = p.x; update.pz = p.z;
+      for (const w of cur.wheels) w.m.rotation.x += ds / w.r;
+      // 2 bánh bám mặt đất: độ cao dưới trục trước/sau → độ dốc (tan) → xe chúc/ngóc theo mặt đường
+      const [zb, zf] = M.wb, hf = supB(p.x + hx * zf, p.z + hz * zf, p.y + 0.3), hb = supB(p.x + hx * zb, p.z + hz * zb, p.y + 0.3);
+      grade = damp(grade, cl((hf - hb) / (zf - zb), -0.7, 0.7), gradeSt, T.quick, dt);
+      // ⛰️ lực dốc: lên dốc chậm & nặng (tốc độ tối đa giảm), xuống dốc thả ga vẫn lăn nhanh dần (trọng lực − ma sát lăn)
+      const sinA = grade / Math.sqrt(1 + grade * grade), dn = Math.max(0, -grade);
+      V.brake = keys.has('Space') || held.brake;
+      V.push = -9.8 * sinA * ((pl.mag ?? 0) > 0.05 && grade > 0 ? 0.5 : 1) - (dn < 0.03 ? 0.3 : 0);   // đang đạp lên dốc: chân gánh ½ trọng lực (vẫn chậm rõ, không đứng khựng)
+      V.speed = M.speed * (fast ? M.boost : 1) * (grade > 0 ? 1 / (1 + grade * 3.2) : 1 + Math.min(0.618, dn * 2.2));
+      V.accel = M.accel / (1 + Math.max(0, grade) * 2);
+      V.turn = M.turn * Math.min(1, 4.2 / Math.max(sp, 0.1));   // nhanh thì cua rộng: tốc độ quay giới hạn ~ v (bán kính tăng theo v)
+      // 💥 va chạm: đang nhanh mà tốc độ sụt mạnh (cây, tường, cột) → nảy lùi nhẹ, xe khựng, chúi đầu
+      if (sp0 > 2.4 && sp < sp0 * 0.4 && !V.brake && !V.back && (pl.mag ?? 0) > 0.05 && mA >= 1 && clock > bumpCd) {
+        bumpT = 0.5; bumpCd = clock + 0.9; bounce = Math.min(1.8, sp0 * 0.32); pitchSt.v += 1.6; ctx.sfx('land'); ctx.vibrate && ctx.vibrate(40);
+        if (clock > (update.bumpMsg ?? 0)) { update.bumpMsg = clock + 8; ctx.toast('💥 Ối, đâm phải vật cản! Lái vòng qua nhé', 1800); }
+      }
+      if (pl.hitWater) { pl.hitWater = false; bounce = Math.max(bounce, 1); if (clock > (update.waterT ?? 0)) { update.waterT = clock + 3; ctx.toast('🌊 Xe không chạy dưới nước — đi thuyền ⛵ hoặc xuống xe bơi nhé!', 2600); } } // player.js chặn ở mép nước
+      if (bounce > 0.05) { p.x -= hx * bounce * dt; p.z -= hz * bounce * dt; bounce *= Math.exp(-dt * 6); } // lùi về chỗ vừa đi qua (luôn trống)
+      if (bumpT > 0) { bumpT -= dt; V.speed = 0; }
+      // 🧍 lên/xuống xe: bước tới bên trái, vắt chân qua yên (≈ 0,45 s) · chân chống gập/dựng theo
+      if (mDir) { mA = cl(mA + mDir * dt / (mDir > 0 ? 0.45 : 0.36), 0, 1); if (mDir > 0 && mA >= 1) mDir = 0; else if (mDir < 0 && mA <= 0) { dismount(null, true); return; } }
+      const e = mA * mA * (3 - 2 * mA); if (cur.stand) cur.stand.rotation.x = STAND_UP * Math.min(1, e * 1.6);
+      if (mA < 1) { V.speed = 0; V.turn = 0; if (mDir < 0) V.brake = true; }
+      // ⬆️ đứng lên đạp khi leo dốc (đang đạp, dốc > ~4°, chưa nhanh) · người rướn tới khi tăng tốc
+      const pedal = (pl.mag ?? 0) > 0.05 && !V.brake && !V.back;
+      stand = damp(stand, pedal && grade > 0.07 && sp > 0.4 && mA >= 1 ? 1 : 0, standSt, T.soft, dt);
+      // 🦶 dừng hẳn, không đạp: chân trái chống đất, xe hơi nghiêng trái
+      downW = damp(downW, !pedal && sp < 0.35 && mA >= 1 ? 1 : 0, downSt, T.quick, dt);
+      V.seatX = 0.62 * (1 - e); V.seat = M.seat * e + Math.sin(Math.PI * e) * 0.2 * (1 - e) + stand * 0.16; V.seatZ = M.seatZ * e + stand * 0.1; V.anim = e < 0.35 ? 'idle' : M.anim;
+      // nhịp đạp khớp bánh dẫn (ride-pose.js); líp tự do: thả ga / phanh / xuống dốc nhanh thì ngừng đạp
+      const coast = !Rd.fixed && (!pedal || (grade < -0.06 && sp > 2.5));
+      cad += ((coast || sp < 0.05 ? 0 : cadence(sp, cur.wheels[Rd.drive].r, Rd.gear)) - cad) * Math.min(1, dt * (Rd.fixed ? 8 : 2.6)); if (Rd.fixed) cad = Math.abs(ds) / dt / (2 * Math.PI * cur.wheels[Rd.drive].r * Rd.gear) || 0;
+      cur.crank.rotation.x += cad * 2 * Math.PI * dt;
+      // ghi đông bẻ theo lái: góc lái Ackermann δ = atan(L·ω / v)
+      steer = damp(steer, cl(Math.atan((zf - zb) * wr / Math.max(sp, 1.2)), -0.6, 0.6), steerSt, T.quick, dt); if (Rd.steer) Rd.steer.rotation.y = steer; if (Rd.fork) Rd.fork.rotation.y = steer;
+      // nghiêng vào cua đúng vật lý: tan θ = v·ω / g · đứng đạp thì xe lắc nhẹ theo nhịp bàn đạp · dừng chống chân thì nghiêng trái
+      const tl = cur.lean ? -Math.atan(sp * wr / 9.8) : 0; lean = damp(lean, cl(tl, -0.5, 0.5), leanSt, T.quick, dt);
+      pl.root.rotation.z = cur.lean ? lean + stand * Math.sin(cur.crank.rotation.x) * 0.07 - downW * 0.09 : 0;
+      pitch = damp(pitch, cl(-acc * 0.012, -0.06, 0.04), pitchSt, T.soft, dt); pl.root.rotation.x = pitch - Math.atan(grade); // phanh chúi đầu · bám dốc
+      Rd.lean0 ??= Rd.lean; Rd.lean = Rd.lean0 + cl(acc * 0.025, 0, 0.16) + stand * 0.24;
+      Rd.down ??= new THREE.Vector3(0.34, 0.06, M.seatZ + 0.12); Rd.downW = downW;
+      if (e > 0.55) ridePose(pl.hero, pl.root, Rd);   // tay nắm ghi đông, chân bám bàn đạp, thân nghiêng
+      else ridePose(pl.hero, pl.root, Rd.hop || (Rd.hop = { ...Rd, foot: null }));   // đang trèo lên/xuống: chỉ tay nắm ghi đông
+      if (mA >= 1) ctx.offer('🚶 Xuống xe', dismount, 0.5);
+      self.bikeState = { grade, stand, downW, lean, steer, pitch: pl.root.rotation.x, cad, mA, bumpT, brake: !!(V.brake || V.back), push: V.push, vmax: V.speed };
     } else if (cur.type === 'boat') {
       rowT += dt * (0.8 + Math.min(1, sp / 3) * 2.2) * (sp > 0.3 ? 1 : 0.25);
       for (let i = 0; i < cur.oars.length; i++) { const o = cur.oars[i], s = i ? 1 : -1; o.rotation.y = s * Math.sin(rowT * 2) * 0.55; o.rotation.z = s * (Math.cos(rowT * 2) * 0.18 - 0.05); }
@@ -284,7 +329,7 @@ export function createVehicles(ctx) {
   }
   // xuống ngay (dịch chuyển 🏫): để phương tiện tại chỗ (bay → hạ xuống mặt đất/nước bên dưới), không kiểm tra đã chạm đất
   function forceOff() { if (!cur) return; const v = cur, g = v.group, p = pl.pos; cur = null; pl.root.remove(g); pl.root.rotation.z = pl.root.rotation.x = 0; pl.vehicle = null; rideReset(pl.hero);
-    g.rotation.set(0, pl.rot, 0); g.position.set(p.x, v.type === 'boat' ? waterY(p.x, p.z) : Math.max(supB(p.x, p.z, p.y), W), p.z); scene.add(g); v.onDismount && v.onDismount(); setUI(); }
+    g.rotation.set(0, pl.rot, v.tilt || 0); if (v.stand) v.stand.rotation.x = 0; g.position.set(p.x, v.type === 'boat' ? waterY(p.x, p.z) : Math.max(supB(p.x, p.z, p.y), W), p.z); scene.add(g); pl.root.rotation.order = 'XYZ'; v.onDismount && v.onDismount(); setUI(); }
   const self = { update, all, register, get current() { return cur; }, get riding() { return cur && cur.type; }, mount, dismount, forceOff, toggleBike, toggleBalloon, nextStyle, sup, setUI, keys, held,
     get tris() { return { bike: BIKES.map((b, i) => makeBike(i).tris), boat: makeBoat('#fff').tris, balloon: makeBalloon().tris }; } };
   ctx.vehicles = self;
