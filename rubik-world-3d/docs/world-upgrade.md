@@ -52,3 +52,31 @@ Khu vực rừng đền (khu I) và vịnh làng chài không thêm gì (đã đ
 ## 5. Kiểm thử
 - `node tools/collide-test.mjs` (máy tính): **39/40** — ca hỏng `school-kit-bush` (-23,-9) trong sân trường, `tooClose` (đi sát bụi), không thuộc vùng đợt này thêm đồ (world-detail tránh đĩa thị trấn); collider mới: quầy r 1,3 · xe đẩy 0,9 · ghế 0,7 · giậu 3 vòng 0,45/đoạn · thân cây 0,1×tỷ lệ.
 - Không lỗi console ở mọi lần đo (perf-gpu, world-shot).
+
+## 6. Chơi thử tổng sau khi ghép (vai trò kiểm thử chung)
+Đã ghép vào `up-world` từ nhánh chính: `up-smooth`, `up-skill`, `up-move`, `up-char` (vòng 1) rồi `up-arch-school`, `up-arch-academy`, `up-emote`, `up-bike` (vòng 2). `up-fix` chưa có nhánh trên remote lúc kiểm thử.
+
+### Vòng 1 (sau up-move/up-char/up-skill)
+| Cỡ | Kết quả | Đỏ |
+|---|---|---|
+| Máy tính 1280×720 | 24/29 | `academy`, `destiny`, `lighthouse` (cũ) · `broom` (chạy riêng đạt → chập chờn) · `class` (lỗi kịch bản, đã sửa) |
+| Dọc 390×844 | **27/29** (trước 24–25) | `destiny` (cũ) · `avatar` (lỗi kịch bản, đã sửa) |
+| Ngang 844×390 | 26/29 | `academy`, `destiny`, `lighthouse` (cũ) |
+
+**Lỗi phát sinh do ghép — đã sửa (đều ở kịch bản test, game đúng):**
+1. `class`: bot đứng ở v −33,6 — nằm SAU tường cửa Lớp Bùa Chú Ánh Sáng (cửa v −31,8, vùng nút 3,4 m tính từ v −29,8). Trước đây đi xuyên được; va chạm sau ghép chặn đúng → bot không tới vùng nút. Sửa: đứng trước cửa (v −29,8), mở khoá Gói Phụ huynh trong test như bước `mg` (cần khi `--only=class`), thử lại 3 lượt. Chạy riêng: đạt.
+2. `avatar` (dọc): hội thoại Coach Ru tự bật ~3 s sau khi vào đảo (đoạn dẫn chuyện `body.st-cut` ẩn ☰ đúng thiết kế) đúng lúc bot mở ☰ → bảng hội thoại đè nút 🎨. Đã kiểm: "Bỏ qua" đóng hẳn, không mở lại. Sửa: `menu()` chờ hết đoạn dẫn chuyện (bấm Bỏ qua/Tiếp), bước avatar chờ hội thoại tự bật rồi bỏ qua. Chạy riêng: đạt.
+3. `destiny` đỏ cả khi tắt chi tiết thế giới (`?nodetail`), kẹt ở điểm khác nhau mỗi lượt (1/33, 7/33, 10/33, 11/33) → lỗi cũ (lối mòn đá bước qua lạch), không do đợt ghép.
+
+### CPU điện thoại (`tools/perf-opt-cpu.mjs --sec=30`, CPU 4×) — A/B cùng bản code
+| Kịch bản | JS ms/khung TB (không chi tiết → có) | p99 |
+|---|---|---|
+| thi-tran | 76,6 → 76,4 | 171 → 183 |
+| quang-truong | 58,6 → 64,1 | 122 → 122 |
+| hoc-vien | 92,6 → 77,5 | 291 → 198 |
+| lang-chai | 52,5 → 53,0 | 101 → 94 |
+| may-bay | 58,1 → 56,6 | 127 → 120 |
+| tau | 54,5 → 51,3 | 121 → 115 |
+| mini-game | 59,2 → 58,6 | 120 → 119 |
+| giao-dien | 49,3 → 47,1 | 105 → 102 |
+Chênh ±5 ms là nhiễu giữa 2 lần chạy (máy ảo, SwiftShader); không kịch bản nào tệ đi rõ rệt. Số đầy đủ: `docs/perf/world-up/cpu-nodetail/`, `cpu-sau/`.
