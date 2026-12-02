@@ -175,6 +175,7 @@ export function createPeople(clock) {
       if (a.wander && performance.now() > a.wanderAt) {
         a.wanderAt = performance.now() + (8 + Math.random() * 13) * 1000;
         if (a.id in ROUND && !targetOf(a, p, t)) go(a, ROUND[a.id][(Math.random() * ROUND[a.id].length) | 0]);
+        else if (a.student && a.goal && Math.hypot(a.x - a.goal[0], a.y - a.goal[1]) < 40 && Math.random() < 0.5) { /* đang đứng cùng nhóm: ở lại nói chuyện tiếp */ }
         else if (a.student && Math.random() < 0.38 && joinFriend(a)) a.wanderAt += 5000;
         else if (a.goal) { const g = a.goal, nx = g[0] + (Math.random() - 0.5) * 124, ny = g[1] + (Math.random() - 0.5) * 124; if (regionAt(nx, ny) === regionAt(g[0], g[1])) a.path = [[nx, ny]]; }
       }
