@@ -13,6 +13,8 @@
 #bRun,#bDive,#bDown{grid-area:l}#bJump,#bSurf,#bUp,#bBoost{grid-area:r;width:84px!important;height:84px!important}#bJump{background:#3d8f4acc}
 @media (pointer:fine){.btns{display:none}}
 canvas{touch-action:none}
+/* chạm nút phản hồi tức thì (budget.md): không chờ double-tap, thu nhẹ khi nhấn (scale riêng, không đè transform sẵn có) */
+button,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale .09s}button:active,[role=button]:active{scale:.94}
 #hud{line-height:1.5}
 #hud,#bAct,.btns,.topbtns,#joy,#bSound,#inv,#info{z-index:26}#bAct{z-index:27}body.rs-modal #bAct,body.rs-modal .btns,body.rs-modal .topbtns,body.rs-modal #joy,body.rs-modal #bSound,body.rs-modal #inv{display:none}.topbtns{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:flex;gap:5px;z-index:26}
 .topbtns button,#bMore,#bMap{height:42px;min-width:42px;box-sizing:border-box;padding:0 8px;border-radius:21px;border:2px solid #fff8;background:#1b1626cc;color:#fff;font:700 14px system-ui;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;cursor:pointer}
