@@ -27,6 +27,10 @@ async function boot(opts, tag) {
   // đoạn phim mở đầu (ngủ gật trong lớp) bật sau khi nhân vật VRM nạp xong → chờ rồi bấm Bỏ qua
   for (let k = 0; k < 30; k++) { const st = await page.evaluate(() => { const sk = document.querySelector('#intro .sk'); if (sk && sk.getClientRects().length) sk.click(); return { intro: !!document.getElementById('intro') || document.body.classList.contains('intro-on'), fr: __island.player.frozen }; });
     if (!st.intro && !st.fr && k > 8) break; await page.waitForTimeout(700); }
+  // đoạn dẫn chuyện mở chương 1 tự bật ~3 s sau khi vào (camera điện ảnh, game ngừng cập nhật người chơi) → bấm Tiếp tới hết
+  for (let k = 0; k < 60; k++) { const st = await page.evaluate(() => { const nx = document.querySelector('#stSay .nx'); if (nx && nx.getClientRects().length) nx.click();
+      return { cut: document.body.classList.contains('st-cut'), go: !!(__island.story && __island.story.state().started) }; });
+    if (st.go && !st.cut) break; await page.waitForTimeout(800); }
   return page;
 }
 async function clearUi(page) {   // thoại cốt truyện tự bật (Coach Ru ở cổng trường) → bấm Bỏ qua / Tiếp như người chơi
@@ -34,12 +38,13 @@ async function clearUi(page) {   // thoại cốt truyện tự bật (Coach Ru 
     const busy = await page.evaluate(() => { const vis = e => e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
       const q = document.querySelector('#stSay button.nx'), b = vis(q) ? q : [...document.querySelectorAll('#intro .sk, button')].find(e => vis(e) && /^(Tiếp|Xong|Đi thôi|Hiểu rồi|OK|Đóng|Bỏ qua)/.test(e.textContent.trim()));   // thoại: bấm Tiếp tới hết (Bỏ qua thì Coach Ru bắt chuyện lại)
       if (b) b.click(); return !!b || document.body.classList.contains('st-cut') || !!document.getElementById('stSay')?.getClientRects().length; });
-    if (!busy) return; await page.waitForTimeout(600);
+    if (!busy) return; if (await page.evaluate(() => document.body.classList.contains('st-cut'))) await page.keyboard.press('Escape');   // Esc = kết thúc đoạn dẫn chuyện (story/index.js)
+    await page.waitForTimeout(600);
   }
 }
-async function toSchool(page) { await page.evaluate(() => { const S = __island.story; if (S && S.jump && !S.state().started) S.jump(1, 0); document.getElementById('bSchool').click(); });   // chương 1 coi như đã mở (không tự bật đoạn dẫn chuyện) await page.waitForTimeout(3500); await clearUi(page); await page.waitForTimeout(2500); await clearUi(page); }   // Coach Ru ở cổng tự bắt chuyện ~3 s sau
+async function toSchool(page) { await page.evaluate(() => { const S = __island.story; if (S && S.jump && !S.state().started) S.jump(1, 0); document.getElementById('bSchool').click(); });   /* chương 1 coi như đã mở (không tự bật đoạn dẫn chuyện) */ await page.waitForTimeout(3500); await clearUi(page); await page.waitForTimeout(2500); await clearUi(page); }   // Coach Ru ở cổng tự bắt chuyện ~3 s sau
 const shot = (page, n) => page.screenshot({ path: `${OUT}/game-${n}${DESK ? "-desk" : ""}.png` });
-const front = page => page.evaluate(() => { const p = __island.player; p.cam.yaw = p.rot + Math.PI; p.cam.pitch = 0.18; p.cam.dist = 4.2; p.snapCamera && p.snapCamera(); });   // camera trước mặt nhân vật
+const front = page => page.evaluate(() => { const p = __island.player; p.cam.yaw = p.rot + Math.PI; p.cam.pitch = 0.22; p.cam.dist = 4.2; p.snapCamera && p.snapCamera(); });   // camera trước mặt nhân vật
 const page = await boot(DESK ? { viewport: { width: 1280, height: 800 } } : MOB, 'A');
 const info = await page.evaluate(() => ({ vrm: !!(__island.player.hero && __island.player.hero.isVrm), weak: __island.playerVrm.weak, n: __island.emotes.list.length }));
 ok('nhân vật VRM đã nạp', info.vrm, JSON.stringify(info));
@@ -60,7 +65,7 @@ const w1 = await page.evaluate(() => ({ cur: __island.emotes.current && __island
 ok('chạm 👋 → vẫy tay, vòng đóng', w1.cur === 'wave' && /wave|Interact/i.test(w1.clip) && !w1.wheel, JSON.stringify(w1)); await shot(page, 'wave');
 // 3) chụp các cử chỉ trong game
 for (const [id, t] of [['dance2', 1200], ['clap', 900], ['selfie', 1400], ['think', 1300], ['wand', 450], ['sad', 1200], ['lay', 1500]]) {
-  await page.evaluate(id => __island.emotes.play(id), id); await front(page); await page.waitForTimeout(t); await shot(page, id);
+  await page.evaluate(id => __island.emotes.play(id), id); await front(page); await page.waitForTimeout(t + 1800); await shot(page, id);   // máy ảo: thời gian game chạy chậm hơn đồng hồ thật → chờ camera dịch tới
 }
 // 4) đang nhảy (giữ) → đi thì dừng ngay
 await page.evaluate(() => __island.emotes.play('dance1')); await page.waitForTimeout(1500);
@@ -93,7 +98,7 @@ await page.evaluate(() => __island.emotes.stop());
 await toSchool(page);
 // 8) idle sống động: đứng yên > 8 s
 await page.evaluate(() => { window.__idle = []; const iv = setInterval(() => { const c = __island.emotes.current; if (c && !window.__idle.includes(c.id)) window.__idle.push(c.id); }, 150); setTimeout(() => clearInterval(iv), 20000); });
-await page.waitForTimeout(10500);
+await page.waitForFunction(() => window.__idle.length > 0, null, { timeout: 45000 }).catch(() => {});   // 8 s thời gian GAME (máy ảo ~⅓ tốc độ thật)
 const idl = await page.evaluate(() => window.__idle); ok('đứng yên 8 s → tự đổi tư thế', idl.some(i => /stretch|hair|look|shift/.test(i)), idl.join(','));
 await front(page); await page.waitForTimeout(300); await shot(page, 'idle');
 // 9) online: người B thấy A vẫy tay
