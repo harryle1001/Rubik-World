@@ -10,9 +10,11 @@
 #knob{position:absolute;left:30px;top:30px;width:50px;height:50px;border-radius:50%;background:#fffc}
 .btns{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:70px 84px;grid-template-areas:"l r";gap:13px;align-items:end;pointer-events:none}
 .btns button{pointer-events:auto;grid-row:1;width:70px;height:70px;border-radius:50%;border:2px solid #fff8;background:#1b1626aa;color:#fff;font:700 13px system-ui;touch-action:none;-webkit-user-select:none;user-select:none}
-#bRun,#bDive,#bDown{grid-area:l}#bJump,#bSurf,#bUp,#bBoost{grid-area:r;width:84px!important;height:84px!important}#bJump{background:#3d8f4acc}
+#bRun,#bDive,#bDown{grid-area:l}#bJump,#bSurf,#bUp,#bBoost,#bBrake{grid-area:r;width:84px!important;height:84px!important}#bJump{background:#3d8f4acc}#bBrake{background:#c8323acc;font-size:15px}
 @media (pointer:fine){.btns{display:none}}
 canvas{touch-action:none}
+/* chạm nút phản hồi tức thì (budget.md): không chờ double-tap, thu nhẹ khi nhấn (scale riêng, không đè transform sẵn có) */
+button,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale .09s}button:active,[role=button]:active{scale:.94}
 #hud{line-height:1.5}
 #hud,#bAct,.btns,.topbtns,#joy,#bSound,#inv,#info{z-index:26}#bAct{z-index:27}body.rs-modal #bAct,body.rs-modal .btns,body.rs-modal .topbtns,body.rs-modal #joy,body.rs-modal #bSound,body.rs-modal #inv{display:none}.topbtns{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:flex;gap:5px;z-index:26}
 .topbtns button,#bMore,#bMap{height:42px;min-width:42px;box-sizing:border-box;padding:0 8px;border-radius:21px;border:2px solid #fff8;background:#1b1626cc;color:#fff;font:700 14px system-ui;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;cursor:pointer}
@@ -78,6 +80,6 @@ body:has(#bDown:not([hidden])) #bAct .cap{display:none}
 <div id="joy"><div id="knob"></div></div>
 <div class="vbtns"><button id="bStyle" title="Đổi kiểu xe (V)" hidden>🔄</button><button id="bBell" title="Chuông (R)" hidden>🔔</button><button id="bBike" title="Xe đạp (X)">🚲</button><button id="bBalloon" title="Khinh khí cầu (T)"></button><button id="bBroom" title="Chổi bay (J)">🧹</button><button id="bBoard" title="Ván bạc bay (U)">🏄</button><button id="bWhistle" title="Huýt sáo gọi thú cưỡi (H)">🎶</button></div>
 <div id="whistle" hidden></div><div id="tame" hidden></div>
-<div class="btns"><button id="bRun">Chạy</button><button id="bJump">Nhảy</button><button id="bDive" hidden>🤿 Lặn</button><button id="bSurf" hidden>⬆ Nổi</button><button id="bDown" hidden>⬇ Xuống</button><button id="bUp" hidden>⬆ Lên</button></div>
+<div class="btns"><button id="bRun">Chạy</button><button id="bJump">Nhảy</button><button id="bBrake" title="Phanh (Space)" hidden>🛑 Phanh</button><button id="bDive" hidden>🤿 Lặn</button><button id="bSurf" hidden>⬆ Nổi</button><button id="bDown" hidden>⬇ Xuống</button><button id="bUp" hidden>⬆ Lên</button></div>
 <script type="module" src="/js/ocean.js"></script>
 </body></html>

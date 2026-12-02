@@ -19,9 +19,11 @@
 - `client/js/island/economy/` ví 🪙 đồng vàng (kiếm khi chơi) · 💎 kim cương hồng (chỉ nạp qua cổng phụ huynh), 🎒 cặp sách 4 ngăn (B/I), 🛒 cửa hàng, ✨ nhặt đồ; `catalog.js` = giá dùng chung client + `server/economy.js` (máy chủ giữ số dư). Không lootbox.
 - `client/js/island/lighthouse/` Hải đăng Mũi Sóng (đảo đá tây nam, tháp 34 m vào được, ông Bảy gác đèn): `plan.js` số đo + mặt đi, `build.js` dựng hình, `keeper.js` nhiệm vụ, `index.js` nối vào thế giới.
 - `client/js/island/hud-bar.js` dải HUD gọn 1 hàng trên cùng + viên 📜 nhiệm vụ (chạm mở chi tiết) + menu ☰; nút 📷 chụp nhanh (wild/naturalist.js) · kiểm tra bố cục: `node tools/hud-test.mjs docs/shots/hud-compact sau`.
+- **Hiệu năng (bắt buộc đọc khi thêm nội dung):** `docs/perf/budget.md` ngân sách mỗi khu + API chống khựng `smooth.js` (`ctx.slice`/`ctx.idle`/`ctx.prewarm`/`ctx.zoneBusy`); đo khựng chuyển cảnh: `node tools/perf-smooth.mjs --json=<file>` (docs/perf/smooth.md).
 - Đo CPU/bộ nhớ điện thoại (CPU 4×, 8 kịch bản + rò rỉ vào/ra): `node tools/perf-opt-cpu.mjs --out=<thư-mục> [--leak]` (docs/perf/opt-cpu.md). Dỡ khu/nhóm: dùng `freeAll(root)` (client/js/island/free.js); lưới/texture dùng chung đánh dấu `userData.shared`.
 - `client/js/island/collide.js` lưới va chạm CHUNG cho mọi mesh tĩnh (tự quét, không cần đăng ký; vật mới tự chặn) · kiểm thử: `node tools/collide-test.mjs docs/shots/collide [--mobile]` (docs/collide-test.md).
 - `server/index.js` Express + Socket.io (namespace `/island` cho đảo 3D).
+- 🚲 Xe đạp: `bikes.js` (20 kiểu, chân chống) · `vehicles.js` (dốc, bám 2 bánh, nghiêng cua, va chạm, lên/xuống) · `ride-pose.js` (IK tay/chân) · vật lý `player.js` nhánh `V.bike` · kiểm thử: `node tools/bike-test.mjs docs/shots/bike [--size=port|land]` (docs/bike-upgrade.md).
 - `client/js/island/silver-board.js` 🏄 Ván bạc bay (phím U) · `mg/sport/board-race.js` đua ván 3 đường · kiểm thử: `node tools/board-test.mjs <thư-mục> [--mobile] [--track=coast|canyon|cloud]`.
 - `client/assets/` model .glb, âm thanh; nguồn ghi trong `client/assets/CREDITS.txt` (chỉ dùng tài nguyên CC0).
 - `.claude/skills/` skill dùng chung: `lowpoly-style`, `open-world-lowpoly` (giới hạn tam giác, instancing, fog, chunk).
