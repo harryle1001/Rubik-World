@@ -76,7 +76,7 @@ export function destinyHeight(x, z, out) {
     // khe dốc (cửa bí mật): rãnh cắt vào vách nam, dốc đều từ mặt nước lên cao nguyên
     const dx = Math.abs(x - RAMP.x);
     if (dx < RAMP.hw + 1.6 && z > RAMP.z1 - 1 && z < RAMP.z0 + 4) {
-      const t = Math.min(1, Math.max(0, (RAMP.z0 - z) / (RAMP.z0 - RAMP.z1))), hr = z > RAMP.z0 ? RAMP.y0 - (z - RAMP.z0) * 1.3 : mix(RAMP.y0, PLAT.y, t);
+      const t = Math.min(1, Math.max(0, (RAMP.z0 - z) / (RAMP.z0 - RAMP.z1))), hr = z > RAMP.z0 ? RAMP.y0 - (z - RAMP.z0) * 0.9 : mix(RAMP.y0, PLAT.y, t);   // chân khe: dốc 0,9 (42°, trước 1,3 = 52° trượt lại) nối đá bước
       hp = mix(hp, Math.min(hp, hr) + (z > RAMP.z0 ? Math.max(0, hr - hp) : 0), 1 - smooth(RAMP.hw, RAMP.hw + 1.6, dx));
     }
     h = hp; inside = dP <= 0;
