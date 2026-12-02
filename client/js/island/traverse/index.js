@@ -12,6 +12,8 @@ import { createLedge } from './ledge.js';
 import { buildCourse } from './course.js';
 import { createWater } from './water.js';
 import { createCrouch } from './crouch.js';
+import { createLadders } from './ladder.js';
+import { placeSites } from './sites.js';
 
 const COOL = 1 / PHI ** 2;   // nghỉ ≈ 0,38 s giữa 2 lần leo (không leo liên tục khi đứng sát mép)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -49,7 +51,7 @@ body.rs-modal #trBtns,body.st-cut #trBtns{display:none}`;
   let slots = [], want = [];
   // đề nghị 1 nút khung này: { id, icon, text, key, prio, fn(down), up(), on }
   T.offer = o => { want.push(o); };
-  const KEYN = { KeyC: 'C', KeyE: 'E', Space: 'Space', KeyQ: 'Q', ControlLeft: 'Ctrl' };
+  const KEYN = { KeyC: 'C', KeyE: 'E', KeyW: 'W', KeyS: 'S', Space: 'Space', KeyQ: 'Q', ControlLeft: 'Ctrl' };
   function drawBtns() {
     want.sort((a, b) => b.prio - a.prio); const n = Math.min(MAXB, want.length);
     for (let i = 0; i < 2; i++) {
@@ -94,6 +96,10 @@ body.rs-modal #trBtns,body.st-cut #trBtns{display:none}`;
   };
   T.water = createWater(ctx, T);   // lội nước, bơi sải, lặn (nối dive.js)
   T.crouchMod = createCrouch(ctx, T);   // rón rén (C) + trượt dốc cỏ/cát
-  T.buildCourse = (x, z) => { let y = -99; for (let k = 0; k < 40; k++) y = Math.max(y, ledge.supAt(x + k, z, 99)); return (T.course = buildCourse(ctx, x, z, y)); };   // bãi tập greybox (kiểm thử)
+  createLadders(ctx, T);   // thang leo / thang dây (T.addLadder, T.ladderAtEdge)
+  placeSites(ctx, T);
+  createDecks(ctx, T);     // đứng vững trên phà, ghe, thuyền buồm, ca nô đang chạy      // thang ở cầu tàu làng chài, bến hải đăng, bến hồ Học viện, chòi cây Rừng Thiên Định
+  T.buildCourse = (x, z) => { let y = -99; for (let k = 0; k < 40; k++) y = Math.max(y, ledge.supAt(x + k, z, 99)); const C = T.course = buildCourse(ctx, x, z, y);
+    T.addLadder({ x: C.tower.x - 0.12, z: C.Z, fx: 1, fz: 0, y0: y, y1: C.tower.top }); return C; };   // bãi tập greybox (kiểm thử)
   return T;
 }
