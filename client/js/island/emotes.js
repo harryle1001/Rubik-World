@@ -10,27 +10,27 @@ import { addEmoteClips } from './vrm/vrm-emote.js';
 const PHI = 1.618033988749895, GOLD = 2 * Math.PI / (PHI * PHI);
 // Thứ tự = mã gửi qua mạng (chỉ THÊM vào cuối). wheel: hiện trong vòng · loop: giữ tới khi đi · ch: clip chibi thay thế
 export const EMOTES = [
-  { id: 'wave', icon: '👋', name: 'Vẫy tay', clip: 'E_wave', ch: 'interact', wheel: 1 },
-  { id: 'bow', icon: '🙇', name: 'Cúi chào', clip: 'E_bow', ch: 'no', wheel: 1 },
+  { id: 'wave', icon: '👋', name: 'Vẫy tay', clip: 'Wave', ch: 'interact', wheel: 1 },
+  { id: 'bow', icon: '🙇', name: 'Cúi chào', clip: 'Bow', ch: 'no', wheel: 1 },
   { id: 'clap', icon: '👏', name: 'Vỗ tay', clip: 'E_clap', ch: 'cheer', wheel: 1 },
-  { id: 'thumb', icon: '👍', name: 'Tuyệt!', clip: 'E_thumb', ch: 'cheer', mood: { happy: 0.6 }, wheel: 1 },
-  { id: 'cheer', icon: '🎉', name: 'Ăn mừng', clip: 'Cheer', ch: 'cheer', happy: 1, wheel: 1 },
+  { id: 'thumb', icon: '👍', name: 'Tuyệt!', clip: 'E_thumb', ch: 'cheer', mood: 'happy', wheel: 1 },
+  { id: 'cheer', icon: '🎉', name: 'Ăn mừng', clip: 'Celebrate', ch: 'cheer', happy: 1, wheel: 1 },
   { id: 'dance1', icon: '💃', name: 'Nhảy Sóng Biển', clip: 'U_Dance_Loop', ch: 'cheer', loop: 1, happy: 1, wheel: 1 },
   { id: 'dance2', icon: '🕺', name: 'Nhảy Sóng Lúa', clip: 'E_dance2', ch: 'cheer', loop: 1, happy: 1, wheel: 1 },
   { id: 'dance3', icon: '🎶', name: 'Nhảy Rubik Xoay', clip: 'E_dance3', ch: 'cheer', loop: 1, happy: 1, wheel: 1 },
   { id: 'point', icon: '👉', name: 'Chỉ tay', clip: 'E_point', ch: 'interact', wheel: 1 },
-  { id: 'think', icon: '🤔', name: 'Suy nghĩ', clip: 'E_think', ch: 'use', mood: { relaxed: 0.3 }, wheel: 1 },
-  { id: 'yawn', icon: '🥱', name: 'Ngáp', clip: 'E_yawn', ch: 'cheer', mood: { aa: 0.7, blink: 0.6 }, wheel: 1 },
-  { id: 'read', icon: '📖', name: 'Đọc sách', clip: 'E_read', ch: 'use', loop: 1, prop: 'book', wheel: 1 },
+  { id: 'think', icon: '🤔', name: 'Suy nghĩ', clip: 'E_think', ch: 'use', mood: 'calm', wheel: 1 },
+  { id: 'yawn', icon: '🥱', name: 'Ngáp', clip: 'E_yawn', ch: 'cheer', mood: 'yawn', wheel: 1 },
+  { id: 'read', icon: '📖', name: 'Đọc sách', clip: 'Read', ch: 'use', loop: 1, wheel: 1 },   // sách: vrm-hero.js tự hiện khi chơi 'Read'
   { id: 'selfie', icon: '🤳', name: 'Tự sướng', clip: 'E_selfie', ch: 'use', loop: 1, prop: 'phone', happy: 1, wheel: 1 },
-  { id: 'wand', icon: '🪄', name: 'Vung đũa phép', clip: 'U_Spell_Simple_Shoot', ch: 'use', wand: 1, fx: 'magic', wheel: 1 },
-  { id: 'sad', icon: '😢', name: 'Buồn', clip: 'E_sad', ch: 'hit', loop: 1, mood: { sad: 0.8 }, wheel: 1 },
-  { id: 'pout', icon: '😤', name: 'Giận dỗi', clip: 'U_Idle_FoldArms_Loop', ch: 'no', loop: 1, mood: { angry: 0.45 }, wheel: 1 },
+  { id: 'wand', icon: '🪄', name: 'Vung đũa phép', clip: 'Cast', ch: 'use', fx: 'magic', wheel: 1 },   // đũa: vrm-hero.js tự cầm khi chơi 'Cast'
+  { id: 'sad', icon: '😢', name: 'Buồn', clip: 'E_sad', ch: 'hit', loop: 1, mood: 'sad', wheel: 1 },
+  { id: 'pout', icon: '😤', name: 'Giận dỗi', clip: 'U_Idle_FoldArms_Loop', ch: 'no', loop: 1, mood: 'angry', wheel: 1 },
   { id: 'sitFloor', icon: '🧘', name: 'Ngồi bệt', clip: 'Sit_Floor_Idle', ch: 'floor', loop: 1, wheel: 1 },
   { id: 'sitChair', icon: '🪑', name: 'Ngồi ghế', clip: 'U_Sit_Hold', ch: 'sit', loop: 1, seat: 1, wheel: 1 },
-  { id: 'lay', icon: '🌌', name: 'Nằm ngắm sao', clip: 'U_Lay', ch: 'floor', loop: 1, mood: { relaxed: 0.6 }, wheel: 1 },
+  { id: 'lay', icon: '🌌', name: 'Nằm ngắm sao', clip: 'U_Lay', ch: 'floor', loop: 1, mood: 'calm', wheel: 1 },
   { id: 'lean', icon: '🌅', name: 'Tựa lan can', clip: 'U_Idle_Rail_Loop', ch: 'idle', loop: 1, rail: 1, wheel: 1 },
-  { id: 'yes', icon: '🙆', name: 'Gật đầu', clip: 'U_Yes', ch: 'interact', wheel: 1 },
+  { id: 'joy', icon: '🤸', name: 'Nhảy vui', clip: 'Joy_Jump', ch: 'cheer', happy: 1, wheel: 1 },
   // hành động (không nằm trong vòng)
   { id: 'no', icon: '🙅', name: 'Lắc đầu', clip: 'U_Idle_No_Loop', ch: 'no' },
   { id: 'knock', icon: '✊', name: 'Gõ cửa', clip: 'E_knock', ch: 'interact', fx: 'knock' },
@@ -42,12 +42,12 @@ export const EMOTES = [
   { id: 'hair', icon: '💇', name: 'Chỉnh tóc', clip: 'E_hair', ch: 'interact', idle: 1 },
   { id: 'look', icon: '👀', name: 'Nhìn quanh', clip: 'E_look', ch: 'idle', idle: 1 },
   { id: 'shift', icon: '🧍', name: 'Đổi chân', clip: 'E_shift', ch: 'idle', idle: 1 },
+  { id: 'yes', icon: '🙆', name: 'Đồng ý', clip: 'U_Yes', ch: 'interact' },
 ];
 const BY = Object.fromEntries(EMOTES.map((e, i) => [e.id, Object.assign(e, { n: i })]));
 const CH = { interact: 'Interact', cheer: 'Cheer', no: 'Head_No', use: 'Use_Item', hit: 'Hit_A', floor: 'Sit_Floor_Idle', sit: 'Sit_Chair', pickup: 'PickUp', idle: 'Idle' };
-const MOODS = ['happy', 'sad', 'angry', 'relaxed', 'aa', 'surprised'];
 
-// ---------- đạo cụ: sách, điện thoại, bình tưới (gắn vào xương chuẩn hoá VRM; VRM 0.x đảo x, z) ----------
+// ---------- đạo cụ: điện thoại, bình tưới (sách + đũa: vrm-hero.js) (gắn vào xương chuẩn hoá VRM; VRM 0.x đảo x, z) ----------
 export function emoteProps(hero) {
   const out = { set() {} }; if (!hero || !hero.isVrm) return out;
   const H = hero.vrm.humanoid, v0 = hero.vrm.meta.metaVersion === '0', made = {};
@@ -55,11 +55,6 @@ export function emoteProps(hero) {
   const at = (bone, o, p, r) => { const b = H.getNormalizedBoneNode(bone); if (!b) return o; o.position.set(v0 ? -p[0] : p[0], p[1], v0 ? -p[2] : p[2]); o.rotation.set(r[0], v0 ? r[1] + Math.PI : r[1], r[2]); o.visible = false; b.add(o); return o; };
   const make = k => {
     const g = new THREE.Group();
-    if (k === 'book') {   // sách mở: 2 nửa bìa + ruột giấy, nghiêng về phía mặt
-      for (const s of [-1, 1]) { const half = new THREE.Group(), c = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.19, 0.008), mat('#c8402e')), pg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 0.012), mat('#fbf6e8'));
-        c.position.x = pg.position.x = s * 0.066; pg.position.z = 0.008; half.add(c, pg); half.rotation.y = -s * 0.32; g.add(half); }
-      return at('upperChest', g, [0, -0.06, 0.25], [0.7, 0, 0]);
-    }
     if (k === 'phone') { const p = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.15, 0.012), mat('#3a7bd5')), s = new THREE.Mesh(new THREE.PlaneGeometry(0.066, 0.135), new THREE.MeshBasicMaterial({ color: '#cfefff' })); s.position.z = 0.007; p.add(s); g.add(p);
       return at('rightHand', g, [-0.09, 0.0, 0.03], [0, -Math.PI / 2, Math.PI / 2]); }
     if (k === 'can') { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.15, 12), mat('#4aa3d8')), sp = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.2, 6), mat('#4aa3d8')); sp.position.set(0, 0.03, 0.11); sp.rotation.x = 1.0; g.add(b, sp);
@@ -81,15 +76,15 @@ export function playOn(hero, st, E, fade = 0.25) {
   const dur = act.getClip().duration;
   st.oneShot = { until: E.loop ? Infinity : performance.now() + dur * 1000 - 150, emo: E };
   if (E.happy && 'happyUntil' in hero) hero.happyUntil = E.loop ? Infinity : st.oneShot.until;
-  setMood(hero, E.mood); if (hero._props) hero._props.set(E.prop || null); if (E.wand && hero.setWand) { hero.setWand(true); hero._wandEmo = true; }
+  setMood(hero, E.mood, E.loop ? 1e6 : dur); if (hero._props) hero._props.set(E.prop || null);
   return dur;
 }
-function setMood(hero, m) { const ex = hero.isVrm && hero.vrm.expressionManager; if (!ex) return; for (const k of MOODS) if (k !== 'happy') ex.setValue(k, m && m[k] || 0); hero._mood = m || null; }
+// biểu cảm mặt: hero.feel() của vrm-hero.js (claude/up-char) — 'happy' | 'sad' | 'angry' | 'calm' | 'surprised' | 'yawn'
+function setMood(hero, m, sec) { if (hero.feel && (m || hero._mood)) hero.feel(m || null, m ? sec : 0); hero._mood = m || null; }
 // kết thúc cử chỉ (đi tiếp / cử chỉ khác): bỏ khoá hoạt ảnh, mặt + đạo cụ về bình thường
 export function endOn(hero, st) {
   if (!hero) return; if (st.oneShot && st.oneShot.emo) st.oneShot = null;
   if (hero.happyUntil === Infinity) hero.happyUntil = 0; setMood(hero, null); if (hero._props) hero._props.set(null);
-  if (hero._wandEmo) { hero._wandEmo = false; hero.setWand && hero.setWand(false); }
 }
 export const emoteByIndex = i => EMOTES[i] || null;
 
@@ -108,8 +103,8 @@ export function createEmotes(ctx) {
   function play(id, opt = {}) {
     prep(); const h = pl.hero, E = typeof id === 'string' ? BY[id] : id; if (!h || !E) return false;
     if (pl.vehicle || ctx.mgActive || (pl.glide && pl.glide.on)) { if (!opt.quiet) toast('😊 Xuống xe / dừng bay rồi mới làm cử chỉ nhé!'); return false; }
-    if (!pl.grounded && !opt.force) return false;
-    if (h.isVrm && !ready && !h.anim.has(E.clip)) { addEmoteClips(h).then(() => play(id, opt)); return true; }   // lần đầu: chờ nạp clip (~140 KB)
+    if ((!pl.grounded || pl.frozen) && !opt.force) return false;   // trên không / đang mở bảng, đoạn phim
+    if (h.isVrm && !h.anim.has(E.clip) && !opt.retry) { addEmoteClips(h).then(() => play(id, { ...opt, retry: 1 })); return true; }   // lần đầu: chờ nạp clip (~140 KB)
     stop(true);
     if (E.seat && !opt.seat) return sitNearest();
     if (E.rail && !opt.force && !railAhead()) { toast('🌅 Đứng sát lan can / hàng rào rồi chọn <b>Tựa lan can</b> nhé!'); return false; }
@@ -251,9 +246,8 @@ export function createEmotes(ctx) {
       else if (st.oneShot && st.oneShot.emo === cur && st.oneShot.until < performance.now()) stop(true);   // cử chỉ 1 lần đã xong (không gửi: người khác tự hết)
       else if (st.oneShot && st.oneShot.emo !== cur) { cur = held = null; pl.emoOff.set(0, 0, 0); }      // hệ khác (reo khi trả lời đúng…) chen vào
     }
-    if (h._mood && cur) for (const [k, v] of Object.entries(h._mood)) if (k === 'blink' && h.vrm.expressionManager) h.vrm.expressionManager.setValue('blink', v);
     // idle sống động: đứng yên 8 s → 1 động tác nhỏ, rồi cách 13–21 s (Fibonacci)
-    const still = !cur && !st.oneShot && !pl.vehicle && pl.grounded && pl.speed < 0.1 && !pl.frozen && !ctx.mgActive && !wheel && !(ctx.dive && ctx.dive.swimming);
+    const still = !cur && !(st.oneShot && st.oneShot.until > performance.now()) && !pl.vehicle && pl.grounded && pl.speed < 0.1 && !pl.frozen && !ctx.mgActive && !wheel && !(ctx.dive && ctx.dive.swimming);
     idleT = still ? idleT + dt : 0;
     if (idleT > idleNext && (!h.isVrm || ready)) { idleT = 0; idleNext = 13 + Math.random() * 8; const I = ['stretch', 'hair', 'look', 'shift', 'look']; play(I[(Math.random() * I.length) | 0], { local: 1, quiet: 1 }); }
     // gợi ý ✋ cho thú ăn / tưới cây (quét 2 lần/giây)

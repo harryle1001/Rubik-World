@@ -1,7 +1,7 @@
 // vrm/vrm-emote.js — Bộ hoạt ảnh cử chỉ cho nhân vật VRM (người chơi + bạn online):
 //  1) Quaternius "Universal Animation Library" 1 & 2 (CC0) → models/ual-emotes.glb (tools/ual-strip.mjs), retarget như vrm-anim.js:
 //     q_vrm = R_cha(nghỉ, thế giới) · q_local · R_xương(nghỉ, thế giới)⁻¹ (tư thế nghỉ UAL = T-pose, mặt +Z giống VRM 1.0).
-//  2) Cử chỉ thiếu trong thư viện (vẫy tay, cúi chào, vỗ tay, chỉ tay…) dựng bằng khung hình xoay xương chuẩn hoá VRM.
+//  2) Cử chỉ thiếu ở cả UAL lẫn vrm-emotes.js (claude/up-char: Wave, Bow, Read, Cast, Celebrate, Joy_Jump) dựng bằng khung hình xoay xương chuẩn hoá VRM.
 // Hệ trục khi viết tư thế (VRM 1.0): +Y lên, +Z trước mặt, +X bên TRÁI nhân vật; VRM 0.x đảo dấu x, z như vrm-anim.js.
 // Xương không nêu trong khung hình = khung 0 của Idle (KayKit) → chuyển mượt từ/về đứng yên.
 import * as THREE from 'three';
@@ -45,10 +45,6 @@ const FING = { rI: ['right', 'Index'], rM: ['right', 'Middle'], rR: ['right', 'R
 const DOWN = 72;   // tay buông (độ hạ so với ngang vai)
 const rep = (n, t0, dt, a, b) => Array.from({ length: n }, (_, i) => [t0 + i * dt, i % 2 ? b : a]);
 export const PROC = {
-  wave: { dur: 2.6, keys: [[0, {}], [0.35, { rA: [-4, 14, 0], rF: [0, 88, 0], rH: [0, 0, 0], hd: [0, -8, -6] }],
-    ...rep(6, 0.55, 0.28, { rA: [-4, 14, 0], rF: [0, 72, 0], rH: [0, 0, 16], hd: [0, -8, -6] }, { rA: [-4, 14, 0], rF: [0, 104, 0], rH: [0, 0, -16], hd: [0, -8, -6] }), [2.25, { rA: [-2, 12, 0], rF: [0, 88, 0] }], [2.6, {}]] },
-  bow: { dur: 2.2, keys: [[0, {}], [0.55, { sp: [22, 0, 0], ch: [14, 0, 0], nk: [8, 0, 0], hd: [10, 0, 0], lA: [DOWN + 8, 22, 0], rA: [DOWN + 8, 22, 0], lF: [18, 0, 0], rF: [18, 0, 0] }],
-    [1.35, { sp: [24, 0, 0], ch: [15, 0, 0], nk: [8, 0, 0], hd: [10, 0, 0], lA: [DOWN + 8, 24, 0], rA: [DOWN + 8, 24, 0], lF: [20, 0, 0], rF: [20, 0, 0] }], [2.2, {}]] },
   clap: { dur: 2.6, keys: [[0, {}], [0.3, { lA: [58, 52, 0], rA: [58, 52, 0], lF: [78, 0, 0], rF: [78, 0, 0], lH: [80, 0, 0], rH: [80, 0, 0] }],
     ...rep(10, 0.45, 0.19, { lA: [58, 40, 0], rA: [58, 40, 0], lF: [80, 0, 0], rF: [80, 0, 0], lH: [80, 0, 0], rH: [80, 0, 0], hy: -0.02 }, { lA: [58, 58, 0], rA: [58, 58, 0], lF: [76, 0, 0], rF: [76, 0, 0], lH: [80, 0, 0], rH: [80, 0, 0], hy: 0 }), [2.6, {}]] },
   // điệu 2 "Sóng Lúa": hai tay giơ cao lắc theo nhịp, hông lắc ngang
@@ -68,9 +64,6 @@ export const PROC = {
     [2.9, { rA: [66, 34, -40], rF: [138, 0, 0], rH: [0, 0, 20], lA: [70, 28, 0], lF: [100, 0, 0], hd: [-6, 6, 10], nk: [0, 0, 4] }], [3.4, {}]] },
   yawn: { dur: 3.2, keys: [[0, {}], [0.6, { lA: [-70, 10, 0], rA: [-70, 10, 0], lF: [0, 30, 0], rF: [0, 30, 0], sp: [-8, 0, 0], ch: [-6, 0, 0], hd: [-14, 0, 0] }],
     [1.8, { lA: [-78, 6, 0], rA: [-78, 6, 0], lF: [0, 16, 0], rF: [0, 16, 0], sp: [-10, 0, 0], ch: [-8, 0, 0], hd: [-18, 0, 0] }], [2.5, { rA: [62, 40, 0], rF: [120, 0, 0], hd: [-4, 0, 0] }], [3.2, {}]] },
-  read: { dur: 3, loop: true, keys: [[0, { lA: [64, 40, 0], rA: [64, 40, 0], lF: [88, 0, 0], rF: [88, 0, 0], lH: [70, 0, 0], rH: [70, 0, 0], hd: [24, 0, 0], nk: [6, 0, 0] }],
-    [1.5, { lA: [64, 40, 0], rA: [64, 40, 0], lF: [90, 0, 0], rF: [90, 0, 0], lH: [70, 0, 0], rH: [70, 0, 0], hd: [26, 4, 0], nk: [6, 0, 0] }],
-    [3, { lA: [64, 40, 0], rA: [64, 40, 0], lF: [88, 0, 0], rF: [88, 0, 0], lH: [70, 0, 0], rH: [70, 0, 0], hd: [24, 0, 0], nk: [6, 0, 0] }]] },
   selfie: { dur: 3, loop: true, keys: [[0, { rA: [-34, 34, -20], rF: [10, 0, 0], rH: [0, -30, -60], lA: [-20, 30, 0], lF: [0, 110, 0], hd: [0, 18, -12], f: { lI: 0, lM: 0, lR: 1.6, lL: 1.6, lT: 1.4 } }],
     [1.5, { rA: [-36, 36, -20], rF: [10, 0, 0], rH: [0, -30, -60], lA: [-18, 30, 0], lF: [0, 112, 0], hd: [0, 18, -16], f: { lI: 0, lM: 0, lR: 1.6, lL: 1.6, lT: 1.4 } }],
     [3, { rA: [-34, 34, -20], rF: [10, 0, 0], rH: [0, -30, -60], lA: [-20, 30, 0], lF: [0, 110, 0], hd: [0, 18, -12], f: { lI: 0, lM: 0, lR: 1.6, lL: 1.6, lT: 1.4 } }]] },

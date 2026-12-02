@@ -24,16 +24,20 @@ async function boot(opts, tag) {
   }
   await page.waitForFunction(() => !document.body.classList.contains('st-cut'), null, { timeout: 90000 }).catch(() => {});   // chờ hết đoạn phim mở đầu
   await page.waitForFunction(() => __island.playerVrm && (__island.playerVrm.active || __island.playerVrm.weak) && __island.emotes, null, { timeout: 180000 }).catch(() => {});
+  // đoạn phim mở đầu (ngủ gật trong lớp) bật sau khi nhân vật VRM nạp xong → chờ rồi bấm Bỏ qua
+  for (let k = 0; k < 30; k++) { const st = await page.evaluate(() => { const sk = document.querySelector('#intro .sk'); if (sk && sk.getClientRects().length) sk.click(); return { intro: !!document.getElementById('intro') || document.body.classList.contains('intro-on'), fr: __island.player.frozen }; });
+    if (!st.intro && !st.fr && k > 8) break; await page.waitForTimeout(700); }
   return page;
 }
 async function clearUi(page) {   // thoại cốt truyện tự bật (Coach Ru ở cổng trường) → bấm Bỏ qua / Tiếp như người chơi
   for (let k = 0; k < 40; k++) {
     const busy = await page.evaluate(() => { const vis = e => e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
-      const b = [...document.querySelectorAll('#stSay button, #intro .sk, [data-s], button')].find(e => vis(e) && /^(Bỏ qua|Tiếp|Đi thôi|Hiểu rồi|OK|Đóng)/.test(e.textContent.trim()));
-      if (b) b.click(); return !!b || document.body.classList.contains('st-cut'); });
+      const q = document.querySelector('#stSay button.nx'), b = vis(q) ? q : [...document.querySelectorAll('#intro .sk, button')].find(e => vis(e) && /^(Tiếp|Xong|Đi thôi|Hiểu rồi|OK|Đóng|Bỏ qua)/.test(e.textContent.trim()));   // thoại: bấm Tiếp tới hết (Bỏ qua thì Coach Ru bắt chuyện lại)
+      if (b) b.click(); return !!b || document.body.classList.contains('st-cut') || !!document.getElementById('stSay')?.getClientRects().length; });
     if (!busy) return; await page.waitForTimeout(600);
   }
 }
+async function toSchool(page) { await page.evaluate(() => document.getElementById('bSchool').click()); await page.waitForTimeout(3500); await clearUi(page); await page.waitForTimeout(2500); await clearUi(page); }   // Coach Ru ở cổng tự bắt chuyện ~3 s sau
 const shot = (page, n) => page.screenshot({ path: `${OUT}/game-${n}.png` });
 const front = page => page.evaluate(() => { const p = __island.player; p.cam.yaw = p.rot + Math.PI; p.cam.pitch = 0.18; p.cam.dist = 4.2; p.snapCamera && p.snapCamera(); });   // camera trước mặt nhân vật
 const page = await boot(DESK ? { viewport: { width: 1280, height: 800 } } : MOB, 'A');
@@ -46,14 +50,14 @@ await page.waitForTimeout(2000);
 const vis = await page.evaluate(() => { const b = document.getElementById('bEmo'), r = b.getBoundingClientRect(); return { cls: document.body.className, disp: getComputedStyle(b).display, x: r.x, y: r.y, frozen: __island.player.frozen }; });
 ok('nút 😊 hiện', vis.disp !== 'none', JSON.stringify(vis)); await shot(page, 'hud');
 await page.evaluate(() => document.getElementById('bEmo').click()); await page.waitForTimeout(600);
-const wheel = await page.evaluate(() => { const w = document.getElementById('emoWheel'); if (!w) return null; const bs = [...w.querySelectorAll('button')].map(b => b.getBoundingClientRect());
+const wheel = await page.evaluate(() => { const w = document.getElementById('emoWheel'); if (!w) return null; const bs = [...w.querySelectorAll('button')].map(b => { const r = b.getBoundingClientRect(), cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2, d = b.offsetWidth; return { left: cx - d / 2, right: cx + d / 2, top: cy - d / 2, bottom: cy + d / 2, width: d }; });   // bỏ qua hiệu ứng phóng to lúc mở
   return { n: bs.length, inside: bs.every(r => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight), minD: Math.min(...bs.map(r => r.width)) }; });
 ok('vòng 21 ô, nằm trọn màn hình, ô ≥ 40 px', wheel && wheel.n === 21 && wheel.inside && wheel.minD >= 40, JSON.stringify(wheel));
 await shot(page, 'wheel');
 // 2) chạm "Vẫy tay" trong vòng
 await page.click('#emoWheel button[data-e="wave"]'); await front(page); await page.waitForTimeout(900);
 const w1 = await page.evaluate(() => ({ cur: __island.emotes.current && __island.emotes.current.id, clip: __island.player.hero.anim.current && __island.player.hero.anim.current.getClip().name, wheel: !!document.getElementById('emoWheel') }));
-ok('chạm 👋 → vẫy tay, vòng đóng', w1.cur === 'wave' && /wave|Interact/.test(w1.clip) && !w1.wheel, JSON.stringify(w1)); await shot(page, 'wave');
+ok('chạm 👋 → vẫy tay, vòng đóng', w1.cur === 'wave' && /wave|Interact/i.test(w1.clip) && !w1.wheel, JSON.stringify(w1)); await shot(page, 'wave');
 // 3) chụp các cử chỉ trong game
 for (const [id, t] of [['dance2', 1200], ['clap', 900], ['selfie', 1400], ['think', 1300], ['wand', 450], ['sad', 1200], ['lay', 1500]]) {
   await page.evaluate(id => __island.emotes.play(id), id); await front(page); await page.waitForTimeout(t); await shot(page, id);
@@ -86,7 +90,7 @@ await page.evaluate(() => { const p = __island.player; p.teleport(p.pos.x + 400,
 const nf = await page.evaluate(() => { const S = __island.emotes.nearestSeat(); __island.emotes.play('sitChair'); return [!!S, __island.emotes.current && __island.emotes.current.id]; });
 ok('không có ghế → ngồi bệt + nhắc', nf[1] === 'sitFloor' || nf[0], JSON.stringify(nf));
 await page.evaluate(() => __island.emotes.stop());
-await page.evaluate(() => document.getElementById('bSchool').click()); await page.waitForTimeout(1500); await clearUi(page);
+await toSchool(page);
 // 8) idle sống động: đứng yên > 8 s
 await page.evaluate(() => { window.__idle = []; const iv = setInterval(() => { const c = __island.emotes.current; if (c && !window.__idle.includes(c.id)) window.__idle.push(c.id); }, 150); setTimeout(() => clearInterval(iv), 20000); });
 await page.waitForTimeout(10500);
