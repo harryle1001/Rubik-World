@@ -92,7 +92,7 @@ namespace PhaoHam
             public float moc, hen, yaw, pitch, y, goc;
             public Vector3 p, v;
             public ShipNet tau;
-            public bool coMat;
+            public bool coMat, luot;
         }
 
         readonly List<Con> caHeo = new(), caVoi = new(), beluga = new(), caMap = new();
@@ -119,8 +119,8 @@ namespace PhaoHam
             mpb = new MaterialPropertyBlock();
             bool dt = Game.LaDienThoai;
             for (int i = 0; i < (dt ? 3 : 5); i++) caHeo.Add(TaoCon(LoaiSinhVat.CaHeo, i, false));
-            if (dt) caVoi.Add(TaoCon(Random.value < 0.618f ? LoaiSinhVat.CaVoiXanh : LoaiSinhVat.CaNhaTang, 0, true));
-            else { caVoi.Add(TaoCon(LoaiSinhVat.CaVoiXanh, 0, true)); caVoi.Add(TaoCon(LoaiSinhVat.CaNhaTang, 1, true)); }
+            if (dt) caVoi.Add(TaoCon(Random.value < 0.618f ? LoaiSinhVat.CaVoiXanh : LoaiSinhVat.CaNhaTang, 0, false));
+            else { caVoi.Add(TaoCon(LoaiSinhVat.CaVoiXanh, 0, false)); caVoi.Add(TaoCon(LoaiSinhVat.CaNhaTang, 1, false)); }
             for (int i = 0; i < (dt ? 1 : 2); i++) beluga.Add(TaoCon(LoaiSinhVat.CaVoiTrang, i, false));
             for (int i = 0; i < (dt ? 2 : 3); i++) caMap.Add(TaoCon(LoaiSinhVat.CaMap, i, false));
             SinhVat.LamNong();
@@ -161,7 +161,11 @@ namespace PhaoHam
         {
             bool hien = XaCam(c.p) < hienXa;
             c.mh.Hien(hien);
-            if (hien) c.t.SetPositionAndRotation(new Vector3(c.p.x, c.y, c.p.z), Quaternion.Euler(c.pitch, c.yaw, 0));
+            if (hien)
+            {
+                c.t.SetPositionAndRotation(new Vector3(c.p.x, c.y, c.p.z), Quaternion.Euler(c.pitch, c.yaw, 0));
+                c.mh.CapNhatBong(c.y);   // bóng in hình con vật trên mặt biển khi nó bơi dưới nước
+            }
         }
 
         // ───────────── đàn cá heo bơi trước mũi tàu, thay nhau nhảy khỏi mặt nước
@@ -258,31 +262,43 @@ namespace PhaoHam
                     c.p = tieuDiem + new Vector3(Mathf.Cos(g), 0, Mathf.Sin(g)) * r; c.p.y = 0;
                     if (!GanDao(c.p, L * 1.618f) && TrongBanDo(c.p)) break;
                 }
-                c.yaw = Random.value * 360; c.trangThai = Lan; c.moc = Time.time; c.hen = Random.Range(6.854f, 26f);
+                c.yaw = Random.value * 360; c.trangThai = Lan; c.moc = Time.time; c.hen = Random.Range(6.854f, 26f); c.luot = false;
+                var toi = ShipNet.CuaToi;
+                if (toi != null && !toi.chim.Value && Random.value < 0.618f)
+                {   // lướt ngầm ngang qua dưới tàu của người chơi: chỉ thấy bóng khổng lồ trôi qua
+                    Vector3 huong = Quaternion.Euler(0, Random.Range(-60f, 60f), 0) * toi.transform.right * (Random.value < 0.5f ? 1 : -1);
+                    Vector3 diem = tieuDiem - huong * 162; diem.y = 0;
+                    if (!GanDao(diem, L * 1.618f) && TrongBanDo(diem))
+                    {
+                        c.p = diem; c.yaw = Mathf.Atan2(huong.x, huong.z) * Mathf.Rad2Deg; c.luot = true; c.hen = 78;
+                    }
+                }
             }
             float tg = Time.time - c.moc;
-            float toc = c.loai == LoaiSinhVat.CaVoiXanh ? 2.618f : 2f;
-            c.yaw += Mathf.Sin(Time.time * 0.0618f + c.chiSo * 2) * dt * 6.854f;
+            float toc = c.luot ? 4.236f : c.loai == LoaiSinhVat.CaVoiXanh ? 2.618f : 2f;
+            if (!c.luot) c.yaw += Mathf.Sin(Time.time * 0.0618f + c.chiSo * 2) * dt * 6.854f;
+            else if (XaCam(c.p) < 420 && (c.p - tieuDiem).magnitude < 42)
+                SinhVat.Bao(c.loai == LoaiSinhVat.CaVoiXanh ? "Bóng cá voi xanh khổng lồ lướt qua dưới tàu!" : "Bóng cá nhà táng lướt qua dưới tàu!",
+                            c.loai, 0, c.p, true, "bongvoi", 68);
             Vector3 f = Quaternion.Euler(0, c.yaw, 0) * Vector3.forward;
             if (GanDao(c.p + f * L, L * 0.618f)) c.yaw += dt * 26;   // né đảo
             c.p += f * toc * dt;
             float ySau = -L * 0.236f, yMat = -L * 0.05f;
-            float damBong = 0.16f;
             switch (c.trangThai)
             {
                 case Lan:
-                    c.y = ySau; c.pitch = 0; damBong = 0.16f;
-                    if (tg >= c.hen) { c.trangThai = Troi; c.moc = Time.time; }
+                    c.y = c.luot ? -L * 0.16f : ySau; c.pitch = 0;
+                    if (tg >= c.hen) { c.trangThai = Troi; c.moc = Time.time; c.luot = false; }
                     break;
                 case Troi:
                 {
                     float u = Mathf.Clamp01(tg / 2.618f);
-                    c.y = Mathf.Lerp(ySau, yMat, Mathf.SmoothStep(0, 1, u)); c.pitch = -10 * Mathf.Sin(u * Mathf.PI); damBong = Mathf.Lerp(0.16f, 0.236f, u);
+                    c.y = Mathf.Lerp(ySau, yMat, Mathf.SmoothStep(0, 1, u)); c.pitch = -10 * Mathf.Sin(u * Mathf.PI);
                     if (u >= 1) { c.trangThai = Tho; c.moc = Time.time; c.coMat = false; Phun(c); }
                     break;
                 }
                 case Tho:
-                    c.y = yMat + Mathf.Sin(Time.time * 0.618f) * 0.16f; c.pitch = Mathf.Sin(Time.time * 0.618f) * 1.618f; damBong = 0.236f;
+                    c.y = yMat + Mathf.Sin(Time.time * 0.618f) * 0.16f; c.pitch = Mathf.Sin(Time.time * 0.618f) * 1.618f;
                     if (tg >= 3.4f && !c.coMat) { c.coMat = true; Phun(c); }
                     if (tg >= 6.854f) { c.trangThai = LanXuong; c.moc = Time.time; }
                     break;
@@ -291,15 +307,12 @@ namespace PhaoHam
                     float u = Mathf.Clamp01(tg / 4.236f);
                     c.pitch = 26 * Mathf.Sin(u * Mathf.PI * 0.75f);
                     c.y = Mathf.Lerp(yMat, ySau * 1.618f, u * u);
-                    damBong = 0.236f * (1 - u) + 0.16f * u;
                     if (u >= 1) { c.trangThai = Lan; c.moc = Time.time; c.hen = Random.Range(16f, 42f); }
                     break;
                 }
             }
             c.mh.DatBoi(d.tanSo);
             Dat(c);
-            bool gan = XaCam(c.p) < 1618;
-            SinhVatHinh.DatBong(c.bong, c.p, c.yaw, d.rong[3] * 2.618f * L, L * 1.1f, gan ? damBong : 0, mpb);
         }
 
         void Phun(Con c)

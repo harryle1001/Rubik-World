@@ -30,6 +30,19 @@ namespace PhaoHam
                 EditorUtility.SetDirty(m);
             }
 
+            // vật liệu bóng in hình con vật trên mặt biển
+            var shB = Shader.Find("PhaoHam/SinhVatBong");
+            if (shB == null) Debug.LogError("[PH] thiếu shader PhaoHam/SinhVatBong");
+            else
+            {
+                string pB = ThuMuc + "/SinhVatBong.mat";
+                var mb = AssetDatabase.LoadAssetAtPath<Material>(pB);
+                if (mb == null) { mb = new Material(shB); AssetDatabase.CreateAsset(mb, pB); }
+                else mb.shader = shB;
+                mb.renderQueue = 2950;   // sau mặt nước (2900)
+                EditorUtility.SetDirty(mb);
+            }
+
             // FBX (tùy chọn): Blender → Assets/Resources/SinhVat/SV_*.fbx
             int soFbx = 0;
             foreach (var d in SinhVatHinh.Bang)

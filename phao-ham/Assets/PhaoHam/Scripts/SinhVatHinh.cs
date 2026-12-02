@@ -23,8 +23,9 @@ namespace PhaoHam
         public float hamT = 0.2f;                                          // bản lề hàm dưới
     }
 
-    /// <summary>Dựng mô hình sinh vật hoạt hình low-poly (mắt to, màu tươi). Ưu tiên FBX trong Resources/SinhVat/
-    /// (xuất bởi Tools/art/sinhvat.py); thiếu thì dựng lưới bằng mã lúc chạy — game không bao giờ thiếu model.</summary>
+    /// <summary>Mô hình sinh vật biển. Ưu tiên FBX chi tiết sát thật trong Resources/SinhVat/ (Tools/art/sinhvat.py:
+    /// vây lưỡi liềm, khe mang, rãnh họng, đốm da, nếp nhăn…); thiếu thì dựng bản đơn giản bằng mã lúc chạy
+    /// (cùng kích thước, hướng, màu) — game không bao giờ thiếu model. Mỗi con kèm bản sao lưới làm bóng trên mặt biển.</summary>
     public static class SinhVatHinh
     {
         static Color C(float r, float g, float b) => new Color(r, g, b);
@@ -35,44 +36,44 @@ namespace PhaoHam
                 rong = new[] { 0f, .07f, .10f, .11f, .10f, .08f, .055f, .035f, .02f },
                 cao  = new[] { 0f, .08f, .12f, .13f, .12f, .09f, .06f, .04f, .025f },
                 tamY = new[] { -.01f, 0f, .01f, .01f, .005f, 0f, 0f, 0f, 0f },
-                lung = C(.42f, .55f, .70f), bung = C(.96f, .96f, .94f), duoiNgang = false, coHam = true,
+                lung = C(.40f, .45f, .50f), bung = C(.95f, .95f, .93f), duoiNgang = false, coHam = true,
                 vayLungCao = .2f, vayLungT = .36f, vayLungDai = .16f, vayLungNghieng = .1f, vayNgucDai = .2f, vayNgucT = .3f,
-                duoiRong = .32f, matT = .12f, matCo = .045f, matGoc = 20, bienDo = .062f, tanSo = 4.236f, soSong = .618f },
+                duoiRong = .32f, matT = .105f, matCo = .0085f, matGoc = 12, bienDo = .062f, tanSo = 4.236f, soSong = .618f },
             new DangSinhVat { ten = "Cá heo", model = "SV_CaHeo", L = 4.236f,
                 rong = new[] { .012f, .03f, .09f, .11f, .10f, .08f, .05f, .03f, .015f },
                 cao  = new[] { .012f, .035f, .11f, .13f, .12f, .09f, .055f, .03f, .015f },
                 tamY = new[] { -.03f, -.02f, 0f, .01f, .01f, 0f, 0f, 0f, 0f },
-                lung = C(.38f, .62f, .92f), bung = C(.93f, .96f, 1f), coMa = true, duoiNgang = true,
+                lung = C(.36f, .40f, .46f), bung = C(.93f, .92f, .93f), duoiNgang = true,
                 vayLungCao = .12f, vayLungT = .44f, vayLungDai = .14f, vayLungNghieng = .1f, vayNgucDai = .14f, vayNgucT = .3f,
-                duoiRong = .32f, matT = .2f, matCo = .05f, matGoc = 15, bienDo = .062f, tanSo = 6.854f, soSong = .5f },
+                duoiRong = .32f, matT = .165f, matCo = .011f, matGoc = -4, bienDo = .062f, tanSo = 6.854f, soSong = .5f },
             new DangSinhVat { ten = "Cá voi xanh", model = "SV_CaVoiXanh", L = 26f,
                 rong = new[] { .03f, .075f, .095f, .10f, .095f, .08f, .055f, .03f, .012f },
                 cao  = new[] { .025f, .06f, .08f, .085f, .08f, .068f, .048f, .028f, .012f },
                 tamY = new[] { -.01f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f },
-                lung = C(.36f, .52f, .78f), bung = C(.80f, .88f, .97f), duoiNgang = true,
+                lung = C(.40f, .48f, .58f), bung = C(.55f, .62f, .70f), duoiNgang = true,
                 vayLungCao = .03f, vayLungT = .72f, vayLungDai = .05f, vayLungNghieng = .02f, vayNgucDai = .16f, vayNgucT = .28f,
-                duoiRong = .26f, matT = .2f, matCo = .022f, matGoc = -15, bienDo = .038f, tanSo = 1.618f, soSong = .5f },
+                duoiRong = .26f, matT = .21f, matCo = .005f, matGoc = -38, bienDo = .038f, tanSo = 1.618f, soSong = .5f },
             new DangSinhVat { ten = "Cá voi trắng", model = "SV_CaVoiTrang", L = 4.236f,
                 rong = new[] { .04f, .11f, .13f, .135f, .125f, .10f, .065f, .035f, .015f },
                 cao  = new[] { .05f, .13f, .14f, .14f, .13f, .10f, .065f, .035f, .015f },
                 tamY = new[] { 0f, .02f, .01f, 0f, 0f, 0f, 0f, 0f, 0f },
-                lung = C(.95f, .97f, 1f), bung = C(.86f, .92f, .98f), coMa = true, duoiNgang = true,
+                lung = C(.93f, .93f, .89f), bung = C(.96f, .96f, .93f), duoiNgang = true,
                 vayLungCao = .025f, vayLungT = .5f, vayLungDai = .14f, vayLungNghieng = 0f, vayNgucDai = .13f, vayNgucT = .3f,
-                duoiRong = .3f, matT = .18f, matCo = .045f, matGoc = 15, bienDo = .062f, tanSo = 4.236f, soSong = .5f },
+                duoiRong = .3f, matT = .14f, matCo = .01f, matGoc = -8, bienDo = .062f, tanSo = 4.236f, soSong = .5f },
             new DangSinhVat { ten = "Cá nhà táng", model = "SV_CaNhaTang", L = 16f,
                 rong = new[] { .07f, .095f, .10f, .10f, .095f, .08f, .055f, .03f, .012f },
                 cao  = new[] { .10f, .12f, .12f, .115f, .10f, .08f, .055f, .03f, .012f },
                 tamY = new[] { .02f, .02f, .01f, 0f, 0f, 0f, 0f, 0f, 0f },
-                lung = C(.40f, .42f, .52f), bung = C(.62f, .64f, .72f), duoiNgang = true,
+                lung = C(.27f, .27f, .30f), bung = C(.36f, .36f, .39f), duoiNgang = true,
                 vayLungCao = .035f, vayLungT = .62f, vayLungDai = .08f, vayLungNghieng = .01f, vayNgucDai = .08f, vayNgucT = .32f,
-                duoiRong = .28f, matT = .3f, matCo = .024f, matGoc = -10, bienDo = .038f, tanSo = 2.618f, soSong = .5f },
+                duoiRong = .28f, matT = .31f, matCo = .006f, matGoc = -40, bienDo = .038f, tanSo = 2.618f, soSong = .5f },
             new DangSinhVat { ten = "Megalodon", model = "SV_Megalodon", L = 26f,
                 rong = new[] { 0f, .09f, .13f, .14f, .13f, .10f, .07f, .04f, .02f },
                 cao  = new[] { 0f, .10f, .15f, .16f, .14f, .11f, .07f, .045f, .025f },
                 tamY = new[] { -.01f, 0f, .01f, .01f, .005f, 0f, 0f, 0f, 0f },
-                lung = C(.30f, .36f, .46f), bung = C(.94f, .93f, .90f), duoiNgang = false, coHam = true,
+                lung = C(.30f, .33f, .37f), bung = C(.90f, .89f, .86f), duoiNgang = false, coHam = true,
                 vayLungCao = .17f, vayLungT = .36f, vayLungDai = .16f, vayLungNghieng = .1f, vayNgucDai = .2f, vayNgucT = .3f,
-                duoiRong = .3f, matT = .11f, matCo = .03f, matGoc = 20, bienDo = .038f, tanSo = 2.618f, soSong = .618f },
+                duoiRong = .3f, matT = .1f, matCo = .0075f, matGoc = 12, bienDo = .038f, tanSo = 2.618f, soSong = .618f },
         };
 
         public static DangSinhVat Dang(LoaiSinhVat l) => Bang[(int)l];
@@ -340,9 +341,11 @@ namespace PhaoHam
         {
             public Transform goc, ham;
             public Renderer[] renderers;
+            public Renderer[] bongs = new Renderer[0];   // bóng in hình con vật trên mặt biển (PhaoHam/SinhVatBong)
             public DangSinhVat dang;
             MaterialPropertyBlock mpb;
-            float tanSo = -1;
+            float tanSo = -1, damCu = -1;
+            bool hien = true;
 
             public void DatBoi(float tanSo, float bienDoNhan = 1)
             {
@@ -362,9 +365,57 @@ namespace PhaoHam
                     mpb.SetFloat("_Pha", (goc.GetInstanceID() & 255) * 0.0618f);
                     r.SetPropertyBlock(mpb);
                 }
+                foreach (var r in bongs)
+                {
+                    if (r == null) continue;
+                    r.GetPropertyBlock(mpb);
+                    mpb.SetFloat("_DaiThan", dang.L);
+                    mpb.SetFloat("_BienDo", dang.bienDo * bienDoNhan);
+                    mpb.SetFloat("_TanSo", tanSo);
+                    mpb.SetFloat("_SoSong", dang.soSong);
+                    mpb.SetFloat("_Truc", dang.duoiNgang ? 1 : 0);
+                    mpb.SetFloat("_Pha", (goc.GetInstanceID() & 255) * 0.0618f);
+                    r.SetPropertyBlock(mpb);
+                }
             }
 
-            public void Hien(bool b) { foreach (var r in renderers) if (r != null && r.enabled != b) r.enabled = b; }
+            public void Hien(bool b)
+            {
+                hien = b;
+                foreach (var r in renderers) if (r != null && r.enabled != b) r.enabled = b;
+                if (!b) foreach (var r in bongs) if (r != null) r.enabled = false;
+                if (!b) damCu = -1;
+            }
+
+            /// <summary>Độ đậm bóng trên mặt biển (0 = tắt).</summary>
+            public void DatDam(float dam)
+            {
+                if (!hien) dam = 0;
+                if (Mathf.Abs(dam - damCu) < 0.01f) return;
+                damCu = dam;
+                mpb ??= new MaterialPropertyBlock();
+                foreach (var r in bongs)
+                {
+                    if (r == null) continue;
+                    r.enabled = dam > 0.01f;
+                    if (!r.enabled) continue;
+                    r.GetPropertyBlock(mpb);
+                    mpb.SetFloat("_Dam", dam);
+                    r.SetPropertyBlock(mpb);
+                }
+            }
+
+            /// <summary>Bóng theo độ sâu `y` (tâm thân): nổi hẳn lên thì không bóng (thấy thân thật),
+            /// lặn sát mặt nước đậm nhất, càng sâu càng nhạt. `nhan` để megalodon đậm hơn.</summary>
+            public void CapNhatBong(float y, float nhan = 1)
+            {
+                float c = 0; foreach (var x in dang.cao) c = Mathf.Max(c, x);
+                c = Mathf.Max(c * dang.L, 0.3f);
+                float sau = -y;
+                float dam = 0.5f * nhan * Mathf.SmoothStep(0, 1, (sau - c * 0.3f) / (c * 1.2f))
+                          * (1 - Mathf.SmoothStep(0, 1, (sau - dang.L * 0.4f) / (dang.L * 0.8f)));
+                DatDam(Mathf.Clamp01(dam));
+            }
         }
 
         public static MoHinh Tao(LoaiSinhVat loai, Transform cha)
@@ -406,6 +457,28 @@ namespace PhaoHam
             g.name = "Model";
             mh.goc = g.transform;
             mh.renderers = g.GetComponentsInChildren<Renderer>();
+            // bóng dưới nước: nhân bản lưới thân (không hàm) với vật liệu bóng
+            var vlb = VatLieuBong();
+            if (vlb != null)
+            {
+                var ds = new List<Renderer>();
+                foreach (var r in mh.renderers)
+                {
+                    if (mh.ham != null && r.transform == mh.ham) continue;
+                    var mf = r.GetComponent<MeshFilter>();
+                    if (mf == null || mf.sharedMesh == null) continue;
+                    var b = new GameObject("BongNuoc");
+                    b.transform.SetParent(r.transform, false);
+                    b.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
+                    var br = b.AddComponent<MeshRenderer>();
+                    br.sharedMaterial = vlb;
+                    br.shadowCastingMode = ShadowCastingMode.Off; br.receiveShadows = false;
+                    br.lightProbeUsage = LightProbeUsage.Off; br.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                    br.enabled = false;
+                    ds.Add(br);
+                }
+                mh.bongs = ds.ToArray();
+            }
             foreach (var r in mh.renderers)
             {
                 r.shadowCastingMode = dt ? ShadowCastingMode.Off : ShadowCastingMode.On;
@@ -414,6 +487,21 @@ namespace PhaoHam
             }
             mh.DatBoi(d.tanSo);
             return mh;
+        }
+
+        static Material vlBong;
+        static bool daTimBong;
+        static Material VatLieuBong()
+        {
+            if (daTimBong) return vlBong;
+            daTimBong = true;
+            var goc = Resources.Load<Material>("SinhVat/SinhVatBong");
+            if (goc != null) vlBong = new Material(goc);
+            else { var sh = Shader.Find("PhaoHam/SinhVatBong"); if (sh != null) vlBong = new Material(sh); }
+            if (vlBong == null) { Debug.LogWarning("[PH] thiếu vật liệu SinhVatBong — chạy Pháo Hạm/Dựng lại"); return null; }
+            var nuoc = Resources.Load<Material>("VatLieu/Nuoc");   // khớp độ cao sóng với mặt nước
+            if (nuoc != null && nuoc.HasProperty("_BienDo")) vlBong.SetFloat("_BienDoSong", nuoc.GetFloat("_BienDo"));
+            return vlBong;
         }
 
         // ───────────── bóng đen dưới nước (quad mờ dùng vật liệu khói "HatMo" có sẵn)

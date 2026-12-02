@@ -380,9 +380,10 @@ namespace PhaoHam
             // bóng đen dưới nước
             float dam = LaMega
                 ? pha switch { BaoTruoc => 0.682f * Mathf.SmoothStep(0, 1, u * 1.618f), Vot => 0.42f * (1 - u), Luon => 0.236f, Lan => 0.236f * (1 - u), _ => 0 }
-                : pha switch { BaoTruoc => 0.236f, Lan => 0.16f * (1 - u), _ => 0 };
+                : 0;   // cá mập: chỉ bóng in hình (bên dưới)
             float phinh = LaMega && pha == BaoTruoc ? Mathf.Lerp(0.618f, 1.0f, u) : 1;   // bóng lớn dần
             SinhVatHinh.DatBong(bong, transform.position, transform.eulerAngles.y, D.rong[3] * 2.618f * L * phinh, L * 1.0f * phinh, dam, mpbBong);
+            mh.CapNhatBong(transform.position.y, LaMega ? 1.618f : 1);   // bóng in đúng hình con vật lướt dưới mặt biển
 
             if (henTeNuoc > 0 && Time.time >= henTeNuoc)
             {
