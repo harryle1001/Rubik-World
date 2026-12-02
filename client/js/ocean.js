@@ -62,6 +62,7 @@ import { createRegions } from './island/regions/index.js';
 import { createDestiny } from './island/zone-destiny.js';
 import { createSea } from './island/sea/index.js';
 import { createLighthouse } from './island/lighthouse/index.js';
+import { createArch } from './island/rooms/index.js';
 // mini game 3D: mỗi nhóm 1 dòng import register (xem mg/host.js)
 import { createVrmNpc } from './island/vrm/vrm-npc.js';
 import { createPlayerVrm } from './island/vrm/player-vrm.js';
@@ -180,6 +181,7 @@ const vrmNpc = ctx.vrmNpc = createVrmNpc(ctx); ctx.playerVrm = createPlayerVrm(c
 const brooms = ctx.brooms = createBrooms(ctx); // 🧹 chổi bay cưỡi khắp đảo (nút 🧹 / phím J), giá chổi ở Sân Đại Sảnh Học viện
 const photo = createPhoto(ctx); // 📷 chế độ chụp ảnh: dừng thời gian, camera tự do, bộ lọc, lưu ảnh có khung logo (photo.js)
 const sea = ctx.sea = createSea(ctx); // thế giới đại dương: đội tàu thuyền theo tuyến, làng chài, ngư dân, lái thuyền buồm/ca nô, phà, cá heo/cá voi (sea/)
+const arch = ctx.arch = createArch(ctx); // nâng cấp kiến trúc biển – rừng – đền – vùng mới: nội thất vào được (phòng trong túi) + phần ngoài mới (rooms/)
 const feel = ctx.feel = createFeel(ctx); // juice: vệt gió, rung camera tiếp đất, đồng vàng bay vào ví HUD, màn chuyển, tên vùng điện ảnh (feel.js)
 const glider = createGlider(ctx); // Diều Lượn Rubik: rơi từ cao tự bung, cột khí nóng, 3·5·8 vòng, nút đỏ nhảy khỏi máy bay (glider.js)
 const silverBoard = ctx.silverBoard = createSilverBoard(ctx); // 🏄 Ván bạc bay (phím U) + đua ván (mg/sport/board-race.js)
@@ -266,6 +268,7 @@ renderer.setAnimationLoop(() => {
   sea.update(dt, clock.elapsedTime);
   teacherQuiz.update(dt);
   schoolInterior.update(dt);
+  arch.update(dt);
   schoolYard.update(dt);
   lessons.update(dt);
   quests.update(dt);

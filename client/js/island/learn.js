@@ -10,6 +10,7 @@
 import { SUBJECTS, setProvider } from './quiz-data.js';
 import { qcard } from './quiz-ui.js';
 import { BANK, setQuizProvider } from './mg/quiz.js';
+import { COAST_Q } from './rooms/learn-coast.js';   // câu hỏi nội thất biển – rừng – đền (arch-coast)
 
 export const SUBJ = {
   toan: { n: 'Toán', i: '➗' }, tv: { n: 'Tiếng Việt', i: '📖' }, kh: { n: 'Khoa học', i: '🔬' }, lsdl: { n: 'Sử – Địa', i: '🌏' }, ta: { n: 'Tiếng Anh', i: '🔤' },
@@ -83,6 +84,7 @@ function genMath(g) {
 const ITEMS = [];
 const add = (it, id) => { it.id = id; ITEMS.push(it); };
 EXTRA.forEach((it, i) => add(it, 'x' + i));
+COAST_Q.forEach((it, i) => add(it, 'ac' + i));
 SUBJECTS.khoahoc.questions.forEach((q, i) => add({ s: 'kh', g: 4, q: q.q, c: [q.choices[q.a], ...q.choices.filter((_, k) => k !== q.a)], e: q.explain }, 'qk' + i));
 SUBJECTS.bien.questions.forEach((q, i) => add({ s: 'kh', g: 4, tag: 'bien', q: q.q, c: [q.choices[q.a], ...q.choices.filter((_, k) => k !== q.a)], e: q.explain, hint: q.hint }, 'qb' + i));
 BANK.vocab.forEach((t, i) => add({ s: 'ta', g: i < 9 ? 1 : 2, q: t.q, c: [t.a, ...t.wrong], e: t.why || `Đáp án: ${t.a}` }, 'mv' + i));

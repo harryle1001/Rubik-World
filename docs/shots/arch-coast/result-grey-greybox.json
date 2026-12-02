@@ -1,0 +1,33 @@
+{
+ "res": [
+  {
+   "id": "lh-house",
+   "door": {
+    "x": -365.7,
+    "z": 387.1,
+    "y": 5,
+    "ground": 5,
+    "py": 5
+   },
+   "out": {
+    "calls": 53,
+    "tris": 125911
+   },
+   "walkedIn": true,
+   "in": {
+    "calls": 43,
+    "tris": 73746
+   },
+   "wall": {
+    "lz": 12.5,
+    "D": 13,
+    "lx": 3.66,
+    "ly": 0,
+    "inside": true
+   },
+   "hots": 7,
+   "exited": true
+  }
+ ],
+ "errors": []
+}
