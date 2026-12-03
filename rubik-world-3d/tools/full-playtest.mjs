@@ -461,8 +461,8 @@ await run('academy', 'Học viện: đi bộ tới cổng lâu đài → sân �
   const I = await ev(() => { const i = __island.academy.interior; return { inside: i.inside, k: i.level, foot: i.toWorld(30, 49.5, 0), top: i.toWorld(49, 49.5, 1) }; });
   if (!I.inside) throw new Error('bấm vào nhưng không ở trong lâu đài');
   await shot('trong-lau-dai');
-  // như người chơi: tiền sảnh → cửa nam → hành lang vòng (phía tây, tránh lỗ giếng cầu thang xoay) → cửa Sảnh đón → chân cầu thang đá
-  const WP = await ev(() => { const i = __island.academy.interior; return [[44.5, 9], [44.5, 14.5], [31.5, 14.5], [31.5, 40.5], [44.5, 40.5], [44.5, 46], [30.5, 49.5]].map(([x, z]) => i.toWorld(x, z, 0)); });
+  // như người chơi: tiền sảnh → cửa nam → hành lang vòng (phía tây, tránh lỗ giếng cầu thang xoay) → cửa Sảnh đón → dọc mép bắc cầu thang (gầm cầu thang hở, đừng chui vào) → chân cầu thang đá
+  const WP = await ev(() => { const i = __island.academy.interior; return [[44.5, 9], [44.5, 14.5], [31.5, 14.5], [31.5, 40.5], [44.5, 40.5], [44.5, 44.3], [32.5, 44.3], [30.5, 49.5]].map(([x, z]) => i.toWorld(x, z, 0)); });
   let r; for (const w of WP) { r = await walkTo(w[0], w[2], { sec: 25, near: 1.2 }); if (!r.ok) break; }
   row.note += ` chân cầu thang:${r.ok}`;
   r = await walkTo(I.top[0], I.top[2], { sec: 30 }); const y = (await P()).y;
@@ -517,7 +517,8 @@ await run('destiny', 'Rừng Thiên Định (đảo chính): đi bộ vào thung
   // theo lối mòn bí mật như người chơi: bia khắc đá → đom đóm → đá bước → khe dốc → ngã ba → sương → cầu khỉ → hang → thung lũng → hồ gương
   await goNear(D.guide[0][0] + 3, D.guide[0][1] + 3); let r = null, i = 0;
   const st = (t, a = D.trail[0], b = D.trail[1]) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];   /* đá bước: đi dọc tim hàng đá như người chơi cẩn thận */
-  const T2 = []; D.trail.slice(2).forEach((w, j, A) => { if (!D.lan.includes(String(w))) return T2.push(w); const a = A[j - 1], b = A[j + 1]; T2.push([(a[0] + w[0]) / 2, (a[1] + w[1]) / 2]); if (!D.lan.includes(String(b))) T2.push([(w[0] + b[0]) / 2, (w[1] + b[1]) / 2]); });   /* bãi sương: đi qua trung điểm giữa 2 đèn (đèn đá nằm ngay trên đường thẳng tới đèn kế) */
+  const T2 = []; D.trail.slice(2).forEach((w, j, A) => { if (String(w) === '-113,-299') T2.push([-109.8, -301.2], [-110, -299.2]);   /* vòng qua khúc gỗ đổ giữa lối (−112; −300,5) phía đông */
+    if (!D.lan.includes(String(w))) return T2.push(w); const a = A[j - 1], b = A[j + 1]; T2.push([(a[0] + w[0]) / 2, (a[1] + w[1]) / 2]); if (!D.lan.includes(String(b))) T2.push([(w[0] + b[0]) / 2, (w[1] + b[1]) / 2]); });   /* bãi sương: đi qua trung điểm giữa 2 đèn (đèn đá nằm ngay trên đường thẳng tới đèn kế) */
   const route = [...D.guide.slice(1, 6), st(0.25), st(0.5), st(0.75), ...D.guide.slice(6), ...T2, D.lake], fogIn = route.findIndex(w => String(w) === String(D.fogIn));
   for (let k = 0, back = 0; k < route.length; k++) { const w = route[k];
     r = await walkTo(w[0], w[1], { sec: 40, run: false, near: 0.9 }); i = k + 1;
