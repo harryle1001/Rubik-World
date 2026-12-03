@@ -554,8 +554,8 @@ await run('lighthouse', 'Hải đăng: thuyền ra đảo đá → vào tháp �
   if (top < deck - 0.5) throw new Error('không leo tới đỉnh');
 });
 await run('village', 'Làng chài Vịnh Én: đi bộ dọc cầu tàu', async row => {
-  const V = await ev(async () => { const s = await import('/js/island/sea/site.js'); return { a: s.toW(-12, s.PIER_V), b: s.toW(30, s.PIER_V) }; });
-  await goNear(V.a[0], V.a[1]); const r = await walkTo(V.b[0], V.b[1], { sec: 30 }); row.note = JSON.stringify(r); await shot('lang-chai');
+  const V = await ev(async () => { const s = await import('/js/island/sea/site.js'); return { a: s.toW(s.PIER_U0 + 1, s.PIER_V), b: s.toW(30, s.PIER_V) }; });   /* đứng ngay đầu cầu, đúng tim cầu (rộng 3 m): xuất phát lệch 2 m thì đi dọc mép rồi trượt xuống nước */
+  await goNear(V.a[0], V.a[1]); const r = await walkTo(V.b[0], V.b[1], { sec: 45 }); row.note = JSON.stringify(r); await shot('lang-chai');
   if (!r.ok) throw new Error('không đi hết cầu tàu');
 });
 // ================= DI CHUYỂN TỔNG (sau khi ghép up-move · up-slope · up-bike · up-traverse · up-emote) =================
