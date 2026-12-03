@@ -32,6 +32,7 @@ namespace PhaoHam
             VatLieuHieuUng();
             Prefab();
             XayDungSinhVat.Dung();   // phiên Sinh vật biển (Editor/XayDungSinhVat.cs)
+            TaiNguyenNgoai.Chay();   // gói Asset Store (nếu máy có): đổi URP + danh mục cho TrangTriNgoai
             DungCanh();
             CaiPlayer();
             AssetDatabase.SaveAssets();
