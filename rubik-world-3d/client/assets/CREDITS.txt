@@ -264,6 +264,10 @@ Hải đăng Mũi Sóng (client/js/island/lighthouse/): chỉ dùng lại model 
   prop_crate_tomatoes, plant_bush_small, plant_beach_grass, furn_table_small, furn_chair_wood, furn_cabinet, furn_table_round,
   furn_bookshelf_full (Kenney / KayKit / Quaternius, CC0 — xem trên) và models/rua.glb (rùa biển). Tháp, cầu thang, thấu kính, bọt sóng,
   hải âu, chùm sáng dựng bằng code (không có model CC0 đi vào được); còi sương mù tổng hợp bằng WebAudio. Không tải thêm tài nguyên mới.
+Chi tiết thế giới (client/js/island/world-detail.js, 12/2026): chỉ dùng lại model CC0 đã có — không tải thêm tài nguyên mới.
+  Kenney (CC0): kit/prop_stall_red, prop_stall_green, prop_cart, prop_crate_tomatoes, prop_crate_carrots, prop_bench_park, prop_planter,
+  prop_lamppost, prop_signpost, plant_hedge, path_stones, plant_beach_grass (màu texture bảng màu nướng vào màu đỉnh lúc nạp — terrain.js NATURE.bake).
+  Quaternius Ultimate Nature (CC0): qn_tree_*, qn_birch_a, qn_pine_*, qn_bush_a, qn_flowers, qn_grass_b, qn_plant_a, qn_log (lùm cây, đồng hoa, gỗ trôi dạt).
 
 Nội thất kiến trúc khu Trường/Thị trấn/Ga/Sân bay (client/js/island/interiors/, docs/arch-school.md):
   Texture sàn CC0 1.0 từ Poly Haven (https://polyhaven.com/license — "CC0"), bản 1k thu nhỏ còn 512 px:
@@ -283,6 +287,5 @@ models/kit/pk_*.glb (thuyền buồm nhỏ/vừa/lớn, xác tàu, thuyền chè
 tex/ground-detail.jpg  "Leafy Grass" — Poly Haven (Rob Tuytel), CC0 1.0 — https://polyhaven.com/a/leafy_grass (bản diffuse 1k → 512 px, đen trắng, tăng tương phản; vân đất nhìn gần trong js/island/paint/meadow.js)
 Thảm cỏ & hoa dại (js/island/paint/meadow.js): tranh 8 ô cỏ/hoa vẽ bằng canvas 2D trong code — không dùng ảnh ngoài.
 == Giáng sinh (js/island/paint/noel.js) ==
-assets/noel/pack.wasm, pack.json, Textures/colormap.png — "Holiday Kit" 2.0 của Kenney (www.kenney.nl), giấy phép CC0 1.0. 24 model: cây thông, quà, người tuyết, tuần lộc, xe trượt, kẹo gậy, lính gỗ, vòng nguyệt quế, tàu hoả đồ chơi, bánh gừng, đèn lồng.
-  (Textures/colormap.png hiện là ẢNH TẠM trắng 16×16 do phiên up-fix tạo — bản gốc Kenney chưa được commit, 404 làm lỗi tải trang; chép bản gốc từ máy tính đè lên rồi `git add -f` — .gitignore bỏ qua *.png nên bản gốc bị sót.)
+assets/noel/pack.wasm, pack.json, Textures/colormap.png — "Holiday Kit" 2.0 của Kenney (www.kenney.nl), giấy phép CC0 1.0. 24 model: cây thông, quà, người tuyết, tuần lộc, xe trượt, kẹo gậy, lính gỗ, vòng nguyệt quế, tàu hoả đồ chơi, bánh gừng, đèn lồng. (colormap.png 512² lấy từ bản sao CC0 github.com/shorepine/kenney 3d/holiday/Textures — trước bị thiếu → 404, model trắng).
 Cây thông lớn, ngôi sao, bóng đèn nháy, đường ray: tự vẽ bằng code. Nhạc chuông "Jingle Bells" (J. Pierpont, 1857 — phạm vi công cộng), tổng hợp bằng Web Audio.

@@ -39,12 +39,13 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
   yield;
   // --- tường thành + 8 tháp canh quanh mép vách ---
   const Cw = L.curtain, Bg0 = L.bridge;
-  K.curtain(Cw, { front: [[-133.5, -126.5], [-L.gate, L.gate]],   // khe tây: đường Tàu Pha Lê (train/route.js B_V = −130)
+  K.curtain(Cw, { front: [[-133.5, -126.5], [-L.gate, L.gate], [123.6, 131.2]],   // khe tây: đường Tàu Pha Lê (train/route.js B_V = −130) · khe đông: cổng Phố Phép Thuật
+   // (trước: tường thấp nhìn thấy nhưng hộp va chạm cao 5 m → tường tàng hình, không vào được hẻm từ bến; unify.js thêm bậc đá 2 bên)
  back: [[-L.back, L.back]], west: [[Bg0.u - Bg0.w - 1, Bg0.u + Bg0.w + 1]], east: [] });
   for (const [u, v] of WATCH.at) K.watch(u, v, WATCH.r, WATCH.h);
   yield;
-  // --- cầu cạn nhiều nhịp vòm: đường băng → cổng sau (nhánh A dọc v, nhánh B dọc u) ---
-  const vw = VIA.w, yA0 = ground(VIA.uA, VIA.vA0) + 0.3, sl = (Y - yA0) / (-vw - VIA.vA0 + VIA.uB1 - VIA.uA - vw), yC = yA0 + (-vw - VIA.vA0) * sl;
+  // --- cầu cạn nhiều nhịp vòm: đường băng → cổng sau (nhánh A dọc v, nhánh B dọc u); đầu cầu cao hơn đất 0,1 m (≤ 0,3: bước lên được — trước 0,3 + dốc đất = 0,36 m → chặn) ---
+  const vw = VIA.w, yA0 = ground(VIA.uA, VIA.vA0) + 0.1, sl = (Y - yA0) / (-vw - VIA.vA0 + VIA.uB1 - VIA.uA - vw), yC = yA0 + (-vw - VIA.vA0) * sl;
   K.arcade('v', VIA.vA0, -vw, VIA.uA, yA0, yC, vw);                 // nhánh A
   K.arcade('v', -vw, vw, VIA.uA, yC, yC, vw, [-1]);                 // chiếu nghỉ ở góc (mở về phía nhánh B)
   wall.box(vw - 0.5, vw, yC, yC + 1.1, VIA.uA - vw, VIA.uA + vw, C_WALL_D); solid(VIA.uA - vw, VIA.uA + vw, vw - 0.5, vw, yC + 1.1);

@@ -100,7 +100,9 @@ export function createPlayer(ctx) {
   let hero = null; const animState = {};
   self.animState = animState; self.emoOff = new THREE.Vector3();   // emotes.js: khoá hoạt ảnh cử chỉ + lệch hình khi ngồi ghế (khung nhân vật: x phải, y lên, z trước)
   self.ready = loadHero(ctx.heroKind || 'student-male-a').then(r => { if (!r) { h.body.visible = true; self.heroFailed = true; return; } hero = r; h.body.visible = false; h.root.add(r.model); r.anim.play(r.set.idle, 0); });
-  self.emote = name => { if (hero) emote(hero, animState, name); };
+  // cử chỉ của người chơi: NPC gần đó nhìn thấy và đáp lại (town-people.js · ctx.playerEmote); cử chỉ từ nơi khác báo qua sự kiện 'rw-emote'
+  self.emote = name => { if (hero) emote(hero, animState, name); ctx.playerEmote = { name, t: performance.now() }; };
+  addEventListener('rw-emote', e => { const n = e.detail && (e.detail.name || e.detail); if (n) ctx.playerEmote = { name: n, t: performance.now() }; });
   self.setHero = r => { if (!r || r === hero) return; if (hero) hero.model.removeFromParent(); hero = r; h.body.visible = false; h.root.add(r.model); r.anim.play(r.set.idle, 0); };   // đổi nhân vật (vrm/player-vrm.js)
   let stepT = 0, stepPh = 1, jumpBuf = 0, coyote = 0;
   // trạng thái chuyển động mượt (tạo 1 lần, không cấp phát mỗi khung hình)
@@ -189,6 +191,9 @@ export function createPlayer(ctx) {
         // chốt cuối: trượt dốc/đẩy gốc cây có thể lấn vào vật khác → đẩy lưới lần nữa; còn lấn gốc cây/đá thì đứng lại chỗ cũ (luôn hợp lệ)
         if (nx !== ox || nz !== oz) { if (ctx.collide) { const r = ctx.collide.resolve(ox, oz, nx, nz, pos.y, R0, sup); nx = r.x; nz = r.z; }
           for (const c of N.cols) { const rr = c.r + R0 - 0.01, dn = Math.hypot(nx - c.x, nz - c.z); if (dn < rr && dn < Math.hypot(ox - c.x, oz - c.z) - 0.005 && !(GL && pos.y > terrain.heightAt(c.x, c.z) + (c.h || 8))) { nx = ox; nz = oz; break; } } }
+      } else if (ctx.collide && !V.plane && !V.train && !V.ferry && pos.y - sup(nx, nz, pos.y) < 21) {   // chổi/khinh khí cầu chưa bay cao hẳn: không xuyên nhà, cây, cột, hàng rào, mái (lưới chung collide.js giữ cả dải độ cao)
+        const r = ctx.collide.resolve(ox, oz, nx, nz, pos.y, V.colR || 0.45, sup); if (r.hit) vel.multiplyScalar(0.9); nx = r.x; nz = r.z;
+        if (sup(nx, nz, pos.y) > pos.y + STEP && sup(ox, oz, pos.y) <= pos.y + STEP) { if (sup(nx, oz, pos.y) <= pos.y + STEP) nz = oz; else if (sup(ox, nz, pos.y) <= pos.y + STEP) nx = ox; else { nx = ox; nz = oz; } }   // mặt đỡ phía trước cao hơn chân > 1,1 m (vách tháp, mép mái): là tường — không bị nhấc vọt lên nóc
       }
       if (V && V.water) { if (sup(nx, nz) > CFG.island.waterLevel - 0.3) { nx = ox; nz = oz; vel.multiplyScalar(0.3); } } // thuyền: chỉ đi trên nước
       else if (V && !fly && sup(nx, nz) < CFG.island.waterLevel - 0.3) { nx = ox; nz = oz; vel.multiplyScalar(-0.5); self.hitWater = true; } // xe đạp: dừng ở mép nước, bật lùi nhẹ (vehicles.js báo)

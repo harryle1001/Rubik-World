@@ -112,7 +112,7 @@ export function createEmotes(ctx) {
     const dur = playOn(h, st, E); if (!dur) return false;
     cur = E; held = E.loop ? E : null; idleT = 0;
     if (!h.isVrm && net && net.bubble && net.id) net.bubble(net.id, E.icon, true);   // nhân vật chibi: thêm bong bóng cho rõ nghĩa
-    fx(E, h); if (!E.idle && !opt.local) send(E);
+    fx(E, h); if (!E.idle && !opt.local) { send(E); ctx.playerEmote = { name: E.id, t: performance.now() }; }   // NPC gần đó đáp lại (town-people.js)
     return true;
   }
   function stop(silent) {

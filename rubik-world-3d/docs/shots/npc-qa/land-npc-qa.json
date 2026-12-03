@@ -1,0 +1,37 @@
+[
+ {
+  "id": "group-talk",
+  "ok": true,
+  "note": "3 bạn nói chuyện, cử chỉ thấy trong 8 s: Idle,Laugh,Head_Yes,Wave,Talk"
+ },
+ {
+  "id": "chase",
+  "ok": true,
+  "note": "3 bạn chạy (Running_A,Running_A,Running_A), quãng 4 s (máy ảo ~1–5 FPS): 5.1, 4.3, 5.0 m {\"d\":7.3,\"h\":12,\"vis\":true}"
+ },
+ {
+  "id": "lunch",
+  "ok": true,
+  "note": "ghế đá: {\"kids\":[\"Sit_Chair\",\"Sit_Chair\"],\"box\":[true,true]}"
+ },
+ {
+  "id": "wave-back",
+  "ok": true,
+  "note": "người chơi vẫy → 1 NPC trong 8 m, clip: Idle,Wave"
+ },
+ {
+  "id": "pair-talk",
+  "ok": true,
+  "note": "cặp đứng nói chuyện: {\"seen\":{\"Idle\":190,\"Walking_A\":10,\"Head_No\":1,\"Talk\":8,\"Head_Yes\":6},\"diag\":{\"pairs\":215,\"still\":16,\"n\":20,\"min\":0.46,\"h\":9.1}}"
+ },
+ {
+  "id": "teacher-clip",
+  "ok": true,
+  "note": "thầy cô: [\"Lecture\",[\"Head_Yes\",\"Wave\",\"Talk\",\"Laugh\",\"Lecture\"]]"
+ },
+ {
+  "id": "console",
+  "ok": true,
+  "note": "không lỗi console"
+ }
+]

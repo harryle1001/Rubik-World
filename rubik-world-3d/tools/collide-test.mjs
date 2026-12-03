@@ -4,6 +4,8 @@
 // In JSON kết quả từng ca + chi phí JS/khung của collide.js (update + resolve + camClear) khi đi lại.
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
 const { chromium } = require('playwright'); import fs from 'fs';
+// --sweep: bot dò TOÀN ĐẢO (lưới điểm + lao vào mọi vật, trong mọi toà nhà, chạy/xe đạp/chổi bay thấp, đi qua cửa) — tools/collide-sweep.mjs
+if (process.argv.includes('--sweep')) { await import('./collide-sweep.mjs'); process.exit(0); }
 const MOBILE = process.argv.includes('--mobile'), OUT = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'docs/shots/collide';
 const N = +((process.argv.find(a => a.startsWith('--n=')) || '--n=40').slice(4)), sfx = MOBILE ? '-mobile' : '';
 fs.mkdirSync(OUT, { recursive: true });

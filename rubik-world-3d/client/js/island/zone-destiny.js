@@ -60,11 +60,11 @@ export function createDestiny(ctx) {
   // =====================================================================================
   // A. LỐI MÒN BÍ MẬT
   // =====================================================================================
-  // ----- A1. 13 đá bước qua lạch (Fibonacci) -----
-  { const [a, b] = P.STONES, n = 13;
-    for (let i = 0; i < n; i++) { const t = i / (n - 1), x = a[0] + (b[0] - a[0]) * t + (i % 2 ? 0.16 : -0.16), z = a[1] + (b[1] - a[1]) * t, r = 1.3 * [1, 0.92, 1.08][i % 3], y = 0.34;
+  // ----- A1. 21 đá bước qua lạch (Fibonacci; trước 13 viên cách 1,62 m → khe nước giữa 2 viên, đi bộ hụt chân) -----
+  { const [a, b] = P.STONES, n = 21;
+    for (let i = 0; i < n; i++) { const t = i / (n - 1), x = a[0] + (b[0] - a[0]) * t + (i % 2 ? 0.16 : -0.16), z = a[1] + (b[1] - a[1]) * t, r = 1.0 * [1, 0.92, 1.08][i % 3], y = 0.34;
       stones.push([x, y - 0.9, z, r, 0.9, i * 1.3, i % 5 === 2 ? '#86a868' : '#aaa393']);
-      ctx.decks.push({ x0: x - 1.25, x1: x + 1.25, z0: z - 1.25, z1: z + 1.25, y }); }   // mặt đá 2,5 × 2,5 m (trước 1,64 m: lối chéo + đá vuông → góc khuyết, lệch 0,7 m là rơi lạch)
+      ctx.decks.push({ x0: x - 0.95, x1: x + 0.95, z0: z - 0.95, z1: z + 0.95, y }); }   // mặt đá 1,9 m, 21 viên cách 0,97 m (trước 13 viên 1,64 m: lối chéo hở góc, lệch 0,7 m là rơi lạch)
     // bậc đá chân khe dốc: đá cuối (0,34 m) → chân dốc 0,9 m dốc 1,3 (> 48°) bị luật dốc chặn → kẹt/rơi lạch. Phiến phẳng 0,9 m nối 2 bên.
     const lx = P.RAMP.x, lz = P.RAMP.z0 + 0.35; stones.push([lx, 0, lz, 1.05, 0.9, 0, '#a8a192']);   // hình đá nằm trọn trong mặt đỡ (lòi ra ngoài → lưới va chạm coi là vách 0,56 m)
     ctx.decks.push({ x0: lx - 1.6, x1: lx + 1.6, z0: lz - 1.2, z1: lz + 1.2, y: 0.9 }); }
@@ -115,6 +115,8 @@ export function createDestiny(ctx) {
     for (let k = 0; k < 8; k++) moss(B, x + (rnd() - 0.5) * 0.5, y + 0.4 + k * 0.62, z - 0.6, 0.4 + rnd() * 0.16, 0.9); }   // rêu chỉ ở mặt bắc (−z)
   // nhánh đúng có lối đá mờ; nhánh sai cũng có vài viên để không lộ đáp án
   pathStones([P.F1, [P.F1[0] + 4.4, P.F1[1]], P.FOG.in], 1.2); pathStones([P.F1, [P.F1[0], P.F1[1] - 7]], 1.2); pathStones([P.F1, [P.F1[0] - 7, P.F1[1]]], 1.2);
+  // ngưỡng đá ở cửa ra bãi sương (x −107,6) dày 0,31–0,56 m > 0,3 → collide.js chặn: 2 bậc mặt đi (vô hình) nâng chân lên trước khi bước qua
+  ctx.decks.push({ x0: -109.4, x1: -105.2, z0: -309.6, z1: -306.4, y: H(P.FOG.out[0], P.FOG.out[1]) + 0.2 }, { x0: -108.4, x1: -106.6, z0: -309.6, z1: -306.4, y: H(P.FOG.out[0], P.FOG.out[1]) + 0.4 });
   pathStones([P.FOG.out, P.F2, [P.F2[0], P.F2[1] + 6], [-113, -299], [-119, -297], P.BRIDGE[0]], 1.2); pathStones([P.F2, [P.F2[0], P.F2[1] - 7]], 1.2); pathStones([P.F2, [P.F2[0] - 7.5, P.F2[1]]], 1.2);
   // ----- A7. bãi sương: 6 đèn đá dẫn đường + đá lát thưa -----
   for (const [x, z] of P.LANTERNS) lantern(x, z, 1.3);
