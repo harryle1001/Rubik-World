@@ -392,7 +392,7 @@ await run('broom', 'Chổi 🧹: gọi, bay lên, bay tới, hạ, xuống', asy
   for (let i = 0; i < 10 && (await ground()) < 3; i++) await up(1500); const g = await ground(); await forward(3000);   // máy ảo SwiftShader có lúc ~2 fps: giữ theo giờ thật → giữ tới khi đủ cao (≤ 10 lượt)
   for (let i = 0; i < 16 && !(await ev(() => __island.player.grounded)); i++) await down(1500);
   for (let k = 0; k < 4 && (await ev(() => !!__island.player.vehicle)); k++) { if (k) await down(2500); await tap('#bBroom'); await T(1200); if (await ev(() => !!__island.player.vehicle)) await act(/Xuống|🧹/, { sec: 3, must: false }); await T(1200); }   /* chưa chạm đất thì bị từ chối → hạ thêm rồi thử lại */
-  row.note = `cao ${g} m`; if (await ev(() => !!__island.player.vehicle)) throw new Error('không xuống chổi được');
+  row.note = `cao ${g} m`; if (await ev(() => !!__island.player.vehicle)) throw new Error('không xuống chổi được ' + (await ev(async () => { const p = __island.player, q = p.pos, T = await import('/js/island/terrain.js').catch(() => ({})); return JSON.stringify({ x: +q.x.toFixed(2), y: +q.y.toFixed(2), z: +q.z.toFixed(2), gr: p.grounded, lift: p.vehicle && p.vehicle.lift }); })));
   if (g < 1.5) throw new Error('chổi không bay lên');
 });
 await run('board', 'Ván bạc 🏄: lên, lướt, xuống', async row => {
