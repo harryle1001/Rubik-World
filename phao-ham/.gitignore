@@ -20,3 +20,23 @@ crashlytics-build.properties
 /.utmp/
 *.apk
 *.aab
+
+# Gói Asset Store (tải bằng tài khoản Unity của chủ dự án, quá lớn cho git) — nhập lại từ Package Manager > My Assets
+/Assets/AdobeMano/
+/Assets/AdobeMano.meta
+/Assets/SkyIsland_Pack_Free_01/
+/Assets/SkyIsland_Pack_Free_01.meta
+/Assets/GolemKin/
+/Assets/GolemKin.meta
+/Assets/HardArtcore/
+/Assets/HardArtcore.meta
+/Assets/FreeCharacter/
+/Assets/FreeCharacter.meta
+/Assets/JMO Assets/
+/Assets/JMO Assets.meta
+/Assets/Stylized Sea Chest/
+/Assets/Stylized Sea Chest.meta
+/Assets/Sat Productions/
+/Assets/Sat Productions.meta
+/Assets/SwitchbackGames/
+/Assets/SwitchbackGames.meta
