@@ -276,7 +276,8 @@ export function buildSchoolZone(a) {
     SB.cyl(1.25, 1.35, 0.45, x, Y, z, C.stone, 8); GR.cyl(1.08, 1.08, 0.04, x, Y + 0.43, z, C.woodD, 8);
     if (x2 < 1600) stoneBench(SB, x, z + 1.95, 0);
   }
-  for (const [x2, y2] of [[120, 380], [380, 400], [1130, 370], [1640, 330], [1640, 450]]) if (!nearDoor(X3(x2), Z3(y2), 2) && !inRoom(x2, y2, 10)) { const x = X3(x2), z = Z3(y2); phuong.push([x, z, 0.95]); SB.cyl(1.0, 1.1, 0.4, x, Y, z, C.stone, 8); }
+  // [120, 380] (bồn cây ngay sau cổng, giữa trục điểm xuất phát → sân trường) bỏ: chắn lối vào chính, nhất là khi leo mép/nhảy rào (traverse) bắt bồn 0,4 m
+  for (const [x2, y2] of [[380, 400], [1130, 370], [1640, 330], [1640, 450]]) if (!nearDoor(X3(x2), Z3(y2), 2) && !inRoom(x2, y2, 10)) { const x = X3(x2), z = Z3(y2); phuong.push([x, z, 0.95]); SB.cyl(1.0, 1.1, 0.4, x, Y, z, C.stone, 8); }
   for (const [x2, y2] of [[200, 435], [500, 435], [1100, 435], [870, 700], [1180, 735], [1640, 700]]) if (!nearDoor(X3(x2), Z3(y2), 1.6)) stoneBench(SB, X3(x2), Z3(y2), 0);
   for (const [x2, y2] of D.LAMPS || []) lampPost(SB, X3(x2), Z3(y2));
   {

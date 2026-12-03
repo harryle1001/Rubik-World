@@ -224,6 +224,27 @@ export function createTerrain(scene) {
   const NAT = { add: (k, l) => addNature(k, l), skip: null, relayout: () => { for (const S of lodSets) S.relayout(S.last); } };
   const pick = a => a[Math.floor(rand() * a.length)];
   const view = { x: 0, z: 0, dx: 0, dz: -1, cos: -2, yaw: 0, on: false };   // hình nón nhìn (mặt phẳng XZ), cos < -1 → tắt lọc
+  // vòng va chạm thân cây/đá ĐO TỪ MODEL (bán kính lớn nhất trong dải 0,3–1,4 m trên gốc, theo tỷ lệ từng cây) — cho MỌI cây/đá/gốc/khúc gỗ,
+  // kể cả cây do khu khác thêm (nature.add); vòng cũ (plant colR) nhỏ hơn thì nới ra. Bụi, hoa, cỏ: không.
+  const colAt = new Map(); let colN = 0;
+  const colKey = (x, z) => Math.round(x * 2) * 100003 + Math.round(z * 2);
+  function trunkCols(set, def, kind) {
+    if (!/tree|pine|palm|rock/.test(def.type) && !/stump|log/.test(kind)) return;
+    if (!set.prof) { const p = set.geo.attributes.position; set.geo.computeBoundingBox(); const y0 = set.geo.boundingBox.min.y, y1 = set.geo.boundingBox.max.y, NB = 32, pr = new Float32Array(NB);
+      for (let i = 0; i < p.count; i++) { const b = Math.min(NB - 1, Math.floor((p.getY(i) - y0) / (y1 - y0 + 1e-6) * NB)), r = Math.hypot(p.getX(i), p.getZ(i)); if (r > pr[b]) pr[b] = r; }
+      set.prof = { y0, y1, NB, pr }; set.colDone = 0; }
+    for (; colN < colliders.length; colN++) { const c = colliders[colN]; colAt.set(colKey(c.x, c.z), c); }
+    const P = set.prof, h = P.y1 - P.y0;
+    for (const items = set.items; set.colDone < items.length; set.colDone++) {
+      const e = items[set.colDone].m.elements, sc = Math.hypot(e[0], e[1], e[2]), x = e[12], z = e[14];
+      let r = 0;
+      if (sc > 3) { const pos = set.geo.attributes.position; for (let i = 0; i < pos.count; i++) { const yv = pos.getY(i) * sc; if (yv > 0.3 && yv < 1.4) { const q = Math.hypot(pos.getX(i), pos.getZ(i)) * sc; if (q > r) r = q; } } if (!r) r = P.pr[0] * sc; }   // cây phóng to (cây khổng lồ): đo đúng dải 0,3–1,4 m từ đỉnh model (cành sà thấp)
+      else for (let b = 0; b < P.NB; b++) { const yb = (P.y0 + (b + 0.5) / P.NB * h) * sc; if (yb > 0.3 - h * sc / P.NB && yb < 1.4) r = Math.max(r, P.pr[b] * sc); }
+      r = Math.min(r * (sc > 3 ? 1 : 0.92), def.type === 'rock' || /log/.test(kind) ? 2.6 : sc > 3 ? 9 : 1.2);   // cây khổng lồ (×27, cao 33 m): gốc rộng tới ~4 m if (r < 0.08) continue;
+      let c = null; for (let dx = -1; dx <= 1 && !c; dx++) for (let dz = -1; dz <= 1 && !c; dz++) c = colAt.get(colKey(x + dx * 0.5, z + dz * 0.5)) || null;
+      if (c && Math.hypot(c.x - x, c.z - z) < 0.5) { if (c.r < r) c.r = r; } else { const n = { x, z, r }; colliders.push(n); colAt.set(colKey(x, z), n); colN = colliders.length; }
+    }
+  }
   function kitSet(kind, items = []) {
     const def = NATURE[kind], mat = natureMat(def.wind || 0, def.push || 0);
     const lodOK = def.far && def.type !== 'rock';   // cây: tầng thứ 3 > 89 m dùng khối giản lược (lowGeo)
@@ -231,6 +252,7 @@ export function createTerrain(scene) {
     const mk = (geo, shadow, mt = mat) => { const m = new THREE.InstancedMesh(geo, mt, set.cap); m.castShadow = shadow; m.receiveShadow = true; m.name = 'nature-' + kind; scene.add(m); return m; };
     set.build = () => {
       if (!set.geo || !items.length) return;
+      trunkCols(set, def, kind);
       if (set.cap >= items.length) return set.relayout(set.last);
       for (const m of [set.near, set.far, set.lod]) if (m) { scene.remove(m); m.dispose(); }
       set.cap = Math.ceil(items.length * 1.1); set.near = mk(set.geo, !!def.shadow); set.far = def.far ? mk(set.lodGeo || set.geo, false) : null;
@@ -407,8 +429,38 @@ export const NATURE = {
   mushrooms:{ type: 'plant', r: 0.2, model: 'mushroom_red', parts: ['cap', 'stalk'], tints: ['#e0503e', '#f07a3a', '#c9864f'], copies: 3, spread: 0.25, dist: 45 },
   stump:    { type: 'plant', r: 0.25, model: 'qn_stump', w: 0.37, tints: ['#6aae55'], dist: 60 },
   log:      { type: 'plant', r: 0.5, model: 'qn_log', w: 1.0, tints: ['#6aae55'], dist: 60 },
+  // đồ vật đời sống & lấp khoảng trống (world-detail.js) — model Kenney CC0, màu texture nướng vào đỉnh (bake); h = cao thật (m) ở tỷ lệ 1
+  cart:     { type: 'prop', r: 0.9, model: 'prop_cart', w: 2.3, bake: true, tints: ['#ffffff'], dist: 55 },
+  stall:    { type: 'prop', r: 1.4, model: 'prop_stall_red', h: 2.6, bake: true, tints: ['#ffffff'], shadow: true, dist: 89 },
+  stallG:   { type: 'prop', r: 1.4, model: 'prop_stall_green', h: 2.6, bake: true, tints: ['#ffffff'], shadow: true, dist: 89 },
+  lamppost: { type: 'prop', r: 0.2, model: 'prop_lamppost', h: 3.2, bake: true, tints: ['#ffffff'], dist: 55 },
+  signpost: { type: 'prop', r: 0.3, model: 'prop_signpost', h: 2.1, bake: true, tints: ['#ffffff'], dist: 45 },
+  barrel:   { type: 'prop', r: 0.4, model: 'prop_crate_carrots', w: 0.8, bake: true, tints: ['#ffffff'], dist: 40 },
+  crates:   { type: 'prop', r: 0.5, model: 'prop_crate_tomatoes', w: 0.8, bake: true, tints: ['#ffffff'], dist: 40 },
+  planter:  { type: 'prop', r: 0.5, model: 'prop_planter', h: 0.9, bake: true, tints: ['#ffffff'], dist: 40 },
+  bench:    { type: 'prop', r: 0.8, model: 'prop_bench_park', w: 1.9, bake: true, tints: ['#ffffff'], dist: 45 },
+  hedge:    { type: 'bush', r: 0.6, model: 'plant_hedge', h: 1.1, bake: true, tints: ['#ffffff'], dist: 55 },
+  picket:   { type: 'prop', r: 0.5, model: 'fence_picket', h: 0.9, bake: true, tints: ['#ffffff'], dist: 40 },
+  stones:   { type: 'rock', r: 0.6, model: 'path_stones', w: 1.3, bake: true, tints: ['#ffffff'], dist: 34 },
+  beachGrass:{ type: 'plant', r: 0.4, model: 'plant_beach_grass', h: 0.7, bake: true, tints: ['#ffffff'], copies: 3, spread: 0.6, wind: 0.12, push: 1, dist: 'grass' },
+  drift:    { type: 'plant', r: 0.6, model: 'qn_log', w: 1.6, sy: 0.6, tints: ['#c9b394'], dist: 45 },
 };
-const geoCache = new Map();
+const geoCache = new Map(), texPix = new WeakMap(), _hsl = {};
+// lấy màu texture tại uv từng đỉnh (bảng màu low-poly: mỗi mặt 1 ô màu) → Float32 rgb tuyến tính (khớp vertexColors)
+function bakeTex(tex, uv) {
+  const n = uv ? uv.count : 0, out = new Float32Array(n * 3).fill(1), img = tex.image; if (!img || !n) return out;
+  let P = texPix.get(img);
+  if (!P) { const w = img.width, h = img.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const k = cv.getContext('2d', { willReadFrequently: true }); k.drawImage(img, 0, 0); P = { w, h, d: k.getImageData(0, 0, w, h).data }; texPix.set(img, P); }
+  const c = new THREE.Color();
+  for (let j = 0; j < n; j++) {
+    let u = uv.getX(j), v = uv.getY(j); u -= Math.floor(u); v -= Math.floor(v); if (tex.flipY) v = 1 - v;
+    const x = Math.min(P.w - 1, Math.floor(u * P.w)), y = Math.min(P.h - 1, Math.floor(v * P.h)), i = (y * P.w + x) * 4;
+    c.setRGB(P.d[i] / 255, P.d[i + 1] / 255, P.d[i + 2] / 255, THREE.SRGBColorSpace);
+    c.getHSL(_hsl); if (_hsl.s < 0.62 && _hsl.h > 0.55 && _hsl.h < 0.92) c.setHSL(0.09, 0.16, _hsl.l * 1.08);   // xám tím lạnh của bảng màu Kenney → xám đá ấm (palette.js)
+    out.set([c.r, c.g, c.b], j * 3);
+  }
+  return out;
+}
 // Gộp các phần của model thành 1 geometry có màu theo đỉnh + thuộc tính 'tint' (phần nào nhận màu riêng của từng bản sao)
 export function kitGeo(kind, lod = false) {
   const ck = kind + (lod ? ':lod' : ''); if (geoCache.has(ck)) return geoCache.get(ck);
@@ -419,6 +471,7 @@ export function kitGeo(kind, lod = false) {
     src.traverse(m => {
       if (!m.isMesh) return;
       let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+      const bk = def.bake && m.material.map ? bakeTex(m.material.map, g.attributes.uv) : null;   // model Kenney: màu nằm ở texture bảng màu → nướng vào màu đỉnh
       for (const k of Object.keys(g.attributes)) {   // model nén meshopt: số nguyên chuẩn hoá → đổi sang Float32 trước khi biến đổi
         if (k !== 'position' && k !== 'normal') { g.deleteAttribute(k); continue; }
         const a = g.attributes[k], f = new Float32Array(a.count * 3); for (let j = 0; j < a.count; j++) f.set([a.getX(j), a.getY(j), a.getZ(j)], j * 3);
@@ -426,8 +479,9 @@ export function kitGeo(kind, lod = false) {
       }
       g.applyMatrix4(m.matrixWorld);
       const [hex, t] = def.parts ? (ROLE[def.parts[i++]] || MATROLE.default) : (MATROLE[m.material.name] || MATROLE.default); c.set(hex); const n = g.attributes.position.count;
-      g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).map((_, j) => [c.r, c.g, c.b][j % 3]), 3));
-      g.setAttribute('tint', new THREE.BufferAttribute(new Float32Array(n).fill(t), 1));
+      if (bk) { const mc = m.material.color; for (let j = 0; j < n; j++) { bk[j * 3] *= mc.r; bk[j * 3 + 1] *= mc.g; bk[j * 3 + 2] *= mc.b; } }
+      g.setAttribute('color', bk ? new THREE.BufferAttribute(bk, 3) : new THREE.BufferAttribute(new Float32Array(n * 3).map((_, j) => [c.r, c.g, c.b][j % 3]), 3));
+      g.setAttribute('tint', new THREE.BufferAttribute(new Float32Array(n).fill(bk ? 0 : t), 1));
       parts.push(g);
     });
     let geo = mergeGeometries(parts);

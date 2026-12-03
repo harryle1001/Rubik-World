@@ -1,0 +1,265 @@
+{
+ "size": "desk",
+ "view": [
+  1280,
+  720
+ ],
+ "results": [
+  {
+   "id": "load",
+   "name": "Mở game (tới khi đảo sẵn sàng)",
+   "ok": true,
+   "note": "tải 7.7 s",
+   "errors": [],
+   "secs": 8
+  },
+  {
+   "id": "guest",
+   "name": "Bảng tài khoản → Chơi khách",
+   "ok": true,
+   "note": "",
+   "errors": [],
+   "secs": 12
+  },
+  {
+   "id": "intro",
+   "name": "Clip mở đầu → bấm Bỏ qua ⏭",
+   "ok": true,
+   "note": "",
+   "errors": [],
+   "secs": 26
+  },
+  {
+   "id": "avatar",
+   "name": "Tạo nhân vật (☰ → 🎨 Nhân vật → chọn → 💾 Lưu)",
+   "ok": true,
+   "note": " lưu: {\"base\":\"hair-m\",\"hair\":\"#4a3226\",\"eye\":\"#d89a3a\",\"skin\":1,\"glasses\":\"round\",\"ha",
+   "errors": [],
+   "secs": 32
+  },
+  {
+   "id": "walk",
+   "name": "Đi bộ từ cổng vào sân trường bằng joystick/phím (không rơi biển, không xuyên, không kẹt)",
+   "ok": false,
+   "note": " → (-52,9) {\"ok\":true,\"d\":1.8,\"stuck\":false,\"secs\":9.6,\"at\":[-54.3,9.4]} → (-9,8) {\"ok\":false,\"d\":31.5,\"stuck\":true,\"secs\":34.5,\"at\":[-41.4,9.2]} · không tới được sân trường {\"ok\":false,\"d\":31.5,\"stuck\":true,\"secs\":34.5,\"at\":[-41.4,9.2]} · toast: [\"🎉 Bí mật 1/21: 🐦 Chim cu 12 giờ trưa💡 Giữa trưa Mặt Trời lên cao nhất, bóng ngắn nhất. \",\"🏫 Tới cổng Trường Rubik 3D!\",\"🔭 Quan sát được tập tính mới: 💤 Ngủ — Chó Pug\"]",
+   "errors": [],
+   "secs": 49,
+   "shot": "docs/full-playtest/up-world/desk/desk-fail-walk.png",
+   "toasts": [
+    "🎉 Bí mật 1/21: 🐦 Chim cu 12 giờ trưa💡 Giữa trưa Mặt Trời lên cao nhất, bóng ngắn nhất. ",
+    "🏫 Tới cổng Trường Rubik 3D!",
+    "🔭 Quan sát được tập tính mới: 💤 Ngủ — Chó Pug"
+   ]
+  },
+  {
+   "id": "npc",
+   "name": "Nói chuyện NPC → trả lời câu hỏi → bấm ✕",
+   "ok": true,
+   "note": "💬Nói chuyện với Nam · ✅ Chính xác! +1 ⭐ Cả",
+   "errors": [],
+   "secs": 15
+  },
+  {
+   "id": "mg",
+   "name": "Mọi mini game: vào (☰ → 🎮) → chơi 3 s → ✕ Thoát",
+   "ok": true,
+   "note": " cls-light(không có trong menu) cls-shape(không có trong menu) cls-brew(không có trong menu) cls-creature(không có trong menu) cls-astro(không có trong menu) cls-herb(không có trong menu) board-race(không có trong menu) 35 game, lỗi 0: ",
+   "errors": [],
+   "secs": 503
+  },
+  {
+   "id": "shop",
+   "name": "Cặp sách 🎒 → 🛒 Cửa hàng → mua 1 món bằng vàng → ✕",
+   "ok": true,
+   "note": " mua ride-balloon: 734→645",
+   "errors": [],
+   "secs": 12
+  },
+  {
+   "id": "bike",
+   "name": "Xe đạp 🚲: lên, đạp 4 s, xuống",
+   "ok": true,
+   "note": "đi 8.6 m / 1.9 s mô phỏng",
+   "errors": [],
+   "secs": 11
+  },
+  {
+   "id": "balloon",
+   "name": "Khinh khí cầu: lên, bay cao, bay tới, hạ, rời",
+   "ok": true,
+   "note": "cao 5.2 m",
+   "errors": [],
+   "secs": 27
+  },
+  {
+   "id": "plane",
+   "name": "Máy bay: lên → cất cánh → bay qua Học viện → nút đỏ nhảy ra → diều lượn → chạm đất",
+   "ok": true,
+   "note": "gần Học viện nhất 127 m diều mở đáp [-726.2,55,-742] đi lại được 7.5 m",
+   "errors": [],
+   "secs": 131
+  },
+  {
+   "id": "broom",
+   "name": "Chổi 🧹: gọi, bay lên, bay tới, hạ, xuống",
+   "ok": false,
+   "note": "cao 5.3 m · không xuống chổi được · toast: [\"🧹 Mua chổi nhanh hơn ở Xưởng Chổi Bay — Phố Phép Thuật (Học viện Pha Lê)\",\"🌫️ Sương mù🌫️ Sương mù: buổi sớm se lạnh, hơi nước sát mặt đất ngưng tụ thành giọt nhỏ l\",\"Hạ xuống chạm đất rồi mới xuống nhé (C/⬇)\"]",
+   "errors": [],
+   "secs": 49,
+   "shot": "docs/full-playtest/up-world/desk/desk-fail-broom.png",
+   "toasts": [
+    "🧹 Mua chổi nhanh hơn ở Xưởng Chổi Bay — Phố Phép Thuật (Học viện Pha Lê)",
+    "🌫️ Sương mù🌫️ Sương mù: buổi sớm se lạnh, hơi nước sát mặt đất ngưng tụ thành giọt nhỏ l",
+    "Hạ xuống chạm đất rồi mới xuống nhé (C/⬇)"
+   ]
+  },
+  {
+   "id": "board",
+   "name": "Ván bạc 🏄: lên, lướt, xuống",
+   "ok": true,
+   "note": "lướt 11.5 m",
+   "errors": [],
+   "secs": 11
+  },
+  {
+   "id": "boat",
+   "name": "Thuyền: lên thuyền buồm/ca nô ở làng chài, lái, lên bờ",
+   "ok": true,
+   "note": "⛵Lái thuyền buồm",
+   "errors": [],
+   "secs": 10
+  },
+  {
+   "id": "train",
+   "name": "Tàu Pha Lê: lên tàu ở ga đảo Rubik → tới ga Học viện → xuống tàu",
+   "ok": true,
+   "note": "🚂Lên tàu (21:00 → Học viện Pha Lê) → cách ga Học viện 46 m, trên tàu false",
+   "errors": [],
+   "secs": 61
+  },
+  {
+   "id": "academy",
+   "name": "Học viện: đi bộ tới cổng lâu đài → sân → Đại sảnh → nhận đũa → vào trong (7 tầng) → lên cầu thang",
+   "ok": false,
+   "note": " cổng:ok qua cổng:ok sân:ok đại sảnh:ok chân cầu thang:false lên cầu thang: y=1597.0 (tầng 1 ≈ 1605) · không lên được tầng 1 bằng cầu thang · toast: [\"🔔 Cầu thang sắp xoay! Đứng trên bậc sẽ được chở theo an toàn — đầu cầu thang có thể dẫn t\",\"🔔 Cầu thang sắp xoay! Đứng trên bậc sẽ được chở theo an toàn — đầu cầu thang có thể dẫn t\",\"🎉 Bí mật 2/21: 🐋 Cá voi nhảyMột chú cá voi vừa nhảy khỏi mặt biển!💡 Cá voi xanh dài tới\"]",
+   "errors": [],
+   "secs": 118,
+   "shot": "docs/full-playtest/up-world/desk/desk-fail-academy.png",
+   "toasts": [
+    "🔔 Cầu thang sắp xoay! Đứng trên bậc sẽ được chở theo an toàn — đầu cầu thang có thể dẫn t",
+    "🔔 Cầu thang sắp xoay! Đứng trên bậc sẽ được chở theo an toàn — đầu cầu thang có thể dẫn t",
+    "🎉 Bí mật 2/21: 🐋 Cá voi nhảyMột chú cá voi vừa nhảy khỏi mặt biển!💡 Cá voi xanh dài tới"
+   ]
+  },
+  {
+   "id": "house",
+   "name": "Lễ chọn Nhà (Quả cầu) → phòng sinh hoạt nhà",
+   "ok": true,
+   "note": "nhà long y=288",
+   "errors": [],
+   "secs": 116
+  },
+  {
+   "id": "class",
+   "name": "Lớp học Học viện: tới cửa lớp → vào → ✕ Thoát",
+   "ok": true,
+   "note": "🚪Lớp Bùa Chú Ánh Sáng",
+   "errors": [],
+   "secs": 11
+  },
+  {
+   "id": "alley",
+   "name": "Phố Phép Thuật: đi bộ dạo phố",
+   "ok": true,
+   "note": " ok ok ok",
+   "errors": [],
+   "secs": 17
+  },
+  {
+   "id": "forest",
+   "name": "Rừng Học viện → hồ trong rừng",
+   "ok": true,
+   "note": "vào rừng {\"ok\":true,\"d\":0.5,\"stuck\":false,\"secs\":24.9,\"at\":[-1188.3,-805.9]} hồ {\"ok\":true,\"d\":0.5,\"stuck\":false,\"secs\":2.8,\"at\":[-1201.6,-801.7]}",
+   "errors": [],
+   "secs": 30
+  },
+  {
+   "id": "destiny",
+   "name": "Rừng Thiên Định (đảo chính): đi bộ vào thung lũng tới hồ",
+   "ok": false,
+   "note": "kẹt ở điểm 12/33 [-101,-279] {\"ok\":false,\"d\":1.9,\"stuck\":false,\"secs\":25.4,\"at\":[-101.1,-280.9]} tới hồ: false · không tới được hồ Rừng Thiên Định · water+7 [-109.3,0,-254.5] · toast: [\"📗 Loài mới trong Sổ sinh vật: 🐕 Chó Shiba (8/17)Chó nhận ra chủ nhờ mũi: khứu giác của c\",\"👣 Cát ướt giữ dấu chân rõ hơn cát khô — nước làm hạt cát dính vào nhau.\",\"❄️ Tuyết rơi❄️ Tuyết: hơi nước đóng băng thành tinh thể 6 cánh khi trời dưới 0 °C. Ở Việt \"]",
+   "errors": [],
+   "secs": 102,
+   "shot": "docs/full-playtest/up-world/desk/desk-fail-destiny.png",
+   "toasts": [
+    "📗 Loài mới trong Sổ sinh vật: 🐕 Chó Shiba (8/17)Chó nhận ra chủ nhờ mũi: khứu giác của c",
+    "👣 Cát ướt giữ dấu chân rõ hơn cát khô — nước làm hạt cát dính vào nhau.",
+    "❄️ Tuyết rơi❄️ Tuyết: hơi nước đóng băng thành tinh thể 6 cánh khi trời dưới 0 °C. Ở Việt "
+   ]
+  },
+  {
+   "id": "lighthouse",
+   "name": "Hải đăng: thuyền ra đảo đá → vào tháp → leo 144 bậc lên đỉnh",
+   "ok": true,
+   "note": "xuống bến -334,365 cửa tháp true vào tháp true cao nhất 25.9/25.9 m",
+   "errors": [],
+   "secs": 28
+  },
+  {
+   "id": "village",
+   "name": "Làng chài Vịnh Én: đi bộ dọc cầu tàu",
+   "ok": true,
+   "note": "{\"ok\":true,\"d\":0.9,\"stuck\":false,\"secs\":21.3,\"at\":[271,97.6]}",
+   "errors": [],
+   "secs": 24
+  },
+  {
+   "id": "spell",
+   "name": "Vòng phép: mở vòng ✨ → chọn 1 phép → phép được thi triển",
+   "ok": true,
+   "note": "vòng mở phép 1, năng lượng 55→55",
+   "errors": [],
+   "secs": 6
+  },
+  {
+   "id": "map",
+   "name": "Bản đồ M: mở → ✕ đóng",
+   "ok": true,
+   "note": "",
+   "errors": [],
+   "secs": 5
+  },
+  {
+   "id": "time",
+   "name": "Đổi giờ ☀️ (☰ → Ánh sáng & giờ → 🌙 Tối) + mưa",
+   "ok": true,
+   "note": "{\"night\":1,\"hour\":20.5} mưa: rain (không có nút mưa cho người chơi)",
+   "errors": [],
+   "secs": 22
+  },
+  {
+   "id": "photo",
+   "name": "📷 Chụp ảnh con vật (sổ tay thiên nhiên ghi nhận)",
+   "ok": true,
+   "note": " ảnh 0→1",
+   "errors": [],
+   "secs": 10
+  },
+  {
+   "id": "save",
+   "name": "Lưu → tải lại trang → Chơi khách → tiến độ còn nguyên",
+   "ok": true,
+   "note": "{\"s0\":{\"gold\":247,\"own\":5,\"house\":\"long\",\"av\":true},\"s1\":{\"gold\":247,\"own\":5,\"house\":\"long\",\"av\":true,\"intro\":false}}",
+   "errors": [],
+   "secs": 22
+  },
+  {
+   "id": "ui",
+   "name": "Rà giao diện lần cuối: nút chồng / tràn / chữ cắt / nút nhỏ",
+   "ok": true,
+   "note": "{\"n\":22,\"over\":[],\"off\":[],\"clip\":[],\"small\":[]}",
+   "errors": [],
+   "secs": 15
+  }
+ ]
+}
