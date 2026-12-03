@@ -202,9 +202,9 @@ export function createPlayer(ctx) {
     }
     // vướng tường/vật cản: vận tốc = phần thật sự đi được (trượt dọc tường) → không "chạy tại chỗ", camera không nhìn xuyên tường
     if (!fly && dt > 0) { const ax = (pos.x - sx0) / dt, az = (pos.z - sz0) / dt; if (ax * ax + az * az < (vel.x * vel.x + vel.z * vel.z) * 0.9) { vel.x = ax; vel.z = az; self.speed = Math.hypot(ax, az); } }
-    // mặt đỡ: địa hình, sàn thị trấn, nóc hộp thấp đang đứng trên
+    // mặt đỡ: địa hình, sàn thị trấn, nóc hộp thấp đang đứng trên (chổi/khinh khí cầu đậu trên nóc/lan can cũng tính là chạm đất → xuống được)
     let g = sup(pos.x, pos.z, pos.y);
-    if (!fly) for (const b of near(pos.x, pos.z).boxes) if (b.top <= pos.y + BSTEP && b.top > g && pos.x > b.x0 - 0.15 && pos.x < b.x1 + 0.15 && pos.z > b.z0 - 0.15 && pos.z < b.z1 + 0.15) g = b.top;
+    for (const b of near(pos.x, pos.z).boxes) if (b.top <= pos.y + (fly ? 0.05 : BSTEP) && b.top > g && pos.x > b.x0 - 0.15 && pos.x < b.x1 + 0.15 && pos.z > b.z0 - 0.15 && pos.z < b.z1 + 0.15) g = b.top;
     if (!fly && ctx.physics) for (const b of ctx.physics.solid) { const t = b.pos.y + b.K.r - 0.02; if (t > g && pos.y >= t - 0.3 && Math.abs(pos.x - b.pos.x) < 0.5 && Math.abs(pos.z - b.pos.z) < 0.5) g = t; }
     // nhảy dễ trúng: bấm sớm ≤ 1/φ⁴ s trước khi chạm đất vẫn nhận; vừa bước khỏi mép ≤ 0,1 s vẫn nhảy được
     if (input.jump && !grounded && !V) self.airJump = true;   // bấm Nhảy giữa không trung → glider.js bung/thu diều
