@@ -5,7 +5,7 @@
 | Chế độ | Điểm thử | Lần lao (chạy · xe đạp · chổi bay thấp, thẳng + chéo 35°) | Xuyên | Thân lấn sâu > 12 cm | Cửa qua được | Lỗi console |
 |---|---|---|---|---|---|---|
 | Máy tính 1280×800 (sau ghép up-traverse/up-unify) | 25 (16 ngoài trời + 9 trong nhà) | 396 | **0** | 6 | **86/86** | 0 (chỉ 404 tài nguyên của nhánh khác) |
-| Điện thoại 390×844 | 25 | 396 | 1 → **0** (cùng chỗ, đã sửa) | 6 | **86/86** | 0 |
+| Điện thoại 390×844 (bản cuối) | 25 | 414 | **0** | 6 | **86/86** | 0 |
 
 Lượt kiểm chứng trên code cuối (`dat/`, chạy + chổi, 14 điểm): **164 lần lao, 0 xuyên, 86/86 cửa**.
 Lần dò ĐẦU (trước khi sửa): 216 lần lao → **29 xuyên**, 82/86 cửa (`docs/shots/collide-all/truoc/`).
@@ -22,8 +22,8 @@ Chi tiết từng lần: `sweep.json`, `sweep-mobile.json`.
 |---|---|---|
 | Đồ nội thất Học viện (bình, sofa, ghế bành, bàn) không chặn | độ cao lưu Int16 1/32 m chỉ ±1000 m; nội thất ở ~1600 m → bị kẹp | độ cao **tương đối gốc chunk** (`ch.y0`); chunk dựng lại khi người lên/xuống > 600 m |
 | Chổi xuyên trường, nhà, đồ trong lâu đài | `fly` bỏ qua mọi va chạm; trong lâu đài camera "cao" so với mặt đất đảo | chổi/khinh khí cầu tra lưới khi cách mặt đỡ < 21 m; collide.js chỉ nghỉ khi thật sự bay cao |
-| Chổi bị nhấc vọt lên đỉnh hải đăng qua vách | mặt đỡ trong bề dày vách = đỉnh tháp | bay thấp: mặt đỡ phía trước cao hơn chân > 1,1 m = tường |
-| Xuyên thân cây (cây khu khác thêm, cây khổng lồ ×27) | vòng tròn đặt tay (hoặc không có) | `terrain.js trunkCols`: bán kính **đo từ model** (dải 0,3–1,4 m trên gốc), cho mọi cây/đá/gốc/khúc gỗ |
+| Chổi bị nhấc vọt lên đỉnh hải đăng / xuyên vách | mặt đỡ trong bề dày vách = đỉnh tháp (30,9 m) — luật mép bậc coi vách là bậc | bay thấp: mặt đỡ phía trước cao hơn chân > 1,1 m = tường; mép bậc chỉ tính khi mặt đỡ ≤ 1,1 m trên chân |
+| Xuyên thân cây (cây khu khác thêm, cây khổng lồ ×27 cành sà thấp 4,5 m) | vòng tròn đặt tay (hoặc không có) | `terrain.js trunkCols`: bán kính **đo từ model** (dải 0,3–1,4 m trên gốc), cho mọi cây/đá/gốc/khúc gỗ; cây phóng > ×3 đo từng đỉnh |
 | Vừa dịch chuyển/vào khu lao ngay → xuyên | lưới cần 2 lần quét (~1,6 s) + ngân sách nhỏ | **làm nóng đồng bộ** khi vào game (600/400 ms) và khi dịch chuyển > 12 m (250/150 ms máy tính/điện thoại); vật mới trong 60 m đăng ký ngay; 3 s sau đó quét 0,2 s, ngân sách ×4 |
 | Tâm lọt vào ô vừa nạp → bị đẩy ra SAU tường | hướng đẩy tính từ tâm ô tới chỗ mới | đẩy về phía **chỗ cũ** |
 | Nhà nhiều tầng: tường tầng trên bị bỏ | mỗi ô ≤ 2 dải độ cao, dải thứ 3 bị vứt | giữ 2 dải **gần chân người chơi**; người lên/xuống > 6 m → dựng lại chunk |
