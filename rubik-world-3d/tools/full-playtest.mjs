@@ -530,7 +530,7 @@ await run('destiny', 'Rừng Thiên Định (đảo chính): đi bộ vào thung
 });
 await run('lighthouse', 'Hải đăng: thuyền ra đảo đá → vào tháp → leo 144 bậc lên đỉnh', async row => {
   const LH = await ev(() => { const l = __island.lighthouse; return { main: l.pier.main, door: l.door, C: l.C, Y0: l.Y0 }; });
-  await goNear(LH.main[0], LH.main[1]); if (!(await act(/⛵/, { sec: 8, must: false })) && !(await ev(() => __island.lighthouse.ride.active))) throw new Error('không có nút ⛵ lên thuyền ra hải đăng'); await T(2000);   /* bấm xong nút đổi ngay sang ⏭ → coi thuyền đã chạy là lên được */
+  await goNear(LH.main[0], LH.main[1]); const lab0 = await act(/⛵.*Hải đăng/, { sec: 8, must: false });   /* chỉ thuyền hải đăng: gần bến còn thuyền buồm làng chài cũng ⛵ */ await T(1000); if (!(await ev(() => __island.lighthouse.ride.active || __island.lighthouse.ride.idle === 'B'))) throw new Error(`thuyền không chạy (nút: ${lab0}) ` + (await ev(() => JSON.stringify({ veh: !!__island.player.vehicle, fly: !!(__island.aircraft && __island.aircraft.flying), idle: __island.lighthouse.ride.idle })))); await T(1000);   /* bấm xong nút đổi ngay sang ⏭ → coi thuyền đã chạy là lên được */
   await tapText(/Tới nơi|⏭/, 'body', { must: false }); for (let i = 0; i < 100 && (await ev(() => __island.lighthouse.ride.active)); i++) { await act(/⏭/, { sec: 1, must: false }); await T(1500); }   /* máy chậm: chờ thuyền cập bến thật */
   if (await ev(() => __island.lighthouse.ride.active)) throw new Error('thuyền chưa cập bến sau 4 phút');
   await T(1500); const pi = await P(); row.note = `xuống bến ${[pi.x, pi.z].map(Math.round)}`;
