@@ -1,0 +1,9 @@
+[
+ { "name": "cong-truong", "rel": true, "cam": [-92, 5, 13], "look": [-40, 3, 9] },
+ { "name": "toan-canh", "rel": true, "cam": [-70, 21, 40], "look": [120, 0, -60] },
+ { "name": "doi-ngoai", "rel": true, "cam": [-128, 6, -38], "look": [-160, 1, -64] },
+ { "name": "safari", "rel": true, "cam": [-24, 8, 190], "look": [10, 1, 230] },
+ { "name": "thi-tran", "rel": true, "cam": [124, 7, 44], "look": [96, 1, 18] },
+ { "name": "bai-bien", "rel": true, "cam": [-240, 6, 22], "look": [-292, 0, 46] },
+ { "name": "rung", "rel": true, "cam": [-122, 6, -128], "look": [-157, 2, -157] }
+]

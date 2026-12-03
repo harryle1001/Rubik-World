@@ -15,7 +15,7 @@ const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 84
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 await page.addInitScript(() => { try { localStorage.setItem('island.tut', '1'); localStorage.setItem('island.intro', '1'); localStorage.setItem('academy.nightGate', '1'); } catch (e) {} });
-await page.goto('http://localhost:3000/ocean.html' + (arg('q') ? '?' + arg('q') : ''));
+await page.goto('http://localhost:' + (arg('port') || 3000) + '/ocean.html' + (arg('q') ? '?' + arg('q') : ''));
 await page.waitForFunction(() => window.__island && __island.school && __island.school.ready, null, { timeout: 300000 });
 await page.waitForFunction(() => !__island.loading.veil, null, { timeout: 120000 }).catch(() => {});
 for (let k = 0; k < 20; k++) { const busy = await page.evaluate(() => { const g = document.querySelector('#accBox:not([hidden]) [data-a="guest"]'); if (g) g.click(); const s = document.querySelector('[data-s]'); if (s && s.offsetParent) s.click(); return !!g || __island.player.frozen; }); if (!busy) break; await page.waitForTimeout(700); }
