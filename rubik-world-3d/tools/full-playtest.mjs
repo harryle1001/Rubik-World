@@ -522,7 +522,8 @@ await run('destiny', 'Rừng Thiên Định (đảo chính): đi bộ vào thung
 await run('lighthouse', 'Hải đăng: thuyền ra đảo đá → vào tháp → leo 144 bậc lên đỉnh', async row => {
   const LH = await ev(() => { const l = __island.lighthouse; return { main: l.pier.main, door: l.door, C: l.C, Y0: l.Y0 }; });
   await goNear(LH.main[0], LH.main[1]); await act(/⛵/, { sec: 8 }); await T(2000);
-  await tapText(/Tới nơi|⏭/, 'body', { must: false }); for (let i = 0; i < 40 && (await ev(() => __island.lighthouse.ride.active)); i++) { await act(/⏭/, { sec: 1, must: false }); await T(1500); }
+  await tapText(/Tới nơi|⏭/, 'body', { must: false }); for (let i = 0; i < 100 && (await ev(() => __island.lighthouse.ride.active)); i++) { await act(/⏭/, { sec: 1, must: false }); await T(1500); }   /* máy chậm: chờ thuyền cập bến thật */
+  if (await ev(() => __island.lighthouse.ride.active)) throw new Error('thuyền chưa cập bến sau 4 phút');
   await T(1500); const pi = await P(); row.note = `xuống bến ${[pi.x, pi.z].map(Math.round)}`;
   // dọc tim cầu tàu (rộng 3 m, không lan can) → 21 bậc đá → cửa tháp
   for (const [e, nn] of [[40, -0.4], [33, -0.4], [27, -0.4], [24, -0.2], [16, 0]]) { const w = await ev(async ([e, nn]) => (await import('/js/island/lighthouse/plan.js')).toWorld(e, nn), [e, nn]);   /* bến: đi phía −n, tránh thùng gỗ + cột đèn phía +n */ const q = await walkTo(w[0], w[1], { sec: 25, near: 0.8 }); if (!q.ok) row.note += ` bến e${e}:${JSON.stringify(q)}`; }
