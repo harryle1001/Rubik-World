@@ -333,7 +333,9 @@ await run('shop', 'Cặp sách 🎒 → 🛒 Cửa hàng → mua 1 món bằng v
   if (row.bad) return false;
 });
 await run('bike', 'Xe đạp 🚲: lên, đạp 4 s, xuống', async row => {
-  await goNear(L.school[0], L.school[1]); await tap('#bBike'); await T(1500);
+  await goNear(L.school[0], L.school[1]);
+  await ev(() => { const c = __island, p = c.player, q = p.pos; let best = 0, bf = -1; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; let f = 0; for (let d = 1; d <= 9; d += 0.5) { const x = q.x + Math.sin(a) * d, z = q.z + Math.cos(a) * d; if (c.collide.blocked(x, z, q.y + 0.05) || Math.abs(c.terrain.heightAt(x, z) - q.y) > 0.6 && (!c.groundExtra || Math.abs(c.groundExtra(x, z, q.y) - q.y) > 0.6)) break; f = d; } if (f > bf) { bf = f; best = a; } } p.setRot && p.setRot(best); p.cam.yaw = best + Math.PI; });   /* quay mặt về hướng thoáng như người chơi trước khi lên xe */
+  await tap('#bBike'); await T(1500);
   if (!(await ev(() => __island.vehicles.riding === 'bike'))) throw new Error('không lên được xe');
   await clearUi(10); for (let i = 0; i < 20 && (await ev(() => ((__island.vehicles.bikeState || {}).mA ?? 1) < 1)); i++) await T(250);   // thoại tự bật + hoạt ảnh trèo lên xe xong mới đo
   await ev(() => { const p = __island.player; p.cam.yaw = p.rot + Math.PI; });   /* camera ra sau lưng xe như người chơi (W ngược đầu xe = phanh) */
