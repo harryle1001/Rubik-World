@@ -5,7 +5,7 @@
 //         cây, hoa, lá sen dùng InstancedMesh; chữ bảng tên gom vào 1 tấm atlas.
 import * as THREE from 'three';
 import { archMat, archNight } from './arch-tex.js';
-const ARCH_K = new Set(['gate', 'school', 'homes', 'dalat']);   // Batch kiến trúc: vân vật liệu nhìn gần (arch-tex.js)
+const ARCH_K = new Set(['gate', 'school', 'homes', 'dalat', 'eastC', 'eastD', 'farm']);   // Batch kiến trúc: vân vật liệu nhìn gần (arch-tex.js)
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toon, addOutline, outlineInstMat, gradientMap } from './style.js';
 import { BLOCKS, EXTRA, blockOf2D, SPAWN, WORLD, PHI, ISLAND_R, ZONES_N, zoneAngle, LOTS, LOTS_N, HOUSE_LOTS, GARDEN_LOTS, lotToWorld, HOUSE_W, HOUSE_D, HOUSE_V1, LOT_W, LOT_L, LOT_BACK,
