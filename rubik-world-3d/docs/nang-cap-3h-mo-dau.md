@@ -27,3 +27,9 @@
 - Dáng ngồi đang là `Sit_Floor_Idle` (gối co), chưa phải kiết già thật — cần clip CC0 "lotus/meditation" hoặc chỉnh xương chân.
 - Tán cây còn khối đa giác to; có thể thay bằng model Blender (≤ 13k tam giác) sau.
 - Cổng 3000 bị các phiên khác giữ/chạy sweep dài → phiên này kiểm thử trên máy chủ riêng cổng 3011.
+
+## Đợt sửa theo soát Đồ hoạ 04/12 (mục 1, 3, 4) + đèn cổng
+- Sân đón lát đá 10 m trước cổng, viền 1/φ, đầu cong ôm bùng binh; 2 cột đèn cách mép cửa φ² + dây đèn màu; bảng tin thu 1/φ ra mép sân (thông tầm nhìn cổng→tượng, bồ đề→tượng); làn xe đạp `#9f7a60` (dịu −38 % ngả nâu đất). Đã lên nhánh chung dưới mã `dd7c6a8` (phiên E cherry-pick). `paint/meadow.js` thêm 1 điều kiện `nearFore` (cỏ không mọc trên sân đón).
+- Cổng (`sample/gate.js`): thân đá dùng `archMat({ ground: Y, wash: true })` + 2 đèn hắt chân 2 trụ chính mặt trước (`addWashLight`, 0 draw call mới). Chỉ 2 đèn vì shader còn 2/36 nguồn (mặt tiền trường dùng 34). Ảnh `docs/shots/mo-dau-sua/03-cong-den-hat-dem.jpg`.
+- Kiểm thử (cổng 3013, 1 Chrome không giao diện): `collide-test --sweep` 86/86 cửa, 1 xuyên có sẵn (aqua resort −209, −53), không ca nào ở sân đón/bùng binh; `opening-shot` ĐẠT, 0 lỗi console.
+- Chưa làm: vân nhựa đường cho làn xe đạp — chờ bảng màu của phiên E.

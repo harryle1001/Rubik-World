@@ -12,6 +12,7 @@ import { gradientMap } from '../style.js';
 import { WIND, SEASON_GLSL, fbm } from '../terrain.js';
 import { LAND, WORLD, rectDist, roadDist, houseAt, lagoonDist, flatDist, TEMPLE_C, ROAD_W, PHI, RING, zoneAngle } from '../layout.js';
 import { PLAZA } from '../sample/plaza.js';
+import { nearFore } from '../layout.js';
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const CELL = 128, COLS = 4, ROWS = 2;
@@ -71,7 +72,7 @@ function bakeMaps(terrain) {
     const sl = terrain.slopeAt(x, z); const town = flatDist(x, z) < 3 && lagoonDist(x, z) > 4;   // thị trấn phẳng (cao 1,05–1,2 m) là bãi cỏ, không phải cát
     soft[j * MW + i] = (town ? 1 : smooth(W0 + 1.3, W0 + 1.9, h)) * (1 - smooth(0.8, 1.05, sl));
     if (LAND.some(q => rectDist(q, x, z) < 2) || roadDist(x, z) < ROAD_W / 2 + 0.6 || houseAt(x, z, 0.6) || lagoonDist(x, z) < 1) continue;
-    if (Math.hypot(x - TEMPLE_C[0], z - TEMPLE_C[1]) < 9 || Math.hypot(x - PLAZA.x, z - PLAZA.z) < PLAZA.R + 0.8) continue;
+    if (Math.hypot(x - TEMPLE_C[0], z - TEMPLE_C[1]) < 9 || Math.hypot(x - PLAZA.x, z - PLAZA.z) < PLAZA.R + 0.8 || nearFore(x, z, 0.8)) continue;
     ok[j * MW + i] = 255;
   }
   for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) {
@@ -118,7 +119,7 @@ function paintGround(terrain, renderer, maps) {
         vec4 zk = texture2D(uZone, (vWp.xz - uZW.xy) * uZW.zw + uZH);
         float gmz = smoothstep(0.01, 0.07, diffuseColor.g - max(diffuseColor.r, diffuseColor.b));
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.16, 1.02, 0.66) + vec3(0.05, 0.03, 0.), zk.r * gmz * 0.72);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.8, 0.94, 0.86), zk.g * gmz * 0.62);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.84, 1.04, 0.72), zk.g * gmz * 0.5);
         diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(0.86, 0.79, 0.62), 0.5), zk.a * gmz * 0.5);
         if (zk.b > 0.02) {
           highp vec2 gq = vWp.xz * 4.236; highp vec2 gi = floor(gq); vec2 gf = fract(gq) - 0.5;
@@ -195,7 +196,7 @@ export function createMeadow(ctx) {
         mdUv = (cell + 0.02 + uv * 0.96) / vec2(4., 2.);
         vec3 tint = mix(vec3(0.84, 0.95, 0.84), vec3(1.08, 1.05, 0.86), mk.a) * (0.92 + 0.16 * r1);
         tint = mix(tint, vec3(1.22, 1.04, 0.58) * (0.9 + 0.2 * r3), zk.r * 0.786);   // cỏ khô vàng rơm
-        tint = mix(tint, vec3(0.78, 0.94, 0.84), zk.g * 0.618);                      // rêu, cỏ bóng râm mát
+        tint = mix(tint, vec3(0.86, 1.06, 0.7), zk.g * 0.5);                         // rêu, cỏ bóng râm mát
         tint = mix(tint, vec3(1.1, 1.06, 0.78), zk.a * 0.5);                         // cỏ lau ven cát
         mdCol = mix(tint, vec3(1.), flower) * mix(0.8, 1.04, y);                   // gốc sẫm (bóng dưới chân cỏ)
       }

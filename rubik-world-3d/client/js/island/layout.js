@@ -173,7 +173,9 @@ export const BODHI = (() => {
   return { seat, x: seat[0] - PHI - 1, z: seat[1] - 1 / PHI, r: FIB[4] + 0.5, canopy: FIB[6] / PHI };   // người thiền nhìn về +x (trường); tán ≈ 8 m
 })();
 // vùng cấm rải cây/đá/biển hiệu: bùng binh + gốc bồ đề
-export const nearOpening = (x, z, m = 0) => Math.hypot(x - PLAZA_C[0], z - PLAZA_C[1]) < PLAZA_RO + m || Math.hypot(x - BODHI.x, z - BODHI.z) < BODHI.r + m;
+// sân đón lát đá trước cổng: từ mép bậc cổng (GATE3.x − 3) tới tâm bùng binh, rộng 2·10/φ (sample/plaza.js PLAZA.fore)
+export const nearFore = (x, z, m = 0) => x > PLAZA_C[0] - m && x < GATE3[0] - 3 + m && Math.abs(z - GATE3[1]) < 10 / PHI + m;
+export const nearOpening = (x, z, m = 0) => Math.hypot(x - PLAZA_C[0], z - PLAZA_C[1]) < PLAZA_RO + m || Math.hypot(x - BODHI.x, z - BODHI.z) < BODHI.r + m || nearFore(x, z, m);
 
 // ===== HỌC VIỆN PHA LÊ: đảo riêng ngoài khơi hướng tây bắc (sau Rừng & Đền Tri Thức) =====
 // Khoảng nước giữa 2 bờ 610 m (Fibonacci) → tâm đảo cách tâm thế giới ISLAND_R + 610 + 233 ≈ 1 148 m. Chi tiết: academy/plan.js
