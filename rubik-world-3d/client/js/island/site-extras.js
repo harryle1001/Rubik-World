@@ -4,6 +4,7 @@
 //     đúng hàng va chạm sẵn có, lối gạch Bát Tràng ô 1/φ, lư hương đồng 3 chân, 2 đèn đá — số đo theo φ.
 //   SÂN BAY CÁNH DIỀU (aircraft.js): ĐÀI KIỂM SOÁT ở đầu tây, cách mép đường băng 14 m: thân trụ thon cao φ⁶ ≈ 18 m có gờ mỗi 3,4 m,
 //     ca-bin kính 8 mặt nghiêng, ban công lan can, mái nón, ăng-ten + đèn hiệu đỏ.
+//   GA ĐẢO RUBIK (interiors/station-hall.js): mái che kính khung sắt (marquise) trên cửa phía phố, diềm sắt lượn, 2 cột đèn ga, chậu cây.
 import * as THREE from 'three';
 import { Batch } from './academy/geo.js';
 import { PHI, EXTRA } from './layout.js';
@@ -13,6 +14,7 @@ import { TEMPLES } from './temple.js';
 import { archMat } from './arch-tex.js';
 import { addOutline } from './style.js';
 import { GLOW_MATS } from './decor.js';
+import { at, S_A, YA, PLAT_H } from './train/route.js';
 
 const H = n => PAL[n].hex;
 
@@ -20,6 +22,7 @@ function out(scene, B, Lg, pos, rot, ground, name) {
   const m = new THREE.Mesh(B.build(), archMat({ ground })); m.position.copy(pos); m.rotation.y = rot; m.castShadow = m.receiveShadow = true; m.name = name; addOutline(m); scene.add(m);
   const gm = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); GLOW_MATS.push(gm);
   const g = new THREE.Mesh(Lg.build(), gm); g.position.copy(pos); g.rotation.y = rot; g.name = name + '-glow'; scene.add(g);
+  m.updateMatrixWorld(true); g.updateMatrixWorld(true);   // town-buildings ẩn công trình xa theo tâm bao (cần matrixWorld đúng ngay khi dựng)
   return [m, g];
 }
 
@@ -82,5 +85,19 @@ export function buildSiteExtras(ctx) {
     ctx.colliders.push({ x, z, r: R0 * PHI });
     res.push(...out(scene, B, Lg, new THREE.Vector3(x, yb, z), 0, yb, 'airport-tower'));
   }
+  // ================= GA ĐẢO RUBIK: mái che kính trên cửa phía phố =================
+  { const p = at(S_A), lat = -13.6 - (11 / 2 + 0.35), y = YA + PLAT_H, x = p.x - p.tz * lat, z = p.z + p.tx * lat, ox = p.tz, oz = -p.tx, B = new Batch(), Lg = new Batch();
+    const W = 1.6 * PHI * PHI, D = 1.3 * PHI, y0 = 3.2, y1 = 2.85;   // rộng ≈ 4,2 m, đua ≈ 2,1 m, dốc ra ngoài
+    for (const sx of [-1, 1]) { B.add(new THREE.BoxGeometry(0.08, 0.08, Math.hypot(D, 0.6)), H('iron'), sx * W / 2, (y0 + y1) / 2 - 0.3, -0.35 + D / 2, 0, Math.atan2(0.9, D)); B.cyl(sx * W / 2, y1 - 0.05, D - 0.35, 0.05, 0.12, H('brass'), 6); }   // tay đỡ chéo
+    B.add(new THREE.BoxGeometry(W, 0.05, D), H('glass'), 0, (y0 + y1) / 2, -0.35 + D / 2, 0, Math.atan2(y0 - y1, D));
+    for (let k = 0; k <= 5; k++) B.add(new THREE.BoxGeometry(0.05, 0.08, D + 0.05), H('iron'), -W / 2 + k * W / 5, (y0 + y1) / 2 + 0.04, -0.35 + D / 2, 0, Math.atan2(y0 - y1, D));
+    B.box(-W / 2 - 0.05, W / 2 + 0.05, y1 - 0.12, y1, D - 0.4, D - 0.3, H('iron'));
+    for (let k = 0; k < 13; k++) B.add(new THREE.CircleGeometry(W / 26, 8, Math.PI, Math.PI), H('iron'), -W / 2 + (k + 0.5) * W / 13, y1 - 0.12, D - 0.29);   // diềm sắt lượn
+    for (const sx of [-1, 1]) { const lx = sx * (W / 2 + 0.9), lz = 0.9;
+      B.cyl(lx, 0, lz, 0.22, 0.3, H('stoneWarmD'), 8, 0.18); B.cyl(lx, 0.3, lz, 0.06, 2.9, H('iron'), 6, 0.05); B.box(lx - 0.2, lx + 0.2, 3.2, 3.26, lz - 0.2, lz + 0.2, H('iron'));
+      Lg.box(lx - 0.14, lx + 0.14, 3.26, 3.7, lz - 0.14, lz + 0.14, H('lampGlow')); B.cone(lx, 3.7, lz, 0.3, 0.32, H('iron'), 4); B.add(new THREE.SphereGeometry(0.06, 5, 4), H('brass'), lx, 4.08, lz);
+      B.cyl(sx * (W / 2 + 0.2), 0, 0.35, 0.3, 0.5, H('roof'), 8, 0.22); B.add(new THREE.SphereGeometry(0.36, 7, 5), H('leaf'), sx * (W / 2 + 0.2), 0.75, 0.35, 0, 0, 0, 1, 0.9, 1);   // cột đèn/chậu: collide.js tự quét lưới tĩnh
+    }   // cột đèn/chậu: collide.js tự quét lưới tĩnh
+    res.push(...out(scene, B, Lg, new THREE.Vector3(x, y, z), Math.atan2(ox, oz), y, 'station-marquise')); }
   return res;
 }

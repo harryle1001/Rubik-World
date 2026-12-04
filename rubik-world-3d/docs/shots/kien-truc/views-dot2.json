@@ -24,5 +24,16 @@
   "go": "async c => { const b = (c.townBigDoors || []).find(d => d.kind === 'gym'); return [b.x, b.z - 6]; }",
   "cam": "async c => { const b = (c.townBigDoors || []).find(d => d.kind === 'gym'); return [[b.x + 9, 9, b.z - 17], [b.x, 2.5, b.z + 2]]; }",
   "hour": 8
+ },
+ "ga-8h": {
+  "go": "async c => { const r = await import('/js/island/train/route.js'); const p = r.at(r.S_A), lat = -24; return [p.x - p.tz * lat, p.z + p.tx * lat]; }",
+  "cam": "async c => { const r = await import('/js/island/train/route.js'); const p = r.at(r.S_A), a = -27, b = -19.5, y = r.YA + r.PLAT_H; return [[p.x - p.tz * a + p.tx * 5, y + 3.0, p.z + p.tx * a + p.tz * 5], [p.x - p.tz * b, y + 2.4, p.z + p.tx * b]]; }",
+  "hour": 8
+ },
+ "ga-21h": {
+  "go": "async c => { const r = await import('/js/island/train/route.js'); const p = r.at(r.S_A), lat = -24; return [p.x - p.tz * lat, p.z + p.tx * lat]; }",
+  "cam": "async c => { const r = await import('/js/island/train/route.js'); const p = r.at(r.S_A), a = -27, b = -19.5, y = r.YA + r.PLAT_H; return [[p.x - p.tz * a + p.tx * 5, y + 3.0, p.z + p.tx * a + p.tz * 5], [p.x - p.tz * b, y + 2.4, p.z + p.tx * b]]; }",
+  "hour": 21,
+  "wait": 9000
  }
 }
