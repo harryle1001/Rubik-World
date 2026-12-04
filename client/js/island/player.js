@@ -91,7 +91,7 @@ export function createPlayer(ctx) {
   const dust = new THREE.Points(dg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
     vertexShader: 'attribute float life; varying float vL; void main(){ vL = life; vec4 mv = modelViewMatrix*vec4(position,1.); gl_Position = projectionMatrix*mv; gl_PointSize = (1.-life*0.5) * 260. / -mv.z * step(0.001, life); }',
     fragmentShader: 'varying float vL; void main(){ float d = length(gl_PointCoord-.5); gl_FragColor = vec4(0.92,0.86,0.72, smoothstep(.5,.2,d)*vL*0.7); }' }));
-  dust.frustumCulled = false; scene.add(dust); const dv = []; let di = 0, dustT = 0;
+  dust.frustumCulled = false; if (/[?&]trailer\b/.test(location.search)) dust.visible = false; scene.add(dust); const dv = []; let di = 0, dustT = 0;
   for (let i = 0; i < NDust; i++) dv.push(new THREE.Vector3());
   const puff = (n, spread) => { for (let k = 0; k < n; k++) { const i = di++ % NDust; dp.set([pos.x + (Math.random() - .5) * 0.4, pos.y + 0.1, pos.z + (Math.random() - .5) * 0.4], i * 3); dl[i] = 1; dv[i].set((Math.random() - .5) * spread, 0.6 + Math.random() * 0.8, (Math.random() - .5) * spread); } };
 
