@@ -32,3 +32,6 @@ Chụp lại: `GPU=1 node tools/arch-school-shot.mjs docs/shots/arch-homes sau -
 1. Tầng 2 cho nhà ở (ngoài trời nhà 2 tầng, trong mới 1 phòng): thang + phòng ngủ trên gác.
 2. Hai tiệm còn lại (Kem mát, Đồ chơi), nhà ga đến, tháp điều khiển sân bay (mục 6 `arch-school.md`).
 3. Vân vật liệu nhìn gần cho tường/mái ngoài trời (gắn theo vật liệu công trình, không vá toàn cục shader toon).
+
+## Cập nhật 04/12 (phiên 3h "noi-that")
+Nhà ở đã có tầng 2 (gác, ban công), thảm φ, tranh vẽ tay, vệt nắng — xem `docs/nang-cap-3h-noi-that.md`.

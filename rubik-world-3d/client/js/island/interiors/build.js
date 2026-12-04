@@ -48,11 +48,11 @@ function makeAtlas() {
   const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); let cx = 0, cy = 0, rh = 0; const geos = [];
   return {
     add(w, h, draw, pw, x, y, z, ry = 0, rx = 0) {
-      if (cx + w > 1024) { cx = 0; cy += rh; rh = 0; } if (cy + h > 1024) return;
+      if (cx + w > 1024) { cx = 0; cy += rh + 8; rh = 0; } if (cy + h > 1024) return;   // chừa viền 8 px giữa các ô (mipmap không lem)
       g.save(); g.translate(cx, cy); g.beginPath(); g.rect(0, 0, w, h); g.clip(); draw(g, w, h); g.restore();
       const pg = new THREE.PlaneGeometry(pw, pw * h / w), uv = pg.attributes.uv, u0 = cx / 1024, u1 = (cx + w) / 1024, v0 = 1 - (cy + h) / 1024, v1 = 1 - cy / 1024;
       for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) ? u1 : u0, uv.getY(i) ? v1 : v0);
-      pg.rotateX(rx).rotateY(ry).translate(x, y, z); geos.push(pg.toNonIndexed()); cx += w; rh = Math.max(rh, h);
+      pg.rotateX(rx).rotateY(ry).translate(x, y, z); geos.push(pg.toNonIndexed()); cx += w + 8; rh = Math.max(rh, h);
     },
     mesh() {
       if (!geos.length) return null; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
@@ -246,7 +246,7 @@ export function roomKit(ctx, g, name) {
           const P = (a, yy, j) => { const px = wn.x + tx * a + wn.nx * 0.02, pz = wn.z + tz * a + wn.nz * 0.02, t = Math.min((yy - wn.fy) / dy, 5.5) * k; pos[o + j * 3] = px - dx * t; pos[o + j * 3 + 1] = wn.fy + 0.045; pos[o + j * 3 + 2] = pz - dz * t; };
           P(-wn.w / 2, wn.y0, 0); P(wn.w / 2, wn.y0, 1); P(wn.w / 2, wn.y0 + wn.h, 2); P(-wn.w / 2, wn.y0 + wn.h, 3);
         });
-        geo.attributes.position.needsUpdate = true; mat.opacity = 0.34 * day * Math.min(1, best * 2.2);
+        geo.attributes.position.needsUpdate = true; mat.opacity = 0.22 * day * Math.min(1, best * 2.2);
       });
     }
     if (halos.length) {   // quầng đèn: 1 Points
@@ -256,7 +256,7 @@ export function roomKit(ctx, g, name) {
       const m = new THREE.Points(geo, mat); add(m, 'halo', true); m.userData.noCollide = true; m.castShadow = m.receiveShadow = false;
       ticks.push(() => { const S = ctx.sky && ctx.sky.state; mat.opacity = 0.32 + 0.5 * ((S && S.night) || 0); });
     }
-    for (const [x, y, z, col, I, dist] of lights) { const L = new THREE.PointLight(col, I, dist, 1.6); L.position.set(x, y, z); L.castShadow = false; g.add(L); }
+    for (const [x, y, z, col, I, dist] of lights) { const L = new THREE.PointLight(col, I * 0.7, dist, 1.6); L.position.set(x, y, z); L.castShadow = false; g.add(L); }   // ×0,7: toon 4 bậc dễ cháy sáng
     for (const [t, list] of Object.entries(floors)) { const m = new THREE.Mesh(merge(list, ['position', 'normal', 'uv']), new THREE.MeshToonMaterial({ map: floorTex(t), gradientMap })); add(m, 'floor-' + t, true); m.userData.noCollide = true; }
     return Promise.all(Object.entries(kits).map(([n, l]) => placeKit(g, n, l, { shadow: false }).then(ms => ms.forEach(m => { m.userData.noCamOcc = true; m.receiveShadow = true; })))).catch(() => {});
   };
