@@ -17,7 +17,10 @@
 ## Số đo
 - Cây bồ đề: gần ≈ 11,9k tam giác / 4 draw call (gỗ+đá, viền, tán, lá); xa > 55 m: 1,3k tam giác / 1 draw call (THREE.LOD). Bùng binh: vẫn 8 draw call như cũ.
 - Cả cảnh khi chạy màn mở đầu + các góc trên cao (swiftshader, 1280×800): tối đa ≈ 300 draw call / ≈ 700k tam giác — là tổng của cả thị trấn ở góc nhìn toàn cảnh; phần thêm của phiên này +4 draw call, +12k tam giác. Chưa đo fps thật trên điện thoại (swiftshader chỉ 0,5–5 fps).
-- `tools/opening-shot.mjs`: ĐẠT (4 pha, hết đóng băng, đứng ở bệ thiền, đi được, Esc bỏ qua, 0 lỗi console).
+- `tools/opening-shot.mjs`: ĐẠT (4 pha, hết đóng băng, đứng ở bệ thiền, đi được 2,2 m, Esc bỏ qua, 0 lỗi console).
+- `collide-test --sweep` (cổng 3011): 86/86 cửa, 3 xuyên đều ở khu khác (aqua resort, town-eastC, nội thất Học viện) — không ca nào ở bùng binh/cây bồ đề. Kết quả `docs/shots/collide-mo-dau/sweep.json`.
+- `full-playtest --size=desk`: load/guest/intro ✅. `walk` ❌ là lỗi có sẵn — chạy trên bản gốc ed766a8 cũng kẹt y hệt ở SPAWN (thoại Coach Ru bật giữa bài đi). Các ca đỏ khác (mg, plane, academy, destiny, village, ferry, time) ở khu khác, không đụng file phiên này.
+- Đã sửa trong vòng kiểm thử: chú thích `//` nuốt mất code ở `ocean.js` (game không tải ở `/`); intro → màn thiền cũng tắt khi `navigator.webdriver` (trừ `?opening`).
 
 ## Còn dở / nhờ phiên khác
 - Nhờ phiên the-gioi (đã ghi `yeu-cau-the-gioi.md`): bỏ cây/đèn đường vòng, hàng rào + đèn lô 11, hoa `nature-flowers`, cây `nature-fat` sát gốc bồ đề, điểm tụ NPC yard-life trên làn xe đạp — dùng `nearOpening(x, z, 1)`. Kiểm lại bằng `node tools/opening-scan.mjs`.
