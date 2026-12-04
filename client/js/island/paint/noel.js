@@ -18,7 +18,7 @@ const q = new URLSearchParams(location.search).get('noel');
 const inSeason = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
 export const NOEL = {
   on: q === '0' ? false : q != null ? true : inSeason(),
-  tree: { x: GATE3[0] - 6.2, z: GATE3[1] + 16.5, H: PHI ** 5, R: PHI ** 5 / PHI / 2, rail: PHI ** 3 },   // sân cát phía nam cổng trường
+  tree: { x: GATE3[0] - 6.2 - 3.4, z: GATE3[1] + 16.5, H: PHI ** 5, R: PHI ** 5 / PHI / 2, rail: PHI ** 3 },   // sân cát phía nam cổng trường; lùi tây 3,4 m (1 tầng MOD) chừa cánh nam school-front.js
 };
 const RUBIK = ['#ef4b4b', '#ffd23f', '#3d7bff', '#2fbf71', '#ff8a2b', '#b06bff'], WARM = '#ffe9b0';
 const C = { leaf: ['#2f7d4f', '#27704a', '#3a8f58', '#2b7748'], under: '#1d5238', snow: '#f1f6ff', snow2: '#dfe9fb', bark: '#6d5641', red: '#c9302c', gold: '#e2b659', iron: '#3a3542', wood: '#8a6a48' };

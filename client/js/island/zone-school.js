@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 import { toon } from './style.js';
 import { archMat } from './arch-tex.js';
+import { buildSchoolFront, inFront } from './school-front.js';
 import { BLOCKS, PHI } from './layout.js';
 import { Batch, shadowCells } from './decor.js';
 import { placeKit } from './kit.js';
@@ -247,6 +248,7 @@ export function buildSchoolZone(a) {
 
   // ================= CỔNG TRƯỜNG (hướng tây) + QUẢNG TRƯỜNG + CHỐT BẢO VỆ =================
   if (RS.GATE) buildGate({ ctx, RS, D, GB, X3, Z3, Y, C, ROOM, DG, atlas, signAt, measure, rubikCube, addFoot, kit, rnd, lampPost, stoneBench, col, scene, meshes });
+  measure(GB, 'front', () => { const r = buildSchoolFront({ ctx, scene, meshes, Y }); GB.tris += r.tris; });   // 2 cánh + 2 lầu tháp đồng hồ dọc tuyến cổng (school-front.js)
   buildPlaza({ ctx, env, addFoot });   // quảng trường tròn + tượng Rubik + bảng Toán: sample/plaza.js
 
   // ================= CỘT CỜ + SÂN CHÀO CỜ (sân xi măng kẻ vạch trò chơi) =================
@@ -272,7 +274,7 @@ export function buildSchoolZone(a) {
 
   // ================= SÂN TRƯỜNG: bồn cây phượng, ghế đá, đèn, lối đi, vỉa hè, bảng tin, thùng rác, xe kem, sân chơi =================
   for (const [x2, y2] of D.TREES || []) {
-    const x = X3(x2), z = Z3(y2); if (nearDoor(x, z, 2.5)) continue;
+    const x = X3(x2), z = Z3(y2); if (nearDoor(x, z, 2.5) || inFront(x, z, 2)) continue;
     phuong.push([x, z, 1.05 + rnd() * 0.3]); addFoot(x - 1.4, z - 1.4, x + 1.4, z + 2.4);
     SB.cyl(1.25, 1.35, 0.45, x, Y, z, C.stone, 8); GR.cyl(1.08, 1.08, 0.04, x, Y + 0.43, z, C.woodD, 8);
     if (x2 < 1600) stoneBench(SB, x, z + 1.95, 0);

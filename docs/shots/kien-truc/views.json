@@ -1,7 +1,7 @@
 {
- "truong-cong-8h": { "go": "async c => { const m = await import('/js/island/layout.js'); return [m.GATE3[0] - 6, m.GATE3[1] + 3]; }", "yaw": 1.3, "pitch": 0.2, "dist": 9, "hour": 8, "wait": 8000 },
- "truong-cong-gan-8h": { "go": "async c => { const m = await import('/js/island/layout.js'); return [m.GATE3[0] - 3, m.GATE3[1] + 6]; }", "yaw": 1.9, "pitch": 0.12, "dist": 3, "hour": 8, "wait": 8000 },
- "truong-lop-8h": { "go": "async c => { const m = await import('/js/island/layout.js'); const r = c.school.RS.R.hall; return m.to3(r.x - 60, r.y + r.h / 2); }", "yaw": 1.2, "pitch": 0.22, "dist": 7, "hour": 8, "wait": 8000 },
- "truong-lop-21h": { "go": "async c => { const m = await import('/js/island/layout.js'); const r = c.school.RS.R.hall; return m.to3(r.x - 60, r.y + r.h / 2); }", "yaw": 1.2, "pitch": 0.22, "dist": 7, "hour": 21, "wait": 11000 },
- "truong-cong-21h": { "go": "async c => { const m = await import('/js/island/layout.js'); return [m.GATE3[0] - 6, m.GATE3[1] + 3]; }", "yaw": 1.3, "pitch": 0.2, "dist": 9, "hour": 21, "wait": 11000 }
+ "truong-mat-tien-8h": { "go": "async c => [-66, 9]", "yaw": -1.2, "pitch": 0.16, "dist": 26, "hour": 8 },
+ "truong-cheo-8h": { "go": "async c => [-70, -14]", "yaw": -0.9, "pitch": 0.14, "dist": 12, "hour": 8 },
+ "truong-gan-8h": { "go": "async c => [-63.5, -14]", "yaw": -1.3, "pitch": 0.1, "dist": 3.2, "hour": 8 },
+ "truong-mat-tien-21h": { "go": "async c => [-66, 9]", "yaw": -1.2, "pitch": 0.16, "dist": 26, "hour": 21, "wait": 9000 },
+ "truong-cheo-21h": { "go": "async c => [-70, -14]", "yaw": -0.9, "pitch": 0.14, "dist": 12, "hour": 21, "wait": 9000 }
 }
