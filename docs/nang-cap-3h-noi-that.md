@@ -50,6 +50,11 @@ Cảnh đầu tiên sau khi tải (và lúc dịch chuyển vào tầng 2 trư�
 - Cổng 3000 bị khoá suốt 06:55 → 07:40 (các phiên khác cũng tự chạy ở cổng riêng) → phiên D chạy ở cổng 3107/3108 bằng bản sao công cụ (không commit).
 - Máy chạy 5 phiên + Antigravity cùng lúc: nhiều ca full-playtest đỏ kiểu "đi 0,0 m / 0,0 s mô phỏng" (xe đạp, khinh khí cầu, máy bay…) là do mô phỏng đứng vì quá tải, không liên quan nội thất; bản gốc (`docs/full-playtest/up-world/desk.json`) đã đỏ sẵn walk, broom, academy, destiny.
 
+- **collide --sweep --only=doors**: 84/84 ô cửa đi qua được, 0 kẹt, 0 lỗi trang (16,8 phút).
+- **Leo thang gác** (bot giữ phím W, nhà 0): y 0 → 3,74 m trong ~4 s, dừng đúng chiếu nghỉ, không kẹt.
+- **full-playtest (desk)** so cùng lúc với bản gốc dưới cùng mức tải (`--only=avatar,bike,balloon,time,emotes,swim`): bản gốc cũng đỏ bike, balloon, swim, time (máy quá tải); avatar chạy lại riêng → ✅; emotes đỏ do nhịp hoạt ảnh "vẫy tay" (bản gốc cũng đỏ ở lượt toàn bộ) — không ca đỏ mới do nội thất.
+- Lỗi đã bắt và sửa trong phiên: chú thích `//` nuốt dấu `}` ở build.js (SyntaxError) — phát hiện nhờ bắt ngoại lệ CDP.
+
 ## Còn dở
 - Thư viện phố + Nhà thi đấu cần `ctx.townBigDoors` từ `zone-east.js`.
 - Hải đăng (`rooms/lighthouse.js`): mới có đèn ấm mặc định, chưa thêm đồ mới.
