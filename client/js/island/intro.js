@@ -1,6 +1,6 @@
 // intro.js — 🎬 CLIP MỞ ĐẦU (lần đầu vào game, xem lại ở menu ☰): dựng bằng chính engine 3D + camera điện ảnh, không video.
 // Lớp 5A (Toà học tập, school-interior.stage) chiều nắng vàng → thầy giảng Rubik, em ngủ gật → phấn bay lấp lánh, khối Rubik trên bàn
-// sáng & xoay → xoáy ốc vàng (xoắn ốc Fibonacci) → em tỉnh dậy giữa Đảo Rubik, camera vòng quanh rồi trả quyền điều khiển.
+// sáng & xoay → xoáy ốc vàng (xoắn ốc Fibonacci) → (lần đầu) sang màn thiền dưới cây bồ đề opening/index.js; (xem lại) em tỉnh dậy giữa Đảo Rubik, camera vòng quanh.
 // Tải lười: ocean.js chỉ import() file này khi cần. Lưu "đã xem" vào tài khoản (profile.introSeen) + máy (island.intro).
 // Nhịp cảnh theo Fibonacci (5 · 5 · 5 · 3 · 8 s = 26 s), chữ 13 → 21 px (×φ), nút 44 px.
 import * as THREE from 'three';
@@ -173,6 +173,7 @@ export async function playIntro(ctx, { first = false } = {}) {
       P.teleport(wake[0], wake[1]); const y = ctx.terrain.heightAt(wake[0], wake[1]); P.pos.y = Math.max(P.pos.y, y, 1.2);
       place(P.pos, save.rot); play('floor', 0); $('.grade').style.opacity = 0;
     }
+    if (first && t >= 16.6) return finish(false);   // lần đầu: giữa vòng xoáy trắng → sang màn thiền dưới cây bồ đề (opening/index.js)
     // ----- đảo: nằm → ngồi dậy → đứng → reo; camera vòng quanh (18 – 26 s) -----
     if (t >= 16.6) {
       const k = (t - 16.6) / (END - 16.6), hd = P.pos.clone(); hd.y += lerp(0.6, 1.3, ease((t - 19.8) / 1.5));
@@ -213,6 +214,6 @@ export async function playIntro(ctx, { first = false } = {}) {
     const a = ctx.account; if (a && a.profile) { a.profile.introSeen = Date.now(); a.save(); }
     try { localStorage.setItem('island.intro', '1'); } catch (e) {}
     document.body.classList.remove('intro-on'); ui.style.transition = 'opacity .618s'; ui.style.opacity = 0;
-    setTimeout(() => { ui.remove(); st.remove(); ctx.intro.open = false; }, 700);
+    setTimeout(() => { ui.remove(); st.remove(); ctx.intro.open = false; if (first && ctx.opening) ctx.opening.play({ fromIntro: true }); }, 700);   // giấc mơ → em mở mắt dưới gốc bồ đề
   }
 }
