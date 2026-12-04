@@ -20,6 +20,15 @@ app.set('trust proxy', 1);   // Render/Railway/Fly đứng sau proxy HTTPS → l
 app.disable('x-powered-by');
 // tiêu đề bảo mật (CSP tắt vì game dùng importmap + script nội tuyến; vẫn có HSTS, nosniff, chống nhúng iframe lạ…)
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+// nguồn được gọi API / socket từ trang khác: app (capacitor/localhost), PUBLIC_ORIGIN, bản chơi trên Claude Artifact (*.claudeusercontent.com, claude.ai)
+// — thêm nguồn khác bằng biến EXTRA_ORIGINS (biểu thức chính quy). Chỉ cho phép đúng các nguồn này, không mở cho mọi trang.
+const EXTRA = process.env.EXTRA_ORIGINS ? new RegExp(process.env.EXTRA_ORIGINS) : /^https:\/\/([a-z0-9-]+\.)*claudeusercontent\.com$|^https:\/\/claude\.ai$/;
+const allowOrigin = o => !o || /^(capacitor|https?):\/\/localhost(:\d+)?$/.test(o) || o === process.env.PUBLIC_ORIGIN || EXTRA.test(o);
+app.use('/api', (req, res, next) => {
+  const o = req.headers.origin; if (o && allowOrigin(o)) { res.set({ 'Access-Control-Allow-Origin': o, 'Vary': 'Origin', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Max-Age': '600' }); }
+  if (req.method === 'OPTIONS') return res.sendStatus(o && allowOrigin(o) ? 204 : 403);
+  next();
+});
 if (process.env.FORCE_HTTPS === '1') app.use((req, res, next) => (req.secure || req.path === '/api/health' ? next() : res.redirect(301, 'https://' + req.headers.host + req.originalUrl)));
 app.get('/teacher', (req, res) => res.sendFile(path.join(ROOT, 'client', 'teacher.html')));
 app.get('/parent', (req, res) => res.sendFile(path.join(ROOT, 'client', 'parent.html')));   // Gói Phụ huynh: đăng ký, liên kết con, mua gói, báo cáo học tập
@@ -71,7 +80,7 @@ app.use('/lib/three', express.static(path.join(ROOT, 'node_modules', 'three'), {
 app.get('/lib/chess.js', (req, res) => res.sendFile(path.join(ROOT, 'node_modules', 'chess.js', 'chess.js')));
 const server = http.createServer(app);
 // cho phép app Capacitor (iOS: capacitor://localhost, Android: https://localhost) kết nối multiplayer
-const io = new Server(server, { cors: { origin: (o, cb) => cb(null, !o || /^(capacitor|https?):\/\/localhost(:\d+)?$/.test(o) || o === process.env.PUBLIC_ORIGIN) } });
+const io = new Server(server, { cors: { origin: (o, cb) => cb(null, allowOrigin(o)) } });
 
 // ---------- persistence (by player name) ----------
 let saved = {};
