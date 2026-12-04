@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { ITEM, ITEMS, BIKE_NAMES } from './catalog.js';
 import { ic, priceHtml } from './wallet.js';
+import { lootImg, warmLootIcons } from './loot-art.js';
 import { loadAvatar, saveAvatar } from '../vrm/avatar.js';
 
 const TABS = [['wear', '👕', 'Đồ mặc'], ['ride', '🚲', 'Phương tiện'], ['loot', '💎', 'Vật phẩm'], ['pet', '🐾', 'Thú cưng']];
@@ -39,6 +40,7 @@ export const SHEET_CSS = `.ecoSheet{position:fixed;z-index:41;left:0;right:0;bot
 const CSS = `#bBag{font-size:21px}`;
 
 export function createBackpack(ctx) {
+  setTimeout(() => ctx.renderer && warmLootIcons(ctx.renderer, ctx.idle), 3000);   // chụp biểu tượng vật phẩm lúc rảnh (17 món, ~1 ms/món)
   const eco = ctx.eco, acc = ctx.account, pl = ctx.player;
   const st0 = document.createElement('style'); st0.textContent = SHEET_CSS + CSS; document.head.appendChild(st0);
   // nút 🎒 đầu cột phương tiện (bên phải, ngón cái với tới)
@@ -107,7 +109,7 @@ export function createBackpack(ctx) {
   }
 
   // ---------- danh sách từng ngăn ----------
-  const card = (it, extra = '', cls = '') => `<div class="cd ${cls}" data-id="${it.id}">${it.col ? `<i class="sw" style="background:${it.col}"></i>` : ''}<span class="e">${it.icon}</span><span class="n">${esc(it.name)}</span>${extra}</div>`;
+  const card = (it, extra = '', cls = '') => `<div class="cd ${cls}" data-id="${it.id}">${it.col ? `<i class="sw" style="background:${it.col}"></i>` : ''}<span class="e">${(it.tab === 'loot' && lootImg(it.id, 38)) || it.icon}</span><span class="n">${esc(it.name)}</span>${extra}</div>`;   // vật nhặt: hình chụp từ model 3D (loot-art.js)
   const addCard = (t, label) => `<div class="cd add" data-shop="${t}"><span class="e">🛒</span><span class="n">${label}</span></div>`;
   function bodyHtml() {
     const own = it => eco.owns(it.id);
