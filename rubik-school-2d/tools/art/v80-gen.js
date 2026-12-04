@@ -203,15 +203,18 @@ function lamp(){ const s = new Spr(16, 56); s.rect(6, 12, 4, 40, 't1'); s.rect(6
 
 // v81: nhà phố (98×104, game phóng ×2), chậu cây gỗ, đồ bờ biển
 const ROOF = {red:['r0', 'r0', 'r1', 'a1'], blue:['w0', 'w1', 'w2', 'w3'], green:['g0', 'g1', 'g2', 'g3'], orange:['e0', 'a0', 'a1', 'a2'], purple:['r0', 'v1', 'p1', 's3']};
-function house(rc, shop){
-  const s = new Spr(98, 104), R = ROOF[rc];
-  for(let y = 10; y <= 50; y++){ const ins = Math.round((50 - y)*.28), x0 = 4 + ins, x1 = 94 - ins, row = (y - 10) % 7;
-    for(let x = x0; x <= x1; x++){ let k = row === 6 ? 1 : row === 0 ? 3 : 2; if(row !== 6 && ((x + ((y - 10)/7|0)*4) % 9 === 0)) k = 1; if(x < 30 && k === 2 && dith(x, y) < .35) k = 3; if(x > 72 && k === 2 && dith(x, y) < .3) k = 1; s.set(x, y, R[k]); } }
-  s.rect(4, 51, 91, 3, R[0]); s.rect(70, 12, 8, 14, 't1'); s.rect(70, 12, 2, 14, 't2'); s.rect(69, 11, 10, 2, 't0');
+function house(rc, shop, st){
+  st = st || 0; const s = new Spr(98, 104), R = ROOF[rc], top = st === 2 ? 22 : 10;
+  for(let y = top; y <= 50; y++){ const ins = Math.round((50 - y)*.28), x0 = 4 + ins, x1 = 94 - ins, row = (y - top) % 7;
+    for(let x = x0; x <= x1; x++){ let k = row === 6 ? 1 : row === 0 ? 3 : 2; if(row !== 6 && ((x + ((y - top)/7|0)*4) % 9 === 0)) k = 1; if(x < 30 && k === 2 && dith(x, y) < .35) k = 3; if(x > 72 && k === 2 && dith(x, y) < .3) k = 1; s.set(x, y, R[k]); } }
+  s.rect(4, 51, 91, 3, R[0]); if(st !== 2){ s.rect(70, 12, 8, 14, 't1'); s.rect(70, 12, 2, 14, 't2'); s.rect(69, 11, 10, 2, 't0'); }
+  if(st === 1){ s.blob(49, 32, 7, 7, ['e0', 'e1', 'e2', 'e3']); s.blob(49, 32, 5, 5, ['w1', 'w2', 'w3', 'w3']); }   // cửa sổ tròn trên mái
   for(let y = 54; y <= 99; y++) for(let x = 10; x <= 88; x++){ const brick = (y - 54) % 8 === 7 || ((x + (((y - 54) >> 3) % 2)*6) % 12 === 0 && (y - 54) % 8 !== 7); s.set(x, y, x === 10 ? 'n3' : x >= 86 ? 's1' : brick && dith(x, y) < .6 ? 's2' : 's3'); }
   const win = (x, y, w, h) => { s.rect(x - 1, y - 1, w + 2, h + 2, 'e1'); s.rect(x, y, w, h, 'w2'); s.rect(x, y, 3, 2, 'w3'); s.rect(x + (w >> 1), y, 1, h, 'e1'); s.rect(x, y + (h >> 1), w, 1, 'e1'); s.rect(x - 1, y + h + 1, w + 2, 2, 'e2'); };
   if(shop){ for(let x = 8; x <= 90; x++) for(let y = 55; y <= 63; y++) s.set(x, y, ((x - 8) / 6 | 0) % 2 ? 's3' : y === 63 ? 'r0' : 'r1'); win(16, 68, 22, 18); win(60, 68, 22, 18); }
+  else if(st === 2){ win(19, 58, 14, 10); win(65, 58, 14, 10); s.rect(10, 72, 79, 2, 's1'); win(19, 78, 14, 12); win(65, 78, 14, 12); }
   else { win(19, 63, 16, 14); win(63, 63, 16, 14); }
+  if(st === 1 && !shop){ [19, 63].forEach(x => { s.rect(x - 2, 80, 20, 4, 'e1'); s.rect(x - 2, 80, 20, 1, 'e2'); for(let k = 0; k < 5; k++){ s.set(x + k*4, 79, k % 2 ? 'p1' : 'r1'); s.set(x + k*4 + 1, 79, 'g2'); } }); }   // hộp hoa
   s.rect(41, 70, 16, 30, 'e1'); s.rect(41, 70, 16, 2, 'e2'); for(let y = 74; y < 100; y += 5) s.rect(43, y, 12, 1, 'e2'); s.rect(53, 85, 2, 2, 'a2');
   s.rect(36, 100, 26, 3, 't2'); s.rect(36, 100, 26, 1, 't3');
   return s.outline();
@@ -243,7 +246,7 @@ SEASONS.forEach(se => { place('bush_' + se, bush(se, false)); place('berry_' + s
 ['p1', 'a2', 's3', 'v1', 'r1', 'w2', 'a1', 'a0'].forEach((c, i) => place('flower_' + i, flower(c)));
 place('rock_0', rock(0)); place('rock_1', rock(1)); for(let v = 0; v < 4; v++) place('pebble_' + v, pebble(v));
 place('stump', stump()); for(let v = 0; v < 3; v++) place('mush_' + v, mush(v));
-Object.keys(ROOF).forEach(rc => place('house_' + rc, house(rc, false))); place('shop_red', house('red', true)); place('shop_blue', house('blue', true));
+Object.keys(ROOF).forEach((rc, i) => { place('house_' + rc, house(rc, false, 0)); place('house_' + rc + '_1', house(rc, false, 1)); place('house_' + rc + '_2', house(rc, false, 2)); }); place('shop_red', house('red', true)); place('shop_blue', house('blue', true));
 SEASONS.forEach(se => place('planter_' + se, planter(se))); place('shell_0', shell(0)); place('shell_1', shell(1)); place('reed_0', reed(0)); place('reed_1', reed(1));
 place('fence_h', fenceH()); place('fence_post', fencePost()); place('bench', bench()); place('lamp', lamp());
 const H = sy + rowH; const out = new Img(W, H); out.d.set(atlas.d.subarray(0, W*H*4));

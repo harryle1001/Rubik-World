@@ -18,7 +18,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   for (let k = 0; k < 6; k++) { await page.evaluate(() => { [...document.querySelectorAll('button')].filter(b => /Bỏ qua|Đóng|Để sau|Không/.test(b.textContent) && b.offsetParent).forEach(b => b.click()); }); await page.keyboard.press('Escape'); await sleep(500); }
   const S = JSON.parse(fs.readFileSync(path.join(__dirname, 'v80-spots.json'), 'utf8'));
   await page.evaluate(() => window.__dbg('const __r0 = render; render = function(){ if(window.__L){ cam.x = window.__L[0]; cam.y = window.__L[1]; cam.z = window.__L[2]; } return __r0.apply(this, arguments); }; 1'));
-  await page.evaluate(() => window.__dbg('try{ weather="nang"; }catch(e){} try{ clock=600; }catch(e){} 1'));
+  await page.evaluate(() => window.__dbg('try{ weather="nang"; }catch(e){} 1'));
   for (let i = 0; i < S.length; i++) { const s = S[i];
     await page.evaluate(() => window.__dbg('try{ weather="nang"; }catch(e){} try{ v78sSt().on = false; }catch(e){} try{ for(let i = 1; i <= 6; i++) v78wZoneColor(i, 1, true); }catch(e){} 1'));
     await page.evaluate(([x, y, z]) => window.__dbg(`PLAYER.x=${x}+V46E; PLAYER.y=${y}; PLAYER.v46p=null; PLAYER._z=null; PLAYER.v46t=null; cam.x=${x}; cam.y=${y}; cam.z=${z}; try{cam.tz=${z};}catch(e){} 1`), [s.x, s.y, s.z || 1]);

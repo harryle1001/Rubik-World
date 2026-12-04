@@ -94,16 +94,17 @@ function v25Dark(d){
   for(let i=0;i<V25.n;i++){ const sx = V25.LX[i]*s + ox, sy = V25.LY[i]*s + oy, r = V25.LR[i]*s; x.globalAlpha = Math.min(1, V25.LA[i]*(V25.LK[i] === 3 ? 1 : .95));
     if(V25.LK[i] === 9){ x.save(); x.translate(sx, sy); x.rotate(V25.LT[i]); x.drawImage(SPR.cone, 0, -r*.5, r, r); x.restore(); x.drawImage(SPR.cut, sx - 18*s, sy - 18*s, 36*s, 36*s); }
     else x.drawImage(SPR.cut, sx - r, sy - r, r*2, r*2); }
-  // warm / cool halos go into the same small layer (cheap: no full-screen additive blending on the main canvas)
-  x.globalCompositeOperation = 'source-over';
-  for(let i=0;i<V25.n;i++){ const kd = V25.LK[i], sx = V25.LX[i]*s + ox, sy = V25.LY[i]*s + oy, r = V25.LR[i]*s; x.globalAlpha = Math.min(1, V25.LA[i]*dk*1.5);
-    if(kd === 1){ x.drawImage(SPR.warm, sx - r*.7, sy - r*.7, r*1.4, r*1.4); x.drawImage(SPR.ground, sx - 26*s, sy + 6*s, 52*s, 16*s); }
-    else if(kd === 4 || kd === 2){ x.drawImage(SPR.warm, sx - r*.55, sy - r*.55, r*1.1, r*1.1); }
-    else if(kd === 9){ x.save(); x.translate(sx, sy); x.rotate(V25.LT[i]); x.drawImage(SPR.coneW, 0, -r*.5, r, r); x.restore(); }
-    else if(kd === 5){ x.drawImage(SPR.cool, sx - r*.45, sy - r*.45, r*.9, r*.9); }
-    else if(kd === 6){ x.drawImage(SPR.red, sx - r*.4, sy - r*.4, r*.8, r*.8); } }
-  x.globalAlpha = 1;
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = !V25.low; ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(dc, 0, 0, cvs.width, cvs.height); ctx.restore();
+  // lớp tối: nhân màu (multiply) tông lam → tối nhưng giữ màu
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = !V25.low; ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(dc, 0, 0, cvs.width, cvs.height);
+  // v81: quầng đèn ấm/lạnh vẽ SAU lớp tối, kiểu cộng sáng ('lighter') → đèn toả ấm thật (trước: nằm trong lớp tối nên bị nhân màu, mất sáng)
+  ctx.setTransform(1/k, 0, 0, 1/k, 0, 0); ctx.globalCompositeOperation = 'lighter';
+  for(let i=0;i<V25.n;i++){ const kd = V25.LK[i], sx = V25.LX[i]*s + ox, sy = V25.LY[i]*s + oy, r = V25.LR[i]*s; ctx.globalAlpha = Math.min(1, V25.LA[i]*dk*.9);
+    if(kd === 1){ ctx.drawImage(SPR.warm, sx - r*.7, sy - r*.7, r*1.4, r*1.4); ctx.drawImage(SPR.ground, sx - 26*s, sy + 6*s, 52*s, 16*s); }
+    else if(kd === 4 || kd === 2){ ctx.drawImage(SPR.warm, sx - r*.55, sy - r*.55, r*1.1, r*1.1); }
+    else if(kd === 9){ ctx.save(); ctx.translate(sx, sy); ctx.rotate(V25.LT[i]); ctx.drawImage(SPR.coneW, 0, -r*.5, r, r); ctx.restore(); }
+    else if(kd === 5){ ctx.drawImage(SPR.cool, sx - r*.45, sy - r*.45, r*.9, r*.9); }
+    else if(kd === 6){ ctx.drawImage(SPR.red, sx - r*.4, sy - r*.4, r*.8, r*.8); } }
+  ctx.restore();
   v25FleetLights(dk); v25Lanterns(); v25BikeLights();
   return true;
 }

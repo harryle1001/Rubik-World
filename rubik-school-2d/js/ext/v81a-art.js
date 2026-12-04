@@ -34,9 +34,12 @@ function v81aInit(){
   if(typeof v64sLampSpr === 'function'){ const l0 = v64sLampSpr; v64sLampSpr = function(){ if(!v81aOk()) return l0.apply(this, arguments); return v81aCv('lamp', 24, 62, g => v81aFit(g, 'lamp', 0, 0, 24, 62, 1)); }; }
   if(typeof v64sBenchSpr === 'function'){ const b0 = v64sBenchSpr; v64sBenchSpr = function(){ if(!v81aOk()) return b0.apply(this, arguments); return v81aCv('bench', 72, 34, g => v81aFit(g, 'bench', 0, 0, 72, 32, 1)); }; }
   if(typeof v65dPlotSpr === 'function'){ const p0 = v65dPlotSpr; v65dPlotSpr = function(i, s){ if(!v81aOk()) return p0.apply(this, arguments);
-    const shop = s && (s.kind === 'shop' || s.kind === 'pshop'), nm = shop ? (i % 2 ? 'shop_blue' : 'shop_red') : 'house_' + V81A_ROOFS[i % V81A_ROOFS.length];
+    const shop = s && (s.kind === 'shop' || s.kind === 'pshop'), stv = typeof v48mPlotStyle === 'function' ? ['', '_1', '_2'][Math.abs(String(v48mPlotStyle(i)).split('').reduce((a, c) => a + c.charCodeAt(0), i)) % 3] : '';
+    const nm = shop ? (i % 2 ? 'shop_blue' : 'shop_red') : 'house_' + V81A_ROOFS[i % V81A_ROOFS.length] + stv;
     const col = (s && s.col) || '#ffd23f', own = !!(s && s.own), se = season;
-    return v81aCv(['plot', nm, own ? 1 : 0, col, se].join('|'), 195, 208, g => { v81aFit(g, nm, -1, 0, 196, 208, 2);
+    return v81aCv(['plot', nm, own ? 1 : 0, col, se].join('|'), 195, 208, g => {
+      g.fillStyle = 'rgba(31,36,51,.22)'; g.fillRect(28, 200, 160, 8); g.fillRect(180, 112, 10, 90);   // bóng đổ dưới-phải (nắng trên-trái)
+      v81aFit(g, nm, -1, 0, 196, 208, 2);
       const P = c => typeof v80aPalColor === 'function' ? v80aPalColor(c) : c;
       // mái hiên cửa hàng theo màu người chơi chọn
       if(shop){ g.globalCompositeOperation = 'source-atop'; g.fillStyle = P(col); for(let k = 0; k < 14; k += 2) g.fillRect(15 + k*12, 110, 12, 16); g.globalCompositeOperation = 'source-over'; }
