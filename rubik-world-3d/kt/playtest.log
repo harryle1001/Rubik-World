@@ -1,0 +1,75 @@
+✅ [desk] load — Mở game (tới khi đảo sẵn sàng) (13s) tải 11.8 s
+✅ [desk] guest — Bảng tài khoản → Chơi khách (14s) 
+✅ [desk] intro — Clip mở đầu → bấm Bỏ qua ⏭ (5s) 
+✅ [desk] avatar — Tạo nhân vật (☰ → 🎨 Nhân vật → chọn → 💾 Lưu) (14s)  lưu: {"base":"hair-m","hair":"#2a2230","eye":"#8a5ac8","skin":0,"glasses":"round","ha
+✅ [desk] walk — Đi bộ từ cổng vào sân trường bằng joystick/phím (không rơi biển, không xuyên, không kẹt) (43s)  → (-52,9) {"ok":true,"d":2.3,"stuck":false,"secs":2.2,"at":[-54.9,9]} → (-9,8) {"ok":true,"d":2.1,"stuck":false,"secs":11.6,"at":[-12,8]}
+✅ [desk] npc — Nói chuyện NPC → trả lời câu hỏi → bấm ✕ (10s) 💬Nói chuyện với Nam · ✅ Chính xác! +1 ⭐ Cả
+✅ [desk] mg — Mọi mini game: vào (☰ → 🎮) → chơi 3 s → ✕ Thoát (380s)  cls-light(không có trong menu) cls-shape(không có trong menu) cls-brew(không có trong menu) cls-creature(không có trong menu) cls-astro(không có trong menu) cls-herb(không có trong menu) board-race(không có trong menu) 35 game, lỗi 0: 
+✅ [desk] shop — Cặp sách 🎒 → 🛒 Cửa hàng → mua 1 món bằng vàng → ✕ (7s)  mua ride-balloon: 734→645
+❌ [desk] bike — Xe đạp 🚲: lên, đạp 4 s, xuống (8s) đi 0.9 m / 4.0 s mô phỏng · xe không chạy · toast: ["👋 Đã rời khu chơi","🎉 Đã mở khoá 🎈 Khinh khí cầu! Xem trong 🎒 Cặp sách.","🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif"]
+✅ [desk] balloon — Khinh khí cầu: lên, bay cao, bay tới, hạ, rời (14s) cao 4.3 m
+✅ [desk] plane — Máy bay: lên → cất cánh → bay qua Học viện → nút đỏ nhảy ra → diều lượn → chạm đất (65s) gần Học viện nhất 126 m diều mở đáp [-747.4,55,-722.4] đi lại được 7.1 m
+✅ [desk] broom — Chổi 🧹: gọi, bay lên, bay tới, hạ, xuống (14s) cao 3 m
+✅ [desk] board — Ván bạc 🏄: lên, lướt, xuống (9s) lướt 17.3 m
+✅ [desk] boat — Thuyền: lên thuyền buồm/ca nô ở làng chài, lái, lên bờ (9s) ⛵Lái thuyền buồm
+✅ [desk] train — Tàu Pha Lê: lên tàu ở ga đảo Rubik → tới ga Học viện → xuống tàu (56s) 🚂Lên tàu (03:00 → Học viện Pha Lê) → cách ga Học viện 46 m, trên tàu false
+✅ [desk] academy — Học viện: đi bộ tới cổng lâu đài → sân → Đại sảnh → nhận đũa → vào trong (7 tầng) → lên cầu thang (53s)  cổng:ok qua cổng:ok sân:ok đại sảnh:ok chân cầu thang:true (đặt) lên cầu thang: y=1605.0 (tầng 1 ≈ 1605)
+❌ [desk] house — Lễ chọn Nhà (Quả cầu) → phòng sinh hoạt nhà (85s) nhà quy y=55 · không vào được phòng sinh hoạt nhà · toast: ["🌊 Thác nước rì rầm thành tiếng: \"Đáp đúng, nước sẽ rẽ đôi.\"","🌊 Thác nước rì rầm thành tiếng: \"Đáp đúng, nước sẽ rẽ đôi.\"","🌊 Thác nước rì rầm thành tiếng: \"Đáp đúng, nước sẽ rẽ đôi.\""]
+✅ [desk] class — Lớp học Học viện: tới cửa lớp → vào → ✕ Thoát (9s) 🚪Lớp Bùa Chú Ánh Sáng
+✅ [desk] alley — Phố Phép Thuật: đi bộ dạo phố (10s)  ok ok ok
+✅ [desk] forest — Rừng Học viện → hồ trong rừng (19s) vào rừng {"ok":true,"d":0.5,"stuck":false,"secs":15.2,"at":[-1188.3,-805.9]} hồ {"ok":true,"d":1,"stuck":false,"secs":1.5,"at":[-1200.8,-802.5]}
+❌ [desk] destiny — Rừng Thiên Định (đảo chính): đi bộ vào thung lũng tới hồ (71s)  tới hồ: true · water+2 [-104.3,0.1,-248.4] · toast: ["📔 Loài mới trong Sổ tay: 🦌 Hươu đỏ (Cervus elaphus) · 22/93Hươu đực rụng gạc mỗi năm rồi","📔 Loài mới trong Sổ tay: 🦅 Đại bàng đầu trắng (Haliaeetus leucocephalus) · 23/93Mắt đại ","🦌 Hươu đỏ chạy thoát rồi! 🐺 Sói xám đứng thở dốc – thú săn mồi trượt nhiều lần hơn là bắ"]
+❌ [desk] lighthouse — Hải đăng: thuyền ra đảo đá → vào tháp → leo 144 bậc lên đỉnh (74s) xuống bến -202,221 cửa tháp true vào tháp true cao nhất 25.9/25.9 m · water+13 [-331.5,0,361.9] · toast: ["🏝️ Đã về đảo Rubik.","🗼 Trong tháp có 144 bậc xoắn ốc, mỗi vòng 34 bậc. Bậc màu đồng là bậc mang số Fibonacci: ","🏅 Em đã leo đủ 144 bậc = 144 × 0,18 m ≈ 26 m! 144 vừa là số Fibonacci thứ 12, vừa bằng 12"]
+✅ [desk] village — Làng chài Vịnh Én: đi bộ dọc cầu tàu (9s) {"ok":true,"d":2,"stuck":false,"secs":7.4,"at":[269.9,97.2]}
+Dốc chính: [[-43,140,0.37,7.8],[-140,47,0.31,6.5],[29,-140,0.29,6.2],[-140,-43,0.28,5.9],[48,141,0.2,4.2]]
+✅ [desk] slopes — Leo 5 dốc chính (đi bộ/chạy lên tới đỉnh, không kẹt, không lơ lửng) (29s)  [-43,140 dốc 37%: lên 8.2/7.8 m 3s] [-140,47 dốc 31%: lên 6.6/6.5 m 2.8s] [29,-140 dốc 29%: lên 6.9/6.2 m 9s] [-140,-43 dốc 28%: lên 6.1/5.9 m 3.1s] [48,141 dốc 20%: lên 4.4/4.2 m 3.1s]
+✅ [desk] bike-slope — Xe đạp lên dốc (đứng đạp) → quay xuống dốc thả ga vẫn lăn (24s) lên 9.1 m (đứng đạp 0.26, dốc đo 0.26) · xuống 9.4 m {"ok":true,"d":1.7,"stuck":false,"secs":12.5,"at":[-52.4,163]}
+✅ [desk] bike-curve — Xe đạp vào cua: ghi đông bẻ, xe nghiêng vào cua (8s) nghiêng tối đa 0.24 rad · ghi đông 0.58 rad · đi 2.2 m
+✅ [desk] swim — Bơi: xuống nước sâu → bơi vào bờ → lên bờ đi bộ tiếp (8s) dưới nước bơi: true · vào bờ {"ok":true,"d":2.3,"stuck":false,"secs":4.3,"at":[-21.4,69]} · trên bờ còn bơi: false · chạm đất true
+✅ [desk] ledge — Trèo gờ: đi vào mép cao 0,6–1,6 m → bám, đu lên, đứng trên mặt (5s) hành động: mantle · cao thêm 1.15 m
+✅ [desk] emotes — 5 cử chỉ qua vòng 😊: vẫy tay, cúi chào, vỗ tay, ăn mừng, nhảy (16s) wave:wave/Wave · bow:bow/Bow · clap:clap/E_clap · cheer:cheer/Celebrate · dance1:dance1/U_Dance_Loop
+❌ [desk] ferry — Phà: lên phà ở bến → phà chạy, đứng/đi trên boong → tới bến xuống (19s)  phà đi 23.0 m · người dưới nước 0 lần · rời boong 0 lần · còn trên phà true · water+3 [267.7,-0.2,226.3] · toast: ["🛶 Làng nổi trên biển — nhà sàn trên mặt nước. Nhớ đi trên cầu gỗ cẩn thận nhé!","⛴️ Lên phà! Bến kế: Làng chài Vịnh Én. Đi dạo trên boong ngắm biển nhé — tới bến bấm E để ","🌊 Đã rời phà. Muốn đi tiếp thì chờ phà ở bến nhé!"]
+✅ [desk] spell — Vòng phép: mở vòng ✨ → chọn 1 phép → phép được thi triển (4s) vòng mở phép 1, năng lượng 55→55
+✅ [desk] map — Bản đồ M: mở → ✕ đóng (5s) 
+✅ [desk] time — Đổi giờ ☀️ (☰ → Ánh sáng & giờ → 🌙 Tối) + mưa (14s) {"night":1,"hour":20.5} mưa: rain (không có nút mưa cho người chơi)
+✅ [desk] photo — 📷 Chụp ảnh con vật (sổ tay thiên nhiên ghi nhận) (8s)  ảnh 0→1
+✅ [desk] save — Lưu → tải lại trang → Chơi khách → tiến độ còn nguyên (14s) {"s0":{"gold":268,"own":5,"house":"quy","av":true},"s1":{"gold":268,"own":5,"house":"quy","av":true,"intro":false}}
+✅ [desk] ui — Rà giao diện lần cuối: nút chồng / tràn / chữ cắt / nút nhỏ (5s) {"n":22,"over":[],"off":[],"clip":[],"small":[]}
+
+===== [desk] 31/36 PASS · 1174 s =====
+PASS  load       tải 11.8 s
+PASS  guest      
+PASS  intro      
+PASS  avatar      lưu: {"base":"hair-m","hair":"#2a2230","eye":"#8a5ac8","skin":0,"glasses":"round","ha
+PASS  walk        → (-52,9) {"ok":true,"d":2.3,"stuck":false,"secs":2.2,"at":[-54.9,9]} → (-9,8) {"ok":true,"d":2.1,"stuck":false,"secs":11.6,"at":[-12,8]}
+PASS  npc        💬Nói chuyện với Nam · ✅ Chính xác! +1 ⭐ Cả
+PASS  mg          cls-light(không có trong menu) cls-shape(không có trong menu) cls-brew(không có trong menu) cls-creature(không có trong menu) cls-astro(không có trong menu) cls-herb(không có trong menu) board-race(k
+PASS  shop        mua ride-balloon: 734→645
+FAIL  bike       đi 0.9 m / 4.0 s mô phỏng · xe không chạy · toast: ["👋 Đã rời khu chơi","🎉 Đã mở khoá 🎈 Khinh khí cầu! Xem trong 🎒 Cặp sách.","🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến
+PASS  balloon    cao 4.3 m
+PASS  plane      gần Học viện nhất 126 m diều mở đáp [-747.4,55,-722.4] đi lại được 7.1 m
+PASS  broom      cao 3 m
+PASS  board      lướt 17.3 m
+PASS  boat       ⛵Lái thuyền buồm
+PASS  train      🚂Lên tàu (03:00 → Học viện Pha Lê) → cách ga Học viện 46 m, trên tàu false
+PASS  academy     cổng:ok qua cổng:ok sân:ok đại sảnh:ok chân cầu thang:true (đặt) lên cầu thang: y=1605.0 (tầng 1 ≈ 1605)
+FAIL  house      nhà quy y=55 · không vào được phòng sinh hoạt nhà · toast: ["🌊 Thác nước rì rầm thành tiếng: \"Đáp đúng, nước sẽ rẽ đôi.\"","🌊 Thác nước rì rầm thành tiếng: \"Đáp đúng, nước sẽ rẽ đôi.\"","🌊 Thác n
+PASS  class      🚪Lớp Bùa Chú Ánh Sáng
+PASS  alley       ok ok ok
+PASS  forest     vào rừng {"ok":true,"d":0.5,"stuck":false,"secs":15.2,"at":[-1188.3,-805.9]} hồ {"ok":true,"d":1,"stuck":false,"secs":1.5,"at":[-1200.8,-802.5]}
+FAIL  destiny     tới hồ: true · water+2 [-104.3,0.1,-248.4] · toast: ["📔 Loài mới trong Sổ tay: 🦌 Hươu đỏ (Cervus elaphus) · 22/93Hươu đực rụng gạc mỗi năm rồi","📔 Loài mới trong Sổ tay: 🦅 Đại bàng đầu trắng (Hal
+FAIL  lighthouse xuống bến -202,221 cửa tháp true vào tháp true cao nhất 25.9/25.9 m · water+13 [-331.5,0,361.9] · toast: ["🏝️ Đã về đảo Rubik.","🗼 Trong tháp có 144 bậc xoắn ốc, mỗi vòng 34 bậc. Bậc màu đồng là bậc
+PASS  village    {"ok":true,"d":2,"stuck":false,"secs":7.4,"at":[269.9,97.2]}
+PASS  slopes      [-43,140 dốc 37%: lên 8.2/7.8 m 3s] [-140,47 dốc 31%: lên 6.6/6.5 m 2.8s] [29,-140 dốc 29%: lên 6.9/6.2 m 9s] [-140,-43 dốc 28%: lên 6.1/5.9 m 3.1s] [48,141 dốc 20%: lên 4.4/4.2 m 3.1s]
+PASS  bike-slope lên 9.1 m (đứng đạp 0.26, dốc đo 0.26) · xuống 9.4 m {"ok":true,"d":1.7,"stuck":false,"secs":12.5,"at":[-52.4,163]}
+PASS  bike-curve nghiêng tối đa 0.24 rad · ghi đông 0.58 rad · đi 2.2 m
+PASS  swim       dưới nước bơi: true · vào bờ {"ok":true,"d":2.3,"stuck":false,"secs":4.3,"at":[-21.4,69]} · trên bờ còn bơi: false · chạm đất true
+PASS  ledge      hành động: mantle · cao thêm 1.15 m
+PASS  emotes     wave:wave/Wave · bow:bow/Bow · clap:clap/E_clap · cheer:cheer/Celebrate · dance1:dance1/U_Dance_Loop
+FAIL  ferry       phà đi 23.0 m · người dưới nước 0 lần · rời boong 0 lần · còn trên phà true · water+3 [267.7,-0.2,226.3] · toast: ["🛶 Làng nổi trên biển — nhà sàn trên mặt nước. Nhớ đi trên cầu gỗ cẩn thận nhé!","⛴
+PASS  spell      vòng mở phép 1, năng lượng 55→55
+PASS  map        
+PASS  time       {"night":1,"hour":20.5} mưa: rain (không có nút mưa cho người chơi)
+PASS  photo       ảnh 0→1
+PASS  save       {"s0":{"gold":268,"own":5,"house":"quy","av":true},"s1":{"gold":268,"own":5,"house":"quy","av":true,"intro":false}}
+PASS  ui         {"n":22,"over":[],"off":[],"clip":[],"small":[]}
