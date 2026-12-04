@@ -19,6 +19,7 @@ import { mat } from '../sample/palette.js';
 import { toon } from '../style.js';
 import { CFG } from '../config.js';
 import { freeAll } from '../free.js';
+import { createSkyGarden } from './sky-garden.js';
 
 const PI = Math.PI, OY = 2584, LEN = 110, HW = 34, WALL = 42, APEX = 68, T = 1.6;
 const B1 = { y: 8.4, b0: 29, a0: 0, a1: 92, sa: 5 }, B2 = { y: 21, b0: 30.6, a0: 13, a1: 105 };   // ban công 1 (+ dải nam sâu 5) · ban công 2
@@ -64,6 +65,7 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
   const toHall = (x, z) => [W0[1] - z, x - W0[0]];          // thế giới → (a, b)
   const fromHall = (a, b) => [W0[0] + b, W0[1] - a];        // (a, b) → thế giới (x, z)
   let G = null, building = false, lastIn = 0, inside = false, U = null, flights = [], fires = [], gateOld = null, feather = 0, warnT = 0;
+  const garden = createSkyGarden(ctx);   // Vườn Hành Tinh Bay: vào bằng tranh "Đêm đầy sao" (tranh-cổng)
   let paints = []; const PF = { uFocus: { value: -1 }, uWake: { value: 0 } };   // tranh đang được ngắm (id) + độ "thức" 0…1
 
   // ---------- trạng thái cầu thang theo đồng hồ thật (mọi người chơi thấy giống nhau) ----------
@@ -357,6 +359,8 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
     if (gateOld) gateOld.visible = dOld < 89 && nearOld;
     if (dOld < 2.8 && Math.abs(p.y - PY) < 2 && !player.vehicle && ctx.offer) ctx.offer('🪞 Bước vào Cổng Gương', enter, 9);
     if (U) U.U0.uTime.value = T0 % 10000;
+    garden.update(dt, inside);
+    if (garden.inside) lastIn = now;   // đang ở trong tranh: giữ hội trường để quay về không khựng
     if (!G) return;
     if (inside) lastIn = now;
     else if (now - lastIn > 89000 && dOld > 89 && !building) { ctx.scene.remove(G); freeAll(G); G = null; flights = []; fires = []; return; }
@@ -405,10 +409,12 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
     let near = null, nd = 3.4;
     for (const P of paints) { const lvl = P.up ? B1.y : 0; if (Math.abs(ly - lvl) > 1.2) continue; const d = Math.hypot(a - P.a, b - P.s * (HW - 1.2)); if (d < nd) { nd = d; near = P; } }
     PF.uWake.value += ((near ? 1 : 0) - PF.uWake.value) * Math.min(1, dt * 4); if (near) PF.uFocus.value = near.i;
-    if (near && ctx.offer) { const [t, au, yr, fact] = PAINT[near.i]; ctx.offer('🖼️ Nghe tranh kể', () => { ctx.sfx && ctx.sfx('magic'); ctx.toast && ctx.toast(`🖼️ <b>${t}</b> · ${au}${yr ? ', ' + yr : ''}<br>${fact}`, 7000); }, 8); }
+    if (near && near.i === 16 && ctx.offer) ctx.offer('🌌 Bước vào tranh "Đêm đầy sao"', () => garden.enter(backFromGarden), 9);
+    else if (near && ctx.offer) { const [t, au, yr, fact] = PAINT[near.i]; ctx.offer('🖼️ Nghe tranh kể', () => { ctx.sfx && ctx.sfx('magic'); ctx.toast && ctx.toast(`🖼️ <b>${t}</b> · ${au}${yr ? ', ' + yr : ''}<br>${fact}`, 7000); }, 8); }
   }
+  async function backFromGarden() { await ensure(); const [x, z] = fromHall(20.6, -31); player.teleport(x, z, OY + B1.y + 0.05); player.cam.yaw = -PI / 2; player.snapCamera && player.snapCamera(); }
   function build() {}
-  function unbuild() { if (G) { ctx.scene.remove(G); freeAll(G); G = null; flights = []; fires = []; } if (gateOld) { ctx.scene.remove(gateOld); freeAll(gateOld); gateOld = null; } }
-  ctx.grandHall = { enter, leave, get inside() { return inside; }, get built() { return !!G; } };   // gỡ lỗi: __island.grandHall.enter()
+  function unbuild() { garden.unbuild(); if (G) { ctx.scene.remove(G); freeAll(G); G = null; flights = []; fires = []; } if (gateOld) { ctx.scene.remove(gateOld); freeAll(gateOld); gateOld = null; } }
+  ctx.grandHall = { enter, leave, garden, get inside() { return inside; }, get built() { return !!G; } };   // gỡ lỗi: __island.grandHall.enter()
   return { build, unbuild, update };
 }

@@ -48,6 +48,15 @@ const rail = await ev(async () => { const c = __island, p = c.player, P = await 
   for (let i = 0; i < 60; i++) { p.pos.x += 0.1; await new Promise(r => requestAnimationFrame(r)); }
   return { b: p.pos.x - W0[0], y: p.pos.y - 2584 }; });
 step('lan can ban công 1 giữ người (b ≤ −28,9, y ≈ 8,4)', rail.b <= -28.6 && Math.abs(rail.y - 8.4) < 0.6, rail);
+// Vườn Hành Tinh Bay (tranh-cổng "Đêm đầy sao")
+await ev(() => __island.grandHall.garden.enter(() => __island.grandHall.enter())); await T(6000);
+const gd = await ev(() => ({ inside: __island.grandHall.garden.inside, zone: __island.zoneAt && __island.zoneAt(__island.player.pos.x, __island.player.pos.z), y: __island.player.pos.y }));
+step('vào Vườn Hành Tinh Bay qua tranh', gd.inside, gd);
+{ const O = await ev(async () => { const P = await import('/js/island/academy/plan.js'); return [P.C[0] + 610, P.C[1]]; }); const Gv = (x, y, z) => [O[0] + x, 2584 + y, O[1] + z];
+  await ev(v => { window.__cam = v; }, { p: Gv(0, 7, 31), l: Gv(0, 4, 0) }); await T(1800); rows.push({ name: '08-vuon-hanh-tinh', ...(await ev(() => window.__ri)) }); await page.screenshot({ path: `${OUT}/08-vuon-hanh-tinh.png` });
+  await ev(v => { window.__cam = v; }, { p: Gv(-14, 3, 14), l: Gv(0, 6, -28) }); await T(1800); rows.push({ name: '09-lau-ngam-sao', ...(await ev(() => window.__ri)) }); await page.screenshot({ path: `${OUT}/09-lau-ngam-sao.png` });
+  await ev(() => { window.__cam = null; }); }
+await ev(() => __island.grandHall.enter()); await T(3000);
 // ra lại
 await ev(() => __island.grandHall.leave()); await T(2500);
 const out = await ev(() => ({ inside: __island.grandHall.inside, y: __island.player.pos.y }));
