@@ -5,10 +5,10 @@ const OUT = path.resolve(process.argv[2] || 'shots'); fs.mkdirSync(OUT, { recurs
 const URL = process.env.URL || 'http://localhost:8761/';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
-  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 960, height: 640 }, deviceScaleFactor: 1 });
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 960, height: 640 }, deviceScaleFactor: 1, timezoneId: 'Asia/Ho_Chi_Minh' });
   await ctx.route(/gstatic\.com\/firebasejs|googleapis\.com|firebaseio\.com|firebaseapp\.com/, r => r.abort());
   await ctx.addInitScript(at => { const off = Date.parse(at) - Date.now(), D = Date;
-    window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } }; }, '2026-12-04T10:00:00+07:00');
+    window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } }; }, process.env.AT || '2026-12-04T10:00:00+07:00');
   const page = await ctx.newPage(); const errs = [];
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', e => errs.push(String(e)));
   await page.goto(URL, { waitUntil: 'load', timeout: 90000 }); await sleep(4000);
@@ -20,7 +20,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.evaluate(() => window.__dbg('const __r0 = render; render = function(){ if(window.__L){ cam.x = window.__L[0]; cam.y = window.__L[1]; cam.z = window.__L[2]; } return __r0.apply(this, arguments); }; 1'));
   await page.evaluate(() => window.__dbg('try{ weather="nang"; }catch(e){} try{ clock=600; }catch(e){} 1'));
   for (let i = 0; i < S.length; i++) { const s = S[i];
-    await page.evaluate(() => window.__dbg('try{ weather="nang"; clock=600; }catch(e){} try{ v78sSt().on = false; }catch(e){} try{ for(let i = 1; i <= 6; i++) v78wZoneColor(i, 1, true); }catch(e){} 1'));
+    await page.evaluate(() => window.__dbg('try{ weather="nang"; }catch(e){} try{ v78sSt().on = false; }catch(e){} try{ for(let i = 1; i <= 6; i++) v78wZoneColor(i, 1, true); }catch(e){} 1'));
     await page.evaluate(([x, y, z]) => window.__dbg(`PLAYER.x=${x}+V46E; PLAYER.y=${y}; PLAYER.v46p=null; PLAYER._z=null; PLAYER.v46t=null; cam.x=${x}; cam.y=${y}; cam.z=${z}; try{cam.tz=${z};}catch(e){} 1`), [s.x, s.y, s.z || 1]);
     await sleep(2600);
     await page.evaluate(([x, y, z]) => { window.__L = [x, y, z]; }, [s.x, s.y, s.z || 1]); await sleep(1800);

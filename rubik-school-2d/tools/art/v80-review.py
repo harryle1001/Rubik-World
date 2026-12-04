@@ -30,7 +30,7 @@ for f in fs:
         n += 1
     rows.append(row)
 W = rows[0].width; H = sum(r.height for r in rows) + 40
-out = Image.new('RGB', (W, H), (34, 38, 52)); ImageDraw.Draw(out).text((12, 10), 'v80 · Một nét vẽ cho cả thế giới — vòng đỏ = vùng thay đổi nhiều nhất', fill='white', font=font)
+out = Image.new('RGB', (W, H), (34, 38, 52)); ImageDraw.Draw(out).text((12, 10), os.environ.get('TITLE', 'Một nét vẽ cho cả thế giới') + ' — vòng đỏ = vùng thay đổi nhiều nhất', fill='white', font=font)
 y = 40
 for r in rows: out.paste(r, (0, y)); y += r.height
 out.save(OUT, optimize=True); print(OUT, out.size, 'vòng', n - 1)
