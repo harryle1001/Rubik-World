@@ -4,9 +4,10 @@
 // heap theo giây, TOP 15 hàm (self time), số setInterval sống / setTimeout mỗi giây / rAF phụ mỗi khung / listener.
 // --alloc: lấy mẫu cấp phát (hàm nào tạo rác) · --dom: đếm thay đổi DOM/giây · --save-prof: lưu .cpuprofile
 // --leak: vào/ra mini game, khu (học viện ↔ thị trấn), phương tiện (xe đạp, phà) 10 lần → heap sau GC + geometry/texture.
-// GPU giả lập (SwiftShader) → giảm điểm ảnh (--px, mặc định 0,25) để luồng chính không chờ GPU, đo đúng phần JS.
+// Khi chạy SWIFTSHADER=1 (GPU giả lập bằng CPU; mặc định nay là card thật) → giảm điểm ảnh (--px, mặc định 0,25) để luồng chính không chờ GPU, đo đúng phần JS.
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
@@ -14,7 +15,7 @@ const URL = arg('url') || 'http://localhost:3000/ocean.html', OUT = arg('out'), 
 const ONLY = arg('only') ? arg('only').split(',') : null, LEAK = process.argv.includes('--leak'), NOSCEN = process.argv.includes('--no-scen'), MG = arg('mg') || 'caro', DOM = process.argv.includes('--dom'), ALLOC = process.argv.includes('--alloc');
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] });
+const browser = await chromium.launch({ args: launchArgs('--js-flags=--expose-gc') });
 const page = await browser.newPage({
   viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',

@@ -1,8 +1,9 @@
-// tools/lib/boot.mjs — mở đảo 3D trong Chromium (SwiftShader), bỏ qua tài khoản/đoạn dẫn chuyện, khoá giờ. Dùng chung cho bot.
+// tools/lib/boot.mjs — mở đảo 3D trong Chromium (card GPU qua launch-args.mjs; SWIFTSHADER=1 = vẽ bằng CPU), bỏ qua tài khoản/đoạn dẫn chuyện, khoá giờ. Dùng chung cho bot.
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './launch-args.mjs';
 const { chromium } = require('playwright');
 export async function boot({ mobile = false, hour = 10, url = 'http://localhost:3000/ocean.html', w = 1280, h = 800 } = {}) {
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const browser = await chromium.launch({ args: launchArgs() });
   const page = await browser.newPage(mobile ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile' } : { viewport: { width: w, height: h } });
   const errors = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

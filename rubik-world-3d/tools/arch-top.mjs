@@ -1,8 +1,9 @@
 // tools/arch-top.mjs — ảnh nhìn từ trên xuống một vùng (chọn chỗ đặt công trình): node tools/arch-top.mjs out.jpg x z [cao=60] [x2 z2 …]
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright');
 const [out, ...nums] = process.argv.slice(2); const P = []; for (let i = 0; i + 1 < nums.length; i += 3) P.push([+nums[i], +nums[i + 1], +(nums[i + 2] || 60)]);
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage({ viewport: { width: 900, height: 900 } });
 await page.addInitScript(() => { try { localStorage.setItem('island.tut', '1'); localStorage.setItem('island.intro', '1'); } catch (e) {} });
 await page.goto('http://localhost:3000/ocean.html?test');

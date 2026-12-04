@@ -3,11 +3,12 @@
 //   mặc định: chạy màn mở đầu thật (?opening), chụp 4 khung theo pha + 1 khung sau khi trao quyền; kiểm: hết đóng băng, đứng ở bệ thiền
 //   --top: chụp thêm bố cục trên cao, cận cây bồ đề, toàn cảnh bùng binh · --stats: draw call / tam giác / fps
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright'); import fs from 'fs';
 const A = process.argv.slice(2), OUT = A[0] || 'docs/shots/opening', MOBILE = A.includes('--mobile'), TOP = A.includes('--top'), STATS = A.includes('--stats');
 const URL = (A.find(a => a.startsWith('--url=')) || '--url=http://localhost:3000').slice(6);
 fs.mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 800 } });
 const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 await page.addInitScript(() => { try { localStorage.setItem('island.tut', '1'); localStorage.setItem('island.grade', '3'); localStorage.setItem('island.intro', '1'); localStorage.removeItem('island.opening'); } catch (e) {} });
@@ -22,7 +23,7 @@ const res = { phases: {}, ok: true };
 await page.evaluate(() => setInterval(() => { if (document.body.classList.contains('st-cut') && !(__island.opening && __island.opening.active)) dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true })); }, 400));
 const ok = await page.waitForFunction(() => __island.opening && __island.opening.active, null, { timeout: 120000 }).then(() => true).catch(() => false);
 if (ok) {
-  // bước thời gian cố định 1/30 s → khung hình đúng pha kể cả khi swiftshader chậm
+  // bước thời gian cố định 1/30 s → khung hình đúng pha kể cả khi khung vẽ chậm/không đều (GPU hay SWIFTSHADER=1)
   await page.evaluate(() => { window.__openDt = 1 / 6; });
   if (STATS) await page.evaluate(() => { const c = __island, R = c.renderer, P = window.__pg = { calls: 0, tris: 0, n: 0 }; R.info.autoReset = false;
     const r = c.post.render; c.post.render = function () { R.info.reset(); r.call(this); P.n++; P.calls = Math.max(P.calls, R.info.render.calls); P.tris = Math.max(P.tris, R.info.render.triangles); }; });
@@ -41,7 +42,7 @@ if (ok) {
       pos: [p.x, p.y, p.z].map(v => +v.toFixed(2)), seatDist: +Math.hypot(p.x - L.BODHI.seat[0], p.z - L.BODHI.seat[1]).toFixed(2), yaw: +c.player.cam.yaw.toFixed(2), bodhiTris: c.bodhi && c.bodhi.tris }; });
   Object.assign(res, st); console.log('sau mở đầu', JSON.stringify(st));
   res.ok = res.ok && done && !st.frozen && !st.freeCam && !st.stCut && !st.introOpen && st.seatDist < 2;
-  // điều khiển được: giữ phím đi tới 4 s → nhân vật phải rời chỗ (swiftshader chậm)
+  // điều khiển được: giữ phím đi tới 4 s → nhân vật phải rời chỗ (thời gian dư cho máy chậm / SWIFTSHADER=1)
   await page.keyboard.down('KeyW'); await page.waitForTimeout(4000); await page.keyboard.up('KeyW');
   const moved = await page.evaluate(p0 => { const p = __island.player.pos; return +Math.hypot(p.x - p0[0], p.z - p0[2]).toFixed(2); }, st.pos);
   res.moved = moved; res.ok = res.ok && moved > 0.5; console.log('đi được', moved, 'm');

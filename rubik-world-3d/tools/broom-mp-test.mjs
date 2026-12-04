@@ -1,10 +1,11 @@
 // tools/broom-mp-test.mjs — 2 người cùng trận Săn Cầu Vàng qua server: node server/index.js & rồi node tools/broom-mp-test.mjs <thư-mục-ra>
 // A vào trận trước (chủ trận), B vào sau (khách, được xếp vào đội kia thay 1 NPC). Kiểm tra: B bắt bóng / ném, điểm đồng bộ, kết thúc đồng bộ.
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright'); import fs from 'fs';
 const OUT = process.argv[2]; fs.mkdirSync(OUT, { recursive: true });
 const errors = [], log = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 async function open(tag) {
   const page = await (await browser.newContext({ viewport: { width: 800, height: 450 } })).newPage();
   page.on('console', m => { if (m.type() === 'error') errors.push(tag + ': ' + m.text()); });
