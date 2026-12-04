@@ -500,10 +500,14 @@ await run('forest', 'Rừng Học viện → hồ trong rừng', async row => {
   if (!r.ok) throw new Error('không tới được hồ');
 });
 await run('destiny', 'Rừng Thiên Định (đảo chính): đi bộ vào thung lũng tới hồ', async row => {
-  const D = await ev(async () => { const d = await import('/js/island/destiny-plan.js'); return { guide: d.GUIDE, trail: d.TRAIL, lake: [d.LAKE.x, d.LAKE.z + d.LAKE.r + 3], O: d.O }; });
+  const D = await ev(async () => { const d = await import('/js/island/destiny-plan.js'); return { guide: d.GUIDE, trail: d.TRAIL, lake: [d.LAKE.x, d.LAKE.z + d.LAKE.r + 3], O: d.O, lan: d.LANTERNS }; });
   // theo lối mòn bí mật như người chơi: bia khắc đá → đom đóm → đá bước → khe dốc → ngã ba → sương → cầu khỉ → hang → thung lũng → hồ gương
   await goNear(D.guide[0][0] + 3, D.guide[0][1] + 3); let r = null, i = 0;
-  for (const w of [...D.guide.slice(1), ...D.trail.slice(2), D.lake]) { r = await walkTo(w[0], w[1], { sec: 25, run: false, near: 1.2 }); /* điểm dẫn đường là đèn đá/bia có va chạm (r ≈ 0,5 m): tới sát 0,7 m là không thể; xa hơn 1,2 m thì lệch khỏi lối, vào khe cầu khỉ chéo */ i++; if (!r.ok) { row.note = `kẹt ở điểm ${i}/${D.guide.length + D.trail.length} ${JSON.stringify(w)} ${JSON.stringify(r)}`; await shot('rtd-ket'); break; } }
+  let prev = await P(); prev = [prev.x, prev.z];
+  for (const w0 of [...D.guide.slice(1), ...D.trail.slice(2), D.lake]) {
+    // đèn đá có va chạm (r ≈ 0,5 m): nhắm điểm ngay CẠNH đèn (lệch ngang 1,1 m) như người chơi đi sát đèn — chặng sau không xuyên qua đèn rồi né lệch khỏi dãy đèn (> 6,2 m: sương đưa về)
+    let w = w0; if (D.lan.some(l => l[0] === w0[0] && l[1] === w0[1])) { const dx = w0[0] - prev[0], dz = w0[1] - prev[1], L = Math.hypot(dx, dz) || 1; w = [w0[0] - dz / L * 1.1, w0[1] + dx / L * 1.1]; }
+    r = await walkTo(w[0], w[1], { sec: 25, run: false, near: 0.7 }); prev = w; i++; if (!r.ok) { row.note = `kẹt ở điểm ${i}/${D.guide.length + D.trail.length} ${JSON.stringify(w)} ${JSON.stringify(r)}`; await shot('rtd-ket'); break; } }
   const p = await P(); r = { ok: Math.hypot(p.x - D.lake[0], p.z - D.lake[1]) < 16 }; row.note += ` tới hồ: ${r.ok}`; await shot('rung-thien-dinh');
   if (!r.ok) throw new Error('không tới được hồ Rừng Thiên Định');
 });
