@@ -76,7 +76,7 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
   range(X.u0 + T, X.u1 - T, -40, -32, 13, 5, [[-L.pass, L.pass]]);
   range(X.u0 + T, X.u1 - T, 32, 40, 13, 5, [[-L.pass, L.pass]]);
   yield;
-  if (det) { cloister(det, solid, X, T); yield; }
+  if (det && B.fr) { cloister(B.fr, solid, X, T); yield; }
   // --- tháp ---
   for (const [u, v, r, h, rh] of TOWERS) tower(u, v, r, h, rh, h > 40 ? C_ROOF : C_ROOF_G, h > 30 || Math.abs(v) < 20);
   yield;
@@ -231,13 +231,14 @@ export const lookChoice = () => { let v = new URLSearchParams(location.search).g
 /** Lâu đài gần: trả về { group, boxes (thế giới), deckY(u,v), update(dt, t, playerPos) } */
 export const buildCastle = ctx => run(buildCastleSteps(ctx));
 export function* buildCastleSteps(ctx) {
-  const B = { wall: new Batch(), roof: null, glow: new Batch(), glass: new Batch(), win: new Batch(), det: new Batch(), hallRoof: new Batch() }; B.roof = B.wall;
+  const B = { wall: new Batch(), roof: null, glow: new Batch(), glass: new Batch(), win: new Batch(), det: new Batch(), hallRoof: new Batch(), fr: new Batch() }; B.roof = B.wall;   // fr: khung cửa sổ + hành lang vòm (G7a/b)
   const { boxes: local, tips, decks, inst } = yield* layoutSteps(B), look = lookChoice(), stone = stoneMaterial(look);
   const g = new THREE.Group(); g.name = 'academy-castle';
   const add = (geo, m, shadow) => { const o = new THREE.Mesh(geo, m); o.castShadow = shadow; o.receiveShadow = true; o.matrixAutoUpdate = false; g.add(o); return o; };
   add(B.wall.build(), stone, true);
   yield;
   const detail = add(B.det.build(), stone, true), hallRoof = add(B.hallRoof.build(), stone, true);
+  add(B.fr.build(), stone, false).name = 'academy-cloister';   // không đổ bóng: thêm 0 lần vẽ ở pass bóng
   const merl = instMesh(MERLON, C_WALL_D, inst.merlon, stone), arch = instMesh(ARCH_GEO, C_WALL, inst.arch, stone);   // răng cưa · nhịp vòm (instancing)
   g.add(merl, arch);
   add(B.glow.build(), mat('lampGlow'), false);
