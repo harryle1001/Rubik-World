@@ -62,7 +62,7 @@ export function createDestiny(ctx) {
   // =====================================================================================
   // ----- A1. 21 đá bước qua lạch (Fibonacci; trước 13 viên cách 1,62 m → khe nước giữa 2 viên, đi bộ hụt chân) -----
   { const [a, b] = P.STONES, n = 21;
-    for (let i = 0; i < n; i++) { const t = i / (n - 1), x = a[0] + (b[0] - a[0]) * t + (i % 2 ? 0.16 : -0.16), z = a[1] + (b[1] - a[1]) * t, r = 0.86 * [1, 0.9, 1.1][i % 3], y = 0.34;
+    for (let i = 0; i < n; i++) { const t = i / (n - 1), x = a[0] + (b[0] - a[0]) * t + (i % 2 ? 0.16 : -0.16), z = a[1] + (b[1] - a[1]) * t, r = 0.86 * [1, 0.9, 1.1][i % 3], y = 0.34 + Math.max(0, i - (n - 6)) * (P.RAMP.y0 - 0.34) / 6;   // 5 viên cuối cao dần tới chân khe dốc (trước: bậc 0,56 m từ đá lên khe → bị chặn như vách dốc, trượt xuống lạch)
       stones.push([x, y - 0.9, z, r, 0.9, i * 1.3, i % 5 === 2 ? '#86a868' : '#aaa393']);
       ctx.decks.push({ x0: x - 0.82, x1: x + 0.82, z0: z - 0.82, z1: z + 0.82, y }); } }
   // ----- A2. cửa khe: 2 phiến đá + đá gác ngang + rèm dây leo + chuông gió -----
@@ -89,7 +89,7 @@ export function createDestiny(ctx) {
     const TINT = ['#3f8a45', '#4f9a4a', '#357a4c', '#5a9f4c', '#2f7a52'], edge = (x, z) => P.platDist(x, z) > -2.4;
     seen.forEach(([x, z], i) => { col(x, z, 1.3);
       thick.push([x + (rnd() - 0.5) * 0.5, H(x, z) - 0.25, z + (rnd() - 0.5) * 0.5, 1.05 + rnd() * 0.4, rnd() * 6.28, TINT[i % 5]]);
-      if (edge(x, z) && i % 3 === 0 && polyD(P.TRAIL, x, z) > 5.5) N(['round', 'fat', 'oak'][i % 3], x + (rnd() - 0.5), z + (rnd() - 0.5), 9 + rnd() * 4, TINT[(i + 2) % 5]);   // cây chỉ ở viền ngoài, xa lối đi (không che camera)
+      if (edge(x, z) && i % 3 === 0 && polyD(P.TRAIL, x, z) > 8.5) N(['round', 'fat', 'oak'][i % 3], x + (rnd() - 0.5), z + (rnd() - 0.5), 9 + rnd() * 4, TINT[(i + 2) % 5]);   // cây chỉ ở viền ngoài, xa lối đi ≥ 8,5 m (không che camera; cây ×9–13 có cành sà thấp → va chạm tới ~6,4 m, trước 5,5 m chắn lối)
       else if (i % 4 === 1) N('fern', x + (rnd() - 0.5) * 1.6, z + (rnd() - 0.5) * 1.6, 1.2 + rnd() * 0.5);
       else if (i % 7 === 3) N('rockL', x, z, 2.2 + rnd(), '#a9a297', 0.1); });
     budget.wall = seen.length;
