@@ -69,6 +69,14 @@ const E8_POLES = [
   [1.6, 52.0], [1.6, 62.5], [1.6, 84.5], [-64.0, 82.0],
 ];
 
+// E11: 13 vòng rune Rubik 3×3 r 2,6 m trước cổng / cửa / lối qua giữa 3 sân
+const E11_RUNES = [
+  [24.5, 0], [-51.8, 0], [25.4, -14],
+  [0, -36], [0, 36],
+  [-55.0, -101.5], [21.0, -101.0], [-89.0, -101.0], [-66.5, -74.0],
+  [-80.5, 72.0], [4.5, 74.5], [21.0, 101.0], [-70.0, 101.0],
+];
+
 // Cấu hình tỉ lệ, va chạm và đổ bóng theo quy chuẩn (< 2 m castShadow = false)
 const KIT_CFG = {
   ld_statue_horse:   { scale: 0.38, shadow: true,  tint: '#e8e0d0', lift: 1.6 },
@@ -451,13 +459,92 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     // E8 đèn lồng (2 InstancedMesh: khung + giấy #ffc35a)
     const paperMat = buildE8Lanterns(gShared, cloisterSpots);
 
+    // E11: 13 vòng rune Rubik 3×3 r 2,6 m (1 InstancedMesh, xoay shader uTime)
+    const runeGeo = new THREE.PlaneGeometry(5.2, 5.2).rotateX(-Math.PI / 2);
+    const runeUni = {
+      uTime: { value: 0 },
+      uNight: { value: 0 },
+      uPlayer: { value: new THREE.Vector3(0, Y, 0) },
+      uColBase: { value: new THREE.Color(CRYSTAL) },
+      uColWarm: { value: new THREE.Color(LAMP) },
+    };
+    const runeMat = new THREE.ShaderMaterial({
+      uniforms: runeUni,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+      vertexShader: `
+        uniform vec3 uPlayer;
+        varying vec2 vUv;
+        varying float vNear;
+        void main() {
+          vUv = uv * 2.0 - 1.0;
+          mat4 inst = mat4(1.0);
+          #ifdef USE_INSTANCING
+            inst = instanceMatrix;
+          #endif
+          vec4 wp = modelMatrix * inst * vec4(position, 1.0);
+          vec4 center = modelMatrix * inst * vec4(0.0, 0.0, 0.0, 1.0);
+          vNear = 1.0 - smoothstep(1.9, 2.75, length(uPlayer.xz - center.xz));
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }`,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uNight;
+        uniform vec3 uColBase;
+        uniform vec3 uColWarm;
+        varying vec2 vUv;
+        varying float vNear;
+        vec2 rot2(vec2 p, float a) {
+          float s = sin(a), c = cos(a);
+          return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+        }
+        void main() {
+          float r = length(vUv);
+          if (r > 0.99) discard;
+          vec2 p1 = rot2(vUv, uTime * 0.25);
+          float ang = atan(p1.y, p1.x);
+          float outerRing = smoothstep(0.032, 0.008, abs(r - 0.90)) + smoothstep(0.024, 0.006, abs(r - 0.78));
+          float ticks = smoothstep(0.65, 0.95, cos(ang * 12.0)) * smoothstep(0.06, 0.01, abs(r - 0.84));
+          vec2 p2 = rot2(vUv, -uTime * 0.16);
+          vec2 q = p2 / 0.56;
+          float inside = step(max(abs(q.x), abs(q.y)), 1.0);
+          float borderBox = smoothstep(0.055, 0.015, abs(max(abs(q.x), abs(q.y)) - 1.0)) * step(max(abs(q.x), abs(q.y)), 1.08);
+          vec2 gUv = fract((q + 1.0) * 1.5);
+          float gridLines = (smoothstep(0.075, 0.018, min(gUv.x, 1.0 - gUv.x)) + smoothstep(0.075, 0.018, min(gUv.y, 1.0 - gUv.y))) * inside;
+          float centerDot = smoothstep(0.22, 0.14, r) * smoothstep(0.07, 0.11, r);
+          float glow = clamp(outerRing + ticks * 0.85 + borderBox + gridLines * 0.9 + 0.22 * inside + centerDot, 0.0, 1.25);
+          if (glow < 0.02) discard;
+          float pulse = 0.88 + 0.12 * sin(uTime * 2.4);
+          vec3 col = mix(uColBase, mix(uColBase, uColWarm, 0.55), vNear * smoothstep(0.65, 0.92, r));
+          float boost = (0.72 + uNight * 0.65 + vNear * 1.15) * pulse;
+          gl_FragColor = vec4(col * boost, clamp(glow * (0.55 + uNight * 0.25 + vNear * 0.35), 0.0, 0.95));
+        }`,
+    });
+    const runeIm = new THREE.InstancedMesh(runeGeo, runeMat, E11_RUNES.length);
+    runeIm.name = 'court-e11-runes';
+    runeIm.castShadow = runeIm.receiveShadow = false;
+    runeIm.userData.noCollide = true;
+    runeIm.matrixAutoUpdate = false;
+    const runeObj = new THREE.Object3D();
+    E11_RUNES.forEach(([u, v], i) => {
+      const [x, z] = toWorld(u, v);
+      runeObj.position.set(x, hAt(u, v) + 0.085, z);
+      runeObj.updateMatrix();
+      runeIm.setMatrixAt(i, runeObj.matrix);
+    });
+    runeIm.computeBoundingSphere();
+    gShared.add(runeIm);
+
     // E7 tượng & E13 cây cảnh, chậu, ghế, rào, trụ, đèn, pha lê theo từng sân
     scatterCourtProps({ main: gMain, wand: gWand, herb: gHerb }, boxes, cols, g);
 
     if (boxes.length) (ctx.boxes = ctx.boxes || []).push(...boxes);
     if (cols.length) (ctx.colliders = ctx.colliders || []).push(...cols);
 
-    built = { g, gShared, gMain, gWand, gHerb, boxes, cols, paperMat };
+    built = { g, gShared, gMain, gWand, gHerb, boxes, cols, paperMat, runeUni };
   }
 
   function unbuild() {
@@ -487,6 +574,11 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     const night = ctx.sky && ctx.sky.state ? ctx.sky.state.night || 0 : 0;
     const nt = Math.min(1, Math.max(0, (night - 0.1) / 0.5));
     if (built.paperMat) built.paperMat.emissiveIntensity = 0.45 + nt * 1.9;
+    if (built.runeUni) {
+      built.runeUni.uTime.value = t || 0;
+      built.runeUni.uNight.value = nt;
+      if (ctx.player && ctx.player.pos) built.runeUni.uPlayer.value.copy(ctx.player.pos);
+    }
 
     if (cam.y > Y + 21) {
       built.gMain.visible = built.gWand.visible = built.gHerb.visible = true;
