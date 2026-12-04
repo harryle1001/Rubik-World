@@ -1,11 +1,12 @@
 // intro.js — 🎬 CLIP MỞ ĐẦU (lần đầu vào game, xem lại ở menu ☰): dựng bằng chính engine 3D + camera điện ảnh, không video.
 // Lớp 5A (Toà học tập, school-interior.stage) chiều nắng vàng → thầy giảng Rubik, em ngủ gật → phấn bay lấp lánh, khối Rubik trên bàn
-// sáng & xoay → xoáy ốc vàng (xoắn ốc Fibonacci) → em tỉnh dậy giữa Đảo Rubik, camera vòng quanh rồi trả quyền điều khiển.
+// sáng & xoay → xoáy ốc vàng (xoắn ốc Fibonacci) → (lần đầu) sang màn thiền dưới cây bồ đề opening/index.js; (xem lại) em tỉnh dậy giữa Đảo Rubik, camera vòng quanh.
 // Tải lười: ocean.js chỉ import() file này khi cần. Lưu "đã xem" vào tài khoản (profile.introSeen) + máy (island.intro).
 // Nhịp cảnh theo Fibonacci (5 · 5 · 5 · 3 · 8 s = 26 s), chữ 13 → 21 px (×φ), nút 44 px.
 import * as THREE from 'three';
 import { loadHero } from './characters.js';
 import { PHI, SPAWN } from './layout.js';
+import { PAL } from './sample/palette.js';
 
 const CSS = `
 body.intro-on>*:not(canvas):not(#intro){visibility:hidden!important}
@@ -24,7 +25,7 @@ body.intro-on>*:not(canvas):not(#intro){visibility:hidden!important}
 #intro button{white-space:nowrap;min-height:44px;min-width:44px;padding:0 16px;border-radius:22px;border:2px solid #fff8;background:#0009;color:#fff;font:800 15px system-ui;cursor:pointer;touch-action:manipulation;backdrop-filter:blur(4px)}
 #intro .prep{position:absolute;left:50%;top:58%;transform:translateX(-50%);font:600 13px system-ui;opacity:.7;letter-spacing:.1em}`;
 
-const FACE = ['#c41e3a', '#ff8c00', '#ffffff', '#ffd500', '#009e60', '#0051ba'];   // +x −x +y −y +z −z
+const FACE = ['rubikR', 'rubikO', 'rubikW', 'rubikY', 'rubikG', 'rubikB'].map(k => PAL[k].hex);   // +x −x +y −y +z −z — cùng bảng màu tượng Rubik quảng trường (sample/palette.js)
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -173,6 +174,7 @@ export async function playIntro(ctx, { first = false } = {}) {
       P.teleport(wake[0], wake[1]); const y = ctx.terrain.heightAt(wake[0], wake[1]); P.pos.y = Math.max(P.pos.y, y, 1.2);
       place(P.pos, save.rot); play('floor', 0); $('.grade').style.opacity = 0;
     }
+    if (first && t >= 16.6) return finish(false);   // lần đầu: giữa vòng xoáy trắng → sang màn thiền dưới cây bồ đề (opening/index.js)
     // ----- đảo: nằm → ngồi dậy → đứng → reo; camera vòng quanh (18 – 26 s) -----
     if (t >= 16.6) {
       const k = (t - 16.6) / (END - 16.6), hd = P.pos.clone(); hd.y += lerp(0.6, 1.3, ease((t - 19.8) / 1.5));
@@ -213,6 +215,6 @@ export async function playIntro(ctx, { first = false } = {}) {
     const a = ctx.account; if (a && a.profile) { a.profile.introSeen = Date.now(); a.save(); }
     try { localStorage.setItem('island.intro', '1'); } catch (e) {}
     document.body.classList.remove('intro-on'); ui.style.transition = 'opacity .618s'; ui.style.opacity = 0;
-    setTimeout(() => { ui.remove(); st.remove(); ctx.intro.open = false; }, 700);
+    setTimeout(() => { ui.remove(); st.remove(); ctx.intro.open = false; if (first && ctx.opening && (!navigator.webdriver || /[?&]opening\b/.test(location.search))) ctx.opening.play({ fromIntro: true }); }, 700);   // giấc mơ → em mở mắt dưới gốc bồ đề
   }
 }

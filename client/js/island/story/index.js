@@ -289,7 +289,7 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
         }
         dots.instanceMatrix.needsUpdate = true;
       }
-      beam.visible = d > 8; if (beam.visible) beam.position.set(tgt[0], gy(tgt[0], tgt[1]), tgt[1]);
+      beam.visible = d > 8; if (beam.visible) { beam.position.set(tgt[0], gy(tgt[0], tgt[1]), tgt[1]); beam.scale.y = Math.min(1, Math.max(0.1, (d - 13) / 42)); }   // lại gần (≤ 13 m) cột chỉ còn 3,4 m: không cắt chữ cổng/biển, không xuyên cây thông; xa ≥ 55 m đủ 34 m
     } else arrow.visible = dots.visible = beam.visible = false;
     // vật nhặt
     const got = s.got || [];

@@ -37,3 +37,29 @@ Concept Gemini (tạo bằng Gemini cho dự án): `docs/gemini/kien-truc/truong
 - Model Blender tháp đồng hồ/đình chưa làm (dựng bằng code đủ đẹp ở tầm nhìn từ quảng trường).
 - `regions/`, `sea/village.js`, khu F (safari) chưa gắn arch-tex: lẫn đá tự nhiên trong cùng Batch → vân đá khối sẽ sai trên đá tảng; cần tách Batch đá trước.
 - Sọc ngói roof/roofL theo hàng (`hipRoofPlus` N=8) giữ nguyên, chênh màu ±φ¹ (đúng luật phiên E); vân ngói tự mờ > 34 m.
+
+## Đợt 2 (chạy tiếp theo yêu cầu phiên điều phối, 04/12)
+| Phần | Nội dung |
+|---|---|
+| `site-extras.js` (mới, không sửa file khu khác) | **Đền Tri Thức**: tam quan mái ngói cong đầu đao (`rooms/vn.js vnRoof`) trên 2 cột cổng, 2 đèn lồng đỏ, tường gạch thấp mũ đá đúng theo hàng va chạm sẵn có, lối gạch Bát Tràng ô 1/φ, lư hương đồng 3 chân + 3 nén nhang sáng đêm, 2 đèn đá kiểu đình. **Sân bay**: đài kiểm soát cao φ⁶ ≈ 18 m (gờ mỗi 3,4 m, ô cửa xoắn, ca-bin kính 8 mặt, ban công lan can, mái nón, ăng-ten, đèn hiệu đỏ) ở đầu tây, cách mép đường băng 14 m. **Ga Đảo Rubik**: mái che kính khung sắt có diềm sắt lượn trên cửa phía phố, 2 cột đèn ga, 2 chậu cây. Mỗi công trình 2 lưới (khối + đèn). |
+| làng nổi (`zone-extra.js` E) | cọc nhà sàn dưới sảnh (13) và mỗi biệt thự (8); 2 giàn phơi lưới (3 cọc + xà + lưới ô 0,26 m + phao cam) ngoài đầu 2 nhánh bến, không chắn lối. |
+| nhà thể chất (`zone-east.js`) | sân thềm đá 4,2·φ², 2 cột cờ băng rôn 4 màu Rubik, 2 cột đèn sân. |
+| `arch-tex.js` | tuỳ chọn `stone:false` (bỏ vân đá khối nơi lẫn đá tự nhiên); gắn vân cho `regions/` (vùng mới), gỗ Làng chài (`sea/village.js`), làng nổi/Hoa Phượng/resort dùng `stone:false`. |
+| sửa lỗi | lưới dựng bằng `position/rotation` phải `updateMatrixWorld()` ngay: bộ ẩn-xa của town-buildings đọc tâm bao lúc dựng → trước đó ẩn nhầm mái che ga khi đêm. |
+
+Ảnh: `den-8h/21h`, `san-bay-thap-8h`, `lang-noi-gan-8h`, `nha-the-chat-8h`, `ga-8h/21h` (`*-truoc` = nhánh chung trước phiên C, `*-sau`). Cảnh khai báo `docs/shots/kien-truc/views-dot2.json`.
+
+Draw call (max 800 ms): đền 254 → 252–210 (đêm), sân bay 192 → 202, làng nổi 68 → 68, ga 253 (trước không đo).
+
+Kiểm thử đợt 2 (cổng riêng 3021, chạy lần lượt): `collide-test --sweep` 2832 s / đủ các điểm tới hải đăng → **1 ca xuyên duy nhất là nhà chứa máy bay (127, 140) — ca có sẵn**; ca đồi (5,-255) của đợt 1 không lặp lại.
+
+Full-playtest đợt 2 (desk, :3021): 12 đạt / 21 lỗi. Ca `walk` kẹt ở điểm xuất phát như bản gốc (đã đối chứng đợt 1). Từ ca `train` trở đi người chơi còn ở trên tàu (mọi toast sau đều "Chào mừng lên Tàu Pha Lê") → các ca academy/house/class/forest/destiny/lighthouse/village/slopes/bike/swim/ledge/emotes/ferry/time/photo lỗi dây chuyền, không thuộc khu kiến trúc; cần phiên E chạy lại trên :3000 khi máy rảnh.
+
+## Đợt 3 — mặt tiền trường ban đêm (theo soát hình 04/12, mục 2)
+- Vấn đề: mặt tiền trường ban đêm tối om, tường xanh thẫm, hành lang vòm đen.
+- `arch-tex.js`: thêm **đèn hắt tính trong shader** (`archMat({ wash: true })`, `addWashLight(x, y, z, kiểu)`, tối đa 36 nguồn). Kiểu 0 = đèn hắt chân tường (nón sáng lên mặt đứng, cao ~5 m), kiểu 1 = đèn treo (quầng cầu 2,4 m). Chỉ tính khi đêm (`uArchNight > 0,02`), chỉ ở vật liệu có cờ `wash` → không ảnh hưởng toà khác. Kính cửa sổ: ô sáng 68 % → 61,8 % nhưng ô tắt vẫn ấm nhẹ (giữ nhịp lệch từng ô).
+- `school-front.js`: 7 đèn hắt chân cột vòm + 8 đèn treo giữa nhịp hành lang mỗi cánh, 2 đèn hắt góc đá mỗi lầu tháp (34 nguồn). Hộp đèn đồng + mắt kính sáng nằm trong 2 batch có sẵn.
+- **0 draw call mới**, 0 PointLight; thêm ~40 hộp nhỏ (~0,5k tam giác).
+- Ảnh: `docs/shots/kien-truc/truong-den-21h-truoc.jpg` / `-sau.jpg`, `truong-den-gan-21h-sau.jpg`, `truong-den-gan-8h-sau.jpg` (ban ngày không đổi).
+- Cổng (sample/gate.js, phiên A) vẫn tối hơn hai cánh; nếu muốn đồng bộ thì đổi vật liệu cổng sang `archMat({ ground: Y, wash: true })` và gọi `addWashLight` ở chân 4 trụ cổng (còn 2 chỗ trống trong 36).
+- Kiểm thử (cổng riêng 3022, 1 Chrome mỗi lúc): collide `--sweep` 49 phút: cửa 86/86, 1 ca xuyên (aqua resort −209, −53, đã có từ trước). Full-playtest 20/36 đạt (lần trước 12/33); ca walk nay đạt. Lần chạy dài có lỗi "getProgramInfoLog null" (mất ngữ cảnh WebGL lúc máy bận); chạy lại `mg,balloon` và `balloon,time` trên bản mới: 0 lỗi, đều đạt, giống bản gốc (cổng 3023).

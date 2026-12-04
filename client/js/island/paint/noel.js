@@ -126,8 +126,11 @@ export function createNoel(ctx) {
   pool.position.set(T.x, ty + 0.24, T.z); pool.renderOrder = 1; root.add(pool);
 
   // ================= DÂY ĐÈN: quảng trường · vòm cổng =================
-  { const { x: cx, z: cz, R } = PLAZA, Y = hgt(cx, cz) + 0.1, at = k => { const a = Math.PI / 8 + k * Math.PI / 4; return [cx + Math.cos(a) * (R - 1), cz + Math.sin(a) * (R - 1)]; };
+  { const { x: cx, z: cz, Rp: R } = PLAZA, Y = hgt(cx, cz) + 0.1, at = k => { const a = Math.PI / 8 + k * Math.PI / 4; return [cx + Math.cos(a) * (R - 1), cz + Math.sin(a) * (R - 1)]; };
     for (let k = 0; k < 8; k++) { const [ax, az] = at(k), [bx, bz] = at(k + 1); strand(ax, Y + 4.05, az, bx, Y + 4.05, bz, FIB[6], 0.9, 1.1); }
+    // sân đón trước cổng: 2 cột đèn nối nhau ngang lối vào + mỗi cột nối về cột đèn gần nhất của bùng binh (k = 0 · 7)
+    { const [A, B] = PLAZA.fore.lamps, yA = hgt(A[0], A[1]) + 0.1 + 4.05, yB = hgt(B[0], B[1]) + 0.1 + 4.05; strand(A[0], yA, A[1], B[0], yB, B[1], FIB[6], 1.1, 1.1);
+      for (const [L, k] of [[A, 7], [B, 0]]) { const [px, pz] = at(k); strand(L[0], hgt(L[0], L[1]) + 4.15, L[1], px, Y + 4.05, pz, FIB[6], 0.9, 1.1); } }
     // vòm cổng: nửa vòng tròn bóng đèn ôm mép vòm (kích thước theo sample/gate.js: A = 1,7·φ², R = A/2, chân vòm cao HS)
     const A = 1.7 * PHI ** 2, Rg = A / 2, HS = 1.7 * PHI ** 3 - Rg, fx = GATE3[0] - (Rg / PHI ** 2 + Rg / 2 + 0.42), gy = hgt(GATE3[0] - 4, GATE3[1]);
     for (let i = 0; i <= FIB[8]; i++) { const a = i / FIB[8] * Math.PI; bulb(fx, gy + HS + Math.sin(a) * (Rg + 0.5), GATE3[1] + Math.cos(a) * (Rg + 0.5), i % 2 ? WARM : RUBIK[(i >> 1) % 6], 1.15); }

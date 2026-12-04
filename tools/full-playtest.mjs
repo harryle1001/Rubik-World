@@ -14,7 +14,7 @@ const VIEW = { desk: [1280, 720], port: [390, 844], land: [844, 390] }[SIZE];
 const TOUCH = SIZE !== 'desk', OUT = arg('out') || '', JSONF = arg('json'), BASE = arg('url') || 'http://localhost:3400';
 const ONLY = arg('only') ? arg('only').split(',') : null, SKIP = (arg('skip') || '').split(',').filter(Boolean);
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: process.env.GPU ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })   // GPU=1: card đồ hoạ thật (SwiftShader chỉ ~0,5 khung/s ở khu nặng → ca đi bộ/xe báo "kẹt" giả);
 const ctxB = await browser.newContext(TOUCH ? { viewport: { width: VIEW[0], height: VIEW[1] }, isMobile: true, hasTouch: true, deviceScaleFactor: 1,
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' } : { viewport: { width: VIEW[0], height: VIEW[1] } });
 let page = await ctxB.newPage();

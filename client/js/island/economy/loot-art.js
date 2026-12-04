@@ -60,9 +60,10 @@ const BUILD = {
     part(new THREE.CylinderGeometry(R * 0.08, R * 0.1, R * 0.5, 5), C('woodD'), M(R * 0.2, R * 1.08, 0, 0.4))],
   stone: () => [part(warp(new THREE.IcosahedronGeometry(R * 0.85, 1), v => { v.y *= 0.55; v.x *= 1.2; }), C('stoneWarm'), M(0, R * 0.45, 0)),
     part(warp(new THREE.IcosahedronGeometry(R * 0.42, 0), v => { v.y *= 0.6; }), C('stoneWarmD'), M(R * 0.85, R * 0.24, R * 0.3))],
-  book: () => [part(new THREE.BoxGeometry(R * 1.5, R * 0.36, R * 1.2), C('rubikB').multiplyScalar(0.85), M(0, R * 0.18, 0, 0, 0.3)),
+  book: () => [part(new THREE.BoxGeometry(R * 1.5, R * 0.36, R * 1.2), C('wood').lerp(C('woodD'), 0.5), M(0, R * 0.18, 0, 0, 0.3)),   // bìa da nâu (concept docs/gemini/dong-bo)
     part(new THREE.BoxGeometry(R * 1.4, R * 0.26, R * 1.12), C('stoneCreamL'), M(R * 0.05, R * 0.18, 0, 0, 0.3)),
-    part(new THREE.BoxGeometry(R * 0.5, R * 0.02, R * 0.36), C('brass'), M(0, R * 0.37, 0, 0, 0.3))],
+    part(new THREE.BoxGeometry(R * 0.5, R * 0.02, R * 0.36), C('brass'), M(0, R * 0.37, 0, 0, 0.3)),
+    part(new THREE.BoxGeometry(R * 0.22, R * 0.4, R * 0.2), C('brass'), M(Math.cos(0.3) * R * 0.76, R * 0.18, -Math.sin(0.3) * R * 0.76, 0, 0.3))],   // khoá đồng
   scroll: () => [part(new THREE.CylinderGeometry(R * 0.36, R * 0.36, R * 1.7, 13), C('stoneCreamL').lerp(C('sand'), 0.4), M(0, R * 0.36, 0, 0, 0.4, Math.PI / 2)),
     ...[-1, 1].map(s => part(new THREE.CylinderGeometry(R * 0.14, R * 0.14, R * 0.36, 7), C('woodD'), M(Math.cos(0.4) * s * R * 1.0, R * 0.36, -Math.sin(0.4) * s * R * 1.0, 0, 0.4, Math.PI / 2))),
     part(new THREE.TorusGeometry(R * 0.38, R * 0.05, 4, 13), C('flowerRed'), M(0, R * 0.36, 0, 0, 0.4 + Math.PI / 2, 0))],

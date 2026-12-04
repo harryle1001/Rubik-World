@@ -5,6 +5,7 @@
 //         cây, hoa, lá sen dùng InstancedMesh; chữ bảng tên gom vào 1 tấm atlas.
 import * as THREE from 'three';
 import { archMat, archNight } from './arch-tex.js';
+import { buildSiteExtras } from './site-extras.js';   // tam quan + lư hương đền, đài kiểm soát sân bay (3h kien-truc đợt 2)
 const ARCH_K = new Set(['gate', 'school', 'homes', 'dalat', 'eastC', 'eastD', 'farm', 'E', 'G', 'H']);   // Batch kiến trúc: vân vật liệu nhìn gần (arch-tex.js)
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toon, addOutline, outlineInstMat, gradientMap } from './style.js';
@@ -247,8 +248,9 @@ export function buildTownArchitecture(ctx, RS, env) {
   const zen = buildZen({ ctx, low });   // rừng thiền quanh Đền Tri Thức (zone-zen.js)
   // ================= XUẤT RA SCENE =================
   const mat = toon('#ffffff', { vertexColors: true }), out = [...extraMeshes];
-  for (const k of Object.keys(B)) { const m = B[k].mesh(ARCH_K.has(k) ? archMat({ ground: Y }) : mat, k !== 'ground'); if (!m) continue; if (k !== 'ground') addOutline(m); shadowCells(m); scene.add(m); out.push(m); }   // bóng đổ chia ô 55 m (decor.js)
+  for (const k of Object.keys(B)) { const m = B[k].mesh(ARCH_K.has(k) ? archMat({ ground: Y, stone: !'EGH'.includes(k) || k.length > 1 }) : mat, k !== 'ground'); if (!m) continue; if (k !== 'ground') addOutline(m); shadowCells(m); scene.add(m); out.push(m); }   // bóng đổ chia ô 55 m (decor.js)
   out.push(...SZ.meshes);
+  try { out.push(...buildSiteExtras(ctx)); } catch (e) { console.warn('site-extras', e); }
   { const [mb, mg] = detailMats(); DG.build(scene, mb, mg); }
   const sm = atlas.mesh(); if (sm) { sm.position.y = 0; scene.add(sm); out.push(sm); }
   // nước
