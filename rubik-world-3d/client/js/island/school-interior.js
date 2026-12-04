@@ -21,7 +21,7 @@ import { roomKit, tickCut, offerSpots } from './interiors/build.js';
 import { buildSchoolHall, HALL } from './interiors/school-hall.js';
 
 const PH = n => PAL[n].hex, SH = (n, k) => '#' + shade(n, k).getHexString();
-const OX = 700, OZ = 700, GAP = 144, Y0 = TOWN_Y, FH = 3.4, W = 52, D = 21, WH = 3.0, T = 0.2;   // gốc túi, khoảng cách tầng, kích thước
+const OX = 700, OZ = 700, GAP = 144, Y0 = TOWN_Y, FH = 3.4, W = 52, D = 21, WH = 3.4, T = 0.2;   // tường cao 3,4 m = trần (chuẩn tầng)   // gốc túi, khoảng cách tầng, kích thước
 const CZ0 = 8, CZ1 = 13;                                                     // hành lang z 8 → 13
 const SX0 = 43.6, STEP = 0.28, RISE = 0.17, NSTEP = 10, RUN = STEP * NSTEP, LAND = 1.6, SX1 = SX0 + RUN + LAND;   // cầu thang
 const LA = [8.2, 10.4], LB = [10.6, 12.8], MIDZ = 10.5;                   // làn A (lên), làn B (xuống)
@@ -185,14 +185,22 @@ export function createSchoolInterior(ctx) {
     kit('prop_bench', 21, CZ1 - 0.5, 1.2, Math.PI);
     DB.box(1.6, 1.0, 0.06, 34, 1.2, CZ1 - T / 2 - 0.04, C.wood); A.add(256, 160, poster('#f2c443', 'BẢNG TIN', 'Tuần này: Hội thi Rubik', '📌'), 1.4, 34, 1.7, CZ1 - T / 2 - 0.08, Math.PI);
     DB.cyl(0.22, 0.22, 0.9, 38.5, 0, CZ1 - 0.5, C.Wt, 8); DB.cyl(0.2, 0.2, 0.42, 38.5, 0.9, CZ1 - 0.5, C.glass, 8); solid(38.5, CZ1 - 0.5, 0.5, 0.5, 1.4);
-    // void: hộp tối bao quanh tầng (che trời/biển, không cần trần)
+    // TRẦN + ĐÈN mọi phòng và hành lang (roomKit riêng: trần chỉ thấy từ dưới → camera ở trên vẫn nhìn vào), vệt nắng qua cửa sổ
+    const KC = roomKit(ctx, g, 'si-ceil-' + f);
+    for (const r of mine) { KC.ceiling(r.x0, r.z0, r.x1, r.z1, WH - 0.01, C.wallL, 0); const nx = Math.max(1, Math.round((r.x1 - r.x0) / 6.5)), nz = 2;
+      for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) { const x = r.x0 + (r.x1 - r.x0) * (a + 0.5) / nx, z = r.z0 + (r.z1 - r.z0) * (b + 0.5) / nz; KC.panel(x, WH, z, 1.6, 0.36); KC.halo(x, WH - 0.25, z, 0.7); } }
+    KC.ceiling(0, CZ0, W, CZ1, WH - 0.01, SH('stoneCreamL', 0.96), 0); for (let x = 3; x < W - 1; x += 5.2) { KC.panel(x, WH, MIDZ, 1.0, 0.3); KC.halo(x, WH - 0.25, MIDZ, 0.6); }
+    for (let x = 2.1; x < W - 1; x += PHI * PHI) { KC.sunWin(x, 1.0, 0.11, 0, 1, 1.0, 1.3); KC.sunWin(x, 1.0, D - 0.11, 0, -1, 1.0, 1.3); }
+    KC.light(W * 0.3, WH - 0.5, 4.0, '#fff2d8', 0.8, 16); KC.light(W * 0.7, WH - 0.5, 17.0, '#fff2d8', 0.8, 16);
+    const kcReady = KC.finish();
+    // void: hộp tối bao quanh tầng (che trời/biển)
     const vg = new THREE.Mesh(f ? new THREE.BoxGeometry(W + 55, 23, D + 55) : new THREE.BoxGeometry(W + 55 + 20, 21, D + 55 + 34).translate(-10, 0, 0), new THREE.MeshBasicMaterial({ color: '#3a3140', side: THREE.BackSide, fog: false }));
     vg.position.set(W / 2, 10.5 - 0.35 - (f ? 1 : 0), D / 2); vg.name = 'school-interior-void'; vg.userData.noCamOcc = true; g.add(vg);
     // xuất
     const add = (m, shadow, cut) => { if (!m) return; m.castShadow = shadow; m.receiveShadow = true; m.userData.noCamOcc = !!cut; g.add(m); };
     add(WB.mesh(wallMat, true), true, true); add(FB.mesh(vmat, false), false); add(DB.mesh(vmat, false), false); add(A.mesh(), false, true);
-    const ready = Promise.all([hall && hall.ready, ...Object.entries(kits).map(([n, l]) => placeKit(g, n, l, { shadow: false }).then(ms => ms.forEach(m => { m.userData.noCamOcc = true; m.receiveShadow = true; })))]).catch(() => {});
-    return { g, ready, seats: g.userData.seats || [], spots: hall ? hall.K.spots : [] };
+    const ready = Promise.all([hall && hall.ready, kcReady, ...Object.entries(kits).map(([n, l]) => placeKit(g, n, l, { shadow: false }).then(ms => ms.forEach(m => { m.userData.noCamOcc = true; m.receiveShadow = true; })))]).catch(() => {});
+    return { g, ready, seats: g.userData.seats || [], spots: hall ? hall.K.spots : [], tick: KC.tick };
 
     // ===================== ĐỒ ĐẠC THEO LOẠI PHÒNG =====================
     function furnish(r) {
@@ -477,6 +485,7 @@ export function createSchoolInterior(ctx) {
     }
     if (f === 0 && lx < HALL.x0 - 0.8) { exit(); return; }
     if (f === 0 && floors[0]) { tickCut(ctx); offerSpots(ctx, floors[0].spots); }
+    if (floors[f] && floors[f].tick) floors[f].tick();   // vệt nắng, quầng đèn theo giờ
     // tường cắt quanh nhân vật
     U.uP.value.set(p.x, p.y + 1.0, p.z); U.uC.value.copy(ctx.camera.position);
     // người trong toà: theo tiết học

@@ -48,6 +48,8 @@ export default function (ctx, { rooms, ext, quiz, fact }) {
         const cx = w * 0.86, cy = h * 0.22; g.strokeStyle = '#3a2a1a'; g.lineWidth = 2; for (let k = 0; k < 8; k++) { const t = k * Math.PI / 4, r = k % 2 ? 18 : 38; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.sin(t) * r, cy - Math.cos(t) * r); g.stroke(); } g.font = 'bold 16px serif'; g.fillText('B', cx, cy - 44);
       }, 2.9, 1.8, 10.5, 0.955, 4.9, Math.PI, -Math.PI / 2);
       for (const [x, z, r] of [[9.2, 4.2, 0.4], [11.7, 5.5, -0.3]]) a.kit('kk_candle_triple', x, z, 0.5, r, 0.94);
+      for (const [x, z] of [[9.2, 4.2], [11.7, 5.5]]) a.halo(x, 1.25, z);   // quầng nến
+      a.light(10.5, 2.0, 4.9, '#ffb070', 1.2, 9); a.light(10.5, 3.2, 10.5, '#ffd9a0', 0.9, 12);   // ánh nến bàn hải đồ · phòng trong
       // tường trái: bánh lái lớn + mỏ neo dựng + phao
       shipWheel(B, 0.32, 2.0, 4.2, Math.PI / 2, 0.75); B.box(0.15, 0.3, 1.9, 2.1, 4.1, 4.3, '#5a3a22');
       anchor(B, 1.0, 1.15, 6.6, Math.PI / 2, 1.3); a.solid(1.0, 6.6, 1.2, 0.6, 1.6);

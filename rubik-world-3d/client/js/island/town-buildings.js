@@ -4,6 +4,9 @@
 // Tối ưu: mọi khối dùng chung 1 vật liệu toon tô màu theo đỉnh, gộp (merge) theo khu → vài draw call;
 //         cây, hoa, lá sen dùng InstancedMesh; chữ bảng tên gom vào 1 tấm atlas.
 import * as THREE from 'three';
+import { archMat, archNight } from './arch-tex.js';
+import { buildSiteExtras } from './site-extras.js';   // tam quan + lư hương đền, đài kiểm soát sân bay (3h kien-truc đợt 2)
+const ARCH_K = new Set(['gate', 'school', 'homes', 'dalat', 'eastC', 'eastD', 'farm', 'E', 'G', 'H']);   // Batch kiến trúc: vân vật liệu nhìn gần (arch-tex.js)
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toon, addOutline, outlineInstMat, gradientMap } from './style.js';
 import { BLOCKS, EXTRA, blockOf2D, SPAWN, WORLD, PHI, ISLAND_R, ZONES_N, zoneAngle, LOTS, LOTS_N, HOUSE_LOTS, GARDEN_LOTS, lotToWorld, HOUSE_W, HOUSE_D, HOUSE_V1, LOT_W, LOT_L, LOT_BACK,
@@ -245,8 +248,9 @@ export function buildTownArchitecture(ctx, RS, env) {
   const zen = buildZen({ ctx, low });   // rừng thiền quanh Đền Tri Thức (zone-zen.js)
   // ================= XUẤT RA SCENE =================
   const mat = toon('#ffffff', { vertexColors: true }), out = [...extraMeshes];
-  for (const k of Object.keys(B)) { const m = B[k].mesh(mat, k !== 'ground'); if (!m) continue; if (k !== 'ground') addOutline(m); shadowCells(m); scene.add(m); out.push(m); }   // bóng đổ chia ô 55 m (decor.js)
+  for (const k of Object.keys(B)) { const m = B[k].mesh(ARCH_K.has(k) ? archMat({ ground: Y, stone: !'EGH'.includes(k) || k.length > 1 }) : mat, k !== 'ground'); if (!m) continue; if (k !== 'ground') addOutline(m); shadowCells(m); scene.add(m); out.push(m); }   // bóng đổ chia ô 55 m (decor.js)
   out.push(...SZ.meshes);
+  try { out.push(...buildSiteExtras(ctx)); } catch (e) { console.warn('site-extras', e); }
   { const [mb, mg] = detailMats(); DG.build(scene, mb, mg); }
   const sm = atlas.mesh(); if (sm) { sm.position.y = 0; scene.add(sm); out.push(sm); }
   // nước
@@ -292,6 +296,7 @@ export function buildTownArchitecture(ctx, RS, env) {
   const far = out.filter(m => m.isMesh && m.geometry && !m.isInstancedMesh).map(m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const c = m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); return { m, c, r: m.geometry.boundingSphere.radius }; });
   let upT = 0;
   function update(p, t, dt = 0.016) {
+    if (ctx.sky) archNight.value = ctx.sky.state.night;   // kính cửa sổ kiến trúc sáng ấm khi đêm (arch-tex.js)
     life.update(t, p); north.update(p, t);
     SZ.update(p, dt);
     boats.update(t); zen.update(p, t, dt);

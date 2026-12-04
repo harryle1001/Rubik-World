@@ -245,6 +245,7 @@ export function buildZoneEast({ ctx, RS, env, B, DG, trees, lamp, measure, rnd, 
   const li = rect('library');
   if (li) measure(b, 'library', () => {
     const [dx, dz] = at(5800, 670), fz = li.z1 - 8;    // mặt tiền
+    (ctx.townBigDoors = ctx.townBigDoors || []).push({ kind: 'library', x: dx, z: fz + 0.3, ry: 0 });   // cửa nội thất Thư viện (phiên noi-that)
     lawn(li.x0 + 0.5, li.z0 + 0.5, li.x1 - 0.5, li.z1 - 0.3); pave(dx - 7, fz, dx + 7, li.z1 + 0.5, K.pave);
     for (let z = fz + 1; z < li.z1; z += 1.2) d.box(13.6, 0.012, 0.05, dx, Y + 0.03, z, '#d4c6ad');
     b.group(dx, Y, fz - 8, 0, () => {
@@ -549,6 +550,7 @@ export function buildZoneEast({ ctx, RS, env, B, DG, trees, lamp, measure, rnd, 
   if (gy) measure(e, 'gym', () => {
     pave(gy.x0 + 0.3, gy.z0 + 0.3, gy.x1 - 0.3, gy.z1 - 0.3, '#e3dccd');
     const cx = gy.cx, cz = gy.cz + 0.6, w = 18, dd = 11;
+    (ctx.townBigDoors = ctx.townBigDoors || []).push({ kind: 'gym', x: cx, z: cz - dd / 2 - 0.3, ry: Math.PI });   // cửa nội thất Nhà thi đấu (phiên noi-that)
     e.group(cx, Y, cz, PI, () => {   // mặt tiền quay ra phố phía bắc
       // NHÀ THỂ CHẤT: tường học viện cao 3,4·φ ≈ 5,5 m, cửa sổ vòm cao (cao : rộng = φ²) cách φ³ m; mái vòm cuốn lợp ngói (vồng = nửa nhịp / φ),
       // gân mái đỏ sẫm cách φ³ m, đầu hồi bán nguyệt có ô tròn; trán cửa chính mang biểu tượng 2 vòng treo đồng thau.
@@ -569,6 +571,12 @@ export function buildZoneEast({ ctx, RS, env, B, DG, trees, lamp, measure, rnd, 
         G.pre = null; d.follow(null); });
       const pd = pediment(e, 5.2, HV, dd / 2 + 0.6, 2.0, 0.62, false);
       sign(e, 'NHÀ THỂ CHẤT', 4.4, 0.5, 0, HV + 0.31, pd.zf + 0.06, 0, PAL.roofD.hex, PAL.stoneCreamL.hex, PAL.brass.hex);
+      // (3h kien-truc) sân thềm đá rộng 4,2·φ², 2 cột cờ băng rôn màu Rubik, 2 cột đèn sân
+      cbox(e, 4.2 * PHI * PHI, 0.15, 1.6 * PHI, 0, -0.08, dd / 2 + 1.0 + 0.8 * PHI, FC.stone, 0.03);   // sân thềm đá trước cửa
+      for (const s of [-1, 1]) { const fx = s * (w / 2 - 1.3), fz = dd / 2 + 2.6;
+        e.cyl(0.32, 0.4, 0.4, fx, 0, fz, FC.stone2, 8); e.cyl(0.06, 0.08, 7.0, fx, 0.4, fz, PAL.iron.hex, 6); e.ball(0.12, fx, 7.45, fz, FC.gold);
+        ['rubikR', 'rubikY', 'rubikB', 'rubikG'].forEach((c, i) => e.box(0.9, 0.62, 0.04, fx + s * 0.5, 6.6 - i * 0.62, fz, PAL[c].hex));
+        const lx = s * 3.4, lz = dd / 2 + 1.9; e.cyl(0.22, 0.28, 0.3, lx, 0, lz, FC.stone2, 6); e.cyl(0.05, 0.07, 3.0, lx, 0.3, lz, PAL.iron.hex, 6); e.hip(0.5, 0.28, 0.5, lx, 3.62, lz, PAL.iron.hex); glow(e, q => q.box(0.28, 0.4, 0.28, lx, 3.22, lz, PAL.lampGlow.hex)); }
       for (const s of [-1, 1]) { const x = s * 0.62, y = pd.y1 + pd.hp * 0.5; e.box(0.05, 0.5, 0.05, x, y, pd.zf + 0.1, FC.dark); e.push(new THREE.TorusGeometry(0.3, 0.06, 4, 13), FC.gold, x, y - 0.06, pd.zf + 0.12); }
       e.box(1.6, 0.06, 0.06, 0, pd.y1 + pd.hp * 0.5 + 0.48, pd.zf + 0.1, FC.dark);
       for (const s of [-1, 1]) vine(d.follow(e), s * (w / 2 + 0.42), dd / 2 + 0.42, HV - 0.4, s + 7); d.follow(null);

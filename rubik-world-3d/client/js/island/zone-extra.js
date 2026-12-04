@@ -116,12 +116,20 @@ export function buildExtraZones(ctx, k) {
     const faceIsland = Math.atan2(ux, uz);
     measure(b, 'village', () => {
       platform(b, cx, cz, 9.5, y, '#c08a52'); domeHome(b, cx - ux * 0.5, cz - uz * 0.5, y, 6.6, faceIsland);
+      // (3h kien-truc) nhà sàn: cọc gỗ chống dưới mọi sàn nổi (thấy rõ khi nhìn từ thuyền) — 13 cọc sảnh, 8 cọc mỗi biệt thự
+      const piles = (px, pz, r, n) => { for (let k = 0; k < n; k++) { const t = k / n * 6.283, qx = px + Math.cos(t) * r, qz = pz + Math.sin(t) * r; b.cyl(0.15, 0.18, y + 2.4, qx, -2.4, qz, POST, 6); b.cyl(0.19, 0.19, 0.12, qx, 0.2, qz, WOOD_D, 6); } };
+      piles(cx, cz, 8.6, 13);
+      // giàn phơi lưới ngoài đầu 2 nhánh bến (giữa 2 nhánh, không chắn lối): 3 cọc + xà + lưới đan (ô 0,26 m), phao cam trên mép lưới
+      for (const s of [-1, 1]) { const [nx, nz] = W(s * 12.5, 33.5), rr = Math.atan2(ux, uz);
+        b.group(nx, y, nz, rr, () => { for (const u of [-1.6, 0, 1.6]) b.cyl(0.07, 0.08, 2.4, u, 0, 0, POST, 6); b.box(3.5, 0.1, 0.1, 0, 2.3, 0, WOOD_D);
+          const d = DG.follow(b); for (let i = 0; i <= 12; i++) d.box(0.025, 1.9, 0.025, -1.56 + i * 0.26, 0.35, 0.06, '#3d5a52'); for (let j = 0; j <= 7; j++) d.box(3.15, 0.025, 0.025, 0, 0.35 + j * 0.26, 0.06, '#3d5a52');
+          for (let i = 0; i < 6; i++) d.ball(0.07, -1.4 + i * 0.56, 2.22, 0.08, '#ff7a3a'); DG.follow(null); }); }
       signAt(b, atlas.sign('LÀNG NỔI TRÊN BIỂN', '#1d5c7a', '#fff', '#ffd36e'), 4.4, 0.55, cx + ux * 6.15, y + 2.6, cz + uz * 6.15, faceIsland);
       for (const s of [-1, 1]) { const [px, pz] = W(s * 6.5, -5.5); b.cyl(0.7, 0.55, 0.6, px, y, pz, '#d9cdb8', 10); kit('plant_palm_bend', px, y + 0.55, pz, 1.0, rnd() * 6, true); }
       // 6 biệt thự vòm quanh sảnh, nối bằng lối gỗ cong
       [[-25, 12], [25, 12], [-31, -9], [31, -9], [-15, -25], [15, -25]].forEach(([a, f], i) => {
         const [vx, vz] = W(a, f), d = Math.hypot(vx - cx, vz - cz), dx = (vx - cx) / d, dz = (vz - cz) / d, s = i % 2 ? 1 : -1;
-        platform(b, vx, vz, 5.2, y); domeHome(b, vx - dx * 0.6, vz - dz * 0.6, y, 3.6, Math.atan2(-dx, -dz) + s * 0.5, i % 3 ? '#8fd3ea' : '#9fe0d0');
+        platform(b, vx, vz, 5.2, y); piles(vx, vz, 4.6, 8); domeHome(b, vx - dx * 0.6, vz - dz * 0.6, y, 3.6, Math.atan2(-dx, -dz) + s * 0.5, i % 3 ? '#8fd3ea' : '#9fe0d0');
         const p0 = [cx + dx * 9.2, cz + dz * 9.2], p2 = [vx - dx * 5, vz - dz * 5], p1 = [(p0[0] + p2[0]) / 2 - dz * 3.5 * s, (p0[1] + p2[1]) / 2 + dx * 3.5 * s];
         walkway(b, [p0, p1, p2], 2.2, y, { lampEvery: 7 });
         const tx = vx + dx * 3.2 - dz * 1.8 * s, tz = vz + dz * 3.2 + dx * 1.8 * s, tr = Math.atan2(dx, dz);

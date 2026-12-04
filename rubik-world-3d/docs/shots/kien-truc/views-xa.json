@@ -1,0 +1,6 @@
+{
+ "lang-noi-8h": { "go": "async c => { const m = await import('/js/island/layout.js'); const e = m.EXTRA.find(q => q.id === 'E'); return [(e.r[0] + e.r[2]) / 2, (e.r[1] + e.r[3]) / 2]; }", "yaw": 0.6, "pitch": 0.3, "dist": 14, "hour": 8 },
+ "resort-8h": { "go": "async c => { const m = await import('/js/island/layout.js'); const e = m.EXTRA.find(q => q.id === 'H'); return [(e.r[0] + e.r[2]) / 2, (e.r[1] + e.r[3]) / 2]; }", "yaw": 0.6, "pitch": 0.3, "dist": 14, "hour": 8 },
+ "hoc-vien-phuong-8h": { "go": "async c => { const m = await import('/js/island/layout.js'); const e = m.EXTRA.find(q => q.id === 'G'); return [(e.r[0] + e.r[2]) / 2, (e.r[1] + e.r[3]) / 2]; }", "yaw": 0.6, "pitch": 0.3, "dist": 14, "hour": 8 },
+ "pho-dalat-8h": { "go": "async c => { const m = await import('/js/island/layout.js'); const r = c.school.RS.R.dalat; return m.to3(r.x + r.w / 2, r.y + r.h / 2); }", "yaw": 0.8, "pitch": 0.25, "dist": 10, "hour": 8 }
+}
