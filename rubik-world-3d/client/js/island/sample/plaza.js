@@ -10,16 +10,19 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Batch, GLOW_MATS } from '../decor.js';
 import { toon, gradientMap } from '../style.js';
+import { PLAZA_RP, PLAZA_LANE, PLAZA_RO, PLAZA_C } from '../layout.js';
+import { buildBodhi } from '../opening/bodhi.js';
 import { PHI, PI, FIB, GATE3, BLOCKS, LOT_W, LOT_L, HOUSE_W, HOUSE_D, HOUSE_V1, RING_ROAD_R, ROAD_W, ZONES_N, LOTS_N } from '../layout.js';
 
 const GA = PI * (3 - Math.sqrt(5));          // góc vàng ≈ 137,5°
-const R = FIB[6];                             // 13 m (Fibonacci)
-// tâm quảng trường: trên trục cổng, mép đông chạm bậc cổng (bậc cổng nhô ~3 m)
-export const PLAZA = { x: GATE3[0] - 3 - R, z: GATE3[1], R };
+const R = PLAZA_RP;                           // 13 m (Fibonacci): sân lát
+// BÙNG BINH (layout.js PLAZA_C): tâm trên trục cổng, mép ngoài (làn xe đạp + gờ) cách bậc cổng 10 m; R = mép ngoài, Rp = sân lát
+export const PLAZA = { x: PLAZA_C[0], z: PLAZA_C[1], R: PLAZA_RO, Rp: R, lane: PLAZA_LANE };
 const C = {
   grout: '#cbbd9e', pave: '#ebe2cf', pave2: '#e3d7bf', pave3: '#ddcfb2', border: '#c2b291', step: '#d6cab0',
   gold: '#d9b373', gold3: '#cfa462', gold2: '#b98a49', bronze: '#9b7340', mosaic: '#efe5cf', stone: '#ebe3d2', stone2: '#d2c7b1',
   iron: '#2e2935', lantern: '#ffe28a', bark: '#6d5641', soil: '#6a4e36', bed: '#5f8a3e', leaf: ['#4f9a4a', '#5fae55', '#478d44', '#6bb85c'],
+  lane: '#b8775a', dash: '#f6efe0',
   flower: ['#e8453c', '#f5c518', '#ffffff', '#e85d8a', '#9b59d0', '#ff8a1f'],
 };
 // màu chuẩn Rubik: +y trắng, -y vàng, +x đỏ, -x cam, +z xanh lá, -z xanh dương
@@ -52,7 +55,7 @@ const lathe = (pts, seg = 32, a0 = 0, a1 = 2 * PI) => new THREE.LatheGeometry(pt
 export function buildPlaza({ ctx, env, addFoot = () => {} }) {
   const { scene } = ctx, Y = env.Y, hgt = (x, z) => ctx.terrain ? ctx.terrain.heightAt(x, z) : Y - 0.15, { x: cx, z: cz } = PLAZA, low = !!ctx.lowEnd;
   const G = new Batch('plaza-ground'), S = new Batch('plaza-stone'), F = new Batch('plaza-flora'), L = new Batch('plaza-glow');
-  const TREE_A = [PI * 0.58, -PI * 0.52], nearTree = (x, z, m) => TREE_A.some(a => Math.hypot(x - cx - (R + PHI * PHI) * Math.cos(a), z - cz - (R + PHI * PHI) * Math.sin(a)) < m);
+  const TREE_A = [], nearTree = (x, z, m) => TREE_A.some(a => Math.hypot(x - cx - (R + PHI * PHI) * Math.cos(a), z - cz - (R + PHI * PHI) * Math.sin(a)) < m);
   const at = (r, a) => [cx + r * Math.cos(a), cz + r * Math.sin(a)];
   let seed = 1618; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const yP = Y + 0.06;                                   // mặt sân lát
@@ -65,7 +68,15 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
 
   // ================= NỀN: viền, bậc thềm, mạch lát =================
   // bậc thềm thấp + gờ viền bo tròn (tiện tròn) → không cạnh cụt
-  S.push(lathe([[R + 0.95, Y - 0.32], [R + 0.66, Y - 0.06], [R + 0.62, Y - 0.04], [R + 0.02, Y - 0.04], [R, Y - 0.02]], 96), C.step, cx, 0, cz);
+  // BÙNG BINH: gờ trong (R → L0) · làn xe đạp đất nung (L0 → L1, vạch giữa đứt quãng 1 : φ) · gờ ngoài (L1 → RO) vát xuống bãi cỏ/đường
+  { const [L0, L1] = PLAZA.lane, RO = PLAZA.R, yL = Y + 0.045, mid = (L0 + L1) / 2;
+    G.push(annulus(R - 0.02, L0, 0, 2 * PI, 0, 128), C.border, cx, yL + 0.012, cz);
+    G.push(annulus(L0, L1, 0, 2 * PI, 0, 160), C.lane, cx, yL, cz);
+    for (let a = 0, d = 1.0; a < 2 * PI - 0.01; a += (d + d * PHI) / mid) G.push(annulus(mid - 0.06, mid + 0.06, a, a + d / mid, 0, 2), C.dash, cx, yL + 0.004, cz);
+    S.push(lathe([[RO + 0.5, Y - 0.3], [RO + 0.04, Y - 0.02], [RO, Y + 0.05], [L1 + 0.08, Y + 0.06], [L1, yL]], 128), C.step, cx, 0, cz);
+    // vạch sang đường (đông → cổng trường, tây → cây bồ đề, bắc & nam → đường vòng): 5 vạch trắng rộng 1/φ
+    for (const a of [0, PI, -PI / 2, PI / 2]) for (let i = -2; i <= 2; i++) { const t = i * 0.62 / mid, [x, z] = at(mid, a + t);
+      G.box(L1 - L0 - 0.3, 0.012, 0.38, x, yL - 0.002, z, C.dash, -(a + t)); } }
   G.push(lathe([[R + 0.01, Y - 0.03], [R, Y + 0.07], [R - 0.08, Y + 0.1], [R - 0.5, Y + 0.1], [R - 0.56, yP - 0.01]], 96), C.border, cx, 0, cz);
   G.push(new THREE.CircleGeometry(R - 0.5, 96).rotateX(-PI / 2), C.grout, cx, yP - 0.004, cz);
   // vành gạch đồng tâm (mạch lát lộ màu vữa), 2 vùng: R/φ² → R/φ và R/φ → R
@@ -89,35 +100,30 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
       mid.push([r, a, w]); eL.push([r - w / 2, a, 0.06 * f]); eR.push([r + w / 2, a, 0.06 * f]); }
     G.push(ribbon(mid, 0), C.gold, cx, yP + 0.004, cz); G.push(ribbon(eL, 0), C.bronze, cx, yP + 0.006, cz); G.push(ribbon(eR, 0), C.bronze, cx, yP + 0.006, cz); }
 
-  // ================= LỐI ĐI TOẢ RA (góc vàng) =================
-  { const dx = Math.cos(pathA), dz = Math.sin(pathA), b = cx * dx + cz * dz, rr = RING_ROAD_R - ROAD_W / 2 + 0.3, t1 = -b + Math.sqrt(b * b - (cx * cx + cz * cz - rr * rr)), ry = Math.atan2(dx, dz);
-    for (let t = R + 0.5, k = 0; t < t1; t += 0.62, k++) G.box(pathW, 0.06, 0.56, cx + dx * (t + 0.28), Y - 0.02, cz + dz * (t + 0.28), k % 2 ? C.pave2 : C.pave, ry);
-    for (const s of [-1, 1]) G.box(0.22, 0.1, t1 - R - 0.4, cx + dx * (R + 0.4 + t1) / 2 - dz * s * (pathW / 2 + 0.11), Y - 0.04, cz + dz * (R + 0.4 + t1) / 2 + dx * s * (pathW / 2 + 0.11), C.border, ry);
-    addFoot(Math.min(cx + dx * R, cx + dx * t1) - 2, Math.min(cz + dz * R, cz + dz * t1) - 2, Math.max(cx + dx * R, cx + dx * t1) + 2, Math.max(cz + dz * R, cz + dz * t1) + 2); }
+  // (lối đi toả ra cũ → thay bằng làn xe đạp vòng + 4 vạch sang đường)
 
   // ================= BỒN HOA LƯỠI LIỀM: chuyển mềm từ bậc thềm ra bãi cỏ =================
-  { const r0 = R + 0.7, W = PHI * PHI;   // bề rộng bồn ≈ φ² = 2,6 m
-    for (let a = PI * 0.38; a < PI * 1.62; a += 0.035) {
-      const [x, z] = at(r0 + 1, a + 0.0175); if (x > A[0] - 0.2 || onRoad(x, z, 0.8) || onPath(x, z, 0.9)) continue;
-      const edge = Math.min(1, (A[0] - 0.2 - x) / 3), w = W * (0.62 + 0.38 * Math.sin(a * 5) * 0.5 + 0.19) * edge;
-      F.push(annulus(r0, r0 + w, a, a + 0.036, 0, 1), C.bed, cx, Math.max(hgt(x, z), Y - 0.12) + 0.03, cz);
-      const n = Math.round(w * (low ? 1.4 : 2.4)); for (let i = 0; i < n; i++) { const rr = r0 + 0.2 + rnd() * (w - 0.3), aa = a + rnd() * 0.035, [fx, fz] = at(rr, aa), band = Math.floor((a * 8 / PI) % 5); if (nearTree(fx, fz, 1.85)) continue;
-        if (rnd() < 0.3) F.ball(0.22 + rnd() * 0.16, fx, Y + 0.12, fz, C.leaf[(i + band) % 4], 1.2, 0.8, 1.2);
-        else F.ball(0.11 + rnd() * 0.05, fx, Y + 0.22 + rnd() * 0.12, fz, C.flower[(band + (rnd() < 0.2 ? 2 : 0)) % 6]); }
-      // hoa thưa dần ra bãi cỏ
-      for (let i = 0; i < 2; i++) { const rr = r0 + w + Math.pow(rnd(), 2) * 5, [fx, fz] = at(rr, a + rnd() * 0.035); if (rnd() < 0.5 && !onRoad(fx, fz, 0.5) && !onPath(fx, fz, 0.5)) F.ball(0.09, fx, hgt(fx, fz) + 0.05, fz, C.flower[(i + Math.floor(a * 3)) % 6]); }
+  { const r0 = R1 + 0.9, W = PHI + 0.3;   // bồn rộng ≈ 1,9 m, mép trong cách vòng R/φ 0,9 m
+    const skip = a => { const w = Math.atan2(Math.sin(a), Math.cos(a)); return Math.abs(w) < 0.42 || Math.abs(Math.abs(w) - PI) < 0.42 || Math.abs(w - PI / 2) < 0.36 || Math.abs(w + PI / 2) < 0.2; };
+    for (let a = 0; a < 2 * PI; a += 0.035) {
+      if (skip(a)) continue;
+      const w = W * (0.72 + 0.28 * Math.sin(a * 5)) * Math.min(1, Math.min(...[0.42, PI - 0.42].map(e => Math.abs(Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) - e))) * 4 + 0.35);
+      F.push(annulus(r0, r0 + w, a, a + 0.036, 0, 1), C.bed, cx, yP + 0.03, cz);
+      const n = Math.round(w * (low ? 1.4 : 2.4)); for (let i = 0; i < n; i++) { const rr = r0 + 0.2 + rnd() * (w - 0.3), aa = a + rnd() * 0.035, [fx, fz] = at(rr, aa), band = Math.floor((a * 8 / PI) % 5);
+        if (rnd() < 0.3) F.ball(0.22 + rnd() * 0.16, fx, yP + 0.12, fz, C.leaf[(i + band) % 4], 1.2, 0.8, 1.2);
+        else F.ball(0.11 + rnd() * 0.05, fx, yP + 0.22 + rnd() * 0.12, fz, C.flower[(band + (rnd() < 0.2 ? 2 : 0)) % 6]); }
     }
   }
 
   // ================= TƯỢNG RUBIK: bệ đá + khối 3×3 =================
-  const s = PHI * PHI, q = s / 3;                         // cạnh khối φ² ≈ 2,62 m
-  const pedH = 1.02, cubeY = yP + pedH + s / 2 + 0.03;
-  S.push(lathe([[R3 - 0.07, yP - 0.08], [R3 - 0.07, yP + 0.2], [R3 - 0.12, yP + 0.24], [2.6, yP + 0.24]], 64), C.stone2, cx, 0, cz);   // bậc đế (bán kính R/φ³)
-  S.push(lathe([[2.6, yP + 0.23], [2.56, yP + 0.32], [2.3, yP + 0.38], [2.0, yP + 0.46], [2.0, yP + 0.82], [2.1, yP + 0.88], [2.2, yP + 0.96], [2.2, yP + 1.02], [0, yP + 1.02]], 48), C.stone, cx, 0, cz);
-  S.push(new THREE.TorusGeometry(2.02, 0.04, 4, 48).rotateX(PI / 2), C.gold, cx, yP + 0.74, cz);
-  L.push(new THREE.TorusGeometry(R3 - 0.1, 0.035, 3, 64).rotateX(PI / 2), C.lantern, cx, yP + 0.25, cz);      // vòng sáng chân bệ (đêm)
-  { const a = PI, [px, pz] = at(2.04, a); S.box(1.5, 0.24, 0.1, px, yP + 0.5, pz, C.bronze, -a - PI / 2 + PI); }   // bảng đồng (chữ ở atlas)
-  ctx.colliders.push({ x: cx, z: cz, r: R3 });
+  const s = PHI ** 3, q = s / 3, KS = PHI;                 // cạnh khối φ³ ≈ 4,24 m; bệ phóng ×φ
+  const pedH = 1.02 * KS, cubeY = yP + pedH + s / 2 + 0.03, PL = pts => pts.map(([r, y]) => [r * KS, yP + y * KS]);
+  S.push(lathe(PL([[2.6 + 0.4, -0.05], [2.6 + 0.4, 0.2], [2.6 + 0.36, 0.24], [2.6, 0.24]]), 72), C.stone2, cx, 0, cz);   // bậc đế
+  S.push(lathe(PL([[2.6, 0.23], [2.56, 0.32], [2.3, 0.38], [2.0, 0.46], [2.0, 0.82], [2.1, 0.88], [2.2, 0.96], [2.2, 1.02], [0, 1.02]]), 64), C.stone, cx, 0, cz);
+  S.push(new THREE.TorusGeometry(2.02 * KS, 0.05, 4, 64).rotateX(PI / 2), C.gold, cx, yP + 0.74 * KS, cz);
+  L.push(new THREE.TorusGeometry(3.0 * KS - 0.1, 0.04, 3, 72).rotateX(PI / 2), C.lantern, cx, yP + 0.25 * KS, cz);      // vòng sáng chân bệ (đêm)
+  { const a = PI, [px, pz] = at(2.04 * KS, a); S.box(1.5 * KS, 0.24 * KS, 0.1, px, yP + 0.5 * KS, pz, C.bronze, -a - PI / 2 + PI); }   // bảng đồng nhìn về cây bồ đề
+  ctx.colliders.push({ x: cx, z: cz, r: 3.0 * KS });
 
   // khối con bo góc (InstancedMesh, 1 draw call) + miếng dán lõm nhẹ (1 draw call, màu theo instance)
   const cubeGroup = new THREE.Object3D(); cubeGroup.position.set(cx, cubeY, cz); cubeGroup.rotation.y = PI / 4; cubeGroup.updateMatrix();
@@ -171,7 +177,7 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
 
   // ================= 4 GHẾ ĐÁ CONG (trên vòng R/φ² + 1,3, nhìn về tượng) =================
   for (const a of [PI * 0.23, -PI * 0.23, PI * 0.77, -PI * 0.77]) {
-    const rb = R2 + 1.45, half = 1.7 / rb;   // cung dài ≈ 3,4 m
+    const rb = R1 - 0.75, half = 1.9 / rb;   // cung dài ≈ 3,4 m
     S.push(lathe([[rb - 0.3, 0.4], [rb + 0.3, 0.4], [rb + 0.3, 0.52], [rb - 0.3, 0.52], [rb - 0.3, 0.4]], 12, a - half, a + half), C.stone, cx, yP, cz);
     for (const t of [-0.8, 0, 0.8]) { const aa = a + half * t, [x, z] = at(rb, aa); S.box(0.46, 0.4, 0.2, x, yP, z, C.stone2, -aa); ctx.colliders.push({ x, z, r: 0.35 }); }
     for (const t of [-1, 1]) { const aa = a + t * half, [x, z] = at(rb, aa); S.box(0.62, 0.14, 0.08, x, yP + 0.4, z, C.stone2, -aa); }   // bịt 2 đầu ghế
@@ -208,7 +214,7 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
     k.fillStyle = '#8a6434'; k.fillRect(0, 640, 1024, 128); k.strokeStyle = '#e8c27a'; k.lineWidth = 6; k.strokeRect(8, 648, 1008, 112);
     k.fillStyle = '#fff1c9'; k.textAlign = 'center'; k.font = 'bold 44px system-ui'; k.fillText('KHỐI RUBIK 3 × 3', 512, 698); k.font = '28px system-ui'; k.fillText('43 tỉ tỉ cách xếp — chỉ 1 cách đúng!', 512, 744); }
   const tex = new THREE.CanvasTexture(atlasC); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const boardA = PI * 0.36, [bx, bz] = at(R + 0.25, boardA), bry = Math.atan2(cx - bx, cz - bz);   // mặt bảng quay về tâm
+  const boardA = PI * 0.5, [bx, bz] = at(R - 1.5, boardA), bry = Math.atan2(cx - bx, cz - bz);   // mặt bảng quay về tâm
   const W = 4.85, Hh = W / PHI, by = Y + 1.05 + Hh / 2;   // khung 4,85 × 3 m (tỷ lệ φ)
   S.group(bx, Y, bz, bry, () => {
     S.box(W + 0.36, Hh + 0.36, 0.16, 0, 1.05 - 0.18, -0.02, '#7a5432');                         // khung gỗ
@@ -220,8 +226,8 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
   ctx.colliders.push({ x: bx + Math.cos(bry) * (W / 2 + 0.3), z: bz - Math.sin(bry) * (W / 2 + 0.3), r: 0.35 }, { x: bx - Math.cos(bry) * (W / 2 + 0.3), z: bz + Math.sin(bry) * (W / 2 + 0.3), r: 0.35 });
   // 2 tấm chữ (bảng + bảng đồng chân tượng) chung 1 texture → 1 draw call
   const textGeo = (() => { const mk = (w, h, v0, v1, x, y, z, ry) => { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, v0 + uv.getY(i) * (v1 - v0)); g.rotateY(ry).translate(x, y, z); return g; };
-    const [px, pz] = at(2.1, PI);
-    return [mk(W, Hh, 128 / 768, 1, bx + Math.sin(bry) * 0.07, by, bz + Math.cos(bry) * 0.07, bry), mk(1.4, 0.175, 0, 128 / 768, px, yP + 0.62, pz, -PI / 2)]; })();
+    const [px, pz] = at(2.1 * KS, PI);
+    return [mk(W, Hh, 128 / 768, 1, bx + Math.sin(bry) * 0.07, by, bz + Math.cos(bry) * 0.07, bry), mk(1.4 * KS, 0.175 * KS, 0, 128 / 768, px, yP + 0.62 * KS, pz, -PI / 2)]; })();
   const textMesh = new THREE.Mesh(mergeTwo(textGeo), new THREE.MeshToonMaterial({ map: tex, gradientMap }));
   textMesh.name = 'plaza-text'; textMesh.receiveShadow = true; scene.add(textMesh);
   const info = `<b>φ – Tỷ lệ vàng ≈ 1,618</b><br>Dãy Fibonacci 1, 1, 2, 3, 5, 8, 13, 21… (mỗi số bằng tổng 2 số liền trước). Chia số sau cho số trước: 21 : 13 ≈ 1,615 — càng về sau càng gần φ. Mỗi lô đất ở đây rộng ${LOT_W} m, sâu ${LOT_L} m; ngôi nhà ${HOUSE_W.toFixed(0)} × ${HOUSE_D.toFixed(0)} m.<br><br><b>Quảng trường trước cổng</b><br>Bán kính ${R} m (số Fibonacci). Hoa văn giữa sân xếp theo góc vàng 137,5° như hạt hoa hướng dương: đếm thử sẽ thấy 13 và 21 vòng xoắn! Tượng Rubik cạnh φ² ≈ 2,62 m, mỗi ¼ vòng xoay mất φ³ ≈ 4,24 giây.<br><br><b>π – Số Pi ≈ 3,14</b><br>Chu vi hình tròn = π × đường kính. Đường vòng quanh trường có bán kính ${RING_ROAD_R} m nên dài khoảng ${Math.round(2 * PI * RING_ROAD_R)} m. ${ZONES_N} khu vui chơi xếp đều trên vòng tròn, mỗi khu cách nhau 2π/${ZONES_N} = 45°.`;
@@ -233,7 +239,8 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
   const add = (b, m, shadow) => { const me = b.mesh(m, shadow); if (!me) return null; me.name = b.name; scene.add(me); meshes.push(me); return me; };
   add(G, mat, false); const st = add(S, mat, true); add(F, mat, false); add(L, glow, false);
   if (st && !low) { const ol = new THREE.MeshBasicMaterial({ color: '#4a3548', side: THREE.BackSide }); ol.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.022;'); }; const e = new THREE.Mesh(st.geometry, ol); e.raycast = () => {}; e.castShadow = false; e.name = 'plaza-outline'; st.add(e); meshes.push(e); }
-  addFoot(cx - R - 4, cz - R - 4, cx + R + 1, cz + R + 4);
+  addFoot(cx - PLAZA.R - 1, cz - PLAZA.R - 1, cx + PLAZA.R + 1, cz + PLAZA.R + 1);
+  const bodhi = buildBodhi({ ctx, env, hgt }); if (bodhi) meshes.push(...bodhi.meshes);
   ctx.plaza = { meshes, PLAZA, drawCalls: meshes.length };
   return { meshes };
 }
