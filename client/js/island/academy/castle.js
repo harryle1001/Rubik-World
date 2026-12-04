@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { Batch } from './geo.js';
 import { PLAT, toWorld, heightLocal, CASTLE_L, TOWERS, WATCH, VIA } from './plan.js';
-import { makeKit, deckAt, instMesh, COL, MERLON, ARCH_GEO } from './kit.js';
+import { makeKit, deckAt, instMesh, COL, MERLON, ARCH_GEO, archGeo } from './kit.js';
 import { mat, matV } from '../sample/palette.js';
 import { CFG } from '../config.js';
 import { toon } from '../style.js';
@@ -14,6 +14,52 @@ const Y = PLAT.y, PHI = 1.618;
 export const L = CASTLE_L;   // mặt bằng (m): plan.js
 const C_WALL = COL.wall, C_WALL_D = COL.wallD, C_ROOF = COL.roof, C_ROOF_G = COL.roofG, C_WOOD = COL.wood, C_WOOD_L = COL.woodL, C_FLOOR = COL.floor, C_PAVE = COL.pave;
 const ground = (u, v) => { const [x, z] = toWorld(u, v); return heightLocal(u, v, x, z); };
+
+// HÀNH LANG VÒM QUANH 3 SÂN (lâu đài phép G7b + E3/E5, docs/giam-doc/lau-dai-phep-thuat.md 4.2): nhịp 5,5 m, vòm bán nguyệt (lòng 4,8 m,
+// chân vòm 2,6 m, đỉnh lòng 5 m), trụ 0,68 m, sâu 3,4 m, mái dốc lên tường (+1,4 m), nền lát nhô 0,1 m, gờ chân tường 0,89 m.
+// Chừa trống: cổng trước/sau, lối qua dãy ngăn, cửa ra cầu Tháp Gió, cửa phép mặt tiền (v −14), thư viện (Sân Thảo Mộc).
+// Mặt: [trục ('u' = tường vuông góc trục u), toạ độ mặt tường, hướng vào sân, a0, a1, khe [[a, b]]]; mặt dọc u cắt bớt D 2 đầu để gặp mặt ngang ở góc.
+const CLO = { S: 5.5, H: 6.2, p: 0.34, t: 0.55, D: 3.4, rise: 1.4 };
+const CLO_ARCH = archGeo(CLO.S, CLO.H, CLO.p, CLO.t), CLO_ROOF = '#5a6470', CLO_PAVE = '#bdb3a2', CLO_PLINTH = '#8f877b';
+function cloister(det, solid, X, T) {
+  const fu = X.u1 - T, bu = X.u0 + T, wv = -X.hv + T, ev = X.hv - T, D = CLO.D, ps = L.pass + 1.2, Lb = L.library, Bg = L.bridge;
+  const faces = [
+    ['u', fu, -1, -32, 32, [[-L.gate - 0.6, L.gate + 0.6], [-16.4, -11.6]]], ['u', bu, 1, -32, 32, [[-L.back - 0.6, L.back + 0.6]]],
+    ['v', -32, 1, bu + D, fu - D, [[-ps, ps]]], ['v', 32, -1, bu + D, fu - D, [[-ps, ps]]],
+    ['u', fu, -1, wv, -40, []], ['u', bu, 1, wv, -40, []], ['v', -40, -1, bu + D, fu - D, [[-ps, ps]]], ['v', wv, 1, bu + D, fu - D, [[Bg.u - Bg.w - 2, Bg.u + Bg.w + 2]]],
+    ['u', fu, -1, 40, ev, []], ['u', bu, 1, 40, ev, [[Lb.v0 - 1.6, Lb.v1 + 1.6]]], ['v', 40, 1, bu + D, fu - D, [[-ps, ps]]], ['v', ev, -1, bu + D, fu - D, []],
+  ];
+  const ang = Math.atan(CLO.rise / (D + 0.6)), roofL = Math.hypot(D + 0.6, CLO.rise);
+  for (const [axis, f, n, a0, a1, gaps] of faces) {
+    // đoạn liền giữa các khe → mỗi đoạn một dãy vòm đặt giữa
+    const cuts = [a0, ...gaps.flat().filter(x => x > a0 && x < a1).sort((p, q) => p - q), a1], segs = [];
+    for (let i = 0; i + 1 < cuts.length; i += 2) segs.push([cuts[i], cuts[i + 1]]);
+    for (const [s0, s1] of segs) {
+      const len = s1 - s0, n_ = Math.floor(len / CLO.S); if (n_ < 1) continue;
+      const st = s0 + (len - n_ * CLO.S) / 2, line = f + n * D, mid = (s0 + s1) / 2, rx = n * ang, rz = -n * ang;
+      for (let k = 0; k < n_; k++) {
+        const c = st + (k + 0.5) * CLO.S;
+        if (axis === 'u') det.add(CLO_ARCH, COL.wall, c, Y, line, 0); else det.add(CLO_ARCH, COL.wall, line, Y, c, Math.PI / 2);
+      }
+      for (let k = 0; k <= n_; k++) {   // trụ: đế + đầu trụ nhô, va chạm
+        const c = st + k * CLO.S, w = CLO.p + 0.12, l0 = line - 0.4, l1 = line + 0.4;
+        if (axis === 'u') { det.box(c - w, c + w, Y, Y + 0.55, l0, l1, CLO_PLINTH); det.box(c - w, c + w, Y + 2.45, Y + 2.75, l0, l1, CLO_PLINTH); solid(l0, l1, c - CLO.p, c + CLO.p, Y + CLO.H); }
+        else { det.box(l0, l1, Y, Y + 0.55, c - w, c + w, CLO_PLINTH); det.box(l0, l1, Y + 2.45, Y + 2.75, c - w, c + w, CLO_PLINTH); solid(c - CLO.p, c + CLO.p, l0, l1, Y + CLO.H); }
+      }
+      const e0 = st, e1 = st + n_ * CLO.S, el = e1 - e0, em = (e0 + e1) / 2, mz = f + n * (D + 0.6) / 2;
+      if (axis === 'u') {
+        det.add(new THREE.BoxGeometry(el, 0.3, roofL), CLO_ROOF, em, Y + CLO.H + CLO.rise / 2, mz, 0, rx, 0);                   // mái dốc
+        det.box(em - el / 2, em + el / 2, Y, Y + 0.1, Math.min(f, line + n * 0.4), Math.max(f, line + n * 0.4), CLO_PAVE);    // nền lát
+        det.box(e0, e1, Y, Y + 0.89, Math.min(f, f + n * 0.3), Math.max(f, f + n * 0.3), CLO_PLINTH);                       // gờ chân tường
+      } else {
+        det.add(new THREE.BoxGeometry(roofL, 0.3, el), CLO_ROOF, mz, Y + CLO.H + CLO.rise / 2, em, 0, 0, rz);
+        det.box(Math.min(f, line + n * 0.4), Math.max(f, line + n * 0.4), Y, Y + 0.1, e0, e1, CLO_PAVE);
+        det.box(Math.min(f, f + n * 0.3), Math.max(f, f + n * 0.3), Y, Y + 0.89, e0, e1, CLO_PLINTH);
+      }
+      void mid;
+    }
+  }
+}
 
 /** Dựng toàn bộ hình lâu đài vào các batch. far = true: chỉ khối ngoài (bóng xa). Trả về hộp va chạm cục bộ, chóp tháp, mặt cầu, instancing. */
 function* layoutSteps(B, far = false) {   // generator: yield giữa các phần → buildCastleSteps dựng dần qua nhiều khung (smooth.js)
@@ -30,6 +76,7 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
   range(X.u0 + T, X.u1 - T, -40, -32, 13, 5, [[-L.pass, L.pass]]);
   range(X.u0 + T, X.u1 - T, 32, 40, 13, 5, [[-L.pass, L.pass]]);
   yield;
+  if (det) { cloister(det, solid, X, T); yield; }
   // --- tháp ---
   for (const [u, v, r, h, rh] of TOWERS) tower(u, v, r, h, rh, h > 40 ? C_ROOF : C_ROOF_G, h > 30 || Math.abs(v) < 20);
   yield;
@@ -195,6 +242,22 @@ export function* buildCastleSteps(ctx) {
   g.add(merl, arch);
   add(B.glow.build(), mat('lampGlow'), false);
   const winMat = new THREE.MeshBasicMaterial({ color: '#3a4250', vertexColors: true, toneMapped: false }), DAY = new THREE.Color('#3a4250'), NIGHT = new THREE.Color('#ffffff');   // kính màu: ngày sẫm, đêm sáng rực
+  // G7a: kính đố chì hình thoi (lưới theo toạ độ thế giới, ô 0,34 m) + ban đêm chỉ ~1/2 ô cửa sáng ấm #ffc35a (băm theo ô 4,2 m — đổi theo giờ),
+  // ô tắt còn ánh trăng mờ → hết "mảng màu sáng đều". 0 draw call mới.
+  const WU = { uNight: { value: 0 }, uHour: { value: 0 } };
+  winMat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, WU);
+    sh.vertexShader = 'varying vec3 vWW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'uniform float uNight; uniform float uHour; varying vec3 vWW;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      { float s = vWW.x + vWW.z; vec2 q = vec2(s + vWW.y, s - vWW.y) * 2.94; vec2 g = abs(fract(q) - 0.5);
+        float lead = smoothstep(0.42, 0.47, max(g.x, g.y));
+        vec2 cell = floor(vec2(s, vWW.y) / 4.2); float h = fract(sin(dot(cell, vec2(12.9898, 78.233)) + floor(uHour)) * 43758.5453);
+        float on = step(0.5, h);
+        vec3 warm = mix(diffuseColor.rgb, vec3(1.0, 0.765, 0.353), 0.55);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * 0.32, warm * 1.15, on), uNight);
+        diffuseColor.rgb *= 1.0 - lead * 0.78; }`);
+  };
+  winMat.customProgramCacheKey = () => 'academy-win-lead';
   add(B.win.build(), winMat, false);
   add(B.glass.build(), new THREE.MeshToonMaterial({ color: '#9fd9c4', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }), false);
   // cờ đuôi nheo trên chóp tháp lớn
@@ -232,7 +295,7 @@ export function* buildCastleSteps(ctx) {
       const dBox = Math.hypot(Math.max(bx0 - cam.x, 0, cam.x - bx1), Math.max(bz0 - cam.z, 0, cam.z - bz1));
       detail.visible = flags.visible = merl.visible = dBox < 144;                                                         // LOD: chi tiết chỉ trong 144 m
       if (flags.visible) placeFlags(t);
-      const n = ctx.sky && ctx.sky.state ? ctx.sky.state.night || 0 : 0; winMat.color.copy(DAY).lerp(NIGHT, Math.min(1, Math.max(0, (n - 0.12) / 0.5)));
+      const n = ctx.sky && ctx.sky.state ? ctx.sky.state.night || 0 : 0; winMat.color.copy(DAY).lerp(NIGHT, Math.min(1, Math.max(0, (n - 0.12) / 0.5))); WU.uNight.value = Math.min(1, Math.max(0, (n - 0.12) / 0.5)); WU.uHour.value = ctx.sky && ctx.sky.state && ctx.sky.state.hour != null ? Math.floor(ctx.sky.state.hour / 3) : 0;
     },
   };
 }
