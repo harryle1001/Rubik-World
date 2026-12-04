@@ -45,3 +45,13 @@ Unity.exe -batchmode -quit -projectPath "D:/CLAUDE CODE/RubikWorld-Unity" -build
 | `Library/` | 8 GB | bộ đệm Unity (tự sinh, không lưu git, xoá được — Unity dựng lại khi mở) |
 
 Đã dọn: khung PNG quay video (1,8 GB), bản build trước khi đổi tên, ảnh thử toon trung gian, worktree so sánh `RubikWorld-web-sosanh` (tạo lại bằng `git -C "D:/CLAUDE CODE/Rubik-World" worktree add --detach "D:/CLAUDE CODE/RubikWorld-web-sosanh" <commit>` nếu cần chạy lại `tools/chup-web.mjs`).
+
+## Chạy thử tự động: KHÔNG hiện cửa sổ (luật 05/12/2026)
+
+Chơi thử, chụp ảnh, đo hoặc quay bản build thì **không chạy thẳng `Build\*.exe`** (hook `unity-batch-guard` sẽ chặn). Phải chạy trên màn hình ẩn:
+
+```
+powershell -NoProfile -File "D:/CLAUDE CODE/scripts/chay-an/chay-an.ps1" -Exe "D:/CLAUDE CODE/RubikWorld-Unity/Build/DaoRubik3DUnity.exe" -Args "-chup <thư-mục>" [-TimeoutSec 600] [-NoWait]
+```
+
+Unity Editor chỉ chạy `-batchmode`. Lối tắt Desktop là để người dùng tự mở chơi.
