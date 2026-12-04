@@ -98,6 +98,7 @@ function legs(L, d, bottom, lf){
     const ext = [[0, 0], [1, -1], [0, 0], [-1, 1], [0, 0]][lf];
     [[-4, ext[0]], [1, ext[1]]].forEach(([x, e]) => {
       if(bottom === 'skirt'){ const sx = x < 0 ? x + 1 : x; L.rect('skin', sx, -6 + Math.min(0, e), 3, 3 + Math.abs(e)); const r = L.rect('fx', sx, -3 + e, 3, 1, {out:'t0'}); L.fxFill(r, 'n3'); }
+      else if(bottom === 'shorts'){ L.rect('pants', x, -9, 4, 4); L.rect('skin', x + (x < 0 ? 1 : 0), -5, 3, 3 + e); }
       else L.rect('pants', x, -9, 4, 7 + e);
       L.rect('shoe', x, -2 + e, 4, 2); if(d === 'd') L.shade(x < 0 ? x : x + 1, -2 + e, 3);
     });
@@ -110,6 +111,7 @@ function legs(L, d, bottom, lf){
   const one = (dx, up, dim) => {
     const o = {dim:dim ? 1 : 0};
     if(bottom === 'skirt'){ L.rect('skin', -1 + dx, -6 + up, 3, 3, o); const r = L.rect('fx', -1 + dx, -3 + up, 3, 1, {out:'t0'}); L.fxFill(r, dim ? 'n3' : 'n3'); }
+    else if(bottom === 'shorts'){ L.rect('pants', -2, -9, 4, 4, o); const r = L.rect('skin', -1 + Math.sign(dx), -5 + up, 3, 1, o); L.rect('skin', -1 + dx, -4 + up, 3, 2, {reg:r}); }
     else { const r = L.rect('pants', -2, -9, 4, 3, o); L.rect('pants', -2 + Math.sign(dx), -6 + up, 4, 2, {reg:r}); L.rect('pants', -2 + dx, -4 + up, 4, 2, {reg:r}); }
     L.rect('shoe', -3 + dx, -2 + up, 5, 2, o); L.shade(-3 + dx, -2 + up, 3);
   };
@@ -245,7 +247,7 @@ function hair(L, d, hs, part){
 // ---------- danh sách ô ----------
 const CELLS = [];
 function add(name, fn, outline, mirror){ const L = new Layer(mirror); fn(L); const px = L.bake(outline); if(px.some(v => v)) CELLS.push({name, px}); }
-const BOTTOMS = ['pants', 'skirt'], TOPS = ['shirt', 'tee', 'aodai'], EXPR = ['n', 'h', 's', 'z', 'b'];
+const BOTTOMS = ['pants', 'skirt', 'shorts'], TOPS = ['shirt', 'tee', 'aodai'], EXPR = ['n', 'h', 's', 'z', 'b'];
 CELLS.push({name:'sh', px:(() => { const px = new Array(CW*CH).fill(null); for(let y = -2; y <= 0; y++) for(let x = -7; x <= 7; x++){ if((x*x)/(7.6*7.6) + ((y + 1)*(y + 1))/(1.7*1.7) <= 1) px[(y + OY)*CW + x + OX] = 'SH'; } return px; })()});
 for(const d of DIRS){
   const m = d === 'r', dd = m ? 'l' : d;
@@ -282,14 +284,14 @@ function compose(l, d, p, e){
 const LOOKS = [
   {hs:'short', top:'shirt', bottom:'pants', skin:'light', hair:'black', shirt:'white', pants:'navy', bagC:'blue', shoe:'black', scarf:1, bag:1},
   {hs:'twin', top:'shirt', bottom:'skirt', skin:'fair', hair:'dbrown', shirt:'white', pants:'navy', bagC:'pink', shoe:'black', scarf:1, bag:1},
-  {hs:'spiky', top:'tee', bottom:'pants', skin:'tan', hair:'black', shirt:'red', pants:'coal', bagC:'orange', shoe:'white'},
+  {hs:'spiky', top:'tee', bottom:'shorts', skin:'tan', hair:'black', shirt:'red', pants:'coal', bagC:'orange', shoe:'white'},
   {hs:'pony', top:'tee', bottom:'skirt', skin:'light', hair:'brown', shirt:'pink', pants:'navy', bagC:'red', shoe:'white'},
   {hs:'bob', top:'tee', bottom:'pants', skin:'brown', hair:'gold', shirt:'gold', pants:'gray', bagC:'blue', shoe:'brown', glasses:1},
   {hs:'long', top:'aodai', bottom:'pants', skin:'fair', hair:'black', shirt:'white', pants:'white', bagC:'blue', shoe:'white'},
   {hs:'side', top:'shirt', bottom:'pants', skin:'tan', hair:'dbrown', shirt:'blue', pants:'dbrown', bagC:'green', shoe:'brown', glasses:1},
   {hs:'bun', top:'tee', bottom:'pants', skin:'deep', hair:'black', shirt:'purple', pants:'black', bagC:'gold', shoe:'red', bag:1},
   {hs:'afro', top:'tee', bottom:'pants', skin:'deep', hair:'black', shirt:'green', pants:'coal', bagC:'orange', shoe:'white'},
-  {hs:'short', top:'tee', bottom:'pants', skin:'light', hair:'orange', shirt:'lime', pants:'navy', bagC:'red', shoe:'black', bag:1},
+  {hs:'short', top:'tee', bottom:'shorts', skin:'light', hair:'orange', shirt:'lime', pants:'navy', bagC:'red', shoe:'black', bag:1},
   {hs:'long', top:'tee', bottom:'skirt', skin:'tan', hair:'purple', shirt:'blue', pants:'purple', bagC:'gold', shoe:'black'},
   {hs:'short', top:'shirt', bottom:'pants', skin:'light', hair:'gray', shirt:'cream', pants:'coal', bagC:'brown', shoe:'brown', glasses:1}
 ];
