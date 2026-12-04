@@ -511,8 +511,8 @@ export function natureMat(wind = 0, push = 0) {
   const mat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap });
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, WIND);
-    sh.vertexShader = 'attribute float tint;\n' + WIND_GLSL + sh.vertexShader
-      .replace('#include <color_vertex>', `vColor = vec3(1.); vColor *= color;
+    sh.vertexShader = 'attribute float tint; varying float vLeaf, vUp;\n' + WIND_GLSL + sh.vertexShader
+      .replace('#include <color_vertex>', `vLeaf = tint; vUp = normal.y; vColor = vec3(1.); vColor *= color;
         #ifdef USE_INSTANCING_COLOR
           vColor *= mix(vec3(1.), instanceColor.xyz, tint);
         #endif
@@ -522,6 +522,15 @@ export function natureMat(wind = 0, push = 0) {
         ${wind ? `float hh = max(position.y, 0.); hh *= hh;
         vec2 wo = windOff(ip) * ${wind.toFixed(3)} + shake(ip) * ${(wind * 1.618).toFixed(3)}; transformed += toL(vec3(wo.x, 0., wo.y)) * length(instanceMatrix[0].xyz) * hh;` : ''}
         ${push ? `vec3 mp = movPush(ip); transformed += toL(vec3(mp.x, 0., mp.z)) * max(position.y, 0.) * ${(0.7 * push).toFixed(3)}; transformed.y -= mp.y * max(position.y, 0.) * 0.4;` : ''}`);
+    // tán lá (nâng cấp 3h the-gioi): mặt hướng lên sáng ấm, lòng tán dưới mát tối hơn; nhìn ngược nắng thì lá ánh vàng lục (ánh sáng xuyên tán)
+    sh.fragmentShader = 'varying float vLeaf, vUp;\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        diffuseColor.rgb *= mix(vec3(1.), mix(vec3(0.84, 0.9, 0.98), vec3(1.07, 1.05, 0.94), smoothstep(-0.5, 0.7, vUp)), vLeaf);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        #if NUM_DIR_LIGHTS > 0
+          float trn = pow(max(dot(-normalize(vViewPosition), directionalLights[0].direction), 0.), 5.) * vLeaf;
+          totalEmissiveRadiance += directionalLights[0].color * diffuseColor.rgb * vec3(0.9, 1.05, 0.55) * trn * 0.382;
+        #endif`);
   };
   mat.customProgramCacheKey = () => 'nature' + key;
   natCache.set(key, mat); return mat;

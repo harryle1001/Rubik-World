@@ -92,7 +92,7 @@ function bakeMaps(terrain) {
     const x = x0 + i * ms, z = z0 + j * ms, k = (j * MW + i) * 4, wob = (fbm(x * 0.021 + 3.3, z * 0.021 - 8.9) - 0.5) * 16;
     let dry = 0, moss = 0;
     for (const q of ZK) { const t = 1 - smooth(55, 110, Math.hypot(x - q.c[0], z - q.c[1]) + wob); dry = Math.max(dry, t * q.dry); moss = Math.max(moss, t * q.moss); }
-    const rd = roadDist(x, z), ld = Math.min(...LAND.map(q => rectDist(q, x, z)));
+    const rd = roadDist(x, z); let ld = 1e9; for (const q of LAND) ld = Math.min(ld, rectDist(q, x, z));
     const grav = Math.max(rd > RW - 0.2 ? 1 - smooth(RW + 0.4, RW + 2, rd) : 0, ld > 0 ? 1 - smooth(0.6, 2.2, ld) : 0);
     const h = terrain.heightAt(x, z), beach = flatDist(x, z) < 3 ? 0 : smooth(W0 + 0.7, W0 + 1.3, h) * (1 - smooth(W0 + 1.6, W0 + 2.6, h));
     zd[k] = Math.round(255 * dry); zd[k + 1] = Math.round(255 * moss); zd[k + 2] = Math.round(255 * grav); zd[k + 3] = Math.round(255 * beach);
@@ -102,18 +102,34 @@ function bakeMaps(terrain) {
 }
 
 // ---------- Vân đất chi tiết (CC0 Poly Haven) ghép vào vật liệu mặt đất ----------
-function paintGround(terrain, renderer) {
+function paintGround(terrain, renderer, maps) {
   const mesh = terrain.ground.children.find(o => o.isMesh); if (!mesh) return;
   const mat = mesh.material, prev = mat.onBeforeCompile;
   const grey = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255]), 1, 1); grey.needsUpdate = true;
-  const uDetail = { value: grey };
+  const uDetail = { value: grey }, uZone = { value: maps.zTex }, uZW = { value: maps.uM }, uZH = { value: maps.mHalf };
   new THREE.TextureLoader().load('assets/tex/ground-detail.jpg', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = Math.min(CFG.quality.anisotropy, renderer.capabilities.getMaxAnisotropy()); t.userData.shared = true; uDetail.value = t; }, undefined, () => {});
   mat.onBeforeCompile = (sh, rr) => {
-    prev.call(mat, sh, rr); sh.uniforms.uDetail = uDetail;
-    sh.fragmentShader = 'uniform sampler2D uDetail;\n' + sh.fragmentShader.replace('if (sd > 0.03) {', `if (sd < -0.05) {   // vân đất nhìn gần: 2 tỷ lệ (φ³ lần) để không thấy ô lặp, mờ dần 13 → 55 m
-        float dn = 1. - smoothstep(13., 55., distance(cameraPosition, vWp));
+    prev.call(mat, sh, rr); Object.assign(sh.uniforms, { uDetail, uZone, uZW, uZH });
+    sh.fragmentShader = 'uniform sampler2D uDetail, uZone; uniform vec4 uZW; uniform vec2 uZH;\n' + sh.fragmentShader.replace('if (sd > 0.03) {', `if (sd < -0.05) {   // vân đất nhìn gần: 2 tỷ lệ (φ³ lần) để không thấy ô lặp, mờ dần 13 → 55 m
+        float cd = distance(cameraPosition, vWp), dn = 1. - smoothstep(13., 55., cd);
         if (dn > 0.) { highp vec2 dq = vWp.xz; float dd = texture2D(uDetail, dq * 0.31).r * 0.62 + texture2D(uDetail, dq * 0.073 + 0.37).r * 0.38 - 0.47;
           diffuseColor.rgb *= 1. + dd * 0.85 * dn; }
+        // kiểu nền theo vùng: cỏ khô vàng rơm (Safari) · rêu mát (rừng, đồi thông) · cát ven bờ · dải sỏi mép đường (viên sỏi chỉ vẽ < 34 m, xa hơn thành màu trung bình → không moiré)
+        vec4 zk = texture2D(uZone, (vWp.xz - uZW.xy) * uZW.zw + uZH);
+        float gmz = smoothstep(0.01, 0.07, diffuseColor.g - max(diffuseColor.r, diffuseColor.b));
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.16, 1.02, 0.66) + vec3(0.05, 0.03, 0.), zk.r * gmz * 0.72);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.8, 0.94, 0.86), zk.g * gmz * 0.62);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(0.86, 0.79, 0.62), 0.5), zk.a * gmz * 0.5);
+        if (zk.b > 0.02) {
+          highp vec2 gq = vWp.xz * 4.236; highp vec2 gi = floor(gq); vec2 gf = fract(gq) - 0.5;
+          highp vec2 gh = fract(gi * vec2(0.1031, 0.1030)); gh += dot(gh, gh.yx + 33.33);   // hash không dùng sin×43758 (điện thoại mediump)
+          float hr = fract((gh.x + gh.y) * gh.x), hr2 = fract(hr * 61.8);
+          float peb = (1. - smoothstep(0.18 + 0.12 * hr2, 0.3 + 0.12 * hr2, length(gf + (vec2(hr, hr2) - 0.5) * 0.3))) * step(0.38, hr);
+          vec3 pc = mix(vec3(0.78, 0.72, 0.62), vec3(0.93, 0.88, 0.78), hr2), gbase = vec3(0.7, 0.62, 0.5);
+          float near = 1. - smoothstep(21., 34., cd), edge = smoothstep(0.1, 0.75, zk.b) * (0.86 + 0.14 * hr);   // mép mềm theo mặt nạ (không bậc thang theo ô sỏi)
+          vec3 gcol = mix(gbase * 1.08, mix(gbase, pc, peb), near);
+          diffuseColor.rgb = mix(diffuseColor.rgb, gcol, edge * 0.82);
+        }
       }
       if (sd > 0.03) {`);
   };
@@ -122,9 +138,9 @@ function paintGround(terrain, renderer) {
 
 export function createMeadow(ctx) {
   const { scene, terrain, camera, renderer } = ctx, MOB = CFG.isMobile;
-  paintGround(terrain, renderer);
   const R = MOB ? 21 : 34, S = R * 2, N = MOB ? 10946 : 46368;   // bán kính, cạnh ô lặp, số cụm (Fibonacci)
   const maps = bakeMaps(terrain), atlas = paintAtlas();
+  paintGround(terrain, renderer, maps);
 
   const geo = new THREE.InstancedBufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
@@ -137,13 +153,13 @@ export function createMeadow(ctx) {
   geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seed, 4));
   geo.instanceCount = N;
 
-  const U = { uMeadow: { value: new THREE.Vector4(0, 0, S, R) }, uHeightTex: { value: maps.hTex }, uMaskTex: { value: maps.mTex }, uWorldH: { value: maps.uH }, uWorldM: { value: maps.uM },
+  const U = { uMeadow: { value: new THREE.Vector4(0, 0, S, R) }, uHeightTex: { value: maps.hTex }, uMaskTex: { value: maps.mTex }, uZoneTex: { value: maps.zTex }, uWorldH: { value: maps.uH }, uWorldM: { value: maps.uM },
     uHalfH: { value: maps.hHalf }, uHalfM: { value: maps.mHalf } };
   const mat = new THREE.MeshToonMaterial({ map: atlas, gradientMap, vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide });
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, { uTime: WIND.uTime, uWind: WIND.uWind, uGust: WIND.uGust, uMov: WIND.uMov, uSeason: WIND.uSeason });
     sh.vertexShader = `attribute vec4 aSeed;
-      uniform vec4 uMeadow, uWorldH, uWorldM, uGust; uniform vec2 uHalfH, uHalfM; uniform sampler2D uHeightTex, uMaskTex;
+      uniform vec4 uMeadow, uWorldH, uWorldM, uGust; uniform vec2 uHalfH, uHalfM; uniform sampler2D uHeightTex, uMaskTex, uZoneTex;
       uniform float uTime, uWind; uniform vec4 uMov[6]; uniform vec3 uSeason;
       vec3 mdPos, mdCol; vec2 mdUv;
       void meadow() {
@@ -151,13 +167,16 @@ export function createMeadow(ctx) {
         highp vec2 w = c + mod(aSeed.xy - c + S * 0.5, S) - S * 0.5;             // cuộn quanh tâm: vị trí thế giới cố định
         float h = texture2D(uHeightTex, (w - uWorldH.xy) * uWorldH.zw + uHalfH).r;
         vec4 mk = texture2D(uMaskTex, (w - uWorldM.xy) * uWorldM.zw + uHalfM);
+        vec4 zk = texture2D(uZoneTex, (w - uWorldM.xy) * uWorldM.zw + uHalfM);   // kiểu nền: r khô · g rêu · b sỏi mép đường · a cát ven bờ
         float r1 = aSeed.z, r2 = aSeed.w, r3 = fract(r1 * 61.8 + r2 * 16.18);
-        float flower = step(r1, mk.g * 0.42) * (1. - uSeason.y);                 // mảng hoa dày tới 42 %; mùa đông không có hoa
+        float flower = step(r1, mk.g * 0.42 * (1. - 0.618 * zk.r) * (1. - zk.a)) * (1. - uSeason.y);   // mảng hoa dày tới 42 %; vùng khô/cát ít hoa; mùa đông không có hoa
         float kind = flower > 0.5 ? 4. + floor(fract(mk.b * 3. + r3 * 0.38) * 4.) : (r2 < 0.42 ? 0. : r2 < 0.72 ? 1. : r2 < 0.82 ? 2. : 3.);   // 42 % cỏ mảnh · 30 % lá bản · 10 % cỏ bông · 18 % cỏ ba lá
         float d = distance(w, c), fade = 1. - smoothstep(R * 0.618, R, d);
         float k = smoothstep(0.3, 0.7, mk.r) * fade * step(r3 * 0.7, fade + 0.3);  // xa dần: thưa bớt rồi nhỏ lại
+        k *= step(r2, 1. - 0.786 * zk.b) * step(r3, 1. - 0.618 * zk.a);            // dải sỏi mép đường & cát ven bờ: cỏ thưa
         float ht = (flower > 0.5 ? mix(0.5, 0.8, r2) : mix(0.36, 0.72, r3) * (kind > 2.5 ? 0.6 : 1.)) * mix(0.72, 1.24, mk.a) * k;
         ht *= mix(1., 0.5, (1. - smoothstep(1.22, 1.6, h)) * (1. - flower * 0.4));   // nền thị trấn (cao ≈ 1,2 m): bãi cỏ cắt ngắn
+        ht *= (1. + 0.382 * zk.r * (1. - flower)) * (1. - 0.382 * zk.g) * (1. - 0.382 * zk.b);   // savan cỏ cao · rêu sát đất · ven sỏi thấp
         float wd = ht * (flower > 0.5 ? 1. : 1.45);
         vec3 base = vec3(w.x, h - 0.035, w.y);
         vec2 tc = cameraPosition.xz - w; tc /= max(length(tc), 1e-3);
@@ -175,6 +194,9 @@ export function createMeadow(ctx) {
         vec2 cell = vec2(mod(kind, 4.), kind > 3.5 ? 0. : 1.);                    // hàng trên của tranh (v = 1) là cỏ
         mdUv = (cell + 0.02 + uv * 0.96) / vec2(4., 2.);
         vec3 tint = mix(vec3(0.84, 0.95, 0.84), vec3(1.08, 1.05, 0.86), mk.a) * (0.92 + 0.16 * r1);
+        tint = mix(tint, vec3(1.22, 1.04, 0.58) * (0.9 + 0.2 * r3), zk.r * 0.786);   // cỏ khô vàng rơm
+        tint = mix(tint, vec3(0.78, 0.94, 0.84), zk.g * 0.618);                      // rêu, cỏ bóng râm mát
+        tint = mix(tint, vec3(1.1, 1.06, 0.78), zk.a * 0.5);                         // cỏ lau ven cát
         mdCol = mix(tint, vec3(1.), flower) * mix(0.8, 1.04, y);                   // gốc sẫm (bóng dưới chân cỏ)
       }
     ` + sh.vertexShader.replace('void main() {', 'void main() {\n meadow();')

@@ -1,37 +1,17 @@
 {
  "rows": [
   {
-   "name": "cong-truong"
+   "name": "_warm"
   },
   {
-   "name": "toan-canh",
-   "calls": 404,
-   "tris": 1062249
+   "name": "cong-truong",
+   "calls": 467,
+   "tris": 1152904
   },
   {
-   "name": "doi-ngoai",
-   "calls": 222,
-   "tris": 694448
-  },
-  {
-   "name": "safari",
-   "calls": 197,
-   "tris": 352927
-  },
-  {
-   "name": "thi-tran",
-   "calls": 285,
-   "tris": 846916
-  },
-  {
-   "name": "bai-bien",
-   "calls": 302,
-   "tris": 843097
-  },
-  {
-   "name": "rung",
-   "calls": 203,
-   "tris": 444401
+   "name": "ho",
+   "calls": 318,
+   "tris": 938123
   }
  ],
  "errors": []
