@@ -25,7 +25,8 @@ export function createPickups(ctx) {
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff3b080'); r.addColorStop(0.38, '#ffd25a40'); r.addColorStop(1, '#ffd25a00'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const pool = Array.from({ length: MAXN }, () => {
     const g = new THREE.Group(), icon = new THREE.Group(), glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 }));
-    icon.scale.setScalar(1.272); glow.scale.setScalar(1.1); glow.renderOrder = 1;   // món ~0,5 m × √φ: đủ rõ từ camera 15 m g.add(glow, icon); g.visible = false; scene.add(g); return { g, icon, glow, it: null, key: null };
+    icon.scale.setScalar(1.272); glow.scale.setScalar(1.1); glow.renderOrder = 1;   // món ~0,5 m × √φ: đủ rõ từ camera 15 m
+    g.add(glow, icon); g.visible = false; scene.add(g); return { g, icon, glow, it: null, key: null };
   });
   function setModel(s, id) { if (s.mid === id) return; s.mid = id; s.icon.clear(); s.icon.add(lootModel(id)); }
   // ô (i, j) hôm nay có món gì, ở đâu (null = không có)
