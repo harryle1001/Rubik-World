@@ -4,6 +4,7 @@
 //   Dựng: phần gỗ/cọc/sàn gộp 1 mesh màu đỉnh (Batch); nhà, quầy, thùng, cá dùng model kit CC0 (instancing); lưới = 1 mesh cắt alpha.
 //   Sàn đi được: hình chữ nhật trong hệ (u ra khơi, v dọc bờ) của vịnh — bọc ctx.groundExtra / ctx.surfaceAt.
 import * as THREE from 'three';
+import { archMat } from '../arch-tex.js';   // vân ván gỗ nhìn gần (3h kien-truc)
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { placeKit } from '../kit.js';
 import { CFG } from '../config.js';
@@ -183,7 +184,7 @@ export function createVillage(ctx) {
     seine.add(new THREE.Mesh(sb.build(), matV())); }
 
   // ---------- gom mesh tĩnh ----------
-  const mesh = new THREE.Mesh(b.build(), matV()); mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = 'sea-village-wood'; root.add(mesh);
+  const mesh = new THREE.Mesh(b.build(), archMat({ ground: -99, stone: false })); mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = 'sea-village-wood'; root.add(mesh);
   const lampMesh = new THREE.Mesh(glow.build(), mat('lampGlow')); root.add(lampMesh);
   // lưới: texture mắt lưới quả trám, cắt alpha
   const nc = document.createElement('canvas'); nc.width = nc.height = 64; { const k = nc.getContext('2d'); k.strokeStyle = '#2f7a5f'; k.lineWidth = 3; for (let i = -64; i < 128; i += 16) { k.beginPath(); k.moveTo(i, 0); k.lineTo(i + 64, 64); k.stroke(); k.beginPath(); k.moveTo(i + 64, 0); k.lineTo(i, 64); k.stroke(); } }

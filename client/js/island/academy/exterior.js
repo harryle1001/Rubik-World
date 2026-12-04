@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { Batch } from './geo.js';
 import { matV, mat } from '../sample/palette.js';
+import { archMat } from '../arch-tex.js';
 import { placeKit } from '../kit.js';
 import { toon } from '../style.js';
 import { C, CASTLE_L as L, WATCH } from './plan.js';
@@ -69,7 +70,7 @@ export function createExterior(ctx, { Y, toLocal }) {
     { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.05, 0, 0.6, -0.75, 0, 0, -0.85, 0, 0, 0.05, 0, 0, -0.85, 0, 0.6, -0.75], 3)); g.computeVertexNormals(); b.add(g, '#c9a24a', sv, Y + 1.22, su); }   // kim (chĩa Bắc = −u)
     B(su - 1.1, su + 1.1, sv - 1.1, sv + 1.1, Y + 1.22);
     // gộp + đặt
-    const m = new THREE.Mesh(b.build(), matV()); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; G.add(m);
+    const m = new THREE.Mesh(b.build(), archMat({ ground: -99 })); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; G.add(m);
     const sg = new THREE.PlaneGeometry(0.07, 0.95).rotateX(-PI / 2).translate(0, 0, -0.5); shadow = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: '#2a2430', transparent: true, opacity: 0.55, depthWrite: false })); shadow.position.set(sv, Y + 1.24, su); G.add(shadow);
     // ánh lửa đuốc ban đêm: 1 InstancedMesh
     glow = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 6, 4), mat('lampGlow'), torch.length); const o = new THREE.Object3D();

@@ -151,6 +151,7 @@ export function blocked(x, z, m = 0) {
   if (roadDist(x, z) < ROAD_W / 2 + m + 1) return true;
   if (lagoonDist(x, z) < m + 2) return true;
   if (Math.hypot(x - TEMPLE_C[0], z - TEMPLE_C[1]) < 16 + m) return true;
+  if (nearOpening(x, z, m)) return true;
   return false;
 }
 
@@ -158,6 +159,21 @@ export function blocked(x, z, m = 0) {
 export const GATE2 = [26, 400];
 export const GATE3 = to3(...GATE2);
 export const SPAWN = [GATE3[0] - 7, GATE3[1]];
+
+// ===== MÀN MỞ ĐẦU (opening/): CÂY BỒ ĐỀ — BÙNG BINH RUBIK — CỔNG TRƯỜNG thẳng hàng trên trục cổng (z = GATE3[1]) =====
+// Bùng binh: sân lát bán kính 13 m (Fibonacci) + làn xe đạp vòng quanh rộng φ² + gờ 1/φ → mép ngoài cách bậc cổng đúng 10 m.
+// Bùng binh nằm đúng chỗ đường vòng (R 92 m) gặp đường hướng tâm phía tây → xe đạp/người đi vòng quanh tượng.
+export const PLAZA_RP = FIB[6];                                   // 13 m: sân lát (tượng, đèn, ghế)
+export const PLAZA_LANE = [PLAZA_RP + 0.3, PLAZA_RP + 0.3 + PHI * PHI];   // làn xe đạp (gờ trong 0,3 m)
+export const PLAZA_RO = PLAZA_LANE[1] + 1 / PHI;                  // ≈ 16,54 m: mép ngoài bùng binh
+export const PLAZA_C = [GATE3[0] - 3 - 10 - PLAZA_RO, GATE3[1]];  // bậc cổng nhô 3 m → khoảng trống 10 m tới mép bùng binh
+// Cây bồ đề phía đối diện trường: chỗ thiền (bồ đoàn) cách mép bùng binh 8 m (Fibonacci), gốc cây lùi sau lưng φ + 1 m, lệch 1/φ m (luật 1/3)
+export const BODHI = (() => {
+  const seat = [PLAZA_C[0] - PLAZA_RO - FIB[5], GATE3[1]];
+  return { seat, x: seat[0] - PHI - 1, z: seat[1] - 1 / PHI, r: FIB[4] + 0.5, canopy: FIB[6] / PHI };   // người thiền nhìn về +x (trường); tán ≈ 8 m
+})();
+// vùng cấm rải cây/đá/biển hiệu: bùng binh + gốc bồ đề
+export const nearOpening = (x, z, m = 0) => Math.hypot(x - PLAZA_C[0], z - PLAZA_C[1]) < PLAZA_RO + m || Math.hypot(x - BODHI.x, z - BODHI.z) < BODHI.r + m;
 
 // ===== HỌC VIỆN PHA LÊ: đảo riêng ngoài khơi hướng tây bắc (sau Rừng & Đền Tri Thức) =====
 // Khoảng nước giữa 2 bờ 610 m (Fibonacci) → tâm đảo cách tâm thế giới ISLAND_R + 610 + 233 ≈ 1 148 m. Chi tiết: academy/plan.js

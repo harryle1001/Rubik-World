@@ -18,7 +18,7 @@ const q = new URLSearchParams(location.search).get('noel');
 const inSeason = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
 export const NOEL = {
   on: q === '0' ? false : q != null ? true : inSeason(),
-  tree: { x: GATE3[0] - 6.2, z: GATE3[1] + 16.5, H: PHI ** 5, R: PHI ** 5 / PHI / 2, rail: PHI ** 3 },   // sân cát phía nam cổng trường
+  tree: { x: GATE3[0] - 6.2 - 3.4, z: GATE3[1] + 16.5, H: PHI ** 5, R: PHI ** 5 / PHI / 2, rail: PHI ** 3 },   // sân cát phía nam cổng trường; lùi tây 3,4 m (1 tầng MOD) chừa cánh nam school-front.js
 };
 const RUBIK = ['#ef4b4b', '#ffd23f', '#3d7bff', '#2fbf71', '#ff8a2b', '#b06bff'], WARM = '#ffe9b0';
 const C = { leaf: ['#2f7d4f', '#27704a', '#3a8f58', '#2b7748'], under: '#1d5238', snow: '#f1f6ff', snow2: '#dfe9fb', bark: '#6d5641', red: '#c9302c', gold: '#e2b659', iron: '#3a3542', wood: '#8a6a48' };
@@ -126,7 +126,7 @@ export function createNoel(ctx) {
   pool.position.set(T.x, ty + 0.24, T.z); pool.renderOrder = 1; root.add(pool);
 
   // ================= DÂY ĐÈN: quảng trường · vòm cổng =================
-  { const { x: cx, z: cz, R } = PLAZA, Y = hgt(cx, cz) + 0.1, at = k => { const a = Math.PI / 8 + k * Math.PI / 4; return [cx + Math.cos(a) * (R - 1), cz + Math.sin(a) * (R - 1)]; };
+  { const { x: cx, z: cz, Rp: R } = PLAZA, Y = hgt(cx, cz) + 0.1, at = k => { const a = Math.PI / 8 + k * Math.PI / 4; return [cx + Math.cos(a) * (R - 1), cz + Math.sin(a) * (R - 1)]; };
     for (let k = 0; k < 8; k++) { const [ax, az] = at(k), [bx, bz] = at(k + 1); strand(ax, Y + 4.05, az, bx, Y + 4.05, bz, FIB[6], 0.9, 1.1); }
     // vòm cổng: nửa vòng tròn bóng đèn ôm mép vòm (kích thước theo sample/gate.js: A = 1,7·φ², R = A/2, chân vòm cao HS)
     const A = 1.7 * PHI ** 2, Rg = A / 2, HS = 1.7 * PHI ** 3 - Rg, fx = GATE3[0] - (Rg / PHI ** 2 + Rg / 2 + 0.42), gy = hgt(GATE3[0] - 4, GATE3[1]);

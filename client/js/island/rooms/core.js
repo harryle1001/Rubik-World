@@ -58,6 +58,8 @@ export function panel(g, w, h, { bg = '#5a1f14', fg = '#f6d27a', border = '#d9a6
   if (sub) { g.font = `${Math.round(h * 0.11)}px system-ui`; g.globalAlpha = 0.85; g.fillText(sub, w / 2, h * 0.84, w * 0.9); g.globalAlpha = 1; }
 }
 
+let HALO = null;
+function haloTex() { if (HALO) return HALO; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, '#fff3c8ff'); gr.addColorStop(0.35, '#ffd98a66'); gr.addColorStop(1, '#ffd98a00'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); HALO = new THREE.CanvasTexture(c); HALO.userData.shared = true; return HALO; }
 export function createRooms(ctx) {
   const { scene } = ctx; ctx.boxes = ctx.boxes || []; ctx.decks = ctx.decks || [];
   const U = { uP: { value: new THREE.Vector3(0, -999, 0) }, uC: { value: new THREE.Vector3() } };
@@ -67,7 +69,7 @@ export function createRooms(ctx) {
 
   function* makeGen(R) {   // dựng theo từng bước (yield) → ctx.slice chia qua nhiều khung khi dựng sẵn
     const O = R.O, g = new THREE.Group(); g.name = 'room-' + R.id; g.position.set(O[0], O[1], O[2]); g.visible = false; scene.add(g);
-    const B = new Batch(), WB = new Batch(), A = makeAtlas(R.atlas || 1024), kits = {}, boxes = [], decks = [], hots = [], ticks = [], dyn = [];
+    const B = new Batch(), WB = new Batch(), A = makeAtlas(R.atlas || 1024), kits = {}, boxes = [], decks = [], hots = [], ticks = [], dyn = [], lights = [], halos = [];
     const wx = x => O[0] + x, wz = z => O[2] + z;
     const box = (x0, z0, x1, z1, top) => { const b = { x0: wx(Math.min(x0, x1)), x1: wx(Math.max(x0, x1)), z0: wz(Math.min(z0, z1)), z1: wz(Math.max(z0, z1)), top: O[1] + top, room: R.id }; boxes.push(b); ctx.boxes.push(b); return b; };
     const deck = (x0, z0, x1, z1, y) => { const d = { x0: wx(Math.min(x0, x1)), x1: wx(Math.max(x0, x1)), z0: wz(Math.min(z0, z1)), z1: wz(Math.max(z0, z1)), y: O[1] + y, room: R.id }; decks.push(d); ctx.decks.push(d); return d; };
@@ -109,6 +111,9 @@ export function createRooms(ctx) {
       text(w, h, draw, mw, mh, x, y, z, ry = 0, rx = 0) { if (!GREY) A.add(w, h, draw, mw, mh, x, y, z, ry, rx); },
       hot(x, z, label, fn, { r = 2.2, y = 0, pri = 8 } = {}) { hots.push({ x, z, y, r, label, fn, pri }); },
       tick(fn) { ticks.push(fn); },
+      // ánh sáng ấm: đèn thật (≤ 4/phòng, không đổ bóng) + quầng sáng phát quanh đèn lồng/nến (1 Points chung)
+      light(x, y, z, col = '#ffd59a', I = 1.1, dist = 12) { if (lights.length < 4) lights.push([x, y, z, col, I, dist]); },
+      halo(x, y, z) { halos.push(x, y, z); },
       add(o, { occ = true } = {}) { o.userData.noCamOcc = occ; g.add(o); dyn.push(o); return o; },
       world: (x, y, z) => [wx(x), O[1] + y, wz(z)],
       // người trong phòng: đứng/ngồi tại (x, z), quay mặt ry; lại gần quay nhìn người chơi; E → nói lần lượt các câu trong lines
@@ -134,6 +139,11 @@ export function createRooms(ctx) {
     out(new THREE.Mesh(WB.build(), wallMat), true, true).name = 'room-walls'; yield;
     out(new THREE.Mesh(B.build(), vmat), true, true).name = 'room-body'; yield;
     out(A.mesh(), false, true); yield;
+    if (!lights.length && !GREY) lights.push([R.W / 2, Math.min(R.H - 1, 4.2), R.D / 2, '#ffe2b8', 0.9, Math.max(R.W, R.D) * 0.9]);   // mặc định: 1 đèn ấm giữa phòng
+    for (const [x, y, z, col, I, dist] of lights) { const L = new THREE.PointLight(col, I * 0.6, dist, 1.6); L.position.set(x, y, z); g.add(L); }
+    if (halos.length) { const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(halos), 3));
+      const pm = new THREE.PointsMaterial({ map: haloTex(), size: 1.2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0.6 }), pts = new THREE.Points(pg, pm);
+      pts.name = 'room-halo'; pts.userData.noCollide = pts.userData.noCamOcc = true; g.add(pts); ticks.push(() => { const S = ctx.sky && ctx.sky.state; pm.opacity = 0.35 + 0.5 * ((S && S.night) || 0); }); }
     const ready = Promise.all(Object.entries(kits).map(([n, l]) => placeKit(g, n, l, { shadow: false }).then(ms => ms.forEach(m => { m.userData.noCamOcc = true; m.receiveShadow = true; })))).catch(e => console.warn('rooms kit', e));
     return { g, boxes, decks, hots, ticks, ready, dyn };
   }

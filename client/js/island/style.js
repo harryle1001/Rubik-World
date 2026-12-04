@@ -9,7 +9,7 @@ gradientMap.userData.shared = true;   // dùng chung mọi vật liệu toon: d�
 gradientMap.minFilter = gradientMap.magFilter = THREE.NearestFilter; gradientMap.needsUpdate = true;
 
 // ===== PHONG CÁCH VẼ TAY (kiểu Zelda/Genshin) — áp cho MỌI MeshToonMaterial một lần, không tốn draw call =====
-// 1) vân cọ vẽ tay theo toạ độ thế giới (mảng màu lớn + nét cọ nhỏ) → hết cảm giác "nhựa phẳng"
+// 1) vân cọ vẽ tay theo toạ độ thế giới (mảng màu lớn + nét cọ nhỏ) → hết cảm giác "nhựa phẳng"; vân nhỏ mờ dần theo cỡ điểm ảnh (chống moiré)
 // 2) bóng ngả tím, sáng ngả vàng ấm (như tranh màu nước)  3) viền sáng mép (rim) mềm
 if (!THREE.ShaderLib.toon.__painted) {
   const L = THREE.ShaderLib.toon;
@@ -31,7 +31,11 @@ float pN(highp vec3 x){ x = mod(x, 289.0); vec3 i = floor(x), f = fract(x); f = 
              mix(mix(pH(i + vec3(0,0,1)), pH(i + vec3(1,0,1)), f.x), mix(pH(i + vec3(0,1,1)), pH(i + vec3(1,1,1)), f.x), f.y), f.z); }
 void main() {`)
     .replace('#include <color_fragment>', `#include <color_fragment>
-  { float big = pN(vPaintW * 0.21), mid = pN(vPaintW * 0.9 + 7.3), fine = pN(vPaintW * vec3(3.4, 6.8, 3.4));
+  { // CHỐNG RẰN (moiré): vân càng nhỏ càng tắt sớm theo cỡ 1 điểm ảnh trên mặt vật (fwidth, m/điểm ảnh) — vân cọ 15 cm cần ≥ 3 điểm ảnh,
+    // xa/xiên hơn thì về giá trị trung bình (không đổi độ sáng chung), không còn sọc ngang nhấp nháy trên tường/mái/sân ở xa
+    vec3 fwP = fwidth(vPaintW); float pxW = max(max(fwP.x, fwP.y), fwP.z);
+    float kF = smoothstep(0.018, 0.05, pxW), kM = smoothstep(0.13, 0.38, pxW);
+    float big = pN(vPaintW * 0.21), mid = kM < 0.99 ? mix(pN(vPaintW * 0.9 + 7.3), 0.5, kM) : 0.5, fine = kF < 0.99 ? mix(pN(vPaintW * vec3(3.4, 6.8, 3.4)), 0.5, kF) : 0.5;
     diffuseColor.rgb *= 0.8 + 0.24 * big + 0.1 * mid + 0.08 * fine;                       // mảng màu + nét cọ
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.04, 1.0, 0.95), big * 0.5);
     // giữ cỏ/lá trong bảng màu: xanh lá quá gắt → hạ bão hoà, mảng lớn ngả vàng ấm / lam mát (không phẳng một màu)
