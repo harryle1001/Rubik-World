@@ -244,7 +244,8 @@ export function createTerrain(scene) {
       else for (let b = 0; b < P.NB; b++) { const yb = (P.y0 + (b + 0.5) / P.NB * h) * sc; if (yb > 0.3 - h * sc / P.NB && yb < 1.4) r = Math.max(r, P.pr[b] * sc); }
       r = Math.min(r * (sc > 3 ? 1 : 0.92), def.type === 'rock' || /log/.test(kind) ? 2.6 : sc > 3 ? 9 : 1.2);   // cây khổng lồ (×27, cao 33 m): gốc rộng tới ~4 m if (r < 0.08) continue;
       let c = null; for (let dx = -1; dx <= 1 && !c; dx++) for (let dz = -1; dz <= 1 && !c; dz++) c = colAt.get(colKey(x + dx * 0.5, z + dz * 0.5)) || null;
-      if (c && Math.hypot(c.x - x, c.z - z) < 0.5) { if (c.r < r) c.r = r; } else { const n = { x, z, r }; colliders.push(n); colAt.set(colKey(x, z), n); colN = colliders.length; }
+      // vòng va chạm đặt tay (dst: Rừng Thiên Định) giữ nguyên — đo cành sà thấp của cây ×28 ra r 6,4 m bít lối mòn tới cầu khỉ
+      if (c && Math.hypot(c.x - x, c.z - z) < 0.5) { if (c.r < r && !c.dst) c.r = r; } else { const n = { x, z, r }; colliders.push(n); colAt.set(colKey(x, z), n); colN = colliders.length; }
     }
   }
   function kitSet(kind, items = []) {

@@ -132,8 +132,8 @@ function innerGeo() {
     wedge(b, rd - 0.06, rd, g0, g1, f + 0.98, f + 1.05, WOOD_D, 21, false); wedge(b, rd - 0.05, rd - 0.01, g0, g1, f + 0.5, f + 0.54, WOOD_D, 21, false);
     for (let q = 0; q <= 13; q++) cylAt(b, g0 + (g1 - g0) * q / 13, rd - 0.03, f, 0.03, 1.0, IRON, 4);
   });
-  for (const k of [1, 2, 3]) for (const s of [-1, 1]) for (const z of [-1, 1]) {                          // dầm kéo dài tới tường (dưới gầm sàn)
-    const f = FLOORS[k], rd = rIn(f) - T.SW, zz = z * rd * 0.42, xe = Math.sqrt(Math.max(0, rIn(f) ** 2 - zz * zz)); b.box(s > 0 ? rd * 0.85 : -xe, s > 0 ? xe : -rd * 0.85, f - 0.42, f - 0.24, zz - 0.09, zz + 0.09, WOOD_D);
+  for (const k of [1, 2, 3]) for (const s of [-1, 1]) for (const z of [-1, 1]) {                          // dầm kéo dài tới tường (dưới gầm sàn); trừ dầm +x −z: cầu thang đi ngay dưới sàn, dầm dài tới tường nằm trên mặt bậc 31–32 → kẹt
+    const f = FLOORS[k], rd = rIn(f) - T.SW, zz = z * rd * 0.42, xe = s > 0 && z < 0 ? rd : Math.sqrt(Math.max(0, rIn(f) ** 2 - zz * zz)); b.box(s > 0 ? rd * 0.85 : -xe, s > 0 ? xe : -rd * 0.85, f - 0.42, f - 0.24, zz - 0.09, zz + 0.09, WOOD_D);
   }
   // buồng đèn: sàn (hở ô cầu thang), lan can ô cầu thang, bệ thấu kính, trục truyền từ phòng máy
   const ri = T.R1 - T.WALL, aEnd = T.A0 + T.STEPS * T.DTH;
@@ -323,7 +323,7 @@ export function buildLighthouse(ctx, chart) {
   kit('boat_row', [[30, hY(30, 6.5) + 0.1, 6.5, 1.5, 0.5]]);                                             // thuyền con kéo lên bãi cát cạnh bến
   kit('boat_row_small', [[PIER.e1 - 5, -0.12, PIER.hw + 1.5, 1.4, 0.06]]);                               // thuyền con buộc ở bến
   kit('barrels', [[PIER.e0 + 2.2, PIER.y, -0.9, 2.6, 0.4], [8.6, Y0, -6.6, 2.6, 2.1]], false);
-  kit('crate', [[PIER.e0 + 4.6, PIER.y, 0.85, 1.25, 0.3], [PIER.e1 - 3.4, PIER.y, -0.8, 1.25, 1.2]], false);
+  kit('crate', [[PIER.e0 + 4.6, PIER.y, 1.05, 0.9, 0.3], [PIER.e1 - 3.4, PIER.y, -1.05, 0.9, 1.2]], false);   // sát mép bến (trước n ±0,8 cỡ 1,25: lối đi bến không lan can còn ~1,4 m → né thùng rơi xuống đá)
   kit('prop_buoy', [[52, -0.45, 9, 1.3, 0], [52, -0.45, -9, 1.3, 1]], false);                            // 2 phao tiêu đánh dấu luồng vào bến
   kit('prop_lantern', [[PIER.e1 - 0.4, PIER.y, -PIER.hw + 0.25, 1.35, 0], [S_TOP[0], Y0, S_TOP[1], 1.35, 0], [S_TOP[0], Y0, -S_TOP[1], 1.35, 0], [PIER.e0 + 0.6, PIER.y, PIER.hw - 0.25, 1.35, 0]], false);
   kit('prop_crate_carrots', [[GARDEN.e + 3.6, Y0, GARDEN.n + 1.2, 0.42, 0.3]], false);

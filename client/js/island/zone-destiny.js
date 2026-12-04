@@ -62,9 +62,12 @@ export function createDestiny(ctx) {
   // =====================================================================================
   // ----- A1. 21 đá bước qua lạch (Fibonacci; trước 13 viên cách 1,62 m → khe nước giữa 2 viên, đi bộ hụt chân) -----
   { const [a, b] = P.STONES, n = 21;
-    for (let i = 0; i < n; i++) { const t = i / (n - 1), x = a[0] + (b[0] - a[0]) * t + (i % 2 ? 0.16 : -0.16), z = a[1] + (b[1] - a[1]) * t, r = 0.86 * [1, 0.9, 1.1][i % 3], y = 0.34 + Math.max(0, i - (n - 6)) * (P.RAMP.y0 - 0.34) / 6;   // 5 viên cuối cao dần tới chân khe dốc (trước: bậc 0,56 m từ đá lên khe → bị chặn như vách dốc, trượt xuống lạch)
+    for (let i = 0; i < n; i++) { const t = i / (n - 1), x = a[0] + (b[0] - a[0]) * t + (i % 2 ? 0.16 : -0.16), z = a[1] + (b[1] - a[1]) * t, r = 1.0 * [1, 0.92, 1.08][i % 3], y = 0.34;
       stones.push([x, y - 0.9, z, r, 0.9, i * 1.3, i % 5 === 2 ? '#86a868' : '#aaa393']);
-      ctx.decks.push({ x0: x - 0.82, x1: x + 0.82, z0: z - 0.82, z1: z + 0.82, y }); } }
+      ctx.decks.push({ x0: x - 0.95, x1: x + 0.95, z0: z - 0.95, z1: z + 0.95, y }); }   // mặt đá 1,9 m, 21 viên cách 0,97 m (trước 13 viên 1,64 m: lối chéo hở góc, lệch 0,7 m là rơi lạch)
+    // bậc đá chân khe dốc: đá cuối (0,34 m) → chân dốc 0,9 m dốc 1,3 (> 48°) bị luật dốc chặn → kẹt/rơi lạch. Phiến phẳng 0,9 m nối 2 bên.
+    const lx = P.RAMP.x, lz = P.RAMP.z0 + 0.35; stones.push([lx, 0, lz, 1.05, 0.9, 0, '#a8a192']);   // hình đá nằm trọn trong mặt đỡ (lòi ra ngoài → lưới va chạm coi là vách 0,56 m)
+    ctx.decks.push({ x0: lx - 1.6, x1: lx + 1.6, z0: lz - 1.2, z1: lz + 1.2, y: 0.9 }); }
   // ----- A2. cửa khe: 2 phiến đá + đá gác ngang + rèm dây leo + chuông gió -----
   const vines = [];   // [x, y đỉnh, z, dài, xoay]
   { const mx = P.RAMP.x, mz = P.RAMP.z0 + 0.3;
@@ -87,7 +90,7 @@ export function createDestiny(ctx) {
   { const seen = [], put = (x, z) => { for (const q of seen) if ((q[0] - x) ** 2 + (q[1] - z) ** 2 < 1.6) return; seen.push([x, z]); };
     for (const [x0, z0, x1, z1] of P.WALLS) { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 2.1)); for (let i = 0; i <= n; i++) put(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n); }
     const TINT = ['#3f8a45', '#4f9a4a', '#357a4c', '#5a9f4c', '#2f7a52'], edge = (x, z) => P.platDist(x, z) > -2.4;
-    seen.forEach(([x, z], i) => { col(x, z, 1.3);
+    seen.forEach(([x, z], i) => { col(x, z, 1.05);   // bụi cách nhau 2,1 m → r 1,05 vẫn kín tường; cửa giữa 2 bụi rộng ~1,9 m (r 1,3 chỉ còn 1,4 m — trẻ dùng joystick kẹt)
       thick.push([x + (rnd() - 0.5) * 0.5, H(x, z) - 0.25, z + (rnd() - 0.5) * 0.5, 1.05 + rnd() * 0.4, rnd() * 6.28, TINT[i % 5]]);
       if (edge(x, z) && i % 3 === 0 && polyD(P.TRAIL, x, z) > 8.5) N(['round', 'fat', 'oak'][i % 3], x + (rnd() - 0.5), z + (rnd() - 0.5), 9 + rnd() * 4, TINT[(i + 2) % 5]);   // cây chỉ ở viền ngoài, xa lối đi ≥ 8,5 m (không che camera; cây ×9–13 có cành sà thấp → va chạm tới ~6,4 m, trước 5,5 m chắn lối)
       else if (i % 4 === 1) N('fern', x + (rnd() - 0.5) * 1.6, z + (rnd() - 0.5) * 1.6, 1.2 + rnd() * 0.5);
@@ -124,17 +127,17 @@ export function createDestiny(ctx) {
   const STUMP = [-116.5, -293.2];
   { const [x, z] = STUMP, y = H(x, z); B.cyl(0.95, 1.15, 0.7, x, y - 0.1, z, '#7a5a3c', 9); for (let k = 0; k < 4; k++) G.cyl(0.9 - k * 0.2, 0.9 - k * 0.2, 0.012, x, y + 0.6 + k * 0.006, z, k % 2 ? '#c9a77a' : '#b08a5c', 13); col(x, z, 1.1); N('mushrooms', x + 1.3, z + 0.4, 1.2); N('log', -112, -300.5, 2.4, undefined); col(-112, -300.5, 0.9); }
 
-  // ----- A9. cầu khỉ: 2 thân tre để đi + tay vịn, chân chống chữ X cắm xuống vực (đầu tây cao hơn 0,25 m: khớp nền cửa hang 8,2 m) -----
-  { const [[ax, az], [bx]] = P.BRIDGE, L = ax - bx, n = 21, sag = 0.45, yA = P.PLAT.y, Y = t => yA + 0.25 * t - sag * Math.sin(Math.PI * t), bam = '#b7a14f', bamD = '#8f7d3a';
+  // ----- A9. cầu khỉ: 2 thân tre để đi + tay vịn, chân chống chữ X cắm xuống vực -----
+  { const [[ax, az], [bx]] = P.BRIDGE, L = ax - bx, n = 21, sag = 0.45, yA = P.PLAT.y, Y = t => yA + 0.22 * t - sag * Math.sin(Math.PI * t),   /* đầu tây dâng 0,22 m khớp mép nền hang (trước: gờ 0,3 m chặn ở cuối cầu) */ bam = '#b7a14f', bamD = '#8f7d3a';
     for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, x = ax - L * (t0 + t1) / 2, y = (Y(t0) + Y(t1)) / 2, len = L / n + 0.03, pitch = Math.atan2(Y(t0) - Y(t1), L / n);
-      for (const s of [-0.13, 0.13]) B.cyl(0.11, 0.11, len, x, y - 0.12 - len / 2, az + s, i % 2 ? bam : bamD, 6, 0, 0, Math.PI / 2 + pitch);
-      B.cyl(0.05, 0.05, len, x, y + 0.98 - len / 2, az - 0.7, bamD, 5, 0, 0, Math.PI / 2 + pitch);       // tay vịn tre (bờ bắc)
-      B.cyl(0.03, 0.03, len, x, y + 0.9 - len / 2, az + 0.7, '#7a6a4a', 4, 0, 0, Math.PI / 2 + pitch);   // dây thừng (bờ nam)
-      ctx.decks.push({ x0: x - len / 2 - 0.05, x1: x + len / 2 + 0.05, z0: az - 0.55, z1: az + 0.55, y: y + 0.02 });   // mặt đi ±0,55 (lối 1,1 m — trước ±0,42 + cột ±0,62: hở 0,07 m mỗi bên, kẹt)
-      if (i % 3 === 0) for (const s of [-0.7, 0.7]) B.cyl(0.04, 0.04, 1.1, x, y - 0.1, az + s, bamD, 5);   // tay vịn/dây/cột ±0,7 (ngoài lối 1,1 m)
-      for (const s of [-0.75, 0.75]) col(x, az + s, 0.2); }
-    for (const t of [0.24, 0.5, 0.76]) { const x = ax - L * t, y = Y(t); for (const s of [-1, 1]) B.cyl(0.09, 0.11, 13.5, x, y - 13.4, az + s * 2.1, bam, 6, 0, -s * 0.31, 0); }   // chân chống chéo: đỉnh dưới mặt cầu 0,2 m (trước chụm ở giữa lối, nhô 0,78 m → chặn)
-    for (const x of [ax + 0.3, bx - 0.3]) for (const s of [-0.9, 0.9]) { B.cyl(0.1, 0.12, 1.7, x, yA - 0.2, az + s, bamD, 6); col(x, az + s, 0.28); }
+      for (const s of [-0.39, -0.13, 0.13, 0.39]) B.cyl(0.11, 0.11, len, x, y - 0.12 - len / 2, az + s, i % 2 ? bam : bamD, 6, 0, 0, Math.PI / 2 + pitch);
+      B.cyl(0.05, 0.05, len, x, y + 0.98 - len / 2, az - 0.8, bamD, 5, 0, 0, Math.PI / 2 + pitch);       // tay vịn tre (bờ bắc) — cầu rộng cho trẻ dùng joystick (trước ±0,55 m: lệch 0,12 m là vướng)
+      B.cyl(0.03, 0.03, len, x, y + 0.9 - len / 2, az + 0.8, '#7a6a4a', 4, 0, 0, Math.PI / 2 + pitch);   // dây thừng (bờ nam)
+      ctx.decks.push({ x0: x - len / 2 - 0.05, x1: x + len / 2 + 0.05, z0: az - 0.62, z1: az + 0.62, y: y + 0.02 });
+      if (i % 3 === 0) for (const s of [-0.8, 0.8]) B.cyl(0.04, 0.04, 1.1, x, y - 0.1, az + s, bamD, 5);
+      for (const s of [-0.88, 0.88]) col(x, az + s, 0.18); }
+    for (const t of [0.24, 0.5, 0.76]) { const x = ax - L * t, y = Y(t); for (const s of [-1, 1]) B.cyl(0.09, 0.11, 13.5, x, y - 13.5, az + s * 2.1, bam, 6, 0, -s * 0.31, 0); }   // chân chống chéo: đỉnh gặp nhau ngay dưới sàn (trước y − 12,4: đâm lên giữa lối đi 0,8 m → chặn, kẹt giữa cầu)
+    for (const x of [ax + 0.3, bx - 0.3]) for (const s of [-1.0, 1.0]) { B.cyl(0.1, 0.12, 1.7, x, yA - 0.2, az + s, bamD, 6); col(x, az + s, 0.28); }
     budget.bridge = n; }
 
   // ----- A10. hang đom đóm: ống đá xù xì nằm trong khe vách, đá tảng lấp phía trên -----
@@ -309,7 +312,7 @@ export function createDestiny(ctx) {
   { const b = new Batch('thick'); b.ball(1.25, 0, 1.0, 0, '#4f8f4a', 1, 0.86, 1); b.ball(0.92, 0.85, 0.72, 0.3, '#427f42', 1, 0.85, 1); b.ball(0.88, -0.72, 0.78, -0.42, '#5a9a52', 1, 0.85, 1);
     const im = new THREE.InstancedMesh(mergeGeometries(b.geos), toon('#ffffff', { vertexColors: true }), thick.length);
     thick.forEach(([x, y, z, s, ry, tc], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.set(s, s * (0.52 + (i % 3) * 0.07), s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.set(tc).lerp(c.clone().set('#ffffff'), 0.6)); });
-    im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere(); im.name = 'dest-thicket'; root.add(im); }
+    im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere(); im.name = 'dest-thicket'; im.userData.noCollide = true; root.add(im); }   // chặn bằng vòng va chạm col() r 1,05 (kín tường); lưới collide quét tán bụi ~2 m → bít cửa ngã ba
   { const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 0.9, 1, 7).translate(0, 0.5, 0), toon('#ffffff'), stones.length);
     stones.forEach(([x, y, z, r, h, ry, sc], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.set(r, h, r * 0.86); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.set(sc)); });
     im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere(); im.name = 'dest-stones'; root.add(im); budget.stones = stones.length; }
@@ -431,9 +434,9 @@ export function createDestiny(ctx) {
   function firstFrame() {
     let n = 0;
     for (const kind of Object.keys(NATURE)) { const set = terrain.nature.add(kind, []); if (!set || !set.items) continue; const before = set.items.length;
-      const keep = set.items.filter(q => { const x = q.m.elements[12], z = q.m.elements[14]; return !P.destinyAt(x, z, 2); });
+      const keep = set.items.filter(q => { const x = q.m.elements[12], z = q.m.elements[14]; return !P.destinyAt(x, z, 2) && polyD(P.GUIDE, x, z) > 2.4; });   // + lối đom đóm (bia khắc → bãi cụ Rùa) không bị cây/đá chắn
       if (keep.length !== before) { set.items.length = 0; set.items.push(...keep); n += before - keep.length; set.relayout && set.relayout(set.last); } }
-    for (let i = ctx.colliders.length - 1; i >= 0; i--) { const q = ctx.colliders[i]; if (!q.dst && P.destinyAt(q.x, q.z, 1)) { ctx.colliders.splice(i, 1); n++; } }
+    for (let i = ctx.colliders.length - 1; i >= 0; i--) { const q = ctx.colliders[i]; if (!q.dst && (P.destinyAt(q.x, q.z, 1) || polyD(P.GUIDE, q.x, q.z) < 2.4)) { ctx.colliders.splice(i, 1); n++; } }
     for (const k of Object.keys(nat)) terrain.nature.add(k, nat[k]);
     console.info('[destiny] dọn', n, 'vật tự nhiên · lối mòn', Math.round(P.TRAIL_LEN), 'm ·', budget);
   }
