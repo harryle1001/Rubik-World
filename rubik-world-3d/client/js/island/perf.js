@@ -19,6 +19,7 @@ import { CFG } from './config.js';
 import { instancedTwin } from './style.js';
 import { canSplit, split, check as splitCheck } from './split.js';
 import { shrinkCanvas } from './gltf-tex.js';
+import { updateGlass } from './standard.js';
 
 const HIGH = 21, FOG_HIGH = 1 / Math.sqrt(PHI);   // độ cao coi là "trên cao" (m) · hệ số sương khi bay cao (điện thoại)
 const FAR_K = 89, FAR_MIN = 34, OUTLINE_D = CFG.isMobile ? 21 : 34, SMALL_R = 1.6;   // ngưỡng Fibonacci; SMALL_R ≈ φ m · điện thoại: viền ẩn từ 21 m (màn 390 px: viền ở 21–34 m < 1 điểm ảnh, mỗi viền 1 lần vẽ)
@@ -172,7 +173,7 @@ export function createPerf(ctx) {
     S.position.copy(T).addScaledVector(_lz, dist);
   }
   function update(dt) {
-    snapShadow();
+    snapShadow(); if (ctx.sky) updateGlass(ctx.sky.state.night);   // kính cửa sổ chung ngày → đêm (standard.js)
     thaw();
     if ((tScan += dt) > 3) { tScan = 0; scan(); }
     const t0 = performance.now(), budget = first ? 1e9 : 1.5; if (pending.length) first = false;   // lần quét đầu (đang vào game): đăng ký hết ngay
