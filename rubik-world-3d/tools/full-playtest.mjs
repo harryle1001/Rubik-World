@@ -202,7 +202,7 @@ const installWatch = () => ev(() => {
     if (last && pt.tp === lastTp) { const d = Math.hypot(q.x - last[0], q.z - last[1]); if (d > 8 && free) { pt.cnt.jump++; pt.last.jump = [last.map(v => +v.toFixed(1)), [q.x, q.z].map(v => +v.toFixed(1))]; } }
     if (free) {
       const h = c.terrain.heightAt(q.x, q.z), g = c.groundExtra ? c.groundExtra(q.x, q.z, q.y) : -99;
-      if (Math.max(h, g) < W - 1.2 && q.y < W + 0.2 && !(c.sea && c.sea.aboard)) { pt.cnt.water++; pt.last.water = [q.x, q.y, q.z].map(v => +v.toFixed(1)); }
+      if (Math.max(h, g) < W - 1.2 && q.y < W + 0.2 && !(c.sea && c.sea.pilot && c.sea.pilot.aboard) && !(c.traverse && c.traverse.onDeck)) {   /* đang đi phà/đứng trên boong (deck.js): sea.aboard không tồn tại → dùng pilot.aboard */ pt.cnt.water++; pt.last.water = [q.x, q.y, q.z].map(v => +v.toFixed(1)); }
       // đứng TRONG vật: ô va chạm chặn ngay tâm người suốt > 0,5 s (không tính lúc vừa dịch chuyển)
       if (c.collide && c.collide.blocked(q.x, q.z, q.y + 0.05)) { if (++insideRun === 30) { pt.cnt.inside++; pt.last.inside = [q.x, q.y, q.z].map(v => +v.toFixed(1)); } } else insideRun = 0;
     } else insideRun = 0;
