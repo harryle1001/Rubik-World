@@ -27,6 +27,7 @@ export function bakeKeys(root) {
 
 const done = new WeakSet();
 export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
+  if (typeof location !== 'undefined' && /[?&]nobake\b/.test(location.search)) return { zone, applied: 0, skipped: 0, off: true };   // ?nobake: chụp so sánh trước/sau
   let meta, bin;
   try {
     const [rj, rb] = await Promise.all([fetch(`/assets/baked/${zone}.json`), fetch(`/assets/baked/${zone}.bin`)]);
