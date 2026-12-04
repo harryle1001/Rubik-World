@@ -94,7 +94,12 @@ export function initTrailer(ctx) {
   const setHeroAnim = (name, fade = 0.25) => {
     const h = P.hero; if (!h || !h.anim) return;
     const k = h.set[name] || (name === 'floor' && h.set.sit) || h.set.idle;
-    if (T._anim !== k || T._hero !== h) { const same = T._hero === h; T._anim = k; T._hero = h; h.anim.play(k, same ? fade : 0); }
+    const act = h.anim.actions[k];
+    if (T._anim !== k || T._hero !== h || h.anim.current !== act) {
+      const same = T._hero === h; T._anim = k; T._hero = h;
+      const a = h.anim.play(k, same ? fade : 0, false);
+      if (a) { a.setLoop(THREE.LoopRepeat, Infinity); a.clampWhenFinished = false; }
+    }
   };
   const setEyes = w => {
     const E = P.hero && P.hero.vrm && P.hero.vrm.expressionManager;
@@ -179,43 +184,73 @@ export function initTrailer(ctx) {
       cap.style.opacity = capOp;
       cap.style.bottom = V ? '210px' : '84px';
 
-      // ---------- 1. 0–3 s: Mở màn bầu trời bình minh + tiêu đề ----------
+      // ---------- 1. 0–3 s: Mở màn bầu trời sáng đẹp + tiêu đề ----------
       if (t < 3.0) {
         if (curScene !== 'sky') {
           curScene = 'sky'; ctx.freeCam = true; P.frozen = true;
-          P.teleport(BX, BZ, yG); setHour(7.6);
+          P.teleport(BX, BZ, yG); setHour(9.4);
         }
         const k = smooth(t / 3.0);
-        setCam([BX - 12, lerp(30, 19, k), BZ + 26], [PLAZA_C[0] + 35, lerp(34, 15, k), PLAZA_C[1] - 12], V ? 62 : 52);
+        setCam([BX - 10, lerp(28, 17, k), BZ + 24], [PLAZA_C[0] + 18, lerp(24, 11, k), PLAZA_C[1] - 4], V ? 60 : 50);
       }
 
-      // ---------- 2. 3–8 s: Thiền dưới cây bồ đề → mở mắt → đứng dậy ----------
+      // ---------- 2. 3–8 s: Thiền dưới gốc cây bồ đề → mở mắt → đứng dậy ----------
       else if (t < 8.0) {
         if (curScene !== 'bodhi') {
           curScene = 'bodhi'; ctx.freeCam = true; P.frozen = true;
           P.teleport(BX, BZ, yG); P.pos.set(BX, yG, BZ);
-          P.setRot && P.setRot(Math.PI / 2); P.root.rotation.set(0, Math.PI / 2, 0);
-          setHour(8.4); this._anim = null;
-          if (P.hero && P.hero.anim && P.hero.anim.mixer) P.hero.anim.mixer.stopAllAction();
+          if (P.animState) P.animState.oneShot = null;
+          if (ctx.emotes && ctx.emotes.current && ctx.emotes.stop) ctx.emotes.stop(true);
+          let ry = Math.PI / 2;
+          const h = P.hero, H = h && h.vrm && h.vrm.humanoid;
+          if (H) {
+            P.root.rotation.set(0, ry, 0); P.root.updateMatrixWorld(true);
+            const aL = H.getRawBoneNode('leftUpperArm'), aR = H.getRawBoneNode('rightUpperArm');
+            if (aL && aR) {
+              const va = new THREE.Vector3(), vb = new THREE.Vector3();
+              aL.getWorldPosition(va); aR.getWorldPosition(vb);
+              va.sub(vb).cross(new THREE.Vector3(0, 1, 0));
+              if (va.x < 0) ry += Math.PI;
+            }
+          }
+          P.setRot && P.setRot(ry); P.root.rotation.set(0, ry, 0);
+          setHour(8.9); this._anim = null;
+          if (h && h.anim && h.anim.mixer) h.anim.mixer.stopAllAction();
         }
         const h = P.hero;
-        if (t < 5.6) {
+        if (P.animState) P.animState.oneShot = null;
+        if (t < 5.7) {
           setHeroAnim('floor', 0); setEyes(1);
-          P.root.position.set(BX, BY - 0.14, BZ);
+          P.root.position.set(BX, BY, BZ);
           if (h && h.anim) h.anim.update(dt);
-          const k = smooth((t - 3.0) / 2.6);
-          if (V) setCam([BX - lerp(2.2, 3.0, k), yG + lerp(1.9, 2.2, k), BZ + lerp(4.2, 4.6, k)], [BX + 1.4, yG + 1.15, BZ - 0.15], 60);
-          else setCam([BX - lerp(2.0, 2.8, k), yG + lerp(2.1, 2.3, k), BZ + lerp(3.4, 3.8, k)], [BX + 4.5, yG + 1.9, BZ - 0.15], 50);
+          const k = smooth((t - 3.0) / 2.7);
+          if (V) {
+            setCam(
+              [BX + lerp(3.0, 2.0, k), BY + lerp(2.1, 2.5, k), BZ + lerp(7.0, 6.2, k)],
+              [BODHI.x + 1.5, BY + lerp(2.6, 2.8, k), BODHI.z],
+              62
+            );
+          } else {
+            setCam(
+              [BX + lerp(3.2, 1.4, k), BY + lerp(2.0, 2.35, k), BZ + lerp(6.4, 5.8, k)],
+              [BODHI.x + lerp(1.3, 1.8, k), BY + lerp(2.3, 2.55, k), BODHI.z],
+              54
+            );
+          }
         } else {
-          const rise = smooth((t - 5.6) / 1.1);
-          setEyes(1 - clamp((t - 5.5) / 0.424));
+          const rise = smooth((t - 5.7) / 1.0);
+          setEyes(1 - clamp((t - 5.6) / 0.424));
           setHeroAnim('idle', 0.424);
-          P.root.position.set(BX + rise * 0.8, lerp(BY - 0.14, yG, rise), BZ);
+          P.root.position.set(BX + rise * 0.6, lerp(BY, yG, rise), BZ);
           if (h && h.anim) h.anim.update(dt);
-          const k = smooth((t - 5.6) / 2.4);
-          const px = lerp(BX - 2.8, BX - 3.8, k), py = yG + lerp(2.2, 2.85, k), pz = BZ + lerp(3.8, 3.6, k);
-          const lx = lerp(BX + (V ? 0.9 : 4.5), PLAZA_C[0] + 12, k), ly = yG + lerp(1.6, 3.4, k), lz = BZ;
-          setCam([px, py, pz], [lx, ly, lz], V ? 60 : 50);
+          const k = smooth((t - 5.7) / 2.3);
+          const px = lerp(BX + (V ? 2.0 : 1.4), BX - (V ? 4.8 : 5.4), k);
+          const py = BY + lerp(2.5, 3.3, k);
+          const pz = BZ + lerp(V ? 6.2 : 5.8, V ? 5.6 : 5.2, k);
+          const lx = lerp(BODHI.x + 1.8, PLAZA_C[0] - 2, k);
+          const ly = BY + lerp(2.6, 3.6, k);
+          const lz = BZ;
+          setCam([px, py, pz], [lx, ly, lz], V ? 62 : 52);
         }
       }
 
@@ -263,7 +298,7 @@ export function initTrailer(ctx) {
         setCam([AX - lerp(24, 13, k), ay + lerp(11.5, 23.0, k), AZ + lerp(32, 26, k)], [AX + 6, ay + lerp(11.5, 15.5, k), AZ - 3], V ? 62 : 52);
       }
 
-      // ---------- 4c. 17–19 s: Ga Đảo Rubik mái kính ----------
+      // ---------- 4c. 17–19 s: Ga Đảo Rubik mái kính (góc thoáng phía sân ga + biển, rõ biển chữ & tháp đồng hồ) ----------
       else if (t < 19.0) {
         const sy = YA + PLAT_H;
         if (curScene !== 'station') {
@@ -272,9 +307,11 @@ export function initTrailer(ctx) {
         }
         const k = smooth((t - 17.0) / 2.0);
         const nx = stPt.tz, nz = -stPt.tx;
+        const latCam = lerp(9.5, 13.5, k), sCam = lerp(25.5, 17.5, k);
+        const latLook = -5.5, sLook = 4.0;
         setCam(
-          [stPt.x + nx * lerp(33, 28, k) + stPt.tx * lerp(-18, 8, k), sy + lerp(4.6, 6.4, k), stPt.z + nz * lerp(33, 28, k) + stPt.tz * lerp(-18, 8, k)],
-          [stPt.x + nx * 12 + stPt.tx * 2, sy + 3.2, stPt.z + nz * 12 + stPt.tz * 2],
+          [stPt.x - nx * latCam + stPt.tx * sCam, sy + lerp(4.8, 6.4, k), stPt.z - nz * latCam + stPt.tz * sCam],
+          [stPt.x - nx * latLook + stPt.tx * sLook, sy + 4.4, stPt.z - nz * latLook + stPt.tz * sLook],
           V ? 60 : 48
         );
       }
@@ -289,7 +326,7 @@ export function initTrailer(ctx) {
         setCam([seaC[0] - lerp(32, 16, k), lerp(11.5, 6.8, k), seaC[1] + lerp(32, 22, k)], [seaC[0] + 6, 2.0, seaC[1] - 4], V ? 58 : 50);
       }
 
-      // ---------- 5a. 21–23 s: Vào nhà ở ấm cúng (nội thất 3D) ----------
+      // ---------- 5a. 21–23 s: Vào nhà ở ấm cúng (nội thất 3D — camera sẵn bên trong, không dính tường ngoài) ----------
       else if (t < 23.0) {
         if (curScene !== 'home') {
           curScene = 'home'; setHour(10.5); ctx.freeCam = true; P.frozen = true;
@@ -301,17 +338,18 @@ export function initTrailer(ctx) {
           }
         }
         const o = this._homeO || [-360, -900], py = P.pos.y, h = P.hero;
-        P.root.position.set(o[0] - 0.8, py, o[1] - 3.6);
-        P.root.rotation.set(0, Math.PI, 0);
+        P.root.position.set(o[0] - 1.2, py, o[1] - 3.2);
+        P.root.rotation.set(0, Math.PI * 0.85, 0);
         setHeroAnim('idle', 0); if (h && h.anim) h.anim.update(dt);
         const k = smooth((t - 21.0) / 2.0);
-        setCam([o[0] + lerp(-3.2, 2.8, k), py + (V ? 4.2 : 3.2), o[1] + (V ? 4.5 : 3.5)], [o[0] + lerp(-1.2, 0.8, k), py + 1.35, o[1] - 4.8], V ? 60 : 50);
+        setCam([o[0] + lerp(2.4, 0.2, k), py + (V ? 2.5 : 2.35), o[1] - 0.65], [o[0] - 2.3, py + 1.2, o[1] - 5.4], V ? 62 : 52);
       }
 
       // ---------- 5b. 23–25 s: Cảnh chơi — Đạp xe quanh thị trấn ----------
       else if (t < 25.0) {
         if (curScene !== 'bike') {
           curScene = 'bike';
+          if (ctx.pockets && ctx.pockets.cur) ctx.pockets.exit();
           if (ctx.indoorExit) ctx.indoorExit();
           ctx.freeCam = false; P.frozen = false; setHour(10.5);
           const rx = -55, rz = Math.sqrt(RING_ROAD_R * RING_ROAD_R - rx * rx);
@@ -324,8 +362,8 @@ export function initTrailer(ctx) {
         const fx = -Math.sin(a), fz = Math.cos(a);
         P.input.x = fx; P.input.z = fz; P.input.run = true;
         const k = smooth((t - 23.0) / 2.0);
-        const dist = lerp(5.2, 6.2, k);
-        setCam([P.pos.x + fx * dist - P.pos.x / 92 * 2.2, P.pos.y + 1.85, P.pos.z + fz * dist - P.pos.z / 92 * 2.2], [P.pos.x, P.pos.y + 1.15, P.pos.z], V ? 56 : 48);
+        const dist = lerp(4.6, 5.4, k);
+        setCam([P.pos.x + fx * dist - P.pos.x / 92 * 2.8, P.pos.y + 1.95, P.pos.z + fz * dist - P.pos.z / 92 * 2.8], [P.pos.x, P.pos.y + 1.15, P.pos.z], V ? 56 : 48);
       }
 
       // ---------- 5c. 25–27 s: Mini game Bóng đá 3D ----------
