@@ -51,7 +51,7 @@ const dith = (x, y) => (BAYER[y & 3][x & 3] + .5)/16;
 // ---------- 4 kiểu kiến trúc (sty cũ của nhà NA → kiểu mới) ----------
 // roof: hoa văn mái · rp: dải màu mái [viền, tối, nền, sáng] · wall: chất liệu tường · wp: dải tường [viền, tối, nền, sáng] · door: dải cửa · cur: 2 cặp màu rèm [sáng, tối]
 const STY = {
-  ngoi: {sty:0,  roof:'scallop', rp:['e0', 'a0', 'a1', 'a2'], wall:'brick',  wp:['e0', 'a0', 'a1', 's1'], door:['e0', 'e1', 'e2', 'e3'], cur:[['p1', 'r1'], ['s3', 's1']]},
+  ngoi: {sty:0,  roof:'scallop', rp:['e0', 'e1', 'a0', 'a1'], wall:'brick',  wp:['e0', 'a0', 'a1', 's1'], door:['e0', 'e1', 'e2', 'e3'], cur:[['p1', 'r1'], ['s3', 's1']]},
   phang:{sty:4,  roof:'flat',    rp:['t0', 't1', 't2', 't3'], wall:'stucco', wp:['e0', 's1', 's2', 's3'], door:['w0', 'w1', 'w2', 'w3'], cur:[['v1', 'r0'], ['w3', 'w2']]},
   go:   {sty:8,  roof:'shingle', rp:['e0', 'e1', 'e2', 'e3'], wall:'plank',  wp:['e0', 'e1', 'e2', 'e3'], door:['r0', 'a0', 'r1', 'a1'], cur:[['r1', 'r0'], ['s2', 's1']]},
   do:   {sty:12, roof:'amduong', rp:['r0', 'a0', 'r1', 'a1'], wall:'cream',  wp:['e0', 's2', 's3', 'n3'], door:['e0', 'e1', 'e2', 'e3'], cur:[['r1', 'r0'], ['a2', 'a1']]}
@@ -168,6 +168,8 @@ function drawDoor(img, ox, oy, T, st, lit){
       else { const lx = gx % 4; k = lx === 0 ? D[1] : lx === 1 ? (dith(x, y) < .5 ? D[3] : D[2]) : D[2]; if(gy === tr) k = D[0]; } }
     P(x0 + x, y0 + y, k);
   }
+  // đèn tường cạnh cửa (concept B5/B6): giá mực, chao 3×4; ban đêm sáng vàng
+  const lx = x0 - 5, ly = y0 + 2; P(lx + 1, ly - 1, 'ink'); for(let j = 0; j < 4; j++) for(let i = 0; i < 3; i++) P(lx + i, ly + j, i === 1 && j > 0 && j < 3 ? (lit ? 's3' : 'e3') : (j === 0 || j === 3 ? 'ink' : (lit ? 'a2' : 'e2'))); P(lx + 3, ly + 1, 'ink'); P(lx + 4, ly + 1, 'ink');
   const ky = y0 + Math.round(dh*.6); P(x0 + dw - 4, ky, 'a2'); P(x0 + dw - 4, ky + 1, 'a0');
   for(let x = -2; x < dw + 2; x++){ P(x0 + x, T - 2, x === -2 || x === dw + 1 ? 't0' : 't3'); P(x0 + x, T - 1, 't0'); }   // bậc đá
 }

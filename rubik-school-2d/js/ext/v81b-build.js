@@ -31,7 +31,8 @@ function v81bHouse(g, sty, x, y, wT, rT, wlT, doors, s){
     cell('L', x, yy);
     for(let i = 1; i < wT - 1; i++){ const d = low && doors && doors.includes(i), on = v81bH(i + sty, r, wT) < .75, lit = n && on;
       cell(d ? (n ? 'doorN' : 'door') : ((i + r) % 2 ? 'winB' : 'winA') + (lit ? 'N' : ''), x + i*T0, yy);
-      if(V81B.rec && on && !d){ const p = g.getTransform().transformPoint(new DOMPoint(x + i*T0 + T0/2, yy + T0*.45)); V81B.rec.push([p.x, p.y, T0]); } }   // tâm cửa sổ sáng → quầng đèn v81l
+      if(V81B.rec && (d || on)){ const M = g.getTransform(), p = M.transformPoint(d ? new DOMPoint(x + i*T0 + T0/4 - 3.5*k, yy + T0*.22 + 4*k) : new DOMPoint(x + i*T0 + T0/2, yy + T0*.45));
+        V81B.rec.push([p.x, p.y, T0, d ? 'den' : 'cuaso']); } }   // tâm cửa sổ sáng / đèn tường cạnh cửa → quầng đèn v81l
     if(wT > 1) cell('R', x + Wpx - T0, yy);
     if(low) for(let i = 0; i < wT; i++) if(!(doors && doors.includes(i))) D(S.plinth[0], S.plinth[1], T, T/8, x + i*T0, yy + T0 - T0/8);
     yy += T0; }
@@ -70,7 +71,7 @@ function v81bLights(){
   if(typeof V81L !== 'object' || !V81L || typeof V81L.setLights !== 'function' || typeof V65D !== 'object' || !V65D.built) return;
   const sig = (V65D.gen || 0) + '|' + (typeof STREET !== 'undefined' ? STREET.length : 0); if(V81B.lsig === sig) return; V81B.lsig = sig;
   const g = (V81B.dg || (V81B.dg = document.createElement('canvas').getContext('2d'))), L = [];
-  const rec = (ox, oy, f) => { V81B.rec = []; g.setTransform(1, 0, 0, 1, 0, 0); try { f(); } catch(e){} for(const [x, y, T] of V81B.rec) L.push([ox + x, oy + y, Math.round(T*1.5), '#f4c04e', {kind:'cuaso', on:'dem'}]); V81B.rec = null; };
+  const rec = (ox, oy, f) => { V81B.rec = []; g.setTransform(1, 0, 0, 1, 0, 0); try { f(); } catch(e){} for(const [x, y, T, kd] of V81B.rec) L.push([ox + x, oy + y, Math.round(T*(kd === 'den' ? 1 : 1.5)), '#f4c04e', {kind:kd, on:'dem'}]); V81B.rec = null; };
   try { for(const id in V65D.B) for(const b of V65D.B[id]) if(b.draw) rec(b.x, b.y, () => b.draw(g)); } catch(e){}
   try { const z = V46.ZI.pstreet; if(z && typeof PLOTS !== 'undefined') PLOTS.forEach((P, i) => { const s = STREET[i]; if(!s) return;
     rec(P.x + z.d[0], P.y + P.h - 6 - 196 + z.d[1], () => { V81B.recDraw = g; try { v65dPlotSpr(i, s); } finally { V81B.recDraw = null; } }); }); } catch(e){}
