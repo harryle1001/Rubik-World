@@ -13,7 +13,7 @@ const TAU = Math.PI * 2;
 function leafTex() {
   const C = 128, cv = document.createElement('canvas'); cv.width = cv.height = C; const g = cv.getContext('2d');
   let s = 89; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 34; i++) {   // lá tre: thuôn dài, mũi nhọn, rủ xuống
+  for (let i = 0; i < 89; i++) {   // lá tre (dày: ở xa mipmap vẫn đủ đặc, không thành cây trụi): thuôn dài, mũi nhọn, rủ xuống
     const x = 10 + r() * 108, y = 8 + r() * 96, a = 1.2 + (r() - 0.5) * 1.4, L = 22 + r() * 14, w = 3.4 + r() * 1.6;
     g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * 0.4, -w, L, 0); g.quadraticCurveTo(L * 0.4, w, 0, 0);
     g.fillStyle = ['#6fae4e', '#8cc45c', '#5a9a46', '#a5d070'][i % 4]; g.fill(); g.strokeStyle = 'rgba(46,58,40,.45)'; g.lineWidth = 1; g.stroke(); g.restore();
@@ -35,11 +35,11 @@ function clumpGeos(rnd) {
     g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); culms.push(g);
     const tip = [Math.cos(a) * (r0 + lean * H), H, Math.sin(a) * (r0 + lean * H)];
     for (let k = 0; k < 3; k++) {   // chùm lá: 3 tấm bắt chéo quanh ngọn, rủ dần xuống theo thân (từ H/φ lên ngọn)
-      const y = H * (1 / PHI + (1 - 1 / PHI) * (k + 0.5) / 3), t = y / H, bend = lean * H * t * t, sz = 1.4 + 0.9 * (1 - k / 3);
+      const y = H * (1 / PHI + (1 - 1 / PHI) * (k + 0.5) / 3), t = y / H, bend = lean * H * t * t, sz = (1.4 + 0.9 * (1 - k / 3)) * PHI;
       const q = new THREE.PlaneGeometry(sz * 1.3, sz).rotateY(a + k * 1.05).rotateX(0.2).translate(Math.cos(a) * (r0 + bend) * 1.15, y, Math.sin(a) * (r0 + bend) * 1.15);
       leaves.push(q);
     }
-    leaves.push(new THREE.PlaneGeometry(1.6, 1.3).rotateX(-1.2).rotateY(a).translate(...tip));
+    leaves.push(new THREE.PlaneGeometry(1.6 * PHI, 1.3 * PHI).rotateX(-1.2).rotateY(a).translate(...tip));
   }
   return { culm: mergeGeometries(culms), leaf: mergeGeometries(leaves) };
 }
@@ -54,7 +54,7 @@ export function createBamboo(ctx) {
       transformed.x += (sin(uTime * 1.3 + ip.x * 0.3) * 0.18 + uWind * 0.5) * hh; transformed.z += cos(uTime * 1.1 + ip.z * 0.3) * 0.12 * hh;`); };
     mat.customProgramCacheKey = () => key; return mat; };
   const cMat = sway(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap }), 'bamboo-culm');
-  const lMat = sway(new THREE.MeshToonMaterial({ map: leafTex(), gradientMap, alphaTest: 0.5, side: THREE.DoubleSide }), 'bamboo-leaf');
+  const lMat = sway(new THREE.MeshToonMaterial({ map: leafTex(), gradientMap, alphaTest: 0.382, side: THREE.DoubleSide }), 'bamboo-leaf');
   // chỗ mọc: bìa rừng quanh Đền (vòng 55–89 m) và quanh Đồi thông (khu B, vòng 55–89 m)
   const centers = [TEMPLE_C, [RING * Math.cos(zoneAngle(0)), RING * Math.sin(zoneAngle(0))]], spots = [], N = MOB ? 21 : 34;
   for (let i = 0; i < N * 21 && spots.length < N; i++) {
