@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { CFG } from '../config.js';
 import { gradientMap } from '../style.js';
 import { WIND, SEASON_GLSL, fbm } from '../terrain.js';
-import { LAND, WORLD, rectDist, roadDist, houseAt, lagoonDist, flatDist, TEMPLE_C, ROAD_W, PHI } from '../layout.js';
+import { LAND, WORLD, rectDist, roadDist, houseAt, lagoonDist, flatDist, TEMPLE_C, ROAD_W, PHI, RING, zoneAngle } from '../layout.js';
 import { PLAZA } from '../sample/plaza.js';
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -84,7 +84,21 @@ function bakeMaps(terrain) {
     md[k + 3] = Math.round(255 * fbm(x * 0.07 + 13, z * 0.07 + 29));                                            // độ tốt tươi
   }
   const mTex = new THREE.DataTexture(md, MW, MH, THREE.RGBAFormat); mTex.minFilter = mTex.magFilter = THREE.LinearFilter; mTex.needsUpdate = true;
-  return { hTex, mTex, uH: new THREE.Vector4(x0, z0, 1 / (hs * HW), 1 / (hs * HH)), uM: new THREE.Vector4(x0, z0, 1 / (ms * MW), 1 / (ms * MH)), hHalf: new THREE.Vector2(0.5 / HW, 0.5 / HH), mHalf: new THREE.Vector2(0.5 / MW, 0.5 / MH) };
+  // KIỂU NỀN THEO VÙNG (nâng cấp 3h the-gioi), cùng lưới 2 m: R = cỏ khô vàng (Safari, ven Resort Biển) · G = rêu mát (Rừng Đền, Đồi thông Đà Lạt)
+  // · B = dải sỏi mép đường / mép sân khu rộng 1,6 m · A = cát ven bờ có cỏ lau thưa. Mép vùng gợn theo fbm biên độ ~8 m (world-standard §3: không cắt thẳng).
+  const ZK = [[4, 1, 0], [6, 0.62, 0], [7, 0, 1], [0, 0, 0.62]].map(([k, dry, moss]) => ({ c: [RING * Math.cos(zoneAngle(k)), RING * Math.sin(zoneAngle(k))], dry, moss }));
+  const zd = new Uint8Array(MW * MH * 4), RW = ROAD_W / 2;
+  for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) {
+    const x = x0 + i * ms, z = z0 + j * ms, k = (j * MW + i) * 4, wob = (fbm(x * 0.021 + 3.3, z * 0.021 - 8.9) - 0.5) * 16;
+    let dry = 0, moss = 0;
+    for (const q of ZK) { const t = 1 - smooth(55, 110, Math.hypot(x - q.c[0], z - q.c[1]) + wob); dry = Math.max(dry, t * q.dry); moss = Math.max(moss, t * q.moss); }
+    const rd = roadDist(x, z), ld = Math.min(...LAND.map(q => rectDist(q, x, z)));
+    const grav = Math.max(rd > RW - 0.2 ? 1 - smooth(RW + 0.4, RW + 2, rd) : 0, ld > 0 ? 1 - smooth(0.6, 2.2, ld) : 0);
+    const h = terrain.heightAt(x, z), beach = flatDist(x, z) < 3 ? 0 : smooth(W0 + 0.7, W0 + 1.3, h) * (1 - smooth(W0 + 1.6, W0 + 2.6, h));
+    zd[k] = Math.round(255 * dry); zd[k + 1] = Math.round(255 * moss); zd[k + 2] = Math.round(255 * grav); zd[k + 3] = Math.round(255 * beach);
+  }
+  const zTex = new THREE.DataTexture(zd, MW, MH, THREE.RGBAFormat); zTex.minFilter = zTex.magFilter = THREE.LinearFilter; zTex.needsUpdate = true; zTex.userData.shared = true;
+  return { hTex, mTex, zTex, uH: new THREE.Vector4(x0, z0, 1 / (hs * HW), 1 / (hs * HH)), uM: new THREE.Vector4(x0, z0, 1 / (ms * MW), 1 / (ms * MH)), hHalf: new THREE.Vector2(0.5 / HW, 0.5 / HH), mHalf: new THREE.Vector2(0.5 / MW, 0.5 / MH) };
 }
 
 // ---------- Vân đất chi tiết (CC0 Poly Haven) ghép vào vật liệu mặt đất ----------
