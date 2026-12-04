@@ -293,3 +293,31 @@ Cây thông lớn, ngôi sao, bóng đèn nháy, đường ray: tự vẽ bằng
 == Nâng cấp 3h kien-truc ==
 docs/gemini/kien-truc/truong-concept.jpg — ảnh tham khảo tạo bằng Gemini cho dự án.
 client/js/island/arch-tex.js — vân vữa/đá/ngói/gỗ tự vẽ bằng mã (không dùng ảnh ngoài).
+
+
+# Lâu đài phép — tranh Hội Trường Vạn Đăng (05/12/2026): tex/lau-dai-tranh.jpg (atlas 24 tranh, cắt khung + thu nhỏ)
+# Chỉ dùng ảnh có nhãn Public domain / CC0 trên trang nguồn (do Antigravity gom, Claude đối chiếu nhãn trong du-lieu.json).
+  01. Chân dung Sir Isaac Newton (1689) — Godfrey Kneller, 1689 — Public domain — https://commons.wikimedia.org/wiki/File:Portrait_of_Sir_Isaac_Newton,_1689.jpg
+  02. Chân dung Galileo Galilei (1636) — Justus Sustermans, 1636 and 1640 — Public domain — https://commons.wikimedia.org/wiki/File:Justus_Sustermans_-_Portrait_of_Galileo_Galilei,_1636.jpg
+  03. Chân dung Marie Curie (Nobel 1911) — Generalstabens Litografiska Anstalt, 1911 — Public domain — https://commons.wikimedia.org/wiki/File:Curie-nobel-portrait-2-600.jpg
+  04. Chân dung Charles Darwin (1869) — Julia Margaret Cameron, 1869 — Public domain — https://commons.wikimedia.org/wiki/File:Charles_Darwin_01.jpg
+  05. Chân dung Ada Lovelace (c.1840) — Alfred Edward Chalon, circa 1840 — Public domain — https://commons.wikimedia.org/wiki/File:Ada_Lovelace_portrait.jpg
+  06. Chân dung cổ Nguyễn Trãi — Khuyết danh, Tranh cổ (ghi 1400s/đời sau) — Public domain — https://commons.wikimedia.org/wiki/File:Nguyen_Trai.jpg
+  07. Chân dung Johannes Kepler (1620) — Khuyết danh, 1620 — Public domain — https://commons.wikimedia.org/wiki/File:Portrait_of_Johannes_Kepler.jpg
+  08. Chân dung Michael Faraday (1842) — National Portrait Gallery, 1842 — Public domain — https://commons.wikimedia.org/wiki/File:Michael_Faraday_001.jpg
+  09. Chân dung Louis Pasteur (1885) — Albert Edelfelt, 1885 — Public domain — https://commons.wikimedia.org/wiki/File:Albert_Edelfelt_-_Louis_Pasteur_-_1885.jpg
+  10. Chân dung Leonhard Euler (1753) — Jakob Emanuel Handmann, 1753 — Public domain — https://commons.wikimedia.org/wiki/File:Leonhard_Euler.jpg
+  11. Tự hoạ Leonardo da Vinci (c.1512) — Leonardo da Vinci, 1512 — Public domain — https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_-_presumed_self-portrait_-_WGA12798.jpg
+  12. Chân dung Dmitri Mendeleev (1878) — Ivan Kramskoi, 1878 — Public domain — https://commons.wikimedia.org/wiki/File:0444Hb._Portrait_of_Dmitri_Ivanovich_Mendeleev,_1878_(Kramskoy_I.N.).jpg
+  13. Tranh Đông Hồ: Gà trống và gà mái (Đại cát) — Nghệ nhân Đông Hồ (ảnh CC0: Daderot), Cổ truyền (chụp 2014) — CC0 — https://commons.wikimedia.org/wiki/File:Rooster_and_hen,_Dong_Ho_picture,_paper_-_Vietnam_National_Museum_of_Fine_Arts_-_Hanoi,_Vietnam_-_DSC05287.JPG
+  14. Tranh Đông Hồ: Đám cưới chuột — Nghệ nhân Đông Hồ (ảnh CC0: Daderot), Thế kỷ 16–19 (chụp 2014) — CC0 — https://commons.wikimedia.org/wiki/File:Mice%27s_wedding,_Dong_Ho_picture,_paper_-_Vietnam_National_Museum_of_Fine_Arts_-_Hanoi,_Vietnam_-_DSC05290.JPG
+  15. Tranh Đông Hồ: Thầy đồ cóc — Khuyết danh, 19-20th century — Public domain — https://commons.wikimedia.org/wiki/File:Grenouilles2.jpg
+  16. Tranh Đông Hồ: Bà Triệu cưỡi voi — Nghệ nhân tranh Đông Hồ, Cổ truyền (tải lên 2017) — Public domain — https://commons.wikimedia.org/wiki/File:Ba_trieu_cuoi_voi.jpg
+  17. Đêm đầy sao (The Starry Night) — Vincent van Gogh, 1889 — Public domain — https://commons.wikimedia.org/wiki/File:VanGogh-starry_night.jpg
+  18. Sóng lừng ngoài khơi Kanagawa — Katsushika Hokusai, c. 1831 — Public domain — https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg
+  19. Ấn tượng mặt trời mọc (Impression, Sunrise) — Claude Monet, 1872 — Public domain — https://commons.wikimedia.org/wiki/File:Monet_-_Impression,_Sunrise.jpg
+  20. Những người thợ săn trong tuyết — Pieter Bruegel the Elder, 1565 — Public domain — https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_d._%C3%84._106.jpg
+  21. Xe chở cỏ khô (The Hay Wain) — John Constable, 1821 — Public domain — https://commons.wikimedia.org/wiki/File:John_Constable_-_The_Hay-Wain_-_WGA5191.jpg
+  22. Cực quang (Aurora Borealis) — Frederic Edwin Church, 1865 — Public domain — https://commons.wikimedia.org/wiki/File:Frederic_Edwin_Church_-_Aurora_Borealis_-_Google_Art_Project.jpg
+  23. Giữa dãy Sierra Nevada — Albert Bierstadt, 1868 — Public domain — https://commons.wikimedia.org/wiki/File:Albert_Bierstadt,_Among_the_Sierra_Nevada_Mountains.jpg
+  24. Kẻ lữ hành trên biển sương mù — Caspar David Friedrich, circa 1817 — Public domain — https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg

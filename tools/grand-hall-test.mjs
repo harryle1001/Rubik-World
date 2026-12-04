@@ -28,7 +28,7 @@ await ev(() => { const c = __island, r = c.post.render; c.renderer.info.autoRese
   const pu = c.player.update; c.player.update = function (dt) { const o = pu.call(this, dt); if (window.__cam) { const k = c.camera; k.position.set(...__cam.p); k.lookAt(...__cam.l); } return o; }; });
 const W = await ev(async () => { const P = await import('/js/island/academy/plan.js'); return [P.C[0], P.C[1] + 55]; });
 const H = (a, b, y) => [W[0] + b, 2584 + y, W[1] - a];
-const VIEWS = [['01-loi-vao', H(3, 0, 2.2), H(60, 0, 14)], ['02-tu-ban-cong', H(8, 31, 10), H(80, -10, 6)], ['03-tran-sao', H(30, 0, 6), H(60, 0, 60)], ['04-buc-giao-vien', H(70, 6, 4), H(105, 0, 8)], ['05-cau-thang', H(30, -12, 6), H(45, -30, 10)]];
+const VIEWS = [['01-loi-vao', H(3, 0, 2.2), H(60, 0, 14)], ['02-tu-ban-cong', H(8, 31, 10), H(80, -10, 6)], ['03-tran-sao', H(30, 0, 6), H(60, 0, 60)], ['04-buc-giao-vien', H(70, 6, 4), H(105, 0, 8)], ['05-cau-thang', H(30, -12, 6), H(45, -30, 10)], ['06-tuong-tranh', H(14, -26, 3), H(34, -34, 5)], ['07-tranh-ban-cong', H(30, -24, 11), H(40, -34, 14)]];
 const rows = [];
 for (const [name, p, l] of VIEWS) { await ev(v => { window.__cam = v; }, { p, l }); await T(1800); const ri = await ev(() => window.__ri); rows.push({ name, ...ri }); await page.screenshot({ path: `${OUT}/${name}.png` }); }
 await ev(() => { window.__cam = null; });
