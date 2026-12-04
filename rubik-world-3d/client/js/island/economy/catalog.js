@@ -67,6 +67,15 @@ export const ITEMS = [
   W('hand-can-cau', 'hand', '🎣', 'Cần câu tre', 13, 'Phao nổi vì nó nhẹ hơn lượng nước mà nó chiếm chỗ. Đó là định luật Ác-si-mét.'),
   W('hand-kinh-lup', 'hand', '🔍', 'Kính lúp', 13, 'Thấu kính lồi bẻ cong ánh sáng nên vật nhìn to hơn. Đừng bao giờ soi Mặt Trời qua kính lúp: nắng hội tụ có thể gây cháy và làm hỏng mắt.'),
   W('hand-den-keo-quan', 'hand', '🏮', 'Đèn kéo quân', 0, 'Đồ đặc biệt. Hơi nóng bay lên làm tán giấy trên đỉnh quay, kéo theo vòng hình cá chép chạy quanh đèn. Đây là đèn Trung Thu cổ của Việt Nam.', { price: { gem: 21 } }),
+  // đợt 3: 8 đồ mặc mới cho các ô cũ
+  W('hat-noi', 'hat', '🎨', 'Mũ nồi Hoạ Sĩ', 13, 'Từ 3 màu cơ bản pha ra được nhiều màu khác: đỏ + vàng = cam, vàng + lam = lục, lam + đỏ = tím.', { col: '#2f3a6b' }),
+  W('hat-bao-hiem', 'hat', '⛑️', 'Mũ bảo hiểm xe đạp', 21, 'Đội mũ bảo hiểm vừa đầu và cài quai mỗi khi đi xe giúp giảm rất nhiều chấn thương đầu nặng khi ngã.', { col: '#f0c232' }),
+  W('cape-ao-phao', 'cape', '🦺', 'Áo phao cứu sinh', 21, 'Áo phao giữ đầu em nổi khỏi mặt nước, còn gối cổ giữ mặt ngửa lên để thở. Đi thuyền luôn phải mặc áo phao, kể cả khi biết bơi.', { col: '#ef8530', keepUniform: true }),
+  W('glass-3d', 'glasses', '🕶️', 'Kính 3D Đỏ–Xanh', 13, 'Hai mắt em cách nhau khoảng 6 cm nên mỗi mắt thấy hình hơi lệch nhau. Kính đỏ–xanh cho mỗi mắt một hình riêng, rồi não ghép lại thành hình nổi.', { v: 'glass-3d' }),
+  W('scarf-huy-chuong', 'scarf', '🥇', 'Huy chương Vàng', 21, 'Việt Nam dự Olympic Toán học quốc tế lần đầu năm 1974 và giành huy chương vàng ngay năm đó.'),
+  W('shoe-chan-nhai', 'shoes', '🐸', 'Chân nhái lặn', 13, 'Chân nhái làm mặt đẩy nước rộng ra nên bơi nhanh mà ít tốn sức, giống màng chân của ếch nhái.', { col: '#f0c232' }),
+  W('bag-tui-coi', 'pack', '👜', 'Túi cói Nga Sơn', 13, 'Cây cói mọc ở vùng nước lợ cửa sông. Chiếu cói, túi cói Nga Sơn (Thanh Hoá) nổi tiếng khắp nước.', { col: '#e8c391' }),
+  W('bag-gau-bong', 'pack', '🧸', 'Ba lô Gấu Bông', 34, 'Khi ngủ đông, tim gấu đập chậm lại, chỉ còn khoảng 8–13 nhịp mỗi phút để tiết kiệm năng lượng suốt mùa lạnh.', { col: '#a8744a' }),
   // ---------- (b) PHƯƠNG TIỆN ----------
   ...BIKE_NAMES.map((n, i) => R('bike-' + i, 'bike', i === 19 ? '🛞' : '🚲', n, { gold: BIKE_GOLD[i] }, i ? 'Xe đạp khắp thế giới — mỗi kiểu kèm một điều thú vị.' : 'Quà tặng khi vào đảo: chiếc xe đạp đầu tiên của em!', { style: i })),
   R('ride-balloon', 'balloon', '🎈', 'Khinh khí cầu', { gold: 89 }, 'Bay lên ngắm toàn cảnh đảo. Phím T.'),
