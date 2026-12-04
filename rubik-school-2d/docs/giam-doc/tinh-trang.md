@@ -1,5 +1,13 @@
 # Sổ giám đốc dự án — Rubik School 2D
 
+## 2026-12-05 (NGÀY) — v80 (9 commit, bfedf1b)
+- **Trạng thái:** ĐẠT
+- **Mới:** v79k phím (Space = nhảy, E = vào nhà / leo thang Cây Thần Kỳ / ngồi xích đu, nút ⤒ trên điện thoại); v80a atlas 32 màu, một nét vẽ cho cả thế giới.
+- **Soát:** `dist/`+`sw.js` build cùng commit bfedf1b với `js/` → khớp. 2 file ext mới có trong FILES (index.html). firestore.rules không đổi.
+- **Phonecheck:** 0 lỗi, 0 nút nhỏ. Điện thoại dọc 60/59, ngang 57/58. Máy tính 41/39 (12-03: 39/48, đi tụt 19% < ngưỡng 30%). Web 0,6 s.
+- **Rủi ro:** v79k gán `setPaused` luôn = false → game không còn tạm dừng được bằng bất kỳ cách nào. 3 nhánh v81 (nhân vật, toà nhà, ánh sáng) sắp gộp cùng lúc.
+- **Việc tiếp:** 1. Trả lại tạm dừng bằng phím Esc/P (học sinh cần dừng khi cô gọi). 2. Gộp v81 từng nhánh một, mỗi nhánh chạy `--budget` + phonecheck.
+
 ## 2026-12-04 (NGÀY) — v78, 1 commit tự lưu (3d8912d)
 - **Trạng thái:** ĐẠT
 - **Mới:** chỉ có sổ giám đốc (tinh-trang, kien-thuc). Không đổi `js/`, `dist/`, `sw.js` hay firestore.rules.
