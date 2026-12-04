@@ -246,6 +246,7 @@ document.getElementById('bMenu').onclick = () => school.menu();
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); post.setSize(innerWidth, innerHeight); });
 const clock = new THREE.Clock(), stepDt = createDt();
 let simTime = 0, manualStep = false;
+if (isTrailerMode) {   // móc quay trailer: chỉ có khi ?trailer, game thường không lộ ra window
 window.__trailerPauseLoop = () => { manualStep = true; renderer.setAnimationLoop(null); };
 window.__trailerStep = (dt = 1 / 30) => {
   simTime += dt;
@@ -258,6 +259,7 @@ window.__trailerStepScene = (sceneId, localT, dt = 1 / 60) => {
   if (ctx.trailer && ctx.trailer.setScene) ctx.trailer.setScene(sceneId, localT);
   stepOneFrame(dt);
 };
+}
 function warm() {
   const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer); let pw; try { const mats = renderer.compile(scene, camera); pw = new Promise(res => { const chk = () => { for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); } if (mats.size) setTimeout(chk, 10); else res(); }; chk(); }); } catch (e) { pw = Promise.resolve(); }   // như compileAsync nhưng bỏ qua vật liệu bị huỷ giữa chừng (three: currentProgram undefined → lỗi isReady) renderer.setRenderTarget(rt);
   // biên dịch với render target hậu kỳ (đúng biến thể shader); tải sẵn texture lên GPU (biển chữ canvas, model): lần đầu vật vào khung hình không phải chờ tải ảnh
@@ -323,10 +325,7 @@ function stepOneFrame(dt) {
   brightness.update();
   tutorial.update(dt);
   if (ctx.intro.tick) ctx.intro.tick();   // 🎬 clip mở đầu: camera điện ảnh (sau mọi cập nhật, trước khi vẽ)
-  if (ctx.trailer && ctx.trailer.ready) {
-    if (ctx.trailer._sceneMode) ctx.trailer.tickScene(dt);
-    else { ctx.trailer.t += dt; ctx.trailer.tick(dt); }
-  }
+  if (ctx.trailer && ctx.trailer.ready && ctx.trailer._sceneMode) ctx.trailer.tickScene(dt);
   perf.update(dt);
   unfreezeGuard(dt);
   // biên dịch trước mọi shader của thế giới (song song nếu GPU hỗ trợ KHR_parallel_shader_compile) khi trường dựng xong
