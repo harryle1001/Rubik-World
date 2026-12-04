@@ -118,7 +118,7 @@ function paintGround(terrain, renderer, maps) {
         vec4 zk = texture2D(uZone, (vWp.xz - uZW.xy) * uZW.zw + uZH);
         float gmz = smoothstep(0.01, 0.07, diffuseColor.g - max(diffuseColor.r, diffuseColor.b));
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.16, 1.02, 0.66) + vec3(0.05, 0.03, 0.), zk.r * gmz * 0.72);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.8, 0.94, 0.86), zk.g * gmz * 0.62);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.84, 1.04, 0.72), zk.g * gmz * 0.5);
         diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(0.86, 0.79, 0.62), 0.5), zk.a * gmz * 0.5);
         if (zk.b > 0.02) {
           highp vec2 gq = vWp.xz * 4.236; highp vec2 gi = floor(gq); vec2 gf = fract(gq) - 0.5;
@@ -195,7 +195,7 @@ export function createMeadow(ctx) {
         mdUv = (cell + 0.02 + uv * 0.96) / vec2(4., 2.);
         vec3 tint = mix(vec3(0.84, 0.95, 0.84), vec3(1.08, 1.05, 0.86), mk.a) * (0.92 + 0.16 * r1);
         tint = mix(tint, vec3(1.22, 1.04, 0.58) * (0.9 + 0.2 * r3), zk.r * 0.786);   // cỏ khô vàng rơm
-        tint = mix(tint, vec3(0.78, 0.94, 0.84), zk.g * 0.618);                      // rêu, cỏ bóng râm mát
+        tint = mix(tint, vec3(0.86, 1.06, 0.7), zk.g * 0.5);                         // rêu, cỏ bóng râm mát
         tint = mix(tint, vec3(1.1, 1.06, 0.78), zk.a * 0.5);                         // cỏ lau ven cát
         mdCol = mix(tint, vec3(1.), flower) * mix(0.8, 1.04, y);                   // gốc sẫm (bóng dưới chân cỏ)
       }
