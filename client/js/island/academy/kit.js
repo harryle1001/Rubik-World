@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { PHI } from './plan.js';
 
-export const COL = { wall: '#9f9a92', wallD: '#7f7a73', roof: '#3f4a56', roofG: '#4f6f66', wood: '#6e4a30', woodL: '#a8744a', floor: '#8d857a', pave: '#b3aca0' };
+export const COL = { wall: '#cdbfa8', wallD: '#a3978a',   // đá kem (giám đốc thiết kế 05/12, trước #9f9a92 / #7f7a73)
+  roof: '#3f4a56', roofG: '#4f6f66', wood: '#6e4a30', woodL: '#a8744a', floor: '#8d857a', pave: '#b3aca0' };
 const lerp = (a, b, t) => a + (b - a) * t;
 const GLASS = ['#ff7a6a', '#ffd25a', '#7ad0ff', '#a88aff', '#6ae0a8', '#ff9ad8'];   // kính màu cửa sổ (v2): ngày tối mờ, đêm phát sáng
 
@@ -37,18 +38,18 @@ export function makeKit(B, { far = false, Y, ground }) {
     const k = Math.abs(Math.round(a * 0.7 + y0 * 1.3 + fixed)) % GLASS.length, c0 = far ? '#ffffff' : GLASS[k], c1 = far ? '#ffffff' : GLASS[(k + 2) % GLASS.length];   // kính màu (2 sắc / ô)
     if (axis === 'u') { win.box(a - w / 2, a + w / 2, y0, y0 + hh * 0.62, f - 0.07, f + 0.07, c0); win.box(a - w / 2, a + w / 2, y0 + hh * 0.62, y0 + hh, f - 0.07, f + 0.07, c1); win.add(PYR_U, far ? '#ffffff' : '#ffd27a', a, y0 + hh + 0.47, f); }
     else { win.box(f - 0.07, f + 0.07, y0, y0 + hh * 0.62, a - w / 2, a + w / 2, c0); win.box(f - 0.07, f + 0.07, y0 + hh * 0.62, y0 + hh, a - w / 2, a + w / 2, c1); win.add(PYR_V, far ? '#ffffff' : '#ffd27a', f, y0 + hh + 0.47, a); }
-    if (det) winFrame(axis, f, side, a, y0, w, hh);
+    if (FR && y0 < Y + 12) winFrame(axis, f, side, a, y0, w, hh);   // chỉ cửa tầm mắt (2 hàng dưới)
   };
   // KHUNG ĐÁ CỬA SỔ (lâu đài phép G7a, docs/giam-doc/lau-dai-phep-thuat.md E4): 2 má cửa 0,21 m, bậu nhô 0,38 m, đố dọc + đố ngang 0,1 m
-  // (đá sẫm) → hết "mảng màu dán tường"; gộp vào det (0 draw call mới), 5 hộp = 60 tam giác/cửa.
-  const STONE_F = '#c2b6a2', LEAD = '#4a4238';
+  // (đá sẫm) → hết "mảng màu dán tường"; batch riêng B.fr, 4 hộp = 48 tam giác/cửa, chỉ 2 hàng cửa dưới.
+  const STONE_F = '#c2b6a2', LEAD = '#4a4238', FR = far ? null : B.fr;   // batch riêng (castle.js: không đổ bóng, không phình lưới det)
   const winFrame = (axis, f, s, a, y0, w, hh) => {
     const o0 = f, o1 = f + s * 0.26, oS = f + s * 0.38, oM = f + s * 0.12, lo = (p, q) => [Math.min(p, q), Math.max(p, q)];
     const [j0, j1] = lo(o0, o1), [s0, s1] = lo(f - s * 0.1, oS), [m0, m1] = lo(o0, oM), yT = y0 + hh * 0.62;
-    const bx = (x0, x1, ya, yb, z0, z1, c) => axis === 'u' ? det.box(x0, x1, ya, yb, z0, z1, c) : det.box(z0, z1, ya, yb, x0, x1, c);
+    const bx = (x0, x1, ya, yb, z0, z1, c) => axis === 'u' ? FR.box(x0, x1, ya, yb, z0, z1, c) : FR.box(z0, z1, ya, yb, x0, x1, c);
     bx(a - w / 2 - 0.21, a - w / 2, y0 - 0.05, y0 + hh + 0.12, j0, j1, STONE_F); bx(a + w / 2, a + w / 2 + 0.21, y0 - 0.05, y0 + hh + 0.12, j0, j1, STONE_F);   // má cửa
     bx(a - w / 2 - 0.34, a + w / 2 + 0.34, y0 - 0.21, y0, s0, s1, STONE_F);                                                                              // bậu
-    bx(a - 0.05, a + 0.05, y0, y0 + hh, m0, m1, LEAD); bx(a - w / 2, a + w / 2, yT - 0.05, yT + 0.05, m0, m1, LEAD);                                     // đố chì
+    bx(a - 0.05, a + 0.05, y0, y0 + hh, m0, m1, LEAD); void yT;                                                                                          // đố chì dọc (ô thoi = shader kính)
   };
   // instancing (gần) hoặc gộp vào khối (bóng xa)
   const put = (kind, geo, col, x, y, z, ry = 0, rx = 0, rz = 0, sx = 1) => { if (far) wall.add(geo, col, x, y, z, ry, rx, rz, sx); else inst[kind].push([x, y, z, rx, ry, rz, sx]); };

@@ -199,7 +199,7 @@ export function createAcademy(ctx) {
   // CHE KHUẤT TRONG SÂN: camera ở trong khung lâu đài, dưới đỉnh dãy nhà 21 m → tường che hết các khu phía sau tường
   // (Phố Phép Thuật giữa cánh đông–tường thành, phố Sân Bắc, rừng tây, làng phù thuỷ) → không vẽ (−~300k tam giác, đo tools/walk-jank.mjs).
   // Ghi đè thuộc tính visible bằng getter: module vẫn tự đặt visible như cũ, chỉ bị "và" thêm điều kiện ngoài sân.
-  const OCC = { 'academy-alley': 0, 'academy-forest': 0, 'academy-village': 0, 'academy-pho2': -72, 'academy-pho-life': -72 };   // số = u nhỏ nhất của camera để che (gần cổng sau u −106 thì thấy phố Sân Bắc qua cổng → giữ)
+  const OCC = { 'academy-alley': 0, 'academy-forest': 0, 'academy-village': 0, 'academy-pho2': -72, 'academy-pho-life': -72, 'academy-facade': 0, 'train-track': 0, 'train-stations': 0, 'train-consist': 0 };   // facade = chỉ mặt tường NGOÀI; tàu Pha Lê chạy ngoài tường thành   // số = u nhỏ nhất của camera để che (gần cổng sau u −106 thì thấy phố Sân Bắc qua cổng → giữ)
   const occ = { in: false, u: 0, scanT: 0 };
   function occlude(dt) {
     const cp = ctx.camera.position, [u, v] = toLocal(cp.x, cp.z), B = CASTLE_BOX;

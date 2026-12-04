@@ -15,6 +15,7 @@ for (let i = 0; i < 20; i++) { await page.keyboard.press('Escape'); await T(300)
 const pt = await page.evaluate(async at => {
   let x = 0, z = 0;
   if (at === 'academy') { const P = await import('/js/island/academy/plan.js'); [x, z] = P.toWorld(-21, -21); }
+  else if (/^-?[\d.]+,-?[\d.]+$/.test(at)) { const P = await import('/js/island/academy/plan.js'); [x, z] = P.toWorld(...at.split(',').map(Number)); }
   else { const L = await import('/js/island/layout.js'); [x, z] = L.SPAWN || [0, 0]; }
   const p = __island.player; p.vehicle = null; p.teleport(x, z); return [x, z];
 }, AT);
@@ -38,8 +39,8 @@ const r = await page.evaluate(() => {
     pr: +c.renderer.getPixelRatio().toFixed(2), pos: [c.player.pos.x, c.player.pos.y, c.player.pos.z].map(v => +v.toFixed(1)) };
 });
 r.prof = await page.evaluate(() => { const P = window.__pf; if (!P) return null; const n = P.n || 1; return { renderMs: +(P.render / n).toFixed(1), calls: Math.round(P.calls / n), tris: Math.round(P.tris / n), upd: Object.entries(P.upd).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => k + ' ' + (v / n).toFixed(2)) }; });
-if (process.argv.includes('--prof')) r.groups = await page.evaluate(() => { const c = __island, cam = c.camera, fr = new c.camera.constructor().constructor; const THREE = c.scene.constructor; const out = {};
-  for (const g of c.scene.children) { if (!g.visible) continue; let tris = 0, meshes = 0, shadow = 0; g.traverseVisible(o => { if (!o.isMesh && !o.isInstancedMesh) return; const geo = o.geometry; if (!geo) return; const n = (geo.index ? geo.index.count : (geo.attributes.position ? geo.attributes.position.count : 0)) / 3 * (o.isInstancedMesh ? o.count : 1); tris += n; meshes++; if (o.castShadow) shadow += n; });
+if (process.argv.includes('--prof')) r.groups = await page.evaluate(async () => { const T3 = await import('three'), cm = __island.camera; const FR = new T3.Frustum().setFromProjectionMatrix(new T3.Matrix4().multiplyMatrices(cm.projectionMatrix, cm.matrixWorldInverse)), SP = new T3.Sphere(); const c = __island, cam = c.camera, fr = new c.camera.constructor().constructor; const THREE = c.scene.constructor; const out = {};
+  for (const g of c.scene.children) { if (!g.visible) continue; let tris = 0, meshes = 0, shadow = 0; g.traverseVisible(o => { if (!o.isMesh && !o.isInstancedMesh) return; const geo = o.geometry; if (!geo || !geo.attributes.position) return; if (o.frustumCulled !== false) { if (!geo.boundingSphere) geo.computeBoundingSphere(); if (!FR.intersectsSphere(SP.copy(geo.boundingSphere).applyMatrix4(o.matrixWorld))) return; } const n = (geo.index ? geo.index.count : (geo.attributes.position ? geo.attributes.position.count : 0)) / 3 * (o.isInstancedMesh ? o.count : 1); tris += n; meshes++; if (o.castShadow) shadow += n; });
     if (tris > 3000) out[(g.name || g.type) + '#' + g.id] = [Math.round(tris / 1000) + 'k', meshes, Math.round(shadow / 1000) + 'k sh']; }
   return Object.fromEntries(Object.entries(out).sort((a, b) => parseInt(b[1][0]) - parseInt(a[1][0])).slice(0, 18)); });
 if (process.argv.includes('--prof')) r.scene = await page.evaluate(() => { const c = __island, r = c.renderer; let L = { point: 0, spot: 0, dir: 0, shadow: 0, pointVis: 0 }, mats = new Set(), progs = r.info.programs ? r.info.programs.length : 0;
