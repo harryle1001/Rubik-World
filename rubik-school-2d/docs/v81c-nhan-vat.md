@@ -4,6 +4,14 @@ Mục tiêu: người chơi, học sinh, thầy cô, NPC cùng một nét với 
 32 màu, viền tối 1px cùng tông, nắng trên-trái, chuyển bậc bằng chấm Bayer 4×4, bóng elip mực.
 Trước v81c nhân vật (v66c) chỉ nhìn ngang trái/phải, lưới ½ px mịn hơn nền, màu tự do ngoài bảng.
 
+## Hướng vẽ: chọn concept A1a
+
+Concept (Nano Banana Pro, chỉ tham khảo): `antigravity-viec/ket-qua/20261205-034404-…/A-nhan-vat/` — A1a (đầu to 1:φ), A1b (tỉ lệ cân hơn), A2 (8 NPC), A3 (biểu cảm).
+Chọn **A1a** vì: (1) học sinh nhỏ tuổi, đầu to dễ thương và mặt/biểu cảm đọc được ở màn 390 px, A1b mặt quá nhỏ; (2) tỉ lệ đầu 13 : thân 21
+đúng φ; (3) cùng khung 24×40 và vị trí đầu với nhân vật cũ nên mũ, đồ cầm tay, trang phục tủ đồ (vẽ đè theo toạ độ cũ) vẫn khớp.
+Lấy thêm từ A1b/A2: sải chân rõ khi đi ngang, quần short + chân trần, áo dài, khăn quàng đỏ, cặp to nhìn từ lưng.
+Không lấy ảnh nào vào game: mọi điểm ảnh do `tools/art/v81c-gen.js` vẽ.
+
 ## Quy tắc vẽ
 
 | Mục | Quy tắc |
