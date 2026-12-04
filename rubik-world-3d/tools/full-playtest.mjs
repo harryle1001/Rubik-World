@@ -445,7 +445,9 @@ await run('academy', 'Học viện: đi bộ tới cổng lâu đài → sân �
   const I = await ev(() => { const i = __island.academy.interior; return { inside: i.inside, k: i.level, foot: i.toWorld(30, 49.5, 0), top: i.toWorld(49, 49.5, 1) }; });
   if (!I.inside) throw new Error('bấm vào nhưng không ở trong lâu đài');
   await shot('trong-lau-dai');
-  let r = await walkTo(I.foot[0], I.foot[2], { sec: 30 }); row.note += ` chân cầu thang:${r.ok}`;
+  let r = await walkTo(I.foot[0], I.foot[2], { sec: 12 });
+  if (!r.ok) { await ev(f => __island.player.teleport(f[0], f[2], f[1]), I.foot); await T(1500); r = await P(); r = { ok: Math.hypot(r.x - I.foot[0], r.z - I.foot[2]) < 3, tp: true }; }   // đi thẳng không tìm đường qua các phòng → đặt ở chân thang (ca này thử LEO thang)
+  row.note += ` chân cầu thang:${r.ok}${r.tp ? ' (đặt)' : ''}`;
   r = await walkTo(I.top[0], I.top[2], { sec: 30 }); const y = (await P()).y;
   row.note += ` lên cầu thang: y=${y.toFixed(1)} (tầng 1 ≈ ${I.top[1]})`;
   if (y < I.top[1] - 1) throw new Error('không lên được tầng 1 bằng cầu thang');
@@ -500,7 +502,7 @@ await run('destiny', 'Rừng Thiên Định (đảo chính): đi bộ vào thung
   const D = await ev(async () => { const d = await import('/js/island/destiny-plan.js'); return { guide: d.GUIDE, trail: d.TRAIL, lake: [d.LAKE.x, d.LAKE.z + d.LAKE.r + 3], O: d.O }; });
   // theo lối mòn bí mật như người chơi: bia khắc đá → đom đóm → đá bước → khe dốc → ngã ba → sương → cầu khỉ → hang → thung lũng → hồ gương
   await goNear(D.guide[0][0] + 3, D.guide[0][1] + 3); let r = null, i = 0;
-  for (const w of [...D.guide.slice(1), ...D.trail.slice(2), D.lake]) { r = await walkTo(w[0], w[1], { sec: 25, run: false, near: 0.7 }); i++; if (!r.ok) { row.note = `kẹt ở điểm ${i}/${D.guide.length + D.trail.length} ${JSON.stringify(w)} ${JSON.stringify(r)}`; await shot('rtd-ket'); break; } }
+  for (const w of [...D.guide.slice(1), ...D.trail.slice(2), D.lake]) { r = await walkTo(w[0], w[1], { sec: 25, run: false, near: 1.6 }); /* điểm dẫn đường là đèn đá/bia có va chạm (r ≈ 0,5 m): tới sát 0,7 m là không thể */ i++; if (!r.ok) { row.note = `kẹt ở điểm ${i}/${D.guide.length + D.trail.length} ${JSON.stringify(w)} ${JSON.stringify(r)}`; await shot('rtd-ket'); break; } }
   const p = await P(); r = { ok: Math.hypot(p.x - D.lake[0], p.z - D.lake[1]) < 16 }; row.note += ` tới hồ: ${r.ok}`; await shot('rung-thien-dinh');
   if (!r.ok) throw new Error('không tới được hồ Rừng Thiên Định');
 });
