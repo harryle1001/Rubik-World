@@ -116,7 +116,7 @@ Bật bằng cờ `-toon` (ví dụ `Build/DaoRubik3DUnity.exe -toon`); không c
   - PC: ảnh thật 54,5 fps / 345 draw call; toon 54,2 fps / 344 draw call.
   - Mobile toon: 58,2 fps / 129 draw call.
   - Số liệu ở `Do/toon-*.json`.
-- **Ảnh so sánh** ảnh thật và toon, 5 góc × ngày/đêm: `Shots/toon/ghep/*.jpg`.
+- **Ảnh so sánh** ảnh thật và toon, 5 góc × ngày/đêm: `Shots/toon/ghep/*.jpg` (ảnh gốc: `Shots/toon/thuc`, `Shots/toon/hoat`).
 - **Lỗi đã sửa trong lúc thử:**
   - viền mực vẽ nguệch ngoạc giữa các tấm lá: sửa bằng cách đánh dấu lá trong kênh alpha của lớp pháp tuyến;
   - cành cây hiện xuyên qua tán khi lá bị bỏ khỏi lớp độ sâu: sửa bằng cách cho lá vẫn ghi độ sâu.

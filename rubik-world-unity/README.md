@@ -26,3 +26,22 @@
 Unity.exe -batchmode -quit -projectPath "D:/CLAUDE CODE/RubikWorld-Unity" -executeMethod RubikWorld.XayDung.ChayHet       # Windows
 Unity.exe -batchmode -quit -projectPath "D:/CLAUDE CODE/RubikWorld-Unity" -buildTarget Android -executeMethod RubikWorld.XayDung.BuildAndroid   # APK
 ```
+
+## Lối tắt (Start Menu + Desktop)
+
+- **Đảo Rubik (bản web)** → `D:\Apps\dao-rubik\choi-ban-web.cmd`: bật máy chủ Node của `D:\CLAUDE CODE\Rubik-World` ở cổng **3618** (nếu chưa chạy; log `D:\Apps\dao-rubik\web-server.log`) rồi mở `http://localhost:3618/ocean.html`. Bản đưa lên Render (`truong-rubik.onrender.com`) đang trả 404.
+- **Đảo Rubik 3D Unity** → `Build\DaoRubik3DUnity.exe`. Muốn xem lối hoạt hình thì sửa lối tắt, thêm `-toon`.
+- Tạo lại 2 lối tắt: `powershell -File D:\Apps\dao-rubik\tao-loi-tat.ps1`.
+
+## Kiểm kê thư mục (05/12/2026)
+
+| Thư mục | Cỡ | Nội dung |
+|---|---|---|
+| `Build/` | 162 MB | `DaoRubik3DUnity.exe` + `_Data`, `DaoRubik3DUnity.apk` (39 MB) |
+| `Video/` | 51 MB | `dao-rubik-unity-13s.mp4` (27 MB), `-nho.mp4` (26 MB) |
+| `Shots/` | 71 MB | `so-sanh/` (web + Unity, 20 ảnh), `ghep/` (10 cặp web–Unity), `mang/` (3 máy), `toon/` (`thuc`, `hoat`, `ghep` ảnh thật – hoạt hình) |
+| `Do/` | 10 KB | số đo hiệu năng JSON (Mobile/PC, ảnh thật/toon) |
+| `Assets/` | 23 MB | mã C#, shader, texture, vật liệu, cảnh |
+| `Library/` | 8 GB | bộ đệm Unity (tự sinh, không lưu git, xoá được — Unity dựng lại khi mở) |
+
+Đã dọn: khung PNG quay video (1,8 GB), bản build trước khi đổi tên, ảnh thử toon trung gian, worktree so sánh `RubikWorld-web-sosanh` (tạo lại bằng `git -C "D:/CLAUDE CODE/Rubik-World" worktree add --detach "D:/CLAUDE CODE/RubikWorld-web-sosanh" <commit>` nếu cần chạy lại `tools/chup-web.mjs`).
