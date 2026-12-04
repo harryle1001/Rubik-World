@@ -81,7 +81,7 @@ void main() {`)
     float isWood = (1.0 - isRoof) * step(1.65, rg) * step(br, 0.42) * step(0.035, c.r);
     float isPale = (1.0 - isRoof) * (1.0 - isWood) * step(rg, 1.32) * step(0.5, br);
     float isPlaster = isPale * step(0.5, lum), isStone = isPale * (1.0 - step(0.5, lum)) * step(0.12, lum);
-    float gb = c.b / (c.r + 0.002); archGlass = step(1.6, gb) * step(gb, 3.6) * step(0.6, c.g / (c.b + 0.002)) * step(c.r, 0.45);
+    float gb = c.b / (c.r + 0.002); archGlass = step(1.6, gb) * step(gb, 3.6) * step(c.g, c.b) * step(0.6, c.g / (c.b + 0.002)) * step(c.r, 0.45);
     if (fade > 0.0 && isRoof + isWood + isPlaster + isStone > 0.0) {
       vec4 a = archTri(vPaintW, w, ${(1 / TILE).toFixed(4)}), b = archTri(vPaintW + 17.0, w, ${(1 / (TILE * PHI ** 3)).toFixed(4)});
       float det = isPlaster * (a.r * 0.6 + b.r * 0.4) + isStone * a.g + isRoof * a.b + isWood * a.a;
