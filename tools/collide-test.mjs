@@ -10,12 +10,12 @@ const MOBILE = process.argv.includes('--mobile'), OUT = process.argv[2] && !proc
 const N = +((process.argv.find(a => a.startsWith('--n=')) || '--n=40').slice(4)), sfx = MOBILE ? '-mobile' : '';
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: process.env.GPU ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })   // GPU=1: card đồ hoạ thật (SwiftShader chỉ ~0,5 khung/s ở khu nặng → ca đi bộ/xe báo "kẹt" giả);
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile' } : { viewport: { width: 1280, height: 800 } });
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 await page.addInitScript(() => { try { localStorage.setItem('island.tut', '1'); localStorage.setItem('island.intro', '1'); localStorage.setItem('island.grade', '3'); } catch (e) {} });
-await page.goto('http://localhost:3000/ocean.html');
+await page.goto(`http://localhost:${process.env.PORT || 3000}/ocean.html`);   // PORT=: máy chủ riêng khi cổng 3000 đang bị giữ
 await page.waitForFunction(() => window.__island && __island.school && __island.school.ready && __island.player.hero, null, { timeout: 300000 });
 await page.locator('#accBox button[data-a="guest"]').first().click({ timeout: 300000 }).catch(() => {});
 await page.waitForTimeout(500); await page.evaluate(() => document.getElementById('accBox') && document.getElementById('accBox').remove());

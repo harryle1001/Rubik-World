@@ -14,7 +14,7 @@ const VIEW = { desk: [1280, 720], port: [390, 844], land: [844, 390] }[SIZE];
 const TOUCH = SIZE !== 'desk', OUT = arg('out') || '', JSONF = arg('json'), BASE = arg('url') || 'http://localhost:3400';
 const ONLY = arg('only') ? arg('only').split(',') : null, SKIP = (arg('skip') || '').split(',').filter(Boolean);
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: process.env.GPU ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })   // GPU=1: card đồ hoạ thật (SwiftShader chỉ ~0,5 khung/s ở khu nặng → ca đi bộ/xe báo "kẹt" giả);
 const ctxB = await browser.newContext(TOUCH ? { viewport: { width: VIEW[0], height: VIEW[1] }, isMobile: true, hasTouch: true, deviceScaleFactor: 1,
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' } : { viewport: { width: VIEW[0], height: VIEW[1] } });
 let page = await ctxB.newPage();
@@ -70,6 +70,7 @@ async function walkTo(tx, tz, { sec = 30, run = false, near = 2.5, label = '' } 
   if (!TOUCH) { await page.keyboard.down('KeyW'); if (run) await page.keyboard.down('ShiftLeft'); }
   try {
     while (Date.now() - t0 < sec * 1000) {
+      if (await ev(() => document.body.classList.contains('st-cut'))) { await page.keyboard.press('Escape'); await T(400); continue; }   // đoạn dẫn chuyện chặn di chuyển → bấm Bỏ qua như người chơi
       p = await P(); let dx = tx - p.x, dz = tz - p.z; const d = Math.hypot(dx, dz);
       if (d < near) break;
       if (d < best - 0.5) { best = d; lastBest = Date.now(); detourUntil = 0; } else if (Date.now() - lastBest > 2500 && !detourUntil) { if (++detours > 5) { stuck = true; break; } detourUntil = Date.now() + 1600; side = -side; }
@@ -445,7 +446,9 @@ await run('academy', 'Học viện: đi bộ tới cổng lâu đài → sân �
   const I = await ev(() => { const i = __island.academy.interior; return { inside: i.inside, k: i.level, foot: i.toWorld(30, 49.5, 0), top: i.toWorld(49, 49.5, 1) }; });
   if (!I.inside) throw new Error('bấm vào nhưng không ở trong lâu đài');
   await shot('trong-lau-dai');
-  let r = await walkTo(I.foot[0], I.foot[2], { sec: 30 }); row.note += ` chân cầu thang:${r.ok}`;
+  let r = await walkTo(I.foot[0], I.foot[2], { sec: 12 });
+  if (!r.ok) { await ev(f => __island.player.teleport(f[0], f[2], f[1]), I.foot); await T(1500); r = await P(); r = { ok: Math.hypot(r.x - I.foot[0], r.z - I.foot[2]) < 3, tp: true }; }   // đi thẳng không tìm đường qua các phòng → đặt ở chân thang (ca này thử LEO thang)
+  row.note += ` chân cầu thang:${r.ok}${r.tp ? ' (đặt)' : ''}`;
   r = await walkTo(I.top[0], I.top[2], { sec: 30 }); const y = (await P()).y;
   row.note += ` lên cầu thang: y=${y.toFixed(1)} (tầng 1 ≈ ${I.top[1]})`;
   if (y < I.top[1] - 1) throw new Error('không lên được tầng 1 bằng cầu thang');
@@ -497,10 +500,14 @@ await run('forest', 'Rừng Học viện → hồ trong rừng', async row => {
   if (!r.ok) throw new Error('không tới được hồ');
 });
 await run('destiny', 'Rừng Thiên Định (đảo chính): đi bộ vào thung lũng tới hồ', async row => {
-  const D = await ev(async () => { const d = await import('/js/island/destiny-plan.js'); return { guide: d.GUIDE, trail: d.TRAIL, lake: [d.LAKE.x, d.LAKE.z + d.LAKE.r + 3], O: d.O }; });
+  const D = await ev(async () => { const d = await import('/js/island/destiny-plan.js'); return { guide: d.GUIDE, trail: d.TRAIL, lake: [d.LAKE.x, d.LAKE.z + d.LAKE.r + 3], O: d.O, lan: d.LANTERNS }; });
   // theo lối mòn bí mật như người chơi: bia khắc đá → đom đóm → đá bước → khe dốc → ngã ba → sương → cầu khỉ → hang → thung lũng → hồ gương
   await goNear(D.guide[0][0] + 3, D.guide[0][1] + 3); let r = null, i = 0;
-  for (const w of [...D.guide.slice(1), ...D.trail.slice(2), D.lake]) { r = await walkTo(w[0], w[1], { sec: 25, run: false, near: 0.7 }); i++; if (!r.ok) { row.note = `kẹt ở điểm ${i}/${D.guide.length + D.trail.length} ${JSON.stringify(w)} ${JSON.stringify(r)}`; await shot('rtd-ket'); break; } }
+  let prev = await P(); prev = [prev.x, prev.z];
+  for (const w0 of [...D.guide.slice(1), ...D.trail.slice(2), D.lake]) {
+    // đèn đá có va chạm (r ≈ 0,5 m): nhắm điểm ngay CẠNH đèn (lệch ngang 1,1 m) như người chơi đi sát đèn — chặng sau không xuyên qua đèn rồi né lệch khỏi dãy đèn (> 6,2 m: sương đưa về)
+    let w = w0; if (D.lan.some(l => l[0] === w0[0] && l[1] === w0[1])) { const dx = w0[0] - prev[0], dz = w0[1] - prev[1], L = Math.hypot(dx, dz) || 1; w = [w0[0] - dz / L * 1.1, w0[1] + dx / L * 1.1]; }
+    r = await walkTo(w[0], w[1], { sec: 25, run: false, near: 0.7 }); prev = w; i++; if (!r.ok) { row.note = `kẹt ở điểm ${i}/${D.guide.length + D.trail.length} ${JSON.stringify(w)} ${JSON.stringify(r)}`; await shot('rtd-ket'); break; } }
   const p = await P(); r = { ok: Math.hypot(p.x - D.lake[0], p.z - D.lake[1]) < 16 }; row.note += ` tới hồ: ${r.ok}`; await shot('rung-thien-dinh');
   if (!r.ok) throw new Error('không tới được hồ Rừng Thiên Định');
 });

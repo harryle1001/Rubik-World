@@ -14,6 +14,11 @@ const TILE = 2.0;
 let tex = null;
 /** độ tối trời 0…1 (town-buildings.js chép từ ctx.sky.state.night mỗi khung) → kính cửa sổ sáng vàng ấm khi đêm */
 export const archNight = { value: 0 };
+/** ĐÈN HẮT MẶT TIỀN (đêm): tối đa 36 nguồn, tính ngay trong shader của vật liệu `archMat({ wash: true })` → 0 draw call, 0 PointLight.
+ *  w = 0: đèn hắt chân tường (nón sáng hắt lên mặt đứng, cao ~5 m) · w = 1: đèn treo / quầng sáng (cầu bán kính 2,4 m). */
+const WASH_MAX = 36;
+export const archWash = { lights: { value: Array.from({ length: WASH_MAX }, () => new THREE.Vector4(0, -999, 0, 0)) }, n: { value: 0 } };
+export function addWashLight(x, y, z, type = 0) { const i = archWash.n.value; if (i >= WASH_MAX) return false; archWash.lights.value[i].set(x, y, z, type); archWash.n.value = i + 1; return true; }
 
 // nhiễu giá trị tuần hoàn (lặp khít mép ô) — chỉ dùng lúc dựng texture
 function hashI(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
@@ -58,17 +63,22 @@ const cache = new Map();
 /** Vật liệu kiến trúc: toon + vertexColors + vân nhìn gần. o.ground = cao độ nền (rêu chân tường), o.k = độ đậm vân (1),
 *  o.stone = false: bỏ vân đá khối (khu lẫn đá tự nhiên: vùng mới, làng chài) · o.transparent/side/unique như toon(). Cache theo tham số (1 vật liệu / kiểu). */
 export function archMat(o = {}) {
-  const ground = o.ground ?? 1.2, k = o.k ?? 1, stone = o.stone === false ? 0 : 1, key = [ground, k, stone, !!o.transparent, o.side || 0].join();
+  const ground = o.ground ?? 1.2, k = o.k ?? 1, stone = o.stone === false ? 0 : 1, wash = !!o.wash, key = [ground, k, stone, !!o.transparent, o.side || 0, wash].join();
   if (!o.unique && cache.has(key)) return cache.get(key);
   if (!tex) tex = buildTex();
   const m = new THREE.MeshToonMaterial({ color: '#ffffff', vertexColors: true, gradientMap, transparent: !!o.transparent, side: o.side ?? THREE.FrontSide });
   m.userData.arch = true; if (!o.unique) { m.userData.shared = true; cache.set(key, m); }
-  m.customProgramCacheKey = () => 'arch-tex';
+  if (wash) m.defines = { ARCH_WASH: '' };
+  m.customProgramCacheKey = () => 'arch-tex' + (wash ? '-wash' : '');
   m.onBeforeCompile = sh => {
     sh.uniforms.uArchTex = { value: tex }; sh.uniforms.uArchGround = { value: ground }; sh.uniforms.uArchK = { value: k }; sh.uniforms.uArchNight = archNight; sh.uniforms.uArchStone = { value: stone };
+    if (wash) { sh.uniforms.uWashL = archWash.lights; sh.uniforms.uWashN = archWash.n; }
     sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vArchN;\nvoid main() {')
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n  vArchN = normalize(mat3(modelMatrix) * objectNormal);');
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying vec3 vArchN; uniform sampler2D uArchTex; uniform float uArchGround, uArchK, uArchNight, uArchStone; float archGlass;
+#ifdef ARCH_WASH
+uniform vec4 uWashL[${WASH_MAX}]; uniform int uWashN;
+#endif
 vec4 archTri(vec3 p, vec3 w, float s) {   // chiếu 3 mặt; mặt đứng: u theo phương ngang, v theo độ cao (hàng ngói/đá nằm ngang)
   return texture2D(uArchTex, p.zy * s) * w.x + texture2D(uArchTex, p.xy * s) * w.z + texture2D(uArchTex, p.xz * s) * w.y; }
 void main() {`)
@@ -98,8 +108,18 @@ void main() {`)
     vec3 V = normalize(vPaintW - cameraPosition), Nw = normalize(vArchN), Rf = reflect(V, Nw);
     float fr = pow(1.0 - abs(dot(V, Nw)), 2.0), sky = smoothstep(-0.2, 0.8, Rf.y);
     outgoingLight = mix(outgoingLight, mix(vec3(0.55, 0.62, 0.66), vec3(0.78, 0.9, 1.0), sky), (0.25 + 0.45 * fr) * (1.0 - uArchNight));
-    vec3 cell = floor(vPaintW * vec3(0.7, 0.45, 0.7)); float on = step(0.32, fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453));
+    vec3 cell = floor(vPaintW * vec3(0.7, 0.45, 0.7)); float on = step(0.382, fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453));
     outgoingLight = mix(outgoingLight, vec3(0.92, 0.66, 0.34) * (0.55 + 0.2 * on), uArchNight * (0.3 + 0.55 * on)); }
+#ifdef ARCH_WASH
+  else if (uArchNight > 0.02) {   // đèn hắt chân tường + đèn treo hành lang + ánh phố hắt nhẹ lên mọi mặt đứng
+    vec3 Nw = normalize(vArchN); float acc = 0.0;
+    for (int i = 0; i < ${WASH_MAX}; i++) { if (i >= uWashN) break; vec4 L = uWashL[i]; vec3 d = vPaintW - L.xyz;
+      if (L.w < 0.5) { float h = d.y, r = length(d.xz), wd = 0.3 + 0.42 * max(h, 0.0);
+        acc += (1.0 - smoothstep(0.45 * wd, wd, r)) * step(-0.05, h) * (1.0 - smoothstep(0.8, 5.0, h)) * step(0.0, 0.02 - dot(Nw.xz, d.xz)) * (1.0 - abs(Nw.y)); }
+      else { float r = length(d); acc += (1.0 - smoothstep(0.2, 2.4, r)) * 0.8 * (0.4 + 0.6 * max(0.0, -dot(Nw, d) / max(r, 0.01))); } }
+    outgoingLight += diffuseColor.rgb * vec3(1.0, 0.66, 0.34) * uArchNight * (min(acc, 1.6) * 0.5 + 0.05 * (1.0 - abs(Nw.y)));
+  }
+#endif
 #include <opaque_fragment>`);
   };
   return m;

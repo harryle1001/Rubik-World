@@ -36,3 +36,8 @@ Draw call gần như không đổi; tam giác +3…12 % (tầm nhìn xa hơn). T
 - Suối Safari (dải xanh phẳng, bờ khối hồng) thuộc `zone-extra.js` — chưa thay bằng bờ cuội/lau sậy.
 - ~~`academy/far.js` giả định mặt cắt xa 296 m~~ — đã sửa ở 39eeea9 (377/322 m).
 - Nới `ISLAND_R`/`RING`: không làm (ảnh hưởng đường, khu, va chạm, bản đồ).
+
+## Đợt 2 (soát ảnh trước/sau 04/12, mục 5–6)
+- **Cỏ xám đục** → do (1) mùa đông `weather.js` kéo lá/cỏ về xám sương giá 60 % và (2) vùng rêu `meadow.js` khử bão hoà. Đông đảo nhiệt đới giờ chỉ se lạnh nhẹ (`dong: [0.15, 0.236, 0]`), rêu ngả xanh lục đậm thay vì xám. Vùng khô Safari/Resort giữ vàng rơm.
+- **Cây trụi lẫn mùa** trên đồi sau nhà ở = bụi tre `paint/bamboo.js`: ở xa, mipmap làm lá cắt alpha biến mất, chỉ còn thân. Lá dày 89 lá/ô, tấm lá ×φ, alphaTest 0,382 → ở xa vẫn là chùm lá xanh. Cả đảo một mùa.
+- Ảnh kiểm (chụp bằng `gemini/scripts/chup-so-sanh.mjs`, cổng riêng 3019): `docs/shots/the-gioi/mua/`.
