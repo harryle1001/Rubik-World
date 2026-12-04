@@ -13,7 +13,7 @@ function v81aFit(g, name, x, y, w, h, s){
   const ys = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
   g.drawImage(V80A.img, r[0], r[1], r[2], r[3], Math.round(x + (w - dw)/2), Math.round(y + h - dh), dw, dh); g.imageSmoothingEnabled = ys; return true;
 }
-// canvas đệm theo khoá (xoá khi đổi mùa)
+// canvas đệm theo khoá (khoá có mùa → đổi mùa tự dựng ảnh mới; tối đa 80 ảnh)
 function v81aCv(key, w, h, draw){
   let c = V81A.cv.get(key); if(c) return c; c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false; try { draw(g); } catch(e){ console.warn('v81a', e); }
@@ -35,8 +35,14 @@ function v81aInit(){
   if(typeof v64sBenchSpr === 'function'){ const b0 = v64sBenchSpr; v64sBenchSpr = function(){ if(!v81aOk()) return b0.apply(this, arguments); return v81aCv('bench', 72, 34, g => v81aFit(g, 'bench', 0, 0, 72, 32, 1)); }; }
   if(typeof v65dPlotSpr === 'function'){ const p0 = v65dPlotSpr; v65dPlotSpr = function(i, s){ if(!v81aOk()) return p0.apply(this, arguments);
     const shop = s && (s.kind === 'shop' || s.kind === 'pshop'), nm = shop ? (i % 2 ? 'shop_blue' : 'shop_red') : 'house_' + V81A_ROOFS[i % V81A_ROOFS.length];
-    return v81aCv('plot|' + nm, 195, 208, g => v81aFit(g, nm, -1, 0, 196, 208, 2)); }; }
-  // đổi mùa / atlas vừa tải: dựng lại ảnh đệm
-  let se = season; setInterval(() => { if(season !== se){ se = season; V81A.cv.clear(); } }, 3000);
-  if(typeof V64S === 'object' && V64S.spr && typeof V64S.spr.clear === 'function'){ const t = setInterval(() => { if(v81aOk()){ clearInterval(t); try { V64S.spr.clear(); } catch(e){} } }, 300); }
+    const col = (s && s.col) || '#ffd23f', own = !!(s && s.own), se = season;
+    return v81aCv(['plot', nm, own ? 1 : 0, col, se].join('|'), 195, 208, g => { v81aFit(g, nm, -1, 0, 196, 208, 2);
+      const P = c => typeof v80aPalColor === 'function' ? v80aPalColor(c) : c;
+      // mái hiên cửa hàng theo màu người chơi chọn
+      if(shop){ g.globalCompositeOperation = 'source-atop'; g.fillStyle = P(col); for(let k = 0; k < 14; k += 2) g.fillRect(15 + k*12, 110, 12, 16); g.globalCompositeOperation = 'source-over'; }
+      // mùa đông: tuyết phủ mái (chỉ trên phần đã vẽ)
+      if(se === 'dong'){ g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#ffffff'; g.fillRect(0, 18, 196, 12); g.fillStyle = '#e4ecf4'; g.fillRect(0, 30, 196, 6); g.globalCompositeOperation = 'source-over'; }
+      // nhà của chính mình: cờ ★ màu người chơi trên mái
+      if(own){ g.fillStyle = '#1f2433'; g.fillRect(29, 2, 4, 44); g.fillRect(33, 2, 30, 22); g.fillStyle = P(col); g.fillRect(33, 4, 28, 18); g.fillStyle = '#fbf1d3'; g.font = '700 16px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★', 47, 14); }
+    }); }; }
 }
