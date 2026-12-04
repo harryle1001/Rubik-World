@@ -185,7 +185,7 @@ function scarf(L, d){
   const o = {out:'r0'};
   if(d === 'd'){ const r = L.rows('fx', [[-21, -3, 3], [-20, -2, 2], [-19, -1, 1], [-18, -1, 0], [-17, -1, 0], [-16, 0, 0]], o); L.fxFill(r, 'r1'); L.dot(0, -20, 'r0'); L.dot(-2, -21, 'p1'); }
   else if(d === 'u'){ const r = L.rows('fx', [[-21, -4, 4]], o); L.fxFill(r, 'r1'); }
-  else { const r = L.rows('fx', [[-21, -5, -2], [-20, -5, -3], [-19, -5, -4]], o); L.fxFill(r, 'r1'); L.dot(-5, -21, 'p1'); }
+  else { const r = L.rows('fx', [[-21, -4, -1], [-20, -4, -2], [-19, -4, -3], [-18, -4, -4]], o); L.fxFill(r, 'r1'); L.dot(-4, -21, 'p1'); }
 }
 // cặp sau lưng
 function bag(L, d){
