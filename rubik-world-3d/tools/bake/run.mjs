@@ -12,8 +12,14 @@ const opt = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('
 const zone = opt('zone'); if (!zone) { console.log('Dùng: node tools/bake/run.mjs --zone=lighthouse'); process.exit(2); }
 if (!process.argv.includes('--chi-nuong')) execFileSync(process.execPath, [path.join(ROOT, 'tools/bake/export-zone.mjs'), `--zone=${zone}`, ...(opt('url') ? [`--url=${opt('url')}`] : [])], { stdio: 'inherit' });
 const inp = path.join(ROOT, 'tools/bake/in', zone);
-const out = execFileSync(BLENDER, ['-b', '--factory-startup', '--python', path.join(ROOT, 'tools/bake/bake.py'), '--', inp + '.glb', inp + '.keys.json', path.join(ROOT, 'client/assets/baked'), zone, opt('mau') || '64', opt('tam') || '3'], { encoding: 'utf8', maxBuffer: 64 << 20 });
-const line = out.split('\n').find(l => l.startsWith('BAKE_JSON '));
-if (!line) { console.error(out.slice(-3000)); console.error('✗ nướng hỏng'); process.exit(1); }
+// card đang bị app khác giữ VRAM (trình duyệt thử, ComfyUI…) → Cycles có thể hết bộ nhớ: thử lại tối đa 3 lần, nghỉ 13 s giữa các lần
+let out = '', line = null;
+for (let lan = 1; lan <= 3 && !line; lan++) {
+  try { out = execFileSync(BLENDER, ['-b', '--factory-startup', '--python', path.join(ROOT, 'tools/bake/bake.py'), '--', inp + '.glb', inp + '.keys.json', path.join(ROOT, 'client/assets/baked'), zone, opt('mau') || '64', opt('tam') || '1.618'], { encoding: 'utf8', maxBuffer: 64 << 20 }); }
+  catch (e) { out = String(e.stdout || '') + String(e.stderr || ''); }
+  line = out.split('\n').find(l => l.startsWith('BAKE_JSON '));
+  if (!line && lan < 3) { console.log(`! nướng lần ${lan} hỏng (${/out of (GPU )?memory/i.test(out) ? 'hết bộ nhớ card' : 'lỗi khác'}) — thử lại sau 13 s`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 13000); }
+}
+if (!line) { console.error(out.slice(-3000)); console.error('✗ nướng hỏng sau 3 lần'); process.exit(1); }
 const r = JSON.parse(line.slice(10));
-console.log(`✓ nướng ${zone}: ${r.meshes} lưới, ${r.verts} đỉnh, AO trung bình ${r.ao_tb} (${r.device}) → client/assets/baked/${zone}.bin`);
+console.log(`✓ nướng ${zone}: ${r.meshes} lưới, ${r.verts} đỉnh, AO trung bình ${r.ao_tb} (${r.device}) → client/assets/baked/${zone}.bin${r.bo_qua_kin.length ? ` · bỏ ${r.bo_qua_kin.length} lưới trong không gian kín: ${r.bo_qua_kin.join(', ')}` : ''}`);

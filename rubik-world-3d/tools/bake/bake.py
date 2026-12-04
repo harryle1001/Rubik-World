@@ -1,4 +1,4 @@
-# blender -b --factory-startup --python tools/bake/bake.py -- <vào.glb> <keys.json> <thư_mục_ra> <khu> [mẫu=64] [tầm_AO_m=3]
+# blender -b --factory-startup --python tools/bake/bake.py -- <vào.glb> <keys.json> <thư_mục_ra> <khu> [mẫu=64] [tầm_AO_m=1.618]
 # BƯỚC 2 NƯỚNG SÁNG (GĐ 1b): Cycles trên card NVIDIA (OptiX, lùi CUDA) nướng bóng góc khuất (AO) vào màu đỉnh của các lưới bake__<i>;
 # vật che occ__<i> chỉ góp bóng. Lưới không index → mỗi đỉnh đúng 1 góc → AO theo đúng thứ tự đỉnh glTF (Blender giữ thứ tự khi nhập).
 # Ra: <thư_mục_ra>/<khu>.bin (Uint8, 1 byte/đỉnh, nối liền theo i) + <khu>.json ({v, zone, ao_m, samples, meshes:{khoá:{hash,n,off}}}).
@@ -7,7 +7,8 @@ import bpy, sys, json, os, array
 a = sys.argv[sys.argv.index('--') + 1:]
 src, keys_path, out_dir, zone = a[0], a[1], a[2], a[3]
 samples = int(a[4]) if len(a) > 4 else 64
-ao_m = float(a[5]) if len(a) > 5 else 3.0   # Fibonacci 3 m: tầm tia AO
+ao_m = float(a[5]) if len(a) > 5 else 1.618   # φ m: tầm tia AO — chỉ bóng tiếp xúc (3 m làm trong tháp/phòng tối đều)
+MIN_TB = 0.45   # lưới có AO trung bình thấp hơn = nằm trong không gian kín → bỏ (game giữ ánh sáng thường cho lưới đó)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -24,6 +25,8 @@ for t in ('OPTIX', 'CUDA'):
     except TypeError: pass
 if not dev: raise SystemExit('KHÔNG THẤY CARD NVIDIA (OptiX/CUDA) — không nướng bằng CPU')
 sc.cycles.device = 'GPU'; sc.cycles.samples = samples
+try: sc.cycles.use_auto_tile = True; sc.cycles.tile_size = 512   # ô nhỏ → ít bộ nhớ card khi các app khác đang giữ VRAM
+except AttributeError: pass
 sc.world = sc.world or bpy.data.worlds.new('w')
 sc.world.light_settings.distance = ao_m
 
@@ -49,13 +52,14 @@ for _, o in targets: o.select_set(True)
 bpy.context.view_layer.objects.active = targets[0][1]
 bpy.ops.object.bake(type='AO', target='VERTEX_COLORS')
 
-buf = array.array('B'); meshes = {}
+buf = array.array('B'); meshes = {}; skipped = []
 for k, o in targets:
     me = o.data; n = len(me.vertices); ca = me.color_attributes['AO']
     vi = [0] * len(me.loops); me.loops.foreach_get('vertex_index', vi)
     col = [0.0] * (len(me.loops) * 4); ca.data.foreach_get('color', col)
     ao = [255] * n
     for li, v in enumerate(vi): ao[v] = max(0, min(255, round(col[li * 4] * 255)))
+    if sum(ao) / max(1, n) / 255 < MIN_TB: skipped.append(k['key']); continue
     meshes[k['key']] = {'hash': k['hash'], 'n': n, 'off': len(buf)}
     buf.extend(ao)
 os.makedirs(out_dir, exist_ok=True)
@@ -63,4 +67,4 @@ with open(os.path.join(out_dir, zone + '.bin'), 'wb') as f: buf.tofile(f)
 with open(os.path.join(out_dir, zone + '.json'), 'w', encoding='utf-8') as f:
     json.dump({'v': 1, 'zone': zone, 'ao_m': ao_m, 'samples': samples, 'device': dev, 'meshes': meshes}, f, ensure_ascii=False)
 avg = sum(buf) / max(1, len(buf)) / 255
-print('BAKE_JSON ' + json.dumps({'zone': zone, 'meshes': len(meshes), 'verts': len(buf), 'ao_tb': round(avg, 3), 'device': dev}))
+print('BAKE_JSON ' + json.dumps({'zone': zone, 'meshes': len(meshes), 'verts': len(buf), 'ao_tb': round(avg, 3), 'device': dev, 'bo_qua_kin': skipped}, ensure_ascii=False))
