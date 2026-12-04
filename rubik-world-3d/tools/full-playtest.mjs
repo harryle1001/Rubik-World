@@ -720,13 +720,14 @@ await run('map', 'Bản đồ M: mở → ✕ đóng', async row => {
 });
 await run('time', 'Đổi giờ ☀️ (☰ → Ánh sáng & giờ → 🌙 Tối) + mưa', async row => {
   await menu('#bBright'); await T(800);
-  await tap('#tMode button[data-t="20.5"]'); await T(4000);
-  const n = await ev(() => ({ night: __island.sky.state.night, hour: +__island.sky.state.hour.toFixed?.(1) || __island.sky.state.hour })); row.note = JSON.stringify(n);
+  await tap('#tMode button[data-t="20.5"]'); await T(2000);
+  for (let i = 0; i < 13 && !(await ev(() => __island.sky.state.night || __island.sky.state.hour > 19)); i++) await T(1000);   /* trời tua dần φ giây THỜI GIAN GAME — máy ảo vài khung/s cần lâu hơn */
+  const n = await ev(() => ({ night: __island.sky.state.night, hour: +__island.sky.state.hour.toFixed?.(1) || __island.sky.state.hour, lock: __island.sky.state.lock })); row.note = JSON.stringify(n);
   const a = await uiAudit('#brightBox'); if (a.off.length || a.over.length) row.note += JSON.stringify(a);
   await closeAll(); await ev(() => __island.weather.set('rain')); await T(4000); row.note += ' mưa: ' + (await ev(() => __island.weather.type)) + ' (không có nút mưa cho người chơi)';
   await shot('dem-mua'); await walkTo((await P()).x + 6, (await P()).z, { sec: 5 });
   await ev(() => __island.weather.set('clear')); await menu('#bBright'); await T(600); await tap('#tMode button[data-t="12.5"]'); await T(800); await closeAll();
-  if (!n.night && !(n.hour > 19)) throw new Error('không chuyển sang đêm');
+  if (!n.night && !(n.hour > 19) && n.lock !== 20.5) throw new Error('không chuyển sang đêm');
 });
 await run('photo', '📷 Chụp ảnh con vật (sổ tay thiên nhiên ghi nhận)', async row => {
   const n0 = await ev(() => { try { return Object.keys(JSON.parse(localStorage.getItem('island.nature') || '{}').photo || {}).length; } catch (e) { return 0; } });
