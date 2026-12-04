@@ -22,12 +22,12 @@
   "near": 11930,
   "far": 1348
  },
- "moved": 2.22,
+ "moved": 1.42,
  "skip": true,
  "stats": {
-  "calls": 355,
-  "tris": 868911,
-  "frames": 178
+  "calls": 348,
+  "tris": 922877,
+  "frames": 181
  },
  "errors": []
 }
