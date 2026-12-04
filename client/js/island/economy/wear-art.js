@@ -113,7 +113,7 @@ const CAPE = {
     const s = K.S, cr = mix('glass', 'flowerPink', 0.38), out = [];
     const L = [[0.02 * s, 0.34, 1.5 * PI, C('flowerPink'), 0], [K.kneeY - 0.04 * s, 0.3, 1.3 * PI, mix('flowerPink', 'stoneCreamL', 0.5), 1], [K.chestY - 0.06 * s, 0.22, 1.12 * PI, C('stoneCreamL'), 0]];
     L.forEach(([yB, rB, th, col, sc], i) => { const o = capeBase(K, { yT: K.neckY - (0.01 - i * 0.004) * s, yB, rT: (0.105 + i * 0.006) * s, rSh: (0.225 + i * 0.01) * s, rB: Math.max(rB * s, (0.24 + i * 0.01) * s) + i * 0.008, th, nA: 26 });
-      out.push({ b: 'chest', sw: i < 2 ? 1 : 0, kind: 'shell', g: shell({ ...o, f: i === 0 ? (v, u, t) => { v.z += 0.144 * s * Math.max(0, Math.cos((u - 0.5) * PI)) * t * t * t; } : scallop(sc ? 5 : 3, 0.034 * s), col }) });
+      out.push({ b: 'chest', sw: i < 2 ? 1 : 0, kind: 'shell', g: shell({ ...o, f: i === 0 ? (v, u, t) => { v.z -= 0.144 * s * Math.max(0, Math.cos((u - 0.5) * PI)) * t * t * t; /* đuôi ra sau gót: lưng ở −z */ } : scallop(sc ? 5 : 3, 0.034 * s), col }) });
       if (i === 0) for (let k = 0; k < 8; k++) { const p = onShell(o, (k + 0.5) / 8, 0.97, 0.01); out.push({ b: 'chest', sw: 1, g: part(new THREE.OctahedronGeometry(0.014 * s, 0), cr, M(p.x, p.y + 0.02 * s, p.z, 0, k, 0, 1, 1.6, 1)) }); } });
     for (const sx of [-1, 1]) out.push({ b: 'chest', g: part(new THREE.OctahedronGeometry(0.034 * s, 0), cr, M(sx * 0.13 * s, K.shY + 0.03 * s, K.chestZ, 0, PI / 4, 0, 1.2, 0.8, 1)) });
     return out;
@@ -432,7 +432,7 @@ function build(entries) {   // gộp theo (xương, loại vật liệu, có lư
 }
 /** gắn các món (mảng id) lên nhân vật; trả về { objs, swings } để gỡ / cho vạt áo lượn */
 export function mountWear(hero, root, ids) {
-  const out = { objs: [], swings: [] }, list = ids.filter(id => WEAR_BUILD[id]); if (!list.length || !hero || !root) return out;
+  const out = { objs: [], swings: [] }, list = ids.filter(id => typeof id === 'string' && Object.hasOwn(WEAR_BUILD, id));   // id từ mạng: chỉ nhận món có thật (chặn 'constructor'…) if (!list.length || !hero || !root) return out;
   const K = measure(hero, root); if (!K) return out;
   for (const id of list) for (const x of build(WEAR_BUILD[id](K).filter(e => !e.ic))) {
     const bone = K.bones[x.b]; if (!bone) { x.mesh.geometry.dispose(); continue; }
