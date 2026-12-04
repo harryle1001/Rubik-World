@@ -84,11 +84,11 @@ export function createLedge(ctx, T) {
       if (sA < 0) continue;
       if (++free >= 3) {   // 3 ô trống liền nhau sau vật cản → chỗ đáp
         if (sB - sA > 0.9) return null;
-        const ls = sB + 0.5, lx = px + dx * ls, lz = pz + dz * ls, g = supAt(lx, lz, y0 + 0.8);
+        const ls = sB + 1 / PHI, lx = px + dx * ls, lz = pz + dz * ls, g = supAt(lx, lz, y0 + 0.8);
         if (Math.abs(g - y0) > 0.35 || (g < W - 0.3 && !ctx.dive)) return null;   // đáp xuống mặt ngang chân (cao hơn thì là bậc/mép → leo)
         if (!roomAt(lx, lz, g)) return null;
         // chỗ đáp phải đủ cho cả người (2 bên ± 0,4 m) và còn lối đi tiếp ≥ 1,35 m: khe hẹp giữa vành bồn cây và gốc cây → nhảy vào kẹt cứng không ra được
-        for (const [ox, oz] of [[-dz * 0.4, dx * 0.4], [dz * 0.4, -dx * 0.4], [dx * 0.45, dz * 0.45], [dx * 0.9, dz * 0.9], [dx * 1.35, dz * 1.35]]) if (!roomAt(lx + ox, lz + oz, g) || Math.abs(supAt(lx + ox, lz + oz, y0 + 0.8) - g) > 0.35) return null;
+        for (const [ox, oz] of [[-dz * 0.4, dx * 0.4], [dz * 0.4, -dx * 0.4], [-dx * 0.35, -dz * 0.35], [dx * 0.45, dz * 0.45], [dx * 0.9, dz * 0.9], [dx * 1.35, dz * 1.35]]) if (!roomAt(lx + ox, lz + oz, g) || Math.abs(supAt(lx + ox, lz + oz, y0 + 0.8) - g) > 0.35) return null;
         return { top, lx, lz, g, ls };
       }
     }
