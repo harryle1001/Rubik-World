@@ -63,7 +63,7 @@ export function createNet(ctx) {
   // nạp thư viện client của socket.io (server tự phục vụ ở /socket.io/socket.io.js)
   // trong app (Capacitor) thư viện có sẵn ở /lib và server ở xa: window.ISLAND_SERVER
   const server = window.ISLAND_SERVER || '';
-  const s = document.createElement('script'); s.src = server ? '/lib/socket.io.min.js' : '/socket.io/socket.io.js';
+  const s = document.createElement('script'); s.src = server ? (window.ISLAND_SOCKET_LIB || '/lib/socket.io.min.js') : '/socket.io/socket.io.js';   // bản Artifact: thư viện từ CDN (build-artifact.sh)
   s.onload = () => {
     sock = window.io(server + '/island', { transports: ['websocket', 'polling'], auth: cb => cb({ token: getToken() }) });
     sock.on('connect', () => { for (const id of [...others.keys()]) remove(id); sock.emit('join', { name: ctx.playerName, hue: ctx.hue, adminKey: net.adminKey || undefined }); sendLook(); if (lastMg) sock.emit('mg', lastMg); setStatus(); fire('connect'); });   // nối lại: báo lại game đang chơi
