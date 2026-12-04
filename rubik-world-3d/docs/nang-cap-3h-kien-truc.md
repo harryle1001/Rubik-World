@@ -52,3 +52,5 @@ Concept Gemini (tạo bằng Gemini cho dự án): `docs/gemini/kien-truc/truong
 Draw call (max 800 ms): đền 254 → 252–210 (đêm), sân bay 192 → 202, làng nổi 68 → 68, ga 253 (trước không đo).
 
 Kiểm thử đợt 2 (cổng riêng 3021, chạy lần lượt): `collide-test --sweep` 2832 s / đủ các điểm tới hải đăng → **1 ca xuyên duy nhất là nhà chứa máy bay (127, 140) — ca có sẵn**; ca đồi (5,-255) của đợt 1 không lặp lại.
+
+Full-playtest đợt 2 (desk, :3021): 12 đạt / 21 lỗi. Ca `walk` kẹt ở điểm xuất phát như bản gốc (đã đối chứng đợt 1). Từ ca `train` trở đi người chơi còn ở trên tàu (mọi toast sau đều "Chào mừng lên Tàu Pha Lê") → các ca academy/house/class/forest/destiny/lighthouse/village/slopes/bike/swim/ledge/emotes/ferry/time/photo lỗi dây chuyền, không thuộc khu kiến trúc; cần phiên E chạy lại trên :3000 khi máy rảnh.
