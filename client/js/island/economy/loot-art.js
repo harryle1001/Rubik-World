@@ -9,10 +9,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toon, addOutline } from '../style.js';
 import { PAL, PHI } from '../sample/palette.js';
 
-const C = k => (PAL[k] ? PAL[k].color : new THREE.Color(k)).clone();
+export const C = k => (PAL[k] ? PAL[k].color : new THREE.Color(k)).clone();
 const col = c => (c instanceof THREE.Color ? c : new THREE.Color(c));
 // mảnh: hình học + màu → không chỉ mục, gắn màu đỉnh (gộp được mọi kiểu hình cơ bản)
-function part(geo, color, m) {
+export function part(geo, color, m) {
   if (m) geo.applyMatrix4(m);
   const g = geo.index ? geo.toNonIndexed() : geo; if (g !== geo) geo.dispose();
   const c = col(color), n = g.attributes.position.count, a = new Float32Array(n * 3);
@@ -20,9 +20,9 @@ function part(geo, color, m) {
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
   return g;
 }
-const M = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
+export const M = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
 // biến dạng đỉnh theo hàm (gân vỏ sò, xoắn ốc…)
-function warp(geo, f) { const p = geo.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); f(v); p.setXYZ(i, v.x, v.y, v.z); } geo.computeVertexNormals(); return geo; }
+export function warp(geo, f) { const p = geo.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); f(v); p.setXYZ(i, v.x, v.y, v.z); } geo.computeVertexNormals(); return geo; }
 
 const R = 0.16;   // cỡ gốc 1 món (≈ 0,42 m / φ²)
 const BUILD = {
@@ -96,15 +96,19 @@ const icons = new Map(); let rig = null;
 export function lootIcon(id, renderer) {
   if (icons.has(id)) return icons.get(id);
   if (!renderer) return null;
+  return snapIcon(id, lootModel(id), geoOf(id).boundingSphere, renderer);
+}
+/** chụp 1 vật bất kỳ thành biểu tượng 96 px (dùng chung cho đồ mặc/chổi — economy/wear-art.js); key = khoá cache lootImg */
+export function snapIcon(id, o, bs, renderer) {
   const S = 96;
   if (!rig) {
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.05, 10);
     scene.add(new THREE.HemisphereLight('#fff6e8', '#b9a4c8', 1.15)); const d = new THREE.DirectionalLight('#fff0d2', 2.1); d.position.set(1.6, 2.6, 2); scene.add(d);
     rig = { scene, cam, rt: new THREE.WebGLRenderTarget(S, S, { samples: 4 }), buf: new Uint8Array(S * S * 4) };
   }
-  const o = lootModel(id), bs = geoOf(id).boundingSphere; rig.scene.add(o);
-  const dist = bs.radius * 1.08 / Math.sin(15 * Math.PI / 180);
-  rig.cam.position.set(bs.center.x + dist * 0.62, bs.center.y + dist * 0.52, bs.center.z + dist * 0.58); rig.cam.lookAt(bs.center); rig.cam.updateMatrixWorld();
+  rig.scene.add(o);
+  const dist = bs.radius * 1.08 / Math.sin(15 * Math.PI / 180), v = bs.view || [0.62, 0.52, 0.58];
+  rig.cam.position.set(bs.center.x + dist * v[0], bs.center.y + dist * v[1], bs.center.z + dist * v[2]); rig.cam.lookAt(bs.center); rig.cam.updateMatrixWorld();
   const prev = renderer.getRenderTarget(), pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
   renderer.setRenderTarget(rig.rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(rig.scene, rig.cam);
   renderer.readRenderTargetPixels(rig.rt, 0, 0, S, S, rig.buf);
