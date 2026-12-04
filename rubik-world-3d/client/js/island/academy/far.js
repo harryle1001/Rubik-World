@@ -6,8 +6,9 @@
 import * as THREE from 'three';
 import { C, ROT, heightLocal, toWorld, ISLE } from './plan.js';
 import { castleFarGeo } from './castle.js';
+import { CFG } from '../config.js';
 
-const NEAR = 296, PULL = 233, FAR = 1597;   // camera.far = 296 (sương đặc) → kéo bóng về 233 m (Fibonacci) cho chắc nằm trong
+const NEAR = CFG.view.far, PULL = 233, FAR = 1597, CLEAR = NEAR + 89;   // NEAR theo mặt cắt xa thật (máy tính 377, điện thoại 322 — phiên B nới tầm nhìn) ·   // camera.far = 296 (sương đặc) → kéo bóng về 233 m (Fibonacci) cho chắc nằm trong
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** gò đảo thô (lưới 21 m) cho bóng xa */
@@ -49,7 +50,7 @@ export function createFar(ctx) {
     g.visible = true; mound.visible = self.moundOn;
     const s = Math.min(1, PULL / d); g.position.copy(cam).addScaledVector(d3, s); g.scale.setScalar(s);
     // phối cảnh không khí: 296 m tan hẳn vào sương → 377 m rõ nhất → xa dần nhạt lại (tối đa 1/φ)
-    const k = 1 - (1 - (0.38 + 0.24 * smooth(377, FAR, d))) * smooth(NEAR, 377, d);
+    const k = 1 - (1 - (0.38 + 0.24 * smooth(CLEAR, FAR, d))) * smooth(NEAR, CLEAR, d);
     sil.copy(fog.color).multiplyScalar(0.56).lerp(slate, 0.38); mat.color.copy(sil).lerp(fog.color, k);
     const n = ctx.sky && ctx.sky.state ? ctx.sky.state.night || 0 : 0; wins.visible = n > 0.15; winMat.opacity = Math.min(1, (n - 0.15) * 2) * (1 - k * 0.6);
   };

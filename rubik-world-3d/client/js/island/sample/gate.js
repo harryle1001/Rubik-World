@@ -7,7 +7,7 @@ import { BLOCKS, PHI } from '../layout.js';
 import { Batch, GLOW_MATS } from '../decor.js';
 import { toon, gradientMap } from '../style.js';
 import { PAL } from './palette.js';
-import { archMat } from '../arch-tex.js';
+import { archMat, addWashLight } from '../arch-tex.js';
 
 const softOutline = new THREE.MeshBasicMaterial({ color: '#4a3548', side: THREE.BackSide });
 softOutline.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.022;'); };
@@ -193,10 +193,16 @@ function archGate({ ctx, scene, meshes, gx, gz, Y, rubikCube }) {
   [A / 2 + 0.8, A / 2 + 0.4].forEach((r, i) => B.push(new THREE.CylinderGeometry(r, r + 0.06, ST, 40, 1, false, Math.PI / 2, Math.PI), i % 2 ? G.light : G.stone2, 0, ST * (i + 0.5), -F + 0.02));
   rbox(B, A + 0.1, ST * 3, DEP + 0.1, 0, 0, 0, G.light, 0.04);
 
+  // đèn hắt chân 2 trụ chính mặt trước (quay ra sân đón): hộp sắt + mắt sáng trong 2 batch có sẵn; ánh sáng tính trong shader archMat({ wash }) → 0 draw call.
+  //   Shader còn 2/36 nguồn trống (school-front.js dùng 34) nên chỉ mặt trước; trụ ngoài + mặt sau đã có đèn lồng/đèn cột sân đón.
+  { const _v = new THREE.Vector3(), zf = F + 0.65 + 0.3;   // cách mặt đế chân trụ 0,3 m
+    for (const s of [-1, 1]) { const x = s * (A / 2 + P1 / 2);
+      Dt.box(0.26, 0.12, 0.2, x, 0.06, zf, G.iron); L.box(0.18, 0.03, 0.12, x, 0.135, zf, G.glow);
+      _v.set(x, 0.1, zf).applyMatrix4(M); addWashLight(_v.x, _v.y, _v.z, 0); } }
   // ---- XUẤT: 5 draw call ----
   const mat = toon('#ffffff', { vertexColors: true });
   for (const g of B.geos) { const p = g.attributes.position, c = g.attributes.color; for (let i = 0; i < p.count; i++) { _w.fromBufferAttribute(p, i); const k = 0.78 + 0.22 * Math.min(1, Math.max(0, (_w.y - Y) / (HU * PHI))); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); } }   // AO giả chân tường
-  const body = B.mesh(archMat({ ground: Y }), true); body.name = 'gate-body';
+  const body = B.mesh(archMat({ ground: Y, wash: true }), true); body.name = 'gate-body';
   const ol = new THREE.Mesh(body.geometry, softOutline); ol.raycast = () => {}; ol.castShadow = false; body.add(ol);
   const det = Dt.mesh(mat, false); det.name = 'gate-detail';
   const gm = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); GLOW_MATS.push(gm);

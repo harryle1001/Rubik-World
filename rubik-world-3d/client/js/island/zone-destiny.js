@@ -92,7 +92,7 @@ export function createDestiny(ctx) {
     const TINT = ['#3f8a45', '#4f9a4a', '#357a4c', '#5a9f4c', '#2f7a52'], edge = (x, z) => P.platDist(x, z) > -2.4;
     seen.forEach(([x, z], i) => { col(x, z, 1.05);   // bụi cách nhau 2,1 m → r 1,05 vẫn kín tường; cửa giữa 2 bụi rộng ~1,9 m (r 1,3 chỉ còn 1,4 m — trẻ dùng joystick kẹt)
       thick.push([x + (rnd() - 0.5) * 0.5, H(x, z) - 0.25, z + (rnd() - 0.5) * 0.5, 1.05 + rnd() * 0.4, rnd() * 6.28, TINT[i % 5]]);
-      if (edge(x, z) && i % 3 === 0 && polyD(P.TRAIL, x, z) > 5.5) N(['round', 'fat', 'oak'][i % 3], x + (rnd() - 0.5), z + (rnd() - 0.5), 9 + rnd() * 4, TINT[(i + 2) % 5]);   // cây chỉ ở viền ngoài, xa lối đi (không che camera)
+      if (edge(x, z) && i % 3 === 0 && polyD(P.TRAIL, x, z) > 8.5) N(['round', 'fat', 'oak'][i % 3], x + (rnd() - 0.5), z + (rnd() - 0.5), 9 + rnd() * 4, TINT[(i + 2) % 5]);   // cây chỉ ở viền ngoài, xa lối đi ≥ 8,5 m (không che camera; cây ×9–13 có cành sà thấp → va chạm tới ~6,4 m, trước 5,5 m chắn lối)
       else if (i % 4 === 1) N('fern', x + (rnd() - 0.5) * 1.6, z + (rnd() - 0.5) * 1.6, 1.2 + rnd() * 0.5);
       else if (i % 7 === 3) N('rockL', x, z, 2.2 + rnd(), '#a9a297', 0.1); });
     budget.wall = seen.length;
@@ -101,8 +101,8 @@ export function createDestiny(ctx) {
   { const inFog = (x, z) => x > P.FOG.x0 && x < P.FOG.x1 && z > P.FOG.z0 - 9 && z < P.FOG.z1;
     let n = 0, tries = 0; const want = low ? 13 : 21;
     while (n < want && tries++ < 900) { const x = P.PLAT.x0 + 3 + rnd() * (P.PLAT.x1 - P.PLAT.x0 - 6), z = P.PLAT.z0 + 3 + rnd() * (P.PLAT.z1 - P.PLAT.z0 - 6);
-      if (polyD(P.TRAIL, x, z) < 6.5 || (inFog(x, z) && polyD(FOGLINE, x, z) < 7.5) || P.MIST.some(m => Math.hypot(m[0] - x, m[1] - z) < 4) || Math.abs(x - P.RAMP.x) < 5 && z > P.RAMP.z1 - 2) continue;
-      N(['oak', 'round'][n % 2], x, z, 21 + rnd() * 5, ['#3f8a45', '#357a4c', '#2f7a45'][n % 3]); col(x, z, 1.1); n++; }   // cổ thụ 21–26 m: tán thành mái rừng trên đầu
+      if (polyD(P.TRAIL, x, z) < 8.5 || (inFog(x, z) && polyD(FOGLINE, x, z) < 7.5) || P.MIST.some(m => Math.hypot(m[0] - x, m[1] - z) < 4) || Math.abs(x - P.RAMP.x) < 5 && z > P.RAMP.z1 - 2) continue;
+      N(['oak', 'round'][n % 2], x, z, 21 + rnd() * 5, ['#3f8a45', '#357a4c', '#2f7a45'][n % 3]); col(x, z, 1.1); n++; }   // cổ thụ 21–26 m: tán thành mái rừng trên đầu · cách lối ≥ 8,5 m (cành sà thấp va chạm tới ~6,4 m — trước 6,5 m chắn lối mòn)
     for (let i = 0; i < (low ? 34 : 55); i++) { const x = P.PLAT.x0 + 3 + rnd() * (P.PLAT.x1 - P.PLAT.x0 - 6), z = P.PLAT.z0 + 3 + rnd() * (P.PLAT.z1 - P.PLAT.z0 - 6); if (polyD(P.TRAIL, x, z) < 1.3) continue; N(['fern', 'fern', 'bush', 'mushrooms', 'flowers'][i % 5], x, z, 0.8 + rnd() * 0.7, i % 5 === 4 ? '#c9a3ff' : undefined); } }
 
   // ----- A6. hai ngã ba đố hướng: biển đá + la bàn đá; ngã ba 2 có 4 thân cây rêu mặt Bắc -----
@@ -122,7 +122,8 @@ export function createDestiny(ctx) {
   for (const [x, z] of P.LANTERNS) lantern(x, z, 1.3);
   pathStones(FOGLINE, 2.1, 0.4);
   // ----- A8. trảng cổ thụ trước cầu: 3 cây khổng lồ, gốc cây có vòng năm (bí mật), khúc gỗ, nấm -----
-  for (const [x, z, s] of [[-121.5, -301.5, 28], [-110.5, -293.5, 24], [-121, -286.5, 26]]) { N('oak', x, z, s, '#2f7a45'); col(x, z, 1.5); for (let k = 0; k < 5; k++) N('fern', x + Math.cos(k * GOLD) * 2.2, z + Math.sin(k * GOLD) * 2.2, 1.1); }
+  for (const [x, z, s] of [[-121.5, -301.5, 17], [-110.5, -293.5, 21], [-121, -286.5, 26]]) {   // tỉ lệ 2 cây sát lối: gốc/rễ ×28 rộng 6,4 m chắn lối mòn → 17 / 21 (gốc ≤ 4 m, lối còn ≥ 0,7 m)
+    N('oak', x, z, s, '#2f7a45'); col(x, z, 1.5); for (let k = 0; k < 5; k++) N('fern', x + Math.cos(k * GOLD) * 2.2, z + Math.sin(k * GOLD) * 2.2, 1.1); }
   const STUMP = [-116.5, -293.2];
   { const [x, z] = STUMP, y = H(x, z); B.cyl(0.95, 1.15, 0.7, x, y - 0.1, z, '#7a5a3c', 9); for (let k = 0; k < 4; k++) G.cyl(0.9 - k * 0.2, 0.9 - k * 0.2, 0.012, x, y + 0.6 + k * 0.006, z, k % 2 ? '#c9a77a' : '#b08a5c', 13); col(x, z, 1.1); N('mushrooms', x + 1.3, z + 0.4, 1.2); N('log', -112, -300.5, 2.4, undefined); col(-112, -300.5, 0.9); }
 

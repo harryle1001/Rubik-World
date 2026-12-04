@@ -1,0 +1,309 @@
+{
+ "size": "desk",
+ "view": [
+  1280,
+  720
+ ],
+ "results": [
+  {
+   "id": "load",
+   "name": "Mở game (tới khi đảo sẵn sàng)",
+   "ok": true,
+   "note": "tải 12.3 s",
+   "errors": [],
+   "secs": 12
+  },
+  {
+   "id": "guest",
+   "name": "Bảng tài khoản → Chơi khách",
+   "ok": true,
+   "note": "",
+   "errors": [],
+   "secs": 13
+  },
+  {
+   "id": "intro",
+   "name": "Clip mở đầu → bấm Bỏ qua ⏭",
+   "ok": true,
+   "note": "",
+   "errors": [],
+   "secs": 8
+  },
+  {
+   "id": "avatar",
+   "name": "Tạo nhân vật (☰ → 🎨 Nhân vật → chọn → 💾 Lưu)",
+   "ok": true,
+   "note": " lưu: {\"base\":\"hair-m\",\"hair\":\"#7a5236\",\"eye\":\"#7a8a96\",\"skin\":0,\"glasses\":\"round\",\"ha",
+   "errors": [],
+   "secs": 17
+  },
+  {
+   "id": "walk",
+   "name": "Đi bộ từ cổng vào sân trường bằng joystick/phím (không rơi biển, không xuyên, không kẹt)",
+   "ok": true,
+   "note": " → (-52,9) {\"ok\":true,\"d\":1.2,\"stuck\":false,\"secs\":3,\"at\":[-53.8,9]} → (-9,8) {\"ok\":true,\"d\":2,\"stuck\":false,\"secs\":33.1,\"at\":[-11.9,8]}",
+   "errors": [],
+   "secs": 68
+  },
+  {
+   "id": "npc",
+   "name": "Nói chuyện NPC → trả lời câu hỏi → bấm ✕",
+   "ok": true,
+   "note": "💬Nói chuyện với Cô Lai (không có câu hỏi)",
+   "errors": [],
+   "secs": 15
+  },
+  {
+   "id": "mg",
+   "name": "Mọi mini game: vào (☰ → 🎮) → chơi 3 s → ✕ Thoát",
+   "ok": true,
+   "note": " cls-light(không có trong menu) cls-shape(không có trong menu) cls-brew(không có trong menu) cls-creature(không có trong menu) cls-astro(không có trong menu) cls-herb(không có trong menu) board-race(không có trong menu) 35 game, lỗi 0: ",
+   "errors": [],
+   "secs": 419
+  },
+  {
+   "id": "shop",
+   "name": "Cặp sách 🎒 → 🛒 Cửa hàng → mua 1 món bằng vàng → ✕",
+   "ok": true,
+   "note": " mua ride-balloon: 734→645",
+   "errors": [],
+   "secs": 7
+  },
+  {
+   "id": "bike",
+   "name": "Xe đạp 🚲: lên, đạp 4 s, xuống",
+   "ok": true,
+   "note": "đi 11.9 m / 3.0 s mô phỏng",
+   "errors": [],
+   "secs": 9
+  },
+  {
+   "id": "balloon",
+   "name": "Khinh khí cầu: lên, bay cao, bay tới, hạ, rời",
+   "ok": true,
+   "note": "cao 4.7 m",
+   "errors": [],
+   "secs": 16
+  },
+  {
+   "id": "plane",
+   "name": "Máy bay: lên → cất cánh → bay qua Học viện → nút đỏ nhảy ra → diều lượn → chạm đất",
+   "ok": true,
+   "note": "gần Học viện nhất 122 m diều mở đáp [-743.1,55,-736.4] đi lại được 8.1 m",
+   "errors": [],
+   "secs": 68
+  },
+  {
+   "id": "broom",
+   "name": "Chổi 🧹: gọi, bay lên, bay tới, hạ, xuống",
+   "ok": true,
+   "note": "cao 3.7 m",
+   "errors": [],
+   "secs": 15
+  },
+  {
+   "id": "board",
+   "name": "Ván bạc 🏄: lên, lướt, xuống",
+   "ok": true,
+   "note": "lướt 17.2 m",
+   "errors": [],
+   "secs": 10
+  },
+  {
+   "id": "boat",
+   "name": "Thuyền: lên thuyền buồm/ca nô ở làng chài, lái, lên bờ",
+   "ok": true,
+   "note": "⛵Lái thuyền buồm",
+   "errors": [],
+   "secs": 9
+  },
+  {
+   "id": "train",
+   "name": "Tàu Pha Lê: lên tàu ở ga đảo Rubik → tới ga Học viện → xuống tàu",
+   "ok": true,
+   "note": "🚂Lên tàu (12:00 → Học viện Pha Lê) → cách ga Học viện 46 m, trên tàu false",
+   "errors": [],
+   "secs": 57
+  },
+  {
+   "id": "academy",
+   "name": "Học viện: đi bộ tới cổng lâu đài → sân → Đại sảnh → nhận đũa → vào trong (7 tầng) → lên cầu thang",
+   "ok": false,
+   "note": " cổng:ok qua cổng:ok sân:ok đại sảnh:ok chân cầu thang:false lên cầu thang: y=1597.0 (tầng 1 ≈ 1605) · không lên được tầng 1 bằng cầu thang · toast: [\"🔔 Cầu thang sắp xoay! Đứng trên bậc sẽ được chở theo an toàn — đầu cầu thang có thể dẫn t\",\"🔔 Cầu thang sắp xoay! Đứng trên bậc sẽ được chở theo an toàn — đầu cầu thang có thể dẫn t\",\"☀️ Nắng đẹp☀️ Trời quang: nắng làm nước ao hồ bốc hơi — vòng tuần hoàn của nước lại bắt đầ\"]",
+   "errors": [],
+   "secs": 70,
+   "shot": "C:/Users/Admins/AppData/Local/Temp/fpg/desk-fail-academy.png",
+   "toasts": [
+    "🔔 Cầu thang sắp xoay! Đứng trên bậc sẽ được chở theo an toàn — đầu cầu thang có thể dẫn t",
+    "🔔 Cầu thang sắp xoay! Đứng trên bậc sẽ được chở theo an toàn — đầu cầu thang có thể dẫn t",
+    "☀️ Nắng đẹp☀️ Trời quang: nắng làm nước ao hồ bốc hơi — vòng tuần hoàn của nước lại bắt đầ"
+   ]
+  },
+  {
+   "id": "house",
+   "name": "Lễ chọn Nhà (Quả cầu) → phòng sinh hoạt nhà",
+   "ok": true,
+   "note": "nhà long y=288",
+   "errors": [],
+   "secs": 45
+  },
+  {
+   "id": "class",
+   "name": "Lớp học Học viện: tới cửa lớp → vào → ✕ Thoát",
+   "ok": true,
+   "note": "🚪Lớp Bùa Chú Ánh Sáng",
+   "errors": [],
+   "secs": 9
+  },
+  {
+   "id": "alley",
+   "name": "Phố Phép Thuật: đi bộ dạo phố",
+   "ok": true,
+   "note": " ok ok ok",
+   "errors": [],
+   "secs": 10
+  },
+  {
+   "id": "forest",
+   "name": "Rừng Học viện → hồ trong rừng",
+   "ok": true,
+   "note": "vào rừng {\"ok\":true,\"d\":0.3,\"stuck\":false,\"secs\":15.2,\"at\":[-1188.5,-805.8]} hồ {\"ok\":true,\"d\":0.6,\"stuck\":false,\"secs\":1.7,\"at\":[-1201.3,-801.8]}",
+   "errors": [],
+   "secs": 19
+  },
+  {
+   "id": "destiny",
+   "name": "Rừng Thiên Định (đảo chính): đi bộ vào thung lũng tới hồ",
+   "ok": false,
+   "note": "kẹt ở điểm 16/33 [-100,-302] {\"ok\":false,\"d\":6,\"stuck\":false,\"secs\":25.2,\"at\":[-106,-301.9]} tới hồ: false · không tới được hồ Rừng Thiên Định · water+27 [-106.6,-0.2,-251.5] · toast: [\"🌨️ Bão tuyết🌨️ Bão tuyết: tuyết dày kèm gió mạnh, tầm nhìn rất kém — gặp bão tuyết thì ở\",\"⛈️ Biển động! Gió giật làm sóng cao lên, ghe thuyền chạy về bến tránh gió. Trời giông khôn\",\"🌦️ Mưa phùn🌦️ Mưa phùn: hạt rất nhỏ (dưới 0,5 mm) rơi chậm, hay gặp cuối đông – đầu xuân\"]",
+   "errors": [],
+   "secs": 155,
+   "shot": "C:/Users/Admins/AppData/Local/Temp/fpg/desk-fail-destiny.png",
+   "toasts": [
+    "🌨️ Bão tuyết🌨️ Bão tuyết: tuyết dày kèm gió mạnh, tầm nhìn rất kém — gặp bão tuyết thì ở",
+    "⛈️ Biển động! Gió giật làm sóng cao lên, ghe thuyền chạy về bến tránh gió. Trời giông khôn",
+    "🌦️ Mưa phùn🌦️ Mưa phùn: hạt rất nhỏ (dưới 0,5 mm) rơi chậm, hay gặp cuối đông – đầu xuân"
+   ]
+  },
+  {
+   "id": "lighthouse",
+   "name": "Hải đăng: thuyền ra đảo đá → vào tháp → leo 144 bậc lên đỉnh",
+   "ok": true,
+   "note": "xuống bến -334,365 cửa tháp true vào tháp true cao nhất 25.7/25.9 m",
+   "errors": [],
+   "secs": 34
+  },
+  {
+   "id": "village",
+   "name": "Làng chài Vịnh Én: đi bộ dọc cầu tàu",
+   "ok": true,
+   "note": "{\"ok\":true,\"d\":2,\"stuck\":false,\"secs\":7.5,\"at\":[269.9,97.2]}",
+   "errors": [],
+   "secs": 9
+  },
+  {
+   "id": "slopes",
+   "name": "Leo 5 dốc chính (đi bộ/chạy lên tới đỉnh, không kẹt, không lơ lửng)",
+   "ok": true,
+   "note": " [-43,140 dốc 37%: lên 8.4/7.8 m 3.2s] [-140,47 dốc 31%: lên 6.6/6.5 m 3.1s] [29,-140 dốc 29%: lên 6.5/6.2 m 3.7s] [-140,-43 dốc 28%: lên 6.1/5.9 m 3.1s] [48,141 dốc 20%: lên 4.4/4.2 m 2.8s]",
+   "errors": [],
+   "secs": 24
+  },
+  {
+   "id": "bike-slope",
+   "name": "Xe đạp lên dốc (đứng đạp) → quay xuống dốc thả ga vẫn lăn",
+   "ok": true,
+   "note": "lên 9.0 m (đứng đạp 0.89, dốc đo 0.27) · xuống 8.8 m {\"ok\":true,\"d\":1.2,\"stuck\":false,\"secs\":9.3,\"at\":[-52.9,163.2]}",
+   "errors": [],
+   "secs": 38
+  },
+  {
+   "id": "bike-curve",
+   "name": "Xe đạp vào cua: ghi đông bẻ, xe nghiêng vào cua",
+   "ok": true,
+   "note": "nghiêng tối đa 0.32 rad · ghi đông 0.57 rad · đi 5.1 m",
+   "errors": [],
+   "secs": 10
+  },
+  {
+   "id": "swim",
+   "name": "Bơi: xuống nước sâu → bơi vào bờ → lên bờ đi bộ tiếp",
+   "ok": true,
+   "note": "dưới nước bơi: true · vào bờ {\"ok\":true,\"d\":1.9,\"stuck\":false,\"secs\":4.4,\"at\":[-21.9,69.2]} · trên bờ còn bơi: false · chạm đất true",
+   "errors": [],
+   "secs": 9
+  },
+  {
+   "id": "ledge",
+   "name": "Trèo gờ: đi vào mép cao 0,6–1,6 m → bám, đu lên, đứng trên mặt",
+   "ok": true,
+   "note": "hành động: mantle · cao thêm 1.15 m",
+   "errors": [],
+   "secs": 5
+  },
+  {
+   "id": "emotes",
+   "name": "5 cử chỉ qua vòng 😊: vẫy tay, cúi chào, vỗ tay, ăn mừng, nhảy",
+   "ok": true,
+   "note": "wave:wave/Wave · bow:bow/Bow · clap:clap/E_clap · cheer:cheer/Celebrate · dance1:dance1/U_Dance_Loop",
+   "errors": [],
+   "secs": 18
+  },
+  {
+   "id": "ferry",
+   "name": "Phà: lên phà ở bến → phà chạy, đứng/đi trên boong → tới bến xuống",
+   "ok": true,
+   "note": " phà đi 24.8 m · người dưới nước 0 lần · rời boong 0 lần · còn trên phà true",
+   "errors": [],
+   "secs": 66
+  },
+  {
+   "id": "spell",
+   "name": "Vòng phép: mở vòng ✨ → chọn 1 phép → phép được thi triển",
+   "ok": true,
+   "note": "vòng mở phép 1, năng lượng 55→55",
+   "errors": [],
+   "secs": 5
+  },
+  {
+   "id": "map",
+   "name": "Bản đồ M: mở → ✕ đóng",
+   "ok": true,
+   "note": "",
+   "errors": [],
+   "secs": 6
+  },
+  {
+   "id": "time",
+   "name": "Đổi giờ ☀️ (☰ → Ánh sáng & giờ → 🌙 Tối) + mưa",
+   "ok": true,
+   "note": "{\"night\":1,\"hour\":20.5} mưa: rain (không có nút mưa cho người chơi)",
+   "errors": [],
+   "secs": 14
+  },
+  {
+   "id": "photo",
+   "name": "📷 Chụp ảnh con vật (sổ tay thiên nhiên ghi nhận)",
+   "ok": true,
+   "note": " ảnh 0→1",
+   "errors": [],
+   "secs": 15
+  },
+  {
+   "id": "save",
+   "name": "Lưu → tải lại trang → Chơi khách → tiến độ còn nguyên",
+   "ok": true,
+   "note": "{\"s0\":{\"gold\":251,\"own\":5,\"house\":\"long\",\"av\":true},\"s1\":{\"gold\":251,\"own\":5,\"house\":\"long\",\"av\":true,\"intro\":false}}",
+   "errors": [],
+   "secs": 19
+  },
+  {
+   "id": "ui",
+   "name": "Rà giao diện lần cuối: nút chồng / tràn / chữ cắt / nút nhỏ",
+   "ok": true,
+   "note": "{\"n\":22,\"over\":[],\"off\":[],\"clip\":[],\"small\":[]}",
+   "errors": [],
+   "secs": 5
+  }
+ ]
+}

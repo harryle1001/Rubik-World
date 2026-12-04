@@ -11,7 +11,7 @@ import { Batch, GLOW_MATS, shadowCells } from './decor.js';
 import { addOutline } from './style.js';
 import { PAL } from './sample/palette.js';
 import { FC, cbox, scyl, archWindow, arcadeFront, hipRoofPlus, bellTower, vine, column } from './sample/facade.js';
-import { archMat } from './arch-tex.js';
+import { archMat, addWashLight } from './arch-tex.js';
 import { MOD, floorY, roofRise } from './standard.js';
 
 const P2 = PHI * PHI, P3 = P2 * PHI, P4 = P3 * PHI;
@@ -39,6 +39,10 @@ export function buildSchoolFront({ ctx, scene, meshes, Y }) {
   // lưới cục bộ → thế giới cho hộp va chạm: nhóm quay -π/2 quanh Y (+z cục bộ = tây, +x cục bộ = nam)
   const toW = (cx, cz, lx, lz) => [cx - lz, cz + lx];
   const wbox = (cx, cz, lx0, lx1, lz0, lz1, top) => { const [ax, az] = toW(cx, cz, lx0, lz0), [bx, bz] = toW(cx, cz, lx1, lz1); box(Math.min(ax, bx), Math.max(ax, bx), Math.min(az, bz), Math.max(az, bz), top); };
+  // đèn hắt chân tường (đêm): hộp đồng nhỏ + mắt kính sáng nằm trong 2 batch có sẵn; ánh sáng tính trong shader archMat({ wash })
+  const _v = new THREE.Vector3(), wl = (x, y, z, type) => { _v.set(x, y, z).applyMatrix4(B.pre); addWashLight(_v.x, _v.y, _v.z, type); };
+  const upLight = (x, y, z) => { G.box(0.26, 0.12, 0.2, x, y, z, C.iron); Lg.box(0.18, 0.03, 0.12, x, y + 0.12, z, C.glow); wl(x, y + 0.1, z, 0); };
+  const pendant = (x, y, z) => { G.box(0.02, 0.42, 0.02, x, y + 0.3, z, C.iron); G.hip(0.3, 0.12, 0.3, x, y + 0.28, z, C.iron); Lg.box(0.2, 0.26, 0.2, x, y, z, C.glow); wl(x, y, z, 1); };
   const wallLamp = (b, x, y, z) => {   // đèn tường đồng: tay sắt + lồng đèn + mũ
     G.box(0.06, 0.06, 0.42, x, y + 0.55, z + 0.2, C.iron); G.box(0.22, 0.32, 0.06, x, y + 0.4, z + 0.02, C.iron);
     Lg.box(0.2, 0.3, 0.2, x, y + 0.08, z + 0.42, C.glow);
@@ -76,6 +80,8 @@ export function buildSchoolFront({ ctx, scene, meshes, Y }) {
     B.group(0, 0, 0, Math.PI, () => { G.pre = B.pre; for (let i = 0; i < 8; i++) if (i % 2) archWindow(B, G, G, -L / 2 + (i + 0.5) * BAY, floorY(1) + 0.95, zf, 0.8, 0.8 * PHI + 0.4, 0); });   // mặt sau nhìn vào sân trường
     G.pre = B.pre;
     for (let i = 1; i < 8; i++) wallLamp(G, -L / 2 + i * BAY, floorY(1) + 1.55, zf);
+    for (let i = 1; i < 8; i++) upLight(xs[i], 0.15, zf + 0.3);                                    // hắt sáng từng cột vòm lên tới gờ ban công
+    for (let i = 0; i < 8; i++) pendant(-L / 2 + (i + 0.5) * BAY, floorY(1) - 0.2 - 0.62, 0.35);   // đèn treo giữa mỗi nhịp hành lang
     // diềm trán + phào mái răng cưa
     B.box(L, 0.5, T + 0.06, 0, HT - 0.5, zf - T / 2, C.frieze);
     cbox(B, L + 0.3, 0.12, D + 0.5, 0, HT, 0, C.trim, 0.04); cbox(B, L + 0.6, 0.14, D + 0.8, 0, HT + 0.12, 0, C.trim, 0.04);
@@ -120,6 +126,7 @@ export function buildSchoolFront({ ctx, scene, meshes, Y }) {
       for (let k = 0; k < 3; k++) cbox(B, dw + 1.4 - k * 0.3, 0.15, 0.4, 0, k * 0.15, a / 2 + 0.6 - k * 0.39, C.stone, 0.03);    // 3 bậc thềm (0,15 × 0,39)
       cbox(B, dw + 1.0, 0.14, 0.9, 0, MOD.plinth + dh + 0.35, a / 2 + 0.45, C.trim, 0.04);                                     // ô văng đá trên cửa
       wallLamp(G, -dw / 2 - 0.55, MOD.plinth + 1.6, a / 2); wallLamp(G, dw / 2 + 0.55, MOD.plinth + 1.6, a / 2);
+      for (const s of [-1, 1]) upLight(s * (a / 2 - 0.42), 0.15, a / 2 + 0.32);                    // hắt sáng 2 góc đá chẻ
       for (const s of [-1, 1]) { G.cyl(0.34, 0.26, 0.5, s * (dw / 2 + 1.0), 0, a / 2 + 0.9, PAL.roof.hex, 8); G.ball(0.4, s * (dw / 2 + 1.0), 0.75, a / 2 + 0.9, PAL.leaf.hex, 1, 1.2, 1); }
     }
     cbox(B, a + 0.4, 0.14, a + 0.4, 0, h, 0, C.trim, 0.04); cbox(B, a + 0.8, 0.16, a + 0.8, 0, h + 0.14, 0, C.trim, 0.04);
@@ -133,8 +140,8 @@ export function buildSchoolFront({ ctx, scene, meshes, Y }) {
   // ================= XUẤT: 4 draw call =================
   const _w = new THREE.Vector3();
   for (const g of B.geos) { const p = g.attributes.position, c = g.attributes.color; for (let i = 0; i < p.count; i++) { _w.fromBufferAttribute(p, i); const k = 0.8 + 0.2 * Math.min(1, Math.max(0, (_w.y - Y) / 2.4)); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); } }   // AO giả chân tường
-  const body = B.mesh(archMat({ ground: Y }), true); body.name = 'school-front'; addOutline(body);
-  const det = G.mesh(archMat({ ground: Y }), false); det.name = 'school-front-detail';
+  const body = B.mesh(archMat({ ground: Y, wash: true }), true); body.name = 'school-front'; addOutline(body);
+  const det = G.mesh(archMat({ ground: Y, wash: true }), false); det.name = 'school-front-detail';
   const gm = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); GLOW_MATS.push(gm);
   const glow = Lg.mesh(gm, false); glow.name = 'school-front-glow';
   for (const m of [body, det, glow]) if (m) { scene.add(m); meshes.push(m); }

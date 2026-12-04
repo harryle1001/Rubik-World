@@ -32,7 +32,7 @@ const SEASON_W = {
   thu:  { clear: 0.36, windy: 0.2, rain: 0.13, drizzle: 0.06, storm: 0.14, fog: 0.04, cloudy: 0.07 },
   dong: { clear: 0.22, windy: 0.18, drizzle: 0.1, snow: 0.16, blizzard: 0.07, fog: 0.12, rain: 0.06, hail: 0.05, cloudy: 0.04 },
 };
-const SEASON_V = { xuan: [0, 0, 1], ha: [0, 0, 0], thu: [1, 0, 0], dong: [0.25, 0.6, 0] };   // → WIND.uSeason (terrain.js)
+const SEASON_V = { xuan: [0, 0, 1], ha: [0, 0, 0], thu: [1, 0, 0], dong: [0.15, 0.236, 0] };   // → WIND.uSeason (terrain.js) — đông đảo nhiệt đới: chỉ se lạnh nhẹ, cỏ cây vẫn xanh (không xám sương giá)
 const SEASON_NAME = { xuan: '🌸 Mùa xuân', ha: '☀️ Mùa hạ', thu: '🍂 Mùa thu', dong: '❄️ Mùa đông' };
 const FACT = {
   cloudy: '☁️ Mây là hơi nước bốc lên cao, gặp lạnh ngưng tụ thành vô số giọt nước li ti.',

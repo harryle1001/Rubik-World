@@ -55,3 +55,19 @@ export const ROADS = {
   maxSlope: 0.3,    // dốc lối đi ≤ 30 % (≈ 16,7°) — lối dốc hơn phải có bậc
   signEvery: 89,    // cột mốc / biển chỉ đường: ít nhất mỗi 89 m và ở mọi ngã rẽ
 };
+
+// ---------- 4. KÍNH CỬA SỔ CHUNG (ngày → đêm) ----------
+// Ban ngày kính lam xám PAL.glass #8fb9cc (không phát sáng); đêm ấm #ffd98a phát sáng nhẹ (đèn trong nhà) — một vật liệu cho mọi nhà ở,
+// trường, tiệm → cả đảo sáng đèn đồng bộ lúc 22h. perf.js cập nhật theo ctx.sky.state.night mỗi khung (1 vật liệu, không tốn draw call).
+// Dùng: new THREE.Mesh(geo, glassMat())  ·  khối gộp tô màu đỉnh: tô PAL.glass rồi dùng glassMatV() (màu đỉnh × màu ngày/đêm).
+import { toon } from './style.js';
+import * as THREE from 'three';
+export const GLASS = { day: new THREE.Color('#8fb9cc'), night: new THREE.Color('#ffd98a'), glow: 0.618 };
+let _gm = null, _gv = null;
+export const glassMat = () => _gm || (_gm = toon('#8fb9cc', { emissive: '#ffd98a', emissiveIntensity: 0 }));
+export const glassMatV = () => _gv || (_gv = toon('#ffffff', { vertexColors: true, emissive: '#ffd98a', emissiveIntensity: 0 }));
+/** gọi mỗi khung (perf.js): night 0…1 */
+export function updateGlass(night) {
+  if (_gm) { _gm.color.copy(GLASS.day).lerp(GLASS.night, night * 0.618); _gm.emissiveIntensity = night * GLASS.glow; }
+  if (_gv) { _gv.emissiveIntensity = night * GLASS.glow * 0.618; }
+}
