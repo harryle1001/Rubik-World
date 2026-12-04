@@ -2,7 +2,7 @@
 // Tiền tệ: 🪙 ĐỒNG VÀNG (kiếm khi chơi) · 💎 KIM CƯƠNG HỒNG (chỉ có khi bố mẹ nạp qua cổng phụ huynh hoặc chủ game tặng).
 // Giá theo dãy Fibonacci; chơi đủ là mua được đa số đồ bằng đồng vàng — món 💎 chỉ là đồ trang trí đặc biệt, không mạnh hơn.
 // Không có hộp quà may rủi: mọi món đều thấy rõ giá và biết chắc mình nhận được gì.
-// tab: wear (đồ mặc) · ride (phương tiện) · pet (thú cưng) · loot (vật phẩm nhặt được: sell = giá bán lại)
+// tab: wear (đồ mặc) · ride (phương tiện) · pet (thú cưng) · loot (vật phẩm nhặt được: sell = giá bán lại) · use (vật phẩm dùng được: pack = số cái/gói)
 export const START_GOLD = 34;           // tài khoản mới
 export const FREE = ['bike-0'];          // tặng sẵn: Xe đạp đi học
 export const CAP0 = 21;                  // sức chứa cặp ban đầu (ô), nâng bằng đồng vàng
@@ -10,6 +10,7 @@ export const CAP_UP = [{ cap: 34, gold: 55 }, { cap: 55, gold: 144 }, { cap: 89,
 const W = (id, slot, icon, name, gold, desc, x = {}) => ({ id, tab: 'wear', slot, icon, name, price: { gold }, desc, ...x });
 const R = (id, kind, icon, name, price, desc, x = {}) => ({ id, tab: 'ride', kind, icon, name, price, desc, ...x });
 const L = (id, icon, name, sell, desc, kind = 'nl') => ({ id, tab: 'loot', icon, name, sell, desc, kind });
+const U = (id, icon, name, gold, pack, desc) => ({ id, tab: 'use', icon, name, price: { gold }, pack, desc });
 export const BIKE_NAMES = ['Xe đạp đi học', 'Xích lô', 'Xe omafiets', 'Xe chở hàng bakfiets', 'Xe mamachari', 'Xe khung đen cổ điển', 'Xe đua đường trường', 'Xe leo núi', 'Xe BMX', 'Xe đạp đôi tandem',
   'Xe penny-farthing', 'Xe kéo rickshaw', 'Xe đạp nằm', 'Xe fat bike', 'Xe đạp gấp', 'Xe cruiser bãi biển', 'Xe fixie', 'Xe đạp tre', 'Xe velomobile', 'Xe đạp một bánh'];
 const BIKE_GOLD = [0, 34, 21, 34, 21, 21, 55, 34, 34, 55, 55, 34, 55, 34, 21, 21, 34, 34, 89, 55];
@@ -93,6 +94,15 @@ export const ITEMS = [
   L('scroll', '📜', 'Cuộn giấy dó', 5, 'Giấy dó làm từ vỏ cây dó, bền cả trăm năm.', 'book'),
   L('map-piece', '🗺️', 'Mảnh bản đồ', 8, 'Bản đồ luôn có hướng Bắc ở phía trên.', 'quest'),
   L('key-old', '🗝️', 'Chìa khoá cổ', 13, 'Chìa khoá đồng — đồng là kim loại dẫn điện tốt.', 'quest'),
+  // ---------- (e) VẬT PHẨM DÙNG ĐƯỢC (đợt 3) ----------
+  U('use-bong-bay', '🎈', 'Bong bóng bay', 5, 3, 'Bóng bơm khí heli nhẹ hơn không khí nên bay lên. Ngoài đời đừng thả bóng bay: vỏ bóng rơi xuống biển thành rác, rùa biển tưởng là sứa nên ăn phải.'),
+  U('use-den-troi', '🪔', 'Đèn trời', 8, 2, 'Không khí nóng nhẹ hơn không khí lạnh nên đèn bay lên, giống khinh khí cầu. **Chỉ thả trong game!** Ngoài đời đèn trời mang lửa, rơi xuống gây cháy rừng, cháy nhà, nên nhiều nơi cấm thả.'),
+  U('use-phao-giay', '🎉', 'Pháo giấy', 3, 5, 'Khí nén trong ống bị giữ chặt. Khi giật dây, khí bung ra cùng lúc và đẩy giấy màu bay xa.'),
+  U('use-banh-trung-thu', '🥮', 'Bánh trung thu', 8, 2, 'Bánh trung thu tròn như trăng rằm, là dịp cả nhà sum họp. Ăn vừa phải thôi: một chiếc bánh nướng nhiều năng lượng gần bằng 2 bát cơm.'),
+  U('use-hat-giong-hoa', '🌻', 'Hạt giống hướng dương', 5, 3, 'Hạt trên bông hướng dương xếp thành các đường xoắn ốc, đếm được 34 đường xoắn theo một chiều và 55 đường theo chiều kia. Đó là hai số Fibonacci!'),
+  U('use-xa-phong', '🫧', 'Bong bóng xà phòng', 3, 5, 'Bong bóng luôn tròn, vì hình cầu chứa được nhiều khí nhất với ít màng nhất. Màng xà phòng mỏng nên ánh sáng phản xạ hai mặt tạo ra màu cầu vồng.'),
+  U('use-but-cau-vong', '🖍️', 'Bút màu cầu vồng', 5, 3, 'Ánh nắng đi qua giọt mưa bị tách ra 7 màu. Cầu vồng luôn hiện ở phía đối diện với Mặt Trời.'),
+  U('use-chuong-gio', '🎐', 'Chuông gió', 5, 3, 'Ống ngắn kêu cao, ống dài kêu trầm. Người làm chuông cắt 5 ống dài ngắn khác nhau để ra 5 nốt Đô, Rê, Mi, Son, La.'),
 ];
 export const ITEM = Object.fromEntries(ITEMS.map(x => [x.id, x]));
 // gói kim cương: cấu hình thật ở server (biến môi trường GEM_PACKS); đây chỉ là mặc định để hiển thị khi chưa hỏi được server
