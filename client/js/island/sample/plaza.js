@@ -18,11 +18,14 @@ const GA = PI * (3 - Math.sqrt(5));          // góc vàng ≈ 137,5°
 const R = PLAZA_RP;                           // 13 m (Fibonacci): sân lát
 // BÙNG BINH (layout.js PLAZA_C): tâm trên trục cổng, mép ngoài (làn xe đạp + gờ) cách bậc cổng 10 m; R = mép ngoài, Rp = sân lát
 export const PLAZA = { x: PLAZA_C[0], z: PLAZA_C[1], R: PLAZA_RO, Rp: R, lane: PLAZA_LANE };
+// SÂN ĐÓN trước cổng: từ mép bậc cổng (GATE3.x − 3) tới mép ngoài bùng binh (10 m), rộng 2·10/φ; 2 cột đèn cách trục cổng Rg + φ² (Rg = nửa vòm 1,7·φ²/2 → cách mép cửa φ² ≥ 1,6 m), trước bậc φ m
+const GATE_RG = 1.7 * PHI * PHI / 2;
+PLAZA.fore = { xs: GATE3[0] - 3, hw: 10 / PHI, lamps: [-1, 1].map(s => [GATE3[0] - 3 - PHI, GATE3[1] + s * (GATE_RG + PHI * PHI)]) };
 const C = {
   grout: '#cbbd9e', pave: '#ebe2cf', pave2: '#e3d7bf', pave3: '#ddcfb2', border: '#c2b291', step: '#d6cab0',
   gold: '#d9b373', gold3: '#cfa462', gold2: '#b98a49', bronze: '#9b7340', mosaic: '#efe5cf', stone: '#ebe3d2', stone2: '#d2c7b1',
   iron: '#2e2935', lantern: '#ffe28a', bark: '#6d5641', soil: '#6a4e36', bed: '#5f8a3e', leaf: ['#4f9a4a', '#5fae55', '#478d44', '#6bb85c'],
-  lane: '#b8775a', dash: '#f6efe0',
+  lane: '#9f7a60', dash: '#f6efe0',   // làn xe đạp: đất nung dịu (độ bão hoà −38 % ≈ 1/φ², ngả nâu đất) — không tranh màu mái ngói/tượng
   flower: ['#e8453c', '#f5c518', '#ffffff', '#e85d8a', '#9b59d0', '#ff8a1f'],
 };
 // màu chuẩn Rubik: +y trắng, -y vàng, +x đỏ, -x cam, +z xanh lá, -z xanh dương
@@ -77,6 +80,18 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
     // vạch sang đường (đông → cổng trường, tây → cây bồ đề, bắc & nam → đường vòng): 5 vạch trắng rộng 1/φ
     for (const a of [0, PI, -PI / 2, PI / 2]) for (let i = -2; i <= 2; i++) { const t = i * 0.62 / mid, [x, z] = at(mid, a + t);
       G.box(L1 - L0 - 0.3, 0.012, 0.38, x, yL - 0.002, z, C.dash, -(a + t)); } }
+  // SÂN ĐÓN 10 m trước cổng: nền vữa (đầu phía bùng binh cong theo mép ngoài RO) + 2 dải viền 1/φ + gạch lát xếp so le (mỗi hàng 1,25 m, viên dài 1,25/φ)
+  { const { xs, hw } = PLAZA.fore, RO = PLAZA.R, yF = Y + 0.05, bw = 1 / PHI, xc = Math.sqrt(RO * RO - hw * hw), aE = Math.asin(hw / RO);
+    const sh = new THREE.Shape(); sh.moveTo(xs - cx - 0.02, -hw); sh.lineTo(xs - cx - 0.02, hw);
+    for (let i = 0; i <= 24; i++) { const a = aE - 2 * aE * i / 24; sh.lineTo(RO * Math.cos(a), RO * Math.sin(a)); }   // y của hình = −z, đối xứng nên giữ nguyên
+    G.push(new THREE.ShapeGeometry(sh).rotateX(-PI / 2), C.grout, cx, yF, cz);
+    for (const s of [-1, 1]) { const x0 = cx + xc, L = xs - 0.02 - x0; G.box(L, 0.02, bw, x0 + L / 2, yF + 0.01, cz + s * (hw - bw / 2), C.border); }
+    const n = 8, cw = 10 / n, sw = cw / PHI, zin = hw - bw - 0.03;
+    for (let i = 0; i < n; i++) { const xa = xs - (i + 1) * cw + 0.03, xb = xs - i * cw - 0.03, off = (i % 2) * sw / 2;
+      for (let z0 = -zin - off; z0 < zin; z0 += sw) { const za = Math.max(-zin, z0 + 0.03), zb = Math.min(zin, z0 + sw - 0.03); if (zb - za < 0.12) continue;
+        if (Math.hypot(xa - cx, Math.max(Math.abs(za), Math.abs(zb))) < RO + 0.06) continue;   // chạm vành bùng binh: để lộ vữa
+        const k = rnd(); G.box(xb - xa, 0.02, zb - za, (xa + xb) / 2, yF + 0.02, cz + (za + zb) / 2, k < 0.5 ? C.pave : k < 0.8 ? C.pave2 : C.pave3); } }
+    addFoot(cx + xc - 0.5, cz - hw, xs, cz + hw); }
   G.push(lathe([[R + 0.01, Y - 0.03], [R, Y + 0.07], [R - 0.08, Y + 0.1], [R - 0.5, Y + 0.1], [R - 0.56, yP - 0.01]], 96), C.border, cx, 0, cz);
   G.push(new THREE.CircleGeometry(R - 0.5, 96).rotateX(-PI / 2), C.grout, cx, yP - 0.004, cz);
   // vành gạch đồng tâm (mạch lát lộ màu vữa), 2 vùng: R/φ² → R/φ và R/φ → R
@@ -174,6 +189,7 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
     ctx.colliders.push({ x, z, r: 0.3 });
   };
   for (let k = 0; k < FIB[5]; k++) { const [x, z] = at(R - 1.0, PI / 8 + k * PI / 4); lampAt(x, z); }
+  for (const [x, z] of PLAZA.fore.lamps) lampAt(x, z);   // 2 cột đèn sân đón, hai bên cửa cổng (dây đèn màu: paint/noel.js)
 
   // ================= 4 GHẾ ĐÁ CONG (trên vòng R/φ² + 1,3, nhìn về tượng) =================
   for (const a of [PI * 0.23, -PI * 0.23, PI * 0.77, -PI * 0.77]) {
@@ -214,12 +230,12 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
     k.fillStyle = '#8a6434'; k.fillRect(0, 640, 1024, 128); k.strokeStyle = '#e8c27a'; k.lineWidth = 6; k.strokeRect(8, 648, 1008, 112);
     k.fillStyle = '#fff1c9'; k.textAlign = 'center'; k.font = 'bold 44px system-ui'; k.fillText('KHỐI RUBIK 3 × 3', 512, 698); k.font = '28px system-ui'; k.fillText('43 tỉ tỉ cách xếp — chỉ 1 cách đúng!', 512, 744); }
   const tex = new THREE.CanvasTexture(atlasC); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const boardA = PI * 0.5, [bx, bz] = at(R - 1.5, boardA), bry = Math.atan2(cx - bx, cz - bz);   // mặt bảng quay về tâm
-  const W = 4.85, Hh = W / PHI, by = Y + 1.05 + Hh / 2;   // khung 4,85 × 3 m (tỷ lệ φ)
+  const boardA = PI * 0.5, [bx, bz] = at(R - 1.0, boardA), bry = Math.atan2(cx - bx, cz - bz);   // mép ngoài sân, mặt quay về tâm (song song làn xe) — không chắn tia cổng → tượng / bồ đề → tượng
+  const W = 4.85 / PHI, Hh = W / PHI, by = Y + 1.05 + Hh / 2;   // khung 3 × 1,85 m (tỷ lệ φ; thu 1/φ để không che tượng)
   S.group(bx, Y, bz, bry, () => {
     S.box(W + 0.36, Hh + 0.36, 0.16, 0, 1.05 - 0.18, -0.02, '#7a5432');                         // khung gỗ
     S.box(W + 0.5, 0.12, 0.3, 0, 1.05 + Hh + 0.16, -0.02, C.gold2);                              // gờ trên
-    S.prism(W + 1.0, 0.62, 0.9, 0, 1.05 + Hh + 0.28, -0.02, '#b9502f');                          // mái ngói nhỏ
+    S.prism(W + 1 / PHI, 0.62 / PHI, 0.9 / PHI, 0, 1.05 + Hh + 0.28, -0.02, '#b9502f');                          // mái ngói nhỏ
     for (const sx of [-1, 1]) { S.box(0.42, 0.3, 0.42, sx * (W / 2 + 0.3), -0.05, -0.02, C.stone2); S.box(0.26, 1.05 + Hh + 0.3, 0.26, sx * (W / 2 + 0.3), 0.2, -0.02, '#6b4a2b'); S.ball(0.12, sx * (W / 2 + 0.3), 1.05 + Hh + 0.62, -0.02, C.gold); }
     S.box(W * 0.62, 0.42, 0.5, 0, -0.05, 0.7, C.stone2);                                          // bậc đá nhỏ để đứng đọc
   });
