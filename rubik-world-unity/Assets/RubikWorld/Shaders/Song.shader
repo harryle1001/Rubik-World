@@ -141,7 +141,8 @@ Shader "RubikWorld/Song"
             #endif
                 float3 v = normalize(GetCameraPositionWS() - i.ws);
                 half nl = saturate((dot(n, l.direction) + wrap) / (1 + wrap));
-                half3 sang = SampleSH(n) * ao + l.color * nl * l.shadowAttenuation;
+                half kNang = RW_ToonBac(nl * l.shadowAttenuation);
+                half3 sang = RW_ToonToi(SampleSH(n) * ao) + l.color * kNang + RW_ToonVien(n, v, l.color, kNang) * (_Kieu > 1.5 ? 1.6 : 0.6);
                 sang += l.color * pow(saturate(dot(v, -l.direction)), 4) * xuyen * l.shadowAttenuation;
                 sang += RW_DenPhu(i.ws, n, i.cs, wrap);
                 half3 col = alb * sang;
@@ -226,10 +227,13 @@ Shader "RubikWorld/Song"
             }
             half4 frag(V i, bool truoc : SV_IsFrontFace) : SV_Target
             {
-                if (_Kieu < 0.5 && i.uv.z > 0.5) clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy).a - _Cat);
+                // lá: vẫn ghi độ sâu (che cành phía sau) nhưng đánh dấu alpha = 1 → VienMuc chỉ vẽ viền ở rìa tán,
+                // không vẽ nguệch ngoạc giữa các tấm lá (chống "rằn rằn")
+                bool la = _Kieu < 0.5 && i.uv.z > 0.5;
+                if (la) clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy).a - _Cat);
                 float3 n = normalize(i.n) * (truoc ? 1 : -1);
                 if (_Kieu > 0.5 && _Kieu < 1.5) n = float3(0, 1, 0);       // cỏ không làm SSAO lốm đốm
-                return half4(n, 0);
+                return half4(n, la || (_Kieu > 0.5 && _Kieu < 1.5) ? 1 : 0);
             }
             ENDHLSL
         }

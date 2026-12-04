@@ -46,11 +46,39 @@ namespace RubikWorld
                 if (mb) { u.shadowDistance = 55; u.shadowCascadeCount = 1; u.msaaSampleCount = 1; u.supportsHDR = false; u.renderScale = 0.8f; u.supportsCameraOpaqueTexture = false; }
                 else { u.shadowDistance = 233; u.shadowCascadeCount = 4; u.msaaSampleCount = 4; u.supportsHDR = true; u.renderScale = 1f; u.supportsCameraOpaqueTexture = true; }
                 u.supportsCameraDepthTexture = true;
+                if (!mb) ThemVienMuc(u);
                 EditorUtility.SetDirty(u);
                 Debug.Log($"[RW] URP {QualitySettings.names[i]}: bóng {u.shadowDistance} m × {u.shadowCascadeCount} tầng, MSAA {u.msaaSampleCount}, scale {u.renderScale}");
             }
             int pc = System.Array.FindIndex(QualitySettings.names, n => n.ToLower().Contains("pc"));
             if (pc >= 0) QualitySettings.SetQualityLevel(pc, true);
+        }
+
+        /// <summary>Viền mực hoạt hình (PC): dùng lại FullScreenPassRendererFeature có sẵn trên renderer PC, gắn shader VienMuc.
+        /// Shader tự bỏ qua khi _RW_Toon = 0 (chế độ ảnh thật).</summary>
+        static void ThemVienMuc(UniversalRenderPipelineAsset u)
+        {
+            var so = new SerializedObject(u);
+            var ds = so.FindProperty("m_RendererDataList");
+            if (ds == null || ds.arraySize == 0) return;
+            var data = ds.GetArrayElementAtIndex(0).objectReferenceValue as ScriptableRendererData;
+            var sh = Shader.Find("RubikWorld/VienMuc");
+            if (data == null || sh == null) { Debug.LogWarning("[RW] bỏ qua viền mực"); return; }
+            Directory.CreateDirectory(VLDir);
+            string p = VLDir + "/VienMuc.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(p);
+            if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, p); } else m.shader = sh;
+            FullScreenPassRendererFeature f = null;
+            foreach (var x in data.rendererFeatures) if (x is FullScreenPassRendererFeature fs) f = fs;
+            if (f == null) { Debug.LogWarning("[RW] renderer PC không có FullScreenPassRendererFeature"); return; }
+            f.name = "VienMuc";
+            f.passMaterial = m;
+            f.injectionPoint = FullScreenPassRendererFeature.InjectionPoint.BeforeRenderingPostProcessing;
+            f.fetchColorBuffer = true;
+            f.requirements = ScriptableRenderPassInput.Depth | ScriptableRenderPassInput.Normal;
+            f.SetActive(true);
+            EditorUtility.SetDirty(f); EditorUtility.SetDirty(data);
+            Debug.Log("[RW] viền mực: gắn vào " + data.name);
         }
 
         // ══════════ texture tự sinh (lặp liền mạch) ══════════

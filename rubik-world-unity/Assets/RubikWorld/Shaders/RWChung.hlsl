@@ -18,6 +18,7 @@ TEXTURE2D(_PH_TexTroi); SAMPLER(sampler_PH_TexTroi);   // ảnh trời 360° (Ge
 // ── Đảo Rubik: đêm, trăng, gió lá
 float  _RW_Dem;            // 0 ngày → 1 đêm (sao, trăng, cửa sổ sáng)
 float4 _RW_Trang;          // xyz: hướng tới mặt trăng · w: độ sáng
+float  _RW_Toon;           // 1 = lối vẽ hoạt hình (tô màu theo nấc, bóng ngả tím, viền sáng)
 float  _RW_GoLoi;          // gỡ lỗi: 1 = Khoi xuất (bóng, n·l, suy giảm)
 float  _RW_CoXa;           // bán kính hiện cỏ (m): cỏ thấp dần về 0 ở mép
 float4 _RW_Gio;            // xy: hướng gió (xz thế giới) · z: độ mạnh lay (0..1,6) · w: thời gian gió
@@ -155,5 +156,21 @@ float3 RW_Lay(float3 ws, float3 goc, float w, float mem)
 }
 
 
+
+// ── Lối vẽ hoạt hình (toon): ánh nắng chia 4 nấc (0 · 0,38 · 0,72 · 1), mép nấc mềm 0,04 để không răng cưa
+half RW_ToonBac(half k)
+{
+    if (_RW_Toon < 0.5) return k;
+    return smoothstep(0.05, 0.09, k) * 0.38 + smoothstep(0.32, 0.36, k) * 0.34 + smoothstep(0.62, 0.66, k) * 0.28;
+}
+// vùng bóng ngả tím lạnh (như tranh vẽ) thay cho xám
+half3 RW_ToonToi(half3 amb) { return _RW_Toon < 0.5 ? amb : amb * half3(0.88, 0.9, 1.12); }
+// viền sáng ở mép vật nhìn nghiêng (rim), mạnh hơn ở phía có nắng
+half3 RW_ToonVien(float3 n, float3 v, half3 mauNang, half k)
+{
+    if (_RW_Toon < 0.5) return 0;
+    half r = smoothstep(0.58, 0.66, 1 - saturate(dot(n, v)));
+    return mauNang * r * (0.12 + 0.2 * k);
+}
 
 #endif

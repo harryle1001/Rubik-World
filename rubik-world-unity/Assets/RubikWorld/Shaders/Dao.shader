@@ -80,7 +80,7 @@ Shader "RubikWorld/Dao"
             #else
                 l.shadowAttenuation *= PH_BongMay(i.ws, 2);
             #endif
-                half3 col = alb * (SampleSH(n) + l.color * saturate(dot(n, l.direction)) * l.shadowAttenuation + RW_DenPhu(i.ws, n, i.cs, 0.1));
+                half3 col = alb * (RW_ToonToi(SampleSH(n)) + l.color * RW_ToonBac(saturate(dot(n, l.direction)) * l.shadowAttenuation) + RW_DenPhu(i.ws, n, i.cs, 0.1));
                 // ánh bóng nhẹ của bề mặt ướt
                 float3 v = normalize(GetCameraPositionWS() - i.ws);
                 col += l.color * pow(saturate(dot(n, normalize(l.direction + v))), 68) * uot * 0.42 * l.shadowAttenuation;

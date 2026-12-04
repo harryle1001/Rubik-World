@@ -66,6 +66,7 @@ namespace RubikWorld
             }
             bool thap = QualitySettings.names[QualitySettings.GetQualityLevel()].ToLower().Contains("mobile");
             if (thap) Shader.EnableKeyword("PH_THAP"); else Shader.DisableKeyword("PH_THAP");
+            Shader.SetGlobalFloat("_RW_Toon", Arg("-toon") != null ? 1 : 0);   // lối vẽ hoạt hình (thử)
             Debug.Log("[RW] chất lượng " + QualitySettings.names[QualitySettings.GetQualityLevel()]);
             string res = Arg("-res");
             if (!string.IsNullOrEmpty(res)) { var p = res.Split('x'); Screen.SetResolution(int.Parse(p[0]), int.Parse(p[1]), FullScreenMode.Windowed); }

@@ -29,7 +29,6 @@ MonoBehaviour:
   - {fileID: 6179673059428482295}
   m_RendererFeatureMap: ad6b866f10d7b46cf73c49ffe79bc255
   m_UseNativeRenderPass: 1
-  xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3
   m_PrepassLayerMask:
@@ -66,13 +65,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b00045f12942b46c698459096c89274e, type: 3}
-  m_Name: LamNet
+  m_Name: VienMuc
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.FullScreenPassRendererFeature
-  m_Active: 0
-  injectionPoint: 600
+  m_Active: 1
+  injectionPoint: 550
   fetchColorBuffer: 1
-  requirements: 0
-  passMaterial: {fileID: 2100000, guid: 486bedfdc2350bb41a4d914c968bf8a9, type: 2}
+  requirements: 3
+  passMaterial: {fileID: 2100000, guid: f308628a4b938de4389779a36c90340a, type: 2}
   passIndex: 0
   bindDepthStencilAttachment: 0
   m_Version: 1

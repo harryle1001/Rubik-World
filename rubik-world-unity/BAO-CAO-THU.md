@@ -103,3 +103,20 @@ Build/DaoRubik3DUnity.exe -quay <thư-mục> -giay 13      # khung PNG → bash 
 Build/DaoRubik3DUnity.exe -chatluong Mobile -do <file.json> -giay 26
 node tools/chup-web.mjs Shots/so-sanh            # ảnh bản web (máy chủ worktree RubikWorld-web-sosanh, cổng 3021)
 ```
+
+## Thử lối vẽ hoạt hình (toon) kiểu Genshin — 05/12/2026
+
+Bật bằng cờ `-toon` (ví dụ `Build/DaoRubik3DUnity.exe -toon`); không có cờ thì giữ lối ảnh thật.
+
+- **Nắng chia 4 nấc** (0 · 0,38 · 0,72 · 1), mép nấc mềm 0,04 để không răng cưa. Áp cho nhà, đất, cây, cỏ, người (`RW_ToonBac` trong `RWChung.hlsl`).
+- **Bóng ngả tím lạnh** thay cho xám, và **viền sáng (rim)** ở mép vật nhìn nghiêng; người có rim mạnh hơn.
+- **Viền mực** màu #3d2b3f (`Shaders/VienMuc.shader`): một lượt vẽ toàn màn hình trước hậu kỳ, dò cạnh theo độ sâu và pháp tuyến, mờ dần từ 34 tới 144 m. Lá và cỏ được đánh dấu trong lớp pháp tuyến nên chỉ có viền ở rìa tán, không vẽ nguệch ngoạc bên trong.
+- **Chỉ bật trên PC.** Mức Mobile có tô màu theo nấc nhưng không có viền, để đỡ tốn thêm lượt vẽ pháp tuyến.
+- **Hiệu năng gần như không đổi:**
+  - PC: ảnh thật 54,5 fps / 345 draw call; toon 54,2 fps / 344 draw call.
+  - Mobile toon: 58,2 fps / 129 draw call.
+  - Số liệu ở `Do/toon-*.json`.
+- **Ảnh so sánh** ảnh thật và toon, 5 góc × ngày/đêm: `Shots/toon/ghep/*.jpg`.
+- **Lỗi đã sửa trong lúc thử:**
+  - viền mực vẽ nguệch ngoạc giữa các tấm lá: sửa bằng cách đánh dấu lá trong kênh alpha của lớp pháp tuyến;
+  - cành cây hiện xuyên qua tán khi lá bị bỏ khỏi lớp độ sâu: sửa bằng cách cho lá vẫn ghi độ sâu.

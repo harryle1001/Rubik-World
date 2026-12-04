@@ -79,7 +79,8 @@ Shader "RubikWorld/Khoi"
             #endif
                 if (_RW_GoLoi > 0.5) return half4(l.shadowAttenuation, saturate(dot(n, l.direction)), l.distanceAttenuation, 1);
                 half nl = saturate(dot(n, l.direction));
-                half3 sang = SampleSH(n) * ao + l.color * nl * l.shadowAttenuation + RW_DenPhu(i.ws, n, i.cs, 0.05);
+                half kNang = RW_ToonBac(nl * l.shadowAttenuation);
+                half3 sang = RW_ToonToi(SampleSH(n) * ao) + l.color * kNang + RW_DenPhu(i.ws, n, i.cs, 0.05) + RW_ToonVien(n, v, l.color, kNang);
                 half3 col = alb * sang;
                 // bóng nhẹ chung (vữa, đá) + bóng nhựa sticker
                 float3 h = normalize(l.direction + v);
