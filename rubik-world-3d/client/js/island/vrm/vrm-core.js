@@ -13,7 +13,7 @@ import { texPlugin } from '../gltf-tex.js';
 export const BASES = {   // mẫu đã duyệt (CC0, pixiv/VRoid) — texture WebP đủ màu (tools/vrm-slim.mjs --hq)
   victoria: { name: 'Nữ tóc buộc', gender: 'f' }, vivi: { name: 'Nữ tóc bob', gender: 'f' }, shino: { name: 'Nữ tóc dài', gender: 'f' },
   'hair-m': { name: 'Nam', gender: 'm' }, fumiriya: { name: 'Thầy giáo', gender: 'm' },
-  shibu: { name: 'Nữ (thân Shibu)', gender: 'f', donor: true }, dshibu: { name: 'Nữ (thân D. Shibu)', gender: 'f', donor: true }, vita: { gender: 'f', donor: true }, 'hair-f': { gender: 'f', donor: true },   // donor: chủ yếu cho tóc
+  shibu: { name: 'Nữ đồng phục', gender: 'f' }, dshibu: { name: 'Nữ váy hoa tím', gender: 'f' }, vita: { gender: 'f', donor: true, cover: true }, 'hair-f': { name: 'Nữ tóc hai bím', gender: 'f', donor: true },   // donor: chủ yếu cho tóc
 };
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); loader.register(p => new VRMLoaderPlugin(p)); loader.register(texPlugin);   // điện thoại: texture ≤ 512 px (gltf-tex.js)
 const bufs = new Map();   // ArrayBuffer theo url (tải 1 lần, mỗi nhân vật parse riêng: three-vrm không clone được)
