@@ -10,7 +10,7 @@ import { PHI, PI, FIB, BODHI } from '../layout.js';
 
 const GA = PI * (3 - Math.sqrt(5));     // góc vàng 137,5°
 const C = { bark: ['#6f563f', '#7d6148', '#8a6b52', '#65503c'], root: '#735843', stone: '#ebe3d2', stone2: '#d2c7b1', moss: '#7c9a4e',
-  cushion: '#e39a2d', cushion2: '#c97d1f', soil: '#6a4e36', leaf: ['#5fae55', '#6bb85c', '#58a64f', '#79c463', '#4f9a4a'], fresh: '#9ad070', gold: '#e2b64a' };
+  cushion: '#e39a2d', cushion2: '#c97d1f', soil: '#6a4e36', leaf: ['#5fae55', '#6bb85c', '#58a64f', '#79c463', '#4f9a4a'], fresh: '#a6d877', lit: ['#86c766', '#93cf6c', '#7dbd5e'], gold: '#e2b64a' };
 
 // ống thuôn dọc đường cong: bán kính r0 → r1, seg đoạn × rad cạnh (không nắp)
 function taper(pts, r0, r1, seg, rad) {
@@ -75,11 +75,11 @@ export function buildBodhi({ ctx, env, hgt }) {
 
   // ---------- BỆ THIỀN: đá tròn 2 bậc (bán kính φ, 1) + bồ đoàn màu nghệ ----------
   const yS = Math.max(hgt(SX, SZ), env.Y - 0.15);
-  W.push(lathe([[PHI, -0.1], [PHI, 0.12], [PHI - 0.06, 0.16], [1.06, 0.16], [1.0, 0.2], [1.0, 0.3], [0.96, 0.34], [0, 0.34]], 40), C.stone2, SX, yS, SZ);
-  W.push(new THREE.TorusGeometry(PHI - 0.03, 0.03, 3, 40).rotateX(PI / 2), C.stone, SX, yS + 0.15, SZ);
-  W.push(lathe([[0, 0], [0.44, 0], [0.5, 0.05], [0.5, 0.11], [0.44, 0.16], [0, 0.17]], 20), C.cushion, SX, yS + 0.34, SZ);
-  W.push(new THREE.TorusGeometry(0.47, 0.018, 3, 20).rotateX(PI / 2), C.cushion2, SX, yS + 0.42, SZ);
-  BODHI.seatY = yS + 0.34 + 0.15;   // mặt bồ đoàn (hông người ngồi)
+  W.push(lathe([[PHI, -0.1], [PHI, 0.1], [PHI - 0.06, 0.13], [1.06, 0.13], [1.0, 0.17], [1.0, 0.24], [0.96, 0.27], [0, 0.27]], 40), C.stone2, SX, yS, SZ);   // cao 0,27 m < bậc bước 0,3 m (collide.js LOW)
+  W.push(new THREE.TorusGeometry(PHI - 0.03, 0.03, 3, 40).rotateX(PI / 2), C.stone, SX, yS + 0.12, SZ);
+  W.push(lathe([[0, 0], [0.44, 0], [0.5, 0.05], [0.5, 0.11], [0.44, 0.16], [0, 0.17]], 20), C.cushion, SX, yS + 0.27, SZ);
+  W.push(new THREE.TorusGeometry(0.47, 0.018, 3, 20).rotateX(PI / 2), C.cushion2, SX, yS + 0.35, SZ);
+  BODHI.seatY = yS + 0.27 + 0.15;   // mặt bồ đoàn (hông người ngồi)
 
   // ---------- TÁN: cụm lá trên đầu cành + xoắn Fibonacci ----------
   const T = new Batch('bodhi-canopy'), clumps = [];
@@ -105,7 +105,7 @@ export function buildBodhi({ ctx, env, hgt }) {
     _o.position.set(cx + nx * r * 1.18, cy + ny * r * 0.85, cz + nz * r * 1.18);
     _o.lookAt(_o.position.x + nx, _o.position.y + ny - 0.9, _o.position.z + nz); _o.rotateX(-PI / 2 + 0.5); _o.rotateZ((rnd() - 0.5) * 1.2);
     _o.scale.setScalar(0.72 + rnd() * 0.34); _o.updateMatrix(); leaves.setMatrixAt(i, _o.matrix);
-    leaves.setColorAt(i, _c.set(i % 34 === 0 ? C.gold : i % 5 === 0 ? C.fresh : C.leaf[i % 5]));
+    leaves.setColorAt(i, _c.set(i % 34 === 0 ? C.gold : i % 3 === 0 ? C.fresh : C.lit[i % 3]));   // lá sáng hơn tán → nổi vân lá trên khối tán
   }
   leaves.computeBoundingSphere(); leaves.name = 'bodhi-leaves'; leaves.castShadow = false; leaves.receiveShadow = true;
 

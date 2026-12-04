@@ -90,7 +90,7 @@ export async function playOpening(ctx, { fromIntro = false } = {}) {
   function shot(pos, look) { camera.up.set(0, 1, 0); camera.position.copy(pos); camera.lookAt(look); }
   function tick() {
     if (done) return;
-    const now = performance.now(), step = window.__openDt || (now - last) / 1000, dt = Math.min(0.05, step); last = now; t += step;
+    const now = performance.now(), step = window.__openDt || (now - last) / 1000, dt = Math.min(0.05, step); last = now; t += Math.min(step, 0.1);   // khựng lúc tải không làm nhảy cảnh
     const ph = PH.find(p => t < p[2]) || PH[PH.length - 1]; op.t = t; op.phase = ph[0]; op.phaseT = Math.min(1, (t - ph[1]) / (ph[2] - ph[1]));
     ttl.style.opacity = t > 0.4 && t < 3.6 ? 1 : 0;
     while (ci < CAPS.length && t >= CAPS[ci][0]) { const x = CAPS[ci++][1]; cap.style.opacity = 0; setTimeout(() => { if (!done) { cap.innerHTML = x; cap.style.opacity = 1; } }, 200); }
