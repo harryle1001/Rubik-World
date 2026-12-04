@@ -6,4 +6,8 @@ export const ZONES = {
     go: async () => { const { LIGHTHOUSE } = await import('/js/island/layout.js'); const [x, z] = LIGHTHOUSE.c, d = Math.hypot(x, z), k = (d - 21) / d;
       window.__island.player.teleport(x * k, z * k); },
   },
+  'school-campus': {
+    root: 'school-campus', ready: 'school-campus', r: 89,
+    go: async () => { window.__island.player.teleport(0, -50); },
+  },
 };
