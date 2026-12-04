@@ -1,9 +1,11 @@
-// interiors/shops.js — NỘI THẤT 3 CỬA HÀNG Phố mua sắm (khối C): 📚 Hiệu sách "Sách & Bút", 🧁 Tiệm bánh "Bánh ngọt", 🛒 Siêu thị mini.
+// interiors/shops.js — NỘI THẤT 5 CỬA HÀNG Phố mua sắm (khối C): 📚 Hiệu sách "Sách & Bút", 🍦 "Kem mát", 🧁 Tiệm bánh "Bánh ngọt",
+// 🧸 "Đồ chơi", 🛒 Siêu thị mini. (Kem mát + Đồ chơi: cửa suy từ khoảng cách đều 5 tiệm của zone-east.js — không cần sửa file đó.)
 // Mỗi tiệm 1 phòng túi 13 × 8 m (13/8 ≈ φ), trần 4,2 m: mặt tiền kính + cửa (đứng ở bậc cửa là ra phố), sàn texture CC0,
 // đèn trần, quầy thu ngân; đồ bày bằng model CC0 có sẵn (kit/*) qua instancing + khối gộp 1 draw call.
 // Học trong lúc chơi (learn.js): tính tiền ở quầy (Toán), đọc thử sách (Tiếng Việt / Sử – Địa), phân loại thực phẩm (Khoa học).
 import * as THREE from 'three';
 import { C, SH, PH, plate, chalk, poster } from './build.js';
+import { Batch } from '../decor.js';
 import { createPockets } from './pockets.js';
 
 const W = 13, D = 8, H = 4.2, DX = 3.6;   // phòng x −6,5 → 6,5; z −8 (tường sau) → 0 (mặt tiền); cửa ở x = DX
@@ -18,7 +20,9 @@ const shell = (K, floorTex, wallCol, title, acc) => {
   }
   DB.box(W, 0.9, 0.05, 0, 0, -D + 0.17, SH('wood', 0.9)); DB.box(W, 0.06, 0.08, 0, 0.9, -D + 0.18, C.woodD);   // ốp chân tường gỗ
   K.ceiling(x0, -D, x1, 0, H, C.wallL, 0);
-  for (const x of [-3.3, 0, 3.3]) for (const z of [-2.6, -5.6]) K.panel(x, H, z, 1.4, 0.4);
+  for (const x of [-3.3, 0, 3.3]) for (const z of [-2.6, -5.6]) { K.panel(x, H, z, 1.4, 0.4); K.halo(x, H - 0.2, z, 0.7); }
+  for (const [a, b] of [[x0 + 0.6, DX - 1.3], [DX + 1.3, x1 - 0.4]]) if (b - a > 0.6) K.sunWin((a + b) / 2, 0.65, -0.17, 0, -1, b - a, 2.2);   // nắng qua tủ kính mặt tiền
+  K.light(0, H - 0.8, -4.0, '#ffe6c0', 1.0, 11);
   A.add(512, 96, plate(title, acc, C.wallL, 'bold 46px Georgia, serif'), 4.2, -1.2, H - 0.75, -D + 0.18);
   A.add(256, 64, plate('🚪 Ra phố', C.teal), 1.2, DX, 2.95, -0.17, Math.PI);
 };
@@ -118,15 +122,81 @@ function* market(K, ctx) {
   yield;
 }
 
-// đăng ký 3 tiệm theo cửa thật ở Phố mua sắm (zone-east.js ghi ctx.townShopDoors); gốc túi: biển tây bắc xa, cách nhau 55 m
+// ---------------- 🍦 KEM MÁT ----------------
+function* icecream(K, ctx) {
+  const { DB, A, GL } = K, TUB = [C.R, PH('flowerPink'), C.Y, PH('grass'), C.Wt, SH('wood', 1.2), PH('glass'), C.O, PH('rubikB'), '#8f4f8a'];
+  shell(K, 'interior_tiles', SH('flowerPink', 1.42), 'KEM MÁT', '#e85d8a'); yield;
+  // tường sọc kẹo + dây cờ đuôi nheo
+  for (let x = -6.1; x < 6.3; x += 0.8) DB.box(0.38, 2.6, 0.02, x, 1.0, -D + 0.16, SH('flowerPink', 1.2));
+  for (let k = 0; k < 21; k++) { const x = -6.2 + k * 0.6; DB.push(new THREE.ConeGeometry(0.16, 0.34, 3), [C.R, C.Y, PH('grass'), PH('glass'), PH('flowerPink')][k % 5], x, H - 0.55 - Math.sin(k / 20 * Math.PI) * 0.35, -D + 0.3, 0, Math.PI); }
+  // tủ kem kính: 2 hàng × 5 khay màu, kính phát sáng, mặt quầy đá
+  const cx = -1.6, cz = -4.2;
+  DB.box(5.6, 0.95, 1.1, cx, 0, cz, SH('glass', 1.3)); DB.box(5.7, 0.06, 1.2, cx, 0.95, cz, C.wallL); GL.box(5.4, 0.42, 0.02, cx, 1.02, cz + 0.55, C.skyL);
+  for (let r = 0; r < 2; r++) for (let k = 0; k < 5; k++) { const x = cx - 2.1 + k * 1.05, z = cz - 0.25 + r * 0.42; DB.box(0.9, 0.12, 0.36, x, 0.98, z, C.ironL); DB.ball(0.17, x - 0.15, 1.12, z, TUB[(k + r * 5) % 10], 1.3, 0.6, 1); DB.ball(0.14, x + 0.2, 1.1, z, TUB[(k + r * 5) % 10], 1, 0.6, 1); }
+  K.solid(cx, cz, 5.7, 1.2, 1.1);
+  // ốc quế bày trên giá + máy làm kem xoắn
+  for (let k = 0; k < 7; k++) { const x = cx - 2.4 + k * 0.8; DB.cone(0.07, 0.3, x, 1.85, -D + 0.42, SH('wood', 1.3), 6); DB.ball(0.09, x, 2.18, -D + 0.42, TUB[k]); }
+  DB.box(5.8, 0.05, 0.3, cx, 1.82, -D + 0.38, C.wood);
+  DB.box(0.7, 1.4, 0.6, 4.6, 1.0, -D + 0.55, C.ironL); DB.cyl(0.08, 0.08, 0.3, 4.6, 0.85, -D + 0.85, C.iron, 6); DB.box(1.2, 1.0, 0.8, 4.6, 0, -D + 0.55, C.wallL); K.solid(4.6, -D + 0.55, 1.2, 0.8, 2.4);
+  // quầy bar sát tường trái + 4 ghế đẩu tròn
+  DB.box(0.6, 1.05, 4.2, -W / 2 + 0.5, 0, -4.4, C.wallL); DB.box(0.7, 0.06, 4.3, -W / 2 + 0.5, 1.05, -4.4, PH('flowerPink')); K.solid(-W / 2 + 0.5, -4.4, 0.7, 4.3, 1.1);
+  for (let k = 0; k < 4; k++) { const z = -6.0 + k * 1.05; DB.cyl(0.04, 0.04, 0.7, -W / 2 + 1.3, 0, z, C.ironL, 6); DB.cyl(0.22, 0.2, 0.1, -W / 2 + 1.3, 0.7, z, TUB[k * 2], 10); }
+  // 2 bàn tròn cạnh tủ kính mặt tiền + ly kem trên bàn (cách cửa ≥ 1,6 m)
+  for (const [x, z] of [[-3.6, -1.5], [0.2, -1.6]]) { K.kit('furn_table_round', x, z, 0.5); K.solid(x, z, 1.0, 1.0, 0.75); for (let a = 0; a < 2; a++) K.kit('furn_chair_wood', x + (a ? 0.95 : -0.95), z, 0.55, a ? -Math.PI / 2 : Math.PI / 2); DB.cyl(0.08, 0.05, 0.12, x, 0.76, z, C.Wt, 8); DB.ball(0.09, x, 0.93, z, TUB[(x > 0) * 3 + 1]); }
+  A.add(512, 320, chalk(['🍓 Kem dâu: 2 🪙 · 🍫 Sô-cô-la: 2 🪙', '🍵 Trà xanh: 3 🪙 · 🥭 Xoài: 3 🪙', '🍦 Ốc quế 2 viên: 4 🪙', 'Mua 3 viên tặng 1 viên!'], 'THỰC ĐƠN KEM'), 3.0, cx, 3.2, -D + 0.18);
+  A.add(256, 192, poster(PH('glass'), 'Vì sao kem tan?', 'Nhiệt làm nước đá rắn → lỏng', '🌡'), 1.3, W / 2 - 0.17, 2.0, -6.0, -Math.PI / 2);
+  K.plant(W / 2 - 0.6, -7.0, 1.1); K.plant(-W / 2 + 0.6, -1.0, 0.9);
+  till(K, ctx, 5.4, -3.6, -Math.PI / 2, 'kem mát');
+  K.spot(cx, cz + 1.3, 0, 1.8, '🌡 Vì sao kem tan? (Khoa học)', () => ctx.learn && ctx.learn.askSet({ s: 'kh', n: 2, need: 1, title: 'Tiệm kem · nhiệt và thể', ava: '🍦' }).then(r => { if (r.ok) { ctx.reward && ctx.reward(1, 'Hiểu vì sao kem tan'); ctx.toast && ctx.toast('🍦 Kem mát lạnh tặng bạn! +1 ⭐', 2200); } }));
+  yield;
+}
+
+// ---------------- 🧸 ĐỒ CHƠI ----------------
+function* toyshop(K, ctx) {
+  const { DB, A, CB } = K, TOY = [C.R, C.Y, C.B, C.G, C.O, PH('flowerPink'), C.Wt, '#8f4f8a'];
+  shell(K, 'herringbone_parquet', SH('grass', 1.55), 'ĐỒ CHƠI', '#2f9e44'); yield;
+  // kệ gỗ cao tường sau: 4 tầng hộp đồ chơi + gấu bông + bóng
+  DB.box(9.6, 3.0, 0.06, -1.4, 0, -D + 0.2, C.woodD); for (const x of [-6.2, 3.4]) DB.box(0.08, 3.0, 0.6, x, 0, -D + 0.45, C.woodD); DB.box(9.7, 0.1, 0.62, -1.4, 3.0, -D + 0.45, C.wood); K.box(-6.2, -D, 3.4, -D + 0.75, 3.0);
+  for (let j = 0; j < 5; j++) DB.box(9.6, 0.05, 0.55, -1.4, 0.2 + j * 0.68, -D + 0.45, C.wood);
+  for (let j = 0; j < 4; j++) for (let k = 0; k < 12; k++) { const x = -5.8 + k * 0.78, y = 0.25 + j * 0.68, c = TOY[(k * 3 + j) % 8];
+    if ((k + j) % 3 === 0) { DB.ball(0.18, x, y + 0.2, -D + 0.5, SH('wood', 1.25)); DB.ball(0.12, x, y + 0.46, -D + 0.5, SH('wood', 1.25)); for (const e of [-1, 1]) DB.ball(0.05, x + e * 0.08, y + 0.56, -D + 0.5, SH('wood', 1.1)); }   // gấu bông
+    else if ((k + j) % 3 === 1) DB.box(0.5, 0.42, 0.3, x, y, -D + 0.5, c); else DB.ball(0.17, x, y + 0.17, -D + 0.52, c); }
+  // tường Rubik: 9 khối 3×3 lớn
+  for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) DB.box(0.04, 0.13, 0.13, -W / 2 + 0.2, 1.0 + r * 0.6 + b * 0.14, -6.4 + q * 0.6 + a * 0.14, TOY[(a + b * 3 + r + q) % 6]);
+  DB.box(0.04, 1.9, 1.9, -W / 2 + 0.17, 0.95, -5.98, C.ink);
+  // đường ray tàu hoả đồ chơi vòng tròn trên bục giữa phòng + tàu chạy (1 draw call, quay cả nhóm)
+  const tx = -1.0, tz = -3.8, rr = 1.5;
+  DB.cyl(rr + 0.45, rr + 0.5, 0.45, tx, 0, tz, C.wood, 24); DB.cyl(rr + 0.35, rr + 0.35, 0.02, tx, 0.45, tz, PH('grass'), 24); K.solid(tx, tz, 2 * rr + 1, 2 * rr + 1, 0.48);
+  DB.push(new THREE.TorusGeometry(rr, 0.05, 4, 32), C.ironL, tx, 0.49, tz, 0, Math.PI / 2);
+  for (let k = 0; k < 3; k++) { const a = k * 2.1; DB.cone(0.3, 0.6, tx + Math.cos(a) * 0.55, 0.47, tz + Math.sin(a) * 0.55, C.leafD, 6); }   // cây trong vòng ray
+  { const B = new Batch('toy-train'); for (let k = 0; k < 4; k++) { const a = -k * 0.42; B.group(Math.cos(a) * rr, 0.53, Math.sin(a) * rr, -a, () => { B.box(0.2, 0.22, 0.3, 0, 0, 0, k ? TOY[k] : C.R); if (!k) { B.box(0.12, 0.16, 0.12, 0, 0.22, 0.08, C.ink); B.box(0.18, 0.1, 0.12, 0, 0.22, -0.08, C.Y); } }); }
+    const m = B.mesh(K.vmat, false); if (m) { m.position.set(tx, 0, tz); m.name = 'toy-train'; m.userData.noCollide = m.userData.noCamOcc = true; K.g.add(m); K.onTick(() => { m.rotation.y -= 0.012; }); } }
+  // bàn trưng bày: khối hình học gỗ; diều treo trần
+  K.kit('furn_table', 3.0, -6.4, 0.7); K.solid(3.0, -6.4, 1.6, 0.9, 0.8);
+  for (let k = 0; k < 5; k++) { const x = 2.4 + k * 0.3; if (k % 2) DB.cone(0.12, 0.26, x, 0.78, -6.4, TOY[k], 4); else DB.box(0.2, 0.2, 0.2, x, 0.78, -6.4, TOY[k]); }
+  for (const [x, z, c] of [[-3.6, -2.2, C.R], [1.6, -5.4, C.B], [4.0, -2.6, C.Y]]) { DB.push(new THREE.OctahedronGeometry(0.42, 0), c, x, H - 1.1, z, 0.3, 0, 0, 1, 1.3, 0.12); CB.cyl(0.005, 0.005, 0.8, x, H - 0.8, z, C.ink, 3); }
+  K.paint(W / 2 - 0.17, 2.3, -6.4, -Math.PI / 2, 1.3, 23, 0);
+  A.add(256, 192, poster(PH('flowerYellow'), 'Hình khối quanh em', 'Lập phương · cầu · nón · trụ', '🧊'), 1.3, W / 2 - 0.17, 2.1, -1.4, -Math.PI / 2);
+  K.rug(-2.2, -1.5, 2.6, 1.0, (g, w, h) => { g.fillStyle = '#e9e2cf'; g.fillRect(0, 0, w, h); g.fillStyle = '#7a7a7a'; g.fillRect(0, h * 0.35, w, h * 0.3); g.fillStyle = '#fff'; for (let x = 8; x < w; x += 30) g.fillRect(x, h * 0.48, 16, 4); g.fillStyle = '#3f7a4a'; for (let x = 20; x < w; x += 50) { g.beginPath(); g.arc(x, h * 0.18, 9, 0, 7); g.fill(); } });   // thảm đường phố đồ chơi
+  K.plant(-W / 2 + 0.6, -1.0, 1.0);
+  till(K, ctx, 5.4, -3.6, -Math.PI / 2, 'đồ chơi');
+  K.spot(tx + rr + 0.9, tz, 0, 1.8, '🧊 Đếm mặt – cạnh – đỉnh (Toán)', () => ctx.learn && ctx.learn.askSet({ s: 'toan', n: 2, need: 1, title: 'Tiệm đồ chơi · hình khối', ava: '🧸' }).then(r => { if (r.ok) { ctx.reward && ctx.reward(1, 'Nhận biết hình khối'); ctx.toast && ctx.toast('🧸 Tặng bạn một chú gấu! +1 ⭐', 2200); } }));
+  yield;
+}
+
+// đăng ký 5 tiệm theo cửa thật ở Phố mua sắm (zone-east.js ghi ctx.townShopDoors); gốc túi: biển tây bắc xa, cách nhau 55 m
 const KINDS = { book: { b: bookshop, name: 'Hiệu sách Sách & Bút', icon: '📚', hint: 'Đọc thử sách mới · tính tiền ở quầy' },
+  kem: { b: icecream, name: 'Tiệm Kem mát', icon: '🍦', hint: 'Tủ kem 10 vị · vì sao kem tan? · tính tiền' },
+  toy: { b: toyshop, name: 'Tiệm Đồ chơi', icon: '🧸', hint: 'Tàu hoả chạy vòng · tường Rubik · đếm hình khối' },
   bake: { b: bakery, name: 'Tiệm bánh ngọt', icon: '🧁', hint: 'Xem thực đơn · học làm bánh · tính tiền' },
   mart: { b: market, name: 'Siêu thị mini', icon: '🛒', hint: 'Đi chợ tính tiền · phân loại thực phẩm' } };
 export function createShopInteriors(ctx) {
   const P = ctx.pockets || createPockets(ctx); let done = false;
   return { update() {
     if (done || !ctx.townShopDoors) return; done = true;
-    ctx.townShopDoors.forEach((d, i) => { const k = KINDS[d.kind]; if (!k) return;
+    const doors = ctx.townShopDoors.slice(), bk = doors.find(d => d.kind === 'book'), bake = doors.find(d => d.kind === 'bake');
+    if (bk && bake && !doors.some(d => d.kind === 'kem')) { const sw = (bake.x - bk.x) / 2; doors.push({ kind: 'kem', x: bk.x + sw, z: bk.z, ry: bk.ry }, { kind: 'toy', x: bk.x + 3 * sw, z: bk.z, ry: bk.ry }); }   // 5 tiệm cách đều
+    doors.forEach((d, i) => { const k = KINDS[d.kind]; if (!k) return;
       P.add({ id: 'shop-' + d.kind, name: k.name, icon: k.icon, hint: k.hint, door: { x: d.x, z: d.z, ry: d.ry }, origin: [-760 - i * 55, 760], spawn: [DX, -1.6, 0], exit: [DX, 1.5, 0.9], wallCollide: false, void: [W + 34, 13, D + 34, 0, -D / 2], build: k.b }); });
   } };
 }

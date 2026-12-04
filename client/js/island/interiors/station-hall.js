@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { C, SH, PH, plate, chalk } from './build.js';
 import { createPockets } from './pockets.js';
+import { registerArrive } from './arrive.js';
 import { at, S_A, YA, PLAT_H } from '../train/route.js';
 
 const L = 34, D = 13, WH = 6.5, X0 = -L / 2, X1 = L / 2, Z0 = -D / 2, Z1 = D / 2;
@@ -68,4 +69,5 @@ export function createStationHall(ctx) {
   const door = s => { const lat = latH + s * (HD / 2 + 0.35); return { x: p.x - p.tz * lat, z: p.z + p.tx * lat, ry: Math.atan2(-p.tz * s, p.tx * s), y }; };
   P.add({ id: 'station', name: 'Sảnh nhà ga', icon: '🚉', hint: '🎫 Quầy vé · 🕰 đồng hồ ga · 🗺 bản đồ tuyến · ☕ café', doors: [door(1), door(-1)], origin: [760, -760],
     spawns: [[0, Z1 - 1.6, 0], [0, Z0 + 1.6, Math.PI]], exits: [[0, Z1 + 1.6, 0.9, 0], [0, Z0 - 1.6, 0.9, 1]], wallCollide: false, void: [L + 34, 21, D + 34], build: buildStationHall });
+  registerArrive(ctx, P);   // phòng chờ ga đến Học viện (interiors/arrive.js)
 }

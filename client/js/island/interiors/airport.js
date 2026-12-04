@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { C, SH, PH, plate, chalk } from './build.js';
 import { createPockets } from './pockets.js';
+import { registerTower } from './tower.js';
 import { EXTRA, TOWN_Y } from '../layout.js';
 
 const L = 34, D = 21, WH = 6.5, X0 = -L / 2, X1 = L / 2, Z0 = -D / 2, Z1 = D / 2;
@@ -79,4 +80,5 @@ export function createAirportHall(ctx) {
   const P = ctx.pockets || createPockets(ctx), AIR = EXTRA.find(e => e.id === 'K').r, gx = AIR[0] + 96, gz = AIR[1] + 4;
   P.add({ id: 'airport', name: 'Nhà ga sân bay', icon: '✈️', hint: '⚖ Cân hành lý · 🌍 bản đồ đường bay · 🔤 gọi món tiếng Anh', door: { x: gx, z: gz + 5.0, ry: 0, y: TOWN_Y }, origin: [0, 1100],
     spawn: [0, Z1 - 1.8, 0], exit: [0, Z1 + 1.7, 1.0], wallCollide: false, void: [L + 34, 21, D + 34], build: buildAirportHall });
+  registerTower(ctx, P);   // cabin tháp điều khiển (interiors/tower.js)
 }
