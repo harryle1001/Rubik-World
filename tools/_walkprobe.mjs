@@ -1,0 +1,22 @@
+import { createRequire } from 'module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+p.on('pageerror', e => console.log('ERR', e.message));
+await p.addInitScript(() => { localStorage.setItem('island.tut', '1'); localStorage.setItem('island.intro', '1'); });
+await p.goto('http://localhost:' + (process.env.P || 3005) + '/ocean.html');
+await p.waitForFunction(() => window.__island && __island.player && __island.player.hero, null, { timeout: 200000 });
+await p.locator('#accBox button[data-a="guest"]').first().click({ timeout: 60000 }).catch(() => {});
+await p.evaluate(() => setInterval(() => { if (document.body.classList.contains('st-cut')) dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true })); }, 400));
+await p.waitForTimeout(9000);
+await p.evaluate(([x, z]) => { const P = __island.player; P.teleport(x, z); P.cam.yaw = Math.atan2(-1, 0); }, [+(process.env.X || -64.8), +(process.env.Z || 8.7)]);
+await p.waitForTimeout(3000);
+const st0 = await p.evaluate(() => { const P = __island.player; return { pos: P.pos.toArray().map(v => +v.toFixed(2)), frozen: P.frozen, veh: !!P.vehicle, crouch: !!(P.crouch || P.sneak) }; });
+await p.keyboard.down('KeyW'); const tr = []; for (let i = 0; i < 12; i++) { await p.waitForTimeout(500); tr.push(await p.evaluate(() => __island.player.pos.toArray().map(v => +v.toFixed(2)))); } await p.keyboard.up('KeyW');
+const near = await p.evaluate(() => { const c = __island, out = []; for (let x = -66; x <= -60; x += 0.25) for (let z = 7; z <= 10.5; z += 0.25) { const y = c.player.pos.y; if (c.collide.blocked(x, z, y + 0.4, y)) out.push([x, z]); } return { n: out.length, cells: out.slice(0, 40), src: c.collide.srcAt(-64, 8.7).map(s => s[0] + '/' + s[1]) }; });
+const grid = await p.evaluate(() => { const c = __island, P = c.player, pos = P.pos, T = c.terrain; const sup = (x, z, y) => Math.max(T.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, y) : -99);
+  const ox = pos.x, oz = pos.z, out = {}; for (const [k, dx, dz] of [['E', 0.1, 0], ['W', -0.1, 0], ['N', 0, -0.1], ['S', 0, 0.1]]) { const nx = ox + dx, nz = oz + dz; const r = c.collide.resolve(ox, oz, nx, nz, pos.y, 0.35, sup);
+    out[k] = { supN: +sup(nx, nz, pos.y).toFixed(2), hT: +T.heightAt(nx, nz).toFixed(2), ge: c.groundExtra ? +c.groundExtra(nx, nz, pos.y).toFixed(2) : null, res: [+(r.x - ox).toFixed(3), +(r.z - oz).toFixed(3), r.hit], cols: c.grid.near(nx, nz).cols.filter(q => Math.hypot(q.x - nx, q.z - nz) < q.r + 0.35).map(q => [q.x.toFixed(1), q.z.toFixed(1), q.r]) }; }
+  out.posy = pos.y; out.supHere = sup(ox, oz, pos.y); out.vel = P.vel ? P.vel.toArray() : null; return out; });
+const fps = await p.evaluate(() => new Promise(res => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 5000) requestAnimationFrame(f); else res(+(n / 5).toFixed(1)); }; requestAnimationFrame(f); }));
+const r = { st0, trEnd: tr.at(-1), fps, grid };
+console.log(JSON.stringify(r, null, 0));
+await p.screenshot({ path: 'docs/shots/dong-bo/_probe-gate.jpg', type: 'jpeg' }); await b.close();
