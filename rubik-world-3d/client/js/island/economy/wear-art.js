@@ -410,6 +410,12 @@ export function bonesOf(hero) {
     handL: raw('leftHand') || by('handslotl') || by('handl'), handR: raw('rightHand') || by('handslotr') || by('handr'),   // phụ kiện đeo tay / đồ cầm tay (đợt 3)
     neck: raw('neck'), lowerLegL: raw('leftLowerLeg') || by('lowerlegl'), upperArmL: raw('leftUpperArm') || by('upperarml') };   // by(): tên xương nhân vật học sinh (people-model, người chơi khác qua mạng)
 }
+// đưa khung xương về tư thế gốc (VRM: tư thế chuẩn hoá; nhân vật học sinh: tư thế bind của lưới có xương)
+function restPose(hero) {
+  const H = hero.vrm && hero.vrm.humanoid;
+  if (H && H.resetNormalizedPose) { H.resetNormalizedPose(); H.update && H.update(); return; }
+  let done = false; hero.model.traverse(o => { if (!done && o.isSkinnedMesh && o.skeleton) { o.skeleton.pose(); done = true; } });
+}
 export function measure(hero, root) {
   root.updateMatrixWorld(true);
   const B = bonesOf(hero), P = o => (o ? root.worldToLocal(o.getWorldPosition(new THREE.Vector3())) : null);
@@ -432,7 +438,10 @@ function build(entries) {   // gộp theo (xương, loại vật liệu, có lư
 }
 /** gắn các món (mảng id) lên nhân vật; trả về { objs, swings } để gỡ / cho vạt áo lượn */
 export function mountWear(hero, root, ids) {
-  const out = { objs: [], swings: [] }, list = ids.filter(id => typeof id === 'string' && Object.hasOwn(WEAR_BUILD, id));   // id từ mạng: chỉ nhận món có thật (chặn 'constructor'…) if (!list.length || !hero || !root) return out;
+  // id từ mạng: chỉ nhận món có thật (chặn 'constructor'…)
+  const out = { objs: [], swings: [] }, list = ids.filter(id => typeof id === 'string' && Object.hasOwn(WEAR_BUILD, id));
+  if (!list.length || !hero || !root) return out;
+  restPose(hero);   // gắn theo tư thế đứng chuẩn: đổi đồ lúc đang cử chỉ / đang chạy không bị lệch (khung xương tự về động tác ở khung sau)
   const K = measure(hero, root); if (!K) return out;
   for (const id of list) for (const x of build(WEAR_BUILD[id](K).filter(e => !e.ic))) {
     const bone = K.bones[x.b]; if (!bone) { x.mesh.geometry.dispose(); continue; }
