@@ -1,0 +1,10 @@
+{
+  "chatLuong": "Mobile",
+  "doPhanGiai": "1600x720",
+  "gpu": "NVIDIA GeForce RTX 4060 Ti",
+  "giay": 26, "soKhung": 1514,
+  "fpsTB": 58.2, "khungTB_ms": 17.18, "khungP99_ms": 31.34,
+  "drawCallsTB": 132, "drawCallsMax": 181, "batchesTB": 132, "setPassTB": 59,
+  "tamGiacTB": 415638, "tamGiacMax": 534961, "dinhTB": 554062,
+  "boDemHopLe": true
+}

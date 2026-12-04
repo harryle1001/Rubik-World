@@ -39,8 +39,8 @@ namespace RubikWorld
                     bool can = thap && dx * dx + dz * dz < banKinh * banKinh;
                     if (can && !o.ContainsKey(k) && dangCho.Add(k)) cho.Enqueue(k);
                 }
-            // dựng tối đa 2 ô mỗi khung (không khựng)
-            for (int n = 0; n < 2 && cho.Count > 0; n++) { var k = cho.Dequeue(); dangCho.Remove(k); if (!o.ContainsKey(k)) o[k] = DungO(k); }
+            // dựng tối đa 1 ô mỗi khung (không khựng)
+            for (int n = 0; n < 1 && cho.Count > 0; n++) { var k = cho.Dequeue(); dangCho.Remove(k); if (!o.ContainsKey(k)) o[k] = DungO(k); }
             // bỏ ô ở xa
             var bo = new List<Vector2Int>();
             foreach (var kv in o)
@@ -48,7 +48,7 @@ namespace RubikWorld
                 float dx = (kv.Key.x + 0.5f) * O - c.x, dz = (kv.Key.y + 0.5f) * O - c.z;
                 if (!thap || dx * dx + dz * dz > (banKinh + O * 1.5f) * (banKinh + O * 1.5f)) bo.Add(kv.Key);
             }
-            foreach (var k in bo) { if (o[k]) { Destroy(o[k].GetComponent<MeshFilter>().sharedMesh); Destroy(o[k]); } o.Remove(k); }
+            foreach (var k in bo) { if (o[k]) { var mf = o[k].GetComponent<MeshFilter>(); if (mf) Destroy(mf.sharedMesh); Destroy(o[k]); } o.Remove(k); }
         }
 
         /// <summary>Dựng ngay mọi ô quanh điểm p (dùng trước khi chụp ảnh / quay phim).</summary>
@@ -79,7 +79,7 @@ namespace RubikWorld
                     if (!LaCo(wx, wz)) continue;
                     float y = NenCo != null ? NenCo(wx, wz) : Hang.Cao(wx, wz) - 0.02f;
                     float bien = Hang.Fbm(wx * 0.05f, wz * 0.05f);
-                    float cao = Mathf.Lerp(0.26f, 0.62f, bien) * (0.7f + R() * 0.6f);
+                    float cao = Mathf.Lerp(0.2f, 0.46f, bien) * (0.7f + R() * 0.6f);
                     Color mGiua = Color.Lerp(giua, Luoi.Mau("#6aa84a"), Hang.Fbm(wx * 0.11f + 3, wz * 0.11f));
                     BuiCo(L, new Vector3(x, y, z), cao, R() * 6.28f, mGiua, goc, ngon, rnd);
                     if (R() < 0.03f) Hoa(L, new Vector3(x, y, z), cao * 1.1f, Luoi.Mau(HOA[rnd.Next(HOA.Length)]), rnd);
@@ -132,7 +132,7 @@ namespace RubikWorld
             L.U2 = new Vector2(p.x, p.z);
             L.U1 = new Vector2(0, cao);
             Vector3 t = p + Vector3.up * cao;
-            float r = 0.07f + (float)rnd.NextDouble() * 0.05f;
+            float r = 0.04f + (float)rnd.NextDouble() * 0.03f;
             mau.a = 1;
             for (int k = 0; k < 2; k++)
             {

@@ -517,11 +517,14 @@ namespace RubikWorld
                 for (float u = -LOT_W / 2 + 0.5f; u < LOT_W / 2; u += 1.618f)
                 {
                     if (Mathf.Abs(u) < 1.2f) continue;
-                    Vector3 p = W(LoToWeb(lo, u, LOT_L / 2 - 0.5f), FLAT);
+                    Vector2 pw = LoToWeb(lo, u, LOT_L / 2 - 0.5f);
+                    if (Vector2.Distance(pw, PLAZA_C) < PLAZA_RO + 2.6f || Vector2.Distance(pw, BODHI) < 9) continue;
+                    Vector3 p = W(pw, FLAT);
                     L.O(5); L.Hop(p + Vector3.up * 0.45f, new Vector3(0.09f, 0.9f, 0.09f), TRANG * 0.9f, 1);
                 }
                 foreach (float s in new[] { -1f, 1f })
                 {
+                    if (Vector2.Distance(LoToWeb(lo, s * LOT_W / 4, LOT_L / 2 - 0.5f), PLAZA_C) < PLAZA_RO + 8 || Vector2.Distance(LoToWeb(lo, s * LOT_W / 4, LOT_L / 2 - 0.5f), BODHI) < 12) continue;
                     Vector3 p0 = W(LoToWeb(lo, s * 1.2f, LOT_L / 2 - 0.5f), FLAT), p1 = W(LoToWeb(lo, s * (LOT_W / 2 - 0.5f), LOT_L / 2 - 0.5f), FLAT);
                     L.O(5); L.Hop((p0 + p1) / 2 + Vector3.up * 0.62f, new Vector3((p1 - p0).magnitude, 0.08f, 0.06f), Quaternion.LookRotation(Vector3.Cross(truoc, Vector3.up)) * Quaternion.Euler(0, 90, 0), TRANG * 0.9f, 1);
                 }

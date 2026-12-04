@@ -6,8 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/PhaoHam/Main.unity
-    guid: 892d01980dd5ada4f917ed62efa419aa
+    path: Assets/RubikWorld/Main.unity
+    guid: b5691b6e24acc3a43bd4120212d4856e
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

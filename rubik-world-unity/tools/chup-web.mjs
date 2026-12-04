@@ -13,9 +13,9 @@ const URL = arg('url') || 'http://localhost:3021', W = +(arg('w') || 1600), H = 
 fs.mkdirSync(OUT, { recursive: true });
 // cùng bảng với Assets/RubikWorld/Scripts/DieuPhoi.cs (toạ độ web)
 const GOC = [
-  ['1-bo-de-nhin-ra', [-121.5, 2.6, 10.4], [-80, 5.2, 9]],
+  ['1-bo-de-nhin-ra', [-110.6, 2.2, 12.6], [-80, 5.4, 8]],
   ['2-bung-binh', [-70, 9.5, -13], [-88.14, 4.5, 9]],
-  ['3-cong-truong', [-80.5, 2.4, 4.5], [-30, 8, 9]],
+  ['3-cong-truong', [-72.5, 2.4, 9], [-30, 8, 9]],
   ['4-duong-vong', [-66.5, 2.6, -63.5], [-88, 2.4, -26]],
   ['5-tren-cao', [-196, 89, 108], [-48, 2, -4]],
 ];
@@ -32,8 +32,10 @@ await page.evaluate(() => {
   const st = document.createElement('style');
   st.textContent = 'body > *:not(canvas) { visibility: hidden !important; } canvas { visibility: visible !important; }';
   document.head.appendChild(st);
-  const c = __island, pu = c.player.update;
-  c.player.update = function (dt) { const o = pu.call(this, dt); if (window.__cam) { const k = c.camera; k.fov = 42; k.updateProjectionMatrix(); k.position.set(...__cam.cam); k.lookAt(...__cam.look); } return o; };
+  const c = __island, pr = c.post.render.bind(c.post);
+  // đặt camera ngay trước khi vẽ (không phụ thuộc chế độ camera / đoạn dẫn chuyện đang chạy)
+  c.post.render = function () { if (window.__cam) { const k = c.camera; k.fov = 42; k.updateProjectionMatrix(); k.position.set(...__cam.cam); k.lookAt(...__cam.look); k.updateMatrixWorld(); } return pr(...arguments); };
+  setInterval(() => { if (document.body.classList.contains('st-cut')) dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true })); }, 400);
   window.__gio = 16.8;
   Object.defineProperty(c.sky.state, 'hour', { get: () => window.__gio, set() {}, configurable: true });
 });
@@ -41,7 +43,7 @@ const info = [];
 for (const [ten, gio] of [['ngay', 16.8], ['dem', 22]]) {
   await page.evaluate(g => { window.__gio = g; }, gio);
   for (const [id, cam, look] of GOC) {
-    await page.evaluate(([cam, look]) => { window.__cam = { cam, look }; const P = __island.player; P.frozen = true; if (P.teleport) P.teleport(look[0] + 3, look[2] + 3); }, [cam, look]);
+    await page.evaluate(([cam, look]) => { window.__cam = { cam, look }; __island.player.frozen = true; }, [cam, look]);
     await page.waitForTimeout(4200);
     const f = `${OUT}/web-${id}-${ten}.png`;
     await page.screenshot({ path: f });

@@ -77,6 +77,7 @@ Shader "RubikWorld/Khoi"
                 ao = aof.indirectAmbientOcclusion;
                 l.shadowAttenuation *= aof.directAmbientOcclusion;
             #endif
+                if (_RW_GoLoi > 0.5) return half4(l.shadowAttenuation, saturate(dot(n, l.direction)), l.distanceAttenuation, 1);
                 half nl = saturate(dot(n, l.direction));
                 half3 sang = SampleSH(n) * ao + l.color * nl * l.shadowAttenuation + RW_DenPhu(i.ws, n, i.cs, 0.05);
                 half3 col = alb * sang;

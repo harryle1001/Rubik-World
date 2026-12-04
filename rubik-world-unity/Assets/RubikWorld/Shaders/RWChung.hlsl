@@ -18,6 +18,7 @@ TEXTURE2D(_PH_TexTroi); SAMPLER(sampler_PH_TexTroi);   // ảnh trời 360° (Ge
 // ── Đảo Rubik: đêm, trăng, gió lá
 float  _RW_Dem;            // 0 ngày → 1 đêm (sao, trăng, cửa sổ sáng)
 float4 _RW_Trang;          // xyz: hướng tới mặt trăng · w: độ sáng
+float  _RW_GoLoi;          // gỡ lỗi: 1 = Khoi xuất (bóng, n·l, suy giảm)
 float  _RW_CoXa;           // bán kính hiện cỏ (m): cỏ thấp dần về 0 ở mép
 float4 _RW_Gio;            // xy: hướng gió (xz thế giới) · z: độ mạnh lay (0..1,6) · w: thời gian gió
 

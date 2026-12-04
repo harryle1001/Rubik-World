@@ -43,7 +43,7 @@ namespace RubikWorld
             {
                 if (QualitySettings.GetRenderPipelineAssetAt(i) is not UniversalRenderPipelineAsset u) continue;
                 bool mb = QualitySettings.names[i].ToLower().Contains("mobile");
-                if (mb) { u.shadowDistance = 144; u.shadowCascadeCount = 1; u.msaaSampleCount = 1; u.supportsHDR = false; u.renderScale = 0.8f; u.supportsCameraOpaqueTexture = false; }
+                if (mb) { u.shadowDistance = 55; u.shadowCascadeCount = 1; u.msaaSampleCount = 1; u.supportsHDR = false; u.renderScale = 0.8f; u.supportsCameraOpaqueTexture = false; }
                 else { u.shadowDistance = 233; u.shadowCascadeCount = 4; u.msaaSampleCount = 4; u.supportsHDR = true; u.renderScale = 1f; u.supportsCameraOpaqueTexture = true; }
                 u.supportsCameraDepthTexture = true;
                 EditorUtility.SetDirty(u);
@@ -150,15 +150,15 @@ namespace RubikWorld
                         for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) { int px = x + dx, py = y + dy; if (px >= 0 && py >= 0 && px < N && py < N) c[py * N + px] = new Color(0.45f, 0.38f, 0.3f, 1); }
                     }
                 }
-                // 21 lá bồ đề (hình tim, đuôi nhọn dài), vẽ từ trong ra ngoài
-                for (int k = 0; k < 21; k++)
+                // 34 lá bồ đề (hình tim, đuôi nhọn dài), vẽ từ trong ra ngoài
+                for (int k = 0; k < 34; k++)
                 {
                     float a = k * 2.39996f + (float)rnd.NextDouble() * 0.5f;
-                    float r = 0.1f + 0.24f * Mathf.Sqrt((k + 0.5f) / 21f);
+                    float r = 0.08f + 0.3f * Mathf.Sqrt((k + 0.5f) / 34f);
                     Vector2 goc = new Vector2(0.5f, 0.5f) + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (r - 0.08f);
                     Vector2 truc = new Vector2(Mathf.Cos(a + ((float)rnd.NextDouble() - 0.5f) * 0.9f), Mathf.Sin(a + ((float)rnd.NextDouble() - 0.5f) * 0.9f));
                     Vector2 ngang = new(-truc.y, truc.x);
-                    float dai = 0.2f + (float)rnd.NextDouble() * 0.08f, rong = dai * 0.42f;
+                    float dai = 0.15f + (float)rnd.NextDouble() * 0.06f, rong = dai * 0.62f;
                     float sang = 0.78f + (float)rnd.NextDouble() * 0.22f;
                     Color mau = new Color(0.86f * sang, 1.0f * sang, 0.78f * sang, 1);
                     int x0 = Mathf.Max(0, (int)((goc.x - dai) * N)), x1 = Mathf.Min(N - 1, (int)((goc.x + dai) * N));
@@ -174,7 +174,7 @@ namespace RubikWorld
                             if (Mathf.Abs(v) > hw * 0.5f) continue;
                             float gan = Mathf.Abs(v) < 0.025f ? 1.12f : 1;
                             float vien = Mathf.Abs(v) > hw * 0.44f ? 0.86f : 1;
-                            float ben = 0.9f + 0.1f * Mathf.Sin(u * 40 + Mathf.Abs(v) * 30);
+                            float ben = 0.95f + 0.05f * Mathf.Sin(u * 26 + Mathf.Abs(v) * 20);
                             var m = mau * gan * vien * ben * Mathf.Lerp(0.86f, 1.06f, u); m.a = 1;
                             c[y * N + x] = m;
                         }
@@ -225,7 +225,7 @@ namespace RubikWorld
             var co = Tao("Co", "RubikWorld/Song"); co.SetFloat("_Kieu", 1); co.SetFloat("_Cull", 0);
             var ng = Tao("Nguoi", "RubikWorld/Song"); ng.SetFloat("_Kieu", 2); ng.SetFloat("_Cull", 2);
             var dao = Tao("Dao", "RubikWorld/Dao"); dao.SetTexture("_Co", T("co")); dao.SetTexture("_Cat", T("cat")); dao.SetTexture("_Da", T("da"));
-            dao.SetFloat("_CoTex", 8); dao.SetFloat("_CaoCat", 0.62f);
+            dao.SetFloat("_CoTex", 8); dao.SetFloat("_CaoCat", -0.62f);
             var nuoc = Tao("Nuoc", "RubikWorld/Nuoc"); nuoc.SetTexture("_TexNuoc", T("mat_nuoc"));
             nuoc.SetColor("_MauNong", new Color(0.27f, 0.89f, 0.78f)); nuoc.SetColor("_MauSau", new Color(0.04f, 0.33f, 0.5f));
             nuoc.SetFloat("_BienDo", 0.62f); nuoc.SetFloat("_DoSauNong", 4.2f);

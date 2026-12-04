@@ -27,7 +27,8 @@ namespace RubikWorld
         static string Arg(string ten)
         {
             var a = System.Environment.GetCommandLineArgs();
-            for (int i = 0; i < a.Length; i++) if (a[i] == ten) return i + 1 < a.Length && !a[i + 1].StartsWith("-") ? a[i + 1] : "";
+            for (int i = 0; i < a.Length; i++)
+                if (a[i] == ten) return i + 1 < a.Length && !(a[i + 1].Length > 1 && a[i + 1][0] == '-' && char.IsLetter(a[i + 1][1])) ? a[i + 1] : "";
             return null;
         }
         static float ArgF(string ten, float macDinh) => float.TryParse(Arg(ten), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : macDinh;
@@ -35,9 +36,9 @@ namespace RubikWorld
         // 5 góc so sánh (toạ độ WEB: vị trí camera, điểm nhìn) — dùng chung cho tools/chup-web.mjs
         public static readonly (string ten, Vector3 cam, Vector3 nhin)[] GOC =
         {
-            ("1-bo-de-nhin-ra", new Vector3(-121.5f, 2.6f, 10.4f), new Vector3(-80f, 5.2f, 9f)),
+            ("1-bo-de-nhin-ra", new Vector3(-110.6f, 2.2f, 12.6f), new Vector3(-80f, 5.4f, 8f)),
             ("2-bung-binh", new Vector3(-70f, 9.5f, -13f), new Vector3(-88.14f, 4.5f, 9f)),
-            ("3-cong-truong", new Vector3(-80.5f, 2.4f, 4.5f), new Vector3(-30f, 8f, 9f)),
+            ("3-cong-truong", new Vector3(-72.5f, 2.4f, 9f), new Vector3(-30f, 8f, 9f)),
             ("4-duong-vong", new Vector3(-66.5f, 2.6f, -63.5f), new Vector3(-88f, 2.4f, -26f)),
             ("5-tren-cao", new Vector3(-196f, 89f, 108f), new Vector3(-48f, 2f, -4f)),
         };
@@ -45,8 +46,8 @@ namespace RubikWorld
         // đường bay video 13 s (toạ độ WEB): thiền dưới bồ đề → vòng qua tượng Rubik → bay lên nhìn mặt tiền trường
         static readonly (float t, Vector3 cam, Vector3 nhin)[] BAY =
         {
-            (0f, new Vector3(-121.8f, 2.0f, 11.2f), new Vector3(-88.14f, 5.2f, 9f)),
-            (3.4f, new Vector3(-107f, 4.2f, 1.5f), new Vector3(-88.14f, 6.0f, 9f)),
+            (0f, new Vector3(-110.6f, 1.6f, 10.6f), new Vector3(-88.14f, 5.2f, 9f)),
+            (3.4f, new Vector3(-103f, 3.8f, 2.6f), new Vector3(-88.14f, 6.0f, 9f)),
             (6.6f, new Vector3(-95f, 8.5f, -11f), new Vector3(-88.14f, 6.2f, 9f)),
             (9.6f, new Vector3(-75f, 7.5f, -5f), new Vector3(-40f, 8f, 9f)),
             (13f, new Vector3(-67f, 14f, 24f), new Vector3(-22f, 10.5f, 9f)),
@@ -70,7 +71,9 @@ namespace RubikWorld
             if (!string.IsNullOrEmpty(res)) { var p = res.Split('x'); Screen.SetResolution(int.Parse(p[0]), int.Parse(p[1]), FullScreenMode.Windowed); }
 
             cam = Camera.main;
-            cam.farClipPlane = thap ? 1000 : 4200; cam.nearClipPlane = 0.3f;
+            cam.farClipPlane = thap ? 377 : 4200;
+            ThoiGian.XaToiDa = thap ? 377 : 0;
+            NhanVat.DoBong = !thap; cam.nearClipPlane = 0.3f;
 
             canh = gameObject.AddComponent<DungCanh>();
             float t = Time.realtimeSinceStartup;
@@ -98,6 +101,21 @@ namespace RubikWorld
             else if (quay != null) StartCoroutine(Quay(quay, ArgF("-giay", 13), (int)ArgF("-fps", 30)));
             else if (doFile != null) StartCoroutine(Do(doFile, ArgF("-giay", 26)));
             else if (nm.IsListening == false) { camTuDo = true; DatCam(GOC[0].cam, GOC[0].nhin); }   // không mạng: đứng ở góc mở đầu
+            var sun = RenderSettings.sun;
+            Debug.Log($"[RW] nắng: {(sun ? sun.name : "KHÔNG CÓ")} bóng={sun?.shadows} mạnh={sun?.shadowStrength} rp={UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline?.name}");
+            if (Arg("-thubong") != null)
+            {   // thử bóng: khối + tấm nền dùng vật liệu Lit chuẩn của URP cạnh bùng binh
+                var lit = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline.defaultMaterial;
+                var nen = GameObject.CreatePrimitive(PrimitiveType.Plane); nen.transform.position = W(-75, 1.3f, 30); nen.transform.localScale = Vector3.one * 2; nen.GetComponent<Renderer>().sharedMaterial = lit;
+                var hop = GameObject.CreatePrimitive(PrimitiveType.Cube); hop.transform.position = W(-75, 3.3f, 30); hop.transform.localScale = Vector3.one * 3; hop.GetComponent<Renderer>().sharedMaterial = lit;
+            }
+            Shader.SetGlobalFloat("_RW_GoLoi", Arg("-goloi") != null ? 1 : 0);
+            string gocRieng = Arg("-goc");      // chụp thử 1 góc tuỳ ý: -goc camX,camY,camZ,nhinX,nhinY,nhinZ (toạ độ web) -anh <file>
+            if (!string.IsNullOrEmpty(gocRieng))
+            {
+                var v = System.Array.ConvertAll(gocRieng.Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture));
+                camTuDo = true; DatCam(new Vector3(v[0], v[1], v[2]), new Vector3(v[3], v[4], v[5]));
+            }
             string anh = Arg("-anh");
             if (anh != null) StartCoroutine(ChupSau(anh, ArgF("-chupsau", 20)));
             float thoat = ArgF("-thoatsau", 0);
@@ -237,7 +255,7 @@ namespace RubikWorld
             sb.Append($"  \"drawCallsTB\": {(m > 0 ? sDc / m : -1)}, \"drawCallsMax\": {mDc}, \"batchesTB\": {(m > 0 ? sBt / m : -1)}, \"setPassTB\": {(m > 0 ? sSp / m : -1)},\n");
             sb.Append($"  \"tamGiacTB\": {(m > 0 ? sTri / m : -1)}, \"tamGiacMax\": {mTri}, \"dinhTB\": {(m > 0 ? sVe / m : -1)},\n");
             sb.Append($"  \"boDemHopLe\": {(dc.Valid && tri.Valid ? "true" : "false")}\n}}\n");
-            File.WriteAllText(file, sb.ToString());
+            File.WriteAllText(file, System.Text.RegularExpressions.Regex.Replace(sb.ToString(), @"(\d),(\d)", "$1.$2"));
             Debug.Log("[RW] ĐO XONG\n" + sb);
             dc.Dispose(); bt.Dispose(); sp.Dispose(); tri.Dispose(); ve.Dispose();
             Application.Quit();

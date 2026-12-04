@@ -19,6 +19,7 @@ namespace RubikWorld
     /// Hướng mặt +z, chân ở y = 0. Mỗi khung hình đặt _Pha (theo quãng đường), _Di (đang đi), _Dap (ngồi đạp xe).</summary>
     public class NhanVat : MonoBehaviour
     {
+        public static bool DoBong = true;  // điện thoại: người không đổ bóng (đỡ ~60 draw call bóng)
         public float buoc = 0.62f;        // sải chân (m) — tự nhân theo chiều cao
         public bool dapXe;
         MeshRenderer r;
@@ -85,7 +86,7 @@ namespace RubikWorld
             L.Hop(S(-0.042f, 1.565f, 0.117f), S(0.022f, 0.03f, 0.01f), Quaternion.identity, mat, 1, false);
             L.Hop(S(0.042f, 1.565f, 0.117f), S(0.022f, 0.03f, 0.01f), Quaternion.identity, mat, 1, false);
 
-            var go = L.Vat(cha, ten, VL.Lay("Nguoi"), true, true);
+            var go = L.Vat(cha, ten, VL.Lay("Nguoi"), DoBong, true);
             var nv = go.AddComponent<NhanVat>();
             nv.buoc = 0.62f * s;
             return nv;
