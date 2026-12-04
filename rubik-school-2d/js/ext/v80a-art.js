@@ -94,7 +94,7 @@ function v80aStrip(S, rows){
   const im = g.getImageData(S.px0, S.py0 + ra, W, RH), u = new Uint32Array(im.data.buffer);
   if(!V80A.lv || V80A.lv.length < N) V80A.lv = new Uint16Array(Math.max(N, 512*72));
   const lv = V80A.lv, lut = V80A.lut; for(let i = 0; i < N; i++){ const p = u[i]; lv[i] = lut[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]; }
-  let lvx = lv; if(S.a >= .4 && S.WZ && (S.WZ === true || S.WZ.sea)){   // chỉ uốn ở ô có biển (bờ biển); đường mòn hẹp trong đảo giữ nguyên
+  let lvx = lv; if(S.a >= .4 && S.WZ){   // chỉ uốn ở ô có nước (biển, hồ); đường mòn hẹp giữa đảo giữ nguyên
     if(!V80A.lw || V80A.lw.length < N) V80A.lw = new Uint16Array(V80A.lv.length); v80aWarp(S, lv, V80A.lw, ra, RH); lvx = V80A.lw; }
   const {mode, ramps, texs, bases, ns, dz0, dz1, texOn, dong, WZ, pr, colW, colC, inv} = S, PU = V80A.palU, near = V80A.near, e = S.M[4], f = S.M[5], px0 = S.px0, py0 = S.py0;
   const PR = V80A.prof, G = V80A_GRASS, edgeOn = S.a >= .4, palK = V80A.palK;
@@ -107,7 +107,7 @@ function v80aStrip(S, rows){
       // nước chỉ có ở biển + khu có hồ; tuyết chỉ mùa đông → chỗ khác (mái xanh, tường trắng…) chỉ lấy màu gần nhất, không hoa văn
       // nét đen mảnh vẽ tay nằm giữa cỏ (cỏ cũ, ranh giới 1px) → cỏ
       if(m === 0 && (L & 255) < 90 && edgeOn){ const ng = (x > 0 && (lvx[i - 1] >> 8) === G) + (x < W - 1 && (lvx[i + 1] >> 8) === G) + (top && (lvx[i - W] >> 8) === G) + (bot && (lvx[i + W] >> 8) === G);
-        if(ng >= 2){ const hh = ((S.colX[x]*73856093) ^ (wy*19349663)) >>> 0; if(hh & 1){ m = G; } else { u[i] = ramps[G][1]; continue; } } }   // nét đen vẽ tay / ranh giới 1px giữa cỏ → cụm cỏ sẫm cùng tông
+        if(ng >= 2) m = G; }   // nét đen vẽ tay / ranh giới 1px giữa cỏ → cụm cỏ sẫm cùng tông
       if(m === 0 || (m === V80A_SNOW && !dong) || (m === V80A_WATER && WZ !== true && !(WZ && v80aInWater(WZ, (px0 + x + .5 - e)*inv, wy)))){
         u[i] = PU[near[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]]; continue; }
       let dl = m === (L >> 8) ? (L & 255) - mode[m] : 0, sh = 0;

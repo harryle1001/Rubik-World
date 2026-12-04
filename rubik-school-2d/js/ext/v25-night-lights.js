@@ -89,7 +89,7 @@ function v25Dark(d){
   const dc = SPR.dc, x = SPR.dcx; if(dc.width !== DW || dc.height !== DH){ dc.width = DW; dc.height = DH; }
   const s = DPR*k*cam.z, ox = DPR*k*(cw/2 - cam.x*cam.z), oy = DPR*k*(ch/2 - cam.y*cam.z), nyS = Math.max(0, NY*s + oy);
   // v78p: 'copy' ghi đè thẳng (không cần xoá cả lớp trước rồi tô lại = bớt 1 lượt tô cả lớp); chỉ xoá dải trên mốc NY
-  if(nyS > 0) x.clearRect(0, 0, DW, Math.min(DH, Math.ceil(nyS))); x.globalCompositeOperation = 'copy'; x.fillStyle = `rgba(96,104,176,${Math.min(1, dk/.6)})`; x.fillRect(0, nyS, DW, DH - nyS);   // v81: lớp đêm NHÂN màu (multiply) tông lam → tối nhưng giữ màu, không bẩn
+  if(nyS > 0) x.clearRect(0, 0, DW, Math.min(DH, Math.ceil(nyS))); x.globalCompositeOperation = 'copy'; x.fillStyle = `rgba(112,100,184,${Math.min(1, dk/.6)})`; x.fillRect(0, nyS, DW, DH - nyS);   // v81: lớp đêm NHÂN màu (multiply) tông lam → tối nhưng giữ màu, không bẩn
   x.globalCompositeOperation = 'destination-out';
   for(let i=0;i<V25.n;i++){ const sx = V25.LX[i]*s + ox, sy = V25.LY[i]*s + oy, r = V25.LR[i]*s; x.globalAlpha = Math.min(1, V25.LA[i]*(V25.LK[i] === 3 ? 1 : .95));
     if(V25.LK[i] === 9){ x.save(); x.translate(sx, sy); x.rotate(V25.LT[i]); x.drawImage(SPR.cone, 0, -r*.5, r, r); x.restore(); x.drawImage(SPR.cut, sx - 18*s, sy - 18*s, 36*s, 36*s); }
