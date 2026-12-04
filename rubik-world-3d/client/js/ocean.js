@@ -94,6 +94,18 @@ import { createPickups } from './island/economy/pickups.js';
 const loading = createLoader();
 const bootJob = loading.begin('Dựng thế giới');
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+// MẤT NGỮ CẢNH GPU (máy quá tải bộ nhớ / driver reset): trước đây game đứng hình hoặc văng ra. Giờ: giữ ngữ cảnh (preventDefault),
+// hiện thông báo, chờ trình duyệt trả lại 4,2 s; không được thì lưu tiến độ rồi tải lại trang.
+{ let lostT = 0, el = null;
+  renderer.domElement.addEventListener('webglcontextlost', e => {
+    e.preventDefault(); if (lostT) return;
+    el = document.createElement('div'); el.textContent = '✨ Đang khôi phục hình ảnh…';
+    Object.assign(el.style, { position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', background: '#1a1238e6', color: '#fff', font: '700 16px system-ui', zIndex: 60 });
+    document.body.appendChild(el);
+    lostT = setTimeout(() => { try { window.__island && __island.account && __island.account.save && __island.account.save(); } catch (er) {} location.reload(); }, 4200);
+  });
+  renderer.domElement.addEventListener('webglcontextrestored', () => { clearTimeout(lostT); lostT = 0; if (el) { el.remove(); el = null; } });
+}
 let pr = Math.min(devicePixelRatio, CFG.quality.maxPixelRatio); renderer.setPixelRatio(pr);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
