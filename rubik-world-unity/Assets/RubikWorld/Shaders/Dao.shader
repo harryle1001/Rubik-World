@@ -31,6 +31,7 @@ Shader "RubikWorld/Dao"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "RWChung.hlsl"
+            #include "RWDen.hlsl"
             TEXTURE2D(_Co); SAMPLER(sampler_Co);
             TEXTURE2D(_Cat); SAMPLER(sampler_Cat);
             TEXTURE2D(_Da); SAMPLER(sampler_Da);

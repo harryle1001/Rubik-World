@@ -94,6 +94,7 @@ Shader "RubikWorld/Song"
             #pragma multi_compile_fog
             #pragma multi_compile _ PH_THAP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "RWDen.hlsl"
             struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float4 c : COLOR; float4 uv : TEXCOORD2; float fog : TEXCOORD3; };
             V vert(A i)
             {

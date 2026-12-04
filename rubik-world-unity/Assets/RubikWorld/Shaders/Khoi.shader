@@ -32,6 +32,7 @@ Shader "RubikWorld/Khoi"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "RWChung.hlsl"
+            #include "RWDen.hlsl"
             TEXTURE2D(_Atlas); SAMPLER(sampler_Atlas);
             CBUFFER_START(UnityPerMaterial) float4 _Atlas_ST; float _VanManh; CBUFFER_END
 
