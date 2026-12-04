@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { loadHero } from './characters.js';
 import { PHI, SPAWN } from './layout.js';
+import { PAL } from './sample/palette.js';
 
 const CSS = `
 body.intro-on>*:not(canvas):not(#intro){visibility:hidden!important}
@@ -24,7 +25,7 @@ body.intro-on>*:not(canvas):not(#intro){visibility:hidden!important}
 #intro button{white-space:nowrap;min-height:44px;min-width:44px;padding:0 16px;border-radius:22px;border:2px solid #fff8;background:#0009;color:#fff;font:800 15px system-ui;cursor:pointer;touch-action:manipulation;backdrop-filter:blur(4px)}
 #intro .prep{position:absolute;left:50%;top:58%;transform:translateX(-50%);font:600 13px system-ui;opacity:.7;letter-spacing:.1em}`;
 
-const FACE = ['#c41e3a', '#ff8c00', '#ffffff', '#ffd500', '#009e60', '#0051ba'];   // +x −x +y −y +z −z
+const FACE = ['rubikR', 'rubikO', 'rubikW', 'rubikY', 'rubikG', 'rubikB'].map(k => PAL[k].hex);   // +x −x +y −y +z −z — cùng bảng màu tượng Rubik quảng trường (sample/palette.js)
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
