@@ -247,7 +247,7 @@ export function bonesOf(hero) {
   let fl = raw('leftFoot'), fr = raw('rightFoot');
   if (!H) hero.model.traverse(o => { if (!o.isBone) return; const n = o.name.toLowerCase(); if (/foot/.test(n) && !/toe/.test(n)) { if (/l(eft)?$/.test(n) && !fl) fl = o; else if (/r(ight)?$/.test(n) && !fr) fr = o; } });
   return { head: raw('head') || by('head') || by('Head'), chest: raw('upperChest') || raw('chest') || by('chest') || by('Chest') || by('spine'), hips: raw('hips') || by('hips'), footL: fl, footR: fr,
-    neck: raw('neck'), lowerLegL: raw('leftLowerLeg'), upperArmL: raw('leftUpperArm') };
+    neck: raw('neck'), lowerLegL: raw('leftLowerLeg') || by('lowerlegl'), upperArmL: raw('leftUpperArm') || by('upperarml') };   // by(): tên xương nhân vật học sinh (people-model, người chơi khác qua mạng)
 }
 export function measure(hero, root) {
   root.updateMatrixWorld(true);
