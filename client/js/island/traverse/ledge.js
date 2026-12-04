@@ -119,7 +119,7 @@ export function createLedge(ctx, T) {
   function probe(dx, dz, speed, swimming) {
     const P = pl.pos, m = probeMantle(P.x, P.z, dx, dz, P.y, swimming);
     if (m) return mantle(m, dx, dz, swimming);
-    if (swimming || speed < 1.5 || T.crouch) return null;
+    if (swimming || speed < CFG.player.walk * 1.2 || T.crouch) return null;   // nhảy rào chỉ khi CHẠY vào (docs/traverse.md); đi bộ va ghế/thùng rác thì bị chặn như vật thường
     const v = probeVault(P.x, P.z, dx, dz, P.y);
     return v ? vault(v, dx, dz, speed) : null;
   }
