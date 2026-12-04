@@ -122,7 +122,7 @@ export function roomKit(ctx, g, name) {
   ctx.boxes = ctx.boxes || []; ctx.decks = ctx.decks || [];
   const O = g.position, WB = new Batch(name + '-wall'), DB = new Batch(name + '-deco'), CB = new Batch(name + '-ceil'), GL = new Batch(name + '-glow'), A = makeAtlas();
   const floors = {}, kits = {}, boxes = [], decks = [], spots = [], meshes = [], books = [];
-  const K = { g, WB, DB, CB, GL, A, spots, C };
+  const K = { g, WB, DB, CB, GL, A, spots, C, vmat };
   K.kit = (n, x, z, s = 1, ry = 0, y = 0) => (kits[n] = kits[n] || []).push([x, n === 'furn_rug' ? y + 0.03 : y, z, s, ry]);   // thảm nâng 3 cm khỏi sàn texture (không z-fighting)
   const sunWins = [], halos = [], lights = [], ticks = [];
   // thảm vẽ (hoa văn φ…) nằm trên sàn, cao 3,5 cm — không chồng mặt với sàn

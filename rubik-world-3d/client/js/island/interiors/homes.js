@@ -14,7 +14,7 @@ import { HOUSE_LOTS, lotToWorld, HOUSE_V1, PHI, FIB } from '../layout.js';
 import { NOEL } from '../paint/noel.js';
 
 const W = 13, D = 8, H = 3.4, FY = 3.74, DOOR = 1.6, KEEP = 1.6;   // phòng x −6,5 → 6,5; z −8 (tường sau) → 0 (mặt tiền); cửa giữa x = 0
-const STW = 1.1, NST = 20, RISE = FY / NST, RUN = 0.3, SZ0 = -0.7;   // cầu thang: rộng 1,1 m dọc tường trái, 20 bậc × 0,187 m, chân ở z −0,7
+const STW = 1.1, NST = 20, RISE = FY / NST, RUN = 0.3, SZ0 = -1.2;   // cầu thang: rộng 1,1 m dọc tường trái, 20 bậc × 0,187 m, chân ở z −1,2 (chừa lối vào 1,2 m)
 const WALLS = [['flowerYellow', 1.5], ['glass', 1.5], ['flowerPink', 1.42], ['stoneCream', 1.06], ['grass', 1.55], ['flowerWhite', 0.97]];
 const SOFT = ['rubikR', 'rubikB', 'rubikG', 'rubikO', 'flowerPink', 'shutter'];
 const SUBJ = [['toan', 'Toán', '🔢'], ['tv', 'Tiếng Việt', '📖'], ['kh', 'Khoa học', '🔬'], ['ta', 'Tiếng Anh', '🔤'], ['lsdl', 'Sử – Địa', '🗺']];
@@ -53,7 +53,7 @@ function* home(K, ctx, i) {
   K.wall(x0, 0, x1, 0, { h: H, col: wall, gaps: [[-DOOR / 2, DOOR / 2, 2.3]] });
   DB.box(W, 0.9, 0.05, 0, 0, -D + 0.17, SH('wood', 0.92)); DB.box(W, 0.06, 0.08, 0, 0.9, -D + 0.18, C.woodD);                       // ốp gỗ chân tường sau
   K.ceiling(x0, -D, x1, 0, H, C.wallL, 0);
-  { const a = Math.min(X(x0 + 0.15 + STW + 0.05), X(x1)), b = Math.max(X(x0 + 0.15 + STW + 0.05), X(x1)); for (let z = -D + 1.6; z < -0.4; z += 1.6) CB.box(b - a, 0.2, 0.22, (a + b) / 2, H - 0.2, z, C.woodD); }   // dầm gỗ trần (chừa ô thang)
+  { const a = Math.min(X(x0 + 0.15 + STW + 0.05), X(x1)), b = Math.max(X(x0 + 0.15 + STW + 0.05), X(x1)); for (let z = -D + 1.6; z < -0.4; z += 1.6) WB.box(b - a, 0.2, 0.22, (a + b) / 2, H - 0.2, z, C.woodD); }   // dầm gỗ trần (chừa ô thang) — lớp tường cắt: không che người chơi
   for (const [x, z] of [[-3.0, -5.2], [3.6, -5.2], [-2.4, -2.2], [3.6, -2.2]]) { CB.cyl(0.015, 0.015, 0.7, X(x), H - 0.9, z, C.iron, 4); CB.cone(0.34, 0.26, X(x), H - 1.1, z, soft2, 8); GL.ball(0.11, X(x), H - 1.16, z, C.lamp); K.halo(X(x), H - 1.2, z, 0.6); }   // đèn thả chao màu + quầng
   // cửa sổ: 2 bên cửa chính (mặt tiền) + 2 tường hồi + tường sau; rèm 2 bên; vệt nắng xiên qua từng ô
   const curtain = (x, z, a, w, h, y) => { for (const k of [-1, 1]) WB.group(x, y, z, a, () => { WB.box(0.34, h + 0.3, 0.06, k * (w / 2 + 0.2), -0.1, 0.12, soft); }); WB.group(x, y, z, a, () => WB.cyl(0.03, 0.03, w + 0.9, 0, h + 0.22, 0.14, C.brass, 6, 0, 0, Math.PI / 2)); };
@@ -91,10 +91,10 @@ function* home(K, ctx, i) {
   K.bookcase(X(0.6), -D + 0.4, 0, 1.6, 2.2, 0, i + 3); K.solid(X(0.6), -D + 0.2, 1.7, 0.5, 2.3);
   K.plant(X(-4.75), -D + 0.5, 1.1); K.plant(X(-1.9), -D + 0.5, 0.8, 0, C.Wt);
   if (NOEL.on) {   // cây thông Noel nhỏ + quà (mùa Giáng sinh) — góc đọc phía trước
-    const tx = X(-4.4), tz = -1.0; DB.cyl(0.08, 0.1, 0.4, tx, 0, tz, C.woodD, 6);
+    const tx = X(-4.6), tz = -2.7; DB.cyl(0.08, 0.1, 0.4, tx, 0, tz, C.woodD, 6);
     for (let k = 0; k < 4; k++) DB.cone(0.62 - k * 0.13, 0.62, tx, 0.3 + k * 0.38, tz, k % 2 ? C.leaf : C.leafD, 7);
     for (let k = 0; k < FIB[6]; k++) { const a = k * 2.4, t = k / FIB[6], r = 0.56 * (1 - t * 0.85); GL.ball(0.05, tx + Math.cos(a) * r, 0.5 + t * 1.5, tz + Math.sin(a) * r, [C.R, C.Y, C.B, C.G, C.O][k % 5]); }
-    GL.ball(0.1, tx, 2.16, tz, C.Y); K.halo(tx, 1.3, tz, 1.0); DB.box(0.34, 0.26, 0.3, tx + 0.7 * s, 0, tz + 0.1, C.R); DB.box(0.26, 0.2, 0.26, tx + 0.3 * s, 0, tz - 0.55, C.B); K.solid(tx, tz, 0.9, 0.9, 1.9);
+    GL.ball(0.1, tx, 2.16, tz, C.Y); K.halo(tx, 1.3, tz, 1.0); DB.box(0.34, 0.26, 0.3, tx + 0.7 * s, 0, tz + 0.1, C.R); DB.box(0.26, 0.2, 0.26, tx + 0.6 * s, 0, tz - 0.4, C.B); K.solid(tx, tz, 0.9, 0.9, 1.9);
   }
   yield;
 
@@ -129,7 +129,7 @@ function* home(K, ctx, i) {
   K.spot(dxk, dzk - 0.9, 0, 1.4, `${sj[2]} Ngồi học bài (${sj[1]})`, () => ctx.learn && ctx.learn.askSet({ s: sj[0], n: 3, need: 2, title: 'Góc học tập · ' + sj[1], ava: sj[2] }).then(r => { if (r.ok) { ctx.reward && ctx.reward(2, 'Học bài ở nhà'); ctx.toast && ctx.toast('📚 Chăm học quá! +2 ⭐', 2400); } }));
   // ---------- GÓC ĐỌC (trước, bên trái cửa, cạnh chân thang — cách mép cửa ≥ 1,8 m) ----------
   K.kit('furn_armchair', X(-3.4), -1.3, 0.5, ry(Math.PI * 0.8)); K.solid(X(-3.4), -1.3, 0.85, 0.85, 0.8);
-  DB.box(0.6, 0.42, 0.42, X(-4.3), 0, -2.3, C.wood); for (let k = 0; k < 3; k++) DB.box(0.2, 0.22 + k * 0.03, 0.16, X(-4.5 + k * 0.21), 0.42, -2.3, [C.Y, C.R, C.B][k]);   // hộp đồ chơi + khối
+  DB.box(0.6, 0.42, 0.42, X(-2.1), 0, -2.4, C.wood); for (let k = 0; k < 3; k++) DB.box(0.2, 0.22 + k * 0.03, 0.16, X(-2.3 + k * 0.21), 0.42, -2.4, [C.Y, C.R, C.B][k]); K.solid(X(-2.1), -2.4, 0.6, 0.42, 0.8);   // hộp đồ chơi + khối
   K.rug(X(-3.6), -1.6, 1.6, 1.0, rugPhi(rug[1], rug[0], rug[2]));
   yield;
   yield* upstairs(K, ctx, i, { s, X, ry, wall, soft, soft2, rug });
@@ -142,12 +142,12 @@ function* upstairs(K0, ctx, i, o) {
   const K = roomKit(ctx, g2, 'pk-home-up-' + i), { DB, GL, CB, A } = K; K.rotSun = K0.rotSun;
   const SIN = X(x0 + 0.15 + STW), zt = SZ0 - NST * RUN, BX0 = X(1.4), BX1 = X(4.6), BD = 1.6, BG = [X(2.4), X(3.6)];   // ban công lệch phải (xa ô ra của cửa chính)
   // sàn gác (chừa ô thang), tường ngoài trùng tường tầng 1 (va chạm riêng cho người ở trên), trần
-  { const a = Math.min(SIN, X(x1)), b = Math.max(SIN, X(x1)); K.floor(a, -D, b, 0, 0, 'wood_floor', 1.618); }
+  { const a = Math.min(SIN, X(x1)), b = Math.max(SIN, X(x1)); K.floor(a, -D, b, 0, 0, 'wood_floor', 1.618); K.floor(Math.min(X(x0), SIN), SZ0, Math.max(X(x0), SIN), 0, 0, 'wood_floor', 1.618); }   // + dải trên chân thang
   K.wall(x0, -D, x1, -D, { h: H, col: wall, collide: true }); K.wall(x0, -D, x0, 0, { h: H, col: wall, collide: true }); K.wall(x1, -D, x1, 0, { h: H, col: wall, collide: true });
   K.wall(x0, 0, x1, 0, { h: H, col: wall, collide: true, gaps: [[Math.min(...BG), Math.max(...BG), 2.2]] });
   K.ceiling(x0, -D, x1, 0, H, C.wallL, 0);
-  for (const x of [-2.6, 2.6]) CB.box(0.22, 0.24, D, X(x), H - 0.24, -D / 2, C.woodD);                                                    // xà dọc
-  K.rail(SIN, -0.3, SIN, zt + 0.1, 0, 0, C.woodD, 1.0); K.rail(X(x0 + 0.2), -0.25, SIN, -0.25, 0, 0, C.woodD, 1.0);                     // lan can ô thang
+  for (const x of [-2.6, 2.6]) K.WB.box(0.22, 0.24, D, X(x), H - 0.24, -D / 2, C.woodD);                                                    // xà dọc
+  K.rail(SIN, SZ0 - 0.05, SIN, zt + 0.1, 0, 0, C.woodD, 1.0); K.rail(X(x0 + 0.2), SZ0 - 0.05, SIN, SZ0 - 0.05, 0, 0, C.woodD, 1.0);                     // lan can ô thang
   for (const x of [-3.6, 3.0]) { CB.cyl(0.015, 0.015, 0.6, X(x), H - 0.8, -4.2, C.iron, 4); CB.cone(0.3, 0.24, X(x), H - 1.0, -4.2, soft, 8); GL.ball(0.1, X(x), H - 1.05, -4.2, C.lamp); K.halo(X(x), H - 1.1, -4.2, 0.55); }
   for (const z of [-2.4, -5.8]) { K.window(x1 - 0.16, z, -Math.PI / 2, 1.3, 1.4, 0.9, false); K.sunWin(x1 - 0.16, 0.9, z, -1, 0, 1.3, 1.4); }
   K.window(x0 + 0.16, -4.2, Math.PI / 2, 1.0, 1.2, 1.1, true); K.window(X(-1.2), -D + 0.16, 0, 1.3, 1.3, 1.0, false); K.sunWin(X(-1.2), 1.0, -D + 0.16, 0, 1, 1.3, 1.3);
@@ -174,7 +174,10 @@ function* upstairs(K0, ctx, i, o) {
   K.bookcase(X(-0.4), -D + 0.4, 0, 1.4, 1.4, 0, i + 11); K.solid(X(-0.4), -D + 0.2, 1.5, 0.5, 1.5);
   for (let k = 0; k < 4; k++) DB.ball(0.09, X(-0.9 + k * 0.33), 1.52, -D + 0.25, [C.R, C.B, C.Y, C.G][k]);                                         // bóng trên kệ
   for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) DB.box(0.09, 0.09, 0.09, X(-3.4) + a * 0.095, 0.035 + b * 0.095, -4.4, [C.R, C.Y, C.B, C.G, C.O, C.Wt][(a * 2 + b + i) % 6]);   // Rubik to trên thảm
-  K.plant(X(-4.4), -1.0, 1.2); K.plant(X(1.0), -0.5, 0.8, 0, C.Wt);
+  K.plant(X(-4.4), -0.6, 1.0); K.plant(X(1.0), -0.5, 0.8, 0, C.Wt);
+  for (const [x, z, c] of [[5.0, -1.4, soft], [5.6, -2.5, soft2]]) { DB.ball(0.5, X(x), 0.3, z, c, 1.1, 0.6, 1.1); DB.ball(0.36, X(x) + 0.15 * s, 0.62, z - 0.2, c, 1, 0.7, 0.8); K.solid(X(x), z, 1.0, 1.0, 0.7); }   // ghế lười
+  K.bookcase(X(6.5 - 0.45), -0.95, ry(-Math.PI / 2), 1.1, 0.8, 0, i + 13);
+  K.rug(X(4.8), -1.9, 2.2, 1.4, rugPhi(rug[2], rug[0], rug[1]));
   K.spot(X(-3.2), -4.6, 0, 1.4, '🧩 Xếp Rubik: đếm mặt và màu', () => ctx.learn && ctx.learn.askSet({ s: 'toan', n: 2, need: 1, title: 'Góc chơi · khối Rubik', ava: '🧩' }).then(r => { if (r.ok) { ctx.reward && ctx.reward(1, 'Góc chơi'); ctx.toast && ctx.toast('🧩 Giỏi quá! +1 ⭐', 2200); } }));
   yield;
   // ---------- BAN CÔNG nhìn ra sân ----------
