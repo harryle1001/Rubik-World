@@ -29,6 +29,34 @@ const SL = { L: 13.6, w: 1.3, b: 25.8, stops: [4, 40, 76], rest: 13, move: 8 };
 // cầu thang Xoay: chân tại (a 55, b ±31,5) trên ban công 1, dài 21, lên 12,6 tới ban công 2; cập θ = 0 (đầu ở a 76) hoặc θ = π (a 34)
 const SW = { a: 55, b: 31.5, L: 21, w: 1.3, rest: 8, swing: 5 };
 const smooth = x => x * x * (3 - 2 * x);
+// TRANH TƯƠNG TÁC (G8, mục 5): 24 tranh public domain / CC0 (nguồn từng bức: client/assets/CREDITS.txt) trong atlas lau-dai-tranh.jpg 2048 × 1460:
+// 16 chân dung 256 × 414 (2 hàng × 8) · 8 phong cảnh 512 × 316 (2 hàng × 4). Lại gần → tranh "thức dậy" (sáng + gợn), bấm 🖼️ nghe tranh kể.
+const PAINT = [
+  ['Isaac Newton', 'Godfrey Kneller', 1689, 'Newton tìm ra 3 định luật chuyển động và định luật vạn vật hấp dẫn — vì sao quả táo rơi và Mặt Trăng quay quanh Trái Đất.'],
+  ['Galileo Galilei', 'Justus Sustermans', 1636, 'Năm 1610 Galileo dùng kính thiên văn tự chế, phát hiện 4 mặt trăng lớn của Sao Mộc.'],
+  ['Marie Curie', 'ảnh chân dung', 1911, 'Bà là người đầu tiên đoạt 2 giải Nobel ở 2 ngành khác nhau: Vật lý (1903) và Hoá học (1911).'],
+  ['Charles Darwin', 'Julia Margaret Cameron (ảnh)', 1869, 'Darwin đi tàu Beagle 5 năm vòng quanh thế giới, quan sát chim sẻ ở quần đảo Galápagos.'],
+  ['Ada Lovelace', 'Alfred Edward Chalon', 1840, 'Bà viết thuật toán đầu tiên cho một cỗ máy tính — được xem là lập trình viên đầu tiên trên thế giới.'],
+  ['Nguyễn Trãi', 'tranh cổ, khuyết danh', null, 'Tác giả "Bình Ngô đại cáo" (1428), áng văn được xem là bản tuyên ngôn độc lập thứ hai của nước ta.'],
+  ['Johannes Kepler', 'khuyết danh', 1620, 'Kepler phát hiện các hành tinh quay quanh Mặt Trời theo quỹ đạo hình elip, không phải hình tròn.'],
+  ['Michael Faraday', 'chân dung 1842', 1842, 'Faraday tìm ra hiện tượng cảm ứng điện từ — nguyên lý của mọi máy phát điện ngày nay.'],
+  ['Louis Pasteur', 'Albert Edelfelt', 1885, 'Pasteur làm ra vắc-xin phòng bệnh dại và cách đun nóng diệt khuẩn cho sữa (gọi là "pasteur hoá").'],
+  ['Leonhard Euler', 'Jakob Emanuel Handmann', 1753, 'Euler viết hơn 800 công trình toán học; nhờ ông mà ký hiệu π và f(x) được dùng khắp thế giới.'],
+  ['Leonardo da Vinci', 'tự hoạ', 1512, 'Danh hoạ của bức Mona Lisa, đồng thời vẽ thiết kế máy bay, dù lượn từ hơn 500 năm trước.'],
+  ['Dmitri Mendeleev', 'Ivan Kramskoi', 1878, 'Mendeleev xếp các nguyên tố thành bảng tuần hoàn (1869) và đoán trước cả những nguyên tố chưa ai tìm thấy.'],
+  ['Tranh Đông Hồ: Gà "Đại cát"', 'nghệ nhân làng Đông Hồ', null, 'Tranh Đông Hồ in bằng ván gỗ trên giấy điệp; màu lấy từ thiên nhiên: than lá tre, sỏi son, hoa hoè.'],
+  ['Tranh Đông Hồ: Đám cưới chuột', 'nghệ nhân làng Đông Hồ', null, 'Đoàn chuột mang lễ vật biếu mèo — bức tranh dân gian kể chuyện hài hước, nhẹ nhàng mà sâu sắc.'],
+  ['Tranh Đông Hồ: Thầy đồ cóc', 'nghệ nhân làng Đông Hồ', null, 'Lớp học của các chú ếch, cóc bên thầy đồ — nhắc tinh thần hiếu học của người Việt.'],
+  ['Tranh Đông Hồ: Bà Triệu cưỡi voi', 'nghệ nhân làng Đông Hồ', null, 'Bà Triệu khởi nghĩa năm 248, nổi tiếng với chí lớn "cưỡi cơn gió mạnh, đạp luồng sóng dữ".'],
+  ['Đêm đầy sao', 'Vincent van Gogh', 1889, 'Van Gogh vẽ bầu trời đêm nhìn từ cửa sổ phòng ông ở Saint-Rémy; những vòng xoáy là gió và ánh sao.'],
+  ['Sóng lừng ngoài khơi Kanagawa', 'Katsushika Hokusai', 1831, 'Bản khắc gỗ Nhật Bản; nhìn kỹ sẽ thấy núi Phú Sĩ nhỏ xíu giữa những con sóng.'],
+  ['Ấn tượng, mặt trời mọc', 'Claude Monet', 1872, 'Bức tranh đã đặt tên cho cả một trường phái hội hoạ: trường phái Ấn tượng.'],
+  ['Những người thợ săn trong tuyết', 'Pieter Bruegel', 1565, 'Bruegel vẽ mùa đông làng quê, xa xa là người trượt băng trên hồ — một trong những tranh mùa đông nổi tiếng nhất.'],
+  ['Xe chở cỏ khô', 'John Constable', 1821, 'Constable vẽ cảnh quê nước Anh: chiếc xe chở cỏ khô lội qua dòng suối mát.'],
+  ['Cực quang', 'Frederic Edwin Church', 1865, 'Cực quang là ánh sáng sinh ra khi gió Mặt Trời va vào bầu khí quyển gần hai cực Trái Đất.'],
+  ['Giữa dãy Sierra Nevada', 'Albert Bierstadt', 1868, 'Ánh nắng xuyên qua mây chiếu xuống thung lũng núi miền Tây nước Mỹ như một sân khấu.'],
+  ['Người lữ hành trên biển mây', 'Caspar David Friedrich', 1817, 'Người lữ hành đứng trên đỉnh núi ngắm biển mây — biểu tượng của lòng ham khám phá.'],
+];
 
 export function createGrandHall(ctx, { toWorld, toLocal }) {
   const player = ctx.player, MOB = CFG.isMobile, PY = PLAT.y;
@@ -36,6 +64,7 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
   const toHall = (x, z) => [W0[1] - z, x - W0[0]];          // thế giới → (a, b)
   const fromHall = (a, b) => [W0[0] + b, W0[1] - a];        // (a, b) → thế giới (x, z)
   let G = null, building = false, lastIn = 0, inside = false, U = null, flights = [], fires = [], gateOld = null, feather = 0, warnT = 0;
+  let paints = []; const PF = { uFocus: { value: -1 }, uWake: { value: 0 } };   // tranh đang được ngắm (id) + độ "thức" 0…1
 
   // ---------- trạng thái cầu thang theo đồng hồ thật (mọi người chơi thấy giống nhau) ----------
   const slideAt = (k, t) => {   // vị trí chân thang trượt (a) + đang chạy?
@@ -218,6 +247,34 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
       bx(S, 0, 1.6, 0, 6.8, b - 4.45, b - 2.75, DARK); bx(S, 0, 1.6, 0, 6.8, b + 2.75, b + 4.45, DARK); bx(S, 0, 1.6, 3.4, 6.8, b - 2.75, b + 2.75, DARK); bx(S, 0, 2.2, 6.8, 7.3, b - 4.9, b + 4.9, CREAM);
       bx(S, 0, 1.2, 7.3, 21, b - 2.6, b + 2.6, WALLC); bx(S, 0, 0.6, 0, 0.3, b - 2.75, b + 2.75, '#2a2422');
       const fl = new THREE.Group(); for (let j = 0; j < 3; j++) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.55 - j * 0.12, 1.6 + j * 0.4, 7), M.glow); m.position.set(b + (j - 1) * 0.9, 0.9, -0.8); m.userData.noCollide = true; fl.add(m); } g.add(fl); fires.push(fl); }
+    // tranh tương tác: 16 chân dung tầng trệt (giữa trụ, 2,1 × 3,4, tâm y 3,6) + 8 phong cảnh ngang ban công 1 (5,5 × 3,4, tâm y 14,5)
+    paints = [];
+    for (let i = 0; i < 16; i++) { const s = i < 8 ? -1 : 1, k = i % 8; paints.push({ i, s, a: 6.875 + k * 13.75, y: 3.6, w: 2.1, h: 3.4, uv: [(i % 8) * 256, Math.floor(i / 8) * 414, 256, 414] }); }
+    for (let j = 0; j < 8; j++) { const s = j < 4 ? -1 : 1, k = [1, 2, 5, 6][j % 4]; paints.push({ i: 16 + j, s, a: 6.875 + k * 13.75, y: 14.5, w: 5.5, h: 3.4, up: true, uv: [(j % 4) * 512, 828 + Math.floor(j / 4) * 316, 512, 316] }); }
+    { const pos = [], uv = [], id = [], idx = [], AW = 2048, AH = 1460;
+      for (const P of paints) {
+        const x = P.s * (HW - 0.12), a0 = P.a - P.w / 2, a1 = P.a + P.w / 2, y0 = P.y - P.h / 2, y1 = P.y + P.h / 2, n = pos.length / 3;
+        const [ux, uy, uw, uh] = P.uv, u0 = ux / AW, u1 = (ux + uw) / AW, vT = 1 - uy / AH, vB = 1 - (uy + uh) / AH;
+        const L = P.s > 0 ? a1 : a0, R = P.s > 0 ? a0 : a1;   // trái → phải khi đứng giữa hội trường nhìn vào tường
+        pos.push(x, y0, -L, x, y0, -R, x, y1, -R, x, y1, -L); uv.push(u0, vB, u1, vB, u1, vT, u0, vT); id.push(P.i, P.i, P.i, P.i); idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
+        const f = 0.17, xs = P.s * HW, xi = P.s * (HW - 0.2);   // khung đồng chạm
+        bx(S, a0 - f, a1 + f, y1, y1 + f, xs, xi, GOLD); bx(S, a0 - f, a1 + f, y0 - f, y0, xs, xi, GOLD); bx(S, a0 - f, a0, y0, y1, xs, xi, GOLD); bx(S, a1, a1 + f, y0, y1, xs, xi, GOLD);
+      }
+      const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); pg.setAttribute('aId', new THREE.Float32BufferAttribute(id, 1)); pg.setIndex(idx); pg.computeBoundingSphere();
+      const tex = new THREE.TextureLoader().load('/assets/tex/lau-dai-tranh.jpg'); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const pm = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, toneMapped: false, color: '#e6e2da' });
+      pm.onBeforeCompile = sh => {   // "thức dậy": tranh đang được ngắm sáng lên + gợn nhẹ như mặt nước
+        Object.assign(sh.uniforms, M.U0, { uFocus: PF.uFocus, uWake: PF.uWake });
+        sh.vertexShader = 'attribute float aId; varying float vId;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vId = aId;');
+        sh.fragmentShader = 'uniform float uTime; uniform float uFocus; uniform float uWake; varying float vId;\n' + sh.fragmentShader
+          .replace('#include <map_fragment>', `float on = (1.0 - step(0.5, abs(vId - uFocus))) * uWake;
+            vec2 wuv = vMapUv + on * vec2(sin(vMapUv.y * 90.0 + uTime * 2.6), cos(vMapUv.x * 70.0 + uTime * 2.1)) * 0.0012;
+            vec4 sampledDiffuseColor = texture2D(map, wuv); diffuseColor *= sampledDiffuseColor;`)
+          .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= 1.0 + on * (0.22 + 0.08 * sin(uTime * 3.0));');
+      };
+      pm.customProgramCacheKey = () => 'grand-hall-paint';
+      const pmesh = new THREE.Mesh(pg, pm); pmesh.userData.noCollide = true; g.add(pmesh);
+    }
     // Cổng Gương (tường nam, b 0): khung đá 3,4 × 8,4 + mũi nhọn + mặt gương xoáy
     bx(S, 0, 0.6, 0, 8.4, -2.3, -1.7, CREAM); bx(S, 0, 0.6, 0, 8.4, 1.7, 2.3, CREAM); S.add(new THREE.ConeGeometry(2.4, 1.8, 4).rotateY(PI / 4).scale(1, 1, 0.25), CREAM, 0, 9.3, -0.3);
     const mir = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 8.2), M.mirror); mir.position.set(0, 4.1, -0.35); mir.rotation.y = PI; mir.userData.noCollide = true; g.add(mir);
@@ -344,6 +401,11 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
     if (p.y < OY - 30) { const [x, z] = fromHall(4.2, 0); player.teleport(x, z, OY + 0.05); }
     for (const fl of fires) for (const m of fl.children) m.scale.y = 0.8 + 0.3 * Math.sin(T0 * 11 + m.position.x * 3);
     if (Math.hypot(a - 0.8, b) < 2.8 && ly < 2 && ctx.offer) ctx.offer('🪞 Ra Đại sảnh', leave, 9);
+    // tranh: tìm bức gần nhất trước mặt (≤ 3,4 m, đúng tầng) → thức dậy + mời nghe kể
+    let near = null, nd = 3.4;
+    for (const P of paints) { const lvl = P.up ? B1.y : 0; if (Math.abs(ly - lvl) > 1.2) continue; const d = Math.hypot(a - P.a, b - P.s * (HW - 1.2)); if (d < nd) { nd = d; near = P; } }
+    PF.uWake.value += ((near ? 1 : 0) - PF.uWake.value) * Math.min(1, dt * 4); if (near) PF.uFocus.value = near.i;
+    if (near && ctx.offer) { const [t, au, yr, fact] = PAINT[near.i]; ctx.offer('🖼️ Nghe tranh kể', () => { ctx.sfx && ctx.sfx('magic'); ctx.toast && ctx.toast(`🖼️ <b>${t}</b> · ${au}${yr ? ', ' + yr : ''}<br>${fact}`, 7000); }, 8); }
   }
   function build() {}
   function unbuild() { if (G) { ctx.scene.remove(G); freeAll(G); G = null; flights = []; fires = []; } if (gateOld) { ctx.scene.remove(gateOld); freeAll(gateOld); gateOld = null; } }
