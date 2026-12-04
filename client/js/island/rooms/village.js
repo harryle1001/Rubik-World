@@ -48,7 +48,8 @@ export default function (ctx, { rooms, quiz, fact }) {
       B.box(10.0, 10.9, 0.6, 0.66, 4.8, 5.2, '#f3ead6'); B.cyl(11.2, 0.6, 5.0, 0.05, 0.12, '#2a2a2a', 6);
       // chuông + đèn lồng
       for (const x of [1.4]) { B.box(x - 0.08, x + 0.08, 0, 2.6, 11.6, 11.8, VN.wood); B.box(x - 0.3, x + 0.9, 2.5, 2.62, 11.6, 11.8, VN.wood); bell(B, x + 0.55, 1.95, 11.7, 0.3); }
-      for (const x of [3.5, 10.5, 17.5]) for (const z of [5.0, 8.8]) lantern(B, x, 4.8, z, { r: 0.28 });
+      for (const x of [3.5, 10.5, 17.5]) for (const z of [5.0, 8.8]) { lantern(B, x, 4.8, z, { r: 0.28 }); a.halo(x, 4.6, z); }
+      a.light(10.5, 2.2, 11.2, '#ffb070', 1.3, 10); a.light(10.5, 5.5, 6.5, '#ffd9a0', 0.9, 16);   // hậu cung · đèn lồng
       vnRail(B, 7.4, 10.4, 13.6, 10.4, 0, { h: 0.7 });
       a.npc('student-male-a', 1.66, { role: 'adult', old: true, shirt: '#2a2a33', pants: '#f4efe2', hat: '#2a2a33' }, 6.4, 5.4, -0.6, { name: 'cụ Từ giữ đình', lines: ['Đình thờ <b>Thành hoàng</b> — vị thần che chở cho làng. Ở đây dân làng họp bàn việc chung, xử việc làng, và mở <b>hội làng</b> mỗi mùa xuân.', 'Cột đình làm bằng <b>gỗ lim</b>, kê trên <b>chân tảng đá</b>, ghép mộng không cần đinh. Mái nặng nhờ <b>đầu đao</b> cong vút mà trông vẫn nhẹ nhàng.', 'Ngày hội, dân làng rước <b>kiệu</b>, phất <b>cờ ngũ sắc</b>, đánh trống, chơi kéo co, đấu vật, thả diều.'] });
       a.hot(10.5, 9.0, '📜 Hoành phi, câu đối & hậu cung', () => fact('📜 <b>Hậu cung</b> là gian trong cùng, đặt ngai và <b>bài vị Thành hoàng</b>. <b>Đôi hạc đứng trên lưng rùa</b>: hạc bay cao, rùa sống lâu — mong làng bền vững. Câu đối: "Uống nước nhớ nguồn ơn tiên tổ — Ăn quả nhớ người giữ nếp làng".'), { r: 2.2 });

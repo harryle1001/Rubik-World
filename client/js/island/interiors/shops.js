@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { C, SH, PH, plate, chalk, poster } from './build.js';
 import { Batch } from '../decor.js';
+import { createBigInteriors } from './big.js';
 import { createPockets } from './pockets.js';
 
 const W = 13, D = 8, H = 4.2, DX = 3.6;   // phòng x −6,5 → 6,5; z −8 (tường sau) → 0 (mặt tiền); cửa ở x = DX
@@ -191,8 +192,9 @@ const KINDS = { book: { b: bookshop, name: 'Hiệu sách Sách & Bút', icon: '�
   bake: { b: bakery, name: 'Tiệm bánh ngọt', icon: '🧁', hint: 'Xem thực đơn · học làm bánh · tính tiền' },
   mart: { b: market, name: 'Siêu thị mini', icon: '🛒', hint: 'Đi chợ tính tiền · phân loại thực phẩm' } };
 export function createShopInteriors(ctx) {
-  const P = ctx.pockets || createPockets(ctx); let done = false;
+  const P = ctx.pockets || createPockets(ctx), big = createBigInteriors(ctx); let done = false;
   return { update() {
+    big.update();   // thư viện phố + nhà thi đấu (interiors/big.js)
     if (done || !ctx.townShopDoors) return; done = true;
     const doors = ctx.townShopDoors.slice(), bk = doors.find(d => d.kind === 'book'), bake = doors.find(d => d.kind === 'bake');
     if (bk && bake && !doors.some(d => d.kind === 'kem')) { const sw = (bake.x - bk.x) / 2; doors.push({ kind: 'kem', x: bk.x + sw, z: bk.z, ry: bk.ry }, { kind: 'toy', x: bk.x + 3 * sw, z: bk.z, ry: bk.ry }); }   // 5 tiệm cách đều
