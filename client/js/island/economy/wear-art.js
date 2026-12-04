@@ -2,8 +2,8 @@
 // Mọi món dựng bằng code theo mẫu loot-art.js: các mảnh hình cơ bản tô màu đỉnh (màu chỉ lấy từ PAL), gộp theo xương gắn →
 // mỗi nhóm 1 lưới (+1 viền với khối đặc). Không có model CC0 nào khớp xương VRoid nên áo/mũ/kính/giày/ba lô đều tự dựng.
 // Số đo theo φ trên "khung người" K đo từ chính nhân vật (chiều cao, đỉnh tóc, mắt, cổ, ngực, hông, gối, bàn chân).
-//   mountWear(hero, root, ids) → { objs, swings } · gắn các món vào xương (giữ nguyên tư thế lúc gắn)
-//   swingWear(w, speed, t) → vạt áo lượn theo tốc độ chạy (không cấp phát)
+//   mountWear(hero, root, ids) → { objs, swings, spins } · gắn các món vào xương (giữ nguyên tư thế lúc gắn)
+//   swingWear(w, speed, t) → vạt áo lượn & phần quay spin theo tốc độ chạy (không cấp phát)
 //   wearImg(id, px) / warmWearIcons(renderer) → biểu tượng 96 px chụp từ chính model (cửa hàng, cặp)
 //   broomArt(type) → THREE.Group chổi bay dựng bằng code (null: dùng model CC0 có sẵn)
 import * as THREE from 'three';
@@ -52,7 +52,9 @@ const onShell = (o, u, t, out = 0.006) => { const th = o.th || 1.4 * PI, a = PI 
 
 // ---------- khung người mặc định (VRM Đảo Rubik, cao 1,58 m — đo bằng tools/wear-probe.mjs) ----------
 export const K0 = { S: 1, head: V(0, 1.331, 0), top: 1.643, eyeY: 1.43, ex: 0.032, faceZ: 0.1, neckY: 1.26, chestY: 1.15, chestZ: 0.016, hipsY: 0.868, kneeY: 0.48, shX: 0.103, shY: 1.219,
-  footL: V(0.1, 0.089, -0.03), footR: V(-0.1, 0.089, -0.03), handL: V(0.131, 0.858, -0.02), handR: V(-0.131, 0.858, -0.02) };
+  footL: V(0.1, 0.089, -0.03), footR: V(-0.1, 0.089, -0.03), handL: V(0.131, 0.858, -0.02), handR: V(-0.131, 0.858, -0.02), dirL: V(0, -1, 0), dirR: V(0, -1, 0) };
+export const HAT_OFF = new Set(['acc-no-lua', 'acc-tai-meo', 'acc-tram-phuong']);
+export const KEEP_UNIFORM = new Set(['cape-ao-phao']);
 
 // ---------- ÁO CHOÀNG (gắn ngực; sw = vạt lượn theo tốc độ) ----------
 function capeBase(K, o) { const s = K.S; return { yT: K.neckY - 0.01 * s, cz: K.chestZ - 0.02 * s, rT: 0.1 * s, rSh: 0.215 * s, ySh: K.shY - 0.03 * s, sz: 0.96, ...o }; }
@@ -408,6 +410,7 @@ export function bonesOf(hero) {
   if (!H) hero.model.traverse(o => { if (!o.isBone) return; const n = o.name.toLowerCase(); if (/foot/.test(n) && !/toe/.test(n)) { if (/l(eft)?$/.test(n) && !fl) fl = o; else if (/r(ight)?$/.test(n) && !fr) fr = o; } });
   return { head: raw('head') || by('head') || by('Head'), chest: raw('upperChest') || raw('chest') || by('chest') || by('Chest') || by('spine'), hips: raw('hips') || by('hips'), footL: fl, footR: fr,
     handL: raw('leftHand') || by('handslotl') || by('handl'), handR: raw('rightHand') || by('handslotr') || by('handr'),   // phụ kiện đeo tay / đồ cầm tay (đợt 3)
+    foreL: raw('leftLowerArm') || by('lowerarml'), foreR: raw('rightLowerArm') || by('lowerarmr'),
     neck: raw('neck'), lowerLegL: raw('leftLowerLeg') || by('lowerlegl'), upperArmL: raw('leftUpperArm') || by('upperarml') };   // by(): tên xương nhân vật học sinh (people-model, người chơi khác qua mạng)
 }
 export function measure(hero, root) {
@@ -418,36 +421,79 @@ export function measure(hero, root) {
   let top = fit && fit.headTop != null && e ? head.y + (fit.headTop - e.hy) : null;
   if (top == null) { const bx = new THREE.Box3().setFromObject(hero.model); top = root.worldToLocal(new THREE.Vector3(0, bx.max.y, 0)).y; }
   const S = top / K0.top, chest = P(B.chest) || V(0, K0.chestY * S, 0), hips = P(B.hips) || V(0, K0.hipsY * S, 0), neck = P(B.neck), knee = P(B.lowerLegL), arm = P(B.upperArmL);
+  const hL = P(B.handL), hR = P(B.handR), handL = hL || V(0.131 * S, 0.858 * S, -0.02 * S), handR = hR || V(-0.131 * S, 0.858 * S, -0.02 * S);
+  const foreL = P(B.foreL), foreR = P(B.foreR);
+  const dir = (h, f) => { if (!h || !f) return V(0, -1, 0); const d = h.clone().sub(f); return d.lengthSq() > 1e-6 ? d.normalize() : V(0, -1, 0); };
   return { S, head, top, eyeY: e ? head.y + (e.y - e.hy) : head.y + (top - head.y) * 0.32, ex: e ? e.ex : 0.032 * S, faceZ: e ? head.z + Math.abs(e.z - e.hz0) : head.z + (top - head.y) * 0.32,
     neckY: neck ? neck.y : (head.y + chest.y) / 2 + 0.03 * S, chestY: chest.y, chestZ: chest.z, hipsY: hips.y, kneeY: knee ? knee.y : hips.y * 0.55, shX: arm ? Math.abs(arm.x) : 0.103 * S, shY: arm ? arm.y : K0.shY * S,
     footL: P(B.footL) || V(0.1 * S, 0.089 * S, -0.03 * S), footR: P(B.footR) || V(-0.1 * S, 0.089 * S, -0.03 * S), bones: B,
-    handL: P(B.handL) || V(0.131 * S, 0.858 * S, -0.02 * S), handR: P(B.handR) || V(-0.131 * S, 0.858 * S, -0.02 * S),
+    handL, handR, dirL: dir(hL, foreL), dirR: dir(hR, foreR),
     back: hero.vrm ? 0 : 0.11 * S };   // nhân vật học sinh (người chơi khác) đã đeo sẵn ba lô xanh → ba lô mua đeo lùi ra ngoài
+}
+/** hệ toạ độ nắm tay H(K, side) ('L' | 'R'): gốc = tâm nắm tay, +y về khuỷu, +z trước mặt, +x = y × z */
+export function H(K, side) {
+  const hand = side === 'L' ? K.handL : K.handR, dir = (side === 'L' ? K.dirL : K.dirR) || V(0, -1, 0);
+  const o = hand.clone().addScaledVector(dir, 0.055 * K.S);
+  const y = dir.clone().negate(); if (y.lengthSq() <= 1e-6) y.set(0, 1, 0); else y.normalize();
+  const z = V(0, 0, 1).addScaledVector(y, -y.z);
+  if (z.lengthSq() < 1e-6) z.set(0, 1, 0).addScaledVector(y, -y.y);
+  z.normalize();
+  const x = new THREE.Vector3().crossVectors(y, z).normalize();
+  return new THREE.Matrix4().makeBasis(x, y, z).setPosition(o);
+}
+/** biến đổi các entry (và spin nếu có) từ khung nắm tay H(K, side) sang toạ độ root */
+export function inH(K, side, entries) {
+  const hm = H(K, side), bone = side === 'L' ? 'handL' : 'handR';
+  for (const e of entries) {
+    if (!e.b) e.b = bone;
+    e.g.applyMatrix4(hm);
+    if (e.spin) e.spin = { ...e.spin, c: e.spin.c.clone().applyMatrix4(hm), ax: e.spin.ax.clone().transformDirection(hm).normalize() };
+  }
+  return entries;
 }
 
 // ---------- gộp + gắn ----------
-function build(entries) {   // gộp theo (xương, loại vật liệu, có lượn) → 1 lưới/nhóm
-  const G = {}; for (const e of entries) { const k = e.b + '|' + (e.kind || 'solid') + '|' + (e.sw ? 1 : 0); (G[k] = G[k] || { b: e.b, kind: e.kind || 'solid', sw: !!e.sw, geos: [] }).geos.push(e.g); }
+function build(entries) {   // gộp theo (xương, loại vật liệu, có lượn, có quay) → 1 lưới/nhóm
+  const G = {};
+  for (const e of entries) {
+    const k = e.b + '|' + (e.kind || 'solid') + '|' + (e.sw ? 1 : 0) + (e.spin ? '|spin' : '');
+    const grp = G[k] || (G[k] = { b: e.b, kind: e.kind || 'solid', sw: !!e.sw, spin: e.spin || null, geos: [] });
+    if (e.spin && !grp.spin) grp.spin = e.spin;
+    grp.geos.push(e.g);
+  }
   return Object.values(G).map(x => { const g = mergeGeometries(x.geos); x.geos.forEach(q => q.dispose()); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mats()[x.kind]); m.castShadow = x.kind !== 'glass'; m.frustumCulled = false; if (x.kind === 'solid' || x.kind === 'glow') addOutline(m); return { ...x, mesh: m }; });
 }
-/** gắn các món (mảng id) lên nhân vật; trả về { objs, swings } để gỡ / cho vạt áo lượn */
+/** gắn các món (mảng id) lên nhân vật; trả về { objs, swings, spins } để gỡ / cho vạt áo lượn / quay */
 export function mountWear(hero, root, ids) {
-  const out = { objs: [], swings: [] }, list = ids.filter(id => WEAR_BUILD[id]); if (!list.length || !hero || !root) return out;
+  const out = { objs: [], swings: [], spins: [] }, list = ids.filter(id => WEAR_BUILD[id]); if (!list.length || !hero || !root) return out;
   const K = measure(hero, root); if (!K) return out;
   for (const id of list) for (const x of build(WEAR_BUILD[id](K).filter(e => !e.ic))) {
     const bone = K.bones[x.b]; if (!bone) { x.mesh.geometry.dispose(); continue; }
     let o = x.mesh;
     if (x.sw) { const pv = V(0, K.neckY, K.chestZ), hold = new THREE.Group(), piv = new THREE.Group(); hold.position.copy(pv); x.mesh.position.copy(pv).negate(); piv.add(x.mesh); hold.add(piv); o = hold; out.swings.push(piv); }
+    else if (x.spin) {
+      const hold = new THREE.Group(), piv = new THREE.Group(); hold.position.copy(x.spin.c); x.mesh.position.copy(x.spin.c).negate(); piv.add(x.mesh); hold.add(piv); o = hold;
+      out.spins.push({ piv, ax: x.spin.ax.clone().normalize(), w: x.spin.w || 0, run: x.spin.run || 0, ang: 0 });
+    }
     o.name = 'wear-' + id; root.add(o); root.updateMatrixWorld(true); bone.attach(o); out.objs.push(o);
   }
   return out;
 }
-export function unmountWear(w) { if (!w) return; for (const o of w.objs) { o.removeFromParent(); o.traverse(m => { if (m.isMesh && !m.userData.outline) m.geometry.dispose(); }); } w.objs.length = 0; w.swings.length = 0; }
-/** vạt áo: chạy nhanh → bay ra sau (tối đa 0,55 rad), đứng yên → đung đưa nhẹ */
+export function unmountWear(w) { if (!w) return; for (const o of w.objs) { o.removeFromParent(); o.traverse(m => { if (m.isMesh && !m.userData.outline) m.geometry.dispose(); }); } w.objs.length = 0; w.swings.length = 0; if (w.spins) w.spins.length = 0; w.prevT = undefined; }
+/** vạt áo: chạy nhanh → bay ra sau (tối đa 0,55 rad), đứng yên → đung đưa nhẹ; spin: quay quanh ax */
 export function swingWear(w, speed, t) {
-  if (!w || !w.swings.length) return;
-  const sp = Math.min(speed, 13), want = Math.min(0.55, sp * 0.06) + Math.sin(t * (1.3 + sp * 0.4)) * (0.02 + Math.min(0.06, sp * 0.008));
-  for (const p of w.swings) p.rotation.x += (want - p.rotation.x) * 0.15;
+  if (!w) return;
+  if (w.swings.length) {
+    const sp = Math.min(speed, 13), want = Math.min(0.55, sp * 0.06) + Math.sin(t * (1.3 + sp * 0.4)) * (0.02 + Math.min(0.06, sp * 0.008));
+    for (const p of w.swings) p.rotation.x += (want - p.rotation.x) * 0.15;
+  }
+  if (w.spins && w.spins.length) {
+    const dt = w.prevT == null ? 0 : Math.min(0.1, Math.max(0, t - w.prevT)); w.prevT = t;
+    if (dt > 0) {
+      const sp = Math.min(speed, 21);
+      for (const s of w.spins) { s.ang = (s.ang + (s.w + s.run * sp) * dt) % (2 * PI); s.piv.quaternion.setFromAxisAngle(s.ax, s.ang); }
+    }
+  }
 }
 
 // ---------- CHỔI BAY (vật rời: cán theo +z, lông chổi phía sau; gốc = chỗ ngồi) ----------
