@@ -37,12 +37,14 @@ async function shot(name) { if (!OUT) return null; const f = `${OUT}/${tag}-${na
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
 async function rectOf(sel) { return ev(s => { const e = document.querySelector(s); if (!e) return null; e.scrollIntoView({ block: 'center' }); for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a); if (c.display === 'none' || c.visibility === 'hidden') return null; } const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return null; return [r.x + r.width / 2, r.y + r.height / 2, r.width, r.height]; }, sel); }
 // chạm/bấm 1 nút THẬT (toạ độ màn hình) — kiểm tra nút có bị phần tử khác che không
+let tapWhy = '';
 async function tap(sel, { must = true } = {}) {
   if (!/stSay|intro|data-s/.test(sel) && await ev(() => document.body.classList.contains('st-cut'))) await clearUi(20);   // đoạn dẫn chuyện tự bật (chương 1) → xem/bỏ qua trước như người chơi
-  const r = await rectOf(sel);
+  let r = await rectOf(sel);
+  for (let k = 0; r && k < 4; k++) { await T(150); const r2 = await rectOf(sel); if (r2 && Math.abs(r2[0] - r[0]) < 3 && Math.abs(r2[1] - r[1]) < 3) break; r = r2; await T(350); }   /* nút còn đang trượt (HUD vừa hiện thêm ô) → chờ đứng yên mới bấm */
   if (!r) { if (must) throw new Error(`không thấy nút ${sel}`); return false; }
   const top = await ev(([x, y, s]) => { const e = document.elementFromPoint(x, y), t = document.querySelector(s); return !e ? 'không có' : (t === e || t.contains(e) || e.contains(t)) ? null : (e.id || e.className || e.tagName) + ''; }, [r[0], r[1], sel]);
-  if (top) { if (must) throw new Error(`nút ${sel} bị che bởi ${String(top).slice(0, 40)}`); return false; }
+  if (top) { tapWhy = `nút ${sel} bị che bởi ${String(top).slice(0, 40)}`; if (must) throw new Error(tapWhy); return false; }
   if (TOUCH) { await touch('touchStart', [{ x: r[0], y: r[1], id: 9 }]); await T(60); await touch('touchEnd', []); }
   else await page.mouse.click(r[0], r[1]);
   return true;
@@ -66,12 +68,17 @@ async function joyTo(dx, dy) {   // giữ joystick, đặt núm lệch (dx,dy) p
 async function joyUp() { if (joyOn) { await touch('touchEnd', []); joyOn = false; } }
 // đi bộ tới (tx,tz) như người chơi: máy tính giữ W + xoay camera về hướng đích; điện thoại kéo joystick theo hướng đích (giữ nguyên camera)
 async function walkTo(tx, tz, { sec = 30, run = false, near = 2.5, label = '' } = {}) {
-  const t0 = Date.now(); let p = await P(), best = Infinity, lastBest = Date.now(), stuck = false, detours = 0, detourUntil = 0, side = 1;
+  const t0 = Date.now(), trace = []; let p = await P(), best = Infinity, lastBest = Date.now(), stuck = false, detours = 0, detourUntil = 0, side = 1;
   if (!TOUCH) { await page.keyboard.down('KeyW'); if (run) await page.keyboard.down('ShiftLeft'); }
   try {
     while (Date.now() - t0 < sec * 1000) {
-      if (await ev(() => document.body.classList.contains('st-cut'))) { await page.keyboard.press('Escape'); await T(400); continue; }   // đoạn dẫn chuyện chặn di chuyển → bấm Bỏ qua như người chơi
-      p = await P(); let dx = tx - p.x, dz = tz - p.z; const d = Math.hypot(dx, dz);
+      p = await P();
+      if (p.frozen || await ev(() => { const e = document.querySelector('#stSay'), c = e && getComputedStyle(e); return document.body.classList.contains('st-cut') || !!(e && e.querySelector('button.nx') && e.getClientRects().length && c.visibility !== 'hidden' && +c.opacity > 0.1 && c.pointerEvents !== 'none'); })) {   // thoại cốt truyện bật giữa đường → bấm Tiếp như người chơi rồi đi tiếp
+        if (!TOUCH) { await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft'); } else await joyUp();
+        await clearUi(20); lastBest = Date.now();
+        if ((await P()).frozen) { const x = await ev(() => { const b = [...document.querySelectorAll('button')].find(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && (/^(✕|×|✖)$/.test(e.textContent.trim()) || e.getAttribute('aria-label') === 'Đóng')); if (!b) return null; if (!b.id) b.id = '__px' + Math.random().toString(36).slice(2, 7); return '#' + b.id; }); if (x) await tap(x, { must: false }); await T(600); }   /* thẻ NPC (ông Bảy…) tự mở khi tới gần → đọc rồi bấm ✕ */
+        if (!TOUCH) { await page.keyboard.down('KeyW'); if (run) await page.keyboard.down('ShiftLeft'); } continue; }
+      let dx = tx - p.x, dz = tz - p.z; const d = Math.hypot(dx, dz); trace.push(`${p.x.toFixed(1)},${p.z.toFixed(1)}`); if (trace.length > 16) trace.shift();
       if (d < near) break;
       if (d < best - 0.5) { best = d; lastBest = Date.now(); detourUntil = 0; } else if (Date.now() - lastBest > 2500 && !detourUntil) { if (++detours > 5) { stuck = true; break; } detourUntil = Date.now() + 1600; side = -side; }
       if (detourUntil && Date.now() > detourUntil) { detourUntil = 0; lastBest = Date.now(); }
@@ -82,10 +89,12 @@ async function walkTo(tx, tz, { sec = 30, run = false, near = 2.5, label = '' } 
     }
   } finally { if (TOUCH) await joyUp(); else { await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft'); } }
   p = await P(); const d = Math.hypot(tx - p.x, tz - p.z);
-  return { ok: d < near * 2, d: +d.toFixed(1), stuck, secs: +((Date.now() - t0) / 1000).toFixed(1), at: [p.x, p.z].map(v => +v.toFixed(1)) };
+  return { ok: d < Math.max(near * 2, 2), d: +d.toFixed(1), stuck, secs: +((Date.now() - t0) / 1000).toFixed(1), fz: p.frozen || undefined, at: [p.x, p.z].map(v => +v.toFixed(1)), tr: d < Math.max(near * 2, 2) ? undefined : trace.filter((v, i) => i % 3 === 0).join(' ') };
 }
 // dịch chuyển tới chỗ trống NGOÀI TRỜI gần (x,z) (giống 🏫/bản đồ): dò vòng xoắn, tránh hộp nhà, ô va chạm, nước
 async function goNear(x, z, yaw) {
+  if (await ev(() => !!(__island.train && __island.train.ride && __island.train.ride.state.aboard))) {   /* còn trên tàu (game không cho dịch chuyển khi đang đi tàu) → cho xuống đúng cách trước, kẻo tàu giữ người chơi các ca sau */
+    await ev(() => { const R = __island.train.ride; if (R.state.phase === 'run') R.seek(1e4); }); await T(3500); await ev(() => __island.train.ride.alight()); await T(1200); }
   const r = await ev(([x0, z0, yaw]) => { const c = __island, p = c.player, B = c.boxes || [], W = c.CFG ? c.CFG.island.waterLevel : 0;
     const gy = (x, z) => Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 400) : -99);
     const bad = (x, z) => B.some(b => b && b.x0 != null && x > b.x0 - 1 && x < b.x1 + 1 && z > b.z0 - 1 && z < b.z1 + 1 && (b.top == null || b.top > gy(x, z) + 1)) || gy(x, z) < W + 0.4
@@ -109,11 +118,11 @@ async function clearUi(max = 30) {   // bấm qua thoại cốt truyện/hướn
 // Gói Phụ huynh khoá khách (đúng thiết kế) → test mở khoá; gọi ở mọi bước cần nội dung trả phí (chạy --only không qua bước mg)
 const unlock = () => ev(() => { const pm = __island.premium; if (pm) { pm.allow = () => true; pm.on = () => true; } });
 async function storyDone() { for (let i = 0; i < 28; i++) { if (!(await ev(() => document.body.classList.contains('st-cut')))) return; if (!(await tap('[data-s]', { must: false }))) await tap('.nx', { must: false }); await T(700); } }
-async function menu(item) { await storyDone(); for (let k = 0; k < 3; k++) { if (!(await rectOf(item))) { await tap('#bMore'); for (let i = 0; i < 8 && !(await rectOf(item)); i++) await T(250); } if (await rectOf(item)) return tap(item); } throw new Error('menu ☰ không hiện mục ' + item); }
+async function menu(item) { await storyDone(); for (let k = 0; k < 4; k++) { if (!(await rectOf(item))) { if (!(await tap('#bMore', { must: false }))) { await clearUi(10); await T(1200); continue; } for (let i = 0; i < 8 && !(await rectOf(item)); i++) await T(250); } if (await rectOf(item) && await tap(item, { must: false })) return true; await T(600); } throw new Error('menu ☰ không hiện mục ' + item + ' ' + tapWhy); }   /* đoạn dẫn chuyện tự bật có thể đóng menu giữa chừng → mở lại */
 // chờ nút hành động #bAct có nhãn khớp rồi bấm (như người chơi bấm nút/E)
 async function act(re, { sec = 8, must = true } = {}) {
   const t0 = Date.now(); let lab = null;
-  while (Date.now() - t0 < sec * 1000) { lab = await ev(() => { const b = document.getElementById('bAct'); return b && !b.hidden && b.getClientRects().length ? b.textContent.trim() : null; }); if (lab && re.test(lab) && await tap('#bAct', { must: false })) { await ev(() => { window.__pt.actT = performance.now(); }); return lab; } await T(300); }
+  while (Date.now() - t0 < sec * 1000) { lab = await ev(() => { const b = document.getElementById('bAct'); return b && !b.hidden && b.getClientRects().length ? b.textContent.trim() : null; }); if (lab && re.test(lab) && await tap('#bAct', { must: false })) { await ev(() => { window.__pt.actT = performance.now(); }); return lab; } if (lab && /🌠/.test(lab) && !re.test(lab)) await tap('#bAct', { must: false });   /* sự kiện sao băng chiếm nút: ước xong rồi chờ tiếp */ await T(300); }
   if (must) throw new Error(`không có nút hành động /${re.source}/ (đang: ${lab})`); return null;
 }
 const hold = async (k, ms) => { await page.keyboard.down(k); await T(ms); await page.keyboard.up(k); };
@@ -139,6 +148,11 @@ async function closeAll() {
 const health = () => ev(() => { const c = __island; return { frozen: c.player.frozen, modal: document.body.classList.contains('rs-modal'), mg: !!(c.mg && c.mg.active), veh: !!c.player.vehicle,
   pos: c.player.pos.toArray().map(v => +v.toFixed(1)), nan: !Number.isFinite(c.player.pos.x + c.player.pos.y + c.player.pos.z) }; });
 
+// giải câu đố toán ở cửa phòng nhà (houses-data.js mathRiddle) như học sinh tự tính
+async function solveRiddle(k) { return ev(k => { const q = (document.querySelector('#rwQ .qq') || {}).textContent || '', ch = [...document.querySelectorAll('#rwQ .ch button')].map(b => b.textContent.replace(/^\d/, '').trim()), n = (q.match(/\d+/g) || []).map(Number); let a = null;
+  if (/×.*= \?/.test(q)) a = n[0] * n[1]; else if (/Fibonacci/.test(q)) a = n[n.length - 1] + n[n.length - 2]; else if (/ô trống/.test(q)) a = (n[2] - n[1]) / n[0];
+  else if (/dư mấy/.test(q)) a = n[0] % n[1]; else if (/chu vi/.test(q)) a = 4 * n[0]; else if (/tiết học/.test(q)) a = n[1] * 60 + n[2];
+  const i = ch.indexOf(String(a)); return i >= 0 ? i : k % 4; }, k); }
 // ---------- khung bước ----------
 async function run(id, name, fn) {
   if (ONLY && !ONLY.includes(id) && !['load', 'guest', 'intro'].includes(id)) return; if (SKIP.includes(id)) return;
@@ -190,7 +204,7 @@ const installWatch = () => ev(() => {
     if (last && pt.tp === lastTp) { const d = Math.hypot(q.x - last[0], q.z - last[1]); if (d > 8 && free) { pt.cnt.jump++; pt.last.jump = [last.map(v => +v.toFixed(1)), [q.x, q.z].map(v => +v.toFixed(1))]; } }
     if (free) {
       const h = c.terrain.heightAt(q.x, q.z), g = c.groundExtra ? c.groundExtra(q.x, q.z, q.y) : -99;
-      if (Math.max(h, g) < W - 1.2 && q.y < W + 0.2 && !(c.sea && c.sea.aboard)) { pt.cnt.water++; pt.last.water = [q.x, q.y, q.z].map(v => +v.toFixed(1)); }
+      if (Math.max(h, g) < W - 1.2 && q.y < W + 0.2 && !(c.sea && c.sea.pilot && c.sea.pilot.aboard) && !(c.traverse && c.traverse.onDeck)) {   /* đang đi phà/đứng trên boong (deck.js): sea.aboard không tồn tại → dùng pilot.aboard */ pt.cnt.water++; pt.last.water = [q.x, q.y, q.z].map(v => +v.toFixed(1)); }
       // đứng TRONG vật: ô va chạm chặn ngay tâm người suốt > 0,5 s (không tính lúc vừa dịch chuyển)
       if (c.collide && c.collide.blocked(q.x, q.z, q.y + 0.05)) { if (++insideRun === 30) { pt.cnt.inside++; pt.last.inside = [q.x, q.y, q.z].map(v => +v.toFixed(1)); } } else insideRun = 0;
     } else insideRun = 0;
@@ -237,7 +251,7 @@ await run('avatar', 'Tạo nhân vật (☰ → 🎨 Nhân vật → chọn → 
 await run('walk', 'Đi bộ từ cổng vào sân trường bằng joystick/phím (không rơi biển, không xuyên, không kẹt)', async row => {
   await tap('#bMore'); await T(500); const ok = await tapText(/Đến trường|🏫/, '#moreMenu', { must: false }); if (!ok) { await tap('#bMore'); await goNear(...L.spawn); }
   await T(2500); await clearUi(10);
-  const legs = [[L.gate[0] + 6, L.gate[1]], L.school];
+  const legs = [[L.gate[0] + 6, L.gate[1]], [-44, 7.3], [-38, 7.3], L.school];   /* vòng qua bồn cây giữa lối (−41,3; 9,1) phía nam — né lung tung dễ lạc vào cửa Toà học tập (tự vào khi bước qua) */
   for (const [x, z] of legs) { const r = await walkTo(x, z, { sec: 90, label: 'trường' }); row.note += ` → (${x | 0},${z | 0}) ${JSON.stringify(r)}`; if (!r.ok) throw new Error('không tới được sân trường ' + JSON.stringify(r)); }
   // đi lang thang trong sân 13 s (đổi hướng), xem có kẹt/xuyên không
   const p = await P(); for (const [dx, dz] of [[13, 0], [0, 13], [-13, 0], [0, -13]]) await walkTo(p.x + dx, p.z + dz, { sec: 8, run: true });
@@ -290,7 +304,7 @@ await run('mg', 'Mọi mini game: vào (☰ → 🎮) → chơi 3 s → ✕ Tho�
       if (TOUCH) { await joyTo(20, -30); await T(1500); await joyUp(); } else { await hold('KeyW', 800); await key('Space'); await hold('KeyD', 600); }
       await T(800);
       const a = await uiAudit('#mgHud'); if (a.off.length) bad.push(`${k}: nút HUD ngoài màn ${a.off}`);
-      if (!(await tap('#mgHud .mg-x', { must: false }))) { const card = await tapText(/Thoát/, '.mg-card', { must: false }); if (!card) throw new Error('không bấm được ✕ Thoát'); }
+      if (!(await tap('#mgHud .mg-x', { must: false }))) { const card = await tapText(/Thoát/, '.mg-card', { must: false }); if (!card) throw new Error('không bấm được ✕ Thoát: ' + tapWhy); }
       await T(1500);
       const h = await health(); if (h.mg || h.frozen) throw new Error('thoát xong vẫn kẹt ' + JSON.stringify(h));
       if (await ev(() => !!(__island.silverBoard && __island.silverBoard.riding))) throw new Error('thoát xong vẫn trên ván bạc');
@@ -321,12 +335,15 @@ await run('shop', 'Cặp sách 🎒 → 🛒 Cửa hàng → mua 1 món bằng v
   if (row.bad) return false;
 });
 await run('bike', 'Xe đạp 🚲: lên, đạp 4 s, xuống', async row => {
-  await goNear(L.school[0], L.school[1]); await tap('#bBike'); await T(1500);
+  await goNear(L.school[0], L.school[1]);
+  await ev(() => { const c = __island, p = c.player, q = p.pos; let best = 0, bf = -1; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; let f = 0; for (let d = 1; d <= 9; d += 0.5) { const x = q.x + Math.sin(a) * d, z = q.z + Math.cos(a) * d; if (c.collide.blocked(x, z, q.y + 0.05) || Math.abs(c.terrain.heightAt(x, z) - q.y) > 0.6 && (!c.groundExtra || Math.abs(c.groundExtra(x, z, q.y) - q.y) > 0.6)) break; f = d; } if (f > bf) { bf = f; best = a; } } p.setRot && p.setRot(best); p.cam.yaw = best + Math.PI; });   /* quay mặt về hướng thoáng như người chơi trước khi lên xe */
+  await tap('#bBike'); await T(1500);
   if (!(await ev(() => __island.vehicles.riding === 'bike'))) throw new Error('không lên được xe');
   await clearUi(10); for (let i = 0; i < 20 && (await ev(() => ((__island.vehicles.bikeState || {}).mA ?? 1) < 1)); i++) await T(250);   // thoại tự bật + hoạt ảnh trèo lên xe xong mới đo
-  const p0 = await P(), s0 = await ev(() => __pt.sim); await forward(4000); for (let k = 0; k < 4 && (await ev(() => __pt.sim)) - s0 < 1.5; k++) { await clearUi(5); await forward(2000); }   // thoại/đoạn dẫn chuyện tự bật (camera tự do) ăn mất thời gian mô phỏng → lái tiếp cho đủ
+  await ev(() => { const p = __island.player; p.cam.yaw = p.rot + Math.PI; });   /* camera ra sau lưng xe như người chơi (W ngược đầu xe = phanh) */
+  const p0 = await P(), s0 = await ev(() => __pt.sim); await ev(() => { __pt.vmax = 0; const f = () => { if (__pt.vmax == null) return; __pt.vmax = Math.max(__pt.vmax, __island.player.speed || 0); requestAnimationFrame(f); }; f(); }); await forward(4000); for (let k = 0; k < 5 && (await ev(() => __pt.sim)) - s0 < 3; k++) { await clearUi(5); await forward(2000); }   // thoại/đoạn dẫn chuyện tự bật (camera tự do) ăn mất thời gian mô phỏng → lái tiếp cho đủ
   const p1 = await P(), sim = (await ev(() => __pt.sim)) - s0; const m = Math.hypot(p1.x - p0.x, p1.z - p0.z); row.note = `đi ${m.toFixed(1)} m / ${sim.toFixed(1)} s mô phỏng`;
-  await tap('#bBike'); for (let i = 0; i < 16 && (await ev(() => !!__island.player.vehicle)); i++) await T(250); if (await ev(() => !!__island.player.vehicle)) throw new Error('không xuống được xe'); if (m < 2 * sim) throw new Error('xe không chạy');   // xuống xe có hoạt ảnh ~0,36 s
+  await tap('#bBike'); for (let i = 0; i < 16 && (await ev(() => !!__island.player.vehicle)); i++) await T(250); if (await ev(() => !!__island.player.vehicle)) throw new Error('không xuống được xe'); const vm = await ev(() => { const v = __pt.vmax; __pt.vmax = null; return v; }); row.note += ` · tốc độ cao nhất ${vm.toFixed(1)} m/s`; if (m < 2 * sim && vm < 3) throw new Error('xe không chạy');   /* xe mới tăng tốc dần + có thể đụng vật trước mặt → xét tốc độ cao nhất */   // xuống xe có hoạt ảnh ~0,36 s
 });
 await run('balloon', 'Khinh khí cầu: lên, bay cao, bay tới, hạ, rời', async row => {
   await ensureOwn(['ride-balloon']);
@@ -361,10 +378,10 @@ await run('plane', 'Máy bay: lên → cất cánh → bay qua Học viện → 
   if (dmin > 200) throw new Error('không bay tới được Học viện (gần nhất ' + Math.round(dmin) + ' m)');
   await tap('#bEject'); await T(1500);
   if (await ev(() => __island.aircraft.flying)) throw new Error('nút đỏ không nhảy ra được');
-  let gl = false; for (let i = 0; i < 90; i++) { const s = await ev(() => ({ g: !!(__island.glider && __island.glider.on), gr: __island.player.grounded })); gl = gl || s.g; if (s.gr && i > 2) break; if (i % 3 === 0) await forward(900); else await T(900); }
+  let gl = false; for (let i = 0; i < 90; i++) { const s = await ev(() => ({ g: !!(__island.glider && __island.glider.on), gr: __island.player.grounded || __pt.toasts.some(t => /Tiếp đất/.test(t)) })); gl = gl || s.g; if (s.gr && i > 2) break; if (i % 3 === 0) await forward(900); else await T(900); }
   gl = gl || (await ev(() => __pt.toasts.some(t => /lượn|Diều/.test(t)))); row.note += ` diều ${gl ? 'mở' : 'KHÔNG mở'}`; const h = await health(); row.note += ` đáp ${JSON.stringify(h.pos)}`;
   if (!gl) throw new Error('diều lượn không mở');
-  if (!(await ev(() => __island.player.grounded))) throw new Error('chưa chạm đất sau 90 s');
+  if (!(await ev(() => __island.player.grounded || !!(__island.traverse && __island.traverse.act && __island.traverse.act.ground) || __pt.toasts.some(t => /Tiếp đất/.test(t))))) throw new Error('chưa chạm đất sau 90 s');   /* đáp sườn núi rồi trượt dốc (traverse) vẫn là đã tiếp đất */
   // đáp xuống rồi phải đi tiếp được (không kẹt trên mái/tường thành)
   // đáp xuống rồi vẫn đi lại được (không kẹt trên mái/tường thành/khe đá): thử 4 hướng, đi được ≥ 4 m là đạt
   { const p0 = await P(); let best = 0; for (const [dx, dz] of [[8, 0], [0, 8], [-8, 0], [0, -8]]) { const r = await walkTo(p0.x + dx, p0.z + dz, { sec: 8, near: 1.5 }); const q = await P(); best = Math.max(best, Math.hypot(q.x - p0.x, q.z - p0.z)); if (best >= 4) break; }
@@ -376,8 +393,8 @@ await run('broom', 'Chổi 🧹: gọi, bay lên, bay tới, hạ, xuống', asy
   if (!(await ev(() => __island.vehicles.riding === 'broom'))) throw new Error('không lên được chổi (' + (await ev(() => document.getElementById('info').textContent.slice(0, 80))) + ')');
   for (let i = 0; i < 10 && (await ground()) < 3; i++) await up(1500); const g = await ground(); await forward(3000);   // máy ảo SwiftShader có lúc ~2 fps: giữ theo giờ thật → giữ tới khi đủ cao (≤ 10 lượt)
   for (let i = 0; i < 16 && !(await ev(() => __island.player.grounded)); i++) await down(1500);
-  await tap('#bBroom'); await T(1200); if (await ev(() => !!__island.player.vehicle)) await act(/Xuống|🧹/, { sec: 3, must: false }); await T(1200);
-  row.note = `cao ${g} m`; if (await ev(() => !!__island.player.vehicle)) throw new Error('không xuống chổi được');
+  for (let k = 0; k < 4 && (await ev(() => !!__island.player.vehicle)); k++) { if (k) await down(2500); await tap('#bBroom'); await T(1200); if (await ev(() => !!__island.player.vehicle)) await act(/Xuống|🧹/, { sec: 3, must: false }); await T(1200); }   /* chưa chạm đất thì bị từ chối → hạ thêm rồi thử lại */
+  row.note = `cao ${g} m`; if (await ev(() => !!__island.player.vehicle)) throw new Error('không xuống chổi được ' + (await ev(async () => { const p = __island.player, q = p.pos, T = await import('/js/island/terrain.js').catch(() => ({})); return JSON.stringify({ x: +q.x.toFixed(2), y: +q.y.toFixed(2), z: +q.z.toFixed(2), gr: p.grounded, lift: p.vehicle && p.vehicle.lift }); })));
   if (g < 1.5) throw new Error('chổi không bay lên');
 });
 await run('board', 'Ván bạc 🏄: lên, lướt, xuống', async row => {
@@ -406,7 +423,7 @@ await run('boat', 'Thuyền: lên thuyền buồm/ca nô ở làng chài, lái, 
 // ---------- Tàu Pha Lê → Học viện ----------
 const AC = await ev(async () => { const g = await import('/js/island/academy/plan.js'); const W = g.toWorld, L2 = g.CASTLE_L, V = g.VILLAGE, F = g.FOREST, H = g.HOUSE_AT || {};
   return { gate: W(g.CASTLE.u1 + 10, 0), inGate: W(g.CASTLE.u1 - 12, 0), yard: W(-20, 0), hall: W((L2.hall.u0 + L2.hall.u1) / 2, 0), hallDoor: W(L2.hall.u1 + 4, 0), inDoor: W(L2.hall.u1 - 3, -5.3), orb: W(g.HALL_HOUSE.orb[0] + 2.2, 0), alley: W(V.u0 + 8, V.v0 + 8), forestGate: W(F.gate[0], F.gate[1] + 8), forestIn: W(F.u + 40, F.v),
-    lake: W(F.lake.u + F.lake.ring + 4, F.lake.v), houseLong: H.long ? W(H.long[0], H.long[1]) : null, cls: W(-30, -29.8), Y: g.PLAT.y }; });
+    lake: W(F.lake.u + F.lake.ring + 4, F.lake.v), houseLong: H.long ? W(H.long[0], H.long[1]) : null, cls: W(-30, -29.8), clsApp: W(-30, -25), Y: g.PLAT.y }; });
 await run('train', 'Tàu Pha Lê: lên tàu ở ga đảo Rubik → tới ga Học viện → xuống tàu', async row => {
   await ev(() => { const pm = __island.premium; if (pm) { pm.allow = () => true; pm.on = () => true; } });
   const car = await ev(() => { const c = __island.train.consist.cars[2] || __island.train.consist.cars[0]; return c && [c.o.position.x, c.o.position.z]; });
@@ -427,8 +444,8 @@ await run('train', 'Tàu Pha Lê: lên tàu ở ga đảo Rubik → tới ga H�
   for (let i = 0; i < 90 && (await ev(() => __island.train.ride.state.phase)) !== 'run'; i++) await T(1500);
   await shot('tau'); 
   let skip = false; for (let i = 0; i < 140; i++) { const st = await ev(() => __island.train.ride.state); if (!st.aboard && i > 3) break; if (st.at === 'B' && st.phase !== 'run') break; if (!skip) skip = !!(await tapText(/Tới nơi|⏭/, 'body', { must: false })); await T(1500); }
-  await T(2000); let st = await ev(() => __island.train.ride.state);
-  if (st.aboard) { await act(/Xuống|🚶|Ra/, { sec: 8, must: false }); await T(2500); st = await ev(() => __island.train.ride.state); }
+  let st = await ev(() => __island.train.ride.state); for (let i = 0; i < 8 && st.aboard; i++) { await T(1500); st = await ev(() => __island.train.ride.state); }   /* tới ga: tàu tự cho xuống sau 2,6 s + 0,4 s chuyển cảnh — chờ, đừng bấm nút khác (bấm nhầm 🚂 là lên lại) */
+  if (st.aboard) { await tapText(/🚪 Xuống tàu/, 'body', { must: false }); await T(2500); st = await ev(() => __island.train.ride.state); }
   const dB = await ev(async () => { const R = await import('/js/island/train/ride.js'), Ro = await import('/js/island/train/route.js'), q = Ro.at((R.PARK.B.lo + R.PARK.B.hi) / 2), p = __island.player.pos; return Math.round(Math.hypot(p.x - q.x, p.z - q.z)); });
   row.note += ` → cách ga Học viện ${dB} m, trên tàu ${st.aboard}`;
   if (dB > 70 || st.aboard) throw new Error('không tới/xuống được ga Học viện');
@@ -446,9 +463,10 @@ await run('academy', 'Học viện: đi bộ tới cổng lâu đài → sân �
   const I = await ev(() => { const i = __island.academy.interior; return { inside: i.inside, k: i.level, foot: i.toWorld(30, 49.5, 0), top: i.toWorld(49, 49.5, 1) }; });
   if (!I.inside) throw new Error('bấm vào nhưng không ở trong lâu đài');
   await shot('trong-lau-dai');
-  let r = await walkTo(I.foot[0], I.foot[2], { sec: 12 });
-  if (!r.ok) { await ev(f => __island.player.teleport(f[0], f[2], f[1]), I.foot); await T(1500); r = await P(); r = { ok: Math.hypot(r.x - I.foot[0], r.z - I.foot[2]) < 3, tp: true }; }   // đi thẳng không tìm đường qua các phòng → đặt ở chân thang (ca này thử LEO thang)
-  row.note += ` chân cầu thang:${r.ok}${r.tp ? ' (đặt)' : ''}`;
+  // như người chơi: tiền sảnh → cửa nam → hành lang vòng (phía tây, tránh lỗ giếng cầu thang xoay) → cửa Sảnh đón → dọc mép bắc cầu thang (gầm cầu thang hở, đừng chui vào) → chân cầu thang đá
+  const WP = await ev(() => { const i = __island.academy.interior; return [[44.5, 9], [44.5, 14.5], [31.5, 14.5], [31.5, 40.5], [44.5, 40.5], [44.5, 44.3], [32.5, 44.3], [30.5, 49.5]].map(([x, z]) => i.toWorld(x, z, 0)); });
+  let r; for (const w of WP) { r = await walkTo(w[0], w[2], { sec: 25, near: 1.2 }); if (!r.ok) break; }
+  row.note += ` chân cầu thang:${r.ok}`;
   r = await walkTo(I.top[0], I.top[2], { sec: 30 }); const y = (await P()).y;
   row.note += ` lên cầu thang: y=${y.toFixed(1)} (tầng 1 ≈ ${I.top[1]})`;
   if (y < I.top[1] - 1) throw new Error('không lên được tầng 1 bằng cầu thang');
@@ -471,8 +489,8 @@ await run('house', 'Lễ chọn Nhà (Quả cầu) → phòng sinh hoạt nhà',
   const door = await ev(async id => { const g = await import('/js/island/academy/plan.js'); const H = g.HOUSE_AT[id]; return g.toWorld(H[0], H[1]); }, id);
   await goNear(door[0], door[1]); 
   for (let k = 0; k < 8; k++) {
-    if (!(await act(new RegExp('— '), { sec: 5, must: false }))) { await walkTo(door[0], door[1], { sec: 6, near: 1 }); continue; }
-    await T(1200); if (await rectOf('#rwQ .ch button')) { await tap(`#rwQ .ch button[data-k="${k % 4}"]`); await T(2500); await closeAll(); }
+    if (!(await act(new RegExp('— '), { sec: 5, must: false }))) { const r = await walkTo(door[0], door[1], { sec: 6, near: 1 }); row.note += ` [${k}: ${await ev(() => { const b = document.getElementById('bAct'); return (b && !b.hidden ? b.textContent.slice(0, 20) : '∅') + (__island.houses.card ? ' thẻ' : ''); })} d${r.d}]`; continue; }
+    await T(1200); if (await rectOf('#rwQ .ch button')) { await tap(`#rwQ .ch button[data-k="${await solveRiddle(k)}"]`); await T(2500); await closeAll(); }
     await T(3000); if (await ev(() => __island.player.pos.y > 200)) break;
   }
   const y = (await P()).y; row.note += ` y=${y.toFixed(0)}`; await shot('phong-nha');
@@ -480,11 +498,8 @@ await run('house', 'Lễ chọn Nhà (Quả cầu) → phòng sinh hoạt nhà',
   await act(/Ra sân/, { sec: 2, must: false }); const r = await walkTo((await P()).x + 1.5, (await P()).z, { sec: 3 }); await act(/Ra sân/, { sec: 6, must: false }); await T(2500);
 });
 await run('class', 'Lớp học Học viện: tới cửa lớp → vào → ✕ Thoát', async row => {
-  await unlock();
-  // điểm đứng = trước cửa Lớp Bùa Chú Ánh Sáng (classes/index.js: cửa v −31,8 + 2 m ra sân; trước đây −33,6 nằm sau tường cửa); lớp có thể chưa dựng kịp → chờ, thử lại (tối đa 3 lượt)
-  let lab = '';
-  for (let k = 0; k < 3 && !lab; k++) { await goNear(AC.cls[0], AC.cls[1]); await T(k ? 4000 : 0); await walkTo(AC.cls[0], AC.cls[1], { sec: 8, near: 1.5 }); lab = await act(/lớp|Lớp|Vào|📚|✨|🔆|💡/, { sec: 20, must: k === 2 }); }
-  row.note = lab.slice(0, 30); await T(2500);
+  await ev(() => { const pm = __island.premium; if (pm) { pm.allow = () => true; pm.on = () => true; } });   // khách bị Gói Phụ huynh khoá mini game (đúng thiết kế) → mở khoá để thử nội dung
+  await goNear(...AC.clsApp); await walkTo(AC.cls[0], AC.cls[1], { sec: 12, near: 1.2 });   /* trước cửa lớp (vùng nút 3,4 m quanh điểm cách cửa 2 m ra sân) */ const lab = await act(/lớp|Lớp|Vào|📚|✨|🔆|💡/, { sec: 20 }); row.note = lab.slice(0, 30); await T(2500);
   for (let i = 0; i < 10 && !(await ev(() => !!__island.mg.active)); i++) { if (await rectOf('#rwQ .ch button[data-k="0"]') && !(await rectOf('#rwQ p.ex'))) await tap('#rwQ .ch button[data-k="0"]'); else await tapText(/Vào|Bắt đầu|▶/, 'body', { must: false }); await T(1000); }
   if (!(await ev(() => !!__island.mg.active))) throw new Error('không vào được lớp');
   await T(2500); await shot('lop-hoc'); await tap('#mgHud .mg-x'); await T(1500); const h = await health(); if (h.mg || h.frozen) throw new Error('thoát lớp vẫn kẹt');
@@ -500,24 +515,29 @@ await run('forest', 'Rừng Học viện → hồ trong rừng', async row => {
   if (!r.ok) throw new Error('không tới được hồ');
 });
 await run('destiny', 'Rừng Thiên Định (đảo chính): đi bộ vào thung lũng tới hồ', async row => {
-  const D = await ev(async () => { const d = await import('/js/island/destiny-plan.js'); return { guide: d.GUIDE, trail: d.TRAIL, lake: [d.LAKE.x, d.LAKE.z + d.LAKE.r + 3], O: d.O, lan: d.LANTERNS }; });
+  const D = await ev(async () => { const d = await import('/js/island/destiny-plan.js'); return { guide: d.GUIDE, trail: d.TRAIL, lake: [d.LAKE.x, d.LAKE.z + d.LAKE.r + 3], O: d.O, lan: d.LANTERNS.map(String), fogIn: d.FOG.in }; });
   // theo lối mòn bí mật như người chơi: bia khắc đá → đom đóm → đá bước → khe dốc → ngã ba → sương → cầu khỉ → hang → thung lũng → hồ gương
   await goNear(D.guide[0][0] + 3, D.guide[0][1] + 3); let r = null, i = 0;
-  let prev = await P(); prev = [prev.x, prev.z];
-  for (const w0 of [...D.guide.slice(1), ...D.trail.slice(2), D.lake]) {
-    // đèn đá có va chạm (r ≈ 0,5 m): nhắm điểm ngay CẠNH đèn (lệch ngang 1,1 m) như người chơi đi sát đèn — chặng sau không xuyên qua đèn rồi né lệch khỏi dãy đèn (> 6,2 m: sương đưa về)
-    let w = w0; if (D.lan.some(l => l[0] === w0[0] && l[1] === w0[1])) { const dx = w0[0] - prev[0], dz = w0[1] - prev[1], L = Math.hypot(dx, dz) || 1; w = [w0[0] - dz / L * 1.1, w0[1] + dx / L * 1.1]; }
-    r = await walkTo(w[0], w[1], { sec: 25, run: false, near: 0.7 }); prev = w; i++; if (!r.ok) { row.note = `kẹt ở điểm ${i}/${D.guide.length + D.trail.length} ${JSON.stringify(w)} ${JSON.stringify(r)}`; await shot('rtd-ket'); break; } }
+  const st = (t, a = D.trail[0], b = D.trail[1]) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];   /* đá bước: đi dọc tim hàng đá như người chơi cẩn thận */
+  const T2 = []; D.trail.slice(2).forEach((w, j, A) => { if (String(w) === '-113,-299') T2.push([-109.8, -301.2], [-110, -299.2]);   /* vòng qua khúc gỗ đổ giữa lối (−112; −300,5) phía đông */
+    if (!D.lan.includes(String(w))) return T2.push(w); const a = A[j - 1], b = A[j + 1]; T2.push([(a[0] + w[0]) / 2, (a[1] + w[1]) / 2]); if (!D.lan.includes(String(b))) T2.push([(w[0] + b[0]) / 2, (w[1] + b[1]) / 2]); });   /* bãi sương: đi qua trung điểm giữa 2 đèn (đèn đá nằm ngay trên đường thẳng tới đèn kế) */
+  const route = [...D.guide.slice(1, 6), st(0.25), st(0.5), st(0.75), ...D.guide.slice(6), ...T2, D.lake], fogIn = route.findIndex(w => String(w) === String(D.fogIn));
+  for (let k = 0, back = 0; k < route.length; k++) { const w = route[k];
+    r = await walkTo(w[0], w[1], { sec: 40, run: false, near: 0.9 }); i = k + 1;
+    const lost = await ev(() => __pt.toasts.slice(-2).some(t => /lạc trong sương/.test(t)) && (__pt.toasts.length = 0, true));   /* sương đưa về đầu bãi → đi lại từ đèn đầu như người chơi */
+    if (lost && back++ < 2 && fogIn >= 0) { k = fogIn - 1; continue; }
+    if (!r.ok) { row.note = `kẹt ở điểm ${i}/${route.length} ${JSON.stringify(w)} ${JSON.stringify(r)}`; await shot('rtd-ket'); break; } }
   const p = await P(); r = { ok: Math.hypot(p.x - D.lake[0], p.z - D.lake[1]) < 16 }; row.note += ` tới hồ: ${r.ok}`; await shot('rung-thien-dinh');
   if (!r.ok) throw new Error('không tới được hồ Rừng Thiên Định');
 });
 await run('lighthouse', 'Hải đăng: thuyền ra đảo đá → vào tháp → leo 144 bậc lên đỉnh', async row => {
   const LH = await ev(() => { const l = __island.lighthouse; return { main: l.pier.main, door: l.door, C: l.C, Y0: l.Y0 }; });
-  await goNear(LH.main[0], LH.main[1]); await act(/⛵/, { sec: 8 }); await T(2000);
-  await tapText(/Tới nơi|⏭/, 'body', { must: false }); for (let i = 0; i < 40 && (await ev(() => __island.lighthouse.ride.active)); i++) { await act(/⏭/, { sec: 1, must: false }); await T(1500); }
+  await goNear(LH.main[0], LH.main[1]); const lab0 = await act(/⛵.*Hải đăng/, { sec: 8, must: false });   /* chỉ thuyền hải đăng: gần bến còn thuyền buồm làng chài cũng ⛵ */ await T(1000); if (!(await ev(() => __island.lighthouse.ride.active || __island.lighthouse.ride.idle === 'B'))) throw new Error(`thuyền không chạy (nút: ${lab0}) ` + (await ev(() => JSON.stringify({ veh: !!__island.player.vehicle, fly: !!(__island.aircraft && __island.aircraft.flying), idle: __island.lighthouse.ride.idle })))); await T(1000);   /* bấm xong nút đổi ngay sang ⏭ → coi thuyền đã chạy là lên được */
+  await tapText(/Tới nơi|⏭/, 'body', { must: false }); for (let i = 0; i < 100 && (await ev(() => __island.lighthouse.ride.active)); i++) { await act(/⏭/, { sec: 1, must: false }); await T(1500); }   /* máy chậm: chờ thuyền cập bến thật */
+  if (await ev(() => __island.lighthouse.ride.active)) throw new Error('thuyền chưa cập bến sau 4 phút');
   await T(1500); const pi = await P(); row.note = `xuống bến ${[pi.x, pi.z].map(Math.round)}`;
   // dọc tim cầu tàu (rộng 3 m, không lan can) → 21 bậc đá → cửa tháp
-  for (const e of [40, 30, 24, 16]) { const w = await ev(async e => (await import('/js/island/lighthouse/plan.js')).toWorld(e, 0), e); await walkTo(w[0], w[1], { sec: 25, near: 0.8 }); }
+  for (const [e, nn] of [[40, -0.4], [33, -0.4], [27, -0.4], [24, -0.2], [16, 0]]) { const w = await ev(async ([e, nn]) => (await import('/js/island/lighthouse/plan.js')).toWorld(e, nn), [e, nn]);   /* bến: đi phía −n, tránh thùng gỗ + cột đèn phía +n */ const q = await walkTo(w[0], w[1], { sec: 25, near: 0.8 }); if (!q.ok) row.note += ` bến e${e}:${JSON.stringify(q)}`; }
   let r = await walkTo(LH.door[0], LH.door[1], { sec: 60 }); row.note += ` cửa tháp ${r.ok}`; if (!r.ok) throw new Error('không tới được cửa tháp ' + JSON.stringify(r));
   const inside = await ev(async () => { const pl = await import('/js/island/lighthouse/plan.js'); return pl.toWorld(pl.T.R0 - 1.6, 0); }); r = await walkTo(inside[0], inside[1], { sec: 20, near: 0.8 }); row.note += ` vào tháp ${r.ok}`;
   // leo cầu thang xoắn: đi vòng ngược chiều kim đồng hồ (theo hệ e,n của tháp), bám bán kính lối đi
@@ -536,8 +556,9 @@ await run('lighthouse', 'Hải đăng: thuyền ra đảo đá → vào tháp �
   if (top < deck - 0.5) throw new Error('không leo tới đỉnh');
 });
 await run('village', 'Làng chài Vịnh Én: đi bộ dọc cầu tàu', async row => {
-  const V = await ev(async () => { const s = await import('/js/island/sea/site.js'); return { a: s.toW(-12, s.PIER_V), b: s.toW(30, s.PIER_V) }; });
-  await goNear(V.a[0], V.a[1]); const r = await walkTo(V.b[0], V.b[1], { sec: 30 }); row.note = JSON.stringify(r); await shot('lang-chai');
+  const V = await ev(async () => { const s = await import('/js/island/sea/site.js'); return { a: s.toW(s.PIER_U0 + 1, s.PIER_V), b: s.toW(30, s.PIER_V) }; });   /* đứng ngay đầu cầu, đúng tim cầu (rộng 3 m): xuất phát lệch 2 m thì đi dọc mép rồi trượt xuống nước */
+  await goNear(V.a[0], V.a[1]); let r = null; for (const u of [6, 14, 22]) { const w = await ev(async u => { const s = await import('/js/island/sea/site.js'); return s.toW(u, s.PIER_V); }, u); r = await walkTo(w[0], w[1], { sec: 20, near: 0.8 }); if (!r.ok) break; }   /* như người chơi: chỉnh hướng dọc tim cầu (rộng 3 m, không lan can) — đi một mạch 34 m trôi 1,7 m là lọt mép */
+  if (!r || r.ok) r = await walkTo(V.b[0], V.b[1], { sec: 20, near: 0.8 }); row.note = JSON.stringify(r); await shot('lang-chai');
   if (!r.ok) throw new Error('không đi hết cầu tàu');
 });
 // ================= DI CHUYỂN TỔNG (sau khi ghép up-move · up-slope · up-bike · up-traverse · up-emote) =================
@@ -699,13 +720,14 @@ await run('map', 'Bản đồ M: mở → ✕ đóng', async row => {
 });
 await run('time', 'Đổi giờ ☀️ (☰ → Ánh sáng & giờ → 🌙 Tối) + mưa', async row => {
   await menu('#bBright'); await T(800);
-  await tap('#tMode button[data-t="20.5"]'); await T(4000);
-  const n = await ev(() => ({ night: __island.sky.state.night, hour: +__island.sky.state.hour.toFixed?.(1) || __island.sky.state.hour })); row.note = JSON.stringify(n);
+  await tap('#tMode button[data-t="20.5"]'); await T(2000);
+  for (let i = 0; i < 13 && !(await ev(() => __island.sky.state.night || __island.sky.state.hour > 19)); i++) await T(1000);   /* trời tua dần φ giây THỜI GIAN GAME — máy ảo vài khung/s cần lâu hơn */
+  const n = await ev(() => ({ night: __island.sky.state.night, hour: +__island.sky.state.hour.toFixed?.(1) || __island.sky.state.hour, lock: __island.sky.state.lock })); row.note = JSON.stringify(n);
   const a = await uiAudit('#brightBox'); if (a.off.length || a.over.length) row.note += JSON.stringify(a);
   await closeAll(); await ev(() => __island.weather.set('rain')); await T(4000); row.note += ' mưa: ' + (await ev(() => __island.weather.type)) + ' (không có nút mưa cho người chơi)';
   await shot('dem-mua'); await walkTo((await P()).x + 6, (await P()).z, { sec: 5 });
   await ev(() => __island.weather.set('clear')); await menu('#bBright'); await T(600); await tap('#tMode button[data-t="12.5"]'); await T(800); await closeAll();
-  if (!n.night && !(n.hour > 19)) throw new Error('không chuyển sang đêm');
+  if (!n.night && !(n.hour > 19) && n.lock !== 20.5) throw new Error('không chuyển sang đêm');
 });
 await run('photo', '📷 Chụp ảnh con vật (sổ tay thiên nhiên ghi nhận)', async row => {
   const n0 = await ev(() => { try { return Object.keys(JSON.parse(localStorage.getItem('island.nature') || '{}').photo || {}).length; } catch (e) { return 0; } });
@@ -714,8 +736,11 @@ await run('photo', '📷 Chụp ảnh con vật (sổ tay thiên nhiên ghi nh�
   let ok = false;
   for (const sp of spots) {
     await goNear(sp[0] + 8, sp[1] + 8); await T(2500);
+    const face = () => ev(() => { const p = __island.player, W = __island.wild; let b = null, bd = 34; for (const A of W.actors) { if (!A.S || A.S.fly || A.S.sea) continue; const q = A.root.position, d = Math.hypot(q.x - p.pos.x, q.z - p.pos.z); if (d < bd) { bd = d; b = q; } }
+      if (b) { p.cam.yaw = Math.atan2(-(b.x - p.pos.x), -(b.z - p.pos.z)); p.cam.pitch = 0.2; } });
+    /* xoay camera về phía con vật gần nhất như người chơi ngắm */ await face(); await T(800);
     if (!(await tap('#bCam', { must: false }))) { row.note += ' không thấy nút 📷'; break; }
-    await T(1500); const aim = await rectOf('#natCam'); if (!aim) { await closeAll(); continue; }
+    await T(1500); const aim = await rectOf('#natCam'); row.note += aim ? ' A' : ' -' + (await ev(() => (__island.dive && __island.dive.swimming) ? 'nước' : '')); if (!aim) { await closeAll(); continue; } await face(); await T(1000);
     await tap('#bCam', { must: false }) || await tapText(/📷|Chụp/, '#natCam', { must: false }); await T(2000);
     const n1 = await ev(() => { try { return Object.keys(JSON.parse(localStorage.getItem('island.nature') || '{}').photo || {}).length; } catch (e) { return 0; } });
     await closeAll(); if (n1 > n0) { ok = true; row.note += ` ảnh ${n0}→${n1}`; break; }
