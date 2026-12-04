@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 import { toon } from './style.js';
+import { archMat } from './arch-tex.js';
 import { BLOCKS, PHI } from './layout.js';
 import { Batch, shadowCells } from './decor.js';
 import { placeKit } from './kit.js';
@@ -366,10 +367,10 @@ export function buildSchoolZone(a) {
   // ================= XUẤT RA SCENE =================
   const mat = toon(C.W, { vertexColors: true });
   fakeAO(SB, Y); fakeAO(GB, Y);
-  for (const [bt, shadow, ol] of [[SB, true, true], [GB, true, true], [GR, false, false]]) { const m = bt.mesh(mat, shadow); if (!m) continue; if (ol) outline(m); shadowCells(m); scene.add(m); meshes.push(m); }
+  for (const [bt, shadow, ol] of [[SB, true, true], [GB, true, true], [GR, false, false]]) { const m = bt.mesh(archMat({ ground: Y }), shadow); if (!m) continue; if (ol) outline(m); shadowCells(m); scene.add(m); meshes.push(m); }
   for (const r of roofs) {
     fakeAO(r.b, Y + H - 2);
-    r.mat = toon(C.W, { vertexColors: true, transparent: true, side: THREE.DoubleSide, unique: true });
+    r.mat = archMat({ ground: Y, transparent: true, side: THREE.DoubleSide, unique: true });
     r.m = r.b.mesh(r.mat, true); r.m.name = 'school-' + r.b.name; scene.add(r.m); meshes.push(r.m); r.op = 1;
   }
   // cây phượng: thân + tán lá xanh + chùm hoa đỏ (InstancedMesh)

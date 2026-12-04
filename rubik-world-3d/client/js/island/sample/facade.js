@@ -66,18 +66,18 @@ function ringGeo(w, h, rise, t) {   // khung vòm (viền dày t quanh cửa vò
 // gốc: u (ngang tường), y0 (bậu), z (mặt ngoài tường)
 export function archWindow(b, g, d, u, y0, z, w, h, flowers = 0) {
   const r = w / 2;
-  g.push(ringGeo(w, h, r, 0.11), FC.trim, u, y0, z + 0.025);                         // khung vòm (chi tiết phẳng: không bóng, không viền)
+  g.push(ringGeo(w, h, r, 0.11), FC.trim, u, y0, z + 0.06);                         // khung vòm (chi tiết phẳng: không bóng, không viền)
   g.push(archGeo(w, h, r), FC.glass, u, y0, z + 0.02);                               // kính
-  g.push(archGeo(w * 0.62, (h - r) * 0.9 + r * 0.62, r * 0.62), FC.glassDk, u, y0 + 0.06, z + 0.022);   // bóng tối trong phòng
-  d.box(0.05, h - 0.04, 0.03, u, y0, z + 0.03, FC.trim); d.box(w, 0.05, 0.03, u, y0 + h - r, z + 0.03, FC.trim);   // song chia ô
-  g.box(0.2, 0.3, 0.1, u, y0 + h - 0.16, z + 0.04, FC.trim);                         // đá khoá
+  g.push(archGeo(w * 0.62, (h - r) * 0.9 + r * 0.62, r * 0.62), FC.glassDk, u, y0 + 0.06, z + 0.04);   // bóng tối trong phòng
+  d.box(0.05, h - 0.04, 0.03, u, y0, z + 0.07, FC.trim); d.box(w, 0.05, 0.03, u, y0 + h - r, z + 0.07, FC.trim);   // song chia ô
+  g.box(0.2, 0.3, 0.1, u, y0 + h - 0.16, z + 0.09, FC.trim);                         // đá khoá
   cbox(b, w + 0.4, 0.1, 0.22, u, y0 - 0.1, z + 0.08, FC.trim, 0.03);                 // bậu (đổ bóng nhỏ xuống tường)
   g.box(w + 0.2, 0.06, 0.12, u, y0 - 0.16, z + 0.05, FC.stone);
   const sh = h - r * 0.72, sw = r * 0.96;
   for (const s of [-1, 1]) {                                                          // cửa chớp mở 2 bên
     const x = u + s * (r + 0.11 + sw / 2);
-    g.plane(sw, sh, x, y0 + sh / 2, z + 0.03, FC.shutter);
-    for (let i = 1; i < 6; i++) d.plane(sw * 0.8, 0.035, x, y0 + i * sh / 6, z + 0.035, FC.louver);
+    g.plane(sw, sh, x, y0 + sh / 2, z + 0.04, FC.shutter);
+    for (let i = 1; i < 6; i++) d.plane(sw * 0.8, 0.035, x, y0 + i * sh / 6, z + 0.062, FC.louver);
   }
   if (flowers) {                                                                      // bồn hoa dưới bậu
     d.box(w + 0.3, 0.22, 0.26, u, y0 - 0.42, z + 0.14, FC.box);
@@ -93,15 +93,15 @@ export function wallBody(b, len, H, HV, T, wall = FC.wall) {
   b.box(len + 0.02, 0.06, T + 0.18, 0, 0.55, 0, FC.stone2);
   b.box(len, 0.08, T + 0.1, 0, 0.92, 0, FC.trim);                                     // gờ ngang (ngang bậu cửa)
   b.box(len, HV - H, T + 0.04, 0, H, 0, FC.frieze);                                   // diềm trán (frieze)
-  b.box(len + 0.06, 0.08, T + 0.14, 0, H, 0, FC.trim);
+  b.box(len + 0.06, 0.08, T + 0.14, 0, H - 0.025, 0, FC.trim);
   cbox(b, len + 0.14, 0.1, T + 0.22, 0, HV - 0.2, 0, FC.trim, 0.03);                 // phào mái 2 bậc
   cbox(b, len + 0.3, 0.14, T + 0.38, 0, HV - 0.12, 0, FC.trim, 0.04);
 }
 
 // cửa vòm mù (tường rào sân chơi): ô lõm vòm + gờ
 export function blindArch(b, g, u, z, w, h, y0 = 0.7) {
-  g.push(archGeo(w, h, w / 2), FC.recess, u, y0, z + 0.015);
-  g.push(ringGeo(w, h, w / 2, 0.09), FC.trim, u, y0, z + 0.02);
+  g.push(archGeo(w, h, w / 2), FC.recess, u, y0, z + 0.02);
+  g.push(ringGeo(w, h, w / 2, 0.09), FC.trim, u, y0, z + 0.04);
 }
 
 // trụ góc bo tròn (thay hộp vuông)
