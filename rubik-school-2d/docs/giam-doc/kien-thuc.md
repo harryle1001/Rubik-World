@@ -3,6 +3,7 @@
 Giám đốc đọc file này đầu mỗi lần làm việc và ghi thêm bài học. Mục mới lên trên cùng trong từng phần.
 
 ## Bài học từ dự án
+- 2026-12-04: Hôm nay không đổi code (commit chỉ là sổ giám đốc) mà FPS máy tính tụt 39/48 → 18/19, điện thoại 60/60 → 47–58. Lúc 03:00 máy đang chạy 5 phiên làm game 3D song song. Vậy số tụt khi máy bận là do máy, không phải do game. Áp dụng: commit không có `js/` thì không đánh CẦN SỬA vì FPS. Ghi lại để so, và hẹn chạy phonecheck lúc máy rảnh.
 - 2026-12-03: v78 có thêm công cụ ngân sách FPS (`tools/build/v78p-perf.js --budget`) và đồ hoạ tự chọn Mượt/Cân bằng/Đẹp. Sau đó FPS điện thoại về lại 60, máy tính 20/26 → 39/48 dù thêm 2.200 chi tiết. Áp dụng: bản lớn nào cũng phải qua `--budget` trước khi gộp. Soát build thì so commit cuối của `dist/`+`sw.js` với commit cuối của `js/`. build.js đọc FILES từ index.html nên chỉ cần soát index.html.
 - 2026-12-01 (tháng): Tháng 11 chỉ đặt mục tiêu "dự kiến", không có số đo nên không đánh giá được. Từ nay mỗi mục tiêu phải có số đo và số hiện tại. FPS điện thoại dọc tụt 60 → 34 mà không có commit mới, nên có thể phonecheck dao động hoặc máy đang tải nặng. Trước khi kết luận, nhờ nv-kiem-tra chạy lại 2 lần.
 - 2026-11-30 (tuần): Sau v77b, FPS máy tính headless tụt 36–38 → 21–26, ngang điện thoại 57 → 52/41. Bản nào có số tụt hơn 30% so với lần trước thì đánh CẦN SỬA và so profile trước khi làm tính năng mới.

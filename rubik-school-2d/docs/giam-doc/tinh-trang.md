@@ -1,5 +1,13 @@
 # Sổ giám đốc dự án — Rubik School 2D
 
+## 2026-12-04 (NGÀY) — v78, 1 commit tự lưu (3d8912d)
+- **Trạng thái:** ĐẠT
+- **Mới:** chỉ có sổ giám đốc (tinh-trang, kien-thuc). Không đổi `js/`, `dist/`, `sw.js` hay firestore.rules.
+- **Phonecheck:** 0 lỗi, 0 nút nhỏ, không tràn. Điện thoại dọc 47/51, ngang 58/49 (hôm qua 60/60). Máy tính 18/19 (hôm qua 39/48), khung chậm nhất 483 ms. Web tải 0,5 s.
+- **Nhận định:** code không đổi, nên số tụt do máy đang chạy 5 phiên game 3D lúc 03:00, không phải lỗi game.
+- **Rủi ro:** chưa xác nhận lại lúc máy rảnh. WebGL2 chưa thử trên Android thật. Chưa soát "tình bạn" (trẻ có nhắn tin tự do không).
+- **Việc tiếp:** 1. Chạy lại phonecheck lúc máy rảnh. Máy tính dưới 30 fps thì đo `--budget`. 2. Soát tính năng tình bạn về an toàn trẻ em.
+
 ## 2026-12-03 (NGÀY) — v78 (20 commit, 97c5bbc)
 - **Trạng thái:** ĐẠT
 - **Mới:** 6 chương truyện, 24 màn chơi, năng lực, sổ sưu tập 65 mục, tình bạn, lớp WebGL2 cho thế giới, đồ hoạ Mượt/Cân bằng/Đẹp, công cụ ngân sách FPS.
