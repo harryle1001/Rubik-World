@@ -33,7 +33,7 @@ Kiểm: `node tools/asset-lint.mjs [--baseline]` (manifest `client/assets/manife
 | 0 | Kiểm kê: chụp mỗi khu từ góc cố định (ảnh "trước"), liệt kê khối tự dựng + màu lệch; viết dây chuyền chuẩn hoá + asset-lint | `docs/shots/nang-cap/truoc/`, báo cáo kiểm kê |
 | 1 | Camera khoá góc nhìn thứ 3, nhân vật lệch trái (mục 0.4) · Rubik quảng trường xoay ngẫu nhiên (mục 0.2) · ánh sáng, bầu trời, sương, nước toàn đảo (1 bộ đèn mỗi buổi trong ngày) | |
 | **1b** | **Nướng sáng bằng Blender** — thí điểm Hải đăng Mũi Sóng, đạt thì nhân ra mọi khu (mục 5) | `tools/bake/` |
-| 2 | Khu mẫu Trường + Quảng trường làm tới 10/10 → mẫu chuẩn; trường + sân trường to gấp 5 lần (mục 0.3), dời các khu quanh theo | |
+| 2 | Khu mẫu Trường + Quảng trường làm tới 10/10 → mẫu chuẩn; trường + sân trường to gấp 5 lần (mục 0.3) — thiết kế `docs/gd2-truong-x5.md` (thêm dải bắc 143,8 × 34 m, khuôn viên rào 12 494 m², sân lớn 89 × 21; không dời vòng xuyến) | |
 | 3 | Lần lượt: thị trấn → làng chài → hải đăng → rừng → Học viện Pha Lê → Phố Phép Thuật → vùng còn lại (khu nào xong kiến trúc thì nướng sáng lại) | |
 | 4 | Nhân vật + NPC chung 1 bộ xương, tô theo bảng | |
 | 5 | Nội thất nhà vào được (nướng sáng riêng từng phòng) | |
