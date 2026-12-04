@@ -209,7 +209,9 @@ export function createTerrain(scene) {
 
   // chỗ đặt cây/đá: trên cạn, không quá dốc, tránh bãi xuất phát
   // không bao giờ mọc trong khu, lô đất, đường, hồ, sân đền (layout.js: blocked) — lề 4 m
-  const clear = (x, z, m = 4) => !blocked(x, z, m) && Math.hypot(x - PLAZA.x, z - PLAZA.z) > PLAZA.R + 3 + m;   // không mọc trên quảng trường
+  // + chừa bùng binh Rubik mới (tâm (-88,14; 9), mép ngoài 16,54 m) và gốc cây bồ đề (-115,3; 8,4) của phiên mo-dau
+  const clear = (x, z, m = 4) => !blocked(x, z, m) && Math.hypot(x - PLAZA.x, z - PLAZA.z) > PLAZA.R + 3 + m
+    && Math.hypot(x + 88.14, z - 9) > 16.54 + 1 + m && Math.hypot(x + 115.3, z - 8.4) > 5 + m;
   // 40% dồn vào rừng quanh đền (khu I), còn lại rải khắp đảo
   const spot = (minH = W + 1.4, m = 4) => { for (let k = 0; k < 40; k++) { const forest = rand() < 0.4, a = rand() * 6.283, r = forest ? 18 + Math.sqrt(rand()) * 62 : Math.sqrt(rand()) * R * 1.02, x = (forest ? TEMPLE_C[0] : 0) + Math.cos(a) * r, z = (forest ? TEMPLE_C[1] : 0) + Math.sin(a) * r, h = heightAt(x, z); if (h > minH && slopeAt(x, z) < 0.9 && clear(x, z, m)) return [x, h, z]; } return null; };
   const trunks = [];   // [x, y, z, tỷ lệ] mọi cây có gió (living.js: rung cây, lá rơi)
