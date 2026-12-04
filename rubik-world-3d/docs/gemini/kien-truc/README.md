@@ -1,0 +1,12 @@
+# Concept Kiến Trúc Ngoại Thất (`kien-truc`) — Phiên C
+
+Dùng cho: `client/js/island/zone-school.js`, `client/js/island/sample/facade.js`, `client/js/island/zone-north.js`, `client/js/island/zone-east.js`, `client/js/island/zone-extra.js`, `client/js/island/regions/build.js`, `client/js/island/rooms/vn.js`, `client/js/island/lighthouse/`.
+
+| Ảnh | Dùng cho phần nào | Chi tiết bắt buộc phải dựng |
+|---|---|---|
+| `01-mat-tien-truong.png` | Trường Rubik & Toà học tập 3 tầng (`zone-school.js`) | • Đế đá xám `stoneWarm` 0,55 m, hành lang vòm cột có rãnh tầng trệt, phào chỉ ngang rõ giữa 3 tầng.<br>• Cửa sổ vòm có khung nổi ≥ 3 cm, kính chia nan, cửa chớp xanh `#3f8a73`, bồn hoa.<br>• Mái ngói đỏ đất `#c45a3a` có hàng ngói/sóng ngói, đầu đao cong nhẹ, tháp đồng hồ cân đối; dời cột cờ ra sân chào cờ (không đâm xuyên mái). Ban đêm cửa sổ phát sáng `#ffd98a`. |
+| `02-nha-o-thi-tran.png` | 13 nhà ở vòng quanh trường (`zone-north.js`) | • Tường pastel êm (1 màu/nhà), chân đế đá, sảnh hiên có 2 cột và mái ngói nhỏ.<br>• Ban công tầng 2 có lan can con tiện đá và chậu hoa; mái ngói có hàng ngói, cửa sổ áp mái (`dormer`) và ống khói gạch.<br>• Đường đá bước và bồn hoa sát chân tường, cửa sổ sáng ấm về đêm. |
+| `03-pho-da-lat.png` | Phố Đà Lạt (`zone-north.js`) | • Dãy nhà phố 2 tầng mái dốc ngói đỏ/xám phiến có gờ ngói, cửa sổ áp mái, ống khói, ban công gỗ.<br>• Mái hiên vải sọc 2 tông dịu phía trên cửa kính gỗ, đèn tường cổ điển, chậu cẩm tú cầu dọc vỉa hè lát đá.<br>• Bỏ hoàn toàn mái phẳng trơn một màu. |
+| `04-dinh-den.png` | Đình làng Cổ & Đền Tri Thức (`regions/build.js`, `rooms/vn.js`) | • Mái ngói 2 tầng **chồng diêm** có hàng ngói ống và 4 đầu đao cong vút.<br>• Cột gỗ lim trên chân tảng đá, cửa bức bàn gỗ chạm, thềm đá 3 bậc.<br>• Sân gạch Bát Tràng dùng mạch vữa tối dịu (tránh lưới trắng gắt gây moiré); **bỏ cụm pha lê tím nhựa**, dùng đèn đá tōrō và đá rêu. |
+| `05-ga-tau.png` | Ga tàu (`zone-east.js` / `pockets`) | • Sảnh gạch-đá kem kết hợp mái vòm kính khung sắt uốn cong, tháp đồng hồ vuông mái ngói nhọn.<br>• Mái che sân ga bằng gỗ + giá đỡ sắt uốn, ghế chờ gỗ, xe đẩy hành lý, đèn treo ấm; khoảng cách nan kính đủ thoáng để không bị moiré. |
+| `06-hai-dang.png` | Hải đăng Mũi Sóng (`lighthouse/build.js`) | • Tháp trụ sọc đỏ `rubikR` – kem `stoneCreamL` theo tỷ lệ Fibonacci, lan can sắt trên ban công và buồng đèn kính Fresnel xanh ngọc chóp đỏ.<br>• Nhà gác đèn mái ngói đỏ có cửa chớp gắn liền chân tháp, bậc đá xuống cầu tàu gỗ trên ghềnh đá tím xám `#8d8790`. |
