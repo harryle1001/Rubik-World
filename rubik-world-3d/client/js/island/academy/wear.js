@@ -3,19 +3,21 @@
 // Cập nhật mỗi khung ở mọi nơi trên đảo (không phụ thuộc chunk Học viện). Chỉ đặt model + màu, không dựng hình.
 import * as THREE from 'three';
 import { loadModel, loadAnimated, animator } from '../models.js';
+import { mountWear, unmountWear, swingWear, GLASS_ID } from '../economy/wear-art.js';   // đồ mặc mỗi món một kiểu (nhân vật VRM)
+import { loadAvatar, saveAvatar } from '../vrm/avatar.js';
 
 export const CAPES = [
-  { id: 'cape-do', name: 'Đỏ thẫm', col: '#9b2335' }, { id: 'cape-lam', name: 'Lam đêm', col: '#24346b' }, { id: 'cape-luc', name: 'Lục rừng', col: '#2f6b45' },
-  { id: 'cape-tim', name: 'Tím sao', col: '#5b3a8e' }, { id: 'cape-vang', name: 'Vàng nghệ', col: '#c9962a' }, { id: 'cape-den', name: 'Đen tuyền', col: '#26232b' },
+  { id: 'cape-do', name: 'Múa Lân', col: '#9b2335' }, { id: 'cape-lam', name: 'Thiên Văn', col: '#24346b' }, { id: 'cape-luc', name: 'Áo tơi lá', col: '#2f6b45' },
+  { id: 'cape-tim', name: 'Mũ Tai Cáo', col: '#5b3a8e' }, { id: 'cape-vang', name: 'Poncho Thổ Cẩm', col: '#c9962a' }, { id: 'cape-den', name: 'Cánh Đêm', col: '#26232b' },
 ];
-export const HATS = [{ id: 'hat-tim', name: 'Mũ tím sao', col: '#6b4aa8' }, { id: 'hat-lam', name: 'Mũ lam đêm', col: '#2a3f7a' }, { id: 'hat-do', name: 'Mũ đỏ thẫm', col: '#8e2433' }];
-export const BROOMS = [{ id: 'broom', name: 'Chổi bay gỗ sồi', col: '#9a6a3e', price: 34 }, { id: 'broom-tre', name: 'Chổi Tre Gió Lộng', col: '#9cb85a', price: 44 }, { id: 'broom-vang', name: 'Chổi bay cán vàng', col: '#e0b040', price: 55 }, { id: 'broom-sao', name: 'Chổi Sao Băng', col: '#8a7cff', price: 89 }];   // cưỡi được (brooms.js): 13 · 17 · 21 · 21×2 m/s
+export const HATS = [{ id: 'hat-tim', name: 'Mũ chóp Sao Chổi', col: '#6b4aa8' }, { id: 'hat-lam', name: 'Nón lá', col: '#2a3f7a' }, { id: 'hat-do', name: 'Mũ len Quả Bông', col: '#8e2433' }];
+export const BROOMS = [{ id: 'broom', name: 'Chổi bay gỗ sồi', col: '#9a6a3e', price: 34 }, { id: 'broom-tre', name: 'Chổi Tre Gió Lộng', col: '#9cb85a', price: 44 }, { id: 'broom-vang', name: 'Chổi Đuôi Én cán vàng', col: '#e0b040', price: 55 }, { id: 'broom-sao', name: 'Chổi Sao Băng', col: '#8a7cff', price: 89 }];   // cưỡi được (brooms.js): 13 · 17 · 21 · 21×2 m/s
 export const PETS = [
   { id: 'pet-meo', name: 'Mèo mướp', model: 'animal-cat', size: 0.5, walk: 'Walk', run: 'Run', idle: 'Idle' },
   { id: 'pet-cun', name: 'Cún Shiba', model: 'animal-shiba', size: 0.62, walk: 'Walk', run: 'Gallop', idle: 'Idle' },
   { id: 'pet-cao', name: 'Cáo nhỏ', model: 'animal-fox', size: 0.6, walk: 'Walk', run: 'Gallop', idle: 'Idle' },
   { id: 'pet-ech', name: 'Ếch xanh', model: 'animal-frog', size: 0.32, walk: 'Frog_Jump', run: 'Frog_Jump', idle: 'Frog_Idle' },
-  { id: 'pet-cu', name: 'Cú mèo nhỏ', model: 'alley/owl', size: 0.34, fly: true, col: '#8a6a48' },   // cú CC0 (OpenGameArt "Animal Figurines"): bay lượn theo vai
+  { id: 'pet-cu', name: 'Cú mèo nhỏ', model: 'alley/owl', size: 0.34, fly: true, col: '#a07f5e' },   // màu PAL woodD→sand 0,38 (Giám đốc thiết kế)   // cú CC0 (OpenGameArt "Animal Figurines"): bay lượn theo vai
 
 ];
 const load = () => { try { return JSON.parse(localStorage.getItem('academy.wear')) || null; } catch (e) { return null; } };
@@ -46,13 +48,28 @@ export function createWear(ctx) {
   const save = () => { try { localStorage.setItem('academy.wear', JSON.stringify(st)); } catch (e) {} };
   const parts = { cape: null, hat: null, broom: null }, ids = { cape: null, hat: null, broom: null };
   let pet = null, petId = null, heroRef = null;
+  // ---- đồ mặc dựng bằng code gắn lên nhân vật VRM: áo choàng, mũ (đồ Phố Phép Thuật/cửa hàng) + giày, ba lô (hồ sơ wx), kính (hồ sơ nhân vật) ----
+  const art = { w: null, key: '', hero: null, t: 0 };
+  function artIds() {
+    const P = ctx.account && ctx.account.profile, wx = (P && P.wx) || {}, L = loadAvatar(ctx);
+    return [st.eq.cape, st.eq.hat, wx.shoes, wx.pack, L && GLASS_ID[L.glasses]].filter(Boolean);
+  }
+  function refreshArt() {
+    const hero = ctx.player.hero; if (!hero || !hero.isVrm) return;
+    // áo choàng mua THAY áo đồng phục nhà (không khoác chồng): dựng lại nhân vật không áo đồng phục → giữ váy/áo VRoid gốc bên trong
+    const L = loadAvatar(ctx), wantRobe = !st.eq.cape;
+    if (L && L.role !== 'teacher' && (L.robe !== false) !== wantRobe && ctx.onAvatar) { if (wantRobe) delete L.robe; else L.robe = false; saveAvatar(ctx, L); ctx.onAvatar(L); return; }   // nhân vật mới → update() gọi lại refreshArt
+    const ids = artIds(), key = ids.join(','); if (art.hero === hero && art.key === key) return;
+    unmountWear(art.w); art.w = mountWear(hero, ctx.player.root, ids); art.key = key; art.hero = hero;
+    const shoes = ids.some(id => id.startsWith('shoe-'));     // giày mua: ẩn giày gốc VRM
+    hero.model.traverse(o => { if (o.isMesh && o.userData.vrmKind === 'shoes') o.visible = !shoes; });
+  }
 
   async function mount(slot, id) {
     const hero = ctx.player.hero; if (!hero) return;
     if (parts[slot]) { parts[slot].removeFromParent(); parts[slot] = null; }
     ids[slot] = id;
-    if (hero.isVrm && slot === 'hat') return;   // nhân vật anime: mũ chóp của bộ VRM (look.hat — economy/backpack.js qua ctx.onWearHat)
-    if (hero.isVrm && slot === 'cape') { const it = CAPES.find(x => x.id === id) || (ctx.eco && ctx.eco.ITEM[id]); if (hero.fit && hero.fit.setRobe) hero.fit.setRobe(it ? it.col : null); return; }   // nhân vật anime: một áo choàng duy nhất (vrm-outfit.js) đổi màu
+    if (hero.isVrm && (slot === 'hat' || slot === 'cape')) return refreshArt();   // nhân vật anime: mỗi món một kiểu riêng (economy/wear-art.js)
     if (!id) return;
     const M = MOUNT[slot], bone = hero.model.getObjectByName(M.bone), src = await loadModel(M.file);
     if (!src || !bone || ids[slot] !== id) return;
@@ -74,7 +91,7 @@ export function createWear(ctx) {
   }
   function equip(slot, id) {
     if (slot === 'pet') { st.eq.pet = id; spawnPet(id); }
-    else { st.eq[slot] = id; mount(slot, id); if (slot === 'hat' && ctx.onWearHat) ctx.onWearHat(!!id); }
+    else { st.eq[slot] = id; mount(slot, id); const vr = ctx.player.hero && ctx.player.hero.isVrm; if (slot === 'hat' && ctx.onWearHat && !(vr && !id)) ctx.onWearHat(vr ? false : !!id); }   // VRM: mũ mua thay mũ chóp của bộ VRM
     save(); if (ctx.net && ctx.net.sendLook) ctx.net.sendLook();
   }
   const own = id => st.own.includes(id);
@@ -83,7 +100,8 @@ export function createWear(ctx) {
   const v = new THREE.Vector3();
   function update(dt) {
     const hero = ctx.player.hero;
-    if (hero && hero !== heroRef) { heroRef = hero; for (const s of ['cape', 'hat', 'broom']) if (st.eq[s]) mount(s, st.eq[s]); if (ctx.net && ctx.net.sendLook) ctx.net.sendLook(); }
+    if (hero && hero !== heroRef) { heroRef = hero; for (const s of ['cape', 'hat', 'broom']) if (st.eq[s]) mount(s, st.eq[s]); refreshArt(); if (ctx.net && ctx.net.sendLook) ctx.net.sendLook(); }
+    if (art.w && art.w.swings.length) { art.t += dt; swingWear(art.w, ctx.player.vehicle ? Math.max(ctx.player.speed, 8) : ctx.player.speed || 0, art.t); }
     if (parts.broom) parts.broom.visible = !(ctx.vehicles && ctx.vehicles.riding === 'broom');   // đang cưỡi chổi: chổi sau lưng ẩn
     if (!pet && st.eq.pet && petId !== st.eq.pet) spawnPet(st.eq.pet);
     if (!pet) return;
@@ -108,5 +126,5 @@ export function createWear(ctx) {
   }
   const count = id => st.bag[id] || 0;
   const addItem = (id, n = 1) => { st.bag[id] = Math.max(0, count(id) + n); if (!st.bag[id]) delete st.bag[id]; save(); };
-  return { update, give, equip, own, count, addItem, get eq() { return st.eq; }, get owned() { return st.own.slice(); }, get bag() { return { ...st.bag }; } };
+  return { update, give, equip, own, count, addItem, refreshArt, get artKey() { return art.key; }, get eq() { return st.eq; }, get owned() { return st.own.slice(); }, get bag() { return { ...st.bag }; } };
 }

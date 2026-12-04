@@ -28,7 +28,7 @@ export function outfitFor(look) {
   const L = look || {};
   if (L.role === 'teacher') return { house: 'teacher', robe: L.robe !== false, hood: false, scarf: false, tie: false, hat: L.hat || false, glasses: L.glasses || 'none', wand: !!L.wand };
   if (L.outfit === 'school') return { house: 'school', robe: false, scarf: true, tie: false, hat: false, glasses: L.glasses || 'none', wand: false };
-  return { house: L.house || 'long', robe: true, hood: true, scarf: L.scarf === true, tie: L.tie !== false, hat: L.hat || false, glasses: L.glasses || 'none', wand: !!L.wand };
+  return { house: L.house || 'long', robe: L.robe !== false, hood: L.robe !== false, scarf: L.scarf === true, tie: L.tie !== false, hat: L.hat || false, glasses: L.glasses || 'none', wand: !!L.wand };
 }
 
 const _q = new THREE.Quaternion(), _qa = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
