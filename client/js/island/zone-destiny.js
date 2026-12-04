@@ -98,8 +98,8 @@ export function createDestiny(ctx) {
   { const inFog = (x, z) => x > P.FOG.x0 && x < P.FOG.x1 && z > P.FOG.z0 - 9 && z < P.FOG.z1;
     let n = 0, tries = 0; const want = low ? 13 : 21;
     while (n < want && tries++ < 900) { const x = P.PLAT.x0 + 3 + rnd() * (P.PLAT.x1 - P.PLAT.x0 - 6), z = P.PLAT.z0 + 3 + rnd() * (P.PLAT.z1 - P.PLAT.z0 - 6);
-      if (polyD(P.TRAIL, x, z) < 6.5 || (inFog(x, z) && polyD(FOGLINE, x, z) < 7.5) || P.MIST.some(m => Math.hypot(m[0] - x, m[1] - z) < 4) || Math.abs(x - P.RAMP.x) < 5 && z > P.RAMP.z1 - 2) continue;
-      N(['oak', 'round'][n % 2], x, z, 21 + rnd() * 5, ['#3f8a45', '#357a4c', '#2f7a45'][n % 3]); col(x, z, 1.1); n++; }   // cổ thụ 21–26 m: tán thành mái rừng trên đầu
+      if (polyD(P.TRAIL, x, z) < 8.5 || (inFog(x, z) && polyD(FOGLINE, x, z) < 7.5) || P.MIST.some(m => Math.hypot(m[0] - x, m[1] - z) < 4) || Math.abs(x - P.RAMP.x) < 5 && z > P.RAMP.z1 - 2) continue;
+      N(['oak', 'round'][n % 2], x, z, 21 + rnd() * 5, ['#3f8a45', '#357a4c', '#2f7a45'][n % 3]); col(x, z, 1.1); n++; }   // cổ thụ 21–26 m: tán thành mái rừng trên đầu · cách lối ≥ 8,5 m (cành sà thấp va chạm tới ~6,4 m — trước 6,5 m chắn lối mòn)
     for (let i = 0; i < (low ? 34 : 55); i++) { const x = P.PLAT.x0 + 3 + rnd() * (P.PLAT.x1 - P.PLAT.x0 - 6), z = P.PLAT.z0 + 3 + rnd() * (P.PLAT.z1 - P.PLAT.z0 - 6); if (polyD(P.TRAIL, x, z) < 1.3) continue; N(['fern', 'fern', 'bush', 'mushrooms', 'flowers'][i % 5], x, z, 0.8 + rnd() * 0.7, i % 5 === 4 ? '#c9a3ff' : undefined); } }
 
   // ----- A6. hai ngã ba đố hướng: biển đá + la bàn đá; ngã ba 2 có 4 thân cây rêu mặt Bắc -----
