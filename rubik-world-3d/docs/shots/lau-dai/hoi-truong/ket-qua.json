@@ -23,28 +23,48 @@
    "info": [
     {
      "name": "01-loi-vao",
-     "calls": 58,
-     "tris": 144845
+     "calls": 59,
+     "tris": 148201
     },
     {
      "name": "02-tu-ban-cong",
-     "calls": 46,
-     "tris": 115145
+     "calls": 48,
+     "tris": 116645
     },
     {
      "name": "03-tran-sao",
-     "calls": 54,
-     "tris": 113480
+     "calls": 47,
+     "tris": 116347
     },
     {
      "name": "04-buc-giao-vien",
-     "calls": 45,
-     "tris": 79388
+     "calls": 36,
+     "tris": 81595
     },
     {
      "name": "05-cau-thang",
-     "calls": 56,
-     "tris": 114140
+     "calls": 44,
+     "tris": 116261
+    },
+    {
+     "name": "06-tuong-tranh",
+     "calls": 28,
+     "tris": 78219
+    },
+    {
+     "name": "07-tranh-ban-cong",
+     "calls": 28,
+     "tris": 78219
+    },
+    {
+     "name": "08-vuon-hanh-tinh",
+     "calls": 28,
+     "tris": 34601
+    },
+    {
+     "name": "09-lau-ngam-sao",
+     "calls": 28,
+     "tris": 34779
     }
    ]
   },
@@ -53,14 +73,14 @@
    "ok": true,
    "info": {
     "start": {
-     "a": 72.01978949911773,
-     "pa": 75.01978949911768,
+     "a": 40,
+     "pa": 43,
      "y": 2586.6
     },
-    "endMeshA": 30.562498307151653,
-    "endPlayerA": 33.59366698086819,
-    "endY": 2586.314710623565,
-    "b": -25.949921748907514
+    "endMeshA": 76,
+    "endPlayerA": 78.9657180740146,
+    "endY": 2586.264730165611,
+    "b": -25.94849857958434
    }
   },
   {
@@ -72,11 +92,20 @@
    }
   },
   {
+   "n": "vào Vườn Hành Tinh Bay qua tranh",
+   "ok": true,
+   "info": {
+    "inside": true,
+    "zone": "Học viện Pha Lê · Vườn Hành Tinh Bay",
+    "y": 2584
+   }
+  },
+  {
    "n": "ra lại Đại sảnh",
    "ok": true,
    "info": {
     "inside": false,
-    "y": 55.26458130388031
+    "y": 55.26457679737855
    }
   },
   {
