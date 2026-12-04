@@ -657,9 +657,141 @@ const D3 = {
     }
     return inH(K, 'R', out);
   },
+
+  // ---------- 8 ĐỒ MẶC MỚI CHO CÁC Ô CŨ (mục 3) ----------
+  'hat-noi'(K) {   // Mũ nồi Hoạ Sĩ: bánh dẹt lệch & chúc xuống bên phải, chỏm ôm đỉnh đầu (không hổng), đai lam đậm, núm, 3 giọt sơn đỏ/vàng/lam
+    const s = K.S, x = K.head.x, z = K.head.z, R = 0.16 * s, ky = 0.382, th = 0.32 * PI, yRim = R * Math.cos(th) * ky, out = [];
+    // tâm bánh nâng 0,015s so với thiết kế (K.top − 0,035s) để chỏm bên dưới không lòi qua mặt bánh; +x là bên TRÁI nhân vật → quay Z +0,236 rad thì mép PHẢI (−x) chúc xuống
+    const D = new THREE.Matrix4().makeTranslation(x - 0.02 * s, K.top - 0.02 * s, z - 0.01 * s).multiply(new THREE.Matrix4().makeRotationZ(0.236));
+    const cy = K.top - 0.11 * s, rc = 0.142 * s, tc = 0.36 * PI;   // chỏm: vòm ôm đầu như mũ len, chỉ tới đai
+    out.push({ b: 'head', g: part(new THREE.SphereGeometry(R, 16, 5, 0, 2 * PI, 0, th), NIGHT(), D.clone().multiply(M(0, 0, 0, 0, 0, 0, 1, ky, 1))) },
+      { b: 'head', g: part(new THREE.CircleGeometry(R * Math.sin(th), 16), NIGHT(), D.clone().multiply(M(0, yRim, 0, PI / 2))) },   // đáy bánh
+      { b: 'head', g: part(new THREE.SphereGeometry(rc, 16, 4, 0, 2 * PI, 0, tc), NIGHT(), M(x, cy, z, 0, 0, 0, 1, 1, 1.05)) },
+      { b: 'head', g: part(new THREE.TorusGeometry(0.128 * s, 0.008 * s, 3, 16), sh('rubikB', 0.382), M(x, cy + rc * Math.cos(tc), z, PI / 2, 0, 0, 1, 1.05, 1)) },
+      { b: 'head', g: part(new THREE.CylinderGeometry(0.006 * s, 0.008 * s, 0.021 * s, 5), NIGHT(), D.clone().multiply(M(0, R * ky + 0.008 * s, 0))) });
+    ['rubikR', 'rubikY', 'rubikB'].forEach((k, i) => {   // 3 giọt sơn trên 3 đỉnh tam giác, nằm áp mặt bánh (pháp tuyến của mặt cầu dẹt)
+      const a = 0.3 + i * 2 * PI / 3, px = 0.075 * s * Math.sin(a), pz = 0.075 * s * Math.cos(a), py = ky * Math.sqrt(R * R - px * px - pz * pz);
+      const n = V(px, py / (ky * ky), pz).normalize(), p = V(px, py, pz).addScaledVector(n, 0.001 * s);
+      const g = warp(new THREE.CircleGeometry(0.013 * s, 8), v => { if (Math.hypot(v.x, v.y) > 1e-6) { const q = 1 + 0.25 * Math.sin(3 * Math.atan2(v.y, v.x) + i * 2); v.x *= q; v.y *= q; } });
+      out.push({ b: 'head', kind: 'shell', g: part(g, C(k), D.clone().multiply(new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), n), V(1, 1, 1)))) });
+    });
+    return out;
+  },
+  'hat-bao-hiem'(K) {   // Mũ bảo hiểm xe đạp: vỏ trứng vàng, 4 sống gió đen ôm sát vỏ chạy trán → gáy, lưỡi trai, đèn hậu đỏ sáng, quai cài dưới cằm
+    const s = K.S, x = K.head.x, cy = K.top - 0.125 * s, cz = K.head.z - 0.01 * s, R = 0.165 * s, th = 0.47 * PI, ys = 0.89, zs = 1.14, out = [];
+    const SC = new THREE.Matrix4().makeTranslation(x, cy, cz).multiply(new THREE.Matrix4().makeScale(1, ys, zs));   // cùng tâm & cùng scale cho vỏ và sống
+    out.push({ b: 'head', g: part(new THREE.SphereGeometry(R, 16, 7, 0, 2 * PI, 0, th), C('rubikY'), SC) });
+    for (const dx of [-0.089 * s, -0.034 * s, 0.034 * s, 0.089 * s]) {   // lát cắt mặt cầu tại x = dx có bán kính √(r² − dx²) → sống nằm sát vỏ; cung 0,75π đối xứng qua đỉnh
+      const rAtX = Math.sqrt(Math.max((0.1 * s) ** 2, (0.167 * s) ** 2 - dx * dx));
+      out.push({ b: 'head', g: part(new THREE.TorusGeometry(rAtX, 0.008 * s, 3, 13, 0.75 * PI), C('ink'), SC.clone().multiply(M(dx, 0, 0, 0, PI / 2, 0.125 * PI))) });
+    }
+    const yR = cy + R * Math.cos(th) * ys, zF = cz + R * Math.sin(th) * zs;   // độ cao vành vỏ, mép trước vỏ
+    out.push({ b: 'head', g: part(new THREE.CylinderGeometry(0.17 * s, 0.17 * s, 0.008 * s, 12, 1, false, -0.5, 1.0), sh('rubikY', 0.618), M(x, yR + 0.002 * s, zF - 0.004 * s, 0.15, 0, 0).multiply(M(0, 0, -0.125 * s))) },   // lưỡi trai: bản lề ở mép trước, chúc 0,15 rad, nhô ~0,04s
+      { b: 'head', kind: 'glow', g: part(new THREE.BoxGeometry(0.03 * s, 0.013 * s, 0.008 * s), C('rubikR'), M(x, cy + R * Math.cos(0.4 * PI) * ys, cz - R * Math.sin(0.4 * PI) * zs - 0.004 * s, 0.39, 0, 0)) });
+    const B = V(x, K.eyeY - 0.12 * s, K.faceZ - 0.02 * s);   // khoá cài dưới cằm
+    for (const sx of [-1, 1]) {   // quai: mép vỏ ngay trước tai → xuống cạnh hàm (không cắt qua má) → khoá
+      const A = V(x + sx * 0.157 * s, yR - 0.004 * s, cz + 0.04 * s), J = V(x + sx * 0.105 * s, K.eyeY - 0.075 * s, K.head.z + 0.025 * s);
+      out.push({ b: 'head', g: rod(A, J, 0.003 * s, C('ink'), 4) }, { b: 'head', g: rod(J, B, 0.003 * s, C('ink'), 4) });
+    }
+    out.push({ b: 'head', g: part(new THREE.BoxGeometry(0.013 * s, 0.008 * s, 0.006 * s), C('ink'), M(B.x, B.y, B.z)) });
+    return out;
+  },
+  'cape-ao-phao'(K) {   // Áo phao cứu sinh (keepUniform: mặc ngoài đồng phục): thân cam 3 tầng múi phồng, 2 dải phản quang, gối cổ, quai vai, khoá + đai, còi
+    const s = K.S, cz = K.chestZ, yT = K.shY - 0.03 * s, yB = K.hipsY + 0.05 * s, h = yT - yB, sz = 0.75, out = [];
+    out.push({ b: 'chest', kind: 'shell', g: shell({ yT, yB, rT: 0.16 * s, rB: 0.165 * s, cz, th: 2 * PI, nA: 21, nY: 3, sz, col: C('rubikO') }) });
+    for (let i = 0; i < 3; i++) out.push({ b: 'chest', g: part(new THREE.TorusGeometry(0.163 * s, 0.021 * s, 4, 21), C('rubikO'), M(0, yT - h * (i + 0.5) / 3, cz, PI / 2, 0, 0, 1, sz, 1)) });
+    for (let i = 1; i < 3; i++) out.push({ b: 'chest', g: part(new THREE.TorusGeometry(0.168 * s, 0.006 * s, 3, 21), C('flowerWhite'), M(0, yT - h * i / 3, cz, PI / 2, 0, 0, 1, sz, 1)) });
+    out.push({ b: 'chest', g: part(new THREE.TorusGeometry(0.089 * s, 0.034 * s, 6, 13), C('rubikO'), M(0, K.neckY - 0.02 * s, cz - 0.01 * s, PI / 2, 0, 0, 1, 1.1, 1)) });   // gối cổ
+    for (const sx of [-1, 1]) out.push({ b: 'chest', g: part(warp(new THREE.BoxGeometry(0.034 * s, 0.012 * s, 0.2 * s, 1, 1, 4), v => { v.y -= 6.5 * v.z * v.z / s; }), C('rubikO'), M(sx * 0.085 * s, K.shY + 0.035 * s, cz)) });   // quai vai vồng qua vai, 2 đầu chạm mép áo
+    const yb = yT - h / 2, Rb = 0.19 * s, P = a => V(Rb * Math.sin(a), yb, cz + sz * Rb * Math.cos(a));   // đai ngang ôm múi giữa phía trước
+    for (let i = 0; i < 4; i++) out.push({ b: 'chest', g: rod(P(-1 + i * 0.5), P(-0.5 + i * 0.5), 0.005 * s, C('rubikB'), 3) });
+    for (const sx of [-1, 1]) out.push({ b: 'chest', g: part(new THREE.BoxGeometry(0.034 * s, 0.021 * s, 0.008 * s), C('iron'), M(sx * 0.018 * s, yb, cz + sz * Rb + 0.003 * s)) });   // 2 nửa khoá cài
+    const wA = V(0.085 * s, yT + 0.004 * s, cz + 0.1 * s), wB = V(0.092 * s, yT - 0.035 * s, cz + 0.13 * s);   // còi treo ngực trái (+x)
+    out.push({ b: 'chest', g: rod(wA, wB, 0.002 * s, C('flowerYellow'), 3) }, { b: 'chest', g: part(new THREE.CylinderGeometry(0.008 * s, 0.006 * s, 0.034 * s, 6), C('flowerYellow'), M(wB.x, wB.y - 0.017 * s, wB.z + 0.002 * s)) });
+    return out;
+  },
+  'glass-3d'(K) {   // Kính 3D Đỏ–Xanh: gọng bìa trắng 5 thanh (mắt kính lộ ra), mắt trái (+x) đỏ, mắt phải (−x) xanh lơ, 2 càng
+    const s = K.S, x = K.head.x, y = K.eyeY, z = K.faceZ + 0.016 * s, cw = C('flowerWhite'), out = [];
+    for (const dy of [-0.021 * s, 0.021 * s]) out.push({ b: 'head', g: part(new THREE.BoxGeometry(0.17 * s, 0.008 * s, 0.006 * s), cw, M(x, y + dy, z)) });
+    for (const dx of [-0.085 * s, 0, 0.085 * s]) out.push({ b: 'head', g: part(new THREE.BoxGeometry(0.008 * s, 0.05 * s, 0.006 * s), cw, M(x + dx, y, z)) });
+    for (const sx of [-1, 1]) {
+      out.push({ b: 'head', kind: 'glass', g: part(new THREE.BoxGeometry(0.075 * s, 0.034 * s, 0.002 * s), sx > 0 ? C('rubikR') : mix('glass', 'shutter', 0.382), M(x + sx * 0.0425 * s, y, z)) });
+      const a = V(x + sx * 0.087 * s, y + 0.012 * s, z - 0.003 * s), d = V(sx * 0.028 * s, 0, -0.12 * s).normalize(), c = a.clone().addScaledVector(d, 0.06 * s);   // càng chạy ra sau tai, hơi loe ra ngoài
+      out.push({ b: 'head', g: part(new THREE.BoxGeometry(0.004 * s, 0.008 * s, 0.12 * s), cw, M(c.x, c.y, c.z, 0, Math.atan2(-d.x, -d.z), 0)) });
+    }
+    return out;
+  },
+  'scarf-huy-chuong'(K) {   // Huy chương Vàng: nửa vòng ruy băng sau cổ, 2 dải chữ V (trái đỏ, phải lam, sọc trắng giữa), đĩa đồng vàng viền đậm + sao nổi
+    const s = K.S, yN = K.neckY - 0.01 * s, zc = K.chestZ - 0.01 * s, cW = C('flowerWhite'), out = [];
+    out.push({ b: 'chest', g: part(new THREE.TorusGeometry(0.1 * s, 0.006 * s, 3, 13, PI), C('rubikB'), M(0, yN, zc, -PI / 2, 0, 0)) });   // nửa vòng phía sau gáy
+    const B = V(0, K.chestY - 0.03 * s, K.chestZ + 0.12 * s);
+    for (const sx of [1, -1]) {
+      const col = C(sx > 0 ? 'rubikR' : 'rubikB'), A = V(sx * 0.07 * s, yN, K.chestZ + 0.06 * s);
+      out.push({ b: 'chest', g: rod(V(sx * 0.1 * s, yN, zc), A, 0.006 * s, col, 3) });   // nối đầu vòng cổ với đầu dải
+      const yAx = A.clone().sub(B), L = yAx.length(); yAx.normalize();   // đặt dải theo hướng nối như rod, mặt dải quay ra trước
+      const zAx = V(0, 0, 1).addScaledVector(yAx, -yAx.z).normalize(), xAx = new THREE.Vector3().crossVectors(yAx, zAx);
+      const g = triColor(part(new THREE.BoxGeometry(0.021 * s, L, 0.003 * s, 3, 1, 1), col), v => (Math.abs(v.x) < 0.0035 * s ? cW : col));   // cột giữa rộng 0,007s ≈ sọc 0,006s
+      out.push({ b: 'chest', g: g.applyMatrix4(new THREE.Matrix4().makeBasis(xAx, yAx, zAx).setPosition(A.clone().add(B).multiplyScalar(0.5))) });
+    }
+    const mc = V(0, K.chestY - 0.067 * s, K.chestZ + 0.125 * s);
+    out.push({ b: 'chest', g: part(new THREE.CylinderGeometry(0.034 * s, 0.034 * s, 0.006 * s, 21), C('brass'), M(mc.x, mc.y, mc.z, PI / 2)) },
+      { b: 'chest', g: part(new THREE.TorusGeometry(0.034 * s, 0.003 * s, 3, 21), sh('brass', 0.8), M(mc.x, mc.y, mc.z + 0.001 * s)) },
+      { b: 'chest', g: star(0.016 * s, 0.003 * s, C('flowerYellow'), M(mc.x, mc.y, mc.z + 0.0045 * s)) });
+    return out;
+  },
+  'shoe-chan-nhai'(K) {   // Chân nhái lặn: túi chân đen, lá vàng dài loe ×(1 + 0,618t), mũi vểnh, khoét chữ V, 2 gân cam, quai gót
+    const s = K.S, L = 0.26 * s;
+    const fin = notch => v => { const t = (v.z + L / 2) / L; if (notch && t > 0.999) v.z -= 0.034 * s * Math.max(0, 1 - Math.abs(v.x) / (0.05 * s)); v.x *= 1 + 0.618 * t; v.y += 0.021 * s * t * t; };   // t: 0 gót lá → 1 mũi lá
+    return pair(K, f => { const g0 = f.y - 0.089 * s, bm = M(f.x, g0 + 0.008 * s, f.z + 0.06 * s + L / 2), o = [
+      { g: part(new THREE.SphereGeometry(0.055 * s, 10, 6), C('ink'), M(f.x, g0 + 0.04 * s, f.z + 0.04 * s, 0, 0, 0, 0.9, 0.7, 1.6)) },
+      { g: part(warp(new THREE.BoxGeometry(0.1 * s, 0.008 * s, L, 4, 1, 4), fin(true)), C('rubikY'), bm) },   // đáy lá ở g0 + 0,004s
+      { g: part(new THREE.TorusGeometry(0.045 * s, 0.007 * s, 3, 9, PI), C('ink'), M(f.x, g0 + 0.05 * s, f.z - 0.02 * s, -PI / 2 + 0.5, 0, 0)) }];   // quai ôm sau gót, vểnh lên
+      for (const dx of [-0.022 * s, 0.022 * s]) o.push({ g: part(warp(new THREE.BoxGeometry(0.008 * s, 0.01 * s, 0.21 * s, 1, 1, 4).translate(dx, 0.009 * s, -0.02 * s), fin(false)), C('rubikO'), bm) });
+      return o; });
+  },
+  'bag-tui-coi'(K) {   // Túi cói Nga Sơn: túi thang dẹt bên hông phải (gắn hông), 5 dải đan + dải cói đỏ ở 0,618, miệng nẹp nâu, quai chéo từ vai trái
+    const s = K.S, h = 0.144 * s, cA = C('sand'), cB = mix('sand', 'wood', 0.382), cR = C('rubikR'), cW = C('woodD'), out = [];
+    // tâm lùi ra ngoài 0,012s/ra trước 0,025s và quay mặt túi chéo 0,85 rad (ra trước-phải) để túi áp sát hông thay vì cắm nửa vào hông; mép trước túi vẫn ở (−0,12s, hips + 0,15s, chest + 0,1s)
+    const P = new THREE.Matrix4().makeTranslation(-0.152 * s, K.hipsY + 0.07 * s, K.chestZ + 0.055 * s).multiply(new THREE.Matrix4().makeRotationY(-0.85));
+    const bagM = P.clone().multiply(new THREE.Matrix4().makeScale(1, 1, 0.34)).multiply(new THREE.Matrix4().makeRotationY(PI / 4));   // trụ 4 cạnh xoay π/4 rồi ép dẹt → hình thang
+    const bag = triColor(part(new THREE.CylinderGeometry(0.089 * s, 0.11 * s, h, 4, 5), cA), v => { const i = Math.min(4, Math.floor((v.y / h + 0.5) * 5)); return i === 3 ? cR : i % 2 ? cB : cA; });
+    out.push({ b: 'hips', g: bag.applyMatrix4(bagM) },
+      { b: 'hips', g: part(new THREE.TorusGeometry(0.089 * s, 0.007 * s, 3, 4), cW, bagM.clone().multiply(M(0, h / 2, 0, PI / 2))) });   // nẹp miệng túi (vòng 4 cạnh trùng miệng)
+    const fC = V(0.057 * s, h / 2, 0).applyMatrix4(P), bC = V(-0.057 * s, h / 2, 0).applyMatrix4(P), sh0 = strapTo(K, 1);   // 2 góc miệng túi: trước-trong, sau-ngoài
+    const front = [sh0, V(0.075 * s, K.shY - 0.01 * s, K.chestZ + 0.09 * s), V(0, K.chestY - 0.03 * s, K.chestZ + 0.125 * s), V(-0.08 * s, K.hipsY + 0.2 * s, K.chestZ + 0.11 * s), fC];
+    const back = [sh0, V(0, K.chestY - 0.04 * s, K.chestZ - 0.135 * s), V(-0.15 * s, K.hipsY + 0.17 * s, K.chestZ - 0.05 * s), bC];
+    for (const pts of [front, back]) for (let i = 0; i < pts.length - 1; i++) out.push({ b: 'chest', g: rod(pts[i], pts[i + 1], 0.006 * s, cW, 4) });
+    return out;
+  },
+  'bag-gau-bong'(K) {   // Ba lô Gấu Bông: gấu nâu ngồi ôm sau lưng, đầu nhô trên vai nhìn ra sau, 2 tay vắt qua vai làm quai, gan chân & lòng tai hồng
+    const s = K.S, zb = K.chestZ - (K.back || 0) - 0.14 * s - 0.075 * s, yb = K.chestY - 0.12 * s, hy = K.chestY + 0.06 * s, hz = zb - 0.02 * s;
+    const cW = C('wood'), cL = mix('wood', 'sand', 0.618), cI = C('ink'), cP = C('flowerPink'), out = [];
+    out.push({ b: 'chest', g: part(new THREE.SphereGeometry(0.1 * s, 12, 8), cW, M(0, yb, zb, 0, 0, 0, 1, 1.2, 0.75)) },
+      { b: 'chest', kind: 'shell', g: part(new THREE.CircleGeometry(0.055 * s, 8), cL, M(0, yb, zb + 0.076 * s, 0, 0, 0, 1, 1.2, 1)) },   // mảng bụng áp vào lưng em
+      { b: 'chest', g: part(new THREE.SphereGeometry(0.075 * s, 12, 8), cW, M(0, hy, hz)) },
+      { b: 'chest', g: part(new THREE.SphereGeometry(0.03 * s, 8, 6), cL, M(0, hy - 0.015 * s, hz - 0.065 * s, 0, 0, 0, 1, 0.85, 0.9)) },   // mõm (mặt hướng −z)
+      { b: 'chest', g: part(new THREE.SphereGeometry(0.01 * s, 6, 4), cI, M(0, hy - 0.004 * s, hz - 0.092 * s)) });
+    for (const sx of [-1, 1]) {
+      out.push({ b: 'chest', g: part(new THREE.IcosahedronGeometry(0.008 * s, 0), cI, M(sx * 0.028 * s, hy + 0.018 * s, hz - 0.066 * s)) },
+        { b: 'chest', g: part(new THREE.SphereGeometry(0.026 * s, 8, 6), cW, M(sx * 0.05 * s, hy + 0.055 * s, hz + 0.005 * s, 0, 0, 0, 1, 1, 0.6)) },
+        { b: 'chest', kind: 'shell', g: part(new THREE.CircleGeometry(0.014 * s, 8), cP, M(sx * 0.05 * s, hy + 0.057 * s, hz - 0.0116 * s, 0, PI, 0)) });
+      // tay ôm: vai gấu → qua vai em (strapTo) → trước ngực; capsule kéo dài theo đoạn (capSegments 1 để cả con ≤ 1.300 tam giác)
+      const A = V(sx * 0.065 * s, K.chestY - 0.04 * s, zb + 0.03 * s), Bp = strapTo(K, sx).add(V(0, 0.015 * s, 0.01 * s)), Cp = V(sx * 0.07 * s, K.chestY + 0.02 * s, K.chestZ + 0.1 * s);
+      for (const [p, q] of [[A, Bp], [Bp, Cp]]) {
+        const d = q.clone().sub(p), k = Math.max(1, (d.length() + 0.048 * s) / (0.168 * s));
+        out.push({ b: 'chest', g: part(new THREE.CapsuleGeometry(0.024 * s, 0.12 * s, 1, 6), cW, new THREE.Matrix4().compose(p.clone().add(q).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, k, 1))) });
+      }
+      out.push({ b: 'chest', g: part(new THREE.SphereGeometry(0.026 * s, 8, 6), cW, M(Cp.x, Cp.y, Cp.z)) });   // bàn tay gấu
+      const fy = yb - 0.095 * s, fz = zb - 0.045 * s;   // 2 chân ở đáy thân, chĩa ra sau
+      out.push({ b: 'chest', g: part(new THREE.SphereGeometry(0.034 * s, 8, 6), cW, M(sx * 0.055 * s, fy, fz)) },
+        { b: 'chest', kind: 'shell', g: part(new THREE.CircleGeometry(0.018 * s, 8), cP, M(sx * 0.055 * s, fy, fz - 0.035 * s, 0, PI, 0)) });
+    }
+    return out;
+  },
 };
+Object.assign(PACK, { 'bag-gau-bong': D3['bag-gau-bong'] });   // icon chụp từ sau lưng thấy mặt gấu (túi cói đeo trước hông: giữ góc chụp mặc định)
 export const WEAR_BUILD = { ...CAPE, ...HAT, ...GLASS, ...SHOE, ...PACK, ...SCARF, ...D2, ...D3 };
-export const GLASS_ID = { round: 'glass-round', square: 'glass-square', 'glass-lan': 'glass-lan', 'glass-sao': 'glass-sao' };   // kính lưu theo 'v' trong hồ sơ nhân vật
+export const GLASS_ID = { round: 'glass-round', square: 'glass-square', 'glass-lan': 'glass-lan', 'glass-sao': 'glass-sao', 'glass-3d': 'glass-3d' };   // kính lưu theo 'v' trong hồ sơ nhân vật
 
 // ---------- vật liệu (dùng chung) ----------
 let MAT = null;
