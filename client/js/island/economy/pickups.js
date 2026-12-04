@@ -2,12 +2,14 @@
 // lông chim, sách cũ, chìa khoá cổ…) và đôi khi một nhúm 🪙 đồng vàng. Đi qua (≤ 1,3 m) hoặc bấm ✋ để nhặt vào 🎒 cặp.
 // Mỗi món kèm 1 điều học được (mô tả trong catalog.js). Cặp đầy → nhắc bán bớt / nới cặp.
 // Rải theo ô 34 m quanh người chơi (89 m), hạt giống theo ô + ngày → mỗi ngày đổi chỗ, nhặt rồi thì hết trong ngày đó.
-// Hình: biểu tượng (sprite canvas, dùng lại theo loại) + đốm sáng cộng màu; tối đa 13 món hiện cùng lúc → nhẹ cho điện thoại.
+// Hình: model 3D toon từng món (loot-art.js, cùng phong cách + viền như mọi vật trong game, xoay chậm) + đốm sáng cộng màu;
+// tối đa 13 món hiện cùng lúc → nhẹ cho điện thoại (2 draw call/món, vật nhỏ ở xa perf.js tự ẩn).
 import * as THREE from 'three';
 import { ITEM } from './catalog.js';
 import { blocked } from '../layout.js';
 import { CFG } from '../config.js';
 import { ic } from './wallet.js';
+import { lootModel } from './loot-art.js';
 
 const CELL = 34, RAD = 89, MAXN = 13, WL = CFG.island.waterLevel;
 const BEACH = ['shell', 'shell', 'shell', 'conch', 'conch', 'pearl'], HIGH = ['crystal', 'crystal', 'amber', 'ruby', 'stone'];
@@ -20,14 +22,13 @@ export function createPickups(ctx) {
   let got, gotDay = 0; const loadGot = () => { gotDay = day(); try { const s = JSON.parse(localStorage.getItem('island.loot') || 'null'); got = s && s.d === day() ? new Set(s.k) : new Set(); } catch (e) { got = new Set(); } };
   const saveGot = () => { try { localStorage.setItem('island.loot', JSON.stringify({ d: day(), k: [...got].slice(-377) })); } catch (e) {} };
   loadGot();
-  // sprite biểu tượng theo loại (canvas 64 px, dùng lại)
-  const tex = {};
-  const texOf = icon => tex[icon] || (tex[icon] = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.font = '48px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#fff8'; g.shadowBlur = 8; g.fillText(icon, 32, 36); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })());
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff3b080'); r.addColorStop(0.38, '#ffd25a40'); r.addColorStop(1, '#ffd25a00'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const pool = Array.from({ length: MAXN }, () => {
-    const g = new THREE.Group(), icon = new THREE.Sprite(new THREE.SpriteMaterial({ depthWrite: false })), glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 }));
-    icon.scale.setScalar(0.72); glow.scale.setScalar(1.1); icon.renderOrder = 2; glow.renderOrder = 1; g.add(glow, icon); g.visible = false; scene.add(g); return { g, icon, glow, it: null, key: null };
+    const g = new THREE.Group(), icon = new THREE.Group(), glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9 }));
+    icon.scale.setScalar(1.272); glow.scale.setScalar(1.1); glow.renderOrder = 1;   // món ~0,5 m × √φ: đủ rõ từ camera 15 m
+    g.add(glow, icon); g.visible = false; scene.add(g); return { g, icon, glow, it: null, key: null };
   });
+  function setModel(s, id) { if (s.mid === id) return; s.mid = id; s.icon.clear(); s.icon.add(lootModel(id)); }
   // ô (i, j) hôm nay có món gì, ở đâu (null = không có)
   function cellLoot(i, j) {
     const d = day(), r = hash(i, j, d); if (r > 0.38) return null;
@@ -45,7 +46,7 @@ export function createPickups(ctx) {
     L.sort((a, b) => a[0] - b[0]); cur = L.slice(0, MAXN).map(e => e[1]);
     pool.forEach((s, k) => {
       const c = cur[k]; s.it = c || null; s.g.visible = !!c; if (!c) return;
-      if (s.key !== c.key) { s.key = c.key; const icon = c.id === 'gold' ? '🪙' : ITEM[c.id].icon; s.icon.material.map = texOf(icon); s.icon.material.needsUpdate = true; s.g.position.set(c.x, c.y + 0.62, c.z); }
+      if (s.key !== c.key) { s.key = c.key; setModel(s, c.id); s.g.position.set(c.x, c.y + 0.24, c.z); }
     });
   }
   function take(s) {
@@ -73,7 +74,7 @@ export function createPickups(ctx) {
     const p = pl.pos; let best = null, bd = 3.4;
     for (let k = 0; k < pool.length; k++) {
       const s = pool[k]; if (!s.it) continue;
-      s.icon.position.y = Math.sin(t * 2.4 + k) * 0.1; s.glow.material.opacity = 0.62 + Math.sin(t * 4 + k * 1.7) * 0.38; s.glow.material.rotation = t * 0.6;
+      s.icon.position.y = 0.1 + Math.sin(t * 2.4 + k) * 0.1; s.icon.rotation.y = t * 0.618 + k; s.glow.material.opacity = 0.62 + Math.sin(t * 4 + k * 1.7) * 0.38; s.glow.material.rotation = t * 0.6;
       const d = Math.hypot(s.it.x - p.x, s.it.z - p.z);
       if (d < 1.3 && Math.abs(s.it.y - p.y) < 2 && !pl.frozen) { take(s); continue; }
       if (d < bd && Math.abs(s.it.y - p.y) < 2.5) { bd = d; best = s; }
@@ -81,6 +82,6 @@ export function createPickups(ctx) {
     if (best && !pl.frozen) ctx.offer(`✋ Nhặt ${best.it.id === 'gold' ? '🪙 đồng vàng' : ITEM[best.it.id].icon + ' ' + ITEM[best.it.id].name}`, () => take(best), 6);
   }
   // kiểm thử: đặt 1 món ngay cạnh người chơi
-  const debugDrop = (id = 'shell') => { const s = pool[0], p = pl.pos; s.it = { id, x: p.x + 2, z: p.z, y: p.y, key: 'test' + Date.now() }; s.key = null; s.icon.material.map = texOf(id === 'gold' ? '🪙' : ITEM[id].icon); s.icon.material.needsUpdate = true; s.g.position.set(p.x + 2, p.y + 0.62, p.z); s.g.visible = true; scanT = 99; return s; };
+  const debugDrop = (id = 'shell') => { const s = pool[0], p = pl.pos; s.it = { id, x: p.x + 2, z: p.z, y: p.y, key: 'test' + Date.now() }; s.key = null; setModel(s, id); s.g.position.set(p.x + 2, p.y + 0.24, p.z); s.g.visible = true; scanT = 99; return s; };
   return { update, scan, debugDrop, get active() { return pool.filter(s => s.it).length; } };
 }

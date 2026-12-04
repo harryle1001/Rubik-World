@@ -56,7 +56,8 @@ export default function (ctx, { rooms, ext, quiz, fact }) {
       B.box(17.6, 19.6, 0, 1.0, 10.9, 11.9, VN.wood); B.add(new THREE.CylinderGeometry(0.75, 0.75, 1.0, 16).rotateZ(Math.PI / 2), '#a8281c', 18.6, 1.75, 11.4); for (const s of [-1, 1]) B.add(new THREE.CylinderGeometry(0.72, 0.72, 0.04, 16).rotateZ(Math.PI / 2), '#e9d2a0', 18.6 + s * 0.52, 1.75, 11.4);
       a.solid(18.6, 11.4, 2.2, 1.2, 2.5);
       // đèn lồng treo giữa các gian + chiếu ngồi
-      for (const x of [4.5, 8.5, 12.5, 16.5]) lantern(B, x, 5.4, 6.25, { r: 0.32 });
+      for (const x of [4.5, 8.5, 12.5, 16.5]) { lantern(B, x, 5.4, 6.25, { r: 0.32 }); a.halo(x, 5.2, 6.25); }
+      a.light(10.5, 2.4, 11.0, '#ffb070', 1.3, 10); a.light(10.5, 6.0, 5.0, '#ffd9a0', 0.9, 16);   // ánh nến bàn thờ · đèn lồng
       for (const x of [7.5, 10.5, 13.5]) B.box(x - 0.9, x + 0.9, 0.03, 0.05, 6.6, 8.2, '#c9b06a');
       a.npc('student-male-c', 1.64, { role: 'adult', old: true, shirt: '#c9873a', pants: '#8a5a2a' }, 5.2, 10.6, 0.6, { name: 'thầy Từ Tâm', lines: ['Chào con. <b>Hoành phi</b> là tấm bảng ngang treo cao giữa điện; <b>câu đối</b> là 2 vế đối nhau treo hai bên cột. Câu ở đây là lời nhắn cho người ham học.', 'Tiếng chuông ngân dài giúp tâm lắng lại. Con thử hít vào 4 nhịp, thở ra 6 nhịp — thấy đầu óc nhẹ hẳn.', 'Cột gỗ lim kê trên <b>chân tảng đá</b>, không chôn xuống đất nên trăm năm không mục.'] });
       a.hot(10.5, 9.4, '📜 Đọc hoành phi & câu đối', () => fact('📜 <b>Hoành phi</b> "Tri thức soi đường" (bảng ngang) và <b>câu đối</b> "Học một biết mười nên người giỏi — Chăm từng ngày nhỏ thành việc lớn". Câu đối có 2 vế <b>bằng số chữ</b>, từ ở 2 vế đối nhau về ý: học ↔ chăm, một ↔ từng, mười ↔ nhỏ…'), { r: 2.4 });
@@ -93,7 +94,7 @@ export default function (ctx, { rooms, ext, quiz, fact }) {
       const ink = (g, w, h) => { g.fillStyle = '#f3ead6'; g.fillRect(0, 0, w, h); g.fillStyle = '#3a3a3a22'; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(0, h * (0.55 + k * 0.1)); for (let x = 0; x <= w; x += 8) g.lineTo(x, h * (0.55 + k * 0.1) - Math.abs(Math.sin(x * 0.02 + k * 2)) * h * (0.3 - k * 0.05)); g.lineTo(w, h); g.lineTo(0, h); g.fill(); } g.fillStyle = '#2a2a2a'; g.fillRect(w * 0.6, h * 0.82, 26, 4); g.fillStyle = '#a8281c'; g.fillRect(w - 26, 10, 14, 18); g.strokeStyle = '#6b4a2e'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); };
       a.text(192, 320, ink, 0.9, 1.5, 9.5, 2.0, D - 0.3, Math.PI); a.text(320, 192, ink, 1.6, 0.96, 0.33, 2.0, 4.0, Math.PI / 2);
       a.kit('furn_cactus_pot', 1.0, 1.2, 0.6); B.cyl(10.0, 0, D - 0.7, 0.3, 0.32, '#3d6f9a', 8, 0.24); B.add(new THREE.DodecahedronGeometry(0.4, 0), '#4f8a3a', 10.0, 0.62, D - 0.7, 0, 0, 0, 1.3, 0.6, 1);
-      for (const x of [3.5, 9.5]) lantern(B, x, 2.9, 4.4, { col: '#f4efe2', glow: '#ffe7a0' });
+      for (const x of [3.5, 9.5]) { lantern(B, x, 2.9, 4.4, { col: '#f4efe2', glow: '#ffe7a0' }); a.halo(x, 2.7, 4.4); }
       vnRail(B, 0.5, 0.6, 4.6, 0.6, 0, { h: 0.6 }); vnRail(B, 8.4, 0.6, 12.5, 0.6, 0, { h: 0.6 });
       a.npc('student-female-e', 1.55, { role: 'adult', old: true, shirt: '#6b8a5a', pants: '#3a3344' }, 6.5, 6.0, Math.PI, { name: 'bà Lan pha trà', lines: ['Trà ngon cần <b>nước sôi để nguội chừng 85 – 90 °C</b>; nước sôi sùng sục làm lá trà non bị "chín", đắng chát.', 'Uống trà phải chậm: <b>nhìn</b> màu nước, <b>ngửi</b> hương, <b>nếm</b> vị — dùng cả 3 giác quan đó con.', '<b>Trà sen</b> Hà Nội: ủ trà khô trong bông sen qua đêm cho trà hút hương. Một cân trà cần cả nghìn bông sen!'] });
       a.hot(6.5, 2.4, '🍵 Ngồi thưởng trà · thở chậm', () => fact('🍵 Hít vào chậm <b>4 nhịp</b> … giữ <b>4 nhịp</b> … thở ra <b>6 nhịp</b>. Thở ra dài hơn hít vào giúp tim đập chậm lại, người bình tĩnh — thử trước giờ kiểm tra nhé!', 8000), { r: 2.2 });

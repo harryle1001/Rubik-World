@@ -245,6 +245,7 @@ export function buildZoneEast({ ctx, RS, env, B, DG, trees, lamp, measure, rnd, 
   const li = rect('library');
   if (li) measure(b, 'library', () => {
     const [dx, dz] = at(5800, 670), fz = li.z1 - 8;    // mặt tiền
+    (ctx.townBigDoors = ctx.townBigDoors || []).push({ kind: 'library', x: dx, z: fz + 0.3, ry: 0 });   // cửa nội thất Thư viện (phiên noi-that)
     lawn(li.x0 + 0.5, li.z0 + 0.5, li.x1 - 0.5, li.z1 - 0.3); pave(dx - 7, fz, dx + 7, li.z1 + 0.5, K.pave);
     for (let z = fz + 1; z < li.z1; z += 1.2) d.box(13.6, 0.012, 0.05, dx, Y + 0.03, z, '#d4c6ad');
     b.group(dx, Y, fz - 8, 0, () => {
@@ -549,6 +550,7 @@ export function buildZoneEast({ ctx, RS, env, B, DG, trees, lamp, measure, rnd, 
   if (gy) measure(e, 'gym', () => {
     pave(gy.x0 + 0.3, gy.z0 + 0.3, gy.x1 - 0.3, gy.z1 - 0.3, '#e3dccd');
     const cx = gy.cx, cz = gy.cz + 0.6, w = 18, dd = 11;
+    (ctx.townBigDoors = ctx.townBigDoors || []).push({ kind: 'gym', x: cx, z: cz - dd / 2 - 0.3, ry: Math.PI });   // cửa nội thất Nhà thi đấu (phiên noi-that)
     e.group(cx, Y, cz, PI, () => {   // mặt tiền quay ra phố phía bắc
       // NHÀ THỂ CHẤT: tường học viện cao 3,4·φ ≈ 5,5 m, cửa sổ vòm cao (cao : rộng = φ²) cách φ³ m; mái vòm cuốn lợp ngói (vồng = nửa nhịp / φ),
       // gân mái đỏ sẫm cách φ³ m, đầu hồi bán nguyệt có ô tròn; trán cửa chính mang biểu tượng 2 vòng treo đồng thau.
