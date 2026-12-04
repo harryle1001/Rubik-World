@@ -23,6 +23,7 @@ export function createPockets(ctx) {
     const vb = new THREE.Mesh(new THREE.BoxGeometry(def.void[0], def.void[1], def.void[2]), new THREE.MeshBasicMaterial({ color: '#3a3140', side: THREE.BackSide, fog: false }));
     vb.position.set(def.void[3] || 0, def.void[1] / 2 - 0.4, def.void[4] || 0); vb.name = 'pocket-void'; vb.userData.noCamOcc = true; vb.userData.noCollide = true; g.add(vb);
     yield;
+    if (def.rotSun !== undefined) K.rotSun = def.rotSun;
     const ready = K.finish({ wallCollide: def.wallCollide });
     return { g, K, ready, far: 0 };
   }
@@ -60,7 +61,7 @@ export function createPockets(ctx) {
       const s = st.get(cur.id), o = s.g.position, lx = p.x - o.x, lz = p.z - o.z;
       if (Math.abs(lx) > 80 || Math.abs(lz) > 80) { s.g.visible = false; cur = null; if (ctx.indoor && ctx.indoor.pocket) ctx.indoor = null; return; }   // bị dịch chuyển đi nơi khác
       for (const [ex, ez, er, i] of cur.exits) if (Math.hypot(lx - ex, lz - ez) < er) { back = outOf(cur.doors[i || 0]); exit(); return; }
-      tickCut(ctx); offerSpots(ctx, s.K.spots);
+      tickCut(ctx); offerSpots(ctx, s.K.spots); s.K.tick && s.K.tick(); cur.tick && cur.tick(s, p.y - o.y);
       return;
     }
     for (const def of defs) {
