@@ -27,10 +27,12 @@ Draw call gần như không đổi; tam giác +3…12 % (tầm nhìn xa hơn). T
 (Ngân sách 150 call điện thoại đã bị vượt từ trước phiên này ở mọi điểm — không phải do nâng cấp.)
 
 ## Kiểm thử
-KIEM_THU_PLACEHOLDER
+- **collide-test --sweep** (máy tính, 39 điểm, 588 lần lao, 86/86 cửa): xuyên 2 — nhà chứa máy bay (127,140) có từ trước, aqua-out Resort (cánh kiến trúc) — không vật nào của phiên này; lấn 5 (town-si-deco0, lighthouse-shell) có sẵn. Lau sậy/súng/chuồn chuồn/tre/cỏ không vào lưới va chạm (tên khớp SKIP_NAME).
+- **walk-bot --tag=3h**: 21/36 khu đi bộ từ cổng + 13 khu qua phà; còn 2 khu mất lối (Rừng Thiên Định, Lồng bè nuôi cá) — **trùng với `docs/shots/unify/walk-bot-after.json`** (có sẵn, không mới). Ảnh: `docs/shots/the-gioi/walk/walk-map3h.png`.
+- **full-playtest --size=desk**: chạy lần lượt bản gốc (origin, cổng 3018) và bản này: **cùng một danh sách ca đỏ** (intro, avatar/walk bị stBars che, mg, bike, balloon, plane, broom, academy, house, class, forest, destiny, lighthouse, village, slopes, bike-slope, swim, emotes, ferry, time) → không ca đỏ mới. Các ca kẹt dốc/bơi đổi chỗ giữa 2 lần chạy (máy đang chạy 3–4 phiên song song, Playwright chậm).
 
 ## Còn dở
 - Đốm nắng lung linh dưới tán (cần can thiệp bóng đổ), lớp lá vẽ tay InstancedMesh phủ ngoài tán.
 - Suối Safari (dải xanh phẳng, bờ khối hồng) thuộc `zone-extra.js` — chưa thay bằng bờ cuội/lau sậy.
-- `academy/far.js` còn giả định mặt cắt xa 296 m (đã báo phiên E).
+- ~~`academy/far.js` giả định mặt cắt xa 296 m~~ — đã sửa ở 39eeea9 (377/322 m).
 - Nới `ISLAND_R`/`RING`: không làm (ảnh hưởng đường, khu, va chạm, bản đồ).
