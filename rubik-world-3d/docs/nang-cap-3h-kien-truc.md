@@ -62,3 +62,4 @@ Full-playtest đợt 2 (desk, :3021): 12 đạt / 21 lỗi. Ca `walk` kẹt ở 
 - **0 draw call mới**, 0 PointLight; thêm ~40 hộp nhỏ (~0,5k tam giác).
 - Ảnh: `docs/shots/kien-truc/truong-den-21h-truoc.jpg` / `-sau.jpg`, `truong-den-gan-21h-sau.jpg`, `truong-den-gan-8h-sau.jpg` (ban ngày không đổi).
 - Cổng (sample/gate.js, phiên A) vẫn tối hơn hai cánh; nếu muốn đồng bộ thì đổi vật liệu cổng sang `archMat({ ground: Y, wash: true })` và gọi `addWashLight` ở chân 4 trụ cổng (còn 2 chỗ trống trong 36).
+- Kiểm thử (cổng riêng 3022, 1 Chrome mỗi lúc): collide `--sweep` 49 phút: cửa 86/86, 1 ca xuyên (aqua resort −209, −53, đã có từ trước). Full-playtest 20/36 đạt (lần trước 12/33); ca walk nay đạt. Lần chạy dài có lỗi "getProgramInfoLog null" (mất ngữ cảnh WebGL lúc máy bận); chạy lại `mg,balloon` và `balloon,time` trên bản mới: 0 lỗi, đều đạt, giống bản gốc (cổng 3023).
