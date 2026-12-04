@@ -25,7 +25,7 @@
 Đã đọc `Rubik-World-3h/gemini/` (hieu-game, chi-dao-nghe-thuat, baseline, soat 13h45, so-sanh) và làm các mục giao cho E. Nhánh `antigravity/nghe-thuat` chỉ có luật làm chung — không có tài liệu/ảnh mới cần gộp; ảnh concept vật phẩm/bảng màu chép vào `docs/gemini/dong-bo/`.
 
 ## 5. Gộp 5 phiên & sửa lỗi gộp
-- B và A dừng giữa chừng trước khi push → E gộp phần đã commit; sau đó hai phiên được chạy tiếp và tự đẩy bản cuối. C đợt 2, D đủ.
+- B và A dừng giữa chừng trước khi push → E gộp phần đã commit; B, C (đợt 3: mặt tiền trường ban đêm) tự đẩy bản cuối; bản cuối của A (sân đón, bảng tin, làn xe đạp — 364668b) chỉ commit không push → E cherry-pick (dd7c6a8). D đủ.
 - Lỗi gộp đã sửa: `ocean.js` dòng màn mở đầu bị chú thích nuốt mã (game không tải); file thử tạm bị bản tự lưu đẩy nhầm (đã gỡ).
 - **Mượt, không lỗi:**
   - "walk kẹt ở điểm xuất phát", chuỗi ca đỏ sau "train": KHÔNG phải lỗi game — SwiftShader chỉ ~0,4 khung/s ở cổng trường. Thêm `GPU=1` cho `full-playtest`, `collide-test`, `collide-sweep` (card thật, ~50 khung/s) → walk/train/bike/balloon/plane… đạt.
@@ -37,6 +37,9 @@
 - `full-playtest --size=desk`: **34/36** lượt tổng; 2 ca đỏ (village, ferry: "rơi nước" dồn từ ca trước) **đạt khi chạy lại riêng**.
 - `collide-test --sweep` (39 điểm, 612 lần lao, 86/86 cửa, 0 kẹt cửa): còn 1 ca chổi bay ở gờ mái resort Aqua (-209,-53) — bay đúng cao độ gờ nên bước lên mái, có từ trước; Rừng Thiên Định sau sửa 0 xuyên; thông (11,-252) dò lại 0 xuyên.
 - Lần vẽ điện thoại (Android giả lập 390×844, TB 60 khung × 4 hướng): cổng 134 → 113, sân 139 → 126, quảng trường 93 → 105 (≤ 150); tam giác cổng 337k → 306k (điện thoại ẩn viền toon từ 21 m).
+
+- Bản gộp cuối (sau A + C đợt 3): `full-playtest` 34/36, 2 ca (destiny, ferry) đạt khi chạy lại riêng; màn mở đầu ĐẠT, không lỗi console.
+- Ảnh tổng: `docs/shots/dong-bo/tong-hop.jpg` (thiền dưới cây bồ đề → nhìn bùng binh + trường; sân đón; cổng nhìn ra bùng binh; phố; phòng khách nhà gỗ), chi tiết trong `docs/shots/dong-bo/tong/`.
 
 ## 7. Kết quả 5 phiên
 | Phiên | Báo cáo | Chính |
