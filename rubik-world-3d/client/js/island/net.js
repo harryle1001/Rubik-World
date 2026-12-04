@@ -57,7 +57,7 @@ export function createNet(ctx) {
   async function dress(o) { if (!o.hero) return; o.worn = await dressHero(o.hero, o.look, o.worn || []); }   // mũ/áo choàng người kia mua ở Phố Phép Thuật
   // bạn đang chơi mini game: bảng tên thêm dòng "🎮 tên game" để người qua đường thấy (mg/meta.js gửi 'mg')
   function setMg(o, st) { o.mg = st || null; const t = nameTag(st ? `${o.name} · 🎮 ${st.t}` : o.name); t.scale.x = st ? 3.2 : 2; o.h.root.remove(o.tag); o.tag.material.map.dispose(); o.tag.material.dispose(); o.tag = t; o.h.root.add(t); }
-  function remove(id) { const o = others.get(id); if (!o) return; ctx.scene.remove(o.h.root); others.delete(id); setStatus();
+  function remove(id) { const o = others.get(id); if (!o) return; ctx.scene.remove(o.h.root); others.delete(id); setStatus(); for (const w of o.worn || []) { w.removeFromParent(); w.traverse(m => { if (m.isMesh && !m.userData.outline) m.geometry.dispose(); }); }   // đồ mặc dựng bằng code: giải phóng lưới
     o.tag.material.map.dispose(); o.tag.material.dispose(); o.h.body.traverse(m => { if (m.isMesh) m.geometry.dispose(); }); if (o.hero) o.hero.anim.mixer?.stopAllAction?.(); }
 
   // nạp thư viện client của socket.io (server tự phục vụ ở /socket.io/socket.io.js)
