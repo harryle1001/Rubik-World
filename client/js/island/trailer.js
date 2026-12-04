@@ -138,10 +138,11 @@ export function initTrailer(ctx) {
   };
   const playLoop = (name, fade = 0) => {
     const h = P.hero; if (!h || !h.anim) return null;
-    const k = h.set[name] || (name === 'floor' && h.set.sit) || h.set.idle;
+    const k = (name === 'floor' && h.anim.actions['Sit_Floor_Idle']) ? 'Sit_Floor_Idle'
+      : (h.set[name] && h.anim.actions[h.set[name]] ? h.set[name] : (name === 'floor' && h.anim.actions[h.set.sit] ? h.set.sit : h.set.idle));
     const act = h.anim.actions[k];
     if (!act) return null;
-    if (T._anim !== k || T._hero !== h) {
+    if (T._anim !== k || T._hero !== h || (fade === 0 && h.anim.current !== act)) {
       const prev = T._hero === h && T._anim ? h.anim.actions[T._anim] : null;
       T._anim = k; T._hero = h;
       if (prev && prev !== act && fade > 0.01) {
@@ -160,19 +161,19 @@ export function initTrailer(ctx) {
 
   const ensureBodhiCurves = (BX, BY, BZ) => {
     if (_bodhiCurves) return _bodhiCurves;
-    // Đường bay mượt từ ngắm thiền dưới gốc bồ đề → giữ nhân vật sau khi đứng 450 ms → lia chậm (<22°/s) sang Rubik + Trường
+    // Bản 16:9: nhân vật ở đường 0,618 ngang, cao ~38% khung (cách ~4,8 m, FOV 48°), gốc + tán bồ đề trọn bên trái 0,382
     const pMed = V
       ? mkCurve([[BX + 3.0, BY + 2.1, BZ + 7.0], [BX + 2.5, BY + 2.3, BZ + 6.6], [BX + 2.0, BY + 2.5, BZ + 6.2]])
-      : mkCurve([[BX + 3.1, BY + 2.0, BZ + 6.4], [BX + 2.3, BY + 2.2, BZ + 6.1], [BX + 1.5, BY + 2.35, BZ + 5.8]]);
+      : mkCurve([[BX + 1.85, BY + 1.50, BZ + 4.55], [BX + 1.35, BY + 1.68, BZ + 4.45], [BX + 0.85, BY + 1.85, BZ + 4.35]]);
     const lMed = V
       ? mkCurve([[BODHI.x + 1.5, BY + 2.55, BODHI.z], [BODHI.x + 1.65, BY + 2.65, BODHI.z], [BODHI.x + 1.8, BY + 2.75, BODHI.z]])
-      : mkCurve([[BODHI.x + 1.35, BY + 2.25, BODHI.z], [BODHI.x + 1.6, BY + 2.4, BODHI.z], [BODHI.x + 1.85, BY + 2.55, BODHI.z]]);
+      : mkCurve([[BODHI.x + 1.75, BY + 1.55, BODHI.z + 0.15], [BODHI.x + 1.85, BY + 1.70, BODHI.z + 0.15], [BODHI.x + 1.95, BY + 1.85, BODHI.z + 0.15]]);
     const pPan = V
       ? mkCurve([[BX + 2.0, BY + 2.5, BZ + 6.2], [BX - 1.2, BY + 2.9, BZ + 6.0], [BX - 4.2, BY + 3.25, BZ + 5.6]])
-      : mkCurve([[BX + 1.5, BY + 2.35, BZ + 5.8], [BX - 1.8, BY + 2.85, BZ + 5.6], [BX - 5.0, BY + 3.25, BZ + 5.2]]);
+      : mkCurve([[BX + 0.85, BY + 1.85, BZ + 4.35], [BX - 1.8, BY + 2.55, BZ + 5.1], [BX - 4.6, BY + 3.15, BZ + 5.2]]);
     const lPan = V
       ? mkCurve([[BODHI.x + 1.8, BY + 2.75, BODHI.z], [BX + 6.0, BY + 3.1, BZ], [PLAZA_C[0] - 4, BY + 3.5, BZ]])
-      : mkCurve([[BODHI.x + 1.85, BY + 2.55, BODHI.z], [BX + 8.0, BY + 3.1, BZ], [PLAZA_C[0] - 2, BY + 3.55, BZ]]);
+      : mkCurve([[BODHI.x + 1.95, BY + 1.85, BODHI.z + 0.15], [BX + 7.5, BY + 2.7, BZ], [PLAZA_C[0] - 2, BY + 3.45, BZ]]);
     _bodhiCurves = { pMed, lMed, pPan, lPan };
     return _bodhiCurves;
   };
@@ -321,8 +322,8 @@ export function initTrailer(ctx) {
         cardY = lerp(16, 0, smootherstep((t - 0.262) / 0.618));
         cardSub = 'Thế giới học mà chơi';
       } else if (id === 'bodhi') {
-        if (t < 3.4) { capOp = fadeWin(t, capIn, 3.3, 0.262, 0.262); capText = 'Hít thở bình yên dưới gốc bồ đề…'; }
-        else { capOp = fadeWin(t, 3.55, capOut, 0.262, 0.262); capText = 'Sẵn sàng cho ngày mới!'; }
+        if (t < 3.65) { capOp = fadeWin(t, capIn, 3.55, 0.262, 0.262); capText = 'Hít thở bình yên dưới gốc bồ đề…'; }
+        else { capOp = fadeWin(t, 3.85, capOut, 0.262, 0.262); capText = 'Sẵn sàng cho ngày mới!'; }
       } else if (id === 'plaza') {
         capOp = fadeWin(t, capIn, capOut, 0.262, 0.262); capText = 'Quảng trường Rubik · Trường Rubik rộng mở';
       } else if (id === 'temple') {
@@ -365,24 +366,25 @@ export function initTrailer(ctx) {
       } else if (id === 'bodhi') {
         const h = P.hero, cv = ensureBodhiCurves(BX, BY, BZ);
         if (P.animState) P.animState.oneShot = null;
-        // 0..2.35s ngồi thiền · 2.35..3.55s crossFadeTo(Idle, 0.85s) + nâng hông smootherstep · 3.55..4.00s giữ khung đứng +450ms · 4.00..5.27s lia êm ra Rubik
-        if (t < 2.35) {
+        // 0..2.75s ngồi thiền yên (≥2,5 s) · 2.75..3.80s crossFadeTo(Idle, 0.85s) + nâng hông smootherstep · 3.80..4.25s giữ khung đứng +450ms · 4.25..dur lia êm ra Rubik
+        const fovB = V ? 60 : 48;
+        if (t < 2.75) {
           playLoop('floor', 0); setEyes(1);
           P.root.position.set(BX, BY, BZ);
-          const ku = smootherstep(t / 2.35);
-          setCam(cv.pMed.getPoint(ku * 0.72), cv.lMed.getPoint(ku * 0.72), V ? 60 : 52);
-        } else if (t < 4.00) {
-          const rise = smootherstep((t - 2.35) / 1.20);
-          setEyes(1 - clamp((t - 2.30) / 0.45));
+          const ku = smootherstep(t / 2.75);
+          setCam(cv.pMed.getPoint(ku * 0.72), cv.lMed.getPoint(ku * 0.72), fovB);
+        } else if (t < 4.25) {
+          const rise = smootherstep((t - 2.75) / 1.05);
+          setEyes(1 - clamp((t - 2.65) / 0.45));
           playLoop('idle', 0.85);
-          P.root.position.set(BX + rise * 0.45, lerp(BY, yG, rise), BZ);
-          const ku = 0.72 + 0.28 * smootherstep((t - 2.35) / 1.65);
-          setCam(cv.pMed.getPoint(ku), cv.lMed.getPoint(ku), V ? 60 : 52);
+          P.root.position.set(BX + rise * 0.42, lerp(BY, yG, rise), BZ);
+          const ku = 0.72 + 0.28 * smootherstep((t - 2.75) / 1.50);
+          setCam(cv.pMed.getPoint(ku), cv.lMed.getPoint(ku), fovB);
         } else {
           setEyes(0); playLoop('idle', 0.85);
-          P.root.position.set(BX + 0.45, yG, BZ);
-          const kp = smootherstep((t - 4.00) / Math.max(0.01, dur - 4.00));
-          setCam(cv.pPan.getPoint(kp), cv.lPan.getPoint(kp), V ? 60 : 52);
+          P.root.position.set(BX + 0.42, yG, BZ);
+          const kp = smootherstep((t - 4.25) / Math.max(0.01, dur - 4.25));
+          setCam(cv.pPan.getPoint(kp), cv.lPan.getPoint(kp), fovB);
         }
         if (h && h.anim && dt > 0) h.anim.update(dt);
       } else if (id === 'plaza') {
@@ -430,16 +432,17 @@ export function initTrailer(ctx) {
         const fwdX = Math.sin(rYaw), fwdZ = Math.cos(rYaw);
         const rightX = -fwdZ, rightZ = fwdX;
         const ang = lerp(0.52, 0.64, u);
-        const dist = V ? 4.75 : 4.25;
+        // Bản 9:16 lùi xa 6,0 m + tâm nhìn lùi nhẹ để trọn cả áo choàng + bánh sau + giỏ xe (~0,618 chiều ngang, lề ≥68 px hai bên)
+        const dist = V ? 6.05 : 4.25;
         const wantP = new THREE.Vector3(
           P.pos.x + fwdX * (dist * Math.cos(ang)) + rightX * (dist * Math.sin(ang)),
-          P.pos.y + lerp(1.48, 1.56, u),
+          P.pos.y + lerp(V ? 1.56 : 1.48, V ? 1.64 : 1.56, u),
           P.pos.z + fwdZ * (dist * Math.cos(ang)) + rightZ * (dist * Math.sin(ang))
         );
         const wantL = new THREE.Vector3(
-          P.pos.x + fwdX * 0.28 - rightX * (V ? 0.0 : 0.18),
-          P.pos.y + 1.02,
-          P.pos.z + fwdZ * 0.28 - rightZ * (V ? 0.0 : 0.18)
+          P.pos.x + fwdX * (V ? -0.08 : 0.28) - rightX * (V ? 0.0 : 0.18),
+          P.pos.y + (V ? 1.05 : 1.02),
+          P.pos.z + fwdZ * (V ? -0.08 : 0.28) - rightZ * (V ? 0.0 : 0.18)
         );
         if (!_bikeCamPos || dt === 0) { _bikeCamPos = wantP.clone(); _bikeCamLook = wantL.clone(); }
         else { const sm = 1 - Math.exp(-dt * 12); _bikeCamPos.lerp(wantP, sm); _bikeCamLook.lerp(wantL, sm); }
