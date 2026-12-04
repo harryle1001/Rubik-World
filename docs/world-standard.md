@@ -84,3 +84,7 @@ Nhân vật cao ~1,6 m → cửa 2,1 m, tầng 3,4 m luôn đọc đúng tỷ l�
 ## 5. Ngân sách (điện thoại)
 - Toàn khung hình: **draw call ≤ 150, tam giác ≤ 300 k** (`node tools/perf-gpu.mjs`). Mỗi khu ≤ 55 draw call, ≤ 89 k tam giác.
 - Biển chỉ đường, cột mốc, bó vỉa: InstancedMesh/gộp — cả đảo ≤ 3 draw call cho hệ dẫn đường.
+
+## 6. Kính cửa sổ chung ngày → đêm (`standard.js`: `glassMat()`, `glassMatV()`, `GLASS`)
+- Ngày: `PAL.glass` #8fb9cc, không phát sáng. Đêm (`sky.state.night` = 1): ngả #ffd98a, phát sáng 1/φ (đèn trong nhà) — cập nhật mỗi khung ở `perf.js` (1 vật liệu, 0 draw call thêm).
+- Mesh kính riêng: `glassMat()`; khối gộp tô màu đỉnh: tô `PAL.glass` rồi dùng `glassMatV()`. Mọi nhà ở, trường, tiệm dùng chung → cả đảo sáng đèn đồng bộ lúc tối.
