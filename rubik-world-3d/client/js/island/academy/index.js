@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { ACADEMY } from '../layout.js';
 import { Batch } from './geo.js';
 import { matV, mat } from '../sample/palette.js';
-import { BASE_Y as BASE, C, F, S, R_BOUND, heightAt as acadH, toWorld, toLocal, quayY, RUNWAY, QUAY, DOCK, ISLE, isleDist } from './plan.js';
+import { BASE_Y as BASE, C, F, S, R_BOUND, heightAt as acadH, toWorld, toLocal, quayY, RUNWAY, QUAY, DOCK, ISLE, isleDist, CASTLE as CASTLE_BOX } from './plan.js';
 import { buildIslandSteps, plantIsland } from './island.js';
 import { createFar } from './far.js';
 import { createFerry } from './ferry.js';
@@ -196,7 +196,22 @@ export function createAcademy(ctx) {
     if (isle && !doorG) doorG = buildDoors(); if (doorG) doorG.visible = !!isle;
   }
 
+  // CHE KHUẤT TRONG SÂN: camera ở trong khung lâu đài, dưới đỉnh dãy nhà 21 m → tường che hết các khu phía sau tường
+  // (Phố Phép Thuật giữa cánh đông–tường thành, phố Sân Bắc, rừng tây, làng phù thuỷ) → không vẽ (−~300k tam giác, đo tools/walk-jank.mjs).
+  // Ghi đè thuộc tính visible bằng getter: module vẫn tự đặt visible như cũ, chỉ bị "và" thêm điều kiện ngoài sân.
+  const OCC = { 'academy-alley': 0, 'academy-forest': 0, 'academy-village': 0, 'academy-pho2': -72, 'academy-pho-life': -72 };   // số = u nhỏ nhất của camera để che (gần cổng sau u −106 thì thấy phố Sân Bắc qua cổng → giữ)
+  const occ = { in: false, u: 0, scanT: 0 };
+  function occlude(dt) {
+    const cp = ctx.camera.position, [u, v] = toLocal(cp.x, cp.z), B = CASTLE_BOX;
+    occ.in = u > B.u0 + 2 && u < B.u1 - 2 && Math.abs(v) < B.hv - 2 && cp.y < BASE + 21 + 2.6; occ.u = u;
+    if ((occ.scanT -= dt) > 0) return; occ.scanT = 1.618;
+    for (const g of scene.children) if (g.name in OCC && !g.userData.occ) {
+      let own = g.visible; const umin = OCC[g.name]; g.userData.occ = 1;
+      Object.defineProperty(g, 'visible', { configurable: true, get: () => own && !(occ.in && (!umin || occ.u > umin)), set: x => { own = x; } });
+    }
+  }
   function update(dt) {
+    occlude(dt);
     ferry.update(dt);
     stream(); far.update();
     if (isle) { const t = performance.now() / 1000; isle.castle.update(dt, t, player.pos); isle.atmos.update(dt, t); for (const x of extras) x.update(dt, t); ext.update(dt, t); broom.update(dt, t); for (const x of v3) x.update(dt, t); }
