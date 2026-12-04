@@ -48,7 +48,7 @@ const MOUNT = {
 export async function dressHero(hero, eq, old = []) {
   for (const o of old) o.removeFromParent();
   if (!hero || !eq) return [];
-  const root = hero.model.parent || hero.model, ids = ['cape', 'hat', 'shoes', 'pack', 'glasses', 'scarf'].map(k => eq[k]).filter(Boolean);
+  const root = hero.model.parent || hero.model, ids = ['cape', 'hat', 'shoes', 'pack', 'glasses', 'scarf', 'acc', 'hand'].map(k => eq[k]).filter(Boolean);
   return mountWear(hero, root, ids).objs;
 }
 
@@ -61,10 +61,10 @@ export function createWear(ctx) {
   const art = { w: null, key: '', hero: null, t: 0 };
   function artIds() {
     const P = ctx.account && ctx.account.profile, wx = (P && P.wx) || {}, L = loadAvatar(ctx);
-    return [st.eq.cape, st.eq.hat, wx.shoes, wx.pack, L && GLASS_ID[L.glasses], L && typeof L.scarf === 'string' && L.scarf].filter(Boolean);   // khăn rằn: dựng ở wear-art; khăn sọc: vrm-outfit
+    return [st.eq.cape, st.eq.hat, wx.shoes, wx.pack, wx.acc, wx.hand, L && GLASS_ID[L.glasses], L && typeof L.scarf === 'string' && L.scarf].filter(Boolean);   // khăn rằn: dựng ở wear-art; khăn sọc: vrm-outfit
   }
   // bộ đồ gửi cho người chơi khác (net.js sendLook): id từng món
-  function lookIds() { const P = ctx.account && ctx.account.profile, wx = (P && P.wx) || {}, L = loadAvatar(ctx); return { cape: st.eq.cape || null, hat: st.eq.hat || null, shoes: wx.shoes || null, pack: wx.pack || null, glasses: (L && GLASS_ID[L.glasses]) || null, scarf: L && L.scarf ? (typeof L.scarf === 'string' ? L.scarf : 'scarf-fibo') : null }; }
+  function lookIds() { const P = ctx.account && ctx.account.profile, wx = (P && P.wx) || {}, L = loadAvatar(ctx); return { cape: st.eq.cape || null, hat: st.eq.hat || null, shoes: wx.shoes || null, pack: wx.pack || null, acc: wx.acc || null, hand: wx.hand || null, glasses: (L && GLASS_ID[L.glasses]) || null, scarf: L && L.scarf ? (typeof L.scarf === 'string' ? L.scarf : 'scarf-fibo') : null }; }
   function refreshArt() {
     const hero = ctx.player.hero; if (!hero || !hero.isVrm) return;
     // áo choàng mua THAY áo đồng phục nhà (không khoác chồng): dựng lại nhân vật không áo đồng phục → giữ váy/áo VRoid gốc bên trong

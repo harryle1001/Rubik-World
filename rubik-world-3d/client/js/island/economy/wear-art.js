@@ -52,7 +52,7 @@ const onShell = (o, u, t, out = 0.006) => { const th = o.th || 1.4 * PI, a = PI 
 
 // ---------- khung người mặc định (VRM Đảo Rubik, cao 1,58 m — đo bằng tools/wear-probe.mjs) ----------
 export const K0 = { S: 1, head: V(0, 1.331, 0), top: 1.643, eyeY: 1.43, ex: 0.032, faceZ: 0.1, neckY: 1.26, chestY: 1.15, chestZ: 0.016, hipsY: 0.868, kneeY: 0.48, shX: 0.103, shY: 1.219,
-  footL: V(0.1, 0.089, -0.03), footR: V(-0.1, 0.089, -0.03) };
+  footL: V(0.1, 0.089, -0.03), footR: V(-0.1, 0.089, -0.03), handL: V(0.131, 0.858, -0.02), handR: V(-0.131, 0.858, -0.02) };
 
 // ---------- ÁO CHOÀNG (gắn ngực; sw = vạt lượn theo tốc độ) ----------
 function capeBase(K, o) { const s = K.S; return { yT: K.neckY - 0.01 * s, cz: K.chestZ - 0.02 * s, rT: 0.1 * s, rSh: 0.215 * s, ySh: K.shY - 0.03 * s, sz: 0.96, ...o }; }
@@ -407,6 +407,7 @@ export function bonesOf(hero) {
   let fl = raw('leftFoot'), fr = raw('rightFoot');
   if (!H) hero.model.traverse(o => { if (!o.isBone) return; const n = o.name.toLowerCase(); if (/foot/.test(n) && !/toe/.test(n)) { if (/l(eft)?$/.test(n) && !fl) fl = o; else if (/r(ight)?$/.test(n) && !fr) fr = o; } });
   return { head: raw('head') || by('head') || by('Head'), chest: raw('upperChest') || raw('chest') || by('chest') || by('Chest') || by('spine'), hips: raw('hips') || by('hips'), footL: fl, footR: fr,
+    handL: raw('leftHand') || by('handslotl') || by('handl'), handR: raw('rightHand') || by('handslotr') || by('handr'),   // phụ kiện đeo tay / đồ cầm tay (đợt 3)
     neck: raw('neck'), lowerLegL: raw('leftLowerLeg') || by('lowerlegl'), upperArmL: raw('leftUpperArm') || by('upperarml') };   // by(): tên xương nhân vật học sinh (people-model, người chơi khác qua mạng)
 }
 export function measure(hero, root) {
@@ -420,6 +421,7 @@ export function measure(hero, root) {
   return { S, head, top, eyeY: e ? head.y + (e.y - e.hy) : head.y + (top - head.y) * 0.32, ex: e ? e.ex : 0.032 * S, faceZ: e ? head.z + Math.abs(e.z - e.hz0) : head.z + (top - head.y) * 0.32,
     neckY: neck ? neck.y : (head.y + chest.y) / 2 + 0.03 * S, chestY: chest.y, chestZ: chest.z, hipsY: hips.y, kneeY: knee ? knee.y : hips.y * 0.55, shX: arm ? Math.abs(arm.x) : 0.103 * S, shY: arm ? arm.y : K0.shY * S,
     footL: P(B.footL) || V(0.1 * S, 0.089 * S, -0.03 * S), footR: P(B.footR) || V(-0.1 * S, 0.089 * S, -0.03 * S), bones: B,
+    handL: P(B.handL) || V(0.131 * S, 0.858 * S, -0.02 * S), handR: P(B.handR) || V(-0.131 * S, 0.858 * S, -0.02 * S),
     back: hero.vrm ? 0 : 0.11 * S };   // nhân vật học sinh (người chơi khác) đã đeo sẵn ba lô xanh → ba lô mua đeo lùi ra ngoài
 }
 
