@@ -12,6 +12,7 @@ import { gradientMap } from '../style.js';
 import { WIND, SEASON_GLSL, fbm } from '../terrain.js';
 import { LAND, WORLD, rectDist, roadDist, houseAt, lagoonDist, flatDist, TEMPLE_C, ROAD_W, PHI, RING, zoneAngle } from '../layout.js';
 import { PLAZA } from '../sample/plaza.js';
+import { nearFore } from '../layout.js';
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const CELL = 128, COLS = 4, ROWS = 2;
@@ -71,7 +72,7 @@ function bakeMaps(terrain) {
     const sl = terrain.slopeAt(x, z); const town = flatDist(x, z) < 3 && lagoonDist(x, z) > 4;   // thị trấn phẳng (cao 1,05–1,2 m) là bãi cỏ, không phải cát
     soft[j * MW + i] = (town ? 1 : smooth(W0 + 1.3, W0 + 1.9, h)) * (1 - smooth(0.8, 1.05, sl));
     if (LAND.some(q => rectDist(q, x, z) < 2) || roadDist(x, z) < ROAD_W / 2 + 0.6 || houseAt(x, z, 0.6) || lagoonDist(x, z) < 1) continue;
-    if (Math.hypot(x - TEMPLE_C[0], z - TEMPLE_C[1]) < 9 || Math.hypot(x - PLAZA.x, z - PLAZA.z) < PLAZA.R + 0.8) continue;
+    if (Math.hypot(x - TEMPLE_C[0], z - TEMPLE_C[1]) < 9 || Math.hypot(x - PLAZA.x, z - PLAZA.z) < PLAZA.R + 0.8 || nearFore(x, z, 0.8)) continue;
     ok[j * MW + i] = 255;
   }
   for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) {
