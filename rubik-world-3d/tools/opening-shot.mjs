@@ -23,15 +23,15 @@ await page.evaluate(() => setInterval(() => { if (document.body.classList.contai
 const ok = await page.waitForFunction(() => __island.opening && __island.opening.active, null, { timeout: 120000 }).then(() => true).catch(() => false);
 if (ok) {
   // bước thời gian cố định 1/30 s → khung hình đúng pha kể cả khi swiftshader chậm
-  await page.evaluate(() => { window.__openDt = 1 / 30; });
+  await page.evaluate(() => { window.__openDt = 1 / 6; });
   if (STATS) await page.evaluate(() => { const c = __island, R = c.renderer, P = window.__pg = { calls: 0, tris: 0, n: 0 }; R.info.autoReset = false;
     const r = c.post.render; c.post.render = function () { R.info.reset(); r.call(this); P.n++; P.calls = Math.max(P.calls, R.info.render.calls); P.tris = Math.max(P.tris, R.info.render.triangles); }; });
-  for (const [ph, name, at] of [['meditate', '1-thien', 0.7], ['open', '2-mo-mat', 0.85], ['rise', '3-dung-day', 0.62], ['look', '4-nhin-quang-truong', 0.95]]) {
-    const seen = await page.waitForFunction(([p, a]) => __island.opening.phase === p && __island.opening.phaseT >= a, [ph, at], { timeout: 120000 }).then(() => true).catch(() => false);
-    if (!seen) { console.log('không thấy pha', ph); res.ok = false; }
+  for (const [ph, name, at] of [['meditate', '1-thien', 3.5], ['open', '2-mo-mat', 6.7], ['rise', '3-dung-day', 8.9], ['look', '4-nhin-quang-truong', 12.8]]) {
+    const seen = await page.waitForFunction(([p, a]) => { if (__island.opening.t < a) return false; window.__openDt = 1e-6; return true; }, [ph, at], { timeout: 300000, polling: 50 }).then(() => page.evaluate(p => __island.opening.phase === p, ph)).catch(e => (console.log('lỗi chờ', e.message.slice(0, 160)), false));
+    if (!seen) { console.log('không thấy pha', ph, await page.evaluate(() => [__island.opening.t, __island.opening.phase])); res.ok = false; }
     await page.evaluate(() => { window.__openDt = 1e-6; });   // dừng thời gian để chụp
     await page.waitForTimeout(1200); await shot(name); res.phases[ph] = seen;
-    await page.evaluate(() => { window.__openDt = 1 / 30; });
+    await page.evaluate(() => { window.__openDt = 1 / 6; });
   }
   const done = await page.waitForFunction(() => !__island.opening.active, null, { timeout: 120000 }).then(() => true).catch(() => false);
   await page.evaluate(() => { delete window.__openDt; });
@@ -41,8 +41,8 @@ if (ok) {
       pos: [p.x, p.y, p.z].map(v => +v.toFixed(2)), seatDist: +Math.hypot(p.x - L.BODHI.seat[0], p.z - L.BODHI.seat[1]).toFixed(2), yaw: +c.player.cam.yaw.toFixed(2), bodhiTris: c.bodhi && c.bodhi.tris }; });
   Object.assign(res, st); console.log('sau mở đầu', JSON.stringify(st));
   res.ok = res.ok && done && !st.frozen && !st.freeCam && !st.stCut && !st.introOpen && st.seatDist < 2;
-  // điều khiển được: giữ phím đi tới 1,2 s → nhân vật phải rời chỗ
-  await page.mouse.click(640, 300); await page.keyboard.down('KeyW'); await page.waitForTimeout(1200); await page.keyboard.up('KeyW');
+  // điều khiển được: giữ phím đi tới 4 s → nhân vật phải rời chỗ (swiftshader chậm)
+  await page.keyboard.down('KeyW'); await page.waitForTimeout(4000); await page.keyboard.up('KeyW');
   const moved = await page.evaluate(p0 => { const p = __island.player.pos; return +Math.hypot(p.x - p0[0], p.z - p0[2]).toFixed(2); }, st.pos);
   res.moved = moved; res.ok = res.ok && moved > 0.5; console.log('đi được', moved, 'm');
   await shot('5-dieu-khien');

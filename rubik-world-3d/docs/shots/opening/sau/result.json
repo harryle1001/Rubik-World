@@ -1,0 +1,57 @@
+{
+ "phases": {
+  "meditate": true,
+  "open": true,
+  "rise": true,
+  "look": true
+ },
+ "ok": true,
+ "done": true,
+ "frozen": false,
+ "freeCam": false,
+ "stCut": false,
+ "introOpen": false,
+ "pos": [
+  -112.05,
+  1.05,
+  8.96
+ ],
+ "seatDist": 0.63,
+ "yaw": -1.57,
+ "bodhiTris": {
+  "near": 11930,
+  "far": 1348
+ },
+ "moved": 1.06,
+ "skip": true,
+ "intruders": {
+  "?": 123,
+  "Facebaked": 1,
+  "Facebaked_1": 1,
+  "Facebaked_2": 1,
+  "Facebaked_3": 1,
+  "Facebaked_4": 1,
+  "Facebaked_5": 1,
+  "Facebaked_6": 1,
+  "Facebaked_7": 1,
+  "Facebaked_8": 1,
+  "Bodybaked_4": 1,
+  "Bodybaked_5": 1,
+  "Bodybaked_6": 1,
+  "Bodybaked": 1,
+  "Hair001baked": 1,
+  "robe": 1,
+  "trim": 1,
+  "person-body": 13,
+  "nature-flowers": 4,
+  "nature-fat": 1,
+  "kit-fence_simple": 8,
+  "kit-prop_lantern": 1
+ },
+ "stats": {
+  "calls": 301,
+  "tris": 694949,
+  "frames": 244
+ },
+ "errors": []
+}
