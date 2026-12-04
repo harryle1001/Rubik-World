@@ -31,7 +31,7 @@ Gốc phòng túi mới (không trùng): Kem/Đồ chơi `[-760 − i·55, 760]`
 - Kem mát + Đồ chơi: suy từ khoảng cách đều 5 tiệm (cửa hiệu sách ↔ tiệm bánh) — không sửa `zone-east.js`.
 - Sảnh resort: tìm hộp va chạm khách sạn 11 × 45 m trong `ctx.boxes` → mặt đông sảnh tròn.
 - Nhà sàn: khung vùng `E` của `layout.js` (mặt nhà vòm nhìn về đảo).
-- **Thư viện phố + Nhà thi đấu: chờ `ctx.townBigDoors`** — đã ghi yêu cầu cho phiên kiến trúc (`Rubik-World-3h/yeu-cau-kien-truc.md`); chưa có thì không đăng ký (không lỗi).
+- Thư viện phố + Nhà thi đấu: `ctx.townBigDoors` do phiên kiến trúc thêm ở `zone-east.js` (theo yêu cầu của phiên D).
 
 ## Hiệu năng (RTX 4060 Ti, 1280 × 800, `--stats`, đỉnh trong lúc chờ cảnh)
 | Cảnh | Draw call | Tam giác |
@@ -56,6 +56,6 @@ Cảnh đầu tiên sau khi tải (và lúc dịch chuyển vào tầng 2 trư�
 - Lỗi đã bắt và sửa trong phiên: chú thích `//` nuốt dấu `}` ở build.js (SyntaxError) — phát hiện nhờ bắt ngoại lệ CDP.
 
 ## Còn dở
-- Thư viện phố + Nhà thi đấu cần `ctx.townBigDoors` từ `zone-east.js`.
+- Thư viện phố + Nhà thi đấu: phiên kiến trúc đã thêm `ctx.townBigDoors` (zone-east.js) → vào được qua cửa thật, đã chụp kiểm.
 - Hải đăng (`rooms/lighthouse.js`): mới có đèn ấm mặc định, chưa thêm đồ mới.
 - Chụp lại toàn bộ ảnh khi máy rảnh (vài ảnh đầu bị chụp lúc đang tải).
