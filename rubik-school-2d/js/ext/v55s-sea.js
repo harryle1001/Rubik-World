@@ -342,8 +342,9 @@ function v55sInit(){
   // lớp biển động: sau nền + bờ, trước các khu và người (người chơi trên thuyền luôn nổi trên)
   const sh0 = v46Shore; v46Shore = function(VBn){ sh0(VBn); try { v55sLayer(VBn); } catch(e){ if(!V55S.msg.layer){ V55S.msg.layer = 1; console.warn('v55s layer', e); } } };
   const ww0 = v47wWorld; v47wWorld = function(VBn){ ww0(VBn); try { v55sTop(VBn); } catch(e){} };
+  // v81: phủ kiểu nhân màu tông lam giống v25 (giữ màu, không bẩn)
   // ban đêm: lớp tối cũ (v25) chỉ phủ từ mốc NY xuống → phủ nốt vùng biển mới phía trên; đèn biển vẽ sau lớp tối
-  const dk0 = v25Dark; v25Dark = function(d){ const r = dk0(d); if(r && V55S.on && V46.on && !V46.sky){ const V = V46.VBn, dk = Math.min(.42, d*.66); if(dk > .01 && V && V.y0 < NY){ ctx.fillStyle = `rgba(20,18,62,${dk})`; ctx.fillRect(V.x0, V.y0, V.x1 - V.x0, NY - V.y0); } } return r; };
+  const dk0 = v25Dark; v25Dark = function(d){ const r = dk0(d); if(r && V55S.on && V46.on && !V46.sky){ const V = V46.VBn, dk = Math.min(.42, d*.66); if(dk > .01 && V && V.y0 < NY){ ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgba(96,104,176,${Math.min(1, dk/.6)})`; ctx.fillRect(V.x0, V.y0, V.x1 - V.x0, NY - V.y0); ctx.restore(); } } return r; };
   const lt0 = v46Lighting; v46Lighting = function(VBn){ lt0(VBn); try { v55sNight(VBn); } catch(e){} };
   // camera + bản đồ: đi được ra cả vùng biển mới (toạ độ âm)
   const cc0 = clampCam; clampCam = function(){ if(!V46.on || V46.sky || !V55S.on) return cc0(); const X = V55S, WW = X.X1 - X.X0, HH = X.Y1 - X.Y0;
