@@ -17,6 +17,9 @@ export const PETS = [
   { id: 'pet-cun', name: 'Cún Shiba', model: 'animal-shiba', size: 0.62, walk: 'Walk', run: 'Gallop', idle: 'Idle' },
   { id: 'pet-cao', name: 'Cáo nhỏ', model: 'animal-fox', size: 0.6, walk: 'Walk', run: 'Gallop', idle: 'Idle' },
   { id: 'pet-ech', name: 'Ếch xanh', model: 'animal-frog', size: 0.32, walk: 'Frog_Jump', run: 'Frog_Jump', idle: 'Frog_Idle' },
+  { id: 'pet-heo', name: 'Heo con', model: 'wild/pig', size: 0.42, walk: 'Jump', run: 'Jump', idle: 'Idle' },          // Quaternius Farm Animals (CC0) — duyệt 05/12
+  { id: 'pet-vit', name: 'Vịt con', model: 'wild/duckling', size: 0.3, walk: 'Waddle', run: 'Waddle', idle: 'Peck' },
+  { id: 'pet-ga', name: 'Gà con', model: 'wild/chick', size: 0.3, walk: 'ArmatureAction.002', run: 'ArmatureAction.002', idle: 'ArmatureAction.002' },
   { id: 'pet-cu', name: 'Cú mèo nhỏ', model: 'alley/owl', size: 0.34, fly: true, col: '#a07f5e' },   // màu PAL woodD→sand 0,38 (Giám đốc thiết kế)   // cú CC0 (OpenGameArt "Animal Figurines"): bay lượn theo vai
 
 ];
@@ -30,17 +33,13 @@ const MOUNT = {
   cape: { bone: 'chest', file: 'alley/wiz-cape', p: [0, 0.32, -0.3], s: [0.62, 0.46, 0.5], r: [0.1, 0, 0] },
   broom: { bone: 'chest', file: 'alley/broom', p: [0.04, 0.1, -0.42], s: 1, r: [Math.PI / 2, 0, 0.62] },
 };
-// mặc đồ cho nhân vật bất kỳ (người chơi khác qua mạng, NPC): eq = { cape, hat } → gắn model vào xương; trả về các phần đã gắn
+// mặc đồ cho nhân vật bất kỳ (người chơi khác qua mạng, NPC): eq = { cape, hat, shoes, pack, glasses, scarf } (id món) → gắn đồ
+// dựng bằng code (economy/wear-art.js, mỗi món một kiểu) vào xương; trả về các phần đã gắn để lần sau gỡ
 export async function dressHero(hero, eq, old = []) {
   for (const o of old) o.removeFromParent();
-  const out = [];
-  for (const slot of ['cape', 'hat']) {
-    const id = eq && eq[slot], item = id && [...CAPES, ...HATS].find(x => x.id === id); if (!item) continue;
-    const M = MOUNT[slot], bone = hero.model.getObjectByName(M.bone), src = await loadModel(M.file); if (!src || !bone) continue;
-    const g = new THREE.Group(); g.add(src); g.position.fromArray(M.p); g.rotation.set(...M.r); [].concat(M.s).length > 1 ? g.scale.fromArray(M.s) : g.scale.setScalar(M.s); tint(g, item.col);
-    bone.add(g); out.push(g);
-  }
-  return out;
+  if (!hero || !eq) return [];
+  const root = hero.model.parent || hero.model, ids = ['cape', 'hat', 'shoes', 'pack', 'glasses', 'scarf'].map(k => eq[k]).filter(Boolean);
+  return mountWear(hero, root, ids).objs;
 }
 
 export function createWear(ctx) {
@@ -52,8 +51,10 @@ export function createWear(ctx) {
   const art = { w: null, key: '', hero: null, t: 0 };
   function artIds() {
     const P = ctx.account && ctx.account.profile, wx = (P && P.wx) || {}, L = loadAvatar(ctx);
-    return [st.eq.cape, st.eq.hat, wx.shoes, wx.pack, L && GLASS_ID[L.glasses]].filter(Boolean);
+    return [st.eq.cape, st.eq.hat, wx.shoes, wx.pack, L && GLASS_ID[L.glasses], L && typeof L.scarf === 'string' && L.scarf].filter(Boolean);   // khăn rằn: dựng ở wear-art; khăn sọc: vrm-outfit
   }
+  // bộ đồ gửi cho người chơi khác (net.js sendLook): id từng món
+  function lookIds() { const P = ctx.account && ctx.account.profile, wx = (P && P.wx) || {}, L = loadAvatar(ctx); return { cape: st.eq.cape || null, hat: st.eq.hat || null, shoes: wx.shoes || null, pack: wx.pack || null, glasses: (L && GLASS_ID[L.glasses]) || null, scarf: L && L.scarf ? (typeof L.scarf === 'string' ? L.scarf : 'scarf-fibo') : null }; }
   function refreshArt() {
     const hero = ctx.player.hero; if (!hero || !hero.isVrm) return;
     // áo choàng mua THAY áo đồng phục nhà (không khoác chồng): dựng lại nhân vật không áo đồng phục → giữ váy/áo VRoid gốc bên trong
@@ -61,6 +62,7 @@ export function createWear(ctx) {
     if (L && L.role !== 'teacher' && (L.robe !== false) !== wantRobe && ctx.onAvatar) { if (wantRobe) delete L.robe; else L.robe = false; saveAvatar(ctx, L); ctx.onAvatar(L); return; }   // nhân vật mới → update() gọi lại refreshArt
     const ids = artIds(), key = ids.join(','); if (art.hero === hero && art.key === key) return;
     unmountWear(art.w); art.w = mountWear(hero, ctx.player.root, ids); art.key = key; art.hero = hero;
+    if (ctx.net && ctx.net.sendLook) ctx.net.sendLook();   // người chơi khác thấy ngay bộ đồ mới
     const shoes = ids.some(id => id.startsWith('shoe-'));     // giày mua: ẩn giày gốc VRM
     hero.model.traverse(o => { if (o.isMesh && o.userData.vrmKind === 'shoes') o.visible = !shoes; });
   }
@@ -126,5 +128,5 @@ export function createWear(ctx) {
   }
   const count = id => st.bag[id] || 0;
   const addItem = (id, n = 1) => { st.bag[id] = Math.max(0, count(id) + n); if (!st.bag[id]) delete st.bag[id]; save(); };
-  return { update, give, equip, own, count, addItem, refreshArt, get artKey() { return art.key; }, get eq() { return st.eq; }, get owned() { return st.own.slice(); }, get bag() { return { ...st.bag }; } };
+  return { update, give, equip, own, count, addItem, refreshArt, lookIds, get artKey() { return art.key; }, get eq() { return st.eq; }, get owned() { return st.own.slice(); }, get bag() { return { ...st.bag }; } };
 }

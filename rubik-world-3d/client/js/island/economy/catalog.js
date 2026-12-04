@@ -28,6 +28,7 @@ export const ITEMS = [
   W('glass-round', 'glasses', '👓', 'Kính tròn Nhà Thiên Văn', 21, 'Gọng tròn mảnh, mắt kính trong, dây đeo cổ như nhà thiên văn xưa.', { v: 'round' }),
   W('glass-square', 'glasses', '🥽', 'Kính phi công Cánh Diều', 21, 'Kính bảo hộ phi công: 2 cốc kính dày, quai da ôm đầu — hợp lái máy bay và chổi bay.', { v: 'square' }),
   W('scarf-fibo', 'scarf', '🧣', 'Khăn sọc Fibonacci', 34, 'Sọc rộng theo tỉ lệ 5:1:2:1:3 — không phải sọc đều đâu!'),
+  W('scarf-ran', 'scarf', '🧣', 'Khăn rằn Nam Bộ', 21, 'Khăn caro đen trắng của người miền Tây: gấp tam giác, buộc nút trước cổ.'),
   W('shoe-do', 'shoes', '👟', 'Giày chạy Cánh Gió', 13, 'Đế dày, 3 dải dán, gót có cánh nhỏ 3 lông (chỉ để đẹp thôi nhé).', { col: '#d23a3a' }),
   W('shoe-lam', 'shoes', '🩴', 'Guốc mộc quai xanh', 13, 'Guốc gỗ Việt Nam đế khối, quai bản to màu xanh, đi kèm tất trắng.', { col: '#2f7fd0' }),
   W('shoe-vang', 'shoes', '🥾', 'Ủng vịt đi mưa', 21, 'Ủng vàng cao cổ, mũi ủng có mắt và mỏ vịt — lội nước thoải mái.', { col: '#f2c14e' }),
@@ -49,6 +50,9 @@ export const ITEMS = [
   { id: 'pet-cun', tab: 'pet', icon: '🐶', name: 'Cún Shiba', price: { gold: 21 }, desc: 'Giống chó cổ của Nhật Bản.' },
   { id: 'pet-cao', tab: 'pet', icon: '🦊', name: 'Cáo nhỏ', price: { gold: 34 }, desc: 'Cáo nghe được tiếng chuột chạy dưới lớp tuyết.' },
   { id: 'pet-ech', tab: 'pet', icon: '🐸', name: 'Ếch xanh', price: { gold: 13 }, desc: 'Hồi bé là nòng nọc bơi dưới nước.' },
+  { id: 'pet-heo', tab: 'pet', icon: '🐷', name: 'Heo con', price: { gold: 21 }, desc: 'Heo rất thông minh — học được mẹo còn nhanh hơn chó!' },
+  { id: 'pet-vit', tab: 'pet', icon: '🦆', name: 'Vịt con', price: { gold: 13 }, desc: 'Lông vịt có lớp dầu nên bơi không bị ướt.' },
+  { id: 'pet-ga', tab: 'pet', icon: '🐤', name: 'Gà con', price: { gold: 13 }, desc: 'Gà con mổ vỏ trứng chui ra sau khoảng 21 ngày ấp — một số Fibonacci!' },
   { id: 'pet-cu', tab: 'pet', icon: '🦉', name: 'Cú mèo nhỏ', price: { gold: 34 }, desc: 'Bay lượn theo vai em.' },
   // ---------- (c) VẬT PHẨM NHẶT ĐƯỢC ----------
   L('shell', '🐚', 'Vỏ sò', 2, 'Vỏ sò được làm từ can-xi các-bô-nát — chất giống đá vôi.'),

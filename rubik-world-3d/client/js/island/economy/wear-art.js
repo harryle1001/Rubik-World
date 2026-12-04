@@ -202,7 +202,7 @@ const SHOE = {
 const strapTo = (K, sx) => V(sx * 0.085 * K.S, K.shY + 0.03 * K.S, K.chestZ - 0.02 * K.S);
 const PACK = {
   'bag-cam'(K) {   // Cặp táp học trò: dẹt nằm ngang, nắp gập 1/φ, khoá đồng, quai xách, 2 quai vai
-    const s = K.S, w = 0.26 * s, h = w / PHI, d = 0.07 * s, y = K.chestY - 0.11 * s, z = K.chestZ - 0.14 * s - d / 2, out = [];
+    const s = K.S, w = 0.26 * s, h = w / PHI, d = 0.07 * s, y = K.chestY - 0.11 * s, z = K.chestZ - (K.back || 0) - 0.14 * s - d / 2, out = [];
     out.push({ b: 'chest', g: part(new THREE.BoxGeometry(w, h, d), C('rubikO'), M(0, y, z)) },
       { b: 'chest', g: part(new THREE.BoxGeometry(w + 0.006 * s, h / PHI, 0.012 * s), sh('rubikO', 0.618), M(0, y + h / 2 - h / PHI / 2, z - d / 2 - 0.004 * s)) },
       { b: 'chest', g: part(new THREE.BoxGeometry(w + 0.008 * s, 0.012 * s, d + 0.008 * s), sh('rubikO', 0.618), M(0, y + h / 2, z)) },
@@ -213,7 +213,7 @@ const PACK = {
     return out;
   },
   'bag-xanh'(K) {   // Gùi mây Tây Nguyên: nón cụt loe miệng gấp φ, 8 vòng đan xen màu, vành tre, lá + cuộn giấy thò ra
-    const s = K.S, H = 0.38 * s, r0 = 0.07 * s, r1 = r0 * PHI, y0 = K.chestY - 0.29 * s, z = K.chestZ - 0.21 * s, out = [];
+    const s = K.S, H = 0.38 * s, r0 = 0.07 * s, r1 = r0 * PHI, y0 = K.chestY - 0.29 * s, z = K.chestZ - (K.back || 0) - 0.21 * s, out = [];
     for (let i = 0; i < 8; i++) { const a = i / 8, b = (i + 1) / 8; out.push({ b: 'chest', kind: 'shell', g: part(new THREE.CylinderGeometry(r0 + (r1 - r0) * b, r0 + (r1 - r0) * a, H / 8, 13, 1, true), C(i % 2 ? 'sand' : 'wood'), M(0, y0 + H * (a + b) / 2, z)) }); }
     out.push({ b: 'chest', g: part(new THREE.CircleGeometry(r0, 13), C('woodD'), M(0, y0 + 0.002, z, PI / 2)) },
       { b: 'chest', g: part(new THREE.TorusGeometry(r1, 0.008 * s, 4, 13), C('woodD'), M(0, y0 + H, z, PI / 2)) });
@@ -224,7 +224,7 @@ const PACK = {
     return out;
   },
   'bag-pha-le'(K) {   // 💎 Ba lô Vỏ Ốc Xà Cừ: ốc xoắn 4 vòng nhỏ dần 1/φ, miệng viền ngọc trai, ánh xà cừ 3 màu
-    const s = K.S, R = 0.09 * s, y = K.chestY - 0.1 * s, z = K.chestZ - 0.21 * s, cols = [mix('sand', 'flowerPink', 0.38), C('stoneCreamL'), mix('glass', 'flowerPink', 0.5), mix('sand', 'flowerPink', 0.38)], out = [];
+    const s = K.S, R = 0.09 * s, y = K.chestY - 0.1 * s, z = K.chestZ - (K.back || 0) - 0.21 * s, cols = [mix('sand', 'flowerPink', 0.38), C('stoneCreamL'), mix('glass', 'flowerPink', 0.5), mix('sand', 'flowerPink', 0.38)], out = [];
     const tilt = new THREE.Matrix4().makeTranslation(0, y, z).multiply(new THREE.Matrix4().makeRotationZ(-0.9)).multiply(new THREE.Matrix4().makeRotationX(-0.3)).multiply(new THREE.Matrix4().makeTranslation(0, -y, -z));
     let yy = y; for (let i = 0; i < 4; i++) { const k = Math.pow(1 / PHI, i), hh = R * 1.2 * Math.sqrt(k); out.push({ b: 'chest', g: part(new THREE.CylinderGeometry(R * k / PHI, R * k, hh, 13), cols[i], tilt.clone().multiply(M(0, yy + hh / 2, z, 0, i * 0.6, 0))) }); yy += hh * 0.8; }
     out.push({ b: 'chest', g: part(new THREE.SphereGeometry(R * 0.82, 13, 8), cols[0], tilt.clone().multiply(M(0, y - R * 0.3, z + 0.004, 0, 0, 0, 1, 0.75, 0.85))) });
@@ -233,7 +233,26 @@ const PACK = {
     return out;
   },
 };
-export const WEAR_BUILD = { ...CAPE, ...HAT, ...GLASS, ...SHOE, ...PACK };
+// ---------- KHĂN (gắn ngực) ----------
+const SCARF = {
+  'scarf-fibo'(K) {   // Khăn sọc Fibonacci (trên VRM do vrm-outfit.js vẽ; bản này cho người chơi khác qua mạng + biểu tượng): vòng cổ + 2 đuôi sọc 8:1:2:1:5
+    const s = K.S, y = K.neckY - 0.025 * s, out = [{ b: 'chest', g: part(new THREE.TorusGeometry(0.085 * s, 0.02 * s, 6, 16), C('rubikG'), M(0, y, K.chestZ - 0.005 * s, PI / 2, 0, 0, 1, 0.9, 1)) }];
+    for (const [sx, len] of [[0.035, 0.3], [-0.03, 0.23]]) { let yy = y - 0.01 * s; for (const [n, k] of [[8, 'rubikG'], [1, 'flowerWhite'], [2, 'rubikY'], [1, 'flowerWhite'], [5, 'rubikG']]) { const h = len * s * n / 17;
+      out.push({ b: 'chest', g: part(new THREE.BoxGeometry(0.064 * s, h, 0.016 * s), C(k), M(sx * s, yy - h / 2, K.chestZ + 0.1 * s, -0.12)) }); yy -= h; } }
+    return out;
+  },
+  'scarf-ran'(K) {   // Khăn rằn Nam Bộ: vuông gấp tam giác, ô caro 8×8 đen–trắng, nút buộc trước cổ, góc nhọn rủ sau lưng H/φ⁵
+    const s = K.S, q = 0.044 * s, y0 = K.neckY + 0.01 * s, zb = K.chestZ - 0.165 * s, out = [];   // rủ ngoài mũ trùm áo đồng phục
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8 - i; j++) {
+      const x = (j - (7 - i) / 2) * q * 0.9, y = y0 - i * q * 0.62, z = zb - Math.max(0, 0.02 * s - i * 0.004 * s) - Math.abs(x) * 0.35;
+      out.push({ b: 'chest', kind: 'shell', g: part(new THREE.PlaneGeometry(q * 0.92, q * 0.66), C((i + j) % 2 ? 'flowerWhite' : 'ink'), M(x, y, z, 0.25, PI + x * 2.2, 0)) }); }
+    out.push({ b: 'chest', g: part(new THREE.TorusGeometry(0.085 * s, 0.014 * s, 5, 16), C('ink'), M(0, K.neckY - 0.01 * s, K.chestZ - 0.02 * s, PI / 2 - 0.2, 0, 0, 1.25, 1.25, 1)) },
+      { b: 'chest', g: part(new THREE.IcosahedronGeometry(0.02 * s, 0), C('flowerWhite'), M(0, K.neckY - 0.05 * s, K.chestZ + 0.085 * s)) });
+    for (const sx of [-1, 1]) out.push({ b: 'chest', g: part(new THREE.ConeGeometry(0.014 * s, 0.055 * s, 4), C(sx > 0 ? 'ink' : 'flowerWhite'), M(sx * 0.018 * s, K.neckY - 0.085 * s, K.chestZ + 0.09 * s, 0, 0, PI - sx * 0.35)) });
+    return out;
+  },
+};
+export const WEAR_BUILD = { ...CAPE, ...HAT, ...GLASS, ...SHOE, ...PACK, ...SCARF };
 export const GLASS_ID = { round: 'glass-round', square: 'glass-square' };   // kính lưu theo 'v' trong hồ sơ nhân vật
 
 // ---------- vật liệu (dùng chung) ----------
@@ -259,7 +278,8 @@ export function measure(hero, root) {
   const S = top / K0.top, chest = P(B.chest) || V(0, K0.chestY * S, 0), hips = P(B.hips) || V(0, K0.hipsY * S, 0), neck = P(B.neck), knee = P(B.lowerLegL), arm = P(B.upperArmL);
   return { S, head, top, eyeY: e ? head.y + (e.y - e.hy) : head.y + (top - head.y) * 0.32, ex: e ? e.ex : 0.032 * S, faceZ: e ? head.z + Math.abs(e.z - e.hz0) : head.z + (top - head.y) * 0.32,
     neckY: neck ? neck.y : (head.y + chest.y) / 2 + 0.03 * S, chestY: chest.y, chestZ: chest.z, hipsY: hips.y, kneeY: knee ? knee.y : hips.y * 0.55, shX: arm ? Math.abs(arm.x) : 0.103 * S, shY: arm ? arm.y : K0.shY * S,
-    footL: P(B.footL) || V(0.1 * S, 0.089 * S, -0.03 * S), footR: P(B.footR) || V(-0.1 * S, 0.089 * S, -0.03 * S), bones: B };
+    footL: P(B.footL) || V(0.1 * S, 0.089 * S, -0.03 * S), footR: P(B.footR) || V(-0.1 * S, 0.089 * S, -0.03 * S), bones: B,
+    back: hero.vrm ? 0 : 0.11 * S };   // nhân vật học sinh (người chơi khác) đã đeo sẵn ba lô xanh → ba lô mua đeo lùi ra ngoài
 }
 
 // ---------- gộp + gắn ----------

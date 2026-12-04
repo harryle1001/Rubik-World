@@ -21,7 +21,7 @@ const root = new THREE.Group(); scene.add(root);
 const look = { base: Q.get('base') || 'victoria', robe: ids.some(i => i.startsWith('cape-')) ? false : undefined, glasses: Q.get('glasses') || 'none', hair: '#4a3226', eye: '#6a4630', skin: 1, house: 'long' };
 const npc = Q.get('npc');   // ?npc=<kiểu>: nhân vật người chơi khác qua mạng (characters.js loadHero) thay cho VRM
 const hero = npc ? await (await import('./js/island/characters.js')).loadHero(npc) : await loadVrmHero(look, { set: 'full', height: look.base === 'hair-m' ? 1.66 : 1.58 });
-if (npc) { const b = []; hero.model.traverse(o => o.isBone && b.push(o.name)); console.log('BONES', b.join(',')); }
+if (npc) { const b = []; hero.model.traverse(o => (o.isBone || o.isMesh) && b.push((o.isMesh ? 'M:' : '') + o.name)); console.log('BONES', b.join(',')); }
 root.add(hero.model); hero.anim.play(Q.get('anim') === 'run' ? hero.set.run : hero.set.idle, 0);
 for (let i = 0; i < 30; i++) hero.anim.update(1 / 60);
 const w = mountWear(hero, root, ids);
