@@ -127,8 +127,9 @@ function head(L, d){
 function body(L, d, top, af){
   const long = top === 'aodai';
   if(!side(d)){
-    const sh = [[0, 0], [0, -1], [-1, 0]][af];   // tay đưa tới ngắn đi 1 (phối cảnh)
-    [[-7, sh[0]], [6, sh[1]]].forEach(([x, s]) => { const sl = long ? 7 : 4; L.rect('shirt', x, -21, 2, sl + s); L.rect('skin', x, -21 + sl + s, 2, long ? 2 : 5); });
+    if(af === 3) [[-7, -9], [6, 8]].forEach(([x, hx]) => { L.rect('shirt', x, -21, 2, 3); L.rect('skin', hx, -27, 2, 6); });   // giơ hai tay (nhảy)
+    else { const sh = [[0, 0], [0, -1], [-1, 0]][af];   // tay đưa tới ngắn đi 1 (phối cảnh)
+      [[-7, sh[0]], [6, sh[1]]].forEach(([x, s]) => { const sl = long ? 7 : 4; L.rect('shirt', x, -21, 2, sl + s); L.rect('skin', x, -21 + sl + s, 2, long ? 2 : 5); }); }
     if(long){ L.rect('shirt', -5, -21, 11, 13); L.rows('shirt', [[-8, -5, -2], [-7, -5, -2], [-6, -5, -2], [-5, -4, -2], [-8, 2, 5], [-7, 2, 5], [-6, 2, 5], [-5, 2, 4]]); }
     else L.rect('shirt', -5, -21, 11, 13);
     if(d === 'd'){
@@ -140,8 +141,9 @@ function body(L, d, top, af){
     head(L, d);
     return;
   }
-  const sw = [0, 2, -2][af];   // tay gần: + ra sau, − ra trước
-  const arm = (s, dim) => { const o = {dim:dim ? 1 : 0}, sl = long ? 7 : 4, h = Math.trunc(s/2);
+  const sw = [0, 2, -2, 0][af];   // tay gần: + ra sau, − ra trước
+  const up = dim => { const o = {dim:dim ? 1 : 0}, dx = dim ? 1 : 0; L.rect('shirt', -1 + dx, -21, 2, 3, o); L.rows('skin', [[-22, -2 + dx, -1 + dx], [-23, -2 + dx, -1 + dx], [-24, -3 + dx, -2 + dx], [-25, -3 + dx, -2 + dx], [-26, -3 + dx, -2 + dx], [-27, -3 + dx, -2 + dx]], o); };
+  const arm = (s, dim) => { if(af === 3) return up(dim); const o = {dim:dim ? 1 : 0}, sl = long ? 7 : 4, h = Math.trunc(s/2);
     const seg = [[-21, 0], [-20, 0], [-19, 0], [-18, h], [-17, h], [-16, h], [-15, s], [-14, s], [-13, s], [-12, s]];
     const r1 = L.newReg('shirt', o), r2 = L.newReg('skin', o);
     seg.forEach(([y, dx], i) => L.span(i < sl ? 'shirt' : 'skin', y, -1 + dx, dx, {reg:i < sl ? r1 : r2})); };
@@ -159,20 +161,21 @@ function face(L, d, e){
   const eye = (x, tall) => { for(let j = 0; j < tall; j++) for(let i = 0; i < 2; i++) L.dot(x + i, -28 - (tall - 2) + j + 1, 'ink'); L.dot(x, -27 - (tall - 2), 'n3'); };
   const xs = d === 'd' ? [-4, 3] : [-4];
   xs.forEach(x => {
-    if(e === 'n') eye(x, 2); else if(e === 's') eye(x, 3);
+    if(e === 'n') eye(x, 2);
+    else if(e === 's'){ L.dot(x, -27, 'n3'); L.dot(x + 1, -27, 'n3'); L.dot(x, -26, 'n3'); L.dot(x + 1, -26, 'ink'); L.dot(x, -29, 'ink'); L.dot(x + 1, -29, 'ink'); }   // mắt tròn trắng + lông mày nhướn
     else if(e === 'h'){ L.dot(x, -26, 'ink'); L.dot(x + 1, -27, 'ink'); if(d === 'd') L.dot(x + (x < 0 ? -1 : 2), -26, 'ink'); else L.dot(x - 1, -26, 'ink'); }
     else if(e === 'z'){ L.dot(x, -26, 'ink'); L.dot(x + 1, -26, 'ink'); L.dot(x + (x < 0 ? 1 : 0), -27, 'ink'); }
     else { L.dot(x, -26, 'ink'); L.dot(x + 1, -26, 'ink'); }
   });
   if(d === 'd'){
-    if(e === 'h'){ L.dot(-1, -24, 'r0'); L.dot(0, -23, 'r0'); L.dot(1, -24, 'r0'); }
-    else if(e === 's'){ L.dot(0, -24, 'r0'); L.dot(0, -23, 'r0'); L.dot(-1, -24, 'r0'); L.dot(-1, -23, 'r0'); }
+    if(e === 'h'){ L.dot(-2, -24, 'r0'); L.dot(-1, -24, 'n3'); L.dot(0, -24, 'n3'); L.dot(1, -24, 'n3'); L.dot(2, -24, 'r0'); L.dot(-1, -23, 'r0'); L.dot(0, -23, 'r0'); L.dot(1, -23, 'r0'); }   // cười hở răng
+    else if(e === 's'){ L.dot(0, -25, 'r0'); L.dot(-1, -24, 'r0'); L.dot(1, -24, 'r0'); L.dot(0, -23, 'r0'); L.dot(0, -24, 'r1'); }   // miệng "o"
     else if(e === 'z') L.dot(0, -23, 'r0');
     else { L.dot(-1, -24, 'r0'); L.dot(0, -24, 'r0'); }
     if(e !== 'z'){ L.dot(-5, -25, 'p1'); L.dot(5, -25, 'p1'); }
   } else {
-    if(e === 'h'){ L.dot(-5, -24, 'r0'); L.dot(-4, -23, 'r0'); }
-    else if(e === 's'){ L.dot(-5, -24, 'r0'); L.dot(-5, -23, 'r0'); }
+    if(e === 'h'){ L.dot(-5, -24, 'n3'); L.dot(-4, -24, 'r0'); L.dot(-5, -23, 'r0'); }
+    else if(e === 's'){ L.dot(-5, -25, 'r0'); L.dot(-5, -24, 'r1'); L.dot(-5, -23, 'r0'); }
     else L.dot(-5, -24, 'r0');
     if(e !== 'z') L.dot(-2, -25, 'p1');
   }
@@ -252,7 +255,7 @@ CELLS.push({name:'sh', px:(() => { const px = new Array(CW*CH).fill(null); for(l
 for(const d of DIRS){
   const m = d === 'r', dd = m ? 'l' : d;
   for(const b of BOTTOMS) for(let lf = 0; lf < 5; lf++) add(`L.${b}.${d}.${lf}`, L => legs(L, dd, b, lf), true, m);
-  for(const t of TOPS) for(let af = 0; af < 3; af++) add(`B.${t}.${d}.${af}`, L => body(L, dd, t, af), true, m);
+  for(const t of TOPS) for(let af = 0; af < 4; af++) add(`B.${t}.${d}.${af}`, L => body(L, dd, t, af), true, m);
   add(`G.${d}`, L => bag(L, dd), true, m);
   add(`K.${d}`, L => scarf(L, dd), true, m);
   for(const hs of HAIRS){ add(`HB.${hs}.${d}`, L => hair(L, dd, hs, 'B'), true, m); add(`HF.${hs}.${d}`, L => hair(L, dd, hs, 'F'), true, m); }
@@ -270,7 +273,7 @@ for(let i = 0; i < atlas.w*atlas.h; i++){ const a = atlas.d[i*4 + 3]; if(!a) con
   if(!PALSET.has(h)) throw new Error('màu ngoài bảng: ' + h); if(a !== 255 && !(a === SHA && h === PAL.ink)) throw new Error('độ trong suốt lạ: ' + a); }
 
 // ---------- ghép thử (đúng thứ tự game ghép) → preview ----------
-const POSES = [[0, 0, 0], [0, 0, 1], [1, 1, 0], [2, 0, -1], [3, 2, 0], [4, 0, -1]];   // [chân, tay, nửa trên lệch]
+const POSES = [[0, 0, 0], [0, 0, 1], [1, 1, 0], [2, 0, -1], [3, 2, 0], [4, 0, -1], [2, 3, -1]];   // … · 6 nhảy (giơ tay)   // [chân, tay, nửa trên lệch]
 function compose(l, d, p, e){
   const M = new Map(), put2 = (hold, ramp) => hold.forEach((k, i) => M.set(k, ramp[i]));
   put2(HOLD.skin, SKINR[l.skin]); put2(HOLD.hair, RAMPS[l.hair]); put2(HOLD.shirt, RAMPS[l.shirt]); put2(HOLD.pants, RAMPS[l.pants]); put2(HOLD.bag, RAMPS[l.bagC]); put2(HOLD.shoe, SHOER[l.shoe]);
@@ -308,7 +311,7 @@ EXPR.forEach((e, k) => stamp(compose(LOOKS[1], 'd', 0, e), k*CW, 4*CH));
 EXPR.forEach((e, k) => stamp(compose(LOOKS[4], 'l', 0, e), (5 + k)*CW, 4*CH));
 stamp(compose(LOOKS[2], 'd', 1, 'n'), 10*CW, 4*CH); stamp(compose(LOOKS[7], 'u', 0, 'n'), 11*CW, 4*CH);
 stamp(compose(LOOKS[8], 'r', 3, 'n'), 12*CW, 4*CH); stamp(compose(LOOKS[5], 'r', 0, 'n'), 13*CW, 4*CH);
-stamp(compose(LOOKS[3], 'r', 2, 'h'), 14*CW, 4*CH); stamp(compose(LOOKS[6], 'u', 4, 'n'), 15*CW, 4*CH);
+stamp(compose(LOOKS[0], 'd', 6, 'h'), 14*CW, 4*CH); stamp(compose(LOOKS[6], 'u', 4, 'n'), 15*CW, 4*CH);
 
 // ---------- ghi file ----------
 fs.mkdirSync(OUT, {recursive:true});

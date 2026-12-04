@@ -23,7 +23,7 @@ Không lấy ảnh nào vào game: mọi điểm ảnh do `tools/art/v81c-gen.js
 | Viền | Viền ngoài 1px = màu tối nhất của dải bộ phận (da → nâu `#5a3b2e`, tóc đen → mực, áo xanh → `#1f4f8f`…). |
 | Ánh sáng | Mỗi mảng: mép trên/trái sáng 1 bậc, mép dưới/phải tối 1 bậc; dải thứ 2 từ mép chấm Bayer. Hướng phải là ảnh lật của hướng trái nhưng **tô sáng sau khi lật** → nắng vẫn từ trên-trái. |
 | Hướng | 4 hướng: xuống (mặt trước), lên (lưng), trái, phải. |
-| Khung | Đứng · thở (nửa trên hạ 1px) · đi 4 khung (chạm A, lướt, chạm B, lướt; khung lướt nhấc nửa trên 1px). |
+| Khung | Đứng · thở (nửa trên hạ 1px) · đi 4 khung (chạm A, lướt, chạm B, lướt; khung lướt nhấc nửa trên 1px) · nhảy (Space v79k): giơ hai tay. |
 
 ## Ghép theo bộ phận (NPC không trùng nhau)
 
@@ -50,8 +50,8 @@ băm tên (cố định mỗi lần chơi). Người chơi giữ đúng kiểu t
 | Biểu cảm | Khi nào |
 |---|---|
 | Bình thường | mặc định; chớp mắt 162 ms mỗi ~4,24 s (lệch pha theo người) |
-| Vui | đang chơi, hát, trò chuyện, đá bóng, xoay Rubik, lễ hội |
-| Ngạc nhiên | bị điện giật / vừa ngã dậy / đang nhảy (Space, v79k) |
+| Vui | đang chơi, hát, trò chuyện, đá bóng, xoay Rubik, lễ hội, đang nhảy (cười hở răng) |
+| Ngạc nhiên | bị điện giật / vừa ngã dậy (mắt tròn trắng, miệng "o") |
 | Buồn ngủ | ban đêm (trước 5:30, sau 21:30), ngủ trưa |
 
 Thở: chu kỳ 2618 ms. Đi: nhịp theo `a.walk` như cũ (1,75 bước/giây).
