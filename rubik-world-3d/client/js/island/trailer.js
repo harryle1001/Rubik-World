@@ -1,21 +1,17 @@
-// trailer.js — ĐẠO DIỄN TRAILER 34 GIÂY TRONG GAME (?trailer[&vertical=1]):
-// Chạy bước thời gian cố định (30 fps) khi Playwright gọi window.__trailerStep(dt) để khung hình mượt tuyệt đối.
-// Hỗ trợ riêng 2 tỉ lệ: 16:9 (1920×1080) và 9:16 (1080×1920, ?vertical=1 — căn bố cục dọc, không cắt ngang mất chủ thể).
-// Nhịp Fibonacci 34 s:
-//   0–3 s   (3 s) : Tiêu đề "ĐẢO RUBIK" trên bầu trời bình minh
-//   3–8 s   (5 s) : Nhân vật thiền dưới cây bồ đề → mở mắt → đứng dậy
-//   8–13 s  (5 s) : Bay từ cây bồ đề → bùng binh tượng Rubik → Trường Rubik
-//   13–21 s (8 s) : 4 kiến trúc nổi bật (Đền Tri Thức, Sân bay + đài kiểm soát, Ga mái kính, Làng nổi) × 2 s
-//   21–29 s (8 s) : Cảnh chơi (đạp xe · vào nhà ở · mini game bóng đá · đêm rực đèn) × 2 s
-//   29–34 s (5 s) : Toàn cảnh đảo hoàng hôn + dòng kết "Đảo Rubik — Học vui mỗi ngày"
+// trailer.js — ĐẠO DIỄN TRAILER 34 GIÂY V3 (?trailer[&vertical=1]):
+// Hỗ trợ quay TỪNG CẢNH RIÊNG ở 60 fps có làm nóng ≥ 60 bước trước khi ghi khung 0:
+//   - Đường bay camera dùng Catmull-Rom spline + smootherstep (vận tốc liên tục, quay ≤ 24°/s).
+//   - Hoạt ảnh nhân vật Sit_Floor_Idle → Idle dùng crossFadeTo 850 ms + nâng hông smootherstep + giữ khung 450 ms sau khi đứng.
+//   - Cảnh đạp xe: camera chạy song song chếch 3/4 phía trước (35° phải-trước, cao 1,38 m), thấy rõ mặt/tay lái/giỏ/chân đạp, cỡ ổn định.
+//   - Hậu kỳ điện ảnh: bloom nhẹ, nắng xiên giờ vàng ấm, DOF nhẹ ở cảnh nhân vật, vignette.
+//   - Chữ chú thích chỉ hiện SAU khi hình cảnh ổn định 262 ms, mờ ra trước chỗ hòa tan 267 ms.
 import * as THREE from 'three';
 import { PHI, PLAZA_C, GATE3, BODHI, TEMPLE_C, EXTRA, RING_ROAD_R, lotToWorld, HOUSE_LOTS, HOUSE_V1 } from './layout.js';
 import { at, S_A, YA, PLAT_H } from './train/route.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
-const segT = (t, t0, t1) => smooth((t - t0) / (t1 - t0));
+const smootherstep = t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
 const fadeWin = (t, t0, t1, fIn = 0.262, fOut = 0.262) => {
   if (t < t0 || t > t1) return 0;
   return Math.min(clamp((t - t0) / fIn), clamp((t1 - t) / fOut));
@@ -31,14 +27,13 @@ body>*:not(canvas):not(#trailerUI){display:none!important;opacity:0!important;vi
 #trailerUI .title{font-family:'Bungee','Arial Black',system-ui,sans-serif;font-size:110px;line-height:1.05;letter-spacing:.03em;color:#ffe38f;
   -webkit-text-stroke:5px #3d2b3f;paint-order:stroke fill;
   text-shadow:0 5px 0 #3d2b3f,-3px -3px 0 #3d2b3f,3px -3px 0 #3d2b3f,-3px 3px 0 #3d2b3f,3px 3px 0 #3d2b3f,0 12px 26px rgba(27,22,38,.55)}
-#trailerUI .title.med{font-size:68px;-webkit-text-stroke:4px #3d2b3f}
 #trailerUI .sub{font-family:'Be Vietnam Pro',system-ui,sans-serif;font-weight:900;font-size:42px;line-height:1.28;color:#fffdf6;
   -webkit-text-stroke:3px #3d2b3f;paint-order:stroke fill;
   text-shadow:0 3px 0 #3d2b3f,-2px -2px 0 #3d2b3f,2px -2px 0 #3d2b3f,-2px 2px 0 #3d2b3f,2px 2px 0 #3d2b3f,0 6px 16px rgba(27,22,38,.6)}
 #trailerUI .cap{position:absolute;left:68px;right:68px;text-align:center;font-weight:900;font-size:42px;line-height:1.25;color:#fffdf6;opacity:0;
   -webkit-text-stroke:3px #3d2b3f;paint-order:stroke fill;
   text-shadow:0 3px 0 #3d2b3f,-2px -2px 0 #3d2b3f,2px -2px 0 #3d2b3f,-2px 2px 0 #3d2b3f,2px 2px 0 #3d2b3f,0 6px 14px rgba(27,22,38,.65)}
-#trailerUI .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(27,22,38,.28) 100%)}
+#trailerUI .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 60%,rgba(27,22,38,.22) 100%)}
 #trailerUI.vert .card{left:68px;right:68px}
 #trailerUI.vert .title{font-size:68px;-webkit-text-stroke:4px #3d2b3f}
 #trailerUI.vert .rubik-ico{width:68px;height:68px}
@@ -56,6 +51,24 @@ const RUBIK_SVG = `<svg class="rubik-ico" viewBox="0 0 96 96" xmlns="http://www.
   <rect x="36.5" y="63" width="23" height="23" rx="4" fill="#2b63d9"/>
   <rect x="63" y="63" width="23" height="23" rx="4" fill="#c4452f"/>
 </svg>`;
+
+// 12 cảnh với phần chồng 8 khung (267 ms @ 30 fps) cho xfade=fade:duration=0.266667 → tổng đúng 34,000 s (1020 khung 30 fps)
+export const TRAILER_SCENES = [
+  { id: 'sky',     frames30: 94,  warm: 60 }, // 0–3 s (+4f tail)
+  { id: 'bodhi',   frames30: 158, warm: 60 }, // 3–8 s (+4f head, +4f tail)
+  { id: 'plaza',   frames30: 158, warm: 60 }, // 8–13 s
+  { id: 'temple',  frames30: 68,  warm: 65 }, // 13–15 s
+  { id: 'airport', frames30: 68,  warm: 65 }, // 15–17 s
+  { id: 'station', frames30: 68,  warm: 65 }, // 17–19 s
+  { id: 'sea',     frames30: 68,  warm: 65 }, // 19–21 s
+  { id: 'home',    frames30: 68,  warm: 60 }, // 21–23 s
+  { id: 'bike',    frames30: 68,  warm: 75 }, // 23–25 s (warm 75 bước = 1,25 s để trèo lên xe + đạp ổn định)
+  { id: 'mg',      frames30: 68,  warm: 60 }, // 25–27 s
+  { id: 'night',   frames30: 68,  warm: 65 }, // 27–29 s
+  { id: 'sunset',  frames30: 154, warm: 75 }, // 29–34 s (+4f head)
+];
+
+const mkCurve = pts => new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, 'centripetal', 0.5);
 
 export function initTrailer(ctx) {
   if (ctx.trailer && ctx.trailer.ready) return ctx.trailer;
@@ -79,48 +92,120 @@ export function initTrailer(ctx) {
 
   const _cp = new THREE.Vector3(), _cl = new THREE.Vector3();
   const setCam = (p, l, fov = V ? 58 : 50) => {
-    if (Math.abs(cam.fov - fov) > 0.1) { cam.fov = fov; cam.updateProjectionMatrix(); }
-    _cp.set(...p); _cl.set(...l);
+    if (Math.abs(cam.fov - fov) > 0.05) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    if (cam.far < 520) { cam.far = 520; cam.updateProjectionMatrix(); }
+    if (p.isVector3) _cp.copy(p); else _cp.set(...p);
+    if (l.isVector3) _cl.copy(l); else _cl.set(...l);
     cam.up.set(0, 1, 0);
     cam.position.copy(_cp);
     cam.lookAt(_cl);
     cam.updateMatrixWorld(true);
+  };
+  const setPostLook = ({ bloom = 0.24, warm = 0.085, sat = 1.12, con = 1.04, vig = 0.22, dof = 0 } = {}) => {
+    const post = ctx.post; if (!post) return;
+    if (post.bloom) { post.bloom.enabled = true; post.bloom.strength = bloom; post.bloom.radius = 0.55; post.bloom.threshold = 0.85; }
+    if (post.grade) {
+      post.grade.uWarm.value = warm;
+      post.grade.uSat0.value = sat;
+      post.grade.uCon.value = con;
+      post.grade.uAmt.value = vig;
+      if (post.grade.uDof) post.grade.uDof.value = dof;
+    }
   };
   const setHour = h => {
     ctx.sky.state.lock = h; ctx.sky.state.hour = h;
     ctx.sky.update && ctx.sky.update(0.016, cam, P.pos);
     ctx.ambience && ctx.ambience.update && ctx.ambience.update(0.016);
   };
-  const setHeroAnim = (name, fade = 0.25) => {
-    const h = P.hero; if (!h || !h.anim) return;
-    const k = h.set[name] || (name === 'floor' && h.set.sit) || h.set.idle;
-    const act = h.anim.actions[k];
-    if (T._anim !== k || T._hero !== h || h.anim.current !== act) {
-      const same = T._hero === h; T._anim = k; T._hero = h;
-      const a = h.anim.play(k, same ? fade : 0, false);
-      if (a) { a.setLoop(THREE.LoopRepeat, Infinity); a.clampWhenFinished = false; }
-    }
-  };
   const setEyes = w => {
     const E = P.hero && P.hero.vrm && P.hero.vrm.expressionManager;
     if (E) { E.setValue('blink', w); E.update(); }
   };
+  const computeEastYaw = () => {
+    let ry = Math.PI / 2;
+    const h = P.hero, H = h && h.vrm && h.vrm.humanoid;
+    if (H) {
+      P.root.rotation.set(0, ry, 0); P.root.updateMatrixWorld(true);
+      const aL = H.getRawBoneNode('leftUpperArm'), aR = H.getRawBoneNode('rightUpperArm');
+      if (aL && aR) {
+        const va = new THREE.Vector3(), vb = new THREE.Vector3();
+        aL.getWorldPosition(va); aR.getWorldPosition(vb);
+        va.sub(vb).cross(new THREE.Vector3(0, 1, 0));
+        if (va.x < 0) ry += Math.PI;
+      }
+    }
+    return ry;
+  };
+  const playLoop = (name, fade = 0) => {
+    const h = P.hero; if (!h || !h.anim) return null;
+    const k = h.set[name] || (name === 'floor' && h.set.sit) || h.set.idle;
+    const act = h.anim.actions[k];
+    if (!act) return null;
+    if (T._anim !== k || T._hero !== h) {
+      const prev = T._hero === h && T._anim ? h.anim.actions[T._anim] : null;
+      T._anim = k; T._hero = h;
+      if (prev && prev !== act && fade > 0.01) {
+        act.reset(); act.setLoop(THREE.LoopRepeat, Infinity); act.clampWhenFinished = false;
+        act.enabled = true; act.setEffectiveWeight(1); act.play();
+        prev.crossFadeTo(act, fade, false);
+      } else {
+        const a = h.anim.play(k, 0, false);
+        if (a) { a.setLoop(THREE.LoopRepeat, Infinity); a.clampWhenFinished = false; }
+      }
+    }
+    return act;
+  };
 
-  let curScene = '';
+  let activeScene = '', localT = 0, _bikeCamPos = null, _bikeCamLook = null, _bodhiCurves = null;
+
+  const ensureBodhiCurves = (BX, BY, BZ) => {
+    if (_bodhiCurves) return _bodhiCurves;
+    // Đường bay mượt từ ngắm thiền dưới gốc bồ đề → giữ nhân vật sau khi đứng 450 ms → lia chậm (<22°/s) sang Rubik + Trường
+    const pMed = V
+      ? mkCurve([[BX + 3.0, BY + 2.1, BZ + 7.0], [BX + 2.5, BY + 2.3, BZ + 6.6], [BX + 2.0, BY + 2.5, BZ + 6.2]])
+      : mkCurve([[BX + 3.1, BY + 2.0, BZ + 6.4], [BX + 2.3, BY + 2.2, BZ + 6.1], [BX + 1.5, BY + 2.35, BZ + 5.8]]);
+    const lMed = V
+      ? mkCurve([[BODHI.x + 1.5, BY + 2.55, BODHI.z], [BODHI.x + 1.65, BY + 2.65, BODHI.z], [BODHI.x + 1.8, BY + 2.75, BODHI.z]])
+      : mkCurve([[BODHI.x + 1.35, BY + 2.25, BODHI.z], [BODHI.x + 1.6, BY + 2.4, BODHI.z], [BODHI.x + 1.85, BY + 2.55, BODHI.z]]);
+    const pPan = V
+      ? mkCurve([[BX + 2.0, BY + 2.5, BZ + 6.2], [BX - 1.2, BY + 2.9, BZ + 6.0], [BX - 4.2, BY + 3.25, BZ + 5.6]])
+      : mkCurve([[BX + 1.5, BY + 2.35, BZ + 5.8], [BX - 1.8, BY + 2.85, BZ + 5.6], [BX - 5.0, BY + 3.25, BZ + 5.2]]);
+    const lPan = V
+      ? mkCurve([[BODHI.x + 1.8, BY + 2.75, BODHI.z], [BX + 6.0, BY + 3.1, BZ], [PLAZA_C[0] - 4, BY + 3.5, BZ]])
+      : mkCurve([[BODHI.x + 1.85, BY + 2.55, BODHI.z], [BX + 8.0, BY + 3.1, BZ], [PLAZA_C[0] - 2, BY + 3.55, BZ]]);
+    _bodhiCurves = { pMed, lMed, pPan, lPan };
+    return _bodhiCurves;
+  };
+
+  const cleanupTransient = () => {
+    P.input.x = 0; P.input.z = 0; P.input.run = false;
+    if (P.animState) P.animState.oneShot = null;
+    if (ctx.emotes && ctx.emotes.current && ctx.emotes.stop) ctx.emotes.stop(true);
+    if (ctx.pockets && ctx.pockets.cur) ctx.pockets.exit();
+    if (ctx.indoorExit) ctx.indoorExit();
+    if (ctx.mg && ctx.mg.active) ctx.mg.exit(true);
+    if (P.vehicle && ctx.vehicles) ctx.vehicles.dismount && ctx.vehicles.dismount(null, true);
+    document.body.classList.remove('st-cut', 'rs-modal');
+    setEyes(0);
+  };
+
   const T = ctx.trailer = {
     ready: true,
+    scenes: TRAILER_SCENES,
+    _sceneMode: true,
     t: 0,
     _anim: null,
+    _hero: null,
     _kicked: false,
+
     reset() {
-      this.t = 0; curScene = ''; this._anim = null; this._hero = null; this._kicked = false;
-      if (ctx.indoorExit) ctx.indoorExit();
-      if (ctx.mg && ctx.mg.active) ctx.mg.exit();
-      if (P.vehicle && ctx.vehicles) ctx.vehicles.dismount && ctx.vehicles.dismount(null, true);
+      this.t = 0; activeScene = ''; localT = 0; this._anim = null; this._hero = null; this._kicked = false;
+      _bikeCamPos = null; _bikeCamLook = null;
+      cleanupTransient();
       if (P.hero && P.hero.anim && P.hero.anim.mixer) P.hero.anim.mixer.stopAllAction();
-      document.body.classList.remove('st-cut', 'rs-modal');
-      ctx.freeCam = true; P.frozen = true; P.input.x = 0; P.input.z = 0; P.input.run = false;
+      ctx.freeCam = true; P.frozen = true;
     },
+
     prewarmList() {
       return [
         [BODHI.seat[0], BODHI.seat[1]],
@@ -132,49 +217,137 @@ export function initTrailer(ctx) {
         [homeDoor[0], homeDoor[1]],
       ];
     },
-    tick(dt) {
-      const t = this.t;
+
+    enterScene(id) {
+      cleanupTransient();
+      activeScene = id; localT = 0; this._anim = null; this._hero = null; this._kicked = false;
+      _bikeCamPos = null; _bikeCamLook = null;
+      const [BX, BZ] = BODHI.seat;
+      const yG = ctx.terrain.heightAt(BX, BZ);
+
+      if (id === 'sky') {
+        ctx.freeCam = true; P.frozen = true; P.teleport(BX, BZ, yG); setHour(8.6);
+        setPostLook({ bloom: 0.24, warm: 0.085, sat: 1.12, con: 1.04, vig: 0.20, dof: 0 });
+      } else if (id === 'bodhi') {
+        ctx.freeCam = true; P.frozen = true;
+        P.teleport(BX, BZ, yG); P.pos.set(BX, yG, BZ);
+        const ry = computeEastYaw();
+        P.setRot && P.setRot(ry); P.root.rotation.set(0, ry, 0);
+        setHour(8.6);
+        if (P.hero && P.hero.anim && P.hero.anim.mixer) P.hero.anim.mixer.stopAllAction();
+        playLoop('floor', 0); setEyes(1);
+        setPostLook({ bloom: 0.22, warm: 0.09, sat: 1.12, con: 1.04, vig: 0.22, dof: 0.40 });
+      } else if (id === 'plaza') {
+        ctx.freeCam = true; P.frozen = true; setHour(9.0);
+        P.teleport(PLAZA_C[0], PLAZA_C[1]); playLoop('idle', 0);
+        setPostLook({ bloom: 0.24, warm: 0.085, sat: 1.13, con: 1.04, vig: 0.20, dof: 0 });
+      } else if (id === 'temple') {
+        const [TX, TZ] = TEMPLE_C;
+        ctx.freeCam = true; P.frozen = true; setHour(9.2); P.teleport(TX + 12, TZ + 14);
+        setPostLook({ bloom: 0.22, warm: 0.09, sat: 1.12, con: 1.05, vig: 0.22, dof: 0 });
+      } else if (id === 'airport') {
+        const [AX, AZ] = airTower;
+        ctx.freeCam = true; P.frozen = true; setHour(15.8); P.teleport(AX + 12, AZ + 12);
+        setPostLook({ bloom: 0.22, warm: 0.095, sat: 1.11, con: 1.04, vig: 0.20, dof: 0 });
+      } else if (id === 'station') {
+        ctx.freeCam = true; P.frozen = true; setHour(16.2); P.teleport(stPt.x, stPt.z);
+        setPostLook({ bloom: 0.24, warm: 0.10, sat: 1.12, con: 1.05, vig: 0.22, dof: 0 });
+      } else if (id === 'sea') {
+        ctx.freeCam = true; P.frozen = true; setHour(16.5); P.teleport(seaC[0], seaC[1]);
+        setPostLook({ bloom: 0.26, warm: 0.10, sat: 1.14, con: 1.04, vig: 0.20, dof: 0 });
+      } else if (id === 'home') {
+        setHour(10.5); ctx.freeCam = true; P.frozen = true;
+        const d = ctx.pockets && ctx.pockets.defs.find(q => q.id === 'home-0');
+        if (d) {
+          P.teleport(d.door.x, d.door.z + 1.4, 1.2);
+          ctx.pockets.enter(d);
+          this._homeO = d.origin || [-360, -900];
+        }
+        playLoop('idle', 0);
+        setPostLook({ bloom: 0.22, warm: 0.08, sat: 1.10, con: 1.04, vig: 0.22, dof: 0.35 });
+      } else if (id === 'bike') {
+        ctx.freeCam = false; P.frozen = false; setHour(16.1);
+        // Bắt đầu trên cung đường vòng đầy hoa/cây quanh trường (góc a = 2.38 rad → đạp ngược chiều kim đồng hồ về phía hồ & quảng trường)
+        const a0 = 2.38, rx = Math.cos(a0) * RING_ROAD_R, rz = Math.sin(a0) * RING_ROAD_R;
+        P.teleport(rx, rz, ctx.terrain.heightAt(rx, rz));
+        const fx0 = -Math.sin(a0), fz0 = Math.cos(a0);
+        P.setRot && P.setRot(Math.atan2(fx0, fz0));
+        if (ctx.vehicles && !P.vehicle) ctx.vehicles.toggleBike(0);
+        P.input.x = fx0; P.input.z = fz0; P.input.run = false;
+        setPostLook({ bloom: 0.22, warm: 0.10, sat: 1.13, con: 1.05, vig: 0.22, dof: 0.36 });
+      } else if (id === 'mg') {
+        setHour(16.0);
+        const _pm = ctx.premium; ctx.premium = null;
+        if (ctx.mg && ctx.mg.start) {
+          ctx.mg.start('football', null, { spot: [-35, 118, 0, ctx.terrain.heightAt(-35, 118)] });
+          ctx.mg.skipFly && ctx.mg.skipFly();
+        }
+        ctx.premium = _pm;
+        setPostLook({ bloom: 0.20, warm: 0.085, sat: 1.12, con: 1.04, vig: 0.18, dof: 0 });
+      } else if (id === 'night') {
+        ctx.freeCam = true; P.frozen = true; setHour(22.2); P.teleport(PLAZA_C[0], PLAZA_C[1]);
+        setPostLook({ bloom: 0.38, warm: 0.03, sat: 1.12, con: 1.06, vig: 0.26, dof: 0 });
+      } else if (id === 'sunset') {
+        ctx.freeCam = true; P.frozen = true; setHour(17.5); P.teleport(0, 0);
+        setPostLook({ bloom: 0.30, warm: 0.12, sat: 1.14, con: 1.05, vig: 0.24, dof: 0 });
+      }
+      // Đặt ngay camera khung 0 TRƯỚC khi vẽ bất kỳ khung nào
+      this.tickScene(0);
+    },
+
+    setScene(id, lt) {
+      if (activeScene !== id) this.enterScene(id);
+      localT = lt;
+    },
+
+    tickScene(dt) {
+      const id = activeScene;
+      if (!id) return;
+      const meta = TRAILER_SCENES.find(s => s.id === id) || { frames30: 68 };
+      const dur = meta.frames30 / 30;
+      const t = clamp(localT, 0, dur);
+      const u = smootherstep(t / dur);
       const [BX, BZ] = BODHI.seat;
       const BY = (ctx.bodhi ? ctx.bodhi.seat[1] : (ctx.terrain.heightAt(BX, BZ) + 0.3));
       const yG = ctx.terrain.heightAt(BX, BZ);
 
-      // ---------- UI & Typography (tỷ lệ vàng 0.382 / 0.618, lề ≥68, dọc chừa ≥178) ----------
-      let cardOp = 0, cardTop = V ? '38.2%' : '38.2%', cardTitle = 'ĐẢO RUBIK', cardSub = '', cardY = 0;
+      // ---------- UI: chữ chỉ hiện SAU khi hình ổn định 262 ms (+ 133 ms nửa hoà tan) ----------
+      let cardOp = 0, cardTop = '38.2%', cardTitle = 'ĐẢO RUBIK', cardSub = '', cardY = 0;
       let capText = '', capOp = 0;
-      if (t < 3.0) {
-        cardOp = fadeWin(t, 0.2, 2.95, 0.424, 0.262);
-        cardY = lerp(18, 0, smooth(t / 0.686));
-        cardTop = '38.2%';
+      const capIn = 0.40, capOut = dur - 0.15;
+
+      if (id === 'sky') {
+        cardOp = fadeWin(t, 0.262, dur - 0.18, 0.382, 0.262);
+        cardY = lerp(16, 0, smootherstep((t - 0.262) / 0.618));
         cardSub = 'Thế giới học mà chơi';
-      } else if (t < 8.0) {
-        capOp = fadeWin(t, 3.3, 7.75, 0.262, 0.262);
-        capText = t < 5.6 ? 'Hít thở bình yên dưới gốc bồ đề…' : 'Sẵn sàng cho ngày mới!';
-      } else if (t < 13.0) {
-        capOp = fadeWin(t, 8.2, 12.75, 0.262, 0.262);
-        capText = 'Quảng trường Rubik · Trường Rubik rộng mở';
-      } else if (t < 15.0) {
-        capOp = fadeWin(t, 13.15, 14.85, 0.262, 0.262); capText = 'Đền Tri Thức cổ kính';
-      } else if (t < 17.0) {
-        capOp = fadeWin(t, 15.15, 16.85, 0.262, 0.262); capText = 'Sân bay Cánh Diều & Đài kiểm soát';
-      } else if (t < 19.0) {
-        capOp = fadeWin(t, 17.15, 18.85, 0.262, 0.262); capText = 'Ga Đảo Rubik mái kính';
-      } else if (t < 21.0) {
-        capOp = fadeWin(t, 19.15, 20.85, 0.262, 0.262); capText = 'Làng nổi Vịnh Én';
-      } else if (t < 23.0) {
-        capOp = fadeWin(t, 21.15, 22.85, 0.262, 0.262); capText = '13 ngôi nhà ấm cúng vào tận bên trong';
-      } else if (t < 25.0) {
-        capOp = fadeWin(t, 23.15, 24.85, 0.262, 0.262); capText = 'Đạp xe dạo quanh thị trấn';
-      } else if (t < 27.0) {
-        capOp = fadeWin(t, 25.15, 26.85, 0.262, 0.262); capText = 'Vui học qua Mini Game 3D';
-      } else if (t < 29.0) {
-        capOp = fadeWin(t, 27.15, 28.85, 0.262, 0.262); capText = 'Lung linh ánh đèn đêm hội';
-      } else {
-        cardOp = fadeWin(t, 29.5, 34.2, 0.686, 0.01);
-        cardTop = V ? '38.2%' : '38.2%';
-        cardY = lerp(24, 0, smooth((t - 29.5) / 0.686));
+      } else if (id === 'bodhi') {
+        if (t < 3.4) { capOp = fadeWin(t, capIn, 3.3, 0.262, 0.262); capText = 'Hít thở bình yên dưới gốc bồ đề…'; }
+        else { capOp = fadeWin(t, 3.55, capOut, 0.262, 0.262); capText = 'Sẵn sàng cho ngày mới!'; }
+      } else if (id === 'plaza') {
+        capOp = fadeWin(t, capIn, capOut, 0.262, 0.262); capText = 'Quảng trường Rubik · Trường Rubik rộng mở';
+      } else if (id === 'temple') {
+        capOp = fadeWin(t, capIn, capOut, 0.262, 0.262); capText = 'Đền Tri Thức cổ kính';
+      } else if (id === 'airport') {
+        capOp = fadeWin(t, capIn, capOut, 0.262, 0.262); capText = 'Sân bay Cánh Diều & Đài kiểm soát';
+      } else if (id === 'station') {
+        capOp = fadeWin(t, capIn, capOut, 0.262, 0.262); capText = 'Ga Đảo Rubik mái kính';
+      } else if (id === 'sea') {
+        capOp = fadeWin(t, capIn, capOut, 0.262, 0.262); capText = 'Làng nổi Vịnh Én';
+      } else if (id === 'home') {
+        capOp = fadeWin(t, capIn, capOut, 0.262, 0.262); capText = '13 ngôi nhà ấm cúng vào tận bên trong';
+      } else if (id === 'bike') {
+        capOp = fadeWin(t, capIn, capOut, 0.262, 0.262); capText = 'Đạp xe dạo quanh thị trấn';
+      } else if (id === 'mg') {
+        capOp = fadeWin(t, capIn, capOut, 0.262, 0.262); capText = 'Vui học qua Mini Game 3D';
+      } else if (id === 'night') {
+        capOp = fadeWin(t, capIn, capOut, 0.262, 0.262); capText = 'Lung linh ánh đèn đêm hội';
+      } else if (id === 'sunset') {
+        cardOp = fadeWin(t, 0.55, dur + 1, 0.618, 0.01);
+        cardY = lerp(22, 0, smootherstep((t - 0.55) / 0.686));
         cardTitle = 'ĐẢO RUBIK';
         cardSub = 'Học vui mỗi ngày';
       }
+
       card.style.opacity = cardOp;
       card.style.top = cardTop;
       card.style.transform = `translateY(calc(-50% + ${cardY.toFixed(1)}px))`;
@@ -184,243 +357,112 @@ export function initTrailer(ctx) {
       cap.style.opacity = capOp;
       cap.style.bottom = V ? '210px' : '84px';
 
-      // ---------- 1. 0–3 s: Mở màn bầu trời sáng đẹp + tiêu đề ----------
-      if (t < 3.0) {
-        if (curScene !== 'sky') {
-          curScene = 'sky'; ctx.freeCam = true; P.frozen = true;
-          P.teleport(BX, BZ, yG); setHour(9.4);
-        }
-        const k = smooth(t / 3.0);
-        setCam([BX - 10, lerp(28, 17, k), BZ + 24], [PLAZA_C[0] + 18, lerp(24, 11, k), PLAZA_C[1] - 4], V ? 60 : 50);
-      }
-
-      // ---------- 2. 3–8 s: Thiền dưới gốc cây bồ đề → mở mắt → đứng dậy ----------
-      else if (t < 8.0) {
-        if (curScene !== 'bodhi') {
-          curScene = 'bodhi'; ctx.freeCam = true; P.frozen = true;
-          P.teleport(BX, BZ, yG); P.pos.set(BX, yG, BZ);
-          if (P.animState) P.animState.oneShot = null;
-          if (ctx.emotes && ctx.emotes.current && ctx.emotes.stop) ctx.emotes.stop(true);
-          let ry = Math.PI / 2;
-          const h = P.hero, H = h && h.vrm && h.vrm.humanoid;
-          if (H) {
-            P.root.rotation.set(0, ry, 0); P.root.updateMatrixWorld(true);
-            const aL = H.getRawBoneNode('leftUpperArm'), aR = H.getRawBoneNode('rightUpperArm');
-            if (aL && aR) {
-              const va = new THREE.Vector3(), vb = new THREE.Vector3();
-              aL.getWorldPosition(va); aR.getWorldPosition(vb);
-              va.sub(vb).cross(new THREE.Vector3(0, 1, 0));
-              if (va.x < 0) ry += Math.PI;
-            }
-          }
-          P.setRot && P.setRot(ry); P.root.rotation.set(0, ry, 0);
-          setHour(8.9); this._anim = null;
-          if (h && h.anim && h.anim.mixer) h.anim.mixer.stopAllAction();
-        }
-        const h = P.hero;
+      // ---------- CAMERA & ANIMATION TỪNG CẢNH ----------
+      if (id === 'sky') {
+        const cp = mkCurve([[BX - 10, 27, BZ + 24], [BX - 10, 22, BZ + 23], [BX - 9, 17.5, BZ + 21]]);
+        const cl = mkCurve([[PLAZA_C[0] + 18, 22, PLAZA_C[1] - 4], [PLAZA_C[0] + 14, 16, PLAZA_C[1] - 3], [PLAZA_C[0] + 10, 11.5, PLAZA_C[1] - 2]]);
+        setCam(cp.getPoint(u), cl.getPoint(u), V ? 60 : 50);
+      } else if (id === 'bodhi') {
+        const h = P.hero, cv = ensureBodhiCurves(BX, BY, BZ);
         if (P.animState) P.animState.oneShot = null;
-        if (t < 5.7) {
-          setHeroAnim('floor', 0); setEyes(1);
+        // 0..2.35s ngồi thiền · 2.35..3.55s crossFadeTo(Idle, 0.85s) + nâng hông smootherstep · 3.55..4.00s giữ khung đứng +450ms · 4.00..5.27s lia êm ra Rubik
+        if (t < 2.35) {
+          playLoop('floor', 0); setEyes(1);
           P.root.position.set(BX, BY, BZ);
-          if (h && h.anim) h.anim.update(dt);
-          const k = smooth((t - 3.0) / 2.7);
-          if (V) {
-            setCam(
-              [BX + lerp(3.0, 2.0, k), BY + lerp(2.1, 2.5, k), BZ + lerp(7.0, 6.2, k)],
-              [BODHI.x + 1.5, BY + lerp(2.6, 2.8, k), BODHI.z],
-              62
-            );
-          } else {
-            setCam(
-              [BX + lerp(3.2, 1.4, k), BY + lerp(2.0, 2.35, k), BZ + lerp(6.4, 5.8, k)],
-              [BODHI.x + lerp(1.3, 1.8, k), BY + lerp(2.3, 2.55, k), BODHI.z],
-              54
-            );
-          }
+          const ku = smootherstep(t / 2.35);
+          setCam(cv.pMed.getPoint(ku * 0.72), cv.lMed.getPoint(ku * 0.72), V ? 60 : 52);
+        } else if (t < 4.00) {
+          const rise = smootherstep((t - 2.35) / 1.20);
+          setEyes(1 - clamp((t - 2.30) / 0.45));
+          playLoop('idle', 0.85);
+          P.root.position.set(BX + rise * 0.45, lerp(BY, yG, rise), BZ);
+          const ku = 0.72 + 0.28 * smootherstep((t - 2.35) / 1.65);
+          setCam(cv.pMed.getPoint(ku), cv.lMed.getPoint(ku), V ? 60 : 52);
         } else {
-          const rise = smooth((t - 5.7) / 1.0);
-          setEyes(1 - clamp((t - 5.6) / 0.424));
-          setHeroAnim('idle', 0.424);
-          P.root.position.set(BX + rise * 0.6, lerp(BY, yG, rise), BZ);
-          if (h && h.anim) h.anim.update(dt);
-          const k = smooth((t - 5.7) / 2.3);
-          const px = lerp(BX + (V ? 2.0 : 1.4), BX - (V ? 4.8 : 5.4), k);
-          const py = BY + lerp(2.5, 3.3, k);
-          const pz = BZ + lerp(V ? 6.2 : 5.8, V ? 5.6 : 5.2, k);
-          const lx = lerp(BODHI.x + 1.8, PLAZA_C[0] - 2, k);
-          const ly = BY + lerp(2.6, 3.6, k);
-          const lz = BZ;
-          setCam([px, py, pz], [lx, ly, lz], V ? 62 : 52);
+          setEyes(0); playLoop('idle', 0.85);
+          P.root.position.set(BX + 0.45, yG, BZ);
+          const kp = smootherstep((t - 4.00) / Math.max(0.01, dur - 4.00));
+          setCam(cv.pPan.getPoint(kp), cv.lPan.getPoint(kp), V ? 60 : 52);
         }
-      }
-
-      // ---------- 3. 8–13 s: Lia từ cây bồ đề → Bùng binh Rubik → Trường Rubik ----------
-      else if (t < 13.0) {
-        if (curScene !== 'plaza') {
-          curScene = 'plaza'; ctx.freeCam = true; P.frozen = true; setHour(9.4);
-          P.teleport(PLAZA_C[0], PLAZA_C[1]); setHeroAnim('idle', 0);
-        }
-        const k = smooth((t - 8.0) / 5.0);
-        if (V) {
-          setCam(
-            [lerp(BX - 1, PLAZA_C[0] - 24, k), lerp(4.6, 13.5, k), lerp(BZ + 13, PLAZA_C[1] + 22, k)],
-            [lerp(PLAZA_C[0], GATE3[0], k * 0.72), lerp(3.6, 5.2, k), PLAZA_C[1]],
-            60
-          );
-        } else {
-          setCam(
-            [lerp(BX + 2, PLAZA_C[0] - 25, k), lerp(4.8, 12.2, k), lerp(BZ + 12, PLAZA_C[1] + 22, k)],
-            [lerp(PLAZA_C[0] - 2, GATE3[0] - 2, k), lerp(3.6, 5.5, k), PLAZA_C[1]],
-            50
-          );
-        }
-      }
-
-      // ---------- 4a. 13–15 s: Đền Tri Thức ----------
-      else if (t < 15.0) {
+        if (h && h.anim && dt > 0) h.anim.update(dt);
+      } else if (id === 'plaza') {
+        const cp = V
+          ? mkCurve([[BX + 1, 5.2, BZ + 13], [PLAZA_C[0] - 12, 9.2, PLAZA_C[1] + 18], [PLAZA_C[0] - 24, 13.0, PLAZA_C[1] + 22]])
+          : mkCurve([[BX + 3, 5.0, BZ + 12], [PLAZA_C[0] - 11, 8.6, PLAZA_C[1] + 17], [PLAZA_C[0] - 25, 12.0, PLAZA_C[1] + 21]]);
+        const cl = V
+          ? mkCurve([[PLAZA_C[0], 3.6, PLAZA_C[1]], [lerp(PLAZA_C[0], GATE3[0], 0.36), 4.4, PLAZA_C[1]], [lerp(PLAZA_C[0], GATE3[0], 0.72), 5.2, PLAZA_C[1]]])
+          : mkCurve([[PLAZA_C[0] - 2, 3.6, PLAZA_C[1]], [lerp(PLAZA_C[0], GATE3[0], 0.48), 4.6, PLAZA_C[1]], [GATE3[0] - 2, 5.4, PLAZA_C[1]]]);
+        setCam(cp.getPoint(u), cl.getPoint(u), V ? 60 : 50);
+      } else if (id === 'temple') {
         const [TX, TZ] = TEMPLE_C, ty = ctx.terrain.heightAt(TX, TZ);
-        if (curScene !== 'temple') {
-          curScene = 'temple'; ctx.freeCam = true; P.frozen = true; setHour(10.5);
-          P.teleport(TX + 12, TZ + 14);
-        }
-        const k = smooth((t - 13.0) / 2.0);
-        setCam([TX + lerp(20, 14, k), ty + lerp(6.8, 4.6, k), TZ + lerp(16, 20, k)], [TX, ty + 3.2, TZ], V ? 58 : 48);
-      }
-
-      // ---------- 4b. 15–17 s: Sân bay & Đài kiểm soát ----------
-      else if (t < 17.0) {
+        const cp = mkCurve([[TX + 20, ty + 6.6, TZ + 16], [TX + 17.5, ty + 5.6, TZ + 18.2], [TX + 14.5, ty + 4.7, TZ + 20]]);
+        setCam(cp.getPoint(u), [TX, ty + 3.2, TZ], V ? 58 : 48);
+      } else if (id === 'airport') {
         const [AX, AZ] = airTower, ay = Math.max(ctx.terrain.heightAt(AX, AZ), 1.2);
-        if (curScene !== 'airport') {
-          curScene = 'airport'; ctx.freeCam = true; P.frozen = true; setHour(14.5);
-          P.teleport(AX + 12, AZ + 12);
-        }
-        const k = smooth((t - 15.0) / 2.0);
-        setCam([AX - lerp(24, 13, k), ay + lerp(11.5, 23.0, k), AZ + lerp(32, 26, k)], [AX + 6, ay + lerp(11.5, 15.5, k), AZ - 3], V ? 62 : 52);
-      }
-
-      // ---------- 4c. 17–19 s: Ga Đảo Rubik mái kính (góc thoáng phía sân ga + biển, rõ biển chữ & tháp đồng hồ) ----------
-      else if (t < 19.0) {
-        const sy = YA + PLAT_H;
-        if (curScene !== 'station') {
-          curScene = 'station'; ctx.freeCam = true; P.frozen = true; setHour(16.0);
-          P.teleport(stPt.x, stPt.z);
-        }
-        const k = smooth((t - 17.0) / 2.0);
-        const nx = stPt.tz, nz = -stPt.tx;
-        const latCam = lerp(9.5, 13.5, k), sCam = lerp(25.5, 17.5, k);
-        const latLook = -5.5, sLook = 4.0;
-        setCam(
-          [stPt.x - nx * latCam + stPt.tx * sCam, sy + lerp(4.8, 6.4, k), stPt.z - nz * latCam + stPt.tz * sCam],
-          [stPt.x - nx * latLook + stPt.tx * sLook, sy + 4.4, stPt.z - nz * latLook + stPt.tz * sLook],
-          V ? 60 : 48
-        );
-      }
-
-      // ---------- 4d. 19–21 s: Làng nổi Vịnh Én ----------
-      else if (t < 21.0) {
-        if (curScene !== 'sea') {
-          curScene = 'sea'; ctx.freeCam = true; P.frozen = true; setHour(16.7);
-          P.teleport(seaC[0], seaC[1]);
-        }
-        const k = smooth((t - 19.0) / 2.0);
-        setCam([seaC[0] - lerp(32, 16, k), lerp(11.5, 6.8, k), seaC[1] + lerp(32, 22, k)], [seaC[0] + 6, 2.0, seaC[1] - 4], V ? 58 : 50);
-      }
-
-      // ---------- 5a. 21–23 s: Vào nhà ở ấm cúng (nội thất 3D — camera sẵn bên trong, không dính tường ngoài) ----------
-      else if (t < 23.0) {
-        if (curScene !== 'home') {
-          curScene = 'home'; setHour(10.5); ctx.freeCam = true; P.frozen = true;
-          const d = ctx.pockets && ctx.pockets.defs.find(q => q.id === 'home-0');
-          if (d) {
-            P.teleport(d.door.x, d.door.z + 1.4, 1.2);
-            ctx.pockets.enter(d);
-            this._homeO = d.origin || [-360, -900];
-          }
-        }
+        const cp = mkCurve([[AX - 23, ay + 12.0, AZ + 31], [AX - 18.5, ay + 17.2, AZ + 28.5], [AX - 13.5, ay + 22.0, AZ + 26]]);
+        const cl = mkCurve([[AX + 6, ay + 11.5, AZ - 3], [AX + 6, ay + 13.5, AZ - 3], [AX + 6, ay + 15.2, AZ - 3]]);
+        setCam(cp.getPoint(u), cl.getPoint(u), V ? 62 : 52);
+      } else if (id === 'station') {
+        const sy = YA + PLAT_H, nx = stPt.tz, nz = -stPt.tx;
+        const pAt = (lat, s, dy) => [stPt.x - nx * lat + stPt.tx * s, sy + dy, stPt.z - nz * lat + stPt.tz * s];
+        const cp = mkCurve([pAt(9.8, 25.0, 4.9), pAt(11.6, 21.5, 5.6), pAt(13.4, 17.8, 6.2)]);
+        setCam(cp.getPoint(u), pAt(-5.5, 4.0, 4.4), V ? 60 : 48);
+      } else if (id === 'sea') {
+        const cp = mkCurve([[seaC[0] - 31, 11.0, seaC[1] + 31], [seaC[0] - 24, 9.0, seaC[1] + 26.5], [seaC[0] - 16.5, 7.0, seaC[1] + 22]]);
+        setCam(cp.getPoint(u), [seaC[0] + 6, 2.0, seaC[1] - 4], V ? 58 : 50);
+      } else if (id === 'home') {
         const o = this._homeO || [-360, -900], py = P.pos.y, h = P.hero;
         P.root.position.set(o[0] - 1.2, py, o[1] - 3.2);
         P.root.rotation.set(0, Math.PI * 0.85, 0);
-        setHeroAnim('idle', 0); if (h && h.anim) h.anim.update(dt);
-        const k = smooth((t - 21.0) / 2.0);
-        setCam([o[0] + lerp(2.4, 0.2, k), py + (V ? 2.5 : 2.35), o[1] - 0.65], [o[0] - 2.3, py + 1.2, o[1] - 5.4], V ? 62 : 52);
-      }
-
-      // ---------- 5b. 23–25 s: Cảnh chơi — Đạp xe quanh thị trấn ----------
-      else if (t < 25.0) {
-        if (curScene !== 'bike') {
-          curScene = 'bike';
-          if (ctx.pockets && ctx.pockets.cur) ctx.pockets.exit();
-          if (ctx.indoorExit) ctx.indoorExit();
-          ctx.freeCam = false; P.frozen = false; setHour(10.5);
-          const rx = -55, rz = Math.sqrt(RING_ROAD_R * RING_ROAD_R - rx * rx);
-          P.teleport(rx, rz, ctx.terrain.heightAt(rx, rz));
-          P.setRot && P.setRot(Math.atan2(rz, -rx));
-          if (ctx.vehicles && !P.vehicle) ctx.vehicles.toggleBike(0);
-          P.input.run = true;
-        }
+        playLoop('idle', 0); if (h && h.anim && dt > 0) h.anim.update(dt);
+        const cp = mkCurve([[o[0] + 2.3, py + (V ? 2.45 : 2.32), o[1] - 0.65], [o[0] + 1.2, py + (V ? 2.40 : 2.30), o[1] - 0.68], [o[0] + 0.1, py + (V ? 2.38 : 2.28), o[1] - 0.72]]);
+        setCam(cp.getPoint(u), [o[0] - 2.3, py + 1.2, o[1] - 5.4], V ? 62 : 52);
+      } else if (id === 'bike') {
+        const curR = Math.hypot(P.pos.x, P.pos.z) || RING_ROAD_R;
         const a = Math.atan2(P.pos.z, P.pos.x);
-        const fx = -Math.sin(a), fz = Math.cos(a);
-        P.input.x = fx; P.input.z = fz; P.input.run = true;
-        const k = smooth((t - 23.0) / 2.0);
-        const dist = lerp(4.6, 5.4, k);
-        setCam([P.pos.x + fx * dist - P.pos.x / 92 * 2.8, P.pos.y + 1.95, P.pos.z + fz * dist - P.pos.z / 92 * 2.8], [P.pos.x, P.pos.y + 1.15, P.pos.z], V ? 56 : 48);
-      }
-
-      // ---------- 5c. 25–27 s: Mini game Bóng đá 3D ----------
-      else if (t < 27.0) {
-        if (curScene !== 'mg') {
-          curScene = 'mg';
-          P.input.x = 0; P.input.z = 0; P.input.run = false;
-          if (P.vehicle && ctx.vehicles) ctx.vehicles.dismount && ctx.vehicles.dismount(null, true);
-          document.body.classList.remove('st-cut', 'rs-modal');
-          setHour(15.6);
-          const _pm = ctx.premium; ctx.premium = null;
-          if (ctx.mg && ctx.mg.start) {
-            ctx.mg.start('football', null, { spot: [-35, 118, 0, ctx.terrain.heightAt(-35, 118)] });
-            ctx.mg.skipFly && ctx.mg.skipFly();
-          }
-          ctx.premium = _pm;
-        }
-        if (!this._kicked && t > 25.25) {
+        const rCorr = clamp((curR - RING_ROAD_R) * 0.22, -0.35, 0.35);
+        const fx = -Math.sin(a) - rCorr * Math.cos(a);
+        const fz = Math.cos(a) - rCorr * Math.sin(a);
+        const fl = Math.hypot(fx, fz) || 1;
+        P.input.x = fx / fl; P.input.z = fz / fl; P.input.run = false;
+        // Góc máy chạy song song chếch 30–37° phía trước-phải (thấy rõ mặt, tay lái, giỏ, chân đạp, cỡ ổn định 38–62%)
+        const rYaw = P.rot ?? Math.atan2(fx, fz);
+        const fwdX = Math.sin(rYaw), fwdZ = Math.cos(rYaw);
+        const rightX = -fwdZ, rightZ = fwdX;
+        const ang = lerp(0.52, 0.64, u);
+        const dist = V ? 4.75 : 4.25;
+        const wantP = new THREE.Vector3(
+          P.pos.x + fwdX * (dist * Math.cos(ang)) + rightX * (dist * Math.sin(ang)),
+          P.pos.y + lerp(1.48, 1.56, u),
+          P.pos.z + fwdZ * (dist * Math.cos(ang)) + rightZ * (dist * Math.sin(ang))
+        );
+        const wantL = new THREE.Vector3(
+          P.pos.x + fwdX * 0.28 - rightX * (V ? 0.0 : 0.18),
+          P.pos.y + 1.02,
+          P.pos.z + fwdZ * 0.28 - rightZ * (V ? 0.0 : 0.18)
+        );
+        if (!_bikeCamPos || dt === 0) { _bikeCamPos = wantP.clone(); _bikeCamLook = wantL.clone(); }
+        else { const sm = 1 - Math.exp(-dt * 12); _bikeCamPos.lerp(wantP, sm); _bikeCamLook.lerp(wantL, sm); }
+        setCam(_bikeCamPos, _bikeCamLook, V ? 50 : 44);
+      } else if (id === 'mg') {
+        if (!this._kicked && t > 0.45) {
           const btn = document.querySelector('#rwQ button[data-ok="1"], #rwQ .ch button');
           if (btn) { btn.click(); this._kicked = true; }
         }
         if (ctx.mg && ctx.mg.api && ctx.mg.api.root) {
-          if (cam.far < 420) { cam.far = 420; cam.updateProjectionMatrix(); }
           const r = ctx.mg.api.root.position;
-          const k = smooth((t - 25.0) / 2.0);
-          setCam([r.x + (V ? lerp(1.8, 0.9, k) : lerp(3.4, 2.2, k)), r.y + lerp(2.8, 3.4, k), r.z + lerp(10.5, 8.6, k)], [r.x, r.y + 1.5, r.z - 6.0], V ? 64 : 50);
+          const cp = V
+            ? mkCurve([[r.x + 1.8, r.y + 2.8, r.z + 10.4], [r.x + 1.35, r.y + 3.1, r.z + 9.5], [r.x + 0.9, r.y + 3.4, r.z + 8.6]])
+            : mkCurve([[r.x + 3.3, r.y + 2.8, r.z + 10.4], [r.x + 2.75, r.y + 3.1, r.z + 9.5], [r.x + 2.2, r.y + 3.4, r.z + 8.6]]);
+          setCam(cp.getPoint(u), [r.x, r.y + 1.5, r.z - 6.0], V ? 64 : 50);
         }
-      }
-
-      // ---------- 5d. 27–29 s: Đêm hội rực đèn tại Quảng trường + Trường ----------
-      else if (t < 29.0) {
-        if (curScene !== 'night') {
-          curScene = 'night';
-          if (ctx.mg && ctx.mg.exit) ctx.mg.exit();
-          ctx.freeCam = true; P.frozen = true; setHour(22.0);
-          P.teleport(PLAZA_C[0] - 8, PLAZA_C[1]);
-        }
-        const k = smooth((t - 27.0) / 2.0);
-        setCam(
-          [PLAZA_C[0] - lerp(28, 18, k), lerp(8.5, 11.5, k), PLAZA_C[1] + lerp(24, 18, k)],
-          [lerp(PLAZA_C[0], GATE3[0] + 2, 0.52), 4.6, PLAZA_C[1]],
-          V ? 60 : 50
-        );
-      }
-
-      // ---------- 6. 29–34 s: Toàn cảnh đảo hoàng hôn + Dòng kết ----------
-      else {
-        if (curScene !== 'end') {
-          curScene = 'end'; ctx.freeCam = true; P.frozen = true; setHour(17.35);
-          P.teleport(0, 0);
-        }
-        const k = smooth((t - 29.0) / 5.0);
-        setCam(
-          [lerp(-118, -172, k), lerp(48, 78, k), lerp(124, 178, k)],
-          [0, lerp(11, 7, k), 0],
-          V ? 58 : 48
-        );
+      } else if (id === 'night') {
+        const cp = mkCurve([[PLAZA_C[0] - 25, 10.2, PLAZA_C[1] + 22], [PLAZA_C[0] - 20.5, 9.5, PLAZA_C[1] + 19], [PLAZA_C[0] - 16.5, 8.8, PLAZA_C[1] + 16]]);
+        setCam(cp.getPoint(u), [GATE3[0] - 8, 5.0, GATE3[1]], V ? 60 : 50);
+      } else if (id === 'sunset') {
+        const cp = mkCurve([[-118, 44, 140], [-95, 58, 128], [-72, 70, 114]]);
+        const cl = mkCurve([[0, 8, 0], [0, 5, 0], [0, 2, 0]]);
+        setCam(cp.getPoint(u), cl.getPoint(u), V ? 62 : 52);
       }
     },
   };

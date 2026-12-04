@@ -33,13 +33,13 @@ export function createPost(renderer, scene, camera) {
   const grade = {
     tDiffuse: { value: null }, uAmt: { value: Q.vignette },
     uLift: { value: new THREE.Vector3() }, uGain: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1 }, uCon: { value: 1 }, uWarm: { value: Q.warmth }, uSat0: { value: Q.saturation },
-    uSunUV: { value: new THREE.Vector2(0.5, 0.5) }, uRays: { value: 0 }, uSharp: { value: 0.18 }, uTexel: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uRayCol: { value: new THREE.Color('#ffe2a8') }, uAsp: { value: 1 }, uAA: { value: Q.msaa ? 0 : 1 },
+    uSunUV: { value: new THREE.Vector2(0.5, 0.5) }, uRays: { value: 0 }, uSharp: { value: 0.18 }, uTexel: { value: new THREE.Vector2(1 / 1280, 1 / 720) }, uRayCol: { value: new THREE.Color('#ffe2a8') }, uAsp: { value: 1 }, uAA: { value: Q.msaa ? 0 : 1 }, uDof: { value: 0 },
     toneMappingExposure: { value: 1 },
   };
   const vignette = new ShaderPass({
     uniforms: grade,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float uAmt, uSat, uCon, uRays, uAsp, uWarm, uSat0, uSharp, uAA; uniform vec3 uLift, uGain, uRayCol; uniform vec2 uSunUV, uTexel; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uAmt, uSat, uCon, uRays, uAsp, uWarm, uSat0, uSharp, uAA, uDof; uniform vec3 uLift, uGain, uRayCol; uniform vec2 uSunUV, uTexel; varying vec2 vUv;
       ${FIN}
       vec3 tx(vec2 q){ return fin(texture2D(tDiffuse, q).rgb); }
       float lu(vec3 v){ v = v / (1. + v); return dot(v, vec3(0.299, 0.587, 0.114)); }   // độ sáng sau nén (HDR → gần mắt nhìn)
@@ -65,6 +65,15 @@ export function createPost(renderer, scene, camera) {
           for (int i = 0; i < 12; i++) { q += dv; vec3 s = fin(texture2D(tDiffuse, clamp(q, 0., 1.)).rgb); acc += smoothstep(0.78, 1.0, max(s.r, max(s.g, s.b))) * w; w *= 0.9; }
           vec2 o = (vUv - uSunUV) * vec2(uAsp, 1.); float fall = exp(-dot(o, o) * 2.2);
           c.rgb += uRayCol * acc / 7.2 * fall * uRays;
+        }
+        if (uDof > 0.005) {
+          vec2 dd = (vUv - vec2(0.5, 0.48)) * vec2(1.0, 0.9);
+          float blurK = smoothstep(0.24, 0.68, length(dd)) * uDof;
+          if (blurK > 0.004) {
+            vec2 off = uTexel * (2.6 * blurK);
+            vec3 bcol = 0.25 * (tx(vUv + vec2(off.x, off.y)) + tx(vUv + vec2(-off.x, off.y)) + tx(vUv + vec2(off.x, -off.y)) + tx(vUv + vec2(-off.x, -off.y)));
+            c.rgb = mix(c.rgb, bcol, min(0.75, blurK));
+          }
         }
         c.rgb = uLift + c.rgb * uGain;                                         // tông màu theo giờ (sáng ấm, đêm lam)
         float l = dot(c.rgb, vec3(0.299, 0.587, 0.114)); c.rgb = max(mix(vec3(l), c.rgb, uSat * uSat0), 0.);
