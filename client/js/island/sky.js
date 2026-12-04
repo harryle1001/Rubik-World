@@ -59,16 +59,31 @@ export function createSky(scene) {
         c += uSunCol * (pow(s, 5.) * 0.6 * low * exp(-max(d.y, 0.) * 5.) + pow(s, 30.) * 0.25);
         c += uSunCol * smoothstep(0.9985, 0.9992, s) * 1.6 * step(-0.03, uSun.y);
         c += uSunCol * pow(s, 3.) * 0.06 * (1. - y) * step(-0.03, uSun.y);   // quầng ấm rộng quanh mặt trời
+        // hoàng hôn/bình minh: dải màu xếp tầng sát chân trời (cam → hồng đào → tím oải hương), đậm phía mặt trời, nhạt dần sang phía đối diện
+        if (low > 0.01 && d.y > -0.004) {
+          float yy = max(d.y, 0.), az = dot(normalize(vec3(d.x, 0., d.z) + 1e-4), normalize(vec3(uSun.x, 0., uSun.z) + 1e-4)) * 0.5 + 0.5;
+          vec3 band = mix(vec3(1., 0.63, 0.36), vec3(0.97, 0.57, 0.62), smoothstep(0.013, 0.089, yy));
+          band = mix(band, vec3(0.63, 0.53, 0.84), smoothstep(0.089, 0.236, yy));
+          float bw = (1. - smoothstep(0.034, 0.382, yy)) * low * (0.24 + 0.76 * az * az) * (1. - 0.618 * uNight);
+          c = mix(c, band * mix(vec3(1.), uSunCol, 0.24), bw * 0.56);
+        }
         // sao lấp lánh + dải Ngân Hà mờ — chỉ tính khi có đêm (uniform → cả màn hình cùng nhánh: ban ngày bỏ hẳn ~20 phép tính/điểm ảnh)
         if (uNight > 0.004 && d.y > 0.05) {
           vec3 cell = floor(d * 240.); float r = h(cell), up = smoothstep(0.05, 0.3, d.y);
-          c += step(0.9975, r) * uNight * up * (0.55 + 0.45 * sin(uTime * (1.5 + r * 6.) + r * 50.));
           float mk = dot(d, normalize(vec3(0.35, 0.25, -0.9))) * 5., mw = exp(-mk * mk) * (0.65 + 0.35 * sin(d.x * 23. + sin(d.z * 17.) * 2.) * sin(d.y * 19. - d.z * 11.));
-          c += vec3(0.07, 0.065, 0.11) * mw * uNight * up;
+          // sao 3 cỡ: dày hơn trong dải Ngân Hà; sao to hiếm, nhấp nháy chậm
+          c += step(0.9975 - 0.0034 * mw, r) * uNight * up * (0.55 + 0.45 * sin(uTime * (1.5 + r * 6.) + r * 50.)) * (0.62 + 0.38 * step(0.9993, r));
+          vec3 cell2 = floor(d * 610.); float r2 = h(cell2 + 7.);
+          c += step(0.996 - 0.012 * mw, r2) * uNight * up * 0.32;                       // bụi sao li ti (chủ yếu trong dải)
+          float core = exp(-pow(dot(d, normalize(vec3(-0.6, 0.35, -0.72))) * 1.6 - 1.3, 2.));   // lõi dải sáng hơn về một phía
+          float lane = 1. - 0.618 * exp(-pow(mk * 3.4 - 0.4, 2.)) * smoothstep(0.3, 0.9, core);  // vệt bụi tối giữa dải
+          c += mix(vec3(0.07, 0.065, 0.11), vec3(0.13, 0.11, 0.15), core) * mw * lane * (1. + 0.618 * core) * uNight * up;
         }
         // trăng có pha: chỗ sáng = phần được Mặt Trời chiếu (pha 0 trăng non · 0.5 trăng tròn)
         float m = dot(d, uMoon);
         c += vec3(0.55, 0.62, 0.8) * pow(max(m, 0.), 60.) * 0.35 * smoothstep(-0.05, 0.05, uMoon.y) * uNight * (0.2 + 0.8 * sin(uPhase * 3.1416)); // quầng trăng
+        // vầng hào quang 22° quanh trăng (tinh thể băng mây ti): vòng mảnh, mép trong ngả đỏ nhạt, mép ngoài lam
+        { float rg = (m - 0.927) / 0.0062; c += mix(vec3(0.62, 0.5, 0.46), vec3(0.42, 0.5, 0.68), smoothstep(-1., 1., -rg)) * exp(-rg * rg) * 0.062 * smoothstep(-0.05, 0.08, uMoon.y) * uNight * (0.3 + 0.7 * sin(uPhase * 3.1416)); }
         if (m > 0.989) {
           vec3 rt = normalize(cross(uMoon, vec3(0., 1., 0.))), u2 = cross(rt, uMoon);
           vec2 p = vec2(dot(d, rt), dot(d, u2)) / 0.045; float L = length(p);
@@ -94,7 +109,7 @@ export function createSky(scene) {
         }
         gl_FragColor = vec4(c, 1.); }`,
   }));
-  dome.scale.setScalar(1 / PHI);   // bán kính 400/φ ≈ 247 m < mặt cắt xa (CFG.view.far)
+  dome.scale.setScalar(Math.min(1, CFG.view.far * 0.92 / 400));   // bán kính ≈ 0,92·mặt cắt xa (347 m máy tính · 296 m điện thoại): vòm luôn nằm trong camera.far
   dome.renderOrder = -1; dome.frustumCulled = false; scene.add(dome);
 
   const hemi = new THREE.HemisphereLight('#d6ecff', '#c2ad7e', 0.56);   // ánh trời (lam) + đất hắt ấm (cát/cỏ): làm mềm bóng đổ
@@ -130,13 +145,16 @@ export function createSky(scene) {
   // Mây xa vẽ tay: billboard quay về camera, 1 InstancedBufferGeometry = 1 draw call. Vị trí tính trong shader (bám camera như vòm trời,
   // bán kính 144–233 m Fibonacci, trôi vòng rất chậm) → JS không phải cập nhật gì mỗi khung. Dáng: 5 múi tròn đáy phẳng, viền nét cọ gợn,
   // 3 bậc màu kiểu toon (đáy tím lam · giữa · đỉnh sáng), viền bạc phía mặt trời; càng sát chân trời càng tan vào sương.
-  const NB = CFG.isMobile ? 13 : 21, GOLD = Math.PI * (3 - Math.sqrt(5));
+  // 3 tầng thị sai (13 + 8 + 5 đám máy tính · 8 + 3 + 2 điện thoại): tầng gần to, thấp, trôi nhanh · tầng giữa · tầng xa nhỏ, dẹt, sát chân trời, gần như đứng yên
+  const TIERS = CFG.isMobile ? [8, 3, 2] : [13, 8, 5], NB = TIERS[0] + TIERS[1] + TIERS[2], GOLD = Math.PI * (3 - Math.sqrt(5));
+  const TR = [[144, 34, 55, 34, 1], [178, 55, 34, 34, 0.618], [233, 55, 21, 21, 0.382]];   // [bán kính, dải bán kính, độ cao tối đa, bề rộng, tốc độ]
   const fg = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)); fg.instanceCount = NB;
   const aC = new Float32Array(NB * 4), aS = new Float32Array(NB * 4);
   for (let i = 0; i < NB; i++) {
-    const f = (i / PHI) % 1, r = 144 + 89 * f, w = 34 + 34 * ((i * 0.382) % 1);
-    aC.set([i * GOLD, r, 14 + 55 * ((i * 0.618 + f * 0.3) % 1) * (r / 233), w], i * 4);   // phương vị, bán kính, độ cao, bề rộng
-    aS.set([i * 1.7 + 0.3, 0.34 + 0.16 * ((i * 0.236) % 1), (0.0021 + 0.0013 * f) * (i % 3 ? 1 : -1) * 0.5 + 0.0026, 0], i * 4);   // hạt giống, dẹt, tốc độ góc
+    const q = ((i + 0.5) * 0.618034) % 1, t = q < TIERS[0] / NB ? 0 : q < (TIERS[0] + TIERS[1]) / NB ? 1 : 2, [r0, dr, hy, w0, sp] = TR[t];   // xen kẽ tầng theo φ: weather.js cắt bớt instanceCount vẫn giữ đủ 3 tầng
+    const f = (i / PHI) % 1, r = r0 + dr * f, w = (w0 + w0 * ((i * 0.382) % 1)) * (r / 178);
+    aC.set([i * GOLD + t * 0.618, r, 13 + hy * ((i * 0.618 + f * 0.3) % 1) * (r / 233), w], i * 4);   // phương vị, bán kính, độ cao, bề rộng
+    aS.set([i * 1.7 + 0.3, (0.34 + 0.16 * ((i * 0.236) % 1)) * (t === 2 ? 0.618 : 1), ((0.0021 + 0.0013 * f) * (i % 3 ? 1 : -1) * 0.5 + 0.0026) * sp, 0], i * 4);   // hạt giống, dẹt, tốc độ góc
   }
   fg.setAttribute('aC', new THREE.InstancedBufferAttribute(aC, 4)); fg.setAttribute('aS', new THREE.InstancedBufferAttribute(aS, 4));
   const FU = { uTime: U.uTime, uSun: U.uSun, uSunCol: U.uSunCol, uHor: U.uHor, uTop: U.uTop, uNight: U.uNight, uLit: { value: null }, uShade: { value: new THREE.Color() }, uA: { value: 1 } };
