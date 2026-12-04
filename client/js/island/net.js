@@ -87,7 +87,7 @@ export function createNet(ctx) {
   net.reconnect = () => { if (!sock) return; sock.disconnect(); sock.connect(); };
   net.onHello = f => { (net._hello = net._hello || []).push(f); if (net.info) f(net.info); };
 
-  function sendLook() { const eq = ctx.wear && ctx.wear.eq; if (sock && sock.connected && eq) sock.emit('look', { cape: eq.cape || null, hat: eq.hat || null }); }
+  function sendLook() { const W = ctx.wear; if (sock && sock.connected && W && W.eq) sock.emit('look', W.lookIds ? W.lookIds() : { cape: W.eq.cape || null, hat: W.eq.hat || null }); }   // áo, mũ, giày, ba lô, kính, khăn
   let sendT = 0; const lastSent = new THREE.Vector3(1e9, 0, 0), _w = new THREE.Vector3();
   function update(dt) {
     const p = ctx.player;

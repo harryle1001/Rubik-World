@@ -57,7 +57,7 @@ export function createBackpack(ctx) {
     const W = ctx.wear, L = look();
     if (it.slot === 'cape' || it.slot === 'hat') return !!(W && W.eq[it.slot] === it.id);
     if (it.slot === 'glasses') return L.glasses === it.v;
-    if (it.slot === 'scarf') return !!L.scarf;
+    if (it.slot === 'scarf') return it.id === 'scarf-fibo' ? L.scarf === true : L.scarf === it.id;   // khăn sọc = true · khăn rằn = 'scarf-ran'
     if (it.tab === 'pet') return !!(W && W.eq.pet === it.id);
     return wx()[it.slot] === it.id;
   }
@@ -66,7 +66,7 @@ export function createBackpack(ctx) {
     if (it.slot === 'cape' && W) W.equip('cape', on ? it.id : null);
     else if (it.slot === 'hat') { if (W) W.equip('hat', on ? it.id : null); else setHat(on); }
     else if (it.slot === 'glasses') { L.glasses = on ? it.v : 'none'; rebuild = true; }
-    else if (it.slot === 'scarf') { L.scarf = on; rebuild = true; }
+    else if (it.slot === 'scarf') { L.scarf = on ? (it.id === 'scarf-fibo' ? true : it.id) : false; rebuild = true; }
     else if (it.tab === 'pet' && W) W.equip('pet', on ? it.id : null);
     else { wx()[it.slot] = on ? it.id : null; acc.save(); dressExtra(true); }
     if (rebuild) { saveAvatar(ctx, L); ctx.onAvatar && ctx.onAvatar(L); }
