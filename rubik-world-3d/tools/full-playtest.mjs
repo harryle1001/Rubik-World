@@ -93,6 +93,8 @@ async function walkTo(tx, tz, { sec = 30, run = false, near = 2.5, label = '' } 
 }
 // dịch chuyển tới chỗ trống NGOÀI TRỜI gần (x,z) (giống 🏫/bản đồ): dò vòng xoắn, tránh hộp nhà, ô va chạm, nước
 async function goNear(x, z, yaw) {
+  if (await ev(() => !!(__island.train && __island.train.ride && __island.train.ride.state.aboard))) {   /* còn trên tàu (game không cho dịch chuyển khi đang đi tàu) → cho xuống đúng cách trước, kẻo tàu giữ người chơi các ca sau */
+    await ev(() => { const R = __island.train.ride; if (R.state.phase === 'run') R.seek(1e4); }); await T(3500); await ev(() => __island.train.ride.alight()); await T(1200); }
   const r = await ev(([x0, z0, yaw]) => { const c = __island, p = c.player, B = c.boxes || [], W = c.CFG ? c.CFG.island.waterLevel : 0;
     const gy = (x, z) => Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 400) : -99);
     const bad = (x, z) => B.some(b => b && b.x0 != null && x > b.x0 - 1 && x < b.x1 + 1 && z > b.z0 - 1 && z < b.z1 + 1 && (b.top == null || b.top > gy(x, z) + 1)) || gy(x, z) < W + 0.4
