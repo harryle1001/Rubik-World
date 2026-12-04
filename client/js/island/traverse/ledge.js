@@ -76,7 +76,7 @@ export function createLedge(ctx, T) {
       const x = px + dx * s, z = pz + dz * s, ci = Math.floor(x / C.CS), cj = Math.floor(z / C.CS), a = C.cellAt(ci, cj);
       let hit = false;
       if (a) { const i = C.idx(ci, cj);
-        for (let k = 0; k < 4; k += 2) { if (a[i + k] > a[i + k + 1]) continue; const l = a[i + k] / Q, h = a[i + k + 1] / Q;
+        for (let k = 0; k < 4; k += 2) { if (a[i + k] > a[i + k + 1]) continue; const l = a[i + k] / Q + C.cb, h = a[i + k + 1] / Q + C.cb;   /* lưới lưu độ cao tương đối gốc chunk */
           if (h <= y0 + VAULT[0] || l >= y0 + 2.0) continue;          // vật thấp bước qua / treo trên đầu
           if (h > y0 + VAULT[1] || l > y0 + 0.6) return null;           // tường cao hoặc thanh ngang giữa người (lan can) → không nhảy
           hit = true; if (h > top) top = h; } }
