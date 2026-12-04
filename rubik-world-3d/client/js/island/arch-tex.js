@@ -56,19 +56,19 @@ function buildTex() {
 
 const cache = new Map();
 /** Vật liệu kiến trúc: toon + vertexColors + vân nhìn gần. o.ground = cao độ nền (rêu chân tường), o.k = độ đậm vân (1),
- *  o.transparent/side/unique như toon(). Cache theo tham số (1 vật liệu / kiểu). */
+*  o.stone = false: bỏ vân đá khối (khu lẫn đá tự nhiên: vùng mới, làng chài) · o.transparent/side/unique như toon(). Cache theo tham số (1 vật liệu / kiểu). */
 export function archMat(o = {}) {
-  const ground = o.ground ?? 1.2, k = o.k ?? 1, key = [ground, k, !!o.transparent, o.side || 0].join();
+  const ground = o.ground ?? 1.2, k = o.k ?? 1, stone = o.stone === false ? 0 : 1, key = [ground, k, stone, !!o.transparent, o.side || 0].join();
   if (!o.unique && cache.has(key)) return cache.get(key);
   if (!tex) tex = buildTex();
   const m = new THREE.MeshToonMaterial({ color: '#ffffff', vertexColors: true, gradientMap, transparent: !!o.transparent, side: o.side ?? THREE.FrontSide });
   m.userData.arch = true; if (!o.unique) { m.userData.shared = true; cache.set(key, m); }
   m.customProgramCacheKey = () => 'arch-tex';
   m.onBeforeCompile = sh => {
-    sh.uniforms.uArchTex = { value: tex }; sh.uniforms.uArchGround = { value: ground }; sh.uniforms.uArchK = { value: k }; sh.uniforms.uArchNight = archNight;
+    sh.uniforms.uArchTex = { value: tex }; sh.uniforms.uArchGround = { value: ground }; sh.uniforms.uArchK = { value: k }; sh.uniforms.uArchNight = archNight; sh.uniforms.uArchStone = { value: stone };
     sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vArchN;\nvoid main() {')
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n  vArchN = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying vec3 vArchN; uniform sampler2D uArchTex; uniform float uArchGround, uArchK, uArchNight; float archGlass;
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying vec3 vArchN; uniform sampler2D uArchTex; uniform float uArchGround, uArchK, uArchNight, uArchStone; float archGlass;
 vec4 archTri(vec3 p, vec3 w, float s) {   // chiếu 3 mặt; mặt đứng: u theo phương ngang, v theo độ cao (hàng ngói/đá nằm ngang)
   return texture2D(uArchTex, p.zy * s) * w.x + texture2D(uArchTex, p.xy * s) * w.z + texture2D(uArchTex, p.xz * s) * w.y; }
 void main() {`)
@@ -80,7 +80,7 @@ void main() {`)
     float isRoof = step(2.6, rg) * step(0.04, c.r);
     float isWood = (1.0 - isRoof) * step(1.65, rg) * step(br, 0.42) * step(0.035, c.r);
     float isPale = (1.0 - isRoof) * (1.0 - isWood) * step(rg, 1.32) * step(0.5, br);
-    float isPlaster = isPale * step(0.5, lum), isStone = isPale * (1.0 - step(0.5, lum)) * step(0.12, lum);
+    float isPlaster = isPale * step(0.5, lum), isStone = isPale * (1.0 - step(0.5, lum)) * step(0.12, lum) * uArchStone;
     float gb = c.b / (c.r + 0.002); archGlass = step(1.6, gb) * step(gb, 3.6) * step(c.g, c.b) * step(0.6, c.g / (c.b + 0.002)) * step(c.r, 0.45);
     if (fade > 0.0 && isRoof + isWood + isPlaster + isStone > 0.0) {
       vec4 a = archTri(vPaintW, w, ${(1 / TILE).toFixed(4)}), b = archTri(vPaintW + 17.0, w, ${(1 / (TILE * PHI ** 3)).toFixed(4)});
