@@ -75,15 +75,14 @@ function tile(mat, v, frame){
   const put = (x, y, k) => { I[((y + T) % T)*T + ((x + T) % T)] = Math.max(0, Math.min(n - 1, k)); };
   for(let y = 0; y < T; y++) for(let x = 0; x < T; x++){
     const nz = vnoise(x, y, 8, seed, T)*.65 + vnoise(x, y, 4, seed + 5, T)*.35, d = dith(x, y);
-    let k = b; if(nz + d*.32 > .86) k = b + 1; else if(nz - d*.32 < .14) k = b - 1; put(x, y, k); }
+    const calm = mat === 'grass' || mat === 'grassThu' || mat === 'sand' || mat === 'water', hi = calm ? .95 : .86, lo = calm ? .05 : .14;
+    let k = b; if(nz + d*.32 > hi) k = b + 1; else if(nz - d*.32 < lo) k = b - 1; put(x, y, k); }
   const r = rng(seed*31 + 7);
   if(mat === 'grass' || mat === 'grassThu'){   // ngọn cỏ: sáng ở trên, tối ở dưới (nắng trên-trái)
-    for(let i = 0; i < 9 + v*2; i++){ const x = r()*T|0, y = r()*T|0; put(x, y, b + 1); put(x, y + 1, b + 1); put(x + 1, y + 2, b - 1); if(r() < .35) put(x - 1, y + 1, b + 1); }
-    for(let i = 0; i < 3; i++){ const x = r()*T|0, y = r()*T|0; put(x, y, b + 2); }
+    const nb = 3; for(let i = 0; i < nb; i++){ const x = 3 + (r()*(T - 7))|0, y = 3 + (r()*(T - 7))|0; put(x, y, b + 1); put(x, y + 1, b + 1); put(x + 1, y + 2, b - 1); }
   }
   if(mat === 'dirt'){ for(let i = 0; i < 7 + v; i++){ const x = r()*T|0, y = r()*T|0; put(x, y, b + 1); put(x + 1, y, b + 1); put(x, y + 1, b - 1); put(x + 1, y + 1, b - 2); } }
-  if(mat === 'sand'){ for(let i = 0; i < 3; i++){ const y0 = (r()*T)|0, ph = r()*6; for(let x = 0; x < T; x++){ if((x + v*5) % 11 > 6) continue; const y = y0 + Math.round(Math.sin(x/T*Math.PI*2 + ph)*1.5); put(x, y, b - 1); put(x, y - 1, b + 1); } }
-    for(let i = 0; i < 4; i++) put(r()*T|0, r()*T|0, 0); }
+  if(mat === 'sand'){ for(let i = 0; i < 2 - (v >> 1); i++){ const x = r()*T|0, y = r()*T|0; put(x, y, b - 1); put(x + 1, y, b + 1); } }
   if(mat === 'snow'){ for(let i = 0; i < 6; i++){ const x = r()*T|0, y = r()*T|0; put(x, y, b + 1); put(x + 1, y, b + 1); put(x, y + 1, b - 1); } }
   if(mat === 'stone'){   // đá lát: lưới 4×4 lệch nhẹ, mạch vữa tối, mặt đá sáng trên-trái
     const C = 4, s = T/C, pts = []; for(let j = 0; j < C; j++) for(let i = 0; i < C; i++) pts.push([i*s + s/2 + (hash(i, j, seed) - .5)*s*.45 + (j % 2)*s*.5, j*s + s/2 + (hash(j, i, seed + 1) - .5)*s*.4]);
@@ -98,9 +97,10 @@ function tile(mat, v, frame){
       if(x === cut && yy !== 7) k = 0; if(x === cut + 1 && yy < 7) k = 3; put(x, y, k); }
   }
   if(mat === 'water'){   // gợn sóng: 4 khung, dịch 8px mỗi khung → lặp tròn
-    for(let y = 0; y < T; y++) for(let x = 0; x < T; x++) put(x, y, vnoise(x, y, 8, 900 + v, T) + dith(x, y)*.25 > .9 ? b + 1 : vnoise(x, y, 8, 900 + v, T) < .16 ? b - 1 : b);
+    for(let y = 0; y < T; y++) for(let x = 0; x < T; x++) put(x, y, b);
+    for(let i = 0; i < 2; i++){ const x = (hash(i, v, 81)*T)|0, y = (hash(v, i, 82)*T)|0; put(x, y, b + 1); put(x + 1, y, b + 1); }
     const sh = (frame || 0)*8;
-    for(let i = 0; i < 5; i++){ const x0 = (hash(i, v, 77)*T)|0, y0 = (hash(v, i, 78)*T)|0, L = 4 + (hash(i, i, 79)*4|0);
+    for(let i = 0; i < (v === 0 ? 1 : 0); i++){ const x0 = (hash(i, v, 77)*T)|0, y0 = (hash(v, i, 78)*T)|0, L = 4 + (hash(i, i, 79)*4|0);
       for(let k = 0; k < L; k++){ const x = x0 + k + sh; put(x, y0, b - 1); put(x + 1, y0 - 1, b + 1); } }
   }
   return I;
@@ -247,5 +247,5 @@ fs.writeFileSync(path.join(OUT, 'preview.png'), png(PV));
 // ---------- ghi bảng toạ độ vào lớp game ----------
 const JS = path.join(ROOT, 'js/ext/v80a-art.js');
 if(fs.existsSync(JS)){ const s = fs.readFileSync(JS, 'utf8'), a = '/*ATLAS*/', i = s.indexOf(a), j = s.indexOf(a, i + 1);
-  if(i >= 0 && j > i){ const lite = {T, ground:map.ground, spr:map.spr, RAMP:map.RAMP, BASE, PAL:PAL_LIST}; fs.writeFileSync(JS, s.slice(0, i + a.length) + JSON.stringify(lite) + s.slice(j)); console.log('đã ghi bảng toạ độ vào', path.relative(ROOT, JS)); } }
+  if(i >= 0 && j > i){ const lite = {T, ground:map.ground, trans:map.trans, spr:map.spr, RAMP:map.RAMP, BASE, PAL:PAL_LIST}; fs.writeFileSync(JS, s.slice(0, i + a.length) + JSON.stringify(lite) + s.slice(j)); console.log('đã ghi bảng toạ độ vào', path.relative(ROOT, JS)); } }
 console.log('atlas', W + '×' + H, 'ô nền', Object.keys(map.ground).length*4, 'ô chuyển tiếp', 48, 'đồ vật', Object.keys(map.spr).length, '→', path.relative(ROOT, OUT));
