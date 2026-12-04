@@ -47,16 +47,17 @@ for (const m of [vmat, ceilMat, glowMat]) m.userData.shared = true;
 function makeAtlas() {
   const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); let cx = 0, cy = 0, rh = 0; const geos = [];
   return {
-    add(w, h, draw, pw, x, y, z, ry = 0) {
+    add(w, h, draw, pw, x, y, z, ry = 0, rx = 0) {
       if (cx + w > 1024) { cx = 0; cy += rh; rh = 0; } if (cy + h > 1024) return;
       g.save(); g.translate(cx, cy); g.beginPath(); g.rect(0, 0, w, h); g.clip(); draw(g, w, h); g.restore();
       const pg = new THREE.PlaneGeometry(pw, pw * h / w), uv = pg.attributes.uv, u0 = cx / 1024, u1 = (cx + w) / 1024, v0 = 1 - (cy + h) / 1024, v1 = 1 - cy / 1024;
       for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) ? u1 : u0, uv.getY(i) ? v1 : v0);
-      pg.rotateY(ry).translate(x, y, z); geos.push(pg.toNonIndexed()); cx += w; rh = Math.max(rh, h);
+      pg.rotateX(rx).rotateY(ry).translate(x, y, z); geos.push(pg.toNonIndexed()); cx += w; rh = Math.max(rh, h);
     },
     mesh() {
       if (!geos.length) return null; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-      return new THREE.Mesh(merge(geos, ['position', 'normal', 'uv']), new THREE.MeshToonMaterial({ map: tex, gradientMap }));
+      tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;   // chống rằn khi nhìn xa (thảm/tranh/biển)
+      return new THREE.Mesh(merge(geos, ['position', 'normal', 'uv']), new THREE.MeshToonMaterial({ map: tex, gradientMap, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     },
   };
 }
@@ -103,8 +104,8 @@ export function roomKit(ctx, g, name) {
   // sàn: tấm texture lặp mỗi rep mét (hoặc màu đơn) + sàn đi được
   K.floor = (x0, z0, x1, z1, y, tex, rep = 3, walk = true) => {
     const w = x1 - x0, d = z1 - z0;
-    if (typeof tex === 'string' && tex[0] !== '#') { const pg = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, y + 0.012, (z0 + z1) / 2), uv = pg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / rep, uv.getY(i) * d / rep); (floors[tex] = floors[tex] || []).push(pg.toNonIndexed()); DB.box(w, 0.3, d, (x0 + x1) / 2, y - 0.3, (z0 + z1) / 2, C.base); }
-    else DB.box(w, 0.3, d, (x0 + x1) / 2, y - 0.3 + 0.012, (z0 + z1) / 2, tex || C.stoneL);
+    if (typeof tex === 'string' && tex[0] !== '#') { const pg = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, y + 0.021, (z0 + z1) / 2), uv = pg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / rep, uv.getY(i) * d / rep); (floors[tex] = floors[tex] || []).push(pg.toNonIndexed()); DB.box(w, 0.3, d, (x0 + x1) / 2, y - 0.3, (z0 + z1) / 2, C.base); }
+    else DB.box(w, 0.3, d, (x0 + x1) / 2, y - 0.3 + 0.021, (z0 + z1) / 2, tex || C.stoneL);
     if (walk) K.deck(x0, z0, x1, z1, y);
   };
   // tường thẳng dọc trục x hoặc z, dày t, cao h từ y; gaps: [[a, b, cao lỗ]]; phào chân + gờ trên; vào ctx.boxes (trừ lỗ)
