@@ -288,7 +288,7 @@ namespace RubikWorld
 
         static void CaiPlayer()
         {
-            PlayerSettings.productName = "Dao Rubik";
+            PlayerSettings.productName = "Đảo Rubik 3D Unity";
             PlayerSettings.companyName = "RubikWorld";
             PlayerSettings.runInBackground = true;
             PlayerSettings.visibleInBackground = true;
@@ -301,7 +301,7 @@ namespace RubikWorld
 
         public static void Build()
         {
-            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Canh }, locationPathName = "Build/DaoRubik.exe", target = BuildTarget.StandaloneWindows64, options = BuildOptions.None });
+            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Canh }, locationPathName = "Build/DaoRubik3DUnity.exe", target = BuildTarget.StandaloneWindows64, options = BuildOptions.None });
             Debug.Log($"[RW] BUILD {r.summary.result} {r.summary.totalSize / 1048576f:F1} MB lỗi {r.summary.totalErrors}");
             if (r.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
         }
@@ -310,7 +310,7 @@ namespace RubikWorld
         {
             ChiDung();
             var nt = UnityEditor.Build.NamedBuildTarget.Android;
-            PlayerSettings.SetApplicationIdentifier(nt, "com.rubikworld.dao");
+            PlayerSettings.SetApplicationIdentifier(nt, "vn.truongrubik.island3d");
             PlayerSettings.SetScriptingBackend(nt, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.forceInternetPermission = true;
@@ -320,7 +320,7 @@ namespace RubikWorld
             int mb = System.Array.FindIndex(QualitySettings.names, n => n.ToLower().Contains("mobile"));
             if (mb >= 0) QualitySettings.SetQualityLevel(mb, true);
             EditorUserBuildSettings.buildAppBundle = false;
-            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Canh }, locationPathName = "Build/DaoRubik.apk", target = BuildTarget.Android, options = BuildOptions.None });
+            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Canh }, locationPathName = "Build/DaoRubik3DUnity.apk", target = BuildTarget.Android, options = BuildOptions.None });
             Debug.Log($"[RW] BUILD ANDROID {r.summary.result} {r.summary.totalSize / 1048576f:F1} MB lỗi {r.summary.totalErrors}");
             if (r.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
         }

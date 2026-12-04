@@ -1,4 +1,6 @@
-# Kiểm kê: chuyển Đảo Rubik 3D từ web (Three.js) sang Unity 6
+# Kiểm kê: làm phiên bản 3D Unity của Đảo Rubik (dựa trên bản web Three.js)
+
+> **Quyết định 04/12/2026:** giữ bản web, phát triển tiếp như cũ. Phiên bản 3D Unity là **sản phẩm riêng**, làm song song, dùng chung máy chủ và tài khoản. "Chuyển" trong tài liệu này nghĩa là mang nội dung từ web sang bản Unity, không phải bỏ bản web.
 
 Ngày 04/12/2026. Mã web đọc ở nhánh gộp mới nhất `nang-cap-3h/dong-bo` (`ccbad99`, worktree `Rubik-World-dong-bo`). Thư mục chính `Rubik-World` (`cfe97c5`) chậm 50 commit nên chưa có bùng binh và cây bồ đề.
 
@@ -73,6 +75,6 @@ Ngày 04/12/2026. Mã web đọc ở nhánh gộp mới nhất `nang-cap-3h/dong
 | **2 – Thị trấn + 8 khu** | Dựng lại 8 khu quanh vòng 223 m theo `standard.js`; nội thất trường; nhà ở 13 lô; NPC NavMesh; màn mở đầu | 30 ngày / 2,5 tuần | Thế giới chính chơi được |
 | **3 – Biển + xe** | Biển, làng chài, đội tàu, lặn; 20 xe đạp, ván bay, tàu hoả, phà | 15 ngày / 1,5 tuần | Đi khắp đảo |
 | **4 – Mini game + Học viện** | 20 mini game; Học viện Pha Lê; hải đăng | 40 ngày / 3 tuần | Đủ nội dung như web |
-| **5 – Phát hành** | Tối ưu điện thoại thật; build Android/iOS (thay Capacitor), WebGL cho máy tính; kiểm thử 30 người online | 10 ngày / 1 tuần | Lên cửa hàng ứng dụng |
+| **5 – Phát hành** | Tối ưu điện thoại thật; app riêng "Đảo Rubik 3D Unity" (`vn.truongrubik.island3d`, Android/iOS) bên cạnh app web hiện có; kiểm thử 30 người online | 10 ngày / 1 tuần | Lên cửa hàng ứng dụng |
 
-**Tổng:** ~110 ngày công, tức khoảng 9–10 tuần lịch nếu chạy 3–5 phiên song song mỗi đợt. Bản web vẫn chạy cho tới khi Unity đủ nội dung; máy chủ dùng chung nên tài khoản và tiến độ không mất.
+**Tổng:** ~110 ngày công, tức khoảng 9–10 tuần lịch nếu chạy 3–5 phiên song song mỗi đợt. Bản web giữ lâu dài và vẫn được cập nhật. Phiên bản 3D Unity là sản phẩm riêng; máy chủ dùng chung nên tài khoản và tiến độ đi theo học sinh ở cả hai bản.

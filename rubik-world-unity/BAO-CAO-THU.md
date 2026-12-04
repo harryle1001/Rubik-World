@@ -1,8 +1,10 @@
-# Báo cáo bản thử Unity 6 — Đảo Rubik 3D (04/12/2026)
+# Báo cáo bản thử — Đảo Rubik, phiên bản 3D Unity (04/12/2026)
+
+> Giữ bản web. Phiên bản 3D Unity là sản phẩm riêng, xem `README.md`.
 
 ## Kết luận
 
-**Nên chuyển sang Unity.** Bản thử làm lại khu trung tâm (bùng binh Rubik, Trường Rubik, cây bồ đề, đường vòng, 13 nhà ở) trong một phiên, đúng toạ độ `layout.js`. So với bản web cùng góc, bản Unity hơn rõ ở 5 điểm:
+**Nên làm phiên bản 3D Unity riêng** (bản web vẫn giữ). Bản thử làm lại khu trung tâm (bùng binh Rubik, Trường Rubik, cây bồ đề, đường vòng, 13 nhà ở) trong một phiên, đúng toạ độ `layout.js`. So với bản web cùng góc, bản Unity hơn rõ ở 5 điểm:
 
 - **Ánh sáng thật:** bóng nắng dài giờ vàng, AO, bloom, chỉnh màu ACES.
 - **Nước biển:** sóng Gerstner, phản chiếu trời.
@@ -12,7 +14,7 @@
 
 Chơi mạng bằng Netcode for GameObjects chạy ngay lần đầu (1 host + 2 client). Ở mức Mobile, draw call đã nằm trong ngân sách nhưng số tam giác vẫn vượt; xem phần hiệu năng.
 
-Bản web hiện **nhiều nội dung hơn**: trang trí Noel, nhân vật VRM, cổng kiểu mới, hải đăng, 8 khu, mini game. Bản thử Unity chỉ có **hình và cảm giác** của khu trung tâm. Phần nội dung cần chuyển theo lộ trình trong `KIEM-KE.md` (~110 ngày công, 9–10 tuần nếu chạy song song).
+Bản web hiện **nhiều nội dung hơn**: trang trí Noel, nhân vật VRM, cổng kiểu mới, hải đăng, 8 khu, mini game. Bản thử Unity chỉ có **hình và cảm giác** của khu trung tâm. Phần nội dung mang dần sang theo lộ trình trong `KIEM-KE.md` (~110 ngày công, 9–10 tuần nếu chạy song song).
 
 ## Đã làm
 
@@ -20,7 +22,7 @@ Bản web hiện **nhiều nội dung hơn**: trang trí Noel, nhân vật VRM, 
 |---|---|
 | Kiểm kê | `KIEM-KE.md`: giữ gì / viết lại gì / nâng cấp gì + lộ trình 5 đợt |
 | Dự án | `D:\CLAUDE CODE\RubikWorld-Unity` (git cục bộ), Unity 6000.3.29f1, URP 17.3, 2 mức chất lượng **Mobile** / **PC**, Netcode 2.14 |
-| Dựng + build | `Unity.exe -batchmode -quit -projectPath "D:/CLAUDE CODE/RubikWorld-Unity" -executeMethod RubikWorld.XayDung.ChayHet` → `Build/DaoRubik.exe` (124 MB, 0 lỗi). APK: `…XayDung.BuildAndroid` → `Build/DaoRubik.apk` (**39,3 MB**, ARM64 IL2CPP, ASTC, mức Mobile; build OK, chưa cài máy thật) |
+| Dựng + build | `Unity.exe -batchmode -quit -projectPath "D:/CLAUDE CODE/RubikWorld-Unity" -executeMethod RubikWorld.XayDung.ChayHet` → `Build/DaoRubik3DUnity.exe` (124 MB, 0 lỗi). APK: `…XayDung.BuildAndroid` → `Build/DaoRubik3DUnity.apk` (**39,3 MB**, ARM64 IL2CPP, ASTC, mức Mobile; build OK, chưa cài máy thật) |
 | Cảnh | Dựng bằng mã C# lúc chạy (`DungCanh.cs`, 1,7 s): địa hình theo hàm `rawHeight` của web, biển, đường vòng R 92 + 8 đường hướng tâm, bùng binh (sân 13 m, làn xe đạp φ², tượng Rubik 3×3 cao ~8 m xoay tầng), cổng trường 4 trụ, toà chính 3 tầng + tháp đồng hồ + khối Rubik đồng, 2 cánh nhà, sân cờ, 13 nhà pastel, bồ đề (rễ bạnh, rễ khí sinh, 233 cụm lá), ~200 cây phượng/bàng/thông, 29 cột đèn |
 | Làm đẹp | Giờ vàng 16:48 (nắng 26°, bóng mềm 4 tầng) và đêm 22:00 (trăng lam, đèn 21 đơn vị, cửa sổ #ffd98a, sao tròn). Hậu kỳ: bloom, ACES, chỉnh màu, cân trắng ấm, vignette, SSAO (PC). Nước biển + trời + mây trôi có bóng mây: lấy shader Pháo Hạm. Cỏ + hoa dại lay gió dựng theo ô quanh camera; cây lay 2 nhịp (cả cây + rung lá) |
 | Sự sống | Người đi dạo quanh tượng, học sinh đi giữa bùng binh và cửa trường, trẻ con chạy quanh cột cờ, người đi vỉa hè; xe đạp đạp chân, bánh quay, nghiêng vào cua; đàn bồ câu + én |
@@ -81,7 +83,7 @@ File gốc: `Do/mobile-ngay.json`, `Do/mobile-dem.json`, `Do/pc-ngay.json`.
    - đưa câu hỏi và cốt truyện ra JSON;
    - HUD bằng UI Toolkit.
 2. **Hiệu năng điện thoại thật:**
-   - cài `Build/DaoRubik.apk` lên 1 máy Android tầm trung và đo;
+   - cài `Build/DaoRubik3DUnity.apk` lên 1 máy Android tầm trung và đo;
    - thêm LOD cây và LOD địa hình để xuống dưới 300k tam giác.
 3. **Mỹ thuật theo `Rubik-World-3h/gemini/chi-dao-nghe-thuat.md`:**
    - texture lá, ngói, đá do Gemini vẽ;
@@ -92,12 +94,12 @@ File gốc: `Do/mobile-ngay.json`, `Do/mobile-dem.json`, `Do/pc-ngay.json`.
 ## Cách chạy
 
 ```
-Build/DaoRubik.exe                               # đứng ở góc mở đầu, giờ vàng
-Build/DaoRubik.exe -host -tudi                   # chủ phòng, tự đi quanh tượng
-Build/DaoRubik.exe -client 127.0.0.1             # vào phòng (WASD để đi, giữ chuột phải xoay camera)
-Build/DaoRubik.exe -chatluong Mobile -gio dem    # mức điện thoại, ban đêm
-Build/DaoRubik.exe -chup <thư-mục>               # 5 góc × ngày/đêm
-Build/DaoRubik.exe -quay <thư-mục> -giay 13      # khung PNG → bash tools/ma-hoa.sh <thư-mục> <ra.mp4>
-Build/DaoRubik.exe -chatluong Mobile -do <file.json> -giay 26
+Build/DaoRubik3DUnity.exe                               # đứng ở góc mở đầu, giờ vàng
+Build/DaoRubik3DUnity.exe -host -tudi                   # chủ phòng, tự đi quanh tượng
+Build/DaoRubik3DUnity.exe -client 127.0.0.1             # vào phòng (WASD để đi, giữ chuột phải xoay camera)
+Build/DaoRubik3DUnity.exe -chatluong Mobile -gio dem    # mức điện thoại, ban đêm
+Build/DaoRubik3DUnity.exe -chup <thư-mục>               # 5 góc × ngày/đêm
+Build/DaoRubik3DUnity.exe -quay <thư-mục> -giay 13      # khung PNG → bash tools/ma-hoa.sh <thư-mục> <ra.mp4>
+Build/DaoRubik3DUnity.exe -chatluong Mobile -do <file.json> -giay 26
 node tools/chup-web.mjs Shots/so-sanh            # ảnh bản web (máy chủ worktree RubikWorld-web-sosanh, cổng 3021)
 ```
