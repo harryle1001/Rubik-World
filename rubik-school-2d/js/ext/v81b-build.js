@@ -29,8 +29,9 @@ function v81bHouse(g, sty, x, y, wT, rT, wlT, doors, s){
   const wallY = yy, C = V81B_MAP.cells, cell = (c, dx, dy) => D(S.cell[0] + C.indexOf(c)*T, S.cell[1], T, T, dx, dy), n = V81B.night;
   for(let r = 0; r < (wlT || 0); r++){ const low = r === wlT - 1;
     cell('L', x, yy);
-    for(let i = 1; i < wT - 1; i++){ const d = low && doors && doors.includes(i), lit = n && v81bH(i + sty, r, wT) < .75;
-      cell(d ? (n ? 'doorN' : 'door') : ((i + r) % 2 ? 'winB' : 'winA') + (lit ? 'N' : ''), x + i*T0, yy); }
+    for(let i = 1; i < wT - 1; i++){ const d = low && doors && doors.includes(i), on = v81bH(i + sty, r, wT) < .75, lit = n && on;
+      cell(d ? (n ? 'doorN' : 'door') : ((i + r) % 2 ? 'winB' : 'winA') + (lit ? 'N' : ''), x + i*T0, yy);
+      if(V81B.rec && on && !d){ const p = g.getTransform().transformPoint(new DOMPoint(x + i*T0 + T0/2, yy + T0*.45)); V81B.rec.push([p.x, p.y, T0]); } }   // tâm cửa sổ sáng → quầng đèn v81l
     if(wT > 1) cell('R', x + Wpx - T0, yy);
     if(low) for(let i = 0; i < wT; i++) if(!(doors && doors.includes(i))) D(S.plinth[0], S.plinth[1], T, T/8, x + i*T0, yy + T0 - T0/8);
     yy += T0; }
@@ -61,7 +62,20 @@ function v81bSnap(cv){
   V81B.snapN++; V81B.snapMs += performance.now() - t0;
 }
 // ---------- 4. ngày ↔ đêm: theo giờ trong game, có trễ để không bật tắt liên tục lúc chạng vạng ----------
-function v81bNightNow(){ let t = 600; try { t = clock; } catch(e){} return V81B.night ? !(t >= 400 && t < 1040) : (t >= 1050 || t < 390); }
+// bật 18:05 (cùng lúc quầng đèn v81l bắt đầu sáng dần) → tắt 06:30; trễ 10 phút mỗi đầu
+function v81bNightNow(){ let t = 600; try { t = clock; } catch(e){} return V81B.night ? !(t >= 390 && t < 1075) : (t >= 1085 || t < 380); }
+// ---------- 4b. quầng đèn cửa sổ (API của phiên v81l, nếu có): tâm cửa sổ sáng của nhà v65d, toạ độ đảo ----------
+// Vẽ thử từng nhà vào canvas nháp 1×1 với V81B.rec bật → v81bHouse ghi tâm ô cửa sổ (đã qua mọi phép dời của người gọi).
+function v81bLights(){
+  if(typeof V81L !== 'object' || !V81L || typeof V81L.setLights !== 'function' || typeof V65D !== 'object' || !V65D.built) return;
+  const sig = (V65D.gen || 0) + '|' + (typeof STREET !== 'undefined' ? STREET.length : 0); if(V81B.lsig === sig) return; V81B.lsig = sig;
+  const g = (V81B.dg || (V81B.dg = document.createElement('canvas').getContext('2d'))), L = [];
+  const rec = (ox, oy, f) => { V81B.rec = []; g.setTransform(1, 0, 0, 1, 0, 0); try { f(); } catch(e){} for(const [x, y, T] of V81B.rec) L.push([ox + x, oy + y, Math.round(T*1.5), '#f4c04e', {kind:'cuaso', on:'dem'}]); V81B.rec = null; };
+  try { for(const id in V65D.B) for(const b of V65D.B[id]) if(b.draw) rec(b.x, b.y, () => b.draw(g)); } catch(e){}
+  try { const z = V46.ZI.pstreet; if(z && typeof PLOTS !== 'undefined') PLOTS.forEach((P, i) => { const s = STREET[i]; if(!s) return;
+    rec(P.x + z.d[0], P.y + P.h - 6 - 196 + z.d[1], () => { V81B.recDraw = g; try { v65dPlotSpr(i, s); } finally { V81B.recDraw = null; } }); }); } catch(e){}
+  V81B.lights = L.length; try { V81L.setLights('v81b', L); } catch(e){ console.warn('v81b lights', e); }
+}
 function v81bBust(ground){
   V81B.bustN++;
   try { for(const k in V64S.spr) if(k[0] === 'B') delete V64S.spr[k]; } catch(e){}
@@ -72,7 +86,8 @@ function v81bBust(ground){
   try { for(const k in V46ZC) delete V46ZC[k]; } catch(e){}
   if(ground){ try { if(typeof v80aRebake === 'function') v80aRebake(); else { V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null; } } catch(e){} }
 }
-function v81bTick(){ if(!V81B.ok) return; const n = v81bNightNow(); if(n !== V81B.night){ V81B.night = n; v81bBust(false); } }
+function v81bTick(){ if(!V81B.ok) return; const n = v81bNightNow(); if(n !== V81B.night){ V81B.night = n; v81bBust(false); }
+  const t = performance.now(); if(t - (V81B.lt || 0) > 2000){ V81B.lt = t; try { v81bLights(); } catch(e){} } }
 
 // ---------- 5. gắn vào các hàm cũ ----------
 function v81bHook(){
@@ -102,7 +117,9 @@ function v81bHook(){
       if(near){ ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(31,36,51,.85)'; const h = 'Vào nhà · ' + V48M_STN[st]; ctx.strokeText(h, x + P.w/2, P.y + P.h + 28); ctx.fillStyle = '#f4c04e'; ctx.fillText(h, x + P.w/2, P.y + P.h + 28); }
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; }}); }); }; }
   // cache sprite toà nhà: khoá theo ngày/đêm + đưa về 32 màu đúng 1 lần lúc tạo
-  if(typeof v65dCv === 'function'){ const f0 = v65dCv; v65dCv = function(key, w, h, draw){ if(!V81B.ok) return f0.apply(this, arguments); const c = f0.call(this, key + (V81B.night ? '|v81bN' : '|v81b'), w, h, draw); v81bSnap(c); return c; }; }
+  if(typeof v65dCv === 'function'){ const f0 = v65dCv; v65dCv = function(key, w, h, draw){ if(!V81B.ok) return f0.apply(this, arguments);
+    if(V81B.recDraw){ try { draw(V81B.recDraw); } catch(e){} return null; }   // chỉ đo vị trí cửa sổ (v81bLights), không tạo sprite
+    const c = f0.call(this, key + (V81B.night ? '|v81bN' : '|v81b'), w, h, draw); v81bSnap(c); return c; }; }
   if(typeof v64sBuildSpr === 'function'){ const f0 = v64sBuildSpr; v64sBuildSpr = function(){ const c = f0.apply(this, arguments); if(V81B.ok && c) v81bSnap(c.cv); return c; }; }
   if(typeof v65bSprCv === 'function'){ const f0 = v65bSprCv; v65bSprCv = function(){ const c = f0.apply(this, arguments); if(V81B.ok && c) v81bSnap(c.cv); return c; }; }
   if(typeof v65cBig === 'function'){ const f0 = v65cBig; v65cBig = function(){ const c = f0.apply(this, arguments); if(V81B.ok && c) v81bSnap(c.cv); return c; }; }

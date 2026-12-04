@@ -11,6 +11,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 960, height: 640 }, deviceScaleFactor: 1 });
   await ctx.route(/gstatic\.com\/firebasejs|googleapis\.com|firebaseio\.com|firebaseapp\.com/, r => r.abort());
+  const hh = String(Math.floor(CLK/60)).padStart(2, '0'), mm = String(CLK % 60).padStart(2, '0');
+  await ctx.addInitScript(at => { const off = Date.parse(at) - Date.now(), D = Date;   // ghim giờ trong game (đồng hồ game chạy theo giờ máy)
+    window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } }; }, '2026-12-04T' + hh + ':' + mm + ':00+07:00');
   const page = await ctx.newPage(); const errs = [];
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', e => errs.push(String(e)));
   await page.goto(URL, { waitUntil: 'load', timeout: 90000 }); await sleep(4000);
