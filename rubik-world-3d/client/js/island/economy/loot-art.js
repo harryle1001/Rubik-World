@@ -28,11 +28,11 @@ const R = 0.16;   // cỡ gốc 1 món (≈ 0,42 m / φ²)
 const BUILD = {
   gold: () => [0, 1, 2].map(i => part(new THREE.CylinderGeometry(R, R, R / 4.236, 21), i === 2 ? C('flowerYellow') : C('brass'), M(i * 0.03 - 0.03, R / 8.47 + i * R / 4.236, i * 0.02, 0, i * 0.7, i ? 0.08 : 0)))
     .concat([part(new THREE.TorusGeometry(R * 0.618, R / 21, 4, 21), C('brass').multiplyScalar(0.8), M(0.03, R / 8.47 + 2 * R / 4.236 + R / 8.47, 0.04, -Math.PI / 2))]),
-  shell: () => [part(warp(new THREE.SphereGeometry(R * 1.3, 21, 6, 0, Math.PI, 0, Math.PI / 2), v => { const a = Math.atan2(v.z, v.x), k = 1 + 0.07 * Math.cos(a * 13); v.x *= k; v.z *= k; v.y *= 0.42; }), C('flowerPink').lerp(C('sand'), 0.5), M(0, 0, -R * 0.4)),
+  shell: () => [part(warp(new THREE.SphereGeometry(R * 1.3, 26, 8), v => { if (v.z < 0) v.z *= 0.15; const a = Math.atan2(v.z, v.x), k = 1 + 0.05 * Math.cos(a * 13); v.x *= k; v.z *= k; v.y = v.y * 0.3 + (v.y > 0 ? 0 : 0.25 * -v.y); }), C('flowerPink').lerp(C('sand'), 0.35), M(0, R * 0.32, -R * 0.4)),
     part(new THREE.BoxGeometry(R * 0.7, R * 0.12, R * 0.34), C('flowerPink'), M(0, R * 0.06, -R * 0.5))],
-  conch: () => [part(warp(new THREE.ConeGeometry(R * 0.85, R * 2.6, 13, 13), v => { const t = (v.y + R * 1.3) / (R * 2.6), k = 1 + 0.16 * Math.sin(t * 21); v.x *= k; v.z *= k; const a = t * 2.4, x = v.x; v.x = x * Math.cos(a) - v.z * Math.sin(a); v.z = x * Math.sin(a) + v.z * Math.cos(a); }), C('sand').lerp(C('flowerPink'), 0.25), M(0, R * 0.8, 0, 0, 0, Math.PI / 2.6)),
-    part(new THREE.SphereGeometry(R * 0.55, 9, 6), C('flowerPink'), M(-R * 0.85, R * 0.42, 0, 0, 0, 0, 1, 0.8, 0.9))],
-  pearl: () => [part(new THREE.SphereGeometry(R * 1.1, 13, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), C('stoneWarmL'), M(0, R * 0.36, 0, 0, 0, 0, 1, 0.34, 1)),
+  conch: () => [0, 1, 2, 3].map(i => part(new THREE.CylinderGeometry(R * 0.85 * Math.pow(0.618, i + 1), R * 0.85 * Math.pow(0.618, i), R * 0.9 * Math.pow(0.618, i * 0.5), 11), i % 2 ? C('sand') : C('sand').lerp(C('flowerPink'), 0.3), M(R * 0.5 - i * R * 0.55, R * 0.55, 0, 0, 0, Math.PI / 2.4)))
+    .concat([part(new THREE.SphereGeometry(R * 0.55, 11, 7), C('flowerPink'), M(R * 0.82, R * 0.42, 0, 0, 0, 0, 0.7, 0.8, 0.9))]),
+  pearl: () => [part(new THREE.SphereGeometry(R * 1.1, 13, 7), C('flowerPink').lerp(C('stoneWarmL'), 0.6), M(0, R * 0.3, 0, 0, 0, 0, 1, 0.27, 1)),
     part(new THREE.SphereGeometry(R * 0.55, 13, 9), C('flowerWhite'), M(0, R * 0.62, 0))],
   crystal: () => [[0, 0, 1], [R * 0.55, -0.35, 0.62], [-R * 0.5, 0.4, 0.72]].flatMap(([x, rz, s]) => [
     part(new THREE.CylinderGeometry(R * 0.36, R * 0.4, R * 1.6, 6), C('glass').lerp(C('rubikB'), 0.35), M(x, R * 0.8 * s, 0, 0, 0, rz, s)),
@@ -44,7 +44,7 @@ const BUILD = {
   herb: () => [part(new THREE.CylinderGeometry(R * 0.05, R * 0.07, R * 1.8, 5), C('grassD'), M(0, R * 0.9, 0)),
     ...[0, 1, 2, 3, 4].map(i => part(warp(new THREE.SphereGeometry(R * 0.5, 7, 4), v => { v.x *= 0.38; v.y *= 0.08; v.z *= 1.25; v.y += (v.z / R) * (v.z / R) * R * 0.12; }), i % 2 ? C('leaf') : C('grass'), M(Math.sin(i * 2.4) * R * 0.75, R * (0.5 + i * 0.3), Math.cos(i * 2.4) * R * 0.75, -0.5, i * 2.4, 0)))],
   mushroom: () => [part(new THREE.CylinderGeometry(R * 0.28, R * 0.36, R * 0.9, 9), C('flowerWhite'), M(0, R * 0.45, 0)),
-    part(new THREE.SphereGeometry(R * 0.85, 13, 6, 0, Math.PI * 2, 0, Math.PI / 2), C('flowerRed'), M(0, R * 0.82, 0, 0, 0, 0, 1, 0.68, 1)),
+    part(warp(new THREE.SphereGeometry(R * 0.85, 13, 8), v => { if (v.y < 0) v.y *= 0.18; }), C('flowerRed'), M(0, R * 0.86, 0, 0, 0, 0, 1, 0.68, 1)),
     ...[0, 1, 2, 3, 4].map(i => part(new THREE.SphereGeometry(R * 0.12, 5, 3), C('flowerWhite'), M(i ? Math.cos(i * 1.57) * R * 0.5 : 0, R * (i ? 1.22 : 1.4), i ? Math.sin(i * 1.57) * R * 0.5 : 0, 0, 0, 0, 1, 0.5, 1)))],
   flower: () => [part(new THREE.CylinderGeometry(R * 0.05, R * 0.06, R * 1.6, 5), C('grassD'), M(0, R * 0.8, 0)),
     part(new THREE.SphereGeometry(R * 0.22, 8, 5), C('flowerYellow'), M(0, R * 1.62, 0, 0, 0, 0, 1, 0.6, 1)),
