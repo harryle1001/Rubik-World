@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { PHI, BODHI, PLAZA_C, GATE3 } from '../layout.js';
 
 const CSS = `
+body.op-on>*:not(canvas):not(#opening){visibility:hidden!important}
 #opening{position:fixed;inset:0;z-index:60;pointer-events:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff}
 #opening .bar{position:absolute;left:0;right:0;height:8.3vh;background:#000;transition:transform .686s}#opening .bar.t{top:0}#opening .bar.b{bottom:0}
 #opening.out .bar.t{transform:translateY(-100%)}#opening.out .bar.b{transform:translateY(100%)}
@@ -47,7 +48,7 @@ export async function playOpening(ctx, { fromIntro = false } = {}) {
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   const ui = document.createElement('div'); ui.id = 'opening';
   ui.innerHTML = `<div class="glow"></div><div class="bar t"></div><div class="bar b"></div><div class="ttl"><b>ĐẢO RUBIK</b><small>MỘT NGÀY MỚI BẮT ĐẦU</small></div><div class="cap"></div><div class="blk"></div><button type="button">Bỏ qua ⏭</button>`;
-  document.body.appendChild(ui); document.body.classList.add('st-cut');
+  document.body.appendChild(ui); document.body.classList.add('st-cut', 'op-on');
   const $ = s => ui.querySelector(s), cap = $('.cap'), blk = $('.blk'), ttl = $('.ttl');
   let done = false; $('button').onclick = () => finish(true);
   const keySkip = e => { if (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter') { e.stopImmediatePropagation(); e.preventDefault(); finish(true); } };
@@ -72,7 +73,7 @@ export async function playOpening(ctx, { fromIntro = false } = {}) {
   const qa = new THREE.Quaternion(), qp = new THREE.Quaternion(), ax = new THREE.Vector3(), bent = new Map();
   const unbend = () => { for (const [b, q] of bent) b.quaternion.copy(q); bent.clear(); };
   const bend = (b, a, axis) => { if (!b || !a) return; if (!bent.has(b)) bent.set(b, b.quaternion.clone()); b.parent.getWorldQuaternion(qp); ax.copy(axis).applyQuaternion(qp.invert()); qa.setFromAxisAngle(ax, a); b.quaternion.premultiply(qa); b.updateMatrixWorld(true); };
-  let anim = null; const play = (n, f = 0.3) => { const h = hero(); if (!h) return; const k = h.set[n] || (n === 'floor' && h.set.sit) || h.set.idle; if (anim !== k) { anim = k; h.anim.play(k, f); } };
+  let anim = null, animH = null; const play = (n, f = 0.3) => { const h = hero(); if (!h) return; const k = h.set[n] || (n === 'floor' && h.set.sit) || h.set.idle; if (anim !== k || animH !== h) { anim = k; animH = h; h.anim.play(k, animH === h && f ? f : 0); } };
   const eyes = w => { const h = hero(), E = h && h.vrm && h.vrm.expressionManager; if (E) { E.setValue('blink', w); E.update(); } };
   const head = () => { const B = bones(); return B && B.head ? B.head.getWorldPosition(new THREE.Vector3()) : P.root.position.clone().setY(P.root.position.y + 1.1); };
   place(SY); play('floor', 0); face();
@@ -103,23 +104,22 @@ export async function playOpening(ctx, { fromIntro = false } = {}) {
     if (B) {   // thiền: lưng thẳng, đầu cúi nhẹ, 2 tay hạ đặt trên gối; thở theo nhịp 4,24 s (φ³); đứng dậy: nghiêng người tới trước rồi thẳng
       const med = 1 - ease((t - 5) / 1.6) * 0.6 - rise * 0.4, br = Math.sin(t * 2 * Math.PI / PHI ** 3);
       bend(B.chest, -0.06 * med + 0.025 * br * med, RIGHT); bend(B.neck, 0.12 * med, RIGHT); bend(B.head, 0.16 * med * (1 - ease((t - 5) / 1.2)), RIGHT);
-      for (const [a, f, sg] of [[B.armL, B.foreL, 1], [B.armR, B.foreR, -1]]) { bend(a, sg * 0.32 * med, DIR); bend(a, -0.28 * med, RIGHT); bend(f, sg * 0.35 * med, UP); }
-      const lean = Math.sin(Math.max(0, Math.min(1, (t - 7.2) / 2.2)) * Math.PI) * 0.42; bend(B.spine, lean, RIGHT);
+            const lean = Math.sin(Math.max(0, Math.min(1, (t - 7.2) / 2.2)) * Math.PI) * 0.42; bend(B.spine, lean, RIGHT);
     }
     eyes(t < 5.6 ? 1 : 1 - ease((t - 5.6) / 0.62));
     if (t > 5.6 && !sfxd) { sfxd = true; sfx('open'); }
     // ----- camera -----
     const hd = head();
     if (t < 5) {   // trước mặt chéo 3/4, thấp, trôi chậm sang phải + hạ dần: thấy người + thân cây + tán
-      const k = ease(t / 5); orbit(lerp(0.62, 0.3, k), lerp(5.4, 4.0, k), lerp(1.5, 1.05, k)); _l.set(SX - 0.8, lerp(SY + 2.6, SY + 1.0, k), SZ - 0.2); shot(_p, _l);
+      const k = ease(t / 5); orbit(lerp(0.55, 0.22, k), lerp(7.2, 4.4, k), lerp(0.75, 0.62, k)); _l.set(SX - 0.9, lerp(SY + 2.1, SY + 1.05, k), SZ - 0.15); shot(_p, _l);   // thấp, ngước lên: người 1/3 dưới, thân + tán bồ đề phía trên
     } else if (t < 7) {   // cận mặt
       const k = ease((t - 5) / 2); _l.copy(hd); _p.copy(hd).addScaledVector(DIR, lerp(1.25, 0.95, k)).addScaledVector(RIGHT, 0.28).y += 0.06; shot(_p, _l);
     } else if (t < 10) {   // lùi ra nghiêng: thấy cả dáng đứng dậy
-      const k = ease((t - 7) / 3); C0.copy(hd).addScaledVector(DIR, 0.95).addScaledVector(RIGHT, 0.28); orbit(-0.9, 4.6, 1.5); _p.lerpVectors(C0, _p.clone(), k);
-      L0.copy(hd); _l.set(SX, yStand + 1.05, SZ); _l.lerpVectors(L0, _l.clone(), k); shot(_p, _l);
+      const k = ease((t - 7) / 3); C0.copy(hd).addScaledVector(DIR, 0.95).addScaledVector(RIGHT, 0.28); orbit(0.42, 4.8, 0.7); _p.lerpVectors(C0, _p.clone(), k);
+      L0.copy(hd); _l.set(SX - 0.6, yStand + 1.6, SZ); _l.lerpVectors(L0, _l.clone(), k); shot(_p, _l);
     } else {   // qua vai phải: nhân vật ở 1/3 trái, tượng Rubik giữa khung, trường phía sau
-      const k = ease((t - 10) / 2.6); orbit(-0.9, 4.6, 1.5); C0.copy(_p);
-      _p.set(SX - 3.4, yStand + 2.1, SZ + 1.25); _p.lerpVectors(C0, _p.clone(), k);
+      const k = ease((t - 10) / 2.6); orbit(0.42, 4.8, 0.7); C0.copy(_p);
+      _p.set(SX - 3.2, yStand + 2.35, SZ + 1.6); _p.lerpVectors(C0, _p.clone(), k);
       L0.set(SX, yStand + 1.05, SZ); _l.lerpVectors(rubik, gate, 0.38); _l.lerpVectors(L0, _l.clone(), k); shot(_p, _l);
     }
     if (t >= END) finish(false);
@@ -136,7 +136,7 @@ export async function playOpening(ctx, { fromIntro = false } = {}) {
     Object.assign(P.cam, { yaw: -Math.PI / 2, pitch: Math.min(save.pitch, 0.24), dist: Math.max(6, Math.min(save.dist, 8)) }); P.snapCamera && P.snapCamera();
     camera.up.set(0, 1, 0); ctx.freeCam = false; P.frozen = false;
     ui.classList.add('out'); blk.style.opacity = 0; cap.style.opacity = 0; ttl.style.opacity = 0;
-    document.body.classList.remove('st-cut');
+    document.body.classList.remove('st-cut', 'op-on');
     op.active = false; op.phase = 'done'; ctx.intro.open = false;
     setTimeout(() => { ui.remove(); st.remove(); }, 700);
     if (ctx.toast && !skip) ctx.toast('🧭 Đi qua bùng binh Rubik để vào <b>Trường Rubik</b> nhé!', 3200);
