@@ -24,7 +24,7 @@ if(PAL_LIST.length !== 32) throw new Error('bảng màu phải đúng 32 màu, �
 // dải màu cho từng chất liệu nền (tối → sáng; ô 0 = viền)
 const RAMP = {
   grass:['g0', 'g1', 'g2', 'g3', 'g4'], grassThu:['g0', 'o1', 'o2', 'a2', 's2'], dirt:['e0', 'e1', 'e2', 'e3'], sand:['e2', 's1', 's2', 's3'],
-  stone:['t0', 't1', 't2', 't3'], wood:['e0', 'e1', 'e2', 'e3'], snow:['t2', 't3', 'n2', 'n3'], water:['w0', 'w1', 'w2', 'w3']
+  stone:['e1', 'e2', 's1', 's2'], wood:['e0', 'e1', 'e2', 'e3'], snow:['t2', 't3', 'n2', 'n3'], water:['w0', 'w1', 'w2', 'w3']
 };
 const BASE = {grass:2, grassThu:2, dirt:2, sand:2, stone:2, wood:2, snow:2, water:2};
 // viền "cùng tông" cho mỗi màu
@@ -75,11 +75,11 @@ function tile(mat, v, frame){
   const put = (x, y, k) => { I[((y + T) % T)*T + ((x + T) % T)] = Math.max(0, Math.min(n - 1, k)); };
   for(let y = 0; y < T; y++) for(let x = 0; x < T; x++){
     const sN = 1000 + mat.length*7 + (frame || 0)*13, nz = vnoise(x, y, 8, sN, T)*.65 + vnoise(x, y, 4, sN + 5, T)*.35, d = dith(x, y);
-    const calm = mat === 'grass' || mat === 'grassThu' || mat === 'sand' || mat === 'water', hi = mat === 'sand' ? .99 : calm ? .95 : .86, lo = mat === 'sand' ? .01 : calm ? .05 : .14;
+    const calm = mat === 'grass' || mat === 'grassThu' || mat === 'sand' || mat === 'water', hi = mat === 'sand' ? .99 : calm ? .95 : .86, lo = mat === 'sand' ? .01 : calm ? .025 : .14;
     let k = b; if(nz + d*.32 > hi) k = b + 1; else if(nz - d*.32 < lo) k = b - 1; put(x, y, k); }
   const r = rng(seed*31 + 7);
   if(mat === 'grass' || mat === 'grassThu'){   // ngọn cỏ: sáng ở trên, tối ở dưới (nắng trên-trái)
-    const nb = 3; for(let i = 0; i < nb; i++){ const x = 3 + (r()*(T - 7))|0, y = 3 + (r()*(T - 7))|0; put(x, y, b + 1); put(x, y + 1, b + 1); put(x + 1, y + 2, b - 1); }
+    const nb = 3; for(let i = 0; i < nb; i++){ const x = 3 + (r()*(T - 7))|0, y = 3 + (r()*(T - 7))|0; put(x, y, b + 1); put(x, y + 1, b + 1); }
   }
   if(mat === 'dirt'){ for(let i = 0; i < 7 + v; i++){ const x = r()*T|0, y = r()*T|0; put(x, y, b + 1); put(x + 1, y, b + 1); put(x, y + 1, b - 1); put(x + 1, y + 1, b - 2); } }
   if(mat === 'sand'){ for(let i = 0; i < 2 - (v >> 1); i++){ const x = r()*T|0, y = r()*T|0; put(x, y, b - 1); put(x + 1, y, b + 1); } }
@@ -89,7 +89,7 @@ function tile(mat, v, frame){
     for(let y = 0; y < T; y++) for(let x = 0; x < T; x++){ let d1 = 1e9, d2 = 1e9, p1 = null;
       for(const p of pts) for(let ox = -T; ox <= T; ox += T) for(let oy = -T; oy <= T; oy += T){ const dx = x - p[0] - ox, dy = y - p[1] - oy, d = dx*dx + dy*dy; if(d < d1){ d2 = d1; d1 = d; p1 = [p[0] + ox, p[1] + oy]; } else if(d < d2) d2 = d; }
       const e = Math.sqrt(d2) - Math.sqrt(d1);
-      if(e < 1.1) put(x, y, 0); else { const lx = (x - p1[0])/s, ly = (y - p1[1])/s; put(x, y, (lx + ly) < -.32 ? 3 : (lx + ly) > .34 ? 1 : 2); } }
+      if(e < 1.1) put(x, y, 1); else { const lx = (x - p1[0])/s, ly = (y - p1[1])/s; put(x, y, (lx + ly) < -.38 ? 3 : 2); } }
   }
   if(mat === 'wood'){   // ván gỗ 8px, đầu ván so le, vân gỗ
     for(let y = 0; y < T; y++) for(let x = 0; x < T; x++){ const row = y >> 3, yy = y & 7, cut = ((row*13 + v*7) % 24) + 4;
