@@ -148,6 +148,7 @@ const temples = createTemples(ctx);
 const net = ctx.net = createNet(ctx);
 const animals = ctx.animals = createAnimals(ctx);
 ctx.sky = sky;
+const doors = ctx.doors = createDoors(ctx);   // cửa mở được dùng chung (luật kiến trúc mở 05/12) — tạo trước mọi khu dựng nhà
 const school = createSchoolTown(ctx);
 const mg = ctx.mg = createMiniGameHost(ctx); // khung mini game 3D (mg/host.js); mỗi nhóm đăng ký game của mình:
 regBoard(ctx);
@@ -268,6 +269,7 @@ renderer.setAnimationLoop(now => {
   net.update(dt); events.update(dt);
   animals.update(dt);
   school.update(dt, clock.elapsedTime);
+  doors.update(dt);
   vehicles.update(dt);
   aircraft.update(dt, clock.elapsedTime);
   mounts.update(dt);
