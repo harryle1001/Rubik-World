@@ -37,8 +37,114 @@ const LAWNS = [
   [-92, -78, 45, 53, 'herb'],
   [-92, -82, 92, 102, 'herb'],
   [-32, -16, 88, 100, 'herb'],
-  [1, 6, 46, 56, 'herb'],
+  [9, 23, 57, 64, 'herb'],
 ];
+
+// Bệ tượng E7 (9 bệ đá 1,3 × 1,3 × 1,6 m, mỗi sân 3 tượng: tránh lối đi E5 & vườn tượng exterior.js)
+const E7_PEDESTALS = [
+  ['main', 'ld_statue_horse', 11.5, -5.5, Math.PI * 0.25],
+  ['main', 'ld_statue_horse', 11.5, 5.5, -Math.PI * 0.25],
+  ['main', 'ld_obelisk', -37.5, -6.5, 0],
+  ['wand', 'ld_obelisk', -31, -56, 0],
+  ['wand', 'ld_obelisk', -67, -56, 0],
+  ['wand', 'ld_statue_horse', -31, -79, -Math.PI * 0.35],
+  ['herb', 'ld_statue_horse', -38.5, 45.5, Math.PI * 0.35],
+  ['herb', 'ld_statue_horse', 8.5, 44.8, -Math.PI * 0.75],
+  ['herb', 'ld_obelisk', -36.5, 66.5, 0],
+];
+
+// 34 cột đèn cao 3,4 m dọc lối đi E5 (14 Sân Đại Sảnh · 10 Sân Luyện Đũa · 10 Sân Thảo Mộc)
+const E8_POLES = [
+  // Sân Đại Sảnh (14)
+  [23.0, -3.0], [10.0, -3.0], [-1.0, -3.0], [-35.0, -3.0], [-48.0, -3.0],
+  [23.0, 3.0], [10.0, 3.0], [-1.0, 3.0], [-35.0, 3.0], [-48.0, 3.0],
+  [-3.0, -15.0], [3.0, -15.0], [-3.0, 15.0], [3.0, 15.0],
+  // Sân Luyện Đũa (10)
+  [-64.0, -56.2], [-45.8, -56.2], [-34.0, -56.2],
+  [-64.0, -78.8], [-52.2, -78.8], [-34.0, -78.8],
+  [-3.2, -46.0], [3.2, -46.0], [-45.8, -50.0], [-52.2, -83.0],
+  // Sân Thảo Mộc (10)
+  [-35.0, 44.3], [-19.0, 44.3], [-5.0, 44.3],
+  [-35.0, 65.8], [-19.0, 65.8], [-5.0, 65.8],
+  [1.6, 52.0], [1.6, 62.5], [1.6, 84.5], [-64.0, 82.0],
+];
+
+// Cấu hình tỉ lệ, va chạm và đổ bóng theo quy chuẩn (< 2 m castShadow = false)
+const KIT_CFG = {
+  ld_statue_horse:   { scale: 0.38, shadow: true,  tint: '#e8e0d0', lift: 1.6 },
+  ld_obelisk:        { scale: 1.9,  shadow: false, tint: '#dfd6c7', lift: 1.6 },
+  plant_hedge_large: { scale: 2.4,  shadow: false, colR: 0.85 },
+  qn_bush_berry:     { scale: 1.15, shadow: false, colR: 0.55 },
+  ld_urn:            { scale: 2.0,  shadow: false, colR: 0.35 },
+  ld_bench:          { scale: 1.85, shadow: false, box: [0.75, 0.45, 0.9] },
+  ld_fence_iron:     { scale: 1.35, shadow: false, box: [0.68, 0.14, 1.15] },
+  ld_pillar:         { scale: 0.48, shadow: false, box: [0.54, 0.40, 1.9] },
+  ld_lightpost:      { scale: 1.5,  shadow: false, colR: 0.30 },
+  ld_lantern:        { scale: 2.2,  shadow: false, colR: 0.25 },
+  ld_crystal_a:      { scale: 1.5,  shadow: false, colR: 0.42, emissive: CRYSTAL },
+  ld_crystal_b:      { scale: 1.5,  shadow: false, colR: 0.42, emissive: CRYSTAL },
+};
+
+// Đồ trang trí + cây cảnh từng sân: [u, v, rotY]
+const PROPS_BY_COURT = {
+  main: {
+    qn_bush_berry:     [[18, -14, 0.2], [18, 14, 1.4], [-78, -19.5, 0.7], [-72, -19.5, 2.3], [-78, 19.5, 1.1], [-72, 19.5, 2.9]],
+    plant_hedge_large: [[14.3, -14, 0], [14.3, 14, 0], [-66.3, -19.5, Math.PI / 2], [-66.3, 19.5, Math.PI / 2], [-83.7, -19.5, Math.PI / 2], [-83.7, 19.5, Math.PI / 2]],
+    ld_urn:            [[13.2, -9.2, 0], [22.8, -9.2, 0.8], [13.2, 9.2, 1.6], [22.8, 9.2, 2.4], [-65.2, -14.2, 0.4], [-65.2, 14.2, 1.2]],
+    ld_bench:          [[-7, -11.6, Math.PI / 2], [-25, -11.6, Math.PI / 2], [-25, 11.6, -Math.PI / 2], [-7, 11.6, -Math.PI / 2]],
+    ld_fence_iron:     [[13.5, -15.2, 0], [13.5, -12.8, 0], [13.5, 12.8, 0], [13.5, 15.2, 0], [-72, -14.5, Math.PI / 2], [-72, 14.5, Math.PI / 2]],
+    ld_lightpost:      [[22, -6.5, 0], [22, 6.5, 0], [-62, -13, Math.PI / 2], [-62, 13, -Math.PI / 2]],
+    ld_lantern:        [[23.5, -9.5, 0], [23.5, 9.5, 0], [-58, -12.5, 0], [-58, 12.5, 0]],
+    ld_crystal_b:      [[15, -17, 0.3], [15, 17, 1.8], [-67, -23, 0.9], [-67, 23, 2.4]],
+  },
+  wand: {
+    qn_bush_berry:     [[18, -89, 0.5], [18, -52, 1.9], [-83, -52, 0.8], [-70, -95.5, 2.2], [-87, -50, 1.3], [16, -85, 2.7]],
+    plant_hedge_large: [[14.3, -89, 0], [14.3, -52, 0], [-76.3, -52, Math.PI / 2], [-64.3, -95.5, Math.PI / 2], [-89.7, -52, Math.PI / 2], [21.7, -52, 0]],
+    ld_urn:            [[15.0, -81.2, 0.2], [13.2, -58.8, 1.0], [-75.2, -58.8, 1.7], [-63.2, -89.2, 2.5]],
+    ld_bench:          [[-41, -55.8, -Math.PI / 2], [-41, -79.2, Math.PI / 2], [12.5, -51, 0]],
+    ld_fence_iron:     [[13.5, -87, 0], [13.5, -91, 0], [13.5, -50, 0], [13.5, -54, 0]],
+    ld_pillar:         [[-4.2, -44.8, Math.PI / 2], [4.2, -44.8, Math.PI / 2]],
+    ld_lantern:        [[15.0, -82.4, 0], [13.4, -57.6, 0], [-75.4, -57.6, 0], [-63.4, -90.4, 0]],
+    ld_crystal_a:      [[-65, -57.5, 0.2], [-33, -57.5, 1.5], [-65, -77.5, 2.4], [-33, -77.5, 0.8]],
+  },
+  herb: {
+    qn_bush_berry:     [[-85, 49, 0.4], [-87, 97, 1.6], [-24, 94, 0.9], [-20, 94, 2.1], [16, 60.5, 1.2], [-28, 92, 2.8]],
+    plant_hedge_large: [[-78.3, 49, Math.PI / 2], [-82.3, 97, Math.PI / 2], [-16.3, 94, Math.PI / 2], [-31.7, 94, Math.PI / 2], [11.5, 60.5, 0], [-91.7, 49, Math.PI / 2]],
+    ld_urn:            [[-77.2, 53.8, 0.3], [-81.2, 91.2, 1.1], [-15.2, 87.2, 2.0], [-32.8, 87.2, 2.6], [8.2, 56.2, 0.7], [8.2, 64.8, 1.8]],
+    ld_bench:          [[-38.2, 50.0, Math.PI / 2], [-19, 87.6, Math.PI], [-35, 66.2, Math.PI / 2]],
+    ld_fence_iron:     [[-15.5, 92, 0], [-15.5, 96, 0], [-77.5, 47.5, Math.PI / 2], [-77.5, 50.5, Math.PI / 2]],
+    ld_pillar:         [[-6.8, 44.8, Math.PI / 2], [7.8, 44.8, Math.PI / 2]],
+    ld_lantern:        [[-77.4, 52.6, 0], [-81.4, 92.4, 0], [-15.4, 88.4, 0], [8.4, 63.6, 0]],
+    ld_crystal_a:      [[-36, 44.6, 0.4], [-4, 44.6, 1.7]],
+    ld_crystal_b:      [[-36, 64.5, 1.1], [-4, 64.5, 2.5]],
+  },
+};
+
+// Nhịp vòm hành lang E2 treo đèn lồng (khớp mặt bằng castle.js: mỗi đoạn >= 3 nhịp chọn nhịp k % 3 === 1 → ~52 cái)
+function cloisterLanternSpots() {
+  const fu = 30, bu = -98, wv = -108.5, ev = 108.5, D = 3.4, S = 5.5, ps = 6.2;
+  const faces = [
+    ['u', fu, -1, -32, 32, [[-6.1, 6.1], [-16.4, -11.6]]], ['u', bu, 1, -32, 32, [[-4.6, 4.6]]],
+    ['v', -32, 1, bu + D, fu - D, [[-ps, ps]]], ['v', 32, -1, bu + D, fu - D, [[-ps, ps]]],
+    ['u', fu, -1, wv, -40, []], ['u', bu, 1, wv, -40, []], ['v', -40, -1, bu + D, fu - D, [[-ps, ps]]], ['v', wv, 1, bu + D, fu - D, [[-59.5, -50.5]]],
+    ['u', fu, -1, 40, ev, []], ['u', bu, 1, 40, ev, [[53.4, 90.6]]], ['v', 40, 1, bu + D, fu - D, [[-ps, ps]]], ['v', ev, -1, bu + D, fu - D, []],
+  ];
+  const pts = [];
+  for (const [axis, f, n, a0, a1, gaps] of faces) {
+    const cuts = [a0, ...gaps.flat().filter(x => x > a0 && x < a1).sort((p, q) => p - q), a1];
+    for (let i = 0; i + 1 < cuts.length; i += 2) {
+      const s0 = cuts[i], s1 = cuts[i + 1], len = s1 - s0, n_ = Math.floor(len / S);
+      if (n_ < 3) continue;
+      const st = s0 + (len - n_ * S) / 2, line = f + n * D;
+      for (let k = 0; k < n_; k++) {
+        if (k % 3 !== 1) continue;
+        const c = st + (k + 0.5) * S;
+        pts.push(axis === 'u' ? [line, c] : [c, line]);
+      }
+    }
+  }
+  return pts.slice(0, 55);
+}
 
 // Đường lát lối đi 4,2 m: [u0, u1, v0, v1, kind ('path'|'carpet')]
 const PAVING_RECTS = [
@@ -128,7 +234,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     return geo;
   }
 
-  function buildTrimAndLawns(boxes) {
+  function buildTrimAndLawns(boxes, cols, cloisterSpots) {
     const b = new Batch();
     const curb = (u0, u1, v0, v1, w, hTop, col) => {
       const y0 = Math.min(hAt(u0, v0), hAt(u1, v1)) - 0.15;
@@ -169,7 +275,128 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
       boxes.push({ x0: Math.min(xa, xb), x1: Math.max(xa, xb), z0: Math.min(za, zb), z1: Math.max(za, zb), top: yTop });
     }
 
+    // E7: 9 bệ đá 1,3 × 1,3 × 1,6 m + viền đồng (giữ đỉnh phẳng tại y0 + 1,6)
+    for (const [, , u, v] of E7_PEDESTALS) {
+      const [x, z] = toWorld(u, v), y0 = hAt(u, v), yTop = y0 + 1.6;
+      b.box(x - 0.78, x + 0.78, y0 - 0.15, y0 + 0.26, z - 0.78, z + 0.78, STONE_D);
+      b.box(x - 0.58, x + 0.58, y0 + 0.26, yTop - 0.22, z - 0.58, z + 0.58, STONE_M);
+      b.box(x - 0.66, x + 0.66, yTop - 0.22, yTop - 0.14, z - 0.66, z + 0.66, BRASS);
+      b.box(x - 0.65, x + 0.65, yTop - 0.14, yTop, z - 0.65, z + 0.65, STONE_L);
+      boxes.push({ x0: x - 0.68, x1: x + 0.68, z0: z - 0.68, z1: z + 0.68, top: yTop });
+    }
+
+    // E8: thân 34 cột đèn cao 3,4 m + ty treo đèn vòm hành lang E2 (gộp vào trimMesh để tiết kiệm draw call)
+    for (const [u, v] of E8_POLES) {
+      const [x, z] = toWorld(u, v), y0 = hAt(u, v);
+      b.box(x - 0.22, x + 0.22, y0 - 0.12, y0 + 0.36, z - 0.22, z + 0.22, STONE_D);
+      b.cyl(x, y0 + 0.36, z, 0.07, 2.75, '#3b3d44', 6, 0.055);
+      b.cyl(x, y0 + 3.05, z, 0.14, 0.08, BRASS, 6, 0.14);
+      cols.push({ x, z, r: 0.35 });
+    }
+    for (const [u, v] of cloisterSpots) {
+      const [x, z] = toWorld(u, v);
+      b.cyl(x, Y + 4.44, z, 0.02, 0.58, '#2d3036', 4, 0.02);
+    }
+
     return b.build();
+  }
+
+  function buildE8Lanterns(gShared, cloisterSpots) {
+    const spots = [];
+    for (const [u, v] of E8_POLES) {
+      const [x, z] = toWorld(u, v);
+      spots.push([x, hAt(u, v) + 3.22, z]);
+    }
+    for (const [u, v] of cloisterSpots) {
+      const [x, z] = toWorld(u, v);
+      spots.push([x, Y + 4.25, z]);
+    }
+
+    // Khung lồng đèn bát giác + chóp (1 InstancedMesh)
+    const kb = new Batch();
+    kb.cyl(0, -0.25, 0, 0.06, 0.07, BRASS, 6, 0.14);
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4;
+      kb.cyl(Math.cos(a) * 0.14, -0.18, Math.sin(a) * 0.14, 0.018, 0.36, '#2d3036', 4, 0.018);
+    }
+    kb.cone(0, 0.17, 0, 0.24, 0.15, '#2d3036', 6);
+    kb.cyl(0, 0.30, 0, 0.04, 0.06, BRASS, 6, 0.02);
+
+    const frameIm = new THREE.InstancedMesh(kb.build(), toon('#ffffff', { vertexColors: true }), spots.length);
+    const paperGeo = new THREE.CylinderGeometry(0.11, 0.09, 0.32, 6);
+    const paperMat = new THREE.MeshStandardMaterial({
+      color: LAMP, emissive: new THREE.Color(LAMP), emissiveIntensity: 0.45, roughness: 0.45, metalness: 0,
+    });
+    const paperIm = new THREE.InstancedMesh(paperGeo, paperMat, spots.length);
+    const dummy = new THREE.Object3D();
+    spots.forEach(([x, y, z], i) => {
+      dummy.position.set(x, y, z);
+      dummy.updateMatrix();
+      frameIm.setMatrixAt(i, dummy.matrix);
+      paperIm.setMatrixAt(i, dummy.matrix);
+    });
+    for (const [im, name] of [[frameIm, 'court-e8-khung'], [paperIm, 'court-e8-giay']]) {
+      im.name = name;
+      im.castShadow = im.receiveShadow = false;
+      im.userData.noCollide = true;
+      im.matrixAutoUpdate = false;
+      im.computeBoundingSphere();
+      gShared.add(im);
+    }
+    return paperMat;
+  }
+
+  function scatterCourtProps(courtGroups, boxes, cols, rootGroup) {
+    const byCourt = { main: new Map(), wand: new Map(), herb: new Map() };
+    const pushItem = (court, kit, u, v, ry) => {
+      let arr = byCourt[court].get(kit);
+      if (!arr) byCourt[court].set(kit, arr = []);
+      arr.push([u, v, ry]);
+    };
+    for (const [court, kit, u, v, ry] of E7_PEDESTALS) pushItem(court, kit, u, v, ry);
+    for (const [court, map] of Object.entries(PROPS_BY_COURT)) {
+      for (const [kit, list] of Object.entries(map)) {
+        for (const [u, v, ry] of list) pushItem(court, kit, u, v, ry);
+      }
+    }
+
+    for (const [court, kitMap] of Object.entries(byCourt)) {
+      const target = courtGroups[court];
+      for (const [kit, list] of kitMap.entries()) {
+        const cfg = KIT_CFG[kit];
+        const transforms = [];
+        for (const [u, v, ry] of list) {
+          const [x, z] = toWorld(u, v);
+          const y = hAt(u, v) + (cfg.lift || 0);
+          transforms.push([x, y, z, cfg.scale, ry]);
+          if (cfg.colR) cols.push({ x, z, r: cfg.colR });
+          else if (cfg.box) {
+            const [bx, bz, bh] = cfg.box;
+            const c = Math.abs(Math.cos(ry)), s = Math.abs(Math.sin(ry));
+            const hx = bx * c + bz * s, hz = bx * s + bz * c;
+            boxes.push({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, top: y + bh });
+          }
+        }
+        placeKit(target, kit, transforms, { shadow: !!cfg.shadow }).then(ims => {
+          if (!built || built.g !== rootGroup) {
+            for (const im of ims) im.dispose();
+            return;
+          }
+          for (const im of ims) {
+            im.matrixAutoUpdate = false;
+            im.castShadow = !!cfg.shadow;
+            if (cfg.emissive && im.material) {
+              im.material = new THREE.MeshStandardMaterial({
+                color: cfg.emissive, emissive: new THREE.Color(cfg.emissive), emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.1,
+              });
+            } else if (cfg.tint && im.material && im.material.color) {
+              im.material = im.material.clone();
+              im.material.color.set(cfg.tint);
+            }
+          }
+        });
+      }
+    }
   }
 
   function build() {
@@ -184,7 +411,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     const gHerb = new THREE.Group(); gHerb.name = 'court-herb';
     g.add(gShared, gMain, gWand, gHerb);
 
-    const boxes = [], cols = [];
+    const boxes = [], cols = [], cloisterSpots = cloisterLanternSpots();
 
     // E5: lưới đá lát + texture ambientCG PavingStones150
     const loader = new THREE.TextureLoader();
@@ -212,18 +439,25 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     paveMesh.matrixAutoUpdate = false;
     gShared.add(paveMesh);
 
-    // E5: viền đá 0,34 m + bồn cỏ thấp
-    const trimMesh = new THREE.Mesh(buildTrimAndLawns(boxes), toon('#ffffff', { vertexColors: true }));
+    // E5 viền đá + bồn cỏ + E7 bệ tượng + E8 cột đèn & ty treo (1 draw call gShared)
+    const trimMesh = new THREE.Mesh(buildTrimAndLawns(boxes, cols, cloisterSpots), toon('#ffffff', { vertexColors: true }));
     trimMesh.name = 'court-ground-trim';
+    trimMesh.userData.noCollide = true;
     trimMesh.receiveShadow = true;
     trimMesh.castShadow = false;
     trimMesh.matrixAutoUpdate = false;
     gShared.add(trimMesh);
 
+    // E8 đèn lồng (2 InstancedMesh: khung + giấy #ffc35a)
+    const paperMat = buildE8Lanterns(gShared, cloisterSpots);
+
+    // E7 tượng & E13 cây cảnh, chậu, ghế, rào, trụ, đèn, pha lê theo từng sân
+    scatterCourtProps({ main: gMain, wand: gWand, herb: gHerb }, boxes, cols, g);
+
     if (boxes.length) (ctx.boxes = ctx.boxes || []).push(...boxes);
     if (cols.length) (ctx.colliders = ctx.colliders || []).push(...cols);
 
-    built = { g, gShared, gMain, gWand, gHerb, boxes, cols };
+    built = { g, gShared, gMain, gWand, gHerb, boxes, cols, paperMat };
   }
 
   function unbuild() {
@@ -250,12 +484,12 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     built.g.visible = near;
     if (!near) return;
 
+    const night = ctx.sky && ctx.sky.state ? ctx.sky.state.night || 0 : 0;
+    const nt = Math.min(1, Math.max(0, (night - 0.1) / 0.5));
+    if (built.paperMat) built.paperMat.emissiveIntensity = 0.45 + nt * 1.9;
+
     if (cam.y > Y + 21) {
       built.gMain.visible = built.gWand.visible = built.gHerb.visible = true;
-    } else if (Math.abs(cu) < 7 && Math.abs(Math.abs(cv) - 36) < 7) {
-      built.gMain.visible = true;
-      built.gWand.visible = cv < 0;
-      built.gHerb.visible = cv > 0;
     } else {
       built.gMain.visible = Math.abs(cv) <= 36;
       built.gWand.visible = cv < -36;
