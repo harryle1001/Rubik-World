@@ -119,7 +119,8 @@ export function createDestiny(ctx) {
   for (const [x, z] of P.LANTERNS) lantern(x, z, 1.3);
   pathStones(FOGLINE, 2.1, 0.4);
   // ----- A8. trảng cổ thụ trước cầu: 3 cây khổng lồ, gốc cây có vòng năm (bí mật), khúc gỗ, nấm -----
-  for (const [x, z, s] of [[-121.5, -301.5, 28], [-110.5, -293.5, 24], [-121, -286.5, 26]]) { N('oak', x, z, s, '#2f7a45'); col(x, z, 1.5); for (let k = 0; k < 5; k++) N('fern', x + Math.cos(k * GOLD) * 2.2, z + Math.sin(k * GOLD) * 2.2, 1.1); }
+  for (const [x, z, s] of [[-121.5, -301.5, 17], [-110.5, -293.5, 21], [-121, -286.5, 26]]) {   // tỉ lệ 2 cây sát lối: gốc/rễ ×28 rộng 6,4 m chắn lối mòn → 17 / 21 (gốc ≤ 4 m, lối còn ≥ 0,7 m)
+    N('oak', x, z, s, '#2f7a45'); col(x, z, 1.5); for (let k = 0; k < 5; k++) N('fern', x + Math.cos(k * GOLD) * 2.2, z + Math.sin(k * GOLD) * 2.2, 1.1); }
   const STUMP = [-116.5, -293.2];
   { const [x, z] = STUMP, y = H(x, z); B.cyl(0.95, 1.15, 0.7, x, y - 0.1, z, '#7a5a3c', 9); for (let k = 0; k < 4; k++) G.cyl(0.9 - k * 0.2, 0.9 - k * 0.2, 0.012, x, y + 0.6 + k * 0.006, z, k % 2 ? '#c9a77a' : '#b08a5c', 13); col(x, z, 1.1); N('mushrooms', x + 1.3, z + 0.4, 1.2); N('log', -112, -300.5, 2.4, undefined); col(-112, -300.5, 0.9); }
 
