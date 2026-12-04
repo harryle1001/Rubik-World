@@ -1,0 +1,208 @@
+// ================= v80a · MỘT NÉT VẼ CHO CẢ THẾ GIỚI (nền + cây cối + đồ vật cùng 1 bảng 32 màu) =================
+// Vấn đề cũ: cỏ ô cờ xanh ngoài đảo, cỏ vàng úa trong khu, cát trắng phẳng, đường be… mỗi chỗ một nguồn (v46, map.js, v65b, v78w-deco, ảnh CC0).
+// Cách làm (docs/art-v80.md): ảnh assets/art-v80/atlas.png tự sinh bằng tools/art/v80-gen.js.
+//  1. Mỗi ô nền đảo (đã nướng sẵn, v46Paint) sau khi mọi lớp vẽ xong → đổi màu MỘT lần: mỗi điểm ảnh được xếp vào chất liệu
+//     (cỏ · đất · cát · đá · tuyết · nước · khác) rồi lấy màu từ ô 32×32 của atlas theo toạ độ thế giới → cùng hoa văn, cùng màu ở mọi khu.
+//     Sáng/tối lệch nhiều so với nền chính của ô (bóng, viền…) thì giữ bậc sáng tương ứng trong dải màu. Ranh giới 2 chất liệu = viền tối 1px.
+//     "Khác" (mái, sân bóng, biển hiệu…) → màu gần nhất trong 32 màu.
+//  2. Cây, bụi, hoa, cỏ, đá, gốc cây, nấm, đèn đường → vẽ lại bằng sprite atlas (theo mùa) SAU bước đổi màu.
+// Không tốn thêm gì mỗi khung khi ô đã có cache. Ô mới: đổi màu từng dải 64 hàng, tối đa ~5 ms/khung (ảnh toàn cảnh lót bên dưới trong lúc chờ).
+// Atlas không tải được → giữ nguyên cách vẽ cũ. Tắt thử: ?nov80a · thống kê: V80A.ms/V80A.n = ms đổi màu trung bình mỗi ô.
+const V80A_MAP = /*ATLAS*/{"T":32,"ground":{"grass":[[0,0],[32,0],[64,0],[96,0]],"grassThu":[[128,0],[160,0],[192,0],[224,0]],"dirt":[[256,0],[288,0],[320,0],[352,0]],"sand":[[384,0],[416,0],[448,0],[480,0]],"stone":[[0,32],[32,32],[64,32],[96,32]],"wood":[[128,32],[160,32],[192,32],[224,32]],"snow":[[256,32],[288,32],[320,32],[352,32]],"water0":[[384,32],[416,32],[448,32],[480,32]],"water1":[[0,64],[32,64],[64,64],[96,64]],"water2":[[128,64],[160,64],[192,64],[224,64]],"water3":[[256,64],[288,64],[320,64],[352,64]]},"spr":{"tree_xuan_0":[0,192,48,64],"tree_xuan_1":[48,192,48,64],"pine_xuan":[96,192,40,64],"fruit_xuan":[144,192,48,64],"tree_ha_0":[192,192,48,64],"tree_ha_1":[240,192,48,64],"pine_ha":[288,192,40,64],"fruit_ha":[336,192,48,64],"tree_thu_0":[384,192,48,64],"tree_thu_1":[432,192,48,64],"pine_thu":[0,256,40,64],"fruit_thu":[48,256,48,64],"tree_dong_0":[96,256,48,64],"tree_dong_1":[144,256,48,64],"pine_dong":[192,256,40,64],"fruit_dong":[240,256,48,64],"bush_xuan":[288,256,32,32],"berry_xuan":[320,256,32,32],"tuft_xuan_0":[352,256,16,16],"tuft_xuan_1":[368,256,16,16],"tuft_xuan_2":[384,256,16,16],"bush_ha":[400,256,32,32],"berry_ha":[432,256,32,32],"tuft_ha_0":[464,256,16,16],"tuft_ha_1":[480,256,16,16],"tuft_ha_2":[496,256,16,16],"bush_thu":[0,320,32,32],"berry_thu":[32,320,32,32],"tuft_thu_0":[64,320,16,16],"tuft_thu_1":[80,320,16,16],"tuft_thu_2":[96,320,16,16],"bush_dong":[112,320,32,32],"berry_dong":[144,320,32,32],"tuft_dong_0":[176,320,16,16],"tuft_dong_1":[192,320,16,16],"tuft_dong_2":[208,320,16,16],"flower_0":[224,320,16,16],"flower_1":[240,320,16,16],"flower_2":[256,320,16,16],"flower_3":[272,320,16,16],"flower_4":[288,320,16,16],"flower_5":[304,320,16,16],"flower_6":[320,320,16,16],"flower_7":[336,320,16,16],"rock_0":[352,320,32,32],"rock_1":[384,320,32,32],"pebble_0":[416,320,16,16],"pebble_1":[432,320,16,16],"pebble_2":[448,320,16,16],"pebble_3":[464,320,16,16],"stump":[480,320,32,32],"mush_0":[0,352,16,16],"mush_1":[16,352,16,16],"mush_2":[32,352,16,16],"fence_h":[48,352,32,32],"fence_post":[80,352,16,32],"bench":[96,352,48,32],"lamp":[144,352,16,56]},"RAMP":{"grass":["#2c5e3b","#3e8045","#5aa24d","#7fc25c","#b4e07a"],"grassThu":["#2c5e3b","#7d8a3a","#a8a64a","#f4c04e","#f2dfac"],"dirt":["#5a3b2e","#84553a","#b07a4c","#d3a46a"],"sand":["#b07a4c","#e6c98a","#f2dfac","#fbf1d3"],"stone":["#4a5066","#6e7690","#9aa2b8","#c8cedd"],"wood":["#5a3b2e","#84553a","#b07a4c","#d3a46a"],"snow":["#9aa2b8","#c8cedd","#e4ecf4","#ffffff"],"water":["#1f4f8f","#2f74c0","#4aa3e0","#8fd3f4"]},"BASE":{"grass":2,"grassThu":2,"dirt":2,"sand":2,"stone":2,"wood":2,"snow":2,"water":2},"PAL":["#1f2433","#2c5e3b","#3e8045","#5aa24d","#7fc25c","#b4e07a","#7d8a3a","#a8a64a","#5a3b2e","#84553a","#b07a4c","#d3a46a","#e6c98a","#f2dfac","#fbf1d3","#4a5066","#6e7690","#9aa2b8","#c8cedd","#e4ecf4","#ffffff","#1f4f8f","#2f74c0","#4aa3e0","#8fd3f4","#c75b2c","#e8913a","#f4c04e","#d8483e","#ff9fc0","#8b5fc0","#6b2f4a"]}/*ATLAS*/;
+const V80A = {ok:false, img:null, lut:null, near:null, tex:{}, pal:null, palU:null, rampU:null, lv:null, n:0, ms:0, hold:false, defer:false, newJob:null, jobs:new Map(), spent:0, budget:5, why:''};
+// chất liệu: số lớn hơn = "nằm trên" (được viền khi giáp chất liệu nhỏ hơn)
+const V80A_OTHER = 0, V80A_WATER = 1, V80A_STONE = 2, V80A_SAND = 3, V80A_DIRT = 4, V80A_SNOW = 5, V80A_GRASS = 6;
+// [vùng chết, bước] theo độ sáng 0–255: lệch ít hơn vùng chết → coi là nền chính (cùng hoa văn); hơn → lùi/tiến bậc trong dải
+const V80A_DZ = [0, [22, 26], [24, 26], [26, 26], [24, 26], [18, 16], [48, 30]];
+
+function v80aHex(h){ return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+function v80aClass(r, g, b){
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = .299*r + .587*g + .114*b, s = mx ? (mx - mn)/mx : 0;
+  let h = 0; if(mx !== mn){ const d = mx - mn; h = mx === r ? ((g - b)/d + 6) % 6 : mx === g ? (b - r)/d + 2 : (r - g)/d + 4; h *= 60; }
+  if(s < .16){ if(l > 196) return r > b + 8 ? V80A_SAND : V80A_SNOW; if(l > 72) return V80A_STONE; return V80A_OTHER; }
+  if(h >= 168 && h < 250 && b > 80 && s > .22) return V80A_WATER;
+  if(h >= 56 && h < 165 && s > .2 && l > 55) return V80A_GRASS;
+  if(h >= 18 && h < 56 && s < .62){ if(l > 176) return V80A_SAND; if(l > 64) return V80A_DIRT; }
+  return V80A_OTHER;
+}
+function v80aBuildLut(){
+  const P = V80A_MAP.PAL.map(v80aHex), lut = new Uint16Array(32768), near = new Uint8Array(32768);
+  for(let k = 0; k < 32768; k++){ const r = ((k >> 10) & 31)*8 + 4, g = ((k >> 5) & 31)*8 + 4, b = (k & 31)*8 + 4;
+    const l = Math.round(.299*r + .587*g + .114*b); lut[k] = (v80aClass(r, g, b) << 8) | Math.min(255, l);
+    let bi = 0, bd = 1e9; for(let i = 0; i < P.length; i++){ const dr = r - P[i][0], dg = g - P[i][1], db = b - P[i][2], d = dr*dr*3 + dg*dg*4 + db*db*2; if(d < bd){ bd = d; bi = i; } } near[k] = bi; }
+  const pk = c => (0xff000000 | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0;
+  V80A.lut = lut; V80A.near = near; V80A.pal = P; V80A.palU = Uint32Array.from(P.map(pk)); V80A.rampU = {};
+  Object.keys(V80A_MAP.RAMP).forEach(m => V80A.rampU[m] = Uint32Array.from(V80A_MAP.RAMP[m].map(v80aHex).map(pk)));
+}
+// hoa văn ô nền: mảng 32×32 "lệch bậc so với màu nền chính" lấy từ atlas
+function v80aBuildTex(){
+  const A = V80A_MAP, c = document.createElement('canvas'); c.width = V80A.img.width; c.height = V80A.img.height;
+  const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(V80A.img, 0, 0); const D = g.getImageData(0, 0, c.width, c.height).data;
+  const grp = {grass:'grass', grassThu:'grassThu', dirt:'dirt', sand:'sand', stone:'stone', snow:'snow', water0:'water'};
+  Object.keys(grp).forEach(name => { const ramp = A.RAMP[grp[name]].map(h => h.toLowerCase()), base = A.BASE[grp[name]];
+    V80A.tex[name] = A.ground[name].map(([x0, y0]) => { const t = new Int8Array(1024);
+      for(let y = 0; y < 32; y++) for(let x = 0; x < 32; x++){ const o = ((y0 + y)*c.width + x0 + x)*4, hx = '#' + [D[o], D[o + 1], D[o + 2]].map(v => v.toString(16).padStart(2, '0')).join('');
+        const k = ramp.indexOf(hx); t[y*32 + x] = k < 0 ? 0 : k - base; }
+      return t; }); });
+}
+function v80aRampOf(m){ const thu = season === 'thu';
+  return m === V80A_GRASS ? (thu ? 'grassThu' : 'grass') : m === V80A_WATER ? 'water' : m === V80A_STONE ? 'stone' : m === V80A_SAND ? 'sand' : m === V80A_DIRT ? 'dirt' : 'snow'; }
+function v80aTexOf(m){ const r = v80aRampOf(m); return r === 'water' ? 'water0' : r; }
+
+// ---------- 1. đổi màu một vùng đã vẽ trong ô nền (chuẩn bị 1 lần + xử lý từng dải hàng) ----------
+// Chuẩn bị: độ sáng nền chính mỗi chất liệu lấy từ ảnh thu nhỏ 64×64 của cả vùng (rẻ) → mọi dải dùng chung → không lộ vết dải.
+function v80aPrep(g, x0, y0, w, h, lod){
+  const M = g.getTransform(), a = M.a; if(!(a > 0) || M.b || M.c || Math.abs(M.d - a) > 1e-6) return null;
+  const cv = g.canvas, px0 = Math.max(0, Math.floor(a*x0 + M.e)), py0 = Math.max(0, Math.floor(a*y0 + M.f));
+  const px1 = Math.min(cv.width, Math.ceil(a*(x0 + w) + M.e)), py1 = Math.min(cv.height, Math.ceil(a*(y0 + h) + M.f)), W = px1 - px0, H = py1 - py0;
+  if(W < 2 || H < 2) return null;
+  if(!V80A.sm){ V80A.sm = document.createElement('canvas'); V80A.sm.width = V80A.sm.height = 64; V80A.smg = V80A.sm.getContext('2d', {willReadFrequently:true}); }
+  const sg = V80A.smg; sg.imageSmoothingEnabled = false; sg.clearRect(0, 0, 64, 64); sg.drawImage(cv, px0, py0, W, H, 0, 0, 64, 64);
+  const su = new Uint32Array(sg.getImageData(0, 0, 64, 64).data.buffer), lut = V80A.lut, hist = new Uint32Array(7*64);
+  for(let i = 0; i < 4096; i++){ const p = su[i]; if(p < 0x01000000) continue; const L = lut[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]; if(L >= 256) hist[(L >> 8)*64 + ((L & 255) >> 2)]++; }
+  const S = {g, M:[M.a, M.b, M.c, M.d, M.e, M.f], a, inv:1/a, px0, py0, W, H, y:0, x0, y0, w, h, lod, mode:new Int32Array(7), ramps:[], texs:[], bases:[], ns:[], dz0:new Int32Array(7), dz1:new Float32Array(7),
+    texOn:a >= .4, dong:season === 'dong', se:season, WZ:v80aWaterZones(x0, y0, w, h), pr:null, colW:new Int32Array(W), colC:new Int32Array(W)};
+  for(let m = 1; m < 7; m++){ let best = -1, bi = 0; for(let b = 0; b < 64; b++){ const v = hist[m*64 + b]*2 + (b ? hist[m*64 + b - 1] : 0) + (b < 63 ? hist[m*64 + b + 1] : 0); if(v > best){ best = v; bi = b; } }
+    S.mode[m] = bi*4 + 2; const r = v80aRampOf(m); S.ramps[m] = V80A.rampU[r]; S.ns[m] = S.ramps[m].length; S.bases[m] = V80A_MAP.BASE[r]; S.texs[m] = V80A.tex[v80aTexOf(m)]; S.dz0[m] = V80A_DZ[m][0]; S.dz1[m] = 1/V80A_DZ[m][1]; }
+  const prot = V80A.prot; if(prot && prot.x1 > x0 && prot.x0 < x0 + w && prot.y1 > y0 && prot.y0 < y0 + h) S.pr = prot;   // cổng trường có chữ: giữ nguyên
+  for(let x = 0; x < W; x++){ const wx = Math.floor((px0 + x + .5 - M.e)*S.inv); S.colW[x] = wx & 31; S.colC[x] = wx >> 5; }
+  return S;
+}
+// xử lý hàng [S.y, S.y + rows): đọc thêm 1 hàng trên/dưới để vẽ viền đúng ở mép dải
+function v80aStrip(S, rows){
+  const t0 = performance.now(), g = S.g, W = S.W, y0 = S.y, y1 = Math.min(S.H, y0 + rows), ra = Math.max(0, y0 - 1), rb = Math.min(S.H, y1 + 1), RH = rb - ra, N = W*RH;
+  const im = g.getImageData(S.px0, S.py0 + ra, W, RH), u = new Uint32Array(im.data.buffer);
+  if(!V80A.lv || V80A.lv.length < N) V80A.lv = new Uint16Array(Math.max(N, 512*72));
+  const lv = V80A.lv, lut = V80A.lut; for(let i = 0; i < N; i++){ const p = u[i]; lv[i] = lut[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]; }
+  const {mode, ramps, texs, bases, ns, dz0, dz1, texOn, dong, WZ, pr, colW, colC, inv} = S, PU = V80A.palU, near = V80A.near, e = S.M[4], f = S.M[5], px0 = S.px0, py0 = S.py0;
+  for(let y = y0 - ra; y < y1 - ra; y++){
+    const wy = Math.floor((py0 + ra + y + .5 - f)*inv), ty = (wy & 31)*32, cyh = ((wy >> 5)*19349663) | 0, row = y*W, top = y > 0, bot = y < RH - 1;
+    const pRow = pr && wy >= pr.y0 && wy < pr.y1;
+    for(let x = 0; x < W; x++){ const i = row + x, p = u[i]; if(p < 0x01000000) continue; const L = lv[i], m = L >> 8;
+      if(pRow){ const wx = (px0 + x + .5 - e)*inv; if(wx >= pr.x0 && wx < pr.x1) continue; }
+      // nước chỉ có ở biển + khu có hồ; tuyết chỉ mùa đông → chỗ khác (mái xanh, tường trắng…) chỉ lấy màu gần nhất, không hoa văn
+      if(m === 0 || (m === V80A_SNOW && !dong) || (m === V80A_WATER && WZ !== true && !(WZ && v80aInWater(WZ, (px0 + x + .5 - e)*inv, wy)))){
+        u[i] = PU[near[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]]; continue; }
+      // viền: giáp chất liệu "thấp hơn"
+      if((x > 0 && (lv[i - 1] >> 8) < m) || (x < W - 1 && (lv[i + 1] >> 8) < m) || (top && (lv[i - W] >> 8) < m) || (bot && (lv[i + W] >> 8) < m)){ u[i] = ramps[m][0]; continue; }
+      const dl = (L & 255) - mode[m], z = dz0[m]; let k = bases[m];
+      if(dl > z || dl < -z){ const q = Math.round(dl*dz1[m]); k += q < -3 ? -3 : q > 2 ? 2 : q; }
+      if(texOn) k += texs[m][((colC[x]*73856093) ^ cyh) & 3][ty + colW[x]];
+      const n = ns[m]; k = k < 1 ? (dl < -z*2 ? 0 : 1) : k > n - 1 ? n - 1 : k; u[i] = ramps[m][k]; }
+  }
+  // ghi lại đúng các hàng của dải (không ghi đè hàng đệm)
+  g.putImageData(im, S.px0, S.py0 + ra, 0, y0 - ra, W, y1 - y0);
+  S.y = y1; V80A.ms += performance.now() - t0; return S.y >= S.H;
+}
+function v80aRemap(g, x0, y0, w, h, lod){ const S = v80aPrep(g, x0, y0, w, h, lod); if(!S) return; while(!v80aStrip(S, 128)); V80A.n++; }
+
+// vùng có nước thật (giống mặt nạ nước của v78w): biển quanh đảo + các khu có hồ/ao/bể. true = cả vùng là biển · null = không có nước
+const V80A_WATERZ = ['harbor', 'pond', 'lake', 'lotus', 'pool', 'zen', 'botanic', 'garden', 'picnic'];
+function v80aWaterZones(x0, y0, w, h){
+  const L = V46L, R = L.ISLAND - 60, cx = L.CX, cy = L.CY, nx = Math.max(x0, Math.min(cx, x0 + w)), ny = Math.max(y0, Math.min(cy, y0 + h));
+  const far = Math.max(Math.hypot(x0 - cx, y0 - cy), Math.hypot(x0 + w - cx, y0 - cy), Math.hypot(x0 - cx, y0 + h - cy), Math.hypot(x0 + w - cx, y0 + h - cy));
+  if(Math.hypot(nx - cx, ny - cy) > R) return true;
+  const out = {sea:far > R, R2:R*R, cx, cy, r:[]};
+  V80A_WATERZ.forEach(id => { const z = V46.ZI && V46.ZI[id]; if(!z) return; const n = z.n; if(n.x1 + 20 < x0 || n.x0 - 20 > x0 + w || n.y1 + 20 < y0 || n.y0 - 20 > y0 + h) return; out.r.push([n.x0 - 20, n.y0 - 20, n.x1 + 20, n.y1 + 20]); });
+  return out.sea || out.r.length ? out : null;
+}
+function v80aInWater(Z, x, y){ if(Z.sea && (x - Z.cx)**2 + (y - Z.cy)**2 > Z.R2) return true; for(const r of Z.r) if(x >= r[0] && x < r[2] && y >= r[1] && y < r[3]) return true; return false; }
+
+// ---------- 2. đồ vật từ atlas ----------
+const V80A_ANCHOR = {tree:3, pine:3, fruit:3, bush:3, berry:3, flower:2, tuft:2, rock:3, pebble:3, stump:7, mush:2, lamp:2, fence:4, bench:3};
+function v80aSpr(g, name, x, y){ const r = V80A_MAP.spr[name]; if(!r) return; const t = name.split('_')[0], ay = r[3] - (V80A_ANCHOR[t] || 2);
+  g.drawImage(V80A.img, r[0], r[1], r[2], r[3], Math.round(x - r[2]/2), Math.round(y - ay), r[2], r[3]); }
+function v80aShadow(g, x, y, rw){ g.beginPath(); g.ellipse(x, y, rw, rw*.32, 0, 0, Math.PI*2); g.fill(); }
+// món vẽ lại: [y, x, tên sprite, bóng]. held = món gốc của v46 đã giấu, ks = loại gốc của chúng
+function v80aItems(held, ks, x0, y0, w, h, lod, se){
+  const out = [], x1 = x0 + w, y1 = y0 + h, inR = t => t.x > x0 - 60 && t.x < x1 + 60 && t.y > y0 - 10 && t.y < y1 + 80;
+  for(let n = 0; n < held.length; n++){ const t = held[n], k = ks[n]; if(!inR(t)) continue;
+    if(k === 0) out.push([t.y, t.x, 'tree_' + se + '_' + ((t.s || 1) > 1.05 ? 1 : 0), 20]);
+    else if(k === 1) out.push([t.y, t.x, 'pine_' + se, 15]);
+    else if(k === 2) out.push([t.y, t.x, 'bush_' + se, 14]);
+    else if(lod === 0 && k === 3){ if(se !== 'dong') out.push([t.y, t.x, 'flower_' + (se === 'thu' ? 6 + Math.floor(t.c*2) : Math.floor(t.c*6)), 0]); else out.push([t.y, t.x, 'tuft_dong_' + Math.floor(t.c*3), 0]); }
+    else if(lod === 0 && k === 4) out.push([t.y, t.x, 'tuft_' + se + '_' + Math.floor(t.c*3), 0]);
+    else if(k === 8 && lod < 2) out.push([t.y + 1, t.x, 'lamp', 6]); }
+  const L = typeof V78WD === 'object' && V78WD.list;
+  if(L && lod < 2) for(const t of L){ if(!inR(t)) continue; const v = t.v || 0;
+    if(t.k === 'fruit') out.push([t.y, t.x, 'fruit_' + se, 22]);
+    else if(t.k === 'berry') out.push([t.y, t.x, 'berry_' + se, 14]);
+    else if(t.k === 'rocks') out.push([t.y, t.x, 'rock_' + (v % 2), 14]);
+    else if(t.k === 'stump') out.push([t.y, t.x, 'stump', 12]);
+    else if(lod === 0 && t.k === 'tuft') out.push([t.y, t.x, 'tuft_' + se + '_' + (v % 3), 0]);
+    else if(lod === 0 && t.k === 'flower' && se !== 'dong') out.push([t.y, t.x, 'flower_' + (se === 'thu' ? 6 + (v % 2) : v % 6), 0]);
+    else if(lod === 0 && t.k === 'pebble') out.push([t.y, t.x, 'pebble_' + (v % 4), 0]);
+    else if(lod === 0 && t.k === 'mush' && se !== 'dong') out.push([t.y, t.x, 'mush_' + (v % 3), 0]); }
+  return out.sort((p, q) => p[0] - q[0]);
+}
+function v80aProps(g, it){
+  if(!it || !it.length) return; const ys = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
+  g.fillStyle = 'rgba(31,36,51,.2)'; for(const p of it) if(p[3]) v80aShadow(g, p[1], p[0] + 1, p[3]);
+  for(const p of it) v80aSpr(g, p[2], p[1], p[0]);
+  g.imageSmoothingEnabled = ys;
+}
+
+// ---------- bọc v46Paint (lớp ngoài cùng) ----------
+// Gọi từ ô nền đảo (V80A.defer): chỉ chuẩn bị việc, phần đổi màu + đồ vật chạy dần trong v80aRun. Gọi chỗ khác (ảnh toàn cảnh, v60t): làm ngay.
+function v80aPaintWrap(p0){
+  return function(g, x0, y0, w, h, lod){
+    if(!V80A.ok) return p0.apply(this, arguments);
+    // tạm "giấu" cây/hoa/đèn gốc trong vùng (k → k+100: v46Paint bỏ qua), vẽ lại bằng sprite sau khi đổi màu
+    const D = (typeof V46T === 'object' && V46T.deco) || [], held = [], ks = [];
+    for(const t of D){ if((t.k <= 4 || t.k === 8) && t.x > x0 - 60 && t.x < x0 + w + 60 && t.y > y0 - 10 && t.y < y0 + h + 80){ held.push(t); ks.push(t.k); t.k += 100; } }
+    V80A.hold = true;
+    try { p0.apply(this, arguments); }
+    finally { V80A.hold = false; for(let n = 0; n < held.length; n++) held[n].k = ks[n]; }
+    let S = null, it = null;
+    try { S = v80aPrep(g, x0, y0, w, h, lod); it = v80aItems(held, ks, x0, y0, w, h, lod, season); } catch(e){ if(!V80A.warned){ V80A.warned = 1; console.warn('v80a prep', e); } }
+    if(V80A.defer && S){ S.it = it; V80A.newJob = S; return; }
+    try { if(S){ while(!v80aStrip(S, 128)); V80A.n++; } } catch(e){ if(!V80A.warned2){ V80A.warned2 = 1; console.warn('v80a remap', e); } }
+    try { v80aProps(g, it); } catch(e){}
+  };
+}
+// chạy tiếp một ô đang đổi màu, trong ngân sách thời gian của khung (ít nhất 1 dải để chắc chắn tiến lên)
+function v80aRun(J){
+  try {
+    let first = true; while(!J.done && (first || V80A.spent < V80A.budget)){ first = false; const t = performance.now();
+      if(v80aStrip(J, 64)){ const M = J.g.getTransform(); J.g.setTransform(J.M[0], J.M[1], J.M[2], J.M[3], J.M[4], J.M[5]); v80aProps(J.g, J.it); J.g.setTransform(M); J.done = true; V80A.n++; }
+      V80A.spent += performance.now() - t; }
+  } catch(e){ J.done = true; if(!V80A.warned3){ V80A.warned3 = 1; console.warn('v80a run', e); } }
+}
+// mọi chỗ xoá cache ô nền (đổi mùa, nạp ảnh, dựng lại đường…) cũng bỏ các ô đang làm dở
+function v80aHookMaps(){ [V46T.L0, V46T.L1].forEach(m => { if(!m || m._v80a) return; m._v80a = 1; m.clear = function(){ V80A.jobs.clear(); return Map.prototype.clear.call(this); }; }); }
+function v80aTileWrap(t0){
+  return function(lod, i, j){
+    if(!V80A.ok) return t0.apply(this, arguments);
+    v80aHookMaps(); const key = lod + '|' + i + ',' + j, M = lod ? V46T.L1 : V46T.L0;
+    let J = V80A.jobs.get(key);
+    if(J && (J.map !== M || J.se !== season)){ V80A.jobs.delete(key); J = null; }
+    if(J){ v80aRun(J); if(!J.done) return null; V80A.jobs.delete(key); M.set(i + ',' + j, J.c); return J.c; }
+    V80A.defer = true; V80A.newJob = null; let c;
+    try { c = t0.apply(this, arguments); } finally { V80A.defer = false; }
+    const N = V80A.newJob; V80A.newJob = null; if(!c || !N || N.g.canvas !== c) return c;   // ô có sẵn trong cache
+    N.c = c; N.map = M; M.delete(i + ',' + j); v80aRun(N);
+    if(N.done){ M.set(i + ',' + j, c); return c; }
+    V80A.jobs.set(key, N); while(V80A.jobs.size > 10) V80A.jobs.delete(V80A.jobs.keys().next().value);
+    return null;
+  };
+}
+function v80aRebake(){
+  try { V80A.jobs.clear(); V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null; } catch(e){}
+  try { if(typeof V60T_M === 'object'){ V60T_M.T.clear(); V60T_M.ngDirty = true; } } catch(e){}
+}
+function v80aReady(){
+  try { v80aBuildLut(); v80aBuildTex(); } catch(e){ V80A.why = 'atlas lỗi'; console.warn('v80a', e); return; }
+  try { const G = v46Gate(); V80A.prot = {x0:G[0] - 106, y0:G[1] - 98, x1:G[0] + 106, y1:G[1] - 64}; } catch(e){}
+  V80A.ok = true; v80aRebake();
+}
+function v80aInit(){
+  if(typeof v46Paint !== 'function' || typeof v46Tile !== 'function' || typeof V46T !== 'object' || /[?&]nov80a/.test(location.search) || !V80A_MAP.spr) return;
+  v46Paint = v80aPaintWrap(v46Paint); v46Tile = v80aTileWrap(v46Tile);
+  // ngân sách đổi màu mỗi khung: đặt lại mỗi lần vẽ mặt đất
+  if(typeof v46DrawGround === 'function'){ const dg0 = v46DrawGround; v46DrawGround = function(){ V80A.spent = 0; return dg0.apply(this, arguments); }; }
+  // đồ trang trí v78w-deco: món dùng ảnh CC0 → vẽ bằng sprite atlas (lều trại tự vẽ giữ nguyên, được đổi màu chung)
+  if(typeof v78wdItem === 'function'){ const it0 = v78wdItem; v78wdItem = function(g, t){ if(V80A.hold && t.k !== 'camp') return; return it0.apply(this, arguments); }; }
+  const im = new Image(); im.onload = () => { V80A.img = im; v80aReady(); }; im.onerror = () => { V80A.why = 'không tải được atlas'; };
+  im.src = 'assets/art-v80/atlas.png';
+  if(location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '127.0.0.2') window.__v80a = V80A;
+}
