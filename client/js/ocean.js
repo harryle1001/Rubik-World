@@ -178,6 +178,7 @@ const tutorial = ctx.tutorial = createTutorial(ctx); // ❓ hướng dẫn chơi
 ctx.opening = { active: false, play: o => import('./island/opening/index.js').then(m => m.playOpening(ctx, o)).catch(e => { console.warn('opening', e); ctx.opening.active = false; }) };   // 🧘 màn mở đầu: thiền dưới cây bồ đề
 ctx.intro = { open: false, tick: null, play: (o = {}) => ctx.intro.open ? null : document.body.classList.contains('st-cut') || ctx.mgActive ? ctx.toast('🎬 Xem lại clip sau khi xong đoạn hội thoại / trò chơi nhé!') : import('./island/intro.js').then(m => m.playIntro(ctx, o)).catch(e => { console.warn('intro', e); ctx.intro.open = false; }) };
 { const Q = location.search, iv = setInterval(() => { if (loading.veil || !ctx.warmed) return; const a = ctx.account, box = document.getElementById('accBox'); if (!a || !a.profile || (box && !box.hidden) || document.body.classList.contains('rs-modal')) return; clearInterval(iv);
+  if (/[?&]trailer\b/.test(Q)) { import('./island/trailer.js').then(m => m.initTrailer(ctx)); return; }
   let seen = !!a.profile.introSeen; try { seen = seen || localStorage.getItem('island.intro') === '1'; } catch (e) {} if ((!seen && !/[?&]test\b/.test(Q)) || /[?&]intro\b/.test(Q)) ctx.intro.play({ first: true });
   else { let off = /[?&]test\b/.test(Q) || navigator.webdriver; /* công cụ tự động (Playwright) bỏ qua, trừ ?opening */ try { off = off || localStorage.getItem('island.opening') === '0'; } catch (e) {} if (!off || /[?&]opening\b/.test(Q)) ctx.opening.play(); } }, 300); }   // 🧘 mỗi lần vào game: thiền dưới cây bồ đề (opening/index.js)
 const dive = createDive(ctx); // bơi & lặn biển, dưỡng khí, góc nhìn dưới nước (ctx.dive, ctx.underwater)
@@ -243,6 +244,13 @@ document.getElementById('bMenu').onclick = () => school.menu();
 
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); post.setSize(innerWidth, innerHeight); });
 const clock = new THREE.Clock(), stepDt = createDt();
+let simTime = 0, manualStep = false;
+window.__trailerPauseLoop = () => { manualStep = true; renderer.setAnimationLoop(null); };
+window.__trailerStep = (dt = 1 / 30) => {
+  simTime += dt;
+  clock.elapsedTime = simTime;
+  stepOneFrame(dt);
+};
 function warm() {
   const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer); let pw; try { const mats = renderer.compile(scene, camera); pw = new Promise(res => { const chk = () => { for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); } if (mats.size) setTimeout(chk, 10); else res(); }; chk(); }); } catch (e) { pw = Promise.resolve(); }   // như compileAsync nhưng bỏ qua vật liệu bị huỷ giữa chừng (three: currentProgram undefined → lỗi isReady) renderer.setRenderTarget(rt);
   // biên dịch với render target hậu kỳ (đúng biến thể shader); tải sẵn texture lên GPU (biển chữ canvas, model): lần đầu vật vào khung hình không phải chờ tải ảnh
@@ -253,9 +261,7 @@ function warm() {
 const perf = ctx.perf = createPerf(ctx); // cắt vật nhỏ ở xa, viền, người/thú ngoài khung hình (perf.js)
 window.__island = ctx; Object.assign(ctx, { sky, post });
 let lastF = 0;
-renderer.setAnimationLoop(now => {
-  if (Q.cap30) { if (now - lastF < 1000 / 30 - 4) return; lastF = now; }   // 30 fps đều (autoq.js, máy yếu): bỏ khung theo thời gian → nhịp 33 ms đều ở màn 60/90/120 Hz
-  const dt = stepDt(clock.getDelta()); // dt ổn định (motion.js): làm mượt khi FPS dao động, giới hạn bước
+function stepOneFrame(dt) {
   if (ctx.photoMode) { photo.update(dt); post.render(); stats.frame(); return; }   // 📷 chụp ảnh: thế giới đứng yên, chỉ camera tự do
   if (!ctx.freeCam) player.update(dt); // freeCam: camera tự do để gỡ lỗi
   emotes.update(dt);
@@ -310,6 +316,7 @@ renderer.setAnimationLoop(now => {
   brightness.update();
   tutorial.update(dt);
   if (ctx.intro.tick) ctx.intro.tick();   // 🎬 clip mở đầu: camera điện ảnh (sau mọi cập nhật, trước khi vẽ)
+  if (ctx.trailer && ctx.trailer.ready) { ctx.trailer.t += dt; ctx.trailer.tick(dt); }
   perf.update(dt);
   unfreezeGuard(dt);
   // biên dịch trước mọi shader của thế giới (song song nếu GPU hỗ trợ KHR_parallel_shader_compile) khi trường dựng xong
@@ -328,6 +335,12 @@ renderer.setAnimationLoop(now => {
   quality(dt);
   smooth.update();
   stats.frame();
+}
+renderer.setAnimationLoop(now => {
+  if (manualStep) return;
+  if (Q.cap30) { if (now - lastF < 1000 / 30 - 4) return; lastF = now; }
+  const dt = stepDt(clock.getDelta());
+  stepOneFrame(dt);
 });
 
 // ---------- Lưới an toàn: nhân vật bị khoá (player.frozen) mà không còn bảng nào mở → mở khoá ----------
