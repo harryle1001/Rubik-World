@@ -1,11 +1,12 @@
 // tools/char-test.mjs — Kiểm tra nhân vật VRM (vrm-chars.html): 6 hoạt ảnh mới (vrm-emotes.js) chụp 3 khung/clip + biểu cảm mặt + mắt nhìn theo.
 // Chạy: node server/index.js &  rồi  node tools/char-test.mjs docs/shots/char [--base=victoria] [--set=full]
 import { createRequire } from 'module'; import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const OUT = process.argv[2] || 'docs/shots/char', arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
 const BASE = arg('base') || 'victoria', SET = arg('set') || 'full', URL0 = `http://localhost:${process.env.PORT || 3000}/vrm-chars.html`;
 fs.mkdirSync(OUT, { recursive: true });
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await chromium.launch({ args: launchArgs() });
 const p = await b.newPage({ viewport: { width: 377, height: 610 } }), errs = [];
 p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
 const res = [];

@@ -1,12 +1,13 @@
 // tools/board-test.mjs — Kiểm thử VÁN BẠC BAY + đua ván: node server/index.js & rồi node tools/board-test.mjs <thư-mục-ra> [--mobile] [--track=coast|canyon|cloud] [--norace]
 // Gọi ván, bay, lướt biển, nhào lộn, chạy trọn 1 đường đua (tự lái), chụp ảnh, in draw call + lỗi console.
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright'); import fs from 'fs';
 const MOBILE = process.argv.includes('--mobile'), OUT = process.argv[2] || 'docs/shots/silver-board', NORACE = process.argv.includes('--norace');
 const TRACK = (process.argv.find(a => a.startsWith('--track=')) || '--track=coast').split('=')[1];
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [], sfx = MOBILE ? '-mobile' : '';
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile' } : { viewport: { width: 1280, height: 720 } });
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));

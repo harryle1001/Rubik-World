@@ -9,13 +9,14 @@
 //  Máy thử không GPU chạy 4–8 khung/s → dt luôn bị kẹp 1/20 s = đúng tình huống "máy chậm" (bước dài nhất).
 // Tuỳ chọn: --spots=N (điểm ngoài trời, mặc định 30) · --modes=run,bike,broom · --only=interior|outdoor|doors · --shots=N · --okshots=N (ảnh lần lao đạt đầu tiên mỗi điểm) · --at=x,z
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright'); import fs from 'fs';
 const arg = (k, d) => { const a = process.argv.find(s => s.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const MOBILE = process.argv.includes('--mobile'), OUT = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'docs/shots/collide-all';
 const OKSHOT = +arg('okshots', 0), SPOTS = +arg('spots', 30), MODES = arg('modes', 'run,bike,broom').split(','), ONLY = arg('only', ''), MAXSHOT = +arg('shots', 12), sfx = MOBILE ? '-mobile' : '';
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [], t0 = Date.now();
-const browser = await chromium.launch({ args: process.env.GPU ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })   // GPU=1: card thật;
+const browser = await chromium.launch({ args: launchArgs() })   // mặc định card thật (SWIFTSHADER=1 để quay lại);
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile' } : { viewport: { width: 1280, height: 800 } });
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => { errors.push('pageerror: ' + e.message); console.log('pageerror', e.message); });

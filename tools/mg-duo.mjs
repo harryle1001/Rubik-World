@@ -1,11 +1,12 @@
 // tools/mg-duo.mjs — Thử chế độ 2 người (mg/meta.js + net.js): A vào cờ caro, B lại gần → "✋ Chơi cùng" → A đồng ý →
 // B vào cùng game; A đi 1 nước → B nhận nước đi; điểm bảng toàn trường. Cần server đang chạy.  node tools/mg-duo.mjs [--shots=thư/mục]
 import { createRequire } from 'module';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const SHOTS = (process.argv.find(a => a.startsWith('--shots=')) || '').split('=')[1];
 const URL = 'http://localhost:3000/ocean.html', errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 async function open(tag, mobile) {
   const ctx = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1000, height: 640 } });
   const p = await ctx.newPage(); p.on('pageerror', e => errors.push(`[${tag}] ${e.message}`)); p.on('console', m => { if (m.type() === 'error') errors.push(`[${tag}] ${m.text().slice(0, 200)}`); });

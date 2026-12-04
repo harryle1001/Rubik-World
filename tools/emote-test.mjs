@@ -2,6 +2,7 @@
 // Chạy: PORT=3000 node server/index.js & rồi node tools/emote-test.mjs [docs/shots/emote] [--base=victoria] [--only=wave,bow] [--view=three]
 import fs from 'fs';
 import { createRequire } from 'module';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
@@ -18,7 +19,7 @@ const SHOTS = [
   ['no', 'U_Idle_No_Loop', 0.8, 'front'], ['knock', 'E_knock', 0.66, 'side'], ['open', 'U_Interact', 0.8, 'side'], ['pick', 'PickUp', 0.6, 'side'], ['feed', 'U_Farm_PlantSeed', 1.2, 'three'],
   ['water', 'U_Farm_Watering', 1.6, 'three', { prop: 'can' }], ['stretch', 'E_stretch', 1.3, 'front'], ['hair', 'E_hair', 0.9, 'front'], ['look', 'E_look', 1.2, 'front'], ['shift', 'E_shift', 1.2, 'front'],
 ];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage({ viewport: { width: 420, height: 560 } });
 const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 await page.goto(`http://localhost:${process.env.PORT || 3000}/emote-lab.html?base=${BASE}`);

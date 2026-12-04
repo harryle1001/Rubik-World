@@ -2,13 +2,14 @@
 // rò geometry/texture sau 2 lần vào–thoát, lỗi console, ảnh chụp từng game.
 // Chạy: node server/index.js &  rồi  node tools/mg-test.mjs [--mobile] [--only=chess,caro] [--shots=docs/mg-expand] [--secs=4]
 import { createRequire } from 'module';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
 const MOBILE = process.argv.includes('--mobile'), ONLY = arg('only') ? arg('only').split(',') : null, SHOTS = arg('shots'), SECS = +(arg('secs') || 4);
 const URL = arg('url') || 'http://localhost:3000/ocean.html';
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 720 } });
 let cur = 'nạp';
 page.on('console', m => { if (m.type() === 'error') errors.push(`[${cur}] ${m.text().slice(0, 300)}`); });

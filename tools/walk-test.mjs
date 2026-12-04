@@ -1,11 +1,12 @@
 // tools/walk-test.mjs — Tái hiện "đang đi thì bị bay ra biển": điện thoại 390×844, bấm 🏫 Đến trường, đi bộ thật (WASD + joystick cảm ứng)
 // nhiều tuyến; ghi vị trí mỗi khung, báo bước nhảy > 5 m, vị trí NaN, đứng trên nước. Chạy: node server/index.js & rồi node tools/walk-test.mjs [--desktop]
 import { createRequire } from 'module';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const DESK = process.argv.includes('--desktop'), URL = (process.argv.find(a => a.startsWith('--url=')) || '').slice(6) || 'http://localhost:3000/';
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(DESK ? { viewport: { width: 1280, height: 800 } } : {
   viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true,
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' });

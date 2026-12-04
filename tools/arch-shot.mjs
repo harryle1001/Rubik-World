@@ -6,6 +6,7 @@
 // In draw call / tam giác mỗi ảnh → <thư-mục>/info.json
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const OUT = process.argv[2];
@@ -14,7 +15,7 @@ const MOBILE = process.argv.includes('--mobile'), ONLY = arg('only') ? arg('only
 const views = JSON.parse(fs.readFileSync(arg('views') || 'tools/arch-views.json', 'utf8')).filter(v => !ONLY || ONLY.includes(v.name));
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 720 } });
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
