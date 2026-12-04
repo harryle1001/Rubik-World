@@ -442,8 +442,8 @@ await run('train', 'Tàu Pha Lê: lên tàu ở ga đảo Rubik → tới ga H�
   for (let i = 0; i < 90 && (await ev(() => __island.train.ride.state.phase)) !== 'run'; i++) await T(1500);
   await shot('tau'); 
   let skip = false; for (let i = 0; i < 140; i++) { const st = await ev(() => __island.train.ride.state); if (!st.aboard && i > 3) break; if (st.at === 'B' && st.phase !== 'run') break; if (!skip) skip = !!(await tapText(/Tới nơi|⏭/, 'body', { must: false })); await T(1500); }
-  await T(2000); let st = await ev(() => __island.train.ride.state);
-  if (st.aboard) { await act(/Xuống|🚶|Ra/, { sec: 8, must: false }); await T(2500); st = await ev(() => __island.train.ride.state); }
+  let st = await ev(() => __island.train.ride.state); for (let i = 0; i < 8 && st.aboard; i++) { await T(1500); st = await ev(() => __island.train.ride.state); }   /* tới ga: tàu tự cho xuống sau 2,6 s + 0,4 s chuyển cảnh — chờ, đừng bấm nút khác (bấm nhầm 🚂 là lên lại) */
+  if (st.aboard) { await tapText(/🚪 Xuống tàu/, 'body', { must: false }); await T(2500); st = await ev(() => __island.train.ride.state); }
   const dB = await ev(async () => { const R = await import('/js/island/train/ride.js'), Ro = await import('/js/island/train/route.js'), q = Ro.at((R.PARK.B.lo + R.PARK.B.hi) / 2), p = __island.player.pos; return Math.round(Math.hypot(p.x - q.x, p.z - q.z)); });
   row.note += ` → cách ga Học viện ${dB} m, trên tàu ${st.aboard}`;
   if (dB > 70 || st.aboard) throw new Error('không tới/xuống được ga Học viện');
