@@ -22,36 +22,12 @@
   "near": 11930,
   "far": 1348
  },
- "moved": 1.06,
+ "moved": 2.22,
  "skip": true,
- "intruders": {
-  "?": 123,
-  "Facebaked": 1,
-  "Facebaked_1": 1,
-  "Facebaked_2": 1,
-  "Facebaked_3": 1,
-  "Facebaked_4": 1,
-  "Facebaked_5": 1,
-  "Facebaked_6": 1,
-  "Facebaked_7": 1,
-  "Facebaked_8": 1,
-  "Bodybaked_4": 1,
-  "Bodybaked_5": 1,
-  "Bodybaked_6": 1,
-  "Bodybaked": 1,
-  "Hair001baked": 1,
-  "robe": 1,
-  "trim": 1,
-  "person-body": 13,
-  "nature-flowers": 4,
-  "nature-fat": 1,
-  "kit-fence_simple": 8,
-  "kit-prop_lantern": 1
- },
  "stats": {
-  "calls": 301,
-  "tris": 694949,
-  "frames": 244
+  "calls": 355,
+  "tris": 868911,
+  "frames": 178
  },
  "errors": []
 }

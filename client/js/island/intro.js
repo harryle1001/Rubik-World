@@ -214,6 +214,6 @@ export async function playIntro(ctx, { first = false } = {}) {
     const a = ctx.account; if (a && a.profile) { a.profile.introSeen = Date.now(); a.save(); }
     try { localStorage.setItem('island.intro', '1'); } catch (e) {}
     document.body.classList.remove('intro-on'); ui.style.transition = 'opacity .618s'; ui.style.opacity = 0;
-    setTimeout(() => { ui.remove(); st.remove(); ctx.intro.open = false; if (first && ctx.opening) ctx.opening.play({ fromIntro: true }); }, 700);   // giấc mơ → em mở mắt dưới gốc bồ đề
+    setTimeout(() => { ui.remove(); st.remove(); ctx.intro.open = false; if (first && ctx.opening && (!navigator.webdriver || /[?&]opening\b/.test(location.search))) ctx.opening.play({ fromIntro: true }); }, 700);   // giấc mơ → em mở mắt dưới gốc bồ đề
   }
 }
