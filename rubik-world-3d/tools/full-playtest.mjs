@@ -555,7 +555,8 @@ await run('lighthouse', 'Hải đăng: thuyền ra đảo đá → vào tháp �
 });
 await run('village', 'Làng chài Vịnh Én: đi bộ dọc cầu tàu', async row => {
   const V = await ev(async () => { const s = await import('/js/island/sea/site.js'); return { a: s.toW(s.PIER_U0 + 1, s.PIER_V), b: s.toW(30, s.PIER_V) }; });   /* đứng ngay đầu cầu, đúng tim cầu (rộng 3 m): xuất phát lệch 2 m thì đi dọc mép rồi trượt xuống nước */
-  await goNear(V.a[0], V.a[1]); const r = await walkTo(V.b[0], V.b[1], { sec: 45 }); row.note = JSON.stringify(r); await shot('lang-chai');
+  await goNear(V.a[0], V.a[1]); let r = null; for (const u of [6, 14, 22]) { const w = await ev(async u => { const s = await import('/js/island/sea/site.js'); return s.toW(u, s.PIER_V); }, u); r = await walkTo(w[0], w[1], { sec: 20, near: 0.8 }); if (!r.ok) break; }   /* như người chơi: chỉnh hướng dọc tim cầu (rộng 3 m, không lan can) — đi một mạch 34 m trôi 1,7 m là lọt mép */
+  if (!r || r.ok) r = await walkTo(V.b[0], V.b[1], { sec: 20, near: 0.8 }); row.note = JSON.stringify(r); await shot('lang-chai');
   if (!r.ok) throw new Error('không đi hết cầu tàu');
 });
 // ================= DI CHUYỂN TỔNG (sau khi ghép up-move · up-slope · up-bike · up-traverse · up-emote) =================
