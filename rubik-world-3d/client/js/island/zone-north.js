@@ -8,6 +8,9 @@ import { Batch } from './decor.js';
 import { placeKit } from './kit.js';
 import { toon, addOutline } from './style.js';
 import { HOUSE_LOTS, lotToWorld, HOUSE_W, HOUSE_D, HOUSE_V1, PHI } from './layout.js';
+import { PAL } from './sample/palette.js';
+// nâng cấp 3h kien-truc: chân đá, khung cửa sổ thật, hiên trước 2,1 m, ống khói, máng xối, đèn cửa (màu từ bảng chuẩn)
+const HX = { stone: PAL.stoneWarm.hex, stoneD: PAL.stoneWarmD.hex, sill: PAL.stoneCreamL.hex, iron: PAL.iron.hex, glow: PAL.lampGlow.hex, brick: PAL.roofD.hex, cap: PAL.stoneWarmD.hex };
 
 // Hằng số của bản đồ 2D (client/school/js/core/world.js). Sao lại ở đây (lớp dữ liệu chung: data/map.js).
 const LAKE = { cx: 3930, cy: 330, rx: 300, ry: 150 }, LOTUS = { cx: 4540, cy: 325, rx: 150, ry: 100 };
@@ -74,8 +77,9 @@ export function house(b, w, d, o) {
   }
   // thân nhà + chân tường đá + trụ góc
   b.box(w, Hh - base, d, 0, base, zc, o.wall);
-  b.box(w + 0.12, 0.32, d + 0.12, 0, base, zc, '#d8cfbf');
-  if (!o.glass && o.roofT !== 'castle') for (const u of [-w / 2, w / 2]) for (const v of [0, -d]) b.cyl(0.16, 0.16, Hh - base - 0.32, u, base + 0.32, v, o.trim, 8);   // góc bo tròn
+  b.box(w + 0.16, 0.5, d + 0.16, 0, base, zc, HX.stone); b.box(w + 0.22, 0.07, d + 0.22, 0, base + 0.5, zc, HX.sill);   // chân đá 0,5 m + gờ
+  const porch = !o.porch && !o.glass && !o.stilt && o.roofT !== 'castle';   // hiên trước sâu 2,1 m (nhà chưa có hiên riêng)
+  if (!o.glass && o.roofT !== 'castle') for (const u of [-w / 2, w / 2]) for (const v of [0, -d]) b.cyl(0.16, 0.16, Hh - base - 0.57, u, base + 0.57, v, o.trim, 8);   // góc bo tròn
   if (o.floors > 1 && !o.glass) b.box(w + 0.1, 0.14, d + 0.1, 0, base + fh - 0.07, zc, o.trim);   // gờ tầng
   if (o.logs) for (let y = 0.55; y < Hh - 0.1; y += 0.32) b.box(w + 0.04, 0.07, d + 0.04, 0, y, zc, '#8a5a34');   // vân gỗ súc
   if (o.wood) { b.box(w * 0.32, Hh - 0.3, 0.06, w * 0.34, 0.3, 0.03, '#b9824f'); for (let u = w * 0.2; u < w * 0.5; u += 0.18) b.box(0.03, Hh - 0.3, 0.08, u, 0.3, 0.04, '#8a5a34'); }
@@ -83,8 +87,18 @@ export function house(b, w, d, o) {
   const dc = o.glass ? '#3a3540' : o.roofT === 'castle' ? '#7a4a2a' : '#8a5a34';
   b.box(1.22, 1.95, 0.08, 0, base + 0.02, 0.03, o.trim); b.box(1.0, 1.78, 0.1, 0, base + 0.05, 0.05, dc);
   if (o.roofT === 'castle') b.cyl(0.5, 0.5, 0.1, 0, base + 1.83, 0.05, dc, 8, 0, Math.PI / 2);
-  if (!o.porch && !o.glass && o.roofT !== 'castle') b.push(new THREE.CylinderGeometry(0.8, 0.8, 1.6, 10, 1, false, 0, Math.PI), dk, 0, base + 2.1, 0.45, 0, 0, Math.PI / 2, 0.45, 1, 0.75);   // mái hiên cong
+  if (!porch && !o.porch && !o.glass && o.roofT !== 'castle') b.push(new THREE.CylinderGeometry(0.8, 0.8, 1.6, 10, 1, false, 0, Math.PI), dk, 0, base + 2.1, 0.45, 0, 0, Math.PI / 2, 0.45, 1, 0.75);   // mái hiên cong
   b.box(1.4, 0.12, 0.7, 0, 0, 0.35, '#d8cfbf');
+  if (porch) {   // HIÊN: sàn đá 0,15 m sâu 2,1 m, 4 cột vuông chân đá (cách cửa ≥ 1,6 m), mái hiên ngói dốc nhẹ, xà gỗ, đèn tường 2 bên cửa
+    const pw = Math.min(w - 0.4, w * 0.62 + 2), pd = 2.1, ph = 2.45;
+    b.box(pw + 0.3, 0.15, pd + 0.1, 0, 0, pd / 2, HX.stone); b.box(pw + 0.4, 0.05, pd + 0.2, 0, 0.15, pd / 2, HX.sill);
+    for (const u of [-pw / 2 + 0.2, -pw / 4 - 0.6, pw / 4 + 0.6, pw / 2 - 0.2]) { b.box(0.3, 0.3, 0.3, u, 0.2, pd - 0.2, HX.stone); b.box(0.2, ph - 0.5, 0.2, u, 0.5, pd - 0.2, o.trim); b.box(0.3, 0.1, 0.3, u, ph - 0.05, pd - 0.2, o.trim); }
+    b.box(pw, 0.2, 0.18, 0, ph, pd - 0.2, '#8a5a34');
+    b.box(pw + 0.5, 0.1, pd + 0.5, 0, ph + 0.14, pd / 2 + 0.05, o.roof, 0, -0.16); b.box(pw + 0.56, 0.12, 0.12, 0, ph - 0.1, pd + 0.3, dk);   // mái hiên + diềm
+    det(q => { for (const s of [-1, 1]) { q.box(0.06, 0.06, 0.3, s * 0.95, base + 1.95, 0.15, HX.iron); q.glow(() => q.box(0.16, 0.24, 0.16, s * 0.95, base + 1.7, 0.3, HX.glow)); q.hip(0.26, 0.14, 0.26, s * 0.95, base + 1.94, 0.3, HX.iron); }
+      q.box(0.3, 0.22, 0.18, pw / 2 - 0.9, 1.05, pd - 0.05, '#c4452f'); q.box(0.05, 1.05, 0.05, pw / 2 - 0.9, 0, pd - 0.05, HX.iron);   // hòm thư
+      for (const s of [-1, 1]) { q.cyl(0.26, 0.2, 0.36, s * (pw / 2 - 0.5), 0.15, pd - 0.6, '#d9683f', 7); q.ball(0.3, s * (pw / 2 - 0.5), 0.62, pd - 0.6, '#4f9a4a', 1, 0.8, 1); } });
+  }
   if (o.stilt) for (let i = 0; i < 4; i++) b.box(1.0, 0.08, 0.3, 0, base - 0.25 - i * 0.27, 0.3 + i * 0.3, o.trim);
   det(q => { q.box(0.06, 0.06, 0.06, 0.38, base + 0.95, 0.12, '#f2c14e'); });
   // cửa sổ mặt tiền + 2 bên, mỗi tầng
@@ -93,9 +107,11 @@ export function house(b, w, d, o) {
     for (let i = 0; i < n; i++) {
       const u = -w / 2 + (i + 0.5) * w / n; if (f === 0 && Math.abs(u) < 0.85) continue;
       if (o.glass) { b.plane(w / n - 0.2, 1.35, u, y + 0.55, 0.05, win); b.box(0.08, 1.45, 0.08, u + (w / n) / 2 - 0.05, y - 0.15, 0.06, o.trim); continue; }
-      b.box(0.9, 1.05, 0.06, u, y, 0.03, o.trim); b.plane(0.7, 0.85, u, y + 0.52, 0.07, win);
+      b.box(0.9, 1.05, 0.06, u, y, 0.03, o.trim); b.plane(0.7, 0.85, u, y + 0.52, 0.085, win);
+      b.box(1.08, 0.08, 0.2, u, y - 0.08, 0.1, HX.sill); b.box(1.04, 0.1, 0.14, u, y + 1.05, 0.07, o.trim);   // bậu đá nhô + mi cửa
+      det(q => { q.box(0.04, 0.85, 0.03, u, y + 0.1, 0.125, o.trim); q.box(0.7, 0.04, 0.03, u, y + 0.6, 0.125, o.trim); });   // đố kính chữ thập
       if (o.shoji) { b.box(0.03, 0.85, 0.02, u, y + 0.1, 0.08, o.trim); b.box(0.7, 0.03, 0.02, u, y + 0.5, 0.08, o.trim); }
-      det(q => { for (const s of [-1, 1]) q.plane(0.2, 0.8, u + s * 0.25, y + 0.52, 0.075, CURT[(f + i) % CURT.length]); if (f > 0 || !o.balcony) { q.box(0.85, 0.16, 0.22, u, y - 0.12, 0.13, '#8a5a34'); q.ball(0.13, u - 0.22, y + 0.09, 0.14, '#e85d8a'); q.ball(0.13, u + 0.22, y + 0.09, 0.14, '#f5c518'); q.ball(0.11, u, y + 0.08, 0.15, '#4f9a4a'); } });
+      det(q => { for (const s of [-1, 1]) q.plane(0.2, 0.8, u + s * 0.25, y + 0.52, 0.105, CURT[(f + i) % CURT.length]); if (f > 0 || !o.balcony) { q.box(0.85, 0.16, 0.22, u, y - 0.12, 0.13, '#8a5a34'); q.ball(0.13, u - 0.22, y + 0.09, 0.14, '#e85d8a'); q.ball(0.13, u + 0.22, y + 0.09, 0.14, '#f5c518'); q.ball(0.11, u, y + 0.08, 0.15, '#4f9a4a'); } });
       if (!o.glass && o.roofT !== 'castle' && !o.shoji) for (const s of [-1, 1]) b.box(0.28, 1.0, 0.05, u + s * 0.6, y + 0.02, 0.05, o.trim === '#2b6fd9' ? '#2b6fd9' : '#5f9a6b');   // cửa chớp
     }
     for (const s of [-1, 1]) if (d > 2.4) { b.box(0.06, 1.0, 0.85, s * (w / 2 + 0.03), y, zc, o.trim); b.plane(0.7, 0.8, s * (w / 2 + 0.07), y + 0.5, zc, win, s * Math.PI / 2); }
@@ -147,6 +163,10 @@ export function house(b, w, d, o) {
     b.box(w + 0.1, 0.12, d + 0.1, 0, top - 0.1, zc, o.trim);
     for (const [u, v] of [[-w / 2, 0], [w / 2, 0], [-w / 2, -d], [w / 2, -d]]) { b.cyl(0.55, 0.6, top + 1.2, u, 0, v, o.wall, 8); b.cone(0.78, 1.6, u, top + 1.2, v, o.roof, 8); b.cyl(0.02, 0.02, 0.6, u, top + 2.7, v, '#3a3540', 4); b.box(0.35, 0.22, 0.02, u + 0.17, top + 3.05, v, '#e8453c'); b.box(0.2, 0.45, 0.06, u, top * 0.6, v + 0.57, '#4a3f55'); }
     b.box(0.9, 1.1, 0.04, 0, top - 1.3, 0.06, '#e8453c'); b.box(0.5, 0.5, 0.05, 0, top - 1.0, 0.08, '#f5c518');   // cờ hiệu
+  }
+  if (!o.chim && (o.roofT === 'gable' || o.roofT === 'hip')) {   // ống khói gạch + mũ, máng xối 2 mái, ống thoát góc trước
+    const st = o.roofT === 'gable' ? (o.steep || 1.6) : 1.5; b.box(0.62, st + 0.9, 0.62, -w * 0.3, top - 0.2, zc - d * 0.22, HX.brick); b.box(0.78, 0.12, 0.78, -w * 0.3, top + st + 0.7, zc - d * 0.22, HX.cap);
+    det(q => { q.box(w + 2 * ov + 0.1, 0.1, 0.12, 0, top - 0.16, ov + 0.02, HX.iron); for (const s of [-1, 1]) q.cyl(0.05, 0.05, top - 0.2, s * (w / 2 + 0.12), base, 0.12, HX.iron, 6); });
   }
   if (o.chim) { b.box(0.5, 1.5, 0.5, w * 0.28, top + 0.2, zc - d * 0.15, o.logs ? '#a9a297' : '#9a5b3e'); b.box(0.62, 0.12, 0.62, w * 0.28, top + 1.7, zc - d * 0.15, '#7a6a5a'); }
 }

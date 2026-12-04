@@ -7,6 +7,7 @@ import { BLOCKS, PHI } from '../layout.js';
 import { Batch, GLOW_MATS } from '../decor.js';
 import { toon, gradientMap } from '../style.js';
 import { PAL } from './palette.js';
+import { archMat } from '../arch-tex.js';
 
 const softOutline = new THREE.MeshBasicMaterial({ color: '#4a3548', side: THREE.BackSide });
 softOutline.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.022;'); };
@@ -195,7 +196,7 @@ function archGate({ ctx, scene, meshes, gx, gz, Y, rubikCube }) {
   // ---- XUẤT: 5 draw call ----
   const mat = toon('#ffffff', { vertexColors: true });
   for (const g of B.geos) { const p = g.attributes.position, c = g.attributes.color; for (let i = 0; i < p.count; i++) { _w.fromBufferAttribute(p, i); const k = 0.78 + 0.22 * Math.min(1, Math.max(0, (_w.y - Y) / (HU * PHI))); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); } }   // AO giả chân tường
-  const body = B.mesh(mat, true); body.name = 'gate-body';
+  const body = B.mesh(archMat({ ground: Y }), true); body.name = 'gate-body';
   const ol = new THREE.Mesh(body.geometry, softOutline); ol.raycast = () => {}; ol.castShadow = false; body.add(ol);
   const det = Dt.mesh(mat, false); det.name = 'gate-detail';
   const gm = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); GLOW_MATS.push(gm);

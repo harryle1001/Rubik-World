@@ -169,5 +169,172 @@
  "home-door": {
   "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'home-0'); return [d.door.x + Math.sin(d.door.ry) * 5, d.door.z + Math.cos(d.door.ry) * 5]; }",
   "cam": "async c => { const d = c.pockets.defs.find(q => q.id === 'home-0'); const o = d.door; return [[o.x + Math.sin(o.ry) * 15 + Math.cos(o.ry) * 5, 6, o.z + Math.cos(o.ry) * 15 - Math.sin(o.ry) * 5], [o.x, 2.5, o.z]]; }"
+ },
+ "home-up": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'home-0'); c.player.teleport(d.door.x + Math.sin(d.door.ry) * 1.5, d.door.z + Math.cos(d.door.ry) * 1.5, 1.2); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return [-360 + 1.5, -900 - 3.2, 1.2 + 3.74 + 0.05]; }",
+  "yaw": 0.6,
+  "pitch": 0.55,
+  "dist": 8,
+  "wait": 5000
+ },
+ "home-up2": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'home-1'); c.player.teleport(d.door.x + Math.sin(d.door.ry) * 1.5, d.door.z + Math.cos(d.door.ry) * 1.5, 1.2); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return [-360 + 55 - 1.5, -900 - 3.0, 1.2 + 3.74 + 0.05]; }",
+  "yaw": -2.4,
+  "pitch": 0.45,
+  "dist": 7,
+  "wait": 5000
+ },
+ "home-balcony": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'home-0'); c.player.teleport(d.door.x + Math.sin(d.door.ry) * 1.5, d.door.z + Math.cos(d.door.ry) * 1.5, 1.2); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return [-360 + 3.0, -900 + 0.6, 1.2 + 3.74 + 0.05]; }",
+  "yaw": 3.14,
+  "pitch": 0.25,
+  "dist": 5,
+  "wait": 5000
+ },
+ "home-stairs": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'home-0'); c.player.teleport(d.door.x + Math.sin(d.door.ry) * 1.5, d.door.z + Math.cos(d.door.ry) * 1.5, 1.2); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return [-360 - 4.2, -900 - 1.2, 1.2]; }",
+  "yaw": 1.2,
+  "pitch": 0.35,
+  "dist": 6,
+  "wait": 5000
+ },
+ "shop-kem": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-kem'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return null; }",
+  "pitch": 0.5,
+  "dist": 9,
+  "wait": 5000
+ },
+ "shop-kem2": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-kem'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return [c.pockets.state.get('shop-kem').g.position.x + -2, c.pockets.state.get('shop-kem').g.position.z + -2.4, c.pockets.state.get('shop-kem').g.position.y + 0 + 0.05]; }",
+  "yaw": 2.6,
+  "pitch": 0.35,
+  "dist": 6,
+  "wait": 5000
+ },
+ "shop-toy": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-toy'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return null; }",
+  "pitch": 0.5,
+  "dist": 9,
+  "wait": 5000
+ },
+ "shop-toy2": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'shop-toy'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return [c.pockets.state.get('shop-toy').g.position.x + 2, c.pockets.state.get('shop-toy').g.position.z + -2.2, c.pockets.state.get('shop-toy').g.position.y + 0 + 0.05]; }",
+  "yaw": -2.2,
+  "pitch": 0.35,
+  "dist": 6,
+  "wait": 5000
+ },
+ "tower-in": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'tower'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return null; }",
+  "pitch": 0.55,
+  "dist": 8,
+  "wait": 5000
+ },
+ "tower-in2": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'tower'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return [c.pockets.state.get('tower').g.position.x + 1.5, c.pockets.state.get('tower').g.position.z + 1.5, c.pockets.state.get('tower').g.position.y + 0 + 0.05]; }",
+  "yaw": 2.4,
+  "pitch": 0.3,
+  "dist": 5,
+  "wait": 5000
+ },
+ "arrive-in": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'arrive'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return null; }",
+  "pitch": 0.5,
+  "dist": 10,
+  "wait": 5000
+ },
+ "arrive-in2": {
+  "go": "async c => { const d = c.pockets.defs.find(q => q.id === 'arrive'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return [c.pockets.state.get('arrive').g.position.x + -4, c.pockets.state.get('arrive').g.position.z + -7, c.pockets.state.get('arrive').g.position.y + 0 + 0.05]; }",
+  "yaw": 2.2,
+  "pitch": 0.35,
+  "dist": 7,
+  "wait": 5000
+ },
+ "big-library": {
+  "go": "async c => { if (!(c.townBigDoors || []).some(d => d.kind === 'library')) (c.townBigDoors = c.townBigDoors || []).push({ kind: 'library', x: c.player.pos.x, z: c.player.pos.z, ry: 0, y: c.player.pos.y }); for (let i = 0; i < 30 && !c.pockets.defs.find(q => q.id === 'big-library'); i++) await new Promise(r => setTimeout(r, 100)); const d = c.pockets.defs.find(q => q.id === 'big-library'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return null; }",
+  "pitch": 0.5,
+  "dist": 12,
+  "wait": 5000
+ },
+ "big-library2": {
+  "go": "async c => { if (!(c.townBigDoors || []).some(d => d.kind === 'library')) (c.townBigDoors = c.townBigDoors || []).push({ kind: 'library', x: c.player.pos.x, z: c.player.pos.z, ry: 0, y: c.player.pos.y }); for (let i = 0; i < 30 && !c.pockets.defs.find(q => q.id === 'big-library'); i++) await new Promise(r => setTimeout(r, 100)); const d = c.pockets.defs.find(q => q.id === 'big-library'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return [c.pockets.state.get('big-library').g.position.x + -5, c.pockets.state.get('big-library').g.position.z + -11, c.pockets.state.get('big-library').g.position.y + 0.05]; }",
+  "yaw": 2.4,
+  "pitch": 0.3,
+  "dist": 7,
+  "wait": 5000
+ },
+ "big-gym": {
+  "go": "async c => { if (!(c.townBigDoors || []).some(d => d.kind === 'gym')) (c.townBigDoors = c.townBigDoors || []).push({ kind: 'gym', x: c.player.pos.x, z: c.player.pos.z, ry: 0, y: c.player.pos.y }); for (let i = 0; i < 30 && !c.pockets.defs.find(q => q.id === 'big-gym'); i++) await new Promise(r => setTimeout(r, 100)); const d = c.pockets.defs.find(q => q.id === 'big-gym'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return null; }",
+  "pitch": 0.5,
+  "dist": 12,
+  "wait": 5000
+ },
+ "big-gym2": {
+  "go": "async c => { if (!(c.townBigDoors || []).some(d => d.kind === 'gym')) (c.townBigDoors = c.townBigDoors || []).push({ kind: 'gym', x: c.player.pos.x, z: c.player.pos.z, ry: 0, y: c.player.pos.y }); for (let i = 0; i < 30 && !c.pockets.defs.find(q => q.id === 'big-gym'); i++) await new Promise(r => setTimeout(r, 100)); const d = c.pockets.defs.find(q => q.id === 'big-gym'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return [c.pockets.state.get('big-gym').g.position.x + 2, c.pockets.state.get('big-gym').g.position.z + -5, c.pockets.state.get('big-gym').g.position.y + 0.05]; }",
+  "yaw": -2.2,
+  "pitch": 0.35,
+  "dist": 8,
+  "wait": 5000
+ },
+ "school-c2": {
+  "go": "async c => { c.schoolInterior.enter(); await new Promise(r => setTimeout(r, 3000)); return [700 + 144 + 6.5, 700 + 4, 1.2 + 3.4 + 0.05]; }",
+  "yaw": 0.4,
+  "pitch": 0.45,
+  "dist": 8,
+  "wait": 6000
+ },
+ "school-c3": {
+  "go": "async c => { c.schoolInterior.enter(); await new Promise(r => setTimeout(r, 3000)); return [700 + 288 + 13, 700 + 17, 1.2 + 6.8 + 0.05]; }",
+  "yaw": 2.8,
+  "pitch": 0.4,
+  "dist": 8,
+  "wait": 6000
+ },
+ "resort-lobby": {
+  "go": "async c => { for (let i = 0; i < 40 && !c.pockets.defs.find(q => q.id === 'resort-lobby'); i++) await new Promise(r => setTimeout(r, 150)); const d = c.pockets.defs.find(q => q.id === 'resort-lobby'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return null; }",
+  "pitch": 0.5,
+  "dist": 11,
+  "wait": 5000
+ },
+ "resort-lobby2": {
+  "go": "async c => { for (let i = 0; i < 40 && !c.pockets.defs.find(q => q.id === 'resort-lobby'); i++) await new Promise(r => setTimeout(r, 150)); const d = c.pockets.defs.find(q => q.id === 'resort-lobby'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return [c.pockets.state.get('resort-lobby').g.position.x + 4, c.pockets.state.get('resort-lobby').g.position.z - 6, c.pockets.state.get('resort-lobby').g.position.y + 0.05]; }",
+  "yaw": 3.14,
+  "pitch": 0.25,
+  "dist": 7,
+  "wait": 5000
+ },
+ "float-home": {
+  "go": "async c => { for (let i = 0; i < 40 && !c.pockets.defs.find(q => q.id === 'float-home'); i++) await new Promise(r => setTimeout(r, 150)); const d = c.pockets.defs.find(q => q.id === 'float-home'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return null; }",
+  "pitch": 0.5,
+  "dist": 9,
+  "wait": 5000
+ },
+ "float-home2": {
+  "go": "async c => { for (let i = 0; i < 40 && !c.pockets.defs.find(q => q.id === 'float-home'); i++) await new Promise(r => setTimeout(r, 150)); const d = c.pockets.defs.find(q => q.id === 'float-home'); const o = d.doors[0]; c.player.teleport(o.x + Math.sin(o.ry) * 1.5, o.z + Math.cos(o.ry) * 1.5, o.y); await new Promise(r => setTimeout(r, 400)); c.pockets.enter(d); await new Promise(r => setTimeout(r, 2500)); return [c.pockets.state.get('float-home').g.position.x + 2, c.pockets.state.get('float-home').g.position.z - 3, c.pockets.state.get('float-home').g.position.y + 0.05]; }",
+  "yaw": -2.4,
+  "pitch": 0.3,
+  "dist": 5,
+  "wait": 5000
+ },
+ "room-zen": {
+  "go": "async c => { c.player.teleport(0, 0); await new Promise(r => setTimeout(r, 300)); c.rooms.go('zen-hall'); await new Promise(r => setTimeout(r, 3000)); const R = c.rooms.list ? c.rooms.list.find(q => q.id === 'zen-hall') : null; const O = R ? R.O : null; return O ? [O[0] + 10.5, O[2] + 4.5, O[1] + 0.05] : null; }",
+  "yaw": 3.14,
+  "pitch": 0.35,
+  "dist": 9,
+  "wait": 6000
+ },
+ "room-dinh": {
+  "go": "async c => { c.player.teleport(0, 0); await new Promise(r => setTimeout(r, 300)); c.rooms.go('village-dinh'); await new Promise(r => setTimeout(r, 3000)); const R = c.rooms.list ? c.rooms.list.find(q => q.id === 'village-dinh') : null; const O = R ? R.O : null; return O ? [O[0] + 10.5, O[2] + 4.5, O[1] + 0.05] : null; }",
+  "yaw": 3.14,
+  "pitch": 0.35,
+  "dist": 9,
+  "wait": 6000
+ },
+ "room-lh": {
+  "go": "async c => { c.player.teleport(0, 0); await new Promise(r => setTimeout(r, 300)); c.rooms.go('lh-house'); await new Promise(r => setTimeout(r, 3000)); const R = c.rooms.list ? c.rooms.list.find(q => q.id === 'lh-house') : null; const O = R ? R.O : null; return O ? [O[0] + 10.5, O[2] + 5, O[1] + 0.05] : null; }",
+  "yaw": 3.14,
+  "pitch": 0.4,
+  "dist": 9,
+  "wait": 6000
  }
 }

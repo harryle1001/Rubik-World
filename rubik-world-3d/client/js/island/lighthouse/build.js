@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { CFG } from '../config.js';
 import { Batch } from '../academy/geo.js';
 import { mat, matV, PAL } from '../sample/palette.js';
+import { archMat } from '../arch-tex.js';   // vân đá khối/vữa nhìn gần (nâng cấp 3h kien-truc)
 import { toon } from '../style.js';
 import { placeKit } from '../kit.js';
 import { scatterModel } from '../models.js';
@@ -282,7 +283,7 @@ export function buildLighthouse(ctx, chart) {
   add(new THREE.Mesh(propsGeo(), matV()), 'lighthouse-props', { occ: false });
   const tower = new THREE.Group(); tower.position.y = Y0; g.add(tower);
   // vỏ tháp + lớp trát KHÔNG chặn camera: camera giữ nguyên khoảng cách, khi ra ngoài tường thì vỏ được ẩn (index.js) → nhìn "cắt lớp" như nhà búp bê
-  const shell = add(new THREE.Mesh(shellGeo(), matV()), 'lighthouse-shell', { parent: tower, occ: false });
+  const shell = add(new THREE.Mesh(shellGeo(), archMat({ ground: -99 })), 'lighthouse-shell', { parent: tower, occ: false });
   const inMat = lifted(toon('#ffffff', { vertexColors: true, unique: true }), 'v'), kitMats = new Map(), kitMat = m => { if (!kitMats.has(m)) kitMats.set(m, lifted(m.clone(), 'kit')); return kitMats.get(m); };
   shell.receiveShadow = false;   // thân tròn tự đổ bóng lên mình → sọc răng cưa; không nhận bóng cho sạch
   add(new THREE.Mesh(liningGeo(), inMat), 'lighthouse-lining', { cast: false, occ: false, parent: tower }).receiveShadow = false;
