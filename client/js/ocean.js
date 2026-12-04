@@ -38,6 +38,8 @@ import { createLiving } from './island/living.js';
 import { createSkyshow } from './island/skyshow.js';
 import { createDive } from './island/dive.js';
 import { createMeadow } from './island/paint/meadow.js';
+import { createShore } from './island/paint/shore.js';
+import { createBamboo } from './island/paint/bamboo.js';
 import { createNoel } from './island/paint/noel.js';
 import { createTraverse } from './island/traverse/index.js';
 import { createPerf } from './island/perf.js';
@@ -106,6 +108,8 @@ terrain.state.camera = camera;   // cây/đá chỉ dựng trong hình nón nhì
 const ctx = { scene, camera, renderer, terrain, colliders: terrain.colliders, loading };
 const smooth = createSmooth(ctx); // ctx.idle / ctx.yieldFrame / ctx.slice: chia việc nặng qua nhiều khung (smooth.js)
 const meadow = ctx.meadow = createMeadow(ctx);   // thảm cỏ & hoa dại vẽ tay quanh người chơi + vân đất chi tiết (paint/meadow.js)
+const shore = ctx.shore = createShore(ctx);   // bờ hồ bán nguyệt: cuội, lau sậy, hoa súng, chuồn chuồn (paint/shore.js)
+const bamboo = ctx.bamboo = createBamboo(ctx);   // bụi tre bìa rừng Đền và Đồi thông (paint/bamboo.js)
 const noel = ctx.noel = createNoel(ctx);   // khung cảnh Giáng sinh quanh cổng trường (paint/noel.js · tự bật 1/12 → 6/1)
 // Nút hành động dùng chung (E hoặc nút giữa màn hình): mỗi khung hình các phần gọi ctx.offer(nhãn, hàm, độ ưu tiên)
 {
@@ -256,7 +260,7 @@ renderer.setAnimationLoop(now => {
   physics.update(dt);
   ctx.collide.update(dt);
   terrain.update(dt, clock.elapsedTime, player.pos);
-  meadow.update(); noel.update(dt);
+  meadow.update(); shore.update(); bamboo.update(); noel.update(dt);
   temples.update(dt, clock.elapsedTime);
   audio.update(dt, { night: sky.state.night, school: !!ctx.schoolHours });
   net.update(dt); events.update(dt);
