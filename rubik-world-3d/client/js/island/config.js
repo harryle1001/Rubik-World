@@ -20,8 +20,9 @@ export const CFG = {
   counts: { trees: isMobile ? 140 : 220, pines: isMobile ? 70 : 110, rocks: 90, grass: isMobile ? 7000 : 14000 },
   clearings: [[0, 10, 16], [0, -6, 13]], // [x, z, bán kính]: chỗ không mọc cây/cỏ (bãi xuất phát, đền)
   player: { walk: 5.5, run: 9.5, jump: 7.5, gravity: 22 },
-  // tầm nhìn: sương bắt đầu 144 m (Fibonacci), đặc hẳn ở 144·φ^1,5 ≈ 296 m = mặt cắt xa của camera (vật khuất hẳn trong sương thì không vẽ)
-  view: { fogNear: 144, far: 296 },
+  // tầm nhìn (nâng cấp 3h the-gioi): máy tính sương bắt đầu 178 m (≈ 110·φ), đặc hẳn 377 m (Fibonacci) = mặt cắt xa → thấy trọn đảo (R 305 m) từ cổng trường;
+  // điện thoại 144 → 322 m (≈ 199·φ), giữ ngân sách draw call (perf.js vẫn ẩn vật nhỏ ở xa). Vật khuất hẳn trong sương thì không vẽ.
+  view: { fogNear: isMobile ? 144 : 178, far: isMobile ? 322 : 377 },
   camera: { distance: 15, height: 2.6, pitch: 0.62, follow: 7 },   // camera xa + cao: nhân vật nhỏ, thấy toàn cảnh
   toon: { steps: [0.42, 0.62, 0.82, 1.0] },   // 4 bậc sáng mềm của MeshToonMaterial (bóng không quá tối)
   outline: { thickness: 0.022, ref: 13, color: '#3d2b3f' },   // viền mảnh nâu tím; dày theo khoảng cách (chuẩn ở 13 m) → đều nét trên màn hình
