@@ -17,21 +17,21 @@ Toạ độ thế giới (m): x đông, z nam, bắc = −z. Góc θ đo như `z
 ## 2. Diện tích đạt ×5
 - **Khuôn viên trường** (không rào — ranh giới bằng lát nền, bồn cây, cột đèn): A trừ dải biển phía nam (Z 24..39) và sân đón tây (X −71,9..−56,9) = 8 114 m² + **vùng bắc mới** (z ≤ −39, r ≤ 81) ≈ 4 400 m² → **≈ 12 500 m² ≥ 12 000 (5,2×)**.
 - **Sân trường**: SÂN DANH DỰ mới (z ≤ −39, r ≤ 68, giữa 2 đại lộ θ −135°..−45°, trừ lề đường 2,5 m mỗi bên) ≈ **2 050 m²** + 337 cũ = 2 387 m² ≥ 1 685 (**7×**).
-- Diện tích sàn dinh thự: 1 379 m²/tầng × 3 tầng.
+- Diện tích sàn dinh thự: 1 014 m²/tầng × 3 tầng.
 
 ## 3. Bố cục (kiểu cung điện học viện Baroque — trục đối xứng là đường hướng tâm bắc k=0)
 | Hạng mục | Hình học | Kiến trúc (tỷ lệ vàng, không gian mở) |
 |---|---|---|
-| **Dinh thự vòng cung (exedra)** | vành khuyên r 68..81 (sâu 13), θ −130,8°..−49,2° (chừa đại lộ k=1, k=7 rộng 5 m) | 3 tầng: trệt H1 = 3,4·φ = 5,5 m · tầng 2 H2 = φ³ = 4,24 m · tầng áp mái H3 = 3,4 m. Mặt hướng sân (r = 68): **hành lang vòm mở (arcade/loggia)** 21 nhịp (Fibonacci) dọc cung; trụ có cột Ionic áp, vòm bán nguyệt, lòng vòm rộng : cao = 1 : φ. Sau hành lang (sâu 5 m) là dãy phòng học, mỗi phòng 2 nhịp, **cửa 2 cánh mở được** (`ctx.doors.add`, rộng φ, cao φ²) + cửa sổ vòm nhìn ra sân; trong phòng: bàn ghế/bảng từ kho `models/kit/school_*`, `furn_*`. Tầng 2: ban công lan can con tiện chạy dọc cung; tầng áp mái: cửa sổ tròn (oculus). Mái bằng lan can + bình hoa đá; phào chỉ đỉnh mỗi tầng. Mặt sau (r = 81): tường đá có cửa sổ vòm, không cửa ra đường vòng |
+| **Dinh thự vòng cung (exedra)** | vành khuyên r 68..81 (sâu 13), θ −120°..−60° (cung 60°, dài 71,2 m ở r 68) | 3 tầng: trệt H1 = 3,4·φ = 5,5 m · tầng 2 H2 = φ³ = 4,24 m · tầng áp mái H3 = 3,4 m. Mặt hướng sân (r = 68): **hành lang vòm mở (arcade/loggia)** 13 nhịp (Fibonacci) × 5,48 m dọc cung; trụ có cột Ionic áp, vòm bán nguyệt, lòng vòm rộng : cao = 1 : φ. Sau hành lang (sâu 5 m) là dãy phòng học, mỗi phòng 2 nhịp, **cửa 2 cánh mở được** (`ctx.doors.add`, rộng φ, cao φ²) + cửa sổ vòm nhìn ra sân; trong phòng: bàn ghế/bảng từ kho `models/kit/school_*`, `furn_*`. Tầng 2: ban công lan can con tiện chạy dọc cung; tầng áp mái: cửa sổ tròn (oculus). Mái bằng lan can + bình hoa đá; phào chỉ đỉnh mỗi tầng. Mặt sau (r = 81): tường đá có cửa sổ vòm, không cửa ra đường vòng |
 | **Khải hoàn môn + vòm trung tâm** | giữa cung θ −90°, lối thông rộng 5 m (đường k=0 xuyên qua) | vòm cao 5·φ = 8,1 m, 4 cột Corinth, trán tường tam giác (góc mái theo `roofRise`); trên là trống tròn + **mái vòm (dome)** bán kính φ⁴ = 6,85 m, đèn lồng đỉnh + điểm vàng `PHI_GOLD` |
-| **2 điện tròn đầu cung (tholos)** | tâm r 74,5 tại 2 đầu cung (θ ≈ −126°, −54°), bán kính 8 | **vòng 13 cột** (Fibonacci) cao 5,5, mái vòm thấp, **không tường** — tây: Nhà thể chất mở (sàn gỗ, xà, thảm), đông: Thư viện mở (kệ sách giữa các cột, ghế đọc) |
+| **2 điện tròn đầu cung (tholos)** | tâm r 74,5 tại θ −126,4° và −53,6°, bán kính 6,5 (mép ngoài r 81; cách đại lộ 11,1 m; cách đầu cung 1,8 m — nối với cung bằng 1 nhịp hiên cột) | **vòng 13 cột** (Fibonacci) cao 5,5, mái vòm thấp, **không tường** — tây: Nhà thể chất mở (sàn gỗ, xà, thảm), đông: Thư viện mở (kệ sách giữa các cột, ghế đọc) |
 | **Sân danh dự** (cour d'honneur) | vùng mục 2 | lát `stoneWarmL`; trục giữa = đường k=0 lát `stoneCreamL`; **đài phun nước tròn** tại điểm vàng của trục: z = −39 − 0,618·(68 − 39) = **−56,9**; cột cờ trước vòm trung tâm (z −64); 4 vườn hoa kiểu Pháp (parterre: viền cây cắt tỉa thấp, hình xoắn ốc vàng) đối xứng 2 bên trục; vạch xếp hàng chào cờ |
 | **2 đại lộ chéo** (k=1, k=7 giữ nguyên) | dọc 2 mép sân | hàng cây xén + cột đèn cổ điển mỗi 5 m (Fibonacci) hai bên |
 | **2 vườn rừng nhỏ (bosquet)** | phần z ≤ −39, r ≤ 81 nằm NGOÀI 2 đại lộ (ĐB và TB) | lùm cây (qn_*), ghế đá, 1 tượng/vườn — mở, không rào |
 | **Lối nối lõi cũ ↔ sân mới** | qua dải công viên bắc trong A (đã mở) | KHÔNG cắt tường cũ. Lối hiện có giữa hội trường (x 18,1) và phòng điện (x 24,1) — Antigravity xác nhận đi qua được; nếu bị chặn → báo, không tự cắt |
 
 ## 4. Việc code
-1. `client/js/island/layout.js`: `export const CAMPUS_N = { r0: 68, r1: 81, rCourt: 68, rMax: 81, zEdge: A[1], a0: -130.8 * PI / 180, a1: -49.2 * PI / 180 }` (A = mảng r khối A). Không sửa `RADIALS`.
+1. `client/js/island/layout.js`: `export const CAMPUS_N = { r0: 68, r1: 81, rCourt: 68, rMax: 81, zEdge: A[1], a0: -120 * PI / 180, a1: -60 * PI / 180, tholos: [-126.4, -53.6], tholosR: 6.5 }` (A = mảng r khối A). Không sửa `RADIALS`.
    `flatDist`/danh sách san phẳng (terrain.js:65): thêm vùng z ≤ A[1], r ≤ 84 → đất bằng FLAT.
 2. `client/js/island/school-campus.js` (mới): `export function createSchoolCampus(ctx)` → nhóm `school-campus`.
    - Hình cong: dựng bằng `THREE.LatheGeometry`/`RingGeometry`/`CylinderGeometry` mở theo cung (thetaStart/thetaLength) + `ExtrudeGeometry` cho vòm cuốn; KHÔNG dùng BoxGeometry cho thân nhà (chỉ cho bậc/bệ nhỏ).
