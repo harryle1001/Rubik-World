@@ -54,11 +54,14 @@ await E(() => { const T = __island.traverse, e = T.end; T.end = (a, o) => { e(a,
 const stopOnEnd = on => EA(on => { window.__stopOnEnd = on; }, on);
 // ---------- A. bãi tập greybox: leo mép, nhảy rào ----------
 const lane = await E(() => { const c = __island; c.player.teleport(-72, 68); return null; }); void lane; await wait(2500);
-const L = await E(() => { const c = __island;   // làn trống 46 × 7 m gần trường
-  for (let r = 0; r < 200; r += 3) for (let a = 0; a < 6.28; a += 0.5) { const X = -72 + Math.cos(a) * r, Z = 68 + Math.sin(a) * r; let ok = true, h0 = c.traverse.ledge.supAt(X, Z, 9);
+const L = await E(async () => { const c = __island;   // làn trống 46 × 7 m gần trường
+  const lane = (X, Z, st) => { let ok = true; const h0 = c.traverse.ledge.supAt(X, Z, 9);
+    for (let dx = -5; dx <= 42 && ok; dx += st) for (let dz = -3.5; dz <= 3.5 && ok; dz += st) { const x = X + dx, z = Z + dz, h = c.traverse.ledge.supAt(x, z, 9); if (Math.abs(h - h0) > 0.06 || c.collide.blocked(x, z, h, h)) ok = false; } return ok; };
+  for (let r = 0; r < 400; r += 3) for (let a = 0; a < 6.28; a += 0.5) { const X = -72 + Math.cos(a) * r, Z = 68 + Math.sin(a) * r; let ok = true, h0 = c.traverse.ledge.supAt(X, Z, 9);
     for (let dx = -5; dx <= 42 && ok; dx += 1) for (let dz = -3.5; dz <= 3.5 && ok; dz += 1) { const x = X + dx, z = Z + dz, N = c.grid.near(x, z), h = c.traverse.ledge.supAt(x, z, 9);
       if (Math.abs(h - h0) > 0.06 || N.cols.some(q => Math.hypot(q.x - x, q.z - z) < q.r + 0.6) || N.boxes.some(b => x > b.x0 - 0.6 && x < b.x1 + 0.6 && z > b.z0 - 0.6 && z < b.z1 + 0.6) || c.collide.blocked(x, z, h, h)) ok = false; }
-    if (ok) { const C = c.traverse.buildCourse(X, Z); return { X, Z, y0: C.y0 }; } } return null; });
+    if (ok) { c.player.teleport(X + 18, Z); c.collide.warm(800); await new Promise(r => setTimeout(r, 300)); c.collide.warm(800); if (!lane(X, Z, 0.5)) continue;   /* lưới va chạm chỉ dựng quanh người chơi: tới tận nơi, dựng lưới rồi dò lại dày (hàng pha lê, hoa… giữa các mẫu 1 m) */
+      const C = c.traverse.buildCourse(X, Z); return { X, Z, y0: C.y0 }; } } return null; });
 ok('bãi tập greybox dựng được', L, L ? `(${L.X.toFixed(1)}, ${L.Z.toFixed(1)}) y ${L.y0.toFixed(2)}` : '');
 async function lanePass(name, x0, run, expect) {
   await EA(([x, Z, y]) => { const c = __island; c.player.teleport(x, Z, y + 0.05); c.player.setRot(Math.PI / 2); }, [L.X + x0, L.Z, L.y0]);
