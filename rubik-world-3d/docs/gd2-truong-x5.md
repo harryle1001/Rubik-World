@@ -1,47 +1,49 @@
-# GĐ 2 — Trường + sân trường gấp 5 lần DIỆN TÍCH (chủ dự án chốt 05/12)
+# GĐ 2 — Trường + sân trường gấp 5 lần DIỆN TÍCH (chủ dự án chốt 05/12) — BẢN 2
 
-Lớp trên: `docs/ke-hoach-nang-cap-do-hoa.md` mục 0.3 · số đo hiện trạng đo ngày 05/12 (toạ độ thế giới m, x đông, z nam, bắc = −z).
-Luật: KHÔNG phóng to model/khối cũ, KHÔNG xoá dựng lại; chỉ THÊM khu đất, nhà, sân, tường rào mới + mở cổng nối. Không dời vòng xuyến/thị trấn.
+Lớp trên: `docs/ke-hoach-nang-cap-do-hoa.md` mục 0.1 (không vẽ lại), 0.3 (×5 diện tích), **0.5 (luật kiến trúc mở cổ điển châu Âu)**.
+Bản 1 (dải chữ nhật + tường rào) bị Antigravity bắt 5 lỗi hình học (vòng xuyến là ĐƯỜNG TRÒN, rào đâm lầu tháp/chắn đường hướng tâm, ô cửa trúng bảng đen) → bỏ.
+Toạ độ thế giới (m): x đông, z nam, bắc = −z. Góc θ đo như `zoneAngle`: −90° = bắc, −45° = đông bắc, −135° = tây bắc.
 
-## 1. Hiện trạng
-| Phần | Toạ độ | Diện tích |
+## 1. Ràng buộc đo được
+| Vật | Số đo |
+|---|---|
+| Khối A (trường hiện có) | X −71,9..71,9 · Z −39..39 |
+| Lõi trường có tường | X −56,9..18,1 · Z −8..24 = **2 400 m²** · sân hiện có 337 m² |
+| Vòng xuyến (tròn, tâm 0,0) | lòng đường r 89,5..94,5 · hàng cây trong r 87,3 · ngoài r 96,7 |
+| Đường hướng tâm giữ nguyên (`RADIALS`) | k=0 bắc (x = 0, từ z −39,5) · k=1 ĐB θ −45° và k=7 TB θ −135° (từ r 55,5) · k=2 đông (z = 0) |
+| Lầu tháp bắc cổng (school-front.js) | x −61,6..−54,75 · z −28,45..−21,6 — không đụng |
+→ Mọi công trình mới nằm trong **r ≤ 81** (cách hàng cây ≥ 6 m) và **z ≤ −39** (ngoài khối A). Không tường rào, không cắt tường cũ, không đổi `RADIALS`.
+
+## 2. Diện tích đạt ×5
+- **Khuôn viên trường** (không rào — ranh giới bằng lát nền, bồn cây, cột đèn): A trừ dải biển phía nam (Z 24..39) và sân đón tây (X −71,9..−56,9) = 8 114 m² + **vùng bắc mới** (z ≤ −39, r ≤ 81) ≈ 4 400 m² → **≈ 12 500 m² ≥ 12 000 (5,2×)**.
+- **Sân trường**: SÂN DANH DỰ mới (z ≤ −39, r ≤ 68, giữa 2 đại lộ θ −135°..−45°, trừ lề đường 2,5 m mỗi bên) ≈ **2 050 m²** + 337 cũ = 2 387 m² ≥ 1 685 (**7×**).
+- Diện tích sàn dinh thự: 1 379 m²/tầng × 3 tầng.
+
+## 3. Bố cục (kiểu cung điện học viện Baroque — trục đối xứng là đường hướng tâm bắc k=0)
+| Hạng mục | Hình học | Kiến trúc (tỷ lệ vàng, không gian mở) |
 |---|---|---|
-| Khối A (layout.js:29, `BLOCKS[0]`) | X −71,9..71,9 · Z −39..39 | 143,8 × 78 = 11 216 m² |
-| Lõi trường có tường (lớp học + hội trường + văn phòng/Toà học tập) | X −56,9..18,1 · Z −8..24 | 75 × 32 = **2 400 m²** |
-| Sân trường (attend −21,9..−2,9 × 12,5..21 + rubikyard −56,9..−40,9 × 13..24) | | 161 + 176 = **337 m²** |
-| Dải công viên bắc (cờ vua khổng lồ, công viên Rubik, hồ), đồng hoa, sân bóng, phòng điện | trong A, ngoài tường lõi | |
-| Trống phía bắc A tới vòng xuyến (tâm đường z = −92, mép −89,5) | Z −89,5..−39 | 50,5 m |
-Cổng chính: GATE3 (−58,6; 9) quay tây ra bùng binh (giữ nguyên). Lô thị trấn 15 và 0 ở bán kính ≈ 114 (ngoài vùng mở rộng).
+| **Dinh thự vòng cung (exedra)** | vành khuyên r 68..81 (sâu 13), θ −130,8°..−49,2° (chừa đại lộ k=1, k=7 rộng 5 m) | 3 tầng: trệt H1 = 3,4·φ = 5,5 m · tầng 2 H2 = φ³ = 4,24 m · tầng áp mái H3 = 3,4 m. Mặt hướng sân (r = 68): **hành lang vòm mở (arcade/loggia)** 21 nhịp (Fibonacci) dọc cung; trụ có cột Ionic áp, vòm bán nguyệt, lòng vòm rộng : cao = 1 : φ. Sau hành lang (sâu 5 m) là dãy phòng học, mỗi phòng 2 nhịp, **cửa 2 cánh mở được** (`ctx.doors.add`, rộng φ, cao φ²) + cửa sổ vòm nhìn ra sân; trong phòng: bàn ghế/bảng từ kho `models/kit/school_*`, `furn_*`. Tầng 2: ban công lan can con tiện chạy dọc cung; tầng áp mái: cửa sổ tròn (oculus). Mái bằng lan can + bình hoa đá; phào chỉ đỉnh mỗi tầng. Mặt sau (r = 81): tường đá có cửa sổ vòm, không cửa ra đường vòng |
+| **Khải hoàn môn + vòm trung tâm** | giữa cung θ −90°, lối thông rộng 5 m (đường k=0 xuyên qua) | vòm cao 5·φ = 8,1 m, 4 cột Corinth, trán tường tam giác (góc mái theo `roofRise`); trên là trống tròn + **mái vòm (dome)** bán kính φ⁴ = 6,85 m, đèn lồng đỉnh + điểm vàng `PHI_GOLD` |
+| **2 điện tròn đầu cung (tholos)** | tâm r 74,5 tại 2 đầu cung (θ ≈ −126°, −54°), bán kính 8 | **vòng 13 cột** (Fibonacci) cao 5,5, mái vòm thấp, **không tường** — tây: Nhà thể chất mở (sàn gỗ, xà, thảm), đông: Thư viện mở (kệ sách giữa các cột, ghế đọc) |
+| **Sân danh dự** (cour d'honneur) | vùng mục 2 | lát `stoneWarmL`; trục giữa = đường k=0 lát `stoneCreamL`; **đài phun nước tròn** tại điểm vàng của trục: z = −39 − 0,618·(68 − 39) = **−56,9**; cột cờ trước vòm trung tâm (z −64); 4 vườn hoa kiểu Pháp (parterre: viền cây cắt tỉa thấp, hình xoắn ốc vàng) đối xứng 2 bên trục; vạch xếp hàng chào cờ |
+| **2 đại lộ chéo** (k=1, k=7 giữ nguyên) | dọc 2 mép sân | hàng cây xén + cột đèn cổ điển mỗi 5 m (Fibonacci) hai bên |
+| **2 vườn rừng nhỏ (bosquet)** | phần z ≤ −39, r ≤ 81 nằm NGOÀI 2 đại lộ (ĐB và TB) | lùm cây (qn_*), ghế đá, 1 tượng/vườn — mở, không rào |
+| **Lối nối lõi cũ ↔ sân mới** | qua dải công viên bắc trong A (đã mở) | KHÔNG cắt tường cũ. Lối hiện có giữa hội trường (x 18,1) và phòng điện (x 24,1) — Antigravity xác nhận đi qua được; nếu bị chặn → báo, không tự cắt |
 
-## 2. Mục tiêu (gấp 5 diện tích)
-- **Khuôn viên trường có tường rào** ≥ 5 × 2 400 = **12 000 m²** → rào mới bao: X −56,9..71,9 · Z −73..24 = 128,8 × 97 = **12 494 m²** (5,2×).
-  Bên trong rào gồm: lõi cũ (giữ nguyên) + dải công viên/đồng hoa/sân bóng/phòng điện cũ (giữ nguyên, nay thành sân vườn của trường) + **dải mới phía bắc**.
-- **Sân trường** ≥ 5 × 337 = **1 685 m²** → thêm SÂN TRƯỜNG LỚN 89 × 21 = **1 869 m²** (Fibonacci) → tổng sân 2 206 m² (6,5×).
-- Dải mới: `SCHOOL_EXT` = X −71,9..71,9 · Z −73..−39 (sâu 34 m, Fibonacci) — cách mép vòng xuyến 16,5 m.
+## 4. Việc code
+1. `client/js/island/layout.js`: `export const CAMPUS_N = { r0: 68, r1: 81, rCourt: 68, rMax: 81, zEdge: A[1], a0: -130.8 * PI / 180, a1: -49.2 * PI / 180 }` (A = mảng r khối A). Không sửa `RADIALS`.
+   `flatDist`/danh sách san phẳng (terrain.js:65): thêm vùng z ≤ A[1], r ≤ 84 → đất bằng FLAT.
+2. `client/js/island/school-campus.js` (mới): `export function createSchoolCampus(ctx)` → nhóm `school-campus`.
+   - Hình cong: dựng bằng `THREE.LatheGeometry`/`RingGeometry`/`CylinderGeometry` mở theo cung (thetaStart/thetaLength) + `ExtrudeGeometry` cho vòm cuốn; KHÔNG dùng BoxGeometry cho thân nhà (chỉ cho bậc/bệ nhỏ).
+   - Gộp `Batch` (academy/geo.js) + `matV()`: dinh thự 1 lưới, vòm trung tâm + dome 1 lưới, 2 tholos 1 lưới, sân + đài phun 1 lưới; **cột, trụ lan can, bình hoa, đèn = InstancedMesh** (mỗi loại 1 call). Tổng ≤ 10 draw call, ≤ 80k tam giác. Đồ trong phòng (kit) ẩn khi người chơi > 55 m.
+   - Cửa phòng học: `ctx.doors.add({ x, y, z, ry, parent: group, name: 'school-campus-door' })` (client/js/island/doors.js đã có).
+   - Va chạm: collide.js tự quét mesh tĩnh (không cần đăng ký); cửa thông thuỷ ≥ 1,5 m, không kê đồ trong 1,6 m quanh ô cửa; hành lang vòm thông suốt.
+   - Tầng 2–3 v1: nhìn từ sân (ban công, cửa sổ); cầu thang lên tầng làm ở GĐ 5.
+   - Cuối hàm: `applyBaked('school-campus', group)`.
+   - Gọi ở `client/js/ocean.js` ngay sau `createSchoolTown(ctx)`; `update(dt)` nếu có nước phun/cờ bay.
+3. `tools/bake/zones.mjs`: khu `school-campus` (root/ready `school-campus`, r 89, go: teleport (0, −50)).
+4. Bản đồ + `ctx.mapPlaces`: "Học viện vòng cung", "Sân danh dự", "Nhà thể chất mở", "Thư viện mở"; `ctx.waymarks.sign()` ở 2 đầu đại lộ chéo và trước vòm trung tâm.
+5. Màu: chỉ `PAL` (đá kem 61,8 % · đá xám ấm 23,6 % · mái/dome 14,6 %), điểm vàng `PHI_GOLD` ≤ 1/13 diện tích.
 
-## 3. Bố cục dải mới (tây → đông; bắc = −z)
-| Hạng mục | Toạ độ | Ghi chú |
-|---|---|---|
-| **Sân trường lớn** (lát gạch `stoneWarmL`, kẻ vạch xếp hàng, cột cờ giữa) | X −56,9..32,1 · Z −60..−39 | 89 × 21; cột cờ tại (−12,4; −49,5) — thẳng hàng sân attend cũ (x −12,4) |
-| **Dãy lớp học mới 3 tầng** | X −56,9..32,1 · Z −73..−60 | 89 × 13; MOD tầng 3,4 m (`floorY`), mái φ (`roofRise`), hành lang hiên phía sân (nam), cửa sổ `winSize()`; **lối xuyên** rộng 5 m tại x −2,5..2,5 cho cổng bắc |
-| **Nhà thể chất** | X 38..72 · Z −73..−52 | 34 × 21 (Fibonacci), 1 tầng cao 2 × MOD.floor, mái vòm thấp |
-| **Vườn trường + bồn hoa** | X 32,1..71,9 · Z −52..−39 | dùng model kit CC0 sẵn có (qn_*, plant_*), instancing |
-| **Cổng bắc** (cổng phụ) | x −2,5..2,5 · Z −73 | đường hướng tâm bắc (RADIALS k=0) nối vào đây |
-| **Tường rào khuôn viên** | chu vi X −56,9..71,9 · Z −73..24 | cao 1,6 m, trụ mỗi 5 m (Fibonacci), song sắt; chừa: cổng chính tây (giữ nguyên lối cũ), cổng bắc, mép nam giáp bãi biển/hồ (Z 24) để hở như cũ |
-| **Lối nối cũ ↔ mới** | 1 ô cửa rộng 3,4 m ở tường bắc lõi cũ (Z −8) tại x −14..−10,6 | chỉ cắt ô cửa (tách hộp va chạm tường), không đổi hình tường còn lại |
-
-## 4. Việc code (file + hàm)
-1. `client/js/island/layout.js`: thêm `export const SCHOOL_EXT = [A[0], A[1] - 34, A[2], A[1]]` (dùng mảng r của khối A) và `export const CAMPUS = [-56.9, A[1] - 34, A[2], 24]`.
-   - `RADIALS` (layout.js:94): r0 tính theo `rectDist(A)` **và** `rectDist(SCHOOL_EXT)` (tia ra khỏi cả hai) → đường bắc bắt đầu ở Z −73.
-   - `flatDist` (terrain.js:65 dùng): thêm SCHOOL_EXT vào danh sách san phẳng (đất bằng FLAT).
-2. `client/js/island/school-campus.js` (mới): `export function createSchoolCampus(ctx)` dựng mục 3 bằng `Batch` (academy/geo.js) + `matV()`/`mat()` của `standard.js`; mỗi hạng mục ≤ 1 lưới gộp (sân, dãy lớp, nhà thể chất, rào, cổng) → **≤ 8 draw call**; vật lặp (ghế đá, đèn, cây, bồn hoa) `scatterModel`/InstancedMesh. Va chạm: đẩy hộp vào `ctx.boxes` như school-town.js; cửa thông thuỷ ≥ 1,5 m, không kê đồ trong 1,6 m quanh ô cửa. Tên lưới `school-campus-*`; gốc nhóm `school-campus` (để nướng sáng).
-   Gọi ở `client/js/ocean.js` ngay sau chỗ tạo school-town (tìm `createSchoolTown`/`school-town`).
-3. Ô cửa tường bắc lõi cũ: tìm hộp tường bắc trong `zone-school.js`/`school-town.js` (ctx.boxes), tách làm 2 hộp chừa 3,4 m tại x −14..−10,6; thêm khung cửa (Batch) — KHÔNG đổi phần tường khác.
-4. `tools/bake/zones.mjs`: thêm khu `school-campus` (root `school-campus`, ready `school-campus`, r 89, go: teleport tới (−12,4; −49,5)). Gọi `applyBaked('school-campus', group)` cuối `createSchoolCampus`.
-5. Bản đồ nhỏ (world-map.js) + `ctx.mapPlaces`: thêm "Sân trường lớn", "Dãy lớp học mới", "Nhà thể chất", "Cổng bắc".
-6. Biển chỉ đường: `ctx.waymarks.sign()` ở cổng bắc + ngã rẽ sân lớn.
-
-## 5. Ngân sách + kiểm tra (phải qua hết)
-- Khu Trường/quảng trường đang ~200 draw call (budget ≤ 150, "không thêm call") → dải mới chỉ vẽ khi trong tầm (ẩn theo khoảng cách như khu khác), tổng thêm ≤ 8 call khi nhìn thấy; ≤ 60k tam giác.
-- `node tools/collide-test.mjs docs/shots/collide-x5 --sweep` (không kẹt, cửa đi qua được) · `node tools/walk-bot.mjs --out=docs/shots/nang-cap/x5 --tag=-x5` (đi được mọi cặp khu, gồm cổng bắc) · `node tools/perf-opt-cpu.mjs --out=docs/perf/x5` (CPU 4×, p99 < 50 ms) · `node tools/unify-shots.mjs --out=docs/shots/nang-cap/x5` (ảnh SAU so với `docs/shots/nang-cap/truoc`).
-- φ: mọi số đo trên là Fibonacci/φ; tỷ lệ màu tường 61,8 · đá 23,6 · mái 14,6 %.
+## 5. Kiểm tra (phải qua hết)
+`node --check` · `node tools/asset-lint.mjs` 0 lỗi · `node tools/collide-test.mjs docs/shots/collide-x5 --sweep` (GPU=1; vào được mọi phòng qua cửa, đi suốt hành lang vòm, xuyên vòm trung tâm) · `node tools/walk-bot.mjs --out=docs/shots/nang-cap/x5 --tag=-x5` (mọi cặp khu, cả 3 đường k=0/1/7) · `node tools/perf-opt-cpu.mjs --out=docs/perf/x5` (p99 < 50 ms; ghi draw call/tam giác khu Trường trước/sau) · `node tools/unify-shots.mjs --out=docs/shots/nang-cap/x5` + 6 ảnh mặt đất: sân danh dự nhìn về vòm, hành lang vòm, trong 1 phòng học (cửa mở), tholos thể chất, tholos thư viện, nhìn từ đường vòng · đo diện tích trong code (khuôn viên ≥ 12 000, sân ≥ 1 685) · không vật nào ở r > 81.
