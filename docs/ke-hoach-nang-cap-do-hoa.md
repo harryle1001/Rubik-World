@@ -6,7 +6,7 @@ Nguyên tắc: nâng cấp trên khung đang chạy, không viết lại; mỗi 
 ## 0. Ghi chú của chủ dự án (2026-12-05 — bắt buộc, thắng mọi mục dưới)
 1. **Không vẽ lại cái đã có trong game.** Chỉ THÊM, nâng cấp chi tiết, làm rộng/to hơn, đồng bộ thế giới. Khu, nhà, nhân vật, đồ vật đang có giữ nguyên hình; nâng cấp = thêm chi tiết lên trên, đổi màu/vật liệu về bảng chung, không xoá dựng lại.
 2. **Rubik ở quảng trường luôn xoay ngẫu nhiên** (`sample/plaza.js`, tượng 3×3): hiện chỉ tầng trên xoay ¼ vòng đều đặn mỗi φ³ ≈ 4,24 s → đổi thành mỗi lượt chọn ngẫu nhiên 1 trong 9 lớp (3 trục × 3 lớp, gồm lớp giữa), chiều ngẫu nhiên, ¼ vòng; xoay liên tục, không bao giờ dừng, cả ngày lẫn đêm. Giữ hiệu năng hiện có (8 draw call, xoay bằng ma trận instance, không tạo vật mới mỗi lượt).
-3. **Trường to gấp 5 lần, sân trường rộng gấp 5 lần** (diện tích, tức mỗi cạnh × √5 ≈ 2,236; √5 = 2φ − 1). Áp cho khối nhà trường (`school-front.js`, `school-interior.js`, `school-town.js`) và sân (`school-yard.js`). Mở rộng bằng cách **thêm** dãy nhà, tầng, sân chơi, sân bóng, vườn, hành lang, không phóng to (scale) model cũ. Các khu xung quanh, đường, biển chỉ đường (`layout.js`, `unify.js`, `waymarks.js`) dời theo; chạy lại `walk-bot` + `collide-test --sweep`. Làm ở GĐ 2 (khu mẫu Trường + Quảng trường).
+3. **Trường to gấp 5 lần, sân trường rộng gấp 5 lần** (gấp 5 **diện tích** — chủ dự án đã chốt; mỗi cạnh × √5 ≈ 2,236; √5 = 2φ − 1). Áp cho khối nhà trường (`school-front.js`, `school-interior.js`, `school-town.js`) và sân (`school-yard.js`). Mở rộng bằng cách **thêm** dãy nhà, tầng, sân chơi, sân bóng, vườn, hành lang, không phóng to (scale) model cũ. Các khu xung quanh, đường, biển chỉ đường (`layout.js`, `unify.js`, `waymarks.js`) dời theo; chạy lại `walk-bot` + `collide-test --sweep`. Làm ở GĐ 2 (khu mẫu Trường + Quảng trường).
 4. **Camera khoá cố định góc nhìn thứ 3** (`player.js`): không chuyển sang góc nhìn thứ nhất, khoảng cách camera cố định (vẫn tự kéo gần khi bị tường che — `cam-occlude.js`, `collide.camClear` — rồi trả lại). **Nhân vật lệch trái một chút**, không ở chính giữa: đặt nhân vật trên đường dọc 0,382 màn hình (đường vàng bên trái), camera dịch ngang sang phải tương ứng; áp cho máy tính, điện thoại dọc/ngang, khi đi xe/thuyền/ván. Hướng ngắm, chạm/nhấn tương tác vẫn tính từ nhân vật. Làm sớm ở GĐ 1. Kiểm: ảnh `full-playtest`, `hud-test` (HUD không che nhân vật), `traverse-test --mobile`.
 
 ## 1. Mục tiêu
@@ -31,9 +31,9 @@ Kiểm: `tools/asset-lint.mjs` báo lỗi khi thiếu giấy phép / quá tam gi
 | GĐ | Việc | Ra |
 |---|---|---|
 | 0 | Kiểm kê: chụp mỗi khu từ góc cố định (ảnh "trước"), liệt kê khối tự dựng + màu lệch; viết dây chuyền chuẩn hoá + asset-lint | `docs/shots/nang-cap/truoc/`, báo cáo kiểm kê |
-| 1 | Ánh sáng, bầu trời, sương, nước toàn đảo (1 bộ đèn mỗi buổi trong ngày) | |
+| 1 | Camera khoá góc nhìn thứ 3, nhân vật lệch trái (mục 0.4) · Rubik quảng trường xoay ngẫu nhiên (mục 0.2) · ánh sáng, bầu trời, sương, nước toàn đảo (1 bộ đèn mỗi buổi trong ngày) | |
 | **1b** | **Nướng sáng bằng Blender** — thí điểm Hải đăng Mũi Sóng, đạt thì nhân ra mọi khu (mục 5) | `tools/bake/` |
-| 2 | Khu mẫu Trường + Quảng trường làm tới 10/10 → mẫu chuẩn | |
+| 2 | Khu mẫu Trường + Quảng trường làm tới 10/10 → mẫu chuẩn; trường + sân trường to gấp 5 lần (mục 0.3), dời các khu quanh theo | |
 | 3 | Lần lượt: thị trấn → làng chài → hải đăng → rừng → Học viện Pha Lê → Phố Phép Thuật → vùng còn lại (khu nào xong kiến trúc thì nướng sáng lại) | |
 | 4 | Nhân vật + NPC chung 1 bộ xương, tô theo bảng | |
 | 5 | Nội thất nhà vào được (nướng sáng riêng từng phòng) | |
