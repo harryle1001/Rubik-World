@@ -21,11 +21,11 @@ Không CC-BY Sketchfab, không model có bản quyền.
 Không có sẵn → Blender 5.3 dựng bằng script (kiến trúc Việt: mái đầu đao, đình, cầu tre, thuyền thúng) hoặc
 ảnh Gemini Nano Banana Pro → Hunyuan3D 2.1 (ComfyUI) → Blender giảm mặt + tô lại màu (vật đặc trưng).
 
-## 3. Dây chuyền chuẩn hoá (bắt buộc cho mọi .glb mới) — `tools/asset-normalize.mjs` (sẽ viết)
+## 3. Dây chuyền chuẩn hoá (bắt buộc cho mọi .glb mới) — `node tools/asset-normalize.mjs <vào.glb> <ra.glb> [--cao=m] [--tamgiac=n]` (Blender 5.3 ngầm: tools/blender/normalize.py → meshopt)
 1. Bỏ texture riêng → map màu về màu gần nhất trong `PAL`, vật liệu toon chung (mở rộng `NATURE.bake` của terrain.js).
 2. Tỷ lệ theo `MOD` (tầng 3,4 m), gốc ở chân, ≤ 5k tam giác (nhà ≤ 13k), ≤ 3 vật liệu, ≤ 600 KB (meshopt).
 3. Ghi `client/assets/manifest.json`: nguồn, giấy phép, tam giác, độ lệch màu.
-Kiểm: `tools/asset-lint.mjs` báo lỗi khi thiếu giấy phép / quá tam giác / lệch màu / sai tỷ lệ.
+Kiểm: `node tools/asset-lint.mjs [--baseline]` (manifest `client/assets/manifest.json`, 614 model cũ ghi `cu:true` ngày 05/12) báo lỗi khi thiếu giấy phép / quá tam giác / lệch màu / sai tỷ lệ.
 
 ## 4. Trình tự
 | GĐ | Việc | Ra |
