@@ -1,0 +1,29 @@
+{
+ "res": [
+  {
+   "id": "st1-dem",
+   "n": "Bến Đá Làng Cổ",
+   "ground": {
+    "calls": 134,
+    "tris": 358291
+   },
+   "top": {
+    "calls": 112,
+    "tris": 225044
+   }
+  },
+  {
+   "id": "st8-dem",
+   "n": "Đồi Ngắm Ga",
+   "ground": {
+    "calls": 220,
+    "tris": 513834
+   },
+   "top": {
+    "calls": 204,
+    "tris": 463741
+   }
+  }
+ ],
+ "errors": []
+}

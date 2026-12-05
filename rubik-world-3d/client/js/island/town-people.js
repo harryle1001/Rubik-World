@@ -10,6 +10,7 @@ import { toon } from './style.js';
 import { T, damp, dampAngle } from './motion.js';
 import { makeBike } from './bikes.js';
 import { ridePose, rideReset, cadence } from './ride-pose.js';
+import { remember, goal } from './npc-memory.js';   // gd-world: NPC nhớ người chơi + mục tiêu theo tiết
 
 const V = 'abcdef', SEAT_Y = 0.56; // mặt ghế đá (town-buildings.js: chân 0.42 + mặt 0.14)
 const NPC_NAME = { swim: 'Người tắm biển', surf: 'Bạn lướt sóng', sun: 'Khách du lịch', bike: 'Người đạp xe', camp: 'Bạn cắm trại', picnic: 'Gia đình dã ngoại', fishing: 'Bác câu cá', walk: 'Người đi dạo', kite: 'Bạn thả diều' };
@@ -170,7 +171,8 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
         }
       }
       // người chơi lại gần (≤3 m) → gật đầu / vẫy tay + bong bóng chào, 25 giây 1 lần
-      if (dist < 3 && !moving && !sit && now > e.greet) { const role = a._look3d.look.role; e.greet = now + 25000; emote(e.hero, e.st, role === 'teacher' ? 'nod' : 'wave'); const g = GREET[role] || GREET.adult; say(e, g[(Math.random() * g.length) | 0]); }
+      if (dist < 3 && !moving && !sit && now > e.greet) { const role = a._look3d.look.role; e.greet = now + 25000; emote(e.hero, e.st, role === 'teacher' ? 'nod' : 'wave'); say(e, remember(a.id || a.name || nameOf(a), ctx.playerName || 'bạn')); e.goalAt = now + 2600; e.goalRole = role; }
+      if (e.goalAt && now >= e.goalAt) { e.goalAt = 0; if (dist < 5) { const ck = ctx.school && ctx.school.clock; say(e, goal(a, e.goalRole, ck ? ck.period() : 'dem')); } }   // mục tiêu: bong bóng thứ 2
       if (e.react && now >= e.react.at) { const r = e.react; e.react = null; if (!sit) { emote(e.hero, e.st, r.g); if (!r.quiet) { say(e, r.b); e.greet = Math.max(e.greet, now + 8000); e.faceT = now + 2600; } } }   // đáp lại cử chỉ (người chơi / bạn đang nói)
       if ((dist > LOD_D || !e.full) && !sit && !e.seat && m.visible) {   // xa / quá số người vẽ đầy đủ: hình khối LOD, bỏ qua animation (dồn thời gian cho lúc lại gần)
         m.visible = false; impPut(e, gx, gy, gz, e.yaw, moving ? Math.abs(Math.sin(now * 0.012 + e.tick)) * 0.05 : 0); e.an.acc = Math.min(1, (e.an.acc || 0) + dt);

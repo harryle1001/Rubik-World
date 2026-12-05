@@ -39,22 +39,25 @@ export function startGarden(ctx, { api }) {
   api.cam.x = 0; api.cam.y = 0.6; api.cam.z = -0.4; api.cam.yaw = 0; api.cam.pitch = 0.62; api.cam.dist = innerWidth < innerHeight ? 14.5 : 11.5;
   const S = { t: TIME, score: 0, right: 0, wrong: 0, harvest: 0, cur: -1, busy: false, over: false, live: true, ask: null, used: [] };
   const info = () => { hud.info(`🧺 ${S.harvest} lần thu hoạch`); hud.score(S.score); };
-  async function next() {
-    if (S.over) return; S.busy = true;
-    let i; do i = Math.floor(rnd(0, 9)); while (i === S.cur); S.cur = i; const p = P[i];
-    ring.position.set(p.x, 0.3, p.z);
+  // gd-world: EM CHỌN luống (luống 🌟 chín = điểm chắc, luống non = đầu tư) · sai → cây héo 1 bậc · sai 2 lần liền → gợi ý bỏ 1 đáp án nhiễu
+  const marks = new THREE.InstancedMesh(new THREE.RingGeometry(1.1, 1.3, 21).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#7cf07c', transparent: true, opacity: 0.85 }), 9); marks.frustumCulled = false; root.add(marks);
+  const mo = new THREE.Object3D(); const showMarks = () => { P.forEach((p, i) => { mo.position.set(p.x, 0.28, p.z); mo.scale.setScalar(p.st >= 3 ? 1 : 0.001); mo.updateMatrix(); marks.setMatrixAt(i, mo.matrix); }); marks.instanceMatrix.needsUpdate = true; };
+  function next() { if (S.over) return; S.busy = false; S.cur = -1; ring.visible = false; showMarks(); hud.clearBar(); hud.msg('👆 Chạm một luống để chăm · vòng <b style="color:#3fa36b">xanh</b> = đã chín, thu hoạch ngay!', 0); }
+  async function tend(i) {
+    if (S.over || S.busy) return; S.busy = true; S.cur = i; const p = P[i];
+    ring.visible = true; ring.position.set(p.x, 0.3, p.z); hud.msg(`🚶 Tới luống <b>${p.seed.n}</b>…`, 0);
     await me.walkTo(p.x + 0.2, p.z + 1.45, { speed: 4.2 }); if (!S.live || S.over) return; me.face(p.x, p.z);
     if (p.st >= 3) { // chín → thu hoạch
       me.emote('pickup'); sfx('ok'); S.harvest++; S.score += 20; hud.msg(`🧺 Thu hoạch <b>${p.seed.n}</b>! +20`, 1600); info();
-      await tw(0.5, k => p.g.scale.setScalar(1 - k * 0.9)); if (!S.live) return; plant(p, pick(SEEDS)); await tw(0.3, () => {}); return next();
+      await tw(0.5, k => p.g.scale.setScalar(1 - k * 0.9)); if (!S.live) return; plant(p, pick(SEEDS)); return next();
     }
     if (S.used.length >= QS.length) S.used = []; let q; do q = pick(QS); while (S.used.includes(q)); S.used.push(q);
-    const Q = { q: q.q, a: q.a, choices: [q.a, ...q.w].sort(() => Math.random() - 0.5) };
-    hud.msg(`🌱 Luống <b>${p.seed.n}</b> · ${q.q}`, 0); S.busy = false;
+    const hint = (S.missRun | 0) >= 2, Q = { q: q.q, a: q.a, choices: [q.a, ...(hint ? [pick(q.w)] : q.w)].sort(() => Math.random() - 0.5) };
+    hud.msg(`🌱 Luống <b>${p.seed.n}</b> · ${q.q}${hint ? '<br>💡 Gợi ý: cô đã bỏ bớt 1 đáp án sai' : ''}`, 0);
     S.ask = askBar(api, Q, async ok => {
-      S.busy = true; hud.msg(ok ? `✅ ${q.why}` : `❌ ${q.why}`, ok ? 2000 : 2800);
-      if (ok) { S.right++; S.score += 5; me.emote('use'); sfx('splash'); await water(p); if (!S.live) return; p.st++; const to = [0.45, 0.7, 0.9, 1.15][p.st]; const from = p.g.scale.x; await tw(0.6, k => p.g.scale.setScalar(from + (to - from) * k)); if (p.st >= 3) hud.msg(`🌟 ${p.seed.n} đã chín — lần sau tới luống này để thu hoạch!`, 1800); }
-      else { S.wrong++; sfx('land'); me.emote('no'); await tw(1.2, () => {}); }
+      hud.msg(ok ? `✅ ${q.why}` : `🥀 Cây hơi héo… ${q.why}`, ok ? 2000 : 2800);
+      if (ok) { S.right++; S.missRun = 0; S.score += 5; me.emote('use'); sfx('splash'); await water(p); if (!S.live) return; p.st++; const to = [0.45, 0.7, 0.9, 1.15][p.st]; const from = p.g.scale.x; await tw(0.6, k => p.g.scale.setScalar(from + (to - from) * k)); if (p.st >= 3) hud.msg(`🌟 ${p.seed.n} đã chín — chạm để thu hoạch!`, 1800); }
+      else { S.wrong++; S.missRun = (S.missRun | 0) + 1; sfx('land'); me.emote('no'); if (p.st > 0) { p.st--; const to = [0.45, 0.7, 0.9, 1.15][p.st], from = p.g.scale.x; await tw(0.6, k => p.g.scale.setScalar(from + (to - from) * k)); } else await tw(1.2, () => {}); }
       if (!S.live) return; info(); next();
     });
   }
@@ -64,9 +67,11 @@ export function startGarden(ctx, { api }) {
     S.over = true; hud.clearBar(); hud.msg('', 0); hud.time(0);
     api.end({ score: S.score, title: S.harvest >= 4 ? '🧑‍🌾 Nhà nông chăm chỉ!' : '🌱 Hết giờ làm vườn', text: `Thu hoạch ${S.harvest} lần · đúng ${S.right}/${S.right + S.wrong} câu<br>Cây cần đủ 4 thứ: nước, ánh sáng, không khí và đất màu. Chăm cây đều đặn mỗi ngày là cây lớn nhanh!` });
   }
-  hud.msg('🌱 Đi tới luống <b>sáng vòng vàng</b>, trả lời đúng để tưới cây — cây lớn 3 bậc thì thu hoạch!', 2800); info(); setTimeout(() => S.live && next(), 1500);
+  P.forEach((p, i) => { const st = i % 4 === 1 ? 3 : i % 3 === 0 ? 2 : 0; if (st) { p.st = st; p.g.scale.setScalar([0.45, 0.7, 0.9, 1.15][st]); } });   // vài luống đã lớn sẵn: có đánh đổi ngay từ đầu
+  hud.msg('🌱 Chọn luống để chăm: trả lời đúng → tưới, cây lớn 3 bậc thì thu hoạch!', 2800); info(); setTimeout(() => S.live && next(), 1500);
   return {
-    key(e) { if (S.ask && !S.ask.done && /^Digit[123]$/.test(e.code)) S.ask.answer(+e.code.slice(5) - 1); },
+    tap(e) { if (S.busy || S.over) return; const h = api.pick(e, P.map(p => p.g).concat([root.children[0]])); if (!h) return; const lp = root.worldToLocal(h.point.clone()); let bi = -1, bd = 1.6; P.forEach((p, i) => { const d = Math.hypot(p.x - lp.x, p.z - lp.z); if (d < bd) { bd = d; bi = i; } }); if (bi >= 0) tend(bi); },
+    key(e) { if (!S.busy && /^Digit[1-9]$/.test(e.code)) return tend(+e.code.slice(5) - 1); if (S.ask && !S.ask.done && /^Digit[123]$/.test(e.code)) S.ask.answer(+e.code.slice(5) - 1); },
     update(dt, t) { tw.update(dt); ring.material.opacity = 0.55 + Math.sin(t * 4) * 0.35; if (S.over) return; S.t -= dt; hud.time(Math.max(0, S.t)); if (S.t <= 0) end(); },
     dispose() { S.live = false; S.over = true; tw.clear(); },
   };
