@@ -205,13 +205,13 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
   }
   function advance() {
     const s = S(), T = task(); if (!T) return;
-    s.ti++; ctx.sfx && ctx.sfx('ok'); journal.addXP(13, 'nhiệm vụ');
+    s.ti++; ctx.juice ? ctx.juice('quest') : ctx.sfx && ctx.sfx('ok'); journal.addXP(13, 'nhiệm vụ');
     if (s.ti >= chap().tasks.length) { enterTask(); ctx.toast(`✨ <b>${chap().name}</b> đã hiện ra! Theo cột sáng để nhặt.`, 5000); hud.classList.add('go'); }
     else { enterTask(); ctx.toast(`✅ Xong! Tiếp theo: <b>${esc(task().text)}</b>`, 4000); }
   }
   async function takeShard() {
     const s = S(), C = chap(); shard.visible = false; shardPos = null; if (!C) return; busy = true;
-    ctx.sfx && ctx.sfx('win'); player.emote && player.emote('cheer');
+    ctx.sfx && ctx.sfx('win'); player.emote && player.emote('cheer'); ctx.juice && ctx.juice('unlock', { text: '🧩 Mảnh pha lê!' });
     await say(C.outro, { cine: true, target: [player.pos.x, player.pos.z - 10] });
     journal.addXP(C.xp, C.name); ctx.reward && ctx.reward(C.sao, `Cốt truyện: ${C.name}`); journal.giveTitle(C.title);
     s.ch++; s.ti = 0; s.prog = 0; save();

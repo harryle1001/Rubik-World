@@ -41,5 +41,20 @@ Nhánh `claude/gd-feel`. Đo bằng `node tools/feel-audit.mjs --out=docs/shots/
 | 🐴 Thú cưỡi / 🐉 rồng | 2 / 1,4 | 0,80 s ✅ / 1,15 s ✅ | (giữ) · FOV theo tốc độ |
 | 🏊 Bơi / 🧗 leo | bơi dùng gia tốc đi bộ (`ACC/DEC` mới) · leo = hành động có hoạt ảnh (traverse/) | t80 0,25 s | 0,2 s ✅ · leo: `tools/traverse-test.mjs` |
 
-## 4. Phản hồi ("juice") — xem mục 5 sau khi làm `juice.js`
+## 4. Phản hồi ("juice") — `client/js/island/juice.js`, `ctx.juice(kind, { pos, el, text, power })`
+Trước: mỗi nơi tự phát 1–2 kênh (thường chỉ `sfx` + toast); `economy/pickups.js` gọi `ctx.feel.burst` **không tồn tại** (nhặt đồ không có hạt); đúng/sai câu chỉ có chữ; va xe chỉ tiếng + rung máy.
+Sau (kiểm bằng `node tools/juice-test.mjs docs/shots/gd-feel [--mobile]`, 8/8 PASS cả 2 cỡ):
+
+| Sự kiện (hiếm dần ↓) | Hạt | Chuyển động | Âm (cao độ ±8 %) | Chữ bay | Rung máy* | Kênh |
+|---|---|---|---|---|---|---|
+| Tiếp đất (rơi > 4 m/s) | bụi chân (> 6 m/s) | rung camera 6–10 m/s (> 10: feel.js) | tiếng chân theo mặt đất + "uỵch" khi cao | — | 13 ms (8–10 m/s) | 3 |
+| Nhặt đồ ✨ | 8 vàng | — | lách cách 2 nốt | +n | 13 ms | 4 |
+| Sai câu | — | nút lắc nhẹ | 2 nốt mềm đi xuống, nhỏ | giải thích + đáp án | — | 3 (không chế giễu) |
+| Đúng câu | 13 xanh | nút nảy + rung camera nhẹ | Đô–Mi–Son đi lên | ✓ | 21 ms | 7 |
+| Va xe đạp | 8 trắng | rung + dừng khung 30 ms + xe nảy lùi | "bụp" trầm | toast | 40 ms | 5 |
+| Xong bước nhiệm vụ | 21 xanh lam | rung camera | 4 nốt đi lên | ✅ | 21-34-21 | 5 |
+| Mở khoá (cửa hàng, mảnh pha lê, xong nhiệm vụ ngày) | 34 hồng, to ×φ | rung + dừng khung 40 ms | hợp âm rải + trầm | 🔓/🧩/🎉 | 4 nhịp | 6 |
+| Lên cấp | 55 vàng, to ×φ | rung mạnh nhất + dừng khung 60 ms | hợp âm (skills.js) | ⭐ + màn lên cấp | 5 nhịp (skills.js) | 5+ |
+
+\* rung máy chỉ khi bật 📳 trong bảng 🎚️ (mặc định tắt). Hiệu năng: 1 `THREE.Points` 144 hạt (1 draw call, ẩn khi không còn hạt), 8 thẻ chữ DOM dùng lại, âm Web Audio tổng hợp (không file), không cấp phát mỗi khung; dừng khung = `dt × 0,1` trong `ocean.js` (UI vẫn chạy). Tiếng `ok/bad` cũ ngay sau khi trả lời bị bỏ (không chồng tiếng). Ảnh: `docs/shots/gd-feel/juice-*.jpg`.
 ## 5. Âm thanh — xem mục 6

@@ -224,7 +224,7 @@ export function createPlayer(ctx) {
     if (vy <= 0 || grounded) self.jumping = false;
     if (pos.y <= g) {
       if (!grounded) impact = -vy;
-      if (!grounded && vy < -6) { puff(8, 2.5); ctx.sfx && ctx.sfx('land'); }
+      if (!grounded && vy < -4) { if (vy < -6) puff(8, 2.5); ctx.juice ? ctx.juice('land', { power: -vy }) : ctx.sfx && ctx.sfx('land'); }   // tiếp đất: tiếng chân theo mặt đất + bụi + rung nhẹ (juice.js)
       pos.y = g; vy = 0; grounded = true;   // lên bậc: đặt chân ngay trên mặt (không nội suy dưới đất → chân không chìm)
     } else if (pos.y > g + (grounded && vy <= 0 ? 0.45 : 0.3)) grounded = false;
     else if (grounded && vy <= 0) { pos.y = g; vy = 0; } // xuống dốc/bậc: bám mặt đất, không "bay" lơ lửng
