@@ -11,7 +11,7 @@ Phân công (luật người dùng): Claude = bản thiết kế + code lõi + c
 | 3 | Concept 5 cửa hàng mới (ngoài + trong) | Antigravity `do-hoa` | đang làm |
 | 4 | Concept chi tiết 21 vật phẩm dùng được | Antigravity `do-hoa` | đang làm |
 | 5 | Bộ thú cưng CC0 đồng bộ có động tác (thay 18 con) | Antigravity `nghien-cuu` | đang làm |
-| 6 | Lô đất cho 5 tiệm (gần cổng trường, trên lối đi chung) | Antigravity `nghien-cuu` | đang làm |
+| 6 | Lô đất cho 5 tiệm (gần cổng trường, trên lối đi chung) | Antigravity `nghien-cuu` | **xong, Đạt 9,5/9,5** — PA1-A: khe Lô 10–11 cạnh bùng binh, dãy dọc khe, ry −2,7489, vỉa hè 2,6 m (-89.28,30.97)→(-125.46,45.96), biển wm.sign(-91.07,29.44), unify 'shops' (-109.76,39.46); toạ độ: `antigravity-viec/ket-qua/20261205-041431-…/du-lieu.json` |
 | 7 | Kiểm vòng 1 đồ mặc đợt 1+2, soát code wear-art | Antigravity `kiem-tra` / `review-code` | đang làm |
 | 8 | Bản thiết kế dựng 3D từng món theo concept (`thiet-ke-cua-hang-dot-3.md`) | Claude (giám đốc thiết kế) | đang làm |
 | 9 | Khung: ô `acc` (phụ kiện đeo), `hand` (cầm tay), ngăn 🎁 Vật phẩm (mua theo gói, dùng trong cặp) | Claude | xong (chưa commit) |
