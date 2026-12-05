@@ -51,20 +51,20 @@ function arcPrism(batch, r0, r1, y0, y1, a0, a1, col, seg = 6, cap0 = true, cap1
     pushQuad(P, B0, B1, C1, C0);   // mặt ngoài (+r)
     pushQuad(P, A0, D0, D1, A1);   // mặt trong (-r)
   }
-  if (cap0) pushQuad(P, pt(r0, y0, a0), pt(r1, y0, a0), pt(r1, y1, a0), pt(r0, y1, a0));
-  if (cap1) pushQuad(P, pt(r0, y0, a1), pt(r0, y1, a1), pt(r1, y1, a1), pt(r1, y0, a1));
+  if (cap0) pushQuad(P, pt(r0, y0, a0), pt(r0, y1, a0), pt(r1, y1, a0), pt(r1, y0, a0));
+  if (cap1) pushQuad(P, pt(r0, y0, a1), pt(r1, y0, a1), pt(r1, y1, a1), pt(r0, y1, a1));
   addTris(batch, P, col);
 }
 
 /** Nhịp tường cong có cửa vòm (hành lang, cửa phòng học, cửa sổ vòm) */
-function arcArchBay(batch, glassB, r0, r1, yBot, yTop, a0, a1, openFrac, ySill, ySpring, yCrown, col, trimCol, addGlass = false) {
+function arcArchBay(batch, glassB, r0, r1, yBot, yTop, a0, a1, openFrac, ySill, ySpring, yCrown, col, trimCol, addGlass = false, yGlassBot = ySill) {
   const aMid = (a0 + a1) / 2, half = (a1 - a0) * openFrac / 2;
   const al = aMid - half, ar = aMid + half;
   arcPrism(batch, r0, r1, yBot, yTop, a0, al, col, 2, true, true);
   arcPrism(batch, r0, r1, yBot, yTop, ar, a1, col, 2, true, true);
   if (ySill > yBot + 0.01) arcPrism(batch, r0, r1, yBot, ySill, al, ar, col, 3, false, false);
   // Mảng tường trên vòm (spandrel) + gờ vòm + vòm lót lòng
-  const P = [], T = [], G = [], n = 8, rm = (r0 + r1) / 2;
+  const P = [], T = [], G = [], n = 6, rm = (r0 + r1) / 2;
   for (let i = 0; i < n; i++) {
     const p0 = PI * i / n, p1 = PI * (i + 1) / n;
     const u0 = aMid - half * Math.cos(p0), u1 = aMid - half * Math.cos(p1);
@@ -81,16 +81,16 @@ function arcArchBay(batch, glassB, r0, r1, yBot, yTop, a0, a1, openFrac, ySill, 
     pushQuad(T, pt(r0 - 0.07, yt0, u0), pt(r0 - 0.07, yt1, u1), pt(r0, yt1, u1), pt(r0, yt0, u0));
     pushQuad(T, pt(r0 - 0.07, ya0, u0), pt(r0, ya0, u0), pt(r0, ya1, u1), pt(r0 - 0.07, ya1, u1));
     if (addGlass && glassB) {
-      pushQuad(G, pt(rm, ySill, u0), pt(rm, ySill, u1), pt(rm, ya1, u1), pt(rm, ya0, u0));
-      pushQuad(G, pt(rm, ySill, u0), pt(rm, ya0, u0), pt(rm, ya1, u1), pt(rm, ySill, u1));
+      pushQuad(G, pt(rm, yGlassBot, u0), pt(rm, yGlassBot, u1), pt(rm, ya1, u1), pt(rm, ya0, u0));
+      pushQuad(G, pt(rm, yGlassBot, u0), pt(rm, ya0, u0), pt(rm, ya1, u1), pt(rm, yGlassBot, u1));
     }
   }
   addTris(batch, P, col);
   addTris(batch, T, trimCol);
   if (addGlass && glassB) addTris(glassB, G, C.glass);
   if (ySill > yBot + 0.01) {
-    // Bậu cửa sổ + đá khoá đỉnh vòm
-    arcPrism(batch, r0 - 0.1, r1 + 0.06, ySill - 0.08, ySill + 0.04, al - 0.003, ar + 0.003, trimCol, 3);
+    // Bậu cửa sổ + đá khoá đỉnh vòm (giữ trong r <= 81)
+    arcPrism(batch, r0 - 0.1, Math.min(r1 + 0.06, 81), ySill - 0.08, ySill + 0.04, al - 0.003, ar + 0.003, trimCol, 3);
   }
   arcPrism(batch, r0 - 0.1, r0 + 0.06, yCrown - 0.12, yCrown + 0.22, aMid - 0.003, aMid + 0.003, trimCol, 1);
 }
@@ -101,7 +101,7 @@ function arcOculusBay(batch, glassB, r0, r1, yBot, yTop, a0, a1, rad, col, trimC
   const half = rad / rMid;
   arcPrism(batch, r0, r1, yBot, yTop, a0, aMid - half, col, 2);
   arcPrism(batch, r0, r1, yBot, yTop, aMid + half, a1, col, 2);
-  const P = [], T = [], G = [], n = 10;
+  const P = [], T = [], G = [], n = 6;
   for (let i = 0; i < n; i++) {
     const p0 = PI * i / n, p1 = PI * (i + 1) / n;
     const u0 = aMid - half * Math.cos(p0), u1 = aMid - half * Math.cos(p1);
@@ -132,11 +132,11 @@ function arcOculusBay(batch, glassB, r0, r1, yBot, yTop, a0, a1, rad, col, trimC
 
 /** Tạo hình học mẫu dùng lại cho InstancedMesh (tô màu đỉnh bằng Batch) */
 function addColumn(b, x, y0, z, h, rBase = 0.34, corinth = false) {
-  b.cyl(x, y0, z, rBase * 1.45, 0.28, C.stone, 8, rBase * 1.35);
-  b.cyl(x, y0 + 0.28, z, rBase * 1.3, 0.16, C.trim, 10, rBase * 1.15);
+  b.cyl(x, y0, z, rBase * 1.45, 0.28, C.stone, 6, rBase * 1.35);
+  b.cyl(x, y0 + 0.28, z, rBase * 1.3, 0.16, C.trim, 6, rBase * 1.15);
   const sh = h - 0.88;
-  b.cyl(x, y0 + 0.44, z, rBase, sh, C.wall, 10, rBase * 0.84);
-  b.cyl(x, y0 + h - 0.44, z, rBase * 0.85, 0.28, corinth ? C.gold : C.trim, 10, rBase * 1.25);
+  b.cyl(x, y0 + 0.44, z, rBase, sh, C.wall, 6, rBase * 0.84);
+  b.cyl(x, y0 + h - 0.44, z, rBase * 0.85, 0.28, corinth ? C.gold : C.trim, 6, rBase * 1.25);
   b.add(new THREE.CylinderGeometry(rBase * 1.4, rBase * 1.4, 0.16, 4), C.trim, x, y0 + h - 0.08, z, PI / 4);
 }
 function makeColumnGeo(h, rBase = 0.34, corinth = false) {
@@ -147,13 +147,13 @@ function makeColumnGeo(h, rBase = 0.34, corinth = false) {
 function makeBalusterGeo() {
   const pts = [new THREE.Vector2(0.08, 0), new THREE.Vector2(0.08, 0.12), new THREE.Vector2(0.04, 0.22), new THREE.Vector2(0.075, 0.42), new THREE.Vector2(0.038, 0.68), new THREE.Vector2(0.07, 0.78)];
   const b = new Batch();
-  b.add(new THREE.LatheGeometry(pts, 6), C.trim, 0, 0, 0);
+  b.add(new THREE.LatheGeometry(pts, 5), C.trim, 0, 0, 0);
   return b.build();
 }
 function makeUrnGeo() {
   const pts = [new THREE.Vector2(0.24, 0), new THREE.Vector2(0.24, 0.14), new THREE.Vector2(0.12, 0.26), new THREE.Vector2(0.32, 0.56), new THREE.Vector2(0.22, 0.82), new THREE.Vector2(0.28, 0.92), new THREE.Vector2(0.16, 0.92)];
   const b = new Batch();
-  b.add(new THREE.LatheGeometry(pts, 8), C.stone, 0, 0, 0);
+  b.add(new THREE.LatheGeometry(pts, 6), C.stone, 0, 0, 0);
   b.add(new THREE.IcosahedronGeometry(0.26, 0), C.leaf, 0, 1.05, 0, 0, 0, 0, 1, 0.85, 1);
   b.add(new THREE.IcosahedronGeometry(0.11, 0), C.fl[0], 0.12, 1.22, 0.08);
   b.add(new THREE.IcosahedronGeometry(0.11, 0), C.fl[2], -0.1, 1.20, -0.09);
@@ -161,12 +161,12 @@ function makeUrnGeo() {
 }
 function makeLampGeo() {
   const b = new Batch();
-  b.cyl(0, 0, 0, 0.22, 0.34, C.stone, 6);
-  b.cyl(0, 0.34, 0, 0.07, 3.1, C.iron, 6, 0.055);
-  b.cyl(0, 3.44, 0, 0.20, 0.08, C.iron, 6, 0.12);
-  b.cyl(0, 3.52, 0, 0.15, 0.44, C.glow, 6, 0.19);
-  b.cone(0, 3.96, 0, 0.27, 0.28, C.iron, 6);
-  b.add(new THREE.SphereGeometry(0.06, 6, 4), C.gold, 0, 4.26, 0);
+  b.cyl(0, 0, 0, 0.22, 0.34, C.stone, 5);
+  b.cyl(0, 0.34, 0, 0.07, 3.1, C.iron, 5, 0.055);
+  b.cyl(0, 3.44, 0, 0.20, 0.08, C.iron, 5, 0.12);
+  b.cyl(0, 3.52, 0, 0.15, 0.44, C.glow, 5, 0.19);
+  b.cone(0, 3.96, 0, 0.27, 0.28, C.iron, 5);
+  b.add(new THREE.SphereGeometry(0.06, 5, 4), C.gold, 0, 4.26, 0);
   return b.build();
 }
 
@@ -305,9 +305,10 @@ export function createSchoolCampus(ctx) {
     // Tầng trệt: tường phòng học (r 73..73,45): nhịp lẻ gần trục có cửa mở được, nhịp chẵn có cửa sổ vòm
     const isDoorBay = (i < 6 && i % 2 === 1) || (i > 6 && i % 2 === 1);
     if (isDoorBay) {
-      arcArchBay(bEx, bGlass, rLoggia, rLoggia + 0.45, Y_FLOOR, Y_FLOOR + H1 - 0.22, ba, bb, 0.34, Y_FLOOR, Y_FLOOR + 2.72, Y_FLOOR + 3.65, C.wall, C.trim, false);
-      const halfO = dA * 0.34 / 2;
-      for (const sd of [-1, 1]) arcPrism(bEx, rLoggia - 0.04, rLoggia + 0.49, Y_FLOOR, Y_FLOOR + 2.74, aMid + sd * (halfO - 0.0024), aMid + sd * halfO, C.trim, 1);
+      const doorOpenFrac = (PHI + 0.16) / (rLoggia * dA);
+      arcArchBay(bEx, bGlass, rLoggia, rLoggia + 0.45, Y_FLOOR, Y_FLOOR + H1 - 0.22, ba, bb, doorOpenFrac, Y_FLOOR, Y_FLOOR + PHI * PHI, Y_FLOOR + 3.65, C.wall, C.trim, true, Y_FLOOR + PHI * PHI);
+      const halfO = dA * doorOpenFrac / 2;
+      for (const sd of [-1, 1]) arcPrism(bEx, rLoggia - 0.04, rLoggia + 0.49, Y_FLOOR, Y_FLOOR + PHI * PHI + 0.04, aMid + sd * (halfO - 0.002), aMid + sd * halfO, C.trim, 1);
       const rD = rLoggia + 0.22, dx = rD * Math.cos(aMid), dz = rD * Math.sin(aMid);
       const ry = -PI / 2 - aMid;
       doors.push(ctx.doors.add({ x: dx, y: Y_FLOOR, z: dz, ry, w: PHI, h: PHI * PHI, double: true, parent: group, name: 'school-campus-door' }));
@@ -323,8 +324,8 @@ export function createSchoolCampus(ctx) {
     arcOculusBay(bEx, bGlass, r1 - 0.45, r1, Y_FLOOR + H1 + H2, Y_FLOOR + Htot - 0.24, ba, bb, 0.65, C.dark, C.trim);
 
     // Con tiện lan can (tầng 2 + mái) & bình hoa mái
-    for (let k = 1; k <= 5; k++) {
-      const ak = ba + (bb - ba) * k / 6;
+    for (let k = 1; k <= 4; k++) {
+      const ak = ba + (bb - ba) * k / 5;
       balusters.push([(r0 - 1.1) * Math.cos(ak), Y_FLOOR + H1, (r0 - 1.1) * Math.sin(ak), 0, 1]);
       balusters.push([(r0 - 0.32) * Math.cos(ak), Y_FLOOR + Htot, (r0 - 0.32) * Math.sin(ak), 0, 1]);
     }
@@ -350,10 +351,10 @@ export function createSchoolCampus(ctx) {
     }
   }
 
-  // === B. KHẢI HOÀN MÔN + MÁI VÒM TRUNG TÂM (k=0, x=0, r ≤ 80,6) ===
+  // === B. KHẢI HOÀN MÔN + MÁI VÒM TRUNG TÂM (k=0, x=0, r ≤ 80,5) ===
   {
-    const cx = 0, cz = -73.6, wArch = 5.0, hArch = 5.0 * PHI, rArch = wArch / 2, ySpring = hArch - rArch;
-    const archDepth = 12.6;   // z từ -79,9 tới -67,3 (mọi đỉnh + cột r ≤ 80,6)
+    const cx = 0, cz = -73.2, wArch = 5.0, hArch = 5.0 * PHI, rArch = wArch / 2, ySpring = hArch - rArch;
+    const archDepth = 12.0;   // z từ -79,2 tới -67,2 (mọi đỉnh + cột r ≤ 80,5)
     const sh = new THREE.Shape();
     sh.moveTo(-5.8, 0); sh.lineTo(-rArch, 0); sh.lineTo(-rArch, ySpring);
     sh.absarc(0, ySpring, rArch, PI, 0, true);
@@ -399,9 +400,9 @@ export function createSchoolCampus(ctx) {
   // === C. 2 ĐIỆN TRÒN ĐẦU CUNG (THOLOS: Tây = Thể chất mở, Đông = Thư viện mở) ===
   thCs.forEach((tc, idx) => {
     const isGym = idx === 0, rCol = 5.65, rRoof = 6.35;
-    bTho.cyl(tc.x, Y, tc.z, tholosR, 0.15, C.pave, 26);
-    bTho.cyl(tc.x, Y + 0.15, tc.z, tholosR - 0.4, 0.15, C.stone, 26);
-    bTho.cyl(tc.x, Y_FLOOR, tc.z, rCol - 0.15, 0.04, C.wood, 24);
+    bTho.cyl(tc.x, Y, tc.z, tholosR, 0.15, C.pave, 20);
+    bTho.cyl(tc.x, Y + 0.15, tc.z, tholosR - 0.4, 0.15, C.stone, 20);
+    bTho.cyl(tc.x, Y_FLOOR, tc.z, rCol - 0.15, 0.04, C.wood, 18);
     // 13 cột tròn (không tường)
     for (let k = 0; k < 13; k++) {
       const ca = k * PI * 2 / 13;
@@ -409,12 +410,12 @@ export function createSchoolCampus(ctx) {
     }
     // Vòng dầm + mái vòm thấp + chóp vàng
     const yEnt = Y_FLOOR + H1;
-    bTho.add(new THREE.RingGeometry(rCol - 0.65, rRoof, 26).rotateX(PI / 2), C.plaster, tc.x, yEnt, tc.z);
-    bTho.cyl(tc.x, yEnt, tc.z, rRoof, 0.42, C.trim, 26);
-    bTho.cyl(tc.x, yEnt + 0.42, tc.z, rRoof + 0.15, 0.18, C.trim, 26);
+    bTho.add(new THREE.RingGeometry(rCol - 0.65, rRoof, 20).rotateX(PI / 2), C.plaster, tc.x, yEnt, tc.z);
+    bTho.cyl(tc.x, yEnt, tc.z, rRoof, 0.42, C.trim, 20);
+    bTho.cyl(tc.x, yEnt + 0.42, tc.z, rRoof + 0.15, 0.18, C.trim, 20);
     const thPts = []; const thH = rRoof / (PHI * PHI);
     for (let i = 0; i <= 6; i++) { const t = i / 6 * PI / 2; thPts.push(new THREE.Vector2(Math.max(0.45, rRoof * Math.cos(t)), thH * Math.sin(t))); }
-    bTho.add(new THREE.LatheGeometry(thPts, 24), C.roof, tc.x, yEnt + 0.6, tc.z);
+    bTho.add(new THREE.LatheGeometry(thPts, 18), C.roof, tc.x, yEnt + 0.6, tc.z);
     bTho.add(new THREE.SphereGeometry(0.24, 8, 6), C.gold, tc.x, yEnt + 0.6 + thH + 0.2, tc.z);
     // 1 nhịp hiên cột nối đầu cung ↔ tholos
     const endA = isGym ? a0 : a1, midConn = (endA + tc.a) / 2;
@@ -446,21 +447,21 @@ export function createSchoolCampus(ctx) {
   // === D. SÂN DANH DỰ + ĐÀI PHUN NƯỚC + CỘT CỜ + 4 VƯỜN PARTERRE + 2 BOSQUET ===
   // 1) Lát nền Sân danh dự (z <= -39, r <= 68, giữa -135°..-45°, chừa lề 2 đường chéo 2,5 m)
   {
-    const P = [], seg = 32;
+    const P = [], seg = 24;
     const minAng = -3 * PI / 4, maxAng = -PI / 4;
     const clipA = (r, u) => Math.min(maxAng - 2.6 / r, Math.max(minAng + 2.6 / r, u));
     for (let i = 0; i < seg; i++) {
       const u0 = minAng + (maxAng - minAng) * i / seg, u1 = minAng + (maxAng - minAng) * (i + 1) / seg;
       const aA = clipA(rCourt, u0), aB = clipA(rCourt, u1);
       if (aB <= aA + 1e-4) continue;
-      const r0A = Math.max(Math.abs(zEdge / Math.sin(aA)), 41.5), r0B = Math.max(Math.abs(zEdge / Math.sin(aB)), 41.5);
+      const r0A = Math.abs(zEdge / Math.sin(aA)), r0B = Math.abs(zEdge / Math.sin(aB));
       if (r0A >= rCourt || r0B >= rCourt) continue;
       pushQuad(P, pt(r0A, Y + 0.06, aA), pt(r0B, Y + 0.06, aB), pt(rCourt, Y + 0.06, aB), pt(rCourt, Y + 0.06, aA));
     }
     addTris(bCrt, P, C.pave);
     // Trục lễ tân giữa (k=0, x = -2,5..2,5) + quảng trường tròn quanh đài phun nước (z = -56,9)
     bCrt.add(new THREE.RingGeometry(0.1, 6.4, 24).rotateX(-PI / 2), C.trim, 0, Y + 0.082, -56.9);
-    const axisLen = 42, axSh = new THREE.Shape();
+    const axisLen = 41.5, axSh = new THREE.Shape();
     axSh.moveTo(-2.5, 0); axSh.lineTo(2.5, 0); axSh.lineTo(2.5, axisLen); axSh.lineTo(-2.5, axisLen); axSh.closePath();
     bCrt.add(new THREE.ExtrudeGeometry(axSh, { depth: 0.08, bevelEnabled: false }).rotateX(-PI / 2), C.trim, 0, Y, -39);
     // Vạch xếp hàng chào cờ (trái/phải trục giữa: |x| = 8..16,4 · z = -53..-41)
@@ -539,22 +540,22 @@ export function createSchoolCampus(ctx) {
   // Đèn quanh Sân danh dự trước vòm
   for (const sx of [-1, 1]) for (const pz of [-46, -54, -62]) lamps.push([sx * 5.2, Y + 0.06, pz, 0, 1]);
 
-  // 6) 2 vườn rừng nhỏ (bosquet) ngoài 2 đại lộ chéo (z <= -41, r <= 79)
-  for (const [degC, idx] of [[-144, 0], [-36, 1]]) {
-    const ca = degC * DEG, bx = 66.5 * Math.cos(ca), bz = 66.5 * Math.sin(ca);
-    bCrt.add(new THREE.CircleGeometry(7.5, 18).rotateX(-PI / 2), C.path, bx, Y + 0.03, bz);
-    bCrt.cyl(bx, Y, bz, 0.95, 0.75, C.stone, 8);
-    kit(idx ? 'prop_statue' : 'qn_stag_statue', bx, Y + 0.75, bz, idx ? 1.85 : 1.45, -PI / 2 - ca + PI);
+  // 6) 2 vườn rừng nhỏ (bosquet) ngoài 2 đại lộ chéo (z <= -39, r <= 81)
+  for (const [degC, idx] of [[-140.5, 0], [-39.5, 1]]) {
+    const ca = degC * DEG, bx = 73.5 * Math.cos(ca), bz = 73.5 * Math.sin(ca);
+    bCrt.add(new THREE.CircleGeometry(4.5, 16).rotateX(-PI / 2), C.path, bx, Y + 0.03, bz);
+    bCrt.cyl(bx, Y, bz, 0.9, 0.75, C.stone, 8);
+    kit('prop_statue', bx, Y + 0.75, bz, 1.75, -PI / 2 - ca + PI);
     for (let k = 0; k < 3; k++) {
-      const ba = ca + (k - 1) * 0.48, rx = bx + Math.cos(ba) * 4.4, rz = bz + Math.sin(ba) * 4.4;
-      if (Math.hypot(rx, rz) <= 78 && rz <= -42) kit('prop_bench', rx, Y + 0.03, rz, 1.3, -ba - PI / 2);
+      const ba = ca + (k - 1) * 0.72, rx = bx + Math.cos(ba) * 3.1, rz = bz + Math.sin(ba) * 3.1;
+      if (Math.hypot(rx, rz) <= 79 && rz <= -41.5) kit('prop_bench', rx, Y + 0.03, rz, 1.25, -ba - PI / 2);
     }
-    for (let k = 0; k < 6; k++) {
-      const ta = degC * DEG + (k - 2.5) * 0.075, tr = 61 + (k % 2) * 12;
+    for (let k = 0; k < 5; k++) {
+      const ta = (degC + (idx ? 1 : -1) * 2.5) * DEG + (k - 2) * 0.055, tr = 65 + (k % 2) * 11;
       const tx = tr * Math.cos(ta), tz = tr * Math.sin(ta);
-      if (Math.hypot(tx, tz) <= 78.5 && tz <= -42) {
-        kit(k % 2 ? 'qn_tree_a' : 'qn_tree_c', tx, Y, tz, 1.7 + (k % 3) * 0.25, k * 1.1);
-        kit('qn_flowers', tx + 1.2, Y, tz + 0.9, 1.0, k);
+      if (Math.hypot(tx, tz) <= 78 && tz <= -42.5) {
+        kit(k % 2 ? 'qn_tree_a' : 'qn_tree_c', tx, Y, tz, 1.6 + (k % 3) * 0.2, k * 1.1);
+        kit('qn_flowers', tx + 0.9, Y, tz - 0.8, 0.95, k);
       }
     }
   }
