@@ -171,7 +171,7 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
   pose(0);
   for (const m of [body, stick]) { m.computeBoundingSphere(); m.receiveShadow = true; scene.add(m); }
   body.castShadow = true; stick.castShadow = false; body.name = 'plaza-rubik'; stick.name = 'plaza-rubik-stickers';
-  body.userData.itemR = stick.userData.itemR = 10;
+  if (/[?&]trailer/.test(location.search)) body.userData.itemR = stick.userData.itemR = 10;   // chỉ khi quay trailer: tượng Rubik không bị perf cắt ẩn ở xa; game thường giữ như cũ
   // xoay ¼ vòng trong φ giây, nghỉ φ² giây → chu kỳ φ³ ≈ 4,24 s (chỉ tính khi tượng đang được vẽ)
   let lastT = -1, lastTh = 0;
   body.onBeforeRender = () => { const t = performance.now() / 1000; if (t === lastT) return; lastT = t;

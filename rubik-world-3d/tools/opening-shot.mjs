@@ -17,6 +17,8 @@ await page.waitForFunction(() => window.__island && __island.school && __island.
 await page.locator('#accBox button[data-a="guest"]').first().click({ timeout: 60000 }).catch(() => {});
 await page.waitForTimeout(400); await page.evaluate(() => document.getElementById('accBox') && document.getElementById('accBox').remove());
 await page.evaluate(() => { Object.defineProperty(__island.sky.state, 'hour', { get: () => 7.5, set() {}, configurable: true }); });
+// chương 1 coi như đã mở: cốt truyện tự bật đoạn Coach Ru ~3 s sau khi trao quyền, che phím W/Esc → kết quả tuỳ tốc độ máy (Anti chạy 0/3)
+await page.evaluate(() => { const S = __island.story; if (S && S.jump && !S.state().started) S.jump(1, 0); });
 const shot = async n => { await page.screenshot({ path: `${OUT}/${n}.png` }); console.log('chụp', n); };
 const res = { phases: {}, ok: true };
 // đoạn dẫn chuyện của cốt truyện (không phải màn mở đầu) → Esc như các tool khác
