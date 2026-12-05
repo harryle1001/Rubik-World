@@ -2,8 +2,8 @@
 // Mọi món dựng bằng code theo mẫu loot-art.js: các mảnh hình cơ bản tô màu đỉnh (màu chỉ lấy từ PAL), gộp theo xương gắn →
 // mỗi nhóm 1 lưới (+1 viền với khối đặc). Không có model CC0 nào khớp xương VRoid nên áo/mũ/kính/giày/ba lô đều tự dựng.
 // Số đo theo φ trên "khung người" K đo từ chính nhân vật (chiều cao, đỉnh tóc, mắt, cổ, ngực, hông, gối, bàn chân).
-//   mountWear(hero, root, ids) → { objs, swings } · gắn các món vào xương (giữ nguyên tư thế lúc gắn)
-//   swingWear(w, speed, t) → vạt áo lượn theo tốc độ chạy (không cấp phát)
+//   mountWear(hero, root, ids) → { objs, swings, spins } · gắn các món vào xương (giữ nguyên tư thế lúc gắn)
+//   swingWear(w, speed, t) → vạt áo lượn & phần quay spin theo tốc độ chạy (không cấp phát)
 //   wearImg(id, px) / warmWearIcons(renderer) → biểu tượng 96 px chụp từ chính model (cửa hàng, cặp)
 //   broomArt(type) → THREE.Group chổi bay dựng bằng code (null: dùng model CC0 có sẵn)
 import * as THREE from 'three';
@@ -52,7 +52,9 @@ const onShell = (o, u, t, out = 0.006) => { const th = o.th || 1.4 * PI, a = PI 
 
 // ---------- khung người mặc định (VRM Đảo Rubik, cao 1,58 m — đo bằng tools/wear-probe.mjs) ----------
 export const K0 = { S: 1, head: V(0, 1.331, 0), top: 1.643, eyeY: 1.43, ex: 0.032, faceZ: 0.1, neckY: 1.26, chestY: 1.15, chestZ: 0.016, hipsY: 0.868, kneeY: 0.48, shX: 0.103, shY: 1.219,
-  footL: V(0.1, 0.089, -0.03), footR: V(-0.1, 0.089, -0.03), handL: V(0.131, 0.858, -0.02), handR: V(-0.131, 0.858, -0.02) };
+  footL: V(0.1, 0.089, -0.03), footR: V(-0.1, 0.089, -0.03), handL: V(0.131, 0.858, -0.02), handR: V(-0.131, 0.858, -0.02), dirL: V(0, -1, 0), dirR: V(0, -1, 0) };
+export const HAT_OFF = new Set(['acc-no-lua', 'acc-tai-meo', 'acc-tram-phuong']);
+export const KEEP_UNIFORM = new Set(['cape-ao-phao']);
 
 // ---------- ÁO CHOÀNG (gắn ngực; sw = vạt lượn theo tốc độ) ----------
 function capeBase(K, o) { const s = K.S; return { yT: K.neckY - 0.01 * s, cz: K.chestZ - 0.02 * s, rT: 0.1 * s, rSh: 0.215 * s, ySh: K.shY - 0.03 * s, sz: 0.96, ...o }; }
@@ -391,8 +393,405 @@ const D2 = {
 };
 Object.assign(CAPE, { 'cape-ao-dai': D2['cape-ao-dai'], 'cape-chim-lac': D2['cape-chim-lac'] });   // nhìn icon từ sau lưng
 Object.assign(PACK, { 'bag-rubik': D2['bag-rubik'], 'bag-phi-hanh': D2['bag-phi-hanh'] });
-export const WEAR_BUILD = { ...CAPE, ...HAT, ...GLASS, ...SHOE, ...PACK, ...SCARF, ...D2 };
-export const GLASS_ID = { round: 'glass-round', square: 'glass-square', 'glass-lan': 'glass-lan', 'glass-sao': 'glass-sao' };   // kính lưu theo 'v' trong hồ sơ nhân vật
+// ================= ĐỢT 3 (docs/giam-doc/thiet-ke-cua-hang-dot-3.md) =================
+const triColor = (g, f) => {
+  const p = g.attributes.position, c = g.attributes.color, a = V(0, 0, 0), b = V(0, 0, 0), d = V(0, 0, 0);
+  for (let i = 0; i < p.count; i += 3) {
+    a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); d.fromBufferAttribute(p, i + 2);
+    const k = f(a.add(b).add(d).divideScalar(3));
+    for (let j = 0; j < 3; j++) c.setXYZ(i + j, k.r, k.g, k.b);
+  }
+  return g;
+};
+const D3 = {
+  // ---------- Ô MỚI acc: PHỤ KIỆN ĐEO (8 món) ----------
+  'acc-kep-buom'(K) {   // Kẹp tóc Bướm: cài thái dương trái, 2 cánh trên lam + 2 cánh dưới vàng + 4 chấm trắng + thân & râu
+    const s = K.S, P = new THREE.Matrix4().makeTranslation(K.head.x + 0.118 * s, K.eyeY + 0.075 * s, K.head.z + 0.04 * s)
+      .multiply(new THREE.Matrix4().makeRotationZ(0.3)).multiply(new THREE.Matrix4().makeRotationY(PI / 2)), out = [];
+    for (const sx of [-1, 1]) {
+      out.push({ b: 'head', kind: 'shell', g: part(new THREE.CircleGeometry(0.03 * s, 9), C('rubikB'), P.clone().multiply(M(sx * 0.026 * s, 0.012 * s, 0, 0, 0, sx * 0.5, 1, 0.75, 1))) },
+        { b: 'head', kind: 'shell', g: part(new THREE.CircleGeometry(0.02 * s, 7), C('rubikY'), P.clone().multiply(M(sx * 0.018 * s, -0.014 * s, 0))) },
+        { b: 'head', kind: 'shell', g: part(new THREE.CircleGeometry(0.006 * s, 6), C('flowerWhite'), P.clone().multiply(M(sx * 0.03 * s, 0.015 * s, 0.0015 * s))) },
+        { b: 'head', kind: 'shell', g: part(new THREE.CircleGeometry(0.006 * s, 6), C('flowerWhite'), P.clone().multiply(M(sx * 0.018 * s, -0.014 * s, 0.0015 * s))) },
+        { b: 'head', g: rod(V(0, 0.023 * s, 0), V(sx * 0.01 * s, 0.041 * s, 0.004 * s), 0.0015 * s, C('ink'), 4).applyMatrix4(P) });
+    }
+    out.push({ b: 'head', g: part(new THREE.CylinderGeometry(0.005 * s, 0.004 * s, 0.05 * s, 5), C('ink'), P) });
+    return out;
+  },
+  'acc-no-lua'(K) {   // Nơ lụa Vạn Phúc: sau gáy, 2 quai có dải lụa nhạt, nút giữa, 2 đuôi khoét chữ V
+    const s = K.S, cx = K.head.x, cy = K.top - 0.07 * s, cz = K.head.z - 0.125 * s;
+    const cBase = C('rubikR'), cBand = mix('rubikR', 'flowerWhite', 0.236), out = [];
+    for (const sx of [-1, 1]) {
+      out.push({ b: 'head', g: recolor(part(new THREE.TorusGeometry(0.04 * s, 0.014 * s, 4, 10), cBase, M(cx + sx * 0.044 * s, cy, cz, 0, 0, 0, 1, 1, 0.4)), v => (Math.abs(v.y - cy) < 0.004 * s ? cBand : cBase)) });
+      const tail = warp(new THREE.BoxGeometry(0.024 * s, 0.089 * s, 0.004 * s, 2, 1, 1), v => { if (v.y < 0 && Math.abs(v.x) < 0.001 * s) v.y += 0.013 * s; });
+      const tm = new THREE.Matrix4().makeTranslation(cx, cy, cz - 0.002 * s).multiply(new THREE.Matrix4().makeRotationZ(sx * 0.2)).multiply(M(0, -0.0445 * s, 0));
+      out.push({ b: 'head', g: part(tail, cBase, tm) });
+    }
+    out.push({ b: 'head', g: part(new THREE.SphereGeometry(0.016 * s, 8, 6), sh('rubikR', 0.618), M(cx, cy, cz)) });
+    return out;
+  },
+  'acc-hoa-sen'(K) {   // Hoa sen cài tóc: cài thái dương phải, 8 cánh ngoài + 5 cánh trong chuyển trắng→hồng, gương sen, lá
+    const s = K.S, P = new THREE.Matrix4().makeTranslation(K.head.x - 0.118 * s, K.eyeY + 0.07 * s, K.head.z + 0.03 * s)
+      .multiply(new THREE.Matrix4().makeRotationZ(-0.382)).multiply(new THREE.Matrix4().makeRotationY(-PI / 2));
+    const c0 = C('flowerWhite'), c1 = C('flowerPink'), tc = new THREE.Color(), out = [];
+    for (const [n, len, tilt, r0, off] of [[8, 0.044 * s, 0.5, 0.01 * s, 0], [5, 0.034 * s, 0.2, 0.006 * s, PI / 8]]) {
+      for (let i = 0; i < n; i++) {
+        const g = recolor(part(new THREE.ConeGeometry(0.014 * s, len, 4), c0, M(0, len / 2, 0, 0, 0, 0, 1, 1, 0.38)), v => tc.copy(c0).lerp(c1, Math.min(1, Math.max(0, v.y / len))));
+        const pm = new THREE.Matrix4().makeRotationZ(off + i * 2 * PI / n).multiply(M(0, r0, 0.002 * s, PI / 2 - tilt, 0, 0));
+        out.push({ b: 'head', kind: 'shell', g: g.applyMatrix4(P.clone().multiply(pm)) });
+      }
+    }
+    out.push({ b: 'head', g: part(new THREE.CylinderGeometry(0.01 * s, 0.012 * s, 0.008 * s, 8), C('rubikY'), P.clone().multiply(M(0, 0, 0.005 * s, PI / 2))) },
+      { b: 'head', kind: 'shell', g: part(warp(new THREE.CircleGeometry(0.03 * s, 10), v => { v.z += 0.004 * s * Math.sin(5 * Math.atan2(v.y, v.x)) * (Math.hypot(v.x, v.y) / (0.03 * s)); }), C('leaf'), P.clone().multiply(M(0, 0, -0.002 * s))) });
+    return out;
+  },
+  'acc-tai-meo'(K) {   // Băng đô Tai Mèo: băng sắt qua đỉnh đầu, 2 tai mèo mướp + lòng tai hồng
+    const s = K.S, hx = K.head.x, hy = K.top - 0.155 * s, hz = K.head.z + 0.015 * s, R = 0.15 * s, fur = mix('wood', 'sand', 0.382);
+    const out = [{ b: 'head', g: part(new THREE.TorusGeometry(R, 0.006 * s, 4, 21, PI), C('iron'), M(hx, hy, hz)) }];
+    for (const sx of [-1, 1]) {
+      const a = sx * 0.55, nx = Math.sin(a), ny = Math.cos(a);
+      out.push({ b: 'head', g: part(new THREE.ConeGeometry(0.036 * s, 0.055 * s, 3), fur, M(hx + nx * (R + 0.025 * s), hy + ny * (R + 0.025 * s), hz, 0, PI, a, 1, 1, 0.4)) },
+        { b: 'head', g: part(new THREE.ConeGeometry(0.022 * s, 0.034 * s, 3), C('flowerPink'), M(hx + nx * (R + 0.018 * s), hy + ny * (R + 0.018 * s), hz + 0.004 * s, 0, PI, a, 1, 1, 0.4)) });
+    }
+    return out;
+  },
+  'acc-hoa-tai'(K) {   // Hoa tai Giọt Nước: móc đồng + hạt nối + giọt nước trong suốt có lõi trắng (2 bên)
+    const s = K.S, out = [];
+    for (const sx of [-1, 1]) {
+      const x = K.head.x + sx * 0.122 * s, z = K.head.z + 0.005 * s;
+      const drop = warp(new THREE.SphereGeometry(0.014 * s, 8, 6), v => { if (v.y > 0) { const f = Math.max(0.08, 1 - v.y / (0.014 * s)); v.x *= f; v.z *= f; } });
+      out.push({ b: 'head', g: rod(V(x, K.eyeY - 0.042 * s, z), V(x, K.eyeY - 0.06 * s, z), 0.0015 * s, C('brass'), 4) },
+        { b: 'head', g: part(new THREE.IcosahedronGeometry(0.006 * s, 0), C('brass'), M(x, K.eyeY - 0.059 * s, z)) },
+        { b: 'head', kind: 'glass', g: part(drop, C('glass'), M(x, K.eyeY - 0.075 * s, z)) },
+        { b: 'head', g: part(new THREE.IcosahedronGeometry(0.005 * s, 0), C('flowerWhite'), M(x, K.eyeY - 0.077 * s, z)) });
+    }
+    return out;
+  },
+  'acc-vong-cuom'(K) {   // Vòng tay Cầu Vồng: 21 hạt 7 màu cầu vồng lặp 3 lần + 1 nút buộc đồng trên cổ tay trái
+    const s = K.S, R = 0.036 * s, y = 0.089 * s, cols = [C('rubikR'), C('rubikO'), C('rubikY'), C('rubikG'), C('rubikB'), NIGHT(), PURPLE()], out = [];
+    for (let i = 0; i < 21; i++) {
+      const a = 2 * PI * i / 22;
+      out.push({ g: part(new THREE.IcosahedronGeometry(0.0075 * s, 0), cols[i % 7], M(R * Math.cos(a), y, R * Math.sin(a))) });
+    }
+    const ak = 2 * PI * 21 / 22;
+    out.push({ g: part(new THREE.IcosahedronGeometry(0.01 * s, 0), C('brass'), M(R * Math.cos(ak), y, R * Math.sin(ak))) });
+    return inH(K, 'L', out);
+  },
+  'acc-dong-ho'(K) {   // Đồng hồ đeo tay: dây da cổ tay trái, vỏ đồng mặt trắng hướng +x, kim cố định 10 giờ 10 phút
+    const s = K.S, y = 0.089 * s, F = M(0.044 * s, y, 0, 0, PI / 2, 0), out = [
+      { kind: 'shell', g: part(new THREE.CylinderGeometry(0.037 * s, 0.037 * s, 0.016 * s, 16, 1, true), C('woodD'), M(0, y, 0)) },
+      { g: part(new THREE.CylinderGeometry(0.021 * s, 0.021 * s, 0.008 * s, 16), C('brass'), M(0.039 * s, y, 0, 0, 0, -PI / 2)) },
+      { g: part(new THREE.CircleGeometry(0.018 * s, 16), C('flowerWhite'), F) },
+      { g: part(new THREE.CylinderGeometry(0.003 * s, 0.003 * s, 0.005 * s, 6), C('brass'), M(0.039 * s, y, -0.023 * s, PI / 2, 0, 0)) },
+    ];
+    for (let i = 0; i < 4; i++) {
+      const a = i * PI / 2;
+      out.push({ g: part(new THREE.BoxGeometry(0.002 * s, 0.005 * s, 0.001 * s), C('ink'), F.clone().multiply(M(0.014 * s * Math.sin(a), 0.014 * s * Math.cos(a), 0.0008 * s, 0, 0, -a))) });
+    }
+    for (const [w, len, rz, off] of [[0.0025 * s, 0.012 * s, 0.96, 0.0045 * s], [0.002 * s, 0.016 * s, -PI / 3, 0.006 * s]]) {
+      out.push({ g: part(new THREE.BoxGeometry(w, len, 0.001 * s), C('ink'), F.clone().multiply(new THREE.Matrix4().makeRotationZ(rz)).multiply(M(0, off, 0.0012 * s))) });
+    }
+    return inH(K, 'L', out);
+  },
+  'acc-tram-phuong'(K) {   // 💎 Trâm cài Phượng Hoàng: trâm đồng cắm chéo sau đầu, chim phượng phát sáng chuyển 3 màu, 3 chuỗi ngọc
+    const s = K.S, P0 = V(K.head.x + 0.055 * s, K.top - 0.05 * s, K.head.z - 0.13 * s), P1 = V(K.head.x - 0.07 * s, K.top - 0.12 * s, K.head.z - 0.11 * s);
+    const c0 = C('brass'), c1 = C('rubikR'), c2 = C('flowerYellow'), tc = new THREE.Color();
+    const grad = g => recolor(g, v => { const t = Math.min(1, v.distanceTo(P0) / (0.089 * s)); return t < 0.5 ? tc.copy(c0).lerp(c1, t * 2) : tc.copy(c1).lerp(c2, (t - 0.5) * 2); });
+    const out = [{ b: 'head', g: rod(P0, P1, 0.004 * s, c0, 5) },
+      { b: 'head', kind: 'glow', g: grad(part(new THREE.SphereGeometry(0.016 * s, 8, 6), c0, M(P0.x, P0.y, P0.z, 0, 0, 0, 1, 0.8, 1.6))) },
+      { b: 'head', kind: 'glow', g: grad(part(new THREE.ConeGeometry(0.008 * s, 0.021 * s, 5), c0, M(P0.x, P0.y + 0.018 * s, P0.z - 0.012 * s, -0.35))) }];
+    for (const sx of [-1, 1]) out.push({ b: 'head', kind: 'glow', g: grad(part(new THREE.ConeGeometry(0.012 * s, 0.034 * s, 3), c0, M(P0.x + sx * 0.02 * s, P0.y + 0.008 * s, P0.z - 0.005 * s, -0.2, 0, -sx * 1.15, 1, 1, 0.35))) });
+    for (let i = 0; i < 5; i++) {
+      const len = (0.055 + 0.0085 * i) * s, fm = new THREE.Matrix4().makeTranslation(P0.x, P0.y - 0.003 * s, P0.z - 0.006 * s)
+        .multiply(new THREE.Matrix4().makeRotationY((i - 2) * 0.14)).multiply(new THREE.Matrix4().makeRotationX(-PI / 2 - 0.2 * i)).multiply(M(0, len / 2, 0, 0, 0, 0, 1, 1, 0.3));
+      out.push({ b: 'head', kind: 'glow', g: grad(part(new THREE.ConeGeometry(0.006 * s, len, 3), c0, fm)) });
+    }
+    [[0.25, 0.034 * s], [0.5, 0.055 * s], [0.75, 0.034 * s]].forEach(([t, len]) => {
+      const a = P0.clone().lerp(P1, t), b = V(a.x, a.y - len, a.z);
+      out.push({ b: 'head', g: rod(a, b, 0.001 * s, c0, 4) }, { b: 'head', g: part(new THREE.IcosahedronGeometry(0.007 * s, 0), C('flowerWhite'), M(b.x, b.y, b.z)) });
+    });
+    return out;
+  },
+
+  // ---------- Ô MỚI hand: ĐỒ CẦM TAY PHẢI (8 món) ----------
+  'hand-o-giay'(K) {   // Ô giấy dầu: cán nghiêng che trên đầu, tán đỏ có vòng vàng ở 0.618·R
+    const s = K.S, R = 0.34 * s, H = 0.144 * s, B0 = V(0, 0.05 * s, 0), T = V(0.089 * s, 0.95 * s, 0.144 * s);
+    const ax = T.clone().sub(B0).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), ax);
+    const cone = warp(new THREE.ConeGeometry(R, H, 21, 5, true), v => {
+      const r = Math.hypot(v.x, v.z), t = r / R;
+      let nt = t; if (t > 0.55 && t < 0.65) nt = 0.587; else if (t > 0.75 && t < 0.85) nt = 0.649;
+      if (nt !== t && r > 1e-6) { v.x *= nt / t; v.z *= nt / t; v.y = H / 2 - nt * H; }
+    });
+    const cRed = C('rubikR'), cYel = C('flowerYellow');
+    const canopy = triColor(part(cone, cRed), v => { const r = Math.hypot(v.x, v.z); return r >= 0.199 * s && r <= 0.222 * s ? cYel : cRed; })
+      .applyMatrix4(new THREE.Matrix4().compose(T.clone().addScaledVector(ax, -H / 2), q, V(1, 1, 1)));
+    const qRim = q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(PI / 2, 0, 0)));
+    return inH(K, 'R', [
+      { g: part(new THREE.CylinderGeometry(0.014 * s, 0.014 * s, 0.1 * s, 6), C('woodD'), M(0, 0, 0)) },
+      { g: rod(B0, T, 0.007 * s, C('wood'), 6) },
+      { kind: 'shell', g: canopy },
+      { g: part(new THREE.TorusGeometry(R, 0.005 * s, 3, 21), C('woodD'), new THREE.Matrix4().compose(T.clone().addScaledVector(ax, -H), qRim, V(1, 1, 1))) },
+      { g: part(new THREE.SphereGeometry(0.016 * s, 6, 4), C('woodD'), M(T.x, T.y, T.z)) },
+    ]);
+  },
+  'hand-quat-nan'(K) {   // Quạt nan: góc vàng 137.5°, viền ngoài đỏ, 13 ô giấy trắng đậm nhạt + 13 nan tre
+    const s = K.S, P = M(0, 0.03 * s, 0.02 * s, 0, -0.4, 0), t0 = PI / 2 - 1.2, cRed = C('rubikR'), cW0 = C('flowerWhite'), cW1 = sh('flowerWhite', 0.95);
+    const fan = warp(new THREE.RingGeometry(0.07 * s, 0.21 * s, 13, 2, t0, 2.4), v => {
+      const r = Math.hypot(v.x, v.y); if (r > 0.1 * s && r < 0.18 * s) { const k = 0.189 * s / r; v.x *= k; v.y *= k; }
+    });
+    const paper = triColor(part(fan, cW0), v => {
+      if (Math.hypot(v.x, v.y) >= 0.189 * s) return cRed;
+      const idx = Math.floor((Math.atan2(v.y, v.x) - t0) / (2.4 / 13));
+      return idx % 2 ? cW1 : cW0;
+    }).applyMatrix4(P);
+    const out = [{ kind: 'shell', g: paper }, { g: part(new THREE.CylinderGeometry(0.008 * s, 0.008 * s, 0.012 * s, 6), C('brass'), P.clone().multiply(M(0, 0, 0, PI / 2))) }];
+    for (let i = 0; i < 13; i++) {
+      const a = t0 + i * 2.4 / 12;
+      out.push({ g: rod(V(0, 0, 0), V(0.21 * s * Math.cos(a), 0.21 * s * Math.sin(a), 0), 0.003 * s, C('wood'), 4).applyMatrix4(P) });
+    }
+    return inH(K, 'R', out);
+  },
+  'hand-den-ong-sao'(K) {   // Đèn ông sao: cán tre 3 đốt, sao đỏ phát sáng + khung vàng 10 thanh + 6 tua + lõi đèn
+    const s = K.S, B0 = V(0, -0.03 * s, 0), T = V(-0.03 * s, 0.55 * s, 0.21 * s), S0 = V(T.x, T.y + 0.12 * s, T.z);
+    const cane = mix('meadow', 'sand', 0.5), P = M(S0.x, S0.y, S0.z, 0, -PI / 4, 0), r = 0.12 * s, d = 0.034 * s;
+    const ax = T.clone().sub(B0).normalize(), qNode = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), ax).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(PI / 2, 0, 0)));
+    const out = [
+      { g: rod(B0, T, 0.006 * s, cane, 6) },
+      { g: rod(T, V(S0.x, S0.y - 0.055 * s, S0.z), 0.006 * s, cane, 6) },
+      { kind: 'glow', g: star(r, d, C('rubikR'), P) },
+      { kind: 'glow', g: part(new THREE.IcosahedronGeometry(0.021 * s, 0), C('lampGlow'), M(S0.x, S0.y, S0.z)) },
+    ];
+    for (const t of [0.25, 0.5, 0.75]) out.push({ g: part(new THREE.TorusGeometry(0.007 * s, 0.002 * s, 3, 8), C('grassD'), new THREE.Matrix4().compose(B0.clone().lerp(T, t), qNode, V(1, 1, 1))) });
+    const pt = i => { const a = PI / 2 + i * PI / 5, q = i % 2 ? r / PHI / PHI * 1.3 : r; return V(Math.cos(a) * q, Math.sin(a) * q, d / 2); };
+    for (let i = 0; i < 10; i++) out.push({ g: rod(pt(i), pt(i + 1), 0.003 * s, C('flowerYellow'), 4).applyMatrix4(P) });
+    for (const idx of [4, 6]) {
+      const tip = pt(idx).setZ(0).applyMatrix4(P);
+      for (const k of [-1, 0, 1]) out.push({ g: part(new THREE.ConeGeometry(0.006 * s, 0.08 * s, 3), C('flowerYellow'), M(tip.x + k * 0.008 * s, tip.y - 0.04 * s, tip.z, PI, 0, k * 0.12)) });
+    }
+    return inH(K, 'R', out);
+  },
+  'hand-chong-chong'(K) {   // Chong chóng giấy: que xanh chếch ra trước & ngoài khỏi tay áo, 4 cánh tam giác 4 màu Rubik quay quanh trục +z tại T
+    const s = K.S, T = V(-0.04 * s, 0.31 * s, 0.16 * s), spin = { c: T, ax: V(0, 0, 1), w: 0.618, run: 1.618 };
+    const cols = ['rubikR', 'rubikY', 'rubikB', 'rubikG'], out = [
+      { g: rod(V(0, -0.03 * s, 0), T, 0.005 * s, C('shutter'), 5) },
+      { spin, g: part(new THREE.SphereGeometry(0.01 * s, 6, 4), C('brass'), M(T.x, T.y, T.z + 0.01 * s)) },
+    ];
+    for (let i = 0; i < 4; i++) {
+      const bm = new THREE.Matrix4().makeTranslation(T.x, T.y, T.z + 0.008 * s).multiply(new THREE.Matrix4().makeRotationZ(i * PI / 2))
+        .multiply(new THREE.Matrix4().makeRotationX(0.4)).multiply(new THREE.Matrix4().makeTranslation(0.07 * s, 0, 0)).multiply(new THREE.Matrix4().makeRotationZ(PI));
+      out.push({ kind: 'shell', spin, g: part(new THREE.CircleGeometry(0.07 * s, 3), C(cols[i]), bm) });
+    }
+    return inH(K, 'R', out);
+  },
+  'hand-dieu-giay'(K) {   // Diều giấy: ống cuộn ở tay phải + diều thoi vàng/đỏ & dây & đuôi 5 nơ gắn ngực (sw: 1)
+    const s = K.S, D = V(-0.21 * s, K.top + 0.26 * s, K.chestZ - 0.55 * s), spool = V(0, 0, 0).applyMatrix4(H(K, 'R'));
+    const KM = new THREE.Matrix4().makeTranslation(D.x, D.y, D.z).multiply(new THREE.Matrix4().makeRotationX(-0.382)).multiply(new THREE.Matrix4().makeRotationY(PI));
+    const out = [
+      ...inH(K, 'R', [{ g: part(new THREE.CylinderGeometry(0.021 * s, 0.021 * s, 0.055 * s, 8), C('woodD'), M(0, 0, 0, PI / 2)) }]),
+      { b: 'chest', sw: 1, kind: 'shell', g: part(new THREE.CircleGeometry(0.144 * s, 4), C('rubikY'), KM.clone().multiply(M(0, 0, 0, 0, 0, 0, 0.618, 1, 1))) },
+      { b: 'chest', sw: 1, g: rod(V(0, -0.144 * s, 0), V(0, 0.144 * s, 0), 0.003 * s, C('woodD'), 4).applyMatrix4(KM) },
+      { b: 'chest', sw: 1, g: rod(V(-0.144 * 0.618 * s, 0, 0), V(0.144 * 0.618 * s, 0, 0), 0.003 * s, C('woodD'), 4).applyMatrix4(KM) },
+      { b: 'chest', sw: 1, g: rod(spool, D, 0.0015 * s, C('flowerWhite'), 4) },
+    ];
+    for (const dz of [-0.0015 * s, 0.0015 * s]) out.push({ b: 'chest', sw: 1, kind: 'shell', g: part(new THREE.CircleGeometry(0.055 * s, 4), C('rubikR'), KM.clone().multiply(M(0, 0, dz, 0, 0, 0, 0.618, 1, 1))) });
+    const bot = V(0, -0.144 * s, 0).applyMatrix4(KM), tailAt = t => V(bot.x + 0.055 * s * Math.sin(PI * t), bot.y - 0.34 * s * t, bot.z);
+    for (let i = 0; i < 6; i++) out.push({ b: 'chest', sw: 1, g: rod(tailAt(i / 6), tailAt((i + 1) / 6), 0.0015 * s, C('flowerWhite'), 4) });
+    for (let i = 0; i < 5; i++) {
+      const p = tailAt((i + 1) / 5.5), col = C(i % 2 ? 'rubikB' : 'rubikR');
+      for (const sx of [-1, 1]) out.push({ b: 'chest', sw: 1, g: part(new THREE.ConeGeometry(0.01 * s, 0.021 * s, 3), col, M(p.x + sx * 0.01 * s, p.y, p.z, 0, 0, sx * PI / 2, 1, 1, 0.3)) });
+    }
+    return out;
+  },
+  'hand-can-cau'(K) {   // Cần câu tre: cần thon 3 đốt + máy câu + dây thẳng + phao đỏ trắng + chì tròn (không lưỡi câu)
+    const s = K.S, A = V(0, -0.1 * s, -0.03 * s), T = V(-0.04 * s, 0.57 * s, 0.68 * s), d = T.clone().sub(A), L = d.length();
+    const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.clone().normalize()), cane = mix('meadow', 'sand', 0.5);
+    const qNode = q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(PI / 2, 0, 0)));
+    const B = V(T.x, T.y - 0.55 * s, T.z), Pmid = V(T.x, T.y - 0.275 * s, T.z), cTop = C('rubikR'), cBot = C('flowerWhite');
+    const out = [
+      { g: part(new THREE.CylinderGeometry(0.004 * s, 0.011 * s, L, 6), cane, new THREE.Matrix4().compose(A.clone().add(T).multiplyScalar(0.5), q, V(1, 1, 1))) },
+      { g: part(new THREE.CylinderGeometry(0.018 * s, 0.018 * s, 0.013 * s, 8), C('iron'), M(-0.01 * s, 0.06 * s, 0.14 * s, 0, 0, PI / 2)) },
+      { g: rod(T, B, 0.0015 * s, cBot, 4) },
+      { g: triColor(part(new THREE.SphereGeometry(0.016 * s, 8, 6), cBot, M(Pmid.x, Pmid.y, Pmid.z)), v => (v.y > Pmid.y ? cTop : cBot)) },
+      { g: part(new THREE.IcosahedronGeometry(0.008 * s, 0), C('ironL'), M(B.x, B.y, B.z)) },
+    ];
+    for (const t of [0.25, 0.5, 0.75]) out.push({ g: part(new THREE.TorusGeometry((0.0125 - 0.007 * t) * s, 0.002 * s, 3, 8), C('grassD'), new THREE.Matrix4().compose(A.clone().lerp(T, t), qNode, V(1, 1, 1))) });
+    return inH(K, 'R', out);
+  },
+  'hand-kinh-lup'(K) {   // Kính lúp: cán gỗ, cổ đồng, vòng đồng xoay Y -0.6 rad (chếch ra trước/ngoài khỏi tay áo), 2 mắt kính quay lưng vào nhau
+    const s = K.S, F = M(-0.025 * s, 0.125 * s, 0.055 * s, 0, -0.6, 0);
+    const qNeck = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(-0.025, 0.02, 0.055).normalize());
+    return inH(K, 'R', [
+      { g: part(new THREE.CylinderGeometry(0.011 * s, 0.013 * s, 0.1 * s, 8), C('wood'), M(0, 0, 0)) },
+      { g: part(new THREE.CylinderGeometry(0.008 * s, 0.008 * s, 0.021 * s, 6), C('brass'), new THREE.Matrix4().compose(V(-0.012 * s, 0.06 * s, 0.027 * s), qNeck, V(1, 1, 1))) },
+      { g: part(new THREE.TorusGeometry(0.055 * s, 0.009 * s, 5, 21), C('brass'), F) },
+      { kind: 'glass', g: part(new THREE.CircleGeometry(0.055 * s, 21), C('glass'), F.clone().multiply(M(0, 0, 0.001 * s))) },
+      { kind: 'glass', g: part(new THREE.CircleGeometry(0.055 * s, 21), C('glass'), F.clone().multiply(M(0, 0, -0.001 * s, 0, PI, 0))) },
+    ]);
+  },
+  'hand-den-keo-quan'(K) {   // 💎 Đèn kéo quân: lồng lục giác vàng mờ, khung & 6 tua đỏ, trống 5 cá chép & tán 8 cánh tự quay
+    const s = K.S, T = V(-0.02 * s, 0.38 * s, 0.18 * s), C0 = V(T.x, T.y - 0.034 * s - 0.072 * s, T.z);
+    const spin = { c: C0, ax: V(0, 1, 0), w: 0.618, run: 0 }, out = [
+      { g: rod(V(0, -0.03 * s, 0), T, 0.006 * s, C('woodD'), 5) },
+      { g: rod(T, V(T.x, T.y - 0.034 * s, T.z), 0.004 * s, C('woodD'), 5) },
+      { kind: 'glass', g: part(new THREE.CylinderGeometry(0.089 * s, 0.089 * s, 0.144 * s, 6, 1, true), mix('lampGlow', 'flowerYellow', 0.382), M(C0.x, C0.y, C0.z)) },
+      { kind: 'glow', spin, g: part(new THREE.CylinderGeometry(0.055 * s, 0.055 * s, 0.1 * s, 8, 1, true), C('lampGlow'), M(C0.x, C0.y, C0.z)) },
+    ];
+    const rimM = y => new THREE.Matrix4().makeTranslation(C0.x, y, C0.z).multiply(new THREE.Matrix4().makeRotationY(PI / 6)).multiply(new THREE.Matrix4().makeRotationX(PI / 2));
+    out.push({ g: part(new THREE.TorusGeometry(0.089 * s, 0.006 * s, 3, 6), C('rubikR'), rimM(C0.y + 0.072 * s)) },
+      { g: part(new THREE.TorusGeometry(0.089 * s, 0.006 * s, 3, 6), C('rubikR'), rimM(C0.y - 0.072 * s)) });
+    for (let i = 0; i < 6; i++) {
+      const a = i * PI / 3, cx = C0.x + 0.089 * s * Math.sin(a), cz = C0.z + 0.089 * s * Math.cos(a);
+      out.push({ g: rod(V(cx, C0.y + 0.072 * s, cz), V(cx, C0.y - 0.072 * s, cz), 0.003 * s, C('rubikR'), 4) },
+        { g: part(new THREE.ConeGeometry(0.006 * s, 0.055 * s, 3), C('rubikR'), M(cx, C0.y - 0.072 * s - 0.0275 * s, cz, PI)) });
+    }
+    for (let i = 0; i < 5; i++) {
+      const a = i * 2 * PI / 5, y = C0.y + ((i % 2) * 2 - 1) * 0.015 * s;
+      const cm = new THREE.Matrix4().makeTranslation(C0.x + 0.057 * s * Math.sin(a), y, C0.z + 0.057 * s * Math.cos(a)).multiply(new THREE.Matrix4().makeRotationY(a));
+      out.push({ spin, g: part(new THREE.ConeGeometry(0.012 * s, 0.034 * s, 4), C('ink'), cm.clone().multiply(M(0.005 * s, 0, 0, 0, 0, -PI / 2, 1, 1, 0.5))) },
+        { spin, g: part(new THREE.ConeGeometry(0.008 * s, 0.013 * s, 3), C('ink'), cm.clone().multiply(M(-0.016 * s, 0, 0, 0, 0, -PI / 2, 1, 1, 0.35))) });
+    }
+    for (let i = 0; i < 8; i++) {
+      const vm = new THREE.Matrix4().makeTranslation(C0.x, C0.y + 0.052 * s, C0.z).multiply(new THREE.Matrix4().makeRotationY(i * PI / 4))
+        .multiply(new THREE.Matrix4().makeRotationX(-PI / 2 + 0.4)).multiply(new THREE.Matrix4().makeTranslation(0.03 * s, 0, 0)).multiply(new THREE.Matrix4().makeRotationZ(PI));
+      out.push({ kind: 'shell', spin, g: part(new THREE.CircleGeometry(0.03 * s, 3), C('flowerYellow'), vm) });
+    }
+    return inH(K, 'R', out);
+  },
+
+  // ---------- 8 ĐỒ MẶC MỚI CHO CÁC Ô CŨ (mục 3) ----------
+  'hat-noi'(K) {   // Mũ nồi Hoạ Sĩ: bánh dẹt lệch & chúc xuống bên phải, chỏm ôm đỉnh đầu (không hổng), đai lam đậm, núm, 3 giọt sơn đỏ/vàng/lam
+    const s = K.S, x = K.head.x, z = K.head.z, R = 0.16 * s, ky = 0.382, th = 0.32 * PI, yRim = R * Math.cos(th) * ky, out = [];
+    // tâm bánh nâng 0,015s so với thiết kế (K.top − 0,035s) để chỏm bên dưới không lòi qua mặt bánh; +x là bên TRÁI nhân vật → quay Z +0,236 rad thì mép PHẢI (−x) chúc xuống
+    const D = new THREE.Matrix4().makeTranslation(x - 0.02 * s, K.top - 0.02 * s, z - 0.01 * s).multiply(new THREE.Matrix4().makeRotationZ(0.236));
+    const cy = K.top - 0.11 * s, rc = 0.142 * s, tc = 0.36 * PI;   // chỏm: vòm ôm đầu như mũ len, chỉ tới đai
+    out.push({ b: 'head', g: part(new THREE.SphereGeometry(R, 16, 5, 0, 2 * PI, 0, th), NIGHT(), D.clone().multiply(M(0, 0, 0, 0, 0, 0, 1, ky, 1))) },
+      { b: 'head', g: part(new THREE.CircleGeometry(R * Math.sin(th), 16), NIGHT(), D.clone().multiply(M(0, yRim, 0, PI / 2))) },   // đáy bánh
+      { b: 'head', g: part(new THREE.SphereGeometry(rc, 16, 4, 0, 2 * PI, 0, tc), NIGHT(), M(x, cy, z, 0, 0, 0, 1, 1, 1.05)) },
+      { b: 'head', g: part(new THREE.TorusGeometry(0.128 * s, 0.008 * s, 3, 16), sh('rubikB', 0.382), M(x, cy + rc * Math.cos(tc), z, PI / 2, 0, 0, 1, 1.05, 1)) },
+      { b: 'head', g: part(new THREE.CylinderGeometry(0.006 * s, 0.008 * s, 0.021 * s, 5), NIGHT(), D.clone().multiply(M(0, R * ky + 0.008 * s, 0))) });
+    ['rubikR', 'rubikY', 'rubikB'].forEach((k, i) => {   // 3 giọt sơn trên 3 đỉnh tam giác, nằm áp mặt bánh (pháp tuyến của mặt cầu dẹt)
+      const a = 0.3 + i * 2 * PI / 3, px = 0.075 * s * Math.sin(a), pz = 0.075 * s * Math.cos(a), py = ky * Math.sqrt(R * R - px * px - pz * pz);
+      const n = V(px, py / (ky * ky), pz).normalize(), p = V(px, py, pz).addScaledVector(n, 0.001 * s);
+      const g = warp(new THREE.CircleGeometry(0.013 * s, 8), v => { if (Math.hypot(v.x, v.y) > 1e-6) { const q = 1 + 0.25 * Math.sin(3 * Math.atan2(v.y, v.x) + i * 2); v.x *= q; v.y *= q; } });
+      out.push({ b: 'head', kind: 'shell', g: part(g, C(k), D.clone().multiply(new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), n), V(1, 1, 1)))) });
+    });
+    return out;
+  },
+  'hat-bao-hiem'(K) {   // Mũ bảo hiểm xe đạp: vỏ trứng vàng, 4 sống gió đen ôm sát vỏ chạy trán → gáy, lưỡi trai, đèn hậu đỏ sáng, quai cài dưới cằm
+    const s = K.S, x = K.head.x, cy = K.top - 0.125 * s, cz = K.head.z - 0.01 * s, R = 0.165 * s, th = 0.47 * PI, ys = 0.89, zs = 1.14, out = [];
+    const SC = new THREE.Matrix4().makeTranslation(x, cy, cz).multiply(new THREE.Matrix4().makeScale(1, ys, zs));   // cùng tâm & cùng scale cho vỏ và sống
+    out.push({ b: 'head', g: part(new THREE.SphereGeometry(R, 16, 7, 0, 2 * PI, 0, th), C('rubikY'), SC) });
+    for (const dx of [-0.089 * s, -0.034 * s, 0.034 * s, 0.089 * s]) {   // lát cắt mặt cầu tại x = dx có bán kính √(r² − dx²) → sống nằm sát vỏ; cung 0,75π đối xứng qua đỉnh
+      const rAtX = Math.sqrt(Math.max((0.1 * s) ** 2, (0.167 * s) ** 2 - dx * dx));
+      out.push({ b: 'head', g: part(new THREE.TorusGeometry(rAtX, 0.008 * s, 3, 13, 0.75 * PI), C('ink'), SC.clone().multiply(M(dx, 0, 0, 0, PI / 2, 0.125 * PI))) });
+    }
+    const yR = cy + R * Math.cos(th) * ys, zF = cz + R * Math.sin(th) * zs;   // độ cao vành vỏ, mép trước vỏ
+    out.push({ b: 'head', g: part(new THREE.CylinderGeometry(0.17 * s, 0.17 * s, 0.008 * s, 12, 1, false, -0.5, 1.0), sh('rubikY', 0.618), M(x, yR + 0.002 * s, zF - 0.004 * s, 0.15, 0, 0).multiply(M(0, 0, -0.125 * s))) },   // lưỡi trai: bản lề ở mép trước, chúc 0,15 rad, nhô ~0,04s
+      { b: 'head', kind: 'glow', g: part(new THREE.BoxGeometry(0.03 * s, 0.013 * s, 0.008 * s), C('rubikR'), M(x, cy + R * Math.cos(0.4 * PI) * ys, cz - R * Math.sin(0.4 * PI) * zs - 0.004 * s, 0.39, 0, 0)) });
+    const B = V(x, K.eyeY - 0.12 * s, K.faceZ - 0.02 * s);   // khoá cài dưới cằm
+    for (const sx of [-1, 1]) {   // quai: mép vỏ ngay trước tai → xuống cạnh hàm (không cắt qua má) → khoá
+      const A = V(x + sx * 0.157 * s, yR - 0.004 * s, cz + 0.04 * s), J = V(x + sx * 0.105 * s, K.eyeY - 0.075 * s, K.head.z + 0.025 * s);
+      out.push({ b: 'head', g: rod(A, J, 0.003 * s, C('ink'), 4) }, { b: 'head', g: rod(J, B, 0.003 * s, C('ink'), 4) });
+    }
+    out.push({ b: 'head', g: part(new THREE.BoxGeometry(0.013 * s, 0.008 * s, 0.006 * s), C('ink'), M(B.x, B.y, B.z)) });
+    return out;
+  },
+  'cape-ao-phao'(K) {   // Áo phao cứu sinh (keepUniform: mặc ngoài đồng phục): thân cam 3 tầng múi phồng, 2 dải phản quang, gối cổ, quai vai, khoá + đai, còi
+    const s = K.S, cz = K.chestZ, yT = K.shY - 0.03 * s, yB = K.hipsY + 0.05 * s, h = yT - yB, sz = 0.75, out = [];
+    out.push({ b: 'chest', kind: 'shell', g: shell({ yT, yB, rT: 0.16 * s, rB: 0.165 * s, cz, th: 2 * PI, nA: 21, nY: 3, sz, col: C('rubikO') }) });
+    for (let i = 0; i < 3; i++) out.push({ b: 'chest', g: part(new THREE.TorusGeometry(0.163 * s, 0.021 * s, 4, 21), C('rubikO'), M(0, yT - h * (i + 0.5) / 3, cz, PI / 2, 0, 0, 1, sz, 1)) });
+    for (let i = 1; i < 3; i++) out.push({ b: 'chest', g: part(new THREE.TorusGeometry(0.168 * s, 0.006 * s, 3, 21), C('flowerWhite'), M(0, yT - h * i / 3, cz, PI / 2, 0, 0, 1, sz, 1)) });
+    out.push({ b: 'chest', g: part(new THREE.TorusGeometry(0.089 * s, 0.034 * s, 6, 13), C('rubikO'), M(0, K.neckY - 0.02 * s, cz - 0.01 * s, PI / 2, 0, 0, 1, 1.1, 1)) });   // gối cổ
+    for (const sx of [-1, 1]) out.push({ b: 'chest', g: part(warp(new THREE.BoxGeometry(0.034 * s, 0.012 * s, 0.2 * s, 1, 1, 4), v => { v.y -= 6.5 * v.z * v.z / s; }), C('rubikO'), M(sx * 0.085 * s, K.shY + 0.035 * s, cz)) });   // quai vai vồng qua vai, 2 đầu chạm mép áo
+    const yb = yT - h / 2, Rb = 0.19 * s, P = a => V(Rb * Math.sin(a), yb, cz + sz * Rb * Math.cos(a));   // đai ngang ôm múi giữa phía trước
+    for (let i = 0; i < 4; i++) out.push({ b: 'chest', g: rod(P(-1 + i * 0.5), P(-0.5 + i * 0.5), 0.005 * s, C('rubikB'), 3) });
+    for (const sx of [-1, 1]) out.push({ b: 'chest', g: part(new THREE.BoxGeometry(0.034 * s, 0.021 * s, 0.008 * s), C('iron'), M(sx * 0.018 * s, yb, cz + sz * Rb + 0.003 * s)) });   // 2 nửa khoá cài
+    const wA = V(0.085 * s, yT + 0.004 * s, cz + 0.1 * s), wB = V(0.092 * s, yT - 0.035 * s, cz + 0.13 * s);   // còi treo ngực trái (+x)
+    out.push({ b: 'chest', g: rod(wA, wB, 0.002 * s, C('flowerYellow'), 3) }, { b: 'chest', g: part(new THREE.CylinderGeometry(0.008 * s, 0.006 * s, 0.034 * s, 6), C('flowerYellow'), M(wB.x, wB.y - 0.017 * s, wB.z + 0.002 * s)) });
+    return out;
+  },
+  'glass-3d'(K) {   // Kính 3D Đỏ–Xanh: gọng bìa trắng 5 thanh (mắt kính lộ ra), mắt trái (+x) đỏ, mắt phải (−x) xanh lơ, 2 càng
+    const s = K.S, x = K.head.x, y = K.eyeY, z = K.faceZ + 0.016 * s, cw = C('flowerWhite'), out = [];
+    for (const dy of [-0.021 * s, 0.021 * s]) out.push({ b: 'head', g: part(new THREE.BoxGeometry(0.17 * s, 0.008 * s, 0.006 * s), cw, M(x, y + dy, z)) });
+    for (const dx of [-0.085 * s, 0, 0.085 * s]) out.push({ b: 'head', g: part(new THREE.BoxGeometry(0.008 * s, 0.05 * s, 0.006 * s), cw, M(x + dx, y, z)) });
+    for (const sx of [-1, 1]) {
+      out.push({ b: 'head', kind: 'glass', g: part(new THREE.BoxGeometry(0.075 * s, 0.034 * s, 0.002 * s), sx > 0 ? C('rubikR') : mix('glass', 'shutter', 0.382), M(x + sx * 0.0425 * s, y, z)) });
+      const a = V(x + sx * 0.087 * s, y + 0.012 * s, z - 0.003 * s), d = V(sx * 0.028 * s, 0, -0.12 * s).normalize(), c = a.clone().addScaledVector(d, 0.06 * s);   // càng chạy ra sau tai, hơi loe ra ngoài
+      out.push({ b: 'head', g: part(new THREE.BoxGeometry(0.004 * s, 0.008 * s, 0.12 * s), cw, M(c.x, c.y, c.z, 0, Math.atan2(-d.x, -d.z), 0)) });
+    }
+    return out;
+  },
+  'scarf-huy-chuong'(K) {   // Huy chương Vàng: nửa vòng ruy băng sau cổ, 2 dải chữ V (trái đỏ, phải lam, sọc trắng giữa), đĩa đồng vàng viền đậm + sao nổi
+    const s = K.S, yN = K.neckY - 0.01 * s, zc = K.chestZ - 0.01 * s, cW = C('flowerWhite'), out = [];
+    out.push({ b: 'chest', g: part(new THREE.TorusGeometry(0.1 * s, 0.006 * s, 3, 13, PI), C('rubikB'), M(0, yN, zc, -PI / 2, 0, 0)) });   // nửa vòng phía sau gáy
+    const B = V(0, K.chestY - 0.03 * s, K.chestZ + 0.12 * s);
+    for (const sx of [1, -1]) {
+      const col = C(sx > 0 ? 'rubikR' : 'rubikB'), A = V(sx * 0.07 * s, yN, K.chestZ + 0.06 * s);
+      out.push({ b: 'chest', g: rod(V(sx * 0.1 * s, yN, zc), A, 0.006 * s, col, 3) });   // nối đầu vòng cổ với đầu dải
+      const yAx = A.clone().sub(B), L = yAx.length(); yAx.normalize();   // đặt dải theo hướng nối như rod, mặt dải quay ra trước
+      const zAx = V(0, 0, 1).addScaledVector(yAx, -yAx.z).normalize(), xAx = new THREE.Vector3().crossVectors(yAx, zAx);
+      const g = triColor(part(new THREE.BoxGeometry(0.021 * s, L, 0.003 * s, 3, 1, 1), col), v => (Math.abs(v.x) < 0.0035 * s ? cW : col));   // cột giữa rộng 0,007s ≈ sọc 0,006s
+      out.push({ b: 'chest', g: g.applyMatrix4(new THREE.Matrix4().makeBasis(xAx, yAx, zAx).setPosition(A.clone().add(B).multiplyScalar(0.5))) });
+    }
+    const mc = V(0, K.chestY - 0.067 * s, K.chestZ + 0.125 * s);
+    out.push({ b: 'chest', g: part(new THREE.CylinderGeometry(0.034 * s, 0.034 * s, 0.006 * s, 21), C('brass'), M(mc.x, mc.y, mc.z, PI / 2)) },
+      { b: 'chest', g: part(new THREE.TorusGeometry(0.034 * s, 0.003 * s, 3, 21), sh('brass', 0.8), M(mc.x, mc.y, mc.z + 0.001 * s)) },
+      { b: 'chest', g: star(0.016 * s, 0.003 * s, C('flowerYellow'), M(mc.x, mc.y, mc.z + 0.0045 * s)) });
+    return out;
+  },
+  'shoe-chan-nhai'(K) {   // Chân nhái lặn: túi chân đen, lá vàng dài loe ×(1 + 0,618t), mũi vểnh, khoét chữ V, 2 gân cam, quai gót
+    const s = K.S, L = 0.26 * s;
+    const fin = notch => v => { const t = (v.z + L / 2) / L; if (notch && t > 0.999) v.z -= 0.034 * s * Math.max(0, 1 - Math.abs(v.x) / (0.05 * s)); v.x *= 1 + 0.618 * t; v.y += 0.021 * s * t * t; };   // t: 0 gót lá → 1 mũi lá
+    return pair(K, f => { const g0 = f.y - 0.089 * s, bm = M(f.x, g0 + 0.008 * s, f.z + 0.06 * s + L / 2), o = [
+      { g: part(new THREE.SphereGeometry(0.055 * s, 10, 6), C('ink'), M(f.x, g0 + 0.04 * s, f.z + 0.04 * s, 0, 0, 0, 0.9, 0.7, 1.6)) },
+      { g: part(warp(new THREE.BoxGeometry(0.1 * s, 0.008 * s, L, 4, 1, 4), fin(true)), C('rubikY'), bm) },   // đáy lá ở g0 + 0,004s
+      { g: part(new THREE.TorusGeometry(0.045 * s, 0.007 * s, 3, 9, PI), C('ink'), M(f.x, g0 + 0.05 * s, f.z - 0.02 * s, -PI / 2 + 0.5, 0, 0)) }];   // quai ôm sau gót, vểnh lên
+      for (const dx of [-0.022 * s, 0.022 * s]) o.push({ g: part(warp(new THREE.BoxGeometry(0.008 * s, 0.01 * s, 0.21 * s, 1, 1, 4).translate(dx, 0.009 * s, -0.02 * s), fin(false)), C('rubikO'), bm) });
+      return o; });
+  },
+  'bag-tui-coi'(K) {   // Túi cói Nga Sơn: túi thang dẹt bên hông phải (gắn hông), 5 dải đan + dải cói đỏ ở 0,618, miệng nẹp nâu, quai chéo từ vai trái
+    const s = K.S, h = 0.144 * s, cA = C('sand'), cB = mix('sand', 'wood', 0.382), cR = C('rubikR'), cW = C('woodD'), out = [];
+    // tâm lùi ra ngoài 0,012s/ra trước 0,025s và quay mặt túi chéo 0,85 rad (ra trước-phải) để túi áp sát hông thay vì cắm nửa vào hông; mép trước túi vẫn ở (−0,12s, hips + 0,15s, chest + 0,1s)
+    const P = new THREE.Matrix4().makeTranslation(-0.152 * s, K.hipsY + 0.07 * s, K.chestZ + 0.055 * s).multiply(new THREE.Matrix4().makeRotationY(-0.85));
+    const bagM = P.clone().multiply(new THREE.Matrix4().makeScale(1, 1, 0.34)).multiply(new THREE.Matrix4().makeRotationY(PI / 4));   // trụ 4 cạnh xoay π/4 rồi ép dẹt → hình thang
+    const bag = triColor(part(new THREE.CylinderGeometry(0.089 * s, 0.11 * s, h, 4, 5), cA), v => { const i = Math.min(4, Math.floor((v.y / h + 0.5) * 5)); return i === 3 ? cR : i % 2 ? cB : cA; });
+    out.push({ b: 'hips', g: bag.applyMatrix4(bagM) },
+      { b: 'hips', g: part(new THREE.TorusGeometry(0.089 * s, 0.007 * s, 3, 4), cW, bagM.clone().multiply(M(0, h / 2, 0, PI / 2))) });   // nẹp miệng túi (vòng 4 cạnh trùng miệng)
+    const fC = V(0.057 * s, h / 2, 0).applyMatrix4(P), bC = V(-0.057 * s, h / 2, 0).applyMatrix4(P), sh0 = strapTo(K, 1);   // 2 góc miệng túi: trước-trong, sau-ngoài
+    const front = [sh0, V(0.075 * s, K.shY - 0.01 * s, K.chestZ + 0.09 * s), V(0, K.chestY - 0.03 * s, K.chestZ + 0.125 * s), V(-0.08 * s, K.hipsY + 0.2 * s, K.chestZ + 0.11 * s), fC];
+    const back = [sh0, V(0, K.chestY - 0.04 * s, K.chestZ - 0.135 * s), V(-0.15 * s, K.hipsY + 0.17 * s, K.chestZ - 0.05 * s), bC];
+    for (const pts of [front, back]) for (let i = 0; i < pts.length - 1; i++) out.push({ b: 'chest', g: rod(pts[i], pts[i + 1], 0.006 * s, cW, 4) });
+    return out;
+  },
+  'bag-gau-bong'(K) {   // Ba lô Gấu Bông: gấu nâu ngồi ôm sau lưng, đầu nhô trên vai nhìn ra sau, 2 tay vắt qua vai làm quai, gan chân & lòng tai hồng
+    const s = K.S, zb = K.chestZ - (K.back || 0) - 0.14 * s - 0.075 * s, yb = K.chestY - 0.12 * s, hy = K.chestY + 0.06 * s, hz = zb - 0.02 * s;
+    const cW = C('wood'), cL = mix('wood', 'sand', 0.618), cI = C('ink'), cP = C('flowerPink'), out = [];
+    out.push({ b: 'chest', g: part(new THREE.SphereGeometry(0.1 * s, 12, 8), cW, M(0, yb, zb, 0, 0, 0, 1, 1.2, 0.75)) },
+      { b: 'chest', kind: 'shell', g: part(new THREE.CircleGeometry(0.055 * s, 8), cL, M(0, yb, zb + 0.076 * s, 0, 0, 0, 1, 1.2, 1)) },   // mảng bụng áp vào lưng em
+      { b: 'chest', g: part(new THREE.SphereGeometry(0.075 * s, 12, 8), cW, M(0, hy, hz)) },
+      { b: 'chest', g: part(new THREE.SphereGeometry(0.03 * s, 8, 6), cL, M(0, hy - 0.015 * s, hz - 0.065 * s, 0, 0, 0, 1, 0.85, 0.9)) },   // mõm (mặt hướng −z)
+      { b: 'chest', g: part(new THREE.SphereGeometry(0.01 * s, 6, 4), cI, M(0, hy - 0.004 * s, hz - 0.092 * s)) });
+    for (const sx of [-1, 1]) {
+      out.push({ b: 'chest', g: part(new THREE.IcosahedronGeometry(0.008 * s, 0), cI, M(sx * 0.028 * s, hy + 0.018 * s, hz - 0.066 * s)) },
+        { b: 'chest', g: part(new THREE.SphereGeometry(0.026 * s, 8, 6), cW, M(sx * 0.05 * s, hy + 0.055 * s, hz + 0.005 * s, 0, 0, 0, 1, 1, 0.6)) },
+        { b: 'chest', kind: 'shell', g: part(new THREE.CircleGeometry(0.014 * s, 8), cP, M(sx * 0.05 * s, hy + 0.057 * s, hz - 0.0116 * s, 0, PI, 0)) });
+      // tay ôm: vai gấu → qua vai em (strapTo) → trước ngực; capsule kéo dài theo đoạn (capSegments 1 để cả con ≤ 1.300 tam giác)
+      const A = V(sx * 0.065 * s, K.chestY - 0.04 * s, zb + 0.03 * s), Bp = strapTo(K, sx).add(V(0, 0.015 * s, 0.01 * s)), Cp = V(sx * 0.07 * s, K.chestY + 0.02 * s, K.chestZ + 0.1 * s);
+      for (const [p, q] of [[A, Bp], [Bp, Cp]]) {
+        const d = q.clone().sub(p), k = Math.max(1, (d.length() + 0.048 * s) / (0.168 * s));
+        out.push({ b: 'chest', g: part(new THREE.CapsuleGeometry(0.024 * s, 0.12 * s, 1, 6), cW, new THREE.Matrix4().compose(p.clone().add(q).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, k, 1))) });
+      }
+      out.push({ b: 'chest', g: part(new THREE.SphereGeometry(0.026 * s, 8, 6), cW, M(Cp.x, Cp.y, Cp.z)) });   // bàn tay gấu
+      const fy = yb - 0.095 * s, fz = zb - 0.045 * s;   // 2 chân ở đáy thân, chĩa ra sau
+      out.push({ b: 'chest', g: part(new THREE.SphereGeometry(0.034 * s, 8, 6), cW, M(sx * 0.055 * s, fy, fz)) },
+        { b: 'chest', kind: 'shell', g: part(new THREE.CircleGeometry(0.018 * s, 8), cP, M(sx * 0.055 * s, fy, fz - 0.035 * s, 0, PI, 0)) });
+    }
+    return out;
+  },
+};
+Object.assign(PACK, { 'bag-gau-bong': D3['bag-gau-bong'] });   // icon chụp từ sau lưng thấy mặt gấu (túi cói đeo trước hông: giữ góc chụp mặc định)
+export const WEAR_BUILD = { ...CAPE, ...HAT, ...GLASS, ...SHOE, ...PACK, ...SCARF, ...D2, ...D3 };
+export const GLASS_ID = { round: 'glass-round', square: 'glass-square', 'glass-lan': 'glass-lan', 'glass-sao': 'glass-sao', 'glass-3d': 'glass-3d' };   // kính lưu theo 'v' trong hồ sơ nhân vật
 
 // ---------- vật liệu (dùng chung) ----------
 let MAT = null;
@@ -404,10 +803,17 @@ const mats = () => MAT || (MAT = { solid: toon('#ffffff', { vertexColors: true }
 // ---------- đo khung người từ nhân vật thật ----------
 export function bonesOf(hero) {
   const H = hero.vrm && hero.vrm.humanoid, raw = n => H && H.getRawBoneNode(n), by = n => hero.model.getObjectByName(n);
-  let fl = raw('leftFoot'), fr = raw('rightFoot');
-  if (!H) hero.model.traverse(o => { if (!o.isBone) return; const n = o.name.toLowerCase(); if (/foot/.test(n) && !/toe/.test(n)) { if (/l(eft)?$/.test(n) && !fl) fl = o; else if (/r(ight)?$/.test(n) && !fr) fr = o; } });
+  let fl = raw('leftFoot'), fr = raw('rightFoot'), wl = raw('leftHand'), wr = raw('rightHand');
+  if (!H) hero.model.traverse(o => {
+    if (!o.isBone) return;
+    const n = o.name.toLowerCase();
+    if (/foot/.test(n) && !/toe/.test(n)) { if (/l(eft)?$/.test(n) && !fl) fl = o; else if (/r(ight)?$/.test(n) && !fr) fr = o; }
+    if (n.includes('wrist')) { if (/l(eft)?$/.test(n) && !wl) wl = o; else if (/r(ight)?$/.test(n) && !wr) wr = o; }
+  });
+  const handL = raw('leftHand') || by('handslotl') || by('handl'), handR = raw('rightHand') || by('handslotr') || by('handr');
   return { head: raw('head') || by('head') || by('Head'), chest: raw('upperChest') || raw('chest') || by('chest') || by('Chest') || by('spine'), hips: raw('hips') || by('hips'), footL: fl, footR: fr,
-    handL: raw('leftHand') || by('handslotl') || by('handl'), handR: raw('rightHand') || by('handslotr') || by('handr'),   // phụ kiện đeo tay / đồ cầm tay (đợt 3)
+    handL, handR, wristL: wl || by('wristl') || handL, wristR: wr || by('wristr') || handR,   // cổ tay ưu tiên 'wrist' (VRM leftHand/rightHand, NPC wristl/wristr), rơi về handslot khi không có
+    foreL: raw('leftLowerArm') || by('lowerarml'), foreR: raw('rightLowerArm') || by('lowerarmr'),
     neck: raw('neck'), lowerLegL: raw('leftLowerLeg') || by('lowerlegl'), upperArmL: raw('leftUpperArm') || by('upperarml') };   // by(): tên xương nhân vật học sinh (people-model, người chơi khác qua mạng)
 }
 // đưa khung xương về tư thế gốc (VRM: tư thế chuẩn hoá; nhân vật học sinh: tư thế bind của lưới có xương)
@@ -428,22 +834,56 @@ export function measure(hero, root) {
   const S = hero.vrm || !hipsB ? S0 : Math.min(S0 * PHI, Math.max(S0, (head.y - hipsB.y) / (K0.head.y - K0.hipsY)));
   const hs = hero.vrm ? 1 : Math.min(PHI, Math.max(1, (top - head.y) / ((K0.top - K0.head.y) * S)));
   const chest = P(B.chest) || V(0, K0.chestY * S, 0), hips = hipsB || V(0, K0.hipsY * S, 0), neck = P(B.neck), knee = P(B.lowerLegL), arm = P(B.upperArmL);
+  const hL = P(B.handL), hR = P(B.handR), wL = P(B.wristL), wR = P(B.wristR);
+  const handL = hL || V(0.131 * S, 0.858 * S, -0.02 * S), handR = hR || V(-0.131 * S, 0.858 * S, -0.02 * S);
+  const wristL = wL || handL, wristR = wR || handR;
+  const foreL = P(B.foreL), foreR = P(B.foreR);
+  const dir = (h, f) => { if (!h || !f) return V(0, -1, 0); const d = h.clone().sub(f); return d.lengthSq() > 1e-6 ? d.normalize() : V(0, -1, 0); };
   return { S, hs, head, top, eyeY: e ? head.y + (e.y - e.hy) : head.y + (top - head.y) * 0.38, ex: Math.max(e ? e.ex : 0, 0.04 * S * hs),   /* xương mắt VRoid nằm sâu trong đầu → khoảng cách đo được quá hẹp, kính chồng tròng */ faceZ: e ? head.z + Math.abs(e.z - e.hz0) : head.z + (top - head.y) * 0.47,   /* chibi: mặt trước ở ~nửa chiều cao đầu */
     neckY: neck ? neck.y : (head.y + chest.y) / 2 + 0.03 * S, chestY: chest.y, chestZ: chest.z, hipsY: hips.y, kneeY: knee ? knee.y : hips.y * 0.55, shX: arm ? Math.abs(arm.x) : 0.103 * S, shY: arm ? arm.y : K0.shY * S,
     footL: P(B.footL) || V(0.1 * S, 0.089 * S, -0.03 * S), footR: P(B.footR) || V(-0.1 * S, 0.089 * S, -0.03 * S), bones: B,
-    handL: P(B.handL) || V(0.131 * S, 0.858 * S, -0.02 * S), handR: P(B.handR) || V(-0.131 * S, 0.858 * S, -0.02 * S),
+    handL, handR, wristL, wristR, dirL: dir(wL || hL, foreL), dirR: dir(wR || hR, foreR),
     back: hero.vrm ? 0 : 0.11 * S };   // nhân vật học sinh (người chơi khác) đã đeo sẵn ba lô xanh → ba lô mua đeo lùi ra ngoài
+}
+/** hệ toạ độ nắm tay H(K, side, grip) ('L' | 'R'): gốc = tâm nắm tay (grip: đẩy ra +z 0,06·S và ra khỏi tay áo −dir 0,03·S), +y về khuỷu, +z trước mặt, +x = y × z */
+export function H(K, side, grip = side === 'R') {
+  const base = grip ? (side === 'L' ? K.handL : K.handR) : (side === 'L' ? K.wristL || K.handL : K.wristR || K.handR);
+  const dir = (side === 'L' ? K.dirL : K.dirR) || V(0, -1, 0);
+  const o = base.clone().addScaledVector(dir, (grip ? 0.085 : 0.055) * K.S);
+  const y = dir.clone().negate(); if (y.lengthSq() <= 1e-6) y.set(0, 1, 0); else y.normalize();
+  const z = V(0, 0, 1).addScaledVector(y, -y.z);
+  if (z.lengthSq() < 1e-6) z.set(0, 1, 0).addScaledVector(y, -y.y);
+  z.normalize();
+  if (grip) o.addScaledVector(z, 0.06 * K.S);
+  const x = new THREE.Vector3().crossVectors(y, z).normalize();
+  return new THREE.Matrix4().makeBasis(x, y, z).setPosition(o);
+}
+/** biến đổi các entry (và spin nếu có) từ khung nắm tay H(K, side) sang toạ độ root */
+export function inH(K, side, entries, bone = side === 'L' ? 'wristL' : 'handR') {
+  const hm = H(K, side, bone.startsWith('hand'));
+  for (const e of entries) {
+    if (!e.b) e.b = bone;
+    e.g.applyMatrix4(hm);
+    if (e.spin) e.spin = { ...e.spin, c: e.spin.c.clone().applyMatrix4(hm), ax: e.spin.ax.clone().transformDirection(hm).normalize() };
+  }
+  return entries;
 }
 
 // ---------- gộp + gắn ----------
-function build(entries) {   // gộp theo (xương, loại vật liệu, có lượn) → 1 lưới/nhóm
-  const G = {}; for (const e of entries) { const k = e.b + '|' + (e.kind || 'solid') + '|' + (e.sw ? 1 : 0); (G[k] = G[k] || { b: e.b, kind: e.kind || 'solid', sw: !!e.sw, geos: [] }).geos.push(e.g); }
+function build(entries) {   // gộp theo (xương, loại vật liệu, có lượn, có quay) → 1 lưới/nhóm
+  const G = {};
+  for (const e of entries) {
+    const k = e.b + '|' + (e.kind || 'solid') + '|' + (e.sw ? 1 : 0) + (e.spin ? '|spin' : '');
+    const grp = G[k] || (G[k] = { b: e.b, kind: e.kind || 'solid', sw: !!e.sw, spin: e.spin || null, geos: [] });
+    if (e.spin && !grp.spin) grp.spin = e.spin;
+    grp.geos.push(e.g);
+  }
   return Object.values(G).map(x => { const g = mergeGeometries(x.geos); x.geos.forEach(q => q.dispose()); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mats()[x.kind]); m.castShadow = x.kind !== 'glass'; m.frustumCulled = false; if (x.kind === 'solid' || x.kind === 'glow') addOutline(m); return { ...x, mesh: m }; });
 }
-/** gắn các món (mảng id) lên nhân vật; trả về { objs, swings } để gỡ / cho vạt áo lượn */
+/** gắn các món (mảng id) lên nhân vật; trả về { objs, swings, spins } để gỡ / cho vạt áo lượn / quay */
 export function mountWear(hero, root, ids) {
   // id từ mạng: chỉ nhận món có thật (chặn 'constructor'…)
-  const out = { objs: [], swings: [] }, list = ids.filter(id => typeof id === 'string' && Object.hasOwn(WEAR_BUILD, id));
+  const out = { objs: [], swings: [], spins: [] }, list = ids.filter(id => typeof id === 'string' && Object.hasOwn(WEAR_BUILD, id));
   if (!list.length || !hero || !root) return out;
   if (hero.isVrm) { const sh = list.some(id => id.startsWith('shoe-')); hero.model.traverse(o => { if (o.isMesh && o.userData.vrmKind === 'shoes') o.visible = !sh; }); }   // giày mua: ẩn giày gốc VRM
   restPose(hero);   // gắn theo tư thế đứng chuẩn: đổi đồ lúc đang cử chỉ / đang chạy không bị lệch (khung xương tự về động tác ở khung sau)
@@ -454,16 +894,29 @@ export function mountWear(hero, root, ids) {
     const bone = K.bones[x.b]; if (!bone) { x.mesh.geometry.dispose(); continue; }
     let o = x.mesh;
     if (x.sw) { const pv = V(0, K.neckY, K.chestZ), hold = new THREE.Group(), piv = new THREE.Group(); hold.position.copy(pv); x.mesh.position.copy(pv).negate(); piv.add(x.mesh); hold.add(piv); o = hold; out.swings.push(piv); }
+    else if (x.spin) {
+      const hold = new THREE.Group(), piv = new THREE.Group(); hold.position.copy(x.spin.c); x.mesh.position.copy(x.spin.c).negate(); piv.add(x.mesh); hold.add(piv); o = hold;
+      out.spins.push({ piv, ax: x.spin.ax.clone().normalize(), w: x.spin.w || 0, run: x.spin.run || 0, ang: 0 });
+    }
     o.name = 'wear-' + id; root.add(o); root.updateMatrixWorld(true); bone.attach(o); out.objs.push(o);
   }
   return out;
 }
-export function unmountWear(w) { if (!w) return; for (const o of w.objs) { o.removeFromParent(); o.traverse(m => { if (m.isMesh && !m.userData.outline) m.geometry.dispose(); }); } w.objs.length = 0; w.swings.length = 0; }
-/** vạt áo: chạy nhanh → bay ra sau (tối đa 0,55 rad), đứng yên → đung đưa nhẹ */
+export function unmountWear(w) { if (!w) return; for (const o of w.objs) { o.removeFromParent(); o.traverse(m => { if (m.isMesh && !m.userData.outline) m.geometry.dispose(); }); } w.objs.length = 0; w.swings.length = 0; if (w.spins) w.spins.length = 0; w.prevT = undefined; }
+/** vạt áo: chạy nhanh → bay ra sau (tối đa 0,55 rad), đứng yên → đung đưa nhẹ; spin: quay quanh ax */
 export function swingWear(w, speed, t) {
-  if (!w || !w.swings.length) return;
-  const sp = Math.min(speed, 13), want = Math.min(0.55, sp * 0.06) + Math.sin(t * (1.3 + sp * 0.4)) * (0.02 + Math.min(0.06, sp * 0.008));
-  for (const p of w.swings) p.rotation.x += (want - p.rotation.x) * 0.15;
+  if (!w) return;
+  if (w.swings.length) {
+    const sp = Math.min(speed, 13), want = Math.min(0.55, sp * 0.06) + Math.sin(t * (1.3 + sp * 0.4)) * (0.02 + Math.min(0.06, sp * 0.008));
+    for (const p of w.swings) p.rotation.x += (want - p.rotation.x) * 0.15;
+  }
+  if (w.spins && w.spins.length) {
+    const dt = w.prevT == null ? 0 : Math.min(0.1, Math.max(0, t - w.prevT)); w.prevT = t;
+    if (dt > 0) {
+      const sp = Math.min(speed, 21);
+      for (const s of w.spins) { s.ang = (s.ang + (s.w + s.run * sp) * dt) % (2 * PI); s.piv.quaternion.setFromAxisAngle(s.ax, s.ang); }
+    }
+  }
 }
 
 // ---------- CHỔI BAY (vật rời: cán theo +z, lông chổi phía sau; gốc = chỗ ngồi) ----------

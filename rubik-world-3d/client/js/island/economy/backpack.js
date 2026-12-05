@@ -12,6 +12,7 @@ import { ic, priceHtml } from './wallet.js';
 import { lootImg, warmLootIcons } from './loot-art.js';
 import { wearImg, warmWearIcons } from './wear-art.js';   // đồ mặc/chổi: hình chụp từ model mỗi món một kiểu
 import { loadAvatar, saveAvatar } from '../vrm/avatar.js';
+import { createUseItems } from './use-fx.js';
 
 const TABS = [['wear', '👕', 'Đồ mặc'], ['ride', '🚲', 'Phương tiện'], ['loot', '💎', 'Vật phẩm'], ['pet', '🐾', 'Thú cưng']];
 const SLOTS = [['cape', 'Áo choàng'], ['hat', 'Mũ'], ['glasses', 'Kính'], ['scarf', 'Khăn'], ['shoes', 'Giày'], ['pack', 'Ba lô'], ['acc', 'Phụ kiện'], ['hand', 'Cầm tay']];
@@ -120,7 +121,7 @@ export function createBackpack(ctx) {
       let h = `<div style="display:flex;justify-content:space-between;align-items:center;font:800 13px system-ui"><span>🎒 Sức chứa: ${n}/${c} món</span>${up ? `<button class="btn" data-a="cap" style="min-height:34px;padding:5px 10px">Nới cặp → ${up.cap} (${priceHtml({ gold: up.gold }, 14)})</button>` : '<span>Cặp to nhất ✓</span>'}</div><div class="capb"><i style="width:${Math.min(100, n / c * 100)}%"></i></div>`;
       const L = Object.keys(bag).filter(id => ITEM[id] && bag[id] > 0);
       h += L.length ? `<div class="gr">${L.map(id => card(ITEM[id], `<span class="bg">×${bag[id]}</span>`)).join('')}</div>` : '<div class="hint">Cặp còn trống — đi dạo quanh đảo, thấy vật lấp lánh ✨ thì đi qua hoặc bấm ✋ để nhặt nhé!</div>';
-      const U = ITEMS.filter(it => it.tab === 'use' && ctx.wear && ctx.wear.count(it.id) > 0);   // 🎁 vật phẩm dùng được (mua ở cửa hàng, economy/use-items.js)
+      const U = ITEMS.filter(it => it.tab === 'use' && ctx.wear && ctx.wear.count(it.id) > 0);   // 🎁 vật phẩm dùng được (mua ở cửa hàng, economy/use-fx.js)
       if (U.length) h += `<div class="sec">Vật phẩm dùng được</div><div class="gr">${U.map(it => card(it, `<span class="bg">×${ctx.wear.count(it.id)}</span>`)).join('')}</div>`;
       if (ctx.bag && ctx.bag.open) h += `<div class="sec">Đồ phép thuật</div><div class="gr"><div class="cd" data-a="magicbag"><span class="e">✨</span><span class="n">Túi phép thuật (pháo hoa, nhạc cụ, sách…)</span></div></div>`;
       return h;
@@ -217,7 +218,8 @@ export function createBackpack(ctx) {
     if ((e.code === 'KeyB' || e.code === 'KeyI') && (el || !document.body.classList.contains('rs-modal'))) toggle();
   });
   acc.onChange(() => { if (el) render(); });
-  function update() { dressExtra(false); if (el && dressing) aimCam(); else saveCam = null; }
+  const useItems = createUseItems(ctx);
+  function update(dt) { dressExtra(false); if (el && dressing) aimCam(); else saveCam = null; useItems.update(dt); }
   const self = { open, close, toggle, update, render, get isOpen() { return !!el; } };
   ctx.backpack = self;
   return self;
