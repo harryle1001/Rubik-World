@@ -112,17 +112,21 @@ function v81bHook(){
   // bảng tên nhà trên phố người chơi (vẽ trực tiếp mỗi khung, chỉ đổi màu bảng — vị trí, chữ, gợi ý "Vào nhà" giữ nguyên như v65d-street.js)
   if(typeof v65dStreetSprites === 'function' && typeof v65dPlotSpr === 'function'){ const f0 = v65dStreetSprites; v65dStreetSprites = function(sp){ if(!V81B.ok) return f0.apply(this, arguments);
     const r = R.pstreet; if(VB.x1 < r.x || VB.x0 > r.x + r.w || VB.y0 > r.y + r.h || VB.y1 < r.y) return;
-    PLOTS.forEach((P, i) => { const s = STREET[i]; if(!s) return; sp.push({y:P.y + P.h - 6, f:() => {
-      const x = P.x, gy = P.y + P.h - 6, cv = v65dPlotSpr(i, s), st = v48mPlotStyle(i);
+    PLOTS.forEach((P, i) => { const s = STREET[i]; if(!s) return;
+    const near = !!PLAYER && Math.hypot(PLAYER.x - (P.x + P.w/2), PLAYER.y - (P.y + P.h + 4)) < 40;
+    sp.push({y:P.y + P.h - 6, f:() => {
+      const x = P.x, gy = P.y + P.h - 6, cv = v65dPlotSpr(i, s);
       let behind = false; try { behind = PLAYER && PLAYER.y < gy - 6 && PLAYER.y > gy - 150 && PLAYER.x > x + 24 && PLAYER.x < x + P.w - 24; } catch(e){}
       if(behind) ctx.globalAlpha = .5; ctx.drawImage(cv, x, gy - 196, 195, 208); ctx.globalAlpha = 1;
-      const near = PLAYER && Math.hypot(PLAYER.x - (x + P.w/2), PLAYER.y - (P.y + P.h + 4)) < 40, t = (s.name || '').slice(0, 26);
+      const t = (s.name || '').slice(0, 26);
       ctx.font = "800 16px Nunito, 'Be Vietnam Pro', sans-serif"; const tw = ctx.measureText(t).width + 20, ty = gy - 196 + (s.own ? 2 : 8);
       v81bBoard(ctx, Math.round(x + P.w/2 - tw/2), ty, Math.round(tw), 24, false, near); v81bBoardText(ctx, x + P.w/2, ty + 13, t, near ? '#1f2433' : '#fbf1d3');
-      if(near) sp.push({y:P.y + P.h + 4000, f:() => {   // vẽ sau mọi toà nhà/bảng tên → không bị đè, nền tối cho dễ đọc
-        const h = 'Vào nhà · ' + V48M_STN[st], cx = x + P.w/2, cy = P.y + P.h + 22; ctx.font = "800 16px Nunito, 'Be Vietnam Pro', sans-serif";
-        const w = Math.ceil(ctx.measureText(h).width) + 16; ctx.fillStyle = 'rgba(31,36,51,.88)'; ctx.fillRect(Math.round(cx - w/2), cy - 12, w, 24);
-        ctx.fillStyle = '#f4c04e'; ctx.fillRect(Math.round(cx - w/2), cy + 11, w, 1); v81bBoardText(ctx, cx, cy + 1, h, '#f4c04e'); }});
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; }});
+    // gợi ý "Vào nhà" đẩy thẳng vào sp TRƯỚC lúc sắp xếp (đẩy trong f() thì vòng vẽ đã chạy qua → không hiện), y lớn → vẽ sau mọi toà nhà/bảng tên
+    if(near) sp.push({y:P.y + P.h + 4000, f:() => {
+      const h = 'Vào nhà · ' + V48M_STN[v48mPlotStyle(i)], cx = P.x + P.w/2, cy = P.y + P.h + 22; ctx.font = "800 16px Nunito, 'Be Vietnam Pro', sans-serif";
+      const w = Math.ceil(ctx.measureText(h).width) + 16; ctx.fillStyle = 'rgba(31,36,51,.88)'; ctx.fillRect(Math.round(cx - w/2), cy - 12, w, 24);
+      ctx.fillStyle = '#f4c04e'; ctx.fillRect(Math.round(cx - w/2), cy + 11, w, 1); v81bBoardText(ctx, cx, cy + 1, h, '#f4c04e');
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; }}); }); }; }
   // cache sprite toà nhà: khoá theo ngày/đêm + đưa về 32 màu đúng 1 lần lúc tạo
   if(typeof v65dCv === 'function'){ const f0 = v65dCv; v65dCv = function(key, w, h, draw){ if(!V81B.ok) return f0.apply(this, arguments);
