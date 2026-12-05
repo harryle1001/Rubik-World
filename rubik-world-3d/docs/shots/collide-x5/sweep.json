@@ -1,0 +1,62 @@
+{
+ "sum": {
+  "mobile": false,
+  "spots": 1,
+  "skipped": 0,
+  "dashes": 18,
+  "pen": 0,
+  "deep": 1,
+  "lowStep": 0,
+  "doors": 0,
+  "doorStuck": 0,
+  "modes": [
+   "run",
+   "bike",
+   "broom"
+  ],
+  "minutes": 2.5,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ "spots": [
+  {
+   "name": "(2, -66)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    2,
+    -66,
+    1.2
+   ],
+   "cands": 74,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 1
+  }
+ ],
+ "pens": [],
+ "deeps": [
+  {
+   "spot": "(2, -66)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "d": 0.21506461078077635,
+   "x": -4.623997570039062,
+   "y": 1.7999999999999998,
+   "z": -66.33649237033237,
+   "name": "school-campus-arch",
+   "par": "school-campus",
+   "at": [
+    -4.4719239253627325,
+    -66.18441872565603,
+    1.2
+   ],
+   "t": 1.4500000000000206
+  }
+ ],
+ "doors": [],
+ "okShots": 0
+}

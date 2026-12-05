@@ -39,20 +39,23 @@ function addTris(batch, P, col) {
   batch.add(g, col);
 }
 
-/** Khối vòng cung kín [r0, r1] × [y0, y1] × [a0, a1] */
+/** Khối vòng cung kín [r0, r1] × [y0, y1] × [a0, a1] (tự chia nhỏ theo bán kính nếu tường cao để collide.js nhận đủ ô) */
 function arcPrism(batch, r0, r1, y0, y1, a0, a1, col, seg = 6, cap0 = true, cap1 = true) {
-  const P = [];
-  for (let i = 0; i < seg; i++) {
-    const u0 = a0 + (a1 - a0) * i / seg, u1 = a0 + (a1 - a0) * (i + 1) / seg;
-    const A0 = pt(r0, y0, u0), B0 = pt(r1, y0, u0), C0 = pt(r1, y0, u1), D0 = pt(r0, y0, u1);
-    const A1 = pt(r0, y1, u0), B1 = pt(r1, y1, u0), C1 = pt(r1, y1, u1), D1 = pt(r0, y1, u1);
-    pushQuad(P, A1, D1, C1, B1);   // mặt trên (+Y)
-    pushQuad(P, A0, B0, C0, D0);   // mặt dưới (-Y)
-    pushQuad(P, B0, B1, C1, C0);   // mặt ngoài (+r)
-    pushQuad(P, A0, D0, D1, A1);   // mặt trong (-r)
+  const P = [], rSeg = (y1 - y0 > 1.0 && Math.abs(r1 - r0) > 2.4) ? Math.ceil(Math.abs(r1 - r0) / 2.2) : 1;
+  for (let j = 0; j < rSeg; j++) {
+    const rr0 = r0 + (r1 - r0) * j / rSeg, rr1 = r0 + (r1 - r0) * (j + 1) / rSeg;
+    for (let i = 0; i < seg; i++) {
+      const u0 = a0 + (a1 - a0) * i / seg, u1 = a0 + (a1 - a0) * (i + 1) / seg;
+      const A0 = pt(rr0, y0, u0), B0 = pt(rr1, y0, u0), C0 = pt(rr1, y0, u1), D0 = pt(rr0, y0, u1);
+      const A1 = pt(rr0, y1, u0), B1 = pt(rr1, y1, u0), C1 = pt(rr1, y1, u1), D1 = pt(rr0, y1, u1);
+      pushQuad(P, A1, D1, C1, B1);   // mặt trên (+Y)
+      pushQuad(P, A0, B0, C0, D0);   // mặt dưới (-Y)
+      if (j === rSeg - 1) pushQuad(P, B0, B1, C1, C0);   // mặt ngoài (+r)
+      if (j === 0) pushQuad(P, A0, D0, D1, A1);          // mặt trong (-r)
+    }
+    if (cap0) pushQuad(P, pt(rr0, y0, a0), pt(rr0, y1, a0), pt(rr1, y1, a0), pt(rr1, y0, a0));
+    if (cap1) pushQuad(P, pt(rr0, y0, a1), pt(rr1, y0, a1), pt(rr1, y1, a1), pt(rr0, y1, a1));
   }
-  if (cap0) pushQuad(P, pt(r0, y0, a0), pt(r0, y1, a0), pt(r1, y1, a0), pt(r1, y0, a0));
-  if (cap1) pushQuad(P, pt(r0, y0, a1), pt(r1, y0, a1), pt(r1, y1, a1), pt(r0, y1, a1));
   addTris(batch, P, col);
 }
 
@@ -147,7 +150,7 @@ function makeColumnGeo(h, rBase = 0.34, corinth = false) {
 function makeBalusterGeo() {
   const pts = [new THREE.Vector2(0.08, 0), new THREE.Vector2(0.08, 0.12), new THREE.Vector2(0.04, 0.22), new THREE.Vector2(0.075, 0.42), new THREE.Vector2(0.038, 0.68), new THREE.Vector2(0.07, 0.78)];
   const b = new Batch();
-  b.add(new THREE.LatheGeometry(pts, 5), C.trim, 0, 0, 0);
+  b.add(new THREE.LatheGeometry(pts, 4), C.trim, 0, 0, 0);
   return b.build();
 }
 function makeUrnGeo() {
@@ -351,21 +354,28 @@ export function createSchoolCampus(ctx) {
     }
   }
 
-  // === B. KHẢI HOÀN MÔN + MÁI VÒM TRUNG TÂM (k=0, x=0, r ≤ 80,5) ===
+  // === B. KHẢI HOÀN MÔN + MÁI VÒM TRUNG TÂM (k=0, x=0, ±3,85 m để không chắn cửa bay 5 & 7, r ≤ 80,5) ===
   {
     const cx = 0, cz = -73.2, wArch = 5.0, hArch = 5.0 * PHI, rArch = wArch / 2, ySpring = hArch - rArch;
-    const archDepth = 12.0;   // z từ -79,2 tới -67,2 (mọi đỉnh + cột r ≤ 80,5)
+    const archDepth = 12.0, halfW = 3.85;   // z từ -79,2 tới -67,2; halfW = 3,85 < 5,06 (mép cửa bay 5/7)
     const sh = new THREE.Shape();
-    sh.moveTo(-5.8, 0); sh.lineTo(-rArch, 0); sh.lineTo(-rArch, ySpring);
+    sh.moveTo(-halfW, 0); sh.lineTo(-rArch, 0); sh.lineTo(-rArch, ySpring);
     sh.absarc(0, ySpring, rArch, PI, 0, true);
-    sh.lineTo(rArch, 0); sh.lineTo(5.8, 0); sh.lineTo(5.8, Htot + 0.4); sh.lineTo(-5.8, Htot + 0.4); sh.closePath();
-    bArch.add(new THREE.ExtrudeGeometry(sh, { depth: archDepth, bevelEnabled: false, curveSegments: 16 }).translate(0, 0, -archDepth / 2), C.wall, cx, Y, cz);
-    // Chân đá hai trụ cổng + 4 cột Corinth mỗi mặt (gộp luôn vào bArch để giữ ≤ 10 draw call)
+    sh.lineTo(rArch, 0); sh.lineTo(halfW, 0); sh.lineTo(halfW, Htot + 0.4); sh.lineTo(-halfW, Htot + 0.4); sh.closePath();
+    // Chia 6 đốt × 2 m để collide.js luôn có cạnh đứng dày dọc vách cổng (không xuyên thành vòm)
+    const sliceD = archDepth / 6;
+    for (let k = 0; k < 6; k++) {
+      const szc = cz - archDepth / 2 + (k + 0.5) * sliceD;
+      bArch.add(new THREE.ExtrudeGeometry(sh, { depth: sliceD, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, -sliceD / 2), C.wall, cx, Y, szc);
+    }
+    // Chân đá hai trụ cổng (chia đốt ≤ 3 m) + 4 cột Corinth mỗi mặt (gộp luôn vào bArch để giữ ≤ 10 draw call)
     for (const s of [-1, 1]) {
-      bArch.add(new THREE.CylinderGeometry(1.9, 1.9, 0.55, 8).scale(0.85, 1, 3.4), C.stone, s * 4.15, Y + 0.275, cz);
-      for (const u of [s * 3.1, s * 4.9]) {
-        addColumn(bArch, u, Y + 0.55, cz + archDepth / 2 + 0.45, Htot - 1.2, 0.40, true);
-        addColumn(bArch, u, Y + 0.55, cz - archDepth / 2 - 0.45, Htot - 1.2, 0.40, true);
+      for (let k = 0; k < 4; k++) {
+        bArch.add(new THREE.CylinderGeometry(1.15, 1.15, 0.55, 8).scale(0.6, 1, 1.4), C.stone, s * 3.25, Y + 0.275, cz - 4.5 + k * 3.0);
+      }
+      for (const u of [s * 2.9, s * 3.65]) {
+        addColumn(bArch, u, Y + 0.55, cz + archDepth / 2 + 0.42, Htot - 1.2, 0.34, true);
+        addColumn(bArch, u, Y + 0.55, cz - archDepth / 2 - 0.42, Htot - 1.2, 0.34, true);
       }
     }
     for (const sz of [1, -1]) {
@@ -373,21 +383,21 @@ export function createSchoolCampus(ctx) {
       bArch.add(new THREE.TorusGeometry(rArch + 0.16, 0.16, 6, 18, PI), C.trim, cx, Y + ySpring, fz);
       bArch.add(new THREE.CylinderGeometry(0.42, 0.34, 0.65, 6), C.gold, cx, Y + hArch + 0.2, fz);
       // Trán tường tam giác (pediment) theo dốc mái roofRise
-      const pw = 12.4, ph = roofRise(pw), pd = 0.7;
+      const pw = 8.4, ph = roofRise(pw), pd = 0.7;
       const tri = new THREE.Shape(); tri.moveTo(-pw / 2, 0); tri.lineTo(pw / 2, 0); tri.lineTo(0, ph); tri.closePath();
       bArch.add(new THREE.ExtrudeGeometry(tri, { depth: pd, bevelEnabled: false }).translate(0, 0, -pd / 2), C.trim, cx, Y + Htot + 0.4, fz);
       bArch.add(new THREE.CylinderGeometry(0.55, 0.55, 0.16, 12).rotateX(PI / 2), C.gold, cx, Y + Htot + 0.4 + ph * 0.42, fz + sz * (pd / 2 + 0.06));
     }
     // Trống tròn + Mái vòm (dome r = φ⁴ = 6,85 m) + đèn lồng đỉnh
     const R_DOME = PHI ** 4, yDrum = Y + Htot + 0.6, hDrum = 3.2;
-    bArch.cyl(cx, yDrum, cz, R_DOME * 1.03, 0.35, C.trim, 24);
-    bArch.cyl(cx, yDrum + 0.35, cz, R_DOME, hDrum, C.wall, 24);
-    bArch.cyl(cx, yDrum + hDrum + 0.35, cz, R_DOME * 1.05, 0.38, C.trim, 24);
+    bArch.cyl(cx, yDrum, cz, R_DOME * 1.03, 0.35, C.trim, 18);
+    bArch.cyl(cx, yDrum + 0.35, cz, R_DOME, hDrum, C.wall, 18);
+    bArch.cyl(cx, yDrum + hDrum + 0.35, cz, R_DOME * 1.05, 0.38, C.trim, 18);
     const yDome = yDrum + hDrum + 0.73, hDome = R_DOME / PHI * 1.15;
     const domePts = [];
-    for (let i = 0; i <= 8; i++) { const t = i / 8 * PI / 2; domePts.push(new THREE.Vector2(Math.max(1.2, R_DOME * Math.cos(t)), hDome * Math.sin(t))); }
-    bArch.add(new THREE.LatheGeometry(domePts, 24), C.roof, cx, yDome, cz);
-    for (let k = 0; k < 4; k++) bArch.add(new THREE.TorusGeometry(R_DOME, 0.14, 5, 16, PI).scale(1, hDome / R_DOME, 1), C.roofD, cx, yDome, cz, k * PI / 4);
+    for (let i = 0; i <= 7; i++) { const t = i / 7 * PI / 2; domePts.push(new THREE.Vector2(Math.max(1.2, R_DOME * Math.cos(t)), hDome * Math.sin(t))); }
+    bArch.add(new THREE.LatheGeometry(domePts, 18), C.roof, cx, yDome, cz);
+    for (let k = 0; k < 4; k++) bArch.add(new THREE.TorusGeometry(R_DOME, 0.14, 4, 14, PI).scale(1, hDome / R_DOME, 1), C.roofD, cx, yDome, cz, k * PI / 4);
     // Đèn lồng đỉnh + chóp vàng
     const yLan = yDome + hDome;
     bArch.cyl(cx, yLan, cz, 1.35, 0.25, C.trim, 12);
@@ -475,13 +485,13 @@ export function createSchoolCampus(ctx) {
   // 2) Đài phun nước tròn tại z = −39 − 0,618·(68 − 39) = −56,9
   const Z_FT = -56.9, R_FT = 2.6;
   {
-    bCrt.cyl(0, Y + 0.08, Z_FT, R_FT + 0.25, 0.42, C.stone, 20);
-    bCrt.cyl(0, Y + 0.50, Z_FT, R_FT + 0.35, 0.10, C.trim, 20);
-    bCrt.cyl(0, Y + 0.50, Z_FT, R_FT, 0.04, C.glass, 20);
-    bCrt.cyl(0, Y + 0.50, Z_FT, 0.48, 1.25, C.trim, 12, 0.34);
-    bCrt.cyl(0, Y + 1.65, Z_FT, 1.15, 0.24, C.trim, 16, 0.45);
-    bCrt.cyl(0, Y + 1.88, Z_FT, 1.05, 0.04, C.glass, 16);
-    bCrt.cyl(0, Y + 1.88, Z_FT, 0.24, 0.72, C.trim, 10, 0.16);
+    bCrt.cyl(0, Y + 0.08, Z_FT, R_FT + 0.25, 0.42, C.stone, 16);
+    bCrt.cyl(0, Y + 0.50, Z_FT, R_FT + 0.35, 0.10, C.trim, 16);
+    bCrt.cyl(0, Y + 0.50, Z_FT, R_FT, 0.04, C.glass, 16);
+    bCrt.cyl(0, Y + 0.50, Z_FT, 0.48, 1.25, C.trim, 10, 0.34);
+    bCrt.cyl(0, Y + 1.65, Z_FT, 1.15, 0.24, C.trim, 12, 0.45);
+    bCrt.cyl(0, Y + 1.88, Z_FT, 1.05, 0.04, C.glass, 12);
+    bCrt.cyl(0, Y + 1.88, Z_FT, 0.24, 0.72, C.trim, 8, 0.16);
     bCrt.add(new THREE.SphereGeometry(0.22, 8, 6), C.gold, 0, Y + 2.74, Z_FT);
     for (let k = 0; k < 8; k++) {
       const a = k * PI / 4;
