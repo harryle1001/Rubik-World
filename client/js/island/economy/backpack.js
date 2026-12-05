@@ -136,7 +136,7 @@ export function createBackpack(ctx) {
     if (it.tab === 'wear' || it.tab === 'pet') { const on = worn(it); return `<div class="t"><b>${it.icon} ${esc(it.name)}</b>${esc(it.desc)}</div><button class="${on ? '' : 'pri'}" data-a="wear">${it.tab === 'pet' ? (on ? 'Cất' : 'Dắt theo') : (on ? 'Tháo' : 'Mặc')}</button>`; }
     if (it.tab === 'use') return `<div class="t"><b>${it.icon} ${esc(it.name)} ×${ctx.wear ? ctx.wear.count(it.id) : 0}</b>💡 ${esc(it.desc)}</div><button class="pri" data-a="use">✨ Dùng</button>`;
     if (it.tab === 'ride') return `<div class="t"><b>${it.icon} ${esc(it.name)}</b>${esc(it.desc)}</div><button class="pri" data-a="ride">${it.kind === 'plane' ? '🛫 Tới sân bay' : 'Gọi ra'}</button>`;
-    const n = (((P() && P().bag) || {}) || {})[it.id] | 0;
+    const n = ((P() && P().bag) || {})[it.id] | 0;
     return `<div class="t"><b>${it.icon} ${esc(it.name)} ×${n}</b>💡 ${esc(it.desc)}</div><button data-a="sell1">Bán 1 · ${priceHtml({ gold: it.sell }, 14)}</button>${n > 1 ? `<button class="pri" data-a="sellall">Bán hết · ${priceHtml({ gold: it.sell * n }, 14)}</button>` : ''}`;
   }
   function render() {

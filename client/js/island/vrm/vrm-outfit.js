@@ -15,6 +15,7 @@ const dark = (h, k) => '#' + new THREE.Color(h).multiplyScalar(k).getHexString()
 export const PALETTE = Object.fromEntries(HOUSES.map(h => [h.id, { robe: dark(h.col, 0.3), trim: dark(h.col2, 0.8), name: h.name, bow: h.col }]));
 PALETTE.teacher = { robe: '#2b3352', trim: '#d4b45a', name: 'Thầy cô', bow: '#d4b45a' };
 PALETTE.school = { robe: '#d8232a', trim: '#d8232a', name: 'Trường Rubik', bow: '#d8232a' };   // khăn quàng đỏ
+const AODAI = { robe: '#3a6fcc', trim: '#d4a24a', quan: '#f6f1e6', name: 'Áo dài' };   // PAL rubikB · PHI_GOLD (đồng) · flowerWhite (quần)
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -65,7 +66,7 @@ export function dressVrm(vrm, model, opt = {}) {
   // ---- lát cắt thân (đỉnh của da thân, áo, váy ở tư thế nghỉ) → bán kính áo theo chiều cao ----
   const BIN = 0.02 * S, bins = new Map(), v = V(), hairPts = [], facePts = [];
   model.traverse(o => {
-    if (!o.isSkinnedMesh) return; const k = o.userData.vrmKind; if (!['skin', 'tops', 'bottoms', 'hair', 'neck'].includes(k)) return;
+    if (!o.isSkinnedMesh) return; const k = o.userData.vrmKind; if (!['skin', 'tops', 'bottoms', 'hair', 'neck'].includes(k) || (opt.aodai && k === 'bottoms')) return;   // áo dài: quần/váy gốc ẩn, thay quần ống rộng
     const morph = Object.keys(o.geometry.morphAttributes).length, pa = o.geometry.attributes.position, step = pa.count > 6000 ? 2 : 1;
     for (let i = 0; i < pa.count; i += step) {
       v.fromBufferAttribute(pa, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld);
@@ -91,7 +92,7 @@ export function dressVrm(vrm, model, opt = {}) {
     if (y >= hips.y) { const e = ext(y), zc = (e.z1 + e.z0) / 2, zr = (e.z1 - e.z0) / 2; return { y, rx: Math.max(e.x + m, hip.rx * 0.9), zf: zr + m, zb: zr + m, zc }; }
     const t = (hips.y - y) / (hips.y - hemY), e = ext(y), zc = lerp(hip.zc, (e.z1 + e.z0) / 2, 0.5);
     const cap = 9;   // (váy liền đã cắt dưới eo trước khi đo → không cần chặn)
-    return { y, rx: Math.min(Math.max(hip.rx, e.x + m), cap) * (1 + 0.146 * t), zf: Math.min(Math.max(hip.zf, e.z1 - zc + m), cap * 0.8) + 0.03 * S * t, zb: Math.min(Math.max(hip.zb, zc - e.z0 + m), cap * 0.8) + 0.045 * S * t, zc };
+    return { y, rx: Math.min(Math.max(hip.rx, e.x + m), cap) * (1 + (opt.aodai ? 0.06 : 0.146) * t), zf: Math.min(Math.max(hip.zf, e.z1 - zc + m), cap * 0.8) + 0.03 * S * t, zb: Math.min(Math.max(hip.zb, zc - e.z0 + m), cap * 0.8) + 0.045 * S * t, zc };
   };
   // khe xẻ trước (nửa góc, rad): cổ chữ V rộng → khép ở eo → hơi mở ở gấu
   const gapAt = y => y > chest.y ? lerp(0.2, 0.62, smooth(chest.y, collarY, y)) : y > hips.y ? lerp(0.1, 0.2, smooth(hips.y, chest.y, y)) : opt.closed ? lerp(0.1, 0.05, smooth(hips.y, hemY, y)) : lerp(0.1, 0.3, smooth(hips.y, hemY, y));
@@ -138,15 +139,34 @@ export function dressVrm(vrm, model, opt = {}) {
   if (opt.robe !== false) {
     const thetas = r => { const g = gapAt(r.y); return [...Array(M)].map((_, j) => g + (2 * Math.PI - 2 * g) * j / (M - 1)); };
     const shell = (sk, d, flip) => sk.grid(R.map(r => thetas(r).map(th => { const p = surf(r, th, d); return sk.v(p.x, p.y, p.z, wRobe(p.y, th, p.x)); })), flip);
+    const sh2 = (sk, rows, ths, d, flip) => sk.grid(rows.map(r => ths.map(th => { const p = surf(r, th, d); return sk.v(p.x, p.y, p.z, wRobe(p.y, th, p.x)); })), flip);
+    if (opt.aodai) {   // ÁO DÀI (cửa hàng): thân kín ôm, xẻ tà 2 bên từ eo (tà trước theo đùi, tà sau theo 4 dây vải), cổ đứng + 5 khuy chéo, viền gấu đồng
+      const sl = 0.16, up = R.filter(r => r.y >= hips.y - 1e-6), lo = R.filter(r => r.y <= hips.y + 1e-6), full = [...Array(M + 1)].map((_, j) => 2 * Math.PI * j / M);
+      sh2(A, up, full, 0, false); sh2(A, up, full, -0.007 * S, true);
+      for (const [a0, a1] of [[-Math.PI / 2 + sl, Math.PI / 2 - sl], [Math.PI / 2 + sl, 3 * Math.PI / 2 - sl]]) {
+        const ths = [...Array(13)].map((_, j) => lerp(a0, a1, j / 12));
+        sh2(A, lo, ths, 0, false); sh2(A, lo, ths, -0.007 * S, true);
+        sh2(T, [ring(hemY + 0.03 * S), R[R.length - 1]], ths, 0.0035 * S, false);   // viền gấu tà
+      }
+      const e = ext(collarY + 0.02 * S), zc = (e.z1 + e.z0) / 2, rx = Math.min(e.x, 0.06 * S) + 0.012 * S, rz = Math.min((e.z1 - e.z0) / 2, 0.06 * S) + 0.012 * S, nA = 20;
+      const cr = (sk, y, k, w) => [...Array(nA + 1)].map((_, i) => { const a = 2 * Math.PI * i / nA; return sk.v(rx * k * Math.sin(a), y, zc + rz * k * Math.cos(a), w); });
+      const c0 = [collarY - 0.012 * S, 1.08, { [iU]: 1 }], c1 = [collarY + 0.04 * S, 1, { [iN]: 0.5, [iU]: 0.5 }];
+      A.grid([cr(A, ...c0), cr(A, ...c1)], true); A.grid([cr(A, ...c0), cr(A, ...c1)]);   // cổ đứng 2 mặt
+      T.grid([cr(T, c1[0] - 0.006 * S, 1.012, c1[2]), cr(T, c1[0] + 0.002 * S, 1.012, c1[2])], true);   // viền đồng mép cổ
+      const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Zv = new THREE.Vector3(0, 0, 1);
+      for (let i = 0; i < 5; i++) { const t = (i + 0.5) / 5, x = lerp(-0.012 * S, -shX * 0.62, t), y = lerp(collarY - 0.02 * S, lArm.y - 0.07 * S, t), r = ring(y), p = surf(r, Math.asin(Math.max(-1, Math.min(1, x / r.rx))), 0.004 * S);
+        T.box(p, X, Y, Zv, 0.007 * S, 0.0045 * S, 0.003 * S, { [y >= chest.y ? iU : iC]: 1 }); }   // khuy chéo từ cổ sang nách phải
+    } else {
     shell(A, 0, false); shell(A, -0.007 * S, true);   // lót trong cùng màu thân (đỡ 1 vật liệu)
-    const band = (y0, y1, th0, th1, d, n = 2) => { const rows = []; for (let i = 0; i < R.length; i++) { const r = R[i]; if (r.y > y0 + 1e-6 || r.y < y1 - 1e-6) continue; rows.push([...Array(n + 1)].map((_, k) => { const th = lerp(th0(r), th1(r), k / n), p = surf(r, th, d); return T.v(p.x, p.y, p.z, wRobe(p.y, th, p.x)); })); } T.grid(rows); };
+    const band =(y0, y1, th0, th1, d, n = 2) => { const rows = []; for (let i = 0; i < R.length; i++) { const r = R[i]; if (r.y > y0 + 1e-6 || r.y < y1 - 1e-6) continue; rows.push([...Array(n + 1)].map((_, k) => { const th = lerp(th0(r), th1(r), k / n), p = surf(r, th, d); return T.v(p.x, p.y, p.z, wRobe(p.y, th, p.x)); })); } T.grid(rows); };
     const tw = 0.032 * S;   // viền trước rộng ~3 cm (góc ≈ cung / bán kính ngang)
     band(collarY, hemY, r => gapAt(r.y), r => gapAt(r.y) + tw / Math.max(r.rx, 0.05), 0.003 * S);
     band(collarY, hemY, r => -gapAt(r.y) - tw / Math.max(r.rx, 0.05), r => -gapAt(r.y), 0.003 * S);
     // gấu áo: dải 4 cm quanh dưới cùng
     { const r0 = R[R.length - 1], r1 = { ...ring(hemY + 0.045 * S) }; const ths = thetas(r0); const row = (r, d) => ths.map(th => { const p = surf(r, th, d); return T.v(p.x, p.y, p.z, wRobe(p.y, th, p.x)); }); T.grid([row(r1, 0.0035 * S), row(r0, 0.0035 * S)]); }
+    }   // hết áo choàng đồng phục (khác áo dài)
     // váy xếp ly màu áo (mẫu mặc váy liền: váy gốc đã cắt dưới eo) — trong áo choàng, tới trên gối, 24 nếp
-    if (opt.closed) {
+    if (opt.closed && !opt.aodai) {
       const yT = hips.y + 0.03 * S, yB = lerp(hips.y, knee.y, 1.15), nY = 5, nT = 48, rows = [];
       for (let i = 0; i <= nY; i++) { const t = i / nY, yy = lerp(yT, yB, t), r = ring(yy), k = 0.93 + 0.06 * t;
         rows.push([...Array(nT + 1)].map((_, j) => { const th = 2 * Math.PI * j / nT, pl = 1 + (j % 2 ? 0.035 : -0.01) * t, p = new THREE.Vector3(r.rx * k * pl * Math.sin(th), yy, r.zc + (Math.cos(th) >= 0 ? r.zf : r.zb) * k * pl * Math.cos(th)); return A.v(p.x, p.y, p.z, wRobe(p.y, th, p.x)); })); }
@@ -166,7 +186,7 @@ export function dressVrm(vrm, model, opt = {}) {
     // tay áo loe (T-pose: tay dọc trục x)
     for (const [P0, P1, P2, iA, iF] of [[lArm, lElb, lHand, iLA, iLF], [rArm, rElb, rHand, iRA, iRF]]) {
       const sx = Math.sign(P0.x), L = P2.x - P0.x, ue = (P1.x - P0.x) / L, us = [-0.12, 0.05, 0.25, ue - 0.06, ue + 0.06, 0.72, 0.9, 1.02], nS = 14;
-      const rows = us.map(u => { const cx = P0.x + L * u, cy = lerp(P0.y, P2.y, Math.max(0, u)) - 0.006 * S, r = (u < ue ? lerp(0.084, 0.078, Math.max(0, u) / ue) : lerp(0.078, 0.104, smooth(ue, 1.02, u))) * S;
+      const rows = us.map(u => { const cx = P0.x + L * u, cy = lerp(P0.y, P2.y, Math.max(0, u)) - 0.006 * S, r = (u < ue ? lerp(0.084, 0.078, Math.max(0, u) / ue) : lerp(0.078, opt.aodai ? 0.07 : 0.104, smooth(ue, 1.02, u))) * S;   // áo dài: tay ôm, không loe
         const w = u < 0.12 ? { [iU]: 1 - smooth(-0.12, 0.12, u), [iA]: smooth(-0.12, 0.12, u) } : { [iA]: 1 - smooth(ue - 0.08, ue + 0.08, u), [iF]: smooth(ue - 0.08, ue + 0.08, u) };
         return [...Array(nS + 1)].map((_, k) => { const a = 2 * Math.PI * k / nS; return [cx, cy + r * Math.cos(a), P0.z + r * Math.sin(a) * 1.05, w]; }); });
       const flipOuter = sx > 0;
@@ -175,6 +195,19 @@ export function dressVrm(vrm, model, opt = {}) {
       // viền cổ tay
       const last = rows[rows.length - 1], prev = rows[rows.length - 2]; T.grid([prev, last].map((row, ri) => row.map(([x, y, z, w]) => { const cy = row.reduce((s, q) => s + q[1], 0) / row.length, k = 1.012 + ri * 0.004; return T.v(ri ? x : lerp(prev[0][0], last[0][0], 0.6), cy + (y - cy) * k, P0.z + (z - P0.z) * k, w); })), flipOuter);
     }
+  }
+  // ---- quần trắng ống rộng đi cùng áo dài (thay váy/quần gốc đã ẩn) ----
+  const Q = new Skin();
+  if (opt.aodai) for (const sd of ['left', 'right']) {
+    const uL = wp(sd + 'UpperLeg'), kL = wp(sd + 'LowerLeg'), fL = wp(sd + 'Foot'); if (!uL || !kL || !fL) continue;
+    const iT = B(sd[0] + 'leg', raw(sd + 'UpperLeg')), iK = B(sd[0] + 'shin', raw(sd + 'LowerLeg')), nS = 14;
+    const pts = [{ x: uL.x * 0.7, y: hips.y + 0.02 * S, z: uL.z }, uL, kL, { x: fL.x, y: fL.y + 0.035 * S, z: fL.z }];
+    const at = y => { for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1]; if (y <= a.y + 1e-6 && y >= b.y - 1e-6) { const t = (a.y - y) / (a.y - b.y || 1); return [lerp(a.x, b.x, t), lerp(a.z, b.z, t)]; } } return [fL.x, fL.z]; };
+    const ys = [pts[0].y, uL.y, lerp(uL.y, kL.y, 0.5), kL.y + 0.03 * S, kL.y - 0.03 * S, lerp(kL.y, pts[3].y, 0.5), pts[3].y];
+    const rows = k => ys.map(y => { const [cx, cz] = at(y), r = lerp(0.095, 0.088, smooth(pts[0].y, pts[3].y, y)) * S * k, wt = smooth(kL.y - 0.04 * S, kL.y + 0.04 * S, y);
+      const w = y > uL.y ? { [iH]: 0.5, [iT]: 0.5 } : { [iT]: wt, [iK]: 1 - wt };
+      return [...Array(nS + 1)].map((_, j) => { const a = 2 * Math.PI * j / nS; return Q.v(cx + r * Math.sin(a), y, cz + r * Math.cos(a), w); }); });
+    Q.grid(rows(1), false); Q.grid(rows(0.96), true);   // ngoài + lót
   }
   // ---- khăn quàng sọc (vòng cổ + 2 đuôi) — sọc theo Fibonacci 5:1:2:1:3 (khác sọc đều) ----
   if (opt.scarf) {
@@ -257,9 +290,9 @@ export function dressVrm(vrm, model, opt = {}) {
 
   // ---- lưới + vật liệu ----
   const skel = new THREE.Skeleton(bones), group = [];
-  const pal = PALETTE[opt.house] || PALETTE.long, matA = mtoon(pal.robe, S, true), matT = mtoon(pal.trim, S, false), matN = mtoon('#6b4528', S, false);   // gỗ đũa
+  const pal = opt.aodai ? AODAI : PALETTE[opt.house] || PALETTE.long, matA = mtoon(pal.robe, S, true), matT = mtoon(pal.trim, S, false), matN = mtoon('#6b4528', S, false);   // gỗ đũa
   const mk = (sk, mats, name) => { if (!sk.idx.length) return null; const g = sk.geometry(); if (mats.length > 1) { g.addGroup(0, g.index.count, 0); g.addGroup(0, g.index.count, 1); } const me = new THREE.SkinnedMesh(g, mats.length > 1 ? mats : mats[0]); me.name = name; me.frustumCulled = false; me.castShadow = name === 'robe'; model.add(me); me.updateMatrixWorld(true); me.bind(skel, me.matrixWorld); group.push(me); return me; };
-  parts.robe = mk(A, matA, 'robe'); parts.trim = mk(T, matT, 'trim'); parts.wand = mk(N, matN, 'wand');
+  parts.robe = mk(A, matA, 'robe'); parts.trim = mk(T, matT, 'trim'); parts.wand = mk(N, matN, 'wand'); parts.quan = Q.idx.length ? mk(Q, mtoon(AODAI.quan, S, true), 'quan') : null;
   const tris = group.reduce((s, me) => s + me.geometry.index.count / 3, 0);
 
   // ---- SpringBone vạt sau + va chạm chân; tóc va chạm lưng áo ----
@@ -278,8 +311,8 @@ export function dressVrm(vrm, model, opt = {}) {
   return {
     group, parts, tris, outlines, S, headTop, eye,
     mats: { robe: matA[0], robeOutline: matA[1], trim: matT[0] },
-    house: opt.house, robeCol: null,
-    setHouse(id) { this.house = id; const p = PALETTE[id] || PALETTE.long; for (const [m, c] of [[matA[0], this.robeCol || p.robe], [matT[0], p.trim]]) { m.color.set(c); m.shadeColorFactor.set(c).multiplyScalar(0.62); } },
+    house: opt.house, robeCol: null, aodai: !!opt.aodai,
+    setHouse(id) { this.house = id; const p = this.aodai ? AODAI : PALETTE[id] || PALETTE.long; /* áo dài giữ màu riêng khi đổi nhà */ for (const [m, c] of [[matA[0], this.robeCol || p.robe], [matT[0], p.trim]]) { m.color.set(c); m.shadeColorFactor.set(c).multiplyScalar(0.62); } },
     setRobe(col) { this.robeCol = col || null; this.setHouse(this.house); },   // áo choàng mua ở Phố Phép Thuật (academy/wear.js): đổi màu áo đồng phục, không mặc chồng áo thứ hai
     setWand(on) { if (parts.wand) parts.wand.visible = !!on; },
   };

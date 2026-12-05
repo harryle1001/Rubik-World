@@ -3,9 +3,9 @@
 // Cập nhật mỗi khung ở mọi nơi trên đảo (không phụ thuộc chunk Học viện). Chỉ đặt model + màu, không dựng hình.
 import * as THREE from 'three';
 import { loadModel, loadAnimated, animator } from '../models.js';
-import { mountWear, unmountWear, swingWear, GLASS_ID } from '../economy/wear-art.js';
-const freeObjs = objs => { for (const o of objs || []) { o.removeFromParent(); o.traverse(m => { if (m.isMesh && !m.userData.outline) m.geometry.dispose(); }); } };   // gỡ + giải phóng lưới đồ đã gắn   // đồ mặc mỗi món một kiểu (nhân vật VRM)
+import { mountWear, unmountWear, swingWear, GLASS_ID } from '../economy/wear-art.js';   // đồ mặc mỗi món một kiểu (nhân vật VRM)
 import { loadAvatar, saveAvatar } from '../vrm/avatar.js';
+const freeObjs = objs => { for (const o of objs || []) { o.removeFromParent(); o.traverse(m => { if (m.isMesh && !m.userData.outline) m.geometry.dispose(); }); } };   // gỡ + giải phóng lưới đồ đã gắn
 
 export const CAPES = [
   { id: 'cape-do', name: 'Múa Lân', col: '#9b2335' }, { id: 'cape-lam', name: 'Thiên Văn', col: '#24346b' }, { id: 'cape-luc', name: 'Áo tơi lá', col: '#2f6b45' },
@@ -69,9 +69,10 @@ export function createWear(ctx) {
   function refreshArt() {
     const hero = ctx.player.hero; if (!hero || !hero.isVrm) { if (art.w) { unmountWear(art.w); art.w = null; art.key = ''; art.hero = null; } return; }   // nhân vật chibi: gỡ đồ VRM
     // áo choàng mua THAY áo đồng phục nhà (không khoác chồng): dựng lại nhân vật không áo đồng phục → giữ váy/áo VRoid gốc bên trong
-    const L = loadAvatar(ctx), wantRobe = !st.eq.cape;
-    if (L && L.role !== 'teacher' && (L.robe !== false) !== wantRobe && ctx.onAvatar) { if (wantRobe) delete L.robe; else L.robe = false; saveAvatar(ctx, L); ctx.onAvatar(L); return; }   // nhân vật mới → update() gọi lại refreshArt
-    const ids = artIds(), key = ids.join(','); if (art.hero === hero && art.key === key) return;
+    // áo dài: dựng như áo đồng phục (ôm xương, có tay áo, quần ống rộng) trong vrm-outfit.js, không gắn bản cứng wear-art
+    const L = loadAvatar(ctx), want = st.eq.cape === 'cape-ao-dai' ? 'aodai' : !st.eq.cape, cur = L && (L.robe === 'aodai' ? 'aodai' : L.robe !== false);
+    if (L && L.role !== 'teacher' && cur !== want && ctx.onAvatar) { if (want === true) delete L.robe; else L.robe = want; saveAvatar(ctx, L); ctx.onAvatar(L); return; }   // nhân vật mới → update() gọi lại refreshArt
+    const ids = artIds().filter(id => id !== 'cape-ao-dai'), key = ids.join(','); if (art.hero === hero && art.key === key) return;
     unmountWear(art.w); art.w = mountWear(hero, ctx.player.root, ids); art.key = key; art.hero = hero;
     if (ctx.net && ctx.net.sendLook) ctx.net.sendLook();   // người chơi khác thấy ngay bộ đồ mới
     const shoes = ids.some(id => id.startsWith('shoe-'));     // giày mua: ẩn giày gốc VRM

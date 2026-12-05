@@ -28,7 +28,8 @@ export function outfitFor(look) {
   const L = look || {};
   if (L.role === 'teacher') return { house: 'teacher', robe: L.robe !== false, hood: false, scarf: false, tie: false, hat: L.hat || false, glasses: L.glasses || 'none', wand: !!L.wand };
   if (L.outfit === 'school') return { house: 'school', robe: false, scarf: true, tie: false, hat: false, glasses: L.glasses || 'none', wand: false };
-  return { house: L.house || 'long', robe: L.robe !== false, hood: L.robe !== false, scarf: L.scarf === true, tie: L.tie !== false, hat: L.hat || false, glasses: L.glasses || 'none', wand: !!L.wand };
+  const ad = L.robe === 'aodai';   // áo dài mua ở cửa hàng: dựng như áo đồng phục (ôm xương, có tay áo) + quần ống rộng
+  return { house: L.house || 'long', robe: L.robe !== false, aodai: ad, hood: L.robe !== false && !ad, scarf: L.scarf === true, tie: L.tie !== false && !ad, hat: L.hat || false, glasses: L.glasses || 'none', wand: !!L.wand };
 }
 
 const _q = new THREE.Quaternion(), _qa = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
@@ -51,6 +52,7 @@ export async function loadVrmHero(look = {}, opt = {}) {
   }
   const fit = dressVrm(vrm, model, out);
   if (out.scarf) hideParts(vrm, ['neck']);
+  if (out.aodai) hideParts(vrm, ['bottoms', 'neck']);   // quần/váy gốc → quần ống rộng; nơ cổ gốc → cổ đứng áo dài
   // cỡ: chiều cao tự nhiên của mẫu (đỉnh tóc) → height mong muốn
   const nat = Math.max(fit.headTop, 1.2), height = opt.height || nat; model.userData.k = height / nat;
   vrm.scene.scale.setScalar(1); model.scale.setScalar(1);

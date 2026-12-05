@@ -18,13 +18,13 @@ const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 50);
 scene.add(new THREE.HemisphereLight('#fff6e8', '#b9a4c8', 1.4)); const sun = new THREE.DirectionalLight('#fff0d2', 2.2); sun.position.set(2, 4, 3); scene.add(sun);
 const floor = new THREE.Mesh(new THREE.CircleGeometry(1.6, 32), new THREE.MeshToonMaterial({ color: '#d6ccbb' })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
 const root = new THREE.Group(); scene.add(root);
-const look = { base: Q.get('base') || 'victoria', robe: ids.some(i => i.startsWith('cape-')) ? false : undefined, glasses: Q.get('glasses') || 'none', hair: '#4a3226', eye: '#6a4630', skin: 1, house: 'long' };
+const look = { base: Q.get('base') || 'victoria', robe: ids.includes('cape-ao-dai') ? 'aodai' : ids.some(i => i.startsWith('cape-')) ? false : undefined,   /* áo dài: dựng trong vrm-outfit (như game) */ glasses: Q.get('glasses') || 'none', hair: '#4a3226', eye: '#6a4630', skin: 1, house: 'long' };
 const npc = Q.get('npc');   // ?npc=<kiểu>: nhân vật người chơi khác qua mạng (characters.js loadHero) thay cho VRM
 const hero = npc ? await (await import('./js/island/characters.js')).loadHero(npc) : await loadVrmHero(look, { set: 'full', height: look.base === 'hair-m' ? 1.66 : 1.58 });
 if (npc) { const b = []; hero.model.traverse(o => (o.isBone || o.isMesh) && b.push((o.isMesh ? 'M:' : '') + o.name)); console.log('BONES', b.join(',')); }
 root.add(hero.model); hero.anim.play(Q.get('anim') === 'run' ? hero.set.run : hero.set.idle, 0);
 for (let i = 0; i < 30; i++) hero.anim.update(1 / 60);
-const GL = { round: 'glass-round', square: 'glass-square' }[look.glasses]; const w = mountWear(hero, root, GL && !ids.includes(GL) ? [...ids, GL] : ids);
+const GL = { round: 'glass-round', square: 'glass-square' }[look.glasses]; const wi = npc ? ids : ids.filter(i => i !== 'cape-ao-dai'); const w = mountWear(hero, root, GL && !wi.includes(GL) ? [...wi, GL] : wi);
 const mixers = [];
 if (Q.get('pets')) {   // ?pets=1: thú cưng mới xếp hàng, đi tại chỗ, mũi phải hướng về camera (+z) — kiểm trường ry trong academy/wear.js PETS
   const { PETS } = await import('./js/island/academy/wear.js'), { loadAnimated, loadModel, animator } = await import('./js/island/models.js');
