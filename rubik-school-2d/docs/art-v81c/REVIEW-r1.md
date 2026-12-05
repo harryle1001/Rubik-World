@@ -21,7 +21,7 @@ Kiểm lại sau sửa:
 - Vẽ thẳng người chơi 6 bộ đồ × 4 hướng (`docs/art-v81c/outfits-r1.png`: hoodie, vest, giáp, áo đấu, váy công chúa, áo Rubik; 2 hàng đầu có mũ lưỡi trai): lưng không còn cà vạt/khoá/túi, hoodie không che miệng, mũ 1px. 0 lỗi trang.
 - FPS: xem `phonecheck.md` (lượt r1).
 
-Còn lại (không sửa, ghi nhận): cà vạt vest vẫn thấy ở góc nhìn ngang (như mép cà vạt); số "10" áo đấu là chữ font của game cũ (có từ trước v81c).
+Hai điểm còn lại ở lượt này (cà vạt góc ngang, số "10" font cũ) đã sửa ở phần dưới.
 
 ## Claude chấm độc lập vòng 1 (`cham-diem.mjs`, 7,5/10) → sửa thêm (commit sau 134ed17)
 
