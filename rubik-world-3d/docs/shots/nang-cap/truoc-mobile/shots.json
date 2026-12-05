@@ -1,0 +1,377 @@
+{
+ "res": [
+  {
+   "id": "spawn",
+   "n": "Cổng trường (xuất phát)",
+   "ground": {
+    "calls": 220,
+    "tris": 689851
+   },
+   "top": {
+    "calls": 183,
+    "tris": 576762
+   }
+  },
+  {
+   "id": "B",
+   "n": "Đồi thông & Phố Đà Lạt",
+   "ground": {
+    "calls": 168,
+    "tris": 299778
+   },
+   "top": {
+    "calls": 140,
+    "tris": 246638
+   }
+  },
+  {
+   "id": "C",
+   "n": "Thư viện & Phố mua sắm",
+   "ground": {
+    "calls": 106,
+    "tris": 207945
+   },
+   "top": {
+    "calls": 114,
+    "tris": 229244
+   }
+  },
+  {
+   "id": "D",
+   "n": "Thể thao & Rubik Kart",
+   "ground": {
+    "calls": 142,
+    "tris": 240611
+   },
+   "top": {
+    "calls": 126,
+    "tris": 236314
+   }
+  },
+  {
+   "id": "E",
+   "n": "Làng nổi trên biển",
+   "ground": {
+    "calls": 91,
+    "tris": 124881
+   },
+   "top": {
+    "calls": 118,
+    "tris": 198903
+   }
+  },
+  {
+   "id": "K",
+   "n": "Sân bay Cánh Diều",
+   "ground": {
+    "calls": 150,
+    "tris": 203888
+   },
+   "top": {
+    "calls": 156,
+    "tris": 280693
+   }
+  },
+  {
+   "id": "F",
+   "n": "Công viên Safari",
+   "ground": {
+    "calls": 194,
+    "tris": 239772
+   },
+   "top": {
+    "calls": 134,
+    "tris": 226731
+   }
+  },
+  {
+   "id": "G",
+   "n": "Học viện Hoa Phượng",
+   "ground": {
+    "calls": 161,
+    "tris": 436881
+   },
+   "top": {
+    "calls": 113,
+    "tris": 151654
+   }
+  },
+  {
+   "id": "H",
+   "n": "Resort Biển Xanh",
+   "ground": {
+    "calls": 153,
+    "tris": 270136
+   },
+   "top": {
+    "calls": 134,
+    "tris": 210467
+   }
+  },
+  {
+   "id": "I",
+   "n": "Rừng & Đền Tri Thức",
+   "ground": {
+    "calls": 267,
+    "tris": 353357
+   },
+   "top": {
+    "calls": 143,
+    "tris": 210925
+   }
+  },
+  {
+   "id": "plaza",
+   "n": "Quảng trường",
+   "ground": {
+    "calls": 218,
+    "tris": 589802
+   },
+   "top": {
+    "calls": 196,
+    "tris": 496155
+   }
+  },
+  {
+   "id": "zen",
+   "n": "Rừng Thiền (Đền Tri Thức)",
+   "ground": {
+    "calls": 211,
+    "tris": 292674
+   },
+   "top": {
+    "calls": 174,
+    "tris": 239381
+   }
+  },
+  {
+   "id": "destiny",
+   "n": "Rừng Thiên Định",
+   "ground": {
+    "calls": 137,
+    "tris": 187427
+   },
+   "top": {
+    "calls": 86,
+    "tris": 126806
+   }
+  },
+  {
+   "id": "acad-quay",
+   "n": "Học viện Pha Lê — bến",
+   "ground": {
+    "calls": 141,
+    "tris": 345469
+   },
+   "top": {
+    "calls": 101,
+    "tris": 268144
+   }
+  },
+  {
+   "id": "acad-castle",
+   "n": "Học viện Pha Lê — lâu đài",
+   "ground": {
+    "calls": 156,
+    "tris": 443157
+   },
+   "top": {
+    "calls": 136,
+    "tris": 277051
+   }
+  },
+  {
+   "id": "alley",
+   "n": "Phố Phép Thuật",
+   "ground": {
+    "calls": 202,
+    "tris": 739897
+   },
+   "top": {
+    "calls": 110,
+    "tris": 388898
+   }
+  },
+  {
+   "id": "acad-forest",
+   "n": "Rừng Phép Thuật",
+   "ground": {
+    "calls": 96,
+    "tris": 152013
+   },
+   "top": {
+    "calls": 92,
+    "tris": 101741
+   }
+  },
+  {
+   "id": "acad-village",
+   "n": "Làng Học viện",
+   "ground": {
+    "calls": 112,
+    "tris": 373279
+   },
+   "top": {
+    "calls": 85,
+    "tris": 129730
+   }
+  },
+  {
+   "id": "reg:snow",
+   "n": "Núi Tuyết & Đài khí tượng",
+   "ground": {
+    "calls": 62,
+    "tris": 77641
+   },
+   "top": {
+    "calls": 44,
+    "tris": 80581
+   }
+  },
+  {
+   "id": "reg:village",
+   "n": "Làng Cổ Việt Nam",
+   "ground": {
+    "calls": 68,
+    "tris": 110336
+   },
+   "top": {
+    "calls": 35,
+    "tris": 56949
+   }
+  },
+  {
+   "id": "reg:coral",
+   "n": "Quần đảo San Hô",
+   "ground": {
+    "calls": 59,
+    "tris": 79459
+   },
+   "top": {
+    "calls": 37,
+    "tris": 60691
+   }
+  },
+  {
+   "id": "reg:future",
+   "n": "Thành phố Tương lai",
+   "ground": {
+    "calls": 75,
+    "tris": 77259
+   },
+   "top": {
+    "calls": 38,
+    "tris": 50851
+   }
+  },
+  {
+   "id": "mp:Hải đăng Mũi Sóng",
+   "n": "Hải đăng Mũi Sóng",
+   "ground": {
+    "calls": 82,
+    "tris": 93771
+   },
+   "top": {
+    "calls": 57,
+    "tris": 91244
+   }
+  },
+  {
+   "id": "mp:Học viện Pha Lê",
+   "n": "Học viện Pha Lê",
+   "ground": {
+    "calls": 147,
+    "tris": 327367
+   },
+   "top": {
+    "calls": 133,
+    "tris": 202227
+   }
+  },
+  {
+   "id": "mp:Đảo Đồi Thông",
+   "n": "Đảo Đồi Thông",
+   "ground": {
+    "calls": 66,
+    "tris": 78503
+   },
+   "top": {
+    "calls": 40,
+    "tris": 96284
+   }
+  },
+  {
+   "id": "mp:Ga Tàu Pha Lê",
+   "n": "Ga Tàu Pha Lê",
+   "ground": {
+    "calls": 181,
+    "tris": 221476
+   },
+   "top": {
+    "calls": 100,
+    "tris": 166311
+   }
+  },
+  {
+   "id": "mp:Ga Học viện",
+   "n": "Ga Học viện",
+   "ground": {
+    "calls": 133,
+    "tris": 225151
+   },
+   "top": {
+    "calls": 125,
+    "tris": 231295
+   }
+  },
+  {
+   "id": "mp:Làng chài Vịnh Én",
+   "n": "Làng chài Vịnh Én",
+   "ground": {
+    "calls": 125,
+    "tris": 158079
+   },
+   "top": {
+    "calls": 92,
+    "tris": 188880
+   }
+  },
+  {
+   "id": "trainA",
+   "n": "Ga tàu (đảo chính)",
+   "ground": {
+    "calls": 187,
+    "tris": 240645
+   },
+   "top": {
+    "calls": 80,
+    "tris": 143004
+   }
+  },
+  {
+   "id": "trainB",
+   "n": "Ga tàu (Học viện)",
+   "ground": {
+    "calls": 131,
+    "tris": 222646
+   },
+   "top": {
+    "calls": 125,
+    "tris": 200901
+   }
+  },
+  {
+   "id": "islet",
+   "n": "Đảo Đồi Thông",
+   "ground": {
+    "calls": 66,
+    "tris": 77783
+   },
+   "top": {
+    "calls": 40,
+    "tris": 96104
+   }
+  }
+ ],
+ "errors": []
+}
