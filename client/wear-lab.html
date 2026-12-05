@@ -24,7 +24,7 @@ const hero = npc ? await (await import('./js/island/characters.js')).loadHero(np
 if (npc) { const b = []; hero.model.traverse(o => (o.isBone || o.isMesh) && b.push((o.isMesh ? 'M:' : '') + o.name)); console.log('BONES', b.join(',')); }
 root.add(hero.model); hero.anim.play(Q.get('anim') === 'run' ? hero.set.run : hero.set.idle, 0);
 for (let i = 0; i < 30; i++) hero.anim.update(1 / 60);
-const w = mountWear(hero, root, ids);
+const GL = { round: 'glass-round', square: 'glass-square' }[look.glasses]; const w = mountWear(hero, root, GL && !ids.includes(GL) ? [...ids, GL] : ids);
 const mixers = [];
 if (Q.get('pets')) {   // ?pets=1: thú cưng mới xếp hàng, đi tại chỗ, mũi phải hướng về camera (+z) — kiểm trường ry trong academy/wear.js PETS
   const { PETS } = await import('./js/island/academy/wear.js'), { loadAnimated, loadModel, animator } = await import('./js/island/models.js');

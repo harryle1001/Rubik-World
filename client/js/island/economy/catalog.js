@@ -126,7 +126,7 @@ export const ITEMS = [
   U('use-phao-giay', '🎉', 'Pháo giấy', 3, 5, 'Khí nén trong ống bị giữ chặt. Khi giật dây, khí bung ra cùng lúc và đẩy giấy màu bay xa.'),
   U('use-banh-trung-thu', '🥮', 'Bánh trung thu', 8, 2, 'Bánh trung thu tròn như trăng rằm, là dịp cả nhà sum họp. Ăn vừa phải thôi: một chiếc bánh nướng nhiều năng lượng gần bằng 2 bát cơm.'),
   U('use-hat-giong-hoa', '🌻', 'Hạt giống hướng dương', 5, 3, 'Hạt trên bông hướng dương xếp thành các đường xoắn ốc, đếm được 34 đường xoắn theo một chiều và 55 đường theo chiều kia. Đó là hai số Fibonacci!'),
-  U('use-xa-phong', '🫧', 'Bong bóng xà phòng', 3, 5, 'Bong bóng luôn tròn, vì hình cầu chứa được nhiều khí nhất với ít màng nhất. Màng xà phòng mỏng nên ánh sáng phản xạ hai mặt tạo ra màu cầu vồng.'),
+  U('use-xa-phong', '🧼', 'Bong bóng xà phòng', 3, 5, 'Bong bóng luôn tròn, vì hình cầu chứa được nhiều khí nhất với ít màng nhất. Màng xà phòng mỏng nên ánh sáng phản xạ hai mặt tạo ra màu cầu vồng.'),
   U('use-but-cau-vong', '🖍️', 'Bút màu cầu vồng', 5, 3, 'Ánh nắng đi qua giọt mưa bị tách ra 7 màu. Cầu vồng luôn hiện ở phía đối diện với Mặt Trời.'),
   U('use-chuong-gio', '🎐', 'Chuông gió', 5, 3, 'Ống ngắn kêu cao, ống dài kêu trầm. Người làm chuông cắt 5 ống dài ngắn khác nhau để ra 5 nốt Đô, Rê, Mi, Son, La.'),
 ];

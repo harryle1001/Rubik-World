@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { loadModel, loadAnimated, animator } from '../models.js';
 import { mountWear, unmountWear, swingWear, GLASS_ID, HAT_OFF, KEEP_UNIFORM } from '../economy/wear-art.js';   // đồ mặc mỗi món một kiểu (nhân vật VRM)
+const freeObjs = objs => { for (const o of objs || []) { o.removeFromParent(); o.traverse(m => { if (m.isMesh && !m.userData.outline) m.geometry.dispose(); }); } };   // gỡ + giải phóng lưới đồ đã gắn
 import { loadAvatar, saveAvatar } from '../vrm/avatar.js';
 
 export const CAPES = [
@@ -66,7 +67,7 @@ function updateGrip(hero, grip) {
 // mặc đồ cho nhân vật bất kỳ (người chơi khác qua mạng, NPC): eq = { cape, hat, shoes, pack, glasses, scarf, acc, hand } (id món) → gắn đồ
 // dựng bằng code (economy/wear-art.js, mỗi món một kiểu) vào xương; trả về các phần đã gắn để lần sau gỡ
 export async function dressHero(hero, eq, old = []) {
-  for (const o of old) o.removeFromParent();
+  freeObjs(old);
   if (!hero || !eq) return [];
   const root = hero.model.parent || hero.model, hasHat = !!eq.hat;
   const ids = ['cape', 'hat', 'shoes', 'pack', 'glasses', 'scarf', 'acc', 'hand'].map(k => eq[k]).filter(id => id && !(hasHat && HAT_OFF.has(id)));
@@ -96,7 +97,7 @@ export function createWear(ctx) {
   // bộ đồ gửi cho người chơi khác (net.js sendLook): id từng món
   function lookIds() { const P = ctx.account && ctx.account.profile, wx = (P && P.wx) || {}, L = loadAvatar(ctx); return { cape: st.eq.cape || null, hat: st.eq.hat || null, shoes: wx.shoes || null, pack: wx.pack || null, acc: wx.acc || null, hand: wx.hand || null, glasses: (L && GLASS_ID[L.glasses]) || null, scarf: L && L.scarf ? (typeof L.scarf === 'string' ? L.scarf : 'scarf-fibo') : null }; }
   function refreshArt() {
-    const hero = ctx.player.hero; if (!hero || !hero.isVrm) return;
+    const hero = ctx.player.hero; if (!hero || !hero.isVrm) { if (art.w) { unmountWear(art.w); art.w = null; art.key = ''; art.hero = null; } return; }   // nhân vật chibi: gỡ đồ VRM
     // áo choàng mua THAY áo đồng phục nhà (không khoác chồng) trừ món có cờ keepUniform (áo phao): dựng lại nhân vật không áo đồng phục → giữ váy/áo VRoid gốc bên trong
     const L = loadAvatar(ctx), keepUniform = !!(ctx.eco?.ITEM?.[st.eq.cape]?.keepUniform || KEEP_UNIFORM.has(st.eq.cape)), wantRobe = !st.eq.cape || keepUniform;
     avatarHat = !!(L && L.hat);

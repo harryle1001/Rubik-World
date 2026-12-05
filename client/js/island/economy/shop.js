@@ -103,7 +103,7 @@ export function createShop(ctx) {
       if (r.payUrl) window.open(r.payUrl, '_blank', 'noopener'); return render();
     }
     if (a === 'buyuse') {   // vật phẩm dùng được: trừ đồng vàng như tiệm Phố Phép Thuật (máy chủ chỉ nhận trừ), cộng gói vào túi
-      const it = ITEM[sel]; if (!it || !ctx.wear) return;
+      const it = ITEM[sel]; if (!it || !ctx.wear || it.tab !== 'use' || !(it.price && it.price.gold > 0) || !(it.pack > 0)) return;
       if (eco.gold() < it.price.gold || !acc.addCoins(-it.price.gold)) { ctx.toast(`${ic('gold', 14)} Cần <b>${it.price.gold} đồng vàng</b> — học, làm nhiệm vụ, chơi mini game để kiếm thêm nhé!`, 3500); return render(); }
       ctx.wear.addItem(it.id, it.pack); ctx.sfx && ctx.sfx('coin'); ctx.toast(`🎁 Đã mua <b>${it.icon} ${it.name} ×${it.pack}</b> — dùng trong 🎒 Cặp sách › Vật phẩm.`, 3500); return render();
     }
