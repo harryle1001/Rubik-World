@@ -87,6 +87,9 @@ import { register as registerSport } from './island/mg/sport/index.js';
 import { register as registerVisit } from './island/mg/visit/index.js';
 import { createWallet } from './island/economy/wallet.js';
 import { createHudBar } from './island/hud-bar.js';
+import { createGoals } from './island/goals.js';
+import { createSight } from './island/sight.js';
+import { createRest } from './island/rest.js';
 import { createEmotes } from './island/emotes.js';
 import { createBackpack } from './island/economy/backpack.js';
 import { createShop } from './island/economy/shop.js';
@@ -178,9 +181,9 @@ const stats = ctx.stats = createStats(ctx); // nút 📊 FPS (phím P): FPS, ms,
 const brightness = ctx.brightness = createBrightness(ctx); // nút ☀️ chỉnh độ sáng (phím [ ])
 const tutorial = ctx.tutorial = createTutorial(ctx); // ❓ hướng dẫn chơi: chỉ mở khi bấm (menu ☰), không tự bật (tutorial.js)
 // 🎬 clip mở đầu (lần đầu vào game, sau đăng nhập): tải lười intro.js; xem lại ở menu ☰. ?test bỏ qua (thêm &intro để thử)
-ctx.opening = { active: false, play: o => import('./island/opening/index.js').then(m => m.playOpening(ctx, o)).catch(e => { console.warn('opening', e); ctx.opening.active = false; }) };   // 🧘 màn mở đầu: thiền dưới cây bồ đề
-ctx.intro = { open: false, tick: null, play: (o = {}) => ctx.intro.open ? null : document.body.classList.contains('st-cut') || ctx.mgActive ? ctx.toast('🎬 Xem lại clip sau khi xong đoạn hội thoại / trò chơi nhé!') : import('./island/intro.js').then(m => m.playIntro(ctx, o)).catch(e => { console.warn('intro', e); ctx.intro.open = false; }) };
-{ const Q = location.search, iv = setInterval(() => { if (loading.veil || !ctx.warmed) return; const a = ctx.account, box = document.getElementById('accBox'); if (!a || !a.profile || (box && !box.hidden) || document.body.classList.contains('rs-modal')) return; clearInterval(iv);
+ctx.opening = { active: false, play: o => { ctx.intro.pending = true; return import('./island/opening/index.js').then(m => m.playOpening(ctx, o)).catch(e => { console.warn('opening', e); ctx.opening.active = false; }).finally(() => { ctx.intro.pending = false; }); } };   // 🧘 màn mở đầu: thiền dưới cây bồ đề
+ctx.intro = { open: false, pending: false, decided: false, tick: null, play: (o = {}) => ctx.intro.open ? null : document.body.classList.contains('st-cut') || ctx.mgActive ? ctx.toast('🎬 Xem lại clip sau khi xong đoạn hội thoại / trò chơi nhé!') : (ctx.intro.pending = true, import('./island/intro.js').then(m => { const r = m.playIntro(ctx, o); ctx.intro.pending = false; return r; }).catch(e => { console.warn('intro', e); ctx.intro.open = ctx.intro.pending = false; })) };   // pending/decided: cốt truyện chờ clip tải xong (gd-loop: thoại không bị clip che)
+{ const Q = location.search, iv = setInterval(() => { if (loading.veil || !ctx.warmed) return; const a = ctx.account, box = document.getElementById('accBox'); if (!a || !a.profile || (box && !box.hidden) || document.body.classList.contains('rs-modal')) return; clearInterval(iv); ctx.intro.decided = true;
   let seen = !!a.profile.introSeen; try { seen = seen || localStorage.getItem('island.intro') === '1'; } catch (e) {} if ((!seen && !/[?&]test\b/.test(Q)) || /[?&]intro\b/.test(Q)) ctx.intro.play({ first: true });
   else { let off = /[?&]test\b/.test(Q) || navigator.webdriver; /* công cụ tự động (Playwright) bỏ qua, trừ ?opening */ try { off = off || localStorage.getItem('island.opening') === '0'; } catch (e) {} if (!off || /[?&]opening\b/.test(Q)) ctx.opening.play(); } }, 300); }   // 🧘 mỗi lần vào game: thiền dưới cây bồ đề (opening/index.js)
 const dive = createDive(ctx); // bơi & lặn biển, dưỡng khí, góc nhìn dưới nước (ctx.dive, ctx.underwater)
@@ -217,6 +220,9 @@ const silverBoard = ctx.silverBoard = createSilverBoard(ctx); // 🏄 Ván bạc
 const wallet = createWallet(ctx), backpack = createBackpack(ctx), shop = createShop(ctx), pickups = ctx.pickups = createPickups(ctx);
 document.getElementById('bSchool').onclick = () => school.goSchool();
 const emotes = ctx.emotes = createEmotes(ctx); // 😊 vòng cử chỉ (G), ngồi ghế, cho thú ăn, tưới cây, idle sống động, đồng bộ online (emotes.js)
+const sight = createSight(ctx); // 🔍 Mắt Tri Thức: câu đúng → 21 s nhặt đồ từ xa ×φ³ + vòng sáng (sight.js, gd-loop)
+const rest = createRest(ctx); // 🌿 nhắc nghỉ 34 phút + điểm dừng sau mỗi chương (rest.js, gd-loop)
+const goals = createGoals(ctx); // 📜 mục tiêu tiếp theo khi hết việc cốt truyện: ôn câu đến hạn · nơi chưa tới · bí mật (goals.js, gd-loop)
 createHudBar(ctx); // dải HUD gọn 1 hàng trên cùng + viên nhiệm vụ + menu ☰ (hud-bar.js)
 // Vào game: đứng trước cổng trường (giữa thế giới), camera nhìn về phía cổng
 player.teleport(SPAWN[0], SPAWN[1]); player.pos.y = Math.max(player.pos.y, 1.2); player.cam.yaw = -Math.PI / 2 + 0.75; player.cam.pitch = 0.3; player.cam.dist = 11; // nhìn chéo φ: tượng Rubik lệch sang bên, cổng + biển tên trọn khung
@@ -310,7 +316,7 @@ renderer.setAnimationLoop(now => {
   naturalist.update(dt); // sau player/skyshow: ống nhòm đặt lại camera
   feel.update(dt); juice.update(dt0);
   learn.update();
-  story.update(dt);
+  story.update(dt); goals.update(dt); sight.update(dt); rest.update(dt);
   ctx.flushOffer();
   brightness.update();
   tutorial.update(dt);

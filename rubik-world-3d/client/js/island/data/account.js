@@ -45,7 +45,10 @@ function restore(ls) {   // tiến độ trên server → máy này; trả về 
   } catch (e) {}
   return changed;
 }
-const needExp = L => Math.round(100 * Math.pow(L, 1.75));
+// XP cần để lên cấp (gd-loop, skill systems-balance §1): cấp đầu nhanh, giãn theo Fibonacci 21·F(L+3) → 42·… cấp 1→2 = 63 XP (~3 phút chương 1),
+// từ cấp 8 cộng đều 987/cấp (không nổ hàm mũ). Trước: 100·L^1,75 (cấp 1→2 = 100 XP ≈ 20 câu đúng).
+const FIB = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144];
+const needExp = L => L <= 8 ? 21 * FIB[L + 2] : 21 * FIB[10] + 987 * (L - 8);
 
 function migrate() {
   if (localStorage.getItem(MIGRATED)) return 0;

@@ -1,7 +1,7 @@
 // story/data.js — CỐT TRUYỆN CHÍNH "KHỐI RUBIK PHA LÊ" (chỉ dữ liệu, nguyên bản).
 // Bà Mù Màu (phản diện hài, không đáng sợ) lỡ tay làm vỡ Khối Rubik Pha Lê — viên ngọc giữ màu của cả thế giới — 8 mảnh văng khắp nơi,
 // thế giới nhạt dần. Em cùng Coach Ru (rồi Cú Thần) đi qua 8 vùng, mỗi chương 1 mảnh. Nhiệm vụ làm lần lượt (luôn biết việc tiếp theo).
-// Số nhiệm vụ 3 → 5, số câu hỏi 2 · 3 · 3 · 5 · 3 · 5 · 5 · 8, thưởng XP theo Fibonacci 21 → 610 (tiến dần).
+// Số nhiệm vụ 2 → 5 (chương 1 mở bằng việc chạy nhặt, gd-loop), số câu hỏi 2 · 3 · 3 · 5 · 3 · 5 · 5 · 8, thưởng XP theo Fibonacci 21 → 610 (tiến dần).
 // task: talk (nói chuyện) · quiz (thử thách kiến thức, learn.askSet) · collect (nhặt n vật) · goto (tới nơi) · cond (kỹ năng game: lặn, bay, phép, mini game…) · cast (niệm phép lên n mục tiêu)
 // at: [x, z] hoặc (ctx) → [x, z]; r: bán kính tới nơi (m). Mảnh pha lê hiện ở shard sau khi xong mọi nhiệm vụ.
 import { toWorld, FOREST, QUAY, CASTLE_L } from '../academy/plan.js';
@@ -21,11 +21,10 @@ const near = (c, at, r) => { const p = c.player.pos; return Math.hypot(p.x - at[
 
 export const CHAPTERS = [
   { id: 1, name: 'Mảnh Trắng', region: 'Trường Rubik', icon: '🏫', col: '#f4f6ff', subj: 'Toán', xp: 21, sao: 5, title: 'Học trò Rubik',
-    intro: [['ru', 'Chào em! Tôi là Coach Ru, huấn luyện viên Rubik của trường.'], ['mu', 'Hí hí! Khối Rubik Pha Lê đẹp quá, cho bà mượn ngắm tí… Ối! Rơi mất rồi!'], ['ru', 'Khối Pha Lê giữ màu cho cả thế giới. Nó vỡ thành 8 mảnh — mọi thứ đang nhạt dần kìa!'], ['ru', 'Đi nào! Mảnh đầu tiên ở ngay quảng trường cổng trường. Cứ theo mũi tên vàng nhé.']],
+    intro: [['ru', 'Chào em! Tôi là Coach Ru, huấn luyện viên Rubik của trường.'], ['mu', 'Hí hí! Khối Rubik Pha Lê đẹp quá, cho bà mượn ngắm tí… Ối! Rơi mất rồi!'], ['ru', 'Khối vỡ 8 mảnh, màu rơi thành giọt quanh đây — chạy nhặt mau! Cứ theo mũi tên vàng nhé.']],   // gd-loop: 3 câu, rồi CHẠY ngay (60 giây đầu không chỉ đọc)
     tasks: [
-      { type: 'talk', who: 'ru', at: [-62, 13], r: 4, text: 'Gặp Coach Ru ở cổng trường', lines: [['ru', 'Muốn ghép lại khối Rubik, mình phải giỏi đếm, giỏi tính.'], ['ru', 'Tới tượng Rubik, giải đố toán của tôi nhé!']] },
-      { type: 'quiz', who: 'ru', at: [-68, 4], s: ['toan'], n: 2, need: 1, text: 'Giải đố Toán của Coach Ru ở tượng Rubik' },
       { type: 'collect', at: [-75, 9], n: 3, spread: 15, icon: '💧', col: '#9ad8ff', text: 'Nhặt 3 giọt màu quanh quảng trường' },
+      { type: 'quiz', who: 'ru', at: [-68, 4], s: ['toan'], n: 2, need: 1, text: 'Giải đố Toán của Coach Ru ở tượng Rubik', lines: [['ru', 'Giỏi lắm! Muốn ghép lại khối Rubik, mình phải giỏi đếm, giỏi tính — trả lời đúng là màu bừng lại đấy!']] },
     ],
     shard: [-86, 9], outro: [['ru', 'Mảnh Trắng đây rồi! Màu trắng là tổng của mọi màu ánh sáng đấy.'], ['mu', 'Hừm… để bà xem các em tìm được mấy mảnh nào! Bà trốn ở thị trấn đây!'], ['ru', 'Mảnh tiếp theo ở phố. Đi thôi!']] },
 
