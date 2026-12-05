@@ -15,7 +15,7 @@ export function createSight(ctx) {
   const pos = geo.attributes.position; for (let i = 0; i < pos.count; i++) { const a = Math.atan2(pos.getZ(i), pos.getX(i)); const c = C[Math.floor(((a / (Math.PI * 2)) + 1) * 7) % 7]; col.push(c.r, c.g, c.b); }
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, fog: false });
-  const ring = new THREE.Mesh(geo, mat); ring.visible = false; ring.frustumCulled = false; ring.renderOrder = 3; ctx.scene.add(ring);
+  const ring = new THREE.Mesh(geo, mat); ring.visible = false; ring.frustumCulled = false; ring.renderOrder = 3; ring.userData.noCollide = true; ctx.scene.add(ring);
   addEventListener('learn:answer', e => {
     if (!e.detail || !e.detail.ok) return;
     const was = left > 0; left = DUR;
