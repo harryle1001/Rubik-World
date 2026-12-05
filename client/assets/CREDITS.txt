@@ -321,3 +321,19 @@ client/js/island/arch-tex.js — vân vữa/đá/ngói/gỗ tự vẽ bằng mã
   22. Cực quang (Aurora Borealis) — Frederic Edwin Church, 1865 — Public domain — https://commons.wikimedia.org/wiki/File:Frederic_Edwin_Church_-_Aurora_Borealis_-_Google_Art_Project.jpg
   23. Giữa dãy Sierra Nevada — Albert Bierstadt, 1868 — Public domain — https://commons.wikimedia.org/wiki/File:Albert_Bierstadt,_Among_the_Sierra_Nevada_Mountains.jpg
   24. Kẻ lữ hành trên biển sương mù — Caspar David Friedrich, circa 1817 — Public domain — https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg
+== Lâu đài phép (05/12) ==
+tex/ld_paving.jpg, tex/ld_paving_1k.jpg, tex/ld_paving_n.jpg
+  "PavingStones150" — ambientCG (Lennart Demes), CC0 1.0 — https://ambientcg.com/view?id=PavingStones150
+  (bản 512×512 Color + NormalGL cho điện thoại và bản 1024×1024 Color).
+models/kit/ld_lightpost.glb, ld_lantern.glb, ld_urn.glb, ld_bench.glb, ld_obelisk.glb, ld_fence_iron.glb
+  Kenney – Graveyard Kit, CC0 1.0 — https://kenney.nl/assets/graveyard-kit (https://opengameart.org/content/graveyard-kit)
+  (lightpost-single, lantern-candle, urn-round, bench, pillar-obelisk, iron-fence-border; nén Meshopt, texture WebP ≤ 512 px).
+models/kit/ld_pillar.glb
+  KayKit – Dungeon Remastered 1.0 (Kay Lousberg), CC0 1.0 — https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
+  (pillar_decorated; nén Meshopt, texture WebP ≤ 512 px).
+models/kit/ld_statue_horse.glb
+  Quaternius – Modular Dungeons Pack, CC0 1.0 — https://quaternius.com/packs/modulardungeon.html
+  (Statue_Horse; căn giữa và nén Meshopt).
+models/kit/ld_crystal_a.glb, ld_crystal_b.glb
+  Quaternius – Ultimate RPG Pack, CC0 1.0 — https://quaternius.com/packs/ultimaterpg.html
+  (Crystal1, Crystal5; căn giữa và nén Meshopt).

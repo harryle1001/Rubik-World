@@ -1,0 +1,166 @@
+{
+ "frames": 468,
+ "fps": 58.9,
+ "p50": 16.6,
+ "p95": 18.9,
+ "max": 129,
+ "long50": 1,
+ "still": 0,
+ "speedMed": 5.44,
+ "speedOff": 19,
+ "camOff": 17,
+ "pr": 1,
+ "pos": [
+  -803.1,
+  55.1,
+  -862.6
+ ],
+ "prof": {
+  "renderMs": 6.9,
+  "calls": 231,
+  "tris": 511139,
+  "upd": [
+   "perf 0.93",
+   "player 0.91",
+   "academy 0.90",
+   "academyCreatures 0.23",
+   "collide 0.17",
+   "alley 0.15",
+   "school 0.15",
+   "aircraft 0.12",
+   "story 0.09",
+   "train 0.07",
+   "sea 0.05",
+   "wild 0.05"
+  ]
+ },
+ "groups": {
+  "academy#11003": [
+   "146k",
+   17,
+   "10k sh"
+  ],
+  "Group#436": [
+   "27k",
+   16,
+   "22k sh"
+  ],
+  "ocean#62": [
+   "16k",
+   1,
+   "0k sh"
+  ],
+  "waymarks#1066": [
+   "8k",
+   1,
+   "0k sh"
+  ],
+  "academy-court-dress#15756": [
+   "6k",
+   2,
+   "0k sh"
+  ],
+  "academy-pitch#12359": [
+   "5k",
+   2,
+   "3k sh"
+  ],
+  "Mesh#4305": [
+   "4k",
+   1,
+   "0k sh"
+  ],
+  "academy-creatures#11347": [
+   "4k",
+   8,
+   "0k sh"
+  ],
+  "academy-tree#11358": [
+   "3k",
+   2,
+   "3k sh"
+  ],
+  "academy-classes#11397": [
+   "3k",
+   1,
+   "3k sh"
+  ],
+  "academy-wonders#11413": [
+   "3k",
+   10,
+   "0k sh"
+  ]
+ },
+ "scene": {
+  "objs": 11187,
+  "auto": 6120,
+  "vis": 1915,
+  "meshes": 742,
+  "mwMs": 1.5,
+  "byTop": {
+   "academy-alley#11437": [
+    894,
+    615,
+    false
+   ],
+   "academy-life#12411": [
+    849,
+    574,
+    true
+   ],
+   "yard-life#840": [
+    753,
+    533,
+    false
+   ],
+   "academy-practice#13616": [
+    700,
+    451,
+    false
+   ],
+   "academy-pho-life#13634": [
+    595,
+    410,
+    false
+   ],
+   "academy-pho2#13624": [
+    481,
+    328,
+    false
+   ],
+   "academy-seats#13633": [
+    422,
+    287,
+    true
+   ],
+   "academy-broom-pitch#12402": [
+    402,
+    246,
+    false
+   ]
+  },
+  "L": {
+   "point": 2,
+   "spot": 0,
+   "dir": 1,
+   "shadow": 1,
+   "pointVis": 2
+  },
+  "mats": 988,
+  "progs": 342,
+  "passes": [
+   "RenderPass",
+   "UnrealBloomPass",
+   "ShaderPass"
+  ],
+  "sceneMs": 5.7,
+  "sceneNoShadowMs": 5.7,
+  "shadowSize": true
+ },
+ "at": "academy",
+ "start": [
+  -832.7585848021567,
+  -832.7585848021565
+ ],
+ "errors": []
+}
