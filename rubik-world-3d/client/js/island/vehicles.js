@@ -74,8 +74,8 @@ export function createVehicles(ctx) {
   const all = [];
   const register = v => { if (!all.includes(v)) all.push(v); if (!v.group.parent) scene.add(v.group); return v; };
   const park = (v, x, z, ry) => { v.group.position.set(x, v.type === 'boat' ? waterY(x, z) : sup(x, z), z); v.group.rotation.set(0, ry, v.tilt || 0); if (v.stand) v.stand.rotation.x = 0; return register(v); };   // xe đạp đỗ: dựng chân chống, hơi nghiêng trái
-  const BOAT_MODE = { speed: 5.2, boost: 1.4, turn: 1.8, accel: 0.9, water: true, anim: 'sit', seat: -0.05, seatZ: -0.35, camAdd: 2.5, waterY: (x, z) => waterY(x, z) };
-  const BALLOON_MODE = { speed: 6.5, turn: 1.2, accel: 0.6, fly: true, climb: 4, lift: 0, maxAlt: 75, anim: 'idle', seat: 0.12, seatZ: 0, camAdd: 9 };
+  const BOAT_MODE = { speed: 5.2, boost: 1.4, turn: 1.8, accel: 1.618, water: true, anim: 'sit', seat: -0.05, seatZ: -0.35, camAdd: 2.5, waterY: (x, z) => waterY(x, z) };
+  const BALLOON_MODE = { speed: 6.5, turn: 1.2, accel: 1, fly: true, climb: 4, lift: 0, maxAlt: 75, anim: 'idle', seat: 0.12, seatZ: 0, camAdd: 9 };
   const boat = c => Object.assign(makeBoat(c), { mode: BOAT_MODE });
   const balloon = () => Object.assign(makeBalloon(), { mode: BALLOON_MODE, takeoff: 2.2 });
 

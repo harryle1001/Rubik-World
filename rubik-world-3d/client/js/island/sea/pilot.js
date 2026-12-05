@@ -57,8 +57,8 @@ export function createPilot(ctx, { fleet }) {
       pennant.position.set(0, 4.74 * s + dy + 0.25, 0); g.add(pennant);
     }
     const mode = sail
-      ? { speed: 7.5, turn: 1.25, accel: 0.7, water: true, anim: 'sit', seat, seatZ, camAdd: 5, waterY: (x, z) => waveY(x, z) - 0.02 }
-      : { speed: 12, boost: 1.6, turn: 1.5, accel: 1.1, water: true, anim: 'sit', seat, seatZ, camAdd: 4, waterY: (x, z) => waveY(x, z) - 0.02 };
+      ? { speed: 7.5, turn: 1.25, accel: 1, water: true, anim: 'sit', seat, seatZ, camAdd: 5, waterY: (x, z) => waveY(x, z) - 0.02 }
+      : { speed: 12, boost: 1.6, turn: 1.5, accel: 1.618, water: true, anim: 'sit', seat, seatZ, camAdd: 4, waterY: (x, z) => waveY(x, z) - 0.02 };
     const v = { type: 'boat', group: g, oars: [], body: g, mode, r: 4.6, far: 144, sail, name, pennant, wakeT: 0, len: sail ? 7.5 : 6.7,
       label: sail ? '⛵ Lái thuyền buồm' : '🚤 Lái ca nô',
       hello: sail ? '⛵ <b>Thuyền buồm chạy bằng gió!</b> Nhìn la bàn: mũi tên xanh là gió. Lái <b>ngang gió</b> thì nhanh nhất; thẳng ngược gió thì thuyền đứng — hãy chạy chéo (vát). Cập bờ bấm <b>E</b>.' : '🚤 <b>Ca nô</b> — giữ <b>Shift</b> / nút <b>Nhanh</b> để rẽ sóng. Nhớ mặc áo phao! Cập bờ bấm <b>E</b> để lên bờ.',
