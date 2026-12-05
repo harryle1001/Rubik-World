@@ -22,3 +22,14 @@ Kiểm lại sau sửa:
 - FPS: xem `phonecheck.md` (lượt r1).
 
 Còn lại (không sửa, ghi nhận): cà vạt vest vẫn thấy ở góc nhìn ngang (như mép cà vạt); số "10" áo đấu là chữ font của game cũ (có từ trước v81c).
+
+## Claude chấm độc lập vòng 1 (`cham-diem.mjs`, 7,5/10) → sửa thêm (commit sau 134ed17)
+
+| Mức | Lỗi Claude chấm thấy (Antigravity bỏ sót) | Đã sửa |
+|---|---|---|
+| nên sửa | Ống quần tĩnh của vest/giáp/phi hành gia lọt qua vùng cắt dưới hông, đè lên chân đang bước | Dưới hông chỉ mở vùng cắt cho váy công chúa/áo phù thuỷ; mặt sau không vẽ ống quần → chân v81c tự bước |
+| nên sửa | Số "10" (`fillText`) và váy/áo choàng (`ctx.fill`) đi vòng qua bảng màu | `v81cOwn`: số 3×5 bằng ô 1px, váy/áo choàng vẽ từng hàng 1px qua `rect` (kéo về 32 màu) |
+| nhỏ | Khoá hoodie/jacket, cà vạt vest vẫn là sọc giữa ở góc ngang | Góc ngang: khoá/cổ trắng + cà vạt nằm ở mép trước, hoodie chỉ còn cổ |
+| nhỏ | Mũ tủ đồ chưa theo hướng (đá quý vương miện, mặt nạ ninja khi quay lưng) | Quay lưng: vương miện không đá quý, ninja chỉ còn khăn + nút đỏ sau gáy |
+
+Kiểm: `docs/art-v81c/outfits-r1.png` vẽ lại 8 bộ × 4 hướng (thêm jacket, phù thuỷ; hàng 3 vương miện, hàng 4 mũ ninja), 0 lỗi trang.

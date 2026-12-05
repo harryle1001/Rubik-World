@@ -158,8 +158,28 @@ const V81C_BACK = {knight:'#b0bec5', astro:'#eceff1', royal:'#6a1b9a', suit:'#1d
 function v81cBack(a, L, by, ds){
   const o = L.outfit, c = V81C_BACK[o];
   if(o === 'hoodie') rect(L.shirt, -5, -24 + by, 11, 4);   // mũ trùm sau gáy
-  else if(o === 'jersey' || o === 'princess' || o === 'wizard' || o === 'ninja') ds.call(this, a, by);
-  else if(c){ rect(c, -5, -21 + by, 11, 13); if(o === 'suit' || o === 'knight' || o === 'astro'){ rect(c, -4, -10, 4, 8); rect(c, 1, -10, 4, 8); } if(o === 'royal') rect('#ffd23f', -5, -21 + by, 11, 2); }
+  else if(o === 'ninja') ds.call(this, a, by);
+  else if(c){ rect(c, -5, -21 + by, 11, 13); if(o === 'royal') rect('#ffd23f', -5, -21 + by, 11, 2); }   // không vẽ ống quần tĩnh: chân v81c tự bước
+}
+// chữ số 3×5 bằng ô 1px (thay fillText khử răng cưa)
+const V81C_DIG = {'1':['010', '110', '010', '010', '111'], '0':['111', '101', '101', '101', '111']};
+function v81cDigits(s, x, y, c){ for(let i = 0; i < s.length; i++) V81C_DIG[s[i]].forEach((row, j) => { for(let k = 0; k < 3; k++) if(row[k] === '1') rect(c, x + i*4 + k, y + j, 1, 1); }); }
+// trang phục v81c tự vẽ (mọi hướng): áo đấu (số 1px), váy công chúa / áo phù thuỷ (từng hàng 1px), góc ngang của hoodie/jacket/vest (khoá, cà vạt ở mép trước)
+function v81cOwn(a, L, by, dir, sd){
+  const o = L.outfit, sh = L.shirt, lead = dir === 'l' ? -4 : 4, back = -lead, s = Math.sign(lead);
+  if(o === 'jersey'){ rect('#fff', -5, -21 + by, 11, 2); if(!sd) v81cDigits('10', -4, -17 + by, '#fff'); return true; }
+  if(o === 'princess' || o === 'wizard'){
+    const pr = o === 'princess', y0 = pr ? -14 : -21, w0 = pr ? 5 : 6, w1 = pr ? 10 : 9, k = sd ? .8 : 1;
+    for(let y = y0; y <= -1; y++){ const hw = Math.round((w0 + (w1 - w0)*(y - y0)/(-1 - y0))*k); rect(sh, -hw, y + (y < -8 ? by : 0), hw*2 + 1, 1); }
+    if(pr){ rect('#fff59d', -5, -15 + by, 11, 1); if(dir !== 'u') for(let i = 0; i < 5; i++) rect('#fff59d', -8 + i*4, -4 - (i % 2)*4, 1, 1); }
+    else if(dir !== 'u'){ rect('#ffd23f', -4, -12 + by, 1, 1); rect('#ffd23f', 3, -7, 1, 1); rect('#ffd23f', -2, -4, 1, 1); rect('#ffd23f', 5, -16 + by, 1, 1); }
+    return true;
+  }
+  if(!sd) return false;
+  if(o === 'hoodie'){ rect(sh, -7, -23 + by, 14, 3); return true; }
+  if(o === 'jacket'){ rect('#1565c0', -6, -21 + by, 12, 12); rect('#0d47a1', back - (s > 0 ? 1 : 0), -21 + by, 2, 12); rect('#fff', lead, -21 + by, 1, 12); return true; }
+  if(o === 'suit'){ rect('#1d1d2b', -6, -21 + by, 12, 12); rect('#fff', lead, -21 + by, 1, 4); rect('#c62828', lead - s, -20 + by, 1, 5); return true; }
+  return false;
 }
 // tủ đồ: (1) trang phục cắt theo đúng thân v81c (áo 11px trước/lưng, 9px ngang; phần dưới hông được rộng cho váy/áo choàng),
 // quay lưng thì vẽ mặt sau; (2) mũ + phụ kiện không cắt. Mọi màu kéo về 32 màu, toạ độ làm tròn 1px. Tóc tủ đồ do v81c vẽ (4 hướng).
@@ -173,9 +193,16 @@ drawStyle = function(a, by){
   L.hs = '';
   try {
     if(o){
-      L.hat = ''; L.acc = V81C.NOACC; const hw = sd ? 4 : 5, top = dir === 'u' ? -24 : -21;
-      ctx.save(); ctx.beginPath(); ctx.rect(-hw, top + by, hw*2 + 1, -8 - top); ctx.rect(-10, -8 + by, 21, 9 - by); ctx.clip();
-      try { if(dir === 'u') v81cBack.call(this, a, L, by, v81cDS0); else v81cDS0.call(this, a, by); } finally { ctx.restore(); L.hat = hat; L.acc = acc; }
+      L.hat = ''; L.acc = V81C.NOACC; const hw = sd ? 4 : 5, top = dir === 'u' ? -24 : -21, wide = o === 'princess' || o === 'wizard';
+      // vùng cắt: thân áo; dưới hông chỉ mở cho váy/áo choàng (ống quần tĩnh của vest/giáp… không đè lên chân đang bước)
+      ctx.save(); ctx.beginPath(); ctx.rect(-hw, top + by, hw*2 + 1, -8 - top); if(wide) ctx.rect(-10, -8 + by, 21, 9 - by); ctx.clip();
+      try { if(!v81cOwn(a, L, by, dir, sd)){ if(dir === 'u') v81cBack.call(this, a, L, by, v81cDS0); else v81cDS0.call(this, a, by); } } finally { ctx.restore(); L.hat = hat; L.acc = acc; }
+    }
+    // mũ tủ đồ khi quay lưng: bỏ chi tiết mặt trước (đá quý vương miện, mặt nạ ninja)
+    if(dir === 'u' && (hat === 'crown' || hat === 'ninja')){
+      L.hat = '';
+      if(hat === 'ninja'){ rect('#222', -6, -34 + by, 12, 5); rect('#c62828', -1, -31 + by, 3, 3); }
+      else { const cc = L.hatC || '#ffd23f'; rect(cc, -6, -37 + by, 12, 4); tri(-6, -37 + by, -2, -37 + by, -4, -41 + by, cc); tri(-2, -37 + by, 2, -37 + by, 0, -42 + by, cc); tri(2, -37 + by, 6, -37 + by, 4, -41 + by, cc); }
     }
     L.outfit = '';
     if(dir === 'u' && Array.isArray(acc) && acc.includes('sunglass')){ if(!L._v81acc || L._v81acc.src !== acc) L._v81acc = Object.assign(acc.filter(k => k !== 'sunglass'), {src:acc}); L.acc = L._v81acc; }
