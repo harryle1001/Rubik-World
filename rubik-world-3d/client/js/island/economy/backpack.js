@@ -89,12 +89,12 @@ export function createBackpack(ctx) {
   function dressCam(on) {
     const C = ctx.camera; if (!C) return; dressing = on;
     if (!on) return C.clearViewOffset();
-    if (innerWidth < 900) C.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.31, innerWidth, innerHeight);
+    if (innerWidth < innerHeight || innerWidth < 600) C.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.31, innerWidth, innerHeight);
     else C.setViewOffset(innerWidth, innerHeight, 210, 0, innerWidth, innerHeight);
   }
   const _c = new THREE.Vector3();
   function aimCam() {
-    const C = ctx.camera, p = pl.pos, r = pl.rot + 0.62, D = innerWidth < 900 ? 5.5 : 4.4;
+    const C = ctx.camera, p = pl.pos, r = pl.rot + 0.62, D = innerWidth < innerHeight || innerWidth < 600 ? 5.5 : 4.4;
     _c.set(p.x + Math.sin(r) * D, p.y + 1.3, p.z + Math.cos(r) * D); C.position.lerp(_c, saveCam ? 0.2 : 1); saveCam = 1; C.lookAt(p.x, p.y + 0.85, p.z);
   }
 
