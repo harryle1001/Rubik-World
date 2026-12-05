@@ -38,7 +38,7 @@ export function makeHero(hue = 128) {
 export function createPlayer(ctx) {
   const { scene, camera, terrain, renderer } = ctx;
   // FOV dọc 50° cho màn ngang; màn dọc (điện thoại) mở rộng theo (1/tỷ lệ)^(1/φ), tối đa 72° (= 2 × 36°, góc ngũ giác vàng) → cổng không bị cắt hai bên
-  let fovK = 0;   // độ FOV đang cộng thêm theo tốc độ (fitFov đặt lại FOV gốc → về 0)
+  let fovK = 0, fovOwn = false;   // độ FOV đang cộng thêm theo tốc độ (fitFov đặt lại FOV gốc → về 0)
   const fitFov = () => { fovK = 0; const a = innerWidth / innerHeight; camera.fov = a >= 1 ? CAM.fov : Math.min(72, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(CAM.fov / 2)) / a ** (1 / PHI)))); camera.updateProjectionMatrix(); };
   camera.far = CFG.view.far; fitFov(); addEventListener('resize', fitFov);   // cắt xa = nơi sương đặc hẳn
   const h = makeHero(ctx.hue); h.body.visible = false; scene.add(h.root);   // khối tạm chỉ hiện nếu nạp nhân vật học sinh lỗi (không còn cảnh đổi nhân vật lúc vào game)
@@ -212,7 +212,7 @@ export function createPlayer(ctx) {
     // nhảy dễ trúng: bấm sớm ≤ 1/φ⁴ s trước khi chạm đất vẫn nhận; vừa bước khỏi mép ≤ 0,1 s vẫn nhảy được
     if (input.jump && !grounded && !V) self.airJump = true;   // bấm Nhảy giữa không trung → glider.js bung/thu diều
     if (input.jump) jumpBuf = 1 / PHI ** 4; input.jump = false; jumpBuf -= dt; coyote = grounded ? 0.1 : coyote - dt;
-    if (jumpBuf > 0 && coyote > 0 && vy <= 0.01 && !self.frozen && !V && !(D && D.swimming)) { vy = P.jump; grounded = false; coyote = jumpBuf = 0; self.jumping = true; ctx.sfx && ctx.sfx('jump'); }
+    if (jumpBuf > 0 && coyote > 0 && vy <= 0.01 && !self.frozen && !V && !(D && D.swimming)) { vy = P.jump; grounded = false; coyote = jumpBuf = 0; self.jumping = !!(input.jumpHeld || keys.has('Space'));   // chỉ nhảy bằng nút/phím đang giữ mới cắt được (bot gán input.jump: nhảy đủ cao) ctx.sfx && ctx.sfx('jump'); }
     if (V && V.water) { pos.y = V.waterY(pos.x, pos.z); vy = 0; grounded = true; }
     else if (V && V.fly) { // khinh khí cầu: bay lơ lửng, V.lift = tốc độ lên/xuống mong muốn
       vy += (V.lift - vy) * Math.min(1, dt * 1.5); pos.y = Math.min(V.maxAlt, pos.y + vy * dt);
@@ -332,8 +332,11 @@ export function createPlayer(ctx) {
     if (!snapCam && camera.position.distanceToSquared(lastCam) > 1e-4) { ext = 1; extSt.v = 0; extPos.copy(camera.position); extQ.copy(camera.quaternion); }
     camera.position.set(cx, cy, cz); camera.lookAt(pivot);
     // cảm giác tốc độ: FOV tăng mượt theo tốc độ (chạy +3°, xe đạp +5°, chổi +7°); máy bay/ván bạc/mini game tự lo FOV → không cộng
-    { const own = (V && V.plane) || ctx.mgActive || ext > 0.002, want = own ? 0 : FOV_KICK * (1 - Math.exp(-Math.max(0, self.speed - P.walk) / 8)), k = fovK + (want - fovK) * ease(PHI ** 2, dt);
-      if (Math.abs(k - fovK) > 0.01) { camera.fov += k - fovK; fovK = k; camera.updateProjectionMatrix(); } self.fovK = fovK; }
+    if ((V && V.plane) || ctx.mgActive) { if (!fovOwn) { fovOwn = true; fovK = 0; } }   // phần khác giữ FOV: thôi cộng, không đụng camera
+    else { if (fovOwn) { fovOwn = false; fitFov(); }   // trả quyền: về FOV gốc đúng tỉ lệ màn → không trôi dần qua nhiều lần vào/ra mini game
+      const want = FOV_KICK * (1 - Math.exp(-Math.max(0, self.speed - P.walk) / 8)), k = fovK + (want - fovK) * ease(PHI ** 2, dt);
+      if (Math.abs(k - fovK) > 0.01) { camera.fov += k - fovK; fovK = k; camera.updateProjectionMatrix(); } }
+    self.fovK = fovK;
     if (ext > 0.002) { ext = damp(ext, 0, extSt, T.lazy, dt); orbQ.copy(camera.quaternion); camera.position.lerp(extPos, ext); camera.quaternion.slerpQuaternions(orbQ, extQ, ext); }
     lastCam.copy(camera.position); snapCam = false;
     if (ctx.traverse) ctx.traverse.post(dt);   // cả khi đi xe: ẩn nút ngữ cảnh
