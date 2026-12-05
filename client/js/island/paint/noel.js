@@ -155,7 +155,7 @@ export function createNoel(ctx) {
     CANES.forEach((p, k) => put(near, k % 2 ? 'candy-cane-green' : 'candy-cane-red', p[0], p[1], 1.3, -p[2] + Math.PI / 2));
     // lính gỗ gác 2 bên vòm cổng + vòng nguyệt quế trên đỉnh vòm
     const G = NOEL.gate;
-    for (const s of [-1, 1]) { const x = G.fx - 0.9, z = GATE3[1] + s * (G.Rg + 1.15); put(near, 'nutcracker', x, z, 2.4, -Math.PI / 2); }   // va chạm: collide.js tự quét mesh (vòng tròn r 0,5 cũ chồng lên lưới làm kẹt người đi chéo ở (-62,6; 6,09))
+    for (const s of [-1, 1]) { const x = G.fx - 0.35, z = GATE3[1] + s * (G.Rg + 0.75); put(near, 'nutcracker', x, z, 2.4, -Math.PI / 2); }   // ép sát trụ cổng, tránh chặn tia đi chéo từ (-65,6; 9) vào cổng trường (collide.js tự quét mesh)
     { const g0 = geo['wreath-decorated']; if (g0) { const b = g0.boundingBox, s = 1.7 / (b.max.y - b.min.y), g = g0.clone(); g.applyMatrix4(_m.compose(_v.set(G.fx + 0.12, G.gy + G.HS + G.Rg + 0.42 - (b.max.y + b.min.y) / 2 * s, GATE3[1]), _q.setFromEuler(_e.set(0, -Math.PI / 2, 0)), _s.set(s, s, s))); near.push(g); } }
     // người tuyết + bánh gừng bên cây
     const SM = [['snowman-hat', T.x - 6.9, T.z + 2.2, 1.9, 1.2], ['snowman', T.x - 7.9, T.z + 3.6, 1.35, 0.9], ['gingerbread-man', T.x - 6.2, T.z + 4.4, 1.15, 0.6], ['gingerbread-woman', T.x - 5.3, T.z + 5.1, 1.1, 0.5], ['lantern', T.x - 7.2, T.z + 4.9, 0.7, 0]];
