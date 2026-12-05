@@ -414,7 +414,7 @@ export function bonesOf(hero) {
 function restPose(hero) {
   const H = hero.vrm && hero.vrm.humanoid;
   if (H && H.resetNormalizedPose) { H.resetNormalizedPose(); H.update && H.update(); return; }
-  let done = false; hero.model.traverse(o => { if (!done && o.isSkinnedMesh && o.skeleton) { o.skeleton.pose(); done = true; } });
+  const seen = new Set(); hero.model.traverse(o => { if (o.isSkinnedMesh && o.skeleton && !seen.has(o.skeleton)) { seen.add(o.skeleton); o.skeleton.pose(); } });
 }
 export function measure(hero, root) {
   root.updateMatrixWorld(true);
@@ -423,8 +423,12 @@ export function measure(hero, root) {
   const fit = hero.fit, e = fit && fit.eye;
   let top = fit && fit.headTop != null && e ? head.y + (fit.headTop - e.hy) : null;
   if (top == null) { const bx = new THREE.Box3().setFromObject(hero.model); top = root.worldToLocal(new THREE.Vector3(0, bx.max.y, 0)).y; }
-  const S = top / K0.top, chest = P(B.chest) || V(0, K0.chestY * S, 0), hips = P(B.hips) || V(0, K0.hipsY * S, 0), neck = P(B.neck), knee = P(B.lowerLegL), arm = P(B.upperArmL);
-  return { S, head, top, eyeY: e ? head.y + (e.y - e.hy) : head.y + (top - head.y) * 0.32, ex: Math.max(e ? e.ex : 0, 0.04 * S),   /* xương mắt VRoid nằm sâu trong đầu → khoảng cách đo được quá hẹp, kính chồng tròng */ faceZ: e ? head.z + Math.abs(e.z - e.hz0) : head.z + (top - head.y) * 0.32,
+  const S0 = top / K0.top, hipsB = P(B.hips);
+  // nhân vật học sinh (chibi, đầu to): cỡ thân đo theo khoảng đầu–hông, cỡ đầu (hs) riêng cho mũ/kính — đo theo chiều cao thì áo lọt trong áo sơ mi, mũ lún đầu
+  const S = hero.vrm || !hipsB ? S0 : Math.min(S0 * PHI, Math.max(S0, (head.y - hipsB.y) / (K0.head.y - K0.hipsY)));
+  const hs = hero.vrm ? 1 : Math.min(PHI, Math.max(1, (top - head.y) / ((K0.top - K0.head.y) * S)));
+  const chest = P(B.chest) || V(0, K0.chestY * S, 0), hips = hipsB || V(0, K0.hipsY * S, 0), neck = P(B.neck), knee = P(B.lowerLegL), arm = P(B.upperArmL);
+  return { S, hs, head, top, eyeY: e ? head.y + (e.y - e.hy) : head.y + (top - head.y) * 0.38, ex: Math.max(e ? e.ex : 0, 0.04 * S * hs),   /* xương mắt VRoid nằm sâu trong đầu → khoảng cách đo được quá hẹp, kính chồng tròng */ faceZ: e ? head.z + Math.abs(e.z - e.hz0) : head.z + (top - head.y) * 0.47,   /* chibi: mặt trước ở ~nửa chiều cao đầu */
     neckY: neck ? neck.y : (head.y + chest.y) / 2 + 0.03 * S, chestY: chest.y, chestZ: chest.z, hipsY: hips.y, kneeY: knee ? knee.y : hips.y * 0.55, shX: arm ? Math.abs(arm.x) : 0.103 * S, shY: arm ? arm.y : K0.shY * S,
     footL: P(B.footL) || V(0.1 * S, 0.089 * S, -0.03 * S), footR: P(B.footR) || V(-0.1 * S, 0.089 * S, -0.03 * S), bones: B,
     handL: P(B.handL) || V(0.131 * S, 0.858 * S, -0.02 * S), handR: P(B.handR) || V(-0.131 * S, 0.858 * S, -0.02 * S),
@@ -445,7 +449,8 @@ export function mountWear(hero, root, ids) {
   restPose(hero);   // gắn theo tư thế đứng chuẩn: đổi đồ lúc đang cử chỉ / đang chạy không bị lệch (khung xương tự về động tác ở khung sau)
   const K = measure(hero, root); if (!K) return out;
   if (list.some(id => id.startsWith('cape-'))) K.back = (K.back || 0) + 0.05 * K.S;   // khoác áo choàng: ba lô đeo ra ngoài vạt áo
-  for (const id of list) for (const x of build(WEAR_BUILD[id](K).filter(e => !e.ic))) {
+  const KH = K.hs > 1 ? { ...K, S: K.S * K.hs } : K;   // mũ/kính trên đầu chibi: cỡ theo đầu
+  for (const id of list) for (const x of build(WEAR_BUILD[id](/^(hat|glass)-/.test(id) ? KH : K).filter(e => !e.ic || !hero.isVrm))) {   // ic: gọng kính tròn chỉ VRM tự vẽ (vrm-outfit.js)
     const bone = K.bones[x.b]; if (!bone) { x.mesh.geometry.dispose(); continue; }
     let o = x.mesh;
     if (x.sw) { const pv = V(0, K.neckY, K.chestZ), hold = new THREE.Group(), piv = new THREE.Group(); hold.position.copy(pv); x.mesh.position.copy(pv).negate(); piv.add(x.mesh); hold.add(piv); o = hold; out.swings.push(piv); }
