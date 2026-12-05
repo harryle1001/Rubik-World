@@ -51,7 +51,7 @@ export function createPickups(ctx) {
   }
   function take(s) {
     const c = s.it; if (!c) return;
-    if (c.id === 'gold') { const n = 2 + Math.floor(hash(c.x | 0, c.z | 0, day()) * 4); ctx.account.addCoins(n); ctx.toast(`✨ Nhặt được <b>${n}</b> ${ic('gold', 14)} đồng vàng!`, 2200); }
+    if (c.id === 'gold') { const n = 2 + Math.floor(hash(c.x | 0, c.z | 0, day()) * 4); const g = ctx.account.addCoins(n) ? ctx.account.lastPaid ?? n : 0; ctx.toast(g ? `✨ Nhặt được <b>${g}</b> ${ic('gold', 14)} đồng vàng!` : `✨ Đồng vàng lấp lánh — hôm nay em kiếm đủ rồi, cứ để dành cho bạn khác nhé!`, 2200); }
     else {
       const it = ITEM[c.id], k = eco.addLoot(c.id, 1);
       if (!k) { if (performance.now() - (take.full || 0) > 8000) { take.full = performance.now(); ctx.toast(`🎒 Cặp đầy rồi (${eco.bagCount()}/${eco.cap()})! Mở cặp (B) bán bớt hoặc <b>nới cặp</b> bằng đồng vàng nhé.`, 4000); } return; }
