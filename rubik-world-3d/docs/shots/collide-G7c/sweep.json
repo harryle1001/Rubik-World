@@ -1,0 +1,25 @@
+{
+ "sum": {
+  "mobile": false,
+  "spots": 0,
+  "skipped": 0,
+  "dashes": 0,
+  "pen": 0,
+  "deep": 0,
+  "lowStep": 0,
+  "doors": 0,
+  "doorStuck": 0,
+  "modes": [
+   "run",
+   "bike",
+   "broom"
+  ],
+  "minutes": 0.4,
+  "errors": []
+ },
+ "spots": [],
+ "pens": [],
+ "deeps": [],
+ "doors": [],
+ "okShots": 0
+}
