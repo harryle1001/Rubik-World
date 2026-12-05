@@ -94,4 +94,22 @@ Kết luận (thấu kính 30): **60 giây đầu không có hành động vui n
 Mỗi mục 1 commit có ảnh; đo hiệu năng trước/sau; chạy `full-playtest` 3 cỡ + `collide-test` trước khi ghép.
 
 ## 6. Kết quả sau sửa
-(cập nhật ở cuối — xem §7)
+
+| # | Đã làm | Trước → Sau | Ảnh |
+|---|---|---|---|
+| 1 | Bảng vào game: **▶ Chơi ngay** 1 chạm (đăng nhập thu gọn, tự mở nếu máy nhớ tên). Chương 1: **nhặt giọt màu trước**, đố Toán sau (bỏ việc "gặp lại Coach Ru"), thoại mở 4 → 3 câu. Sửa lỗi cốt truyện bật thoại *trước* khi clip mở đầu tải xong (thoại bị clip che) — `ctx.intro.pending/decided`. | Việc đầu: "nói chuyện" ở ~66 s → **chạy nhặt** ở ~45 s (SwiftShader, đã gồm clip 26 s bỏ qua được) | `sau-01-choi-ngay*.png`, `sau-02-viec-dau*.png` |
+| 2 | `goals.js`: viên 📜 **không bao giờ trống** — hết việc cốt truyện → 📚 ôn câu đến hạn (chạm là ôn, ưu tiên câu đến hạn 100 %) → 🧭 nơi chưa tới gần nhất (mũi tên + mét, toast "Đã tới n/N nơi") → 📖 bí mật | Hết chương 8 + xong nhiệm vụ ngày: "Xong hôm nay ✓" → luôn có đích | `sau-03-muc-tieu-kham-pha.png`, `sau-04-on-bai.png` |
+| 3 | Cấp độ Fibonacci 21·F(L+3), từ cấp 8 +987/cấp | cấp 1→2: 100 → **63 XP** (≈ hết chương 1); tới cấp 8: 13 040 → 4 788 XP | `sau-05-cap-do-fibonacci.png` |
+| 4 | Trần 🪙 mềm/ngày: đủ 144 · nửa tới 377 · dừng (XP, đồ nhặt vẫn còn). Máy chủ 377/ngày, 144/10 phút. Toast hiện số thật nhận | mua sạch cửa hàng (2 579): **1 ngày → ≥ 7 ngày** chơi chăm; khách hết "không trần" | `sau-06-tran-vang-ngay.png` |
+| 5 | `sight.js` 🔍 **Mắt Tri Thức**: câu đúng (mọi nơi) → 21 s nhặt từ xa ×φ³ (giọt màu, pha lê, đồ rải) + vòng 7 màu quanh chân. Thích ứng 60–85 % | câu hỏi chỉ đổi XP → câu hỏi giúp chơi nhanh hơn, thấy trong thế giới | `sau-07-mat-tri-thuc.png` |
+| 6 | `rest.js` nhắc nghỉ 34′ (nghỉ mắt 20 s), nhắc lại 21′, điểm dừng đẹp sau mỗi chương; 🔥 chuỗi → 📅 n/7 ngày | không nhắc nghỉ, chương tự nối → có điểm dừng; lỡ ngày không mất gì | `sau-08-nhac-nghi-34-phut.png`, `sau-09-diem-dung-chuong.png` |
+
+**Hiệu năng:** `goals.update` + `learn.stats()` ≈ 0,03 ms mỗi 1,618 s; vòng 🔍 = 1 draw call chỉ khi bật (21 s). Không thêm tải lúc vào khu.
+
+**Bảng nguồn/hố 🪙 sau sửa:** nguồn như §3C nhưng tổng/ngày ≤ 377 (đủ 144 + nửa); hố hữu hạn 2 579 + tiêu hao nhỏ → chơi chăm ~1 tuần mua hết, chơi vừa (~89 🪙/phiên) mua món 21–55 sau 1 phiên, món 144–233 sau 2–3 phiên (đúng mục tiêu skill §3).
+
+## 7. Để chủ dự án quyết (chưa làm)
+- **⭐ sao & 💠 Pha lê Tri Thức** chưa có chỗ tiêu: gộp vào hồ sơ học tập (báo cáo phụ huynh) hay mở hố (vd. đổi ⭐ lấy trang trí nhà)?
+- **Lần đầu vào:** clip 26 s + màn thiền bồ đề 13 s chạy liền nhau (≈ 39 s xem). Đề xuất: lần đầu chỉ clip, màn thiền từ lần 2 (hoặc ngược lại).
+- **Hố vô hạn** cho 🪙 (đồ trang trí nhà, nhuộm áo) để người chơi lâu năm vẫn có mục tiêu tiêu tiền.
+- Chổi/ván xếp tốc độ theo giá (lựa chọn thống trị): thêm đánh đổi (chổi nhanh khó cua, ván chỉ trên nước…) — thuộc nhánh `gd-feel`/`gd-world`.
