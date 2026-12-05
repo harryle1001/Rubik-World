@@ -132,7 +132,7 @@ body.rs-modal #questHud,body.mg-on #questHud{display:none}`;
         const [x, z, h] = gemPos[i], y = h + 1 + Math.sin(t * 2 + i) * 0.13;
         m4.compose(v.set(x, y, z), q.setFromEuler(e.set(0, t * 2 * Math.PI / PHI + i, 0)), one); gems.setMatrixAt(i, m4);
         m4.compose(v.set(x, h, z), q.identity(), one); beams.setMatrixAt(i, m4);
-        if (Math.hypot(p.x - x, p.z - z) < 1.6 && Math.abs(p.y - h) < 2.5) {
+        if (Math.hypot(p.x - x, p.z - z) < (ctx.sightR ? ctx.sightR(1.6) : 1.6) && Math.abs(p.y - h) < 2.5) {   // 🔍 Mắt Tri Thức (sight.js)
           S.gems.push(i); ctx.sfx && ctx.sfx('ok'); ctx.toast(`💎 Pha lê ${Math.min(NEED.gems, S.gems.length)}/${NEED.gems}${S.gems.length >= NEED.gems ? ' — đủ rồi!' : ''}`, 2000); step();
         }
       }
