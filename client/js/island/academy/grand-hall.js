@@ -22,6 +22,7 @@ import { freeAll } from '../free.js';
 import { createSkyGarden } from './sky-garden.js';
 
 const PI = Math.PI, OY = 2584, LEN = 110, HW = 34, WALL = 42, APEX = 68, T = 1.6;
+const ENTRY_A = 13.6;   // chỗ đáp khi vào hội trường: ≥ 13 m cách tường nam để camera quỹ đạo (lùi ~10 m) không chui ra ngoài tường
 const B1 = { y: 8.4, b0: 29, a0: 0, a1: 92, sa: 5 }, B2 = { y: 21, b0: 30.6, a0: 13, a1: 105 };   // ban công 1 (+ dải nam sâu 5) · ban công 2
 const DAIS = { a0: 92, a1: 105, hb: 21, h: 1.6 }, TABLES = [-21, -8, 8, 21], TA0 = 21, TA1 = 89;
 const GATE_OLD = () => [CL.hall.u0 + 2.4, 6.8];   // Cổng Gương trong Đại sảnh cũ (u, v): sát tường sau, lệch đông khỏi bục giáo viên
@@ -340,7 +341,7 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
   }
   async function enter() {
     await ensure(); if (!G) return;
-    fade(() => { const [x, z] = fromHall(4.2, 0); player.vehicle = null; player.teleport(x, z, OY + 0.05); player.cam.yaw = 0; player.snapCamera && player.snapCamera();
+    fade(() => { const [x, z] = fromHall(ENTRY_A, 0); player.vehicle = null; player.teleport(x, z, OY + 0.05); player.cam.yaw = 0; player.snapCamera && player.snapCamera();
       ctx.sfx && ctx.sfx('magic'); ctx.toast && ctx.toast('🏛️ <b>Hội Trường Vạn Đăng</b> — bên trong rộng gấp 10 lần bên ngoài! Cầu thang tự di chuyển dẫn lên 2 tầng ban công.', 6000); });
   }
   function leave() {
@@ -401,8 +402,8 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
     }
     { const [x, z] = fromHall(a, b); p.x = x; p.z = z; }
     // Đệm Mây: rơi trong hội trường → rơi chậm, không đau
-    if (player.vy < -7 && ly > 0.5) { player.vy = -7; if (!feather++ && ctx.toast) ctx.toast('☁️ <b>Đệm Mây</b> của hội trường đỡ em — rơi từ ban công không sao đâu!', 4000); }
-    if (p.y < OY - 30) { const [x, z] = fromHall(4.2, 0); player.teleport(x, z, OY + 0.05); }
+    if (player.vy < -4.2 && ly > 3.4) { player.vy = -4.2; if (!feather++) { ctx.sfx && ctx.sfx('magic'); } if (feather === 1 && ctx.toast) ctx.toast('☁️ <b>Đệm Mây</b> của hội trường đỡ em — rơi từ ban công không sao đâu!', 4000); }
+    if (p.y < OY - 30) { const [x, z] = fromHall(ENTRY_A, 0); player.teleport(x, z, OY + 0.05); }
     for (const fl of fires) for (const m of fl.children) m.scale.y = 0.8 + 0.3 * Math.sin(T0 * 11 + m.position.x * 3);
     if (Math.hypot(a - 0.8, b) < 2.8 && ly < 2 && ctx.offer) ctx.offer('🪞 Ra Đại sảnh', leave, 9);
     // tranh: tìm bức gần nhất trước mặt (≤ 3,4 m, đúng tầng) → thức dậy + mời nghe kể

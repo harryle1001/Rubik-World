@@ -55,12 +55,12 @@ export function makeKit(B, { far = false, Y, ground }) {
   const put = (kind, geo, col, x, y, z, ry = 0, rx = 0, rz = 0, sx = 1) => { if (far) wall.add(geo, col, x, y, z, ry, rx, rz, sx); else inst[kind].push([x, y, z, rx, ry, rz, sx]); };
 
   /** Dãy nhà dọc trục u hoặc v, có các khoảng hở (cửa) [a, b] dọc chiều dài, cao cửa dh; outer = ±1: mặt ngoài có trụ chống */
-  const range = (u0, u1, v0, v1, h, rh, gaps = [], dh = 8, outer = 0) => {
+  const range = (u0, u1, v0, v1, h, rh, gaps = [], dh = 8, outer = 0, noWin = []) => {
     const alongV = v1 - v0 > u1 - u0, a0 = alongV ? v0 : u0, a1 = alongV ? v1 : u1;
     // cửa sổ 2 mặt dài: 2 hàng (dãy cao 21 m) / 1 hàng (13 m); cách nhau 4,2 m (bóng xa: 8,4 m, 1 hàng)
-    const rows = far ? [Y + 4] : h > 15 ? [Y + 3.4, Y + 11] : [Y + 4.2], stp = far ? 8.4 : 4.2;
+    const rows = far ? [Y + 4] : h > 15 ? [Y + 2.6, Y + 11] : [Y + 2.6], stp = far ? 8.4 : 4.2;
     for (let a = a0 + 8; a <= a1 - 8; a += stp) {
-      if (gaps.some(([g0, g1]) => a > g0 - 1.6 && a < g1 + 1.6)) continue;
+      if (gaps.some(([g0, g1]) => a > g0 - 1.6 && a < g1 + 1.6) || noWin.some(([g0, g1]) => a > g0 - 1.6 && a < g1 + 1.6)) continue;
       for (const y of rows) { if (alongV) { winAt('u', u0, -1, a, y); winAt('u', u1, 1, a, y); } else { winAt('v', v0, -1, a, y); winAt('v', v1, 1, a, y); } }
     }
     if (det) {
