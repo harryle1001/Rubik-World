@@ -44,7 +44,7 @@ const LAWNS = [
 const E7_PEDESTALS = [
   ['main', 'ld_statue_horse', 11.5, -5.5, Math.PI * 0.25],
   ['main', 'ld_statue_horse', 11.5, 5.5, -Math.PI * 0.25],
-  ['main', 'ld_obelisk', -37.5, -6.5, 0],
+  ['main', 'ld_statue_horse', -37.5, -6.5, 0],
   ['wand', 'ld_obelisk', -31, -56, 0],
   ['wand', 'ld_obelisk', -67, -56, 0],
   ['wand', 'ld_statue_horse', -31, -79, -Math.PI * 0.35],
@@ -79,7 +79,7 @@ const E11_RUNES = [
 
 // Cấu hình tỉ lệ, va chạm và đổ bóng theo quy chuẩn (< 2 m castShadow = false)
 const KIT_CFG = {
-  ld_statue_horse:   { scale: 0.38, shadow: true,  tint: '#e8e0d0', lift: 1.6 },
+  ld_statue_horse:   { scale: 0.38, shadow: false, tint: '#e8e0d0', lift: 1.6 },
   ld_obelisk:        { scale: 1.9,  shadow: false, tint: '#dfd6c7', lift: 1.6 },
   plant_hedge_large: { scale: 2.4,  shadow: false, colR: 0.85 },
   qn_bush_berry:     { scale: 1.15, shadow: false, colR: 0.55 },
@@ -88,7 +88,7 @@ const KIT_CFG = {
   ld_fence_iron:     { scale: 1.35, shadow: false, box: [0.68, 0.14, 1.15] },
   ld_pillar:         { scale: 0.48, shadow: false, box: [0.54, 0.40, 1.9] },
   ld_lightpost:      { scale: 1.5,  shadow: false, colR: 0.30 },
-  ld_lantern:        { scale: 2.2,  shadow: false, colR: 0.25 },
+  ld_lantern:        { scale: 2.2,  shadow: false, lift: 1.92 },
   ld_crystal_a:      { scale: 1.5,  shadow: false, colR: 0.42, emissive: CRYSTAL },
   ld_crystal_b:      { scale: 1.5,  shadow: false, colR: 0.42, emissive: CRYSTAL },
 };
@@ -96,14 +96,10 @@ const KIT_CFG = {
 // Đồ trang trí + cây cảnh từng sân: [u, v, rotY]
 const PROPS_BY_COURT = {
   main: {
-    qn_bush_berry:     [[18, -14, 0.2], [18, 14, 1.4], [-78, -19.5, 0.7], [-72, -19.5, 2.3], [-78, 19.5, 1.1], [-72, 19.5, 2.9]],
-    plant_hedge_large: [[14.3, -14, 0], [14.3, 14, 0], [-66.3, -19.5, Math.PI / 2], [-66.3, 19.5, Math.PI / 2], [-83.7, -19.5, Math.PI / 2], [-83.7, 19.5, Math.PI / 2]],
+    plant_hedge_large: [[14.3, -14, 0], [14.3, 14, 0], [18, -14, 0], [18, 14, 0], [-66.3, -19.5, Math.PI / 2], [-66.3, 19.5, Math.PI / 2], [-83.7, -19.5, Math.PI / 2], [-83.7, 19.5, Math.PI / 2], [-75, -19.5, Math.PI / 2], [-75, 19.5, Math.PI / 2]],
     ld_urn:            [[13.2, -9.2, 0], [22.8, -9.2, 0.8], [13.2, 9.2, 1.6], [22.8, 9.2, 2.4], [-65.2, -14.2, 0.4], [-65.2, 14.2, 1.2]],
     ld_bench:          [[-7, -11.6, Math.PI / 2], [-25, -11.6, Math.PI / 2], [-25, 11.6, -Math.PI / 2], [-7, 11.6, -Math.PI / 2]],
     ld_fence_iron:     [[13.5, -15.2, 0], [13.5, -12.8, 0], [13.5, 12.8, 0], [13.5, 15.2, 0], [-72, -14.5, Math.PI / 2], [-72, 14.5, Math.PI / 2]],
-    ld_lightpost:      [[22, -6.5, 0], [22, 6.5, 0], [-62, -13, Math.PI / 2], [-62, 13, -Math.PI / 2]],
-    ld_lantern:        [[23.5, -9.5, 0], [23.5, 9.5, 0], [-58, -12.5, 0], [-58, 12.5, 0]],
-    ld_crystal_b:      [[15, -17, 0.3], [15, 17, 1.8], [-67, -23, 0.9], [-67, 23, 2.4]],
   },
   wand: {
     qn_bush_berry:     [[18, -89, 0.5], [18, -52, 1.9], [-83, -52, 0.8], [-70, -95.5, 2.2], [-87, -50, 1.3], [16, -85, 2.7]],
@@ -112,7 +108,8 @@ const PROPS_BY_COURT = {
     ld_bench:          [[-41, -55.8, -Math.PI / 2], [-41, -79.2, Math.PI / 2], [12.5, -51, 0]],
     ld_fence_iron:     [[13.5, -87, 0], [13.5, -91, 0], [13.5, -50, 0], [13.5, -54, 0]],
     ld_pillar:         [[-4.2, -44.8, Math.PI / 2], [4.2, -44.8, Math.PI / 2]],
-    ld_lantern:        [[15.0, -82.4, 0], [13.4, -57.6, 0], [-75.4, -57.6, 0], [-63.4, -90.4, 0]],
+    ld_lantern:        [[-4.2, -44.8, 0], [4.2, -44.8, 0]],
+    ld_lightpost:      [[12.0, -56.0, 0], [12.0, -86.0, 0], [-69.0, -60.0, 0], [-69.0, -86.0, 0]],
     ld_crystal_a:      [[-65, -57.5, 0.2], [-33, -57.5, 1.5], [-65, -77.5, 2.4], [-33, -77.5, 0.8]],
   },
   herb: {
@@ -122,9 +119,8 @@ const PROPS_BY_COURT = {
     ld_bench:          [[-38.2, 50.0, Math.PI / 2], [-19, 87.6, Math.PI], [-35, 66.2, Math.PI / 2]],
     ld_fence_iron:     [[-15.5, 92, 0], [-15.5, 96, 0], [-77.5, 47.5, Math.PI / 2], [-77.5, 50.5, Math.PI / 2]],
     ld_pillar:         [[-6.8, 44.8, Math.PI / 2], [7.8, 44.8, Math.PI / 2]],
-    ld_lantern:        [[-77.4, 52.6, 0], [-81.4, 92.4, 0], [-15.4, 88.4, 0], [8.4, 63.6, 0]],
-    ld_crystal_a:      [[-36, 44.6, 0.4], [-4, 44.6, 1.7]],
-    ld_crystal_b:      [[-36, 64.5, 1.1], [-4, 64.5, 2.5]],
+    ld_lantern:        [[-6.8, 44.8, 0], [7.8, 44.8, 0]],
+    ld_crystal_b:      [[-36, 44.6, 0.4], [-4, 44.6, 1.7], [-36, 64.5, 1.1], [-4, 64.5, 2.5]],
   },
 };
 

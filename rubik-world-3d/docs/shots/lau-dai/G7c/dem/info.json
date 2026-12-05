@@ -1,27 +1,19 @@
 {
  "rows": [
   {
-   "name": "san-dai-sanh.png"
+   "name": "san-dai-sanh.png",
+   "calls": 238,
+   "tris": 595706
   },
   {
    "name": "san-dai-sanh-2.png",
-   "calls": 307,
-   "tris": 674472
+   "calls": 244,
+   "tris": 593150
   },
   {
    "name": "san-luyen-dua.png",
-   "calls": 206,
-   "tris": 491869
-  },
-  {
-   "name": "san-thao-moc.png",
-   "calls": 215,
-   "tris": 542090
-  },
-  {
-   "name": "san-tren-cao.png",
-   "calls": 311,
-   "tris": 855871
+   "calls": 230,
+   "tris": 575068
   }
  ],
  "errors": []
