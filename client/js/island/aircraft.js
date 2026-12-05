@@ -375,7 +375,7 @@ export function createAircraft(ctx) {
     ctx.toast(`🛬 Hạ cánh trên đường băng ${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}<br>Lệch hướng <b>${ang.toFixed(0)}°</b> · lệch tim <b>${off.toFixed(1)} m</b> · <b>${kmh.toFixed(0)} km/h</b>${st < 3 ? '<br>💡 Đáp đẹp: thẳng tim đường băng, chậm dưới 55 km/h (đừng giữ 🚀).' : ''}`, 6500);
   }
 
-  let me = null, phase = 'none', spd = 0, yaw = 0, pitch = 0, roll = 0, factT = 8, factI = Math.floor(Math.random() * FACTS.length), zoneName = '', hudT = 0, baseFov = camera.fov;
+  let me = null, phase = 'none', spd = 0, yaw = 0, pitch = 0, roll = 0, factT = 8, factI = Math.floor(Math.random() * FACTS.length), zoneName = '', hudT = 0, baseFov = camera.fov, fovBack = false;
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmp = new THREE.Vector3(), seatW = new THREE.Vector3(), camV = new THREE.Vector3(), lookV = new THREE.Vector3();
   const setUI = on => {
     bBoost.hidden = !on; hud.style.display = on ? 'block' : 'none'; if (vbtns) vbtns.style.display = on ? 'none' : '';
@@ -384,7 +384,7 @@ export function createAircraft(ctx) {
   const inAir = (x, z) => x > AIR[0] && x < AIR[2] && z > AIR[1] && z < AIR[3];
   function board(pl) {
     if (me || player.vehicle) return;
-    me = pl; pl.parked = false; yaw = pl.yaw; pitch = 0.1; roll = 0; spd = 0; phase = 'takeoff'; pl._touched = false;
+    if (!fovBack) baseFov = camera.fov - (player.fovK || 0); me = pl; pl.parked = false; yaw = pl.yaw; pitch = 0.1; roll = 0; spd = 0; phase = 'takeoff'; pl._touched = false;
     // cất cánh từ đầu Đông đường băng, mũi hướng Tây (vào đảo) → không lao ra mép bản đồ
     if (inAir(pl.group.position.x, pl.group.position.z)) { pl.group.position.set(RWY.x1 - 4, GY, RWY.z); yaw = -Math.PI / 2; ctx.toast('🛫 Ra đường băng... cất cánh về phía đảo!', 2500); }
     else if ((ctx.runways || []).some(r => r.inside(pl.group.position.x, pl.group.position.z))) { const rw = ctx.runways.find(r => r.inside(pl.group.position.x, pl.group.position.z)); pl.group.position.set(rw.start[0], rw.y, rw.start[1]); yaw = rw.yaw; ctx.toast('🛫 Ra ' + rw.name + '... cất cánh!', 2500); }   // đường băng ở đảo khác (academy/index.js)
@@ -441,7 +441,7 @@ export function createAircraft(ctx) {
       if (!pl._btoast) { pl._btoast = true; ctx.toast('🧭 Phía trước là biển khơi xa: máy bay đang vòng về đảo.', 3000); }
     } else if (rC < BOUND - 21) pl._btoast = false;
     const onGround = alt < 0.35 && phase !== 'fly';
-    spd += (wantSpd - spd) * Math.min(1, dt * (onGround && phase === 'landing' ? 0.9 : 0.8));
+    spd += (wantSpd - spd) * Math.min(1, dt * (onGround && phase === 'landing' ? 0.9 : 1));
     pitch += (wantPitch - pitch) * Math.min(1, dt * 1.8); roll += (wantRoll - roll) * Math.min(1, dt * 2.5);
     if (!onGround) yaw -= (ix * 0.85 + roll * 0.3) * dt * (phase === 'takeoff' ? 0.5 : 1);
     else yaw -= ix * 0.6 * dt * Math.min(1, spd / 8);
@@ -537,8 +537,9 @@ export function createAircraft(ctx) {
     for (const pl of planes) { pl.prop.rotation.z += pl.spin * dt; pl.disc.visible = pl.spin > 20; if (pl.parked) pl.spin = Math.max(0, pl.spin - dt * 20); }
     if (ctx._sock) ctx._sock.rotation.y = 0.4 + Math.sin(t * 0.7) * 0.25;
     updateBirds(dt, t); if (auto.length) flyAuto(dt);
-    if (me) { fly(dt, t); if (me) drawRings(t); if (phase === 'fly') ctx.offer('🛬 Hạ cánh', land, 9); return; }
-    if (Math.abs(camera.fov - baseFov) > 0.05) { camera.fov += (baseFov - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); } else if (camera.fov !== baseFov) { camera.fov = baseFov; camera.updateProjectionMatrix(); }
+    if (me) { fovBack = true; fly(dt, t); if (me) drawRings(t); if (phase === 'fly') ctx.offer('🛬 Hạ cánh', land, 9); return; }
+    // chỉ trả FOV về gốc sau khi rời máy bay (trước: kéo về mỗi khung → chặn FOV theo tốc độ của player.js, xoay màn hình)
+    if (fovBack) { if (Math.abs(camera.fov - baseFov) > 0.05) { camera.fov += (baseFov - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); } else { camera.fov = baseFov; camera.updateProjectionMatrix(); fovBack = false; } }
     // ở dưới đất: lời mời lên máy bay đỗ gần
     const pp = player.pos;
     if (!welcomed && inAir(pp.x, pp.z)) { welcomed = true; ctx.toast(`✈️ <b>Sân bay Cánh Diều</b>: chọn 1 chiếc máy bay cổ điển, ${PRESS} để bay khắp đảo · bay xuyên ${NR} vòng · đáp đúng đường băng nhận ⭐!`, 6500); }

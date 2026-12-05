@@ -1,0 +1,45 @@
+# Kiểm định cảm giác chơi (skill game-design · thấu kính G · references/game-feel.md)
+
+Nhánh `claude/gd-feel`. Đo bằng `node tools/feel-audit.mjs --out=docs/shots/gd-feel --tag=<tên>` (máy ảo SwiftShader, không vẽ khi đo, trung vị 3 lần, cùng chỗ thử x −78,7 z −20,2). Số liệu thô: `docs/shots/gd-feel/feel-truoc.json`, `feel-sau.json`.
+
+## 1. Đi bộ / chạy / nhảy (đo trong game)
+| Chỉ số | Chuẩn game-feel.md | Trước | Sau | Cách sửa |
+|---|---|---|---|---|
+| Trễ phím → nhân vật nhúc nhích | ≤ 100 ms (lý tưởng ≤ 50) | 33–42 ms ✅ | 33–56 ms ✅ | (giữ: 1–2 khung) |
+| Tăng tốc tới 80 % (đi / chạy) | 150–200 ms | 251 / 249 ms ❌ | 201 / 200 ms ✅ | `ACC` φ⁴ → φ^4,5 (≈ 8,7/s; đo gồm 1 khung trễ) |
+| Dừng (còn ≤ 10 % tốc độ) | ~100 ms, nhanh hơn tăng | 216 ms ❌ (trượt 0,38–0,65 m) | 117 ms ✅ (trượt 0,14–0,23 m) | `DEC` φ⁵ → φ^6,5 |
+| Quay đầu 180° | mượt ~0,1 s/khúc, không lật tức thì | 382 ms (lì) | 283 ms ✅ | `TURN_MAX` 2πφ → 2πφ² rad/s |
+| Coyote time | ~0,1 s | 0,1 s ✅ | 0,1 s ✅ | (giữ) |
+| Jump buffer | ~0,12 s | 1/φ⁴ = 0,146 s ✅ | 0,146 s ✅ | (giữ) |
+| Nhảy: lên / rơi | rơi nhanh hơn lên (trọng lực rơi ×φ) | 316 / 333 ms ❌ | 316 / 267 ms ✅ | `FALL = φ` khi vy < 0 |
+| Thả nút sớm → nhảy thấp | có | chạm 60 ms vẫn cao 1,22 m ❌ | chạm 0,64 m · giữ 1,22 m ✅ | thả Space/nút Nhảy khi đang lên: trọng lực ×φ² (`CUT`), `input.jumpHeld` |
+| Joystick vùng chết | 8–12 % | 12 % ✅ | 12 % ✅ | (giữ) |
+| Joystick đường cong | bậc 1,5–2 | tuyến tính ❌ (kéo 40 % → 32 % ga) | bậc 1,6 ✅ (kéo 40 % → 16 %, 80 % → 66 %) | `JOY_CURVE = 1.6`; cuối vòng vẫn = chạy |
+| Joystick nổi nơi ngón chạm | có | ✅ (gốc trôi theo ngón) | ✅ | |
+
+## 2. Camera góc thứ 3
+| Chỉ số | Chuẩn | Trước | Sau |
+|---|---|---|---|
+| Theo sau bằng lò xo giảm chấn | có | ✅ `dampV3` 1/φ⁴ s | ✅ |
+| Nhìn trước (look-ahead) | ~1/φ² tầm nhìn | ✅ vận tốc × 1/φ³ s (chạy ≈ 2,2 m) | ✅ |
+| Tránh tường: vào nhanh, ra chậm | có | ✅ dò tia + collide, vào 1/φ⁵ s, ra 1/φ² s | ✅ |
+| Tự canh sau lưng khi không chạm | chậm, không giành quyền | ✅ sau 1,5 s, lò xo | ✅ |
+| FOV theo tốc độ | +vài độ khi nhanh | chỉ máy bay/ván bạc; **máy bay kéo FOV về gốc mỗi khung** (chặn mọi FOV khác, sai sau xoay màn) ❌ | chạy +2–3°, xe đạp +4°, chổi/rồng ≤ +8° (`FOV_KICK`, lò xo φ/s, cộng dồn kiểu delta → không giành FOV của mini game/ống nhòm); máy bay chỉ trả FOV 1 lần sau khi hạ cánh ✅ |
+| Trong nhà gần hơn | có | ❌ giữ 8,5 m (chỉ dò tia kéo vào khi chạm tường → camera giật vào/ra) | ✅ `ctx.indoor` → ≤ φ³ ≈ 4,2 m, lò xo 1/φ² s |
+
+## 3. Phương tiện (t80 = thời gian đạt 80 % tốc độ; chuẩn dự án: xe/chổi/ca nô ≤ 1 s, vật nặng: buồm/khinh khí cầu/máy bay ≤ 1,6 s)
+| Phương tiện | Tham số | Trước | Sau |
+|---|---|---|---|
+| 🚲 Xe đạp (đo) | accel 2,6 | trễ 16 ms · t80 632 ms ✅ · FOV +0° | trễ 12 ms · t80 640 ms ✅ · FOV +4,1° ✅ (phanh/dốc/va: `tools/bike-test.mjs`) |
+| 🧹 Chổi | accel 1,6 | t80 1,0 s ✅ | 1,0 s · FOV +6–8° |
+| 🏄 Ván bạc | tăng tốc 0,9 (đá ván 2,1) | t80 1,79 s ❌ | 1,618 / 2,618 → t80 0,99 s ✅ (FOV riêng +13°) |
+| 🎈 Khinh khí cầu | accel 0,6 | t80 2,68 s ❌ (ì) | 1,0 → 1,61 s ✅ |
+| 🚣 Thuyền chèo | accel 0,9 | t80 1,79 s ❌ | φ → 0,99 s ✅ |
+| ⛵ Thuyền buồm / 🚤 ca nô | 0,7 / 1,1 | 2,30 s ❌ / 1,46 s ❌ | 1,0 / φ → 1,61 s ✅ / 0,99 s ✅ |
+| ✈️ Máy bay | 0,8/s | t80 2,0 s ❌ | 1,0 → 1,61 s ✅ (FOV +12° riêng) |
+| 🪂 Diều lượn | glider.js tự lo (rơi chậm, lái nghiêng) | ✅ | ✅ |
+| 🐴 Thú cưỡi / 🐉 rồng | 2 / 1,4 | 0,80 s ✅ / 1,15 s ✅ | (giữ) · FOV theo tốc độ |
+| 🏊 Bơi / 🧗 leo | bơi dùng gia tốc đi bộ (`ACC/DEC` mới) · leo = hành động có hoạt ảnh (traverse/) | t80 0,25 s | 0,2 s ✅ · leo: `tools/traverse-test.mjs` |
+
+## 4. Phản hồi ("juice") — xem mục 5 sau khi làm `juice.js`
+## 5. Âm thanh — xem mục 6

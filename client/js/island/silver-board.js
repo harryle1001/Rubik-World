@@ -211,7 +211,7 @@ body.sb-on #sbHud{display:block}body.mg-on #sbHud{display:none!important}body.mg
     on = true; yaw = player.rot || 0; spd = 0; roll = pitch = 0; tk = null; landing = false; appear = 0; ySt.v = 0; kickT = 0; rideT = 0; bT = false;
     P.copy(player.pos); P.y = Math.max(P.y, floorAt(P.x, P.z)) + HOV; ty = P.y;
     player.vehicle = { speed: 0, turn: 0, accel: 4, fly: true, lift: 0, maxAlt: 9999, anim: 'idle', seat: 0, seatZ: 0, camAdd: 0, plane: true, board: true };
-    camPos.copy(camera.position); camLook.copy(P); camV.set(0, 0, 0); lookV.set(0, 0, 0); baseFov = ctx.mgActive ? baseFov : camera.fov; fovAdd = 0;
+    camPos.copy(camera.position); camLook.copy(P); camV.set(0, 0, 0); lookV.set(0, 0, 0); baseFov = ctx.mgActive ? baseFov : camera.fov - (player.fovK || 0); fovAdd = 0;
     rig.visible = trail.mesh.visible = spray.visible = true; trail.clear(); document.body.classList.add('sb-on'); refreshEnv(); if (!snd) initSound(); ping();
     say(mobile ? '🏄 <b>Ván bạc bay!</b> Cần gạt: ⬆ lướt tới · ⬅➡ cua · ⬇ hãm · nút <b>⬆⬇</b> lên/xuống · <b>🚀</b> tăng tốc · <b>🔄 🌀</b> nhào lộn'
       : '🏄 <b>Ván bạc bay!</b> <b>W/S</b> lướt tới/hãm · <b>A/D</b> cua · <b>Space/C</b> lên/xuống · <b>Shift</b> tăng tốc · <b>Q</b> lộn vòng · <b>Z</b> xoay 360° · <b>U</b> xuống ván', 8000);
@@ -252,7 +252,7 @@ body.sb-on #sbHud{display:block}body.mg-on #sbHud{display:none!important}body.mg
     kickT = Math.max(0, kickT - dt); if (kickT > 0) boost = true;
     // ga: đẩy cần tới = tăng tốc mượt (quán tính) · thả = trôi chậm dần · kéo lùi = hãm
     const thr = Math.max(0, -iz, boost ? 1 : 0), want = S.hold ? 0 : thr * (boost ? V_BOOST : V_CRUISE);
-    spd += (want - spd) * ease(iz > 0.2 ? 1.6 : want > spd ? (kickT > 0 ? 2.1 : 0.9) : 0.34, dt);
+    spd += (want - spd) * ease(iz > 0.2 ? 1.6 : want > spd ? (kickT > 0 ? 2.618 : 1.618) : 0.34, dt);
     // mép vùng bay: vòng dần về đảo (trừ khi đang đua hoặc trong hành lang Học viện)
     const rC = Math.hypot(P.x, P.z), edge = S.free ? 0 : Math.min(1, Math.max(0, (rC - RANGE) / 89));
     if (edge > 0 && !(ctx.flyZones || []).some(f => f(P.x, P.z))) {
