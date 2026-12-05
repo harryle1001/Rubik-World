@@ -51,10 +51,16 @@ const dith = (x, y) => (BAYER[y & 3][x & 3] + .5)/16;
 // ---------- 4 kiểu kiến trúc (sty cũ của nhà NA → kiểu mới) ----------
 // roof: hoa văn mái · rp: dải màu mái [viền, tối, nền, sáng] · wall: chất liệu tường · wp: dải tường [viền, tối, nền, sáng] · door: dải cửa · cur: 2 cặp màu rèm [sáng, tối]
 const STY = {
-  ngoi: {sty:0,  roof:'scallop', rp:['e0', 'e1', 'a0', 'a1'], wall:'brick',  wp:['e0', 'a0', 'a1', 's1'], door:['e0', 'e1', 'e2', 'e3'], cur:[['p1', 'r1'], ['s3', 's1']]},
+  ngoi: {sty:0,  roof:'scallop', rp:['e0', 'e1', 'a0', 'a1'], wall:'brick',  wp:['e0', 'a0', 'a1', 'e3'], door:['e0', 'e1', 'e2', 'e3'], cur:[['p1', 'r1'], ['s3', 's1']]},
   phang:{sty:4,  roof:'flat',    rp:['t0', 't1', 't2', 't3'], wall:'stucco', wp:['e0', 's1', 's2', 's3'], door:['w0', 'w1', 'w2', 'w3'], cur:[['v1', 'r0'], ['w3', 'w2']]},
   go:   {sty:8,  roof:'shingle', rp:['e0', 'e1', 'e2', 'e3'], wall:'plank',  wp:['e0', 'e1', 'e2', 'e3'], door:['r0', 'a0', 'r1', 'a1'], cur:[['r1', 'r0'], ['s2', 's1']]},
   do:   {sty:12, roof:'amduong', rp:['r0', 'a0', 'r1', 'a1'], wall:'cream',  wp:['e0', 's2', 's3', 'n3'], door:['e0', 'e1', 'e2', 'e3'], cur:[['r1', 'r0'], ['a2', 'a1']]}
+,
+  // biến thể (chọn theo băm vị trí nhà): ngói đá xám + vữa kem · sân thượng vườn xanh + gạch xám · ván xám + mái ván đỏ · ngói âm dương xám
+  ngoi2: {sty:0,  alt:1, roof:'scallop', rp:['t0', 't1', 't2', 't3'], wall:'stucco', wp:['e0', 's1', 's2', 's3'], door:['r0', 'a0', 'r1', 'a1'], cur:[['w1', 'w0'], ['s3', 's1']]},
+  phang2:{sty:4,  alt:1, roof:'flat',    rp:['g0', 'g1', 'g2', 'g3'], wall:'brick',  wp:['t0', 't1', 't2', 't3'], door:['e0', 'e1', 'e2', 'e3'], cur:[['a1', 'a0'], ['s3', 's1']]},
+  go2:   {sty:8,  alt:1, roof:'shingle', rp:['r0', 'a0', 'r1', 'a1'], wall:'plank',  wp:['t0', 't1', 't2', 't3'], door:['w0', 'w1', 'w2', 'w3'], cur:[['v1', 'r0'], ['s2', 's1']]},
+  do2:   {sty:12, alt:1, roof:'amduong', rp:['t0', 't1', 't2', 't3'], wall:'cream',  wp:['e0', 's2', 's3', 'n3'], door:['r0', 'a0', 'r1', 'a1'], cur:[['g1', 'g0'], ['a2', 'a1']]}
 };
 const STY_KEYS = Object.keys(STY);
 
@@ -70,7 +76,7 @@ function drawRoof(img, ox, oy, T, st){
       if(y >= face){ const yy = y - face; k = yy === 0 ? R[3] : yy < T/8 ? (dith(x, y) < .7 ? R[2] : R[3]) : yy < T/4 - 2 ? R[2] : R[1];
         if((x % (T/2)) === 0 && yy > 1 && yy < T/4 - 2) k = R[1]; }
       else if(y < T/8){ k = y === 0 ? R[0] : y === 1 ? R[3] : R[2]; }
-      else { const lx = x % (T/2), ly = (y - T/8) % (T/4); k = dith(x, y) < .25 ? R[1] : R[2]; if(hash(lx, ly, 41) < .05) k = R[3]; if(y === T/8 || y === face - 1) k = R[1]; }
+      else { const lx = x % (T/2), ly = (y - T/8) % (T/4); k = dith(x, y) < .25 ? R[1] : R[2]; if(hash(lx, ly, 41) < .05) k = R[3]; if((lx === 0 || ly === 0) && dith(x, y) < .6) k = R[1]; if(y === T/8 || y === face - 1) k = R[1]; }
       if(x === 0 || x === W - 1 || y === H - 1) k = R[0]; else if(x === 1 && y > 0) k = R[3]; else if(x === W - 2 && y > 0) k = R[1];
     } else {
       // mái dốc: nóc (ridge) → các hàng ngói (mỗi hàng c) → diềm gỗ (eave)
@@ -98,7 +104,7 @@ function drawRoof(img, ox, oy, T, st){
     P(x, y, k);
   }
   if(st.roof === 'flat'){ // hộp kỹ thuật nhỏ (ô thông gió) ở mảnh trái — chỉ nằm trong mảnh trái nên không lặp
-    const bx = Math.round(T*.45), by = Math.round(T*.45), bw = Math.round(T*.5), bh = Math.round(T*.35);
+    const bx = Math.round(T*.45), by = Math.round(T*.22), bw = Math.round(T*.5), bh = Math.round(T*.34);
     for(let y = 0; y < bh; y++) for(let x = 0; x < bw; x++){ const k = x === 0 || y === 0 || x === bw - 1 || y === bh - 1 ? R[0] : y < bh/2 ? (x < 2 ? 'n3' : R[3]) : R[2]; P(bx + x, by + y, k); }
     for(let x = 2; x < bw - 2; x += 2) P(bx + x, by + bh - 2, R[1]);
   }
@@ -116,7 +122,7 @@ function wallPix(st, x, y, T){
   const hv = hash(x % T, y % T, 13); return hv < .05 ? P[1] : dith(x, y) < .12 ? P[1] : P[2];
 }
 // một ô tường T × T; kind: 'L' 'R' 'plain' 'win' 'door'; v: biến thể rèm 0/1; lit: sáng đèn đêm
-function drawCell(img, ox, oy, T, st, kind, v, lit){
+function drawCell(img, ox, oy, T, st, kind, v, lit, dark){
   const P = (x, y, k) => img.set(ox + x, oy + y, k), shadow = Math.max(2, Math.round(T/12)), cream = st.wall === 'cream';
   for(let y = 0; y < T; y++) for(let x = 0; x < T; x++){
     let k = wallPix(st, x, y, T);
@@ -128,11 +134,11 @@ function drawCell(img, ox, oy, T, st, kind, v, lit){
     P(0, y, st.wp[0]); for(let x = 1; x < pil; x++) P(x, y, cream ? (x === 1 ? 'e3' : 'e2') : (x === 1 ? st.wp[3] : (dith(x, y) < .5 ? st.wp[3] : st.wp[2]))); P(pil, y, cream ? 'e0' : st.wp[1]); }
   if(kind === 'R') for(let y = 0; y < T; y++){   // góc khuất: cột tối
     P(T - 1, y, st.wp[0]); for(let x = T - pil; x < T - 1; x++) P(x, y, cream ? 'e1' : (dith(x, y) < .6 ? st.wp[1] : st.wp[2])); P(T - pil - 1, y, cream ? 'e0' : st.wp[1]); }
-  if(kind === 'win') drawWindow(img, ox, oy, T, st, v, lit);
+  if(kind === 'win') drawWindow(img, ox, oy, T, st, v, lit, dark);
   if(kind === 'door') drawDoor(img, ox, oy, T, st, lit);
 }
 // cửa sổ: khung gỗ (sáng trên-trái), kính 2 cánh + song ngang, rèm 2 bên + diềm rèm, bậu đá
-function drawWindow(img, ox, oy, T, st, v, lit){
+function drawWindow(img, ox, oy, T, st, v, lit, dark){
   const P = (x, y, k) => img.set(ox + x, oy + y, k);
   const ww = Math.round(T*.56), wh = Math.round(T*.6), x0 = Math.round((T - ww)/2), y0 = Math.round(T*.18), [cl, cd] = st.cur[v];
   for(let y = 0; y < wh; y++) for(let x = 0; x < ww; x++){
@@ -143,10 +149,11 @@ function drawWindow(img, ox, oy, T, st, v, lit){
     else {
       const gx = x - 2, gy = y - 2, gw = ww - 4, gh = wh - 4, mid = Math.floor(gw/2), cw = Math.max(2, Math.round(gw*.2)), val = Math.max(2, Math.round(gh*.18));
       if(lit){ const dx = (gx - gw/2)/(gw/2), dy = (gy - gh/2)/(gh/2), r = dx*dx + dy*dy; k = r < .35 ? (dith(x, y) < .7 ? 's3' : 'a2') : r < .9 ? 'a2' : (dith(x, y) < .5 ? 'a2' : 'a1'); }   // đèn vàng ấm, sáng giữa
+      else if(dark){ k = gy < gh*.3 && dith(x, y) < .35 ? 'w0' : 'ink'; if(gx + gy === 3) k = 't0'; }   // đêm, đèn tắt: kính tối, ánh trăng mờ
       else { k = gy > gh*.65 ? (dith(x, y) < .5 ? 'w1' : 'w2') : 'w2'; const d = gx + gy; if((d >= 2 && d <= 3) || d === 6) k = 'w3'; if(gy === 0) k = 'w1'; }   // kính trời + vệt phản chiếu chéo
       if(gx === mid || (gx === mid - 1 && gw % 2 === 0) || gy === Math.floor(gh*.5)) k = lit ? 'e1' : 'e2';   // song cửa
-      if(gx < cw || gx >= gw - cw){ const lx = gx < cw ? gx : gw - 1 - gx, fold = lx % 2 === 1; k = lit ? (fold ? 'a0' : 'a1') : (fold ? cd : cl); }   // rèm 2 bên, nếp gấp
-      if(gy < val) k = lit ? (gy === val - 1 ? 'a0' : 'a1') : (gy === val - 1 || gx % 3 === 2 ? cd : cl);   // diềm rèm
+      if(gx < cw || gx >= gw - cw){ const lx = gx < cw ? gx : gw - 1 - gx, fold = lx % 2 === 1; k = lit ? (fold ? 'a0' : 'a1') : dark ? (fold ? 'ink' : cd) : (fold ? cd : cl); }   // rèm 2 bên, nếp gấp
+      if(gy < val) k = lit ? (gy === val - 1 ? 'a0' : 'a1') : dark ? (gy === val - 1 ? 'ink' : cd) : (gy === val - 1 || gx % 3 === 2 ? cd : cl);   // diềm rèm
     }
     P(x0 + x, y0 + y, k);
   }
@@ -190,15 +197,15 @@ function drawChimney(img, ox, oy, T){
 }
 
 // ---------- ghép atlas: mỗi cỡ T, mỗi kiểu 1 hàng cao 2T ----------
-const SIZES = [32, 24], CELLS = ['L', 'R', 'door', 'doorN', 'winA', 'winB', 'winAN', 'winBN', 'plain'];
-const AW = 14*32, AH = SIZES.reduce((s, T) => s + 2*T*STY_KEYS.length, 0);
-const out = new Img(AW, AH), map = {sizes:SIZES, cells:CELLS, sty:{}, set:{}};
+const SIZES = [32, 24], CELLS = ['L', 'R', 'door', 'doorN', 'winA', 'winB', 'winAN', 'winBN', 'plain', 'winAD', 'winBD'];
+const AW = 15*32, AH = SIZES.reduce((s, T) => s + 2*T*STY_KEYS.length, 0);
+const out = new Img(AW, AH), map = {sizes:SIZES, cells:CELLS, sty:{}, alt:{}, set:{}};
 let oy = 0;
 for(const T of SIZES){ map.set[T] = {};
-  for(const key of STY_KEYS){ const st = STY[key]; map.sty[st.sty] = key;
+  for(const key of STY_KEYS){ const st = STY[key]; (st.alt ? map.alt : map.sty)[st.sty] = key;
     drawRoof(out, 0, oy, T, st);
     CELLS.forEach((c, i) => { const kind = c === 'L' || c === 'R' || c === 'plain' ? c : c.startsWith('door') ? 'door' : 'win';
-      drawCell(out, 4*T + i*T, oy, T, st, kind, c.startsWith('winB') ? 1 : 0, c.endsWith('N')); });
+      drawCell(out, 4*T + i*T, oy, T, st, kind, c.startsWith('winB') ? 1 : 0, c.endsWith('N'), c.endsWith('D')); });
     drawPlinth(out, 4*T, oy + T, T); drawChimney(out, 5*T, oy + T, T);
     map.set[T][key] = {roof:[0, oy, 4*T, 2*T], cell:[4*T, oy], plinth:[4*T, oy + T, T, T/8], chim:[5*T, oy + T, T/2, T]};
     oy += 2*T; } }
@@ -219,12 +226,12 @@ function house(dst, key, x, y, wT, rT, wlT, doors, T, night){
   const cell = (c, dx, dy) => dst.copy(out, S.cell[0] + CELLS.indexOf(c)*T, S.cell[1], T, T, dx, dy);
   for(let r = 0; r < wlT; r++){ const low = r === wlT - 1;
     cell('L', x, yy); for(let i = 1; i < wT - 1; i++){ const d = low && doors.includes(i), lit = night && hash(i, r, wT) < .75;
-      cell(d ? (night ? 'doorN' : 'door') : ((i + r) % 2 ? 'winB' : 'winA') + (lit ? 'N' : ''), x + i*T, yy); }
+      cell(d ? (night ? 'doorN' : 'door') : ((i + r) % 2 ? 'winB' : 'winA') + (lit ? 'N' : night ? 'D' : ''), x + i*T, yy); }
     cell('R', x + Wpx - T, yy);
     if(low) for(let i = 0; i < wT; i++) if(!doors.includes(i)) dst.copy(out, S.plinth[0], S.plinth[1], T, T/8, x + i*T, yy + T - T/8);
     yy += T; }
 }
-const PV = new Img(1000, 470), bg = RGB('g2'); for(let i = 0; i < PV.w*PV.h; i++){ PV.d.set(bg, i*4); PV.d[i*4 + 3] = 255; }
+const PV = new Img(1400, 470), bg = RGB('g2'); for(let i = 0; i < PV.w*PV.h; i++){ PV.d.set(bg, i*4); PV.d[i*4 + 3] = 255; }
 for(let y = 0; y < PV.h; y++) for(let x = 0; x < PV.w; x++) if(dith(x, y) < .12) PV.set(x, y, 'g3');
 const lane = y0 => { for(let y = y0; y < y0 + 26; y++) for(let x = 0; x < PV.w; x++) PV.set(x, y, y === y0 || y === y0 + 25 ? 't0' : dith(x, y) < .3 ? 't2' : 't3'); };
 // hàng 1: ban ngày T = 32 · hàng 2: cửa sổ sáng đèn (trong game trời tối phủ lên) · hàng 3: T = 24, xen kẽ ngày/đêm
@@ -233,10 +240,10 @@ lane(116);
 px = 10; STY_KEYS.forEach(k => { house(PV, k, px, 160, 5, 2, 2, [2], 32, true); px += 172; });
 lane(288);
 px = 10; STY_KEYS.forEach((k, i) => { house(PV, k, px, 360, 4, 2, 1, [1], 24, i % 2 === 1); px += 110; });
-house(PV, 'phang', 460, 312, 3, 2, 3, [1], 24, false);
-house(PV, 'do', 560, 360, 3, 2, 1, [1], 24, true);
-house(PV, 'go', 650, 360, 4, 2, 1, [1, 2], 24, false);
-house(PV, 'ngoi', 760, 336, 6, 3, 1, [2, 3], 24, true);
+house(PV, 'phang', 900, 312, 3, 2, 3, [1], 24, false);
+house(PV, 'do2', 1000, 360, 3, 2, 1, [1], 24, true);
+house(PV, 'go2', 1090, 360, 4, 2, 1, [1, 2], 24, false);
+house(PV, 'ngoi2', 1200, 336, 6, 3, 1, [2, 3], 24, true);
 check(PV, 'preview.png');
 
 fs.mkdirSync(OUT, {recursive:true});

@@ -9,17 +9,21 @@
 //  4. Sprite toà nhà đã cache (v64s/v65b/v65c/v65d) được đưa về 32 màu một lần khi tạo (tint mái, tuyết, mái hiên, chữ…).
 // Chi phí mỗi khung: ~0 (chỉ đổi lúc tạo sprite). Đổi ngày ↔ đêm: xoá cache toà nhà một lần, dựng lại dần khi hiện trên màn hình.
 // Atlas không tải được → giữ cách vẽ cũ. Tắt thử: ?nov81b · thống kê: window.__v81b (localhost).
-const V81B_MAP = /*ATLAS*/{"sizes":[32,24],"cells":["L","R","door","doorN","winA","winB","winAN","winBN","plain"],"sty":{"0":"ngoi","4":"phang","8":"go","12":"do"},"set":{"24":{"ngoi":{"roof":[0,256,96,48],"cell":[96,256],"plinth":[96,280,24,3],"chim":[120,280,12,24]},"phang":{"roof":[0,304,96,48],"cell":[96,304],"plinth":[96,328,24,3],"chim":[120,328,12,24]},"go":{"roof":[0,352,96,48],"cell":[96,352],"plinth":[96,376,24,3],"chim":[120,376,12,24]},"do":{"roof":[0,400,96,48],"cell":[96,400],"plinth":[96,424,24,3],"chim":[120,424,12,24]}},"32":{"ngoi":{"roof":[0,0,128,64],"cell":[128,0],"plinth":[128,32,32,4],"chim":[160,32,16,32]},"phang":{"roof":[0,64,128,64],"cell":[128,64],"plinth":[128,96,32,4],"chim":[160,96,16,32]},"go":{"roof":[0,128,128,64],"cell":[128,128],"plinth":[128,160,32,4],"chim":[160,160,16,32]},"do":{"roof":[0,192,128,64],"cell":[128,192],"plinth":[128,224,32,4],"chim":[160,224,16,32]}}}}/*ATLAS*/;
+const V81B_MAP = /*ATLAS*/{"sizes":[32,24],"cells":["L","R","door","doorN","winA","winB","winAN","winBN","plain","winAD","winBD"],"sty":{"0":"ngoi","4":"phang","8":"go","12":"do"},"alt":{"0":"ngoi2","4":"phang2","8":"go2","12":"do2"},"set":{"24":{"ngoi":{"roof":[0,512,96,48],"cell":[96,512],"plinth":[96,536,24,3],"chim":[120,536,12,24]},"phang":{"roof":[0,560,96,48],"cell":[96,560],"plinth":[96,584,24,3],"chim":[120,584,12,24]},"go":{"roof":[0,608,96,48],"cell":[96,608],"plinth":[96,632,24,3],"chim":[120,632,12,24]},"do":{"roof":[0,656,96,48],"cell":[96,656],"plinth":[96,680,24,3],"chim":[120,680,12,24]},"ngoi2":{"roof":[0,704,96,48],"cell":[96,704],"plinth":[96,728,24,3],"chim":[120,728,12,24]},"phang2":{"roof":[0,752,96,48],"cell":[96,752],"plinth":[96,776,24,3],"chim":[120,776,12,24]},"go2":{"roof":[0,800,96,48],"cell":[96,800],"plinth":[96,824,24,3],"chim":[120,824,12,24]},"do2":{"roof":[0,848,96,48],"cell":[96,848],"plinth":[96,872,24,3],"chim":[120,872,12,24]}},"32":{"ngoi":{"roof":[0,0,128,64],"cell":[128,0],"plinth":[128,32,32,4],"chim":[160,32,16,32]},"phang":{"roof":[0,64,128,64],"cell":[128,64],"plinth":[128,96,32,4],"chim":[160,96,16,32]},"go":{"roof":[0,128,128,64],"cell":[128,128],"plinth":[128,160,32,4],"chim":[160,160,16,32]},"do":{"roof":[0,192,128,64],"cell":[128,192],"plinth":[128,224,32,4],"chim":[160,224,16,32]},"ngoi2":{"roof":[0,256,128,64],"cell":[128,256],"plinth":[128,288,32,4],"chim":[160,288,16,32]},"phang2":{"roof":[0,320,128,64],"cell":[128,320],"plinth":[128,352,32,4],"chim":[160,352,16,32]},"go2":{"roof":[0,384,128,64],"cell":[128,384],"plinth":[128,416,32,4],"chim":[160,416,16,32]},"do2":{"roof":[0,448,128,64],"cell":[128,448],"plinth":[128,480,32,4],"chim":[160,480,16,32]}}}}/*ATLAS*/;
 const V81B = {ok:false, img:null, night:false, why:'', snapN:0, snapMs:0, bustN:0, near:null, pal:null};
 const V81B_PAL = ['#1f2433', '#2c5e3b', '#3e8045', '#5aa24d', '#7fc25c', '#b4e07a', '#7d8a3a', '#a8a64a', '#5a3b2e', '#84553a', '#b07a4c', '#d3a46a', '#e6c98a', '#f2dfac', '#fbf1d3',
   '#4a5066', '#6e7690', '#9aa2b8', '#c8cedd', '#e4ecf4', '#ffffff', '#1f4f8f', '#2f74c0', '#4aa3e0', '#8fd3f4', '#c75b2c', '#e8913a', '#f4c04e', '#d8483e', '#ff9fc0', '#8b5fc0', '#6b2f4a'];
 // nhà nguyên khối của tileset cũ → [sty, ô ngang, hàng mái, hàng tường, cửa]
 const V81B_WHOLE = {shop:[4, 3, 2, 1, [1]], market:[12, 4, 2, 1, [1, 2]], round:[8, 3, 2, 1, [1]], wood:[8, 3, 2, 1, [1]], cabin:[0, 4, 2, 1, [1]], tall:[4, 3, 2, 3, [1]]};
 
+// băm chuỗi khoá sprite → hạt giống chọn biến thể kiểu nhà (mỗi toà nhà cố định một biến thể)
+const v81bSeedOf = t => { let h = 2166136261; t = String(t); for(let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; };
+function v81bSeeded(seed, f){ const o = V81B.seed; V81B.seed = seed; try { return f(); } finally { V81B.seed = o; } }
 const v81bH = (a, b, c) => { let h = (a*374761393 + b*668265263 + c*2147483647) | 0; h = (h ^ (h >>> 13))*1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0)/4294967296; };
 // ---------- 1. ghép nhà từ atlas (cùng khuôn với v64sHouse / v65dHouse: đơn vị 16 × s) ----------
 function v81bHouse(g, sty, x, y, wT, rT, wlT, doors, s){
-  const key = V81B_MAP.sty && V81B_MAP.sty[sty]; if(!V81B.ok || !key) return null;
+  let key = V81B_MAP.sty && V81B_MAP.sty[sty]; if(!V81B.ok || !key) return null;
+  const alt = V81B_MAP.alt && V81B_MAP.alt[sty]; if(alt && V81B.seed != null && v81bH(V81B.seed % 99991, Math.round(x/8), sty) < .5) key = alt;   // biến thể: nửa số nhà
   s = s || 2; const T0 = 16*s, T = V81B_MAP.set[T0] ? T0 : 32, k = T0/T, S = V81B_MAP.set[T][key], R = S.roof, im = V81B.img;
   const D = (sx, sy, sw, sh, dx, dy) => g.drawImage(im, sx, sy, sw, sh, dx, dy, sw*k, sh*k);
   const Wpx = wT*T0, nMid = Math.max(0, Math.round((rT*16 - 24)/8)), mCols = Math.max(0, wT - 3);
@@ -30,7 +34,7 @@ function v81bHouse(g, sty, x, y, wT, rT, wlT, doors, s){
   for(let r = 0; r < (wlT || 0); r++){ const low = r === wlT - 1;
     cell('L', x, yy);
     for(let i = 1; i < wT - 1; i++){ const d = low && doors && doors.includes(i), on = v81bH(i + sty, r, wT) < .75, lit = n && on;
-      cell(d ? (n ? 'doorN' : 'door') : ((i + r) % 2 ? 'winB' : 'winA') + (lit ? 'N' : ''), x + i*T0, yy);
+      cell(d ? (n ? 'doorN' : 'door') : ((i + r) % 2 ? 'winB' : 'winA') + (lit ? 'N' : n ? 'D' : ''), x + i*T0, yy);
       if(V81B.rec && (d || on)){ const M = g.getTransform(), p = M.transformPoint(d ? new DOMPoint(x + i*T0 + T0/4 - 3.5*k, yy + T0*.22 + 4*k) : new DOMPoint(x + i*T0 + T0/2, yy + T0*.45));
         V81B.rec.push([p.x, p.y, T0, d ? 'den' : 'cuaso']); } }   // tâm cửa sổ sáng / đèn tường cạnh cửa → quầng đèn v81l
     if(wT > 1) cell('R', x + Wpx - T0, yy);
@@ -115,15 +119,18 @@ function v81bHook(){
       const near = PLAYER && Math.hypot(PLAYER.x - (x + P.w/2), PLAYER.y - (P.y + P.h + 4)) < 40, t = (s.name || '').slice(0, 26);
       ctx.font = "800 16px Nunito, 'Be Vietnam Pro', sans-serif"; const tw = ctx.measureText(t).width + 20, ty = gy - 196 + (s.own ? 2 : 8);
       v81bBoard(ctx, Math.round(x + P.w/2 - tw/2), ty, Math.round(tw), 24, false, near); v81bBoardText(ctx, x + P.w/2, ty + 13, t, near ? '#1f2433' : '#fbf1d3');
-      if(near){ ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(31,36,51,.85)'; const h = 'Vào nhà · ' + V48M_STN[st]; ctx.strokeText(h, x + P.w/2, P.y + P.h + 28); ctx.fillStyle = '#f4c04e'; ctx.fillText(h, x + P.w/2, P.y + P.h + 28); }
+      if(near) sp.push({y:P.y + P.h + 4000, f:() => {   // vẽ sau mọi toà nhà/bảng tên → không bị đè, nền tối cho dễ đọc
+        const h = 'Vào nhà · ' + V48M_STN[st], cx = x + P.w/2, cy = P.y + P.h + 22; ctx.font = "800 16px Nunito, 'Be Vietnam Pro', sans-serif";
+        const w = Math.ceil(ctx.measureText(h).width) + 16; ctx.fillStyle = 'rgba(31,36,51,.88)'; ctx.fillRect(Math.round(cx - w/2), cy - 12, w, 24);
+        ctx.fillStyle = '#f4c04e'; ctx.fillRect(Math.round(cx - w/2), cy + 11, w, 1); v81bBoardText(ctx, cx, cy + 1, h, '#f4c04e'); }});
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; }}); }); }; }
   // cache sprite toà nhà: khoá theo ngày/đêm + đưa về 32 màu đúng 1 lần lúc tạo
   if(typeof v65dCv === 'function'){ const f0 = v65dCv; v65dCv = function(key, w, h, draw){ if(!V81B.ok) return f0.apply(this, arguments);
     if(V81B.recDraw){ try { draw(V81B.recDraw); } catch(e){} return null; }   // chỉ đo vị trí cửa sổ (v81bLights), không tạo sprite
-    const c = f0.call(this, key + (V81B.night ? '|v81bN' : '|v81b'), w, h, draw); v81bSnap(c); return c; }; }
-  if(typeof v64sBuildSpr === 'function'){ const f0 = v64sBuildSpr; v64sBuildSpr = function(){ const c = f0.apply(this, arguments); if(V81B.ok && c) v81bSnap(c.cv); return c; }; }
-  if(typeof v65bSprCv === 'function'){ const f0 = v65bSprCv; v65bSprCv = function(){ const c = f0.apply(this, arguments); if(V81B.ok && c) v81bSnap(c.cv); return c; }; }
-  if(typeof v65cBig === 'function'){ const f0 = v65cBig; v65cBig = function(){ const c = f0.apply(this, arguments); if(V81B.ok && c) v81bSnap(c.cv); return c; }; }
+    const c = v81bSeeded(v81bSeedOf(key), () => f0.call(this, key + (V81B.night ? '|v81bN' : '|v81b'), w, h, draw)); v81bSnap(c); return c; }; }
+  if(typeof v64sBuildSpr === 'function'){ const f0 = v64sBuildSpr; v64sBuildSpr = function(it){ const c = v81bSeeded(v81bSeedOf(it && it.k), () => f0.apply(this, arguments)); if(V81B.ok && c) v81bSnap(c.cv); return c; }; }
+  if(typeof v65bSprCv === 'function'){ const f0 = v65bSprCv; v65bSprCv = function(sx){ const c = v81bSeeded(v81bSeedOf(sx && sx.k), () => f0.apply(this, arguments)); if(V81B.ok && c) v81bSnap(c.cv); return c; }; }
+  if(typeof v65cBig === 'function'){ const f0 = v65cBig; v65cBig = function(key){ const c = v81bSeeded(v81bSeedOf(key), () => f0.apply(this, arguments)); if(V81B.ok && c) v81bSnap(c.cv); return c; }; }
   // mỗi khung: xem đã sang đêm / sang ngày chưa (1 phép so sánh)
   if(typeof v46DrawGround === 'function'){ const f0 = v46DrawGround; v46DrawGround = function(){ try { v81bTick(); } catch(e){} return f0.apply(this, arguments); }; }
 }
