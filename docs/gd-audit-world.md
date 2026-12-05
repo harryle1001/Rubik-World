@@ -101,3 +101,7 @@ X = 2 ở mọi game (✕ trên thanh, Esc, ✕ trên khung câu hỏi, thẻ k�
 - Trạm khám phá: 5 InstancedMesh (~2k tam giác), `castShadow=false`, **ẩn hết khi người chơi xa mọi trạm > 144 m** (cổng trường cách trạm gần nhất 161 m → thị trấn +0 draw call). Không cấp phát mỗi khung; dò trạm gần 4 lần/giây.
 - Cột đèn 8 cm `noCollide` (không chặn lối); cột đá trạm có va chạm (lưới chung `collide.js`).
 - Không chat tự do, không dữ liệu cá nhân: ký ức NPC chỉ lưu id NPC + số lần + ngày ở máy này. Không tài nguyên ngoài (hình khối code + vật liệu `standard.js`).
+
+## Kiểm thử cuối (nhánh gd-world)
+- `collide-test --sweep`: 39 điểm, 594 lao, 86/86 cửa qua được; **5 xuyên** ở thuỷ cung resort, sân trường (18,19), Học viện tầng -1/2, toà học tập tầng 2 — đều xa trạm 🗿/đèn lồng mới (không do thay đổi này, cần phiên kiến trúc xem). Log: `docs/shots/gd-world/collide/sweep.log`.
+- `full-playtest`: desk 36/36 ✅, port 36/36 ✅; land: lượt dài hết giờ ở npc/ferry → chạy lại `--only=npc,ferry` ✅ cả hai.
