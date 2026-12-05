@@ -113,3 +113,8 @@ Mỗi mục 1 commit có ảnh; đo hiệu năng trước/sau; chạy `full-play
 - **Lần đầu vào:** clip 26 s + màn thiền bồ đề 13 s chạy liền nhau (≈ 39 s xem). Đề xuất: lần đầu chỉ clip, màn thiền từ lần 2 (hoặc ngược lại).
 - **Hố vô hạn** cho 🪙 (đồ trang trí nhà, nhuộm áo) để người chơi lâu năm vẫn có mục tiêu tiêu tiền.
 - Chổi/ván xếp tốc độ theo giá (lựa chọn thống trị): thêm đánh đổi (chổi nhanh khó cua, ván chỉ trên nước…) — thuộc nhánh `gd-feel`/`gd-world`.
+
+## 8. Kiểm thử trước khi ghép (SwiftShader)
+- `full-playtest`: máy tính 36/36 (lượt đầu đỏ `plane`, `board` do bot tự cấp 700 🪙 bị trần chặn → bot bỏ trần, trừ `?cap`; `village` chập chờn — chạy lại cả 3 đều ✅), dọc **36/36**, ngang **36/36**.
+- `collide-test`: máy tính **40/40**, điện thoại 39/40 — ca hỏng: hàng rào `kit-fence_simple` (46,3; −86,6) khe 0,1 m, hình học thế giới có sẵn (không thuộc nhánh này, báo `gd-world`).
+- Bot tự động (`navigator.webdriver`): không nhắc nghỉ (`?rest` để thử), không trần 🪙 (`?cap` để thử).
