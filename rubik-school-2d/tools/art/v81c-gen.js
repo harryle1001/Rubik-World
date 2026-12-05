@@ -107,12 +107,12 @@ function legs(L, d, bottom, lf){
     return;
   }
   // nhìn ngang (sang trái): chân xa (tối hơn 1 bậc) rồi chân gần. [gần dx, xa dx, gần nhấc, xa nhấc]
-  const P = [[0, 0, 0, 0], [-2, 2, 0, 0], [0, 0, 0, -1], [2, -2, 0, 0], [0, 0, -1, 0]][lf];
+  const P = [[0, 0, 0, 0], [-4, 4, 0, 0], [0, 0, 0, -1], [4, -4, 0, 0], [0, 0, -1, 0]][lf];   // sải ±4: sau viền 2 giày vẫn hở 1px nền
   const one = (dx, up, dim) => {
     const o = {dim:dim ? 1 : 0};
     if(bottom === 'skirt'){ L.rect('skin', -1 + dx, -6 + up, 3, 3, o); const r = L.rect('fx', -1 + dx, -3 + up, 3, 1, {out:'t0'}); L.fxFill(r, dim ? 'n3' : 'n3'); }
-    else if(bottom === 'shorts'){ L.rect('pants', -2, -9, 4, 4, o); const r = L.rect('skin', -1 + Math.sign(dx), -5 + up, 3, 1, o); L.rect('skin', -1 + dx, -4 + up, 3, 2, {reg:r}); }
-    else { const r = L.rect('pants', -2, -9, 4, 3, o); L.rect('pants', -2 + Math.sign(dx), -6 + up, 4, 2, {reg:r}); L.rect('pants', -2 + dx, -4 + up, 4, 2, {reg:r}); }
+    else if(bottom === 'shorts'){ L.rect('pants', -2, -9, 4, 4, o); const r = L.rect('skin', -1 + Math.trunc(dx/2), -5 + up, 3, 1, o); L.rect('skin', -1 + dx, -4 + up, 3, 2, {reg:r}); }
+    else { const r = L.rect('pants', -2, -9, 4, 3, o); L.rect('pants', -2 + Math.trunc(dx/2), -6 + up, 4, 2, {reg:r}); L.rect('pants', -2 + dx, -4 + up, 4, 2, {reg:r}); }
     L.rect('shoe', -3 + dx, -2 + up, 5, 2, o); L.shade(-3 + dx, -2 + up, 3);
   };
   one(P[1], P[3], true); one(P[0], P[2], false);
@@ -162,9 +162,9 @@ function face(L, d, e){
   const xs = d === 'd' ? [-4, 3] : [-4];
   xs.forEach(x => {
     if(e === 'n') eye(x, 2);
-    else if(e === 's'){ L.dot(x, -27, 'n3'); L.dot(x + 1, -27, 'n3'); L.dot(x, -26, 'n3'); L.dot(x + 1, -26, 'ink'); L.dot(x, -29, 'ink'); L.dot(x + 1, -29, 'ink'); }   // mắt tròn trắng + lông mày nhướn
+    else if(e === 's'){ const fr = d === 'd' ? 1 : 0; L.dot(x, -27, 'n3'); L.dot(x + 1, -27, 'n3'); L.dot(x + 1 - fr, -26, 'n3'); L.dot(x + fr, -26, 'ink'); L.dot(x, -29, 'ink'); L.dot(x + 1, -29, 'ink'); }   // mắt tròn trắng + lông mày nhướn
     else if(e === 'h'){ L.dot(x, -26, 'ink'); L.dot(x + 1, -27, 'ink'); if(d === 'd') L.dot(x + (x < 0 ? -1 : 2), -26, 'ink'); else L.dot(x - 1, -26, 'ink'); }
-    else if(e === 'z'){ L.dot(x, -26, 'ink'); L.dot(x + 1, -26, 'ink'); L.dot(x + (x < 0 ? 1 : 0), -27, 'ink'); }
+    else if(e === 'z'){ for(let i = -1; i <= 2; i++) L.dot(x + i, -27, 'ink'); L.dot(x, -26, 'ink'); L.dot(x + 1, -26, 'ink'); L.dot(x, -25, 'e1'); L.dot(x + 1, -25, 'e1'); }   // mí sụp dài 4 + quầng mắt (khác hẳn chớp mắt 1 vạch)
     else { L.dot(x, -26, 'ink'); L.dot(x + 1, -26, 'ink'); }
   });
   if(d === 'd'){
@@ -181,8 +181,8 @@ function face(L, d, e){
   }
 }
 function glasses(L, d){
-  const ring = x => { for(let i = -1; i <= 2; i++){ L.dot(x + i, -29, 'ink'); L.dot(x + i, -24, 'ink'); } for(let j = -28; j <= -25; j++){ L.dot(x - 1, j, 'ink'); L.dot(x + 2, j, 'ink'); } };
-  if(d === 'd'){ ring(-4); ring(3); L.dot(-1, -27, 'ink'); L.dot(0, -27, 'ink'); L.dot(1, -27, 'ink'); }
+  const ring = x => { for(let i = -1; i <= 2; i++) L.dot(x + i, -29, 'ink'); for(const j of [-28, -27]){ L.dot(x - 1, j, 'ink'); L.dot(x + 2, j, 'ink'); } L.dot(x - 1, -26, 'n2'); L.dot(x + 2, -26, 'n2'); };   // gọng mảnh, hở dưới → mắt + biểu cảm vẫn đọc được
+  if(d === 'd'){ ring(-4); ring(3); L.dot(-1, -28, 'ink'); L.dot(0, -28, 'ink'); L.dot(1, -28, 'ink'); }
   else { ring(-4); for(let x = -1; x <= 1; x++) L.dot(x, -28, 'ink'); }
 }
 // khăn quàng đỏ (học sinh)
@@ -201,12 +201,14 @@ function bag(L, d){
 // ---------- 9 kiểu tóc (tên trùng tủ đồ người chơi, thêm 'side' = rẽ ngôi). F = lớp trước, B = lớp sau thân ----------
 const HAIRS = ['short', 'side', 'spiky', 'long', 'bob', 'pony', 'bun', 'twin', 'afro'];
 function cap(L, d, fringe){
+  let r;
   if(d === 'd'){
-    L.rows('hair', [[-34, -4, 4], [-33, -6, 6], [-32, -7, 7], [-31, -7, 7], [-30, -7, 7], [-29, -7, 7], [-28, -7, -6], [-28, 6, 7], [-27, -7, -7], [-27, 7, 7]]);
-    if(fringe) for(let x = -5; x <= 5; x += 2) L.span('hair', -28, x, x);
+    r = L.rows('hair', [[-34, -4, 4], [-33, -6, 6], [-32, -7, 7], [-31, -7, 7], [-30, -7, 7], [-29, -7, 7], [-28, -7, -6], [-28, 6, 7], [-27, -7, -7], [-27, 7, 7]]);
+    if(fringe) for(let x = -5; x <= 5; x += 2) L.span('hair', -28, x, x, {reg:r});
   }
-  else if(d === 'u') L.rows('hair', [[-34, -4, 4], [-33, -6, 6], ...range(8, i => [-32 + i, -7, 7]), [-24, -6, 6]]);
-  else L.rows('hair', [[-34, -4, 3], [-33, -6, 6], [-32, -7, 7], [-31, -7, 7], [-30, -7, 7], [-29, -6, -4], [-29, 0, 7], [-28, 3, 7], [-27, 3, 7], [-26, 3, 7], [-25, 4, 6]]);
+  else if(d === 'u') r = L.rows('hair', [[-34, -4, 4], [-33, -6, 6], ...range(8, i => [-32 + i, -7, 7]), [-24, -6, 6]]);
+  else r = L.rows('hair', [[-34, -4, 3], [-33, -6, 6], [-32, -7, 7], [-31, -7, 7], [-30, -7, 7], [-29, -6, -4], [-29, 0, 7], [-28, 3, 7], [-27, 3, 7], [-26, 3, 7], [-25, 4, 6]]);
+  return r;
 }
 function hair(L, d, hs, part){
   const F = part === 'F', S = side(d);
@@ -221,20 +223,21 @@ function hair(L, d, hs, part){
     if(d === 'd' && hs === 'long') L.rows('hair', range(12, i => [-28 + i, -7, 7]));
     if(d === 'd' && hs === 'pony') L.rows('hair', [[-27, -8, -7], [-26, -8, -7], [-25, -8, -7]]);
     if(S && hs === 'long') L.rows('hair', range(4, i => [-24 + i, 5, 7]));
+    if(hs === 'twin'){ const tail = x => { L.rect('hair', x, -29, 3, 10); for(let i = 0; i < 3; i++) L.dot(x + i, -27, 'r1'); }; if(S) tail(8); else { tail(-10); tail(8); } }   // sau thân: tay giơ khi nhảy không bị che
     return;
   }
-  cap(L, d, hs !== 'side');
+  const cr = cap(L, d, hs !== 'side'), one = {reg:cr};
   if(hs === 'side'){ if(d === 'd') L.rows('hair', [[-28, -6, 1], [-27, -6, -2], [-26, -6, -4]]); else if(S) L.rows('hair', [[-28, -6, -2], [-27, -6, -4]]); }
   if(hs === 'spiky'){ for(const x of [-5, -2, 1, 4]) L.rect('hair', x, -36, 2, 2); if(S) L.rect('hair', 6, -34, 2, 2); }
   if(hs === 'long'){
-    if(d === 'd'){ L.rect('hair', -8, -30, 2, 12); L.rect('hair', 7, -30, 2, 12); }
-    else if(d === 'u') L.rows('hair', range(12, i => [-24 + i, -6, 6]));
-    else L.rows('hair', range(6, i => [-25 + i, 3, 7]));
+    if(d === 'd'){ L.rect('hair', -8, -30, 2, 12, one); L.rect('hair', 7, -30, 2, 12, one); }
+    else if(d === 'u') L.rows('hair', range(12, i => [-24 + i, -6, 6]), one);
+    else L.rows('hair', range(6, i => [-25 + i, 3, 7]), one);
   }
   if(hs === 'bob'){
-    if(d === 'd'){ L.rect('hair', -8, -30, 2, 7); L.rect('hair', 7, -30, 2, 7); }
-    else if(d === 'u') L.rows('hair', [[-24, -7, 7], [-23, -6, 6]]);
-    else L.rows('hair', [[-25, 3, 7], [-24, 3, 7], [-23, 4, 6]]);
+    if(d === 'd'){ L.rect('hair', -8, -30, 2, 7, one); L.rect('hair', 7, -30, 2, 7, one); }
+    else if(d === 'u') L.rows('hair', [[-24, -7, 7], [-23, -6, 6]], one);
+    else L.rows('hair', [[-25, 3, 7], [-24, 3, 7], [-23, 4, 6]], one);
   }
   if(hs === 'pony'){
     if(d === 'u'){ L.rect('hair', -1, -25, 3, 7); for(let x = -1; x <= 1; x++) L.dot(x, -25, 'r1'); }
@@ -243,7 +246,7 @@ function hair(L, d, hs, part){
   if(hs === 'bun') L.rows('hair', [[-37, -1, 1], [-36, -2, 2], [-35, -2, 2]]);
   if(hs === 'twin'){
     const tail = x => { L.rect('hair', x, -29, 3, 10); for(let i = 0; i < 3; i++) L.dot(x + i, -27, 'r1'); };
-    if(!S){ tail(-10); tail(8); } else tail(8);
+    if(d === 'u'){ tail(-10); tail(8); }
   }
 }
 
@@ -261,6 +264,8 @@ for(const d of DIRS){
   for(const hs of HAIRS){ add(`HB.${hs}.${d}`, L => hair(L, dd, hs, 'B'), true, m); add(`HF.${hs}.${d}`, L => hair(L, dd, hs, 'F'), true, m); }
   if(d !== 'u'){ for(const e of EXPR) add(`F.${e}.${d}`, L => face(L, dd, e), false, m); add(`Q.${d}`, L => glasses(L, dd), false, m); }
 }
+// khăn quàng: bỏ viền trên ở hàng −22 (dính vào cằm + miệng cười)
+CELLS.filter(c => c.name.startsWith('K.')).forEach(c => { for(let x = 0; x < CW; x++){ const k = (OY - 22)*CW + x; if(c.px[k] === 'r0') c.px[k] = null; } });
 // mặt nhìn phải là ảnh lật: dời chấm sáng trong mắt về góc trên-trái
 CELLS.filter(c => /^F\.[ns]\.r$/.test(c.name)).forEach(c => { for(let k = 1; k < c.px.length; k++) if(c.px[k] === 'n3' && c.px[k - 1] === 'ink'){ c.px[k] = 'ink'; c.px[k - 1] = 'n3'; } });
 
@@ -280,8 +285,9 @@ function compose(l, d, p, e){
   const out = new Array(CW*CH).fill(null), [lf, af, off] = POSES[p];
   const put = (name, o) => { const c = CELLS[MAP[name]]; if(!c) return; c.px.forEach((k, j) => { if(!k) return; const y = Math.floor(j/CW) + o; if(y < 0 || y >= CH) return; const t = y*CW + j % CW; if(k === 'SH'){ if(!out[t]) out[t] = 'SH'; } else out[t] = M.get(k) || k; }); };
   put('sh', 0); if(d !== 'u') put(`HB.${l.hs}.${d}`, off); put(`L.${l.bottom}.${d}.${lf}`, 0); put(`B.${l.top}.${d}.${af}`, off);
+  if(d === 'u') put(`HF.${l.hs}.${d}`, off);   // lưng: tóc dưới cặp
   if(l.scarf) put(`K.${d}`, off); if(l.bag) put(`G.${d}`, off);
-  if(d !== 'u') put(`F.${e}.${d}`, off); put(`HF.${l.hs}.${d}`, off); if(l.glasses && d !== 'u') put(`Q.${d}`, off);
+  if(d !== 'u'){ put(`F.${e}.${d}`, off); put(`HF.${l.hs}.${d}`, off); } if(l.glasses && d !== 'u') put(`Q.${d}`, off);
   return out;
 }
 const LOOKS = [
@@ -308,7 +314,7 @@ const stamp = (px, cx, cy) => px.forEach((k, j) => { if(!k) return; const x = j 
 LOOKS.forEach((l, i) => DIRS.forEach((d, j) => { const s = i*4 + j; stamp(compose(l, d, 0, 'n'), (s % PCOLS)*CW, Math.floor(s/PCOLS)*CH); }));
 DIRS.forEach((d, j) => [2, 3, 4, 5].forEach((p, k) => stamp(compose(LOOKS[0], d, p, 'n'), (j*4 + k)*CW, 3*CH)));
 EXPR.forEach((e, k) => stamp(compose(LOOKS[1], 'd', 0, e), k*CW, 4*CH));
-EXPR.forEach((e, k) => stamp(compose(LOOKS[4], 'l', 0, e), (5 + k)*CW, 4*CH));
+EXPR.forEach((e, k) => stamp(compose(LOOKS[9], 'l', 0, e), (5 + k)*CW, 4*CH));
 stamp(compose(LOOKS[2], 'd', 1, 'n'), 10*CW, 4*CH); stamp(compose(LOOKS[7], 'u', 0, 'n'), 11*CW, 4*CH);
 stamp(compose(LOOKS[8], 'r', 3, 'n'), 12*CW, 4*CH); stamp(compose(LOOKS[5], 'r', 0, 'n'), 13*CW, 4*CH);
 stamp(compose(LOOKS[0], 'd', 6, 'h'), 14*CW, 4*CH); stamp(compose(LOOKS[6], 'u', 4, 'n'), 15*CW, 4*CH);

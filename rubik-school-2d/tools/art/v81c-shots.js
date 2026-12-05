@@ -13,7 +13,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const page = await ctx.newPage(); const errs = [];
   page.on('console', m => { if (m.type() === 'error' && !/firebase|gstatic|googleapis|Failed to load resource/i.test(m.text())) errs.push(m.text()); }); page.on('pageerror', e => errs.push(String(e)));
   await page.goto(URL, { waitUntil: 'load', timeout: 90000 }); await sleep(4000);
-  await page.evaluate(() => window.__dbg('PROF = newProfile("QA", Object.assign({}, PRESETS[4].look,{preset:PRESETS[4].n})); enterGame();'));
+  await page.evaluate(p => window.__dbg(`PROF = newProfile("QA", Object.assign({}, PRESETS[${p}].look, {preset:PRESETS[${p}].n})); enterGame();`), +(process.env.PRESET || 4));   // PRESET=5: mũ lưỡi trai + hoodie
   await sleep(5000);
   for (let k = 0; k < 6; k++) { await page.evaluate(() => { [...document.querySelectorAll('button')].filter(b => /Bỏ qua|Đóng|Để sau|Không/.test(b.textContent) && b.offsetParent).forEach(b => b.click()); }); await page.keyboard.press('Escape'); await sleep(500); }
   const dbg = s => page.evaluate(s => window.__dbg(s), s);

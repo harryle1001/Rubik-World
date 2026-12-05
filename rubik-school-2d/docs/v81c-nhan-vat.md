@@ -60,6 +60,9 @@ Thở: chu kỳ 2618 ms. Đi: nhịp theo `a.walk` như cũ (1,75 bước/giây)
 
 - Thay đúng hàm `v66cSprite` (v66c vẫn lo vị trí, bơi, nằm; v75w đũa phép, v79k nhảy vẫn bọc ngoài). Mũ, đồ cầm tay, trang phục tủ đồ
   (`v66cExtras`, `drawStyle`) vẽ đè như cũ, lệch theo nhịp thở/bước; tóc tủ đồ do v81c vẽ (4 hướng) nên tắt phần tóc của `drawStyle`.
+- Sau soát vòng 1 (`docs/art-v81c/REVIEW-r1.md`): trang phục tủ đồ cắt theo đúng thân (11px trước/lưng, 9px ngang), quay lưng vẽ mặt sau riêng,
+  màu kéo về 32 màu; mũ lưỡi trai vẽ lại 1px 4 hướng; NPC đám đông tóc tối → xoay 13 dải tóc, học sinh màu cặp theo người;
+  lưng: tóc dưới cặp; bím hai bên nằm sau thân; đi ngang sải ±4 (giày không dính).
 - Hướng lên/xuống lấy theo chuyển động thật (người chơi: phím đang giữ).
 - Vẽ sẵn: mỗi nhân vật 1 tấm 1:1 ghép lúc đầu; mỗi khung (hướng × dáng × biểu cảm) phóng ×4 vào canvas đệm, giữ tối đa 700.
   Mỗi khung trong vòng lặp chỉ còn 1 `drawImage`. Atlas không tải được → giữ hình v66c. Tắt thử: `?nov81c`.
