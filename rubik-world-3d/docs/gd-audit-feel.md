@@ -86,3 +86,8 @@ Sau (kiểm bằng `node tools/juice-test.mjs docs/shots/gd-feel [--mobile]`, 8/
 Không lỗi console. Dao động giữa 2 lần chạy cùng bản ≈ ±10 ms, không thấy tụt có hệ thống.
 
 `perf-smooth.mjs` (19 ca chuyển cảnh, 2 lần mỗi bản): p95 tổng trước 74 / 94 ms · sau 95 / 97 ms; các ca mở/đóng bảng, xe đạp, máy bay nằm trong dao động. Ca **về thị trấn** có 1 khung ~2 s ở bản sau — đo lại riêng 3 ca (spin0 → vào Học viện → về thị trấn) thì **bản gốc cũng 1,9–2,1 s** và bản sau tắt juice cũng 2,4 s: lỗi có sẵn, do biên dịch shader lần đầu (cỏ, hàng rào, tóc/da VRM NPC) khi màn chuyển đã mở — để lại cho việc perf (smooth.js prewarm VRM NPC). Trong lúc dò đã làm thêm: hạt juice hiện sẵn tới khi làm nóng shader xong (không biên dịch giữa chừng), thẻ chữ bay chỉ bật `will-change` khi đang bay (không giữ 8 lớp compositor).
+
+## 7. Kiểm thử hồi quy (sau khi ghép)
+- `full-playtest` desk / port / land: **36/36 · 36/36 · 36/36** (dốc, xe đạp lên dốc + cua, bơi, leo mép, cử chỉ, phà, lưu…), không lỗi console.
+- `traverse-test`: **20/20** (leo mép, nhảy rào, thang, rón rén, trượt dốc, bơi lên cầu tàu, phà, chòi cây).
+- `bike-test`: 8/10 trong lượt chạy dài. Ca **water** chạy lại thì đạt (lượt đầu lỗi do hết thời gian chờ). Ca **slope** hỏng giống hệt trên bản gốc 92629f5 (dốc 0,12 ở chỗ tự dò, đứng đạp 0), nên đây là lỗi có sẵn của chỗ thử, không do gd-feel; `bike-slope` của full-playtest vẫn đạt (lên 8,2–8,6 m).
