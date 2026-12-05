@@ -32,7 +32,7 @@ function v81cLook(a){
   if(o && o.k0 === a.shirt && o.k1 === a.pants && o.k2 === a.skin && o.k3 === a.hair && o.k4 === a.bag && o.k5 === (st ? st.hs : '') && o.k6 === v81cFlags(a) && o.k7 === v81cTeam(a)) return o.look;
   const H = V81C_MAP.HAIRS, team = v81cTeam(a);
   const seed = v81cHash(String(a.id || a.name || a.idx || '') + '|' + (a.id || a.name ? '' : [a.shirt, a.pants, a.hair].join()));
-  const hs = st && H.includes(st.hs) ? st.hs : a.long ? ['long', 'pony', 'twin', 'bob', 'bun', 'long'][seed % 6] : ['short', 'side', 'spiky', 'short', 'side'][seed % 5];
+  const hs = a.v81hs && H.includes(a.v81hs) ? a.v81hs : st && H.includes(st.hs) ? st.hs : a.long ? ['long', 'pony', 'twin', 'bob', 'bun', 'long'][seed % 6] : ['short', 'side', 'spiky', 'short', 'side'][seed % 5];
   const top = a.aodai ? 'aodai' : (a.student || (st && st.outfit === 'school')) ? 'shirt' : ((seed >>> 3) % 3 === 0 ? 'shirt' : 'tee');
   const own = (typeof PLAYER !== 'undefined' && a === PLAYER) || st || typeof SKINS === 'undefined' || !SKINS.includes(a.skin);
   const f = {hs, top, bottom:a.skirt ? 'skirt' : (!a.student && !st && !a.aodai && (seed >>> 9) % 3 === 0) ? 'shorts' : 'pants', bag:!!a.student, scarf:!!a.student,
@@ -159,7 +159,8 @@ function v81cBack(a, L, by, ds){
   const o = L.outfit, c = V81C_BACK[o];
   if(o === 'hoodie') rect(L.shirt, -5, -24 + by, 11, 4);   // mũ trùm sau gáy
   else if(o === 'ninja') ds.call(this, a, by);
-  else if(c){ rect(c, -5, -21 + by, 11, 13); if(o === 'royal') rect('#ffd23f', -5, -21 + by, 11, 2); }   // không vẽ ống quần tĩnh: chân v81c tự bước
+  else if(c){ const q = V81C_MAP.RAMPS[v81cNearest(c, 'RAMPS')]; rect(c, -5, -21 + by, 11, 13); rect(q[3], -5, -21 + by, 1, 12); rect(q[1], 5, -21 + by, 1, 13); rect(q[1], -5, -9 + by, 11, 1);   // khối: mép trái sáng, phải/dưới tối
+    if(o === 'royal') rect('#ffd23f', -5, -21 + by, 11, 2); }   // không vẽ ống quần tĩnh: chân v81c tự bước
 }
 // chữ số 3×5 bằng ô 1px (thay fillText khử răng cưa)
 const V81C_DIG = {'1':['010', '110', '010', '010', '111'], '0':['111', '101', '101', '101', '111']};
@@ -178,7 +179,7 @@ function v81cOwn(a, L, by, dir, sd){
   if(!sd) return false;
   if(o === 'hoodie'){ rect(sh, -7, -23 + by, 14, 3); return true; }
   if(o === 'jacket'){ rect('#1565c0', -6, -21 + by, 12, 12); rect('#0d47a1', back - (s > 0 ? 1 : 0), -21 + by, 2, 12); rect('#fff', lead, -21 + by, 1, 12); return true; }
-  if(o === 'suit'){ rect('#1d1d2b', -6, -21 + by, 12, 12); rect('#fff', lead, -21 + by, 1, 4); rect('#c62828', lead - s, -20 + by, 1, 5); return true; }
+  if(o === 'suit'){ rect('#1d1d2b', -6, -21 + by, 12, 12); rect('#fff', lead, -21 + by, 1, 4); return true; }   // góc ngang: chỉ cổ áo trắng ở mép trước (cà vạt khuất sau tay)
   return false;
 }
 // tủ đồ: (1) trang phục cắt theo đúng thân v81c (áo 11px trước/lưng, 9px ngang; phần dưới hông được rộng cho váy/áo choàng),
@@ -213,6 +214,52 @@ drawStyle = function(a, by){
 function v81cWarm(){
   if(!V81C.on || typeof agents === 'undefined' || !agents) return; let k = 0;
   for(const a of agents){ if(k >= 6) break; if(!a || !a.visible || a.lion) continue; try { const l = v81cLook(a); if(!l.sheet){ v81cSheet(l); k++; } } catch(e){ return; } }
+}
+// ---------- v53v: khi v81c bật, nhân vật KHÔNG qua lớp vẽ lại của v53v (mắt/má/miệng vẽ đè, viền đôi, phóng 1,25×) ----------
+// → đúng mật độ v80 (1 điểm ảnh = 1 đơn vị thế giới), mặt theo hướng/biểu cảm của v81c. Giữ vòng sáng dưới chân người chơi.
+if(typeof v53vDrawPerson === 'function'){
+  const v81cVP0 = v53vDrawPerson;
+  v53vDrawPerson = function(a, dp0){
+    if(!V81C.on || !a || a.lion || a.inSub || !a.visible || (a._v53r && a._v53r.sit) || (a === PLAYER && typeof V51P === 'object' && V51P.on)) return v81cVP0.apply(this, arguments);
+    if(typeof V53V === 'object' && V53V.K !== 1){ V53V.K0 = V53V.K; V53V.K = 1; }   // nhãn tên, bóng… theo cỡ thật
+    if(a === PLAYER){ const m = ctx.getTransform(), s = Math.hypot(m.a, m.b), sx = m.a*Math.round(a.x) + m.e, sy = m.d*Math.round(a.y) + m.f, pu = .5 + .5*Math.sin(realT*2.2);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = `rgba(255,236,150,${.55 + .3*pu})`; ctx.lineWidth = Math.max(1.5, s*.9);
+      ctx.beginPath(); ctx.ellipse(sx, sy, 11*s, 4*s, 0, 0, Math.PI*2); ctx.stroke(); ctx.restore(); }
+    return dp0(a);
+  };
+}
+if(typeof v53vDetail === 'function'){ const v81cVD0 = v53vDetail; v53vDetail = function(g, a){ if(V81C.on && a && !a.lion) return; return v81cVD0.apply(this, arguments); }; }
+// ---------- v62k: thầy cô đi dạo trên đảo vẽ bằng v81c (cùng nét, 4 hướng, biểu cảm) ----------
+const V81C_THS = {bald:'short', beret:'bob', curly:'afro', bob:'bob', bun:'bun', long:'long', pony:'pony', short:'short', side:'side', spiky:'spiky'};
+function v81cTeach(t){
+  let a = t._v81a; if(a) return a; const L = (t.def || t).L || {};
+  a = t._v81a = {id:'v62k-' + t.id, name:(t.def || t).n, skin:L.sk, hair:L.hs === 'bald' ? '#c8cedd' : L.hr, shirt:L.coat ? '#f4f4f4' : L.sh, pants:L.pa, bag:L.sh,
+    skirt:!!L.sk2, long:L.hs === 'long' || L.hs === 'pony', glasses:!!L.gl, cap:L.hat || null, v81hs:V81C_THS[L.hs] || 'short', task:'', x:0, y:0, dir:1, moving:false, walk:0, visible:true};
+  return a;
+}
+if(typeof v62kDraw === 'function'){
+  const v81cKD0 = v62kDraw;
+  v62kDraw = function(VBn){
+    if(!V81C.on || !V62K.ready) return v81cKD0.apply(this, arguments);
+    if(cam.z < .22) return;
+    const L = V62K.T.filter(t => t.p[0] > VBn.x0 && t.p[0] < VBn.x1 && t.p[1] > VBn.y0 && t.p[1] < VBn.y1).sort((p, q) => p.p[1] - q.p[1]);
+    let near = null, nd = 150; const sm = ctx.imageSmoothingEnabled;
+    for(const t of L){
+      const x = Math.round(t.p[0]), y = Math.round(t.p[1]), a = v81cTeach(t); a.x = x; a.y = y; a.dir = t.dir < 0 ? -1 : 1; a.moving = !!t.mv; a.walk = t.ph || 0;
+      let s = null; try { s = v81cSprite(a, false); } catch(e){ V81C.last = null; return v81cKD0.apply(this, arguments); }
+      V81C.last = null;
+      if(!s) continue;
+      ctx.imageSmoothingEnabled = true; ctx.drawImage(s.c, x - 12, y - 38, 24, 40); ctx.imageSmoothingEnabled = sm;
+      if(a.cap){ try { ctx.save(); ctx.translate(x, y); v81cCap(a.cap, null, V81C.lastOff); } finally { ctx.restore(); } }
+      const d = v62kPlayerD(t); if(d < nd){ nd = d; near = t; }
+    }
+    V62K.near = near;
+    if(near && !(V62K.dlg && !V62K.dlg.hidden)){   // bong bóng nhỏ trên đầu thầy cô gần nhất (thấp hơn vì nhân vật v81c cao 40)
+      const x = Math.round(near.p[0]), y = Math.round(near.p[1]) - 52 + Math.sin(realT*3)*2;
+      ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.ellipse(x, y, 11, 9, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - 3, y + 7); ctx.lineTo(x + 2, y + 13); ctx.lineTo(x + 4, y + 6); ctx.fill();
+      ctx.fillStyle = '#3a86ff'; [-5, 0, 5].forEach((o, k) => { ctx.beginPath(); ctx.arc(x + o, y, 1.8 + ((realT*3 + k) % 3 < 1 ? .6 : 0), 0, 7); ctx.fill(); });
+    }
+  };
 }
 // ---------- nạp atlas ----------
 (function v81cBoot(){

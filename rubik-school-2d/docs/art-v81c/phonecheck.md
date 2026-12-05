@@ -23,3 +23,13 @@ trước = main bfedf1b (cổng 8770), sau = nhánh v81c-nhan-vat (cổng 8771).
 | Máy tính 1440×900 (headless) | 50 / 45 | 47 / 43 | 50 / 46 | 48 / 48 |
 
 0 lỗi console, 0 nút nhỏ, 0 chữ nhỏ ở cả 12 lần chạy. Điện thoại dọc không tụt.
+
+## Lượt r2 (sau sửa vòng 2: bỏ phóng v53v, thầy cô v81c)
+
+| Màn hình | Trước (main) 1 | Sau (v81c) 1 | Trước 2 | Sau 2 |
+|---|---|---|---|---|
+| Điện thoại dọc 390×844 | 60 / 52 | 60 / 60 | 60 / 59 | 60 / 56 |
+| Điện thoại ngang 844×390 | 60 / 60 | 60 / 60 | 60 / 60 | 60 / 60 |
+| Máy tính 1440×900 (headless) | 48 / 54 | 48 / 47 | 50 / 49 | 51 / 46 |
+
+0 lỗi console, 0 nút nhỏ, 0 chữ nhỏ ở cả 12 lần chạy. Điện thoại dọc không tụt (chênh nằm trong nhiễu đo, cả hai chiều).
