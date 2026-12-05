@@ -217,7 +217,7 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
     s.ch++; s.ti = 0; s.prog = 0; save();
     ctx.toast(`🧩 <b>${s.ch}/8 mảnh</b> Khối Rubik Pha Lê · +${C.xp} XP · +${C.sao} ⭐ · 🏅 ${C.title}`, 6000);
     if (s.ch >= CHAPTERS.length) { ctx.eggs && ctx.eggs.fireworks && ctx.eggs.fireworks(); boss.colorize(); busy = false; render(); return; }
-    setTimeout(() => startChapter(), 2600);
+    setTimeout(() => ctx.rest ? ctx.rest.stopPoint(C, startChapter) : startChapter(), 2600);   // 🌙 điểm dừng tự nhiên (rest.js)
   }
   let busy = false;
   async function startChapter() {
