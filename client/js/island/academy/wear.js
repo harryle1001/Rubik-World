@@ -53,7 +53,7 @@ function updateGrip(hero, grip) {
     for (const f of [...FINGERS, 'Thumb']) for (const j of JOINTS) { const b = H.getNormalizedBoneNode('right' + f + j); if (b) bones.push({ b, thumb: f === 'Thumb', rest: b.quaternion.clone() }); }
     st = { bones, grip: false }; restFingers.set(hero, st);
   }
-  if (st.grip === grip) return; st.grip = grip;
+  if (!grip && !st.grip) return; st.grip = grip;
   const vf = hero.vrm.meta && hero.vrm.meta.metaVersion === '0' ? -1 : 1;
   for (const { b, thumb, rest } of st.bones) {
     if (!grip) b.quaternion.copy(rest);
@@ -146,7 +146,7 @@ export function createWear(ctx) {
     if (hero && hero !== heroRef) { heroRef = hero; for (const s of ['cape', 'hat', 'broom']) if (st.eq[s]) mount(s, st.eq[s]); refreshArt(); if (ctx.net && ctx.net.sendLook) ctx.net.sendLook(); }
     if (art.w && (art.w.swings.length || (art.w.spins && art.w.spins.length))) { art.t += dt; swingWear(art.w, ctx.player.vehicle ? Math.max(ctx.player.speed, 8) : ctx.player.speed || 0, art.t); }
     if (parts.broom) parts.broom.visible = !(ctx.vehicles && ctx.vehicles.riding === 'broom');   // đang cưỡi chổi: chổi sau lưng ẩn
-    const now = performance.now(), hatOn = !!(st.eq.hat || (hero && hero.look ? hero.look.hat : avatarHat));
+    const now = performance.now(), hatOn = !!(st.eq.hat || (hero && hero.look && hero.look.hat) || avatarHat);
     const hideHand = !!(ctx.player.vehicle || (ctx.vehicles && ctx.vehicles.riding) || (ctx.ferry && ctx.ferry.riding)
       || (ctx.magic && ctx.magic.hasWand && ((hero && hero.castWand) || ctx.magic.aiming || (typeof document !== 'undefined' && document.getElementById('mgRing')) || (ctx.playerEmote && ctx.playerEmote.name === 'cast' && now - ctx.playerEmote.t < 1400)))
       || (ctx.bag && ctx.bag.playing) || now < instUntil);
