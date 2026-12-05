@@ -3,7 +3,7 @@
 // Cập nhật mỗi khung ở mọi nơi trên đảo (không phụ thuộc chunk Học viện). Chỉ đặt model + màu, không dựng hình.
 import * as THREE from 'three';
 import { loadModel, loadAnimated, animator } from '../models.js';
-import { mountWear, unmountWear, swingWear, GLASS_ID } from '../economy/wear-art.js';   // đồ mặc mỗi món một kiểu (nhân vật VRM)
+import { mountWear, unmountWear, swingWear, GLASS_ID, HAT_OFF, KEEP_UNIFORM } from '../economy/wear-art.js';   // đồ mặc mỗi món một kiểu (nhân vật VRM)
 import { loadAvatar, saveAvatar } from '../vrm/avatar.js';
 const freeObjs = objs => { for (const o of objs || []) { o.removeFromParent(); o.traverse(m => { if (m.isMesh && !m.userData.outline) m.geometry.dispose(); }); } };   // gỡ + giải phóng lưới đồ đã gắn
 
@@ -44,12 +44,33 @@ const MOUNT = {
   cape: { bone: 'chest', file: 'alley/wiz-cape', p: [0, 0.32, -0.3], s: [0.62, 0.46, 0.5], r: [0.1, 0, 0] },
   broom: { bone: 'chest', file: 'alley/broom', p: [0.04, 0.1, -0.42], s: 1, r: [Math.PI / 2, 0, 0.62] },
 };
-// mặc đồ cho nhân vật bất kỳ (người chơi khác qua mạng, NPC): eq = { cape, hat, shoes, pack, glasses, scarf } (id món) → gắn đồ
+const FINGERS = ['Index', 'Middle', 'Ring', 'Little'], JOINTS = ['Proximal', 'Intermediate', 'Distal'];
+const Z_AX = new THREE.Vector3(0, 0, 1), X_AX = new THREE.Vector3(1, 0, 0), restFingers = new WeakMap();
+function updateGrip(hero, grip) {
+  const H = hero && hero.vrm && hero.vrm.humanoid; if (!H) return;
+  let st = restFingers.get(hero);
+  if (!st) {
+    const bones = [];
+    for (const f of [...FINGERS, 'Thumb']) for (const j of JOINTS) { const b = H.getNormalizedBoneNode('right' + f + j); if (b) bones.push({ b, thumb: f === 'Thumb', rest: b.quaternion.clone() }); }
+    st = { bones, grip: false }; restFingers.set(hero, st);
+  }
+  if (!grip && !st.grip) return; st.grip = grip;
+  const vf = hero.vrm.meta && hero.vrm.meta.metaVersion === '0' ? -1 : 1;
+  for (const { b, thumb, rest } of st.bones) {
+    if (!grip) b.quaternion.copy(rest);
+    else if (thumb) b.quaternion.setFromAxisAngle(X_AX, -0.6);
+    else b.quaternion.setFromAxisAngle(Z_AX, 1.2 * vf);
+  }
+  H.update();
+}
+
+// mặc đồ cho nhân vật bất kỳ (người chơi khác qua mạng, NPC): eq = { cape, hat, shoes, pack, glasses, scarf, acc, hand } (id món) → gắn đồ
 // dựng bằng code (economy/wear-art.js, mỗi món một kiểu) vào xương; trả về các phần đã gắn để lần sau gỡ
 export async function dressHero(hero, eq, old = []) {
   freeObjs(old);
   if (!hero || !eq) return [];
-  const root = hero.model.parent || hero.model, ids = ['cape', 'hat', 'shoes', 'pack', 'glasses', 'scarf', 'acc', 'hand'].map(k => eq[k]).filter(Boolean);
+  const root = hero.model.parent || hero.model, hasHat = !!eq.hat;
+  const ids = ['cape', 'hat', 'shoes', 'pack', 'glasses', 'scarf', 'acc', 'hand'].map(k => eq[k]).filter(id => id && !(hasHat && HAT_OFF.has(id)));
   return mountWear(hero, root, ids).objs;
 }
 
@@ -57,7 +78,16 @@ export function createWear(ctx) {
   const st = load() || { own: [], eq: {} }; st.bag = st.bag || {};   // bag: đồ tiêu hao { id: số lượng } (pháo hoa phép…)
   const save = () => { try { localStorage.setItem('academy.wear', JSON.stringify(st)); } catch (e) {} };
   const parts = { cape: null, hat: null, broom: null }, ids = { cape: null, hat: null, broom: null };
-  let pet = null, petId = null, heroRef = null;
+  let pet = null, petId = null, heroRef = null, avatarHat = false, instUntil = 0;
+  if (typeof ctx.toast === 'function' && !ctx.toast._wearWrapped) {
+    const origToast = ctx.toast;
+    ctx.toast = (msg, ...rest) => {
+      if (/(🪈|🪕|🥁).*🎶/.test(String(msg))) instUntil = performance.now() + 4500;
+      return origToast(msg, ...rest);
+    };
+    ctx.toast._wearWrapped = true;
+  }
+  const isHatOff = id => HAT_OFF.has(id) || !!(ctx.eco && ctx.eco.ITEM && ctx.eco.ITEM[id]?.hatOff);
   // ---- đồ mặc dựng bằng code gắn lên nhân vật VRM: áo choàng, mũ (đồ Phố Phép Thuật/cửa hàng) + giày, ba lô (hồ sơ wx), kính (hồ sơ nhân vật) ----
   const art = { w: null, key: '', hero: null, t: 0 };
   function artIds() {
@@ -68,9 +98,9 @@ export function createWear(ctx) {
   function lookIds() { const P = ctx.account && ctx.account.profile, wx = (P && P.wx) || {}, L = loadAvatar(ctx); return { cape: st.eq.cape || null, hat: st.eq.hat || null, shoes: wx.shoes || null, pack: wx.pack || null, acc: wx.acc || null, hand: wx.hand || null, glasses: (L && GLASS_ID[L.glasses]) || null, scarf: L && L.scarf ? (typeof L.scarf === 'string' ? L.scarf : 'scarf-fibo') : null }; }
   function refreshArt() {
     const hero = ctx.player.hero; if (!hero || !hero.isVrm) { if (art.w) { unmountWear(art.w); art.w = null; art.key = ''; art.hero = null; } return; }   // nhân vật chibi: gỡ đồ VRM
-    // áo choàng mua THAY áo đồng phục nhà (không khoác chồng): dựng lại nhân vật không áo đồng phục → giữ váy/áo VRoid gốc bên trong
-    // áo dài: dựng như áo đồng phục (ôm xương, có tay áo, quần ống rộng) trong vrm-outfit.js, không gắn bản cứng wear-art
-    const L = loadAvatar(ctx), want = st.eq.cape === 'cape-ao-dai' ? 'aodai' : !st.eq.cape, cur = L && (L.robe === 'aodai' ? 'aodai' : L.robe !== false);
+    // áo choàng mua THAY áo đồng phục nhà (không khoác chồng) trừ món có cờ keepUniform (áo phao): dựng lại nhân vật không áo đồng phục → giữ váy/áo VRoid gốc bên trong
+    const L = loadAvatar(ctx), keepUniform = !!(ctx.eco?.ITEM?.[st.eq.cape]?.keepUniform || KEEP_UNIFORM.has(st.eq.cape)), want = st.eq.cape === 'cape-ao-dai' ? 'aodai' : !st.eq.cape || keepUniform, cur = L && (L.robe === 'aodai' ? 'aodai' : L.robe !== false);   /* áo dài: dựng như áo đồng phục trong vrm-outfit.js (ôm xương, tay áo, quần ống rộng) */
+    avatarHat = !!(L && L.hat);
     if (L && L.role !== 'teacher' && cur !== want && ctx.onAvatar) { if (want === true) delete L.robe; else L.robe = want; saveAvatar(ctx, L); ctx.onAvatar(L); return; }   // nhân vật mới → update() gọi lại refreshArt
     const ids = artIds().filter(id => id !== 'cape-ao-dai'), key = ids.join(','); if (art.hero === hero && art.key === key) return;
     unmountWear(art.w); art.w = mountWear(hero, ctx.player.root, ids); art.key = key; art.hero = hero;
@@ -115,8 +145,18 @@ export function createWear(ctx) {
   function update(dt) {
     const hero = ctx.player.hero;
     if (hero && hero !== heroRef) { heroRef = hero; for (const s of ['cape', 'hat', 'broom']) if (st.eq[s]) mount(s, st.eq[s]); refreshArt(); if (ctx.net && ctx.net.sendLook) ctx.net.sendLook(); }
-    if (art.w && art.w.swings.length) { art.t += dt; swingWear(art.w, ctx.player.vehicle ? Math.max(ctx.player.speed, 8) : ctx.player.speed || 0, art.t); }
+    if (art.w && (art.w.swings.length || (art.w.spins && art.w.spins.length))) { art.t += dt; swingWear(art.w, ctx.player.vehicle ? Math.max(ctx.player.speed, 8) : ctx.player.speed || 0, art.t); }
     if (parts.broom) parts.broom.visible = !(ctx.vehicles && ctx.vehicles.riding === 'broom');   // đang cưỡi chổi: chổi sau lưng ẩn
+    const now = performance.now(), hatOn = !!(st.eq.hat || (hero && hero.look && hero.look.hat) || avatarHat);
+    const hideHand = !!(ctx.player.vehicle || (ctx.vehicles && ctx.vehicles.riding) || (ctx.ferry && ctx.ferry.riding)
+      || (ctx.magic && ctx.magic.hasWand && ((hero && hero.castWand) || ctx.magic.aiming || (typeof document !== 'undefined' && document.getElementById('mgRing')) || (ctx.playerEmote && ctx.playerEmote.name === 'cast' && now - ctx.playerEmote.t < 1400)))
+      || (ctx.bag && ctx.bag.playing) || now < instUntil);
+    let hasHand = false;
+    if (art.w) for (const o of art.w.objs) {
+      if (o.name.startsWith('wear-hand-')) { o.visible = !hideHand; hasHand = true; }
+      else if (o.name.startsWith('wear-') && isHatOff(o.name.slice(5))) o.visible = !hatOn;
+    }
+    updateGrip(hero, hasHand && !hideHand);
     if (!pet && st.eq.pet && petId !== st.eq.pet) spawnPet(st.eq.pet);
     if (!pet) return;
     const pp = ctx.player.pos, R = pet.root, yaw = ctx.player.cam ? ctx.player.cam.yaw : 0;
