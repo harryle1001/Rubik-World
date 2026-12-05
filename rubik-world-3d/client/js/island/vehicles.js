@@ -74,8 +74,8 @@ export function createVehicles(ctx) {
   const all = [];
   const register = v => { if (!all.includes(v)) all.push(v); if (!v.group.parent) scene.add(v.group); return v; };
   const park = (v, x, z, ry) => { v.group.position.set(x, v.type === 'boat' ? waterY(x, z) : sup(x, z), z); v.group.rotation.set(0, ry, v.tilt || 0); if (v.stand) v.stand.rotation.x = 0; return register(v); };   // xe đạp đỗ: dựng chân chống, hơi nghiêng trái
-  const BOAT_MODE = { speed: 5.2, boost: 1.4, turn: 1.8, accel: 0.9, water: true, anim: 'sit', seat: -0.05, seatZ: -0.35, camAdd: 2.5, waterY: (x, z) => waterY(x, z) };
-  const BALLOON_MODE = { speed: 6.5, turn: 1.2, accel: 0.6, fly: true, climb: 4, lift: 0, maxAlt: 75, anim: 'idle', seat: 0.12, seatZ: 0, camAdd: 9 };
+  const BOAT_MODE = { speed: 5.2, boost: 1.4, turn: 1.8, accel: 1.618, water: true, anim: 'sit', seat: -0.05, seatZ: -0.35, camAdd: 2.5, waterY: (x, z) => waterY(x, z) };
+  const BALLOON_MODE = { speed: 6.5, turn: 1.2, accel: 1, fly: true, climb: 4, lift: 0, maxAlt: 75, anim: 'idle', seat: 0.12, seatZ: 0, camAdd: 9 };
   const boat = c => Object.assign(makeBoat(c), { mode: BOAT_MODE });
   const balloon = () => Object.assign(makeBalloon(), { mode: BALLOON_MODE, takeoff: 2.2 });
 
@@ -271,7 +271,7 @@ export function createVehicles(ctx) {
       V.turn = M.turn * Math.min(1, 4.2 / Math.max(sp, 0.1));   // nhanh thì cua rộng: tốc độ quay giới hạn ~ v (bán kính tăng theo v)
       // 💥 va chạm: đang nhanh mà tốc độ sụt mạnh (cây, tường, cột) → nảy lùi nhẹ, xe khựng, chúi đầu
       if (sp0 > 2.4 && sp < sp0 * 0.4 && !V.brake && !V.back && (pl.mag ?? 0) > 0.05 && mA >= 1 && clock > bumpCd) {
-        bumpT = 0.5; bumpCd = clock + 0.9; bounce = Math.min(1.8, sp0 * 0.32); pitchSt.v += 1.6; ctx.sfx('land'); ctx.vibrate && ctx.vibrate(40);
+        bumpT = 0.5; bumpCd = clock + 0.9; bounce = Math.min(1.8, sp0 * 0.32); pitchSt.v += 1.6; ctx.juice ? ctx.juice('bump', { pos: { x: p.x + hx * 0.8, y: p.y + 0.8, z: p.z + hz * 0.8 } }) : (ctx.sfx('land'), ctx.vibrate && ctx.vibrate(40));
         if (clock > (update.bumpMsg ?? 0)) { update.bumpMsg = clock + 8; ctx.toast('💥 Ối, đâm phải vật cản! Lái vòng qua nhé', 1800); }
       }
       if (pl.hitWater) { pl.hitWater = false; bounce = Math.max(bounce, 1); if (clock > (update.waterT ?? 0)) { update.waterT = clock + 3; ctx.toast('🌊 Xe không chạy dưới nước — đi thuyền ⛵ hoặc xuống xe bơi nhé!', 2600); } } // player.js chặn ở mép nước
