@@ -1,0 +1,145 @@
+{
+ "poi": 323,
+ "cats": {
+  "cửa": 68,
+  "mini game": 28,
+  "địa danh": 13,
+  "lửa trại": 11,
+  "cửa hàng": 3,
+  "cửa lớn": 2,
+  "bí mật": 26,
+  "khối Rubik ẩn": 8,
+  "rương": 13,
+  "đá quý nhiệm vụ": 8,
+  "vùng mới": 12,
+  "Học viện": 69,
+  "lô đất": 5,
+  "thiền": 5,
+  "điểm ngắm thú": 35,
+  "chòi ngắm": 4,
+  "bia đá": 5,
+  "trạm khám phá": 8
+ },
+ "walkCells": 376624,
+ "pct30": 92.5,
+ "pct60": 99.6,
+ "gaps": [
+  {
+   "id": 15,
+   "cells": 7168,
+   "cx": -543,
+   "cz": 116,
+   "fx": -408,
+   "fz": 85,
+   "maxSec": 39,
+   "near": {
+    "n": "Bến phà Tây (cầu Làng Cổ)",
+    "d": 160
+   }
+  },
+  {
+   "id": 16,
+   "cells": 5271,
+   "cx": -774,
+   "cz": 155,
+   "fx": -805,
+   "fz": 153,
+   "maxSec": 38,
+   "near": {
+    "n": "Làng Cổ Việt Nam",
+    "d": 146
+   }
+  },
+  {
+   "id": 10,
+   "cells": 3973,
+   "cx": -405,
+   "cz": -146,
+   "fx": -342,
+   "fz": -79,
+   "maxSec": 35,
+   "near": {
+    "n": "Ga tàu (đảo chính)",
+    "d": 112
+   }
+  },
+  {
+   "id": 0,
+   "cells": 3846,
+   "cx": 55,
+   "cz": -749,
+   "fx": 72,
+   "fz": -774,
+   "maxSec": 22,
+   "near": {
+    "n": "Núi Tuyết & Đài khí tượng",
+    "d": 143
+   }
+  },
+  {
+   "id": 11,
+   "cells": 3250,
+   "cx": -560,
+   "cz": -179,
+   "fx": -576,
+   "fz": -210,
+   "maxSec": 29,
+   "near": {
+    "n": "Đảo Đồi Thông",
+    "d": 103
+   }
+  },
+  {
+   "id": 1,
+   "cells": 2787,
+   "cx": 100,
+   "cz": -585,
+   "fx": 123,
+   "fz": -564,
+   "maxSec": 21,
+   "near": {
+    "n": "Núi Tuyết & Đài khí tượng",
+    "d": 150
+   }
+  },
+  {
+   "id": 19,
+   "cells": 706,
+   "cx": 129,
+   "cz": 217,
+   "fx": 138,
+   "fz": 229,
+   "maxSec": 18,
+   "near": {
+    "n": "Sân bay Cánh Diều",
+    "d": 74
+   }
+  },
+  {
+   "id": 6,
+   "cells": 564,
+   "cx": -1,
+   "cz": -391,
+   "fx": -2,
+   "fz": -391,
+   "maxSec": 28,
+   "near": {
+    "n": "Đồi thông & Phố Đà Lạt",
+    "d": 168
+   }
+  },
+  {
+   "id": 7,
+   "cells": 284,
+   "cx": -117,
+   "cz": -302,
+   "fx": -124,
+   "fz": -286,
+   "maxSec": 21,
+   "near": {
+    "n": "Rừng Thiên Định",
+    "d": 56
+   }
+  }
+ ]
+}

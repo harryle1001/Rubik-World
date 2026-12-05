@@ -6,7 +6,7 @@ import { boot } from './lib/boot.mjs';
 const arg = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('=')[1];
 const OUT = arg('out') || 'docs/shots/unify/before', ONLY = arg('only') ? arg('only').split(',') : null, MOBILE = process.argv.includes('--mobile');
 fs.mkdirSync(OUT, { recursive: true });
-const { browser, page, errors } = await boot({ mobile: MOBILE, w: 1024, h: 640, url: arg('url') || 'http://localhost:3000/ocean.html' });
+const { browser, page, errors } = await boot({ mobile: MOBILE, w: 1024, h: 640, hour: +(arg('hour') || 10), url: arg('url') || 'http://localhost:3000/ocean.html' });
 const B = (fn, a) => page.evaluate(fn, a);
 // mốc: lấy từ walk-bot.json (chạy tools/walk-bot.mjs trước); bỏ bến phà / lồng bè (đã có khu cha)
 const MK = JSON.parse(fs.readFileSync(arg('marks') || 'docs/shots/unify/walk-bot.json', 'utf8')).rows.filter(r => !/^mp:(Bến|Lồng)/.test(r.id));
