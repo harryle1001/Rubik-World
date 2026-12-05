@@ -33,11 +33,11 @@ export const STAND_UP = 1.35;   // góc gập chân chống (rad) — mặc đ�
 // bánh xe chi tiết (05/12, làm lại hình xe đạp): lốp + vành + đùm + nan hoa thật (nan xếp chéo 2 bên đùm) — kiểu 'mag' (BMX: 5 nan bản to),
 // 'deep' (fixie: vành sâu màu), 'fat' (lốp siêu to có gai), 'wood' (penny-farthing: nan gỗ dày); ~320–408 tam giác/bánh
 const TIRE = '#2b2730';
-function wheel(r, t, rim = DARK, spokes = METAL, kind = 'spoke', seg = 18, sp = 16) {
+function wheel(r, t, rim = DARK, spokes = METAL, kind = 'spoke', seg = 18, sp = 16, rimCol = METAL) {
   const P = [], ry = Math.PI / 2, rimR = r - t * 0.95, hubW = 0.09;
   P.push(paint(new THREE.TorusGeometry(r, t, 4, seg).rotateY(ry), TIRE));                                    // lốp
   if (kind === 'fat') for (let i = 0; i < 21; i++) { const a = i / 21 * Math.PI * 2; P.push(box(t * 2.1, 0.018, 0.04, TIRE, 0, Math.cos(a) * (r + t * 0.82), Math.sin(a) * (r + t * 0.82), a)); }   // gai lốp
-  P.push(paint(new THREE.TorusGeometry(rimR, kind === 'deep' ? t * 0.9 : t * 0.38, 3, seg).rotateY(ry), kind === 'deep' ? rim : METAL));   // vành
+  P.push(paint(new THREE.TorusGeometry(rimR, kind === 'deep' ? t * 0.9 : t * 0.38, 3, seg).rotateY(ry), kind === 'deep' ? rim : rimCol));   // vành
   P.push(paint(new THREE.CylinderGeometry(0.03, 0.03, hubW, 6, 1, true).rotateZ(Math.PI / 2), METAL), paint(new THREE.CylinderGeometry(0.045, 0.045, 0.012, 5).rotateZ(Math.PI / 2).translate(hubW / 2, 0, 0), METAL), paint(new THREE.CylinderGeometry(0.045, 0.045, 0.012, 5).rotateZ(Math.PI / 2).translate(-hubW / 2, 0, 0), METAL));   // đùm + 2 mặt bích
   if (kind === 'mag') for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; P.push(box(0.03, rimR - 0.03, 0.05, spokes, 0, Math.cos(a) * rimR / 2, Math.sin(a) * rimR / 2, a)); }
   else { const n = kind === 'wood' ? 11 : sp, rr = kind === 'wood' ? 0.012 : 0.0045;
@@ -100,7 +100,7 @@ function addCitySteer(P, H, by, bz, bw, up, bk, barCol, gripCol, lever = true, b
 export function makeBike(idx) {
   const id = idx % BIKES.length, S = BIKES[id], c = S.color, g = new THREE.Group(), parts = [], wheels = [];
   const T = (a, b, r = 0.033, col = c) => parts.push(S.bamboo && col === c ? tube(a, b, r * 1.25, col, 5) : tube(a, b, r, col));
-  const addWheel = (x, r, z, t = 0.045) => { const w = wheel(r, S.fat ? 0.11 : S.mtb ? 0.050 : S.thin ? 0.03 : t, S.fixie ? '#20c0e0' : DARK, METAL, S.bmx ? 'mag' : S.fixie ? 'deep' : S.fat ? 'fat' : S.penny && r > 0.5 ? 'wood' : 'spoke', S.xichlo ? 14 : 18, S.xichlo ? 12 : 16); w.position.set(x, r, z); g.add(w); wheels.push({ m: w, r }); };
+  const addWheel = (x, r, z, t = 0.045) => { const w = wheel(r, S.fat ? 0.11 : S.mtb ? 0.036 : S.thin ? 0.03 : t, S.fixie ? '#20c0e0' : DARK, METAL, S.bmx ? 'mag' : S.fixie ? 'deep' : S.fat ? 'fat' : S.penny && r > 0.5 ? 'wood' : 'spoke', S.xichlo ? 14 : S.mtb ? 20 : 18, S.xichlo ? 12 : 16, S.mtb ? '#38343e' : METAL); w.position.set(x, r, z); g.add(w); wheels.push({ m: w, r }); };
   let rF = S.bmx ? 0.27 : S.fold ? 0.22 : S.fat ? 0.36 : 0.34, rB = rF, zF = 0.56, zB = -0.52;
   let saddle = [0, 0.86, -0.26], bar = [0, 0.98, 0.45], crank = [0, rB, 0.02], mode = { seat: 0, seatZ: 0 }, trike = false;
   if (S.tandem) { zF = 0.7; zB = -1.05; saddle = [0, 0.86, 0.0]; bar = [0, 0.98, 0.6]; crank = [0, rB, 0.28]; }
@@ -127,83 +127,83 @@ export function makeBike(idx) {
   const ST = [saddle[0], saddle[1] - 0.06, saddle[2] + 0.02], H = [0, bar[1] - 0.12, bar[2]];
 
   const CONCEPT = new Set([0, 1, 2, 3, 4, 5, 7]);
-  if (id === 0) { // 00 Xe đạp đi học: khung nữ cong, giỏ gỗ nan, baga lò xo, chắn bùn 2 bánh, đèn tròn vàng, chuông
+  if (id === 0) { // 00 Xe đạp đi học: khung nữ cong mượt, giỏ gỗ nan trước gọn vừa tầm, baga lò xo, chắn bùn 2 bánh, đèn tròn vàng, chuông
     for (const s of [-1, 1]) {
       parts.push(tube([s * 0.032, C[1], C[2]], [s * 0.056, A[1], A[2]], 0.015, c, 4));
       parts.push(tube([s * 0.024, ST[1] - 0.04, ST[2] + 0.01], [s * 0.056, A[1], A[2]], 0.014, c, 4));
-      bend(parts, [[s * 0.052, 0.76, 0.42], [s * 0.056, 0.56, 0.49], [s * 0.056, F[1], F[2]]], 0.016, c, 4);
+      bend(parts, [[s * 0.052, 0.74, 0.42], [s * 0.056, 0.55, 0.49], [s * 0.056, F[1], F[2]]], 0.016, c, 4);
     }
-    parts.push(tube(C, ST, 0.021, c, 5), tube(ST, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.014, METAL, 4), tube([0, 0.73, 0.41], H, 0.023, c, 5), box(0.11, 0.022, 0.04, c, 0, 0.75, 0.42));
-    bend(parts, [[0, 0.74, 0.41], [0, 0.50, 0.25], [0, 0.37, 0.12], C], 0.021, c, 5);
-    bend(parts, [[0, 0.81, 0.43], [0, 0.58, 0.24], [0, 0.46, 0.10], [0, 0.45, -0.05]], 0.017, c, 5);
+    parts.push(tube(C, ST, 0.021, c, 4), tube(ST, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.014, METAL, 4), tube([0, 0.73, 0.41], H, 0.023, c, 4), box(0.11, 0.022, 0.04, c, 0, 0.74, 0.42));
+    bend(parts, [[0, 0.74, 0.41], [0, 0.54, 0.30], [0, 0.41, 0.16], [0, 0.36, 0.07], C], 0.021, c, 4);
+    bend(parts, [[0, 0.81, 0.43], [0, 0.62, 0.28], [0, 0.49, 0.14], [0, 0.46, 0.04], [0, 0.46, -0.05]], 0.017, c, 4);
     addFender(parts, rB, 0.045, zB, c, -0.15, Math.PI * 1.0, true);
     addFender(parts, rF, 0.045, zF, c, -0.05, Math.PI * 0.72, true);
-    addRack(parts, -0.82, -0.32, 0.775, c, A, METAL);
+    addRack(parts, -0.82, -0.32, 0.77, c, A, METAL);
     addChaincase(parts, C, A, c, false);
-    addLamp(parts, 0, 0.74, 0.76, DARK, '#f2d14e', 0.042, 0.054);
+    addLamp(parts, 0, 0.73, 0.75, DARK, '#f2d14e', 0.042, 0.054);
     parts.push(box(0.028, 0.05, 0.03, '#d9382e', 0, 0.49, -0.92)); // đèn hậu
-    // Giỏ gỗ nan trước: hạ thấp vừa tầm lộ rõ cổ lái + tay lái
-    parts.push(box(0.30, 0.016, 0.21, '#9a6532', 0, 0.775, 0.60));
+    // Giỏ gỗ nan trước hạ vừa sát chắn bùn để lộ cổ lái + ghi đông cong cao
+    parts.push(box(0.28, 0.016, 0.20, '#9a6532', 0, 0.745, 0.60));
     for (const sx of [-1, 1]) {
-      parts.push(tube([sx * 0.06, F[1], F[2]], [sx * 0.11, 0.77, 0.62], 0.007, DARK, 3));
-      for (const sz of [-1, 1]) parts.push(box(0.018, 0.155, 0.018, '#7a4d22', sx * 0.145, 0.855, 0.60 + sz * 0.10));
+      parts.push(tube([sx * 0.06, F[1], F[2]], [sx * 0.10, 0.74, 0.62], 0.007, DARK, 3));
+      for (const sz of [-1, 1]) parts.push(box(0.018, 0.14, 0.018, '#7a4d22', sx * 0.135, 0.815, 0.60 + sz * 0.095));
     }
-    for (const y of [0.805, 0.86, 0.915]) {
-      parts.push(box(0.30, 0.025, 0.014, '#b87c40', 0, y, 0.70));
-      for (const s of [-1, 1]) parts.push(box(0.014, 0.025, 0.21, '#b87c40', s * 0.148, y, 0.60));
+    for (const y of [0.775, 0.825, 0.875]) {
+      parts.push(box(0.28, 0.022, 0.014, '#b87c40', 0, y, 0.695));
+      for (const s of [-1, 1]) parts.push(box(0.014, 0.022, 0.20, '#b87c40', s * 0.138, y, 0.60));
     }
-    parts.push(box(0.30, 0.024, 0.014, '#b87c40', 0, 0.915, 0.495), box(0.30, 0.024, 0.014, '#b87c40', 0, 0.825, 0.495));
+    parts.push(box(0.28, 0.022, 0.014, '#b87c40', 0, 0.875, 0.50), box(0.28, 0.022, 0.014, '#b87c40', 0, 0.79, 0.50));
     addSprungSaddle(parts, saddle, BROWN, DARK);
-  } else if (id === 1) { // 01 Xích lô: khung xanh lục, mui bạt kem 5 gọng cong, ghế đỏ có tay vịn, bậc để chân dài, 2 đèn nhỏ
+  } else if (id === 1) { // 01 Xích lô: mui bạt kem xoè quạt rộng cao + 5 gọng đen lộ rõ, thùng xanh bầu tròn ôm bánh, ghế đệm đỏ có tay vịn, bậc để chân gỗ dài
     for (const s of [-1, 1]) {
       parts.push(tube([s * 0.03, C[1], C[2]], [s * 0.055, A[1], A[2]], 0.016, c, 3));
       parts.push(tube([s * 0.024, ST[1] - 0.05, ST[2]], [s * 0.055, A[1], A[2]], 0.015, c, 3));
       parts.push(tube([s * 0.34, 0.38, 0.48], [s * 0.38, F[1], zF], 0.022, c, 3));
       parts.push(paint(at(new THREE.TorusGeometry(rF + 0.067, 0.013, 3, 4, Math.PI * 0.88).rotateY(Math.PI / 2).scale(3.8, 1, 1), s * 0.42, rF, zF, -0.05), c));
-      parts.push(box(0.058, 0.058, 0.046, DARK, s * 0.42, 0.76, 0.92), box(0.048, 0.048, 0.014, '#f2d14e', s * 0.42, 0.76, 0.946));
+      parts.push(box(0.056, 0.056, 0.044, DARK, s * 0.42, 0.76, 0.94), box(0.046, 0.046, 0.014, '#f2d14e', s * 0.42, 0.76, 0.966));
     }
     parts.push(tube(C, ST, 0.022, c, 3), tube(ST, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.014, METAL, 3));
     bend(parts, [H, [0, 0.78, -0.23], [0, 0.50, -0.34], [0, 0.34, -0.22], [0, 0.34, 0.35], [0, 0.35, 0.75]], 0.024, c, 3);
-    addFender(parts, rB, 0.045, zB, c, -0.15, Math.PI * 0.95, true);
-    addChaincase(parts, C, A, c, false);
+    parts.push(paint(at(new THREE.TorusGeometry(rB + 0.067, 0.013, 3, 5, Math.PI * 0.95).rotateY(Math.PI / 2).scale(3.8, 1, 1), 0, rB, zB, -0.15), c));
+    for (const s of [-1, 1]) parts.push(tube([s * 0.057, rB, zB], [s * 0.04, rB + (rB + 0.067) * Math.sin(-0.07), zB - (rB + 0.067) * Math.cos(-0.07)], 0.005, METAL, 3));
+    parts.push(box(0.028, 0.045, 0.36, c, -0.056, C[1] + 0.09, (C[2] + A[2]) / 2));
     parts.push(box(0.028, 0.045, 0.028, '#d9382e', 0, 0.50, -1.14));
-    // Thùng ghế khách xanh lục + đệm đỏ + tay vịn gỗ + bậc để chân dài phía trước
-    parts.push(box(0.68, 0.16, 0.46, c, 0, 0.50, 0.64), box(0.68, 0.44, 0.06, c, 0, 0.74, 0.40, -0.16));
+    // Thùng ghế khách xanh lục bầu tròn ôm bánh + đệm đỏ + tay vịn gỗ cong + bậc chân gỗ dài
+    parts.push(box(0.68, 0.14, 0.46, c, 0, 0.50, 0.64), box(0.68, 0.44, 0.06, c, 0, 0.74, 0.40, -0.16));
     for (const s of [-1, 1]) {
-      parts.push(box(0.05, 0.36, 0.46, c, s * 0.33, 0.68, 0.64));
-      parts.push(box(0.06, 0.04, 0.44, '#b87c42', s * 0.34, 0.87, 0.66, 0.08));
-      bend(parts, [[s * 0.25, 0.42, 0.84], [s * 0.25, 0.36, 1.08], [s * 0.25, 0.52, 1.29]], 0.018, c, 3);
+      parts.push(box(0.05, 0.24, 0.44, c, s * 0.33, 0.72, 0.64), box(0.05, 0.16, 0.36, c, s * 0.33, 0.52, 0.74, -0.25));
+      parts.push(box(0.06, 0.04, 0.32, '#b87c42', s * 0.34, 0.87, 0.60), box(0.06, 0.04, 0.20, '#b87c42', s * 0.34, 0.81, 0.83, 0.45));
+      bend(parts, [[s * 0.25, 0.42, 0.84], [s * 0.25, 0.36, 1.12], [s * 0.25, 0.55, 1.36]], 0.018, c, 3);
     }
-    parts.push(box(0.60, 0.11, 0.44, '#c8323a', 0, 0.63, 0.65), box(0.60, 0.42, 0.08, '#c8323a', 0, 0.85, 0.44, -0.16));
-    parts.push(box(0.48, 0.026, 0.30, '#b87c42', 0, 0.39, 0.99, -0.05), box(0.48, 0.026, 0.18, '#b87c42', 0, 0.46, 1.20, -0.58));
-    // Mui bạt kem gấp 5 gọng cong
-    const ribs = [[1.52, 0.35], [1.68, 0.49], [1.74, 0.66], [1.69, 0.84], [1.58, 1.01]];
+    parts.push(box(0.60, 0.11, 0.44, '#c8323a', 0, 0.62, 0.65), box(0.60, 0.42, 0.08, '#c8323a', 0, 0.85, 0.44, -0.16));
+    parts.push(box(0.48, 0.026, 0.34, '#b87c42', 0, 0.39, 1.01, -0.05), box(0.48, 0.026, 0.20, '#b87c42', 0, 0.47, 1.24, -0.55));
+    // Mui bạt kem xoè rộng hình quạt cao vượt đầu khách, 5 gọng đen toả từ chân mui lộ rõ
+    const ribs = [[1.52, 0.28], [1.73, 0.45], [1.82, 0.67], [1.75, 0.91], [1.58, 1.12]];
     ribs.forEach(([ry, rz], i) => {
-      for (const s of [-1, 1]) parts.push(tube([s * 0.35, 0.86, 0.66], [s * 0.37, ry, rz], 0.01, DARK, 3));
-      if (i === 0 || i === 4) bend(parts, [[-0.37, ry, rz], [0, ry + 0.06, rz], [0.37, ry, rz]], 0.01, DARK, 3);
-      else parts.push(tube([-0.37, ry, rz], [0.37, ry, rz], 0.01, DARK, 3));
+      for (const s of [-1, 1]) parts.push(tube([s * 0.34, 0.86, 0.66], [s * 0.39, ry, rz], 0.01, DARK, 3));
+      if (i === 0 || i === 4) bend(parts, [[-0.39, ry, rz], [0, ry + 0.06, rz], [0.39, ry, rz]], 0.01, DARK, 3);
+      else parts.push(tube([-0.39, ry, rz], [0.39, ry, rz], 0.01, DARK, 3));
     });
     for (let i = 0; i < ribs.length - 1; i++) {
       const [y0, z0] = ribs[i], [y1, z1] = ribs[i + 1], ym = (y0 + y1) / 2, zm = (z0 + z1) / 2;
       const dz = z1 - z0, dy = y1 - y0, L = Math.hypot(dz, dy), ang = -Math.atan2(dy, dz);
-      parts.push(box(0.75, 0.02, L + 0.03, CREAM, 0, ym + 0.05, zm, ang));
+      parts.push(box(0.79, 0.02, L + 0.03, CREAM, 0, ym + 0.045, zm, ang));
     }
     for (const s of [-1, 1]) {
-      parts.push(box(0.02, 0.18, 0.34, CREAM, s * 0.372, 1.56, 0.505, -0.61));
-      parts.push(box(0.02, 0.18, 0.36, CREAM, s * 0.372, 1.59, 0.835, 0.43));
-      parts.push(box(0.02, 0.50, 0.15, CREAM, s * 0.372, 1.24, 0.42, -0.15));
+      parts.push(box(0.02, 0.08, 0.42, CREAM, s * 0.392, 1.635, 0.475, -0.60));
+      parts.push(box(0.02, 0.08, 0.45, CREAM, s * 0.392, 1.665, 0.895, 0.46));
     }
     addSprungSaddle(parts, saddle, BROWN, DARK);
-  } else if (id === 2) { // 02 Omafiets: khung đen võng đôi, chắn xích kín, chắn bùn đen + váy, baga dây da, yên da nâu lò xo, đèn vàng đồng
+  } else if (id === 2) { // 02 Omafiets: khung đen võng đôi mượt, chắn xích kín, chắn bùn đen + váy, baga dây da, yên da nâu lò xo, đèn vàng đồng
     for (const s of [-1, 1]) {
       parts.push(tube([s * 0.032, C[1], C[2]], [s * 0.056, A[1], A[2]], 0.015, c, 4));
       parts.push(tube([s * 0.024, ST[1] - 0.04, ST[2] + 0.01], [s * 0.056, A[1], A[2]], 0.014, c, 4));
       bend(parts, [[s * 0.052, 0.76, 0.35], [s * 0.056, 0.56, 0.45], [s * 0.056, F[1], F[2]]], 0.016, c, 4);
       parts.push(paint(at(new THREE.CylinderGeometry(0.28, 0.28, 0.012, 8, 1, false, 0.15, Math.PI * 0.52).rotateZ(Math.PI / 2), s * 0.048, rB + 0.03, zB), '#2a2a32')); // chắn váy sau
     }
-    parts.push(tube(C, ST, 0.021, c, 5), tube(ST, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.014, METAL, 4), tube([0, 0.74, 0.34], H, 0.024, c, 5));
-    bend(parts, [[0, 0.75, 0.34], [0, 0.50, 0.20], [0, 0.37, 0.09], C], 0.022, c, 5);
-    bend(parts, [[0, 0.86, 0.36], [0, 0.60, 0.20], [0, 0.47, 0.08], [0, 0.46, -0.05]], 0.018, c, 5);
+    parts.push(tube(C, ST, 0.021, c, 4), tube(ST, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.014, METAL, 4), tube([0, 0.74, 0.34], H, 0.024, c, 4));
+    bend(parts, [[0, 0.75, 0.34], [0, 0.55, 0.25], [0, 0.42, 0.14], [0, 0.36, 0.06], C], 0.022, c, 4);
+    bend(parts, [[0, 0.86, 0.36], [0, 0.66, 0.25], [0, 0.52, 0.13], [0, 0.46, 0.04], [0, 0.46, -0.05]], 0.018, c, 4);
     addFender(parts, rB, 0.045, zB, c, -0.15, Math.PI * 1.0, true);
     addFender(parts, rF, 0.045, zF, c, -0.05, Math.PI * 0.72, true);
     parts.push(box(0.08, 0.08, 0.03, '#e8e6de', 0, 0.41, -0.91, 0.25)); // đuôi chắn bùn trắng kiểu Hà Lan
@@ -212,7 +212,7 @@ export function makeBike(idx) {
     addLamp(parts, 0, 0.92, 0.43, '#b89342', '#f2d14e', 0.044, 0.075, true);
     parts.push(box(0.028, 0.05, 0.03, '#d9382e', 0, 0.49, -0.92));
     addSprungSaddle(parts, saddle, LEATHER, METAL);
-  } else if (id === 3) { // 03 Bakfiets: thùng gỗ ván ngang rõ từng ván, bánh trước nhỏ, khung dài thấp, đèn trước
+  } else if (id === 3) { // 03 Bakfiets: thùng gỗ ván ngang cao & dài loe về trước, ống lái dài thẳng đứng sau thùng, đèn vàng ở mũi thùng, chân chống giữa dưới thùng
     const fc = '#282a30', rF0 = rF * 0.75, tF0 = 0.045 * 0.75;
     for (const s of [-1, 1]) {
       parts.push(tube([s * 0.032, C[1], C[2]], [s * 0.056, A[1], A[2]], 0.015, fc, 4));
@@ -220,100 +220,104 @@ export function makeBike(idx) {
       parts.push(tube([s * 0.052, 0.56, 1.24], [s * 0.052, F[1], F[2]], 0.016, fc, 4));
     }
     parts.push(tube(C, ST, 0.022, fc, 4), tube(ST, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.014, METAL, 4));
-    parts.push(tube(H, [0, 0.29, 0.43], 0.024, fc, 4));
-    bend(parts, [C, [0, 0.29, 0.43], [0, 0.28, 1.06], [0, 0.56, 1.24]], 0.026, fc, 4);
-    parts.push(tube([0, 0.54, 1.23], [0, 0.66, 1.25], 0.024, fc, 5), tube([0.04, 0.30, 0.45], [0.04, 0.42, 1.22], 0.008, METAL, 3));
+    parts.push(tube(H, [0, 0.29, 0.49], 0.025, fc, 4)); // ống lái dài thẳng đứng sau thùng
+    bend(parts, [C, [0, 0.29, 0.49], [0, 0.28, 1.06], [0, 0.56, 1.24]], 0.026, fc, 4);
+    parts.push(tube([0, 0.54, 1.23], [0, 0.68, 1.25], 0.024, fc, 4), tube([0.04, 0.30, 0.50], [0.04, 0.42, 1.22], 0.008, METAL, 3));
     addFender(parts, rB, 0.045, zB, fc, -0.15, Math.PI * 1.0, true);
     addFender(parts, rF0, tF0, zF, fc, -0.05, Math.PI * 0.75, true);
     addRack(parts, -0.82, -0.32, 0.775, fc, A);
     addChaincase(parts, C, A, fc, true);
-    addLamp(parts, 0, 0.64, 1.32, fc, '#f2d14e', 0.044, 0.056);
+    addLamp(parts, 0, 0.68, 1.35, fc, '#f2d14e', 0.048, 0.06);
     parts.push(box(0.028, 0.05, 0.03, '#d9382e', 0, 0.49, -0.92));
-    // Thùng gỗ ván ngang rõ từng ván + khung viền sắt đen + ghế băng & dây cam bên trong
-    parts.push(box(0.50, 0.025, 0.58, '#9a6232', 0, 0.315, 0.75), box(0.46, 0.024, 0.16, '#9a6232', 0, 0.45, 0.56));
+    // Thùng gỗ ván ngang cao & dài (~45% chiều dài xe), đáy sát khung dưới, thành loe lên phía trước
+    parts.push(box(0.52, 0.025, 0.68, '#9a6232', 0, 0.31, 0.83), box(0.48, 0.024, 0.20, '#9a6232', 0, 0.46, 0.61));
     for (const s of [-1, 1]) {
-      parts.push(box(0.02, 0.04, 0.22, ORANGE, s * 0.10, 0.60, 0.50));
-      parts.push(box(0.022, 0.44, 0.022, fc, s * 0.26, 0.54, 0.46), box(0.022, 0.36, 0.022, fc, s * 0.26, 0.49, 1.11, 0.28));
-      for (let k = 0; k < 3; k++) parts.push(box(0.02, 0.105, 0.61 + k * 0.055, '#b5743c', s * 0.26, 0.38 + k * 0.118, 0.765 + k * 0.028));
+      parts.push(box(0.02, 0.04, 0.24, ORANGE, s * 0.11, 0.64, 0.55));
+      parts.push(box(0.024, 0.54, 0.024, fc, s * 0.27, 0.58, 0.50), box(0.024, 0.48, 0.024, fc, s * 0.27, 0.53, 1.21, 0.32));
+      for (let k = 0; k < 3; k++) parts.push(box(0.02, 0.145, 0.68 + k * 0.072, '#b5743c', s * 0.27, 0.39 + k * 0.155, 0.84 + k * 0.036));
     }
     for (let k = 0; k < 3; k++) {
-      parts.push(box(0.50, 0.105, 0.02, '#b5743c', 0, 0.38 + k * 0.118, 0.46));
-      parts.push(box(0.50, 0.095, 0.02, '#b5743c', 0, 0.38 + k * 0.108, 1.07 + k * 0.032, 0.28));
+      parts.push(box(0.52, 0.145, 0.02, '#b5743c', 0, 0.39 + k * 0.155, 0.50));
+      parts.push(box(0.52, 0.135, 0.02, '#b5743c', 0, 0.39 + k * 0.142, 1.15 + k * 0.045, 0.32));
     }
     addSprungSaddle(parts, saddle, BROWN, DARK);
-  } else if (id === 4) { // 04 Mamachari: khung trắng cong, giỏ lưới sắt trước, ghế trẻ em tựa cao + đệm cam sau
+  } else if (id === 4) { // 04 Mamachari: khung trắng cong mượt, giỏ lưới sắt trước, ghế trẻ em tựa cao + đệm cam sau
     for (const s of [-1, 1]) {
       parts.push(tube([s * 0.032, C[1], C[2]], [s * 0.056, A[1], A[2]], 0.015, c, 4));
       parts.push(tube([s * 0.024, ST[1] - 0.04, ST[2] + 0.01], [s * 0.056, A[1], A[2]], 0.014, c, 4));
-      bend(parts, [[s * 0.052, 0.76, 0.42], [s * 0.056, 0.56, 0.49], [s * 0.056, F[1], F[2]]], 0.016, c, 4);
+      bend(parts, [[s * 0.052, 0.74, 0.42], [s * 0.056, 0.55, 0.49], [s * 0.056, F[1], F[2]]], 0.016, c, 4);
     }
-    parts.push(tube(C, ST, 0.021, c, 5), tube(ST, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.014, METAL, 4), tube([0, 0.73, 0.41], H, 0.023, c, 5));
-    bend(parts, [[0, 0.74, 0.41], [0, 0.50, 0.25], [0, 0.37, 0.12], C], 0.021, c, 5);
-    bend(parts, [[0, 0.81, 0.43], [0, 0.58, 0.24], [0, 0.46, 0.10], [0, 0.45, -0.05]], 0.017, c, 5);
+    parts.push(tube(C, ST, 0.021, c, 4), tube(ST, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.014, METAL, 4), tube([0, 0.73, 0.41], H, 0.023, c, 4));
+    bend(parts, [[0, 0.74, 0.41], [0, 0.54, 0.30], [0, 0.41, 0.16], [0, 0.36, 0.07], C], 0.021, c, 4);
+    bend(parts, [[0, 0.81, 0.43], [0, 0.62, 0.28], [0, 0.49, 0.14], [0, 0.46, 0.04], [0, 0.46, -0.05]], 0.017, c, 4);
     addFender(parts, rB, 0.045, zB, c, -0.15, Math.PI * 1.0, true);
     addFender(parts, rF, 0.045, zF, c, -0.05, Math.PI * 0.72, true);
     addRack(parts, -0.82, -0.34, 0.77, DARK, A);
     addChaincase(parts, C, A, c, true);
-    addLamp(parts, 0, 0.74, 0.75, DARK, '#f2d14e', 0.038, 0.048);
+    addLamp(parts, 0, 0.73, 0.75, DARK, '#f2d14e', 0.042, 0.052);
     parts.push(box(0.028, 0.05, 0.03, '#d9382e', 0, 0.49, -0.92));
-    // Giỏ lưới sắt đen trước
-    const bw0 = 0.16, bd0 = 0.115, zc = 0.60;
+    // Giỏ lưới sắt đen trước hạ vừa sát chắn bùn
+    const bw0 = 0.155, bd0 = 0.11, zc = 0.60;
     for (const s of [-1, 1]) {
-      parts.push(tube([s * 0.06, F[1], F[2]], [s * 0.10, 0.785, 0.60], 0.007, DARK, 3));
-      for (const sz of [-1, 1]) parts.push(tube([s * 0.13, 0.785, zc + sz * 0.095], [s * bw0, 0.975, zc + sz * bd0], 0.007, DARK, 3));
-      for (const zOff of [-0.032, 0.032]) parts.push(tube([s * 0.135, 0.785, zc + zOff], [s * bw0, 0.975, zc + zOff], 0.005, DARK, 3));
-      for (const y of [0.785, 0.88, 0.975]) parts.push(tube([s * (y < 0.85 ? 0.13 : bw0), y, zc - bd0], [s * (y < 0.85 ? 0.13 : bw0), y, zc + bd0], 0.007, DARK, 3));
+      parts.push(tube([s * 0.06, F[1], F[2]], [s * 0.10, 0.755, 0.60], 0.007, DARK, 3));
+      for (const sz of [-1, 1]) parts.push(tube([s * 0.125, 0.755, zc + sz * 0.09], [s * bw0, 0.935, zc + sz * bd0], 0.007, DARK, 3));
+      for (const zOff of [-0.03, 0.03]) parts.push(tube([s * 0.13, 0.755, zc + zOff], [s * bw0, 0.935, zc + zOff], 0.005, DARK, 3));
+      for (const y of [0.755, 0.845, 0.935]) parts.push(tube([s * (y < 0.82 ? 0.125 : bw0), y, zc - bd0], [s * (y < 0.82 ? 0.125 : bw0), y, zc + bd0], 0.007, DARK, 3));
     }
-    for (const y of [0.785, 0.88, 0.975]) {
-      const w = y < 0.85 ? 0.13 : bw0, d = y < 0.85 ? 0.095 : bd0;
+    for (const y of [0.755, 0.845, 0.935]) {
+      const w = y < 0.82 ? 0.125 : bw0, d = y < 0.82 ? 0.09 : bd0;
       parts.push(tube([-w, y, zc + d], [w, y, zc + d], 0.007, DARK, 3), tube([-w, y, zc - d], [w, y, zc - d], 0.007, DARK, 3));
     }
-    for (const xOff of [-0.055, 0, 0.055]) parts.push(tube([xOff, 0.785, zc + 0.095], [xOff, 0.975, zc + bd0], 0.005, DARK, 3));
-    parts.push(box(0.25, 0.012, 0.17, DARK, 0, 0.785, zc));
-    // Ghế trẻ em sau: vỏ trắng tựa lưng cao + phần đầu bo gọn + tấm chắn chân 2 bên + đệm cam
-    parts.push(box(0.28, 0.06, 0.30, c, 0, 0.80, -0.58), box(0.26, 0.36, 0.055, c, 0, 1.00, -0.73, -0.22), box(0.19, 0.09, 0.05, c, 0, 1.20, -0.78, -0.22));
-    parts.push(box(0.24, 0.05, 0.24, ORANGE, 0, 0.835, -0.57), box(0.20, 0.30, 0.04, ORANGE, 0, 0.99, -0.70, -0.22));
+    for (const xOff of [-0.055, 0, 0.055]) parts.push(tube([xOff, 0.755, zc + 0.09], [xOff, 0.935, zc + bd0], 0.005, DARK, 3));
+    parts.push(box(0.24, 0.012, 0.16, DARK, 0, 0.755, zc));
+    // Ghế trẻ em sau: vỏ trắng tựa lưng cao ngả sau + phần đầu gọn + gác chân 2 bên + đệm cam
+    parts.push(box(0.28, 0.06, 0.28, c, 0, 0.80, -0.58), box(0.25, 0.36, 0.055, c, 0, 1.00, -0.73, -0.25), box(0.18, 0.10, 0.05, c, 0, 1.20, -0.79, -0.25));
+    parts.push(box(0.23, 0.05, 0.23, ORANGE, 0, 0.835, -0.57), box(0.19, 0.32, 0.04, ORANGE, 0, 1.00, -0.70, -0.25));
     for (const s of [-1, 1]) {
-      parts.push(box(0.04, 0.24, 0.18, c, s * 0.15, 0.69, -0.54), box(0.028, 0.14, 0.12, ORANGE, s * 0.145, 0.64, -0.53));
-      parts.push(box(0.036, 0.20, 0.04, c, s * 0.125, 0.92, -0.63));
+      parts.push(box(0.036, 0.22, 0.14, c, s * 0.145, 0.69, -0.54, -0.18), box(0.026, 0.13, 0.10, ORANGE, s * 0.142, 0.64, -0.53, -0.18));
+      parts.push(box(0.034, 0.20, 0.04, c, s * 0.125, 0.92, -0.63));
     }
     addSprungSaddle(parts, saddle, BROWN, DARK);
-  } else if (id === 5) { // 05 Khung đen cổ điển: khung kim cương ống ngang, phanh đũa, đèn chụp, yên lò xo, baga sắt
+  } else if (id === 5) { // 05 Khung đen cổ điển: khung kim cương ống ngang cao, phanh đũa 2 thanh dọc, đèn chụp, yên lò xo, baga sắt
     for (const s of [-1, 1]) {
       parts.push(tube([s * 0.032, C[1], C[2]], [s * 0.056, A[1], A[2]], 0.015, c, 4));
-      parts.push(tube([s * 0.024, ST[1] - 0.03, ST[2] + 0.01], [s * 0.056, A[1], A[2]], 0.014, c, 4));
-      bend(parts, [[s * 0.052, 0.76, 0.42], [s * 0.056, 0.56, 0.49], [s * 0.056, F[1], F[2]]], 0.016, c, 4);
+      parts.push(tube([s * 0.024, ST[1] - 0.01, ST[2]], [s * 0.056, A[1], A[2]], 0.014, c, 4));
+      bend(parts, [[s * 0.052, 0.74, 0.42], [s * 0.056, 0.55, 0.49], [s * 0.056, F[1], F[2]]], 0.016, c, 4);
+      parts.push(tube([s * 0.018, 1.00, 0.46], [s * 0.018, 0.73, 0.45], 0.006, METAL, 3)); // 2 thanh phanh đũa dọc
     }
-    parts.push(tube(C, ST, 0.021, c, 5), tube(ST, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.014, METAL, 4), tube([0, 0.74, 0.41], H, 0.023, c, 5));
-    parts.push(tube(C, [0, 0.74, 0.41], 0.022, c, 5), tube(ST, [0, 0.82, 0.44], 0.021, c, 5)); // khung kim cương ống ngang
+    parts.push(tube(C, ST, 0.021, c, 4), tube(ST, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.014, METAL, 4), tube([0, 0.74, 0.41], H, 0.023, c, 4));
+    parts.push(tube(C, [0, 0.74, 0.41], 0.022, c, 4), tube(ST, [0, 0.83, 0.44], 0.021, c, 4)); // khung kim cương ống ngang thoáng cao
     addFender(parts, rB, 0.045, zB, c, -0.15, Math.PI * 1.0, true);
     addFender(parts, rF, 0.045, zF, c, -0.05, Math.PI * 0.72, true);
     addRack(parts, -0.82, -0.32, 0.775, c, A);
     addChaincase(parts, C, A, c, true);
-    addLamp(parts, 0, 0.88, 0.53, '#e2ded2', '#f2d14e', 0.046, 0.075, true);
+    addLamp(parts, 0, 0.88, 0.53, '#e2ded2', '#f2d14e', 0.048, 0.078, true);
     parts.push(box(0.028, 0.05, 0.03, '#d9382e', 0, 0.49, -0.92), box(0.036, 0.036, 0.02, '#d9382e', 0, 0.77, -0.83));
-    // Thanh phanh đũa dọc rõ nét phía trước cổ lái xuống ngàm phanh càng trước
-    parts.push(tube([0.026, 0.99, 0.46], [0.026, 0.73, 0.46], 0.007, METAL, 4), box(0.12, 0.018, 0.02, METAL, 0, 0.73, 0.45));
+    parts.push(box(0.12, 0.018, 0.02, METAL, 0, 0.73, 0.45));
     addSprungSaddle(parts, saddle, BROWN, METAL);
-  } else if (id === 7) { // 07 Xe leo núi: khung xanh lá vát, phuộc nhún 2 ống to+nhỏ, lốp gai to, phanh đĩa, ghi đông thẳng
-    const ST7 = [0, 0.62, -0.17];
+  } else if (id === 7) { // 07 Xe leo núi: khung xanh lá vát + cọc yên cao, phuộc vàng dài lộ rõ, lốp tròn mỏng gai nhỏ sát mặt lốp + vành sẫm, phanh đĩa, củ đề sau, ghi đông rộng tay nắm cam
+    const ST7 = [0, 0.67, -0.18], HT7 = [0, 0.80, 0.41];
     for (const s of [-1, 1]) {
       parts.push(tube([s * 0.035, C[1], C[2]], [s * 0.072, A[1], A[2]], 0.016, c, 4));
       parts.push(tube([s * 0.026, ST7[1] - 0.02, ST7[2]], [s * 0.072, A[1], A[2]], 0.015, c, 4));
-      // Phuộc nhún trước: ống nhỏ mạ vàng phía trên + ống to đen phía dưới
-      parts.push(tube([s * 0.08, 0.78, 0.42], [s * 0.08, 0.58, 0.485], 0.016, '#c99c3c', 5));
-      parts.push(tube([s * 0.08, 0.60, 0.48], [s * 0.08, F[1], F[2]], 0.024, DARK, 5));
+      // Phuộc nhún trước: ống vàng dài lộ rõ phía trên + ống đen phía dưới
+      parts.push(tube([s * 0.076, 0.84, 0.42], [s * 0.076, 0.62, 0.485], 0.016, '#d6a43c', 4));
+      parts.push(tube([s * 0.076, 0.64, 0.48], [s * 0.076, F[1], F[2]], 0.022, DARK, 4));
     }
-    parts.push(tube(C, ST7, 0.023, c, 5), tube(ST7, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.015, DARK, 4), tube([0, 0.73, 0.40], H, 0.026, c, 5));
-    parts.push(tube(C, [0, 0.74, 0.40], 0.026, c, 5), tube(ST7, [0, 0.83, 0.44], 0.022, c, 5)); // khung vát MTB
-    parts.push(box(0.18, 0.026, 0.035, DARK, 0, 0.785, 0.42), box(0.17, 0.024, 0.025, DARK, 0, 0.77, 0.47)); // chạc phuộc + cầu phuộc
-    // Phanh đĩa 2 bánh (đĩa bạc + ngàm phanh cam bên trái +x) + gai lốp đều vừa vặn
+    parts.push(tube(C, ST7, 0.023, c, 4), tube(ST7, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.015, DARK, 4), tube(HT7, H, 0.025, c, 4));
+    parts.push(tube(C, HT7, 0.026, c, 4), tube(ST7, [0, 0.85, 0.43], 0.022, c, 4)); // khung vát MTB cao
+    parts.push(tube([0, 0.69, -0.16], [0, 0.865, 0.41], 0.008, '#d6a43c', 3)); // sọc cam-vàng dọc ống trên
+    parts.push(box(0.17, 0.024, 0.032, DARK, 0, 0.835, 0.42), box(0.16, 0.022, 0.024, DARK, 0, 0.64, 0.48)); // chạc phuộc + cầu phuộc
+    // Phanh đĩa 2 bánh (đĩa bạc + ngàm phanh cam bên trái +x) + gai nhỏ dày sát mặt lốp tròn
     for (const [rw, zw] of [[rB, zB], [rF, zF]]) {
       parts.push(paint(at(new THREE.CylinderGeometry(0.105, 0.105, 0.008, 8).rotateZ(Math.PI / 2), 0.056, rw, zw), METAL));
       parts.push(box(0.032, 0.052, 0.044, ORANGE, 0.058, rw + 0.085, zw - 0.055));
-      for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; parts.push(box(0.082, 0.012, 0.032, TIRE, 0, rw + Math.cos(a) * (rw + 0.044), zw + Math.sin(a) * (rw + 0.044), a)); }
+      for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; parts.push(box(0.062, 0.006, 0.018, TIRE, 0, rw + Math.cos(a) * (rw + 0.033), zw + Math.sin(a) * (rw + 0.033), a)); }
     }
-    parts.push(box(0.14, 0.042, 0.25, DARK, saddle[0], saddle[1], saddle[2], -0.04));
+    // Củ đề sau + líp lớn bên phải (-x)
+    parts.push(paint(at(new THREE.CylinderGeometry(0.062, 0.062, 0.012, 7).rotateZ(Math.PI / 2), -0.062, A[1], A[2]), METAL));
+    parts.push(box(0.02, 0.07, 0.03, DARK, -0.065, A[1] - 0.05, A[2] - 0.015, -0.25), box(0.022, 0.024, 0.024, METAL, -0.065, A[1] - 0.075, A[2] - 0.025));
+    parts.push(box(0.135, 0.036, 0.25, DARK, saddle[0], saddle[1], saddle[2], -0.04));
   } else if (S.uni) T([0, rF, 0], ST, 0.035);
   else if (S.penny) { T([0.06, rF, zF], [0.06, rF + 0.85, zF - 0.05], 0.03, DARK); T([-0.06, rF, zF], [-0.06, rF + 0.85, zF - 0.05], 0.03, DARK); T([0, rF + 0.85, zF - 0.05], [0, rF + 0.5, zF - 0.6], 0.035, c); T([0, rF + 0.5, zF - 0.6], A, 0.035, c); }
   else if (S.recumb || S.velo) { T(A, [0, 0.38, -0.1], 0.04); T([0, 0.38, -0.1], C, 0.04); T([0, 0.38, -0.1], H, 0.03); T(H, F, 0.03); T([0, 0.38, -0.1], [0, 0.85, -0.45], 0.03); parts.push(box(0.36, 0.5, 0.06, DARK, 0, 0.72, -0.48, -0.45)); }
@@ -333,8 +337,8 @@ export function makeBike(idx) {
   if (!CONCEPT.has(id) && !S.recumb && !S.velo) parts.push(box(S.cruiser ? 0.26 : 0.2, 0.06, 0.3, S.fixie ? '#20c0e0' : DARK, ...saddle));
   let steer = null, grips = null;
   if (!S.uni) {
-    const bw = S.cruiser || S.upright ? 0.36 : S.bmx ? 0.34 : 0.3, by = bar[1] + 0.06, bz = bar[2] - 0.05, i0 = parts.length;
-    const sweep = { 0: [0.05, 0.09], 1: [0.06, 0.11], 3: [0.06, 0.10], 4: [0.06, 0.12], 5: [0.05, 0.10] }[id];
+    const bw = id === 7 ? 0.37 : S.cruiser || S.upright ? 0.36 : S.bmx ? 0.34 : 0.3, by = bar[1] + 0.06, bz = bar[2] - 0.05, i0 = parts.length;
+    const sweep = { 0: [0.07, 0.11], 1: [0.06, 0.11], 3: [0.06, 0.11], 4: [0.07, 0.13], 5: [0.06, 0.12] }[id];
     const up = sweep ? sweep[0] : (S.upright || S.cruiser ? 0.06 : 0), bk = sweep ? sweep[1] : (S.upright || S.cruiser ? 0.12 : 0);
     if (id === 0 || id === 1 || id === 2 || id === 3) addCitySteer(parts, H, by, bz, bw, up, bk, METAL, BROWN, true, true);
     else if (id === 5) addCitySteer(parts, H, by, bz, bw, up, bk, METAL, BROWN, true, true, true);
@@ -376,7 +380,7 @@ export function makeBike(idx) {
   if (!trike && !S.uni) {
     stand = new THREE.Group();
     if (id === 3 || id === 4) {
-      const sy = id === 3 ? 0.28 : C[1] - 0.04, sz = id === 3 ? 0.72 : C[2] - 0.12, fz = id === 3 ? 0.04 : -0.05;
+      const sy = id === 3 ? 0.28 : C[1] - 0.04, sz = id === 3 ? 0.84 : C[2] - 0.12, fz = id === 3 ? 0.05 : -0.05;
       stand.position.set(0, sy, sz);
       stand.add(mesh([tube([-0.10, 0, 0], [-0.13, -sy + 0.012, fz], 0.011, DARK, 4), tube([0.10, 0, 0], [0.13, -sy + 0.012, fz], 0.011, DARK, 4), tube([-0.13, -sy + 0.012, fz], [0.13, -sy + 0.012, fz], 0.011, DARK, 4)]));
     } else {
