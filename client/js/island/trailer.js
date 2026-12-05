@@ -157,6 +157,10 @@ export function initTrailer(ctx) {
     return act;
   };
 
+  // đường cong của từng cảnh dựng 1 lần khi vào cảnh (trước đây dựng lại mỗi khung → rác GC); thứ tự gọi mkC trong mỗi nhánh cố định
+  let _cc = [], _ci = 0;
+  const mkC = pts => { const k = _ci++; return _cc[k] || (_cc[k] = mkCurve(pts)); };
+  const _lock0 = ctx.sky.state.lock, _wP = new THREE.Vector3(), _wL = new THREE.Vector3();
   let activeScene = '', localT = 0, _bikeCamPos = null, _bikeCamLook = null, _bodhiCurves = null;
 
   const ensureBodhiCurves = (BX, BY, BZ) => {
@@ -201,10 +205,16 @@ export function initTrailer(ctx) {
 
     reset() {
       this.t = 0; activeScene = ''; localT = 0; this._anim = null; this._hero = null; this._kicked = false;
-      _bikeCamPos = null; _bikeCamLook = null;
+      _bikeCamPos = null; _bikeCamLook = null; _cc = [];
       cleanupTransient();
+      card.style.opacity = 0; cap.style.opacity = 0; setPostLook({ dof: 0 });   // trả chữ + DOF về trạng thái ban đầu
       if (P.hero && P.hero.anim && P.hero.anim.mixer) P.hero.anim.mixer.stopAllAction();
       ctx.freeCam = true; P.frozen = true;
+    },
+
+    destroy() {   // gỡ UI + trả trạng thái toàn cục (khoá giờ, DOF, bloom) rồi cho phép initTrailer dựng lại
+      this.reset(); ctx.sky.state.lock = _lock0; ui.remove(); st.remove(); ctx.freeCam = false; P.frozen = false;
+      this.ready = false; if (ctx.trailer === this) ctx.trailer = null;
     },
 
     prewarmList() {
@@ -220,7 +230,7 @@ export function initTrailer(ctx) {
     },
 
     enterScene(id) {
-      cleanupTransient();
+      cleanupTransient(); _cc = [];
       activeScene = id; localT = 0; this._anim = null; this._hero = null; this._kicked = false;
       _bikeCamPos = null; _bikeCamLook = null;
       const [BX, BZ] = BODHI.seat;
@@ -279,11 +289,12 @@ export function initTrailer(ctx) {
       } else if (id === 'mg') {
         setHour(16.0);
         const _pm = ctx.premium; ctx.premium = null;
-        if (ctx.mg && ctx.mg.start) {
-          ctx.mg.start('football', null, { spot: [-35, 118, 0, ctx.terrain.heightAt(-35, 118)] });
-          ctx.mg.skipFly && ctx.mg.skipFly();
-        }
-        ctx.premium = _pm;
+        try {
+          if (ctx.mg && ctx.mg.start) {
+            ctx.mg.start('football', null, { spot: [-35, 118, 0, ctx.terrain.heightAt(-35, 118)] });
+            ctx.mg.skipFly && ctx.mg.skipFly();
+          }
+        } finally { ctx.premium = _pm; }
         setPostLook({ bloom: 0.20, warm: 0.085, sat: 1.12, con: 1.04, vig: 0.18, dof: 0 });
       } else if (id === 'night') {
         ctx.freeCam = true; P.frozen = true; setHour(22.2); P.teleport(PLAZA_C[0], PLAZA_C[1]);
@@ -292,6 +303,7 @@ export function initTrailer(ctx) {
         ctx.freeCam = true; P.frozen = true; setHour(17.5); P.teleport(0, 0);
         setPostLook({ bloom: 0.30, warm: 0.12, sat: 1.14, con: 1.05, vig: 0.24, dof: 0 });
       }
+      if (ctx.freeCam) P.root.position.copy(P.pos);   // freeCam bỏ qua player.update: chép vị trí để mô hình không kẹt ở cảnh trước
       // Đặt ngay camera khung 0 TRƯỚC khi vẽ bất kỳ khung nào
       this.tickScene(0);
     },
@@ -304,6 +316,7 @@ export function initTrailer(ctx) {
     tickScene(dt) {
       const id = activeScene;
       if (!id) return;
+      _ci = 0;
       const meta = TRAILER_SCENES.find(s => s.id === id) || { frames30: 68 };
       const dur = meta.frames30 / 30;
       const t = clamp(localT, 0, dur);
@@ -360,8 +373,8 @@ export function initTrailer(ctx) {
 
       // ---------- CAMERA & ANIMATION TỪNG CẢNH ----------
       if (id === 'sky') {
-        const cp = mkCurve([[BX - 10, 27, BZ + 24], [BX - 10, 22, BZ + 23], [BX - 9, 17.5, BZ + 21]]);
-        const cl = mkCurve([[PLAZA_C[0] + 18, 22, PLAZA_C[1] - 4], [PLAZA_C[0] + 14, 16, PLAZA_C[1] - 3], [PLAZA_C[0] + 10, 11.5, PLAZA_C[1] - 2]]);
+        const cp = mkC([[BX - 10, 27, BZ + 24], [BX - 10, 22, BZ + 23], [BX - 9, 17.5, BZ + 21]]);
+        const cl = mkC([[PLAZA_C[0] + 18, 22, PLAZA_C[1] - 4], [PLAZA_C[0] + 14, 16, PLAZA_C[1] - 3], [PLAZA_C[0] + 10, 11.5, PLAZA_C[1] - 2]]);
         setCam(cp.getPoint(u), cl.getPoint(u), V ? 60 : 50);
       } else if (id === 'bodhi') {
         const h = P.hero, cv = ensureBodhiCurves(BX, BY, BZ);
@@ -389,35 +402,36 @@ export function initTrailer(ctx) {
         if (h && h.anim && dt > 0) h.anim.update(dt);
       } else if (id === 'plaza') {
         const cp = V
-          ? mkCurve([[BX + 1, 5.2, BZ + 13], [PLAZA_C[0] - 12, 9.2, PLAZA_C[1] + 18], [PLAZA_C[0] - 24, 13.0, PLAZA_C[1] + 22]])
-          : mkCurve([[BX + 3, 5.0, BZ + 12], [PLAZA_C[0] - 11, 8.6, PLAZA_C[1] + 17], [PLAZA_C[0] - 25, 12.0, PLAZA_C[1] + 21]]);
+          ? mkC([[BX + 1, 5.2, BZ + 13], [PLAZA_C[0] - 12, 9.2, PLAZA_C[1] + 18], [PLAZA_C[0] - 24, 13.0, PLAZA_C[1] + 22]])
+          : mkC([[BX + 3, 5.0, BZ + 12], [PLAZA_C[0] - 11, 8.6, PLAZA_C[1] + 17], [PLAZA_C[0] - 25, 12.0, PLAZA_C[1] + 21]]);
         const cl = V
-          ? mkCurve([[PLAZA_C[0], 3.6, PLAZA_C[1]], [lerp(PLAZA_C[0], GATE3[0], 0.36), 4.4, PLAZA_C[1]], [lerp(PLAZA_C[0], GATE3[0], 0.72), 5.2, PLAZA_C[1]]])
-          : mkCurve([[PLAZA_C[0] - 2, 3.6, PLAZA_C[1]], [lerp(PLAZA_C[0], GATE3[0], 0.48), 4.6, PLAZA_C[1]], [GATE3[0] - 2, 5.4, PLAZA_C[1]]]);
+          ? mkC([[PLAZA_C[0], 3.6, PLAZA_C[1]], [lerp(PLAZA_C[0], GATE3[0], 0.36), 4.4, PLAZA_C[1]], [lerp(PLAZA_C[0], GATE3[0], 0.72), 5.2, PLAZA_C[1]]])
+          : mkC([[PLAZA_C[0] - 2, 3.6, PLAZA_C[1]], [lerp(PLAZA_C[0], GATE3[0], 0.48), 4.6, PLAZA_C[1]], [GATE3[0] - 2, 5.4, PLAZA_C[1]]]);
+        if (P.hero && P.hero.anim && dt > 0) P.hero.anim.update(dt);   // nhân vật ở quảng trường đứng idle sống động
         setCam(cp.getPoint(u), cl.getPoint(u), V ? 60 : 50);
       } else if (id === 'temple') {
         const [TX, TZ] = TEMPLE_C, ty = ctx.terrain.heightAt(TX, TZ);
-        const cp = mkCurve([[TX + 20, ty + 6.6, TZ + 16], [TX + 17.5, ty + 5.6, TZ + 18.2], [TX + 14.5, ty + 4.7, TZ + 20]]);
+        const cp = mkC([[TX + 20, ty + 6.6, TZ + 16], [TX + 17.5, ty + 5.6, TZ + 18.2], [TX + 14.5, ty + 4.7, TZ + 20]]);
         setCam(cp.getPoint(u), [TX, ty + 3.2, TZ], V ? 58 : 48);
       } else if (id === 'airport') {
         const [AX, AZ] = airTower, ay = Math.max(ctx.terrain.heightAt(AX, AZ), 1.2);
-        const cp = mkCurve([[AX - 23, ay + 12.0, AZ + 31], [AX - 18.5, ay + 17.2, AZ + 28.5], [AX - 13.5, ay + 22.0, AZ + 26]]);
-        const cl = mkCurve([[AX + 6, ay + 11.5, AZ - 3], [AX + 6, ay + 13.5, AZ - 3], [AX + 6, ay + 15.2, AZ - 3]]);
+        const cp = mkC([[AX - 23, ay + 12.0, AZ + 31], [AX - 18.5, ay + 17.2, AZ + 28.5], [AX - 13.5, ay + 22.0, AZ + 26]]);
+        const cl = mkC([[AX + 6, ay + 11.5, AZ - 3], [AX + 6, ay + 13.5, AZ - 3], [AX + 6, ay + 15.2, AZ - 3]]);
         setCam(cp.getPoint(u), cl.getPoint(u), V ? 62 : 52);
       } else if (id === 'station') {
         const sy = YA + PLAT_H, nx = stPt.tz, nz = -stPt.tx;
         const pAt = (lat, s, dy) => [stPt.x - nx * lat + stPt.tx * s, sy + dy, stPt.z - nz * lat + stPt.tz * s];
-        const cp = mkCurve([pAt(9.8, 25.0, 4.9), pAt(11.6, 21.5, 5.6), pAt(13.4, 17.8, 6.2)]);
+        const cp = mkC([pAt(9.8, 25.0, 4.9), pAt(11.6, 21.5, 5.6), pAt(13.4, 17.8, 6.2)]);
         setCam(cp.getPoint(u), pAt(-5.5, 4.0, 4.4), V ? 60 : 48);
       } else if (id === 'sea') {
-        const cp = mkCurve([[seaC[0] - 31, 11.0, seaC[1] + 31], [seaC[0] - 24, 9.0, seaC[1] + 26.5], [seaC[0] - 16.5, 7.0, seaC[1] + 22]]);
+        const cp = mkC([[seaC[0] - 31, 11.0, seaC[1] + 31], [seaC[0] - 24, 9.0, seaC[1] + 26.5], [seaC[0] - 16.5, 7.0, seaC[1] + 22]]);
         setCam(cp.getPoint(u), [seaC[0] + 6, 2.0, seaC[1] - 4], V ? 58 : 50);
       } else if (id === 'home') {
         const o = this._homeO || [-360, -900], py = P.pos.y, h = P.hero;
         P.root.position.set(o[0] - 1.2, py, o[1] - 3.2);
         P.root.rotation.set(0, Math.PI * 0.85, 0);
         playLoop('idle', 0); if (h && h.anim && dt > 0) h.anim.update(dt);
-        const cp = mkCurve([[o[0] + 2.3, py + (V ? 2.45 : 2.32), o[1] - 0.65], [o[0] + 1.2, py + (V ? 2.40 : 2.30), o[1] - 0.68], [o[0] + 0.1, py + (V ? 2.38 : 2.28), o[1] - 0.72]]);
+        const cp = mkC([[o[0] + 2.3, py + (V ? 2.45 : 2.32), o[1] - 0.65], [o[0] + 1.2, py + (V ? 2.40 : 2.30), o[1] - 0.68], [o[0] + 0.1, py + (V ? 2.38 : 2.28), o[1] - 0.72]]);
         setCam(cp.getPoint(u), [o[0] - 2.3, py + 1.2, o[1] - 5.4], V ? 62 : 52);
       } else if (id === 'bike') {
         const curR = Math.hypot(P.pos.x, P.pos.z) || RING_ROAD_R;
@@ -426,7 +440,9 @@ export function initTrailer(ctx) {
         const fx = -Math.sin(a) - rCorr * Math.cos(a);
         const fz = Math.cos(a) - rCorr * Math.sin(a);
         const fl = Math.hypot(fx, fz) || 1;
-        P.input.x = fx / fl; P.input.z = fz / fl; P.input.run = false;
+        // player.js xoay input theo cam.yaw → chiếu hướng thế giới ngược về hệ camera để xe đi đúng hướng mong muốn
+        const wx = fx / fl, wz = fz / fl, cy = Math.cos(P.cam.yaw), sy = Math.sin(P.cam.yaw);
+        P.input.x = cy * wx - sy * wz; P.input.z = sy * wx + cy * wz; P.input.run = false;
         // Góc máy chạy song song chếch 30–37° phía trước-phải (thấy rõ mặt, tay lái, giỏ, chân đạp, cỡ ổn định 38–62%)
         const rYaw = P.rot ?? Math.atan2(fx, fz);
         const fwdX = Math.sin(rYaw), fwdZ = Math.cos(rYaw);
@@ -434,17 +450,17 @@ export function initTrailer(ctx) {
         const ang = lerp(0.52, 0.64, u);
         // Bản 9:16 lùi xa 6,0 m + tâm nhìn lùi nhẹ để trọn cả áo choàng + bánh sau + giỏ xe (~0,618 chiều ngang, lề ≥68 px hai bên)
         const dist = V ? 6.05 : 4.25;
-        const wantP = new THREE.Vector3(
+        const wantP = _wP.set(
           P.pos.x + fwdX * (dist * Math.cos(ang)) + rightX * (dist * Math.sin(ang)),
           P.pos.y + lerp(V ? 1.56 : 1.48, V ? 1.64 : 1.56, u),
           P.pos.z + fwdZ * (dist * Math.cos(ang)) + rightZ * (dist * Math.sin(ang))
         );
-        const wantL = new THREE.Vector3(
+        const wantL = _wL.set(
           P.pos.x + fwdX * (V ? -0.08 : 0.28) - rightX * (V ? 0.0 : 0.18),
           P.pos.y + (V ? 1.05 : 1.02),
           P.pos.z + fwdZ * (V ? -0.08 : 0.28) - rightZ * (V ? 0.0 : 0.18)
         );
-        if (!_bikeCamPos || dt === 0) { _bikeCamPos = wantP.clone(); _bikeCamLook = wantL.clone(); }
+        if (!_bikeCamPos || dt === 0) { _bikeCamPos = (_bikeCamPos || new THREE.Vector3()).copy(wantP); _bikeCamLook = (_bikeCamLook || new THREE.Vector3()).copy(wantL); }
         else { const sm = 1 - Math.exp(-dt * 12); _bikeCamPos.lerp(wantP, sm); _bikeCamLook.lerp(wantL, sm); }
         setCam(_bikeCamPos, _bikeCamLook, V ? 50 : 44);
       } else if (id === 'mg') {
@@ -455,16 +471,16 @@ export function initTrailer(ctx) {
         if (ctx.mg && ctx.mg.api && ctx.mg.api.root) {
           const r = ctx.mg.api.root.position;
           const cp = V
-            ? mkCurve([[r.x + 1.8, r.y + 2.8, r.z + 10.4], [r.x + 1.35, r.y + 3.1, r.z + 9.5], [r.x + 0.9, r.y + 3.4, r.z + 8.6]])
-            : mkCurve([[r.x + 3.3, r.y + 2.8, r.z + 10.4], [r.x + 2.75, r.y + 3.1, r.z + 9.5], [r.x + 2.2, r.y + 3.4, r.z + 8.6]]);
+            ? mkC([[r.x + 1.8, r.y + 2.8, r.z + 10.4], [r.x + 1.35, r.y + 3.1, r.z + 9.5], [r.x + 0.9, r.y + 3.4, r.z + 8.6]])
+            : mkC([[r.x + 3.3, r.y + 2.8, r.z + 10.4], [r.x + 2.75, r.y + 3.1, r.z + 9.5], [r.x + 2.2, r.y + 3.4, r.z + 8.6]]);
           setCam(cp.getPoint(u), [r.x, r.y + 1.5, r.z - 6.0], V ? 64 : 50);
         }
       } else if (id === 'night') {
-        const cp = mkCurve([[PLAZA_C[0] - 25, 10.2, PLAZA_C[1] + 22], [PLAZA_C[0] - 20.5, 9.5, PLAZA_C[1] + 19], [PLAZA_C[0] - 16.5, 8.8, PLAZA_C[1] + 16]]);
+        const cp = mkC([[PLAZA_C[0] - 25, 10.2, PLAZA_C[1] + 22], [PLAZA_C[0] - 20.5, 9.5, PLAZA_C[1] + 19], [PLAZA_C[0] - 16.5, 8.8, PLAZA_C[1] + 16]]);
         setCam(cp.getPoint(u), [GATE3[0] - 8, 5.0, GATE3[1]], V ? 60 : 50);
       } else if (id === 'sunset') {
-        const cp = mkCurve([[-118, 44, 140], [-95, 58, 128], [-72, 70, 114]]);
-        const cl = mkCurve([[0, 8, 0], [0, 5, 0], [0, 2, 0]]);
+        const cp = mkC([[-118, 44, 140], [-95, 58, 128], [-72, 70, 114]]);
+        const cl = mkC([[0, 8, 0], [0, 5, 0], [0, 2, 0]]);
         setCam(cp.getPoint(u), cl.getPoint(u), V ? 62 : 52);
       }
     },
