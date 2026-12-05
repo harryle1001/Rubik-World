@@ -68,3 +68,21 @@ Sau (kiểm bằng `node tools/juice-test.mjs docs/shots/gd-feel [--mobile]`, 8/
 | Nguồn âm | CC0 / tự làm | CC0 (CREDITS) | thêm âm tổng hợp bằng mã — ghi `client/assets/CREDITS.txt` (== gd-feel ==) |
 
 Ảnh tổng hợp số trước/sau: `docs/shots/gd-feel/feel-chart.png`.
+
+## 6. Hiệu năng (điện thoại 390×844, CPU chậm 4×, SwiftShader — chỉ so tương đối)
+`perf-opt-cpu.mjs --sec=21` (JS/khung TB · p99, ms):
+
+| Kịch bản | Trước | Sau |
+|---|---|---|
+| Thị trấn | 64,9 · 123 | 68,7 · 141 |
+| Quảng trường | 50,0 · 85 | 49,7 · 86 |
+| Học viện | 77,7 · 199 | 69,3 · 193 |
+| Làng chài | 69,0 · 175 | 48,8 · 94 |
+| Máy bay | 61,5 · 104 | 50,5 · 82 |
+| Tàu | 60,1 · 98 | 47,2 · 77 |
+| Mini game | 60,9 · 93 | 53,3 · 95 |
+| Giao diện | 55,4 · 87 | 56,5 · 137 |
+
+Không lỗi console. Dao động giữa 2 lần chạy cùng bản ≈ ±10 ms, không thấy tụt có hệ thống.
+
+`perf-smooth.mjs` (19 ca chuyển cảnh, 2 lần mỗi bản): p95 tổng trước 74 / 94 ms · sau 95 / 97 ms; các ca mở/đóng bảng, xe đạp, máy bay nằm trong dao động. Ca **về thị trấn** có 1 khung ~2 s ở bản sau — đo lại riêng 3 ca (spin0 → vào Học viện → về thị trấn) thì **bản gốc cũng 1,9–2,1 s** và bản sau tắt juice cũng 2,4 s: lỗi có sẵn, do biên dịch shader lần đầu (cỏ, hàng rào, tóc/da VRM NPC) khi màn chuyển đã mở — để lại cho việc perf (smooth.js prewarm VRM NPC). Trong lúc dò đã làm thêm: hạt juice hiện sẵn tới khi làm nóng shader xong (không biên dịch giữa chừng), thẻ chữ bay chỉ bật `will-change` khi đang bay (không giữ 8 lớp compositor).

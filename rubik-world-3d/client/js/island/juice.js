@@ -27,7 +27,8 @@ export function createJuice(ctx) {
   const pts = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: 'attribute float life, size; attribute vec3 color; varying float vL; varying vec3 vC; void main(){ vL = life; vC = color; vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = size * (0.4 + life * 0.6) * 300. / -mv.z * step(0.001, life); }',
     fragmentShader: 'varying float vL; varying vec3 vC; void main(){ vec2 d = gl_PointCoord - .5; float r = length(d), s = max(0., 1. - abs(d.x * d.y) * 60.); float a = smoothstep(.5, .1, r) * .7 + smoothstep(.5, 0., r) * s * .5; gl_FragColor = vec4(vC, a * vL); }' }));
-  pts.frustumCulled = false; pts.visible = false; pts.renderOrder = 998; scene.add(pts);
+  // hiện sẵn (0 hạt, cỡ 0) tới khi game làm nóng shader xong (ctx.warmed, smooth.js) → lần nổ hạt đầu không biên dịch shader giữa chừng (đo: khựng 2,3 s khi dịch chuyển)
+  pts.frustumCulled = false; pts.visible = true; pts.renderOrder = 998; scene.add(pts);
   let head = 0, alive = 0; const c3 = new THREE.Color(), v3 = new THREE.Vector3();
   function burst(at, n, color, spread = 1) {
     c3.set(color);
@@ -43,8 +44,8 @@ export function createJuice(ctx) {
 
   // ---------- chữ bay: 8 thẻ DOM dùng lại ----------
   const css = document.createElement('style');
-  css.textContent = `.jxT{position:fixed;left:0;top:0;z-index:33;pointer-events:none;font:900 21px/1 system-ui;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #0008,0 0 13px var(--c,#ffe27a);opacity:0;will-change:transform,opacity}
-.jxT.go{animation:jxUp 1.236s cubic-bezier(.2,.8,.3,1) forwards}.jxT.big{font-size:34px}
+  css.textContent = `.jxT{position:fixed;left:0;top:0;z-index:33;pointer-events:none;font:900 21px/1 system-ui;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #0008,0 0 13px var(--c,#ffe27a);opacity:0;display:none}
+.jxT.go{display:block;will-change:transform,opacity;animation:jxUp 1.236s cubic-bezier(.2,.8,.3,1) forwards}.jxT.big{font-size:34px}
 @keyframes jxUp{0%{opacity:0;transform:translate(-50%,8px) scale(.5)}16%{opacity:1;transform:translate(-50%,0) scale(1.2)}28%{transform:translate(-50%,0) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-55px)}}
 .jxOk{animation:jxOk .382s cubic-bezier(.3,1.6,.5,1)}@keyframes jxOk{0%{transform:scale(1)}40%{transform:scale(1.13)}100%{transform:scale(1)}}
 .jxNo{animation:jxNo .382s ease-out}@keyframes jxNo{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}`;
@@ -106,7 +107,7 @@ export function createJuice(ctx) {
   if (ctx.feel) ctx.feel.burst = p => juice('pickup', { pos: v3.copy(p).setY(p.y + 0.3) });   // economy/pickups.js gọi sẵn feel.burst
 
   function update(dt) {
-    if (!alive) return;
+    if (!alive) { if (pts.visible && ctx.warmed) pts.visible = false; return; }
     const G = 6.5, drag = Math.exp(-dt * 2.2); let live = 0;
     for (let i = 0; i < N; i++) {
       if (life[i] <= 0) continue;
