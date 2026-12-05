@@ -67,7 +67,7 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
   const K = makeKit(B, { far, Y, ground }), { boxes, tips, solid, winAt, range, tower } = K;
   const { box: X, H, T } = L;
   // --- 4 dãy bao quanh ---
-  range(X.u1 - T, X.u1, -X.hv, X.hv, H, 8, [[-L.gate, L.gate]], 13, 1);                              // mặt tiền + cổng 11 × 13 m
+  range(X.u1 - T, X.u1, -X.hv, X.hv, H, 8, [[-L.gate, L.gate]], 13, 1, [[-16.4, -11.6]]);                              // mặt tiền + cổng 11 × 13 m
   range(X.u0, X.u0 + T, -X.hv, X.hv, H, 8, [[-L.back, L.back]], 8, -1);                              // dãy sau + cổng sau 8 × 8 m
   range(X.u0, X.u1, -X.hv, -X.hv + T, H, 8, [[L.bridge.u - 3.5, L.bridge.u + 3.5]], 8, -1);          // dãy tây (cửa ra cầu)
   range(X.u0, X.u1, X.hv - T, X.hv, H, 8, [], 8, 1);                                                  // dãy đông
