@@ -144,7 +144,7 @@ export function createLearn(ctx) {
     const pool = ITEMS.filter(x => (!s || x.s === s) && (!o.tag || x.tag === o.tag) && x.id !== lastId && (!o.maxC || x.c.length <= o.maxC + 1));
     // 1) câu đến hạn ôn (ưu tiên câu từng sai), gần lớp mục tiêu
     const due = pool.filter(x => st[x.id] && st[x.id][1] <= now && Math.abs(x.g - tg) <= 2);
-    if (due.length && Math.random() < 0.618) { due.sort((a, b) => st[a.id][0] - st[b.id][0] || st[a.id][1] - st[b.id][1]); return mark(due[0], true); }
+    if (due.length && (o.rev || Math.random() < 0.618)) { due.sort((a, b) => st[a.id][0] - st[b.id][0] || st[a.id][1] - st[b.id][1]); return mark(due[0], true); }
     // 2) toán: 38 % tự sinh theo lớp
     if (s === 'toan' && !o.tag && (Math.random() < 0.382 || !pool.length)) return mark(genMath(tg));
     // 3) câu chưa gặp / ít gặp, gần lớp mục tiêu nhất
@@ -198,7 +198,7 @@ export function createLearn(ctx) {
       let i = 0, right = 0;
       const step = () => {
         if (i >= n) { close(); return res({ ok: right >= need, n: right }); }
-        const subj = [].concat(o.s || 'toan'), s = subj[i % subj.length], x = pick(s, { tag: o.tag }), sh = shuffled(x); close();
+        const subj = [].concat(o.s || 'toan'), s = subj[i % subj.length], x = pick(s, { tag: o.tag, rev: o.rev }), sh = shuffled(x); close();
         const qq = qcard({ ava: o.ava || SUBJ[x.s].i, title: esc(o.title || 'Câu hỏi'), chip: SUBJ[x.s].n + (x.review ? ' · 🔁 ôn lại' : ''), lock: ctx.player,
           head: `<button class="chip" data-gr>Lớp ${grade() || '?'} ✎</button>`, onHead: e => { e.querySelector('[data-gr]').onclick = () => { qq.skip = true; qq.close(); chooseGrade(step, quit); }; },
           dots: n > 1 ? `${Array.from({ length: n }, (_, k) => k < i ? '●' : k === i ? '◉' : '○').join('')} · cần đúng ${need}/${n}` : '',
@@ -211,6 +211,8 @@ export function createLearn(ctx) {
     }));
   }
   const ask = o => askSet(Object.assign({ n: 1, need: 1 }, o)).then(r => r.ok);
-  function stats() { const D = L(), out = {}; for (const s in SUBJ) { const b = D.sb[s] || [0, 0]; out[s] = { n: b[0], ok: b[1], acc: acc(s), lv: target(s) }; } out.review = Object.values(D.st).filter(r => r[0] === 0).length; out.known = Object.values(D.st).filter(r => r[0] >= 3).length; return out; }
+  function stats() { const D = L(), out = {}; for (const s in SUBJ) { const b = D.sb[s] || [0, 0]; out[s] = { n: b[0], ok: b[1], acc: acc(s), lv: target(s) }; } out.review = Object.values(D.st).filter(r => r[0] === 0).length; out.known = Object.values(D.st).filter(r => r[0] >= 3).length;
+    const now = Date.now(); out.dueS = {}; out.due = 0; for (const x of ITEMS) { const r = D.st[x.id]; if (r && r[1] <= now) { out.dueS[x.s] = (out.dueS[x.s] | 0) + 1; out.due++; } }   // câu đến hạn ôn (goals.js: mục tiêu tiếp theo)
+    return out; }
   return ctx.learn = { pick, record, ask, askSet, chooseGrade: f => chooseGrade(() => { close(); f && f(); }), stats, SUBJ, ready, get grade() { return grade(); }, set grade(g) { setGrade(g); }, update() { if (card && !ctx.player.frozen) ctx.player.frozen = true; } };
 }

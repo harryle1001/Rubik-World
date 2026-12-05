@@ -85,6 +85,7 @@ import { register as registerSport } from './island/mg/sport/index.js';
 import { register as registerVisit } from './island/mg/visit/index.js';
 import { createWallet } from './island/economy/wallet.js';
 import { createHudBar } from './island/hud-bar.js';
+import { createGoals } from './island/goals.js';
 import { createEmotes } from './island/emotes.js';
 import { createBackpack } from './island/economy/backpack.js';
 import { createShop } from './island/economy/shop.js';
@@ -212,6 +213,7 @@ const silverBoard = ctx.silverBoard = createSilverBoard(ctx); // 🏄 Ván bạc
 const wallet = createWallet(ctx), backpack = createBackpack(ctx), shop = createShop(ctx), pickups = ctx.pickups = createPickups(ctx);
 document.getElementById('bSchool').onclick = () => school.goSchool();
 const emotes = ctx.emotes = createEmotes(ctx); // 😊 vòng cử chỉ (G), ngồi ghế, cho thú ăn, tưới cây, idle sống động, đồng bộ online (emotes.js)
+const goals = createGoals(ctx); // 📜 mục tiêu tiếp theo khi hết việc cốt truyện: ôn câu đến hạn · nơi chưa tới · bí mật (goals.js, gd-loop)
 createHudBar(ctx); // dải HUD gọn 1 hàng trên cùng + viên nhiệm vụ + menu ☰ (hud-bar.js)
 // Vào game: đứng trước cổng trường (giữa thế giới), camera nhìn về phía cổng
 player.teleport(SPAWN[0], SPAWN[1]); player.pos.y = Math.max(player.pos.y, 1.2); player.cam.yaw = -Math.PI / 2 + 0.75; player.cam.pitch = 0.3; player.cam.dist = 11; // nhìn chéo φ: tượng Rubik lệch sang bên, cổng + biển tên trọn khung
@@ -305,7 +307,7 @@ renderer.setAnimationLoop(now => {
   naturalist.update(dt); // sau player/skyshow: ống nhòm đặt lại camera
   feel.update(dt);
   learn.update();
-  story.update(dt);
+  story.update(dt); goals.update(dt);
   ctx.flushOffer();
   brightness.update();
   tutorial.update(dt);

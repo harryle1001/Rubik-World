@@ -1,6 +1,6 @@
 // hud-bar.js — Dải HUD gọn 1 hàng trên cùng (cao 34 px, Fibonacci) + 1 viên nhiệm vụ thu gọn: màn hình giữa (vùng nhân vật) để trống.
 //   Dải: 📖 bí mật · 🧰 kho báu · 🪙/💎 ví · 🕰 giờ · Lv — chạm từng mục mở bảng của nó. Mục ít dùng (🏫, 🗺️, 👥, 😊, 📊, sổ tay…) vào menu ☰.
-//   Viên 📜: việc cốt truyện kế tiếp + khoảng cách + mũi tên theo hướng camera + 📋 nhiệm vụ ngày; chạm → mở chi tiết (ô cốt truyện + ô nhiệm vụ), tự thu sau 8 s.
+//   Viên 📜: việc cốt truyện kế tiếp (không có → mục tiêu tiếp theo goals.js: ôn bài / nơi chưa tới / bí mật) + khoảng cách + mũi tên theo hướng camera + 📋 nhiệm vụ ngày; chạm → mở chi tiết (ô cốt truyện + ô nhiệm vụ), tự thu sau 8 s.
 //   Không dựng lại các module: chỉ chuyển nút có sẵn vào dải/menu và đổi kiểu bằng CSS (các module vẫn tự cập nhật nội dung).
 import { PHI } from './layout.js';
 
@@ -54,7 +54,7 @@ export function createHudBar(ctx) {
   // viên nhiệm vụ: mở chi tiết khi chạm, tự thu sau 8 s (chạm vào bảng thì đếm lại)
   let openT = 0;
   const setOpen = on => { document.body.classList.toggle('hudOpen', on); openT = on ? 8 : 0; ctx.sfx && ctx.sfx('ui'); };
-  pill.onclick = () => setOpen(!document.body.classList.contains('hudOpen'));
+  pill.onclick = () => { const g = !ctx.storyNav && ctx.goals && ctx.goals.next; if (g && g.act && pill.dataset.goal === '1') return g.act(); setOpen(!document.body.classList.contains('hudOpen')); };
   panel.addEventListener('pointerdown', () => { openT = 8; });
   addEventListener('pointerdown', e => { if (document.body.classList.contains('hudOpen') && !panel.contains(e.target) && !pill.contains(e.target)) setOpen(false); }, true);
 
@@ -62,9 +62,10 @@ export function createHudBar(ctx) {
   let last = '', lastA = 1e9;
   const tick = () => {
     if (openT > 0 && (openT -= 0.2) <= 0) setOpen(false);
-    const N = ctx.storyNav, p = ctx.player && ctx.player.pos, q = $('questHud'), qs = q && q.querySelector('.hd span');
+    const G = !ctx.storyNav && ctx.goals ? ctx.goals.next : null;   // gd-loop: không có việc cốt truyện → mục tiêu tiếp theo (goals.js), 📋 nhiệm vụ ngày vẫn ở bên phải
+    const N = ctx.storyNav || G, p = ctx.player && ctx.player.pos, q = $('questHud'), qs = q && q.querySelector('.hd span');
     const qt = qs ? qs.textContent.replace(/^\S+\s*/u, '').replace(/Nhiệm vụ · /, '').replace('Xong hôm nay ', '') : '';
-    let t = N ? '📜 ' + N.text : '📋 Nhiệm vụ hằng ngày', d = '';
+    let t = N ? (N === G ? '' : '📜 ') + N.text : '📋 Nhiệm vụ hằng ngày', d = '';
     if (N && N.tgt && p) {
       const dx = N.tgt[0] - p.x, dz = N.tgt[1] - p.z, m = Math.hypot(dx, dz), yaw = ctx.player.cam ? ctx.player.cam.yaw : 0;
       d = m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
@@ -76,7 +77,7 @@ export function createHudBar(ctx) {
     ar.style.display = d ? '' : 'none';
     const k = t + '|' + d + '|' + qt;
     if (k !== last) { last = k; tx.textContent = t; ds.textContent = d; qq.textContent = qt ? '📋 ' + qt : ''; qq.style.display = qt && N ? '' : 'none'; if (!N && qt) tx.textContent = '📋 ' + qt; }
-    pill.hidden = !N && !qt; pill.classList.toggle('ready', !!(q && q.classList.contains('ready')));
+    pill.dataset.goal = N && N === G ? '1' : ''; pill.hidden = !N && !qt; pill.classList.toggle('ready', !!(q && q.classList.contains('ready')));
   };
   setInterval(tick, 200); tick();
   return { bar, pill, panel, PHI };
