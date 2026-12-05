@@ -57,4 +57,14 @@ Sau (kiểm bằng `node tools/juice-test.mjs docs/shots/gd-feel [--mobile]`, 8/
 | Lên cấp | 55 vàng, to ×φ | rung mạnh nhất + dừng khung 60 ms | hợp âm (skills.js) | ⭐ + màn lên cấp | 5 nhịp (skills.js) | 5+ |
 
 \* rung máy chỉ khi bật 📳 trong bảng 🎚️ (mặc định tắt). Hiệu năng: 1 `THREE.Points` 144 hạt (1 draw call, ẩn khi không còn hạt), 8 thẻ chữ DOM dùng lại, âm Web Audio tổng hợp (không file), không cấp phát mỗi khung; dừng khung = `dt × 0,1` trong `ocean.js` (UI vẫn chạy). Tiếng `ok/bad` cũ ngay sau khi trả lời bị bỏ (không chồng tiếng). Ảnh: `docs/shots/gd-feel/juice-*.jpg`.
-## 5. Âm thanh — xem mục 6
+## 5. Âm thanh (kiểm: `node tools/audio-feel-test.mjs`)
+| Chỉ số | Chuẩn | Trước | Sau |
+|---|---|---|---|
+| Tiếng bước theo mặt đất | cỏ, đá, gỗ, cát… | ✅ 6 loại file CC0 (cỏ/cát/gỗ/đá/sỏi/bùn) qua `ctx.surfaceAt`; **trong nhà & trên công trình (bậc, sân cao, cầu) ra "cỏ"** ❌ | trong nhà → gỗ (`ctx.indoor.floorMat` nếu có), đứng cao hơn đất ≥ 0,4 m ở chỗ cỏ/cát → đá; 4/4 nơi thử đúng ✅ |
+| Tiếng chân khi tiếp đất | có | chỉ "uỵch" khi rơi > 6 m/s | bước theo mặt đất mọi lần rơi > 4 m/s + "uỵch" khi > 9 m/s ✅ |
+| Cao độ ngẫu nhiên | ±5–10 % | file ±10 % ✅ | + âm tổng hợp ±8 % ✅ |
+| Nhạc khu chuyển mượt | crossfade 1–2 s | 0,618/s → 90 % sau ≈ 3,7 s ❌ (lẫn 2 bản lâu) | φ/s → 1,5 s (đo) ✅ |
+| Âm đúng / sai | đúng sáng đi lên · sai nhẹ, không chói, không chế giễu | đúng = file "confirm"; sai = tam giác 330→196 Hz | đúng: Đô–Mi–Son (chuông sin); sai: 2 nốt mềm La→Son âm lượng 0,06–0,07; không chồng tiếng cũ ✅ |
+| Nguồn âm | CC0 / tự làm | CC0 (CREDITS) | thêm âm tổng hợp bằng mã — ghi `client/assets/CREDITS.txt` (== gd-feel ==) |
+
+Ảnh tổng hợp số trước/sau: `docs/shots/gd-feel/feel-chart.png`.
