@@ -103,7 +103,7 @@ export function createShop(ctx) {
     if (a === 'buy') {
       const it = ITEM[sel]; const r = await eco.buy(sel);
       if (r.error) { ctx.toast((it && it.price.gem != null ? ic('gem', 14) : ic('gold', 14)) + ' ' + r.error, 4000); if (it && it.price.gem != null && /bố mẹ/.test(r.error)) { tab = 'gem'; } return render(); }
-      ctx.toast(`🎉 Đã mở khoá <b>${it.icon} ${it.name}</b>! Xem trong 🎒 Cặp sách.`, 3500); pl.emote && pl.emote('cheer');
+      ctx.toast(`🎉 Đã mở khoá <b>${it.icon} ${it.name}</b>! Xem trong 🎒 Cặp sách.`, 3500); pl.emote && pl.emote('cheer'); ctx.juice && ctx.juice('unlock', { text: it.icon });
       const s = el.querySelector(`[data-id="${sel}"]`), r2 = s && s.getBoundingClientRect(); if (r2) burst(r2.left + r2.width / 2, r2.top + r2.height / 2, it.icon);
       return render();
     }

@@ -105,6 +105,7 @@ body.rs-modal #questHud,body.mg-on #questHud{display:none}`;
     S.days = [...new Set([...(S.days || []), S.day])].filter(d => (Date.parse(S.day) - Date.parse(d)) / 864e5 < 7); S.streak = S.days.length; S.lastClaim = S.day; S.claimed = true; save(KEY, S);
     const inv = load(INV, {}); inv.sao = inv.sao || { icon: '⭐', n: 0 }; inv.sao.n += REWARD_SAO; inv['pha-le'] = inv['pha-le'] || { icon: '💠', n: 0 }; inv['pha-le'].n++; save(INV, inv);
     ctx.sfx && ctx.sfx('win'); ctx.player.emote && ctx.player.emote('cheer'); open = false; render();
+    ctx.juice && ctx.juice('unlock', { text: '🎉' });
     ctx.toast(`🎉 Hoàn thành nhiệm vụ hôm nay! +${REWARD_SAO} ⭐ và 💠 Pha lê Tri Thức${S.streak > 1 ? `<br>📅 Tuần này em đã xong ${S.streak}/7 ngày — nghỉ ngày nào cũng không sao!` : ''}`, 5000);
   }
   function step() {   // lưu + vẽ lại HUD; đủ cả 3 → nhắc nhận thưởng
