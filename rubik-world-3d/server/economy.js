@@ -11,7 +11,7 @@ function loadCatalog() {   // file ES module chỉ có dữ liệu: bỏ chữ e
 }
 const C = loadCatalog(), ITEM = Object.fromEntries(C.ITEMS.map(x => [x.id, x]));
 // chống gian lận cơ bản: đồng vàng kiếm được tối đa 377 / 10 phút và 2584 / ngày (chơi rất chăm cũng không chạm tới)
-const EARN_WIN = 10 * 60e3, EARN_MAX = 377, EARN_DAY = 2584;
+const EARN_WIN = 10 * 60e3, EARN_MAX = 144, EARN_DAY = 377;   // trần kiếm 🪙 khớp client (economy/wallet.js: đủ 144 · nửa tới 377) — chống lạm phát, docs/gd-audit-loop.md
 
 module.exports = function setupEconomy(api, o) {
   const { auth, save, user, push } = o;
