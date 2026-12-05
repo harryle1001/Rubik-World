@@ -1,5 +1,5 @@
 // account-hud.js — Lớp HUD đăng nhập của đảo 3D (thay hộp đăng nhập của game 2D trong iframe trước đây).
-// Chip góc trên: 👤 tên · Lv (ví 🪙 đồng vàng · 💎 kim cương ở chip riêng — economy/wallet.js) → bấm mở bảng: Đăng nhập / Tạo tài khoản / Chơi khách, ô "Lưu đăng nhập".
+// Chip góc trên: 👤 tên · Lv (ví 🪙 đồng vàng · 💎 kim cương ở chip riêng — economy/wallet.js) → bấm mở bảng: ▶ Chơi ngay (khách, 1 chạm) · Đăng nhập / Tạo tài khoản (thu gọn), ô "Lưu đăng nhập".
 // Đã lưu đăng nhập → vào thẳng. Kích thước theo φ: bo góc 13/21, đệm 13/21, chữ 13/16/21.
 import { createAccount } from './data/account.js';
 import { CREDIT } from './loader.js';
@@ -17,7 +17,10 @@ export function createAccountHud(ctx) {
 #accBox input[type=text],#accBox input[type=password]{width:100%;box-sizing:border-box;padding:10px 13px;border-radius:13px;border:2px solid #d9c6a3;background:#fff;font:600 16px system-ui;color:#3a2a1a}
 #accBox .rem{display:flex;gap:8px;align-items:center;margin:13px 0;font:600 13px system-ui;cursor:pointer}
 #accBox .row{display:flex;gap:8px;flex-wrap:wrap}#accBox .row button{flex:1 1 30%;padding:12px 8px;border-radius:13px;border:2px solid transparent;background:#efe3cc;color:#3a2a1a;font:800 15px system-ui;cursor:pointer}
-#accBox .row button.pri{background:#f0a23a;color:#2a1a0a}#accBox .msg{min-height:21px;margin:8px 0 0;color:#b23a2a;font:700 13px system-ui}
+#accBox .row button.pri{background:#f0a23a;color:#2a1a0a}
+#accBox .go{display:block;width:100%;min-height:68px;margin:8px 0 5px;border:0;border-radius:21px;background:linear-gradient(#ffc04d,#f0a23a);color:#2a1a0a;font:900 26px system-ui;cursor:pointer;box-shadow:0 5px 0 #b8741c,0 8px 21px #f0a23a66;animation:accGo 1.618s ease-in-out infinite}
+@keyframes accGo{50%{box-shadow:0 5px 0 #b8741c,0 0 34px #ffd23f}}#accBox p.sub{text-align:center;margin:0 0 8px}
+#accBox details.lg{border-top:1px solid #e2cfa6;padding-top:8px}#accBox details.lg summary{min-height:44px;display:flex;align-items:center;font:800 14px system-ui;color:#7a5a2e;cursor:pointer}#accBox .msg{min-height:21px;margin:8px 0 0;color:#b23a2a;font:700 13px system-ui}
 #accBox .stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}#accBox .stat div{background:#f3e6cc;border-radius:13px;padding:8px 13px;font:700 13px system-ui}#accBox .stat b{display:block;font-size:21px}
 body.rs-modal #accChip,body.mg-on #accChip{display:none}`;
   document.head.appendChild(css);
@@ -45,18 +48,22 @@ body.rs-modal #accChip,body.mg-on #accChip{display:none}`;
         <div class="stat"><div>Cấp độ<b>${p.level}</b></div><div>Ví<b>🪙 ${p.money | 0} · 💎 ${p.gems | 0}</b></div><div>Kinh nghiệm<b>${p.exp | 0}/${acc.needExp(p.level)}</b></div><div>Cặp sách<b>🎒 ${Object.values(p.bag || {}).reduce((a, n) => a + n, 0)}/${p.cap || 21}</b></div></div>
         ${acc.cloud ? planHtml() : ''}<div class="row"><button class="pri" data-a="close">Chơi tiếp</button><button data-a="out">Đăng xuất</button></div></div>`;
     } else {
-      box.innerHTML = `<div class="card"><h3 class="brand"><img src="/icons/logo.svg" alt="">Đảo Rubik</h3><p>${acc.online ? '☁️ Đăng nhập để lưu tiến độ lên máy chủ trường và chơi cùng bạn bè. Không cần email.' : 'Đăng nhập để lưu cấp độ, đồng vàng và đồ của bạn.'} Đừng dùng tên thật đầy đủ hay mật khẩu dùng ở nơi khác nhé.</p>
+      // 60 giây đầu (gd-audit-loop §2): người mới chỉ cần 1 chạm "▶ Chơi ngay"; ô đăng nhập thu gọn (mở sẵn nếu máy đã nhớ tên)
+      const known = !!acc.lastName();
+      box.innerHTML = `<div class="card"><h3 class="brand"><img src="/icons/logo.svg" alt="">Đảo Rubik</h3>
+        <button class="go" data-a="guest">▶ Chơi ngay</button><p class="sub">Không cần đăng nhập — tiến độ lưu trên máy này.</p>
+        <details class="lg"${known ? ' open' : ''}><summary>👤 Đã có tài khoản? Đăng nhập</summary><p>${acc.online ? '☁️ Đăng nhập để lưu tiến độ lên máy chủ trường và chơi cùng bạn bè. Không cần email.' : 'Đăng nhập để lưu cấp độ, đồng vàng và đồ của bạn.'} Đừng dùng tên thật đầy đủ hay mật khẩu dùng ở nơi khác nhé.</p>
         <form id="accForm" autocomplete="on" onsubmit="return false"><label for="accName">Tên đăng nhập</label><input type="text" id="accName" name="username" maxlength="20" autocomplete="username" value="${esc(acc.lastName())}">
         <label for="accPass">Mật khẩu <small style="font-weight:600;opacity:.6">(ít nhất 6 ký tự)</small></label><input type="password" id="accPass" name="password" maxlength="40" autocomplete="current-password">
         <label class="rem"><input type="checkbox" id="accKeep" ${acc.nameRemembered() ? 'checked' : ''}> Nhớ tên đăng nhập (lần sau không phải gõ lại)</label>
         <label class="rem" style="margin-top:-5px"><input type="checkbox" id="accRem" checked> Lưu đăng nhập (lần sau vào thẳng, không cần mật khẩu)</label></form>
-        <div class="row"><button class="pri" data-a="in">Đăng nhập</button><button data-a="new">Tạo tài khoản</button><button data-a="guest">Chơi khách</button></div>
-        <div class="msg" aria-live="polite"></div></div>${CREDIT}`;
-      setTimeout(() => { const n = box.querySelector('#accName'); (n.value ? box.querySelector('#accPass') : n).focus(); }, 50);
+        <div class="row"><button class="pri" data-a="in">Đăng nhập</button><button data-a="new">Tạo tài khoản</button></div>
+        <div class="msg" aria-live="polite"></div></details></div>${CREDIT}`;
+      if (known) setTimeout(() => box.querySelector('#accPass').focus(), 50); else setTimeout(() => box.querySelector('.go').focus(), 50);
     }
     box.hidden = false; ctx.player && (ctx.player.frozen = true);
   };
-  box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && box.querySelector('#accPass')) box.querySelector('[data-a=in]').click(); if (e.key === 'Escape') close(); });
+  box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && e.target.tagName === 'INPUT' && box.querySelector('#accPass')) box.querySelector('[data-a=in]').click(); if (e.key === 'Escape') close(); });
   box.addEventListener('keyup', e => e.stopPropagation());
   box.addEventListener('click', async e => {
     const a = e.target.dataset && e.target.dataset.a; if (!a) { if (e.target === box && acc.profile) close(); return; }
