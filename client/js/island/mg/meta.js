@@ -45,7 +45,7 @@ export function createMeta(ctx, host, $) {
   // ---------- Thưởng: đồng vàng + điểm nhà ----------
   function pay(coins, house, why) {
     let s = '';
-    if (coins && ctx.account && ctx.account.addCoins && ctx.account.addCoins(coins)) s += ` · 🪙 +${coins} đồng vàng`;
+    if (coins && ctx.account && ctx.account.addCoins && ctx.account.addCoins(coins)) s += ` · 🪙 +${ctx.account.lastPaid ?? coins} đồng vàng`;
     if (house && ctx.houses && ctx.houses.addPoints) { try { ctx.houses.addPoints(house, why); s += ` · 🏰 +${house} điểm nhà`; } catch (e) {} }
     return s;
   }

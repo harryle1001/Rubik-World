@@ -22,6 +22,8 @@ const CSS = `#ecoWallet{order:0;display:flex;align-items:center;gap:8px;height:3
 .ecoFly{position:fixed;left:0;top:0;z-index:60;pointer-events:none;width:21px;height:21px}
 @keyframes ecoPulse{0%{transform:scale(1)}38%{transform:scale(1.13)}100%{transform:scale(1)}}#ecoWallet.pulse{animation:ecoPulse .382s}`;
 
+const SOFT = 144, HARD = 377;   // trần 🪙/ngày: đủ · nửa (Fibonacci)
+const BOT = typeof navigator !== 'undefined' && navigator.webdriver && !/[?&]cap\b/.test(location.search);   // bot kiểm thử tự cấp vàng để mua đồ thử: bỏ trần (trừ ?cap)
 export function createWallet(ctx) {
   const acc = ctx.account;
   document.body.insertAdjacentHTML('afterbegin', SPRITE);
@@ -89,7 +91,19 @@ export function createWallet(ctx) {
   }
   // mọi nơi cộng/trừ đồng vàng đều qua acc.addCoins → ghi lại để báo máy chủ
   const add0 = acc.addCoins;
-  acc.addCoins = n => { const ok = add0(n); if (ok && n && online()) { pend += n; clearTimeout(syncT); syncT = setTimeout(sync, 1618); } return ok; };
+  // chống lạm phát (docs/gd-audit-loop.md §3C): mỗi ngày 144 🪙 đầu nhận đủ, 144 → 377 nhận một nửa, quá 377 thì 🪙 dừng (XP, đồ nhặt, niềm vui vẫn còn).
+  // Không tịch thu gì, không bắt quay lại; máy chủ cùng trần (server/economy.js EARN_DAY 377). acc.lastPaid = số thật vừa cộng (toast hiển thị đúng).
+  const dayK = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  const pay = n => {
+    const p = P(); if (!p || n <= 0 || BOT) return n;
+    if (!p.coinDay || p.coinDay.d !== dayK()) p.coinDay = { d: dayK(), n: 0, w: 0 };
+    const e = p.coinDay.n, a = Math.max(0, Math.min(n, SOFT - e)), b = Math.max(0, Math.min(Math.ceil((n - a) / 2), HARD - Math.max(e + a, SOFT))), got = a + b;
+    p.coinDay.n = e + got;
+    if (got < n && !(p.coinDay.w & 1) && e + got < HARD) { p.coinDay.w |= 1; ctx.toast(`🪙 Hôm nay em đã kiếm <b>${SOFT}</b> đồng vàng! Từ giờ tới ${HARD}, mỗi phần thưởng 🪙 còn một nửa — XP và niềm vui thì vẫn nguyên.`, 5500); }
+    if (e + got >= HARD && !(p.coinDay.w & 2)) { p.coinDay.w |= 2; ctx.toast(`🪙 Hôm nay đủ <b>${HARD}</b> đồng vàng rồi — giỏi lắm! Chơi tiếp vẫn được XP, đồ nhặt và học thêm điều mới 😊`, 5500); }
+    return got;
+  };
+  acc.addCoins = n => { const m = n > 0 ? pay(n) : n; acc.lastPaid = m; if (n > 0 && !m) { acc.save(); return 0; } const ok = add0(m); if (ok && m && online()) { pend += m; clearTimeout(syncT); syncT = setTimeout(sync, 1618); } return ok && (n > 0 ? m : ok); };
   async function pull() {
     if (!online()) return; const r = await acc.api('/wallet'); if (r.wallet) { pend = 0; fromServer(r.wallet); }
     const k = await acc.api('/gems/packs'); if (k.packs) { packs = k.packs; gateways = k.gateways; }
