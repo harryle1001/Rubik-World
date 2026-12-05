@@ -271,7 +271,7 @@ export function createVehicles(ctx) {
       V.turn = M.turn * Math.min(1, 4.2 / Math.max(sp, 0.1));   // nhanh thì cua rộng: tốc độ quay giới hạn ~ v (bán kính tăng theo v)
       // 💥 va chạm: đang nhanh mà tốc độ sụt mạnh (cây, tường, cột) → nảy lùi nhẹ, xe khựng, chúi đầu
       if (sp0 > 2.4 && sp < sp0 * 0.4 && !V.brake && !V.back && (pl.mag ?? 0) > 0.05 && mA >= 1 && clock > bumpCd) {
-        bumpT = 0.5; bumpCd = clock + 0.9; bounce = Math.min(1.8, sp0 * 0.32); pitchSt.v += 1.6; ctx.sfx('land'); ctx.vibrate && ctx.vibrate(40);
+        bumpT = 0.5; bumpCd = clock + 0.9; bounce = Math.min(1.8, sp0 * 0.32); pitchSt.v += 1.6; ctx.juice ? ctx.juice('bump', { pos: { x: p.x + hx * 0.8, y: p.y + 0.8, z: p.z + hz * 0.8 } }) : (ctx.sfx('land'), ctx.vibrate && ctx.vibrate(40));
         if (clock > (update.bumpMsg ?? 0)) { update.bumpMsg = clock + 8; ctx.toast('💥 Ối, đâm phải vật cản! Lái vòng qua nhé', 1800); }
       }
       if (pl.hitWater) { pl.hitWater = false; bounce = Math.max(bounce, 1); if (clock > (update.waterT ?? 0)) { update.waterT = clock + 3; ctx.toast('🌊 Xe không chạy dưới nước — đi thuyền ⛵ hoặc xuống xe bơi nhé!', 2600); } } // player.js chặn ở mép nước

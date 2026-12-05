@@ -45,6 +45,7 @@ export const isOpen = () => !!cur;
 /** đóng khung đang mở (không gọi onClose) */
 export function closeQ(tag) { if (cur && (!tag || cur.tag === tag)) cur.close(false); }
 
+let QJ = null; export const setQuizJuice = f => { QJ = f; };
 export function qcard(o) {
   mount(); if (cur) cur.close(false);
   let res, tm = 0, done = false, frz = null; const P = new Promise(r => (res = r));
@@ -69,15 +70,16 @@ ${o.dots ? `<div class="dots">${o.dots}</div>` : ''}<div class="qq">${o.q}</div>
   const pick = k => {
     if (done || cur !== self || ch[k] == null) return;
     const btns = el.querySelectorAll('.ch button'), ok = o.a == null || o.a < 0 ? true : k === o.a;
-    if (o.instant) { done = true; o.onPick && o.onPick(ok, k); finish({ ok, k }); return; }
+    const J = () => { if (QJ) try { QJ(ok, btns[k]); } catch (e) {} };   // juice.js: chuông đúng/sai + nảy nút + hạt + rung (gọi trước onPick → bỏ tiếng ok/bad trùng)
+    if (o.instant) { done = true; J(); o.onPick && o.onPick(ok, k); finish({ ok, k }); return; }
     if (!ok && o.retry) {
-      btns[k].className = 'bad'; btns[k].disabled = true;
+      btns[k].className = 'bad'; btns[k].disabled = true; J();
       const more = first && o.onPick ? o.onPick(false, k) : ''; first = false;
       let ex = el.querySelector('.ex'); if (!ex) { ex = document.createElement('p'); ex.className = 'ex'; el.appendChild(ex); }
       ex.innerHTML = `💡 <b>Chưa đúng</b>, thử lại nhé!${o.hint ? ' ' + o.hint : ''}${more || ''}`; return;
     }
     done = true;
-    btns.forEach((b, j) => { b.disabled = true; if (j === o.a) b.className = 'ok'; else if (j === k) b.className = 'bad'; });
+    btns.forEach((b, j) => { b.disabled = true; if (j === o.a) b.className = 'ok'; else if (j === k) b.className = 'bad'; }); J();
     const more = o.onPick ? o.onPick(first ? ok : null, k) || '' : '';
     const ans = o.a >= 0 ? ch[o.a] : '';
     el.querySelector('.ex')?.remove();

@@ -1,0 +1,82 @@
+{
+ "rows": [
+  [
+   "pickup",
+   [
+    "âm",
+    "rung máy",
+    "hạt",
+    "chữ bay"
+   ]
+  ],
+  [
+   "quest",
+   [
+    "rung camera",
+    "âm",
+    "rung máy",
+    "hạt",
+    "chữ bay"
+   ]
+  ],
+  [
+   "unlock",
+   [
+    "rung camera",
+    "âm",
+    "rung máy",
+    "dừng khung",
+    "hạt",
+    "chữ bay"
+   ]
+  ],
+  [
+   "levelup",
+   [
+    "rung camera",
+    "dừng khung",
+    "hạt",
+    "chữ bay"
+   ]
+  ],
+  [
+   "bump",
+   [
+    "rung camera",
+    "âm",
+    "rung máy",
+    "dừng khung",
+    "hạt"
+   ]
+  ],
+  [
+   "land",
+   [
+    "rung camera",
+    "âm",
+    "hạt"
+   ]
+  ],
+  [
+   "correct",
+   [
+    "rung camera",
+    "âm",
+    "rung máy",
+    "hạt",
+    "nảy nút",
+    "chữ bay",
+    "chữ giải thích"
+   ]
+  ],
+  [
+   "wrong",
+   [
+    "âm",
+    "nảy nút",
+    "chữ giải thích"
+   ]
+  ]
+ ],
+ "errors": []
+}
