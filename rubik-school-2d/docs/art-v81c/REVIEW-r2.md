@@ -17,3 +17,13 @@ Kiểm lại sau sửa:
 - FPS: `phonecheck.md` lượt r2.
 
 Lưu ý: nhân vật giờ nhỏ hơn bản cũ 20%, vì bỏ phóng 1,25× của v53v để khớp mật độ điểm ảnh của cảnh quan v80 (tiêu chí 3). Đầu to theo φ nên mặt vẫn đọc được ở 390 px (`after/1-dam-dong.png`).
+
+## Claude chấm độc lập vòng 2 (`cham-diem.mjs`, trên 2731bfc: 8,5/10) → sửa thêm
+
+| Mức | Lỗi | Đã sửa |
+|---|---|---|
+| nên sửa | Người đang ngồi (`a._v53r.sit`) vẫn đi đường vẽ lại của v53v (viền đôi ngoài bảng, tỉ lệ R làm tròn) | Người ngồi cũng vẽ thẳng qua v81c, chỉ hạ chiều cao ×0,78 quanh chân |
+| nhỏ | `V53V.K = 1` áp cho cả sư tử, `V51P`, và khi v81c tắt | Đường cũ (sư tử, V51P, v81c tắt) dùng lại K gốc 1,25 trong lúc vẽ; K = 1 chỉ cho nhân vật v81c |
+| nhỏ | Lỗi giữa vòng thầy cô → vẽ lại cả nhóm bằng cách cũ (vẽ 2 lần, `near` không cập nhật) | Lỗi một người thì bỏ qua người đó, vòng lặp chạy tiếp |
+
+Kiểm: chụp lại cạnh Văn phòng BGH và sân trường, v81c on, 0 lỗi console.

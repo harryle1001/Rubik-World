@@ -220,11 +220,14 @@ function v81cWarm(){
 if(typeof v53vDrawPerson === 'function'){
   const v81cVP0 = v53vDrawPerson;
   v53vDrawPerson = function(a, dp0){
-    if(!V81C.on || !a || a.lion || a.inSub || !a.visible || (a._v53r && a._v53r.sit) || (a === PLAYER && typeof V51P === 'object' && V51P.on)) return v81cVP0.apply(this, arguments);
-    if(typeof V53V === 'object' && V53V.K !== 1){ V53V.K0 = V53V.K; V53V.K = 1; }   // nhãn tên, bóng… theo cỡ thật
+    const VV = typeof V53V === 'object' ? V53V : null;
+    if(!V81C.on || !a || a.lion || a.inSub || !a.visible || (a === PLAYER && typeof V51P === 'object' && V51P.on)){   // đường cũ: giữ phóng 1,25× của v53v
+      const k = VV && VV.K; if(VV && VV.K0) VV.K = VV.K0; try { return v81cVP0.apply(this, arguments); } finally { if(VV && V81C.on) VV.K = k; } }
+    if(VV && VV.K !== 1){ VV.K0 = VV.K; VV.K = 1; }   // nhãn tên, bóng… theo cỡ thật của nhân vật v81c
     if(a === PLAYER){ const m = ctx.getTransform(), s = Math.hypot(m.a, m.b), sx = m.a*Math.round(a.x) + m.e, sy = m.d*Math.round(a.y) + m.f, pu = .5 + .5*Math.sin(realT*2.2);
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = `rgba(255,236,150,${.55 + .3*pu})`; ctx.lineWidth = Math.max(1.5, s*.9);
       ctx.beginPath(); ctx.ellipse(sx, sy, 11*s, 4*s, 0, 0, Math.PI*2); ctx.stroke(); ctx.restore(); }
+    if(a._v53r && a._v53r.sit){ const x = Math.round(a.x), y = Math.round(a.y); ctx.save(); ctx.translate(x, y); ctx.scale(1, .78); ctx.translate(-x, -y); try { return dp0(a); } finally { ctx.restore(); } }   // ngồi: hạ chiều cao, vẫn nét v81c
     return dp0(a);
   };
 }
@@ -246,7 +249,7 @@ if(typeof v62kDraw === 'function'){
     let near = null, nd = 150; const sm = ctx.imageSmoothingEnabled;
     for(const t of L){
       const x = Math.round(t.p[0]), y = Math.round(t.p[1]), a = v81cTeach(t); a.x = x; a.y = y; a.dir = t.dir < 0 ? -1 : 1; a.moving = !!t.mv; a.walk = t.ph || 0;
-      let s = null; try { s = v81cSprite(a, false); } catch(e){ V81C.last = null; return v81cKD0.apply(this, arguments); }
+      let s = null; try { s = v81cSprite(a, false); } catch(e){ s = null; }   // lỗi 1 người: bỏ qua người đó, không vẽ lại cả nhóm
       V81C.last = null;
       if(!s) continue;
       ctx.imageSmoothingEnabled = true; ctx.drawImage(s.c, x - 12, y - 38, 24, 40); ctx.imageSmoothingEnabled = sm;
