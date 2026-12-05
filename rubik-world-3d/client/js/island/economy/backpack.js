@@ -137,7 +137,7 @@ export function createBackpack(ctx) {
     if (it.tab === 'wear' || it.tab === 'pet') { const on = worn(it); return `<div class="t"><b>${it.icon} ${esc(it.name)}</b>${esc(it.desc)}</div><button class="${on ? '' : 'pri'}" data-a="wear">${it.tab === 'pet' ? (on ? 'Cất' : 'Dắt theo') : (on ? 'Tháo' : 'Mặc')}</button>`; }
     if (it.tab === 'use') return `<div class="t"><b>${it.icon} ${esc(it.name)} ×${ctx.wear ? ctx.wear.count(it.id) : 0}</b>💡 ${esc(it.desc)}</div><button class="pri" data-a="use">✨ Dùng</button>`;
     if (it.tab === 'ride') return `<div class="t"><b>${it.icon} ${esc(it.name)}</b>${esc(it.desc)}</div><button class="pri" data-a="ride">${it.kind === 'plane' ? '🛫 Tới sân bay' : 'Gọi ra'}</button>`;
-    const n = (P().bag || {})[it.id] | 0;
+    const n = (((P() && P().bag) || {}) || {})[it.id] | 0;
     return `<div class="t"><b>${it.icon} ${esc(it.name)} ×${n}</b>💡 ${esc(it.desc)}</div><button data-a="sell1">Bán 1 · ${priceHtml({ gold: it.sell }, 14)}</button>${n > 1 ? `<button class="pri" data-a="sellall">Bán hết · ${priceHtml({ gold: it.sell * n }, 14)}</button>` : ''}`;
   }
   function render() {
@@ -180,7 +180,7 @@ export function createBackpack(ctx) {
     if (a === 'mount') { const v = ctx.mounts.beasts.find(b => b.id === sel.slice(2)); close(); return v && ctx.mounts.call(v); }
     if (a === 'wave') { close(); const m = ctx.magic; ctx.sfx && ctx.sfx('magic'); pl.emote && pl.emote('interact'); if (m && m.burst) { const p = pl.pos; m.burst(p.clone().setY(p.y + 1.3), new THREE.Vector3(0, 1, 0), '#9fd8ff', 34, 4, 1); } return; }
     if (a === 'use' && it && ctx.useItem) { if (ctx.useItem(it.id)) { close(); } else render(); return; }
-    if ((a === 'sell1' || a === 'sellall') && it) { const n = a === 'sell1' ? 1 : (P().bag[it.id] | 0); const g = eco.sell(it.id, n); if (g) ctx.toast(`💰 Bán ${n} ${it.icon} ${it.name} → +${g} ${ic('gold', 14)}`, 2500); if (!(P().bag[it.id] > 0)) sel = null; return render(); }
+    if ((a === 'sell1' || a === 'sellall') && it) { const n = a === 'sell1' ? 1 : (((P() && P().bag) || {})[it.id] | 0); const g = eco.sell(it.id, n); if (g) ctx.toast(`💰 Bán ${n} ${it.icon} ${it.name} → +${g} ${ic('gold', 14)}`, 2500); if (!(((P() && P().bag) || {})[it.id] > 0)) sel = null; return render(); }
     if (a === 'cap') { const r = await eco.upgradeCap(); ctx.toast(r.error ? '🎒 ' + r.error : `🎒 Cặp đã nới rộng: chứa được <b>${r.cap}</b> món!`, 3000); return render(); }
   }
   function onClick(e) {

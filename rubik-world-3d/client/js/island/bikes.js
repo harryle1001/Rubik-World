@@ -30,14 +30,26 @@ export const BIKES = [
 
 const DARK = '#2a2630', METAL = '#c9c9cf';
 export const STAND_UP = 1.35;   // góc gập chân chống (rad) — mặc định gập (xe NPC đang chạy)
-function wheel(r, t, rim = DARK, spokes = METAL) {
-  return mesh([paint(new THREE.TorusGeometry(r, t, 4, 14).rotateY(Math.PI / 2), rim), box(0.02, r * 1.9, 0.025, spokes), box(0.02, 0.025, r * 1.9, spokes), paint(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 6).rotateZ(Math.PI / 2), METAL)]);
+// bánh xe chi tiết (05/12, làm lại hình xe đạp): lốp + vành + đùm + nan hoa thật (16 nan xếp chéo 2 bên đùm) — kiểu 'mag' (BMX: 5 nan bản to),
+// 'deep' (fixie: vành sâu màu), 'fat' (lốp siêu to có gai), 'wood' (penny-farthing: nan gỗ dày); ~420 tam giác/bánh
+const TIRE = '#2b2730';
+function wheel(r, t, rim = DARK, spokes = METAL, kind = 'spoke') {
+  const P = [], ry = Math.PI / 2, rimR = r - t * 0.95, hubW = 0.09;
+  P.push(paint(new THREE.TorusGeometry(r, t, 6, 22).rotateY(ry), TIRE));                                    // lốp
+  if (kind === 'fat') for (let i = 0; i < 21; i++) { const a = i / 21 * Math.PI * 2; P.push(box(t * 2.1, 0.018, 0.04, TIRE, 0, Math.cos(a) * (r + t * 0.82), Math.sin(a) * (r + t * 0.82), a)); }   // gai lốp
+  P.push(paint(new THREE.TorusGeometry(rimR, kind === 'deep' ? t * 0.9 : t * 0.38, 3, 22).rotateY(ry), kind === 'deep' ? rim : METAL));   // vành
+  P.push(paint(new THREE.CylinderGeometry(0.03, 0.03, hubW, 8).rotateZ(Math.PI / 2), METAL), paint(new THREE.CylinderGeometry(0.045, 0.045, 0.012, 10).rotateZ(Math.PI / 2).translate(hubW / 2, 0, 0), METAL), paint(new THREE.CylinderGeometry(0.045, 0.045, 0.012, 10).rotateZ(Math.PI / 2).translate(-hubW / 2, 0, 0), METAL));   // đùm + 2 mặt bích
+  if (kind === 'mag') for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; P.push(box(0.03, rimR - 0.03, 0.05, spokes, 0, Math.cos(a) * rimR / 2, Math.sin(a) * rimR / 2, a)); }
+  else { const n = kind === 'wood' ? 13 : 16, rr = kind === 'wood' ? 0.012 : 0.0045;
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, side = i % 2 ? 1 : -1, a0 = a + side * 0.22;   // nan chéo: gốc trên mặt bích lệch góc so với đầu nan ở vành
+      P.push(tube([side * hubW / 2, Math.cos(a0) * 0.04, Math.sin(a0) * 0.04], [0, Math.cos(a) * rimR, Math.sin(a) * rimR], rr, kind === 'wood' ? '#8a6a3e' : spokes, 3)); } }
+  return mesh(P);
 }
 
 export function makeBike(idx) {
   const S = BIKES[idx % BIKES.length], c = S.color, g = new THREE.Group(), parts = [], wheels = [];
   const T = (a, b, r = 0.033, col = c) => parts.push(S.bamboo && col === c ? tube(a, b, r * 1.25, col, 5) : tube(a, b, r, col));
-  const addWheel = (x, r, z, t = 0.045) => { const w = wheel(r, S.fat ? 0.11 : S.mtb ? 0.065 : S.thin ? 0.03 : t, S.fixie ? '#20c0e0' : DARK); w.position.set(x, r, z); g.add(w); wheels.push({ m: w, r }); };
+  const addWheel = (x, r, z, t = 0.045) => { const w = wheel(r, S.fat ? 0.11 : S.mtb ? 0.065 : S.thin ? 0.03 : t, S.fixie ? '#20c0e0' : DARK, METAL, S.bmx ? 'mag' : S.fixie ? 'deep' : S.fat ? 'fat' : S.penny && r > 0.5 ? 'wood' : 'spoke'); w.position.set(x, r, z); g.add(w); wheels.push({ m: w, r }); };
   let rF = S.bmx ? 0.27 : S.fold ? 0.22 : S.fat ? 0.36 : 0.34, rB = rF, zF = 0.56, zB = -0.52;
   let saddle = [0, 0.86, -0.26], bar = [0, 0.98, 0.45], crank = [0, rB, 0.02], mode = { seat: 0, seatZ: 0 }, trike = false;
   if (S.tandem) { zF = 0.7; zB = -1.05; saddle = [0, 0.86, 0.0]; bar = [0, 0.98, 0.6]; crank = [0, rB, 0.28]; }
@@ -98,6 +110,13 @@ export function makeBike(idx) {
   if (S.bmx) for (const s of [-1, 1]) parts.push(paint(at(new THREE.CylinderGeometry(0.03, 0.03, 0.14, 5).rotateZ(Math.PI / 2), s * 0.1, rB, zB), METAL));
   if (S.rickshaw) { parts.push(box(1.1, 0.1, 0.7, '#6b4a2b', 0, 0.62, zB), box(1.0, 0.45, 0.1, '#2f7fd0', 0, 0.9, zB - 0.3), paint(at(new THREE.CylinderGeometry(0.58, 0.58, 0.8, 8, 1, true, 0, Math.PI).rotateZ(Math.PI / 2), 0, 1.25, zB - 0.05), '#e8453c')); T(C, [0, 0.62, zB + 0.35], 0.04); }
   if (S.velo) { const sh = new THREE.SphereGeometry(0.55, 10, 6); sh.scale(1, 0.75, 2.4); parts.push(paint(at(sh, 0, 0.55, 0.05), c)); }
+  // truyền động bên phải xe (−x): đĩa răng 21 răng + líp sau + xích 2 nhánh (xe có xích: không phải 1 bánh / penny)
+  if (!S.uni && !S.penny) { const xs = -0.065, cR = 0.1, lR = 0.04, B = S.rickshaw ? [0, rB, zB] : A;
+    parts.push(paint(new THREE.TorusGeometry(cR, 0.012, 3, 21).rotateY(Math.PI / 2).translate(xs, C[1], C[2]), METAL));
+    for (let i = 0; i < 13; i++) { const a = i / 13 * Math.PI * 2; parts.push(box(0.008, 0.02, 0.016, METAL, xs, C[1] + Math.cos(a) * (cR + 0.012), C[2] + Math.sin(a) * (cR + 0.012), a)); }
+    parts.push(paint(new THREE.CylinderGeometry(lR, lR, 0.012, 10).rotateZ(Math.PI / 2).translate(xs, B[1], B[2]), METAL));
+    for (const k of [1, -1]) parts.push(tube([xs, C[1] + k * cR, C[2]], [xs, B[1] + k * lR, B[2]], 0.007, '#4a4452', 3));
+  }
   g.add(mesh(parts));
   const cr = new THREE.Group(); cr.position.set(...C); // đùi đĩa + bàn đạp
   cr.add(mesh([paint(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 8).rotateZ(Math.PI / 2), METAL), box(0.03, 0.03, 0.34, DARK, 0.08), box(0.03, 0.03, 0.34, DARK, -0.08), box(0.12, 0.03, 0.08, DARK, 0.15, 0, 0.17), box(0.12, 0.03, 0.08, DARK, -0.15, 0, -0.17)]));

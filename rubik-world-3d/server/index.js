@@ -22,7 +22,7 @@ app.disable('x-powered-by');
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 // nguồn được gọi API / socket từ trang khác: app (capacitor/localhost), PUBLIC_ORIGIN, bản chơi trên Claude Artifact (*.claudeusercontent.com, claude.ai)
 // — thêm nguồn khác bằng biến EXTRA_ORIGINS (biểu thức chính quy). Chỉ cho phép đúng các nguồn này, không mở cho mọi trang.
-const EXTRA = process.env.EXTRA_ORIGINS ? new RegExp(process.env.EXTRA_ORIGINS) : /^https:\/\/([a-z0-9-]+\.)*claudeusercontent\.com$|^https:\/\/claude\.ai$/;
+const EXTRA = process.env.EXTRA_ORIGINS ? new RegExp('^(?:' + process.env.EXTRA_ORIGINS + ')$') : /^https:\/\/([a-z0-9-]+\.)*claudeusercontent\.com$|^https:\/\/claude\.ai$/;
 const allowOrigin = o => !o || /^(capacitor|https?):\/\/localhost(:\d+)?$/.test(o) || o === process.env.PUBLIC_ORIGIN || EXTRA.test(o);
 app.use('/api', (req, res, next) => {
   const o = req.headers.origin; if (o && allowOrigin(o)) { res.set({ 'Access-Control-Allow-Origin': o, 'Vary': 'Origin', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Max-Age': '600' }); }
