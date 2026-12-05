@@ -212,7 +212,7 @@ export function createPlayer(ctx) {
     // nhảy dễ trúng: bấm sớm ≤ 1/φ⁴ s trước khi chạm đất vẫn nhận; vừa bước khỏi mép ≤ 0,1 s vẫn nhảy được
     if (input.jump && !grounded && !V) self.airJump = true;   // bấm Nhảy giữa không trung → glider.js bung/thu diều
     if (input.jump) jumpBuf = 1 / PHI ** 4; input.jump = false; jumpBuf -= dt; coyote = grounded ? 0.1 : coyote - dt;
-    if (jumpBuf > 0 && coyote > 0 && vy <= 0.01 && !self.frozen && !V && !(D && D.swimming)) { vy = P.jump; grounded = false; coyote = jumpBuf = 0; self.jumping = !!(input.jumpHeld || keys.has('Space'));   // chỉ nhảy bằng nút/phím đang giữ mới cắt được (bot gán input.jump: nhảy đủ cao) ctx.sfx && ctx.sfx('jump'); }
+    if (jumpBuf > 0 && coyote > 0 && vy <= 0.01 && !self.frozen && !V && !(D && D.swimming)) { vy = P.jump; grounded = false; coyote = jumpBuf = 0; self.jumping = !!(input.jumpHeld || keys.has('Space')); ctx.sfx && ctx.sfx('jump'); }   // nhảy thấp chỉ khi nút/phím đang giữ được thả sớm (bot gán input.jump: nhảy đủ cao)
     if (V && V.water) { pos.y = V.waterY(pos.x, pos.z); vy = 0; grounded = true; }
     else if (V && V.fly) { // khinh khí cầu: bay lơ lửng, V.lift = tốc độ lên/xuống mong muốn
       vy += (V.lift - vy) * Math.min(1, dt * 1.5); pos.y = Math.min(V.maxAlt, pos.y + vy * dt);
