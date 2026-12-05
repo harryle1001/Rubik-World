@@ -446,10 +446,11 @@ export function createSchoolCampus(ctx) {
         const ka = bk * PI * 2 / 13;
         kit('furn_bookshelf_full', tc.x + Math.cos(ka) * 4.2, Y_FLOOR + 0.04, tc.z + Math.sin(ka) * 4.2, 1.9, -ka - PI / 2);
       }
-      kit('furn_table_round', tc.x, Y_FLOOR + 0.04, tc.z, 0.75, 0);
+      const tx = tc.x + Math.cos(tc.a) * 1.8, tz = tc.z + Math.sin(tc.a) * 1.8;
+      kit('furn_table_round', tx, Y_FLOOR + 0.04, tz, 0.75, 0);
       for (let k = 0; k < 3; k++) {
-        const ka = k * PI * 2 / 3 + 0.3;
-        kit('furn_armchair', tc.x + Math.cos(ka) * 2.1, Y_FLOOR + 0.04, tc.z + Math.sin(ka) * 2.1, 0.85, -ka - PI / 2);
+        const ka = tc.a + (k - 1) * 1.15;
+        kit('furn_armchair', tx + Math.cos(ka) * 1.45, Y_FLOOR + 0.04, tz + Math.sin(ka) * 1.45, 0.85, -ka - PI / 2);
       }
     }
   });
