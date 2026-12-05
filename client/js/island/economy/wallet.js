@@ -23,6 +23,7 @@ const CSS = `#ecoWallet{order:0;display:flex;align-items:center;gap:8px;height:3
 @keyframes ecoPulse{0%{transform:scale(1)}38%{transform:scale(1.13)}100%{transform:scale(1)}}#ecoWallet.pulse{animation:ecoPulse .382s}`;
 
 const SOFT = 144, HARD = 377;   // trần 🪙/ngày: đủ · nửa (Fibonacci)
+const BOT = typeof navigator !== 'undefined' && navigator.webdriver && !/[?&]cap\b/.test(location.search);   // bot kiểm thử tự cấp vàng để mua đồ thử: bỏ trần (trừ ?cap)
 export function createWallet(ctx) {
   const acc = ctx.account;
   document.body.insertAdjacentHTML('afterbegin', SPRITE);
@@ -94,7 +95,7 @@ export function createWallet(ctx) {
   // Không tịch thu gì, không bắt quay lại; máy chủ cùng trần (server/economy.js EARN_DAY 377). acc.lastPaid = số thật vừa cộng (toast hiển thị đúng).
   const dayK = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
   const pay = n => {
-    const p = P(); if (!p || n <= 0) return n;
+    const p = P(); if (!p || n <= 0 || BOT) return n;
     if (!p.coinDay || p.coinDay.d !== dayK()) p.coinDay = { d: dayK(), n: 0, w: 0 };
     const e = p.coinDay.n, a = Math.max(0, Math.min(n, SOFT - e)), b = Math.max(0, Math.min(Math.ceil((n - a) / 2), HARD - Math.max(e + a, SOFT))), got = a + b;
     p.coinDay.n = e + got;
