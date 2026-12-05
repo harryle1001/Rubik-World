@@ -21,4 +21,4 @@ Mục chặn: màu ngoài bảng (không) · lỗi console (không) · FPS tụt
 - Vòng 2: Antigravity xác nhận 9/9 lỗi vòng 1 đã hết, chấm mục 2–7 = 40,5/52 trên bản 7142f5a, TRƯỚC khi sửa 3 lỗi vòng 2.
   3 lỗi đó đã sửa (`REVIEW-r2.md`): bỏ lớp vẽ lại của v53v, thầy cô V62K vẽ bằng v81c, mặt lưng có khối.
   Điểm mục 3 và 5 (5,5 và 6,5) bị trừ chính vì 2 lỗi nghiêm trọng đó. Tổng vòng 2 = **88,5 ≥ 80**, không có mục chặn → đủ điều kiện gộp theo thang này.
-- Cổng của hàng việc Antigravity (cả hai chấm ≥ 9/10) chưa đạt: Antigravity 3,5/10 ở vòng 2 (do 2 lỗi nghiêm trọng, nay đã sửa nhưng chưa được kiểm lại).
+- Cổng của hàng việc Antigravity (cả hai chấm ≥ 9/10) chưa đạt sau 2 vòng: Antigravity 3,5/10 (2 lỗi nghiêm trọng, đã sửa ở 2731bfc), Claude 8,5/10 trên 2731bfc (3 lỗi còn lại đã sửa ở 417d5a6). Bản cuối 417d5a6 chưa ai chấm lại.
