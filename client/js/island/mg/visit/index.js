@@ -57,15 +57,18 @@ function game(cfg) {
       if (S.busy || S.over || it.done) return; S.busy = true;
       const p = it.g.position; await me.walkTo(p.x * 0.7, p.z * 0.7, { speed: 4.2 }); if (!S.live) return; me.face(p.x, p.z);
       let Q, n = 0; do Q = (it.spec.q || pick(cfg.qs))(); while (S.used.includes(Q.q) && ++n < 8); S.used.push(Q.q);
-      hud.msg(`${cfg.icon} ${Q.q}`, 0);
+      // gd-world: sai 2 lần ở vật này → gợi ý bỏ 1 đáp án nhiễu · vật cuối = "khối vàng" ×φ (cao trào)
+      const last = S.got === N - 1, miss = it.miss | 0;
+      if (miss >= 2 && Q.choices.length > 2) { const w = Q.choices.filter(c => c !== Q.a); Q.choices = Q.choices.filter(c => c !== w[0]); }
+      hud.msg(`${last ? '🌟 <b>Vật cuối ×φ điểm!</b> ' : ''}${cfg.icon} ${Q.q}${miss >= 2 ? '<br>💡 Gợi ý: đã bỏ bớt 1 đáp án sai' : ''}`, 0);
       S.ask = askBar(api, Q, async ok => {
-        hud.msg(ok ? `✅ ${Q.why || ''}` : `❌ ${Q.why || 'Đáp án: ' + Q.a}`, ok ? 2100 : 3400);
-        if (ok) { it.done = true; S.got++; S.score += 13; me.emote('cheer'); api.sfx('ok'); cfg.done && cfg.done(it); await tw(0.5, k => { if (it.spec.spin) it.spec.spin.scale.setScalar(1 - k * 0.99); }); }
-        else { me.emote('no'); api.sfx('bad'); await tw(1.2, () => {}); }
+        hud.msg(ok ? `✅ ${Q.why || ''}` : `❌ ${miss >= 1 && Q.why ? Q.why : 'Chưa đúng — chạm lại vật này thử lần nữa nhé!'}`, ok ? 2100 : 3400);
+        if (ok) { const pts = Math.round([13, 8, 5][Math.min(miss, 2)] * (last ? PHI : 1)) + (S.streak | 0) * 3; S.streak = (S.streak | 0) + 1; it.done = true; S.got++; S.score += pts; hud.score(S.score); me.emote('cheer'); api.sfx('ok'); if (S.streak >= 3) me.say(`🔥 ${S.streak} câu liền!`, 1600); cfg.done && cfg.done(it); await tw(0.5, k => { if (it.spec.spin) it.spec.spin.scale.setScalar(1 - k * 0.99); }); }
+        else { it.miss = miss + 1; S.streak = 0; me.emote('no'); api.sfx('bad'); await tw(1.2, () => {}); }
         if (!S.live) return; S.busy = false; info(); if (S.got >= N) end();
       });
     }
-    function end() { S.over = true; hud.clearBar(); api.end({ score: S.score, title: cfg.endTitle, text: cfg.endText }); }
+    function end() { S.over = true; hud.clearBar(); api.end({ score: S.score, title: cfg.endTitle, text: cfg.endText + '<br>🎯 Đúng ngay lần đầu = 13 điểm · chuỗi đúng liền +3 mỗi câu.' }); }
     hud.msg(cfg.intro(door), 4200); info();
     return {
       tap(e) { const h = api.pick(e, items.filter(i => !i.done).map(i => i.hit)); if (h) visit(items.find(i => i.hit === h.object)); },
