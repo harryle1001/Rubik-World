@@ -3,7 +3,7 @@
 //      mg/quiz.js (từ vựng tiếng Anh, khoa học, địa lý) + câu mới bên dưới (Tiếng Anh lớp 1–9, chuyện Rồng–Tiên, cây cối, biển).
 // Mỗi câu: { id, s: môn, g: lớp, tag?, q, c: [ĐÚNG, sai…], e: giải thích } (đáp án được xáo khi hiện).
 // Thích ứng (lưu trong TÀI KHOẢN: profile.learn):
-//  · độ khó = lớp của em ± 1 theo tỉ lệ đúng 8 câu gần nhất của môn đó (≥ 80 % → khó hơn, < 50 % → dễ hơn)
+//  · độ khó = lớp của em ± 1 theo tỉ lệ đúng 8 câu gần nhất của môn đó (≥ 85 % → khó hơn, < 60 % → dễ hơn: giữ vùng 60–85 % — skill edu-games/systems-balance)
 //  · lặp lại ngắt quãng (hộp Leitner): đúng → lên hộp, hẹn ôn sau 1 · 5 · 34 · 233 · 1597 phút (Fibonacci); sai → về hộp 0, hỏi lại sau 1 phút
 //  · câu đến hạn ôn được ưu tiên (xác suất 1/φ ≈ 62 %) → câu sai được nhắc lại cho tới khi nhớ.
 // API: ctx.learn = { pick(s, o), record(item, ok), ask(o) → Promise<bool>, askSet(o) → Promise<{ok, n}>, grade, stats(), SUBJ }
@@ -136,7 +136,7 @@ export function createLearn(ctx) {
   ctx.account && ctx.account.onChange(() => { const g = L().g; if (g) try { localStorage.setItem('island.grade', g); } catch (e) {} });
   const setGrade = g => { L().g = g; try { localStorage.setItem('island.grade', g); } catch (e) {} persist(); };
   const acc = s => { const r = L().rc[s] || ''; return r.length < 3 ? null : [...r].filter(c => c === '1').length / r.length; };
-  const target = s => { const a = acc(s), g = grade() || 3; return Math.max(1, Math.min(9, g + (a == null ? 0 : a >= 0.8 ? 1 : a < 0.5 ? -1 : 0))); };
+  const target = s => { const a = acc(s), g = grade() || 3; return Math.max(1, Math.min(9, g + (a == null ? 0 : a >= 0.85 ? 1 : a < 0.6 ? -1 : 0))); };
   let lastId = null;
 
   function pick(s, o = {}) {

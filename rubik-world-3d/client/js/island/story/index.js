@@ -301,7 +301,7 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
       m4.compose(p4.set(x, yy, z), q4.setFromAxisAngle(_v.set(0, 1, 0), t * 2 * Math.PI / PHI + i), s4.set(1, 1, 1)); picks.setMatrixAt(i, m4);
       m4.compose(p4.set(x, y, z), q4.identity(), s4); pbeams.setMatrixAt(i, m4);
       if (labels[i]) labels[i].position.set(x, yy + 1.1, z);
-      if (Math.hypot(p.x - x, p.z - z) < 1.8 && Math.abs(p.y - y) < 3) {
+      if (Math.hypot(p.x - x, p.z - z) < (ctx.sightR ? ctx.sightR(1.8) : 1.8) && Math.abs(p.y - y) < 3) {   // 🔍 Mắt Tri Thức (sight.js): câu đúng → nhặt từ xa
         got.push(i); s.got = got; ctx.sfx && ctx.sfx('ok'); save();
         ctx.toast(`${T.icon} ${T.labels ? `Chữ <b>${T.labels[i]}</b> · ` : ''}${got.length}/${T.n}${got.length >= T.n ? ' — đủ rồi!' : ''}`, 2200);
         if (got.length >= T.n) advance();
