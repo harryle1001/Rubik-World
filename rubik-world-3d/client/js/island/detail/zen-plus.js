@@ -95,9 +95,9 @@ function addDrapedRingUV(list, H, W, cu, cv, r0, r1, col, seg = 24, yOff = 0.098
 function bambooClumpGeo() {
   const list = [];
   for (let i = 0; i < 5; i++) {
-    const a = i * 2.39996 + 0.3, rr = i === 0 ? 0.06 : 0.25 + 0.32 * Math.sqrt(i / 5);
+    const a = i * 2.39996 + 0.3, rr = i === 0 ? 0.05 : 0.18 + 0.2 * Math.sqrt(i / 5);
     const bx = Math.cos(a) * rr, bz = Math.sin(a) * rr, h = 4.5 + (i % 3) * 0.65;
-    const leanX = Math.cos(a) * 0.06, leanZ = -Math.sin(a) * 0.06;
+    const leanX = Math.cos(a) * 0.04, leanZ = -Math.sin(a) * 0.04;
     addPart(list, G.cyl5, i % 2 ? 'grass' : 'flowerYellow', bx, -0.05, bz, 0.072, h, 0.072, 0, leanZ, leanX);
     for (let k = 1; k <= 3; k++) {
       const f = k / 4;
@@ -392,7 +392,7 @@ export function addZenPlus(ctx, d, { TF, PATHP, POND, PAV, dPath, zenNoPlant }) 
       d.claim(p[0], p[1], 0.9);
       const sc = d.r2(1.05, 1.42);
       bambooItems.push([p[0], H(p[0], p[1]) - 0.05, p[1], sc, rnd() * 6.28, bambooItems.length % 3 === 0 ? '#eef5c8' : '#ffffff']);
-      addCol(p[0], p[1], 0.72 * sc);
+      addCol(p[0], p[1], 0.9 * sc);
     }
   }
   for (let i = 0; i < 800 && bambooItems.length < 30; i++) {
@@ -402,7 +402,7 @@ export function addZenPlus(ctx, d, { TF, PATHP, POND, PAV, dPath, zenNoPlant }) 
       d.claim(p[0], p[1], 0.9);
       const sc = d.r2(1.02, 1.38);
       bambooItems.push([p[0], H(p[0], p[1]) - 0.05, p[1], sc, rnd() * 6.28, bambooItems.length % 3 === 0 ? '#eef5c8' : '#ffffff']);
-      addCol(p[0], p[1], 0.72 * sc);
+      addCol(p[0], p[1], 0.9 * sc);
     }
   }
   const bamIM = makeInst(bambooClumpGeo(), bambooItems, 'zen-plus-bamboo', 1.55, matV(), true);
@@ -456,7 +456,7 @@ export function addZenPlus(ctx, d, { TF, PATHP, POND, PAV, dPath, zenNoPlant }) 
       d.claim(p[0], p[1], 1.0);
       const sc = d.r2(0.9, 1.45);
       rockItems.push([p[0], H(p[0], p[1]) - 0.05, p[1], sc, rnd() * 6.28, '#ffffff']);
-      addCol(p[0], p[1], 1.0 * sc);
+      addCol(p[0], p[1], 1.2 * sc);
     }
   }
   const rockIM = makeInst(rockClusterGeo(), rockItems, 'zen-plus-rocks', 1.4, matV(), false);
