@@ -343,3 +343,11 @@ models/kit/ld_crystal_a.glb, ld_crystal_b.glb
 models/pets/*.glb — Gobkit Free Animal/Bird/Insect Packs, CC0 1.0, gobkit.com/freebies, Alsomind Tech
   Giấy phép kèm theo: client/assets/models/pets/LICENSE-gobkit.txt (CC0 1.0 Universal).
   18 thú cưng nén Meshopt bằng @gltf-transform/cli@4 (giữ animation): corgi, cao, ech, cu, heo, vit, ga, tho, soc, cut, de, ngua, buom, gau-do, koala, nhim, cuu, ong.
+
+== Âm thanh khu mới Đợt 2 + Phố 5 tiệm (07/12/2026 — tìm qua tim-nhac.mjs, dùng thương mại được, cắt ≤ 89 s, MP3 64 kbps) ==
+audio/bgm-snow.mp3     "Winter Chimes" — Kevin MacLeod (incompetech.com) — CC BY 4.0 — https://incompetech.com/music/royalty-free/mp3-royaltyfree/Winter%20Chimes.mp3 (Núi Tuyết & Đài khí tượng)
+audio/bgm-ancient.mp3  "Guzheng City" — Kevin MacLeod (incompetech.com) — CC BY 4.0 — https://incompetech.com/music/royalty-free/mp3-royaltyfree/Guzheng%20City.mp3 (Làng Cổ Việt Nam)
+audio/bgm-future.mp3   "Floating Cities" — Kevin MacLeod (incompetech.com) — CC BY 4.0 — https://incompetech.com/music/royalty-free/mp3-royaltyfree/Floating%20Cities.mp3 (Thành phố Tương lai)
+audio/bgm-coral.mp3    "Ripples" — Kevin MacLeod (incompetech.com) — CC BY 4.0 — https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ripples.mp3 (Quần đảo San Hô & Rừng Thiên Định)
+audio/bgm-shops.mp3    "Happy Home" — Michael Ramir C. — Mixkit Free License — https://mixkit.co/free-stock-music/tag/acoustic/ (Phố 5 tiệm)
+audio/bgm-resort.mp3   "Owies Ukulele" — Michael Ramir C. — Mixkit Free License — https://mixkit.co/free-stock-music/tag/acoustic/ (Resort Biển Xanh)
