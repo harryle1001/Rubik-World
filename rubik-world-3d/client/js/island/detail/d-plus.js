@@ -1,7 +1,8 @@
 // detail/d-plus.js — Mở rộng lớp chi tiết khu D (vòng 2): áo mặt tiền 8 nhà phố, cọc lốp chồng màu Rubik,
 // cờ caro đường đua, nền lát 2 tông + đá bước dạo + đá cuội, bồn hoa, mảng cỏ lọc, cây tán nhiều khối theo concept.
 import * as THREE from 'three';
-import { Acc, PHI, bench } from './kit.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Acc, PHI, PAL, bench } from './kit.js';
 import { matV } from '../standard.js';
 
 // Cây 5 loại (không dùng kẹo mút đỏ/cam): 0 xanh tươi · 1 thông nhiều tầng · 2 xanh ô-liu nắng · 3 hoa hồng (chỉ 2-3 cây điểm góc) · 4 bụi thấp
@@ -12,26 +13,36 @@ const TREE = [
   ['flowerPink', 'leaf', 'grass', 0],
   ['grass', 'leaf', 'leafD', 2],
 ];
+const _lowSph = new THREE.SphereGeometry(1, 5, 3);
 const _treeGeo = new Map();
+function addLowSph(A, x, y, z, r, col, sy = 1) {
+  const g = _lowSph.clone();
+  g.scale(r, r * sy, r);
+  g.translate(x, y - r * sy, z);
+  const n = g.attributes.position.count, a = new Float32Array(n * 3), c = PAL[col].color;
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  A.s.push(g);
+}
 function treeGeo(t) {
   if (_treeGeo.has(t)) return _treeGeo.get(t);
   const [c1, c2, c3, kind] = TREE[t], A = new Acc();
   if (kind === 2) {
-    A.sph(0, 0.50, 0, 0.72, c1, false, 0.8);
-    A.sph(0.52, 0.38, 0.22, 0.52, c2, false, 0.8);
-    A.sph(-0.42, 0.34, -0.26, 0.44, c3, false, 0.8);
+    addLowSph(A, 0, 0.50, 0, 0.72, c1, 0.8);
+    addLowSph(A, 0.52, 0.38, 0.22, 0.52, c2, 0.8);
+    addLowSph(A, -0.42, 0.34, -0.26, 0.44, c3, 0.8);
   } else {
     A.cyl(0, 0, 0, 0.20, 2.3, 'woodD', 5);
     A.cyl(0.22, 1.5, 0.08, 0.08, 0.9, 'woodD', 5, false, -0.55, 0.3);
     if (kind === 0) {
-      A.sph(0, 3.6, 0, 1.38, c1);
-      A.sph(0.75, 3.3, 0.45, 0.95, c2);
-      A.sph(-0.68, 3.4, -0.35, 0.88, c3);
-      A.sph(0.18, 4.45, -0.15, 0.85, c2);
+      addLowSph(A, 0, 3.6, 0, 1.38, c1);
+      addLowSph(A, 0.75, 3.3, 0.45, 0.95, c2);
+      addLowSph(A, -0.68, 3.4, -0.35, 0.88, c3);
+      addLowSph(A, 0.18, 4.45, -0.15, 0.85, c2);
     } else {
-      A.cone(0, 2.1, 0, 1.48, 1.9, c1, 6);
-      A.cone(0.08, 3.35, -0.05, 1.15, 1.7, c2, 6);
-      A.cone(-0.04, 4.5, 0.06, 0.78, 1.5, c3, 6);
+      A.cone(0, 2.1, 0, 1.48, 1.9, c1, 5);
+      A.cone(0.08, 3.35, -0.05, 1.15, 1.7, c2, 5);
+      A.cone(-0.04, 4.5, 0.06, 0.78, 1.5, c3, 5);
     }
   }
   const g = A.merge(A.s);
@@ -92,68 +103,89 @@ function checkeredFlag(A, x, y, z, ry = 0) {
   A.solid(x, z, 0.2, 0.2, 0, y + 3.2);
 }
 
+/** Tạo InstancedMesh hoa nhỏ (không viền, không bóng, userData.itemR = 0.4 → tự ẩn ở xa trên điện thoại). */
+function flowerInstMesh(list, name) {
+  if (!list.length) return null;
+  const g1 = new THREE.BoxGeometry(0.28, 0.09, 0.28);
+  g1.translate(0, 0.045, 0);
+  const g2 = new THREE.BoxGeometry(0.20, 0.09, 0.20);
+  g2.translate(0, 0.135, 0);
+  const n1 = g1.attributes.position.count, n2 = g2.attributes.position.count;
+  const a1 = new Float32Array(n1 * 3), a2 = new Float32Array(n2 * 3);
+  const cLeaf = PAL.leaf.color;
+  for (let i = 0; i < n1; i++) { a1[i * 3] = cLeaf.r; a1[i * 3 + 1] = cLeaf.g; a1[i * 3 + 2] = cLeaf.b; }
+  a2.fill(1);
+  g1.setAttribute('color', new THREE.BufferAttribute(a1, 3));
+  g2.setAttribute('color', new THREE.BufferAttribute(a2, 3));
+  const geo = mergeGeometries([g1, g2], false);
+  g1.dispose(); g2.dispose();
+  const im = new THREE.InstancedMesh(geo, matV(), list.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), p = new THREE.Vector3();
+  const white = new THREE.Color(1, 1, 1);
+  list.forEach(([x, y, z, s, ry, col], i) => {
+    e.set(0, ry, 0); q.setFromEuler(e);
+    im.setMatrixAt(i, m.compose(p.set(x, y, z), q, sc.set(s, s, s)));
+    im.setColorAt(i, PAL[col] ? PAL[col].color : white);
+  });
+  im.instanceMatrix.needsUpdate = true;
+  if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  im.name = name + '-grass-flowers';
+  im.castShadow = false;
+  im.receiveShadow = false;
+  im.userData.itemR = 0.4;
+  im.computeBoundingSphere();
+  return im;
+}
+
 /** Áo mặt tiền cho 8 nhà pstreet: trụ góc gỗ/đá, khung gỗ tầng 2, cửa sổ chia ô + cửa chớp + bậu hoa, gân mái ngói, mái hiên sọc. */
 function coatHouse(A, cx, fz, w, dd, h, i, Y) {
-  const isTall = h > 4.0, isBlueRoof = i === 1 || i === 7, zBack = fz - dd;
+  const isTall = h > 4.0, isBlueRoof = i === 1 || i === 7, isFront = i >= 4, zBack = fz - dd;
   const hw = w / 2, xL = cx - hw, xR = cx + hw;
-  // 1) Trụ góc: nhà 2 tầng dùng cột gỗ; nhà mái vòm dùng khối đá/gạch góc (quoins)
+  // 1) Trụ góc: nhà 2 tầng dùng cột gỗ; nhà mái vòm dùng khối đá/gạch góc (chỉ mặt trước & góc lộ rõ)
   if (isTall) {
-    for (const px of [xL - 0.02, xR + 0.02]) {
-      for (const pz of [fz + 0.02, zBack - 0.02]) A.box(px, Y, pz, 0.28, h, 0.28, 'woodD');
-    }
-    // Dầm gỗ ngang & khung nửa gỗ tầng 2 (mặt trước + 2 bên)
+    for (const px of [xL - 0.02, xR + 0.02]) A.box(px, Y, fz + 0.02, 0.28, h, 0.28, 'woodD');
     A.box(cx, Y + 2.55, fz + 0.04, w + 0.14, 0.18, 0.14, 'woodD');
     A.box(cx, Y + h - 0.18, fz + 0.04, w + 0.16, 0.18, 0.14, 'woodD');
     for (const sx of [-1, 1]) {
       A.box(cx + sx * hw, Y + 2.55, fz - dd / 2, 0.14, 0.18, dd + 0.12, 'woodD');
       A.box(cx + sx * 1.15, Y + 2.65, fz + 0.04, 0.15, h - 2.75, 0.12, 'wood');
-      A.box(cx + sx * (hw - 0.7), Y + 2.65, fz + 0.04, 0.15, h - 2.75, 0.12, 'wood');
     }
-    // Gân mái cong & thanh nóc ôm sát mặt mái
     const rCol = isBlueRoof ? 'rubikB' : 'roofD';
     const ridgeCol = isBlueRoof ? 'stoneCreamL' : 'roofD';
     const rArch = dd / 2 + 0.36;
-    for (let k = -2; k <= 2; k++) {
-      const rx = cx + k * (w * 0.22);
-      for (let s = -2; s <= 2; s++) {
+    for (let k = -2; k <= 2; k += 2) {
+      const rx = cx + k * (w * 0.20);
+      for (let s = -2; s <= 2; s += 2) {
         const a = s * 0.42;
-        A.box(rx, Y + h + 0.08 + Math.cos(a) * 1.98, fz - dd / 2 + Math.sin(a) * rArch, 0.10, 0.08, 0.85, rCol, 0, false, a);
+        A.box(rx, Y + h + 0.08 + Math.cos(a) * 1.98, fz - dd / 2 + Math.sin(a) * rArch, 0.10, 0.08, 1.15, rCol, 0, false, a);
       }
     }
     A.box(cx, Y + h + 2.04, fz - dd / 2, w + 0.72, 0.14, 0.20, ridgeCol);
-    // Ô tròn nhỏ đầu hồi
     for (const sx of [-1, 1]) {
-      A.cyl(cx + sx * (hw + 0.34), Y + h + 0.72, fz - dd / 2, 0.42, 0.10, 'stoneCreamL', 8, false, Math.PI / 2);
-      A.cyl(cx + sx * (hw + 0.36), Y + h + 0.72, fz - dd / 2, 0.28, 0.12, 'glass', 8, false, Math.PI / 2);
+      A.cyl(cx + sx * (hw + 0.34), Y + h + 0.72, fz - dd / 2, 0.42, 0.10, 'stoneCreamL', 6, false, Math.PI / 2);
+      A.cyl(cx + sx * (hw + 0.36), Y + h + 0.72, fz - dd / 2, 0.28, 0.12, 'glass', 6, false, Math.PI / 2);
     }
-    // Cửa sổ tầng 2: khung gỗ + nan + bậu hoa
     A.box(cx, Y + 3.4, fz + 0.07, 1.12, 0.08, 0.12, 'woodD');
     A.box(cx, Y + 3.4, fz + 0.08, 0.06, 0.92, 0.10, 'woodD');
-    A.box(cx, Y + 3.85, fz + 0.08, 1.0, 0.06, 0.10, 'woodD');
     A.box(cx, Y + 3.16, fz + 0.16, 0.95, 0.20, 0.22, 'wood');
     A.box(cx, Y + 3.36, fz + 0.16, 0.85, 0.10, 0.16, 'leaf');
-    A.box(cx - 0.22, Y + 3.44, fz + 0.17, 0.14, 0.10, 0.14, 'flowerRed');
-    A.box(cx + 0.20, Y + 3.44, fz + 0.17, 0.14, 0.10, 0.14, 'flowerYellow');
   } else {
-    // Nhà mái vòm: khối gạch góc (brick quoins) + viền mái kem + gân ngói đỏ trên vòm
     for (const px of [xL - 0.03, xR + 0.03]) {
-      for (const pz of [fz + 0.03, zBack - 0.03]) {
-        for (let q = 0; q < 4; q++) A.box(px, Y + 0.35 + q * 0.72, pz, 0.34, 0.34, 0.34, q % 2 ? 'roofL' : 'stoneCreamD');
-      }
+      for (let q = 0; q < 4; q++) A.box(px, Y + 0.35 + q * 0.72, fz + 0.03, 0.34, 0.34, 0.34, q % 2 ? 'roofL' : 'stoneCreamD');
     }
     A.box(cx, Y + h - 0.12, fz - dd / 2, w + 0.44, 0.22, dd + 0.44, 'stoneCreamL');
     const domeCol = i === 4 ? 'shutterD' : 'roofD';
-    for (let k = 0; k < 6; k++) {
-      const ang = (k / 6) * Math.PI * 2;
+    for (let k = 0; k < 4; k++) {
+      const ang = (k / 4) * Math.PI * 2 + 0.4;
       const dx = Math.cos(ang), dz = Math.sin(ang);
-      for (let s = 1; s <= 3; s++) {
-        const u = s / 3.6;
+      for (let s = 1; s <= 2; s++) {
+        const u = s / 2.6;
         const px = cx + dx * (w * 0.38 * u), pz = fz - dd / 2 + dz * (dd * 0.38 * u);
         const py = Y + h + 0.1 + Math.sqrt(Math.max(0.05, 1 - u * u)) * 2.0;
-        A.box(px, py, pz, 0.16, 0.12, 0.72, domeCol, -ang + Math.PI / 2, false, 0.45 * u);
+        A.box(px, py, pz, 0.16, 0.12, 0.95, domeCol, -ang + Math.PI / 2, false, 0.45 * u);
       }
     }
-    A.cyl(cx, Y + h + 2.02, fz - dd / 2, 0.32, 0.24, domeCol, 8);
+    A.cyl(cx, Y + h + 2.02, fz - dd / 2, 0.32, 0.24, domeCol, 6);
   }
 
   // 2) Hai cửa sổ tầng trệt: nan gỗ + cửa chớp + bậu hoa
@@ -165,16 +197,17 @@ function coatHouse(A, cx, fz, w, dd, h, i, Y) {
     for (const ss of [-1, 1]) A.box(wx + ss * 0.64, Y + 1.4, wz, 0.26, 1.14, 0.07, shCol);
     A.box(wx, Y + 1.14, fz + 0.18, 0.98, 0.22, 0.24, 'wood');
     A.box(wx, Y + 1.36, fz + 0.18, 0.88, 0.10, 0.18, 'leaf');
-    for (let f = -1; f <= 1; f++) A.box(wx + f * 0.24, Y + 1.44, fz + 0.18, 0.14, 0.10, 0.14, FLOWERS[(i + f + 6) % 4]);
+    if (isFront) A.box(wx, Y + 1.44, fz + 0.18, 0.65, 0.10, 0.14, FLOWERS[(i + (sx > 0 ? 1 : 0)) % 4]);
   }
 
-  // 3) Cửa sổ hông nhà (tránh mặt tường trơn khi nhìn xiên)
-  for (const sx of [-1, 1]) {
-    const xSide = cx + sx * (hw + 0.04), zMid = fz - dd * 0.48;
-    A.box(xSide, Y + 1.35, zMid, 0.10, 1.16, 1.04, 'stoneCreamL');
-    A.box(xSide + sx * 0.03, Y + 1.44, zMid, 0.08, 0.96, 0.82, 'glass');
-    A.box(xSide + sx * 0.12, Y + 1.15, zMid, 0.22, 0.20, 0.92, 'wood');
-    A.box(xSide + sx * 0.12, Y + 1.35, zMid, 0.16, 0.09, 0.80, 'leaf');
+  // 3) Cửa sổ hông nhà (chỉ cho hàng mặt tiền để giữ tam giác gọn)
+  if (isFront) {
+    for (const sx of [-1, 1]) {
+      const xSide = cx + sx * (hw + 0.04), zMid = fz - dd * 0.48;
+      A.box(xSide, Y + 1.35, zMid, 0.10, 1.16, 1.04, 'stoneCreamL');
+      A.box(xSide + sx * 0.03, Y + 1.44, zMid, 0.08, 0.96, 0.82, 'glass');
+      A.box(xSide + sx * 0.12, Y + 1.15, zMid, 0.22, 0.20, 0.92, 'wood');
+    }
   }
 
   // 4) Hàng nhà mặt tiền (i = 4..7): mái hiên sọc cửa tiệm, dây đèn ấm, bảng gỗ, đá bước dạo
@@ -184,19 +217,21 @@ function coatHouse(A, cx, fz, w, dd, h, i, Y) {
     // Dây đèn tròn dưới diềm mái (tổng cộng chỉ 1 mesh phát sáng trong Acc)
     for (let b = -3; b <= 3; b++) A.box(cx + b * (w * 0.12), Y + h - 0.14, fz + 0.14, 0.11, 0.11, 0.11, 'lampGlow', 0, true);
     if (i === 6) {
-      // Cửa tiệm giữa (mái vòm đỏ): 2 mái hiên sọc đỏ-trắng trên 2 cửa sổ + bảng thực đơn gỗ + 2 ghế gỗ
+      // Cửa tiệm giữa (mái vòm đỏ): 2 mái hiên sọc đỏ-trắng trên 2 cửa sổ + bảng thực đơn gỗ + 2 ghế gỗ sát tường
       for (const sx of [-1, 1]) {
         const ax = cx + sx * w * 0.30;
         for (let s = 0; s < 5; s++) A.box(ax - 0.56 + s * 0.28, Y + 2.55, fz + 0.48, 0.27, 0.07, 0.95, s % 2 ? 'flowerWhite' : 'rubikR', 0, false, 0.30);
-        bench(A, ax, Y, fz + 0.95, 0, 1.35);
+        bench(A, ax, Y, fz + 0.45, 0, 1.35);
       }
-      A.box(cx + 1.1, Y, fz + 1.1, 0.52, 0.78, 0.36, 'woodD', -0.2);
-      A.box(cx + 1.1, Y + 0.14, fz + 1.12, 0.42, 0.54, 0.38, 'plaster', -0.2);
+      A.box(cx + 0.95, Y, fz + 0.45, 0.52, 0.78, 0.36, 'woodD', -0.2);
+      A.box(cx + 0.95, Y + 0.14, fz + 0.47, 0.42, 0.54, 0.38, 'plaster', -0.2);
+      A.solid(cx + 0.95, fz + 0.45, 0.56, 0.42, -0.2, Y + 0.85);
     } else if (i === 5) {
       // Nhà 2 tầng đầu góc (mái cam): mái hiên cửa ngói nhỏ + hàng rào gỗ thấp cạnh vườn (chừa lối cửa)
       for (let s = 0; s < 5; s++) A.box(cx - 0.6 + s * 0.3, Y + 2.66, fz + 0.45, 0.28, 0.10, 0.95, s % 2 ? 'roof' : 'roofL', 0, false, 0.32);
       for (let k = 0; k < 4; k++) A.box(xL - 0.4 + k * 0.55, Y, fz + 1.15, 0.10, 0.55, 0.10, 'wood');
       A.box(xL + 0.42, Y + 0.38, fz + 1.15, 1.85, 0.08, 0.08, 'wood');
+      A.solid(xL + 0.42, fz + 1.15, 1.90, 0.24, 0, Y + 0.65);
     } else if (i === 7) {
       // Nhà xanh dương cuối phố: ban công tầng 2 gọn + dây leo tường
       A.box(cx, Y + 2.75, fz + 0.38, 1.9, 0.12, 0.65, 'stoneCreamL');
@@ -206,45 +241,47 @@ function coatHouse(A, cx, fz, w, dd, h, i, Y) {
   }
 }
 
-/** Bồn hoa tròn thấp (cao tổng ≤ 0,24 m). */
-export function flowerBedPlus(A, x, y, z, r, k = 0) {
+/** Bồn hoa tròn thấp (cao tổng ≤ 0,24 m; hoa đưa vào InstancedMesh). */
+export function flowerBedPlus(A, x, y, z, r, k = 0, flowersOut = null) {
   A.n.bed = (A.n.bed || 0) + 1;
   A.pad(x, y + 0.015, z, r * 2 + 0.65, r * 2 + 0.65, 'stoneCreamD', 0, true);
   A.pad(x, y + 0.035, z, r * 2, r * 2, 'grassD', 0, true);
-  const n = Math.round(r * 6 + 4);
+  const n = Math.round(r * 5 + 3);
   for (let i = 0; i < n; i++) {
     const a = i * 2.39996 + k, d = r * 0.82 * Math.sqrt((i + 0.5) / n);
-    const fx = x + Math.cos(a) * d, fz = z + Math.sin(a) * d;
-    A.box(fx, y + 0.06, fz, 0.32, 0.12, 0.32, 'leaf', a);
-    A.box(fx, y + 0.14, fz, 0.26, 0.10, 0.26, FLOWERS[(i + k) % FLOWERS.length], a + 0.4);
+    const fx = x + Math.cos(a) * d, fz = z + Math.sin(a) * d, col = FLOWERS[(i + k) % FLOWERS.length];
+    if (flowersOut) flowersOut.push([fx, y + 0.04, fz, 1.05, a, col]);
+    else A.box(fx, y + 0.08, fz, 0.28, 0.14, 0.28, col, a);
   }
 }
 
-/** Luống hoa dài theo hướng ry (cao ≤ 0,24 m). */
-export function flowerStrip(A, x, y, z, w, d, ry = 0, k = 0) {
+/** Luống hoa dài theo hướng ry (cao ≤ 0,24 m; hoa đưa vào InstancedMesh). */
+export function flowerStrip(A, x, y, z, w, d, ry = 0, k = 0, flowersOut = null) {
   A.n.strip = (A.n.strip || 0) + 1;
   A.pad(x, y + 0.015, z, w + 0.36, d + 0.36, 'stoneCreamD', ry);
   A.pad(x, y + 0.035, z, w, d, 'grassD', ry);
   const c = Math.cos(ry), s = Math.sin(ry);
-  const nx = Math.max(3, Math.round(w / 0.62)), nz = Math.max(1, Math.round(d / 0.55));
+  const nx = Math.max(3, Math.round(w / 0.72)), nz = Math.max(1, Math.round(d / 0.58));
   for (let ix = 0; ix < nx; ix++) {
     for (let iz = 0; iz < nz; iz++) {
       const u = -w * 0.42 + (w * 0.84) * (nx > 1 ? ix / (nx - 1) : 0.5);
       const v = nz > 1 ? -d * 0.32 + (d * 0.64) * (iz / (nz - 1)) : 0;
-      const px = x + u * c + v * s, pz = z - u * s + v * c;
-      A.box(px, y + 0.06, pz, 0.28, 0.11, 0.26, (ix + iz) % 2 ? 'leaf' : 'leafD', ry + ix * 0.3);
-      A.box(px, y + 0.14, pz, 0.21, 0.09, 0.21, FLOWERS[(ix * 3 + iz + k) % FLOWERS.length], ry + 0.5);
+      const px = x + u * c + v * s, pz = z - u * s + v * c, col = FLOWERS[(ix * 3 + iz + k) % FLOWERS.length];
+      if (flowersOut) flowersOut.push([px, y + 0.04, pz, 0.95, ry + ix * 0.3, col]);
+      else A.box(px, y + 0.08, pz, 0.24, 0.14, 0.24, col, ry + ix * 0.3);
     }
   }
 }
 
 /** Cụm hoa dại + đá nhỏ ven đường. */
-function wildFlowers(A, x, y, z, r, k = 0) {
+function wildFlowers(A, x, y, z, r, k = 0, flowersOut = null) {
   A.pad(x, y + 0.01, z, r * 2, r * 1.6, 'grassD', k * 0.7, true);
-  const n = Math.round(r * 4 + 3);
+  const n = Math.round(r * 3.5 + 3);
   for (let i = 0; i < n; i++) {
-    const a = i * 2.39996 + k, d = r * 0.75 * Math.sqrt((i + 0.4) / n);
-    A.box(x + Math.cos(a) * d, y + 0.06, z + Math.sin(a) * d, 0.24, 0.13, 0.24, FLOWERS[(i + k) % FLOWERS.length], a);
+    const a = i * 2.39996 + k, d = r * 0.75 * Math.sqrt((i + 0.4) / n), col = FLOWERS[(i + k) % FLOWERS.length];
+    const fx = x + Math.cos(a) * d, fz = z + Math.sin(a) * d;
+    if (flowersOut) flowersOut.push([fx, y + 0.02, fz, 0.9, a, col]);
+    else A.box(fx, y + 0.06, fz, 0.24, 0.13, 0.24, col, a);
   }
   if (k % 3 === 0) A.box(x + r * 0.45, y + 0.02, z - r * 0.3, 0.36, 0.24, 0.32, 'rock', k);
 }
@@ -384,7 +421,7 @@ export function enhanceD(ctx, A, P, R, Y, H, track, nfStart = 0) {
     const qx = Math.abs(x - TCX) - (HA - rr), qz = Math.abs(z - TCZ) - (HB - rr);
     return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - rr;
   };
-  const extraTufts = [];
+  const extraTufts = [], flowersOut = [];
 
   // 0) Áo mặt tiền 8 nhà pstreet (không đổi khối gốc)
   const XS = [210.875, 221.625, 232.375, 243.125];
@@ -405,17 +442,17 @@ export function enhanceD(ctx, A, P, R, Y, H, track, nfStart = 0) {
   let nf = nfStart;
   for (const x of [231, 241, 251, 261, 271]) {
     const z = TCZ - HB - 1.25;
-    if (freeExt(P, x, z, 0.55)) { flowerStrip(A, x, Y, z, 4.2, 0.85, 0, nf++); P.reserve(x, z, 0.9); }
+    if (freeExt(P, x, z, 0.55)) { flowerStrip(A, x, Y, z, 4.2, 0.85, 0, nf++, flowersOut); P.reserve(x, z, 0.9); }
   }
   for (const x of [235, 258, 270]) {
     const z = TCZ + HB + 1.75;
-    if (freeExt(P, x, z, 0.85)) { flowerStrip(A, x, Y, z, 4.4, 1.0, 0, nf++); P.reserve(x, z, 1.0); }
+    if (freeExt(P, x, z, 0.85)) { flowerStrip(A, x, Y, z, 4.4, 1.0, 0, nf++, flowersOut); P.reserve(x, z, 1.0); }
   }
   for (const z of [TCZ - 3.5, TCZ + 3.5]) {
     const xe = TCX + HA + 1.9;
-    if (freeExt(P, xe, z, 0.85)) { flowerStrip(A, xe, Y, z, 4.2, 1.1, Math.PI / 2, nf++); P.reserve(xe, z, 1.1); }
+    if (freeExt(P, xe, z, 0.85)) { flowerStrip(A, xe, Y, z, 4.2, 1.1, Math.PI / 2, nf++, flowersOut); P.reserve(xe, z, 1.1); }
     const xw = TCX - HA - 1.9;
-    if (freeExt(P, xw, z, 0.85)) { flowerStrip(A, xw, Y, z, 3.8, 1.0, Math.PI / 2, nf++); P.reserve(xw, z, 1.0); }
+    if (freeExt(P, xw, z, 0.85)) { flowerStrip(A, xw, Y, z, 3.8, 1.0, Math.PI / 2, nf++, flowersOut); P.reserve(xw, z, 1.0); }
   }
 
   // 2) Bồn hoa tròn bên trong sân giữa + các góc ngoài + dải hoa trước đường phố
@@ -425,21 +462,21 @@ export function enhanceD(ctx, A, P, R, Y, H, track, nfStart = 0) {
     [287.5, 3.5], [287.5, 26.5], [283.5, 32.5], [226.5, 32.5],
   ];
   for (const [bx, bz] of cornerSpots) {
-    if (freeExt(P, bx, bz, 1.45)) { flowerBedPlus(A, bx, Y, bz, 1.45, nf++); P.reserve(bx, bz, 1.6); }
+    if (freeExt(P, bx, bz, 1.45)) { flowerBedPlus(A, bx, Y, bz, 1.45, nf++, flowersOut); P.reserve(bx, bz, 1.6); }
   }
 
   // 3) Cụm hoa dại + đá cuội dọc lối đi & khúc cua đường đua
   for (let i = 0; i < 24; i++) {
     const [fx, fz] = off(2.0 + (i % 3) * 0.85, (i + 0.35) / 24);
     if (fx > 160 && fx < 287 && fz > -31 && fz < 31 && !(fz > -7.8 && fz < -2.3) && Math.hypot(fx - 223, fz) > 4.0 && freeExt(P, fx, fz, 0.6)) {
-      wildFlowers(A, fx, Y, fz, 0.9 + (i % 2) * 0.35, nf++);
+      wildFlowers(A, fx, Y, fz, 0.9 + (i % 2) * 0.35, nf++, flowersOut);
       extraTufts.push([fx + (R() - 0.5) * 1.2, Y, fz + (R() - 0.5) * 1.2, 0.9 + R() * 0.45, R() * 6.28]);
     }
   }
   for (let i = 0; i < 12; i++) {
     const x = TCX - 20 + R() * 40, z = TCZ - 7 + R() * 14;
     if (sdTrack(x, z) < -6.3 && P.free(x, z, 0.8)) {
-      wildFlowers(A, x, Y, z, 1.0, nf++);
+      wildFlowers(A, x, Y, z, 1.0, nf++, flowersOut);
       extraTufts.push([x, Y, z, 1.0 + R() * 0.4, R() * 6.28]);
     }
   }
@@ -484,5 +521,8 @@ export function enhanceD(ctx, A, P, R, Y, H, track, nfStart = 0) {
 
   // 7) Cây + bụi InstancedMesh quanh viền & góc khu D
   const T = placeTreesD(P, R, H, track, extraTufts);
-  return { tufts: extraTufts, trees: treeLayerPlus(T, 'D', ctx) };
+  const trees = treeLayerPlus(T, 'D', ctx);
+  const fl = flowerInstMesh(flowersOut, 'D');
+  if (fl) trees.push(fl);
+  return { tufts: extraTufts, trees };
 }
