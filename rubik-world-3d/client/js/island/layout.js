@@ -119,7 +119,7 @@ export function houseAt(x, z, m = 0) { for (const L of HOUSE_LOTS) { const [u, v
 export const LAGOON = { x: 0, z: A[3], r: LAGOON_R };
 export const lagoonDist = (x, z) => z < LAGOON.z ? 1e9 : Math.hypot(x - LAGOON.x, z - LAGOON.z) - LAGOON.r;
 // đất bằng ở cao độ TOWN_Y ngoài các khu (đường, lô đất) — terrain.js làm phẳng, school-town.js cho đứng đúng cao độ
-export const onFlat = (x, z, m = 0) => roadDist(x, z) < ROAD_W / 2 + m || !!lotAt(x, z, m) || !!meadowAt(x, z, m) || pathDist(x, z) < PATH_W / 2 + m || campusDist(x, z) <= m;
+export const onFlat = (x, z, m = 0) => roadDist(x, z) < ROAD_W / 2 + m || !!lotAt(x, z, m) || !!meadowAt(x, z, m) || pathDist(x, z) < PATH_W / 2 + m || campusDist(x, z) <= m || shops5At(x, z, m);
 // khoảng cách tới vùng làm phẳng (0 = ở trong): đĩa thị trấn quanh trường + dải đường hướng tâm + vùng bắc mới (z ≤ A[1], r ≤ 84)
 export const TOWN_DISC = LOT_R0 + LOT_L + 8;
 export function flatDist(x, z) {
@@ -151,11 +151,12 @@ for (const M of MEADOWS) {
 }
 export const PATH_W = 1.6;
 export const pathDist = (x, z) => { let d = 1e9; for (const M of MEADOWS) d = Math.min(d, segDist(x, z, M.path.ax, M.path.az, M.path.bx, M.path.bz)); return d; };
-// VÙNG CẤM TRỒNG CÂY/ĐÁ/HOA ngẫu nhiên: trong khu, lô đất, đường (+ lề), hồ, sân đền, vườn tròn
+// VÙNG CẤM TRỒNG CÂY/ĐÁ/HOA ngẫu nhiên: trong khu, lô đất, đường (+ lề), hồ, sân đền, vườn tròn, phố 5 tiệm
 export function blocked(x, z, m = 0) {
   if (meadowAt(x, z, m) || pathDist(x, z) < PATH_W / 2 + m + 0.5) return true;
   if (landDist(x, z) <= m) return true;
   if (lotAt(x, z, m)) return true;
+  if (shops5At(x, z, m)) return true;
   if (roadDist(x, z) < ROAD_W / 2 + m + 1) return true;
   if (lagoonDist(x, z) < m + 2) return true;
   if (Math.hypot(x - TEMPLE_C[0], z - TEMPLE_C[1]) < 16 + m) return true;
@@ -188,6 +189,17 @@ export const nearOpening = (x, z, m = 0) => Math.hypot(x - PLAZA_C[0], z - PLAZA
 // ===== HỌC VIỆN PHA LÊ: đảo riêng ngoài khơi hướng tây bắc (sau Rừng & Đền Tri Thức) =====
 // Khoảng nước giữa 2 bờ 610 m (Fibonacci) → tâm đảo cách tâm thế giới ISLAND_R + 610 + 233 ≈ 1 148 m. Chi tiết: academy/plan.js
 export const ACADEMY = (() => { const ang = zoneAngle(7), r = ISLAND_R + 610 + 233; return { ang, r, c: polar(r, ang), name: 'Học viện Pha Lê' }; })();
+
+// ===== PHỐ 5 TIỆM MỚI (PA1-A: khe Tây Nam giữa Lô 10 và Lô 11, góc 157,5°, r = 99,5..133,5 m + vỉa hè 2,6 m nối R = 92) =====
+export const SHOPS5 = (() => {
+  const ang = 7 * PI / 8, ux = Math.cos(ang), uz = Math.sin(ang), vx = -uz, vz = ux, ry = -7 * PI / 8;
+  return { ang, ux, uz, vx, vz, ry, t0: 99.5, t1: 133.5, sw0: 92, w: 6.8, d: 8.5, h: 6.8, swW: 2.6, swV0: 4.25, swV1: 6.85 };
+})();
+export function shops5At(x, z, m = 0) {
+  const S5 = SHOPS5, t = x * S5.ux + z * S5.uz, v = x * S5.vx + z * S5.vz;
+  if (t >= S5.t0 - m && t <= S5.t1 + m && v >= -S5.d / 2 - m && v <= S5.d / 2 + m) return true;
+  return t >= S5.sw0 - m && t <= S5.t1 + m && v >= S5.swV0 - m && v <= S5.swV1 + m;
+}
 
 // ===== HẢI ĐĂNG MŨI SÓNG: đảo đá nhỏ ngoài khơi hướng tây nam =====
 // Hướng = hướng bắc quay ngược một GÓC VÀNG (2π/φ² ≈ 137,5°) → tránh Học viện (tây bắc), Làng nổi (đông nam);
