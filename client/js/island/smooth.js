@@ -34,13 +34,17 @@ export function createSmooth(ctx) {
     if (!alive.length) return Promise.resolve();
     const it = f => alive.forEach(f), proxy = { traverse: it, traverseVisible: it };
     if (post) R.setRenderTarget(post.composer.readBuffer);   // đúng biến thể (vẽ vào render target hậu kỳ)
-    let p;
-    try {
-      if (typeof R.compileAsync === 'function' && !ctx.mgActive) p = R.compileAsync(proxy, ctx.camera, ctx.scene);
-      else { R.compile(proxy, ctx.camera, ctx.scene); p = Promise.resolve(); }
-    } catch (e) { p = Promise.resolve(); }
+    let mats = null;
+    try { mats = R.compile(proxy, ctx.camera, ctx.scene); } catch (e) { mats = null; }
     R.setRenderTarget(rt);
-    return Promise.resolve(p).catch(() => {});
+    if (!mats || !mats.size) return Promise.resolve();
+    return new Promise(res => {
+      const chk = () => {
+        for (const m of mats) { const pg = P.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); }
+        if (mats.size) setTimeout(chk, 10); else res();
+      };
+      chk();
+    });
   };
   ctx.prewarm = (root = ctx.scene, full = false) => {
     const R = ctx.renderer, P = R.properties, objs = [], texs = [];
@@ -50,15 +54,15 @@ export function createSmooth(ctx) {
         let ks = texKeys.get(m); if (!ks) { ks = []; for (const k in m) { const v = m[k]; if (v && v.isTexture) ks.push(k); } texKeys.set(m, ks); }
         for (const k of ks) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture && v.version > 0 && seenTex.get(v) !== v.version && P.get(v).__version !== v.version) { seenTex.set(v, v.version); texs.push(v); } } }
       if (need) objs.push(o); });
-    const tasks = [];
-    // tối đa 2 lưới mỗi lượt compileAsync + tối đa 1 texture/lượt → không đóng băng khung hình (0 khung > 100 ms)
-    for (let i = 0; i < objs.length; i += 2) {
-      const part = objs.slice(i, i + 2);
-      tasks.push(() => enqueueHeavy(() => compilePart(part, full)));
+    const waits = [];
+    // chia thành lô ≤ 3 lưới mỗi bước trên q (chạy theo ngân sách 5–8 ms/khung, liên kết song song bất đồng bộ → không khựng & không chờ nối đuôi sau hàng chờ GLB)
+    for (let i = 0; i < objs.length; i += 3) {
+      const part = objs.slice(i, i + 3);
+      waits.push(new Promise(r => q.push(() => compilePart(part, full).then(r, r))));
     }
-    for (const t of texs) tasks.push(() => enqueueHeavy(() => ctx.upload(t)));
-    if (!tasks.length) return Promise.resolve();
-    return tasks.reduce((prev, run) => prev.then(() => new Promise(r => q.push(() => run().then(r, r)))), Promise.resolve());
+    for (const t of texs) q.push(() => ctx.upload(t));
+    if (!waits.length) return Promise.resolve();
+    return Promise.all(waits);
   };
   let heavyBusy = false;
   return {

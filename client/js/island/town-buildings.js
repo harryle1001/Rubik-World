@@ -258,12 +258,12 @@ export function buildTownArchitecture(ctx, RS, env) {
   // ================= XUẤT RA SCENE =================
   const mat = toon('#ffffff', { vertexColors: true }), out = [...extraMeshes];
   const gB = new THREE.Group(); gB.name = 'zone-B'; scene.add(gB);
-  const BK = new Set(['dalat', 'lakes', 'hills', 'farm']);
+  const BK = new Set(['dalat', 'lakes', 'hills', 'farm']), NO_SH = new Set(['ground', 'parks', 'npark', 'lakes', 'hills', 'farm']);
   const B_ZONES = { homes: 'town-homes', parks: 'town-parks', npark: 'town-npark', eastC: 'zone-C', eastD: 'zone-D', E: 'zone-E', F: 'zone-F', G: 'zone-G', H: 'zone-H' };
   for (const k of Object.keys(B)) {
-    const m = B[k].mesh(ARCH_K.has(k) ? archMat({ ground: Y, stone: !'EGH'.includes(k) || k.length > 1 }) : mat, k !== 'ground');
+    const m = B[k].mesh(ARCH_K.has(k) ? archMat({ ground: Y, stone: !'EGH'.includes(k) || k.length > 1 }) : mat, !NO_SH.has(k));
     if (!m) continue;
-    if (k !== 'ground') addOutline(m); shadowCells(m); (BK.has(k) ? gB : scene).add(m); out.push(m);
+    if (!NO_SH.has(k) && !/^(homes)$/.test(k)) addOutline(m); shadowCells(m); (BK.has(k) ? gB : scene).add(m); out.push(m);
     if (B_ZONES[k]) applyBaked(B_ZONES[k], m);
   }
   applyBaked('zone-B', gB);
@@ -320,9 +320,9 @@ export function buildTownArchitecture(ctx, RS, env) {
     life.update(t, p); north.update(p, t);
     SZ.update(p, dt);
     boats.update(t); zen.update(p, t, dt);
-    if ((upT -= dt) > 0) return; upT = 0.3; DG.update(p, 60);
-    const fogFar = Math.min((scene.fog && scene.fog.far) || 300, 296);
-    for (const q of far) if (!q.m.isInstancedMesh) { const ed = q.c.distanceTo(p) - q.r; q.m.visible = ed < (q.det ? 144 : fogFar + 10); }
+    if ((upT -= dt) > 0) return; upT = 0.3; DG.update(p, 42);
+    const fogFar = Math.min((scene.fog && scene.fog.far) || 300, 199);
+    for (const q of far) if (!q.m.isInstancedMesh) { const ed = q.c.distanceTo(p) - q.r; q.m.visible = ed < (q.det ? 120 : fogFar); }
   }
   if (env.debug !== false) console.info('[town-buildings] tam giác mỗi công trình:', budget, '— draw call kiến trúc:', out.length);
   if (!/[?&]nodetail/.test(location.search)) try { buildWorldDetail(ctx, { isBuilt, rnd }); } catch (e) { console.warn('[world-detail]', e); }   // đồ vật đời sống, tiểu cảnh vườn, viền cỏ–cát (world-detail.js)

@@ -310,9 +310,14 @@ function warm() {
   const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer);
   let pw;
   try {
-    pw = typeof renderer.compileAsync === 'function'
-      ? renderer.compileAsync(scene, camera, scene).catch(() => {})
-      : (() => { const mats = renderer.compile(scene, camera); return new Promise(res => { const chk = () => { for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); } if (mats.size) setTimeout(chk, 10); else res(); }; chk(); }); })();
+    const mats = renderer.compile(scene, camera);
+    pw = new Promise(res => {
+      const chk = () => {
+        for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); }
+        if (mats.size) setTimeout(chk, 10); else res();
+      };
+      chk();
+    });
   } catch (e) { pw = Promise.resolve(); }
   renderer.setRenderTarget(rt);
   // biên dịch với render target hậu kỳ (đúng biến thể shader); tải sẵn texture lên GPU (biển chữ canvas, model): lần đầu vật vào khung hình không phải chờ tải ảnh

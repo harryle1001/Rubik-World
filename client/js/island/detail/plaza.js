@@ -150,7 +150,7 @@ export function buildDetail(ctx, root) {
   const outOk = (x, z) => Math.hypot(x - cx, z - cz) > RO + 4.8 && !onFore(x, z) && !(x > cx - 24 && x < cx + 10 && z > cz - 24 && z < cz + 14);
   grassPatches(A, P, R, lawnReg, 26, hg, 2.0, 4.4, ['grass', 'meadow', 'grassD'], (x, z) => Math.hypot(x - cx, z - cz) > RO + 4.8 && !onFore(x, z));
   // 24 cây xanh nhiều khối + điểm nhấn vàng dịu rải hợp lý, 100 % InstancedMesh (không kẹo mút, không chắn quầy trái)
-  const instList = scatterTrees(P, R, lawnReg, 48, 2.1, [0, 0, 0, 1, 1, 3], hg, outOk)
+  const instList = scatterTrees(P, R, lawnReg, 48, 2.1, [0], hg, outOk)
     .concat(scatterTrees(P, R, lawnReg, 28, 0.9, [4], hg, outOk));
   placed.tree = instList.filter(t => t[5] !== 4).length;
   // cỏ chân vật ngoài sân

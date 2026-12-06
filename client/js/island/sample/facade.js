@@ -34,7 +34,7 @@ export const scyl = (b, rt, rb, h, x, y0, z, col, seg = 10) => pushSmooth(b, new
 // hộp vát cạnh (chamfer c): 26 mặt, bắt sáng ở mép → khối mềm, không sắc cạnh
 const chamCache = new Map();
 export function chamferGeo(w, h, d, c = 0.04) {
-  if (c < 0.045) return new THREE.BoxGeometry(w, h, d);
+  if (c < 0.06) return new THREE.BoxGeometry(w, h, d);
   const k = [w, h, d, c].map(v => v.toFixed(3)).join(); let g = chamCache.get(k);
   if (!g) {
     c = Math.min(c, w / 3, h / 3, d / 3); const X = w / 2, Y = h / 2, Z = d / 2, pts = [];
@@ -78,11 +78,11 @@ export function archWindow(b, g, d, u, y0, z, w, h, flowers = 0) {
   for (const s of [-1, 1]) {                                                          // cửa chớp mở 2 bên
     const x = u + s * (r + 0.11 + sw / 2);
     g.plane(sw, sh, x, y0 + sh / 2, z + 0.04, FC.shutter);
-    for (let i = 1; i < 6; i++) d.plane(sw * 0.8, 0.035, x, y0 + i * sh / 6, z + 0.062, FC.louver);
+    for (let i = 1; i < 6; i += 2) d.plane(sw * 0.8, 0.035, x, y0 + i * sh / 6, z + 0.062, FC.louver);
   }
   if (flowers) {                                                                      // bồn hoa dưới bậu
     d.box(w + 0.3, 0.22, 0.26, u, y0 - 0.42, z + 0.14, FC.box);
-    for (let k = -2; k <= 2; k++) d.ball(0.12, u + k * w / 4.4, y0 - 0.16, z + 0.16, FC.flowers[(k + 2 + flowers) % 5]);
+    for (let k = -1; k <= 1; k += 2) d.ball(0.14, u + k * w / 3.4, y0 - 0.16, z + 0.16, FC.flowers[(k + 2 + flowers) % 5]);
     for (const s of [-1, 1]) d.ball(0.14, u + s * (w / 2 + 0.05), y0 - 0.38, z + 0.25, FC.vine2, 0.8, 1.6, 0.8);
   }
 }

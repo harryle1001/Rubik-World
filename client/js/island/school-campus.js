@@ -594,12 +594,12 @@ export function createSchoolCampus(ctx) {
     group.add(mesh); return mesh;
   };
   addMesh(bEx, 'school-campus-exedra', true);
-  addMesh(bArch, 'school-campus-arch', true);
-  addMesh(bTho, 'school-campus-tholos', true);
+  addMesh(bArch, 'school-campus-arch', false);
+  addMesh(bTho, 'school-campus-tholos', false);
   addMesh(bCrt, 'school-campus-court', false);
   const gm = addMesh(bGlass, 'school-campus-glass', false, glassMatV()); if (gm) gm.userData.noCollide = true;
 
-  addInst(group, makeColumnGeo(H1, 0.34, false), colsIonic, 'school-campus-cols-ionic', true, 2.8);
+  addInst(group, makeColumnGeo(H1, 0.34, false), colsIonic, 'school-campus-cols-ionic', false, 2.8);
   addInst(group, makeBalusterGeo(), balusters, 'school-campus-balusters', false, 0.45);
   addInst(group, makeUrnGeo(), urns, 'school-campus-urns', false, 0.7);
   addInst(group, makeLampGeo(), lamps, 'school-campus-lamps', false, 2.2);
@@ -610,7 +610,7 @@ export function createSchoolCampus(ctx) {
     const target = IN_SET.has(name) ? interiorGroup : outdoorGroup;
     scatterModel(target, 'kit/' + name, list, 0).then(ms => ms.forEach(m => {
       m.name = 'school-campus-kit-' + name;
-      if (/flower|bush/.test(name)) m.castShadow = false;
+      m.castShadow = false;
     }));
   }
 
@@ -646,8 +646,8 @@ export function createSchoolCampus(ctx) {
     if (p) {
       const dist = Math.hypot(p.x, p.z + 65);
       interiorGroup.visible = dist < 55;
-      outdoorGroup.visible = dist < 144;
-      group.visible = dist < 296;
+      outdoorGroup.visible = dist < 89;
+      group.visible = dist < 233;
     }
     if (fPos && outdoorGroup.visible && t - lastT > 0.04) {   // cờ chỉ lắc khi khu đang hiện
       lastT = t;

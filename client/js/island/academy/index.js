@@ -189,11 +189,11 @@ export function createAcademy(ctx) {
     for (const x of extras) { if (x.buildSteps) yield* x.buildSteps(); else x.build(); yield; }
     guide.build(); yield; ext.build(); yield; broom.build(); yield; life.build(); yield;
     for (const x of v3) { if (x.buildSteps) yield* x.buildSteps(); else x.build(); yield; }
-    if (!planted) { plantIsland(ctx); planted = true; }
-    applyBaked('academy', I.group);
+    if (!planted) { plantIsland(ctx); planted = true; yield; }
+    applyBaked('academy', I.group); yield;
     const added = scene.children.slice(n0), prevVis = added.map(g => g.visible);
     for (const g of added) g.visible = false;
-    const pws = ctx.prewarm ? Promise.all([ctx.prewarm(I.group), ...added.map(g => ctx.prewarm(g))]) : Promise.resolve();
+    const pws = ctx.prewarm ? ctx.prewarm(I.group) : Promise.resolve();
     isle = I;
     return pws.then(() => { added.forEach((g, i) => { if (g.parent) g.visible = prevVis[i]; }); I.group.visible = true; });
   }

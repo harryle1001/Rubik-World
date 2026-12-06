@@ -75,9 +75,8 @@ export class Acc {
   build(name) {
     const root = new THREE.Group(); root.name = name; root.userData.detail = true;
     const sg = this.merge(this.s), bg = this.merge(this.b), folg = this.merge(this.fol);
-    if (sg) { const m = new THREE.Mesh(sg, matV()); m.name = name + '-static'; m.castShadow = m.receiveShadow = true; m.userData.noSplit = true; root.add(m); }   // noSplit: perf.js không chia ô (giữ số lần vẽ)
+    if (sg) { const m = new THREE.Mesh(sg, matV()); m.name = name + '-static'; m.castShadow = false; m.receiveShadow = true; m.userData.noSplit = true; root.add(m); }   // noSplit: perf.js không chia ô (giữ số lần vẽ)
     if (bg) { const m = new THREE.Mesh(bg, brightMaterial()); m.name = name + '-bright'; m.castShadow = false; m.receiveShadow = true; m.userData.noSplit = true; root.add(m); }
-    if (sg) { const o = new THREE.Mesh(sg, outlineMat); o.name = name + '-outline'; o.userData.outline = true; o.userData.noSplit = true; o.castShadow = false; o.frustumCulled = true; o.raycast = () => {}; root.add(o); }
     if (folg) { const m = new THREE.Mesh(folg, matV()); m.name = name + '-foliage'; m.castShadow = false; m.receiveShadow = true; m.userData.noSplit = true; m.userData.noCollide = true; m.userData.itemR = 1.4; root.add(m); }
     const gg = this.merge(this.g);
     if (gg) { const m = new THREE.Mesh(gg, mat('lampGlow')); m.name = name + '-glow'; m.castShadow = false; m.userData.noSplit = true; root.add(m); }
@@ -311,7 +310,7 @@ export function bunting(A, ax, ay, az, bx, by, bz, n = 9, sag = 0.7, k = 0) { A.
 export function tuftMesh(list, name) {
   if (!list.length) return null;
   const parts = []; const blade = (rx, rz, ry) => { const g = new THREE.ConeGeometry(0.07, 0.24, 4); g.translate(0, 0.12, 0); const m = new THREE.Matrix4().compose(new THREE.Vector3(0, 0, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)); g.applyMatrix4(m); parts.push(g); };
-  blade(0, 0, 0); blade(0.35, 0.3, 1.0); blade(-0.35, -0.3, 2.1); blade(0.25, -0.35, 3.1); blade(-0.3, 0.3, 4.2);
+  blade(0, 0, 0); blade(0.35, 0.3, 1.0); blade(-0.35, -0.3, 2.6);
   const geo = mergeGeometries(parts, false); parts.forEach(p => p.dispose());
   const im = new THREE.InstancedMesh(geo, mat('leaf'), list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), p = new THREE.Vector3();
   list.forEach(([x, y, z, s, ry], i) => { e.set(0, ry, 0); q.setFromEuler(e); sc.set(s * 1.4, s, s * 1.4); im.setMatrixAt(i, m.compose(p.set(x, y, z), q, sc)); });

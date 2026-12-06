@@ -89,7 +89,7 @@ export function setOutline(hero, on) { if (hero.outlineOn === on) return; hero.o
 
 // LOD nhân vật/thú theo khoảng cách tới người chơi (Fibonacci; điện thoại gần hơn):
 //   viền < outline m · đổ bóng < shadow m · animation mỗi khung < a1 m, 1/2 khung < a2 m, xa hơn 1/4 khung (dồn dt, không chậm đi)
-export const LOD = CFG.isMobile ? { outline: 13, shadow: 21, a1: 13, a2: 21 } : { outline: 18, shadow: 34, a1: 21, a2: 34 };
+export const LOD = CFG.isMobile ? { outline: 13, shadow: 8, a1: 13, a2: 21 } : { outline: 18, shadow: 13, a1: 21, a2: 34 };
 export function actorLod(a, root, dist) {   // a: hero (loadHero) hoặc thú — cần a.outlines
   setOutline(a, dist < LOD.outline);
   const sh = dist < LOD.shadow; if (a.shadowOn === sh) return;

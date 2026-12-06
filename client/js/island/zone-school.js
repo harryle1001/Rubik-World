@@ -371,12 +371,12 @@ export function buildSchoolZone(a) {
   const mat = toon(C.W, { vertexColors: true });
   fakeAO(SB, Y); fakeAO(GB, Y);
   const sg = new THREE.Group(); sg.name = 'zone-school'; scene.add(sg);
-  for (const [bt, shadow, ol] of [[SB, true, true], [GB, true, true], [GR, false, false]]) { const m = bt.mesh(archMat({ ground: Y }), shadow); if (!m) continue; if (ol) outline(m); shadowCells(m); sg.add(m); meshes.push(m); }
+  for (const [bt, shadow] of [[SB, true], [GB, true], [GR, false]]) { const m = bt.mesh(archMat({ ground: Y }), shadow); if (!m) continue; shadowCells(m); sg.add(m); meshes.push(m); }
   applyBaked('zone-school', sg);
   for (const r of roofs) {
     fakeAO(r.b, Y + H - 2);
     r.mat = archMat({ ground: Y, transparent: true, side: THREE.DoubleSide, unique: true });
-    r.m = r.b.mesh(r.mat, true); r.m.name = 'school-' + r.b.name; scene.add(r.m); meshes.push(r.m); r.op = 1;
+    r.m = r.b.mesh(r.mat, false); r.m.name = 'school-' + r.b.name; scene.add(r.m); meshes.push(r.m); r.op = 1;
   }
   // cây phượng: thân + tán lá xanh + chùm hoa đỏ (InstancedMesh)
   if (phuong.length) {
@@ -390,12 +390,11 @@ export function buildSchoolZone(a) {
     const mk = (geo, material, colOf) => {
       const im = new THREE.InstancedMesh(geo, material, phuong.length);
       phuong.forEach(([x, z, s], i) => { _o.position.set(x, Y + 0.4, z); _o.rotation.set(0, (x * 7 + z) % 6.28, 0); _o.scale.setScalar(s); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); if (colOf) im.setColorAt(i, new THREE.Color(colOf(i))); });
-      im.name = 'school-phuong'; im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); meshes.push(im); return im;
+      im.name = 'school-phuong'; im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); meshes.push(im); return im;
     };
     mk(trunk, toon(C.woodD));
     mk(green, toon(C.W), i => [C.leaf, C.leafD, PH('grassD')][i % 3]);
-    const rim = mk(red, toon(C.W), i => REDS[i % 3]);
-    const ol = new THREE.InstancedMesh(red, softOutline, phuong.length); ol.instanceMatrix = rim.instanceMatrix; ol.computeBoundingSphere(); ol.userData.outline = true; ol.raycast = () => {}; scene.add(ol); meshes.push(ol);
+    mk(red, toon(C.W), i => REDS[i % 3]);
   }
   for (const [name, list] of Object.entries(kits)) placeKit(scene, name, list, { shadow: false }).then(l => l.forEach(m => { m.name = 'school-kit-' + name; }));
 

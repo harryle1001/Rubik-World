@@ -16,8 +16,8 @@ import { enqueueHeavy } from '../smooth.js';
 
 const HOUSE_IDS = ['long', 'phung', 'lan', 'quy'];
 export function createVrmNpc(ctx) {
-  // mỗi VRM ≈ 10–14 lưới có xương → khống chế MAX + co theo draw call thật (≤ 138) + giãn nạp ≥ 1,618 s/lần (điện thoại ≥ 3 s) qua enqueueHeavy
-  const M = CFG.isMobile, MAX = +(new URLSearchParams(location.search).get('vrmMax') || (M ? 2 : 5)), NEAR = 5, FAR = M ? 13 : 16, HY = 2, POOL = M ? MAX * 2 + 1 : MAX * 2, GAP = M ? 3 : 1.618;
+  // mỗi VRM ≈ 10–14 lưới có xương → khống chế MAX + co theo draw call thật (≤ 135) + giãn nạp qua enqueueHeavy
+  const M = CFG.isMobile, MAX = +(new URLSearchParams(location.search).get('vrmMax') || (M ? 1 : 2)), NEAR = 5, FAR = M ? 9 : 13, HY = 2, POOL = M ? MAX * 2 + 2 : MAX * 2, GAP = M ? 3 : 1.618;
   let lastLoad = -1e9;
   const st = { on: !weakDevice(), attached: 0, loads: 0, loadMs: 0, n: 0 };
   const reg = []; let seq = 0, loading = false, t = 0;
@@ -52,6 +52,7 @@ export function createVrmNpc(ctx) {
   function attach(e, v) {
     const m = e.hero.model; e.hidden = []; m.traverse(o => { if (o.isMesh && o.visible) { e.hidden.push(o); o.visible = false; } });
     v.model.scale.setScalar(1 / (m.scale.x || 1)); v.model.position.set(0, 0, 0); v.model.rotation.set(0, 0, 0); m.add(v.model);
+    v.model.traverse(o => { if (o.isMesh) o.castShadow = false; });   // NPC VRM không tốn pass bóng riêng (chỉ người chơi đổ bóng)
     e.saved = e.hero.outlines; e.hero.outlines = v.outlines; for (const o of v.outlines) o.visible = e.hero.outlineOn !== false; v._ol = undefined;
     v.model.updateMatrixWorld(true); if (v.vrm.springBoneManager) v.vrm.springBoneManager.reset();
     const ca = e.hero.anim.current; if (ca) v.anim.play(ca.getClip().name, 0);
@@ -81,7 +82,7 @@ export function createVrmNpc(ctx) {
   function budget(dt) {
     if (!ctx.post || (capT += dt) < 1) return; capT = 0;
     const I = ctx.renderer.info, ar = I.autoReset, post = ctx.post, r = post.render;
-    post.render = function () { post.render = r; I.autoReset = false; I.reset(); r.call(this); const c = I.render.calls; I.autoReset = ar; if (c > 142 && cap > 0) cap--; else if (c < 115 && cap < MAX) cap++; };
+    post.render = function () { post.render = r; I.autoReset = false; I.reset(); r.call(this); const c = I.render.calls; I.autoReset = ar; if (c > 135 && cap > 0) cap--; else if (c < 110 && cap < MAX) cap++; };
   }
   function update(dt) {
     budget(dt);

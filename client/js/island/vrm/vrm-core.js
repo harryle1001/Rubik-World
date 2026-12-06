@@ -86,12 +86,13 @@ export async function loadVrm(id, set = 'mobile') {
     m.map = gt; if (m.shadeMultiplyTexture === src) m.shadeMultiplyTexture = gt;
     m.userData.base = m.color.clone(); m.userData.shade = m.shadeColorFactor ? m.shadeColorFactor.clone() : null;
   }
-  let tris = 0, prims = 0;
+  let tris = 0, prims = 0, shPicked = false;
   vrm.scene.traverse(o => {
     if (!o.isMesh) return; o.frustumCulled = false;
     const k = kindOf([].concat(o.material)[0].name);
     if (k === 'extra') o.visible = false;
-    o.castShadow = k === 'hair' || k === 'skin' && !Object.keys(o.geometry.morphAttributes).length || k === 'tops';   // bóng: chỉ thân + tóc (mặt, mắt không cần)
+    const isMainBody = k === 'tops' || (k === 'skin' && !Object.keys(o.geometry.morphAttributes).length);
+    o.castShadow = isMainBody && !shPicked; if (o.castShadow) shPicked = true;   // 1 draw call đổ bóng duy nhất mỗi nhân vật (trước: 5 lưới/người)
     o.userData.vrmKind = k; prims++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
   });
   return { vrm, ms: Math.round(performance.now() - t0), tris: Math.round(tris), prims, merged };

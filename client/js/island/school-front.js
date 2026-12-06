@@ -141,7 +141,7 @@ export function buildSchoolFront({ ctx, scene, meshes, Y }) {
   // ================= XUẤT: 4 draw call =================
   const _w = new THREE.Vector3();
   for (const g of B.geos) { const p = g.attributes.position, c = g.attributes.color; for (let i = 0; i < p.count; i++) { _w.fromBufferAttribute(p, i); const k = 0.8 + 0.2 * Math.min(1, Math.max(0, (_w.y - Y) / 2.4)); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); } }   // AO giả chân tường
-  const body = B.mesh(archMat({ ground: Y, wash: true }), true); body.name = 'school-front'; addOutline(body);
+  const body = B.mesh(archMat({ ground: Y, wash: true }), true); body.name = 'school-front';
   const det = G.mesh(archMat({ ground: Y, wash: true }), false); det.name = 'school-front-detail';
   const gm = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); GLOW_MATS.push(gm);
   const glow = Lg.mesh(gm, false); glow.name = 'school-front-glow';

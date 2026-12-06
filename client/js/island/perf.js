@@ -22,8 +22,8 @@ import { shrinkCanvas } from './gltf-tex.js';
 import { updateGlass } from './standard.js';
 
 const HIGH = 21, FOG_HIGH = 1 / Math.sqrt(PHI);   // độ cao coi là "trên cao" (m) · hệ số sương khi bay cao (điện thoại)
-const FAR_K = 89, FAR_MIN = 34, OUTLINE_D = CFG.isMobile ? 13 : 21, SMALL_R = 1.6;   // ngưỡng Fibonacci
-const NOSHADOW_R = CFG.isMobile ? 1.0 : PHI;                  // vật nhỏ hơn (~1,6 m): không đổ bóng
+const FAR_K = 89, FAR_MIN = 34, OUTLINE_D = CFG.isMobile ? 13 : 18, SMALL_R = 1.6;   // ngưỡng Fibonacci
+const NOSHADOW_R = CFG.isMobile ? 1.4 : 2.1;                  // vật nhỏ hơn (Fibonacci 2,1 m): không đổ bóng
 const _m = new THREE.Matrix4(), _sc = new THREE.Vector3();
 const _s = new THREE.Sphere(), _v = new THREE.Vector3();
 const DEPTH = new Map(), NOSPLIT = /[?&]nosplit/.test(location.search);   // ?nosplit: so sánh khi đo

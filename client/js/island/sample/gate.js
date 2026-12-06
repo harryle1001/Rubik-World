@@ -204,7 +204,6 @@ function archGate({ ctx, scene, meshes, gx, gz, Y, rubikCube }) {
   const mat = toon('#ffffff', { vertexColors: true });
   for (const g of B.geos) { const p = g.attributes.position, c = g.attributes.color; for (let i = 0; i < p.count; i++) { _w.fromBufferAttribute(p, i); const k = 0.78 + 0.22 * Math.min(1, Math.max(0, (_w.y - Y) / (HU * PHI))); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); } }   // AO giả chân tường
   const body = B.mesh(archMat({ ground: Y, wash: true }), true); body.name = 'gate-body';
-  const ol = new THREE.Mesh(body.geometry, softOutline); ol.raycast = () => {}; ol.castShadow = false; body.add(ol);
   const det = Dt.mesh(mat, false); det.name = 'gate-detail';
   const gm = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); GLOW_MATS.push(gm);
   const glow = L.mesh(gm, false); glow.name = 'gate-glow'; glow.receiveShadow = false;

@@ -24,7 +24,7 @@ function leafTex() {
 function clumpGeos(rnd) {
   const culms = [], leaves = [], col = new THREE.Color();
   for (let i = 0; i < 8; i++) {
-    const a = i * TAU / 8 + rnd() * 0.5, r0 = 0.15 + rnd() * 0.3, H = 5.5 + rnd() * 3.4, lean = 0.1 + rnd() * 0.16, segs = 8;
+    const a = i * TAU / 8 + rnd() * 0.5, r0 = 0.15 + rnd() * 0.3, H = 5.5 + rnd() * 3.4, lean = 0.1 + rnd() * 0.16, segs = 4;
     const g = new THREE.CylinderGeometry(0.045, 0.06, H, 5, segs, true).translate(0, H / 2, 0), p = g.attributes.position, c = new Float32Array(p.count * 3);
     for (let k = 0; k < p.count; k++) {
       const y = p.getY(k), t = y / H, bend = lean * H * t * t;   // thân cong vồng ra ngoài
@@ -34,9 +34,9 @@ function clumpGeos(rnd) {
     }
     g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); culms.push(g);
     const tip = [Math.cos(a) * (r0 + lean * H), H, Math.sin(a) * (r0 + lean * H)];
-    for (let k = 0; k < 3; k++) {   // chùm lá: 3 tấm bắt chéo quanh ngọn, rủ dần xuống theo thân (từ H/φ lên ngọn)
-      const y = H * (1 / PHI + (1 - 1 / PHI) * (k + 0.5) / 3), t = y / H, bend = lean * H * t * t, sz = (1.4 + 0.9 * (1 - k / 3)) * PHI;
-      const q = new THREE.PlaneGeometry(sz * 1.3, sz).rotateY(a + k * 1.05).rotateX(0.2).translate(Math.cos(a) * (r0 + bend) * 1.15, y, Math.sin(a) * (r0 + bend) * 1.15);
+    for (let k = 0; k < 2; k++) {   // chùm lá: 2 tấm bắt chéo quanh ngọn, rủ dần xuống theo thân
+      const y = H * (1 / PHI + (1 - 1 / PHI) * (k + 0.5) / 2), t = y / H, bend = lean * H * t * t, sz = (1.4 + 0.9 * (1 - k / 2)) * PHI;
+      const q = new THREE.PlaneGeometry(sz * 1.3, sz).rotateY(a + k * 1.57).rotateX(0.2).translate(Math.cos(a) * (r0 + bend) * 1.15, y, Math.sin(a) * (r0 + bend) * 1.15);
       leaves.push(q);
     }
     leaves.push(new THREE.PlaneGeometry(1.6 * PHI, 1.3 * PHI).rotateX(-1.2).rotateY(a).translate(...tip));
@@ -56,7 +56,7 @@ export function createBamboo(ctx) {
   const cMat = sway(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap }), 'bamboo-culm');
   const lMat = sway(new THREE.MeshToonMaterial({ map: leafTex(), gradientMap, alphaTest: 0.382, side: THREE.DoubleSide }), 'bamboo-leaf');
   // chỗ mọc: bìa rừng quanh Đền (vòng 55–89 m) và quanh Đồi thông (khu B, vòng 55–89 m)
-  const centers = [TEMPLE_C, [RING * Math.cos(zoneAngle(0)), RING * Math.sin(zoneAngle(0))]], spots = [], N = MOB ? 21 : 34;
+  const centers = [TEMPLE_C, [RING * Math.cos(zoneAngle(0)), RING * Math.sin(zoneAngle(0))]], spots = [], N = MOB ? 13 : 21;
   for (let i = 0; i < N * 21 && spots.length < N; i++) {
     const c = centers[i % 2], a = rnd() * TAU, r = 55 + rnd() * 34, x = c[0] + Math.cos(a) * r, z = c[1] + Math.sin(a) * r, h = terrain.heightAt(x, z);
     if (h < W0 + 1.6 || terrain.slopeAt(x, z) > 0.6 || blocked(x, z, 4) || Math.hypot(x, z) > 290 || spots.some(p => Math.hypot(p[0] - x, p[2] - z) < 8)) continue;
@@ -64,12 +64,12 @@ export function createBamboo(ctx) {
   }
   const o = new THREE.Object3D(), mk = (geo, mat, name) => { const m = new THREE.InstancedMesh(geo, mat, spots.length); m.name = name;
     spots.forEach((p, i) => { o.position.set(...p); o.rotation.set(0, (i * 2.399) % TAU, 0); o.scale.setScalar(0.85 + ((i * 0.618) % 1) * 0.3); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
-    m.castShadow = !MOB; m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); return m; };
+    m.castShadow = false; m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); return m; };
   const culms = mk(culm, cMat, 'nature-bamboo'), leaves = mk(leaf, lMat, 'nature-bamboo-leaf'); leaves.raycast = () => {};
   function update() {
     const c = camera.position, far = !spots.length || ctx.underwater && ctx.underwater.on || ctx.mgActive;
     let near = 1e9; if (!far) for (const ce of centers) near = Math.min(near, Math.hypot(c.x - ce[0], c.z - ce[1]) - 89);
-    const v = !far && near < 233; if (culms.visible !== v) culms.visible = leaves.visible = v;
+    const v = !far && near < 144; if (culms.visible !== v) culms.visible = leaves.visible = v;
   }
   return { update, n: spots.length };
 }
