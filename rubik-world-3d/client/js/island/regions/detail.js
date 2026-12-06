@@ -26,7 +26,12 @@ export function buildDetail(ctx, g, R) {
   for (const [u, v] of [[-22, 3], [-3, 15.5], [18, 6.5], [13, -17], [-21, -7], [26, -2.5], [-2, -26], [3, 27]]) {
     if (nu >= 6 || !onShore(u, v, 1.4) || !free(u, v, 2.2)) continue; const y = h(u, v); take(u, v, 2.3); const [c1, c2] = UM[nu++];
     k.umbrella(u, y - 0.03, v, 1.35, 2.4, c1, c2, 0.1);
-    for (const [dx, dz, ry] of [[-1.35, 0.9, 0.5], [1.4, 0.5, -0.3]]) if (nl < 10 && onShore(u + dx, v + dz, 1.0)) { k.lounger(u + dx, h(u + dx, v + dz) - 0.03, v + dz, ry + (u > 0 ? 0 : Math.PI), [COL.blue, COL.yellow, COL.red, COL.teal][nl % 4]); nl++; }
+    for (const [dx, dz, ry] of [[-1.35, 0.9, 0.5], [1.4, 0.5, -0.3]]) if (nl < 10 && onShore(u + dx, v + dz, 1.0)) {
+      const ly = h(u + dx, v + dz), lc = [COL.blue, COL.yellow, COL.red, COL.teal][nl % 4];
+      k.lounger(u + dx, ly - 0.03, v + dz, ry + (u > 0 ? 0 : Math.PI), lc);
+      k.in('soft', () => k.frame(u + dx * 0.6, ly + 0.02, v + dz + 1.15, ry, () => k.box(0, 0, 0, 1.0, 0.03, 1.8, [COL.teal, COL.orange, COL.blue, COL.yellow][nl % 4])));
+      nl++;
+    }
   }
   for (const [u, v] of [[10, -22], [-26, 12], [20, 14]]) { if (nl >= 10 || !onShore(u, v, 1.0)) continue; k.lounger(u, h(u, v) - 0.03, v, rnd() * TAU, [COL.blue, COL.yellow, COL.red][nl % 3]); nl++; }
 
@@ -52,11 +57,11 @@ export function buildDetail(ctx, g, R) {
       k.signpost(1.95, PY, 2.2, Math.PI, 1.2, 2.1, COL.blue, COL.yellow); k.signpost(-1.95, PY, 21.6, 0, 1.2, 2.1, COL.blue, COL.yellow);
     }); }
 
-  // 5 · rạn san hô nông màu sắc (28) trên viền nước nông hồng quanh các đảo
+  // 5 · rạn san hô nông màu sắc (28) trên viền nước nông quanh các đảo (nâng sát mặt nông để thấy rõ từ trên)
   { const CC = [COL.red, COL.orange, COL.yellow, COL.blue, COL.pink, COL.purple, COL.teal]; let n = 0, gg = 0;
-    while (n < 28 && gg++ < 900) { const [iu, iv, ir] = ISLETS[n % 5 === 4 ? 1 + (n >> 2) % 4 : 0 + (n % 3 === 0 ? 0 : (n >> 1) % 5)], a = rnd() * TAU, r = ir + 3.5 + rnd() * 9, u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, y = h(u, v);
-      if (y > 0.2 || y < REEF_Y - 1.1 || ISLETS.some(([a2, b2, r2]) => Math.hypot(u - a2, v - b2) < r2 + 2) || (Math.abs(u - pierU(seaT)[0]) < 7 && Math.abs(v - pierU(seaT)[1]) < 8)) continue;
-      const col = CC[Math.floor(rnd() * CC.length)], col2 = CC[Math.floor(rnd() * CC.length)], s = 0.8 + rnd() * 0.7, type = n % 4; n++;
+    while (n < 28 && gg++ < 900) { const [iu, iv, ir] = ISLETS[n % 5 === 4 ? 1 + (n >> 2) % 4 : (n % 3 === 0 ? 0 : (n >> 1) % 5)], a = rnd() * TAU, r = ir + 2.5 + rnd() * 7.5, u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, hy = h(u, v);
+      if (hy > 0.15 || hy < REEF_Y - 1.0 || ISLETS.some(([a2, b2, r2]) => Math.hypot(u - a2, v - b2) < r2 + 1.6) || (Math.abs(u - pierU(seaT)[0]) < 7 && Math.abs(v - pierU(seaT)[1]) < 8)) continue;
+      const y = Math.max(-0.42, hy), col = CC[Math.floor(rnd() * CC.length)], col2 = CC[Math.floor(rnd() * CC.length)], s = 1.05 + rnd() * 0.65, type = n % 4; n++;
       k.in('soft', () => {
         if (type === 0) { for (let i = 0; i < 5; i++) { const b = i / 5 * TAU; k.bar([u, y, v], [u + Math.cos(b) * 0.5 * s, y + (0.55 + rnd() * 0.4) * s, v + Math.sin(b) * 0.5 * s], 0.15 * s, i % 2 ? col : col2, 0.06 * s); } k.ball(u, y + 0.15 * s, v, 0.32 * s, col, 1, 0.7, 1, 6); }
         else if (type === 1) { k.ball(u, y + 0.2 * s, v, 0.55 * s, col, 1.2, 0.62, 1.05, 7); k.ball(u + 0.3 * s, y + 0.15 * s, v + 0.2 * s, 0.32 * s, col2, 1, 0.7, 1, 6); }
@@ -64,18 +69,19 @@ export function buildDetail(ctx, g, R) {
         else { for (let i = 0; i < 6; i++) { const b = i / 6 * TAU; k.cyl(u + Math.cos(b) * 0.32 * s, y, v + Math.sin(b) * 0.32 * s, 0.07 * s, (0.5 + (i % 3) * 0.2) * s, i % 2 ? col : col2, 5, 0.1 * s); } }
       }); k.count('san-ho'); } }
 
-  // 6 · sao biển & vỏ ốc (24) rải mép nước bãi cát
-  { let n = 0, gg = 0; while (n < 24 && gg++ < 900) { const [iu, iv, ir] = ISLETS[(n * 3) % 5], a = rnd() * TAU, r = ir * (0.78 + rnd() * 0.22), u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, y = h(u, v); if (y < 0.25 || y > 1.6 || !free(u, v, 0.5)) continue;
-      k.in('soft', () => { if (n % 3 === 0) { const col = [COL.orange, COL.red, COL.pink][n % 3 + (n >> 2) % 2]; for (let i = 0; i < 5; i++) { const b = i / 5 * TAU + a; k.cone(u, y + 0.02, v, 0.1, 0.3, col, 4, 0, Math.PI / 2, 0); void b; } k.ball(u, y + 0.05, v, 0.12, col, 1, 0.5, 1, 5); }
-        else { k.cone(u, y + 0.02, v, 0.1, 0.2, COL.cream, 5, a, 0.4, 0); k.ball(u + 0.12, y + 0.05, v, 0.07, COL.creamL, 1, 0.8, 1, 5); } }); k.count(n % 3 === 0 ? 'sao-bien' : 'vo-oc'); n++; } }
-  // sao biển năm cánh đúng nghĩa: thay phần trên bằng các tia xoay
-  { let n = 0, gg = 0; while (n < 8 && gg++ < 300) { const [iu, iv, ir] = ISLETS[n % 3 === 0 ? 0 : 2], a = rnd() * TAU, r = ir * (0.8 + rnd() * 0.15), u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, y = h(u, v); if (y < 0.25 || y > 1.4 || !free(u, v, 0.5)) continue;
-      const col = [COL.orange, COL.red, COL.pink][n % 3]; k.in('soft', () => { for (let i = 0; i < 5; i++) { const b = i / 5 * TAU + a; k.bar([u, y + 0.05, v], [u + Math.cos(b) * 0.3, y + 0.04, v + Math.sin(b) * 0.3], 0.11, col, 0.045); } k.ball(u, y + 0.06, v, 0.1, col, 1, 0.55, 1, 5); }); n++; } }
+  // 6 · sao biển năm cánh (12) & vỏ ốc (14) rải mép nước bãi cát
+  { let n = 0, gg = 0; while (n < 26 && gg++ < 900) { const [iu, iv, ir] = ISLETS[(n * 3) % 5], a = rnd() * TAU, r = ir * (0.76 + rnd() * 0.22), u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, y = h(u, v); if (y < 0.25 || y > 1.5 || !free(u, v, 0.5)) continue;
+      k.in('soft', () => {
+        if (n % 2 === 0) { const col = [COL.orange, COL.red, COL.pink][(n >> 1) % 3]; for (let i = 0; i < 5; i++) { const b = i / 5 * TAU + a; k.bar([u, y + 0.05, v], [u + Math.cos(b) * 0.34, y + 0.04, v + Math.sin(b) * 0.34], 0.12, col, 0.05); } k.ball(u, y + 0.06, v, 0.11, col, 1, 0.55, 1, 5); }
+        else { k.cone(u, y + 0.03, v, 0.13, 0.28, COL.cream, 5, a, 0.4, 0); k.ball(u + Math.sin(a) * 0.14, y + 0.07, v + Math.cos(a) * 0.14, 0.09, COL.creamL, 1, 0.85, 1, 5); }
+      }); k.count(n % 2 === 0 ? 'sao-bien' : 'vo-oc'); n++; } }
 
-  // 7 · cụm dừa & bụi dứa dại (18): 6 dừa non + 12 bụi dứa dại (rosette lá nhọn) quanh rìa đảo cát
-  { let n = 0, gg = 0; while (n < 6 && gg++ < 600) { const [iu, iv, ir] = ISLETS[n % 5], a = rnd() * TAU, r = ir * (0.45 + rnd() * 0.3), u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, y = h(u, v); if (y < 1.2 || !free(u, v, 1.4) || (ir < 20 && n > 2 && n % 5 === 0)) continue; take(u, v, 1.1); k.palm(u, y - 0.1, v, 3.2 + rnd() * 1.6, 0.2 + rnd() * 0.12, rnd() * TAU, COL.leaf, COL.leafD); n++; }
-    n = 0; gg = 0; while (n < 12 && gg++ < 700) { const [iu, iv, ir] = ISLETS[n % 5], a = rnd() * TAU, r = ir * (0.5 + rnd() * 0.42), u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, y = h(u, v); if (y < 1.0 || !free(u, v, 0.9)) continue; take(u, v, 0.8);
-      const s = 0.8 + rnd() * 0.5; k.count('dua-dai'); k.in('soft', () => { for (let i = 0; i < 9; i++) { const b = i / 9 * TAU + rnd() * 0.3; k.bar([u, y + 0.08, v], [u + Math.cos(b) * 0.85 * s, y + (0.55 + (i % 3) * 0.12) * s, v + Math.sin(b) * 0.85 * s], 0.13 * s, i % 2 ? COL.leaf : COL.leafD, 0.03); } k.cone(u, y, v, 0.16 * s, 0.9 * s, COL.leaf, 5); k.ball(u, y + 0.2 * s, v, 0.12 * s, COL.orange, 1, 1.2, 1, 5); }); n++; } }
+  // 7 · cụm dừa & bụi dứa dại (20) + mảng đất cỏ giữa đảo + 56 bụi cây InstancedMesh quanh gốc dừa & đảo phụ
+  { let n = 0, gg = 0; while (n < 8 && gg++ < 600) { const [iu, iv, ir] = ISLETS[n % 5], a = rnd() * TAU, r = ir * (0.35 + rnd() * 0.35), u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, y = h(u, v); if (y < 1.2 || !free(u, v, 1.5)) continue; take(u, v, 1.2); k.palm(u, y - 0.1, v, 4.0 + rnd() * 1.6, 0.22 + rnd() * 0.12, rnd() * TAU, COL.leaf, COL.leafD); n++; }
+    n = 0; gg = 0; while (n < 12 && gg++ < 700) { const [iu, iv, ir] = ISLETS[n % 5], a = rnd() * TAU, r = ir * (0.45 + rnd() * 0.42), u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, y = h(u, v); if (y < 1.0 || !free(u, v, 0.9)) continue; take(u, v, 0.8);
+      const s = 0.85 + rnd() * 0.5; k.count('dua-dai'); k.in('soft', () => { for (let i = 0; i < 9; i++) { const b = i / 9 * TAU + rnd() * 0.3; k.bar([u, y + 0.08, v], [u + Math.cos(b) * 0.85 * s, y + (0.55 + (i % 3) * 0.12) * s, v + Math.sin(b) * 0.85 * s], 0.13 * s, i % 2 ? COL.leaf : COL.leafD, 0.03); } k.cone(u, y, v, 0.16 * s, 0.9 * s, COL.leaf, 5); k.ball(u, y + 0.2 * s, v, 0.12 * s, COL.orange, 1, 1.2, 1, 5); }); n++; }
+    for (const [iu, iv, ir] of ISLETS) k.patch(iu, iv, ir * 0.38, ir * 0.34, COL.sand, h, 10, rnd() * TAU, 0.025);
+    n = 0; gg = 0; while (n < 56 && gg++ < 800) { const [iu, iv, ir] = ISLETS[n % 5], a = rnd() * TAU, r = ir * (0.25 + rnd() * 0.6), u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, y = h(u, v); if (y < 1.2 || !free(u, v, 0.95)) continue; k.bush(u, y - 0.04, v, 0.65 + rnd() * 0.55, rnd() * TAU, n % 3 === 0 ? COL.leafD : n % 2 ? COL.leaf : COL.grass); n++; } }
 
   // 9 · thùng đồ lặn & ván lướt (6): bình khí + hòm xanh/vàng/đỏ cạnh cầu tàu (bờ) và trước hiên chòi
   { const gear = (u, v, ry, ci) => { const y = h(u, v) - 0.02; k.frame(u, y, v, ry, () => {
