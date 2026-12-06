@@ -7,22 +7,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { launchArgs } from '../lib/launch-args.mjs';
 import { ZONES } from './zones.mjs';
-const launchArgs = () => ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'];   // vẽ bằng card NVIDIA
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const opt = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('=')[1];
 const zone = opt('zone'), Z = ZONES[zone];
 if (!Z) { console.log('Khu nướng được:', Object.keys(ZONES).join(', ')); process.exit(2); }
-const url = opt('url') || 'http://localhost:3621', R = +(opt('r') || Z.r);
+const url = (opt('url') || `http://localhost:${process.env.PORT || 3621}`).replace(/\/$/, ''), R = +(opt('r') || Z.r);
 
 const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 page.on('pageerror', e => console.log('[lỗi trang]', e.message));
-await page.goto(`${url}/?test`, { waitUntil: 'domcontentloaded' });
-await page.waitForFunction(() => window.__island && window.__island.player && window.__island.scene, null, { timeout: 180000 });
+await page.goto(`${url}/?test`, { waitUntil: 'domcontentloaded', timeout: 180000 });
+await page.waitForFunction(() => window.__island && window.__island.player && window.__island.scene && (!window.__island.school || window.__island.school.ready), null, { timeout: 180000, polling: 250 });
 await page.evaluate(`(${Z.go.toString()})()`);
-await page.waitForFunction(n => !!window.__island.scene.getObjectByName(n), Z.ready, { timeout: 120000 });
+await page.waitForFunction(n => !!window.__island.scene.getObjectByName(n), Z.ready, { timeout: 120000, polling: 250 });
 await page.waitForTimeout(3000);   // chờ model nạp lười trong khu
 const res = await page.evaluate(async ({ root, R }) => {
   const THREE = await import('three');
