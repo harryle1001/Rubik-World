@@ -171,7 +171,7 @@ export function buildDetail(ctx, root) {
   for (const u of stringUs) {
     const vL = vc(u) - hw(u) - 0.15, vR = vc(u + 0.8) + hw(u + 0.8) + 0.15;
     const [x0, z0] = toWorld(u, vL), [x1, z1] = toWorld(u + 0.8, vR);
-    const yTop = gy(u, vc(u)) + 4.35, segs = 8;
+    const yTop = gy(u, vc(u)) + 4.9, segs = 8;
     for (let k = 0; k < segs; k++) {
       const t0 = k / segs, t1 = (k + 1) / segs, tm = (t0 + t1) * 0.5;
       const ya = yTop - Math.sin(t0 * Math.PI) * 0.55, yb = yTop - Math.sin(t1 * Math.PI) * 0.55;
@@ -181,7 +181,7 @@ export function buildDetail(ctx, root) {
       st.add(new THREE.BoxGeometry(0.03, 0.03, len), PAL.iron.color, (xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2, Math.atan2(xb - xa, zb - za), -Math.asin((yb - ya) / (len || 1)), 0);
       if (k > 0) {
         const bx = x0 + (x1 - x0) * t0, bz = z0 + (z1 - z0) * t0;
-        gl.add(new THREE.SphereGeometry(0.095, 6, 5), k % 2 ? PAL.lampGlow.color : PAL.rubikO.color, bx, ya - 0.11, bz);
+        gl.add(new THREE.SphereGeometry(0.095, 8, 6), k % 2 ? PAL.lampGlow.color : PAL.rubikO.color, bx, ya - 0.11, bz);
       }
       void tm;
     }
