@@ -5,7 +5,6 @@ import * as THREE from 'three';
 import { ISLET, ISLET_BOUND, isletHeight, nearest, at, S_A, S_B } from './route.js';
 import { buildTrack, plantIslet } from './track.js';
 import { buildStations, stationGround } from './stations.js';
-import { buildDetailB } from './detail-b.js';   // lớp chi tiết đợt 2 ga Học viện (trainB-detail)
 import { createConsist } from './consist.js';
 import { createRide } from './ride.js';
 import { createInterior } from './interior.js';
@@ -25,7 +24,6 @@ export function createTrain(ctx) {
   const track = buildTrack(ctx, terrain.heightAt);
   plantIslet(ctx, nearest);
   const stations = buildStations(ctx);
-  try { if (/[?&]detailAlt=1/.test(location.search)) ctx.scene.add(buildDetailB(ctx)); } catch (e) { console.error('[detail] trainB', e); }
   const consist = createConsist(ctx);
   const interior = createInterior(ctx, consist);
   const ride = createRide(ctx, { consist, interior });
