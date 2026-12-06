@@ -14,12 +14,12 @@ export const sd = n => { let s = (n * 2654435761) >>> 0; return () => { s = (s +
 // ----- màu: toàn bộ lấy từ PAL (mỗi tên = hex) -----
 const h = n => PAL[n].hex, sh = (n, k) => '#' + shade(n, k).getHexString();
 export const COL = {
-  wood: h('wood'), woodD: h('woodD'), woodL: sh('wood', PHI * 0.75), rope: h('stoneCreamD'), cream: h('stoneCream'), creamL: h('stoneCreamL'),
+  wood: h('wood'), woodD: h('woodD'), woodL: sh('wood', PHI * 0.75), woodAmber: sh('wood', 1.15), rope: h('stoneCreamD'), cream: h('stoneCream'), creamL: h('stoneCreamL'),
   stone: h('stoneWarm'), stoneL: h('stoneWarmL'), stoneD: h('stoneWarmD'), rock: h('rockSea'), rockL: h('rock'), rockM: sh('rockSea', 1 / PHI ** 0.5),
   iron: h('iron'), ironL: h('ironL'), ironD: sh('iron', -1 / PHI), brass: h('brass'), glow: h('lampGlow'),
   red: h('rubikR'), blue: h('rubikB'), green: h('rubikG'), yellow: h('rubikY'), orange: h('rubikO'), white: h('rubikW'), pink: h('flowerPink'),
   redF: h('flowerRed'), yellowF: h('flowerYellow'), whiteF: h('flowerWhite'),
-  grass: h('grass'), grassD: h('grassD'), meadow: h('meadow'), leaf: h('leaf'), leafD: h('leafD'), forest: h('forest'), teal: h('shutter'), tealD: h('shutterD'),
+  grass: h('grass'), grassL: sh('grass', 1.12), grassD: h('grassD'), meadow: h('meadow'), leaf: h('leaf'), leafD: h('leafD'), forest: h('forest'), teal: h('shutter'), tealD: h('shutterD'),
   sand: h('sand'), sandWet: h('sandWet'), soil: h('soil'), roof: h('roof'), roofL: h('roofL'), roofD: h('roofD'), glass: h('glass'),
   bamboo: sh('sand', 0.82), straw: sh('sand', 0.72), purple: '#' + new THREE.Color(PAL.rubikB.hex).lerp(new THREE.Color(PAL.flowerPink.hex), 0.55).getHexString(),
 };
@@ -421,7 +421,7 @@ export class Detail {
     mk('glow', 'lamp', mat('lampGlow'), false, true);
     mk('cloth', 'cloth', toon('#ffffff', { vertexColors: true, side: THREE.DoubleSide }), false, true);
     let instTris = 0;
-    const mkInst = (list, buildFn, nm, noCol, useColor = true, cast = true) => {
+    const mkInst = (list, buildFn, nm, noCol, useColor = true, cast = true, itemR = 0) => {
       if (!list.length) return;
       const ba = new Acc();
       const put = (key, col, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) => {
@@ -436,44 +436,55 @@ export class Detail {
       const im = new THREE.InstancedMesh(ba.geometry(), matV(), list.length);
       im.name = `${this.name}-detail-${nm}`; im.castShadow = cast && !MOB; im.receiveShadow = true;
       if (noCol) im.userData.noCollide = true;
+      if (itemR > 0) im.userData.itemR = itemR;
       const o = new THREE.Object3D();
       list.forEach(([x, y, z, s, ry, col], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (useColor && col) im.setColorAt(i, _c.set(col)); });
       im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.computeBoundingSphere();
       g.add(im); instTris += ba.tris * list.length;
     };
     mkInst(this.bushes, (put) => {
-      put('ico', '#ffffff', 0, 0.36, 0, 0.56, 0.44, 0.56);
-      put('ico', '#ffffff', 0.35, 0.26, 0.16, 0.38, 0.32, 0.38);
-      put('ico', '#ffffff', -0.34, 0.28, -0.2, 0.4, 0.34, 0.4);
-      put('ico', '#ffffff', 0.04, 0.58, -0.05, 0.34, 0.32, 0.34);
-    }, 'bush', true, true, false);
+      put('ico', '#f4f4f4', 0, 0.34, 0, 0.56, 0.4, 0.56);
+      put('ico', '#e6e6e6', 0.34, 0.24, 0.16, 0.38, 0.3, 0.38);
+      put('ico', '#e6e6e6', -0.32, 0.25, -0.18, 0.38, 0.3, 0.38);
+      put('ico', '#ffffff', 0.04, 0.54, -0.04, 0.34, 0.3, 0.34);
+    }, 'bush', true, true, false, 1.1);
     mkInst(this.palms, (put, putG) => {
-      // thân dừa đứng thẳng phần gốc rồi cong nhẹ phía ngọn (tránh dốc thấp gây leo/xuyên), màu gỗ chuẩn
-      for (let i = 0; i < 4; i++) {
-        const f = i / 4, z0 = 0.16 * 4.4 * f * f * f, y0 = 4.4 * f, r = 0.22 * (1 - f * 0.38);
-        putG('cyl6', MAKE.cyl(6), i % 2 ? COL.wood : COL.woodD, 0, y0, z0, r, 1.15, r, 0, 0.06 * i, 0);
+      // thân dừa mảnh cong duyên dáng 5 đốt thuôn dần, màu gỗ vàng ấm đúng concept (thẳng ở gốc tránh kẹt va chạm)
+      const segs = 5, H = 4.6, lean = 1.08;
+      for (let i = 0; i < segs; i++) {
+        const f0 = i / segs, f1 = (i + 1) / segs;
+        const z0 = lean * f0 * f0, y0 = H * f0, z1 = lean * f1 * f1, y1 = H * f1;
+        const dy = y1 - y0, dz = z1 - z0, L = Math.hypot(dy, dz), tilt = Math.atan2(dz, dy);
+        const rBot = 0.155 * (1 - f0 * 0.34), rTop = 0.155 * (1 - f1 * 0.36);
+        putG('cyt6:' + (rTop / rBot).toFixed(2), () => new THREE.CylinderGeometry(rTop / rBot, 1, 1, 6).translate(0, 0.5, 0),
+          i % 2 ? COL.woodL : COL.woodAmber, 0, y0, z0, rBot, L * 1.06, rBot, 0, tilt, 0);
       }
-    }, 'palm-trunk', false, false, false);
+    }, 'palm-trunk', false, false, false, 2.8);
     mkInst(this.palms, (put, putG) => {
-      // 7 tàu lá xoè rộng ở đỉnh — nhân màu tán lá từ instanceColor
-      const px = 0, py = 4.35, pz = 0.72;
+      // 7 tàu lá dừa cong vút 3 đốt vát nhọn + chùm dừa nhỏ (tông xanh tươi nhân với instanceColor)
+      const px = 0, py = 4.55, pz = 1.08;
       for (let i = 0; i < 7; i++) {
-        const a = i / 7 * TAU, L = 1.9;
-        put('box', '#ffffff', px + Math.sin(a) * L * 0.45, py + 0.14, pz + Math.cos(a) * L * 0.45, 0.32, 0.08, L * 0.72, a, -0.24, 0);
-        put('box', '#ffffff', px + Math.sin(a) * L * 0.95, py - 0.32, pz + Math.cos(a) * L * 0.95, 0.22, 0.06, L * 0.65, a, 0.55, 0);
+        const a = i / 7 * TAU, L = 1.85, tone = i % 2 ? '#ffffff' : '#edf6e8';
+        put('box', tone, px + Math.sin(a) * 0.36, py + 0.18, pz + Math.cos(a) * 0.36, 0.28, 0.075, L * 0.42, a, -0.32, 0);
+        put('box', tone, px + Math.sin(a) * 0.96, py + 0.16, pz + Math.cos(a) * 0.96, 0.36, 0.07, L * 0.44, a, 0.18, 0);
+        put('box', '#e0ecd8', px + Math.sin(a) * 1.54, py - 0.24, pz + Math.cos(a) * 1.54, 0.20, 0.055, L * 0.42, a, 0.68, 0);
       }
-      putG('sph5', MAKE.sph(5), '#ffffff', px, py - 0.1, pz, 0.24, 0.24, 0.24);
-    }, 'palm-canopy', true, true);
+      putG('sph5', MAKE.sph(5), '#ffffff', px, py - 0.02, pz, 0.22, 0.18, 0.22);
+      for (let i = 0; i < 3; i++) {
+        const a = i * TAU / 3 + 0.4;
+        putG('sph5', MAKE.sph(5), COL.woodD, px + Math.sin(a) * 0.18, py - 0.14, pz + Math.cos(a) * 0.18, 0.11, 0.12, 0.11);
+      }
+    }, 'palm-canopy', true, true, true, 2.8);
     mkInst(this.pines, (put, putG) => {
-      putG('cyl6', MAKE.cyl(6), COL.woodD, 0, 0, 0, 0.22, 1.65, 0.22);
-    }, 'pine-trunk', false, false);
+      putG('cyl6', MAKE.cyl(6), COL.woodD, 0, 0, 0, 0.2, 1.65, 0.2);
+    }, 'pine-trunk', false, false, false, 2.6);
     mkInst(this.pines, (put, putG) => {
       for (let i = 0; i < 4; i++) {
-        const f = i / 4, rr = 1.62 * (1 - f * 0.58), y0 = 1.1 + f * 2.55, ch = 1.75;
-        putG('cone7', MAKE.cone(7), '#ffffff', 0, y0, 0, rr, ch, rr, i * 0.45, 0, 0);
+        const f = i / 4, rr = 1.6 * (1 - f * 0.58), y0 = 1.1 + f * 2.55, ch = 1.75;
+        putG('cone7', MAKE.cone(7), i >= 2 ? '#ffffff' : '#eaeaea', 0, y0, 0, rr, ch, rr, i * 0.45, 0, 0);
       }
       putG('cone6', MAKE.cone(6), '#ffffff', 0, 3.85, 0, 0.48, 0.9, 0.48);
-    }, 'pine-canopy', true, true);
+    }, 'pine-canopy', true, true, true, 2.6);
     g.userData.stats = { tris: Object.values(this.A).reduce((s, a) => s + a.tris, 0) + instTris, items: this.items, meshes: g.children.length, ...extra };
     if (root) root.add(g); return g;
   }
