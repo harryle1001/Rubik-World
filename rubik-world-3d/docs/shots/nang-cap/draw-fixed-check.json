@@ -1,0 +1,64 @@
+{
+  "nobake": {
+    "plaza": {
+      "ground": {
+        "calls": 365,
+        "tris": 801040
+      },
+      "top": {
+        "calls": 231,
+        "tris": 837160
+      }
+    },
+    "mp:Hải đăng Mũi Sóng": {
+      "ground": {
+        "calls": 142,
+        "tris": 329463
+      },
+      "top": {
+        "calls": 91,
+        "tris": 132779
+      }
+    }
+  },
+  "baked": {
+    "plaza": {
+      "ground": {
+        "calls": 284,
+        "tris": 714680
+      },
+      "top": {
+        "calls": 192,
+        "tris": 729732
+      }
+    },
+    "mp:Hải đăng Mũi Sóng": {
+      "ground": {
+        "calls": 122,
+        "tris": 304718
+      },
+      "top": {
+        "calls": 87,
+        "tris": 143497
+      }
+    }
+  },
+  "diff": {
+    "plaza": {
+      "ground_nobake": 365,
+      "ground_baked": 284,
+      "ground_delta": -81,
+      "top_nobake": 231,
+      "top_baked": 192,
+      "top_delta": -39
+    },
+    "mp:Hải đăng Mũi Sóng": {
+      "ground_nobake": 142,
+      "ground_baked": 122,
+      "ground_delta": -20,
+      "top_nobake": 91,
+      "top_baked": 87,
+      "top_delta": -4
+    }
+  }
+}

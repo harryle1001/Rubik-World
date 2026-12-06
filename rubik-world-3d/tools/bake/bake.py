@@ -8,7 +8,7 @@ a = sys.argv[sys.argv.index('--') + 1:]
 src, keys_path, out_dir, zone = a[0], a[1], a[2], a[3]
 samples = int(a[4]) if len(a) > 4 else 64
 ao_m = float(a[5]) if len(a) > 5 else 1.618   # φ m: tầm tia AO — chỉ bóng tiếp xúc (3 m làm trong tháp/phòng tối đều)
-MIN_TB = 0.45   # lưới có AO trung bình thấp hơn = nằm trong không gian kín → bỏ (game giữ ánh sáng thường cho lưới đó)
+MIN_TB = 0.28   # ngưỡng bỏ lưới kín/lộn mặt (lưới Batch chồng khối có mặt đáy ẩn AO≈0 nên TB thực ngoài trời ~0,30–0,55; <0,28 = kín/ngược mặt)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -20,8 +20,12 @@ for t in ('OPTIX', 'CUDA'):
         prefs.compute_device_type = t; prefs.get_devices()
         gpus = [d for d in prefs.devices if d.type == t]
         if gpus:
-            for d in prefs.devices: d.use = d.type == t
-            dev = t; break
+            # BAKE_GPU=<một phần tên card> (vd 4060, 1080): ghim tiến trình này vào một card để 2 tiến trình nướng song song (tools/bake/run-many.mjs);
+            # Mặc định 1080 (luật người dùng 06/12 23h: nướng sáng chạy trên GTX 1080 Ti 11 GB); BAKE_GPU=4060 để dùng card kia.
+            pin = (os.environ.get('BAKE_GPU') or '1080').strip().lower()
+            for d in prefs.devices: d.use = d.type == t and (not pin or pin in d.name.lower())
+            if not any(d.use for d in prefs.devices): raise SystemExit('BAKE_GPU=%s không khớp card nào: %s' % (pin, [d.name for d in gpus]))
+            dev = t + ':' + ','.join(d.name for d in prefs.devices if d.use); break
     except TypeError: pass
 if not dev: raise SystemExit('KHÔNG THẤY CARD NVIDIA (OptiX/CUDA) — không nướng bằng CPU')
 sc.cycles.device = 'GPU'; sc.cycles.samples = samples

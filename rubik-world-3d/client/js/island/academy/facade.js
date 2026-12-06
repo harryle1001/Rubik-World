@@ -10,6 +10,7 @@ import { matV } from '../sample/palette.js';
 import { archMat } from '../arch-tex.js';
 import { C, CASTLE_L as L, TOWERS } from './plan.js';
 import { stoneMaterial, lookChoice } from './castle.js';
+import { applyBaked } from '../baked.js';
 
 const PI = Math.PI, BRASS = '#c9a24a', SLATE = '#3f4a56';
 
@@ -58,6 +59,7 @@ export function createFacade(ctx, { Y }) {
     const ms = new THREE.Mesh(S.build(), stone), ma = new THREE.Mesh(A.build(), archMat({ ground: -99 }));
     for (const m of [ms, ma]) { m.matrixAutoUpdate = false; m.updateMatrix(); m.castShadow = false; m.receiveShadow = false; G.add(m); }
     ctx.scene.add(G); ctx.boxes = ctx.boxes || []; ctx.boxes.push(...boxes);
+    applyBaked('academy-facade', G);
   }
   function unbuild() {
     if (!G) return; ctx.scene.remove(G);

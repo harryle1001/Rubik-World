@@ -1,0 +1,1 @@
+{"v": 1, "zone": "zone-B", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"town-farm#0": {"hash": "14j6aza:17274", "n": 17274, "off": 0}, "town-lakes#0": {"hash": "gb5j7v:13488", "n": 13488, "off": 17274}, "town-hills#0": {"hash": "1bo0ogm:3432", "n": 3432, "off": 30762}}}

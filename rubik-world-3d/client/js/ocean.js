@@ -45,6 +45,8 @@ import { createBamboo } from './island/paint/bamboo.js';
 import { createNoel } from './island/paint/noel.js';
 import { createTraverse } from './island/traverse/index.js';
 import { createPerf } from './island/perf.js';
+import { createDetailLayer } from './island/detail-layer.js';
+import { createDetailN1 } from './island/detail/n1.js';   // lớp chi tiết đợt 2 nhóm N1: khu B, C, D, K
 import { createSmooth } from './island/smooth.js';
 import { createFeel } from './island/feel.js';
 import { createJuice } from './island/juice.js';
@@ -74,6 +76,7 @@ import { createSpellbook } from './island/spellbook.js';
 import { createTrain } from './island/train/index.js';
 import { createRegions } from './island/regions/index.js';
 import { createDestiny } from './island/zone-destiny.js';
+import { buildDetail as detailDestiny } from './island/detail/destiny.js';
 import { createUnify } from './island/unify.js';
 import { createGdWorld } from './island/gd-world.js';
 import { createSea } from './island/sea/index.js';
@@ -206,6 +209,7 @@ const unify = createUnify(ctx); // đồng bộ thế giới: biển chỉ đư�
 const gdWorld = createGdWorld(ctx); // 🗿 trạm khám phá + 🏮 đèn lồng dẫn lối ở vùng trống (gd-world.js, docs/gd-audit-world.md)
 schoolCampus.bindWaymarks();
 const destiny = createDestiny(ctx); // Rừng Thiên Định: khu rừng ẩn ngoài vịnh bắc, lối mòn bí mật, cây ước nguyện (zone-destiny.js)
+try { detailDestiny(ctx, destiny.root); } catch (e) { console.warn('[detail destiny]', e); }   // lớp chi tiết đợt 2 (detail/destiny.js), nằm trong root khu → hiện/ẩn cùng khu
 const stats = ctx.stats = createStats(ctx); // nút 📊 FPS (phím P): FPS, ms, draw call, tam giác, bộ nhớ… // 👤 đăng nhập / khách / Lưu đăng nhập, đồng vàng & vật phẩm (data/account.js)
 const brightness = ctx.brightness = createBrightness(ctx); // nút ☀️ chỉnh độ sáng (phím [ ])
 const tutorial = ctx.tutorial = createTutorial(ctx); // ❓ hướng dẫn chơi: chỉ mở khi bấm (menu ☰), không tự bật (tutorial.js)
@@ -306,6 +310,8 @@ function warm() {
   for (const t of T) renderer.initTexture(t);
   return pw;
 }
+const detail = ctx.detailLayer = createDetailLayer(ctx); // lớp chi tiết đợt 2 theo mức chất lượng (detail-layer.js)
+createDetailN1(ctx, school); // dựng '<khu>-detail' cho B, C, D, K khi thị trấn sẵn sàng (detail/n1.js)
 const perf = ctx.perf = createPerf(ctx); // cắt vật nhỏ ở xa, viền, người/thú ngoài khung hình (perf.js)
 window.__island = ctx; Object.assign(ctx, { sky, post });
 let lastF = 0;
@@ -368,7 +374,7 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   tutorial.update(dt);
   if (ctx.intro.tick) ctx.intro.tick();   // 🎬 clip mở đầu: camera điện ảnh (sau mọi cập nhật, trước khi vẽ)
   if (ctx.trailer && ctx.trailer.ready && ctx.trailer._sceneMode) ctx.trailer.tickScene(dt);
-  perf.update(dt);
+  perf.update(dt); detail.update(dt);
   unfreezeGuard(dt);
   // biên dịch trước mọi shader của thế giới (song song nếu GPU hỗ trợ KHR_parallel_shader_compile) khi trường dựng xong
   // → không khựng lần đầu khi quay camera/đi tới khu mới (three chỉ biên dịch lúc vật thể lần đầu vào khung hình)

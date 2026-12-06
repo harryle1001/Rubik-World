@@ -9,6 +9,8 @@ const PHI = (1 + Math.sqrt(5)) / 2, CLOUD_R = 200;
 // [giờ, đỉnh trời, chân trời, màu nắng, cường độ nắng, cường độ trời (hemi)]
 // Bảng 4 thời điểm mẫu (docs/style-guide.md): 8h30 trong trẻo · 13h không cháy · 17h40 vàng đào (không cam gắt) · 22h lam dịu + trăng.
 // Nắng ấm ↔ trời (hemi) mát: bóng đổ mang sắc lam nhạt như tranh màu nước. Cường độ nắng trưa ≤ φ, trời ≈ 1/φ² … 1/φ.
+// Sắc trời theo mùa [đỉnh, chân trời] — màu đo trên 4 ảnh mùa (ket-qua …162236…/anh-sang.json): xuân xám ngọc, hạ lam ngọc, thu be ấm, đông lam bạc
+const SEASON_SKY = Object.fromEntries(Object.entries({ xuan: ['#b5b7bb', '#92b0ad'], ha: ['#8fd8fb', '#7fd4ee'], thu: ['#b4a395', '#968e87'], dong: ['#95aec4', '#577d99'] }).map(([k, v]) => [k, v.map(c => new THREE.Color(c))]));
 const KEYS = [
   [0, '#1a2a5e', '#3a5288', '#b4c6ff', 0.46, 0.68],   // đêm: lam ánh trăng, đủ sáng để thấy thế giới (không chói như ngày)
   [4, '#1c2c62', '#41598f', '#b4c6ff', 0.47, 0.69],     // 4h: vẫn đêm, chân trời bắt đầu ửng lam
@@ -198,6 +200,7 @@ export function createSky(scene) {
     const h = state.hour; let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] <= h) i++;
     const A = KEYS[i], B = KEYS[i + 1], t = (h - A[0]) / (B[0] - A[0]);
     U.uTop.value.copy(A[1]).lerp(B[1], t); U.uHor.value.copy(A[2]).lerp(B[2], t);
+    { const ss = SEASON_SKY[state.season], dk = ss ? 0.236 * Math.max(0, Math.sin(((h - 6) / 12) * Math.PI)) : 0; if (dk) { U.uTop.value.lerp(ss[0], dk); U.uHor.value.lerp(ss[1], dk); } }   // sắc trời theo mùa (đo từ thư viện cảnh Flow N7), chỉ ban ngày, 1/φ³
     sun.color.copy(A[3]).lerp(B[3], t); sun.intensity = A[4] + (B[4] - A[4]) * t; hemi.intensity = A[5] + (B[5] - A[5]) * t;
     scene.fog.color.copy(U.uHor.value);   // sương = đúng màu chân trời của vòm → vật ở xa tan liền vào trời, không có vệt nối
     hemi.groundColor.copy(GROUND_DAY).lerp(AM_GROUND, 0.5 * bell(h, 8, 3)).lerp(GROUND_NIGHT, Math.min(1, Math.max(0, (0.1 - Math.sin(((h - 6) / 12) * Math.PI)) / 0.25)));
