@@ -1,0 +1,547 @@
+{
+  "port": 3663,
+  "audit": {
+    "count": 12,
+    "list": [
+      {
+        "name": "trainB-detail",
+        "children": 9,
+        "cachedR": 51.99,
+        "actualR": 51.99,
+        "centerDrift": 0,
+        "cachedC": [
+          -934.69,
+          36.56,
+          -819.2
+        ],
+        "actualC": [
+          -934.69,
+          36.56,
+          -819.2
+        ]
+      },
+      {
+        "name": "B-detail",
+        "children": 5,
+        "cachedR": 69.13,
+        "actualR": 69.13,
+        "centerDrift": 0,
+        "cachedC": [
+          0.49,
+          2.94,
+          -218.14
+        ],
+        "actualC": [
+          0.49,
+          2.94,
+          -218.14
+        ]
+      },
+      {
+        "name": "C-detail",
+        "children": 4,
+        "cachedR": 70.86,
+        "actualR": 70.86,
+        "centerDrift": 0,
+        "cachedC": [
+          159.22,
+          3.2,
+          -162.34
+        ],
+        "actualC": [
+          159.22,
+          3.2,
+          -162.34
+        ]
+      },
+      {
+        "name": "D-detail",
+        "children": 4,
+        "cachedR": 72.53,
+        "actualR": 72.53,
+        "centerDrift": 0,
+        "cachedC": [
+          222.88,
+          2.94,
+          0.48
+        ],
+        "actualC": [
+          222.88,
+          2.94,
+          0.48
+        ]
+      },
+      {
+        "name": "K-detail",
+        "children": 5,
+        "cachedR": 64.6,
+        "actualR": 64.6,
+        "centerDrift": 0,
+        "cachedC": [
+          158.75,
+          6.82,
+          159.93
+        ],
+        "actualC": [
+          158.75,
+          6.82,
+          159.93
+        ]
+      },
+      {
+        "name": "trainA-detail",
+        "children": 9,
+        "cachedR": 56.23,
+        "actualR": 56.23,
+        "centerDrift": 0,
+        "cachedC": [
+          -208.67,
+          3.5,
+          -94.74
+        ],
+        "actualC": [
+          -208.67,
+          3.5,
+          -94.74
+        ]
+      },
+      {
+        "name": "destiny-detail",
+        "children": 4,
+        "cachedR": 40.97,
+        "actualR": 40.97,
+        "centerDrift": 0,
+        "cachedC": [
+          -181.39,
+          9.13,
+          -278.46
+        ],
+        "actualC": [
+          -181.39,
+          9.13,
+          -278.46
+        ]
+      },
+      {
+        "name": "I-detail",
+        "children": 4,
+        "cachedR": 39.73,
+        "actualR": 39.73,
+        "centerDrift": 0,
+        "cachedC": [
+          -154.95,
+          6.08,
+          -154.06
+        ],
+        "actualC": [
+          -154.95,
+          6.08,
+          -154.06
+        ]
+      },
+      {
+        "name": "zen-detail",
+        "children": 2,
+        "cachedR": 52.34,
+        "actualR": 52.34,
+        "centerDrift": 0,
+        "cachedC": [
+          -159.87,
+          7.15,
+          -153.5
+        ],
+        "actualC": [
+          -159.87,
+          7.15,
+          -153.5
+        ]
+      },
+      {
+        "name": "F-detail",
+        "children": 4,
+        "cachedR": 71.81,
+        "actualR": 71.81,
+        "centerDrift": 0,
+        "cachedC": [
+          -0.22,
+          4.45,
+          223.06
+        ],
+        "actualC": [
+          -0.22,
+          4.45,
+          223.06
+        ]
+      },
+      {
+        "name": "G-detail",
+        "children": 2,
+        "cachedR": 62.41,
+        "actualR": 62.41,
+        "centerDrift": 0,
+        "cachedC": [
+          -157.26,
+          3.53,
+          154.05
+        ],
+        "actualC": [
+          -157.26,
+          3.53,
+          154.05
+        ]
+      },
+      {
+        "name": "H-detail",
+        "children": 3,
+        "cachedR": 57.03,
+        "actualR": 57.03,
+        "centerDrift": 0,
+        "cachedC": [
+          -232.94,
+          3.64,
+          0.27
+        ],
+        "actualC": [
+          -232.94,
+          3.64,
+          0.27
+        ]
+      }
+    ],
+    "missing": [
+      {
+        "name": "person-detail",
+        "userDataDetail": false,
+        "children": 0
+      },
+      {
+        "name": "gate-detail",
+        "userDataDetail": false,
+        "children": 0
+      },
+      {
+        "name": "school-front-detail",
+        "userDataDetail": false,
+        "children": 0
+      }
+    ]
+  },
+  "hystResults": [
+    {
+      "name": "B-detail",
+      "r": 69.13,
+      "steps": [
+        {
+          "label": "start_30m",
+          "edge": 30,
+          "dist": 99.33,
+          "visible": true
+        },
+        {
+          "label": "out_75m",
+          "edge": 75,
+          "dist": 144.13,
+          "visible": true
+        },
+        {
+          "label": "out_85.8m",
+          "edge": 85.8,
+          "dist": 154.95,
+          "visible": true
+        },
+        {
+          "label": "out_87.5m",
+          "edge": 87.5,
+          "dist": 156.66,
+          "visible": false
+        },
+        {
+          "label": "in_85.5m",
+          "edge": 85.5,
+          "dist": 154.65,
+          "visible": false
+        },
+        {
+          "label": "in_69.0m",
+          "edge": 69,
+          "dist": 139.86,
+          "visible": false
+        },
+        {
+          "label": "in_67.0m",
+          "edge": 67,
+          "dist": 134.53,
+          "visible": true
+        },
+        {
+          "label": "vis_band_70m",
+          "edge": 70,
+          "dist": 140.1,
+          "visible": true
+        },
+        {
+          "label": "vis_band_82m",
+          "edge": 82,
+          "dist": 151.14,
+          "visible": true
+        },
+        {
+          "label": "vis_band_70m_2",
+          "edge": 70,
+          "dist": 140.1,
+          "visible": true
+        },
+        {
+          "label": "hide_87.5m",
+          "edge": 87.5,
+          "dist": 156.63,
+          "visible": false
+        },
+        {
+          "label": "hid_band_82m",
+          "edge": 82,
+          "dist": 151.14,
+          "visible": false
+        },
+        {
+          "label": "hid_band_70m",
+          "edge": 70,
+          "dist": 140.1,
+          "visible": false
+        },
+        {
+          "label": "hid_band_82m_2",
+          "edge": 82,
+          "dist": 151.13,
+          "visible": false
+        },
+        {
+          "label": "q2_0m",
+          "edge": 0,
+          "dist": 69.4,
+          "visible": false
+        },
+        {
+          "label": "q1_0m_restore",
+          "edge": 0,
+          "dist": 69.4,
+          "visible": true
+        }
+      ],
+      "ok": true,
+      "fails": []
+    },
+    {
+      "name": "destiny-detail",
+      "r": 40.97,
+      "steps": [
+        {
+          "label": "start_30m",
+          "edge": 30,
+          "dist": 70.97,
+          "visible": true
+        },
+        {
+          "label": "out_75m",
+          "edge": 75,
+          "dist": 116.29,
+          "visible": true
+        },
+        {
+          "label": "out_85.8m",
+          "edge": 85.8,
+          "dist": 127.23,
+          "visible": true
+        },
+        {
+          "label": "out_87.5m",
+          "edge": 87.5,
+          "dist": 128.72,
+          "visible": false
+        },
+        {
+          "label": "in_85.5m",
+          "edge": 85.5,
+          "dist": 126.75,
+          "visible": false
+        },
+        {
+          "label": "in_69.0m",
+          "edge": 69,
+          "dist": 110.42,
+          "visible": false
+        },
+        {
+          "label": "in_67.0m",
+          "edge": 67,
+          "dist": 108.34,
+          "visible": true
+        },
+        {
+          "label": "vis_band_70m",
+          "edge": 70,
+          "dist": 111.16,
+          "visible": true
+        },
+        {
+          "label": "vis_band_82m",
+          "edge": 82,
+          "dist": 123.13,
+          "visible": true
+        },
+        {
+          "label": "vis_band_70m_2",
+          "edge": 70,
+          "dist": 111.12,
+          "visible": true
+        },
+        {
+          "label": "hide_87.5m",
+          "edge": 87.5,
+          "dist": 128.76,
+          "visible": false
+        },
+        {
+          "label": "hid_band_82m",
+          "edge": 82,
+          "dist": 123.11,
+          "visible": false
+        },
+        {
+          "label": "hid_band_70m",
+          "edge": 70,
+          "dist": 111.15,
+          "visible": false
+        },
+        {
+          "label": "hid_band_82m_2",
+          "edge": 82,
+          "dist": 123.17,
+          "visible": false
+        },
+        {
+          "label": "q2_0m",
+          "edge": 0,
+          "dist": 41.45,
+          "visible": false
+        },
+        {
+          "label": "q1_0m_restore",
+          "edge": 0,
+          "dist": 41.45,
+          "visible": true
+        }
+      ],
+      "ok": true,
+      "fails": []
+    },
+    {
+      "name": "trainA-detail",
+      "r": 56.23,
+      "steps": [
+        {
+          "label": "start_30m",
+          "edge": 30,
+          "dist": 86.28,
+          "visible": true
+        },
+        {
+          "label": "out_75m",
+          "edge": 75,
+          "dist": 131.25,
+          "visible": true
+        },
+        {
+          "label": "out_85.8m",
+          "edge": 85.8,
+          "dist": 142.05,
+          "visible": true
+        },
+        {
+          "label": "out_87.5m",
+          "edge": 87.5,
+          "dist": 143.75,
+          "visible": false
+        },
+        {
+          "label": "in_85.5m",
+          "edge": 85.5,
+          "dist": 141.75,
+          "visible": false
+        },
+        {
+          "label": "in_69.0m",
+          "edge": 69,
+          "dist": 125.25,
+          "visible": false
+        },
+        {
+          "label": "in_67.0m",
+          "edge": 67,
+          "dist": 123.25,
+          "visible": true
+        },
+        {
+          "label": "vis_band_70m",
+          "edge": 70,
+          "dist": 126.25,
+          "visible": true
+        },
+        {
+          "label": "vis_band_82m",
+          "edge": 82,
+          "dist": 138.27,
+          "visible": true
+        },
+        {
+          "label": "vis_band_70m_2",
+          "edge": 70,
+          "dist": 126.25,
+          "visible": true
+        },
+        {
+          "label": "hide_87.5m",
+          "edge": 87.5,
+          "dist": 143.74,
+          "visible": false
+        },
+        {
+          "label": "hid_band_82m",
+          "edge": 82,
+          "dist": 138.26,
+          "visible": false
+        },
+        {
+          "label": "hid_band_70m",
+          "edge": 70,
+          "dist": 126.25,
+          "visible": false
+        },
+        {
+          "label": "hid_band_82m_2",
+          "edge": 82,
+          "dist": 138.27,
+          "visible": false
+        },
+        {
+          "label": "q2_0m",
+          "edge": 0,
+          "dist": 56.29,
+          "visible": false
+        },
+        {
+          "label": "q1_0m_restore",
+          "edge": 0,
+          "dist": 56.29,
+          "visible": true
+        }
+      ],
+      "ok": true,
+      "fails": []
+    }
+  ],
+  "errors": [
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+}
