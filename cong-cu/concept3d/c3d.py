@@ -56,12 +56,16 @@ def norm_views(concepts):
 
 # ---------------------------------------------------------------- GPU
 def gpu(sc=None, samples=32):
-    """Cycles trên RTX 4060 Ti. Không có → RuntimeError (luật: render 3D chỉ trên card NVIDIA)."""
+    """Cycles trên CẢ HAI card NVIDIA (RTX 4060 Ti + GTX 1080 Ti) chạy song song, không bao giờ CPU.
+    Biến môi trường C3D_GPU chọn card: all (mặc định) | 4060 | 1080 — để 2 việc chạy song song, mỗi việc 1 card.
+    Không thấy card NVIDIA → RuntimeError (luật: render 3D chỉ trên card NVIDIA)."""
     sc = sc or bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "GPU"
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
+    want = os.environ.get("C3D_GPU", "all").lower()
+    ok = (lambda n: "NVIDIA" in n) if want == "all" else (lambda n: want in n)
     prefs = bpy.context.preferences.addons["cycles"].preferences
     for backend in ("OPTIX", "CUDA"):
         try:
@@ -69,12 +73,12 @@ def gpu(sc=None, samples=32):
             prefs.get_devices()
         except Exception:
             continue
-        devs = [d for d in prefs.devices if "4060" in d.name and d.type == backend]
+        devs = [d for d in prefs.devices if d.type == backend and ok(d.name)]
         if devs:
             for d in prefs.devices:
-                d.use = ("4060" in d.name and d.type == backend)
-            return f"{backend}:{devs[0].name}"
-    raise RuntimeError("Không thấy RTX 4060 Ti cho Cycles (OptiX/CUDA) — cấm render bằng CPU.")
+                d.use = d in devs  # CPU luôn tắt
+            return f"{backend}:" + " + ".join(d.name for d in devs)
+    raise RuntimeError(f"Không thấy card NVIDIA ({want}) cho Cycles (OptiX/CUDA) — cấm render bằng CPU.")
 
 
 # ---------------------------------------------------------------- ảnh <-> numpy (giữ nguyên giá trị sRGB như file)
@@ -98,14 +102,39 @@ def save_rgba(arr, path):
     bpy.data.images.remove(img)
 
 
-def concept_mask(arr, tol=0.10):
-    """Mặt nạ vật trên ảnh Flow nền trơn: màu nền = trung vị viền ảnh."""
+def concept_mask(arr, tol=0.055):
+    """Mặt nạ vật trên ảnh Flow nền trơn: loang nền từ 4 viền ảnh (không đục lỗ vào mảng sáng bên trong vật)."""
     if arr[..., 3].min() < 0.5:  # ảnh có alpha thật
         return arr[..., 3] > 0.5
+    H, W = arr.shape[:2]
     b = np.concatenate([arr[0, :, :3], arr[-1, :, :3], arr[:, 0, :3], arr[:, -1, :3]])
     bg = np.median(b, axis=0)
-    d = np.linalg.norm(arr[..., :3] - bg, axis=2)
-    m = d > tol
+    near_bg = np.linalg.norm(arr[..., :3] - bg, axis=2) <= tol
+    # Flood-fill BFS từ 4 cạnh ảnh chỉ qua các điểm gần màu nền
+    visited = np.zeros((H, W), dtype=bool)
+    q = []
+    for x in range(W):
+        if near_bg[0, x]:
+            visited[0, x] = True; q.append((0, x))
+        if near_bg[H - 1, x]:
+            visited[H - 1, x] = True; q.append((H - 1, x))
+    for y in range(1, H - 1):
+        if near_bg[y, 0]:
+            visited[y, 0] = True; q.append((y, 0))
+        if near_bg[y, W - 1]:
+            visited[y, W - 1] = True; q.append((y, W - 1))
+    head = 0
+    while head < len(q):
+        y, x = q[head]; head += 1
+        if y > 0 and near_bg[y - 1, x] and not visited[y - 1, x]:
+            visited[y - 1, x] = True; q.append((y - 1, x))
+        if y + 1 < H and near_bg[y + 1, x] and not visited[y + 1, x]:
+            visited[y + 1, x] = True; q.append((y + 1, x))
+        if x > 0 and near_bg[y, x - 1] and not visited[y, x - 1]:
+            visited[y, x - 1] = True; q.append((y, x - 1))
+        if x + 1 < W and near_bg[y, x + 1] and not visited[y, x + 1]:
+            visited[y, x + 1] = True; q.append((y, x + 1))
+    m = ~visited
     # bỏ hạt lẻ: điểm phải có ≥ 3/4 láng giềng cũng là vật
     p = np.pad(m, 1)
     nb = p[:-2, 1:-1].astype(int) + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]
