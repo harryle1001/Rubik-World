@@ -122,92 +122,161 @@ export function createCollide(ctx) {
     clipKey = -1; return true;
   }
 
-  // ---------- quét cảnh: tìm mesh tĩnh mới, gỡ mesh đã mất/di chuyển ----------
-  const solid = m => m && m.visible !== false && !isOutlineMat(m) && !(m.transparent && (m.depthWrite === false || m.opacity < 0.6));
+  // ---------- quét cảnh: tìm mesh tĩnh mới, gỡ mesh đã mất/di chuyển (lưới không gian + dựng lười theo khu) ----------
+  const solid = m => m && m.visible !== false && m.side !== THREE.BackSide && !isOutlineMat(m) && !(m.transparent && (m.depthWrite === false || m.opacity < 0.6));
   const sig = o => { const e = o.matrixWorld.elements; return e[0] * 3.1 + e[2] * 5.3 + e[5] * 7.7 + e[12] * 11.3 + e[13] * 13.1 + e[14] * 17.9 + (o.isInstancedMesh ? o.instanceMatrix.version * 19.7 + o.count * 23.3 : 0); };
+  const ZONE_SZ = 64, ACTIVE_R = 72;   // ô lưới không gian 64 m · chỉ lập chỉ mục vật trong 72 m quanh người chơi (còn lại dựng lười khi tới gần)
+  const zoneGrid = new Map(), zk = (zi, zj) => (zi + 1024) * 2048 + (zj + 1024);
+  const _zb = new THREE.Box3(), _zm = new THREE.Matrix4();
+  function worldXZ(o, s) {
+    const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+    const bb = g.boundingBox;
+    if (o.isInstancedMesh) {
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+      const hx = (bb.max.x - bb.min.x) / 2, hz = (bb.max.z - bb.min.z) / 2, r0 = Math.hypot(hx, hz) + CS;
+      const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+      for (let i = 0; i < o.count; i++) {
+        o.getMatrixAt(i, _m); _zm.multiplyMatrices(o.matrixWorld, _m); const e = _zm.elements;
+        const sc = Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[8], e[9], e[10])), r = r0 * sc;
+        const x = e[0] * cx + e[8] * cz + e[12], z = e[2] * cx + e[10] * cz + e[14];
+        if (x - r < x0) x0 = x - r; if (x + r > x1) x1 = x + r; if (z - r < z0) z0 = z - r; if (z + r > z1) z1 = z + r;
+      }
+      s.x0 = x0; s.x1 = x1; s.z0 = z0; s.z1 = z1; return;
+    }
+    _zb.copy(bb).applyMatrix4(o.matrixWorld);
+    s.x0 = _zb.min.x - CS; s.x1 = _zb.max.x + CS; s.z0 = _zb.min.z - CS; s.z1 = _zb.max.z + CS;
+  }
+  function addZone(s) {
+    if (s.inZ) return; s.inZ = true;
+    const i0 = Math.floor(s.x0 / ZONE_SZ), i1 = Math.floor(s.x1 / ZONE_SZ), j0 = Math.floor(s.z0 / ZONE_SZ), j1 = Math.floor(s.z1 / ZONE_SZ);
+    if ((i1 - i0 + 1) * (j1 - j0 + 1) > 64) { s.zi0 = -999; let S = zoneGrid.get(-1); if (!S) zoneGrid.set(-1, S = new Set()); S.add(s); return; }
+    s.zi0 = i0; s.zi1 = i1; s.zj0 = j0; s.zj1 = j1;
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = zk(i, j); let S = zoneGrid.get(k); if (!S) zoneGrid.set(k, S = new Set()); S.add(s); }
+  }
+  function removeZone(s) {
+    if (!s.inZ) return; s.inZ = false;
+    if (s.zi0 === -999) { const S = zoneGrid.get(-1); if (S) S.delete(s); return; }
+    for (let i = s.zi0; i <= s.zi1; i++) for (let j = s.zj0; j <= s.zj1; j++) { const k = zk(i, j), S = zoneGrid.get(k); if (S) { S.delete(s); if (!S.size) zoneGrid.delete(k); } }
+  }
+  const boxDist = (s, x, z) => Math.hypot(Math.max(s.x0 - x, 0, x - s.x1), Math.max(s.z0 - z, 0, z - s.z1));
   function unregister(s) {
     for (const key of s.b.keys()) { const S = byKey.get(key); if (S) { S.delete(s); if (!S.size) byKey.delete(key); } if (chunks.has(key)) dirty.add(key); }
     s.b.clear(); s.state = 0; s.ti = 0;
   }
   // InstancedMesh: khoảng cách tới bản sao gần nhất (mesh rải khắp đảo không còn chen trước vật ngay cạnh người chơi)
   function instD(o, e, P) { const a = o.instanceMatrix.array, n = o.count; let m = 1e9; for (let i = 0; i < n; i++) { const d = Math.hypot(e[12] + a[i * 16 + 12] - P.x, e[14] + a[i * 16 + 14] - P.z); if (d < m) m = d; } return Math.max(0, m - 3); }
-  // vật mới xuất hiện trong 60 m quanh người chơi (InstancedMesh rải rộng: luôn tính là gần)
-  const _bs = new THREE.Sphere();
-  function nearNew(o) { const P = ctx.player && ctx.player.pos; if (!P || o.isInstancedMesh) return true; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
-    _bs.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); return Math.hypot(_bs.center.x - P.x, _bs.center.z - P.z) - _bs.radius < 60; }
+  function activateNear(P) {
+    if (!P) return;
+    const i0 = Math.floor((P.x - ACTIVE_R) / ZONE_SZ), i1 = Math.floor((P.x + ACTIVE_R) / ZONE_SZ), j0 = Math.floor((P.z - ACTIVE_R) / ZONE_SZ), j1 = Math.floor((P.z + ACTIVE_R) / ZONE_SZ);
+    const check = S => { if (!S) return; for (const s of S) if (s.state === 0 && boxDist(s, P.x, P.z) <= ACTIVE_R) { s.state = 1; s.ti = 0; pending.push(s); } };
+    check(zoneGrid.get(-1));
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) check(zoneGrid.get(zk(i, j)));
+  }
+  function sortPending(P) {
+    if (!P || !pending.length) return;
+    for (const q of pending) q.d = q.o.isInstancedMesh ? instD(q.o, q.o.matrixWorld.elements, P) : boxDist(q, P.x, P.z);
+    pending.sort((a, b) => a.d - b.d);
+  }
   function scan() {
-    scanId++; const skipRoot = ctx.player && ctx.player.root;
+    scanId++; const skipRoot = ctx.player && ctx.player.root, P = ctx.player && ctx.player.pos;
     stack.length = 0; stack.push(ctx.scene);
     while (stack.length) {
       const o = stack.pop();
-      if (!o.visible || o === skipRoot || o.isBone || o.isSkinnedMesh || o.userData.outline || o.userData.noCollide || dead.has(o) || SKIP_NAME.test(o.name)) continue;
+      if (!o.visible || o === skipRoot || o.isBone || o.isSkinnedMesh || o.userData.outline || o.userData.noCollide || o.userData.shadowOnly || dead.has(o) || SKIP_NAME.test(o.name)) continue;
       for (let i = 0; i < o.children.length; i++) stack.push(o.children[i]);
-      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || (Array.isArray(o.material) ? !o.material.every(solid) : !solid(o.material))) continue;
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || !o.geometry.attributes.position.count || (Array.isArray(o.material) ? !o.material.every(solid) : !solid(o.material))) continue;
       if (o.isInstancedMesh && o.count === 0) continue;
       let s = src.get(o); const sg = sig(o);
-      if (!s) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); src.set(o, s = { o, sg, seen: scanId, state: 0, moves: 0, b: new Map(), ti: 0 });
-        if (nearNew(o)) { s.state = 1; pending.push(s); }   // vật mới gần người chơi: đăng ký NGAY (không chờ lần quét 2) — vật động sẽ tự bị gỡ khi đổi chỗ
-        continue; }
-      s.seen = scanId; if (s.hid) { s.hid = false; if (s.sg === sg) { s.state = 1; s.ti = 0; pending.push(s); continue; } }   // hiện lại, không đổi chỗ: đăng ký ngay
-      if (s.sg !== sg) {   // vừa di chuyển / đổi bản sao (cây nạp theo ô đất…): gỡ rồi đăng ký lại; đổi ở 3 lần quét LIÊN TIẾP → vật động (người, xe, thuyền, chim…) bỏ hẳn
-        s.sg = sg; if (s.state) unregister(s); if (++s.moves >= 3) { dead.add(o); src.delete(o); } continue;
+      if (s && s.g !== o.geometry) { if (s.state > 0) unregister(s); removeZone(s); src.delete(o); s = null; }   // split.js đổi geometry sang EMPTY → gỡ nguồn cũ
+      if (!s) {
+        s = { o, g: o.geometry, sg, seen: scanId, state: -1, moves: 0, b: new Map(), ti: 0, x0: 0, x1: 0, z0: 0, z1: 0, inZ: false };
+        worldXZ(o, s); addZone(s); src.set(o, s);
+        if (!P || boxDist(s, P.x, P.z) <= ACTIVE_R) { s.state = 1; pending.push(s); }   // vật mới gần người chơi: đăng ký NGAY — vật động sẽ tự bị gỡ khi đổi chỗ
+        continue;
+      }
+      s.seen = scanId;
+      if (s.hid) { s.hid = false; worldXZ(o, s); addZone(s); if (s.sg === sg) { s.state = 0; if (!P || boxDist(s, P.x, P.z) <= ACTIVE_R) { s.state = 1; s.ti = 0; pending.push(s); } continue; } }
+      if (s.sg !== sg) {   // vừa di chuyển / đổi bản sao: gỡ rồi đặt lại; đổi ở 3 lần quét LIÊN TIẾP → vật động bỏ hẳn
+        s.sg = sg; if (s.state > 0) unregister(s); removeZone(s);
+        if (++s.moves >= 3) { dead.add(o); src.delete(o); }
+        else { worldXZ(o, s); addZone(s); s.state = -1; }
+        continue;
       }
       s.moves = 0;
-      if (s.state === 0) { s.state = 1; s.ti = 0; pending.push(s); }   // đứng yên qua 2 lần quét → lập chỉ mục
+      if (s.state === -1) s.state = 0;   // đứng yên qua 2 lần quét → sẵn sàng trong lưới không gian
+      if (s.state === 0 && (!P || boxDist(s, P.x, P.z) <= ACTIVE_R)) { s.state = 1; s.ti = 0; pending.push(s); }
     }
-    for (const s of src.values()) if (s.seen !== scanId && !s.hid) { if (s.state) unregister(s); s.hid = true; }   // bị ẩn: gỡ, nhớ chỗ (hiện lại đăng ký ngay) · đã gỡ khỏi cảnh: quên
-    for (const s of src.values()) if (s.hid) { let r = s.o; while (r.parent) r = r.parent; if (r !== ctx.scene) src.delete(s.o); }   // nhóm đã rời cảnh (vùng xa gỡ ra): quên hẳn
-    { let k = 0; for (const s of pending) if (s.state === 1 && src.get(s.o) === s) pending[k++] = s; pending.length = k; }   // hàng chờ: bỏ nguồn đã gỡ/ẩn (không giữ tham chiếu tới khu đã dỡ)
-    // nguồn chờ lập chỉ mục: gần người chơi trước
-    const P = ctx.player && ctx.player.pos;
-    if (P && pending.length) { for (const q of pending) { const e = q.o.matrixWorld.elements, g = q.o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
-      q.d = q.o.isInstancedMesh ? instD(q.o, e, P) : Math.max(0, Math.hypot(e[12] + g.boundingSphere.center.x - P.x, e[14] + g.boundingSphere.center.z - P.z) - g.boundingSphere.radius * Math.hypot(e[0], e[1], e[2])); }
-      pending.sort((a, b) => a.d - b.d); }
+    for (const s of src.values()) if (s.seen !== scanId && !s.hid) { if (s.state > 0) unregister(s); removeZone(s); s.hid = true; }   // bị ẩn: gỡ, nhớ chỗ · đã gỡ khỏi cảnh: quên
+    for (const s of src.values()) if (s.hid) { let r = s.o; while (r.parent) r = r.parent; if (r !== ctx.scene) src.delete(s.o); }   // nhóm đã rời cảnh: quên hẳn
+    { let k = 0; for (const s of pending) if (s.state === 1 && src.get(s.o) === s) pending[k++] = s; pending.length = k; }   // hàng chờ: bỏ nguồn đã gỡ/ẩn
+    sortPending(P);
   }
   // nạp chunk trong BUILD m quanh người chơi (gần trước), bỏ chunk xa hơn DROP m
-  const BUILD = 40, DROP = 72, want = [];
+  const BUILD = 40, DROP = 72, want = [], wantAdd = new Set();
+  const keyDist = (key, P) => { const i = Math.floor(key / 65536) - 32768, j = key % 65536 - 32768; return Math.hypot(Math.max(0, Math.abs((i + 0.5) * CM - P.x) - CM / 2), Math.max(0, Math.abs((j + 0.5) * CM - P.z) - CM / 2)); };
   function plan() {
     const P = ctx.player && ctx.player.pos; if (!P) return;
-    for (const [key, ch] of chunks) { const i = Math.floor(key / 65536) - 32768, j = key % 65536 - 32768; if (Math.hypot((i + 0.5) * CM - P.x, (j + 0.5) * CM - P.z) > DROP) { chunks.delete(key); dirty.delete(key); if (ch === lastCh) { lastKey = -1; lastCh = null; } } }
+    const prevLen = pending.length; activateNear(P); if (pending.length > prevLen) sortPending(P);
+    for (const [key, ch] of chunks) { const i = Math.floor(key / 65536) - 32768, j = key % 65536 - 32768; if (Math.hypot((i + 0.5) * CM - P.x, (j + 0.5) * CM - P.z) > DROP) { chunks.delete(key); dirty.delete(key); wantAdd.delete(key); if (ch === lastCh) { lastKey = -1; lastCh = null; } } }
     for (const [key, ch] of chunks) if ((ch.ov && Math.abs((P.y - ch.y0) * Q - ch.ry) > 6 * Q) || Math.abs(P.y - ch.y0) > 600) dirty.add(key);   // chunk đầy 3 dải: người lên/xuống > 6 m → dựng lại theo độ cao mới
-    want.length = 0; const r = Math.ceil(BUILD / CM), pi = Math.floor(P.x / CM), pj = Math.floor(P.z / CM);
+    want.length = 0; wantAdd.clear(); const r = Math.ceil(BUILD / CM), pi = Math.floor(P.x / CM), pj = Math.floor(P.z / CM);
     for (let i = pi - r; i <= pi + r; i++) for (let j = pj - r; j <= pj + r; j++) {
       const key = ck(i, j), d = Math.hypot(Math.max(0, Math.abs((i + 0.5) * CM - P.x) - CM / 2), Math.max(0, Math.abs((j + 0.5) * CM - P.z) - CM / 2));
-      if (d <= BUILD && (!chunks.has(key) || dirty.has(key))) want.push(Math.floor(d * 16) * 1e10 + key);
+      const ch = chunks.get(key);
+      if (d <= BUILD && (!ch || dirty.has(key) || ch.add.length)) { want.push(Math.floor(d * 16) * 1e10 + key); wantAdd.add(key); }
     }
     want.sort((a, b) => a - b);
   }
   let bjob = null; const pending = [];
-  function newChunk(key) { const a = new Int16Array(CN * CN * 4); for (let i = 0; i < a.length; i += 2) { a[i] = EMPTY_LO; a[i + 1] = EMPTY_HI; } const y0 = Math.round((ctx.player && ctx.player.pos.y) || 0), ch = { a, n: 0, ov: false, y0, ry: (((ctx.player && ctx.player.pos.y) || 0) - y0) * Q }; chunks.set(key, ch); if (key === lastKey) lastCh = ch; return ch; }
+  function newChunk(key) { const a = new Int16Array(CN * CN * 4); for (let i = 0; i < a.length; i += 2) { a[i] = EMPTY_LO; a[i + 1] = EMPTY_HI; } const y0 = Math.round((ctx.player && ctx.player.pos.y) || 0), ch = { a, n: 0, ov: false, y0, ry: (((ctx.player && ctx.player.pos.y) || 0) - y0) * Q, built: new Set(), add: [] }; chunks.set(key, ch); if (key === lastKey) lastCh = ch; return ch; }
   function work(budget) {
-    const until = performance.now() + budget;
+    const until = performance.now() + budget, P = ctx.player && ctx.player.pos;
     while (performance.now() < until) {
       if (bjob) {   // đang nạp 1 chunk: vẽ lần lượt các nguồn chạm chunk
         if (bjob.i >= bjob.list.length) { bjob = null; continue; }
-        const jb = bjob.list[bjob.i]; if (jb.s.state !== 2 || rasterStep(jb, until)) bjob.i++;
+        const jb = bjob.list[bjob.i];
+        if (jb.s.state !== 2 || rasterStep(jb, until)) { if (jb.s.state === 2) bjob.ch.built.add(jb.s); bjob.i++; }
         continue;
       }
       const w0 = want.length ? want[0] : -1, wNew = w0 >= 0 && w0 < 24 * 16 * 1e10 && !chunks.has(w0 % 1e10);   // chunk cạnh người chơi CHƯA dựng lần nào → dựng trước nguồn ở xa
-      if (pending.length && !(wNew && pending[0].d > 8)) {   // nguồn mới: lập chỉ mục; chunk đã nạp mà nguồn chạm tới → đánh dấu dựng lại
+      if (pending.length && !(wNew && pending[0].d > 8)) {   // nguồn mới: lập chỉ mục; thêm tăng dần vào chunk đã nạp (không xoá dựng lại cả chunk)
         const s = pending[0]; if (s.state !== 1) { pending.shift(); continue; }
-        if (indexStep(s, until)) { s.state = 2; pending.shift(); for (const key of s.b.keys()) if (chunks.has(key)) dirty.add(key); }
+        if (indexStep(s, until)) {
+          s.state = 2; pending.shift();
+          for (const key of s.b.keys()) {
+            const ch = chunks.get(key);
+            if (ch && !dirty.has(key) && !ch.built.has(s)) {
+              ch.add.push(s);
+              if (P && !wantAdd.has(key)) { wantAdd.add(key); want.push(Math.floor(keyDist(key, P) * 16) * 1e10 + key); want.sort((a, b) => a - b); }
+            }
+          }
+        }
         continue;
       }
-      let key = -1; while (want.length) { const w = want.shift(), k = w % 1e10; if (!chunks.has(k) || dirty.has(k)) { key = k; break; } }
+      let key = -1;
+      while (want.length) { const w = want.shift(), k = w % 1e10; wantAdd.delete(k); const ch = chunks.get(k); if (!ch || dirty.has(k) || ch.add.length) { key = k; break; } }
       if (key < 0) return;
-      dirty.delete(key); newChunk(key);
-      const S = byKey.get(key); bjob = { i: 0, list: S ? [...S].filter(s => s.state === 2).map(s => ({ s, key, p: 0 })) : [] };
+      let ch = chunks.get(key);
+      if (!ch || dirty.has(key)) {
+        dirty.delete(key); ch = newChunk(key);
+        const S = byKey.get(key); bjob = { ch, i: 0, list: S ? [...S].filter(s => s.state === 2).map(s => ({ s, key, p: 0 })) : [] };
+      } else {
+        const adds = ch.add.splice(0).filter(s => s.state === 2 && !ch.built.has(s));
+        if (adds.length) bjob = { ch, i: 0, list: adds.map(s => ({ s, key, p: 0 })) };
+      }
     }
   }
   // ---------- tra cứu ----------
   let CB = 0;   // gốc độ cao của chunk vừa tra (cellAt) — cellBlocks/camClear trừ đi
   const cellAt = (ci, cj) => { const ch = chunks.get(ck(ci >> 6, cj >> 6)); if (!ch || !ch.n) return null; CB = ch.y0; return ch.a; };
   const idx = (ci, cj) => (((cj & 63) << 6) | (ci & 63)) << 2;
-  // ô (ci, cj) có chặn thân người đứng ở chân y, nền đích g không? (vật thấp ≤ LOW trên nền: bước qua; đáy cao hơn đầu: đi dưới)
+  // ô (ci, cj) có chặn thân người đứng ở chân y, nền đích g không? (vật thấp ≤ LOW trên nền: bước qua; đáy cao hơn đầu: đi dưới; gờ mái treo trên không khi bay chổi vẫn chặn)
   function cellBlocks(a, i, y, g) {
+    const onSup = y <= g + 0.35;
     y -= CB; g -= CB;
-    const base = (y > g ? y : g) * Q + LOW * Q, head = (y + HEAD) * Q, thin = LOW * Q, top = base + LOW * Q;   // tấm mỏng (lát lối, gờ, bậc ≤ 0,3 m dày) cao hơn chân ≤ 0,6 m → bước qua
-    return (a[i] <= a[i + 1] && a[i + 1] > base && a[i] < head && !(a[i + 1] - a[i] <= thin && a[i + 1] <= top)) || (a[i + 2] <= a[i + 3] && a[i + 3] > base && a[i + 2] < head && !(a[i + 3] - a[i + 2] <= thin && a[i + 3] <= top));
+    const base = (y > g ? y : g) * Q + LOW * Q, head = (y + HEAD) * Q, thin = LOW * Q, top = base + LOW * Q, gLim = (g + 0.35) * Q;   // tấm mỏng (lát lối, gờ, bậc ≤ 0,3 m dày) NẰM TRÊN NỀN (đang đứng/bước trên g) → bước qua
+    const blk = (lo, hi) => lo <= hi && hi > base && lo < head && !(onSup && lo <= gLim && hi - lo <= thin && hi <= top);
+    return blk(a[i], a[i + 1]) || blk(a[i + 2], a[i + 3]);
   }
   const out = { x: 0, z: 0, hit: false };
   // đẩy vòng tròn bán kính R (tâm nx, nz) ra khỏi các ô chặn; ô đã chồng lên vị trí cũ (ox, oz) thì bỏ qua (vừa lên/xuống xe, dịch chuyển: tự thoát ra được)
@@ -244,26 +313,32 @@ export function createCollide(ctx) {
     }
     return dist;
   }
-  let nextScan = 0, nextPlan = 0, lastU = 0, wasUp = false, boost = 0, lx = 1e9, lz = 1e9;
+  let nextScan = 0, nextPlan = 0, lastU = 0, wasUp = false, boost = 0, lx = 1e9, lz = 1e9, wasReady = false;
   // làm nóng ĐỒNG BỘ quanh người chơi (vừa vào game / dịch chuyển xa): quét + lập chỉ mục vật gần + dựng các chunk trong 40 m ngay trong khung này
   function warm(ms) {
     const until = performance.now() + ms; scan(); plan();
-    while (performance.now() < until && (bjob || want.length || (pending.length && pending[0].d < 24))) work(until - performance.now());
+    while (performance.now() < until && (bjob || want.length || (pending.length && pending[0].d < 42))) work(until - performance.now());
     nextPlan = 0;
   }
   function update() {   // theo đồng hồ thật (không theo dt bị kẹp khi khung chậm)
     const now = performance.now(), el = lastU ? now - lastU : 16.7; lastU = now;
     const pl = ctx.player; if (ctx.high && pl && pl.vehicle && pl.vehicle.fly && pl.pos.y - Math.max(ctx.terrain.heightAt(pl.pos.x, pl.pos.z), ctx.groundExtra ? ctx.groundExtra(pl.pos.x, pl.pos.z, pl.pos.y) : -99) > 21) { wasUp = true; return; }   // bay cao (máy bay, chổi, tàu lượn): không đi bộ → nghỉ quét/lập chỉ mục (bay nhanh dựng chunk liên tục, vô ích)
     if (wasUp) { wasUp = false; nextScan = Math.min(nextScan, now); }   // hạ thấp: quét ngay
-    // vừa vào game / dịch chuyển > 12 m trong 1 khung: làm nóng ngay (≤ 150 ms điện thoại, 250 ms máy tính — 1 lần lúc dịch chuyển, thường có màn mờ che), rồi 3 s quét dày + ngân sách ×4 (khu vừa dựng xong cũng kịp chặn)
-    const P = pl && pl.pos; if (P) { if (Math.abs(P.x - lx) + Math.abs(P.z - lz) > 12) { warm(lastU && lx < 1e8 ? (CFG.isMobile ? 150 : 250) : (CFG.isMobile ? 400 : 600)); boost = now + 3000; nextScan = now + 200; } lx = P.x; lz = P.z; }
-    // KHẨN: ô lưới quanh chân (± 2 m) chưa dựng/đang chờ dựng lại, hoặc vật trong 6 m chưa lập chỉ mục → làm ngay trong khung này (không đợi việc nền)
-    if (P) { let urgent = pending.length > 0 && pending[0].state === 1 && pending[0].d < 6; for (let dx = -2; dx <= 2 && !urgent; dx += 2) for (let dz = -2; dz <= 2 && !urgent; dz += 2) { const k = ck(Math.floor((P.x + dx) / CM), Math.floor((P.z + dz) / CM)); if (!chunks.has(k) || dirty.has(k)) urgent = true; }
-      if (urgent) { plan(); nextPlan = now + 100; work(CFG.isMobile ? 20 : 30); return; } }
+    const ready = !!(ctx.school && ctx.school.ready), veiled = !!(ctx.veiled || (ctx.loading && ctx.loading.veil));
+    if (ready && !wasReady) { wasReady = true; warm(CFG.isMobile ? 350 : 550); boost = now + 5000; nextScan = now + 200; }
+    // vừa vào game / dịch chuyển > 12 m trong 1 khung: làm nóng ngay (≤ 150 ms điện thoại, 250 ms máy tính — 1 lần lúc dịch chuyển, thường có màn mờ che), rồi 4 s quét dày + ngân sách ×4
+    const P = pl && pl.pos; if (P) { if (Math.abs(P.x - lx) + Math.abs(P.z - lz) > 12) { warm(lastU && lx < 1e8 ? (CFG.isMobile ? 150 : 250) : (CFG.isMobile ? 300 : 450)); boost = now + 5000; nextScan = now + 200; } lx = P.x; lz = P.z; }
+    // KHẨN: ô lưới quanh chân (± 8 m) chưa dựng/đang chờ dựng lại, hoặc vật trong 12 m chưa lập chỉ mục → làm ngay trong khung này
+    if (P) {
+      let urgent = pending.length > 0 && pending[0].state === 1 && pending[0].d < 12;
+      for (let dx = -8; dx <= 8 && !urgent; dx += 4) for (let dz = -8; dz <= 8 && !urgent; dz += 4) { const k = ck(Math.floor((P.x + dx) / CM), Math.floor((P.z + dz) / CM)); const ch = chunks.get(k); if (!ch || dirty.has(k) || ch.add.length) urgent = true; }
+      if (urgent) { plan(); nextPlan = now + 100; work(veiled ? 25 : CFG.isMobile ? 12 : 20); return; }
+    }
     const hot = now < boost;
-    if (now >= nextScan) { nextScan = now + (hot ? 200 : nextScan ? SCAN * 1000 : 500); scan(); return; }
-    if (now >= nextPlan) { nextPlan = now + (hot ? 100 : 250); plan(); }
-    work(BUDGET * Math.min(8, Math.max(1, el / 16.7)) * (hot ? 4 : pending.length > 55 ? 3 : 1));   // máy chậm (khung dài): giữ cùng tỉ lệ ≈ 1,5 % thời gian; hàng chờ dài (vừa vào game/vùng mới) ×3 → vật kịp chặn, không đi xuyên
+    if (now >= nextScan) { nextScan = now + (hot || veiled ? 200 : nextScan ? SCAN * 1000 : 500); scan(); return; }
+    if (now >= nextPlan) { nextPlan = now + (hot || veiled ? 100 : 250); plan(); }
+    if (veiled) { work(16); return; }   // màn tải/chuyển che kín: dồn thời gian dựng xong ngay trong lúc tải
+    work(BUDGET * Math.min(8, Math.max(1, el / 16.7)) * (hot ? 8 : (want.length > 0 || pending.length > 20) ? 4 : 1));   // máy chậm (khung dài): giữ cùng tỉ lệ ≈ 1,5 % thời gian; đang còn chunk chờ gần → tăng tốc x4–x8
   }
   const stats = () => { let n = 0, q = 0, idx = 0; for (const s of src.values()) { if (s.state === 2) n++; else if (s.state === 1) q++; for (const b of s.b.values()) idx += b.length; } return { chunks: chunks.size, sources: n, queued: q, idx, want: want.length, kb: chunks.size * CN * CN * 8 / 1024 | 0 }; };
   // gỡ lỗi: nguồn nào đang chiếm chunk chứa (x, z) (tên, cha, số lần đổi)

@@ -325,7 +325,6 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   if (!ctx.freeCam) player.update(dt); // freeCam: camera tự do để gỡ lỗi
   if (!(ctx.trailer && ctx.trailer.ready)) emotes.update(dt);
   physics.update(dt);
-  ctx.collide.update(dt);
   terrain.update(dt, clock.elapsedTime, player.pos);
   meadow.update(); shore.update(); bamboo.update(); noel.update(dt);
   temples.update(dt, clock.elapsedTime);
@@ -367,6 +366,7 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   schoolInterior.update(dt); shopIn.update(); homeIn.update(); pockets.update(dt);
   arch.update(dt);
   schoolYard.update(dt);
+  ctx.collide.update(dt);
   lessons.update(dt);
   quests.update(dt);
   naturalist.update(dt); // sau player/skyshow: ống nhòm đặt lại camera
