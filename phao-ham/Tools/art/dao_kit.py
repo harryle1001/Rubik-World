@@ -1049,78 +1049,99 @@ def dung_Dao_Co_A():
 
 
 def dung_Dao_MocChiem_A():
-    """Mốc vùng chiếm: vòng 5 cột đá cổ cao 11 m quanh bệ tròn đk 29 m, đỉnh cột lư lửa, cờ giữa (alpha lay)."""
+    """Phao mốc vùng chiếm nổi (đk 2,6 m, gốc z=0 mặt nước, chìm -1,6 m, đỉnh 6,8 m): sọc đỏ–trắng, đèn vàng, cờ đuôi nheo (alpha lay)."""
     bm, col = new_builder()
-    R_ring = 14.515  # đk 29.03 m
-    R_pillar = 13.4
 
-    # 1. Vành đá tròn ngoài đk 29.03 m (cao 0.38 m ở z=0) + 5 phiến đá dẫn vào tâm
-    seg_ring = 30
-    for i in range(seg_ring):
-        a0 = 2 * math.pi * i / seg_ring
-        a1 = 2 * math.pi * (i + 1) / seg_ring
-        am = 0.5 * (a0 + a1)
-        chord = 2 * R_ring * math.sin(math.pi / seg_ring) + 0.15
-        cx, cy = math.cos(am) * (R_ring - 0.55), math.sin(am) * (R_ring - 0.55)
-        add_box(bm, col, (cx, cy, 0.18), (1.15, chord, 0.36),
-                PAL["da_voi_0"], PAL["da_voi_1"], rot=Euler((0, 0, am)), bevel=0.04)
-
-    # 2. Bệ đá trung tâm + cột cờ chính giữa (cao 11.09 m)
+    # 1. Phần chìm đối trọng (-1.60 → 0.0 m) + thân phao trụ sọc đỏ–trắng đk 2.6 m (R=1.30 m, z=0.0 → 2.20 m)
     add_lathe(
-        bm, col, (0, 0, 0), (0, 0, 1),
-        [(2.618, 0.0), (2.45, 0.38), (2.05, 0.42), (1.85, 0.82), (1.15, 0.86), (0.95, 1.15)],
-        [PAL["da_voi_0"], PAL["da_voi_1"], PAL["da_voi_0"], PAL["da_voi_1"], PAL["da_vach_0"], PAL["da_vach_1"]],
-        seg=12, smooth=False,
+        bm, col, (0, 0, -1.60), (0, 0, 1),
+        [
+            (0.0, 0.0),
+            (0.32, 0.08),
+            (0.42, 0.45),
+            (0.92, 1.05),
+            (1.26, 1.48),
+            (1.30, 1.60),   # mặt nước z = 0.00 (đk 2.60 m)
+            (1.30, 2.08),   # sọc đỏ dưới (z = 0.00 → 0.48)
+            (1.30, 2.10),
+            (1.28, 2.62),   # sọc trắng giữa (z = 0.50 → 1.02)
+            (1.28, 2.64),
+            (1.24, 3.16),   # sọc đỏ trên (z = 1.04 → 1.56)
+            (1.24, 3.18),
+            (1.06, 3.55),   # vai trắng kem thu gọn (z = 1.58 → 1.95)
+            (0.84, 3.72),   # boong trên phao (z = 2.12)
+            (0.0, 3.74),
+        ],
+        [
+            PAL["sat"], PAL["sat"], PAL["sat_sang"], PAL["go_dam"], PAL["do_hd"],
+            PAL["do_hd"], PAL["do_hd_sang"],
+            PAL["trang_toi"], PAL["trang_kem"],
+            PAL["do_hd"], PAL["do_hd_sang"],
+            PAL["trang_toi"], PAL["trang_kem"],
+            PAL["trang_kem"], PAL["trang_toi"],
+        ],
+        seg=16, smooth=True,
     )
-    add_rod(bm, col, (0, 0, 1.15), (0, 0, 10.75), 0.16, PAL["dong"], PAL["lua_1"], r2=0.10, seg=8)
-    add_ball(bm, col, (0, 0, 10.90), 0.22, PAL["dong"], PAL["lua_1"], u_seg=8, v_seg=5)
 
-    # Lá cờ lớn giữa (alpha 0 ở cán → 1 ở đuôi cờ)
+    # Đai đệm sắt + vòng móc neo quanh mép phao (z = 0.20 & z = 1.58)
+    add_torus(bm, col, (0, 0, 0.22), (0, 0, 1), 1.32, 0.065, PAL["sat"], PAL["sat_sang"], segM=16, segm=5)
+    add_torus(bm, col, (0, 0, 1.58), (0, 0, 1), 1.24, 0.055, PAL["dong"], PAL["lua_1"], segM=16, segm=5)
+    for k in range(4):
+        ang = k * math.pi * 0.5
+        rx, ry = math.cos(ang) * 1.33, math.sin(ang) * 1.33
+        add_torus(bm, col, (rx, ry, 0.92), (math.cos(ang), math.sin(ang), 0), 0.12, 0.032,
+                  PAL["sat"], PAL["sat_sang"], segM=10, segm=4)
+
+    # 2. Khung tháp 4 chân sọc đỏ–trắng cắm từ boong phao (z=1.95 → 4.85) + 2 vòng giằng
+    for k in range(4):
+        ang = math.pi * 0.25 + k * math.pi * 0.5
+        p0 = (math.cos(ang) * 0.78, math.sin(ang) * 0.78, 1.95)
+        pm = (math.cos(ang) * 0.58, math.sin(ang) * 0.58, 3.40)
+        p1 = (math.cos(ang) * 0.40, math.sin(ang) * 0.40, 4.85)
+        add_rod(bm, col, p0, pm, 0.085, PAL["do_hd"], PAL["do_hd_sang"], r2=0.072, seg=8)
+        add_rod(bm, col, pm, p1, 0.072, PAL["trang_toi"], PAL["trang_kem"], r2=0.058, seg=8)
+    add_torus(bm, col, (0, 0, 3.40), (0, 0, 1), 0.58, 0.055, PAL["do_hd"], PAL["do_hd_sang"], segM=14, segm=5)
+    add_torus(bm, col, (0, 0, 4.78), (0, 0, 1), 0.48, 0.055, PAL["trang_toi"], PAL["trang_kem"], segM=14, segm=5)
+
+    # Sàn đèn + lan can nhỏ ở z = 4.85
+    add_lathe(
+        bm, col, (0, 0, 4.78), (0, 0, 1),
+        [(0.48, 0.0), (0.64, 0.12), (0.64, 0.24), (0.0, 0.24)],
+        [PAL["sat"], PAL["sat_sang"], PAL["dong"], PAL["sat_sang"]],
+        seg=14, smooth=False,
+    )
+
+    # 3. Phòng đèn vàng rực (z = 5.02 → 5.76) + 4 thanh lồng sắt + mái chóp đỏ–đồng (z = 5.76 → 6.26)
+    add_rod(bm, col, (0, 0, 5.02), (0, 0, 5.76), 0.36, PAL["cam_vang"], PAL["kinh_den"], r2=0.34, seg=12)
+    for k in range(4):
+        ang = k * math.pi * 0.5
+        p0 = (math.cos(ang) * 0.41, math.sin(ang) * 0.41, 5.00)
+        p1 = (math.cos(ang) * 0.39, math.sin(ang) * 0.39, 5.80)
+        add_rod(bm, col, p0, p1, 0.035, PAL["sat"], PAL["sat_sang"], seg=6)
+    add_lathe(
+        bm, col, (0, 0, 5.76), (0, 0, 1),
+        [(0.52, 0.0), (0.44, 0.14), (0.20, 0.36), (0.06, 0.50)],
+        [PAL["do_hd"], PAL["do_hd_sang"], PAL["do_hd"], PAL["dong"]],
+        seg=12, smooth=True,
+    )
+
+    # 4. Cột cờ nhỏ đỉnh đèn (z = 6.24 → 6.80) + chóp bi vàng + cờ đuôi nheo (alpha 0→1)
+    add_rod(bm, col, (0, 0, 6.22), (0, 0, 6.72), 0.042, PAL["dong"], PAL["lua_1"], r2=0.028, seg=6)
+    add_ball(bm, col, (0, 0, 6.74), 0.065, PAL["dong"], PAL["lua_1"], u_seg=8, v_seg=5)
     flag_pts = [
-        (0.10, 0.0, 9.15),
-        (1.65, -0.45, 9.25),
-        (3.40, 0.35, 9.00),
-        (5.15, -0.25, 9.12),
-        (6.40, 0.08, 8.95),
+        (0.03, 0.0, 6.58),
+        (0.42, -0.10, 6.60),
+        (0.86, 0.08, 6.56),
+        (1.28, -0.06, 6.58),
+        (1.62, 0.02, 6.55),
     ]
     add_ribbon(
-        bm, col, flag_pts, [1.65, 1.50, 1.22, 0.78, 0.0],
+        bm, col, flag_pts, [0.34, 0.28, 0.20, 0.11, 0.0],
         PAL["do_hd"], PAL["cam_vang"], a_bot=0.0, a_top=1.0,
-        up_hint=Vector((0, 0, 1)), arch=0.06, smooth=True,
+        up_hint=Vector((0, 0, 1)), arch=0.03, smooth=True,
     )
 
-    # 3. Vòng 5 cột đá cổ cao 11 m + bệ nối + lư lửa đỉnh cột
-    for k in range(5):
-        ang = -math.pi * 0.5 + 2 * math.pi * k / 5  # cột đầu tiên ở -Y (mặt trước)
-        px, py = math.cos(ang) * R_pillar, math.sin(ang) * R_pillar
-        # Phiến bậc nối vào trong vòng
-        add_box(bm, col, (math.cos(ang) * 11.4, math.sin(ang) * 11.4, 0.14),
-                (3.2, 1.4, 0.28), PAL["da_voi_0"], PAL["da_voi_1"], rot=Euler((0, 0, ang)), bevel=0.04)
-        # Chân cột đá vuông vát cạnh + rêu xanh chân
-        add_box(bm, col, (px, py, 0.70), (2.25, 2.25, 1.40),
-                PAL["reu"], PAL["da_voi_1"], rot=Euler((0, 0, ang)), bevel=0.12)
-        # Thân cột 8 cạnh thuôn lên 9.1 m + gờ khắc vàng ấm
-        add_lathe(
-            bm, col, (px, py, 1.40), (0, 0, 1),
-            [(0.96, 0.0), (0.86, 3.6), (0.95, 3.85), (0.82, 4.10), (0.72, 7.2), (1.08, 7.75), (1.12, 8.10)],
-            [PAL["da_voi_0"], PAL["da_voi_1"], PAL["da_vach_1"], PAL["da_voi_1"], PAL["da_voi_1"], PAL["da_voi_1"], PAL["da_vach_1"]],
-            seg=8, smooth=False,
-        )
-        # Lư đồng & 3 ngọn lửa điêu khắc ở đỉnh cột (tổng cao 11.09 m)
-        add_lathe(
-            bm, col, (px, py, 9.50), (0, 0, 1),
-            [(0.62, 0.0), (0.98, 0.45), (0.86, 0.55), (0.0, 0.35)],
-            [PAL["sat"], PAL["dong"], PAL["dong"], PAL["lua_0"]],
-            seg=8, smooth=False,
-        )
-        add_rod(bm, col, (px, py, 9.85), (px, py, 11.09), 0.40, PAL["lua_0"], PAL["lua_1"], r2=0.02, seg=6)
-        for fk in range(3):
-            fa = ang + fk * 2.094
-            fx, fy = px + math.cos(fa) * 0.25, py + math.sin(fa) * 0.25
-            add_rod(bm, col, (fx, fy, 9.90), (fx * 1.005, fy * 1.005, 10.68), 0.22,
-                    PAL["lua_0"], PAL["lua_1"], r2=0.02, seg=5)
-
-    return finalize_mesh("Dao_MocChiem_A", bm, col)
+    return finalize_mesh("Dao_MocChiem_A", bm, col, z_ao_min=0.0)
 
 
 def dung_Nguoi_Thuoc():
