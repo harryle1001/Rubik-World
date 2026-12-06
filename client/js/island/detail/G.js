@@ -3,7 +3,7 @@
 // Bỏ: đài phun nước (đã có sẵn, bát giác 2 tầng giữa sân).
 import * as THREE from 'three';
 import { EXTRA } from '../layout.js';
-import { createDetail, C, tuftGeo, roundTree, banner, bed, pot, kid } from './kit.js';
+import { createDetail, C, tuftGeo, roundTree, banner, bed, pot, kid, tileStrip, tileRing, bigBed, bunting, lampPost } from './kit.js';
 
 const curve = (pts, n) => new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'catmullrom', 0.5).getSpacedPoints(n).map(v => [v.x, v.z]);
 const distTo = (P, x, z) => { let d = 1e9; for (const [a, b] of P) d = Math.min(d, Math.hypot(a - x, b - z)); return d; };
@@ -58,5 +58,22 @@ export function buildDetail(ctx, root, ex = {}) {
   { const cols = [C.red, C.blue, C.yellow]; let n = 0;
     for (let k = 0; k < 40 && n < 6; k++) { const x = cx + d.r2(-3.2, 3.2), z = d.r2(z0 + 6, fz - 9.5); if (d.free(x, z, 0.5, false) || (Math.abs(x - cx) < 3.2 && !ex.isBuilt?.(x, z, 0.5))) { d.claim(x, z, 0.6); kid(b, x, Y(x, z), z, rnd() * 6.28, cols[n % 3]); n++; } }
   }
+  // ===== VÒNG 2 =====
+  const gy = (ex.Y ?? Y(cx, cz) + 0.15) + 0.04;
+  // lối lát đá 2 màu: trục bắc–nam (hai đoạn, chừa sân đài phun) + đường ngang đông–tây, viền sẫm hai bên
+  const stripN = (zA, zB) => { tileStrip(b, cx, gy, (zA + zB) / 2, 7.2, zB - zA, 0, C.cream, C.stoneW); for (const s of [-1, 1]) b.box(0.45, 0.05, zB - zA, cx + s * 3.85, gy - 0.01, (zA + zB) / 2, C.stoneWD); };
+  stripN(z0 + 1.2, fz - 7.8); stripN(fz + 7.8, mz - 9.2);
+  for (const [xa, xb] of [[x0 + 27, cx - 8.8], [cx + 8.8, x1 - 5]]) { const L = xb - xa; if (L < 3) continue; tileStrip(b, (xa + xb) / 2, gy, fz, L, 4.8, Math.PI / 2, C.cream, C.stoneW); for (const s of [-1, 1]) b.box(L, 0.05, 0.4, (xa + xb) / 2, gy - 0.01, fz + s * 2.5, C.stoneWD); }
+  tileRing(b, cx, gy, fz, 7.7, 9.4, 28, C.stoneW, C.cream); tileRing(b, cx, gy, fz, 9.4, 9.8, 28, C.stoneWD, C.stoneWD);
+  // bồn hoa lớn nhiều màu (6 × 2,6): thảm hoa đỏ/vàng/xanh/trắng nhìn rõ từ trên cao
+  { let n = 0; const mix = [[C.flowerRed, C.yellow, C.white], [C.flowerPink, C.yellow, C.red], [C.red, C.white, C.yellow]];
+    for (let k = 0; k < 120 && n < 8; k++) { const x = cx + d.r2(-46, 46), z = d.r2(z0 + 6, z1 - 10), ry = rnd() < 0.5 ? 0 : Math.PI / 2; if (d.free(x, z, 3.4)) { d.claim(x, z, 3.4); bigBed(b, x, Y(x, z) - 0.02, z, ry, 6, 2.6, mix[n % 3]); n++; } } }
+  // dây cờ giữa các cột phướn + cột đèn dọc trục và đường ngang
+  for (const s of [-1, 1]) for (let z = z0 + 9; z < fz - 17; z += 6.8) bunting(b, cx + s * 6.4, z, cx + s * 6.4, z + 6.8, Y(cx, z) + 2.85, [C.red, C.yellow, C.blue, '#b06bff', C.white]);
+  for (let z = z0 + 6; z < mz - 10; z += 9) if (Math.abs(z - fz) > 9.5) for (const s of [-1, 1]) lampPost(b, cx + s * 4.9, Y(cx, z) - 0.03, z);
+  for (let x = x0 + 30; x < x1 - 6; x += 9) if (Math.abs(x - cx) > 11) for (const s of [-1, 1]) lampPost(b, x, Y(x, fz) - 0.03, fz + s * 3.3);
+  // thêm giá xe đạp (4 chỗ) cạnh thư viện và nội trú
+  for (let k = 0, n = 0; k < 60 && n < 3; k++) { const p = d.spot(2.8, () => [d.r2(x0 + 6, x1 - 8), d.r2(cz - 2, z1 - 12)], 1); if (!p) continue; n++;
+    b.group(p[0], Y(...p), p[1], 0, () => { b.box(4, 0.08, 0.6, 0, 0, 0, C.white); for (let i = 0; i < 8; i++) b.push(new THREE.TorusGeometry(0.34, 0.035, 4, 8, Math.PI), C.blue, -1.75 + i * 0.5, 0.04, 0, 0, 0, 0, 1, 1.2, 1); }); }
   return d.finish(root);
 }

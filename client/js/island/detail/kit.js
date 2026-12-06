@@ -171,3 +171,40 @@ export function rubikTorii(b, x, y, z, ry) {
     b.box(3.6, 0.28, 0.5, 0, 3.2, 0, C.red); b.box(3.0, 0.22, 0.4, 0, 3.5, 0, C.roofD); for (const s of [-1, 1]) b.box(0.4, 0.24, 0.5, s * 1.9, 3.34, 0, C.red, 0, 0, s * 0.12);
   });
 }
+
+// ---------- vòng 2: lát đá, bồn hoa lớn, dây cờ, cột đèn, chòi ----------
+// dải gạch 2 màu (bàn cờ) hình chữ nhật trục ry, ô cạnh t, dày 3 cm nổi trên mặt đất (y = mặt phẳng nền khu)
+export function tileStrip(b, cx, y, cz, w, l, ry, c1, c2, t = 1.2) {
+  b.group(cx, y, cz, ry, () => { const nu = Math.round(w / t), nv = Math.round(l / t); for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) b.box(t - 0.06, 0.035, t - 0.06, (i - (nu - 1) / 2) * t, 0, (j - (nv - 1) / 2) * t, (i + j) % 2 ? c1 : c2); });
+}
+// vòng lát gạch xen màu quanh tâm (r0..r1), n cung
+export function tileRing(b, x, y, z, r0, r1, n, c1, c2, sx = 1, sz = 1) {
+  for (let i = 0; i < n; i++) b.push(new THREE.RingGeometry(r0, r1, 3, 1, i / n * Math.PI * 2, Math.PI * 2 / n * 0.94).rotateX(-Math.PI / 2), i % 2 ? c1 : c2, x, y, z, 0, 0, 0, sx, 1, sz);
+}
+// bồn hoa lớn nhiều màu (w × d): viền gỗ + đất + lưới bóng hoa 3 màu thấy rõ từ trên cao
+export function bigBed(b, x, y, z, ry, w, d, cols) {
+  b.group(x, y, z, ry, () => {
+    b.box(w, 0.4, d, 0, 0, 0, C.woodD); b.box(w - 0.3, 0.1, d - 0.3, 0, 0.38, 0, C.soil);
+    const nu = Math.floor((w - 0.6) / 0.5), nv = Math.floor((d - 0.6) / 0.5);
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) b.ball(0.2, (i - (nu - 1) / 2) * 0.5, 0.62, (j - (nv - 1) / 2) * 0.5, cols[(i + Math.floor(j / 2)) % cols.length], 1, 0.85, 1);
+  });
+}
+// dây cờ giữa 2 điểm (cao y), n lá cờ tam giác nhỏ nhiều màu, võng giữa
+export function bunting(b, x1, z1, x2, z2, y, cols, n = 9) {
+  const L = Math.hypot(x2 - x1, z2 - z1), ry = Math.atan2(x2 - x1, z2 - z1);
+  for (let i = 0; i <= n; i++) { const t = i / n, sag = Math.sin(t * Math.PI) * 0.45, x = x1 + (x2 - x1) * t, z = z1 + (z2 - z1) * t;
+    b.box(0.03, 0.03, L / n + 0.05, x - (x2 - x1) / n * 0.5 * 0, y - sag, z, C.iron, ry);
+    if (i < n) b.push(new THREE.ConeGeometry(0.17, 0.4, 3).rotateX(Math.PI), cols[i % cols.length], x + (x2 - x1) / n * 0.5, y - sag - 0.26, z + (z2 - z1) / n * 0.5, ry, 0, 0, 1, 1, 0.2); }
+}
+// cột đèn đường: trụ sắt + chụp đèn sáng
+export function lampPost(b, x, y, z, h = 3.2) { b.cyl(0.06, 0.09, h, x, y, z, C.iron, 6); b.cyl(0.18, 0.1, 0.12, x, y + h, z, C.iron, 6); b.ball(0.2, x, y + h + 0.25, z, '#ffe3a0'); b.cone(0.26, 0.2, x, y + h + 0.4, z, C.iron, 6); }
+// chòi lá tròn mái rơm
+export function thatchHut(b, x, y, z, r, ry) {
+  b.group(x, y, z, ry, () => { b.cyl(r + 0.2, r + 0.28, 0.25, 0, 0, 0, C.stoneW, 10); b.cyl(r, r, 1.9, 0, 0.25, 0, C.cream, 10); b.box(0.8, 1.4, 0.1, 0, 0.25, r + 0.02, C.woodD); b.cone(r * 1.7, r * 1.15, 0, 2.15, 0, '#c99a52', 10); b.cone(r * 1.2, 0.5, 0, 2.15 + r * 1.0, 0, '#b5873f', 8); });
+}
+// cabana (4 cột, mái vải sọc, giường) ~ 3 × 2,6 × 3
+export function cabana(b, x, y, z, ry, col) {
+  b.group(x, y, z, ry, () => { b.box(3.0, 0.2, 3.0, 0, 0, 0, C.wood);
+    for (const [u, v] of [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4]]) b.cyl(0.06, 0.06, 2.4, u, 0.2, v, C.white, 5);
+    b.box(3.4, 0.1, 3.4, 0, 2.6, 0, col); b.hip(3.6, 0.5, 3.6, 0, 2.7, 0, C.white); b.box(2.0, 0.3, 1.2, 0, 0.2, -0.4, C.white); b.box(2.0, 0.12, 1.2, 0, 0.5, -0.4, col); });
+}
