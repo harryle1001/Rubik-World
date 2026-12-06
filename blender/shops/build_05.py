@@ -672,21 +672,21 @@ def build_exterior(sign_path, atlas_path):
     mb.add_box(0.0, 0.0, 0.04, 6.72, 8.46, 0.08, PAL["kem"], mat_idx=VC, mul=0.96)
     mb.add_box(0.0, 0.40, SLAB_Z / 2, HOUSE_W - 0.10, HOUSE_D - 0.10, SLAB_Z, PAL["go"], mat_idx=VC)
 
-    # 2. Tường tầng 1 & 2 + Chân tường 0,55 m
+    # 2. Tường tầng 1 & 2 (kem ấm #efe3c8 giống concept) + Chân tường 0,55 m
     wt = 0.24
-    mb.add_box(0.0, Y_BACK - wt / 2, 3.40, HOUSE_W, wt, 6.80, PAL["trang"], mat_idx=VC)
+    mb.add_box(0.0, Y_BACK - wt / 2, 3.40, HOUSE_W, wt, 6.80, PAL["kem"], mat_idx=VC)
     mb.add_box(0.0, Y_BACK + 0.01, PLINTH_H / 2, HOUSE_W + 0.04, 0.06, PLINTH_H, PAL["go_toi"], mat_idx=VC)
     for sx in (-HOUSE_W / 2 + wt / 2, HOUSE_W / 2 - wt / 2):
-        mb.add_box(sx, (Y_FRONT + Y_BACK) / 2, 3.40, wt, HOUSE_D, 6.80, PAL["trang"], mat_idx=VC)
-        mb.add_box(sx + (0.02 if sx > 0 else -0.02), (Y_FRONT + Y_BACK) / 2, PLINTH_H / 2, wt + 0.04, HOUSE_D + 0.04, PLINTH_H, PAL["go_toi"], mat_idx=VC)
+        mb.add_box(sx, (Y_FRONT + Y_BACK) / 2, 3.40, wt, HOUSE_D, 6.80, PAL["kem"], mat_idx=VC)
+        mb.add_box(sx + (0.13 if sx > 0 else -0.13), (Y_FRONT + Y_BACK) / 2, PLINTH_H / 2, 0.06, HOUSE_D + 0.04, PLINTH_H, PAL["go_toi"], mat_idx=VC)
 
     # Mặt tiền tầng 1: mở rộng 4,40 m + cửa chớp xanh xếp gọn hai bên
     wing_w = (HOUSE_W - 4.40) / 2.0
     for side in (-1, 1):
         wx = side * (HOUSE_W / 2 - wing_w / 2)
-        mb.add_box(wx, Y_FRONT + wt / 2, 1.70, wing_w, wt, 3.40, PAL["trang"], mat_idx=VC)
+        mb.add_box(wx, Y_FRONT + wt / 2, 1.70, wing_w, wt, 3.40, PAL["kem"], mat_idx=VC)
         mb.add_box(wx, Y_FRONT - 0.01, PLINTH_H / 2, wing_w + 0.02, wt + 0.04, PLINTH_H, PAL["go_toi"], mat_idx=VC)
-    mb.add_box(0.0, Y_FRONT + wt / 2, 3.12, 4.40, wt, 0.56, PAL["trang"], mat_idx=VC)
+    mb.add_box(0.0, Y_FRONT + wt / 2, 3.12, 4.40, wt, 0.56, PAL["kem"], mat_idx=VC)
     for side in (-1, 1):
         for leaf in range(2):
             lx = side * (2.06 - leaf * 0.10)
@@ -694,7 +694,7 @@ def build_exterior(sign_path, atlas_path):
             build_louver_shutter(mb, lx, ly, SLAB_Z + 1.38, 0.42, 2.74, rot_z=math.pi / 2 + side * 0.08, mat_idx=VC, slat_count=9)
 
     # Tường mặt tiền tầng 2
-    mb.add_box(0.0, Y_FRONT + wt / 2, 5.175, HOUSE_W, wt, 3.25, PAL["trang"], mat_idx=VC)
+    mb.add_box(0.0, Y_FRONT + wt / 2, 5.175, HOUSE_W, wt, 3.25, PAL["kem"], mat_idx=VC)
 
     # Cột gỗ góc nhà (#a8744a) + chân & đầu cột (#6e4a30)
     for cx in (-HOUSE_W / 2 + 0.12, HOUSE_W / 2 - 0.12):
@@ -747,16 +747,16 @@ def build_exterior(sign_path, atlas_path):
     ):
         build_potted_plant(mb, px, py, 3.53, pcol, scale=sc, vcol_idx=VC, tall=tall)
 
-    # 4. Cửa sổ tầng 2: 3 cửa trước + 2 cửa hông phải
+    # 4. Cửa sổ tầng 2: 3 cửa trước (cửa giữa không cửa chớp như concept) + 2 cửa hông phải
     for wx in (-1.65, 0.0, 1.65):
-        build_window_unit(mb, wx, Y_FRONT - 0.02, 5.18, 0.84, 1.80, rot_z=0.0, vcol_idx=VC, glass_idx=GL, open_shutters=True)
+        build_window_unit(mb, wx, Y_FRONT - 0.02, 5.18, 0.84, 1.80, rot_z=0.0, vcol_idx=VC, glass_idx=GL, open_shutters=(wx != 0.0))
     for wy in (-1.55, 0.55):
         build_window_unit(mb, HOUSE_W / 2 + 0.03, wy, 5.18, 0.84, 1.80, rot_z=math.pi / 2, vcol_idx=VC, glass_idx=GL, open_shutters=True)
 
     # 5. Mái ngói dốc 0,5536 rad (tường hồi kem + dãy ngói ống đỏ + bờ hồi kem có đầu cuộn)
     y_mid = (Y_FRONT + Y_BACK) / 2.0
     z_peak = Z_EAVE + ROOF_RISE
-    mb.add_prism_roof(-HOUSE_W / 2, HOUSE_W / 2, Y_FRONT, Y_BACK, Z_EAVE, z_peak, PAL["trang"], mat_idx=VC)
+    mb.add_prism_roof(-HOUSE_W / 2, HOUSE_W / 2, Y_FRONT, Y_BACK, Z_EAVE, z_peak, PAL["kem"], mat_idx=VC)
     for sx in (-HOUSE_W / 2 - 0.01, HOUSE_W / 2 + 0.01):
         mb.add_box(sx, y_mid, Z_EAVE + 0.04, 0.08, HOUSE_D, 0.08, PAL["go"], mat_idx=VC)
 
@@ -820,30 +820,35 @@ def build_exterior(sign_path, atlas_path):
     mb.add_box(0.0, Y_FRONT - 0.86, 2.66, awn_w, 0.038, 0.038, PAL["go"], mat_idx=VC)
 
     # 7. Nội thất lờ mờ ấm áp nhìn thấy từ phố qua cửa mở
-    # Tường hậu & vách trong nhẹ sáng màu để bên trong không bị tối đen
-    mb.add_box(0.0, 2.40, 1.65, HOUSE_W - 0.56, 0.08, 3.10, PAL["trang"], mat_idx=VC, mul=0.88)
-    for kx in (-1.15, 1.15):
-        mb.add_box(kx, 0.35, 1.35, 1.50, 0.42, 2.45, PAL["go"], mat_idx=VC, mul=0.88)
+    # Tường hậu sáng màu để bên trong không bị tối đen
+    mb.add_box(0.0, 2.40, 1.65, HOUSE_W - 0.56, 0.08, 3.10, PAL["kem"], mat_idx=VC, mul=0.92)
+    for kx in (-1.20, 1.15):
+        mb.add_box(kx, -0.15, 1.35, 1.50, 0.42, 2.45, PAL["go"], mat_idx=VC, mul=0.88)
         for tz in (0.65, 1.25, 1.85):
-            mb.add_box(kx, 0.35, tz, 1.46, 0.44, 0.04, PAL["go_toi"], mat_idx=VC)
+            mb.add_box(kx, -0.15, tz, 1.46, 0.44, 0.04, PAL["go_toi"], mat_idx=VC)
             build_fabric_rolls_stack(
-                mb, kx, 0.35, tz + 0.02,
+                mb, kx, -0.15, tz + 0.02,
                 [PAL["do"], PAL["lam"], PAL["luc"], PAL["vang"], PAL["hong"], PAL["cam"]],
                 cols=4, rows=2, r=0.062, length=0.38, mat_idx=VC, segs=6, with_core=False
             )
-    mb.add_box(-0.75, -0.75, 0.48, 1.35, 0.52, 0.78, PAL["lam"], mat_idx=VC, mul=0.88)
+    # Quầy vải xanh bên trái (mặt gỗ ấm + thân bọc vải xanh + sấp vải đặt trên mặt quầy)
+    mb.add_box(-0.92, -1.65, 0.45, 1.26, 0.52, 0.72, PAL["lam"], mat_idx=VC, mul=0.88)
+    mb.add_box(-0.92, -1.65, 0.83, 1.32, 0.58, 0.05, PAL["go"], mat_idx=VC, mul=0.94)
+    build_folded_fabric_stack(mb, -0.95, -1.65, 0.855, [PAL["kem"], PAL["do"], PAL["hong"]], w=0.52, d=0.36, h_each=0.05, mat_idx=VC)
 
     # 8. Đồ bày vỉa hè ngoài tiệm (giữ trống lối đi cửa X in [-1.05, +1.05])
     # Ma-nơ-canh trái: Áo dài đỏ
     build_mannequin_aodai(mb, -2.44, -3.82, 0.08, vcol_idx=VC, metal_idx=MT, with_pedestal=True, segs=12)
-    # Tủ vải thấp trái bày đầy cuộn vải nhiều màu
+    # Tủ vải thấp trái bày đầy cuộn vải nhiều màu + 2 cây vải dài phía sau (giống concept)
     mb.add_box(-1.60, -3.55, 0.34, 1.00, 0.44, 0.52, PAL["go"], mat_idx=VC)
     mb.add_box(-1.60, -3.55, 0.61, 1.06, 0.48, 0.04, PAL["go_toi"], mat_idx=VC)
     build_fabric_rolls_stack(
-        mb, -1.60, -3.55, 0.63,
+        mb, -1.60, -3.60, 0.63,
         [PAL["do"], PAL["lam"], PAL["vang"], PAL["luc"], PAL["hong"], PAL["cam"]],
-        cols=5, rows=2, r=0.056, length=0.40, mat_idx=VC, segs=6, with_core=True
+        cols=5, rows=2, r=0.054, length=0.34, mat_idx=VC, segs=6, with_core=True
     )
+    mb.add_cyl(-1.60, -3.38, 0.86, 0.065, 0.065, 0.88, 8, PAL["do"], mat_idx=VC, rot=(0, math.pi / 2, 0))
+    mb.add_cyl(-1.60, -3.38, 0.99, 0.058, 0.058, 0.84, 8, PAL["lam"], mat_idx=VC, rot=(0, math.pi / 2, 0))
 
     # Bàn máy may ngoài bên phải (ngoài hành lang cửa)
     mb.add_box(1.66, -3.56, 0.75, 0.96, 0.46, 0.05, PAL["go"], mat_idx=VC)
@@ -857,19 +862,25 @@ def build_exterior(sign_path, atlas_path):
     # Ma-nơ-canh phải: Áo choàng xanh lam
     build_mannequin_aochoang(mb, 2.48, -3.82, 0.08, vcol_idx=VC, metal_idx=MT, with_pedestal=True, segs=12)
 
-    # Kệ 3 tầng dài bày cuộn vải áp tường hông phải (x <= 3.35)
+    # Kệ 3 tầng dài bày cuộn vải áp tường hông phải (đầu tròn hướng -Y giống concept)
     rx_shelf = HOUSE_W / 2 + 0.22  # 3.12 m
     sy_c, sy_len = -1.15, 2.30
     mb.add_box(rx_shelf, sy_c, 0.34, 0.42, sy_len, 0.52, PAL["go"], mat_idx=VC)
     for py in (sy_c - sy_len / 2 + 0.06, sy_c + sy_len / 2 - 0.06):
         mb.add_box(rx_shelf - 0.16, py, 1.12, 0.06, 0.06, 1.10, PAL["go"], mat_idx=VC, mul=0.90)
-    for tz in (0.62, 1.08, 1.54):
+    shelf_pals = [
+        [PAL["luc"], PAL["vang"], PAL["cam"], PAL["do"], PAL["hong"]],
+        [PAL["hong"], PAL["lam"], PAL["vang"], PAL["kem"], PAL["do"]],
+        [PAL["do"], PAL["kem"], PAL["lam"], PAL["cam"], PAL["luc"]],
+    ]
+    for tier_idx, tz in enumerate((0.62, 1.08, 1.54)):
         mb.add_box(rx_shelf, sy_c, tz, 0.42, sy_len - 0.02, 0.04, PAL["go"], mat_idx=VC, mul=0.92)
-        build_fabric_rolls_stack(
-            mb, rx_shelf, sy_c, tz + 0.02,
-            [PAL["do"], PAL["hong"], PAL["lam"], PAL["vang"], PAL["luc"], PAL["cam"], PAL["kem"]],
-            cols=7, rows=2, r=0.056, length=0.38, mat_idx=VC, axis="x", segs=6, with_core=False
-        )
+        for gy_off in (-0.58, 0.46):
+            build_fabric_rolls_stack(
+                mb, rx_shelf, sy_c + gy_off, tz + 0.02,
+                shelf_pals[(tier_idx + (0 if gy_off < 0 else 1)) % 3],
+                cols=3, rows=2, r=0.056, length=0.84, mat_idx=VC, axis="y", segs=8, with_core=True
+            )
 
     return mb.build_object()
 
@@ -889,19 +900,19 @@ def build_interior_room(mats):
         px = -rw / 2 + (i + 0.5) * (rw / 13.0)
         mb.add_box(px, ry_c, SLAB_Z + 0.002, rw / 13.0 - 0.015, rd, 0.006, PAL["go"], mat_idx=VC, mul=0.95 if i % 2 else 1.05)
 
-    # 4 tường trong (chừa cửa 2,4 × 2,75 m ở mặt tiền Y = rd_f)
+    # 4 tường trong (màu kem ấm giống concept, chừa cửa 2,4 × 2,75 m ở mặt tiền Y = rd_f)
     wt = 0.14
-    mb.add_box(0.0, rd_b + wt / 2, SLAB_Z + rh / 2, rw + wt * 2, wt, rh, PAL["trang"], mat_idx=VC)
+    mb.add_box(0.0, rd_b + wt / 2, SLAB_Z + rh / 2, rw + wt * 2, wt, rh, PAL["kem"], mat_idx=VC)
     mb.add_box(0.0, rd_b, SLAB_Z + 0.09, rw, 0.04, 0.18, PAL["go_toi"], mat_idx=VC)
     for sx in (-rw / 2 - wt / 2, rw / 2 + wt / 2):
-        mb.add_box(sx, ry_c, SLAB_Z + rh / 2, wt, rd, rh, PAL["trang"], mat_idx=VC)
+        mb.add_box(sx, ry_c, SLAB_Z + rh / 2, wt, rd, rh, PAL["kem"], mat_idx=VC)
         mb.add_box(sx + (0.04 if sx < 0 else -0.04), ry_c, SLAB_Z + 0.09, 0.04, rd, 0.18, PAL["go_toi"], mat_idx=VC)
     wing = (rw - DOOR_W) / 2.0
     for side in (-1, 1):
         wx = side * (rw / 2 - wing / 2)
-        mb.add_box(wx, rd_f - wt / 2, SLAB_Z + rh / 2, wing, wt, rh, PAL["trang"], mat_idx=VC)
+        mb.add_box(wx, rd_f - wt / 2, SLAB_Z + rh / 2, wing, wt, rh, PAL["kem"], mat_idx=VC)
         mb.add_box(wx, rd_f, SLAB_Z + 0.09, wing, 0.04, 0.18, PAL["go_toi"], mat_idx=VC)
-    mb.add_box(0.0, rd_f - wt / 2, SLAB_Z + DOOR_H + (rh - DOOR_H) / 2, DOOR_W, wt, rh - DOOR_H, PAL["trang"], mat_idx=VC)
+    mb.add_box(0.0, rd_f - wt / 2, SLAB_Z + DOOR_H + (rh - DOOR_H) / 2, DOOR_W, wt, rh - DOOR_H, PAL["kem"], mat_idx=VC)
 
     # Khung cửa xanh & 2 cánh cửa chớp xếp gọn sang hai bên (giữ thông thuỷ ≥ 2,4 m)
     mb.add_box(-DOOR_W / 2 - 0.04, rd_f, SLAB_Z + DOOR_H / 2, 0.08, 0.18, DOOR_H, PAL["cua_chop"], mat_idx=SH)
