@@ -411,7 +411,7 @@ export function createGlider(ctx) {
     if (air || G.on) thermalAt(P); else TH.lift = 0;
     G.lift = TH.lift;
     if (!G.on) {
-      const can = air && !busy && airT > 0.25 && h > (TH.lift > 1 ? 0.8 : 1.2);
+      const can = air && !busy && !ctx.noGlide && airT > 0.25   /* ctx.noGlide: trong nhà cao (Hội Trường Vạn Đăng) không bung diều */ && h > (TH.lift > 1 ? 0.8 : 1.2);
       if (can && (pl.airJump || (!G.manual && pl.vy < -1 && (fallT > OPEN_T || (!G.fromPlane && (h > OPEN_H || TH.lift > 1)))))) open();
     } else {
       openT += dt;
