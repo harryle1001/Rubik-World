@@ -1,0 +1,177 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "results": [
+    {
+      "id": "G",
+      "groundOn": {
+        "calls": 293,
+        "tris": 1007512
+      },
+      "groundOff": {
+        "calls": 287,
+        "tris": 905928
+      },
+      "groundDetailCalls": 6,
+      "groundDetailTris": 101584,
+      "topOn": {
+        "calls": 150,
+        "tris": 441654
+      },
+      "topOff": {
+        "calls": 141,
+        "tris": 306534
+      },
+      "topDetailCalls": 9,
+      "topDetailTris": 135120,
+      "detailInfo": {
+        "vis": true,
+        "children": [
+          {
+            "name": "G-detail-grass-ground",
+            "inst": false,
+            "count": 1,
+            "tris": 6560,
+            "outline": false
+          },
+          {
+            "name": "G-detail-static",
+            "inst": false,
+            "count": 1,
+            "tris": 26800,
+            "outline": false
+          },
+          {
+            "name": "",
+            "inst": false,
+            "count": 1,
+            "tris": 26800,
+            "outline": true
+          },
+          {
+            "name": "G-detail-inst",
+            "inst": true,
+            "count": 40,
+            "tris": 1200,
+            "outline": false
+          },
+          {
+            "name": "G-detail-flower-bush",
+            "inst": true,
+            "count": 103,
+            "tris": 9476,
+            "outline": false
+          },
+          {
+            "name": "G-detail-grass-tuft",
+            "inst": true,
+            "count": 134,
+            "tris": 4020,
+            "outline": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "I",
+      "groundOn": {
+        "calls": 408,
+        "tris": 876479
+      },
+      "groundOff": {
+        "calls": 381,
+        "tris": 806843
+      },
+      "groundDetailCalls": 27,
+      "groundDetailTris": 69636,
+      "topOn": {
+        "calls": 237,
+        "tris": 611072
+      },
+      "topOff": {
+        "calls": 230,
+        "tris": 564600
+      },
+      "topDetailCalls": 7,
+      "topDetailTris": 46472,
+      "detailInfo": {
+        "vis": true,
+        "children": [
+          {
+            "name": "I-detail-grass-ground",
+            "inst": false,
+            "count": 1,
+            "tris": 1960,
+            "outline": false
+          },
+          {
+            "name": "I-detail-static",
+            "inst": false,
+            "count": 1,
+            "tris": 8616,
+            "outline": false
+          },
+          {
+            "name": "",
+            "inst": false,
+            "count": 1,
+            "tris": 8616,
+            "outline": true
+          },
+          {
+            "name": "I-detail-inst",
+            "inst": true,
+            "count": 30,
+            "tris": 1080,
+            "outline": false
+          },
+          {
+            "name": "I-detail-inst",
+            "inst": true,
+            "count": 90,
+            "tris": 3240,
+            "outline": false
+          },
+          {
+            "name": "I-detail-inst",
+            "inst": true,
+            "count": 40,
+            "tris": 1200,
+            "outline": false
+          },
+          {
+            "name": "I-detail-fern-inst",
+            "inst": true,
+            "count": 260,
+            "tris": 16120,
+            "outline": false
+          },
+          {
+            "name": "I-detail-moss-flower",
+            "inst": true,
+            "count": 140,
+            "tris": 6720,
+            "outline": false
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ],
+  "level2": [
+    {
+      "id": "G-detail",
+      "q": 2,
+      "vis": false
+    },
+    {
+      "id": "I-detail",
+      "q": 2,
+      "vis": false
+    }
+  ]
+}
