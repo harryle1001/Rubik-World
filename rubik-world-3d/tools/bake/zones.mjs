@@ -130,4 +130,70 @@ export const ZONES = {
     root: 'region-arch-coral', ready: 'region-coral', r: 120,
     go: async () => { window.__island.player.teleport(60, 660); },
   },
+  // --- N4 Học viện Pha Lê ---
+  academy: {
+    root: 'academy', ready: 'academy-north', r: 165,
+    go: async () => { window.__island.player.teleport(-811.8, -805.8); },
+  },
+  'academy-exterior': {
+    root: 'academy-exterior', ready: 'academy-exterior', r: 145,
+    go: async () => { window.__island.player.teleport(-811.8, -805.8); },
+  },
+  'academy-facade': {
+    root: 'academy-facade', ready: 'academy-facade', r: 145,
+    go: async () => { window.__island.player.teleport(-811.8, -805.8); },
+  },
+  'academy-north': {
+    root: 'academy-north', ready: 'academy-north', r: 145,
+    go: async () => { window.__island.player.teleport(-910, -845); },
+  },
+  'academy-stair-tower': {
+    root: 'academy-stair-tower-static', ready: 'academy-stair-tower', r: 45,
+    go: async () => { window.__island.player.teleport(-910, -845); },
+  },
+  'academy-practice': {
+    root: 'academy-practice-static', ready: 'academy-practice', r: 45,
+    go: async () => { window.__island.player.teleport(-910, -845); },
+  },
+  'academy-broom-pitch': {
+    root: 'academy-broom-pitch', ready: 'academy-broom-pitch', r: 85,
+    go: async () => { window.__island.player.teleport(-750, -800); },
+  },
+  'academy-pitch': {
+    root: 'academy-pitch', ready: 'academy-pitch', r: 95,
+    go: async () => { const { toWorld } = await import('/js/island/academy/plan.js'); const [x, z] = toWorld(-34, 172); window.__island.player.teleport(x, z); },
+  },
+  'academy-court-dress': {
+    root: 'academy-court-dress', ready: 'academy-court-dress', r: 145,
+    go: async () => { window.__island.player.teleport(-811.8, -805.8); },
+  },
+  'academy-forest': {
+    root: 'academy-forest', ready: 'academy-forest', r: 95,
+    go: async () => { window.__island.player.teleport(-1128.8, -845.8); },
+  },
+  'academy-village': {
+    root: 'village-ground', ready: 'academy-village', r: 85,
+    go: async () => { window.__island.player.teleport(-767.8, -658.8); },
+  },
+  'dragon-valley': {
+    root: 'dragon-valley-static', ready: 'dragon-valley', r: 115,
+    go: async () => { const { VALLEY, toWorld } = await import('/js/island/academy/plan.js'); const [x, z] = toWorld(VALLEY.u, VALLEY.v); window.__island.player.teleport(x, z); },
+  },
+  // --- N5 Vùng xa & Ga tàu ---
+  'train-stations': {
+    root: 'train-stations', ready: 'train-stations', r: 600,
+    go: async () => { window.__island.player.teleport(-234, -108.6); },
+  },
+  'region-snow': {
+    root: 'region-arch-snow', ready: 'region-snow', r: 150,
+    go: async () => { window.__island.player.teleport(0, -650); },
+  },
+  'region-village': {
+    root: 'region-arch-village', ready: 'region-village', r: 150,
+    go: async () => { window.__island.player.teleport(-660, 140); },
+  },
+  'region-future': {
+    root: 'region-arch-future', ready: 'region-future', r: 165,
+    go: async () => { window.__island.player.teleport(660, -60); },
+  },
 };

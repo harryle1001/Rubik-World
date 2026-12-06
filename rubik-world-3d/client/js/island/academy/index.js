@@ -9,6 +9,7 @@ import { Batch } from './geo.js';
 import { matV, mat } from '../sample/palette.js';
 import { BASE_Y as BASE, C, F, S, R_BOUND, heightAt as acadH, toWorld, toLocal, quayY, RUNWAY, QUAY, DOCK, ISLE, isleDist, CASTLE as CASTLE_BOX } from './plan.js';
 import { buildIslandSteps, plantIsland } from './island.js';
+import { applyBaked } from '../baked.js';
 import { createFar } from './far.js';
 import { createFerry } from './ferry.js';
 import { createMagic, WOODS, CORES } from './magic.js';
@@ -186,6 +187,7 @@ export function createAcademy(ctx) {
     guide.build(); yield; ext.build(); yield; broom.build(); yield; life.build(); yield;
     for (const x of v3) { x.build(); yield; }
     if (!planted) { plantIsland(ctx); planted = true; }
+    applyBaked('academy', I.group);
     isle = I; if (ctx.prewarm) return ctx.prewarm();   // biên dịch shader/tải texture phần mới (chia khung) trước khi tới gần
   }
   function stream() {

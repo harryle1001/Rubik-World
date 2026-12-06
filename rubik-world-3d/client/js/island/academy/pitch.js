@@ -13,6 +13,7 @@ import { HOUSES, HOUSE } from './houses-data.js';
 import { loadHero, STUDENTS } from '../characters.js';
 import { makeBroomMesh, makeCape, holdPose } from '../brooms.js';
 import { CFG } from '../config.js';
+import { applyBaked } from '../baked.js';
 
 export const PITCH = { u: -34, v: 172, hl: 55, hw: 21, hoopR: 2.6, hoopX: [-8, 0, 8], hoopY: [21, 34, 21], pts: [2, 3, 2], top: 89 };
 const W = CFG.island.waterLevel, R_PICK = 2.6, SPD = 13, PHI = 1.618;
@@ -53,6 +54,7 @@ export function create(ctx, magic, { toWorld }) {
     board = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(boardC), depthWrite: false })); board.scale.set(21, 5.25, 1); board.position.set(0, W + 55, 0);
     G.add(m1, m2, board); for (const m of G.children) { m.updateMatrix(); m.matrixAutoUpdate = false; }
     scene.add(G); drawBoard();
+    applyBaked('academy-pitch', G);
   }
   function unbuild() { if (!G) return; if (M) endMatch(true); if (R) endRings(true); scene.remove(G); G.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); } }); G = null; }
   function drawBoard() {
