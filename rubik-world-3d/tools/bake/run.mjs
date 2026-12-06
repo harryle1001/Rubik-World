@@ -65,16 +65,19 @@ function bakeOne(zone) {
 }
 
 async function detectChangedZones(url) {
-  const browser = await chromium.launch({ args: launchArgs() });
+  let browser = null, page = null;
   const reasons = new Map();
   const mark = (z, why) => {
     if (!ZONES[z]) return;
     if (!reasons.has(z)) reasons.set(z, new Set());
     reasons.get(z).add(why);
   };
-  let page = null;
   async function openPage() {
     if (page) await page.close().catch(() => {});
+    if (!browser || !browser.isConnected()) {
+      if (browser) await browser.close().catch(() => {});
+      browser = await chromium.launch({ args: launchArgs() });
+    }
     page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     page.on('console', m => {
       const mm = m.text().match(/\[baked\]\s+([^\s:]+):.*lưới đã đổi hình/);
@@ -89,48 +92,53 @@ async function detectChangedZones(url) {
     const entries = Object.entries(ZONES);
     for (let idx = 0; idx < entries.length; idx++) {
       const [zone, Z] = entries[idx];
-      try {
-        const already = await page.evaluate(r => !!window.__island.scene.getObjectByName(r), Z.ready);
-        if (!already) {
-          await page.evaluate(`(${Z.go.toString()})()`);
-          await page.waitForFunction(r => !!window.__island.scene.getObjectByName(r), Z.ready, { timeout: 15000, polling: 250 }).catch(() => false);
-        }
-        await page.waitForTimeout(already ? 700 : 1800);
-        const info = await page.evaluate(async ({ zone, root }) => {
-          const B = await import('/js/island/baked.js');
-          const scene = window.__island.scene, r = scene.getObjectByName(root);
-          const sceneDetails = [];
-          scene.traverse(o => { if (/-detail$/.test(o.name) || o.userData?.detail) sceneDetails.push(o.name); });
-          if (!r) return { stale: 0, hasDetail: false, sceneDetails };
-          let hasDetail = false;
-          const checkSub = obj => obj.traverse(o => { if (/-detail$/.test(o.name) || o.userData?.detail) hasDetail = true; });
-          checkSub(r);
-          if (!hasDetail && r.parent && r.parent !== scene) checkSub(r.parent);
-          const keys = B.bakeKeys(r);
-          let stale = 0;
-          try {
-            const res = await fetch(`/assets/baked/${zone}.json`);
-            if (res.ok) {
-              const meta = await res.json();
-              for (const { key, mesh } of keys) {
-                const e = meta.meshes?.[key];
-                if (e && (e.n !== mesh.geometry.attributes.position.count || e.hash !== B.geoHash(mesh.geometry))) stale++;
+      for (let tries = 0; tries < 2; tries++) {
+        try {
+          const already = await page.evaluate(r => !!window.__island.scene.getObjectByName(r), Z.ready);
+          if (!already) {
+            await page.evaluate(`(${Z.go.toString()})()`);
+            await page.waitForFunction(r => !!window.__island.scene.getObjectByName(r) && !window.__island.zoneBusy, Z.ready, { timeout: 45000, polling: 250 }).catch(() => false);
+          }
+          await page.waitForTimeout(already ? 700 : 1800);
+          const info = await page.evaluate(async ({ zone, root }) => {
+            const B = await import('/js/island/baked.js');
+            const scene = window.__island.scene, r = scene.getObjectByName(root);
+            const sceneDetails = [];
+            scene.traverse(o => { if (/-detail$/.test(o.name) || o.userData?.detail) sceneDetails.push(o.name); });
+            if (!r) return { stale: 0, hasDetail: false, sceneDetails };
+            let hasDetail = false;
+            const checkSub = obj => obj.traverse(o => { if (/-detail$/.test(o.name) || o.userData?.detail) hasDetail = true; });
+            checkSub(r);
+            if (!hasDetail && r.parent && r.parent !== scene) checkSub(r.parent);
+            const keys = B.bakeKeys(r);
+            let stale = 0;
+            try {
+              const res = await fetch(`/assets/baked/${zone}.json`);
+              if (res.ok) {
+                const meta = await res.json();
+                for (const { key, mesh } of keys) {
+                  const e = meta.meshes?.[key];
+                  if (e && (e.n !== mesh.geometry.attributes.position.count || e.hash !== B.geoHash(mesh.geometry))) stale++;
+                }
               }
-            }
-          } catch {}
-          return { stale, hasDetail, sceneDetails };
-        }, { zone, root: Z.root });
-        if (info.stale > 0) mark(zone, `đổi hình (${info.stale} lưới)`);
-        if (info.hasDetail) mark(zone, 'có *-detail');
-        for (const dName of info.sceneDetails) if (DETAIL_TO_ZONE[dName]) mark(DETAIL_TO_ZONE[dName], `có ${dName}`);
-      } catch (e) {
-        console.warn(`! lỗi rà ${zone}, mở lại trang:`, e.message.split('\n')[0]);
-        await openPage();
+            } catch {}
+            return { stale, hasDetail, sceneDetails };
+          }, { zone, root: Z.root });
+          if (info.stale > 0) mark(zone, `đổi hình (${info.stale} lưới)`);
+          if (info.hasDetail) mark(zone, 'có *-detail');
+          for (const dName of info.sceneDetails) if (DETAIL_TO_ZONE[dName]) mark(DETAIL_TO_ZONE[dName], `có ${dName}`);
+          break;
+        } catch (e) {
+          console.warn(`! lỗi rà ${zone} (lần ${tries + 1}), mở lại trang:`, e.message.split('\n')[0]);
+          if (browser) await browser.close().catch(() => {});
+          browser = null; page = null;
+          await openPage();
+        }
       }
       if ((idx + 1) % 10 === 0 || idx + 1 === entries.length) console.log(`  [${idx + 1}/${entries.length}] đã rà tới ${zone}`);
     }
   } finally {
-    await browser.close();
+    if (browser) await browser.close().catch(() => {});
   }
   return Object.keys(ZONES).filter(z => reasons.has(z)).map(z => ({ zone: z, why: [...reasons.get(z)].join(', ') }));
 }

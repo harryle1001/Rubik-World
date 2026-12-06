@@ -1,1 +1,1 @@
-{"v": 1, "zone": "zone-C", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"town-eastC#0": {"hash": "10k8wd0:79077", "n": 79077, "off": 0}}}
+{"v": 1, "zone": "zone-C", "ao_m": 1.618, "samples": 64, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"town-eastC#0": {"hash": "10k8wd0:79077", "n": 79077, "off": 0}}}
