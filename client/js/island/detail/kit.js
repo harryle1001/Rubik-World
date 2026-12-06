@@ -125,8 +125,7 @@ export function roundTree(b, x, y, z, s, col, col2) {
 export function palmTree(b, x, y, z, s, ry) {
   b.group(x, y, z, ry, () => {
     b.cyl(0.1 * s, 0.2 * s, 5.0 * s, 0.25 * s, 0, 0, C.wood, 6, 0, 0, -0.1);
-    const frond = cached('frond', () => new THREE.ConeGeometry(0.2, 2.5, 3).translate(0, 1.25, 0).rotateZ(-1.25).scale(1, 1, 0.45));
-    for (let i = 0; i < 7; i++) b.push(frond.clone(), C.green, 0.45 * s, 4.95 * s, 0, i / 7 * Math.PI * 2, 0, 0, s, s, s);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; b.push(new THREE.IcosahedronGeometry(1, 0), i % 2 ? C.green : C.greenL, 0.45 * s + Math.cos(a) * 1.0 * s, 4.95 * s - 0.15 * s, Math.sin(a) * 1.0 * s, -a, 0, -0.32, 1.3 * s, 0.1 * s, 0.38 * s); }
     b.ball(0.2 * s, 0.45 * s, 4.9 * s, 0.1 * s, C.woodD);
   });
 }

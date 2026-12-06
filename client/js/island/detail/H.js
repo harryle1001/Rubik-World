@@ -2,7 +2,7 @@
 // Thêm: 16 ô dù biển · 24 ghế nằm · 14 dừa · 16 chậu hoa đá · cỏ chân tường (Instanced) · 6 học sinh/khách nhỏ.
 import * as THREE from 'three';
 import { EXTRA } from '../layout.js';
-import { createDetail, C, tuftGeo, palmTree, umbrella, lounger, pot, kid } from './kit.js';
+import { createDetail, C, tuftGeo, palmTree, umbrella, lounger, pot, kid, cabana, bigBed, lampPost, tileRing } from './kit.js';
 
 export function buildDetail(ctx, root, ex = {}) {
   const R = EXTRA.find(e => e.id === 'H').r, [x0, z0, x1, z1] = R, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, sandX = x0 + 32, hx = x1 - 9, px = hx - 34, pz = cz;
@@ -37,5 +37,14 @@ export function buildDetail(ctx, root, ex = {}) {
     d.inst(tuftGeo(), items, 0.5); }
   // 8) khách nhỏ ×6 rải trên bãi và lối quanh hồ
   { const cols = [C.red, C.blue, C.yellow]; let n = 0; for (let k = 0; k < 50 && n < 6; k++) { const p = d.spot(0.6, () => k % 2 ? sandZ() : [px - 8 + d.r2(-1, 1), pz + d.r2(-16, 16)], 1); if (p) { kid(b, p[0], Y(...p), p[1], rnd() * 6.28, cols[n % 3]); n++; } } }
+  // ===== VÒNG 2 =====
+  const gy = (ex.Y ?? Y(px, pz) + 0.15) + 0.04;
+  // lát gạch quanh hồ bơi: 2 vòng elip xen màu + cabana ×6 + luống hoa ×8 + đèn lối đi ×12
+  tileRing(b, px, gy, pz, 0.9, 1.0, 44, C.cream, C.stoneW, 11.0, 23.8); tileRing(b, px, gy, pz, 1.0, 1.04, 44, C.stoneWD, C.stoneWD, 11.0, 23.8);
+  { let n = 0; for (let k = 0; k < 60 && n < 6; k++) { const a = (n / 6) * Math.PI * 2 + 0.5 + k * 0.02, x = px + Math.cos(a) * 15, z = pz + Math.sin(a) * 28; if (d.free(x, z, 2.2)) { d.claim(x, z, 2.2); cabana(b, x, Y(x, z) - 0.02, z, a + Math.PI, [C.red, C.blue, C.yellow][n % 3]); n++; } }
+    for (let k = 0; k < 6 && n < 8; k++) { const p = d.spot(2.4, () => [d.r2(x0 + 4, sandX - 3), d.r2(z0 + 4, z1 - 4)], 40); if (p) { cabana(b, p[0], Y(...p) - 0.02, p[1], rnd() * 6.28, [C.orange, C.blue][n % 2]); n++; } } }
+  { let n = 0; for (let k = 0; k < 200 && n < 8; k++) { const x = d.r2(sandX + 3, hx - 15), z = cz + (rnd() < 0.5 ? -1 : 1) * d.r2(10, 27); if (d.free(x, z, 3.4)) { d.claim(x, z, 3.4); bigBed(b, x, Y(x, z) - 0.02, z, rnd() < 0.5 ? 0 : Math.PI / 2, 6, 2.2, [[C.flowerRed, C.yellow, C.white], [C.flowerPink, C.orange, C.yellow]][n % 2]); n++; } } }
+  { let n = 0; for (let k = 0; k < 40 && n < 12; k++) { const a = k / 40 * Math.PI * 2, x = px + Math.cos(a) * 12.8, z = pz + Math.sin(a) * 25.6; if (d.free(x, z, 0.4)) { d.claim(x, z, 0.4); lampPost(b, x, Y(x, z) - 0.03, z, 2.8); n++; } } }
+  { const items = []; for (let i = 0; i < 300 && items.length < 120; i++) { const x = rnd() < 0.5 ? d.r2(x0 + 3, sandX) : d.r2(sandX + 1, hx - 14), z = d.r2(z0 + 3, z1 - 3); if (d.free(x, z, 0.3)) { d.claim(x, z, 0.3); items.push({ x, y: Y(x, z) - 0.02, z, s: d.r2(1, 1.7), ry: rnd() * 6.28, col: x < sandX ? '#b9c36a' : C.green }); } } d.inst(tuftGeo(), items, 1.7); }
   return d.finish(root);
 }
