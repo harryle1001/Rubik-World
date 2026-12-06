@@ -288,11 +288,18 @@ export function createSchoolCampus(ctx) {
     arcPrism(bEx, r1 - 0.45, r1, Y_FLOOR + Htot, Y_FLOOR + Htot + 0.45, wa0, wa1, C.trim, 12);
   }
 
-  // Tường vách ngăn 6 phòng học + 2 đầu hồi (tại các ranh giới 2 nhịp)
+  // Tường vách ngăn 6 phòng học + 2 đầu hồi (chia đốt theo r & 3 tầng cao để collide.js kín ở mọi ô)
   for (const bi of [0, 2, 4, 6, 7, 9, 11, 13]) {
     const ba = bay0(bi), end = bi === 0 || bi === 6 || bi === 7 || bi === 13;
     const ra = end ? r0 : rLoggia;
-    arcPrism(bEx, ra, r1, Y_FLOOR, Y_FLOOR + (end ? Htot : H1), ba - 0.0025, ba + 0.0025, C.wall, 1);
+    const nR = Math.ceil((r1 - ra) / 0.65);
+    for (let j = 0; j < nR; j++) {
+      const rr0 = ra + (r1 - ra) * j / nR, rr1 = ra + (r1 - ra) * (j + 1) / nR;
+      for (const [ya, yb] of [[Y_FLOOR, Y_FLOOR + 1.8], [Y_FLOOR + 1.8, Y_FLOOR + 3.6], [Y_FLOOR + 3.6, Y_FLOOR + H1]]) {
+        arcPrism(bEx, rr0, rr1, ya, yb, ba - 0.0032, ba + 0.0032, C.wall, 1);
+      }
+    }
+    if (end) arcPrism(bEx, ra, r1, Y_FLOOR + H1, Y_FLOOR + Htot, ba - 0.0025, ba + 0.0025, C.wall, 1);
     if (end && (bi === 0 || bi === 13)) {
       // Cửa sổ đầu hồi hướng tholos ở tầng 2-3; tầng trệt để thông cho hiên nối
       arcPrism(bEx, r0, rLoggia, Y_FLOOR + H1, Y_FLOOR + Htot, ba - 0.003, ba + 0.003, C.wall, 1);
@@ -308,13 +315,13 @@ export function createSchoolCampus(ctx) {
     // Tầng trệt: tường phòng học (r 73..73,45): nhịp lẻ gần trục có cửa mở được, nhịp chẵn có cửa sổ vòm
     const isDoorBay = (i < 6 && i % 2 === 1) || (i > 6 && i % 2 === 1);
     if (isDoorBay) {
-      const doorOpenFrac = (PHI + 0.16) / (rLoggia * dA);
+      const doorOpenFrac = (PHI + 0.58) / (rLoggia * dA);
       arcArchBay(bEx, bGlass, rLoggia, rLoggia + 0.45, Y_FLOOR, Y_FLOOR + H1 - 0.22, ba, bb, doorOpenFrac, Y_FLOOR, Y_FLOOR + PHI * PHI, Y_FLOOR + 3.65, C.wall, C.trim, true, Y_FLOOR + PHI * PHI);
       const halfO = dA * doorOpenFrac / 2;
-      for (const sd of [-1, 1]) arcPrism(bEx, rLoggia - 0.04, rLoggia + 0.49, Y_FLOOR, Y_FLOOR + PHI * PHI + 0.04, aMid + sd * (halfO - 0.002), aMid + sd * halfO, C.trim, 1);
+      for (const sd of [-1, 1]) arcPrism(bEx, rLoggia - 0.04, rLoggia + 0.49, Y_FLOOR, Y_FLOOR + PHI * PHI + 0.04, aMid + sd * (halfO - 0.001), aMid + sd * halfO, C.trim, 1);
       const rD = rLoggia + 0.22, dx = rD * Math.cos(aMid), dz = rD * Math.sin(aMid);
       const ry = -PI / 2 - aMid;
-      doors.push(ctx.doors.add({ x: dx, y: Y_FLOOR, z: dz, ry, w: PHI, h: PHI * PHI, double: true, parent: group, name: 'school-campus-door' }));
+      doors.push(ctx.doors.add({ x: dx, y: Y_FLOOR, z: dz, ry, w: PHI + 0.36, h: PHI * PHI, double: true, parent: group, name: 'school-campus-door' }));
     } else {
       arcArchBay(bEx, bGlass, rLoggia, rLoggia + 0.45, Y_FLOOR, Y_FLOOR + H1 - 0.22, ba, bb, 0.46, Y_FLOOR + 0.9, Y_FLOOR + 2.6, Y_FLOOR + 3.6, C.wall, C.trim, true);
     }
