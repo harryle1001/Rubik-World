@@ -270,7 +270,7 @@ const D2 = {
       { b: 'chest', g: part(new THREE.TorusGeometry(0.072 * s, 0.005 * s, 3, 13), C('brass'), M(0, K.neckY + 0.055 * s, K.chestZ, PI / 2)) }];
     const yT = K.hipsY + 0.06 * s, L = yT - (K.kneeY - 0.2 * s);   // 2 tà: xoè ra ngoài váy (cong 0,13 ở gấu), tà trước theo hông
     for (const [z, b, sw, dir] of [[K.chestZ + 0.12 * s, 'hips', 0, 1], [K.chestZ - 0.12 * s, 'chest', 1, -1]])
-      out.push({ b, sw, kind: 'shell', g: part(warp(new THREE.BoxGeometry(0.24 * s, L, 0.008 * s, 3, 8, 1), v => { const t = (L / 2 - v.y) / L; v.x *= 1 + 0.15 * t; v.z += dir * 0.13 * s * Math.sqrt(Math.max(0, t)); }), C('rubikB'), M(0, yT - L / 2, z)) });
+      out.push({ b, sw, kind: 'shell', g: part(warp(new THREE.BoxGeometry(0.24 * s, L, 0.008 * s, 3, 8, 1), v => { const t = Math.max(0, (L / 2 - v.y) / L); v.x *= 1 + 0.15 * t; v.z += dir * 0.13 * s * Math.sqrt(t); }), C('rubikB'), M(0, yT - L / 2, z)) });
     const a = V(0, K.neckY - 0.02 * s, fz), b2 = V(-0.1 * s, K.shY - 0.08 * s, fz + 0.01 * s); out.push({ b: 'chest', g: rod(a, b2, 0.003 * s, C('brass'), 3) });
     for (let i = 0; i < 5; i++) { const p = a.clone().lerp(b2, (i + 0.5) / 5); out.push({ b: 'chest', g: part(new THREE.IcosahedronGeometry(0.007 * s, 0), C('brass'), M(p.x, p.y, p.z + 0.004 * s)) }); }
     return out;
