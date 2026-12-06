@@ -7,7 +7,7 @@ import { Batch } from '../decor.js';
 import { toon } from '../style.js';
 import { PAL, matV } from '../sample/palette.js';
 import { zenNoPlant } from '../zone-zen.js';
-import { C, TF, stoneLamp, roundTree, rock, cached } from './kit-n2.js';
+import { C, TF, roundTree, rock, cached } from './kit-n2.js';
 
 const PATH = [
   [-5, 13], [-10, 13.5], [-15, 13], [-20, 16], [-26, 20], [-33, 19], [-36, 12], [-33, 4],
@@ -83,6 +83,16 @@ const wildFlowerGeo = () => cached('i-wild-flower-v2', () => {
   return mergeGeometries(parts);
 });
 
+// Đèn đá tōrō bản vững (0,6 × 1,45 × 0,6 m): trụ đá dày hơn để va chạm ổn định
+function stoneLampSolid(b, x, y, z, col = C.cream) {
+  b.cyl(0.32, 0.36, 0.22, x, y, z, C.creamD, 6);
+  b.cyl(0.18, 0.21, 0.56, x, y + 0.22, z, col, 6);
+  b.cyl(0.32, 0.25, 0.12, x, y + 0.78, z, C.creamD, 6);
+  b.box(0.42, 0.3, 0.42, x, y + 0.9, z, '#ffd36e', Math.PI / 4);
+  b.cone(0.48, 0.32, x, y + 1.2, z, C.creamD, 6);
+  b.ball(0.09, x, y + 1.56, z, col);
+}
+
 // Bia đá hình sách đứng (~1,2 × 2,45 × 0,6 m) có bệ rộng để dễ đọc từ trên cao và mặt đất
 function bookStele(b, x, y, z, ry) {
   b.group(x, y, z, ry, () => {
@@ -134,11 +144,11 @@ export function addIPlus(ctx, d) {
   const lampSpots = [
     [-8, 15.6], [-16, 15.8], [-23, 21.6], [-32, 21.6], [-38.2, 12], [-32.5, 1.5],
     [-23, -11], [-14.5, -20.6], [0, -20.2], [11.5, -19.5], [21.2, -14.5], [24.6, -7],
-    [22.4, 4.2], [14.2, 11.2], [-18.2, 4], [-7.6, 1.2], [7.6, -4], [-7.8, -11.5], [7.8, -11.5],
+    [22.4, 4.2], [14.2, 11.2], [-18.2, 4], [-7.6, 1.2], [7.6, -4],
     [7.4, 2.8], [9.2, 7.6], [-8.4, 7.6], [4.5, 20.5], [-4.5, 20.5],
   ];
   for (const [u, v] of lampSpots) {
-    placeUV(u, v, 0.5, (x, z) => stoneLamp(b, x, H(x, z) - 0.04, z, C.cream));
+    placeUV(u, v, 0.55, (x, z) => stoneLampSolid(b, x, H(x, z) - 0.04, z, C.cream));
   }
 
   // 2) Bia đá hình sách dày hơn (+10 bia đứng + 4 bệ sách mở: có vị trí ngay bên phải cổng/sân trong khung ground & bãi trước trong khung top)
