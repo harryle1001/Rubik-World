@@ -1,7 +1,8 @@
 // detail/c.js — Lớp chi tiết khu C "Thư viện & Phố mua sắm" (đợt 2). Group 'C-detail', userData.detail = true.
 // Thêm: quầy hàng mái bạt ×6, biển hiệu treo ×8, kệ sách ngoài trời ×3, bồn cây tròn có ghế ×4, chậu hoa ×16, cỏ chân tường ×40,
 // học sinh ×6. KHÔNG làm: "lối lát đá" (vật liệu nền, ghi báo cáo), rêu decal.
-import { Acc, PXM, px2w, rng, makePlacer, scan, tryAt, wallDecor, finish, stall, hangSign, bookshelf, planter, student, treeLayer, scatterTrees, flowerBed, umbrella, tileRect, grassPatches } from './kit.js';
+import { Acc, PXM, px2w, rng, makePlacer, scan, tryAt, wallDecor, finish, stall, hangSign, bookshelf, planter, student, scatterTrees, flowerBed, umbrella, grassPatches } from './kit.js';
+import { buildCPlus } from './c-plus.js';
 import { TOWN_Y } from '../layout.js';
 
 export function buildDetail(ctx, root) {
@@ -22,13 +23,12 @@ export function buildDetail(ctx, root) {
   // 5) chậu hoa ×16 + cỏ chân tường ×40 theo mặt nhà; 6) học sinh ×6 trên sân lát và vỉa hè
   const d = wallDecor(P, A, R, Y, 16, 40);
   scan(P, R, [100, -172, 218, -166], 6, 0.7, (x, z, i) => student(A, x, Y, z, R() * 6.28, i), 300);
-  // ===== vòng 2: quảng trường gạch đỏ-kem, bồn hoa, ô dù, cỏ sáng, cây dày =====
+  // ===== vòng 2: quảng trường gạch đỏ 2 tông trầm + viền kem, bồn hoa, ô dù, cỏ sáng, cây dày =====
   const H = (x, z) => Math.max(ctx.terrain.heightAt(x, z), TOWN_Y - 0.15);
-  tileRect(A, P, [96, -178.8, 220, -164.7], Y + 0.14, 2.0, 'roofL', 'stoneCreamL');
   [104, 118, 132, 146, 160, 174, 188, 202, 214].forEach((x, i) => { P.take2(x, -166.9, 1.3) && flowerBed(A, x, Y, -166.9, 1.0, i); });
   for (let i = 0; i < 10; i++) tryAt(P, 1.6, [[134 + i * 8.6, -168.4], [134 + i * 8.6, -175.4]], (x, z) => umbrella(A, x, Y, z, i));
   grassPatches(A, P, R, [92.7, -190.7, 222.7, -124.7], 40, H, 2.8, 5.4);
   const okC = (x, z) => !(x > 94 && x < 222 && z > -180 && z < -164);   // quảng trường lát gạch: giữ trống lối đi
   const T = scatterTrees(P, R, [92.7, -190.7, 222.7, -124.7], 70, 1.7, [2, 2, 0, 0, 1, 3, 4, 4, 6], H, okC).concat(scatterTrees(P, R, [92.7, -190.7, 222.7, -124.7], 40, 0.9, [5], H, okC));
-  return finish(root, 'C-detail', A, d.tufts, treeLayer(T, 'C', ctx), ctx);
+  return finish(root, 'C-detail', A, d.tufts, buildCPlus(ctx, P, A, H, R, T, Y), ctx);
 }
