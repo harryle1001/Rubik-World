@@ -111,7 +111,7 @@ def _annotate_sheet(sheet, view, d, h, m, iou, de):
     bar = np.full((bar_h, W, 3), (0.12, 0.13, 0.17), np.float32)
     ok = d >= NGUONG["dat"]
     status = "DAT" if ok else "TRUOT"
-    label = f"{view.upper()} | DIEM {d:.2f}/10 | IOU {iou:.3f} | DE {de:.1f} | HINH {h:.1f} | MAU {m:.1f} | "
+    label = f"{view.upper()} {d:.2f}/10 | IOU {iou:.2f} | DE {de:.1f} | H {h:.1f} M {m:.1f} | "
     _draw_text(bar, label, 10, 7, (0.96, 0.95, 0.90), scale=2)
     sx = 10 + len(label) * 12
     _draw_text(bar, status, sx, 7, (0.28, 0.88, 0.45) if ok else (0.96, 0.32, 0.28), scale=2)
