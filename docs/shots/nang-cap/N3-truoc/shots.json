@@ -1,0 +1,72 @@
+{
+ "res": [
+  {
+   "id": "E",
+   "n": "Làng nổi trên biển",
+   "ground": {
+    "calls": 120,
+    "tris": 298316
+   },
+   "top": {
+    "calls": 127,
+    "tris": 229355
+   }
+  },
+  {
+   "id": "reg:coral",
+   "n": "Quần đảo San Hô",
+   "ground": {
+    "calls": 103,
+    "tris": 281288
+   },
+   "top": {
+    "calls": 75,
+    "tris": 131888
+   }
+  },
+  {
+   "id": "mp:Hải đăng Mũi Sóng",
+   "n": "Hải đăng Mũi Sóng",
+   "ground": {
+    "calls": 191,
+    "tris": 363013
+   },
+   "top": {
+    "calls": 100,
+    "tris": 161155
+   }
+  },
+  {
+   "id": "mp:Làng chài Vịnh Én",
+   "n": "Làng chài Vịnh Én",
+   "ground": {
+    "calls": 199,
+    "tris": 430945
+   },
+   "top": {
+    "calls": 170,
+    "tris": 390980
+   }
+  },
+  {
+   "id": "islet",
+   "n": "Đảo Đồi Thông",
+   "ground": {
+    "calls": 147,
+    "tris": 324788
+   },
+   "top": {
+    "calls": 65,
+    "tris": 103068
+   }
+  }
+ ],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

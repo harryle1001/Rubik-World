@@ -10,6 +10,7 @@ import { placeKit } from '../kit.js';
 import { CFG } from '../config.js';
 import { Batch } from '../academy/geo.js';
 import { matV, mat } from '../sample/palette.js';
+import { buildDetail } from './detail.js';   // lớp chi tiết đợt 2 (group 'lang-chai-detail', userData.detail)
 import { PHI, BAY, toW, NAME, DECK_Y, PIER_V, PIER_U0, PIER_U1, PIER_W, HEAD_W, HEAD_D, HOUSES, DECKS, CAGES, SEAWEED, WEST, PONTOON } from './site.js';
 
 const WOOD = '#b07a48', WOOD_D = '#7a5232', WOOD_L = '#c99a62', POST = '#5c4030', BAMBOO = '#c9b06a', ROPE = '#d9c9a0';
@@ -223,6 +224,7 @@ export function createVillage(ctx) {
     if ((tick -= dt) <= 0) { tick = 0.5; for (const m of freshIM) if (m.visible !== market) m.visible = market; const pull = hr >= 15.8 && hr < 18.4; if (seine.visible !== pull) seine.visible = pull; }
     if (d < 233) { const cy = terrain.waveHeight(cage.position.x, cage.position.z) * 0.5; cage.position.y += (cy - cage.position.y) * Math.min(1, dt * 3); cage.rotation.z = Math.sin(t * 0.8) * 0.012; weed.position.y = terrain.waveHeight(weed.position.x, weed.position.z) * 0.8; }
   }
+  buildDetail(ctx, root, { shoreU, hutPos });   // đợt 2: chi tiết thêm (nằm trong root → ẩn/hiện cùng làng)
   return { update, root, decks, shoreU, hutPos, racks, dry, stalls, mats: mats.map(([du, v]) => ({ u: shoreU(v) + du, v })), cage, weed, get market() { const h = ctx.sky.state.hour; return h >= 4.9 && h < 8.5; } };
 }
 export { PHI };

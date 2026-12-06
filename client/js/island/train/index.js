@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { ISLET, ISLET_BOUND, isletHeight, nearest, at, S_A, S_B } from './route.js';
 import { buildTrack, plantIslet } from './track.js';
+import { buildDetail as buildIsletDetail } from './detail.js';
 import { buildStations, stationGround } from './stations.js';
 import { createConsist } from './consist.js';
 import { createRide } from './ride.js';
@@ -23,6 +24,7 @@ export function createTrain(ctx) {
 
   const track = buildTrack(ctx, terrain.heightAt);
   plantIslet(ctx, nearest);
+  buildIsletDetail(ctx, ctx.scene);
   const stations = buildStations(ctx);
   const consist = createConsist(ctx);
   const interior = createInterior(ctx, consist);
