@@ -61,7 +61,7 @@ export function buildDetail(ctx, g, R) {
   { const CC = [COL.red, COL.orange, COL.yellow, COL.blue, COL.pink, COL.purple, COL.teal]; let n = 0, gg = 0;
     while (n < 28 && gg++ < 900) { const [iu, iv, ir] = ISLETS[n % 5 === 4 ? 1 + (n >> 2) % 4 : (n % 3 === 0 ? 0 : (n >> 1) % 5)], a = rnd() * TAU, r = ir + 2.5 + rnd() * 7.5, u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, hy = h(u, v);
       if (hy > 0.15 || hy < REEF_Y - 1.0 || ISLETS.some(([a2, b2, r2]) => Math.hypot(u - a2, v - b2) < r2 + 1.6) || (Math.abs(u - pierU(seaT)[0]) < 7 && Math.abs(v - pierU(seaT)[1]) < 8)) continue;
-      const y = Math.max(-0.42, hy), col = CC[Math.floor(rnd() * CC.length)], col2 = CC[Math.floor(rnd() * CC.length)], s = 1.05 + rnd() * 0.65, type = n % 4; n++;
+      const y = Math.max(-0.28, hy), col = CC[Math.floor(rnd() * CC.length)], col2 = CC[Math.floor(rnd() * CC.length)], s = 1.15 + rnd() * 0.65, type = n % 4; n++;
       k.in('soft', () => {
         if (type === 0) { for (let i = 0; i < 5; i++) { const b = i / 5 * TAU; k.bar([u, y, v], [u + Math.cos(b) * 0.5 * s, y + (0.55 + rnd() * 0.4) * s, v + Math.sin(b) * 0.5 * s], 0.15 * s, i % 2 ? col : col2, 0.06 * s); } k.ball(u, y + 0.15 * s, v, 0.32 * s, col, 1, 0.7, 1, 6); }
         else if (type === 1) { k.ball(u, y + 0.2 * s, v, 0.55 * s, col, 1.2, 0.62, 1.05, 7); k.ball(u + 0.3 * s, y + 0.15 * s, v + 0.2 * s, 0.32 * s, col2, 1, 0.7, 1, 6); }
