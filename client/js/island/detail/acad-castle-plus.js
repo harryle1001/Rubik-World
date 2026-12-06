@@ -1,15 +1,16 @@
-// detail/acad-castle-plus.js — Nâng mật độ đợt 2 cho Lâu đài Học viện Pha Lê (acad-castle).
-// Gọi từ detail/acad-castle.js, add vào cùng group 'acad-castle-detail' (6 lần vẽ thêm → tổng 10 ≤ 21).
+// detail/acad-castle-plus.js — Nâng mật độ đợt 2 (vòng 2) cho Lâu đài Học viện Pha Lê (acad-castle).
+// Gọi từ detail/acad-castle.js, add vào cùng group 'acad-castle-detail' (7 lần vẽ thêm → tổng 14 ≤ 21).
 import * as THREE from 'three';
 import { PHI } from '../layout.js';
 import { PAL, matV, shade } from '../standard.js';
 import { toon } from '../style.js';
 import { Batch } from '../academy/geo.js';
-import { PLAT, CASTLE_L, TOWERS, WATCH } from '../academy/plan.js';
+import { C, PLAT, CASTLE_L, TOWERS, WATCH } from '../academy/plan.js';
 
 const Y = PLAT.y;
 const AMETHYST = PAL.rubikB.color.clone().lerp(PAL.flowerPink.color, 0.45);
 const AQUA_CRYSTAL = PAL.glass.color.clone().lerp(PAL.rubikB.color, 0.35);
+const WATER_GLOW = PAL.glass.color.clone().lerp(PAL.lampGlow.color, 0.22);
 
 function makeInst(geo, items, itemR, name, noCollide = false) {
   const im = new THREE.InstancedMesh(geo, matV(), items.length);
@@ -39,150 +40,246 @@ function treeProto() {
   const b = new Batch();
   const woodD = PAL.woodD.color, wood = PAL.wood.color;
   const leaf = PAL.leaf.color, leafD = PAL.leafD.color, grass = PAL.grass.color;
-  // Thân cây cao 2,4 m + rễ xòe + 3 cụm tán lá xanh nhiều tầng (cao tổng ~5,2 m, thấy rõ từ trên cao)
-  b.cyl(0, 0, 0, 0.34, 0.45, woodD, 6, 0.24);
-  b.cyl(0, 0.4, 0, 0.24, 2.1, wood, 6, 0.16);
-  b.add(new THREE.DodecahedronGeometry(1.45, 0), leafD, 0, 3.15, 0, 0.2, 0, 0, 1.15, 0.85, 1.15);
-  b.add(new THREE.DodecahedronGeometry(1.18, 0), leaf, -0.62, 3.75, 0.42, 0.9, 0, 0, 1.05, 0.82, 1.05);
-  b.add(new THREE.DodecahedronGeometry(1.05, 0), grass, 0.58, 3.85, -0.38, 1.8, 0, 0, 1.0, 0.85, 1.0);
-  b.add(new THREE.DodecahedronGeometry(0.88, 0), leaf, 0, 4.55, 0.1, 2.4, 0, 0, 1.05, 0.78, 1.05);
+  // Thân phân nhánh tự nhiên + 6 cụm tán nhiều tầng (3 tông xanh, không kẹo mút)
+  b.cyl(0, 0, 0, 0.32, 0.48, woodD, 6, 0.22);
+  b.cyl(0, 0.42, 0, 0.22, 1.95, wood, 6, 0.14);
+  b.add(new THREE.CylinderGeometry(0.08, 0.13, 1.25, 5), woodD, -0.32, 2.25, 0.18, 0.28, 0, 0.52);
+  b.add(new THREE.CylinderGeometry(0.08, 0.12, 1.15, 5), woodD, 0.34, 2.35, -0.2, -0.24, 0, -0.48);
+  b.add(new THREE.DodecahedronGeometry(1.22, 0), leafD, 0, 2.85, 0, 0.2, 0, 0, 1.18, 0.78, 1.12);
+  b.add(new THREE.DodecahedronGeometry(1.02, 0), leaf, -0.78, 3.35, 0.42, 0.9, 0, 0, 1.05, 0.82, 0.98);
+  b.add(new THREE.DodecahedronGeometry(0.95, 0), grass, 0.72, 3.45, -0.36, 1.7, 0, 0, 1.02, 0.8, 1.04);
+  b.add(new THREE.DodecahedronGeometry(0.86, 0), leaf, 0.22, 3.85, 0.58, 2.3, 0, 0, 0.95, 0.76, 0.95);
+  b.add(new THREE.DodecahedronGeometry(0.76, 0), leafD, -0.35, 4.05, -0.45, 0.6, 0, 0, 0.92, 0.74, 0.92);
+  b.add(new THREE.DodecahedronGeometry(0.72, 0), grass, 0.05, 4.45, 0.05, 1.2, 0, 0, 1.0, 0.72, 1.0);
   return b.build();
 }
 
 function bushProto() {
   const b = new Batch();
-  b.add(new THREE.DodecahedronGeometry(0.5, 0), PAL.leafD.color, 0, 0.3, 0, 0.4, 0, 0, 1.2, 0.72, 1.15);
-  b.add(new THREE.DodecahedronGeometry(0.38, 0), PAL.leaf.color, -0.25, 0.42, 0.14, 1.1, 0, 0, 1.05, 0.78, 1.05);
-  b.add(new THREE.DodecahedronGeometry(0.32, 0), PAL.grass.color, 0.26, 0.38, -0.1, 2.1, 0, 0, 1.0, 0.75, 1.0);
+  b.add(new THREE.DodecahedronGeometry(0.46, 0), PAL.leafD.color, 0, 0.28, 0, 0.4, 0, 0, 1.25, 0.68, 1.15);
+  b.add(new THREE.DodecahedronGeometry(0.36, 0), PAL.leaf.color, -0.26, 0.38, 0.12, 1.1, 0, 0, 1.05, 0.75, 1.05);
+  b.add(new THREE.DodecahedronGeometry(0.3, 0), PAL.grass.color, 0.25, 0.35, -0.1, 2.1, 0, 0, 1.0, 0.72, 1.0);
   for (const [dx, dy, dz, c] of [
-    [-0.22, 0.68, 0.18, PAL.flowerRed.color],
-    [0.18, 0.65, -0.12, PAL.flowerYellow.color],
-    [0.02, 0.72, 0.12, PAL.flowerPink.color],
-  ]) b.add(new THREE.OctahedronGeometry(0.11, 0), c, dx, dy, dz);
+    [-0.18, 0.62, 0.14, PAL.flowerRed.color],
+    [0.16, 0.6, -0.1, PAL.flowerYellow.color],
+  ]) b.add(new THREE.OctahedronGeometry(0.085, 0), c, dx, dy, dz);
   return b.build();
 }
 
-function bigBannerProto() {
+function wallBannerProto() {
   const b = new Batch();
   const cloth = shade('stoneCreamL', 1.08);
-  const w = 0.8 * PHI, h = 2.6 * PHI; // ×φ cỡ để thấy rõ từ trên cao
-  b.add(new THREE.CylinderGeometry(0.055, 0.055, w + 0.24, 6), PAL.brass.color, 0, 0, 0.12, 0, 0, Math.PI / 2);
-  b.box(-w / 2, w / 2, -h * 0.78, -0.02, 0.06, 0.16, cloth);
-  b.add(new THREE.ConeGeometry(w * 0.28, h * 0.24, 4).rotateY(Math.PI / 4).rotateX(Math.PI), cloth, -w * 0.25, -h * 0.88, 0.11, 0, 0, 0, 1.0, 1.0, 0.25);
-  b.add(new THREE.ConeGeometry(w * 0.28, h * 0.24, 4).rotateY(Math.PI / 4).rotateX(Math.PI), cloth, w * 0.25, -h * 0.88, 0.11, 0, 0, 0, 1.0, 1.0, 0.25);
-  b.box(-w / 2 - 0.04, w / 2 + 0.04, -0.14, 0.04, 0.04, 0.18, PAL.brass.color);
+  const w = 0.85, h = 2.65;
+  b.add(new THREE.CylinderGeometry(0.04, 0.04, w + 0.18, 6), PAL.brass.color, 0, 0, 0.09, 0, 0, Math.PI / 2);
+  b.box(-w / 2, w / 2, -h * 0.78, -0.02, 0.04, 0.12, cloth);
+  b.add(new THREE.ConeGeometry(w * 0.28, h * 0.24, 4).rotateY(Math.PI / 4).rotateX(Math.PI), cloth, -w * 0.24, -h * 0.88, 0.08, 0, 0, 0, 1.0, 1.0, 0.22);
+  b.add(new THREE.ConeGeometry(w * 0.28, h * 0.24, 4).rotateY(Math.PI / 4).rotateX(Math.PI), cloth, w * 0.24, -h * 0.88, 0.08, 0, 0, 0, 1.0, 1.0, 0.22);
+  b.box(-w / 2 - 0.03, w / 2 + 0.03, -0.1, 0.03, 0.03, 0.13, PAL.brass.color);
   return b.build();
 }
 
-function addTieredFlowerBed(b, cx, cz) {
-  // Luống hoa bậc 2 tầng (2,6 × 1,0 × 2,6 m — khớp concept ground-sau-b.png)
+function windowBoxProto() {
+  const b = new Batch();
+  b.box(-0.75, 0.75, 0, 0.28, -0.22, 0.22, PAL.woodD.color);
+  b.box(-0.78, 0.78, 0.24, 0.3, -0.25, 0.25, PAL.wood.color);
+  b.add(new THREE.DodecahedronGeometry(0.24, 0), PAL.leafD.color, -0.42, 0.38, 0, 0.3, 0, 0, 1.2, 0.68, 0.95);
+  b.add(new THREE.DodecahedronGeometry(0.24, 0), PAL.leaf.color, 0, 0.4, 0.02, 1.1, 0, 0, 1.25, 0.72, 0.95);
+  b.add(new THREE.DodecahedronGeometry(0.22, 0), PAL.grass.color, 0.44, 0.38, -0.02, 2.0, 0, 0, 1.15, 0.68, 0.95);
+  for (const [dx, c] of [[-0.5, PAL.flowerRed.color], [-0.16, PAL.flowerYellow.color], [0.18, PAL.flowerPink.color], [0.5, PAL.flowerWhite.color]]) {
+    b.add(new THREE.OctahedronGeometry(0.085, 0), c, dx, 0.56, 0.06);
+  }
+  return b.build();
+}
+
+function addTieredFlowerBed(b, cx, cz, y0) {
   const cols = [PAL.flowerRed.color, PAL.flowerYellow.color, PAL.flowerPink.color, PAL.flowerWhite.color];
-  b.box(cx - 1.35, cx + 1.35, Y, Y + 0.34, cz - 1.35, cz + 1.35, PAL.stoneWarm.color);
-  b.box(cx - 1.25, cx + 1.25, Y + 0.32, Y + 0.38, cz - 1.25, cz + 1.25, PAL.leafD.color);
-  b.box(cx - 0.85, cx + 0.85, Y + 0.36, Y + 0.72, cz - 0.85, cz + 0.85, PAL.roofL.color);
-  b.box(cx - 0.76, cx + 0.76, Y + 0.7, Y + 0.76, cz - 0.76, cz + 0.76, PAL.leaf.color);
+  b.box(cx - 1.35, cx + 1.35, y0, y0 + 0.34, cz - 1.35, cz + 1.35, PAL.stoneWarm.color);
+  b.box(cx - 1.25, cx + 1.25, y0 + 0.32, y0 + 0.38, cz - 1.25, cz + 1.25, PAL.leafD.color);
+  b.box(cx - 0.85, cx + 0.85, y0 + 0.36, y0 + 0.72, cz - 0.85, cz + 0.85, PAL.roofL.color);
+  b.box(cx - 0.76, cx + 0.76, y0 + 0.7, y0 + 0.76, cz - 0.76, cz + 0.76, PAL.leaf.color);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2, rx = cx + Math.cos(a) * 1.02, rz = cz + Math.sin(a) * 1.02;
-    b.add(new THREE.OctahedronGeometry(0.11, 0), cols[i % cols.length], rx, Y + 0.45, rz);
+    b.add(new THREE.OctahedronGeometry(0.11, 0), cols[i % cols.length], rx, y0 + 0.45, rz);
   }
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2 + 0.3, rx = cx + Math.cos(a) * 0.44, rz = cz + Math.sin(a) * 0.44;
-    b.add(new THREE.OctahedronGeometry(0.12, 0), cols[(i + 1) % cols.length], rx, Y + 0.86, rz);
+    b.add(new THREE.OctahedronGeometry(0.12, 0), cols[(i + 1) % cols.length], rx, y0 + 0.86, rz);
   }
 }
 
 function addCrystalCluster(gl, x, y, z, col, sc) {
-  gl.add(new THREE.OctahedronGeometry(0.65 * sc, 0), col, x, y + 0.85 * sc, z, 0.25, 0.1, 0.08, 0.82, 2.05, 0.82);
-  gl.add(new THREE.OctahedronGeometry(0.42 * sc, 0), col, x + 0.52 * sc, y + 0.45 * sc, z + 0.22 * sc, 0.4, 0.35, -0.45, 0.75, 1.7, 0.75);
-  gl.add(new THREE.OctahedronGeometry(0.38 * sc, 0), PAL.lampGlow.color, x - 0.48 * sc, y + 0.42 * sc, z - 0.2 * sc, -0.35, -0.2, 0.42, 0.72, 1.6, 0.72);
+  gl.add(new THREE.OctahedronGeometry(0.62 * sc, 0), col, x, y + 0.82 * sc, z, 0.25, 0.1, 0.08, 0.82, 2.05, 0.82);
+  gl.add(new THREE.OctahedronGeometry(0.4 * sc, 0), col, x + 0.5 * sc, y + 0.45 * sc, z + 0.2 * sc, 0.4, 0.35, -0.45, 0.75, 1.7, 0.75);
+  gl.add(new THREE.OctahedronGeometry(0.36 * sc, 0), PAL.lampGlow.color, x - 0.46 * sc, y + 0.4 * sc, z - 0.18 * sc, -0.35, -0.2, 0.42, 0.72, 1.6, 0.72);
 }
 
 export function buildCastlePlus(ctx, g) {
   let seed = 6899;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const surfY = (v, u) => (ctx && ctx.terrain ? Math.max(Y, ctx.terrain.heightAt(C[0] + v, C[1] + u)) : Y);
 
   const gr = new Batch(), st = new Batch(), gl = new Batch();
   const grass = PAL.grass.color, grassD = PAL.grassD.color, meadow = PAL.meadow.color;
-  const stoneL = PAL.stoneCreamL.color, stoneW = PAL.stoneWarmL.color, stoneD = PAL.stoneWarmD.color;
+  const sand = PAL.sand.color, pathC = PAL.path.color, sandWet = PAL.sandWet.color;
+  const stoneL = PAL.stoneCreamL.color, stoneC = PAL.stoneCream.color, stoneW = PAL.stoneWarmL.color, stoneD = PAL.stoneWarmD.color;
 
-  // 1. Mảng mặt đất màu (cao 2,5 cm, polygonOffset, noCollide, tên chứa 'grass'):
-  //    Thảm cỏ sân trong ở cả 3 sân (Đại Sảnh · Luyện Đũa · Thảo Mộc) + bó vỉa đá + gạch Rubik điểm nhấn
+  // 1. Nền sân cát ấm sáng + vệt mòn + lối lát đá viền 2 tông + ô nhấn Rubik (cao 2–3 cm, bám surfY, nằm dưới lát đá court-dress)
+  const sandTones = [sand, pathC, sand, sandWet];
+  const laySand = (v0, v1, u0, u1, skipFn = null) => {
+    const step = 4.0;
+    for (let v = v0; v < v1 - 0.1; v += step) {
+      const va = v, vb = Math.min(v1, v + step), vm = (va + vb) * 0.5;
+      for (let u = u0; u < u1 - 0.1; u += step) {
+        const ua = u, ub = Math.min(u1, u + step), um = (ua + ub) * 0.5;
+        if (skipFn && skipFn(vm, um)) continue;
+        const ys = surfY(vm, um);
+        const col = sandTones[Math.floor(rnd() * sandTones.length)];
+        gr.box(va, vb, ys - 0.02, ys + 0.018, ua, ub, col);
+      }
+    }
+  };
+  laySand(-28.4, 28.4, -51.4, 26.4, (v, u) => Math.hypot(v, u + 13) < 3.4);
+  laySand(-105.0, -43.0, -51.4, 26.4, (v, u) => Math.hypot(v + 74, u + 8) < 21.2);
+  laySand(43.0, 105.0, -51.4, 26.4);
+
+  // Lối đá cuội 2 tông viền quanh Sân Đại Sảnh (khớp concept ground-sau-a.png)
+  const cobbleCols = [stoneL, stoneC, stoneW];
+  const addCobbleStrip = (v0, v1, u0, u1) => {
+    for (let v = v0; v < v1 - 0.1; v += 1.45) {
+      for (let u = u0; u < u1 - 0.1; u += 1.45) {
+        const va = v + 0.05, vb = Math.min(v1, v + 1.4), ua = u + 0.05, ub = Math.min(u1, u + 1.4);
+        const ys = surfY((va + vb) * 0.5, (ua + ub) * 0.5);
+        gr.box(va, vb, ys - 0.01, ys + 0.028, ua, ub, cobbleCols[Math.floor(rnd() * cobbleCols.length)]);
+      }
+    }
+  };
+  addCobbleStrip(-28.4, -23.0, -51.0, 26.0);
+  addCobbleStrip(23.0, 28.4, -51.0, 26.0);
+  addCobbleStrip(-23.0, -5.8, 20.8, 26.0);
+  addCobbleStrip(5.8, 23.0, 20.8, 26.0);
+  addCobbleStrip(-23.0, -5.8, -51.0, -46.0);
+  addCobbleStrip(5.8, 23.0, -51.0, -46.0);
+
+  // Thảm cỏ 2 tông + bó vỉa đá ở 3 sân (chừa thông thuỷ lối đi và thảm đá court-dress)
   const lawns = [
-    // Sân Đại Sảnh — 4 thảm cỏ trung tâm gần lối đi (chừa |v|<6, lối ngang và chậu ở ±11,2) + 8 thảm cỏ ngoài
-    [-10.5, -6.2, 6.0, 22.0, grass],
-    [6.2, 10.5, 6.0, 22.0, grass],
-    [-10.5, -6.2, -45.0, -27.0, grassD],
-    [6.2, 10.5, -45.0, -27.0, grassD],
-    [-25.5, -15.2, 6.2, 23.0, grass],
-    [15.2, 25.5, 6.2, 23.0, grass],
-    [-25.5, -15.2, -26.5, -6.5, grassD],
-    [15.2, 25.5, -26.5, -6.5, grassD],
-    [-25.5, -15.2, -49.5, -31.5, grass],
-    [15.2, 25.5, -49.5, -31.5, grass],
-    [-25.5, -14.5, -88.0, -57.0, meadow],
-    [14.5, 25.5, -88.0, -57.0, meadow],
-    // Sân Luyện Đũa (tây: v ∈ [-108, -40], chừa vòng tròn luyện đũa u=-8, v=-74, r=21 và lối cầu u=-55)
+    [-10.5, -6.2, 6.0, 19.5, grass],
+    [6.2, 10.5, 6.0, 19.5, grass],
+    [-10.5, -6.2, -44.5, -27.5, grassD],
+    [6.2, 10.5, -44.5, -27.5, grassD],
+    [-22.2, -14.8, 6.4, 19.8, grass],
+    [14.8, 22.2, 6.4, 19.8, grass],
+    [-22.2, -14.8, -26.0, -7.0, grassD],
+    [14.8, 22.2, -26.0, -7.0, grassD],
+    [-22.2, -14.8, -45.0, -31.5, grass],
+    [14.8, 22.2, -45.0, -31.5, grass],
+    [-25.0, -14.5, -88.0, -57.0, meadow],
+    [14.5, 25.0, -88.0, -57.0, meadow],
     [-103.0, -83.0, 8.5, 23.5, grass],
     [-64.5, -44.5, 8.5, 23.5, grassD],
     [-103.0, -85.0, -47.0, -31.0, meadow],
     [-64.5, -44.5, -91.0, -68.0, grass],
-    // Sân Thảo Mộc (đông: v ∈ [40, 108], chừa nhà kính u∈[-21,0], v∈[68,81] và thư viện u∈[-98,-85], v∈[55,89])
     [45.5, 63.0, 6.5, 23.5, grass],
     [85.0, 102.5, 6.5, 23.5, grass],
     [45.5, 63.0, -78.0, -29.0, grassD],
     [85.0, 102.5, -78.0, -29.0, grassD],
   ];
   for (const [v0, v1, u0, u1, col] of lawns) {
-    gr.box(v0 - 0.35, v1 + 0.35, Y, Y + 0.022, u0 - 0.35, u1 + 0.35, stoneD);
-    gr.box(v0, v1, Y + 0.005, Y + 0.028, u0, u1, col);
+    const ys = surfY((v0 + v1) * 0.5, (u0 + u1) * 0.5);
+    gr.box(v0 - 0.3, v1 + 0.3, ys - 0.01, ys + 0.03, u0 - 0.3, u1 + 0.3, stoneD);
+    gr.box(v0, v1, ys + 0.005, ys + 0.036, u0, u1, col);
   }
-  // Vành lát đá màu quanh đài phun trung tâm (v=0, u=-13, r=4,6..6,8) + ô màu Rubik dọc lối chính
+  // Vành đá sáng quanh đài phun + gạch điểm nhấn Rubik dọc mép lối lát (khớp concept ground-sau-a.png)
   for (let k = 0; k < 16; k++) {
-    const a = (k / 16) * Math.PI * 2, rx = Math.cos(a) * 5.4, rz = -13 + Math.sin(a) * 5.4;
-    gr.add(new THREE.BoxGeometry(1.1, 0.025, 0.65), k % 2 ? stoneW : stoneL, rx, Y + 0.012, rz, -a);
+    const a = (k / 16) * Math.PI * 2, rx = Math.cos(a) * 5.2, rz = -13 + Math.sin(a) * 5.2;
+    const ys = surfY(rx, rz);
+    gr.add(new THREE.BoxGeometry(1.15, 0.03, 0.72), k % 2 ? stoneW : stoneL, rx, ys + 0.022, rz, -a);
   }
   const rubikCols = [PAL.rubikR.color, PAL.rubikY.color, PAL.rubikB.color, PAL.rubikG.color];
-  for (const [v, u] of [[-4.2, 16], [4.2, 16], [-4.2, 4], [4.2, 4], [-4.2, -32], [4.2, -32], [-4.2, -46], [4.2, -46]]) {
+  for (const [v, u] of [[-4.2, 16], [4.2, 16], [-4.2, 4], [4.2, 4], [-21.8, 17], [21.8, 17], [-21.8, -10], [21.8, -10]]) {
+    const ys = surfY(v, u);
     for (let k = 0; k < 3; k++) {
-      gr.box(v - 0.45, v + 0.45, Y, Y + 0.025, u + k * 1.1 - 0.45, u + k * 1.1 + 0.45, rubikCols[(k + Math.abs(v | 0)) % 4]);
+      gr.box(v - 0.44, v + 0.44, ys, ys + 0.034, u + k * 1.05 - 0.44, u + k * 1.05 + 0.44, rubikCols[(k + Math.abs(v | 0)) % 4]);
     }
   }
 
-  // 2. Luống hoa bậc 2 tầng + ghế gỗ dọc sân trong (chừa thông thuỷ lối đi ≥ 4 m)
+  // 2. Đài phun cầu vồng + mặt nước phát sáng + tinh thể quanh thành hồ (khớp ground-sau-a/b.png)
+  const fx = 0, fz = -13;
+  gl.add(new THREE.CircleGeometry(3.45, 24).rotateX(-Math.PI / 2), WATER_GLOW, fx, Y + 0.56, fz);
+  const bowCols = [PAL.rubikR.color, PAL.rubikO.color, PAL.rubikY.color, PAL.rubikG.color, PAL.rubikB.color];
+  bowCols.forEach((bc, bi) => {
+    gl.add(new THREE.TorusGeometry(2.55 + bi * 0.11, 0.055, 5, 22, Math.PI), bc, fx, Y + 0.62, fz, 0, Math.PI / 6, 0);
+  });
+  for (let k = 0; k < 6; k++) {
+    const a = k * Math.PI / 3 + 0.25, rx = fx + Math.cos(a) * 3.85, rz = fz + Math.sin(a) * 3.85;
+    addCrystalCluster(gl, rx, Y + 0.08, rz, k % 2 ? AMETHYST : AQUA_CRYSTAL, 0.52);
+  }
+
+  // 3. Luống hoa bậc 2 tầng + ghế gỗ dọc sân
   for (const [bx, bz] of [
-    [-9.0, -4.5], [9.0, -4.5], [-9.0, -21.5], [9.0, -21.5],
+    [-9.2, -4.5], [9.2, -4.5], [-9.2, -21.5], [9.2, -21.5],
     [54.2, -13.0], [93.8, -13.0],
-  ]) addTieredFlowerBed(st, bx, bz);
+  ]) addTieredFlowerBed(st, bx, bz, surfY(bx, bz));
 
   for (const [bx, bz, ry] of [
-    [-14.2, 11.5, Math.PI / 2], [14.2, 11.5, -Math.PI / 2],
-    [-14.2, 18.5, Math.PI / 2], [14.2, 18.5, -Math.PI / 2],
+    [-13.8, 11.5, Math.PI / 2], [13.8, 11.5, -Math.PI / 2],
+    [-13.8, 18.0, Math.PI / 2], [13.8, 18.0, -Math.PI / 2],
     [-6.8, -13.0, Math.PI / 2], [6.8, -13.0, -Math.PI / 2],
   ]) {
+    const ys = surfY(bx, bz);
     const bb = new Batch();
     bb.box(-1.0, 1.0, 0.42, 0.52, -0.28, 0.28, PAL.wood.color);
     bb.box(-0.95, 0.95, 0.52, 0.95, -0.28, -0.18, PAL.woodD.color);
     bb.box(-0.88, -0.74, 0, 0.42, -0.24, 0.24, PAL.iron.color);
     bb.box(0.74, 0.88, 0, 0.42, -0.24, 0.24, PAL.iron.color);
-    const bg = bb.build(); bg.rotateY(ry); bg.translate(bx, Y, bz); st.list.push(bg);
+    const bg = bb.build(); bg.rotateY(ry); bg.translate(bx, ys, bz); st.list.push(bg);
   }
 
-  // 3. Tinh thể ×φ cỡ trên chóp TẤT CẢ các tháp, chòi mái & lơ lửng trên sân để thấy rõ từ trên cao 55 m
+  // 4. Áo mặt tiền (bám mặt tường Đại Sảnh u=-55 và dãy trước u=30, không đổi khối gốc):
+  //    Khung gỗ chữ thập, gờ đá sáng, mảng gạch Rubik màu & cửa sổ phát sáng ấm
+  const addFacadePanel = (v, u, nZ, yBase) => {
+    const z0 = u + nZ * 0.08, z1 = u + nZ * 0.24;
+    const za = Math.min(z0, z1), zb = Math.max(z0, z1);
+    st.box(v - 2.4, v + 2.4, yBase, yBase + 0.3, za, zb, stoneL);
+    st.box(v - 2.3, v + 2.3, yBase + 4.4, yBase + 4.7, za, zb, PAL.woodD.color);
+    for (const dx of [-2.1, 0, 2.1]) st.box(v + dx - 0.14, v + dx + 0.14, yBase + 0.3, yBase + 4.4, za, zb, PAL.wood.color);
+    // Ô cửa sổ phát sáng ấm + ô màu Rubik
+    for (const [dx, wc] of [[-1.05, PAL.rubikY.color], [1.05, AQUA_CRYSTAL]]) {
+      st.box(v + dx - 0.58, v + dx + 0.58, yBase + 1.1, yBase + 3.5, za, zb, stoneL);
+      gl.box(v + dx - 0.42, v + dx + 0.42, yBase + 1.25, yBase + 3.35, Math.min(u + nZ * 0.12, u + nZ * 0.26), Math.max(u + nZ * 0.12, u + nZ * 0.26), wc);
+    }
+    for (let k = 0; k < 3; k++) {
+      st.box(v - 1.5 + k * 1.1, v - 0.7 + k * 1.1, yBase + 0.45, yBase + 0.95, za, zb, rubikCols[(k + Math.abs(v | 0)) % 4]);
+    }
+  };
+  for (const v of [-20, -14, 14, 20]) addFacadePanel(v, -54.9, 1, Y + 8.4);
+  for (const v of [-22, -16, 16, 22]) addFacadePanel(v, 29.9, -1, Y + 8.4);
+  // Mặt tiền Đại Sảnh (u = -54,9, v = -8..8): viền đá vòm cửa, khung gỗ, dải ô Rubik & cửa sổ hoa hồng sáng ấm
+  st.box(-4.2, -3.5, Y, Y + 8.4, -55.0, -54.7, stoneL);
+  st.box(3.5, 4.2, Y, Y + 8.4, -55.0, -54.7, stoneL);
+  st.box(-4.4, 4.4, Y + 8.1, Y + 8.7, -55.0, -54.65, stoneC);
+  addFacadePanel(-6.8, -54.9, 1, Y + 12.0);
+  addFacadePanel(6.8, -54.9, 1, Y + 12.0);
+  st.cyl(0, Y + 14.8, -54.85, 2.2, 0.35, stoneL, 12);
+  gl.add(new THREE.CylinderGeometry(1.75, 1.75, 0.38, 12).rotateX(Math.PI / 2), PAL.lampGlow.color, 0, Y + 14.8, -54.8);
+  for (let k = -3; k <= 3; k++) {
+    st.box(k * 1.15 - 0.45, k * 1.15 + 0.45, Y + 9.2, Y + 10.0, -55.0, -54.72, rubikCols[(k + 4) % 4]);
+  }
+
+  // 5. Tinh thể ×φ cỡ trên chóp TẤT CẢ các tháp, chòi mái & 2 đảo đá lơ lửng cao trên trời (không chắn tầm mắt sân)
   const towerCols = [AMETHYST, AQUA_CRYSTAL, PAL.rubikB.color, PAL.rubikR.color, PAL.rubikY.color];
   TOWERS.forEach(([u, v, r, h, rh], i) => {
-    addCrystalCluster(gl, v, Y + h + rh + 0.2, u, towerCols[i % towerCols.length], 1.85 * PHI * 0.72);
+    addCrystalCluster(gl, v, Y + h + rh + 0.2, u, towerCols[i % towerCols.length], 1.75 * PHI * 0.72);
   });
   CASTLE_L.turrets.forEach(([u, v, r, top], i) => {
-    addCrystalCluster(gl, v, Y + top + r * PHI ** 3 - 0.1, u, towerCols[(i + 2) % towerCols.length], 1.35 * PHI * 0.72);
+    addCrystalCluster(gl, v, Y + top + r * PHI ** 3 - 0.1, u, towerCols[(i + 2) % towerCols.length], 1.3 * PHI * 0.72);
   });
   CASTLE_L.masses.forEach(([u0, u1, v0, v1, top, rh], i) => {
     const alongV = v1 - v0 > u1 - u0, a0 = alongV ? v0 : u0, a1 = alongV ? v1 : u1;
     for (const a of [a0 + 1.2, a1 - 1.2]) {
       const [vx, uz] = alongV ? [a, (u0 + u1) / 2] : [(v0 + v1) / 2, a];
-      addCrystalCluster(gl, vx, Y + top + rh + 5.6, uz, towerCols[(i + 1) % towerCols.length], 1.35);
+      addCrystalCluster(gl, vx, Y + top + rh + 5.6, uz, towerCols[(i + 1) % towerCols.length], 1.3);
     }
   });
-  // Tháp thiên văn + Tháp Gió + các khối nóc cao + 8 tháp canh
   const A = CASTLE_L.astro;
   addCrystalCluster(gl, A.v, Y + A.h + A.roof - 0.2, A.u, AMETHYST, 2.2);
   const [bu, bv, br] = CASTLE_L.bridge.tower;
@@ -190,51 +287,62 @@ export function buildCastlePlus(ctx, g) {
   WATCH.at.forEach(([wu, wv], i) => {
     addCrystalCluster(gl, wv, Y + WATCH.h + 1.2, wu, towerCols[(i + 1) % towerCols.length], 1.15);
   });
-  // Tinh thể lơ lửng ×φ trên 3 sân (cao 9–13 m, không chạm người)
+  // Hai cụm đảo đá pha lê lơ lửng cao trên tường thành (cao 28 m, như concept ground-sau-a.png)
   for (const [cx, cy, cz, cc, sc] of [
-    [0, Y + 8.5, -13, AQUA_CRYSTAL, 1.55],
-    [-19.5, Y + 9.2, -16, AMETHYST, 1.3],
-    [19.5, Y + 9.2, -16, PAL.rubikR.color, 1.3],
-    [-74, Y + 11.0, -8, PAL.rubikB.color, 1.45],
-    [74, Y + 10.5, -45, PAL.rubikG.color, 1.4],
-  ]) addCrystalCluster(gl, cx, cy, cz, cc, sc);
+    [-22, Y + 27.5, -55, AMETHYST, 1.15],
+    [22, Y + 28.5, -55, AQUA_CRYSTAL, 1.15],
+  ]) {
+    st.add(new THREE.DodecahedronGeometry(1.15 * sc, 0), PAL.stoneWarmD.color, cx, cy - 0.6, cz, 0.2, 0.4, 0, 1.2, 0.55, 1.1);
+    addCrystalCluster(gl, cx, cy, cz, cc, sc);
+  }
 
-  // 4. Cờ phướn ×φ cỡ trên tầng trên tường sân, cổng & các cánh (thấy rõ từ trên cao)
+  // 6. Cờ phướn treo tường bám đúng chiều cao tường (dãy ngăn cao 13 m → Y+11,5; dãy bao 21 m → Y+16,5)
   const bannerCols = [PAL.rubikR.color, PAL.rubikB.color, PAL.rubikY.color, PAL.rubikG.color, AMETHYST];
-  const bigBanners = [];
-  for (let i = 0, u = -92; u <= 22; i++, u += 19) {
-    bigBanners.push([-31.85, Y + 18.8, u, Math.PI / 2, 1.0, bannerCols[i % 5]]);
-    bigBanners.push([31.85, Y + 18.8, u, -Math.PI / 2, 1.0, bannerCols[(i + 2) % 5]]);
-    bigBanners.push([-40.15, Y + 18.8, u, -Math.PI / 2, 1.0, bannerCols[(i + 1) % 5]]);
-    bigBanners.push([40.15, Y + 18.8, u, Math.PI / 2, 1.0, bannerCols[(i + 3) % 5]]);
+  const wallBanners = [];
+  for (let i = 0, u = -92; u <= 22; i++, u += 16) {
+    if (Math.abs(u) < 6.5) continue;
+    wallBanners.push([-31.85, Y + 11.4, u, Math.PI / 2, 0.9, bannerCols[i % 5]]);
+    wallBanners.push([31.85, Y + 11.4, u, -Math.PI / 2, 0.9, bannerCols[(i + 2) % 5]]);
+    wallBanners.push([-40.15, Y + 11.4, u, -Math.PI / 2, 0.9, bannerCols[(i + 1) % 5]]);
+    wallBanners.push([40.15, Y + 11.4, u, Math.PI / 2, 0.9, bannerCols[(i + 3) % 5]]);
   }
   for (const [vx, uy, uz, ry, ci] of [
-    [-16, Y + 21.5, 29.85, Math.PI, 0], [16, Y + 21.5, 29.85, Math.PI, 1],
-    [-9.5, Y + 21.5, -54.85, 0, 2], [9.5, Y + 21.5, -54.85, 0, 4],
-    [-74, Y + 21.5, 29.85, Math.PI, 3], [74, Y + 21.5, 29.85, Math.PI, 0],
-    [-108.35, Y + 20.5, -32, Math.PI / 2, 1], [108.35, Y + 20.5, -32, -Math.PI / 2, 2],
-  ]) bigBanners.push([vx, uy, uz, ry, 1.0, bannerCols[ci]]);
+    [-16, Y + 16.5, 29.85, Math.PI, 0], [16, Y + 16.5, 29.85, Math.PI, 1],
+    [-9.5, Y + 16.5, -54.85, 0, 2], [9.5, Y + 16.5, -54.85, 0, 4],
+    [-74, Y + 16.5, 29.85, Math.PI, 3], [74, Y + 16.5, 29.85, Math.PI, 0],
+    [-108.4, Y + 16.5, -24, Math.PI / 2, 1], [108.4, Y + 16.5, -24, -Math.PI / 2, 2],
+  ]) wallBanners.push([vx, uy, uz, ry, 1.0, bannerCols[ci]]);
 
-  // 5. Cây xanh & bụi hoa trong thảm cỏ 3 sân (InstancedMesh có itemR — đặt giữa thảm cỏ, cách lối ≥ 2 m)
+  const wboxes = [];
+  for (const u of [-46, -34, -22, -10, 4, 16]) {
+    wboxes.push([-31.7, Y + 7.75, u, Math.PI / 2, 1.0]);
+    wboxes.push([31.7, Y + 7.75, u, -Math.PI / 2, 1.0]);
+  }
+  for (const v of [-24, -18, 18, 24]) {
+    wboxes.push([v, Y + 7.75, -54.7, 0, 1.0]);
+    wboxes.push([v, Y + 7.75, 29.7, Math.PI, 1.0]);
+  }
+
+  // 7. Cây xanh nhiều tán 3 tông xanh (InstancedMesh có itemR — giữa thảm cỏ) & bụi hoa
   const trees = [
-    [-8.4, Y, 14.0, 0.8, 0.92], [8.4, Y, 14.0, 2.7, 0.92],
-    [-8.4, Y, -36.0, 1.5, 0.95], [8.4, Y, -36.0, 3.3, 0.95],
-    [-20.5, Y, 14.5, 0.2, 1.05], [20.5, Y, 14.5, 2.4, 1.05],
-    [-20.5, Y, -16.5, 1.1, 1.0], [20.5, Y, -16.5, 3.8, 1.0],
-    [-20.5, Y, -40.5, 0.7, 1.1], [20.5, Y, -40.5, 2.9, 1.1],
-    [-20.0, Y, -72.5, 1.9, 1.05], [20.0, Y, -72.5, 4.4, 1.05],
-    [-93.0, Y, 16.0, 0.5, 1.1], [-54.5, Y, 16.0, 2.1, 1.05],
-    [-94.0, Y, -39.0, 1.4, 1.0], [-54.5, Y, -79.5, 3.2, 1.05],
-    [54.2, Y, 15.0, 0.9, 1.05], [93.8, Y, 15.0, 2.6, 1.05],
-    [54.2, Y, -42.0, 1.7, 1.1], [93.8, Y, -42.0, 4.1, 1.1],
-    [54.2, Y, -66.0, 0.3, 1.05], [93.8, Y, -66.0, 3.5, 1.05],
+    [-8.4, surfY(-8.4, 14.0), 14.0, 0.8, 0.88], [8.4, surfY(8.4, 14.0), 14.0, 2.7, 0.88],
+    [-8.4, surfY(-8.4, -36.0), -36.0, 1.5, 0.92], [8.4, surfY(8.4, -36.0), -36.0, 3.3, 0.92],
+    [-18.8, surfY(-18.8, 13.5), 13.5, 0.2, 1.0], [18.8, surfY(18.8, 13.5), 13.5, 2.4, 1.0],
+    [-18.8, surfY(-18.8, -16.5), -16.5, 1.1, 0.96], [18.8, surfY(18.8, -16.5), -16.5, 3.8, 0.96],
+    [-18.8, surfY(-18.8, -38.5), -38.5, 0.7, 1.04], [18.8, surfY(18.8, -38.5), -38.5, 2.9, 1.04],
+    [-19.5, surfY(-19.5, -72.5), -72.5, 1.9, 1.02], [19.5, surfY(19.5, -72.5), -72.5, 4.4, 1.02],
+    [-93.0, surfY(-93.0, 16.0), 16.0, 0.5, 1.05], [-54.5, surfY(-54.5, 16.0), 16.0, 2.1, 1.0],
+    [-94.0, surfY(-94.0, -39.0), -39.0, 1.4, 0.98], [-54.5, surfY(-54.5, -79.5), -79.5, 3.2, 1.02],
+    [54.2, surfY(54.2, 15.0), 15.0, 0.9, 1.0], [93.8, surfY(93.8, 15.0), 15.0, 2.6, 1.0],
+    [54.2, surfY(54.2, -42.0), -42.0, 1.7, 1.05], [93.8, surfY(93.8, -42.0), -42.0, 4.1, 1.05],
+    [54.2, surfY(54.2, -66.0), -66.0, 0.3, 1.0], [93.8, surfY(93.8, -66.0), -66.0, 3.5, 1.0],
   ];
 
   const bushes = [];
   for (const [v0, v1, u0, u1] of lawns) {
     const edgeV = v1 < -40 ? v1 - 0.85 : (v0 > 40 ? (v0 < 70 ? v1 - 0.85 : v0 + 0.85) : (v0 < 0 ? v1 - 0.75 : v0 + 0.75));
     for (let u = u0 + 2.2; u <= u1 - 2.0; u += 6.2) {
-      bushes.push([edgeV, Y, u, rnd() * 6.28, 0.85 + rnd() * 0.3]);
+      bushes.push([edgeV, surfY(edgeV, u), u, rnd() * 6.28, 0.85 + rnd() * 0.25]);
     }
   }
 
@@ -254,7 +362,7 @@ export function buildCastlePlus(ctx, g) {
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
 
-  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   mGlow.name = 'acad-castle-plus-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;
@@ -264,7 +372,8 @@ export function buildCastlePlus(ctx, g) {
     mGround,
     mStatic,
     mGlow,
-    makeInst(bigBannerProto(), bigBanners, 2.0, 'acad-castle-plus-banners', true),
+    makeInst(wallBannerProto(), wallBanners, 1.5, 'acad-castle-plus-banners', true),
+    makeInst(windowBoxProto(), wboxes, 0.8, 'acad-castle-plus-windowboxes', true),
     makeInst(treeProto(), trees, 0.65, 'acad-castle-plus-trees', false),
     makeInst(bushProto(), bushes, 0.45, 'acad-castle-plus-bushes-grass', true),
   );
