@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { placeKit } from '../kit.js';
 import { CFG } from '../config.js';
 import { Batch } from '../academy/geo.js';
+import { applyBaked } from '../baked.js';
 import { matV, mat } from '../sample/palette.js';
 import { PHI, BAY, toW, NAME, DECK_Y, PIER_V, PIER_U0, PIER_U1, PIER_W, HEAD_W, HEAD_D, HOUSES, DECKS, CAGES, SEAWEED, WEST, PONTOON } from './site.js';
 
@@ -185,6 +186,7 @@ export function createVillage(ctx) {
 
   // ---------- gom mesh tĩnh ----------
   const mesh = new THREE.Mesh(b.build(), archMat({ ground: -99, stone: false })); mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = 'sea-village-wood'; root.add(mesh);
+  applyBaked('sea-village', mesh); applyBaked('sea-cage', cage); applyBaked('sea-jetty-west', wroot); applyBaked('sea-pontoon', jm);
   const lampMesh = new THREE.Mesh(glow.build(), mat('lampGlow')); root.add(lampMesh);
   // lưới: texture mắt lưới quả trám, cắt alpha
   const nc = document.createElement('canvas'); nc.width = nc.height = 64; { const k = nc.getContext('2d'); k.strokeStyle = '#2f7a5f'; k.lineWidth = 3; for (let i = -64; i < 128; i += 16) { k.beginPath(); k.moveTo(i, 0); k.lineTo(i + 64, 64); k.stroke(); k.beginPath(); k.moveTo(i + 64, 0); k.lineTo(i, 64); k.stroke(); } }
