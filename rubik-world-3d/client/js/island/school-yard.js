@@ -11,6 +11,7 @@ import { toon } from './style.js';
 import { placeKit } from './kit.js';
 import { loadHero, driveHero, emote } from './characters.js';
 import { PHI, TOWN_Y } from './layout.js';
+import { applyBaked } from './baked.js';
 import { PAL } from './sample/palette.js';
 
 const PH = n => PAL[n].hex, Y = TOWN_Y, KEY = 'island.garden';
@@ -66,6 +67,7 @@ export function createSchoolYard(ctx) {
       const t2 = new THREE.CanvasTexture(s2); t2.colorSpace = THREE.SRGBColorSpace; const m2 = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.33), new THREE.MeshBasicMaterial({ map: t2 })); m2.position.set(sx - 0.65, Y + 1.43, scz); m2.rotation.y = -Math.PI / 2; m2.name = 'school-yard-sign'; scene.add(m2);
     }
     const m = B.mesh(toon('#ffffff', { vertexColors: true }), true); m.name = 'school-yard'; scene.add(m);
+    applyBaked('school-yard', m);
     for (const [n, l] of Object.entries(kits)) placeKit(scene, n, l, { shadow: n === 'vehicle_bicycle' });
     grow();
     // 2 bạn chăm vườn
