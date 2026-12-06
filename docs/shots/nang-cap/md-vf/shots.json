@@ -1,34 +1,30 @@
 {
- "res": [
-  {
-   "id": "reg:village",
-   "n": "Làng Cổ Việt Nam",
-   "ground": {
-    "calls": 102,
-    "tris": 320450
-   },
-   "top": {
-    "calls": 48,
-    "tris": 109210
-   }
-  },
-  {
-   "id": "reg:future",
-   "n": "Thành phố Tương lai",
-   "ground": {
-    "calls": 81,
-    "tris": 226149
-   },
-   "top": {
-    "calls": 48,
-    "tris": 108163
-   }
-  }
- ],
- "errors": [
-  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
-  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
-  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
-  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
- ]
+  "res": [
+    {
+      "id": "reg:village",
+      "ground": {
+        "calls": 139,
+        "tris": 508949,
+        "lvl": 0
+      },
+      "top": {
+        "calls": 70,
+        "tris": 223519,
+        "lvl": 0
+      }
+    },
+    {
+      "id": "reg:future",
+      "ground": {
+        "calls": 109,
+        "tris": 361239,
+        "lvl": 0
+      },
+      "top": {
+        "calls": 90,
+        "tris": 215916,
+        "lvl": 0
+      }
+    }
+  ]
 }
