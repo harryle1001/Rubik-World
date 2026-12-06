@@ -6,7 +6,7 @@ import { THREE, Batch, COL, S, PHI, rng, detailGroup, addStatic, addGlow, addIns
 import { REGIONS, PEAK } from '../regions/plan.js';
 
 export function buildDetail(ctx, root) {
-  const R = REGIONS.find(r => r.id === 'snow'), g = detailGroup('reg_snow'), b = new Batch(), glow = new Batch(), rnd = rng(5501), Y = PEAK;
+  const R = REGIONS.find(r => r.id === 'snow'), g = detailGroup('reg_snow'), b = new Batch(), pb = new Batch(), glow = new Batch(), rnd = rng(5501), Y = PEAK;
   // --- hàng rào quanh sân đỉnh (bán kính 7,3 m = φ⁴+0,5): bỏ 2 lối ra (về phía nam + về cáp treo) ---
   const gaps = [[Math.PI / 2, 0.5], [0.64, 0.38]], NS = 16, rr = 7.3;
   for (let k = 0; k < NS; k++) {
@@ -29,7 +29,7 @@ export function buildDetail(ctx, root) {
   for (const [dx, dz] of [[-3.5, -3], [3.5, -3], [-3.5, 3], [3.5, 3], [0, 3.1], [0, -3.1]]) pot(b, A[0] + dx, A[1], A[2] + dz, COL.redF, 0.9);
   // --- bạn nhỏ rải theo lối cáp treo (ga A → đỉnh), lệch 2,6 m khỏi tim lối ---
   const shirts = [COL.red, COL.blue, COL.yellow];
-  for (let i = 0; i < 6; i++) { const t = 0.12 + i * 0.138, u = A[0] + (8 - A[0]) * t + (i % 2 ? 2.6 : -2.6), v = A[2] + (6 - A[2]) * t + (i % 2 ? -1 : 1); kid(b, u, R.h(u, v), v, 0.9 * i, shirts[i % 3], { s: 0.95 }); }
+  for (let i = 0; i < 6; i++) { const t = 0.12 + i * 0.138, u = A[0] + (8 - A[0]) * t + (i % 2 ? 2.6 : -2.6), v = A[2] + (6 - A[2]) * t + (i % 2 ? -1 : 1); kid(pb, u, R.h(u, v), v, 0.9 * i, shirts[i % 3], { s: 0.95 }); }
   // ===== VÒNG 2: bậc đá + lan can dây + thùng gỗ + biển chỉ dẫn + dây cờ + đống tuyết + thêm thông =====
   // bậc đá từ sân đỉnh xuống theo hướng ga cáp (A), lệch 4 m khỏi tim lối: 22 bậc 2,2 × 0,28 × 0,9 m; đèn lồng trên cột mỗi 5 bậc
   { const dx = A[0] - 8, dz = A[2] - 6, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, ang = Math.atan2(ux, uz), ox = -uz * 4, oz = ux * 4;
@@ -41,16 +41,17 @@ export function buildDetail(ctx, root) {
   for (const [u, v] of [[-7.4, -1.6], [-7.0, -0.8], [6.1, 1.8]]) barrel(b, u, Y, v);
   [[-3.6, 8.6, 0.3, COL.red], [3.8, 8.4, -0.3, COL.blue], [A[0] + 4.8, A[2] - 3.6, 0.2, COL.yellow], [20, 30, 0.5, COL.red], [-30, 20, 2.0, COL.blue]].forEach(([u, v, r, c]) => signpost(b, u, R.h(u, v), v, r, c));
   bunting(b, 5.5, Y + 7.9, -2, -6.4, Y + 3.6, -5.5, 9, 0.6); bunting(b, 5.5, Y + 7.9, -2, 4.4, Y + 2.1, 3.6, 5, 0.3); bunting(b, -6.4, Y + 3.6, -5.5, -6.4, Y + 3.6, 1.2, 5, 0.3);
+  { const pm = addStatic(g, pb); if (pm) pm.name = 'person-detail'; }   // người đứng yên: không chặn đường (như NPC)
   addStatic(g, b); addGlow(g, glow);
   // 24 đống tuyết quanh đài + sườn · 30 thông phủ tuyết thêm sườn trên (r 14–48) · 24 bụi tuyết/cây thấp
-  const mo = []; for (let i = 0; i < 24; i++) { const a = i * 2.39996, r = 10 + rnd() * 34, u = Math.cos(a) * r, v = Math.sin(a) * r; mo.push([u, R.h(u, v) - 0.05, v, 0.8 + rnd() * 1.0, rnd() * 6.28]); } addInstanced(g, moundGeo(), mo, 1.5, { shadow: false });
+  const mo = []; for (let i = 0; i < 24; i++) { const a = i * 2.39996, r = 10 + rnd() * 34, u = Math.cos(a) * r, v = Math.sin(a) * r; mo.push([u, R.h(u, v) - 0.05, v, 0.8 + rnd() * 1.0, rnd() * 6.28]); } addInstanced(g, moundGeo(), mo, 1.5, { shadow: false, name: 'detail-grass' });
   const p2 = []; for (let i = 0; p2.length < 30 && i < 400; i++) { const a = i * 2.39996 + rnd(), r = 14 + rnd() * 34, u = Math.cos(a) * r, v = Math.sin(a) * r; if (Math.hypot(u - 21 * 0.4 - 8, v - 60 * 0.4) < 3) continue; p2.push([u, R.h(u, v) - 0.1, v, 0.7 + rnd() * 0.6, rnd() * 6.28]); } addInstanced(g, snowPineGeo(), p2, 2.6);
   const bu = []; for (let i = 0; i < 24; i++) { const a = i * 2.39996 + 1, r = 12 + rnd() * 30, u = Math.cos(a) * r, v = Math.sin(a) * r; bu.push([u, R.h(u, v) - 0.05, v, 0.6 + rnd() * 0.5, rnd() * 6.28]); } addInstanced(g, bushGeo('#5a8a52', '#3f6e44'), bu, 1, { shadow: false });
   // --- 40 khóm rêu/cỏ chân tường (24 đài khí tượng, 16 ga cáp treo) ---
   const tufts = [];
   for (let i = 0; i < 24; i++) { const e = i / 24 * (2 * (8.6 + 5.6)), p = e < 8.6 ? [-6.8 + e, -8.45] : e < 14.2 ? [1.8, -8.3 + (e - 8.6)] : e < 22.8 ? [1.8 - (e - 14.2), -2.65] : [-6.8, -2.7 - (e - 22.8) * 0.9]; tufts.push([p[0] + (rnd() - 0.5) * 0.3, Y + 0.02, p[1] + (rnd() - 0.5) * 0.3, 0.8 + rnd() * 0.6, rnd() * 6.28]); }
   for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832, u = A[0] + Math.cos(a) * 4.4, v = A[2] + Math.sin(a) * 3.6; tufts.push([u, R.h(u, v) + 0.02, v, 0.8 + rnd() * 0.6, rnd() * 6.28]); }
-  addInstanced(g, tuftGeo(), tufts, 0.4, { shadow: false });
+  addInstanced(g, tuftGeo(), tufts, 0.4, { shadow: false, name: 'detail-grass' });
   // --- 16 thông phủ tuyết quanh chân đường tuyết (r 52–66 m, tránh lối cáp) ---
   const pines = [];
   for (let i = 0; pines.length < 16 && i < 200; i++) {

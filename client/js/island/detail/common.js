@@ -31,11 +31,11 @@ export function addGlow(g, b) {
   const m = new THREE.Mesh(b.build(), new THREE.MeshBasicMaterial({ vertexColors: true })); g.add(m); return m;
 }
 /** InstancedMesh từ 1 hình Batch + danh sách [x,y,z,scale,rotY] (toạ độ cục bộ của group) */
-export function addInstanced(g, geo, list, itemR, { shadow = true } = {}) {
+export function addInstanced(g, geo, list, itemR, { shadow = true, name = '' } = {}) {   // name chứa grass/flower → collide.js bỏ qua (cỏ, hoa không chặn đường)
   if (!list.length) return null;
   const im = new THREE.InstancedMesh(geo, matV(), list.length), o = new THREE.Object3D();
   list.forEach((q, i) => { o.position.set(q[0], q[1], q[2]); o.scale.setScalar(q[3] || 1); o.rotation.set(0, q[4] || 0, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
-  im.instanceMatrix.needsUpdate = true; im.castShadow = shadow; im.receiveShadow = true; im.userData.itemR = itemR; im.computeBoundingSphere(); g.add(im); return im;
+  im.instanceMatrix.needsUpdate = true; im.castShadow = shadow; im.receiveShadow = true; im.name = name || geo.userData.detailName || ''; im.userData.itemR = itemR; im.computeBoundingSphere(); g.add(im); return im;
 }
 
 // ---------- hình mẫu (đặt tại gốc, y=0 là mặt đất) ----------
@@ -43,10 +43,10 @@ export function addInstanced(g, geo, list, itemR, { shadow = true } = {}) {
 export function snowPineGeo() {
   const b = new Batch(); b.cyl(0, 0, 0, 0.22, 1.0, COL.woodD, 6);
   [[1.3, 1.0, 1.9], [1.0, 2.2, 1.7], [0.7, 3.4, 1.5]].forEach(([rr, y0, h]) => { b.cone(0, y0, 0, rr, h, COL.green, 7); b.cone(0, y0 + h * 0.42, 0, rr * 0.62, h * 0.58, COL.snow, 7); });
-  return b.build();
+  const g = b.build(); g.userData.detailName = 'detail-snow-foliage'; return g;
 }
 /** cây lá rộng nhỏ (làng, phố): thân + tán cầu */
-export function roundTreeGeo(leaf = COL.green) { const b = new Batch(); b.cyl(0, 0, 0, 0.16, 1.4, COL.woodD, 6); b.add(new THREE.IcosahedronGeometry(1.0, 0), leaf, 0, 2.0, 0, 0.4); return b.build(); }
+export function roundTreeGeo(leaf = COL.green) { const b = new Batch(); b.cyl(0, 0, 0, 0.3, 2.0, COL.woodD, 8, 0.26); b.add(new THREE.IcosahedronGeometry(1.0, 0), leaf, 0, 2.7, 0, 0.4); const g = b.build(); g.userData.detailName = 'detail-foliage'; return g; }
 /** khóm rêu / cỏ: 3 nón dẹt xanh */
 export function tuftGeo(c1 = COL.green, c2 = COL.greenD) { const b = new Batch(); b.cone(0, 0, 0, 0.16, 0.34, c1, 4); b.cone(0.22, 0, 0.05, 0.12, 0.26, c2, 4); b.cone(-0.18, 0, -0.1, 0.13, 0.3, c1, 4); b.add(new THREE.SphereGeometry(0.3, 5, 3, 0, 6.29, 0, 1.4), c2, 0, 0, 0, 0, 0, 0, 1.3, 0.45, 1); return b.build(); }
 
@@ -103,12 +103,12 @@ export function solarPanel(b, x, y, z, w = 2.6, d = 1.6, ry = 0) {
 export { PAL, matV, mat };
 
 // ================= VÒNG 2: hình mẫu dày hơn (đặt gốc, y=0 mặt đất) =================
-export const bushGeo = (c1 = COL.green, c2 = COL.greenD) => { const b = new Batch(); b.add(new THREE.IcosahedronGeometry(0.8, 0), c1, 0, 0.7, 0, 0.3, 0, 0, 1.2, 0.85, 1.1); b.add(new THREE.IcosahedronGeometry(0.55, 0), c2, 0.7, 0.45, 0.2, 1, 0, 0, 1, 0.8, 1); b.add(new THREE.IcosahedronGeometry(0.5, 0), c2, -0.6, 0.4, -0.3, 2); return b.build(); };
-export const bambooGeo = () => { const b = new Batch(); for (let i = 0; i < 7; i++) { const x = Math.cos(i * 2.2) * 0.55, z = Math.sin(i * 2.2) * 0.55, h = 5.5 + (i % 3) * 1.4;
-  b.cyl(x, 0, z, 0.06, h, '#7fae4a', 5); for (let k = 1; k < 4; k++) b.add(new THREE.ConeGeometry(0.75, 1.5, 5), k % 2 ? COL.green : COL.greenD, x, h - k * 0.9, z, i, 0, 0, 1, 0.7, 1); b.add(new THREE.ConeGeometry(0.8, 2.0, 5), COL.green, x, h + 0.6, z, 0, Math.PI, 0); } return b.build(); };
-export const bananaGeo = () => { const b = new Batch(); b.cyl(0, 0, 0, 0.2, 2.4, '#8a6a3e', 6, 0.14); for (let i = 0; i < 6; i++) { const a = i * 1.047; b.add(new THREE.BoxGeometry(0.5, 0.05, 2.0), i % 2 ? COL.green : COL.grass, Math.sin(a) * 0.9, 2.55, Math.cos(a) * 0.9, a, -0.5, 0); } b.add(new THREE.SphereGeometry(0.2, 5, 4), COL.yellow, 0.1, 2.1, 0.1); return b.build(); };
-export const arecaGeo = () => { const b = new Batch(); b.cyl(0, 0, 0, 0.1, 5.2, '#c8b890', 5, 0.07); for (let i = 0; i < 5; i++) { const a = i * 1.257; b.add(new THREE.BoxGeometry(0.22, 0.04, 1.8), COL.green, Math.sin(a) * 0.8, 5.1, Math.cos(a) * 0.8, a, -0.45, 0); } return b.build(); };
-export const hayGeo = () => { const b = new Batch(); b.add(new THREE.SphereGeometry(0.9, 8, 5, 0, 6.29, 0, 1.6), COL.bamboo, 0, 0, 0, 0, 0, 0, 1, 1.35, 1); b.cone(0, 1.15, 0, 0.12, 0.35, '#c9a458', 5); return b.build(); };
+export const bushGeo = (c1 = COL.green, c2 = COL.greenD) => { const b = new Batch(); b.cyl(0, 0, 0, 0.88, 0.7, c2, 9, 0.8); b.add(new THREE.IcosahedronGeometry(0.7, 0), c1, 0, 0.8, 0, 0.3, 0, 0, 1.2, 0.85, 1.1); b.add(new THREE.IcosahedronGeometry(0.45, 0), c2, 0.4, 0.6, 0.2, 1); b.add(new THREE.IcosahedronGeometry(0.4, 0), c2, -0.4, 0.55, -0.3, 2); const g = b.build(); g.userData.detailName = 'detail-bush'; return g; };
+export const bambooGeo = () => { const b = new Batch(); b.cyl(0, 0, 0, 0.75, 0.7, '#8a6a3e', 8, 0.65); for (let i = 0; i < 7; i++) { const x = Math.cos(i * 2.2) * 0.55, z = Math.sin(i * 2.2) * 0.55, h = 5.5 + (i % 3) * 1.4;
+  b.cyl(x, 0, z, 0.06, h, '#7fae4a', 5); for (let k = 1; k < 4; k++) b.add(new THREE.ConeGeometry(0.75, 1.5, 5), k % 2 ? COL.green : COL.greenD, x, h - k * 0.9, z, i, 0, 0, 1, 0.7, 1); b.add(new THREE.ConeGeometry(0.8, 2.0, 5), COL.green, x, h + 0.6, z, 0, Math.PI, 0); } const g = b.build(); g.userData.detailName = 'detail-foliage'; return g; };
+export const bananaGeo = () => { const b = new Batch(); b.cyl(0, 0, 0, 0.2, 2.4, '#8a6a3e', 6, 0.14); for (let i = 0; i < 6; i++) { const a = i * 1.047; b.add(new THREE.BoxGeometry(0.5, 0.05, 2.0), i % 2 ? COL.green : COL.grass, Math.sin(a) * 0.9, 2.55, Math.cos(a) * 0.9, a, -0.5, 0); } b.add(new THREE.SphereGeometry(0.2, 5, 4), COL.yellow, 0.1, 2.1, 0.1); const g = b.build(); g.userData.detailName = 'detail-foliage'; return g; };
+export const arecaGeo = () => { const b = new Batch(); b.cyl(0, 0, 0, 0.2, 5.2, '#c8b890', 6, 0.12); for (let i = 0; i < 5; i++) { const a = i * 1.257; b.add(new THREE.BoxGeometry(0.22, 0.04, 1.8), COL.green, Math.sin(a) * 0.8, 5.1, Math.cos(a) * 0.8, a, -0.45, 0); } const g = b.build(); g.userData.detailName = 'detail-foliage'; return g; };
+export const hayGeo = () => { const b = new Batch(); b.cyl(0, 0, 0, 0.95, 0.5, '#c9a458', 8); b.add(new THREE.SphereGeometry(0.9, 8, 5, 0, 6.29, 0, 1.6), COL.bamboo, 0, 0, 0, 0, 0, 0, 1, 1.35, 1); b.cone(0, 1.15, 0, 0.12, 0.35, '#c9a458', 5); return b.build(); };
 export const jarGeo = () => { const b = new Batch(); b.cyl(0, 0, 0, 0.42, 0.9, '#8a5a3a', 8, 0.5); b.cyl(0, 0.9, 0, 0.5, 0.1, '#6e4a30', 8, 0.3); b.cyl(0, 1.0, 0, 0.32, 0.12, '#6e4a30', 8, 0.25); return b.build(); };
 export const moundGeo = () => { const b = new Batch(); b.add(new THREE.SphereGeometry(1, 8, 5, 0, 6.29, 0, 1.57), COL.snow, 0, 0, 0, 0, 0, 0, 1.5, 0.7, 1.2); b.add(new THREE.SphereGeometry(0.6, 7, 4, 0, 6.29, 0, 1.57), COL.snow2, 0.9, 0, 0.3, 0, 0, 0, 1, 0.6, 1); return b.build(); };
 export const speckGeo = () => { const b = new Batch(); [[0, 0, COL.snow], [0.3, 0.1, COL.yellow], [-0.2, 0.25, COL.redF], [0.1, -0.3, COL.pink], [-0.35, -0.15, COL.blue]].forEach(([x, z, c]) => { b.cyl(x, 0, z, 0.012, 0.3, COL.greenD, 3); b.add(new THREE.SphereGeometry(0.07, 4, 3), c, x, 0.32, z); }); return b.build(); };
