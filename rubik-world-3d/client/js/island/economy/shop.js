@@ -8,7 +8,7 @@ import { wearImg } from './wear-art.js';   // đồ mặc/chổi: hình chụp t
 import { ic, priceHtml, vnd } from './wallet.js';
 import { SPAWN } from '../layout.js';
 
-const TABS = [['wear', '👕', 'Đồ mặc'], ['ride', '🚲', 'Phương tiện'], ['pet', '🐾', 'Thú cưng'], ['gem', '💎', 'Kim cương']];
+const TABS = [['wear', '👕', 'Đồ mặc'], ['use', '🎁', 'Vật phẩm'], ['ride', '🚲', 'Phương tiện'], ['pet', '🐾', 'Thú cưng'], ['gem', '💎', 'Kim cương']];
 const CSS = `#ecoShop .cd.lock{opacity:.92}#ecoShop .gemc{background:linear-gradient(135deg,#fff0f7,#ffe1ef);border-color:#ffb3d6}
 #ecoShop .pk{display:flex;align-items:center;gap:13px;background:#fff;border:2px solid #ffc7e0;border-radius:13px;padding:13px;margin-bottom:8px;cursor:pointer}#ecoShop .pk.sel{border-color:#ff5fa8;box-shadow:0 0 0 3px #ff5fa833}
 #ecoShop .pk b{font:900 21px system-ui;display:flex;align-items:center;gap:5px;flex:1}#ecoShop .pk .vnd{font:900 16px system-ui;color:#c8166b}
@@ -25,11 +25,11 @@ export function createShop(ctx) {
 
   function bodyHtml() {
     if (tab === 'gem') return gemHtml();
-    const L = forSale(tab), groups = tab === 'wear' ? [['cape', 'Áo choàng'], ['hat', 'Mũ'], ['glasses', 'Kính'], ['scarf', 'Khăn'], ['shoes', 'Giày'], ['pack', 'Ba lô']] : tab === 'ride' ? [['bike', 'Xe đạp khắp thế giới'], ['broom', 'Chổi bay & ván bay'], ['balloon', 'Khinh khí cầu'], ['plane', 'Máy bay']] : [[null, 'Thú cưng']];
+    const L = forSale(tab), groups = tab === 'wear' ? [['cape', 'Áo choàng'], ['hat', 'Mũ'], ['glasses', 'Kính'], ['scarf', 'Khăn'], ['shoes', 'Giày'], ['pack', 'Ba lô'], ['acc', 'Phụ kiện'], ['hand', 'Cầm tay']] : tab === 'use' ? [[null, 'Vật phẩm dùng được — mua theo gói, dùng trong 🎒 Cặp sách']] : tab === 'ride' ? [['bike', 'Xe đạp khắp thế giới'], ['broom', 'Chổi bay & ván bay'], ['balloon', 'Khinh khí cầu'], ['plane', 'Máy bay']] : [[null, 'Thú cưng']];
     let h = `<div class="hint">Giá bằng ${ic('gold', 14)} đồng vàng — kiếm khi học, làm nhiệm vụ, chơi mini game, khám phá. Món ${ic('gem', 14)} là đồ trang trí đặc biệt.</div>`;
     for (const [k, name] of groups) {
       const G = L.filter(it => k == null || it.slot === k || it.kind === k || (k === 'broom' && it.kind === 'board')); if (!G.length) continue;
-      h += `<div class="sec">${name}</div><div class="gr">` + G.map(it => { const own = eco.owns(it.id); return `<div class="cd ${own ? 'own' : 'lock'} ${it.price.gem != null ? 'gemc' : ''}${sel === it.id ? ' sel' : ''}" data-id="${it.id}">${it.col ? `<i class="sw" style="background:${it.col}"></i>` : ''}<span class="e">${wearImg(it.id, 38) || it.icon}</span><span class="n">${esc(it.name)}</span><span class="pr">${own ? '✓ Đã có' : priceHtml(it.price, 14)}</span></div>`; }).join('') + '</div>';
+      h += `<div class="sec">${name}</div><div class="gr">` + G.map(it => { const own = eco.owns(it.id); const nUse = it.tab === 'use' && ctx.wear ? ctx.wear.count(it.id) : 0; if (it.tab === 'use') return `<div class="cd lock${sel === it.id ? ' sel' : ''}" data-id="${it.id}"><span class="e">${wearImg(it.id, 38) || it.icon}</span><span class="n">${esc(it.name)} ×${it.pack}</span><span class="pr">${priceHtml(it.price, 14)}${nUse ? ` · có ${nUse}` : ''}</span></div>`; return `<div class="cd ${own ? 'own' : 'lock'} ${it.price.gem != null ? 'gemc' : ''}${sel === it.id ? ' sel' : ''}" data-id="${it.id}">${it.col ? `<i class="sw" style="background:${it.col}"></i>` : ''}<span class="e">${wearImg(it.id, 38) || it.icon}</span><span class="n">${esc(it.name)}</span><span class="pr">${own ? '✓ Đã có' : priceHtml(it.price, 14)}</span></div>`; }).join('') + '</div>';
     }
     return h;
   }
@@ -46,6 +46,7 @@ export function createShop(ctx) {
   function detailHtml() {
     if (tab === 'gem') { const p = eco.packs.find(x => x.id === pack); return Date.now() - gateOk <= 600e3 && eco.online ? `<div class="t"><b>${p ? `${p.gems} kim cương hồng` : 'Chọn một gói'}</b>${p ? `Số tiền thật: <b>${vnd(p.price)}</b>` : ''}</div><button class="gem" data-a="pay"${p && gw ? '' : ' disabled style="opacity:.5"'}>💳 Thanh toán ${p ? vnd(p.price) : ''}</button>` : ''; }
     const it = ITEM[sel]; if (!it) return '';
+    if (it.tab === 'use') return `<div class="t"><b>${it.icon} ${esc(it.name)} ×${it.pack}</b>${esc(it.desc)}</div><button class="pri" data-a="buyuse">Mua ${priceHtml(it.price, 16)}</button>`;
     const own = eco.owns(it.id), cur = it.price.gem != null ? 'gem' : 'gold', bal = cur === 'gem' ? eco.gems() : eco.gold(), short = bal < it.price[cur];
     return `<div class="t"><b>${it.icon} ${esc(it.name)}</b>${esc(it.desc)}</div>` + (own ? `<button class="pri" data-a="use">${it.tab === 'ride' ? 'Gọi ra' : it.tab === 'pet' ? 'Dắt theo' : 'Mặc thử'}</button>`
       : `<button class="${cur === 'gem' ? 'gem' : 'pri'}" data-a="buy"${short ? ' style="opacity:.62"' : ''}>${cur === 'gem' ? 'Đổi' : 'Mua'} ${priceHtml(it.price, 16)}</button>`);
@@ -100,6 +101,11 @@ export function createShop(ctx) {
       if (r.error) { msg = '⚠️ ' + esc(r.error); return render(); }
       msg = `✅ Đơn <b>${esc(r.order.id)}</b> — ${vnd(r.order.amount)}. Bố mẹ hoàn tất thanh toán ở trang vừa mở; kim cương tự vào ví khi cổng thanh toán xác nhận.${r.qr ? `<br><img src="${esc(r.qr)}" alt="QR" style="width:144px;margin-top:8px">` : ''}`;
       if (r.payUrl) window.open(r.payUrl, '_blank', 'noopener'); return render();
+    }
+    if (a === 'buyuse') {   // vật phẩm dùng được: trừ đồng vàng như tiệm Phố Phép Thuật (máy chủ chỉ nhận trừ), cộng gói vào túi
+      const it = ITEM[sel]; if (!it || !ctx.wear || it.tab !== 'use' || !(it.price && it.price.gold > 0) || !(it.pack > 0)) return;
+      if (eco.gold() < it.price.gold || !acc.addCoins(-it.price.gold)) { ctx.toast(`${ic('gold', 14)} Cần <b>${it.price.gold} đồng vàng</b> — học, làm nhiệm vụ, chơi mini game để kiếm thêm nhé!`, 3500); return render(); }
+      ctx.wear.addItem(it.id, it.pack); ctx.sfx && ctx.sfx('coin'); ctx.toast(`🎁 Đã mua <b>${it.icon} ${it.name} ×${it.pack}</b> — dùng trong 🎒 Cặp sách › Vật phẩm.`, 3500); return render();
     }
     if (a === 'buy') {
       const it = ITEM[sel]; const r = await eco.buy(sel);

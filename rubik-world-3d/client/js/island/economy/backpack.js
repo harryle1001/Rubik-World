@@ -14,7 +14,7 @@ import { wearImg, warmWearIcons } from './wear-art.js';   // đồ mặc/chổi:
 import { loadAvatar, saveAvatar } from '../vrm/avatar.js';
 
 const TABS = [['wear', '👕', 'Đồ mặc'], ['ride', '🚲', 'Phương tiện'], ['loot', '💎', 'Vật phẩm'], ['pet', '🐾', 'Thú cưng']];
-const SLOTS = [['cape', 'Áo choàng'], ['hat', 'Mũ'], ['glasses', 'Kính'], ['scarf', 'Khăn'], ['shoes', 'Giày'], ['pack', 'Ba lô']];
+const SLOTS = [['cape', 'Áo choàng'], ['hat', 'Mũ'], ['glasses', 'Kính'], ['scarf', 'Khăn'], ['shoes', 'Giày'], ['pack', 'Ba lô'], ['acc', 'Phụ kiện'], ['hand', 'Cầm tay']];
 export const SHEET_CSS = `.ecoSheet{position:fixed;z-index:41;left:0;right:0;bottom:0;height:61.8vh;max-height:610px;display:flex;flex-direction:column;background:#fff8ec;color:#2e2418;border-radius:21px 21px 0 0;box-shadow:0 -8px 34px #0006;font:15px/1.4 system-ui;padding:13px 13px 0;box-sizing:border-box;touch-action:pan-y}
 @media (min-width:900px){.ecoSheet{left:auto;top:0;height:auto;max-height:none;width:420px;border-radius:21px 0 0 21px}}
 .ecoSheet .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ecoSheet .hd h3{margin:0;font:800 21px system-ui;flex:1;white-space:nowrap}
@@ -120,6 +120,8 @@ export function createBackpack(ctx) {
       let h = `<div style="display:flex;justify-content:space-between;align-items:center;font:800 13px system-ui"><span>🎒 Sức chứa: ${n}/${c} món</span>${up ? `<button class="btn" data-a="cap" style="min-height:34px;padding:5px 10px">Nới cặp → ${up.cap} (${priceHtml({ gold: up.gold }, 14)})</button>` : '<span>Cặp to nhất ✓</span>'}</div><div class="capb"><i style="width:${Math.min(100, n / c * 100)}%"></i></div>`;
       const L = Object.keys(bag).filter(id => ITEM[id] && bag[id] > 0);
       h += L.length ? `<div class="gr">${L.map(id => card(ITEM[id], `<span class="bg">×${bag[id]}</span>`)).join('')}</div>` : '<div class="hint">Cặp còn trống — đi dạo quanh đảo, thấy vật lấp lánh ✨ thì đi qua hoặc bấm ✋ để nhặt nhé!</div>';
+      const U = ITEMS.filter(it => it.tab === 'use' && ctx.wear && ctx.wear.count(it.id) > 0);   // 🎁 vật phẩm dùng được (mua ở cửa hàng, economy/use-items.js)
+      if (U.length) h += `<div class="sec">Vật phẩm dùng được</div><div class="gr">${U.map(it => card(it, `<span class="bg">×${ctx.wear.count(it.id)}</span>`)).join('')}</div>`;
       if (ctx.bag && ctx.bag.open) h += `<div class="sec">Đồ phép thuật</div><div class="gr"><div class="cd" data-a="magicbag"><span class="e">✨</span><span class="n">Túi phép thuật (pháo hoa, nhạc cụ, sách…)</span></div></div>`;
       return h;
     }
@@ -132,8 +134,9 @@ export function createBackpack(ctx) {
     if (sel.startsWith('m:')) { const v = ctx.mounts.beasts.find(b => b.id === sel.slice(2)); return v ? `<div class="t"><b>${v.emoji} ${esc(v.name)}</b>Huýt sáo gọi bạn đồng hành tới.</div><button class="pri" data-a="mount">🎶 Gọi</button>` : ''; }
     const it = ITEM[sel]; if (!it) return '';
     if (it.tab === 'wear' || it.tab === 'pet') { const on = worn(it); return `<div class="t"><b>${it.icon} ${esc(it.name)}</b>${esc(it.desc)}</div><button class="${on ? '' : 'pri'}" data-a="wear">${it.tab === 'pet' ? (on ? 'Cất' : 'Dắt theo') : (on ? 'Tháo' : 'Mặc')}</button>`; }
+    if (it.tab === 'use') return `<div class="t"><b>${it.icon} ${esc(it.name)} ×${ctx.wear ? ctx.wear.count(it.id) : 0}</b>💡 ${esc(it.desc)}</div><button class="pri" data-a="use">✨ Dùng</button>`;
     if (it.tab === 'ride') return `<div class="t"><b>${it.icon} ${esc(it.name)}</b>${esc(it.desc)}</div><button class="pri" data-a="ride">${it.kind === 'plane' ? '🛫 Tới sân bay' : 'Gọi ra'}</button>`;
-    const n = (P().bag || {})[it.id] | 0;
+    const n = (((P() && P().bag) || {}) || {})[it.id] | 0;
     return `<div class="t"><b>${it.icon} ${esc(it.name)} ×${n}</b>💡 ${esc(it.desc)}</div><button data-a="sell1">Bán 1 · ${priceHtml({ gold: it.sell }, 14)}</button>${n > 1 ? `<button class="pri" data-a="sellall">Bán hết · ${priceHtml({ gold: it.sell * n }, 14)}</button>` : ''}`;
   }
   function render() {
@@ -175,7 +178,8 @@ export function createBackpack(ctx) {
     }
     if (a === 'mount') { const v = ctx.mounts.beasts.find(b => b.id === sel.slice(2)); close(); return v && ctx.mounts.call(v); }
     if (a === 'wave') { close(); const m = ctx.magic; ctx.sfx && ctx.sfx('magic'); pl.emote && pl.emote('interact'); if (m && m.burst) { const p = pl.pos; m.burst(p.clone().setY(p.y + 1.3), new THREE.Vector3(0, 1, 0), '#9fd8ff', 34, 4, 1); } return; }
-    if ((a === 'sell1' || a === 'sellall') && it) { const n = a === 'sell1' ? 1 : (P().bag[it.id] | 0); const g = eco.sell(it.id, n); if (g) ctx.toast(`💰 Bán ${n} ${it.icon} ${it.name} → +${g} ${ic('gold', 14)}`, 2500); if (!(P().bag[it.id] > 0)) sel = null; return render(); }
+    if (a === 'use' && it && ctx.useItem) { if (ctx.useItem(it.id)) { close(); } else render(); return; }
+    if ((a === 'sell1' || a === 'sellall') && it) { const n = a === 'sell1' ? 1 : (((P() && P().bag) || {})[it.id] | 0); const g = eco.sell(it.id, n); if (g) ctx.toast(`💰 Bán ${n} ${it.icon} ${it.name} → +${g} ${ic('gold', 14)}`, 2500); if (!(((P() && P().bag) || {})[it.id] > 0)) sel = null; return render(); }
     if (a === 'cap') { const r = await eco.upgradeCap(); ctx.toast(r.error ? '🎒 ' + r.error : `🎒 Cặp đã nới rộng: chứa được <b>${r.cap}</b> món!`, 3000); return render(); }
   }
   function onClick(e) {
