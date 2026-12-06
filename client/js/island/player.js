@@ -84,7 +84,7 @@ export function createPlayer(ctx) {
   // lưới an toàn: hết ngón trên màn hình / huỷ chạm / ẩn trang / mất focus → joystick về giữa, không bị "kẹt" đi mãi hoặc không nhận chạm
   addEventListener('touchend', e => { if (!e.touches.length) allUp(); }, { passive: true }); addEventListener('touchcancel', e => { if (!e.touches.length) allUp(); }, { passive: true });
   addEventListener('blur', allUp); addEventListener('pagehide', allUp); document.addEventListener('visibilitychange', () => { if (document.hidden) allUp(); });
-  el.addEventListener('wheel', e => { cam.dist = clamp(cam.dist + e.deltaY * 0.01, CAM.min, CAM.max); }, { passive: true });
+  // camera KHOÁ góc nhìn thứ 3, khoảng cách cố định (chủ dự án 05/12): bỏ cuộn chuột phóng/thu; mini game, lặn, xe vẫn tự đặt cam.dist/camAdd bằng code
   const hold = (id, k) => { const b = document.getElementById(id); if (!b) return; b.addEventListener('pointerdown', e => { e.preventDefault(); input[k] = true; if (k === 'jump') input.jumpHeld = true; }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (k === 'run') input.run = false; if (k === 'jump') input.jumpHeld = false; }); };
   hold('bJump', 'jump'); hold('bRun', 'run');
 
@@ -339,8 +339,20 @@ export function createPlayer(ctx) {
     self.fovK = fovK;
     if (ext > 0.002) { ext = damp(ext, 0, extSt, T.lazy, dt); orbQ.copy(camera.quaternion); camera.position.lerp(extPos, ext); camera.quaternion.slerpQuaternions(orbQ, extQ, ext); }
     lastCam.copy(camera.position); snapCam = false;
+    shiftView();
     if (ctx.traverse) ctx.traverse.post(dt);   // cả khi đi xe: ẩn nút ngữ cảnh
   };
+  // NHÂN VẬT LỆCH TRÁI (chủ dự án 05/12): dời khung hình sang phải (0,5 − 1/φ²)·rộng ≈ 11,8 % → nhân vật nằm trên đường vàng
+  // 0,382 bên trái thay vì chính giữa. Chỉ dời ống kính (setViewOffset), không dời camera → không ảnh hưởng né tường/va chạm.
+  // Chỗ khác đang dời khung (phòng thay đồ ba lô) → nhường; nó clearViewOffset xong thì tự áp lại.
+  let myOff = null;
+  function shiftView() {
+    const W = innerWidth, H = innerHeight, sx = Math.round(W * (0.5 - 1 / PHI ** 2)), v = camera.view;
+    if (v && v.enabled && !(myOff && v.offsetX === myOff[0] && v.offsetY === 0 && v.fullWidth === myOff[1] && v.fullHeight === myOff[2])) return;
+    if (v && v.enabled && v.offsetX === sx && v.fullWidth === W && v.fullHeight === H) return;
+    camera.setViewOffset(W, H, sx, 0, W, H); myOff = [sx, W, H];
+  }
+  self.shiftView = shiftView;
   // dịch chuyển gần (lên/xuống xe, thuyền, máy bay): nhân vật trượt mượt tới chỗ mới; dịch chuyển xa: camera đặt lại ngay
   self.teleport = (x, z, y) => {
     if (!Number.isFinite(x) || !Number.isFinite(z)) { console.warn('[player] bỏ qua dịch chuyển lỗi', x, z, y); return; }   // toạ độ lỗi (dữ liệu chưa nạp): không dịch chuyển

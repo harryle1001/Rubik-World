@@ -2,7 +2,7 @@
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 export async function boot({ mobile = false, hour = 10, url = 'http://localhost:3000/ocean.html', w = 1280, h = 800 } = {}) {
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });   // vẽ bằng card NVIDIA (luật máy: không SwiftShader)
   const page = await browser.newPage(mobile ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile' } : { viewport: { width: w, height: h } });
   const errors = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

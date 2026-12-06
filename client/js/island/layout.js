@@ -84,11 +84,18 @@ export function to2(x, z) {
 }
 // khoảng cách tới khu đất gần nhất (0 nếu ở trong)
 export const rectDist = (r, x, z) => Math.hypot(Math.max(r[0] - x, 0, x - r[2]), Math.max(r[1] - z, 0, z - r[3]));
-export function landDist(x, z) { let d = 1e9; for (const r of LAND) d = Math.min(d, rectDist(r, x, z)); return d; }
+export function landDist(x, z) { let d = campusDist(x, z); for (const r of LAND) d = Math.min(d, rectDist(r, x, z)); return d; }
 export const inLand = (x, z, m = 0) => landDist(x, z) <= m;
 
 // ===== ĐƯỜNG: đường vòng quanh trường + 8 đường hướng tâm nối ra 8 khu =====
 const A = BLOCKS[0].r;
+// GĐ 2 (docs/gd2-truong-x5.md bản 2): Học viện vòng cung phía bắc khối A, nằm gọn trong r ≤ 81 (tránh đường vòng R=92 và cây r=87,3)
+export const CAMPUS_N = {
+  r0: 68, r1: 81, rCourt: 68, rMax: 81, zEdge: A[1],
+  a0: -120 * PI / 180, a1: -60 * PI / 180,
+  tholos: [-126.4, -53.6], tholosR: 6.5,
+};
+export const campusDist = (x, z) => Math.hypot(Math.max(0, Math.hypot(x, z) - CAMPUS_N.rMax), Math.max(0, z - CAMPUS_N.zEdge));
 const ZONE_RECT = k => { const id = 'BCDKFGHI'[k]; const b = BLOCKS.find(q => q.id === id); return b ? b.r : EXTRA.find(e => e.id === id).r; };
 // mỗi đường hướng tâm: từ mép khối A tới mép khu (đi theo tia góc zoneAngle(k))
 export const RADIALS = Array.from({ length: ZONES_N }, (_, k) => {
@@ -112,11 +119,12 @@ export function houseAt(x, z, m = 0) { for (const L of HOUSE_LOTS) { const [u, v
 export const LAGOON = { x: 0, z: A[3], r: LAGOON_R };
 export const lagoonDist = (x, z) => z < LAGOON.z ? 1e9 : Math.hypot(x - LAGOON.x, z - LAGOON.z) - LAGOON.r;
 // đất bằng ở cao độ TOWN_Y ngoài các khu (đường, lô đất) — terrain.js làm phẳng, school-town.js cho đứng đúng cao độ
-export const onFlat = (x, z, m = 0) => roadDist(x, z) < ROAD_W / 2 + m || !!lotAt(x, z, m) || !!meadowAt(x, z, m) || pathDist(x, z) < PATH_W / 2 + m;
-// khoảng cách tới vùng làm phẳng (0 = ở trong): đĩa thị trấn quanh trường + dải đường hướng tâm
+export const onFlat = (x, z, m = 0) => roadDist(x, z) < ROAD_W / 2 + m || !!lotAt(x, z, m) || !!meadowAt(x, z, m) || pathDist(x, z) < PATH_W / 2 + m || campusDist(x, z) <= m;
+// khoảng cách tới vùng làm phẳng (0 = ở trong): đĩa thị trấn quanh trường + dải đường hướng tâm + vùng bắc mới (z ≤ A[1], r ≤ 84)
 export const TOWN_DISC = LOT_R0 + LOT_L + 8;
 export function flatDist(x, z) {
   let d = Math.max(0, Math.hypot(x, z) - TOWN_DISC);
+  d = Math.min(d, Math.hypot(Math.max(0, Math.hypot(x, z) - 84), Math.max(0, z - CAMPUS_N.zEdge)));
   for (const R of RADIALS) { const t = clamp(x * R.c + z * R.s, R.r0, R.r1); d = Math.min(d, Math.max(0, Math.hypot(x - R.c * t, z - R.s * t) - ROAD_W / 2 - 1)); }
   for (const M of MEADOWS) d = Math.min(d, Math.max(0, Math.hypot(x - M.x, z - M.z) - M.r - 1));
   d = Math.min(d, Math.max(0, pathDist(x, z) - PATH_W / 2 - 1));
