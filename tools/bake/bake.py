@@ -20,8 +20,12 @@ for t in ('OPTIX', 'CUDA'):
         prefs.compute_device_type = t; prefs.get_devices()
         gpus = [d for d in prefs.devices if d.type == t]
         if gpus:
-            for d in prefs.devices: d.use = d.type == t
-            dev = t; break
+            # BAKE_GPU=<một phần tên card> (vd 4060, 1080): ghim tiến trình này vào một card để 2 tiến trình nướng song song (tools/bake/run-many.mjs);
+            # không đặt → dùng mọi card NVIDIA cùng lúc (RTX 4060 Ti + GTX 1080 Ti)
+            pin = os.environ.get('BAKE_GPU', '').strip().lower()
+            for d in prefs.devices: d.use = d.type == t and (not pin or pin in d.name.lower())
+            if not any(d.use for d in prefs.devices): raise SystemExit('BAKE_GPU=%s không khớp card nào: %s' % (pin, [d.name for d in gpus]))
+            dev = t + ':' + ','.join(d.name for d in prefs.devices if d.use); break
     except TypeError: pass
 if not dev: raise SystemExit('KHÔNG THẤY CARD NVIDIA (OptiX/CUDA) — không nướng bằng CPU')
 sc.cycles.device = 'GPU'; sc.cycles.samples = samples
