@@ -71,3 +71,12 @@ Thở: chu kỳ 2618 ms. Đi: nhịp theo `a.walk` như cũ (1,75 bước/giây)
 
 → `assets/art-v81c/atlas.png` + `atlas.json` + `preview.png`, ghi bảng ô vào `js/ext/v81c-char.js`.
 Hạt giống cố định, tự kiểm mọi điểm ảnh thuộc 32 màu (trừ bóng). Không dùng ảnh có bản quyền.
+
+## Nhân vật chính theo ảnh Flow (06/12)
+
+Ảnh mẫu: `antigravity-viec/ket-qua/20261206-120955-…-sheet-spri/` (S1 áo trắng, S1b vest xanh, S2 biểu cảm, S4 bảng màu). Tóc chốt **đen** cho cả 2 bộ.
+- Đồng phục trường (`outfit:'school'`, bộ mặc định "Học sinh gương mẫu"): sơ mi trắng, quần **dnavy** (dải mới `ink ink w0 w1`, đậm hơn navy), giày trắng.
+- Bộ vest tủ đồ (`outfit:'suit'`): thân mới `vest` trong atlas — vest dnavy tay dài, cổ chữ V trắng (n3/n2), cà vạt đỏ (r0 nút + r1 thân + r0 mũi), 2 khuy s1, ve áo tối;
+  nhìn ngang: cổ trắng + cà vạt ở mép trước; lưng: khối vest trơn. Giày đen. Lớp vẽ đè cũ `#1d1d2b` của 'suit' bỏ (`v81cOwn` trả true).
+- Preview hàng 6: áo trắng 4 hướng · vest 4 hướng · vest đi trái 4 khung · nhảy 2 bộ · vest đi lên · áo trắng đi phải.
+- Chụp trong game: `URL=… PRESET=0 OUTFIT=suit node tools/art/v81c-shots.js <thư-mục>` (PLAYWRIGHT_BROWSERS_PATH=E:\ai-cache\ms-playwright).
