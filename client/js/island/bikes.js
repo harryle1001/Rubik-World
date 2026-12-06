@@ -33,7 +33,7 @@ export const STAND_UP = 1.35;   // góc gập chân chống (rad) — mặc đ�
 // bánh xe chi tiết (05/12, làm lại hình xe đạp): lốp + vành + đùm + nan hoa thật (nan xếp chéo 2 bên đùm) — kiểu 'mag' (BMX: 5 nan bản to),
 // 'deep' (fixie: vành sâu màu), 'fat' (lốp siêu to có gai), 'wood' (penny-farthing: nan gỗ dày); ~320–408 tam giác/bánh
 const TIRE = '#2b2730';
-function wheel(r, t, rim = DARK, spokes = METAL, kind = 'spoke', seg = 18, sp = 16, rimCol = METAL, radSeg = 4) {
+function wheel(r, t, rim = DARK, spokes = METAL, kind = 'spoke', seg = 18, sp = 16, rimCol = METAL, radSeg = 4, extra = null) {
   const P = [], ry = Math.PI / 2, rimR = r - t * 0.95, hubW = 0.09;
   P.push(paint(new THREE.TorusGeometry(r, t, radSeg, seg).rotateY(ry), TIRE));                                    // lốp
   if (kind === 'fat') for (let i = 0; i < 21; i++) { const a = i / 21 * Math.PI * 2; P.push(box(t * 2.1, 0.018, 0.04, TIRE, 0, Math.cos(a) * (r + t * 0.82), Math.sin(a) * (r + t * 0.82), a)); }   // gai lốp
@@ -43,6 +43,7 @@ function wheel(r, t, rim = DARK, spokes = METAL, kind = 'spoke', seg = 18, sp = 
   else { const n = kind === 'wood' ? 11 : sp, rr = kind === 'wood' ? 0.012 : 0.0045;
     for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, side = i % 2 ? 1 : -1, a0 = a + side * 0.22;   // nan chéo: gốc trên mặt bích lệch góc so với đầu nan ở vành
       P.push(tube([side * hubW / 2, Math.cos(a0) * 0.04, Math.sin(a0) * 0.04], [0, Math.cos(a) * rimR, Math.sin(a) * rimR], rr, kind === 'wood' ? '#8a6a3e' : spokes, 3)); } }
+  if (extra) extra(P, r);
   return mesh(P);
 }
 
@@ -100,7 +101,9 @@ function addCitySteer(P, H, by, bz, bw, up, bk, barCol, gripCol, lever = true, b
 export function makeBike(idx) {
   const id = idx % BIKES.length, S = BIKES[id], c = S.color, g = new THREE.Group(), parts = [], wheels = [];
   const T = (a, b, r = 0.033, col = c) => parts.push(S.bamboo && col === c ? tube(a, b, r * 1.25, col, 5) : tube(a, b, r, col));
-  const addWheel = (x, r, z, t = 0.045) => { const w = wheel(r, S.fat ? 0.11 : S.mtb ? 0.036 : S.thin ? 0.03 : t, S.fixie ? '#20c0e0' : DARK, METAL, S.bmx ? 'mag' : S.fixie ? 'deep' : S.fat ? 'fat' : S.penny && r > 0.5 ? 'wood' : 'spoke', S.xichlo ? 14 : S.mtb ? 18 : 18, S.xichlo ? 12 : 16, S.mtb ? '#38343e' : METAL, S.mtb ? 6 : 4); w.position.set(x, r, z); g.add(w); wheels.push({ m: w, r }); };
+  const studDisc = (P, rw) => { P.push(paint(new THREE.CylinderGeometry(0.105, 0.105, 0.008, 8).rotateZ(Math.PI / 2).translate(0.056, 0, 0), METAL));   // 07: đĩa phanh + gai nhỏ ôm mặt lốp (quay cùng bánh, bẻ lái theo bánh)
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; P.push(box(0.034, 0.006, 0.015, TIRE, 0, Math.cos(a) * (rw + 0.032), Math.sin(a) * (rw + 0.032), a)); } };
+  const addWheel = (x, r, z, t = 0.045) => { const w = wheel(r, S.fat ? 0.11 : S.mtb ? 0.036 : S.thin ? 0.03 : t, S.fixie ? '#20c0e0' : DARK, METAL, S.bmx ? 'mag' : S.fixie ? 'deep' : S.fat ? 'fat' : S.penny && r > 0.5 ? 'wood' : 'spoke', S.xichlo ? 14 : S.mtb ? 18 : 18, S.xichlo ? 12 : 16, S.mtb ? '#38343e' : METAL, S.mtb ? 6 : 4, id === 7 ? studDisc : null); w.position.set(x, r, z); g.add(w); wheels.push({ m: w, r }); };
   let rF = S.bmx ? 0.27 : S.fold ? 0.22 : S.fat ? 0.36 : 0.34, rB = rF, zF = 0.56, zB = -0.52;
   let saddle = [0, 0.86, -0.26], bar = [0, 0.98, 0.45], crank = [0, rB, 0.02], mode = { seat: 0, seatZ: 0 }, trike = false;
   if (S.tandem) { zF = 0.7; zB = -1.05; saddle = [0, 0.86, 0.0]; bar = [0, 0.98, 0.6]; crank = [0, rB, 0.28]; }
@@ -309,9 +312,7 @@ export function makeBike(idx) {
     parts.push(box(0.17, 0.024, 0.032, DARK, 0, 0.82, 0.402, -0.32), box(0.16, 0.022, 0.024, DARK, 0, 0.62, 0.468)); // chạc phuộc + cầu phuộc
     // Phanh đĩa 2 bánh (đĩa bạc + ngàm phanh cam bên trái +x) + gai nhỏ dày ôm sát mặt lốp tròn
     for (const [rw, zw] of [[rB, zB], [rF, zF]]) {
-      parts.push(paint(at(new THREE.CylinderGeometry(0.105, 0.105, 0.008, 8).rotateZ(Math.PI / 2), 0.056, rw, zw), METAL));
       parts.push(box(0.032, 0.052, 0.044, ORANGE, 0.058, rw + 0.085, zw - 0.055));
-      for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; parts.push(box(0.034, 0.006, 0.015, TIRE, 0, rw + Math.cos(a) * (rw + 0.032), zw + Math.sin(a) * (rw + 0.032), a)); }
     }
     // Củ đề sau + líp lớn bên phải (-x)
     parts.push(paint(at(new THREE.CylinderGeometry(0.062, 0.062, 0.012, 7).rotateZ(Math.PI / 2), -0.062, A[1], A[2]), METAL));
@@ -320,10 +321,6 @@ export function makeBike(idx) {
   } else if (S.uni) T([0, rF, 0], ST, 0.035);
   else if (S.penny) { T([0.06, rF, zF], [0.06, rF + 0.85, zF - 0.05], 0.03, DARK); T([-0.06, rF, zF], [-0.06, rF + 0.85, zF - 0.05], 0.03, DARK); T([0, rF + 0.85, zF - 0.05], [0, rF + 0.5, zF - 0.6], 0.035, c); T([0, rF + 0.5, zF - 0.6], A, 0.035, c); }
   else if (S.recumb || S.velo) { T(A, [0, 0.38, -0.1], 0.04); T([0, 0.38, -0.1], C, 0.04); T([0, 0.38, -0.1], H, 0.03); T(H, F, 0.03); T([0, 0.38, -0.1], [0, 0.85, -0.45], 0.03); parts.push(box(0.36, 0.5, 0.06, DARK, 0, 0.72, -0.48, -0.45)); }
-  else if (S.rickshaw) {
-    T(A, C, 0.035); T(C, ST, 0.035); T(ST, A, 0.03); T(ST, H, 0.035);
-    T(C, [0, 0.55, 0.4], 0.04); T([0, 0.55, 0.4], F, 0.035);
-  }
   else {
     const step = S.step || S.cruiser;
     T(A, C, 0.03); T(C, ST); T(ST, A, 0.025); T(H, F, S.mtb ? 0.05 : 0.03);
@@ -402,5 +399,5 @@ export function makeBike(idx) {
     lean: S.drop ? 0.5 : S.fixie ? 0.42 : S.bmx || S.mtb ? 0.3 : S.recumb || S.velo ? -0.15 : S.upright || S.cruiser || S.uni ? 0.06 : 0.18,
     gear: S.uni || S.penny ? 1 : S.bmx ? 2.2 : S.drop || S.fixie ? 3.2 : 2.6, fixed: !!(S.uni || S.penny || S.fixie), drive: S.uni || S.penny ? 0 : S.rickshaw ? 1 : wheels.length - 1, steer };
   if (!trike && !S.uni && wheels[0]) wheels[0].m.rotation.order = 'YXZ', ride.fork = wheels[0].m;   // bánh trước xoay theo tay lái
-  return { stand, tilt: stand ? -0.11 : 0, type: 'bike', style: idx % BIKES.length, info: S, group: g, wheels, crank: cr, mode, ride, lean: !trike && !S.uni, tris: tris(g), r: 2.6, label: `🚲 Lên xe: ${S.name} (${S.from})` };
+  return { stand, tilt: stand && id !== 3 && id !== 4 ? -0.11 : 0, type: 'bike', style: idx % BIKES.length, info: S, group: g, wheels, crank: cr, mode, ride, lean: !trike && !S.uni, tris: tris(g), r: 2.6, label: `🚲 Lên xe: ${S.name} (${S.from})` };
 }
