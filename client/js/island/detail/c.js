@@ -3,6 +3,7 @@
 // học sinh ×6. KHÔNG làm: "lối lát đá" (vật liệu nền, ghi báo cáo), rêu decal.
 import { Acc, PXM, px2w, rng, makePlacer, scan, tryAt, wallDecor, finish, stall, hangSign, bookshelf, planter, student, treeLayer, scatterTrees, flowerBed, umbrella, tileRect, grassPatches } from './kit.js';
 import { TOWN_Y } from '../layout.js';
+import { PAL } from '../sample/palette.js';
 
 export function buildDetail(ctx, root) {
   const CX = 157.7, CZ = -157.7, W = px2w(CX, CZ), R = rng(0xC0DE), A = new Acc(), Y = TOWN_Y;
@@ -21,14 +22,18 @@ export function buildDetail(ctx, root) {
   scan(P, R, [183, -179, 221, -166], 4, 2.2, (x, z, i) => planter(A, x, Y, z, i), 400);
   // 5) chậu hoa ×16 + cỏ chân tường ×40 theo mặt nhà; 6) học sinh ×6 trên sân lát và vỉa hè
   const d = wallDecor(P, A, R, Y, 16, 40);
-  scan(P, R, [100, -172, 218, -166], 6, 0.7, (x, z, i) => student(A, x, Y, z, R() * 6.28, i), 300);
-  // ===== vòng 2: quảng trường gạch đỏ-kem, bồn hoa, ô dù, cỏ sáng, cây dày =====
+  scan(P, R, [100, -172, 218, -166], 6, 0.7, (x, z, i) => student(A, x, Y + 0.08, z, R() * 6.28, i), 300);
+  // ===== vòng 2: quảng trường gạch đỏ 2 tông trầm + viền kem, bồn hoa, ô dù, cỏ sáng, cây dày =====
   const H = (x, z) => Math.max(ctx.terrain.heightAt(x, z), TOWN_Y - 0.15);
-  tileRect(A, P, [96, -178.8, 220, -164.7], Y + 0.14, 2.0, 'roofL', 'stoneCreamL');
-  [104, 118, 132, 146, 160, 174, 188, 202, 214].forEach((x, i) => { P.take2(x, -166.9, 1.3) && flowerBed(A, x, Y, -166.9, 1.0, i); });
-  for (let i = 0; i < 10; i++) tryAt(P, 1.6, [[134 + i * 8.6, -168.4], [134 + i * 8.6, -175.4]], (x, z) => umbrella(A, x, Y, z, i));
+  tileRect(A, P, [96, -178.8, 220, -164.7], Y + 0.05, 2.0, PAL.roof.color.clone().lerp(PAL.stoneWarm.color, 0.382), PAL.roofD.color.clone().lerp(PAL.stoneWarm.color, 0.382), 'stoneCream', 0.45);
+  [104, 118, 132, 146, 160, 174, 188, 202, 214].forEach((x, i) => { P.take2(x, -166.9, 1.3) && flowerBed(A, x, Y + 0.09, -166.9, 1.0, i); });
+  for (let i = 0; i < 10; i++) tryAt(P, 1.6, [[134 + i * 8.6, -168.4], [134 + i * 8.6, -175.4]], (x, z) => umbrella(A, x, Y + 0.08, z, i));
   grassPatches(A, P, R, [92.7, -190.7, 222.7, -124.7], 40, H, 2.8, 5.4);
   const okC = (x, z) => !(x > 94 && x < 222 && z > -180 && z < -164);   // quảng trường lát gạch: giữ trống lối đi
-  const T = scatterTrees(P, R, [92.7, -190.7, 222.7, -124.7], 70, 1.7, [2, 2, 0, 0, 1, 3, 4, 4, 6], H, okC).concat(scatterTrees(P, R, [92.7, -190.7, 222.7, -124.7], 40, 0.9, [5], H, okC));
+  const T = scatterTrees(P, R, [92.7, -190.7, 105, -125], 22, 1.45, [2, 2, 0, 0, 1, 3, 4, 4, 6], H, okC)
+    .concat(scatterTrees(P, R, [138, -160, 222.7, -125], 28, 1.45, [2, 2, 0, 0, 1, 3, 4, 4, 6], H, okC))
+    .concat(scatterTrees(P, R, [92.7, -190.7, 222.7, -179], 20, 1.45, [2, 2, 0, 0, 1, 3, 4, 4, 6], H, okC))
+    .concat(scatterTrees(P, R, [92.7, -190.7, 222.7, -124.7], 25, 1.6, [2, 2, 0, 0, 1, 3, 4, 4, 6], H, okC))
+    .concat(scatterTrees(P, R, [92.7, -190.7, 222.7, -124.7], 55, 0.85, [5], H, okC));
   return finish(root, 'C-detail', A, d.tufts, treeLayer(T, 'C', ctx), ctx);
 }
