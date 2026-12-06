@@ -4,24 +4,24 @@
    "id": "spawn",
    "n": "Cổng trường (xuất phát)",
    "ground": {
-    "calls": 336,
-    "tris": 1206407
+    "calls": 324,
+    "tris": 1207841
    },
    "top": {
-    "calls": 273,
-    "tris": 970674
+    "calls": 266,
+    "tris": 968654
    }
   },
   {
    "id": "plaza",
    "n": "Quảng trường",
    "ground": {
-    "calls": 379,
-    "tris": 1229264
+    "calls": 358,
+    "tris": 1211295
    },
    "top": {
-    "calls": 265,
-    "tris": 974290
+    "calls": 253,
+    "tris": 965148
    }
   }
  ],
