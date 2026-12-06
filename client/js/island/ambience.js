@@ -6,7 +6,9 @@
 // Tỷ lệ vàng: bán kính/kích thước theo φ và dãy Fibonacci (layout.js). Mức chất lượng ctx.qualityLevel 0..3 giảm số hạt / tắt hiệu ứng.
 import * as THREE from 'three';
 import { LIGHTS, CHIMNEYS, GLOW_MATS, Batch } from './decor.js';
-import { PHI, FIB, TOWN_Y, RING_ROAD_R, ROAD_W, TEMPLE_C, HOUSE_LOTS, HOUSE_W, LOT_L, LOT_BACK, lotToWorld } from './layout.js';
+import { PHI, FIB, TOWN_Y, RING_ROAD_R, ROAD_W, TEMPLE_C, HOUSE_LOTS, HOUSE_W, LOT_L, LOT_BACK, lotToWorld, EXTRA, SHOPS5, CAMPUS_N } from './layout.js';
+import { REGIONS, regionAt } from './regions/plan.js';
+import { ISLET } from './train/route.js';
 import { WIND } from './terrain.js';
 import { gradientMap } from './style.js';
 import { createYardLife } from './yard-life.js';
@@ -221,19 +223,42 @@ export function createAmbience(ctx) {
   const CR = RING_ROAD_R + ROAD_W / 4;   // làn bên phải đường vòng
   const cartS = [{ a: 0.4, v: 1.3 / CR, stop: 0 }, { a: 0.4 + Math.PI, v: -1.1 / CR, stop: 0 }];
 
+  // ---------- Âm thanh khu mới Đợt 2 + Phố 5 tiệm (3D PositionalAudio qua bus môi trường) ----------
+  if (ctx.addSoundZone && ctx.addSoundSpot) {
+    const extMid = id => { const e = EXTRA.find(q => q.id === id); return e ? [(e.r[0] + e.r[2]) / 2, (e.r[1] + e.r[3]) / 2] : null; };
+    const eE = extMid('E'); if (eE) { ctx.addSoundZone({ file: 'amb-wave1', x: eE[0] - 21, y: 0.5, z: eE[1] - 13, ref: 10, vol: 0.8 }); ctx.addSoundZone({ file: 'amb-wave2', x: eE[0] + 21, y: 0.5, z: eE[1] + 13, ref: 10, vol: 0.75 }); ctx.addSoundSpot({ files: ['sfx-gull1', 'sfx-gull2'], x: eE[0], y: 10, z: eE[1], ref: 13, vol: 0.5, every: [8, 21], when: 'day' }); }
+    const eK = extMid('K'); if (eK) { ctx.addSoundZone({ file: 'amb-crowd', x: eK[0], y: TOWN_Y + 2, z: eK[1], ref: 10, vol: 0.28, when: 'day' }); ctx.addSoundZone({ file: 'amb-birds', x: eK[0] - 34, y: TOWN_Y + 5, z: eK[1] - 13, ref: 10, vol: 0.55, when: 'day' }); }
+    const eF = extMid('F'); if (eF) { ctx.addSoundZone({ file: 'amb-birds', x: eF[0] - 21, y: TOWN_Y + 5, z: eF[1], ref: 13, vol: 0.75, when: 'day' }); ctx.addSoundZone({ file: 'amb-birds2', x: eF[0] + 21, y: TOWN_Y + 5, z: eF[1] - 13, ref: 13, vol: 0.65, when: 'day' }); ctx.addSoundZone({ file: 'amb-river', x: eF[0], y: TOWN_Y + 1, z: eF[1] + 13, ref: 8, vol: 0.6 }); ctx.addSoundZone({ file: 'amb-crickets', x: eF[0], y: TOWN_Y + 1, z: eF[1], ref: 13, vol: 0.55, when: 'night' }); ctx.addSoundSpot({ files: ['sfx-chirp'], x: eF[0], y: TOWN_Y + 6, z: eF[1], ref: 10, vol: 0.5, every: [6, 13], when: 'day' }); }
+    const eG = extMid('G'); if (eG) { ctx.addSoundZone({ file: 'amb-birds', x: eG[0] + 21, y: TOWN_Y + 5, z: eG[1], ref: 10, vol: 0.6, when: 'day' }); ctx.addSoundZone({ file: 'amb-children', x: eG[0], y: TOWN_Y + 2, z: eG[1], ref: 10, vol: 0.38, when: 'school' }); ctx.addSoundSpot({ files: ['sfx-bee'], x: eG[0] - 21, y: TOWN_Y + 2, z: eG[1] + 10, ref: 6, vol: 0.4, every: [6, 13], when: 'day' }); ctx.addSoundSpot({ files: ['sfx-chirp'], x: eG[0], y: TOWN_Y + 6, z: eG[1], ref: 10, vol: 0.45, every: [6, 16], when: 'day' }); }
+    const eH = extMid('H'); if (eH) { ctx.addSoundZone({ file: 'amb-wave1', x: eH[0] - 26, y: 0.6, z: eH[1], ref: 10, vol: 0.85 }); ctx.addSoundZone({ file: 'amb-wave2', x: eH[0] + 21, y: 0.6, z: eH[1] + 13, ref: 10, vol: 0.7 }); ctx.addSoundZone({ file: 'amb-crowd', x: eH[0], y: TOWN_Y + 2, z: eH[1], ref: 10, vol: 0.28, when: 'day' }); ctx.addSoundSpot({ files: ['sfx-gull1', 'sfx-gull2'], x: eH[0], y: 10, z: eH[1], ref: 13, vol: 0.48, every: [8, 21], when: 'day' }); }
+    // Khu Bắc trường mới (CAMPUS_N) + Phố 5 tiệm (SHOPS5) + Đảo Đồi Thông (ISLET)
+    ctx.addSoundZone({ file: 'amb-children', x: 0, y: TOWN_Y + 2, z: CAMPUS_N.zEdge - 26, ref: 10, vol: 0.38, when: 'school' });
+    ctx.addSoundZone({ file: 'amb-birds', x: -26, y: TOWN_Y + 5, z: CAMPUS_N.zEdge - 34, ref: 10, vol: 0.55, when: 'day' });
+    const s5x = ((SHOPS5.t0 + SHOPS5.t1) / 2) * SHOPS5.ux, s5z = ((SHOPS5.t0 + SHOPS5.t1) / 2) * SHOPS5.uz;
+    ctx.addSoundZone({ file: 'amb-crowd', x: s5x, y: TOWN_Y + 1.5, z: s5z, ref: 10, vol: 0.34, when: 'day' });
+    ctx.addSoundZone({ file: 'amb-crickets', x: s5x, y: TOWN_Y + 1.5, z: s5z, ref: 10, vol: 0.35, when: 'night' });
+    ctx.addSoundSpot({ files: ['sfx-bell1', 'sfx-bell2'], x: s5x, y: TOWN_Y + 2.6, z: s5z, ref: 8, vol: 0.38, every: [10, 21], when: 'day' });
+    if (ISLET && ISLET.c) { ctx.addSoundZone({ file: 'amb-birds', x: ISLET.c[0], y: 8, z: ISLET.c[1], ref: 13, vol: 0.7, when: 'day' }); ctx.addSoundZone({ file: 'amb-crickets', x: ISLET.c[0], y: 4, z: ISLET.c[1], ref: 13, vol: 0.55, when: 'night' }); ctx.addSoundZone({ file: 'amb-wave1', x: ISLET.c[0] - 55, y: 0.5, z: ISLET.c[1], ref: 10, vol: 0.75 }); }
+  }
+
   // ---------- Âm thanh tự tổng hợp (Web Audio, không cần file) ----------
   let A = null;
   function snd() {
     const Lst = ctx.audio && ctx.audio.listener; if (!Lst || Lst.context.state !== 'running' || !ctx.audio.on) return null; if (A) return A;
-    const ac = Lst.context, out = (ctx.audio.bus || {}).sfx || Lst.getInput();
+    const ac = Lst.context, out = (ctx.audio.bus || {}).ambience || (ctx.audio.bus || {}).sfx || Lst.getInput();
     const pan = (x, y, z, ref = 8) => { const p = ac.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = 1.4; p.maxDistance = 400; p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; p.connect(out); return p; };
     const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     // ve sầu: nhiễu lọc dải cao, rung biên độ ~45 Hz, lặp — to nhỏ theo giờ trưa
     const cs = ac.createBufferSource(); cs.buffer = nb; cs.loop = true; const cf = ac.createBiquadFilter(); cf.type = 'bandpass'; cf.frequency.value = 5200; cf.Q.value = 6;
     const am = ac.createGain(); am.gain.value = 0.5; const lfo = ac.createOscillator(); lfo.frequency.value = 45; const lg = ac.createGain(); lg.gain.value = 0.5; lfo.connect(lg).connect(am.gain);
     const cg = ac.createGain(); cg.gain.value = 0; cs.connect(cf).connect(am).connect(cg).connect(out); cs.start(); lfo.start();
+    // gió núi tuyết (bandpass êm) + tiếng tuabin sạch Thành phố Tương lai (âm nhẹ)
+    const swS = ac.createBufferSource(); swS.buffer = nb; swS.loop = true; const swF = ac.createBiquadFilter(); swF.type = 'bandpass'; swF.frequency.value = 680; swF.Q.value = 1.1;
+    const swG = ac.createGain(); swG.gain.value = 0; swS.connect(swF).connect(swG).connect(out); swS.start();
+    const thO1 = ac.createOscillator(), thO2 = ac.createOscillator(), thG = ac.createGain(); thO1.type = 'sine'; thO2.type = 'triangle'; thO1.frequency.value = 110; thO2.frequency.value = 165; thG.gain.value = 0;
+    thO1.connect(thG); thO2.connect(thG); thG.connect(out); thO1.start(); thO2.start();
     const cartPan = [pan(0, 1.5, 0, 6), pan(0, 1.5, 0, 6)];
-    A = { ac, out, pan, nb, cicada: cg, cartPan };
+    A = { ac, out, pan, nb, cicada: cg, snowWind: swG, snowF: swF, techHum: thG, cartPan };
     return A;
   }
   const tone = (dst, f, t, dur, vol, type = 'sine', f2) => { const o = A.ac.createOscillator(), g = A.ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t + dur); o.connect(g).connect(dst); o.start(t); o.stop(t + dur + 0.05); };
@@ -327,17 +352,32 @@ export function createAmbience(ctx) {
     });
     carts.instanceMatrix.needsUpdate = true; carts.visible = day > 0.15 || dusk < 0.8;
 
-    // âm thanh theo giờ
+    // âm thanh theo giờ + sinh cảnh khu mới
     if (A2) {
-      const cic = smooth(9.5, 11, h) * (1 - smooth(15.5, 17, h)) * (1 - W.r) * (1 - W.c * 0.6);
+      const reg = regionAt(p.x, p.z, 21);
+      const cic = (reg && (reg.id === 'snow' || reg.id === 'coral')) ? 0 : smooth(9.5, 11, h) * (1 - smooth(15.5, 17, h)) * (1 - W.r) * (1 - W.c * 0.6);
       if (Math.abs(cic - (st.cic ?? -1)) > 0.01) { st.cic = cic; A2.cicada.gain.setTargetAtTime(cic * 0.035, A2.ac.currentTime, 1.5); }   // chỉ khi đổi (hằng số 1,5 s)
+      const sw = reg && reg.id === 'snow' ? Math.min(0.085, 0.02 + Math.max(0, p.y) / 680 + W.w * 0.03) : 0;
+      if (Math.abs(sw - (st.sw ?? -1)) > 0.005) { st.sw = sw; A2.snowWind.gain.setTargetAtTime(sw, A2.ac.currentTime, 1.0); A2.snowF.frequency.setTargetAtTime(520 + p.y * 12, A2.ac.currentTime, 1.0); }
+      const th = reg && reg.id === 'future' ? 0.018 * (0.618 + 0.382 * W.w) : 0;
+      if (Math.abs(th - (st.th ?? -1)) > 0.004) { st.th = th; A2.techHum.gain.setTargetAtTime(th, A2.ac.currentTime, 1.0); }
       if (cic > 0.7 && t > 60) fact('cicada');
-      // chuông chùa: mỗi 34–55 giây khi ở trong ~200 m, ban ngày và chiều tối
-      if ((st.bellT -= dt) <= 0) { st.bellT = 34 + Math.random() * 21; const d = Math.hypot(TEMPLE_C[0] - p.x, TEMPLE_C[1] - p.z); if (d < 200 && (h > 4.5 && h < 21)) { SND.bell(TEMPLE_C[0], 8, TEMPLE_C[1]); if (d < 60) fact('bell'); } }
+      // chuông chùa / chuông đình Làng Cổ: mỗi 34–55 giây khi ở gần
+      if ((st.bellT -= dt) <= 0) {
+        st.bellT = 34 + Math.random() * 21;
+        const dT = Math.hypot(TEMPLE_C[0] - p.x, TEMPLE_C[1] - p.z);
+        const VR = REGIONS.find(r => r.id === 'village'), vc = VR ? VR.toWorld(34, -21) : null, dV = vc ? Math.hypot(vc[0] - p.x, vc[1] - p.z) : 1e9;
+        if (dT < 200 && h > 4.5 && h < 21) { SND.bell(TEMPLE_C[0], 8, TEMPLE_C[1]); if (dT < 60) fact('bell'); }
+        else if (dV < 144 && h > 5 && h < 21) { SND.bell(vc[0], 6, vc[1]); }
+      }
       // trống trường khi bắt đầu/kết thúc giờ học
       if (st.school !== undefined && st.school !== !!ctx.schoolHours && Math.hypot(p.x, p.z) < 260) SND.drum(0, TOWN_Y + 3, 0);
-      // gà gáy lúc rạng sáng (1 lần mỗi ngày, ở nhà gần nhất)
-      if (h > 5.2 && h < 6.6 && st.roosterDay !== S.day && SRC().length) { st.roosterDay = S.day; const c = SRC().reduce((b, c) => (c.distanceToSquared(p) < b.distanceToSquared(p) ? c : b)); SND.rooster(c.x, c.y + 0.5, c.z); }
+      // gà gáy lúc rạng sáng (ở nhà gần nhất hoặc Làng Cổ)
+      if (h > 5.2 && h < 6.6 && st.roosterDay !== S.day) {
+        st.roosterDay = S.day;
+        if (reg && reg.id === 'village') SND.rooster(reg.c[0] + 21, 3, reg.c[1]);
+        else if (SRC().length) { const c = SRC().reduce((b, c) => (c.distanceToSquared(p) < b.distanceToSquared(p) ? c : b)); SND.rooster(c.x, c.y + 0.5, c.z); }
+      }
     }
     st.school = !!ctx.schoolHours;
     yard.update(dt, t, day, W);

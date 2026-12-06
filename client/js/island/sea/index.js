@@ -20,6 +20,8 @@ export function createSea(ctx) {
   const pilot = createPilot(ctx, { fleet });
   const wild = createWild(ctx, { fleet, pilot, village });
 
+  if (ctx.addMusicZone) ctx.addMusicZone({ file: 'bgm-village', x: BAY.O[0], z: BAY.O[1], r: 68, vol: 0.26 });
+
   // ----- bản đồ: địa danh + tuyến phà + tàu đang chạy (world-map.js đọc ctx.mapPlaces / ctx.mapLayers) -----
   (ctx.mapPlaces = ctx.mapPlaces || []).push(
     { n: NAME, x: BAY.O[0] - BAY.D[0] * 8, z: BAY.O[1] - BAY.D[1] * 8, ic: '⚓' },

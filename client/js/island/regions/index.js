@@ -4,7 +4,7 @@
 // - Tải theo chunk (khoảng cách tới mép vùng): t1 mặt đất + công trình < 377 m (dỡ > 610) · t2 cây/đồ vật < 144 m (dỡ > 233).
 // - Khám phá: mỗi vùng 3 điểm 📖 (bài học + câu đố, ⭐) → huy hiệu vùng; bản đồ M vẽ thêm các vùng (ctx.mapLayers).
 import * as THREE from 'three';
-import { REGIONS, regionAt, PEAK, FUT_Y, FUT_RW } from './plan.js';
+import { REGIONS, regionAt, PEAK, SNOW_Y, FUT_Y, FUT_RW } from './plan.js';
 import { BUILDERS, sign } from './build.js';
 import { buildDetail as buildCoralDetail } from './detail.js';   // lớp chi tiết đợt 2 (group 'san-ho-detail', userData.detail)
 import { Batch } from '../academy/geo.js';
@@ -90,6 +90,42 @@ export function createRegions(ctx) {
   });
   const prevSwim = ctx.swimZone; ctx.swimZone = (x, z) => !!regionAt(x, z, 89) || (prevSwim ? prevSwim(x, z) : false);
   const prevZone = ctx.zoneAt; ctx.zoneAt = (x, z) => { const R = regionAt(x, z, 8); return R ? R.name : prevZone ? prevZone(x, z) : null; };
+  // ---------- âm nhạc, âm nền và mặt đất dưới chân (bước chân) cho 4 vùng mới Đợt 2 ----------
+  if (ctx.addMusicZone) {
+    const REG_BGM = { snow: 'bgm-snow', village: 'bgm-ancient', coral: 'bgm-coral', future: 'bgm-future' };
+    for (const R of REGIONS) ctx.addMusicZone({ file: REG_BGM[R.id] || 'bgm-explore', x: R.c[0], z: R.c[1], r: 233, vol: 0.28 });
+  }
+  if (ctx.addSoundZone && ctx.addSoundSpot) {
+    const [sn, vl, cr, ft] = REGIONS;
+    ctx.addSoundZone({ file: 'amb-birds', x: sn.c[0], y: 4, z: sn.c[1] + 105, ref: 13, vol: 0.55, when: 'day' });
+    ctx.addSoundZone({ file: 'amb-birds', x: vl.c[0] - 13, y: 5, z: vl.c[1] - 21, ref: 13, vol: 0.65, when: 'day' });
+    ctx.addSoundZone({ file: 'amb-crickets', x: vl.c[0], y: 3, z: vl.c[1] + 13, ref: 13, vol: 0.55, when: 'night' });
+    ctx.addSoundZone({ file: 'amb-river', x: vl.c[0] + 34, y: 2, z: vl.c[1] + 34, ref: 8, vol: 0.65 });
+    ctx.addSoundSpot({ files: ['sfx-chirp'], x: vl.c[0] + 10, y: 6, z: vl.c[1] - 10, ref: 10, vol: 0.5, every: [6, 15], when: 'day' });
+    ctx.addSoundSpot({ files: ['sfx-bell1', 'sfx-bell2'], x: vl.c[0] + 34, y: 6, z: vl.c[1] - 21, ref: 10, vol: 0.45, every: [10, 21], when: 'day' });
+    ctx.addSoundZone({ file: 'amb-wave1', x: cr.c[0] - 34, y: 0.5, z: cr.c[1], ref: 13, vol: 0.85 });
+    ctx.addSoundZone({ file: 'amb-wave2', x: cr.c[0] + 34, y: 0.5, z: cr.c[1] + 21, ref: 13, vol: 0.8 });
+    ctx.addSoundSpot({ files: ['sfx-gull1', 'sfx-gull2'], x: cr.c[0], y: 10, z: cr.c[1], ref: 16, vol: 0.5, every: [8, 21], when: 'day' });
+    ctx.addSoundZone({ file: 'amb-wave1', x: ft.c[0] - 130, y: 1, z: ft.c[1], ref: 13, vol: 0.75 });
+    ctx.addSoundZone({ file: 'amb-crowd', x: ft.c[0], y: FUT_Y + 2, z: ft.c[1] + 21, ref: 13, vol: 0.3, when: 'day' });
+  }
+  const prevSurf = ctx.surfaceAt;
+  ctx.surfaceAt = (x, z, y) => {
+    for (const d of decks) {
+      const a = x * d.k.D[0] + z * d.k.D[1]; if (a < d.a0 || a > d.a1) continue;
+      const n = x * d.k.N[0] + z * d.k.N[1]; if (Math.abs(n) > d.w) continue;
+      if (y === undefined || y > d.y(a) - 0.5) return d.k.type === 'boat' ? 'wood' : 'stone';
+    }
+    const R = regionAt(x, z, 21);
+    if (R) {
+      const [u, v] = R.toLocal(x, z), h = R.h(u, v);
+      if (R.id === 'snow') { if (Math.hypot(u, v) < 10 && (y == null || y > PEAK - 1)) return 'stone'; return h < 1.3 ? 'sand' : h >= SNOW_Y - 2 ? 'gravel' : Math.hypot(R.h(u + 1, v) - R.h(u - 1, v), R.h(u, v + 1) - R.h(u, v - 1)) > 1.1 ? 'gravel' : 'grass'; }
+      if (R.id === 'village') { if (Math.hypot(u - 34, v + 21) < 16 || Math.hypot(u - 62, v - 10) < 10) return 'stone'; if ((u < -21 && Math.abs(v) < 89) || Math.hypot(u - 34, v - 34) < 14) return 'mud'; if (h < 1.3) return 'sand'; return Math.abs(v) < 3 && u > -21 && u < 62 ? 'gravel' : 'grass'; }
+      if (R.id === 'coral') return 'sand';
+      if (R.id === 'future') return Math.abs(u) < FUT_H - 13 && Math.abs(v) < FUT_H - 13 ? 'stone' : h < 1.3 ? 'sand' : 'grass';
+    }
+    return prevSurf ? prevSurf(x, z, y) : 'grass';
+  };
   // vật cản cao cho máy bay: tháp lâu đài Học viện (không nằm trong ctx.boxes) — aircraft.js nâng trần bay khi bay qua
   { const TW = [...TOWERS.map(([u, v, r, h, roof]) => [...acadW(u, v), r + 3, BASE_Y + h + roof]), [...acadW(CASTLE_L.astro.u, CASTLE_L.astro.v), CASTLE_L.astro.r + 3, BASE_Y + CASTLE_L.astro.h + CASTLE_L.astro.roof]];
     const prevTop = ctx.skyTop, AC = ACADEMY.c, RB = R_BOUND;

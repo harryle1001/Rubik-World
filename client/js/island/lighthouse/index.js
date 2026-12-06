@@ -69,6 +69,26 @@ export function createLighthouse(ctx) {
   // ---------- vùng bay, tên vùng, mốc bản đồ ----------
   (ctx.flyZones = ctx.flyZones || []).push((x, z) => { const t = Math.max(0, Math.min(CR + 89, x * D[0] + z * D[1])); return Math.hypot(x - D[0] * t, z - D[1] * t) < 144; });
   const prevZone = ctx.zoneAt; ctx.zoneAt = (x, z) => Math.hypot(x - C[0], z - C[1]) < 55 ? LIGHTHOUSE.name : prevZone ? prevZone(x, z) : null;
+  if (ctx.addMusicZone) ctx.addMusicZone({ file: 'bgm-explore', x: C[0], z: C[1], r: 89, vol: 0.26 });
+  if (ctx.addSoundZone && ctx.addSoundSpot) {
+    ctx.addSoundZone({ file: 'amb-wave1', x: C[0] - 21, y: 1, z: C[1], ref: 10, vol: 0.85 });
+    ctx.addSoundZone({ file: 'amb-wave2', x: C[0] + 21, y: 1, z: C[1] + 13, ref: 10, vol: 0.75 });
+    ctx.addSoundSpot({ files: ['sfx-gull1', 'sfx-gull2'], x: C[0], y: 16, z: C[1], ref: 13, vol: 0.5, every: [8, 21], when: 'day' });
+  }
+  const prevSurf = ctx.surfaceAt;
+  ctx.surfaceAt = (x, z, y) => {
+    const dx = x - C[0], dz = z - C[1], d2 = dx * dx + dz * dz;
+    if (d2 <= FAR2) {
+      const e = dx * E[0] + dz * E[1], n = dx * N[0] + dz * N[1];
+      if (e > me0 && e < me1 && Math.abs(n) < MP_HW) return 'wood';
+      if (d2 <= RB2) {
+        if (e > PIER.e1 - 16 && e < PIER.e1 + 2 && Math.abs(n) < PIER.hw + 0.5) return 'wood';
+        if (inside || d2 < 36) return 'stone';
+        const h = isleAt(x, z); return h < 1.3 ? 'sand' : h > 4 ? 'gravel' : 'grass';
+      }
+    }
+    return prevSurf ? prevSurf(x, z, y) : 'grass';
+  };
   const mainPier = toWorld((me0 + me1) / 2, 0);
   (ctx.mapPlaces = ctx.mapPlaces || []).push({ n: LIGHTHOUSE.name, x: C[0], z: C[1], ic: '🗼', far: 'ngoài khơi 233 m hướng Tây Nam' }, { n: 'Bến thuyền ra Hải đăng', x: mainPier[0], z: mainPier[1], ic: '⛵' });
 
@@ -193,7 +213,7 @@ export function createLighthouse(ctx) {
   const once = (k, f) => { if (!seen[k]) { seen[k] = 1; f(); } };
   function horn() {
     const au = ctx.audio; if (!au || !au.on || !au.listener || au.listener.context.state !== 'running') return;
-    const ac = au.listener.context, out = au.listener.getInput(), t = ac.currentTime + 0.05, vol = Math.max(0.03, 0.22 * (1 - camDist / 300));
+    const ac = au.listener.context, out = (au.bus && au.bus.ambience) || au.listener.getInput(), t = ac.currentTime + 0.05, vol = Math.max(0.03, 0.22 * (1 - camDist / 300));
     for (const [t0, len] of [[0, 1.6], [2.2, 2.6]]) for (const [f, v] of [[110, 1], [165, 0.5], [220, 0.2]]) { const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 500; g.gain.setValueAtTime(0, t + t0); g.gain.linearRampToValueAtTime(vol * v, t + t0 + 0.25); g.gain.setValueAtTime(vol * v, t + t0 + len - 0.3); g.gain.linearRampToValueAtTime(0, t + t0 + len); o.connect(lp).connect(g).connect(out); o.start(t + t0); o.stop(t + t0 + len + 0.05); }
   }
 

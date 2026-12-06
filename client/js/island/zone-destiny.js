@@ -419,12 +419,24 @@ export function createDestiny(ctx) {
     const body = b.mesh(mat, true); body.name = 'pea-body'; peacock.add(body); const tail = t.mesh(mat, false); tail.name = 'pea-tail'; tail.position.set(0, 0.62, -0.3); peacock.add(tail); peacock.userData.tail = tail;
     peacock.position.set(PEA.x, H(PEA.x, PEA.z), PEA.z); peacock.rotation.y = 1.1; peacock.scale.setScalar(1.3); root.add(peacock); col(PEA.x, PEA.z, 0.5); }
 
-  // ----- âm thanh nền: thác, chim ở lối ra bãi sương (đi theo tiếng chim), dế đêm -----
+  // ----- âm thanh nền: nhạc rừng huyền ảo, thác, chim ở lối ra bãi sương (đi theo tiếng chim), dế đêm -----
+  if (ctx.addMusicZone) ctx.addMusicZone({ file: 'bgm-coral', x: OX, z: OZ, r: 89, vol: 0.26 });
   if (ctx.addSoundZone) {
     ctx.addSoundZone({ file: 'amb-river', x: P.FALL.x, y: 8, z: P.FALL.z + 1, ref: 7, vol: 1 });
     ctx.addSoundZone({ file: 'amb-birds2', x: P.FOG.out[0] - 1.5, y: P.PLAT.y + 3, z: P.FOG.out[1], ref: 4, vol: 1, when: 'day' });
     ctx.addSoundZone({ file: 'amb-birds', x: OX + 8, y: 14, z: OZ + 6, ref: 9, vol: 0.7, when: 'day' });
     ctx.addSoundZone({ file: 'amb-crickets', x: OX, y: 6, z: OZ + 12, ref: 10, vol: 0.5, when: 'night' });
+  }
+  {
+    const prevSurf = ctx.surfaceAt;
+    ctx.surfaceAt = (x, z, y) => {
+      if (P.destinyAt(x, z, 2)) {
+        if (segD(x, z, P.BRIDGE[0], P.BRIDGE[1]) < 1.5) return 'wood';
+        if (Math.hypot(x - P.TEMPLE.x, z - P.TEMPLE.z) < 8 || Math.hypot(x - OX, z - OZ) < 8) return 'stone';
+        if (polyD(P.TRAIL, x, z) < 2) return 'gravel';
+      }
+      return prevSurf ? prevSurf(x, z, y) : 'grass';
+    };
   }
   // chuông gió: vài nốt ngũ cung ngẫu nhiên, to dần khi lại gần
   let chimeT = 2;

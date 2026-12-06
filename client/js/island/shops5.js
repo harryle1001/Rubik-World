@@ -253,7 +253,10 @@ export function createShops5(ctx) {
     root.add(rings);
   }
 
-  // 2. Biển chỉ đường & điểm đến bản đồ
+  // 2. Biển chỉ đường, điểm đến bản đồ & nhạc nền phố 5 tiệm
+  if (ctx.addMusicZone) {
+    ctx.addMusicZone({ file: 'bgm-shops', x: PLACE_POS[0], z: PLACE_POS[1], r: 34, vol: 0.28 });
+  }
   if (ctx.waymarks) {
     ctx.waymarks.place('shops', 'Phố Cửa Hàng', '🛍️', PLACE_POS[0], PLACE_POS[1]);
     ctx.waymarks.sign(SIGN_POS[0], SIGN_POS[1], ['shops', 'school', 'G', 'H']);
