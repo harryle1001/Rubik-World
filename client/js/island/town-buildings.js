@@ -19,6 +19,7 @@ import { buildNorth, house } from './zone-north.js';
 import { buildZen } from './zone-zen.js';
 import * as MAP from './data/map.js';
 import { buildWorldDetail } from './world-detail.js';
+import { applyBaked } from './baked.js';
 
 const _o = new THREE.Object3D(), _c = new THREE.Color();
 const shade = (hex, l) => '#' + new THREE.Color(hex).offsetHSL(0, 0, l).getHexString();
@@ -248,7 +249,16 @@ export function buildTownArchitecture(ctx, RS, env) {
   const zen = buildZen({ ctx, low });   // rừng thiền quanh Đền Tri Thức (zone-zen.js)
   // ================= XUẤT RA SCENE =================
   const mat = toon('#ffffff', { vertexColors: true }), out = [...extraMeshes];
-  for (const k of Object.keys(B)) { const m = B[k].mesh(ARCH_K.has(k) ? archMat({ ground: Y, stone: !'EGH'.includes(k) || k.length > 1 }) : mat, k !== 'ground'); if (!m) continue; if (k !== 'ground') addOutline(m); shadowCells(m); scene.add(m); out.push(m); }   // bóng đổ chia ô 55 m (decor.js)
+  const gB = new THREE.Group(); gB.name = 'zone-B'; scene.add(gB);
+  const BK = new Set(['dalat', 'lakes', 'hills', 'farm']);
+  const B_ZONES = { homes: 'town-homes', parks: 'town-parks', npark: 'town-npark', eastC: 'zone-C', eastD: 'zone-D', E: 'zone-E', F: 'zone-F', G: 'zone-G', H: 'zone-H' };
+  for (const k of Object.keys(B)) {
+    const m = B[k].mesh(ARCH_K.has(k) ? archMat({ ground: Y, stone: !'EGH'.includes(k) || k.length > 1 }) : mat, k !== 'ground');
+    if (!m) continue;
+    if (k !== 'ground') addOutline(m); shadowCells(m); (BK.has(k) ? gB : scene).add(m); out.push(m);
+    if (B_ZONES[k]) applyBaked(B_ZONES[k], m);
+  }
+  applyBaked('zone-B', gB);
   out.push(...SZ.meshes);
   try { out.push(...buildSiteExtras(ctx)); } catch (e) { console.warn('site-extras', e); }
   { const [mb, mg] = detailMats(); DG.build(scene, mb, mg); }

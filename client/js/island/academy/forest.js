@@ -12,6 +12,7 @@ import { Batch } from './geo.js';
 import { terrainGeo, GRID } from './island.js';
 import { FOREST, CLIFF, lakeAt, forestDist, toWorld, toLocal, PLAT } from './plan.js';
 import { L as CL } from './castle.js';
+import { applyBaked } from '../baked.js';
 
 const FL = FOREST.lake, M = CFG.isMobile, GA = Math.PI * (3 - Math.sqrt(5));
 const LOAD = 233, UNLOAD = 377;
@@ -151,6 +152,7 @@ export function createForest(ctx) {
     scene.add(group);
     F = { group, glowMat, glowMush, runeMat, mist, ms, fp, fg, fmat, seed, setVines, fl, fcol, get flowers() { return flowers; }, lampPts: glowP };
     for (const p of plugs) p.build && p.build(F);
+    applyBaked('academy-forest', group);
   }
   function unbuild() {
     if (!F) return; for (const p of plugs) p.unbuild && p.unbuild();

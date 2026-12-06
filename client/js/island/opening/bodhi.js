@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { Batch } from '../decor.js';
 import { toon, gradientMap } from '../style.js';
+import { applyBaked } from '../baked.js';
 import { PHI, PI, FIB, BODHI } from '../layout.js';
 
 const GA = PI * (3 - Math.sqrt(5));     // góc vàng 137,5°
@@ -117,6 +118,7 @@ export function buildBodhi({ ctx, env, hgt }) {
   if (!low) { const ol = new THREE.MeshBasicMaterial({ color: '#4a3548', side: THREE.BackSide }); ol.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.025;'); };
     const e = new THREE.Mesh(wood.geometry, ol); e.raycast = () => {}; e.castShadow = false; e.name = 'bodhi-outline'; near.add(e); }
   const lod = new THREE.LOD(); lod.name = 'bodhi'; lod.addLevel(near, 0); lod.addLevel(far, FIB[9]); scene.add(lod);
+  applyBaked('bodhi', lod);
   ctx.colliders.push({ x: X, z: Z, r: 1.25 });   // chỉ thân chặn; rễ nổi thấp đi qua được, lá/tán không chặn
   const triOf = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
   ctx.bodhi = { lod, near, far, leaves, seat: [SX, BODHI.seatY, SZ], tris: { near: triOf(wood.geometry) + triOf(can.geometry) + NL * triOf(lg), far: triOf(far.geometry) } };
