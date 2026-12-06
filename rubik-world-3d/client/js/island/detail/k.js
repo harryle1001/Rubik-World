@@ -8,9 +8,9 @@ export function buildDetail(ctx, root) {
   const CX = 157.7, CZ = 157.7, W = px2w(CX, CZ), R = rng(0xA1B5), A = new Acc(), Y = TOWN_Y;
   const rc = (a, b, c, d) => { const [x0, z0] = W(a, b), [x1, z1] = W(c, d); return [x0, z0, x1, z1]; };
   const RZ = 165.7, X0 = 103.7, X1 = 211.7;   // đường băng (aircraft.js RWY): z = AIR[3] − 13, rộng 12 m
-  const P = makePlacer(ctx, [97.7, 136.7, 217.7, 178.7], [[X0 - 2, RZ - 8.5, X1 + 2, RZ + 8.5], rc(595, 262, 825, 330)]);   // đường băng + sân đỗ phía trên
+  const P = makePlacer(ctx, [91, 131, 224, 184], [[100.5, 156.8, 214.5, 174.5], [98.5, 135.0, 180.5, 158.0], [178.0, 147.0, 190.0, 158.5], [182.5, 135.5, 209.0, 154.0]]);   // đường băng + toàn bộ sân đỗ, đường lăn, kho nhiên liệu, nhà ga
   // 1) đèn viền đường băng ×40: 20 mỗi mép, cách ≈ 5,7 m; 2 đèn đầu/cuối mỗi mép màu xanh Rubik
-  const STEP = (X1 - X0 - 3) / 19, glowBlue = [];
+  const STEP = (X1 - X0 - 3) / 19;
   for (const sz of [-1, 1]) for (let i = 0; i < 20; i++) { const x = X0 + 1.5 + i * STEP, z = RZ + sz * 6.8, end = i < 2 || i > 17;
     A.box(x, Y + 0.02, z, 0.2, 0.2, 0.2, end ? 'rubikB' : 'lampGlow', 0, !end); }
   // 2) ống gió sọc ×2 ở mép đường băng phía bắc
@@ -26,13 +26,13 @@ export function buildDetail(ctx, root) {
   // ===== vòng 2: vạch vàng sân đỗ, bồn hoa + ô dù trước nhà ga, cỏ sáng, cây =====
   const H = (x, z) => Math.max(ctx.terrain.heightAt(x, z), TOWN_Y - 0.15);
   const [ax0, az0, ax1, az1] = rc(595, 262, 825, 330);
-  for (const z of [az0, az1]) A.pad((ax0 + ax1) / 2, Y, z, ax1 - ax0, 0.3, 'rubikY');
-  for (let x = ax0, i = 0; x <= ax1 + 0.1; x += 6.85, i++) A.pad(x, Y, (az0 + az1) / 2, 0.3, az1 - az0, 'rubikY');
+  for (const z of [az0, az1]) if (!P.cols.some(c => Math.abs(c.z - z) < c.r + 0.5)) A.pad((ax0 + ax1) / 2, Y, z, ax1 - ax0, 0.3, 'rubikY');
+  for (let x = ax0; x <= ax1 + 0.1; x += 6.85) if (!P.boxes.some(b => x > b.x0 - 0.3 && x < b.x1 + 0.3) && !P.cols.some(c => Math.abs(c.x - x) < c.r + 0.3)) A.pad(x, Y, (az0 + az1) / 2, 0.3, az1 - az0, 'rubikY');
   for (let x = ax0 + 3.4; x < ax1; x += 6.85) A.pad(x, Y + 0.01, az1 - 1.2, 0.5, 0.5, 'rubikW', 0.78);
-  [186, 191, 196, 201].forEach((x, i) => { P.take(x, 148.2, 2.0) && flowerBed(A, x, Y, 148.2, 1.3, i); });
-  for (let i = 0; i < 7; i++) tryAt(P, 1.6, [[186 + i * 3.6, 152.6]], (x, z) => umbrella(A, x, Y, z, i));
-  grassPatches(A, P, R, [97.7, 136.7, 217.7, 178.7], 34, H, 2.6, 5);
-  const okK = (x, z) => !(x > 178 && x < 216 && z > 144 && z < 161);   // sân trước nhà ga: giữ trống lối đi
-  const TR = scatterTrees(P, R, [97.7, 136.7, 217.7, 178.7], 60, 1.7, [2, 2, 0, 0, 1, 3, 4, 6], H, okK).concat(scatterTrees(P, R, [97.7, 136.7, 217.7, 178.7], 35, 0.9, [5], H, okK));
+  for (const [i, x] of [[0, 189.0], [1, 198.5], [2, 202.0]]) P.take2(x, 148.0, 1.4) && flowerBed(A, x, Y, 148.0, 1.15, i);
+  [189.5, 199.5, 203.0, 210.0].forEach((x, i) => { P.take2(x, 152.2, 1.4) && umbrella(A, x, Y, 152.2, i); });
+  grassPatches(A, P, R, [91, 131, 224, 184], 34, H, 2.6, 5);
+  const okK = (x, z) => !(x > 178 && x < 216 && z > 144 && z < 161) && !(x > 99 && x < 216 && z > 176.2 && z < 179.5) && ctx.terrain.heightAt(x, z) >= 0.7;   // giữ trống lối nhà ga, bụi xén nam, trên đất liền
+  const TR = scatterTrees(P, R, [91, 131, 224, 184], 60, 1.6, [2, 2, 0, 0, 1, 3, 4, 6], H, okK).concat(scatterTrees(P, R, [91, 131, 224, 184], 35, 0.85, [5], H, okK));
   return finish(root, 'K-detail', A, d.tufts, treeLayer(TR, 'K', ctx), ctx);
 }

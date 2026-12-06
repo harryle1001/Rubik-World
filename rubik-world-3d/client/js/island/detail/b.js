@@ -1,14 +1,14 @@
 // detail/b.js — Lớp chi tiết khu B "Đồi thông & Phố Đà Lạt" (đợt 2, concept Flow nhóm N1). Group 'B-detail', userData.detail = true.
 // Thêm: cột đèn gang ×10 (cách 13 m), dây đèn tròn ×4, ban công con tiện ×8, thông tầng thấp ×24, ghế gỗ ×6, chậu hoa ×16,
 // cỏ chân tường ×40 (InstancedMesh), học sinh ×6. KHÔNG làm: rêu decal, tàu/xe (động). Số đo φ, seed cố định.
-import { Acc, PXM, px2w, rng, makePlacer, scan, finish, pot, lamp, stringLights, balcony, pine, bench, student, treeLayer, scatterTrees, flowerBed, umbrella, tileRect, grassPatches } from './kit.js';
+import { Acc, PXM, px2w, rng, makePlacer, scan, finish, pot, lamp, stringLights, balcony, pine, bench, student, treeLayer, scatterTrees, flowerBed, umbrella, tileRect, grassPatches, vegBed } from './kit.js';
 import { TOWN_Y } from '../layout.js';
 
 export function buildDetail(ctx, root) {
   const CX = 0, CZ = -223, W = px2w(CX, CZ), R = rng(0xB0D1), A = new Acc(), H = (x, z) => Math.max(ctx.terrain.heightAt(x, z), TOWN_Y - 0.15);
   const el = (X, Y, rx, rz) => { const [x, z] = W(X, Y); return { x, z, rx: rx / PXM, rz: rz / PXM }; }, rc = (a, b, c, d) => { const [x0, z0] = W(a, b), [x1, z1] = W(c, d); return [x0, z0, x1, z1]; };
-  // vùng cấm (đọc từ ảnh kiểm kê trên-xuống): 2 hồ, nông trại + kho, đá thác, sân lát trái, bệ gỗ tròn, dải phố nhà
-  const P = makePlacer(ctx, [-64, -256, 64, -190], [el(615, 570, 205, 115), el(930, 565, 112, 75), rc(815, 105, 1275, 395), rc(540, 70, 700, 225), rc(0, 100, 570, 395), rc(35, 425, 240, 615), rc(0, 690, 1330, 810)]);
+  // vùng cấm (đọc từ ảnh kiểm kê trên-xuống): 2 hồ, nông trại + kho, đá thác, sân lát trái, bệ gỗ tròn, khu picnic, dải phố nhà
+  const P = makePlacer(ctx, [-64, -256, 64, -190], [el(615, 570, 205, 115), el(930, 565, 112, 75), rc(815, 105, 1275, 395), rc(540, 70, 700, 225), rc(0, 100, 570, 395), rc(35, 425, 240, 615), [-35.5, -209.5, -21, -200], rc(0, 690, 1330, 810)]);
   const Z = -190.6, houses = P.boxes.filter(b => b.z0 < -196 && b.z0 > -199 && b.z1 < -193 && b.x1 - b.x0 > 4).sort((a, b) => a.x0 - b.x0);   // 16 nhà mặt phố (hộp tường sau)
   // 1) cột đèn gang ×10 cách 13 m (Fibonacci) dọc vỉa hè + 4 dây đèn tròn giữa các cặp cột
   const LX = Array.from({ length: 10 }, (_, i) => (i - 4.5) * 13);
@@ -33,7 +33,24 @@ export function buildDetail(ctx, root) {
   tileRect(A, P, [-62, -193.4, 62, -190.0], TOWN_Y, 1.6, 'stoneCreamL', 'stoneWarmL');   // vỉa hè lát đá cuội trước dãy nhà
   const ringB = (e, k, n, ms, f) => { let c = 0; for (let i = 0; i < n; i++) for (const m of ms) { const a = i / n * 6.283 + k, x = e.x + Math.cos(a) * e.rx * m, z = e.z + Math.sin(a) * e.rz * m; if (P.take2(x, z, f === 'bed' ? 1.9 : 1.5)) { f === 'bed' ? flowerBed(A, x, H(x, z), z, 1.2, i) : umbrella(A, x, H(x, z), z, i); c++; break; } } return c; };
   ringB(el(615, 570, 205, 115), 0.5, 14, [1.14, 1.24, 1.34], 'umb'); ringB(el(615, 570, 205, 115), 0.1, 10, [1.14, 1.24, 1.34], 'bed'); ringB(el(930, 565, 112, 75), 0.2, 8, [1.25, 1.4], 'umb'); ringB(el(930, 565, 112, 75), 0.6, 6, [1.25, 1.4], 'bed');
+  // 7) 7 luống rau nổi thẳng hàng ở nông trại (đông chuồng đỏ x = 36,9..54,1; cách nhau 2,9 m → hở 1,52 m đi lại, tránh P.boxes & P.cols)
+  for (let r = 0; r < 7; r++) {
+    const bx = 45.5, bw = 17.2, bd = 1.38, bz = -251.5 + r * 2.9;
+    const hitB = P.boxes.some(b => bx + bw / 2 > b.x0 - 0.5 && bx - bw / 2 < b.x1 + 0.5 && bz + bd / 2 > b.z0 - 0.5 && bz - bd / 2 < b.z1 + 0.5);
+    const hitC = P.cols.some(c => c.x > bx - bw / 2 - c.r - 0.4 && c.x < bx + bw / 2 + c.r + 0.4 && Math.abs(c.z - bz) < bd / 2 + c.r + 0.4);
+    if (!hitB && !hitC) vegBed(A, bx, TOWN_Y, bz, bw, bd, r);
+  }
   grassPatches(A, P, R, [-62, -254, 62, -194], 40, H, 2.6, 5.2);
-  const T = scatterTrees(P, R, [-62, -254, 62, -194], 80, 1.7, [2, 2, 2, 2, 0, 1, 3, 3, 3, 4, 6], H).concat(scatterTrees(P, R, [-62, -254, 62, -194], 40, 0.9, [5], H));
+  const okB = (x, z) => !(x > -6 && x < 10 && z > -227.5 && z < -221.5) && z < -200.5;
+  const T = [];
+  for (const [e, n, ms] of [[el(615, 570, 205, 115), 24, [1.28, 1.42]], [el(930, 565, 112, 75), 14, [1.34, 1.5]]]) {
+    for (let i = 0; i < n; i++) for (const m of ms) {
+      const a = i / n * 6.283 + 0.25, x = e.x + Math.cos(a) * e.rx * m, z = e.z + Math.sin(a) * e.rz * m;
+      if (okB(x, z) && P.take(x, z, 1.5)) { const ty = [2, 2, 2, 0, 1, 3, 4][i % 7]; T.push([x, H(x, z) - 0.03, z, 0.9 + R() * 0.5, R() * 6.28, ty]); break; }
+    }
+  }
+  T.push(...scatterTrees(P, R, [-62, -254, 62, -226], 45, 1.55, [2, 2, 2, 2, 0, 1, 3, 3, 4], H, okB));
+  T.push(...scatterTrees(P, R, [-62, -254, 62, -194], 65, 1.65, [2, 2, 2, 2, 0, 1, 3, 3, 3, 4, 6], H, okB));
+  T.push(...scatterTrees(P, R, [-62, -254, 62, -194], 60, 0.85, [5], H, okB));
   return finish(root, 'B-detail', A, tl, treeLayer(T, 'B', ctx), ctx);
 }
