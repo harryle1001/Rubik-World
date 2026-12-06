@@ -1,0 +1,3 @@
+[online] lưu dữ liệu bằng sqlite:E:\CLAUDE CODE\Rubik-World-lm-4096\data\rubik.db
+Server game đang chạy tại http://localhost:3670
+Mã chủ game (để bật chế độ Sửa): Q67VWYPT  ·  lưu ở data/admin.json hoặc đặt biến môi trường ADMIN_KEY

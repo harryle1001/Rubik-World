@@ -1,0 +1,146 @@
+02:14:36 xuất school-campus ok
+02:15:15 xuất school-front ok
+02:15:42 xuất gate ok
+02:16:11 xuất plaza ok
+02:16:36 xuất bodhi ok
+02:17:05 xuất zone-school ok
+02:17:27 xuất school-yard ok
+02:17:54 xuất town-homes ok
+02:18:23 xuất town-parks ok
+02:18:51 xuất town-npark ok
+02:19:17 xuất zone-B ok
+02:19:39 xuất zone-D ok
+02:20:01 xuất airport ok
+02:20:18 xuất airport-tower ok
+02:20:37 xuất station-marquise ok
+02:20:58 xuất zone-F ok
+02:21:19 xuất zone-G ok
+02:21:41 xuất zone-H ok
+02:22:03 xuất temple-extra ok
+02:22:23 xuất destiny ok
+02:22:45 xuất destiny-out ok
+02:23:01 xuất zone-E ok
+02:23:23 xuất sea-village ok
+02:23:42 xuất sea-cage ok
+02:24:00 xuất sea-jetty-west ok
+02:24:18 xuất sea-pontoon ok
+02:24:40 xuất train-track ok
+02:24:56 xuất region-coral ok
+02:25:25 xuất academy ok
+02:25:39 nướng bù 24 khu: airport-tower,airport,bodhi,destiny-out,destiny,region-coral,school-yard,sea-cage,sea-jetty-west,sea-pontoon,sea-village,station-marquise,temple-extra,town-homes,town-npark,town-parks,train-track,zone-B,zone-D,zone-E,zone-F,zone-G,zone-H,zone-school
+02:25:55 xuất academy-exterior ok
+02:26:23 xuất academy-facade ok
+02:26:50 xuất academy-north ok
+02:27:13 xuất academy-stair-tower ok
+02:27:36 xuất academy-practice ok
+02:28:02 xuất academy-broom-pitch ok
+02:28:26 xuất academy-pitch ok
+02:28:56 xuất academy-court-dress ok
+02:29:22 xuất academy-forest ok
+02:29:25 ✓ nướng airport-tower: ✓ ảnh ánh sáng airport-tower: 1 lưới, 3828 đỉnh, 4096px × 4096 mẫu, TB 0.278 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 47.8s, nướng 132.8s, tổng 192.7s → client/assets/baked/airport-tower-lm.webp
+02:29:31 ✓ nướng airport: ✓ ảnh ánh sáng airport: 1 lưới, 8736 đỉnh, 4096px × 4096 mẫu, TB 0.295 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 5.7s, nướng 134.1s, tổng 151.2s → client/assets/baked/airport-lm.webp
+02:29:52 xuất academy-village ok
+02:30:17 xuất dragon-valley ok
+02:30:51 xuất train-stations ok
+02:31:09 xuất region-snow ok
+02:31:26 xuất region-village ok
+02:31:44 xuất region-future ok
+02:31:44 ✓ nướng plaza: ✓ ảnh ánh sáng plaza: 4 lưới, 68295 đỉnh, 4096px × 4096 mẫu, TB 0.247 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 10.8s, nướng 144.3s, tổng 165.3s → client/assets/baked/plaza-lm.webp
+02:31:44 ✓ nướng gate: ✓ ảnh ánh sáng gate: 3 lưới, 138756 đỉnh, 4096px × 4096 mẫu, TB 0.112 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 8.7s, nướng 775.6s, tổng 797.3s → client/assets/baked/gate-lm.webp
+02:31:44 ✓ nướng school-front: ✓ ảnh ánh sáng school-front: 3 lưới, 104388 đỉnh, 4096px × 4096 mẫu, TB 0.164 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 8.8s, nướng 678.9s, tổng 701s → client/assets/baked/school-front-lm.webp
+02:31:44 ✓ nướng school-campus: ✓ ảnh ánh sáng school-campus: 17 lưới, 109932 đỉnh, 4096px × 4096 mẫu, TB 0.139 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 13.5s, nướng 409.2s, tổng 431.9s → client/assets/baked/school-campus-lm.webp
+02:31:44 ✗ nướng region-coral: 
+02:31:44 ✗ nướng train-track: [gpu-chay] chờ card (1080 98%/92% · 2 việc · trống 161 MB | 4060 42%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng sea-pontoon: [gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 161 MB | 4060 25%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng sea-jetty-west: [gpu-chay] chờ card (1080 94%/92% · 2 việc · trống 161 MB | 4060 51%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 95%/92% · 2 việc · trống 161 MB | 4060 48%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng sea-cage: [gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 161 MB | 4060 52%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 98%/92% · 2 việc · trống 161 MB | 4060 7%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng sea-village: [gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 161 MB | 4060 61%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 161 MB | 4060 29%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng zone-E:  MB) [gpu-chay] chờ card (1080 96%/92% · 2 việc · trống 161 MB | 4060 42%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 161 MB | 4060 5%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng destiny-out: MB) [gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 161 MB | 4060 37%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 96%/92% · 2 việc · trống 161 MB | 4060 42%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng destiny: MB) [gpu-chay] chờ card (1080 98%/92% · 2 việc · trống 161 MB | 4060 40%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 161 MB | 4060 87%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng temple-extra: B) [gpu-chay] chờ card (1080 88%/92% · 2 việc · trống 161 MB | 4060 39%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 100%/92% · 2 việc · trống 161 MB | 4060 18%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng zone-H: MB) [gpu-chay] chờ card (1080 95%/92% · 2 việc · trống 161 MB | 4060 37%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 97%/92% · 2 việc · trống 161 MB | 4060 42%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng zone-G: MB) [gpu-chay] chờ card (1080 98%/92% · 2 việc · trống 161 MB | 4060 51%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 161 MB | 4060 41%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng zone-F:  MB) [gpu-chay] chờ card (1080 96%/92% · 2 việc · trống 161 MB | 4060 2%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 100%/92% · 2 việc · trống 161 MB | 4060 6%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng station-marquise: MB) [gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 161 MB | 4060 39%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 96%/92% · 2 việc · trống 161 MB | 4060 44%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng airport-tower: MB) [gpu-chay] chờ card (1080 98%/92% · 2 việc · trống 161 MB | 4060 42%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 98%/92% · 2 việc · trống 161 MB | 4060 58%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng airport: MB) [gpu-chay] chờ card (1080 95%/92% · 2 việc · trống 161 MB | 4060 27%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 69%/92% · 2 việc · trống 161 MB | 4060 44%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng zone-D: MB) [gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 161 MB | 4060 34%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 94%/92% · 2 việc · trống 161 MB | 4060 48%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng zone-B: MB) [gpu-chay] chờ card (1080 98%/92% · 2 việc · trống 161 MB | 4060 43%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 98%/92% · 2 việc · trống 161 MB | 4060 42%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng town-npark:  MB) [gpu-chay] chờ card (1080 95%/92% · 2 việc · trống 161 MB | 4060 2%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 100%/92% · 2 việc · trống 161 MB | 4060 9%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng town-parks: MB) [gpu-chay] chờ card (1080 96%/92% · 2 việc · trống 161 MB | 4060 12%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 98%/92% · 2 việc · trống 161 MB | 4060 47%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng town-homes: MB) [gpu-chay] chờ card (1080 97%/92% · 2 việc · trống 161 MB | 4060 40%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 70%/92% · 2 việc · trống 161 MB | 4060 43%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng school-yard: MB) [gpu-chay] chờ card (1080 96%/92% · 2 việc · trống 161 MB | 4060 46%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 97%/92% · 2 việc · trống 161 MB | 4060 11%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng zone-school: MB) [gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 161 MB | 4060 46%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 161 MB | 4060 44%/75% · 1 việc · trống 121 MB) 
+02:31:44 ✗ nướng bodhi: MB) [gpu-chay] chờ card (1080 97%/92% · 2 việc · trống 161 MB | 4060 41%/75% · 1 việc · trống 121 MB) [gpu-chay] chờ card (1080 94%/92% · 2 việc · trống 161 MB | 4060 43%/75% · 1 việc · trống 121 MB) 
+02:33:38 ✓ nướng school-yard: ✓ ảnh ánh sáng school-yard: 1 lưới, 1380 đỉnh, 4096px × 4096 mẫu, TB 0.218 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 17.9s, nướng 77.2s, tổng 104.8s → client/assets/baked/school-yard-lm.webp
+02:34:19 ✗ nướng sea-pontoon: pu-chay] chờ card (1080 99%/92% · 3 việc · trống 1416 MB | 4060 89%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4928 MB | 4060 73%/75% · 2 việc · trống -1889 MB) 
+02:34:20 ✗ nướng sea-village: gpu-chay] chờ card (1080 99%/92% · 3 việc · trống 141 MB | 4060 51%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4847 MB | 4060 94%/75% · 2 việc · trống -1772 MB) 
+02:34:20 ✗ nướng station-marquise: gpu-chay] chờ card (1080 99%/92% · 3 việc · trống 141 MB | 4060 85%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4864 MB | 4060 95%/75% · 2 việc · trống -1857 MB) 
+02:34:20 ✗ nướng temple-extra: pu-chay] chờ card (1080 100%/92% · 3 việc · trống 141 MB | 4060 85%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4844 MB | 4060 98%/75% · 2 việc · trống -1898 MB) 
+02:34:21 ✗ nướng town-homes: gpu-chay] chờ card (1080 99%/92% · 3 việc · trống 141 MB | 4060 83%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4928 MB | 4060 69%/75% · 2 việc · trống -1903 MB) 
+02:34:22 ✗ nướng town-parks: gpu-chay] chờ card (1080 99%/92% · 3 việc · trống 141 MB | 4060 83%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4928 MB | 4060 69%/75% · 2 việc · trống -1903 MB) 
+02:34:22 ✗ nướng zone-B: gpu-chay] chờ card (1080 99%/92% · 3 việc · trống 141 MB | 4060 83%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4928 MB | 4060 98%/75% · 2 việc · trống -1898 MB) 
+02:34:23 ✗ nướng zone-D: gpu-chay] chờ card (1080 99%/92% · 3 việc · trống 141 MB | 4060 77%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4928 MB | 4060 69%/75% · 2 việc · trống -1903 MB) 
+02:34:23 ✗ nướng zone-E: pu-chay] chờ card (1080 99%/92% · 3 việc · trống 1093 MB | 4060 77%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4928 MB | 4060 74%/75% · 2 việc · trống -1889 MB) 
+02:34:23 ✗ nướng zone-F: gpu-chay] chờ card (1080 99%/92% · 3 việc · trống 141 MB | 4060 83%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4845 MB | 4060 98%/75% · 2 việc · trống -1898 MB) 
+02:34:23 ✗ nướng zone-G: gpu-chay] chờ card (1080 99%/92% · 3 việc · trống 141 MB | 4060 51%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4847 MB | 4060 94%/75% · 2 việc · trống -1772 MB) 
+02:34:24 ✗ nướng zone-H: gpu-chay] chờ card (1080 99%/92% · 3 việc · trống 141 MB | 4060 83%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4928 MB | 4060 98%/75% · 2 việc · trống -1898 MB) 
+02:34:24 ✗ nướng region-coral: pu-chay] chờ card (1080 96%/92% · 3 việc · trống 1263 MB | 4060 77%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4928 MB | 4060 74%/75% · 2 việc · trống -1885 MB) 
+02:34:24 ✗ nướng zone-school: gpu-chay] chờ card (1080 99%/92% · 3 việc · trống 141 MB | 4060 83%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4928 MB | 4060 98%/75% · 2 việc · trống -1898 MB) 
+02:34:25 ✗ nướng town-npark: gpu-chay] chờ card (1080 99%/92% · 3 việc · trống 141 MB | 4060 51%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4847 MB | 4060 94%/75% · 2 việc · trống -1772 MB) 
+02:34:25 ✗ nướng train-track: gpu-chay] chờ card (1080 97%/92% · 3 việc · trống 141 MB | 4060 83%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4928 MB | 4060 69%/75% · 2 việc · trống -1903 MB) 
+02:34:25 ✗ nướng academy-exterior: pu-chay] chờ card (1080 100%/92% · 2 việc · trống 5512 MB | 4060 79%/75% · 2 việc · trống -1861 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 867 MB | 4060 88%/75% · 2 việc · trống 1633 MB) 
+02:34:26 ✗ nướng academy-facade: pu-chay] chờ card (1080 100%/92% · 2 việc · trống 5352 MB | 4060 58%/75% · 1 việc · trống 3463 MB) [gpu-chay] chờ card (1080 100%/92% · 2 việc · trống 5512 MB | 4060 77%/75% · 2 việc · trống 1643 MB) 
+02:34:26 ✗ nướng academy: ✗ nướng hỏng sau 3 lần
+02:34:27 ✗ nướng academy-north: gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 141 MB | 4060 96%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 99%/92% · 3 việc · trống 5290 MB | 4060 88%/75% · 2 việc · trống -2016 MB) 
+02:34:27 ✗ nướng academy-stair-tower: [gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 5469 MB | 4060 73%/75% · 2 việc · trống -1849 MB) [gpu-chay] chờ card (1080 98%/92% · 3 việc · trống 4771 MB | 4060 7%/75% · 2 việc · trống 3948 MB) 
+02:34:27 ✗ nướng academy-practice: pu-chay] chờ card (1080 99%/92% · 3 việc · trống 1416 MB | 4060 91%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4928 MB | 4060 97%/75% · 2 việc · trống -1888 MB) 
+02:34:27 ✗ nướng academy-broom-pitch: gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 858 MB | 4060 99%/75% · 2 việc · trống 1637 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 5289 MB | 4060 83%/75% · 2 việc · trống -731 MB) 
+02:34:28 ✗ nướng academy-pitch: [gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 4950 MB | 4060 0%/75% · 1 việc · trống 3463 MB) [gpu-chay] chờ card (1080 100%/92% · 2 việc · trống 5512 MB | 4060 85%/75% · 2 việc · trống 1643 MB) 
+02:34:28 ✗ nướng academy-court-dress: pu-chay] chờ card (1080 100%/92% · 3 việc · trống 141 MB | 4060 88%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 5280 MB | 4060 88%/75% · 2 việc · trống -2004 MB) 
+02:34:28 ✗ nướng academy-forest: pu-chay] chờ card (1080 99%/92% · 2 việc · trống 5479 MB | 4060 86%/75% · 2 việc · trống -1846 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 5654 MB | 4060 31%/75% · 2 việc · trống 2831 MB) 
+02:34:29 ✗ nướng academy-village: pu-chay] chờ card (1080 98%/92% · 3 việc · trống 1416 MB | 4060 60%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4928 MB | 4060 73%/75% · 2 việc · trống -1889 MB) 
+02:34:29 ✗ nướng dragon-valley: gpu-chay] chờ card (1080 99%/92% · 2 việc · trống 5512 MB | 4060 88%/75% · 2 việc · trống -1850 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 878 MB | 4060 41%/75% · 2 việc · trống 2872 MB) 
+02:34:30 ✗ nướng train-stations: pu-chay] chờ card (1080 99%/92% · 3 việc · trống 1416 MB | 4060 90%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4928 MB | 4060 96%/75% · 2 việc · trống -1871 MB) 
+02:34:30 ✗ nướng region-snow: u-chay] chờ card (1080 100%/92% · 3 việc · trống 1446 MB | 4060 89%/75% · 2 việc · trống 1643 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 6112 MB | 4060 76%/75% · 2 việc · trống -1941 MB) 
+02:34:31 ✗ nướng region-village: pu-chay] chờ card (1080 99%/92% · 2 việc · trống 5459 MB | 4060 97%/75% · 2 việc · trống -1849 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4771 MB | 4060 14%/75% · 2 việc · trống 4012 MB) 
+02:34:31 ✗ nướng region-future: pu-chay] chờ card (1080 100%/92% · 3 việc · trống 1416 MB | 4060 71%/75% · 2 việc · trống 2871 MB) [gpu-chay] chờ card (1080 100%/92% · 3 việc · trống 4928 MB | 4060 81%/75% · 2 việc · trống -634 MB) 
+02:34:31 HẾT 44 khu
+02:34:42 nướng bù 32 khu: academy-broom-pitch,academy-court-dress,academy-exterior,academy-facade,academy-forest,academy-north,academy-pitch,academy-practice,academy-stair-tower,academy-village,academy,dragon-valley,region-coral,region-future,region-snow,region-village,sea-pontoon,sea-village,station-marquise,temple-extra,town-homes,town-npark,town-parks,train-stations,train-track,zone-B,zone-D,zone-E,zone-F,zone-G,zone-H,zone-school
+02:34:48 ✓ nướng sea-jetty-west: ✓ ảnh ánh sáng sea-jetty-west: 1 lưới, 5862 đỉnh, 4096px × 4096 mẫu, TB 0.368 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 4.4s, nướng 45.3s, tổng 59.3s → client/assets/baked/sea-jetty-west-lm.webp
+02:37:50 ✓ nướng bodhi: ✓ ảnh ánh sáng bodhi: 3 lưới, 35640 đỉnh, 4096px × 4096 mẫu, TB 0.057 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 9.9s, nướng 582.4s, tổng 604.4s → client/assets/baked/bodhi-lm.webp
+02:39:38 ✓ nướng academy-broom-pitch: ✓ ảnh ánh sáng academy-broom-pitch: 1 lưới, 5472 đỉnh, 4096px × 4096 mẫu, TB 0.192 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 36.2s, nướng 66.9s, tổng 113.7s → client/assets/baked/academy-broom-pitch-lm.webp
+02:39:45 ✓ nướng destiny: ✓ ảnh ánh sáng destiny: 20 lưới, 79236 đỉnh, 4096px × 4096 mẫu, TB 0.158 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 7.8s, nướng 549.6s, tổng 567.3s → client/assets/baked/destiny-lm.webp
+02:40:51 ✓ nướng sea-cage: ✓ ảnh ánh sáng sea-cage: 1 lưới, 1938 đỉnh, 4096px × 4096 mẫu, TB 0.407 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 14.5s, nướng 456.4s, tổng 483.8s → client/assets/baked/sea-cage-lm.webp
+02:41:12 ✓ nướng destiny-out: ✓ ảnh ánh sáng destiny-out: 2 lưới, 822 đỉnh, 4096px × 4096 mẫu, TB 0.305 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 56.7s, nướng 684s, tổng 752.7s → client/assets/baked/destiny-out-lm.webp
+02:41:12 HẾT nướng bù
+02:41:19 ✓ nướng academy-court-dress: ✓ ảnh ánh sáng academy-court-dress: 1 lưới, 15768 đỉnh, 4096px × 4096 mẫu, TB 0.353 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 11.6s, nướng 81.2s, tổng 101.2s → client/assets/baked/academy-court-dress-lm.webp
+02:42:21 ✓ nướng academy-facade: ✓ ảnh ánh sáng academy-facade: 2 lưới, 13320 đỉnh, 4096px × 4096 mẫu, TB 0.1 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 7.5s, nướng 56.5s, tổng 72.6s → client/assets/baked/academy-facade-lm.webp
+02:43:00 ✓ nướng academy-practice: ✓ ảnh ánh sáng academy-practice: 1 lưới, 1263 đỉnh, 4096px × 4096 mẫu, TB 0.415 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 16.7s, nướng 38s, tổng 66.6s → client/assets/baked/academy-practice-lm.webp
+02:44:38 ✓ nướng academy-stair-tower: ✓ ảnh ánh sáng academy-stair-tower: 1 lưới, 4428 đỉnh, 4096px × 4096 mẫu, TB 0.179 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 25.1s, nướng 75.5s, tổng 109.3s → client/assets/baked/academy-stair-tower-lm.webp
+02:45:29 ✓ nướng academy-village: ✓ ảnh ánh sáng academy-village: 1 lưới, 1008 đỉnh, 4096px × 4096 mẫu, TB 0.375 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 10.7s, nướng 37.4s, tổng 59.6s → client/assets/baked/academy-village-lm.webp
+02:46:03 ✓ nướng academy-exterior: ✓ ảnh ánh sáng academy-exterior: 1 lưới, 8574 đỉnh, 4096px × 4096 mẫu, TB 0.146 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 19.6s, nướng 297.5s, tổng 329.5s → client/assets/baked/academy-exterior-lm.webp
+02:47:16 ✓ nướng dragon-valley: ✓ ảnh ánh sáng dragon-valley: 1 lưới, 4836 đỉnh, 4096px × 4096 mẫu, TB 0.32 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 40.2s, nướng 50.9s, tổng 103s → client/assets/baked/dragon-valley-lm.webp
+02:48:13 ✓ nướng region-snow: ✓ ảnh ánh sáng region-snow: 1 lưới, 3219 đỉnh, 4096px × 4096 mẫu, TB 0.104 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 3.4s, nướng 33.9s, tổng 45.1s → client/assets/baked/region-snow-lm.webp
+02:49:12 ✓ nướng sea-pontoon: ✓ ảnh ánh sáng sea-pontoon: 1 lưới, 528 đỉnh, 4096px × 4096 mẫu, TB 0.479 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 6.2s, nướng 39.2s, tổng 54.6s → client/assets/baked/sea-pontoon-lm.webp
+02:50:05 ✓ nướng sea-village: ✓ ảnh ánh sáng sea-village: 1 lưới, 22542 đỉnh, 4096px × 4096 mẫu, TB 0.363 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 6.5s, nướng 41.4s, tổng 61.2s → client/assets/baked/sea-village-lm.webp
+02:53:53 ✓ nướng region-coral: ✓ ảnh ánh sáng region-coral: 1 lưới, 5046 đỉnh, 4096px × 4096 mẫu, TB 0.439 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 99.5s, nướng 347.8s, tổng 466.1s → client/assets/baked/region-coral-lm.webp
+02:55:01 ✓ nướng region-future: ✓ ảnh ánh sáng region-future: 1 lưới, 13161 đỉnh, 4096px × 4096 mẫu, TB 0.393 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 14.7s, nướng 450.6s, tổng 478s → client/assets/baked/region-future-lm.webp
+02:55:19 ✓ nướng academy-north: ✓ ảnh ánh sáng academy-north: 3 lưới, 13356 đỉnh, 4096px × 4096 mẫu, TB 0.209 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 13.7s, nướng 797.7s, tổng 824.8s → client/assets/baked/academy-north-lm.webp
+02:57:50 ✓ nướng town-homes: ✓ ảnh ánh sáng town-homes: 1 lưới, 35208 đỉnh, 4096px × 4096 mẫu, TB 0.174 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 19s, nướng 59.9s, tổng 88.7s → client/assets/baked/town-homes-lm.webp
+03:03:33 ✓ nướng station-marquise: ✓ ảnh ánh sáng station-marquise: 1 lưới, 1980 đỉnh, 4096px × 4096 mẫu, TB 0.207 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 15.3s, nướng 500.2s, tổng 528.1s → client/assets/baked/station-marquise-lm.webp
+03:04:12 ✓ nướng temple-extra: ✓ ảnh ánh sáng temple-extra: 1 lưới, 8208 đỉnh, 4096px × 4096 mẫu, TB 0.231 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 21s, nướng 450.5s, tổng 483.4s → client/assets/baked/temple-extra-lm.webp
+03:04:51 ✓ nướng academy-forest: ✓ ảnh ánh sáng academy-forest: 14 lưới, 78180 đỉnh, 4096px × 4096 mẫu, TB 0.423 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 2s, nướng 1370.3s, tổng 1385.7s → client/assets/baked/academy-forest-lm.webp
+03:06:59 ✓ nướng town-npark: ✓ ảnh ánh sáng town-npark: 1 lưới, 17856 đỉnh, 4096px × 4096 mẫu, TB 0.22 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 35.2s, nướng 435.1s, tổng 483.2s → client/assets/baked/town-npark-lm.webp
+03:08:03 ✓ nướng train-stations: ✓ ảnh ánh sáng train-stations: 6 lưới, 74538 đỉnh, 4096px × 4096 mẫu, TB 0.143 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 57.3s, nướng 252.5s, tổng 319.6s → client/assets/baked/train-stations-lm.webp
+03:10:05 ✓ nướng zone-H: ✓ ảnh ánh sáng zone-H: 1 lưới, 16422 đỉnh, 4096px × 4096 mẫu, TB 0.185 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 13s, nướng 93.3s, tổng 115.6s → client/assets/baked/zone-H-lm.webp
+03:11:43 ✓ nướng region-village: ✓ ảnh ánh sáng region-village: 1 lưới, 33240 đỉnh, 4096px × 4096 mẫu, TB 0.334 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 5s, nướng 75.8s, tổng 94.6s → client/assets/baked/region-village-lm.webp
+03:12:40 ✓ nướng zone-F: ✓ ảnh ánh sáng zone-F: 1 lưới, 16950 đỉnh, 4096px × 4096 mẫu, TB 0.266 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 12.6s, nướng 312s, tổng 347.6s → client/assets/baked/zone-F-lm.webp
+03:12:50 ✓ nướng academy-pitch: ✓ ảnh ánh sáng academy-pitch: 2 lưới, 14112 đỉnh, 4096px × 4096 mẫu, TB 0.324 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 18.2s, nướng 453s, tổng 488.7s → client/assets/baked/academy-pitch-lm.webp
+03:13:37 ✓ nướng zone-D: ✓ ảnh ánh sáng zone-D: 1 lưới, 59070 đỉnh, 4096px × 4096 mẫu, TB 0.215 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 5.2s, nướng 430.9s, tổng 451.7s → client/assets/baked/zone-D-lm.webp
+03:14:02 ✓ nướng town-parks: ✓ ảnh ánh sáng town-parks: 1 lưới, 17040 đỉnh, 4096px × 4096 mẫu, TB 0.36 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 24.7s, nướng 96.4s, tổng 134.6s → client/assets/baked/town-parks-lm.webp
+03:16:26 ✓ nướng zone-G: ✓ ảnh ánh sáng zone-G: 1 lưới, 19716 đỉnh, 4096px × 4096 mẫu, TB 0.176 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 9.7s, nướng 120.7s, tổng 140.1s → client/assets/baked/zone-G-lm.webp
+03:20:08 ✓ nướng zone-E: ✓ ảnh ánh sáng zone-E: 1 lưới, 48102 đỉnh, 4096px × 4096 mẫu, TB 0.258 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 5.7s, nướng 367.7s, tổng 386.8s → client/assets/baked/zone-E-lm.webp
+03:20:49 ✗ nướng academy: ✗ nướng hỏng sau 3 lần
+03:21:32 ✗ nướng train-track: ✗ nướng hỏng sau 3 lần

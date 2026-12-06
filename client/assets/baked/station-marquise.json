@@ -1,1 +1,1 @@
-{"v": 1, "zone": "station-marquise", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"station-marquise#0": {"hash": "17v5aje:1980", "n": 1980, "off": 0}}}
+{"v": 1, "zone": "station-marquise", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"station-marquise#0": {"hash": "17v5aje:1980", "n": 1980, "off": 0}}, "lm": true}

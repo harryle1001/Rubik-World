@@ -1,1 +1,1 @@
-{"v": 1, "zone": "zone-D", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"town-eastD#0": {"hash": "1dujxs0:59070", "n": 59070, "off": 0}}}
+{"v": 1, "zone": "zone-D", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"town-eastD#0": {"hash": "1dujxs0:59070", "n": 59070, "off": 0}}, "lm": true}

@@ -1,1 +1,1 @@
-{"v": 1, "zone": "temple-extra", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"temple-extra#0": {"hash": "1674gx4:8208", "n": 8208, "off": 0}}}
+{"v": 1, "zone": "temple-extra", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"temple-extra#0": {"hash": "1674gx4:8208", "n": 8208, "off": 0}}, "lm": true}

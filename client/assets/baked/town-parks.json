@@ -1,1 +1,1 @@
-{"v": 1, "zone": "town-parks", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"town-parks#0": {"hash": "3b2jip:17040", "n": 17040, "off": 0}}}
+{"v": 1, "zone": "town-parks", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"town-parks#0": {"hash": "3b2jip:17040", "n": 17040, "off": 0}}, "lm": true}

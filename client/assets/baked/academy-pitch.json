@@ -1,1 +1,1 @@
-{"v": 1, "zone": "academy-pitch", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"mesh#0": {"hash": "v20445:9864", "n": 9864, "off": 0}, "mesh#1": {"hash": "13dfotl:4248", "n": 4248, "off": 9864}}}
+{"v": 1, "zone": "academy-pitch", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"mesh#0": {"hash": "v20445:9864", "n": 9864, "off": 0}, "mesh#1": {"hash": "13dfotl:4248", "n": 4248, "off": 9864}}, "lm": true}

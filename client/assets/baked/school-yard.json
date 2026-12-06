@@ -1,1 +1,1 @@
-{"v": 1, "zone": "school-yard", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"school-yard#0": {"hash": "xqrl9n:1380", "n": 1380, "off": 0}}}
+{"v": 1, "zone": "school-yard", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"school-yard#0": {"hash": "xqrl9n:1380", "n": 1380, "off": 0}}, "lm": true}

@@ -1,1 +1,1 @@
-{"v": 1, "zone": "sea-pontoon", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"sea-pontoon#0": {"hash": "1suso1l:528", "n": 528, "off": 0}}}
+{"v": 1, "zone": "sea-pontoon", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"sea-pontoon#0": {"hash": "1suso1l:528", "n": 528, "off": 0}}, "lm": true}

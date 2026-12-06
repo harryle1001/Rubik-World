@@ -1,1 +1,1 @@
-{"v": 1, "zone": "region-coral", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"region-arch-coral#0": {"hash": "eebiux:5046", "n": 5046, "off": 0}}}
+{"v": 1, "zone": "region-coral", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"region-arch-coral#0": {"hash": "eebiux:5046", "n": 5046, "off": 0}}, "lm": true}

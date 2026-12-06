@@ -1,1 +1,1 @@
-{"v": 1, "zone": "zone-G", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"town-G#0": {"hash": "spg39w:19716", "n": 19716, "off": 0}}}
+{"v": 1, "zone": "zone-G", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"town-G#0": {"hash": "spg39w:19716", "n": 19716, "off": 0}}, "lm": true}

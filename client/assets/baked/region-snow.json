@@ -1,1 +1,1 @@
-{"v": 1, "zone": "region-snow", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"region-arch-snow#0": {"hash": "1h40rs9:3219", "n": 3219, "off": 0}}}
+{"v": 1, "zone": "region-snow", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"region-arch-snow#0": {"hash": "1h40rs9:3219", "n": 3219, "off": 0}}, "lm": true}

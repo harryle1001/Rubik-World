@@ -1,1 +1,1 @@
-{"v": 1, "zone": "academy-north", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"mesh#0": {"hash": "cq6rf5:6720", "n": 6720, "off": 0}, "mesh#1": {"hash": "12hq7xl:1068", "n": 1068, "off": 6720}, "mesh#2": {"hash": "1bw4ig5:5568", "n": 5568, "off": 7788}}}
+{"v": 1, "zone": "academy-north", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"mesh#0": {"hash": "cq6rf5:6720", "n": 6720, "off": 0}, "mesh#1": {"hash": "12hq7xl:1068", "n": 1068, "off": 6720}, "mesh#2": {"hash": "1bw4ig5:5568", "n": 5568, "off": 7788}}, "lm": true}

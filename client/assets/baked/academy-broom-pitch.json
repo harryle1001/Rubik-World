@@ -1,1 +1,1 @@
-{"v": 1, "zone": "academy-broom-pitch", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"mesh#0": {"hash": "nnmx27:5472", "n": 5472, "off": 0}}}
+{"v": 1, "zone": "academy-broom-pitch", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"mesh#0": {"hash": "nnmx27:5472", "n": 5472, "off": 0}}, "lm": true}
