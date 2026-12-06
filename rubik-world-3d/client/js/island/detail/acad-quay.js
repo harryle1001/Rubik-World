@@ -127,7 +127,7 @@ export function buildDetail(ctx, root) {
     [3.2, 1.05, uEdge + 9.4, AMETHYST],
     [16.8, 1.05, uEdge + 9.4, PAL.flowerPink.color],
     [1.3, Q.y, u0 + 0.65, AMETHYST],
-    [14.8, Q.y, u0 + 0.65, CYAN_GLOW],
+    [18.2, Q.y, u0 + 0.65, CYAN_GLOW],
   ];
   for (const [lx, ly, lz, cCol] of lampSpots) {
     st.box(lx - 0.18, lx + 0.18, ly, ly + 0.35, lz - 0.18, lz + 0.18, stoneL);
@@ -213,7 +213,6 @@ export function buildDetail(ctx, root) {
   mStatic.name = 'acad-quay-detail-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
-  mStatic.userData.noCollide = true; // cầu tàu trên nước & tinh thể trên vách đá
   mStatic.matrixAutoUpdate = false;
 
   const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
@@ -225,7 +224,7 @@ export function buildDetail(ctx, root) {
   g.add(
     mStatic,
     mGlow,
-    makeInst(boatProto(), boatPlacements, 1.8, 'acad-quay-boats', true),
+    makeInst(boatProto(), boatPlacements, 1.8, 'acad-quay-water-boats', true),
     makeInst(barrelRopeProto(), barrelSpots, 0.55, 'acad-quay-barrels', false),
     makeInst(planterProto(), planterSpots, 0.45, 'acad-quay-planters', false),
     makeInst(mossProto(), mossSpots, 0.45, 'acad-quay-moss', true),

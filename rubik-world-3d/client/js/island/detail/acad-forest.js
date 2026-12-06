@@ -222,7 +222,7 @@ export function buildDetail(ctx, root) {
   g.add(
     mStatic,
     mGlow,
-    makeInst(mushroomProto(), mushrooms, 0.35, 'acad-forest-mushrooms', true, mushMat),
+    makeInst(mushroomProto(), mushrooms, 0.35, 'acad-forest-flower-mushrooms', true, mushMat),
     makeInst(fernProto(), ferns, 0.5, 'acad-forest-ferns', true),
     makeInst(planterProto(), planters, 0.45, 'acad-forest-planters', false),
     makeInst(mossProto(), moss, 0.45, 'acad-forest-moss', true),

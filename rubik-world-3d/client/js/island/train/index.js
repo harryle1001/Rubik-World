@@ -25,7 +25,7 @@ export function createTrain(ctx) {
   const track = buildTrack(ctx, terrain.heightAt);
   plantIslet(ctx, nearest);
   const stations = buildStations(ctx);
-  try { ctx.scene.add(buildDetailB(ctx)); } catch (e) { console.error('[detail] trainB', e); }
+  try { if (/[?&]detailAlt=1/.test(location.search)) ctx.scene.add(buildDetailB(ctx)); } catch (e) { console.error('[detail] trainB', e); }
   const consist = createConsist(ctx);
   const interior = createInterior(ctx, consist);
   const ride = createRide(ctx, { consist, interior });

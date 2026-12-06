@@ -145,7 +145,7 @@ export function buildDetail(ctx, root) {
 
   // 3. Ba giá chổi bay 1,2 × 1,6 × 0,4 m nép sát tường/sạp (không chắn lối đi)
   const rackSpots = [
-    [-10.2, vc(-10.2) + hw(-10.2) - 0.45, -Math.PI / 2], // cạnh sạp Thảo Dược (nhìn thẳng thấy ở ảnh ground)
+    [-13.1, vc(-13.1) + hw(-13.1) - 0.65, -Math.PI / 2], // khe giữa sạp đỏ và sạp xanh (khớp ngay ảnh concept ground)
     [-38.2, vc(-38.2) + hw(-38.2) - 0.32, -Math.PI / 2], // trước Xưởng Chổi Bay
     [18.2, vc(18.2) - hw(18.2) + 0.32, Math.PI / 2],     // cạnh Tiệm Đũa Pha Lê
   ];
@@ -166,12 +166,12 @@ export function buildDetail(ctx, root) {
     pushSub(st, rb, x, y, z, ry);
   }
 
-  // 4. Năm dây đèn giăng ngang phố (8 × 0,2 × 0,2 m, cao ~6,2 m)
-  const stringUs = [17, 5, -8.5, -21, -35];
+  // 4. Năm dây đèn giăng ngang phố (8 × 0,2 × 0,2 m, cao ~4,35 m trên đầu người & sạp)
+  const stringUs = [15, 2, -11.5, -18.5, -34];
   for (const u of stringUs) {
-    const vL = vc(u) - hw(u) - 0.2, vR = vc(u + 1.0) + hw(u + 1.0) + 0.2;
-    const [x0, z0] = toWorld(u, vL), [x1, z1] = toWorld(u + 1.0, vR);
-    const yTop = gy(u, vc(u)) + 6.2, segs = 8;
+    const vL = vc(u) - hw(u) - 0.15, vR = vc(u + 0.8) + hw(u + 0.8) + 0.15;
+    const [x0, z0] = toWorld(u, vL), [x1, z1] = toWorld(u + 0.8, vR);
+    const yTop = gy(u, vc(u)) + 4.35, segs = 8;
     for (let k = 0; k < segs; k++) {
       const t0 = k / segs, t1 = (k + 1) / segs, tm = (t0 + t1) * 0.5;
       const ya = yTop - Math.sin(t0 * Math.PI) * 0.55, yb = yTop - Math.sin(t1 * Math.PI) * 0.55;
@@ -226,7 +226,6 @@ export function buildDetail(ctx, root) {
   mStatic.name = 'alley-detail-merged';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
-  mStatic.userData.noCollide = true;
   mStatic.matrixAutoUpdate = false;
 
   const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));

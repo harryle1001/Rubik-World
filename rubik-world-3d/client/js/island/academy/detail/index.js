@@ -8,14 +8,16 @@ import { buildAlley } from './alley.js';
 import { buildForest } from './forest.js';
 import { buildVillage } from './village.js';
 
+// BẢN DỰNG DỰ PHÒNG: đang TẮT vì bản trong client/js/island/detail/*.js (hợp đồng spec) đã đảm nhiệm cùng 6 khu. Bật bằng ?detailAlt=1 để so sánh.
+const ALT = typeof location !== 'undefined' && /[?&]detailAlt=1/.test(location.search);
 export const DETAIL_NAMES = ['acad-quay-detail', 'acad-castle-detail', 'alley-detail', 'acad-forest-detail', 'acad-village-detail'];
 export function createAcademyDetail(ctx) {
   let groups = [];
   // cầu tàu mới đi được (cùng độ cao mặt bến 1,6 m)
   const prev = ctx.groundExtra;
-  ctx.groundExtra = (x, z, y) => { const h = prev ? prev(x, z, y) : -99, k = jettyY(z - C[1], x - C[0]); return k === null ? h : Math.max(h, k); };
+  if (ALT) ctx.groundExtra = (x, z, y) => { const h = prev ? prev(x, z, y) : -99, k = jettyY(z - C[1], x - C[0]); return k === null ? h : Math.max(h, k); };
   function build() {
-    if (groups.length) return;
+    if (!ALT || groups.length) return;
     for (const f of [buildQuay, buildCastle, buildAlley, buildForest, buildVillage]) {
       try { const g = f(ctx, C); if (g) { ctx.scene.add(g); groups.push(g); } } catch (e) { console.error('[detail]', f.name, e); }
     }

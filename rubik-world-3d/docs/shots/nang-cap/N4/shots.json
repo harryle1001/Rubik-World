@@ -4,72 +4,72 @@
    "id": "acad-quay",
    "n": "Học viện Pha Lê — bến",
    "ground": {
-    "calls": 184,
-    "tris": 616511
+    "calls": 224,
+    "tris": 774935
    },
    "top": {
-    "calls": 125,
-    "tris": 400512
+    "calls": 213,
+    "tris": 572782
    }
   },
   {
    "id": "acad-castle",
    "n": "Học viện Pha Lê — lâu đài",
    "ground": {
-    "calls": 214,
-    "tris": 502384
+    "calls": 210,
+    "tris": 496364
    },
    "top": {
-    "calls": 186,
-    "tris": 506780
+    "calls": 179,
+    "tris": 471530
    }
   },
   {
    "id": "alley",
    "n": "Phố Phép Thuật",
    "ground": {
-    "calls": 335,
-    "tris": 1027396
+    "calls": 307,
+    "tris": 1011241
    },
    "top": {
-    "calls": 195,
-    "tris": 653430
+    "calls": 176,
+    "tris": 633093
    }
   },
   {
    "id": "acad-forest",
    "n": "Rừng Phép Thuật",
    "ground": {
-    "calls": 175,
-    "tris": 485006
+    "calls": 160,
+    "tris": 436457
    },
    "top": {
-    "calls": 130,
-    "tris": 173902
+    "calls": 115,
+    "tris": 162837
    }
   },
   {
    "id": "acad-village",
    "n": "Làng Học viện",
    "ground": {
-    "calls": 173,
-    "tris": 818295
+    "calls": 159,
+    "tris": 766732
    },
    "top": {
-    "calls": 118,
-    "tris": 317939
+    "calls": 113,
+    "tris": 287067
    }
   },
   {
    "id": "trainB",
    "n": "Ga tàu (Học viện)",
    "ground": {
-    "calls": 305,
-    "tris": 646816
+    "calls": 300,
+    "tris": 612800
    },
    "top": {
-    "calls": 192,
-    "tris": 421658
+    "calls": 186,
+    "tris": 395086
    }
   }
  ],
