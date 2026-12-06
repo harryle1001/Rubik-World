@@ -11,6 +11,7 @@ const W = (id, slot, icon, name, gold, desc, x = {}) => ({ id, tab: 'wear', slot
 const R = (id, kind, icon, name, price, desc, x = {}) => ({ id, tab: 'ride', kind, icon, name, price, desc, ...x });
 const L = (id, icon, name, sell, desc, kind = 'nl') => ({ id, tab: 'loot', icon, name, sell, desc, kind });
 const U = (id, icon, name, gold, pack, desc) => ({ id, tab: 'use', icon, name, price: { gold }, pack, desc });
+const ST = (id, kind, icon, name, price, desc, grant, x = {}) => ({ id, tab: 'star', kind, icon, name, price, desc, grant, ...x });
 export const BIKE_NAMES = ['Xe đạp đi học', 'Xích lô', 'Xe omafiets', 'Xe chở hàng bakfiets', 'Xe mamachari', 'Xe khung đen cổ điển', 'Xe đua đường trường', 'Xe leo núi', 'Xe BMX', 'Xe đạp đôi tandem',
   'Xe penny-farthing', 'Xe kéo rickshaw', 'Xe đạp nằm', 'Xe fat bike', 'Xe đạp gấp', 'Xe cruiser bãi biển', 'Xe fixie', 'Xe đạp tre', 'Xe velomobile', 'Xe đạp một bánh'];
 const BIKE_GOLD = [0, 34, 21, 34, 21, 21, 55, 34, 34, 55, 55, 34, 55, 34, 21, 21, 34, 34, 89, 55];
@@ -134,6 +135,17 @@ export const ITEMS = [
   U('use-xa-phong', '🧼', 'Bong bóng xà phòng', 3, 5, 'Bong bóng luôn tròn, vì hình cầu chứa được nhiều khí nhất với ít màng nhất. Màng xà phòng mỏng nên ánh sáng phản xạ hai mặt tạo ra màu cầu vồng.'),
   U('use-but-cau-vong', '🖍️', 'Bút màu cầu vồng', 5, 3, 'Ánh nắng đi qua giọt mưa bị tách ra 7 màu. Cầu vồng luôn hiện ở phía đối diện với Mặt Trời.'),
   U('use-chuong-gio', '🎐', 'Chuông gió', 5, 3, 'Ống ngắn kêu cao, ống dài kêu trầm. Người làm chuông cắt 5 ống dài ngắn khác nhau để ra 5 nốt Đô, Rê, Mi, Son, La.'),
+  // ---------- (f) ĐỔI SAO ⭐ (dãy φ: 100 → 162 → 262 → 424 → 685) & PHA LÊ TRI THỨC 💠 (1 → 2 → 3 → 5 → 8) ----------
+  ST('star-100', 'sao', '✨', 'Túi Tri Thức I', { star: 100 }, 'Đổi 100 ⭐ lấy +1 💠 Pha lê Tri Thức, +34 🪙 đồng vàng và +13 XP (đổi nhiều lần được).', { phaLe: 1, gold: 34, xp: 13 }, { repeatable: true }),
+  ST('star-162', 'sao', '🌟', 'Hộp Quà Học Giả', { star: 162 }, 'Đủ bộ 8 vật phẩm vui (×1 mỗi loại), +2 💠 Pha lê Tri Thức, +55 🪙, +34 XP và danh hiệu "Học Giả Sao Sáng".', { phaLe: 2, gold: 55, xp: 34, useAll: 1, title: 'Học Giả Sao Sáng' }),
+  ST('star-262', 'sao', '🧹', 'Bí Kíp Chổi Đuôi Én', { star: 262 }, 'Mở khoá Chổi Đuôi Én cán vàng (hoặc +89 🪙 nếu đã có), +3 💠 Pha lê Tri Thức và +55 XP.', { unlock: 'broom-vang', fallbackGold: 89, phaLe: 3, xp: 55 }),
+  ST('star-424', 'sao', '🎈', 'Vé Khinh Khí Cầu', { star: 424 }, 'Mở khoá Khinh khí cầu (hoặc +144 🪙 nếu đã có), +5 💠 Pha lê Tri Thức và +89 XP.', { unlock: 'ride-balloon', fallbackGold: 144, phaLe: 5, xp: 89 }),
+  ST('star-685', 'sao', '🏆', 'Vương Miện Ngôi Sao φ', { star: 685 }, 'Mở khoá Ván bạc bay (hoặc +233 🪙 nếu đã có), +8 💠 Pha lê Tri Thức, +144 XP và danh hiệu "Ngôi Sao Pha Lê φ".', { unlock: 'board-bac', fallbackGold: 233, phaLe: 8, xp: 144, title: 'Ngôi Sao Pha Lê φ' }),
+  ST('phale-gold', 'phale', '🪙', 'Đổi Đồng Vàng', { phaLe: 1 }, 'Đổi 1 💠 Pha lê Tri Thức lấy +55 🪙 đồng vàng và +21 XP.', { gold: 55, xp: 21 }, { repeatable: true }),
+  ST('phale-crystals', 'phale', '💎', 'Đá Pha Lê Xây Nhà', { phaLe: 2 }, 'Đổi 2 💠 Pha lê Tri Thức lấy +21 💎 đá pha lê xây dựng ở Làng Phù Thuỷ Nhỏ.', { crystals: 21 }, { repeatable: true }),
+  ST('phale-party', 'phale', '🎁', 'Túi Lễ Hội Pha Lê', { phaLe: 3 }, 'Đổi 3 💠 lấy 3 bong bóng bay, 2 đèn trời, 5 pháo giấy, 3 xà phòng và +21 XP.', { use: { 'use-bong-bay': 3, 'use-den-troi': 2, 'use-phao-giay': 5, 'use-xa-phong': 3 }, xp: 21 }, { repeatable: true }),
+  ST('phale-pet', 'phale', '🦉', 'Cú Mèo Thông Thái', { phaLe: 5 }, 'Mở khoá thú cưng Cú mèo nhỏ (hoặc +34 🪙 nếu đã có) và +55 XP.', { unlock: 'pet-cu', fallbackGold: 34, xp: 55 }),
+  ST('phale-cape', 'phale', '🌌', 'Áo Choàng Thiên Văn', { phaLe: 8 }, 'Mở khoá Áo choàng Thiên Văn (hoặc +21 🪙 nếu đã có), +89 XP và danh hiệu "Học Giả Pha Lê".', { unlock: 'cape-lam', fallbackGold: 21, xp: 89, title: 'Học Giả Pha Lê' }),
 ];
 export const ITEM = Object.fromEntries(ITEMS.map(x => [x.id, x]));
 // gói kim cương: cấu hình thật ở server (biến môi trường GEM_PACKS); đây chỉ là mặc định để hiển thị khi chưa hỏi được server

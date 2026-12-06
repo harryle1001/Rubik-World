@@ -44,8 +44,11 @@ body.rs-modal #accChip,body.mg-on #accChip{display:none}`;
   const open = () => {
     const p = acc.profile;
     if (p && !acc.guest) {
+      const inv = (() => { try { return JSON.parse(localStorage.getItem('island.inventory') || '{}'); } catch (e) { return {}; } })();
+      const stars = ctx.eco ? ctx.eco.stars() : (p.stars ?? inv.sao?.n ?? 0) | 0;
+      const phaLe = ctx.eco ? ctx.eco.phaLe() : (p.phaLe ?? inv['pha-le']?.n ?? 0) | 0;
       box.innerHTML = `<div class="card"><h3>👤 ${esc(acc.name)}</h3><p>${acc.cloud ? `☁️ Tiến độ lưu trên máy chủ trường — chơi máy nào cũng được.${acc.user ? ` Mã bạn bè: <b style="letter-spacing:2px">${esc(acc.user.code)}</b>` : ''}` : `Tài khoản lưu trên máy này${acc.migrated ? ' (đã chuyển từ Trường Rubik 2D)' : ''}.`}</p>
-        <div class="stat"><div>Cấp độ<b>${p.level}</b></div><div>Ví<b>🪙 ${p.money | 0} · 💎 ${p.gems | 0}</b></div><div>Kinh nghiệm<b>${p.exp | 0}/${acc.needExp(p.level)}</b></div><div>Cặp sách<b>🎒 ${Object.values(p.bag || {}).reduce((a, n) => a + n, 0)}/${p.cap || 21}</b></div></div>
+        <div class="stat"><div>Cấp độ<b>${p.level}</b></div><div>Ví<b>🪙 ${p.money | 0} · 💎 ${p.gems | 0}</b></div><div>Sao &amp; Pha lê<b>⭐ ${stars} · 💠 ${phaLe}</b></div><div>Kinh nghiệm<b>${p.exp | 0}/${acc.needExp(p.level)}</b></div><div>Cặp sách<b>🎒 ${Object.values(p.bag || {}).reduce((a, n) => a + n, 0)}/${p.cap || 21}</b></div></div>
         ${acc.cloud ? planHtml() : ''}<div class="row"><button class="pri" data-a="close">Chơi tiếp</button><button data-a="out">Đăng xuất</button></div></div>`;
     } else {
       // 60 giây đầu (gd-audit-loop §2): người mới chỉ cần 1 chạm "▶ Chơi ngay"; ô đăng nhập thu gọn (mở sẵn nếu máy đã nhớ tên)

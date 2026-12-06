@@ -33,6 +33,9 @@ export function createBuilder(ctx, magic, V0) {
   const gems = () => { const p = prof(); if (p) { if (p.crystals == null) p.crystals = load('village.crystals', 34); return p.crystals; } return load('village.crystals', 34); };
   const setGems = n => { n = Math.max(0, Math.round(n)); const p = prof(); if (p) { p.crystals = n; ctx.account.save && ctx.account.save(); } save('village.crystals', n); refresh(); };
   const addGems = (n, why) => { setGems(gems() + n); if (why) ctx.toast(`💎 <b>+${n} đá pha lê</b> — ${why}`, 3500); };
+  // Theo dõi giá trị mảnh miễn phí từ Nhà gợi ý (chặn hố vàng đặt mẫu miễn phí rồi xoá/đổi mẫu để hoàn 💎)
+  let freeCost = Math.max(0, load('village.free', 0) | 0);
+  const setFree = n => { freeCost = Math.max(0, Math.round(n)); save('village.free', freeCost); };
 
   // ---------- cảnh: bóng mảnh (ghost), lưới ô, mảnh đang bay ----------
   const ghost = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#9fe6ff', transparent: true, opacity: 0.35, depthWrite: false })); ghost.visible = false; ghost.renderOrder = 3;
@@ -106,21 +109,32 @@ export function createBuilder(ctx, magic, V0) {
     if (lot.pieces.length >= MAX_PIECES) return ctx.toast(`🏡 Lô đã đủ ${MAX_PIECES} mảnh — xoá bớt để xây tiếp nhé.`, 3000);
     const key = slot(pc), old = lot.pieces.find(q => slot(q) === key);
     if (old && old[0] === pc[0] && old[4] === pc[4] && old[5] === pc[5]) return;
-    const refund = old ? BY_ID[old[0]].cost : 0;
+    const refundRaw = old ? BY_ID[old[0]].cost : 0, prevFree = freeCost;
+    const refund = Math.max(0, refundRaw - freeCost), nextFree = Math.max(0, freeCost - refundRaw);
     if (gems() + refund < p.cost) { ctx.toast(`💎 Cần <b>${p.cost} đá pha lê</b> cho ${p.name}. Bấm <b>💎</b> để giải đố kiếm thêm!`, 3500); return; }
     if (old) lot.pieces.splice(lot.pieces.indexOf(old), 1);
-    lot.pieces.push(pc); setGems(gems() + refund - p.cost); st.hist.push({ add: pc, del: old });
+    lot.pieces.push(pc); setFree(nextFree); setGems(gems() + refund - p.cost); st.hist.push({ add: pc, del: old, delta: refund - p.cost, prevFree });
     if (st.hist.length > 89) st.hist.shift();
     fly(pc); if (fromTap) shout(p.big ? '✨ Dựng Lên!' : ['✨ Dựng Lên!', '✨ Lên nào!', '✨ Vào chỗ!'][Math.floor(Math.random() * 3)]);
     V0.changed(); refresh();
   }
-  function remove(pc) { const k = lot.pieces.indexOf(pc); if (k < 0) return; lot.pieces.splice(k, 1); setGems(gems() + BY_ID[pc[0]].cost); st.hist.push({ del: pc }); sparkle(pc, '#ff9a9a'); ctx.sfx && ctx.sfx('ui'); V0.changed(); refresh(); }
+  function remove(pc) {
+    const k = lot.pieces.indexOf(pc); if (k < 0) return; lot.pieces.splice(k, 1);
+    const c = BY_ID[pc[0]].cost, prevFree = freeCost, give = Math.max(0, c - freeCost);
+    setFree(freeCost - c); setGems(gems() + give); st.hist.push({ del: pc, give, prevFree });
+    sparkle(pc, '#ff9a9a'); ctx.sfx && ctx.sfx('ui'); V0.changed(); refresh();
+  }
   function undo() {
     const h = st.hist.pop(); if (!h) return;
-    if (h.snap) { lot.pieces.length = 0; lot.pieces.push(...h.snap); setGems(gems() + h.refund); }
-    else {
+    if (h.snap) { lot.pieces.length = 0; lot.pieces.push(...h.snap); setGems(gems() + h.refund); if (h.prevFree != null) setFree(h.prevFree); }
+    else if (h.delta !== undefined) {
+      if (h.add) { const k = lot.pieces.indexOf(h.add); if (k >= 0) lot.pieces.splice(k, 1); }
+      if (h.del) lot.pieces.push(h.del);
+      setGems(gems() - h.delta); if (h.prevFree != null) setFree(h.prevFree);
+    } else {
       if (h.add) { const k = lot.pieces.indexOf(h.add); if (k >= 0) lot.pieces.splice(k, 1); setGems(gems() + BY_ID[h.add[0]].cost); }
-      if (h.del) { lot.pieces.push(h.del); setGems(gems() - BY_ID[h.del[0]].cost); }
+      if (h.del) { lot.pieces.push(h.del); setGems(gems() - (h.give ?? BY_ID[h.del[0]].cost)); }
+      if (h.prevFree != null) setFree(h.prevFree);
     }
     ctx.toast('↶ Đã hoàn tác.', 1500); V0.changed(); refresh();
   }
@@ -187,9 +201,10 @@ export function createBuilder(ctx, magic, V0) {
   function templates() {
     card(`<h4>🏠 Nhà gợi ý — 1 chạm (miễn phí)</h4><p>Chọn một mẫu, rồi sửa theo ý em. Mảnh đang có sẽ được hoàn lại 💎.</p><div class="ch">${V0.templates.map((t, k) => `<button data-t="${k}">${t.icon} ${t.name}</button>`).join('')}</div><div class="ch"><button class="no" data-x>Đóng</button></div>`, (b, c) => {
       const T = V0.templates[+b.dataset.t]; if (!T) return; c.remove();
-      const refund = lot.pieces.reduce((s, p) => s + BY_ID[p[0]].cost, 0);
-      st.hist.push({ snap: lot.pieces.slice(), refund: -refund });
-      lot.pieces.length = 0; lot.pieces.push(...T.make()); setGems(gems() + refund); shout('✨ Dựng Lên!');
+      const total = lot.pieces.reduce((s, p) => s + BY_ID[p[0]].cost, 0), prevFree = freeCost, refund = Math.max(0, total - prevFree);
+      const made = T.make(), nextFree = made.reduce((s, p) => s + BY_ID[p[0]].cost, 0);
+      st.hist.push({ snap: lot.pieces.slice(), refund: -refund, prevFree });
+      lot.pieces.length = 0; lot.pieces.push(...made); setFree(nextFree); setGems(gems() + refund); shout('✨ Dựng Lên!');
       for (let n = 0; n < Math.min(13, lot.pieces.length); n++) fly(lot.pieces[Math.floor(Math.random() * lot.pieces.length)]);
       ctx.toast(`${T.icon} <b>${T.name}</b> đã mọc lên! Thử thêm tầng, đổi cửa sổ, trồng cây…`, 4000); V0.changed(); refresh();
     });

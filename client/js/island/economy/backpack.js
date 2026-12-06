@@ -19,7 +19,8 @@ const SLOTS = [['cape', 'Áo choàng'], ['hat', 'Mũ'], ['glasses', 'Kính'], ['
 export const SHEET_CSS = `.ecoSheet{position:fixed;z-index:41;left:0;right:0;bottom:0;height:61.8vh;max-height:610px;display:flex;flex-direction:column;background:#fff8ec;color:#2e2418;border-radius:21px 21px 0 0;box-shadow:0 -8px 34px #0006;font:15px/1.4 system-ui;padding:13px 13px 0;box-sizing:border-box;touch-action:pan-y}
 @media (min-width:900px){.ecoSheet{left:auto;top:0;height:auto;max-height:none;width:420px;border-radius:21px 0 0 21px}}
 .ecoSheet .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ecoSheet .hd h3{margin:0;font:800 21px system-ui;flex:1;white-space:nowrap}
-.ecoSheet .wl{display:flex;gap:8px;font:800 15px system-ui}.ecoSheet .wl span{display:flex;align-items:center;gap:3px;background:#f3e6cc;border-radius:13px;padding:3px 8px}
+.ecoSheet .wl{display:flex;gap:5px;font:800 14px system-ui;flex-wrap:wrap}.ecoSheet .wl span{display:flex;align-items:center;gap:3px;background:#f3e6cc;border-radius:13px;padding:3px 7px}
+@media (max-width:480px){.ecoSheet .hd{flex-wrap:wrap}.ecoSheet .hd h3{font-size:18px}.ecoSheet .wl{order:10;flex-basis:100%;font-size:13px}.ecoSheet .wl span{padding:2px 6px}}
 .ecoSheet .x{width:42px;height:42px;border-radius:50%;border:0;background:#efe3cc;font:800 18px system-ui;cursor:pointer;flex:none}
 .ecoSheet .tb{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}.ecoSheet .tb button{border:2px solid transparent;background:#f3e6cc;border-radius:13px;padding:5px 2px;font:800 12px system-ui;color:#5a4630;cursor:pointer;min-height:47px}
 .ecoSheet .tb button i{display:block;font-style:normal;font-size:21px;line-height:1.1}.ecoSheet .tb button.on{background:#fff;border-color:#f0a23a;color:#2e2418}
@@ -142,7 +143,7 @@ export function createBackpack(ctx) {
   }
   function render() {
     if (!el) return;
-    el.querySelector('.wl').innerHTML = `<span>${ic('gold', 18)}${eco.gold()}</span><span>${ic('gem', 18)}${eco.gems()}</span>`;
+    el.querySelector('.wl').innerHTML = `<span>${ic('gold', 18)}${eco.gold()}</span><span>${ic('gem', 18)}${eco.gems()}</span><span>${ic('star', 16)}${eco.stars()}</span><span>${ic('phaLe', 16)}${eco.phaLe()}</span>`;
     el.querySelectorAll('.tb button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
     const bd = el.querySelector('.bd'), top = bd.scrollTop; bd.innerHTML = bodyHtml(); bd.scrollTop = top;
     if (sel) { const c = bd.querySelector(`[data-id="${sel}"],[data-mount="${sel.slice(2)}"]`); if (c) c.classList.add('sel'); }

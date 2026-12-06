@@ -225,7 +225,11 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
         ctx.toast(`✨ <b>Vút!</b> ${d[0]} hiện ra trước mặt em! Bữa ăn cân bằng: ${d[1]}.`, 6000); }), '✨ Đọc đúng thần chú (giải phép tính) để gọi món');
     }, 7.5);
     if (ph === 'dinner' && !interior.inside && pu > H.u0 && pu < H.u1 && Math.abs(pv) < H.v1) ctx.offer('🍽️ Ngồi ăn tối cùng các bạn', () => { magic.setMana && magic.setMana((magic.mana || 0) + 21); ctx.toast('🍽️ Cơm canh nóng hổi! Ăn đủ chất: <b>tinh bột</b> cho sức, <b>đạm</b> để lớn, <b>rau</b> có vitamin. +21 năng lượng phép.', 6000); }, 6);
-    if (fest && fest.id && !interior.inside && pu > H.u0 && pu < H.u1 && Math.abs(pv) < 3 && pu < H.u0 + 8) ctx.offer(fest.id === 'tet' ? '🧧 Nhận lì xì đầu năm' : '🥮 Phá cỗ Trung Thu', () => magic.ask(fest.id === 'tet' ? COOK[3] : 'khoahoc', () => { ctx.account && ctx.account.addCoins(5); ctx.toast(fest.id === 'tet' ? '🧧 Lì xì <b>+5 🪙</b>! Chúc em năm mới học giỏi.' : '🥮 Bánh nướng, bánh dẻo cho em! <b>+5 🪙</b>', 4000); }, fest.id === 'tet' ? '🧧 Đố vui ngày Tết' : '🏮 Đố vui Trung Thu'), 7);
+    if (fest && fest.id && !interior.inside && pu > H.u0 && pu < H.u1 && Math.abs(pv) < 3 && pu < H.u0 + 8) ctx.offer(fest.id === 'tet' ? '🧧 Nhận lì xì đầu năm' : '🥮 Phá cỗ Trung Thu', () => {
+      const fKey = 'academy.fest.' + fest.id, today = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem(fKey) === today) return ctx.toast(fest.id === 'tet' ? '🧧 Hôm nay em đã nhận lì xì rồi — mai ghé lại nhé!' : '🥮 Hôm nay em đã phá cỗ rồi — mai ghé lại nhé!', 3500);
+      magic.ask(fest.id === 'tet' ? COOK[3] : 'khoahoc', () => { try { localStorage.setItem(fKey, today); } catch (er) {} ctx.account && ctx.account.addCoins(5); ctx.toast(fest.id === 'tet' ? '🧧 Lì xì <b>+5 🪙</b>! Chúc em năm mới học giỏi.' : '🥮 Bánh nướng, bánh dẻo cho em! <b>+5 🪙</b>', 4000); }, fest.id === 'tet' ? '🧧 Đố vui ngày Tết' : '🏮 Đố vui Trung Thu');
+    }, 7);
   }
   return { build, unbuild, update, phase: () => phase(hour()), get fest() { return fest && fest.id; } };
 }

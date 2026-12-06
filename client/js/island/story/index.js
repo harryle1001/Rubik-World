@@ -214,8 +214,10 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
     ctx.sfx && ctx.sfx('win'); player.emote && player.emote('cheer'); ctx.juice && ctx.juice('unlock', { text: '🧩 Mảnh pha lê!' });
     await say(C.outro, { cine: true, target: [player.pos.x, player.pos.z - 10] });
     journal.addXP(C.xp, C.name); ctx.reward && ctx.reward(C.sao, `Cốt truyện: ${C.name}`); journal.giveTitle(C.title);
+    if (ctx.eco && ctx.eco.addPhaLe) ctx.eco.addPhaLe(1);
+    else { try { const inv = JSON.parse(localStorage.getItem('island.inventory') || '{}'); inv['pha-le'] = inv['pha-le'] || { icon: '💠', n: 0 }; inv['pha-le'].n++; localStorage.setItem('island.inventory', JSON.stringify(inv)); } catch (e) {} }
     s.ch++; s.ti = 0; s.prog = 0; save();
-    ctx.toast(`🧩 <b>${s.ch}/8 mảnh</b> Khối Rubik Pha Lê · +${C.xp} XP · +${C.sao} ⭐ · 🏅 ${C.title}`, 6000);
+    ctx.toast(`🧩 <b>${s.ch}/8 mảnh</b> Khối Rubik Pha Lê · +${C.xp} XP · +${C.sao} ⭐ · +1 💠 · 🏅 ${C.title}`, 6000);
     if (s.ch >= CHAPTERS.length) { ctx.eggs && ctx.eggs.fireworks && ctx.eggs.fireworks(); boss.colorize(); busy = false; render(); return; }
     setTimeout(() => ctx.rest ? ctx.rest.stopPoint(C, startChapter) : startChapter(), 2600);   // 🌙 điểm dừng tự nhiên (rest.js)
   }
