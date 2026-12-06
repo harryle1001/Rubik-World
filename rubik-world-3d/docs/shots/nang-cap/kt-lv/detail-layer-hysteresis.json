@@ -1,23 +1,23 @@
 {
   "port": 3663,
   "audit": {
-    "count": 18,
+    "count": 12,
     "list": [
       {
         "name": "trainB-detail",
-        "children": 6,
-        "cachedR": 27.64,
-        "actualR": 27.64,
+        "children": 9,
+        "cachedR": 51.99,
+        "actualR": 51.99,
         "centerDrift": 0,
         "cachedC": [
-          -938.03,
-          58.13,
-          -817.71
+          -934.69,
+          36.56,
+          -819.2
         ],
         "actualC": [
-          -938.03,
-          58.13,
-          -817.71
+          -934.69,
+          36.56,
+          -819.2
         ]
       },
       {
@@ -142,17 +142,17 @@
       {
         "name": "zen-detail",
         "children": 2,
-        "cachedR": 52.36,
-        "actualR": 52.36,
+        "cachedR": 52.34,
+        "actualR": 52.34,
         "centerDrift": 0,
         "cachedC": [
           -159.87,
-          7.04,
+          7.15,
           -153.5
         ],
         "actualC": [
           -159.87,
-          7.04,
+          7.15,
           -153.5
         ]
       },
@@ -206,108 +206,6 @@
           3.64,
           0.27
         ]
-      },
-      {
-        "name": "acad-castle-detail",
-        "children": 4,
-        "cachedR": 62.86,
-        "actualR": 62.86,
-        "centerDrift": 0,
-        "cachedC": [
-          -811.61,
-          75.48,
-          -820.26
-        ],
-        "actualC": [
-          -811.61,
-          75.48,
-          -820.26
-        ]
-      },
-      {
-        "name": "acad-quay-detail",
-        "children": 6,
-        "cachedR": 52.06,
-        "actualR": 52.06,
-        "centerDrift": 0,
-        "cachedC": [
-          -839.76,
-          11.96,
-          -746.89
-        ],
-        "actualC": [
-          -839.76,
-          11.96,
-          -746.89
-        ]
-      },
-      {
-        "name": "alley-detail",
-        "children": 6,
-        "cachedR": 55.14,
-        "actualR": 55.14,
-        "centerDrift": 0,
-        "cachedC": [
-          -684.57,
-          63.15,
-          -839.44
-        ],
-        "actualC": [
-          -684.57,
-          63.15,
-          -839.44
-        ]
-      },
-      {
-        "name": "acad-village-detail",
-        "children": 5,
-        "cachedR": 38.76,
-        "actualR": 38.76,
-        "centerDrift": 0,
-        "cachedC": [
-          -759.41,
-          9.66,
-          -658.56
-        ],
-        "actualC": [
-          -759.41,
-          9.66,
-          -658.56
-        ]
-      },
-      {
-        "name": "reg_snow-detail",
-        "children": 8,
-        "cachedR": 117.26,
-        "actualR": 117.26,
-        "centerDrift": 0,
-        "cachedC": [
-          -4.77,
-          32.16,
-          -622.16
-        ],
-        "actualC": [
-          -4.77,
-          32.16,
-          -622.16
-        ]
-      },
-      {
-        "name": "reg_village-detail",
-        "children": 12,
-        "cachedR": 108.59,
-        "actualR": 108.59,
-        "centerDrift": 0,
-        "cachedC": [
-          -614.08,
-          6.89,
-          152.82
-        ],
-        "actualC": [
-          -614.08,
-          6.89,
-          152.82
-        ]
       }
     ],
     "missing": [
@@ -348,7 +246,7 @@
         {
           "label": "out_85.8m",
           "edge": 85.8,
-          "dist": 154.93,
+          "dist": 154.95,
           "visible": true
         },
         {
@@ -360,7 +258,7 @@
         {
           "label": "in_85.5m",
           "edge": 85.5,
-          "dist": 154.63,
+          "dist": 154.65,
           "visible": false
         },
         {
@@ -384,7 +282,7 @@
         {
           "label": "vis_band_82m",
           "edge": 82,
-          "dist": 151.13,
+          "dist": 151.14,
           "visible": true
         },
         {
@@ -434,189 +332,85 @@
       "fails": []
     },
     {
-      "name": "acad-castle-detail",
-      "r": 62.86,
-      "steps": [
-        {
-          "label": "start_30m",
-          "edge": 30,
-          "dist": 93.19,
-          "visible": true
-        },
-        {
-          "label": "out_75m",
-          "edge": 75,
-          "dist": 138.27,
-          "visible": true
-        },
-        {
-          "label": "out_85.8m",
-          "edge": 85.8,
-          "dist": 148.99,
-          "visible": true
-        },
-        {
-          "label": "out_87.5m",
-          "edge": 87.5,
-          "dist": 150.77,
-          "visible": false
-        },
-        {
-          "label": "in_85.5m",
-          "edge": 85.5,
-          "dist": 148.56,
-          "visible": false
-        },
-        {
-          "label": "in_69.0m",
-          "edge": 69,
-          "dist": 132.22,
-          "visible": false
-        },
-        {
-          "label": "in_67.0m",
-          "edge": 67,
-          "dist": 130.24,
-          "visible": true
-        },
-        {
-          "label": "vis_band_70m",
-          "edge": 70,
-          "dist": 133.05,
-          "visible": true
-        },
-        {
-          "label": "vis_band_82m",
-          "edge": 82,
-          "dist": 145.05,
-          "visible": true
-        },
-        {
-          "label": "vis_band_70m_2",
-          "edge": 70,
-          "dist": 133.04,
-          "visible": true
-        },
-        {
-          "label": "hide_87.5m",
-          "edge": 87.5,
-          "dist": 150.59,
-          "visible": false
-        },
-        {
-          "label": "hid_band_82m",
-          "edge": 82,
-          "dist": 145.14,
-          "visible": false
-        },
-        {
-          "label": "hid_band_70m",
-          "edge": 70,
-          "dist": 133.06,
-          "visible": false
-        },
-        {
-          "label": "hid_band_82m_2",
-          "edge": 82,
-          "dist": 145.04,
-          "visible": false
-        },
-        {
-          "label": "q2_0m",
-          "edge": 0,
-          "dist": 63.07,
-          "visible": false
-        },
-        {
-          "label": "q1_0m_restore",
-          "edge": 0,
-          "dist": 63.34,
-          "visible": true
-        }
-      ],
-      "ok": true,
-      "fails": []
-    },
-    {
       "name": "destiny-detail",
       "r": 40.97,
       "steps": [
         {
           "label": "start_30m",
           "edge": 30,
-          "dist": 70.74,
+          "dist": 70.97,
           "visible": true
         },
         {
           "label": "out_75m",
           "edge": 75,
-          "dist": 116.17,
+          "dist": 116.29,
           "visible": true
         },
         {
           "label": "out_85.8m",
           "edge": 85.8,
-          "dist": 126.95,
+          "dist": 127.23,
           "visible": true
         },
         {
           "label": "out_87.5m",
           "edge": 87.5,
-          "dist": 128.64,
+          "dist": 128.72,
           "visible": false
         },
         {
           "label": "in_85.5m",
           "edge": 85.5,
-          "dist": 126.65,
+          "dist": 126.75,
           "visible": false
         },
         {
           "label": "in_69.0m",
           "edge": 69,
-          "dist": 110.16,
+          "dist": 110.42,
           "visible": false
         },
         {
           "label": "in_67.0m",
           "edge": 67,
-          "dist": 108.19,
+          "dist": 108.34,
           "visible": true
         },
         {
           "label": "vis_band_70m",
           "edge": 70,
-          "dist": 111.19,
+          "dist": 111.16,
           "visible": true
         },
         {
           "label": "vis_band_82m",
           "edge": 82,
-          "dist": 123.16,
+          "dist": 123.13,
           "visible": true
         },
         {
           "label": "vis_band_70m_2",
           "edge": 70,
-          "dist": 111.14,
+          "dist": 111.12,
           "visible": true
         },
         {
           "label": "hide_87.5m",
           "edge": 87.5,
-          "dist": 128.64,
+          "dist": 128.76,
           "visible": false
         },
         {
           "label": "hid_band_82m",
           "edge": 82,
-          "dist": 123.14,
+          "dist": 123.11,
           "visible": false
         },
         {
           "label": "hid_band_70m",
           "edge": 70,
-          "dist": 111.14,
+          "dist": 111.15,
           "visible": false
         },
         {
@@ -660,7 +454,7 @@
         {
           "label": "out_85.8m",
           "edge": 85.8,
-          "dist": 142.03,
+          "dist": 142.05,
           "visible": true
         },
         {
@@ -672,7 +466,7 @@
         {
           "label": "in_85.5m",
           "edge": 85.5,
-          "dist": 141.73,
+          "dist": 141.75,
           "visible": false
         },
         {
@@ -684,7 +478,7 @@
         {
           "label": "in_67.0m",
           "edge": 67,
-          "dist": 123.23,
+          "dist": 123.25,
           "visible": true
         },
         {
@@ -702,19 +496,19 @@
         {
           "label": "vis_band_70m_2",
           "edge": 70,
-          "dist": 126.23,
+          "dist": 126.25,
           "visible": true
         },
         {
           "label": "hide_87.5m",
           "edge": 87.5,
-          "dist": 143.75,
+          "dist": 143.74,
           "visible": false
         },
         {
           "label": "hid_band_82m",
           "edge": 82,
-          "dist": 138.25,
+          "dist": 138.26,
           "visible": false
         },
         {
@@ -726,7 +520,7 @@
         {
           "label": "hid_band_82m_2",
           "edge": 82,
-          "dist": 138.25,
+          "dist": 138.27,
           "visible": false
         },
         {
