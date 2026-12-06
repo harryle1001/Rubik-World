@@ -215,7 +215,7 @@ export function createAircraft(ctx) {
     applyBaked('airport', airStatic);
     // ống gió (đung đưa theo gió)
     const sock = meshOf([part(new THREE.CylinderGeometry(0.45, 0.2, 2.6, 8, 1, true), '#f07a2a', 0, -1.3, 0), part(new THREE.CylinderGeometry(0.33, 0.29, 0.5, 8, 1, true), '#fafafa', 0, -1.3, 0)]);
-    sock.position.set(wx, GY + 4.8, wz); sock.rotation.z = Math.PI / 2; scene.add(sock); ctx._sock = sock;
+    sock.position.set(wx, GY + 4.8, wz); sock.rotation.z = Math.PI / 2; air.add(sock); ctx._sock = sock;
     // đèn viền đường băng (sáng hơn về đêm)
     const lp = []; for (let x = RWY.x0; x <= RWY.x1; x += 8) for (const s of [-1, 1]) lp.push(part(new THREE.SphereGeometry(0.18, 6, 4), x === RWY.x0 || x + 8 > RWY.x1 ? '#ff5a3a' : '#ffe08a', x, GY + 0.2, RWY.z + s * (RWY.w / 2 + 0.4)));
     for (let x = AIR[0] + 16; x < AIR[0] + 76; x += 6) for (const z of [AIR[1] + 4.3, AIR[1] + 19.7]) lp.push(part(new THREE.SphereGeometry(0.13, 6, 4), '#5aa8ff', x, GY + 0.16, z)); // đèn biên đường lăn (xanh lam)
