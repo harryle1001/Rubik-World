@@ -45,7 +45,7 @@ function v40Sprites(sp){
     rect('#0a0f22', x - 4 + V40.dir, hy + 5, 2, 2); rect('#0a0f22', x + 2 + V40.dir, hy + 5, 2, 2); rect('#0a0f22', x - 3 + V40.dir, hy + 10, 6, 1); rect('#0a0f22', x - 4 + V40.dir, hy + 9, 1, 1); rect('#0a0f22', x + 3 + V40.dir, hy + 9, 1, 1);
     const near = P && Math.hypot(P.x - x, P.y - y) < 150; ctx.font = '13px VT323, monospace'; ctx.textAlign = 'center';
     if(near){ const n = V40_ROLE[v40Zone()][0], w = ctx.measureText(n).width + 10; ctx.fillStyle = 'rgba(26,35,126,.92)'; ctx.fillRect(x - w/2, hy - 18, w, 14); ctx.fillStyle = '#ffd23f'; ctx.fillText(n, x, hy - 7); }
-    else { rect('#0a0f22', x - 9, hy - 4, 18, 2); rect('#1a237e', x - 8, hy - 4, 16, 1); rect('#0a0f22', x - 5, hy - 2, 10, 1); rect('#ffd23f', x + 6, hy - 3, 1, 5); rect('#ffd23f', x + 5, hy + 2, 3, 2); }   // mũ tốt nghiệp pixel ngồi trên khối Rubik (thay emoji 🎓 trôi lơ lửng) ctx.textAlign = 'left'; }});
+    else { rect('#0a0f22', x - 9, hy - 4, 18, 2); rect('#1a237e', x - 8, hy - 4, 16, 1); rect('#0a0f22', x - 5, hy - 2, 10, 1); rect('#ffd23f', x + 6, hy - 3, 1, 5); rect('#ffd23f', x + 5, hy + 2, 3, 2); } /* mũ tốt nghiệp pixel trên khối Rubik (thay emoji 🎓 trôi lơ lửng) */  ctx.textAlign = 'left'; }});
 }
 function v40Doors(d){ d.push({x:V40.x, y:V40.y + 6, n:'Nói chuyện với Coach Ru (AI)', f:() => v40Open(), host:true}); }
 // ---------- chat panel ----------

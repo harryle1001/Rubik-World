@@ -39,7 +39,7 @@ function v81cLook(a){
   const f = {hs, top, bottom:a.skirt ? 'skirt' : (!a.student && !st && !a.aodai && (seed >>> 9) % 3 === 0) ? 'shorts' : 'pants', bag:!!a.student, scarf:!!a.student,
     skin:own ? v81cNearest(a.skin || '#f2c9a0', 'SKINR') : ['fair', 'light', 'light', 'tan', 'fair', 'brown', 'tan', 'light'][(seed >>> 5) & 7],
     hair:v81cNearest(a.hair || '#1a1a1a', 'RAMPS'), shirt:suit ? 'dnavy' : team ? (team === 'L' ? 'red' : 'blue') : v81cNearest(a.shirt || '#f7f7f7', 'RAMPS'),
-    pants:suit ? 'dnavy' : v81cNearest(a.pants || '#24356b', 'RAMPS'), bagC:v81cNearest(a.bag || '#3d7bff', 'RAMPS'), shoe:suit ? 'black' : (a.aodai || school) ? 'white' : ['black', 'black', 'white', 'brown'][(seed >>> 7) & 3]};
+    pants:suit ? 'dnavy' : (n => school && n === 'navy' ? 'dnavy' : n)(v81cNearest(a.pants || '#24356b', 'RAMPS')), bagC:v81cNearest(a.bag || '#3d7bff', 'RAMPS'), shoe:suit ? 'black' : (a.aodai || school) ? 'white' : ['black', 'black', 'white', 'brown'][(seed >>> 7) & 3]};
   // NPC đám đông (không phải người chơi/thầy cô có màu riêng): tóc tối mặc định → xoay vài màu tóc tự nhiên; học sinh → màu cặp theo người
   if(!own){ if(f.hair === 'black' || f.hair === 'dbrown') f.hair = V81C.HAIRV[(seed >>> 11) % V81C.HAIRV.length];
     if(a.student) f.bagC = V81C.BAGV[(seed >>> 15) % V81C.BAGV.length]; }
