@@ -14,6 +14,7 @@ export function buildDetail(ctx, root) {
     k.count('cong');
     k.frame(p.x, y, p.z, ry, () => {
       for (const s of [-1, 1]) { k.box(s * 3.1, 2.2, 0, 0.42, 4.4, 0.42, COL.wood); k.box(s * 3.1, 0.12, 0, 0.7, 0.24, 0.7, COL.stoneD);
+        if (ctx && ctx.colliders) ctx.colliders.push({ x: p.x - p.tz * s * 3.1, z: p.z + p.tx * s * 3.1, r: 0.45 });
         k.bar([s * 3.1, 3.0, 0], [s * 1.9, 4.3, 0], 0.18, COL.woodD); }
       k.box(0, 4.55, 0, 7.4, 0.36, 0.5, COL.woodD); k.box(0, 4.98, 0, 8.2, 0.16, 0.7, COL.roofD);
       for (const s of [-1, 1]) { k.box(s * 4.2, 4.98, 0, 0.9, 0.16, 0.7, COL.roofD, 0, 0, s * 0.4); k.in('glow', () => k.cyl(s * 1.2, 3.7, 0.0, 0.16, 0.42, COL.glow, 6)); k.cyl(s * 1.2, 4.2, 0, 0.02, 0.35, COL.iron, 4); k.cone(s * 1.2, 4.12, 0, 0.24, 0.16, COL.woodD, 6); }
@@ -21,7 +22,7 @@ export function buildDetail(ctx, root) {
     });
   }
 
-  // 2 · cầu ván dọc ray (trên thềm phẳng bên +2,75 m, cách mép ballast 1,7 m) + sàn ngắm cảnh phẳng tại s0−24
+  // 2 · cầu ván dọc ray (trên thềm phẳng bên +2,75 m, cách mép ballast 1,7 m)
   const wf = [], WS0 = s0 - 40, WS1 = s0 - 5;
   { let n = 0;
     for (let s = WS0; s < WS1; s += 1.5) {
@@ -34,17 +35,6 @@ export function buildDetail(ctx, root) {
       });
       wf.push([s, x, z]); n++;
     } k.count('van', n); }
-  // sàn ngắm cảnh phẳng (4,5 × 3,2 m) gắn nối ra từ cầu ván tại s0 − 24, có cọc chống xuống sườn đồi
-  { const p = at(s0 - 24), ry = Math.atan2(p.tx, p.tz), dy = p.y - RAIL_Y - 0.34, [cx, cz] = P(s0 - 24, 5.1);
-    k.frame(cx, dy, cz, ry, () => {
-      k.in('soft', () => k.box(0, 0, 0, 3.2, 0.14, 4.5, COL.wood));
-      for (const sx of [-1.4, 1.4]) for (const sz of [-2.0, 2.0]) {
-        const wx = cx - p.tz * sx + p.tx * sz, wz = cz + p.tx * sx + p.tz * sz, gh = H(wx, wz);
-        k.cyl(sx, gh - dy - 0.2, sz, 0.11, Math.max(0.3, dy - gh + 0.2), COL.woodD, 5);
-      }
-      k.in('soft', () => { k.count('ghe-khuc'); k.bar([0.4, 0.36, -1.0], [0.4, 0.38, 1.0], 0.42, COL.wood); k.box(0.4, 0.16, -0.7, 0.3, 0.26, 0.18, COL.woodD); k.box(0.4, 0.16, 0.7, 0.3, 0.26, 0.18, COL.woodD); });
-    });
-  }
 
   // đồ mảnh (đèn đá, biển, ghế khúc): xếp vào khối 'soft' không va chạm, đặt sát mặt thềm phẳng (CUT_W ≤ 4,2 m)
   k.in('soft', () => {
@@ -60,12 +50,12 @@ export function buildDetail(ctx, root) {
     k.in('glow', () => k.box(x, h + 1.0, z, 0.3, 0.3, 0.52, COL.glow)); k.cone(x, h + 1.18, z, 0.45, 0.28, COL.stoneD, 4, Math.PI / 4); k.count('den-da');
   }
 
-  // 4 · biển chỉ đường (3) & ghế khúc gỗ (3 thêm) trên chỗ bằng phẳng
+  // 4 · biển chỉ đường (3) & ghế khúc gỗ (4) trên thềm phẳng dọc tuyến
   [[-36, 3.9], [-20, 3.9], [-8, -3.8]].forEach(([d, l], i) => {
     const [x, z, p] = P(s0 + d, l), h = p.y - RAIL_Y - 0.45;
     k.signpost(x, h, z, Math.atan2(p.tx, p.tz) + (l > 0 ? -0.5 : 0.5), 1.1, 2.1, [COL.green, COL.blue, COL.orange][i], COL.yellow);
   });
-  [[-35, -3.5], [-16, -3.5], [-10, 3.8]].forEach(([d, l]) => {
+  [[-35, -3.5], [-24, 3.8], [-16, -3.5], [-10, 3.8]].forEach(([d, l]) => {
     const [x, z, p] = P(s0 + d, l), h = p.y - RAIL_Y - 0.45, ry = Math.atan2(p.tx, p.tz);
     k.frame(x, h, z, ry, () => { k.count('ghe-khuc'); k.bar([-0.9, 0.36, 0], [0.9, 0.38, 0], 0.4, COL.wood); k.box(-0.62, 0.15, 0, 0.18, 0.3, 0.3, COL.woodD); k.box(0.62, 0.15, 0, 0.18, 0.3, 0.3, COL.woodD); });
   });
