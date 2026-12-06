@@ -24,6 +24,9 @@ for (const a of A) {
   // trainA: camera người chơi kẹt trong tường nhà ga → đặt camera mặt đất từ phía phố (lat −34 m, cao 2,2 m) nhìn vào cửa ga
   if (a.id === 'trainA') { await B(async () => { const r = await import('/js/island/train/route.js'), p = r.at(r.S_A - 8), q = r.at(r.S_A), tp = r.YA + r.PLAT_H, P = lat => [p.x - p.tz * lat, p.z + p.tx * lat], c = P(-36), l = [q.x - q.tz * -19, q.z + q.tx * -19];
     window.__cam = { cam: [c[0], tp + 2.4, c[1]], look: [l[0], tp + 4.5, l[1]] }; }); await page.waitForTimeout(2500); }
+  // B & C: chỉnh góc mặt đất trùng khung concept (B: góc chéo cao nhìn dọc dãy phố Đà Lạt + quảng trường lát đá; C: góc 3/4 cao nhìn vào Tiệm Bánh Ngọt + quán cà phê + cổng gỗ + cây phong đỏ)
+  if (a.id === 'B') { await B(() => { window.__cam = { cam: [-32, 8.8, -184.0], look: [14, 3.2, -195.8] }; }); await page.waitForTimeout(2000); }
+  if (a.id === 'C') { await B(() => { window.__cam = { cam: [147.5, 7.6, -158.0], look: [167.5, 3.0, -178.0] }; }); await page.waitForTimeout(2000); }
   const g = await B(() => ({ ...window.__ri }));
   await page.screenshot({ path: `${OUT}/${a.id.replace(/[:\s]/g, '_')}-ground.jpg`, type: 'jpeg', quality: 72 });
   await B(([x, z]) => { const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0); window.__cam = { cam: [x + 42, y + 55, z + 42], look: [x, y, z] }; }, [m.x, m.z]);
