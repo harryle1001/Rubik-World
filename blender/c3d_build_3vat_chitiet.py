@@ -108,14 +108,14 @@ def add_poly_prism(bm, pts_xy, z0, z1):
     bm.faces.new(top)
 
 
-def add_hip_roof_block(bm, x0, x1, y0, y1, z0, z1, inset_x, inset_y):
-    """Khối mái vát 4 phía (hip roof) từ đế chữ nhật (x0..x1, y0..y1, z0) lên đỉnh (z1)."""
+def add_hip_roof_block(bm, x0, x1, y0, y1, z0, z1, inset_x0, inset_x1, inset_y0, inset_y1):
+    """Khối mái vát 4 phía (tuỳ biến độ thụt từng cạnh để ghép chữ T không bị hở)."""
     b0 = bm.verts.new((x0, y0, z0))
     b1 = bm.verts.new((x1, y0, z0))
     b2 = bm.verts.new((x1, y1, z0))
     b3 = bm.verts.new((x0, y1, z0))
-    tx0, tx1 = x0 + inset_x, x1 - inset_x
-    ty0, ty1 = y0 + inset_y, y1 - inset_y
+    tx0, tx1 = x0 + inset_x0, x1 - inset_x1
+    ty0, ty1 = y0 + inset_y0, y1 - inset_y1
     if tx1 <= tx0 + 0.02:
         tx0 = tx1 = (x0 + x1) / 2
     if ty1 <= ty0 + 0.02:
@@ -261,12 +261,7 @@ def build_01_toa_truong():
     bm = bmesh.new()
 
     # Tọa độ Y (front = -Y, rear = +Y, tổng Y ∈ [-7.83, +7.83])
-    # Theo 01-right.png & 01-top.png:
-    #   bậc thang trước: y ∈ [-7.83, -5.70]
-    #   hiên cột trước:  y ∈ [-5.70, -3.55]
-    #   khối thân ngang: x ∈ [-7.50, +7.50], y ∈ [-3.55, +3.45]
-    #   cánh sau:        x ∈ [-3.75, +3.75], y ∈ [+3.45, +7.45]
-    y_stair0, y_port0, y_main0, y_main1, y_rear1 = -7.83, -5.65, -3.55, 3.35, 7.42
+    y_stair0, y_port0, y_main0, y_main1, y_rear1 = -7.83, -5.65, -3.95, 2.95, 7.42
     x_main, x_rear, x_port = 7.46, 3.74, 3.55
     z_plinth, z_wall, z_eave, z_ridge = 1.05, 5.18, 5.25, 7.62
 
@@ -297,10 +292,12 @@ def build_01_toa_truong():
     add_box_bounds(bm, -1.05, 1.05, y_main0 - 0.12, y_main0 + 0.05, z_plinth, z_plinth + 2.55)
     add_box_bounds(bm, -0.05, 0.05, y_main0 - 0.15, y_main0 - 0.05, z_plinth, z_plinth + 2.45)
 
-    # 4. Hiên cột trước: 4 cột cổ điển + 2 cột góc sau + 3 vòm cuốn + dầm trán
+    # 4. Hiên cột trước: 4 cột cổ điển + vách vòm hông hiên + dầm trán
     col_xs = (-3.22, -1.42, 1.42, 3.22)
     for cx in col_xs:
         add_classical_column(bm, cx, y_port0 + 0.34, z_plinth, 3.92, r=0.26, segs=10)
+    # vách trong thụt của hiên cột (để không hở lỗ trống khi nhìn ngang như trên right.png)
+    add_box_bounds(bm, -3.05, 3.05, y_port0 + 0.65, y_main0 + 0.05, z_plinth, 4.15)
     # dầm ngang hiên + vòm cuốn phía trên
     add_box_bounds(bm, -x_port - 0.06, x_port + 0.06, y_port0 - 0.05, y_main0 + 0.1, 3.92, 4.92)
     # hai bên hiên cột (lan can con tiện nối từ cột ngoài vào tường)
@@ -338,53 +335,69 @@ def build_01_toa_truong():
         add_box(bm, x_rear + 0.08, float(dy), z_wall - 0.16, 0.16, 0.22, 0.22)
         add_box(bm, -x_rear - 0.08, float(dy), z_wall - 0.16, 0.16, 0.22, 0.22)
 
-    # 7. Trán tam giác sảnh trước (Pediment) + phào nổi
+    # 7. Trán tam giác sảnh trước (Pediment) + phào nổi (liền mạch tới nóc chính)
     ped_w = x_port + 0.28
     ped_y0, ped_y1 = y_port0 - 0.22, y_main0 + 0.1
+    y_mid = (y_main0 + y_main1) / 2
     add_box_bounds(bm, -ped_w, ped_w, ped_y0, ped_y1, 4.92, 5.18)
-    add_gable_roof(bm, -ped_w, ped_w, ped_y0, 0.0, 5.18, 7.05, axis="Y")
+    # mái sảnh nâng dần từ z=7.05 ở mặt tiền lên z_ridge=7.62 ở y_mid để không bị hở lưng
+    v_p = [
+        bm.verts.new((-ped_w, ped_y0, 5.18)),
+        bm.verts.new(( ped_w, ped_y0, 5.18)),
+        bm.verts.new(( ped_w, y_mid,  z_eave)),
+        bm.verts.new((-ped_w, y_mid,  z_eave)),
+        bm.verts.new((0.0,    ped_y0, 7.05)),
+        bm.verts.new((0.0,    y_mid,  z_ridge)),
+    ]
+    bm.faces.new((v_p[3], v_p[2], v_p[1], v_p[0]))
+    bm.faces.new((v_p[0], v_p[4], v_p[5], v_p[3]))
+    bm.faces.new((v_p[1], v_p[2], v_p[5], v_p[4]))
+    bm.faces.new((v_p[0], v_p[1], v_p[4]))
+    bm.faces.new((v_p[2], v_p[3], v_p[5]))
     # gờ tam giác nổi mặt trước
     add_cylinder_between(bm, (-ped_w - 0.08, ped_y0, 5.18), (0, ped_y0, 7.08), 0.12, segs=4)
     add_cylinder_between(bm, (ped_w + 0.08, ped_y0, 5.18), (0, ped_y0, 7.08), 0.12, segs=4)
 
-    # 8. Mái ngói chữ thập + từng dãy gờ ngói 3D + sống nóc
-    xm_e, ym_e0, ym_e1 = X / 2, y_main0 - 0.48, y_main1 + 0.48
+    # 8. Mái ngói chữ thập + từng dãy gờ ngói 3D + sống nóc (khớp khít top & right!)
+    xm_e, ym_e0, ym_e1 = X / 2, y_main0 - 0.48, y_main1 + 0.42
     xr_e, yr_e1 = x_rear + 0.42, Y / 2
-    add_hip_roof_block(bm, -xm_e, xm_e, ym_e0, ym_e1, z_eave, z_ridge, inset_x=3.55, inset_y=3.80)
-    add_hip_roof_block(bm, -xr_e, xr_e, 0.0, yr_e1, z_eave, z_ridge, inset_x=4.15, inset_y=3.80)
+    half_ym = (ym_e1 - ym_e0) / 2
+    add_hip_roof_block(bm, -xm_e, xm_e, ym_e0, ym_e1, z_eave, z_ridge, 3.60, 3.60, half_ym, half_ym)
+    add_hip_roof_block(bm, -xr_e, xr_e, y_mid, yr_e1, z_eave, z_ridge, xr_e, xr_e, 0.0, 3.85)
 
     # Sống nóc chính & sống chéo 4 góc
-    add_cylinder_between(bm, (-xm_e + 3.55, 0.0, z_ridge), (xm_e - 3.55, 0.0, z_ridge), 0.12, segs=6)
-    add_cylinder_between(bm, (0.0, 0.0, z_ridge), (0.0, yr_e1 - 3.80, z_ridge), 0.12, segs=6)
-    add_cylinder_between(bm, (0.0, ped_y0, 7.05), (0.0, 0.0, z_ridge), 0.11, segs=6)
+    add_cylinder_between(bm, (-xm_e + 3.60, y_mid, z_ridge), (xm_e - 3.60, y_mid, z_ridge), 0.12, segs=6)
+    add_cylinder_between(bm, (0.0, y_mid, z_ridge), (0.0, yr_e1 - 3.85, z_ridge), 0.12, segs=6)
+    add_cylinder_between(bm, (0.0, ped_y0, 7.05), (0.0, y_mid, z_ridge), 0.11, segs=6)
     for sx in (-1, 1):
-        add_cylinder_between(bm, (sx * xm_e, ym_e0, z_eave), (sx * (xm_e - 3.55), 0.0, z_ridge), 0.10, segs=5)
-        add_cylinder_between(bm, (sx * xm_e, ym_e1, z_eave), (sx * (xm_e - 3.55), 0.0, z_ridge), 0.10, segs=5)
-        add_cylinder_between(bm, (sx * xr_e, yr_e1, z_eave), (0.0, yr_e1 - 3.80, z_ridge), 0.10, segs=5)
+        add_cylinder_between(bm, (sx * xm_e, ym_e0, z_eave), (sx * (xm_e - 3.60), y_mid, z_ridge), 0.10, segs=5)
+        add_cylinder_between(bm, (sx * xm_e, ym_e1, z_eave), (sx * (xm_e - 3.60), y_mid, z_ridge), 0.10, segs=5)
+        add_cylinder_between(bm, (sx * xr_e, yr_e1, z_eave), (0.0, yr_e1 - 3.85, z_ridge), 0.10, segs=5)
 
-    # Hàng ngói ống trên các mái chính (trước cánh trái/phải, sau, 2 hông, 2 mái sảnh)
+    # Hàng ngói ống trên các mái chính
     for x_a, x_b in [(-xm_e + 0.5, -ped_w - 0.1), (ped_w + 0.1, xm_e - 0.5)]:
-        add_tile_ribs_slope(bm, (x_a, ym_e0, z_eave), (x_b, ym_e0, z_eave), (max(x_a, -xm_e + 3.55) if x_a < 0 else x_a, 0, z_ridge), (min(x_b, xm_e - 3.55) if x_b > 0 else x_b, 0, z_ridge), 6, 0.055)
-        add_tile_ribs_slope(bm, (x_a, ym_e1, z_eave), (x_b, ym_e1, z_eave), (max(x_a, -xm_e + 3.55) if x_a < 0 else x_a, 0, z_ridge), (min(x_b, xm_e - 3.55) if x_b > 0 else x_b, 0, z_ridge), 6, 0.055)
-    add_tile_ribs_slope(bm, (-xr_e + 0.4, yr_e1, z_eave), (xr_e - 0.4, yr_e1, z_eave), (-0.8, yr_e1 - 3.80, z_ridge), (0.8, yr_e1 - 3.80, z_ridge), 8, 0.055)
+        add_tile_ribs_slope(bm, (x_a, ym_e0, z_eave), (x_b, ym_e0, z_eave), (max(x_a, -xm_e + 3.60) if x_a < 0 else x_a, y_mid, z_ridge), (min(x_b, xm_e - 3.60) if x_b > 0 else x_b, y_mid, z_ridge), 6, 0.052)
+        add_tile_ribs_slope(bm, (x_a, ym_e1, z_eave), (x_b, ym_e1, z_eave), (max(x_a, -xm_e + 3.60) if x_a < 0 else x_a, y_mid, z_ridge), (min(x_b, xm_e - 3.60) if x_b > 0 else x_b, y_mid, z_ridge), 6, 0.052)
+    add_tile_ribs_slope(bm, (-xr_e + 0.4, yr_e1, z_eave), (xr_e - 0.4, yr_e1, z_eave), (-0.6, yr_e1 - 3.85, z_ridge), (0.6, yr_e1 - 3.85, z_ridge), 7, 0.052)
     # ngói 2 mái hông trái/phải
     for sx in (-1, 1):
-        add_tile_ribs_slope(bm, (sx * xm_e, ym_e0 + 0.4, z_eave), (sx * xm_e, ym_e1 - 0.4, z_eave), (sx * (xm_e - 3.55), -0.4, z_ridge), (sx * (xm_e - 3.55), 0.4, z_ridge), 7, 0.055)
+        add_tile_ribs_slope(bm, (sx * xm_e, ym_e0 + 0.4, z_eave), (sx * xm_e, ym_e1 - 0.4, z_eave), (sx * (xm_e - 3.60), y_mid - 0.3, z_ridge), (sx * (xm_e - 3.60), y_mid + 0.3, z_ridge), 6, 0.052)
     # ngói 2 mái sảnh trước
-    add_tile_ribs_slope(bm, (-ped_w, ped_y0 + 0.2, 5.18), (-ped_w, -0.3, 5.25), (0, ped_y0 + 0.2, 7.05), (0, -0.3, 7.45), 5, 0.05)
-    add_tile_ribs_slope(bm, (ped_w, ped_y0 + 0.2, 5.18), (ped_w, -0.3, 5.25), (0, ped_y0 + 0.2, 7.05), (0, -0.3, 7.45), 5, 0.05)
+    add_tile_ribs_slope(bm, (-ped_w, ped_y0 + 0.2, 5.18), (-ped_w, y_mid - 0.2, z_eave), (0, ped_y0 + 0.2, 7.05), (0, y_mid - 0.2, z_ridge), 5, 0.048)
+    add_tile_ribs_slope(bm, (ped_w, ped_y0 + 0.2, 5.18), (ped_w, y_mid - 0.2, z_eave), (0, ped_y0 + 0.2, 7.05), (0, y_mid - 0.2, z_ridge), 5, 0.048)
 
-    # 9. Tháp chuông mái vòm trung tâm (Cupola, z ∈ [7.55, 10.00])
-    add_box(bm, 0.0, 0.0, 7.82, 1.38, 1.38, 0.56)
-    add_cyl(bm, 0.0, 0.0, 8.10, 8.22, 0.78, 0.72, segs=8)
-    # 8 trụ cột quanh lồng bát giác
+    # 9. Tháp chuông mái vòm trung tâm (Cupola, đặt tại y_mid, z ∈ [7.55, 10.00])
+    add_box(bm, 0.0, y_mid, 7.82, 1.38, 1.38, 0.56)
+    add_cyl(bm, 0.0, y_mid, 8.10, 8.22, 0.78, 0.72, segs=8)
+    # 8 trụ cột quanh lồng bát giác + lõi kính ấm
+    add_cyl(bm, 0.0, y_mid, 8.22, 9.02, 0.42, 0.42, segs=8)
     for k in range(8):
         ang = k * math.pi / 4 + math.pi / 8
-        add_cyl(bm, math.cos(ang) * 0.56, math.sin(ang) * 0.56, 8.22, 9.02, 0.085, 0.08, segs=6)
-    add_cyl(bm, 0.0, 0.0, 9.02, 9.14, 0.75, 0.76, segs=8)
+        add_cyl(bm, math.cos(ang) * 0.56, y_mid + math.sin(ang) * 0.56, 8.22, 9.02, 0.085, 0.08, segs=6)
+    add_cyl(bm, 0.0, y_mid, 9.02, 9.14, 0.75, 0.76, segs=8)
     # mái vòm nửa cầu + chóp bi đỉnh (z = 10.00)
-    add_uv_sphere(bm, 0.0, 0.0, 9.14, 0.68, 0.68, 0.66, u_segs=10, v_segs=6)
-    add_uv_sphere(bm, 0.0, 0.0, 9.88, 0.13, 0.13, 0.12, u_segs=8, v_segs=5)
+    add_uv_sphere(bm, 0.0, y_mid, 9.14, 0.68, 0.68, 0.66, u_segs=10, v_segs=6)
+    add_uv_sphere(bm, 0.0, y_mid, 9.88, 0.13, 0.13, 0.12, u_segs=8, v_segs=5)
 
     return finalize_bm(bm, "01-toa-truong")
 
@@ -397,10 +410,10 @@ def build_04_cong_truong():
     X, Y, Z = 7.382, 1.705, 6.000
     bm = bmesh.new()
 
-    x_pier_in, x_pier_out = 1.18, 2.40
-    y_pier = 0.69
+    x_pier_in, x_pier_out = 1.15, 2.53
+    y_pier = 0.72
     z_base = 0.88
-    z_ent0, z_ent1 = 4.35, 4.98
+    z_ent0, z_ent1 = 4.38, 4.98
     z_eave, z_ridge = 5.02, 6.00
 
     # 1. Đế 2 trụ cổng & bậc đá
@@ -409,18 +422,18 @@ def build_04_cong_truong():
         add_box_bounds(bm, px0 - 0.08, px1 + 0.08, -y_pier - 0.08, y_pier + 0.08, 0.0, z_base)
         add_box_bounds(bm, px0 - 0.11, px1 + 0.11, -y_pier - 0.11, y_pier + 0.11, z_base - 0.14, z_base + 0.04)
         # thân trụ gạch giữa các cột
-        add_box_bounds(bm, px0 + 0.05, px1 - 0.05, -y_pier + 0.12, y_pier - 0.12, z_base, z_ent0)
+        add_box_bounds(bm, px0 + 0.05, px1 - 0.05, -y_pier + 0.10, y_pier - 0.10, z_base, z_ent0)
         # 4 cột cổ điển quanh mỗi trụ (2 trước, 2 sau)
         cx_inner = sx * (x_pier_in + 0.24)
-        cx_outer = sx * (x_pier_out - 0.22)
+        cx_outer = sx * (x_pier_out - 0.24)
         for cx in (cx_inner, cx_outer):
             for cy in (-y_pier + 0.15, y_pier - 0.15):
                 add_classical_column(bm, cx, cy, z_base, z_ent0 - 0.18, r=0.14, segs=10)
 
     # 2. Vòm đá cổng (10 khối vòm chữ U + chốt đỉnh keystone nổi)
-    arch_r_in, arch_r_out = 1.14, 1.56
-    z_spring = 3.05
-    n_arch = 9
+    arch_r_in, arch_r_out = 0.91, 1.44
+    z_spring = 3.16
+    n_arch = 10
     for k in range(n_arch):
         a0 = math.pi * k / n_arch
         a1 = math.pi * (k + 1) / n_arch
@@ -430,7 +443,6 @@ def build_04_cong_truong():
             (math.cos(a1) * arch_r_out, z_spring + math.sin(a1) * arch_r_out),
             (math.cos(a1) * arch_r_in, z_spring + math.sin(a1) * arch_r_in),
         ]
-        # dựng từng phiến đá vòm
         v_f = [bm.verts.new((px, -y_pier * 0.72, pz)) for px, pz in pts]
         v_b = [bm.verts.new((px, y_pier * 0.72, pz)) for px, pz in pts]
         for i in range(4):
@@ -442,54 +454,55 @@ def build_04_cong_truong():
     add_box(bm, 0.0, 0.0, z_spring + (arch_r_in + arch_r_out) / 2, 0.34, y_pier * 1.55, 0.44)
     # 2 mảng tường góc tam giác phía trên vòm
     for sx in (-1, 1):
-        add_box_bounds(bm, sx * 0.68 if sx > 0 else -1.25, 1.25 if sx > 0 else -0.68, -y_pier * 0.65, y_pier * 0.65, z_spring + 0.92, z_ent0)
+        add_box_bounds(bm, sx * 0.65 if sx > 0 else -1.25, 1.25 if sx > 0 else -0.65, -y_pier * 0.65, y_pier * 0.65, z_spring + 0.90, z_ent0)
 
     # 3. Dầm trán cổng (Entablature + phào)
     add_box_bounds(bm, -x_pier_out - 0.08, x_pier_out + 0.08, -y_pier - 0.05, y_pier + 0.05, z_ent0, z_ent1)
-    add_box_bounds(bm, -x_pier_out - 0.14, x_pier_out + 0.14, -y_pier - 0.10, y_pier + 0.10, z_ent1 - 0.14, z_ent1 + 0.04)
+    add_box_bounds(bm, -x_pier_out - 0.15, x_pier_out + 0.15, -y_pier - 0.12, y_pier + 0.12, z_ent1 - 0.14, z_ent1 + 0.04)
 
-    # 4. Hai cánh cổng sắt mở hé vào trong + song đứng + mũi giáo
-    gate_w, gate_h = 0.92, 2.85
-    for sx, ang in ((-1, 0.58), (1, -0.58)):
-        hinge = Vector((sx * x_pier_in, 0.0, 0.12))
+    # 4. Hai cánh cổng sắt mở hé vào trong + 9 song đứng + mũi giáo + tấm đáy
+    gate_w, gate_h0, gate_h1 = 0.74, 2.18, 2.74
+    for sx, ang in ((-1, 1.08), (1, -1.08)):
+        hinge = Vector((sx * 1.02, 0.0, 0.06))
         dir_v = Vector((-sx * math.cos(ang), math.sin(abs(ang)), 0.0))
         end_p = hinge + dir_v * gate_w
-        # khung dọc trong/ngoài + 3 thanh ngang
-        add_cylinder_between(bm, hinge, hinge + Vector((0, 0, gate_h)), 0.032, segs=6)
-        add_cylinder_between(bm, end_p, end_p + Vector((0, 0, gate_h + 0.25)), 0.032, segs=6)
-        for zh in (0.14, 0.95, 2.40):
-            add_cylinder_between(bm, hinge + Vector((0, 0, zh)), end_p + Vector((0, 0, zh)), 0.025, segs=5)
-        # 6 thanh sắt đứng + mũi nhọn
-        for k in range(1, 7):
-            t = k / 7
+        add_cylinder_between(bm, hinge, hinge + Vector((0, 0, gate_h0)), 0.036, segs=6)
+        add_cylinder_between(bm, end_p, end_p + Vector((0, 0, gate_h1)), 0.036, segs=6)
+        for zh in (0.10, 0.72, 1.00):
+            add_cylinder_between(bm, hinge + Vector((0, 0, zh)), end_p + Vector((0, 0, zh)), 0.028, segs=5)
+        add_cylinder_between(bm, hinge + Vector((0, 0, gate_h0)), end_p + Vector((0, 0, gate_h1)), 0.028, segs=5)
+        for k in range(1, 9):
+            t = k / 9
             p = hinge.lerp(end_p, t)
-            top_h = gate_h + 0.25 * t
-            add_cylinder_between(bm, p + Vector((0, 0, 0.14)), p + Vector((0, 0, top_h)), 0.018, segs=4)
+            top_h = gate_h0 + (gate_h1 - gate_h0) * t
+            add_cylinder_between(bm, p + Vector((0, 0, 0.10)), p + Vector((0, 0, top_h)), 0.020, segs=4)
 
-    # 5. Mái ngói hồi tam giác + 18 hàng gờ ngói 3D + huy hiệu vàng mặt trước
-    roof_x, roof_y = 2.66, 0.82
-    add_gable_roof(bm, -roof_x, roof_x, -roof_y, roof_y, z_eave, z_ridge, axis="X")
-    # sống nóc mái
-    add_cylinder_between(bm, (-roof_x - 0.05, 0.0, z_ridge), (roof_x + 0.05, 0.0, z_ridge), 0.065, segs=6)
-    # 18 hàng ngói 3D cả 2 mái trước & sau (khớp exact top.png!)
-    add_tile_ribs_slope(bm, (-roof_x + 0.12, -roof_y, z_eave), (roof_x - 0.12, -roof_y, z_eave), (-roof_x + 0.12, 0.0, z_ridge), (roof_x - 0.12, 0.0, z_ridge), 18, 0.048)
-    add_tile_ribs_slope(bm, (-roof_x + 0.12, roof_y, z_eave), (roof_x - 0.12, roof_y, z_eave), (-roof_x + 0.12, 0.0, z_ridge), (roof_x - 0.12, 0.0, z_ridge), 18, 0.048)
+    # 5. Mái ngói hồi tam giác (axis='Y': mặt trước là tam giác trán cổng, mặt hông là khối ngói chữ nhật!)
+    roof_x, roof_y = 2.75, 0.80
+    add_gable_roof(bm, -roof_x, roof_x, -roof_y, roof_y, z_eave, z_ridge, axis="Y")
+    # 4 hàng ngói chạy ngang theo Y trên 2 mái dốc trái/phải + gờ nóc đỉnh
+    add_cylinder_between(bm, (0.0, -roof_y, z_ridge), (0.0, roof_y, z_ridge), 0.065, segs=6)
+    for k in range(1, 5):
+        t = k / 5
+        zx = z_eave + t * (z_ridge - z_eave)
+        xx = roof_x * (1.0 - t)
+        add_cylinder_between(bm, (-xx, -roof_y, zx), (-xx, roof_y, zx), 0.045, segs=4)
+        add_cylinder_between(bm, ( xx, -roof_y, zx), ( xx, roof_y, zx), 0.045, segs=4)
     # huy hiệu nổi ở giữa tam giác mặt tiền
-    add_box(bm, 0.0, -roof_y + 0.04, z_eave + 0.42, 0.34, 0.12, 0.32)
+    add_box(bm, 0.0, -roof_y + 0.04, z_eave + 0.44, 0.34, 0.14, 0.32)
 
-    # 6. Hai bồn cây bằng gạch đá + cụm bụi cây low-poly ở hai đầu cổng (x ∈ ±[2.40, 3.69], y ∈ [-0.85, +0.85])
+    # 6. Hai bồn cây bằng gạch đá + cụm bụi cây low-poly ở hai đầu cổng (x ∈ ±[2.44, 3.69], y ∈ [-0.85, +0.85])
     for sx in (-1, 1):
-        bx0, bx1 = (2.38, X / 2) if sx == 1 else (-X / 2, -2.38)
+        bx0, bx1 = (2.42, X / 2) if sx == 1 else (-X / 2, -2.42)
         bcx = (bx0 + bx1) / 2
         add_box_bounds(bm, bx0, bx1, -0.78, 0.78, 0.0, 0.78)
         add_box_bounds(bm, bx0 - 0.04, bx1 + 0.04, -0.82, 0.82, 0.68, 0.80)
-        # cụm bụi cây low-poly (5 khối cầu đa diện + tán lá khớp bbox Y=1.705)
         blobs = [
-            (bcx - sx * 0.18, 0.0, 1.32, 0.44, 0.56, 0.52),
-            (bcx + sx * 0.20, -0.24, 1.12, 0.36, 0.44, 0.40),
-            (bcx + sx * 0.22, 0.26, 1.08, 0.34, 0.42, 0.38),
-            (bcx - sx * 0.02, -0.38, 0.96, 0.28, 0.44, 0.30),
-            (bcx - sx * 0.02, 0.38, 0.96, 0.28, 0.44, 0.30),
+            (bcx - sx * 0.20, 0.0, 1.24, 0.40, 0.56, 0.46),
+            (bcx + sx * 0.18, -0.24, 1.06, 0.34, 0.44, 0.36),
+            (bcx + sx * 0.20, 0.26, 1.02, 0.32, 0.42, 0.34),
+            (bcx - sx * 0.02, -0.38, 0.92, 0.26, 0.44, 0.28),
+            (bcx - sx * 0.02, 0.38, 0.92, 0.26, 0.44, 0.28),
         ]
         for x, y, z, rx, ry, rz in blobs:
             add_icosphere(bm, x, y, z, rx, ry, rz, subdiv=1)
@@ -508,19 +521,21 @@ def build_08_thuyen_buom():
 
     # 1. Thân thuyền gỗ ghép mặt cắt (từ mũi -Y tới đuôi +Y)
     # mỗi station: (y_norm in [-0.5, 0.5], half_w_norm, z_keel_norm, z_sheer_norm)
-    # khớp chính xác biên dạng 08-right.png & 08-top.png!
+    # khớp chính xác biên dạng cong U của 08-front.png, đáy rocker của 08-right.png & 08-top.png
     stations = [
-        (-0.500, 0.018, 0.205, 0.312),  # mũi nhọn nhô cao
-        (-0.420, 0.145, 0.068, 0.285),
-        (-0.300, 0.335, 0.018, 0.268),
-        (-0.150, 0.460, 0.004, 0.258),
-        ( 0.000, 0.500, 0.000, 0.256),  # giữa thân rộng nhất
-        ( 0.160, 0.475, 0.005, 0.260),
-        ( 0.320, 0.385, 0.024, 0.272),
-        ( 0.440, 0.245, 0.078, 0.288),
-        ( 0.500, 0.140, 0.135, 0.296),  # đuôi bằng (flat transom)
+        (-0.500, 0.020, 0.220, 0.302),  # mũi nhọn nhô cao
+        (-0.420, 0.165, 0.095, 0.278),
+        (-0.300, 0.355, 0.022, 0.262),
+        (-0.180, 0.460, 0.004, 0.248),
+        ( 0.000, 0.500, 0.000, 0.244),  # giữa thân rộng nhất
+        ( 0.200, 0.470, 0.003, 0.244),
+        ( 0.340, 0.400, 0.015, 0.248),
+        ( 0.445, 0.275, 0.068, 0.252),
+        ( 0.500, 0.145, 0.132, 0.256),  # đuôi bằng khớp 08-right.png
     ]
-    wall_t = 0.052
+    wall_t = 0.055
+    # 7 điểm mặt cắt ngoài theo đường cong siêu elip (|x/hw|^1.9 + ((zs-z)/(zs-zk))^1.9 = 1)
+    u_pts = [-1.0, -0.92, -0.68, 0.0, 0.68, 0.92, 1.0]
     outer_rings, inner_rings = [], []
 
     for yn, hwn, zkn, zsn in stations:
@@ -528,85 +543,81 @@ def build_08_thuyen_buom():
         hw = max(0.02, hwn * X)
         zk = zkn * Z
         zs = zsn * Z
-        # 5 điểm mặt cắt ngoài: (-gunwale, -chine, keel, +chine, +gunwale)
-        oring = [
-            bm.verts.new((-hw, y, zs)),
-            bm.verts.new((-hw * 0.72, y, zk + 0.36 * (zs - zk))),
-            bm.verts.new((0.0, y, zk)),
-            bm.verts.new(( hw * 0.72, y, zk + 0.36 * (zs - zk))),
-            bm.verts.new(( hw, y, zs)),
-        ]
-        # 5 điểm mặt cắt lòng thuyền bên trong
+        dz = max(0.02, zs - zk)
+        oring = []
+        for u in u_pts:
+            t_drop = (1.0 - min(1.0, abs(u) ** 1.9)) ** (1.0 / 1.9) if abs(u) < 1.0 else 0.0
+            oring.append(bm.verts.new((u * hw, y, zs - dz * t_drop)))
+
         ihw = max(0.008, hw - wall_t)
-        izk = min(zs - 0.05, zk + 0.065)
-        iring = [
-            bm.verts.new((-ihw, y, zs)),
-            bm.verts.new((-ihw * 0.68, y, izk + 0.32 * (zs - izk))),
-            bm.verts.new((0.0, y, izk)),
-            bm.verts.new(( ihw * 0.68, y, izk + 0.32 * (zs - izk))),
-            bm.verts.new(( ihw, y, zs)),
-        ]
+        izk = min(zs - 0.04, zk + 0.085)
+        idz = max(0.015, zs - izk)
+        iring = []
+        for u in u_pts:
+            t_drop = (1.0 - min(1.0, abs(u) ** 1.9)) ** (1.0 / 1.9) if abs(u) < 1.0 else 0.0
+            iring.append(bm.verts.new((u * ihw, y, zs - idz * t_drop)))
+
         outer_rings.append(oring)
         inner_rings.append(iring)
 
+    n_prof = len(u_pts) - 1
     for s in range(len(stations) - 1):
         ro0, ro1 = outer_rings[s], outer_rings[s + 1]
         ri0, ri1 = inner_rings[s], inner_rings[s + 1]
-        for k in range(4):
+        for k in range(n_prof):
             bm.faces.new((ro0[k], ro0[k + 1], ro1[k + 1], ro1[k]))
             bm.faces.new((ri0[k + 1], ri0[k], ri1[k], ri1[k + 1]))
         # vành mạn thuyền trên cùng (gunwale cap)
         bm.faces.new((ro0[0], ri0[0], ri1[0], ro1[0]))
-        bm.faces.new((ri0[4], ro0[4], ro1[4], ri1[4]))
+        bm.faces.new((ri0[-1], ro0[-1], ro1[-1], ri1[-1]))
 
     # Đóng kín mặt mũi & mặt đuôi thuyền
     for idx, rev in ((0, True), (-1, False)):
         ro, ri = outer_rings[idx], inner_rings[idx]
-        for k in range(4):
+        for k in range(n_prof):
             f = (ro[k + 1], ro[k], ri[k], ri[k + 1]) if rev else (ro[k], ro[k + 1], ri[k + 1], ri[k])
             bm.faces.new(f)
 
-    # Sống đáy thuyền (keel) & dải viền xanh dọc mạn thuyền (lồi nhẹ)
+    # Sống đáy thuyền (keel)
     for s in range(len(stations) - 1):
         y0, y1 = stations[s][0] * Y, stations[s + 1][0] * Y
-        z0, z1 = stations[s][2] * Z + 0.02, stations[s + 1][2] * Z + 0.02
-        add_cylinder_between(bm, (0, y0, z0), (0, y1, z1), 0.024, segs=4)
+        z0, z1 = stations[s][2] * Z + 0.018, stations[s + 1][2] * Z + 0.018
+        add_cylinder_between(bm, (0, y0, z0), (0, y1, z1), 0.022, segs=4)
 
     # 2. Hai băng ghế ngang bên trong + sàn đáy + cần lái đuôi thuyền
-    add_box(bm, 0.0, -0.255 * Y, 0.215 * Z, 0.64 * X, 0.145, 0.042)
-    add_box(bm, 0.0,  0.255 * Y, 0.215 * Z, 0.66 * X, 0.145, 0.042)
-    add_box(bm, 0.0,  0.000,     0.075 * Z, 0.42 * X, 0.68 * Y, 0.025)
+    add_box(bm, 0.0, -0.255 * Y, 0.208 * Z, 0.62 * X, 0.145, 0.042)
+    add_box(bm, 0.0,  0.255 * Y, 0.208 * Z, 0.64 * X, 0.145, 0.042)
+    add_box(bm, 0.0,  0.000,     0.072 * Z, 0.42 * X, 0.68 * Y, 0.025)
     # cần lái (tiller) nhô lên ở khoang sau (giống 08-right.png)
-    add_box(bm, 0.0,  0.25 * Y,  0.30 * Z,  0.07, 0.09, 0.17, rot_x=0.22)
+    add_box(bm, 0.0,  0.24 * Y,  0.268 * Z, 0.065, 0.085, 0.145, rot_x=0.20)
 
     # 3. Cột buồm trung tâm & cần ngang (boom)
-    z_mast0, z_mast1 = 0.08 * Z, 1.00 * Z
+    z_mast0, z_mast1 = 0.08 * Z, 0.998 * Z
     add_cyl(bm, 0.0, 0.0, z_mast0, z_mast1, 0.032, 0.024, segs=10)
-    # cần ngang dọc theo hướng buồm (xoay nhẹ 19° quanh Z để ăn cả front lẫn right!)
-    sail_yaw = math.radians(19.0)
+    # cần ngang xoay 19.5° khớp cả bề rộng buồm front.png (0.33X) và right.png (0.77Y)
+    sail_yaw = math.radians(19.5)
     u_dir = Vector((math.sin(sail_yaw), math.cos(sail_yaw), 0.0))
     n_dir = Vector((math.cos(sail_yaw), -math.sin(sail_yaw), 0.0))
-    z_boom = 0.345 * Z
-    boom_half = 0.72  # tổng chiều dài boom = 1.44 m (chiếu lên Y ~ 1.36 m, lên X ~ 0.47 m!)
-    add_cylinder_between(bm, -u_dir * boom_half + Vector((0, 0, z_boom)), u_dir * boom_half + Vector((0, 0, z_boom)), 0.024, segs=8)
+    z_boom = 0.334 * Z
+    boom_half = 0.90
+    add_cylinder_between(bm, -u_dir * boom_half + Vector((0, 0, z_boom)), u_dir * boom_half + Vector((0, 0, z_boom)), 0.022, segs=8)
 
     # 4. Cánh buồm đôi (trước & sau cột) căng gió + 4 đường may nổi ngang khớp 5 sọc
-    z_sail_bot, z_sail_top = z_boom + 0.02, 0.915 * Z
+    z_sail_bot, z_sail_top = z_boom + 0.012, 0.916 * Z
     nx, nz = 7, 10
     grid = []
     for iz in range(nz + 1):
         tz = iz / nz
         z = z_sail_bot + tz * (z_sail_top - z_sail_bot)
-        half_span = (1.0 - tz) * (boom_half - 0.04) + 0.015
+        half_span = (1.0 - tz) * (boom_half - 0.035) + 0.015
         row = []
         for ix in range(nx + 1):
             tx = (ix / nx) * 2.0 - 1.0  # -1..+1
-            billow = 0.055 * (1.0 - tx * tx) * math.sin(math.pi * tz)
+            billow = 0.032 * (1.0 - tx * tx) * math.sin(math.pi * tz)
             p = u_dir * (tx * half_span) + n_dir * billow + Vector((0, 0, z))
             row.append(bm.verts.new(p))
         grid.append(row)
-    # tạo mặt lưới 2 mặt (tạo độ dày mỏng 1.4 cm cho buồm để không bị single-sided culling!)
-    thick = n_dir * 0.014
+    thick = n_dir * 0.006
     grid_b = [[bm.verts.new(v.co - thick) for v in row] for row in grid]
     for iz in range(nz):
         for ix in range(nx):
@@ -624,26 +635,26 @@ def build_08_thuyen_buom():
     for tz in (0.20, 0.40, 0.60, 0.80):
         z = z_sail_bot + tz * (z_sail_top - z_sail_bot)
         hs = (1.0 - tz) * (boom_half - 0.04) + 0.015
-        add_cylinder_between(bm, -u_dir * hs + Vector((0, 0, z)), u_dir * hs + Vector((0, 0, z)), 0.009, segs=4)
+        add_cylinder_between(bm, -u_dir * hs + Vector((0, 0, z)), u_dir * hs + Vector((0, 0, z)), 0.008, segs=4)
     for tx in (-0.88, -0.08, 0.08, 0.88):
         p = u_dir * (tx * (boom_half - 0.04)) + Vector((0, 0, z_boom))
-        add_cyl(bm, p.x, p.y, z_boom - 0.032, z_boom + 0.038, 0.030, 0.030, segs=6)
+        add_cyl(bm, p.x, p.y, z_boom - 0.028, z_boom + 0.032, 0.028, 0.028, segs=6)
 
     # 5. Dây chằng cột buồm (2 dây hông tới mạn trái/phải + 2 dây từ cần xuống sàn)
-    z_shroud_top = 0.915 * Z
+    z_shroud_top = 0.905 * Z
     for sx in (-1, 1):
-        add_cylinder_between(bm, (0, 0, z_shroud_top), (sx * 0.48 * X, 0.0, 0.256 * Z), 0.011, segs=4)
+        add_cylinder_between(bm, (0, 0, z_shroud_top), (sx * 0.485 * X, 0.0, 0.244 * Z), 0.013, segs=4)
     add_cylinder_between(bm, -u_dir * (boom_half - 0.06) + Vector((0, 0, z_boom)), (-0.15 * X, -0.35 * Y, 0.24 * Z), 0.010, segs=4)
     add_cylinder_between(bm,  u_dir * (boom_half - 0.06) + Vector((0, 0, z_boom)), ( 0.15 * X,  0.35 * Y, 0.24 * Z), 0.010, segs=4)
 
-    # 6. Cờ đuôi nheo vàng trên đỉnh cột (góc 35° để hiện rõ ở cả front & right!)
-    f_dir = Vector((0.75, -0.66, 0.0)).normalized()
-    f0 = bm.verts.new((0.0, 0.0, 0.992 * Z))
-    f1 = bm.verts.new((0.0, 0.0, 0.942 * Z))
-    f2 = bm.verts.new(f_dir * 0.21 + Vector((0, 0, 0.967 * Z)))
-    f0b = bm.verts.new((0.0, 0.010, 0.992 * Z))
-    f1b = bm.verts.new((0.0, 0.010, 0.942 * Z))
-    f2b = bm.verts.new(f_dir * 0.21 + Vector((0, 0.010, 0.967 * Z)))
+    # 6. Cờ đuôi nheo vàng trên đỉnh cột (hướng +X, +Y để khớp cả front (+X) và left (+Y)!)
+    f_dir = Vector((0.76, 0.65, 0.0)).normalized()
+    f0 = bm.verts.new((0.0, 0.0, 0.994 * Z))
+    f1 = bm.verts.new((0.0, 0.0, 0.950 * Z))
+    f2 = bm.verts.new(f_dir * 0.24 + Vector((0, 0, 0.972 * Z)))
+    f0b = bm.verts.new((0.0, 0.010, 0.994 * Z))
+    f1b = bm.verts.new((0.0, 0.010, 0.950 * Z))
+    f2b = bm.verts.new(f_dir * 0.24 + Vector((0, 0.010, 0.972 * Z)))
     bm.faces.new((f0, f1, f2))
     bm.faces.new((f2b, f1b, f0b))
     bm.faces.new((f0, f2, f2b, f0b))
@@ -702,7 +713,21 @@ def main():
         c3d.bake_to_uv(obj, os.path.join(ev_dir, f"{name}_albedo.png"), size=texsize, margin=8, samples=16)
         res = c3d.match([obj], con, ev_dir, res=512)
         glb_path = os.path.join(OUT_GLB_DIR, f"{name}.glb")
-        c3d.export(obj, glb=glb_path, draco=True)
+        bpy.ops.object.select_all(action="DESELECT")
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.export_scene.gltf(
+            filepath=os.path.abspath(glb_path),
+            export_format="GLB",
+            use_selection=True,
+            export_image_format="JPEG",
+            export_image_quality=88,
+            export_draco_mesh_compression_enable=True,
+            export_draco_mesh_compression_level=6,
+            export_draco_position_quantization=14,
+            export_draco_normal_quantization=10,
+            export_draco_texcoord_quantization=12,
+        )
         kb = round(os.path.getsize(glb_path) / 1024, 1)
         summary[name] = {
             "diem": res["diem"],
