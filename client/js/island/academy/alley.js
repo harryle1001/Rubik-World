@@ -19,6 +19,7 @@ import { createLife } from './alley-life.js';
 import { GATE_RIDDLES } from './alley-shops.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { freeTex, freeAll } from '../free.js';
+import { buildDetail as buildAlleyDetail } from '../detail/alley.js';
 
 const S = 3.4;                                                   // 1 ô module Kenney = 3,4 m (cửa ≈ 2 m)
 const V_CASTLE = 117, V_WALL = 135.2;                            // mặt ngoài dãy đông lâu đài · mặt trong tường thành
@@ -115,6 +116,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     const put = (name, m, c) => { if (!inst.has(name)) inst.set(name, []); inst.get(name).push({ m, c }); };
     const T = new THREE.Matrix4(), R = new THREE.Matrix4(), Sc = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
     const houses = layout(), glows = [];   // glows: tấm ánh đèn sau lỗ cửa sổ
+    ctx.alleyLayout = houses;                // lớp chi tiết đợt 2 (detail/alley.js) đặt mái hiên, biển, khói theo từng nhà
     // đồ lẻ CC0 (gộp chung texture, xem alley-merge.js): prop(tên, cao chuẩn hoá m, ma trận, màu)
     const prop = (name, fit, m, c) => { if (!inst.has(name)) { inst.set(name, []); inst.get(name).fit = fit; } inst.get(name).push({ m, c }); };
     const aabb = (pts, pad = 0, top = 2) => boxes.push({ x0: Math.min(...pts.map(p => p.x)) + pad, x1: Math.max(...pts.map(p => p.x)) - pad, z0: Math.min(...pts.map(p => p.z)) + pad, z1: Math.max(...pts.map(p => p.z)) - pad, top });
@@ -424,6 +426,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       loadHero(SHOP_TALK.night.kind, 1.66, SHOP_TALK.night.look).then(hero => { if (!hero || !built || built.g !== g) return; hero.npc = true; hero.model.position.copy(p); hero.model.rotation.y = k.face; g.add(hero.model); hero.anim.play(hero.set.idle, 0); k.hero = hero; });
       ctx.colliders.push({ x: p.x, z: p.z, r: 0.35, alley: true }); }
     const life = createLife(ctx, { W, gy, vc, hw, U0, U1, PLAZA, keepers }); g.add(life.g);
+    buildAlleyDetail(ctx, g);
     built = { g, boxes, houses, lamps, stalls, meshes, keepers, fx, night, life, clock, shopDoors };
   }
 

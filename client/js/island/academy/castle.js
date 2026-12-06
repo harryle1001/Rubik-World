@@ -9,6 +9,7 @@ import { makeKit, deckAt, instMesh, COL, MERLON, ARCH_GEO, archGeo } from './kit
 import { mat, matV } from '../sample/palette.js';
 import { CFG } from '../config.js';
 import { toon } from '../style.js';
+import { buildDetail as buildCastleDetail } from '../detail/acad-castle.js';
 
 const Y = PLAT.y, PHI = 1.618;
 export const L = CASTLE_L;   // mặt bằng (m): plan.js
@@ -280,6 +281,7 @@ export function* buildCastleSteps(ctx) {
     wax.instanceMatrix.needsUpdate = flame.instanceMatrix.needsUpdate = true;
   };
   placeFlags(0); placeCandles(0);
+  buildCastleDetail(ctx, g);
   // hộp va chạm → toạ độ thế giới
   const boxes = local.map(b => { const [x0, z0] = toWorld(b.u0, b.v0), [x1, z1] = toWorld(b.u1, b.v1); return { x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), top: b.top }; });
   const A = L.astro, Bg = L.bridge;
