@@ -1,15 +1,15 @@
 {
  "res": [
   {
-   "id": "reg:future",
-   "n": "Thành phố Tương lai",
+   "id": "reg:snow",
+   "n": "Núi Tuyết & Đài khí tượng",
    "ground": {
-    "calls": 119,
-    "tris": 309247
+    "calls": 82,
+    "tris": 206362
    },
    "top": {
-    "calls": 80,
-    "tris": 163061
+    "calls": 66,
+    "tris": 127033
    }
   }
  ],
