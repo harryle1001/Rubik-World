@@ -120,11 +120,11 @@ export const LAGOON = { x: 0, z: A[3], r: LAGOON_R };
 export const lagoonDist = (x, z) => z < LAGOON.z ? 1e9 : Math.hypot(x - LAGOON.x, z - LAGOON.z) - LAGOON.r;
 // đất bằng ở cao độ TOWN_Y ngoài các khu (đường, lô đất) — terrain.js làm phẳng, school-town.js cho đứng đúng cao độ
 export const onFlat = (x, z, m = 0) => roadDist(x, z) < ROAD_W / 2 + m || !!lotAt(x, z, m) || !!meadowAt(x, z, m) || pathDist(x, z) < PATH_W / 2 + m || campusDist(x, z) <= m;
-// khoảng cách tới vùng làm phẳng (0 = ở trong): đĩa thị trấn quanh trường + dải đường hướng tâm + vùng bắc mới (z ≤ A[1], r ≤ 84)
+// khoảng cách tới vùng làm phẳng (0 = ở trong): đĩa thị trấn quanh trường + dải đường hướng tâm + vùng bắc mới (z ≤ A[1], r ≤ CAMPUS_N.rMax + 3)
 export const TOWN_DISC = LOT_R0 + LOT_L + 8;
 export function flatDist(x, z) {
   let d = Math.max(0, Math.hypot(x, z) - TOWN_DISC);
-  d = Math.min(d, Math.hypot(Math.max(0, Math.hypot(x, z) - 84), Math.max(0, z - CAMPUS_N.zEdge)));
+  d = Math.min(d, Math.hypot(Math.max(0, Math.hypot(x, z) - (CAMPUS_N.rMax + 3)), Math.max(0, z - CAMPUS_N.zEdge)));
   for (const R of RADIALS) { const t = clamp(x * R.c + z * R.s, R.r0, R.r1); d = Math.min(d, Math.max(0, Math.hypot(x - R.c * t, z - R.s * t) - ROAD_W / 2 - 1)); }
   for (const M of MEADOWS) d = Math.min(d, Math.max(0, Math.hypot(x - M.x, z - M.z) - M.r - 1));
   d = Math.min(d, Math.max(0, pathDist(x, z) - PATH_W / 2 - 1));
