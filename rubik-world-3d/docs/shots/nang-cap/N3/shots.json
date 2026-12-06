@@ -4,66 +4,64 @@
    "id": "E",
    "n": "Làng nổi trên biển",
    "ground": {
-    "calls": 133,
-    "tris": 335962
+    "calls": 109,
+    "tris": 306034
    },
    "top": {
-    "calls": 141,
-    "tris": 278021
+    "calls": 103,
+    "tris": 252080
    }
   },
   {
    "id": "reg:coral",
    "n": "Quần đảo San Hô",
    "ground": {
-    "calls": 127,
-    "tris": 327144
+    "calls": 74,
+    "tris": 205421
    },
    "top": {
-    "calls": 87,
-    "tris": 153542
+    "calls": 52,
+    "tris": 132623
    }
   },
   {
    "id": "mp:Hải đăng Mũi Sóng",
    "n": "Hải đăng Mũi Sóng",
    "ground": {
-    "calls": 207,
-    "tris": 384705
+    "calls": 152,
+    "tris": 262211
    },
    "top": {
-    "calls": 113,
-    "tris": 160371
+    "calls": 62,
+    "tris": 137438
    }
   },
   {
    "id": "mp:Làng chài Vịnh Én",
    "n": "Làng chài Vịnh Én",
    "ground": {
-    "calls": 221,
-    "tris": 475425
+    "calls": 137,
+    "tris": 285615
    },
    "top": {
-    "calls": 182,
-    "tris": 415074
+    "calls": 114,
+    "tris": 345540
    }
   },
   {
    "id": "islet",
    "n": "Đảo Đồi Thông",
    "ground": {
-    "calls": 161,
-    "tris": 351790
+    "calls": 113,
+    "tris": 224874
    },
    "top": {
-    "calls": 74,
-    "tris": 119394
+    "calls": 35,
+    "tris": 104154
    }
   }
  ],
  "errors": [
-  "Failed to load resource: the server responded with a status of 404 (Not Found)",
-  "Failed to load resource: the server responded with a status of 404 (Not Found)",
   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
