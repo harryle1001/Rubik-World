@@ -48,7 +48,7 @@ const CSS = `
 #lhP .tb span{background:#fff8;border-radius:5px;padding:2px 5px;white-space:nowrap}
 #lhChip{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top)) + 97px);z-index:26;padding:5px 13px;border-radius:21px;background:#1b1626d9;color:#f7ecd0;font:700 14px system-ui;white-space:nowrap;pointer-events:none;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #lhChip b{color:#ffd98a}
-@media (max-width:609px){#lhChip{top:calc(max(12px,env(safe-area-inset-top)) + 204px)}}
+@media (max-width:609px){#lhChip{left:max(12px,env(safe-area-inset-left));transform:none;top:calc(max(12px,env(safe-area-inset-top)) + 266px);max-width:calc(100vw - 84px)}}
 `;
 
 export function createKeeper(ctx, api) {
