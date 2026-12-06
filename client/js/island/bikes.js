@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { CFG } from './config.js';
 import { addOutline } from './style.js';
 import { paint, at, box, tube, mesh, tris } from './geo.js';
+import { skinBike } from './bike-skins.js';   // vỏ Blender .glb (assets/models/bikes/NN.glb) nếu có
 
 export const BIKES = [
   { name: 'Xe đạp đi học', from: 'Việt Nam', color: '#3d8fd9', step: 1, basket: 1, rack: 1, fact: 'Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.' },
@@ -400,5 +401,5 @@ export function makeBike(idx) {
     lean: S.drop ? 0.5 : S.fixie ? 0.42 : S.bmx || S.mtb ? 0.3 : S.recumb || S.velo ? -0.15 : S.upright || S.cruiser || S.uni ? 0.06 : 0.18,
     gear: S.uni || S.penny ? 1 : S.bmx ? 2.2 : S.drop || S.fixie ? 3.2 : 2.6, fixed: !!(S.uni || S.penny || S.fixie), drive: S.uni || S.penny ? 0 : S.rickshaw ? 1 : wheels.length - 1, steer };
   if (!trike && !S.uni && wheels[0]) wheels[0].m.rotation.order = 'YXZ', ride.fork = wheels[0].m;   // bánh trước xoay theo tay lái
-  return { stand, tilt: stand && id !== 3 && id !== 4 ? -0.11 : 0, type: 'bike', style: idx % BIKES.length, info: S, group: g, wheels, crank: cr, mode, ride, lean: !trike && !S.uni, tris: tris(g), r: 2.6, label: `🚲 Lên xe: ${S.name} (${S.from})` };
+  return skinBike({ stand, tilt: stand && id !== 3 && id !== 4 ? -0.11 : 0, type: 'bike', style: idx % BIKES.length, info: S, group: g, wheels, crank: cr, mode, ride, lean: !trike && !S.uni, tris: tris(g), r: 2.6, label: `🚲 Lên xe: ${S.name} (${S.from})` }, id);
 }
