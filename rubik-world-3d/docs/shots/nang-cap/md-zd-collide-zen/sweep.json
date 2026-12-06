@@ -1,0 +1,79 @@
+{
+ "sum": {
+  "mobile": false,
+  "spots": 1,
+  "skipped": 0,
+  "dashes": 18,
+  "pen": 0,
+  "deep": 0,
+  "lowStep": 2,
+  "doors": 0,
+  "doorStuck": 0,
+  "modes": [
+   "run",
+   "bike",
+   "broom"
+  ],
+  "minutes": 2.7,
+  "errors": [
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+ },
+ "spots": [
+  {
+   "name": "(-168, -168)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -168.9,
+    -168.1,
+    3
+   ],
+   "cands": 85,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  }
+ ],
+ "pens": [],
+ "deeps": [],
+ "doors": [],
+ "okShots": 0,
+ "lows": [
+  {
+   "spot": "(-168, -168)",
+   "mode": "run",
+   "d": 0.07132834140579501,
+   "x": -171.0429864408897,
+   "y": 3.4659771533939243,
+   "z": -164.1825383403309,
+   "name": "I-detail-inst",
+   "par": "I-detail",
+   "inst": 73,
+   "at": [
+    -171.13007147667685,
+    -164.05323198390045,
+    3.017058444300982
+   ]
+  },
+  {
+   "spot": "(-168, -168)",
+   "mode": "broom",
+   "d": 0.21262142296506145,
+   "x": -171.0517686394597,
+   "y": 3.4908541157047295,
+   "z": -164.2513129633497,
+   "name": "I-detail-inst",
+   "par": "I-detail",
+   "inst": 73,
+   "at": [
+    -171.12914586083795,
+    -164.1548488582338,
+    3.0408541157047297
+   ]
+  }
+ ]
+}
