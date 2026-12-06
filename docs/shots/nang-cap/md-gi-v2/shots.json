@@ -4,24 +4,24 @@
    "id": "G",
    "n": "Học viện Hoa Phượng",
    "ground": {
-    "calls": 241,
-    "tris": 747674
+    "calls": 294,
+    "tris": 937315
    },
    "top": {
-    "calls": 123,
-    "tris": 258388
+    "calls": 163,
+    "tris": 406926
    }
   },
   {
    "id": "I",
    "n": "Rừng & Đền Tri Thức",
    "ground": {
-    "calls": 239,
-    "tris": 404862
+    "calls": 360,
+    "tris": 725964
    },
    "top": {
-    "calls": 147,
-    "tris": 385364
+    "calls": 258,
+    "tris": 599982
    }
   }
  ],
