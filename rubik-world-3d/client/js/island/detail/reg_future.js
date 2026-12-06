@@ -1,8 +1,8 @@
 // detail/reg_future.js — LỚP CHI TIẾT đợt 2: Thành phố Tương lai (concept reg_future/chi-tiet.json). Toạ độ cục bộ vùng (u, v), y tuyệt đối (FUT_Y).
 // Thêm: 12 tấm pin mặt trời trên mái tháp · 8 vườn bậc trên thân tháp · 8 cụm băng ghế + cây chậu quanh quảng trường (vòng r 17,8 m)
 //       · vạch đường phát sáng (vòng r 28,8 m + 4 trục đứt nét) · 16 chậu hoa đá · 40 khóm cỏ chân tường · 6 bạn nhỏ.
-// Lần vẽ thêm: 3 (khối tĩnh, vạch sáng, cỏ). Không đăng ký va chạm → không chặn lối đi. Bỏ: xe bay nhỏ (vật động).
-import { THREE, Batch, COL, S, rng, detailGroup, addStatic, addGlow, addInstanced, tuftGeo, bench, pot, kid, solarPanel } from './common.js';
+// Lần vẽ thêm: 3 (vòng 1) + 3 (vòng 2: cây lá xanh, cây cam, bụi dọc đường). Không đăng ký va chạm → không chặn lối đi. Bỏ: xe bay nhỏ (vật động).
+import { THREE, Batch, COL, S, rng, detailGroup, addStatic, addGlow, addInstanced, tuftGeo, bench, pot, kid, solarPanel, roundTreeGeo, bushGeo, orangeTreeGeo, flowerBed } from './common.js';
 import { FUT_Y } from '../regions/plan.js';
 
 const TOWERS = [[-55, -55, 13, 13, 55], [-21, -76, 13, 8, 34], [21, -55, 8, 13, 34], [55, -80, 13, 13, 55], [89, -34, 13, 8, 34], [-100, -40, 13, 13, 21], [110, 8, 8, 13, 21], [-89, 0, 8, 8, 34]];
@@ -37,7 +37,35 @@ export function buildDetail(ctx, root) {
   // --- 6 bạn nhỏ quanh quảng trường ---
   const shirts = [COL.red, COL.blue, COL.yellow];
   for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832 + 0.5, r = 22 + (i % 2) * 2.6; kid(b, Math.cos(a) * r, Y, Math.sin(a) * r, a + 2, shirts[i % 3]); }
+  // ===== VÒNG 2: quảng trường đầy hơn (nhìn từ top + ground) =====
+  const RUB = [COL.red, COL.blue, COL.yellow, COL.orange, '#3f9f52', COL.snow];
+  // panel màu Rubik trên mặt tháp quay về quảng trường: lưới 3 × 3 ô 3,4 m, chân tháp (3 tầng) + dải ô sáng
+  TOWERS.forEach(([u, v, w, d, h], ti) => { const [fx, fz, nx, nz] = faceToPlaza(u, v, w, d), span = nx ? d : w, n = Math.max(2, Math.floor((span - 1) / 3.8));
+    for (let r = 0; r < 3; r++) for (let c = 0; c < n; c++) { const off = (c - (n - 1) / 2) * 3.8, x = fx + nx * 0.22 + (nx ? 0 : off), z = fz + nz * 0.22 + (nx ? off : 0), y = Y + 1.7 + r * 3.8, col = RUB[(ti + r * 2 + c * 3) % 6];
+      b.box(x - (nx ? 0.2 : 1.65), x + (nx ? 0.2 : 1.65), y - 1.65, y + 1.65, z - (nx ? 1.65 : 0.2), z + (nx ? 1.65 : 0.2), col);
+      if ((r + c) % 2) glow.box(x - (nx ? 0.24 : 0.9), x + (nx ? 0.24 : 0.9), y - 0.9, y + 0.9, z - (nx ? 0.9 : 0.24), z + (nx ? 0.9 : 0.24), '#7fd0ff'); } });
+  // gạch lát hoa văn: 14 mảng 11 × 8 m quanh quảng trường, nền sẫm + đường mạch xanh/vàng/hồng + ô màu
+  const patches = [[-24, -10], [-26, 14], [22, -22], [-6, -30], [30, 8], [8, 26], [-40, -30], [42, -8], [-8, 8], [14, -6], [-30, 34], [44, 30], [60, -30], [-58, 20], [10, 2], [-12, 10], [4, -14], [-16, -8]];
+  patches.forEach(([pu, pv], i) => { const w = 11, d = 8; b.box(pu - w / 2, pu + w / 2, Y + 0.012, Y + 0.05, pv - d / 2, pv + d / 2, i % 2 ? '#bdb5a5' : '#c4bcaa');
+    for (let k = 0; k < 6; k++) { const horiz = (k + i) % 2, len = 3 + ((k * 5 + i) % 4) * 1.2, x = pu - w / 2 + 1 + (k * 7 + i * 3) % 8, z = pv - d / 2 + 1 + (k * 3 + i) % 6;
+      glow.box(x, x + (horiz ? len : 0.16), Y + 0.06, Y + 0.075, z, z + (horiz ? 0.16 : len), [COL.blue, COL.yellow, COL.pink][k % 3]); }
+    b.box(pu - 1.4, pu + 1.4, Y + 0.05, Y + 0.12, pv - 1.4, pv + 1.4, RUB[i % 6]); });
+  // bồn cây / vườn tầng lớn: 7 bồn 8 × 1,2 × 5 m, hai bậc, thảm cỏ + cụm cây tròn + hoa
+  [[-30, -2], [-34, 22], [26, -30], [-8, -38], [36, 18], [14, 34], [-46, -20]].forEach(([bu, bv], i) => { b.box(bu - 4, bu + 4, Y, Y + 0.9, bv - 2.5, bv + 2.5, COL.stone); b.box(bu - 3.6, bu + 3.6, Y + 0.9, Y + 1.25, bv - 2.1, bv + 2.1, COL.greenD); b.box(bu - 2.4, bu + 2.4, Y + 1.25, Y + 1.7, bv - 1.4, bv + 1.4, COL.grass);
+    for (let k = 0; k < 5; k++) { const x = bu - 3 + k * 1.5, z = bv + ((k * 3 + i) % 3 - 1) * 1.0; b.cyl(x, Y + 1.7, z, 0.12, 1.1, COL.woodD, 5); b.add(new THREE.IcosahedronGeometry(0.9 + (k % 2) * 0.3, 0), k % 2 ? COL.green : (i % 2 ? '#e08a2e' : COL.grass), x, Y + 3.2, z, k); }
+    for (let k = 0; k < 6; k++) b.add(new THREE.SphereGeometry(0.16, 5, 4), [COL.redF, COL.yellow, COL.pink][k % 3], bu - 3 + k * 1.2, Y + 1.8, bv + 1.6 - (k % 2) * 0.4); });
+  // cây pin mặt trời (3 tấm trên cột) ×6
+  [[-14, -16], [-16, 4], [16, 14], [20, -14], [-4, 18], [8, -20]].forEach(([cu, cv], i) => { b.cyl(cu, Y, cv, 0.12, 4.6, COL.ironL, 6); for (let k = 0; k < 3; k++) solarPanel(b, cu + Math.cos(k * 2.1 + i) * 1.3, Y + 3.2 + k * 0.4, cv + Math.sin(k * 2.1 + i) * 1.3, 2.2, 1.4, k * 2.1 + i); });
+  // đèn đường dọc vòng r 31 (24 cột, đèn sáng)
+  for (let k = 0; k < 24; k++) { const a = k / 24 * 6.2832, x = Math.cos(a) * 31, z = Math.sin(a) * 31; b.cyl(x, Y, z, 0.1, 3.4, COL.iron, 6, 0.07); glow.add(new THREE.SphereGeometry(0.24, 6, 5), COL.yellow, x, Y + 3.5, z); b.cone(x, Y + 3.25, z, 0.34, 0.2, COL.iron, 6); }
+  // ghế thêm dọc vòng r 31 (8)
+  for (let k = 0; k < 8; k++) { const a = (k + 0.25) / 8 * 6.2832, x = Math.cos(a) * 29.6, z = Math.sin(a) * 29.6; bench(b, x, Y, z, Math.atan2(-Math.cos(a), -Math.sin(a)), COL.cream, COL.ironL); }
   addStatic(g, b); addGlow(g, glow);
+  // làn cây dọc đường: 4 trục × 2 hàng × 11 cây (cách 6,8 m, lệch trục 4,2 m) + bụi + bồn hoa
+  const tG = [], tO = [], bu = [];
+  for (let q = 0; q < 4; q++) { const ux = Math.cos(q * 1.5708), uz = Math.sin(q * 1.5708);
+    for (const sd of [-1, 1]) for (let i = 0; i < 11; i++) { const s = 34 + i * 6.8, x = ux * s - uz * sd * 4.2, z = uz * s + ux * sd * 4.2; (i % 4 === 3 ? tO : tG).push([x, Y, z, 0.9 + ((i + q) % 3) * 0.15, i]); bu.push([x + 1.2 * ux, Y, z + 1.2 * uz, 0.7, i * 2]); } }
+  addInstanced(g, roundTreeGeo(), tG, 2.4); addInstanced(g, orangeTreeGeo(), tO, 2.4); addInstanced(g, bushGeo(), bu, 1.2, { shadow: false });
   // --- 40 khóm cỏ chân tháp / kiốt / công viên ---
   const t = [];
   TOWERS.forEach(([u, v, w, d], i) => { for (let k = 0; k < 3; k++) { const a = rnd() * 6.2832, e = rnd() * 2 - 1; t.push([u + (k % 2 ? e * w / 2 : Math.sign(Math.cos(a)) * (w / 2 + 0.25)), Y, v + (k % 2 ? Math.sign(Math.sin(a)) * (d / 2 + 0.25) : e * d / 2), 0.9 + rnd() * 0.5, rnd() * 6.28]); } });
