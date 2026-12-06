@@ -245,11 +245,14 @@ export function buildOuterFields(gp, Y) {
 
 /** Điểm nhấn Làng Cổ: hàng rào sân đình, miếu thờ đỏ giữa sân, quán trà, bến nước ao sen, đèn lồng & đá mốc */
 export function buildVillageAccents(b, bNoSh, gp, glow, Y, rnd) {
-  // Hàng rào gỗ thấp quanh sân gạch đình (chừa lối vào rộng 4,6 m chính giữa)
-  fence(b, 25.8, -17.2, 31.6, -17.2, Y, { h: 0.75, col: COL.wood, post: COL.woodD });
-  fence(b, 36.4, -17.2, 42.2, -17.2, Y, { h: 0.75, col: COL.wood, post: COL.woodD });
-  fence(b, 25.8, -28.0, 25.8, -17.2, Y, { h: 0.75, col: COL.wood, post: COL.woodD });
-  fence(b, 42.2, -28.0, 42.2, -17.2, Y, { h: 0.75, col: COL.wood, post: COL.woodD });
+  // Bờ tường gạch thấp quanh sân đình (cao 0,30 m, rộng 0,36 m — vừa đẹp kiểu sân đình vừa không kẹt rào mảnh)
+  for (const [x0, z0, x1, z1] of [
+    [25.8, -17.2, 31.6, -17.2], [36.4, -17.2, 42.2, -17.2],
+    [25.8, -28.0, 25.8, -17.2], [42.2, -28.0, 42.2, -17.2],
+  ]) {
+    const L = Math.hypot(x1 - x0, z1 - z0), ang = Math.atan2(x1 - x0, z1 - z0);
+    bNoSh.add(new THREE.BoxGeometry(0.36, 0.3, L), COL.roof, (x0 + x1) / 2, Y + 0.15, (z0 + z1) / 2, ang);
+  }
 
   // Miếu thờ nhỏ màu đỏ giữa sân đất ấm (nhìn rõ từ top-sau-a)
   {

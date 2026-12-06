@@ -64,7 +64,7 @@ export function buildDetail(ctx, root) {
       fence(b, p[0], p[1], q[0], q[1], Y, { h: 0.95, col: COL.bamboo, post: COL.bamboo });
     }
   }
-  [-7.3, -4.2, -1.7, 1.7, 4.2, 7.3].forEach((dx, i) => pot(bNoSh, 34 + dx, Y + 0.01, -27.6, i % 2 ? COL.yellow : COL.redF));
+  [-7.3, -4.2, -1.7, 1.7, 4.2, 7.3].forEach((dx, i) => pot(bNoSh, 34 + dx, Y + 0.01, -28.45, i % 2 ? COL.yellow : COL.redF, 0.8));
   for (const [dx, dz] of [[-1.9, 0], [1.9, 0], [0, -1.9], [0, 1.9]]) pot(bNoSh, 13 + dx, Y, 8 + dz, COL.pink, 0.9);
   for (const [u, v, r] of HUTS.slice(0, 3)) {
     for (const lx of [-1.4, 1.4]) {
