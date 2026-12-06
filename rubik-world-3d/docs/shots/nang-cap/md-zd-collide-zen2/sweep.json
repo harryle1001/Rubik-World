@@ -1,0 +1,47 @@
+{
+ "sum": {
+  "mobile": false,
+  "spots": 1,
+  "skipped": 0,
+  "dashes": 18,
+  "pen": 0,
+  "deep": 0,
+  "lowStep": 0,
+  "doors": 0,
+  "doorStuck": 0,
+  "modes": [
+   "run",
+   "bike",
+   "broom"
+  ],
+  "minutes": 1.5,
+  "errors": [
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+ },
+ "spots": [
+  {
+   "name": "(-168, -168)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -168,
+    -168,
+    3
+   ],
+   "cands": 107,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  }
+ ],
+ "pens": [],
+ "deeps": [],
+ "doors": [],
+ "okShots": 0
+}
