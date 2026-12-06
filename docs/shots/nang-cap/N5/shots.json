@@ -1,15 +1,39 @@
 {
  "res": [
   {
+   "id": "reg:snow",
+   "n": "Núi Tuyết & Đài khí tượng",
+   "ground": {
+    "calls": 100,
+    "tris": 192945
+   },
+   "top": {
+    "calls": 71,
+    "tris": 114217
+   }
+  },
+  {
+   "id": "reg:future",
+   "n": "Thành phố Tương lai",
+   "ground": {
+    "calls": 98,
+    "tris": 266847
+   },
+   "top": {
+    "calls": 80,
+    "tris": 115346
+   }
+  },
+  {
    "id": "trainA",
    "n": "Ga tàu (đảo chính)",
    "ground": {
-    "calls": 347,
-    "tris": 740537
+    "calls": 356,
+    "tris": 746560
    },
    "top": {
-    "calls": 148,
-    "tris": 362221
+    "calls": 164,
+    "tris": 355777
    }
   }
  ],
