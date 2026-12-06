@@ -3,6 +3,7 @@
 // Ngân sách: ≤ 6 lần vẽ (1 khối tĩnh matV + 1 khối phát sáng + 4 InstancedMesh có itemR).
 import * as THREE from 'three';
 import { PAL, matV, shade } from '../standard.js';
+import { toon } from '../style.js';
 import { Batch } from '../academy/geo.js';
 import { at, S_B, S_B0, S_B1, YB, PLAT_H, PLAT_W, PHI } from '../train/route.js';
 import { buildTrainBPlus } from './trainB-plus.js';
@@ -210,7 +211,7 @@ export function buildDetail(ctx, root) {
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
 
-  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+  const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#ffd27a', emissiveIntensity: 0.48 }));
   mGlow.name = 'trainB-detail-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;
