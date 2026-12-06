@@ -303,6 +303,10 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
       for (let i = 0; i < n; i++) { const a0 = i * run / n, y = (i + 1) * B1.y / n; b.box(-SL.w, SL.w, y - 0.4, y, -(a0 + run / n), -a0, i % 2 ? '#c9bca6' : '#b8ab96'); }
       b.box(s > 0 ? -SL.w : -land, s > 0 ? land : SL.w, B1.y - 0.5, B1.y, -SL.L, -run, '#b8ab96');   // chiếu nghỉ bắc sang ban công
       for (const w of [-1, 1]) b.add(new THREE.BoxGeometry(0.14, 0.14, Math.hypot(run, B1.y)), '#9fe6ff', w * (SL.w - 0.07), B1.y / 2 + 1.0, -run / 2, 0, Math.atan2(B1.y, run), 0);   // tay vịn pha lê
+      { const xo = -s * (SL.w - 0.07), x0 = s > 0 ? -SL.w : -land, x1 = s > 0 ? land : SL.w, zl = -SL.L + 0.07, yr = B1.y + 1.0;   // lan can chiếu nghỉ: mép ngoài + mép bắc (chừa lối sang ban công ở phía land)
+        b.add(new THREE.BoxGeometry(0.14, 0.14, SL.L - run), '#9fe6ff', xo, yr, -(run + SL.L) / 2);
+        b.add(new THREE.BoxGeometry(x1 - x0, 0.14, 0.14), '#9fe6ff', (x0 + x1) / 2, yr, zl);
+        for (const [px, pz] of [[xo, -run], [xo, zl], [s > 0 ? x1 - 0.07 : x0 + 0.07, zl]]) b.box(px - 0.06, px + 0.06, B1.y, yr + 0.07, pz - 0.06, pz + 0.06, '#9fe6ff'); }
       b.box(-SL.w - 0.3, SL.w + 0.3, -0.05, 0.12, 0, 0.4, '#9fe6ff');   // ray chân trượt
       const m = new THREE.Mesh(b.build(), M.stone); m.castShadow = true; m.userData.noCollide = true; g.add(m);
       flights.push({ kind: 'slide', sgn: s, k: s > 0 ? 1 : 0, mesh: m, a: SL.stops[0], th: 0 });
@@ -354,7 +358,7 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
   function update(dt) {
     const p = player.pos, now = performance.now(), T0 = Date.now() / 1000;
     let [a, b] = toHall(p.x, p.z);
-    inside = !!G && inHall(a, b, p.y);
+    inside = !!G && inHall(a, b, p.y); ctx.noGlide = inside;   // glider.js: không tự bung diều khi rơi trong hội trường (đã có Đệm Mây)
     const [gu, gv] = GATE_OLD(), [lu, lv] = toLocal(p.x, p.z), dOld = Math.hypot(lu - gu, lv - gv), nearOld = Math.abs(p.y - PY) < 13;
     if (dOld < 89 && nearOld) { buildOldGate(); if (dOld < 34) ensure(); }
     if (gateOld) gateOld.visible = dOld < 89 && nearOld;

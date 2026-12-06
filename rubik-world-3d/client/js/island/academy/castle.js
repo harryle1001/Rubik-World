@@ -130,7 +130,7 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
     wall.box(-5.6, 5.6, Y + 1.6, Y + 2.4, Hh.u0 + 2.6, Hh.u0 + 4, C_WOOD_L);
     for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const a = s > 0 ? 3.6 : -6.8, b = s > 0 ? 6.8 : -3.6, top = Y + (3 - k) * 1.6 / 3; wall.box(a, b, Y, top, Hh.u0 + 5 + k * 0.42, Hh.u0 + 5.42 + k * 0.42, '#8f887e'); solid(Hh.u0 + 5 + k * 0.42, Hh.u0 + 5.42 + k * 0.42, a, b, top); }
     solid(Hh.u0 + 1.6, Hh.u0 + 5, -6.8, 6.8, Y + 1.6); solid(Hh.u0 + 2.6, Hh.u0 + 4, -5.6, 5.6, Y + 2.4);
-    for (const v of [Hh.v0 + t, Hh.v1 - t]) for (let u = Hh.u0 + 5; u < Hh.u1 - 3; u += 5.5) (win || glow).box(v - 0.08, v + 0.08, Y + 6, Y + 15, u - 0.9, u + 0.9, '#ffffff');   // cửa sổ cao
+    for (const [v, sd] of [[Hh.v0, -1], [Hh.v1, 1]]) for (let u = Hh.u0 + 5; u < Hh.u1 - 3; u += 5.5) { (win || glow).box(v + sd * -t - 0.08, v + sd * -t + 0.08, Y + 6, Y + 15, u - 0.9, u + 0.9, '#ffffff'); winAt('v', v, sd, u, Y + 6, 1.8, 9); }   // cửa sổ cao: ô sáng mặt trong (giữ như cũ) + mặt ngoài kính màu, khung đá, vòm nhọn (kit.js winAt)
   }
   yield;
   // --- thư viện 13 × 34 × 21 ---
@@ -150,7 +150,7 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
     }
     wall.box(Lb.v0 + 3, Lb.v1 - 3, Y, Y + 3.4, Lb.u0 + lt, Lb.u0 + lt + 0.8, C_WOOD); solid(Lb.u0 + lt, Lb.u0 + lt + 0.8, Lb.v0 + 3, Lb.v1 - 3, Y + 3.4);
   }
-  if (!far) for (let v = Lb.v0 + 3; v < Lb.v1 - 2; v += 4) if (Math.abs(v - (Lb.v0 + Lb.v1) / 2) > 3.5) win.box(v - 0.8, v + 0.8, Y + 7, Y + 16, Lb.u1 + 0.02, Lb.u1 + 0.1, '#ffffff');
+  if (!far) for (let v = Lb.v0 + 3; v < Lb.v1 - 2; v += 4) if (Math.abs(v - (Lb.v0 + Lb.v1) / 2) > 3.5) winAt('u', Lb.u1, 1, v, Y + 7, 1.6, 9);   // khung đá vòm như cửa sổ khác
   yield;
   // --- nhà kính 21 × 13: tường thấp + vòm kính bán trụ ---
   const G = L.green, gc = (G.v0 + G.v1) / 2, gr = (G.v1 - G.v0) / 2;
