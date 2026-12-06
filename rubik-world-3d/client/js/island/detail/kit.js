@@ -140,8 +140,8 @@ export function stall(A, x, y, z, ry, k = 0) {
   const c = Math.cos(ry), s = Math.sin(ry), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
   for (const [u, v] of [[-1.2, -0.7], [1.2, -0.7], [-1.2, 0.7], [1.2, 0.7]]) { const [px, pz] = at(u, v); A.cyl(px, y, pz, 0.05, v < 0 ? 2.4 : 2.1, 'woodD', 6); }
   for (let i = 0; i < 6; i++) { const u = -1.08 + i * 0.432, [px, pz] = at(u, 0); A.box(px, y + 2.1 + 0.18, pz, 0.43, 0.07, 1.72, i % 2 ? 'flowerWhite' : rubikCol(k), ry, false, 0.22); }
-  let [px, pz] = at(0, 0.45); A.box(px, y, pz, 2.2, 0.85, 0.5, 'wood', ry);
-  [px, pz] = at(0, 0.45); A.box(px, y + 0.85, pz, 2.3, 0.06, 0.6, 'woodD', ry);
+  let [px, pz] = at(0, 0.45); A.box(px, y, pz, 2.2, 0.85, 0.8, 'wood', ry);
+  [px, pz] = at(0, 0.45); A.box(px, y + 0.85, pz, 2.3, 0.06, 0.9, 'woodD', ry);
   for (let i = 0; i < 4; i++) { [px, pz] = at(-0.78 + i * 0.52, 0.45); A.box(px, y + 0.91, pz, 0.34, 0.26, 0.3, rubikCol(k + i + 1), ry); }
 }
 /** Biển hiệu treo 1 × 0,6 × 0,1: tay sắt chìa ra từ tường, biển màu Rubik với vạch trắng. u = hướng chìa (ry). */
@@ -177,8 +177,8 @@ export function tires(A, x, y, z, n = 2) { for (let i = 0; i < n; i++) { A.cyl(x
 export function bleacher(A, x, y, z, ry, w = 16) {
   const c = Math.cos(ry), s = Math.sin(ry), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
   for (let r = 0; r < 4; r++) { const [px, pz] = at(0, -r * 1.0 + 1.5); A.box(px, y, pz, w, 0.55 + r * 0.7, 1.0, rubikCol(r), ry); }
-  let [px, pz] = at(0, -2.55); A.box(px, y, pz, w, 3.0, 0.1, 'stoneWarm', ry);
-  for (const u of [-w / 2 + 0.1, 0, w / 2 - 0.1]) { [px, pz] = at(u, -2.3); A.cyl(px, y, pz, 0.07, 3.0, 'iron', 6); }
+  let [px, pz] = at(0, -2.3); A.box(px, y, pz, w, 3.0, 0.5, 'stoneWarm', ry);   // lưng dựa dày 0,5 m (liền hàng ghế cuối)
+  for (const u of [-w / 2 + 0.1, 0, w / 2 - 0.1]) { [px, pz] = at(u, -2.62); A.cyl(px, y, pz, 0.07, 3.4, 'iron', 6); }
 }
 /** Bảng điểm 4 × 2,6 × 0,3: 2 cột sắt, nền xanh Rubik, vạch số trắng. */
 export function scoreboard(A, x, y, z, ry) {
