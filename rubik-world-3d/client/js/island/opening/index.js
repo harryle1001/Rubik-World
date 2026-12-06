@@ -40,6 +40,9 @@ export async function playOpening(ctx, { fromIntro = false } = {}) {
   // chờ cây bồ đề (dựng cùng khu trường) và nhân vật
   for (let i = 0; i < 60 && !(ctx.bodhi && P.hero); i++) await tmo(200);
   if (!ctx.bodhi || !P.hero) return;
+  // đoạn dẫn chuyện cốt truyện (Coach Ru, body.st-cut) đang chiếu: chờ nó xong (≤ 60 s) — chạy chồng thì phím Esc rơi vào thoại, freeCam kẹt
+  for (let i = 0; i < 300 && document.body.classList.contains('st-cut'); i++) await tmo(200);
+  if (op.active || (ctx.intro && ctx.intro.open) || document.body.classList.contains('st-cut')) return;
   if (P.vehicle && P.exitVehicle) P.exitVehicle();
   if (ctx.indoorExit) ctx.indoorExit();
   op.active = true; op.phase = 'meditate'; op.phaseT = 0; op.t = 0; ctx.intro.open = true;
