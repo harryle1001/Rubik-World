@@ -4,8 +4,8 @@
   "spots": 1,
   "skipped": 0,
   "dashes": 18,
-  "pen": 1,
-  "deep": 2,
+  "pen": 0,
+  "deep": 0,
   "lowStep": 0,
   "doors": 0,
   "doorStuck": 0,
@@ -14,7 +14,7 @@
    "bike",
    "broom"
   ],
-  "minutes": 1.8,
+  "minutes": 2.3,
   "errors": [
    "Failed to load resource: the server responded with a status of 404 (Not Found)",
    "Failed to load resource: the server responded with a status of 404 (Not Found)"
@@ -30,105 +30,14 @@
     -66,
     1.2
    ],
-   "cands": 75,
+   "cands": 74,
    "dashes": 18,
-   "pen": 1,
-   "deep": 2
+   "pen": 0,
+   "deep": 0
   }
  ],
- "pens": [
-  {
-   "spot": "(2, -66)",
-   "zone": "",
-   "mode": "run",
-   "slant": 0,
-   "target": "school-campus-arch",
-   "d": 0.09293938768087164,
-   "x": 2.5,
-   "y": 1.65,
-   "z": -73.82086390398975,
-   "name": "school-campus-arch",
-   "par": "school-campus",
-   "from": [
-    2.42437863952895,
-    -73.76683484122717,
-    1.2
-   ],
-   "to": [
-    2.636997389785843,
-    -73.91874419237575,
-    1.2
-   ],
-   "h": 0.45,
-   "t": 1.1328000000044849,
-   "v": 6.50026150374016,
-   "path": [
-    [
-     2.11,
-     -72.5
-    ],
-    [
-     2.15,
-     -72.83
-    ],
-    [
-     2.15,
-     -73.16
-    ],
-    [
-     2.22,
-     -73.49
-    ],
-    [
-     2.42,
-     -73.77
-    ],
-    [
-     2.64,
-     -73.92
-    ]
-   ],
-   "shot": "01-xuyen-run-school-campus-arch.png"
-  }
- ],
- "deeps": [
-  {
-   "spot": "(2, -66)",
-   "zone": "",
-   "mode": "run",
-   "slant": 0.61,
-   "d": 0.18937528223554523,
-   "x": -3.7175541124086573,
-   "y": 2.0122049829383375,
-   "z": -66.35784073022309,
-   "name": "school-campus-arch",
-   "par": "school-campus",
-   "at": [
-    -3.7175541124086573,
-    -66.16846544798754,
-    1.4122049829383376
-   ],
-   "t": 2.1000000000000183
-  },
-  {
-   "spot": "(2, -66)",
-   "zone": "",
-   "mode": "bike",
-   "slant": 0,
-   "d": 0.11312726397649708,
-   "x": 2.5,
-   "y": 1.7999999999999998,
-   "z": -74.16878674219592,
-   "name": "school-campus-arch",
-   "par": "school-campus",
-   "at": [
-    2.386872736023503,
-    -74.16878674219592,
-    1.2
-   ],
-   "t": 1.3000000000000185
-  }
- ],
+ "pens": [],
+ "deeps": [],
  "doors": [],
  "okShots": 0
 }
