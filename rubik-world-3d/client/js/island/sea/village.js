@@ -186,6 +186,7 @@ export function createVillage(ctx) {
     seine.add(new THREE.Mesh(sb.build(), matV())); }
 
   // ---------- gom mesh tĩnh ----------
+  buildDetail(ctx, root, { shoreU, hutPos });   // đợt 2: gọi TRƯỚC applyBaked (nằm trong root → ẩn/hiện cùng làng)
   const mesh = new THREE.Mesh(b.build(), archMat({ ground: -99, stone: false })); mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = 'sea-village-wood'; root.add(mesh);
   applyBaked('sea-village', mesh); applyBaked('sea-cage', cage);
   const lampMesh = new THREE.Mesh(glow.build(), mat('lampGlow')); root.add(lampMesh);
@@ -226,7 +227,6 @@ export function createVillage(ctx) {
     if ((tick -= dt) <= 0) { tick = 0.5; for (const m of freshIM) if (m.visible !== market) m.visible = market; const pull = hr >= 15.8 && hr < 18.4; if (seine.visible !== pull) seine.visible = pull; }
     if (d < 233) { const cy = terrain.waveHeight(cage.position.x, cage.position.z) * 0.5; cage.position.y += (cy - cage.position.y) * Math.min(1, dt * 3); cage.rotation.z = Math.sin(t * 0.8) * 0.012; weed.position.y = terrain.waveHeight(weed.position.x, weed.position.z) * 0.8; }
   }
-  buildDetail(ctx, root, { shoreU, hutPos });   // đợt 2: chi tiết thêm (nằm trong root → ẩn/hiện cùng làng)
   return { update, root, decks, shoreU, hutPos, racks, dry, stalls, mats: mats.map(([du, v]) => ({ u: shoreU(v) + du, v })), cage, weed, get market() { const h = ctx.sky.state.hour; return h >= 4.9 && h < 8.5; } };
 }
 export { PHI };
