@@ -774,6 +774,7 @@ body:not(.v32phone) .v40ic{display:grid;position:fixed;left:16px;bottom:96px;wid
 .v41b.on .ic{border:2px solid #E8C27A;box-shadow:0 0 16px rgba(232,194,122,.55),0 4px 12px rgba(0,0,0,.35)}
 .v41b.on small{color:#E8C27A}
 .v41b:disabled{opacity:.35;cursor:not-allowed}
+#v41Col{pointer-events:none}#v41Col>*{pointer-events:auto}
 #stage.v32idle #v41Col{opacity:.25}
 @media (orientation:landscape) and (max-height:500px){#v41Col{top:auto;transform:none;right:calc(max(14px, env(safe-area-inset-right)) + 62px);bottom:calc(max(10px, env(safe-area-inset-bottom)) + 4px);gap:8px}.v41b .ic{width:46px;height:46px}.v41b small{font-size:10px}}
 @media (min-width:900px) and (min-height:501px){#v41Col{top:auto;transform:none;bottom:24px;right:20px}}
