@@ -11,6 +11,7 @@ import { placeKit } from '../kit.js';
 import { toon } from '../style.js';
 import { C, CASTLE_L as L, WATCH } from './plan.js';
 import { freeAll } from '../free.js';
+import { applyBaked } from '../baked.js';
 
 const PHI = 1.618, PI = Math.PI;
 const STONE = '#8f8a82', STONE_D = '#6f6a62', WOOD = '#6e4a30', IRON = '#34343c';
@@ -78,6 +79,7 @@ export function createExterior(ctx, { Y, toLocal }) {
     const stoneDragon = toon('#8a857c');
     for (const [name, list] of Object.entries(kit)) placeKit(G, name, list, { shadow: name !== 'qn_flowers' }).then(ims => { if (!G) return; for (const im of ims) { if (name === 'qn_dragon') im.material = stoneDragon; im.matrixAutoUpdate = false; kitMs.push(im); } });
     ctx.scene.add(G); (ctx.boxes = ctx.boxes || []).push(...boxes); ctx.colliders.push(...cols);
+    applyBaked('academy-exterior', G);
   }
   function unbuild() {
     if (!G) return; ctx.scene.remove(G);

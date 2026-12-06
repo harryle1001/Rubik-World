@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { CFG } from '../config.js';
 import { Batch } from '../academy/geo.js';
+import { applyBaked } from '../baked.js';
 import { matV } from '../sample/palette.js';
 import { NS, STEP, LEN, X, Z, TX, TZ, Y, at, TUNNEL, RAIL_Y, GAUGE, ISLET, ISLET_BOUND, isletHeight, isletNatural } from './route.js';
 
@@ -118,15 +119,19 @@ export function buildTrack(ctx, ground) {
   const chunks = [], jobs = [], cam = new THREE.Vector3();
   for (let s0 = 0; s0 < LEN; s0 += CHUNK) { const c = at(Math.min(LEN, s0 + CHUNK / 2)); jobs.push({ s0, c: new THREE.Vector3(c.x, c.y, c.z) }); }
   jobs.push({ isle: true, c: new THREE.Vector3(ISLET.c[0], 0, ISLET.c[1]) });
+  let baked = false;
   function work() {
     ctx.camera.getWorldPosition(cam); jobs.sort((a, b) => a.c.distanceToSquared(cam) - b.c.distanceToSquared(cam));
     const j = jobs.shift();
-    if (j.isle) { const isle = new THREE.Mesh(isletGeo(), matV()); isle.receiveShadow = isle.castShadow = true; isle.matrixAutoUpdate = false; isle.name = 'islet'; group.add(isle); return; }
-    const { st, dt } = buildChunk(j.s0, Math.min(LEN, j.s0 + CHUNK), ground);
-    const a = new THREE.Mesh(st, matV()); a.castShadow = a.receiveShadow = true;
-    const b = new THREE.Mesh(dt, matV()); b.receiveShadow = true;
-    for (const o of [a, b]) { o.matrixAutoUpdate = false; group.add(o); }
-    chunks.push({ st: a, dt: b, c: j.c, r: st.boundingSphere.radius });
+    if (j.isle) { const isle = new THREE.Mesh(isletGeo(), matV()); isle.receiveShadow = isle.castShadow = true; isle.matrixAutoUpdate = false; isle.name = 'islet'; group.add(isle); }
+    else {
+      const { st, dt } = buildChunk(j.s0, Math.min(LEN, j.s0 + CHUNK), ground);
+      const a = new THREE.Mesh(st, matV()); a.castShadow = a.receiveShadow = true; a.name = 'track-st-' + j.s0;
+      const b = new THREE.Mesh(dt, matV()); b.receiveShadow = true; b.name = 'track-dt-' + j.s0;
+      for (const o of [a, b]) { o.matrixAutoUpdate = false; group.add(o); }
+      chunks.push({ st: a, dt: b, c: j.c, r: st.boundingSphere.radius });
+    }
+    if (!jobs.length && !baked) { baked = true; const mk = new THREE.Object3D(); mk.name = 'train-track-ready'; group.add(mk); applyBaked('train-track', group); }
   }
   // LOD: tà vẹt chỉ vẽ khi khúc nằm trong 144 m quanh camera
   function update() {

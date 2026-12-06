@@ -1,0 +1,175 @@
+{
+ "res": [
+  {
+   "id": "F",
+   "low-ground": {
+    "calls": 262,
+    "tris": 524079
+   },
+   "low-top": {
+    "calls": 155,
+    "tris": 396267
+   },
+   "lowVisible": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "detail": [
+    {
+     "name": "F-detail",
+     "meshes": 5,
+     "tris": 16972,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "G",
+   "low-ground": {
+    "calls": 278,
+    "tris": 775256
+   },
+   "low-top": {
+    "calls": 132,
+    "tris": 246793
+   },
+   "lowVisible": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "detail": [
+    {
+     "name": "G-detail",
+     "meshes": 5,
+     "tris": 17428,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "H",
+   "low-ground": {
+    "calls": 307,
+    "tris": 823289
+   },
+   "low-top": {
+    "calls": 171,
+    "tris": 340602
+   },
+   "lowVisible": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "detail": [
+    {
+     "name": "H-detail",
+     "meshes": 5,
+     "tris": 20016,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "I",
+   "low-ground": {
+    "calls": 355,
+    "tris": 669488
+   },
+   "low-top": {
+    "calls": 218,
+    "tris": 483836
+   },
+   "lowVisible": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "detail": [
+    {
+     "name": "I-detail",
+     "meshes": 3,
+     "tris": 8160,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "zen",
+   "low-ground": {
+    "calls": 356,
+    "tris": 661488
+   },
+   "low-top": {
+    "calls": 216,
+    "tris": 483480
+   },
+   "lowVisible": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "detail": [
+    {
+     "name": "zen-detail",
+     "meshes": 2,
+     "tris": 9120,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "destiny",
+   "low-ground": {
+    "calls": 184,
+    "tris": 411648
+   },
+   "low-top": {
+    "calls": 120,
+    "tris": 284806
+   },
+   "lowVisible": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "detail": [
+    {
+     "name": "destiny-detail",
+     "meshes": 4,
+     "tris": 11248,
+     "visible": false
+    }
+   ]
+  }
+ ],
+ "logs": [],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

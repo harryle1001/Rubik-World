@@ -9,6 +9,7 @@ import { gradientMap, addOutline } from './style.js';
 import { mergeGeos } from './terrain.js';
 import { TOWN_Y, BLOCKS, EXTRA, PHI, FIB, ISLAND_R, TOWN_DISC, zoneAngle, meadowAt, lagoonDist } from './layout.js';
 import { placeKit } from './kit.js';
+import { applyBaked } from './baked.js';
 
 const AIR = EXTRA.find(e => e.id === 'K').r;                // khu sân bay [x0,z0,x1,z1]
 const RWY = { x0: AIR[0] + 6, x1: AIR[2] - 6, z: AIR[3] - 13, w: 12 }; // đường băng chạy theo trục x
@@ -142,7 +143,7 @@ export function createAircraft(ctx) {
   const ground = (x, z) => Math.max(terrain.heightAt(x, z), ctx.groundExtra ? ctx.groundExtra(x, z, 999) : -99);
 
   // ================= SÂN BAY =================
-  const air = new THREE.Group(); scene.add(air);
+  const air = new THREE.Group(); air.name = 'airport'; scene.add(air);
   const cx = (AIR[0] + AIR[2]) / 2, L = RWY.x1 - RWY.x0;
   {
     const p = [];
@@ -210,7 +211,8 @@ export function createAircraft(ctx) {
       p.push(part(box(3.1, 0.55, 0.75), '#4f9a4a', x, GY + 0.28, AIR[3] - 0.5)); p.push(part(box(2.9, 0.14, 0.6), '#63ab50', x, GY + 0.6, AIR[3] - 0.5));
       if (k % 3 === 1) p.push(part(box(0.5, 0.12, 0.5), ['#e85d8a', '#f5c518', '#ffffff'][k % 3], x, GY + 0.7, AIR[3] - 0.5));
     }
-    air.add(meshOf(p));
+    const airStatic = meshOf(p); airStatic.name = 'airport-static'; air.add(airStatic);
+    applyBaked('airport', airStatic);
     // ống gió (đung đưa theo gió)
     const sock = meshOf([part(new THREE.CylinderGeometry(0.45, 0.2, 2.6, 8, 1, true), '#f07a2a', 0, -1.3, 0), part(new THREE.CylinderGeometry(0.33, 0.29, 0.5, 8, 1, true), '#fafafa', 0, -1.3, 0)]);
     sock.position.set(wx, GY + 4.8, wz); sock.rotation.z = Math.PI / 2; air.add(sock); ctx._sock = sock;

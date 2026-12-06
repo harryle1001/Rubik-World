@@ -174,6 +174,7 @@ export function createWeather(ctx) {
     cur.wet = rainy > 0.15 ? Math.min(1, cur.wet + dt / 25 * rainy) : Math.max(0, cur.wet - dt / 90);
     cur.cov = cur.snow > 0.5 && cur.r > 0.2 ? Math.min(1, cur.cov + dt / 34 * cur.r) : Math.max(0, cur.cov - dt / 120);
     // mùa: màu lá/cỏ chuyển dần (WIND.uSeason dùng chung cho cây, cỏ, nền)
+    if (sky && sky.state) sky.state.season = season();
     const sn = season(), sv = SEASON_V[sn], us = WIND.uSeason.value; us.set(lerp(us.x, sv[0], Math.min(1, dt / 3)), lerp(us.y, sv[1], Math.min(1, dt / 3)), lerp(us.z, sv[2], Math.min(1, dt / 3)));
     if (sn !== lastSeason) { if (lastSeason && ctx.toast) ctx.toast(SEASON_NAME[sn], 4000); lastSeason = sn; }
     const L = ctx.qualityLevel || 0, S = sky, day = 1 - S.state.night;
