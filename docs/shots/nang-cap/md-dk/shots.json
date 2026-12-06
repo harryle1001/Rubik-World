@@ -4,24 +4,24 @@
    "id": "D",
    "n": "Thể thao & Rubik Kart",
    "ground": {
-    "calls": 194,
-    "tris": 604866
+    "calls": 206,
+    "tris": 575968
    },
    "top": {
-    "calls": 181,
-    "tris": 635552
+    "calls": 178,
+    "tris": 587166
    }
   },
   {
    "id": "K",
    "n": "Sân bay Cánh Diều",
    "ground": {
-    "calls": 255,
-    "tris": 621879
+    "calls": 264,
+    "tris": 586001
    },
    "top": {
-    "calls": 204,
-    "tris": 573021
+    "calls": 205,
+    "tris": 525311
    }
   }
  ],

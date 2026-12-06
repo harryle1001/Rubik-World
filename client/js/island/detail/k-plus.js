@@ -2,7 +2,7 @@
 // vạch số 09/27 + vạch qua đường đường băng, sân đỗ có độ mòn + bó vỉa, cây tán tự nhiên 4 loại (0% kẹo mút đỏ/cam).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Acc, bench } from './kit.js';
+import { Acc, PAL, bench } from './kit.js';
 import { matV } from '../standard.js';
 
 // Cây 4 loại theo tỷ lệ concept (~75% xanh đậm/tươi, ~25% xanh ô-liu nắng, 0% đỏ/cam)
@@ -12,26 +12,36 @@ const TREE = [
   ['meadow', 'grass', 'leaf', 0],
   ['grass', 'leaf', 'leafD', 2],
 ];
+const _lowSph = new THREE.SphereGeometry(1, 5, 3);
 const _treeGeo = new Map();
+function addLowSph(A, x, y, z, r, col, sy = 1) {
+  const g = _lowSph.clone();
+  g.scale(r, r * sy, r);
+  g.translate(x, y - r * sy, z);
+  const n = g.attributes.position.count, a = new Float32Array(n * 3), c = PAL[col].color;
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  A.s.push(g);
+}
 function treeGeo(t) {
   if (_treeGeo.has(t)) return _treeGeo.get(t);
   const [c1, c2, c3, kind] = TREE[t], A = new Acc();
   if (kind === 2) {
-    A.sph(0, 0.50, 0, 0.72, c1, false, 0.8);
-    A.sph(0.52, 0.38, 0.22, 0.52, c2, false, 0.8);
-    A.sph(-0.42, 0.34, -0.26, 0.44, c3, false, 0.8);
+    addLowSph(A, 0, 0.50, 0, 0.72, c1, 0.8);
+    addLowSph(A, 0.52, 0.38, 0.22, 0.52, c2, 0.8);
+    addLowSph(A, -0.42, 0.34, -0.26, 0.44, c3, 0.8);
   } else {
     A.cyl(0, 0, 0, 0.20, 2.3, 'woodD', 5);
     A.cyl(0.22, 1.5, 0.08, 0.08, 0.9, 'woodD', 5, false, -0.55, 0.3);
     if (kind === 0) {
-      A.sph(0, 3.6, 0, 1.38, c1);
-      A.sph(0.75, 3.3, 0.45, 0.95, c2);
-      A.sph(-0.68, 3.4, -0.35, 0.88, c3);
-      A.sph(0.18, 4.45, -0.15, 0.85, c2);
+      addLowSph(A, 0, 3.6, 0, 1.38, c1);
+      addLowSph(A, 0.75, 3.3, 0.45, 0.95, c2);
+      addLowSph(A, -0.68, 3.4, -0.35, 0.88, c3);
+      addLowSph(A, 0.18, 4.45, -0.15, 0.85, c2);
     } else {
-      A.cone(0, 2.1, 0, 1.48, 1.9, c1, 6);
-      A.cone(0.08, 3.35, -0.05, 1.15, 1.7, c2, 6);
-      A.cone(-0.04, 4.5, 0.06, 0.78, 1.5, c3, 6);
+      A.cone(0, 2.1, 0, 1.48, 1.9, c1, 5);
+      A.cone(0.08, 3.35, -0.05, 1.15, 1.7, c2, 5);
+      A.cone(-0.04, 4.5, 0.06, 0.78, 1.5, c3, 5);
     }
   }
   const g = A.merge(A.s);
@@ -65,25 +75,60 @@ export function treeLayerPlus(list, name, ctx) {
 
 const FLOWERS = ['flowerRed', 'flowerYellow', 'flowerPink', 'flowerWhite', 'rubikB', 'rubikO'];
 
-function flowerBedPlus(A, x, y, z, r, k = 0) {
+function flowerInstMesh(list, name) {
+  if (!list.length) return null;
+  const g1 = new THREE.BoxGeometry(0.28, 0.09, 0.28);
+  g1.translate(0, 0.045, 0);
+  const g2 = new THREE.BoxGeometry(0.20, 0.09, 0.20);
+  g2.translate(0, 0.135, 0);
+  const n1 = g1.attributes.position.count, n2 = g2.attributes.position.count;
+  const a1 = new Float32Array(n1 * 3), a2 = new Float32Array(n2 * 3);
+  const cLeaf = PAL.leaf.color;
+  for (let i = 0; i < n1; i++) { a1[i * 3] = cLeaf.r; a1[i * 3 + 1] = cLeaf.g; a1[i * 3 + 2] = cLeaf.b; }
+  a2.fill(1);
+  g1.setAttribute('color', new THREE.BufferAttribute(a1, 3));
+  g2.setAttribute('color', new THREE.BufferAttribute(a2, 3));
+  const geo = mergeGeometries([g1, g2], false);
+  g1.dispose(); g2.dispose();
+  const im = new THREE.InstancedMesh(geo, matV(), list.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), p = new THREE.Vector3();
+  const white = new THREE.Color(1, 1, 1);
+  list.forEach(([x, y, z, s, ry, col], i) => {
+    e.set(0, ry, 0); q.setFromEuler(e);
+    im.setMatrixAt(i, m.compose(p.set(x, y, z), q, sc.set(s, s, s)));
+    im.setColorAt(i, PAL[col] ? PAL[col].color : white);
+  });
+  im.instanceMatrix.needsUpdate = true;
+  if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  im.name = name + '-grass-flowers';
+  im.castShadow = false;
+  im.receiveShadow = false;
+  im.userData.itemR = 0.4;
+  im.computeBoundingSphere();
+  return im;
+}
+
+function flowerBedPlus(A, x, y, z, r, k = 0, flowersOut = null) {
   A.n.bed = (A.n.bed || 0) + 1;
   A.pad(x, y + 0.015, z, r * 2 + 0.65, r * 2 + 0.65, 'stoneCreamD', 0, true);
   A.pad(x, y + 0.035, z, r * 2, r * 2, 'grassD', 0, true);
-  const n = Math.round(r * 6 + 4);
+  const n = Math.round(r * 5 + 3);
   for (let i = 0; i < n; i++) {
     const a = i * 2.39996 + k, d = r * 0.82 * Math.sqrt((i + 0.5) / n);
-    const fx = x + Math.cos(a) * d, fz = z + Math.sin(a) * d;
-    A.box(fx, y + 0.06, fz, 0.28, 0.12, 0.28, 'leaf', a);
-    A.box(fx, y + 0.14, fz, 0.21, 0.09, 0.21, FLOWERS[(i + k) % FLOWERS.length], a + 0.4);
+    const fx = x + Math.cos(a) * d, fz = z + Math.sin(a) * d, col = FLOWERS[(i + k) % FLOWERS.length];
+    if (flowersOut) flowersOut.push([fx, y + 0.04, fz, 1.0, a, col]);
+    else A.box(fx, y + 0.08, fz, 0.28, 0.14, 0.28, col, a);
   }
 }
 
-function wildFlowers(A, x, y, z, r, k = 0) {
+function wildFlowers(A, x, y, z, r, k = 0, flowersOut = null) {
   A.pad(x, y + 0.01, z, r * 2.1, r * 1.6, 'grassD', k * 0.7, true);
-  const n = Math.round(r * 4 + 3);
+  const n = Math.round(r * 3.5 + 3);
   for (let i = 0; i < n; i++) {
-    const a = i * 2.39996 + k, d = r * 0.78 * Math.sqrt((i + 0.4) / n);
-    A.box(x + Math.cos(a) * d, y + 0.06, z + Math.sin(a) * d, 0.23, 0.12, 0.23, FLOWERS[(i + k) % FLOWERS.length], a);
+    const a = i * 2.39996 + k, d = r * 0.78 * Math.sqrt((i + 0.4) / n), col = FLOWERS[(i + k) % FLOWERS.length];
+    const fx = x + Math.cos(a) * d, fz = z + Math.sin(a) * d;
+    if (flowersOut) flowersOut.push([fx, y + 0.02, fz, 0.9, a, col]);
+    else A.box(fx, y + 0.06, fz, 0.23, 0.12, 0.23, col, a);
   }
   if (k % 3 === 0) A.box(x + r * 0.4, y + 0.02, z - r * 0.3, 0.36, 0.24, 0.30, 'rock', k);
 }
@@ -327,7 +372,7 @@ function grassPatchesGuarded(A, P, R, reg, n, H, rMin, rMax, ok, cols = ['grass'
 
 /** Nâng cấp mật độ khu K (vòng 2). */
 export function enhanceK(ctx, A, P, R, Y, H) {
-  const extraTufts = [];
+  const extraTufts = [], flowersOut = [];
   const isHard = (x, z, r = 0) => {
     if (x > 100 - r && x < 215 + r && z > 158 - r && z < 173.5 + r) return true;
     if (x > 99 - r && x < 211 + r && z > 130.5 - r && z < 160 + r) return true;
@@ -348,7 +393,7 @@ export function enhanceK(ctx, A, P, R, Y, H) {
     [185.4, 146.8], [188.8, 146.8], [198.6, 146.8], [202.0, 146.8],
     [128.0, 174.5], [184.0, 174.5], [151.6, 143.4], [159.4, 143.4],
   ]) {
-    if (freeExt(P, bx, bz, 1.25)) { flowerBedPlus(A, bx, H(bx, bz), bz, 1.15, nb++); P.reserve(bx, bz, 1.4); }
+    if (freeExt(P, bx, bz, 1.25)) { flowerBedPlus(A, bx, H(bx, bz), bz, 1.15, nb++, flowersOut); P.reserve(bx, bz, 1.4); }
   }
 
   // 3) Thảm cỏ tươi & đồng cỏ/đất quanh sân bay
@@ -360,7 +405,7 @@ export function enhanceK(ctx, A, P, R, Y, H) {
     const z = 174.0 + (i % 2) * 1.4;
     if (!isHard(x, z, 0.4) && flatSlope(x, z)) {
       const y = H(x, z);
-      wildFlowers(A, x, y, z, 1.1, i);
+      wildFlowers(A, x, y, z, 1.1, i, flowersOut);
       for (let k = 0; k < 2; k++) extraTufts.push([x + (R() - 0.5) * 1.6, y, z + (R() - 0.5) * 1.2, 0.9 + R() * 0.5, R() * 6.28]);
     }
   }
@@ -368,7 +413,7 @@ export function enhanceK(ctx, A, P, R, Y, H) {
     const x = 88 + R() * 140, z = i < 8 ? 126 + R() * 6 : 176 + R() * 10;
     if (!isHard(x, z, 1.0) && flatSlope(x, z)) {
       const y = H(x, z);
-      wildFlowers(A, x, y, z, 1.0, i + 5);
+      wildFlowers(A, x, y, z, 1.0, i + 5, flowersOut);
       extraTufts.push([x, y, z, 1.0 + R() * 0.4, R() * 6.28]);
     }
   }
@@ -452,5 +497,7 @@ export function enhanceK(ctx, A, P, R, Y, H) {
   }
 
   const extra = [...treeLayerPlus(treeList, 'K', ctx), airportSignsMesh(Y)];
+  const fl = flowerInstMesh(flowersOut, 'K');
+  if (fl) extra.push(fl);
   return { tufts: extraTufts, extra };
 }
