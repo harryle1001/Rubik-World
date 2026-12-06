@@ -18,6 +18,46 @@ W, H = 1100, 680  # ≈ φ
 
 _UNITY_INDEX_CACHE = {}
 
+# Màu tô bằng code trong Rubik-World (client/js/island/wild/species.js & brooms.js)
+# Dùng cho các model GLB trắng/không màu hoặc COLOR_0 trắng được game nhuộm khi nạp.
+RUBIK_CODE_TINTS = {
+    "wild/bear.glb": "#8a5a3a",        # Gấu nâu (biến thể: moonbear #33303a, polarbear #f4f1e8)
+    "wild/bigcat.glb": "#f08a2a",      # Hổ (biến thể: panther #2b2630, lion #d9a85c)
+    "wild/boar.glb": "#6b5546",        # Lợn rừng
+    "wild/butterfly.glb": "#f58a1e",   # Bướm hổ vằn (biến thể: cabbage #fbfbf0, swallowtail #1fa88f, moth #b0703a)
+    "wild/camel.glb": "#d9b98a",       # Lạc đà một bướu
+    "wild/crocodile.glb": "#6f8f4a",   # Cá sấu Xiêm
+    "wild/hammerhead.glb": "#9aa7b3",  # Cá mập đầu búa
+    "wild/hippo.glb": "#a3909a",       # Hà mã (COLOR_0 trong file là trắng [1,1,1])
+    "wild/hornet.glb": "#e8a82a",      # Ong bắp cày
+    "wild/lemur.glb": "#b8b2aa",       # Vượn cáo đuôi vòng
+    "wild/octopus.glb": "#e0705a",     # Bạch tuộc
+    "wild/raven.glb": "#2a2a33",       # Quạ đen
+    "wild/rhino.glb": "#b8b4ad",       # Tê giác trắng (COLOR_0 trong file là trắng [0.97..1])
+    "wild/seal.glb": "#9aa3ad",        # Hải cẩu
+    "wild/shrike.glb": "#d9b38a",      # Chim bách thanh (COLOR_0 trong file là trắng [1,1,1])
+    "wild/spermwhale.glb": "#6f7684",  # Cá nhà táng
+    "wild/spider.glb": "#c9a13c",      # Nhện vườn
+    "wild/tortoise.glb": "#c9a54a",    # Rùa núi vàng
+    "alley/broom.glb": "#9a6a3e",      # Chổi bay gỗ sồi (brooms.js)
+}
+
+
+def _hex_to_linear_rgba(hex_str):
+    h = hex_str.lstrip("#")
+    srgb = [int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in srgb]
+    return (lin[0], lin[1], lin[2], 1.0)
+
+
+def _lookup_rubik_tint(model_path):
+    norm = model_path.replace("\\", "/")
+    marker = "Rubik-World/client/assets/models/"
+    if marker in norm:
+        rel = norm.split(marker, 1)[1]
+        return RUBIK_CODE_TINTS.get(rel)
+    return None
+
 
 def _find_unity_assets_root(path):
     cur = os.path.dirname(os.path.abspath(path))
@@ -93,6 +133,16 @@ def _get_unity_index(assets_root):
     return res
 
 
+def _multiply_rgba(nt, src_socket, tint, dst_socket):
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs["Factor"].default_value = 1.0
+    mix.inputs[7].default_value = (tint[0], tint[1], tint[2], 1.0)
+    nt.links.new(src_socket, mix.inputs[6])
+    nt.links.new(mix.outputs[2], dst_socket)
+
+
 def _link_image_to_bsdf(nt, bsdf, img_path, scale=(1.0, 1.0), tint=None):
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = bpy.data.images.load(img_path, check_existing=True)
@@ -103,13 +153,7 @@ def _link_image_to_bsdf(nt, bsdf, img_path, scale=(1.0, 1.0), tint=None):
         nt.links.new(uv.outputs["UV"], mp.inputs[0])
         nt.links.new(mp.outputs[0], tex.inputs[0])
     if tint and any(abs(c - 1.0) > 1e-3 for c in tint[:3]):
-        mix = nt.nodes.new("ShaderNodeMix")
-        mix.data_type = "RGBA"
-        mix.blend_type = "MULTIPLY"
-        mix.inputs["Factor"].default_value = 1.0
-        mix.inputs[7].default_value = (tint[0], tint[1], tint[2], 1.0)
-        nt.links.new(tex.outputs["Color"], mix.inputs[6])
-        nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+        _multiply_rgba(nt, tex.outputs["Color"], tint, bsdf.inputs["Base Color"])
     else:
         nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
 
@@ -118,6 +162,16 @@ def _link_vertex_color(nt, bsdf, attr_name):
     att = nt.nodes.new("ShaderNodeAttribute")
     att.attribute_name = attr_name
     nt.links.new(att.outputs["Color"], bsdf.inputs["Base Color"])
+
+
+def _pick_color_attr(me):
+    if not me.color_attributes:
+        return None
+    names = [c.name for c in me.color_attributes]
+    for pref in ("COLOR_0", "Color", "Col"):
+        if pref in names:
+            return pref
+    return names[0]
 
 
 def _find_fallback_texture(model_path, mat_name, tex_by_stem):
@@ -136,51 +190,83 @@ def _find_fallback_texture(model_path, mat_name, tex_by_stem):
 
 
 def apply_materials(model_path, objs):
-    """Gắn texture Unity (.mat / Textures) hoặc màu đỉnh (Color Attribute) khi Base Color chưa nối."""
+    """Gắn texture Unity (.mat / Textures), màu đỉnh (Color Attribute) và màu tô bằng code Rubik-World."""
     ext = os.path.splitext(model_path)[1].lower()
     unity_idx = None
     if ext == ".fbx":
         aroot = _find_unity_assets_root(model_path)
         if aroot:
             unity_idx = _get_unity_index(aroot)
+    code_tint_hex = _lookup_rubik_tint(model_path)
+    code_tint = _hex_to_linear_rgba(code_tint_hex) if code_tint_hex else None
+    tinted_mats = set()
 
     for o in objs:
         me = o.data
-        ca_name = me.color_attributes[0].name if len(me.color_attributes) > 0 else None
-        if len(me.materials) == 0 and ca_name:
-            m = bpy.data.materials.new(f"{o.name}_vc")
+        ca_name = _pick_color_attr(me)
+        ca_names = {c.name for c in me.color_attributes} if ca_name else set()
+        if len(me.materials) == 0 and (ca_name or code_tint):
+            m = bpy.data.materials.new(f"{o.name}_auto")
             m.use_nodes = True
             me.materials.append(m)
         for m in me.materials:
-            if not m or not m.use_nodes:
+            if not m:
                 continue
+            if not m.use_nodes:
+                m.use_nodes = True
             nt = m.node_tree
             bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
             if not bsdf:
                 continue
             bc = bsdf.inputs.get("Base Color")
-            if not bc or bc.links:
+            if not bc:
                 continue
-            # 1) Thử tìm texture qua file .mat Unity
-            linked = False
-            if unity_idx:
-                minfo = unity_idx["mats"].get(m.name)
-                if minfo and minfo.get("tex_guid") in unity_idx["guid_to_img"]:
-                    img_p = unity_idx["guid_to_img"][minfo["tex_guid"]]
-                    _link_image_to_bsdf(nt, bsdf, img_p, minfo["scale"], minfo["color"])
-                    linked = True
-                elif not ca_name:
-                    fb_img = _find_fallback_texture(model_path, m.name, unity_idx["tex_by_stem"])
-                    if fb_img:
-                        _link_image_to_bsdf(nt, bsdf, fb_img)
+
+            # Sửa node Attribute đã có nếu tên thuộc tính trống/sai
+            if bc.links and ca_name:
+                src_node = bc.links[0].from_node
+                if src_node.type == "ATTRIBUTE" and src_node.attribute_name not in ca_names:
+                    src_node.attribute_name = ca_name
+
+            if not bc.links:
+                # 1) Thử tìm texture qua file .mat Unity
+                linked = False
+                if unity_idx:
+                    minfo = unity_idx["mats"].get(m.name)
+                    if minfo and minfo.get("tex_guid") in unity_idx["guid_to_img"]:
+                        img_p = unity_idx["guid_to_img"][minfo["tex_guid"]]
+                        _link_image_to_bsdf(nt, bsdf, img_p, minfo["scale"], minfo["color"])
                         linked = True
-            # 2) Nếu vẫn chưa có texture và lưới có màu đỉnh (vd PhaoHam Dao/SinhVat, glb vertex color) → nối Attribute
-            if not linked and ca_name:
-                _link_vertex_color(nt, bsdf, ca_name)
-                if "SinhVat" in model_path:
-                    bsdf.inputs["Roughness"].default_value = 0.35
+                    elif not ca_name:
+                        fb_img = _find_fallback_texture(model_path, m.name, unity_idx["tex_by_stem"])
+                        if fb_img:
+                            _link_image_to_bsdf(nt, bsdf, fb_img)
+                            linked = True
+                # 2) Nếu chưa có texture và lưới có màu đỉnh (PhaoHam Dao/SinhVat, glb COLOR_0/Color/Col) → nối Attribute
+                if not linked and ca_name:
+                    _link_vertex_color(nt, bsdf, ca_name)
+                    if "SinhVat" in model_path:
+                        bsdf.inputs["Roughness"].default_value = 0.35
+                    elif ext == ".fbx":
+                        bsdf.inputs["Roughness"].default_value = 0.65
+
+            # 3) Áp màu nhuộm bằng code từ Rubik-World (tránh nhân trùng nếu nhiều mesh dùng chung 1 material)
+            if code_tint and id(m) not in tinted_mats:
+                tinted_mats.add(id(m))
+                if bc.links:
+                    _multiply_rgba(nt, bc.links[0].from_socket, code_tint, bc)
                 else:
-                    bsdf.inputs["Roughness"].default_value = 0.65
+                    cur = tuple(bc.default_value[:3])
+                    if max(cur) - min(cur) < 1e-3 and min(cur) >= 0.79:
+                        bc.default_value = code_tint
+                    else:
+                        bc.default_value = (cur[0] * code_tint[0], cur[1] * code_tint[1], cur[2] * code_tint[2], 1.0)
+                met = bsdf.inputs.get("Metallic")
+                if met and not met.links and met.default_value > 0.9:
+                    met.default_value = 0.0
+                rgh = bsdf.inputs.get("Roughness")
+                if rgh and not rgh.links and rgh.default_value > 0.9:
+                    rgh.default_value = 0.6
 
 
 def clear():
