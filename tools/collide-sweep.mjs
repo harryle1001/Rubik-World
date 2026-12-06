@@ -102,7 +102,7 @@ const wait = gs => B(gs => new Promise(r => { const g0 = __sw.gt, w0 = performan
 
 // ---------- điểm thử ----------
 const spots = [];
-if (ONLY !== 'interior' && ONLY !== 'doors') {
+if (ONLY !== 'interior' && ONLY !== 'doors' && ONLY !== 'campus') {
   const land = await B(() => { const c = __island, T = __sw, out = []; for (let x = -610; x <= 610; x += 34) for (let z = -610; z <= 610; z += 34) { const g = c.terrain.heightAt(x, z); if (g > 0.6) out.push([x, z, +g.toFixed(1), T.zone(x, z)]); } return out; });
   // cạnh toà nhà/tường (ctx.boxes): đứng cách mép 2,6 m — rải đều; xen kẽ với điểm lưới đất liền (rải đều). Điểm trống (không có vật trong 16 m) không tính.
   const bx = await B(() => (__island.boxes || []).filter(b => b.top - __sw.sup((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2) > 1.5 && b.top < 900).map(b => [+(b.x1 + 2.6).toFixed(1), +((b.z0 + b.z1) / 2).toFixed(1), 0, __sw.zone(b.x1 + 2.6, (b.z0 + b.z1) / 2)]));
@@ -114,9 +114,25 @@ if (ONLY !== 'interior' && ONLY !== 'doors') {
   log('đất liền:', land.length, 'điểm lưới 34 m ·', bx.length, 'điểm cạnh toà nhà');
 }
 if (ONLY !== 'outdoor' && ONLY !== 'doors') {
-  for (const k of [-1, 0, 1, 2, 3]) spots.push({ kind: 'interior', name: `Học viện tầng ${k}`, academy: k });
-  for (const f of [0, 1, 2]) spots.push({ kind: 'interior', name: `Toà học tập tầng ${f}`, school: f });
-  spots.push({ kind: 'interior', name: 'Hải đăng (trong tháp)', lighthouse: 1 });
+  const campusSpots = await B(async () => {
+    const { CAMPUS_N, TOWN_Y, PI } = await import('/js/island/layout.js');
+    const out = [], dA = (CAMPUS_N.a1 - CAMPUS_N.a0) / 13, rMid = (CAMPUS_N.r0 + CAMPUS_N.r1) / 2, yF = TOWN_Y + 0.30;
+    for (const i of [1, 3, 5, 7, 9, 11]) {
+      const a = CAMPUS_N.a0 + (i + 0.5) * dA;
+      out.push({ kind: 'interior', name: `Trường ×5 phòng học nhịp ${i}`, campus: 1, x: +(76 * Math.cos(a)).toFixed(2), z: +(76 * Math.sin(a)).toFixed(2), y: yF });
+    }
+    CAMPUS_N.tholos.forEach((deg, idx) => {
+      const a = deg * PI / 180;
+      out.push({ kind: 'interior', name: `Trường ×5 tholos ${idx ? 'Thư viện' : 'Thể chất'}`, campus: 1, x: +(rMid * Math.cos(a)).toFixed(2), z: +(rMid * Math.sin(a)).toFixed(2), y: yF });
+    });
+    return out;
+  });
+  for (const cs of campusSpots) spots.push(cs);
+  if (ONLY !== 'campus') {
+    for (const k of [-1, 0, 1, 2, 3]) spots.push({ kind: 'interior', name: `Học viện tầng ${k}`, academy: k });
+    for (const f of [0, 1, 2]) spots.push({ kind: 'interior', name: `Toà học tập tầng ${f}`, school: f });
+    spots.push({ kind: 'interior', name: 'Hải đăng (trong tháp)', lighthouse: 1 });
+  }
 }
 // vào chỗ: trả về {x, z, y} người đang đứng hoặc null
 const goSpot = s => B(async s => {
@@ -131,6 +147,9 @@ const goSpot = s => B(async s => {
     const F = SI.floors[s.school], gp = F.g ? F.g.position : F.position, x = gp.x + (r.x0 + r.x1) / 2, z = gp.z + (r.s === 'n' ? 4 : 14), y = gp.y; P.teleport(x, z, Math.max(y, T.sup(x, z, y + 1))); await sleep(1500);
   } else if (s.lighthouse) {
     const L = c.lighthouse; if (!L.loaded) { P.teleport(L.door[0], L.door[1], T.sup(L.door[0], L.door[1])); await sleep(4000); } const [x, z] = L.toWorld(1.2, 1.2); P.teleport(x, z, T.sup(x, z, L.Y0 + 1)); await sleep(1500);
+  } else if (s.campus) {
+    if (c.academy && c.academy.interior && c.academy.interior.inside && c.academy.interior.exit) { c.academy.interior.exit(); await sleep(1000); }
+    P.teleport(s.x, s.z, Math.max(s.y, T.sup(s.x, s.z, s.y + 1))); await sleep(1200); c.collide.warm && c.collide.warm(200);
   } else { P.teleport(s.x, s.z, T.sup(s.x, s.z)); await sleep(400); }
   const p = P.pos; return { x: p.x, z: p.z, y: p.y, zone: T.zone(p.x, p.z) };
 }, s);
@@ -174,19 +193,27 @@ for (const s of spots) {
 
 // ---------- cửa: đi xuyên qua ô cửa ----------
 if (ONLY !== 'outdoor') {
-  const doors = await B(async () => { const c = __island, I = c.academy.interior, out = [];
-    const { FLOORS } = await import('/js/island/academy/interior/plan.js');
-    for (const k of [-1, 0, 1, 2, 3]) for (const [x, z, ax, w] of (FLOORS[k] && FLOORS[k].doors) || []) {
-      const A = ax === 'x' ? [x, z - 2.5] : [x - 2.5, z], Bp = ax === 'x' ? [x, z + 2.5] : [x + 2.5, z];
-      const [ax0, y, az0] = I.toWorld(A[0], A[1], k), [bx, , bz] = I.toWorld(Bp[0], Bp[1], k); out.push({ name: `Học viện tầng ${k} cửa (${x}, ${z}) rộng ${w}`, k, a: [ax0, az0, y], b: [bx, bz, y] }); }
-    const L = c.lighthouse; if (L.loaded) { const [ax, az] = L.toWorld(7.5, 0), [bx, bz] = L.toWorld(2.5, 0); out.push({ name: 'Hải đăng cửa tháp', a: [ax, az, L.Y0], b: [bx, bz, L.Y0], lh: 1 }); }
-    return out; });
+  const doors = await B(async only => { const c = __island, I = c.academy.interior, out = [];
+    const { CAMPUS_N, TOWN_Y } = await import('/js/island/layout.js');
+    const dA = (CAMPUS_N.a1 - CAMPUS_N.a0) / 13, yF = TOWN_Y + 0.30;
+    for (const i of [1, 3, 5, 7, 9, 11]) {
+      const a = CAMPUS_N.a0 + (i + 0.5) * dA;
+      out.push({ name: `Trường ×5 cửa phòng nhịp ${i}`, campus: 1, a: [70.7 * Math.cos(a), 70.7 * Math.sin(a), yF], b: [75.7 * Math.cos(a), 75.7 * Math.sin(a), yF] });
+    }
+    if (only !== 'campus') {
+      const { FLOORS } = await import('/js/island/academy/interior/plan.js');
+      for (const k of [-1, 0, 1, 2, 3]) for (const [x, z, ax, w] of (FLOORS[k] && FLOORS[k].doors) || []) {
+        const A = ax === 'x' ? [x, z - 2.5] : [x - 2.5, z], Bp = ax === 'x' ? [x, z + 2.5] : [x + 2.5, z];
+        const [ax0, y, az0] = I.toWorld(A[0], A[1], k), [bx, , bz] = I.toWorld(Bp[0], Bp[1], k); out.push({ name: `Học viện tầng ${k} cửa (${x}, ${z}) rộng ${w}`, k, a: [ax0, az0, y], b: [bx, bz, y] }); }
+      const L = c.lighthouse; if (L.loaded) { const [ax, az] = L.toWorld(7.5, 0), [bx, bz] = L.toWorld(2.5, 0); out.push({ name: 'Hải đăng cửa tháp', a: [ax, az, L.Y0], b: [bx, bz, L.Y0], lh: 1 }); }
+    }
+    return out; }, ONLY);
   for (const d of doors) for (const dir of [0, 1]) {
     const r = await B(async ([d, dir]) => { const c = __island, P = c.player, T = __sw, I = c.academy.interior, L0 = 1; T.off();
       let A = dir ? d.b : d.a, Bp = dir ? d.a : d.b;
       // điểm đầu/cuối: chỗ đứng trống gần nhất cùng phía cửa (tránh đặt trúng giường, ghế, bàn ngay sau cửa)
       const mx = (d.a[0] + d.b[0]) / 2, mz = (d.a[1] + d.b[1]) / 2, free = q => { const ux = q[0] - mx, uz = q[1] - mz, L = Math.hypot(ux, uz); for (const sd of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) for (const r of [2.5, 1.8, 3.2, 1.2, 4]) { const x = mx + ux / L * r - uz / L * sd, z = mz + uz / L * r + ux / L * sd, y = T.sup(x, z, q[2] + 1); if (Math.abs(y - q[2]) < 1.2 && T.freeAt(x, z, y)) return [x, z, y]; } return null; };
-      if (!d.lh && !I.inside) { I.enter('hall'); await new Promise(r => setTimeout(r, 2500)); }
+      if (d.campus || d.lh) { if (I && I.inside && I.exit) { I.exit(); await new Promise(r => setTimeout(r, 1000)); } } else if (!I.inside) { I.enter('hall'); await new Promise(r => setTimeout(r, 2500)); }
       P.teleport(mx, mz, Math.max(d.a[2], T.sup(mx, mz, d.a[2] + 1))); await new Promise(r => setTimeout(r, 1200)); __island.collide.warm(200);   // tới tâm cửa trước: tầng dựng xong, lưới nạp xong rồi mới chọn chỗ đứng
       T.setArea(mx, mz); A = free(A); Bp = free(Bp); if (!A || !Bp) return { skip: 'không có chỗ đứng trống cạnh cửa (đồ kê sát)' };
       P.teleport(A[0], A[1], Math.max(A[2], T.sup(A[0], A[1], A[2] + 1))); await new Promise(r => setTimeout(r, 900)); if (Math.abs(P.pos.y - A[2]) > 2) return { skip: 'không đứng được ở đầu cửa', y: P.pos.y };
