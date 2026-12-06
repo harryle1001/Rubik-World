@@ -46,6 +46,7 @@ import { createNoel } from './island/paint/noel.js';
 import { createTraverse } from './island/traverse/index.js';
 import { createPerf } from './island/perf.js';
 import { createDetailLayer } from './island/detail-layer.js';
+import { createDetailN1 } from './island/detail/n1.js';   // lớp chi tiết đợt 2 nhóm N1: khu B, C, D, K
 import { createDetailN6 } from './island/detail/n6.js';   // lớp chi tiết đợt 2 nhóm N6: spawn Cổng trường, plaza Quảng trường
 import { createSmooth } from './island/smooth.js';
 import { createFeel } from './island/feel.js';
@@ -75,6 +76,7 @@ import { createSpellbook } from './island/spellbook.js';
 import { createTrain } from './island/train/index.js';
 import { createRegions } from './island/regions/index.js';
 import { createDestiny } from './island/zone-destiny.js';
+import { buildDetail as detailDestiny } from './island/detail/destiny.js';
 import { createUnify } from './island/unify.js';
 import { createSea } from './island/sea/index.js';
 import { createLighthouse } from './island/lighthouse/index.js';
@@ -202,6 +204,7 @@ const events = ctx.events = createEvents(ctx); if (/[?&]test\b/.test(location.se
 const unify = createUnify(ctx); // đồng bộ thế giới: biển chỉ đường + cột mốc chung, điểm đến cho bản đồ (unify.js, docs/world-unify.md)
 schoolCampus.bindWaymarks();
 const destiny = createDestiny(ctx); // Rừng Thiên Định: khu rừng ẩn ngoài vịnh bắc, lối mòn bí mật, cây ước nguyện (zone-destiny.js)
+try { detailDestiny(ctx, destiny.root); } catch (e) { console.warn('[detail destiny]', e); }   // lớp chi tiết đợt 2 (detail/destiny.js), nằm trong root khu → hiện/ẩn cùng khu
 const stats = ctx.stats = createStats(ctx); // nút 📊 FPS (phím P): FPS, ms, draw call, tam giác, bộ nhớ… // 👤 đăng nhập / khách / Lưu đăng nhập, đồng vàng & vật phẩm (data/account.js)
 const brightness = ctx.brightness = createBrightness(ctx); // nút ☀️ chỉnh độ sáng (phím [ ])
 const tutorial = ctx.tutorial = createTutorial(ctx); // ❓ hướng dẫn chơi: chỉ mở khi bấm (menu ☰), không tự bật (tutorial.js)
@@ -298,6 +301,7 @@ function warm() {
   return pw;
 }
 const detail = ctx.detailLayer = createDetailLayer(ctx); // lớp chi tiết đợt 2 theo mức chất lượng (detail-layer.js)
+createDetailN1(ctx, school); // dựng '<khu>-detail' cho B, C, D, K khi thị trấn sẵn sàng (detail/n1.js)
 createDetailN6(ctx, school); // dựng 'spawn-detail' + 'plaza-detail' khi thị trấn sẵn sàng (detail/n6.js)
 const perf = ctx.perf = createPerf(ctx); // cắt vật nhỏ ở xa, viền, người/thú ngoài khung hình (perf.js)
 window.__island = ctx; Object.assign(ctx, { sky, post });

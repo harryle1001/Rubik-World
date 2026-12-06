@@ -10,6 +10,7 @@ import { loadHero, STUDENTS } from '../characters.js';
 import { loadModel } from '../models.js';
 import { CFG } from '../config.js';
 import { freeAll } from '../free.js';
+import { applyBaked } from '../baked.js';
 
 const PI = Math.PI, HOUSE_COL = ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'];
 const MOUNT = { hat: ['head', 'alley/wiz-hat', [0, 0.2, -0.01], 0.42, [-0.12, 0, 0]], cape: ['chest', 'alley/wiz-cape', [0, 0.32, -0.3], [0.62, 0.46, 0.5], [0.1, 0, 0]] };
@@ -50,9 +51,10 @@ export function createPractice(ctx, magic, { Y, toWorld, toLocal }) {
     for (let i = 0; i < NB; i++) npc(STUDENTS[(i * 5 + 2) % STUDENTS.length], 1.36, null, Bc.u - 1.3, Bc.v - 6 + i * 4, 0, HOUSE_COL[(i + 1) % 4], HOUSE_COL[(i + 1) % 4], 'use');
     // biển lớp (2 bảng gỗ nhỏ)
     for (const C of [A, Bc]) { const [x, z] = W(C.u + 6.5, C.v + 4.5); b.cyl(x, Y, z, 0.08, 2.2, '#6e4a30', 5); b.box(x - 0.9, x + 0.9, Y + 1.6, Y + 2.3, z - 0.05, z + 0.05, '#4a3020'); }
-    const m = new THREE.Mesh(b.build(), matV()); m.castShadow = true; m.matrixAutoUpdate = false; G.add(m);
+    const m = new THREE.Mesh(b.build(), matV()); m.name = 'academy-practice-static'; m.castShadow = true; m.matrixAutoUpdate = false; G.add(m);
     G.add(new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })));
     ctx.scene.add(G);
+    applyBaked('academy-practice', m);
     for (const n of npcs) { const [x, z] = W(n.u, n.v); ctx.colliders.push({ x, z, r: 0.35, practice: 1 }); }
   }
   function unbuild() { if (!G) return; ctx.scene.remove(G); freeAll(G); G = null; npcs = []; books = sparks = bubbles = brew = null; for (let i = ctx.colliders.length - 1; i >= 0; i--) if (ctx.colliders[i].practice) ctx.colliders.splice(i, 1); }
