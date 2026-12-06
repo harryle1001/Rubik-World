@@ -13,6 +13,7 @@ import { toon } from '../style.js';
 import { terrainGeo, GRID } from './island.js';
 import { VALLEY, VALLEY_GATE, FOREST, toWorld, toLocal } from './plan.js';
 import { dragonSeg, dragonHead } from './creatures.js';
+import { applyBaked } from '../baked.js';
 
 const PI = Math.PI, GA = PI * (3 - Math.sqrt(5)), M = CFG.isMobile;
 const LOAD = 233, UNLOAD = 377, LOD = 144, NEAR = 13, KEY = 'academy.dragons';
@@ -166,7 +167,8 @@ export function createDragons(ctx, magic) {
     { const [x, z] = at(VALLEY_GATE + PI, 8), y = Hh(x, z); b.add(new THREE.CylinderGeometry(5.5, 5.5, 0.3, 13), '#8a8290', x, y + 0.05, z); glow.add(new THREE.CylinderGeometry(4.8, 4.8, 0.32, 13), '#7fe0ff', x, y + 0.1, z); }   // suối nước ấm
     for (let k = 0; k < 21; k++) { const a = k * GA * 3, r = 13 + (k * 13) % 34, [x, z] = at(a, r), y = Hh(x, z); if (y > 9) continue; glow.add(new THREE.OctahedronGeometry(0.4 + (k % 3) * 0.2, 0), RUBIK[k % 6], x, y + 0.5, z, a, 0, 0, 1, 2, 1); }
     for (const s of [-1, 1]) { const [x, z] = at(VALLEY_GATE + s * VALLEY.gap * 0.7, VALLEY.rim - 13), y = Hh(x, z); b.add(new THREE.CylinderGeometry(1.2, 1.6, 8, 6), '#6e6270', x, y + 4, z); glow.add(new THREE.OctahedronGeometry(0.9, 0), '#ffb45a', x, y + 8.8, z); }
-    const sm = new THREE.Mesh(b.build(), matV()); sm.castShadow = sm.receiveShadow = true; g.add(sm, new THREE.Mesh(glow.build(), new THREE.MeshBasicMaterial({ vertexColors: true })));
+    const sm = new THREE.Mesh(b.build(), matV()); sm.name = 'dragon-valley-static'; sm.castShadow = sm.receiveShadow = true; g.add(sm, new THREE.Mesh(glow.build(), new THREE.MeshBasicMaterial({ vertexColors: true })));
+    applyBaked('dragon-valley', sm);
     for (const m of [sm]) { m.matrixAutoUpdate = false; m.updateMatrix(); }
     for (const [x, , z] of nests) ctx.colliders.push({ x, z, r: 1.4, valley: 1 });
     // biển tên ở cửa thung lũng
