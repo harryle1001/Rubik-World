@@ -388,6 +388,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
           }
           for (const im of ims) {
             im.matrixAutoUpdate = false;
+            if (cfg.colR || cfg.box) im.userData.noCollide = true;   // đã có vòng/hộp va chạm riêng → collide.js không quét thêm (2 lớp đẩy ngược làm kẹt người; xem nhánh gộp 2846adf)
             im.castShadow = !!cfg.shadow;
             if (cfg.emissive && im.material) {
               im.material = new THREE.MeshStandardMaterial({

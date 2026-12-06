@@ -52,7 +52,7 @@ import { createSeats } from './seats.js';                 // v4: ngồi mọi gh
 import { createPhoLife } from './pho-life.js';            // v4: khách dạo phố ở cả 2 Phố Phép Thuật
 import { createHallMagic } from './hall-magic.js';        // v4: Đại sảnh phép cao 210 m, kính màu, nắng màu
 import { createGrandHall } from './grand-hall.js';        // lâu đài phép G1–G3: Hội Trường Vạn Đăng 110 × 68 (Tầng Mây 2584 m) + cầu thang di chuyển
-import { createCourtDress } from './court-dress.js';      // v4: G7c rải trang trí 3 sân lâu đài
+import { createCourtDress } from './court-dress.js';      // lâu đài phép G6+G7c (Antigravity): lát đá, bồn cỏ, tượng, đèn lồng, vòng rune 3 sân
 
 const LOAD = 351, UNLOAD = 610, PIER_Y = 1.6;
 const CLASS_AT = [['class0', 'cls-light'], ['class1', 'cls-shape'], ['class1b', 'cls-creature'], ['potion', 'cls-brew'], ['herbcls', 'cls-herb'], ['astrocls', 'cls-astro']];   // điểm neo lớp (interior/plan.js) → lớp phép thuật (classes/index.js)
