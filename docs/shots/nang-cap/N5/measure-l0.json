@@ -1,0 +1,93 @@
+{
+ "low": false,
+ "res": [
+  {
+   "id": "reg:snow",
+   "groups": [
+    "reg_snow-detail"
+   ],
+   "vis": [
+    true
+   ],
+   "lvl": 0,
+   "before": {
+    "calls": 95,
+    "tris": 179443
+   },
+   "after": {
+    "calls": 101,
+    "tris": 194831
+   },
+   "meshes": 4,
+   "detailTris": 8746
+  },
+  {
+   "id": "reg:village",
+   "groups": [
+    "reg_village-detail"
+   ],
+   "vis": [
+    true
+   ],
+   "lvl": 0,
+   "before": {
+    "calls": 124,
+    "tris": 318509
+   },
+   "after": {
+    "calls": 127,
+    "tris": 332889
+   },
+   "meshes": 2,
+   "detailTris": 8170
+  },
+  {
+   "id": "reg:future",
+   "groups": [
+    "reg_future-detail"
+   ],
+   "vis": [
+    true
+   ],
+   "lvl": 0,
+   "before": {
+    "calls": 97,
+    "tris": 251371
+   },
+   "after": {
+    "calls": 101,
+    "tris": 264227
+   },
+   "meshes": 3,
+   "detailTris": 7954
+  },
+  {
+   "id": "trainA",
+   "groups": [
+    "trainA-detail"
+   ],
+   "vis": [
+    true
+   ],
+   "lvl": 0,
+   "before": {
+    "calls": 307,
+    "tris": 642018
+   },
+   "after": {
+    "calls": 311,
+    "tris": 655734
+   },
+   "meshes": 3,
+   "detailTris": 8078
+  }
+ ],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}
