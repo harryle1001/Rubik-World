@@ -392,6 +392,22 @@ namespace PhaoHam
                     foreach (var l in new[] { full, vua })
                         KhoDao.VeCot(l, "Dao_DaVoi", so + k, goc, ct.xoay, ct.cao + 1.6f, ct.bk * 1.08f, ct.nghieng);
                 }
+            // đảo vách đá: phủ vòng vách Blender (Dao_Vach_*) lên dải vách u 0,5→0,62 — chỉ hình ảnh, va chạm vẫn là lưới thô
+            if (kieu == KieuDao.VachDa && KhoDao.Co("Dao_Vach"))
+            {
+                float chuVi = Mathf.PI * 2 * r * 0.73f;
+                int soManh = Mathf.Max(6, Mathf.CeilToInt(chuVi / 29f));
+                for (int k = 0; k < soManh; k++)
+                {
+                    float a = (k + 0.5f) * Mathf.PI * 2 / soManh;
+                    Vector3 dinh = DiemF(0.5f, a, false), chan = DiemF(0.62f, a, false);
+                    Vector3 goc = DiemF(0.6f, a, false); goc.y = chan.y - 1.6f;
+                    float caoV = dinh.y - goc.y + 1.6f;
+                    float rongV = new Vector2(goc.x, goc.z).magnitude * Mathf.PI * 2 / soManh * 1.236f;   // chồng mí 23,6 %
+                    int chon = KhoDao.ChonGanCao("Dao_Vach", caoV);
+                    foreach (var l in new[] { full, vua }) KhoDao.VeVach(l, "Dao_Vach", chon, goc, a, rongV, caoV);
+                }
+            }
             TrangTriKieu(kieu, tam, r, (uu, aa) => DiemF(uu, aa, true), cots, full, vua, tho, rr2, dt);
 
             // LOD: gần = đất chi tiết + cây + đá + cỏ · vừa = bỏ cỏ, đá nhỏ · xa = đất thô + cây đơn giản

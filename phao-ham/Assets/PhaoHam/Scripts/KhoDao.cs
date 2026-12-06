@@ -9,7 +9,7 @@ namespace PhaoHam
     /// CHỈ hình ảnh: máy chủ batchmode không gọi tới (va chạm vẫn là lưới thô cố định của TheGioi).</summary>
     internal static class KhoDao
     {
-        sealed class Mau { public Vector3[] v; public Color[] c; public int[] t; public float caoDinh, banKinhChan; }
+        sealed class Mau { public Vector3[] v; public Color[] c; public int[] t; public float caoDinh, banKinhChan, rong; }
 
         static Dictionary<string, List<Mau>> kho;
 
@@ -27,9 +27,10 @@ namespace PhaoHam
                 var v = m.vertices; var c = m.colors;
                 if (c == null || c.Length != v.Length) { c = new Color[v.Length]; for (int i = 0; i < c.Length; i++) c[i] = Color.white; }
                 float cao = 0; foreach (var p in v) cao = Mathf.Max(cao, p.y);
+                float xMin = 0, xMax = 0; foreach (var p in v) { xMin = Mathf.Min(xMin, p.x); xMax = Mathf.Max(xMax, p.x); }
                 float bkc = 0; foreach (var p in v) if (p.y < cao * 0.236f) bkc = Mathf.Max(bkc, new Vector2(p.x, p.z).magnitude);
                 if (!kho.TryGetValue(loai, out var ds)) kho[loai] = ds = new List<Mau>();
-                ds.Add(new Mau { v = v, c = c, t = m.triangles, caoDinh = cao, banKinhChan = bkc });
+                ds.Add(new Mau { v = v, c = c, t = m.triangles, caoDinh = cao, banKinhChan = bkc, rong = xMax - xMin });
             }
             foreach (var ds in kho.Values) ds.Sort((a, b) => a.caoDinh.CompareTo(b.caoDinh));   // biến thể xếp từ thấp tới cao
             if (kho.Count > 0) Debug.Log($"[KhoDao] {kho.Count} loại: {string.Join(", ", kho.Keys)}");
@@ -73,6 +74,27 @@ namespace PhaoHam
             if (m.caoDinh < 0.01f || m.banKinhChan < 0.01f) return false;
             float ngang = banKinh / m.banKinhChan;
             return Ve(lm, loai, chon, p, xoay, new Vector3(ngang, cao / m.caoDinh, ngang), nghieng);
+        }
+
+        /// <summary>Biến thể có chiều cao gốc gần <paramref name="cao"/> nhất (đỡ phải kéo giãn méo).</summary>
+        internal static int ChonGanCao(string loai, float cao)
+        {
+            Nap();
+            if (!kho.TryGetValue(loai, out var ds)) return 0;
+            int tot = 0;
+            for (int i = 1; i < ds.Count; i++) if (Mathf.Abs(ds[i].caoDinh - cao) < Mathf.Abs(ds[tot].caoDinh - cao)) tot = i;
+            return tot;
+        }
+
+        /// <summary>Mảng vách: kéo cho ngang đúng <paramref name="rong"/> m (trục x của FBX) và cao đúng <paramref name="cao"/> m; bề dày co theo ngang.</summary>
+        internal static bool VeVach(TheGioi.LuoiMau lm, string loai, int chon, Vector3 p, float xoay, float rong, float cao)
+        {
+            Nap();
+            if (!kho.TryGetValue(loai, out var ds)) return false;
+            var m = ds[((chon % ds.Count) + ds.Count) % ds.Count];
+            if (m.rong < 0.01f || m.caoDinh < 0.01f) return false;
+            float sx = rong / m.rong;
+            return Ve(lm, loai, chon, p, xoay, new Vector3(sx, cao / m.caoDinh, Mathf.Clamp(sx, 0.618f, 1.618f)));
         }
 
         /// <summary>Như <see cref="Ve"/> nhưng tự co giãn để đỉnh cao đúng <paramref name="caoMuon"/> m.</summary>
