@@ -179,7 +179,7 @@ body.sb-on #sbHud{display:block}body.mg-on #sbHud{display:none!important}body.mg
   let snd = null;
   function initSound() {
     const L = ctx.audio && ctx.audio.listener; if (!L || L.context.state !== 'running') return;
-    const ac = L.context, out = L.getInput(), buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const ac = L.context, out = (ctx.audio.bus && ctx.audio.bus.sfx) || L.getInput(), buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.8; const wind = ac.createGain(); wind.gain.value = 0; src.connect(bp).connect(wind).connect(out); src.start();
     const hum = ac.createGain(); hum.gain.value = 0; hum.connect(out);
     const oscs = [1, 2.76, 5.4].map((r, i) => { const o = ac.createOscillator(); o.frequency.value = 233 * r; const g = ac.createGain(); g.gain.value = [1, 0.3, 0.1][i]; o.connect(g).connect(hum); o.start(); return o; });

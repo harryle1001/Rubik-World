@@ -298,8 +298,9 @@ export function createGlider(ctx) {
   function initSound() {
     const L = ctx.audio && ctx.audio.listener; if (!L || !ctx.audio.on || L.context.state !== 'running') return;
     const ac = L.context, buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = buf.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = b * 0.97 + (Math.random() * 2 - 1) * 0.03; d[i] = b * 6; }
-    const src = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; src.loop = true; fl.type = 'bandpass'; fl.frequency.value = 500; fl.Q.value = 0.6; g.gain.value = 0; src.connect(fl).connect(g).connect(L.getInput()); src.start();
-    const fg = ac.createGain(); fg.gain.value = 0; fg.connect(L.getInput()); const os = [];
+    const amb = (ctx.audio.bus && ctx.audio.bus.ambience) || L.getInput(), sfx = (ctx.audio.bus && ctx.audio.bus.sfx) || L.getInput();
+    const src = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; src.loop = true; fl.type = 'bandpass'; fl.frequency.value = 500; fl.Q.value = 0.6; g.gain.value = 0; src.connect(fl).connect(g).connect(amb); src.start();
+    const fg = ac.createGain(); fg.gain.value = 0; fg.connect(sfx); const os = [];
     for (const [f, v] of [[392, 1], [588, 0.5], [784, 0.25]]) { const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine'; o.frequency.value = f; og.gain.value = v; o.connect(og).connect(fg); o.start(); os.push([o, f]); }   // sáo 3 ống: Son – Rê – Son (quãng 5)
     snd = { ac, g, fl, fg, os };
   }

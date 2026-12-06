@@ -7,7 +7,7 @@ export function createTrainSound(ctx) {
   function ensure(L) {
     if (bus) return true;
     const ac = L.context; bus = ac.createGain(); lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000;
-    bus.connect(lp).connect(L.getInput());
+    bus.connect(lp).connect((ctx.audio && ctx.audio.bus && ctx.audio.bus.ambience) || L.getInput());
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return true;
   }
@@ -21,7 +21,7 @@ export function createTrainSound(ctx) {
   let vol = 1, inside = 0;
   // tệp CC0 (CREDITS.txt): tiếng máy hơi nước lặp, ly đặt xuống bàn, nĩa chạm đĩa, chuông ga
   const bufs = {}, file = n => { const L = A(); if (!L) return null; if (!bufs[n]) bufs[n] = fetch(`/assets/audio/${n}.mp3`).then(r => r.arrayBuffer()).then(a => L.context.decodeAudioData(a)).catch(() => null); return bufs[n]; };
-  function play(n, vol = 0.5, rate = 1, toBus = false) { const L = A(); if (!L || !ensure(L)) return; file(n).then(b => { if (!b) return; const ac = L.context, s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(toBus ? bus : L.getInput()); s.start(); }); }
+  function play(n, vol = 0.5, rate = 1, toBus = false) { const L = A(); if (!L || !ensure(L)) return; file(n).then(b => { if (!b) return; const ac = L.context, s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(toBus ? bus : (ctx.audio && ctx.audio.bus && ctx.audio.bus.sfx) || L.getInput()); s.start(); }); }
   let eng = null, engG = null;
   function engine(speed) {   // vòng lặp máy hơi nước: to + nhanh dần theo tốc độ, tắt khi tàu đứng
     const L = A(); if (!L || !ensure(L)) return; const ac = L.context, t = ac.currentTime;

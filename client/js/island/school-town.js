@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { toon, gradientMap } from './style.js';
 import { createTownPeople } from './town-people.js';
-import { S, TOWN_Y, BLOCKS, LAND, to3, to2, GATE3, SPAWN, rectDist, setHouses, onFlat, roadDist, ROAD_W, HOUSE_LOTS, lotToWorld, HOUSE_W, HOUSE_D, HOUSE_V1 } from './layout.js';
+import { S, TOWN_Y, BLOCKS, EXTRA, LAND, to3, to2, GATE3, SPAWN, rectDist, setHouses, onFlat, roadDist, ROAD_W, PATH_W, pathDist, meadowAt, shops5At, HOUSE_LOTS, lotToWorld, HOUSE_W, HOUSE_D, HOUSE_V1 } from './layout.js';
 import { buildTownArchitecture } from './town-buildings.js';
 import { doorKey } from './mg/host.js';
 import { createSchoolData } from './data/index.js';
@@ -112,7 +112,7 @@ export function createSchoolTown(ctx) {
     { const [x, z] = P(1000, 380); ctx.addMusicZone({ file: 'bgm-school', x, z, r: 75 }); }                       // khu trường học
     M('bgm-town', R.dalat, { r: 60 }); M('bgm-market', R.lake); M('bgm-market', R.picnic); M('bgm-garden', R.flowerfield); M('bgm-garden', R.garden);
     M('bgm-farm', R.farm); M('bgm-explore', R.hills, { r: 70 }); M('bgm-explore', R.forest, { r: 70 }); M('bgm-temple', R.zen); M('bgm-home', R.rubikpark);
-    Z('music-night', R.music, { vol: 0.5, ref: 5, when: 'day' });                                   // phòng nhạc: tiếng đàn piano
+    Z('music-night', R.music, { vol: 0.5, ref: 5, when: 'day', bus: 'music' });                      // phòng nhạc: tiếng đàn piano
     for (const k of ['rubikyard', 'field', 'attend']) Z('amb-children', R[k], { when: 'school' });   // sân trường giờ ra chơi
     if (RS.GATE) { const [x, z] = P(RS.GATE[0] + 300, RS.GATE[1]); ctx.addSoundZone({ file: 'amb-children', x, y: TOWN_Y + 1.5, z, ref: 8, vol: 0.6, when: 'school' }); }
     Z('amb-crowd', R.hall, { vol: 0.35, when: 'school' }); Z('amb-crowd', R.dalat, { vol: 0.4, when: 'day' }); Z('amb-crowd', R.picnic, { vol: 0.3, when: 'day' });
@@ -125,10 +125,24 @@ export function createSchoolTown(ctx) {
     for (let x = 200; x < 2636; x += 600) { const [wx, wz] = P(x, 1000); ctx.addSoundZone({ file: x % 1200 ? 'amb-wave1' : 'amb-wave2', x: wx, y: TOWN_Y, z: wz + 2, ref: 7, vol: 0.9 }); ctx.addSoundSpot({ files: ['sfx-gull1', 'sfx-gull2'], x: wx, y: TOWN_Y + 8, z: wz + 8, ref: 12, vol: 0.45, every: [10, 25], when: 'day' }); }
     // mặt đất dưới chân → tiếng bước chân
     const SURF = { rubik: 'wood', chess: 'wood', music: 'wood', hall: 'wood', office: 'wood', elec: 'wood', yard: 'stone', attend: 'stone', giantchess: 'stone', rubikpark: 'stone', skate: 'stone', patin: 'stone', basket: 'stone', road: 'stone', dalat: 'stone', art: 'stone', beach: 'sand', farm: 'mud', pond: 'mud', lake: 'mud', lotus: 'mud', ski: 'sand', north: 'grass' };
+    const extById = Object.fromEntries(EXTRA.map(e => [e.id, e]));
     const prevSurf = ctx.surfaceAt;
     ctx.surfaceAt = (x, z, y) => {
       for (const d of ctx.decks) if (x >= d.x0 && x <= d.x1 && z >= d.z0 && z <= d.z1 && (y == null || y > d.y - 0.3)) return 'wood';
       const q = to2(x, z); if (q && (y == null || y > TOWN_Y - 0.3)) { let r = 'yard'; try { r = q[0] < 0 ? 'yard' : RS.regionAt(q[0], q[1]); } catch (e) {} return SURF[r] || 'grass'; }
+      if (shops5At(x, z) && (y == null || y > TOWN_Y - 0.3)) return 'stone';
+      if (pathDist(x, z) < PATH_W / 2) return 'gravel';
+      const M = meadowAt(x, z); if (M) return Math.hypot(x - M.x, z - M.z) > M.r * 0.45 ? 'gravel' : 'grass';
+      if (y == null || y > TOWN_Y - 0.3) {
+        for (const id of ['F', 'G', 'H', 'K']) {
+          const e = extById[id]; if (!e || rectDist(e.r, x, z) > 0) continue;
+          const cx = (e.r[0] + e.r[2]) / 2, cz = (e.r[1] + e.r[3]) / 2, d = Math.hypot(x - cx, z - cz);
+          if (id === 'F') return d < 12 ? 'mud' : (Math.abs(x - cx) < 2.5 || Math.abs(z - cz) < 2.5) ? 'gravel' : 'grass';
+          if (id === 'G') return d < 21 ? 'stone' : 'grass';
+          if (id === 'H') return Math.hypot(x, z) > 228 ? 'sand' : 'stone';
+          if (id === 'K') return Math.abs(z - cz) < 13 ? 'stone' : 'grass';
+        }
+      }
       if (LAND.some(r => rectDist(r, x, z) === 0) && (y == null || y > TOWN_Y - 0.3)) return 'stone';
       if (roadDist(x, z) < ROAD_W / 2 && (y == null || y > TOWN_Y - 0.3)) return 'stone';
       return prevSurf(x, z, y);

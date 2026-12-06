@@ -131,13 +131,13 @@ export function createEasterEggs(ctx) {
     const ac = AC(); if (!ac) return; const t0 = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g).connect(ctx.audio.listener.getInput()); o.start(t0); o.stop(t0 + dur + 0.05);
+    o.connect(g).connect((ctx.audio.bus && ctx.audio.bus.sfx) || ctx.audio.listener.getInput()); o.start(t0); o.stop(t0 + dur + 0.05);
   }
   function noise(dur = 0.6, vol = 0.25, lp = 900, at = 0) {
     const ac = AC(); if (!ac) return; const n = Math.floor(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.frequency.value = lp; g.gain.value = vol;
-    s.connect(f).connect(g).connect(ctx.audio.listener.getInput()); s.start(ac.currentTime + at);
+    s.connect(f).connect(g).connect((ctx.audio.bus && ctx.audio.bus.sfx) || ctx.audio.listener.getInput()); s.start(ac.currentTime + at);
   }
   const chime = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.5, 'triangle', 0.12, 0, i * 0.08));   // nốt Đô–Mi–Son–Đô
   const fanfare = () => [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.7, 'triangle', 0.13, 0, i * 0.11));

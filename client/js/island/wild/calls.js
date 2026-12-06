@@ -22,7 +22,7 @@ export function createCalls(ctx) {
     const a = ac(), r = R[kind]; if (!a || !r || a.state !== 'running' || (ctx.audio && !ctx.audio.on)) return false;
     const now = a.currentTime; if (now - last < 0.9) return false; last = now;   // không chồng tiếng: tối đa ~1 tiếng/giây
     const vol = r[8] * Math.min(1, 9 / (9 + dist)) ** 1.3; if (vol < 0.02) return false;
-    const out = a.createGain(); out.gain.value = vol; out.connect(listener.getInput());
+    const out = a.createGain(); out.gain.value = vol; out.connect((ctx.audio && ctx.audio.bus && ctx.audio.bus.ambience) || listener.getInput());
     if (MP3[kind]) {   // file CC0 có sẵn (nạp 1 lần, lần sau phát ngay)
       if (buf[kind] === undefined) { buf[kind] = null; fetch(`/assets/audio/${MP3[kind]}.mp3`).then(x => x.arrayBuffer()).then(b => a.decodeAudioData(b)).then(b => { buf[kind] = b; }).catch(() => { buf[kind] = false; }); }
       if (buf[kind]) { const s = a.createBufferSource(); s.buffer = buf[kind]; s.playbackRate.value = pitch; s.connect(out); s.start(); return true; }

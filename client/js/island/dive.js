@@ -163,7 +163,7 @@ export function createDive(ctx) {
       const n = ac.sampleRate * 2, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let last = 0;
       for (let i = 0; i < n; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
       hum = ac.createBufferSource(); hum.buffer = b; hum.loop = true; humG = ac.createGain(); humG.gain.value = 0;
-      hum.connect(humG); humG.connect(L.getInput()); hum.start();
+      hum.connect(humG); humG.connect((ctx.audio && ctx.audio.bus && ctx.audio.bus.ambience) || L.getInput()); hum.start();
     }
     if (humG) humG.gain.setTargetAtTime(on ? 0.22 : 0, ac.currentTime, 0.4);
   }

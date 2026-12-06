@@ -199,7 +199,7 @@ export function createFleet(ctx) {
       const t = ac.currentTime + 0.05 + b * 1.1, dur = blasts > 1 ? 0.7 : 1.9, g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520;
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.12); g.gain.setValueAtTime(vol, t + dur - 0.25); g.gain.linearRampToValueAtTime(0, t + dur);
       for (const hz of v.K.horn) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz; o.connect(f); o.start(t); o.stop(t + dur + 0.05); }
-      f.connect(g).connect(A.listener.getInput());
+      f.connect(g).connect((A.bus && A.bus.ambience) || A.listener.getInput());
     }
   }
 
