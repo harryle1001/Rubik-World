@@ -192,8 +192,9 @@ function addInst(group, geo, list, name, castShadow = true, itemR = 0) {
 }
 
 /** Diện tích chính xác (tích phân lưới 0,25 m) phục vụ kiểm tra & báo cáo */
+const YARD_OLD_M2 = 337;   // sân trường cũ trong lõi khối A (docs/gd2-truong-x5.md mục Khối A)
 export function measureCampusAreas() {
-  const [ax0, az0, ax1, az1] = BLOCKS[0].r, aOld = (ax1 - (ax0 + 15)) * ((az1 - 15) - az0);   // ≈ 8 114 m² phần trong khối A (trừ sân đón tây 15 m và dải biển nam 15 m)
+  const [ax0, az0, ax1, az1] = BLOCKS[0].r, TRIM = 15, aOld = (ax1 - (ax0 + TRIM)) * ((az1 - TRIM) - az0);   // ≈ 8 114 m² phần trong khối A; TRIM = sân đón tây 15 m và dải biển nam 15 m (docs/gd2-truong-x5.md)
   let aNorth = 0, aCourt = 0, aExedra = 0;
   for (let x = -82; x <= 82; x += 0.25) for (let z = -82; z < CAMPUS_N.zEdge; z += 0.25) {
     const r = Math.hypot(x, z), a = Math.atan2(z, x);
@@ -207,7 +208,7 @@ export function measureCampusAreas() {
     campusM2: Math.round(aOld + aNorth),
     northM2: Math.round(aNorth),
     courtM2: Math.round(aCourt),
-    totalYardM2: Math.round(aCourt + 337),
+    totalYardM2: Math.round(aCourt + YARD_OLD_M2),
     exedraFloorM2: Math.round(aExedra),
   };
 }
@@ -567,7 +568,7 @@ export function createSchoolCampus(ctx) {
   // 6) 2 vườn rừng nhỏ (bosquet) ngoài 2 đại lộ chéo (z <= -39, r <= 81)
   for (const [degC, idx] of [[-140.5, 0], [-39.5, 1]]) {
     const ca = degC * DEG, bx = 73.5 * Math.cos(ca), bz = 73.5 * Math.sin(ca);
-    bCrt.add(new THREE.CircleGeometry(4.5, 16).rotateX(-PI / 2), C.path, bx, Y + 0.03, bz);
+    bCrt.add(new THREE.CircleGeometry(4.2, 16).rotateX(-PI / 2), C.path, bx, Y + 0.03, bz);
     bCrt.cyl(bx, Y, bz, 0.9, 0.75, C.stone, 8);
     kit('prop_statue', bx, Y + 0.75, bz, 1.75, -PI / 2 - ca + PI);
     for (let k = 0; k < 3; k++) {
@@ -656,6 +657,6 @@ export function createSchoolCampus(ctx) {
     }
   }
 
-  const metrics = measureCampusAreas();
-  return { group, interiorGroup, outdoorGroup, doors, bindWaymarks, update, metrics };
+  let metrics = null;   // tính lười (≈ 113 000 vòng lặp) — chỉ khi kiểm thử/báo cáo đọc tới
+  return { group, interiorGroup, outdoorGroup, doors, bindWaymarks, update, get metrics() { return metrics || (metrics = measureCampusAreas()); } };
 }
