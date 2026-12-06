@@ -72,4 +72,62 @@ export const ZONES = {
     root: 'station-marquise', ready: 'station-marquise', r: 45,
     go: async () => { window.__island.player.teleport(-234, -108.6); },
   },
+  // --- N2 Rừng & vòng ngoài ---
+  'zone-F': {
+    root: 'town-F', ready: 'town-F', r: 115,
+    go: async () => { window.__island.player.teleport(0, 223); },
+  },
+  'zone-G': {
+    root: 'town-G', ready: 'town-G', r: 115,
+    go: async () => { window.__island.player.teleport(-157.7, 157.7); },
+  },
+  'zone-H': {
+    root: 'town-H', ready: 'town-H', r: 115,
+    go: async () => { window.__island.player.teleport(-223, 0); },
+  },
+  'temple-extra': {
+    root: 'temple-extra', ready: 'temple-extra', r: 45,
+    go: async () => { window.__island.player.teleport(-157.7, -157.7); },
+  },
+  zen: {
+    root: 'zen', ready: 'zen', r: 75,
+    go: async () => { window.__island.player.teleport(-157.7, -157.7); },
+  },
+  destiny: {
+    root: 'destiny', ready: 'destiny', r: 85,
+    go: async () => { window.__island.player.teleport(-180, -280); },
+  },
+  'destiny-out': {
+    root: 'destiny-out', ready: 'destiny-out', r: 45,
+    go: async () => { window.__island.player.teleport(-157.7, -157.7); },
+  },
+  // --- N3 Biển ---
+  'zone-E': {
+    root: 'town-E', ready: 'town-E', r: 115,
+    go: async () => { window.__island.player.teleport(285.7, 285.7); },
+  },
+  'sea-village': {
+    root: 'sea-village-wood', ready: 'sea-village', r: 85,
+    go: async () => { window.__island.player.teleport(230.6, 97.9); },
+  },
+  'sea-cage': {
+    root: 'sea-cage', ready: 'sea-cage', r: 35,
+    go: async () => { window.__island.player.teleport(306.9, 71.6); },
+  },
+  'sea-jetty-west': {
+    root: 'sea-jetty-west', ready: 'sea-jetty-west', r: 45,
+    go: async () => { window.__island.player.teleport(-262.2, 151.4); },
+  },
+  'sea-pontoon': {
+    root: 'sea-pontoon', ready: 'sea-pontoon', r: 25,
+    go: async () => { window.__island.player.teleport(254.9, 253.9); },
+  },
+  'train-track': {
+    root: 'train-track', ready: 'train-track-ready', r: 450,
+    go: async () => { window.__island.player.teleport(-234, -108.6); },
+  },
+  'region-coral': {
+    root: 'region-arch-coral', ready: 'region-coral', r: 120,
+    go: async () => { window.__island.player.teleport(60, 660); },
+  },
 };
