@@ -21,8 +21,8 @@ for t in ('OPTIX', 'CUDA'):
         gpus = [d for d in prefs.devices if d.type == t]
         if gpus:
             # BAKE_GPU=<một phần tên card> (vd 4060, 1080): ghim tiến trình này vào một card để 2 tiến trình nướng song song (tools/bake/run-many.mjs);
-            # không đặt → dùng mọi card NVIDIA cùng lúc (RTX 4060 Ti + GTX 1080 Ti)
-            pin = os.environ.get('BAKE_GPU', '').strip().lower()
+            # Mặc định 1080 (luật người dùng 06/12 23h: nướng sáng chạy trên GTX 1080 Ti 11 GB); BAKE_GPU=4060 để dùng card kia.
+            pin = (os.environ.get('BAKE_GPU') or '1080').strip().lower()
             for d in prefs.devices: d.use = d.type == t and (not pin or pin in d.name.lower())
             if not any(d.use for d in prefs.devices): raise SystemExit('BAKE_GPU=%s không khớp card nào: %s' % (pin, [d.name for d in gpus]))
             dev = t + ':' + ','.join(d.name for d in prefs.devices if d.use); break

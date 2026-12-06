@@ -1,0 +1,627 @@
+{
+  "port": 3673,
+  "mobile": false,
+  "quality": 0,
+  "gpuInfo": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "qualityLevel": 0,
+    "hasDetailLayer": false,
+    "pr": 1
+  },
+  "errorsCount": 0,
+  "errors": [],
+  "rows": [
+    {
+      "id": "spawn",
+      "n": "Cổng trường (xuất phát)",
+      "ground": {
+        "calls": 379,
+        "tris": 1086906,
+        "fps": 55,
+        "frames": 44
+      },
+      "top": {
+        "calls": 241,
+        "tris": 758314,
+        "fps": 60.1,
+        "frames": 48
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "B",
+      "n": "Đồi thông & Phố Đà Lạt",
+      "ground": {
+        "calls": 248,
+        "tris": 561408,
+        "fps": 18.7,
+        "frames": 16
+      },
+      "top": {
+        "calls": 208,
+        "tris": 510759,
+        "fps": 13.8,
+        "frames": 16
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "C",
+      "n": "Thư viện & Phố mua sắm",
+      "ground": {
+        "calls": 171,
+        "tris": 434124,
+        "fps": 57.8,
+        "frames": 46
+      },
+      "top": {
+        "calls": 147,
+        "tris": 348951,
+        "fps": 60,
+        "frames": 49
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "D",
+      "n": "Thể thao & Rubik Kart",
+      "ground": {
+        "calls": 181,
+        "tris": 421671,
+        "fps": 57,
+        "frames": 45
+      },
+      "top": {
+        "calls": 172,
+        "tris": 459147,
+        "fps": 58,
+        "frames": 46
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "E",
+      "n": "Làng nổi trên biển",
+      "ground": {
+        "calls": 131,
+        "tris": 307292,
+        "fps": 24.8,
+        "frames": 22
+      },
+      "top": {
+        "calls": 130,
+        "tris": 231122,
+        "fps": 54.5,
+        "frames": 44
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "K",
+      "n": "Sân bay Cánh Diều",
+      "ground": {
+        "calls": 240,
+        "tris": 427652,
+        "fps": 55.7,
+        "frames": 45
+      },
+      "top": {
+        "calls": 190,
+        "tris": 410538,
+        "fps": 46.4,
+        "frames": 39
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "F",
+      "n": "Công viên Safari",
+      "ground": {
+        "calls": 275,
+        "tris": 562972,
+        "fps": 58.7,
+        "frames": 47
+      },
+      "top": {
+        "calls": 166,
+        "tris": 381549,
+        "fps": 47.9,
+        "frames": 37
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "G",
+      "n": "Học viện Hoa Phượng",
+      "ground": {
+        "calls": 288,
+        "tris": 778690,
+        "fps": 59.6,
+        "frames": 49
+      },
+      "top": {
+        "calls": 140,
+        "tris": 266528,
+        "fps": 58.9,
+        "frames": 47
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "H",
+      "n": "Resort Biển Xanh",
+      "ground": {
+        "calls": 318,
+        "tris": 827056,
+        "fps": 32,
+        "frames": 27
+      },
+      "top": {
+        "calls": 177,
+        "tris": 332861,
+        "fps": 59.9,
+        "frames": 46
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "I",
+      "n": "Rừng & Đền Tri Thức",
+      "ground": {
+        "calls": 379,
+        "tris": 696560,
+        "fps": 46.6,
+        "frames": 38
+      },
+      "top": {
+        "calls": 222,
+        "tris": 469307,
+        "fps": 49,
+        "frames": 41
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "plaza",
+      "n": "Quảng trường",
+      "ground": {
+        "calls": 342,
+        "tris": 982258,
+        "fps": 57.8,
+        "frames": 46
+      },
+      "top": {
+        "calls": 228,
+        "tris": 740941,
+        "fps": 57.5,
+        "frames": 46
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "zen",
+      "n": "Rừng Thiền (Đền Tri Thức)",
+      "ground": {
+        "calls": 368,
+        "tris": 678532,
+        "fps": 24.3,
+        "frames": 21
+      },
+      "top": {
+        "calls": 221,
+        "tris": 465832,
+        "fps": 60.2,
+        "frames": 49
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "destiny",
+      "n": "Rừng Thiên Định",
+      "ground": {
+        "calls": 203,
+        "tris": 486708,
+        "fps": 43.1,
+        "frames": 36
+      },
+      "top": {
+        "calls": 128,
+        "tris": 286072,
+        "fps": 54.5,
+        "frames": 44
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "acad-quay",
+      "n": "Học viện Pha Lê — bến",
+      "ground": {
+        "calls": 238,
+        "tris": 713966,
+        "fps": 18.9,
+        "frames": 16
+      },
+      "top": {
+        "calls": 124,
+        "tris": 365505,
+        "fps": 22.8,
+        "frames": 24
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "acad-castle",
+      "n": "Học viện Pha Lê — lâu đài",
+      "ground": {
+        "calls": 285,
+        "tris": 588120,
+        "fps": 17.5,
+        "frames": 16
+      },
+      "top": {
+        "calls": 212,
+        "tris": 575424,
+        "fps": 33.6,
+        "frames": 28
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "alley",
+      "n": "Phố Phép Thuật",
+      "ground": {
+        "calls": 281,
+        "tris": 948626,
+        "fps": 27.2,
+        "frames": 23
+      },
+      "top": {
+        "calls": 193,
+        "tris": 665162,
+        "fps": 35.5,
+        "frames": 29
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "acad-forest",
+      "n": "Rừng Phép Thuật",
+      "ground": {
+        "calls": 169,
+        "tris": 452166,
+        "fps": 54.5,
+        "frames": 44
+      },
+      "top": {
+        "calls": 122,
+        "tris": 156146,
+        "fps": 59.5,
+        "frames": 48
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "acad-village",
+      "n": "Làng Học viện",
+      "ground": {
+        "calls": 174,
+        "tris": 772427,
+        "fps": 31.7,
+        "frames": 29
+      },
+      "top": {
+        "calls": 111,
+        "tris": 269857,
+        "fps": 49.2,
+        "frames": 40
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "reg:snow",
+      "n": "Núi Tuyết & Đài khí tượng",
+      "ground": {
+        "calls": 107,
+        "tris": 192793,
+        "fps": 60.6,
+        "frames": 49
+      },
+      "top": {
+        "calls": 68,
+        "tris": 134829,
+        "fps": 59.8,
+        "frames": 48
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "reg:village",
+      "n": "Làng Cổ Việt Nam",
+      "ground": {
+        "calls": 128,
+        "tris": 342177,
+        "fps": 58.9,
+        "frames": 46
+      },
+      "top": {
+        "calls": 62,
+        "tris": 117915,
+        "fps": 60,
+        "frames": 46
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "reg:coral",
+      "n": "Quần đảo San Hô",
+      "ground": {
+        "calls": 115,
+        "tris": 305531,
+        "fps": 60.1,
+        "frames": 46
+      },
+      "top": {
+        "calls": 75,
+        "tris": 136772,
+        "fps": 60.3,
+        "frames": 46
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "reg:future",
+      "n": "Thành phố Tương lai",
+      "ground": {
+        "calls": 100,
+        "tris": 263165,
+        "fps": 58.6,
+        "frames": 45
+      },
+      "top": {
+        "calls": 75,
+        "tris": 103345,
+        "fps": 60,
+        "frames": 46
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "mp:Hải đăng Mũi Sóng",
+      "n": "Hải đăng Mũi Sóng",
+      "ground": {
+        "calls": 202,
+        "tris": 376003,
+        "fps": 53.2,
+        "frames": 43
+      },
+      "top": {
+        "calls": 103,
+        "tris": 160574,
+        "fps": 60.1,
+        "frames": 46
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "mp:Bến thuyền ra Hải đăng",
+      "n": "Bến thuyền ra Hải đăng",
+      "ground": {
+        "calls": 264,
+        "tris": 656574,
+        "fps": 55.3,
+        "frames": 44
+      },
+      "top": {
+        "calls": 111,
+        "tris": 196330,
+        "fps": 59.9,
+        "frames": 47
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "mp:Học viện Pha Lê",
+      "n": "Học viện Pha Lê",
+      "ground": {
+        "calls": 303,
+        "tris": 620208,
+        "fps": 20.5,
+        "frames": 18
+      },
+      "top": {
+        "calls": 301,
+        "tris": 619462,
+        "fps": 35.2,
+        "frames": 29
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "mp:Đảo Đồi Thông",
+      "n": "Đảo Đồi Thông",
+      "ground": {
+        "calls": 177,
+        "tris": 355274,
+        "fps": 60,
+        "frames": 47
+      },
+      "top": {
+        "calls": 72,
+        "tris": 145206,
+        "fps": 59,
+        "frames": 45
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "mp:Ga Tàu Pha Lê",
+      "n": "Ga Tàu Pha Lê",
+      "ground": {
+        "calls": 414,
+        "tris": 818436,
+        "fps": 13.8,
+        "frames": 16
+      },
+      "top": {
+        "calls": 170,
+        "tris": 362014,
+        "fps": 41.5,
+        "frames": 34
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "mp:Ga Học viện",
+      "n": "Ga Học viện",
+      "ground": {
+        "calls": 383,
+        "tris": 716077,
+        "fps": 18.5,
+        "frames": 15
+      },
+      "top": {
+        "calls": 163,
+        "tris": 410661,
+        "fps": 19.2,
+        "frames": 17
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "mp:Làng chài Vịnh Én",
+      "n": "Làng chài Vịnh Én",
+      "ground": {
+        "calls": 211,
+        "tris": 451455,
+        "fps": 39.4,
+        "frames": 32
+      },
+      "top": {
+        "calls": 165,
+        "tris": 398122,
+        "fps": 53.6,
+        "frames": 44
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "mp:Bến phà Làng chài",
+      "n": "Bến phà Làng chài",
+      "ground": {
+        "calls": 157,
+        "tris": 350580,
+        "fps": 58.5,
+        "frames": 47
+      },
+      "top": {
+        "calls": 155,
+        "tris": 355833,
+        "fps": 53.4,
+        "frames": 42
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "mp:Bến phà Làng nổi",
+      "n": "Bến phà Làng nổi",
+      "ground": {
+        "calls": 137,
+        "tris": 341417,
+        "fps": 52.3,
+        "frames": 42
+      },
+      "top": {
+        "calls": 148,
+        "tris": 286514,
+        "fps": 25.1,
+        "frames": 22
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "mp:Bến phà Tây (cầu Làng Cổ)",
+      "n": "Bến phà Tây (cầu Làng Cổ)",
+      "ground": {
+        "calls": 147,
+        "tris": 367564,
+        "fps": 59.9,
+        "frames": 48
+      },
+      "top": {
+        "calls": 126,
+        "tris": 233117,
+        "fps": 57.6,
+        "frames": 47
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "mp:Lồng bè nuôi cá",
+      "n": "Lồng bè nuôi cá",
+      "ground": {
+        "calls": 132,
+        "tris": 319336,
+        "fps": 55.5,
+        "frames": 45
+      },
+      "top": {
+        "calls": 144,
+        "tris": 325848,
+        "fps": 60.8,
+        "frames": 49
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "trainA",
+      "n": "Ga tàu (đảo chính)",
+      "ground": {
+        "calls": 353,
+        "tris": 741819,
+        "fps": 33.7,
+        "frames": 28
+      },
+      "top": {
+        "calls": 165,
+        "tris": 363293,
+        "fps": 49.4,
+        "frames": 41
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "trainB",
+      "n": "Ga tàu (Học viện)",
+      "ground": {
+        "calls": 380,
+        "tris": 719219,
+        "fps": 21.2,
+        "frames": 19
+      },
+      "top": {
+        "calls": 160,
+        "tris": 410382,
+        "fps": 24.1,
+        "frames": 20
+      },
+      "detailVisible": []
+    },
+    {
+      "id": "islet",
+      "n": "Đảo Đồi Thông",
+      "ground": {
+        "calls": 172,
+        "tris": 358875,
+        "fps": 55.7,
+        "frames": 46
+      },
+      "top": {
+        "calls": 70,
+        "tris": 147785,
+        "fps": 52.8,
+        "frames": 44
+      },
+      "detailVisible": []
+    }
+  ]
+}
