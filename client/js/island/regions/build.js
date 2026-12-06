@@ -12,6 +12,7 @@ import { CFG } from '../config.js';
 import { fbm } from '../terrain.js';
 import { PEAK, SNOW_Y, TERRACE, ISLETS, REEF_Y, FUT_Y, FUT_RW } from './plan.js';
 import { buildDetail as detailSnow } from '../detail/reg_snow.js';   // lớp chi tiết đợt 2 (detail-layer.js)
+import { buildDetail as detailVillage } from '../detail/reg_village.js';
 import { vnRoof, vnColumn, brickYard, lantern, VN } from '../rooms/vn.js';   // arch-coast: mái ngói cong, cột lim, sân gạch
 
 const C = new THREE.Color(), C2 = new THREE.Color();
@@ -159,6 +160,7 @@ function village(R) {
     const sp = sign('🏮 Làng Cổ Việt Nam'); sp.position.set(G[0], Y + 8, G[1]); g.add(sp);
     const sp2 = sign('⛩️ Đình làng', 4.2); sp2.position.set(D[0], Y + 11.5, D[1]); g.add(sp2);
     placeKit(g, 'tree_fat', [[13, Y, -21, 3.4, 0.6]]);   // cây đa đầu làng
+    detailVillage(null, g);   // lớp chi tiết đợt 2
     return { group: g, boxes, update() {} };
   };
   const t2 = g => [
