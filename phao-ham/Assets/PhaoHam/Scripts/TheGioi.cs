@@ -401,9 +401,9 @@ namespace PhaoHam
                 {
                     float a = (k + 0.5f) * Mathf.PI * 2 / soManh;
                     Vector3 dinh = DiemF(0.5f, a, false), chan = DiemF(0.62f, a, false);
-                    Vector3 goc = DiemF(0.6f, a, false); goc.y = chan.y - 1.6f;
+                    Vector3 goc = DiemF(0.618f, a, false); goc.y = chan.y - 1.6f;   // sát chân vách để mặt đất thô không lộ ra trước
                     float caoV = dinh.y - goc.y + 1.6f;
-                    float rongV = new Vector2(goc.x, goc.z).magnitude * Mathf.PI * 2 / soManh * 1.236f;   // chồng mí 23,6 %
+                    float rongV = new Vector2(goc.x, goc.z).magnitude * Mathf.PI * 2 / soManh * 1.618f;   // chồng mí φ để không hở khe
                     int chon = KhoDao.ChonGanCao("Dao_Vach", caoV);
                     foreach (var l in new[] { full, vua }) KhoDao.VeVach(l, "Dao_Vach", chon, goc, a, rongV, caoV);
                 }

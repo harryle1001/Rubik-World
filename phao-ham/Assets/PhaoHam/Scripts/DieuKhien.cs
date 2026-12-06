@@ -137,8 +137,13 @@ namespace PhaoHam
             RungTay.Dung();
         }
 
+        static bool epCam; static Vector3 epP; static Quaternion epQ;
+        /// <summary>Thử nghiệm (-xemdao): khoá máy quay ở vị trí/hướng cho trước để chụp cảnh.</summary>
+        public static void EpCam(Vector3 p, Quaternion q) { epCam = true; epP = p; epQ = q; }
+
         void Update()
         {
+            if (epCam) { transform.SetPositionAndRotation(epP, epQ); return; }
             RungTay.CapNhat();
             if (Time.unscaledTime >= hetHanCaiDat)
             {

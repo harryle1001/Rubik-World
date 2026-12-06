@@ -117,6 +117,7 @@ namespace PhaoHam
         IEnumerator Chup(string tep, float sau)
         {
             yield return new WaitForSeconds(sau);
+            if (Arg("-xemdao") != null) { yield return XemDao(tep); yield break; }
             for (int i = 0; i < 3; i++)
             {
                 string f = tep.Replace(".png", $"_{i}.png");
@@ -124,6 +125,34 @@ namespace PhaoHam
                 Debug.Log("[PH] chụp " + f);
                 yield return new WaitForSeconds(6.8f);
             }
+        }
+
+        /// <summary>-xemdao: chụp một đảo mỗi kiểu (góc 3/4 từ phía giữa bản đồ) + vòng chiếm, ẩn giao diện.</summary>
+        IEnumerator XemDao(string tep)
+        {
+            var cv = GameObject.Find("Canvas"); if (cv) cv.SetActive(false);
+            var tg = TheGioi.I; var da = new System.Collections.Generic.HashSet<TheGioi.KieuDao>(); int n = 0;
+            void Ep(Vector3 mat, Vector3 nhin) => DieuKhien.EpCam(mat, Quaternion.LookRotation(nhin - mat));
+            for (int i = 0; i < tg.daos.Count; i++)
+            {
+                var k = tg.kieuDaos[i];
+                if (!da.Add(k)) continue;
+                var (tam, r) = tg.daos[i];
+                Vector3 ve = (-tam).normalized;
+                foreach (float lech in new[] { 0f, 0.618f })
+                {
+                    Vector3 h = Quaternion.Euler(0, lech * 57.3f, 0) * ve;
+                    Ep(tam + h * r * 1.9f + Vector3.up * r * 0.38f, tam + Vector3.up * r * 0.16f);
+                    yield return new WaitForSeconds(1.6f);
+                    ScreenCapture.CaptureScreenshot(tep.Replace(".png", $"_{n++}_{k}.png"));
+                    yield return new WaitForSeconds(0.4f);
+                }
+            }
+            Ep(new Vector3(0, 68, -TranDau.BanKinhChiem * 1.618f), Vector3.zero);
+            yield return new WaitForSeconds(1.6f);
+            ScreenCapture.CaptureScreenshot(tep.Replace(".png", $"_{n++}_VongChiem.png"));
+            yield return new WaitForSeconds(0.4f);
+            Application.Quit();
         }
 
         IEnumerator Thoat(float sau)
