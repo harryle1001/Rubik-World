@@ -1,0 +1,2134 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "pcPassMain": 1,
+  "pcPassDot2": 1,
+  "mb1OverDot2Count": 18,
+  "mb1OverMainCount": 19,
+  "hystPass": true,
+  "rows": [
+    {
+      "id": "spawn",
+      "pc_main_fps": [
+        55,
+        60.1
+      ],
+      "pc_dot2_fps": [
+        31.1,
+        35
+      ],
+      "pc_main_calls": [
+        379,
+        241
+      ],
+      "pc_dot2_calls": [
+        377,
+        245
+      ],
+      "pc_main_tris": [
+        1086906,
+        758314
+      ],
+      "pc_dot2_tris": [
+        1124781,
+        822766
+      ],
+      "mb1_main_calls": [
+        239,
+        209
+      ],
+      "mb1_dot2_calls": [
+        233,
+        199
+      ],
+      "mb1_diff_calls": [
+        -6,
+        -10
+      ],
+      "mb1_dot2_tris": [
+        690340,
+        554436
+      ],
+      "mb1_dot2_fps": [
+        31.2,
+        40.3
+      ],
+      "mb2_main_calls": [
+        192,
+        186
+      ],
+      "mb2_dot2_calls": [
+        183,
+        181
+      ],
+      "mb2_diff_calls": [
+        -9,
+        -5
+      ]
+    },
+    {
+      "id": "B",
+      "pc_main_fps": [
+        18.7,
+        13.8
+      ],
+      "pc_dot2_fps": [
+        8.9,
+        14
+      ],
+      "pc_main_calls": [
+        248,
+        208
+      ],
+      "pc_dot2_calls": [
+        244,
+        279
+      ],
+      "pc_main_tris": [
+        561408,
+        510759
+      ],
+      "pc_dot2_tris": [
+        617728,
+        618398
+      ],
+      "mb1_main_calls": [
+        174,
+        157
+      ],
+      "mb1_dot2_calls": [
+        160,
+        167
+      ],
+      "mb1_diff_calls": [
+        -14,
+        10
+      ],
+      "mb1_dot2_tris": [
+        313918,
+        356996
+      ],
+      "mb1_dot2_fps": [
+        11.3,
+        31.9
+      ],
+      "mb2_main_calls": [
+        125,
+        163
+      ],
+      "mb2_dot2_calls": [
+        135,
+        205
+      ],
+      "mb2_diff_calls": [
+        10,
+        42
+      ]
+    },
+    {
+      "id": "C",
+      "pc_main_fps": [
+        57.8,
+        60
+      ],
+      "pc_dot2_fps": [
+        28.2,
+        32.5
+      ],
+      "pc_main_calls": [
+        171,
+        147
+      ],
+      "pc_dot2_calls": [
+        165,
+        151
+      ],
+      "pc_main_tris": [
+        434124,
+        348951
+      ],
+      "pc_dot2_tris": [
+        487972,
+        394685
+      ],
+      "mb1_main_calls": [
+        120,
+        124
+      ],
+      "mb1_dot2_calls": [
+        117,
+        129
+      ],
+      "mb1_diff_calls": [
+        -3,
+        5
+      ],
+      "mb1_dot2_tris": [
+        248546,
+        256974
+      ],
+      "mb1_dot2_fps": [
+        30.2,
+        38.3
+      ],
+      "mb2_main_calls": [
+        87,
+        118
+      ],
+      "mb2_dot2_calls": [
+        81,
+        115
+      ],
+      "mb2_diff_calls": [
+        -6,
+        -3
+      ]
+    },
+    {
+      "id": "D",
+      "pc_main_fps": [
+        57,
+        58
+      ],
+      "pc_dot2_fps": [
+        24.2,
+        27.2
+      ],
+      "pc_main_calls": [
+        181,
+        172
+      ],
+      "pc_dot2_calls": [
+        198,
+        178
+      ],
+      "pc_main_tris": [
+        421671,
+        459147
+      ],
+      "pc_dot2_tris": [
+        492147,
+        521341
+      ],
+      "mb1_main_calls": [
+        136,
+        136
+      ],
+      "mb1_dot2_calls": [
+        131,
+        139
+      ],
+      "mb1_diff_calls": [
+        -5,
+        3
+      ],
+      "mb1_dot2_tris": [
+        239237,
+        273157
+      ],
+      "mb1_dot2_fps": [
+        57,
+        57.1
+      ],
+      "mb2_main_calls": [
+        94,
+        117
+      ],
+      "mb2_dot2_calls": [
+        87,
+        115
+      ],
+      "mb2_diff_calls": [
+        -7,
+        -2
+      ]
+    },
+    {
+      "id": "E",
+      "pc_main_fps": [
+        24.8,
+        54.5
+      ],
+      "pc_dot2_fps": [
+        25.8,
+        53.5
+      ],
+      "pc_main_calls": [
+        131,
+        130
+      ],
+      "pc_dot2_calls": [
+        127,
+        135
+      ],
+      "pc_main_tris": [
+        307292,
+        231122
+      ],
+      "pc_dot2_tris": [
+        311870,
+        267347
+      ],
+      "mb1_main_calls": [
+        100,
+        119
+      ],
+      "mb1_dot2_calls": [
+        97,
+        118
+      ],
+      "mb1_diff_calls": [
+        -3,
+        -1
+      ],
+      "mb1_dot2_tris": [
+        136671,
+        201049
+      ],
+      "mb1_dot2_fps": [
+        40.5,
+        60.4
+      ],
+      "mb2_main_calls": [
+        69,
+        112
+      ],
+      "mb2_dot2_calls": [
+        68,
+        113
+      ],
+      "mb2_diff_calls": [
+        -1,
+        1
+      ]
+    },
+    {
+      "id": "K",
+      "pc_main_fps": [
+        55.7,
+        46.4
+      ],
+      "pc_dot2_fps": [
+        37.8,
+        17.6
+      ],
+      "pc_main_calls": [
+        240,
+        190
+      ],
+      "pc_dot2_calls": [
+        241,
+        200
+      ],
+      "pc_main_tris": [
+        427652,
+        410538
+      ],
+      "pc_dot2_tris": [
+        454920,
+        452955
+      ],
+      "mb1_main_calls": [
+        165,
+        155
+      ],
+      "mb1_dot2_calls": [
+        166,
+        160
+      ],
+      "mb1_diff_calls": [
+        1,
+        5
+      ],
+      "mb1_dot2_tris": [
+        232072,
+        322590
+      ],
+      "mb1_dot2_fps": [
+        47.7,
+        39.3
+      ],
+      "mb2_main_calls": [
+        126,
+        145
+      ],
+      "mb2_dot2_calls": [
+        124,
+        142
+      ],
+      "mb2_diff_calls": [
+        -2,
+        -3
+      ]
+    },
+    {
+      "id": "F",
+      "pc_main_fps": [
+        58.7,
+        47.9
+      ],
+      "pc_dot2_fps": [
+        29.9,
+        27.5
+      ],
+      "pc_main_calls": [
+        275,
+        166
+      ],
+      "pc_dot2_calls": [
+        291,
+        189
+      ],
+      "pc_main_tris": [
+        562972,
+        381549
+      ],
+      "pc_dot2_tris": [
+        633706,
+        463705
+      ],
+      "mb1_main_calls": [
+        178,
+        138
+      ],
+      "mb1_dot2_calls": [
+        175,
+        144
+      ],
+      "mb1_diff_calls": [
+        -3,
+        6
+      ],
+      "mb1_dot2_tris": [
+        246239,
+        254709
+      ],
+      "mb1_dot2_fps": [
+        46.2,
+        57.2
+      ],
+      "mb2_main_calls": [
+        145,
+        134
+      ],
+      "mb2_dot2_calls": [
+        141,
+        127
+      ],
+      "mb2_diff_calls": [
+        -4,
+        -7
+      ]
+    },
+    {
+      "id": "G",
+      "pc_main_fps": [
+        59.6,
+        58.9
+      ],
+      "pc_dot2_fps": [
+        34.4,
+        19.3
+      ],
+      "pc_main_calls": [
+        288,
+        140
+      ],
+      "pc_dot2_calls": [
+        293,
+        143
+      ],
+      "pc_main_tris": [
+        778690,
+        266528
+      ],
+      "pc_dot2_tris": [
+        887208,
+        350729
+      ],
+      "mb1_main_calls": [
+        192,
+        110
+      ],
+      "mb1_dot2_calls": [
+        191,
+        110
+      ],
+      "mb1_diff_calls": [
+        -1,
+        0
+      ],
+      "mb1_dot2_tris": [
+        548047,
+        188746
+      ],
+      "mb1_dot2_fps": [
+        43,
+        59.8
+      ],
+      "mb2_main_calls": [
+        160,
+        102
+      ],
+      "mb2_dot2_calls": [
+        141,
+        103
+      ],
+      "mb2_diff_calls": [
+        -19,
+        1
+      ]
+    },
+    {
+      "id": "H",
+      "pc_main_fps": [
+        32,
+        59.9
+      ],
+      "pc_dot2_fps": [
+        16.4,
+        48
+      ],
+      "pc_main_calls": [
+        318,
+        177
+      ],
+      "pc_dot2_calls": [
+        326,
+        179
+      ],
+      "pc_main_tris": [
+        827056,
+        332861
+      ],
+      "pc_dot2_tris": [
+        951519,
+        388210
+      ],
+      "mb1_main_calls": [
+        188,
+        130
+      ],
+      "mb1_dot2_calls": [
+        186,
+        125
+      ],
+      "mb1_diff_calls": [
+        -2,
+        -5
+      ],
+      "mb1_dot2_tris": [
+        388098,
+        222140
+      ],
+      "mb1_dot2_fps": [
+        46.6,
+        56.1
+      ],
+      "mb2_main_calls": [
+        153,
+        120
+      ],
+      "mb2_dot2_calls": [
+        141,
+        116
+      ],
+      "mb2_diff_calls": [
+        -12,
+        -4
+      ]
+    },
+    {
+      "id": "I",
+      "pc_main_fps": [
+        46.6,
+        49
+      ],
+      "pc_dot2_fps": [
+        26.3,
+        32.4
+      ],
+      "pc_main_calls": [
+        379,
+        222
+      ],
+      "pc_dot2_calls": [
+        386,
+        239
+      ],
+      "pc_main_tris": [
+        696560,
+        469307
+      ],
+      "pc_dot2_tris": [
+        811714,
+        576427
+      ],
+      "mb1_main_calls": [
+        253,
+        163
+      ],
+      "mb1_dot2_calls": [
+        254,
+        162
+      ],
+      "mb1_diff_calls": [
+        1,
+        -1
+      ],
+      "mb1_dot2_tris": [
+        385673,
+        260452
+      ],
+      "mb1_dot2_fps": [
+        43.8,
+        45.3
+      ],
+      "mb2_main_calls": [
+        220,
+        163
+      ],
+      "mb2_dot2_calls": [
+        214,
+        140
+      ],
+      "mb2_diff_calls": [
+        -6,
+        -23
+      ]
+    },
+    {
+      "id": "plaza",
+      "pc_main_fps": [
+        57.8,
+        57.5
+      ],
+      "pc_dot2_fps": [
+        11.2,
+        35.9
+      ],
+      "pc_main_calls": [
+        342,
+        228
+      ],
+      "pc_dot2_calls": [
+        340,
+        234
+      ],
+      "pc_main_tris": [
+        982258,
+        740941
+      ],
+      "pc_dot2_tris": [
+        1044314,
+        804254
+      ],
+      "mb1_main_calls": [
+        220,
+        186
+      ],
+      "mb1_dot2_calls": [
+        217,
+        179
+      ],
+      "mb1_diff_calls": [
+        -3,
+        -7
+      ],
+      "mb1_dot2_tris": [
+        575944,
+        443022
+      ],
+      "mb1_dot2_fps": [
+        57.1,
+        30.3
+      ],
+      "mb2_main_calls": [
+        184,
+        173
+      ],
+      "mb2_dot2_calls": [
+        169,
+        169
+      ],
+      "mb2_diff_calls": [
+        -15,
+        -4
+      ]
+    },
+    {
+      "id": "zen",
+      "pc_main_fps": [
+        24.3,
+        60.2
+      ],
+      "pc_dot2_fps": [
+        33.5,
+        20.4
+      ],
+      "pc_main_calls": [
+        368,
+        221
+      ],
+      "pc_dot2_calls": [
+        383,
+        235
+      ],
+      "pc_main_tris": [
+        678532,
+        465832
+      ],
+      "pc_dot2_tris": [
+        800725,
+        564840
+      ],
+      "mb1_main_calls": [
+        245,
+        154
+      ],
+      "mb1_dot2_calls": [
+        252,
+        163
+      ],
+      "mb1_diff_calls": [
+        7,
+        9
+      ],
+      "mb1_dot2_tris": [
+        378495,
+        261525
+      ],
+      "mb1_dot2_fps": [
+        42.4,
+        45.6
+      ],
+      "mb2_main_calls": [
+        207,
+        140
+      ],
+      "mb2_dot2_calls": [
+        202,
+        139
+      ],
+      "mb2_diff_calls": [
+        -5,
+        -1
+      ]
+    },
+    {
+      "id": "destiny",
+      "pc_main_fps": [
+        43.1,
+        54.5
+      ],
+      "pc_dot2_fps": [
+        51.2,
+        58.5
+      ],
+      "pc_main_calls": [
+        203,
+        128
+      ],
+      "pc_dot2_calls": [
+        198,
+        127
+      ],
+      "pc_main_tris": [
+        486708,
+        286072
+      ],
+      "pc_dot2_tris": [
+        508031,
+        301973
+      ],
+      "mb1_main_calls": [
+        127,
+        90
+      ],
+      "mb1_dot2_calls": [
+        128,
+        94
+      ],
+      "mb1_diff_calls": [
+        1,
+        4
+      ],
+      "mb1_dot2_tris": [
+        195351,
+        159654
+      ],
+      "mb1_dot2_fps": [
+        37.9,
+        47.8
+      ],
+      "mb2_main_calls": [
+        90,
+        79
+      ],
+      "mb2_dot2_calls": [
+        93,
+        78
+      ],
+      "mb2_diff_calls": [
+        3,
+        -1
+      ]
+    },
+    {
+      "id": "acad-quay",
+      "pc_main_fps": [
+        18.9,
+        22.8
+      ],
+      "pc_dot2_fps": [
+        10.2,
+        28.7
+      ],
+      "pc_main_calls": [
+        238,
+        124
+      ],
+      "pc_dot2_calls": [
+        252,
+        133
+      ],
+      "pc_main_tris": [
+        713966,
+        365505
+      ],
+      "pc_dot2_tris": [
+        773105,
+        435211
+      ],
+      "mb1_main_calls": [
+        166,
+        131
+      ],
+      "mb1_dot2_calls": [
+        179,
+        113
+      ],
+      "mb1_diff_calls": [
+        13,
+        -18
+      ],
+      "mb1_dot2_tris": [
+        446603,
+        335995
+      ],
+      "mb1_dot2_fps": [
+        32.2,
+        40.1
+      ],
+      "mb2_main_calls": [
+        137,
+        151
+      ],
+      "mb2_dot2_calls": [
+        134,
+        93
+      ],
+      "mb2_diff_calls": [
+        -3,
+        -58
+      ]
+    },
+    {
+      "id": "acad-castle",
+      "pc_main_fps": [
+        17.5,
+        33.6
+      ],
+      "pc_dot2_fps": [
+        13.5,
+        26.8
+      ],
+      "pc_main_calls": [
+        285,
+        212
+      ],
+      "pc_dot2_calls": [
+        291,
+        272
+      ],
+      "pc_main_tris": [
+        588120,
+        575424
+      ],
+      "pc_dot2_tris": [
+        633352,
+        695321
+      ],
+      "mb1_main_calls": [
+        169,
+        142
+      ],
+      "mb1_dot2_calls": [
+        173,
+        153
+      ],
+      "mb1_diff_calls": [
+        4,
+        11
+      ],
+      "mb1_dot2_tris": [
+        400025,
+        382220
+      ],
+      "mb1_dot2_fps": [
+        43.4,
+        34.4
+      ],
+      "mb2_main_calls": [
+        131,
+        132
+      ],
+      "mb2_dot2_calls": [
+        131,
+        132
+      ],
+      "mb2_diff_calls": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "alley",
+      "pc_main_fps": [
+        27.2,
+        35.5
+      ],
+      "pc_dot2_fps": [
+        28.1,
+        47
+      ],
+      "pc_main_calls": [
+        281,
+        193
+      ],
+      "pc_dot2_calls": [
+        259,
+        189
+      ],
+      "pc_main_tris": [
+        948626,
+        665162
+      ],
+      "pc_dot2_tris": [
+        948504,
+        671602
+      ],
+      "mb1_main_calls": [
+        192,
+        180
+      ],
+      "mb1_dot2_calls": [
+        199,
+        134
+      ],
+      "mb1_diff_calls": [
+        7,
+        -46
+      ],
+      "mb1_dot2_tris": [
+        733687,
+        579576
+      ],
+      "mb1_dot2_fps": [
+        10.8,
+        43.9
+      ],
+      "mb2_main_calls": [
+        133,
+        124
+      ],
+      "mb2_dot2_calls": [
+        141,
+        131
+      ],
+      "mb2_diff_calls": [
+        8,
+        7
+      ]
+    },
+    {
+      "id": "acad-forest",
+      "pc_main_fps": [
+        54.5,
+        59.5
+      ],
+      "pc_dot2_fps": [
+        60.2,
+        60.2
+      ],
+      "pc_main_calls": [
+        169,
+        122
+      ],
+      "pc_dot2_calls": [
+        174,
+        124
+      ],
+      "pc_main_tris": [
+        452166,
+        156146
+      ],
+      "pc_dot2_tris": [
+        503220,
+        180368
+      ],
+      "mb1_main_calls": [
+        117,
+        90
+      ],
+      "mb1_dot2_calls": [
+        118,
+        94
+      ],
+      "mb1_diff_calls": [
+        1,
+        4
+      ],
+      "mb1_dot2_tris": [
+        272015,
+        117532
+      ],
+      "mb1_dot2_fps": [
+        19.9,
+        56.9
+      ],
+      "mb2_main_calls": [
+        81,
+        83
+      ],
+      "mb2_dot2_calls": [
+        75,
+        81
+      ],
+      "mb2_diff_calls": [
+        -6,
+        -2
+      ]
+    },
+    {
+      "id": "acad-village",
+      "pc_main_fps": [
+        31.7,
+        49.2
+      ],
+      "pc_dot2_fps": [
+        35,
+        40.5
+      ],
+      "pc_main_calls": [
+        174,
+        111
+      ],
+      "pc_dot2_calls": [
+        179,
+        121
+      ],
+      "pc_main_tris": [
+        772427,
+        269857
+      ],
+      "pc_dot2_tris": [
+        821399,
+        333989
+      ],
+      "mb1_main_calls": [
+        130,
+        91
+      ],
+      "mb1_dot2_calls": [
+        134,
+        105
+      ],
+      "mb1_diff_calls": [
+        4,
+        14
+      ],
+      "mb1_dot2_tris": [
+        523054,
+        241461
+      ],
+      "mb1_dot2_fps": [
+        39.3,
+        37.4
+      ],
+      "mb2_main_calls": [
+        101,
+        89
+      ],
+      "mb2_dot2_calls": [
+        97,
+        90
+      ],
+      "mb2_diff_calls": [
+        -4,
+        1
+      ]
+    },
+    {
+      "id": "reg:snow",
+      "pc_main_fps": [
+        60.6,
+        59.8
+      ],
+      "pc_dot2_fps": [
+        46.2,
+        40.7
+      ],
+      "pc_main_calls": [
+        107,
+        68
+      ],
+      "pc_dot2_calls": [
+        112,
+        78
+      ],
+      "pc_main_tris": [
+        192793,
+        134829
+      ],
+      "pc_dot2_tris": [
+        217376,
+        167673
+      ],
+      "mb1_main_calls": [
+        77,
+        51
+      ],
+      "mb1_dot2_calls": [
+        79,
+        57
+      ],
+      "mb1_diff_calls": [
+        2,
+        6
+      ],
+      "mb1_dot2_tris": [
+        122788,
+        115336
+      ],
+      "mb1_dot2_fps": [
+        58.4,
+        40.1
+      ],
+      "mb2_main_calls": [
+        53,
+        42
+      ],
+      "mb2_dot2_calls": [
+        40,
+        43
+      ],
+      "mb2_diff_calls": [
+        -13,
+        1
+      ]
+    },
+    {
+      "id": "reg:village",
+      "pc_main_fps": [
+        58.9,
+        60
+      ],
+      "pc_dot2_fps": [
+        17,
+        44.8
+      ],
+      "pc_main_calls": [
+        128,
+        62
+      ],
+      "pc_dot2_calls": [
+        139,
+        91
+      ],
+      "pc_main_tris": [
+        342177,
+        117915
+      ],
+      "pc_dot2_tris": [
+        460426,
+        189922
+      ],
+      "mb1_main_calls": [
+        83,
+        38
+      ],
+      "mb1_dot2_calls": [
+        90,
+        63
+      ],
+      "mb1_diff_calls": [
+        7,
+        25
+      ],
+      "mb1_dot2_tris": [
+        210533,
+        132654
+      ],
+      "mb1_dot2_fps": [
+        59.7,
+        50.5
+      ],
+      "mb2_main_calls": [
+        52,
+        44
+      ],
+      "mb2_dot2_calls": [
+        50,
+        40
+      ],
+      "mb2_diff_calls": [
+        -2,
+        -4
+      ]
+    },
+    {
+      "id": "reg:coral",
+      "pc_main_fps": [
+        60.1,
+        60.3
+      ],
+      "pc_dot2_fps": [
+        32.1,
+        49.9
+      ],
+      "pc_main_calls": [
+        115,
+        75
+      ],
+      "pc_dot2_calls": [
+        107,
+        74
+      ],
+      "pc_main_tris": [
+        305531,
+        136772
+      ],
+      "pc_dot2_tris": [
+        303434,
+        135025
+      ],
+      "mb1_main_calls": [
+        72,
+        49
+      ],
+      "mb1_dot2_calls": [
+        70,
+        46
+      ],
+      "mb1_diff_calls": [
+        -2,
+        -3
+      ],
+      "mb1_dot2_tris": [
+        109328,
+        69810
+      ],
+      "mb1_dot2_fps": [
+        60.8,
+        43.6
+      ],
+      "mb2_main_calls": [
+        43,
+        44
+      ],
+      "mb2_dot2_calls": [
+        39,
+        41
+      ],
+      "mb2_diff_calls": [
+        -4,
+        -3
+      ]
+    },
+    {
+      "id": "reg:future",
+      "pc_main_fps": [
+        58.6,
+        60
+      ],
+      "pc_dot2_fps": [
+        52.3,
+        56.6
+      ],
+      "pc_main_calls": [
+        100,
+        75
+      ],
+      "pc_dot2_calls": [
+        108,
+        82
+      ],
+      "pc_main_tris": [
+        263165,
+        103345
+      ],
+      "pc_dot2_tris": [
+        335063,
+        179083
+      ],
+      "mb1_main_calls": [
+        74,
+        48
+      ],
+      "mb1_dot2_calls": [
+        90,
+        77
+      ],
+      "mb1_diff_calls": [
+        16,
+        29
+      ],
+      "mb1_dot2_tris": [
+        168706,
+        132576
+      ],
+      "mb1_dot2_fps": [
+        29.1,
+        49.6
+      ],
+      "mb2_main_calls": [
+        44,
+        41
+      ],
+      "mb2_dot2_calls": [
+        42,
+        38
+      ],
+      "mb2_diff_calls": [
+        -2,
+        -3
+      ]
+    },
+    {
+      "id": "mp:Hải đăng Mũi Sóng",
+      "pc_main_fps": [
+        53.2,
+        60.1
+      ],
+      "pc_dot2_fps": [
+        28.9,
+        12
+      ],
+      "pc_main_calls": [
+        202,
+        103
+      ],
+      "pc_dot2_calls": [
+        196,
+        104
+      ],
+      "pc_main_tris": [
+        376003,
+        160574
+      ],
+      "pc_dot2_tris": [
+        417075,
+        165255
+      ],
+      "mb1_main_calls": [
+        127,
+        69
+      ],
+      "mb1_dot2_calls": [
+        126,
+        76
+      ],
+      "mb1_diff_calls": [
+        -1,
+        7
+      ],
+      "mb1_dot2_tris": [
+        150007,
+        98307
+      ],
+      "mb1_dot2_fps": [
+        16.5,
+        46.3
+      ],
+      "mb2_main_calls": [
+        97,
+        72
+      ],
+      "mb2_dot2_calls": [
+        94,
+        70
+      ],
+      "mb2_diff_calls": [
+        -3,
+        -2
+      ]
+    },
+    {
+      "id": "mp:Bến thuyền ra Hải đăng",
+      "pc_main_fps": [
+        55.3,
+        59.9
+      ],
+      "pc_dot2_fps": [
+        26.3,
+        33.2
+      ],
+      "pc_main_calls": [
+        264,
+        111
+      ],
+      "pc_dot2_calls": [
+        250,
+        111
+      ],
+      "pc_main_tris": [
+        656574,
+        196330
+      ],
+      "pc_dot2_tris": [
+        706015,
+        255188
+      ],
+      "mb1_main_calls": [
+        141,
+        87
+      ],
+      "mb1_dot2_calls": [
+        140,
+        88
+      ],
+      "mb1_diff_calls": [
+        -1,
+        1
+      ],
+      "mb1_dot2_tris": [
+        261883,
+        141820
+      ],
+      "mb1_dot2_fps": [
+        36.8,
+        38.9
+      ],
+      "mb2_main_calls": [
+        106,
+        81
+      ],
+      "mb2_dot2_calls": [
+        105,
+        78
+      ],
+      "mb2_diff_calls": [
+        -1,
+        -3
+      ]
+    },
+    {
+      "id": "mp:Học viện Pha Lê",
+      "pc_main_fps": [
+        20.5,
+        35.2
+      ],
+      "pc_dot2_fps": [
+        11.6,
+        13.1
+      ],
+      "pc_main_calls": [
+        303,
+        301
+      ],
+      "pc_dot2_calls": [
+        277,
+        339
+      ],
+      "pc_main_tris": [
+        620208,
+        619462
+      ],
+      "pc_dot2_tris": [
+        612170,
+        748303
+      ],
+      "mb1_main_calls": [
+        200,
+        231
+      ],
+      "mb1_dot2_calls": [
+        221,
+        189
+      ],
+      "mb1_diff_calls": [
+        21,
+        -42
+      ],
+      "mb1_dot2_tris": [
+        469095,
+        402772
+      ],
+      "mb1_dot2_fps": [
+        13.3,
+        20.4
+      ],
+      "mb2_main_calls": [
+        142,
+        151
+      ],
+      "mb2_dot2_calls": [
+        139,
+        163
+      ],
+      "mb2_diff_calls": [
+        -3,
+        12
+      ]
+    },
+    {
+      "id": "mp:Đảo Đồi Thông",
+      "pc_main_fps": [
+        60,
+        59
+      ],
+      "pc_dot2_fps": [
+        21.9,
+        45.7
+      ],
+      "pc_main_calls": [
+        177,
+        72
+      ],
+      "pc_dot2_calls": [
+        163,
+        72
+      ],
+      "pc_main_tris": [
+        355274,
+        145206
+      ],
+      "pc_dot2_tris": [
+        367037,
+        143554
+      ],
+      "mb1_main_calls": [
+        92,
+        53
+      ],
+      "mb1_dot2_calls": [
+        83,
+        51
+      ],
+      "mb1_diff_calls": [
+        -9,
+        -2
+      ],
+      "mb1_dot2_tris": [
+        105339,
+        93927
+      ],
+      "mb1_dot2_fps": [
+        52.3,
+        49.5
+      ],
+      "mb2_main_calls": [
+        58,
+        50
+      ],
+      "mb2_dot2_calls": [
+        48,
+        46
+      ],
+      "mb2_diff_calls": [
+        -10,
+        -4
+      ]
+    },
+    {
+      "id": "mp:Ga Tàu Pha Lê",
+      "pc_main_fps": [
+        13.8,
+        41.5
+      ],
+      "pc_dot2_fps": [
+        8.1,
+        26.3
+      ],
+      "pc_main_calls": [
+        414,
+        170
+      ],
+      "pc_dot2_calls": [
+        380,
+        326
+      ],
+      "pc_main_tris": [
+        818436,
+        362014
+      ],
+      "pc_dot2_tris": [
+        802745,
+        602630
+      ],
+      "mb1_main_calls": [
+        241,
+        126
+      ],
+      "mb1_dot2_calls": [
+        243,
+        140
+      ],
+      "mb1_diff_calls": [
+        2,
+        14
+      ],
+      "mb1_dot2_tris": [
+        345885,
+        233535
+      ],
+      "mb1_dot2_fps": [
+        29.2,
+        18.5
+      ],
+      "mb2_main_calls": [
+        175,
+        91
+      ],
+      "mb2_dot2_calls": [
+        171,
+        90
+      ],
+      "mb2_diff_calls": [
+        -4,
+        -1
+      ]
+    },
+    {
+      "id": "mp:Ga Học viện",
+      "pc_main_fps": [
+        18.5,
+        19.2
+      ],
+      "pc_dot2_fps": [
+        11.1,
+        13.7
+      ],
+      "pc_main_calls": [
+        383,
+        163
+      ],
+      "pc_dot2_calls": [
+        385,
+        345
+      ],
+      "pc_main_tris": [
+        716077,
+        410661
+      ],
+      "pc_dot2_tris": [
+        751377,
+        781938
+      ],
+      "mb1_main_calls": [
+        240,
+        206
+      ],
+      "mb1_dot2_calls": [
+        214,
+        200
+      ],
+      "mb1_diff_calls": [
+        -26,
+        -6
+      ],
+      "mb1_dot2_tris": [
+        472610,
+        478915
+      ],
+      "mb1_dot2_fps": [
+        13,
+        27.5
+      ],
+      "mb2_main_calls": [
+        168,
+        118
+      ],
+      "mb2_dot2_calls": [
+        161,
+        121
+      ],
+      "mb2_diff_calls": [
+        -7,
+        3
+      ]
+    },
+    {
+      "id": "mp:Làng chài Vịnh Én",
+      "pc_main_fps": [
+        39.4,
+        53.6
+      ],
+      "pc_dot2_fps": [
+        36.3,
+        35.5
+      ],
+      "pc_main_calls": [
+        211,
+        165
+      ],
+      "pc_dot2_calls": [
+        213,
+        177
+      ],
+      "pc_main_tris": [
+        451455,
+        398122
+      ],
+      "pc_dot2_tris": [
+        514297,
+        432692
+      ],
+      "mb1_main_calls": [
+        155,
+        132
+      ],
+      "mb1_dot2_calls": [
+        159,
+        127
+      ],
+      "mb1_diff_calls": [
+        4,
+        -5
+      ],
+      "mb1_dot2_tris": [
+        269935,
+        272691
+      ],
+      "mb1_dot2_fps": [
+        32.3,
+        43.8
+      ],
+      "mb2_main_calls": [
+        120,
+        122
+      ],
+      "mb2_dot2_calls": [
+        121,
+        122
+      ],
+      "mb2_diff_calls": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "mp:Bến phà Làng chài",
+      "pc_main_fps": [
+        58.5,
+        53.4
+      ],
+      "pc_dot2_fps": [
+        43.4,
+        58.6
+      ],
+      "pc_main_calls": [
+        157,
+        155
+      ],
+      "pc_dot2_calls": [
+        168,
+        164
+      ],
+      "pc_main_tris": [
+        350580,
+        355833
+      ],
+      "pc_dot2_tris": [
+        401083,
+        394567
+      ],
+      "mb1_main_calls": [
+        102,
+        125
+      ],
+      "mb1_dot2_calls": [
+        102,
+        120
+      ],
+      "mb1_diff_calls": [
+        0,
+        -5
+      ],
+      "mb1_dot2_tris": [
+        145412,
+        244952
+      ],
+      "mb1_dot2_fps": [
+        46,
+        30.4
+      ],
+      "mb2_main_calls": [
+        73,
+        115
+      ],
+      "mb2_dot2_calls": [
+        69,
+        115
+      ],
+      "mb2_diff_calls": [
+        -4,
+        0
+      ]
+    },
+    {
+      "id": "mp:Bến phà Làng nổi",
+      "pc_main_fps": [
+        52.3,
+        25.1
+      ],
+      "pc_dot2_fps": [
+        47.8,
+        58.6
+      ],
+      "pc_main_calls": [
+        137,
+        148
+      ],
+      "pc_dot2_calls": [
+        133,
+        152
+      ],
+      "pc_main_tris": [
+        341417,
+        286514
+      ],
+      "pc_dot2_tris": [
+        334678,
+        312098
+      ],
+      "mb1_main_calls": [
+        92,
+        114
+      ],
+      "mb1_dot2_calls": [
+        87,
+        110
+      ],
+      "mb1_diff_calls": [
+        -5,
+        -4
+      ],
+      "mb1_dot2_tris": [
+        136061,
+        180239
+      ],
+      "mb1_dot2_fps": [
+        60.1,
+        59.9
+      ],
+      "mb2_main_calls": [
+        60,
+        108
+      ],
+      "mb2_dot2_calls": [
+        59,
+        109
+      ],
+      "mb2_diff_calls": [
+        -1,
+        1
+      ]
+    },
+    {
+      "id": "mp:Bến phà Tây (cầu Làng Cổ)",
+      "pc_main_fps": [
+        59.9,
+        57.6
+      ],
+      "pc_dot2_fps": [
+        40.2,
+        30.2
+      ],
+      "pc_main_calls": [
+        147,
+        126
+      ],
+      "pc_dot2_calls": [
+        270,
+        123
+      ],
+      "pc_main_tris": [
+        367564,
+        233117
+      ],
+      "pc_dot2_tris": [
+        765443,
+        306740
+      ],
+      "mb1_main_calls": [
+        163,
+        73
+      ],
+      "mb1_dot2_calls": [
+        104,
+        71
+      ],
+      "mb1_diff_calls": [
+        -59,
+        -2
+      ],
+      "mb1_dot2_tris": [
+        194938,
+        128188
+      ],
+      "mb1_dot2_fps": [
+        44.3,
+        59.2
+      ],
+      "mb2_main_calls": [
+        135,
+        63
+      ],
+      "mb2_dot2_calls": [
+        123,
+        65
+      ],
+      "mb2_diff_calls": [
+        -12,
+        2
+      ]
+    },
+    {
+      "id": "mp:Lồng bè nuôi cá",
+      "pc_main_fps": [
+        55.5,
+        60.8
+      ],
+      "pc_dot2_fps": [
+        46.6,
+        49.6
+      ],
+      "pc_main_calls": [
+        132,
+        144
+      ],
+      "pc_dot2_calls": [
+        141,
+        142
+      ],
+      "pc_main_tris": [
+        319336,
+        325848
+      ],
+      "pc_dot2_tris": [
+        375778,
+        268095
+      ],
+      "mb1_main_calls": [
+        98,
+        113
+      ],
+      "mb1_dot2_calls": [
+        97,
+        107
+      ],
+      "mb1_diff_calls": [
+        -1,
+        -6
+      ],
+      "mb1_dot2_tris": [
+        137798,
+        206007
+      ],
+      "mb1_dot2_fps": [
+        60.1,
+        56.7
+      ],
+      "mb2_main_calls": [
+        65,
+        100
+      ],
+      "mb2_dot2_calls": [
+        70,
+        100
+      ],
+      "mb2_diff_calls": [
+        5,
+        0
+      ]
+    },
+    {
+      "id": "trainA",
+      "pc_main_fps": [
+        33.7,
+        49.4
+      ],
+      "pc_dot2_fps": [
+        24.5,
+        33.1
+      ],
+      "pc_main_calls": [
+        353,
+        165
+      ],
+      "pc_dot2_calls": [
+        361,
+        161
+      ],
+      "pc_main_tris": [
+        741819,
+        363293
+      ],
+      "pc_dot2_tris": [
+        798490,
+        390288
+      ],
+      "mb1_main_calls": [
+        168,
+        130
+      ],
+      "mb1_dot2_calls": [
+        171,
+        111
+      ],
+      "mb1_diff_calls": [
+        3,
+        -19
+      ],
+      "mb1_dot2_tris": [
+        298658,
+        190705
+      ],
+      "mb1_dot2_fps": [
+        40.3,
+        54
+      ],
+      "mb2_main_calls": [
+        115,
+        102
+      ],
+      "mb2_dot2_calls": [
+        102,
+        86
+      ],
+      "mb2_diff_calls": [
+        -13,
+        -16
+      ]
+    },
+    {
+      "id": "trainB",
+      "pc_main_fps": [
+        21.2,
+        24.1
+      ],
+      "pc_dot2_fps": [
+        12.7,
+        15.9
+      ],
+      "pc_main_calls": [
+        380,
+        160
+      ],
+      "pc_dot2_calls": [
+        358,
+        297
+      ],
+      "pc_main_tris": [
+        719219,
+        410382
+      ],
+      "pc_dot2_tris": [
+        764340,
+        724829
+      ],
+      "mb1_main_calls": [
+        215,
+        154
+      ],
+      "mb1_dot2_calls": [
+        205,
+        153
+      ],
+      "mb1_diff_calls": [
+        -10,
+        -1
+      ],
+      "mb1_dot2_tris": [
+        441757,
+        358205
+      ],
+      "mb1_dot2_fps": [
+        23.8,
+        26.4
+      ],
+      "mb2_main_calls": [
+        157,
+        122
+      ],
+      "mb2_dot2_calls": [
+        166,
+        117
+      ],
+      "mb2_diff_calls": [
+        9,
+        -5
+      ]
+    },
+    {
+      "id": "islet",
+      "pc_main_fps": [
+        55.7,
+        52.8
+      ],
+      "pc_dot2_fps": [
+        22.1,
+        36.9
+      ],
+      "pc_main_calls": [
+        172,
+        70
+      ],
+      "pc_dot2_calls": [
+        159,
+        69
+      ],
+      "pc_main_tris": [
+        358875,
+        147785
+      ],
+      "pc_dot2_tris": [
+        354583,
+        143514
+      ],
+      "mb1_main_calls": [
+        87,
+        52
+      ],
+      "mb1_dot2_calls": [
+        82,
+        53
+      ],
+      "mb1_diff_calls": [
+        -5,
+        1
+      ],
+      "mb1_dot2_tris": [
+        103923,
+        96199
+      ],
+      "mb1_dot2_fps": [
+        60,
+        48.7
+      ],
+      "mb2_main_calls": [
+        57,
+        48
+      ],
+      "mb2_dot2_calls": [
+        50,
+        45
+      ],
+      "mb2_diff_calls": [
+        -7,
+        -3
+      ]
+    }
+  ]
+}
