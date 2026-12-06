@@ -97,6 +97,17 @@ bpy.ops.uv.smart_project(angle_limit=1.15192, island_margin=0.0, area_weight=0.0
 bpy.ops.uv.select_all(action='SELECT')   # không chọn UV thì pack_islands bỏ qua → UV tràn ngoài [0,1]
 bpy.ops.uv.pack_islands(udim_source='CLOSEST_UDIM', rotate=True, scale=True, shape_method='CONCAVE', margin_method='FRACTION', margin=MARGIN_PX / size)
 bpy.ops.object.mode_set(mode='OBJECT')
+# pack_islands đôi khi để đảo tràn ra ngoài [0,1] (khu rất nhiều đảo) → co đều toàn bộ UV về ô 0-1 (giữ nguyên bố cục, không chồng đảo)
+_all = []
+for d in dups:
+    _a = [0.0] * (len(d.data.loops) * 2); d.data.uv_layers['LM'].data.foreach_get('uv', _a); _all.append(_a)
+_us = [x for a in _all for x in a[0::2]]; _vs = [x for a in _all for x in a[1::2]]
+if _us and (min(_us) < 0 or max(_us) > 1 or min(_vs) < 0 or max(_vs) > 1):
+    _m = MARGIN_PX / size; _u0, _v0 = min(_us), min(_vs); _sc = (1 - 2 * _m) / max(max(_us) - _u0, max(_vs) - _v0, 1e-9)
+    print('UV_CO_DEU: %.3f..%.3f → co x%.4f' % (min(min(_us), min(_vs)), max(max(_us), max(_vs)), _sc))
+    for d, a in zip(dups, _all):
+        a[0::2] = [_m + (x - _u0) * _sc for x in a[0::2]]; a[1::2] = [_m + (x - _v0) * _sc for x in a[1::2]]
+        d.data.uv_layers['LM'].data.foreach_set('uv', a)
 for (k, o), d in zip(targets, dups):
     if len(d.data.loops) == len(o.data.loops):
         uvs = [0.0] * (len(d.data.loops) * 2); d.data.uv_layers['LM'].data.foreach_get('uv', uvs)

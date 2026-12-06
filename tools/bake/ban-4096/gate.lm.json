@@ -1,0 +1,1 @@
+{"v": 1, "zone": "gate", "size": 4096, "samples": 4096, "scale": 1.25, "device": "OPTIX:NVIDIA GeForce GTX 1080 Ti", "meshes": {"gate-body#0": {"hash": "dkx558:92520", "n": 92520, "off": 0}, "gate-detail#0": {"hash": "121un6l:44484", "n": 44484, "off": 92520}, "gate-glow#0": {"hash": "1ew1snd:1752", "n": 1752, "off": 137004}}}

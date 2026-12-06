@@ -144,3 +144,6 @@
 03:20:08 ✓ nướng zone-E: ✓ ảnh ánh sáng zone-E: 1 lưới, 48102 đỉnh, 4096px × 4096 mẫu, TB 0.258 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 5.7s, nướng 367.7s, tổng 386.8s → client/assets/baked/zone-E-lm.webp
 03:20:49 ✗ nướng academy: ✗ nướng hỏng sau 3 lần
 03:21:32 ✗ nướng train-track: ✗ nướng hỏng sau 3 lần
+03:26:32 ✓ nướng zone-school: ✓ ảnh ánh sáng zone-school: 3 lưới, 166677 đỉnh, 4096px × 4096 mẫu, TB 0.12 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 16.2s, nướng 661.4s, tổng 694.1s → client/assets/baked/zone-school-lm.webp
+03:28:39 ✓ nướng zone-B: ✓ ảnh ánh sáng zone-B: 4 lưới, 78006 đỉnh, 4096px × 4096 mẫu, TB 0.121 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 68.6s, nướng 873.4s, tổng 958.1s → client/assets/baked/zone-B-lm.webp
+03:28:39 HẾT nướng bù
