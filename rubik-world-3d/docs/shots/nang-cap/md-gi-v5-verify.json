@@ -1,0 +1,1076 @@
+{
+  "pc": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mobile": false,
+    "query": "",
+    "zones": [
+      {
+        "id": "G",
+        "info": {
+          "vis": true,
+          "q": 0,
+          "children": [
+            {
+              "name": "G-detail-grass-ground",
+              "inst": false,
+              "count": 1,
+              "tris": 4992,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-static",
+              "inst": false,
+              "count": 1,
+              "tris": 9282,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "",
+              "inst": false,
+              "count": 1,
+              "tris": 9282,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-static@-3,2",
+              "inst": false,
+              "count": 1,
+              "tris": 6188,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-4,2",
+              "inst": false,
+              "count": 1,
+              "tris": 1788,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-4,3",
+              "inst": false,
+              "count": 1,
+              "tris": 860,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-3,3",
+              "inst": false,
+              "count": 1,
+              "tris": 354,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-2,2",
+              "inst": false,
+              "count": 1,
+              "tris": 86,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-2,3",
+              "inst": false,
+              "count": 1,
+              "tris": 6,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-tree-trunk",
+              "inst": true,
+              "count": 16,
+              "tris": 1344,
+              "itemR": 2.2,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-tree-canopy",
+              "inst": true,
+              "count": 16,
+              "tris": 1600,
+              "itemR": 2.8,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-bed-flower",
+              "inst": true,
+              "count": 195,
+              "tris": 3900,
+              "itemR": 0.4,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-window",
+              "inst": true,
+              "count": 110,
+              "tris": 11000,
+              "itemR": 1.2,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-flower-bush",
+              "inst": true,
+              "count": 100,
+              "tris": 9200,
+              "itemR": 1.1,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-grass-tuft",
+              "inst": true,
+              "count": 130,
+              "tris": 3900,
+              "itemR": 0.85,
+              "castShadow": false
+            }
+          ]
+        },
+        "groundOn": {
+          "calls": 283,
+          "tris": 864509
+        },
+        "groundOff": {
+          "calls": 274,
+          "tris": 810011
+        },
+        "groundDiffCalls": 9,
+        "topOn": {
+          "calls": 141,
+          "tris": 354958
+        },
+        "topOff": {
+          "calls": 132,
+          "tris": 275720
+        },
+        "topDiffCalls": 9
+      },
+      {
+        "id": "I",
+        "info": {
+          "vis": true,
+          "q": 0,
+          "children": [
+            {
+              "name": "I-detail-grass-ground",
+              "inst": false,
+              "count": 1,
+              "tris": 1760,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-static",
+              "inst": false,
+              "count": 1,
+              "tris": 5936,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "",
+              "inst": false,
+              "count": 1,
+              "tris": 5936,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-static@-3,-3",
+              "inst": false,
+              "count": 1,
+              "tris": 3853,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "I-detail-static@-4,-3",
+              "inst": false,
+              "count": 1,
+              "tris": 1149,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "I-detail-static@-3,-4",
+              "inst": false,
+              "count": 1,
+              "tris": 650,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "I-detail-static@-4,-4",
+              "inst": false,
+              "count": 1,
+              "tris": 284,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "I-detail-tree-trunk",
+              "inst": true,
+              "count": 30,
+              "tris": 1800,
+              "itemR": 2,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-tree-round",
+              "inst": true,
+              "count": 19,
+              "tris": 1520,
+              "itemR": 2.8,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-tree-pine",
+              "inst": true,
+              "count": 11,
+              "tris": 462,
+              "itemR": 2.8,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-fern-inst",
+              "inst": true,
+              "count": 300,
+              "tris": 18600,
+              "itemR": 1.9,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-moss-flower",
+              "inst": true,
+              "count": 160,
+              "tris": 7680,
+              "itemR": 1.2,
+              "castShadow": false
+            }
+          ]
+        },
+        "groundOn": {
+          "calls": 374,
+          "tris": 742238
+        },
+        "groundOff": {
+          "calls": 366,
+          "tris": 698544
+        },
+        "groundDiffCalls": 8,
+        "topOn": {
+          "calls": 257,
+          "tris": 590714
+        },
+        "topOff": {
+          "calls": 250,
+          "tris": 552956
+        },
+        "topDiffCalls": 7
+      }
+    ],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "failed404": [
+      "http://localhost:3653/assets/baked/school-campus.lm.json",
+      "http://localhost:3653/assets/baked/school-campus.lm.bin",
+      "http://localhost:3653/assets/baked/airport.lm.json",
+      "http://localhost:3653/assets/baked/airport.lm.bin",
+      "http://localhost:3653/assets/baked/train-stations.lm.json",
+      "http://localhost:3653/assets/baked/train-stations.lm.bin",
+      "http://localhost:3653/assets/baked/destiny.lm.json",
+      "http://localhost:3653/assets/baked/destiny.lm.bin",
+      "http://localhost:3653/assets/baked/destiny-out.lm.json",
+      "http://localhost:3653/assets/baked/destiny-out.lm.bin",
+      "http://localhost:3653/assets/baked/sea-jetty-west.lm.json",
+      "http://localhost:3653/assets/baked/sea-jetty-west.lm.bin",
+      "http://localhost:3653/assets/baked/sea-pontoon.lm.json",
+      "http://localhost:3653/assets/baked/sea-pontoon.lm.bin",
+      "http://localhost:3653/assets/baked/sea-village.lm.json",
+      "http://localhost:3653/assets/baked/sea-village.lm.bin",
+      "http://localhost:3653/assets/baked/sea-cage.lm.json",
+      "http://localhost:3653/assets/baked/sea-cage.lm.bin",
+      "http://localhost:3653/assets/baked/gate.lm.json",
+      "http://localhost:3653/assets/baked/gate.lm.bin",
+      "http://localhost:3653/assets/baked/school-front.lm.json",
+      "http://localhost:3653/assets/baked/school-front.lm.bin",
+      "http://localhost:3653/assets/baked/plaza.lm.json",
+      "http://localhost:3653/assets/baked/plaza.lm.bin",
+      "http://localhost:3653/assets/baked/bodhi.lm.json",
+      "http://localhost:3653/assets/baked/bodhi.lm.bin",
+      "http://localhost:3653/assets/baked/zone-school.lm.json",
+      "http://localhost:3653/assets/baked/zone-school.lm.bin",
+      "http://localhost:3653/assets/baked/zen.lm.json",
+      "http://localhost:3653/assets/baked/zen.lm.bin",
+      "http://localhost:3653/assets/baked/town-homes.lm.json",
+      "http://localhost:3653/assets/baked/town-homes.lm.bin",
+      "http://localhost:3653/assets/baked/town-parks.lm.json",
+      "http://localhost:3653/assets/baked/town-parks.lm.bin",
+      "http://localhost:3653/assets/baked/town-npark.lm.json",
+      "http://localhost:3653/assets/baked/town-npark.lm.bin",
+      "http://localhost:3653/assets/baked/zone-E.lm.json",
+      "http://localhost:3653/assets/baked/zone-E.lm.bin",
+      "http://localhost:3653/assets/baked/zone-F.lm.json",
+      "http://localhost:3653/assets/baked/zone-F.lm.bin",
+      "http://localhost:3653/assets/baked/zone-G.lm.json",
+      "http://localhost:3653/assets/baked/zone-G.lm.bin",
+      "http://localhost:3653/assets/baked/zone-H.lm.json",
+      "http://localhost:3653/assets/baked/zone-H.lm.bin",
+      "http://localhost:3653/assets/baked/zone-C.lm.json",
+      "http://localhost:3653/assets/baked/zone-C.lm.bin",
+      "http://localhost:3653/assets/baked/zone-D.lm.json",
+      "http://localhost:3653/assets/baked/zone-D.lm.bin",
+      "http://localhost:3653/assets/baked/zone-B.lm.json",
+      "http://localhost:3653/assets/baked/zone-B.lm.bin",
+      "http://localhost:3653/assets/baked/temple-extra.lm.json",
+      "http://localhost:3653/assets/baked/temple-extra.lm.bin",
+      "http://localhost:3653/assets/baked/airport-tower.lm.json",
+      "http://localhost:3653/assets/baked/airport-tower.lm.bin",
+      "http://localhost:3653/assets/baked/station-marquise.lm.json",
+      "http://localhost:3653/assets/baked/station-marquise.lm.bin",
+      "http://localhost:3653/assets/baked/school-yard.lm.json",
+      "http://localhost:3653/assets/baked/school-yard.lm.bin",
+      "http://localhost:3653/assets/baked/train-track.lm.json",
+      "http://localhost:3653/assets/baked/train-track.lm.bin"
+    ]
+  },
+  "pcLow": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mobile": false,
+    "query": "?low",
+    "zones": [
+      {
+        "id": "G",
+        "info": {
+          "vis": false,
+          "q": 2,
+          "children": [
+            {
+              "name": "G-detail-grass-ground",
+              "inst": false,
+              "count": 1,
+              "tris": 4992,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-static",
+              "inst": false,
+              "count": 1,
+              "tris": 9282,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "",
+              "inst": false,
+              "count": 1,
+              "tris": 9282,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-static@-3,2",
+              "inst": false,
+              "count": 1,
+              "tris": 6188,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-4,2",
+              "inst": false,
+              "count": 1,
+              "tris": 1788,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-4,3",
+              "inst": false,
+              "count": 1,
+              "tris": 860,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-3,3",
+              "inst": false,
+              "count": 1,
+              "tris": 354,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-2,2",
+              "inst": false,
+              "count": 1,
+              "tris": 86,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-2,3",
+              "inst": false,
+              "count": 1,
+              "tris": 6,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-tree-trunk",
+              "inst": true,
+              "count": 16,
+              "tris": 1344,
+              "itemR": 2.2,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-tree-canopy",
+              "inst": true,
+              "count": 16,
+              "tris": 1600,
+              "itemR": 2.8,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-bed-flower",
+              "inst": true,
+              "count": 195,
+              "tris": 3900,
+              "itemR": 0.4,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-window",
+              "inst": true,
+              "count": 110,
+              "tris": 11000,
+              "itemR": 1.2,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-flower-bush",
+              "inst": true,
+              "count": 100,
+              "tris": 9200,
+              "itemR": 1.1,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-grass-tuft",
+              "inst": true,
+              "count": 130,
+              "tris": 3900,
+              "itemR": 0.85,
+              "castShadow": false
+            }
+          ]
+        },
+        "groundLow": {
+          "calls": 204,
+          "tris": 617856
+        }
+      },
+      {
+        "id": "I",
+        "info": {
+          "vis": false,
+          "q": 2,
+          "children": [
+            {
+              "name": "I-detail-grass-ground",
+              "inst": false,
+              "count": 1,
+              "tris": 1760,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-static",
+              "inst": false,
+              "count": 1,
+              "tris": 5936,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "",
+              "inst": false,
+              "count": 1,
+              "tris": 5936,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-static@-3,-3",
+              "inst": false,
+              "count": 1,
+              "tris": 3853,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "I-detail-static@-4,-3",
+              "inst": false,
+              "count": 1,
+              "tris": 1149,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "I-detail-static@-3,-4",
+              "inst": false,
+              "count": 1,
+              "tris": 650,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "I-detail-static@-4,-4",
+              "inst": false,
+              "count": 1,
+              "tris": 284,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "I-detail-tree-trunk",
+              "inst": true,
+              "count": 30,
+              "tris": 1800,
+              "itemR": 2,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-tree-round",
+              "inst": true,
+              "count": 19,
+              "tris": 1520,
+              "itemR": 2.8,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-tree-pine",
+              "inst": true,
+              "count": 11,
+              "tris": 462,
+              "itemR": 2.8,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-fern-inst",
+              "inst": true,
+              "count": 300,
+              "tris": 18600,
+              "itemR": 1.9,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-moss-flower",
+              "inst": true,
+              "count": 160,
+              "tris": 7680,
+              "itemR": 1.2,
+              "castShadow": false
+            }
+          ]
+        },
+        "groundLow": {
+          "calls": 279,
+          "tris": 454447
+        }
+      }
+    ],
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "failed404": [
+      "http://localhost:3653/assets/baked/school-campus.lm.json",
+      "http://localhost:3653/assets/baked/school-campus.lm.bin",
+      "http://localhost:3653/assets/baked/airport.lm.json",
+      "http://localhost:3653/assets/baked/airport.lm.bin",
+      "http://localhost:3653/assets/baked/train-stations.lm.json",
+      "http://localhost:3653/assets/baked/train-stations.lm.bin",
+      "http://localhost:3653/assets/baked/destiny.lm.json",
+      "http://localhost:3653/assets/baked/destiny.lm.bin",
+      "http://localhost:3653/assets/baked/destiny-out.lm.json",
+      "http://localhost:3653/assets/baked/destiny-out.lm.bin",
+      "http://localhost:3653/assets/baked/sea-jetty-west.lm.json",
+      "http://localhost:3653/assets/baked/sea-jetty-west.lm.bin",
+      "http://localhost:3653/assets/baked/sea-pontoon.lm.json",
+      "http://localhost:3653/assets/baked/sea-pontoon.lm.bin",
+      "http://localhost:3653/assets/baked/sea-village.lm.json",
+      "http://localhost:3653/assets/baked/sea-village.lm.bin",
+      "http://localhost:3653/assets/baked/sea-cage.lm.json",
+      "http://localhost:3653/assets/baked/sea-cage.lm.bin",
+      "http://localhost:3653/assets/baked/gate.lm.json",
+      "http://localhost:3653/assets/baked/gate.lm.bin",
+      "http://localhost:3653/assets/baked/school-front.lm.json",
+      "http://localhost:3653/assets/baked/school-front.lm.bin",
+      "http://localhost:3653/assets/baked/plaza.lm.json",
+      "http://localhost:3653/assets/baked/plaza.lm.bin",
+      "http://localhost:3653/assets/baked/bodhi.lm.json",
+      "http://localhost:3653/assets/baked/bodhi.lm.bin",
+      "http://localhost:3653/assets/baked/zone-school.lm.json",
+      "http://localhost:3653/assets/baked/zone-school.lm.bin",
+      "http://localhost:3653/assets/baked/zen.lm.json",
+      "http://localhost:3653/assets/baked/zen.lm.bin",
+      "http://localhost:3653/assets/baked/town-homes.lm.json",
+      "http://localhost:3653/assets/baked/town-homes.lm.bin",
+      "http://localhost:3653/assets/baked/town-parks.lm.json",
+      "http://localhost:3653/assets/baked/town-parks.lm.bin",
+      "http://localhost:3653/assets/baked/town-npark.lm.json",
+      "http://localhost:3653/assets/baked/town-npark.lm.bin",
+      "http://localhost:3653/assets/baked/zone-E.lm.json",
+      "http://localhost:3653/assets/baked/zone-E.lm.bin",
+      "http://localhost:3653/assets/baked/zone-F.lm.json",
+      "http://localhost:3653/assets/baked/zone-F.lm.bin",
+      "http://localhost:3653/assets/baked/zone-G.lm.json",
+      "http://localhost:3653/assets/baked/zone-G.lm.bin",
+      "http://localhost:3653/assets/baked/zone-H.lm.json",
+      "http://localhost:3653/assets/baked/zone-H.lm.bin",
+      "http://localhost:3653/assets/baked/zone-C.lm.json",
+      "http://localhost:3653/assets/baked/zone-C.lm.bin",
+      "http://localhost:3653/assets/baked/zone-D.lm.json",
+      "http://localhost:3653/assets/baked/zone-D.lm.bin",
+      "http://localhost:3653/assets/baked/zone-B.lm.json",
+      "http://localhost:3653/assets/baked/zone-B.lm.bin",
+      "http://localhost:3653/assets/baked/temple-extra.lm.json",
+      "http://localhost:3653/assets/baked/temple-extra.lm.bin",
+      "http://localhost:3653/assets/baked/airport-tower.lm.json",
+      "http://localhost:3653/assets/baked/airport-tower.lm.bin",
+      "http://localhost:3653/assets/baked/station-marquise.lm.json",
+      "http://localhost:3653/assets/baked/station-marquise.lm.bin",
+      "http://localhost:3653/assets/baked/school-yard.lm.json",
+      "http://localhost:3653/assets/baked/school-yard.lm.bin",
+      "http://localhost:3653/assets/baked/train-track.lm.json",
+      "http://localhost:3653/assets/baked/train-track.lm.bin"
+    ]
+  },
+  "mob": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mobile": true,
+    "query": "",
+    "zones": [
+      {
+        "id": "G",
+        "info": {
+          "vis": true,
+          "q": 1,
+          "children": [
+            {
+              "name": "G-detail-grass-ground",
+              "inst": false,
+              "count": 1,
+              "tris": 4992,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-static",
+              "inst": false,
+              "count": 1,
+              "tris": 9282,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "",
+              "inst": false,
+              "count": 1,
+              "tris": 9282,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-static@-3,2",
+              "inst": false,
+              "count": 1,
+              "tris": 6188,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-4,2",
+              "inst": false,
+              "count": 1,
+              "tris": 1788,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-4,3",
+              "inst": false,
+              "count": 1,
+              "tris": 860,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-3,3",
+              "inst": false,
+              "count": 1,
+              "tris": 354,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-2,2",
+              "inst": false,
+              "count": 1,
+              "tris": 86,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-static@-2,3",
+              "inst": false,
+              "count": 1,
+              "tris": 6,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "G-detail-tree-trunk",
+              "inst": true,
+              "count": 16,
+              "tris": 1344,
+              "itemR": 2.2,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-tree-canopy",
+              "inst": true,
+              "count": 16,
+              "tris": 1600,
+              "itemR": 2.8,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-bed-flower",
+              "inst": true,
+              "count": 195,
+              "tris": 3900,
+              "itemR": 0.4,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-window",
+              "inst": true,
+              "count": 110,
+              "tris": 11000,
+              "itemR": 1.2,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-flower-bush",
+              "inst": true,
+              "count": 100,
+              "tris": 9200,
+              "itemR": 1.1,
+              "castShadow": false
+            },
+            {
+              "name": "G-detail-grass-tuft",
+              "inst": true,
+              "count": 130,
+              "tris": 3900,
+              "itemR": 0.85,
+              "castShadow": false
+            }
+          ]
+        },
+        "groundOn": {
+          "calls": 157,
+          "tris": 431750
+        },
+        "groundOff": {
+          "calls": 165,
+          "tris": 408388
+        },
+        "groundDiffCalls": -8,
+        "topOn": {
+          "calls": 117,
+          "tris": 218859
+        },
+        "topOff": {
+          "calls": 103,
+          "tris": 154445
+        },
+        "topDiffCalls": 14
+      },
+      {
+        "id": "I",
+        "info": {
+          "vis": true,
+          "q": 1,
+          "children": [
+            {
+              "name": "I-detail-grass-ground",
+              "inst": false,
+              "count": 1,
+              "tris": 1760,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-static",
+              "inst": false,
+              "count": 1,
+              "tris": 5936,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "",
+              "inst": false,
+              "count": 1,
+              "tris": 5936,
+              "itemR": null,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-static@-3,-3",
+              "inst": false,
+              "count": 1,
+              "tris": 3797,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "I-detail-static@-4,-3",
+              "inst": false,
+              "count": 1,
+              "tris": 1093,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "I-detail-static@-3,-4",
+              "inst": false,
+              "count": 1,
+              "tris": 762,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "I-detail-static@-4,-4",
+              "inst": false,
+              "count": 1,
+              "tris": 284,
+              "itemR": null,
+              "castShadow": true
+            },
+            {
+              "name": "I-detail-tree-trunk",
+              "inst": true,
+              "count": 32,
+              "tris": 1920,
+              "itemR": 2,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-tree-round",
+              "inst": true,
+              "count": 20,
+              "tris": 1600,
+              "itemR": 2.8,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-tree-pine",
+              "inst": true,
+              "count": 12,
+              "tris": 504,
+              "itemR": 2.8,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-fern-inst",
+              "inst": true,
+              "count": 300,
+              "tris": 18600,
+              "itemR": 1.9,
+              "castShadow": false
+            },
+            {
+              "name": "I-detail-moss-flower",
+              "inst": true,
+              "count": 160,
+              "tris": 7680,
+              "itemR": 1.2,
+              "castShadow": false
+            }
+          ]
+        },
+        "groundOn": {
+          "calls": 234,
+          "tris": 318007
+        },
+        "groundOff": {
+          "calls": 213,
+          "tris": 265748
+        },
+        "groundDiffCalls": 21,
+        "topOn": {
+          "calls": 163,
+          "tris": 277973
+        },
+        "topOff": {
+          "calls": 155,
+          "tris": 236364
+        },
+        "topDiffCalls": 8
+      }
+    ],
+    "errors": [
+      "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+    ],
+    "failed404": []
+  }
+}
