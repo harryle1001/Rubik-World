@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { Batch } from '../academy/geo.js';
 import { matV, mat } from '../sample/palette.js';
 import { loadHero } from '../characters.js';
+import { buildDetail as detailA } from '../detail/trainA.js';   // lớp chi tiết đợt 2
 import { at, nearest, LEN, S_A0, S_A1, S_A, S_B0, S_B1, S_B, YA, YB, PLAT_H, PLAT_W, PHI } from './route.js';
 
 export const EDGE = 1.85;                                  // mép sân ga cách tim đường 1,85 m (toa rộng 3,24 m = 2φ)
@@ -200,6 +201,7 @@ export function buildStations(ctx) {
   }
   const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cpos, 3)); cg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
   const clock = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ map: ctex, transparent: true, alphaTest: 0.5 })); group.add(clock);
+  detailA(ctx, group);   // lớp chi tiết đợt 2 (detail-layer.js)
   ctx.scene.add(group);
 
   // ---------- học sinh chờ tàu ----------
