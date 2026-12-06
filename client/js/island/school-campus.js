@@ -292,7 +292,7 @@ export function createSchoolCampus(ctx) {
   // Tường vách ngăn 6 phòng học + 2 đầu hồi (chia đốt theo r & 3 tầng cao để collide.js kín ở mọi ô)
   for (const bi of [0, 2, 4, 6, 7, 9, 11, 13]) {
     const ba = bay0(bi), end = bi === 0 || bi === 6 || bi === 7 || bi === 13;
-    const ra = end ? r0 : rLoggia;
+    const ra = end && bi !== 0 && bi !== 13 ? r0 : rLoggia;   // đầu hồi 0/13: tầng trệt thông hành lang vòm → hiên nối tholos
     const nR = Math.ceil((r1 - ra) / 0.65);
     for (let j = 0; j < nR; j++) {
       const rr0 = ra + (r1 - ra) * j / nR, rr1 = ra + (r1 - ra) * (j + 1) / nR;
@@ -578,7 +578,8 @@ export function createSchoolCampus(ctx) {
     for (let k = 0; k < 5; k++) {
       const ta = (degC + (idx ? 1 : -1) * 2.5) * DEG + (k - 2) * 0.055, tr = 65 + (k % 2) * 11;
       const tx = tr * Math.cos(ta), tz = tr * Math.sin(ta);
-      if (Math.hypot(tx, tz) <= 78 && tz <= -42.5) {
+      const diag = Math.min(Math.abs(tx + tz), Math.abs(tx - tz)) / Math.SQRT2;   // cách tim 2 đại lộ chéo k=1/k=7
+      if (Math.hypot(tx, tz) <= 78 && tz <= -42.5 && diag >= 2.5 + PHI) {   // nửa mặt đường 2,5 m + lề φ
         kit(k % 2 ? 'qn_tree_a' : 'qn_tree_c', tx, Y, tz, 1.6 + (k % 3) * 0.2, k * 1.1);
         kit('qn_flowers', tx + 0.9, Y, tz - 0.8, 0.95, k);
       }
@@ -631,8 +632,8 @@ export function createSchoolCampus(ctx) {
     wm.place('campus-court', 'Sân danh dự', '⛲', 0, -53);
     wm.place('campus-gym', 'Nhà thể chất mở', '🏀', thCs[0].x, thCs[0].z);
     wm.place('campus-lib', 'Thư viện mở', '📖', thCs[1].x, thCs[1].z);
-    wm.sign(-37, -42, ['campus-court', 'campus-gym', 'campus-exedra', 'I']);
-    wm.sign(37, -42, ['campus-court', 'campus-lib', 'campus-exedra', 'C']);
+    wm.sign(-33.5, -42, ['campus-court', 'campus-gym', 'campus-exedra', 'I']);
+    wm.sign(33.5, -42, ['campus-court', 'campus-lib', 'campus-exedra', 'C']);
     wm.sign(-4.2, -65, ['campus-exedra', 'campus-gym', 'campus-lib', 'B']);
   }
 
