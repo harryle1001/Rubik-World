@@ -3,7 +3,7 @@
 // Rừng Thiền (cùng nền đất, tre/torii/koi/đá kê bước) nằm ở detail/zen.js.
 import * as THREE from 'three';
 import { EXTRA } from '../layout.js';
-import { createDetail, C, TF, fernGeo, stoneLamp, pot, kid } from './kit.js';
+import { createDetail, C, TF, fernGeo, tuftGeo, stoneLamp, pot, kid, lampPost } from './kit.js';
 
 export function buildDetail(ctx, root, ex = {}) {
   const R = EXTRA.find(e => e.id === 'I').r, { W } = TF;
@@ -41,5 +41,11 @@ export function buildDetail(ctx, root, ex = {}) {
     d.inst(fernGeo(), items, 0.7); }
   // 7) học sinh nhỏ ×3 trên lối vào đền
   { let n = 0; for (const [u, v] of [[-1.1, 8.0], [1.0, 11.2], [-0.5, 14.4]]) { const [x, z] = W(u, v); if (n < 3 && !d.occ.some(o => Math.hypot(x - o[0], z - o[1]) < 0.7)) { kid(b, x, H(x, z), z, TF.rot + Math.PI * (n % 2), [C.red, C.blue, C.yellow][n]); n++; } } }
+  // ===== VÒNG 2: tăng mật độ quanh đền (vùng camera trên/mặt đất nhìn thấy) =====
+  // đèn đá thêm ×10 hai bên rìa sân đền + dọc lối, lồng đèn trụ ×6, rêu/dương xỉ thêm ×90, cụm hoa dại ×40
+  { let n = 0; for (const [u, v] of [[-7.6, 4.8], [7.6, 4.8], [-7.6, -2], [7.6, -2], [-7.2, -9.6], [7.2, -9.6], [-5.8, 17], [5.8, 17], [-10, 12], [10, 12]]) if (n < 10 && place(u, v, 0.5, (x, z) => stoneLamp(b, x, H(x, z) - 0.04, z, C.cream))) n++; }
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) place(s * 5.2, 7 + k * 4.4, 0.4, (x, z) => lampPost(b, x, H(x, z) - 0.03, z, 2.4));
+  { const items = []; for (let i = 0; i < 500 && items.length < 90; i++) { const [x, z] = W(d.r2(-22, 22), d.r2(-14, 24)); if (d.free(x, z, 0.4)) { d.claim(x, z, 0.4); items.push({ x, y: H(x, z) - 0.02, z, s: d.r2(1.0, 1.7), ry: rnd() * 6.28, col: items.length % 3 ? C.green : C.greenL }); } } d.inst(fernGeo(), items, 1.7);
+    const fl = []; for (let i = 0; i < 400 && fl.length < 40; i++) { const [x, z] = W(d.r2(-20, 20), d.r2(-10, 22)); if (d.free(x, z, 0.3)) { d.claim(x, z, 0.3); fl.push({ x, y: H(x, z) - 0.02, z, s: d.r2(0.8, 1.2), ry: rnd() * 6.28, col: [C.flowerRed, C.yellow, C.flowerPink, C.white][fl.length % 4] }); } } d.inst(tuftGeo(), fl, 1.7); }
   return d.finish(root);
 }
