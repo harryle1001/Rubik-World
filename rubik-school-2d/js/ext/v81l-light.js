@@ -308,7 +308,7 @@ function v81lDrawP(V){
 // ================= 4. sau lớp tối: đèn, vũng sáng, đom đóm =================
 // gọi lại cho v81lEachLight (hàm cố định, không tạo closure mỗi khung)
 function v81lNoop(){}
-function v81lHalo(L, k){ const r = L.r*(L.kind === 'cuaso' ? .8 : 1); ctx.globalAlpha = Math.min(1, k*V81L.nk*(L.kind === 'cuaso' ? .42 : .55)); ctx.drawImage(V81L.spr.haloOf(L.ci), L.x - r, L.y - r, r*2, r*2); }
+function v81lHalo(L, k){ const r = L.r*(L.kind === 'cuaso' ? .72 : 1); ctx.globalAlpha = Math.min(1, k*V81L.nk*(L.kind === 'cuaso' ? .24 : .4)); ctx.drawImage(V81L.spr.haloOf(L.ci), L.x - r, L.y - r, r*2, r*2); }
 function v81lPushV25(L, k){ v25Push(L.x, L.y, L.r*(L.kind === 'cuaso' ? .7 : 1), k, 20 + L.ci); }
 const V81L_TN = ['Mượt', 'Cân bằng', 'Đẹp'];
 // chuỗi màu "rgb(…)" chỉ dựng lại khi màu đổi
