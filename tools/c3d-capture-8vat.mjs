@@ -19,15 +19,17 @@ await page.addInitScript(() => { try { localStorage.setItem('island.intro', '1')
 
 await page.goto(URL);
 await page.waitForFunction(() => window.__island && __island.school && __island.school.ready && __island.c3dProps && __island.c3dProps.loaded === 8, null, { timeout: 120000 });
-for (let k = 0; k < 12; k++) {
+for (let k = 0; k < 20; k++) {
   const busy = await page.evaluate(() => {
     const g = document.querySelector('#accBox:not([hidden]) [data-a="guest"]'); if (g) g.click();
     const s = document.querySelector('[data-s]'); if (s && s.offsetParent) s.click();
-    const n = document.querySelector('#stSay button.nx'); if (n && n.offsetParent) n.click();
-    return !!g || document.body.classList.contains('st-cut');
+    for (const b of document.querySelectorAll('button')) {
+      if (/Bỏ qua|Chơi ngay|Xong/.test(b.textContent) && b.offsetParent) b.click();
+    }
+    return !!g || document.body.classList.contains('st-cut') || (__island.player && __island.player.frozen);
   });
   if (!busy) break;
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(500);
 }
 await page.waitForFunction(() => !__island.loading.veil, null, { timeout: 60000 }).catch(() => {});
 
@@ -52,10 +54,10 @@ const metrics = await page.evaluate(() => {
   return { loaded: c.c3dProps.loaded, before, after, deltaCalls: after.calls - before.calls, pctCalls: +(((after.calls - before.calls) / Math.max(1, before.calls)) * 100).toFixed(1), ids: Object.keys(c.c3dProps.items) };
 });
 
-// Bật photoMode + tắt veil/HUD cho ảnh chụp rõ từng vật dưới nắng 14h
+// Bật freeCam (không bật photoMode để tránh photo.update ghi đè camera) + tắt veil/HUD
 await page.evaluate(() => {
   const c = __island;
-  c.photoMode = true;
+  c.photoMode = false;
   c.freeCam = true;
   c.sky.state.lock = 14;
   document.body.classList.remove('veil-on');
@@ -66,26 +68,25 @@ await page.evaluate(() => {
 
 for (const [tag, vp] of [['doc', { width: 390, height: 844 }], ['ngang', { width: 844, height: 390 }]]) {
   await page.setViewportSize(vp);
-  await page.evaluate(({ width, height }) => {
-    const c = __island;
-    c.camera.aspect = width / height;
-    c.camera.updateProjectionMatrix();
-    c.renderer.setSize(width, height);
-    if (c.post) c.post.setSize(width, height);
-  }, vp);
   for (const id of metrics.ids) {
-    await page.evaluate(id => {
+    const dataUrl = await page.evaluate(({ id, width, height }) => {
       const c = __island;
+      c.freeCam = true;
+      c.sky.state.lock = 14;
+      c.camera.aspect = width / height;
+      c.camera.updateProjectionMatrix();
+      c.renderer.setSize(width, height);
       const it = c.c3dProps.items[id];
       const [cx, cy, cz] = it.center;
       const d = it.camDist;
       const a = it.obj.rotation.y - Math.PI * 0.22;
       c.camera.position.set(cx + Math.sin(a) * d, cy + d * 0.25, cz + Math.cos(a) * d);
       c.camera.lookAt(cx, cy, cz);
-      c.post ? c.post.render() : c.renderer.render(c.scene, c.camera);
-    }, id);
-    await page.waitForTimeout(100);
-    await page.screenshot({ path: path.join(OUT, `${id}-${tag}.png`) });
+      c.renderer.setRenderTarget(null);
+      c.renderer.render(c.scene, c.camera);
+      return c.renderer.domElement.toDataURL('image/png');
+    }, { id, width: vp.width, height: vp.height });
+    fs.writeFileSync(path.join(OUT, `${id}-${tag}.png`), Buffer.from(dataUrl.split(',')[1], 'base64'));
   }
 }
 
