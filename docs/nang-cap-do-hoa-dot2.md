@@ -26,8 +26,10 @@ Luật gốc giữ nguyên: `docs/ke-hoach-nang-cap-do-hoa.md` mục 0 (không v
 | N6 Trung tâm | spawn Cổng trường (trường ×5 mới) · plaza Quảng trường — dùng ảnh trước MỚI (việc nướng sáng bước 0) |
 | N7 Thư viện cảnh | 4 mùa × toàn đảo, 4 buổi + thời tiết ở 3 góc mốc → bảng màu trời/sương/nắng cho `sky.js` |
 
-## Ngân sách (bắt buộc trong mọi spec)
-Ảnh trước cho thấy nhiều khu đang 200–310 lần vẽ (ngân sách 150). Chi tiết thêm phải **không tăng lần vẽ**: gộp vào lưới tĩnh của khu (`mergeGeometries`/Batch `matV`), vật lặp dùng InstancedMesh, LOD xa ẩn. Mỗi khu thêm ≤ 13k tam giác. Nướng sáng không thêm lần vẽ.
+## Ngân sách theo mức chất lượng (chủ dự án 2026-12-06: bỏ giới hạn cứng 150)
+- **Cao (máy tính)**: KHÔNG giới hạn lần vẽ / tam giác — chỉ cần ≥ 60 fps trên máy bàn. Chi tiết đợt 2 vẽ đầy đủ.
+- **Vừa / Thấp (điện thoại)**: giữ ≤ 150 lần vẽ, ≥ 40 fps. Mọi chi tiết thêm của đợt 2 nằm trong **lớp chi tiết** riêng của khu (`group.userData.detail = true`, đặt tên `<khu>-detail`): mức Vừa chỉ hiện trong φ⁵ ≈ 11 m… 68 m quanh người chơi, mức Thấp tắt hẳn. Tự hạ chất lượng (FPS < 40) cũng tắt lớp này.
+- Vẫn gộp lưới tĩnh (`mergeGeometries`/Batch `matV`) và InstancedMesh cho vật lặp — rẻ cho cả hai mức. Nướng sáng không thêm lần vẽ.
 
 ## Cổng Đạt
 Claude + Antigravity cùng chấm ≥ 9/10 (`antigravity-viec/thang-diem.md`) → gộp vào `do-hoa/dot2`. Hết đợt: test-web toàn đảo → gộp lên nhánh chính.
