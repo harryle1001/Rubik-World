@@ -1,0 +1,92 @@
+{
+ "res": [
+  {
+   "id": "spawn-ground",
+   "calls": 417,
+   "tris": 1211235,
+   "ql": 0
+  },
+  {
+   "id": "spawn-top",
+   "calls": 275,
+   "tris": 861859,
+   "ql": 0
+  },
+  {
+   "id": "plaza-ground",
+   "calls": 485,
+   "tris": 1289706,
+   "ql": 0
+  },
+  {
+   "id": "plaza-top",
+   "calls": 224,
+   "tris": 824151,
+   "ql": 0
+  },
+  {
+   "id": "plaza-ground2",
+   "calls": 455,
+   "tris": 1013665,
+   "ql": 0
+  },
+  {
+   "id": "plaza-ground3",
+   "calls": 532,
+   "tris": 1329909,
+   "ql": 0
+  },
+  {
+   "id": "plaza-stalls",
+   "calls": 441,
+   "tris": 973060,
+   "ql": 0
+  },
+  {
+   "id": "spawn-ground2",
+   "calls": 406,
+   "tris": 1217482,
+   "ql": 0
+  },
+  {
+   "id": "spawn-ground3",
+   "calls": 367,
+   "tris": 1088612,
+   "ql": 0
+  },
+  {
+   "id": "spawn-ground4",
+   "calls": 389,
+   "tris": 1170131,
+   "ql": 0
+  }
+ ],
+ "det": [
+  {
+   "n": "spawn-detail",
+   "vis": true,
+   "tris": 32288,
+   "counts": {
+    "lamp": 10,
+    "banner": 8,
+    "bunting": 16,
+    "bikeRack": 2,
+    "bike": 6,
+    "bench": 8,
+    "bed": 7,
+    "hedge": 14,
+    "tree": 10,
+    "kid": 12,
+    "pot": 6
+   }
+  }
+ ],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}
