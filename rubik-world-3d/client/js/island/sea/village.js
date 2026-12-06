@@ -165,14 +165,14 @@ export function createVillage(ctx) {
     for (const u of [J.U1 - 4.3, J.U1 - 1.1]) for (const v of [3, 9.5]) jb.cyl(-v, y, u, 0.09, 2.5, WOOD_D, 6);   // nhà chờ
     jb.gable(-10, -2.5, J.U1 - 4.9, J.U1 - 0.5, y + 2.5, 1.0, '#c9a15a'); jb.box(-8.6, -3.8, y + 0.4, y + 0.5, J.U1 - 4.1, J.U1 - 3.6, WOOD_L);
     jb.box(-1.36, -1.64 + 0.56, y + 3.3, y + 3.5, 1.4, 1.6, WOOD_D); for (const v of [-1.5, 1.5]) jb.cyl(-v, y, 1.5, 0.11, 3.4, WOOD_D, 6);   // cổng đầu cầu
-    const jm = new THREE.Mesh(jb.build(), matV()); jm.castShadow = true; jm.receiveShadow = true; wroot.add(jm); wroot.add(new THREE.Mesh(jg.build(), mat('lampGlow')));
+    const jm = new THREE.Mesh(jb.build(), matV()); jm.castShadow = true; jm.receiveShadow = true; wroot.add(jm); wroot.add(new THREE.Mesh(jg.build(), mat('lampGlow'))); applyBaked('sea-jetty-west', wroot);
   }
   {
     const jb = new Batch(), jg = new Batch();
     // ponton bến phà ở Làng nổi: sàn 4 × 4 m trên 4 thùng phuy, nối đầu cầu sẵn có
     { const Q = PONTOON, x0 = Q.x - Q.r, x1 = Q.x + Q.r, z0 = Q.z - Q.r, z1 = Q.z + Q.r; jb.box(x0, x1, Q.y - 0.16, Q.y, z0, z1, WOOD_L); for (const x of [x0 + 0.5, x1 - 0.5]) for (const z of [z0 + 0.5, z1 - 0.5]) jb.add(new THREE.CylinderGeometry(0.36, 0.36, 1.0, 8), '#2f6fc0', x, Q.y - 0.62, z);
       jb.cyl(x0 + 0.3, Q.y, z0 + 0.3, 0.07, 2.6, '#3a3344', 6); jg.add(new THREE.CylinderGeometry(0.15, 0.15, 0.34, 6), '#ffe3a0', x0 + 0.3, Q.y + 2.6, z0 + 0.3); jb.box(x0 + 0.6, x0 + 0.72, Q.y + 1.5, Q.y + 2.2, z0 + 0.1, z0 + 1.7, '#2c6455'); ctx.decks.push({ x0, x1, z0, z1, y: Q.y }); }
-    const jm = new THREE.Mesh(jb.build(), matV()); jm.castShadow = true; jm.receiveShadow = true; jm.name = 'sea-pontoon'; scene.add(jm); scene.add(new THREE.Mesh(jg.build(), mat('lampGlow')));
+    const jm = new THREE.Mesh(jb.build(), matV()); jm.castShadow = true; jm.receiveShadow = true; jm.name = 'sea-pontoon'; scene.add(jm); scene.add(new THREE.Mesh(jg.build(), mat('lampGlow'))); applyBaked('sea-pontoon', jm);
   }
 
   // ---------- lưới rùng (kéo lúc chiều): dây phao chữ U từ 2 người kéo trên bãi vòng ra biển 13 m ----------
@@ -186,7 +186,7 @@ export function createVillage(ctx) {
 
   // ---------- gom mesh tĩnh ----------
   const mesh = new THREE.Mesh(b.build(), archMat({ ground: -99, stone: false })); mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = 'sea-village-wood'; root.add(mesh);
-  applyBaked('sea-village', mesh); applyBaked('sea-cage', cage); applyBaked('sea-jetty-west', wroot); applyBaked('sea-pontoon', jm);
+  applyBaked('sea-village', mesh); applyBaked('sea-cage', cage);
   const lampMesh = new THREE.Mesh(glow.build(), mat('lampGlow')); root.add(lampMesh);
   // lưới: texture mắt lưới quả trám, cắt alpha
   const nc = document.createElement('canvas'); nc.width = nc.height = 64; { const k = nc.getContext('2d'); k.strokeStyle = '#2f7a5f'; k.lineWidth = 3; for (let i = -64; i < 128; i += 16) { k.beginPath(); k.moveTo(i, 0); k.lineTo(i + 64, 64); k.stroke(); k.beginPath(); k.moveTo(i + 64, 0); k.lineTo(i, 64); k.stroke(); } }
