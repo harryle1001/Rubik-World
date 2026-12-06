@@ -13,26 +13,30 @@ export const CAPES = [
 ];
 export const HATS = [{ id: 'hat-tim', name: 'Mũ chóp Sao Chổi', col: '#6b4aa8' }, { id: 'hat-lam', name: 'Nón lá', col: '#2a3f7a' }, { id: 'hat-do', name: 'Mũ len Quả Bông', col: '#8e2433' }];
 export const BROOMS = [{ id: 'broom', name: 'Chổi bay gỗ sồi', col: '#9a6a3e', price: 34 }, { id: 'broom-tre', name: 'Chổi Tre Gió Lộng', col: '#9cb85a', price: 44 }, { id: 'broom-vang', name: 'Chổi Đuôi Én cán vàng', col: '#e0b040', price: 55 }, { id: 'broom-sao', name: 'Chổi Sao Băng', col: '#8a7cff', price: 89 }];   // cưỡi được (brooms.js): 13 · 17 · 21 · 21×2 m/s
-const RY0 = { 'wild/chick': -Math.PI / 2, 'wild/duckling': -Math.PI / 2 };   // hướng mũi model → +z: như bảng RY của wild/wildlife.js (soát lưới 4 hướng: /wear-lab.html?pets=ga@0,ga@1.57,…)
+const RY0 = {};   // hướng mũi model → +z: Gobkit mặc định +z (riêng cua bò ngang xoay π/2; kiểm lưới tại /wear-lab.html?pets=1)
 export const PETS = [
-  { id: 'pet-meo', name: 'Mèo mướp', model: 'animal-cat', size: 0.5, walk: 'Walk', run: 'Run', idle: 'Idle' },
-  { id: 'pet-cun', name: 'Cún Shiba', model: 'animal-shiba', size: 0.62, walk: 'Walk', run: 'Gallop', idle: 'Idle' },
-  { id: 'pet-cao', name: 'Cáo nhỏ', model: 'animal-fox', size: 0.6, walk: 'Walk', run: 'Gallop', idle: 'Idle' },
-  { id: 'pet-ech', name: 'Ếch xanh', model: 'animal-frog', size: 0.32, walk: 'Frog_Jump', run: 'Frog_Jump', idle: 'Frog_Idle' },
-  { id: 'pet-heo', name: 'Heo con', model: 'wild/pig', size: 0.42, walk: 'Jump', run: 'Jump', idle: 'Idle', ry: RY0['wild/pig'] },          // Quaternius Farm Animals (CC0) — duyệt 05/12
-  { id: 'pet-vit', name: 'Vịt con', model: 'wild/duckling', size: 0.3, walk: 'Waddle', run: 'Waddle', idle: 'Peck', ry: RY0['wild/duckling'] },
-  { id: 'pet-ga', name: 'Gà con', model: 'wild/chick', size: 0.3, walk: 'ArmatureAction.002', run: 'ArmatureAction.002', idle: 'ArmatureAction.002', ry: RY0['wild/chick'] },
-  // đợt 2 (docs/giam-doc/thiet-ke-cua-hang-dot-2.md) — model CC0 có sẵn models/wild/; ry = xoay cho mũi hướng +z, sp = tốc độ tối đa, still = đứng yên thì dừng động tác
-  { id: 'pet-tho', name: 'Thỏ trắng', model: 'wild/rabbit', size: 0.34, walk: 'Jump', run: 'Running', idle: 'Sitting.000', ry: RY0['wild/rabbit'] },
-  { id: 'pet-soc', name: 'Sóc nâu', model: 'wild/squirrel', size: 0.28, walk: 'walk', run: 'walk', idle: 'idle', ry: RY0['wild/squirrel'] },
-  { id: 'pet-rua', name: 'Rùa núi vàng', model: 'wild/tortoise', size: 0.16, walk: 'Walking-loop', run: 'Walking-loop', idle: 'Walking-loop', sp: 2.6, still: true, ry: RY0['wild/tortoise'] },
-  { id: 'pet-cut', name: 'Chim cánh cụt', model: 'wild/penguin', size: 0.42, walk: 'walk', run: 'walk', idle: 'idle', ry: RY0['wild/penguin'] },
-  { id: 'pet-de', name: 'Dê con', model: 'wild/goat', size: 0.5, walk: 'goat_walk', run: 'goat_run', idle: 'goat_idle', ry: RY0['wild/goat'] },
-  { id: 'pet-cua', name: 'Cua đá', model: 'wild/redcrab', size: 0.12, walk: 'walk', run: 'walk', idle: 'idle', sp: 3.4, ry: (RY0['wild/redcrab'] || 0) + Math.PI / 2 },   // bò ngang
-  { id: 'pet-ngua', name: 'Ngựa lùn', model: 'wild/horse', size: 0.78, walk: 'Walk', run: 'Run', idle: 'Idle', ry: RY0['wild/horse'] },
-  { id: 'pet-buom', name: 'Bướm phượng xanh', model: 'wild/butterfly', size: 0.14, walk: 'Flying', run: 'Flying', idle: 'Flying', fly: true, flyH: 1.45, flyA: 0.08, ry: RY0['wild/butterfly'] },
-  { id: 'pet-cu', name: 'Cú mèo nhỏ', model: 'alley/owl', size: 0.34, fly: true, col: '#a07f5e' },   // màu PAL woodD→sand 0,38 (Giám đốc thiết kế)   // cú CC0 (OpenGameArt "Animal Figurines"): bay lượn theo vai
-
+  { id: 'pet-meo', name: 'Mèo mướp', model: 'animal-cat', size: 0.5, walk: 'Walk', run: 'Run', idle: 'Idle' },                       // Gobkit chưa có mèo tự nhiên → giữ model cũ
+  { id: 'pet-cun', name: 'Cún Corgi', model: 'pets/corgi', size: 0.48, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-cao', name: 'Cáo nhỏ', model: 'pets/cao', size: 0.5, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-ech', name: 'Ếch xanh', model: 'pets/ech', size: 0.28, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-heo', name: 'Heo con', model: 'pets/heo', size: 0.4, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-vit', name: 'Vịt con', model: 'pets/vit', size: 0.34, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-ga', name: 'Gà con', model: 'pets/ga', size: 0.28, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-tho', name: 'Thỏ nâu', model: 'pets/tho', size: 0.4, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-soc', name: 'Sóc nâu', model: 'pets/soc', size: 0.36, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-rua', name: 'Rùa núi vàng', model: 'wild/tortoise', size: 0.16, walk: 'Walking-loop', run: 'Walking-loop', idle: 'Walking-loop', sp: 2.6, still: true },   // Gobkit chưa có rùa → giữ model cũ
+  { id: 'pet-cut', name: 'Chim cánh cụt', model: 'pets/cut', size: 0.4, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-de', name: 'Dê con', model: 'pets/de', size: 0.46, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-cua', name: 'Cua đá', model: 'wild/redcrab', size: 0.12, walk: 'walk', run: 'walk', idle: 'idle', sp: 3.4, ry: Math.PI / 2 },   // Gobkit chưa có cua → giữ model cũ (bò ngang)
+  { id: 'pet-ngua', name: 'Ngựa lùn', model: 'pets/ngua', size: 0.56, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-buom', name: 'Bướm phượng vàng', model: 'pets/buom', size: 0.09, walk: 'fly', run: 'fly', idle: 'fly', fly: true, flyH: 1.45, flyA: 0.08 },
+  { id: 'pet-cu', name: 'Cú mèo nhỏ', model: 'pets/cu', size: 0.34, walk: 'walk', run: 'walk', idle: 'idle', fly: true },
+  // 5 thú cưng mới từ bộ Gobkit CC0
+  { id: 'pet-gau-do', name: 'Gấu trúc đỏ', model: 'pets/gau-do', size: 0.42, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-koala', name: 'Gấu túi Koala', model: 'pets/koala', size: 0.42, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-nhim', name: 'Nhím gai nhỏ', model: 'pets/nhim', size: 0.3, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-cuu', name: 'Cừu non', model: 'pets/cuu', size: 0.42, walk: 'walk', run: 'walk', idle: 'idle' },
+  { id: 'pet-ong', name: 'Ong mật', model: 'pets/ong', size: 0.16, walk: 'walk', run: 'walk', idle: 'idle', fly: true, flyH: 1.5, flyA: 0.09 },
 ];
 const load = () => { try { return JSON.parse(localStorage.getItem('academy.wear')) || null; } catch (e) { return null; } };
 const clean = n => n.split('|').pop();
