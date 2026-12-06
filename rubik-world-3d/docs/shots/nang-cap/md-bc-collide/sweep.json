@@ -5,14 +5,14 @@
   "skipped": 0,
   "dashes": 6,
   "pen": 0,
-  "deep": 0,
-  "lowStep": 0,
+  "deep": 1,
+  "lowStep": 1,
   "doors": 0,
   "doorStuck": 0,
   "modes": [
    "run"
   ],
-  "minutes": 1.9,
+  "minutes": 1.6,
   "errors": [
    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
@@ -22,22 +22,60 @@
  },
  "spots": [
   {
-   "name": "(-6.5, -223.4)",
+   "name": "(156.1, -168)",
    "kind": "outdoor",
    "zone": "",
    "at": [
-    -6.5,
-    -223.4,
+    156.1,
+    -168,
     1.2
    ],
-   "cands": 74,
+   "cands": 54,
    "dashes": 6,
    "pen": 0,
-   "deep": 0
+   "deep": 1
   }
  ],
  "pens": [],
- "deeps": [],
+ "deeps": [
+  {
+   "spot": "(156.1, -168)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0.61,
+   "d": 0.06596104577488404,
+   "x": 155.87706403894146,
+   "y": 1.8,
+   "z": -174.3592552288519,
+   "name": "C-detail-cafe-set",
+   "par": "C-detail",
+   "inst": 2,
+   "at": [
+    155.81110299316657,
+    -174.3592552288519,
+    1.2
+   ],
+   "t": 1.1500000000000163
+  }
+ ],
  "doors": [],
- "okShots": 0
+ "okShots": 0,
+ "lows": [
+  {
+   "spot": "(156.1, -168)",
+   "mode": "run",
+   "d": 0.4274981952699203,
+   "x": 155.80967720821852,
+   "y": 1.6500000000000001,
+   "z": -174.39063987518335,
+   "name": "C-detail-cafe-set",
+   "par": "C-detail",
+   "inst": 2,
+   "at": [
+    155.80761103682568,
+    -174.43612082833613,
+    1.2
+   ]
+  }
+ ]
 }
