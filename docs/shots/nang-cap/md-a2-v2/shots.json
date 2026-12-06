@@ -4,36 +4,36 @@
    "id": "acad-forest",
    "n": "Rừng Phép Thuật",
    "ground": {
-    "calls": 133,
-    "tris": 342834
+    "calls": 156,
+    "tris": 393570
    },
    "top": {
-    "calls": 140,
-    "tris": 227739
+    "calls": 141,
+    "tris": 229721
    }
   },
   {
    "id": "acad-village",
    "n": "Làng Học viện",
    "ground": {
-    "calls": 277,
-    "tris": 865392
+    "calls": 269,
+    "tris": 855020
    },
    "top": {
-    "calls": 115,
-    "tris": 325603
+    "calls": 111,
+    "tris": 324487
    }
   },
   {
    "id": "trainB",
    "n": "Ga tàu (Học viện)",
    "ground": {
-    "calls": 300,
-    "tris": 682559
+    "calls": 277,
+    "tris": 668975
    },
    "top": {
-    "calls": 287,
-    "tris": 629637
+    "calls": 281,
+    "tris": 617651
    }
   }
  ],
