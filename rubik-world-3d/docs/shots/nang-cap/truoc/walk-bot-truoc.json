@@ -1,0 +1,584 @@
+{
+ "at": "2026-12-04T22:12:59.540Z",
+ "ok": 22,
+ "ferry": 11,
+ "total": 36,
+ "home": 1144,
+ "comps": [
+  [
+   1144,
+   399940
+  ],
+  [
+   0,
+   162072
+  ],
+  [
+   1788,
+   90598
+  ],
+  [
+   410,
+   47142
+  ],
+  [
+   1970,
+   4991
+  ],
+  [
+   1952,
+   2080
+  ],
+  [
+   1969,
+   2075
+  ]
+ ],
+ "links": [
+  {
+   "n": "Phà đèn lồng → Học viện",
+   "kind": "ferry",
+   "a": [
+    -198.7,
+    -198.7
+   ],
+   "b": [
+    -801.8,
+    -754.3
+   ],
+   "ca": 1144,
+   "cb": 410
+  },
+  {
+   "n": "Tàu Pha Lê",
+   "kind": "train",
+   "a": [
+    -234,
+    -108.6
+   ],
+   "b": [
+    -942,
+    -818.4
+   ],
+   "ca": 1144,
+   "cb": 410
+  },
+  {
+   "n": "Thuyền → Quần đảo San Hô",
+   "kind": "boat",
+   "a": [
+    27.6,
+    303.2
+   ],
+   "b": [
+    55.7,
+    612.7
+   ],
+   "ca": 1144,
+   "cb": 1970
+  },
+  {
+   "n": "Thuyền → Thành phố Tương lai",
+   "kind": "boat",
+   "a": [
+    320.2,
+    -29.1
+   ],
+   "b": [
+    491.7,
+    -44.7
+   ],
+   "ca": 1144,
+   "cb": 1788
+  },
+  {
+   "n": "Phà vòng Làng chài Vịnh Én → Làng nổi trên biển",
+   "kind": "ferry",
+   "a": [
+    278.6,
+    100.9
+   ],
+   "b": [
+    254.9,
+    253.9
+   ],
+   "ca": 1144,
+   "cb": 1916
+  },
+  {
+   "n": "Phà vòng Làng chài Vịnh Én → Bến Tây (cầu Làng Cổ)",
+   "kind": "ferry",
+   "a": [
+    278.6,
+    100.9
+   ],
+   "b": [
+    -262.2,
+    151.4
+   ],
+   "ca": 1144,
+   "cb": 1144
+  },
+  {
+   "n": "Thuyền ra Hải đăng",
+   "kind": "boat",
+   "a": [
+    -197.6,
+    215.7
+   ],
+   "b": [
+    -363.4,
+    396.7
+   ],
+   "ca": 1144,
+   "cb": 1952
+  }
+ ],
+ "rows": [
+  {
+   "id": "spawn",
+   "n": "Cổng trường (xuất phát)",
+   "x": -65.6,
+   "z": 9,
+   "comp": 1144,
+   "walk": 0,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 0,
+   "ok": true
+  },
+  {
+   "id": "B",
+   "n": "Đồi thông & Phố Đà Lạt",
+   "x": 0,
+   "z": -223,
+   "comp": 1144,
+   "walk": 258,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 0,
+   "ok": true
+  },
+  {
+   "id": "C",
+   "n": "Thư viện & Phố mua sắm",
+   "x": 157.7,
+   "z": -157.7,
+   "comp": 1144,
+   "walk": 292,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 0,
+   "ok": true
+  },
+  {
+   "id": "D",
+   "n": "Thể thao & Rubik Kart",
+   "x": 223,
+   "z": 0,
+   "comp": 1144,
+   "walk": 294,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "E",
+   "n": "Làng nổi trên biển",
+   "x": 285.7,
+   "z": 285.7,
+   "comp": 1916,
+   "walk": null,
+   "ferry": true,
+   "snapD": 6.4,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "K",
+   "n": "Sân bay Cánh Diều",
+   "x": 157.7,
+   "z": 157.7,
+   "comp": 1144,
+   "walk": 282,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 0,
+   "ok": true
+  },
+  {
+   "id": "F",
+   "n": "Công viên Safari",
+   "x": 0,
+   "z": 223,
+   "comp": 1144,
+   "walk": 240,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 0,
+   "ok": true
+  },
+  {
+   "id": "G",
+   "n": "Học viện Hoa Phượng",
+   "x": -157.7,
+   "z": 157.7,
+   "comp": 1144,
+   "walk": 185,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 0,
+   "ok": true
+  },
+  {
+   "id": "H",
+   "n": "Resort Biển Xanh",
+   "x": -223,
+   "z": 0,
+   "comp": 1144,
+   "walk": 162,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 0,
+   "ok": true
+  },
+  {
+   "id": "I",
+   "n": "Rừng & Đền Tri Thức",
+   "x": -157.7,
+   "z": -157.7,
+   "comp": 1144,
+   "walk": 204,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 0,
+   "ok": true
+  },
+  {
+   "id": "plaza",
+   "n": "Quảng trường",
+   "x": -88.6,
+   "z": 9,
+   "comp": 1144,
+   "walk": 39,
+   "ferry": false,
+   "snapD": 5,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "zen",
+   "n": "Rừng Thiền (Đền Tri Thức)",
+   "x": -157.7,
+   "z": -157.7,
+   "comp": 1144,
+   "walk": 204,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 0,
+   "ok": true
+  },
+  {
+   "id": "destiny",
+   "n": "Rừng Thiên Định",
+   "x": -180,
+   "z": -280,
+   "comp": 1144,
+   "walk": 392,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 0,
+   "ok": true
+  },
+  {
+   "id": "acad-quay",
+   "n": "Học viện Pha Lê — bến",
+   "x": -801.8,
+   "z": -751.8,
+   "comp": 410,
+   "walk": null,
+   "ferry": true,
+   "snapD": 0,
+   "seen": 0,
+   "ok": false
+  },
+  {
+   "id": "acad-castle",
+   "n": "Học viện Pha Lê — lâu đài",
+   "x": -811.8,
+   "z": -805.8,
+   "comp": 410,
+   "walk": null,
+   "ferry": true,
+   "snapD": 0,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "alley",
+   "n": "Phố Phép Thuật",
+   "x": -685.8,
+   "z": -825.8,
+   "comp": 410,
+   "walk": null,
+   "ferry": true,
+   "snapD": 0,
+   "seen": 0,
+   "ok": false
+  },
+  {
+   "id": "acad-forest",
+   "n": "Rừng Phép Thuật",
+   "x": -1128.8,
+   "z": -845.8,
+   "comp": 0,
+   "walk": null,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "acad-village",
+   "n": "Làng Học viện",
+   "x": -767.8,
+   "z": -658.8,
+   "comp": 0,
+   "walk": null,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "reg:snow",
+   "n": "Núi Tuyết & Đài khí tượng",
+   "x": 0,
+   "z": -650,
+   "comp": 1144,
+   "walk": 685,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 0,
+   "ok": true
+  },
+  {
+   "id": "reg:village",
+   "n": "Làng Cổ Việt Nam",
+   "x": -660,
+   "z": 140,
+   "comp": 1144,
+   "walk": 646,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 0,
+   "ok": true
+  },
+  {
+   "id": "reg:coral",
+   "n": "Quần đảo San Hô",
+   "x": 60,
+   "z": 660,
+   "comp": 1970,
+   "walk": null,
+   "ferry": true,
+   "snapD": 0,
+   "seen": 0,
+   "ok": false
+  },
+  {
+   "id": "reg:future",
+   "n": "Thành phố Tương lai",
+   "x": 660,
+   "z": -60,
+   "comp": 1788,
+   "walk": null,
+   "ferry": true,
+   "snapD": 0,
+   "seen": 0,
+   "ok": false
+  },
+  {
+   "id": "mp:Hải đăng Mũi Sóng",
+   "n": "Hải đăng Mũi Sóng",
+   "x": -363.4,
+   "z": 396.7,
+   "comp": 1952,
+   "walk": null,
+   "ferry": true,
+   "snapD": 5,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "mp:Bến thuyền ra Hải đăng",
+   "n": "Bến thuyền ra Hải đăng",
+   "x": -197.6,
+   "z": 215.7,
+   "comp": 1144,
+   "walk": 259,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 0,
+   "ok": true
+  },
+  {
+   "id": "mp:Học viện Pha Lê",
+   "n": "Học viện Pha Lê",
+   "x": -811.8,
+   "z": -845.8,
+   "comp": 410,
+   "walk": null,
+   "ferry": true,
+   "snapD": 0,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "mp:Đảo Đồi Thông",
+   "n": "Đảo Đồi Thông",
+   "x": -491.4,
+   "z": -152,
+   "comp": 1144,
+   "walk": 502,
+   "ferry": false,
+   "snapD": 1.4,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "mp:Ga Tàu Pha Lê",
+   "n": "Ga Tàu Pha Lê",
+   "x": -234,
+   "z": -108.6,
+   "comp": 1144,
+   "walk": 231,
+   "ferry": false,
+   "snapD": 1.4,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "mp:Ga Học viện",
+   "n": "Ga Học viện",
+   "x": -942,
+   "z": -818.4,
+   "comp": 410,
+   "walk": null,
+   "ferry": true,
+   "snapD": 2,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "mp:Làng chài Vịnh Én",
+   "n": "Làng chài Vịnh Én",
+   "x": 230.6,
+   "z": 97.9,
+   "comp": 1144,
+   "walk": 331,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "mp:Bến phà Làng chài",
+   "n": "Bến phà Làng chài",
+   "x": 278.6,
+   "z": 100.9,
+   "comp": 1144,
+   "walk": 380,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 0,
+   "ok": true
+  },
+  {
+   "id": "mp:Bến phà Làng nổi",
+   "n": "Bến phà Làng nổi",
+   "x": 254.9,
+   "z": 253.9,
+   "comp": 1916,
+   "walk": null,
+   "ferry": true,
+   "snapD": 0,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "mp:Bến phà Tây (cầu Làng Cổ)",
+   "n": "Bến phà Tây (cầu Làng Cổ)",
+   "x": -262.2,
+   "z": 151.4,
+   "comp": 1144,
+   "walk": 254,
+   "ferry": false,
+   "snapD": 0,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "mp:Lồng bè nuôi cá",
+   "n": "Lồng bè nuôi cá",
+   "x": 306.9,
+   "z": 71.6,
+   "comp": 1884,
+   "walk": null,
+   "ferry": false,
+   "snapD": 1,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "trainA",
+   "n": "Ga tàu (đảo chính)",
+   "x": -234,
+   "z": -108.6,
+   "comp": 1144,
+   "walk": 231,
+   "ferry": false,
+   "snapD": 1.4,
+   "seen": 1,
+   "ok": true
+  },
+  {
+   "id": "trainB",
+   "n": "Ga tàu (Học viện)",
+   "x": -942,
+   "z": -818.4,
+   "comp": 410,
+   "walk": null,
+   "ferry": true,
+   "snapD": 2,
+   "seen": 1,
+   "ok": false
+  },
+  {
+   "id": "islet",
+   "n": "Đảo Đồi Thông",
+   "x": -491.4,
+   "z": -152,
+   "comp": 1144,
+   "walk": 502,
+   "ferry": false,
+   "snapD": 1.4,
+   "seen": 1,
+   "ok": true
+  }
+ ],
+ "errors": [
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3621/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3621/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3621/js/island/smooth.js:35:190)\n    at Object.update (http://localhost:3621/js/island/smooth.js:44:84)\n    at http://localhost:3621/js/ocean.js:332:10\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:29817:36)\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:13516:3)",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3621/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3621/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3621/js/island/smooth.js:35:190)\n    at Object.update (http://localhost:3621/js/island/smooth.js:44:84)\n    at http://localhost:3621/js/ocean.js:332:10\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:29817:36)\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:13516:3)",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3621/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3621/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3621/js/island/smooth.js:35:190)\n    at Object.update (http://localhost:3621/js/island/smooth.js:44:84)\n    at http://localhost:3621/js/ocean.js:332:10\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:29817:36)\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:13516:3)",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3621/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3621/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3621/js/island/smooth.js:35:190)\n    at Object.update (http://localhost:3621/js/island/smooth.js:44:84)\n    at http://localhost:3621/js/ocean.js:332:10\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:29817:36)\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:13516:3)",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3621/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3621/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3621/js/island/smooth.js:35:190)\n    at Object.update (http://localhost:3621/js/island/smooth.js:44:84)\n    at http://localhost:3621/js/ocean.js:332:10\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:29817:36)\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:13516:3)",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3621/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3621/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3621/js/island/smooth.js:35:190)\n    at Object.update (http://localhost:3621/js/island/smooth.js:44:84)\n    at http://localhost:3621/js/ocean.js:332:10\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:29817:36)\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:13516:3)",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3621/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3621/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3621/js/island/smooth.js:35:190)\n    at Object.update (http://localhost:3621/js/island/smooth.js:44:84)\n    at http://localhost:3621/js/ocean.js:332:10\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:29817:36)\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:13516:3)",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3621/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3621/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3621/js/island/smooth.js:35:190)\n    at Object.update (http://localhost:3621/js/island/smooth.js:44:84)\n    at http://localhost:3621/js/ocean.js:332:10\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:29817:36)\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:13516:3)",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3621/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3621/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3621/js/island/smooth.js:35:190)\n    at Object.update (http://localhost:3621/js/island/smooth.js:44:84)\n    at http://localhost:3621/js/ocean.js:332:10\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:29817:36)\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:13516:3)",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3621/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3621/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3621/js/island/smooth.js:35:190)\n    at Object.update (http://localhost:3621/js/island/smooth.js:44:84)\n    at http://localhost:3621/js/ocean.js:332:10\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:29817:36)\n    at onAnimationFrame (http://localhost:3621/lib/three/build/three.module.js:13516:3)"
+ ],
+ "sec": 341
+}
