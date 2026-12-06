@@ -35,59 +35,79 @@ Ghi chú kịch bản: khách bị Gói Phụ huynh khoá Học viện/tàu/26 m
 | 18 | 🟡 | Đại sảnh: lễ chọn nhà của NPC bắn toast mỗi 5 s, đè lời nhắc | 1 lần/34 s | `academy/life.js` |
 | 19 | 🟡 | Bấm 🎈 khi chưa đứng vững: im lặng | báo lý do | `vehicles.js` |
 | 20 | 🟡 console | Lỗi `reading 'isReady'` lúc tải (three `compileAsync` gặp vật liệu bị huỷ) | tự chờ biên dịch, bỏ vật liệu không còn chương trình | `ocean.js` |
+| 21 | 🔴 kẹt | **Hải đăng (máy tính)**: kẹt ở bậc 31 — dầm gác tầng 1 (+x −z) kéo dài tới tường nằm ngay trên mặt bậc | dầm phía đó dừng ở mép cầu thang | `lighthouse/build.js` |
+| 22 | 🔴 kẹt | **Hải đăng**: 2 thùng gỗ giữa bến 3 m không lan can (lối còn ~1,4 m) → né thùng rơi xuống đá | thùng sát mép, nhỏ lại | `lighthouse/build.js` |
+| 23 | 🔴 kẹt | **Tàu Pha Lê**: đứng chờ ở sân ga mà tàu đỗ ở ga kia → không bao giờ về (chỉ gọi tàu khi người chơi xa cả 2 ga) | tàu đỗ ngoài tầm mắt (> 377 m) thì về ga gần người chơi | `train/index.js` |
+| 24 | 🔴 kẹt | **Rừng Thiên Định**: đá bước cuối (0,34 m) → chân khe dốc 0,9 m dốc 1,3 (> 48°) bị luật dốc chặn → không lên được, rơi lạch | phiến đá phẳng 0,9 m ở chân dốc | `zone-destiny.js` |
+| 25 | 🔴 kẹt | Rừng Thiên Định: cửa đông Ngã ba Mặt Trời bị tán bụi rào (lưới va chạm quét bụi ~2 m) bít gần kín | bụi chặn bằng vòng r 1,05 (vẫn kín tường), tán bụi `noCollide` | `zone-destiny.js` |
+| 26 | 🔴 kẹt | Rừng Thiên Định: **chân chống chéo cầu khỉ đâm xuyên mặt cầu 0,8 m** giữa lối đi; cầu rộng ±0,55 m (lệch 0,12 m là vướng); cuối cầu thấp hơn nền hang 0,3 m (gờ chặn) | hạ chân chống, cầu rộng ±0,8 m, mặt cầu dâng 0,22 m về đầu tây | `zone-destiny.js` |
+| 27 | 🟠 trẻ em | Rừng Thiên Định: đá bước 1,64 m đặt chéo → góc hở, lệch 0,7 m là rơi lạch; cây/đá tự nhiên chắn lối đom đóm từ bia khắc | đá 2,5 × 2,5 m; dọn vật tự nhiên 2,4 m quanh lối đom đóm | `zone-destiny.js` |
+| 28 | 🟠 giao diện | Mini game (Vườn thiền): chữ giữa thanh HUD đổi mỗi vài giây (Hít vào/Giữ hơi/Thở ra) → thanh căn giữa xê dịch, **✕ Thoát nhảy chỗ** (bấm trượt trúng ô ⏱) | ô chữ có bề rộng tối thiểu trên màn ≥ 600 px | `mg/host.js` |
+| 29 | 🔴 kẹt | **Nhảy rào (traverse, sau ghép)**: tự nhảy qua vành bồn cây giữa lối vào trường, đáp vào khe giữa vành và gốc cây → kẹt cứng | chỗ đáp phải đủ cho cả người, còn lối đi tiếp ≥ 1,35 m (traverse-test vẫn 20/20) | `traverse/ledge.js` |
+| 30 | 🟡 console | **Giáng sinh (sau ghép)**: thiếu `assets/noel/Textures/colormap.png` (.gitignore bỏ `*.png`) → 72 lỗi 404 mỗi lần tải | khi ghép lấy bản gốc Kenney 512² của nhánh chính (thay ảnh tạm) | `assets/noel/` |
+| 31 | 🟠 giao diện | Mini game: ô ⭐/⏱/chữ hiện ra sau lúc bắt đầu → thanh HUD căn giữa nở ra, **✕ Thoát nhảy 127 px** | thanh có bề rộng tối thiểu, ✕ neo mép phải (35/35 game đạt cả 3 cỡ màn) | `mg/host.js` |
+| 32 | 🔴 kẹt | **Sau ghép up-collide**: đo bán kính cây khổng lồ theo cành sà thấp còn phóng to cả vòng va chạm đặt tay → sồi ×28 ở Rừng Thiên Định r 6,4 m bít lối tới cầu khỉ | vòng đặt tay (`dst`) giữ nguyên | `terrain.js` |
+| 33 | 🔴 kẹt | **Chổi/khinh khí cầu đậu trên nóc hộp** (lan can ban công trường, mái): `brooms.js` đậu lên nóc nhưng `player.js` nhánh bay không tính nóc hộp là mặt đỡ → "Hạ xuống chạm đất rồi mới xuống nhé" mãi, không xuống được | nhánh bay tính nóc hộp ngay dưới chân (≤ 5 cm) | `player.js` |
+| 34 | 🟠 giao diện | **Điện thoại ngang**: nút ngữ cảnh 🐾 Rón rén / 🧗 (traverse) trùng chỗ nút phép 🪶 | cột nút ngữ cảnh lùi sang trái nút phép khi màn ngang | `traverse/index.js` |
+| 35 | 🔴 xuyên | Sửa #32 chèn chú thích `//` giữa dòng → nuốt nhánh `else` tạo vòng va chạm mới: cây/đá/vật kit không còn vòng chặn | chú thích lên dòng riêng | `terrain.js` |
+| 36 | 🔴 xuyên | **Sau ghép traverse + up-collide**: lưới va chạm lưu độ cao *tương đối gốc chunk* nhưng nhảy rào đọc như tuyệt đối → biển chỉ đường, đèn sân đỗ, máy kéo (cao ~2 m) thành "rào thấp" → **nhảy xuyên qua**; rào thật 0,9 m lại không nhảy | `collide.js` xuất `cb` (gốc chunk), `ledge.js` cộng vào (collide-test 34 → 40/40, traverse-test 20/20) | `collide.js`, `traverse/ledge.js` |
+| 37 | 🟠 trẻ em | Nhảy rào bật cả khi **đi bộ** va ghế/thùng rác (tài liệu: *chạy vào* rào) | chỉ nhảy khi tốc độ > 1,2 × đi bộ | `traverse/ledge.js` |
+| 38 | 🟡 | Nhảy rào đáp lấn thân vào vật (chỗ đáp cách vật 0,5 m tính theo tâm) | chỗ đáp cách 1/φ m, kiểm thêm sau lưng | `traverse/ledge.js` |
+
+**Sửa kịch bản bot (không phải lỗi game):** academy đi theo hành lang vòng quanh giếng cầu thang xoay (trước: đi thẳng qua lỗ giếng) · thoại cốt truyện / thẻ NPC (ông Bảy) tự mở giữa đường → bấm Tiếp/✕ · class tới đúng trước cửa lớp (điểm cũ sau cánh cửa, ngoài vùng nút 3,4 m) + mở khoá Gói Phụ huynh khi chạy riêng · house tự tính câu đố toán ở cửa phòng nhà (trước đoán bừa 25 %) · destiny đi dọc tim hàng đá, qua trung điểm giữa 2 đèn đá, lạc sương thì đi lại từ đèn đầu · 📷 xoay camera về con vật · menu ☰ mở lại nếu đoạn dẫn chuyện đóng menu · quán tính khi nhả phím: ngưỡng tới nơi ≥ 2 m.
+Phiên 3–4/12: village xuất phát đúng tim cầu tàu + mốc mỗi 8 m (cầu 3 m không lan can) · lighthouse chỉ bấm ⛵ của thuyền hải đăng và đòi thuyền chạy thật · train chờ tàu tự cho xuống (bấm nút khác là lên lại tàu) · `goNear` cho xuống tàu đúng cách trước khi dịch chuyển (game không cho dịch chuyển khi đang đi tàu — trước đây cả loạt ca sau hỏng dây chuyền) · bộ theo dõi "rơi xuống nước" dùng `sea.pilot.aboard`/`traverse.onDeck` (thuộc tính cũ không tồn tại) · collide-test đi bộ (85 % cần, dưới ngưỡng tự chạy 0,92) · traverse-test dựng lưới va chạm tại chỗ rồi mới chọn bãi tập (bãi cũ giờ là vườn pha lê).
 
 Kiểm lại không hỏng chỗ khác: `tools/collide-test.mjs` **40/40** (không xuyên vật) sau các sửa va chạm.
 
-## Bảng ca — lượt chạy cuối (26/11, sau ghép nhánh chung)
+## Bảng ca — lượt sạch sau cùng (4/12, sau ghép nhánh chính a8d939e)
 
-**Máy tính 25/29 · Điện thoại dọc 25/29 · Điện thoại ngang 26/29.** Trước khi sửa (lượt đầu): máy tính ~13/29, mini game có 6 game kẹt khi thoát, điện thoại ngang không vào được game (nút *Chơi khách* ngoài màn).
-**Chưa đạt yêu cầu "3 lượt liên tiếp đều PASS"** — các ca còn đỏ ở mục dưới.
+**Máy tính 36/36 · Điện thoại dọc 36/36 · Điện thoại ngang 36/36** (2671 s / 1839 s / 2172 s). Tiêu chí chốt với chủ dự án: 1 lượt sạch sau cùng mỗi cỡ màn (trước đó land ×3, port ×3, desk ×3/4 lượt liên tiếp đều 36/36).
 
 | Ca | Máy tính 1280×720 | Dọc 390×844 | Ngang 844×390 |
 |---|---|---|---|
-| `load` Mở game  | ✅ | ✅ | ✅ |
+| `load` Mở game | ✅ | ✅ | ✅ |
 | `guest` Bảng tài khoản → Chơi khách | ✅ | ✅ | ✅ |
-| `intro` Clip mở đầu → bấm Bỏ qua ⏭ | ✅ | ✅ | ✅ |
-| `avatar` Tạo nhân vật  | ✅ | ✅ | ✅ |
-| `walk` Đi bộ từ cổng vào sân trường bằng joystick/phím  | ✅ | ✅ | ✅ |
-| `npc` Nói chuyện NPC → trả lời câu hỏi → bấm ✕ | ✅ | ✅ | ✅ |
-| `mg` Mọi mini game: vào  | ✅ | ✅ | ✅ |
-| `shop` Cặp sách 🎒 → 🛒 Cửa hàng → mua 1 món bằng vàng → ✕ | ✅ | ✅ | ✅ |
-| `bike` Xe đạp 🚲: lên, đạp 4 s, xuống | ✅ | ✅ | ✅ |
-| `balloon` Khinh khí cầu: lên, bay cao, bay tới, hạ, rời | ✅ | ✅ | ✅ |
-| `plane` Máy bay: lên → cất cánh → bay qua Học viện → nút đỏ nhảy ra → diều lượ | ✅ | ✅ | ✅ |
-| `broom` Chổi 🧹: gọi, bay lên, bay tới, hạ, xuống | ✅ | ✅ | ✅ |
-| `board` Ván bạc 🏄: lên, lướt, xuống | ✅ | ✅ | ✅ |
-| `boat` Thuyền: lên thuyền buồm/ca nô ở làng chài, lái, lên bờ | ✅ | ✅ | ✅ |
-| `train` Tàu Pha Lê: lên tàu ở ga đảo Rubik → tới ga Học viện → xuống tàu | ❌ | ❌ | ✅ |
-| `academy` Học viện: đi bộ tới cổng lâu đài → sân → Đại sảnh → nhận đũa → vào tro | ❌ | ❌ | ❌ |
-| `house` Lễ chọn Nhà  | ✅ | ✅ | ✅ |
-| `class` Lớp học Học viện: tới cửa lớp → vào → ✕ Thoát | ✅ | ❌ | ✅ |
-| `alley` Phố Phép Thuật: đi bộ dạo phố | ✅ | ✅ | ✅ |
-| `forest` Rừng Học viện → hồ trong rừng | ✅ | ✅ | ✅ |
-| `destiny` Rừng Thiên Định  | ❌ | ❌ | ❌ |
-| `lighthouse` Hải đăng: thuyền ra đảo đá → vào tháp → leo 144 bậc lên đỉnh | ❌ | ✅ | ✅ |
-| `village` Làng chài Vịnh Én: đi bộ dọc cầu tàu | ✅ | ✅ | ✅ |
-| `spell` Vòng phép: mở vòng ✨ → chọn 1 phép → phép được thi triển | ✅ | ✅ | ✅ |
-| `map` Bản đồ M: mở → ✕ đóng | ✅ | ✅ | ✅ |
-| `time` Đổi giờ ☀️  | ✅ | ✅ | ✅ |
-| `photo` 📷 Chụp ảnh con vật  | ✅ | ✅ | ❌ |
-| `save` Lưu → tải lại trang → Chơi khách → tiến độ còn nguyên | ✅ | ✅ | ✅ |
-| `ui` Rà giao diện lần cuối: nút chồng / tràn / chữ cắt / nút nhỏ | ✅ | ✅ | ✅ |
+| `intro` Clip mở đầu → Bỏ qua ⏭ | ✅ | ✅ | ✅ |
+| `avatar` Tạo nhân vật | ✅ | ✅ | ✅ |
+| `walk` Đi bộ cổng → sân trường | ✅ | ✅ | ✅ |
+| `npc` Nói chuyện NPC → trả lời → ✕ | ✅ | ✅ | ✅ |
+| `mg` Mọi mini game: vào–chơi–✕ | ✅ | ✅ | ✅ |
+| `shop` 🎒 → 🛒 mua 1 món → ✕ | ✅ | ✅ | ✅ |
+| `bike` Xe đạp 🚲 lên/đạp/xuống | ✅ | ✅ | ✅ |
+| `balloon` Khinh khí cầu | ✅ | ✅ | ✅ |
+| `plane` Máy bay → nhảy dù/diều lượn | ✅ | ✅ | ✅ |
+| `broom` Chổi 🧹 | ✅ | ✅ | ✅ |
+| `board` Ván bạc 🏄 | ✅ | ✅ | ✅ |
+| `boat` Thuyền làng chài | ✅ | ✅ | ✅ |
+| `train` Tàu Pha Lê ga đảo → ga Học viện | ✅ | ✅ | ✅ |
+| `academy` Học viện: cổng → Đại sảnh → tháp | ✅ | ✅ | ✅ |
+| `house` Lễ chọn Nhà | ✅ | ✅ | ✅ |
+| `class` Lớp học Học viện | ✅ | ✅ | ✅ |
+| `alley` Phố Phép Thuật | ✅ | ✅ | ✅ |
+| `forest` Rừng Học viện → hồ | ✅ | ✅ | ✅ |
+| `destiny` Rừng Thiên Định (đá bước qua lạch) | ✅ | ✅ | ✅ |
+| `lighthouse` Hải đăng: thuyền → tháp → 144 bậc | ✅ | ✅ | ✅ |
+| `village` Làng chài: dọc cầu tàu | ✅ | ✅ | ✅ |
+| `slopes` Đi bộ lên/xuống dốc | ✅ | ✅ | ✅ |
+| `bike-slope` Xe đạp lên dốc | ✅ | ✅ | ✅ |
+| `bike-curve` Xe đạp ôm cua | ✅ | ✅ | ✅ |
+| `swim` Lội/bơi | ✅ | ✅ | ✅ |
+| `ledge` Leo mép / nhảy rào | ✅ | ✅ | ✅ |
+| `emotes` Vòng cử chỉ 😊 | ✅ | ✅ | ✅ |
+| `ferry` Đứng trên phà đang chạy | ✅ | ✅ | ✅ |
+| `spell` Vòng phép ✨ | ✅ | ✅ | ✅ |
+| `map` Bản đồ M | ✅ | ✅ | ✅ |
+| `time` Đổi giờ ☀️ | ✅ | ✅ | ✅ |
+| `photo` 📷 Chụp con vật | ✅ | ✅ | ✅ |
+| `save` Lưu → tải lại → còn tiến độ | ✅ | ✅ | ✅ |
+| `ui` Rà giao diện: chồng/tràn/cắt/nhỏ | ✅ | ✅ | ✅ |
 
-Mini game: **35/35 vào–chơi–✕ Thoát** ở cả 3 cỡ màn hình (6 lớp Học viện + Đua ván bạc không có trong menu 🎮 → vào bằng `mg.start` qua cửa).
-Không lỗi console/HTTP ở các ca đạt. Không ca nào ghi nhận đứng trong vật (xuyên) hay nhảy vị trí bất thường; xuống nước chỉ xảy ra ở lạch Rừng Thiên Định khi bot lệch khỏi đá bước.
+Mini game: **vào–chơi–✕ Thoát đạt** ở cả 3 cỡ. Không lỗi console/HTTP, không xuyên vật, không rơi xuống nước ngoài ý muốn, không kẹt joystick.
+Kiểm thử phụ: `collide-test` 40/40 · `traverse-test` 20/20.
 
-## Lỗi còn lại (chưa xong — cần phiên sau)
+## Lỗi còn lại
 
-| Ca | Hiện tượng | Nhận định |
-|---|---|---|
-| `academy` (cả 3) | Vào được lâu đài (7 tầng) nhưng bot không tới được chân cầu thang đá ở Sảnh đón (y ≈ 1589–1597, cần tới tầng 1 ≈ 1605) | Bot đi thẳng, chưa tìm đường qua cửa/phòng trong lâu đài; "cầu thang xoay" ở giếng giữa đổi lối theo giờ. Cần thêm điểm dẫn đường theo `interior/plan.js` (cửa `dX/dZ`). Chưa thấy lỗi game. |
-| `destiny` (cả 3) | Kẹt quanh đá bước qua lạch / cửa đông Ngã ba Mặt Trời; bot rơi xuống lạch | Đi đúng tim lối thì qua được (đã thử riêng: đá bước → khe dốc lên y 3,25 m). Cửa đông giữa 2 bụi rào r = 1,3 m chỉ rộng ~1,4 m — **nên xem lại cho trẻ dùng joystick** (nới khe hoặc giảm bán kính bụi rào). Khi va vào mép vòng va chạm, luật "chốt cuối" đứng lại chỗ cũ thay vì trượt. |
-| `lighthouse` (máy tính) | Leo tới ~5,6 m / 25,9 m (bậc ~31) rồi kẹt ở mép trong cầu thang sát sàn gác tầng 1 | Điện thoại dọc và ngang **đạt** (leo tới đỉnh 144 bậc). Ô va chạm ở mép trong (lan can/dầm sàn gác, cao hơn bậc 0,33 m) chặn khi đi lệch vào trong — nên cho dầm sàn gác `noCollide` hoặc nới 0,06 m dung sai. |
-| `train` (máy tính, dọc) | Lượt cuối: không có 🚂 ở sân ga trong 4 phút (tàu chạy theo lịch máy chủ, đang ở ga kia) / lên tàu nhưng không ngồi thì không đi cùng | Lượt trước đạt (tới ga Học viện, xuống tàu). Đã thêm bước ngồi ghế; cần chạy lại. |
-| `class` (dọc) | Không thấy nút vào lớp tại cửa (đang: không có nút nào) | Lượt khác đạt; nghi lớp học chưa dựng xong (LOD) khi vừa dịch chuyển từ phòng nhà. |
-| `photo` (ngang) | Không có con vật trong tầm 📷 ở 10 điểm ngẫu nhiên | Phụ thuộc giờ/thời tiết (đêm + mưa vừa bật ở ca trước). |
+Không còn ca đỏ. Ghi chú: `--only=train` chạy riêng đôi khi không lên được tàu (trạng thái lịch tàu khác khi bỏ qua ca trước) — cả lượt đầy đủ đều đạt; Rừng Thiên Định từng kẹt 1 lần gần rùa (-99,-238), không tái hiện.
 
 ## Lỗi hiệu năng (ghi cho 2 phiên Tối ưu, không tự sửa sâu)
 - Lưới va chạm (`collide.js`) cần ~33–41 s (máy ảo điện thoại) để lập chỉ mục ~500 vật quanh trường sau khi vào game; trong lúc đó vật xa chưa chặn. Đã tăng ngân sách theo thời gian thật + ưu tiên gần, **Tối ưu 2/3** nên xem chi phí thật trên điện thoại (`tools/collide-test.mjs` đo ms/khung).

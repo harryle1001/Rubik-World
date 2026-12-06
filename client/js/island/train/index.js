@@ -48,6 +48,7 @@ export function createTrain(ctx) {
     if ((relT += dt) > 1) {   // tàu về ga gần người chơi (cả 2 ga đều ngoài tầm mắt: ga gần > 200 m, ga xa > 377 m)
       relT = 0; const p = player.pos, dA = Math.hypot(p.x - pA.x, p.z - pA.z), dB = Math.hypot(p.x - pB.x, p.z - pB.z);
       if (Math.min(dA, dB) > 200 && Math.max(dA, dB) > 377) ride.relocate(dA < dB ? 'A' : 'B');
+      else { const at = ride.state.at, dAt = at === 'A' ? dA : dB, dO = at === 'A' ? dB : dA; if (dAt > 377 && dO < dAt) ride.relocate(at === 'A' ? 'B' : 'A'); }   // đứng chờ ở sân ga này mà tàu đỗ ở ga kia (ngoài tầm mắt, không ai lên) → tàu về đây, không bắt chờ mãi
     }
   }
   return { update, ride, consist, track, stations, interior, crew, netPose: sync.netPose, placeOther: sync.placeOther };
