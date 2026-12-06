@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { EXTRA } from '../layout.js';
 import { createDetail, C, TF, fernGeo, tuftGeo, stoneLamp, pot, kid, lampPost } from './kit-n2.js';
+import { addIPlus } from './I-plus.js';
 
 export function buildDetail(ctx, root, ex = {}) {
   const R = EXTRA.find(e => e.id === 'I').r, { W } = TF;
@@ -47,5 +48,6 @@ export function buildDetail(ctx, root, ex = {}) {
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) place(s * 5.2, 7 + k * 4.4, 0.4, (x, z) => lampPost(b, x, H(x, z) - 0.03, z, 2.4));
   { const items = []; for (let i = 0; i < 500 && items.length < 90; i++) { const [x, z] = W(d.r2(-22, 22), d.r2(-14, 24)); if (d.free(x, z, 0.4)) { d.claim(x, z, 0.4); items.push({ x, y: H(x, z) - 0.02, z, s: d.r2(1.0, 1.7), ry: rnd() * 6.28, col: items.length % 3 ? C.green : C.greenL }); } } d.inst(fernGeo(), items, 1.7);
     const fl = []; for (let i = 0; i < 400 && fl.length < 40; i++) { const [x, z] = W(d.r2(-20, 20), d.r2(-10, 22)); if (d.free(x, z, 0.3)) { d.claim(x, z, 0.3); fl.push({ x, y: H(x, z) - 0.02, z, s: d.r2(0.8, 1.2), ry: rnd() * 6.28, col: [C.flowerRed, C.yellow, C.flowerPink, C.white][fl.length % 4] }); } } d.inst(tuftGeo(), fl, 1.7); }
+  addIPlus(ctx, d, ex);
   return d.finish(root);
 }
