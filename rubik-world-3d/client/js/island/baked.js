@@ -46,15 +46,15 @@ function lmMaterial(cache, m, tex, scale) {
   c.customProgramCacheKey = () => 'lm-mul';
   cache.set(m, c); return c;
 }
-async function loadLightmap(zone) {
-  if (CFG.isMobile || (typeof location !== 'undefined' && /[?&]nolm /.test(location.search))) return null;
+async function loadLightmap(zone, meta) {
+  if (!meta || !meta.lm || CFG.isMobile || (typeof location !== 'undefined' && /[?&]nolm\b/.test(location.search))) return null;
   try {
     const [rj, rb] = await Promise.all([fetch(`/assets/baked/${zone}.lm.json`), fetch(`/assets/baked/${zone}.lm.bin`)]);
     if (!rj.ok || !rb.ok) return null;
-    const meta = await rj.json(), uv = new Uint16Array(await rb.arrayBuffer());
+    const lmMeta = await rj.json(), uv = new Uint16Array(await rb.arrayBuffer());
     const tex = await new THREE.TextureLoader().loadAsync(`/assets/baked/${zone}-lm.webp`);
-    tex.channel = 1; tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = true;   // UV Blender gốc dưới-trái (không lật v như glTF) tex.anisotropy = 4;
-    return { meta, uv, tex, mats: new Map() };
+    tex.channel = 1; tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = true; tex.anisotropy = 4;   // UV Blender gốc dưới-trái (không lật v như glTF)
+    return { meta: lmMeta, uv, tex, mats: new Map() };
   } catch { return null; }
 }
 function applyLm(L, key, mesh) {
@@ -75,7 +75,7 @@ export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
     if (!rj.ok || !rb.ok) return { zone, applied: 0, skipped: 0, missing: true };
     meta = await rj.json(); bin = new Uint8Array(await rb.arrayBuffer());
   } catch { return { zone, applied: 0, skipped: 0, missing: true }; }
-  const L = await loadLightmap(zone);
+  const L = await loadLightmap(zone, meta);
   let applied = 0, skipped = 0, lit = 0;
   if (!sliceStart || performance.now() - sliceStart > 16) sliceStart = performance.now();
   for (const { key, mesh } of bakeKeys(root)) {
