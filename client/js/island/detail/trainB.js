@@ -158,7 +158,7 @@ export function buildDetail(ctx, root) {
         clk.box(Math.sin(a) * 0.36 - 0.02, Math.sin(a) * 0.36 + 0.02, Math.cos(a) * 0.36 - 0.02, Math.cos(a) * 0.36 + 0.02, sz - 0.01, sz + 0.01, PAL.ink.color);
       }
     }
-    pushAlong(st, clk, S_B, SIDE_B * (EDGE + 1.55), topB + 2.75, 0);
+    pushAlong(st, clk, S_B, SIDE_B * (EDGE + 1.55), topB + 3.18, 0);
   }
 
   // 3. Sáu băng ghế gỗ (1,6 × 0,8 × 0,5 m) dọc lưng sân ga, chừa trống khoảng giữa S_B ± 6 đã có ghế cũ
@@ -207,7 +207,6 @@ export function buildDetail(ctx, root) {
   mStatic.name = 'trainB-detail-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
-  mStatic.userData.noCollide = true; // mái che & đồng hồ treo trên cao; cột ở sát mép sau sân ga
   mStatic.matrixAutoUpdate = false;
 
   const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));

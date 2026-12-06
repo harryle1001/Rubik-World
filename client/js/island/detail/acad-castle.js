@@ -95,39 +95,40 @@ export function buildDetail(ctx, root) {
   const st = new Batch(), gl = new Batch();
 
   // 1. Đài phun pha lê 4,2 × 2,6 × 4,2 m tại tâm đài phun Sân Đại Sảnh (u = -13, v = 0 → x = 0, z = -13)
-  // Bọc vành bát giác đá kem + đồng thau quanh hồ có sẵn, nâng trụ pha lê trung tâm cao 2,6 m
+  // Vành bát giác đá kem + đồng thau ôm ngoài thành hồ (r = 3,4 → 3,75 m), trụ pha lê trung tâm vươn cao 3,6 m
   const fx = 0, fz = -13;
-  st.cyl(fx, Y, fz, 2.1, 0.48, PAL.stoneCream.color, 8, 2.15);
-  st.cyl(fx, Y + 0.44, fz, 2.18, 0.1, PAL.stoneCreamL.color, 8, 2.2);
-  gl.cyl(fx, Y + 0.36, fz, 1.88, 0.08, AQUA_CRYSTAL, 8, 1.88);
-  st.cyl(fx, Y + 0.38, fz, 0.72, 0.78, PAL.stoneWarm.color, 8, 0.56);
-  st.cyl(fx, Y + 1.12, fz, 0.62, 0.09, PAL.brass.color, 8, 0.62);
-  // Trụ tinh thể chính + 4 nhánh pha lê nghiêng
-  gl.add(new THREE.OctahedronGeometry(0.46, 0), AQUA_CRYSTAL, fx, Y + 1.92, fz, 0.3, 0, 0, 0.78, 1.85, 0.78);
+  st.cyl(fx, Y, fz, 3.72, 0.62, PAL.stoneCream.color, 8, 3.78);
+  st.cyl(fx, Y + 0.58, fz, 3.82, 0.12, PAL.stoneCreamL.color, 8, 3.84);
+  st.cyl(fx, Y + 0.68, fz, 3.68, 0.06, PAL.brass.color, 8, 3.68);
+  for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4 + Math.PI / 8, rx = fx + Math.cos(a) * 3.55, rz = fz + Math.sin(a) * 3.55;
+    st.cyl(rx, Y + 0.68, rz, 0.22, 0.34, PAL.stoneWarm.color, 6, 0.18);
+    gl.add(new THREE.OctahedronGeometry(0.18, 0), k % 2 ? AMETHYST : AQUA_CRYSTAL, rx, Y + 1.18, rz, a, 0, 0, 0.85, 1.5, 0.85);
+  }
+  st.cyl(fx, Y + 0.45, fz, 1.05, 1.15, PAL.stoneWarm.color, 8, 0.82);
+  st.cyl(fx, Y + 1.55, fz, 0.9, 0.12, PAL.brass.color, 8, 0.9);
+  // Trụ tinh thể chính + 4 nhánh pha lê nghiêng nổi bật giữa sân
+  gl.add(new THREE.OctahedronGeometry(0.68, 0), AQUA_CRYSTAL, fx, Y + 2.95, fz, 0.3, 0, 0, 0.85, 2.25, 0.85);
   for (let k = 0; k < 4; k++) {
     const a = k * Math.PI / 2 + Math.PI / 4;
     gl.add(
-      new THREE.OctahedronGeometry(0.24, 0),
+      new THREE.OctahedronGeometry(0.36, 0),
       k % 2 ? AMETHYST : PAL.rubikB.color,
-      fx + Math.cos(a) * 0.46, Y + 1.42, fz + Math.sin(a) * 0.46,
-      a, 0.38, 0, 0.68, 1.55, 0.68,
+      fx + Math.cos(a) * 0.72, Y + 2.15, fz + Math.sin(a) * 0.72,
+      a, 0.42, 0, 0.75, 1.75, 0.75,
     );
   }
 
-  // 2. Tám tinh thể nổi trên chóp tháp (0,8 × 1,6 × 0,8 m) ở các tháp/tháp nhọn quanh Sân Đại Sảnh
+  // 2. Tám tinh thể nổi trên chóp tháp (0,8 × 1,6 × 0,8 m) ở các chóp tháp nhìn rõ từ cả góc ground & top
   const spireTips = [
-    // 2 tháp cổng chính [u=38, v=±12, r=4.2, h=21]
-    [-12, Y + 21 + 4.2 * PHI ** 3 + 1.5, 38, AMETHYST],
-    [12, Y + 21 + 4.2 * PHI ** 3 + 1.5, 38, PAL.rubikB.color],
-    // 2 tháp góc mặt tiền [u=30.5, v=±34, r=2.6, top=34]
-    [-34, Y + 34 + 2.6 * PHI ** 3 + 1.4, 30.5, AMETHYST],
-    [34, Y + 34 + 2.6 * PHI ** 3 + 1.4, 30.5, PAL.rubikR.color],
-    // 2 tháp nhọn trên dãy ngăn tây (v = -36, u = -43 và -9 — nằm ngay đường chân trời góc chụp ground & top)
+    [-12, Y + 21 + 4.2 * PHI ** 3 + 1.4, 38, AMETHYST],
+    [12, Y + 21 + 4.2 * PHI ** 3 + 1.4, 38, PAL.rubikB.color],
     [-36, Y + 13 + 5 + 7.9 + 1.3, -43, AMETHYST],
     [-36, Y + 13 + 5 + 7.9 + 1.3, -9, PAL.rubikB.color],
-    // 2 tháp nhọn trên dãy ngăn đông & tháp góc sau
     [36, Y + 13 + 5 + 7.9 + 1.3, -9, PAL.rubikR.color],
-    [-36, Y + 34 + 2.6 * PHI ** 3 + 1.4, -98.5, AMETHYST],
+    [36, Y + 13 + 5 + 7.9 + 1.3, -43, AMETHYST],
+    [-11.2, Y + 22.8, -55, PAL.rubikB.color],
+    [11.2, Y + 22.8, -55, PAL.rubikR.color],
   ];
   for (const [tx, ty, tz, tc] of spireTips) {
     gl.add(new THREE.OctahedronGeometry(0.42, 0), tc, tx, ty, tz, 0.35, 0, 0, 0.95, 1.9, 0.95);
@@ -144,27 +145,33 @@ export function buildDetail(ctx, root) {
     banners.push([vx, Y + 11.8, uz, ry, 1.0, bannerCols[ci]]);
   }
 
-  // 4. Sáu luống hoa bậc quanh Sân Đại Sảnh (dọc mép hành lang vòm, cách xa mọi lối đi)
-  const beds = [
-    [-26.6, Y, -25.0, Math.PI / 2, 1.0],
-    [-26.6, Y, -14.5, Math.PI / 2, 1.0],
-    [-26.6, Y, 16.5, Math.PI / 2, 1.0],
-    [26.6, Y, -25.0, -Math.PI / 2, 1.0],
-    [26.6, Y, -14.5, -Math.PI / 2, 1.0],
-    [26.6, Y, 16.5, -Math.PI / 2, 1.0],
-  ];
+  // 4. Sáu luống hoa bậc + 16 chậu hoa đá gộp thẳng vào khối tĩnh st (giữ tổng ≤ 4–5 lần vẽ và nướng AO được)
+  const bedGeo = flowerBedProto();
+  for (const [bx, by, bz, bry] of [
+    [-13.4, Y, -28.0, Math.PI / 2],
+    [-13.4, Y, -16.5, Math.PI / 2],
+    [-13.4, Y, -5.0, Math.PI / 2],
+    [13.4, Y, -28.0, -Math.PI / 2],
+    [13.4, Y, -16.5, -Math.PI / 2],
+    [13.4, Y, -5.0, -Math.PI / 2],
+  ]) {
+    const gb = bedGeo.clone(); gb.rotateY(bry); gb.translate(bx, by, bz); st.list.push(gb);
+  }
 
   // 5. Mười sáu chậu hoa đá hai bên bậc cửa & góc thảm đá
-  const planters = [
-    [-4.2, Y, -53.6, 0.2, 1.0], [4.2, Y, -53.6, 1.1, 1.0],
-    [-6.8, Y, 25.8, 0.5, 1.0], [6.8, Y, 25.8, 1.9, 1.0],
-    [-27.2, Y, -6.8, 0.8, 1.0], [-27.2, Y, 6.8, 2.3, 1.0],
-    [27.2, Y, -6.8, 1.4, 1.0], [27.2, Y, 6.8, 2.9, 1.0],
-    [-11.2, Y, -33.6, 0.4, 1.0], [11.2, Y, -33.6, 1.7, 1.0],
-    [-11.2, Y, -19.0, 2.1, 1.0], [11.2, Y, -19.0, 0.6, 1.0],
-    [-11.2, Y, -6.0, 1.2, 1.0], [11.2, Y, -6.0, 2.7, 1.0],
-    [-11.2, Y, 0.6, 0.9, 1.0], [11.2, Y, 0.6, 2.2, 1.0],
-  ];
+  const plGeo = planterProto();
+  for (const [px, py, pz, pry] of [
+    [-4.2, Y, -53.6, 0.2], [4.2, Y, -53.6, 1.1],
+    [-6.8, Y, 25.8, 0.5], [6.8, Y, 25.8, 1.9],
+    [-27.2, Y, -6.8, 0.8], [-27.2, Y, 6.8, 2.3],
+    [27.2, Y, -6.8, 1.4], [27.2, Y, 6.8, 2.9],
+    [-11.2, Y, -33.6, 0.4], [11.2, Y, -33.6, 1.7],
+    [-11.2, Y, -19.0, 2.1], [11.2, Y, -19.0, 0.6],
+    [-11.2, Y, -6.0, 1.2], [11.2, Y, -6.0, 2.7],
+    [-11.2, Y, 0.6, 0.9], [11.2, Y, 0.6, 2.2],
+  ]) {
+    const gp = plGeo.clone(); gp.rotateY(pry); gp.translate(px, py, pz); st.list.push(gp);
+  }
 
   // 6. Bốn mươi cụm rêu + cỏ chân tường hành lang vòm & Đại Sảnh (noCollide)
   const moss = [];
@@ -196,8 +203,6 @@ export function buildDetail(ctx, root) {
     mStatic,
     mGlow,
     makeInst(bannerProto(), banners, 1.4, 'acad-castle-banners', true),
-    makeInst(flowerBedProto(), beds, 1.5, 'acad-castle-flowerbeds', false),
-    makeInst(planterProto(), planters, 0.45, 'acad-castle-planters', false),
     makeInst(mossProto(), moss, 0.45, 'acad-castle-moss', true),
   );
 
