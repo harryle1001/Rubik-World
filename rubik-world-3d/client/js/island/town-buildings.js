@@ -17,6 +17,11 @@ import { buildZoneEast } from './zone-east.js';
 import { buildExtraZones, buildBoats, placePalms, placeKitCells } from './zone-extra.js';
 import { buildNorth, house } from './zone-north.js';
 import { buildZen } from './zone-zen.js';
+import { buildDetail as detailF } from './detail/F.js';
+import { buildDetail as detailG } from './detail/G.js';
+import { buildDetail as detailH } from './detail/H.js';
+import { buildDetail as detailI } from './detail/I.js';
+import { buildDetail as detailZen } from './detail/zen.js';
 import * as MAP from './data/map.js';
 import { buildWorldDetail } from './world-detail.js';
 import { applyBaked } from './baked.js';
@@ -247,6 +252,7 @@ export function buildTownArchitecture(ctx, RS, env) {
 
   const east = buildZoneEast({ ctx, RS, env, B, DG, trees, lamp, measure, rnd, nearDoor, rubikCube });   // khối C & D (zone-east.js)
   const zen = buildZen({ ctx, low });   // rừng thiền quanh Đền Tri Thức (zone-zen.js)
+  for (const [id, f] of [['I', detailI], ['zen', detailZen]]) { try { f(ctx, scene, { Y }); } catch (e) { console.warn('[detail ' + id + ']', e); } }   // lớp chi tiết đợt 2 của khu I + Rừng Thiền (sau khi zen đã đăng ký collider)
   // ================= XUẤT RA SCENE =================
   const mat = toon('#ffffff', { vertexColors: true }), out = [...extraMeshes];
   const gB = new THREE.Group(); gB.name = 'zone-B'; scene.add(gB);
@@ -301,6 +307,8 @@ export function buildTownArchitecture(ctx, RS, env) {
 
   // cây dừa (model kit, chia ô 70 m) + model kit của 4 khu ven biển; thuyền neo (model kit, nhấp nhô)
   placePalms(ctx.terrain, palms); extra.place(scene);
+  // lớp chi tiết đợt 2 (detail-layer.js): '<khu>-detail', gọi ngay sau khi khu dựng xong
+  for (const [id, f] of [['F', detailF], ['G', detailG], ['H', detailH]]) { try { f(ctx, scene, { isBuilt, Y }); } catch (e) { console.warn('[detail ' + id + ']', e); } }
   const boats = buildBoats(scene, [...boatsDeco.map(([x, z, ry]) => [x, z, ry, 'boat_sail_a', 1.3]), ...extra.boats]);
   // ẩn công trình ở quá xa (sau sương mù) để giữ FPS
   const far = out.filter(m => m.isMesh && m.geometry && !m.isInstancedMesh).map(m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const c = m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); return { m, c, r: m.geometry.boundingSphere.radius }; });
