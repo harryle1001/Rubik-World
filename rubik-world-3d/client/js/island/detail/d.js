@@ -1,7 +1,8 @@
 // detail/d.js — Lớp chi tiết khu D "Thể thao & Rubik Kart" (đợt 2). Group 'D-detail', userData.detail = true.
-// Thêm: khán đài màu Rubik ×2 (sân trong đường đua; khu chưa có sân bóng riêng), cờ đuôi nheo ×20 quanh đường đua, 15 cọc lốp (30 lốp)
-// ở 4 khúc cua, bảng điểm, băng ghế cầu thủ ×2, chậu hoa ×16, cỏ chân tường ×40, học sinh ×6. KHÔNG làm: rêu decal.
-import { Acc, PXM, px2w, rng, makePlacer, scan, wallDecor, finish, pennant, tires, bleacher, scoreboard, dugout, student, PHI, treeLayer, scatterTrees, flowerBed, umbrella, grassPatches } from './kit.js';
+// Thêm: khán đài màu Rubik ×2, cờ đuôi nheo ×20, 15 cọc lốp ở 4 khúc cua, bảng điểm, băng ghế cầu thủ ×2,
+// chậu hoa ×16, cỏ chân tường ×40, học sinh ×6 + mở rộng d-plus.js (bồn hoa quanh đường đua, luống hoa, ghế nghỉ, mảng cỏ lọc, cây viền).
+import { Acc, px2w, rng, makePlacer, scan, wallDecor, finish, pennant, tires, bleacher, scoreboard, dugout, student, umbrella } from './kit.js';
+import { enhanceD } from './d-plus.js';
 import { TOWN_Y } from '../layout.js';
 
 export function buildDetail(ctx, root) {
@@ -9,9 +10,7 @@ export function buildDetail(ctx, root) {
   const rc = (a, b, c, d) => { const [x0, z0] = W(a, b), [x1, z1] = W(c, d); return [x0, z0, x1, z1]; };
   // đường đua kart (ảnh kiểm kê: x 620–1245, y 440–760) → hình chữ nhật bo góc
   const [tx0, tz0, tx1, tz1] = rc(622, 442, 1243, 758), rr = 9.7, TCX = (tx0 + tx1) / 2, TCZ = (tz0 + tz1) / 2, HA = (tx1 - tx0) / 2, HB = (tz1 - tz0) / 2;
-  const onTrack = (x, z, m) => { const qx = Math.abs(x - TCX) - (HA - rr), qz = Math.abs(z - TCZ) - (HB - rr); return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) < rr + m; };
   const P = makePlacer(ctx, [158, -33, 288, 33], [rc(420, 430, 610, 745)]);
-  const infield = [TCX - HA + rr + 3, TCZ - HB + rr + 2, TCX + HA - rr - 3, TCZ + HB - rr - 2];
   // 1) khán đài màu Rubik ×2 (16 × 3 × 4) ở sân trong, quay mặt ra đoạn đua phía bắc; bảng điểm + 2 băng ghế cầu thủ
   const BZ = TCZ - HB + 9;
   for (const dx of [-9.5, 9.5]) { bleacher(A, TCX + dx - 2, Y, BZ, Math.PI); P.reserve(TCX + dx - 2, BZ, 8.5); }
@@ -27,21 +26,18 @@ export function buildDetail(ctx, root) {
     return [TCX, TCZ]; };
   let nf = 0; for (let k = 0; k < 40 && nf < 20; k++) { const [x, z] = off(2.6, k / 40); if (P.take(x, z, 0.35)) pennant(A, x, Y, z, nf++, R() * 0.5); }
   let nt = 0; for (let c = 0; c < 4; c++) for (let j = 0; j < 4 && nt < 15; j++) {
-    const ang = (12 + j * 22) * Math.PI / 180;   // góc c: 0 trên-trái, 1 trên-phải, 2 dưới-phải, 3 dưới-trái
+    const ang = (12 + j * 22) * Math.PI / 180;
     const cx = TCX + (c === 0 || c === 3 ? -1 : 1) * (HA - rr), cz = TCZ + (c < 2 ? -1 : 1) * (HB - rr), ox = (c === 0 || c === 3 ? -1 : 1), oz = (c < 2 ? -1 : 1);
     const x = cx + ox * Math.sin(ang) * (rr + 0.9), z = cz + oz * Math.cos(ang) * (rr + 0.9);
     if (P.take(x, z, 0.5)) { tires(A, x, Y, z, 2); nt++; } }
-  // 4) chậu hoa ×16 + cỏ chân tường ×40 theo mặt nhà; 5) học sinh ×6 ở khu lều + sân lát
+  // 4) chậu hoa ×16 + cỏ chân tường ×40 theo mặt nhà; 5) học sinh ×6 ở khu lều + sân lát; ô dù ở các góc ngoài đường đua
   const d = wallDecor(P, A, R, Y, 16, 40);
   scan(P, R, [172, -24, 275, -6], 6, 0.7, (x, z, i) => student(A, x, Y, z, R() * 6.28, i), 300);
-  // ===== vòng 2: vạch đỏ-trắng viền đua, bồn hoa, cỏ sáng, cây dày quanh đường đua =====
+  // ===== vòng 2 + đợt 2 nâng mật độ (d-plus.js): vạch đỏ-trắng viền đua, ô dù, bồn hoa, cỏ, cây =====
   const H = (x, z) => Math.max(ctx.terrain.heightAt(x, z), TOWN_Y - 0.15);
   const NK = Math.round((2 * (2 * (HA - rr) + 2 * (HB - rr)) + 2 * Math.PI * (rr + 0.3)) / 1.9);
   for (let i = 0; i < NK; i++) { const a = off(0.3, i / NK), b = off(0.3, (i + 0.4) / NK); A.pad((a[0] + b[0]) / 2, Y + 0.02, (a[1] + b[1]) / 2, 1.8, 0.45, i % 2 ? 'rubikR' : 'rubikW', Math.atan2(-(b[1] - a[1]), b[0] - a[0])); }
-  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (const [dx, dz] of [[0, 0], [5.5, 0], [0, 5.5]]) { const x = TCX + sx * (HA - rr - 4 - dx), z = TCZ + sz * (HB - rr - 4 - dz); P.take2(x, z, 2.2) && flowerBed(A, x, Y, z, 1.5, nf + dx); }
-  for (let i = 0; i < 8; i++) { const [x, z] = off(5.5, (i + 0.5) / 8); P.take2(x, z, 1.5) && umbrella(A, x, Y, z, i); }
-  const okT = (x, z) => !onTrack(x, z, 6.5);
-  grassPatches(A, P, R, [160, -31, 286, 31], 40, H, 2.8, 5.2);
-  const T = scatterTrees(P, R, [160, -31, 286, 31], 90, 1.7, [2, 2, 0, 0, 1, 3, 4, 6], H, okT).concat(scatterTrees(P, R, [160, -31, 286, 31], 40, 0.9, [5], H, okT));
-  return finish(root, 'D-detail', A, d.tufts, treeLayer(T, 'D', ctx), ctx);
+  for (let i = 0; i < 6; i++) { const [x, z] = off(5.0, (i + 0.5) / 6); if (Math.hypot(x - 223, z) > 4.5 && P.take2(x, z, 1.6)) umbrella(A, x, Y, z, i); }
+  const plus = enhanceD(ctx, A, P, R, Y, H, { TCX, TCZ, HA, HB, rr, off }, nf);
+  return finish(root, 'D-detail', A, d.tufts.concat(plus.tufts), plus.trees, ctx);
 }
