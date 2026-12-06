@@ -340,3 +340,6 @@ models/kit/ld_statue_horse.glb
 models/kit/ld_crystal_a.glb, ld_crystal_b.glb
   Quaternius – Ultimate RPG Pack, CC0 1.0 — https://quaternius.com/packs/ultimaterpg.html
   (Crystal1, Crystal5; căn giữa và nén Meshopt).
+models/pets/*.glb — Gobkit Free Animal/Bird/Insect Packs, CC0 1.0, gobkit.com/freebies, Alsomind Tech
+  Giấy phép kèm theo: client/assets/models/pets/LICENSE-gobkit.txt (CC0 1.0 Universal).
+  18 thú cưng nén Meshopt bằng @gltf-transform/cli@4 (giữ animation): corgi, cao, ech, cu, heo, vit, ga, tho, soc, cut, de, ngua, buom, gau-do, koala, nhim, cuu, ong.
