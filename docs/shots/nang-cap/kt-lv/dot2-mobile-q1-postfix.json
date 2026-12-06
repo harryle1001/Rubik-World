@@ -1,0 +1,113 @@
+{
+  "port": 3663,
+  "mobile": true,
+  "quality": 1,
+  "gpuInfo": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "qualityLevel": 1,
+    "hasDetailLayer": true,
+    "pr": 1.15
+  },
+  "errorsCount": 4,
+  "errors": [
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ],
+  "rows": [
+    {
+      "id": "C",
+      "n": "Thư viện & Phố mua sắm",
+      "ground": {
+        "calls": 140,
+        "tris": 285235,
+        "fps": 29.3,
+        "frames": 15
+      },
+      "top": {
+        "calls": 136,
+        "tris": 266901,
+        "fps": 53.2,
+        "frames": 43
+      },
+      "detailVisible": [
+        "C-detail"
+      ]
+    },
+    {
+      "id": "reg:snow",
+      "n": "Núi Tuyết & Đài khí tượng",
+      "ground": {
+        "calls": 79,
+        "tris": 122260,
+        "fps": 42.6,
+        "frames": 35
+      },
+      "top": {
+        "calls": 54,
+        "tris": 91710,
+        "fps": 38.9,
+        "frames": 32
+      },
+      "detailVisible": [
+        "reg_snow-detail"
+      ]
+    },
+    {
+      "id": "reg:village",
+      "n": "Làng Cổ Việt Nam",
+      "ground": {
+        "calls": 91,
+        "tris": 211431,
+        "fps": 59.6,
+        "frames": 48
+      },
+      "top": {
+        "calls": 62,
+        "tris": 134713,
+        "fps": 57.5,
+        "frames": 45
+      },
+      "detailVisible": [
+        "reg_village-detail"
+      ]
+    },
+    {
+      "id": "reg:future",
+      "n": "Thành phố Tương lai",
+      "ground": {
+        "calls": 80,
+        "tris": 166078,
+        "fps": 23.8,
+        "frames": 21
+      },
+      "top": {
+        "calls": 55,
+        "tris": 123290,
+        "fps": 59.1,
+        "frames": 48
+      },
+      "detailVisible": [
+        "reg_future-detail"
+      ]
+    },
+    {
+      "id": "trainB",
+      "n": "Ga tàu (Học viện)",
+      "ground": {
+        "calls": 198,
+        "tris": 398889,
+        "fps": 11.9,
+        "frames": 15
+      },
+      "top": {
+        "calls": 224,
+        "tris": 492471,
+        "fps": 13.8,
+        "frames": 15
+      },
+      "detailVisible": [
+        "trainB-detail"
+      ]
+    }
+  ]
+}
