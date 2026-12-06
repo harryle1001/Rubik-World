@@ -21,11 +21,43 @@ export function buildDetail(ctx, root) {
     return { vx, vz, dx, dz, s, p0, p2, cv, th: Math.atan2(dz, dx), domeX: vx - dx * 0.6, domeZ: vz - dz * 0.6, domeRy: Math.atan2(-dx, -dz) + s * 0.5 };
   });
 
-  // 0 · 6 mái che màu Rubik cho 6 vòm biệt thự (không sửa vật có sẵn) + cờ đỏ & mái hiên cho vòm chính
-  walk.forEach((w, i) => k.domeCap(w.domeX, Y + 0.35, w.domeZ, 3.6, 0.82, w.domeRy, VILLA_COLS[i][0], VILLA_COLS[i][1]));
+  // 0 · 6 mái che màu Rubik + áo mặt tiền cửa sổ/ống khói/bậu hoa cho 6 vòm biệt thự + vòm chính
+  walk.forEach((w, i) => {
+    k.domeCap(w.domeX, Y + 0.35, w.domeZ, 3.6, 0.82, w.domeRy, VILLA_COLS[i][0], VILLA_COLS[i][1]);
+    k.frame(w.domeX, Y + 0.35, w.domeZ, w.domeRy, () => {
+      // ống khói nhỏ trên lưng vòm + 2 cửa sổ khung gỗ kính tối hai bên
+      k.cyl(0.8, 2.35, -1.5, 0.16, 1.1, COL.stoneD, 6); k.cyl(0.8, 3.4, -1.5, 0.21, 0.12, COL.iron, 6);
+      for (const s of [-1, 1]) {
+        const a = s * 1.15, wx = Math.sin(a) * 3.42, wz = Math.cos(a) * 3.42;
+        k.frame(wx, 1.05, wz, a, () => {
+          k.box(0, 0, 0.04, 0.72, 0.78, 0.1, COL.woodD); k.box(0, 0, 0.08, 0.54, 0.6, 0.06, COL.glass);
+          k.box(0, -0.42, 0.14, 0.76, 0.14, 0.2, COL.wood);
+          k.in('soft', () => { for (let j = -1; j <= 1; j++) k.ball(j * 0.2, -0.3, 0.16, 0.09, [COL.redF, COL.yellowF, COL.pink][(i + j + 3) % 3], 1, 0.8, 1, 5); });
+        });
+      }
+    });
+  });
   { const mx = cx - ux * 0.5, mz = cz - uz * 0.5, mh = 6.6 * 0.82;
     k.in('canopy', () => { k.cyl(mx, Y + 0.35 + mh, mz, 0.055, 2.1, COL.woodD, 5); k.ball(mx, Y + 0.35 + mh + 2.12, mz, 0.1, COL.brass, 1, 1, 1, 5); });
-    k.in('cloth', () => k.tri3([mx, Y + 0.35 + mh + 2.05, mz], [mx, Y + 0.35 + mh + 1.35, mz], [mx - ux * 1.15, Y + 0.35 + mh + 1.7, mz - uz * 1.15], COL.red)); }
+    k.in('cloth', () => k.tri3([mx, Y + 0.35 + mh + 2.05, mz], [mx, Y + 0.35 + mh + 1.35, mz], [mx - ux * 1.15, Y + 0.35 + mh + 1.7, mz - uz * 1.15], COL.red));
+    k.frame(mx, Y + 0.35, mz, face, () => {
+      // đai gờ gỗ trắng + ống khói + cửa sổ kính tối cho vòm trung tâm
+      k.ring(0, 1.9, 0, 5.95, 0.14, COL.cream, 16);
+      k.cyl(1.4, 4.1, -2.2, 0.22, 1.3, COL.stoneD, 6); k.cyl(1.4, 5.35, -2.2, 0.28, 0.14, COL.iron, 6);
+      for (const s of [-1, 1]) {
+        const a = s * 1.05, wx = Math.sin(a) * 6.32, wz = Math.cos(a) * 6.32;
+        k.frame(wx, 1.3, wz, a, () => {
+          k.box(0, 0, 0.05, 0.96, 1.05, 0.12, COL.woodD); k.box(0, 0, 0.1, 0.74, 0.84, 0.08, COL.glass);
+          k.box(0, -0.56, 0.16, 0.98, 0.16, 0.22, COL.wood);
+          k.in('soft', () => { for (let j = -1; j <= 1; j++) k.ball(j * 0.26, -0.44, 0.18, 0.1, [COL.redF, COL.yellowF, COL.pink][j + 1], 1, 0.85, 1, 5); });
+        });
+      }
+    });
+  }
+  // điểm nhấn ván sàn & thảm gỗ 2 tông trên sảnh chính và 6 sàn biệt thự
+  k.patch(cx, cz, 8.2, 8.2, COL.woodL, () => Y, 12, 0, 0.015);
+  k.patch(cx, cz, 7.1, 7.1, COL.wood, () => Y, 12, 0, 0.02);
+  walk.forEach((w, i) => k.patch(w.vx, w.vz, 4.4, 4.4, i % 2 ? COL.woodL : COL.wood, () => Y, 10, 0, 0.015));
 
   // 1 · cọc neo gỗ & dây thừng (24): mép cầu tàu bắc (12) + dây thừng nối cọc, đầu 2 nhánh (4), mép sảnh (8, né 7 lối ra)
   for (const s of [-1, 1]) {
@@ -118,17 +150,19 @@ export function buildDetail(ctx, root) {
     for (const s of [-1.05, 1.05]) k.bar([s, 2.65, -0.2], [s, 1.95, 1.4], 0.04, COL.woodD);
   }); }
 
-  // 11 · làm dày 3 đảo cát nhỏ (dừa InstancedMesh, bụi cây, đá bờ, ô che nắng, bọt sóng trắng quanh đảo & quanh làng)
+  // 11 · làm dày 3 đảo cát nhỏ (nền 2 tông, dừa InstancedMesh xanh tươi theo concept, bụi cây, đá bờ, ô che nắng, bọt sóng)
   [[-56, -10, 6], [52, 28, 5], [46, -34, 4.5]].forEach(([a, f, r], idx) => {
     const [ix, iz] = W(a, f);
+    k.patch(ix, iz, r * 0.88, r * 0.82, COL.sand, () => 0.58, 10, idx, 0.02);
+    k.patch(ix + 0.4, iz - 0.3, r * 0.58, r * 0.52, idx % 2 ? COL.grassL : COL.meadow, () => 0.72, 10, idx + 0.6, 0.025);
     for (let j = 0; j < 4; j++) {
       const ang = j / 4 * TAU + idx, d = r * (0.28 + rnd() * 0.25), px = ix + Math.cos(ang) * d, pz = iz + Math.sin(ang) * d;
-      k.palmInst(px, 0.72, pz, 0.95 + rnd() * 0.35, rnd() * TAU, j % 2 ? COL.leaf : COL.grass);
+      k.palmInst(px, 0.72, pz, 0.95 + rnd() * 0.35, rnd() * TAU, j % 3 === 0 ? COL.grassL : j % 2 ? COL.grass : COL.leaf);
       if (ctx && ctx.colliders) ctx.colliders.push({ x: px, z: pz, r: 0.65 });
     }
     for (let j = 0; j < 7; j++) {
       const ang = rnd() * TAU, d = r * (0.2 + rnd() * 0.55);
-      k.bush(ix + Math.cos(ang) * d, 0.55, iz + Math.sin(ang) * d, 0.68 + rnd() * 0.45, rnd() * TAU, j % 2 ? COL.leaf : COL.grass);
+      k.bush(ix + Math.cos(ang) * d, 0.55, iz + Math.sin(ang) * d, 0.68 + rnd() * 0.45, rnd() * TAU, j % 3 === 0 ? COL.grassL : j % 2 ? COL.grass : COL.leaf);
     }
     for (let j = 0; j < 4; j++) {
       const ang = j / 4 * TAU + 0.5;
