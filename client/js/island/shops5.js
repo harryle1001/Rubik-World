@@ -8,6 +8,7 @@ import { TOWN_Y, SHOPS5 } from './layout.js';
 import { PAL, matV, MOD } from './standard.js';
 import { Batch } from './academy/geo.js';
 import { loadModel } from './models.js';
+import { hasOptionalAsset } from './optional-assets.js';
 import { loadHero } from './characters.js';
 import { panel } from './rooms/core.js';
 import { freeAll } from './free.js';
@@ -262,10 +263,9 @@ export function createShops5(ctx) {
     MP.push({ n: 'Phố Cửa Hàng', x: PLACE_POS[0], z: PLACE_POS[1], ic: '🛍️' });
   }
 
-  // 3. Ngoại thất: kiểm HEAD 0N-ngoai.glb → có thì loadModel, chưa có → gộp khối tạm 6,8×8,5×6,8 m màu kem + biển tên
-  const headOk = url => fetch(url, { method: 'HEAD' }).then(r => r.ok).catch(() => false);
+  // 3. Ngoại thất: kiểm tra asset hiện có (tránh HEAD 404) → có thì loadModel, chưa có → gộp khối tạm 6,8×8,5×6,8 m màu kem + biển tên
   const extReady = Promise.all(SHOPS.map(async s => {
-    const ok = await headOk(`/assets/models/shops/${s.id}-ngoai.glb`);
+    const ok = await hasOptionalAsset('shops', `${s.id}-ngoai.glb`);
     if (ok) {
       const m = await loadModel(`shops/${s.id}-ngoai`);
       if (m) {
@@ -356,8 +356,8 @@ export function createShops5(ctx) {
           const R = handle.R;
           (async () => {
             const [hasGlb, hasJson] = await Promise.all([
-              headOk(`/assets/models/shops/${s.id}-trong.glb`),
-              headOk(`/assets/models/shops/${s.id}.json`),
+              hasOptionalAsset('shops', `${s.id}-trong.glb`),
+              hasOptionalAsset('shops', `${s.id}.json`),
             ]);
             if (myToken !== st.token || !R.S || ctx.rooms.cur !== R) return;
             const [model, json] = await Promise.all([

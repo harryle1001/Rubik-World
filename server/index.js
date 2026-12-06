@@ -44,6 +44,15 @@ app.get('/sw.js', (req, res) => { res.set('Cache-Control', 'no-cache'); res.send
 // Trang gốc mở thẳng Đảo Rubik 3D (game duy nhất; game 2D client/school/ chỉ còn lưu trữ, không liên kết)
 app.get(['/', '/index.html'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(ROOT, 'client', 'ocean.html')); });
 app.get('/manifest.webmanifest', (req, res) => { res.type('application/manifest+json'); res.sendFile(path.join(ROOT, 'client', 'manifest.webmanifest')); });
+// Danh sách asset tuỳ chọn hiện có trong models/{bikes,shops} — giúp client bỏ qua HEAD 404 khi chưa gộp các nhánh vỏ xe/tiệm
+app.get('/api/optional-assets', (req, res) => {
+  const out = {};
+  for (const dir of ['bikes', 'shops']) {
+    try { out[dir] = fs.readdirSync(path.join(ROOT, 'client', 'assets', 'models', dir)).filter(f => /\.(glb|json)$/i.test(f)); }
+    catch { out[dir] = []; }
+  }
+  res.set('Cache-Control', 'no-cache').json(out);
+});
 // Nén brotli/gzip (zlib có sẵn của Node, không thêm thư viện): JS, HTML, model .glb (meshopt được thiết kế để nén tiếp),
 // wasm… Nén 1 lần rồi giữ trong bộ nhớ (theo thời điểm sửa file). three.module.js 1,27 MB → ~0,25 MB qua mạng.
 const zlib = require('zlib');
