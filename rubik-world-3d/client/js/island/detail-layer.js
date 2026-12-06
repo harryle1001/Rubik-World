@@ -24,8 +24,9 @@ export function createDetailLayer(ctx) {
     if (!_b.isEmpty()) { _b.getBoundingSphere(_s); e.c.copy(_s.center); e.r = _s.radius; }
     list.push(e);
   }
+  const inScene = o => { while (o.parent) o = o.parent; return o === ctx.scene; };
   function scan() {
-    for (let i = list.length - 1; i >= 0; i--) if (!list[i].g.parent) { seen.delete(list[i].g); list[i] = list[list.length - 1]; list.pop(); }   // khu đã dỡ
+    for (let i = list.length - 1; i >= 0; i--) if (!inScene(list[i].g)) { seen.delete(list[i].g); list[i] = list[list.length - 1]; list.pop(); }   // khu đã dỡ (cha bị gỡ khỏi scene)
     ctx.scene.traverse(o => { if (o.userData && o.userData.detail) add(o); });
   }
   // 0 = luôn hiện · 1 = theo khoảng cách · 2 = tắt
