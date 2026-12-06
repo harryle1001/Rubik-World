@@ -36,5 +36,5 @@ export function buildDetail(ctx, root) {
   ringB(el(615, 570, 205, 115), 0.5, 14, [1.14, 1.24, 1.34], 'umb'); ringB(el(615, 570, 205, 115), 0.1, 10, [1.14, 1.24, 1.34], 'bed'); ringB(el(930, 565, 112, 75), 0.2, 8, [1.25, 1.4], 'umb'); ringB(el(930, 565, 112, 75), 0.6, 6, [1.25, 1.4], 'bed');
   grassPatches(A, P, R, [-62, -254, 62, -194], 40, H, 2.6, 5.2);
   const T = scatterTrees(P, R, [-62, -254, 62, -194], 80, 1.7, [2, 2, 2, 2, 0, 1, 3, 3, 3, 4, 6], H).concat(scatterTrees(P, R, [-62, -254, 62, -194], 40, 0.9, [5], H));
-  return finish(root, 'B-detail', A, tl, buildBPlus(ctx, P, A, H, R, T), ctx);
+  return finish(root, 'B-detail', A, tl, buildBPlus(ctx, P, A, H, R, T, houses, TOWN_Y), ctx);
 }
