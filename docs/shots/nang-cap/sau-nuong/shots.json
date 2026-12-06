@@ -4,372 +4,372 @@
    "id": "spawn",
    "n": "Cổng trường (xuất phát)",
    "ground": {
-    "calls": 366,
-    "tris": 1071235
+    "calls": 365,
+    "tris": 1068631
    },
    "top": {
-    "calls": 235,
-    "tris": 758094
+    "calls": 234,
+    "tris": 755740
    }
   },
   {
    "id": "B",
    "n": "Đồi thông & Phố Đà Lạt",
    "ground": {
-    "calls": 236,
-    "tris": 600212
+    "calls": 238,
+    "tris": 602593
    },
    "top": {
-    "calls": 195,
-    "tris": 483735
+    "calls": 188,
+    "tris": 467032
    }
   },
   {
    "id": "C",
    "n": "Thư viện & Phố mua sắm",
    "ground": {
-    "calls": 152,
-    "tris": 420450
+    "calls": 146,
+    "tris": 409899
    },
    "top": {
-    "calls": 146,
-    "tris": 348242
+    "calls": 149,
+    "tris": 352954
    }
   },
   {
    "id": "D",
    "n": "Thể thao & Rubik Kart",
    "ground": {
-    "calls": 177,
-    "tris": 414401
+    "calls": 178,
+    "tris": 411117
    },
    "top": {
-    "calls": 171,
-    "tris": 468009
+    "calls": 175,
+    "tris": 465069
    }
   },
   {
    "id": "E",
    "n": "Làng nổi trên biển",
    "ground": {
-    "calls": 116,
-    "tris": 285523
+    "calls": 122,
+    "tris": 290131
    },
    "top": {
-    "calls": 127,
-    "tris": 230906
+    "calls": 130,
+    "tris": 231122
    }
   },
   {
    "id": "K",
    "n": "Sân bay Cánh Diều",
    "ground": {
-    "calls": 226,
-    "tris": 409288
+    "calls": 220,
+    "tris": 390897
    },
    "top": {
-    "calls": 187,
-    "tris": 381600
+    "calls": 178,
+    "tris": 383453
    }
   },
   {
    "id": "F",
    "n": "Công viên Safari",
    "ground": {
-    "calls": 261,
-    "tris": 547687
+    "calls": 249,
+    "tris": 493202
    },
    "top": {
-    "calls": 157,
-    "tris": 370177
+    "calls": 134,
+    "tris": 362800
    }
   },
   {
    "id": "G",
    "n": "Học viện Hoa Phượng",
    "ground": {
-    "calls": 271,
-    "tris": 771817
+    "calls": 216,
+    "tris": 618898
    },
    "top": {
-    "calls": 139,
-    "tris": 242680
+    "calls": 94,
+    "tris": 229640
    }
   },
   {
    "id": "H",
    "n": "Resort Biển Xanh",
    "ground": {
-    "calls": 304,
-    "tris": 799942
+    "calls": 244,
+    "tris": 606609
    },
    "top": {
-    "calls": 170,
-    "tris": 312623
+    "calls": 123,
+    "tris": 250739
    }
   },
   {
    "id": "I",
    "n": "Rừng & Đền Tri Thức",
    "ground": {
-    "calls": 349,
-    "tris": 679690
+    "calls": 272,
+    "tris": 491886
    },
    "top": {
-    "calls": 223,
-    "tris": 473640
+    "calls": 144,
+    "tris": 352658
    }
   },
   {
    "id": "plaza",
    "n": "Quảng trường",
    "ground": {
-    "calls": 333,
-    "tris": 984136
+    "calls": 241,
+    "tris": 696696
    },
    "top": {
-    "calls": 223,
-    "tris": 753785
+    "calls": 157,
+    "tris": 571091
    }
   },
   {
    "id": "zen",
    "n": "Rừng Thiền (Đền Tri Thức)",
    "ground": {
-    "calls": 350,
-    "tris": 669575
+    "calls": 248,
+    "tris": 471040
    },
    "top": {
-    "calls": 224,
-    "tris": 478112
+    "calls": 145,
+    "tris": 341812
    }
   },
   {
    "id": "destiny",
    "n": "Rừng Thiên Định",
    "ground": {
-    "calls": 185,
-    "tris": 457453
+    "calls": 129,
+    "tris": 293579
    },
    "top": {
-    "calls": 123,
-    "tris": 274319
+    "calls": 80,
+    "tris": 204847
    }
   },
   {
    "id": "acad-quay",
    "n": "Học viện Pha Lê — bến",
    "ground": {
-    "calls": 218,
-    "tris": 796125
+    "calls": 80,
+    "tris": 204847
    },
    "top": {
-    "calls": 105,
-    "tris": 366538
+    "calls": 79,
+    "tris": 273911
    }
   },
   {
    "id": "acad-castle",
    "n": "Học viện Pha Lê — lâu đài",
    "ground": {
-    "calls": 214,
-    "tris": 484467
+    "calls": 151,
+    "tris": 355880
    },
    "top": {
-    "calls": 184,
-    "tris": 464097
+    "calls": 134,
+    "tris": 319469
    }
   },
   {
    "id": "alley",
    "n": "Phố Phép Thuật",
    "ground": {
-    "calls": 297,
-    "tris": 995772
+    "calls": 159,
+    "tris": 625993
    },
    "top": {
-    "calls": 177,
-    "tris": 653790
+    "calls": 138,
+    "tris": 490986
    }
   },
   {
    "id": "acad-forest",
    "n": "Rừng Phép Thuật",
    "ground": {
-    "calls": 158,
-    "tris": 441474
+    "calls": 114,
+    "tris": 312799
    },
    "top": {
-    "calls": 122,
-    "tris": 157874
+    "calls": 87,
+    "tris": 131579
    }
   },
   {
    "id": "acad-village",
    "n": "Làng Học viện",
    "ground": {
-    "calls": 161,
-    "tris": 764521
+    "calls": 123,
+    "tris": 525407
    },
    "top": {
-    "calls": 107,
-    "tris": 274987
+    "calls": 81,
+    "tris": 236439
    }
   },
   {
    "id": "reg:snow",
    "n": "Núi Tuyết & Đài khí tượng",
    "ground": {
-    "calls": 92,
-    "tris": 176253
+    "calls": 65,
+    "tris": 123209
    },
    "top": {
-    "calls": 67,
-    "tris": 137269
+    "calls": 45,
+    "tris": 115473
    }
   },
   {
    "id": "reg:village",
    "n": "Làng Cổ Việt Nam",
    "ground": {
-    "calls": 115,
-    "tris": 328827
+    "calls": 85,
+    "tris": 203050
    },
    "top": {
-    "calls": 66,
-    "tris": 109265
+    "calls": 46,
+    "tris": 92968
    }
   },
   {
    "id": "reg:coral",
    "n": "Quần đảo San Hô",
    "ground": {
-    "calls": 104,
-    "tris": 306470
+    "calls": 72,
+    "tris": 166777
    },
    "top": {
-    "calls": 82,
-    "tris": 158008
+    "calls": 53,
+    "tris": 112647
    }
   },
   {
    "id": "reg:future",
    "n": "Thành phố Tương lai",
    "ground": {
-    "calls": 91,
-    "tris": 256517
+    "calls": 63,
+    "tris": 134347
    },
    "top": {
-    "calls": 76,
-    "tris": 114480
+    "calls": 54,
+    "tris": 87414
    }
   },
   {
    "id": "mp:Hải đăng Mũi Sóng",
    "n": "Hải đăng Mũi Sóng",
    "ground": {
-    "calls": 195,
-    "tris": 379809
+    "calls": 145,
+    "tris": 231047
    },
    "top": {
-    "calls": 103,
-    "tris": 150395
+    "calls": 71,
+    "tris": 126864
    }
   },
   {
    "id": "mp:Học viện Pha Lê",
    "n": "Học viện Pha Lê",
    "ground": {
-    "calls": 328,
-    "tris": 675238
+    "calls": 204,
+    "tris": 433418
    },
    "top": {
-    "calls": 257,
-    "tris": 724264
+    "calls": 221,
+    "tris": 509406
    }
   },
   {
    "id": "mp:Đảo Đồi Thông",
    "n": "Đảo Đồi Thông",
    "ground": {
-    "calls": 141,
-    "tris": 322067
+    "calls": 121,
+    "tris": 223627
    },
    "top": {
-    "calls": 53,
-    "tris": 147904
+    "calls": 43,
+    "tris": 142911
    }
   },
   {
    "id": "mp:Ga Tàu Pha Lê",
    "n": "Ga Tàu Pha Lê",
    "ground": {
-    "calls": 339,
-    "tris": 698209
+    "calls": 254,
+    "tris": 477587
    },
    "top": {
-    "calls": 133,
-    "tris": 351448
+    "calls": 92,
+    "tris": 243029
    }
   },
   {
    "id": "mp:Ga Học viện",
    "n": "Ga Học viện",
    "ground": {
-    "calls": 255,
-    "tris": 577107
+    "calls": 92,
+    "tris": 243029
    },
    "top": {
     "calls": 142,
-    "tris": 410665
+    "tris": 330706
    }
   },
   {
    "id": "mp:Làng chài Vịnh Én",
    "n": "Làng chài Vịnh Én",
    "ground": {
-    "calls": 176,
-    "tris": 375952
+    "calls": 130,
+    "tris": 278991
    },
    "top": {
-    "calls": 137,
-    "tris": 383074
+    "calls": 111,
+    "tris": 342742
    }
   },
   {
    "id": "trainA",
    "n": "Ga tàu (đảo chính)",
    "ground": {
-    "calls": 296,
-    "tris": 626431
+    "calls": 219,
+    "tris": 441083
    },
    "top": {
-    "calls": 122,
-    "tris": 309563
+    "calls": 91,
+    "tris": 243483
    }
   },
   {
    "id": "trainB",
    "n": "Ga tàu (Học viện)",
    "ground": {
-    "calls": 292,
-    "tris": 501486
+    "calls": 271,
+    "tris": 454246
    },
    "top": {
-    "calls": 211,
-    "tris": 442387
+    "calls": 120,
+    "tris": 324887
    }
   },
   {
    "id": "islet",
    "n": "Đảo Đồi Thông",
    "ground": {
-    "calls": 116,
-    "tris": 224272
+    "calls": 119,
+    "tris": 224331
    },
    "top": {
-    "calls": 38,
-    "tris": 142938
+    "calls": 41,
+    "tris": 145085
    }
   }
  ],
@@ -378,6 +378,5 @@
   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
- ],
- "baked_warn": []
+ ]
 }
