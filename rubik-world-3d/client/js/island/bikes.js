@@ -174,7 +174,7 @@ export function makeBike(idx) {
       parts.push(paint(at(new THREE.TorusGeometry(rF + 0.044, 0.013, 3, 5, Math.PI * 0.88).rotateY(Math.PI / 2).scale(3.6, 1, 1), s * 0.42, rF, zF, -0.06), c));
       parts.push(box(0.052, 0.052, 0.044, DARK, s * 0.36, 0.75, 0.90), box(0.044, 0.044, 0.014, '#f2d14e', s * 0.36, 0.75, 0.926));
     }
-    parts.push(tube(C, ST, 0.022, c, 3), tube(ST, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.014, METAL, 3));
+    parts.push(tube(C, ST, 0.022, c, 3), tube(ST, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.014, METAL, 3), tube(C, [0, 0.50, -0.34], 0.022, c, 3));   // ống nối trục giữa → võng sau (liền khung)
     bend(parts, [H, [0, 0.78, -0.23], [0, 0.50, -0.34], [0, 0.34, -0.22], [0, 0.34, 0.35], [0, 0.35, 0.75]], 0.024, c, 3);
     parts.push(paint(at(new THREE.TorusGeometry(rB + 0.05, 0.013, 3, 5, Math.PI * 0.95).rotateY(Math.PI / 2).scale(3.6, 1, 1), 0, rB, zB, -0.15), c));
     for (const s of [-1, 1]) parts.push(tube([s * 0.057, rB, zB], [s * 0.04, rB + (rB + 0.05) * Math.sin(-0.07), zB - (rB + 0.05) * Math.cos(-0.07)], 0.005, METAL, 3));
