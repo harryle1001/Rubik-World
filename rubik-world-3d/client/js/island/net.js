@@ -57,13 +57,13 @@ export function createNet(ctx) {
   async function dress(o) { if (!o.hero) return; o.worn = await dressHero(o.hero, o.look, o.worn || []); }   // mũ/áo choàng người kia mua ở Phố Phép Thuật
   // bạn đang chơi mini game: bảng tên thêm dòng "🎮 tên game" để người qua đường thấy (mg/meta.js gửi 'mg')
   function setMg(o, st) { o.mg = st || null; const t = nameTag(st ? `${o.name} · 🎮 ${st.t}` : o.name); t.scale.x = st ? 3.2 : 2; o.h.root.remove(o.tag); o.tag.material.map.dispose(); o.tag.material.dispose(); o.tag = t; o.h.root.add(t); }
-  function remove(id) { const o = others.get(id); if (!o) return; ctx.scene.remove(o.h.root); others.delete(id); setStatus();
+  function remove(id) { const o = others.get(id); if (!o) return; ctx.scene.remove(o.h.root); others.delete(id); setStatus(); for (const w of o.worn || []) { w.removeFromParent(); w.traverse(m => { if (m.isMesh && !m.userData.outline) m.geometry.dispose(); }); }   // đồ mặc dựng bằng code: giải phóng lưới
     o.tag.material.map.dispose(); o.tag.material.dispose(); o.h.body.traverse(m => { if (m.isMesh) m.geometry.dispose(); }); if (o.hero) o.hero.anim.mixer?.stopAllAction?.(); }
 
   // nạp thư viện client của socket.io (server tự phục vụ ở /socket.io/socket.io.js)
   // trong app (Capacitor) thư viện có sẵn ở /lib và server ở xa: window.ISLAND_SERVER
   const server = window.ISLAND_SERVER || '';
-  const s = document.createElement('script'); s.src = server ? '/lib/socket.io.min.js' : '/socket.io/socket.io.js';
+  const s = document.createElement('script'); s.src = server ? (window.ISLAND_SOCKET_LIB || '/lib/socket.io.min.js') : '/socket.io/socket.io.js';   // bản Artifact: thư viện từ CDN (build-artifact.sh)
   s.onload = () => {
     sock = window.io(server + '/island', { transports: ['websocket', 'polling'], auth: cb => cb({ token: getToken() }) });
     sock.on('connect', () => { for (const id of [...others.keys()]) remove(id); sock.emit('join', { name: ctx.playerName, hue: ctx.hue, adminKey: net.adminKey || undefined }); sendLook(); if (lastMg) sock.emit('mg', lastMg); setStatus(); fire('connect'); });   // nối lại: báo lại game đang chơi
@@ -87,7 +87,7 @@ export function createNet(ctx) {
   net.reconnect = () => { if (!sock) return; sock.disconnect(); sock.connect(); };
   net.onHello = f => { (net._hello = net._hello || []).push(f); if (net.info) f(net.info); };
 
-  function sendLook() { const eq = ctx.wear && ctx.wear.eq; if (sock && sock.connected && eq) sock.emit('look', { cape: eq.cape || null, hat: eq.hat || null }); }
+  function sendLook() { const W = ctx.wear; if (sock && sock.connected && W && W.eq) sock.emit('look', W.lookIds ? W.lookIds() : { cape: W.eq.cape || null, hat: W.eq.hat || null }); }   // áo, mũ, giày, ba lô, kính, khăn
   let sendT = 0; const lastSent = new THREE.Vector3(1e9, 0, 0), _w = new THREE.Vector3();
   function update(dt) {
     const p = ctx.player;

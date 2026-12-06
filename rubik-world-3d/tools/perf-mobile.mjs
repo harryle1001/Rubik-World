@@ -5,13 +5,14 @@
 // (trung bình 89 khung, chất lượng khoá ở mức --q, mặc định 1 = mức điện thoại khởi đầu), NaN-check ảnh (pixel đen/đơn sắc).
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
 const URL = arg('url') || 'http://localhost:3000/ocean.html', OUT = arg('out'), Q = +(arg('q') ?? 1);
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage({
   viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',

@@ -1,0 +1,7 @@
+[
+ {"name":"san-dai-sanh","cam":[20,-24,57],"look":[-40,-34,60]},
+ {"name":"san-dai-sanh-2","cam":[-20,26,57],"look":[25,32,59]},
+ {"name":"san-luyen-dua","cam":[18,-60,57.5],"look":[-60,-108,60]},
+ {"name":"san-thao-moc","cam":[15,60,57.5],"look":[-60,108,62]},
+ {"name":"san-tren-cao","cam":[60,-10,110],"look":[-34,0,55]}
+]

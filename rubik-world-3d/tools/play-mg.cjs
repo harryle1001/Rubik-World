@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const MOB = process.argv.includes('--mobile'), OUT = 'docs/img/no-2d/';
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = await chromium.launch({ args: (await import('./lib/launch-args.mjs')).launchArgs() });
   const p = await b.newPage(MOB ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 } });
   const errs = [], reqs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   p.on('request', r => { if (/\/school\/|world-2d|phaser/.test(r.url())) reqs.push(r.url()); });

@@ -32,6 +32,7 @@
 - 🚲 Xe đạp: `bikes.js` (20 kiểu, chân chống) · `vehicles.js` (dốc, bám 2 bánh, nghiêng cua, va chạm, lên/xuống) · `ride-pose.js` (IK tay/chân) · vật lý `player.js` nhánh `V.bike` · kiểm thử: `node tools/bike-test.mjs docs/shots/bike [--size=port|land]` (docs/bike-upgrade.md).
 - 🧗 Kiểu di chuyển mới `client/js/island/traverse/`: leo mép 0,6–1,6 m, nhảy rào, lội/bơi sải, 🐾 rón rén (C), 🛝 trượt dốc, 🪜 thang (`T.addLadder`/`T.ladderAtEdge`), đứng trên phà/thuyền đang chạy (`deck.js`), nút điện thoại theo ngữ cảnh ≤ 2 · móc nối `player.js` (`TR.pre/act/pose/post`) · kiểm thử: `node tools/traverse-test.mjs docs/shots/traverse [--mobile]` (docs/traverse.md).
 - `client/js/island/silver-board.js` 🏄 Ván bạc bay (phím U) · `mg/sport/board-race.js` đua ván 3 đường · kiểm thử: `node tools/board-test.mjs <thư-mục> [--mobile] [--track=coast|canyon|cloud]`.
+- **Kế hoạch nâng cấp đồ hoạ toàn đảo** (GĐ 0–6, dây chuyền chuẩn hoá model CC0, nướng sáng Blender GĐ 1b): `docs/ke-hoach-nang-cap-do-hoa.md`.
 - `client/assets/` model .glb, âm thanh; nguồn ghi trong `client/assets/CREDITS.txt` (chỉ dùng tài nguyên CC0).
 - `.claude/skills/` skill dùng chung: `game-design` (quy trình thiết kế game: thấu kính, game feel, level/thế giới mở, cân bằng-kinh tế, game học tập, mẫu lập trình, chơi thử — đọc trước khi làm tính năng mới), `lowpoly-style`, `open-world-lowpoly` (giới hạn tam giác, instancing, fog, chunk).
 - `docs/` quy trình Blender → .glb, checklist App Store.

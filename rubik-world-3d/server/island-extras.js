@@ -48,8 +48,9 @@ island.on('connection', socket => {
   socket.on('skAct', d => { const me = islanders.get(socket.id); const host = [...sky][0]; if (!sky.has(socket.id) || !host || host === socket.id || !d || typeof d.a !== 'string') return; island.to(host).emit('skAct', { id: socket.id, a: d.a.slice(0, 8), d: Array.isArray(d.d) ? d.d.slice(0, 3).map(v => num(v, -1, 1)) : null }); });
   socket.on('disconnect', () => { if (sky.delete(socket.id)) skyRoom(); });
   // trang phục mua ở Phố Phép Thuật (mũ, áo choàng) — chỉ nhận mã ngắn chữ thường
-  const lid = v => (typeof v === 'string' && /^[a-z0-9-]{1,21}$/.test(v) ? v : null);
-  socket.on('look', d => { const me = islanders.get(socket.id); if (!me || !d) return; me.look = { cape: lid(d.cape), hat: lid(d.hat) }; socket.broadcast.emit('look', [me.id, me.look]); });
+  const lid = v => (typeof v === 'string' && /^[a-z0-9]+-[a-z0-9-]{1,19}$/.test(v) ? v : null);   // id món dạng 'loai-ten' (chặn 'constructor', '__proto__'…)
+  // bộ đồ: id từng món (economy/wear-art.js dựng hình ở máy người xem)
+  socket.on('look', d => { const me = islanders.get(socket.id); if (!me || !d) return; me.look = { cape: lid(d.cape), hat: lid(d.hat), shoes: lid(d.shoes), pack: lid(d.pack), glasses: lid(d.glasses), scarf: lid(d.scarf), acc: lid(d.acc), hand: lid(d.hand) }; socket.broadcast.emit('look', [me.id, me.look]); });
   socket.on('mg', d => { const me = islanders.get(socket.id); if (!me) return; me.mg = d && d.k ? { k: clean(d.k, 24), t: clean(d.t, 40) } : null; socket.broadcast.emit('mg', [me.id, me.mg]); });
   let mgWin = 0, mgN = 0;   // tối đa 21 tin / giây mỗi người
   socket.on('mgTo', d => { const me = islanders.get(socket.id); const now = Date.now(); if (now - mgWin > 1000) { mgWin = now; mgN = 0; } if (!me || !d || ++mgN > 21 || !islanders.has(d.to)) return; let x = null; try { x = d.d && JSON.stringify(d.d).length < 800 ? d.d : null; } catch (e) {}

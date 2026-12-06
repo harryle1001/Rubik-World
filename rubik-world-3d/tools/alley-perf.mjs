@@ -1,9 +1,10 @@
 // tools/alley-perf.mjs — Draw call CẢ KHUNG HÌNH (kể cả pass bóng, mọi lần render) khi đi dọc Phố Phép Thuật.
 // node server/index.js & rồi node tools/alley-perf.mjs [--mobile] [--hour=20.5]  → in max/trung bình theo từng điểm dọc hẻm
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright');
 const MOBILE = process.argv.includes('--mobile'), H = +(process.argv.find(a => a.startsWith('--hour=')) || '--hour=10').split('=')[1];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 720 } });
 const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 await page.addInitScript(() => { try { localStorage.setItem('island.tut', '1'); localStorage.setItem('academy.nightGate', '1'); } catch (e) {} });

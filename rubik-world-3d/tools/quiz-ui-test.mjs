@@ -3,6 +3,7 @@
 // Chạy: node server/index.js &  rồi  node tools/quiz-ui-test.mjs <thư-mục-ảnh> [--mode=portrait|landscape|desktop]
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const OUT = process.argv[2] || 'docs/shots/quiz-ui', MODE = (process.argv.find(a => a.startsWith('--mode=')) || '--mode=portrait').split('=')[1];
@@ -10,7 +11,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const VP = { portrait: { width: 390, height: 844 }, landscape: { width: 844, height: 390 }, desktop: { width: 1280, height: 720 } }[MODE];
 const TOUCH = MODE !== 'desktop', LITE = process.argv.includes('--lite'), ESC = process.argv.includes('--esc-only');
 const errors = []; let cur = 'nạp';
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(TOUCH ? { viewport: VP, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: VP });
 page.on('console', m => { if (m.type() === 'error') { errors.push(`[${cur}] ${m.text().slice(0, 240)}`); console.log('LỖI', errors.at(-1)); } });
 page.on('pageerror', e => { errors.push(`[${cur}] pageerror: ${e.message}`); console.log('LỖI', errors.at(-1)); });

@@ -3,6 +3,7 @@
 // Mỗi ca ghi số đo (tốc độ, độ dốc, góc nghiêng, bánh lăn/quãng đường, nhịp đạp…) + ảnh; in bảng PASS/FAIL, lưu <thư-mục>/<size>-bike.json.
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
@@ -10,7 +11,7 @@ const OUT = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[
 const ONLY = arg('only') ? arg('only').split(',') : null;
 const VIEW = { desk: [1280, 720], port: [390, 844], land: [844, 390] }[SIZE], TOUCH = SIZE !== 'desk';
 fs.mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const bctx = await browser.newContext(TOUCH ? { viewport: { width: VIEW[0], height: VIEW[1] }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' } : { viewport: { width: VIEW[0], height: VIEW[1] } });
 const page = await bctx.newPage();
 await page.addInitScript(() => { try { localStorage.setItem('island.intro', '1'); localStorage.setItem('island.tut', '1'); } catch (e) {} });   // đã xem clip mở đầu + hướng dẫn
@@ -20,7 +21,7 @@ page.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_/.test(m.tex
 const T = ms => page.waitForTimeout(ms), ev = (f, a) => page.evaluate(f, a);
 const cdp = TOUCH ? await bctx.newCDPSession(page) : null;
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
-// không vẽ khi đang lái (máy ảo SwiftShader vẽ rất chậm → mô phỏng chậm theo); bật vẽ lại khi chụp ảnh
+// không vẽ khi đang lái (nếu SWIFTSHADER=1 vẽ rất chậm → mô phỏng chậm theo); bật vẽ lại khi chụp ảnh
 const draw = on => ev(on => { const P = __island.post; P._r ??= P.render; P.render = on ? P._r : () => {}; }, on);
 const shot = async n => { const f = `${OUT}/${SIZE}-${n}.jpg`; await draw(true); await T(450); await page.screenshot({ path: f, type: 'jpeg', quality: 78 }); await draw(false); return f; };
 

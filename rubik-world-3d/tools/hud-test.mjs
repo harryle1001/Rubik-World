@@ -1,6 +1,7 @@
 // tools/hud-test.mjs — Đo HUD: mọi phần tử fixed hiển thị, diện tích nửa trên, che vùng nhân vật (tâm ±25%), chồng nút.
 // node tools/hud-test.mjs <thư-mục-ảnh> [tên=sau]
 import { createRequire } from 'module';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const out = process.argv[2] || 'docs/shots/hud-compact', tag = process.argv[3] || 'sau';
@@ -10,7 +11,7 @@ const VIEWS = [
   { n: 'ngang-844x390', w: 844, h: 390, mob: true },
   { n: 'pc-1440x900', w: 1440, h: 900, mob: false },
 ];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 let fail = 0;
 for (const v of VIEWS) {
   const errors = [];

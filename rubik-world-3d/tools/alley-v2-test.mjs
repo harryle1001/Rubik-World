@@ -1,11 +1,12 @@
 // tools/alley-v2-test.mjs — Kiểm thử Phố Phép Thuật v2: node server/index.js & rồi node tools/alley-v2-test.mjs <thư-mục-ra> [--hour=10] [--mobile]
 // Mua ở 6 tiệm mới (tự trả lời đúng), mở 🎒 túi đồ: bắn pháo hoa, chơi nhạc cụ, giải đố sách cũ; mở cổng Hẻm Đêm bằng đố mẹo; chụp ảnh; in lỗi console.
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright'); import fs from 'fs';
 const MOBILE = process.argv.includes('--mobile'), OUT = process.argv[2]; fs.mkdirSync(OUT, { recursive: true });
 const H = +(process.argv.find(a => a.startsWith('--hour=')) || '--hour=10').split('=')[1];
 const errors = [], log = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 720 } });
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
