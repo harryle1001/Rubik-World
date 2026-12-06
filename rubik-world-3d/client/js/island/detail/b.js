@@ -1,7 +1,8 @@
 // detail/b.js — Lớp chi tiết khu B "Đồi thông & Phố Đà Lạt" (đợt 2, concept Flow nhóm N1). Group 'B-detail', userData.detail = true.
 // Thêm: cột đèn gang ×10 (cách 13 m), dây đèn tròn ×4, ban công con tiện ×8, thông tầng thấp ×24, ghế gỗ ×6, chậu hoa ×16,
 // cỏ chân tường ×40 (InstancedMesh), học sinh ×6. KHÔNG làm: rêu decal, tàu/xe (động). Số đo φ, seed cố định.
-import { Acc, PXM, px2w, rng, makePlacer, scan, finish, pot, lamp, stringLights, balcony, pine, bench, student, treeLayer, scatterTrees, flowerBed, umbrella, tileRect, grassPatches } from './kit.js';
+import { Acc, PXM, px2w, rng, makePlacer, scan, finish, pot, lamp, stringLights, balcony, pine, bench, student, scatterTrees, flowerBed, umbrella, tileRect, grassPatches } from './kit.js';
+import { buildBPlus } from './b-plus.js';
 import { TOWN_Y } from '../layout.js';
 
 export function buildDetail(ctx, root) {
@@ -35,5 +36,5 @@ export function buildDetail(ctx, root) {
   ringB(el(615, 570, 205, 115), 0.5, 14, [1.14, 1.24, 1.34], 'umb'); ringB(el(615, 570, 205, 115), 0.1, 10, [1.14, 1.24, 1.34], 'bed'); ringB(el(930, 565, 112, 75), 0.2, 8, [1.25, 1.4], 'umb'); ringB(el(930, 565, 112, 75), 0.6, 6, [1.25, 1.4], 'bed');
   grassPatches(A, P, R, [-62, -254, 62, -194], 40, H, 2.6, 5.2);
   const T = scatterTrees(P, R, [-62, -254, 62, -194], 80, 1.7, [2, 2, 2, 2, 0, 1, 3, 3, 3, 4, 6], H).concat(scatterTrees(P, R, [-62, -254, 62, -194], 40, 0.9, [5], H));
-  return finish(root, 'B-detail', A, tl, treeLayer(T, 'B', ctx), ctx);
+  return finish(root, 'B-detail', A, tl, buildBPlus(ctx, P, A, H, R, T), ctx);
 }

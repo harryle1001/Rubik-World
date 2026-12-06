@@ -1,0 +1,254 @@
+{
+  "url": "http://127.0.0.1:3650/ocean.html?low",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "res": [
+    {
+      "id": "B",
+      "n": "Đồi thông & Phố Đà Lạt",
+      "ground": {
+        "calls": 159,
+        "tris": 407881
+      },
+      "top": {
+        "calls": 134,
+        "tris": 406561
+      },
+      "detail": {
+        "visible": false,
+        "qualityLevel": 3,
+        "drawCalls": 0,
+        "tris": 106276,
+        "counts": {
+          "lamp": 10,
+          "stringLights": 4,
+          "balcony": 8,
+          "pot": 16,
+          "bench": 3,
+          "pine": 24,
+          "student": 6,
+          "tile": 154,
+          "umbrella": 2,
+          "grass": 4,
+          "bed": 1,
+          "farmCrops": 300,
+          "treesPlus": 184
+        },
+        "tufts": 40,
+        "solids": 64,
+        "items": [
+          {
+            "name": "B-detail-static",
+            "inst": 0,
+            "tris": 11668,
+            "vis": true
+          },
+          {
+            "name": "B-detail-outline",
+            "inst": 0,
+            "tris": 11668,
+            "vis": true
+          },
+          {
+            "name": "B-detail-glow",
+            "inst": 0,
+            "tris": 552,
+            "vis": true
+          },
+          {
+            "name": "B-detail-grass-pads",
+            "inst": 0,
+            "tris": 2040,
+            "vis": true
+          },
+          {
+            "name": "B-detail-grass-tufts",
+            "inst": 40,
+            "tris": 1600,
+            "vis": true
+          },
+          {
+            "name": "B-trees-0",
+            "inst": 10,
+            "tris": 1360,
+            "vis": true
+          },
+          {
+            "name": "B-trees-1",
+            "inst": 9,
+            "tris": 1224,
+            "vis": true
+          },
+          {
+            "name": "B-trees-2",
+            "inst": 48,
+            "tris": 3168,
+            "vis": true
+          },
+          {
+            "name": "B-trees-3",
+            "inst": 10,
+            "tris": 1360,
+            "vis": true
+          },
+          {
+            "name": "B-trees-4",
+            "inst": 14,
+            "tris": 1904,
+            "vis": true
+          },
+          {
+            "name": "B-grass-bush-5",
+            "inst": 84,
+            "tris": 9408,
+            "vis": true
+          },
+          {
+            "name": "B-trees-6",
+            "inst": 9,
+            "tris": 1224,
+            "vis": true
+          },
+          {
+            "name": "B-detail-grass-lush",
+            "inst": 0,
+            "tris": 3480,
+            "vis": true
+          },
+          {
+            "name": "B-detail-grass-crops-leaf",
+            "inst": 300,
+            "tris": 32400,
+            "vis": true
+          },
+          {
+            "name": "B-detail-grass-crops-fruit",
+            "inst": 258,
+            "tris": 23220,
+            "vis": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "C",
+      "n": "Thư viện & Phố mua sắm",
+      "ground": {
+        "calls": 91,
+        "tris": 251663
+      },
+      "top": {
+        "calls": 105,
+        "tris": 332983
+      },
+      "detail": {
+        "visible": false,
+        "qualityLevel": 3,
+        "drawCalls": 0,
+        "tris": 51474,
+        "counts": {
+          "stall": 6,
+          "hangSign": 8,
+          "bookshelf": 3,
+          "planter": 4,
+          "pot": 11,
+          "student": 6,
+          "bed": 6,
+          "umbrella": 8,
+          "grass": 30,
+          "plazaTiles": 495,
+          "bench": 2,
+          "treesPlus": 186
+        },
+        "tufts": 40,
+        "solids": 32,
+        "items": [
+          {
+            "name": "C-detail-static",
+            "inst": 0,
+            "tris": 9668,
+            "vis": true
+          },
+          {
+            "name": "C-detail-outline",
+            "inst": 0,
+            "tris": 9668,
+            "vis": true
+          },
+          {
+            "name": "C-detail-grass-pads",
+            "inst": 0,
+            "tris": 1344,
+            "vis": true
+          },
+          {
+            "name": "C-detail-grass-tufts",
+            "inst": 40,
+            "tris": 1600,
+            "vis": true
+          },
+          {
+            "name": "C-trees-0",
+            "inst": 18,
+            "tris": 2448,
+            "vis": true
+          },
+          {
+            "name": "C-trees-1",
+            "inst": 13,
+            "tris": 1768,
+            "vis": true
+          },
+          {
+            "name": "C-trees-2",
+            "inst": 31,
+            "tris": 2046,
+            "vis": true
+          },
+          {
+            "name": "C-trees-3",
+            "inst": 11,
+            "tris": 1496,
+            "vis": true
+          },
+          {
+            "name": "C-trees-4",
+            "inst": 15,
+            "tris": 2040,
+            "vis": true
+          },
+          {
+            "name": "C-grass-bush-5",
+            "inst": 88,
+            "tris": 9856,
+            "vis": true
+          },
+          {
+            "name": "C-trees-6",
+            "inst": 10,
+            "tris": 1360,
+            "vis": true
+          },
+          {
+            "name": "C-detail-grass-plaza",
+            "inst": 0,
+            "tris": 5940,
+            "vis": true
+          },
+          {
+            "name": "C-detail-grass-lush",
+            "inst": 0,
+            "tris": 2240,
+            "vis": true
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ],
+  "warnCount": 16
+}
