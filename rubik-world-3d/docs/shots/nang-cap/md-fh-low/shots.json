@@ -4,24 +4,24 @@
    "id": "F",
    "n": "Công viên Safari",
    "ground": {
-    "calls": 202,
-    "tris": 412954
+    "calls": 218,
+    "tris": 457840
    },
    "top": {
-    "calls": 122,
-    "tris": 390763
+    "calls": 133,
+    "tris": 393073
    }
   },
   {
    "id": "H",
    "n": "Resort Biển Xanh",
    "ground": {
-    "calls": 218,
-    "tris": 640765
+    "calls": 244,
+    "tris": 747808
    },
    "top": {
-    "calls": 116,
-    "tris": 273295
+    "calls": 145,
+    "tris": 310240
    }
   }
  ],
