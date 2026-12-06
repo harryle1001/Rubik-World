@@ -16,20 +16,31 @@ const _s = new THREE.Sphere(), _b = new THREE.Box3();
 export function createDetailLayer(ctx) {
   const list = [], seen = new WeakSet();
   let tScan = 1.5, cur = 0;
-  // tâm + bán kính của group tính một lần lúc đăng ký (group tĩnh); group trống → bán kính 0
-  function add(g) {
-    if (seen.has(g)) return; seen.add(g);
-    g.updateWorldMatrix(true, true); _b.setFromObject(g);
-    const e = { g, c: new THREE.Vector3(), r: 0 };
-    if (!_b.isEmpty()) { _b.getBoundingSphere(_s); e.c.copy(_s.center); e.r = _s.radius; }
-    list.push(e);
-  }
-  function scan() {
-    for (let i = list.length - 1; i >= 0; i--) if (!list[i].g.parent) { seen.delete(list[i].g); list[i] = list[list.length - 1]; list.pop(); }   // khu đã dỡ
-    ctx.scene.traverse(o => { if (o.userData && o.userData.detail) add(o); });
-  }
   // 0 = luôn hiện · 1 = theo khoảng cách · 2 = tắt
   const mode = () => { const L = ctx.qualityLevel || 0; return L >= 2 ? 2 : CFG.isMobile ? 1 : 0; };
+  const inScene = o => { while (o) { if (o === ctx.scene) return true; o = o.parent; } return false; };
+  function fit(e) {
+    e.g.updateWorldMatrix(true, true); _b.setFromObject(e.g);
+    if (!_b.isEmpty()) { _b.getBoundingSphere(_s); e.c.copy(_s.center); e.r = _s.radius; }
+    e.ch = e.g.children.length;
+  }
+  // tâm + bán kính của group tính lúc đăng ký (và khi số con đổi, vd bonus.js gắn thêm); group trống → bán kính 0
+  function add(g) {
+    if (seen.has(g)) return; seen.add(g);
+    const e = { g, c: new THREE.Vector3(), r: 0, ch: 0 };
+    fit(e); list.push(e);
+    const m = mode(), P = ctx.player && ctx.player.pos;
+    if (m === 2) g.visible = false;
+    else if (m === 1 && P) { const d = P.distanceTo(e.c); g.visible = d <= NEAR || d - e.r <= SHOW; }   // tránh loé 1–7 khung khi khu xa vừa tải
+  }
+  function scan() {
+    for (let i = list.length - 1; i >= 0; i--) {
+      const e = list[i];
+      if (!inScene(e.g)) { seen.delete(e.g); list[i] = list[list.length - 1]; list.pop(); continue; }   // khu đã dỡ (kể cả khi cha bị gỡ khỏi scene)
+      if (e.ch !== e.g.children.length) fit(e);
+    }
+    ctx.scene.traverse(o => { if (o.userData && o.userData.detail) add(o); });
+  }
   function update(dt) {
     if ((tScan -= dt) <= 0) { tScan = SCAN; scan(); }
     const m = mode(), n = list.length; if (!n) return;
