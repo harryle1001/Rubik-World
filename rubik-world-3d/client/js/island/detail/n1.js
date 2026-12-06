@@ -3,11 +3,12 @@
 import { buildDetail as B } from './b.js';
 import { buildDetail as C } from './c.js';
 import { buildDetail as D } from './d.js';
+import { buildDetail as K } from './k.js';
 
 export function createDetailN1(ctx, school) {
   const iv = setInterval(() => {
     if (!school.ready) return; clearInterval(iv);
-    for (const [id, f] of [['B', B], ['C', C], ['D', D]]) {
+    for (const [id, f] of [['B', B], ['C', C], ['D', D], ['K', K]]) {
       try { const g = f(ctx, ctx.scene); if (ctx.detailLayer) ctx.detailLayer.add(g); } catch (e) { console.warn('detail', id, e); }
     }
   }, 400);
