@@ -1,0 +1,53 @@
+{
+ "tPlay": 23.224,
+ "total": {
+  "frames": 17,
+  "p95": 1816.5,
+  "p99": 1816.5,
+  "max": 1817,
+  "over50": 17,
+  "over100": 17
+ },
+ "rows": [
+  {
+   "name": "spin0",
+   "frames": 16,
+   "jsAvg": 480.4,
+   "p95": 1816.5,
+   "p99": 1816.5,
+   "max": 1817,
+   "over50": 16,
+   "over100": 16,
+   "hidden": 0,
+   "hidMax": 0,
+   "longTasks": 23,
+   "longMax": 1931
+  },
+  {
+   "name": "vao-hoc-vien",
+   "frames": 1,
+   "jsAvg": 164.1,
+   "p95": 164.1,
+   "p99": 164.1,
+   "max": 164,
+   "over50": 1,
+   "over100": 1,
+   "hidden": 23,
+   "hidMax": 1579,
+   "longTasks": 27,
+   "longMax": 1611
+  }
+ ],
+ "taps": {
+  "#bMore": [
+   2551.2,
+   296.2
+  ]
+ },
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

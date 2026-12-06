@@ -6,6 +6,7 @@ import { PHI } from '../layout.js';
 import { PAL, matV, shade } from '../standard.js';
 import { Batch } from '../academy/geo.js';
 import { PLAT, CASTLE_L, TOWERS } from '../academy/plan.js';
+import { buildCastlePlus } from './acad-castle-plus.js';
 
 const Y = PLAT.y;
 const AMETHYST = PAL.rubikB.color.clone().lerp(PAL.flowerPink.color, 0.45);
@@ -238,6 +239,7 @@ export function buildDetail(ctx, root) {
     makeInst(bannerProto(), banners, 1.4, 'acad-castle-banners', true),
     makeInst(mossProto(), moss, 0.45, 'acad-castle-moss', true),
   );
+  buildCastlePlus(ctx, g);
 
   root.add(g);
   Promise.resolve().then(() => {
