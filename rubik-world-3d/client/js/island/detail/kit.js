@@ -20,7 +20,7 @@ export const mulberry32 = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = M
 
 // ctx: ctx của ocean.js · name: id khu · seed: số cố định · opt.zone: [x0,z0,x1,z1] · opt.isBuilt: (x,z,m)→bool (town-buildings) · opt.avoid: (x,z,r)→bool (true = cấm)
 export function createDetail(ctx, name, seed, opt = {}) {
-  const rnd = mulberry32(seed), b = new Batch(name + '-detail'), occ = [], insts = [], group = new THREE.Group();
+  const rnd = mulberry32(seed), b = new Batch(name + '-detail'), glow = new Batch(name + '-glow'), occ = [], insts = [], group = new THREE.Group();
   group.name = name + '-detail'; group.userData.detail = true;
   const H = (x, z) => ctx.terrain.heightAt(x, z), Z = opt.zone;
   const blockedBy = (x, z, r) => {
@@ -29,7 +29,7 @@ export function createDetail(ctx, name, seed, opt = {}) {
     return false;
   };
   const d = {
-    rnd, b, H, group, occ, insts, C,
+    rnd, b, glow, H, group, occ, insts, C,
     r2: (a, c) => a + (c - a) * rnd(),
     pick: arr => arr[Math.floor(rnd() * arr.length)],
     // chỗ đặt hợp lệ: trong khu, trên đất liền, không đè công trình/lối/collider/vật đã đặt (bán kính r)
@@ -60,6 +60,8 @@ export function createDetail(ctx, name, seed, opt = {}) {
     finish(parent, { outline = true } = {}) {
       const m = b.mesh(matV(), true);
       if (m) { m.name = name + '-detail-static'; if (outline) addOutline(m); group.add(m); }
+      const gm = glow.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false);   // vật tự sáng (nấm, đá tiên): 1 mesh gộp không đổ bóng
+      if (gm) { gm.name = name + '-detail-glow'; group.add(gm); }
       for (const im of insts) group.add(im);
       console.info('[detail] ' + name + ' tris=' + Math.round(b.tris) + ' inst=' + insts.map(i => i.count).join('+')); parent.add(group); return group;
     },
