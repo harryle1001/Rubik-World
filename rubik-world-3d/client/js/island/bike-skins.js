@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { loadModel } from './models.js';
 import { addOutline } from './style.js';
+import { hasOptionalAsset } from './optional-assets.js';
 
 const N = 20, PARTS = ['frame', 'steer', 'wheel0', 'wheel1', 'wheel2', 'crank', 'stand'];
 const skins = new Map();      // id → scene gốc đã nạp (null = không có file)
@@ -21,8 +22,8 @@ function preload() {
   if (started || typeof window === 'undefined' || typeof fetch !== 'function') return;
   started = true;
   for (let id = 0; id < N; id++) {
-    const url = `/assets/models/bikes/${pad(id)}.glb`;
-    fetch(url, { method: 'HEAD' }).then(r => (r.ok ? loadModel(`bikes/${pad(id)}`) : null)).catch(() => null).then(m => {
+    const file = `${pad(id)}.glb`;
+    hasOptionalAsset('bikes', file).then(ok => (ok ? loadModel(`bikes/${pad(id)}`) : null)).catch(() => null).then(m => {
       skins.set(id, m || null);
       const set = waiting.get(id); waiting.delete(id);
       if (m && set) for (const b of set) apply(b, id);
