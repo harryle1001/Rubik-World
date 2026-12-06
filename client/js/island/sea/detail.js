@@ -104,9 +104,9 @@ export function buildDetail(ctx, root, V) {
   for (const [v, du, cnt] of [[-56, -15, 5], [-46, -12, 4], [4, -12, 5], [18, -14, 4]]) {
     for (let i = 0; i < cnt; i++) {
       const vv = v + (rnd() - 0.5) * 6, uu = su(vv) + du + (rnd() - 0.5) * 5;
-      if (!free(uu, vv, 1.4)) continue;
+      if (!free(uu, vv, 2.2)) continue;
       const sc = 1.0 + rnd() * 0.85, [x, z] = P(uu, vv), y = gy(uu, vv);
-      take(uu, vv, 1.2); addCol(uu, vv, sc * 0.65); k.rock(x, y - 0.15, z, sc, i % 2 ? COL.rock : COL.rockM, true);
+      take(uu, vv, 1.8); addCol(uu, vv, sc * 0.65); k.rock(x, y - 0.15, z, sc, i % 2 ? COL.rock : COL.rockM, true);
     }
   }
   { let n = 0, g = 0; while (n < 22 && g++ < 400) { const v = -66 + rnd() * 92, u = su(v) + (rnd() < 0.5 ? -1.5 - rnd() * 3 : 0.4 + rnd() * 1.2); if (!free(u, v, 0.8) || (u > su(v) + 0.2 && Math.abs(v - PIER_V) < 3)) continue; take(u, v, 0.6); k.rock(...P(u, v).slice(0, 1), gy(u, v) - 0.08, P(u, v)[1], 0.55 + rnd() * 0.55, rnd() < 0.5 ? COL.rockM : COL.rock, rnd() < 0.7); n++; } }
@@ -116,8 +116,8 @@ export function buildDetail(ctx, root, V) {
       const s = 0.88 + rnd() * 0.5, [x, z] = P(u, v); k.count('cay'); addCol(u, v, 0.48 * s);
       k.cyl(x, y - 0.1, z, 0.34 * s, 3.2 * s, COL.wood, 6, 0.22 * s);
       k.in('canopy', () => { for (const [dy, r, c] of [[2.4, 1.9, COL.leafD], [3.5, 1.55, COL.leaf], [4.5, 1.1, COL.grass]]) k.ico(x + (rnd() - 0.5) * 0.3, y + dy * s, z + (rnd() - 0.5) * 0.3, r * s, c, 1, 0.82, 1, rnd() * 3); }); n++; } }
-  { let n = 0, g = 0; while (n < 34 && g++ < 1200) { const v = -70 + rnd() * 100, u = su(v) - 6 - rnd() * 35, y = gy(u, v); if (y < 1.3 || !free(u, v, 2.1) || (u > -38 && u < -14 && v > -31 && v < -1)) continue; take(u, v, 2.0);
-      const s = 0.94 + rnd() * 0.48, [x, z] = P(u, v); addCol(u, v, 0.45 * s); k.palmInst(x, y - 0.1, z, s, rnd() * TAU, n % 3 === 0 ? COL.leafD : n % 2 ? COL.leaf : COL.grass); n++; } }
+  { let n = 0, g = 0; while (n < 34 && g++ < 1400) { const v = -70 + rnd() * 100, u = su(v) - 6 - rnd() * 35, y = gy(u, v); if (y < 1.3 || !free(u, v, 2.8) || (u > -38 && u < -14 && v > -31 && v < -1)) continue; take(u, v, 2.6);
+      const s = 0.94 + rnd() * 0.48, [x, z] = P(u, v); addCol(u, v, 0.65 * s); k.palmInst(x, y - 0.1, z, s, rnd() * TAU, n % 3 === 0 ? COL.leafD : n % 2 ? COL.leaf : COL.grass); n++; } }
   { let n = 0, g = 0; while (n < 140 && g++ < 1700) { const v = -72 + rnd() * 102, u = su(v) - 6 - rnd() * 38, y = gy(u, v); if (y < 1.4 || !free(u, v, 1.0) || (u > -38 && u < -14 && v > -31 && v < -1)) continue;
       const [x, z] = P(u, v); k.bush(x, y - 0.05, z, 0.88 + rnd() * 0.78, rnd() * TAU, n % 3 === 0 ? COL.leafD : n % 2 ? COL.leaf : COL.grass); n++; } }
   { let n = 0, g = 0; while (n < 56 && g++ < 700) { const v = -70 + rnd() * 100, u = su(v) - 4 - rnd() * 26, y = gy(u, v); if (y < 1.2 || !free(u, v, 0.8)) continue; k.tuft(...P(u, v).slice(0, 1), y - 0.03, P(u, v)[1], 0.82 + rnd() * 0.38, [COL.yellowF, COL.whiteF, COL.pink]); n++; } }
