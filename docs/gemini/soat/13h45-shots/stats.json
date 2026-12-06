@@ -1,0 +1,91 @@
+{
+  "stats": [
+    {
+      "file": "04-bo-cuc-bo-de-plaza.jpg",
+      "calls": 249,
+      "trisK": 793
+    },
+    {
+      "file": "04b-cay-bo-de-gan.jpg",
+      "calls": 252,
+      "trisK": 787
+    },
+    {
+      "file": "05-mat-tien-truong-ngay.jpg",
+      "calls": 381,
+      "trisK": 1096
+    },
+    {
+      "file": "05-mat-tien-truong-dem.jpg",
+      "calls": 323,
+      "trisK": 987
+    },
+    {
+      "file": "06-nha-o-ngay.jpg",
+      "calls": 210,
+      "trisK": 561
+    },
+    {
+      "file": "06-nha-o-dem.jpg",
+      "calls": 223,
+      "trisK": 561
+    },
+    {
+      "file": "07-pho-da-lat-ngay.jpg",
+      "calls": 224,
+      "trisK": 595
+    },
+    {
+      "file": "08-den-tri-thuc-ngay.jpg",
+      "calls": 298,
+      "trisK": 612
+    },
+    {
+      "file": "08-den-tri-thuc-dem.jpg",
+      "calls": 286,
+      "trisK": 561
+    },
+    {
+      "file": "09-resort-bai-bien-ngay.jpg",
+      "calls": 309,
+      "trisK": 789
+    },
+    {
+      "file": "10-ho-koi-ngay.jpg",
+      "calls": 148,
+      "trisK": 394
+    },
+    {
+      "file": "11-toan-canh-dao-hoang-hon.jpg",
+      "calls": 208,
+      "trisK": 566
+    },
+    {
+      "file": "12-bau-troi-dem.jpg",
+      "calls": 264,
+      "trisK": 775
+    }
+  ],
+  "errors": [
+    "open:WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "open:WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "open:WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "open:WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "open:Failed to load resource: net::ERR_FAILED",
+    "open:WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "open:WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "open:WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "open:WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "open:WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "open:WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "WebSocket connection to 'ws://localhost:3900/socket.io/?EIO=4&transport=websocket' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED"
+  ]
+}

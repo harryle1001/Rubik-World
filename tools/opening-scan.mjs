@@ -1,7 +1,8 @@
 // tools/opening-scan.mjs — liệt kê vật của hệ khác lọt vào bùng binh Rubik / gốc bồ đề (layout.js nearOpening). Chạy: node tools/opening-scan.mjs (máy chủ cổng 3000)
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright');
-const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ args: launchArgs() });
 const p = await b.newPage({ viewport:{width:1280,height:800} });
 await p.addInitScript(()=>{localStorage.setItem('island.tut','1');localStorage.setItem('island.intro','1');localStorage.setItem('island.opening','0');});
 await p.goto('http://localhost:3000/ocean.html');

@@ -1,0 +1,3 @@
+[online] lưu dữ liệu bằng sqlite:D:\CLAUDE CODE\Rubik-World-gop\data\rubik.db
+Server game đang chạy tại http://localhost:3977
+Mã chủ game (để bật chế độ Sửa): RD23K9WZ  ·  lưu ở data/admin.json hoặc đặt biến môi trường ADMIN_KEY

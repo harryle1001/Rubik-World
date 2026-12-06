@@ -6,6 +6,7 @@
 // Hình chổi: model CC0 "Medieval Tools Pack" (assets/models/alley/broom.glb, CREDITS.txt) tô màu theo loại; 1 draw call / chổi.
 import * as THREE from 'three';
 import { loadModel } from './models.js';
+import { broomArt } from './economy/wear-art.js';
 import { PHI } from './layout.js';
 import { CFG } from './config.js';
 import { CAPES } from './academy/wear.js';
@@ -16,7 +17,7 @@ export const BROOM_TYPES = [
   { id: 'broom-tap', name: 'Chổi Tập Bay', col: '#b98a5a', speed: 8, boost: PHI, climb: 5, fact: 'Chổi dành cho người mới: chậm, êm, dễ lái.' },
   { id: 'broom', name: 'Chổi bay gỗ sồi', col: '#9a6a3e', speed: 13, boost: PHI, climb: 8, fact: 'Gỗ sồi cứng và bền — cán chổi thẳng giúp bay thăng bằng.' },
   { id: 'broom-tre', name: 'Chổi Tre Gió Lộng', col: '#9cb85a', speed: 17, boost: PHI, climb: 10, fact: 'Tre rỗng ruột nên nhẹ mà vẫn chắc — bay nhanh hơn chổi gỗ.' },
-  { id: 'broom-vang', name: 'Chổi bay cán vàng', col: '#e0b040', speed: 21, boost: PHI, climb: 13, fact: 'Cán mạ vàng, lông chổi chải thẳng: lướt gió rất nhanh.' },
+  { id: 'broom-vang', name: 'Chổi Đuôi Én cán vàng', col: '#e0b040', speed: 21, boost: PHI, climb: 13, fact: 'Cán mạ vàng, lông chổi chải thẳng: lướt gió rất nhanh.' },
   { id: 'broom-sao', name: 'Chổi Sao Băng', col: '#8a7cff', speed: 21, boost: 2, climb: 13, fact: 'Nhanh nhất học viện: tăng tốc gấp đôi như sao băng vụt qua bầu trời.' },
 ];
 export const BROOM = Object.fromEntries(BROOM_TYPES.map(b => [b.id, b]));
@@ -27,14 +28,14 @@ const SHAFT = 0.16, SEAT = HOVER - 0.01;   // cán chổi (model) cao hơn gốc
 export function makeBroomMesh(type) {
   const g = new THREE.Group(), T = BROOM[type] || BROOM_TYPES[0];
   const inner = new THREE.Group(); inner.position.set(0, HOVER, -0.12); inner.rotation.x = -0.07; g.add(inner);   // mũi chổi hơi ngóc lên
-  loadModel('alley/broom').then(m => {
+  // mỗi loại chổi một hình riêng dựng bằng code (economy/wear-art.js, thiết kế docs/giam-doc/thiet-ke-cua-hang.md); chổi gỗ sồi giữ model CC0 màu gỗ gốc
+  const art = broomArt(type);
+  if (art) inner.add(art);
+  else loadModel('alley/broom').then(m => {
     if (!m) return; m.position.set(0, 0, 0); m.scale.setScalar(1.6); m.rotation.set(0, Math.PI, 0);   // cán hướng ra trước (+z), lông chổi phía sau
-    m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set(T.col).lerp(new THREE.Color('#ffffff'), 0.35); o.castShadow = true; } });
+    m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set(T.col); o.castShadow = true; } });   // màu gỗ sồi gốc (không pha trắng)
     inner.add(m);
   });
-  if (type === 'broom-sao') {   // đuôi sao lấp lánh (1 mesh nhỏ)
-    const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshBasicMaterial({ color: '#d8d0ff' })); s.position.set(0, 0.02, -1.05); inner.add(s);
-  }
   g.userData.inner = inner;
   return g;
 }
@@ -99,6 +100,7 @@ export function createBrooms(ctx) {
   };
   function wearCape() {
     const hero = pl.hero; if (!hero) return;
+    if (hero.isVrm && ctx.wear && ctx.wear.eq && ctx.wear.eq.cape) return;   // đã khoác áo choàng mua (wear-art, vạt tự bay theo tốc độ) → không thêm áo thứ hai
     const col = capeColor(); if (cape && capeCol === col) { cape.visible = true; return; }
     if (cape) { cape.removeFromParent(); cape.geometry.dispose(); cape.material.dispose(); }
     capeCol = col; cape = makeCape(col);

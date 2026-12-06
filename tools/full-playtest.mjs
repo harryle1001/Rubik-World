@@ -1,4 +1,4 @@
-// tools/full-playtest.mjs — CHƠI THỬ TOÀN BỘ Đảo Rubik 3D như một học sinh (Playwright + SwiftShader).
+// tools/full-playtest.mjs — CHƠI THỬ TOÀN BỘ Đảo Rubik 3D như một học sinh (Playwright, vẽ bằng card GPU — tools/lib/launch-args.mjs).
 // Điều khiển THẬT: phím (máy tính) / chạm CDP + joystick (điện thoại); chỉ dịch chuyển tới chỗ TRỐNG ngoài trời (không vào trong vật thể).
 // Chạy: PORT=3400 node server/index.js &   rồi
 //   node tools/full-playtest.mjs [--size=desk|port|land] [--out=docs/full-playtest/shots] [--json=kq.json] [--only=walk,npc] [--skip=plane] [--url=http://localhost:3400]
@@ -6,6 +6,7 @@
 // không do dịch chuyển, NaN, nhân vật bị khoá sau bước, bảng che màn hình còn mở.
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
@@ -14,7 +15,7 @@ const VIEW = { desk: [1280, 720], port: [390, 844], land: [844, 390] }[SIZE];
 const TOUCH = SIZE !== 'desk', OUT = arg('out') || '', JSONF = arg('json'), BASE = arg('url') || 'http://localhost:3400';
 const ONLY = arg('only') ? arg('only').split(',') : null, SKIP = (arg('skip') || '').split(',').filter(Boolean);
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ args: process.env.GPU ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })   // GPU=1: card đồ hoạ thật (SwiftShader chỉ ~0,5 khung/s ở khu nặng → ca đi bộ/xe báo "kẹt" giả);
+const browser = await chromium.launch({ args: launchArgs() })   // mặc định card đồ hoạ thật (tools/lib/launch-args.mjs; SWIFTSHADER=1 để quay lại — SwiftShader chỉ ~0,5 khung/s ở khu nặng → ca đi bộ/xe báo "kẹt" giả);
 const ctxB = await browser.newContext(TOUCH ? { viewport: { width: VIEW[0], height: VIEW[1] }, isMobile: true, hasTouch: true, deviceScaleFactor: 1,
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' } : { viewport: { width: VIEW[0], height: VIEW[1] } });
 let page = await ctxB.newPage();

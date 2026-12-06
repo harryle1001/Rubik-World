@@ -5,6 +5,7 @@
 // IPN chữ ký sai / sai số tiền bị từ chối; phụ huynh khác KHÔNG xem được dữ liệu của con; xoá tài khoản con. --shots: ảnh trang phụ huynh (máy tính + điện thoại).
 import { createRequire } from 'module';
 import crypto from 'crypto';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
 const B = arg('url') || 'http://localhost:3311', SHOTS = arg('shots'), ADMIN = process.env.ADMIN_KEY || 'TESTKEY';
@@ -21,7 +22,7 @@ ok(kid.token && kid.user.plan && kid.user.plan.on === false, 'con có tài kho�
 const kid2 = await j('/api/auth/register', { body: { name: 'Bé Bin ' + sfx, pass: 'bin12345' } });
 // câu trả lời qua socket.io (dùng client của chính server trong Chromium để giống game thật)
 const { chromium, devices } = require('playwright');
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: launchArgs() });
 const pg = await browser.newPage(); await pg.goto(B + '/api/health');
 const learned = await pg.evaluate(async ({ B, tok }) => {
   await new Promise((res, rej) => { const s = document.createElement('script'); s.src = B + '/socket.io/socket.io.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });

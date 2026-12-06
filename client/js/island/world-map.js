@@ -7,7 +7,8 @@ import { TEMPLES } from './temple.js';
 import { SPECIES } from './animals.js';
 import { FAUNA_INFO } from './fauna.js';
 import { REGION_COL, Y_MIN, Y_MAX } from './school-town.js';
-import { WORLD, BLOCKS, EXTRA, to2, to3, LOTS, LOT_W, LOT_L, RING_ROAD_R, ROAD_W, RADIALS, HOUSE_LOTS, lotToWorld, HOUSE_W, HOUSE_D, HOUSE_V1, flatDist, lagoonDist } from './layout.js';
+import { PAL } from './sample/palette.js';
+import { WORLD, BLOCKS, EXTRA, CAMPUS_N, to2, to3, LOTS, LOT_W, LOT_L, RING_ROAD_R, ROAD_W, RADIALS, HOUSE_LOTS, lotToWorld, HOUSE_W, HOUSE_D, HOUSE_V1, flatDist, lagoonDist } from './layout.js';
 
 const B = WORLD; // khung thế giới (m), theo bố cục layout.js
 const EXTRA_COL = { F: '#c9c27a', G: '#e9cfa0', H: '#f1dca2', K: '#cfc8b8' };
@@ -84,6 +85,18 @@ body.rs-modal #bMap{display:none}`;
       const px = (k * 97.13) % W, py = (k * 53.77 + (k % 7) * 31) % H, i = Math.floor(py) * W + Math.floor(px);
       if (land[i] || land[Math.min(W * H - 1, i + 14)]) continue;
       b.beginPath(); b.moveTo(px, py); b.quadraticCurveTo(px + 4, py - 4, px + 8, py); b.quadraticCurveTo(px + 12, py + 4, px + 16, py); b.stroke();
+    }
+    // Học viện vòng cung + Sân danh dự + 2 tholos (GĐ 2, CAMPUS_N)
+    {
+      const cx0 = -B.x0 * PPM, cz0 = -B.z0 * PPM, { r0, r1, rCourt, zEdge, a0, a1, tholos, tholosR } = CAMPUS_N;
+      b.save(); b.beginPath(); b.moveTo(cx0 + zEdge * PPM, cz0 + zEdge * PPM); b.arc(cx0, cz0, rCourt * PPM, -Math.PI * 0.75, -Math.PI * 0.25); b.lineTo(cx0 - zEdge * PPM, cz0 + zEdge * PPM); b.closePath();
+      b.fillStyle = PAL.stoneWarmL.hex; b.fill();
+      b.fillStyle = PAL.stoneCreamL.hex; b.fillRect(( -2.5 - B.x0) * PPM, (-r1 - B.z0) * PPM, 5 * PPM, (r1 + zEdge) * PPM);
+      b.beginPath(); b.arc(cx0, cz0, r1 * PPM, a0, a1); b.arc(cx0, cz0, r0 * PPM, a1, a0, true); b.closePath();
+      b.fillStyle = PAL.stoneCream.hex; b.fill(); b.lineWidth = 2; b.strokeStyle = PAL.roof.hex; b.stroke();
+      const rm = (r0 + r1) / 2;
+      for (const deg of tholos) { const a = deg * Math.PI / 180; b.beginPath(); b.arc(cx0 + Math.cos(a) * rm * PPM, cz0 + Math.sin(a) * rm * PPM, tholosR * PPM, 0, Math.PI * 2); b.fillStyle = PAL.roof.hex; b.fill(); b.strokeStyle = PAL.stoneCreamL.hex; b.stroke(); }
+      b.restore();
     }
     // đường vòng quanh trường + 8 đường hướng tâm, lô đất có sân vườn
     b.strokeStyle = '#cbb48a'; b.lineWidth = ROAD_W * PPM; b.lineCap = 'round';

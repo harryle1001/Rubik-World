@@ -3,11 +3,12 @@
 // Chạy: PORT=3000 node server/index.js & rồi node tools/emote-game-test.mjs [docs/shots/emote] [--desktop]
 import fs from 'fs';
 import { createRequire } from 'module';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const OUT = process.argv.slice(2).find(a => !a.startsWith('--')) || 'docs/shots/emote', DESK = process.argv.includes('--desktop'), URL = 'http://localhost:' + (process.env.PORT || 3000) + '/';
 fs.mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const MOB = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' };
 const errors = [], R = [];
 const ok = (name, pass, info = '') => { R.push({ ca: name, kết_quả: pass ? 'ĐẠT' : 'LỖI', ghi_chú: String(info).slice(0, 90) }); };

@@ -3,6 +3,7 @@
 // Chạy: node server/index.js &  rồi  node tools/collide-test.mjs <thư-mục-ảnh> [--mobile] [--n=40]
 // In JSON kết quả từng ca + chi phí JS/khung của collide.js (update + resolve + camClear) khi đi lại.
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright'); import fs from 'fs';
 // --sweep: bot dò TOÀN ĐẢO (lưới điểm + lao vào mọi vật, trong mọi toà nhà, chạy/xe đạp/chổi bay thấp, đi qua cửa) — tools/collide-sweep.mjs
 if (process.argv.includes('--sweep')) { await import('./collide-sweep.mjs'); process.exit(0); }
@@ -10,7 +11,7 @@ const MOBILE = process.argv.includes('--mobile'), OUT = process.argv[2] && !proc
 const N = +((process.argv.find(a => a.startsWith('--n=')) || '--n=40').slice(4)), sfx = MOBILE ? '-mobile' : '';
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
-const browser = await chromium.launch({ args: process.env.GPU ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })   // GPU=1: card đồ hoạ thật (SwiftShader chỉ ~0,5 khung/s ở khu nặng → ca đi bộ/xe báo "kẹt" giả);
+const browser = await chromium.launch({ args: launchArgs() })   // mặc định card đồ hoạ thật (tools/lib/launch-args.mjs; SWIFTSHADER=1 để quay lại — SwiftShader chỉ ~0,5 khung/s ở khu nặng → ca đi bộ/xe báo "kẹt" giả);
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile' } : { viewport: { width: 1280, height: 800 } });
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
