@@ -84,8 +84,9 @@ export function dressFutureTowers(b, bHigh, glow, TOWERS, faceToPlaza, Y) {
       const col = isDark
         ? (tier % 2 === 0 ? '#3a4252' : '#4a5366')
         : (tier === 0 ? '#3d6fb0' : tier === 1 ? '#5c7896' : '#3a6fcc');
-      // Băng ốp toàn tầng ở 4 mặt (che dải ngang 0,08 m gốc → tạo mảng kiến trúc lớn gọn đẹp như concept)
-      bHigh.box(u - w / 2 - 0.10, u + w / 2 + 0.10, y0 + 0.02, y1 - 0.12, v - d / 2 - 0.10, v + d / 2 + 0.10, col);
+      // Tầng trệt (fl=0) ốp sát ±0,03 m để không lấn hộp va chạm; các tầng trên (fl>=1, trên đầu người) ±0,10 m che dải trắng gốc
+      const pad = fl === 0 ? 0.03 : 0.10;
+      bHigh.box(u - w / 2 - pad, u + w / 2 + pad, y0 + 0.02, y1 - (fl === 0 ? 0.24 : 0.12), v - d / 2 - pad, v + d / 2 + pad, col);
       // Gờ phân khu ở đầu mỗi khối 3-4 tầng
       if (fl % tierH === tierH - 1 || fl === floors - 1) {
         bHigh.box(u - w / 2 - 0.12, u + w / 2 + 0.12, y1 - 0.24, y1 + 0.02, v - d / 2 - 0.12, v + d / 2 + 0.12, trimCol);
@@ -103,18 +104,18 @@ export function dressFutureTowers(b, bHigh, glow, TOWERS, faceToPlaza, Y) {
       }
     }
 
-    // 2. Cửa vào tầng trệt + mái hiên + 1 huy hiệu Rubik 3×2 nhỏ gọn
-    const ex = fx + nx * 0.12, ez = fz + nz * 0.12;
-    b.box(ex - (nx ? 0.06 : 1.3), ex + (nx ? 0.06 : 1.3), Y, Y + 2.7, ez - (nx ? 1.3 : 0.06), ez + (nx ? 1.3 : 0.06), COL.iron);
-    b.box(ex - (nx ? 0.075 : 1.05), ex + (nx ? 0.075 : 1.05), Y + 0.05, Y + 2.5, ez - (nx ? 1.05 : 0.075), ez + (nx ? 1.05 : 0.075), COL.glass);
-    b.box(ex + nx * 0.45 - (nx ? 0.55 : 1.6), ex + nx * 0.45 + (nx ? 0.55 : 1.6), Y + 2.7, Y + 2.9, ez + nz * 0.45 - (nx ? 1.6 : 0.55), ez + nz * 0.45 + (nx ? 1.6 : 0.55), trimCol);
+    // 2. Cửa vào tầng trệt (sát tường 0,04 m để không lấn hộp va chạm) + mái hiên (trên cao 2,7 m) + 1 huy hiệu Rubik 3×2
+    const ex = fx + nx * 0.04, ez = fz + nz * 0.04;
+    b.box(ex - (nx ? 0.025 : 1.3), ex + (nx ? 0.025 : 1.3), Y, Y + 2.7, ez - (nx ? 1.3 : 0.025), ez + (nx ? 1.3 : 0.025), COL.iron);
+    b.box(ex - (nx ? 0.035 : 1.05), ex + (nx ? 0.035 : 1.05), Y + 0.05, Y + 2.5, ez - (nx ? 1.05 : 0.035), ez + (nx ? 1.05 : 0.035), COL.glass);
+    b.box(ex + nx * 0.45 - (nx ? 0.5 : 1.6), ex + nx * 0.45 + (nx ? 0.5 : 1.6), Y + 2.7, Y + 2.9, ez + nz * 0.45 - (nx ? 1.6 : 0.5), ez + nz * 0.45 + (nx ? 1.6 : 0.5), trimCol);
 
     const badgeOff = (nx ? d : w) * 0.28;
-    const bx = fx + nx * 0.12 + (nx ? 0 : badgeOff), bz = fz + nz * 0.12 + (nx ? badgeOff : 0);
+    const bx = fx + nx * 0.045 + (nx ? 0 : badgeOff), bz = fz + nz * 0.045 + (nx ? badgeOff : 0);
     for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
       const o = (c - 1) * 0.58;
       const tx = bx + (nx ? 0 : o), tz = bz + (nx ? o : 0), ty = Y + 1.25 + r * 0.58;
-      b.box(tx - (nx ? 0.04 : 0.25), tx + (nx ? 0.04 : 0.25), ty - 0.24, ty + 0.24, tz - (nx ? 0.25 : 0.04), tz + (nx ? 0.25 : 0.04), RUB[(ti + r * 3 + c) % 6]);
+      b.box(tx - (nx ? 0.025 : 0.25), tx + (nx ? 0.025 : 0.25), ty - 0.24, ty + 0.24, tz - (nx ? 0.25 : 0.025), tz + (nx ? 0.25 : 0.025), RUB[(ti + r * 3 + c) % 6]);
     }
 
     // 3. Mái vát + giàn pin mặt trời lớn + tuabin gió nhỏ / ăng-ten trên nóc (bHigh)
