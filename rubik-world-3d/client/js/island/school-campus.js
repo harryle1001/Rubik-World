@@ -2,9 +2,9 @@
 // Gồm: Dinh thự vòng cung (exedra r 68..81, θ −120°..−60°, 13 nhịp hành lang vòm, 6 phòng học có cửa mở được,
 // ban công tầng 2, tầng áp mái oculus), Khải hoàn môn + mái vòm trung tâm (k=0), 2 tholos 13 cột (Nhà thể chất mở,
 // Thư viện mở), Sân danh dự + đài phun nước + cột cờ + 4 vườn hoa parterre + 2 vườn rừng bosquet.
-// Tối ưu: Batch (academy/geo.js) + matV() + InstancedMesh (cột, lan can, bình hoa, đèn); tổng ≤ 10 draw call, ≤ 80k tam giác.
+// Tối ưu: Batch (academy/geo.js) + matV() + InstancedMesh (cột, lan can, bình hoa, đèn); kiến trúc ≤ 10 draw call, ≤ 80k tam giác.
 import * as THREE from 'three';
-import { PHI, PI, TOWN_Y, CAMPUS_N, campusDist } from './layout.js';
+import { PHI, PI, TOWN_Y, CAMPUS_N, campusDist, BLOCKS } from './layout.js';
 import { MOD, floorY, roofRise, PAL, matV, glassMatV, shade } from './standard.js';
 import { Batch } from './academy/geo.js';
 import { scatterModel } from './models.js';
@@ -193,7 +193,7 @@ function addInst(group, geo, list, name, castShadow = true, itemR = 0) {
 
 /** Diện tích chính xác (tích phân lưới 0,25 m) phục vụ kiểm tra & báo cáo */
 export function measureCampusAreas() {
-  const aOld = (-56.9 <= 71.9) ? (71.9 - (-56.9)) * (24 - (-39)) : 0;   // 8 114,4 m² phần trong khối A (trừ sân đón tây và dải biển nam)
+  const [ax0, az0, ax1, az1] = BLOCKS[0].r, aOld = (ax1 - (ax0 + 15)) * ((az1 - 15) - az0);   // ≈ 8 114 m² phần trong khối A (trừ sân đón tây 15 m và dải biển nam 15 m)
   let aNorth = 0, aCourt = 0, aExedra = 0;
   for (let x = -82; x <= 82; x += 0.25) for (let z = -82; z < CAMPUS_N.zEdge; z += 0.25) {
     const r = Math.hypot(x, z), a = Math.atan2(z, x);
@@ -394,8 +394,8 @@ export function createSchoolCampus(ctx) {
       bArch.add(new THREE.ExtrudeGeometry(tri, { depth: pd, bevelEnabled: false }).translate(0, 0, -pd / 2), C.trim, cx, Y + Htot + 0.4, fz);
       bArch.add(new THREE.CylinderGeometry(0.55, 0.55, 0.16, 12).rotateX(PI / 2), C.gold, cx, Y + Htot + 0.4 + ph * 0.42, fz + sz * (pd / 2 + 0.06));
     }
-    // Trống tròn + Mái vòm (dome r = φ⁴ = 6,85 m) + đèn lồng đỉnh
-    const R_DOME = PHI ** 4, yDrum = Y + Htot + 0.6, hDrum = 3.2;
+    // Trống tròn + Mái vòm (dome r = φ^3,5 ≈ 5,39 m: lùi sau trán tường — φ⁴ = 6,85 m vượt mặt cổng ±6,05 m, nuốt trán tường + huy hiệu) + đèn lồng đỉnh
+    const R_DOME = PHI ** 3.5, yDrum = Y + Htot + 0.6, hDrum = 3.2;
     bArch.cyl(cx, yDrum, cz, R_DOME * 1.03, 0.35, C.trim, 18);
     bArch.cyl(cx, yDrum + 0.35, cz, R_DOME, hDrum, C.wall, 18);
     bArch.cyl(cx, yDrum + hDrum + 0.35, cz, R_DOME * 1.05, 0.38, C.trim, 18);
