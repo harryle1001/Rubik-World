@@ -1,12 +1,13 @@
 // tools/build-test.mjs — Kiểm thử Đồng Pha Lê với 2 người chơi: node server/index.js & rồi node tools/build-test.mjs <thư-mục-ra> [--mobile] [--hour=10]
 // A nhận lô, đặt/phá khối (ngắm thật), dựng mẫu lâu đài + tháp + nhà (tự trả lời câu đố nạp năng lượng); B nhận lô khác và phải thấy khối của A.
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright'); import fs from 'fs';
 const MOBILE = process.argv.includes('--mobile'), OUT = process.argv[2]; fs.mkdirSync(OUT, { recursive: true });
 const H = +(process.argv.find(a => a.startsWith('--hour=')) || '--hour=10').split('=')[1], sfx = MOBILE ? '-dt' : '';
 const errors = [], log = [];
 const [PA, PB] = (process.argv.find(a => a.startsWith('--plots=')) || '--plots=2,3').split('=')[1].split(',').map(Number);   // lô của A, B
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 async function open(name, mobile) {
   const page = await browser.newPage(mobile ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 720 } });
   page.on('console', m => { if (m.type() === 'error') errors.push(name + ': ' + m.text()); }); page.on('pageerror', e => errors.push(name + ' pageerror: ' + e.message));

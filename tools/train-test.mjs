@@ -1,6 +1,7 @@
 // tools/train-test.mjs — Kiểm thử Tàu Pha Lê v2 (Playwright): lên tàu, đi qua các toa, ngồi ghế, gọi đồ, chụp ảnh, đếm draw call.
 // Chạy: node server/index.js &  rồi  node tools/train-test.mjs [--mobile] [--out=docs/shots/train-v2] [--step=a,b,...]
 import { createRequire } from 'module';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
@@ -26,7 +27,7 @@ const dc = async page => page.evaluate(() => { const d = __dc, r = { avg: Math.r
 const shot = async (page, name) => { await page.evaluate(() => { for (const b of document.querySelectorAll('button')) if (b.textContent.trim() === 'Bỏ qua' && b.offsetParent) b.click(); }); await page.waitForTimeout(300);
   const dbg = await page.evaluate(() => { const c = __island.camera.position, p = __island.player.pos, cs = __island.train.ride.cabin.state; return [c.x, c.y, c.z, p.x, p.y, p.z].map(v => +v.toFixed(1)).join(',') + ' ' + cs.mode + ' car' + cs.car + ' yaw' + (+cs.yawL).toFixed(2) + ' rot' + ['x','y','z'].map(k => (+__island.train.consist.cars[cs.car].o.rotation[k]).toFixed(2)) + ' cam' + ['x','y','z'].map(k => (+__island.camera.rotation[k]).toFixed(2)) + ' up' + __island.camera.up.toArray(); }); console.log('  ', name, dbg); await page.screenshot({ path: `${OUT}/${name}-${TAG}.png` }); console.log('ảnh', `${OUT}/${name}-${TAG}.png`, JSON.stringify(await dc(page))); };
 if (process.argv[1].endsWith('train-test.mjs')) {
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const browser = await chromium.launch({ args: launchArgs() });
   const page = await open(browser, MOBILE);
   // tới sân ga đi, lên tàu
   await page.evaluate(() => { const t = __island.train, s = t.ride.state; t.ride.relocate('A'); });

@@ -3,12 +3,13 @@
 // Với mỗi phòng: tới trước cửa (ảnh NGOÀI), vào phòng qua cửa thật (đi bộ qua ngưỡng), chụp TRONG từ 2 góc, đo draw call + tam giác,
 // thử đi hết phòng (va chạm tường), ra lại qua cửa. In JSON kết quả + lỗi console.
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright'); import fs from 'fs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || `--${k}=${d}`).split('=')[1];
 const MOBILE = process.argv.includes('--mobile'), GREY = process.argv.includes('--grey'), BEFORE = process.argv.includes('--before'), OUT = process.argv[2] || 'docs/shots/arch-coast', ONLY = arg('only', ''), TAG = arg('tag', 'sau');
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 720 } });
 const builds = []; page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); else if (/\[(rooms|arch)\] dựng/.test(m.text())) builds.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));

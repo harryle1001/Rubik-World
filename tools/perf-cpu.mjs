@@ -4,14 +4,15 @@
 // --out: lưu file .cpuprofile (mở bằng Chrome DevTools → Performance) và kết quả JSON.
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
 const URL = arg('url') || 'http://localhost:3000/ocean.html', OUT = arg('out'), THR = +(arg('throttle') ?? 4), SEC = +(arg('sec') ?? 30), PX = +(arg('px') ?? 0.25);
-// --px: tỉ lệ điểm ảnh lúc đo (mặc định 0,25): GPU giả lập SwiftShader chạy bằng CPU → giảm điểm ảnh để luồng chính không chờ GPU, đo đúng phần JS
+// --px: tỉ lệ điểm ảnh lúc đo (mặc định 0,25): nếu chạy SWIFTSHADER=1 (GPU giả lập bằng CPU) → giảm điểm ảnh để luồng chính không chờ GPU, đo đúng phần JS
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] });
+const browser = await chromium.launch({ args: launchArgs('--js-flags=--expose-gc') });
 const page = await browser.newPage({
   viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
