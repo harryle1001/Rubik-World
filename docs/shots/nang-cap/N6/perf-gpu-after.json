@@ -1,0 +1,287 @@
+{
+ "load": {
+  "islandS": 3.7,
+  "readyS": 10.1,
+  "playableS": 15.3,
+  "atPlay": {
+   "files": 606,
+   "transferKB": 7646
+  },
+  "all": {
+   "files": 601,
+   "transferKB": 7147,
+   "decodedKB": 15750,
+   "by": {
+    "glb": 3235,
+    "js": 2479,
+    "json": 33,
+    "khác": 1298,
+    "jpg": 75,
+    "png": 27
+   }
+  }
+ },
+ "rows": [
+  {
+   "name": "spawn",
+   "callsMax": 270,
+   "callsAvg": 250,
+   "shMax": 28,
+   "trisMaxK": 871,
+   "trisAvgK": 750,
+   "tex": 179,
+   "geo": 445,
+   "gpuMB": 157,
+   "texMB": 73.3,
+   "ms": 104,
+   "p95": 409,
+   "pos": [
+    -66,
+    1,
+    9
+   ],
+   "dirs": [
+    {
+     "calls": 262,
+     "sh": 28,
+     "tris": 683728,
+     "tex": 179,
+     "geo": 388,
+     "gpuMB": 153.1,
+     "texMB": 73.3,
+     "ms": 96,
+     "p95": 174,
+     "pos": [
+      -66,
+      1,
+      9
+     ]
+    },
+    {
+     "calls": 232,
+     "sh": 27,
+     "tris": 738842,
+     "tex": 179,
+     "geo": 411,
+     "gpuMB": 155.4,
+     "texMB": 73.3,
+     "ms": 77,
+     "p95": 98,
+     "pos": [
+      -66,
+      1,
+      9
+     ]
+    },
+    {
+     "calls": 234,
+     "sh": 28,
+     "tris": 707806,
+     "tex": 179,
+     "geo": 430,
+     "gpuMB": 156.1,
+     "texMB": 73.3,
+     "ms": 156,
+     "p95": 409,
+     "pos": [
+      -66,
+      1,
+      9
+     ]
+    },
+    {
+     "calls": 270,
+     "sh": 28,
+     "tris": 871433,
+     "tex": 179,
+     "geo": 445,
+     "gpuMB": 157,
+     "texMB": 73.3,
+     "ms": 88,
+     "p95": 149,
+     "pos": [
+      -66,
+      1,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cong-truong",
+   "callsMax": 266,
+   "callsAvg": 261,
+   "shMax": 32,
+   "trisMaxK": 817,
+   "trisAvgK": 747,
+   "tex": 189,
+   "geo": 459,
+   "gpuMB": 167.2,
+   "texMB": 81.4,
+   "ms": 77,
+   "p95": 105,
+   "pos": [
+    -53,
+    1,
+    9
+   ],
+   "dirs": [
+    {
+     "calls": 256,
+     "sh": 31,
+     "tris": 692727,
+     "tex": 188,
+     "geo": 450,
+     "gpuMB": 165.7,
+     "texMB": 81.4,
+     "ms": 82,
+     "p95": 105,
+     "pos": [
+      -53,
+      1,
+      9
+     ]
+    },
+    {
+     "calls": 266,
+     "sh": 31,
+     "tris": 816543,
+     "tex": 189,
+     "geo": 455,
+     "gpuMB": 167,
+     "texMB": 81.4,
+     "ms": 77,
+     "p95": 95,
+     "pos": [
+      -53,
+      1,
+      9
+     ]
+    },
+    {
+     "calls": 256,
+     "sh": 32,
+     "tris": 670267,
+     "tex": 189,
+     "geo": 459,
+     "gpuMB": 167.2,
+     "texMB": 81.4,
+     "ms": 73,
+     "p95": 83,
+     "pos": [
+      -53,
+      1,
+      9
+     ]
+    },
+    {
+     "calls": 266,
+     "sh": 32,
+     "tris": 810131,
+     "tex": 189,
+     "geo": 459,
+     "gpuMB": 167.2,
+     "texMB": 81.4,
+     "ms": 77,
+     "p95": 98,
+     "pos": [
+      -53,
+      1,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quang-truong",
+   "callsMax": 260,
+   "callsAvg": 227,
+   "shMax": 25,
+   "trisMaxK": 787,
+   "trisAvgK": 591,
+   "tex": 193,
+   "geo": 474,
+   "gpuMB": 173.4,
+   "texMB": 86.8,
+   "ms": 89,
+   "p95": 400,
+   "pos": [
+    -88,
+    1,
+    9
+   ],
+   "dirs": [
+    {
+     "calls": 237,
+     "sh": 25,
+     "tris": 533186,
+     "tex": 193,
+     "geo": 468,
+     "gpuMB": 173.2,
+     "texMB": 86.8,
+     "ms": 164,
+     "p95": 400,
+     "pos": [
+      -88,
+      1,
+      9
+     ]
+    },
+    {
+     "calls": 205,
+     "sh": 25,
+     "tris": 520001,
+     "tex": 193,
+     "geo": 471,
+     "gpuMB": 173.2,
+     "texMB": 86.8,
+     "ms": 64,
+     "p95": 87,
+     "pos": [
+      -88,
+      1,
+      9
+     ]
+    },
+    {
+     "calls": 207,
+     "sh": 25,
+     "tris": 522244,
+     "tex": 193,
+     "geo": 474,
+     "gpuMB": 173.4,
+     "texMB": 86.8,
+     "ms": 60,
+     "p95": 70,
+     "pos": [
+      -88,
+      1,
+      9
+     ]
+    },
+    {
+     "calls": 260,
+     "sh": 23,
+     "tris": 787117,
+     "tex": 193,
+     "geo": 474,
+     "gpuMB": 173.4,
+     "texMB": 86.8,
+     "ms": 67,
+     "p95": 88,
+     "pos": [
+      -88,
+      1,
+      9
+     ]
+    }
+   ]
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

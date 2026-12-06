@@ -36,7 +36,7 @@ for (const a of A) {
       }
       window.__cam = id === 'spawn'
         ? { cam: [-78.8, 5.2, 18.6], look: [-60.5, 3.2, 1.5] }
-        : { cam: [-105.5, 6.6, 21.8], look: [-87.5, 2.5, 4.2] };
+        : { cam: [-105.5, 7.2, 22.0], look: [-87.5, 2.3, 4.2] };
     }, a.id);
     await page.waitForTimeout(2500);
   }

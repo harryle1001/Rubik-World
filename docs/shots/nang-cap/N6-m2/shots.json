@@ -2,26 +2,26 @@
  "res": [
   {
    "id": "spawn-ground",
-   "calls": 293,
-   "tris": 922021,
+   "calls": 294,
+   "tris": 917837,
    "ql": 2
   },
   {
    "id": "spawn-top",
-   "calls": 199,
-   "tris": 749916,
+   "calls": 197,
+   "tris": 749418,
    "ql": 2
   },
   {
    "id": "plaza-ground",
-   "calls": 268,
-   "tris": 859865,
+   "calls": 270,
+   "tris": 858459,
    "ql": 2
   },
   {
    "id": "plaza-top",
-   "calls": 191,
-   "tris": 743951,
+   "calls": 192,
+   "tris": 744285,
    "ql": 2
   }
  ],
@@ -126,7 +126,7 @@
   {
    "n": "spawn-detail",
    "vis": false,
-   "tris": 34278,
+   "tris": 34494,
    "counts": {
     "lamp": 10,
     "banner": 8,
@@ -134,7 +134,7 @@
     "bikeRack": 2,
     "bike": 6,
     "board": 2,
-    "bench": 6,
+    "bench": 8,
     "bed": 12,
     "hedge": 16,
     "patch": 3,
@@ -148,18 +148,18 @@
   {
    "n": "plaza-detail",
    "vis": false,
-   "tris": 20556,
+   "tris": 23246,
    "counts": {
     "kiosk": 2,
     "stall": 7,
+    "umbrella": 1,
     "bench": 7,
-    "planter": 4,
+    "planter": 10,
     "lamp": 8,
-    "patch": 13,
+    "patch": 11,
     "bunting": 12,
     "kid": 16,
     "grass": 26,
-    "umbrella": 0,
     "tree": 48,
     "instTrees": 76
    }

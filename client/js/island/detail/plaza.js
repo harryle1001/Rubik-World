@@ -19,7 +19,7 @@ export function buildDetail(ctx, root) {
   // giữ tượng Rubik quảng trường luôn hiển thị ở cả góc cam từ trên cao (81 m)
   for (const nm of ['plaza-rubik', 'plaza-rubik-stickers']) { const m = ctx.scene && ctx.scene.getObjectByName(nm); if (m) m.userData.itemR = 10; }
   // vùng cấm: lối chính (trục cổng → bệ → cây bồ đề), bảng ở mép bắc, lòng bệ + đài phun
-  const avoid = (x, z, m) => Math.hypot(x - cx, z - cz) > RO + 0.3 && (roadDist(x, z) < ROAD_W / 2 + m + 0.3 || pathDist(x, z) < PATH_W / 2 + m + 0.3 || !!meadowAt(x, z, m) || !!lotAt(x, z, m + 0.5) || Math.hypot(x - BODHI.x, z - BODHI.z) < BODHI.r + m + 1.2 || Math.hypot(x - LAGOON.x, z - LAGOON.z) < LAGOON.r + m + 2);
+  const avoid = (x, z, m) => onFore(x, z) || (Math.hypot(x - cx, z - cz) > RO + 0.3 && (roadDist(x, z) < ROAD_W / 2 + m + 0.3 || pathDist(x, z) < PATH_W / 2 + m + 0.3 || !!meadowAt(x, z, m) || !!lotAt(x, z, m + 0.5) || Math.hypot(x - BODHI.x, z - BODHI.z) < BODHI.r + m + 1.2 || Math.hypot(x - LAGOON.x, z - LAGOON.z) < LAGOON.r + m + 2));
   const P = makePlacer(ctx, [cx - 48, cz - 48, cx + 44, cz + 48], [[cx - 30, gz - 2.8, xf + 2, gz + 2.8], { x: cx, z: cz, rx: 6.45, rz: 6.45 }, [cx - 3.2, cz + 10.6, cx + 3.2, cz + 13.4]], avoid);
 
   // ===== 1) ĐÀI PHUN NƯỚC QUANH BỆ RUBIK (r = 4,86 → 6,24 m): nước xanh dịu + viền đá + 8 tia phun trắng =====
@@ -89,14 +89,14 @@ export function buildDetail(ctx, root) {
     if (placed.stall < 8 && P.take(x, z, 1.45)) { stall(A, x, gy(x, z), z, ry, k, umb); placed.stall++; }
   }
   // Xe đẩy dù sọc xanh-vàng + băng ghế + bồn hoa ngay góc trái rìa quảng trường (như concept plaza-ground)
-  for (const [ux, uz] of [[cx - 17.6, cz + 3.4], [cx - 15.6, cz + 7.2], [cx - 18.2, cz - 9.2]]) {
-    if (placed.umbrella < 2 && P.take(ux, uz, 0.95)) { umbrellaStand(A, ux, gy(ux, uz), uz, face(ux, uz), placed.umbrella); placed.umbrella++; }
+  for (const [ux, uz] of [[cx - 16.8, cz + 4.8], [cx - 18.0, cz - 4.8], [cx - 15.8, cz + 8.6], [cx - 14.5, cz - 11.5]]) {
+    if (placed.umbrella < 2 && P.take(ux, uz, 0.8)) { umbrellaStand(A, ux, gy(ux, uz), uz, face(ux, uz), placed.umbrella); placed.umbrella++; }
   }
-  for (const [bx, bz] of [[cx - 17.4, cz - 0.6], [cx - 17.6, cz + 6.2]]) {
-    if (P.take(bx, bz, 0.85)) { bench(A, bx, gy(bx, bz), bz, face(bx, bz)); placed.bench++; }
+  for (const [bx, bz] of [[cx - 17.4, cz - 4.2], [cx - 17.6, cz + 6.8]]) {
+    if (P.take(bx, bz, 0.82)) { bench(A, bx, gy(bx, bz), bz, face(bx, bz)); placed.bench++; }
   }
-  for (const [px, pz] of [[cx - 17.2, cz + 1.2], [cx - 17.5, cz - 6.8]]) {
-    if (P.take(px, pz, 0.8)) { planter(A, px, gy(px, pz), pz, placed.planter, face(px, pz)); placed.planter++; }
+  for (const [px, pz] of [[cx - 17.8, cz + 3.8], [cx - 17.4, cz - 6.8], [cx - 14.5, cz + 10.5]]) {
+    if (P.take(px, pz, 0.78)) { planter(A, px, gy(px, pz), pz, placed.planter, face(px, pz)); placed.planter++; }
   }
   for (const r of [18.8, 21.0, 23.4]) {
     for (let k = 0; k < 28 && placed.stall < 9; k++) {
@@ -106,16 +106,22 @@ export function buildDetail(ctx, root) {
     }
   }
   // ===== 5) BĂNG GHẾ GỖ ×10 + BỒN CÂY ×10 QUANH VÒNG TRONG & RÌA TRÁI (r = 11,4..14,8 m, quay vào bệ) =====
-  // Ưu tiên ghế góc tây-nam & tây-bắc để thấy rõ ở góc mặt đất
-  for (const a of [PI * 0.72, PI * 1.18, PI * 0.42, PI * 1.58, PI * 0.18, PI * 1.82, PI * 0.58, PI * 1.42, PI * 0.85, PI * 1.32]) {
+  for (const a of [PI * 0.72, PI * 1.18, PI * 0.42, PI * 1.58, PI * 0.18, PI * 1.82, PI * 0.58, PI * 1.42, PI * 0.85, PI * 1.32, PI * 0.28, PI * 1.72]) {
     if (placed.bench >= 10) break;
     const [x, z] = at(11.35, a);
-    if (P.take(x, z, 0.92)) { bench(A, x, gy(x, z), z, face(x, z)); placed.bench++; }
+    if (P.take(x, z, 0.85)) { bench(A, x, gy(x, z), z, face(x, z)); placed.bench++; }
   }
   for (const a of [PI * 0.65, PI * 0.82, PI * 1.15, PI * 1.32, PI * 0.32, PI * 1.68, PI * 0.14, PI * 1.86, PI * 0.48, PI * 1.48, PI * 0.92, PI * 1.08]) {
     if (placed.planter >= 10) break;
     const [x, z] = at(12.25, a);
-    if (P.take(x, z, 0.85)) { planter(A, x, gy(x, z), z, placed.planter, face(x, z)); placed.planter++; }
+    if (P.take(x, z, 0.8)) { planter(A, x, gy(x, z), z, placed.planter, face(x, z)); placed.planter++; }
+  }
+  for (const r of [17.8, 19.2]) {
+    for (let k = 0; k < 32 && placed.planter < 10; k++) {
+      const a = 0.6 + k * 0.19, [x, z] = at(r, a);
+      if (angDiff(a, 0) < 0.55 || angDiff(a, PI) < 0.35) continue;
+      if (P.take(x, z, 0.8)) { planter(A, x, gy(x, z), z, placed.planter, face(x, z)); placed.planter++; }
+    }
   }
   // ===== 6) CỘT ĐÈN NGOÀI ×8 (mép ngoài bùng binh) + CỤM HOA BỤI =====
   for (let k = 0; k < 64 && placed.lamp < 8; k++) {

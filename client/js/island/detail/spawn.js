@@ -87,6 +87,8 @@ export function buildDetail(ctx, root) {
     [xf - 2.3, gz + 22.8, Math.PI / 2], [xf - 2.3, gz + 28.5, Math.PI / 2],
     [xf - 2.3, gz + 37.0, Math.PI / 2], [xf - 2.3, gz - 4.7, Math.PI / 2],
     [xf - 2.3, gz + 18.3, Math.PI / 2], [xf - 2.3, gz + 34.0, Math.PI / 2],
+    [xf - 2.3, gz - 14.5, Math.PI / 2], [xf - 2.3, gz - 7.5, Math.PI / 2],
+    [xf - 2.3, gz + 25.5, Math.PI / 2], [xf - 2.3, gz + 31.0, Math.PI / 2],
   ]) {
     const hx = Math.abs(Math.sin(ry)) > 0.5 ? 0.35 : 0.85, hz = Math.abs(Math.sin(ry)) > 0.5 ? 0.85 : 0.35;
     if (nbn < 8 && RC(x, z, hx, hz)) { bench(A, x, gy(x, z), z, ry); nbn++; }
