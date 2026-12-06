@@ -1,0 +1,53 @@
+{
+ "tPlay": 18.275,
+ "total": {
+  "frames": 36,
+  "p95": 1125.1,
+  "p99": 2784.7,
+  "max": 2785,
+  "over50": 36,
+  "over100": 36
+ },
+ "rows": [
+  {
+   "name": "spin0",
+   "frames": 16,
+   "jsAvg": 461.2,
+   "p95": 2784.7,
+   "p99": 2784.7,
+   "max": 2785,
+   "over50": 16,
+   "over100": 16,
+   "hidden": 0,
+   "hidMax": 0,
+   "longTasks": 15,
+   "longMax": 1185
+  },
+  {
+   "name": "ve-thi-tran",
+   "frames": 20,
+   "jsAvg": 338.2,
+   "p95": 1125.1,
+   "p99": 1125.1,
+   "max": 1125,
+   "over50": 20,
+   "over100": 20,
+   "hidden": 0,
+   "hidMax": 0,
+   "longTasks": 20,
+   "longMax": 1189
+  }
+ ],
+ "taps": {
+  "#bMore": [
+   523.5,
+   149.7
+  ]
+ },
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}
