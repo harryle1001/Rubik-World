@@ -97,11 +97,34 @@ const loading = createLoader();
 const bootJob = loading.begin('Dựng thế giới');
 const isTrailerMode = /[?&]trailer\b/.test(location.search);
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: isTrailerMode });
+// MẤT NGỮ CẢNH GPU (máy quá tải bộ nhớ / driver reset): trước đây game đứng hình hoặc văng ra. Giờ: giữ ngữ cảnh (preventDefault),
+// hiện thông báo, chờ trình duyệt trả lại 4,2 s; không được thì lưu tiến độ rồi tải lại trang.
+{ let lostT = 0, el = null;
+  renderer.domElement.addEventListener('webglcontextlost', e => {
+    e.preventDefault(); if (lostT) return;
+    el = document.createElement('div'); el.textContent = '✨ Đang khôi phục hình ảnh…';
+    Object.assign(el.style, { position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', background: '#1a1238e6', color: '#fff', font: '700 16px system-ui', zIndex: 60 });
+    document.body.appendChild(el);
+    lostT = setTimeout(() => { try { window.__island && __island.account && __island.account.save && __island.account.save(); } catch (er) {} location.reload(); }, 4200);
+  });
+  renderer.domElement.addEventListener('webglcontextrestored', () => { clearTimeout(lostT); lostT = 0; if (el) { el.remove(); el = null; } });
+}
 let pr = Math.min(devicePixelRatio, CFG.quality.maxPixelRatio); renderer.setPixelRatio(pr);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
+// Ma trận thế giới: three r169 duyệt MỌI con (kể cả nhóm đang ẩn) mỗi khung — 10,7 nghìn vật ở Học viện = ~7 ms/khung (tools/walk-jank.mjs).
+// Nhóm cấp 1 đang ẩn: bỏ qua, chỉ cập nhật luân phiên 1 nhóm ẩn/khung (vị trí không cũ quá ~1–2 s; collide.js vốn bỏ qua vật ẩn);
+// nhóm hiện lại → cập nhật đầy đủ ngay khung đó.
+{ let rr = 0; scene.updateMatrixWorld = function (force) {
+  if (this.matrixAutoUpdate) this.updateMatrix();
+  if (this.matrixWorldNeedsUpdate || force) { this.matrixWorld.copy(this.matrix); this.matrixWorldNeedsUpdate = false; force = true; }
+  const ch = this.children, n = ch.length; let turn = -1;
+  for (let k = 0; k < n; k++) { const i = (rr + k) % n; if (!ch[i].visible) { turn = i; break; } }
+  if (turn >= 0) rr = turn + 1;
+  for (let i = 0; i < n; i++) { const c = ch[i]; if (c.visible || i === turn || force) c.updateMatrixWorld(force); }
+}; }
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.2, 500);
 const sky = createSky(scene);
 const post = createPost(renderer, scene, camera);
