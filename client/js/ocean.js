@@ -47,6 +47,7 @@ import { createTraverse } from './island/traverse/index.js';
 import { createPerf } from './island/perf.js';
 import { createDetailLayer } from './island/detail-layer.js';
 import { createDetailN1 } from './island/detail/n1.js';   // lớp chi tiết đợt 2 nhóm N1: khu B, C, D, K
+import { createC3dProps } from './island/c3d-props.js';      // 8 vật chính dựng Blender theo concept Flow (Draco GLB)
 import { createSmooth } from './island/smooth.js';
 import { createFeel } from './island/feel.js';
 import { createPhoto } from './island/photo.js';
@@ -301,6 +302,7 @@ function warm() {
 }
 const detail = ctx.detailLayer = createDetailLayer(ctx); // lớp chi tiết đợt 2 theo mức chất lượng (detail-layer.js)
 createDetailN1(ctx, school); // dựng '<khu>-detail' cho B, C, D, K khi thị trấn sẵn sàng (detail/n1.js)
+createC3dProps(ctx, school); // nạp 8 vật chính concept3d (.glb Draco) quanh quảng trường (c3d-props.js)
 const perf = ctx.perf = createPerf(ctx); // cắt vật nhỏ ở xa, viền, người/thú ngoài khung hình (perf.js)
 window.__island = ctx; Object.assign(ctx, { sky, post });
 let lastF = 0;
