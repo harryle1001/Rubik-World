@@ -17,5 +17,15 @@ namespace PhaoHam
             mi.meshCompression = ModelImporterMeshCompression.Off;
             mi.importNormals = ModelImporterNormals.Calculate;   // LuoiMau tự tính lại pháp tuyến khi gộp
         }
+
+        /// <summary>Ảnh trời Flow 2:1 (Resources/Troi): lặp ngang, kẹp dọc, không mip (lấy mẫu LOD 0), giữ 2048.</summary>
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith("Assets/Resources/Troi/")) return;
+            var ti = (TextureImporter)assetImporter;
+            ti.wrapModeU = UnityEngine.TextureWrapMode.Repeat; ti.wrapModeV = UnityEngine.TextureWrapMode.Clamp;
+            ti.mipmapEnabled = false; ti.npotScale = TextureImporterNPOTScale.None; ti.maxTextureSize = 2048;
+            ti.textureCompression = TextureImporterCompression.CompressedHQ;
+        }
     }
 }

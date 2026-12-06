@@ -14,7 +14,9 @@ half4  _PH_TroiDinh;       // màu đỉnh trời
 half4  _PH_TroiChan;       // màu chân trời
 half4  _PH_TroiTint;       // rgb: nhân ảnh trời Gemini · a: trộn về dải màu thủ tục (hoàng hôn, mây mù)
 half4  _PH_MauMay;         // màu mây
-TEXTURE2D(_PH_TexTroi); SAMPLER(sampler_PH_TexTroi);   // ảnh trời 360° (Gemini)
+TEXTURE2D(_PH_TexTroi); SAMPLER(sampler_PH_TexTroi);   // ảnh trời 360° (Flow) — kiểu trời đang rời đi
+TEXTURE2D(_PH_TexTroi2);                                // ảnh trời kiểu đang tới (dùng chung sampler)
+float4 _PH_TroiPha;        // x: lệch u ảnh 1 · y: lệch u ảnh 2 (mặt trời vẽ trùng hướng đèn) · z: trộn 0→1
 
 #define PH_PI 3.14159265
 
@@ -51,7 +53,6 @@ float2 PH_UVTroi(float3 d)
     float kinh = atan2(d.z, d.x);
     float vi = acos(clamp(d.y, -1, 1));
     float2 uv = float2(0.5, 1.0) - float2(kinh, vi) * float2(0.5 / PH_PI, 1.0 / PH_PI);
-    uv.x += _Time.y * 0.00026 * _PH_Gio.z;     // ≈ 1 vòng / 64 phút
     return uv;
 }
 
@@ -72,7 +73,10 @@ float2 PH_LopMay(float3 d, int tang)
 half3 PH_MauTroi(float3 d, int tangMay, half doSangMatTroi)
 {
     float y = d.y;
-    half3 pano = SAMPLE_TEXTURE2D_LOD(_PH_TexTroi, sampler_PH_TexTroi, PH_UVTroi(d), 0).rgb;
+    float2 uvT = PH_UVTroi(d);   // ảnh không tự xoay nữa: mặt trời vẽ phải đứng đúng hướng đèn (mây thủ tục vẫn trôi)
+    half3 pano = SAMPLE_TEXTURE2D_LOD(_PH_TexTroi, sampler_PH_TexTroi, uvT + float2(_PH_TroiPha.x, 0), 0).rgb;
+    if (_PH_TroiPha.z > 0.001)
+        pano = lerp(pano, SAMPLE_TEXTURE2D_LOD(_PH_TexTroi2, sampler_PH_TexTroi, uvT + float2(_PH_TroiPha.y, 0), 0).rgb, _PH_TroiPha.z);
     half lum = dot(pano, half3(0.2126, 0.7152, 0.0722));
     half3 daiMau = lerp(_PH_TroiChan.rgb, _PH_TroiDinh.rgb, pow(saturate(y), 0.618));
     half3 c = lerp(pano * _PH_TroiTint.rgb, daiMau * (0.62 + 0.62 * lum), _PH_TroiTint.a);
@@ -87,7 +91,7 @@ half3 PH_MauTroi(float3 d, int tangMay, half doSangMatTroi)
     {
         float2 m = PH_LopMay(d, tangMay);
         half3 mau = _PH_MauMay.rgb * lerp(0.62, 1.0, m.y) + mt * pow(mu, 4) * 0.42;   // viền bạc phía mặt trời
-        c = lerp(c, mau, m.x * 0.86);
+        c = lerp(c, mau, m.x * 0.618);   // ảnh Flow đã có mây vẽ: mây thủ tục chỉ phủ 61,8 %
         che = m.x;
     }
     // đĩa mặt trời (HDR trên PC → bloom), bị mây che
@@ -96,7 +100,7 @@ half3 PH_MauTroi(float3 d, int tangMay, half doSangMatTroi)
 
     // chân trời chìm vào màu sương — mặt biển ở xa và trời gặp nhau không thấy đường nối.
     // Trời mây/mưa: dải sương chân trời dày hơn (φ: 0,16 → 0,42).
-    float dai = 0.16 + 0.16 * _PH_May + 0.1 * _PH_Mua;
+    float dai = 0.1 + 0.1 * _PH_May + 0.06 * _PH_Mua;   // dải sương mỏng hơn để lộ mây vẽ ở chân trời
     c = lerp(unity_FogColor.rgb, c, smoothstep(-0.02, dai, y));
     return c;
 }

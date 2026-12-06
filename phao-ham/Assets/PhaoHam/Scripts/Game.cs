@@ -148,6 +148,13 @@ namespace PhaoHam
                     yield return new WaitForSeconds(0.4f);
                 }
             }
+            // bầu trời: nhìn về phía mặt trời, ngẩng 16° (xem ảnh trời Flow + mặt trời vẽ có trùng hướng đèn)
+            var den = RenderSettings.sun;
+            Vector3 hs = den ? -den.transform.forward : Vector3.forward; hs.y = 0; hs = hs.sqrMagnitude > 1e-4f ? hs.normalized : Vector3.forward;
+            Ep(new Vector3(0, 26, 0), new Vector3(0, 26, 0) + hs + Vector3.up * 0.29f);
+            yield return new WaitForSeconds(1.6f);
+            ScreenCapture.CaptureScreenshot(tep.Replace(".png", $"_{n++}_Troi.png"));
+            yield return new WaitForSeconds(0.4f);
             Ep(new Vector3(0, 68, -TranDau.BanKinhChiem * 1.618f), Vector3.zero);
             yield return new WaitForSeconds(1.6f);
             ScreenCapture.CaptureScreenshot(tep.Replace(".png", $"_{n++}_VongChiem.png"));

@@ -54,7 +54,7 @@ namespace PhaoHam
                 cao = 10, phuongVi = -26, cuongDo = 1.3f, bongDo = 0.86f, gio = 0.786f, mua = 0, may = 0.26f, sangMatTroi = 1.618f,
                 suong0 = 1300, suong1 = 4000,
                 matTroi = new Color(1f, 0.62f, 0.36f), troiDinh = new Color(0.24f, 0.30f, 0.62f), troiChan = new Color(1f, 0.62f, 0.38f),
-                tint = new Color(1f, 0.78f, 0.62f, 0.5f), mauMay = new Color(1f, 0.72f, 0.56f),
+                tint = new Color(1f, 1f, 1f, 0.16f), mauMay = new Color(1f, 0.72f, 0.56f),
                 ambTroi = new Color(0.62f, 0.58f, 0.78f), ambXichDao = new Color(0.9f, 0.62f, 0.48f), ambDat = new Color(0.3f, 0.26f, 0.3f),
                 suong = new Color(0.96f, 0.70f, 0.52f),
             },
@@ -63,7 +63,7 @@ namespace PhaoHam
                 cao = 42, phuongVi = -26, cuongDo = 0.86f, bongDo = 0.618f, gio = 1.3f, mua = 0, may = 0.62f, sangMatTroi = 0.382f,
                 suong0 = 1100, suong1 = 3600,
                 matTroi = new Color(0.92f, 0.92f, 0.9f), troiDinh = new Color(0.46f, 0.54f, 0.66f), troiChan = new Color(0.78f, 0.82f, 0.86f),
-                tint = new Color(0.82f, 0.86f, 0.9f, 0.42f), mauMay = new Color(0.9f, 0.92f, 0.95f),
+                tint = new Color(0.86f, 0.9f, 0.94f, 0.26f), mauMay = new Color(0.9f, 0.92f, 0.95f),
                 ambTroi = new Color(0.7f, 0.76f, 0.84f), ambXichDao = new Color(0.68f, 0.72f, 0.76f), ambDat = new Color(0.4f, 0.42f, 0.44f),
                 suong = new Color(0.76f, 0.8f, 0.84f),
             },
@@ -72,7 +72,7 @@ namespace PhaoHam
                 cao = 38, phuongVi = -26, cuongDo = 0.55f, bongDo = 0.382f, gio = 1.618f, mua = 1, may = 0.86f, sangMatTroi = 0.1f,
                 suong0 = 900, suong1 = 3200,
                 matTroi = new Color(0.78f, 0.82f, 0.9f), troiDinh = new Color(0.36f, 0.40f, 0.46f), troiChan = new Color(0.62f, 0.66f, 0.7f),
-                tint = new Color(0.6f, 0.64f, 0.7f, 0.68f), mauMay = new Color(0.62f, 0.65f, 0.7f),
+                tint = new Color(0.86f, 0.9f, 0.94f, 0.26f), mauMay = new Color(0.62f, 0.65f, 0.7f),
                 ambTroi = new Color(0.56f, 0.6f, 0.66f), ambXichDao = new Color(0.52f, 0.56f, 0.6f), ambDat = new Color(0.3f, 0.32f, 0.34f),
                 suong = new Color(0.6f, 0.64f, 0.68f),
             },
@@ -86,6 +86,18 @@ namespace PhaoHam
                 suong = new Color(0.78f, 0.9f, 0.98f),
             },
         };
+
+        // Ảnh trời Flow theo kiểu (Resources/Troi, 2:1, chân trời giữa ảnh) + vị trí u của mặt trời vẽ sẵn trong ảnh
+        // (-1 = ảnh không có mặt trời). Nhiều mây dùng lại ảnh trưa, nhuộm bằng tint.
+        static string TenAnh(Kieu k) => k switch { Kieu.HoangHon => "troi-hoang-hon", Kieu.MuaNhe => "troi-bao", _ => "troi-trua" };
+        static float USon(Kieu k) => k switch { Kieu.HoangHon => 0.56f, Kieu.MuaNhe => -1, _ => 0.57f };
+        static readonly System.Collections.Generic.Dictionary<Kieu, Texture2D> anhTroi = new();
+        static Texture2D Anh(Kieu k)
+        {
+            if (!anhTroi.TryGetValue(k, out var t)) anhTroi[k] = t = Resources.Load<Texture2D>("Troi/" + TenAnh(k));
+            return t;
+        }
+        Kieu kieuTu = Kieu.NangTrua, kieuDen = Kieu.NangTrua;
 
         CaiDat hien, tu, den;
         float tron = 1;               // 0 → 1 trong 2,6 s
@@ -125,6 +137,7 @@ namespace PhaoHam
             CaiHauKy();
             ApDung(hien, huongGio);
             henCapNhatMoiTruong = 0.5f;
+            if (EpKieu >= 0) DatHatGiong(1618);   // thử/chụp (-thoitiet N): áp kiểu trời ngay cả ngoài trận
         }
 
         void OnDestroy()
@@ -204,6 +217,7 @@ namespace PhaoHam
             KieuHienTai = k;
             Debug.Log($"[PH] thời tiết: {k} (hạt giống {s})");
             if (Application.isBatchMode) return;
+            kieuTu = tron >= 0.5f ? kieuDen : kieuTu; kieuDen = k;
             tu = hien; den = c; tron = 0;
             huongGioTu = huongGio; huongGioDen = new Vector2(Mathf.Cos(g), Mathf.Sin(g));
         }
@@ -263,7 +277,23 @@ namespace PhaoHam
             var tl = c.tint.linear;
             Shader.SetGlobalVector("_PH_TroiTint", new Vector4(tl.r, tl.g, tl.b, c.tint.a));
             Shader.SetGlobalColor("_PH_MauMay", c.mauMay);
+            DatAnhTroi(toiMatTroi);
             Gio = new Vector3(gio.x, 0, gio.y) * c.gio;
+        }
+
+        /// <summary>Hai ảnh trời Flow (kiểu cũ → kiểu mới) trộn theo tiến độ chuyển; xoay mỗi ảnh để mặt trời vẽ trùng hướng đèn.</summary>
+        void DatAnhTroi(Vector3 toiMatTroi)
+        {
+            Texture2D a = Anh(kieuTu), b = Anh(kieuDen);
+            if (a == null && b == null) return;   // thiếu ảnh mới → giữ ảnh trong vật liệu BauTroi
+            if (a == null) a = b; if (b == null) b = a;
+            float uDen = 0.5f - Mathf.Atan2(toiMatTroi.z, toiMatTroi.x) / (2 * Mathf.PI);   // giống PH_UVTroi
+            float Lech(Kieu k) => USon(k) < 0 ? 0 : USon(k) - uDen;
+            float t = kieuTu == kieuDen ? 0 : tron * tron * (3 - 2 * tron);
+            Shader.SetGlobalTexture("_PH_TexTroi", a);
+            if (troi != null && troi.HasProperty("_PH_TexTroi")) troi.SetTexture("_PH_TexTroi", a);   // vật liệu skybox có thuộc tính riêng → đè biến toàn cục
+            Shader.SetGlobalTexture("_PH_TexTroi2", b);
+            Shader.SetGlobalVector("_PH_TroiPha", new Vector4(Lech(kieuTu), Lech(kieuDen), t, 0));
         }
 
         // ───────────── mưa: một hệ hạt bám theo camera
