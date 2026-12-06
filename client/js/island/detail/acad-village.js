@@ -7,6 +7,7 @@ import { PHI } from '../layout.js';
 import { PAL, matV, shade, roofRise } from '../standard.js';
 import { Batch } from '../academy/geo.js';
 import { VILLAGE as V, toWorld, heightLocal } from '../academy/plan.js';
+import { buildVillagePlus } from './acad-village-plus.js';
 
 function makeInst(geo, items, itemR, name, noCollide = false) {
   const im = new THREE.InstancedMesh(geo, matV(), items.length);
@@ -261,6 +262,7 @@ export function buildDetail(ctx, root) {
     makeInst(planterProto(), planters, 0.45, 'acad-village-planters', false),
     makeInst(mossProto(), moss, 0.45, 'acad-village-moss', true),
   );
+  buildVillagePlus(ctx, g, { hAt });
 
   root.add(g);
   Promise.resolve().then(() => {
