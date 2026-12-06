@@ -1,0 +1,30 @@
+{
+ "sum": {
+  "mobile": false,
+  "spots": 0,
+  "skipped": 0,
+  "dashes": 0,
+  "pen": 0,
+  "deep": 0,
+  "lowStep": 0,
+  "doors": 0,
+  "doorStuck": 0,
+  "modes": [
+   "run",
+   "bike",
+   "broom"
+  ],
+  "minutes": 0.8,
+  "errors": [
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+ },
+ "spots": [],
+ "pens": [],
+ "deeps": [],
+ "doors": [],
+ "okShots": 0
+}
