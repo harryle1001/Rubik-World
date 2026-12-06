@@ -1,0 +1,41 @@
+// detail/H.js — Resort Biển Xanh: lớp chi tiết đợt 2 (concept H/chi-tiet.json). Mốc theo zone-extra.js: bãi cát x < x0+32, hồ bơi (cx−…), khách sạn bậc thang phía đông.
+// Thêm: 16 ô dù biển · 24 ghế nằm · 14 dừa · 16 chậu hoa đá · cỏ chân tường (Instanced) · 6 học sinh/khách nhỏ.
+import * as THREE from 'three';
+import { EXTRA } from '../layout.js';
+import { createDetail, C, tuftGeo, palmTree, umbrella, lounger, pot, kid } from './kit.js';
+
+export function buildDetail(ctx, root, ex = {}) {
+  const R = EXTRA.find(e => e.id === 'H').r, [x0, z0, x1, z1] = R, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, sandX = x0 + 32, hx = x1 - 9, px = hx - 34, pz = cz;
+  // hồ bơi (elip ~ 21 × 9, dài theo z) + sàn cát quanh hồ + sảnh đón khách; bến thuyền hiện có ở z = cz + 6
+  const avoid = (x, z, r) => Math.hypot((x - px) / (10.5 + r), (z - pz) / (23.5 + r)) < 1 || (x > px - 15 - r && x < px - 7.6 + r && Math.abs(z - pz) < 19.5 + r) || Math.abs(z - (cz + 6)) < 2.4 + r && x < sandX - 1 && x > x0 - 60;
+  const d = createDetail(ctx, 'H', 20261208, { zone: R, isBuilt: ex.isBuilt, avoid }), { b, rnd, H } = d, Y = (x, z) => H(x, z);
+  const sandZ = () => [d.r2(x0 + 4, sandX - 1.5), d.r2(z0 + 3, z1 - 3)];
+  const UM = [C.red, C.yellow, C.blue, C.orange];
+
+  // 1) ô dù biển ×16 trên bãi cát (màu Rubik) + 2) ghế nằm ×24: 2 ghế dưới mỗi ô (16) + 8 quanh hồ bơi
+  { let n = 0, lg = 0;
+    for (let k = 0; k < 16; k++) {
+      const p = d.spot(2.2, () => [d.r2(x0 + 5, sandX - 3), d.r2(z0 + 4, z1 - 4)], 50); if (!p) continue;
+      umbrella(b, p[0], Y(...p) - 0.02, p[1], UM[n % 4], rnd() * 0.12); n++;
+      const ry = rnd() * 6.28 / 6 + Math.PI / 2;
+      for (const s of [-1, 1]) if (lg < 16) { const lx = p[0] + s * 0.8 * Math.cos(ry + Math.PI / 2) + 0.4, lz = p[1] + s * 0.8; lounger(b, lx, Y(lx, lz) - 0.02, lz, ry, [C.blue, C.white, C.blue][lg % 3]); lg++; }
+    }
+    for (let k = 0; lg < 24 && k < 30; k++) { const x = px - 12.2 - d.r2(-0.5, 0.5), z = pz - 17 + (lg - 16) * 4.4; if (d.free(x, z, 0.9, false) || !(ex.isBuilt?.(x, z, 0.9))) { d.claim(x, z, 0.9); lounger(b, x, Y(x, z) + 0.02, z, Math.PI / 2, [C.blue, C.white][lg % 2]); lg++; } else break; }
+  }
+  // 3) dừa ×14: ven biển (mép cát) + quanh hồ bơi
+  for (let k = 0; k < 14; k++) {
+    const p = d.spot(1.6, k < 8 ? () => [d.r2(sandX - 6, sandX - 0.5), d.r2(z0 + 3, z1 - 3)] : () => { const a = rnd() * Math.PI * 2; return [px + Math.cos(a) * 12.5, pz + Math.sin(a) * 26]; }, 50);
+    if (p) palmTree(b, p[0], Y(...p) - 0.1, p[1], d.r2(0.8, 1.05), rnd() * 6.28);
+  }
+  // 4–5) cầu gỗ ra biển + phao: BỎ — khu đã có sẵn cầu gỗ dài, bến thuyền và phao trên biển (zone-extra.js), vẽ thêm sẽ trùng/chồng đường ray.
+  // 6) chậu hoa đá ×16: dọc mặt tiền khách sạn + bungalow + sảnh
+  { const cols = [C.flowerRed, C.yellow, C.red, C.flowerPink]; let n = 0;
+    for (let k = 0; k < 120 && n < 16; k++) { const x = k < 40 ? px - 10.5 + d.r2(-1, 1) : d.r2(sandX + 4, hx - 14), z = k < 40 ? pz + d.r2(-19, 19) : cz + (rnd() < 0.5 ? -1 : 1) * d.r2(11, 26); if (d.free(x, z, 0.4)) { d.claim(x, z, 0.4); pot(b, x, Y(x, z) - 0.02, z, cols[n % 4]); n++; } }
+  }
+  // 7) cỏ chân tường / mép cát ×40 (Instanced)
+  { const items = []; for (let i = 0; i < 80 && items.length < 40; i++) { const x = rnd() < 0.5 ? d.r2(x0 + 3, sandX) : d.r2(sandX + 1, hx - 14), z = d.r2(z0 + 3, z1 - 3); if (d.free(x, z, 0.3)) { d.claim(x, z, 0.3); items.push({ x, y: Y(x, z) - 0.02, z, s: d.r2(0.8, 1.3), ry: rnd() * 6.28, col: x < sandX ? '#b9c36a' : C.green }); } }
+    d.inst(tuftGeo(), items, 0.5); }
+  // 8) khách nhỏ ×6 rải trên bãi và lối quanh hồ
+  { const cols = [C.red, C.blue, C.yellow]; let n = 0; for (let k = 0; k < 50 && n < 6; k++) { const p = d.spot(0.6, () => k % 2 ? sandZ() : [px - 8 + d.r2(-1, 1), pz + d.r2(-16, 16)], 1); if (p) { kid(b, p[0], Y(...p), p[1], rnd() * 6.28, cols[n % 3]); n++; } } }
+  return d.finish(root);
+}
