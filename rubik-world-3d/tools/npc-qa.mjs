@@ -3,12 +3,13 @@
 // Chạy: PORT=3400 node server/index.js &  rồi  node tools/npc-qa.mjs [--size=desk|port|land] [--out=docs/shots/npc-qa]
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
 const SIZE = arg('size') || 'desk', VIEW = { desk: [1280, 720], port: [390, 844], land: [844, 390] }[SIZE], TOUCH = SIZE !== 'desk';
 const OUT = arg('out') || 'docs/shots/npc-qa', BASE = arg('url') || 'http://localhost:3400';
 fs.mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await (await browser.newContext(TOUCH ? { viewport: { width: VIEW[0], height: VIEW[1] }, isMobile: true, hasTouch: true, deviceScaleFactor: 1,
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' } : { viewport: { width: VIEW[0], height: VIEW[1] } })).newPage();
 const errs = []; page.on('pageerror', e => errs.push(e.message.slice(0, 200))); page.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_/.test(m.text())) errs.push(m.text().slice(0, 200)); });

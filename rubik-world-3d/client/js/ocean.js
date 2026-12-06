@@ -100,7 +100,8 @@ import { createPickups } from './island/economy/pickups.js';
 // chỉ báo tải (Rubik xoay góc trái dưới) + màn che lúc vào game: tạo đầu tiên để bắt mọi lượt tải model/âm thanh
 const loading = createLoader();
 const bootJob = loading.begin('Dựng thế giới');
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const isTrailerMode = /[?&]trailer\b/.test(location.search);
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: isTrailerMode });
 // MẤT NGỮ CẢNH GPU (máy quá tải bộ nhớ / driver reset): trước đây game đứng hình hoặc văng ra. Giờ: giữ ngữ cảnh (preventDefault),
 // hiện thông báo, chờ trình duyệt trả lại 4,2 s; không được thì lưu tiến độ rồi tải lại trang.
 { let lostT = 0, el = null;
@@ -212,6 +213,7 @@ const tutorial = ctx.tutorial = createTutorial(ctx); // ❓ hướng dẫn chơi
 ctx.opening = { active: false, play: o => { ctx.intro.pending = true; return import('./island/opening/index.js').then(m => m.playOpening(ctx, o)).catch(e => { console.warn('opening', e); ctx.opening.active = false; }).finally(() => { ctx.intro.pending = false; }); } };   // 🧘 màn mở đầu: thiền dưới cây bồ đề
 ctx.intro = { open: false, pending: false, decided: false, tick: null, play: (o = {}) => ctx.intro.open ? null : document.body.classList.contains('st-cut') || ctx.mgActive ? ctx.toast('🎬 Xem lại clip sau khi xong đoạn hội thoại / trò chơi nhé!') : (ctx.intro.pending = true, import('./island/intro.js').then(m => { const r = m.playIntro(ctx, o); ctx.intro.pending = false; return r; }).catch(e => { console.warn('intro', e); ctx.intro.open = ctx.intro.pending = false; })) };   // pending/decided: cốt truyện chờ clip tải xong (gd-loop: thoại không bị clip che)
 { const Q = location.search, iv = setInterval(() => { if (loading.veil || !ctx.warmed) return; const a = ctx.account, box = document.getElementById('accBox'); if (!a || !a.profile || (box && !box.hidden) || document.body.classList.contains('rs-modal')) return; clearInterval(iv); ctx.intro.decided = true;
+  if (/[?&]trailer\b/.test(Q)) { import('./island/trailer.js').then(m => m.initTrailer(ctx)); return; }
   let seen = !!a.profile.introSeen; try { seen = seen || localStorage.getItem('island.intro') === '1'; } catch (e) {} if ((!seen && !/[?&]test\b/.test(Q)) || /[?&]intro\b/.test(Q)) ctx.intro.play({ first: true });
   else { let off = /[?&]test\b/.test(Q) || navigator.webdriver; /* công cụ tự động (Playwright) bỏ qua, trừ ?opening */ try { off = off || localStorage.getItem('island.opening') === '0'; } catch (e) {} if (!off || /[?&]opening\b/.test(Q)) ctx.opening.play(); } }, 300); }   // 🧘 mỗi lần vào game: thiền dưới cây bồ đề (opening/index.js)
 const dive = createDive(ctx); // bơi & lặn biển, dưỡng khí, góc nhìn dưới nước (ctx.dive, ctx.underwater)
@@ -282,6 +284,21 @@ document.getElementById('bMenu').onclick = () => school.menu();
 
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); post.setSize(innerWidth, innerHeight); });
 const clock = new THREE.Clock(), stepDt = createDt();
+let simTime = 0, manualStep = false;
+if (isTrailerMode) {   // móc quay trailer: chỉ có khi ?trailer, game thường không lộ ra window
+window.__trailerPauseLoop = () => { manualStep = true; renderer.setAnimationLoop(null); };
+window.__trailerStep = (dt = 1 / 30) => {
+  simTime += dt;
+  clock.elapsedTime = simTime;
+  stepOneFrame(dt);
+};
+window.__trailerStepScene = (sceneId, localT, dt = 1 / 60) => {
+  simTime += dt;
+  clock.elapsedTime = simTime;
+  if (ctx.trailer && ctx.trailer.setScene) ctx.trailer.setScene(sceneId, localT);
+  stepOneFrame(dt);
+};
+}
 function warm() {
   const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer); let pw; try { const mats = renderer.compile(scene, camera); pw = new Promise(res => { const chk = () => { for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); } if (mats.size) setTimeout(chk, 10); else res(); }; chk(); }); } catch (e) { pw = Promise.resolve(); }   // như compileAsync nhưng bỏ qua vật liệu bị huỷ giữa chừng (three: currentProgram undefined → lỗi isReady) renderer.setRenderTarget(rt);
   // biên dịch với render target hậu kỳ (đúng biến thể shader); tải sẵn texture lên GPU (biển chữ canvas, model): lần đầu vật vào khung hình không phải chờ tải ảnh
@@ -292,12 +309,11 @@ function warm() {
 const perf = ctx.perf = createPerf(ctx); // cắt vật nhỏ ở xa, viền, người/thú ngoài khung hình (perf.js)
 window.__island = ctx; Object.assign(ctx, { sky, post });
 let lastF = 0;
-renderer.setAnimationLoop(now => {
-  if (Q.cap30) { if (now - lastF < 1000 / 30 - 4) return; lastF = now; }   // 30 fps đều (autoq.js, máy yếu): bỏ khung theo thời gian → nhịp 33 ms đều ở màn 60/90/120 Hz
-  const dt0 = stepDt(clock.getDelta()), dt = ctx.hitStop > 0 ? (ctx.hitStop -= dt0, dt0 * 0.1) : dt0; // dừng khung (hit-stop 30–60 ms, juice.js) · dt ổn định (motion.js): làm mượt khi FPS dao động, giới hạn bước
+function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay trailer (__trailerStep) dùng chung
+  const dt = ctx.hitStop > 0 ? (ctx.hitStop -= dt0, dt0 * 0.1) : dt0; // dừng khung (hit-stop 30–60 ms, juice.js) · dt ổn định (motion.js): làm mượt khi FPS dao động, giới hạn bước
   if (ctx.photoMode) { photo.update(dt); post.render(); stats.frame(); return; }   // 📷 chụp ảnh: thế giới đứng yên, chỉ camera tự do
   if (!ctx.freeCam) player.update(dt); // freeCam: camera tự do để gỡ lỗi
-  emotes.update(dt);
+  if (!(ctx.trailer && ctx.trailer.ready)) emotes.update(dt);
   physics.update(dt);
   ctx.collide.update(dt);
   terrain.update(dt, clock.elapsedTime, player.pos);
@@ -351,6 +367,7 @@ renderer.setAnimationLoop(now => {
   brightness.update();
   tutorial.update(dt);
   if (ctx.intro.tick) ctx.intro.tick();   // 🎬 clip mở đầu: camera điện ảnh (sau mọi cập nhật, trước khi vẽ)
+  if (ctx.trailer && ctx.trailer.ready && ctx.trailer._sceneMode) ctx.trailer.tickScene(dt);
   perf.update(dt);
   unfreezeGuard(dt);
   // biên dịch trước mọi shader của thế giới (song song nếu GPU hỗ trợ KHR_parallel_shader_compile) khi trường dựng xong
@@ -366,9 +383,14 @@ renderer.setAnimationLoop(now => {
   else renderer.shadowMap.autoUpdate = true;
   if (!worldMap.open && !loading.veil && !(ctx.veiled && ctx.zoneBusy > 0 && smooth.pending)) post.render(); // màn chuyển đang che khu dựng dở (feel.js): không vẽ, dồn CPU dựng khu // bản đồ / màn che lúc vào game phủ kín → không vẽ 3D (dồn CPU cho nạp nhân vật, dựng thị trấn)
   worldMap.update();
-  quality(dt);
+  if (!(ctx.trailer && ctx.trailer.ready)) quality(dt);
   smooth.update();
   stats.frame();
+}
+renderer.setAnimationLoop(now => {
+  if (manualStep) return;
+  if (Q.cap30) { if (now - lastF < 1000 / 30 - 4) return; lastF = now; }   // 30 fps đều (autoq.js, máy yếu): bỏ khung theo thời gian → nhịp 33 ms đều ở màn 60/90/120 Hz
+  stepOneFrame(stepDt(clock.getDelta()));
 });
 
 // ---------- Lưới an toàn: nhân vật bị khoá (player.frozen) mà không còn bảng nào mở → mở khoá ----------
@@ -378,7 +400,7 @@ let frzT = 0;
 function unfreezeGuard(dt) {
   if (!player.frozen) { frzT = 0; return; }
   if ((frzT += dt) < 1) return; frzT = 0;
-  if (!worldMap.open && !document.body.classList.contains('rs-modal') && !document.querySelector('#dstWish, #dstBreath, #quiz:not([hidden]), #eggBook:not([hidden]), #townInfo:not([hidden]), #accBox:not([hidden]), #schoolMenu:not([hidden])')) player.frozen = false;
+  if (!worldMap.open && !(ctx.trailer && ctx.trailer.ready) && !document.body.classList.contains('rs-modal') && !document.querySelector('#dstWish, #dstBreath, #quiz:not([hidden]), #eggBook:not([hidden]), #townInfo:not([hidden]), #accBox:not([hidden]), #schoolMenu:not([hidden])')) player.frozen = false;
 }
 
 // ---------- Chất lượng tự động: mức (0..3) + độ phân giải động (logic trong autoq.js) ----------

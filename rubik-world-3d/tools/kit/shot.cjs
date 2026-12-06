@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const [,, url, out] = process.argv;
-  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = await chromium.launch({ args: (await import('../lib/launch-args.mjs')).launchArgs() });
   const p = await b.newPage(); p.on('console', m => { if (m.type() === 'error' || m.type()==='warning') console.log(m.text()); });
   await p.goto(url); await p.waitForFunction(() => window.kitDone, null, { timeout: 300000 });
   const data = await p.evaluate(() => document.getElementById('sheet').toDataURL('image/png'));

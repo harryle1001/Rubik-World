@@ -4,16 +4,17 @@
 //   JS/khung TB · p95 · p99 · max · số khung > 50 / > 100 ms · long task (PerformanceObserver) · thời gian phản hồi chạm (bấm nút → khung vẽ kế tiếp).
 // Chỉ tính khung THẤY ĐƯỢC (không bị màn chuyển feel.js / màn tải che); khung bị che ghi riêng (hidden, hidMax).
 // Ca 'spin0' chạy NGAY khi màn che mở (trước mọi ca khác) để đo khựng quay camera lần đầu.
-// GPU giả lập SwiftShader → giảm điểm ảnh (--px) để đo đúng phần JS/CPU; ms chỉ so TRƯỚC/SAU trên cùng máy.
+// Khi chạy SWIFTSHADER=1 (GPU giả lập; mặc định nay là card thật) → giảm điểm ảnh (--px) để đo đúng phần JS/CPU; ms chỉ so TRƯỚC/SAU trên cùng máy.
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
 const URL = arg('url') || 'http://localhost:3000/ocean.html', JSONF = arg('json'), THR = +(arg('throttle') ?? 4), PX = +(arg('px') ?? 0.25);
 const ONLY = arg('only') ? arg('only').split(',') : null, PROF = arg('prof');   // --prof=thư-mục: lưu .cpuprofile + in hàm tốn nhất mỗi ca
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] });
+const browser = await chromium.launch({ args: launchArgs('--js-flags=--expose-gc') });
 const page = await browser.newPage({
   viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',

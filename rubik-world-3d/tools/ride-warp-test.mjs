@@ -1,10 +1,11 @@
 // tools/ride-warp-test.mjs — Bấm 🏫 Đến trường khi đang trên phương tiện (thuyền Học viện, khinh khí cầu, chổi, máy bay):
 // sau 3 s người chơi phải ở cổng trường (xuống xe) hoặc được báo "tới nơi rồi bấm lại" — KHÔNG được bị kéo ra giữa biển.
 import { createRequire } from 'module';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1' });
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));

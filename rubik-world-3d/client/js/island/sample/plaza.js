@@ -192,6 +192,7 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
   pose(0);
   for (const m of [body, stick]) { m.computeBoundingSphere(); m.receiveShadow = true; scene.add(m); }
   body.castShadow = true; stick.castShadow = false; body.name = 'plaza-rubik'; stick.name = 'plaza-rubik-stickers';
+  if (/[?&]trailer/.test(location.search)) body.userData.itemR = stick.userData.itemR = 10;   // chỉ khi quay trailer: tượng Rubik không bị perf cắt ẩn ở xa; game thường giữ như cũ
   // LUÔN XOAY NGẪU NHIÊN (chủ dự án 05/12): mỗi lượt 1 trong 9 lớp (3 trục × 3 lớp, gồm lớp giữa), chiều ngẫu nhiên, ¼ vòng
   // trong 1 s, nghỉ 1/φ² ≈ 0,38 s → chu kỳ 1 + 1/φ² ≈ 1,38 s (chỉ tính khi tượng đang được vẽ; lâu không vẽ thì vào lượt mới, không đuổi bù)
   const T_TURN = 1, T_CYC = 1 + 1 / PHI ** 2;

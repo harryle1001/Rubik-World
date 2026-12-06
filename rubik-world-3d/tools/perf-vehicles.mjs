@@ -3,9 +3,10 @@
 // Kịch bản (lái tự động bằng phím/joystick ảo): cất cánh · bay thấp qua thị trấn · bay cao · xe đạp qua thị trấn · thuyền ra biển ·
 // khinh khí cầu · lặn. Mỗi kịch bản in: draw call, tam giác (trung bình), JS ms/khung (trung bình · p95 · max), render ms/khung,
 // số khung giật (JS + render > 50 ms) và nguyên nhân (phần update chiếm nhiều nhất, shader mới biên dịch, geometry/texture mới tạo).
-// GPU giả lập (SwiftShader) → render ms phản ánh CPU giả lập GPU, không phải máy thật; JS ms và số shader/geometry là số đáng tin.
+// Khi chạy SWIFTSHADER=1 (GPU giả lập bằng CPU; mặc định nay là card thật) → render ms phản ánh CPU giả lập GPU, không phải máy thật; JS ms và số shader/geometry là số đáng tin.
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
@@ -13,7 +14,7 @@ const URL = arg('url') || 'http://localhost:3000/ocean.html', OUT = arg('out'), 
 const ONLY = arg('only') ? arg('only').split(',') : null;
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
+const browser = await chromium.launch({ args: launchArgs('--enable-precise-memory-info') });
 async function openPage() {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,

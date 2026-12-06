@@ -3,10 +3,11 @@
 // Chạy: node server/index.js &  rồi  node tools/train-mp-test.mjs [--out=docs/shots/train-v2]
 import { createRequire } from 'module';
 import { open } from './train-test.mjs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const OUT = (process.argv.find(a => a.startsWith('--out=')) || '--out=docs/shots/train-v2').slice(6);
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const [A, B] = await Promise.all([open(browser, false), open(browser, true)]);
 await Promise.all([A, B].map(p => p.waitForFunction(() => __island.net.connected, null, { timeout: 60000 })));
 for (const p of [A, B]) { await p.evaluate(() => __island.train.ride.board()); await p.waitForTimeout(1500); }

@@ -3,6 +3,7 @@
 // Camera ghi đè ngay trước mỗi lần vẽ (không phụ thuộc player/camera follow); in draw call / tam giác mỗi ảnh.
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const [, , OUT, VIEWS] = process.argv, MOBILE = process.argv.includes('--mobile');
@@ -10,7 +11,7 @@ const arg = k => { const a = process.argv.find(a => a.startsWith('--' + k + '=')
 const HOUR = +(arg('hour') || 10), views = JSON.parse(fs.readFileSync(VIEWS, 'utf8')).filter(v => !arg('only') || arg('only').split(',').includes(v.name));
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' } : { viewport: { width: 1280, height: 720 } });
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));

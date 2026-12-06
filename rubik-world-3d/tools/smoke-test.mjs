@@ -3,6 +3,7 @@
 // Kiểm tra: tải game (đảo 3D là game duy nhất, mở ở "/"), đóng bảng tài khoản 3D nếu có, đi bộ 5 giây, không lỗi console, nhân vật có di chuyển,
 // màn hình không đơn sắc (lấy mẫu pixel), in draw call / tam giác / thời gian JS mỗi khung (từng module).
 import { createRequire } from 'module';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
@@ -11,7 +12,7 @@ const URL = arg('url') || 'http://localhost:3000/';
 const SHOT = arg('shot');
 const WALK = +(arg('walk') || 5);
 const fails = [], errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 720 } });
 page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
