@@ -11,6 +11,8 @@ import { S, BY_ID, pieceGeo, loadAll, mergeLot, edgeDir, MAX_PIECES } from './vi
 import { TEMPLATES } from './village-data.js';
 import { createBuilder } from './village-build.js';
 import { freeTex, freeAll } from '../free.js';
+import { applyBaked } from '../baked.js';
+import { buildDetail as buildVillageDetail } from '../detail/acad-village.js';
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -106,9 +108,11 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
     b.box(px0, px1, V.y - 0.3, V.y + 0.06, pz0, pz0 + 4.2, path);                               // đường làng dọc mặt tiền các lô
     b.box(bx - 0.12, bx + 0.12, V.y, V.y + 2.1, bz - 0.12, bz + 0.12, '#6e4a30'); b.box(bx - 1.1, bx + 1.1, V.y + 1.2, V.y + 2.3, bz - 0.08, bz + 0.08, '#a8744a');   // bảng tin
     const m = new THREE.Mesh(b.build(), matV()); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'village-ground'; g.add(m);
+    applyBaked('academy-village', m);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTex('🧙 Làng Phù Thuỷ Nhỏ', 'Xây nhà bằng phép thuật · 📮 thăm nhà bạn'), depthWrite: false })); sp.scale.set(8.1, 2, 1); sp.position.set(bx, V.y + 4.4, bz); g.add(sp);
     lots.forEach(L => { refreshSign(L); L.dirty = true; });
     ctx.colliders.push(built.col = { x: bx, z: bz, r: 0.4 });
+    buildVillageDetail(ctx, g);
     if (!ready) loadAll().then(list => { list.forEach((G, k) => { if (G) geos[Object.keys(BY_ID)[k]] = G; }); ready = true; lots.forEach(L => L.dirty = true); });
     fillOthers();
   }

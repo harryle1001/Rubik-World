@@ -8,6 +8,7 @@ import { Batch, GLOW_MATS } from '../decor.js';
 import { toon, gradientMap } from '../style.js';
 import { PAL } from './palette.js';
 import { archMat, addWashLight } from '../arch-tex.js';
+import { applyBaked } from '../baked.js';
 
 const softOutline = new THREE.MeshBasicMaterial({ color: '#4a3548', side: THREE.BackSide });
 softOutline.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.022;'); };
@@ -207,7 +208,9 @@ function archGate({ ctx, scene, meshes, gx, gz, Y, rubikCube }) {
   const det = Dt.mesh(mat, false); det.name = 'gate-detail';
   const gm = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); GLOW_MATS.push(gm);
   const glow = L.mesh(gm, false); glow.name = 'gate-glow'; glow.receiveShadow = false;
-  for (const m of [body, det, glow]) { scene.add(m); meshes.push(m); }
+  const root = new THREE.Group(); root.name = 'gate-root'; scene.add(root);
+  for (const m of [body, det, glow]) { root.add(m); meshes.push(m); }
+  applyBaked('gate', root);
 
   // ---- VA CHẠM: chỉ trụ (lối giữa mở hoàn toàn) + bậc thềm bước lên được ----
   const wb = (lx0, lx1, lz0, lz1, top) => { const p = [[lx0, lz0], [lx1, lz1]].map(([x, z]) => _w.set(x, 0, z).applyMatrix4(M).clone()); ctx.boxes.push({ x0: Math.min(p[0].x, p[1].x), x1: Math.max(p[0].x, p[1].x), z0: Math.min(p[0].z, p[1].z), z1: Math.max(p[0].z, p[1].z), top }); };

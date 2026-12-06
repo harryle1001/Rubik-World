@@ -11,6 +11,9 @@ import { scatterModel } from '../models.js';
 import { CFG } from '../config.js';
 import { fbm } from '../terrain.js';
 import { PEAK, SNOW_Y, TERRACE, ISLETS, REEF_Y, FUT_Y, FUT_RW } from './plan.js';
+import { buildDetail as detailSnow } from '../detail/reg_snow.js';   // lớp chi tiết đợt 2 (detail-layer.js)
+import { buildDetail as detailVillage } from '../detail/reg_village.js';
+import { buildDetail as detailFuture } from '../detail/reg_future.js';
 import { vnRoof, vnColumn, brickYard, lantern, VN } from '../rooms/vn.js';   // arch-coast: mái ngói cong, cột lim, sân gạch
 
 const C = new THREE.Color(), C2 = new THREE.Color();
@@ -38,7 +41,7 @@ export function sign(text, w = 8.1) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false })); sp.scale.set(w, w * 0.185, 1); return sp;
 }
-const meshes = (g, b, glow) => { const m = new THREE.Mesh(b.build(), archMat({ ground: -99, stone: false })); m.castShadow = m.receiveShadow = true; g.add(m); if (glow && glow.list.length) g.add(new THREE.Mesh(glow.build(), glowM())); return m; };
+const meshes = (g, b, glow) => { const m = new THREE.Mesh(b.build(), archMat({ ground: -99, stone: false })); g.userData.bakeRoot = m; m.castShadow = m.receiveShadow = true; g.add(m); if (glow && glow.list.length) g.add(new THREE.Mesh(glow.build(), glowM())); return m; };
 // hộp va chạm (toạ độ thế giới) cho người đi bộ + máy bay leo qua (aircraft.js roofAt)
 const boxW = (R, u0, u1, v0, v1, top) => ({ x0: R.c[0] + u0, x1: R.c[0] + u1, z0: R.c[1] + v0, z1: R.c[1] + v1, top });
 // rải model kit trên mặt đất vùng: n điểm thoả ok(u, v, h)
@@ -87,6 +90,7 @@ function snow(R) {
     const cabin = new THREE.Mesh(new Batch().box(-0.9, 0.9, -1.6, 0, -0.7, 0.7, '#c45a3a').box(-0.92, 0.92, -1.2, -0.5, -0.72, 0.72, '#8fb9cc').cyl(0, 0, 0, 0.05, 0.9, '#3a3344', 4).build(), matV()); g.add(cabin);
     const sp = sign('🏔️ Núi Tuyết · Đài khí tượng'); sp.position.set(0, 7, R.R - 6); g.add(sp);
     const sp2 = sign('🚡 Cáp treo lên đỉnh', 5.3); sp2.position.set(A[0], A[1] + 7.4, A[2]); g.add(sp2);
+    detailSnow(null, g);   // lớp chi tiết đợt 2
     let ct = 0;
     return { group: g, boxes, cable: { A: [A[0], A[2]], top: [Bt[0] - 3, Bt[2] + 1] }, update(dt, t, wind) {
       cups.rotation.y += dt * (2 + wind * 13);
@@ -157,6 +161,7 @@ function village(R) {
     const sp = sign('🏮 Làng Cổ Việt Nam'); sp.position.set(G[0], Y + 8, G[1]); g.add(sp);
     const sp2 = sign('⛩️ Đình làng', 4.2); sp2.position.set(D[0], Y + 11.5, D[1]); g.add(sp2);
     placeKit(g, 'tree_fat', [[13, Y, -21, 3.4, 0.6]]);   // cây đa đầu làng
+    detailVillage(null, g);   // lớp chi tiết đợt 2
     return { group: g, boxes, update() {} };
   };
   const t2 = g => [
@@ -268,6 +273,7 @@ function future(R) {
     meshes(g, b, glow);
     const sp = sign('🌆 Thành phố Tương lai'); sp.position.set(-R.R + 13, 8, 0); g.add(sp);
     const sp2 = sign('⚡ Năng lượng sạch', 5.3); sp2.position.set(0, Y + 6, 34); g.add(sp2);
+    detailFuture(null, g);   // lớp chi tiết đợt 2
     const o = new THREE.Object3D(); let spin = 0, pa = 0;
     return { group: g, boxes, update(dt, t, wind) {
       spin += dt * (0.4 + wind * 1.6);

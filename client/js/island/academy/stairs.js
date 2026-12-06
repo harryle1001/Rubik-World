@@ -8,6 +8,7 @@ import { mat } from '../sample/palette.js';
 import { stoneMaterial, lookChoice } from './castle.js';
 import { COL } from './kit.js';
 import { freeAll } from '../free.js';
+import { applyBaked } from '../baked.js';
 
 export const STAIR_TOWER = { u: -146, v: -58, R: 13, r0: 9.4, r1: 12.4, FH: 8.4, n: 4, L: 13, rp: 10.9, door: 0.16 };
 const PI = Math.PI, REST = 8, SWING = 5;
@@ -52,7 +53,7 @@ export function createStairs(ctx, { Y, toWorld, toLocal }) {
     for (let i = 0; i < 48; i++) { const a = (i + 0.5) / 48 * 2 * PI - PI, wrapped = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(wrapped) < T.door + 0.05) continue;
       const u = T.u + Math.cos(a) * (T.R + 0.5), v = T.v + Math.sin(a) * (T.R + 0.5), [x, z] = toWorld(u, v); boxes.push({ x0: x - 0.6, x1: x + 0.6, z0: z - 0.6, z1: z + 0.6, top: Y + H }); }
     const stone = stoneMaterial(lookChoice());
-    const m = new THREE.Mesh(b.build(), stone); m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; G.add(m);
+    const m = new THREE.Mesh(b.build(), stone); m.name = 'academy-stair-tower-static'; m.matrixAutoUpdate = false; m.castShadow = m.receiveShadow = true; G.add(m);
     G.add(new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })));
     // 4 nhịp thang: 13 bậc + 2 lan can, gốc = chân thang, dọc +z cục bộ
     const fb = new Batch();
@@ -62,6 +63,7 @@ export function createStairs(ctx, { Y, toWorld, toLocal }) {
     const fg = fb.build();
     for (const f of F) { const g = new THREE.Mesh(fg, stone); g.position.set(T.v + f.p[1], Y + f.k * T.FH, T.u + f.p[0]); g.castShadow = true; G.add(g); f.g = g; }
     ctx.scene.add(G); (ctx.boxes = ctx.boxes || []).push(...boxes);
+    applyBaked('academy-stair-tower', m);
   }
   function unbuild() { if (!G) return; ctx.scene.remove(G); freeAll(G); for (const x of boxes) { const i = ctx.boxes.indexOf(x); if (i >= 0) ctx.boxes.splice(i, 1); } boxes = []; G = null; }
   function update(dt, t) {

@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 import { toon } from './style.js';
 import { archMat } from './arch-tex.js';
+import { applyBaked } from './baked.js';
 import { buildSchoolFront, inFront } from './school-front.js';
 import { BLOCKS, PHI } from './layout.js';
 import { Batch, shadowCells } from './decor.js';
@@ -369,7 +370,9 @@ export function buildSchoolZone(a) {
   // ================= XUẤT RA SCENE =================
   const mat = toon(C.W, { vertexColors: true });
   fakeAO(SB, Y); fakeAO(GB, Y);
-  for (const [bt, shadow, ol] of [[SB, true, true], [GB, true, true], [GR, false, false]]) { const m = bt.mesh(archMat({ ground: Y }), shadow); if (!m) continue; if (ol) outline(m); shadowCells(m); scene.add(m); meshes.push(m); }
+  const sg = new THREE.Group(); sg.name = 'zone-school'; scene.add(sg);
+  for (const [bt, shadow, ol] of [[SB, true, true], [GB, true, true], [GR, false, false]]) { const m = bt.mesh(archMat({ ground: Y }), shadow); if (!m) continue; if (ol) outline(m); shadowCells(m); sg.add(m); meshes.push(m); }
+  applyBaked('zone-school', sg);
   for (const r of roofs) {
     fakeAO(r.b, Y + H - 2);
     r.mat = archMat({ ground: Y, transparent: true, side: THREE.DoubleSide, unique: true });
