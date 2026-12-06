@@ -101,9 +101,9 @@ function roundForestGeo(c1, c2) {
 
 function rockMossGeo() {
   const list = [];
-  addPart(list, G.dod, 'rock', 0, 0.38, 0, 0.96, 0.68, 0.85, 0.4, 0.12, 0);
-  addPart(list, G.dod, 'stoneWarmD', 0.62, 0.24, 0.28, 0.56, 0.42, 0.5, 1.5, 0.1, 0.2);
-  addPart(list, G.dod, 'grass', -0.1, 0.72, 0.04, 0.58, 0.18, 0.48, 0.7);
+  addPart(list, G.dod, 'rock', 0, 0.38, 0, 0.88, 0.66, 0.82, 0.4, 0.12, 0);
+  addPart(list, G.dod, 'stoneWarmD', 0.42, 0.24, 0.2, 0.48, 0.4, 0.44, 1.5, 0.1, 0.2);
+  addPart(list, G.dod, 'grass', -0.08, 0.72, 0.04, 0.54, 0.18, 0.46, 0.7);
   return mergeList(list);
 }
 
@@ -187,7 +187,7 @@ export function addDestinyPlus(ctx, d, { P, segD, trailD }) {
     group.add(pm);
   }
 
-  const addCol = (x, z, r) => ctx.colliders && ctx.colliders.push({ x, z, r });
+  const addCol = (x, z, r) => ctx.colliders && ctx.colliders.push({ x, z, r, dst: 1 });
 
   // 2) Cầu treo dây gỗ bắc qua phía bắc hồ gương (cao y ≈ 9,8–10,6 m — trên đầu người chơi ≥ 4 m, thấy rõ từ ground & top)
   {
@@ -277,7 +277,7 @@ export function addDestinyPlus(ctx, d, { P, segD, trailD }) {
       glow.box(0.18 * sc, 0.44 * sc, 0.08 * sc, x + Math.sin(ry) * 0.23 * sc, y + 0.58 * sc, z + Math.cos(ry) * 0.23 * sc, col, ry);
       glow.push(new THREE.ConeGeometry(0.12 * sc, 0.52 * sc, 5), col, x - 0.2 * sc, y + 0.3 * sc, z + 0.14 * sc, 0.2, 0, 0.25);
       glow.push(new THREE.ConeGeometry(0.09 * sc, 0.38 * sc, 5), runeCols[(n + 1) % 4], x + 0.22 * sc, y + 0.22 * sc, z + 0.18 * sc, -0.18, 0, -0.2);
-      addCol(x, z, 0.55 * sc);
+      addCol(x, z, 0.75 * sc);
       n++;
     }
   }
@@ -286,11 +286,11 @@ export function addDestinyPlus(ctx, d, { P, segD, trailD }) {
   const rockItems = [];
   for (let i = 0; i < 400 && rockItems.length < 18; i++) {
     const a = rnd() * 6.283, r = d.r2(8, 30), x = OX + Math.cos(a) * r, z = OZ + Math.sin(a) * r;
-    if (!safe(x, z, 1.0)) continue;
-    d.claim(x, z, 1.0);
-    const sc = d.r2(0.9, 1.5);
+    if (!safe(x, z, 1.1)) continue;
+    d.claim(x, z, 1.1);
+    const sc = d.r2(0.9, 1.45);
     rockItems.push([x, H(x, z) - 0.05, z, sc, rnd() * 6.28, '#ffffff']);
-    addCol(x, z, 0.95 * sc);
+    addCol(x, z, 1.15 * sc);
   }
   const rockIM = makeInst(rockMossGeo(), rockItems, 'destiny-plus-rocks', 1.3, matV(), false);
   if (rockIM) group.add(rockIM);
@@ -300,7 +300,7 @@ export function addDestinyPlus(ctx, d, { P, segD, trailD }) {
     const potCols = [PAL.flowerRed.hex, PAL.flowerPink.hex, PAL.flowerYellow.hex, PAL.rubikB.hex];
     for (const [x, z] of [[-199.5, -276.5], [-199.5, -285.5], [-200.5, -279], [-200.5, -283], [-170.5, -289], [-174.5, -293], [-156, -271], [-149, -294]]) {
       if (n >= 8) break;
-      if (safe(x, z, 0.45)) { d.claim(x, z, 0.45); pot(b, x, H(x, z) - 0.02, z, potCols[n++ % 4]); }
+      if (safe(x, z, 0.45)) { d.claim(x, z, 0.45); pot(b, x, H(x, z) - 0.02, z, potCols[n++ % 4]); addCol(x, z, 0.45); }
     }
   }
 
