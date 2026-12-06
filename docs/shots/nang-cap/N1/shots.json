@@ -1,0 +1,60 @@
+{
+ "res": [
+  {
+   "id": "B",
+   "n": "Đồi thông & Phố Đà Lạt",
+   "ground": {
+    "calls": 215,
+    "tris": 674516
+   },
+   "top": {
+    "calls": 203,
+    "tris": 549180
+   }
+  },
+  {
+   "id": "C",
+   "n": "Thư viện & Phố mua sắm",
+   "ground": {
+    "calls": 152,
+    "tris": 422591
+   },
+   "top": {
+    "calls": 148,
+    "tris": 363552
+   }
+  },
+  {
+   "id": "D",
+   "n": "Thể thao & Rubik Kart",
+   "ground": {
+    "calls": 191,
+    "tris": 435355
+   },
+   "top": {
+    "calls": 177,
+    "tris": 476729
+   }
+  },
+  {
+   "id": "K",
+   "n": "Sân bay Cánh Diều",
+   "ground": {
+    "calls": 240,
+    "tris": 442282
+   },
+   "top": {
+    "calls": 193,
+    "tris": 427919
+   }
+  }
+ ],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}
