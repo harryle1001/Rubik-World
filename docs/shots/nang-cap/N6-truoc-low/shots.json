@@ -1,0 +1,73 @@
+{
+ "res": [
+  {
+   "id": "spawn-ground",
+   "calls": 293,
+   "tris": 912475,
+   "ql": 2
+  },
+  {
+   "id": "spawn-top",
+   "calls": 201,
+   "tris": 733236,
+   "ql": 2
+  },
+  {
+   "id": "plaza-ground",
+   "calls": 272,
+   "tris": 871345,
+   "ql": 2
+  },
+  {
+   "id": "plaza-top",
+   "calls": 195,
+   "tris": 737205,
+   "ql": 2
+  },
+  {
+   "id": "plaza-ground2",
+   "calls": 263,
+   "tris": 632472,
+   "ql": 2
+  },
+  {
+   "id": "plaza-ground3",
+   "calls": 297,
+   "tris": 891479,
+   "ql": 2
+  },
+  {
+   "id": "plaza-stalls",
+   "calls": 211,
+   "tris": 561276,
+   "ql": 2
+  },
+  {
+   "id": "spawn-ground2",
+   "calls": 279,
+   "tris": 931157,
+   "ql": 2
+  },
+  {
+   "id": "spawn-ground3",
+   "calls": 300,
+   "tris": 849022,
+   "ql": 2
+  },
+  {
+   "id": "spawn-ground4",
+   "calls": 320,
+   "tris": 931508,
+   "ql": 2
+  }
+ ],
+ "det": [],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

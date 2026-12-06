@@ -1,0 +1,110 @@
+{
+ "res": [
+  {
+   "id": "spawn-ground",
+   "calls": 448,
+   "tris": 1342894,
+   "ql": 0
+  },
+  {
+   "id": "spawn-top",
+   "calls": 251,
+   "tris": 891501,
+   "ql": 0
+  },
+  {
+   "id": "plaza-ground",
+   "calls": 456,
+   "tris": 1362933,
+   "ql": 0
+  },
+  {
+   "id": "plaza-top",
+   "calls": 229,
+   "tris": 889397,
+   "ql": 0
+  },
+  {
+   "id": "plaza-ground2",
+   "calls": 462,
+   "tris": 1119261,
+   "ql": 0
+  },
+  {
+   "id": "plaza-ground3",
+   "calls": 539,
+   "tris": 1434169,
+   "ql": 0
+  },
+  {
+   "id": "plaza-stalls",
+   "calls": 451,
+   "tris": 1080418,
+   "ql": 0
+  },
+  {
+   "id": "spawn-ground2",
+   "calls": 390,
+   "tris": 1298337,
+   "ql": 0
+  },
+  {
+   "id": "spawn-ground3",
+   "calls": 382,
+   "tris": 1205762,
+   "ql": 0
+  },
+  {
+   "id": "spawn-ground4",
+   "calls": 408,
+   "tris": 1292537,
+   "ql": 0
+  }
+ ],
+ "det": [
+  {
+   "n": "spawn-detail",
+   "vis": true,
+   "tris": 37100,
+   "counts": {
+    "lamp": 10,
+    "banner": 8,
+    "bunting": 16,
+    "bikeRack": 2,
+    "bike": 6,
+    "bench": 8,
+    "bed": 9,
+    "hedge": 14,
+    "patch": 4,
+    "tree": 10,
+    "kid": 12,
+    "pot": 8
+   }
+  },
+  {
+   "n": "plaza-detail",
+   "vis": true,
+   "tris": 28142,
+   "counts": {
+    "fountain": 4,
+    "stall": 8,
+    "kiosk": 2,
+    "planter": 10,
+    "bench": 8,
+    "lamp": 8,
+    "tree": 8,
+    "patch": 8,
+    "bunting": 8,
+    "kid": 16
+   }
+  }
+ ],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}
