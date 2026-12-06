@@ -124,7 +124,7 @@ export function buildDetail(ctx, root) {
     for (let j = 0; j < 4; j++) {
       const ang = j / 4 * TAU + idx, d = r * (0.28 + rnd() * 0.25), px = ix + Math.cos(ang) * d, pz = iz + Math.sin(ang) * d;
       k.palmInst(px, 0.72, pz, 0.95 + rnd() * 0.35, rnd() * TAU, j % 2 ? COL.leaf : COL.grass);
-      if (ctx && ctx.colliders) ctx.colliders.push({ x: px, z: pz, r: 0.45 });
+      if (ctx && ctx.colliders) ctx.colliders.push({ x: px, z: pz, r: 0.65 });
     }
     for (let j = 0; j < 7; j++) {
       const ang = rnd() * TAU, d = r * (0.2 + rnd() * 0.55);
