@@ -13,11 +13,12 @@ export function buildDetail(ctx, root, V) {
   const taken = [];                                                        // [u, v, r]: vật đã đặt (tránh chồng)
   const free = (u, v, r) => taken.every(t => Math.hypot(t[0] - u, t[1] - v) > t[2] + r) && !(u > -34 && u < -16.5 && v > -27.5 && v < -4.5) && !(v > -19 && v < -13 && u > -9);
   const take = (u, v, r) => taken.push([u, v, r]);
+  const addCol = (u, v, r) => { if (ctx && ctx.colliders) { const [wx, wz] = toW(u, v); ctx.colliders.push({ x: wx, z: wz, r }); } };
 
   // 1 · quầy hàng mái bạt màu (6): dọc triền cỏ sát mép cát, mặt quầy quay ra vịnh
   const stalls = [[-58, -5.5, 0], [-44.5, -3.6, 1], [-33, -3.4, 2], [-21.6, -4.6, 3], [5.6, -4.6, 1], [17.6, -4.8, 2]], AW = [[COL.red, COL.white], [COL.yellow, COL.white], [COL.blue, COL.white], [COL.orange, COL.white]];
   stalls.forEach(([v, du, ci]) => {
-    const u = su(v) + du, y = gy(u, v) - 0.04, [c1, c2] = AW[ci]; take(u, v, 2.0);
+    const u = su(v) + du, y = gy(u, v) - 0.04, [c1, c2] = AW[ci]; take(u, v, 2.0); addCol(u, v, 1.05);
     at(u, v, y, 0, () => {
       for (const sx of [-1, 1]) { k.cyl(sx * 1.1, 0, -0.8, 0.05, 2.2, COL.woodD, 5); k.cyl(sx * 1.1, 0, 0.8, 0.05, 1.8, COL.woodD, 5); }
       k.box(0, 0.55, 0.62, 2.1, 0.07, 0.62, COL.wood); k.box(0, 0.27, 0.62, 2.0, 0.54, 0.56, COL.woodL); k.box(0, 0.62, 0.62, 2.1, 0.02, 0.62, COL.woodD);
@@ -85,11 +86,11 @@ export function buildDetail(ctx, root, V) {
 
   // 11 · cây tán tầng + dừa ven đồi (24) trên triền cỏ sau làng chài: thân solid, tán trong canopy
   { let n = 0, g = 0; while (n < 16 && g++ < 600) { const v = -72 + rnd() * 104, u = su(v) - 16 - rnd() * 34, y = gy(u, v); if (y < 3 || !free(u, v, 3.2) || (u > -38 && u < -16 && v > -31 && v < -1)) continue; take(u, v, 3.2);
-      const s = 0.85 + rnd() * 0.5, [x, z] = P(u, v); k.count('cay');
+      const s = 0.85 + rnd() * 0.5, [x, z] = P(u, v); k.count('cay'); addCol(u, v, 0.45 * s);
       k.cyl(x, y - 0.1, z, 0.34 * s, 3.2 * s, COL.wood, 6, 0.22 * s);
       k.in('canopy', () => { for (const [dy, r, c] of [[2.4, 1.9, COL.leafD], [3.5, 1.55, COL.leaf], [4.5, 1.1, COL.grass]]) k.ico(x + (rnd() - 0.5) * 0.3, y + dy * s, z + (rnd() - 0.5) * 0.3, r * s, c, 1, 0.82, 1, rnd() * 3); }); n++; } }
   { let n = 0, g = 0; while (n < 8 && g++ < 400) { const v = -68 + rnd() * 96, u = su(v) - 10 - rnd() * 26, y = gy(u, v); if (y < 2.2 || !free(u, v, 3.0) || (u > -38 && u < -14 && v > -31 && v < -1)) continue; take(u, v, 2.8);
-      const [x, z] = P(u, v); k.palm(x, y - 0.1, z, 4.2 + rnd() * 1.4, 0.22 + rnd() * 0.14, rnd() * TAU, COL.leaf, COL.leafD); n++; } }
+      const [x, z] = P(u, v); addCol(u, v, 0.42); k.palm(x, y - 0.1, z, 4.2 + rnd() * 1.4, 0.22 + rnd() * 0.14, rnd() * TAU, COL.leaf, COL.leafD); n++; } }
 
   // mảng mặt đất màu (cỏ tươi, lối cát chợ) + 72 bụi cây InstancedMesh lấp triền đồi + 44 cỏ hoa dại
   const hf = (x, z) => gy(z, -x);
