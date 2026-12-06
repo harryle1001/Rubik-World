@@ -37,11 +37,13 @@ const _q = new THREE.Quaternion(), _qa = new THREE.Quaternion(), X = new THREE.V
  * look: { base:'victoria'|'vivi'|'shino'|'hair-m'|'fumiriya', hair, eye, skin(0..2), glasses, hat, house, role, outfit, wand }
  * opt: { set:'full'|'mobile', height }
  */
+const _yield = () => new Promise(r => requestAnimationFrame(r));
 export async function loadVrmHero(look = {}, opt = {}) {
   const base = BASES[look.base] ? look.base : 'victoria', set = opt.set || 'mobile';
   const t0 = performance.now();
   const { vrm, tris: bodyTris, prims } = await loadVrm(base, set);
-  if (look.hairStyle && look.hairStyle !== base && HAIRS[look.hairStyle]) await setHairStyle(vrm, look.hairStyle, set).catch(e => console.warn('Tóc', e));   // ghép kiểu tóc từ mẫu khác (vrm-hair.js)
+  await _yield();
+  if (look.hairStyle && look.hairStyle !== base && HAIRS[look.hairStyle]) { await setHairStyle(vrm, look.hairStyle, set).catch(e => console.warn('Tóc', e)); await _yield(); }   // ghép kiểu tóc từ mẫu khác (vrm-hair.js)
   const model = new THREE.Group(); model.name = 'vrm-' + base; model.add(vrm.scene);
   const out = outfitFor(look), neck = hasPart(vrm, 'neck');
   if ((neck && !out.scarf) || (BASES[base].gender === 'f' && look.tie !== true)) out.tie = false;   // nữ: giữ nơ/cà vạt in sẵn của đồng phục VRoid   // có nơ cổ gốc VRoid (sắc nét) → giữ nơ, đổi màu theo nhà thay cho cà vạt
@@ -51,12 +53,14 @@ export async function loadVrmHero(look = {}, opt = {}) {
     const hy = vrm.humanoid.getRawBoneNode('hips').getWorldPosition(new THREE.Vector3()).y; cutBelow(vrm, 'tops', hy + 0.05); out.closed = true;
   }
   const fit = dressVrm(vrm, model, out);
+  await _yield();
   if (out.scarf) hideParts(vrm, ['neck']);
   if (out.aodai) hideParts(vrm, ['bottoms', 'neck']);   // quần/váy gốc → quần ống rộng; nơ cổ gốc → cổ đứng áo dài
   // cỡ: chiều cao tự nhiên của mẫu (đỉnh tóc) → height mong muốn
   const nat = Math.max(fit.headTop, 1.2), height = opt.height || nat; model.userData.k = height / nat;
   vrm.scene.scale.setScalar(1); model.scale.setScalar(1);
   const { clips, statics } = await vrmClips(vrm, base + set);
+  await _yield();
   for (const [b, q] of statics) b.quaternion.copy(q);
   // ngón tay khép nhẹ (KayKit không có xương ngón): gập quanh trục trước–sau theo hệ thế giới, VRM 0.x đảo dấu z → tay cầm đũa tự nhiên
   { const vf = vrm.meta.metaVersion === '0' ? -1 : 1, Zq = new THREE.Vector3(0, 0, 1), Xq = new THREE.Vector3(1, 0, 0);

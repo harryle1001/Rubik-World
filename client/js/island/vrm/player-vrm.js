@@ -17,7 +17,8 @@ export function createPlayerVrm(ctx) {
         if (!chibi && P.hero && !P.hero.isVrm) chibi = P.hero;
         if (look.mode === 'chibi' || st.weak) { if (cur && chibi) { P.setHero(chibi); cur.dispose(); cur = null; st.active = false; } continue; }
         const t0 = performance.now();
-        const h = await loadVrmHero({ ...look, house: houseOf(ctx, look), wand: false }, { set: CFG.isMobile ? 'mobile' : 'full', height: look.base === 'hair-m' ? 1.66 : 1.58 }).catch(e => { console.warn('VRM người chơi', e); return null; });
+        const run = () => loadVrmHero({ ...look, house: houseOf(ctx, look), wand: false }, { set: CFG.isMobile ? 'mobile' : 'full', height: look.base === 'hair-m' ? 1.66 : 1.58 });
+        const h = await (ctx.heavy ? ctx.heavy(run) : run()).catch(e => { console.warn('VRM người chơi', e); return null; });
         if (!h) continue;
         st.loadMs = Math.round(performance.now() - t0);
         h.model.traverse(o => { if (o.isMesh && o.castShadow) o.receiveShadow = true; });

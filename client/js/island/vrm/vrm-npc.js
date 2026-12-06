@@ -12,12 +12,12 @@ import { loadVrmHero, HAIR, EYES } from './vrm-hero.js';
 import { prefetch } from './vrm-core.js';
 import { weakDevice } from './avatar.js';
 import { ACADEMY } from '../layout.js';
+import { enqueueHeavy } from '../smooth.js';
 
 const HOUSE_IDS = ['long', 'phung', 'lan', 'quy'];
 export function createVrmNpc(ctx) {
-  // điện thoại: mỗi VRM ≈ 12–16 lưới có xương (≈ 16 draw call + pass bóng) → 5 bạn VRM ≈ 80 call, đẩy quảng trường/bay chổi lên 236–266 call
-  // → tối đa 2 bạn trong 13 m (Fibonacci); kho VRM giữ 2×MAX bản đã parse (đi qua lại không parse lại → không khựng); nạp thưa ≥ 3 s/lần
-  const M = CFG.isMobile, MAX = +(new URLSearchParams(location.search).get('vrmMax') || (M ? 2 : 8)), NEAR = 5, FAR = M ? 13 : 21, HY = 2, POOL = M ? MAX * 2 + 1 : MAX, GAP = M ? 3 : 0;
+  // mỗi VRM ≈ 10–14 lưới có xương → khống chế MAX + co theo draw call thật (≤ 138) + giãn nạp ≥ 1,618 s/lần (điện thoại ≥ 3 s) qua enqueueHeavy
+  const M = CFG.isMobile, MAX = +(new URLSearchParams(location.search).get('vrmMax') || (M ? 2 : 5)), NEAR = 5, FAR = M ? 13 : 16, HY = 2, POOL = M ? MAX * 2 + 1 : MAX * 2, GAP = M ? 3 : 1.618;
   let lastLoad = -1e9;
   const st = { on: !weakDevice(), attached: 0, loads: 0, loadMs: 0, n: 0 };
   const reg = []; let seq = 0, loading = false, t = 0;
@@ -68,7 +68,7 @@ export function createVrmNpc(ctx) {
     loading = true; lastLoad = performance.now(); const L = lookOf(e), k = keyOf(L), t0 = performance.now();
     try {
       let v = (pool.get(k) || []).pop();
-      if (!v) { v = await loadVrmHero(L, { set: 'mobile', height: Math.max(1.42, Math.min(1.8, e.height * (e.role === 'teacher' ? 1.05 : 1.16) * (L.hScale || 1))) }); st.loads++; st.loadMs = Math.round(performance.now() - t0); if (ctx.prewarm) await ctx.prewarm(v.model); }   // shader + texture lên GPU trước khi gắn (smooth.js) → không khựng khung đầu
+      if (!v) { v = await enqueueHeavy(() => loadVrmHero(L, { set: 'mobile', height: Math.max(1.42, Math.min(1.8, e.height * (e.role === 'teacher' ? 1.05 : 1.16) * (L.hScale || 1))) })); st.loads++; st.loadMs = Math.round(performance.now() - t0); if (ctx.prewarm) await ctx.prewarm(v.model); }   // shader + texture lên GPU trước khi gắn (compileAsync) → không khựng khung đầu
       v.npc = true; v.setWand(!!L.wand);
       const ok = st.on && inScene(e.hero.model) && e.d < FAR + HY && st.attached < cap;
       if (ok) { e.key = k; attach(e, v); } else { const l = pool.get(k) || []; l.push(v); pool.set(k, l); }
@@ -76,12 +76,12 @@ export function createVrmNpc(ctx) {
     loading = false;
   }
   const P = new THREE.Vector3(), Q = new THREE.Vector3(), E = new THREE.Vector3();
-  // Điện thoại: số NPC anime tự co theo draw call thật của khung (≤ 233): đo 1 khung mỗi giây, vượt → bớt 1 VRM (về chibi), dư nhiều → thêm lại
+  // Số NPC anime tự co theo draw call thật của khung (≤ 138): đo 1 khung mỗi giây, vượt → bớt 1 VRM (về chibi), dư nhiều → thêm lại
   let cap = MAX, capT = 0;
   function budget(dt) {
-    if (!M || !ctx.post || (capT += dt) < 1) return; capT = 0;
+    if (!ctx.post || (capT += dt) < 1) return; capT = 0;
     const I = ctx.renderer.info, ar = I.autoReset, post = ctx.post, r = post.render;
-    post.render = function () { post.render = r; I.autoReset = false; I.reset(); r.call(this); const c = I.render.calls; I.autoReset = ar; if (c > 233 && cap > 0) cap--; else if (c < 178 && cap < MAX) cap++; };
+    post.render = function () { post.render = r; I.autoReset = false; I.reset(); r.call(this); const c = I.render.calls; I.autoReset = ar; if (c > 142 && cap > 0) cap--; else if (c < 115 && cap < MAX) cap++; };
   }
   function update(dt) {
     budget(dt);
@@ -93,7 +93,7 @@ export function createVrmNpc(ctx) {
     for (const e of reg) { e.d = st.on && e.hero !== me && !e.fail && inScene(e.hero.model) ? e.hero.model.getWorldPosition(Q).distanceTo(P) : 1e9; }
     const order = reg.filter(e => e.d < FAR + (e.vrm ? HY : 0)).sort((a, b) => a.d - b.d).slice(0, cap), want = new Set(order);
     for (const e of reg) if (e.vrm && !want.has(e)) detach(e);
-    if (!loading && performance.now() - lastLoad > GAP * 1000) { const next = order.find(e => !e.vrm); if (next) load(next); }
+    if (!loading && !ctx.zoneBusy && performance.now() - lastLoad > GAP * 1000) { const next = order.find(e => !e.vrm); if (next) load(next); }
     for (const e of reg) if (e.vrm) lod(e);
   }
   function lod(e) {

@@ -8,6 +8,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toonify, gradientMap } from './style.js';
 import { texPlugin } from './gltf-tex.js';
+import { enqueueHeavy } from './smooth.js';
 
 const draco = new DRACOLoader().setDecoderPath('/lib/three/examples/jsm/libs/draco/gltf/');
 const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder).register(texPlugin);   // texture trùng nội dung dùng chung · điện thoại ≤ 512 px (gltf-tex.js)
@@ -17,7 +18,7 @@ const share = r => { if (r) r.traverse(o => { if (o.geometry) o.geometry.userDat
 
 // Nạp 1 model (có cache). Trả về scene của model đã chuyển sang vật liệu toon, hoặc null nếu thiếu file.
 export function loadModel(name) {
-  if (!cache.has(name)) cache.set(name, new Promise(res => loader.load(`/assets/models/${name}.glb`, g => res(share(toonify(g.scene))), undefined, e => { console.warn('Thiếu model', name, e?.message); res(null); })));
+  if (!cache.has(name)) cache.set(name, new Promise(res => loader.load(`/assets/models/${name}.glb`, g => enqueueHeavy(() => res(share(toonify(g.scene)))), undefined, e => { console.warn('Thiếu model', name, e?.message); res(null); })));
   return cache.get(name).then(m => m && m.clone());
 }
 
@@ -27,21 +28,23 @@ export function loadModel(name) {
 // userData.itemR = bán kính 1 vật lớn nhất trong mesh (perf.js dùng để ẩn vật nhỏ ở xa, tắt bóng vật < 1 m).
 export async function scatterModel(scene, name, transforms, cell = 0) {
   const src = await loadModel(name); if (!src || !transforms.length) return [];
-  src.updateMatrixWorld(true);
-  const groups = new Map();
-  for (const t of transforms) { const k = cell ? Math.floor(t[0] / cell) + ',' + Math.floor(t[2] / cell) : 0; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
-  const out = [], o = new THREE.Object3D(), parts = [];
-  src.traverse(m => { if (m.isMesh) parts.push(m); });
-  for (const mesh of bakeParts(name, parts)) {
-    if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
-    const r0 = mesh.geometry.boundingSphere.radius * mesh.matrixWorld.getMaxScaleOnAxis();
-    for (const list of groups.values()) {
-      const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, list.length); let sMax = 0;
-      list.forEach(([x, y, z, s, ry], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix.clone().multiply(mesh.matrixWorld)); sMax = Math.max(sMax, s); });
-      im.castShadow = im.receiveShadow = true; im.userData.itemR = r0 * sMax; im.computeBoundingSphere(); im.name = 'scatter-' + name; scene.add(im); out.push(im);
+  return enqueueHeavy(() => {
+    src.updateMatrixWorld(true);
+    const groups = new Map();
+    for (const t of transforms) { const k = cell ? Math.floor(t[0] / cell) + ',' + Math.floor(t[2] / cell) : 0; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
+    const out = [], o = new THREE.Object3D(), parts = [];
+    src.traverse(m => { if (m.isMesh) parts.push(m); });
+    for (const mesh of bakeParts(name, parts)) {
+      if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+      const r0 = mesh.geometry.boundingSphere.radius * mesh.matrixWorld.getMaxScaleOnAxis();
+      for (const list of groups.values()) {
+        const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, list.length); let sMax = 0;
+        list.forEach(([x, y, z, s, ry], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix.clone().multiply(mesh.matrixWorld)); sMax = Math.max(sMax, s); });
+        im.castShadow = im.receiveShadow = true; im.userData.itemR = r0 * sMax; im.computeBoundingSphere(); im.name = 'scatter-' + name; scene.add(im); out.push(im);
+      }
     }
-  }
-  return out;
+    return out;
+  });
 }
 
 // Gộp mọi phần của model (thân + tán, bánh + thùng xe…) thành 1 lưới, màu vật liệu nướng vào màu đỉnh → 1 InstancedMesh
