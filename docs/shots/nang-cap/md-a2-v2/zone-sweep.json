@@ -1,0 +1,68 @@
+{
+  "totalDashes": 32,
+  "totalPen": 0,
+  "errors": [
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ],
+  "report": [
+    {
+      "spot": "acad-forest-trail",
+      "targets": [
+        "acad-forest-plus-static",
+        "kit-prop_lantern"
+      ],
+      "dashes": 4,
+      "pen": 0,
+      "pens": []
+    },
+    {
+      "spot": "acad-forest-lakeside",
+      "targets": [
+        "kit-mushroom_red",
+        "Mesh"
+      ],
+      "dashes": 4,
+      "pen": 0,
+      "pens": []
+    },
+    {
+      "spot": "acad-village-lot0",
+      "targets": [
+        "Mesh",
+        "acad-village-fences",
+        "acad-village-plus-benches",
+        "acad-village-detail-static"
+      ],
+      "dashes": 8,
+      "pen": 0,
+      "pens": []
+    },
+    {
+      "spot": "acad-village-plaza",
+      "targets": [
+        "Mesh",
+        "acad-village-detail-static",
+        "acad-village-planters",
+        "acad-village-plus-trees"
+      ],
+      "dashes": 8,
+      "pen": 0,
+      "pens": []
+    },
+    {
+      "spot": "trainB-platform",
+      "targets": [
+        "Mesh",
+        "Mesh",
+        "Mesh",
+        "Mesh"
+      ],
+      "dashes": 8,
+      "pen": 0,
+      "pens": []
+    }
+  ]
+}
