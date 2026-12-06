@@ -1,7 +1,8 @@
 // detail/b.js — Lớp chi tiết khu B "Đồi thông & Phố Đà Lạt" (đợt 2, concept Flow nhóm N1). Group 'B-detail', userData.detail = true.
 // Thêm: cột đèn gang ×10 (cách 13 m), dây đèn tròn ×4, ban công con tiện ×8, thông tầng thấp ×24, ghế gỗ ×6, chậu hoa ×16,
 // cỏ chân tường ×40 (InstancedMesh), học sinh ×6. KHÔNG làm: rêu decal, tàu/xe (động). Số đo φ, seed cố định.
-import { Acc, PXM, px2w, rng, makePlacer, scan, finish, pot, lamp, stringLights, balcony, pine, bench, student, treeLayer, scatterTrees, flowerBed, umbrella, tileRect, grassPatches, vegBed } from './kit.js';
+import { Acc, PXM, px2w, rng, makePlacer, scan, finish, pot, lamp, stringLights, balcony, pine, bench, student, scatterTrees, flowerBed, umbrella, tileRect, grassPatches, vegBed } from './kit.js';
+import { buildBPlus } from './b-plus.js';
 import { TOWN_Y } from '../layout.js';
 
 export function buildDetail(ctx, root) {
@@ -41,16 +42,6 @@ export function buildDetail(ctx, root) {
     if (!hitB && !hitC) vegBed(A, bx, TOWN_Y, bz, bw, bd, r);
   }
   grassPatches(A, P, R, [-62, -254, 62, -194], 40, H, 2.6, 5.2);
-  const okB = (x, z) => !(x > -6 && x < 10 && z > -227.5 && z < -221.5) && z < -200.5;
-  const T = [];
-  for (const [e, n, ms] of [[el(615, 570, 205, 115), 24, [1.28, 1.42]], [el(930, 565, 112, 75), 14, [1.34, 1.5]]]) {
-    for (let i = 0; i < n; i++) for (const m of ms) {
-      const a = i / n * 6.283 + 0.25, x = e.x + Math.cos(a) * e.rx * m, z = e.z + Math.sin(a) * e.rz * m;
-      if (okB(x, z) && P.take(x, z, 1.5)) { const ty = [2, 2, 2, 0, 1, 3, 4][i % 7]; T.push([x, H(x, z) - 0.03, z, 0.9 + R() * 0.5, R() * 6.28, ty]); break; }
-    }
-  }
-  T.push(...scatterTrees(P, R, [-62, -254, 62, -226], 45, 1.55, [2, 2, 2, 2, 0, 1, 3, 3, 4], H, okB));
-  T.push(...scatterTrees(P, R, [-62, -254, 62, -194], 65, 1.65, [2, 2, 2, 2, 0, 1, 3, 3, 3, 4, 6], H, okB));
-  T.push(...scatterTrees(P, R, [-62, -254, 62, -194], 60, 0.85, [5], H, okB));
-  return finish(root, 'B-detail', A, tl, treeLayer(T, 'B', ctx), ctx);
+  const T = scatterTrees(P, R, [-62, -254, 62, -194], 80, 1.7, [2, 2, 2, 2, 0, 1, 3, 3, 3, 4, 6], H).concat(scatterTrees(P, R, [-62, -254, 62, -194], 40, 0.9, [5], H));
+  return finish(root, 'B-detail', A, tl, buildBPlus(ctx, P, A, H, R, T, houses, TOWN_Y), ctx);
 }
