@@ -37,17 +37,19 @@ const FACTS = {
 
 // ---------- Lưới va chạm: chia ô 8 m, tự dựng lại khi có thêm cây/nhà ----------
 function makeGrid(ctx) {
-  const cells = new Map(); let nc = -1, nb = -1; const EMPTY = { cols: [], boxes: [] };
+  const cells = new Map(); let nc = -1, nb = -1, dirty = false; const EMPTY = { cols: [], boxes: [] };
   const key = (i, j) => i * 73856 + j;
   const cell = (i, j) => { const k = key(i, j); let c = cells.get(k); if (!c) cells.set(k, c = { cols: [], boxes: [] }); return c; };
   function rebuild() {
+    dirty = false;
     cells.clear(); const cols = ctx.colliders, boxes = ctx.boxes || []; nc = cols.length; nb = boxes.length;
     for (const c of cols) { const pad = c.r + 1.5; for (let i = Math.floor((c.x - pad) / CELL); i <= Math.floor((c.x + pad) / CELL); i++) for (let j = Math.floor((c.z - pad) / CELL); j <= Math.floor((c.z + pad) / CELL); j++) cell(i, j).cols.push(c); }
     for (const b of boxes) for (let i = Math.floor((b.x0 - 1.5) / CELL); i <= Math.floor((b.x1 + 1.5) / CELL); i++) for (let j = Math.floor((b.z0 - 1.5) / CELL); j <= Math.floor((b.z1 + 1.5) / CELL); j++) cell(i, j).boxes.push(b);
   }
+  const invalidate = () => { dirty = true; };
   // near(): mọi vật cản có thể chạm trong bán kính ~1.5 m quanh (x, z)
-  const near = (x, z) => { if (ctx.colliders.length !== nc || (ctx.boxes || []).length !== nb) rebuild(); return cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) || EMPTY; };
-  return { near, rebuild };
+  const near = (x, z) => { if (dirty || ctx.colliders.length !== nc || (ctx.boxes || []).length !== nb) rebuild(); return cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) || EMPTY; };
+  return { near, rebuild, invalidate };
 }
 
 export function createPhysics(ctx) {

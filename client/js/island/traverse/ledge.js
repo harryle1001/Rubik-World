@@ -89,6 +89,19 @@ export function createLedge(ctx, T) {
         if (!roomAt(lx, lz, g)) return null;
         // chỗ đáp phải đủ cho cả người (2 bên ± 0,4 m) và còn lối đi tiếp ≥ 1,35 m: khe hẹp giữa vành bồn cây và gốc cây → nhảy vào kẹt cứng không ra được
         for (const [ox, oz] of [[-dz * 0.4, dx * 0.4], [dz * 0.4, -dx * 0.4], [-dx * 0.35, -dz * 0.35], [dx * 0.45, dz * 0.45], [dx * 0.9, dz * 0.9], [dx * 1.35, dz * 1.35]]) if (!roomAt(lx + ox, lz + oz, g) || Math.abs(supAt(lx + ox, lz + oz, y0 + 0.8) - g) > 0.35) return null;
+        // không nhảy xuyên tường/cột/cây dọc đường nhảy tới chỗ đáp
+        for (let t = 0.25; t <= ls + 0.45; t += 0.15) {
+          const tx = px + dx * t, tz = pz + dz * t, ti = Math.floor(tx / C.CS), tj = Math.floor(tz / C.CS);
+          const near = ctx.grid ? ctx.grid.near(tx, tz) : null;
+          const boxes = near ? near.boxes : (ctx.boxes || []);
+          for (const b of boxes) { if (b.top > y0 + VAULT[1] && tx > b.x0 - 0.32 && tx < b.x1 + 0.32 && tz > b.z0 - 0.32 && tz < b.z1 + 0.32) return null; }
+          const cols = near ? near.cols : (ctx.colliders || []);
+          for (const q of cols) { const rx = tx - q.x, rz = tz - q.z; if (rx * rx + rz * rz < (q.r + 0.28) * (q.r + 0.28)) return null; }
+          if (t > sB + 0.08) {
+            const ta = C.cellAt(ti, tj);
+            if (ta) { const k0 = C.idx(ti, tj); for (let k = 0; k < 4; k += 2) { if (ta[k0 + k] > ta[k0 + k + 1]) continue; const l = ta[k0 + k] / Q + (C.cb || 0), h = ta[k0 + k + 1] / Q + (C.cb || 0); if (h > y0 + VAULT[1] && l < y0 + 2.0) return null; } }
+          }
+        }
         return { top, lx, lz, g, ls };
       }
     }

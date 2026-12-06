@@ -81,6 +81,7 @@ export function createInterior(ctx, opt) {
     active = list.map(b => { const [x0, z0] = toWorld(b.x0, b.z0), [x1, z1] = toWorld(b.x1, b.z1); const w = { x0, x1, z0, z1, top: b.top, src: b }; return w; });
     B.push(...active);
     if (B.length === n0 && active.length) { dummy = { x0: 1e7, x1: 1e7 + 1, z0: 1e7, z1: 1e7 + 1, top: -1e9 }; B.push(dummy); }   // đổi số hộp → lưới va chạm (physics.js) dựng lại
+    ctx.grid && ctx.grid.invalidate && ctx.grid.invalidate();
   }
   const syncTops = () => { for (const w of active) w.top = w.src.top; };   // cổng phép / cửa bí mật đổi top tại chỗ
 
