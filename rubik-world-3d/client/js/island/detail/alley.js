@@ -99,10 +99,10 @@ export function buildDetail(ctx, root) {
     target.list.push(geo);
   };
 
-  // 1. Mười mái hiên vải sọc (2,6 × 0,4 × 1,2 m, cao 2,95 m > đầu người) + 10 biển hiệu treo sắt rèn (1 × 0,6 × 0,1 m)
+  // 1. Mười sáu mái hiên vải sọc (2,6 × 0,4 × 1,2 m, cao 2,95 m > đầu người) + 16 biển hiệu treo sắt rèn
   const shopSpots = [
-    [22, -1], [15, 1], [8, 1], [3, -1], [-5, -1],
-    [-19, -1], [-26, 1], [-41, 1], [-49, -1], [-60, -1],
+    [25, 1], [22, -1], [15, 1], [11, -1], [8, 1], [3, -1], [-1, 1], [-5, -1],
+    [-19, -1], [-26, 1], [-41, 1], [-45, -1], [-49, -1], [-55, 1], [-60, -1], [-68, 1],
   ];
   const awningCols = [PAL.rubikR.color, PAL.rubikY.color, PAL.rubikB.color, PAL.rubikG.color];
   const awnings = [];
@@ -124,22 +124,32 @@ export function buildDetail(ctx, root) {
     sb.box(-0.06, 0.06, -0.32, -0.26, 0.06, 1.06, PAL.brass.color);
     sb.add(new THREE.OctahedronGeometry(0.14, 0), awningCols[(i + 1) % 4], 0, -0.03, 0.56, 0, 0, 0, 0.6, 1.0, 1.0);
     pushSub(st, sb, sx, sy, sz, faceRy);
+
+    // Đèn lồng treo tường phát sáng dọc mặt tiền phố (cao 3,55 m)
+    const lu = u + (i % 2 ? -1.4 : 1.4), lv = vc(lu) + side * (hw(lu) - 0.08);
+    const [lx, lz] = toWorld(lu, lv), ly = gy(lu, lv) + 3.55;
+    const lb = new Batch();
+    lb.box(-0.03, 0.03, 0.16, 0.22, 0, 0.42, PAL.iron.color);
+    lb.cone(0, 0.14, 0.38, 0.14, 0.1, PAL.iron.color, 6);
+    pushSub(st, lb, lx, ly, lz, faceRy);
+    gl.cyl(lx - side * 0.38, ly - 0.02, lz, 0.085, 0.22, PAL.lampGlow.color, 6);
   });
 
-  // 2. Mười ống khói gạch + làn khói bông trắng trên mái nhà (0,4 × 1,0 × 0,4 m — nổi bật ở góc top)
+  // 2. Mười sáu ống khói gạch + làn khói bông trắng dày trên mái nhà (nổi bật ở góc top)
   const chimSpots = [
-    [21, -1, 10.6], [14, 1, 10.2], [6, 1, 13.4], [1, -1, 10.8], [-7, -1, 13.6],
-    [-18, -1, 10.5], [-28, 1, 10.4], [-39, 1, 13.5], [-47, -1, 10.6], [-58, -1, 13.2],
+    [25, 1, 10.4], [21, -1, 10.6], [14, 1, 10.2], [10, -1, 13.0], [6, 1, 13.4], [1, -1, 10.8],
+    [-2, 1, 10.6], [-7, -1, 13.6], [-18, -1, 10.5], [-28, 1, 10.4], [-39, 1, 13.5], [-47, -1, 10.6],
+    [-53, 1, 10.8], [-58, -1, 13.2], [-66, 1, 10.5], [-72, -1, 13.0],
   ];
   for (let i = 0; i < chimSpots.length; i++) {
     const [u, side, hRoof] = chimSpots[i];
     const v = vc(u) + side * (hw(u) + 2.1);
     const [x, z] = toWorld(u, v), y = gy(u, v) + hRoof;
-    st.box(x - 0.22, x + 0.22, y - 0.4, y + 0.85, z - 0.22, z + 0.22, PAL.roof.color);
-    st.box(x - 0.27, x + 0.27, y + 0.8, y + 0.94, z - 0.27, z + 0.27, PAL.stoneCreamL.color);
-    for (let k = 0; k < 3; k++) {
-      const r = 0.16 + k * 0.07;
-      st.add(new THREE.DodecahedronGeometry(r, 0), PAL.stoneCreamL.color, x + k * 0.14, y + 1.18 + k * 0.34, z - k * 0.1);
+    st.box(x - 0.24, x + 0.24, y - 0.4, y + 0.95, z - 0.24, z + 0.24, PAL.roof.color);
+    st.box(x - 0.3, x + 0.3, y + 0.9, y + 1.06, z - 0.3, z + 0.3, PAL.stoneCreamL.color);
+    for (let k = 0; k < 4; k++) {
+      const r = 0.18 + k * 0.08;
+      st.add(new THREE.DodecahedronGeometry(r, 0), PAL.stoneCreamL.color, x + k * 0.16, y + 1.32 + k * 0.38, z - k * 0.11);
     }
   }
 
@@ -166,8 +176,8 @@ export function buildDetail(ctx, root) {
     pushSub(st, rb, x, y, z, ry);
   }
 
-  // 4. Năm dây đèn giăng ngang phố (8 × 0,2 × 0,2 m, cao ~4,35 m trên đầu người & sạp)
-  const stringUs = [15, 2, -11.5, -18.5, -34];
+  // 4. Mười hai dây đèn giăng ngang phố (cao ~4,9 m trên đầu người & sạp)
+  const stringUs = [24, 19, 13, 6, 0, -7, -14, -22, -30, -44, -56, -68];
   for (const u of stringUs) {
     const vL = vc(u) - hw(u) - 0.15, vR = vc(u + 0.8) + hw(u + 0.8) + 0.15;
     const [x0, z0] = toWorld(u, vL), [x1, z1] = toWorld(u + 0.8, vR);
@@ -181,7 +191,8 @@ export function buildDetail(ctx, root) {
       st.add(new THREE.BoxGeometry(0.03, 0.03, len), PAL.iron.color, (xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2, Math.atan2(xb - xa, zb - za), -Math.asin((yb - ya) / (len || 1)), 0);
       if (k > 0) {
         const bx = x0 + (x1 - x0) * t0, bz = z0 + (z1 - z0) * t0;
-        gl.add(new THREE.SphereGeometry(0.095, 8, 6), k % 2 ? PAL.lampGlow.color : PAL.rubikO.color, bx, ya - 0.11, bz);
+        const bulbCol = [PAL.lampGlow.color, PAL.rubikO.color, PAL.flowerPink.color, PAL.rubikY.color][k % 4];
+        gl.add(new THREE.SphereGeometry(0.115, 8, 6), bulbCol, bx, ya - 0.11, bz);
       }
       void tm;
     }

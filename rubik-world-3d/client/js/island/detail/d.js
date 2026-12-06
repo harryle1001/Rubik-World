@@ -1,7 +1,7 @@
 // detail/d.js — Lớp chi tiết khu D "Thể thao & Rubik Kart" (đợt 2). Group 'D-detail', userData.detail = true.
 // Thêm: khán đài màu Rubik ×2 (sân trong đường đua; khu chưa có sân bóng riêng), cờ đuôi nheo ×20 quanh đường đua, 15 cọc lốp (30 lốp)
 // ở 4 khúc cua, bảng điểm, băng ghế cầu thủ ×2, chậu hoa ×16, cỏ chân tường ×40, học sinh ×6. KHÔNG làm: rêu decal.
-import { Acc, PXM, px2w, rng, makePlacer, scan, wallDecor, finish, pennant, tires, bleacher, scoreboard, dugout, student, PHI, treeLayer, scatterTrees, flowerBed, umbrella, grassPatches } from './kit.js';
+import { Acc, PXM, px2w, rng, makePlacer, scan, wallDecor, finish, pennant, tires, bleacher, scoreboard, dugout, student, PHI, treeLayer, scatterTrees, flowerBed, flowerStrip, umbrella, grassPatches } from './kit.js';
 import { TOWN_Y } from '../layout.js';
 
 export function buildDetail(ctx, root) {
@@ -10,7 +10,7 @@ export function buildDetail(ctx, root) {
   // đường đua kart (ảnh kiểm kê: x 620–1245, y 440–760) → hình chữ nhật bo góc
   const [tx0, tz0, tx1, tz1] = rc(622, 442, 1243, 758), rr = 9.7, TCX = (tx0 + tx1) / 2, TCZ = (tz0 + tz1) / 2, HA = (tx1 - tx0) / 2, HB = (tz1 - tz0) / 2;
   const onTrack = (x, z, m) => { const qx = Math.abs(x - TCX) - (HA - rr), qz = Math.abs(z - TCZ) - (HB - rr); return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) < rr + m; };
-  const P = makePlacer(ctx, [158, -33, 288, 33], [rc(420, 430, 610, 745)]);
+  const P = makePlacer(ctx, [156, -35, 294, 38], [rc(420, 430, 610, 745), [156, -6.5, 287, -2.5], [156, 29.3, 287, 32.9], [164.5, -2.3, 195.5, 13.3], [164.5, 13.7, 195.5, 28.8], [157, -31.8, 202.5, -6.2], [252, -29.5, 284, -7.5]]);
   const infield = [TCX - HA + rr + 3, TCZ - HB + rr + 2, TCX + HA - rr - 3, TCZ + HB - rr - 2];
   // 1) khán đài màu Rubik ×2 (16 × 3 × 4) ở sân trong, quay mặt ra đoạn đua phía bắc; bảng điểm + 2 băng ghế cầu thủ
   const BZ = TCZ - HB + 9;
@@ -39,9 +39,19 @@ export function buildDetail(ctx, root) {
   const NK = Math.round((2 * (2 * (HA - rr) + 2 * (HB - rr)) + 2 * Math.PI * (rr + 0.3)) / 1.9);
   for (let i = 0; i < NK; i++) { const a = off(0.3, i / NK), b = off(0.3, (i + 0.4) / NK); A.pad((a[0] + b[0]) / 2, Y + 0.02, (a[1] + b[1]) / 2, 1.8, 0.45, i % 2 ? 'rubikR' : 'rubikW', Math.atan2(-(b[1] - a[1]), b[0] - a[0])); }
   for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (const [dx, dz] of [[0, 0], [5.5, 0], [0, 5.5]]) { const x = TCX + sx * (HA - rr - 4 - dx), z = TCZ + sz * (HB - rr - 4 - dz); P.take2(x, z, 2.2) && flowerBed(A, x, Y, z, 1.5, nf + dx); }
-  for (let i = 0; i < 8; i++) { const [x, z] = off(5.5, (i + 0.5) / 8); P.take2(x, z, 1.5) && umbrella(A, x, Y, z, i); }
-  const okT = (x, z) => !onTrack(x, z, 6.5);
-  grassPatches(A, P, R, [160, -31, 286, 31], 40, H, 2.8, 5.2);
-  const T = scatterTrees(P, R, [160, -31, 286, 31], 90, 1.7, [2, 2, 0, 0, 1, 3, 4, 6], H, okT).concat(scatterTrees(P, R, [160, -31, 286, 31], 40, 0.9, [5], H, okT));
+  const inRoad = (x, z) => x < 286.5 && ((z > -6.5 && z < -2.5) || (z > 29.3 && z < 32.9));
+  for (let i = 0; i < 16; i++) {
+    const t = (i + 0.25) / 16, [x, z] = off(4.3, t), [ax, az] = off(4.3, t - 0.005), [bx, bz] = off(4.3, t + 0.005);
+    const ry = Math.atan2(-(bz - az), bx - ax);
+    if (z < -2.5 && z > -6.5 && x < 286.5) { P.take2(x, -1.9, 0.9) && flowerStrip(A, x, Y, -1.9, 2.2, 0.75, 0, i); continue; }
+    if (!inRoad(x, z) && P.take2(x, z, 1.5)) (i % 2 ? flowerBed(A, x, H(x, z), z, 1.25, i) : flowerStrip(A, x, H(x, z), z, 2.4, 1.2, ry, i));
+  }
+  for (let i = 0; i < 12; i++) { const [x, z] = off(5.4, (i + 0.5) / 12); !inRoad(x, z) && P.take2(x, z, 1.4) && umbrella(A, x, H(x, z), z, i); }
+  const okT = (x, z) => !onTrack(x, z, 5.5) && ctx.terrain.heightAt(x, z) >= 0.7;
+  grassPatches(A, P, R, [156, -35, 294, 38], 40, H, 2.8, 5.2);
+  const T = scatterTrees(P, R, [217, -4, 294, 38], 45, 1.55, [2, 2, 0, 0, 1, 3, 4, 6], H, okT)
+    .concat(scatterTrees(P, R, [156, -35, 294, 38], 60, 1.65, [2, 2, 0, 0, 1, 3, 4, 6], H, okT))
+    .concat(scatterTrees(P, R, [217, -4, 294, 38], 25, 0.85, [5], H, okT))
+    .concat(scatterTrees(P, R, [156, -35, 294, 38], 30, 0.85, [5], H, okT));
   return finish(root, 'D-detail', A, d.tufts, treeLayer(T, 'D', ctx), ctx);
 }

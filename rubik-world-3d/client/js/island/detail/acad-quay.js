@@ -136,17 +136,35 @@ export function buildDetail(ctx, root) {
     gl.add(new THREE.OctahedronGeometry(0.22, 0), cCol, lx, ly + 2.74, lz, 0.4, 0, 0, 0.85, 1.55, 0.85);
   }
 
-  // Cụm tinh thể vách đá (tĩnh, gộp chung batch phát sáng — khớp concept top/ground)
+  // Cụm tinh thể vách đá + dây leo rủ vách đá & gờ dốc (tĩnh, gộp chung batch)
   const cliffCrystals = [
-    [5.5, Q.y + 4.2, u0 - 0.3, PAL.rubikG.color, 1.1],
-    [15.2, Q.y + 6.8, u0 - 0.3, AMETHYST, 1.3],
-    [20.2, Q.y + 3.4, u0 + 1.2, PAL.rubikR.color, 0.95],
-    [-8.5, Q.y + 11.0, u0 - 0.4, AMETHYST, 1.4],
+    [5.5, Q.y + 4.2, u0 - 0.3, PAL.rubikG.color, 1.35],
+    [15.2, Q.y + 6.8, u0 - 0.3, AMETHYST, 1.55],
+    [20.2, Q.y + 3.4, u0 + 1.2, PAL.rubikR.color, 1.2],
+    [-8.5, Q.y + 11.0, u0 - 0.4, AMETHYST, 1.65],
+    [-22.0, Q.y + 14.5, u0 - 0.4, PAL.rubikG.color, 1.45],
+    [-35.0, Q.y + 19.0, u0 - 0.4, CYAN_GLOW, 1.5],
+    [12.8, Q.y + 16.5, u0 - 0.3, PAL.rubikR.color, 1.3],
   ];
   for (const [cx, cy, cz, cc, sc] of cliffCrystals) {
     st.add(new THREE.DodecahedronGeometry(0.55 * sc, 0), PAL.rockSea.color, cx, cy - 0.25, cz);
-    gl.add(new THREE.OctahedronGeometry(0.34 * sc, 0), cc, cx, cy + 0.45 * sc, cz, 0.2, 0.15, 0, 0.75, 1.8, 0.75);
-    gl.add(new THREE.OctahedronGeometry(0.22 * sc, 0), cc, cx + 0.28 * sc, cy + 0.25 * sc, cz + 0.12, 0.5, 0, -0.35, 0.7, 1.5, 0.7);
+    gl.add(new THREE.OctahedronGeometry(0.36 * sc, 0), cc, cx, cy + 0.5 * sc, cz, 0.2, 0.15, 0, 0.8, 1.95, 0.8);
+    gl.add(new THREE.OctahedronGeometry(0.24 * sc, 0), cc, cx + 0.3 * sc, cy + 0.28 * sc, cz + 0.12, 0.5, 0, -0.35, 0.72, 1.6, 0.72);
+  }
+  // Dây leo & bụi rủ dọc vách đá phía sau bến thuyền & đường dốc (u ≈ 54,6)
+  for (let i = 0; i < 18; i++) {
+    const vx = -44 + i * 4.0 + (i % 2 ? 0.6 : -0.6);
+    const ry = quayY(u0 + 0.5, vx);
+    const baseY = (ry !== null ? ry : Q.y) + 2.6 + (i % 4) * 3.8;
+    const len = 3.2 + (i % 3) * 2.1;
+    const cz = u0 - 0.25;
+    st.add(new THREE.DodecahedronGeometry(0.75, 0), PAL.leaf.color, vx, baseY + 0.3, cz, i * 0.7, 0, 0, 1.4, 0.85, 0.8);
+    st.add(new THREE.DodecahedronGeometry(0.58, 0), PAL.grassD.color, vx + 0.5, baseY + 0.1, cz + 0.1, i * 1.1, 0, 0, 1.2, 0.75, 0.75);
+    for (let k = 0; k < 4; k++) {
+      const drop = k * (len / 4);
+      const col = k % 2 ? PAL.leafD.color : PAL.leaf.color;
+      st.add(new THREE.DodecahedronGeometry(0.36 - k * 0.05, 0), col, vx + Math.sin(i + k) * 0.22, baseY - drop, cz + 0.16, k * 0.6, 0, 0, 1.0, 1.25, 0.55);
+    }
   }
 
   // 3. Sáu thuyền chèo có đèn lồng buộc dọc hai cầu tàu
