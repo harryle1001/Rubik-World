@@ -6,6 +6,7 @@ import { CFG } from '../config.js';
 import { matV, mat } from '../sample/palette.js';
 import { Batch } from './geo.js';
 import { buildCastleSteps, buildCastle } from './castle.js';
+import { buildDetail as buildQuayDetail } from '../detail/acad-quay.js';
 import { ROT, C, ISLE, PLAT, QUAY, RUNWAY, heightLocal, toWorld, plateauDist, isleDist, forestDist, LAKE, quayY, villageDist } from './plan.js';
 import { freeTex, freeAll } from '../free.js';
 
@@ -124,6 +125,7 @@ export function* buildIslandSteps(ctx) {   // generator: dựng dần (academy/i
   const castle = yield* buildCastleSteps(ctx); group.add(castle.group); group.add(cragMesh());
   const qb = []; add(quayGeo(qb), matV(), true); add(lampGeo(), mat('lampGlow')); add(runwayGeo(), matV());
   for (const b of qb) { const [x0, z0] = toWorld(b.u0, b.v0), [x1, z1] = toWorld(b.u1, b.v1); castle.boxes.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), top: b.top }); }
+  buildQuayDetail(ctx, group);
   group.updateMatrixWorld(true); ctx.scene.add(group);
   return {
     group, castle, land,
