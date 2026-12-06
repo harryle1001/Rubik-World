@@ -56,17 +56,18 @@ function makeColoredGeo(partsSpec) {
 }
 
 // Thân cây rừng (InstancedMesh)
-const forestTrunkGeo = () => cached('i-trunk-v1', () => makeColoredGeo([
-  [new THREE.CylinderGeometry(0.16, 0.26, 2.2, 5), PAL.woodD.hex, 0, 1.1, 0],
-  [new THREE.CylinderGeometry(0.08, 0.13, 1.2, 5), PAL.woodD.hex, 0.35, 2.2, 0.1, 0, 0, -0.45],
-  [new THREE.CylinderGeometry(0.08, 0.13, 1.15, 5), PAL.woodD.hex, -0.32, 2.2, -0.2, 0.25, 0, 0.42],
+const forestTrunkGeo = () => cached('i-trunk-v2', () => makeColoredGeo([
+  [new THREE.CylinderGeometry(0.16, 0.27, 2.4, 5), PAL.woodD.hex, 0, 1.2, 0],
+  [new THREE.CylinderGeometry(0.08, 0.13, 1.25, 5), PAL.woodD.hex, 0.36, 2.35, 0.1, 0, 0, -0.45],
+  [new THREE.CylinderGeometry(0.08, 0.13, 1.2, 5), PAL.wood.hex, -0.34, 2.35, -0.2, 0.25, 0, 0.42],
 ]));
 
-// Tán lá thu / cây tròn 3 khối nhiều tầng (màu đỉnh trắng để nhân với palette xanh/vàng/cam/đỏ đất)
-const layeredCanopyGeo = () => cached('i-canopy-round-v1', () => makeColoredGeo([
-  [new THREE.IcosahedronGeometry(1, 0), '#ffffff', 0, 3.2, 0, 0, 0, 0, 1.75, 1.18, 1.7],
-  [new THREE.IcosahedronGeometry(1, 0), '#ffffff', 1.0, 2.75, 0.45, 0, 0.6, 0, 1.15, 0.9, 1.12],
-  [new THREE.IcosahedronGeometry(1, 0), '#ffffff', -0.85, 3.65, -0.45, 0, 1.3, 0, 1.05, 0.85, 1.02],
+// Tán lá thu / cây tròn 4 khối nhiều tầng (màu đỉnh trắng để nhân với palette xanh/vàng/cam/đỏ đất)
+const layeredCanopyGeo = () => cached('i-canopy-round-v2', () => makeColoredGeo([
+  [new THREE.IcosahedronGeometry(1, 0), '#ffffff', 0, 3.35, 0, 0, 0, 0, 1.72, 1.16, 1.68],
+  [new THREE.IcosahedronGeometry(1, 0), '#ffffff', 1.05, 2.9, 0.45, 0, 0.6, 0, 1.18, 0.92, 1.14],
+  [new THREE.IcosahedronGeometry(1, 0), '#ffffff', -0.88, 3.78, -0.45, 0, 1.3, 0, 1.08, 0.88, 1.04],
+  [new THREE.IcosahedronGeometry(1, 0), '#ffffff', -0.45, 2.85, 0.92, 0, 2.1, 0, 1.0, 0.82, 0.98],
 ]));
 
 // Tán thông 3 tầng (InstancedMesh)
@@ -175,7 +176,10 @@ export function addIPlus(ctx, d) {
     [22.4, 4.2], [14.2, 11.4], [-3.5, 22.8], [3.5, 22.8],
   ];
   for (const [u, v] of lampSpots) {
-    placeUV(u, v, 0.55, (x, z) => stoneLampSolid(b, x, H(x, z) - 0.04, z, C.cream));
+    placeUV(u, v, 0.55, (x, z) => {
+      stoneLampSolid(b, x, H(x, z) - 0.04, z, C.cream);
+      ctx.colliders.push({ x, z, r: 0.45 });
+    });
   }
 
   // 2) Bia đá hình sách đứng + bệ sách mở (bố cục thoáng, dễ đọc ở cả ground & top)
@@ -187,19 +191,29 @@ export function addIPlus(ctx, d) {
   let stelesPlaced = 0;
   for (const [u, v, dy] of steleSpots) {
     if (stelesPlaced >= 10) break;
-    if (placeUV(u, v, 0.85, (x, z) => bookStele(b, x, H(x, z) - 0.05, z, TF.rot + dy))) stelesPlaced++;
+    if (placeUV(u, v, 0.85, (x, z) => {
+      bookStele(b, x, H(x, z) - 0.05, z, TF.rot + dy);
+      ctx.colliders.push({ x, z, r: 0.75 });
+    })) stelesPlaced++;
   }
-  for (const [u, v, dy] of [[-7.6, 1.8, 0.48], [-2.8, 6.4, 0.25], [7.2, 9.0, -0.35], [9.4, -11.6, -0.8]]) {
-    placeUV(u, v, 0.50, (x, z) => openBookPedestal(b, x, H(x, z) - 0.05, z, TF.rot + dy));
+  for (const [u, v, dy] of [[-7.6, 1.8, 0.48], [-2.8, 4.4, 0.25], [5.8, 7.6, -0.35], [9.4, -11.6, -0.8]]) {
+    placeUV(u, v, 0.50, (x, z) => {
+      openBookPedestal(b, x, H(x, z) - 0.05, z, TF.rot + dy);
+      ctx.colliders.push({ x, z, r: 0.65 });
+    });
   }
 
-  // 3) Bậc đá lối vào phía dưới (v = 20..26, đặt nổi trên mặt đường đất +0,16 m) khớp ảnh concept I/top
-  for (let i = 0; i < 6; i++) {
-    const v = 20.5 + i * 1.05, [x, z] = W(0, v), y = H(x, z) + 0.14;
-    b.group(x, y, z, TF.rot, () => {
-      b.box(3.8, 0.14, 0.78, 0, 0, 0, C.cream);
-      b.box(4.2, 0.08, 0.88, 0, -0.02, 0, C.stoneW);
-      b.box(0.55, 0.16, 0.42, (i % 2 ? -1.35 : 1.25), 0.04, 0.1, PAL.leafD.hex);
+  // 3) Cầu thang đá lối vào phía dưới (v = 20..26, thành đá liền + bậc nối khít + rêu) khớp ảnh concept I/top
+  {
+    const [mx, mz] = W(0, 23.2), baseY = Math.min(H(...W(0, 20.2)), H(...W(0, 26.2))) - 0.08;
+    b.group(mx, baseY, mz, TF.rot, () => {
+      for (const s of [-1, 1]) b.box(0.42, 0.48, 6.8, s * 2.05, 0, 0, C.stoneW);
+      b.box(3.7, 0.22, 6.6, 0, 0, 0, C.creamD);
+      for (let i = 0; i < 6; i++) {
+        const dz = -2.6 + i * 1.04;
+        b.box(3.65, 0.16, 1.12, 0, 0.20 + (i % 2 ? 0.02 : 0), dz, C.cream);
+        b.box(0.55, 0.14, 0.48, (i % 2 ? -1.45 : 1.45), 0.36, dz, PAL.leafD.hex);
+      }
     });
   }
 
@@ -251,6 +265,7 @@ export function addIPlus(ctx, d) {
       const s = d.r2(0.4, 0.7), y = H(x, z) - 0.04;
       rock(b, x, y, z, s, i % 2 ? PAL.rock.hex : PAL.rockSea.hex, rnd() * 6.28);
       b.ball(0.28 * s, x + 0.1 * s, y + 0.42 * s, z, PAL.forest.hex, 1.4, 0.6, 1.2);
+      ctx.colliders.push({ x, z, r: s * 0.95 });
     })) n++;
   }
 
@@ -315,9 +330,9 @@ export function addIPlus(ctx, d) {
   // Dương xỉ tán rộng quanh chân đền, bậc thang, và các đảo rêu (gộp 1 InstancedMesh, 300 bụi)
   const fernItems = [];
   for (const [u, v, s] of [
-    [-3.2, 2.4, 1.15], [3.2, 2.4, 1.15], [-3.5, 4.0, 1.0], [3.5, 4.0, 1.0],
-    [-2.7, 5.2, 1.05], [2.7, 5.2, 1.05], [-5.2, 3.6, 1.1], [5.2, 3.6, 1.1],
-    [-2.6, 22.8, 1.25], [2.6, 22.8, 1.25], [-3.0, 25.2, 1.2], [3.0, 25.2, 1.2],
+    [-3.2, 2.4, 1.25], [3.2, 2.4, 1.25], [-3.6, 4.0, 1.15], [3.6, 4.0, 1.15],
+    [-2.7, 5.2, 1.15], [2.7, 5.2, 1.15], [-5.2, 3.6, 1.25], [5.2, 3.6, 1.25],
+    [-4.8, 2.2, 1.2], [-2.8, 22.8, 1.35], [2.8, 22.8, 1.35], [-3.1, 25.2, 1.3], [3.1, 25.2, 1.3],
   ]) {
     const [x, z] = W(u, v);
     if (d.free(x, z, 0.2)) {
