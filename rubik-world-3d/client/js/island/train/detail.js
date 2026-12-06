@@ -81,7 +81,7 @@ export function buildDetail(ctx, root) {
     if (wf.some(([, wx, wz]) => Math.hypot(wx - x, wz - z) < 5)) continue;
     trees.push([x, z, h]);
   }
-  trees.forEach(([x, z, h], i) => k.pine(x, h - 0.12, z, 2.8 + rnd() * 1.3 + (i % 3) * 0.2, 1.8 + rnd() * 0.8, i % 2 ? COL.leaf : COL.forest, COL.leafD));
+  trees.forEach(([x, z, h], i) => { k.pine(x, h - 0.12, z, 2.8 + rnd() * 1.3 + (i % 3) * 0.2, 1.8 + rnd() * 0.8, i % 2 ? COL.leaf : COL.forest, COL.leafD); if (ctx && ctx.colliders) ctx.colliders.push({ x, z, r: 0.42 }); });
 
   // 6 · đá rêu (20) · hoa dại (48) · gốc cây & nấm (10) · mảng cỏ tươi & 72 bụi cây InstancedMesh
   const spots = (n, minD, maxH = 44, minH = 3.4, gap = 0) => { const out = []; for (let t = 0; t < 1600 && out.length < n; t++) { const a = rnd() * TAU, r = (0.1 + 0.9 * Math.sqrt(rnd())) * 96, x = Cc[0] + Math.cos(a) * r, z = Cc[1] + Math.sin(a) * r, h = H(x, z); if (h < minH || h > maxH || isletNatural(x, z) - h > 1.8) continue; if (nearest(x, z).dist < minD) continue; if (gap && trees.some(([tx, tz]) => Math.hypot(tx - x, tz - z) < gap)) continue; out.push([x, z, h]); } return out; };
