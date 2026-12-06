@@ -1,33 +1,37 @@
 {
- "at": "2026-12-05T04:29:12.714Z",
+ "at": "2026-12-06T03:11:51.376Z",
  "ok": 24,
  "ferry": 13,
  "total": 39,
- "home": 1823,
+ "home": 1764,
  "comps": [
   [
-   1823,
-   374871
+   1764,
+   374758
   ],
   [
    0,
-   195307
+   195543
   ],
   [
-   2652,
+   2593,
    88752
   ],
   [
-   3012,
-   4874
+   2930,
+   4918
   ],
   [
-   2181,
-   4090
+   2122,
+   4091
   ],
   [
-   3011,
-   2066
+   2912,
+   2075
+  ],
+  [
+   2929,
+   2075
   ]
  ],
  "links": [
@@ -42,7 +46,7 @@
     -801.8,
     -754.3
    ],
-   "ca": 1823,
+   "ca": 2624,
    "cb": 0
   },
   {
@@ -56,7 +60,7 @@
     -942,
     -818.4
    ],
-   "ca": 1823,
+   "ca": 1764,
    "cb": 0
   },
   {
@@ -70,8 +74,8 @@
     55.7,
     612.7
    ],
-   "ca": 1823,
-   "cb": 3012
+   "ca": 1764,
+   "cb": 2930
   },
   {
    "n": "Thuyền → Thành phố Tương lai",
@@ -84,8 +88,8 @@
     491.7,
     -44.7
    ],
-   "ca": 1823,
-   "cb": 2652
+   "ca": 1764,
+   "cb": 2593
   },
   {
    "n": "Phà vòng Làng chài Vịnh Én → Làng nổi trên biển",
@@ -98,8 +102,8 @@
     254.9,
     253.9
    ],
-   "ca": 1823,
-   "cb": 2915
+   "ca": 1764,
+   "cb": 2855
   },
   {
    "n": "Phà vòng Làng chài Vịnh Én → Bến Tây (cầu Làng Cổ)",
@@ -112,8 +116,8 @@
     -262.2,
     151.4
    ],
-   "ca": 1823,
-   "cb": 1823
+   "ca": 1764,
+   "cb": 1764
   },
   {
    "n": "Thuyền ra Hải đăng",
@@ -126,8 +130,8 @@
     -363.4,
     396.7
    ],
-   "ca": 1823,
-   "cb": 2974
+   "ca": 1764,
+   "cb": 2912
   }
  ],
  "rows": [
@@ -136,7 +140,7 @@
    "n": "Cổng trường (xuất phát)",
    "x": -65.6,
    "z": 9,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 0,
    "ferry": false,
    "snapD": 0,
@@ -148,7 +152,7 @@
    "n": "Đồi thông & Phố Đà Lạt",
    "x": 0,
    "z": -223,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 263,
    "ferry": false,
    "snapD": 0,
@@ -160,7 +164,7 @@
    "n": "Thư viện & Phố mua sắm",
    "x": 157.7,
    "z": -157.7,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 311,
    "ferry": false,
    "snapD": 0,
@@ -172,7 +176,7 @@
    "n": "Thể thao & Rubik Kart",
    "x": 223,
    "z": 0,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 313,
    "ferry": false,
    "snapD": 0,
@@ -184,7 +188,7 @@
    "n": "Làng nổi trên biển",
    "x": 285.7,
    "z": 285.7,
-   "comp": 2915,
+   "comp": 2855,
    "walk": null,
    "ferry": true,
    "snapD": 6.4,
@@ -196,7 +200,7 @@
    "n": "Sân bay Cánh Diều",
    "x": 157.7,
    "z": 157.7,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 294,
    "ferry": false,
    "snapD": 2,
@@ -208,7 +212,7 @@
    "n": "Công viên Safari",
    "x": 0,
    "z": 223,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 240,
    "ferry": false,
    "snapD": 0,
@@ -220,7 +224,7 @@
    "n": "Học viện Hoa Phượng",
    "x": -157.7,
    "z": 157.7,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 185,
    "ferry": false,
    "snapD": 0,
@@ -232,7 +236,7 @@
    "n": "Resort Biển Xanh",
    "x": -223,
    "z": 0,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 177,
    "ferry": false,
    "snapD": 0,
@@ -244,7 +248,7 @@
    "n": "Rừng & Đền Tri Thức",
    "x": -157.7,
    "z": -157.7,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 202,
    "ferry": false,
    "snapD": 2.8,
@@ -256,7 +260,7 @@
    "n": "Quảng trường",
    "x": -88.6,
    "z": 9,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 39,
    "ferry": false,
    "snapD": 5,
@@ -268,7 +272,7 @@
    "n": "Rừng Thiền (Đền Tri Thức)",
    "x": -157.7,
    "z": -157.7,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 202,
    "ferry": false,
    "snapD": 2.8,
@@ -280,7 +284,7 @@
    "n": "Rừng Thiên Định",
    "x": -180,
    "z": -280,
-   "comp": 2181,
+   "comp": 2122,
    "walk": null,
    "ferry": false,
    "snapD": 2.2,
@@ -352,7 +356,7 @@
    "n": "Núi Tuyết & Đài khí tượng",
    "x": 0,
    "z": -650,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 696,
    "ferry": false,
    "snapD": 0,
@@ -364,7 +368,7 @@
    "n": "Làng Cổ Việt Nam",
    "x": -660,
    "z": 140,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 646,
    "ferry": false,
    "snapD": 0,
@@ -376,7 +380,7 @@
    "n": "Quần đảo San Hô",
    "x": 60,
    "z": 660,
-   "comp": 3012,
+   "comp": 2930,
    "walk": null,
    "ferry": true,
    "snapD": 0,
@@ -388,7 +392,7 @@
    "n": "Thành phố Tương lai",
    "x": 660,
    "z": -60,
-   "comp": 2652,
+   "comp": 2593,
    "walk": null,
    "ferry": true,
    "snapD": 0,
@@ -400,7 +404,7 @@
    "n": "Học viện vòng cung",
    "x": 0,
    "z": -74.5,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 125,
    "ferry": false,
    "snapD": 0,
@@ -412,7 +416,7 @@
    "n": "Nhà thể chất mở",
    "x": -44.2,
    "z": -60,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 77,
    "ferry": false,
    "snapD": 0,
@@ -424,8 +428,8 @@
    "n": "Thư viện mở",
    "x": 44.2,
    "z": -60,
-   "comp": 1823,
-   "walk": 156,
+   "comp": 1764,
+   "walk": 155,
    "ferry": false,
    "snapD": 0,
    "seen": 1,
@@ -436,10 +440,10 @@
    "n": "Hải đăng Mũi Sóng",
    "x": -363.4,
    "z": 396.7,
-   "comp": 2974,
+   "comp": 2912,
    "walk": null,
    "ferry": true,
-   "snapD": 5.7,
+   "snapD": 5,
    "seen": 1,
    "ok": false
   },
@@ -448,7 +452,7 @@
    "n": "Bến thuyền ra Hải đăng",
    "x": -197.6,
    "z": 215.7,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 259,
    "ferry": false,
    "snapD": 0,
@@ -472,7 +476,7 @@
    "n": "Đảo Đồi Thông",
    "x": -491.4,
    "z": -152,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 532,
    "ferry": false,
    "snapD": 1.4,
@@ -484,7 +488,7 @@
    "n": "Ga Tàu Pha Lê",
    "x": -234,
    "z": -108.6,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 231,
    "ferry": false,
    "snapD": 1.4,
@@ -508,7 +512,7 @@
    "n": "Làng chài Vịnh Én",
    "x": 230.6,
    "z": 97.9,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 333,
    "ferry": false,
    "snapD": 0,
@@ -520,7 +524,7 @@
    "n": "Bến phà Làng chài",
    "x": 278.6,
    "z": 100.9,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 386,
    "ferry": false,
    "snapD": 0,
@@ -532,7 +536,7 @@
    "n": "Bến phà Làng nổi",
    "x": 254.9,
    "z": 253.9,
-   "comp": 2915,
+   "comp": 2855,
    "walk": null,
    "ferry": true,
    "snapD": 0,
@@ -544,7 +548,7 @@
    "n": "Bến phà Tây (cầu Làng Cổ)",
    "x": -262.2,
    "z": 151.4,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 254,
    "ferry": false,
    "snapD": 0,
@@ -556,7 +560,7 @@
    "n": "Lồng bè nuôi cá",
    "x": 306.9,
    "z": 71.6,
-   "comp": 2847,
+   "comp": 2786,
    "walk": null,
    "ferry": false,
    "snapD": 0,
@@ -568,7 +572,7 @@
    "n": "Ga tàu (đảo chính)",
    "x": -234,
    "z": -108.6,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 231,
    "ferry": false,
    "snapD": 1.4,
@@ -592,7 +596,7 @@
    "n": "Đảo Đồi Thông",
    "x": -491.4,
    "z": -152,
-   "comp": 1823,
+   "comp": 1764,
    "walk": 532,
    "ferry": false,
    "snapD": 1.4,
@@ -602,7 +606,15 @@
  ],
  "errors": [
   "Failed to load resource: the server responded with a status of 404 (Not Found)",
-  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshToonMaterial\n\nProgram Info Log: \n\n",
+  "THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshToonMaterial\n\nProgram Info Log: \n\n",
+  "THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshBasicMaterial\n\nProgram Info Log: \n\n",
+  "THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshBasicMaterial\n\nProgram Info Log: \n\n",
+  "THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshToonMaterial\n\nProgram Info Log: \n\n",
+  "THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: MeshToonMaterial\n\nProgram Info Log: \n\n",
+  "THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nMaterial Name: baked-kit/qn_tree_c\nMaterial Type: MeshToonMaterial\n\nProgram Info Log: \n\n",
+  "THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nMaterial Name: colormap\nMaterial Type: MeshToonMaterial\n\nProgram Info Log: \n\n"
  ],
- "sec": 815
+ "sec": 809
 }

@@ -38,6 +38,9 @@ await page.evaluate(() => {
   const r = c.post.render; c.post.render = function () { c.renderer.info.reset(); const s = performance.now(); r.call(this); const d = performance.now() - s; P.t.render = (P.t.render || 0) + d; P.n++; P.calls += c.renderer.info.render.calls; P.tris += c.renderer.info.render.triangles; };
   let last = performance.now(); (function loop() { const n = performance.now(), d = n - last; last = n; P.frame += d; P.raf++; P.maxFrame = Math.max(P.maxFrame, d); requestAnimationFrame(loop); })();
 });
+// hướng đi: theo trục cổng trường (+x, lòng vòm mở hoàn toàn) — camera xuất phát nhìn chéo φ (ocean.js) sẽ đâm vào trụ cổng/góc tường
+await page.evaluate(() => { const P = __island.player; P.cam.yaw = -Math.PI / 2; P.cam.yawV = 0; P.snapCamera && P.snapCamera(); });
+await page.waitForTimeout(3000);   // khởi động: GPU biên dịch shader các khối mới vào tầm nhìn, chưa đo
 const before = await page.evaluate(() => ({ x: __island.player.pos.x, z: __island.player.pos.z, frozen: __island.player.frozen, modal: document.body.classList.contains('rs-modal') }));
 console.log('Trước khi đi:', JSON.stringify(before));
 await page.evaluate(() => { const P = __perf; P.t = {}; P.n = 0; P.calls = 0; P.tris = 0; P.sim = 0; P.frame = 0; P.maxFrame = 0; P.raf = 0; });
@@ -61,7 +64,7 @@ if (moved < Math.max(0.5, expect * 0.3)) fails.push(`nhân vật không di chuy�
 const perf = await page.evaluate(() => { const P = __perf, n = Math.max(1, P.n), t = {}; for (const k in P.t) t[k] = +(P.t[k] / n).toFixed(2); return { frames: P.n, drawCalls: Math.round(P.calls / n), triangles: Math.round(P.tris / n), msPerFrame: t, geometries: __island.renderer.info.memory.geometries, textures: __island.renderer.info.memory.textures, programs: __island.renderer.info.programs.length }; });
 console.log('Hiệu năng (trung bình mỗi khung):', JSON.stringify(perf, null, 1));
 // màn hình đơn sắc? lấy mẫu pixel ảnh chụp
-const png = await page.screenshot(SHOT ? { path: SHOT } : {});
+let png; try { png = await page.screenshot(SHOT ? { path: SHOT } : {}); } catch (e) { await page.waitForTimeout(1500); png = await page.screenshot({ ...(SHOT ? { path: SHOT } : {}), timeout: 60000 }); }   // GPU bận: chụp lại 1 lần (Page.captureScreenshot)
 const stats = await page.evaluate(async b64 => {
   const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
   const c = document.createElement('canvas'); c.width = 64; c.height = 64; const k = c.getContext('2d'); k.drawImage(img, 0, 0, 64, 64);
