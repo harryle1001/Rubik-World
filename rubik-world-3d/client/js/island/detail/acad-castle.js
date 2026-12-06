@@ -107,43 +107,76 @@ export function buildDetail(ctx, root) {
   }
   st.cyl(fx, Y + 0.45, fz, 1.05, 1.15, PAL.stoneWarm.color, 8, 0.82);
   st.cyl(fx, Y + 1.55, fz, 0.9, 0.12, PAL.brass.color, 8, 0.9);
-  // Trụ tinh thể chính + 4 nhánh pha lê nghiêng nổi bật giữa sân
-  gl.add(new THREE.OctahedronGeometry(0.68, 0), AQUA_CRYSTAL, fx, Y + 2.95, fz, 0.3, 0, 0, 0.85, 2.25, 0.85);
+  // Trụ tinh thể chính + 4 nhánh pha lê nghiêng nổi bật giữa sân + 4 cụm tinh thể góc sân trong
+  gl.add(new THREE.OctahedronGeometry(0.84, 0), AQUA_CRYSTAL, fx, Y + 3.25, fz, 0.3, 0, 0, 0.95, 2.75, 0.95);
   for (let k = 0; k < 4; k++) {
     const a = k * Math.PI / 2 + Math.PI / 4;
     gl.add(
-      new THREE.OctahedronGeometry(0.36, 0),
+      new THREE.OctahedronGeometry(0.45, 0),
       k % 2 ? AMETHYST : PAL.rubikB.color,
-      fx + Math.cos(a) * 0.72, Y + 2.15, fz + Math.sin(a) * 0.72,
-      a, 0.42, 0, 0.75, 1.75, 0.75,
+      fx + Math.cos(a) * 0.84, Y + 2.25, fz + Math.sin(a) * 0.84,
+      a, 0.42, 0, 0.85, 2.05, 0.85,
     );
   }
-
-  // 2. Tám tinh thể nổi trên chóp tháp (0,8 × 1,6 × 0,8 m) ở các chóp tháp nhìn rõ từ cả góc ground & top
-  const spireTips = [
-    [-12, Y + 21 + 4.2 * PHI ** 3 + 1.4, 38, AMETHYST],
-    [12, Y + 21 + 4.2 * PHI ** 3 + 1.4, 38, PAL.rubikB.color],
-    [-36, Y + 13 + 5 + 7.9 + 1.3, -43, AMETHYST],
-    [-36, Y + 13 + 5 + 7.9 + 1.3, -9, PAL.rubikB.color],
-    [36, Y + 13 + 5 + 7.9 + 1.3, -9, PAL.rubikR.color],
-    [36, Y + 13 + 5 + 7.9 + 1.3, -43, AMETHYST],
-    [-11.2, Y + 22.8, -55, PAL.rubikB.color],
-    [11.2, Y + 22.8, -55, PAL.rubikR.color],
+  const cornerCrystals = [
+    [-26.2, -52.2, AMETHYST],
+    [26.2, -52.2, PAL.rubikB.color],
+    [-26.2, 24.8, PAL.rubikR.color],
+    [26.2, 24.8, AQUA_CRYSTAL],
   ];
-  for (const [tx, ty, tz, tc] of spireTips) {
-    gl.add(new THREE.OctahedronGeometry(0.42, 0), tc, tx, ty, tz, 0.35, 0, 0, 0.95, 1.9, 0.95);
-    gl.add(new THREE.OctahedronGeometry(0.18, 0), PAL.lampGlow.color, tx + 0.52, ty - 0.25, tz, 0, 0, 0, 0.8, 1.3, 0.8);
+  for (const [cx, cz, cc] of cornerCrystals) {
+    st.box(cx - 0.55, cx + 0.55, Y, Y + 0.9, cz - 0.55, cz + 0.55, PAL.stoneWarm.color);
+    st.box(cx - 0.62, cx + 0.62, Y + 0.85, Y + 1.02, cz - 0.62, cz + 0.62, PAL.stoneCreamL.color);
+    gl.add(new THREE.OctahedronGeometry(0.46, 0), cc, cx, Y + 2.15, cz, 0.4, 0, 0, 0.95, 2.35, 0.95);
+    gl.add(new THREE.OctahedronGeometry(0.24, 0), PAL.lampGlow.color, cx + 0.34, Y + 1.65, cz - 0.2, 0.1, 0.25, 0, 0.8, 1.7, 0.8);
   }
 
-  // 3. Mười sáu cờ phướn treo tường sân trong (0,8 × 2,6 × 0,1 m, trên mái hành lang vòm Y + 10,8)
-  const bannerCols = [PAL.rubikR.color, PAL.rubikB.color, PAL.rubikY.color, PAL.rubikG.color, AMETHYST];
-  const banners = [];
-  const westZ = [-48, -36, -24, -14, 12, 22];
-  westZ.forEach((u, i) => banners.push([-31.88, Y + 11.2, u, Math.PI / 2, 1.0, bannerCols[i % bannerCols.length]]));
-  westZ.forEach((u, i) => banners.push([31.88, Y + 11.2, u, -Math.PI / 2, 1.0, bannerCols[(i + 2) % bannerCols.length]]));
-  for (const [vx, uz, ry, ci] of [[-21, 29.88, Math.PI, 0], [21, 29.88, Math.PI, 1], [-7.5, -54.88, 0, 2], [7.5, -54.88, 0, 4]]) {
-    banners.push([vx, Y + 11.8, uz, ry, 1.0, bannerCols[ci]]);
+  // 2. Tinh thể nổi trên chóp tháp phóng ×φ (nhô cao rõ rệt từ trên cao lẫn góc ground)
+  const spireTips = [
+    [-12, Y + 21 + 4.2 * PHI ** 3 + 2.2, 38, AMETHYST],
+    [12, Y + 21 + 4.2 * PHI ** 3 + 2.2, 38, PAL.rubikB.color],
+    [-36, Y + 13 + 5 + 7.9 + 2.0, -43, AMETHYST],
+    [-36, Y + 13 + 5 + 7.9 + 2.0, -9, PAL.rubikB.color],
+    [36, Y + 13 + 5 + 7.9 + 2.0, -9, PAL.rubikR.color],
+    [36, Y + 13 + 5 + 7.9 + 2.0, -43, AMETHYST],
+    [-11.2, Y + 23.6, -55, PAL.rubikB.color],
+    [11.2, Y + 23.6, -55, PAL.rubikR.color],
+    // 4 chóp tháp góc trên nóc sân Đại Sảnh + 4 tháp góc cao nhất
+    [-34, Y + 34 + 2.6 * PHI ** 3 + 1.2, 30.5, AMETHYST],
+    [34, Y + 34 + 2.6 * PHI ** 3 + 1.2, 30.5, PAL.rubikB.color],
+    [-36, Y + 34 + 2.6 * PHI ** 3 + 1.2, -98.5, PAL.rubikR.color],
+    [36, Y + 34 + 2.6 * PHI ** 3 + 1.2, -98.5, AMETHYST],
+    [-116.5, Y + 55 + 6.5 * PHI ** 3 + 2.5, 38, AMETHYST],
+    [116.5, Y + 55 + 6.5 * PHI ** 3 + 2.5, 38, PAL.rubikB.color],
+    [116.5, Y + 55 + 6.5 * PHI ** 3 + 2.5, -106, PAL.rubikR.color],
+    [-116.5, Y + 34 + 5.5 * PHI ** 3 + 2.2, -106, AQUA_CRYSTAL],
+  ];
+  const spireR = 0.42 * PHI, spireH = 1.9 * PHI, sparkR = 0.18 * PHI;
+  for (const [tx, ty, tz, tc] of spireTips) {
+    gl.add(new THREE.OctahedronGeometry(spireR, 0), tc, tx, ty, tz, 0.35, 0, 0, 1.15, spireH, 1.15);
+    gl.add(new THREE.OctahedronGeometry(sparkR, 0), PAL.lampGlow.color, tx + 0.78, ty - 0.32, tz, 0.2, 0, -0.25, 0.9, 1.65, 0.9);
+    gl.add(new THREE.OctahedronGeometry(sparkR * 0.85, 0), tc, tx - 0.68, ty - 0.42, tz + 0.32, -0.3, 0.25, 0.2, 0.85, 1.5, 0.85);
   }
+
+  // 3. Cờ phướn treo tường phóng √φ (~1.27×, treo gọn trên mảng tường hành lang để không che vòm ở góc ground nhưng vẫn rõ từ trên)
+  const bannerCols = [PAL.rubikR.color, PAL.rubikB.color, PAL.rubikY.color, PAL.rubikG.color, AMETHYST];
+  const banners = [], BSC = Math.sqrt(PHI);
+  const westZ = [-48, -36, -24, -14, 12, 22];
+  westZ.forEach((u, i) => banners.push([-31.88, Y + 11.4, u, Math.PI / 2, BSC, bannerCols[i % bannerCols.length]]));
+  westZ.forEach((u, i) => banners.push([31.88, Y + 11.4, u, -Math.PI / 2, BSC, bannerCols[(i + 2) % bannerCols.length]]));
+  for (const [vx, uz, ry, ci] of [[-21, 29.88, Math.PI, 0], [21, 29.88, Math.PI, 1], [-7.5, -54.88, 0, 2], [7.5, -54.88, 0, 4]]) {
+    banners.push([vx, Y + 12.0, uz, ry, BSC, bannerCols[ci]]);
+  }
+  // Cờ thêm tại Sân Luyện Đũa, Sân Thảo Mộc & mặt tiền ngoài
+  [-42, -20, 4, 22].forEach((u, i) => {
+    banners.push([-40.12, Y + 11.4, u, -Math.PI / 2, BSC, bannerCols[(i + 1) % bannerCols.length]]);
+    banners.push([-108.38, Y + 11.8, u, Math.PI / 2, BSC, bannerCols[(i + 3) % bannerCols.length]]);
+    banners.push([40.12, Y + 11.4, u, Math.PI / 2, BSC, bannerCols[(i + 2) % bannerCols.length]]);
+    banners.push([108.38, Y + 11.8, u, -Math.PI / 2, BSC, bannerCols[i % bannerCols.length]]);
+  });
+  [-80, -52, -24, 24, 52, 80].forEach((vx, i) => {
+    banners.push([vx, Y + 12.2, 38.12, 0, BSC, bannerCols[i % bannerCols.length]]);
+  });
 
   // 4. Sáu luống hoa bậc + 16 chậu hoa đá gộp thẳng vào khối tĩnh st (giữ tổng ≤ 4–5 lần vẽ và nướng AO được)
   const bedGeo = flowerBedProto();
