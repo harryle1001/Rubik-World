@@ -99,7 +99,7 @@ function addCitySteer(P, H, by, bz, bw, up, bk, barCol, gripCol, lever = true, b
 }
 
 export function makeBike(idx) {
-  const id = idx % BIKES.length, S = BIKES[id], c = S.color, g = new THREE.Group(), parts = [], wheels = [];
+  const id = idx % BIKES.length, S = BIKES[id], c = S.color, g = new THREE.Group(), parts = [], wheels = [], FRONT = [];   // FRONT: chắn bùn/giỏ/đèn trước → xoay theo tay lái
   const T = (a, b, r = 0.033, col = c) => parts.push(S.bamboo && col === c ? tube(a, b, r * 1.25, col, 5) : tube(a, b, r, col));
   const studDisc = (P, rw) => { P.push(paint(new THREE.CylinderGeometry(0.105, 0.105, 0.008, 8).rotateZ(Math.PI / 2).translate(0.056, 0, 0), METAL));   // 07: đĩa phanh + gai nhỏ ôm mặt lốp (quay cùng bánh, bẻ lái theo bánh)
     for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; P.push(box(0.034, 0.006, 0.015, TIRE, 0, Math.cos(a) * (rw + 0.038), Math.sin(a) * (rw + 0.038), a)); } };
@@ -140,11 +140,18 @@ export function makeBike(idx) {
     bend(parts, [[0, 0.73, 0.425], [0, 0.53, 0.30], [0, 0.41, 0.16], [0, 0.36, 0.07], C], 0.021, c, 4);
     bend(parts, [[0, 0.82, 0.40], [0, 0.62, 0.28], [0, 0.49, 0.14], [0, 0.46, 0.04], [0, 0.46, -0.05]], 0.017, c, 4);
     addFender(parts, rB, 0.045, zB, c, -0.15, Math.PI * 1.0, true);
+    { const iF = parts.length;   // → cụm trước (xoay theo tay lái)
     addFender(parts, rF, 0.045, zF, c, -0.05, Math.PI * 0.72, true);
+    FRONT.push(...parts.splice(iF));
+    }
     addRack(parts, -0.82, -0.32, 0.77, c, A, METAL);
     addChaincase(parts, C, A, c, false);
+    { const iF = parts.length;   // → cụm trước (xoay theo tay lái)
     addLamp(parts, 0, 0.73, 0.76, DARK, '#f2d14e', 0.044, 0.056);
+    FRONT.push(...parts.splice(iF));
+    }
     parts.push(box(0.028, 0.05, 0.03, '#d9382e', 0, 0.49, -0.92)); // đèn hậu
+    { const iF = parts.length;   // → cụm trước (xoay theo tay lái)
     // Giỏ gỗ nan trước cao thoáng, đứng gọn trước cổ lái
     parts.push(box(0.28, 0.016, 0.20, '#9a6532', 0, 0.745, 0.60));
     for (const sx of [-1, 1]) {
@@ -156,6 +163,8 @@ export function makeBike(idx) {
       for (const s of [-1, 1]) parts.push(box(0.014, 0.022, 0.20, '#b87c40', s * 0.138, y, 0.60));
     }
     parts.push(box(0.28, 0.022, 0.014, '#b87c40', 0, 0.895, 0.50), box(0.28, 0.022, 0.014, '#b87c40', 0, 0.795, 0.50));
+    FRONT.push(...parts.splice(iF));
+    }
     addSprungSaddle(parts, saddle, BROWN, DARK);
   } else if (id === 1) { // 01 Xích lô: mui bạt kem xoè quạt rộng cao + 5 gọng đen lộ rõ, thùng xanh bầu tròn ôm bánh, ghế đệm đỏ có tay vịn, bậc để chân gỗ dài
     for (const s of [-1, 1]) {
@@ -207,11 +216,17 @@ export function makeBike(idx) {
     bend(parts, [[0, 0.73, 0.395], [0, 0.54, 0.26], [0, 0.42, 0.14], [0, 0.36, 0.06], C], 0.022, c, 4);
     bend(parts, [[0, 0.87, 0.35], [0, 0.66, 0.24], [0, 0.52, 0.13], [0, 0.46, 0.04], [0, 0.46, -0.05]], 0.018, c, 4);
     addFender(parts, rB, 0.045, zB, c, -0.15, Math.PI * 1.0, true);
+    { const iF = parts.length;   // → cụm trước (xoay theo tay lái)
     addFender(parts, rF, 0.045, zF, c, -0.05, Math.PI * 0.72, true);
+    FRONT.push(...parts.splice(iF));
+    }
     parts.push(box(0.08, 0.08, 0.03, '#e8e6de', 0, 0.41, -0.91, 0.25)); // đuôi chắn bùn trắng kiểu Hà Lan
     addRack(parts, -0.82, -0.32, 0.775, c, A, null, true);
     addChaincase(parts, C, A, c, true);
+    { const iF = parts.length;   // → cụm trước (xoay theo tay lái)
     addLamp(parts, 0, 0.89, 0.41, '#b89342', '#f2d14e', 0.044, 0.075, true);
+    FRONT.push(...parts.splice(iF));
+    }
     parts.push(box(0.028, 0.05, 0.03, '#d9382e', 0, 0.49, -0.92));
     addSprungSaddle(parts, saddle, LEATHER, METAL);
   } else if (id === 3) { // 03 Bakfiets: thùng gỗ ván ngang cao & dài loe về trước, ống lái dài thẳng đứng sau thùng, đèn vàng ở mũi thùng, chân chống giữa dưới thùng
@@ -226,7 +241,10 @@ export function makeBike(idx) {
     bend(parts, [C, [0, 0.29, 0.49], [0, 0.28, 1.06], [0, 0.56, 1.24]], 0.026, fc, 4);
     parts.push(tube([0, 0.54, 1.23], [0, 0.69, 1.25], 0.024, fc, 4), tube([0.04, 0.30, 0.50], [0.04, 0.42, 1.22], 0.008, METAL, 3));
     addFender(parts, rB, 0.045, zB, fc, -0.15, Math.PI * 1.0, true);
+    { const iF = parts.length;   // → cụm trước (xoay theo tay lái)
     addFender(parts, rF0, tF0, zF, fc, -0.05, Math.PI * 0.75, true);
+    FRONT.push(...parts.splice(iF));
+    }
     addRack(parts, -0.82, -0.32, 0.745, fc, A);
     addChaincase(parts, C, A, fc, true);
     addLamp(parts, 0, 0.68, 1.30, '#d8a832', '#f2e070', 0.048, 0.062, true);
@@ -254,11 +272,18 @@ export function makeBike(idx) {
     bend(parts, [[0, 0.73, 0.425], [0, 0.53, 0.30], [0, 0.41, 0.16], [0, 0.36, 0.07], C], 0.021, c, 4);
     bend(parts, [[0, 0.82, 0.40], [0, 0.62, 0.28], [0, 0.49, 0.14], [0, 0.46, 0.04], [0, 0.46, -0.05]], 0.017, c, 4);
     addFender(parts, rB, 0.045, zB, c, -0.15, Math.PI * 1.0, true);
+    { const iF = parts.length;   // → cụm trước (xoay theo tay lái)
     addFender(parts, rF, 0.045, zF, c, -0.05, Math.PI * 0.72, true);
+    FRONT.push(...parts.splice(iF));
+    }
     addRack(parts, -0.82, -0.34, 0.77, DARK, A);
     addChaincase(parts, C, A, c, true);
+    { const iF = parts.length;   // → cụm trước (xoay theo tay lái)
     addLamp(parts, 0, 0.73, 0.76, DARK, '#f2d14e', 0.042, 0.052);
+    FRONT.push(...parts.splice(iF));
+    }
     parts.push(box(0.028, 0.05, 0.03, '#d9382e', 0, 0.49, -0.92));
+    { const iF = parts.length;   // → cụm trước (xoay theo tay lái)
     // Giỏ lưới sắt đen trước hạ vừa sát chắn bùn
     const bw0 = 0.155, bd0 = 0.11, zc = 0.60;
     for (const s of [-1, 1]) {
@@ -273,6 +298,8 @@ export function makeBike(idx) {
     }
     for (const xOff of [-0.055, 0, 0.055]) parts.push(tube([xOff, 0.755, zc + 0.09], [xOff, 0.935, zc + bd0], 0.005, DARK, 3));
     parts.push(box(0.24, 0.012, 0.16, DARK, 0, 0.755, zc));
+    FRONT.push(...parts.splice(iF));
+    }
     // Ghế trẻ em sau: vỏ trắng ôm hông & vai, tựa đầu bo gọn + gác chân 2 bên + đệm cam
     parts.push(box(0.28, 0.06, 0.28, c, 0, 0.80, -0.58), box(0.24, 0.30, 0.055, c, 0, 0.97, -0.72, -0.22), box(0.18, 0.09, 0.05, c, 0, 1.13, -0.76, -0.15));
     parts.push(box(0.22, 0.05, 0.22, ORANGE, 0, 0.835, -0.57), box(0.17, 0.26, 0.04, ORANGE, 0, 0.97, -0.69, -0.22), box(0.12, 0.06, 0.03, ORANGE, 0, 1.12, -0.73, -0.15));
@@ -291,10 +318,16 @@ export function makeBike(idx) {
     parts.push(tube(C, ST, 0.021, c, 4), tube(ST, [saddle[0], saddle[1] - 0.01, saddle[2]], 0.014, METAL, 4), tube([0, 0.72, 0.43], [0, 0.86, 0.39], 0.023, c, 4));
     parts.push(tube(C, [0, 0.73, 0.425], 0.022, c, 4), tube(ST, [0, 0.84, 0.395], 0.021, c, 4)); // khung kim cương ống ngang thẳng
     addFender(parts, rB, 0.045, zB, c, -0.15, Math.PI * 1.0, true);
+    { const iF = parts.length;   // → cụm trước (xoay theo tay lái)
     addFender(parts, rF, 0.045, zF, c, -0.05, Math.PI * 0.72, true);
+    FRONT.push(...parts.splice(iF));
+    }
     addRack(parts, -0.82, -0.32, 0.76, c, A);
     addChaincase(parts, C, A, c, true);
+    { const iF = parts.length;   // → cụm trước (xoay theo tay lái)
     addLamp(parts, 0, 0.87, 0.47, '#e2ded2', '#f2d14e', 0.048, 0.078, true);
+    FRONT.push(...parts.splice(iF));
+    }
     parts.push(box(0.028, 0.05, 0.03, '#d9382e', 0, 0.49, -0.92), box(0.036, 0.036, 0.02, '#d9382e', 0, 0.755, -0.83));
     parts.push(box(0.12, 0.018, 0.02, METAL, 0, 0.72, 0.455));
     addSprungSaddle(parts, saddle, BROWN, METAL);
@@ -372,6 +405,8 @@ export function makeBike(idx) {
     for (const k of [1, -1]) parts.push(tube([xs, C[1] + k * cR, C[2]], [xs, B[1] + k * lR, B[2]], 0.007, '#4a4452', 3));
   }
   g.add(mesh(parts));
+  let front = null;
+  if (FRONT.length) { const fm = mesh(FRONT); fm.position.set(0, 0, -zF); front = new THREE.Group(); front.position.set(0, 0, zF); front.add(fm); g.add(front); }   // trục lái đứng qua tâm bánh trước (cùng trục ride.fork)
   const cr = new THREE.Group(); cr.position.set(...C); // đùi đĩa + bàn đạp
   cr.add(mesh([paint(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 6).rotateZ(Math.PI / 2), METAL), box(0.03, 0.03, 0.34, DARK, 0.08), box(0.03, 0.03, 0.34, DARK, -0.08), box(0.12, 0.03, 0.08, DARK, 0.15, 0, 0.17), box(0.12, 0.03, 0.08, DARK, -0.15, 0, -0.17)]));
   if (S.uni || S.penny) cr.scale.set(1.6, 1, 1);
@@ -398,7 +433,7 @@ export function makeBike(idx) {
   const ride = { hand: steer || g, hands: grips || [new THREE.Vector3(0.62, saddle[1] + 0.3, 0.05), new THREE.Vector3(-0.62, saddle[1] + 0.3, 0.05)], foot: cr,
     feet: [new THREE.Vector3(0.15, 0.03, 0.17), new THREE.Vector3(-0.15, 0.03, -0.17)], ankle: new THREE.Vector3(0, 0.07, -0.04),
     lean: S.drop ? 0.5 : S.fixie ? 0.42 : S.bmx || S.mtb ? 0.3 : S.recumb || S.velo ? -0.15 : S.upright || S.cruiser || S.uni ? 0.06 : 0.18,
-    gear: S.uni || S.penny ? 1 : S.bmx ? 2.2 : S.drop || S.fixie ? 3.2 : 2.6, fixed: !!(S.uni || S.penny || S.fixie), drive: S.uni || S.penny ? 0 : S.rickshaw ? 1 : wheels.length - 1, steer };
+    gear: S.uni || S.penny ? 1 : S.bmx ? 2.2 : S.drop || S.fixie ? 3.2 : 2.6, fixed: !!(S.uni || S.penny || S.fixie), drive: S.uni || S.penny ? 0 : S.rickshaw ? 1 : wheels.length - 1, steer, front };
   if (!trike && !S.uni && wheels[0]) wheels[0].m.rotation.order = 'YXZ', ride.fork = wheels[0].m;   // bánh trước xoay theo tay lái
   return { stand, tilt: stand && id !== 3 && id !== 4 ? -0.11 : 0, type: 'bike', style: idx % BIKES.length, info: S, group: g, wheels, crank: cr, mode, ride, lean: !trike && !S.uni, tris: tris(g), r: 2.6, label: `🚲 Lên xe: ${S.name} (${S.from})` };
 }

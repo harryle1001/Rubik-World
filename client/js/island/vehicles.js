@@ -293,7 +293,7 @@ export function createVehicles(ctx) {
       cad += ((coast || sp < 0.05 ? 0 : cadence(sp, cur.wheels[Rd.drive].r, Rd.gear)) - cad) * Math.min(1, dt * (Rd.fixed ? 8 : 2.6)); if (Rd.fixed) cad = Math.abs(ds) / dt / (2 * Math.PI * cur.wheels[Rd.drive].r * Rd.gear) || 0;
       cur.crank.rotation.x += cad * 2 * Math.PI * dt;
       // ghi đông bẻ theo lái: góc lái Ackermann δ = atan(L·ω / v)
-      steer = damp(steer, cl(Math.atan((zf - zb) * wr / Math.max(sp, 1.2)), -0.6, 0.6), steerSt, T.quick, dt); if (Rd.steer) Rd.steer.rotation.y = steer; if (Rd.fork) Rd.fork.rotation.y = steer;
+      steer = damp(steer, cl(Math.atan((zf - zb) * wr / Math.max(sp, 1.2)), -0.6, 0.6), steerSt, T.quick, dt); if (Rd.steer) Rd.steer.rotation.y = steer; if (Rd.fork) Rd.fork.rotation.y = steer; if (Rd.front) Rd.front.rotation.y = steer;   /* chắn bùn/giỏ/đèn trước (bikes.js ride.front) */
       // nghiêng vào cua đúng vật lý: tan θ = v·ω / g · đứng đạp thì xe lắc nhẹ theo nhịp bàn đạp · dừng chống chân thì nghiêng trái
       const tl = cur.lean ? -Math.atan(sp * wr / 9.8) : 0; lean = damp(lean, cl(tl, -0.5, 0.5), leanSt, T.quick, dt);
       pl.root.rotation.z = cur.lean ? lean + stand * Math.sin(cur.crank.rotation.x) * 0.07 - downW * 0.09 : 0;
