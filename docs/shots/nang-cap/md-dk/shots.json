@@ -1,213 +1,34 @@
 {
-  "res": [
-    {
-      "id": "D",
-      "n": "Thể thao & Rubik Kart",
-      "ground": {
-        "calls": 200,
-        "tris": 602099
-      },
-      "top": {
-        "calls": 219,
-        "tris": 699873
-      },
-      "detail": {
-        "visible": true,
-        "children": [
-          {
-            "name": "D-detail-static",
-            "type": "Mesh",
-            "count": null,
-            "tris": 16556
-          },
-          {
-            "name": "D-detail-outline",
-            "type": "Mesh",
-            "count": null,
-            "tris": 16556
-          },
-          {
-            "name": "D-detail-grass-pads",
-            "type": "Mesh",
-            "count": null,
-            "tris": 3200
-          },
-          {
-            "name": "D-detail-grass-tufts",
-            "type": "Mesh",
-            "count": 325,
-            "tris": 40
-          },
-          {
-            "name": "D-trees-0",
-            "type": "Mesh",
-            "count": 41,
-            "tris": 136
-          },
-          {
-            "name": "D-trees-1",
-            "type": "Mesh",
-            "count": 30,
-            "tris": 136
-          },
-          {
-            "name": "D-trees-2",
-            "type": "Mesh",
-            "count": 42,
-            "tris": 66
-          },
-          {
-            "name": "D-trees-3",
-            "type": "Mesh",
-            "count": 12,
-            "tris": 136
-          },
-          {
-            "name": "D-trees-4",
-            "type": "Mesh",
-            "count": 11,
-            "tris": 136
-          },
-          {
-            "name": "D-grass-bush-5",
-            "type": "Mesh",
-            "count": 68,
-            "tris": 112
-          }
-        ],
-        "tris": 19756,
-        "tufts": 325,
-        "solids": 67,
-        "counts": {
-          "bleacher": 2,
-          "scoreboard": 1,
-          "dugout": 2,
-          "pennant": 20,
-          "tires": 16,
-          "pot": 16,
-          "student": 6,
-          "umbrella": 2,
-          "strip": 12,
-          "bed": 9,
-          "bench": 4,
-          "grass": 33
-        }
-      },
-      "lowTop": {
-        "calls": 145,
-        "tris": 429487
-      },
-      "lowDetailVisible": false
-    },
-    {
-      "id": "K",
-      "n": "Sân bay Cánh Diều",
-      "ground": {
-        "calls": 253,
-        "tris": 549114
-      },
-      "top": {
-        "calls": 210,
-        "tris": 545359
-      },
-      "detail": {
-        "visible": true,
-        "children": [
-          {
-            "name": "K-detail-static",
-            "type": "Mesh",
-            "count": null,
-            "tris": 9774
-          },
-          {
-            "name": "K-detail-outline",
-            "type": "Mesh",
-            "count": null,
-            "tris": 9774
-          },
-          {
-            "name": "K-detail-glow",
-            "type": "Mesh",
-            "count": null,
-            "tris": 384
-          },
-          {
-            "name": "K-detail-grass-pads",
-            "type": "Mesh",
-            "count": null,
-            "tris": 3760
-          },
-          {
-            "name": "K-detail-grass-tufts",
-            "type": "Mesh",
-            "count": 304,
-            "tris": 40
-          },
-          {
-            "name": "K-trees-0",
-            "type": "Mesh",
-            "count": 31,
-            "tris": 136
-          },
-          {
-            "name": "K-trees-1",
-            "type": "Mesh",
-            "count": 31,
-            "tris": 136
-          },
-          {
-            "name": "K-trees-2",
-            "type": "Mesh",
-            "count": 33,
-            "tris": 66
-          },
-          {
-            "name": "K-trees-3",
-            "type": "Mesh",
-            "count": 6,
-            "tris": 136
-          },
-          {
-            "name": "K-trees-4",
-            "type": "Mesh",
-            "count": 7,
-            "tris": 136
-          },
-          {
-            "name": "K-grass-bush-5",
-            "type": "Mesh",
-            "count": 54,
-            "tris": 112
-          }
-        ],
-        "tris": 13918,
-        "tufts": 304,
-        "solids": 30,
-        "counts": {
-          "windsock": 2,
-          "kite": 5,
-          "tug": 3,
-          "pot": 8,
-          "student": 6,
-          "umbrella": 3,
-          "bed": 4,
-          "grass": 48,
-          "cone": 8,
-          "bench": 2,
-          "cargo": 1
-        }
-      },
-      "lowTop": {
-        "calls": 186,
-        "tris": 418977
-      },
-      "lowDetailVisible": false
-    }
-  ],
-  "errors": [
-    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
-    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
-    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
-    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
-  ]
+ "res": [
+  {
+   "id": "D",
+   "n": "Thể thao & Rubik Kart",
+   "ground": {
+    "calls": 194,
+    "tris": 604866
+   },
+   "top": {
+    "calls": 181,
+    "tris": 635552
+   }
+  },
+  {
+   "id": "K",
+   "n": "Sân bay Cánh Diều",
+   "ground": {
+    "calls": 255,
+    "tris": 621879
+   },
+   "top": {
+    "calls": 204,
+    "tris": 573021
+   }
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
 }
