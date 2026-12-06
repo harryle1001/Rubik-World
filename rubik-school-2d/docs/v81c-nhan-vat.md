@@ -80,3 +80,12 @@ Hạt giống cố định, tự kiểm mọi điểm ảnh thuộc 32 màu (tr�
   nhìn ngang: cổ trắng + cà vạt ở mép trước; lưng: khối vest trơn. Giày đen. Lớp vẽ đè cũ `#1d1d2b` của 'suit' bỏ (`v81cOwn` trả true).
 - Preview hàng 6: áo trắng 4 hướng · vest 4 hướng · vest đi trái 4 khung · nhảy 2 bộ · vest đi lên · áo trắng đi phải.
 - Chụp trong game: `URL=… PRESET=0 OUTFIT=suit node tools/art/v81c-shots.js <thư-mục>` (PLAYWRIGHT_BROWSERS_PATH=E:\ai-cache\ms-playwright).
+
+## v81p · Nhân vật chính dùng thẳng nét Flow (06/12 chiều)
+
+Người dùng thấy bản dựng bằng khuôn v81c "khác và xấu hơn" ảnh Flow → người chơi mặc 'school'/'suit' dùng khung lấy thẳng từ ảnh Flow.
+- Ảnh Flow là pixel art phóng ~5,73 lần (đo bằng biên màu) → `tools/art/flow-cat.js` lấy mẫu giữa ô, bỏ nền/bóng/viền lem, đặt vào ô 24×40 (chân hàng 38, đầu giữa cột 12).
+- `node tools/art/v81p-gen.js` → `assets/art-v81c/player.png` (+ preview), ghi bảng ô vào `/*V81P-MAP*/` của `js/ext/v81c-char.js`. Nguồn ở `tools/art/flow-nv/`.
+- Vest: tóc nâu → dải tóc đen của S1. Hướng phải = lật hướng trái. Thở: nửa trên hạ 1px. Nhảy: khung S2 (áo trắng) / khung đứng nhấc 3px (vest).
+- Chỉ người chơi; NPC và các trang phục khác vẫn là v81c. Tắt thử: `?nov81p`.
+- Còn dở: sheet áo trắng (S1 JPEG) và biểu cảm S2 bị nhoè → làm lại trong Flow từ sheet vest (cùng mặt), rồi thay `flow-nv/S1-ao-trang.png`, `S2-bieu-cam.png` và chạy lại gen.
