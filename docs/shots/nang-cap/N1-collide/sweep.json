@@ -6,13 +6,13 @@
   "dashes": 6,
   "pen": 0,
   "deep": 0,
-  "lowStep": 2,
+  "lowStep": 0,
   "doors": 0,
   "doorStuck": 0,
   "modes": [
    "run"
   ],
-  "minutes": 1.1,
+  "minutes": 1.2,
   "errors": [
    "Failed to load resource: the server responded with a status of 404 (Not Found)",
    "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -24,15 +24,15 @@
  },
  "spots": [
   {
-   "name": "(119.1, -170)",
+   "name": "(160.5, -166.4)",
    "kind": "outdoor",
    "zone": "",
    "at": [
-    118.9,
-    -170,
+    160.5,
+    -166.4,
     1.2
    ],
-   "cands": 53,
+   "cands": 46,
    "dashes": 6,
    "pen": 0,
    "deep": 0
@@ -41,37 +41,5 @@
  "pens": [],
  "deeps": [],
  "doors": [],
- "okShots": 0,
- "lows": [
-  {
-   "spot": "(119.1, -170)",
-   "mode": "run",
-   "d": 0.1119673398190173,
-   "x": 118.85,
-   "y": 1.65,
-   "z": -169.9848175048828,
-   "name": "town-eastC",
-   "par": "",
-   "at": [
-    118.85,
-    -170.00352265261026,
-    1.2
-   ]
-  },
-  {
-   "spot": "(119.1, -170)",
-   "mode": "run",
-   "d": 0.06900360275623284,
-   "x": 118.8499888833398,
-   "y": 1.65,
-   "z": -169.9848175048828,
-   "name": "town-eastC",
-   "par": "",
-   "at": [
-    118.84994714167128,
-    -170.24391739890305,
-    1.2
-   ]
-  }
- ]
+ "okShots": 0
 }
