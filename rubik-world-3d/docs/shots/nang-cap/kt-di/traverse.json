@@ -1,0 +1,110 @@
+{
+ "res": [
+  {
+   "name": "bãi tập greybox dựng được",
+   "pass": true,
+   "info": "(-38.8, -44.2) y 1.20"
+  },
+  {
+   "name": "leo mép 0.6 m",
+   "pass": true,
+   "info": "y 1.80 (nóc 1.80) · leo 1 · x 3.6"
+  },
+  {
+   "name": "leo mép 1 m",
+   "pass": true,
+   "info": "y 2.20 (nóc 2.20) · leo 1 · x 8.7"
+  },
+  {
+   "name": "leo mép 1.6 m",
+   "pass": true,
+   "info": "y 2.80 (nóc 2.80) · leo 1 · x 13.6"
+  },
+  {
+   "name": "mép 2,2 m: không leo (phải dùng thang)",
+   "pass": true,
+   "info": "y 1.20"
+  },
+  {
+   "name": "nhảy rào 0,9 m",
+   "pass": true,
+   "info": "x 25.41 (rào ở 24)"
+  },
+  {
+   "name": "tường 1,5 m: không nhảy/leo qua (trượt dọc tường)",
+   "pass": true,
+   "info": "x 28.5 z 0.6"
+  },
+  {
+   "name": "thang: bám → leo → bước lên đỉnh tháp",
+   "pass": true,
+   "info": "y 6.20"
+  },
+  {
+   "name": "thang: leo xuống tới đất",
+   "pass": true,
+   "info": "y 1.20"
+  },
+  {
+   "name": "rón rén: thấp người, đi chậm ≤ 3,5 m/s, nút Đứng",
+   "pass": true,
+   "info": "tốc độ 3.40 · nút C🐾 Đứng"
+  },
+  {
+   "name": "rón rén: bấm lại C đứng dậy",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "trượt dốc cỏ: nút 🛝 hiện khi xuống dốc, trượt xuống thấp hơn",
+   "pass": true,
+   "info": "nút true · trượt true · dốc 36° · 6.6 → 1.1 m"
+  },
+  {
+   "name": "bơi tới cầu tàu → tự bám mép trèo lên (cầu 1,1 m hoặc ghe đậu cạnh cầu)",
+   "pass": false,
+   "info": "y -0.18"
+  },
+  {
+   "name": "bơi tới thang cầu tàu → leo lên mặt cầu",
+   "pass": true,
+   "info": "y 1.10"
+  },
+  {
+   "name": "lội nước sâu ~0,5 m: chậm lại",
+   "pass": false,
+   "info": "hệ số 1.00 · bơi false · y -0.23"
+  },
+  {
+   "name": "chạy ra biển giữ Q: bơi trên mặt, không tự lặn",
+   "pass": true,
+   "info": "bơi true · lặn false"
+  },
+  {
+   "name": "phà đang chạy: đứng yên trên boong không trượt",
+   "pass": true,
+   "info": "trôi 0.000 m · phà 8.0 m/s"
+  },
+  {
+   "name": "phà: đi dạo trên boong (vẫn ở trên phà)",
+   "pass": true,
+   "info": "đi 0.82 m"
+  },
+  {
+   "name": "thang trong thế giới (làng chài, hải đăng, chòi cây…)",
+   "pass": true,
+   "info": "treehouse 8.1→13.1 m · village -1.6→1.1 m · lighthouse -1.6→1.2 m"
+  },
+  {
+   "name": "chòi cây: leo thang dây lên sàn 5 m",
+   "pass": true,
+   "info": "y 13.12 / 13.12"
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}
