@@ -54,6 +54,8 @@ export class Acc {
   torus(x, y, z, r, col, ry = 0, rx = 0) { this._add(this.s, G.torus, col, x, y, z, r, r, r, ry, rx, 0); }
   /** miếng lát phẳng nằm ngang w × d, y = độ cao mặt */
   flat(x, y, z, w, d, col, ry = 0) { this._add(this.f, G.flat, col, x, y, z, w, 1, d, ry); }
+  /** mảng mặt đất dày 2,5 cm (cỏ tươi, lối lát, thảm): dùng polygonOffset trong lưới -flat */
+  pad(x, y, z, w, d, col, ry = 0, round = false) { this._add(this.f, round ? G.cyl8 : G.box, col, x, y, z, round ? w / 2 : w, 0.025, round ? d / 2 : d, ry); }
   /** cờ đuôi nheo tam giác 2 mặt: cạnh trên ở độ cao y, rộng w, dài h, ry hướng dây */
   flag(x, y, z, w, h, col, ry = 0, rx = 0) { this._add(this.s, G.tri, col, x, y, z, w, h, 1, ry, rx, 0); }
   merge(list) { if (!list.length) return null; const g = mergeGeometries(list, false); list.forEach(q => q.dispose()); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
@@ -68,7 +70,7 @@ export class Acc {
     const gg = this.merge(this.g);
     if (gg) { const m = new THREE.Mesh(gg, mat('lampGlow')); m.name = name + '-glow'; m.castShadow = false; m.userData.noSplit = true; root.add(m); }
     const fg = this.merge(this.f);
-    if (fg) { const fm = toon('#ffffff', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); const m = new THREE.Mesh(fg, fm); m.name = name + '-flat'; m.castShadow = false; m.receiveShadow = true; m.userData.noSplit = true; root.add(m); }
+    if (fg) { const fm = toon('#ffffff', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); const m = new THREE.Mesh(fg, fm); m.name = name + '-flat'; m.castShadow = false; m.receiveShadow = true; m.userData.noSplit = true; m.userData.noCollide = true; root.add(m); }
     root.userData.tris = Math.round(this.tris); root.userData.counts = this.n; return root;
   }
 }
@@ -277,8 +279,79 @@ export function tuftMesh(list, name) {
   im.instanceMatrix.needsUpdate = true; im.name = name + '-grass-tufts'; im.castShadow = false; im.receiveShadow = false; im.userData.itemR = 0.35; im.computeBoundingSphere();
   return im;
 }
-/** Gói thành group '<khu>-detail' (lưới tĩnh + viền + phát sáng + gạch + cỏ), đăng ký hộp va chạm và đưa vào root. */
-export function finish(root, name, A, tuftList, ctx) {
+// ---------- cây/bụi InstancedMesh & mảng cỏ tươi ----------
+const TREE = [
+  ['leaf', 'grass', 'round'],
+  ['leafD', 'leaf', 'round'],
+  ['forest', 'leafD', 'pine'],
+  ['rubikY', 'rubikO', 'round'],
+  ['grass', 'leaf', 'bush'],
+];
+function treeGeo(t) {
+  const [c1, c2, kind] = TREE[t], A = new Acc();
+  if (kind === 'bush') {
+    A.ico(0, 0.45, 0, 0.65, c1, 0.78, t); A.ico(0.45, 0.32, 0.18, 0.45, c2, 0.75, t + 1);
+  } else {
+    A.cyl(0, 0, 0, 0.2, 1.9, 'woodD', 6);
+    if (kind === 'round') {
+      A.ico(0, 3.1, 0, 1.35, c1, 0.92, t); A.ico(0.55, 3.6, 0.25, 0.88, c2, 0.88, t + 1); A.ico(-0.5, 2.9, -0.25, 0.78, c2, 0.88, t + 2);
+    } else {
+      A.cone(0, 1.8, 0, 1.4, 1.9, c1); A.cone(0, 3.0, 0, 1.1, 1.7, c2); A.cone(0, 4.1, 0, 0.75, 1.5, c1);
+    }
+  }
+  return A.merge(A.s);
+}
+/** list [x, y, z, s, ry, loại] → mảng InstancedMesh (mỗi loại 1 lần vẽ, không đổ bóng); thân cây thêm vòng chặn vào ctx.colliders. */
+export function treeLayer(list, name, ctx) {
+  const out = [], by = {};
+  for (const it of list) (by[it[5]] = by[it[5]] || []).push(it);
+  for (const t in by) {
+    const L = by[t], bush = TREE[t][2] === 'bush';
+    const im = new THREE.InstancedMesh(treeGeo(+t), matV(), L.length);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), p = new THREE.Vector3();
+    L.forEach(([x, y, z, s, ry], i) => {
+      e.set(0, ry, 0); q.setFromEuler(e); im.setMatrixAt(i, m.compose(p.set(x, y, z), q, sc.set(s, s, s)));
+      if (!bush && ctx && ctx.colliders) ctx.colliders.push({ x, z, r: 0.45 * s });
+    });
+    im.instanceMatrix.needsUpdate = true;
+    im.name = name + (bush ? '-grass-bush-' : '-trees-') + t;
+    im.castShadow = false; im.receiveShadow = true; im.userData.itemR = bush ? 2.0 : 3.5;
+    if (bush) im.userData.noCollide = true;
+    im.computeBoundingSphere(); out.push(im);
+  }
+  return out;
+}
+/** Rải n cây/bụi (seed) trong khung [x0,z0,x1,z1], tránh vật có sẵn + ok(x, z). */
+export function scatterTrees(P, R, reg, n, r, types, H, ok = () => true, tries = 4000) {
+  const out = [];
+  for (let t = 0; t < tries && out.length < n; t++) {
+    const x = reg[0] + R() * (reg[2] - reg[0]), z = reg[1] + R() * (reg[3] - reg[1]);
+    if (!ok(x, z) || !P.take(x, z, r)) continue;
+    const ty = types[Math.floor(R() * types.length)], bush = TREE[ty][2] === 'bush';
+    out.push([x, H(x, z) - 0.03, z, bush ? 0.8 + R() * 0.65 : 0.85 + R() * 0.45, R() * 6.28, ty]);
+  }
+  return out;
+}
+/** Mảng cỏ tươi dày 2,5 cm (polygonOffset) rải ở chỗ trống trên bãi cỏ. */
+export function grassPatches(A, P, R, reg, n, H, rMin, rMax, cols = ['grass', 'meadow', 'grassD'], ok = () => true) {
+  let c = 0;
+  for (let t = 0; t < n * 16 && c < n; t++) {
+    const x = reg[0] + R() * (reg[2] - reg[0]), z = reg[1] + R() * (reg[3] - reg[1]), r = rMin + R() * (rMax - rMin);
+    if (!ok(x, z) || !P.free(x, z, r * 0.65)) continue;
+    let y = H(x, z);
+    for (const [dx, dz] of [[r, 0], [-r, 0], [0, r], [0, -r]]) y = Math.max(y, H(x + dx * 0.75, z + dz * 0.75));
+    if (y - H(x, z) > 0.45) continue;
+    A.pad(x, y + 0.005 + (c % 3) * 0.004, z, r * 2, r * 2 * (0.72 + R() * 0.28), cols[c % cols.length], R() * 3.14, true);
+    c++;
+  }
+  A.n.grass = (A.n.grass || 0) + c;
+  return c;
+}
+
+/** Gói thành group '<khu>-detail' (lưới tĩnh + viền + phát sáng + gạch + cỏ + cây InstancedMesh), đăng ký hộp va chạm và đưa vào root. */
+export function finish(root, name, A, tuftList, ctx, extra = []) {
   const g = A.build(name); ctx.boxes = ctx.boxes || []; for (const b of A.solids) ctx.boxes.push(b); g.userData.solids = A.solids.length;
-  const t = tuftMesh(tuftList, name); if (t) g.add(t); g.userData.tufts = tuftList.length; root.add(g); return g;
+  const t = tuftMesh(tuftList, name); if (t) g.add(t); g.userData.tufts = tuftList.length;
+  for (const o of extra) g.add(o);
+  root.add(g); return g;
 }
