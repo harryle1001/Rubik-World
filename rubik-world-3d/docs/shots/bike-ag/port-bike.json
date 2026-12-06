@@ -31,9 +31,9 @@
   },
   "decks": 275,
   "tree": {
-   "x": -108.29119011927253,
-   "z": -236.40855555742763,
-   "a": 0.7853981633974483,
+   "x": -111.06317732930279,
+   "z": -232.2599835248613,
+   "a": 1.1780972450961724,
    "tx": -99.24904371666292,
    "tz": -227.36640915481803,
    "r": 0.7875260755335934
@@ -55,37 +55,37 @@
    "id": "flat",
    "name": "Đường bằng: tăng tốc, bánh lăn đúng quãng đường, đạp theo tốc độ",
    "ok": true,
-   "note": "v=12.98 m/s · quãng 24.9 m · bánh lăn 24.9 m · nhịp đạp 1.49 vòng/s"
+   "note": "v=12.85 m/s · quãng 28.5 m · bánh lăn 28.5 m · nhịp đạp 1.5 vòng/s"
   },
   {
    "id": "coast-brake",
    "name": "Quán tính & phanh: thả ga xe lăn tiếp, bấm phanh dừng nhanh, dừng thì chống chân",
    "ok": true,
-   "note": "thả ga 17.39→16.44 m/s, lăn 8.46 m/0,8 s · phanh từ 16.34 m/s: dừng sau 4.47 m / 1.18 s · chống chân 1"
+   "note": "thả ga 17.56→16.57 m/s, lăn 8.82 m/0,8 s · phanh từ 16.33 m/s: dừng sau 4.22 m / 0.68 s · chống chân 1"
   },
   {
    "id": "slope",
    "name": "Dốc: lên chậm + đứng đạp, xuống nhanh (thả ga vẫn lăn), 2 bánh bám mặt dốc",
    "ok": true,
-   "note": "dốc 0.223 · bằng 7.84 m/s · lên 3.04 m/s (đứng đạp 1) · xuống thả ga tới 15.12 m/s · lệch chúc xe/dốc 0.02 rad · dốc đo 0.7"
+   "note": "dốc 0.223 · bằng 7.85 m/s · lên 2.84 m/s (đứng đạp 1) · xuống thả ga tới 9.19 m/s · lệch chúc xe/dốc 0.02 rad · dốc đo 0.7"
   },
   {
    "id": "bridge",
    "name": "Cầu: chạy qua cầu không rơi xuống nước",
    "ok": true,
-   "note": "cầu 34.5 m (mặt cầu y=1.2, bên dưới -2.6) · đi 78.22 m · khung trên mặt cầu 392/392 · rơi xuống dưới: 0"
+   "note": "cầu 34.5 m (mặt cầu y=1.2, bên dưới -2.6) · đi 78.02 m · khung trên mặt cầu 390/390 · rơi xuống dưới: 0"
   },
   {
    "id": "curve",
    "name": "Đường cong: ghi đông bẻ theo lái, xe nghiêng vào cua theo tốc độ",
    "ok": true,
-   "note": "nghiêng tối đa 0.45 rad (lý thuyết ≈ 1.11) · ghi đông 0.24 rad · cùng phía: true"
+   "note": "nghiêng tối đa 0.45 rad (lý thuyết ≈ 1.09) · ghi đông 0.24 rad · cùng phía: true"
   },
   {
    "id": "tree",
    "name": "Va cây: dừng/nảy nhẹ, không xuyên",
    "ok": true,
-   "note": "nảy lùi ✓ · cách vật 0.35 m · tốc độ cuối 0.04 m/s"
+   "note": "nảy lùi ✓ · cách vật 0.35 m · tốc độ cuối 0.07 m/s"
   },
   {
    "id": "wall",
@@ -103,7 +103,7 @@
    "id": "mount",
    "name": "Lên/xuống xe có hoạt ảnh, chân chống dựng/gập, chuông 🔔",
    "ok": true,
-   "note": "lên: mA 0.3→1 · chuông 1 lần · xuống: đang bike mA 0.58 → đi bộ · chân chống 0 rad, nghiêng -0.11, cách người 0.7 m"
+   "note": "lên: mA 0.3→1 · chuông 1 lần · xuống: đang bike mA 0.54 → đi bộ · chân chống 0 rad, nghiêng -0.11, cách người 0.7 m"
   },
   {
    "id": "touch",
@@ -115,7 +115,7 @@
    "id": "pose",
    "name": "Tư thế cận cảnh: tay nắm ghi đông, chân trên bàn đạp, mông trên yên",
    "ok": true,
-   "note": "VRM · tay–ghi đông 0.035 m · chân–bàn đạp 0.081 m"
+   "note": "VRM · tay–ghi đông 0.037 m · chân–bàn đạp 0.081 m"
   }
  ],
  "errs": []
