@@ -121,21 +121,21 @@ export function createLighthouse(ctx) {
   const curve = new THREE.CatmullRomCurve3([pA, [me0 - 13, MP_HW + 1.5], [PIER.e1 + 34, -5], [PIER.e1 + 8, -PIER.hw - 1.5], pB].map(([e, n]) => { const [x, z] = toWorld(e, n); return new THREE.Vector3(x, 0, z); }), false, 'centripetal', 0.5);
   const CL = curve.getLength(), TA = 3, TD = 5, VMAX = CL / (DUR - (TA + TD) / 2);
   const distAt = t => t <= TA ? 0.5 * VMAX / TA * t * t : t <= DUR - TD ? 0.5 * VMAX * TA + VMAX * (t - TA) : CL - 0.5 * VMAX / TD * (DUR - t) ** 2;
-  let ride = null, idle = 'A'; const P3 = new THREE.Vector3(), Tn = new THREE.Vector3(), camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), camV = new THREE.Vector3(), lookV = new THREE.Vector3(), tmp = new THREE.Vector3(), seat = new THREE.Vector3();
+  let ride = null, idle = 'A', rideCool = 0; const P3 = new THREE.Vector3(), Tn = new THREE.Vector3(), camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), camV = new THREE.Vector3(), lookV = new THREE.Vector3(), tmp = new THREE.Vector3(), seat = new THREE.Vector3();
   const place = (u, dir) => {
     u = Math.min(1, Math.max(0, u)); curve.getPointAt(u, P3); curve.getTangentAt(u, Tn); if (dir < 0) Tn.negate();
     const t = performance.now() / 1000, y = terrain.waveHeight ? terrain.waveHeight(P3.x, P3.z) : 0;
     boat.position.set(P3.x, y - 0.1, P3.z); boat.rotation.set(Math.sin(t * 1.3) * 0.03, Math.atan2(Tn.x, Tn.z), Math.sin(t * 1.7 + 1) * 0.04, 'YXZ');
   };
   function rideStart(dir) {
-    if (ride || player.vehicle || (ctx.aircraft && ctx.aircraft.flying)) return;
+    if (ride || rideCool > 0 || player.vehicle || (ctx.aircraft && ctx.aircraft.flying)) return;
     ride = { dir, t: 0, fact: 0 }; idle = null;
     player.vehicle = { speed: 0, turn: 0, accel: 4, fly: true, lift: 0, maxAlt: 999, anim: 'sit', seat: 0, seatZ: 0, camAdd: 0, ferry: true };
     camPos.copy(camera.position); camV.set(0, 0, 0); lookV.set(0, 0, 0); camLook.copy(boat.position); ctx.sfx && ctx.sfx('splash');
     ctx.toast(dir > 0 ? '⛵ Thuyền rời bến… ra <b>Hải đăng Mũi Sóng</b> (233 m ngoài khơi)' : '⛵ Thuyền đưa bạn về <b>đảo Rubik</b>', 3500);
   }
   function rideEnd() {
-    const dir = ride.dir; ride = null; idle = dir > 0 ? 'B' : 'A'; player.vehicle = null;
+    const dir = ride.dir; ride = null; idle = dir > 0 ? 'B' : 'A'; rideCool = 1.618; player.vehicle = null;
     const [x, z] = dir > 0 ? toWorld(PIER.e1 - 3, 0) : toWorld(me0 + 2.5, 0); player.teleport(x, z, PIER_Y); player.root.quaternion.identity();
     const [lx, lz] = dir > 0 ? toWorld(0, 0) : toWorld(me1 + 21, 0); player.cam.yaw = Math.atan2(x - lx, z - lz); player.snapCamera && player.snapCamera();
     ctx.toast(dir > 0 ? '🗼 Chào mừng tới <b>Hải đăng Mũi Sóng</b>! Theo cầu gỗ và 21 bậc đá lên gặp ông Bảy gác đèn.' : '🏝️ Đã về <b>đảo Rubik</b>.', 4500);
@@ -202,6 +202,7 @@ export function createLighthouse(ctx) {
 
   function update(dt) {
     const t = performance.now() / 1000, night = sky.state.night || 0;
+    if (rideCool > 0) rideCool -= dt;
     rideUpdate(dt);
     const sp = ride || (ctx.aircraft && ctx.aircraft.flying) ? camera.position : player.pos, dl = Math.hypot(sp.x - C[0], sp.z - C[1]);
     if (!isle && dl < LOAD) build(); else if (isle && dl > UNLOAD) unbuild();

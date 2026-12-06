@@ -33,7 +33,7 @@ body.rs-modal #bMore,body.rs-modal #moreMenu,body.st-cut #bMore,body.st-cut #mor
 #bSound{position:fixed;right:12px;top:10px;width:42px;height:42px;border-radius:50%;border:2px solid #fff8;background:#1b1626aa;font-size:20px}
 #inv{position:fixed;right:64px;top:20px;color:#fff;font:700 16px system-ui;text-shadow:0 1px 3px #000}
 #bAct{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 149px);width:52px;height:52px;box-sizing:border-box;padding:0;border-radius:50%;border:2px solid #fff;background:#f0a23a;color:#2a1a0a;font:800 24px/1 system-ui;box-shadow:0 5px 13px #0005;display:flex;align-items:center;justify-content:center}
-#bAct i{font-style:normal;display:flex}#bAct i svg{width:26px;height:26px}
+#bAct i{font-style:normal;display:flex;pointer-events:none}#bAct i svg{width:26px;height:26px}
 #bAct .cap{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);max-width:min(40vw,144px);padding:3px 8px;border-radius:13px;background:#1b1626d9;color:#fff;font:700 12px/1.4 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 body:has(#bDown:not([hidden])) #bAct .cap{display:none}
 #bCam{position:fixed;z-index:26;right:max(20px,calc(env(safe-area-inset-right) + 4px));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 97px);width:44px;height:44px;box-sizing:border-box;padding:0;border-radius:50%;border:2px solid #fff8;background:#1b1626aa;color:#fff;font-size:21px;line-height:1;touch-action:manipulation;cursor:pointer}
