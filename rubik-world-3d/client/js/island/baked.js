@@ -26,8 +26,12 @@ export function bakeKeys(root) {
 }
 
 const done = new WeakSet();
+// khu ĐÃ nướng (có client/assets/baked/<khu>.json + .bin): khu chưa nướng bỏ qua, không gọi mạng (tránh 404 trong console).
+// Nướng khu mới bằng tools/bake/run.mjs xong → thêm tên khu vào đây.
+export const BAKED = new Set(['lighthouse']);
 export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
   if (typeof location !== 'undefined' && /[?&]nobake\b/.test(location.search)) return { zone, applied: 0, skipped: 0, off: true };   // ?nobake: chụp so sánh trước/sau
+  if (!BAKED.has(zone)) return { zone, applied: 0, skipped: 0, missing: true };
   let meta, bin;
   try {
     const [rj, rb] = await Promise.all([fetch(`/assets/baked/${zone}.json`), fetch(`/assets/baked/${zone}.bin`)]);
