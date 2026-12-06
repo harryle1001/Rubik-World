@@ -34,8 +34,9 @@ export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
     if (!rj.ok || !rb.ok) return { zone, applied: 0, skipped: 0, missing: true };
     meta = await rj.json(); bin = new Uint8Array(await rb.arrayBuffer());
   } catch { return { zone, applied: 0, skipped: 0, missing: true }; }
-  let applied = 0, skipped = 0;
+  let applied = 0, skipped = 0, t0 = performance.now();
   for (const { key, mesh } of bakeKeys(root)) {
+    if (performance.now() - t0 > 4) { await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); }   // nhường khung: mỗi lượt ≤ 4 ms (chống khựng khi khu vừa tải)
     const e = meta.meshes[key], g = mesh.geometry, col = g.attributes.color;
     if (done.has(g)) continue;   // đã áp (vd cầu tàu khi khu dựng lại)
     if (!e || e.n !== g.attributes.position.count || e.hash !== geoHash(g) || e.off + e.n > bin.length) { if (e) skipped++; continue; }
