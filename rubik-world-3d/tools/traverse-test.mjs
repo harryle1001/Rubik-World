@@ -4,12 +4,13 @@
 //     bơi vào cầu tàu tự trèo lên · lội nước chậm · chạy ra biển giữ Q không tự lặn · đứng trên phà đang chạy (không trượt) ·
 //     thang trong thế giới · nút điện thoại theo ngữ cảnh (≤ 2 nút). In bảng ĐẠT/TRƯỢT + lỗi console; ảnh .jpg.
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright'); import fs from 'fs';
 const SKIP = (process.argv.find(a => a.startsWith('--skip=')) || '').slice(7);   // --skip=ABC: bỏ qua nhóm ca (gỡ lỗi)
 const MOBILE = process.argv.includes('--mobile'), OUT = process.argv.slice(2).find(a => !a.startsWith('--')) || 'docs/shots/traverse', sfx = MOBILE ? '-dt' : '';
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [], res = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile' } : { viewport: { width: 1280, height: 720 } });
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
@@ -27,7 +28,7 @@ await page.evaluate(() => { Object.defineProperty(__island.sky.state, 'hour', { 
 const E = fn => page.evaluate(fn), EA = (fn, a) => page.evaluate(fn, a), wait = ms => page.waitForTimeout(ms);
 const st = () => E(() => { const c = __island, P = c.player.pos, D = c.dive, T = c.traverse; return { frozen: c.player.frozen, modal: document.body.className, veh: !!c.player.vehicle, x: P.x, y: P.y, z: P.z, act: T.act && T.act.name, k: T.act && T.act.k, swim: !!(D && D.swimming), dive: !!(D && D.diving), mul: T.speedMul, sp: c.player.speed, crouch: !!c.player.crouch, onDeck: T.onDeck, stat: { ...T.stat }, btn: [...document.querySelectorAll('#trBtns button')].filter(b => !b.hidden).map(b => b.textContent) }; });
 const ok = (name, pass, info = '') => { res.push({ name, pass: !!pass, info }); console.log(pass ? '✅' : '❌', name, info); if (!pass) st().then(s => console.log('   ↳', JSON.stringify({ fr: s.frozen, modal: s.modal, veh: s.veh, act: s.act, swim: s.swim, dive: s.dive, crouch: s.crouch }))); };
-// máy kiểm thử không có GPU (SwiftShader): hạ độ phân giải khi chạy, trả lại lúc chụp → nhanh gấp nhiều lần
+// khi chạy SWIFTSHADER=1 (không GPU): hạ độ phân giải khi chạy, trả lại lúc chụp → nhanh gấp nhiều lần
 const lowRes = on => EA(on => { const c = __island; c.__pr = c.__pr || c.renderer.getPixelRatio(); c.renderer.setPixelRatio(on ? 0.35 : c.__pr); c.post.setSize(innerWidth, innerHeight); }, on);
 const shot = async (n, w = 0, h = 0) => {   // w, h: chụp cận quanh nhân vật
   await lowRes(false); await wait(400); try { await shot0(n, w, h); } finally { await lowRes(true); }

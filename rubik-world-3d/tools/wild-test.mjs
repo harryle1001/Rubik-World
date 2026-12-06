@@ -2,6 +2,7 @@
 // Chạy: PORT=3111 node server/index.js &  rồi  node tools/wild-test.mjs [--mobile] [--out=docs/animals] [--url=http://localhost:3111/ocean.html] [--only=farm,safari] [--lineup] [--nowild]
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
@@ -10,7 +11,7 @@ const MOBILE = has('mobile'), OUT = arg('out') || 'docs/animals', ONLY = (arg('o
 const URL = (arg('url') || 'http://localhost:3111/') + (NOWILD ? '?nowild' : '');
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' } : { viewport: { width: 1280, height: 720 } });
 page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 300)); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message.slice(0, 300)));

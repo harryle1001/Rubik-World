@@ -12,6 +12,8 @@ import { createAudio } from './island/audio.js';
 import { createNet } from './island/net.js';
 import { createAnimals } from './island/animals.js';
 import { createSchoolTown } from './island/school-town.js';
+import { createSchoolCampus } from './island/school-campus.js';
+import { createDoors } from './island/doors.js';
 import { createWorldMap } from './island/world-map.js';
 import { createTutorial } from './island/tutorial.js';
 import { SPAWN, landDist, blocked, ISLAND_R, TEMPLE_C } from './island/layout.js';
@@ -45,6 +47,7 @@ import { createTraverse } from './island/traverse/index.js';
 import { createPerf } from './island/perf.js';
 import { createSmooth } from './island/smooth.js';
 import { createFeel } from './island/feel.js';
+import { createJuice } from './island/juice.js';
 import { createPhoto } from './island/photo.js';
 import { createAutoQ, SK } from './island/autoq.js';
 import { createMiniGameHost } from './island/mg/host.js';
@@ -72,6 +75,7 @@ import { createTrain } from './island/train/index.js';
 import { createRegions } from './island/regions/index.js';
 import { createDestiny } from './island/zone-destiny.js';
 import { createUnify } from './island/unify.js';
+import { createGdWorld } from './island/gd-world.js';
 import { createSea } from './island/sea/index.js';
 import { createLighthouse } from './island/lighthouse/index.js';
 import { createArch } from './island/rooms/index.js';
@@ -85,6 +89,9 @@ import { register as registerSport } from './island/mg/sport/index.js';
 import { register as registerVisit } from './island/mg/visit/index.js';
 import { createWallet } from './island/economy/wallet.js';
 import { createHudBar } from './island/hud-bar.js';
+import { createGoals } from './island/goals.js';
+import { createSight } from './island/sight.js';
+import { createRest } from './island/rest.js';
 import { createEmotes } from './island/emotes.js';
 import { createBackpack } from './island/economy/backpack.js';
 import { createShop } from './island/economy/shop.js';
@@ -93,12 +100,36 @@ import { createPickups } from './island/economy/pickups.js';
 // chỉ báo tải (Rubik xoay góc trái dưới) + màn che lúc vào game: tạo đầu tiên để bắt mọi lượt tải model/âm thanh
 const loading = createLoader();
 const bootJob = loading.begin('Dựng thế giới');
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const isTrailerMode = /[?&]trailer\b/.test(location.search);
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: isTrailerMode });
+// MẤT NGỮ CẢNH GPU (máy quá tải bộ nhớ / driver reset): trước đây game đứng hình hoặc văng ra. Giờ: giữ ngữ cảnh (preventDefault),
+// hiện thông báo, chờ trình duyệt trả lại 4,2 s; không được thì lưu tiến độ rồi tải lại trang.
+{ let lostT = 0, el = null;
+  renderer.domElement.addEventListener('webglcontextlost', e => {
+    e.preventDefault(); if (lostT) return;
+    el = document.createElement('div'); el.textContent = '✨ Đang khôi phục hình ảnh…';
+    Object.assign(el.style, { position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', background: '#1a1238e6', color: '#fff', font: '700 16px system-ui', zIndex: 60 });
+    document.body.appendChild(el);
+    lostT = setTimeout(() => { try { window.__island && __island.account && __island.account.save && __island.account.save(); } catch (er) {} location.reload(); }, 4200);
+  });
+  renderer.domElement.addEventListener('webglcontextrestored', () => { clearTimeout(lostT); lostT = 0; if (el) { el.remove(); el = null; } });
+}
 let pr = Math.min(devicePixelRatio, CFG.quality.maxPixelRatio); renderer.setPixelRatio(pr);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
+// Ma trận thế giới: three r169 duyệt MỌI con (kể cả nhóm đang ẩn) mỗi khung — 10,7 nghìn vật ở Học viện = ~7 ms/khung (tools/walk-jank.mjs).
+// Nhóm cấp 1 đang ẩn: bỏ qua, chỉ cập nhật luân phiên 1 nhóm ẩn/khung (vị trí không cũ quá ~1–2 s; collide.js vốn bỏ qua vật ẩn);
+// nhóm hiện lại → cập nhật đầy đủ ngay khung đó.
+{ let rr = 0; scene.updateMatrixWorld = function (force) {
+  if (this.matrixAutoUpdate) this.updateMatrix();
+  if (this.matrixWorldNeedsUpdate || force) { this.matrixWorld.copy(this.matrix); this.matrixWorldNeedsUpdate = false; force = true; }
+  const ch = this.children, n = ch.length; let turn = -1;
+  for (let k = 0; k < n; k++) { const i = (rr + k) % n; if (!ch[i].visible) { turn = i; break; } }
+  if (turn >= 0) rr = turn + 1;
+  for (let i = 0; i < n; i++) { const c = ch[i]; if (c.visible || i === turn || force) c.updateMatrixWorld(force); }
+}; }
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.2, 500);
 const sky = createSky(scene);
 const post = createPost(renderer, scene, camera);
@@ -148,7 +179,9 @@ const temples = createTemples(ctx);
 const net = ctx.net = createNet(ctx);
 const animals = ctx.animals = createAnimals(ctx);
 ctx.sky = sky;
+const doors = ctx.doors = createDoors(ctx);   // cửa mở được dùng chung (luật kiến trúc mở 05/12) — tạo trước mọi khu dựng nhà
 const school = createSchoolTown(ctx);
+const schoolCampus = ctx.schoolCampus = createSchoolCampus(ctx);
 const mg = ctx.mg = createMiniGameHost(ctx); // khung mini game 3D (mg/host.js); mỗi nhóm đăng ký game của mình:
 regBoard(ctx);
 const worldMap = ctx.worldMap = createWorldMap(ctx); // bản đồ: phím M / nút 🗺️
@@ -170,14 +203,17 @@ const events = ctx.events = createEvents(ctx); if (/[?&]test\b/.test(location.se
  // 🧰 săn kho báu thứ Bảy, 🧹 giải bay chổi Chủ nhật (events.js, lịch do server)
 // ↑ social.js: 👥 bạn bè mã 6 ký tự, 😊 biểu cảm + câu mẫu (không chat tự do), nhóm, lời mời, chặn/báo cáo, sự kiện, lớp (social.js)
 const unify = createUnify(ctx); // đồng bộ thế giới: biển chỉ đường + cột mốc chung, điểm đến cho bản đồ (unify.js, docs/world-unify.md)
+const gdWorld = createGdWorld(ctx); // 🗿 trạm khám phá + 🏮 đèn lồng dẫn lối ở vùng trống (gd-world.js, docs/gd-audit-world.md)
+schoolCampus.bindWaymarks();
 const destiny = createDestiny(ctx); // Rừng Thiên Định: khu rừng ẩn ngoài vịnh bắc, lối mòn bí mật, cây ước nguyện (zone-destiny.js)
 const stats = ctx.stats = createStats(ctx); // nút 📊 FPS (phím P): FPS, ms, draw call, tam giác, bộ nhớ… // 👤 đăng nhập / khách / Lưu đăng nhập, đồng vàng & vật phẩm (data/account.js)
 const brightness = ctx.brightness = createBrightness(ctx); // nút ☀️ chỉnh độ sáng (phím [ ])
 const tutorial = ctx.tutorial = createTutorial(ctx); // ❓ hướng dẫn chơi: chỉ mở khi bấm (menu ☰), không tự bật (tutorial.js)
 // 🎬 clip mở đầu (lần đầu vào game, sau đăng nhập): tải lười intro.js; xem lại ở menu ☰. ?test bỏ qua (thêm &intro để thử)
-ctx.opening = { active: false, play: o => import('./island/opening/index.js').then(m => m.playOpening(ctx, o)).catch(e => { console.warn('opening', e); ctx.opening.active = false; }) };   // 🧘 màn mở đầu: thiền dưới cây bồ đề
-ctx.intro = { open: false, tick: null, play: (o = {}) => ctx.intro.open ? null : document.body.classList.contains('st-cut') || ctx.mgActive ? ctx.toast('🎬 Xem lại clip sau khi xong đoạn hội thoại / trò chơi nhé!') : import('./island/intro.js').then(m => m.playIntro(ctx, o)).catch(e => { console.warn('intro', e); ctx.intro.open = false; }) };
-{ const Q = location.search, iv = setInterval(() => { if (loading.veil || !ctx.warmed) return; const a = ctx.account, box = document.getElementById('accBox'); if (!a || !a.profile || (box && !box.hidden) || document.body.classList.contains('rs-modal')) return; clearInterval(iv);
+ctx.opening = { active: false, play: o => { ctx.intro.pending = true; return import('./island/opening/index.js').then(m => m.playOpening(ctx, o)).catch(e => { console.warn('opening', e); ctx.opening.active = false; }).finally(() => { ctx.intro.pending = false; }); } };   // 🧘 màn mở đầu: thiền dưới cây bồ đề
+ctx.intro = { open: false, pending: false, decided: false, tick: null, play: (o = {}) => ctx.intro.open ? null : document.body.classList.contains('st-cut') || ctx.mgActive ? ctx.toast('🎬 Xem lại clip sau khi xong đoạn hội thoại / trò chơi nhé!') : (ctx.intro.pending = true, import('./island/intro.js').then(m => { const r = m.playIntro(ctx, o); ctx.intro.pending = false; return r; }).catch(e => { console.warn('intro', e); ctx.intro.open = ctx.intro.pending = false; })) };   // pending/decided: cốt truyện chờ clip tải xong (gd-loop: thoại không bị clip che)
+{ const Q = location.search, iv = setInterval(() => { if (loading.veil || !ctx.warmed) return; const a = ctx.account, box = document.getElementById('accBox'); if (!a || !a.profile || (box && !box.hidden) || document.body.classList.contains('rs-modal')) return; clearInterval(iv); ctx.intro.decided = true;
+  if (/[?&]trailer\b/.test(Q)) { import('./island/trailer.js').then(m => m.initTrailer(ctx)); return; }
   let seen = !!a.profile.introSeen; try { seen = seen || localStorage.getItem('island.intro') === '1'; } catch (e) {} if ((!seen && !/[?&]test\b/.test(Q)) || /[?&]intro\b/.test(Q)) ctx.intro.play({ first: true });
   else { let off = /[?&]test\b/.test(Q) || navigator.webdriver; /* công cụ tự động (Playwright) bỏ qua, trừ ?opening */ try { off = off || localStorage.getItem('island.opening') === '0'; } catch (e) {} if (!off || /[?&]opening\b/.test(Q)) ctx.opening.play(); } }, 300); }   // 🧘 mỗi lần vào game: thiền dưới cây bồ đề (opening/index.js)
 const dive = createDive(ctx); // bơi & lặn biển, dưỡng khí, góc nhìn dưới nước (ctx.dive, ctx.underwater)
@@ -205,13 +241,18 @@ const brooms = ctx.brooms = createBrooms(ctx); // 🧹 chổi bay cưỡi khắp
 const photo = createPhoto(ctx); // 📷 chế độ chụp ảnh: dừng thời gian, camera tự do, bộ lọc, lưu ảnh có khung logo (photo.js)
 const sea = ctx.sea = createSea(ctx); // thế giới đại dương: đội tàu thuyền theo tuyến, làng chài, ngư dân, lái thuyền buồm/ca nô, phà, cá heo/cá voi (sea/)
 const arch = ctx.arch = createArch(ctx); // nâng cấp kiến trúc biển – rừng – đền – vùng mới: nội thất vào được (phòng trong túi) + phần ngoài mới (rooms/)
-const feel = ctx.feel = createFeel(ctx); // juice: vệt gió, rung camera tiếp đất, đồng vàng bay vào ví HUD, màn chuyển, tên vùng điện ảnh (feel.js)
+const feel = ctx.feel = createFeel(ctx);
+const juice = createJuice(ctx); // phản hồi thống nhất ctx.juice(kind): hạt + rung camera + dừng khung + âm + chữ bay + rung máy (juice.js)
+// feel: vệt gió, rung camera tiếp đất, đồng vàng bay vào ví HUD, màn chuyển, tên vùng điện ảnh (feel.js)
 const glider = createGlider(ctx); // Diều Lượn Rubik: rơi từ cao tự bung, cột khí nóng, 3·5·8 vòng, nút đỏ nhảy khỏi máy bay (glider.js)
 const silverBoard = ctx.silverBoard = createSilverBoard(ctx); // 🏄 Ván bạc bay (phím U) + đua ván (mg/sport/board-race.js)
 // 🪙 đồng vàng · 💎 kim cương hồng (ví HUD) · 🎒 cặp sách 4 ngăn (B/I) · 🛒 cửa hàng (quầy trước cổng trường, Phố Phép Thuật) · ✨ nhặt đồ (economy/)
 const wallet = createWallet(ctx), backpack = createBackpack(ctx), shop = createShop(ctx), pickups = ctx.pickups = createPickups(ctx);
 document.getElementById('bSchool').onclick = () => school.goSchool();
 const emotes = ctx.emotes = createEmotes(ctx); // 😊 vòng cử chỉ (G), ngồi ghế, cho thú ăn, tưới cây, idle sống động, đồng bộ online (emotes.js)
+const sight = createSight(ctx); // 🔍 Mắt Tri Thức: câu đúng → 21 s nhặt đồ từ xa ×φ³ + vòng sáng (sight.js, gd-loop)
+const rest = createRest(ctx); // 🌿 nhắc nghỉ 34 phút + điểm dừng sau mỗi chương (rest.js, gd-loop)
+const goals = createGoals(ctx); // 📜 mục tiêu tiếp theo khi hết việc cốt truyện: ôn câu đến hạn · nơi chưa tới · bí mật (goals.js, gd-loop)
 createHudBar(ctx); // dải HUD gọn 1 hàng trên cùng + viên nhiệm vụ + menu ☰ (hud-bar.js)
 // Vào game: đứng trước cổng trường (giữa thế giới), camera nhìn về phía cổng
 player.teleport(SPAWN[0], SPAWN[1]); player.pos.y = Math.max(player.pos.y, 1.2); player.cam.yaw = -Math.PI / 2 + 0.75; player.cam.pitch = 0.3; player.cam.dist = 11; // nhìn chéo φ: tượng Rubik lệch sang bên, cổng + biển tên trọn khung
@@ -243,6 +284,21 @@ document.getElementById('bMenu').onclick = () => school.menu();
 
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); post.setSize(innerWidth, innerHeight); });
 const clock = new THREE.Clock(), stepDt = createDt();
+let simTime = 0, manualStep = false;
+if (isTrailerMode) {   // móc quay trailer: chỉ có khi ?trailer, game thường không lộ ra window
+window.__trailerPauseLoop = () => { manualStep = true; renderer.setAnimationLoop(null); };
+window.__trailerStep = (dt = 1 / 30) => {
+  simTime += dt;
+  clock.elapsedTime = simTime;
+  stepOneFrame(dt);
+};
+window.__trailerStepScene = (sceneId, localT, dt = 1 / 60) => {
+  simTime += dt;
+  clock.elapsedTime = simTime;
+  if (ctx.trailer && ctx.trailer.setScene) ctx.trailer.setScene(sceneId, localT);
+  stepOneFrame(dt);
+};
+}
 function warm() {
   const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer); let pw; try { const mats = renderer.compile(scene, camera); pw = new Promise(res => { const chk = () => { for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); } if (mats.size) setTimeout(chk, 10); else res(); }; chk(); }); } catch (e) { pw = Promise.resolve(); }   // như compileAsync nhưng bỏ qua vật liệu bị huỷ giữa chừng (three: currentProgram undefined → lỗi isReady) renderer.setRenderTarget(rt);
   // biên dịch với render target hậu kỳ (đúng biến thể shader); tải sẵn texture lên GPU (biển chữ canvas, model): lần đầu vật vào khung hình không phải chờ tải ảnh
@@ -253,12 +309,11 @@ function warm() {
 const perf = ctx.perf = createPerf(ctx); // cắt vật nhỏ ở xa, viền, người/thú ngoài khung hình (perf.js)
 window.__island = ctx; Object.assign(ctx, { sky, post });
 let lastF = 0;
-renderer.setAnimationLoop(now => {
-  if (Q.cap30) { if (now - lastF < 1000 / 30 - 4) return; lastF = now; }   // 30 fps đều (autoq.js, máy yếu): bỏ khung theo thời gian → nhịp 33 ms đều ở màn 60/90/120 Hz
-  const dt = stepDt(clock.getDelta()); // dt ổn định (motion.js): làm mượt khi FPS dao động, giới hạn bước
+function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay trailer (__trailerStep) dùng chung
+  const dt = ctx.hitStop > 0 ? (ctx.hitStop -= dt0, dt0 * 0.1) : dt0; // dừng khung (hit-stop 30–60 ms, juice.js) · dt ổn định (motion.js): làm mượt khi FPS dao động, giới hạn bước
   if (ctx.photoMode) { photo.update(dt); post.render(); stats.frame(); return; }   // 📷 chụp ảnh: thế giới đứng yên, chỉ camera tự do
   if (!ctx.freeCam) player.update(dt); // freeCam: camera tự do để gỡ lỗi
-  emotes.update(dt);
+  if (!(ctx.trailer && ctx.trailer.ready)) emotes.update(dt);
   physics.update(dt);
   ctx.collide.update(dt);
   terrain.update(dt, clock.elapsedTime, player.pos);
@@ -268,6 +323,8 @@ renderer.setAnimationLoop(now => {
   net.update(dt); events.update(dt);
   animals.update(dt);
   school.update(dt, clock.elapsedTime);
+  schoolCampus.update(dt, clock.elapsedTime);
+  doors.update(dt);
   vehicles.update(dt);
   aircraft.update(dt, clock.elapsedTime);
   mounts.update(dt);
@@ -288,7 +345,7 @@ renderer.setAnimationLoop(now => {
   living.update(dt);
   skyshow.update(dt); // sau player/sky: chế độ ngắm trời đặt lại camera
   dive.update(dt); // sau ambience: ghi đè sương/màu khi dưới nước
-  unify.update(dt);
+  unify.update(dt); gdWorld.update(dt);
   destiny.update(dt, clock.elapsedTime); // sau weather/ambience: sương đặc trong bãi sương
   mg.update(dt, clock.elapsedTime);
   sealife.update(dt);
@@ -303,13 +360,14 @@ renderer.setAnimationLoop(now => {
   lessons.update(dt);
   quests.update(dt);
   naturalist.update(dt); // sau player/skyshow: ống nhòm đặt lại camera
-  feel.update(dt);
+  feel.update(dt); juice.update(dt0);
   learn.update();
-  story.update(dt);
+  story.update(dt); goals.update(dt); sight.update(dt); rest.update(dt);
   ctx.flushOffer();
   brightness.update();
   tutorial.update(dt);
   if (ctx.intro.tick) ctx.intro.tick();   // 🎬 clip mở đầu: camera điện ảnh (sau mọi cập nhật, trước khi vẽ)
+  if (ctx.trailer && ctx.trailer.ready && ctx.trailer._sceneMode) ctx.trailer.tickScene(dt);
   perf.update(dt);
   unfreezeGuard(dt);
   // biên dịch trước mọi shader của thế giới (song song nếu GPU hỗ trợ KHR_parallel_shader_compile) khi trường dựng xong
@@ -325,9 +383,14 @@ renderer.setAnimationLoop(now => {
   else renderer.shadowMap.autoUpdate = true;
   if (!worldMap.open && !loading.veil && !(ctx.veiled && ctx.zoneBusy > 0 && smooth.pending)) post.render(); // màn chuyển đang che khu dựng dở (feel.js): không vẽ, dồn CPU dựng khu // bản đồ / màn che lúc vào game phủ kín → không vẽ 3D (dồn CPU cho nạp nhân vật, dựng thị trấn)
   worldMap.update();
-  quality(dt);
+  if (!(ctx.trailer && ctx.trailer.ready)) quality(dt);
   smooth.update();
   stats.frame();
+}
+renderer.setAnimationLoop(now => {
+  if (manualStep) return;
+  if (Q.cap30) { if (now - lastF < 1000 / 30 - 4) return; lastF = now; }   // 30 fps đều (autoq.js, máy yếu): bỏ khung theo thời gian → nhịp 33 ms đều ở màn 60/90/120 Hz
+  stepOneFrame(stepDt(clock.getDelta()));
 });
 
 // ---------- Lưới an toàn: nhân vật bị khoá (player.frozen) mà không còn bảng nào mở → mở khoá ----------
@@ -337,7 +400,7 @@ let frzT = 0;
 function unfreezeGuard(dt) {
   if (!player.frozen) { frzT = 0; return; }
   if ((frzT += dt) < 1) return; frzT = 0;
-  if (!worldMap.open && !document.body.classList.contains('rs-modal') && !document.querySelector('#dstWish, #dstBreath, #quiz:not([hidden]), #eggBook:not([hidden]), #townInfo:not([hidden]), #accBox:not([hidden]), #schoolMenu:not([hidden])')) player.frozen = false;
+  if (!worldMap.open && !(ctx.trailer && ctx.trailer.ready) && !document.body.classList.contains('rs-modal') && !document.querySelector('#dstWish, #dstBreath, #quiz:not([hidden]), #eggBook:not([hidden]), #townInfo:not([hidden]), #accBox:not([hidden]), #schoolMenu:not([hidden])')) player.frozen = false;
 }
 
 // ---------- Chất lượng tự động: mức (0..3) + độ phân giải động (logic trong autoq.js) ----------

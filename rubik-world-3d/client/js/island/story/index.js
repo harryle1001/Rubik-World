@@ -205,19 +205,19 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
   }
   function advance() {
     const s = S(), T = task(); if (!T) return;
-    s.ti++; ctx.sfx && ctx.sfx('ok'); journal.addXP(13, 'nhiệm vụ');
+    s.ti++; ctx.juice ? ctx.juice('quest') : ctx.sfx && ctx.sfx('ok'); journal.addXP(13, 'nhiệm vụ');
     if (s.ti >= chap().tasks.length) { enterTask(); ctx.toast(`✨ <b>${chap().name}</b> đã hiện ra! Theo cột sáng để nhặt.`, 5000); hud.classList.add('go'); }
     else { enterTask(); ctx.toast(`✅ Xong! Tiếp theo: <b>${esc(task().text)}</b>`, 4000); }
   }
   async function takeShard() {
     const s = S(), C = chap(); shard.visible = false; shardPos = null; if (!C) return; busy = true;
-    ctx.sfx && ctx.sfx('win'); player.emote && player.emote('cheer');
+    ctx.sfx && ctx.sfx('win'); player.emote && player.emote('cheer'); ctx.juice && ctx.juice('unlock', { text: '🧩 Mảnh pha lê!' });
     await say(C.outro, { cine: true, target: [player.pos.x, player.pos.z - 10] });
     journal.addXP(C.xp, C.name); ctx.reward && ctx.reward(C.sao, `Cốt truyện: ${C.name}`); journal.giveTitle(C.title);
     s.ch++; s.ti = 0; s.prog = 0; save();
     ctx.toast(`🧩 <b>${s.ch}/8 mảnh</b> Khối Rubik Pha Lê · +${C.xp} XP · +${C.sao} ⭐ · 🏅 ${C.title}`, 6000);
     if (s.ch >= CHAPTERS.length) { ctx.eggs && ctx.eggs.fireworks && ctx.eggs.fireworks(); boss.colorize(); busy = false; render(); return; }
-    setTimeout(() => startChapter(), 2600);
+    setTimeout(() => ctx.rest ? ctx.rest.stopPoint(C, startChapter) : startChapter(), 2600);   // 🌙 điểm dừng tự nhiên (rest.js)
   }
   let busy = false;
   async function startChapter() {
@@ -271,7 +271,7 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
     boss.group.visible = s.ch === 7 && s.ti >= 1;
     if (s.ch === 7 && !boss.placed) { const [x, z] = P(CHAPTERS[7].tasks[1].at); boss.group.position.set(x + 2, gy(x + 2, z), z - 2); boss.placed = true; }
     // tự mở chương 1 lần đầu: đã vào tài khoản, hướng dẫn chơi xong, không bảng nào mở, đứng 3 s
-    if (logged && !s.started && !busy) { const now = performance.now(); if (player.frozen || (ctx.tutorial && ctx.tutorial.open) || (ctx.intro && ctx.intro.open) || document.body.classList.contains('rs-modal') || ctx.mgActive || !idle) idle = now; else if (now - idle > 3000) { idle = 0; startChapter(); } }   // đồng hồ thật (máy chậm: dt bị chặn)
+    if (logged && !s.started && !busy) { const now = performance.now(); if (player.frozen || (ctx.tutorial && ctx.tutorial.open) || (ctx.intro && (ctx.intro.open || ctx.intro.pending || ctx.intro.decided === false)) || document.body.classList.contains('rs-modal') || ctx.mgActive || !idle) idle = now; else if (now - idle > 3000) { idle = 0; startChapter(); } }   // đồng hồ thật (máy chậm: dt bị chặn)
     if (logged && s.started && C && !picks.userData.ok) { picks.userData.ok = true; enterTask(); }
     // mũi tên + chấm + cột sáng
     const tgt = s.started && C && !cut && !busy ? target() : null, guide = !!tgt && !player.frozen && !ctx.mgActive;
@@ -301,7 +301,7 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
       m4.compose(p4.set(x, yy, z), q4.setFromAxisAngle(_v.set(0, 1, 0), t * 2 * Math.PI / PHI + i), s4.set(1, 1, 1)); picks.setMatrixAt(i, m4);
       m4.compose(p4.set(x, y, z), q4.identity(), s4); pbeams.setMatrixAt(i, m4);
       if (labels[i]) labels[i].position.set(x, yy + 1.1, z);
-      if (Math.hypot(p.x - x, p.z - z) < 1.8 && Math.abs(p.y - y) < 3) {
+      if (Math.hypot(p.x - x, p.z - z) < (ctx.sightR ? ctx.sightR(1.8) : 1.8) && Math.abs(p.y - y) < 3) {   // 🔍 Mắt Tri Thức (sight.js): câu đúng → nhặt từ xa
         got.push(i); s.got = got; ctx.sfx && ctx.sfx('ok'); save();
         ctx.toast(`${T.icon} ${T.labels ? `Chữ <b>${T.labels[i]}</b> · ` : ''}${got.length}/${T.n}${got.length >= T.n ? ' — đủ rồi!' : ''}`, 2200);
         if (got.length >= T.n) advance();

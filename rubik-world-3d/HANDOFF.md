@@ -2,6 +2,9 @@
 
 Tài liệu tổng hợp để làm tiếp trên **Claude Code máy tính**. Đọc file này + `CLAUDE.md` trước khi làm.
 
+> **Máy tính: luôn git pull và push lên claude/elegant-archimedes-mdknl3, không tạo nhánh riêng.**
+> (06/12: đã gộp 10 nhánh máy tính — trường ×5, lâu đài phép, đồ hoạ, cửa hàng đợt 2–3, thú cưng, xe đạp, nghệ thuật, trailer — vào nhánh chính; chi tiết `docs/merge-pc.md`.)
+
 ## 1. Lấy code về máy
 ```bash
 git clone https://github.com/harryle1001/Rubik-World.git

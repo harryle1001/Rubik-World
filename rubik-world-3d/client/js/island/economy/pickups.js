@@ -51,7 +51,7 @@ export function createPickups(ctx) {
   }
   function take(s) {
     const c = s.it; if (!c) return;
-    if (c.id === 'gold') { const n = 2 + Math.floor(hash(c.x | 0, c.z | 0, day()) * 4); ctx.account.addCoins(n); ctx.toast(`✨ Nhặt được <b>${n}</b> ${ic('gold', 14)} đồng vàng!`, 2200); }
+    if (c.id === 'gold') { const n = 2 + Math.floor(hash(c.x | 0, c.z | 0, day()) * 4); const g = ctx.account.addCoins(n) ? ctx.account.lastPaid ?? n : 0; ctx.toast(g ? `✨ Nhặt được <b>${g}</b> ${ic('gold', 14)} đồng vàng!` : `✨ Đồng vàng lấp lánh — hôm nay em kiếm đủ rồi, cứ để dành cho bạn khác nhé!`, 2200); }
     else {
       const it = ITEM[c.id], k = eco.addLoot(c.id, 1);
       if (!k) { if (performance.now() - (take.full || 0) > 8000) { take.full = performance.now(); ctx.toast(`🎒 Cặp đầy rồi (${eco.bagCount()}/${eco.cap()})! Mở cặp (B) bán bớt hoặc <b>nới cặp</b> bằng đồng vàng nhé.`, 4000); } return; }
@@ -76,7 +76,7 @@ export function createPickups(ctx) {
       const s = pool[k]; if (!s.it) continue;
       s.icon.position.y = 0.1 + Math.sin(t * 2.4 + k) * 0.1; s.icon.rotation.y = t * 0.618 + k; s.glow.material.opacity = 0.62 + Math.sin(t * 4 + k * 1.7) * 0.38; s.glow.material.rotation = t * 0.6;
       const d = Math.hypot(s.it.x - p.x, s.it.z - p.z);
-      if (d < 1.3 && Math.abs(s.it.y - p.y) < 2 && !pl.frozen) { take(s); continue; }
+      if (d < (ctx.sightR ? ctx.sightR(1.3) : 1.3) && Math.abs(s.it.y - p.y) < 2 && !pl.frozen) { take(s); continue; }
       if (d < bd && Math.abs(s.it.y - p.y) < 2.5) { bd = d; best = s; }
     }
     if (best && !pl.frozen) ctx.offer(`✋ Nhặt ${best.it.id === 'gold' ? '🪙 đồng vàng' : ITEM[best.it.id].icon + ' ' + ITEM[best.it.id].name}`, () => take(best), 6);

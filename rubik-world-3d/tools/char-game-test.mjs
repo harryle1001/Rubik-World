@@ -2,10 +2,11 @@
 // đúng/sai (sự kiện learn:answer), NPC anime gần (vrm-npc.js) quay đầu nhìn + vẫy tay. Chụp ảnh vào thư mục ra.
 // Chạy: node server/index.js &  rồi  node tools/char-game-test.mjs docs/shots/char [--mobile]
 import { createRequire } from 'module'; import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const OUT = process.argv[2] || 'docs/shots/char', MOBILE = process.argv.includes('--mobile'), TAG = MOBILE ? 'dt' : 'mt';
 fs.mkdirSync(OUT, { recursive: true });
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ args: launchArgs() });
 const p = await b.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' } : { viewport: { width: 1280, height: 720 } });
 const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
 await p.addInitScript(() => { try { localStorage.setItem('island.tut', '1'); localStorage.setItem('island.intro', '1'); localStorage.setItem('academy.nightGate', '1'); } catch (e) {} });

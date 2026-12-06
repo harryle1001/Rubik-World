@@ -230,8 +230,8 @@ export function createLiving(ctx) {
       stride = 0; const h = terrain.heightAt(p.x, p.z);
       if (sandAt(p.x, p.z, h) && Math.abs(p.y - h) < 0.2) { footprint(p.x, p.z, pl.rot); if (h < W0 + 0.6) fact('print'); }
     }
-    // xe đạp chạy nhanh trên đất → bụi
-    if (V && !fly && sp > 6 && onGround && Math.random() < dt * 8 && W.r < 0.2) dust(p.x, p.y, p.z, 1);
+    // xe đạp chạy nhanh trên đất → bụi (tắt trong chế độ trailer)
+    if (V && !fly && sp > 6 && onGround && !(ctx.trailer && ctx.trailer.ready) && Math.random() < dt * 8 && W.r < 0.2) dust(p.x, p.y, p.z, 1);
 
     // côn trùng
     IU.uP.value.copy(p); IU.uDay.value = q >= 3 ? 0 : day * (1 - W.r);

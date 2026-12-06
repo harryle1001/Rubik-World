@@ -1,11 +1,12 @@
 // tools/broom-test.mjs — Kiểm thử chổi bay + Săn Cầu Vàng: node server/index.js & rồi node tools/broom-test.mjs <thư-mục-ra> [--mobile] [--part=broom|match|practice]
 // Chụp ảnh, đo draw call trung bình (bay qua thị trấn / trong trận), in lỗi console.
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright'); import fs from 'fs';
 const MOBILE = process.argv.includes('--mobile'), OUT = process.argv[2], PART = (process.argv.find(a => a.startsWith('--part=')) || '--part=broom').split('=')[1];
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [], log = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 720 } });
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));

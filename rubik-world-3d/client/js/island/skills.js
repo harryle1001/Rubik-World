@@ -144,7 +144,7 @@ export function createSkills(ctx, { S, save, addXP, prof }) {
     document.body.appendChild(scr); document.body.classList.add('rs-modal');
     scr.onclick = e => { const b = e.target.closest('[data-lu]'); if (!b && e.target.closest('.bx')) return; closeScr(); if (b && b.dataset.lu === 'tree' && ctx.story && ctx.story.journal) ctx.story.journal.open('skill'); };
     if (ctx.note) [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => ctx.note(f, 0.08, 1.3), i * 110)); else ctx.sfx && ctx.sfx('open');
-    ctx.vibrate && ctx.vibrate([34, 55, 34, 55, 89]); ctx.player && ctx.player.emote && ctx.player.emote('cheer'); sparkle();
+    ctx.vibrate && ctx.vibrate([34, 55, 34, 55, 89]); ctx.player && ctx.player.emote && ctx.player.emote('cheer'); sparkle(); ctx.juice && ctx.juice('levelup');   // + hạt quanh người, rung camera, dừng khung
     waitT = 8.5;
   }
   function closeScr() { if (!scr) return; scr.remove(); scr = null; if (!document.querySelector('#stBook:not([hidden])')) document.body.classList.remove('rs-modal'); }

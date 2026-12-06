@@ -89,12 +89,15 @@ export function createAudio(ctx) {
 
   const make = (b, x, y, z, ref, vol, loop, file = '') => { const a = route(new THREE.PositionalAudio(listener), VOICE.test(file) ? 'voice' : 'sfx'); a.panner.panningModel = 'equalpower'; a.setBuffer(b); a.setLoop(loop); a.setRefDistance(ref); a.setRolloffFactor(1.8); a.setMaxDistance(ACTIVE); a.setVolume(vol); const o = new THREE.Object3D(); o.position.set(x, y, z); o.add(a); scene.add(o); return a; };
 
+  // mặt dưới chân: trong nhà → sàn gỗ (ctx.indoor.floorMat nếu có) · đứng cao hơn đất ≥ 0,4 m ở chỗ "cỏ/cát" → đang trên công trình (bậc, sân, cầu đá) → đá
+  const surf = (x, z, y) => { const I = ctx.indoor; if (I) return I.floorMat || 'wood'; const s = ctx.surfaceAt(x, z, y); return (s === 'grass' || s === 'sand') && y > terrain.heightAt(x, z) + 0.4 ? 'stone' : s; };
+  ctx.stepSurface = () => { const p = ctx.player.pos; return surf(p.x, p.z, p.y); };
   // Hiệu ứng ngắn: ctx.sfx('jump' | 'land' | 'open' | 'win' | 'ui' | 'ok' | 'step' | 'bell' | 'splash' | 'burner' | 'magic' | 'door' | 'whoosh')
   ctx.sfx = async kind => {
     if (!on || listener.context.state !== 'running') return;
     if (SYNTH[kind]) return SYNTH[kind](listener.context, bus.sfx);
     let list = SFX[kind], vol = VOL[kind] ?? 0.5;
-    if (kind === 'step') { const p = ctx.player.pos; if (p.y < 0.35 && terrain.heightAt(p.x, p.z) < 0.15) return noiseBurst(listener.context, bus.sfx, 0.25, 'bandpass', 700 + Math.random() * 500, 0.22, 0.9); const s = ctx.surfaceAt(p.x, p.z, p.y); list = STEPS[s] || STEPS.grass; vol = STEP_VOL[s] ?? 0.4; }   // lội nước: tiếng lõm bõm
+    if (kind === 'step') { const p = ctx.player.pos; if (p.y < 0.35 && terrain.heightAt(p.x, p.z) < 0.15) return noiseBurst(listener.context, bus.sfx, 0.25, 'bandpass', 700 + Math.random() * 500, 0.22, 0.9); const s = surf(p.x, p.z, p.y); list = STEPS[s] || STEPS.grass; vol = STEP_VOL[s] ?? 0.4; }   // lội nước: tiếng lõm bõm
     if (!list) return;
     const b = await load(list[Math.floor(Math.random() * list.length)]); if (!b) return;
     const ac = listener.context, s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = 0.9 + Math.random() * 0.2; g.gain.value = vol;
@@ -156,7 +159,7 @@ export function createAudio(ctx) {
     const p = ctx.player.pos;
     // THREE.Audio.setVolume = 1 sự kiện setTargetAtTime mỗi lần gọi → chỉ gọi khi âm lượng đổi thật (trước: mỗi khung, hàng đợi tự động hoá AudioParam phình ra)
     if (nightMusic.buffer) vol(nightMusic, 0.22 * st.night);
-    // NHẠC THÍCH ỨNG: hoạt động (bay/tàu/phép thuật) > khu (khu nhỏ thắng khu lớn) · ngày/đêm · crossfade ~φ² s giữa các bản
+    // NHẠC THÍCH ỨNG: hoạt động (bay/tàu/phép thuật) > khu (khu nhỏ thắng khu lớn) · ngày/đêm · crossfade ≈ 1,4 s giữa các bản
     const act = activity(), V = ctx.player.vehicle, sp0 = ctx.moveSpeed ?? ctx.player.speed, sp = Number.isFinite(sp0) ? sp0 : 0;
     let best = null, bs = Infinity; for (const m of musics) { const d = Math.hypot(m.x - p.x, m.z - p.z); if (d < m.r && m.r < bs) { bs = m.r; best = m; } }
     let file = null, want = 0, nightMul = 1;
@@ -165,7 +168,7 @@ export function createAudio(ctx) {
     if (nightMusic.buffer) vol(nightMusic, 0.22 * st.night * nightMul);
     if (file && !tracks[file]) tracks[file] = { w: 0, a: null };
     for (const k in tracks) {
-      const T = tracks[k], tw = k === file ? want : 0; T.w += (tw - T.w) * Math.min(1, dt * 0.618);
+      const T = tracks[k], tw = k === file ? want : 0; T.w += (tw - T.w) * Math.min(1, dt * 1.618);   // chuyển nhạc khu: 90 % sau ≈ 1,4 s (chuẩn 1–2 s; trước 0,618/s ≈ 3,7 s)
       if (T.w > 0.01 && !T.a && !T.loading) { T.loading = true; load(k).then(b => { T.loading = false; if (!b) return; T.a = route(new THREE.Audio(listener), 'music'); T.a.setBuffer(b); T.a.setLoop(true); T.a.setVolume(0); T.a.play(); }); }
       if (T.a) { vol(T.a, T.w); if (T.w < 0.005 && k !== file) { T.a.stop(); T.a = null; delete tracks[k]; } }
     }

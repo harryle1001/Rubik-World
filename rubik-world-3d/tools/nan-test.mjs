@@ -1,9 +1,10 @@
 // tools/nan-test.mjs — Kiểm tra chống NaN: chèn 1 tấm phẳng xuất NaN (0/0) trước camera (bloom bật) rồi đo tỉ lệ điểm đen.
 // Chạy: node server/index.js &  rồi  node tools/nan-test.mjs   → nan ≈ cỡ tấm phẳng (~2 %) là đạt; ≈ 1 nghĩa là NaN lan cả màn hình.
 import { createRequire } from 'module';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage({ viewport: { width: 640, height: 400 } });
 const errs = []; page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
 await page.goto('http://localhost:3000/ocean.html');

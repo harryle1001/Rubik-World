@@ -1,6 +1,7 @@
 // tools/skill-test.mjs — Kiểm thử CÂY KỸ NĂNG + CẤP PHÉP + THỬ THÁCH + màn lên cấp (skills.js, academy/trials.js).
 // node server/index.js & rồi: node tools/skill-test.mjs docs/shots/skill [--size=desk|port|land] [--only=tree,spell,trial]
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright'); import fs from 'fs';
 const OUT = process.argv[2] || 'docs/shots/skill', SIZE = (process.argv.find(a => a.startsWith('--size=')) || '--size=port').split('=')[1];
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '--only=tree,spell,trial').split('=')[1].split(',');
@@ -9,7 +10,7 @@ const VP = { desk: { viewport: { width: 1280, height: 800 } },
   port: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile' },
   land: { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile' } }[SIZE];
 const errors = [], log = {};
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(VP);
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));

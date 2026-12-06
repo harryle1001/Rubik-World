@@ -3,6 +3,7 @@
 // Mỗi ca ghi số đo (tốc độ, độ dốc, góc nghiêng, bánh lăn/quãng đường, nhịp đạp…) + ảnh; in bảng PASS/FAIL, lưu <thư-mục>/<size>-bike.json.
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
@@ -10,7 +11,7 @@ const OUT = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[
 const ONLY = arg('only') ? arg('only').split(',') : null;
 const VIEW = { desk: [1280, 720], port: [390, 844], land: [844, 390] }[SIZE], TOUCH = SIZE !== 'desk';
 fs.mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const bctx = await browser.newContext(TOUCH ? { viewport: { width: VIEW[0], height: VIEW[1] }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' } : { viewport: { width: VIEW[0], height: VIEW[1] } });
 const page = await bctx.newPage();
 await page.addInitScript(() => { try { localStorage.setItem('island.intro', '1'); localStorage.setItem('island.tut', '1'); } catch (e) {} });   // đã xem clip mở đầu + hướng dẫn
@@ -20,7 +21,7 @@ page.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_/.test(m.tex
 const T = ms => page.waitForTimeout(ms), ev = (f, a) => page.evaluate(f, a);
 const cdp = TOUCH ? await bctx.newCDPSession(page) : null;
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
-// không vẽ khi đang lái (máy ảo SwiftShader vẽ rất chậm → mô phỏng chậm theo); bật vẽ lại khi chụp ảnh
+// không vẽ khi đang lái (nếu SWIFTSHADER=1 vẽ rất chậm → mô phỏng chậm theo); bật vẽ lại khi chụp ảnh
 const draw = on => ev(on => { const P = __island.post; P._r ??= P.render; P.render = on ? P._r : () => {}; }, on);
 const shot = async n => { const f = `${OUT}/${SIZE}-${n}.jpg`; await draw(true); await T(450); await page.screenshot({ path: f, type: 'jpeg', quality: 78 }); await draw(false); return f; };
 
@@ -39,13 +40,13 @@ await ev(() => { try { localStorage.setItem('island.tut', '1'); } catch (e) {} c
   if (__island.tutorial && __island.tutorial.done) try { __island.tutorial.done(); } catch (e) {} });
 // lái bằng hướng thế giới (ux,uz) → đổi sang input theo camera mỗi khung (giống joystick) · ghi mẫu mỗi khung
 await ev(() => {
-  const c = __island, p = c.player; window.__drive = { dir: null, run: false, log: [], base: 0 };
+  const c = __island, p = c.player; window.__drive = { dir: null, run: false, log: [] };
   const loop = () => { const D = __drive, y = p.cam.yaw;
     if (D.dir) { const [ux, uz] = D.dir, ix = ux * Math.cos(y) - uz * Math.sin(y), iz = -(ux * -Math.sin(y) + uz * -Math.cos(y)); p.input.x = ix; p.input.z = iz; p.input.run = D.run; }
     else if (D.was) { p.input.x = p.input.z = 0; p.input.run = false; }
     D.was = !!D.dir; const V = c.vehicles, B = V.current, S = V.bikeState || {};
     if (B && B.type === 'bike') D.log.push({ t: performance.now(), x: p.pos.x, y: p.pos.y, z: p.pos.z, rot: p.rot, sp: p.speed, w: B.wheels[0].m.rotation.x, r: B.wheels[0].r, cr: B.crank.rotation.x, ...S });
-    if (D.log.length > 4000) { D.log.splice(0, 1000); D.base += 1000; }
+    if (D.log.length > 4000) D.log.splice(0, 1000);
     requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 });
@@ -72,8 +73,8 @@ const SPOTS = await ev(W0 => {
   // dốc địa hình: lên ≥ 3 m trong 30 m (độ dốc 10–35 %), mặt đất là địa hình (không phải sàn)
   for (let r = 10; r < 600 && !out.slope; r += 6) for (let k = 0; k < 36 && !out.slope; k++) { const x = Math.cos(k * 0.1745) * r, z = Math.sin(k * 0.1745) * r;
     for (const a of A) { const ux = Math.sin(a), uz = Math.cos(a); const h0 = gy(x, z), h1 = gy(x + ux * 30, z + uz * 30), g = (h1 - h0) / 30; let mono = true;
-      for (let s = 3; s <= 30; s += 3) { const gs = (gy(x + ux * s, z + uz * s) - gy(x + ux * (s - 3), z + uz * (s - 3))) / 3; if (gs < 0.09 || gs > 0.5) mono = false; }
-      if (g > 0.15 && g < 0.35 && mono && lane(x - ux * 8, z - uz * 8, ux, uz, 40)) { out.slope = { x: x - ux * 8, z: z - uz * 8, a, g: +g.toFixed(3), top: [x + ux * 30, z + uz * 30] }; break; } } }
+      for (let s = 3; s <= 30; s += 3) { const gs = (gy(x + ux * s, z + uz * s) - gy(x + ux * (s - 3), z + uz * (s - 3))) / 3; if (gs < 0.06 || gs > 0.5) mono = false; }
+      if (g > 0.1 && g < 0.35 && mono && lane(x - ux * 8, z - uz * 8, ux, uz, 40)) { out.slope = { x: x - ux * 8, z: z - uz * 8, a, g: +g.toFixed(3), top: [x + ux * 30, z + uz * 30] }; break; } } }
   // cầu: sàn cầu (ctx.decks) cao hơn mặt đất/nước bên dưới — chọn nhịp dài nhất, chạy dọc trục dài từ đầu cầu
   for (const d of c.decks || []) { const lx = d.x1 - d.x0, lz = d.z1 - d.z0, len = Math.max(lx, lz), cx = (d.x0 + d.x1) / 2, cz = (d.z0 + d.z1) / 2;
     if (len < 6 || Math.min(lx, lz) < 1.2 || d.y - c.terrain.heightAt(cx, cz) < 0.4 || (out.bridge && out.bridge.len >= len)) continue;
@@ -111,8 +112,8 @@ async function start(s, { side = false, style = 0 } = {}) {
   await unfreeze('start'); if (!(await ev(() => __island.vehicles.riding === 'bike'))) throw new Error('không lên được xe');
 }
 const drive = async (a, run = false) => { if (a != null) await unfreeze('drive'); return ev(([a, run]) => { __drive.dir = a == null ? null : [Math.sin(a), Math.cos(a)]; __drive.run = run; }, [a, run]); };
-const mark = () => ev(() => __drive.base + __drive.log.length);
-const since = i => ev(i => __drive.log.slice(Math.max(0, i - __drive.base)), i);
+const mark = () => ev(() => __drive.log.length);
+const since = i => ev(i => __drive.log.slice(i), i);
 const st = () => ev(() => { const p = __island.player; return { x: p.pos.x, y: p.pos.y, z: p.pos.z, sp: p.speed, veh: __island.vehicles.riding, ...(__island.vehicles.bikeState || {}) }; });
 const f2 = v => +(+v).toFixed(2);
 // ảnh cận cảnh: dừng mô phỏng người chơi (freeCam), đặt camera cạnh xe nhìn vào hông nhân vật (góc yo so với đầu xe, cách d m)

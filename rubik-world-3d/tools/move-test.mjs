@@ -4,13 +4,14 @@
 // Chạy: node server/index.js &  rồi  node tools/move-test.mjs <thư-mục-ảnh> [--desk] [--label=truoc|sau] [--cpu=4] [--only=walk,slope,stairs,wall,touch] [--url=http://localhost:3001]
 // In JSON + ghi <thư-mục>/<label>.json; ảnh <thư-mục>/<label>-<ca>.png (ảnh dải 5 khung cho đi→chạy).
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright'); import fs from 'fs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || `=${d}`).split('=')[1];
 const OUT = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'docs/shots/move', DESK = process.argv.includes('--desk');
 const LABEL = arg('label', 'sau'), CPU = +arg('cpu', 0), ONLY = arg('only', ''), want = k => !ONLY || ONLY.split(',').includes(k);
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(DESK ? { viewport: { width: 1280, height: 800 } } : { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile' });
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));

@@ -12,7 +12,7 @@ const arg = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('
 const OUT = arg('out') || 'docs/shots/unify', QUICK = process.argv.includes('--quick'), TAG = arg('tag') || '';
 fs.mkdirSync(OUT, { recursive: true });
 const t0 = Date.now();
-const { browser, page, errors } = await boot();
+const { browser, page, errors } = await boot({ url: arg('url') || `http://localhost:${process.env.PORT || 3000}/ocean.html` });
 const B = (fn, a) => page.evaluate(fn, a);
 
 // ---------- 1. điểm mốc mọi khu + vùng quét ----------

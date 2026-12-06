@@ -45,7 +45,7 @@ export function createMeta(ctx, host, $) {
   // ---------- Thưởng: đồng vàng + điểm nhà ----------
   function pay(coins, house, why) {
     let s = '';
-    if (coins && ctx.account && ctx.account.addCoins && ctx.account.addCoins(coins)) s += ` · 🪙 +${coins} đồng vàng`;
+    if (coins && ctx.account && ctx.account.addCoins && ctx.account.addCoins(coins)) s += ` · 🪙 +${ctx.account.lastPaid ?? coins} đồng vàng`;
     if (house && ctx.houses && ctx.houses.addPoints) { try { ctx.houses.addPoints(house, why); s += ` · 🏰 +${house} điểm nhà`; } catch (e) {} }
     return s;
   }
@@ -181,6 +181,14 @@ export function createMeta(ctx, host, $) {
       const p = card.querySelector('p'); if (p && html) p.insertAdjacentHTML('beforeend', html);
       const b = document.createElement('button'); b.textContent = '🏆 Xếp hạng'; b.onclick = e => { e.stopPropagation(); const saved = card.innerHTML, btns = [...card.querySelectorAll('button')].map(x => x.onclick); showBoard(key, lowerBetter, () => { card.innerHTML = saved; card.querySelectorAll('button').forEach((x, i) => x.onclick = btns[i]); }); };
       card.appendChild(b);
+      // gd-world · độ khó thích ứng (gợi ý, em tự bấm): 2 ván liền kỷ lục/≥ 0,8 kỷ lục → ⬆️; 2 ván liền < kỷ lục ÷ φ² → ⬇️ (cờ có nút riêng: bỏ qua)
+      if (score != null && !OWN_LV.has(key)) {
+        const R = P.run = P.run || {}, h = R[key] = (R[key] || []).concat(nb ? 'nb' : score).slice(-3), best = api.best ? api.best(lowerBetter) : null; keep();
+        const good = v => v === 'nb' || (best != null && (lowerBetter ? v <= best * 1.25 : v >= best * 0.8)), poor = v => v !== 'nb' && best != null && (lowerBetter ? v > best * 2.618 : v < best / 2.618);
+        const two = h.slice(-2), lvI = api.level - 1; let to = -1, lab = '';
+        if (two.length === 2 && two.every(good) && lvI < 2) { to = lvI + 1; lab = `⬆️ Thử ${LVN[to]}`; } else if (two.length === 2 && two.every(poor) && lvI > 0) { to = lvI - 1; lab = `⬇️ Chơi ${LVN[to]}`; }
+        if (to >= 0) { const u = document.createElement('button'); u.textContent = lab; u.className = 'pri'; u.onclick = e => { e.stopPropagation(); try { localStorage.setItem('mg.' + key + '.level', LV[to]); } catch (er) {} R[key] = []; keep(); host.restart(); }; card.appendChild(u); }
+      }
     },
     exit(restarting) {
       if (!cur) return;

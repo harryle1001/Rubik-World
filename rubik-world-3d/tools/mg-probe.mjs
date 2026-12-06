@@ -1,7 +1,8 @@
 // tools/mg-probe.mjs — Gỡ lỗi 1 mini game: node tools/mg-probe.mjs <khoá> "<biểu thức JS chạy trong trang>" [ảnh.png]
 import { createRequire } from 'module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
+import { launchArgs } from './lib/launch-args.mjs';
 const K = process.argv[2], CODE = process.argv[3] || '';
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ args: launchArgs() });
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error' || m.text().startsWith('PROBE')) console.log(m.text().slice(0, 400)); });
 await p.goto('http://localhost:3000/ocean.html');
 await p.waitForFunction(() => window.__island && __island.school && __island.school.ready && __island.player.hero, null, { timeout: 240000 });
