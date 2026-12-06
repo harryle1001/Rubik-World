@@ -1,0 +1,175 @@
+{
+ "res": [
+  {
+   "id": "F",
+   "sau-ground": {
+    "calls": 263,
+    "tris": 603598
+   },
+   "truoc-ground": {
+    "calls": 255,
+    "tris": 565910
+   },
+   "sau-top": {
+    "calls": 165,
+    "tris": 454287
+   },
+   "truoc-top": {
+    "calls": 159,
+    "tris": 397523
+   },
+   "detail": [
+    {
+     "name": "F-detail",
+     "meshes": 5,
+     "tris": 27072,
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "G",
+   "sau-ground": {
+    "calls": 290,
+    "tris": 915580
+   },
+   "truoc-ground": {
+    "calls": 283,
+    "tris": 839680
+   },
+   "sau-top": {
+    "calls": 142,
+    "tris": 341408
+   },
+   "truoc-top": {
+    "calls": 136,
+    "tris": 256908
+   },
+   "detail": [
+    {
+     "name": "G-detail",
+     "meshes": 3,
+     "tris": 43112,
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "H",
+   "sau-ground": {
+    "calls": 315,
+    "tris": 948487
+   },
+   "truoc-ground": {
+    "calls": 305,
+    "tris": 881975
+   },
+   "sau-top": {
+    "calls": 174,
+    "tris": 373308
+   },
+   "truoc-top": {
+    "calls": 171,
+    "tris": 337556
+   },
+   "detail": [
+    {
+     "name": "H-detail",
+     "meshes": 4,
+     "tris": 33664,
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "I",
+   "sau-ground": {
+    "calls": 368,
+    "tris": 775220
+   },
+   "truoc-ground": {
+    "calls": 359,
+    "tris": 721400
+   },
+   "sau-top": {
+    "calls": 236,
+    "tris": 553184
+   },
+   "truoc-top": {
+    "calls": 225,
+    "tris": 501428
+   },
+   "detail": [
+    {
+     "name": "I-detail",
+     "meshes": 5,
+     "tris": 15328,
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "zen",
+   "sau-ground": {
+    "calls": 370,
+    "tris": 767637
+   },
+   "truoc-ground": {
+    "calls": 360,
+    "tris": 720847
+   },
+   "sau-top": {
+    "calls": 237,
+    "tris": 554762
+   },
+   "truoc-top": {
+    "calls": 226,
+    "tris": 503006
+   },
+   "detail": [
+    {
+     "name": "zen-detail",
+     "meshes": 3,
+     "tris": 18432,
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "destiny",
+   "sau-ground": {
+    "calls": 192,
+    "tris": 486974
+   },
+   "truoc-ground": {
+    "calls": 186,
+    "tris": 462506
+   },
+   "sau-top": {
+    "calls": 127,
+    "tris": 303917
+   },
+   "truoc-top": {
+    "calls": 122,
+    "tris": 282145
+   },
+   "detail": [
+    {
+     "name": "destiny-detail",
+     "meshes": 5,
+     "tris": 21772,
+     "visible": true
+    }
+   ]
+  }
+ ],
+ "logs": [],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}
