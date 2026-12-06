@@ -13,6 +13,7 @@ import { terrainGeo, GRID } from './island.js';
 import { FOREST, CLIFF, lakeAt, forestDist, toWorld, toLocal, PLAT } from './plan.js';
 import { L as CL } from './castle.js';
 import { applyBaked } from '../baked.js';
+import { freeAll } from '../free.js';
 import { buildDetail as buildForestDetail } from '../detail/acad-forest.js';
 
 const FL = FOREST.lake, M = CFG.isMobile, GA = Math.PI * (3 - Math.sqrt(5));
@@ -158,7 +159,7 @@ export function createForest(ctx) {
   }
   function unbuild() {
     if (!F) return; for (const p of plugs) p.unbuild && p.unbuild();
-    scene.remove(F.group); F.group.traverse(o => { if (o.geometry && !o.isInstancedMesh) o.geometry.dispose(); }); F = null;
+    scene.remove(F.group); F.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); freeAll(F.group); F = null;
   }
 
   // ---------- cầu thang Tháp Gió ⇄ cổng rừng; tên vùng ----------

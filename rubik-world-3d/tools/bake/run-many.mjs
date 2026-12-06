@@ -1,4 +1,4 @@
-// node tools/bake/run-many.mjs --zones=a,b,c [--url=…] [--mau=64] [--tam=1.618] [--chi-nuong] [--gpus=4060,1080]
+// node tools/bake/run-many.mjs --zones=a,b,c [--url=…] [--mau=64] [--tam=1.618] [--chi-nuong] [--gpus=1080 (mặc định) | 1080,4060]
 // NƯỚNG NHIỀU KHU SONG SONG TRÊN CẢ HAI CARD (luật máy 06/12: việc nặng chạy song song RTX 4060 Ti + GTX 1080 Ti 11 GB).
 // Mỗi card một hàng: khu kế tiếp chờ card rảnh; mỗi tiến trình Blender ghim một card qua BAKE_GPU (bake.py). Card nào hỏng 3 lần → báo, không dừng hàng kia.
 import path from 'node:path';
@@ -9,7 +9,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const opt = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('=')[1];
 const zones = (opt('zones') || '').split(',').filter(Boolean);
 if (!zones.length) { console.log('Dùng: node tools/bake/run-many.mjs --zones=lighthouse,academy [--gpus=4060,1080]'); process.exit(2); }
-const gpus = (opt('gpus') || '4060,1080').split(',');
+const gpus = (opt('gpus') || '1080').split(',');
 const pass = process.argv.slice(2).filter(a => !/^--(zones|gpus)=/.test(a));
 const queue = [...zones], bad = [];
 function one(gpu, zone) {
