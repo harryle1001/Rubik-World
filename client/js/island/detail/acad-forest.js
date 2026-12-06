@@ -7,6 +7,7 @@ import { PAL, matV, shade } from '../standard.js';
 import { Batch } from '../academy/geo.js';
 import { FOREST, CLIFF, lakeAt, forestDist, toWorld } from '../academy/plan.js';
 import { GATE_PATH } from '../academy/forest.js';
+import { buildForestPlus } from './acad-forest-plus.js';
 
 const AMETHYST = PAL.rubikB.color.clone().lerp(PAL.flowerPink.color, 0.45);
 const LAVENDER = PAL.flowerPink.color.clone().lerp(PAL.rubikB.color, 0.32);
@@ -227,6 +228,7 @@ export function buildDetail(ctx, root) {
     makeInst(planterProto(), planters, 0.45, 'acad-forest-planters', false),
     makeInst(mossProto(), moss, 0.45, 'acad-forest-moss', true),
   );
+  buildForestPlus(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, treeSpots });
 
   root.add(g);
   Promise.resolve().then(() => {
