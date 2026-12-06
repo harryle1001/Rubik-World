@@ -1,4 +1,4 @@
-// bikes.js — 20 kiểu xe đạp khắp thế giới (low poly, mỗi xe < 800 tam giác). Mỗi xe kèm một điều thú vị để học.
+// bikes.js — 20 kiểu xe đạp khắp thế giới (low poly, mỗi xe ≤ 2 000 tam giác). Mỗi xe kèm một điều thú vị để học.
 // Thêm kiểu xe: thêm 1 dòng vào BIKES (các cờ: step, basket, rack, child, drop, mtb, bmx, tandem, penny, cargo, xichlo, rickshaw, recumb, velo, uni, bamboo, fold, cruiser, guard).
 import * as THREE from 'three';
 import { CFG } from './config.js';
@@ -102,8 +102,8 @@ export function makeBike(idx) {
   const id = idx % BIKES.length, S = BIKES[id], c = S.color, g = new THREE.Group(), parts = [], wheels = [];
   const T = (a, b, r = 0.033, col = c) => parts.push(S.bamboo && col === c ? tube(a, b, r * 1.25, col, 5) : tube(a, b, r, col));
   const studDisc = (P, rw) => { P.push(paint(new THREE.CylinderGeometry(0.105, 0.105, 0.008, 8).rotateZ(Math.PI / 2).translate(0.056, 0, 0), METAL));   // 07: đĩa phanh + gai nhỏ ôm mặt lốp (quay cùng bánh, bẻ lái theo bánh)
-    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; P.push(box(0.034, 0.006, 0.015, TIRE, 0, Math.cos(a) * (rw + 0.032), Math.sin(a) * (rw + 0.032), a)); } };
-  const addWheel = (x, r, z, t = 0.045) => { const w = wheel(r, S.fat ? 0.11 : S.mtb ? 0.036 : S.thin ? 0.03 : t, S.fixie ? '#20c0e0' : DARK, METAL, S.bmx ? 'mag' : S.fixie ? 'deep' : S.fat ? 'fat' : S.penny && r > 0.5 ? 'wood' : 'spoke', S.xichlo ? 14 : S.mtb ? 18 : 18, S.xichlo ? 12 : 16, S.mtb ? '#38343e' : METAL, S.mtb ? 6 : 4, id === 7 ? studDisc : null); w.position.set(x, r, z); g.add(w); wheels.push({ m: w, r }); };
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; P.push(box(0.034, 0.006, 0.015, TIRE, 0, Math.cos(a) * (rw + 0.038), Math.sin(a) * (rw + 0.038), a)); } };
+  const addWheel = (x, r, z, t = 0.045) => { const w = wheel(r, S.fat ? 0.11 : S.mtb ? 0.036 : S.thin ? 0.03 : t, S.fixie ? '#20c0e0' : DARK, METAL, S.bmx ? 'mag' : S.fixie ? 'deep' : S.fat ? 'fat' : S.penny && r > 0.5 ? 'wood' : 'spoke', S.xichlo ? 14 : 18, S.xichlo ? 12 : 16, S.mtb ? '#38343e' : METAL, S.mtb ? 6 : 4, id === 7 ? studDisc : null); w.position.set(x, r, z); g.add(w); wheels.push({ m: w, r }); };
   let rF = S.bmx ? 0.27 : S.fold ? 0.22 : S.fat ? 0.36 : 0.34, rB = rF, zF = 0.56, zB = -0.52;
   let saddle = [0, 0.86, -0.26], bar = [0, 0.98, 0.45], crank = [0, rB, 0.02], mode = { seat: 0, seatZ: 0 }, trike = false;
   if (S.tandem) { zF = 0.7; zB = -1.05; saddle = [0, 0.86, 0.0]; bar = [0, 0.98, 0.6]; crank = [0, rB, 0.28]; }
@@ -232,7 +232,8 @@ export function makeBike(idx) {
     addLamp(parts, 0, 0.68, 1.30, '#d8a832', '#f2e070', 0.048, 0.062, true);
     parts.push(box(0.028, 0.05, 0.03, '#d9382e', 0, 0.49, -0.92));
     // Thùng gỗ ván ngang cao & dài (~45% chiều dài xe), đáy sát khung dưới, sau cao trước hơi vát & thành trước loe
-    parts.push(box(0.52, 0.025, 0.68, '#9a6232', 0, 0.31, 0.83), box(0.48, 0.024, 0.20, '#9a6232', 0, 0.47, 0.61));
+    parts.push(box(0.52, 0.025, 0.54, '#9a6232', 0, 0.31, 0.76),   // đáy thùng dừng ở z 1,03 — trước đó là bánh trước (z 1,06…1,64)
+       box(0.48, 0.024, 0.20, '#9a6232', 0, 0.47, 0.61));
     for (const s of [-1, 1]) {
       parts.push(box(0.02, 0.04, 0.24, ORANGE, s * 0.11, 0.65, 0.55));
       parts.push(box(0.024, 0.56, 0.024, fc, s * 0.27, 0.59, 0.50), box(0.024, 0.46, 0.024, fc, s * 0.27, 0.52, 1.21, 0.32));
@@ -240,7 +241,7 @@ export function makeBike(idx) {
     }
     for (let k = 0; k < 3; k++) {
       parts.push(box(0.52, 0.15, 0.02, k % 2 ? '#a86934' : '#b5743c', 0, 0.39 + k * 0.16, 0.50));
-      parts.push(box(0.52, 0.132, 0.02, k % 2 ? '#a86934' : '#b5743c', 0, 0.385 + k * 0.138, 1.15 + k * 0.044, 0.32));
+      parts.push(box(0.52, 0.132, 0.02, k % 2 ? '#a86934' : '#b5743c', 0, 0.385 + k * 0.138, [1.02, 1.11, 1.238][k], 0.32));   // ván trước loe theo độ cao, không chạm lốp trước
     }
     addSprungSaddle(parts, saddle, BROWN, DARK);
   } else if (id === 4) { // 04 Mamachari: khung trắng cong mượt, cổ lái ngả sau, giỏ lưới sắt trước, ghế trẻ em tựa bo tròn + đệm cam sau
