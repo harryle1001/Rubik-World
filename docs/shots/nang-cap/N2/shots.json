@@ -1,0 +1,48 @@
+{
+ "res": [
+  {
+   "id": "F",
+   "n": "Công viên Safari",
+   "ground": {
+    "calls": 261,
+    "tris": 562801
+   },
+   "top": {
+    "calls": 162,
+    "tris": 401582
+   }
+  },
+  {
+   "id": "G",
+   "n": "Học viện Hoa Phượng",
+   "ground": {
+    "calls": 277,
+    "tris": 797089
+   },
+   "top": {
+    "calls": 142,
+    "tris": 265401
+   }
+  },
+  {
+   "id": "H",
+   "n": "Resort Biển Xanh",
+   "ground": {
+    "calls": 304,
+    "tris": 828648
+   },
+   "top": {
+    "calls": 173,
+    "tris": 332489
+   }
+  }
+ ],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}
