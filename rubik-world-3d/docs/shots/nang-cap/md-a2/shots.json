@@ -1,0 +1,79 @@
+{
+ "res": [
+  {
+   "id": "acad-forest",
+   "n": "Rừng Phép Thuật",
+   "ground": {
+    "calls": 175,
+    "tris": 535594
+   },
+   "top": {
+    "calls": 134,
+    "tris": 212978
+   },
+   "topLow": {
+    "calls": 105,
+    "tris": 151599
+   },
+   "visLow": false,
+   "detailInfo": {
+    "meshes": 17,
+    "inst": 9,
+    "tris": 76054,
+    "visible": true
+   }
+  },
+  {
+   "id": "acad-village",
+   "n": "Làng Học viện",
+   "ground": {
+    "calls": 183,
+    "tris": 855535
+   },
+   "top": {
+    "calls": 121,
+    "tris": 355379
+   },
+   "topLow": {
+    "calls": 86,
+    "tris": 274244
+   },
+   "visLow": false,
+   "detailInfo": {
+    "meshes": 15,
+    "inst": 8,
+    "tris": 52020,
+    "visible": true
+   }
+  },
+  {
+   "id": "trainB",
+   "n": "Ga tàu (Học viện)",
+   "ground": {
+    "calls": 311,
+    "tris": 662540
+   },
+   "top": {
+    "calls": 196,
+    "tris": 492294
+   },
+   "topLow": {
+    "calls": 154,
+    "tris": 415073
+   },
+   "visLow": false,
+   "detailInfo": {
+    "meshes": 16,
+    "inst": 8,
+    "tris": 26204,
+    "visible": true
+   }
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}
