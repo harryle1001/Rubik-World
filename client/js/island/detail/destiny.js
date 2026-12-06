@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import * as P from '../destiny-plan.js';
 import { createDetail, C, fernGeo, pot } from './kit-n2.js';
+import { addDestinyPlus } from './destiny-plus.js';
 
 const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
 const trailD = (x, z) => { let m = 1e9; for (let i = 1; i < P.TRAIL.length; i++) m = Math.min(m, segD(x, z, P.TRAIL[i - 1], P.TRAIL[i])); return m; };
@@ -60,5 +61,6 @@ export function buildDetail(ctx, root) {
   for (let i = 0, n = 0; n < 6 && i < 80; i++) { const a = rnd() * Math.PI * 2, r = d.r2(8, 28), x = OX + Math.cos(a) * r, z = OZ + Math.sin(a) * r; if (!hOK(x, z) || !d.free(x, z, 0.6)) continue; d.claim(x, z, 0.6); n++; const y = H(x, z) - 0.05, col = n % 2 ? '#b06bff' : '#3d7bff';
     b.push(new THREE.DodecahedronGeometry(1, 0), '#7d7886', x, y + 0.32, z, a * 3, 0.1, 0, 0.26, 0.4, 0.22); glow.box(0.16, 0.2, 0.05, x, y + 0.4, z - 0.2, col); glow.ball(0.07, x, y + 0.72, z, col); }
   { const items = []; for (let i = 0; i < 700 && items.length < 120; i++) { const a = rnd() * Math.PI * 2, r = d.r2(3, 32), x = OX + Math.cos(a) * r, z = OZ + Math.sin(a) * r; if (hOK(x, z) && inBowl(x, z, 0.4) && d.free(x, z, 0.35)) { d.claim(x, z, 0.35); items.push({ x, y: H(x, z) - 0.02, z, s: d.r2(1.0, 1.8), ry: rnd() * 6.28, col: items.length % 3 ? C.green : C.greenL }); } } d.inst(fernGeo(), items, 1.7); }
+  addDestinyPlus(ctx, d, { P, segD, trailD });
   return d.finish(root);
 }
