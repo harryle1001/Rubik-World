@@ -6,6 +6,7 @@
 // In draw call / tam giác mỗi ảnh → <thư-mục>/info.json
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const OUT = process.argv[2];
@@ -14,7 +15,7 @@ const MOBILE = process.argv.includes('--mobile'), ONLY = arg('only') ? arg('only
 const views = JSON.parse(fs.readFileSync(arg('views') || 'tools/arch-views.json', 'utf8')).filter(v => !ONLY || ONLY.includes(v.name));
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 720 } });
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
@@ -35,9 +36,10 @@ async function clear(max = 30) {   // bấm qua clip mở đầu / thoại (Ti�
   }
 }
 await clear(40);
+await page.evaluate(h => { window.__HOUR = h; }, +(arg('hour') || 9.5));
 await page.evaluate(() => {
   const c = __island; c.quality = () => {}; c.toast = () => {}; c.renderer.info.autoReset = false;
-  Object.defineProperty(c.sky.state, 'hour', { get: () => 9.5, set() {}, configurable: true });
+  Object.defineProperty(c.sky.state, 'hour', { get: () => (window.__HOUR || 9.5), set() {}, configurable: true });
   const r = c.post.render; c.post.render = function () { c.renderer.info.reset(); r.call(this); window.__ri = { calls: c.renderer.info.render.calls, tris: c.renderer.info.render.triangles }; };
   const pu = c.player.update; c.player.update = function (dt) { const o = pu.call(this, dt); if (window.__cam) { const k = c.camera; k.position.set(...__cam.cam); k.lookAt(...__cam.look); } return o; };
   document.body.classList.add('shot');

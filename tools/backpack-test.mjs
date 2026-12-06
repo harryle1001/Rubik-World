@@ -3,11 +3,12 @@
 // Luồng: tạo tài khoản (ví trên máy chủ) → nhặt đồ → bán 1 món → mua khinh khí cầu bằng 🪙 → gọi ra & bay → mua + mặc kính/áo/ba lô
 // (phòng thay đồ) → cổng phụ huynh → nạp 💎 qua cổng thanh toán GIẢ LẬP (IPN có chữ ký) → đổi Ván Bạc Bay → lướt ván. Không lỗi console.
 import { createRequire } from 'module';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
 const MOBILE = process.argv.includes('--mobile'), URL = arg('url') || 'http://localhost:3100/', DIR = arg('shots') || 'docs/shots/backpack', TAG = MOBILE ? 'm' : 'd';
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const ctxB = await browser.newContext(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 720 } });
 const page = await ctxB.newPage(), errors = [], fails = [];
 const watch = p => { p.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND|404/.test(m.text())) errors.push(m.text()); }); p.on('pageerror', e => errors.push('pageerror: ' + e.message)); };

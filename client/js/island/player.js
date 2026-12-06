@@ -12,7 +12,9 @@ const P = CFG.player, C = CFG.camera;
 // Camera thứ 3 theo φ (khu mẫu cổng trường): cách 13 m (Fibonacci), góc ngẩng atan(1/φ³) ≈ 13,3°, nhìn vào điểm cao φ² m trên chân
 // → nhân vật nằm gần đường 1/3 dưới, cổng/mặt tiền chiếm dải 1/3 trên; FOV dọc 50° (ít méo hình hơn 55°); zoom 8…34 m (Fibonacci)
 const CAM = { dist: 8.5, pitch: Math.atan(1 / PHI ** 3), height: PHI ** 2, min: 5, max: 34, lead: 1 / PHI ** 3, fov: 50 };
-const ACC = PHI ** 4, DEC = PHI ** 5, AIR = PHI ** 2, TURN_MAX = 2 * Math.PI * PHI; // tăng tốc ≈6,9/s · hãm ≈11/s · xoay tối đa ≈10 rad/s
+// gd-feel (docs/gd-audit-feel.md): tăng tốc φ^4,5 ≈ 8,7/s → 80 % tốc độ sau ≈ 0,18 s · hãm φ^6,5 ≈ 23/s → dừng 90 % ≈ 0,1 s
+const ACC = PHI ** 4.5, DEC = PHI ** 6.5, AIR = PHI ** 2, TURN_MAX = 2 * Math.PI * PHI ** 2;   // xoay tối đa 2πφ² ≈ 16 rad/s → quay đầu 180° ≈ ¼ s
+const FALL = PHI, CUT = PHI ** 2, JOY_CURVE = 1.6, FOV_KICK = 8;   // rơi nặng ×φ · thả nút nhảy sớm khi đang lên: trọng lực ×φ² (nhảy thấp) · joystick bậc 1,6 · FOV tối đa +8° khi nhanh
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function makeHero(hue = 128) {
@@ -36,7 +38,8 @@ export function makeHero(hue = 128) {
 export function createPlayer(ctx) {
   const { scene, camera, terrain, renderer } = ctx;
   // FOV dọc 50° cho màn ngang; màn dọc (điện thoại) mở rộng theo (1/tỷ lệ)^(1/φ), tối đa 72° (= 2 × 36°, góc ngũ giác vàng) → cổng không bị cắt hai bên
-  const fitFov = () => { const a = innerWidth / innerHeight; camera.fov = a >= 1 ? CAM.fov : Math.min(72, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(CAM.fov / 2)) / a ** (1 / PHI)))); camera.updateProjectionMatrix(); };
+  let fovK = 0, fovOwn = false;   // độ FOV đang cộng thêm theo tốc độ (fitFov đặt lại FOV gốc → về 0)
+  const fitFov = () => { fovK = 0; const a = innerWidth / innerHeight; camera.fov = a >= 1 ? CAM.fov : Math.min(72, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(CAM.fov / 2)) / a ** (1 / PHI)))); camera.updateProjectionMatrix(); };
   camera.far = CFG.view.far; fitFov(); addEventListener('resize', fitFov);   // cắt xa = nơi sương đặc hẳn
   const h = makeHero(ctx.hue); h.body.visible = false; scene.add(h.root);   // khối tạm chỉ hiện nếu nạp nhân vật học sinh lỗi (không còn cảnh đổi nhân vật lúc vào game)
   const pos = new THREE.Vector3(0, 0, 10); pos.y = terrain.heightAt(pos.x, pos.z); const safe = pos.clone();   // safe: chỗ đứng vững trên đất liền gần nhất
@@ -65,7 +68,7 @@ export function createPlayer(ctx) {
       if (L > R * 1.3) { const k = (L - R * 1.3) / L; jx += dx * k; jy += dy * k; dx -= dx * k; dy -= dy * k; joy.style.left = jx + 'px'; joy.style.top = jy + 'px'; }   // gốc trôi theo ngón
       const Lc = Math.min(Math.hypot(dx, dy), R); if (Lc > 0) { dx *= Lc / Math.hypot(dx, dy); dy *= Lc / Math.hypot(dx, dy); }
       knob.style.transform = `translate(${dx}px,${dy}px)`;
-      const m = Lc / R, g = m < DZ ? 0 : (m - DZ) / (1 - DZ), u = g / (m || 1);   // vùng chết 12 % (ngón rung không đi), ngoài vùng chết tuyến tính (kéo 80 % ≈ 77 % tốc độ), cuối vòng = chạy
+      const m = Lc / R, g = m < DZ ? 0 : (m - DZ) / (1 - DZ), u = g ** JOY_CURVE / (m || 1);   // vùng chết 12 % (ngón rung không đi), ngoài vùng chết đường cong bậc 1,6 (kéo nửa vòng ≈ 30 % tốc độ: đi chậm chính xác), cuối vòng = chạy
       input.x = dx / R * u; input.z = dy / R * u; input.raw = m; return; }
     const d = drags.get(e.pointerId); if (!d) return;
     const dy = -(e.clientX - d.x) * 0.006, dp = (e.clientY - d.y) * 0.004, ms = Math.max(8, e.timeStamp - d.t);
@@ -81,8 +84,8 @@ export function createPlayer(ctx) {
   // lưới an toàn: hết ngón trên màn hình / huỷ chạm / ẩn trang / mất focus → joystick về giữa, không bị "kẹt" đi mãi hoặc không nhận chạm
   addEventListener('touchend', e => { if (!e.touches.length) allUp(); }, { passive: true }); addEventListener('touchcancel', e => { if (!e.touches.length) allUp(); }, { passive: true });
   addEventListener('blur', allUp); addEventListener('pagehide', allUp); document.addEventListener('visibilitychange', () => { if (document.hidden) allUp(); });
-  el.addEventListener('wheel', e => { cam.dist = clamp(cam.dist + e.deltaY * 0.01, CAM.min, CAM.max); }, { passive: true });
-  const hold = (id, k) => { const b = document.getElementById(id); if (!b) return; b.addEventListener('pointerdown', e => { e.preventDefault(); input[k] = true; }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (k === 'run') input.run = false; }); };
+  // camera KHOÁ góc nhìn thứ 3, khoảng cách cố định (chủ dự án 05/12): bỏ cuộn chuột phóng/thu; mini game, lặn, xe vẫn tự đặt cam.dist/camAdd bằng code
+  const hold = (id, k) => { const b = document.getElementById(id); if (!b) return; b.addEventListener('pointerdown', e => { e.preventDefault(); input[k] = true; if (k === 'jump') input.jumpHeld = true; }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (k === 'run') input.run = false; if (k === 'jump') input.jumpHeld = false; }); };
   hold('bJump', 'jump'); hold('bRun', 'run');
 
   // ---- Bụi bay khi chạy/tiếp đất ----
@@ -91,7 +94,7 @@ export function createPlayer(ctx) {
   const dust = new THREE.Points(dg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
     vertexShader: 'attribute float life; varying float vL; void main(){ vL = life; vec4 mv = modelViewMatrix*vec4(position,1.); gl_Position = projectionMatrix*mv; gl_PointSize = (1.-life*0.5) * 260. / -mv.z * step(0.001, life); }',
     fragmentShader: 'varying float vL; void main(){ float d = length(gl_PointCoord-.5); gl_FragColor = vec4(0.92,0.86,0.72, smoothstep(.5,.2,d)*vL*0.7); }' }));
-  dust.frustumCulled = false; scene.add(dust); const dv = []; let di = 0, dustT = 0;
+  dust.frustumCulled = false; if (/[?&]trailer\b/.test(location.search)) dust.visible = false; scene.add(dust); const dv = []; let di = 0, dustT = 0;
   for (let i = 0; i < NDust; i++) dv.push(new THREE.Vector3());
   const puff = (n, spread) => { for (let k = 0; k < n; k++) { const i = di++ % NDust; dp.set([pos.x + (Math.random() - .5) * 0.4, pos.y + 0.1, pos.z + (Math.random() - .5) * 0.4], i * 3); dl[i] = 1; dv[i].set((Math.random() - .5) * spread, 0.6 + Math.random() * 0.8, (Math.random() - .5) * spread); } };
 
@@ -209,7 +212,7 @@ export function createPlayer(ctx) {
     // nhảy dễ trúng: bấm sớm ≤ 1/φ⁴ s trước khi chạm đất vẫn nhận; vừa bước khỏi mép ≤ 0,1 s vẫn nhảy được
     if (input.jump && !grounded && !V) self.airJump = true;   // bấm Nhảy giữa không trung → glider.js bung/thu diều
     if (input.jump) jumpBuf = 1 / PHI ** 4; input.jump = false; jumpBuf -= dt; coyote = grounded ? 0.1 : coyote - dt;
-    if (jumpBuf > 0 && coyote > 0 && vy <= 0.01 && !self.frozen && !V && !(D && D.swimming)) { vy = P.jump; grounded = false; coyote = jumpBuf = 0; ctx.sfx && ctx.sfx('jump'); }
+    if (jumpBuf > 0 && coyote > 0 && vy <= 0.01 && !self.frozen && !V && !(D && D.swimming)) { vy = P.jump; grounded = false; coyote = jumpBuf = 0; self.jumping = !!(input.jumpHeld || keys.has('Space')); ctx.sfx && ctx.sfx('jump'); }   // nhảy thấp chỉ khi nút/phím đang giữ được thả sớm (bot gán input.jump: nhảy đủ cao)
     if (V && V.water) { pos.y = V.waterY(pos.x, pos.z); vy = 0; grounded = true; }
     else if (V && V.fly) { // khinh khí cầu: bay lơ lửng, V.lift = tốc độ lên/xuống mong muốn
       vy += (V.lift - vy) * Math.min(1, dt * 1.5); pos.y = Math.min(V.maxAlt, pos.y + vy * dt);
@@ -217,10 +220,11 @@ export function createPlayer(ctx) {
     } else if (D && D.step(dt, g)) { vy = 0; grounded = true; }   // đang bơi/lặn: dive.js lo độ cao
     else if (self.hover != null) { pos.y = Math.max(g, self.hover); vy = 0; grounded = pos.y <= g + 0.01; }   // phép Nâng Bạn (spellbook.js): độ cao do phép điều khiển, không rơi
     else {
-    if (GL) vy = GL.sink(dt, vy); else vy -= P.gravity * dt; pos.y += vy * dt;
+    if (GL) vy = GL.sink(dt, vy); else vy -= P.gravity * dt * (vy < 0 ? FALL : vy > 0 && self.jumping && !(input.jumpHeld || keys.has('Space')) ? CUT : 1); pos.y += vy * dt;
+    if (vy <= 0 || grounded) self.jumping = false;
     if (pos.y <= g) {
       if (!grounded) impact = -vy;
-      if (!grounded && vy < -6) { puff(8, 2.5); ctx.sfx && ctx.sfx('land'); }
+      if (!grounded && vy < -4) { if (vy < -6) puff(8, 2.5); ctx.juice ? ctx.juice('land', { power: -vy }) : ctx.sfx && ctx.sfx('land'); }   // tiếp đất: tiếng chân theo mặt đất + bụi + rung nhẹ (juice.js)
       pos.y = g; vy = 0; grounded = true;   // lên bậc: đặt chân ngay trên mặt (không nội suy dưới đất → chân không chìm)
     } else if (pos.y > g + (grounded && vy <= 0 ? 0.45 : 0.3)) grounded = false;
     else if (grounded && vy <= 0) { pos.y = g; vy = 0; } // xuống dốc/bậc: bám mặt đất, không "bay" lơ lửng
@@ -307,7 +311,7 @@ export function createPlayer(ctx) {
     const cAdd = (V ? V.camAdd || 0 : 0) + (D ? D.camAdd : 0) + (self.glide ? self.glide.camAdd : 0);
     if (snapCam) { pivot.copy(tmp); pivV.set(0, 0, 0); pyS.v = 0; camDist = colDist = cam.dist + cAdd; distSt.v = colSt.v = 0; ext = 0; }
     else { const py = damp(pivot.y, tmp.y, pyS, grounded || V ? T.quick : T.slow, dt); dampV3(pivot, tmp, pivV, T.quick, dt); pivot.y = py; }
-    camDist = damp(camDist, cam.dist + cAdd, distSt, T.slow, dt); // lên/xuống xe, thuyền, khinh khí cầu: lùi/tiến mượt
+    camDist = damp(camDist, (ctx.indoor && !V ? Math.min(cam.dist, PHI ** 3) : cam.dist) + cAdd, distSt, T.slow, dt); // lên/xuống xe, thuyền, khinh khí cầu: lùi/tiến mượt · trong nhà gần hơn (≤ φ³ ≈ 4,2 m)
     const cp = Math.cos(cam.pitch), dx = Math.sin(cam.yaw) * cp, dy = Math.sin(cam.pitch), dz = Math.cos(cam.yaw) * cp;
     // né cây/nhà: thử các nấc khoảng cách, co vào nhanh (1/φ⁵ s), giãn ra chậm (1/φ² s) → không nhảy cóc
     let fit = 0.4;
@@ -327,10 +331,28 @@ export function createPlayer(ctx) {
     // camera vừa do phần khác điều khiển (máy bay) → hoà dần từ vị trí cũ về quỹ đạo (≈ 1/φ s)
     if (!snapCam && camera.position.distanceToSquared(lastCam) > 1e-4) { ext = 1; extSt.v = 0; extPos.copy(camera.position); extQ.copy(camera.quaternion); }
     camera.position.set(cx, cy, cz); camera.lookAt(pivot);
+    // cảm giác tốc độ: FOV tăng mượt theo tốc độ (chạy +3°, xe đạp +5°, chổi +7°); máy bay/ván bạc/mini game tự lo FOV → không cộng
+    if ((V && V.plane) || ctx.mgActive) { if (!fovOwn) { fovOwn = true; fovK = 0; } }   // phần khác giữ FOV: thôi cộng, không đụng camera
+    else { if (fovOwn) { fovOwn = false; fitFov(); }   // trả quyền: về FOV gốc đúng tỉ lệ màn → không trôi dần qua nhiều lần vào/ra mini game
+      const want = FOV_KICK * (1 - Math.exp(-Math.max(0, self.speed - P.walk) / 8)), k = fovK + (want - fovK) * ease(PHI ** 2, dt);
+      if (Math.abs(k - fovK) > 0.01) { camera.fov += k - fovK; fovK = k; camera.updateProjectionMatrix(); } }
+    self.fovK = fovK;
     if (ext > 0.002) { ext = damp(ext, 0, extSt, T.lazy, dt); orbQ.copy(camera.quaternion); camera.position.lerp(extPos, ext); camera.quaternion.slerpQuaternions(orbQ, extQ, ext); }
     lastCam.copy(camera.position); snapCam = false;
+    shiftView();
     if (ctx.traverse) ctx.traverse.post(dt);   // cả khi đi xe: ẩn nút ngữ cảnh
   };
+  // NHÂN VẬT LỆCH TRÁI (chủ dự án 05/12): dời khung hình sang phải (0,5 − 1/φ²)·rộng ≈ 11,8 % → nhân vật nằm trên đường vàng
+  // 0,382 bên trái thay vì chính giữa. Chỉ dời ống kính (setViewOffset), không dời camera → không ảnh hưởng né tường/va chạm.
+  // Chỗ khác đang dời khung (phòng thay đồ ba lô) → nhường; nó clearViewOffset xong thì tự áp lại.
+  let myOff = null;
+  function shiftView() {
+    const W = innerWidth, H = innerHeight, sx = Math.round(W * (0.5 - 1 / PHI ** 2)), v = camera.view;
+    if (v && v.enabled && !(myOff && v.offsetX === myOff[0] && v.offsetY === 0 && v.fullWidth === myOff[1] && v.fullHeight === myOff[2])) return;
+    if (v && v.enabled && v.offsetX === sx && v.fullWidth === W && v.fullHeight === H) return;
+    camera.setViewOffset(W, H, sx, 0, W, H); myOff = [sx, W, H];
+  }
+  self.shiftView = shiftView;
   // dịch chuyển gần (lên/xuống xe, thuyền, máy bay): nhân vật trượt mượt tới chỗ mới; dịch chuyển xa: camera đặt lại ngay
   self.teleport = (x, z, y) => {
     if (!Number.isFinite(x) || !Number.isFinite(z)) { console.warn('[player] bỏ qua dịch chuyển lỗi', x, z, y); return; }   // toạ độ lỗi (dữ liệu chưa nạp): không dịch chuyển

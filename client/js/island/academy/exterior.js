@@ -37,7 +37,7 @@ export function createExterior(ctx, { Y, toLocal }) {
     for (let u = -47; u < 26; u += 13) for (const s of [-1, 1]) T(u, s * 31.95, s > 0 ? -PI / 2 : PI / 2);                     // 2 dãy ngăn quay vào Sân Đại Sảnh
     const BAN = ['red', 'blue', 'green', 'yellow'];
     [-12.5, -8.6, 8.6, 12.5].forEach((v, i) => put('kk_banner_patternA_' + BAN[i], X.u1 + 0.12, Y + 12.4, v, 1.3, 0));
-    [-8.3, -5.4, 5.4, 8.3].forEach((v, i) => put('kk_banner_patternA_' + BAN[i], L.hall.u1 + 0.12, Y + 9.6, v, 1.2, 0));
+    [-8.3, -5.4, 5.4, 8.3].forEach((v, i) => put('kk_banner_patternA_' + BAN[i], L.hall.u1 + 0.45, Y + 9.6, v, 1.2, 0));
     // ---------- cầu kéo + xích + khung cổng sắt (kéo lên) ----------
     const u0 = X.u1, u1 = Cw.u1 - Cw.t - 0.2, hw = L.gate - 0.9;
     b.box(-hw, hw, Y, Y + 0.25, u0, u1, WOOD); for (let u = u0 + 0.6; u < u1; u += 0.9) b.box(-hw, hw, Y + 0.25, Y + 0.27, u - 0.04, u + 0.04, '#4a3020');   // ván + khe ván

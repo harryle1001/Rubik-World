@@ -17,6 +17,7 @@ import { T as TM, dampV3 } from '../motion.js';
 import { C, E, N, ROT, toLocal, toWorld, R_BOUND, Y0, T, FLOORS, rOut, rIn, heightAt as isleAt, isleH, towerGround, pathY, stepNo, PIER, CRAG, smooth } from './plan.js';
 import { buildLighthouse, FIB_STEPS, SKERRIES, HOUSE, LIFT } from './build.js';
 import { createKeeper, dirName, moonInfo } from './keeper.js';
+import { applyBaked } from '../baked.js';
 
 const TAU = Math.PI * 2, LOAD = 296, UNLOAD = 351, PULL = 233, PIER_Y = 1.2, MP_HW = 1.5, DUR = 21, PERIOD = 13;   // đèn quay 1 vòng 13 s, 2 chùm → chớp mỗi 6,5 s
 const FLOOR_NAME = ['Tầng trệt · Sảnh', 'Tầng 1 · Phòng ở', 'Tầng 2 · Phòng bản đồ hải trình', 'Tầng 3 · Phòng máy'];
@@ -180,6 +181,7 @@ export function createLighthouse(ctx) {
     const kp = { hero: null }; loadHero('student-male-e', 1.72, { role: 'adult', old: true, shirt: '#2f4a6b', pants: '#3a3a44', cap: '#1f2a44', brim: '#1f2a44' }).then(h => { if (!h || !isle) return; h.npc = true; h.model.position.set(KP[0], Y0, KP[1]); h.model.rotation.y = Math.PI / 2; g.add(h.model); h.anim.play(h.set.idle, 0); kp.hero = h; });
     // bọt sóng: toạ độ thế giới của từng đỉnh (để bám mặt sóng)
     const fp = isle.foam.geometry.attributes.position, fw = new Float32Array(fp.count * 2); for (let i = 0; i < fp.count; i++) { const [x, z] = toWorld(fp.getX(i), fp.getZ(i)); fw[i * 2] = x; fw[i * 2 + 1] = z; }
+    applyBaked('lighthouse', world);   // nướng sáng GĐ 1b: bóng góc khuất tính sẵn (tools/bake) nhân vào màu đỉnh — thiếu file thì bỏ qua
     fx = { gulls, GP, perch, bottle, needle, chest, mark, kp, fp, fw, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), s: new THREE.Vector3(), eu: new THREE.Euler(), tick: 0, bl: [-33, -22] };
   }
   function unbuild() { if (inside) { inside = false; ctx.indoor = null; } isle.dispose(); isle = null; fx = null; keeper.chip(null); }

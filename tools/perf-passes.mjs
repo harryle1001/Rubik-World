@@ -3,16 +3,17 @@
 // Mỗi cảnh (ngày 13h nắng · đêm 22h mưa) × mỗi mức chất lượng: ms/khung khi chạy tự do (--w giây, mặc định 12), rồi "bớt từng phần"
 // (dừng bóng đổ, tắt MSAA, bỏ pass chỉnh màu, ẩn bầu trời / mây / mưa / sương thấp): cột "-x" = số ms phần x tốn.
 // (gl.finish / readPixels của Chromium + ANGLE không chờ GPU giả lập xong → không đo được từng pass bằng đồng hồ; đo bằng phép trừ.)
-// GPU giả lập (SwiftShader, chạy trên CPU) → chỉ so sánh tương đối giữa các cấu hình, không phải FPS máy thật.
+// Khi chạy SWIFTSHADER=1 (GPU giả lập trên CPU; mặc định nay là card thật) → chỉ so sánh tương đối giữa các cấu hình, không phải FPS máy thật.
 import { createRequire } from 'module';
 import fs from 'fs';
+import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
 const URL = arg('url') || 'http://localhost:3000/ocean.html', OUT = arg('out'), QS = (arg('q') || '1,2').split(',').map(Number);
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage({
   viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',

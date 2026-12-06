@@ -2,7 +2,7 @@
 // Chạy: node server/index.js  (cửa sổ khác)  rồi  node scripts/scan-plants.js  → in số vật trùng (mong muốn = 0).
 const { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const b = await chromium.launch({ args: (await import('../tools/lib/launch-args.mjs')).launchArgs() });
   const p = await b.newPage({ viewport: { width: 640, height: 400 } });
   p.on('pageerror', e => console.log('Lỗi trang:', e.message));
   await p.goto('http://localhost:' + (process.env.PORT || 3000) + '/ocean.html');

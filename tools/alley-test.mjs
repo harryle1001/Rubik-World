@@ -1,11 +1,12 @@
 // tools/alley-test.mjs — Kiểm thử Phố Phép Thuật: node server/index.js & rồi node tools/alley-test.mjs <thư-mục-ra> [--hour=10] [--mobile]
 // Nạp 200 xu, mua đũa/áo choàng/mũ/thú cưng/chổi (tự trả lời đúng câu đố), giải toán ở ngân hàng; in số xu trước/sau + lỗi console; chụp ảnh.
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+import { launchArgs } from './lib/launch-args.mjs';
 const { chromium } = require('playwright'); import fs from 'fs';
 const MOBILE = process.argv.includes('--mobile'), OUT = process.argv[2];
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: launchArgs() });
 const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 720 } });
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
