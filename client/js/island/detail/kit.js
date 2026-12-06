@@ -35,7 +35,8 @@ export class Acc {
   solid(x, z, w, d, ry, top) { const c = Math.abs(Math.cos(ry)), s = Math.abs(Math.sin(ry)), hx = (w * c + d * s) / 2, hz = (w * s + d * c) / 2; this.solids.push({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, top }); }
   _add(list, geo, col, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) {
     const g = geo.clone(); _e.set(rx, ry, rz, 'YXZ'); _q.setFromEuler(_e); _m.compose(_p.set(x, y, z), _q, _s.set(sx, sy, sz)); g.applyMatrix4(_m);
-    const n = g.attributes.position.count, a = new Float32Array(n * 3); _c.copy(PAL[col] ? PAL[col].color : _c.set(col));
+    const n = g.attributes.position.count, a = new Float32Array(n * 3);
+    if (PAL[col]) _c.copy(PAL[col].color); else if (col && col.isColor) _c.copy(col); else _c.set(col);
     for (let i = 0; i < n; i++) { a[i * 3] = _c.r; a[i * 3 + 1] = _c.g; a[i * 3 + 2] = _c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(a, 3)); list.push(g); this.tris += (g.index ? g.index.count : n) / 3;
   }
@@ -320,7 +321,8 @@ export function treeLayer(list, name, ctx) {
   for (const t in by) {
     const L = by[t], im = new THREE.InstancedMesh(treeGeo(+t), matV(), L.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), p = new THREE.Vector3();
     L.forEach(([x, y, z, s, ry], i) => { e.set(0, ry, 0); q.setFromEuler(e); im.setMatrixAt(i, m.compose(p.set(x, y, z), q, sc.set(s, s, s))); if (TREE[t][2] !== 2 && ctx && ctx.colliders) ctx.colliders.push({ x, z, r: 0.4 * s }); });
-    im.instanceMatrix.needsUpdate = true; im.name = name + (TREE[t][2] === 2 ? '-grass-bush-' : '-trees-') + t;   // bụi thấp: tên có 'grass' → không chặn đường im.castShadow = false; im.receiveShadow = false; im.userData.itemR = 3; im.computeBoundingSphere(); out.push(im);
+    im.instanceMatrix.needsUpdate = true; im.name = name + (TREE[t][2] === 2 ? '-grass-bush-' : '-trees-') + t;   // bụi thấp: tên có 'grass' → không chặn đường
+    im.castShadow = false; im.receiveShadow = false; im.userData.itemR = 3; im.computeBoundingSphere(); out.push(im);
   } return out;
 }
 /** rải n cây (seed) trong khung reg, tránh vật có sẵn + ok(x, z); r = vòng tán. types: danh sách loại, lấy theo trọng số lặp. */
@@ -340,11 +342,62 @@ export function flowerBed(A, x, y, z, r, k = 0) { A.n.bed = (A.n.bed || 0) + 1;
 export function umbrella(A, x, y, z, k = 0) { A.n.umbrella = (A.n.umbrella || 0) + 1;
   const cols = ['rubikR', 'rubikY', 'rubikB', 'rubikO', 'flowerPink', 'rubikG']; A.cyl(x, y, z, 0.05, 2.3, 'iron', 6); A.cone(x, y + 2.2, z, 1.45, 0.55, cols[k % 6], 7); A.cyl(x, y, z, 0.5, 0.75, 'wood', 8);
 }
-/** nền gạch lát caro (ô s m) trong khung [x0,z0,x1,z1]: ô nào chạm hộp nhà thì bỏ; 2 màu luân phiên */
-export function tileRect(A, P, reg, y, s, c1, c2) { let n = 0;
+/** nền gạch lát caro (ô s m) trong khung [x0,z0,x1,z1]: ô nào chạm hộp nhà thì bỏ; 2 màu luân phiên, tuỳ chọn viền bó vỉa quanh chu vi */
+export function tileRect(A, P, reg, y, s, c1, c2, borderCol = null, borderW = 0.42) {
+  let n = 0;
+  const hit = (x, z, hw, hd) => P.boxes.some(b => x > b.x0 - hw && x < b.x1 + hw && z > b.z0 - hd && z < b.z1 + hd);
   for (let i = 0, x = reg[0] + s / 2; x < reg[2]; x += s, i++) for (let j = 0, z = reg[1] + s / 2; z < reg[3]; z += s, j++) {
-    let ok = true; for (const b of P.boxes) if (x > b.x0 - s / 2 && x < b.x1 + s / 2 && z > b.z0 - s / 2 && z < b.z1 + s / 2) { ok = false; break; }
-    if (ok) { A.pad(x, y, z, s - 0.1, s - 0.1, (i + j) % 2 ? c1 : c2); n++; } } A.n.tile = (A.n.tile || 0) + n; return n;
+    if (!hit(x, z, s / 2, s / 2)) { A.pad(x, y, z, s - 0.1, s - 0.1, (i + j) % 2 ? c1 : c2); n++; }
+  }
+  if (borderCol) {
+    const [x0, z0, x1, z1] = reg, hw = borderW / 2;
+    for (let x = x0 + s / 2; x < x1; x += s) {
+      const w = Math.min(s, x1 - (x - s / 2));
+      if (!hit(x, z0 - hw, w / 2, hw)) A.pad(x, y + 0.005, z0 - hw, w - 0.06, borderW, borderCol);
+      if (!hit(x, z1 + hw, w / 2, hw)) A.pad(x, y + 0.005, z1 + hw, w - 0.06, borderW, borderCol);
+    }
+    for (let z = z0 + s / 2; z < z1; z += s) {
+      const d = Math.min(s, z1 - (z - s / 2));
+      if (!hit(x0 - hw, z, hw, d / 2)) A.pad(x0 - hw, y + 0.005, z, borderW, d - 0.06, borderCol);
+      if (!hit(x1 + hw, z, hw, d / 2)) A.pad(x1 + hw, y + 0.005, z, borderW, d - 0.06, borderCol);
+    }
+    for (const [cx, cz] of [[x0 - hw, z0 - hw], [x1 + hw, z0 - hw], [x0 - hw, z1 + hw], [x1 + hw, z1 + hw]]) {
+      if (!hit(cx, cz, hw, hw)) A.pad(cx, y + 0.005, cz, borderW, borderW, borderCol);
+    }
+  }
+  A.n.tile = (A.n.tile || 0) + n; return n;
+}
+/** luống hoa chữ nhật dài w × d quay góc ry: viền đá, nền đất/cỏ và cụm hoa nhiều màu */
+export function flowerStrip(A, x, y, z, w, d, ry = 0, k = 0) { A.n.bed = (A.n.bed || 0) + 1;
+  A.pad(x, y + 0.02, z, w + 0.36, d + 0.36, 'stoneCreamD', ry); A.pad(x, y + 0.04, z, w, d, 'grassD', ry);
+  const cols = ['flowerRed', 'flowerYellow', 'flowerPink', 'flowerWhite', 'rubikB', 'rubikO'];
+  const c = Math.cos(ry), s = Math.sin(ry), nx = Math.max(2, Math.round(w / 0.65)), nz = d >= 1.0 ? 2 : 1;
+  for (let ix = 0; ix < nx; ix++) for (let iz = 0; iz < nz; iz++) {
+    const u = -w * 0.38 + (nx > 1 ? (w * 0.76 * ix) / (nx - 1) : 0), v = nz > 1 ? (iz ? 0.22 : -0.22) * d : 0;
+    const px = x + u * c + v * s, pz = z - u * s + v * c, idx = ix + iz * 3 + k;
+    A.sph(px, y + 0.16, pz, 0.2, idx % 2 ? 'leaf' : 'grass', false, 0.75);
+    A.box(px + 0.05, y + 0.2, pz, 0.24, 0.22, 0.24, cols[idx % cols.length], ry + ix * 0.4);
+  }
+}
+/** luống rau gỗ nổi w × d (nông trại): khung gỗ woodD + đất soil + 2 hàng rau củ quả */
+export function vegBed(A, x, y, z, w, d = 1.38, kind = 0) { A.n.vegBed = (A.n.vegBed || 0) + 1;
+  A.box(x, y, z, w, 0.38, d, 'woodD'); A.box(x, y + 0.08, z, w - 0.22, 0.32, d - 0.22, 'soil');
+  A.solid(x, z, w, d, 0, y + 0.42);
+  const cols = ['leaf', 'rubikO', 'flowerRed', 'rubikY', 'grass', 'flowerRed', 'rubikO'];
+  const n = Math.max(4, Math.floor((w - 0.8) / 1.05));
+  for (let i = 0; i < n; i++) {
+    const px = x - w / 2 + 0.55 + (i * (w - 1.1)) / Math.max(1, n - 1);
+    for (const s of [-1, 1]) {
+      const pz = z + s * (d * 0.24), leafCol = (i + kind) % 2 ? 'leaf' : 'grass';
+      if (kind % 7 === 3) {
+        A.cone(px, y + 0.4, pz, 0.16, 0.95, leafCol, 6);
+        A.box(px + 0.08, y + 0.75, pz, 0.14, 0.24, 0.14, 'rubikY', i * 0.4);
+      } else {
+        A.sph(px, y + 0.51, pz, 0.22, (i + s + kind) % 3 === 0 ? 'leafD' : leafCol, false, 0.75);
+        if (kind % 7 !== 0 && kind % 7 !== 4) A.box(px + 0.05, y + 0.49, pz + s * 0.06, 0.2, 0.22, 0.2, cols[kind % cols.length], i * 0.5);
+      }
+    }
+  }
 }
 /** mảng cỏ sáng (đĩa r rMin..rMax) ở chỗ trống (không giữ chỗ, chỉ tránh hộp nhà + vùng cấm): y = cao nhất trong 5 mẫu để không chìm trên dốc */
 export function grassPatches(A, P, R, reg, n, H, rMin, rMax, cols = ['grass', 'meadow', 'grass']) {
