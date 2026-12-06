@@ -6,7 +6,7 @@ blender -b --factory-startup --python render_all.py -- <danh-sach.txt> <thu-muc-
   Card: biến C3D_GPU=4060|1080|all (xem c3d.gpu).
 Ảnh ra: <thu-muc-ra>/<đường dẫn thay / bằng __>.png, khổ φ 1100×680, góc 3/4, nắng + trời.
 """
-import sys, os, math, time
+import sys, os, re, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Vector
@@ -16,9 +16,181 @@ ROOT = "E:/CLAUDE CODE"
 PHI = 1.61803
 W, H = 1100, 680  # ≈ φ
 
+_UNITY_INDEX_CACHE = {}
+
+
+def _find_unity_assets_root(path):
+    cur = os.path.dirname(os.path.abspath(path))
+    for _ in range(8):
+        if os.path.basename(cur).lower() == "assets" and os.path.isdir(cur):
+            return cur
+        nxt = os.path.dirname(cur)
+        if nxt == cur:
+            break
+        cur = nxt
+    return None
+
+
+def _get_unity_index(assets_root):
+    if assets_root in _UNITY_INDEX_CACHE:
+        return _UNITY_INDEX_CACHE[assets_root]
+    guid_to_img = {}
+    tex_by_stem = {}
+    mats = {}
+    img_exts = {".png", ".jpg", ".jpeg", ".tga", ".bmp"}
+    for dirpath, dirnames, filenames in os.walk(assets_root):
+        # Bỏ qua worktree/thư mục tạm để quét nhanh và tránh trùng asset
+        dirnames[:] = [d for d in dirnames if not d.startswith(".") and d.lower() not in ("library", "temp", "obj")]
+        for fn in filenames:
+            low = fn.lower()
+            full = os.path.join(dirpath, fn)
+            if low.endswith(".meta"):
+                base = full[:-5]
+                ext = os.path.splitext(base)[1].lower()
+                if ext in img_exts and os.path.isfile(base):
+                    try:
+                        with open(full, "r", encoding="utf8", errors="ignore") as f:
+                            for line in f:
+                                if line.startswith("guid:"):
+                                    g = line.split(":", 1)[1].strip()
+                                    guid_to_img[g] = base
+                                    break
+                    except Exception:
+                        pass
+            elif os.path.splitext(low)[1] in img_exts:
+                stem = os.path.splitext(low)[0]
+                tex_by_stem.setdefault(stem, full)
+            elif low.endswith(".mat"):
+                try:
+                    txt = open(full, "r", encoding="utf8", errors="ignore").read()
+                    mname = os.path.splitext(fn)[0]
+                    info = {"tex_guid": None, "scale": (1.0, 1.0), "color": None}
+                    for prop in ("_BaseMap", "_MainTex", "_Albedo"):
+                        pat = re.compile(
+                            rf"-\s*{prop}:\s*\n\s*m_Texture:\s*\{{[^}}]*guid:\s*([0-9a-fA-F]+)"
+                            rf"(?:[^\n]*\n\s*m_Scale:\s*\{{x:\s*([-0-9.eE]+),\s*y:\s*([-0-9.eE]+)\}})?",
+                            re.MULTILINE,
+                        )
+                        mm = pat.search(txt)
+                        if mm:
+                            info["tex_guid"] = mm.group(1)
+                            if mm.group(2) and mm.group(3):
+                                info["scale"] = (float(mm.group(2)), float(mm.group(3)))
+                            break
+                    for cprop in ("_BaseColor", "_Color"):
+                        cm = re.search(
+                            rf"-\s*{cprop}:\s*\{{r:\s*([-0-9.eE]+),\s*g:\s*([-0-9.eE]+),\s*b:\s*([-0-9.eE]+),\s*a:\s*([-0-9.eE]+)\}}",
+                            txt,
+                        )
+                        if cm:
+                            info["color"] = tuple(float(cm.group(i)) for i in range(1, 5))
+                            break
+                    mats[mname] = info
+                except Exception:
+                    pass
+    res = {"guid_to_img": guid_to_img, "tex_by_stem": tex_by_stem, "mats": mats}
+    _UNITY_INDEX_CACHE[assets_root] = res
+    return res
+
+
+def _link_image_to_bsdf(nt, bsdf, img_path, scale=(1.0, 1.0), tint=None):
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(img_path, check_existing=True)
+    if scale != (1.0, 1.0):
+        uv = nt.nodes.new("ShaderNodeTexCoord")
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (scale[0], scale[1], 1.0)
+        nt.links.new(uv.outputs["UV"], mp.inputs[0])
+        nt.links.new(mp.outputs[0], tex.inputs[0])
+    if tint and any(abs(c - 1.0) > 1e-3 for c in tint[:3]):
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.blend_type = "MULTIPLY"
+        mix.inputs["Factor"].default_value = 1.0
+        mix.inputs[7].default_value = (tint[0], tint[1], tint[2], 1.0)
+        nt.links.new(tex.outputs["Color"], mix.inputs[6])
+        nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+    else:
+        nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+
+
+def _link_vertex_color(nt, bsdf, attr_name):
+    att = nt.nodes.new("ShaderNodeAttribute")
+    att.attribute_name = attr_name
+    nt.links.new(att.outputs["Color"], bsdf.inputs["Base Color"])
+
+
+def _find_fallback_texture(model_path, mat_name, tex_by_stem):
+    clean = re.sub(r"^Mat_", "", mat_name or "", flags=re.IGNORECASE).lower()
+    stem_model = os.path.splitext(os.path.basename(model_path))[0].lower()
+    candidates = []
+    for base in (clean, stem_model):
+        if not base:
+            continue
+        for suf in ("", "_albedo", "_basemap", "_maintex", "_diffuse", "_color", "_c"):
+            candidates.append(base + suf)
+    for c in candidates:
+        if c in tex_by_stem:
+            return tex_by_stem[c]
+    return None
+
+
+def apply_materials(model_path, objs):
+    """Gắn texture Unity (.mat / Textures) hoặc màu đỉnh (Color Attribute) khi Base Color chưa nối."""
+    ext = os.path.splitext(model_path)[1].lower()
+    unity_idx = None
+    if ext == ".fbx":
+        aroot = _find_unity_assets_root(model_path)
+        if aroot:
+            unity_idx = _get_unity_index(aroot)
+
+    for o in objs:
+        me = o.data
+        ca_name = me.color_attributes[0].name if len(me.color_attributes) > 0 else None
+        if len(me.materials) == 0 and ca_name:
+            m = bpy.data.materials.new(f"{o.name}_vc")
+            m.use_nodes = True
+            me.materials.append(m)
+        for m in me.materials:
+            if not m or not m.use_nodes:
+                continue
+            nt = m.node_tree
+            bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if not bsdf:
+                continue
+            bc = bsdf.inputs.get("Base Color")
+            if not bc or bc.links:
+                continue
+            # 1) Thử tìm texture qua file .mat Unity
+            linked = False
+            if unity_idx:
+                minfo = unity_idx["mats"].get(m.name)
+                if minfo and minfo.get("tex_guid") in unity_idx["guid_to_img"]:
+                    img_p = unity_idx["guid_to_img"][minfo["tex_guid"]]
+                    _link_image_to_bsdf(nt, bsdf, img_p, minfo["scale"], minfo["color"])
+                    linked = True
+                elif not ca_name:
+                    fb_img = _find_fallback_texture(model_path, m.name, unity_idx["tex_by_stem"])
+                    if fb_img:
+                        _link_image_to_bsdf(nt, bsdf, fb_img)
+                        linked = True
+            # 2) Nếu vẫn chưa có texture và lưới có màu đỉnh (vd PhaoHam Dao/SinhVat, glb vertex color) → nối Attribute
+            if not linked and ca_name:
+                _link_vertex_color(nt, bsdf, ca_name)
+                if "SinhVat" in model_path:
+                    bsdf.inputs["Roughness"].default_value = 0.35
+                else:
+                    bsdf.inputs["Roughness"].default_value = 0.65
+
 
 def clear():
     bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def _obj_world_z_bounds(o, dg):
+    oe = o.evaluated_get(dg)
+    zs = [(oe.matrix_world @ Vector(c)).z for c in oe.bound_box]
+    return min(zs), max(zs)
 
 
 def load(path):
@@ -33,10 +205,44 @@ def load(path):
         for o in dst.objects:
             if o and o.type in ("MESH", "CURVE", "EMPTY"):
                 bpy.context.scene.collection.objects.link(o)
-    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+
+    # Thu thập lưới dùng làm custom_shape của xương Armature (vd Icosphere ẩn trong GLB) để loại bỏ
+    bone_shapes = set()
     for o in bpy.context.scene.objects:
-        if o.type in ("CAMERA", "LIGHT"):
+        if o.type == "ARMATURE" and o.pose:
+            for pb in o.pose.bones:
+                if pb.custom_shape:
+                    bone_shapes.add(pb.custom_shape.name)
+        elif o.type in ("CAMERA", "LIGHT"):
             bpy.data.objects.remove(o)
+
+    all_meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    meshes = []
+    for o in all_meshes:
+        if (not o.visible_get()) or o.hide_render or (o.name in bone_shapes) or len(o.data.vertices) == 0:
+            o.hide_render = True
+            continue
+        meshes.append(o)
+
+    if len(meshes) > 1:
+        dg = bpy.context.evaluated_depsgraph_get()
+        biggest = max(meshes, key=lambda o: len(o.data.vertices))
+        b_verts = len(biggest.data.vertices)
+        blo_z, bhi_z = _obj_world_z_bounds(biggest, dg)
+        gap_tol = max(0.25, (bhi_z - blo_z) * 0.05)
+        kept = []
+        for o in meshes:
+            if o != biggest and len(o.data.vertices) < b_verts * 0.05:
+                olo_z, ohi_z = _obj_world_z_bounds(o, dg)
+                # Mảnh rời nhỏ nằm hẳn phía dưới đáy thân chính (vd nòng pháo lệch trục khi export FBX)
+                if ohi_z < blo_z - gap_tol:
+                    o.hide_render = True
+                    continue
+            kept.append(o)
+        meshes = kept
+
+    if meshes:
+        apply_materials(path, meshes)
     return meshes
 
 
@@ -44,15 +250,17 @@ def bounds(objs):
     dg = bpy.context.evaluated_depsgraph_get()
     lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3)
     for o in objs:
-        for c in o.evaluated_get(dg).bound_box:
-            p = o.matrix_world @ Vector(c)
-            lo = Vector(map(min, lo, p)); hi = Vector(map(max, hi, p))
+        oe = o.evaluated_get(dg)
+        for c in oe.bound_box:
+            p = oe.matrix_world @ Vector(c)
+            lo = Vector(map(min, lo, p))
+            hi = Vector(map(max, hi, p))
     return lo, hi
 
 
 def stage(objs):
     sc = bpy.context.scene
-    c3d.gpu(sc, samples=96)
+    gpu_info = c3d.gpu(sc, samples=96)
     sc.render.resolution_x, sc.render.resolution_y = W, H
     sc.render.film_transparent = False
     sc.view_settings.view_transform = "AgX"
@@ -61,51 +269,78 @@ def stage(objs):
     lo, hi = bounds(objs)
     ctr, size = (lo + hi) / 2, max((hi - lo).length, 1e-3)
     # sàn bóng mờ + trời
-    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
+    w = bpy.data.worlds.new("w")
+    sc.world = w
+    w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
     sky = w.node_tree.nodes.new("ShaderNodeTexSky")
     try:
         sky.sky_type = "MULTIPLE_SCATTERING"
     except Exception:
         pass
-    sky.sun_elevation = math.radians(38.2); sky.sun_rotation = math.radians(61.8)
-    w.node_tree.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 0.22
+    sky.sun_elevation = math.radians(38.2)
+    sky.sun_rotation = math.radians(61.8)
+    w.node_tree.links.new(sky.outputs[0], bg.inputs[0])
+    bg.inputs[1].default_value = 0.22
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(52), 0, math.radians(38)))
-    sun = bpy.context.active_object; sun.data.energy = 1.6; sun.data.angle = math.radians(4)
-    bpy.ops.mesh.primitive_plane_add(size=size * 20, location=(ctr.x, ctr.y, lo.z))
+    sun = bpy.context.active_object
+    sun.data.energy = 1.6
+    sun.data.angle = math.radians(4)
+    bpy.ops.mesh.primitive_plane_add(size=max(size * 20, 10.0), location=(ctr.x, ctr.y, lo.z))
     fl = bpy.context.active_object
-    m = bpy.data.materials.new("san"); m.use_nodes = True
+    m = bpy.data.materials.new("san")
+    m.use_nodes = True
     m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.36, 0.33, 0.30, 1)
     m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.6
     fl.data.materials.append(m)
-    # camera 3/4, chủ thể trên đường vàng
+    # camera 3/4, chủ thể cân khung + clip_end đủ xa cho mô hình tỷ lệ cm
     bpy.ops.object.camera_add()
-    cam = bpy.context.active_object; sc.camera = cam
+    cam = bpy.context.active_object
+    sc.camera = cam
     cam.data.lens = 50
+    cam.data.sensor_fit = "HORIZONTAL"
+    cam.data.clip_start = max(0.01, size * 0.001)
+    cam.data.clip_end = max(2000.0, size * 30.0)
     d = Vector((1.0, -PHI, 0.75)).normalized()
     cam.location = ctr + d * size * 1.9
     cam.rotation_euler = (ctr - cam.location).to_track_quat("-Z", "Y").to_euler()
-    cam.data.sensor_fit = "HORIZONTAL"
-    cam.data.lens *= 0.86  # chừa lề
+    return gpu_info
 
 
 def frame_camera(objs):
-    """Đặt camera ôm vật (không cần cửa sổ 3D)."""
+    """Đặt camera ôm vật theo đỉnh thật (không cắt mép, chừa lề đều)."""
     sc = bpy.context.scene
     cam = sc.camera
     dg = bpy.context.evaluated_depsgraph_get()
     pts = []
     for o in objs:
-        for c in o.evaluated_get(dg).bound_box:
-            pts.append(o.matrix_world @ Vector(c))
+        oe = o.evaluated_get(dg)
+        verts = oe.data.vertices
+        if 0 < len(verts) <= 4000:
+            mw = oe.matrix_world
+            pts.extend(mw @ v.co for v in verts)
+        elif len(verts) > 4000:
+            mw = oe.matrix_world
+            step = max(1, len(verts) // 2000)
+            pts.extend(mw @ verts[i].co for i in range(0, len(verts), step))
+        else:
+            mw = oe.matrix_world
+            pts.extend(mw @ Vector(c) for c in oe.bound_box)
+    lo, hi = bounds(objs)
+    ctr = (lo + hi) / 2
     co = [x for p in pts for x in p]
-    loc, scale = cam.camera_fit_coords(dg, co)
+    loc, _ = cam.camera_fit_coords(dg, co)
     cam.location = loc
     bpy.context.view_layer.update()
-    # lùi ra cho có lề (φ)
+    # Lùi theo tỷ lệ khoảng cách (≈ 26%) để vật cao/dài/vuông đều có lề ~10% mỗi phía, không chạm mép
     fwd = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1))
-    lo, hi = bounds(objs)
-    cam.location -= fwd * (hi - lo).length * 0.24
+    dist = max((loc - ctr).length, (hi - lo).length)
+    cam.location = loc - fwd * (dist * 0.26)
+
+
+def _is_cuda_error(err_msg):
+    low = err_msg.lower()
+    return any(k in low for k in ("cuda", "optix", "illegal address", "failed to retain", "out of memory"))
 
 
 def main():
@@ -115,6 +350,7 @@ def main():
     files = [l.strip() for l in open(lst, encoding="utf8") if l.strip()]
     mine = [f for i, f in enumerate(files) if i % nparts == part]
     log = open(os.path.join(out, f"log-{part}.txt"), "a", encoding="utf8")
+    logged_gpu = False
     for i, f in enumerate(mine):
         p = f if os.path.isabs(f) else os.path.join(ROOT, f)
         name = f.replace("\\", "/").replace("/", "__").rsplit(".", 1)[0] + ".png"
@@ -126,16 +362,33 @@ def main():
             clear()
             objs = load(p)
             if not objs:
-                raise RuntimeError("không có lưới")
-            stage(objs)
+                msg = f"BO_QUA {f}: không có lưới hiển thị"
+                print(f"[{part}] {i+1}/{len(mine)} {msg}", flush=True)
+                log.write(msg + "\n"); log.flush()
+                continue
+            gpu_info = stage(objs)
+            if not logged_gpu:
+                gmsg = f"GPU {gpu_info}"
+                print(f"[{part}] {gmsg}", flush=True)
+                log.write(gmsg + "\n"); log.flush()
+                logged_gpu = True
             frame_camera(objs)
             bpy.context.scene.render.filepath = dst
             bpy.ops.render.render(write_still=True)
             msg = f"OK {time.time()-t:.1f}s {f}"
         except Exception as e:
-            msg = f"LOI {f}: {e}"
+            err_s = str(e)
+            if _is_cuda_error(err_s):
+                msg = f"LOI_CUDA {f}: {err_s}"
+                print(f"[{part}] {i+1}/{len(mine)} {msg}", flush=True)
+                log.write(msg + "\n"); log.flush()
+                log.close()
+                sys.exit(2)
+            msg = f"LOI {f}: {err_s}"
         print(f"[{part}] {i+1}/{len(mine)} {msg}", flush=True)
         log.write(msg + "\n"); log.flush()
+    log.close()
 
 
-main()
+if __name__ == "__main__":
+    main()
