@@ -7,10 +7,10 @@ const MK = JSON.parse(fs.readFileSync('docs/shots/unify/walk-bot.json', 'utf8'))
 await page.evaluate(() => { try { __island.weather.set('clear'); } catch (e) {} __island.detailLayer.update = () => {}; window.__setDet = v => __island.scene.traverse(o => { if (o.userData && o.userData.detail) o.visible = v; });
   window.__fr = () => new Promise(res => { const t = []; let last = performance.now(); const end = last + 5000; (function f(n) { t.push(n - last); last = n; if (n < end) requestAnimationFrame(f); else res(t); })(last); requestAnimationFrame(() => {}); requestAnimationFrame(n => { last = n; requestAnimationFrame(function g(m) { t.push(m - last); last = m; if (m < end) requestAnimationFrame(g); else res(t); }); }); }); });
 const out = [];
-for (const id of ['F', 'G', 'H', 'I', 'destiny']) {
+for (const id of (arg('only') || 'F,G,H,I,destiny').split(',')) {
   const m = MK.find(r => r.id === id); await page.evaluate(([x, z]) => { const P = __island.player; P.frozen = false; P.teleport(x + 6, z + 6); }, [m.x, m.z]); await page.waitForTimeout(3500);
   const row = { id };
-  for (const on of [false, true]) { await page.evaluate(v => __setDet(v), on);
+  for (const on of (arg('order') === 'bat' ? [true, false] : [false, true])) { await page.evaluate(v => __setDet(v), on);
     await page.evaluate(() => { window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' })); });   // đi bộ trong khu
     const t = await page.evaluate(() => new Promise(res => { const a = []; let l = performance.now(); const e = l + 5000; const f = n => { a.push(n - l); l = n; if (n < e) requestAnimationFrame(f); else res(a); }; requestAnimationFrame(f); }));
     await page.evaluate(() => { window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' })); });
