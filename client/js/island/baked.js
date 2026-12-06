@@ -50,8 +50,8 @@ function lmMaterial(cache, m, tex, scale) {
   c.customProgramCacheKey = () => (prevKey && prevKey !== THREE.Material.prototype.customProgramCacheKey ? prevKey.call(c) + '|' : '') + 'lm-mul';
   cache.set(m, c); return c;
 }
-async function loadLightmap(zone) {
-  if (CFG.isMobile || (typeof location !== 'undefined' && /[?&]nolm\\b/.test(location.search))) return null;
+async function loadLightmap(zone, meta) {
+  if (!meta || !meta.lm || CFG.isMobile || (typeof location !== 'undefined' && /[?&]nolm\b/.test(location.search))) return null;
   try {
     const [rj, rb] = await Promise.all([fetch(`/assets/baked/${zone}.lm.json`), fetch(`/assets/baked/${zone}.lm.bin`)]);
     if (!rj.ok || !rb.ok) return null;
@@ -71,6 +71,7 @@ function applyLm(L, key, mesh) {
   return true;
 }
 
+export const bakedStats = {};
 export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
   if (typeof location !== 'undefined' && /[?&]nobake\b/.test(location.search)) return { zone, applied: 0, skipped: 0, off: true };   // ?nobake: chụp so sánh trước/sau
   let meta, bin;
@@ -79,7 +80,7 @@ export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
     if (!rj.ok || !rb.ok) return { zone, applied: 0, skipped: 0, missing: true };
     meta = await rj.json(); bin = new Uint8Array(await rb.arrayBuffer());
   } catch { return { zone, applied: 0, skipped: 0, missing: true }; }
-  const L = await loadLightmap(zone);
+  const L = await loadLightmap(zone, meta);
   let applied = 0, skipped = 0, lit = 0;
   if (!sliceStart || performance.now() - sliceStart > 16) sliceStart = performance.now();
   for (const { key, mesh } of bakeKeys(root)) {
@@ -93,5 +94,7 @@ export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
     col.needsUpdate = true; done.add(g); applied++;
   }
   if (skipped) console.warn(`[baked] ${zone}: ${skipped} lưới đã đổi hình — chạy lại node tools/bake/run.mjs --zone=${zone}`);
-  return { zone, applied, skipped, lit };
+  const res = { zone, applied, skipped, lit };
+  bakedStats[zone] = res;
+  return res;
 }
