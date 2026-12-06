@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { EXTRA } from '../layout.js';
 import { createDetail, C, tuftGeo, roundTree, banner, bed, pot, kid, tileStrip, tileRing, bigBed, bunting, lampPost } from './kit-n2.js';
+import { addGPlus } from './G-plus.js';
 
 const curve = (pts, n) => new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'catmullrom', 0.5).getSpacedPoints(n).map(v => [v.x, v.z]);
 const distTo = (P, x, z) => { let d = 1e9; for (const [a, b] of P) d = Math.min(d, Math.hypot(a - x, b - z)); return d; };
@@ -75,5 +76,6 @@ export function buildDetail(ctx, root, ex = {}) {
   // thêm giá xe đạp (4 chỗ) cạnh thư viện và nội trú
   for (let k = 0, n = 0; k < 60 && n < 3; k++) { const p = d.spot(2.8, () => [d.r2(x0 + 6, x1 - 8), d.r2(cz - 2, z1 - 12)], 1); if (!p) continue; n++;
     b.group(p[0], Y(...p), p[1], 0, () => { b.box(4, 0.08, 0.6, 0, 0, 0, C.white); for (let i = 0; i < 8; i++) b.push(new THREE.TorusGeometry(0.34, 0.035, 4, 8, Math.PI), C.blue, -1.75 + i * 0.5, 0.04, 0, 0, 0, 0, 1, 1.2, 1); }); }
+  addGPlus(ctx, d, ex, { R, cx, cz, mz, fz, entry });
   return d.finish(root);
 }
