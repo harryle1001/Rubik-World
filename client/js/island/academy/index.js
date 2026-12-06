@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { ACADEMY } from '../layout.js';
 import { Batch } from './geo.js';
 import { matV, mat } from '../sample/palette.js';
-import { BASE_Y as BASE, C, F, S, R_BOUND, heightAt as acadH, toWorld, toLocal, quayY, RUNWAY, QUAY, DOCK, ISLE, isleDist } from './plan.js';
+import { BASE_Y as BASE, C, F, S, R_BOUND, heightAt as acadH, toWorld, toLocal, quayY, RUNWAY, QUAY, DOCK, ISLE, isleDist, CASTLE as CASTLE_BOX } from './plan.js';
 import { buildIslandSteps, plantIsland } from './island.js';
 import { createFar } from './far.js';
 import { createFerry } from './ferry.js';
@@ -50,7 +50,8 @@ import { createPho2 } from './pho2.js';                   // v3: Phố Phép Thu
 import { createTrials } from './trials.js';               // 🏆 Bia Thử Thách: 3 thử thách ≤ 2 phút, huy hiệu (skills.js)
 import { createSeats } from './seats.js';                 // v4: ngồi mọi ghế (đọc, ăn, viết bài, thư cú) + bàn giáo viên
 import { createPhoLife } from './pho-life.js';            // v4: khách dạo phố ở cả 2 Phố Phép Thuật
-import { createHallMagic } from './hall-magic.js';        // v4: Đại sảnh phép cao 210 m, kính màu, nắng màu
+import { createHallMagic } from './hall-magic.js';
+import { createGrandHall } from './grand-hall.js';        // lâu đài phép G1–G3: Hội Trường Vạn Đăng 110 × 68 (Tầng Mây 2584 m) + cầu thang di chuyển        // v4: Đại sảnh phép cao 210 m, kính màu, nắng màu
 
 const LOAD = 351, UNLOAD = 610, PIER_Y = 1.6;
 const CLASS_AT = [['class0', 'cls-light'], ['class1', 'cls-shape'], ['class1b', 'cls-creature'], ['potion', 'cls-brew'], ['herbcls', 'cls-herb'], ['astrocls', 'cls-astro']];   // điểm neo lớp (interior/plan.js) → lớp phép thuật (classes/index.js)
@@ -148,7 +149,7 @@ export function createAcademy(ctx) {
   const interior = createInterior(ctx, { OX: C[0] - 44.5, OZ: C[1] - 27.5, exitTo: id => { const d = DOORS[id]; if (!d) return null; const [x, z] = toWorld(d[0] + d[3] * 2.4, d[1] + d[4] * 2.4); return [x, z, d[2], face(d[3], d[4]) + Math.PI]; } });
   const interiorV3 = createInteriorV3(ctx, interior), shopRooms = createShopRooms(ctx);
   const guide = createGuide(ctx, { toWorld, Y: BASE, interior }), ext = createExterior(ctx, { Y: BASE, toLocal }), broom = ctx.broomPitch = createBroom(ctx, magic, { Y: BASE, toWorld, toLocal }), life = ctx.academyLife = createAcademyLife(ctx, magic, { Y: BASE, toWorld, toLocal, interior, L: CL });
-  const north = ctx.academyNorth = createNorth(ctx, magic, { Y: BASE, toWorld, toLocal }), v3 = [north, createStairs(ctx, { Y: BASE, toWorld, toLocal }), createPractice(ctx, magic, { Y: BASE, toWorld, toLocal }), createPho2(ctx, magic, { Y: BASE, toWorld, toLocal }), createTrials(ctx, magic, { Y: BASE, toWorld }), createSeats(ctx, magic, { Y: BASE, toWorld, toLocal, interior, L: CL }), createPhoLife(ctx, { Y: BASE, toWorld }), createHallMagic(ctx, { Y: BASE, toWorld, toLocal, L: CL, getCastle: () => isle && isle.castle })];   // mô-đun mở rộng v3: build / unbuild / update
+  const north = ctx.academyNorth = createNorth(ctx, magic, { Y: BASE, toWorld, toLocal }), v3 = [createGrandHall(ctx, { toWorld, toLocal }), north, createStairs(ctx, { Y: BASE, toWorld, toLocal }), createPractice(ctx, magic, { Y: BASE, toWorld, toLocal }), createPho2(ctx, magic, { Y: BASE, toWorld, toLocal }), createTrials(ctx, magic, { Y: BASE, toWorld }), createSeats(ctx, magic, { Y: BASE, toWorld, toLocal, interior, L: CL }), createPhoLife(ctx, { Y: BASE, toWorld }), createHallMagic(ctx, { Y: BASE, toWorld, toLocal, L: CL, getCastle: () => isle && isle.castle })];   // mô-đun mở rộng v3: build / unbuild / update
   let doorG = null;
   const buildDoors = () => {
     const b = new Batch(), gl = new Batch();
@@ -196,7 +197,22 @@ export function createAcademy(ctx) {
     if (isle && !doorG) doorG = buildDoors(); if (doorG) doorG.visible = !!isle;
   }
 
+  // CHE KHUẤT TRONG SÂN: camera ở trong khung lâu đài, dưới đỉnh dãy nhà 21 m → tường che hết các khu phía sau tường
+  // (Phố Phép Thuật giữa cánh đông–tường thành, phố Sân Bắc, rừng tây, làng phù thuỷ) → không vẽ (−~300k tam giác, đo tools/walk-jank.mjs).
+  // Ghi đè thuộc tính visible bằng getter: module vẫn tự đặt visible như cũ, chỉ bị "và" thêm điều kiện ngoài sân.
+  const OCC = { 'academy-alley': 0, 'academy-forest': 0, 'academy-village': 0, 'academy-pho2': -72, 'academy-pho-life': -72, 'academy-facade': 0, 'train-track': 0, 'train-stations': 0, 'train-consist': 0 };   // facade = chỉ mặt tường NGOÀI; tàu Pha Lê chạy ngoài tường thành   // số = u nhỏ nhất của camera để che (gần cổng sau u −106 thì thấy phố Sân Bắc qua cổng → giữ)
+  const occ = { in: false, u: 0, scanT: 0 };
+  function occlude(dt) {
+    const cp = ctx.camera.position, [u, v] = toLocal(cp.x, cp.z), B = CASTLE_BOX;
+    occ.in = u > B.u0 + 2 && u < B.u1 - 2 && Math.abs(v) < B.hv - 2 && cp.y < BASE + 21 + 2.6; occ.u = u;
+    if ((occ.scanT -= dt) > 0) return; occ.scanT = 1.618;
+    for (const g of scene.children) if (g.name in OCC && !g.userData.occ) {
+      let own = g.visible; const umin = OCC[g.name]; g.userData.occ = 1;
+      Object.defineProperty(g, 'visible', { configurable: true, get: () => own && !(occ.in && (!umin || occ.u > umin)), set: x => { own = x; } });
+    }
+  }
   function update(dt) {
+    occlude(dt);
     ferry.update(dt);
     stream(); far.update();
     if (isle) { const t = performance.now() / 1000; isle.castle.update(dt, t, player.pos); isle.atmos.update(dt, t); for (const x of extras) x.update(dt, t); ext.update(dt, t); broom.update(dt, t); for (const x of v3) x.update(dt, t); }

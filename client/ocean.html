@@ -5,6 +5,9 @@
 <link rel="icon" href="/icons/logo.svg" type="image/svg+xml"><link rel="icon" href="/icons/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0f22">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Đảo Rubik">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#2a3a74;font-family:system-ui,sans-serif}
+/* bấm/nháy đúp khi chơi không bôi xanh chữ HUD (lỗi "click xanh"); ô nhập vẫn chọn chữ được */
+body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text}
 #hud{position:fixed;left:12px;top:12px;color:#d8f6ff;font-size:14px;text-shadow:0 1px 3px #000;pointer-events:none}
 #joy{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:#fff2;border:2px solid #fff6;opacity:0;pointer-events:none;transition:opacity .15s}
 #knob{position:absolute;left:30px;top:30px;width:50px;height:50px;border-radius:50%;background:#fffc}

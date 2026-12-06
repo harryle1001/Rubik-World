@@ -1,0 +1,106 @@
+{
+ "gate": [
+  -804.9585848021568,
+  -895.7585848021565
+ ],
+ "steps": [
+  {
+   "n": "dựng sẵn khi tới gần Cổng Gương",
+   "ok": true
+  },
+  {
+   "n": "vào hội trường (y ≈ 2584)",
+   "ok": true,
+   "info": {
+    "inside": true,
+    "y": 2584,
+    "zone": "Học viện Pha Lê · Hội Trường Vạn Đăng"
+   }
+  },
+  {
+   "n": "đo khung hình",
+   "ok": true,
+   "info": [
+    {
+     "name": "01-loi-vao",
+     "calls": 0,
+     "tris": 0
+    },
+    {
+     "name": "02-tu-ban-cong",
+     "calls": 0,
+     "tris": 0
+    },
+    {
+     "name": "03-tran-sao",
+     "calls": 0,
+     "tris": 0
+    },
+    {
+     "name": "04-buc-giao-vien",
+     "calls": 0,
+     "tris": 0
+    },
+    {
+     "name": "05-cau-thang",
+     "calls": 0,
+     "tris": 0
+    }
+   ]
+  },
+  {
+   "n": "cầu thang Trượt chở người (lệch người–thang ≤ 1 m)",
+   "ok": true,
+   "info": {
+    "start": {
+     "a": 40,
+     "pa": 43,
+     "y": 2586.6
+    },
+    "endMeshA": 76,
+    "endPlayerA": 78.95928252999386,
+    "endY": 2586.259815750177,
+    "b": -25.949823457856837
+   }
+  },
+  {
+   "n": "lan can ban công 1 giữ người (b ≤ −28,9, y ≈ 8,4)",
+   "ok": true,
+   "info": {
+    "b": -29.350000000000023,
+    "y": 8.400000000000091
+   }
+  },
+  {
+   "n": "ra lại Đại sảnh",
+   "ok": true,
+   "info": {
+    "inside": false,
+    "y": 55.26458130388031
+   }
+  },
+  {
+   "n": "không lỗi trang",
+   "ok": false,
+   "info": [
+    "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:",
+    "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:",
+    "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:"
+   ]
+  }
+ ],
+ "errors": [
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:",
+  "smooth TypeError: Cannot read properties of null (reading 'trim')\n    at onFirstUse (http://localhost:3721/lib/three/build/three.module.js:20246:54)\n    at WebGLProgram.getUniforms (http://localhost:3721/lib/three/build/three.module.js:20341:4)\n    at link (http://localhost:3721/js/island/smooth.js:"
+ ]
+}
