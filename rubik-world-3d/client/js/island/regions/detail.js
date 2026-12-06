@@ -103,7 +103,7 @@ export function buildDetail(ctx, g, R) {
       while (c2 < maxN && t2++ < 250) {
         const a = rnd() * TAU, r = ir * (minR + rnd() * (maxR - minR)), u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, y = h(u, v);
         if (y < 0.85 || !free(u, v, 2.2)) continue;
-        const s = 0.92 + rnd() * 0.45; take(u, v, 1.9); addCol(u, v, 0.45 * s);
+        const s = 0.92 + rnd() * 0.45; take(u, v, 1.9); addCol(u, v, 0.65 * s);
         k.palmInst(u, y - 0.1, v, s, rnd() * TAU, (n + c2) % 3 === 0 ? COL.leafD : (n + c2) % 2 ? COL.leaf : COL.grass);
         c2++; n++;
       }
