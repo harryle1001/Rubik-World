@@ -3,7 +3,8 @@
 // Cập nhật mỗi khung ở mọi nơi trên đảo (không phụ thuộc chunk Học viện). Chỉ đặt model + màu, không dựng hình.
 import * as THREE from 'three';
 import { loadModel, loadAnimated, animator } from '../models.js';
-import { mountWear, unmountWear, swingWear, GLASS_ID } from '../economy/wear-art.js';   // đồ mặc mỗi món một kiểu (nhân vật VRM)
+import { mountWear, unmountWear, swingWear, GLASS_ID, HAT_OFF, KEEP_UNIFORM } from '../economy/wear-art.js';   // đồ mặc mỗi món một kiểu (nhân vật VRM)
+const freeObjs = objs => { for (const o of objs || []) { o.removeFromParent(); o.traverse(m => { if (m.isMesh && !m.userData.outline) m.geometry.dispose(); }); } };   // gỡ + giải phóng lưới đồ đã gắn
 import { loadAvatar, saveAvatar } from '../vrm/avatar.js';
 
 export const CAPES = [
@@ -12,14 +13,24 @@ export const CAPES = [
 ];
 export const HATS = [{ id: 'hat-tim', name: 'Mũ chóp Sao Chổi', col: '#6b4aa8' }, { id: 'hat-lam', name: 'Nón lá', col: '#2a3f7a' }, { id: 'hat-do', name: 'Mũ len Quả Bông', col: '#8e2433' }];
 export const BROOMS = [{ id: 'broom', name: 'Chổi bay gỗ sồi', col: '#9a6a3e', price: 34 }, { id: 'broom-tre', name: 'Chổi Tre Gió Lộng', col: '#9cb85a', price: 44 }, { id: 'broom-vang', name: 'Chổi Đuôi Én cán vàng', col: '#e0b040', price: 55 }, { id: 'broom-sao', name: 'Chổi Sao Băng', col: '#8a7cff', price: 89 }];   // cưỡi được (brooms.js): 13 · 17 · 21 · 21×2 m/s
+const RY0 = { 'wild/chick': -Math.PI / 2, 'wild/duckling': -Math.PI / 2 };   // hướng mũi model → +z: như bảng RY của wild/wildlife.js (soát lưới 4 hướng: /wear-lab.html?pets=ga@0,ga@1.57,…)
 export const PETS = [
   { id: 'pet-meo', name: 'Mèo mướp', model: 'animal-cat', size: 0.5, walk: 'Walk', run: 'Run', idle: 'Idle' },
   { id: 'pet-cun', name: 'Cún Shiba', model: 'animal-shiba', size: 0.62, walk: 'Walk', run: 'Gallop', idle: 'Idle' },
   { id: 'pet-cao', name: 'Cáo nhỏ', model: 'animal-fox', size: 0.6, walk: 'Walk', run: 'Gallop', idle: 'Idle' },
   { id: 'pet-ech', name: 'Ếch xanh', model: 'animal-frog', size: 0.32, walk: 'Frog_Jump', run: 'Frog_Jump', idle: 'Frog_Idle' },
-  { id: 'pet-heo', name: 'Heo con', model: 'wild/pig', size: 0.42, walk: 'Jump', run: 'Jump', idle: 'Idle' },          // Quaternius Farm Animals (CC0) — duyệt 05/12
-  { id: 'pet-vit', name: 'Vịt con', model: 'wild/duckling', size: 0.3, walk: 'Waddle', run: 'Waddle', idle: 'Peck' },
-  { id: 'pet-ga', name: 'Gà con', model: 'wild/chick', size: 0.3, walk: 'ArmatureAction.002', run: 'ArmatureAction.002', idle: 'ArmatureAction.002' },
+  { id: 'pet-heo', name: 'Heo con', model: 'wild/pig', size: 0.42, walk: 'Jump', run: 'Jump', idle: 'Idle', ry: RY0['wild/pig'] },          // Quaternius Farm Animals (CC0) — duyệt 05/12
+  { id: 'pet-vit', name: 'Vịt con', model: 'wild/duckling', size: 0.3, walk: 'Waddle', run: 'Waddle', idle: 'Peck', ry: RY0['wild/duckling'] },
+  { id: 'pet-ga', name: 'Gà con', model: 'wild/chick', size: 0.3, walk: 'ArmatureAction.002', run: 'ArmatureAction.002', idle: 'ArmatureAction.002', ry: RY0['wild/chick'] },
+  // đợt 2 (docs/giam-doc/thiet-ke-cua-hang-dot-2.md) — model CC0 có sẵn models/wild/; ry = xoay cho mũi hướng +z, sp = tốc độ tối đa, still = đứng yên thì dừng động tác
+  { id: 'pet-tho', name: 'Thỏ trắng', model: 'wild/rabbit', size: 0.34, walk: 'Jump', run: 'Running', idle: 'Sitting.000', ry: RY0['wild/rabbit'] },
+  { id: 'pet-soc', name: 'Sóc nâu', model: 'wild/squirrel', size: 0.28, walk: 'walk', run: 'walk', idle: 'idle', ry: RY0['wild/squirrel'] },
+  { id: 'pet-rua', name: 'Rùa núi vàng', model: 'wild/tortoise', size: 0.16, walk: 'Walking-loop', run: 'Walking-loop', idle: 'Walking-loop', sp: 2.6, still: true, ry: RY0['wild/tortoise'] },
+  { id: 'pet-cut', name: 'Chim cánh cụt', model: 'wild/penguin', size: 0.42, walk: 'walk', run: 'walk', idle: 'idle', ry: RY0['wild/penguin'] },
+  { id: 'pet-de', name: 'Dê con', model: 'wild/goat', size: 0.5, walk: 'goat_walk', run: 'goat_run', idle: 'goat_idle', ry: RY0['wild/goat'] },
+  { id: 'pet-cua', name: 'Cua đá', model: 'wild/redcrab', size: 0.12, walk: 'walk', run: 'walk', idle: 'idle', sp: 3.4, ry: (RY0['wild/redcrab'] || 0) + Math.PI / 2 },   // bò ngang
+  { id: 'pet-ngua', name: 'Ngựa lùn', model: 'wild/horse', size: 0.78, walk: 'Walk', run: 'Run', idle: 'Idle', ry: RY0['wild/horse'] },
+  { id: 'pet-buom', name: 'Bướm phượng xanh', model: 'wild/butterfly', size: 0.14, walk: 'Flying', run: 'Flying', idle: 'Flying', fly: true, flyH: 1.45, flyA: 0.08, ry: RY0['wild/butterfly'] },
   { id: 'pet-cu', name: 'Cú mèo nhỏ', model: 'alley/owl', size: 0.34, fly: true, col: '#a07f5e' },   // màu PAL woodD→sand 0,38 (Giám đốc thiết kế)   // cú CC0 (OpenGameArt "Animal Figurines"): bay lượn theo vai
 
 ];
@@ -33,12 +44,33 @@ const MOUNT = {
   cape: { bone: 'chest', file: 'alley/wiz-cape', p: [0, 0.32, -0.3], s: [0.62, 0.46, 0.5], r: [0.1, 0, 0] },
   broom: { bone: 'chest', file: 'alley/broom', p: [0.04, 0.1, -0.42], s: 1, r: [Math.PI / 2, 0, 0.62] },
 };
-// mặc đồ cho nhân vật bất kỳ (người chơi khác qua mạng, NPC): eq = { cape, hat, shoes, pack, glasses, scarf } (id món) → gắn đồ
+const FINGERS = ['Index', 'Middle', 'Ring', 'Little'], JOINTS = ['Proximal', 'Intermediate', 'Distal'];
+const Z_AX = new THREE.Vector3(0, 0, 1), X_AX = new THREE.Vector3(1, 0, 0), restFingers = new WeakMap();
+function updateGrip(hero, grip) {
+  const H = hero && hero.vrm && hero.vrm.humanoid; if (!H) return;
+  let st = restFingers.get(hero);
+  if (!st) {
+    const bones = [];
+    for (const f of [...FINGERS, 'Thumb']) for (const j of JOINTS) { const b = H.getNormalizedBoneNode('right' + f + j); if (b) bones.push({ b, thumb: f === 'Thumb', rest: b.quaternion.clone() }); }
+    st = { bones, grip: false }; restFingers.set(hero, st);
+  }
+  if (!grip && !st.grip) return; st.grip = grip;
+  const vf = hero.vrm.meta && hero.vrm.meta.metaVersion === '0' ? -1 : 1;
+  for (const { b, thumb, rest } of st.bones) {
+    if (!grip) b.quaternion.copy(rest);
+    else if (thumb) b.quaternion.setFromAxisAngle(X_AX, -0.6);
+    else b.quaternion.setFromAxisAngle(Z_AX, 1.2 * vf);
+  }
+  H.update();
+}
+
+// mặc đồ cho nhân vật bất kỳ (người chơi khác qua mạng, NPC): eq = { cape, hat, shoes, pack, glasses, scarf, acc, hand } (id món) → gắn đồ
 // dựng bằng code (economy/wear-art.js, mỗi món một kiểu) vào xương; trả về các phần đã gắn để lần sau gỡ
 export async function dressHero(hero, eq, old = []) {
-  for (const o of old) o.removeFromParent();
+  freeObjs(old);
   if (!hero || !eq) return [];
-  const root = hero.model.parent || hero.model, ids = ['cape', 'hat', 'shoes', 'pack', 'glasses', 'scarf'].map(k => eq[k]).filter(Boolean);
+  const root = hero.model.parent || hero.model, hasHat = !!eq.hat;
+  const ids = ['cape', 'hat', 'shoes', 'pack', 'glasses', 'scarf', 'acc', 'hand'].map(k => eq[k]).filter(id => id && !(hasHat && HAT_OFF.has(id)));
   return mountWear(hero, root, ids).objs;
 }
 
@@ -46,19 +78,29 @@ export function createWear(ctx) {
   const st = load() || { own: [], eq: {} }; st.bag = st.bag || {};   // bag: đồ tiêu hao { id: số lượng } (pháo hoa phép…)
   const save = () => { try { localStorage.setItem('academy.wear', JSON.stringify(st)); } catch (e) {} };
   const parts = { cape: null, hat: null, broom: null }, ids = { cape: null, hat: null, broom: null };
-  let pet = null, petId = null, heroRef = null;
+  let pet = null, petId = null, heroRef = null, avatarHat = false, instUntil = 0;
+  if (typeof ctx.toast === 'function' && !ctx.toast._wearWrapped) {
+    const origToast = ctx.toast;
+    ctx.toast = (msg, ...rest) => {
+      if (/(🪈|🪕|🥁).*🎶/.test(String(msg))) instUntil = performance.now() + 4500;
+      return origToast(msg, ...rest);
+    };
+    ctx.toast._wearWrapped = true;
+  }
+  const isHatOff = id => HAT_OFF.has(id) || !!(ctx.eco && ctx.eco.ITEM && ctx.eco.ITEM[id]?.hatOff);
   // ---- đồ mặc dựng bằng code gắn lên nhân vật VRM: áo choàng, mũ (đồ Phố Phép Thuật/cửa hàng) + giày, ba lô (hồ sơ wx), kính (hồ sơ nhân vật) ----
   const art = { w: null, key: '', hero: null, t: 0 };
   function artIds() {
     const P = ctx.account && ctx.account.profile, wx = (P && P.wx) || {}, L = loadAvatar(ctx);
-    return [st.eq.cape, st.eq.hat, wx.shoes, wx.pack, L && GLASS_ID[L.glasses], L && typeof L.scarf === 'string' && L.scarf].filter(Boolean);   // khăn rằn: dựng ở wear-art; khăn sọc: vrm-outfit
+    return [st.eq.cape, st.eq.hat, wx.shoes, wx.pack, wx.acc, wx.hand, L && GLASS_ID[L.glasses], L && typeof L.scarf === 'string' && L.scarf].filter(Boolean);   // khăn rằn: dựng ở wear-art; khăn sọc: vrm-outfit
   }
   // bộ đồ gửi cho người chơi khác (net.js sendLook): id từng món
-  function lookIds() { const P = ctx.account && ctx.account.profile, wx = (P && P.wx) || {}, L = loadAvatar(ctx); return { cape: st.eq.cape || null, hat: st.eq.hat || null, shoes: wx.shoes || null, pack: wx.pack || null, glasses: (L && GLASS_ID[L.glasses]) || null, scarf: L && L.scarf ? (typeof L.scarf === 'string' ? L.scarf : 'scarf-fibo') : null }; }
+  function lookIds() { const P = ctx.account && ctx.account.profile, wx = (P && P.wx) || {}, L = loadAvatar(ctx); return { cape: st.eq.cape || null, hat: st.eq.hat || null, shoes: wx.shoes || null, pack: wx.pack || null, acc: wx.acc || null, hand: wx.hand || null, glasses: (L && GLASS_ID[L.glasses]) || null, scarf: L && L.scarf ? (typeof L.scarf === 'string' ? L.scarf : 'scarf-fibo') : null }; }
   function refreshArt() {
-    const hero = ctx.player.hero; if (!hero || !hero.isVrm) return;
-    // áo choàng mua THAY áo đồng phục nhà (không khoác chồng): dựng lại nhân vật không áo đồng phục → giữ váy/áo VRoid gốc bên trong
-    const L = loadAvatar(ctx), wantRobe = !st.eq.cape;
+    const hero = ctx.player.hero; if (!hero || !hero.isVrm) { if (art.w) { unmountWear(art.w); art.w = null; art.key = ''; art.hero = null; } return; }   // nhân vật chibi: gỡ đồ VRM
+    // áo choàng mua THAY áo đồng phục nhà (không khoác chồng) trừ món có cờ keepUniform (áo phao): dựng lại nhân vật không áo đồng phục → giữ váy/áo VRoid gốc bên trong
+    const L = loadAvatar(ctx), keepUniform = !!(ctx.eco?.ITEM?.[st.eq.cape]?.keepUniform || KEEP_UNIFORM.has(st.eq.cape)), wantRobe = !st.eq.cape || keepUniform;
+    avatarHat = !!(L && L.hat);
     if (L && L.role !== 'teacher' && (L.robe !== false) !== wantRobe && ctx.onAvatar) { if (wantRobe) delete L.robe; else L.robe = false; saveAvatar(ctx, L); ctx.onAvatar(L); return; }   // nhân vật mới → update() gọi lại refreshArt
     const ids = artIds(), key = ids.join(','); if (art.hero === hero && art.key === key) return;
     unmountWear(art.w); art.w = mountWear(hero, ctx.player.root, ids); art.key = key; art.hero = hero;
@@ -83,12 +125,12 @@ export function createWear(ctx) {
   async function spawnPet(id) {
     if (pet) { ctx.scene.remove(pet.root); pet = null; }
     petId = id; if (!id) return;
-    const P = PETS.find(x => x.id === id), g = P.fly ? { scene: await loadModel(P.model), animations: [] } : await loadAnimated(P.model, true); if (!g || !g.scene || petId !== id) return;
-    const root = new THREE.Group(), model = g.scene; root.add(model); if (P.col) tint(model, P.col);
+    const P = PETS.find(x => x.id === id), g = P.fly && !P.walk ? { scene: await loadModel(P.model), animations: [] } : await loadAnimated(P.model, true); if (!g || !g.scene || petId !== id) return;   // thú bay có động tác (bướm) vẫn nạp animation
+    const root = new THREE.Group(), src = g.scene, model = new THREE.Group(); model.add(src); root.add(model); if (P.col) tint(src, P.col); model.rotation.y = P.ry || 0;   // mũi hướng +z (xoay nhóm bọc: động tác ghi đè hướng của chính model)
     model.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(model), h = box.max.y - box.min.y || 1;
     model.scale.setScalar(P.size / h); model.position.y = -box.min.y * P.size / h; model.traverse(o => { if (o.isMesh) o.castShadow = true; });
     const p = ctx.player.pos; root.position.set(p.x - 1, p.y, p.z - 1); ctx.scene.add(root);
-    const anim = P.fly ? { play() {}, update() {} } : animator(model, g.animations, clean); anim.play(P.idle, 0);
+    const anim = !g.animations.length ? { play() {}, update() {} } : animator(src, g.animations, clean); anim.play(P.idle, 0);
     pet = { P, root, anim, rot: 0, sp: 0, hop: 0 };
   }
   function equip(slot, id) {
@@ -103,8 +145,18 @@ export function createWear(ctx) {
   function update(dt) {
     const hero = ctx.player.hero;
     if (hero && hero !== heroRef) { heroRef = hero; for (const s of ['cape', 'hat', 'broom']) if (st.eq[s]) mount(s, st.eq[s]); refreshArt(); if (ctx.net && ctx.net.sendLook) ctx.net.sendLook(); }
-    if (art.w && art.w.swings.length) { art.t += dt; swingWear(art.w, ctx.player.vehicle ? Math.max(ctx.player.speed, 8) : ctx.player.speed || 0, art.t); }
+    if (art.w && (art.w.swings.length || (art.w.spins && art.w.spins.length))) { art.t += dt; swingWear(art.w, ctx.player.vehicle ? Math.max(ctx.player.speed, 8) : ctx.player.speed || 0, art.t); }
     if (parts.broom) parts.broom.visible = !(ctx.vehicles && ctx.vehicles.riding === 'broom');   // đang cưỡi chổi: chổi sau lưng ẩn
+    const now = performance.now(), hatOn = !!(st.eq.hat || (hero && hero.look && hero.look.hat) || avatarHat);
+    const hideHand = !!(ctx.player.vehicle || (ctx.vehicles && ctx.vehicles.riding) || (ctx.ferry && ctx.ferry.riding)
+      || (ctx.magic && ctx.magic.hasWand && ((hero && hero.castWand) || ctx.magic.aiming || (typeof document !== 'undefined' && document.getElementById('mgRing')) || (ctx.playerEmote && ctx.playerEmote.name === 'cast' && now - ctx.playerEmote.t < 1400)))
+      || (ctx.bag && ctx.bag.playing) || now < instUntil);
+    let hasHand = false;
+    if (art.w) for (const o of art.w.objs) {
+      if (o.name.startsWith('wear-hand-')) { o.visible = !hideHand; hasHand = true; }
+      else if (o.name.startsWith('wear-') && isHatOff(o.name.slice(5))) o.visible = !hatOn;
+    }
+    updateGrip(hero, hasHand && !hideHand);
     if (!pet && st.eq.pet && petId !== st.eq.pet) spawnPet(st.eq.pet);
     if (!pet) return;
     const pp = ctx.player.pos, R = pet.root, yaw = ctx.player.cam ? ctx.player.cam.yaw : 0;
@@ -113,18 +165,18 @@ export function createWear(ctx) {
     v.set(pp.x - Math.sin(yaw) * 1.3 + Math.cos(yaw) * 0.8, 0, pp.z - Math.cos(yaw) * 1.3 - Math.sin(yaw) * 0.8);
     const dx = v.x - R.position.x, dz = v.z - R.position.z, d = Math.hypot(dx, dz);
     if (d > 21) { R.position.set(v.x, pp.y, v.z); return; }
-    const want = d > 0.6 ? Math.min(6, d * 2.2) : 0; pet.sp += (want - pet.sp) * Math.min(1, dt * 5);
+    const want = d > 0.6 ? Math.min(pet.P.sp || 6, d * 2.2) : 0; pet.sp += (want - pet.sp) * Math.min(1, dt * 5);
     if (pet.sp > 0.05) { pet.rot = Math.atan2(dx, dz); R.position.x += Math.sin(pet.rot) * pet.sp * dt; R.position.z += Math.cos(pet.rot) * pet.sp * dt; pet.anim.play(pet.sp > 3 ? pet.P.run : pet.P.walk, 0.25); }
     else pet.anim.play(pet.P.idle, 0.4);
     R.rotation.y += (((pet.rot - R.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 8);
     if (pet.P.fly) {                       // cú: lượn trên vai, nhấp nhô, nghiêng theo hướng bay
-      pet.hop += dt; const want = pp.y + 1.75 + Math.sin(pet.hop * 2.4) * 0.12;
+      pet.hop += dt; pet.anim.update(dt); const want = pp.y + (pet.P.flyH || 1.75) + Math.sin(pet.hop * 2.4) * (pet.P.flyA || 0.12);
       R.position.y += (want - R.position.y) * Math.min(1, dt * 4); R.rotation.z = Math.sin(pet.hop * 1.3) * 0.12 - Math.min(0.3, pet.sp * 0.05);
       return;
     }
     const gy = Math.max(ctx.terrain.heightAt(R.position.x, R.position.z), ctx.groundExtra ? ctx.groundExtra(R.position.x, R.position.z, pp.y + 0.5) : -99);
     R.position.y += (Math.min(gy, pp.y + 0.6) - R.position.y) * Math.min(1, dt * 10);
-    pet.anim.update(dt);
+    if (!(pet.P.still && pet.sp <= 0.05)) pet.anim.update(dt);   // rùa đứng yên: dừng bước
   }
   const count = id => st.bag[id] || 0;
   const addItem = (id, n = 1) => { st.bag[id] = Math.max(0, count(id) + n); if (!st.bag[id]) delete st.bag[id]; save(); };

@@ -26,7 +26,7 @@ export function createCreator(ctx) {
   const chip = (t, on, k, v) => `<button class="c${on ? ' on' : ''}" data-k="${k}" data-v="${v}">${t}</button>`;
   function panel(L) {
     const locked = ctx.account && ctx.account.house;
-    return `<div class="rw"><i>Mẫu</i><div class="ch">${[['victoria', '👧 Nữ tóc buộc'], ['vivi', '👧 Nữ tóc bob'], ['shino', '👧 Nữ tóc dài'], ['hair-m', '👦 Nam']].map(([v, t]) => chip(t, L.base === v, 'base', v)).join('')}</div></div>
+    return `<div class="rw"><i>Mẫu</i><div class="ch">${[['victoria', '👧 Nữ tóc buộc'], ['vivi', '👧 Nữ tóc bob'], ['shino', '👧 Nữ tóc dài'], ['shibu', '👧 Nữ đồng phục'], ['hair-f', '👧 Nữ tóc hai bím'], ['dshibu', '👧 Nữ váy hoa tím'], ['hair-m', '👦 Nam']]   /* 05/12: mở 3 mẫu CC0 (Giám đốc thiết kế); vita chờ áo lót đồng phục */.map(([v, t]) => chip(t, L.base === v, 'base', v)).join('')}</div></div>
       <div class="rw"><i>Nhà</i><div class="ch">${HOUSES.map(h => `<button class="c${houseOf(ctx, L) === h.id ? ' on' : ''}" data-k="house" data-v="${h.id}"${locked ? ' disabled' : ''}><span style="display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;background:${PALETTE[h.id].robe};box-shadow:3px 0 0 ${PALETTE[h.id].trim}"></span> ${h.icon} ${h.name.replace('Nhà ', '')}</button>`).join('')}</div>${locked ? `<div class="lock">🔮 Em đã được Quả cầu Tứ Linh chọn vào ${HOUSE[locked].name} — đồng phục theo màu nhà.</div>` : ''}</div>
       <div class="rw"><i>Kiểu tóc</i><div class="ch">${Object.entries(HAIRS).filter(([, h]) => h.g.includes(BASES[L.base].gender)).map(([v, h]) => chip(h.name, (L.hairStyle || L.base) === v, 'hairStyle', v)).join('')}</div></div>
       <div class="rw"><i>Tóc</i><div class="ch">${HAIR.map(c => sw(c, L.hair === c, 'hair', c)).join('')}</div></div>
