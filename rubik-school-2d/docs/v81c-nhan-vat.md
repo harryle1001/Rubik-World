@@ -71,3 +71,21 @@ Thở: chu kỳ 2618 ms. Đi: nhịp theo `a.walk` như cũ (1,75 bước/giây)
 
 → `assets/art-v81c/atlas.png` + `atlas.json` + `preview.png`, ghi bảng ô vào `js/ext/v81c-char.js`.
 Hạt giống cố định, tự kiểm mọi điểm ảnh thuộc 32 màu (trừ bóng). Không dùng ảnh có bản quyền.
+
+## Nhân vật chính theo ảnh Flow (06/12)
+
+Ảnh mẫu: `antigravity-viec/ket-qua/20261206-120955-…-sheet-spri/` (S1 áo trắng, S1b vest xanh, S2 biểu cảm, S4 bảng màu). Tóc chốt **đen** cho cả 2 bộ.
+- Đồng phục trường (`outfit:'school'`, bộ mặc định "Học sinh gương mẫu"): sơ mi trắng, quần **dnavy** (dải mới `ink ink w0 w1`, đậm hơn navy), giày trắng.
+- Bộ vest tủ đồ (`outfit:'suit'`): thân mới `vest` trong atlas — vest dnavy tay dài, cổ chữ V trắng (n3/n2), cà vạt đỏ (r0 nút + r1 thân + r0 mũi), 2 khuy s1, ve áo tối;
+  nhìn ngang: cổ trắng + cà vạt ở mép trước; lưng: khối vest trơn. Giày đen. Lớp vẽ đè cũ `#1d1d2b` của 'suit' bỏ (`v81cOwn` trả true).
+- Preview hàng 6: áo trắng 4 hướng · vest 4 hướng · vest đi trái 4 khung · nhảy 2 bộ · vest đi lên · áo trắng đi phải.
+- Chụp trong game: `URL=… PRESET=0 OUTFIT=suit node tools/art/v81c-shots.js <thư-mục>` (PLAYWRIGHT_BROWSERS_PATH=E:\ai-cache\ms-playwright).
+
+## v81p · Nhân vật chính dùng thẳng nét Flow (06/12 chiều)
+
+Người dùng thấy bản dựng bằng khuôn v81c "khác và xấu hơn" ảnh Flow → người chơi mặc 'school'/'suit' dùng khung lấy thẳng từ ảnh Flow.
+- Ảnh Flow là pixel art phóng ~5,73 lần (đo bằng biên màu) → `tools/art/flow-cat.js` lấy mẫu giữa ô, bỏ nền/bóng/viền lem, đặt vào ô 24×40 (chân hàng 38, đầu giữa cột 12).
+- `node tools/art/v81p-gen.js` → `assets/art-v81c/player.png` (+ preview), ghi bảng ô vào `/*V81P-MAP*/` của `js/ext/v81c-char.js`. Nguồn ở `tools/art/flow-nv/`.
+- Vest: tóc nâu → dải tóc đen của S1. Hướng phải = lật hướng trái. Thở: nửa trên hạ 1px. Nhảy: khung S2 (áo trắng) / khung đứng nhấc 3px (vest).
+- Chỉ người chơi; NPC và các trang phục khác vẫn là v81c. Tắt thử: `?nov81p`.
+- Áo trắng + biểu cảm làm lại trong Flow từ sheet vest (cùng mặt, cùng nét, 06/12 14h40). Chớp mắt/buồn ngủ: đầu buồn ngủ ghép lên thân đứng. Vest chưa có ảnh biểu cảm.

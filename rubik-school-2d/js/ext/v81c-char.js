@@ -115,6 +115,7 @@ function v81cCell(look, di, pose, ex, gl, swim){
 }
 function v81cSprite(a, swim){
   const now = typeof realT === 'number' ? realT : 0; if(V81C.frame !== now){ V81C.frame = now; V81C.built = 0; }
+  const po = v81pOutfit(a); if(po){ const ps = v81pSprite(a, po, swim); if(ps) return ps; }
   const look = v81cLook(a), di = V81C.DIRS.indexOf(v81cFacing(a)), pose = swim ? 0 : v81cPose(a), ex = v81cExpr(a);
   const c = v81cCell(look, di, pose, ex, !!a.glasses, !!swim); if(!c) return null;
   V81C.last = a; V81C.lastOff = swim ? -6 : V81C_MAP.POSES[pose][2]; V81C.lastDir = V81C.DIRS[di];
@@ -280,6 +281,34 @@ if(typeof v62kDraw === 'function'){
     }
   };
 }
+// ---------- v81p · NHÂN VẬT CHÍNH THEO ẢNH FLOW (người chơi mặc đồng phục 'school' hoặc vest 'suit') ----------
+// Ảnh: assets/art-v81c/player.png sinh bằng tools/art/v81p-gen.js từ ảnh Flow (đúng lưới pixel, ô 24×40, chân hàng 38).
+// Chỉ người chơi; NPC vẫn ghép bộ phận v81c. Đồ khác trong tủ đồ (hoodie, giáp…) → v81c như cũ. Tắt thử: ?nov81p.
+const V81P_MAP = /*V81P-MAP*/{"CW":24,"CH":40,"COLS":10,"cells":{"trang.d.0":0,"trang.d.1":1,"trang.d.2":2,"trang.d.3":3,"trang.d.4":4,"trang.u.0":5,"trang.u.1":6,"trang.u.2":7,"trang.u.3":8,"trang.u.4":9,"trang.l.0":10,"trang.l.1":11,"trang.l.2":12,"trang.l.3":13,"trang.l.4":14,"trang.r.0":15,"trang.r.1":16,"trang.r.2":17,"trang.r.3":18,"trang.r.4":19,"vest.d.0":20,"vest.d.1":21,"vest.d.2":22,"vest.d.3":23,"vest.d.4":24,"vest.u.0":25,"vest.u.1":26,"vest.u.2":27,"vest.u.3":28,"vest.u.4":29,"vest.l.0":30,"vest.l.1":31,"vest.l.2":32,"vest.l.3":33,"vest.l.4":34,"vest.r.0":35,"vest.r.1":36,"vest.r.2":37,"vest.r.3":38,"vest.r.4":39,"trang.d.en":40,"trang.d.eh":41,"trang.d.es":42,"trang.d.ez":43,"trang.d.eb":44,"trang.d.jump":45,"vest.d.jump":46}}/*END*/;
+const V81P = {img:null, cells:new Map(), on:false};
+function v81pOutfit(a){ const st = a && a.style; if(!V81P.on || typeof PLAYER === 'undefined' || a !== PLAYER || !st) return ''; return st.outfit === 'suit' ? 'vest' : st.outfit === 'school' ? 'trang' : ''; }
+function v81pSprite(a, o, swim){
+  const d = v81cFacing(a), pose = swim ? 0 : v81cPose(a), ex = V81C.EX[v81cExpr(a)], M = V81P_MAP.cells;
+  let name = `${o}.${d}.${pose >= 2 && pose <= 5 ? pose - 1 : 0}`;
+  if(pose === 6) name = M[`${o}.d.jump`] != null && d === 'd' ? `${o}.d.jump` : `${o}.${d}.0`;
+  else if(pose < 2 && d === 'd' && M[`${o}.d.e${ex}`] != null) name = `${o}.d.e${ex}`;
+  const breathe = pose === 1 ? 1 : 0, key = name + '|' + breathe + (swim ? '|s' : '');
+  let c = V81P.cells.get(key);
+  if(!c){ const idx = M[name], K = V81C.K, CW = V81P_MAP.CW, CH = V81P_MAP.CH; if(idx == null) return null;
+    c = document.createElement('canvas'); c.width = CW*K; c.height = CH*K; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    const sx = (idx % V81P_MAP.COLS)*CW, sy = Math.floor(idx/V81P_MAP.COLS)*CH;
+    if(swim) g.drawImage(V81P.img, sx, sy, CW, 26, 0, 6*K, CW*K, 26*K);   // bơi: nửa trên, hạ xuống như v81c
+    else if(breathe){ g.drawImage(V81P.img, sx, sy + 24, CW, CH - 24, 0, 24*K, CW*K, (CH - 24)*K); g.drawImage(V81P.img, sx, sy, CW, 24, 0, K, CW*K, 24*K); }   // thở: nửa trên hạ 1px
+    else g.drawImage(V81P.img, sx, sy, CW, CH, 0, 0, CW*K, CH*K);
+    V81P.cells.set(key, c); }
+  V81C.last = a; V81C.lastOff = swim ? -6 : breathe; V81C.lastDir = d;
+  return {c, W:V81P_MAP.CW, H:V81P_MAP.CH};
+}
+(function v81pBoot(){
+  if(typeof location !== 'undefined' && /[?&]nov81p/.test(location.search)) return;
+  if(!V81P_MAP || !V81P_MAP.cells) return;
+  const im = new Image(); im.onload = () => { V81P.img = im; V81P.on = true; }; im.src = 'assets/art-v81c/player.png';
+})();
 // ---------- nạp atlas ----------
 (function v81cBoot(){
   if(typeof location !== 'undefined' && /[?&]nov81c\b/.test(location.search)){ V81C.why = 'tắt bằng ?nov81c'; return; }
