@@ -1,0 +1,220 @@
+{
+ "hoc-vien": {
+  "res": {
+   "name": "hoc-vien",
+   "frames": 189,
+   "fps": 6.3,
+   "jsAvg": 143,
+   "jsP95": 290.6,
+   "jsP99": 665.2,
+   "jsMax": 815,
+   "logicAvg": 59.3,
+   "logicP99": 424.1,
+   "renderAvg": 83.7,
+   "over33": 189,
+   "over50": 189,
+   "over100": 128,
+   "gcMinor": 46,
+   "gcMajor": 4,
+   "gcMs": 239,
+   "heapMB": [
+    362.9,
+    415.3,
+    407.2
+   ],
+   "heapSlopeMBmin": 88.6,
+   "mods": "academy 14.15 · perf 13.30 · collide 4.29 · forest 3.52 · academyLife 3.00 · academyCreatures 2.49 · school 1.54 · alley 1.39",
+   "ivLive": 2,
+   "toPerS": 3.9,
+   "rafPerF": 1.01,
+   "listeners": 234,
+   "geo": 552,
+   "tex": 321,
+   "prog": 242
+  },
+  "top": [
+   {
+    "fn": "updateMatrixWorld three/build/three.module.js:7772",
+    "msF": 14.25,
+    "pct": 7.8
+   },
+   {
+    "fn": "multiplyMatrices three/build/three.module.js:6262",
+    "msF": 6.79,
+    "pct": 3.7
+   },
+   {
+    "fn": "projectObject three/build/three.module.js:30038",
+    "msF": 5.84,
+    "pct": 3.2
+   },
+   {
+    "fn": "setProgram three/build/three.module.js:30501",
+    "msF": 3.99,
+    "pct": 2.2
+   },
+   {
+    "fn": "renderObject three/build/three.module.js:22551",
+    "msF": 2.67,
+    "pct": 1.5
+   },
+   {
+    "fn": "o.update :5",
+    "msF": 2.64,
+    "pct": 1.4
+   },
+   {
+    "fn": "split island/split.js:24",
+    "msF": 2.63,
+    "pct": 1.4
+   },
+   {
+    "fn": "fromBufferAttribute three/build/three.module.js:2948",
+    "msF": 1.99,
+    "pct": 1.1
+   },
+   {
+    "fn": "traverse three/build/three.module.js:7720",
+    "msF": 1.97,
+    "pct": 1.1
+   },
+   {
+    "fn": "update island/perf.js:175",
+    "msF": 1.95,
+    "pct": 1.1
+   },
+   {
+    "fn": "shiftView island/player.js:339",
+    "msF": 1.89,
+    "pct": 1
+   },
+   {
+    "fn": "WebGLRenderer.renderBufferDirect three/build/three.module.js:29463",
+    "msF": 1.83,
+    "pct": 1
+   },
+   {
+    "fn": "renderObject three/build/three.module.js:30323",
+    "msF": 1.83,
+    "pct": 1
+   },
+   {
+    "fn": "normalizeSkinWeights three/build/three.module.js:32833",
+    "msF": 1.75,
+    "pct": 1
+   },
+   {
+    "fn": "update three/build/three.module.js:13735",
+    "msF": 1.74,
+    "pct": 1
+   }
+  ],
+  "heap": [
+   362.9,
+   364,
+   365.1,
+   358.9,
+   373.2,
+   368.2,
+   373.5,
+   373.7,
+   363,
+   386,
+   387.1,
+   375.9,
+   386.4,
+   364.7,
+   392.8,
+   386.6,
+   378.4,
+   387.6,
+   372.1,
+   393.1,
+   396.6,
+   386.6,
+   402,
+   393.1,
+   384.7,
+   406.1,
+   415.3,
+   398.8,
+   389.3,
+   407.2
+  ],
+  "ivSrc": [
+   "30000ms island/data/account.js:158:3",
+   "200ms island/hud-bar.js:81:3"
+  ]
+ },
+ "leak": {
+  "mini-game": {
+   "truoc": {
+    "heap": 458.2,
+    "geo": 545,
+    "tex": 436,
+    "lis": 234,
+    "iv": 2,
+    "kids": 1181
+   },
+   "sau10": {
+    "heap": 411.9,
+    "geo": 544,
+    "tex": 813,
+    "lis": 234,
+    "iv": 2,
+    "kids": 1176
+   },
+   "dHeapMB": -46.3,
+   "dGeo": -1,
+   "dTex": 377,
+   "dLis": 0,
+   "dIv": 0
+  },
+  "khu": {
+   "truoc": {
+    "heap": 370.5,
+    "geo": 443,
+    "tex": 698,
+    "lis": 234,
+    "iv": 2,
+    "kids": 1152
+   },
+   "sau10": {
+    "heap": 376.6,
+    "geo": 443,
+    "tex": 719,
+    "lis": 234,
+    "iv": 2,
+    "kids": 1152
+   },
+   "dHeapMB": 6.1,
+   "dGeo": 0,
+   "dTex": 21,
+   "dLis": 0,
+   "dIv": 0
+  },
+  "phuong-tien": {
+   "truoc": {
+    "heap": 407,
+    "geo": 508,
+    "tex": 740,
+    "lis": 234,
+    "iv": 2,
+    "kids": 1183
+   },
+   "sau10": {
+    "heap": 409.3,
+    "geo": 512,
+    "tex": 743,
+    "lis": 234,
+    "iv": 2,
+    "kids": 1181
+   },
+   "dHeapMB": 2.3,
+   "dGeo": 4,
+   "dTex": 3,
+   "dLis": 0,
+   "dIv": 0
+  }
+ }
+}
