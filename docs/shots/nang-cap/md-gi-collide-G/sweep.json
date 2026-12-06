@@ -1,0 +1,303 @@
+{
+ "sum": {
+  "mobile": false,
+  "spots": 1,
+  "skipped": 0,
+  "dashes": 18,
+  "pen": 6,
+  "deep": 1,
+  "lowStep": 0,
+  "doors": 0,
+  "doorStuck": 0,
+  "modes": [
+   "run",
+   "bike",
+   "broom"
+  ],
+  "minutes": 1.8,
+  "errors": [
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+ },
+ "spots": [
+  {
+   "name": "(-168, 172)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -168,
+    171.8,
+    1.2
+   ],
+   "cands": 23,
+   "dashes": 18,
+   "pen": 6,
+   "deep": 1
+  }
+ ],
+ "pens": [
+  {
+   "spot": "(-168, 172)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "target": "town-G",
+   "d": 0.972938247582648,
+   "x": -167.184814453125,
+   "y": 1.65,
+   "z": 172.5331237464773,
+   "name": "town-G",
+   "par": "",
+   "from": [
+    -168.15027536990442,
+    172.41273250185944,
+    1.2
+   ],
+   "to": [
+    -166.64850959771996,
+    172.6,
+    1.2
+   ],
+   "h": 0.45,
+   "t": 0.050000000000000044,
+   "v": 30.267933859876162,
+   "path": [
+    [
+     -168.15,
+     172.41
+    ],
+    [
+     -166.65,
+     172.6
+    ]
+   ],
+   "shot": "01-xuyen-run-town-G.png"
+  },
+  {
+   "spot": "(-168, 172)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0.61,
+   "target": "town-G",
+   "d": 0.972938247582648,
+   "x": -167.184814453125,
+   "y": 1.65,
+   "z": 172.5331237464773,
+   "name": "town-G",
+   "par": "",
+   "from": [
+    -168.15027536990442,
+    172.41273250185944,
+    1.2
+   ],
+   "to": [
+    -166.64850959771996,
+    172.6,
+    1.2
+   ],
+   "h": 0.45,
+   "t": 0.050000000000000044,
+   "v": 30.267933859876162,
+   "path": [
+    [
+     -168.15,
+     172.41
+    ],
+    [
+     -166.65,
+     172.6
+    ]
+   ],
+   "shot": "02-xuyen-run-town-G.png"
+  },
+  {
+   "spot": "(-168, 172)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "target": "town-G",
+   "d": 0.972938247582648,
+   "x": -167.184814453125,
+   "y": 1.65,
+   "z": 172.5331237464773,
+   "name": "town-G",
+   "par": "",
+   "from": [
+    -168.15027536990442,
+    172.41273250185944,
+    1.2
+   ],
+   "to": [
+    -166.64850959771996,
+    172.6,
+    1.2
+   ],
+   "h": 0.45,
+   "t": 0.04999999999999982,
+   "v": 30.267933859876297,
+   "path": [
+    [
+     -168.15,
+     172.41
+    ],
+    [
+     -166.65,
+     172.6
+    ]
+   ],
+   "shot": "03-xuyen-run-town-G.png"
+  },
+  {
+   "spot": "(-168, 172)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0.61,
+   "target": "town-G",
+   "d": 0.972938247582648,
+   "x": -167.184814453125,
+   "y": 1.65,
+   "z": 172.5331237464773,
+   "name": "town-G",
+   "par": "",
+   "from": [
+    -168.15027536990442,
+    172.41273250185944,
+    1.2
+   ],
+   "to": [
+    -166.64850959771996,
+    172.6,
+    1.2
+   ],
+   "h": 0.45,
+   "t": 0.04999999999999982,
+   "v": 30.267933859876297,
+   "path": [
+    [
+     -168.15,
+     172.41
+    ],
+    [
+     -166.65,
+     172.6
+    ]
+   ],
+   "shot": "04-xuyen-run-town-G.png"
+  },
+  {
+   "spot": "(-168, 172)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0.61,
+   "target": "G-detail-static",
+   "d": 0.972938247582648,
+   "x": -167.184814453125,
+   "y": 1.65,
+   "z": 172.5331237464773,
+   "name": "town-G",
+   "par": "",
+   "from": [
+    -168.15027536990442,
+    172.41273250185944,
+    1.2
+   ],
+   "to": [
+    -166.64850959771996,
+    172.6,
+    1.2
+   ],
+   "h": 0.45,
+   "t": 0.05000000000000071,
+   "v": 30.267933859875757,
+   "path": [
+    [
+     -168.15,
+     172.41
+    ],
+    [
+     -166.65,
+     172.6
+    ]
+   ],
+   "shot": "05-xuyen-run-town-G.png"
+  },
+  {
+   "spot": "(-168, 172)",
+   "zone": "",
+   "mode": "bike",
+   "slant": 0,
+   "target": "town-G",
+   "d": 0.972938247582648,
+   "x": -167.184814453125,
+   "y": 1.65,
+   "z": 172.5331237464773,
+   "name": "town-G",
+   "par": "",
+   "from": [
+    -168.15027536990442,
+    172.41273250185944,
+    1.2
+   ],
+   "to": [
+    -166.64850959771996,
+    172.6,
+    1.2
+   ],
+   "h": 0.45,
+   "t": 0.4929709904267323,
+   "v": 30.32103650238467,
+   "path": [
+    [
+     -168.15,
+     172.41
+    ],
+    [
+     -168.15,
+     172.41
+    ],
+    [
+     -168.15,
+     172.41
+    ],
+    [
+     -168.15,
+     172.41
+    ],
+    [
+     -168.15,
+     172.41
+    ],
+    [
+     -166.65,
+     172.6
+    ]
+   ],
+   "shot": "06-xuyen-bike-town-G.png"
+  }
+ ],
+ "deeps": [
+  {
+   "spot": "(-168, 172)",
+   "zone": "",
+   "mode": "broom",
+   "slant": 0,
+   "d": 0.22435093054752997,
+   "x": -168.33033235418537,
+   "y": 1.7999999999999998,
+   "z": 171.06868633277392,
+   "name": "G-detail-static",
+   "par": "G-detail",
+   "at": [
+    -168.10598142363784,
+    171.06868633277392,
+    1.2
+   ],
+   "t": 0.20000000000000284
+  }
+ ],
+ "doors": [],
+ "okShots": 0
+}

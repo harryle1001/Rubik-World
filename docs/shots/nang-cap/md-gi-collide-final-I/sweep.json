@@ -1,0 +1,342 @@
+{
+ "sum": {
+  "mobile": false,
+  "spots": 1,
+  "skipped": 0,
+  "dashes": 18,
+  "pen": 5,
+  "deep": 2,
+  "lowStep": 0,
+  "doors": 0,
+  "doorStuck": 0,
+  "modes": [
+   "run",
+   "bike",
+   "broom"
+  ],
+  "minutes": 1.6,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ "spots": [
+  {
+   "name": "(-168, -168)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -168,
+    -168,
+    3
+   ],
+   "cands": 105,
+   "dashes": 18,
+   "pen": 5,
+   "deep": 2
+  }
+ ],
+ "pens": [
+  {
+   "spot": "(-168, -168)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "target": "zen-detail-static",
+   "d": 0.04359643134629533,
+   "x": -167.7438648862698,
+   "y": 3.4607333616229106,
+   "z": -168.37908704681766,
+   "name": "zen-detail-static",
+   "par": "zen-detail",
+   "from": [
+    -167.7808434627974,
+    -168.40217890044883,
+    3.0196880051596855
+   ],
+   "to": [
+    -167.58663437385184,
+    -168.28090198075918,
+    3.0107333616229104
+   ],
+   "h": 0.45,
+   "t": 1.789199999995529,
+   "v": 5.8409600475338666,
+   "path": [
+    [
+     -168.1,
+     -168.6
+    ],
+    [
+     -168.1,
+     -168.6
+    ],
+    [
+     -168.1,
+     -168.6
+    ],
+    [
+     -167.98,
+     -168.53
+    ],
+    [
+     -167.78,
+     -168.4
+    ],
+    [
+     -167.59,
+     -168.28
+    ]
+   ],
+   "shot": "01-xuyen-run-zen-detail-static.png"
+  },
+  {
+   "spot": "(-168, -168)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0.61,
+   "target": "zen-detail-static",
+   "d": 0.09640915968618304,
+   "x": -168.12922032881366,
+   "y": 3.4622808548519206,
+   "z": -168.10525300595384,
+   "name": "zen-detail-static",
+   "par": "zen-detail",
+   "from": [
+    -168.17011875012096,
+    -168.19255733119587,
+    3.023856540992929
+   ],
+   "to": [
+    -168.04345700881592,
+    -167.92217726504305,
+    3.0122808548519204
+   ],
+   "h": 0.45,
+   "t": 0.1490999999999998,
+   "v": 6.0810099671172635,
+   "path": [
+    [
+     -168.33,
+     -168.53
+    ],
+    [
+     -168.27,
+     -168.41
+    ],
+    [
+     -168.17,
+     -168.19
+    ],
+    [
+     -168.04,
+     -167.92
+    ]
+   ],
+   "shot": "02-xuyen-run-zen-detail-static.png"
+  },
+  {
+   "spot": "(-168, -168)",
+   "zone": "",
+   "mode": "bike",
+   "slant": 0,
+   "target": "zen-detail-static",
+   "d": 0.05961361124156918,
+   "x": -167.3774802763447,
+   "y": 3.4516128368883394,
+   "z": -167.98280142834315,
+   "name": "zen-detail-static",
+   "par": "zen-detail",
+   "from": [
+    -167.42913397419412,
+    -168.0125617734981,
+    3.002508428720332
+   ],
+   "to": [
+    -167.14429996217805,
+    -167.8484542872504,
+    3.0016128368883392
+   ],
+   "h": 0.45,
+   "t": 0.6877000000029909,
+   "v": 8.71955879070644,
+   "path": [
+    [
+     -168.32,
+     -168.53
+    ],
+    [
+     -168.22,
+     -168.47
+    ],
+    [
+     -168.03,
+     -168.36
+    ],
+    [
+     -167.76,
+     -168.2
+    ],
+    [
+     -167.43,
+     -168.01
+    ],
+    [
+     -167.14,
+     -167.85
+    ]
+   ],
+   "shot": "03-xuyen-bike-zen-detail-static.png"
+  },
+  {
+   "spot": "(-168, -168)",
+   "zone": "",
+   "mode": "broom",
+   "slant": 0,
+   "target": "zen-detail-static",
+   "d": 0.13473567825287802,
+   "x": -167.37732543945756,
+   "y": 3.4883360652200803,
+   "z": -167.9827122188694,
+   "name": "zen-detail-static",
+   "par": "zen-detail",
+   "from": [
+    -167.49407052282132,
+    -168.0499750503936,
+    3.03833606522008
+   ],
+   "to": [
+    -167.16461032412494,
+    -167.86015612868536,
+    3.03833606522008
+   ],
+   "h": 0.45,
+   "t": 0.30000000000000426,
+   "v": 7.604610326993444,
+   "path": [
+    [
+     -168.29,
+     -168.51
+    ],
+    [
+     -168.18,
+     -168.44
+    ],
+    [
+     -168,
+     -168.34
+    ],
+    [
+     -167.78,
+     -168.21
+    ],
+    [
+     -167.49,
+     -168.05
+    ],
+    [
+     -167.16,
+     -167.86
+    ]
+   ],
+   "shot": "04-xuyen-broom-zen-detail-static.png"
+  },
+  {
+   "spot": "(-168, -168)",
+   "zone": "",
+   "mode": "broom",
+   "slant": 0.61,
+   "target": "zen-detail-static",
+   "d": 0.09494761153015485,
+   "x": -168.12917092723464,
+   "y": 3.4883360652200803,
+   "z": -168.10514755025696,
+   "name": "zen-detail-static",
+   "par": "zen-detail",
+   "from": [
+    -168.16944933471297,
+    -168.19112835524442,
+    3.03833606522008
+   ],
+   "to": [
+    -168.07857053589314,
+    -167.9971327936516,
+    3.03833606522008
+   ],
+   "h": 0.45,
+   "t": 0.19220000000298398,
+   "v": 5.076470657590019,
+   "path": [
+    [
+     -168.33,
+     -168.53
+    ],
+    [
+     -168.31,
+     -168.49
+    ],
+    [
+     -168.25,
+     -168.37
+    ],
+    [
+     -168.17,
+     -168.19
+    ],
+    [
+     -168.08,
+     -168
+    ]
+   ],
+   "shot": "05-xuyen-broom-zen-detail-static.png"
+  }
+ ],
+ "deeps": [
+  {
+   "spot": "(-168, -168)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "d": 0.10535100820608091,
+   "x": -168.1570723351535,
+   "y": 3.6248345601393384,
+   "z": -168.09560491849646,
+   "name": "zen-detail-static",
+   "par": "zen-detail",
+   "at": [
+    -168.23156674746085,
+    -168.17009933080382,
+    3.0248345601393383
+   ],
+   "t": 0.10000000000000142
+  },
+  {
+   "spot": "(-168, -168)",
+   "zone": "",
+   "mode": "broom",
+   "slant": 0,
+   "d": 0.10444631085992499,
+   "x": -168.1573022647202,
+   "y": 3.6383360652200802,
+   "z": -168.0947207716286,
+   "name": "zen-detail-static",
+   "par": "zen-detail",
+   "at": [
+    -168.23115695939916,
+    -168.16857546630757,
+    3.03833606522008
+   ],
+   "t": 0.14999999999999147
+  }
+ ],
+ "doors": [],
+ "okShots": 0
+}
