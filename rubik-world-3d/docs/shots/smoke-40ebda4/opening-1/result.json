@@ -1,0 +1,28 @@
+{
+ "phases": {
+  "meditate": true,
+  "open": true,
+  "rise": true,
+  "look": true
+ },
+ "ok": true,
+ "done": true,
+ "frozen": false,
+ "freeCam": false,
+ "stCut": false,
+ "introOpen": false,
+ "pos": [
+  -112.05,
+  1.05,
+  8.96
+ ],
+ "seatDist": 0.63,
+ "yaw": -1.57,
+ "bodhiTris": {
+  "near": 11930,
+  "far": 1348
+ },
+ "moved": 17.24,
+ "skip": true,
+ "errors": []
+}
