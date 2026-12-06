@@ -20,8 +20,12 @@ export function buildDetail(ctx, root) {
     return { vx, vz, dx, dz, s, p0, p2, cv, th: Math.atan2(dz, dx) };
   });
 
-  // 1 · cọc neo gỗ & dây thừng (24): mép cầu tàu bắc (12), đầu 2 nhánh (4), mép sảnh (8, né 7 lối ra)
-  for (let f = 12; f <= 37; f += 5) for (const s of [-1, 1]) { const [x, z] = W(s * 1.32, f); k.bollard(x, Y, z); }
+  // 1 · cọc neo gỗ & dây thừng (24): mép cầu tàu bắc (12) + dây thừng nối cọc, đầu 2 nhánh (4), mép sảnh (8, né 7 lối ra)
+  for (const s of [-1, 1]) {
+    const pts = [];
+    for (let f = 12; f <= 37; f += 5) { const [x, z] = W(s * 1.32, f); k.bollard(x, Y, z); pts.push([x, Y + 0.62, z]); }
+    for (let i = 0; i < pts.length - 1; i++) k.rope(pts[i], pts[i + 1], 0.16, 5, 0.035, COL.rope);
+  }
   for (const f of [30, 37]) for (const s of [-1, 1]) { const [x, z] = W(s * 9.4, f + 0.55); k.bollard(x, Y, z, 0.8); }
   { const ang = [0, 1, 2, 3, 4, 5, 6, 7].map(i => i / 8 * TAU + 0.3).filter(a => walk.every(w => Math.abs(Math.atan2(Math.sin(a - w.th), Math.cos(a - w.th))) > 0.4) && Math.abs(Math.atan2(Math.sin(a - Math.atan2(uz, ux)), Math.cos(a - Math.atan2(uz, ux)))) > 0.4);
     for (const a of ang.slice(0, 8)) k.bollard(cx + Math.cos(a) * 9.05, Y, cz + Math.sin(a) * 9.05, 0.75); }
@@ -75,8 +79,27 @@ export function buildDetail(ctx, root) {
   // 9 · biển chỉ dẫn bến thuyền (2) ở ngã ba boong ra cầu tàu bắc
   for (const s of [-1, 1]) { const [x, z] = W(s * 2.55, 10.8); k.signpost(x, Y, z, face + (s > 0 ? 0.35 : -0.35), 1.1, 2.2, COL.blue, COL.yellow); }
 
-  // 10 · thuyền buồm đồ chơi (4) neo dọc hai bên cầu tàu bắc (buồm trắng/đỏ/vàng); tàu chạy → chỉ ghi báo cáo
-  [[-3.5, 17.5, COL.red], [3.4, 20.5, COL.yellow], [-3.6, 25, COL.blue], [3.5, 14.2, COL.orange]].forEach(([a, f, c], i) => { const [x, z] = W(a, f); k.sailboat(x, -0.06, z, face + (i % 2 ? 0.05 : -0.05), 3.0, COL.white, c, i % 2 ? COL.creamL : COL.white); });
+  // 10 · thuyền buồm đồ chơi (4) + 2 xuồng chèo nhỏ neo dọc cầu tàu bắc; thang gỗ bên sườn các đảo phụ; mái hiên xanh sảnh chính
+  [[-3.6, 17.5, COL.red], [3.5, 20.5, COL.yellow], [-3.7, 25, COL.blue], [3.6, 14.2, COL.orange]].forEach(([a, f, c], i) => {
+    const [x, z] = W(a, f); k.sailboat(x, -0.06, z, face + (i % 2 ? 0.05 : -0.05), 3.4, COL.white, c, i % 2 ? COL.creamL : COL.white);
+  });
+  [[-3.1, 32.5, COL.orange], [3.2, 27.5, COL.yellow]].forEach(([a, f, c], i) => {
+    const [x, z] = W(a, f); k.frame(x, -0.02, z, face + (i ? 0.4 : -0.35), () => {
+      k.box(0, 0.08, 0, 0.72, 0.22, 2.2, c); k.box(0, 0.2, 0, 0.56, 0.06, 1.4, COL.woodL);
+      k.bar([-0.55, 0.24, -0.3], [0.55, 0.24, 0.3], 0.05, COL.woodD);
+    });
+  });
+  walk.forEach((w, i) => {   // thang gỗ nhỏ bên mép đảo phụ xuống nước
+    const a = w.th + (i % 2 ? 0.65 : -0.65), lx = w.vx + Math.cos(a) * 5.05, lz = w.vz + Math.sin(a) * 5.05;
+    k.frame(lx, 0, lz, Math.PI / 2 - a, () => {
+      for (const s of [-0.26, 0.26]) k.bar([s, -0.2, 0.2], [s, Y + 0.15, -0.15], 0.06, COL.woodD);
+      for (let r = 0; r < 4; r++) { const t = (r + 0.5) / 4; k.box(0, -0.2 + (Y + 0.35) * t, 0.2 - 0.35 * t, 0.5, 0.04, 0.08, COL.wood); }
+    });
+  });
+  { const [ax, az] = W(5.4, 2.5); k.frame(ax, Y, az, face + 1.15, () => {
+    k.in('cloth', () => k.quad([-1.1, 2.65, -0.2], [1.1, 2.65, -0.2], [1.2, 1.95, 1.4], [-1.2, 1.95, 1.4], COL.blue));
+    for (const s of [-1.05, 1.05]) k.bar([s, 2.65, -0.2], [s, 1.95, 1.4], 0.04, COL.woodD);
+  }); }
 
   return k.finish(root, { khu: 'E' });
 }
