@@ -1,82 +1,192 @@
 // detail/F-plus.js — Lớp nâng cấp mật độ khu F (Công viên Safari):
-//  1) Mảng mặt đất màu gộp (F-plus-grass, cao 2-3 cm, polygonOffset) để nhìn rõ từ trên cao (55 m) & mặt đất.
-//  2) Vật đặc trưng bổ sung vào Batch tĩnh: hoa súng + lau sậy hồ voi, cụm đá tảng, keo tán dẹt, dừa, lửa trại nam, hòm gỗ, biển chỉ dẫn.
-//  3) Cây/bụi/cỏ InstancedMesh tán rộng (userData.itemR = 4.2) lấp khoảng trống mà không bị cắt ở góc nhìn cao.
+//  1) Phủ nền thảo nguyên vàng khô/nâu đất (F-plus-grass, polygonOffset, tên có 'grass') + đường đất jeep có vệt bánh xe.
+//  2) Cây keo tán dẹt 3 tầng (xanh ô-liu / cỏ khô, không kẹo mút), đá tảng xám ấm (bỏ đá tím), cành gỗ khô, hoa súng + lau sậy hồ voi.
+//  3) Bụi, cụm cỏ xavan vàng-ô-liu tự nhiên & dương xỉ InstancedMesh gộp (userData.itemR = 4.24 m), giữ <= 8 draw calls ở mức 0.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { PAL, shade, matV } from '../standard.js';
-import { C, PHI, mulberry32, fernGeo, rock, acacia, fence, palmTree } from './kit-n2.js';
+import { PAL, matV } from '../standard.js';
+import { C, PHI, mulberry32, fernGeo, palmTree } from './kit-n2.js';
 
 const P2 = PHI * PHI;
 const cachedGeo = new Map();
 const getGeo = (k, fn) => { if (!cachedGeo.has(k)) cachedGeo.set(k, fn()); return cachedGeo.get(k); };
 
-// Bụi xavan tán rộng (~1,1 m × 0,7 m) — thấy rõ cả từ trên cao
+// Đá tảng xám ấm vát góc (thay hoàn toàn tông tím rockSea)
+export function warmRock(b, x, y, z, s, col = PAL.stoneWarm.hex, ry = 0) {
+  b.push(new THREE.DodecahedronGeometry(1, 0), col, x, y + 0.42 * s, z, ry, 0.14, 0, s * 1.18, s * 0.76, s * 0.96);
+}
+
+// Rào gỗ safari chắc chắn + collider đồng bộ tránh xuyên ở tốc độ cao
+export function savannaFence(b, x, y, z, ry, len = 2.55, ctx = null) {
+  b.group(x, y, z, ry, () => {
+    for (const s of [-1, 1]) b.box(0.14, 1.0, 0.14, s * len / 2, 0, 0, C.woodD);
+    for (const h of [0.4, 0.78]) b.box(len, 0.1, 0.12, 0, h, 0, C.wood);
+  });
+  if (ctx && ctx.colliders && (ctx.qualityLevel || 0) < 2) {
+    const cx = Math.cos(ry), cz = -Math.sin(ry);
+    for (const o of [-len * 0.36, 0, len * 0.36]) {
+      ctx.colliders.push({ x: x + cx * o, z: z + cz * o, r: 0.42 });
+    }
+  }
+}
+
+// Cây keo tán dẹt 3 tầng phong cách xavan (thân chạc nâu + tán đa tầng xanh ô-liu / cỏ khô)
+export function savannaAcacia(b, x, y, z, s, cols, ry = 0) {
+  const [cDark, cMid, cTop] = cols;
+  b.group(x, y, z, ry, () => {
+    b.cyl(0.11 * s, 0.19 * s, 2.35 * s, 0, 0, 0, C.woodD, 6, 0, 0.08);
+    b.cyl(0.08 * s, 0.12 * s, 1.35 * s, 0.48 * s, 1.85 * s, 0.08 * s, C.wood, 5, 0, 0, -0.78);
+    b.cyl(0.07 * s, 0.11 * s, 1.25 * s, -0.42 * s, 1.92 * s, 0.18 * s, C.wood, 5, 0, 0.25, 0.68);
+    b.cyl(0.06 * s, 0.09 * s, 1.05 * s, -0.08 * s, 2.05 * s, -0.42 * s, C.woodD, 5, -0.55, 0, 0.1);
+    b.push(new THREE.CylinderGeometry(1.75 * s, 2.15 * s, 0.36 * s, 7), cDark, 0.15 * s, 2.95 * s, 0.08 * s, 0.2);
+    b.push(new THREE.CylinderGeometry(1.45 * s, 1.85 * s, 0.32 * s, 7), cMid, -0.25 * s, 3.28 * s, 0.18 * s, 1.1);
+    b.push(new THREE.CylinderGeometry(1.05 * s, 1.35 * s, 0.28 * s, 7), cTop, 0.32 * s, 3.56 * s, -0.15 * s, 2.0);
+  });
+}
+
+// Bụi xavan thấp tán rộng (~1,0 m × 0,6 m)
 const shrubGeo = () => getGeo('f-shrub', () => {
   const parts = [
-    new THREE.DodecahedronGeometry(0.46, 0).scale(1.25, 0.72, 1.15).translate(0, 0.28, 0),
-    new THREE.DodecahedronGeometry(0.32, 0).scale(1.1, 0.78, 1.0).translate(0.34, 0.22, 0.16),
-    new THREE.DodecahedronGeometry(0.28, 0).scale(1.0, 0.75, 1.1).translate(-0.3, 0.2, -0.18),
+    new THREE.DodecahedronGeometry(0.42, 0).scale(1.25, 0.68, 1.15).translate(0, 0.24, 0),
+    new THREE.DodecahedronGeometry(0.3, 0).scale(1.1, 0.72, 1.0).translate(0.32, 0.19, 0.14),
+    new THREE.DodecahedronGeometry(0.26, 0).scale(1.0, 0.7, 1.1).translate(-0.28, 0.18, -0.16),
   ];
   return mergeGeometries(parts.map(g => g.toNonIndexed()));
 });
 
-// Khóm cỏ xavan xoè rộng (7 lá dẹt ~0,85 m) — không biến mất khi nhìn từ trên
-const wideTuftGeo = () => getGeo('f-wide-tuft', () => {
+// Khóm cỏ xavan mảnh xoè tự nhiên (9 lá hẹp — không thành khối chóp cam)
+const savannaTuftGeo = () => getGeo('f-savanna-tuft', () => {
   const parts = [];
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2 + (i % 2) * 0.15;
-    const h = 0.56 + (i % 3) * 0.14;
-    const g = new THREE.ConeGeometry(0.13, h, 3)
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + (i % 2) * 0.22;
+    const h = 0.42 + (i % 3) * 0.14;
+    const tilt = 0.24 + (i % 3) * 0.14;
+    const g = new THREE.ConeGeometry(0.055, h, 3)
       .translate(0, h / 2, 0)
-      .rotateZ(0.42)
-      .translate(0.16, 0, 0)
+      .rotateZ(tilt)
+      .translate(0.08 + (i % 2) * 0.05, 0, 0)
       .rotateY(a);
     parts.push(g.toNonIndexed());
   }
   return mergeGeometries(parts);
 });
 
-// Bộ gộp mảng mặt đất phẳng 2-3 cm với màu đỉnh & polygonOffset (1 draw call, tên có 'grass')
-function createGroundPatches(name, group) {
-  const geos = [];
+// Bộ dựng mảng mặt đất xavan + đường đất jeep (1 draw call F-plus-grass, polygonOffset)
+function buildSavannaSurface(group, cfg) {
+  const { R, GY, trail, creek, pond, camp } = cfg;
+  const [x0, z0, x1, z1] = R;
+  const distTo = (pts, x, z) => { let m = 1e9; for (const [ax, az] of pts) m = Math.min(m, Math.hypot(ax - x, az - z)); return m; };
+  const inPond = (x, z) => Math.hypot((x - pond[0]) / 11.4, (z - pond[1]) / 8.4) < 1;
+
+  // Bảng màu xavan pha trực tiếp từ PAL (không dùng hex lạ)
+  const cBase = PAL.meadow.color.clone().lerp(PAL.sandWet.color, 0.56);     // vàng cỏ khô chủ đạo
+  const cWarm = PAL.path.color.clone().lerp(PAL.sand.color, 0.45);          // cát đất ấm
+  const cOlive = PAL.meadow.color.clone().lerp(PAL.grass.color, 0.25);      // ô-liu quanh suối/cây
+  const cEarth = PAL.path.color.clone().lerp(PAL.soil.color, 0.42);         // đất khô nâu nhạt
+  const cRoad = PAL.path.color.clone().lerp(PAL.soil.color, 0.32);          // mặt đường đất đỏ/nâu
+  const cTrack = PAL.soil.color.clone().multiplyScalar(0.84);               // vệt bánh xe sẫm
+
+  const pos = [];
+  const col = [];
   const _c = new THREE.Color();
-  const pushDisc = (x, y, z, rx, rz, hex, h = 0.024, seg = 12, ry = 0) => {
-    const g = new THREE.CylinderGeometry(1, 1.05, h, seg, 1).toNonIndexed();
-    g.rotateY(ry);
-    g.scale(rx, 1, rz);
-    g.translate(x, y + h / 2, z);
-    const n = g.attributes.position.count;
-    const col = new Float32Array(n * 3);
-    _c.set(hex);
-    for (let i = 0; i < n; i++) { col[i * 3] = _c.r; col[i * 3 + 1] = _c.g; col[i * 3 + 2] = _c.b; }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    geos.push(g);
+
+  const colorAt = (x, z) => {
+    const n = Math.sin(x * 0.13 + z * 0.09) * 0.5 + Math.cos(x * 0.07 - z * 0.11) * 0.5;
+    _c.copy(cBase);
+    if (n > 0.2) _c.lerp(cWarm, (n - 0.2) * 0.65);
+    else if (n < -0.25) _c.lerp(cEarth, (-n - 0.25) * 0.55);
+    // Quanh suối và hồ voi chuyển mềm sang cỏ ô-liu
+    const dc = distTo(creek, x, z);
+    if (dc < 9) _c.lerp(cOlive, Math.max(0, 1 - dc / 9) * 0.55);
+    const dp = Math.hypot((x - pond[0]) / 16, (z - pond[1]) / 12);
+    if (dp < 1.35) _c.lerp(cOlive, Math.max(0, 1 - dp / 1.35) * 0.45);
+    // Sân trại quanh 3 chòi lá sáng cát hơn
+    const dCamp = Math.hypot(x - camp[0], z - camp[1]);
+    if (dCamp < 11) _c.lerp(PAL.sandWet.color, Math.max(0, 1 - dCamp / 11) * 0.72);
+    return _c;
   };
-  const build = () => {
-    if (!geos.length) return null;
-    const merged = mergeGeometries(geos, false);
-    for (const g of geos) g.dispose();
-    const mat = matV().clone();
-    mat.polygonOffset = true;
-    mat.polygonOffsetFactor = -1;
-    mat.polygonOffsetUnits = -1;
-    const mesh = new THREE.Mesh(merged, mat);
-    mesh.name = name + '-plus-grass';
-    mesh.castShadow = false;
-    mesh.receiveShadow = true;
-    mesh.userData.noCollide = true;
-    group.add(mesh);
-    return mesh;
+
+  const pushTri = (ax, ay, az, ca, bx, by, bz, cb, cx2, cy2, cz2, cc) => {
+    pos.push(ax, ay, az, bx, by, bz, cx2, cy2, cz2);
+    col.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b, cc.r, cc.g, cc.b);
   };
-  return { pushDisc, build };
+  const pushQuad = (ax, az, bx, bz, cx2, cz2, dx, dz, y, color) => {
+    pushTri(ax, y, az, color, bx, y, bz, color, cx2, y, cz2, color);
+    pushTri(ax, y, az, color, cx2, y, cz2, color, dx, y, dz, color);
+  };
+
+  // 1) Lưới phủ nền thảo nguyên vàng khô (bước 2.6 m, chừa suối/hồ; nằm dưới đường mòn & suối)
+  const step = 2.6;
+  const ySavanna = GY(camp[0], camp[1]) + 0.015;
+  for (let x = x0 + 2.0; x < x1 - 2.0; x += step) {
+    for (let z = z0 + 2.0; z < z1 - 2.0; z += step) {
+      const mx = x + step * 0.5, mz = z + step * 0.5;
+      if (distTo(creek, mx, mz) < 2.3 || inPond(mx, mz)) continue;
+      // Nằm ở y = 1.215 > đĩa xanh G0 (1.212), < đường trail (1.22/1.235) và suối (1.225)
+      const c00 = colorAt(x, z).clone();
+      const c10 = colorAt(x + step, z).clone();
+      const c11 = colorAt(x + step, z + step).clone();
+      const c01 = colorAt(x, z + step).clone();
+      pushTri(x, ySavanna, z, c00, x, ySavanna, z + step, c01, x + step, ySavanna, z + step, c11);
+      pushTri(x, ySavanna, z, c00, x + step, ySavanna, z + step, c11, x + step, ySavanna, z, c10);
+    }
+  }
+
+  // 2) Phủ mặt đường đất đỏ + 2 vệt bánh xe rõ nét dọc đường jeep (nằm trên trail G0 1.235)
+  const yRoad = ySavanna + 0.024;
+  const yTrack = yRoad + 0.004;
+  for (let i = 1; i < trail.length - 1; i++) {
+    const [tx, tz] = trail[i], [ux, uz] = trail[i + 1];
+    const l = Math.hypot(ux - tx, uz - tz) || 1;
+    const nx = -(uz - tz) / l, nz = (ux - tx) / l;
+    const [px0, pz0] = trail[i - 1];
+    const l0 = Math.hypot(tx - px0, tz - pz0) || 1;
+    const nx0 = -(tz - pz0) / l0, nz0 = (tx - px0) / l0;
+
+    // Dải nền đường đất nâu ấm rộng 3.1 m
+    const hw = 1.55;
+    pushQuad(
+      tx - nx0 * hw, tz - nz0 * hw,
+      tx + nx0 * hw, tz + nz0 * hw,
+      ux + nx * hw, uz + nz * hw,
+      ux - nx * hw, uz - nz * hw,
+      yRoad, cRoad
+    );
+    // Hai vệt bánh xe sẫm tại ±0.85 m
+    for (const s of [-1, 1]) {
+      const o = s * 0.85, tw = 0.21;
+      pushQuad(
+        tx + nx0 * (o - tw), tz + nz0 * (o - tw),
+        tx + nx0 * (o + tw), tz + nz0 * (o + tw),
+        ux + nx * (o + tw), uz + nz * (o + tw),
+        ux + nx * (o - tw), uz + nz * (o - tw),
+        yTrack, cTrack
+      );
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  const mat = matV().clone();
+  mat.polygonOffset = true;
+  mat.polygonOffsetFactor = -1;
+  mat.polygonOffsetUnits = -1;
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'F-plus-grass';
+  mesh.castShadow = false;
+  mesh.receiveShadow = true;
+  mesh.userData.noCollide = true;
+  group.add(mesh);
+  return mesh;
 }
 
-// Khối đá tảng đa cụm
-function rockCluster(b, x, y, z, s, col, ry) {
-  rock(b, x, y - 0.08, z, s * 1.15, col, ry);
-  rock(b, x + Math.cos(ry) * s * 0.95, y - 0.1, z + Math.sin(ry) * s * 0.95, s * 0.72, PAL.rockSea.hex, ry + 1.2);
-  rock(b, x - Math.sin(ry) * s * 0.85, y - 0.12, z + Math.cos(ry) * s * 0.85, s * 0.58, PAL.stoneWarmD.hex, ry + 2.4);
+// Cụm đá tảng đa khối màu xám ấm (khớp cụm đá bên trái trong concept ground-sau-a.png)
+function rockCluster(b, x, y, z, s, ry) {
+  warmRock(b, x, y - 0.08, z, s * 1.18, PAL.stoneWarm.hex, ry);
+  warmRock(b, x + Math.cos(ry) * s * 0.92, y - 0.1, z + Math.sin(ry) * s * 0.92, s * 0.78, PAL.rock.hex, ry + 1.2);
+  warmRock(b, x - Math.sin(ry) * s * 0.85, y - 0.12, z + Math.cos(ry) * s * 0.85, s * 0.62, PAL.stoneWarmD.hex, ry + 2.4);
 }
 
 // Biển chỉ dẫn gỗ cạnh đường jeep
@@ -84,7 +194,7 @@ function trailSign(b, x, y, z, ry) {
   b.group(x, y, z, ry, () => {
     b.cyl(0.08, 0.1, 2.2, 0, 0, 0, C.woodD, 6);
     b.box(1.15, 0.34, 0.09, 0.2, 1.55, 0, C.wood, 0.06);
-    b.box(0.95, 0.28, 0.09, -0.15, 1.12, 0.04, C.roof, -0.05);
+    b.box(0.95, 0.28, 0.09, -0.15, 1.12, 0.04, PAL.roof.hex, -0.05);
     b.ball(0.1, 0, 2.24, 0, C.brass);
   });
 }
@@ -99,61 +209,22 @@ function campProps(b, x, y, z, ry) {
   });
 }
 
+// Cành cây khô nằm sát mặt đất xavan (tạo cảm giác hoang dã như concept)
+function dryBranch(b, x, y, z, s, ry) {
+  b.group(x, y, z, ry, () => {
+    b.cyl(0.05 * s, 0.09 * s, 2.2 * s, 0, 0.07 * s, 0, C.woodD, 5, 0, Math.PI / 2);
+    b.cyl(0.035 * s, 0.05 * s, 0.9 * s, 0.45 * s, 0.07 * s, 0.3 * s, C.wood, 4, 0.65, Math.PI / 2);
+  });
+}
+
 export function addFPlus(ctx, d, cfg) {
   const { P, GY, trail, creek, pond, camp, huts } = cfg;
   const { b } = d;
   const rnd = mulberry32(202612069);
   const r2 = (a, c) => a + (c - a) * rnd();
-  const distTo = (pts, x, z) => { let m = 1e9; for (const [ax, az] of pts) m = Math.min(m, Math.hypot(ax - x, az - z)); return m; };
-  const nearPath = (x, z, pad = 2.6) => distTo(trail, x, z) < pad || distTo(creek, x, z) < pad + 1.1;
 
-  // ---------- 1. Mảng mặt đất màu lớn (nhìn rõ từ trên cao) ----------
-  const gp = createGroundPatches('F', d.group);
-  const dryGold = shade('meadow', 0.92).getStyle();
-  const meadowL = shade('meadow', 1.12).getStyle();
-  const grassBright = shade('grass', 1.08).getStyle();
-
-  // Sân cát/đất ấm quanh cụm chòi trại & bếp lửa (thấp hơn đường jeep 1.22)
-  const cy = GY(camp[0], camp[1]);
-  gp.pushDisc(camp[0], cy + 0.002, camp[1], 12.2, 9.6, PAL.meadow.hex, 0.014, 16, 0.2);
-  gp.pushDisc(camp[0] - 1.2, cy + 0.004, camp[1] + 0.8, 9.2, 7.2, PAL.sand.hex, 0.014, 16, -0.3);
-  for (const [hx, hz, hr] of huts) {
-    gp.pushDisc(hx, GY(hx, hz) + 0.005, hz, hr + 1.6, hr + 1.4, PAL.path.hex, 0.014, 12);
-  }
-
-  // Bãi cát khô phía nam (quanh bếp lửa trại phụ) & bãi bắc (khu hươu cao cổ)
-  const [scx, scz] = P(16, 40);
-  gp.pushDisc(scx, GY(scx, scz) + 0.002, scz, 11.5, 6.8, PAL.meadow.hex, 0.014, 14, -0.2);
-  gp.pushDisc(scx, GY(scx, scz) + 0.004, scz, 8.0, 4.8, PAL.sand.hex, 0.014, 14, -0.2);
-  const [ncx, ncz] = P(-28, -40);
-  gp.pushDisc(ncx, GY(ncx, ncz) + 0.002, ncz, 13.5, 7.2, PAL.meadow.hex, 0.014, 14, 0.15);
-  gp.pushDisc(ncx, GY(ncx, ncz) + 0.004, ncz, 8.8, 4.6, PAL.sand.hex, 0.014, 14, 0.15);
-
-  // Vành chuyển tiếp quanh hồ voi (nằm dưới mép cát hồ 1.22, trên nền cỏ 1.208)
-  gp.pushDisc(pond[0], GY(pond[0], pond[1]) + 0.002, pond[1], 14.8, 11.0, PAL.meadow.hex, 0.012, 18);
-
-  // Các mảng đồng cỏ vàng/xanh xavan ấm rải đều để phá phẳng nền xanh (tránh đường, suối, hồ, trại)
-  const patchCols = [PAL.meadow.hex, meadowL, dryGold, grassBright];
-  for (let i = 0; i < 36; i++) {
-    const [x, z] = P(r2(-49, 49), r2(-44, 44));
-    if (nearPath(x, z, 5.8)) continue;
-    if (Math.hypot((x - pond[0]) / 16.5, (z - pond[1]) / 13.0) < 1) continue;
-    if (Math.hypot(x - camp[0], z - camp[1]) < 13.0) continue;
-    const rx = r2(3.2, 7.2), rz = rx / PHI * r2(0.85, 1.25);
-    gp.pushDisc(x, GY(x, z) + 0.003 + (i % 3) * 0.002, z, rx, rz, patchCols[i % patchCols.length], 0.014, 10, r2(0, 3.14));
-  }
-  // Điểm hoa vàng/cam sát mặt đất (thấy từ trên cao như thảm hoa dại)
-  const bloomCols = [PAL.flowerYellow.hex, PAL.rubikO.hex, PAL.flowerRed.hex];
-  for (let i = 0; i < 48; i++) {
-    const [x, z] = P(r2(-48, 48), r2(-43, 43));
-    if (nearPath(x, z, 3.4) || Math.hypot((x - pond[0]) / 12.6, (z - pond[1]) / 9.6) < 1) continue;
-    const y = GY(x, z) + 0.016;
-    for (let k = 0; k < 3; k++) {
-      const a = k * 2.1 + i;
-      gp.pushDisc(x + Math.cos(a) * 0.45, y, z + Math.sin(a) * 0.45, 0.34, 0.34, bloomCols[(i + k) % 3], 0.018, 6);
-    }
-  }
-  gp.build();
+  // ---------- 1. Mặt đất xavan vàng khô & đường đất có vệt bánh xe ----------
+  buildSavannaSurface(d.group, cfg);
 
   // ---------- 2. Vật đặc trưng bổ sung vào Batch tĩnh (+0 draw call) ----------
   // Hoa súng & sen trên mặt hồ voi
@@ -177,37 +248,58 @@ export function addFPlus(ctx, d, cfg) {
     }
   }
 
-  // Cây keo tán dẹt đa sắc (vàng xavan, xanh lá, cỏ tươi) + cây dừa bổ sung
-  const canopyCols = [PAL.leaf.hex, PAL.grass.hex, shade('flowerYellow', 0.85).getStyle(), PAL.meadow.hex];
+  // Cây keo tán dẹt đa tầng (xanh ô-liu / cỏ khô, đúng tỉ lệ concept, bỏ kẹo mút) + dừa bổ sung
+  const acaciaSets = [
+    [PAL.leafD.hex, PAL.leaf.hex, PAL.meadow.hex],
+    [PAL.leaf.hex, PAL.grass.hex, PAL.meadow.hex],
+    [PAL.leafD.hex, PAL.meadow.hex, PAL.grass.hex],
+  ];
   const acaciaAnchors = [
-    [-38, -28], [-12, -32], [16, -18], [40, -10], [42, 10], [-44, 18], [4, 34], [-34, 42], [28, 36], [-6, -12],
+    [-38, -28], [-12, -32], [25, 2], [40, -10], [42, 10], [-44, 18], [4, 34], [-34, 42], [28, 36], [-6, -12],
   ];
   for (let i = 0; i < acaciaAnchors.length; i++) {
     const [ax, az] = acaciaAnchors[i];
-    const p = d.spot(3.0, () => P(ax + r2(-4, 4), az + r2(-4, 4)), 30)
+    const p = d.spot(3.0, () => P(ax + r2(-3, 3), az + r2(-3, 3)), 30)
       || d.spot(3.0, () => P(r2(-48, 48), r2(-43, 43)), 40);
-    if (p) acacia(b, p[0], GY(p[0], p[1]) - 0.04, p[1], r2(0.95, 1.32), canopyCols[i % canopyCols.length]);
+    if (p) {
+      savannaAcacia(b, p[0], GY(p[0], p[1]) - 0.04, p[1], r2(0.95, 1.28), acaciaSets[i % acaciaSets.length], r2(0, 6.28));
+      if (ctx && ctx.colliders && (ctx.qualityLevel || 0) < 2) ctx.colliders.push({ x: p[0], z: p[1], r: 0.45 });
+    }
   }
   for (let i = 0; i < 6; i++) {
     const p = d.spot(2.2, () => P(r2(-46, 46), r2(-42, 42)), 50);
-    if (p) palmTree(b, p[0], GY(p[0], p[1]) - 0.06, p[1], r2(0.85, 1.15), r2(0, 6.28));
+    if (p) {
+      palmTree(b, p[0], GY(p[0], p[1]) - 0.06, p[1], r2(0.85, 1.12), r2(0, 6.28));
+      if (ctx && ctx.colliders && (ctx.qualityLevel || 0) < 2) ctx.colliders.push({ x: p[0], z: p[1], r: 0.45 });
+    }
   }
 
-  // Cụm đá tảng đa khối (phong cách xavan)
-  const rockSpots = [[24, -38], [44, -22], [-44, -10], [-22, 26], [30, 18], [6, 22]];
+  // Cụm đá tảng xám ấm đa khối (kể cả cụm đá lớn bên trái đường jeep trong góc ground)
+  const rockSpots = [[4, 7, 1.55], [24, -38, 1.1], [44, -22, 1.05], [-44, -10, 1.0], [-22, 26, 1.05], [30, 18, 0.95]];
   for (let i = 0; i < rockSpots.length; i++) {
-    const [rx, rz] = rockSpots[i];
-    const p = d.spot(2.2, () => P(rx + r2(-3, 3), rz + r2(-3, 3)), 30);
-    if (p) rockCluster(b, p[0], GY(p[0], p[1]), p[1], r2(0.85, 1.25), i % 2 ? PAL.rock.hex : PAL.rockSea.hex, r2(0, 6.28));
+    const [rx, rz, sc] = rockSpots[i];
+    const p = d.spot(2.0 * sc, () => P(rx + r2(-1.5, 1.5), rz + r2(-1.5, 1.5)), 30);
+    if (p) {
+      const s = sc * r2(0.95, 1.12);
+      rockCluster(b, p[0], GY(p[0], p[1]), p[1], s, r2(0, 6.28));
+      if (ctx && ctx.colliders && (ctx.qualityLevel || 0) < 2) ctx.colliders.push({ x: p[0], z: p[1], r: s * 1.45 });
+    }
   }
 
-  // Bếp lửa trại phụ phía nam (vòng đá + củi + ghế khúc gỗ)
+  // Cành gỗ khô rải rác cạnh đá & đồng cỏ
+  for (let i = 0; i < 6; i++) {
+    const p = d.spot(1.2, () => P(r2(-40, 42), r2(-36, 36)), 20);
+    if (p) dryBranch(b, p[0], GY(p[0], p[1]), p[1], r2(0.85, 1.2), r2(0, 6.28));
+  }
+
+  // Bếp lửa trại phụ phía nam (vòng đá xám ấm + củi + ghế khúc gỗ)
+  const [scx, scz] = P(16, 40);
   if (d.free(scx, scz, 2.4)) {
     d.claim(scx, scz, 2.4);
     const fy = GY(scx, scz);
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
-      rock(b, scx + Math.cos(a) * 1.15, fy - 0.06, scz + Math.sin(a) * 1.15, 0.34, PAL.rockSea.hex, a);
+      warmRock(b, scx + Math.cos(a) * 1.15, fy - 0.06, scz + Math.sin(a) * 1.15, 0.34, PAL.stoneWarmD.hex, a);
     }
     b.cone(0.38, 0.75, scx, fy + 0.05, scz, PAL.rubikO.hex, 5);
     b.cone(0.24, 0.55, scx + 0.14, fy + 0.05, scz - 0.1, PAL.flowerYellow.hex, 5);
@@ -228,7 +320,7 @@ export function addFPlus(ctx, d, cfg) {
     }
   }
 
-  // Biển chỉ đường dọc đường jeep + đoạn rào bổ sung khúc cua nam
+  // Biển chỉ đường dọc đường jeep
   for (const idx of [8, 22, 46, 68]) {
     if (idx >= trail.length - 1) continue;
     const [tx, tz] = trail[idx], [ux, uz] = trail[idx + 1];
@@ -240,44 +332,34 @@ export function addFPlus(ctx, d, cfg) {
       trailSign(b, sx, GY(sx, sz) - 0.02, sz, Math.atan2(nx, nz));
     }
   }
-  {
-    let n = 0, acc = 0;
-    for (let i = 30; i < 58 && n < 12; i++) {
-      const [tx, tz] = trail[i], [ux, uz] = trail[i + 1], l = Math.hypot(ux - tx, uz - tz) || 1;
-      acc += l; if (acc < 3.2) continue; acc = 0;
-      const nx = -(uz - tz) / l, nz = (ux - tx) / l;
-      const x = tx - nx * 3.1, z = tz - nz * 3.1;
-      if (!d.free(x, z, 0.55, true)) continue;
-      fence(b, x, GY(x, z) - 0.03, z, Math.atan2(ux - tx, uz - tz) + Math.PI / 2, 2.6);
-      n++;
-    }
-  }
 
-  // ---------- 3. Cây/bụi/cỏ InstancedMesh (userData.itemR = P2*PHI ≈ 4.24 m) ----------
+  // ---------- 3. Bụi/cỏ/dương xỉ InstancedMesh gộp (3 draw call, userData.itemR = 4.24 m) ----------
   const itemR = P2 * PHI;
   const shrubs = [], tufts = [], ferns = [];
-  const shrubCols = [PAL.leaf.hex, PAL.grass.hex, PAL.leafD.hex, PAL.meadow.hex];
-  const tuftCols = [PAL.flowerYellow.hex, PAL.rubikO.hex, dryGold, PAL.meadow.hex, PAL.grass.hex];
+  const dryGold = PAL.meadow.color.clone().lerp(PAL.sandWet.color, 0.5).getStyle();
+  const warmStraw = PAL.path.color.clone().lerp(PAL.flowerYellow.color, 0.25).getStyle();
+  const shrubCols = [PAL.leaf.hex, PAL.meadow.hex, PAL.leafD.hex, PAL.grassD.hex];
+  const tuftCols = [PAL.leaf.hex, PAL.grassD.hex, PAL.meadow.hex, dryGold, warmStraw];
 
-  for (let i = 0; i < 240 && shrubs.length < 56; i++) {
+  for (let i = 0; i < 220 && shrubs.length < 52; i++) {
     const p = d.spot(0.85, () => P(r2(-51, 51), r2(-46, 46)), 1);
-    if (p) shrubs.push({ x: p[0], y: GY(p[0], p[1]) - 0.02, z: p[1], s: r2(0.85, 1.38), ry: r2(0, 6.28), col: shrubCols[shrubs.length % shrubCols.length] });
+    if (p) shrubs.push({ x: p[0], y: GY(p[0], p[1]) - 0.02, z: p[1], s: r2(0.75, 1.25), ry: r2(0, 6.28), col: shrubCols[shrubs.length % shrubCols.length] });
   }
-  for (let i = 0; i < 360 && tufts.length < 150; i++) {
-    const p = d.spot(0.45, () => P(r2(-52, 52), r2(-47, 47)), 1);
-    if (p && Math.hypot(p[0] - camp[0], p[1] - camp[1]) > 7.5) tufts.push({ x: p[0], y: GY(p[0], p[1]) - 0.02, z: p[1], s: r2(0.95, 1.65), ry: r2(0, 6.28), col: tuftCols[tufts.length % tuftCols.length] });
+  for (let i = 0; i < 900 && tufts.length < 400; i++) {
+    const p = d.spot(0.38, () => P(r2(-52, 52), r2(-47, 47)), 1);
+    if (p && Math.hypot(p[0] - camp[0], p[1] - camp[1]) > 7.5) tufts.push({ x: p[0], y: GY(p[0], p[1]) - 0.01, z: p[1], s: r2(0.95, 1.65), ry: r2(0, 6.28), col: tuftCols[tufts.length % tuftCols.length] });
   }
-  for (let i = 0; i < 180 && ferns.length < 48; i++) {
+  for (let i = 0; i < 220 && ferns.length < 64; i++) {
     const nearPond = i < 20;
-    const p = d.spot(0.45, nearPond
+    const p = d.spot(0.42, nearPond
       ? () => { const a = r2(0, 6.28); return [pond[0] + Math.cos(a) * r2(10.5, 14.5), pond[1] + Math.sin(a) * r2(7.8, 11.2)]; }
       : () => P(r2(-50, 50), r2(-45, 45)), 1);
-    if (p) ferns.push({ x: p[0], y: GY(p[0], p[1]) - 0.02, z: p[1], s: r2(1.15, 1.6), ry: r2(0, 6.28), col: i % 2 ? PAL.leaf.hex : PAL.grassD.hex });
+    if (p) ferns.push({ x: p[0], y: GY(p[0], p[1]) - 0.01, z: p[1], s: r2(1.05, 1.45), ry: r2(0, 6.28), col: i % 2 ? PAL.leaf.hex : PAL.grassD.hex });
   }
 
   const mShrub = d.inst(shrubGeo(), shrubs, itemR);
   if (mShrub) mShrub.name = 'F-plus-bush-grass';
-  const mTuft = d.inst(wideTuftGeo(), tufts, itemR);
+  const mTuft = d.inst(savannaTuftGeo(), tufts, itemR);
   if (mTuft) mTuft.name = 'F-plus-tuft-grass';
   const mFern = d.inst(fernGeo(), ferns, itemR);
   if (mFern) mFern.name = 'F-plus-fern-grass';
