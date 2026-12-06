@@ -1,6 +1,7 @@
-// detail/lib.js — BỘ DỰNG LỚP CHI TIẾT ĐỢT 2 (dùng chung cho mọi khu): gom mọi vật thêm vào 4 khối gộp tô màu đỉnh
-//   solid (đặc, có va chạm) · soft (cỏ, hoa, san hô, sao biển: đi xuyên, tên có "grass" nên collide.js bỏ qua) · glow (đèn) · cloth (vải, buồm: 2 mặt)
-// → mỗi khu ≤ 4 lần vẽ cho cả lớp. Màu theo PAL (standard.js); sáng/tối hơn bằng shade(tên, φ^±n). Seed cố định (seeded). Số đo theo φ.
+// detail/lib.js — BỘ DỰNG LỚP CHI TIẾT ĐỢT 2 (dùng chung cho mọi khu N3): gom vật thêm vào các khối gộp tô màu đỉnh
+//   solid (đặc, có va chạm) · soft (cỏ, hoa, san hô, sao biển: đi xuyên) · canopy (tán cây: đổ bóng, không va chạm)
+//   ground (mảng mặt đất polygonOffset cao 2-3 cm) · glow (đèn) · cloth (vải, buồm: 2 mặt) + bush InstancedMesh.
+// → mỗi khu ≤ 7 lần vẽ cho cả lớp (trần ≤ 21; mức 2 ?low: tắt cả group = +0). Màu PAL, số đo φ, seed cố định.
 // Dùng:  const k = new Detail('lang-noi'); k.box(...); k.lamp(...); const g = k.finish(root);   // g: THREE.Group 'lang-noi-detail', userData.detail = true
 import * as THREE from 'three';
 import { PAL, shade, mat, matV } from '../standard.js';
@@ -15,7 +16,7 @@ const h = n => PAL[n].hex, sh = (n, k) => '#' + shade(n, k).getHexString();
 export const COL = {
   wood: h('wood'), woodD: h('woodD'), woodL: sh('wood', PHI * 0.75), rope: h('stoneCreamD'), cream: h('stoneCream'), creamL: h('stoneCreamL'),
   stone: h('stoneWarm'), stoneL: h('stoneWarmL'), stoneD: h('stoneWarmD'), rock: h('rockSea'), rockL: h('rock'), rockM: sh('rockSea', 1 / PHI ** 0.5),
-  iron: h('iron'), ironL: h('ironL'), brass: h('brass'), glow: h('lampGlow'),
+  iron: h('iron'), ironL: h('ironL'), ironD: sh('iron', -1 / PHI), brass: h('brass'), glow: h('lampGlow'),
   red: h('rubikR'), blue: h('rubikB'), green: h('rubikG'), yellow: h('rubikY'), orange: h('rubikO'), white: h('rubikW'), pink: h('flowerPink'),
   grass: h('grass'), grassD: h('grassD'), leaf: h('leaf'), leafD: h('leafD'), forest: h('forest'), teal: h('shutter'), tealD: h('shutterD'),
   sand: h('sand'), sandWet: h('sandWet'), soil: h('soil'), roof: h('roof'), roofL: h('roofL'), roofD: h('roofD'), glass: h('glass'),
@@ -66,10 +67,24 @@ class Acc {
 export class Detail {
   /** name: tên khu (group = name + '-detail') · seed: số nguyên cố định */
   constructor(name, seed = 1) {
-    this.name = name; this.rnd = sd(seed); this.A = { solid: new Acc(), soft: new Acc(), glow: new Acc(), cloth: new Acc() }; this.cur = 'solid';
-    this.M = new THREE.Matrix4(); this.stack = []; this.items = {};
+    this.name = name; this.rnd = sd(seed); this.A = { solid: new Acc(), soft: new Acc(), canopy: new Acc(), ground: new Acc(), glow: new Acc(), cloth: new Acc() }; this.cur = 'solid';
+    this.M = new THREE.Matrix4(); this.stack = []; this.items = {}; this.bushes = [];
   }
   count(key, n = 1) { this.items[key] = (this.items[key] || 0) + n; }
+  /** mảng mặt đất bám địa hình (cao dy = 2-3 cm, polygonOffset) trong khối ground */
+  patch(cx, cz, rx, rz, col, hf, seg = 10, ry = 0, dy = 0.025) {
+    const cr = Math.cos(ry), sr = Math.sin(ry), cy = (hf ? hf(cx, cz) : 0) + dy, pts = [];
+    for (let i = 0; i < seg; i++) {
+      const a = i / seg * TAU, lx = Math.cos(a) * rx, lz = Math.sin(a) * rz;
+      const px = cx + lx * cr - lz * sr, pz = cz + lx * sr + lz * cr;
+      pts.push([px, (hf ? hf(px, pz) : 0) + dy, pz]);
+    }
+    this.in('ground', () => { for (let i = 0; i < seg; i++) this.tri3([cx, cy, cz], pts[(i + 1) % seg], pts[i], col); });
+  }
+  /** thêm bụi cây vào InstancedMesh của khu: [x, y, z, s, ry, col] */
+  bush(x, y, z, s = 1, ry = this.rnd() * TAU, col = this.rnd() < 0.5 ? COL.leaf : COL.grass) {
+    this.count('bui'); this.bushes.push([x, y, z, s, ry, col]);
+  }
   /** đổi hệ toạ độ cục bộ (x, y, z, ry, tỉ lệ) cho mọi thứ vẽ trong fn */
   frame(x, y, z, ry, fn, s = 1) { this.stack.push(this.M.clone()); _l.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(0, ry, 0)), _s.set(s, s, s)); this.M.multiply(_l); fn(); this.M.copy(this.stack.pop()); }
   /** chọn khối gộp cho mọi thứ vẽ trong fn */
@@ -170,19 +185,26 @@ export class Detail {
       this.box(0, 0.32, 0.2, 0.52, 0.06, 1.05, cloth); this.box(0, 0.52, -0.58, 0.52, 0.06, 0.62, cloth, 0, 0.7);
     });
   }
-  /** tảng đá (mỏm nhẵn) + mũ rêu tuỳ chọn */
+  /** tảng đá (mỏm nhẵn) + mũ rêu tuỳ chọn; đá nhỏ < 0,7 m vào soft để bước qua */
   rock(x, y, z, s = 1, col = COL.rock, moss = true, ry = this.rnd() * TAU) {
     this.count('da'); const r = this.rnd;
-    this.ico(x, y + s * 0.3, z, s * 0.62, col, 1.1 + r() * 0.4, 0.62 + r() * 0.2, 0.95 + r() * 0.3, ry);
-    if (r() < 0.6) this.ico(x + Math.cos(ry) * s * 0.7, y + s * 0.14, z - Math.sin(ry) * s * 0.7, s * 0.34, col, 1, 0.7, 1, ry + 1);
-    if (moss) this.in('soft', () => this.ico(x, y + s * 0.56, z, s * 0.4, COL.leaf, 1.15, 0.28, 1.0, ry));
+    const put = () => {
+      const sy = s < 0.7 ? 0.62 + r() * 0.2 : Math.max(0.84, 0.8 + r() * 0.2);
+      this.ico(x, y + s * 0.34, z, s * 0.62, col, 1.05 + r() * 0.3, sy, 0.95 + r() * 0.25, ry);
+      if (r() < 0.55) this.ico(x + Math.cos(ry) * s * 0.65, y + s * 0.16, z - Math.sin(ry) * s * 0.65, s * 0.34, col, 1, Math.max(0.8, sy * 0.9), 1, ry + 1);
+    };
+    if (s < 0.7) this.in('soft', put); else put();
+    if (moss) this.in('soft', () => this.ico(x, y + s * 0.58, z, s * 0.38, COL.leaf, 1.15, 0.28, 1.0, ry));
   }
-  /** thông non nhiều tầng: h cao, tầng lá cone chồng nhau */
+  /** thông non nhiều tầng: thân đặc trong solid, tán lá trong canopy (đổ bóng, không vướng va chạm giả) */
   pine(x, y, z, hh = 4.2, w = 2.2, c1 = COL.leaf, c2 = COL.leafD) {
-    this.count('thong'); const r = this.rnd;
-    this.cyl(x, y, z, 0.2 * w / 2.2 + 0.05, hh * 0.28, COL.woodD, 6, 0.14);
-    const t = 4; for (let i = 0; i < t; i++) { const f = i / t, rr = w / 2 * (1 - f * 0.68) * (0.92 + r() * 0.16), y0 = y + hh * (0.2 + f * 0.6), ch = hh * 0.34; this.cone(x, y0, z, rr, ch, i % 2 ? c2 : c1, 7, r() * 3); }
-    this.cone(x, y + hh * 0.86, z, w * 0.14, hh * 0.18, c1, 6);
+    this.count('thong'); const r = this.rnd, tr = Math.max(0.24, 0.14 * w), th = Math.max(1.35, hh * 0.38);
+    this.cyl(x, y, z, tr, th, COL.woodD, 6, Math.max(0.16, tr * 0.65));
+    const yBase = y + Math.max(0.95, hh * 0.28);
+    this.in('canopy', () => {
+      const t = 4; for (let i = 0; i < t; i++) { const f = i / t, rr = w / 2 * (1 - f * 0.66) * (0.92 + r() * 0.16), y0 = yBase + hh * f * 0.55, ch = hh * 0.34; this.cone(x, y0, z, rr, ch, i % 2 ? c2 : c1, 7, r() * 3); }
+      this.cone(x, yBase + hh * 0.62, z, w * 0.15, hh * 0.18, c1, 6);
+    });
   }
   /** cụm cỏ + hoa dại (soft) */
   tuft(x, y, z, s = 0.7, flowers = [COL.yellow, COL.white], blade = COL.grass) {
@@ -192,12 +214,14 @@ export class Detail {
       for (let i = 0; i < 3; i++) { const a = r() * TAU, q = s * (0.1 + r() * 0.3), fy = y + s * (0.5 + r() * 0.35); this.cyl(x + Math.cos(a) * q, y, z + Math.sin(a) * q, 0.012, fy - y, COL.grassD, 3); this.oct(x + Math.cos(a) * q, fy, z + Math.sin(a) * q, s * 0.12, flowers[i % flowers.length]); }
     });
   }
-  /** cọ/dừa: thân cong nghiêng lean (rad) hướng ry, 7 tàu lá */
+  /** cọ/dừa: thân cong nghiêng lean (rad) hướng ry (solid), 7 tàu lá (canopy) */
   palm(x, y, z, hh = 4, lean = 0.22, ry = this.rnd() * TAU, leaf = COL.leaf, leaf2 = COL.leafD) {
     this.count('dua'); const r = this.rnd; let px = x, pz = z, py = y; const n = 4;
-    for (let i = 0; i < n; i++) { const f = (i + 1) / n, nx = x + Math.sin(ry) * lean * hh * f * f, nz = z + Math.cos(ry) * lean * hh * f * f, ny = y + hh * f; this.bar([px, py, pz], [nx, ny, nz], 0.3 * (1 - f * 0.45), i % 2 ? COL.wood : COL.woodD); px = nx; py = ny; pz = nz; }
-    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + r() * 0.4, L = hh * (0.42 + r() * 0.12), tip = [px + Math.cos(a) * L, py - L * 0.36, pz + Math.sin(a) * L], mid = [px + Math.cos(a) * L * 0.5, py + L * 0.14, pz + Math.sin(a) * L * 0.5]; this.bar([px, py, pz], mid, 0.16, i % 2 ? leaf : leaf2, 0.05); this.bar(mid, tip, 0.14, i % 2 ? leaf : leaf2, 0.04); }
-    this.ball(px, py - 0.12, pz, 0.2, COL.woodD, 1, 1, 1, 5);
+    for (let i = 0; i < n; i++) { const f = (i + 1) / n, nx = x + Math.sin(ry) * lean * hh * f * f, nz = z + Math.cos(ry) * lean * hh * f * f, ny = y + hh * f; this.bar([px, py, pz], [nx, ny, nz], 0.32 * (1 - f * 0.45), i % 2 ? COL.wood : COL.woodD); px = nx; py = ny; pz = nz; }
+    this.in('canopy', () => {
+      for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + r() * 0.4, L = hh * (0.44 + r() * 0.12), tip = [px + Math.cos(a) * L, py - L * 0.36, pz + Math.sin(a) * L], mid = [px + Math.cos(a) * L * 0.5, py + L * 0.16, pz + Math.sin(a) * L * 0.5]; this.bar([px, py, pz], mid, 0.18, i % 2 ? leaf : leaf2, 0.06); this.bar(mid, tip, 0.15, i % 2 ? leaf : leaf2, 0.04); }
+      this.ball(px, py - 0.12, pz, 0.2, COL.woodD, 1, 1, 1, 5);
+    });
   }
   /** dây cờ hội: dây võng + cờ tam giác (cloth) */
   bunting(a, b, sag = 0.7, n = 12, cols = [COL.red, COL.yellow, COL.blue, COL.green]) {
@@ -227,18 +251,32 @@ export class Detail {
   /** hạt đá cuội nhỏ rải (soft): n viên quanh (x,z) bán kính r */
   pebbles(x, y, z, r, n, hf) { const rn = this.rnd; this.in('soft', () => { for (let i = 0; i < n; i++) { const a = rn() * TAU, q = Math.sqrt(rn()) * r, px = x + Math.cos(a) * q, pz = z + Math.sin(a) * q, py = hf ? hf(px, pz) : y; this.ico(px, py + 0.05, pz, 0.1 + rn() * 0.12, rn() < 0.5 ? COL.stoneL : COL.rockL, 1.3, 0.6, 1, rn() * 3); } }); this.count('cuoi', n); }
 
-  /** gom thành group: name + '-detail', userData.detail = true, 4 mesh; add vào root. Trả về group (kèm .stats). */
+  /** gom thành group: name + '-detail', userData.detail = true (chỉ group!), add vào root. Trả về group (kèm .stats). */
   finish(root, extra = {}) {
     const g = new THREE.Group(); g.name = this.name + '-detail'; g.userData.detail = true; g.userData.noCamOcc = false;
-    const MOB = CFG.isMobile, mk = (key, nm, material, cast) => {
+    const MOB = CFG.isMobile, mk = (key, nm, material, cast, noCol = false) => {
       const A = this.A[key]; if (!A.p.length) return null; const m = new THREE.Mesh(A.geometry(), material); m.name = `${this.name}-detail-${nm}`;
-      m.castShadow = cast && !MOB; m.receiveShadow = key !== 'glow'; m.userData.detail = true; g.add(m); return m;
+      m.castShadow = cast && !MOB; m.receiveShadow = key !== 'glow'; if (noCol) m.userData.noCollide = true; g.add(m); return m;
     };
-    mk('solid', 'solid', matV(), true); mk('soft', 'grass-soft', matV(), false);
-    mk('glow', 'lamp', mat('lampGlow'), false);
-    const cm = mk('cloth', 'cloth', toon('#ffffff', { vertexColors: true, side: THREE.DoubleSide }), true);
-    if (cm) cm.name = `${this.name}-detail-cloth`;
-    g.userData.stats = { tris: Object.values(this.A).reduce((s, a) => s + a.tris, 0), items: this.items, meshes: g.children.length, ...extra };
+    mk('solid', 'solid', matV(), true);
+    mk('soft', 'grass-soft', matV(), false, true);
+    mk('canopy', 'canopy', matV(), true, true);
+    mk('ground', 'ground', toon('#ffffff', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), false, true);
+    mk('glow', 'lamp', mat('lampGlow'), false, true);
+    mk('cloth', 'cloth', toon('#ffffff', { vertexColors: true, side: THREE.DoubleSide }), true, true);
+    let instTris = 0;
+    if (this.bushes.length) {
+      const ba = new Acc();
+      const put = (x, y, z, r, sx, sy, sz) => { _l.compose(_v.set(x, y, z), _q.identity(), _s.set(r * sx, r * sy, r * sz)); _n3.getNormalMatrix(_l); ba.put(base('ico', MAKE.ico), _l, _n3, '#ffffff'); };
+      put(0, 0.34, 0, 0.52, 1.1, 0.8, 1.1); put(0.32, 0.24, 0.14, 0.34, 1, 0.75, 1); put(-0.3, 0.26, -0.18, 0.36, 1, 0.8, 1); put(0.04, 0.54, -0.04, 0.3, 0.9, 0.85, 0.9);
+      const im = new THREE.InstancedMesh(ba.geometry(), matV(), this.bushes.length);
+      im.name = `${this.name}-detail-bush`; im.castShadow = !MOB; im.receiveShadow = true; im.userData.noCollide = true;
+      const o = new THREE.Object3D();
+      this.bushes.forEach(([x, y, z, s, ry, col], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, _c.set(col)); });
+      im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.computeBoundingSphere();
+      g.add(im); instTris = ba.tris * this.bushes.length;
+    }
+    g.userData.stats = { tris: Object.values(this.A).reduce((s, a) => s + a.tris, 0) + instTris, items: this.items, meshes: g.children.length, ...extra };
     if (root) root.add(g); return g;
   }
 }
