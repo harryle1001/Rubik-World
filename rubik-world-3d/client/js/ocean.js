@@ -12,6 +12,8 @@ import { createAudio } from './island/audio.js';
 import { createNet } from './island/net.js';
 import { createAnimals } from './island/animals.js';
 import { createSchoolTown } from './island/school-town.js';
+import { createSchoolCampus } from './island/school-campus.js';
+import { createDoors } from './island/doors.js';
 import { createWorldMap } from './island/world-map.js';
 import { createTutorial } from './island/tutorial.js';
 import { SPAWN, landDist, blocked, ISLAND_R, TEMPLE_C } from './island/layout.js';
@@ -149,7 +151,9 @@ const temples = createTemples(ctx);
 const net = ctx.net = createNet(ctx);
 const animals = ctx.animals = createAnimals(ctx);
 ctx.sky = sky;
+const doors = ctx.doors = createDoors(ctx);   // cửa mở được dùng chung (luật kiến trúc mở 05/12) — tạo trước mọi khu dựng nhà
 const school = createSchoolTown(ctx);
+const schoolCampus = ctx.schoolCampus = createSchoolCampus(ctx);
 const mg = ctx.mg = createMiniGameHost(ctx); // khung mini game 3D (mg/host.js); mỗi nhóm đăng ký game của mình:
 regBoard(ctx);
 const worldMap = ctx.worldMap = createWorldMap(ctx); // bản đồ: phím M / nút 🗺️
@@ -171,6 +175,7 @@ const events = ctx.events = createEvents(ctx); if (/[?&]test\b/.test(location.se
  // 🧰 săn kho báu thứ Bảy, 🧹 giải bay chổi Chủ nhật (events.js, lịch do server)
 // ↑ social.js: 👥 bạn bè mã 6 ký tự, 😊 biểu cảm + câu mẫu (không chat tự do), nhóm, lời mời, chặn/báo cáo, sự kiện, lớp (social.js)
 const unify = createUnify(ctx); // đồng bộ thế giới: biển chỉ đường + cột mốc chung, điểm đến cho bản đồ (unify.js, docs/world-unify.md)
+schoolCampus.bindWaymarks();
 const destiny = createDestiny(ctx); // Rừng Thiên Định: khu rừng ẩn ngoài vịnh bắc, lối mòn bí mật, cây ước nguyện (zone-destiny.js)
 const stats = ctx.stats = createStats(ctx); // nút 📊 FPS (phím P): FPS, ms, draw call, tam giác, bộ nhớ… // 👤 đăng nhập / khách / Lưu đăng nhập, đồng vàng & vật phẩm (data/account.js)
 const brightness = ctx.brightness = createBrightness(ctx); // nút ☀️ chỉnh độ sáng (phím [ ])
@@ -283,6 +288,8 @@ function stepOneFrame(dt) {
   net.update(dt); events.update(dt);
   animals.update(dt);
   school.update(dt, clock.elapsedTime);
+  schoolCampus.update(dt, clock.elapsedTime);
+  doors.update(dt);
   vehicles.update(dt);
   aircraft.update(dt, clock.elapsedTime);
   mounts.update(dt);

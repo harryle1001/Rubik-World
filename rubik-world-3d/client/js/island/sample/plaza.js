@@ -1,6 +1,6 @@
 // sample/plaza.js — QUẢNG TRƯỜNG MẪU TRƯỚC CỔNG TRƯỜNG (khu mẫu chuẩn để nhân phong cách ra các khu khác)
 // Bố cục theo π và φ: sân tròn bán kính R = 13 m (Fibonacci), tâm nằm trên trục cổng.
-//   • tâm: TƯỢNG RUBIK 3×3 thật (27 khối con bo góc + 54 miếng dán lõm nhẹ), tầng trên xoay ¼ vòng mỗi φ³ ≈ 4,24 s
+//   • tâm: TƯỢNG RUBIK 3×3 thật (27 khối con bo góc + 54 miếng dán lõm nhẹ), luôn xoay ngẫu nhiên 1 trong 9 lớp mỗi 1 + 1/φ² ≈ 1,38 s
 //   • nền: khảm hướng dương (góc vàng 137,5°, lộ 13 & 21 vòng xoắn Fibonacci) → vòng đồng R/φ² → xoắn ốc vàng → vòng R/φ
 //   • 8 đèn cổ điển cao φ³ ≈ 4,24 m cách đều 2π/8; 4 ghế đá cong nhìn về tượng; 2 cây đa cổ thụ có bồn tròn trên vòng R/φ
 //   • viền đá + bậc thềm thấp + bồn hoa hình lưỡi liềm chuyển dần ra bãi cỏ; lối đi toả ra theo góc vàng; không rào chắn
@@ -153,29 +153,53 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
       pushV(ax * 0.62, ay * 0.62, 0.62); pushV(ax, ay, 1); pushV(bx, by, 1); pushV(ax * 0.62, ay * 0.62, 0.62); pushV(bx, by, 1); pushV(bx * 0.62, by * 0.62, 0.62); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.normalizeNormals(); return g; })();
   const FACES = [['px', [1, 0, 0], [0, PI / 2, 0]], ['nx', [-1, 0, 0], [0, -PI / 2, 0]], ['py', [0, 1, 0], [-PI / 2, 0, 0]], ['ny', [0, -1, 0], [PI / 2, 0, 0]], ['pz', [0, 0, 1], [0, 0, 0]], ['nz', [0, 0, -1], [0, PI, 0]]];
+  // mỗi khối con: g = ô lưới hiện tại (−1..1 mỗi trục), r = hướng hiện tại; miếng dán gắn theo khối con (o = lệch, lq = hướng riêng)
   const cubies = [], stickers = [];
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
-    cubies.push({ p: new THREE.Vector3(i * q, j * q, k * q), top: j === 1 });
-    for (const [key, n, rot] of FACES) if ((n[0] && n[0] === i) || (n[1] && n[1] === j) || (n[2] && n[2] === k)) stickers.push({ key, top: j === 1, p: new THREE.Vector3(i * q + n[0] * (q * 0.485 + 0.012), j * q + n[1] * (q * 0.485 + 0.012), k * q + n[2] * (q * 0.485 + 0.012)), e: new THREE.Euler(...rot) });
+    const ci = cubies.length;
+    cubies.push({ g: new THREE.Vector3(i, j, k), r: new THREE.Quaternion(), wp: new THREE.Vector3(), wq: new THREE.Quaternion() });
+    for (const [key, n, rot] of FACES) if ((n[0] && n[0] === i) || (n[1] && n[1] === j) || (n[2] && n[2] === k)) stickers.push({ key, c: ci, o: new THREE.Vector3(n[0], n[1], n[2]).multiplyScalar(q * 0.485 + 0.012), lq: new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)) });
   }
   const stick = new THREE.InstancedMesh(stickerGeo, new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap }), stickers.length);
   stick.material.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * 0.24;'); };   // nhựa dán luôn tươi màu (kể cả lúc chiều tối)
   const _c = new THREE.Color(); stickers.forEach((st, i) => stick.setColorAt(i, _c.set(RUBIK[st.key])));
-  const _o = new THREE.Object3D(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0);
-  function pose(th) {   // th: góc xoay tầng trên
-    _q.setFromAxisAngle(UP, th);
-    cubies.forEach((c, i) => { _o.position.copy(c.p); _o.quaternion.identity(); _o.scale.setScalar(1); if (c.top) { _o.position.applyQuaternion(_q); _o.quaternion.copy(_q); } _o.updateMatrix(); body.setMatrixAt(i, _m.multiplyMatrices(cubeGroup.matrix, _o.matrix)); });
-    stickers.forEach((st, i) => { _o.position.copy(st.p); _o.quaternion.setFromEuler(st.e); _o.scale.setScalar(1); if (st.top) { _o.position.applyQuaternion(_q); _o.quaternion.premultiply(_q); } _o.updateMatrix(); stick.setMatrixAt(i, _m.multiplyMatrices(cubeGroup.matrix, _o.matrix)); });
+  const _o = new THREE.Object3D(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _cq = new THREE.Quaternion(), _cp = new THREE.Vector3();
+  const AX = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)], KEY = ['x', 'y', 'z'];
+  // mv = lượt đang xoay: trục a (0..2), lớp l (−1..1), chiều d (±1) — chọn ngẫu nhiên, không xoay ngược ngay lượt trước
+  let mv = null;
+  const inLayer = c => mv && Math.round(c.g[KEY[mv.a]]) === mv.l;
+  function pose(th) {   // th: góc đang xoay của lớp mv
+    if (mv) _q.setFromAxisAngle(AX[mv.a], th * mv.d); else _q.identity();
+    cubies.forEach((c, i) => { const on = inLayer(c);
+      _cp.copy(c.g).multiplyScalar(q); _cq.copy(c.r); if (on) { _cp.applyQuaternion(_q); _cq.premultiply(_q); }
+      c.wp.copy(_cp); c.wq.copy(_cq);
+      _o.position.copy(_cp); _o.quaternion.copy(_cq); _o.scale.setScalar(1); _o.updateMatrix(); body.setMatrixAt(i, _m.multiplyMatrices(cubeGroup.matrix, _o.matrix)); });
+    stickers.forEach((st, i) => { const c = cubies[st.c];
+      _o.position.copy(st.o).applyQuaternion(c.wq).add(c.wp); _o.quaternion.copy(c.wq).multiply(st.lq); _o.scale.setScalar(1); _o.updateMatrix();
+      stick.setMatrixAt(i, _m.multiplyMatrices(cubeGroup.matrix, _o.matrix)); });
     body.instanceMatrix.needsUpdate = stick.instanceMatrix.needsUpdate = true;
+  }
+  function settle() {   // chốt lượt vừa xong: ô lưới + hướng của khối con trong lớp quay đúng ¼ vòng
+    if (!mv) return; _q.setFromAxisAngle(AX[mv.a], mv.d * PI / 2);
+    cubies.forEach(c => { if (!inLayer(c)) return; c.g.applyQuaternion(_q).round(); c.r.premultiply(_q).normalize(); });
+  }
+  function nextMove() {
+    const prev = mv; let a, l, d;
+    do { a = Math.floor(Math.random() * 3); l = Math.floor(Math.random() * 3) - 1; d = Math.random() < 0.5 ? -1 : 1; }
+    while (prev && prev.a === a && prev.l === l && prev.d === -d);
+    mv = { a, l, d };
   }
   pose(0);
   for (const m of [body, stick]) { m.computeBoundingSphere(); m.receiveShadow = true; scene.add(m); }
   body.castShadow = true; stick.castShadow = false; body.name = 'plaza-rubik'; stick.name = 'plaza-rubik-stickers';
   if (/[?&]trailer/.test(location.search)) body.userData.itemR = stick.userData.itemR = 10;   // chỉ khi quay trailer: tượng Rubik không bị perf cắt ẩn ở xa; game thường giữ như cũ
-  // xoay ¼ vòng trong φ giây, nghỉ φ² giây → chu kỳ φ³ ≈ 4,24 s (chỉ tính khi tượng đang được vẽ)
-  let lastT = -1, lastTh = 0;
+  // LUÔN XOAY NGẪU NHIÊN (chủ dự án 05/12): mỗi lượt 1 trong 9 lớp (3 trục × 3 lớp, gồm lớp giữa), chiều ngẫu nhiên, ¼ vòng
+  // trong 1 s, nghỉ 1/φ² ≈ 0,38 s → chu kỳ 1 + 1/φ² ≈ 1,38 s (chỉ tính khi tượng đang được vẽ; lâu không vẽ thì vào lượt mới, không đuổi bù)
+  const T_TURN = 1, T_CYC = 1 + 1 / PHI ** 2;
+  let lastT = -1, t0 = -1, lastTh = -1;
   body.onBeforeRender = () => { const t = performance.now() / 1000; if (t === lastT) return; lastT = t;
-    const T = PHI ** 3, n = Math.floor(t / T), u = Math.min(1, (t - n * T) / PHI), e = u * u * (3 - 2 * u), th = (n + e) * PI / 2;
+    if (t0 < 0 || t - t0 >= T_CYC) { settle(); nextMove(); t0 = (t0 < 0 || t - t0 > T_CYC * 2) ? t : t0 + T_CYC; lastTh = -1; }
+    const u = Math.min(1, (t - t0) / T_TURN), e = u * u * (3 - 2 * u), th = e * PI / 2;
     if (Math.abs(th - lastTh) > 1e-4) { lastTh = th; pose(th); } };
 
   // ================= 8 ĐÈN CỔ ĐIỂN (cách đều 2π/8, cao φ³) =================
@@ -247,7 +271,7 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
     return [mk(W, Hh, 128 / 768, 1, bx + Math.sin(bry) * 0.07, by, bz + Math.cos(bry) * 0.07, bry), mk(1.4 * KS, 0.175 * KS, 0, 128 / 768, px, yP + 0.62 * KS, pz, -PI / 2)]; })();
   const textMesh = new THREE.Mesh(mergeTwo(textGeo), new THREE.MeshToonMaterial({ map: tex, gradientMap }));
   textMesh.name = 'plaza-text'; textMesh.receiveShadow = true; scene.add(textMesh);
-  const info = `<b>φ – Tỷ lệ vàng ≈ 1,618</b><br>Dãy Fibonacci 1, 1, 2, 3, 5, 8, 13, 21… (mỗi số bằng tổng 2 số liền trước). Chia số sau cho số trước: 21 : 13 ≈ 1,615 — càng về sau càng gần φ. Mỗi lô đất ở đây rộng ${LOT_W} m, sâu ${LOT_L} m; ngôi nhà ${HOUSE_W.toFixed(0)} × ${HOUSE_D.toFixed(0)} m.<br><br><b>Quảng trường trước cổng</b><br>Bán kính ${R} m (số Fibonacci). Hoa văn giữa sân xếp theo góc vàng 137,5° như hạt hoa hướng dương: đếm thử sẽ thấy 13 và 21 vòng xoắn! Tượng Rubik cạnh φ² ≈ 2,62 m, mỗi ¼ vòng xoay mất φ³ ≈ 4,24 giây.<br><br><b>π – Số Pi ≈ 3,14</b><br>Chu vi hình tròn = π × đường kính. Đường vòng quanh trường có bán kính ${RING_ROAD_R} m nên dài khoảng ${Math.round(2 * PI * RING_ROAD_R)} m. ${ZONES_N} khu vui chơi xếp đều trên vòng tròn, mỗi khu cách nhau 2π/${ZONES_N} = 45°.`;
+  const info = `<b>φ – Tỷ lệ vàng ≈ 1,618</b><br>Dãy Fibonacci 1, 1, 2, 3, 5, 8, 13, 21… (mỗi số bằng tổng 2 số liền trước). Chia số sau cho số trước: 21 : 13 ≈ 1,615 — càng về sau càng gần φ. Mỗi lô đất ở đây rộng ${LOT_W} m, sâu ${LOT_L} m; ngôi nhà ${HOUSE_W.toFixed(0)} × ${HOUSE_D.toFixed(0)} m.<br><br><b>Quảng trường trước cổng</b><br>Bán kính ${R} m (số Fibonacci). Hoa văn giữa sân xếp theo góc vàng 137,5° như hạt hoa hướng dương: đếm thử sẽ thấy 13 và 21 vòng xoắn! Tượng Rubik cạnh φ³ ≈ 4,24 m, mỗi ¼ vòng xoay mất 1 giây.<br><br><b>π – Số Pi ≈ 3,14</b><br>Chu vi hình tròn = π × đường kính. Đường vòng quanh trường có bán kính ${RING_ROAD_R} m nên dài khoảng ${Math.round(2 * PI * RING_ROAD_R)} m. ${ZONES_N} khu vui chơi xếp đều trên vòng tròn, mỗi khu cách nhau 2π/${ZONES_N} = 45°.`;
   env.infoBoard = { x: bx, z: bz, html: info };
 
   // ================= GỘP THÀNH MESH =================

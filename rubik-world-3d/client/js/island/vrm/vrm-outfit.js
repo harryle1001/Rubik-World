@@ -232,9 +232,11 @@ export function dressVrm(vrm, model, opt = {}) {
     parts.hatY = y0;
   }
   // ---- kính tròn / vuông (gọng màu trim) ----
-  if (opt.glasses && opt.glasses !== 'none') {
-    const le = wp('leftEye'), re = wp('rightEye'), ey = le && re ? (le.y + re.y) / 2 : head.y + 0.075 * S, ex = le && re ? Math.abs(le.x - re.x) / 2 : 0.032 * S;
-    let fz = head.z + 0.09 * S; { let mz = -9; for (const p of facePts) if (Math.abs(p.y - ey) < 0.015 * S && Math.abs(p.x) < ex + 0.03 * S) mz = Math.max(mz, p.z); if (mz > -9) fz = mz; }
+  // vị trí mắt + mặt trước (đồ mặc mua ở cửa hàng — economy/wear-art.js — đặt kính/kính phi công theo đây)
+  const le = wp('leftEye'), re = wp('rightEye'), ey = le && re ? (le.y + re.y) / 2 : head.y + 0.075 * S, ex = le && re ? Math.abs(le.x - re.x) / 2 : 0.032 * S;
+  let fz = head.z + 0.09 * S; { let mz = -9; for (const p of facePts) if (Math.abs(p.y - ey) < 0.015 * S && Math.abs(p.x) < ex + 0.03 * S) mz = Math.max(mz, p.z); if (mz > -9) fz = mz; }
+  const eye = { y: ey, x: head.x, ex, z: fz, hx, hz, hy: head.y, hz0: head.z };   // cùng hệ toạ độ với head (wear-art chỉ dùng độ lệch so với head)
+  if (opt.glasses === 'round') {   // 'square' = kính phi công: dựng ở economy/wear-art.js
     const z = fz + 0.012 * S, w = { [iHd]: 1 }, X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Zv = new THREE.Vector3(0, 0, 1), t = 0.0032 * S, lr = 0.025 * S;
     for (const sx of [-1, 1]) {
       const cx = head.x + sx * ex;
@@ -274,7 +276,7 @@ export function dressVrm(vrm, model, opt = {}) {
   }
   const outlines = [matA[1]].filter(Boolean);
   return {
-    group, parts, tris, outlines, S, headTop,
+    group, parts, tris, outlines, S, headTop, eye,
     mats: { robe: matA[0], robeOutline: matA[1], trim: matT[0] },
     house: opt.house, robeCol: null,
     setHouse(id) { this.house = id; const p = PALETTE[id] || PALETTE.long; for (const [m, c] of [[matA[0], this.robeCol || p.robe], [matT[0], p.trim]]) { m.color.set(c); m.shadeColorFactor.set(c).multiplyScalar(0.62); } },
