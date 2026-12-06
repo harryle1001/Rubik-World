@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Batch } from '../decor.js';
 import { toon, addOutline } from '../style.js';
 import { PAL, matV } from '../sample/palette.js';
+import { TEMPLE_C } from '../layout.js';
 
 export const PHI = (1 + Math.sqrt(5)) / 2;
 // màu concept (hex trong chi-tiet.json) → bảng PAL
@@ -148,4 +149,23 @@ export function umbrella(b, x, y, z, col, lean = 0.08) {
 // ghế nằm 1,8 × 0,4 × 0,6 (khung trắng, đệm màu, lưng nghiêng)
 export function lounger(b, x, y, z, ry, col) {
   b.group(x, y, z, ry, () => { b.box(0.6, 0.12, 1.2, 0, 0.22, 0.3, C.white); b.box(0.56, 0.1, 0.62, 0, 0.3, -0.7, C.white, 0, -0.55); b.box(0.5, 0.05, 1.0, 0, 0.35, 0.3, col); for (const [u, v] of [[-.24, 0.8], [.24, 0.8], [-.24, -0.2], [.24, -0.2]]) b.box(0.05, 0.22, 0.05, u, 0, v, C.white); });
+}
+
+// ---------- khung Đền Tri Thức (khu I + Rừng Thiền): gốc TEMPLE_C, +v hướng về Trường Rubik, xoay π/4 (giống zone-zen.js / temple.js) ----------
+const ROT = Math.PI / 4, CR = Math.cos(ROT), SR = Math.sin(ROT), [TX, TZ] = TEMPLE_C;
+export const TF = {
+  rot: ROT, x: TX, z: TZ,
+  W: (u, v) => [TX + u * CR + v * SR, TZ - u * SR + v * CR],
+  L: (x, z) => { const dx = x - TX, dz = z - TZ; return [dx * CR - dz * SR, dx * SR + dz * CR]; },
+  // đặt nhóm theo (u,v) trong khung: hướng ry cục bộ (0 = +z cục bộ nhìn về +v)
+  at(b, u, y, v, ry, fn) { const [x, z] = TF.W(u, v); b.group(x, y, z, ry + ROT, fn); },
+};
+// khung gỗ cổng torii màu Rubik: 2 cột xếp khối vuông 0,5 m (6 màu Rubik), 2 xà (kasagi + nuki), rộng 3 m cao 3,6 m
+export function rubikTorii(b, x, y, z, ry) {
+  const cols = [C.red, C.yellow, C.blue, C.rubikG, C.orange, C.white];
+  b.group(x, y, z, ry, () => {
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) b.box(0.5, 0.5, 0.5, s * 1.25, i * 0.5, 0, cols[(i + (s > 0 ? 2 : 0)) % 6]);
+    for (let i = 0; i < 6; i++) b.box(0.5, 0.42, 0.42, -1.25 + i * 0.5 + 0.0, 2.7, 0, cols[(i + 1) % 6]);   // xà nuki (hàng khối ngang)
+    b.box(3.6, 0.28, 0.5, 0, 3.2, 0, C.red); b.box(3.0, 0.22, 0.4, 0, 3.5, 0, C.roofD); for (const s of [-1, 1]) b.box(0.4, 0.24, 0.5, s * 1.9, 3.34, 0, C.red, 0, 0, s * 0.12);
+  });
 }

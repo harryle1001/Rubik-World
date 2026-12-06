@@ -20,6 +20,8 @@ import { buildZen } from './zone-zen.js';
 import { buildDetail as detailF } from './detail/F.js';
 import { buildDetail as detailG } from './detail/G.js';
 import { buildDetail as detailH } from './detail/H.js';
+import { buildDetail as detailI } from './detail/I.js';
+import { buildDetail as detailZen } from './detail/zen.js';
 import * as MAP from './data/map.js';
 import { buildWorldDetail } from './world-detail.js';
 
@@ -249,6 +251,7 @@ export function buildTownArchitecture(ctx, RS, env) {
 
   const east = buildZoneEast({ ctx, RS, env, B, DG, trees, lamp, measure, rnd, nearDoor, rubikCube });   // khối C & D (zone-east.js)
   const zen = buildZen({ ctx, low });   // rừng thiền quanh Đền Tri Thức (zone-zen.js)
+  for (const [id, f] of [['I', detailI], ['zen', detailZen]]) { try { f(ctx, scene, { Y }); } catch (e) { console.warn('[detail ' + id + ']', e); } }   // lớp chi tiết đợt 2 của khu I + Rừng Thiền (sau khi zen đã đăng ký collider)
   // ================= XUẤT RA SCENE =================
   const mat = toon('#ffffff', { vertexColors: true }), out = [...extraMeshes];
   for (const k of Object.keys(B)) { const m = B[k].mesh(ARCH_K.has(k) ? archMat({ ground: Y, stone: !'EGH'.includes(k) || k.length > 1 }) : mat, k !== 'ground'); if (!m) continue; if (k !== 'ground') addOutline(m); shadowCells(m); scene.add(m); out.push(m); }   // bóng đổ chia ô 55 m (decor.js)
