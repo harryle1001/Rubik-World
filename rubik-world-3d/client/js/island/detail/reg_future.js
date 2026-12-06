@@ -1,7 +1,8 @@
 // detail/reg_future.js — LỚP CHI TIẾT đợt 2: Thành phố Tương lai (concept reg_future/chi-tiet.json). Toạ độ cục bộ vùng (u, v), y tuyệt đối (FUT_Y).
 // Thêm: 12 tấm pin mặt trời trên mái tháp · 8 vườn bậc trên thân tháp · 8 cụm băng ghế + cây chậu quanh quảng trường (vòng r 17,8 m)
 //       · vạch đường phát sáng (vòng r 28,8 m + 4 trục đứt nét) · 16 chậu hoa đá · 40 khóm cỏ chân tường · 6 bạn nhỏ.
-// Lần vẽ thêm: 3 (vòng 1) + 3 (vòng 2: cây lá xanh, cây cam, bụi dọc đường). Không đăng ký va chạm → không chặn lối đi. Bỏ: xe bay nhỏ (vật động).
+// Lần vẽ thêm: 3 (vòng 1) + 1 (vòng 3: lưới gạch lát) + 3 (vòng 2: cây lá xanh, cây cam, bụi dọc đường). Không đăng ký va chạm → không chặn lối đi. Bỏ: xe bay nhỏ (vật động).
+import { matV } from './common.js';
 import { THREE, Batch, COL, S, rng, detailGroup, addStatic, addGlow, addInstanced, tuftGeo, bench, pot, kid, solarPanel, roundTreeGeo, bushGeo, orangeTreeGeo, flowerBed } from './common.js';
 import { FUT_Y } from '../regions/plan.js';
 
@@ -60,9 +61,30 @@ export function buildDetail(ctx, root) {
   for (let k = 0; k < 24; k++) { const a = k / 24 * 6.2832, x = Math.cos(a) * 31, z = Math.sin(a) * 31; b.cyl(x, Y, z, 0.1, 3.4, COL.iron, 6, 0.07); glow.add(new THREE.SphereGeometry(0.24, 6, 5), COL.yellow, x, Y + 3.5, z); b.cone(x, Y + 3.25, z, 0.34, 0.2, COL.iron, 6); }
   // ghế thêm dọc vòng r 31 (8)
   for (let k = 0; k < 8; k++) { const a = (k + 0.25) / 8 * 6.2832, x = Math.cos(a) * 29.6, z = Math.sin(a) * 29.6; bench(b, x, Y, z, Math.atan2(-Math.cos(a), -Math.sin(a)), COL.cream, COL.ironL); }
+  // ===== VÒNG 3: nhìn từ trên cao =====
+  // vành hoa/bồn cỏ tròn quanh vòng trung tâm (r 9,5–12,5): thảm cỏ phẳng + 55 cụm hoa + 4 gờ đá
+  { const ring = new THREE.RingGeometry(9.2, 12.8, 34, 1); ring.rotateX(-Math.PI / 2); b.add(ring, COL.grass, 0, Y + 0.07, 0); const ring2 = new THREE.RingGeometry(8.8, 9.2, 34, 1); ring2.rotateX(-Math.PI / 2); b.add(ring2, COL.stone, 0, Y + 0.09, 0); const ring3 = new THREE.RingGeometry(12.8, 13.2, 34, 1); ring3.rotateX(-Math.PI / 2); b.add(ring3, COL.stone, 0, Y + 0.09, 0);
+    for (let i = 0; i < 55; i++) { const a = i / 55 * 6.2832, r = 9.8 + (i % 3) * 1.1, x = Math.cos(a) * r, z = Math.sin(a) * r; b.add(new THREE.IcosahedronGeometry(0.28, 0), COL.greenD, x, Y + 0.3, z); b.add(new THREE.SphereGeometry(0.14, 5, 4), [COL.redF, COL.yellow, COL.pink, COL.snow, COL.blue][i % 5], x, Y + 0.55, z); } }
+  // 4 thảm cỏ lớn ở các ô trống giữa các trục (16 × 16 m, viền đá) + vài cây (thêm vào các bộ instanced bên dưới)
+  const grassPatches = [[-34, -34], [34, -34], [34, 34], [-34, 34]];
+  grassPatches.forEach(([gu, gv]) => { b.box(gu - 8.3, gu + 8.3, Y + 0.02, Y + 0.14, gv - 8.3, gv + 8.3, COL.stone); b.box(gu - 8, gu + 8, Y + 0.1, Y + 0.2, gv - 8, gv + 8, COL.grass); for (let k = 0; k < 5; k++) b.add(new THREE.IcosahedronGeometry(0.5, 0), k % 2 ? COL.greenD : COL.green, gu - 5 + k * 2.5, Y + 0.4, gv + ((k * 3) % 5 - 2) * 2.6); });
+  // mái tháp nhìn từ trên: vườn mái (bụi + thảm) + thêm 3 tấm pin mỗi tháp
+  TOWERS.forEach(([u, v, w, d, h], i) => { const top = Y + h + 0.6; for (let k = 0; k < 4; k++) b.add(new THREE.IcosahedronGeometry(0.55, 0), k % 2 ? COL.green : COL.grass, u - w * 0.3 + k * w * 0.2, top + 0.4, v + d * 0.3 * (k % 2 ? 1 : -1), k);
+    for (let k = 0; k < 3; k++) solarPanel(b, u - w * 0.25 + k * w * 0.25, top, v + (k % 2 ? 1 : -1) * d * 0.28, Math.min(2.2, w * 0.3), 1.4, k * 0.5); });
   addStatic(g, b); addGlow(g, glow);
+  // lưới gạch lát quảng trường: 1 InstancedMesh, ô 2,4 m bước 2,6 m (≈ 61,8 % tông sáng, 38,2 % tông nhấn), bỏ ô dưới tháp/bồn/trạm/vòng hoa
+  { const tg = new THREE.BoxGeometry(2.4, 0.04, 2.4); tg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(tg.attributes.position.count * 3).fill(1), 3)); const cells = [], R2 = rng(5599), LIGHT = ['#d8cfbe', '#e2d9c8', '#cfc6b4'], ACC = ['#b8a98e', '#8fb9cc', '#d9b44a', '#a8c8b0', '#e3a58a'];
+    for (let x = -52; x <= 52; x += 2.6) for (let z = -52; z <= 52; z += 2.6) { const r = Math.hypot(x, z); if (r < 13.6 || (r > 29.6 && r < 32.2 && false)) continue;
+      if (grassPatches.some(([gu, gv]) => Math.abs(x - gu) < 9 && Math.abs(z - gv) < 9)) continue;
+      if (Math.abs(x) < 4.2 && z > 28 && z < 40) continue; if (x > 3 && x < 12 && z > 30 && z < 38) continue;
+      if (TOWERS.some(([u, v, w, d]) => Math.abs(x - u) < w / 2 + 2 && Math.abs(z - v) < d / 2 + 2)) continue;
+      cells.push([x, z, R2() < 0.618 ? LIGHT[(R2() * 3) | 0] : ACC[(R2() * 5) | 0]]); }
+    const im = new THREE.InstancedMesh(tg, matV(), cells.length), o = new THREE.Object3D(), c = new THREE.Color();
+    cells.forEach(([x, z, col], i) => { o.position.set(x, Y + 0.03, z); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.set(col)); });
+    im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; im.castShadow = false; im.receiveShadow = true; im.userData.itemR = 1.8; im.computeBoundingSphere(); g.add(im); }
   // làn cây dọc đường: 4 trục × 2 hàng × 11 cây (cách 6,8 m, lệch trục 4,2 m) + bụi + bồn hoa
   const tG = [], tO = [], bu = [];
+  grassPatches.forEach(([gu, gv], q) => { for (let k = 0; k < 6; k++) { const x = gu - 6 + (k % 3) * 6, z = gv - 3 + Math.floor(k / 3) * 6; (k % 3 === 2 ? tO : tG).push([x, Y + 0.2, z, 1 + (k % 2) * 0.2, k + q]); } });
   for (let q = 0; q < 4; q++) { const ux = Math.cos(q * 1.5708), uz = Math.sin(q * 1.5708);
     for (const sd of [-1, 1]) for (let i = 0; i < 11; i++) { const s = 34 + i * 6.8, x = ux * s - uz * sd * 4.2, z = uz * s + ux * sd * 4.2; (i % 4 === 3 ? tO : tG).push([x, Y, z, 0.9 + ((i + q) % 3) * 0.15, i]); bu.push([x + 1.2 * ux, Y, z + 1.2 * uz, 0.7, i * 2]); } }
   addInstanced(g, roundTreeGeo(), tG, 2.4); addInstanced(g, orangeTreeGeo(), tO, 2.4); addInstanced(g, bushGeo(), bu, 1.2, { shadow: false });
