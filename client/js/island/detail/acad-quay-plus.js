@@ -172,15 +172,15 @@ export function buildQuayPlus(ctx, g) {
     gl.add(new THREE.OctahedronGeometry(0.24, 0), cCol, lx, ly + 2.68, lz, 0.35, 0, 0, 0.85, 1.6, 0.85);
   }
 
-  // 5. Cụm tinh thể cỡ ×φ gắn sát vách đá phía sau bến (khớp tường u0, không lơ lửng)
+  // 5. Cụm tinh thể cỡ ×φ cắm sâu vào sườn vách đá phía sau bến (khớp độ dốc vách, không lơ lửng)
   for (const [cx, cy, cz, cc, sc] of [
-    [3.5, Q.y + 8.5, u0 - 0.15, AMETHYST, 1.75],
-    [11.2, Q.y + 11.8, u0 - 0.15, CYAN_GLOW, 1.9],
-    [19.5, Q.y + 7.2, u0 - 0.1, PAL.rubikG.color, 1.65],
-    [-16.0, Q.y + 16.5, u0 - 0.2, PAL.rubikR.color, 1.85],
-    [-38.0, Q.y + 22.0, u0 - 0.2, AMETHYST, 2.0],
+    [3.5, Q.y + 5.2, u0 - 2.6, AMETHYST, 1.6],
+    [11.2, Q.y + 7.4, u0 - 3.2, CYAN_GLOW, 1.75],
+    [19.5, Q.y + 4.8, u0 - 2.4, PAL.rubikG.color, 1.55],
+    [-16.0, Q.y + 14.5, u0 - 3.8, PAL.rubikR.color, 1.85],
+    [-38.0, Q.y + 20.0, u0 - 4.2, AMETHYST, 2.0],
   ]) {
-    st.add(new THREE.DodecahedronGeometry(0.95 * sc, 0), PAL.rockSea.color, cx, cy - 0.35 * sc, cz - 0.45 * sc);
+    st.add(new THREE.DodecahedronGeometry(0.95 * sc, 0), PAL.rockSea.color, cx, cy - 0.35 * sc, cz - 0.5 * sc, 0, 0, 0, 1.0, 1.0, 2.4);
     gl.add(new THREE.OctahedronGeometry(0.42 * sc, 0), cc, cx, cy + 0.65 * sc, cz + 0.1, 0.25, 0.2, 0, 0.78, 1.9, 0.78);
     gl.add(new THREE.OctahedronGeometry(0.28 * sc, 0), cc, cx + 0.38 * sc, cy + 0.35 * sc, cz + 0.25, 0.4, 0, -0.35, 0.72, 1.6, 0.72);
     gl.add(new THREE.OctahedronGeometry(0.24 * sc, 0), PAL.lampGlow.color, cx - 0.32 * sc, cy + 0.3 * sc, cz + 0.2, -0.3, 0, 0.3, 0.7, 1.5, 0.7);
