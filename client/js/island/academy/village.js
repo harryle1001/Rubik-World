@@ -12,6 +12,7 @@ import { TEMPLATES } from './village-data.js';
 import { createBuilder } from './village-build.js';
 import { freeTex, freeAll } from '../free.js';
 import { applyBaked } from '../baked.js';
+import { buildDetail as buildVillageDetail } from '../detail/acad-village.js';
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -111,6 +112,7 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTex('🧙 Làng Phù Thuỷ Nhỏ', 'Xây nhà bằng phép thuật · 📮 thăm nhà bạn'), depthWrite: false })); sp.scale.set(8.1, 2, 1); sp.position.set(bx, V.y + 4.4, bz); g.add(sp);
     lots.forEach(L => { refreshSign(L); L.dirty = true; });
     ctx.colliders.push(built.col = { x: bx, z: bz, r: 0.4 });
+    buildVillageDetail(ctx, g);
     if (!ready) loadAll().then(list => { list.forEach((G, k) => { if (G) geos[Object.keys(BY_ID)[k]] = G; }); ready = true; lots.forEach(L => L.dirty = true); });
     fillOthers();
   }
