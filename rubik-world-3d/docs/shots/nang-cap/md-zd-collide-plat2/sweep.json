@@ -1,0 +1,97 @@
+{
+ "sum": {
+  "mobile": false,
+  "spots": 1,
+  "skipped": 0,
+  "dashes": 18,
+  "pen": 0,
+  "deep": 0,
+  "lowStep": 3,
+  "doors": 0,
+  "doorStuck": 0,
+  "modes": [
+   "run",
+   "bike",
+   "broom"
+  ],
+  "minutes": 1.6,
+  "errors": [
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+ },
+ "spots": [
+  {
+   "name": "(-100, -304)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -100,
+    -304,
+    7.9
+   ],
+   "cands": 34,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  }
+ ],
+ "pens": [],
+ "deeps": [],
+ "doors": [],
+ "okShots": 0,
+ "lows": [
+  {
+   "spot": "(-100, -304)",
+   "mode": "run",
+   "d": 2.641219461019128,
+   "x": -106.02088843632204,
+   "y": 8.40221172461925,
+   "z": -294.94473697241483,
+   "name": "dest-thicket",
+   "par": "destiny",
+   "inst": 128,
+   "at": [
+    -105.13061020774086,
+    -278.04238319993647,
+    8.076643852831628
+   ]
+  },
+  {
+   "spot": "(-100, -304)",
+   "mode": "bike",
+   "d": 3.1771948675184554,
+   "x": -105.77640119110734,
+   "y": 8.435000143771212,
+   "z": -294.89234513458956,
+   "name": "dest-thicket",
+   "par": "destiny",
+   "inst": 128,
+   "at": [
+    -105.11875963374438,
+    -278,
+    8.078658009924936
+   ]
+  },
+  {
+   "spot": "(-100, -304)",
+   "mode": "broom",
+   "d": 2.9078850877539626,
+   "x": -106.05610896130648,
+   "y": 8.532789507779206,
+   "z": -294.95228447466377,
+   "name": "dest-thicket",
+   "par": "destiny",
+   "inst": 128,
+   "at": [
+    -105.07763679052844,
+    -278.02096989856886,
+    8.082789507779207
+   ]
+  }
+ ]
+}

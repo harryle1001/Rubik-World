@@ -5,23 +5,23 @@
    "n": "Rừng Thiền (Đền Tri Thức)",
    "ground": {
     "calls": 296,
-    "tris": 636846
+    "tris": 611837
    },
    "top": {
-    "calls": 272,
-    "tris": 603755
+    "calls": 275,
+    "tris": 598251
    }
   },
   {
    "id": "destiny",
    "n": "Rừng Thiên Định",
    "ground": {
-    "calls": 188,
-    "tris": 496414
+    "calls": 192,
+    "tris": 489898
    },
    "top": {
-    "calls": 142,
-    "tris": 336533
+    "calls": 144,
+    "tris": 333125
    }
   }
  ],
