@@ -65,7 +65,7 @@ namespace PhaoHam
             HienMenu();
             Mo(cgMan, false, 0.686f);   // mở màn lần đầu
             // intro 25,7 s lúc mở game (chạm/bấm phím để bỏ qua); chạy tự động/thử nghiệm thì bỏ
-            if (Game.Arg("-autohost") == null && Game.Arg("-autojoin") == null && Game.Arg("-chup") == null && Game.Arg("-bointro") == null)
+            if (Game.Arg("-autohost") == null && Game.Arg("-autojoin") == null && (Game.Arg("-chup") == null || Game.Arg("-xemintro") != null) && Game.Arg("-bointro") == null)
                 IntroVideo.Chay(canvas.transform);
             daDung = true;
         }
