@@ -24,6 +24,7 @@ import { buildDetail as detailI } from './detail/I.js';
 import { buildDetail as detailZen } from './detail/zen.js';
 import * as MAP from './data/map.js';
 import { buildWorldDetail } from './world-detail.js';
+import { buildDetail as buildDetailE } from './detail/lang-noi.js';   // lớp chi tiết đợt 2 · E Làng nổi
 import { applyBaked } from './baked.js';
 
 const _o = new THREE.Object3D(), _c = new THREE.Color();
@@ -125,6 +126,7 @@ export function buildTownArchitecture(ctx, RS, env) {
 
   // E Làng nổi · F Safari · G Học viện Hoa Phượng · H Resort + cầu gỗ/đá/cỏ bờ biển: xem zone-extra.js
   const extra = buildExtraZones(ctx, { B, ZR, ALL, Y, DG, atlas, signAt, measure, trees, rnd, low, palmAt, addFoot, addFootC });
+  buildDetailE(ctx, ctx.scene);   // đợt 2: chi tiết thêm cho Làng nổi (group 'lang-noi-detail', userData.detail)
 
   // ================= VÒNG NHÀ Ở QUANH TRƯỜNG: đường vòng (π), 8 đường hướng tâm (2π/8), lô đất có sân vườn (φ) =================
   measure(B.ground, 'ring-roads', () => {
