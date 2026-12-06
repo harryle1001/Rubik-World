@@ -1,0 +1,85 @@
+{
+ "res": [
+  {
+   "id": "reg:snow",
+   "n": "Núi Tuyết & Đài khí tượng",
+   "ground": {
+    "calls": 96,
+    "tris": 206405
+   },
+   "top": {
+    "calls": 69,
+    "tris": 128797
+   },
+   "detail": {
+    "found": true,
+    "visible": true,
+    "q": 0,
+    "meshes": 8,
+    "visMeshes": 8,
+    "tris": 19470,
+    "names": [
+     {
+      "name": "person-detail",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 1014
+     },
+     {
+      "name": "",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 6032
+     },
+     {
+      "name": "",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 288
+     },
+     {
+      "name": "detail-grass",
+      "isInstanced": true,
+      "count": 24,
+      "itemR": 1.5,
+      "tris": 2904
+     },
+     {
+      "name": "detail-snow-foliage",
+      "isInstanced": true,
+      "count": 30,
+      "itemR": 2.6,
+      "tris": 3240
+     },
+     {
+      "name": "detail-bush",
+      "isInstanced": true,
+      "count": 24,
+      "itemR": 1,
+      "tris": 2304
+     },
+     {
+      "name": "detail-grass",
+      "isInstanced": true,
+      "count": 40,
+      "itemR": 0.4,
+      "tris": 1960
+     },
+     {
+      "name": "detail-snow-foliage",
+      "isInstanced": true,
+      "count": 16,
+      "itemR": 2.6,
+      "tris": 1728
+     }
+    ]
+   }
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

@@ -1,0 +1,266 @@
+{
+ "res": [
+  {
+   "id": "reg:snow",
+   "n": "Núi Tuyết & Đài khí tượng",
+   "ground": {
+    "calls": 112,
+    "tris": 287569
+   },
+   "top": {
+    "calls": 78,
+    "tris": 201157
+   },
+   "detail": {
+    "found": true,
+    "visible": true,
+    "q": 0,
+    "meshes": 16,
+    "visMeshes": 16,
+    "tris": 60426,
+    "names": [
+     {
+      "name": "person-detail",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 1014
+     },
+     {
+      "name": "",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 6032
+     },
+     {
+      "name": "",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 288
+     },
+     {
+      "name": "detail-grass",
+      "isInstanced": true,
+      "count": 24,
+      "itemR": 1.5,
+      "tris": 2904
+     },
+     {
+      "name": "detail-snow-foliage",
+      "isInstanced": true,
+      "count": 30,
+      "itemR": 2.6,
+      "tris": 3240
+     },
+     {
+      "name": "detail-bush",
+      "isInstanced": true,
+      "count": 24,
+      "itemR": 1,
+      "tris": 2304
+     },
+     {
+      "name": "detail-grass",
+      "isInstanced": true,
+      "count": 40,
+      "itemR": 0.4,
+      "tris": 1960
+     },
+     {
+      "name": "detail-snow-foliage",
+      "isInstanced": true,
+      "count": 16,
+      "itemR": 2.6,
+      "tris": 1728
+     },
+     {
+      "name": "detail-grass",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 872
+     },
+     {
+      "name": "",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 7260
+     },
+     {
+      "name": "",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 612
+     },
+     {
+      "name": "detail-snow-foliage",
+      "isInstanced": true,
+      "count": 76,
+      "itemR": 2.6,
+      "tris": 10336
+     },
+     {
+      "name": "detail-snow-foliage",
+      "isInstanced": true,
+      "count": 58,
+      "itemR": 2.3,
+      "tris": 6264
+     },
+     {
+      "name": "detail-rock",
+      "isInstanced": true,
+      "count": 44,
+      "itemR": 2.1,
+      "tris": 6644
+     },
+     {
+      "name": "detail-grass",
+      "isInstanced": true,
+      "count": 42,
+      "itemR": 0.5,
+      "tris": 6342
+     },
+     {
+      "name": "detail-snow-bush",
+      "isInstanced": true,
+      "count": 26,
+      "itemR": 1,
+      "tris": 2626
+     }
+    ]
+   }
+  },
+  {
+   "id": "trainA",
+   "n": "Ga tàu (đảo chính)",
+   "ground": {
+    "calls": 301,
+    "tris": 809265
+   },
+   "top": {
+    "calls": 137,
+    "tris": 326371
+   },
+   "detail": {
+    "found": true,
+    "visible": true,
+    "q": 0,
+    "meshes": 16,
+    "visMeshes": 16,
+    "tris": 51391,
+    "names": [
+     {
+      "name": "person-detail",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 1014
+     },
+     {
+      "name": "",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 10814
+     },
+     {
+      "name": "",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 480
+     },
+     {
+      "name": "detail-bush",
+      "isInstanced": true,
+      "count": 36,
+      "itemR": 1.3,
+      "tris": 3456
+     },
+     {
+      "name": "detail-foliage",
+      "isInstanced": true,
+      "count": 16,
+      "itemR": 1.6,
+      "tris": 832
+     },
+     {
+      "name": "detail-foliage",
+      "isInstanced": true,
+      "count": 6,
+      "itemR": 1.6,
+      "tris": 312
+     },
+     {
+      "name": "detail-grass",
+      "isInstanced": true,
+      "count": 69,
+      "itemR": 0.4,
+      "tris": 9660
+     },
+     {
+      "name": "detail-grass",
+      "isInstanced": true,
+      "count": 59,
+      "itemR": 0.6,
+      "tris": 2891
+     },
+     {
+      "name": "detail-grass",
+      "isInstanced": true,
+      "count": 40,
+      "itemR": 0.4,
+      "tris": 1960
+     },
+     {
+      "name": "detail-grass",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 164
+     },
+     {
+      "name": "",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 4300
+     },
+     {
+      "name": "",
+      "isInstanced": false,
+      "count": 1,
+      "tris": 448
+     },
+     {
+      "name": "detail-foliage",
+      "isInstanced": true,
+      "count": 34,
+      "itemR": 2.4,
+      "tris": 2244
+     },
+     {
+      "name": "detail-rock",
+      "isInstanced": true,
+      "count": 26,
+      "itemR": 1.9,
+      "tris": 1872
+     },
+     {
+      "name": "detail-bush",
+      "isInstanced": true,
+      "count": 42,
+      "itemR": 1,
+      "tris": 7224
+     },
+     {
+      "name": "detail-grass",
+      "isInstanced": true,
+      "count": 60,
+      "itemR": 0.45,
+      "tris": 3720
+     }
+    ]
+   }
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}
