@@ -1,7 +1,7 @@
 // detail/b.js — Lớp chi tiết khu B "Đồi thông & Phố Đà Lạt" (đợt 2, concept Flow nhóm N1). Group 'B-detail', userData.detail = true.
 // Thêm: cột đèn gang ×10 (cách 13 m), dây đèn tròn ×4, ban công con tiện ×8, thông tầng thấp ×24, ghế gỗ ×6, chậu hoa ×16,
 // cỏ chân tường ×40 (InstancedMesh), học sinh ×6. KHÔNG làm: rêu decal, tàu/xe (động). Số đo φ, seed cố định.
-import { Acc, PXM, px2w, rng, makePlacer, scan, finish, pot, lamp, stringLights, balcony, pine, bench, student } from './kit.js';
+import { Acc, PXM, px2w, rng, makePlacer, scan, finish, pot, lamp, stringLights, balcony, pine, bench, student, treeLayer, scatterTrees, flowerBed, umbrella, tileRect, grassPatches } from './kit.js';
 import { TOWN_Y } from '../layout.js';
 
 export function buildDetail(ctx, root) {
@@ -24,9 +24,16 @@ export function buildDetail(ctx, root) {
   [-39, 13, 52].forEach(x => bench(A, x, TOWN_Y, Z + 0.2, 0));
   const [hx, hz] = W(615, 570); let nb = 0;
   for (let k = 0; k < 14 && nb < 3; k++) { const a = Math.PI * 0.12 + k * Math.PI * 2 / 14 * 1.0, x = hx + Math.cos(a) * 22.4, z = hz + Math.sin(a) * 13.2; if (Math.abs(x) > 11 && P.take(x, z, 0.9)) { bench(A, x, H(x, z), z, Math.atan2(hx - x, hz - z)); nb++; } }
+  for (const x of [-4, 0, 4, 8]) P.reserve(x, -224.4, 3.0);   // giữ trống lối giữa khu (sweep: lấn 0,2 m ở vòng 1)
   // 5) thông tầng thấp ×24 giữa thông cao (chỗ trống giữa các cây có sẵn)
   scan(P, R, rc(230, 395, 1280, 690), 24, 0.6, (x, z, i) => pine(A, x, H(x, z), z, 0.85 + R() * 0.3, i), 900);
   // 6) học sinh ×6 trên vỉa hè (ra khỏi lối đi: sát chân bồn đèn)
   [-52, -26, -2, 26, 39, 57].forEach((x, i) => student(A, x, TOWN_Y, Z + 0.55, R() * 6.28, i));
-  return finish(root, 'B-detail', A, tl, [], ctx);
+  // ===== vòng 2: cây dày, cỏ sáng, vỉa hè lát đá, bồn hoa, ô dù =====
+  tileRect(A, P, [-62, -193.4, 62, -190.0], TOWN_Y, 1.6, 'stoneCreamL', 'stoneWarmL');   // vỉa hè lát đá cuội trước dãy nhà
+  const ringB = (e, k, n, ms, f) => { let c = 0; for (let i = 0; i < n; i++) for (const m of ms) { const a = i / n * 6.283 + k, x = e.x + Math.cos(a) * e.rx * m, z = e.z + Math.sin(a) * e.rz * m; if (P.take2(x, z, f === 'bed' ? 1.9 : 1.5)) { f === 'bed' ? flowerBed(A, x, H(x, z), z, 1.2, i) : umbrella(A, x, H(x, z), z, i); c++; break; } } return c; };
+  ringB(el(615, 570, 205, 115), 0.5, 14, [1.14, 1.24, 1.34], 'umb'); ringB(el(615, 570, 205, 115), 0.1, 10, [1.14, 1.24, 1.34], 'bed'); ringB(el(930, 565, 112, 75), 0.2, 8, [1.25, 1.4], 'umb'); ringB(el(930, 565, 112, 75), 0.6, 6, [1.25, 1.4], 'bed');
+  grassPatches(A, P, R, [-62, -254, 62, -194], 40, H, 2.6, 5.2);
+  const T = scatterTrees(P, R, [-62, -254, 62, -194], 80, 1.7, [2, 2, 2, 2, 0, 1, 3, 3, 3, 4, 6], H).concat(scatterTrees(P, R, [-62, -254, 62, -194], 40, 0.9, [5], H));
+  return finish(root, 'B-detail', A, tl, treeLayer(T, 'B', ctx), ctx);
 }
