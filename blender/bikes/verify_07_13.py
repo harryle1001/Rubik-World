@@ -55,7 +55,7 @@ def strict_anchor_check(bid: str, anc: dict, objs: dict):
     fr = objs["frame"]
     mw_f = fr.matrix_world
     want_y = bc.to_bl(anc["yen"])
-    saddle_pts = [mw_f @ v.co for v in fr.data.vertices if abs((mw_f @ v.co).y - want_y.y) < 0.09 and abs((mw_f @ v.co).x) < 0.16]
+    saddle_pts = [mw_f @ v.co for v in fr.data.vertices if abs((mw_f @ v.co).y - want_y.y) < 0.06 and abs((mw_f @ v.co).x) < 0.09]
     if not saddle_pts:
         errs.append("saddle missing near yen")
     else:
@@ -113,9 +113,9 @@ def render_preview(bid: str, objs: dict, out_dir: str):
     sc.collection.objects.link(cam_o)
     sc.camera = cam_o
 
-    # Side ortho view (-X -> +X, front on right)
+    # Side ortho view (-X -> +X, front on right), fit both horizontal & vertical extents
     cam_d.type = "ORTHO"
-    cam_d.ortho_scale = span * 1.16
+    cam_d.ortho_scale = max(hi[1] - lo[1], (hi[2] - lo[2]) * (800.0 / 520.0)) * 1.16
     cam_o.location = ctr + Vector((-3.5, 0.0, 0.0))
     d = (ctr - cam_o.location).normalized()
     cam_o.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()

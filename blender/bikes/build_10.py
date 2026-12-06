@@ -58,9 +58,11 @@ def build():
         Vector((0.0, 0.68, 0.36)),
         w1 + Vector((0.0, -0.02, 0.02)),
     ]
-    mb.run(m_dark, bc.add_spline_tube, spine_pts, 0.020, steps_per_seg=2, seg=8)
+    mb.run(m_dark, bc.add_spline_tube, spine_pts, 0.020, steps_per_seg=4, seg=8)
     # Brass pinstripe parallel along spine
-    mb.run(m_brass, bc.add_spline_tube, [p + Vector((0.0, 0.0, 0.014)) for p in spine_pts[:-1]], 0.006, steps_per_seg=2, seg=4)
+    mb.run(m_brass, bc.add_spline_tube, [p + Vector((0.0, 0.0, 0.014)) for p in spine_pts[:-1]], 0.006, steps_per_seg=4, seg=4)
+    # Small mounting bracket from +X fork leg to kickstand anchor
+    mb.run(m_dark, bc.add_tube, Vector((0.056, -0.25, 0.78)), stand_a, 0.011, 0.011, seg=6)
 
     # Rear fork around small wheel w1 + mounting step peg
     for s in (-1, 1):
@@ -130,7 +132,7 @@ def build():
             a0 = a + side * 0.16
             p0 = wc + Vector((side * hub_w * 0.44, math.sin(a0) * 0.038, math.cos(a0) * 0.038))
             p1 = wc + Vector((0.0, math.sin(a) * R_rim, math.cos(a) * R_rim))
-            mb_w.run(mw_spoke, bc.add_tube, p0, p1, 0.0038, 0.0038, seg=3, cap=False)
+            mb_w.run(mw_spoke, bc.add_tube, p0, p1, 0.0046, 0.0046, seg=4, cap=False)
 
         objs[nm] = mb_w.to_object(nm)
 

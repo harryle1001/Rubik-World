@@ -51,9 +51,11 @@ class MatBmesh:
             f.material_index = idx
 
     def run(self, idx: int, fn, *args, **kwargs):
-        n0 = len(self.bm.faces)
+        before = set(self.bm.faces)
         res = fn(self.bm, *args, **kwargs)
-        self.paint_new(n0, idx)
+        for f in self.bm.faces:
+            if f not in before:
+                f.material_index = idx
         return res
 
     def to_object(self, name: str):

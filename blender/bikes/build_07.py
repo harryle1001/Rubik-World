@@ -62,8 +62,8 @@ def build():
         mb.run(m_green, bc.add_tube, crank_c + Vector((s * 0.032, 0.015, 0.0)), drop, 0.015, 0.012, seg=6)
         mb.run(m_green, bc.add_tube, st_top + Vector((s * 0.024, 0.01, -0.02)), drop, 0.013, 0.011, seg=6)
 
-    # Seatpost + sport MTB saddle (top at yen.z)
-    mb.run(m_dark, bc.add_tube, st_top, yen - Vector((0, 0, 0.022)), 0.015, 0.015, seg=8)
+    # Seatpost + sport MTB saddle (top at yen.z; stop seatpost cleanly under saddle shell)
+    mb.run(m_dark, bc.add_tube, st_top, yen - Vector((0, 0, 0.030)), 0.015, 0.015, seg=8)
     mb.run(m_dark, bc.add_tube, st_top - Vector((0, 0, 0.008)), st_top + Vector((0, 0, 0.012)), 0.022, 0.022, seg=8)
     mb.run(m_dark, pm.add_contoured_saddle, yen, style="sport", width=0.132, length=0.25)
 
@@ -90,12 +90,13 @@ def build():
     mb.run(m_dark, pm.add_derailleur, w1, xs=-0.068)
     mb.run(m_chain, bc.add_chain, crank_c, 0.085, w1, 0.058, xs=-0.062)
 
-    # Front brake cable curving down from cockpit to fork arch
+    # Front brake cable curving smoothly from cockpit to fork arch
     mb.run(m_dark, bc.add_spline_tube, [
         truc + Vector((0.04, -0.04, -0.02)),
-        ht_top + Vector((0.05, -0.09, -0.04)),
-        stanchion_end + Vector((0.068, -0.03, 0.01)),
-    ], 0.0045, steps_per_seg=4, seg=4)
+        ht_top + Vector((0.045, -0.065, 0.02)),
+        ht_bot + Vector((0.055, -0.045, -0.04)),
+        stanchion_end + Vector((0.068, -0.025, 0.01)),
+    ], 0.0042, steps_per_seg=4, seg=4)
 
     objs["frame"] = mb.to_object("frame")
 
@@ -136,12 +137,12 @@ def build():
         hub_w = 0.088
 
         mb_w.run(mw_tire, bc.add_torus_yz, wc, R_center, tire_r, seg_maj=22, seg_min=6, sx=1.08)
-        # Knobby lugs kept strictly within outer radius rr + 0.001
-        for i in range(20):
-            a = 2.0 * math.pi * i / 20
+        # Low-profile knobby lugs hugging outer tire radius (within rr + 0.001)
+        for i in range(22):
+            a = 2.0 * math.pi * i / 22
             sa, ca = math.sin(a), math.cos(a)
-            pos = wc + Vector((0.0, sa * (rr - 0.006), ca * (rr - 0.006)))
-            mb_w.run(mw_tire, bc.add_box, pos, (tire_r * 1.85, 0.022, 0.012), euler=(-a, 0.0, 0.0))
+            pos = wc + Vector((0.0, sa * (rr - 0.007), ca * (rr - 0.007)))
+            mb_w.run(mw_tire, bc.add_box, pos, (tire_r * 1.15, 0.016, 0.010), euler=(-a, 0.0, 0.0))
         mb_w.run(mw_rim, bc.add_torus_yz, wc, R_rim, 0.015, seg_maj=22, seg_min=4, sx=1.15)
         mb_w.run(mw_metal, bc.add_disc, wc, 0.025, hub_w, axis="X", seg=8)
         for s in (-1, 1):

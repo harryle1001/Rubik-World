@@ -17,14 +17,14 @@ BIKE_ID = "12"
 def _add_recumbent_seat(bm, yen_bl):
     """Contoured reclined bucket seat whose cushion top sits near yen_bl (0, 0.20, 0.38)."""
     p = Vector(yen_bl)
-    # Profile stations along Y-Z from front lip -> seat pan -> lumbar curve -> reclined shoulder rest
+    # Profile stations along Y-Z: pan top at yen_bl.z (= 0.38), backrest clears wheel1 (y=0.60, r=0.34)
     stations = [
-        (p.y - 0.14, p.z - 0.02, 0.30, 0.042),
-        (p.y - 0.02, p.z - 0.03, 0.34, 0.046),
-        (p.y + 0.12, p.z + 0.02, 0.34, 0.048),
-        (p.y + 0.24, p.z + 0.18, 0.32, 0.046),
-        (p.y + 0.35, p.z + 0.38, 0.28, 0.044),
-        (p.y + 0.42, p.z + 0.56, 0.21, 0.040),
+        (p.y - 0.16, p.z - 0.022, 0.30, 0.036),
+        (p.y - 0.05, p.z - 0.030, 0.34, 0.038),
+        (p.y + 0.04, p.z - 0.008, 0.34, 0.038),
+        (p.y + 0.10, p.z + 0.18,  0.32, 0.038),
+        (p.y + 0.17, p.z + 0.36,  0.28, 0.036),
+        (p.y + 0.23, p.z + 0.53,  0.21, 0.034),
     ]
     rings = []
     for idx, (yy, zz, w, th) in enumerate(stations):
@@ -85,28 +85,33 @@ def build():
     m_metal = mb.mat("rec_metal", "#b8bac2", 0.28, 0.85)
     m_chain = mb.mat("rec_chain", "#48454f", 0.4, 0.7)
 
-    # Blue monotube main frame + black front telescoping boom out to crank_c
+    # Blue monotube main frame routed cleanly UNDER the bucket seat + black front boom out to crank_c
     ht_bot = Vector((0.0, -0.60, 0.40))
     ht_top = Vector((0.0, -0.56, 0.58))
     boom_join = Vector((0.0, -0.64, 0.48))
-    seat_join = Vector((0.0, 0.34, 0.44))
+    seat_under = Vector((0.0, 0.24, 0.30))
 
-    mb.run(m_blue, bc.add_tube, seat_join, boom_join, 0.028, 0.028, seg=10)
+    mb.run(m_blue, bc.add_spline_tube, [
+        seat_under,
+        Vector((0.0, -0.02, 0.36)),
+        Vector((0.0, -0.35, 0.42)),
+        boom_join,
+    ], 0.026, steps_per_seg=3, seg=10)
     mb.run(m_dark, bc.add_tube, boom_join, crank_c, 0.024, 0.023, seg=8)
     mb.run(m_blue, bc.add_tube, ht_bot, ht_top, 0.026, 0.026, seg=10)
 
-    # Under-frame truss + seat mount + rear stays + backrest struts
-    truss_mid = Vector((0.0, -0.05, 0.30))
-    mb.run(m_dark, bc.add_tube, Vector((0.0, -0.54, 0.47)), truss_mid, 0.015, 0.015, seg=6)
-    mb.run(m_dark, bc.add_tube, truss_mid, Vector((0.0, 0.24, 0.45)), 0.016, 0.016, seg=6)
-    mb.run(m_dark, bc.add_tube, Vector((0.0, 0.20, 0.39)), Vector((0.0, 0.24, 0.45)), 0.020, 0.020, seg=6)
+    # Under-frame truss + seat mount + rear stays + backrest struts (all below seat pan, zero clipping)
+    truss_mid = Vector((0.0, -0.05, 0.27))
+    mb.run(m_dark, bc.add_tube, Vector((0.0, -0.54, 0.45)), truss_mid, 0.015, 0.015, seg=6)
+    mb.run(m_dark, bc.add_tube, truss_mid, seat_under, 0.016, 0.016, seg=6)
+    mb.run(m_dark, bc.add_tube, Vector((0.0, 0.18, 0.33)), seat_under, 0.018, 0.018, seg=6)
 
     for s in (-1, 1):
         drop = w1 + Vector((s * 0.064, 0.0, 0.0))
         mb.run(m_dark, bc.add_tube, truss_mid + Vector((s * 0.02, 0.0, 0.0)), drop, 0.013, 0.011, seg=6)
-        mb.run(m_blue, bc.add_tube, seat_join + Vector((s * 0.026, 0.0, 0.0)), drop, 0.015, 0.012, seg=6)
-        # Seat backrest support struts
-        mb.run(m_dark, bc.add_tube, drop + Vector((0, -0.06, 0.02)), Vector((s * 0.08, 0.56, 0.78)), 0.010, 0.010, seg=6)
+        mb.run(m_blue, bc.add_tube, seat_under + Vector((s * 0.026, 0.0, 0.01)), drop, 0.015, 0.012, seg=6)
+        # Seat backrest support struts attached cleanly behind seat back (outside wheel1)
+        mb.run(m_dark, bc.add_tube, drop + Vector((0, -0.02, 0.02)), Vector((s * 0.065, 0.38, 0.72)), 0.010, 0.010, seg=6)
         # Front rigid fork
         mb.run(m_dark, bc.add_tube, ht_bot + Vector((s * 0.056, 0.0, 0.01)), w0 + Vector((s * 0.056, 0.0, 0.0)), 0.017, 0.014, seg=8)
     mb.run(m_dark, bc.add_box, ht_bot + Vector((0, -0.005, 0.005)), (0.132, 0.032, 0.024))

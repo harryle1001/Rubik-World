@@ -61,9 +61,21 @@ def _add_canopy(mb, m_red, m_green, m_yellow, m_wood, ribs_yz, half_w=0.45):
             ang = math.atan2(dz, dy)
             mb.run(m_yellow, bc.add_box, mid, (0.018, L + 0.02, 0.14), euler=(ang, 0.0, 0.0))
 
-    # Front scalloped valence band across the leading rib
+    # Front curved valence band matching the exact 5-point arch of the leading rib
     yf, zf = ribs_yz[0]
-    mb.run(m_yellow, bc.add_box, Vector((0.0, yf - 0.01, zf - 0.02)), (half_w * 1.96, 0.02, 0.11))
+    arch_top = [
+        Vector((-half_w, yf - 0.008, zf)),
+        Vector((-half_w * 0.62, yf - 0.008, zf + 0.085)),
+        Vector((0.0, yf - 0.008, zf + 0.115)),
+        Vector((half_w * 0.62, yf - 0.008, zf + 0.085)),
+        Vector((half_w, yf - 0.008, zf)),
+    ]
+    n_val = len(mb.bm.faces)
+    vt = [mb.bm.verts.new(p) for p in arch_top]
+    vb = [mb.bm.verts.new(p - Vector((0, 0, 0.11))) for p in arch_top]
+    for k in range(len(arch_top) - 1):
+        mb.bm.faces.new((vb[k], vb[k + 1], vt[k + 1], vt[k]))
+    mb.paint_new(n_val, m_yellow)
 
     # 5 radiating wooden ribs per side from pivot mount (x=±0.38, y=0.86, z=0.88) to canopy edges
     for y_r, z_r in ribs_yz:
@@ -127,10 +139,11 @@ def build():
         ], 0.015, steps_per_seg=3, seg=6)
     mb.run(m_green, bc.add_box, ht_bot + Vector((0, -0.005, 0.005)), (0.124, 0.032, 0.024))
 
-    # Front brown fender + headlamp + rider sprung saddle (top at yen.z = 0.95)
+    # Front brown fender + round headlamp with yellow lens + rider sprung saddle (top at yen.z = 0.95)
     mb.run(m_brown, bc.add_fender_arc, w0, r0 + 0.022, 0.068, -0.35, 1.45, seg=10, stays=True, axle=w0, stay_x=0.054)
     mb.run(m_dark, pm.add_lamp, Vector((0.0, -0.59, 0.88)), direction=(0.0, -1.0, -0.08), r=0.038, length=0.055)
-    mb.run(m_chrome, bc.add_tube, st_top, yen - Vector((0, 0, 0.026)), 0.014, 0.014, seg=8)
+    mb.run(m_yellow, bc.add_disc, Vector((0.0, -0.618, 0.876)), 0.034, 0.010, axis="Y", seg=10)
+    mb.run(m_chrome, bc.add_tube, st_top, yen - Vector((0, 0, 0.030)), 0.014, 0.014, seg=8)
     mb.run(m_dark, pm.add_contoured_saddle, yen, style="cruiser", sprung=True, width=0.165, length=0.25)
 
     # Frame struts connecting bicycle to rear axle & passenger cabin
@@ -144,21 +157,20 @@ def build():
         wc_s = w1 if s < 0 else w2
         mb.run(m_brown, bc.add_fender_arc, wc_s, r1 + 0.024, 0.072, -1.10, 1.35, seg=10, stays=True, axle=wc_s, stay_x=0.056)
 
-    # Ornate passenger cabin (footboard + side panels + backrest + red cushions)
-    # Footrest platform slanted forward toward rider
-    mb.run(m_cream, bc.add_box, Vector((0.0, 0.56, 0.45)), (0.76, 0.44, 0.04), euler=(0.06, 0.0, 0.0))
-    mb.run(m_orange, bc.add_box, Vector((0.0, 0.35, 0.52)), (0.76, 0.05, 0.14), euler=(-0.35, 0.0, 0.0))
+    # Ornate passenger cabin (clean aligned footboard + apron + side panels + backrest + red cushions)
+    mb.run(m_cream, bc.add_box, Vector((0.0, 0.56, 0.45)), (0.74, 0.42, 0.035))
+    mb.run(m_orange, bc.add_box, Vector((0.0, 0.34, 0.50)), (0.74, 0.04, 0.12), euler=(-0.32, 0.0, 0.0))
     # Cabin seat base + backrest box
-    mb.run(m_orange, bc.add_box, Vector((0.0, 0.94, 0.58)), (0.78, 0.46, 0.14))
-    mb.run(m_green, bc.add_box, Vector((0.0, 1.18, 0.86)), (0.78, 0.07, 0.48), euler=(-0.14, 0.0, 0.0))
+    mb.run(m_orange, bc.add_box, Vector((0.0, 0.96, 0.58)), (0.78, 0.44, 0.14))
+    mb.run(m_green, bc.add_box, Vector((0.0, 1.19, 0.86)), (0.78, 0.06, 0.48), euler=(-0.12, 0.0, 0.0))
     # Red cushioned seat + backrest
-    mb.run(m_red, bc.add_box, Vector((0.0, 0.92, 0.67)), (0.70, 0.42, 0.09))
-    mb.run(m_red, bc.add_box, Vector((0.0, 1.14, 0.88)), (0.70, 0.08, 0.40), euler=(-0.14, 0.0, 0.0))
-    # Decorated side walls + armrests
+    mb.run(m_red, bc.add_box, Vector((0.0, 0.94, 0.67)), (0.70, 0.40, 0.09))
+    mb.run(m_red, bc.add_box, Vector((0.0, 1.15, 0.88)), (0.70, 0.07, 0.40), euler=(-0.12, 0.0, 0.0))
+    # Decorated side walls + lower side aprons + wooden armrests
     for s in (-1, 1):
-        mb.run(m_green, bc.add_box, Vector((s * 0.38, 0.88, 0.72)), (0.045, 0.54, 0.32))
-        mb.run(m_orange, bc.add_box, Vector((s * 0.39, 0.62, 0.56)), (0.045, 0.46, 0.16), euler=(0.24, 0.0, 0.0))
-        mb.run(m_wood, bc.add_box, Vector((s * 0.38, 0.86, 0.88)), (0.055, 0.48, 0.04))
+        mb.run(m_green, bc.add_box, Vector((s * 0.38, 0.94, 0.73)), (0.042, 0.46, 0.30))
+        mb.run(m_orange, bc.add_box, Vector((s * 0.38, 0.54, 0.52)), (0.040, 0.36, 0.13), euler=(0.20, 0.0, 0.0))
+        mb.run(m_wood, bc.add_box, Vector((s * 0.38, 0.92, 0.89)), (0.054, 0.46, 0.038))
 
     # Folding 5-rib accordion canopy (y=0.45 forward to y=1.30 rear, z=1.50..1.72)
     ribs_yz = [(0.45, 1.54), (0.64, 1.66), (0.86, 1.71), (1.09, 1.66), (1.30, 1.52)]

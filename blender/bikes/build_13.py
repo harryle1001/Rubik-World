@@ -59,8 +59,9 @@ def build():
     mb.run(m_dark, bc.add_tube, Vector((0.0, -0.44, 0.78)), Vector((0.0, -0.50, 0.76)), 0.026, 0.030, seg=10)
     mb.run(m_gold, bc.add_disc, Vector((0.0, -0.504, 0.758)), 0.028, 0.012, axis="Y", seg=10)
 
-    # Seatpost + dark sport saddle (top at yen.z = 0.86)
-    mb.run(m_dark, bc.add_tube, st_top, yen - Vector((0, 0, 0.022)), 0.015, 0.015, seg=8)
+    # Seatpost + dark sport saddle (top at yen.z = 0.86; stop seatpost cleanly under saddle shell)
+    mb.run(m_dark, bc.add_tube, st_top, yen - Vector((0, 0, 0.030)), 0.015, 0.015, seg=8)
+    mb.run(m_dark, bc.add_tube, st_top - Vector((0, 0, 0.008)), st_top + Vector((0, 0, 0.012)), 0.024, 0.024, seg=8)
     mb.run(m_dark, pm.add_contoured_saddle, yen, style="sport", width=0.135, length=0.25)
 
     # Rear cassette + derailleur (-X) + disc calipers (+X) + chain
@@ -86,10 +87,10 @@ def build():
     ms_gold = mb_s.mat("fat_gold", "#e0be42", 0.32, 0.4)
     ms_metal = mb_s.mat("fat_metal", "#b8bac2", 0.28, 0.85)
 
-    stem_b = Vector((0.0, ht_top.y + 0.006, ht_top.z + 0.015))
-    stem_t = Vector((0.0, truc.y - 0.02, truc.z - 0.015))
-    mb_s.run(ms_dark, bc.add_tube, stem_b, Vector((0.0, stem_b.y + 0.01, truc.z - 0.02)), 0.017, 0.017, seg=8)
-    mb_s.run(ms_dark, bc.add_tube, Vector((0.0, stem_b.y + 0.01, truc.z - 0.02)), stem_t, 0.018, 0.018, seg=8)
+    stem_b = Vector((0.0, ht_top.y + 0.004, ht_top.z + 0.012))
+    stem_t = Vector((0.0, truc.y - 0.01, truc.z - 0.015))
+    mb_s.run(ms_dark, bc.add_tube, stem_b, Vector((0.0, truc.y + 0.005, truc.z - 0.02)), 0.017, 0.017, seg=8)
+    mb_s.run(ms_dark, bc.add_tube, Vector((0.0, truc.y + 0.005, truc.z - 0.02)), stem_t, 0.018, 0.018, seg=8)
     mb_s.run(ms_dark, bc.add_spline_tube, [
         grip_r,
         Vector((-0.12, truc.y - 0.01, truc.z - 0.005)),
@@ -112,18 +113,18 @@ def build():
         mw_rim = mb_w.mat("fat_dark", "#252429", 0.45, 0.3)
         mw_metal = mb_w.mat("fat_metal", "#b8bac2", 0.28, 0.85)
 
-        tire_r = 0.068
+        tire_r = 0.056
         R_center = rr - tire_r
-        R_rim = R_center - tire_r * 0.58
+        R_rim = R_center - tire_r * 0.56
         hub_w = 0.135
 
-        mb_w.run(mw_tire, bc.add_torus_yz, wc, R_center, tire_r, seg_maj=22, seg_min=6, sx=1.22)
-        # Wide fat-tire tread blocks within outer radius rr + 0.002
-        for i in range(20):
-            a = 2.0 * math.pi * i / 20
+        mb_w.run(mw_tire, bc.add_torus_yz, wc, R_center, tire_r, seg_maj=22, seg_min=6, sx=1.35)
+        # Low-profile wide fat-tire tread blocks within outer radius rr + 0.001
+        for i in range(22):
+            a = 2.0 * math.pi * i / 22
             sa, ca = math.sin(a), math.cos(a)
-            pos = wc + Vector((0.0, sa * (rr - 0.006), ca * (rr - 0.006)))
-            mb_w.run(mw_tire, bc.add_box, pos, (tire_r * 1.9, 0.024, 0.012), euler=(-a, 0.0, 0.0))
+            pos = wc + Vector((0.0, sa * (rr - 0.008), ca * (rr - 0.008)))
+            mb_w.run(mw_tire, bc.add_box, pos, (tire_r * 1.25, 0.018, 0.010), euler=(-a, 0.0, 0.0))
         mb_w.run(mw_rim, bc.add_torus_yz, wc, R_rim, 0.018, seg_maj=22, seg_min=4, sx=1.85)
         mb_w.run(mw_metal, bc.add_disc, wc, 0.028, hub_w, axis="X", seg=8)
         for s in (-1, 1):

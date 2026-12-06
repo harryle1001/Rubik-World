@@ -59,7 +59,7 @@ def build():
     mb.run(m_dark, bc.add_box, Vector((0.0, 0.36, 0.44)), (0.095, 0.032, 0.036), euler=(-0.6, 0, 0))
 
     # Seatpost + two-tone black/red BMX saddle (top at yen.z = 0.70)
-    mb.run(m_dark, bc.add_tube, st_top, yen - Vector((0, 0, 0.024)), 0.015, 0.015, seg=8)
+    mb.run(m_dark, bc.add_tube, st_top, yen - Vector((0, 0, 0.030)), 0.015, 0.015, seg=8)
     mb.run(m_dark, pm.add_contoured_saddle, yen, style="bmx", width=0.140, length=0.23)
     # Red rear trim under saddle tail (like concept 08)
     mb.run(m_red, bc.add_box, yen + Vector((0.0, 0.085, -0.022)), (0.11, 0.055, 0.016), euler=(-0.15, 0, 0))
@@ -76,11 +76,11 @@ def build():
     ms_chrome = mb_s.mat("bmx_chrome", "#d8dae0", 0.20, 0.90)
     ms_red = mb_s.mat("bmx_red", "#c9382c", 0.36)
 
-    # Quill/steerer extension from ht_top up to BMX top-load stem, then tall 2-piece U-bar with crossbar!
-    stem_base = Vector((0.0, ht_top.y + 0.005, ht_top.z + 0.015))
-    stem_clamp = Vector((0.0, truc.y - 0.02, 0.84))
-    mb_s.run(ms_dark, bc.add_tube, stem_base, stem_clamp, 0.018, 0.018, seg=8)
-    mb_s.run(ms_dark, bc.add_box, stem_clamp + Vector((0, -0.01, 0.01)), (0.046, 0.054, 0.038))
+    # Quill/steerer extension aligned with headtube up to BMX top-load stem, then tall 2-piece U-bar with crossbar!
+    stem_base = Vector((0.0, ht_top.y + 0.002, ht_top.z + 0.015))
+    stem_clamp = Vector((0.0, truc.y - 0.01, 0.84))
+    mb_s.run(ms_dark, bc.add_tube, stem_base, stem_clamp, 0.016, 0.016, seg=8)
+    mb_s.run(ms_dark, bc.add_box, stem_clamp + Vector((0, -0.012, 0.008)), (0.044, 0.048, 0.032))
 
     # Classic tall BMX U-bar rising from stem_clamp to grip_l / grip_r
     elbow_l = Vector((0.155, truc.y - 0.015, 0.87))
@@ -117,15 +117,17 @@ def build():
         mb_w.run(mw_dark, bc.add_disc, wc, 0.028, hub_w, axis="X", seg=8)
         for s in (-1, 1):
             mb_w.run(mw_mag, bc.add_disc, wc + Vector((s * hub_w * 0.44, 0.0, 0.0)), 0.042, 0.010, axis="X", seg=8)
-        # 5-spoke mag star (tapered wide blades with dark inner rib)
+        # 5-spoke mag star: clean white wide blades with subtle dark inner spoke rib (no z-fighting)
         for i in range(5):
             a = 2.0 * math.pi * i / 5 + 0.2
             sa, ca = math.sin(a), math.cos(a)
             p_in = wc + Vector((0.0, sa * 0.032, ca * 0.032))
             p_out = wc + Vector((0.0, sa * R_rim, ca * R_rim))
-            mb_w.run(mw_mag, bc.add_tube, p_in, p_out, 0.019, 0.014, seg=4, cap=False)
-            mb_w.run(mw_dark, bc.add_tube, p_in + Vector((0.0, sa * 0.01, ca * 0.01)),
-                     p_out - Vector((0.0, sa * 0.01, ca * 0.01)), 0.008, 0.006, seg=4, cap=False)
+            mb_w.run(mw_mag, bc.add_tube, p_in, p_out, 0.018, 0.013, seg=4, cap=False)
+            for s in (-1, 1):
+                rib_off = Vector((s * 0.014, 0.0, 0.0))
+                mb_w.run(mw_dark, bc.add_tube, p_in + rib_off + Vector((0.0, sa * 0.014, ca * 0.014)),
+                         p_out + rib_off - Vector((0.0, sa * 0.014, ca * 0.014)), 0.005, 0.004, seg=4, cap=False)
         # Stunt axle pegs on both sides of front and rear axles
         for s in (-1, 1):
             mb_w.run(mw_dark, bc.add_disc, wc + Vector((s * 0.105, 0.0, 0.0)), 0.022, 0.10, axis="X", seg=8)
