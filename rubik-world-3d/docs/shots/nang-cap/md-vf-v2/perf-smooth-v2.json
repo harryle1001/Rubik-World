@@ -1,0 +1,39 @@
+{
+ "tPlay": 23.913,
+ "total": {
+  "frames": 15,
+  "p95": 808.3,
+  "p99": 808.3,
+  "max": 808,
+  "over50": 15,
+  "over100": 15
+ },
+ "rows": [
+  {
+   "name": "spin0",
+   "frames": 15,
+   "jsAvg": 271.6,
+   "p95": 808.3,
+   "p99": 808.3,
+   "max": 808,
+   "over50": 15,
+   "over100": 15,
+   "hidden": 0,
+   "hidMax": 0,
+   "longTasks": 17,
+   "longMax": 844
+  }
+ ],
+ "taps": {
+  "#bMore": [
+   474.8,
+   196.7
+  ]
+ },
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}
