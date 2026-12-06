@@ -12,6 +12,7 @@ import { mat } from '../sample/palette.js';
 import { loadModel } from '../models.js';
 import { heightLocal, toWorld as tw0 } from './plan.js';
 import { freeAll } from '../free.js';
+import { applyBaked } from '../baked.js';
 
 export const NORTH = { u0: -176, u1: -121, gap: 6, hv: 96 };   // 2 nửa: v ∈ [−96, −6] và [6, 96]
 export const OWLERY = { u: -170, v: -18, r: 4.2, h: 34 };
@@ -61,6 +62,7 @@ export function createNorth(ctx, magic, { Y, toWorld, toLocal }) {
       for (let i = 0; i < 21; i++) ow.push(i < 13 ? { c: [OWLERY.u, OWLERY.v], r: 6 + (i % 5) * 3.4, y: Y + 21 + (i * 7) % 21, sp: 0.35 + (i % 4) * 0.1, ph: i * 0.9, s: 0.75 } : { c: [-34, 0], r: 89 + (i % 3) * 21, y: Y + 34 + (i % 4) * 8, sp: 0.06 + (i % 3) * 0.02, ph: i * 1.3, s: 0.9 });
     });
     ctx.scene.add(G);
+    applyBaked('academy-north', G);
   }
   function unbuild() {
     if (!G) return; ctx.scene.remove(G); freeAll(G);

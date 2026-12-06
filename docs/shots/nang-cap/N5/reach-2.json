@@ -1,0 +1,74 @@
+[
+ {
+  "id": "reg:snow",
+  "withDetail": {
+   "startFree": true,
+   "nFree": 24118,
+   "reached": 23989,
+   "reach": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "withoutDetail": {
+   "startFree": true,
+   "nFree": 25741,
+   "reached": 25739,
+   "reach": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "removedGroups": 1
+ },
+ {
+  "id": "reg:village",
+  "withDetail": {
+   "startFree": true,
+   "nFree": 24805,
+   "reached": 24793,
+   "reach": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    false
+   ]
+  },
+  "withoutDetail": {
+   "startFree": true,
+   "nFree": 25772,
+   "reached": 25762,
+   "reach": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    false
+   ]
+  },
+  "removedGroups": 1
+ },
+ {
+  "id": "trainA",
+  "withDetail": {
+   "startFree": false,
+   "nFree": 22761,
+   "reached": 19,
+   "reach": []
+  },
+  "withoutDetail": {
+   "startFree": false,
+   "nFree": 23915,
+   "reached": 19,
+   "reach": []
+  },
+  "removedGroups": 1
+ }
+]

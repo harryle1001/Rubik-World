@@ -11,7 +11,7 @@ export const CFG = {
     msaa: isMobile ? 2 : 4,             // khử răng cưa MSAA (điện thoại 2x, máy tính 4x) trong render target hậu kỳ (máy yếu: tự giảm 2 → 0)
     bloom: !isMobile, bloomStrength: 0.18, bloomRadius: 0.382, bloomThreshold: 0.92,  // bloom tinh tế: chỉ đèn/mặt trời toả, bán kính 1/φ² (điện thoại tắt cho mượt)
     vignette: 0.146,                    // 1/φ⁴: viền tối rất nhẹ, không làm mờ
-    exposure: 0.86, saturation: 1.14, contrast: 1.1, warmth: 0.015,   // chỉnh màu hậu kỳ (ấm, tươi nhẹ)
+    exposure: 0.86, saturation: 1.618, contrast: 1.146, warmth: 0.015,   // chỉnh màu hậu kỳ (ấm, tươi nhẹ)
     anisotropy: isMobile ? 8 : 16,      // lọc dị hướng cho texture (chữ biển, nền) nét khi nhìn xiên
     lowFps: 50, highFps: 57,            // tự giảm (độ phân giải động trước, rồi mới hạ mức) / tăng chất lượng theo FPS; giữa 2 ngưỡng: giữ nguyên
   },
@@ -22,7 +22,7 @@ export const CFG = {
   player: { walk: 5.5, run: 9.5, jump: 7.5, gravity: 22 },
   // tầm nhìn (nâng cấp 3h the-gioi): máy tính sương bắt đầu 178 m (≈ 110·φ), đặc hẳn 377 m (Fibonacci) = mặt cắt xa → thấy trọn đảo (R 305 m) từ cổng trường;
   // điện thoại 144 → 322 m (≈ 199·φ), giữ ngân sách draw call (perf.js vẫn ẩn vật nhỏ ở xa). Vật khuất hẳn trong sương thì không vẽ.
-  view: { fogNear: isMobile ? 144 : 178, far: isMobile ? 322 : 377 },
+  view: { fogNear: isMobile ? 144 : 233, far: isMobile ? 322 : 377 },
   camera: { distance: 15, height: 2.6, pitch: 0.62, follow: 7 },   // camera xa + cao: nhân vật nhỏ, thấy toàn cảnh
   toon: { steps: [0.42, 0.62, 0.82, 1.0] },   // 4 bậc sáng mềm của MeshToonMaterial (bóng không quá tối)
   outline: { thickness: 0.022, ref: 13, color: '#3d2b3f' },   // viền mảnh nâu tím; dày theo khoảng cách (chuẩn ở 13 m) → đều nét trên màn hình

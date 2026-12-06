@@ -12,6 +12,9 @@ import { Batch } from './geo.js';
 import { terrainGeo, GRID } from './island.js';
 import { FOREST, CLIFF, lakeAt, forestDist, toWorld, toLocal, PLAT } from './plan.js';
 import { L as CL } from './castle.js';
+import { applyBaked } from '../baked.js';
+import { freeAll } from '../free.js';
+import { buildDetail as buildForestDetail } from '../detail/acad-forest.js';
 
 const FL = FOREST.lake, M = CFG.isMobile, GA = Math.PI * (3 - Math.sqrt(5));
 const LOAD = 233, UNLOAD = 377;
@@ -148,13 +151,15 @@ export function createForest(ctx) {
     const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
     const fmat = new THREE.PointsMaterial({ size: 0.34, map: glowTex, color: '#d8ff9a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     const flies = new THREE.Points(fg, fmat); flies.frustumCulled = false; group.add(flies);
+    buildForestDetail(ctx, group);
     scene.add(group);
     F = { group, glowMat, glowMush, runeMat, mist, ms, fp, fg, fmat, seed, setVines, fl, fcol, get flowers() { return flowers; }, lampPts: glowP };
     for (const p of plugs) p.build && p.build(F);
+    applyBaked('academy-forest', group);
   }
   function unbuild() {
     if (!F) return; for (const p of plugs) p.unbuild && p.unbuild();
-    scene.remove(F.group); F.group.traverse(o => { if (o.geometry && !o.isInstancedMesh) o.geometry.dispose(); }); F = null;
+    scene.remove(F.group); F.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); freeAll(F.group); F = null;
   }
 
   // ---------- cầu thang Tháp Gió ⇄ cổng rừng; tên vùng ----------
