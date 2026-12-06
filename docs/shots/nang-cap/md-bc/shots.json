@@ -6,12 +6,12 @@
       "id": "B",
       "n": "Đồi thông & Phố Đà Lạt",
       "ground": {
-        "calls": 241,
-        "tris": 772910
+        "calls": 259,
+        "tris": 793074
       },
       "top": {
-        "calls": 192,
-        "tris": 546234
+        "calls": 243,
+        "tris": 643854
       },
       "detail": {
         "visible": true,
@@ -133,12 +133,12 @@
       "id": "C",
       "n": "Thư viện & Phố mua sắm",
       "ground": {
-        "calls": 132,
-        "tris": 446115
+        "calls": 161,
+        "tris": 527349
       },
       "top": {
-        "calls": 128,
-        "tris": 398013
+        "calls": 153,
+        "tris": 443829
       },
       "detail": {
         "visible": true,
@@ -250,5 +250,5 @@
     "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
     "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
   ],
-  "warnCount": 18
+  "warnCount": 16
 }
