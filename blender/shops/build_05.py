@@ -146,12 +146,17 @@ def generate_textures():
     ad = ImageDraw.Draw(at)
 
     # Q1: Áo dài đỏ hoạ tiết vàng (PIL y=0 tương ứng UV v=1 ở đỉnh cổ áo, y=1023 tương ứng v=0.5 ở gấu áo)
+    # Với lathe bắt đầu ở sau lưng (+Y) thì u=0.5 (x=512) nằm chính giữa mặt trước (-Y)
     ad.rectangle([0, 0, 1023, 1023], fill=hex_to_rgb255(PAL["do"]) + (255,))
     ad.rectangle([0, 0, 1023, 28], fill=gold_hi)
-    # Đường nẹp khuy vàng chéo nhẹ từ cổ xuống ngực
-    ad.line([(500, 28), (610, 220), (610, 440)], fill=gold_hi, width=10)
-    for ky in (120, 195, 270):
-        ad.ellipse([596 if ky > 140 else 530, ky - 8, (624 if ky > 140 else 558), ky + 8], fill=gold_hi)
+    # Đường nẹp khuy vàng chéo sang ngực trái người mặc (x=512 -> 618) + 3 khuy đồng
+    ad.line([(504, 28), (618, 210), (618, 430)], fill=ink, width=16)
+    ad.line([(504, 28), (618, 210), (618, 430)], fill=gold_hi, width=10)
+    for kx, ky in ((544, 96), (586, 162), (618, 238)):
+        ad.ellipse([kx - 14, ky - 9, kx + 14, ky + 9], fill=gold_hi, outline=ink, width=3)
+    # Đường xẻ tà hai bên hông (u=0.25 -> x=256, u=0.75 -> x=768)
+    for sx in (256, 768):
+        ad.line([(sx, 530), (sx, 1020)], fill=gold, width=6)
     # Hoa văn vàng dọc gấu tà áo (y in 800..1010)
     ad.line([(0, 815), (1023, 815)], fill=gold_hi, width=6)
     ad.line([(0, 995), (1023, 995)], fill=gold, width=10)
@@ -178,13 +183,13 @@ def generate_textures():
         ad.rectangle([sx + 56, 1024, sx + 64, 2047], fill=gold)
         ad.rectangle([sx + 116, 1024, sx + 128, 2047], fill=(214, 118, 140, 255))
 
-    # Q4: Bảng số đo may mặc + thước dây (bottom-right: x 1024..2047, y 1024..2047)
-    ad.rectangle([1024, 1024, 2047, 2047], fill=cream)
-    ad.rectangle([1048, 1048, 2023, 2023], outline=hex_to_rgb255(PAL["go_toi"]) + (255,), width=14)
+    # Q4: Bảng số đo may mặc + thước dây (x 1024..2047, y 1024..1842) + mặt kính gương soi (y 1856..2032)
+    ad.rectangle([1024, 1024, 2047, 1848], fill=cream)
+    ad.rectangle([1048, 1048, 2023, 1836], outline=hex_to_rgb255(PAL["go_toi"]) + (255,), width=14)
     f_hdr = _load_font(62)
     f_sub = _load_font(40)
-    ad.text((1140, 1105), "BẢNG SỐ ĐO MAY", font=f_hdr, fill=ink)
-    ad.line([(1110, 1195), (1950, 1195)], fill=hex_to_rgb255(PAL["dong"]) + (255,), width=6)
+    ad.text((1140, 1095), "BẢNG SỐ ĐO MAY", font=f_hdr, fill=ink)
+    ad.line([(1110, 1182), (1950, 1182)], fill=hex_to_rgb255(PAL["dong"]) + (255,), width=6)
     lines = [
         "• Áo dài truyền thống",
         "• Áo choàng lụa thêu",
@@ -192,11 +197,19 @@ def generate_textures():
         "• Nhận may lấy ngay",
     ]
     for idx, ln in enumerate(lines):
-        ad.text((1120, 1245 + idx * 92), ln, font=f_sub, fill=hex_to_rgb255(PAL["go_toi"]) + (255,))
-    ad.rectangle([1080, 1720, 1980, 1820], fill=gold_hi, outline=ink, width=4)
+        ad.text((1120, 1222 + idx * 88), ln, font=f_sub, fill=hex_to_rgb255(PAL["go_toi"]) + (255,))
+    ad.rectangle([1080, 1645, 1980, 1745], fill=gold_hi, outline=ink, width=4)
     for tx in range(1100, 1970, 28):
         hh = 48 if ((tx - 1100) // 28) % 5 == 0 else 26
-        ad.line([(tx, 1720), (tx, 1720 + hh)], fill=ink, width=3)
+        ad.line([(tx, 1645), (tx, 1645 + hh)], fill=ink, width=3)
+
+    # Dải mặt gương soi kính xanh bạc + vệt loáng chéo (v 0.012..0.090)
+    ad.rectangle([1040, 1860, 2032, 2032], fill=(208, 224, 232, 255))
+    for i_g in range(172):
+        shade = int(202 + (i_g / 172.0) * 28)
+        ad.line([(1040, 1860 + i_g), (2032, 1860 + i_g)], fill=(shade, min(255, shade + 14), min(255, shade + 22), 255))
+    ad.polygon([(1180, 2032), (1340, 2032), (1680, 1860), (1520, 1860)], fill=(242, 249, 252, 255))
+    ad.polygon([(1400, 2032), (1465, 2032), (1805, 1860), (1740, 1860)], fill=(238, 246, 250, 255))
 
     at.save(atlas_path)
     return sign_path, atlas_path
@@ -353,7 +366,7 @@ class MeshBuilder:
     ):
         """Tạo khối xoay hữu cơ (váy áo dài / áo choàng xếp nếp) theo danh sách (z_rel, rx, ry)."""
         rings = []
-        ang_start = 0.42 if open_front else 0.0
+        ang_start = 0.42 if open_front else math.pi
         ang_span = (2.0 * math.pi - 0.84) if open_front else 2.0 * math.pi
         steps = segs + (1 if open_front else 0)
         cz_r, sz_r = math.cos(rot_z), math.sin(rot_z)
@@ -741,14 +754,15 @@ def build_exterior(sign_path, atlas_path):
         uv_rect=(0.0, 0.0, 1.0, 1.0),
     )
 
-    # 4 chậu cây sum suê trên ban công (2 cây cao 2 bên + 2 chậu giữa ló lá trên biển hiệu)
-    for px, py, pcol, sc, tall in (
-        (-2.36, Y_FRONT - 0.34, PAL["cua_chop"], 1.42, True),
-        (-0.56, Y_FRONT - 0.30, PAL["kinh"], 1.24, True),
-        (0.46, Y_FRONT - 0.30, PAL["go"], 1.20, True),
-        (2.36, Y_FRONT - 0.34, PAL["cua_chop"], 1.42, True),
+    # 4 chậu cây sum suê trên ban công (2 cây cao 2 bên + kệ gỗ nhỏ nâng 2 chậu giữa ló rõ trên biển hiệu)
+    mb.add_box(-0.05, Y_FRONT - 0.30, 3.66, 1.38, 0.32, 0.26, PAL["go_toi"], mat_idx=VC)
+    for px, py, pz, pcol, sc, tall in (
+        (-2.36, Y_FRONT - 0.34, 3.53, PAL["cua_chop"], 1.44, True),
+        (-0.50, Y_FRONT - 0.30, 3.79, PAL["kinh"], 1.18, True),
+        (0.42, Y_FRONT - 0.30, 3.79, PAL["go"], 1.15, True),
+        (2.36, Y_FRONT - 0.34, 3.53, PAL["cua_chop"], 1.44, True),
     ):
-        build_potted_plant(mb, px, py, 3.53, pcol, scale=sc, vcol_idx=VC, tall=tall)
+        build_potted_plant(mb, px, py, pz, pcol, scale=sc, vcol_idx=VC, tall=tall)
 
     # 4. Cửa sổ tầng 2: 3 cửa trước (cửa giữa không cửa chớp như concept) + 2 cửa hông phải
     for wx in (-1.72, 0.0, 1.72):
@@ -935,7 +949,7 @@ def build_interior_room(mats):
         mb.add_cyl(0.0, by, SLAB_Z + rh - 0.22, 0.015, 0.015, 0.22, 6, PAL["sat"], mat_idx=MT)
         mb.add_sphere(0.0, by, SLAB_Z + rh - 0.42, 0.18, 0.18, 0.16, 12, 8, PAL["vang"], mat_idx=VC)
 
-    # Bảng số đo may mặc treo tường sau (dùng Q4 atlas_05.png)
+    # Bảng số đo may mặc treo tường sau (dùng vùng trên Q4 atlas_05.png: v 0.105..0.49)
     mb.add_box(0.35, rd_b - 0.02, SLAB_Z + 2.38, 1.16, 0.04, 0.86, PAL["go_toi"], mat_idx=VC)
     mb.add_quad(
         (-0.20, rd_b - 0.045, SLAB_Z + 1.98),
@@ -944,7 +958,7 @@ def build_interior_room(mats):
         (-0.20, rd_b - 0.045, SLAB_Z + 2.78),
         PAL["trang"],
         mat_idx=AT,
-        uv_rect=(0.51, 0.01, 0.99, 0.49),
+        uv_rect=(0.51, 0.105, 0.99, 0.49),
     )
     return mb.build_object()
 
@@ -980,17 +994,19 @@ def build_item_02_seller(mats, cx=-1.45, cy=1.22):
     mb.add_box(cx, cy - 0.125, z + 0.88, 0.20, 0.04, 0.30, PAL["hong"], mat_idx=VC)
     for sx in (-0.07, 0.07):
         mb.add_box(cx + sx, cy - 0.05, z + 1.06, 0.032, 0.16, 0.02, PAL["hong"], mat_idx=VC)
-    # Cổ & thước dây vàng gọn gàng vòng quanh cổ rủ trước ngực
+    # Cổ & thước dây vàng nổi bật rõ phía trước tạp dề hồng + vạch chia thước dây
     mb.add_cyl(cx, cy, z + 1.12, 0.048, 0.055, 0.10, 10, PAL["da"], mat_idx=VC)
-    mb.add_cyl(cx, cy - 0.01, z + 1.075, 0.078, 0.078, 0.022, 14, PAL["vang"], mat_idx=VC)
-    for sx in (-0.064, 0.064):
-        mb.add_box(cx + sx, cy - 0.142, z + 0.92, 0.028, 0.016, 0.25, PAL["vang"], mat_idx=VC)
+    mb.add_cyl(cx, cy - 0.015, z + 1.078, 0.088, 0.088, 0.024, 14, PAL["vang"], mat_idx=VC)
+    for sx in (-0.068, 0.068):
+        mb.add_box(cx + sx, cy - 0.152, z + 0.91, 0.030, 0.016, 0.27, PAL["vang"], mat_idx=VC)
+        for tz in (0.81, 0.86, 0.91, 0.96, 1.01):
+            mb.add_box(cx + sx, cy - 0.161, z + tz, 0.014, 0.004, 0.006, PAL["muc"], mat_idx=VC)
     # Hai tay buông tự nhiên kèm bàn tay tròn
     for side in (-1, 1):
         mb.add_sphere(cx + side * 0.155, cy, z + 1.02, 0.048, 0.048, 0.048, 10, 6, PAL["trang"], mat_idx=VC)
         mb.add_cyl(cx + side * 0.20, cy - 0.02, z + 0.89, 0.040, 0.044, 0.26, 10, PAL["da"], mat_idx=VC, rot=(-0.15, -side * 0.24, 0))
         mb.add_sphere(cx + side * 0.23, cy - 0.04, z + 0.76, 0.038, 0.038, 0.038, 10, 6, PAL["da"], mat_idx=VC)
-    # Đầu tròn dễ thương + tóc mái rẽ ngôi mềm mại + búi tóc + mắt cười má hồng
+    # Đầu tròn dễ thương + tóc mái rẽ ngôi mềm mại + búi tóc + mắt cười má hồng + nụ cười cong
     mb.add_sphere(cx, cy, z + 1.32, 0.195, 0.185, 0.19, 16, 10, PAL["da"], mat_idx=VC)
     mb.add_sphere(cx, cy + 0.035, z + 1.36, 0.205, 0.19, 0.18, 16, 10, PAL["muc"], mat_idx=VC)
     # Tóc mái rẽ ngôi nhẹ hai bên trán
@@ -1000,7 +1016,8 @@ def build_item_02_seller(mats, cx=-1.45, cy=1.22):
     for sx in (-0.072, 0.072):
         mb.add_sphere(cx + sx, cy - 0.175, z + 1.31, 0.020, 0.012, 0.024, 8, 6, PAL["muc"], mat_idx=MT)
         mb.add_sphere(cx + sx * 1.45, cy - 0.16, z + 1.27, 0.030, 0.012, 0.018, 8, 6, PAL["da_hong"], mat_idx=VC)
-    mb.add_sphere(cx, cy - 0.180, z + 1.268, 0.016, 0.009, 0.010, 8, 6, PAL["da_hong"], mat_idx=VC)
+    for mx, mz, rz in ((-0.015, 1.266, 0.35), (0.015, 1.266, -0.35)):
+        mb.add_box(cx + mx, cy - 0.181, z + mz, 0.028, 0.008, 0.007, PAL["muc"], mat_idx=VC, rot=(0.0, rz, 0.0))
     return mb.build_object()
 
 
@@ -1082,8 +1099,8 @@ def build_item_07_low_cabinet(mats, cx=-2.26, cy=-1.15):
 
 
 def build_item_08_mirror(mats, cx=0.35, cy=3.48):
-    """08-guong-thu: Gương soi đứng khung gỗ có chân chữ A & núm đồng."""
-    VC, MR, MT = 0, 2, 3
+    """08-guong-thu: Gương soi đứng khung gỗ có chân chữ A, núm đồng & mặt kính loáng sáng."""
+    VC, AT, MR, MT = 0, 1, 2, 3
     mb = MeshBuilder("08-guong-thu", mats)
     for sx in (-0.38, 0.38):
         mb.add_box(cx + sx, cy, SLAB_Z + 0.85, 0.055, 0.055, 1.70, PAL["go"], mat_idx=VC, mul=0.88)
@@ -1093,6 +1110,19 @@ def build_item_08_mirror(mats, cx=0.35, cy=3.48):
     tilt = -0.08
     mb.add_box(cx, cy, SLAB_Z + 0.96, 0.68, 0.045, 1.48, PAL["go"], mat_idx=VC, rot=(tilt, 0, 0))
     mb.add_box(cx, cy - 0.024, SLAB_Z + 0.96, 0.56, 0.015, 1.36, PAL["trang"], mat_idx=MR, rot=(tilt, 0, 0))
+    # Mặt kính trước có vệt phản chiếu chéo (dùng dải kính Q4 atlas_05.png, hiện rõ cả Cycles lẫn Three.js)
+    c_t, s_t = math.cos(tilt), math.sin(tilt)
+    def mpt(lx, ly, lz):
+        return (cx + lx, cy + ly * c_t - lz * s_t, SLAB_Z + 0.96 + ly * s_t + lz * c_t)
+    mb.add_quad(
+        mpt(-0.275, -0.033, -0.675),
+        mpt(0.275, -0.033, -0.675),
+        mpt(0.275, -0.033, 0.675),
+        mpt(-0.275, -0.033, 0.675),
+        PAL["trang"],
+        mat_idx=AT,
+        uv_rect=(0.515, 0.012, 0.985, 0.090),
+    )
     return mb.build_object()
 
 
@@ -1143,7 +1173,7 @@ def build_item_09_fitting_curtain(mats, cx=2.02, cy=3.12):
         if i % 3 == 0:
             mb.add_cyl(corner_x + math.cos(a) * rad, corner_y + math.sin(a) * rad, z_rod, 0.026, 0.026, 0.018, 10, PAL["dong"], mat_idx=MT, rot=(0, math.pi / 2, a + math.pi / 2))
 
-    # Lưới mặt rèm kép (2 mặt trước/sau nhẹ) UV-map vào Q3 (u 0.01..0.49, v 0.01..0.49)
+    # Lưới mặt rèm UV-map vào Q3 (m_atlas đặt double-sided nên nhìn rõ cả mặt trong lẫn ngoài)
     rgba_w = hex_to_srgb(PAL["trang"])
     for i in range(n_curt):
         u0 = 0.01 + (i / n_curt) * 0.48
@@ -1162,6 +1192,7 @@ def build_interior(atlas_path):
     """Dựng toàn bộ nội thất 05-trong.glb (≤ 6 vật liệu, ≤ 30.000 tam giác)."""
     m_vcol = _mat_vcol("mat_int_vcol", roughness=0.76)
     m_atlas = _mat_tex("mat_int_atlas", atlas_path, roughness=0.70)
+    m_atlas.use_backface_culling = False
     m_mirror = _mat_mirror("mat_int_mirror")
     m_metal = _mat_vcol("mat_int_metal", roughness=0.32, metallic=0.76)
     m_shutter = _mat_vcol("mat_int_shutter", roughness=0.72)
