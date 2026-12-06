@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const BLENDER = process.env.BLENDER || 'D:/Apps/Blender-5.3/blender.exe';
+const BLENDER = process.env.BLENDER || 'E:/Apps/Blender-5.3/blender.exe';
 const opt = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('=')[1];
 const zone = opt('zone'); if (!zone) { console.log('Dùng: node tools/bake/run.mjs --zone=lighthouse'); process.exit(2); }
 if (!process.argv.includes('--chi-nuong')) execFileSync(process.execPath, [path.join(ROOT, 'tools/bake/export-zone.mjs'), `--zone=${zone}`, ...(opt('url') ? [`--url=${opt('url')}`] : [])], { stdio: 'inherit' });
