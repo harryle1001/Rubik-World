@@ -3,7 +3,7 @@
 blender -b --factory-startup --python render_all.py -- <danh-sach.txt> <thu-muc-ra> <phan> <so-phan>
   danh-sach.txt: mỗi dòng 1 đường dẫn .glb/.gltf/.fbx/.blend (tương đối gốc E:/CLAUDE CODE hoặc tuyệt đối)
   phan / so-phan: tiến trình này lấy các dòng i % so-phan == phan
-  Card: biến C3D_GPU=4060|1080|all (xem c3d.gpu).
+  Card: biến C3D_GPU=1080 (mặc định, việc nặng) | 4060 — mỗi tiến trình đúng 1 card, không gộp 2 card (xem c3d.gpu).
 Ảnh ra: <thu-muc-ra>/<đường dẫn thay / bằng __>.png, khổ φ 1100×680, góc 3/4, nắng + trời.
 """
 import sys, os, re, math, time

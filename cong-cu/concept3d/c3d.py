@@ -132,16 +132,18 @@ def norm_views(concepts):
 
 # ---------------------------------------------------------------- GPU
 def gpu(sc=None, samples=32):
-    """Cycles trên CẢ HAI card NVIDIA (RTX 4060 Ti + GTX 1080 Ti) chạy song song, không bao giờ CPU.
-    Biến môi trường C3D_GPU chọn card: all (mặc định) | 4060 | 1080 — để 2 việc chạy song song, mỗi việc 1 card.
-    Không thấy card NVIDIA → RuntimeError (luật: render 3D chỉ trên card NVIDIA)."""
+    """Cycles trên MỘT card NVIDIA — 2 card không bao giờ làm chung 1 việc (luật người dùng 2026-12-06 21h:
+    gộp 2 card vào 1 render dễ lỗi). Việc nặng → GTX 1080 Ti (11 GB, mặc định); việc nhẹ/song song → C3D_GPU=4060.
+    Card được chọn không có → dùng card còn lại. Không có card NVIDIA → RuntimeError (cấm render CPU)."""
     sc = sc or bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "GPU"
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
-    want = os.environ.get("C3D_GPU", "all").lower()
-    ok = (lambda n: "NVIDIA" in n) if want == "all" else (lambda n: want in n)
+    want = os.environ.get("C3D_GPU", "1080").lower()
+    if want not in ("1080", "4060"):
+        want = "1080"
+    order = [want, "4060" if want == "1080" else "1080"]
     prefs = bpy.context.preferences.addons["cycles"].preferences
     for backend in ("OPTIX", "CUDA"):
         try:
@@ -149,12 +151,13 @@ def gpu(sc=None, samples=32):
             prefs.get_devices()
         except Exception:
             continue
-        devs = [d for d in prefs.devices if d.type == backend and ok(d.name)]
-        if devs:
-            for d in prefs.devices:
-                d.use = d in devs  # CPU luôn tắt
-            return f"{backend}:" + " + ".join(d.name for d in devs)
-    raise RuntimeError(f"Không thấy card NVIDIA ({want}) cho Cycles (OptiX/CUDA) — cấm render bằng CPU.")
+        for card in order:
+            devs = [d for d in prefs.devices if d.type == backend and card in d.name][:1]
+            if devs:
+                for d in prefs.devices:
+                    d.use = d in devs  # đúng 1 card, CPU luôn tắt
+                return f"{backend}:{devs[0].name}"
+    raise RuntimeError(f"Không thấy card NVIDIA ({order}) cho Cycles (OptiX/CUDA) — cấm render bằng CPU.")
 
 
 # ---------------------------------------------------------------- ảnh <-> numpy (giữ nguyên giá trị sRGB như file)
