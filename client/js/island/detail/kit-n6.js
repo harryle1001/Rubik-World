@@ -165,7 +165,7 @@ export function stall(A, x, y, z, ry, k = 0) { A.n.stall = (A.n.stall || 0) + 1;
   [px, pz] = at(0, -0.62); A.box(px, y, pz, 2.3, 1.7, 0.08, 'wood', ry); [px, pz] = at(0, -0.67); A.box(px, y + 1.25, pz, 2.3, 0.45, 0.04, a, ry); A.box(px, y + 0.9, pz, 2.3, 0.1, 0.04, 'flowerWhite', ry);   // vách sau + dải màu
   for (let i = 0; i < 5; i++) { [px, pz] = at(-0.85 + i * 0.425, 0.45); const kk = k + i; if (i % 2) A.sph(px, y + 1.1, pz, 0.16, rubikCol(kk), false, 0.9); else A.box(px, y + 0.91, pz, 0.32, 0.26, 0.3, rubikCol(kk), ry); }
   [px, pz] = at(0, 0.85); A.box(px, y + 1.95, pz, 1.5, 0.3, 0.05, 'stoneCreamL', ry); A.box(px, y + 1.99, pz + 0.0, 1.3, 0.2, 0.06, 'woodD', ry);
-  A.solid(x, z, 2.6, 1.7, ry, y + 2.4);
+  A.solid(x, z, 2.75, 2.05, ry, y + 2.4);
 }
 /** Ki-ốt 2,6 × 2,6 × 2,6: thân xanh, viền trắng, cửa sổ bán hàng, mái chóp 4 mặt, biển + mái hiên sọc. */
 export function kiosk(A, x, y, z, ry, k = 0) { A.n.kiosk = (A.n.kiosk || 0) + 1;
@@ -203,14 +203,14 @@ export function planter(A, x, y, z, k = 0, ry = 0) { A.n.planter = (A.n.planter 
   for (let i = 0; i < 7; i++) { const a = i * 2.4 + k; A.sph(x + Math.cos(a) * 0.55, y + 0.82 + (i % 3) * 0.2, z + Math.sin(a) * 0.55, 0.1, ['flowerRed', 'flowerYellow', 'flowerPink', 'flowerWhite'][(i + k) % 4]); }
   A.solid(x, z, 1.7, 1.7, ry, y + 1.5);
 }
-/** Luống hoa dài (len × 0,5 × 1): viền đá, đất, lá, 30 bông 4 màu. */
+/** Luống hoa dài (len × 0,5 × 1): viền đá, đất, lá, hoa đỏ/hồng/vàng dày. */
 export function flowerBed(A, x, y, z, ry, R, len = 4.2, k = 0) { A.n.bed = (A.n.bed || 0) + 1;
-  const at = rot(x, z, ry), w = 1.0;
-  A.box(x, y, z, len, 0.42, w, 'stoneWarm', ry); A.box(x, y + 0.4, z, len - 0.16, 0.08, w - 0.16, 'soil', ry); A.box(x, y + 0.46, z, len - 0.3, 0.14, w - 0.3, 'leafD', ry);
-  const cols = [['flowerRed', 'flowerYellow', 'rubikO'], ['flowerYellow', 'flowerRed', 'flowerPink'], ['rubikO', 'flowerYellow', 'flowerWhite']][k % 3], n = Math.round(len * 11);
-  for (let i = 0; i < n; i++) { const u = (R() - 0.5) * (len - 0.4), v = (R() - 0.5) * (w - 0.3), [px, pz] = at(u, v);
-    if (i % 4 === 0) A.ico(px, y + 0.58, pz, 0.15 + R() * 0.05, R() < 0.5 ? 'leaf' : 'leafD', 0.7); else A.sph(px, y + 0.64 + R() * 0.1, pz, 0.085 + R() * 0.03, cols[i % 3]); }
-  A.solid(x, z, len, w, ry, y + 0.5);
+  const at = rot(x, z, ry), w = 1.1;
+  A.box(x, y, z, len, 0.42, w, 'stoneWarm', ry); A.box(x, y + 0.4, z, len - 0.14, 0.08, w - 0.14, 'soil', ry); A.box(x, y + 0.46, z, len - 0.24, 0.16, w - 0.24, 'leafD', ry);
+  const cols = [['flowerRed', 'flowerPink', 'flowerYellow', 'rubikO'], ['flowerYellow', 'flowerRed', 'flowerPink', 'flowerRed'], ['flowerPink', 'flowerYellow', 'flowerRed', 'rubikO']][k % 3], n = Math.round(len * 18);
+  for (let i = 0; i < n; i++) { const u = (R() - 0.5) * (len - 0.34), v = (R() - 0.5) * (w - 0.24), [px, pz] = at(u, v);
+    if (i % 5 === 0) A.ico(px, y + 0.6, pz, 0.16 + R() * 0.05, R() < 0.5 ? 'leaf' : 'leafD', 0.72); else A.sph(px, y + 0.65 + R() * 0.12, pz, 0.095 + R() * 0.035, cols[i % 4]); }
+  A.solid(x, z, len, w, ry, y + 0.55);
 }
 /** Hàng rào cây cắt tỉa (len × 0,8 × 0,8): khối lá bo + 3 chỏm. */
 export function hedge(A, x, y, z, ry, len = 2.6, k = 0) { A.n.hedge = (A.n.hedge || 0) + 1;
@@ -218,13 +218,14 @@ export function hedge(A, x, y, z, ry, len = 2.6, k = 0) { A.n.hedge = (A.n.hedge
   const m = Math.max(2, Math.round(len / 0.9)); for (let i = 0; i < m; i++) { const [px, pz] = at(-len / 2 + (i + 0.5) * len / m, 0); A.ico(px, y + 0.34, pz, 0.4, i % 2 ? 'leafD' : 'leaf', 0.7, i + k); }
   A.solid(x, z, len, 0.85, ry, y + 0.6);
 }
-/** Cây tán tròn (3 × 4,2 × 3): thân, 2 cành, tán 4–5 khối lá chia 1 (kiểu low-poly "cục"). */
-export function tree(A, x, y, z, s = 1, k = 0) { A.n.tree = (A.n.tree || 0) + 1;
-  const c1 = ['leaf', 'grass', 'leaf', 'grassD'][k % 4], c2 = k % 3 ? 'leafD' : 'leaf', h = 1.7 * s;
+/** Cây tán tròn (3 × 4,2 × 3): thân, 2 cành, tán 4–5 khối lá chia 1 (kiểu low-poly "cục"). pal: 'gold' | 'orange' | null. */
+export function tree(A, x, y, z, s = 1, k = 0, pal = null) { A.n.tree = (A.n.tree || 0) + 1;
+  const c1 = pal === 'gold' ? 'rubikY' : pal === 'orange' ? 'rubikO' : ['leaf', 'grass', 'leaf', 'grassD'][k % 4];
+  const c2 = pal === 'gold' ? 'flowerYellow' : pal === 'orange' ? 'rubikY' : (k % 3 ? 'leafD' : 'leaf'), h = 1.7 * s;
   A.cyl(x, y, z, 0.22 * s, h, 'woodD', 6); A.cyl(x + 0.1 * s, y + 0.9 * s, z, 0.1 * s, 1.0 * s, 'woodD', 5, false, -0.7);
   A.ico(x, y + h + 1.0 * s, z, 1.35 * s, c1, 0.95, k); A.ico(x + 0.7 * s, y + h + 0.5 * s, z + 0.3 * s, 0.95 * s, c2, 0.9, k + 1); A.ico(x - 0.7 * s, y + h + 0.6 * s, z - 0.3 * s, 0.9 * s, c1, 0.9, k + 2);
   A.ico(x + 0.1 * s, y + h + 1.7 * s, z - 0.2 * s, 0.8 * s, c2, 0.85, k + 3); if (k % 2) A.ico(x - 0.3 * s, y + h + 0.3 * s, z + 0.7 * s, 0.7 * s, c2, 0.85, k + 4);
-  A.solid(x, z, 0.6, 0.6, 0, y + 3);
+  A.solid(x, z, 0.7, 0.7, 0, y + 3.2);
 }
 /** Bảng tin 1,6 × 2 × 0,2: 2 cột gỗ, khung, nền kem, 7 tờ giấy màu, mái nhỏ. ry = hướng mặt bảng. */
 export function board(A, x, y, z, ry, k = 0) { A.n.board = (A.n.board || 0) + 1;
@@ -284,8 +285,9 @@ const TREE = [
   ['leaf', 'grass', 'round'],
   ['leafD', 'leaf', 'round'],
   ['forest', 'leafD', 'pine'],
-  ['rubikY', 'rubikO', 'round'],
+  ['rubikY', 'flowerYellow', 'round'],
   ['grass', 'leaf', 'bush'],
+  ['rubikO', 'rubikY', 'round'],
 ];
 function treeGeo(t) {
   const [c1, c2, kind] = TREE[t], A = new Acc();
@@ -299,7 +301,7 @@ function treeGeo(t) {
       A.cone(0, 1.8, 0, 1.4, 1.9, c1); A.cone(0, 3.0, 0, 1.1, 1.7, c2); A.cone(0, 4.1, 0, 0.75, 1.5, c1);
     }
   }
-  return A.merge(A.s);
+  return A.merge(A.s.concat(A.b));
 }
 /** list [x, y, z, s, ry, loại] → mảng InstancedMesh (mỗi loại 1 lần vẽ, không đổ bóng); thân cây thêm vòng chặn vào ctx.colliders. */
 export function treeLayer(list, name, ctx) {
