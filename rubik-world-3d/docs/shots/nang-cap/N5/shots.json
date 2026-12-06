@@ -1,15 +1,15 @@
 {
  "res": [
   {
-   "id": "reg:future",
-   "n": "Thành phố Tương lai",
+   "id": "reg:village",
+   "n": "Làng Cổ Việt Nam",
    "ground": {
-    "calls": 99,
-    "tris": 329093
+    "calls": 141,
+    "tris": 438960
    },
    "top": {
-    "calls": 94,
-    "tris": 187292
+    "calls": 87,
+    "tris": 186579
    }
   }
  ],
