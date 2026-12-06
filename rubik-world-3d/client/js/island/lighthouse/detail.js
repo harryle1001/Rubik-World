@@ -45,8 +45,8 @@ export function buildDetail(ctx, root) {
   { let n = 0, g = 0; while (n < 18 && g++ < 900) { const a = rnd() * TAU, r = edgeR(a) - 3.5 + rnd() * 4.5, e = Math.cos(a) * r, z = Math.sin(a) * r, y = gy(e, z); if (y < 0.6 || y > 5.6 || !free(e, z, 1.4) || (e > 12 && Math.abs(z) < 5)) continue; take(e, z, 1.1); k.rock(e, y - 0.12, z, 0.7 + rnd() * 0.75, rnd() < 0.4 ? COL.rockM : COL.rock, rnd() < 0.8); n++; } }
   for (let i = 0; i < 2; i++) { const a = 0.8 + i * 3.6, e = Math.cos(a) * 5.9, z = Math.sin(a) * 5.9; if (free(e, z, 0.7)) k.rock(e, Y0 - 0.1, z, 0.55 + 0.15 * i, COL.rockL, true); }
 
-  // 7 · bụi cỏ hoa dại (32) + mảng mặt đất màu (cỏ tươi, cát sỏi) + 60 bụi cây InstancedMesh quanh tảng đá & triền đồi
-  [[-9, -6, 6.2, 4.5, COL.grass], [-11, 5, 5.5, 4.2, COL.leaf], [7, 10, 6.5, 4.5, COL.grass], [13, -10, 5.2, 4.0, COL.leaf], [0, 12, 5.8, 4.2, COL.grass], [11, 0, 4.2, 2.4, COL.sand]].forEach(([e, n, rx, rz, c]) => k.patch(e, n, rx, rz, c, gy, 10, rnd() * TAU, 0.03));
+  // 7 · bụi cỏ hoa dại (32) + mảng mặt đất màu (cỏ tươi) + 64 bụi cây InstancedMesh quanh tảng đá & triền đồi
+  [[-9, -6, 6.2, 4.5, COL.grass], [-11, 5, 5.5, 4.2, COL.leaf], [7, 10, 6.5, 4.5, COL.grass], [13, -10, 5.2, 4.0, COL.leaf], [0, 12, 5.8, 4.2, COL.grass]].forEach(([e, n, rx, rz, c]) => k.patch(e, n, rx, rz, c, gy, 10, rnd() * TAU, 0.03));
   { let n = 0, g = 0; while (n < 32 && g++ < 700) { const a = rnd() * TAU, r = 8 + rnd() * 18, e = Math.cos(a) * r, z = Math.sin(a) * r, y = gy(e, z); if (y < 2.4 || !free(e, z, 0.8)) continue; take(e, z, 0.7); k.tuft(e, y - 0.03, z, 0.78 + rnd() * 0.45, [COL.yellow, COL.white, COL.pink]); n++; } }
   { let n = 0, g = 0; while (n < 64 && g++ < 900) { const a = rnd() * TAU, r = 6.5 + rnd() * 18, e = Math.cos(a) * r, z = Math.sin(a) * r, y = gy(e, z); if (y < 2.6 || !free(e, z, 0.9) || (e > 5 && e < 16 && Math.abs(z) < 4)) continue; k.bush(e, y - 0.05, z, 0.68 + rnd() * 0.62, rnd() * TAU, n % 3 === 0 ? COL.leafD : n % 2 ? COL.leaf : COL.grass); n++; } }
 
