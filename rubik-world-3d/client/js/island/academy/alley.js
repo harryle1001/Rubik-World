@@ -298,7 +298,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
         const x = (i % COLS) * RW, y = Math.floor(i / COLS) * RH;
         if (i < N0 + NI) {
           k.fillStyle = BG[i % BG.length]; k.fillRect(x + 4, y + 4, RW - 8, RH - 8); k.strokeStyle = '#d4a24a'; k.lineWidth = 6; k.strokeRect(x + 11, y + 11, RW - 22, RH - 22);
-          k.fillStyle = '#ffe3a0'; k.font = i < N0 ? 'bold 37px Georgia, serif' : '64px serif'; k.fillText(t, x + RW / 2, y + RH / 2 + 2, RW - 40);
+          k.fillStyle = '#ffe3a0'; k.font = i < N0 ? 'bold 37px "Times New Roman", "Segoe UI", Georgia, serif' : '64px serif'; k.fillText(t, x + RW / 2, y + RH / 2 + 2, RW - 40);
         } else {                                                   // bảng phấn: nền lục đậm, chữ phấn trắng 2 dòng
           k.fillStyle = '#6b4a2e'; k.fillRect(x + 2, y + 2, RW - 4, RH - 4); k.fillStyle = '#23392e'; k.fillRect(x + 12, y + 10, RW - 24, RH - 20);
           k.fillStyle = '#f2efe4'; k.font = 'italic 27px "Comic Sans MS", "Chalkboard SE", cursive'; t.split('\n').forEach((ln, j, A) => k.fillText(ln, x + RW / 2, y + RH / 2 + (j - (A.length - 1) / 2) * 32, RW - 36));
@@ -353,7 +353,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       clock = hour => {
         const m = Math.floor(hour * 60) % 720; if (m === last) return; last = m; const k = c.getContext('2d');
         k.fillStyle = '#f3e8cc'; k.beginPath(); k.arc(128, 128, 124, 0, 7); k.fill(); k.lineWidth = 10; k.strokeStyle = '#6b4a2e'; k.stroke();
-        k.fillStyle = '#3a2a1a'; k.font = 'bold 30px Georgia'; k.textAlign = 'center'; k.textBaseline = 'middle';
+        k.fillStyle = '#3a2a1a'; k.font = 'bold 30px "Times New Roman", "Segoe UI", Georgia, serif'; k.textAlign = 'center'; k.textBaseline = 'middle';
         for (let i = 1; i <= 12; i++) { const a = i / 12 * Math.PI * 2; k.fillText(i, 128 + Math.sin(a) * 95, 128 - Math.cos(a) * 95); }
         for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, r0 = i % 5 ? 113 : 106; k.lineWidth = i % 5 ? 2 : 4; k.beginPath(); k.moveTo(128 + Math.sin(a) * r0, 128 - Math.cos(a) * r0); k.lineTo(128 + Math.sin(a) * 119, 128 - Math.cos(a) * 119); k.stroke(); }
         const hand = (a, len, w, col) => { k.strokeStyle = col; k.lineWidth = w; k.lineCap = 'round'; k.beginPath(); k.moveTo(128, 128); k.lineTo(128 + Math.sin(a) * len, 128 - Math.cos(a) * len); k.stroke(); };
