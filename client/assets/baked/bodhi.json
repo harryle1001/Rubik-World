@@ -1,1 +1,1 @@
-{"v": 1, "zone": "bodhi", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {}}
+{"v": 1, "zone": "bodhi", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"bodhi-canopy#0": {"hash": "l5o0tj:6240", "n": 6240, "off": 0}}}
