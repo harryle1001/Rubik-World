@@ -133,7 +133,7 @@ export function createVehicles(ctx) {
   function dismount(land, now) {
     if (!cur) return; const v = cur, g = v.group;
     if (v.type === 'bike' && !now) { if (mDir >= 0) { mDir = -1; mA = Math.min(mA, 1); } return; }   // xe đạp: bước xuống có hoạt ảnh (update gọi lại với now)
-    if (v.mode.fly && !(pl.grounded && sup(pl.pos.x, pl.pos.z, pl.pos.y) > W)) { ctx.toast('Hạ xuống chạm đất rồi mới xuống nhé (C/⬇)', 2200); return; }
+    if (v.mode.fly && !v.canDismount && !(pl.grounded && supB(pl.pos.x, pl.pos.z, pl.pos.y) > W)) { ctx.toast('Hạ xuống chạm đất rồi mới xuống nhé (C/⬇)', 2200); return; }
     cur = null; pl.root.remove(g); pl.root.rotation.z = pl.root.rotation.x = 0; pl.vehicle = null; rideReset(pl.hero);
     const r = pl.rot, p = pl.pos;
     g.rotation.set(0, r, 0); scene.add(g);
@@ -144,7 +144,12 @@ export function createVehicles(ctx) {
       if (Math.abs(sy - p.y) < 0.6 && sy > W && !(ctx.collide && ctx.collide.blocked && ctx.collide.blocked(sx, sz, sy + 0.1))) pl.teleport(sx, sz, sy);
       if (pl.vel) pl.vel.set(0, 0, 0);
     }
-    else { g.position.set(p.x, p.y, p.z); const sx = p.x + Math.cos(r) * (v.side || 1.4), sz = p.z - Math.sin(r) * (v.side || 1.4); pl.teleport(sx, sz, supB(sx, sz, p.y)); }
+    else {
+      g.position.set(p.x, p.y, p.z); const sd = v.side || 1.4;
+      let tx = p.x, tz = p.z, ty = Math.max(p.y, supB(p.x, p.z, p.y));
+      for (const s of [sd, -sd, 0]) { const sx = p.x + Math.cos(r) * s, sz = p.z - Math.sin(r) * s, sy = supB(sx, sz, p.y); if (sy > W && sy <= p.y + 0.6 && !(ctx.collide && ctx.collide.blocked && ctx.collide.blocked(sx, sz, sy + 0.1))) { tx = sx; tz = sz; ty = sy; break; } }
+      pl.teleport(tx, tz, ty); if (pl.vel) pl.vel.set(0, 0, 0);
+    }
     v.onDismount && v.onDismount();
     setUI();
   }
@@ -325,7 +330,7 @@ export function createVehicles(ctx) {
     } else {
       cur.tick && cur.tick(dt, sp, { lean, lift, clock, fast, grounded: pl.grounded });
       ridePose(pl.hero, pl.root, cur.ride || (cur.ride = reins(M)));   // thú cưỡi: tay cầm cương, chân đặt bàn đạp yên (dạng chân hai bên)
-      if (!M.fly || (pl.grounded && sup(p.x, p.z, p.y) > W)) ctx.offer(cur.bye || '🚶 Xuống', dismount, M.fly ? 4 : 0.5);
+      if (!M.fly || cur.canDismount || (pl.grounded && supB(p.x, p.z, p.y) > W)) ctx.offer(cur.bye || '🚶 Xuống', dismount, M.fly ? 4 : 0.5);
     }
   }
   // xuống ngay (dịch chuyển 🏫): để phương tiện tại chỗ (bay → hạ xuống mặt đất/nước bên dưới), không kiểm tra đã chạm đất

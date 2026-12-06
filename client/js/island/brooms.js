@@ -113,36 +113,50 @@ export function createBrooms(ctx) {
   // một cây chổi cưỡi được (đặt sẵn hoặc gọi tới)
   function make(type) {
     const T = BROOM[type] || BROOM_TYPES[0], group = makeBroomMesh(type);
+    let stillT = 0, lastY = 0;
     const v = { type: 'broom', kind: type, name: T.name, group, r: 2.4, far: 89, side: 1.3, takeoff: 0.8,
       label: `🧹 Cưỡi ${T.name}`, bye: '🧹 Xuống chổi',
       hello: `🧹 <b>${T.name}</b> — ${T.fact}<br><small>Bay: <b>WASD</b>/cần điều khiển · <b>Space/⬆</b> lên · <b>C/⬇</b> xuống · <b>Shift/Nhanh</b> tăng tốc · chạm đất bấm <b>E</b> để xuống</small>`,
       mode: { speed: T.speed, boost: T.boost, turn: 2.6, accel: 1.6, fly: true, climb: T.climb, lift: 0, maxAlt: ALT, anim: 'drive', seat: SEAT, seatZ: 0.02, camAdd: 2.5 },
       // tay: 2 nắm trên cán phía trước (toạ độ của chổi, cán dọc +z) · chân: dạng hai bên cán, bàn chân lùi ra sau, gối gập (toạ độ người)
       ride: { hand: group.userData.inner, hands: [new THREE.Vector3(0.05, SHAFT + 0.03, 0.32), new THREE.Vector3(-0.05, SHAFT + 0.05, 0.5)], foot: pl.root, feet: [new THREE.Vector3(0.21, SEAT - 0.4, -0.12), new THREE.Vector3(-0.21, SEAT - 0.4, -0.12)], lean: 0.34 },
-      onMount() { prev.copy(pl.pos); wearCape(); ctx.sfx && ctx.sfx('ok'); },
-      onDismount() { if (cape) cape.visible = false; if (v.temp) v.gone = 1.6; },
+      onMount() { prev.copy(pl.pos); lastY = pl.pos.y; stillT = 0; v.canDismount = false; wearCape(); ctx.sfx && ctx.sfx('ok'); },
+      onDismount() { stillT = 0; v.canDismount = false; if (cape) cape.visible = false; if (v.temp) v.gone = 1.6; },
       tick(dt, sp, st) {
         const M = pl.vehicle, p = pl.pos; if (!M) return;
         // độ cao tối đa: 55 m trên mặt đất/nóc nhà (hạ trần từ từ khi bay ra khỏi vách cao)
         const gnd = Math.max(ground(p.x, p.z), roofAt(p.x, p.z, 1)), want = Math.min(ALT_CAP, gnd + ALT);
         M.maxAlt = Math.max(want, Math.min(M.maxAlt, p.y) - dt * 8);
         if (p.y > M.maxAlt - 0.5 && st.lift > 0.5 && t > altWarn) { altWarn = t + 8; ctx.toast(`🧹 Chổi chỉ bay cao tối đa <b>${ALT} m</b> trên mặt đất — không khí loãng, lạnh lắm!`, 2600); }
-        // không xuyên nhà: chạm cạnh hộp → đẩy ra phía vừa tới; ở trên nóc → đậu lên nóc
+        // không xuyên nhà: chạm cạnh hộp → đẩy ra phía vừa tới; ở trên nóc → đậu lên nóc hoặc trượt khỏi mép nếu đang hạ xuống
         const L = ctx.grid ? ctx.grid.near(p.x, p.z).boxes : (ctx.boxes || []);
+        let onRoof = false;
         for (let i = 0; i < L.length; i++) {
-          const b = L[i]; if (p.y >= b.top || p.x < b.x0 - GAP || p.x > b.x1 + GAP || p.z < b.z0 - GAP || p.z > b.z1 + GAP) continue;
-          if (prev.y >= b.top - 0.6) { p.y = b.top; pl.vy = Math.max(0, pl.vy); continue; }
+          const b = L[i]; if (p.y > b.top + 0.05 || p.x < b.x0 - GAP || p.x > b.x1 + GAP || p.z < b.z0 - GAP || p.z > b.z1 + GAP) continue;
+          if (prev.y >= b.top - 0.6) {
+            const onLip = p.x < b.x0 - 0.05 || p.x > b.x1 + 0.05 || p.z < b.z0 - 0.05 || p.z > b.z1 + 0.05;
+            if (onLip && st.lift < -0.1) {
+              const push = Math.max(dt * 4, 0.05);
+              if (p.x < b.x0 - 0.05) p.x -= push; else if (p.x > b.x1 + 0.05) p.x += push;
+              if (p.z < b.z0 - 0.05) p.z -= push; else if (p.z > b.z1 + 0.05) p.z += push;
+            } else { p.y = b.top; pl.vy = Math.max(0, pl.vy); onRoof = true; }
+            continue;
+          }
           const inX = prev.x > b.x0 - GAP && prev.x < b.x1 + GAP, inZ = prev.z > b.z0 - GAP && prev.z < b.z1 + GAP;
           if (!inX) p.x = prev.x < b.x0 ? b.x0 - GAP : b.x1 + GAP; else if (!inZ) p.z = prev.z < b.z0 ? b.z0 - GAP : b.z1 + GAP;
           else { const a = [p.x - b.x0, b.x1 - p.x, p.z - b.z0, b.z1 - p.z], k = a.indexOf(Math.min(...a)); if (k === 0) p.x = b.x0 - GAP; else if (k === 1) p.x = b.x1 + GAP; else if (k === 2) p.z = b.z0 - GAP; else p.z = b.z1 + GAP; }
           pl.vel.multiplyScalar(0.6);
         }
         if (p.y < ground(p.x, p.z) + 3) for (const c of (ctx.grid ? ctx.grid.near(p.x, p.z).cols : ctx.colliders)) { const dx = p.x - c.x, dz = p.z - c.z, rr = c.r + 0.4, d = Math.hypot(dx, dz); if (d < rr && d > 1e-3) { p.x = c.x + dx / d * rr; p.z = c.z + dz / d * rr; } }
+        const stillOnRoof = sp < 0.4 && Math.abs(p.y - lastY) < 0.06 && Math.abs(pl.vy) < 0.25 && st.lift <= 0.1 && p.y > ground(p.x, p.z) + 0.4;
+        stillT = (onRoof || stillOnRoof) ? stillT + dt : 0;
+        lastY = p.y;
+        v.canDismount = onRoof || stillT > 1.0;
         prev.copy(p);
         // tư thế: nghiêng vào cua, chúi mũi khi lao xuống / ngóc khi bay lên; tay nắm cán
         pl.root.rotation.z = st.lean * 1.3; pl.root.rotation.x = THREE.MathUtils.clamp(-pl.vy * 0.035, -0.3, 0.3) + (st.fast ? 0.06 : 0);
         // tay/chân: vehicles.js gọi ridePose(v.ride) ngay sau tick()
-        group.userData.inner.position.y = HOVER + (st.grounded ? Math.sin(t * 2.4) * 0.03 : Math.sin(t * 1.3) * 0.05);
+        group.userData.inner.position.y = HOVER + (st.grounded || onRoof ? Math.sin(t * 2.4) * 0.03 : Math.sin(t * 1.3) * 0.05);
         if (cape) { const U = cape.userData.U; U.uT.value = t; U.uS.value += (Math.min(1, sp / 21) - U.uS.value) * Math.min(1, dt * 3); }
       } };
     return v;
