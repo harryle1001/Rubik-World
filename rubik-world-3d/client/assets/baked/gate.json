@@ -1,1 +1,1 @@
-{"v": 1, "zone": "gate", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {}}
+{"v": 1, "zone": "gate", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"gate-body#0": {"hash": "dkx558:92520", "n": 92520, "off": 0}, "gate-glow#0": {"hash": "1ew1snd:1752", "n": 1752, "off": 92520}}}
