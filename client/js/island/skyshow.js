@@ -282,7 +282,7 @@ export function createSkyshow(ctx) {
     if (st.gaze) {
       if (pl.input && (Math.hypot(pl.input.x || 0, pl.input.z || 0) > 0.5 || pl.input.jump)) { gaze(false); return; }
       ctx.offer('🧍 Đứng dậy', () => gaze(false), 5);
-      if (st.wishT > 0) ctx.offer('🌠 Ước điều!', wish, 9);
+      if (st.wishT > 0) ctx.offer('🌠 Ước điều!', wish, 6);
       fadeIn = Math.min(1, fadeIn + dt * 1.2); const k = fadeIn * fadeIn * (3 - 2 * fadeIn);
       const r = pl.root; r.rotation.x = -Math.PI / 2 * k; r.position.y += 0.12 * k;
       const yaw = pl.cam.yaw, pitch = 0.2 + (st.look.pitch - 0.2) * k;
@@ -291,7 +291,7 @@ export function createSkyshow(ctx) {
       camera.lookAt(head.x - Math.sin(yaw) * Math.cos(pitch) * 10, head.y + Math.sin(pitch) * 10, head.z - Math.cos(yaw) * Math.cos(pitch) * 10);
       SU.uGaze.value = Math.min(1, SU.uGaze.value + dt);
     } else SU.uGaze.value = Math.max(0, SU.uGaze.value - dt);
-    if (st.wishT > 0) { st.wishT -= dt; if (!st.gaze && S.night > 0.7 && st.lastDir && camera.getWorldDirection(tmp).dot(st.lastDir) > 0.55) ctx.offer('🌠 Ước điều!', wish, 9); }
+    if (st.wishT > 0) { st.wishT -= dt; if (!st.gaze && S.night > 0.7 && st.lastDir && camera.getWorldDirection(tmp).dot(st.lastDir) > 0.55) ctx.offer('🌠 Ước điều!', wish, 0.2); }
   }
   return { update, gaze, spawn, stars, state: st, shower: on => { st.force = on; st.announced = -1; st.showerDay = -1; }, meteor: b => spawn(!!b), get on() { return st.gaze; } };
 }
