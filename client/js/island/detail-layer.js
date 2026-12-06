@@ -10,14 +10,14 @@ import * as THREE from 'three';
 import { PHI } from './layout.js';
 import { CFG } from './config.js';
 
-const NEAR = PHI ** 5, SHOW = 68, HIDE = 68 * Math.sqrt(PHI), SCAN = 3;
+const NEAR = PHI ** 5, SHOW = CFG.isMobile ? 68 : 110, HIDE = SHOW * Math.sqrt(PHI), SCAN = 3;
 const _s = new THREE.Sphere(), _b = new THREE.Box3();
 
 export function createDetailLayer(ctx) {
   const list = [], seen = new WeakSet();
   let tScan = 1.5, cur = 0;
-  // 0 = luôn hiện · 1 = theo khoảng cách · 2 = tắt
-  const mode = () => { const L = ctx.qualityLevel || 0; return L >= 2 ? 2 : CFG.isMobile ? 1 : 0; };
+  // 0 = luôn hiện · 1 = theo khoảng cách (kể cả máy tính để tránh vẽ chi tiết khu xa) · 2 = tắt
+  const mode = () => { const L = ctx.qualityLevel || 0; return L >= 2 ? 2 : 1; };
   const inScene = o => { while (o) { if (o === ctx.scene) return true; o = o.parent; } return false; };
   function fit(e) {
     e.g.updateWorldMatrix(true, true); _b.setFromObject(e.g);

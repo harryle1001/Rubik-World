@@ -312,8 +312,8 @@ export function buildTownArchitecture(ctx, RS, env) {
   // lớp chi tiết đợt 2 (detail-layer.js): '<khu>-detail', gọi ngay sau khi khu dựng xong
   for (const [id, f] of [['F', detailF], ['G', detailG], ['H', detailH]]) { try { f(ctx, scene, { isBuilt, Y }); } catch (e) { console.warn('[detail ' + id + ']', e); } }
   const boats = buildBoats(scene, [...boatsDeco.map(([x, z, ry]) => [x, z, ry, 'boat_sail_a', 1.3]), ...extra.boats]);
-  // ẩn công trình ở quá xa (sau sương mù) để giữ FPS
-  const far = out.filter(m => m.isMesh && m.geometry && !m.isInstancedMesh).map(m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const c = m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); return { m, c, r: m.geometry.boundingSphere.radius }; });
+  // ẩn công trình ở quá xa (sau sương mù) và chi tiết công trình khi cách > 144 m để giữ FPS / draw call
+  const far = out.filter(m => m.isMesh && m.geometry && !m.isInstancedMesh).map(m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const c = m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); return { m, c, r: m.geometry.boundingSphere.radius, det: /detail|flora|glow|sign/i.test(m.name) }; });
   let upT = 0;
   function update(p, t, dt = 0.016) {
     if (ctx.sky) archNight.value = ctx.sky.state.night;   // kính cửa sổ kiến trúc sáng ấm khi đêm (arch-tex.js)
@@ -321,8 +321,8 @@ export function buildTownArchitecture(ctx, RS, env) {
     SZ.update(p, dt);
     boats.update(t); zen.update(p, t, dt);
     if ((upT -= dt) > 0) return; upT = 0.3; DG.update(p, 60);
-    const fogFar = (scene.fog && scene.fog.far) || 300;
-    for (const q of far) if (!q.m.isInstancedMesh) q.m.visible = q.c.distanceTo(p) - q.r < fogFar + 10;
+    const fogFar = Math.min((scene.fog && scene.fog.far) || 300, 296);
+    for (const q of far) if (!q.m.isInstancedMesh) { const ed = q.c.distanceTo(p) - q.r; q.m.visible = ed < (q.det ? 144 : fogFar + 10); }
   }
   if (env.debug !== false) console.info('[town-buildings] tam giác mỗi công trình:', budget, '— draw call kiến trúc:', out.length);
   if (!/[?&]nodetail/.test(location.search)) try { buildWorldDetail(ctx, { isBuilt, rnd }); } catch (e) { console.warn('[world-detail]', e); }   // đồ vật đời sống, tiểu cảnh vườn, viền cỏ–cát (world-detail.js)

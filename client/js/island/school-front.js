@@ -131,7 +131,7 @@ export function buildSchoolFront({ ctx, scene, meshes, Y }) {
       for (const s of [-1, 1]) { G.cyl(0.34, 0.26, 0.5, s * (dw / 2 + 1.0), 0, a / 2 + 0.9, PAL.roof.hex, 8); G.ball(0.4, s * (dw / 2 + 1.0), 0.75, a / 2 + 0.9, PAL.leaf.hex, 1, 1.2, 1); }
     }
     cbox(B, a + 0.4, 0.14, a + 0.4, 0, h, 0, C.trim, 0.04); cbox(B, a + 0.8, 0.16, a + 0.8, 0, h + 0.14, 0, C.trim, 0.04);
-    hipRoofPlus(B, -a / 2 - 0.55, -a / 2 - 0.55, a / 2 + 0.55, a / 2 + 0.55, h + 0.3, roofRise(a + 1.1) * 0.62, 8);
+    hipRoofPlus(B, -a / 2 - 0.55, -a / 2 - 0.55, a / 2 + 0.55, a / 2 + 0.55, h + 0.3, roofRise(a + 1.1) * 0.62, 5);
     bellTower(B, 0, h + 0.3 + roofRise(a + 1.1) * 0.62 - 0.2, 0, a / P2, 0, true);                // tháp đồng hồ quay ra quảng trường (+z cục bộ = tây)
     G.box(a + 1.2, 0.12, 0.16, 0, h + 0.18, a / 2 + 0.52, C.iron);
     wbox(w.tx, w.tz, -a / 2, a / 2, -a / 2, a / 2, Y + h);

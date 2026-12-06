@@ -395,7 +395,7 @@ export function buildSchoolZone(a) {
     mk(trunk, toon(C.woodD));
     mk(green, toon(C.W), i => [C.leaf, C.leafD, PH('grassD')][i % 3]);
     const rim = mk(red, toon(C.W), i => REDS[i % 3]);
-    const ol = new THREE.InstancedMesh(red, softOutline, phuong.length); ol.instanceMatrix = rim.instanceMatrix; ol.frustumCulled = false; ol.raycast = () => {}; scene.add(ol); meshes.push(ol);
+    const ol = new THREE.InstancedMesh(red, softOutline, phuong.length); ol.instanceMatrix = rim.instanceMatrix; ol.computeBoundingSphere(); ol.userData.outline = true; ol.raycast = () => {}; scene.add(ol); meshes.push(ol);
   }
   for (const [name, list] of Object.entries(kits)) placeKit(scene, name, list, { shadow: false }).then(l => l.forEach(m => { m.name = 'school-kit-' + name; }));
 
