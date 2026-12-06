@@ -68,7 +68,7 @@ export function buildDetail(ctx, root, V) {
 
   // 7 · chậu dừa kiểng (10): 4 ở cổng cầu tàu, 6 ở bậc lên nhà sàn
   const pot = (u, v, y, s = 1) => { k.count('chau-dua'); at(u, v, y, rnd() * TAU, () => { k.cyl(0, 0, 0, 0.35 * s, 0.55 * s, COL.roofL, 8, 0.27 * s); k.cyl(0, 0.52 * s, 0, 0.37 * s, 0.06, COL.roofD, 8); k.in('soft', () => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; k.bar([0, 0.6 * s, 0], [Math.cos(a) * 0.62 * s, 1.02 * s, Math.sin(a) * 0.62 * s], 0.09, i % 2 ? COL.leaf : COL.leafD, 0.03); } k.bar([0, 0.6 * s, 0], [0, 1.3 * s, 0], 0.1, COL.leaf, 0.04); }); }); };
-  for (const dv of [-2.4, 2.4]) { pot(PIER_U0 + 0.6, PIER_V + dv, gy(PIER_U0 + 0.6, PIER_V + dv)); pot(PIER_U0 + 2.6, PIER_V + dv * 0.62, gy(PIER_U0 + 2.6, PIER_V + dv * 0.62) < DECK_Y ? DECK_Y : DECK_Y, 0.9); }
+  for (const dv of [-2.4, 2.4]) { pot(PIER_U0 + 0.6, PIER_V + dv, gy(PIER_U0 + 0.6, PIER_V + dv)); pot(PIER_U0 + 2.6, PIER_V + dv * 0.62, DECK_Y, 0.9); }
   V.hutPos.forEach((h, i) => { pot(h.su + 1.7, HOUSES[h.i].v + 3.3, 1.3, 0.9); if (i % 2 === 0) pot(h.su + 1.7, HOUSES[h.i].v - 3.3, 1.3, 0.9); });
 
   // 8 · thuyền thúng & mái chèo (6) ở mép nước bãi cát gần nhà sàn
@@ -83,13 +83,26 @@ export function buildDetail(ctx, root, V) {
   // 10 · đá cuội & rêu bờ cát (22): rải trên ranh cát–cỏ và chân cọc nhà sàn
   { let n = 0, g = 0; while (n < 22 && g++ < 400) { const v = -66 + rnd() * 92, u = su(v) + (rnd() < 0.5 ? -1.5 - rnd() * 3 : 0.4 + rnd() * 1.2); if (!free(u, v, 0.8) || (u > su(v) + 0.2 && Math.abs(v - PIER_V) < 3)) continue; take(u, v, 0.6); k.rock(...P(u, v).slice(0, 1), gy(u, v) - 0.08, P(u, v)[1], 0.55 + rnd() * 0.55, rnd() < 0.5 ? COL.rockM : COL.rock, rnd() < 0.7); n++; } }
 
-  // 11 · cây tán tầng ven đồi (16) trên triền cỏ sau làng chài: thân + 3 tầng tán cầu
+  // 11 · cây tán tầng + dừa ven đồi (24) trên triền cỏ sau làng chài: thân solid, tán trong canopy
   { let n = 0, g = 0; while (n < 16 && g++ < 600) { const v = -72 + rnd() * 104, u = su(v) - 16 - rnd() * 34, y = gy(u, v); if (y < 3 || !free(u, v, 3.2) || (u > -38 && u < -16 && v > -31 && v < -1)) continue; take(u, v, 3.2);
       const s = 0.85 + rnd() * 0.5, [x, z] = P(u, v); k.count('cay');
-      k.cyl(x, y - 0.1, z, 0.34 * s, 3.2 * s, COL.wood, 6, 0.22 * s); for (const [dy, r, c] of [[2.4, 1.9, COL.leafD], [3.5, 1.55, COL.leaf], [4.5, 1.1, COL.grass]]) k.ico(x + (rnd() - 0.5) * 0.3, y + dy * s, z + (rnd() - 0.5) * 0.3, r * s, c, 1, 0.82, 1, rnd() * 3); n++; } }
+      k.cyl(x, y - 0.1, z, 0.34 * s, 3.2 * s, COL.wood, 6, 0.22 * s);
+      k.in('canopy', () => { for (const [dy, r, c] of [[2.4, 1.9, COL.leafD], [3.5, 1.55, COL.leaf], [4.5, 1.1, COL.grass]]) k.ico(x + (rnd() - 0.5) * 0.3, y + dy * s, z + (rnd() - 0.5) * 0.3, r * s, c, 1, 0.82, 1, rnd() * 3); }); n++; } }
+  { let n = 0, g = 0; while (n < 8 && g++ < 400) { const v = -68 + rnd() * 96, u = su(v) - 10 - rnd() * 26, y = gy(u, v); if (y < 2.2 || !free(u, v, 3.0) || (u > -38 && u < -14 && v > -31 && v < -1)) continue; take(u, v, 2.8);
+      const [x, z] = P(u, v); k.palm(x, y - 0.1, z, 4.2 + rnd() * 1.4, 0.22 + rnd() * 0.14, rnd() * TAU, COL.leaf, COL.leafD); n++; } }
 
-  // thêm cỏ + hoa dại rải triền cỏ (đi xuyên được)
-  { let n = 0, g = 0; while (n < 44 && g++ < 600) { const v = -70 + rnd() * 100, u = su(v) - 4 - rnd() * 26, y = gy(u, v); if (y < 1.2 || !free(u, v, 0.8)) continue; k.tuft(...P(u, v).slice(0, 1), y - 0.03, P(u, v)[1], 0.7 + rnd() * 0.3, [COL.yellow, COL.white, COL.pink]); n++; } }
+  // mảng mặt đất màu (cỏ tươi, lối cát chợ) + 72 bụi cây InstancedMesh lấp triền đồi + 44 cỏ hoa dại
+  const hf = (x, z) => gy(z, -x);
+  for (const [v, du, rx, rz, c] of [[-52, -16, 8, 6, COL.grass], [-38, -22, 9, 7, COL.leaf], [-12, -18, 9, 7, COL.grass], [14, -20, 8, 6, COL.leaf], [-30, -5, 16, 2.6, COL.sand]]) {
+    const u = su(v) + du, [x, z] = P(u, v); k.patch(x, z, rx, rz, c, hf, 10, rnd() * 0.4, 0.03);
+  }
+  { let n = 0, g = 0; while (n < 72 && g++ < 900) { const v = -72 + rnd() * 102, u = su(v) - 7 - rnd() * 36, y = gy(u, v); if (y < 1.6 || !free(u, v, 1.4) || (u > -38 && u < -15 && v > -31 && v < -1)) continue;
+      const [x, z] = P(u, v); k.bush(x, y - 0.05, z, 0.8 + rnd() * 0.75, rnd() * TAU, n % 3 === 0 ? COL.leafD : n % 2 ? COL.leaf : COL.grass); n++; } }
+  { let n = 0, g = 0; while (n < 44 && g++ < 600) { const v = -70 + rnd() * 100, u = su(v) - 4 - rnd() * 26, y = gy(u, v); if (y < 1.2 || !free(u, v, 0.8)) continue; k.tuft(...P(u, v).slice(0, 1), y - 0.03, P(u, v)[1], 0.75 + rnd() * 0.35, [COL.yellow, COL.white, COL.pink]); n++; } }
+  // 2 thuyền nhỏ neo cạnh cầu tàu chính
+  [[22, PIER_V - 3.6, 0.15, COL.red], [29, PIER_V + 3.8, -0.2, COL.blue]].forEach(([u, v, ry, c]) => {
+    at(u, v, -0.04, ry, () => { k.box(0, 0.08, 0, 1.0, 0.3, 2.8, COL.wood); k.box(0, 0.24, 0, 0.84, 0.06, 2.0, COL.woodL); k.box(0, 0.28, 0, 0.88, 0.06, 0.3, c); });
+  });
   k.count('khu', 0);
   return k.finish(root, { khu: 'lang-chai' });
 }
