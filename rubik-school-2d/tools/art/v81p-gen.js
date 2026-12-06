@@ -9,7 +9,8 @@ const fs = require('fs'), path = require('path'), zlib = require('zlib'), C = re
 const ROOT = path.resolve(__dirname, '../..'), SRC = path.join(__dirname, 'flow-nv'), OUT = path.join(ROOT, 'assets/art-v81c');
 const CW = 24, CH = 40;
 const load = (f, o, r, c) => { const s = C.clearBg(C.snap(C.readRGB(path.join(SRC, f)), ...o)); return C.figures(s, r, c).map(q => C.cell(s, q).px); };
-const S1 = load('S1-ao-trang.png', [5.73, 5, 2], 4, 5), S1b = load('S1b-vest.png', [5.73, 5.25, 2], 4, 5), S2 = load('S2-bieu-cam.png', [5.73, 5, 2], 2, 5);
+// S1 áo trắng + S2 biểu cảm: làm lại trong Flow từ chính sheet vest (cùng mặt, cùng nét) — 06/12 14h40
+const S1 = load('S1-ao-trang.png', [5.73, 5.25, 2], 4, 5), S1b = load('S1b-vest.png', [5.73, 5.25, 2], 4, 5), S2 = load('S2-bieu-cam.png', [5.73, 5.25, 2], 4, 5);
 
 // tóc nâu → đen theo độ sáng (dải tóc đen của S1)
 const HAIR = (() => { const c = new Map(); for(const k of [0, 5, 10]) S1[k].forEach((p, i) => { const y = Math.floor(i/CW); if(p && y < 22 && C.L(...p) < 80) c.set(p.join(), p); }); return [...c.values()].sort((a, b) => C.L(...a) - C.L(...b)); })();
@@ -28,10 +29,13 @@ for(const [o, src] of [['trang', S1], ['vest', V]]){
     for(let f = 0; f < 5; f++){ const px = src[row*5 + f]; add(`${o}.${d}.${f}`, d === 'r' ? flip(px) : px); } }
 }
 // biểu cảm mặt trước (đứng): n h s z b; nhảy
-const EX = { n: 0, h: 1, s: 2, z: 7, b: 8 };
-for(const [e, k] of Object.entries(EX)) add(`trang.d.e${e}`, S2[k]);   // vest: chưa có ảnh biểu cảm → dùng khung đứng
+// hàng 1 của S2: thường · cười · ngạc nhiên · buồn ngủ (thân đang bước) · nhảy. Buồn ngủ/chớp mắt: đầu S2[3] ghép lên thân đứng S2[0].
+const HEAD = 21;   // hàng < 21 = đầu (chân ở hàng 38, cao ~29)
+const headOn = (body, face) => body.map((p, i) => Math.floor(i/CW) < HEAD ? face[i] : p);
+const sleepy = headOn(S2[0], S2[3]);
+for(const [e, px] of [['n', S2[0]], ['h', S2[1]], ['s', S2[2]], ['z', sleepy], ['b', sleepy]]) add(`trang.d.e${e}`, px);   // vest: chưa có ảnh biểu cảm → dùng khung đứng
 const up = (px, n) => px.map((_, i) => { const y = Math.floor(i/CW) + n; return y < CH ? px[y*CW + i % CW] : null; });
-add('trang.d.jump', S2[4]); add('vest.d.jump', up(V[0], 3));
+add('trang.d.jump', up(S2[4], 3)); add('vest.d.jump', up(V[0], 3));
 
 // ---------- PNG ----------
 const CRC = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();

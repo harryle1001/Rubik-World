@@ -88,4 +88,4 @@ Người dùng thấy bản dựng bằng khuôn v81c "khác và xấu hơn" ả
 - `node tools/art/v81p-gen.js` → `assets/art-v81c/player.png` (+ preview), ghi bảng ô vào `/*V81P-MAP*/` của `js/ext/v81c-char.js`. Nguồn ở `tools/art/flow-nv/`.
 - Vest: tóc nâu → dải tóc đen của S1. Hướng phải = lật hướng trái. Thở: nửa trên hạ 1px. Nhảy: khung S2 (áo trắng) / khung đứng nhấc 3px (vest).
 - Chỉ người chơi; NPC và các trang phục khác vẫn là v81c. Tắt thử: `?nov81p`.
-- Còn dở: sheet áo trắng (S1 JPEG) và biểu cảm S2 bị nhoè → làm lại trong Flow từ sheet vest (cùng mặt), rồi thay `flow-nv/S1-ao-trang.png`, `S2-bieu-cam.png` và chạy lại gen.
+- Áo trắng + biểu cảm làm lại trong Flow từ sheet vest (cùng mặt, cùng nét, 06/12 14h40). Chớp mắt/buồn ngủ: đầu buồn ngủ ghép lên thân đứng. Vest chưa có ảnh biểu cảm.
