@@ -52,9 +52,14 @@ const metrics = await page.evaluate(() => {
   return { loaded: c.c3dProps.loaded, before, after, deltaCalls: after.calls - before.calls, pctCalls: +(((after.calls - before.calls) / Math.max(1, before.calls)) * 100).toFixed(1), ids: Object.keys(c.c3dProps.items) };
 });
 
-// Ẩn HUD cho ảnh chụp rõ vật
+// Bật photoMode + tắt veil/HUD cho ảnh chụp rõ từng vật dưới nắng 14h
 await page.evaluate(() => {
-  for (const sel of ['#hud', '#ldr', '#stSay', '#bMore', '.hud', '#ctrl']) {
+  const c = __island;
+  c.photoMode = true;
+  c.freeCam = true;
+  c.sky.state.lock = 14;
+  document.body.classList.remove('veil-on');
+  for (const sel of ['#veil', '#hud', '#ldr', '#stSay', '#bMore', '.hud', '#ctrl', '#accBox']) {
     document.querySelectorAll(sel).forEach(el => { el.style.display = 'none'; });
   }
 });
@@ -74,12 +79,12 @@ for (const [tag, vp] of [['doc', { width: 390, height: 844 }], ['ngang', { width
       const it = c.c3dProps.items[id];
       const [cx, cy, cz] = it.center;
       const d = it.camDist;
-      const a = it.obj.rotation.y - Math.PI * 0.18;
-      c.camera.position.set(cx + Math.sin(a) * d, cy + d * 0.28, cz + Math.cos(a) * d);
+      const a = it.obj.rotation.y - Math.PI * 0.22;
+      c.camera.position.set(cx + Math.sin(a) * d, cy + d * 0.25, cz + Math.cos(a) * d);
       c.camera.lookAt(cx, cy, cz);
-      c.renderer.render(c.scene, c.camera);
+      c.post ? c.post.render() : c.renderer.render(c.scene, c.camera);
     }, id);
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(100);
     await page.screenshot({ path: path.join(OUT, `${id}-${tag}.png`) });
   }
 }
