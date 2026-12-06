@@ -3,6 +3,7 @@
 //       · 40 khóm rêu/cỏ chân tường (instanced) · 16 thông phủ tuyết (instanced) · 6 bạn nhỏ dọc lối cáp treo.
 // Lần vẽ thêm: 4 (vòng 1) + 3 (vòng 2: đống tuyết, thông sườn, bụi). Không đăng ký va chạm → không chặn lối đi.
 import { THREE, Batch, COL, S, PHI, rng, detailGroup, addStatic, addGlow, addInstanced, snowPineGeo, tuftGeo, snowman, lantern, fence, pot, kid, moundGeo, crate, barrel, signpost, bunting, bushGeo } from './common.js';
+import { buildRegSnowPlus } from './reg_snow-plus.js';
 import { REGIONS, PEAK } from '../regions/plan.js';
 
 export function buildDetail(ctx, root) {
@@ -46,7 +47,7 @@ export function buildDetail(ctx, root) {
   // 24 đống tuyết quanh đài + sườn · 30 thông phủ tuyết thêm sườn trên (r 14–48) · 24 bụi tuyết/cây thấp
   const mo = []; for (let i = 0; i < 24; i++) { const a = i * 2.39996, r = 10 + rnd() * 34, u = Math.cos(a) * r, v = Math.sin(a) * r; mo.push([u, R.h(u, v) - 0.05, v, 0.8 + rnd() * 1.0, rnd() * 6.28]); } addInstanced(g, moundGeo(), mo, 1.5, { shadow: false, name: 'detail-grass' });
   const p2 = []; for (let i = 0; p2.length < 30 && i < 400; i++) { const a = i * 2.39996 + rnd(), r = 14 + rnd() * 34, u = Math.cos(a) * r, v = Math.sin(a) * r; if (Math.hypot(u - 21 * 0.4 - 8, v - 60 * 0.4) < 3) continue; p2.push([u, R.h(u, v) - 0.1, v, 0.7 + rnd() * 0.6, rnd() * 6.28]); } addInstanced(g, snowPineGeo(), p2, 2.6);
-  const bu = []; for (let i = 0; i < 24; i++) { const a = i * 2.39996 + 1, r = 12 + rnd() * 30, u = Math.cos(a) * r, v = Math.sin(a) * r; bu.push([u, R.h(u, v) - 0.05, v, 0.6 + rnd() * 0.5, rnd() * 6.28]); } addInstanced(g, bushGeo('#5a8a52', '#3f6e44'), bu, 1, { shadow: false });
+  const bu = []; for (let i = 0; i < 24; i++) { const a = i * 2.39996 + 1, r = 54 + rnd() * 34, u = Math.cos(a) * r, v = Math.sin(a) * r; if (R.h(u, v) < 4) continue; bu.push([u, R.h(u, v) - 0.05, v, 0.6 + rnd() * 0.5, rnd() * 6.28]); } addInstanced(g, bushGeo('#5a8a52', '#3f6e44'), bu, 1, { shadow: false });
   // --- 40 khóm rêu/cỏ chân tường (24 đài khí tượng, 16 ga cáp treo) ---
   const tufts = [];
   for (let i = 0; i < 24; i++) { const e = i / 24 * (2 * (8.6 + 5.6)), p = e < 8.6 ? [-6.8 + e, -8.45] : e < 14.2 ? [1.8, -8.3 + (e - 8.6)] : e < 22.8 ? [1.8 - (e - 14.2), -2.65] : [-6.8, -2.7 - (e - 22.8) * 0.9]; tufts.push([p[0] + (rnd() - 0.5) * 0.3, Y + 0.02, p[1] + (rnd() - 0.5) * 0.3, 0.8 + rnd() * 0.6, rnd() * 6.28]); }
@@ -60,5 +61,6 @@ export function buildDetail(ctx, root) {
     pines.push([u, h - 0.1, v, 0.85 + rnd() * 0.5, rnd() * 6.28]);
   }
   addInstanced(g, snowPineGeo(), pines, 2.6);
+  buildRegSnowPlus(R, g);
   root.add(g); return g;
 }
