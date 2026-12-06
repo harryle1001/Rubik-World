@@ -201,7 +201,7 @@ export function buildStations(ctx) {
   }
   const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cpos, 3)); cg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
   const clock = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ map: ctex, transparent: true, alphaTest: 0.5 })); group.add(clock);
-  detailA(ctx, group);   // lớp chi tiết đợt 2 (detail-layer.js)
+  // detailA(ctx, group);   // lớp chi tiết đợt 2 (detail-layer.js)
   ctx.scene.add(group);
 
   // ---------- học sinh chờ tàu ----------
