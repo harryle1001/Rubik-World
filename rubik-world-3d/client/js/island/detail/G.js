@@ -2,6 +2,7 @@
 // Gồm: chậu hoa đá chân tường, học sinh nhỏ trên lối đi, và gọi addGPlus (đài phun 3 tầng xanh, lát đá ấm, bồn hoa quanh đài & đường, cờ dây/cờ phướn đôi, giá xe có xe đạp, áo mặt tiền, phượng tán dù InstancedMesh).
 import * as THREE from 'three';
 import { EXTRA } from '../layout.js';
+import { shadowCells } from '../decor.js';
 import { createDetail, C, pot, kid } from './kit-n2.js';
 import { addGPlus } from './G-plus.js';
 
@@ -43,14 +44,14 @@ export function buildDetail(ctx, root, ex = {}) {
     tryPot(x0 + 17, cz + 16 - 4.9);
   }
 
-  // 2) Học sinh nhỏ ×6 rải theo lối chính (đứng/đi trên trục lát, chừa tâm chụp ảnh)
+  // 2) Học sinh nhỏ ×6 rải đều theo lối chính (cách nhau ≥ 2,4 m, không dồn cụm)
   {
     const cols = [C.red, C.blue, C.yellow];
     let n = 0;
-    for (let k = 0; k < 50 && n < 6; k++) {
-      const x = cx + d.r2(-3.0, 3.0), z = d.r2(z0 + 7, fz - 9.2);
-      if (d.free(x, z, 0.5, false) || (Math.abs(x - cx) < 3.0 && !ex.isBuilt?.(x, z, 0.5))) {
-        d.claim(x, z, 0.6);
+    for (let k = 0; k < 70 && n < 6; k++) {
+      const x = cx + d.r2(-2.8, 2.8), z = d.r2(z0 + 8, fz - 9.5);
+      if (d.free(x, z, 2.2, false) || (Math.abs(x - cx) < 2.9 && !ex.isBuilt?.(x, z, 0.5) && !d.occ.some(o => Math.hypot(x - o[0], z - o[1]) < 2.4))) {
+        d.claim(x, z, 2.2);
         kid(b, x, Y(x, z), z, rnd() * 6.28, cols[n % 3]);
         n++;
       }
@@ -58,5 +59,8 @@ export function buildDetail(ctx, root, ex = {}) {
   }
 
   addGPlus(ctx, d, ex, { R, cx, cz, mz, fz, entry });
-  return d.finish(root);
+  const grp = d.finish(root);
+  const sm = grp.getObjectByName('G-detail-static');
+  if (sm) shadowCells(sm, 55);
+  return grp;
 }
