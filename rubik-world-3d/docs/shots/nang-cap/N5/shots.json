@@ -1,15 +1,51 @@
 {
  "res": [
   {
+   "id": "reg:snow",
+   "n": "Núi Tuyết & Đài khí tượng",
+   "ground": {
+    "calls": 105,
+    "tris": 210661
+   },
+   "top": {
+    "calls": 66,
+    "tris": 127033
+   }
+  },
+  {
+   "id": "reg:village",
+   "n": "Làng Cổ Việt Nam",
+   "ground": {
+    "calls": 142,
+    "tris": 415946
+   },
+   "top": {
+    "calls": 78,
+    "tris": 170272
+   }
+  },
+  {
+   "id": "reg:future",
+   "n": "Thành phố Tương lai",
+   "ground": {
+    "calls": 102,
+    "tris": 306099
+   },
+   "top": {
+    "calls": 93,
+    "tris": 159712
+   }
+  },
+  {
    "id": "trainA",
    "n": "Ga tàu (đảo chính)",
    "ground": {
-    "calls": 356,
-    "tris": 799326
+    "calls": 348,
+    "tris": 783519
    },
    "top": {
-    "calls": 168,
-    "tris": 400869
+    "calls": 156,
+    "tris": 403888
    }
   }
  ],

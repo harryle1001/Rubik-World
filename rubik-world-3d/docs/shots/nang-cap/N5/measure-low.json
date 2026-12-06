@@ -11,15 +11,15 @@
    ],
    "lvl": 2,
    "before": {
-    "calls": 52,
-    "tris": 109416
+    "calls": 50,
+    "tris": 108336
    },
    "after": {
-    "calls": 52,
-    "tris": 109416
+    "calls": 50,
+    "tris": 108336
    },
-   "meshes": 4,
-   "detailTris": 8746
+   "meshes": 7,
+   "detailTris": 18606
   },
   {
    "id": "reg:village",
@@ -38,8 +38,8 @@
     "calls": 75,
     "tris": 197778
    },
-   "meshes": 2,
-   "detailTris": 8170
+   "meshes": 11,
+   "detailTris": 43995
   },
   {
    "id": "reg:future",
@@ -58,8 +58,8 @@
     "calls": 49,
     "tris": 131732
    },
-   "meshes": 3,
-   "detailTris": 7954
+   "meshes": 12,
+   "detailTris": 26330
   },
   {
    "id": "trainA",
@@ -71,15 +71,15 @@
    ],
    "lvl": 2,
    "before": {
-    "calls": 226,
-    "tris": 465700
+    "calls": 227,
+    "tris": 463638
    },
    "after": {
-    "calls": 227,
-    "tris": 467796
+    "calls": 225,
+    "tris": 461730
    },
-   "meshes": 3,
-   "detailTris": 8078
+   "meshes": 8,
+   "detailTris": 30016
   }
  ],
  "errors": [
