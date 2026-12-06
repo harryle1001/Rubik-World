@@ -11,6 +11,7 @@ import { loadHero } from '../characters.js';
 import { buildDetail as detailA } from '../detail/trainA.js';   // lớp chi tiết đợt 2
 import { at, nearest, LEN, S_A0, S_A1, S_A, S_B0, S_B1, S_B, YA, YB, PLAT_H, PLAT_W, PHI } from './route.js';
 import { applyBaked } from '../baked.js';
+import { buildDetail as buildTrainBDetail } from '../detail/trainB.js';
 
 export const EDGE = 1.85;                                  // mép sân ga cách tim đường 1,85 m (toa rộng 3,24 m = 2φ)
 export const SIDE_A = -1, SIDE_B = 1;                      // ga đi: sân ga bên phải chiều đi (phía đất liền); ga đến: bên trái (phía lâu đài)
@@ -203,6 +204,7 @@ export function buildStations(ctx) {
   const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cpos, 3)); cg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2));
   const clock = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ map: ctex, transparent: true, alphaTest: 0.5 })); group.add(clock);
   detailA(ctx, group);   // lớp chi tiết đợt 2 (detail-layer.js)
+  buildTrainBDetail(ctx, group);
   ctx.scene.add(group);
   applyBaked('train-stations', group);
 

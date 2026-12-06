@@ -32,6 +32,7 @@ import { L as CL } from './castle.js';
 import { createInterior } from './interior/index.js';   // nội thất 7 tầng (không gian phép trên cao)
 import { createInteriorV3 } from './interior/v3.js';
 import { createShopRooms } from './shop-rooms.js';
+import { createBonus } from '../detail/bonus.js';   // lớp chi tiết bổ sung N4 (học sinh nhỏ)
 import { createFacade } from './facade.js';             // v3: trụ chống + tháp nhọn + gờ đá mặt tường ngoài       // v3: cửa hiệu Phố Phép Thuật vào được (phòng đầy hàng)     // v3: nến bay Nhà Ăn, cú Phòng Thư Cú, bục bài giảng 7 phòng học (learn.js)
 import { createForest } from './forest.js';                // rừng phép thuật (thuỳ tây)
 import { createLake } from './forest-lake.js';             // hồ trong rừng
@@ -126,6 +127,7 @@ export function createAcademy(ctx) {
   const spells = createSpells(ctx, magic, { toWorld, L: CL, Y: BASE }), content = createContent(ctx, magic, { toWorld, L: CL, Y: BASE });
   const extras = [createPaintings, createCreatures, createTree, createHouses, createCommons, createClasses, createWonders, createAlley, createVillage, createPitch, createBuild].map(f => f(ctx, magic, { toWorld, toLocal, L: CL, Y: BASE }));   // mỗi mô-đun 1 file riêng
   extras.push(createFacade(ctx, { Y: BASE }));
+  extras.push(createBonus(ctx));
   const shop = pw(pr0 - 5, -7), shopY = base(shop[0], shop[1]);
   {
     const b = new Batch(), wood = '#a8744a', woodD = '#6e4a30';
@@ -203,7 +205,7 @@ export function createAcademy(ctx) {
   // CHE KHUẤT TRONG SÂN: camera ở trong khung lâu đài, dưới đỉnh dãy nhà 21 m → tường che hết các khu phía sau tường
   // (Phố Phép Thuật giữa cánh đông–tường thành, phố Sân Bắc, rừng tây, làng phù thuỷ) → không vẽ (−~300k tam giác, đo tools/walk-jank.mjs).
   // Ghi đè thuộc tính visible bằng getter: module vẫn tự đặt visible như cũ, chỉ bị "và" thêm điều kiện ngoài sân.
-  const OCC = { 'academy-alley': 0, 'academy-forest': 0, 'academy-village': 0, 'academy-pho2': -72, 'academy-pho-life': -72, 'academy-facade': 0, 'train-track': 0, 'train-stations': 0, 'train-consist': 0 };   // facade = chỉ mặt tường NGOÀI; tàu Pha Lê chạy ngoài tường thành   // số = u nhỏ nhất của camera để che (gần cổng sau u −106 thì thấy phố Sân Bắc qua cổng → giữ)
+  const OCC = { 'academy-alley': 0, 'alley-detail': 0, 'academy-forest': 0, 'acad-forest-detail': 0, 'academy-village': 0, 'acad-village-detail': 0, 'academy-pho2': -72, 'academy-pho-life': -72, 'academy-facade': 0, 'train-track': 0, 'train-stations': 0, 'train-consist': 0 };   // facade = chỉ mặt tường NGOÀI; tàu Pha Lê chạy ngoài tường thành   // số = u nhỏ nhất của camera để che (gần cổng sau u −106 thì thấy phố Sân Bắc qua cổng → giữ)
   const occ = { in: false, u: 0, scanT: 0 };
   function occlude(dt) {
     const cp = ctx.camera.position, [u, v] = toLocal(cp.x, cp.z), B = CASTLE_BOX;
