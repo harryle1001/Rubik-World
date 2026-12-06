@@ -11,6 +11,7 @@ import { CFG } from '../config.js';
 import { Batch } from '../academy/geo.js';
 import { applyBaked } from '../baked.js';
 import { matV, mat } from '../sample/palette.js';
+import { buildDetail } from './detail.js';   // lớp chi tiết đợt 2 (group 'lang-chai-detail', userData.detail)
 import { PHI, BAY, toW, NAME, DECK_Y, PIER_V, PIER_U0, PIER_U1, PIER_W, HEAD_W, HEAD_D, HOUSES, DECKS, CAGES, SEAWEED, WEST, PONTOON } from './site.js';
 
 const WOOD = '#b07a48', WOOD_D = '#7a5232', WOOD_L = '#c99a62', POST = '#5c4030', BAMBOO = '#c9b06a', ROPE = '#d9c9a0';
@@ -185,6 +186,7 @@ export function createVillage(ctx) {
     seine.add(new THREE.Mesh(sb.build(), matV())); }
 
   // ---------- gom mesh tĩnh ----------
+  buildDetail(ctx, root, { shoreU, hutPos });   // đợt 2: gọi TRƯỚC applyBaked (nằm trong root → ẩn/hiện cùng làng)
   const mesh = new THREE.Mesh(b.build(), archMat({ ground: -99, stone: false })); mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = 'sea-village-wood'; root.add(mesh);
   applyBaked('sea-village', mesh); applyBaked('sea-cage', cage);
   const lampMesh = new THREE.Mesh(glow.build(), mat('lampGlow')); root.add(lampMesh);

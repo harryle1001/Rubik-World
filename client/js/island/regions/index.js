@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { REGIONS, regionAt, PEAK, FUT_Y, FUT_RW } from './plan.js';
 import { BUILDERS, sign } from './build.js';
+import { buildDetail as buildCoralDetail } from './detail.js';   // lớp chi tiết đợt 2 (group 'san-ho-detail', userData.detail)
 import { Batch } from '../academy/geo.js';
 import { matV, mat } from '../sample/palette.js';
 import { loadModel } from '../models.js';
@@ -161,7 +162,7 @@ export function createRegions(ctx) {
     const fly = (ctx.aircraft && ctx.aircraft.flying) || ctx.chute?.active || ride, p = fly ? ctx.camera.position : player.pos;
     for (const L of live) {
       const d = Math.max(0, Math.hypot(p.x - L.R.c[0], p.z - L.R.c[1]) - L.R.R);
-      if (!L.t1 && d < T1_IN) { L.t1 = L.B.t1(); L.t1.group.position.set(L.R.c[0], 0, L.R.c[1]); const zoneName = 'region-' + L.R.id; L.t1.group.name = zoneName; const br = L.t1.group.userData.bakeRoot || L.t1.group; if (br !== L.t1.group) br.name = 'region-arch-' + L.R.id; scene.add(L.t1.group); applyBaked(zoneName, br); (ctx.boxes = ctx.boxes || []).push(...L.t1.boxes); }
+      if (!L.t1 && d < T1_IN) { L.t1 = L.B.t1(); L.t1.group.position.set(L.R.c[0], 0, L.R.c[1]); const zoneName = 'region-' + L.R.id; L.t1.group.name = zoneName; const br = L.t1.group.userData.bakeRoot || L.t1.group; if (br !== L.t1.group) br.name = 'region-arch-' + L.R.id; scene.add(L.t1.group); if (L.R.id === 'coral') buildCoralDetail(ctx, L.t1.group, L.R); applyBaked(zoneName, br); (ctx.boxes = ctx.boxes || []).push(...L.t1.boxes); }
       else if (L.t1 && d > T1_OUT) { scene.remove(L.t1.group); for (const b of L.t1.boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); } L.t1.group.traverse(o => { if (o.isMesh && !o.isInstancedMesh) o.geometry.dispose(); if (o.isSprite) o.material.map.dispose(); }); freeAll(L.t1.group); L.t1 = null; if (L.t2p) { dropKit(L.t2p); L.t2p = null; } }
       if (L.t1 && !L.t2p && d < T2_IN) L.t2p = Promise.all(L.B.t2(L.t1.group));
       else if (L.t2p && d > T2_OUT) { dropKit(L.t2p); L.t2p = null; }
