@@ -174,7 +174,7 @@ function v78lOpen(L, opts, res){
   V78L.touch = (navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && matchMedia('(pointer:coarse)').matches);
   try { if(typeof keys === 'object') for(const k in keys) keys[k] = false; } catch(e){}
   try { if(typeof v78fMusic === 'function') v78fMusic(L.ch); } catch(e){}
-  v78lTheme(); d.t.textContent = opts.title || L.title; d.sub.textContent = `Chương ${L.ch} · ${opts.chapterName || V78L_CH[L.ch].region}`;
+  v78lTheme(); d.t.textContent = opts.title || (typeof opts.name === 'string' && opts.name) || L.title; d.sub.textContent = `Chương ${L.ch} · ${opts.chapterName || V78L_CH[L.ch].region}`;
   d.ov.hidden = false; V78L.on = true; V78L.cw = 0; v78lFit();
   v78lReset(); if(opts.skipIntro) v78lGo(); else v78lIntro();
   cancelAnimationFrame(V78L.raf); V78L.last = performance.now(); V78L.raf = requestAnimationFrame(v78lFrame);
@@ -240,7 +240,8 @@ function v78lFinish(st){
   const stars = v78lStarsFor(L.star, st), rec = v78lSave(L.id, stars, st.timeMs, st[{time:'timeMs', steps:'steps', moves:'moves', correct:'correct'}[(L.star || {}).by]]);
   if(stars > V78L.best || (stars === V78L.best && st.timeMs < V78L.bestMs)){ V78L.best = stars; V78L.bestMs = st.timeMs; }
   V78L.won = true; v78lSfx('win'); [0, 1, 2].forEach(i => { if(i < stars) setTimeout(() => { if(V78L.on) v78lSfx('star'); }, 262 + i*262); });
-  try { window.dispatchEvent(new CustomEvent('v78:progress', {detail:{type:'level', id:L.id, stars}})); } catch(e){}
+  // v78s (cốt truyện) tự phát 'v78:progress' khi mở màn qua bản đồ chương → chỉ phát ở đây khi mở thẳng (__dbg, bảng thử) để không thưởng 2 lần
+  const O = V78L.opts; if(!(O.fromStory || O.chapter != null || O.chapterIndex != null || O.level != null)){ try { window.dispatchEvent(new CustomEvent('v78:progress', {detail:{type:'level', id:L.id, stars}})); } catch(e){} }
   const boss = L.type === 'boss';
   const head = boss ? `<div class="v78lSay"><canvas data-shadow="1" width="192" height="192"></canvas><p>${v78lEsc(L.say[L.say.length - 1])}</p></div>` : `<h2>Hoàn thành!</h2>`;
   const sv = '<div class="v78lStars">' + [0, 1, 2].map(i => `<i class="${i < stars ? 'on' : ''}" style="animation-delay:${162 + i*262}ms">★</i>`).join('') + '</div>';

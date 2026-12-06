@@ -9,7 +9,7 @@ File: `js/ext/v78l-data.js` (bảng màn + câu đố) · `v78l-core.js` (khung,
 - `v78lLevels(ch?)` → danh sách màn `{id, ch, type, title, hint, boss}`.
 - `v78lBest(id)` → kỷ lục `{s: sao, t: ms, v: giá trị}` hoặc `null` (lưu ở `PROF.v78l[id]`).
 - `v78lChapterStars(ch)` → tổng sao của chương (tối đa 12).
-- Thắng màn: `window` phát `v78:progress` `{type:'level', id, stars}`.
+- Thắng màn: `window` phát `v78:progress` `{type:'level', id, stars}` — CHỈ khi mở thẳng (không qua v78s). Mở qua v78s (opts có `chapter`/`chapterIndex`/`level`/`fromStory`) thì v78s tự phát, v78l không phát để tránh thưởng 2 lần.
 - Dùng `v78fSfx / v78fMusic / v78fTransition('level', cb)` nếu có, không có thì tự dùng âm thanh sẵn.
 - Khi màn đang mở, thế giới phía sau không vẽ (đỡ tốn pin) và phím không đi tới nhân vật.
 
