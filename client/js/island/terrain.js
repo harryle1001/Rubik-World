@@ -232,20 +232,58 @@ export function createTerrain(scene) {
   const colKey = (x, z) => Math.round(x * 2) * 100003 + Math.round(z * 2);
   function trunkCols(set, def, kind) {
     if (!/tree|pine|palm|rock/.test(def.type) && !/stump|log/.test(kind)) return;
-    if (!set.prof) { const p = set.geo.attributes.position; set.geo.computeBoundingBox(); const y0 = set.geo.boundingBox.min.y, y1 = set.geo.boundingBox.max.y, NB = 32, pr = new Float32Array(NB);
-      for (let i = 0; i < p.count; i++) { const b = Math.min(NB - 1, Math.floor((p.getY(i) - y0) / (y1 - y0 + 1e-6) * NB)), r = Math.hypot(p.getX(i), p.getZ(i)); if (r > pr[b]) pr[b] = r; }
-      set.prof = { y0, y1, NB, pr }; set.colDone = 0; }
+    if (!set.prof) {
+      const p = set.geo.attributes.position, tAttr = set.geo.attributes.tint, idx = set.geo.index;
+      set.geo.computeBoundingBox();
+      const y0 = set.geo.boundingBox.min.y, y1 = set.geo.boundingBox.max.y, h = Math.max(1e-6, y1 - y0), NB = 64, pr = new Float32Array(NB), low = [];
+      const isWood = /tree|pine|palm/.test(def.type), nt = idx ? idx.count : p.count;
+      const pushSeg = (ax, ay, az, bx, by, bz) => {
+        if (ay > by) { [ax, bx] = [bx, ax]; [ay, by] = [by, ay]; [az, bz] = [bz, az]; }
+        const b0 = Math.max(0, Math.min(NB - 1, Math.floor((ay - y0) / h * NB))), b1 = Math.max(0, Math.min(NB - 1, Math.floor((by - y0) / h * NB)));
+        for (let b = b0; b <= b1; b++) {
+          const yk = Math.max(ay, Math.min(by, y0 + (b + 0.5) / NB * h)), t = Math.abs(by - ay) > 1e-6 ? (yk - ay) / (by - ay) : 0;
+          const r = Math.hypot(ax + t * (bx - ax), az + t * (bz - az)); if (r > pr[b]) pr[b] = r;
+        }
+      };
+      for (let i = 0; i < nt; i += 3) {
+        const i0 = idx ? idx.getX(i) : i, i1 = idx ? idx.getX(i + 1) : i + 1, i2 = idx ? idx.getX(i + 2) : i + 2;
+        if (isWood && tAttr && tAttr.getX(i0) >= 0.5 && tAttr.getX(i1) >= 0.5 && tAttr.getX(i2) >= 0.5) continue;   // chỉ đo tam giác gỗ thân cây, bỏ tán lá
+        const ax = p.getX(i0), ay = p.getY(i0), az = p.getZ(i0), bx = p.getX(i1), by = p.getY(i1), bz = p.getZ(i1), cx = p.getX(i2), cy = p.getY(i2), cz = p.getZ(i2);
+        pushSeg(ax, ay, az, bx, by, bz); pushSeg(bx, by, bz, cx, cy, cz); pushSeg(cx, cy, cz, ax, ay, az);
+        if (Math.min(ay, by, cy) < 0.55) low.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+      }
+      set.prof = { y0, y1, NB, pr, low }; set.colDone = 0;
+    }
     for (; colN < colliders.length; colN++) { const c = colliders[colN]; colAt.set(colKey(c.x, c.z), c); }
-    const P = set.prof, h = P.y1 - P.y0;
+    const P = set.prof, h = P.y1 - P.y0, low = P.low;
     for (const items = set.items; set.colDone < items.length; set.colDone++) {
       const e = items[set.colDone].m.elements, sc = Math.hypot(e[0], e[1], e[2]), x = e[12], z = e[14];
       let r = 0;
-      if (sc > 3) { const pos = set.geo.attributes.position; for (let i = 0; i < pos.count; i++) { const yv = pos.getY(i) * sc; if (yv > 0.3 && yv < 1.4) { const q = Math.hypot(pos.getX(i), pos.getZ(i)) * sc; if (q > r) r = q; } } if (!r) r = P.pr[0] * sc; }   // cây phóng to (cây khổng lồ): đo đúng dải 0,3–1,4 m từ đỉnh model (cành sà thấp)
-      else for (let b = 0; b < P.NB; b++) { const yb = (P.y0 + (b + 0.5) / P.NB * h) * sc; if (yb > 0.3 - h * sc / P.NB && yb < 1.4) r = Math.max(r, P.pr[b] * sc); }
-      r = Math.min(r * (sc > 3 ? 1 : 0.92), def.type === 'rock' || /log/.test(kind) ? 2.6 : sc > 3 ? 9 : 1.2);   // cây khổng lồ (×27, cao 33 m): gốc rộng tới ~4 m if (r < 0.08) continue;
+      if (sc > 3) {
+        const s0 = 0.25 / sc, s1 = 1.4 / sc;
+        const edge = (ax, ay, az, bx, by, bz) => {
+          if (ay > by) { [ax, bx] = [bx, ax]; [ay, by] = [by, ay]; [az, bz] = [bz, az]; }
+          if (by < s0 || ay > s1) return;
+          const dy = by - ay;
+          for (const ys of [Math.max(ay, s0), Math.min(by, s1)]) {
+            const t = dy > 1e-6 ? (ys - ay) / dy : 0;
+            r = Math.max(r, Math.hypot(ax + t * (bx - ax), az + t * (bz - az)) * sc);
+          }
+        };
+        for (let k = 0; k < low.length; k += 9) {
+          edge(low[k], low[k + 1], low[k + 2], low[k + 3], low[k + 4], low[k + 5]);
+          edge(low[k + 3], low[k + 4], low[k + 5], low[k + 6], low[k + 7], low[k + 8]);
+          edge(low[k + 6], low[k + 7], low[k + 8], low[k], low[k + 1], low[k + 2]);
+        }
+        if (!r) r = P.pr[0] * sc;
+      } else {
+        for (let b = 0; b < P.NB; b++) { const yb = (P.y0 + (b + 0.5) / P.NB * h) * sc; if (yb > 0.25 - h * sc / P.NB && yb < 1.4) r = Math.max(r, P.pr[b] * sc); }
+      }
+      r = Math.min(r * (sc > 3 ? 0.96 : 0.92), def.type === 'rock' || /log/.test(kind) ? 2.6 : sc > 3 ? 4.5 : 1.2);
+      if (r < 0.08) continue;
       let c = null; for (let dx = -1; dx <= 1 && !c; dx++) for (let dz = -1; dz <= 1 && !c; dz++) c = colAt.get(colKey(x + dx * 0.5, z + dz * 0.5)) || null;
-      // vòng va chạm đặt tay (dst: Rừng Thiên Định) giữ nguyên — đo cành sà thấp của cây ×28 ra r 6,4 m bít lối mòn tới cầu khỉ
-      if (c && Math.hypot(c.x - x, c.z - z) < 0.5) { if (c.r < r && !c.dst) c.r = r; } else { const n = { x, z, r }; colliders.push(n); colAt.set(colKey(x, z), n); colN = colliders.length; }
+      // thân gỗ đo chính xác phần gỗ (bỏ lá) → cây đặt tay (trừ A8 sát cầu khỉ) cũng nới vừa thân gỗ thật
+      if (c && Math.hypot(c.x - x, c.z - z) < 0.5) { if (c.r < r && (!c.dst || sc > 22)) c.r = r; } else { const n = { x, z, r }; colliders.push(n); colAt.set(colKey(x, z), n); colN = colliders.length; }
     }
   }
   function kitSet(kind, items = []) {

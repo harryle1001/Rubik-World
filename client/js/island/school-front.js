@@ -95,7 +95,7 @@ export function buildSchoolFront({ ctx, scene, meshes, Y }) {
     for (const i of [1, 4, 7]) vine(G, xs[i], zf + 0.12, floorY(1) - 0.6, i + (w.s > 0 ? 3 : 0), 0, 1, 0.15);
     for (const i of [2, 6]) { G.cyl(0.32, 0.24, 0.42, xs[i], 0.15, zf + 0.55, PAL.roof.hex, 8); for (let k = 0; k < 5; k++) G.ball(0.13, xs[i] + Math.cos(k * 2.4) * 0.16, 0.66, zf + 0.55 + Math.sin(k * 2.4) * 0.16, FC.flowers[k]); G.ball(0.26, xs[i], 0.58, zf + 0.55, FC.vine2, 1, 0.7, 1); }
     // va chạm: tường sau, 2 tường hồi (chừa không), trụ vòm, bệ bước lên được
-    wbox(w.x, w.z, -L / 2, L / 2, -zf, -zf + T, Y + HT);
+    wbox(w.x, w.z, -L / 2, L / 2, -zf - 0.08, -zf + T + 0.08, Y + HT);
     for (const s of [-1, 1]) wbox(w.x, w.z, s * L / 2 - (s > 0 ? T : 0), s * L / 2 + (s < 0 ? T : 0), -zf, zf, Y + HT);
     for (const x of xs.slice(1, -1)) wbox(w.x, w.z, x - 0.28, x + 0.28, zf - 0.49, zf + 0.07, Y + floorY(1));
     ctx.decks && ctx.decks.push((([ax, az], [bx, bz]) => ({ x0: Math.min(ax, bx), x1: Math.max(ax, bx), z0: Math.min(az, bz), z1: Math.max(az, bz), y: Y + 0.15 }))(toW(w.x, w.z, -L / 2 + T, -zf + T), toW(w.x, w.z, L / 2 - T, zf + 0.5)));
@@ -134,7 +134,7 @@ export function buildSchoolFront({ ctx, scene, meshes, Y }) {
     hipRoofPlus(B, -a / 2 - 0.55, -a / 2 - 0.55, a / 2 + 0.55, a / 2 + 0.55, h + 0.3, roofRise(a + 1.1) * 0.62, 8);
     bellTower(B, 0, h + 0.3 + roofRise(a + 1.1) * 0.62 - 0.2, 0, a / P2, 0, true);                // tháp đồng hồ quay ra quảng trường (+z cục bộ = tây)
     G.box(a + 1.2, 0.12, 0.16, 0, h + 0.18, a / 2 + 0.52, C.iron);
-    wbox(w.tx, w.tz, -a / 2, a / 2, -a / 2, a / 2, Y + h);
+    wbox(w.tx, w.tz, -a / 2 - 0.06, a / 2 + 0.06, -a / 2 - 0.06, a / 2 + 0.06, Y + h);
     vine(G, -a / 2 - 0.1, a / 2 + 0.1, h * 0.55, 7 + w.s, 0, 1, 0.2);
   }
 
