@@ -233,8 +233,8 @@ export function createSchoolCampus(ctx) {
     const r = Math.hypot(x, z), a = Math.atan2(z, x);
     // Lối thông trung tâm (|x| <= 2,75) đi thẳng qua khải hoàn môn ở cao độ Y = 1,2
     if (Math.abs(x) <= 2.75 && r >= 67 && r <= rMax) return h;
-    // Bậc thềm & nền dinh thự vòng cung (2 cánh, tránh vùng trụ Khải hoàn môn |x| <= 3,85)
-    if (Math.abs(x) > 3.85 && a >= a0 - 0.005 && a <= a1 + 0.005 && (a <= bay0(6) + 0.002 || a >= bay1(6) - 0.002)) {
+    // Bậc thềm & nền dinh thự vòng cung (2 cánh, chỉ tránh khối trụ Khải hoàn môn |x| ≤ 3,85 · r ≤ 79,3 — sau trụ vẫn là sàn phòng)
+    if (!(Math.abs(x) <= 3.85 && r <= 79.3) && a >= a0 - 0.005 && a <= a1 + 0.005 && (a <= bay0(6) + 0.002 || a >= bay1(6) - 0.002)) {
       if (r >= r0 && r <= r1) h = Math.max(h, Y_FLOOR);
       else if (r >= r0 - 0.39 && r < r0) h = Math.max(h, Y + 0.15);
       else if (r >= r0 - 0.78 && r < r0 - 0.39) h = Math.max(h, Y);
@@ -639,7 +639,7 @@ export function createSchoolCampus(ctx) {
       interiorGroup.visible = dist < 55;
       group.visible = dist < 340;
     }
-    if (fPos && t - lastT > 0.04) {
+    if (fPos && group.visible && t - lastT > 0.04) {   // cờ chỉ lắc khi khu đang hiện
       lastT = t;
       for (let i = 0; i < fPos.count; i++) {
         const x = fPos.getX(i);
