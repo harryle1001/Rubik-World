@@ -24,7 +24,15 @@ const hero = npc ? await (await import('./js/island/characters.js')).loadHero(np
 if (npc) { const b = []; hero.model.traverse(o => (o.isBone || o.isMesh) && b.push((o.isMesh ? 'M:' : '') + o.name)); console.log('BONES', b.join(',')); }
 root.add(hero.model); hero.anim.play(Q.get('anim') === 'run' ? hero.set.run : hero.set.idle, 0);
 for (let i = 0; i < 30; i++) hero.anim.update(1 / 60);
-const w = mountWear(hero, root, ids);
+const GL = { round: 'glass-round', square: 'glass-square' }[look.glasses]; const w = mountWear(hero, root, GL && !ids.includes(GL) ? [...ids, GL] : ids);
+const mixers = [];
+if (Q.get('pets')) {   // ?pets=1: thú cưng mới xếp hàng, đi tại chỗ, mũi phải hướng về camera (+z) — kiểm trường ry trong academy/wear.js PETS
+  const { PETS } = await import('./js/island/academy/wear.js'), { loadAnimated, loadModel, animator } = await import('./js/island/models.js');
+  const want = Q.get('pets') === '1' ? null : Q.get('pets').split(','), L = want ? want.map(w => { const [id, r] = w.split('@'), P = PETS.find(p => p.id === 'pet-' + id); return r == null ? P : { ...P, ry: +r }; }) : PETS.filter(p => /vit|ga|heo|tho|soc|rua|cut|de|cua|ngua|buom/.test(p.id));   // id@ry: thử hướng root.visible = false;
+  for (const [i, P] of L.entries()) { const g = P.fly && !P.walk ? { scene: await loadModel(P.model), animations: [] } : await loadAnimated(P.model, true); const m = new THREE.Group(); m.add(g.scene); m.rotation.y = P.ry || 0;
+    m.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(m), h = bx.max.y - bx.min.y || 1, k = (want ? 0.55 : Math.max(P.size, 0.3) * 1.4) / h; m.scale.setScalar(k); m.position.set(want ? -2.4 + (i % 4) * 1.6 : -2.2 + (i % 6) * 0.88, -bx.min.y * k + (P.fly ? 0.6 : 0), want ? -Math.floor(i / 4) * 1.2 : i < 6 ? -0.4 : 0.8); scene.add(m);
+    if (g.animations.length) { const a = animator(g.scene, g.animations, n => n.split('|').pop()); a.play(P.walk, 0); mixers.push(a); } }
+}
 if (Q.get('brooms')) {   // ?brooms=1: 5 cây chổi bay (brooms.js makeBroomMesh) xếp hàng cạnh nhân vật
   const { makeBroomMesh, BROOM_TYPES } = await import('./js/island/brooms.js');
   BROOM_TYPES.forEach((b, i) => { const g = makeBroomMesh(b.id); g.position.set(-1.2 + i * 0.6, 0, i * 0.3); scene.add(g); });
@@ -34,8 +42,8 @@ let yaw = +(Q.get('yaw') || 0.5), t = 0, spd = Q.get('anim') === 'run' ? 6 : 0;
 const lab = window.lab = { view(y) { yaw = y; }, ready: false, info: () => ({ tris: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(0.05, clock.getDelta()); t += dt; hero.anim.update(dt); swingWear(w, spd, t);
-  const D = Q.get('brooms') ? 5.5 : 3.9, cy = Q.get('brooms') ? 0.6 : 0.82; cam.position.set(Math.sin(yaw) * D, cy + 0.45, Math.cos(yaw) * D); cam.lookAt(0, cy, 0);
+  const dt = Math.min(0.05, clock.getDelta()); t += dt; hero.anim.update(dt); for (const a of mixers) a.update(dt); swingWear(w, spd, t);
+  const D = Q.get('brooms') ? 5.5 : Q.get('pets') ? 9 : 3.9, cy = Q.get('brooms') ? 0.6 : Q.get('pets') ? -1 : 0.82; cam.position.set(Math.sin(yaw) * D, cy + 0.45, Math.cos(yaw) * D); cam.lookAt(0, cy, 0);
   renderer.render(scene, cam);
 });
 document.getElementById('info').textContent = (ids.join(' · ') || 'không mặc gì') + ' · kính ' + look.glasses;
