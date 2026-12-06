@@ -1,8 +1,8 @@
-// detail/lib.js — BỘ DỰNG LỚP CHI TIẾT ĐỢT 2 (dùng chung cho mọi khu N3): gom vật thêm vào các khối gộp tô màu đỉnh
-//   solid (đặc, có va chạm) · soft (cỏ, hoa, san hô, sao biển: đi xuyên) · canopy (tán cây: đổ bóng, không va chạm)
-//   ground (mảng mặt đất polygonOffset cao 2-3 cm) · glow (đèn) · cloth (vải, buồm: 2 mặt) + bush InstancedMesh.
-// → mỗi khu ≤ 7 lần vẽ cho cả lớp (trần ≤ 21; mức 2 ?low: tắt cả group = +0). Màu PAL, số đo φ, seed cố định.
-// Dùng:  const k = new Detail('lang-noi'); k.box(...); k.lamp(...); const g = k.finish(root);   // g: THREE.Group 'lang-noi-detail', userData.detail = true
+// detail/kit-n3.js — BỘ DỰNG LỚP CHI TIẾT ĐỢT 2 (nhóm N3): gom vật thêm vào khối gộp tô màu đỉnh + InstancedMesh
+//   solid (đặc, có va chạm) · soft (cỏ, hoa, san hô, sao biển: đi xuyên) · canopy (tán cây, mái che: đổ bóng, không va chạm)
+//   ground (mảng mặt đất / bọt sóng polygonOffset, không va chạm) · glow (đèn) · cloth (vải, buồm, cờ: 2 mặt)
+//   + InstancedMesh: bush, palm (trunk + canopy), pine (trunk + canopy) → mỗi khu ≤ 11 lần vẽ (trần ≤ 21; ?low = +0).
+// Dùng:  const k = new Detail('lang-noi', seed); ... const g = k.finish(root);   // '<khu>-detail', userData.detail = true
 import * as THREE from 'three';
 import { PAL, shade, mat, matV } from '../standard.js';
 import { toon } from '../style.js';
@@ -18,7 +18,8 @@ export const COL = {
   stone: h('stoneWarm'), stoneL: h('stoneWarmL'), stoneD: h('stoneWarmD'), rock: h('rockSea'), rockL: h('rock'), rockM: sh('rockSea', 1 / PHI ** 0.5),
   iron: h('iron'), ironL: h('ironL'), ironD: sh('iron', -1 / PHI), brass: h('brass'), glow: h('lampGlow'),
   red: h('rubikR'), blue: h('rubikB'), green: h('rubikG'), yellow: h('rubikY'), orange: h('rubikO'), white: h('rubikW'), pink: h('flowerPink'),
-  grass: h('grass'), grassD: h('grassD'), leaf: h('leaf'), leafD: h('leafD'), forest: h('forest'), teal: h('shutter'), tealD: h('shutterD'),
+  redF: h('flowerRed'), yellowF: h('flowerYellow'), whiteF: h('flowerWhite'),
+  grass: h('grass'), grassD: h('grassD'), meadow: h('meadow'), leaf: h('leaf'), leafD: h('leafD'), forest: h('forest'), teal: h('shutter'), tealD: h('shutterD'),
   sand: h('sand'), sandWet: h('sandWet'), soil: h('soil'), roof: h('roof'), roofL: h('roofL'), roofD: h('roofD'), glass: h('glass'),
   bamboo: sh('sand', 0.82), straw: sh('sand', 0.72), purple: '#' + new THREE.Color(PAL.rubikB.hex).lerp(new THREE.Color(PAL.flowerPink.hex), 0.55).getHexString(),
 };
@@ -68,7 +69,7 @@ export class Detail {
   /** name: tên khu (group = name + '-detail') · seed: số nguyên cố định */
   constructor(name, seed = 1) {
     this.name = name; this.rnd = sd(seed); this.A = { solid: new Acc(), soft: new Acc(), canopy: new Acc(), ground: new Acc(), glow: new Acc(), cloth: new Acc() }; this.cur = 'solid';
-    this.M = new THREE.Matrix4(); this.stack = []; this.items = {}; this.bushes = [];
+    this.M = new THREE.Matrix4(); this.stack = []; this.items = {}; this.bushes = []; this.palms = []; this.pines = [];
   }
   count(key, n = 1) { this.items[key] = (this.items[key] || 0) + n; }
   /** mảng mặt đất bám địa hình (cao dy = 2-3 cm, polygonOffset) trong khối ground */
@@ -84,6 +85,161 @@ export class Detail {
   /** thêm bụi cây vào InstancedMesh của khu: [x, y, z, s, ry, col] */
   bush(x, y, z, s = 1, ry = this.rnd() * TAU, col = this.rnd() < 0.5 ? COL.leaf : COL.grass) {
     this.count('bui'); this.bushes.push([x, y, z, s, ry, col]);
+  }
+  /** thêm dừa vào InstancedMesh (thân + tán tách riêng): [x, y, z, s, ry, col] */
+  palmInst(x, y, z, s = 1, ry = this.rnd() * TAU, col = COL.leaf) {
+    this.count('dua'); this.palms.push([x, y, z, s, ry, col]);
+  }
+  /** thêm thông vào InstancedMesh (thân + tán tách riêng): [x, y, z, s, ry, col] */
+  pineInst(x, y, z, s = 1, ry = this.rnd() * TAU, col = COL.leaf) {
+    this.count('thong'); this.pines.push([x, y, z, s, ry, col]);
+  }
+  /** dải bọt sóng trắng uốn lượn trên mặt nước (nằm trong ground, không va chạm) */
+  foamArc(cx, cz, rx, rz, a0, a1, w = 0.75, seg = 10, y = 0.04, col = COL.white) {
+    this.in('ground', () => {
+      const n = Math.max(2, seg);
+      for (let i = 0; i < n; i++) {
+        const t0 = a0 + (a1 - a0) * (i / n), t1 = a0 + (a1 - a0) * ((i + 1) / n);
+        const w0 = w * (0.45 + 0.55 * Math.sin(i / n * Math.PI)), w1 = w * (0.45 + 0.55 * Math.sin((i + 1) / n * Math.PI));
+        const p0 = [cx + Math.cos(t0) * (rx - w0 * 0.3), y, cz + Math.sin(t0) * (rz - w0 * 0.3)];
+        const p1 = [cx + Math.cos(t0) * (rx + w0 * 0.7), y, cz + Math.sin(t0) * (rz + w0 * 0.7)];
+        const p2 = [cx + Math.cos(t1) * (rx + w1 * 0.7), y, cz + Math.sin(t1) * (rz + w1 * 0.7)];
+        const p3 = [cx + Math.cos(t1) * (rx - w1 * 0.3), y, cz + Math.sin(t1) * (rz - w1 * 0.3)];
+        this.tri3(p0, p2, p1, col); this.tri3(p0, p3, p2, col);
+      }
+    });
+  }
+  /** vòng bọt sóng quanh đảo / mỏm đá theo hàm bán kính rFn(a) */
+  foamRing(cx, cz, rFn, seg = 24, w = 0.85, y = 0.04, col = COL.white) {
+    this.in('ground', () => {
+      for (let i = 0; i < seg; i++) {
+        const t0 = i / seg * TAU, t1 = (i + 1) / seg * TAU, r0 = rFn(t0), r1 = rFn(t1);
+        const p0 = [cx + Math.cos(t0) * (r0 - w * 0.2), y, cz + Math.sin(t0) * (r0 - w * 0.2)];
+        const p1 = [cx + Math.cos(t0) * (r0 + w * 0.8), y, cz + Math.sin(t0) * (r0 + w * 0.8)];
+        const p2 = [cx + Math.cos(t1) * (r1 + w * 0.8), y, cz + Math.sin(t1) * (r1 + w * 0.8)];
+        const p3 = [cx + Math.cos(t1) * (r1 - w * 0.2), y, cz + Math.sin(t1) * (r1 - w * 0.2)];
+        this.tri3(p0, p2, p1, col); this.tri3(p0, p3, p2, col);
+      }
+    });
+  }
+  /** mái che / viền màu phủ ngoài mái vòm trắng có sẵn (trong canopy, không va chạm, chừa cửa sổ phía trước ryFront) */
+  domeCap(x, y, z, r, sy, ryFront, col, trimCol = COL.white) {
+    this.count('mai-vom');
+    this.frame(x, y, z, ryFront, () => {
+      const seg = 14, r0 = r + 0.14, h = r * sy * 1.03;
+      this.in('canopy', () => {
+        // vòng nẹp màu + mái chóp phủ 3 tầng (chừa mặt trước ±0.72 rad cho cửa kính & cửa ra vào)
+        const ring = (th0, th1, c, frontSkip) => {
+          for (let i = 0; i < seg; i++) {
+            const a0 = (i / seg - 0.5) * TAU, a1 = ((i + 1) / seg - 0.5) * TAU, am = (a0 + a1) / 2;
+            if (frontSkip && Math.abs(am) < 0.72) continue;
+            const pt = (a, th, rr = r0) => [Math.sin(a) * Math.sin(th) * rr, Math.cos(th) * h * (rr / r0), Math.cos(a) * Math.sin(th) * rr];
+            const A = pt(a0, th0), B = pt(a1, th0), C = pt(a1, th1), D = pt(a0, th1);
+            this.tri3(A, C, B, c); this.tri3(A, D, C, c);
+          }
+        };
+        ring(0.02, 0.26 * Math.PI, col, false);
+        ring(0.26 * Math.PI, 0.43 * Math.PI, col, true);
+        ring(0.43 * Math.PI, 0.48 * Math.PI, trimCol, true);
+        // gờ diềm nổi bao quanh chân mái (chừa cửa ±0.72 rad) + mái hiên màu phía trên cửa trước
+        for (let i = 0; i < seg; i++) {
+          const a0 = (i / seg - 0.5) * TAU, a1 = ((i + 1) / seg - 0.5) * TAU, am = (a0 + a1) / 2;
+          if (Math.abs(am) < 0.72) continue;
+          const R1 = r + 0.16, R2 = r + 0.36, y0 = h * Math.cos(0.47 * Math.PI);
+          this.quad([Math.sin(a0) * R1, y0 + 0.12, Math.cos(a0) * R1], [Math.sin(a0) * R2, y0 - 0.08, Math.cos(a0) * R2], [Math.sin(a1) * R2, y0 - 0.08, Math.cos(a1) * R2], [Math.sin(a1) * R1, y0 + 0.12, Math.cos(a1) * R1], col);
+        }
+        // chóp nóc màu + cột cờ nhỏ
+        this.cyl(0, h - 0.05, 0, r * 0.25, 0.26, col, 10, r * 0.22);
+        this.cyl(0, h + 0.2, 0, 0.04, 1.35, COL.woodD, 5);
+        this.ball(0, h + 1.56, 0, 0.08, COL.brass, 1, 1, 1, 5);
+      });
+      this.in('cloth', () => {
+        // mái hiên cửa trước + lá cờ đỉnh vòm
+        this.quad([-0.95, h * 0.6, r * 0.75], [0.95, h * 0.6, r * 0.75], [1.1, h * 0.46, r * 1.15], [-1.1, h * 0.46, r * 1.15], col);
+        this.tri3([0.03, h + 1.52, 0], [0.03, h + 1.0, 0], [0.03, h + 1.26, -0.88], col);
+      });
+    });
+  }
+  /** thuyền kayak nhiều màu + mái chèo (soft để không vướng va chạm khi ở sát mặt nước) */
+  kayak(x, y, z, ry, hull = COL.yellow, accent = COL.red) {
+    this.count('kayak');
+    this.frame(x, y, z, ry, () => {
+      this.in('soft', () => {
+        this.box(0, 0.1, 0, 0.64, 0.22, 2.0, hull);
+        this.cone(0, 0.1, 1.0, 0.34, 0.75, hull, 4, 0, Math.PI / 2, 0);
+        this.cone(0, 0.1, -1.0, 0.34, 0.75, hull, 4, Math.PI, Math.PI / 2, 0);
+        this.box(0, 0.23, 0, 0.56, 0.06, 1.15, accent);
+        this.box(0, 0.25, 0, 0.42, 0.06, 0.65, COL.woodD);
+        this.bar([-0.85, 0.28, -0.15], [0.85, 0.28, 0.15], 0.045, COL.woodD);
+        this.box(-0.92, 0.28, -0.17, 0.28, 0.03, 0.16, COL.white, 0.2);
+        this.box(0.92, 0.28, 0.17, 0.28, 0.03, 0.16, COL.white, 0.2);
+      });
+    });
+  }
+  /** ca nô du lịch nhỏ (có kính lái & dải sọc màu) */
+  speedboat(x, y, z, ry, len = 3.8, hull = COL.white, accent = COL.blue) {
+    this.count('thuyen');
+    this.frame(x, y, z, ry, () => {
+      this.in('soft', () => {
+        const w = len * 0.42;
+        this.box(0, 0.18, -0.2, w, 0.55, len * 0.68, hull);
+        this.cone(0, 0.18, len * 0.24, w * 0.52, len * 0.36, hull, 4, 0, Math.PI / 2, 0);
+        this.box(0, 0.46, -0.1, w + 0.04, 0.1, len * 0.72, accent);
+        this.box(0, 0.62, 0.22, w * 0.78, 0.36, 0.12, COL.glass, 0, -0.35, 0);
+        this.box(0, 0.52, -0.5, w * 0.72, 0.16, 0.55, COL.woodL);
+      });
+    });
+  }
+  /** thuyền cá neo bến (có mui gỗ, cột cờ, sọt cá) */
+  fishingBoat(x, y, z, ry, len = 4.6, hull = COL.blue, cabin = COL.creamL, accent = COL.red) {
+    this.count('thuyen');
+    this.frame(x, y, z, ry, () => {
+      this.in('soft', () => {
+        const w = len * 0.42;
+        this.box(0, 0.18, -0.2, w, 0.66, len * 0.72, hull);
+        this.cone(0, 0.22, len * 0.25, w * 0.54, len * 0.35, hull, 4, 0, Math.PI / 2, 0);
+        this.box(0, 0.54, -0.15, w + 0.05, 0.1, len * 0.74, accent);
+        this.box(0, 0.62, -0.15, w * 0.84, 0.08, len * 0.62, COL.wood);
+        this.box(0, 1.05, -0.65, w * 0.66, 0.82, len * 0.26, cabin);
+        this.box(0, 1.5, -0.65, w * 0.74, 0.1, len * 0.3, accent);
+        this.box(0, 1.15, -0.25, w * 0.5, 0.36, 0.08, COL.glass);
+        this.cyl(0, 0.6, 0.65, 0.055, 2.3, COL.woodD, 5);
+        this.cyl(0, 0.64, 0.2, 0.28, 0.28, COL.bamboo, 7, 0.34);
+      });
+      this.in('cloth', () => {
+        this.tri3([0.02, 2.85, 0.65], [0.02, 2.35, 0.65], [0.02, 2.6, 0.0], accent);
+      });
+    });
+  }
+  /** hàng rào gỗ thấp bám địa hình (bỏ vào soft nếu chỉ trang trí ven vách, hoặc caller thêm collider) */
+  fence(x0, z0, x1, z1, hf, h = 0.82, col = COL.wood, postCol = COL.woodD, step = 2.0, soft = true) {
+    const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / step));
+    const draw = () => {
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = hf ? hf(x, z) : 0;
+        this.cyl(x, y - 0.05, z, 0.06, h + 0.12, postCol, 5);
+        if (i < n) {
+          const t2 = (i + 1) / n, x2 = x0 + (x1 - x0) * t2, z2 = z0 + (z1 - z0) * t2, y2 = hf ? hf(x2, z2) : 0;
+          this.bar([x, y + h * 0.45, z], [x2, y2 + h * 0.45, z2], 0.05, col);
+          this.bar([x, y + h * 0.88, z], [x2, y2 + h * 0.88, z2], 0.055, col);
+        }
+      }
+    };
+    this.count('rao');
+    if (soft) this.in('soft', draw); else draw();
+  }
+  /** luống hoa nhiều màu dày (soft) */
+  flowerBed(cx, cz, rx, rz, hf, cols = [COL.yellowF, COL.redF, COL.pink, COL.whiteF], n = 14) {
+    this.count('luong-hoa');
+    const r = this.rnd;
+    this.in('soft', () => {
+      for (let i = 0; i < n; i++) {
+        const a = r() * TAU, q = Math.sqrt(r()), px = cx + Math.cos(a) * rx * q, pz = cz + Math.sin(a) * rz * q;
+        const py = hf ? hf(px, pz) : 0, s = 0.55 + r() * 0.45;
+        this.ico(px, py + 0.12 * s, pz, 0.24 * s, r() < 0.5 ? COL.grass : COL.leaf, 1.2, 0.6, 1.1, r() * 3);
+        this.ball(px + (r() - 0.5) * 0.16, py + 0.28 * s, pz + (r() - 0.5) * 0.16, 0.13 * s, cols[i % cols.length], 1, 0.85, 1, 5);
+      }
+    });
   }
   /** đổi hệ toạ độ cục bộ (x, y, z, ry, tỉ lệ) cho mọi thứ vẽ trong fn */
   frame(x, y, z, ry, fn, s = 1) { this.stack.push(this.M.clone()); _l.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(0, ry, 0)), _s.set(s, s, s)); this.M.multiply(_l); fn(); this.M.copy(this.stack.pop()); }
@@ -210,8 +366,8 @@ export class Detail {
   tuft(x, y, z, s = 0.7, flowers = [COL.yellow, COL.white], blade = COL.grass) {
     this.count('co'); const r = this.rnd;
     this.in('soft', () => {
-      for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + r(), q = s * 0.22; this.cone(x + Math.cos(a) * q, y, z + Math.sin(a) * q, s * 0.1, s * (0.45 + r() * 0.4), i % 2 ? blade : COL.grassD, 3, 0, Math.sin(a) * 0.3, Math.cos(a) * 0.3); }
-      for (let i = 0; i < 3; i++) { const a = r() * TAU, q = s * (0.1 + r() * 0.3), fy = y + s * (0.5 + r() * 0.35); this.cyl(x + Math.cos(a) * q, y, z + Math.sin(a) * q, 0.012, fy - y, COL.grassD, 3); this.oct(x + Math.cos(a) * q, fy, z + Math.sin(a) * q, s * 0.12, flowers[i % flowers.length]); }
+      for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + r(), q = s * 0.24; this.cone(x + Math.cos(a) * q, y, z + Math.sin(a) * q, s * 0.12, s * (0.5 + r() * 0.42), i % 2 ? blade : COL.grassD, 3, 0, Math.sin(a) * 0.3, Math.cos(a) * 0.3); }
+      for (let i = 0; i < 4; i++) { const a = r() * TAU, q = s * (0.1 + r() * 0.32), fy = y + s * (0.5 + r() * 0.38); this.cyl(x + Math.cos(a) * q, y, z + Math.sin(a) * q, 0.015, fy - y, COL.grassD, 3); this.oct(x + Math.cos(a) * q, fy, z + Math.sin(a) * q, s * 0.16, flowers[i % flowers.length]); }
     });
   }
   /** cọ/dừa: thân cong nghiêng lean (rad) hướng ry (solid), 7 tàu lá (canopy) */
@@ -263,19 +419,61 @@ export class Detail {
     mk('canopy', 'canopy', matV(), true, true);
     mk('ground', 'ground', toon('#ffffff', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), false, true);
     mk('glow', 'lamp', mat('lampGlow'), false, true);
-    mk('cloth', 'cloth', toon('#ffffff', { vertexColors: true, side: THREE.DoubleSide }), true, true);
+    mk('cloth', 'cloth', toon('#ffffff', { vertexColors: true, side: THREE.DoubleSide }), false, true);
     let instTris = 0;
-    if (this.bushes.length) {
+    const mkInst = (list, buildFn, nm, noCol, useColor = true, cast = true) => {
+      if (!list.length) return;
       const ba = new Acc();
-      const put = (x, y, z, r, sx, sy, sz) => { _l.compose(_v.set(x, y, z), _q.identity(), _s.set(r * sx, r * sy, r * sz)); _n3.getNormalMatrix(_l); ba.put(base('ico', MAKE.ico), _l, _n3, '#ffffff'); };
-      put(0, 0.34, 0, 0.52, 1.1, 0.8, 1.1); put(0.32, 0.24, 0.14, 0.34, 1, 0.75, 1); put(-0.3, 0.26, -0.18, 0.36, 1, 0.8, 1); put(0.04, 0.54, -0.04, 0.3, 0.9, 0.85, 0.9);
-      const im = new THREE.InstancedMesh(ba.geometry(), matV(), this.bushes.length);
-      im.name = `${this.name}-detail-bush`; im.castShadow = !MOB; im.receiveShadow = true; im.userData.noCollide = true;
+      const put = (key, col, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) => {
+        _l.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz, 'YXZ')), _s.set(sx, sy, sz));
+        _n3.getNormalMatrix(_l); ba.put(base(key, MAKE[key] || (() => MAKE[key.replace(/\d+$/, '')](+key.match(/\d+$/)[0]))), _l, _n3, col);
+      };
+      const putG = (geoKey, maker, col, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) => {
+        _l.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz, 'YXZ')), _s.set(sx, sy, sz));
+        _n3.getNormalMatrix(_l); ba.put(base(geoKey, maker), _l, _n3, col);
+      };
+      buildFn(put, putG, ba);
+      const im = new THREE.InstancedMesh(ba.geometry(), matV(), list.length);
+      im.name = `${this.name}-detail-${nm}`; im.castShadow = cast && !MOB; im.receiveShadow = true;
+      if (noCol) im.userData.noCollide = true;
       const o = new THREE.Object3D();
-      this.bushes.forEach(([x, y, z, s, ry, col], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, _c.set(col)); });
+      list.forEach(([x, y, z, s, ry, col], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (useColor && col) im.setColorAt(i, _c.set(col)); });
       im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.computeBoundingSphere();
-      g.add(im); instTris = ba.tris * this.bushes.length;
-    }
+      g.add(im); instTris += ba.tris * list.length;
+    };
+    mkInst(this.bushes, (put) => {
+      put('ico', '#ffffff', 0, 0.36, 0, 0.56, 0.44, 0.56);
+      put('ico', '#ffffff', 0.35, 0.26, 0.16, 0.38, 0.32, 0.38);
+      put('ico', '#ffffff', -0.34, 0.28, -0.2, 0.4, 0.34, 0.4);
+      put('ico', '#ffffff', 0.04, 0.58, -0.05, 0.34, 0.32, 0.34);
+    }, 'bush', true, true, false);
+    mkInst(this.palms, (put, putG) => {
+      // thân dừa cong nhẹ (gốc tại 0, cao ~4,4 m) — dùng màu gỗ chuẩn, không nhân instanceColor
+      for (let i = 0; i < 4; i++) {
+        const f = i / 4, x0 = 0, z0 = 0.22 * 4.4 * f * f, y0 = 4.4 * f, r = 0.22 * (1 - f * 0.38);
+        putG('cyl6', MAKE.cyl(6), i % 2 ? COL.wood : COL.woodD, x0, y0, z0, r, 1.15, r, 0, 0.09 * (i + 1), 0);
+      }
+    }, 'palm-trunk', false, false);
+    mkInst(this.palms, (put, putG) => {
+      // 7 tàu lá xoè rộng ở đỉnh (0, 4.35, 0.96) — nhân màu tán lá từ instanceColor
+      const px = 0, py = 4.35, pz = 0.96;
+      for (let i = 0; i < 7; i++) {
+        const a = i / 7 * TAU, L = 1.9;
+        put('box', '#ffffff', px + Math.sin(a) * L * 0.45, py + 0.14, pz + Math.cos(a) * L * 0.45, 0.32, 0.08, L * 0.72, a, -0.24, 0);
+        put('box', '#ffffff', px + Math.sin(a) * L * 0.95, py - 0.32, pz + Math.cos(a) * L * 0.95, 0.22, 0.06, L * 0.65, a, 0.55, 0);
+      }
+      putG('sph5', MAKE.sph(5), '#ffffff', px, py - 0.1, pz, 0.24, 0.24, 0.24);
+    }, 'palm-canopy', true, true);
+    mkInst(this.pines, (put, putG) => {
+      putG('cyl6', MAKE.cyl(6), COL.woodD, 0, 0, 0, 0.22, 1.65, 0.22);
+    }, 'pine-trunk', false, false);
+    mkInst(this.pines, (put, putG) => {
+      for (let i = 0; i < 4; i++) {
+        const f = i / 4, rr = 1.62 * (1 - f * 0.58), y0 = 1.1 + f * 2.55, ch = 1.75;
+        putG('cone7', MAKE.cone(7), '#ffffff', 0, y0, 0, rr, ch, rr, i * 0.45, 0, 0);
+      }
+      putG('cone6', MAKE.cone(6), '#ffffff', 0, 3.85, 0, 0.48, 0.9, 0.48);
+    }, 'pine-canopy', true, true);
     g.userData.stats = { tris: Object.values(this.A).reduce((s, a) => s + a.tris, 0) + instTris, items: this.items, meshes: g.children.length, ...extra };
     if (root) root.add(g); return g;
   }

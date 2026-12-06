@@ -1,8 +1,7 @@
 // train/detail.js — LỚP CHI TIẾT ĐỢT 2 cho Đảo Đồi Thông (concept: antigravity-viec/ket-qua/…-nhom-n/islet).
-// Chỉ THÊM: cổng gỗ trước miệng hầm, cầu ván + lan can dọc đường ray, đèn đá, biển chỉ đường, thông non, đá rêu, hoa dại, gốc cây & nấm, ghế khúc gỗ.
-// Toạ độ thế giới; theo đường ray (route.js at(s)). Mọi thứ cao > 0,5 m đặt ngoài hành lang ray ±4 m. 4 khối gộp (solid, soft, glow, cloth).
+// Cổng gỗ hầm, cầu ván + lan can, nhà gỗ trên thềm trên + cầu thang dẫn lên, 85 thông InstancedMesh, 130 bụi, 90 hoa dại, 30 đá rêu, dây leo, bọt sóng.
 import { ISLET, TUNNEL, RAIL_Y, at, nearest, isletHeight, isletNatural } from './route.js';
-import { Detail, COL, PHI, TAU } from '../detail/lib.js';
+import { Detail, COL, PHI, TAU } from '../detail/kit-n3.js';
 
 export function buildDetail(ctx, root) {
   const k = new Detail('islet', 20261206 + 4), rnd = k.rnd, H = (x, z) => isletHeight(x, z);
@@ -62,25 +61,92 @@ export function buildDetail(ctx, root) {
 
   });
 
-  // 5 · thông non (32) trên đồi: né ray, hầm, vách xẻ (isletNatural - h > 1.8)
-  const Cc = ISLET.c, trees = [];
-  for (let t = 0; t < 1200 && trees.length < 32; t++) {
-    const a = rnd() * TAU, r = (0.16 + 0.82 * Math.sqrt(rnd())) * 92, x = Cc[0] + Math.cos(a) * r, z = Cc[1] + Math.sin(a) * r, h = H(x, z);
-    if (h < 3.6 || h > 44 || isletNatural(x, z) - h > 1.8) continue; const q = nearest(x, z); if (q.dist < 10.5) continue;
-    if (trees.some(([tx, tz]) => Math.hypot(tx - x, tz - z) < 4.2)) continue;
-    if (wf.some(([, wx, wz]) => Math.hypot(wx - x, wz - z) < 5)) continue;
-    trees.push([x, z, h]);
+  // 4b · nhà gỗ nhỏ mái màu trên thềm trên bên phải cửa hầm (concept: tường vàng, viền xanh, mái đỏ-vàng-xanh) + bậc thang nối xuống lối đi
+  const cabinPos = P(s0 - 2.0, 16.2);
+  { const [cx, cz, cp] = cabinPos, cy = H(cx, cz), ry = Math.atan2(cp.tx, cp.tz) + 0.45;
+    k.count('nha-go');
+    if (ctx && ctx.colliders) ctx.colliders.push({ x: cx, z: cz, r: 2.8 });
+    k.frame(cx, cy - 0.15, cz, ry, () => {
+      // nền đá vững + sàn gỗ hiên
+      k.box(0, 0.35, 0, 5.2, 1.4, 4.4, COL.stoneD);
+      k.box(0, 1.12, 0.3, 5.4, 0.22, 4.8, COL.wood);
+      // tường vàng ấm + góc cột gỗ + cửa xanh + cửa sổ
+      k.box(0, 2.25, -0.2, 4.4, 2.1, 3.6, COL.yellow);
+      for (const sx of [-2.15, 2.15]) for (const sz of [-1.95, 1.55]) k.box(sx, 2.25, sz, 0.24, 2.15, 0.24, COL.woodD);
+      k.box(0, 2.0, 1.62, 0.95, 1.6, 0.1, COL.blue);
+      for (const sx of [-1.35, 1.35]) k.box(sx, 2.3, 1.62, 0.72, 0.72, 0.08, COL.glass);
+      // mái dốc nhiều màu (đỏ đất + diềm xanh dương + sọc vàng)
+      k.box(-1.25, 3.72, -0.2, 2.8, 0.18, 4.3, COL.red, 0, 0, 0.46);
+      k.box(1.25, 3.72, -0.2, 2.8, 0.18, 4.3, COL.blue, 0, 0, -0.46);
+      k.box(0, 4.3, -0.2, 0.35, 0.22, 4.4, COL.orange);
+      // lan can hiên trước + ống khói
+      k.box(1.6, 4.0, -1.2, 0.48, 1.2, 0.48, COL.stone);
+      for (const sx of [-2.4, -1.2, 1.2, 2.4]) k.cyl(sx, 1.2, 2.45, 0.06, 0.85, COL.woodD, 5);
+      k.bar([-2.4, 1.98, 2.45], [-0.8, 1.98, 2.45], 0.06, COL.wood); k.bar([0.8, 1.98, 2.45], [2.4, 1.98, 2.45], 0.06, COL.wood);
+    });
+    // cầu thang gỗ liền mạch dẫn từ thềm phải cửa hầm (l = 5,8 m, ngoài vách cắt) lên nhà gỗ
+    k.in('soft', () => {
+      let prev = null;
+      for (let i = 0; i <= 14; i++) {
+        const f = i / 14, s = s0 - 11.5 + f * 9.2, l = 5.8 + f * 9.2, [bx, bz] = P(s, l), by = H(bx, bz);
+        if (prev) {
+          k.bar([prev[0], prev[1] + 0.1, prev[2]], [bx, by + 0.1, bz], 1.2, COL.wood, 0.14);
+          k.bar([prev[0], prev[1] + 0.75, prev[2]], [bx, by + 0.75, bz], 0.06, COL.woodD);
+          if (i % 2 === 0) k.cyl(bx, by - 0.05, bz, 0.05, 0.85, COL.woodD, 5);
+        }
+        prev = [bx, by, bz];
+      }
+    });
   }
-  trees.forEach(([x, z, h], i) => { k.pine(x, h - 0.12, z, 2.8 + rnd() * 1.3 + (i % 3) * 0.2, 1.8 + rnd() * 0.8, i % 2 ? COL.leaf : COL.forest, COL.leafD); if (ctx && ctx.colliders) ctx.colliders.push({ x, z, r: 0.42 }); });
 
-  // 6 · đá rêu (20) · hoa dại (48) · gốc cây & nấm (10) · mảng cỏ tươi & 72 bụi cây InstancedMesh
-  const spots = (n, minD, maxH = 44, minH = 3.4, gap = 0) => { const out = []; for (let t = 0; t < 1600 && out.length < n; t++) { const a = rnd() * TAU, r = (0.1 + 0.9 * Math.sqrt(rnd())) * 96, x = Cc[0] + Math.cos(a) * r, z = Cc[1] + Math.sin(a) * r, h = H(x, z); if (h < minH || h > maxH || isletNatural(x, z) - h > 1.8) continue; if (nearest(x, z).dist < minD) continue; if (gap && trees.some(([tx, tz]) => Math.hypot(tx - x, tz - z) < gap)) continue; out.push([x, z, h]); } return out; };
-  spots(20, 9.5).forEach(([x, z, h], i) => k.rock(x, h - 0.14, z, 0.68 + rnd() * 0.85, i % 3 ? COL.rock : COL.rockL, true));
-  spots(48, 6.8, 44, 3.0, 1.5).forEach(([x, z, h], i) => k.tuft(x, h, z, 0.8 + rnd() * 0.5, [[COL.yellow, COL.white], [COL.pink, COL.white], [COL.orange, COL.yellow]][i % 3]));
-  spots(10, 9.5, 44, 3.6, 2).forEach(([x, z, h]) => { k.count('goc'); k.cyl(x, h - 0.05, z, 0.44, 0.45, COL.woodD, 7, 0.38); k.cyl(x, h + 0.3, z, 0.3, 0.06, COL.woodL, 7);
+  // 4c · dây leo xanh rủ trên vách đá trên miệng hầm (soft)
+  k.in('soft', () => {
+    for (let i = -3; i <= 3; i++) {
+      const [vx, vz, vp] = P(s0 + 0.8, i * 1.4), vy = H(vx, vz);
+      for (let j = 0; j < 4; j++) k.ico(vx + vp.tx * (j * 0.25), vy - 0.5 - j * 0.75, vz + vp.tz * (j * 0.25), 0.42 - j * 0.05, j % 2 ? COL.leaf : COL.grass, 1.2, 0.8, 1.0, i + j);
+    }
+  });
+
+  // 5 · 125 thông InstancedMesh phủ kín sườn đồi (80 cây quanh tuyến ray & đồi trước mặt + 45 cây phần còn lại đảo)
+  const Cc = ISLET.c, trees = [];
+  const tryPine = (x, z) => {
+    const h = H(x, z);
+    if (h < 3.0 || h > 46 || isletNatural(x, z) - h > 1.8) return false;
+    if (nearest(x, z).dist < 8.6) return false;
+    if (Math.hypot(x - cabinPos[0], z - cabinPos[1]) < 5.0) return false;
+    if (trees.some(([tx, tz]) => Math.hypot(tx - x, tz - z) < 2.65)) return false;
+    if (wf.some(([, wx, wz]) => Math.hypot(wx - x, wz - z) < 4.2)) return false;
+    trees.push([x, z, h]); return true;
+  };
+  for (let t = 0; t < 2400 && trees.length < 80; t++) {
+    const s = s0 - 52 + rnd() * 88, l = (rnd() < 0.5 ? -1 : 1) * (9 + rnd() * 38), [x, z] = P(s, l);
+    tryPine(x, z);
+  }
+  for (let t = 0; t < 2400 && trees.length < 125; t++) {
+    const a = rnd() * TAU, r = (0.14 + 0.84 * Math.sqrt(rnd())) * 92, x = Cc[0] + Math.cos(a) * r, z = Cc[1] + Math.sin(a) * r;
+    tryPine(x, z);
+  }
+  trees.forEach(([x, z, h], i) => {
+    const s = 0.98 + rnd() * 0.75;
+    k.pineInst(x, h - 0.14, z, s, rnd() * TAU, i % 3 === 0 ? COL.forest : i % 2 ? COL.leaf : COL.leafD);
+    if (ctx && ctx.colliders) ctx.colliders.push({ x, z, r: 0.48 * s });
+  });
+
+  // 6 · đá rêu (34) · hoa dại dày (140) + 12 luống hoa rực rỡ · gốc cây & nấm (12) · 170 bụi cây InstancedMesh · bọt sóng quanh đảo (bỏ patch phẳng trên dốc cong tránh xuyên mặt đất)
+  const spots = (n, minD, maxH = 45, minH = 3.2, gap = 0) => { const out = []; for (let t = 0; t < 2600 && out.length < n; t++) { const a = rnd() * TAU, r = (0.08 + 0.9 * Math.sqrt(rnd())) * 94, x = Cc[0] + Math.cos(a) * r, z = Cc[1] + Math.sin(a) * r, h = H(x, z); if (h < minH || h > maxH || isletNatural(x, z) - h > 1.8) continue; if (nearest(x, z).dist < minD) continue; if (Math.hypot(x - cabinPos[0], z - cabinPos[1]) < 4.5) continue; if (gap && trees.some(([tx, tz]) => Math.hypot(tx - x, tz - z) < gap)) continue; out.push([x, z, h]); } return out; };
+  const nearSpots = (n, minD) => { const out = []; for (let t = 0; t < 1800 && out.length < n; t++) { const s = s0 - 48 + rnd() * 82, l = (rnd() < 0.5 ? -1 : 1) * (minD + rnd() * 34), [x, z] = P(s, l), h = H(x, z); if (h < 3.0 || h > 44 || isletNatural(x, z) - h > 1.8) continue; out.push([x, z, h]); } return out; };
+  spots(34, 8.8).forEach(([x, z, h], i) => {
+    const sc = 0.78 + rnd() * 1.15;
+    k.rock(x, h - 0.16, z, sc, i % 3 ? COL.rock : COL.rockL, true);
+    if (sc >= 0.7 && ctx && ctx.colliders) ctx.colliders.push({ x, z, r: sc * 0.68 });
+  });
+  nearSpots(100, 6.0).concat(spots(40, 6.2, 45, 2.8, 1.1)).forEach(([x, z, h], i) => k.tuft(x, h - 0.02, z, 0.9 + rnd() * 0.55, [[COL.yellowF, COL.whiteF], [COL.pink, COL.redF], [COL.orange, COL.yellowF]][i % 3]));
+  nearSpots(12, 8.0).forEach(([x, z], i) => k.flowerBed(x, z, 2.6, 2.0, H, [[COL.yellowF, COL.redF, COL.whiteF], [COL.pink, COL.yellowF, COL.orange]][i % 2], 18));
+  spots(12, 9.5, 44, 3.6, 2).forEach(([x, z, h]) => { k.count('goc'); k.cyl(x, h - 0.05, z, 0.44, 0.45, COL.woodD, 7, 0.38); k.cyl(x, h + 0.3, z, 0.3, 0.06, COL.woodL, 7);
+    if (ctx && ctx.colliders) ctx.colliders.push({ x, z, r: 0.55 });
     for (let m = 0; m < 2; m++) { const a = rnd() * TAU, mx = x + Math.cos(a) * 0.6, mz = z + Math.sin(a) * 0.6, mh = H(mx, mz); k.cyl(mx, mh, mz, 0.04, 0.18, COL.white, 5); k.ball(mx, mh + 0.2, mz, 0.12, COL.red, 1, 0.55, 1, 6); } });
-  spots(8, 12, 36, 4.0, 2).forEach(([x, z], i) => k.patch(x, z, 5.5 + rnd() * 3, 4.5 + rnd() * 2.5, i % 2 ? COL.grass : COL.leaf, H, 10, rnd() * TAU, 0.035));
-  spots(72, 7.2, 44, 3.0, 1.6).forEach(([x, z, h], i) => k.bush(x, h - 0.05, z, 0.72 + rnd() * 0.65, rnd() * TAU, i % 3 === 0 ? COL.leafD : i % 2 ? COL.leaf : COL.grass));
+  nearSpots(110, 6.2).concat(spots(60, 6.5, 45, 2.8, 1.1)).forEach(([x, z, h], i) => k.bush(x, h - 0.05, z, 0.88 + rnd() * 0.78, rnd() * TAU, i % 3 === 0 ? COL.leafD : i % 2 ? COL.leaf : COL.grass));
+  k.foamRing(Cc[0], Cc[1], a => { let rr = 82; while (rr < 114 && H(Cc[0] + Math.cos(a) * rr, Cc[1] + Math.sin(a) * rr) > 0.08) rr += 0.6; return rr + 1.1; }, 44, 1.4, 0.045);
 
   return k.finish(root, { khu: 'islet' });
 }
