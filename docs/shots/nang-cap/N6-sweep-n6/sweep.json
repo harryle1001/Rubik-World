@@ -1,0 +1,591 @@
+{
+ "sum": {
+  "mobile": false,
+  "spots": 26,
+  "skipped": 0,
+  "dashes": 360,
+  "pen": 1,
+  "deep": 4,
+  "lowStep": 5,
+  "doors": 0,
+  "doorStuck": 0,
+  "modes": [
+   "run",
+   "bike",
+   "broom"
+  ],
+  "minutes": 47,
+  "errors": [
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+ },
+ "spots": [
+  {
+   "name": "N6 (-98, -13)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -98.3,
+    -12.8,
+    1.2
+   ],
+   "cands": 85,
+   "dashes": 6,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-98, -2)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -98,
+    -2,
+    1.2
+   ],
+   "cands": 78,
+   "dashes": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-98, 9)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -98,
+    9,
+    1.2
+   ],
+   "cands": 71,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-98, 20)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -98,
+    20,
+    1.2
+   ],
+   "cands": 74,
+   "dashes": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-98, 31)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -98,
+    30.4,
+    1
+   ],
+   "cands": 68,
+   "dashes": 6,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-98, 42)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -98,
+    42,
+    1
+   ],
+   "cands": 57,
+   "dashes": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-88, -24)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -88,
+    -24,
+    1.2
+   ],
+   "cands": 82,
+   "dashes": 6,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-88, -13)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -88,
+    -13,
+    1
+   ],
+   "cands": 82,
+   "dashes": 12,
+   "pen": 0,
+   "deep": 1
+  },
+  {
+   "name": "N6 (-88, -2)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -88,
+    -1.8,
+    1.2
+   ],
+   "cands": 81,
+   "dashes": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-88, 9)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -81.5,
+    9,
+    1
+   ],
+   "cands": 98,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-88, 20)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -88.1,
+    19.6,
+    1.2
+   ],
+   "cands": 90,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-88, 31)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -88,
+    31,
+    1.2
+   ],
+   "cands": 85,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-88, 42)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -87.3,
+    42.2,
+    1
+   ],
+   "cands": 69,
+   "dashes": 6,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-78, -24)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -78,
+    -24.6,
+    1
+   ],
+   "cands": 83,
+   "dashes": 6,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-78, -2)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -78,
+    -2,
+    1.2
+   ],
+   "cands": 98,
+   "dashes": 6,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-78, 9)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -78,
+    9,
+    1
+   ],
+   "cands": 99,
+   "dashes": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-78, 20)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -78,
+    20,
+    1
+   ],
+   "cands": 97,
+   "dashes": 18,
+   "pen": 1,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-78, 31)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -78,
+    31,
+    1
+   ],
+   "cands": 95,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-78, 42)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -78,
+    42,
+    1
+   ],
+   "cands": 88,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-68, -24)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -68,
+    -24,
+    1.2
+   ],
+   "cands": 81,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-68, -13)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -68,
+    -13,
+    1.2
+   ],
+   "cands": 102,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-68, -2)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -68,
+    -2,
+    1.2
+   ],
+   "cands": 105,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 1
+  },
+  {
+   "name": "N6 (-68, 9)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -68,
+    9,
+    1.2
+   ],
+   "cands": 100,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 2
+  },
+  {
+   "name": "N6 (-68, 20)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -67.7,
+    20,
+    1.6
+   ],
+   "cands": 104,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-68, 31)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -68,
+    31,
+    1.2
+   ],
+   "cands": 92,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-68, 42)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -68,
+    42,
+    1
+   ],
+   "cands": 93,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  }
+ ],
+ "pens": [
+  {
+   "spot": "N6 (-78, 20)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0.61,
+   "target": "noel-kit",
+   "d": 0.07958744853645533,
+   "x": -77.80780195343398,
+   "y": 2.049999952316284,
+   "z": 20.410277957728468,
+   "name": "broom",
+   "par": "medieval_tools",
+   "from": [
+    -77.84156431596895,
+    20.338206709365476,
+    1.0499999523162842
+   ],
+   "to": [
+    -77.71213489787328,
+    20.614494831305517,
+    1.0499999523162842
+   ],
+   "h": 1,
+   "t": 0.1500000000000341,
+   "v": 6.102035745345846,
+   "path": [
+    [
+     -78,
+     20
+    ],
+    [
+     -77.94,
+     20.12
+    ],
+    [
+     -77.84,
+     20.34
+    ],
+    [
+     -77.71,
+     20.61
+    ]
+   ],
+   "shot": "01-xuyen-run-broom.png"
+  }
+ ],
+ "deeps": [
+  {
+   "spot": "N6 (-88, -13)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "d": 0.051677010106512704,
+   "x": -88.66795129195009,
+   "y": 1.7999999999999987,
+   "z": -15.656312559185068,
+   "name": "broom",
+   "par": "medieval_tools",
+   "at": [
+    -88.70449245622785,
+    -15.61977139490731,
+    1.2
+   ],
+   "t": 0.40000000000009095
+  },
+  {
+   "spot": "N6 (-68, -2)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "d": 0.0010882250934328487,
+   "x": -67.05922481447678,
+   "y": 2.25,
+   "z": 1.5020586672254943,
+   "name": "broom",
+   "par": "medieval_tools",
+   "at": [
+    -67.05845532313376,
+    1.5012891758824682,
+    1.65
+   ],
+   "t": 0.49999999999954525
+  },
+  {
+   "spot": "N6 (-68, 9)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "d": 0.21178373297112385,
+   "x": -58.999753713728886,
+   "y": 2.1,
+   "z": 7.054671287536621,
+   "name": "gate-body",
+   "par": "gate-root",
+   "at": [
+    -58.85,
+    7.204425001265502,
+    1.5
+   ],
+   "t": 1.3499999999987722
+  },
+  {
+   "spot": "N6 (-68, 9)",
+   "zone": "",
+   "mode": "broom",
+   "slant": 0,
+   "d": 0.2031035618142667,
+   "x": -58.94993283022866,
+   "y": 2.1,
+   "z": 7.054671287536621,
+   "name": "gate-body",
+   "par": "gate-root",
+   "at": [
+    -58.94993283022866,
+    7.257774849350888,
+    1.5
+   ],
+   "t": 1.3999999999987267
+  }
+ ],
+ "doors": [],
+ "okShots": 0,
+ "lows": [
+  {
+   "spot": "N6 (-98, 42)",
+   "mode": "run",
+   "d": 0.3269643752594379,
+   "x": -107.50102537037216,
+   "y": 1.65,
+   "z": 30.738032499094075,
+   "name": "town-parks",
+   "par": "",
+   "at": [
+    -107.53393994321885,
+    30.704641414784184,
+    1.2
+   ]
+  },
+  {
+   "spot": "N6 (-98, 42)",
+   "mode": "bike",
+   "d": 0.34237495412359625,
+   "x": -107.50331237306585,
+   "y": 1.65,
+   "z": 30.738487411955504,
+   "name": "town-parks",
+   "par": "",
+   "at": [
+    -107.52464014444921,
+    30.716962648990364,
+    1.2
+   ]
+  },
+  {
+   "spot": "N6 (-68, -2)",
+   "mode": "run",
+   "d": 0.350300208335595,
+   "x": -67.08683157409168,
+   "y": 2.1000000000000005,
+   "z": 1.3957674064197416,
+   "name": "broom",
+   "par": "medieval_tools",
+   "at": [
+    -67.05845532313376,
+    1.5012891758824682,
+    1.65
+   ]
+  },
+  {
+   "spot": "N6 (-68, -2)",
+   "mode": "bike",
+   "d": 0.3391058598280073,
+   "x": -67.09397300781049,
+   "y": 2.0999999999999996,
+   "z": 1.3692108072542093,
+   "name": "broom",
+   "par": "medieval_tools",
+   "at": [
+    -67.06286524144471,
+    1.4848901672872272,
+    1.65
+   ]
+  },
+  {
+   "spot": "N6 (-68, -2)",
+   "mode": "broom",
+   "d": 0.15462569335499948,
+   "x": -67.09188813535098,
+   "y": 2.1,
+   "z": 1.3769637493661118,
+   "name": "broom",
+   "par": "medieval_tools",
+   "at": [
+    -66.97581224860444,
+    1.8086110793678047,
+    1.65
+   ]
+  }
+ ]
+}
