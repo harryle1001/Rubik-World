@@ -4,96 +4,96 @@
    "id": "spawn",
    "n": "Cổng trường (xuất phát)",
    "ground": {
-    "calls": 364,
-    "tris": 1062723
+    "calls": 324,
+    "tris": 844428
    },
    "top": {
-    "calls": 229,
-    "tris": 750177
+    "calls": 209,
+    "tris": 662353
    }
   },
   {
    "id": "B",
    "n": "Đồi thông & Phố Đà Lạt",
    "ground": {
-    "calls": 230,
-    "tris": 586486
+    "calls": 178,
+    "tris": 317984
    },
    "top": {
-    "calls": 199,
-    "tris": 482677
+    "calls": 171,
+    "tris": 348027
    }
   },
   {
    "id": "C",
    "n": "Thư viện & Phố mua sắm",
    "ground": {
-    "calls": 158,
-    "tris": 429686
+    "calls": 118,
+    "tris": 214611
    },
    "top": {
-    "calls": 147,
-    "tris": 348656
+    "calls": 122,
+    "tris": 245965
    }
   },
   {
    "id": "I",
    "n": "Rừng & Đền Tri Thức",
    "ground": {
-    "calls": 363,
-    "tris": 709121
+    "calls": 325,
+    "tris": 398337
    },
    "top": {
-    "calls": 223,
-    "tris": 475859
+    "calls": 164,
+    "tris": 237033
    }
   },
   {
    "id": "plaza",
    "n": "Quảng trường",
    "ground": {
-    "calls": 326,
-    "tris": 996272
+    "calls": 301,
+    "tris": 716295
    },
    "top": {
-    "calls": 219,
-    "tris": 748501
+    "calls": 203,
+    "tris": 610467
    }
   },
   {
    "id": "mp:Học viện vòng cung",
    "n": "Học viện vòng cung",
    "ground": {
-    "calls": 268,
-    "tris": 641154
+    "calls": 188,
+    "tris": 364911
    },
    "top": {
-    "calls": 222,
-    "tris": 603048
+    "calls": 197,
+    "tris": 502803
    }
   },
   {
    "id": "mp:Nhà thể chất mở",
    "n": "Nhà thể chất mở",
    "ground": {
-    "calls": 298,
-    "tris": 709840
+    "calls": 282,
+    "tris": 528453
    },
    "top": {
-    "calls": 214,
-    "tris": 596292
+    "calls": 199,
+    "tris": 524962
    }
   },
   {
    "id": "mp:Thư viện mở",
    "n": "Thư viện mở",
    "ground": {
-    "calls": 266,
-    "tris": 633665
+    "calls": 186,
+    "tris": 332883
    },
    "top": {
-    "calls": 190,
-    "tris": 542134
+    "calls": 171,
+    "tris": 445455
    }
   }
  ],

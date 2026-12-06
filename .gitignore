@@ -15,6 +15,7 @@ data/*.db*
 # cache lưới đi bộ của tools/walk-bot.mjs (nhị phân, lớn)
 docs/shots/unify/walk-grid*/
 docs/shots/gd-world/walk-grid*/
+docs/shots/**/walk-grid*/
 
 # nướng sáng: lưới xuất từ game (đầu vào Blender, sinh lại được bằng tools/bake/run.mjs)
 tools/bake/in/
