@@ -3,6 +3,7 @@
 // Gồm: rễ đa uốn bám cột cổng + dây leo rêu trên xà cổng, bậc đá lên nền đền, chậu hoa đá, học sinh nhỏ, và gọi addIPlus (đèn đá vừa phải, bia sách/sách mở, cầu thang lối vào, cây xanh-vàng-cam InstancedMesh, đảo rêu + dương xỉ).
 import * as THREE from 'three';
 import { EXTRA } from '../layout.js';
+import { shadowCells } from '../decor.js';
 import { PAL } from '../sample/palette.js';
 import { createDetail, C, TF, stoneLamp, pot, kid } from './kit-n2.js';
 import { addIPlus } from './I-plus.js';
@@ -30,22 +31,27 @@ export function buildDetail(ctx, root, ex = {}) {
     }
   }
 
-  // 2) Rễ đa uốn bám 2 cột cổng (u = ±2,2; v = 2) + dây leo xanh trên xà cổng + mảng rêu bám tường nền đền
+  // 2) Rễ đa uốn bám 2 cột cổng (u = ±2,2; v = 2) + rễ bò lan trên thềm đền + dây leo rêu trên xà cổng
   for (const s of [-1, 1]) {
     const cu = s * 2.2, baseY = Hu(cu, 2) - 0.06;
     TF.at(b, cu, baseY, 2.0, 0, () => {
-      // 4 thân rễ uốn xuống nền & toả ra mặt đất
-      for (let i = 0; i < 4; i++) {
-        const a = i * (Math.PI / 2) + 0.45, rr = 0.56;
+      for (let i = 0; i < 5; i++) {
+        const a = i * (Math.PI * 2 / 5) + 0.35, rr = 0.54;
         const rx = Math.cos(a) * rr, rz = Math.sin(a) * rr;
-        b.cyl(0.06, 0.13, 3.6, rx * 0.72, 0.0, rz * 0.72, PAL.woodD.hex, 5, 0, Math.sin(a) * 0.09, -Math.cos(a) * 0.09);
-        b.cyl(0.04, 0.11, 1.15, rx * 1.45, 0.05, rz * 1.45, PAL.wood.hex, 5, -a, 0, 1.18);
+        b.cyl(0.06, 0.14, 3.8, rx * 0.72, 0.0, rz * 0.72, PAL.woodD.hex, 5, 0, Math.sin(a) * 0.10, -Math.cos(a) * 0.10);
+        b.cyl(0.04, 0.11, 1.35, rx * 1.55, 0.05, rz * 1.55, PAL.wood.hex, 5, -a, 0, 1.24);
       }
-      // Cụm lá rêu bám chân & đỉnh cột
-      b.ball(0.42, s * 0.25, 4.18, 0.18, PAL.leaf.hex, 1.2, 0.45, 1.0);
-      b.ball(0.28, -s * 0.2, 0.25, 0.45, PAL.leafD.hex, 1.1, 0.45, 0.9);
+      b.ball(0.46, s * 0.25, 4.18, 0.18, PAL.leaf.hex, 1.25, 0.45, 1.05);
+      b.ball(0.32, -s * 0.22, 0.26, 0.48, PAL.leafD.hex, 1.2, 0.45, 1.0);
     });
   }
+  // Rễ đa bám góc trước-tây nền đền & phủ rêu xanh
+  TF.at(b, -5.7, Hu(-5.7, 2.5) - 0.08, 2.5, 0, () => {
+    for (let i = 0; i < 3; i++) {
+      b.cyl(0.05, 0.12, 1.8, (i - 1) * 0.45, 0.1, 0.45, PAL.woodD.hex, 5, 0.2 * (i - 1), 0.75, 0);
+    }
+    b.ball(0.45, 0, 0.25, 0.35, PAL.grassD.hex, 1.6, 0.4, 1.2);
+  });
   // Dây leo rêu xanh rủ trên xà cổng (u ∈ [-2.6..2.6], v = 2, y ≈ 4,8)
   TF.at(b, 0, Hu(0, 2), 2.0, 0, () => {
     for (const [lu, ly, lz, sc] of [[-1.6, 4.85, 0.42, 1.0], [-0.4, 4.92, -0.35, 1.15], [1.1, 4.88, 0.38, 1.05], [2.1, 4.75, 0.25, 0.9]]) {
@@ -101,5 +107,8 @@ export function buildDetail(ctx, root, ex = {}) {
   }
 
   addIPlus(ctx, d, ex);
-  return d.finish(root);
+  const grp = d.finish(root);
+  const sm = grp.getObjectByName('I-detail-static');
+  if (sm) shadowCells(sm, 55);
+  return grp;
 }
