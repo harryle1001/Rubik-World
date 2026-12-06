@@ -6,6 +6,7 @@ import { PHI } from '../layout.js';
 import { PAL, matV, shade } from '../standard.js';
 import { Batch } from '../academy/geo.js';
 import { QUAY, quayY } from '../academy/plan.js';
+import { buildQuayPlus } from './acad-quay-plus.js';
 
 const AMETHYST = PAL.rubikB.color.clone().lerp(PAL.flowerPink.color, 0.45);
 const CYAN_GLOW = PAL.glass.color.clone().lerp(PAL.lampGlow.color, 0.382);
@@ -247,6 +248,7 @@ export function buildDetail(ctx, root) {
     makeInst(planterProto(), planterSpots, 0.45, 'acad-quay-planters', false),
     makeInst(mossProto(), mossSpots, 0.45, 'acad-quay-moss', true),
   );
+  buildQuayPlus(ctx, g);
 
   root.add(g);
   Promise.resolve().then(() => {

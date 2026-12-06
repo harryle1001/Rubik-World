@@ -7,6 +7,7 @@ import { PAL, matV, shade } from '../standard.js';
 import { Batch } from '../academy/geo.js';
 import { toWorld, heightLocal } from '../academy/plan.js';
 import { vc, hw } from '../academy/alley.js';
+import { buildAlleyPlus } from './alley-plus.js';
 
 const AMETHYST = PAL.rubikB.color.clone().lerp(PAL.flowerPink.color, 0.45);
 const PLAZA = -14;
@@ -254,6 +255,7 @@ export function buildDetail(ctx, root) {
     makeInst(planterProto(), planters, 0.45, 'alley-detail-planters', false),
     makeInst(mossProto(), moss, 0.45, 'alley-detail-moss', true),
   );
+  buildAlleyPlus(ctx, g);
 
   root.add(g);
   Promise.resolve().then(() => {

@@ -1,0 +1,48 @@
+{
+ "tPlay": 10.772,
+ "total": {
+  "frames": 19,
+  "p95": 889,
+  "p99": 889,
+  "max": 889,
+  "over50": 19,
+  "over100": 13
+ },
+ "rows": [
+  {
+   "name": "spin0",
+   "frames": 17,
+   "jsAvg": 236.2,
+   "p95": 889,
+   "p99": 889,
+   "max": 889,
+   "over50": 17,
+   "over100": 13,
+   "hidden": 0,
+   "hidMax": 0,
+   "longTasks": 19,
+   "longMax": 1012
+  },
+  {
+   "name": "vao-hoc-vien",
+   "frames": 2,
+   "jsAvg": 91.7,
+   "p95": 94,
+   "p99": 94,
+   "max": 94,
+   "over50": 2,
+   "over100": 0,
+   "hidden": 27,
+   "hidMax": 639,
+   "longTasks": 36,
+   "longMax": 1109
+  }
+ ],
+ "taps": {
+  "#bMore": [
+   342.1,
+   124.5
+  ]
+ },
+ "errors": []
+}
