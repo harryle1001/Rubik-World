@@ -448,15 +448,15 @@ export class Detail {
       put('ico', '#ffffff', 0.04, 0.58, -0.05, 0.34, 0.32, 0.34);
     }, 'bush', true, true, false);
     mkInst(this.palms, (put, putG) => {
-      // thân dừa cong nhẹ (gốc tại 0, cao ~4,4 m) — dùng màu gỗ chuẩn, không nhân instanceColor
+      // thân dừa đứng thẳng phần gốc rồi cong nhẹ phía ngọn (tránh dốc thấp gây leo/xuyên), màu gỗ chuẩn
       for (let i = 0; i < 4; i++) {
-        const f = i / 4, x0 = 0, z0 = 0.22 * 4.4 * f * f, y0 = 4.4 * f, r = 0.22 * (1 - f * 0.38);
-        putG('cyl6', MAKE.cyl(6), i % 2 ? COL.wood : COL.woodD, x0, y0, z0, r, 1.15, r, 0, 0.09 * (i + 1), 0);
+        const f = i / 4, z0 = 0.16 * 4.4 * f * f * f, y0 = 4.4 * f, r = 0.22 * (1 - f * 0.38);
+        putG('cyl6', MAKE.cyl(6), i % 2 ? COL.wood : COL.woodD, 0, y0, z0, r, 1.15, r, 0, 0.06 * i, 0);
       }
-    }, 'palm-trunk', false, false);
+    }, 'palm-trunk', false, false, false);
     mkInst(this.palms, (put, putG) => {
-      // 7 tàu lá xoè rộng ở đỉnh (0, 4.35, 0.96) — nhân màu tán lá từ instanceColor
-      const px = 0, py = 4.35, pz = 0.96;
+      // 7 tàu lá xoè rộng ở đỉnh — nhân màu tán lá từ instanceColor
+      const px = 0, py = 4.35, pz = 0.72;
       for (let i = 0; i < 7; i++) {
         const a = i / 7 * TAU, L = 1.9;
         put('box', '#ffffff', px + Math.sin(a) * L * 0.45, py + 0.14, pz + Math.cos(a) * L * 0.45, 0.32, 0.08, L * 0.72, a, -0.24, 0);
