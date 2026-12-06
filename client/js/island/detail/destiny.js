@@ -50,17 +50,7 @@ export function buildDetail(ctx, root) {
     for (let i = 0; i < 40 && n < 8; i++) { const a = rnd() * Math.PI * 2, r = d.r2(4, 12), x = OX + Math.cos(a) * r, z = OZ + Math.sin(a) * r; if (!d.free(x, z, 0.4)) continue; d.claim(x, z, 0.4); pot(b, x, H(x, z) - 0.02, z, cols[n++ % 4]); } }
   // 6) dương xỉ/rêu ×40 (Instanced) ở gốc cây và mép lối mòn thung lũng
   { const items = []; for (let i = 0; i < 300 && items.length < 40; i++) { const a = rnd() * Math.PI * 2, r = d.r2(3, 30), x = OX + Math.cos(a) * r, z = OZ + Math.sin(a) * r; if (hOK(x, z) && d.free(x, z, 0.35)) { d.claim(x, z, 0.35); items.push({ x, y: H(x, z) - 0.02, z, s: d.r2(0.8, 1.4), ry: rnd() * 6.28, col: items.length % 3 ? C.green : C.greenL }); } }
-    d.inst(fernGeo(), items, 1.7); }
-  // ===== VÒNG 2: mật độ =====
-  // nấm sáng thêm ×30 (tới 54), đá tiên +6, dương xỉ/rêu thêm ×120 (Instanced)
-  { const cols = ['#b06bff', '#3d7bff', '#ff8a2b'], capG = new THREE.SphereGeometry(1, 6, 4, 0, Math.PI * 2, 0, Math.PI / 2);
-    for (let i = 0, n = 0; n < 30 && i < 500; i++) { const a = rnd() * Math.PI * 2, r = d.r2(4, 31), x = OX + Math.cos(a) * r, z = OZ + Math.sin(a) * r;
-      if (!hOK(x, z) || !inBowl(x, z, 0.5) || !d.free(x, z, 0.5)) continue; d.claim(x, z, 0.5); n++;
-      const y = H(x, z) - 0.03, s = d.r2(1.0, 1.7), col = cols[n % 3]; for (let k = 0; k < 3; k++) { const kx = x + Math.cos(k * 2.3) * 0.25 * s, kz = z + Math.sin(k * 2.3) * 0.25 * s, ks = s * (1 - k * 0.2);
-        glow.cyl(0.05 * ks, 0.07 * ks, 0.3 * ks, kx, y, kz, '#f4efe0', 5); glow.push(capG.clone(), col, kx, y + 0.3 * ks, kz, 0, 0, 0, 0.22 * ks, 0.16 * ks, 0.22 * ks); } } }
-  for (let i = 0, n = 0; n < 6 && i < 80; i++) { const a = rnd() * Math.PI * 2, r = d.r2(8, 28), x = OX + Math.cos(a) * r, z = OZ + Math.sin(a) * r; if (!hOK(x, z) || !d.free(x, z, 0.6)) continue; d.claim(x, z, 0.6); n++; const y = H(x, z) - 0.05, col = n % 2 ? '#b06bff' : '#3d7bff';
-    b.push(new THREE.DodecahedronGeometry(1, 0), '#7d7886', x, y + 0.32, z, a * 3, 0.1, 0, 0.26, 0.4, 0.22); glow.box(0.16, 0.2, 0.05, x, y + 0.4, z - 0.2, col); glow.ball(0.07, x, y + 0.72, z, col); }
-  { const items = []; for (let i = 0; i < 700 && items.length < 120; i++) { const a = rnd() * Math.PI * 2, r = d.r2(3, 32), x = OX + Math.cos(a) * r, z = OZ + Math.sin(a) * r; if (hOK(x, z) && inBowl(x, z, 0.4) && d.free(x, z, 0.35)) { d.claim(x, z, 0.35); items.push({ x, y: H(x, z) - 0.02, z, s: d.r2(1.0, 1.8), ry: rnd() * 6.28, col: items.length % 3 ? C.green : C.greenL }); } } d.inst(fernGeo(), items, 1.7); }
+    d.inst(fernGeo(), items, 0.55); }
   addDestinyPlus(ctx, d, { P, segD, trailD });
   return d.finish(root);
 }

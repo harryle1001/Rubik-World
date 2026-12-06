@@ -4,28 +4,30 @@
    "id": "zen",
    "n": "Rừng Thiền (Đền Tri Thức)",
    "ground": {
-    "calls": 372,
-    "tris": 910945
+    "calls": 296,
+    "tris": 636846
    },
    "top": {
-    "calls": 241,
-    "tris": 712443
+    "calls": 272,
+    "tris": 603755
    }
   },
   {
    "id": "destiny",
    "n": "Rừng Thiên Định",
    "ground": {
-    "calls": 129,
-    "tris": 307070
+    "calls": 188,
+    "tris": 496414
    },
    "top": {
-    "calls": 73,
-    "tris": 210863
+    "calls": 142,
+    "tris": 336533
    }
   }
  ],
  "errors": [
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
