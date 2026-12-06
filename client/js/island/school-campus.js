@@ -1,4 +1,4 @@
-// school-campus.js — GĐ 2: HỌC VIỆN VÒNG CUNG CỔ ĐIỂN CHÂU ÂU MỞ (docs/gd2-truong-x5.md bản 2).
+// school-campus.js — GĐ 2: HỌC VIỆN VÒNG CUNG CỔ ĐIỂN CHÂU ÂU MỞ (docs/gd2-truong-x5.md bản 3).
 // Gồm: Dinh thự vòng cung (exedra r 68..81, θ −120°..−60°, 13 nhịp hành lang vòm, 6 phòng học có cửa mở được,
 // ban công tầng 2, tầng áp mái oculus), Khải hoàn môn + mái vòm trung tâm (k=0), 2 tholos 13 cột (Nhà thể chất mở,
 // Thư viện mở), Sân danh dự + đài phun nước + cột cờ + 4 vườn hoa parterre + 2 vườn rừng bosquet.
@@ -156,7 +156,7 @@ function makeBalusterGeo() {
 function makeUrnGeo() {
   const pts = [new THREE.Vector2(0.24, 0), new THREE.Vector2(0.24, 0.14), new THREE.Vector2(0.12, 0.26), new THREE.Vector2(0.32, 0.56), new THREE.Vector2(0.22, 0.82), new THREE.Vector2(0.28, 0.92), new THREE.Vector2(0.16, 0.92)];
   const b = new Batch();
-  b.add(new THREE.LatheGeometry(pts, 6), C.stone, 0, 0, 0);
+  b.add(new THREE.LatheGeometry(pts, 5), C.stone, 0, 0, 0);
   b.add(new THREE.IcosahedronGeometry(0.26, 0), C.leaf, 0, 1.05, 0, 0, 0, 0, 1, 0.85, 1);
   b.add(new THREE.IcosahedronGeometry(0.11, 0), C.fl[0], 0.12, 1.22, 0.08);
   b.add(new THREE.IcosahedronGeometry(0.11, 0), C.fl[2], -0.1, 1.20, -0.09);
@@ -233,8 +233,8 @@ export function createSchoolCampus(ctx) {
     const r = Math.hypot(x, z), a = Math.atan2(z, x);
     // Lối thông trung tâm (|x| <= 2,75) đi thẳng qua khải hoàn môn ở cao độ Y = 1,2
     if (Math.abs(x) <= 2.75 && r >= 67 && r <= rMax) return h;
-    // Bậc thềm & nền dinh thự vòng cung (2 cánh)
-    if (a >= a0 - 0.005 && a <= a1 + 0.005 && (a <= bay0(6) + 0.002 || a >= bay1(6) - 0.002)) {
+    // Bậc thềm & nền dinh thự vòng cung (2 cánh, tránh vùng trụ Khải hoàn môn |x| <= 3,85)
+    if (Math.abs(x) > 3.85 && a >= a0 - 0.005 && a <= a1 + 0.005 && (a <= bay0(6) + 0.002 || a >= bay1(6) - 0.002)) {
       if (r >= r0 && r <= r1) h = Math.max(h, Y_FLOOR);
       else if (r >= r0 - 0.39 && r < r0) h = Math.max(h, Y + 0.15);
       else if (r >= r0 - 0.78 && r < r0 - 0.39) h = Math.max(h, Y);
@@ -271,21 +271,21 @@ export function createSchoolCampus(ctx) {
   const Htot = H1 + H2 + H3;
   // Nền + 2 bậc thềm mỗi cánh (chừa nhịp 6 ở giữa cho đường k=0)
   for (const [wa0, wa1] of [[a0, bay0(6)], [bay1(6), a1]]) {
-    arcPrism(bEx, r0, r1, Y, Y_FLOOR, wa0, wa1, C.stone, 12);
-    arcPrism(bEx, r0 - 0.39, r0, Y, Y + 0.15, wa0, wa1, C.pave, 12);
-    arcPrism(bEx, r0 - 0.78, r0 - 0.39, Y, Y + 0.04, wa0, wa1, C.curb, 12);
+    arcPrism(bEx, r0, r1, Y, Y_FLOOR, wa0, wa1, C.stone, 10);
+    arcPrism(bEx, r0 - 0.39, r0, Y, Y + 0.15, wa0, wa1, C.pave, 10);
+    arcPrism(bEx, r0 - 0.78, r0 - 0.39, Y, Y + 0.04, wa0, wa1, C.curb, 10);
     // Sàn gỗ phòng học + sàn tầng 2, tầng 3, mái bằng
-    arcPrism(bEx, rLoggia, r1 - 0.1, Y_FLOOR, Y_FLOOR + 0.04, wa0, wa1, C.wood, 12);
-    arcPrism(bEx, r0, r1, Y_FLOOR + H1 - 0.22, Y_FLOOR + H1, wa0, wa1, C.trim, 14);
-    arcPrism(bEx, r0, r1, Y_FLOOR + H1 + H2 - 0.20, Y_FLOOR + H1 + H2, wa0, wa1, C.trim, 14);
-    arcPrism(bEx, r0 - 0.35, r1, Y_FLOOR + Htot - 0.24, Y_FLOOR + Htot, wa0, wa1, C.roof, 14);
+    arcPrism(bEx, rLoggia, r1 - 0.1, Y_FLOOR, Y_FLOOR + 0.04, wa0, wa1, C.wood, 10);
+    arcPrism(bEx, r0, r1, Y_FLOOR + H1 - 0.22, Y_FLOOR + H1, wa0, wa1, C.trim, 12);
+    arcPrism(bEx, r0, r1, Y_FLOOR + H1 + H2 - 0.20, Y_FLOOR + H1 + H2, wa0, wa1, C.trim, 12);
+    arcPrism(bEx, r0 - 0.35, r1, Y_FLOOR + Htot - 0.24, Y_FLOOR + Htot, wa0, wa1, C.roof, 12);
     // Phào chỉ + lan can ban công tầng 2 (r 66,8..68,0)
-    arcPrism(bEx, r0 - 1.2, r0, Y_FLOOR + H1 - 0.24, Y_FLOOR + H1, wa0, wa1, C.stone, 14);
-    arcPrism(bEx, r0 - 1.24, r0 - 0.96, Y_FLOOR + H1 + MOD.rail - 0.1, Y_FLOOR + H1 + MOD.rail, wa0, wa1, C.trim, 14);
+    arcPrism(bEx, r0 - 1.2, r0, Y_FLOOR + H1 - 0.24, Y_FLOOR + H1, wa0, wa1, C.stone, 12);
+    arcPrism(bEx, r0 - 1.24, r0 - 0.96, Y_FLOOR + H1 + MOD.rail - 0.1, Y_FLOOR + H1 + MOD.rail, wa0, wa1, C.trim, 12);
     // Phào mái + tay vịn lan can mái
-    arcPrism(bEx, r0 - 0.5, r0 + 0.1, Y_FLOOR + Htot - 0.08, Y_FLOOR + Htot + 0.06, wa0, wa1, C.trim, 14);
-    arcPrism(bEx, r0 - 0.46, r0 - 0.18, Y_FLOOR + Htot + MOD.rail - 0.08, Y_FLOOR + Htot + MOD.rail + 0.02, wa0, wa1, C.trim, 14);
-    arcPrism(bEx, r1 - 0.45, r1, Y_FLOOR + Htot, Y_FLOOR + Htot + 0.45, wa0, wa1, C.trim, 14);
+    arcPrism(bEx, r0 - 0.5, r0 + 0.1, Y_FLOOR + Htot - 0.08, Y_FLOOR + Htot + 0.06, wa0, wa1, C.trim, 12);
+    arcPrism(bEx, r0 - 0.46, r0 - 0.18, Y_FLOOR + Htot + MOD.rail - 0.08, Y_FLOOR + Htot + MOD.rail + 0.02, wa0, wa1, C.trim, 12);
+    arcPrism(bEx, r1 - 0.45, r1, Y_FLOOR + Htot, Y_FLOOR + Htot + 0.45, wa0, wa1, C.trim, 12);
   }
 
   // Tường vách ngăn 6 phòng học + 2 đầu hồi (tại các ranh giới 2 nhịp)
@@ -358,20 +358,26 @@ export function createSchoolCampus(ctx) {
   {
     const cx = 0, cz = -73.2, wArch = 5.0, hArch = 5.0 * PHI, rArch = wArch / 2, ySpring = hArch - rArch;
     const archDepth = 12.0, halfW = 3.85;   // z từ -79,2 tới -67,2; halfW = 3,85 < 5,06 (mép cửa bay 5/7)
-    const sh = new THREE.Shape();
-    sh.moveTo(-halfW, 0); sh.lineTo(-rArch, 0); sh.lineTo(-rArch, ySpring);
-    sh.absarc(0, ySpring, rArch, PI, 0, true);
-    sh.lineTo(rArch, 0); sh.lineTo(halfW, 0); sh.lineTo(halfW, Htot + 0.4); sh.lineTo(-halfW, Htot + 0.4); sh.closePath();
-    // Chia 6 đốt × 2 m để collide.js luôn có cạnh đứng dày dọc vách cổng (không xuyên thành vòm)
-    const sliceD = archDepth / 6;
-    for (let k = 0; k < 6; k++) {
-      const szc = cz - archDepth / 2 + (k + 0.5) * sliceD;
-      bArch.add(new THREE.ExtrudeGeometry(sh, { depth: sliceD, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, -sliceD / 2), C.wall, cx, Y, szc);
-    }
-    // Chân đá hai trụ cổng (chia đốt ≤ 3 m) + 4 cột Corinth mỗi mặt (gộp luôn vào bArch để giữ ≤ 10 draw call)
+    // Trụ cổng dưới vòm chia 3 tầng & 24 đốt (0,5 m) để collide.js kín ở mọi ô (0 xuyên kể cả lúc nhảy)
     for (const s of [-1, 1]) {
-      for (let k = 0; k < 4; k++) {
-        bArch.add(new THREE.CylinderGeometry(1.15, 1.15, 0.55, 8).scale(0.6, 1, 1.4), C.stone, s * 3.25, Y + 0.275, cz - 4.5 + k * 3.0);
+      const xA = s < 0 ? -halfW : rArch, xB = s < 0 ? -rArch : halfW;
+      for (const [ya, yb] of [[0, 1.8], [1.8, 3.6], [3.6, ySpring]]) {
+        const pSh = new THREE.Shape();
+        pSh.moveTo(xA, ya); pSh.lineTo(xB, ya); pSh.lineTo(xB, yb); pSh.lineTo(xA, yb); pSh.closePath();
+        const sd = archDepth / 24, pGeo = new THREE.ExtrudeGeometry(pSh, { depth: sd, bevelEnabled: false }).translate(0, 0, -sd / 2);
+        for (let k = 0; k < 24; k++) bArch.add(pGeo, C.wall, cx, Y, cz - archDepth / 2 + (k + 0.5) * sd);
+      }
+    }
+    const sh = new THREE.Shape();
+    sh.moveTo(-halfW, ySpring); sh.lineTo(-rArch, ySpring);
+    sh.absarc(0, ySpring, rArch, PI, 0, true);
+    sh.lineTo(halfW, ySpring); sh.lineTo(halfW, Htot + 0.4); sh.lineTo(-halfW, Htot + 0.4); sh.closePath();
+    const sliceD = archDepth / 6, topGeo = new THREE.ExtrudeGeometry(sh, { depth: sliceD, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, -sliceD / 2);
+    for (let k = 0; k < 6; k++) bArch.add(topGeo, C.wall, cx, Y, cz - archDepth / 2 + (k + 0.5) * sliceD);
+    // Chân đá hai trụ cổng (5 đốt đỡ luôn cả cột Corinth trước/sau, giữ r ≤ 80,9) + 4 cột Corinth mỗi mặt
+    for (const s of [-1, 1]) {
+      for (let k = 0; k < 5; k++) {
+        bArch.add(new THREE.CylinderGeometry(1.15, 1.15, 0.55, 8).scale(0.6, 1, 1.4), C.stone, s * 3.25, Y + 0.275, cz - 6.0 + k * 3.0);
       }
       for (const u of [s * 2.9, s * 3.65]) {
         addColumn(bArch, u, Y + 0.55, cz + archDepth / 2 + 0.42, Htot - 1.2, 0.34, true);
@@ -380,7 +386,7 @@ export function createSchoolCampus(ctx) {
     }
     for (const sz of [1, -1]) {
       const fz = cz + sz * (archDepth / 2 + 0.05);
-      bArch.add(new THREE.TorusGeometry(rArch + 0.16, 0.16, 6, 18, PI), C.trim, cx, Y + ySpring, fz);
+      bArch.add(new THREE.TorusGeometry(rArch + 0.16, 0.16, 5, 14, PI), C.trim, cx, Y + ySpring, fz);
       bArch.add(new THREE.CylinderGeometry(0.42, 0.34, 0.65, 6), C.gold, cx, Y + hArch + 0.2, fz);
       // Trán tường tam giác (pediment) theo dốc mái roofRise
       const pw = 8.4, ph = roofRise(pw), pd = 0.7;
@@ -396,7 +402,7 @@ export function createSchoolCampus(ctx) {
     const yDome = yDrum + hDrum + 0.73, hDome = R_DOME / PHI * 1.15;
     const domePts = [];
     for (let i = 0; i <= 7; i++) { const t = i / 7 * PI / 2; domePts.push(new THREE.Vector2(Math.max(1.2, R_DOME * Math.cos(t)), hDome * Math.sin(t))); }
-    bArch.add(new THREE.LatheGeometry(domePts, 18), C.roof, cx, yDome, cz);
+    bArch.add(new THREE.LatheGeometry(domePts, 14), C.roof, cx, yDome, cz);
     for (let k = 0; k < 4; k++) bArch.add(new THREE.TorusGeometry(R_DOME, 0.14, 4, 14, PI).scale(1, hDome / R_DOME, 1), C.roofD, cx, yDome, cz, k * PI / 4);
     // Đèn lồng đỉnh + chóp vàng
     const yLan = yDome + hDome;
@@ -530,7 +536,7 @@ export function createSchoolCampus(ctx) {
     // Vòng hoa + xoắn ốc vàng (thấp ≤ 0,25 m để không cản tầm nhìn và đi qua nhẹ nhàng)
     for (let k = 0; k < 13; k++) {
       const a = sgn * k * 0.55, rr = 0.45 + k * 0.22;
-      bCrt.cyl(px + Math.cos(a) * rr, Y + 0.07, pz + Math.sin(a) * rr, 0.24, 0.22, k % 2 ? C.leaf : C.leafD, 6);
+      bCrt.cyl(px + Math.cos(a) * rr, Y + 0.07, pz + Math.sin(a) * rr, 0.24, 0.22, k % 2 ? C.leaf : C.leafD, 5);
       bCrt.add(new THREE.IcosahedronGeometry(0.14, 0), C.fl[k % 4], px + Math.cos(a + 0.25) * rr, Y + 0.24, pz + Math.sin(a + 0.25) * rr);
     }
     urns.push([px, Y + 0.07, pz, 0, 0.72]);
