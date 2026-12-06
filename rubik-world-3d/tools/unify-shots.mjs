@@ -24,9 +24,16 @@ for (const a of A) {
   // trainA: camera người chơi kẹt trong tường nhà ga → đặt camera mặt đất từ phía phố (lat −34 m, cao 2,2 m) nhìn vào cửa ga
   if (a.id === 'trainA') { await B(async () => { const r = await import('/js/island/train/route.js'), p = r.at(r.S_A - 8), q = r.at(r.S_A), tp = r.YA + r.PLAT_H, P = lat => [p.x - p.tz * lat, p.z + p.tx * lat], c = P(-36), l = [q.x - q.tz * -19, q.z + q.tx * -19];
     window.__cam = { cam: [c[0], tp + 2.4, c[1]], look: [l[0], tp + 4.5, l[1]] }; }); await page.waitForTimeout(2500); }
+  if (a.id === 'zen') { await B(async () => { __island.setQuality && __island.setQuality(0, true); const l = await import('/js/island/layout.js'), [TX, TZ] = l.TEMPLE_C, R = Math.PI / 4, C = Math.cos(R), S = Math.sin(R), W = (u, v) => [TX + u * C + v * S, TZ - u * S + v * C], y = __island.terrain.heightAt(TX, TZ), p0 = W(5.6, 3.8), p1 = W(14.8, -6.4);
+    window.__cam = { cam: [p0[0], y + 3.2, p0[1]], look: [p1[0], y + 1.5, p1[1]] }; }); await page.waitForTimeout(2500); }
+  if (a.id === 'destiny') { await B(async () => { __island.setQuality && __island.setQuality(0, true); const P = await import('/js/island/destiny-plan.js'), [OX, OZ] = P.O, y = __island.terrain.heightAt(OX, OZ);
+    window.__cam = { cam: [OX - 5, y + 5.2, OZ + 23], look: [OX - 3, y + 6.0, OZ - 16] }; }); await page.waitForTimeout(2500); }
   const g = await B(() => ({ ...window.__ri }));
   await page.screenshot({ path: `${OUT}/${a.id.replace(/[:\s]/g, '_')}-ground.jpg`, type: 'jpeg', quality: 72 });
-  await B(([x, z]) => { const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0); window.__cam = { cam: [x + 42, y + 55, z + 42], look: [x, y, z] }; }, [m.x, m.z]);
+  await B(([x, z, id]) => { const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0);
+    if (id === 'zen') { c.setQuality && c.setQuality(0, true); window.__cam = { cam: [x + 36, y + 44, z + 36], look: [x - 1, y + 1, z - 1] }; }
+    else if (id === 'destiny') { c.setQuality && c.setQuality(0, true); window.__cam = { cam: [x - 12, y + 94, z + 32], look: [x + 1, y + 4, z - 5] }; }
+    else window.__cam = { cam: [x + 42, y + 55, z + 42], look: [x, y, z] }; }, [m.x, m.z, a.id]);
   await clear(); await page.waitForTimeout(2500);
   const t = await B(() => ({ ...window.__ri }));
   await page.screenshot({ path: `${OUT}/${a.id.replace(/[:\s]/g, '_')}-top.jpg`, type: 'jpeg', quality: 72 });

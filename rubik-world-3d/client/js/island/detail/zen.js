@@ -33,8 +33,8 @@ export function buildDetail(ctx, root, ex = {}) {
       ctx.colliders.push({ x, z, r: 0.85 });
     })) { /* đã đặt */ }
   }
-  // 2) cổng torii màu Rubik ×2 ở đầu lối vào (v = 10,6 trước đền và v = 18,6 giữa đường vào): chỉ trụ + xà, đường đi vẫn thông (không collider)
-  for (const v of [10.6, 18.6]) { const [x, z] = W(0, v); rubikTorii(b, x, H(x, z) - 0.05, z, TF.rot); d.claim(x, z, 2.2); }
+  // 2) cổng torii màu Rubik ở đầu lối vào (v = 18,6; cổng chính lớn trước đền dựng trong zen-plus.js)
+  { const [x, z] = W(0, 18.6); rubikTorii(b, x, H(x, z) - 0.05, z, TF.rot); d.claim(x, z, 2.2); }
   // 3) cá koi ×8 trong hồ sen (cam/trắng/đỏ): thân + đuôi nhỏ, nổi sát mặt nước
   { const pondY = (() => { let m = 1e9; for (let a = 0; a < 6.28; a += 0.3) m = Math.min(m, Hu(POND.u + Math.cos(a) * POND.ru, POND.v + Math.sin(a) * POND.rv)); return Math.max(m, Hu(POND.u, POND.v)) + 0.22; })(), cols = [C.orange, C.white, C.red, C.orange];
     for (let i = 0; i < 8; i++) { const a = i * 2.4 + 0.5, rr = 0.25 + 0.55 * ((i * 0.37) % 1), u = POND.u + Math.cos(a) * POND.ru * rr, v = POND.v + Math.sin(a) * POND.rv * rr, [x, z] = W(u, v), ry = a + Math.PI / 2 + TF.rot;
@@ -53,12 +53,9 @@ export function buildDetail(ctx, root, ex = {}) {
   // 7) học sinh nhỏ ×3 ngồi/đứng cạnh chỗ thiền
   { const cols = [C.red, C.blue, C.yellow]; let n = 0; for (const [u, v] of [[-13.5, 8], [-28, 17.5], [10.8, -11.5]]) place(u, v, 0.6, (x, z) => { kid(b, x, H(x, z), z, rnd() * 6.28, cols[n++ % 3]); ctx.colliders.push({ x, z, r: 0.45 }); }); }
   // ===== VÒNG 2: mật độ =====
-  // lồng đèn trụ ×8 dọc lối vào + dây lồng đèn giữa 2 torii + rêu/dương xỉ ×100 + tre thêm ×8 khóm
+  // lồng đèn trụ ×8 dọc lối vào + rêu/dương xỉ ×80 (tre gộp hết vào InstancedMesh trong zen-plus.js để giảm tam giác)
   { let n = 0; for (let k = 0; k < 14 && n < 8; k++) { const v = 5 + k * 1.9, u = (k % 2 ? 1 : -1) * 3.0; place(u, v, 0.5, (x, z) => { stoneLamp(b, x, H(x, z) - 0.04, z, C.cream); ctx.colliders.push({ x, z, r: 0.45 }); n++; }); } }
-  { const [xa, za] = W(-1.5, 10.6), [xb, zb] = W(1.5, 10.6); bunting(b, xa, za, xb, zb, H(xa, za) + 3.7, ['#ff8a2b', C.red, C.yellow], 6); }
-  for (let i = 0, n = 0; i < 80 && n < 8; i++) { const p = d.spot(1.1, () => W(d.r2(-34, 34), d.r2(-24, 22)), 1); if (!p) continue; n++; ctx.colliders.push({ x: p[0], z: p[1], r: 0.85 });
-    for (let j = 0; j < 6; j++) { const a = j * 2.4, bx = p[0] + Math.cos(a) * 0.4, bz = p[1] + Math.sin(a) * 0.4, y = H(bx, bz) - 0.05, h = 3.4 + (j % 3) * 0.6, col = j % 2 ? C.yellow : C.green; b.cyl(0.055, 0.075, h, bx, y, bz, col, 5); b.ball(0.3, bx, y + h, bz, C.green, 1.4, 0.8, 1.4); } }
-  { const items = []; for (let i = 0; i < 600 && items.length < 100; i++) { const [x, z] = W(d.r2(-36, 30), d.r2(-24, 24)); if (d.free(x, z, 0.4)) { d.claim(x, z, 0.4); items.push({ x, y: H(x, z) - 0.02, z, s: d.r2(1.0, 1.7), ry: rnd() * 6.28, col: items.length % 3 ? C.green : C.greenL }); } } d.inst(fernGeo(), items, 1.7); }
+  { const items = []; for (let i = 0; i < 450 && items.length < 80; i++) { const [x, z] = W(d.r2(-36, 30), d.r2(-24, 24)); if (d.free(x, z, 0.4)) { d.claim(x, z, 0.4); items.push({ x, y: H(x, z) - 0.02, z, s: d.r2(1.0, 1.55), ry: rnd() * 6.28, col: items.length % 3 ? C.green : C.greenL }); } } d.inst(fernGeo(), items, 0.55); }
   addZenPlus(ctx, d, { TF, PATHP, POND, PAV, dPath, zenNoPlant });
   return d.finish(root);
 }
