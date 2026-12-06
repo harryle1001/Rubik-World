@@ -47,6 +47,9 @@ grep -q 'assets/vrm/${set}/${id}.wasm' js/island/vrm/vrm-core.js || { echo "LỖ
 grep -rlE "['\"\`]/(assets|icons)/" js index.html | xargs sed -i -E "s#(['\"\`])/(assets|icons)/#\1\2/#g"
 sed -i "s#'/lib/chess.js'#'https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js'#" js/island/mg/board/chess.js
 sed -i "s#navigator.serviceWorker.register('/sw.js')#Promise.reject()#" js/ocean.js
+# chơi nhiều người: ISLAND_SERVER=https://<máy chủ> bash scripts/build-artifact.sh <thư-mục> → trang nối máy chủ đó (tài khoản, ví, người chơi khác)
+[ -n "$ISLAND_SERVER" ] && sed -i "s#<script type=\"importmap\">#<script>window.ISLAND_SERVER = \"$ISLAND_SERVER\"; window.ISLAND_SOCKET_LIB = \"https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js\";</script>
+<script type=\"importmap\">#" index.html
 SHIM='<script>try { localStorage.getItem("x"); } catch (e) { const m = {}; try { Object.defineProperty(window, "localStorage", { value: { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, clear: () => { for (const k in m) delete m[k]; } } }); } catch (e2) {} }</script>'
 python3 - "$SHIM" <<'PY'
 import sys

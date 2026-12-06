@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { ITEM, ITEMS, BIKE_NAMES } from './catalog.js';
 import { ic, priceHtml } from './wallet.js';
 import { lootImg, warmLootIcons } from './loot-art.js';
+import { wearImg, warmWearIcons } from './wear-art.js';   // đồ mặc/chổi: hình chụp từ model mỗi món một kiểu
 import { loadAvatar, saveAvatar } from '../vrm/avatar.js';
 
 const TABS = [['wear', '👕', 'Đồ mặc'], ['ride', '🚲', 'Phương tiện'], ['loot', '💎', 'Vật phẩm'], ['pet', '🐾', 'Thú cưng']];
@@ -40,7 +41,7 @@ export const SHEET_CSS = `.ecoSheet{position:fixed;z-index:41;left:0;right:0;bot
 const CSS = `#bBag{font-size:21px}`;
 
 export function createBackpack(ctx) {
-  setTimeout(() => ctx.renderer && warmLootIcons(ctx.renderer, ctx.idle), 3000);   // chụp biểu tượng vật phẩm lúc rảnh (17 món, ~1 ms/món)
+  setTimeout(() => ctx.renderer && (warmLootIcons(ctx.renderer, ctx.idle), warmWearIcons(ctx.renderer, ctx.idle)), 3000);   // chụp biểu tượng vật phẩm lúc rảnh (17 món, ~1 ms/món)
   const eco = ctx.eco, acc = ctx.account, pl = ctx.player;
   const st0 = document.createElement('style'); st0.textContent = SHEET_CSS + CSS; document.head.appendChild(st0);
   // nút 🎒 đầu cột phương tiện (bên phải, ngón cái với tới)
@@ -56,7 +57,7 @@ export function createBackpack(ctx) {
     const W = ctx.wear, L = look();
     if (it.slot === 'cape' || it.slot === 'hat') return !!(W && W.eq[it.slot] === it.id);
     if (it.slot === 'glasses') return L.glasses === it.v;
-    if (it.slot === 'scarf') return !!L.scarf;
+    if (it.slot === 'scarf') return it.id === 'scarf-fibo' ? L.scarf === true : L.scarf === it.id;   // khăn sọc = true · khăn rằn = 'scarf-ran'
     if (it.tab === 'pet') return !!(W && W.eq.pet === it.id);
     return wx()[it.slot] === it.id;
   }
@@ -65,7 +66,7 @@ export function createBackpack(ctx) {
     if (it.slot === 'cape' && W) W.equip('cape', on ? it.id : null);
     else if (it.slot === 'hat') { if (W) W.equip('hat', on ? it.id : null); else setHat(on); }
     else if (it.slot === 'glasses') { L.glasses = on ? it.v : 'none'; rebuild = true; }
-    else if (it.slot === 'scarf') { L.scarf = on; rebuild = true; }
+    else if (it.slot === 'scarf') { L.scarf = on ? (it.id === 'scarf-fibo' ? true : it.id) : false; rebuild = true; }
     else if (it.tab === 'pet' && W) W.equip('pet', on ? it.id : null);
     else { wx()[it.slot] = on ? it.id : null; acc.save(); dressExtra(true); }
     if (rebuild) { saveAvatar(ctx, L); ctx.onAvatar && ctx.onAvatar(L); }
@@ -74,22 +75,11 @@ export function createBackpack(ctx) {
   // mũ chóp của nhân vật VRM theo đồ đang đội (academy/wear.js gọi khi mặc/tháo mũ ở bất kỳ đâu)
   function setHat(on) { const L = look(); if (!!L.hat === on) return; L.hat = on; saveAvatar(ctx, L); ctx.onAvatar && ctx.onAvatar(L); }
   ctx.onWearHat = setHat;
-  // giày (tô màu lưới giày VRM) + ba lô (khối đơn giản gắn ngực, phía lưng)
-  let packObj = null, heroRef = null, shoeMats = null;
+  // giày + ba lô (+ kính) dựng theo từng món ở economy/wear-art.js, gắn qua academy/wear.js (refreshArt) — mỗi món một kiểu riêng
+  let heroRef = null;
   function dressExtra(force) {
     const h = pl.hero; if (!h || (!force && h === heroRef)) return; heroRef = h;
-    const sid = wx().shoes, S = sid && ITEM[sid];
-    if (h.isVrm) h.model.traverse(o => { if (o.isMesh && o.userData.vrmKind === 'shoes') for (const m of [].concat(o.material)) { if (!m.userData.c0) m.userData.c0 = m.color.clone(); m.color.copy(S ? new THREE.Color(S.col) : m.userData.c0); } });
-    if (packObj) { packObj.removeFromParent(); packObj = null; }
-    const B = wx().pack && ITEM[wx().pack]; if (!B) return;
-    const g = new THREE.Group(), mat = new THREE.MeshToonMaterial({ color: B.col }), dark = new THREE.MeshToonMaterial({ color: new THREE.Color(B.col).multiplyScalar(0.62) });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.36, 0.13), mat), flap = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.14, 0.142), dark), pocket = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.13, 0.05), dark);
-    flap.position.y = 0.12; pocket.position.set(0, -0.07, -0.085); g.add(body, flap, pocket); g.traverse(o => o.isMesh && (o.castShadow = true));
-    const root = pl.root, bone = (h.vrm && h.vrm.humanoid && (h.vrm.humanoid.getRawBoneNode('upperChest') || h.vrm.humanoid.getRawBoneNode('chest'))) || h.model.getObjectByName('chest') || h.model.getObjectByName('spine');
-    root.updateMatrixWorld(true);
-    const hp = h.head ? root.worldToLocal(h.head.getWorldPosition(new THREE.Vector3())) : new THREE.Vector3(0, 1.3, 0), H = hp.y || 1.3;
-    g.position.set(0, H * 0.72, -0.17); g.scale.setScalar(H / 1.4); root.add(g); root.updateMatrixWorld(true); if (bone) bone.attach(g);
-    packObj = g;
+    if (ctx.wear && ctx.wear.refreshArt) ctx.wear.refreshArt();
   }
 
   // ---------- phòng thay đồ: camera trước mặt, nhân vật lên 38,2% trên ----------
@@ -109,7 +99,7 @@ export function createBackpack(ctx) {
   }
 
   // ---------- danh sách từng ngăn ----------
-  const card = (it, extra = '', cls = '') => `<div class="cd ${cls}" data-id="${it.id}">${it.col ? `<i class="sw" style="background:${it.col}"></i>` : ''}<span class="e">${(it.tab === 'loot' && lootImg(it.id, 38)) || it.icon}</span><span class="n">${esc(it.name)}</span>${extra}</div>`;   // vật nhặt: hình chụp từ model 3D (loot-art.js)
+  const card = (it, extra = '', cls = '') => `<div class="cd ${cls}" data-id="${it.id}">${it.col ? `<i class="sw" style="background:${it.col}"></i>` : ''}<span class="e">${(it.tab === 'loot' ? lootImg(it.id, 38) : wearImg(it.id, 38)) || it.icon}</span><span class="n">${esc(it.name)}</span>${extra}</div>`;   // vật nhặt: hình chụp từ model 3D (loot-art.js)
   const addCard = (t, label) => `<div class="cd add" data-shop="${t}"><span class="e">🛒</span><span class="n">${label}</span></div>`;
   function bodyHtml() {
     const own = it => eco.owns(it.id);
