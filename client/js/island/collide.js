@@ -49,9 +49,32 @@ export function createCollide(ctx) {
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l2 = nx * nx + ny * ny + nz * nz;
     if (l2 < 1e-12 || ny * ny > 0.5 * l2) return;   // mặt gần nằm ngang (sàn, mặt ghế, tán phẳng): không chặn
     const y0 = Math.min(ay, by, cy), y1 = Math.max(ay, by, cy); if (y1 - y0 < 0.03) return;
-    { const x0 = Math.min(ax, bx, cx), x1 = Math.max(ax, bx, cx), z0 = Math.min(az, bz, cz), z1 = Math.max(az, bz, cz), ci = Math.floor(clipKey / 65536) - 32768, cj = clipKey % 65536 - 32768;
-      if (x1 < ci * CM - CS || x0 > (ci + 1) * CM + CS || z1 < cj * CM - CS || z0 > (cj + 1) * CM + CS) return; }
-    edge(ax, ay, az, bx, by, bz); edge(bx, by, bz, cx, cy, cz); edge(cx, cy, cz, ax, ay, az);
+    const ci = Math.floor(clipKey / 65536) - 32768, cj = clipKey % 65536 - 32768;
+    const cx0 = ci * CM - CS, cx1 = (ci + 1) * CM + CS, cz0 = cj * CM - CS, cz1 = (cj + 1) * CM + CS;
+    if (Math.max(ax, bx, cx) < cx0 || Math.min(ax, bx, cx) > cx1 || Math.max(az, bz, cz) < cz0 || Math.min(az, bz, cz) > cz1) return;
+    // lấp KÍN mặt tam giác (không chỉ 3 cạnh → vách/trụ rộng ≥ 2 m như aqua-out không hở khoảng trống giữa đường chéo)
+    const dab = (bx - ax) ** 2 + (bz - az) ** 2, dbc = (cx - bx) ** 2 + (cz - bz) ** 2, dca = (ax - cx) ** 2 + (az - cz) ** 2;
+    let tx = ax, ty = ay, tz = az, p1x = bx, p1y = by, p1z = bz, p2x = cx, p2y = cy, p2z = cz;
+    if (dab <= dbc && dab <= dca) { tx = cx; ty = cy; tz = cz; p1x = ax; p1y = ay; p1z = az; p2x = bx; p2y = by; p2z = bz; }
+    else if (dca <= dbc && dca <= dab) { tx = bx; ty = by; tz = bz; p1x = cx; p1y = cy; p1z = cz; p2x = ax; p2y = ay; p2z = az; }
+    const span = Math.max(Math.hypot(p1x - tx, p1z - tz), Math.hypot(p2x - tx, p2z - tz));
+    if (span <= CS * 0.5) { edge(ax, ay, az, bx, by, bz); edge(bx, by, bz, cx, cy, cz); edge(cx, cy, cz, ax, ay, az); return; }
+    const m = Math.max(1, Math.ceil(span / (CS * 0.5)));
+    if ((p1x - p2x) ** 2 + (p1z - p2z) ** 2 < 1e-4) {   // tam giác vách/trụ thẳng đứng: 2 đỉnh trùng (x, z) → 1 vòng mark phủ kín toàn dải chiều cao
+      const yLo = p1y < p2y ? p1y : p2y, yHi = p1y < p2y ? p2y : p1y;
+      for (let i = 0; i <= m; i++) {
+        const t = i / m, x = tx + (p1x - tx) * t, z = tz + (p1z - tz) * t;
+        if (x < cx0 || x > cx1 || z < cz0 || z > cz1) continue;
+        const ya = ty + (yLo - ty) * t, yb = ty + (yHi - ty) * t;
+        mark(x, z, ya < yb ? ya : yb, ya < yb ? yb : ya);
+      }
+      return;
+    }
+    for (let i = 0; i <= m; i++) {
+      const t = i / m, x1 = tx + (p1x - tx) * t, z1 = tz + (p1z - tz) * t, x2 = tx + (p2x - tx) * t, z2 = tz + (p2z - tz) * t;
+      if ((x1 < cx0 && x2 < cx0) || (x1 > cx1 && x2 > cx1) || (z1 < cz0 && z2 < cz0) || (z1 > cz1 && z2 > cz1)) continue;
+      edge(x1, ty + (p1y - ty) * t, z1, x2, ty + (p2y - ty) * t, z2);
+    }
   }
   // tam giác mặt đứng của 1 geometry (toạ độ cục bộ) — chỉ cho InstancedMesh (geometry nhỏ, dùng chung mọi bản sao)
   function localTris(g) {
@@ -280,7 +303,7 @@ export function createCollide(ctx) {
   }
   const out = { x: 0, z: 0, hit: false };
   // đẩy vòng tròn bán kính R (tâm nx, nz) ra khỏi các ô chặn; ô đã chồng lên vị trí cũ (ox, oz) thì bỏ qua (vừa lên/xuống xe, dịch chuyển: tự thoát ra được)
-  function resolve(ox, oz, nx, nz, y, R, gAt) {
+  function resolveStep(ox, oz, nx, nz, y, R, gAt) {
     out.hit = false; let g = null;
     for (let pass = 0; pass < 4; pass++) {
       const i0 = Math.floor((nx - R) / CS), i1 = Math.floor((nx + R) / CS), j0 = Math.floor((nz - R) / CS), j1 = Math.floor((nz + R) / CS); let moved = false, pen = 0;
@@ -301,6 +324,15 @@ export function createCollide(ctx) {
       if (pass === 3 && pen > 0.03) { nx = ox; nz = oz; }   // sau 4 lượt vẫn bị 2 phía ép > 3 cm: khe hẹp hơn thân người — đứng lại chỗ cũ (lấn ≤ 3 cm ở cửa hẹp: cho đi, không khựng)
     }
     out.x = nx; out.z = nz; return out;
+  }
+  // chia bước tối đa ≤ 0,75 × cạnh ô (0,1875 m) khi đi nhanh (xe, chổi) hoặc FPS thấp → không nhảy xuyên tường mảnh 1 ô
+  function resolve(ox, oz, nx, nz, y, R, gAt) {
+    const dist = Math.hypot(nx - ox, nz - oz), maxStep = CS * 0.75;
+    if (dist <= maxStep) return resolveStep(ox, oz, nx, nz, y, R, gAt);
+    const steps = Math.min(16, Math.ceil(dist / maxStep)), dx = (nx - ox) / steps, dz = (nz - oz) / steps;
+    let cx = ox, cz = oz, hit = false;
+    for (let s = 0; s < steps; s++) { const r = resolveStep(cx, cz, cx + dx, cz + dz, y, R, gAt); if (r.hit) hit = true; cx = r.x; cz = r.z; }
+    out.x = cx; out.z = cz; out.hit = hit; return out;
   }
   // chặn tại điểm (x, z) với chân y? (NPC, ván bay…)
   function blocked(x, z, y, g = y) { const ci = Math.floor(x / CS), cj = Math.floor(z / CS), a = cellAt(ci, cj); return !!a && cellBlocks(a, idx(ci, cj), y, g); }
