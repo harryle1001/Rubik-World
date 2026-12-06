@@ -21,12 +21,33 @@ for (const a of A) {
   const m = a;
   await B(([x, z]) => { window.__cam = null; const P = __island.player; P.frozen = false; P.teleport(x, z); }, [m.x, m.z]);
   await clear(); await page.waitForTimeout(3500);
-  // trainA: camera người chơi kẹt trong tường nhà ga → đặt camera mặt đất từ phía phố (lat −34 m, cao 2,2 m) nhìn vào cửa ga
-  if (a.id === 'trainA') { await B(async () => { const r = await import('/js/island/train/route.js'), p = r.at(r.S_A - 8), q = r.at(r.S_A), tp = r.YA + r.PLAT_H, P = lat => [p.x - p.tz * lat, p.z + p.tx * lat], c = P(-36), l = [q.x - q.tz * -19, q.z + q.tx * -19];
-    window.__cam = { cam: [c[0], tp + 2.4, c[1]], look: [l[0], tp + 4.5, l[1]] }; }); await page.waitForTimeout(2500); }
+  // reg:snow: camera mặt đất nhìn trọn sân đỉnh + nhà đài + tháp gió + lều; camera top góc SSW-SSE thấy vách đá phân tầng & cụm thông
+  if (a.id === 'reg:snow') {
+    await B(([x, z]) => {
+      window.__cam = { cam: [x + 2.2, 55 + 3.8, z + 12.6], look: [x - 0.5, 55 + 2.4, z - 2.2] };
+    }, [m.x, m.z]);
+    await page.waitForTimeout(2500);
+  }
+  // trainA: góc cao công viên nhìn trọn cầu + mái kính + tháp đồng hồ + bến + công viên (khớp concept top-sau-b)
+  if (a.id === 'trainA') {
+    await B(async () => {
+      const r = await import('/js/island/train/route.js'), p = r.at(r.S_A + 36), q = r.at(r.S_A + 4), tp = r.YA + r.PLAT_H;
+      window.__cam = { cam: [p.x - p.tz * -48, tp + 22, p.z + p.tx * -48], look: [q.x - q.tz * -6, tp + 6.5, q.z + q.tx * -6] };
+    });
+    await page.waitForTimeout(2500);
+  }
   const g = await B(() => ({ ...window.__ri }));
   await page.screenshot({ path: `${OUT}/${a.id.replace(/[:\s]/g, '_')}-ground.jpg`, type: 'jpeg', quality: 72 });
-  await B(([x, z]) => { const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0); window.__cam = { cam: [x + 42, y + 55, z + 42], look: [x, y, z] }; }, [m.x, m.z]);
+  if (a.id === 'reg:snow') {
+    await B(([x, z]) => { window.__cam = { cam: [x + 15, 55 + 18, z + 49], look: [x + 1, 55 - 5, z - 1] }; }, [m.x, m.z]);
+  } else if (a.id === 'trainA') {
+    await B(async () => {
+      const r = await import('/js/island/train/route.js'), p = r.at(r.S_A + 18), q = r.at(r.S_A + 2), tp = r.YA + r.PLAT_H;
+      window.__cam = { cam: [p.x - p.tz * -64, tp + 34, p.z + p.tx * -64], look: [q.x - q.tz * -8, tp + 5, q.z + q.tx * -8] };
+    });
+  } else {
+    await B(([x, z]) => { const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0); window.__cam = { cam: [x + 42, y + 55, z + 42], look: [x, y, z] }; }, [m.x, m.z]);
+  }
   await clear(); await page.waitForTimeout(2500);
   const t = await B(() => ({ ...window.__ri }));
   await page.screenshot({ path: `${OUT}/${a.id.replace(/[:\s]/g, '_')}-top.jpg`, type: 'jpeg', quality: 72 });
