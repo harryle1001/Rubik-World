@@ -45,6 +45,7 @@ import { createBamboo } from './island/paint/bamboo.js';
 import { createNoel } from './island/paint/noel.js';
 import { createTraverse } from './island/traverse/index.js';
 import { createPerf } from './island/perf.js';
+import { createDetailLayer } from './island/detail-layer.js';
 import { createSmooth } from './island/smooth.js';
 import { createFeel } from './island/feel.js';
 import { createPhoto } from './island/photo.js';
@@ -295,6 +296,7 @@ function warm() {
   for (const t of T) renderer.initTexture(t);
   return pw;
 }
+const detail = ctx.detailLayer = createDetailLayer(ctx); // lớp chi tiết đợt 2 theo mức chất lượng (detail-layer.js)
 const perf = ctx.perf = createPerf(ctx); // cắt vật nhỏ ở xa, viền, người/thú ngoài khung hình (perf.js)
 window.__island = ctx; Object.assign(ctx, { sky, post });
 let lastF = 0;
@@ -356,7 +358,7 @@ function stepOneFrame(dt) {
   tutorial.update(dt);
   if (ctx.intro.tick) ctx.intro.tick();   // 🎬 clip mở đầu: camera điện ảnh (sau mọi cập nhật, trước khi vẽ)
   if (ctx.trailer && ctx.trailer.ready && ctx.trailer._sceneMode) ctx.trailer.tickScene(dt);
-  perf.update(dt);
+  perf.update(dt); detail.update(dt);
   unfreezeGuard(dt);
   // biên dịch trước mọi shader của thế giới (song song nếu GPU hỗ trợ KHR_parallel_shader_compile) khi trường dựng xong
   // → không khựng lần đầu khi quay camera/đi tới khu mới (three chỉ biên dịch lúc vật thể lần đầu vào khung hình)
