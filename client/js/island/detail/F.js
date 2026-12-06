@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { EXTRA } from '../layout.js';
 import { createDetail, C, tuftGeo, rock, acacia, fence, pot, thatchHut } from './kit-n2.js';
+import { addFPlus } from './F-plus.js';
 
 const curve = (pts, n) => new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'catmullrom', 0.5).getSpacedPoints(n).map(v => [v.x, v.z]);
 const distTo = (P, x, z) => { let d = 1e9; for (const [a, b] of P) d = Math.min(d, Math.hypot(a - x, b - z)); return d; };
@@ -16,7 +17,7 @@ export function buildDetail(ctx, root, ex = {}) {
   const pond = P(34, -30), camp = P(-19, 0), huts = [[-20, -6, 2.4], [-12, 5, 2.8], [-27, 5, 2.2]].map(([a, c, r]) => [...P(a, c), r]);
   const avoid = (x, z, r) => distTo(trail, x, z) < 2.4 + r || distTo(creek, x, z) < 3.8 + r || Math.hypot((x - pond[0]) / 12.2, (z - pond[1]) / 9.2) < 1 + r * 0.08 || Math.hypot(x - camp[0], z - camp[1]) < 4.2 + r;
   const d = createDetail(ctx, 'F', 20261206, { zone: R, isBuilt: ex.isBuilt, avoid }), { b, rnd, H } = d;
-  const Y = (x, z) => H(x, z);
+  const Y = (x, z) => Math.max(H(x, z), ctx.groundExtra ? ctx.groundExtra(x, z, 99) : (ex.Y ?? H(x, z)));
 
   // 1) cây keo tán dẹt ×8 quanh hồ voi (cách mép hồ 4,2–6,8 m) — màu lá/gỗ PAL
   for (let i = 0; i < 8; i++) {
@@ -91,5 +92,6 @@ export function buildDetail(ctx, root, ex = {}) {
   { const items = [], tcol = [C.yellow, C.orange, C.yellow, '#e0b13a', C.orange];
     for (let i = 0; i < 400 && items.length < 180; i++) { const p = d.spot(0.45, () => P(d.r2(-53, 53), d.r2(-48, 48)), 1); if (p) items.push({ x: p[0], y: Y(...p) - 0.02, z: p[1], s: d.r2(1.2, 2.3), ry: rnd() * 6.28, col: tcol[i % 5] }); }
     d.inst(tuftGeo(), items, 1.7); }
+  addFPlus(ctx, d, { P, GY: Y, trail, creek, pond, camp, huts });
   return d.finish(root);
 }
