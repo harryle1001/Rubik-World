@@ -4,36 +4,36 @@
    "id": "B",
    "n": "Đồi thông & Phố Đà Lạt",
    "ground": {
-    "calls": 252,
-    "tris": 691638
+    "calls": 276,
+    "tris": 730522
    },
    "top": {
-    "calls": 182,
-    "tris": 497603
+    "calls": 187,
+    "tris": 520927
    }
   },
   {
    "id": "C",
    "n": "Thư viện & Phố mua sắm",
    "ground": {
-    "calls": 154,
-    "tris": 439785
+    "calls": 150,
+    "tris": 449013
    },
    "top": {
-    "calls": 153,
-    "tris": 374735
+    "calls": 150,
+    "tris": 403184
    }
   },
   {
    "id": "D",
    "n": "Thể thao & Rubik Kart",
    "ground": {
-    "calls": 186,
-    "tris": 446339
+    "calls": 185,
+    "tris": 456431
    },
    "top": {
-    "calls": 180,
-    "tris": 501925
+    "calls": 178,
+    "tris": 540960
    }
   },
   {
@@ -41,11 +41,11 @@
    "n": "Sân bay Cánh Diều",
    "ground": {
     "calls": 242,
-    "tris": 438264
+    "tris": 468627
    },
    "top": {
     "calls": 195,
-    "tris": 431111
+    "tris": 467539
    }
   }
  ],
