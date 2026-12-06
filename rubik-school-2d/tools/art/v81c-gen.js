@@ -24,7 +24,7 @@ const RAMPS = {
   black:['ink', 'ink', 't0', 't1'], coal:['ink', 't0', 't1', 't2'], gray:['t0', 't1', 't2', 't3'], white:['t0', 't2', 'n2', 'n3'],
   dbrown:['ink', 'e0', 'e1', 'e2'], brown:['e0', 'e1', 'e2', 'e3'], tan:['e0', 'e2', 'e3', 's1'], cream:['e0', 's1', 's2', 's3'],
   gold:['e0', 'a1', 'a2', 's2'], orange:['e0', 'a0', 'a1', 'a2'], red:['ink', 'r0', 'r1', 'p1'], pink:['r0', 'r1', 'p1', 's3'],
-  purple:['ink', 'r0', 'v1', 'p1'], navy:['ink', 'w0', 'w1', 'w2'], blue:['w0', 'w1', 'w2', 'w3'], green:['g0', 'g1', 'g2', 'g3'],
+  purple:['ink', 'r0', 'v1', 'p1'], navy:['ink', 'w0', 'w1', 'w2'], dnavy:['ink', 'ink', 'w0', 'w1'], blue:['w0', 'w1', 'w2', 'w3'], green:['g0', 'g1', 'g2', 'g3'],
   lime:['g0', 'g2', 'g3', 'g4'], olive:['g0', 'o1', 'o2', 'a2']
 };
 const SKINR = {fair:['e0', 's1', 's2', 's3'], light:['e0', 'e3', 's1', 's2'], tan:['e0', 'e2', 'e3', 's1'], brown:['e0', 'e1', 'e2', 'e3'], deep:['ink', 'e0', 'e1', 'e2']};
@@ -125,17 +125,21 @@ function head(L, d){
 }
 // thân: áo + tay + đầu. af 0 thả · 1 tay A · 2 tay B
 function body(L, d, top, af){
-  const long = top === 'aodai';
+  const long = top === 'aodai', slv = long || top === 'vest';   // vest: tay dài như áo dài, thân ngắn như sơ mi
   if(!side(d)){
     if(af === 3) [[-7, -9], [6, 8]].forEach(([x, hx]) => { L.rect('shirt', x, -21, 2, 3); L.rect('skin', hx, -27, 2, 6); });   // giơ hai tay (nhảy)
     else { const sh = [[0, 0], [0, -1], [-1, 0]][af];   // tay đưa tới ngắn đi 1 (phối cảnh)
-      [[-7, sh[0]], [6, sh[1]]].forEach(([x, s]) => { const sl = long ? 7 : 4; L.rect('shirt', x, -21, 2, sl + s); L.rect('skin', x, -21 + sl + s, 2, long ? 2 : 5); }); }
+      [[-7, sh[0]], [6, sh[1]]].forEach(([x, s]) => { const sl = slv ? 7 : 4; L.rect('shirt', x, -21, 2, sl + s); L.rect('skin', x, -21 + sl + s, 2, slv ? 2 : 5); }); }
     if(long){ L.rect('shirt', -5, -21, 11, 13); L.rows('shirt', [[-8, -5, -2], [-7, -5, -2], [-6, -5, -2], [-5, -4, -2], [-8, 2, 5], [-7, 2, 5], [-6, 2, 5], [-5, 2, 4]]); }
     else L.rect('shirt', -5, -21, 11, 13);
     if(d === 'd'){
       if(top === 'tee'){ L.rect('skin', -1, -21, 3, 1); }
       else if(top === 'shirt'){ L.rect('skin', 0, -21, 1, 1); for(const [x, y] of [[-2, -21], [-1, -20], [2, -21], [1, -20]]) L.shade(x, y, 3);
         for(const y of [-18, -15, -12]) L.shade(0, y, 1); for(const x of [-4, -3, -2]) L.shade(x, -17, 1); L.shade(-4, -16, 1); L.shade(-2, -16, 1); }
+      else if(top === 'vest'){ for(const [y, x0, x1] of [[-21, -2, 2], [-20, -2, 2], [-19, -1, 1], [-18, -1, 1]]) for(let x = x0; x <= x1; x++) L.dot(x, y, x === x0 || x === x1 ? 'n2' : 'n3');
+        L.dot(0, -20, 'r0'); for(let y = -19; y <= -14; y++) L.dot(0, y, 'r1'); L.dot(0, -13, 'r0');   // nút + thân + mũi cà vạt
+        for(const [x, y] of [[-2, -17], [2, -17], [-1, -16], [1, -16]]) L.shade(x, y, 1);   // ve áo
+        L.dot(-2, -13, 's1'); L.dot(-2, -11, 's1'); }   // 2 khuy vàng nhạt
       else { L.rect('skin', 0, -21, 1, 1); L.shade(1, -20, 1); L.shade(1, -19, 1); L.shade(2, -18, 1); L.shade(3, -17, 1); }   // áo dài: cài chéo
     } else for(let x = -4; x <= 4; x++) L.shade(x, -21, 1);
     head(L, d);
@@ -143,7 +147,7 @@ function body(L, d, top, af){
   }
   const sw = [0, 2, -2, 0][af];   // tay gần: + ra sau, − ra trước
   const up = dim => { const o = {dim:dim ? 1 : 0}, dx = dim ? 1 : 0; L.rect('shirt', -1 + dx, -21, 2, 3, o); L.rows('skin', [[-22, -2 + dx, -1 + dx], [-23, -2 + dx, -1 + dx], [-24, -3 + dx, -2 + dx], [-25, -3 + dx, -2 + dx], [-26, -3 + dx, -2 + dx], [-27, -3 + dx, -2 + dx]], o); };
-  const arm = (s, dim) => { if(af === 3) return up(dim); const o = {dim:dim ? 1 : 0}, sl = long ? 7 : 4, h = Math.trunc(s/2);
+  const arm = (s, dim) => { if(af === 3) return up(dim); const o = {dim:dim ? 1 : 0}, sl = slv ? 7 : 4, h = Math.trunc(s/2);
     const seg = [[-21, 0], [-20, 0], [-19, 0], [-18, h], [-17, h], [-16, h], [-15, s], [-14, s], [-13, s], [-12, s]];
     const r1 = L.newReg('shirt', o), r2 = L.newReg('skin', o);
     seg.forEach(([y, dx], i) => L.span(i < sl ? 'shirt' : 'skin', y, -1 + dx, dx, {reg:i < sl ? r1 : r2})); };
@@ -152,6 +156,7 @@ function body(L, d, top, af){
   else L.rect('shirt', -4, -21, 9, 13);
   if(top === 'shirt'){ L.shade(-4, -21, 3); L.shade(-3, -20, 3); L.shade(-3, -17, 1); L.shade(-2, -17, 1); }
   else if(top === 'tee') L.rect('skin', -4, -21, 2, 1);
+  else if(top === 'vest'){ L.dot(-4, -21, 'n3'); L.dot(-3, -21, 'n2'); L.dot(-4, -20, 'n3'); L.dot(-4, -19, 'r0'); for(let y = -18; y <= -15; y++) L.dot(-4, y, 'r1'); L.shade(-3, -19, 1); L.shade(-3, -18, 1); }
   else { L.shade(-3, -20, 1); L.shade(-2, -19, 1); }
   arm(sw, false);
   head(L, d);
@@ -253,7 +258,7 @@ function hair(L, d, hs, part){
 // ---------- danh sách ô ----------
 const CELLS = [];
 function add(name, fn, outline, mirror){ const L = new Layer(mirror); fn(L); const px = L.bake(outline); if(px.some(v => v)) CELLS.push({name, px}); }
-const BOTTOMS = ['pants', 'skirt', 'shorts'], TOPS = ['shirt', 'tee', 'aodai'], EXPR = ['n', 'h', 's', 'z', 'b'];
+const BOTTOMS = ['pants', 'skirt', 'shorts'], TOPS = ['shirt', 'tee', 'aodai', 'vest'], EXPR = ['n', 'h', 's', 'z', 'b'];
 CELLS.push({name:'sh', px:(() => { const px = new Array(CW*CH).fill(null); for(let y = -2; y <= 0; y++) for(let x = -7; x <= 7; x++){ if((x*x)/(7.6*7.6) + ((y + 1)*(y + 1))/(1.7*1.7) <= 1) px[(y + OY)*CW + x + OX] = 'SH'; } return px; })()});
 for(const d of DIRS){
   const m = d === 'r', dd = m ? 'l' : d;
@@ -302,11 +307,13 @@ const LOOKS = [
   {hs:'afro', top:'tee', bottom:'pants', skin:'deep', hair:'black', shirt:'green', pants:'coal', bagC:'orange', shoe:'white'},
   {hs:'short', top:'tee', bottom:'shorts', skin:'light', hair:'orange', shirt:'lime', pants:'navy', bagC:'red', shoe:'black', bag:1},
   {hs:'long', top:'tee', bottom:'skirt', skin:'tan', hair:'purple', shirt:'blue', pants:'purple', bagC:'gold', shoe:'black'},
-  {hs:'short', top:'shirt', bottom:'pants', skin:'light', hair:'gray', shirt:'cream', pants:'coal', bagC:'brown', shoe:'brown', glasses:1}
+  {hs:'short', top:'shirt', bottom:'pants', skin:'light', hair:'gray', shirt:'cream', pants:'coal', bagC:'brown', shoe:'brown', glasses:1},
+  {hs:'short', top:'shirt', bottom:'pants', skin:'light', hair:'black', shirt:'white', pants:'dnavy', bagC:'blue', shoe:'white'},   // 12 người chơi mặc định (Flow S1)
+  {hs:'short', top:'vest', bottom:'pants', skin:'light', hair:'black', shirt:'dnavy', pants:'dnavy', bagC:'blue', shoe:'black'}     // 13 bộ vest tủ đồ (Flow S1b, tóc đen)
 ];
 // bố cục 16 cột × 5 hàng (ô 24×40, phóng ×3): hàng 1–3 = 12 nhân vật × 4 hướng (đứng) · hàng 4 = đi 4 khung × 4 hướng ·
 // hàng 5 = 5 biểu cảm (trước) · 5 biểu cảm (ngang) · thở, lưng có cặp, đi, áo dài nhìn phải. Nền ô cờ cát v80.
-const SC = 3, PCOLS = 16, pv = new Img(PCOLS*CW*SC, 5*CH*SC);
+const SC = 3, PCOLS = 16, pv = new Img(PCOLS*CW*SC, 6*CH*SC);
 for(let y = 0; y < pv.h; y++) for(let x = 0; x < pv.w; x++) pv.set(x, y, (((x/SC) >> 4) + ((y/SC) >> 4)) & 1 ? 's2' : 's3');
 const stamp = (px, cx, cy) => px.forEach((k, j) => { if(!k) return; const x = j % CW, y = Math.floor(j/CW);
   for(let a = 0; a < SC; a++) for(let b = 0; b < SC; b++){ const X = (cx + x)*SC + a, Y = (cy + y)*SC + b;
@@ -318,6 +325,10 @@ EXPR.forEach((e, k) => stamp(compose(LOOKS[9], 'l', 0, e), (5 + k)*CW, 4*CH));
 stamp(compose(LOOKS[2], 'd', 1, 'n'), 10*CW, 4*CH); stamp(compose(LOOKS[7], 'u', 0, 'n'), 11*CW, 4*CH);
 stamp(compose(LOOKS[8], 'r', 3, 'n'), 12*CW, 4*CH); stamp(compose(LOOKS[5], 'r', 0, 'n'), 13*CW, 4*CH);
 stamp(compose(LOOKS[0], 'd', 6, 'h'), 14*CW, 4*CH); stamp(compose(LOOKS[6], 'u', 4, 'n'), 15*CW, 4*CH);
+// hàng 6 = nhân vật chính: áo trắng 4 hướng · vest 4 hướng · vest đi trái 4 khung · nhảy (2 bộ) · vest đi lên · áo trắng đi phải
+DIRS.forEach((d, j) => { stamp(compose(LOOKS[12], d, 0, 'n'), j*CW, 5*CH); stamp(compose(LOOKS[13], d, 0, 'n'), (4 + j)*CW, 5*CH); });
+[2, 3, 4, 5].forEach((p, k) => stamp(compose(LOOKS[13], 'l', p, 'n'), (8 + k)*CW, 5*CH));
+stamp(compose(LOOKS[12], 'd', 6, 'h'), 12*CW, 5*CH); stamp(compose(LOOKS[13], 'd', 6, 'h'), 13*CW, 5*CH); stamp(compose(LOOKS[13], 'u', 3, 'n'), 14*CW, 5*CH); stamp(compose(LOOKS[12], 'r', 3, 'n'), 15*CW, 5*CH);
 
 // ---------- ghi file ----------
 fs.mkdirSync(OUT, {recursive:true});
