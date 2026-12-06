@@ -183,7 +183,9 @@ function propsGeo() {
   const b = new Batch(), P = PIER, S = STAIR;
   for (let x = P.e0; x < P.e1 - 0.01; x += 0.5) b.box(x + 0.02, x + 0.48, P.y - 0.12, P.y, -P.hw, P.hw, (x * 2 | 0) % 3 ? WOOD : '#b98356');   // ván sàn
   for (const s of [-1, 1]) b.box(P.e0, P.e1, P.y - 0.3, P.y - 0.12, s * (P.hw - 0.25) - 0.08, s * (P.hw - 0.25) + 0.08, WOOD_D);
-  for (let x = P.e0 + 1; x <= P.e1; x += 5) for (const s of [-1, 1]) b.cyl(x, -6, s * (P.hw - 0.12), 0.16, 6 + P.y + (x > P.e1 - 6 ? 1.0 : 0.25), WOOD_D, 6);   // cọc (2 cọc cuối cao: buộc thuyền)
+  for (let x = P.e0 + 1; x <= P.e1; x += 2.5) for (const s of [-1, 1]) b.cyl(x, x <= P.e0 + 1 || x >= P.e1 - 6 ? -6 : P.y - 0.2, s * (P.hw - 0.12), x % 5 === 1 ? 0.14 : 0.06, (x <= P.e0 + 1 || x >= P.e1 - 6 ? 6 : 0.2) + P.y + (x > P.e1 - 6 ? 1.0 : 0.9), WOOD_D, 6);   // cọc + trụ lan can cầu tàu
+  for (const s of [-1, 1]) { b.box(P.e0 + 0.4, P.e1, P.y + 0.80, P.y + 0.88, s * (P.hw - 0.12) - 0.04, s * (P.hw - 0.12) + 0.04, WOOD_D); b.box(P.e0 + 0.4, P.e1, P.y + 0.40, P.y + 0.46, s * (P.hw - 0.12) - 0.03, s * (P.hw - 0.12) + 0.03, WOOD); }   // lan can 2 mép cầu tàu
+  b.box(P.e1 - 0.14, P.e1 - 0.04, P.y + 0.80, P.y + 0.88, -P.hw + 0.12, P.hw - 0.12, WOOD_D); b.box(P.e1 - 0.13, P.e1 - 0.05, P.y + 0.40, P.y + 0.46, -P.hw + 0.12, P.hw - 0.12, WOOD);   // lan can đầu cầu tàu
   b.add(new THREE.TorusGeometry(0.2, 0.05, 4, 8).rotateX(Math.PI / 2), HEX('stoneCreamD'), P.e1 - 0.6, P.y + 0.8, P.hw - 0.12);                 // vòng dây thừng
   for (let k = 0; k < S.n; k++) { const x1 = S.e1 - k * S.tread, y = P.y + (k + 1) * S.rise; b.box(x1 - S.tread - 0.03, x1, y - S.rise - 0.5, y, -S.hw, S.hw, k % 2 ? STONE : STONE_L); }   // 21 bậc đá
   for (const s of [-1, 1]) for (let k = 0; k <= 3; k++) { const x = S.e1 - k * 3.1, y = P.y + Math.min(S.n, Math.ceil(k * 3.1 / S.tread)) * S.rise; b.cyl(x, y - 0.4, s * (S.hw + 0.2), 0.07, 1.5, WOOD_D, 5); }   // cọc dây vịn

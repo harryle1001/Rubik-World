@@ -64,11 +64,16 @@ export const PIER = { e0: 24.6, e1: 46, hw: 1.5, y: 1.2 };                  // b
 export const STAIR = { e0: 15.55, e1: 25, hw: 1.3, n: 21 };                // 21 bậc đá từ bến lên mặt bằng
 STAIR.tread = (STAIR.e1 - STAIR.e0) / STAIR.n; STAIR.rise = (Y0 - PIER.y) / STAIR.n;
 export const CRAG = { e: -19, n: 9, r: 8, h: 8 };                          // mỏm đá cao 8 m phía biển khơi (chỗ hải âu đậu)
-/** bậc đá + bến gỗ: cao độ tuyệt đối hoặc null */
-export function pathY(e, n) {
+/** bậc đá + bến gỗ: cao độ tuyệt đối hoặc null (yr: cao độ chân người để chặn lan can mép cầu) */
+export function pathY(e, n, yr) {
+  if (yr !== undefined && e >= STAIR.e1 && e <= PIER.e1 + 0.35 && Math.abs(n) <= PIER.hw + 0.35 && yr >= PIER.y - 0.5 && yr <= PIER.y + 1.5 && (Math.abs(n) >= PIER.hw - 0.24 || e >= PIER.e1 - 0.24)) return PIER.y + 1.6;
   if (Math.abs(n) > PIER.hw) return null;
   if (e >= STAIR.e1 - 0.4 && e <= PIER.e1) return PIER.y;
-  if (Math.abs(n) <= STAIR.hw && e >= STAIR.e0 && e < STAIR.e1) return Math.min(Y0, PIER.y + Math.ceil((STAIR.e1 - e) / STAIR.tread) * STAIR.rise);
+  if (Math.abs(n) <= STAIR.hw && e >= STAIR.e0 && e < STAIR.e1) {
+    const sy = Math.min(Y0, PIER.y + Math.ceil((STAIR.e1 - e) / STAIR.tread) * STAIR.rise);
+    if (yr !== undefined && Math.abs(n) >= STAIR.hw - 0.18 && yr >= sy - 0.5 && yr <= sy + 1.5) return sy + 1.6;
+    return sy;
+  }
   return null;
 }
 export const edgeR = a => 30 + 3 * Math.sin(a * 3 + 1.2) + 10 * (fbm(Math.cos(a) * 1.7 + 11, Math.sin(a) * 1.7 + 4) - 0.5);   // mép đảo 24…36 m

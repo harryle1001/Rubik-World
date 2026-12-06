@@ -56,10 +56,13 @@ export function createLighthouse(ctx) {
     let h = prevExtra ? prevExtra(x, z, y) : -99;
     const dx = x - C[0], dz = z - C[1], d2 = dx * dx + dz * dz; if (d2 > FAR2) return h;
     const e = dx * E[0] + dz * E[1], n = dx * N[0] + dz * N[1];
-    if (e > me0 && e < me1 && Math.abs(n) < MP_HW) return Math.max(h, PIER_Y);
+    if (e > me0 - 0.35 && e < me1 && Math.abs(n) <= MP_HW + 0.35) {
+      if (y !== undefined && y >= PIER_Y - 0.5 && y <= PIER_Y + 1.5 && (Math.abs(n) >= MP_HW - 0.24 || e <= me0 + 0.24)) return Math.max(h, PIER_Y + 1.6);
+      if (e > me0 && Math.abs(n) < MP_HW) return Math.max(h, PIER_Y);
+    }
     if (d2 > RB2) return h;
-    const p = pathY(e, n); if (p !== null && (y === undefined || y > p - 2.5)) h = Math.max(h, p);
-    if (d2 < 27.1) { let yy = y === undefined ? 999 : y; if (yy >= 90 && inside) yy = player.pos.y + 2.2; const t = towerGround(e, n, yy - Y0); if (t !== null) h = Math.max(h, Y0 + t); }
+    const p = pathY(e, n, y); if (p !== null && (y === undefined || y > p - 2.5)) h = Math.max(h, p);
+    if (d2 < 27.1) { const camChk = y !== undefined && y >= 90; let yy = y === undefined ? 999 : y; if (camChk && inside) yy = player.pos.y + 2.2; const t = towerGround(e, n, yy - Y0); if (t !== null && !(camChk && inside && Y0 + t > player.pos.y + 2.5)) h = Math.max(h, Y0 + t); }
     return h;
   };
   // vật cản cố định: nhà người gác đèn, đá ngầm
@@ -231,11 +234,15 @@ export function createLighthouse(ctx) {
 
     // ----- người chơi trong tháp / trên đảo -----
     const r = Math.hypot(pe, pn), yr = pp.y - Y0, D = T.DECK;
-    const inShaft = r < rOut(Math.max(0, yr)) + 0.05 && yr > -0.5 && yr < D - 0.5, top = r < T.R1 + T.GAL + 0.3 && yr >= D - 0.5 && yr < D + 6;
+    const inShaft = r < rOut(Math.max(0, yr)) + 0.05 && yr > -0.5 && yr < D - 0.5;
+    const inLantern = r < T.R1 + 0.05 && yr >= D - 0.5 && yr < D + T.LANT + 0.5;
+    const top = r < T.R1 + T.GAL + 0.3 && yr >= D - 0.5 && yr < D + 6;
     inside = inShaft || top;
-    if (inShaft) ctx.indoor = ctx.indoor || { name: LIGHTHOUSE.name, lh: true }; else if (ctx.indoor && ctx.indoor.lh) ctx.indoor = null;
-    // người trong thân tháp mà camera ở ngoài lớp trát → ẩn vỏ ngoài: nhìn "cắt lớp" vào trong tháp (thấy cầu thang xoắn, các tầng), không bị tường che
-    { const [ce, cn] = toLocal(camera.position.x, camera.position.z); isle.shell.visible = !inShaft || Math.hypot(ce, cn) < rIn(Math.max(0, camera.position.y - Y0)) - 0.02; }
+    if (inShaft || inLantern) ctx.indoor = ctx.indoor || { name: LIGHTHOUSE.name, lh: true }; else if (ctx.indoor && ctx.indoor.lh) ctx.indoor = null;
+    // người trong thân tháp / buồng đèn mà camera ở ngoài tường hoặc chạm mái → ẩn vỏ ngoài: nhìn "cắt lớp", không chui vào mái tối đặc
+    { const [ce, cn] = toLocal(camera.position.x, camera.position.z), cr = Math.hypot(ce, cn), cyr = camera.position.y - Y0;
+      const inRoof = cr < T.R1 + 0.55 && cyr >= D + T.LANT - 0.4 && cyr <= D + T.LANT + 2.6;
+      isle.shell.visible = !inRoof && ((!inShaft && !inLantern) || (cr < rIn(Math.max(0, cyr)) - 0.02 && cyr < D + T.LANT - 0.4)); }
     if (inShaft) {
       once('enter', () => ctx.toast('🗼 Trong tháp có <b>144 bậc</b> xoắn ốc, mỗi vòng 34 bậc. Bậc <b>màu đồng</b> là bậc mang số <b>Fibonacci</b>: 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144.', 7000));
       const k = FLOORS.findIndex(f => Math.abs(yr - f) < 0.12 && r < rOut(f) - T.WALL - T.SW), sn = stepNo(pe, pn, yr);
