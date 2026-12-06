@@ -10,7 +10,7 @@ import { addZenPlus } from './zen-plus.js';
 // lối đá vòng quanh đền (u,v) — cùng số liệu zone-zen.js, chỉ để tránh
 const PATH = [[-5, 13], [-10, 13.5], [-15, 13], [-20, 16], [-26, 20], [-33, 19], [-36, 12], [-33, 4], [-30, -1], [-25, -8], [-19, -13], [-12, -18], [-5, -19], [0, -17.5], [6, -18], [13, -17], [19, -13], [22, -7], [21, -2], [20, 3], [16, 8], [10, 12], [5, 13]];
 const PATHP = new THREE.CatmullRomCurve3(PATH.map(([u, v]) => new THREE.Vector3(u, 0, v)), false, 'centripetal').getSpacedPoints(120).map(p => [p.x, p.z]);
-const POND = { u: 13, v: -6, ru: 4.6, rv: 7 }, PAV = { u: -30, v: 15 };
+const POND = { u: 13, v: -6, ru: 4.6, rv: 7 }, PAV = { u: -30, v: 15, r: 3.2 };
 const dPath = (u, v) => { let m = 1e9; for (const [a, c] of PATHP) m = Math.min(m, Math.hypot(a - u, c - v)); return m; };
 
 export function buildDetail(ctx, root, ex = {}) {
