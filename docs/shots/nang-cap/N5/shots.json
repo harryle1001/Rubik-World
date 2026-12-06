@@ -4,12 +4,24 @@
    "id": "reg:village",
    "n": "Làng Cổ Việt Nam",
    "ground": {
-    "calls": 141,
-    "tris": 438960
+    "calls": 137,
+    "tris": 431880
    },
    "top": {
     "calls": 87,
     "tris": 186579
+   }
+  },
+  {
+   "id": "reg:future",
+   "n": "Thành phố Tương lai",
+   "ground": {
+    "calls": 102,
+    "tris": 332629
+   },
+   "top": {
+    "calls": 94,
+    "tris": 186192
    }
   }
  ],
