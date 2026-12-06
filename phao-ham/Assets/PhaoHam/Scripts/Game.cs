@@ -44,7 +44,7 @@ namespace PhaoHam
             }
         }
 
-        static string Arg(string ten)
+        internal static string Arg(string ten)
         {
             var a = System.Environment.GetCommandLineArgs();
             for (int i = 0; i < a.Length; i++)

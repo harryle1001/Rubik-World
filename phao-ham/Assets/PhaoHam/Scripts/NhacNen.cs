@@ -47,6 +47,8 @@ namespace PhaoHam
 
         /// <summary>Mở menu cài đặt: nhạc nhỏ xuống.</summary>
         public void Giam(bool g) => giam = g ? 0.382f : 1;
+        /// <summary>Đặt mức nhạc tuỳ ý (0 = tắt hẳn, dùng khi chiếu intro).</summary>
+        public void Giam(float muc) => giam = Mathf.Clamp01(muc);
 
         public void CapNhatAmLuong() { /* đọc trực tiếp CaiDat mỗi khung hình */ }
 

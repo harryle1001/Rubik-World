@@ -64,6 +64,9 @@ namespace PhaoHam
             TranDau.KhiCoChiTietThuong += CoChiTietThuong;
             HienMenu();
             Mo(cgMan, false, 0.686f);   // mở màn lần đầu
+            // intro 25,7 s lúc mở game (chạm/bấm phím để bỏ qua); chạy tự động/thử nghiệm thì bỏ
+            if (Game.Arg("-autohost") == null && Game.Arg("-autojoin") == null && Game.Arg("-chup") == null && Game.Arg("-bointro") == null)
+                IntroVideo.Chay(canvas.transform);
             daDung = true;
         }
 
@@ -275,12 +278,19 @@ namespace PhaoHam
             menu = Hop(vungAnToan, "Menu", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             cgMenu = Nhom(menu);
             var keyArt = Resources.Load<Texture2D>("UI/keyart");
-            if (keyArt != null)
+            var clipNen = NenDong.ChonClip();   // nền động Veo (ngày / hoàng hôn / đêm theo giờ máy)
+            if (keyArt != null || clipNen != null)
             {
                 var nenAnh = Hop(menu, "KeyArt", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
                 var ri = nenAnh.gameObject.AddComponent<RawImage>(); ri.texture = keyArt; ri.raycastTarget = false;
+                if (keyArt == null) ri.color = Color.black;   // chưa có khung video đầu → đen (NenDong bật lại trắng)
                 var fit = nenAnh.gameObject.AddComponent<AspectRatioFitter>();
-                fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent; fit.aspectRatio = keyArt.width / (float)keyArt.height;
+                fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                fit.aspectRatio = clipNen != null ? clipNen.width / (float)clipNen.height : keyArt.width / (float)keyArt.height;
+                if (clipNen != null)
+                {
+                    var nd = nenAnh.gameObject.AddComponent<NenDong>(); nd.Gan(ri, clipNen);
+                }
                 coKeyArt = true;
             }
             // dải tối hai bên cho chữ nổi trên ảnh
