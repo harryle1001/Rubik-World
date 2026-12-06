@@ -209,7 +209,7 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
     add(GL.build(), M.glass).userData.noCollide = true;
     yield;
     // ban công 1 (8,4) + 2 (21): sàn, lan can (tay vịn + con tiện 0,55 m), cột đỡ ban công 1, công-xon đỡ ban công 2
-    const rail = (a0, a1, y, b) => { bx(S, a0, a1, y + 1.0, y + 1.12, b - 0.12, b + 0.12, CREAM); for (let a = a0 + 0.27; a < a1; a += 0.55) bx(S, a - 0.07, a + 0.07, y, y + 1.0, b - 0.07, b + 0.07, CREAM); };
+    const rail = (a0, a1, y, b) => { bx(S, a0, a1, y + 1.0, y + 1.12, b - 0.12, b + 0.12, CREAM); for (let a = a0 + 0.4; a < a1; a += 0.89) bx(S, a - 0.07, a + 0.07, y, y + 1.0, b - 0.07, b + 0.07, CREAM); };
     for (const s of [-1, 1]) {
       bx(S, B1.a0, B1.a1, B1.y - 0.6, B1.y, s * B1.b0, s * HW, DARK); rail(B1.sa, B1.a1, B1.y, s * (B1.b0 + 0.12));
       bx(S, B1.a1 - 0.3, B1.a1, B1.y, B1.y + 1.12, s * B1.b0, s * HW, CREAM);
@@ -219,7 +219,7 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
       for (let a = B2.a0 + 1.7; a < B2.a1; a += 3.4) bx(S, a - 0.3, a + 0.3, B2.y - 1.6, B2.y - 0.5, s * HW, s * (B2.b0 + 0.6), DARK);
     }
     bx(S, 0, B1.sa, B1.y - 0.6, B1.y, -B1.b0, B1.b0, DARK);   // dải ban công nam (trên Cổng Gương)
-    for (let b = -B1.b0 + 0.27; b < B1.b0; b += 0.55) bx(S, B1.sa - 0.07, B1.sa + 0.07, B1.y, B1.y + 1.0, b - 0.07, b + 0.07, CREAM);
+    for (let b = -B1.b0 + 0.4; b < B1.b0; b += 0.89) bx(S, B1.sa - 0.07, B1.sa + 0.07, B1.y, B1.y + 1.0, b - 0.07, b + 0.07, CREAM);
     bx(S, B1.sa - 0.12, B1.sa + 0.12, B1.y + 1.0, B1.y + 1.12, -B1.b0, B1.b0, CREAM);
     yield;
     // 4 dãy bàn Tứ Linh (bàn 68 × 1,3 cao 0,8, khăn màu nhà rủ, 2 băng ghế) · bục giáo viên + bàn GV 34 m + 13 ghế lưng cao
@@ -249,7 +249,8 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
     for (const s of [-1, 1]) { const b = s * 21;
       bx(S, 0, 1.6, 0, 6.8, b - 4.45, b - 2.75, DARK); bx(S, 0, 1.6, 0, 6.8, b + 2.75, b + 4.45, DARK); bx(S, 0, 1.6, 3.4, 6.8, b - 2.75, b + 2.75, DARK); bx(S, 0, 2.2, 6.8, 7.3, b - 4.9, b + 4.9, CREAM);
       bx(S, 0, 1.2, 7.3, 21, b - 2.6, b + 2.6, WALLC); bx(S, 0, 0.6, 0, 0.3, b - 2.75, b + 2.75, '#2a2422');
-      const fl = new THREE.Group(); for (let j = 0; j < 3; j++) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.55 - j * 0.12, 1.6 + j * 0.4, 7), M.glow); m.position.set(b + (j - 1) * 0.9, 0.9, -0.8); m.userData.noCollide = true; fl.add(m); } g.add(fl); fires.push(fl); }
+      const fl = new THREE.Group(); const fb = new Batch(); for (let j = 0; j < 3; j++) fb.add(new THREE.ConeGeometry(0.55 - j * 0.12, 1.6 + j * 0.4, 6), '#ffe3a0', b + (j - 1) * 0.9, 0.9, -0.8);
+      const fm = new THREE.Mesh(fb.build(), M.glow); fm.userData.noCollide = true; fm.userData.ph = b; fl.add(fm); g.add(fl); fires.push(fl); }
     // tranh tương tác: 16 chân dung tầng trệt (giữa trụ, 2,1 × 3,4, tâm y 3,6) + 8 phong cảnh ngang ban công 1 (5,5 × 3,4, tâm y 14,5)
     paints = [];
     for (let i = 0; i < 16; i++) { const s = i < 8 ? -1 : 1, k = i % 8; paints.push({ i, s, a: 6.875 + k * 13.75, y: 3.6, w: 2.1, h: 3.4, uv: [(i % 8) * 256, Math.floor(i / 8) * 414, 256, 414] }); }
@@ -341,7 +342,7 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
   }
   async function ensure() {
     if (G || building) return; building = true;
-    try { await ctx.slice(steps()); if (ctx.prewarm && G) { G.visible = true; await ctx.prewarm(G); G.visible = inside; } } finally { building = false; }
+    try { await ctx.slice(steps()); if (ctx.prewarm && G) { await ctx.prewarm(G); G.visible = inside; } } finally { building = false; }
   }
   async function enter() {
     await ensure(); if (!G) return;
@@ -408,7 +409,7 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
     // Đệm Mây: rơi trong hội trường → rơi chậm, không đau
     if (player.vy < -4.2 && ly > 3.4) { player.vy = -4.2; if (!feather++) { ctx.sfx && ctx.sfx('magic'); } if (feather === 1 && ctx.toast) ctx.toast('☁️ <b>Đệm Mây</b> của hội trường đỡ em — rơi từ ban công không sao đâu!', 4000); }
     if (p.y < OY - 30) { const [x, z] = fromHall(ENTRY_A, 0); player.teleport(x, z, OY + 0.05); }
-    for (const fl of fires) for (const m of fl.children) m.scale.y = 0.8 + 0.3 * Math.sin(T0 * 11 + m.position.x * 3);
+    for (const fl of fires) for (const m of fl.children) m.scale.y = 0.8 + 0.3 * Math.sin(T0 * 11 + (m.userData.ph || m.position.x) * 3);
     if (Math.hypot(a - 0.8, b) < 2.8 && ly < 2 && ctx.offer) ctx.offer('🪞 Ra Đại sảnh', leave, 9);
     // tranh: tìm bức gần nhất trước mặt (≤ 3,4 m, đúng tầng) → thức dậy + mời nghe kể
     let near = null, nd = 3.4;

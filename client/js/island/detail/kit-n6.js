@@ -15,9 +15,9 @@ export function rng(seed) {   // mulberry32: cùng seed → cùng bố cục m�
 }
 
 const G = {
-  box: new THREE.BoxGeometry(1, 1, 1), cyl6: new THREE.CylinderGeometry(1, 1, 1, 6), cyl8: new THREE.CylinderGeometry(1, 1, 1, 8), cyl12: new THREE.CylinderGeometry(1, 1, 1, 12),
-  cone7: new THREE.ConeGeometry(1, 1, 7), cone4: new THREE.ConeGeometry(1, 1, 4), sph: new THREE.SphereGeometry(1, 6, 4), ico: new THREE.IcosahedronGeometry(1, 1),
-  ico0: new THREE.IcosahedronGeometry(1, 0), torus: new THREE.TorusGeometry(1, 0.07, 4, 10),
+  box: new THREE.BoxGeometry(1, 1, 1), cyl6: new THREE.CylinderGeometry(1, 1, 1, 6), cyl8: new THREE.CylinderGeometry(1, 1, 1, 8), cyl12: new THREE.CylinderGeometry(1, 1, 1, 8),
+  cone7: new THREE.ConeGeometry(1, 1, 7), cone4: new THREE.ConeGeometry(1, 1, 4), sph: new THREE.SphereGeometry(1, 5, 3), ico: new THREE.IcosahedronGeometry(1, 0),
+  ico0: new THREE.IcosahedronGeometry(1, 0), torus: new THREE.TorusGeometry(1, 0.07, 3, 8),
 };
 for (const k of ['box', 'cyl6', 'cyl8', 'cyl12', 'cone7', 'cone4']) G[k].translate(0, 0.5, 0);   // gốc ở ĐÁY → đặt y = độ cao mặt đứng
 G.sph.translate(0, 0, 0); G.ico.translate(0, 0, 0);
@@ -76,9 +76,8 @@ export class Acc {
     const root = new THREE.Group(); root.name = name; root.userData.detail = true;
     const sg = this.merge(this.s), bg = this.merge(this.b), folg = this.merge(this.fol);
     if (sg) { const m = new THREE.Mesh(sg, matV()); m.name = name + '-static'; m.castShadow = m.receiveShadow = true; m.userData.noSplit = true; root.add(m); }   // noSplit: perf.js không chia ô (giữ số lần vẽ)
-    if (bg) { const m = new THREE.Mesh(bg, brightMaterial()); m.name = name + '-bright'; m.castShadow = true; m.receiveShadow = true; m.userData.noSplit = true; root.add(m); }
-    const og = sg && bg ? mergeGeometries([sg.clone(), bg.clone()], false) : (sg || bg);   // viền chung cho static+bright (không cho hoa/cỏ/lá nhỏ)
-    if (og) { const o = new THREE.Mesh(og, outlineMat); o.name = name + '-outline'; o.userData.outline = true; o.userData.noSplit = true; o.castShadow = false; o.frustumCulled = false; o.raycast = () => {}; root.add(o); }
+    if (bg) { const m = new THREE.Mesh(bg, brightMaterial()); m.name = name + '-bright'; m.castShadow = false; m.receiveShadow = true; m.userData.noSplit = true; root.add(m); }
+    if (sg) { const o = new THREE.Mesh(sg, outlineMat); o.name = name + '-outline'; o.userData.outline = true; o.userData.noSplit = true; o.castShadow = false; o.frustumCulled = true; o.raycast = () => {}; root.add(o); }
     if (folg) { const m = new THREE.Mesh(folg, matV()); m.name = name + '-foliage'; m.castShadow = false; m.receiveShadow = true; m.userData.noSplit = true; m.userData.noCollide = true; m.userData.itemR = 1.4; root.add(m); }
     const gg = this.merge(this.g);
     if (gg) { const m = new THREE.Mesh(gg, mat('lampGlow')); m.name = name + '-glow'; m.castShadow = false; m.userData.noSplit = true; root.add(m); }

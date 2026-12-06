@@ -168,12 +168,12 @@ export function createNoel(ctx) {
       // cây thông tuyết nhỏ làm nền
       for (const [n, ox, oz, h] of [['tree-snow-a', -3.2, 3.4, 3.4], ['tree-snow-b', 1.8, 5.2, 2.6], ['tree-snow-a', -5.6, -1.2, 4.2], ['tree-snow-b', -2.4, -4.6, 2.9]]) { put(near, n, sx + ox, sz + oz, h, ox); ctx.colliders.push({ x: sx + ox, z: sz + oz, r: 0.4 }); }
     }
-    kitMesh = mk(near, 'noel-kit', true);
+    kitMesh = mk(near, 'noel-kit', false);
     // tàu hoả đồ chơi: các toa xếp sẵn trên vòng tròn, quay cả lưới quanh gốc cây
     { const cars = [], R = T.rail, list = ['train-locomotive', 'train-tender', 'train-wagon', 'train-wagon-logs', 'train-wagon'], lb = geo['train-locomotive'] && geo['train-locomotive'].boundingBox; let a = 0;
       if (lb) for (const n of list) { const g0 = geo[n]; if (!g0) continue; const b = g0.boundingBox, s = 1.0 / (lb.max.y - lb.min.y), len = (b.max.z - b.min.z) * s, g = g0.clone();
         a += len / 2 / R; g.applyMatrix4(_m.compose(_v.set(Math.cos(a) * R, -b.min.y * s, Math.sin(a) * R), _q.setFromEuler(_e.set(0, Math.PI - a, 0)), _s.set(s, s, s))); cars.push(g); a += (len / 2 + 0.12) / R; }
-      if (cars.length) { train = mk(cars, 'noel-train', true); train.position.set(T.x, ty + 0.24, T.z); } }
+      if (cars.length) { train = mk(cars, 'noel-train', false); train.position.set(T.x, ty + 0.24, T.z); } }
     // sân trước 13 ngôi nhà: cây thông trang trí + người tuyết (máy yếu: chỉ cây)
     { const far = []; yardSpots.forEach((sp, i) => { put(far, 'tree-decorated-snow', sp.t[0], sp.t[1], 3.1, sp.ry + i); ctx.colliders.push({ x: sp.t[0], z: sp.t[1], r: 0.5 }); if (!mobile) put(far, i % 2 ? 'snowman' : 'snowman-hat', sp.s[0], sp.s[1], 1.3, sp.ry + Math.PI * 0.9); });
       if (far.length) yard = mk(far, 'noel-yard', false); }
@@ -216,7 +216,7 @@ export function createNoel(ctx) {
   }
   function update(dt) {
     t += dt; const P = ctx.player && ctx.player.pos, night = ctx.sky ? ctx.sky.state.night : 0, L = ctx.qualityLevel || 0;
-    const far = Math.hypot(ctx.camera.position.x, ctx.camera.position.z) > 233 || !!ctx.mgActive;
+    const far = Math.hypot(ctx.camera.position.x - T.x, ctx.camera.position.z - T.z) > 144 || !!ctx.mgActive;
     root.visible = !far; if (far) return;
     BU.uTime.value = t; BU.uNight.value = night; ctx.renderer.getDrawingBufferSize(size); BU.uPx.value = size.y * ctx.camera.projectionMatrix.elements[5] * 0.5;
     star.rotation.y = t * 0.618; const pulse = 1 + 0.08 * Math.sin(t * 2.618); halo.scale.setScalar((3.4 + 1.6 * night) * pulse); halo.material.opacity = 0.5 + 0.3 * night;

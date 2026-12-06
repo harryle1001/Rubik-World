@@ -23,7 +23,7 @@ export function buildDetail(ctx, root) {
   const P = makePlacer(ctx, [cx - 48, cz - 48, cx + 44, cz + 48], [[cx - 30, gz - 2.8, xf + 2, gz + 2.8], { x: cx, z: cz, rx: 6.45, rz: 6.45 }, [cx - 3.2, cz + 10.6, cx + 3.2, cz + 13.4]], avoid);
 
   // ===== 1) ĐÀI PHUN NƯỚC QUANH BỆ RUBIK (r = 4,86 → 6,24 m): nước xanh dịu + viền đá + 8 tia phun trắng =====
-  { const N = 36, rIn = 4.86, rW = 5.98, rRim = 6.24, yW = yP + 0.14;
+  { const N = 21, rIn = 4.86, rW = 5.98, rRim = 6.24, yW = yP + 0.14;
     const waterCol = mutedCol('rubikB', 'glass', 0.42);
     for (let i = 0; i < N; i++) {
       const a = TAU * (i + 0.5) / N, ry = -(a + PI / 2);
@@ -54,10 +54,10 @@ export function buildDetail(ctx, root) {
         A.flat(x, yy, z, w, d, cols[i % cols.length], ry);
       }
     };
-    ring(6.26, 6.40, 48, ['stoneCreamD', 'brass'], 0, yP + 0.012);
-    ring(6.40, 6.92, 72, [tileY, tileR, tileB, tileG, tileO, 'stoneCreamL'], 0, yP + 0.015);
-    ring(7.62, 8.26, 88, [tileB, 'stoneCreamL', tileR, tileY, tileG, tileO], 0.5, yP + 0.015);
-    ring(8.26, 8.40, 56, ['stoneCreamD', 'brass'], 0, yP + 0.012);
+    ring(6.26, 6.40, 24, ['stoneCreamD', 'brass'], 0, yP + 0.012);
+    ring(6.40, 6.92, 34, [tileY, tileR, tileB, tileG, tileO, 'stoneCreamL'], 0, yP + 0.015);
+    ring(7.62, 8.26, 42, [tileB, 'stoneCreamL', tileR, tileY, tileG, tileO], 0.5, yP + 0.015);
+    ring(8.26, 8.40, 24, ['stoneCreamD', 'brass'], 0, yP + 0.012);
     for (const a of [PI * 0.25, PI * 0.75, PI * 1.25, PI * 1.75]) {
       const [rx, rz] = at(10.6, a), ry = -(a + PI / 2);
       A.flat(rx, yP + 0.013, rz, 2.8, 1.35, 'stoneCreamD', ry);
@@ -150,7 +150,7 @@ export function buildDetail(ctx, root) {
   const outOk = (x, z) => Math.hypot(x - cx, z - cz) > RO + 4.8 && !onFore(x, z) && !(x > cx - 24 && x < cx + 10 && z > cz - 24 && z < cz + 14);
   grassPatches(A, P, R, lawnReg, 26, hg, 2.0, 4.4, ['grass', 'meadow', 'grassD'], (x, z) => Math.hypot(x - cx, z - cz) > RO + 4.8 && !onFore(x, z));
   // 24 cây xanh nhiều khối + điểm nhấn vàng dịu rải hợp lý, 100 % InstancedMesh (không kẹo mút, không chắn quầy trái)
-  const instList = scatterTrees(P, R, lawnReg, 48, 2.1, [0, 0, 0, 0, 1, 1, 1, 2, 3, 3, 5], hg, outOk)
+  const instList = scatterTrees(P, R, lawnReg, 48, 2.1, [0, 0, 0, 1, 1, 3], hg, outOk)
     .concat(scatterTrees(P, R, lawnReg, 28, 0.9, [4], hg, outOk));
   placed.tree = instList.filter(t => t[5] !== 4).length;
   // cỏ chân vật ngoài sân

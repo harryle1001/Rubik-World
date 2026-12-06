@@ -87,7 +87,7 @@ export function buildSchoolFront({ ctx, scene, meshes, Y }) {
     B.box(L, 0.5, T + 0.06, 0, HT - 0.5, zf - T / 2, C.frieze);
     cbox(B, L + 0.3, 0.12, D + 0.5, 0, HT, 0, C.trim, 0.04); cbox(B, L + 0.6, 0.14, D + 0.8, 0, HT + 0.12, 0, C.trim, 0.04);
     for (let x = -L / 2 + 0.2; x < L / 2; x += 0.42) G.box(0.2, 0.18, 0.14, x, HT - 0.2, zf + 0.05, C.trim);
-    hipRoofPlus(B, -L / 2 - 0.5, -D / 2 - 0.5, L / 2 + 0.5, D / 2 + 0.5, HT + 0.26, roofRise(D + 1), 8);
+    hipRoofPlus(B, -L / 2 - 0.5, -D / 2 - 0.5, L / 2 + 0.5, D / 2 + 0.5, HT + 0.26, roofRise(D + 1), 5);
     // máng xối + ống thoát nước 2 đầu mặt trước
     G.box(L + 0.9, 0.12, 0.16, 0, HT + 0.12, zf + 0.42, C.iron);
     for (const s of [-1, 1]) G.cyl(0.06, 0.06, HT + 0.1, s * (L / 2 - 0.25), 0, zf + 0.28, C.iron, 6);

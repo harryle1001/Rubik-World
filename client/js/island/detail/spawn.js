@@ -134,7 +134,7 @@ export function buildDetail(ctx, root) {
   const lawnOk = (x, z) => !onFore(x, z) && Math.hypot(x - cx, z - cz) > PLAZA_RO + 6.5;
   grassPatches(A, P, R, lawnReg, 26, hg, 2.0, 4.4, ['grass', 'meadow', 'grassD'], lawnOk);
   const instList = heroInst
-    .concat(scatterTrees(P, R, lawnReg, 48, 1.9, [0, 0, 0, 0, 1, 1, 1, 2, 3, 3, 5], hg, lawnOk))
+    .concat(scatterTrees(P, R, lawnReg, 48, 1.9, [0, 0, 0, 1, 1, 3], hg, lawnOk))
     .concat(scatterTrees(P, R, lawnReg, 28, 0.85, [4], hg, lawnOk));
   const nt = instList.filter(t => t[5] !== 4).length;
   const tufts = []; for (let t = 0; t < 160 && tufts.length < 80; t++) { const x = xf - 4.6 - R() * 13, z = gz + (R() * 2 - 1) * 42; if (P.free(x, z, 0.3)) tufts.push([x, hg(x, z) - 0.02, z, 0.8 + R() * 0.7, R() * 6.28]); }

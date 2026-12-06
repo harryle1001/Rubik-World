@@ -56,7 +56,7 @@ import { createHallMagic } from './hall-magic.js';        // v4: Đại sảnh p
 import { createGrandHall } from './grand-hall.js';        // lâu đài phép G1–G3: Hội Trường Vạn Đăng 110 × 68 (Tầng Mây 2584 m) + cầu thang di chuyển
 import { createCourtDress } from './court-dress.js';      // lâu đài phép G6+G7c (Antigravity): lát đá, bồn cỏ, tượng, đèn lồng, vòng rune 3 sân
 
-const LOAD = 351, UNLOAD = 610, PIER_Y = 1.6;
+const LOAD = 351, PREWARM = 568, UNLOAD = 610, PIER_Y = 1.6;
 const CLASS_AT = [['class0', 'cls-light'], ['class1', 'cls-shape'], ['class1b', 'cls-creature'], ['potion', 'cls-brew'], ['herbcls', 'cls-herb'], ['astrocls', 'cls-astro']];   // điểm neo lớp (interior/plan.js) → lớp phép thuật (classes/index.js)
 
 export function createAcademy(ctx) {
@@ -182,20 +182,25 @@ export function createAcademy(ctx) {
   let isle = null, planted = false; const boxes = ctx.boxes = ctx.boxes || [];
   const P = new THREE.Vector3(); let hallHi = false;
   let building = false;
-  function* buildSteps() {   // mỗi bước 1 phần (yield = nhường khung); isle chỉ gán khi xong hết → update() không chạy với khu dở dang
-    const I = yield* buildIslandSteps(ctx); boxes.push(...I.castle.boxes); yield; I.atmos = createAtmos(ctx, I.group); yield;
+  function* buildSteps() {   // mỗi bước 1 phần (yield = nhường khung); dựng ngoài màn hình rồi mới hiện + compileAsync trước khi vào
+    const n0 = scene.children.length;
+    const I = yield* buildIslandSteps(ctx); boxes.push(...I.castle.boxes); I.group.visible = false; yield; I.atmos = createAtmos(ctx, I.group); yield;
     spells.build(I.group); yield; content.build(); yield;
-    for (const x of extras) { x.build(); yield; }
+    for (const x of extras) { if (x.buildSteps) yield* x.buildSteps(); else x.build(); yield; }
     guide.build(); yield; ext.build(); yield; broom.build(); yield; life.build(); yield;
-    for (const x of v3) { x.build(); yield; }
+    for (const x of v3) { if (x.buildSteps) yield* x.buildSteps(); else x.build(); yield; }
     if (!planted) { plantIsland(ctx); planted = true; }
     applyBaked('academy', I.group);
-    isle = I; if (ctx.prewarm) return ctx.prewarm();   // biên dịch shader/tải texture phần mới (chia khung) trước khi tới gần
+    const added = scene.children.slice(n0), prevVis = added.map(g => g.visible);
+    for (const g of added) g.visible = false;
+    const pws = ctx.prewarm ? Promise.all([ctx.prewarm(I.group), ...added.map(g => ctx.prewarm(g))]) : Promise.resolve();
+    isle = I;
+    return pws.then(() => { added.forEach((g, i) => { if (g.parent) g.visible = prevVis[i]; }); I.group.visible = true; });
   }
   function stream() {
     const p = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? ctx.camera.position : player.pos;
     const [u, v] = toLocal(p.x, p.z), d = Math.max(0, isleDist(u, v));
-    if (!isle && !building && d < LOAD) { building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; (ctx.slice ? ctx.slice(buildSteps()).then(ctx.settle) : Promise.resolve([...buildSteps()])).finally(() => { building = false; ctx.zoneBusy--; }); }   // dựng dần (smooth.js): mỗi khung ≤ ngân sách, không khựng 1,8 s
+    if (!isle && !building && d < PREWARM) { building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; (ctx.slice ? ctx.slice(buildSteps()).then(ctx.settle) : Promise.resolve([...buildSteps()])).finally(() => { building = false; ctx.zoneBusy--; }); }   // làm nóng trước ở 568 m (φ·351) + dựng dần bằng ctx.slice → 0 khung > 100 ms khi vào Học viện
     else if (isle && d > UNLOAD) { spells.unbuild(); content.unbuild(); for (const x of extras) x.unbuild(); guide.unbuild(); ext.unbuild(); broom.unbuild(); life.unbuild(); for (const x of v3) x.unbuild(); for (const b of isle.castle.boxes) { const k = boxes.indexOf(b); if (k >= 0) boxes.splice(k, 1); } isle.dispose(); isle = null; }
     far.moundOn = !isle;
     if (isle) isle.castle.group.visible = far.dist < 296 + 89;
