@@ -105,39 +105,47 @@ export function buildDetail(ctx, root) {
     target.list.push(geo);
   };
 
-  // 1. Mái che sân ga đỏ hai dốc 16 × 3,6 × 4,2 m (dọc sân ga phía bắc mái chờ cũ S_B + 7,4..23,4 + đầu hồi giữa S_B)
-  // Cột đặt ở lat = EDGE + 4,35 (sát lưng sân ga) để lòng sân ga 3,8 m luôn thông thoáng
+  // 1. Hai mái che sân ga đỏ hai dốc 16 × 3,6 × 4,2 m (cả nửa bắc & nửa nam sân ga + đầu hồi giữa S_B)
+  // Cột đặt sát hai mép mái che để lòng sân ga 3,8 m luôn thông thoáng
   {
-    const sMid = S_B + 15.4, len = 16.0, w = 4.2, latC = SIDE_B * (EDGE + 2.65);
-    const cb = new Batch();
-    // 4 đôi cột gỗ chân đá + kèo gỗ + mái ngói đỏ hai dốc 16 m
-    for (const ds of [-7.4, -2.5, 2.5, 7.4]) {
-      for (const dx of [-1.75, 1.75]) {
-        cb.box(dx - 0.16, dx + 0.16, 0, 0.38, ds - 0.16, ds + 0.16, PAL.stoneWarm.color);
-        cb.box(dx - 0.11, dx + 0.11, 0.38, 3.05, ds - 0.11, ds + 0.11, PAL.wood.color);
+    const len = 16.0, w = 4.2, latC = SIDE_B * (EDGE + 2.65);
+    const flagCols = [PAL.rubikY.color, PAL.rubikB.color, PAL.rubikG.color, AMETHYST, PAL.rubikR.color];
+    for (const sOff of [-15.4, 15.4]) {
+      const sMid = S_B + sOff;
+      const cb = new Batch();
+      // 4 đôi cột gỗ chân đá + kèo gỗ + mái ngói đỏ hai dốc 16 m
+      for (const ds of [-7.4, -2.5, 2.5, 7.4]) {
+        for (const dx of [-1.75, 1.75]) {
+          cb.box(dx - 0.16, dx + 0.16, 0, 0.38, ds - 0.16, ds + 0.16, PAL.stoneWarm.color);
+          cb.box(dx - 0.11, dx + 0.11, 0.38, 3.05, ds - 0.11, ds + 0.11, PAL.wood.color);
+        }
+        cb.box(-1.95, 1.95, 2.95, 3.12, ds - 0.1, ds + 0.1, PAL.woodD.color);
       }
-      cb.box(-1.95, 1.95, 2.95, 3.12, ds - 0.1, ds + 0.1, PAL.woodD.color);
-    }
-    cb.box(-1.9, 1.9, 2.98, 3.12, -len / 2, len / 2, PAL.woodD.color);
-    cb.gable(-w / 2, w / 2, -len / 2 - 0.3, len / 2 + 0.3, 3.12, w / 2 / PHI, PAL.rubikR.color);
-    cb.box(-0.1, 0.1, 3.12 + w / 2 / PHI - 0.06, 3.12 + w / 2 / PHI + 0.08, -len / 2 - 0.32, len / 2 + 0.32, PAL.stoneCreamL.color);
-    // Cờ tam giác màu Rubik treo dọc diềm mái
-    const flagCols = [PAL.rubikY.color, PAL.rubikB.color, PAL.rubikG.color, AMETHYST];
-    for (let k = 0; k < 12; k++) {
-      const zs = -len / 2 + 0.7 + k * 1.32;
-      cb.add(new THREE.ConeGeometry(0.14, 0.28, 3).rotateX(Math.PI), flagCols[k % 4], 1.92, 2.82, zs);
-    }
-    pushAlong(st, cb, sMid, latC, topB, 0);
+      cb.box(-1.9, 1.9, 2.98, 3.12, -len / 2, len / 2, PAL.woodD.color);
+      cb.gable(-w / 2, w / 2, -len / 2 - 0.3, len / 2 + 0.3, 3.12, w / 2 / PHI, PAL.roof.color);
+      cb.box(-0.1, 0.1, 3.12 + w / 2 / PHI - 0.06, 3.12 + w / 2 / PHI + 0.08, -len / 2 - 0.32, len / 2 + 0.32, PAL.stoneCreamL.color);
+      // Cờ tam giác màu Rubik treo dọc cả 2 diềm mái + cờ phướn đầu hồi
+      for (let k = 0; k < 12; k++) {
+        const zs = -len / 2 + 0.7 + k * 1.32;
+        cb.add(new THREE.ConeGeometry(0.16, 0.34, 3).rotateX(Math.PI), flagCols[k % 5], 1.92, 2.82, zs);
+        cb.add(new THREE.ConeGeometry(0.16, 0.34, 3).rotateX(Math.PI), flagCols[(k + 2) % 5], -1.92, 2.82, zs);
+      }
+      for (const [bx, bz, ci] of [[-1.75, -7.58, 0], [1.75, -7.58, 1], [-1.75, 7.58, 2], [1.75, 7.58, 3]]) {
+        cb.box(bx - 0.28, bx + 0.28, 1.85, 2.9, bz - 0.03, bz + 0.03, flagCols[ci]);
+        cb.box(bx - 0.3, bx + 0.3, 2.86, 2.95, bz - 0.04, bz + 0.04, PAL.brass.color);
+      }
+      pushAlong(st, cb, sMid, latC, topB, 0);
 
-    // Đèn treo ấm dưới mái che mới
-    for (const ds of [-5.0, 0, 5.0]) {
-      const [lx, lz] = trackWorld(sMid + ds, latC);
-      gl.cyl(lx, topB + 2.68, lz, 0.12, 0.24, PAL.lampGlow.color, 6);
+      // Đèn treo ấm dưới mái che
+      for (const ds of [-5.0, 0, 5.0]) {
+        const [lx, lz] = trackWorld(sMid + ds, latC);
+        gl.cyl(lx, topB + 2.68, lz, 0.12, 0.24, PAL.lampGlow.color, 6);
+      }
     }
 
     // Đầu hồi mái đỏ + viền kem trên mái chờ trung tâm S_B (khớp ngay khung hình ground-sau-a & top-sau-a)
     const pb = new Batch();
-    pb.gable(-2.1, 2.1, -3.2, 3.2, 3.12, 0.95, PAL.rubikR.color);
+    pb.gable(-2.1, 2.1, -3.2, 3.2, 3.12, 0.95, PAL.roof.color);
     pb.box(-2.16, 2.16, 3.04, 3.14, -3.25, 3.25, PAL.stoneCreamL.color);
     pushAlong(st, pb, S_B, SIDE_B * (EDGE + 3.25), topB, 0);
   }
@@ -161,28 +169,28 @@ export function buildDetail(ctx, root) {
     pushAlong(st, clk, S_B, SIDE_B * (EDGE + 1.55), topB + 3.18, 0);
   }
 
-  // 3. Sáu băng ghế gỗ (1,6 × 0,8 × 0,5 m) dọc lưng sân ga, chừa trống khoảng giữa S_B ± 6 đã có ghế cũ
+  // 3. Tám băng ghế gỗ (1,6 × 0,8 × 0,5 m) dọc lưng sân ga, chừa trống khoảng giữa S_B ± 6 đã có ghế cũ
   const benches = [];
-  for (const ds of [-22, -16, -10.5, 9.8, 15.4, 21.0]) {
+  for (const ds of [-24.5, -19.5, -14.5, -9.5, 9.5, 14.5, 19.5, 24.5]) {
     const [x, z, ang] = trackWorld(S_B + ds, SIDE_B * (EDGE + 4.15));
     benches.push([x, topB, z, ang + Math.PI / 2, 1.0]);
   }
 
-  // 4. Ba xe đẩy hành lý (1,6 × 1,0 × 0,8 m) nép mép sau sân ga (ngoài lối đi chính)
+  // 4. Sáu xe đẩy hành lý (1,6 × 1,0 × 0,8 m) nép mép sau & hai đầu sân ga (ngoài lối đi chính)
   const carts = [];
-  for (const [ds, latOff, rotOff] of [[-7.6, 3.85, 0.18], [-19.0, 3.9, -0.15], [12.6, 3.9, 0.12]]) {
+  for (const [ds, latOff, rotOff] of [[-22.0, 3.85, -0.15], [-14.0, 3.9, 0.12], [-7.8, 3.85, 0.18], [7.8, 3.85, -0.14], [14.0, 3.9, 0.12], [22.0, 3.85, -0.2]]) {
     const [x, z, ang] = trackWorld(S_B + ds, SIDE_B * (EDGE + latOff));
     carts.push([x, topB, z, ang + rotOff, 1.0]);
   }
 
-  // 5. Mười sáu chậu hoa đá dọc chân tường tây lâu đài & cạnh cột sân ga
+  // 5. Hai mươi tư chậu hoa đá dọc chân tường tây lâu đài & cạnh cột sân ga
   const planters = [];
-  for (const ds of [-24, -18, -12, -6.8, 6.8, 12.6, 18.2, 23.6]) {
+  for (const ds of [-26, -21, -16, -11.5, -6.8, 6.8, 11.5, 16, 21, 26]) {
     const [x, z, ang] = trackWorld(S_B + ds, SIDE_B * (EDGE + 4.65));
     planters.push([x, topB, z, ang + rnd() * 0.5, 1.0]);
   }
-  for (let k = 0; k < 8; k++) {
-    const s = S_B0 + 4 + k * 6.6;
+  for (let k = 0; k < 14; k++) {
+    const s = S_B0 - 4 + k * 4.5;
     const [x, z] = trackWorld(s, SIDE_B * 12.6); // sát chân tường dãy tây lâu đài (v ≈ -117,4)
     const gy = ctx.terrain ? ctx.terrain.heightAt(x, z) : YB - 0.6;
     planters.push([x, gy, z, rnd() * 6.28, 1.0]);
