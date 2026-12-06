@@ -10,7 +10,7 @@ export function buildDetail(ctx, root) {
   // đường đua kart (ảnh kiểm kê: x 620–1245, y 440–760) → hình chữ nhật bo góc
   const [tx0, tz0, tx1, tz1] = rc(622, 442, 1243, 758), rr = 9.7, TCX = (tx0 + tx1) / 2, TCZ = (tz0 + tz1) / 2, HA = (tx1 - tx0) / 2, HB = (tz1 - tz0) / 2;
   const onTrack = (x, z, m) => { const qx = Math.abs(x - TCX) - (HA - rr), qz = Math.abs(z - TCZ) - (HB - rr); return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) < rr + m; };
-  const P = makePlacer(ctx, [158, -33, 288, 33], [rc(0, 380, 1330, 440), rc(0, 742, 1330, 792), rc(420, 430, 610, 745)]);
+  const P = makePlacer(ctx, [158, -33, 288, 33], [rc(420, 430, 610, 745)]);
   const infield = [TCX - HA + rr + 3, TCZ - HB + rr + 2, TCX + HA - rr - 3, TCZ + HB - rr - 2];
   // 1) khán đài màu Rubik ×2 (16 × 3 × 4) ở sân trong, quay mặt ra đoạn đua phía bắc; bảng điểm + 2 băng ghế cầu thủ
   const BZ = TCZ - HB + 9;

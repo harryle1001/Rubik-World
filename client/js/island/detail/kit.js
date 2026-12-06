@@ -30,7 +30,7 @@ const _c = new THREE.Color();
 
 /** Bộ gom hình: mọi vật add vào acc → build() ra Group gồm lưới tĩnh (tô màu đỉnh) + viền + lưới phát sáng. */
 export class Acc {
-  constructor() { this.s = []; this.g = []; this.tris = 0; this.solids = []; }
+  constructor() { this.s = []; this.g = []; this.tris = 0; this.solids = []; this.n = {}; }
   /** hộp chặn đường (ctx.boxes) bao ngoài hình chữ nhật w × d quay ry quanh (x, z), cao tới `top` (độ cao tuyệt đối). collide.js chỉ vẽ CẠNH tam giác nên mặt phẳng cao > 1,7 m có lỗ hổng → vật cao/dày đăng ký thêm hộp này. */
   solid(x, z, w, d, ry, top) { const c = Math.abs(Math.cos(ry)), s = Math.abs(Math.sin(ry)), hx = (w * c + d * s) / 2, hz = (w * s + d * c) / 2; this.solids.push({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, top }); }
   _add(list, geo, col, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) {
@@ -55,7 +55,7 @@ export class Acc {
     }
     const gg = this.merge(this.g);
     if (gg) { const m = new THREE.Mesh(gg, mat('lampGlow')); m.name = name + '-glow'; m.castShadow = false; m.userData.noSplit = true; root.add(m); }
-    root.userData.tris = this.tris; return root;
+    root.userData.tris = this.tris; root.userData.counts = this.n; return root;
   }
 }
 
@@ -89,13 +89,13 @@ const RUBIK = ['rubikR', 'rubikY', 'rubikB', 'rubikG'];
 export const rubikCol = i => RUBIK[((i % 4) + 4) % 4];
 
 /** Cột đèn gang: chân 0,16, thân 3,2 m, chụp đèn vàng phát sáng. */
-export function lamp(A, x, y, z) {
+export function lamp(A, x, y, z) { A.n.lamp = (A.n.lamp || 0) + 1;
   A.cyl(x, y, z, 0.17, 0.3, 'iron', 8); A.cyl(x, y + 0.3, z, 0.07, 2.7, 'iron', 6);
   A.box(x, y + 2.95, z, 0.3, 0.1, 0.3, 'ironL'); A.box(x, y + 3.05, z, 0.26, 0.34, 0.26, 'lampGlow', 0, true); A.cone(x, y + 3.38, z, 0.27, 0.22, 'iron', 4, Math.PI / 4);
   A.solid(x, z, 0.36, 0.36, 0, y + 3.4);
 }
 /** Dây đèn tròn căng giữa 2 điểm (độ cao hy), võng 0,45 m, bóng phát sáng cách φ² ≈ 2,6 bước. */
-export function stringLights(A, ax, az, bx, bz, hy, n = 9) {
+export function stringLights(A, ax, az, bx, bz, hy, n = 9) { A.n.stringLights = (A.n.stringLights || 0) + 1;
   const L = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az);
   for (let i = 0; i < n; i++) {
     const t = i / (n - 1), x = ax + (bx - ax) * t, z = az + (bz - az) * t, y = hy - 0.45 * 4 * t * (1 - t);
@@ -104,7 +104,7 @@ export function stringLights(A, ax, az, bx, bz, hy, n = 9) {
   }
 }
 /** Ban công lan can con tiện: sàn 2,6 × 0,8, lan can cao 1 m (trên tầng 2, đáy ở độ cao y). ry quay ra phía thoáng. */
-export function balcony(A, x, y, z, ry, w = 2.6, d = 0.8) {
+export function balcony(A, x, y, z, ry, w = 2.6, d = 0.8) { A.n.balcony = (A.n.balcony || 0) + 1;
   const c = Math.cos(ry), s = Math.sin(ry), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];   // u dọc mặt tiền, v ra phía ngoài
   const slab = (u, v, uw, vd, h, yy, col) => { const [px, pz] = at(u, v); A.box(px, yy, pz, uw, h, vd, col, ry); };
   slab(0, 0, w, d, 0.14, y, 'stoneCreamL'); slab(0, d / 2 - 0.03, w, 0.07, 0.07, y + 1.0, 'stoneCreamL'); slab(0, -d / 2 + 0.03, w, 0.07, 0.07, y + 1.0, 'stoneCreamL');
@@ -113,13 +113,13 @@ export function balcony(A, x, y, z, ry, w = 2.6, d = 0.8) {
   for (let i = 0; i <= n; i++) { const u = -w / 2 + 0.05 + (w - 0.1) * i / n, [px, pz] = at(u, d / 2 - 0.03); A.cyl(px, y + 0.14, pz, 0.03, 0.86, 'stoneCreamL', 6); }
 }
 /** Thông tầng thấp: thân nâu + 3 tầng nón lá, cao 2,6 m tỉ lệ s. */
-export function pine(A, x, y, z, s = 1, k = 0) {
+export function pine(A, x, y, z, s = 1, k = 0) { A.n.pine = (A.n.pine || 0) + 1;
   A.cyl(x, y, z, 0.12 * s, 0.5 * s, 'woodD', 6);
   A.cone(x, y + 0.35 * s, z, 0.62 * s, 0.95 * s, k % 2 ? 'leafD' : 'leaf'); A.cone(x, y + 1.0 * s, z, 0.5 * s, 0.9 * s, 'leaf'); A.cone(x, y + 1.62 * s, z, 0.34 * s, 0.98 * s, k % 3 ? 'leaf' : 'leafD');
   A.solid(x, z, 0.5 * s, 0.5 * s, 0, y + 2.6 * s);
 }
 /** Băng ghế gỗ 1,6 × 0,8 × 0,5 (ry = hướng nhìn). */
-export function bench(A, x, y, z, ry = 0, w = 1.6) {
+export function bench(A, x, y, z, ry = 0, w = 1.6) { A.n.bench = (A.n.bench || 0) + 1;
   const c = Math.cos(ry), s = Math.sin(ry), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
   let [px, pz] = at(0, 0); A.box(px, y + 0.4, pz, w, 0.07, 0.46, 'wood', ry);
   [px, pz] = at(0, -0.22); A.box(px, y + 0.62, pz, w, 0.34, 0.06, 'wood', ry);
@@ -127,14 +127,14 @@ export function bench(A, x, y, z, ry = 0, w = 1.6) {
   A.solid(x, z, w, 0.5, ry, y + 0.95);
 }
 /** Chậu hoa đá 0,6 × 0,5 × 0,6: chậu kem, đất, lá và hoa (đỏ / trắng / vàng). */
-export function pot(A, x, y, z, k = 0) {
+export function pot(A, x, y, z, k = 0) { A.n.pot = (A.n.pot || 0) + 1;
   A.cyl(x, y, z, 0.3, 0.38, 'stoneCreamL', 8); A.cyl(x, y + 0.36, z, 0.25, 0.06, 'soil', 8);
   A.sph(x, y + 0.62, z, 0.27, 'leaf', false, 0.85);
   const fc = ['flowerRed', 'flowerWhite', 'flowerYellow'][k % 3]; A.sph(x + 0.08, y + 0.72, z + 0.05, 0.1, fc); A.sph(x - 0.1, y + 0.66, z - 0.08, 0.09, fc); A.sph(x + 0.0, y + 0.76, z - 0.1, 0.08, fc);
   A.solid(x, z, 0.6, 0.6, 0, y + 0.55);
 }
 /** Học sinh nhỏ (cao 1,6 m, rộng 0,5): chân, thân áo màu Rubik, đầu, balô. */
-export function student(A, x, y, z, ry, k = 0) {
+export function student(A, x, y, z, ry, k = 0) { A.n.student = (A.n.student || 0) + 1;
   const c = Math.cos(ry), s = Math.sin(ry), col = ['rubikR', 'rubikB', 'rubikY'][k % 3];
   A.cyl(x - 0.09 * c, y, z + 0.09 * s, 0.07, 0.7, 'iron', 6); A.cyl(x + 0.09 * c, y, z - 0.09 * s, 0.07, 0.7, 'iron', 6);
   A.cyl(x, y + 0.7, z, 0.2, 0.55, col, 8);
@@ -143,7 +143,7 @@ export function student(A, x, y, z, ry, k = 0) {
   A.solid(x, z, 0.5, 0.5, 0, y + 1.8);
 }
 /** Quầy hàng mái bạt 2,6 × 2,4 × 1,6: 4 cột gỗ, mái nghiêng sọc 2 màu Rubik, bàn bán hàng, hàng hoá. */
-export function stall(A, x, y, z, ry, k = 0) {
+export function stall(A, x, y, z, ry, k = 0) { A.n.stall = (A.n.stall || 0) + 1;
   const c = Math.cos(ry), s = Math.sin(ry), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
   for (const [u, v] of [[-1.2, -0.7], [1.2, -0.7], [-1.2, 0.7], [1.2, 0.7]]) { const [px, pz] = at(u, v); A.cyl(px, y, pz, 0.05, v < 0 ? 2.4 : 2.1, 'woodD', 6); }
   for (let i = 0; i < 6; i++) { const u = -1.08 + i * 0.432, [px, pz] = at(u, 0); A.box(px, y + 2.1 + 0.18, pz, 0.43, 0.07, 1.72, i % 2 ? 'flowerWhite' : rubikCol(k), ry, false, 0.22); }
@@ -153,7 +153,7 @@ export function stall(A, x, y, z, ry, k = 0) {
   A.solid(x, z, 2.6, 1.7, ry, y + 2.4);
 }
 /** Biển hiệu treo 1 × 0,6 × 0,1: tay sắt chìa ra từ tường, biển màu Rubik với vạch trắng. u = hướng chìa (ry). */
-export function hangSign(A, x, y, z, ry, k = 0) {
+export function hangSign(A, x, y, z, ry, k = 0) { A.n.hangSign = (A.n.hangSign || 0) + 1;
   const c = Math.cos(ry), s = Math.sin(ry), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
   let [px, pz] = at(0, 0.5); A.box(px, y + 0.75, pz, 0.06, 0.06, 1.0, 'iron', ry);
   for (const u of [-0.4, 0.4]) { [px, pz] = at(u, 0.7); A.box(px, y + 0.15, pz, 0.025, 0.62, 0.025, 'iron', ry); }
@@ -161,7 +161,7 @@ export function hangSign(A, x, y, z, ry, k = 0) {
   [px, pz] = at(0, 0.76); A.box(px, y + 0.22, pz, 0.7, 0.1, 0.03, 'flowerWhite', ry); A.box(px, y + 0.4, pz, 0.45, 0.08, 0.03, 'flowerWhite', ry);
 }
 /** Kệ sách ngoài trời 1,6 × 1,6 × 0,4: khung gỗ, 3 tầng sách màu Rubik. */
-export function bookshelf(A, x, y, z, ry) {
+export function bookshelf(A, x, y, z, ry) { A.n.bookshelf = (A.n.bookshelf || 0) + 1;
   const c = Math.cos(ry), s = Math.sin(ry), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
   let [px, pz] = at(0, 0); A.box(px, y, pz, 1.6, 0.06, 0.4, 'woodD', ry);
   for (const u of [-0.77, 0.77]) { [px, pz] = at(u, 0); A.box(px, y, pz, 0.06, 1.6, 0.4, 'woodD', ry); }
@@ -171,21 +171,21 @@ export function bookshelf(A, x, y, z, ry) {
   A.solid(x, z, 1.6, 0.4, ry, y + 1.6);
 }
 /** Bồn cây tròn có ghế 2,6 × 0,6 × 2,6: vành đá kem, đất, cây nhỏ, 4 mảng ghế quanh vành. */
-export function planter(A, x, y, z, k = 0) {
+export function planter(A, x, y, z, k = 0) { A.n.planter = (A.n.planter || 0) + 1;
   A.cyl(x, y, z, 1.3, 0.6, 'stoneCream', 12); A.cyl(x, y + 0.56, z, 1.12, 0.06, 'soil', 12);
   A.cyl(x, y + 0.6, z, 0.1, 1.5, 'woodD', 6); A.sph(x, y + 2.6, z, 0.95, 'leaf', false, 0.8); A.sph(x + 0.5, y + 2.2, z + 0.3, 0.55, 'leafD'); A.sph(x - 0.45, y + 2.0, z - 0.3, 0.45, 'leaf');
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4 + k, px = x + Math.cos(a) * 1.55, pz = z + Math.sin(a) * 1.55; A.box(px, y, pz, 0.9, 0.44, 0.4, 'wood', -a + Math.PI / 2); }
   A.solid(x, z, 2.6, 2.6, 0, y + 3.2);
 }
 /** Cờ đuôi nheo 0,6 × 3 × 0,1: cột sắt + cờ tam giác màu Rubik. */
-export function pennant(A, x, y, z, k = 0, ry = 0) {
+export function pennant(A, x, y, z, k = 0, ry = 0) { A.n.pennant = (A.n.pennant || 0) + 1;
   A.cyl(x, y, z, 0.045, 3, 'iron', 6); A.cone(x + 0.3 * Math.cos(ry), y + 2.55, z - 0.3 * Math.sin(ry), 0.2, 0.62, rubikCol(k), 4, ry, -Math.PI / 2, 0.15);
   A.solid(x, z, 0.16, 0.16, 0, y + 3);
 }
 /** Cọc lốp xe: 2 lốp chồng (đen + vành trắng) — 0,6 × 0,3 × 0,6 mỗi lốp. */
-export function tires(A, x, y, z, n = 2) { for (let i = 0; i < n; i++) { A.cyl(x, y + i * 0.3, z, 0.3, 0.3, 'iron', 8); A.cyl(x, y + 0.1 + i * 0.3, z, 0.305, 0.07, 'flowerWhite', 8); } A.solid(x, z, 0.62, 0.62, 0, y + 0.3 * n); }
+export function tires(A, x, y, z, n = 2) { A.n.tires = (A.n.tires || 0) + 1; for (let i = 0; i < n; i++) { A.cyl(x, y + i * 0.3, z, 0.3, 0.3, 'iron', 8); A.cyl(x, y + 0.1 + i * 0.3, z, 0.305, 0.07, 'flowerWhite', 8); } A.solid(x, z, 0.62, 0.62, 0, y + 0.3 * n); }
 /** Khán đài màu Rubik 16 × 3 × 4: 4 bậc, mỗi bậc một màu Rubik, lưng dựa + mái che mỏng. ry: hướng nhìn ra sân. */
-export function bleacher(A, x, y, z, ry, w = 16) {
+export function bleacher(A, x, y, z, ry, w = 16) { A.n.bleacher = (A.n.bleacher || 0) + 1;
   const c = Math.cos(ry), s = Math.sin(ry), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
   for (let r = 0; r < 4; r++) { const [px, pz] = at(0, -r * 1.0 + 1.5); A.box(px, y, pz, w, 0.55 + r * 0.7, 1.0, rubikCol(r), ry); }
   let [px, pz] = at(0, -2.3); A.box(px, y, pz, w, 3.0, 0.5, 'stoneWarm', ry);   // lưng dựa dày 0,5 m (liền hàng ghế cuối)
@@ -193,7 +193,7 @@ export function bleacher(A, x, y, z, ry, w = 16) {
   [px, pz] = at(0, -0.5); A.solid(px, pz, w, 4.6, ry, y + 3.0);
 }
 /** Bảng điểm 4 × 2,6 × 0,3: 2 cột sắt, nền xanh Rubik, vạch số trắng. */
-export function scoreboard(A, x, y, z, ry) {
+export function scoreboard(A, x, y, z, ry) { A.n.scoreboard = (A.n.scoreboard || 0) + 1;
   const c = Math.cos(ry), s = Math.sin(ry), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
   for (const u of [-1.7, 1.7]) { const [px, pz] = at(u, -0.05); A.cyl(px, y, pz, 0.09, 3.2, 'iron', 6); }
   let [px, pz] = at(0, 0); A.box(px, y + 1.0, pz, 4, 2.6, 0.3, 'rubikB', ry);
@@ -202,7 +202,7 @@ export function scoreboard(A, x, y, z, ry) {
   A.solid(x, z, 4.0, 0.5, ry, y + 3.6);
 }
 /** Băng ghế cầu thủ 4 × 1,2 × 1: ghế dài + mái cong thấp, lưng chắn trong suốt thay bằng tấm xanh. */
-export function dugout(A, x, y, z, ry) {
+export function dugout(A, x, y, z, ry) { A.n.dugout = (A.n.dugout || 0) + 1;
   const c = Math.cos(ry), s = Math.sin(ry), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
   let [px, pz] = at(0, 0); A.box(px, y + 0.42, pz, 3.8, 0.08, 0.5, 'rubikB', ry);
   [px, pz] = at(0, -0.4); A.box(px, y + 0.5, pz, 3.8, 0.7, 0.06, 'rubikB', ry);
@@ -211,14 +211,14 @@ export function dugout(A, x, y, z, ry) {
   A.solid(x, z, 4.0, 1.2, ry, y + 2.3);
 }
 /** Ống gió sọc 0,6 × 4 × 2,6: cột sắt cao 4 m, 5 đoạn nón cam / trắng bay theo hướng gió (ry). */
-export function windsock(A, x, y, z, ry = 0) {
+export function windsock(A, x, y, z, ry = 0) { A.n.windsock = (A.n.windsock || 0) + 1;
   A.cyl(x, y, z, 0.1, 4, 'ironL', 6); A.cyl(x, y + 3.9, z, 0.25, 0.12, 'iron', 6);
   const dx = Math.cos(ry), dz = -Math.sin(ry);
   for (let i = 0; i < 5; i++) { const r = 0.34 - i * 0.045, d = 0.2 + i * 0.5; A.cyl(x + dx * d, y + 4.05 - i * 0.05, z + dz * d, r, 0.5, i % 2 ? 'flowerWhite' : 'rubikO', 8, false, Math.PI / 2, ry); }
   A.solid(x, z, 0.3, 0.3, 0, y + 4);
 }
 /** Xe kéo hành lý 2,6 × 1 × 1,2: đầu kéo vàng + 1 toa chở hành lý, bánh đen. */
-export function tug(A, x, y, z, ry, k = 0) {
+export function tug(A, x, y, z, ry, k = 0) { A.n.tug = (A.n.tug || 0) + 1;
   const c = Math.cos(ry), s = Math.sin(ry), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
   let [px, pz] = at(-0.8, 0); A.box(px, y + 0.2, pz, 0.95, 0.5, 1.1, 'rubikY', ry); [px, pz] = at(-0.95, 0); A.box(px, y + 0.7, pz, 0.6, 0.5, 1.0, 'rubikY', ry); [px, pz] = at(-1.1, 0); A.box(px, y + 0.75, pz, 0.45, 0.35, 0.9, 'glass', ry);
   [px, pz] = at(0.55, 0); A.box(px, y + 0.25, pz, 1.7, 0.2, 1.1, 'iron', ry);
@@ -227,7 +227,7 @@ export function tug(A, x, y, z, ry, k = 0) {
   A.solid(x, z, 3.0, 1.3, ry, y + 1.3);
 }
 /** Diều Rubik 1,6 × 1,6 × 0,1 buộc trên cột mái (kim cương chia 4 ô màu Rubik, đuôi 3 nơ). */
-export function kite(A, x, y, z, ry, k = 0) {
+export function kite(A, x, y, z, ry, k = 0) { A.n.kite = (A.n.kite || 0) + 1;
   const c = Math.cos(ry), s = Math.sin(ry), at = (u, h) => [x + u * c, z - u * s, h];
   A.cyl(x, y, z, 0.05, 1.5, 'iron', 6);
   for (const [du, dh, col] of [[-0.4, 0.4, rubikCol(k)], [0.4, 0.4, rubikCol(k + 1)], [-0.4, -0.4, rubikCol(k + 2)], [0.4, -0.4, rubikCol(k + 3)]]) {
@@ -253,7 +253,7 @@ export function wallSpots(P, minTop = 3.5, minLen = 4) {
   const out = [];
   for (const b of P.boxes) {
     const w = b.x1 - b.x0, d = b.z1 - b.z0; if (b.top < minTop || w < minLen) continue;
-    if (!(b.x0 > P.rect[0] && b.x1 < P.rect[2] && b.z0 > P.rect[1] && b.z1 < P.rect[3])) continue;
+    const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2; if (!(cx > P.rect[0] && cx < P.rect[2] && cz > P.rect[1] && cz < P.rect[3])) continue;
     out.push({ b, w, d });
   }
   return out;

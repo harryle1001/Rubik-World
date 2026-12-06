@@ -18,14 +18,14 @@ export function buildDetail(ctx, root) {
   houses.filter((_, i) => i % 2 === 0).slice(0, 8).forEach(b => balcony(A, (b.x0 + b.x1) / 2, TOWN_Y + 2.55, b.z1 + 0.35, 0, Math.min(2.6, b.x1 - b.x0 - 1.2)));
   // 3) chậu hoa ×16 + cỏ chân tường ×40: mặt tiền nhà phố (cạnh bậc cửa)
   const tl = []; let np = 0;
-  for (const b of houses) for (const x of [b.x0 + 0.7, b.x1 - 0.7]) if (np < 16 && P.take(x, b.z1 + 0.75, 0.35)) { pot(A, x, TOWN_Y, b.z1 + 0.75, np++); }
+  houses.filter((_, i) => i % 2 === 1).forEach(b => { for (const x of [b.x0 + 0.7, b.x1 - 0.7]) if (np < 16) pot(A, x, TOWN_Y, b.z1 + 0.75, np++); });   // nhà không có ban công: 2 chậu hai bên bậc cửa
   for (let i = 0; i < 40; i++) { const b = houses[i % houses.length]; tl.push([b.x0 + 0.5 + R() * (b.x1 - b.x0 - 1), TOWN_Y - 0.02, b.z1 + 0.4 + R() * 0.3, 0.8 + R() * 0.7, R() * 6.28]); }
   // 4) ghế gỗ ×6: 3 dọc phố, 3 quanh hồ lớn (quay mặt vào hồ)
   [-39, 13, 52].forEach(x => bench(A, x, TOWN_Y, Z + 0.2, 0));
   const [hx, hz] = W(615, 570); let nb = 0;
-  for (let k = 0; k < 14 && nb < 3; k++) { const a = Math.PI * 0.12 + k * Math.PI * 2 / 14 * 1.0, x = hx + Math.cos(a) * 20.2, z = hz + Math.sin(a) * 11.6; if (P.take(x, z, 0.9)) { bench(A, x, H(x, z), z, Math.atan2(hx - x, hz - z)); nb++; } }
+  for (let k = 0; k < 14 && nb < 3; k++) { const a = Math.PI * 0.12 + k * Math.PI * 2 / 14 * 1.0, x = hx + Math.cos(a) * 22.4, z = hz + Math.sin(a) * 13.2; if (Math.abs(x) > 11 && P.take(x, z, 0.9)) { bench(A, x, H(x, z), z, Math.atan2(hx - x, hz - z)); nb++; } }
   // 5) thông tầng thấp ×24 giữa thông cao (chỗ trống giữa các cây có sẵn)
-  scan(P, R, rc(230, 395, 1280, 690), 24, 1.0, (x, z, i) => pine(A, x, H(x, z), z, 0.85 + R() * 0.3, i), 900);
+  scan(P, R, rc(230, 395, 1280, 690), 24, 0.6, (x, z, i) => pine(A, x, H(x, z), z, 0.85 + R() * 0.3, i), 900);
   // 6) học sinh ×6 trên vỉa hè (ra khỏi lối đi: sát chân bồn đèn)
   [-52, -26, -2, 26, 39, 57].forEach((x, i) => student(A, x, TOWN_Y, Z + 0.55, R() * 6.28, i));
   return finish(root, 'B-detail', A, tl, [], ctx);
