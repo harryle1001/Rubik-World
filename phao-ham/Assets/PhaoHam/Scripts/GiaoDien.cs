@@ -541,7 +541,11 @@ namespace PhaoHam
                 huongDan?.BatDau();
                 foreach (var (t, _) in tinChim) if (t != null) Destroy(t.gameObject);
                 tinChim.Clear(); chuoiHa = 0; kVung = -9; kCho = -9; kChoDoi = -1;
+                daChieuChiem = false; for (int i = 0; i < 3; i++) chuVungTruoc[i] = -9;
+                nenCho.DoiClip(NenDong.Clip(ClipCho[Random.Range(0, ClipCho.Length)]));
                 NhacNen.I?.ChuyenSang(true);
+                // cảnh Veo vào trận (8 s, chạm/phím để bỏ qua); chụp ảnh tự động thì bỏ
+                if (Game.Arg("-chup") == null || Game.Arg("-xemvaotran") != null) IntroVideo.Chay(canvas.transform, "vao-tran");
             });
         }
 
@@ -888,6 +892,10 @@ namespace PhaoHam
 
         // ═════════════════════════ MÀN CHỜ (đếm ngược / đang kết nối)
         RectTransform manCho; CanvasGroup cgCho;
+        // clip Veo: nền màn chờ (một trong 4 cảnh đảo, đổi mỗi trận), nền bảng kết quả (thắng/thua), ô nhỏ khi đội mình chiếm vùng
+        NenDong nenCho, nenKQ;
+        static readonly string[] ClipCho = { "cho-cat-dua", "cho-vach-da", "cho-san-ho", "cho-da-voi" };
+        bool daChieuChiem; readonly int[] chuVungTruoc = { -9, -9, -9 };
         Text tChoTieuDe, tChoSo, tChoCheDo, tChoMucTieu, tChoXanh, tChoDo, tChoMeo;
         int kCho = -9, kChoDoi = -1, meoSo; float hetMeo, nhunSo;
         static readonly string[] MeoChoi =
@@ -906,6 +914,8 @@ namespace PhaoHam
             var giua = new Vector2(0.5f, 0.5f);
             manCho = Hop(hud, "ManCho", giua, giua, new Vector2(-377, -233), new Vector2(377, 233));
             Nen(manCho, NenKinh, bo).raycastTarget = false;
+            manCho.gameObject.AddComponent<RectMask2D>();
+            nenCho = NenDong.PhuKin(manCho, 0.5f);
             cgCho = Nhom(manCho); cgCho.blocksRaycasts = false; cgCho.alpha = 0;
             tChoTieuDe = ChuTL(manCho, "", 16, Phu, TextAnchor.MiddleCenter, 26, 16, 702, 26, FontStyle.Bold);
             tChoSo = ChuTL(manCho, "", 110, Vang, TextAnchor.MiddleCenter, 26, 42, 702, 136, FontStyle.Bold);
@@ -1013,6 +1023,7 @@ namespace PhaoHam
         {
             var phu = Hop(canvas.transform, "KetQua", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             Nen(phu, new Color(0.01f, 0.03f, 0.06f, 0.5f)).raycastTarget = true;
+            nenKQ = NenDong.PhuKin(phu, 0.38f);
             cgKetQua = Nhom(phu);
             var vua = Hop(phu, "Vua", Vector2.zero, Vector2.one, new Vector2(26, 26), new Vector2(-26, -26));
             var k = KhungVua(vua, new Vector2(932, 618));
@@ -1117,6 +1128,7 @@ namespace PhaoHam
         public void KetQua(bool thang, string lyDo, int satThuong, int ha, int xp)
         {
             tKetQua.text = thang ? "CHIẾN THẮNG!" : "THẤT BẠI";
+            nenKQ.DoiClip(NenDong.Clip(thang ? "thang" : "thua"), false);
             tKetQua.color = thang ? Vang : Phu;
             tKetQuaChiTiet.text = lyDo;
             // thẻ tạm (chi tiết đầy đủ đến ngay sau qua TranDau.KhiCoChiTietThuong)
@@ -1279,6 +1291,11 @@ namespace PhaoHam
                 if (t != kDongHo) { kDongHo = t; tDongHo.text = $"{t / 60}:{t % 60:00}"; }
                 float c = td.chiem.Value / 100f;
                 thanhChiemXanh.fillAmount = Mathf.Max(0, c); thanhChiemDo.fillAmount = Mathf.Max(0, -c);
+                if (!daChieuChiem && toi != null && td.cheDo.Value != 1 && td.trangThai.Value == 1 && (toi.doi.Value == 0 ? c : -c) >= 0.618f)
+                {   // vòng chiếm chính: đội mình giữ được 61,8 % → chiếu cảnh chiếm vùng một lần mỗi trận
+                    daChieuChiem = true;
+                    VideoNho.Chay(canvas.transform, "chiem-vung", "ĐỘI MÌNH ĐANG CHIẾM VÙNG!");
+                }
                 byte tt = td.trangThai.Value;
                 giuaMoi = tt == 0 ? 1000 + t : tt == 2 ? 2000 + (toi != null && td.doiThang.Value == toi.doi.Value ? 1 : td.doiThang.Value >= 0 && toi != null ? 2 : 3) : toi != null && toi.chim.Value ? 3000 : 0;
                 if (giuaMoi != kGiua)
@@ -1413,6 +1430,10 @@ namespace PhaoHam
                 if (cd != 1) continue;
                 int chu = td.ChuVung(i);
                 vungMap[i].color = chu >= 0 ? ShipNet.MauDoi[chu] : new Color(1, 1, 1, 0.62f);
+                var cua = ShipNet.CuaToi;
+                if (chu >= 0 && chuVungTruoc[i] != -9 && chu != chuVungTruoc[i] && cua != null && chu == cua.doi.Value)
+                    VideoNho.Chay(canvas.transform, "chiem-vung", "ĐÃ CHIẾM VÙNG " + (char)('A' + i) + "!");
+                chuVungTruoc[i] = chu;
             }
         }
 

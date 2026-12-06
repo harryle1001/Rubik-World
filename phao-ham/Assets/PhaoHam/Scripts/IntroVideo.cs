@@ -4,7 +4,7 @@ using UnityEngine.Video;
 
 namespace PhaoHam
 {
-    /// <summary>Video intro (Resources/Video/intro, 25,7 s) phủ toàn màn lúc mở game.
+    /// <summary>Video phủ toàn màn: intro (Resources/Video/intro, 25,7 s) lúc mở game, vao-tran (8 s) khi vào trận.
     /// Chạm / bấm phím bất kỳ để bỏ qua; hết video hoặc bỏ qua → mờ đi 424 ms rồi tự huỷ. Nhạc nền tắt trong lúc chiếu.</summary>
     public class IntroVideo : MonoBehaviour
     {
@@ -12,10 +12,11 @@ namespace PhaoHam
         float t, tTat = -1;
         const float MoDi = 0.424f;
 
-        public static void Chay(Transform canvas)
+        public static void Chay(Transform canvas, string ten = "intro")
         {
-            var clip = Resources.Load<VideoClip>("Video/intro");
+            var clip = Resources.Load<VideoClip>("Video/" + ten);
             if (clip == null) return;
+            var cu = canvas.Find("Intro"); if (cu != null) Destroy(cu.gameObject);   // không chồng hai video
             var g = new GameObject("Intro", typeof(RectTransform));
             var r = (RectTransform)g.transform; r.SetParent(canvas, false); r.SetAsLastSibling();
             r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
