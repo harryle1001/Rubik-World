@@ -1,0 +1,114 @@
+[
+ {
+  "id": "reg:snow",
+  "withDetail": {
+   "startFree": true,
+   "nFree": 25741,
+   "reached": 25739,
+   "reach": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "withoutDetail": {
+   "startFree": true,
+   "nFree": 25741,
+   "reached": 25739,
+   "reach": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "removedGroups": 1
+ },
+ {
+  "id": "reg:village",
+  "withDetail": {
+   "startFree": true,
+   "nFree": 25772,
+   "reached": 25762,
+   "reach": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    false
+   ]
+  },
+  "withoutDetail": {
+   "startFree": true,
+   "nFree": 25772,
+   "reached": 25762,
+   "reach": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    false
+   ]
+  },
+  "removedGroups": 1
+ },
+ {
+  "id": "reg:future",
+  "withDetail": {
+   "startFree": true,
+   "nFree": 25593,
+   "reached": 25575,
+   "reach": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    true
+   ]
+  },
+  "withoutDetail": {
+   "startFree": true,
+   "nFree": 25593,
+   "reached": 25575,
+   "reach": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    true
+   ]
+  },
+  "removedGroups": 1
+ },
+ {
+  "id": "trainA",
+  "withDetail": {
+   "startFree": true,
+   "nFree": 24110,
+   "reached": 19576,
+   "reach": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "withoutDetail": {
+   "startFree": true,
+   "nFree": 23666,
+   "reached": 17793,
+   "reach": [
+    true,
+    true,
+    true,
+    false
+   ]
+  },
+  "removedGroups": 1
+ }
+]
