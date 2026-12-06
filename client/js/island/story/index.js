@@ -76,7 +76,8 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
         sayEl.innerHTML = `<div class="w"><i>${W0.i}</i><span>${esc(W0.n)}</span></div><p>${esc(t)}</p><div class="r"><small>${i + 1}/${lines.length}</small><button data-v title="Giọng đọc">${voiceOn ? '🔊' : '🔈'}</button>${cine ? '<button data-s>Bỏ qua ⏭</button>' : ''}<button class="nx">${i + 1 < lines.length ? 'Tiếp ▶' : 'Xong ✓'}</button></div>`;
         speak(t); ctx.sfx && ctx.sfx('ui');
       };
-      const key = e => { if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyE') { e.preventDefault(); e.stopImmediatePropagation(); i++; show(); } else if (e.code === 'Escape') { e.stopImmediatePropagation(); end(); } };
+      const key = e => { if (ctx.opening && ctx.opening.active) return;   // màn mở đầu đang chạy: Esc/Space/Enter thuộc về nó (bỏ qua opening)
+        if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyE') { e.preventDefault(); e.stopImmediatePropagation(); i++; show(); } else if (e.code === 'Escape') { e.stopImmediatePropagation(); end(); } };
       addEventListener('keydown', key, true);
       show();
       sayEl.onclick = e => {
