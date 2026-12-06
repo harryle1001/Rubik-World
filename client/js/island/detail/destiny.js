@@ -32,6 +32,7 @@ export function buildDetail(ctx, root) {
     const y = H(x, z) - 0.05, col = n % 2 ? '#b06bff' : '#3d7bff';
     b.push(new THREE.DodecahedronGeometry(1, 0), '#7d7886', x, y + 0.32, z, a * 3, 0.1, 0, 0.26, 0.4, 0.22);
     glow.box(0.16, 0.2, 0.05, x - Math.cos(a) * 0.2, y + 0.38, z - Math.sin(a) * 0.2, col, -a + Math.PI / 2); glow.ball(0.07, x, y + 0.72, z, col);
+    ctx.colliders && ctx.colliders.push({ x, z, r: 0.55, dst: 1 });
   }
   // 3) chuông gió ×10 treo tán cây ước (cách gốc 3–7 m, cao 6,2 m): dây + nắp + 3 ống vàng/trắng + cánh gió
   for (let i = 0; i < 10; i++) {
@@ -47,7 +48,7 @@ export function buildDetail(ctx, root) {
   }
   // 5) chậu hoa đá ×8: quanh bệ lời ước và bia danh ngôn
   { let n = 0; const cols = [C.flowerRed, C.yellow, C.red, C.flowerPink];
-    for (let i = 0; i < 40 && n < 8; i++) { const a = rnd() * Math.PI * 2, r = d.r2(4, 12), x = OX + Math.cos(a) * r, z = OZ + Math.sin(a) * r; if (!d.free(x, z, 0.4)) continue; d.claim(x, z, 0.4); pot(b, x, H(x, z) - 0.02, z, cols[n++ % 4]); } }
+    for (let i = 0; i < 40 && n < 8; i++) { const a = rnd() * Math.PI * 2, r = d.r2(4, 12), x = OX + Math.cos(a) * r, z = OZ + Math.sin(a) * r; if (!d.free(x, z, 0.4)) continue; d.claim(x, z, 0.4); pot(b, x, H(x, z) - 0.02, z, cols[n++ % 4]); ctx.colliders && ctx.colliders.push({ x, z, r: 0.45, dst: 1 }); } }
   // 6) dương xỉ/rêu ×40 (Instanced) ở gốc cây và mép lối mòn thung lũng
   { const items = []; for (let i = 0; i < 300 && items.length < 40; i++) { const a = rnd() * Math.PI * 2, r = d.r2(3, 30), x = OX + Math.cos(a) * r, z = OZ + Math.sin(a) * r; if (hOK(x, z) && d.free(x, z, 0.35)) { d.claim(x, z, 0.35); items.push({ x, y: H(x, z) - 0.02, z, s: d.r2(0.8, 1.4), ry: rnd() * 6.28, col: items.length % 3 ? C.green : C.greenL }); } }
     d.inst(fernGeo(), items, 0.55); }
