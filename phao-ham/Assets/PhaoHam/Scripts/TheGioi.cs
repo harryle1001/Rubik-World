@@ -66,6 +66,13 @@ namespace PhaoHam
                 void Mat(Vector3 N, Vector3 U, Vector3 W) => TuNgoai(c + N - U - W, c + N + U - W, c + N + U + W, c + N - U + W, N, m);
                 Mat(Y, X, Z); Mat(-Y, X, Z); Mat(X, Y, Z); Mat(-X, Y, Z); Mat(Z, X, Y); Mat(-Z, X, Y);
             }
+            /// <summary>Chép nguyên một lưới (kit Blender, màu đỉnh đã tuyến tính, alpha = lay) qua ma trận <paramref name="m"/>.</summary>
+            public void ChepLuoi(Vector3[] dinh, Color[] mau, int[] tamGiac, Matrix4x4 m)
+            {
+                int goc = v.Count;
+                for (int i = 0; i < dinh.Length; i++) { v.Add(m.MultiplyPoint3x4(dinh[i])); c.Add(mau[i]); }
+                foreach (int i in tamGiac) t.Add(goc + i);
+            }
             public bool Rong => t.Count == 0;
             /// <summary>Hàn các đỉnh trùng vị trí để pháp tuyến mịn (dùng cho đất đảo).</summary>
             public Mesh TaoMin(string ten)
@@ -300,7 +307,8 @@ namespace PhaoHam
                     if (i == 0) lmMin.Tam(a, c, b, Color.white);
                     else { lmMin.Tam(a, c, b, Color.white); lmMin.Tam(a, d, c, Color.white); }
                 }
-            foreach (var ct in cots) CotDa(lmMin, ct.goc, ct.cao, ct.bk, ct.xoay, ct.nghieng, 8, 9);
+            bool kitCot = KhoDao.Co("Dao_DaVoi");                             // kit Blender: cột đá vôi vẽ ở lưới trang trí, không ở đất triplanar
+            if (!kitCot) foreach (var ct in cots) CotDa(lmMin, ct.goc, ct.cao, ct.bk, ct.xoay, ct.nghieng, 8, 9);
             var meshMin = lmMin.TaoMin("DaoMin");
 
             var full = new LuoiMau(); var vua = new LuoiMau(); var tho = new LuoiMau();
@@ -323,8 +331,9 @@ namespace PhaoHam
                 Vector3 goc = DiemF(UCay(cy.u), cy.a, true); goc.y -= 0.6f;
                 if (goc.y < 2.2f) continue;
                 float nghieng = 0.16f + Ng() * 0.26f; int soLa = 6 + (int)(Ng() * 4);
-                CayDua(full, goc, cy.cao, cy.xoay, nghieng, soLa, Ng(), true);
-                CayDua(vua, goc, cy.cao, cy.xoay, nghieng, soLa, 0.5f, true);
+                float bt = Ng();
+                if (!Dua(full, goc, cy.cao, cy.xoay, nghieng, bt) || !Dua(vua, goc, cy.cao, cy.xoay, nghieng, bt))
+                { CayDua(full, goc, cy.cao, cy.xoay, nghieng, soLa, bt, true); CayDua(vua, goc, cy.cao, cy.xoay, nghieng, soLa, 0.5f, true); }
                 CayDua(tho, goc, cy.cao, cy.xoay, nghieng, 5, 0.5f, false);
             }
             // thêm dừa ven bãi, ngả ra biển
@@ -337,8 +346,9 @@ namespace PhaoHam
                 float cao2 = 8.5f + Ng() * 6.8f, nghieng = 0.38f + Ng() * 0.26f;
                 float xoay = a + (Ng() - 0.5f) * 0.8f;           // ngả ra phía biển
                 int soLa = 6 + (int)(Ng() * 3);
-                CayDua(full, goc, cao2, xoay, nghieng, soLa, Ng(), true);
-                CayDua(vua, goc, cao2, xoay, nghieng, soLa, 0.5f, true);
+                float bt = Ng();
+                if (!Dua(full, goc, cao2, xoay, nghieng, bt) || !Dua(vua, goc, cao2, xoay, nghieng, bt))
+                { CayDua(full, goc, cao2, xoay, nghieng, soLa, bt, true); CayDua(vua, goc, cao2, xoay, nghieng, soLa, 0.5f, true); }
                 CayDua(tho, goc, cao2, xoay, nghieng, 5, 0.5f, false);
             }
             // đá: ven bờ (nửa chìm) + vài tảng trên cạn
@@ -348,8 +358,8 @@ namespace PhaoHam
                 float a = Ng() * Mathf.PI * 2, u = 0.74f + Ng() * 0.18f;
                 Vector3 p = DiemF(u, a, true);
                 float co = 1.6f + Ng() * Ng() * 5.2f;
-                TangDa(full, p + Vector3.down * co * 0.3f, co, rr2);
-                if (co > 3.2f) TangDa(vua, p + Vector3.down * co * 0.3f, co, rr2);
+                if (!DaKit(full, p + Vector3.down * co * 0.3f, co, rr2)) TangDa(full, p + Vector3.down * co * 0.3f, co, rr2);
+                if (co > 3.2f && !DaKit(vua, p + Vector3.down * co * 0.3f, co, rr2)) TangDa(vua, p + Vector3.down * co * 0.3f, co, rr2);
             }
             int soDaCan = 2 + (int)(Ng() * 3);
             for (int c = 0; c < soDaCan; c++)
@@ -357,8 +367,8 @@ namespace PhaoHam
                 float a = Ng() * Mathf.PI * 2, u = 0.3f + Ng() * 0.3f;
                 Vector3 p = DiemF(u, a, true);
                 float co = 1.2f + Ng() * 2.6f;
-                TangDa(full, p + Vector3.down * co * 0.38f, co, rr2);
-                TangDa(vua, p + Vector3.down * co * 0.38f, co, rr2);
+                if (!DaKit(full, p + Vector3.down * co * 0.38f, co, rr2)) TangDa(full, p + Vector3.down * co * 0.38f, co, rr2);
+                if (!DaKit(vua, p + Vector3.down * co * 0.38f, co, rr2)) TangDa(vua, p + Vector3.down * co * 0.38f, co, rr2);
             }
             // bụi cây thấp quanh gốc dừa
             int soBui = (int)(r / 13);
@@ -374,6 +384,14 @@ namespace PhaoHam
                 if (LaDatCo(0.12f + Ng() * 0.56f, Ng() * Mathf.PI * 2, out var p)) BuiCo(full, p + Vector3.down * 0.1f, rr2);
 
             // theo kiểu đảo: hải đăng, xác tàu, cầu tàu + chòi, lều ngư dân, cây tán, hoa, san hô, rong, đá ngầm (CanhVatDao.cs)
+            if (kitCot)
+                for (int k = 0; k < cots.Count; k++)
+                {
+                    var ct = cots[k];
+                    var goc = ct.goc + Vector3.down * 1.6f;
+                    foreach (var l in new[] { full, vua })
+                        KhoDao.VeCot(l, "Dao_DaVoi", so + k, goc, ct.xoay, ct.cao + 1.6f, ct.bk * 1.08f, ct.nghieng);
+                }
             TrangTriKieu(kieu, tam, r, (uu, aa) => DiemF(uu, aa, true), cots, full, vua, tho, rr2, dt);
 
             // LOD: gần = đất chi tiết + cây + đá + cỏ · vừa = bỏ cỏ, đá nhỏ · xa = đất thô + cây đơn giản
@@ -401,6 +419,23 @@ namespace PhaoHam
                 new LOD(0f, new[] { rDatTho, rTho }),
             });
             lg.RecalculateBounds();
+        }
+
+        /// <summary>Dừa từ kit Blender (Dao_Dua_*): chọn biến thể theo <paramref name="bien"/>, co theo chiều cao, ngả theo độ cong thân.</summary>
+        static bool Dua(LuoiMau lm, Vector3 goc, float cao, float xoay, float nghieng, float bien)
+        {
+            int n = KhoDao.SoBienThe("Dao_Dua");
+            return n > 0 && KhoDao.VeCao(lm, "Dao_Dua", (int)(bien * n), goc, xoay, cao, nghieng * 0.382f);
+        }
+
+        /// <summary>Tảng đá từ kit (Dao_Da_*, biến thể xếp theo cỡ) — cỡ <paramref name="co"/> m.</summary>
+        static bool DaKit(LuoiMau lm, Vector3 tam, float co, System.Random rr)
+        {
+            int n = KhoDao.SoBienThe("Dao_Da");
+            if (n == 0) return false;
+            int k = Mathf.Clamp(Mathf.FloorToInt(co / 6.8f * n), 0, n - 1);
+            float c = KhoDao.Cao("Dao_Da", k);
+            return KhoDao.Ve(lm, "Dao_Da", k, tam + Vector3.down * co * 0.1f, (float)rr.NextDouble() * 6.28f, c > 0.01f ? co / c : 1);
         }
 
         /// <summary>Cây dừa. nghieng: độ cong thân · soLa: số tàu lá · bien: biến thể màu/chùm dừa · chiTiet: lá cong nhiều đốt.</summary>
@@ -527,6 +562,7 @@ namespace PhaoHam
             for (float s = -b; s <= b; s += 110)
                 foreach (var p in new[] { new Vector3(s, 0, -b), new Vector3(s, 0, b), new Vector3(-b, 0, s), new Vector3(b, 0, s) })
                 {
+                    if (KhoDao.Ve(lm, "Dao_Phao", 0, p, (p.x + p.z) * 0.01f, 1)) continue;
                     lm.Lang(p + Vector3.down * 1.6f, p + Vector3.up * 1.6f, 1.6f, 1.6f, 8, new Color(0.98f, 0.36f, 0.28f));
                     lm.Lang(p + Vector3.up * 1.6f, p + Vector3.up * 2.6f, 1.3f, 0.6f, 8, Color.white);
                     lm.Lang(p + Vector3.up * 2.6f, p + Vector3.up * 6.8f, 0.2f, 0.2f, 4, new Color(0.98f, 0.8f, 0.2f));
@@ -551,6 +587,19 @@ namespace PhaoHam
             vong.sharedMaterial = HieuUng.VatLieu("Vong");
             vong.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             vong.alignment = LineAlignment.View;
+            // phao đèn hiệu quanh vùng chiếm (kit Blender Dao_MocChiem_*): 16 chiếc trên vòng, quay mặt vào tâm
+            if (KhoDao.Co("Dao_MocChiem"))
+            {
+                var lm = new LuoiMau();
+                for (int i = 0; i < 16; i++)
+                {
+                    float a = i * Mathf.PI * 2 / 16;
+                    KhoDao.Ve(lm, "Dao_MocChiem", i, new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (TranDau.BanKinhChiem + 6.8f), a + Mathf.PI, 1);
+                }
+                var mg = new GameObject("MocChiem");
+                mg.AddComponent<MeshFilter>().sharedMesh = lm.Tao("MocChiem");
+                mg.AddComponent<MeshRenderer>().sharedMaterial = HieuUng.VatLieu("Dat");
+            }
         }
 
         // ───────────────────────── mỗi khung (chỉ hình ảnh)

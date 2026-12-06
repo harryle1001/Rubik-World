@@ -31,8 +31,8 @@ namespace PhaoHam
                     {
                         var gp = diem(0.38f, aTam);
                         float huong = -aTam * Mathf.Rad2Deg + 90;
-                        HaiDang(full, gp, huong, true);
-                        HaiDang(vua, gp, huong, true);
+                        if (!KhoDao.VeCao(full, "Dao_HaiDang", thuTu / 2, gp, aTam, 26) || !KhoDao.VeCao(vua, "Dao_HaiDang", thuTu / 2, gp, aTam, 26))
+                        { HaiDang(full, gp, huong, true); HaiDang(vua, gp, huong, true); }
                         var den = HaiDang(tho, gp, huong, false);
                         denHaiDang.Add(tam + den);
                     }
@@ -254,6 +254,11 @@ namespace PhaoHam
         static void XacTau(LuoiMau full, LuoiMau vua, System.Func<float, float, Vector3> diem, float a)
         {
             var g = diem(0.76f, a); g.y = Mathf.Min(g.y, 1.6f) - 1.3f;
+            if (KhoDao.Co("Dao_XacTau"))                                       // kit Blender: thân xiên 68° so với bờ, lún 1,3 m
+            {
+                KhoDao.Ve(full, "Dao_XacTau", 0, g, a + 68 * Mathf.Deg2Rad, 1); KhoDao.Ve(vua, "Dao_XacTau", 0, g, a + 68 * Mathf.Deg2Rad, 1);
+                return;
+            }
             Vector3 ra = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
             float huong = Mathf.Atan2(ra.x, ra.z) * Mathf.Rad2Deg + 68;      // thân xiên so với bờ
             var q = Quaternion.Euler(0, huong, 0) * Quaternion.Euler(4.2f, 0, 16);
@@ -300,6 +305,7 @@ namespace PhaoHam
 
         static void Phao(LuoiMau lm, Vector3 p)
         {
+            if (KhoDao.Ve(lm, "Dao_Phao", 0, p, p.x * 0.1f, 0.618f)) return;
             lm.lay = 0;
             lm.Lang(p + Vector3.down * 0.62f, p + Vector3.up * 0.62f, 0.62f, 0.62f, 8, DoGach);
             lm.Lang(p + Vector3.up * 0.62f, p + Vector3.up * 1.0f, 0.5f, 0.2f, 8, TrangVoi);
@@ -319,7 +325,15 @@ namespace PhaoHam
             float dai = Vector3.Distance(dau, cuoi);
             if (dai < 6.8f) return;
             var q = Quaternion.LookRotation(ra);
-            foreach (var (lm, ct) in new[] { (full, true), (vua, false) })
+            bool kit = KhoDao.Co("Dao_CauTau");
+            if (kit)                                                            // kit Blender: gốc ở đầu bờ, thân cầu chạy ra biển, dài 29 m
+            {
+                float tl = Mathf.Clamp(dai / 29f, 0.618f, 1.618f);
+                var g0 = new Vector3(dau.x, 0, dau.z);                            // gốc kit = mặt nước
+                KhoDao.Ve(full, "Dao_CauTau", 0, g0, a, tl); KhoDao.Ve(vua, "Dao_CauTau", 0, g0, a, tl);
+                cuoi = dau + ra * 29f * tl;
+            }
+            foreach (var (lm, ct) in kit ? System.Array.Empty<(LuoiMau, bool)>() : new[] { (full, true), (vua, false) })
             {
                 lm.lay = 0;
                 if (ct)
@@ -506,6 +520,12 @@ namespace PhaoHam
         /// <summary>San hô dưới nước nông: nhánh sừng hươu hoặc khối não tròn. Màu rực vì nước hấp thụ bớt.</summary>
         static void SanHo(LuoiMau lm, Vector3 p, System.Random rr)
         {
+            if (KhoDao.Co("Dao_SanHo"))
+            {
+                int k = rr.Next(16);
+                KhoDao.Ve(lm, "Dao_SanHo", k, p, (float)rr.NextDouble() * 6.28f, 0.382f + (float)rr.NextDouble() * 0.236f);
+                return;
+            }
             Color m = MauSanHo[rr.Next(MauSanHo.Length)];
             lm.lay = 0;
             if (rr.NextDouble() < 0.382)
