@@ -42,8 +42,9 @@ const res = await page.evaluate(async ({ root, R }) => {
   const addOcc = g => { if (g) { const mm = new THREE.Mesh(g, new THREE.MeshBasicMaterial()); mm.name = 'occ__' + oi++; out.add(mm); } };
   scene.traverse(o => {
     if (!o.isMesh || mine.has(o) || !o.visible || o.isSkinnedMesh || !o.geometry || !o.geometry.attributes.position) return;
-    const m = o.material; if (!m || (!Array.isArray(m) && (m.transparent || m.depthWrite === false))) return;
-    if (/sky|ocean|water|foam|cloud|beam|glass|far|gull/i.test(o.name)) return;
+    if (o.userData.outline || o.userData.shadowOnly || (o.layers && !(o.layers.mask & 1))) return;
+    const m = o.material; if (!m || (!Array.isArray(m) && (m.transparent || m.depthWrite === false || m.side === THREE.BackSide))) return;
+    if (/sky|ocean|water|foam|cloud|beam|glass|far|gull|outline/i.test(o.name)) return;
     if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
     const s = o.geometry.boundingSphere;
     if (o.isInstancedMesh) { if (o.count > 233) return;

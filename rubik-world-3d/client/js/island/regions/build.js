@@ -38,7 +38,7 @@ export function sign(text, w = 8.1) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false })); sp.scale.set(w, w * 0.185, 1); return sp;
 }
-const meshes = (g, b, glow) => { const m = new THREE.Mesh(b.build(), archMat({ ground: -99, stone: false })); m.castShadow = m.receiveShadow = true; g.add(m); if (glow && glow.list.length) g.add(new THREE.Mesh(glow.build(), glowM())); return m; };
+const meshes = (g, b, glow) => { const m = new THREE.Mesh(b.build(), archMat({ ground: -99, stone: false })); g.userData.bakeRoot = m; m.castShadow = m.receiveShadow = true; g.add(m); if (glow && glow.list.length) g.add(new THREE.Mesh(glow.build(), glowM())); return m; };
 // hộp va chạm (toạ độ thế giới) cho người đi bộ + máy bay leo qua (aircraft.js roofAt)
 const boxW = (R, u0, u1, v0, v1, top) => ({ x0: R.c[0] + u0, x1: R.c[0] + u1, z0: R.c[1] + v0, z1: R.c[1] + v1, top });
 // rải model kit trên mặt đất vùng: n điểm thoả ok(u, v, h)

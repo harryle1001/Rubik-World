@@ -11,6 +11,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { Batch, GLOW_MATS } from '../decor.js';
 import { toon, gradientMap } from '../style.js';
 import { PLAZA_RP, PLAZA_LANE, PLAZA_RO, PLAZA_C } from '../layout.js';
+import { applyBaked } from '../baked.js';
 import { buildBodhi } from '../opening/bodhi.js';
 import { PHI, PI, FIB, GATE3, BLOCKS, LOT_W, LOT_L, HOUSE_W, HOUSE_D, HOUSE_V1, RING_ROAD_R, ROAD_W, ZONES_N, LOTS_N } from '../layout.js';
 
@@ -276,9 +277,11 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
 
   // ================= GỘP THÀNH MESH =================
   const mat = toon('#ffffff', { vertexColors: true }), glow = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); GLOW_MATS.push(glow);
+  const plazaRoot = new THREE.Group(); plazaRoot.name = 'plaza-root'; scene.add(plazaRoot);
   const meshes = [body, stick, textMesh];
-  const add = (b, m, shadow) => { const me = b.mesh(m, shadow); if (!me) return null; me.name = b.name; scene.add(me); meshes.push(me); return me; };
+  const add = (b, m, shadow) => { const me = b.mesh(m, shadow); if (!me) return null; me.name = b.name; plazaRoot.add(me); meshes.push(me); return me; };
   add(G, mat, false); const st = add(S, mat, true); add(F, mat, false); add(L, glow, false);
+  applyBaked('plaza', plazaRoot);
   if (st && !low) { const ol = new THREE.MeshBasicMaterial({ color: '#4a3548', side: THREE.BackSide }); ol.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.022;'); }; const e = new THREE.Mesh(st.geometry, ol); e.raycast = () => {}; e.castShadow = false; e.name = 'plaza-outline'; st.add(e); meshes.push(e); }
   addFoot(cx - PLAZA.R - 1, cz - PLAZA.R - 1, cx + PLAZA.R + 1, cz + PLAZA.R + 1);
   const bodhi = buildBodhi({ ctx, env, hgt }); if (bodhi) meshes.push(...bodhi.meshes);

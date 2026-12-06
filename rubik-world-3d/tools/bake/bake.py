@@ -8,7 +8,7 @@ a = sys.argv[sys.argv.index('--') + 1:]
 src, keys_path, out_dir, zone = a[0], a[1], a[2], a[3]
 samples = int(a[4]) if len(a) > 4 else 64
 ao_m = float(a[5]) if len(a) > 5 else 1.618   # φ m: tầm tia AO — chỉ bóng tiếp xúc (3 m làm trong tháp/phòng tối đều)
-MIN_TB = 0.45   # lưới có AO trung bình thấp hơn = nằm trong không gian kín → bỏ (game giữ ánh sáng thường cho lưới đó)
+MIN_TB = 0.28   # ngưỡng bỏ lưới kín/lộn mặt (lưới Batch chồng khối có mặt đáy ẩn AO≈0 nên TB thực ngoài trời ~0,30–0,55; <0,28 = kín/ngược mặt)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene

@@ -14,6 +14,7 @@ import { loadHero, STUDENTS } from '../characters.js';
 import { dressWizard } from './practice.js';
 import { CFG } from '../config.js';
 import { freeTex, freeAll } from '../free.js';
+import { applyBaked } from '../baked.js';
 
 const PI = Math.PI, AU = 21, AV = 34, PU = 82, PV = 80;   // tâm sân (u, v), bán trục
 const HC = ['#c8302c', '#3a6fc4', '#3f8a4c', '#c9a24a'], BAN = ['red', 'blue', 'green', 'yellow'];
@@ -71,6 +72,7 @@ export function createBroom(ctx, magic, { Y, toWorld, toLocal }) {
     arrow = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.6, 4), mat('lampGlow')); arrow.rotation.x = PI; arrow.visible = false; G.add(arrow);
     buildMatch();
     ctx.scene.add(G); (ctx.boxes = ctx.boxes || []).push(...boxes);
+    applyBaked('academy-broom-pitch', G);
   }
   const col = new THREE.Color();
   function paint(next) { RINGS.forEach((_, i) => rings.setColorAt(i, col.set(i < next ? '#ffd25a' : i === next ? (QUIZ.has(i) ? '#e6b0ff' : '#7ad0ff') : next < 0 ? (QUIZ.has(i) ? '#b89adf' : '#9fc6e6') : '#5a6a80'))); rings.instanceColor.needsUpdate = true; }
