@@ -99,7 +99,7 @@ export function createFerry(ctx, { pierA, dockB, pathAB, toAcademy, toMain }) {
     // camera điện ảnh: sau lưng 9 m, cao 3,4 m; nhìn trước 34 m, ngước 8 m (về phía lâu đài)
     const fx = Math.sin(g.rotation.y), fz = Math.cos(g.rotation.y);
     tmp.set(g.position.x - fx * 9, g.position.y + 3.4, g.position.z - fz * 9); dampV3(camPos, tmp, camV, T.soft, dt); camera.position.copy(camPos);
-    dampV3(camLook, tmp.set(g.position.x + fx * 34, g.position.y + 8, g.position.z + fz * 34), lookV, T.slow, dt); camera.lookAt(camLook);
+    dampV3(camLook, tmp.set(g.position.x + fx * 34, g.position.y + 1.5, g.position.z + fz * 34), lookV, T.slow, dt); camera.lookAt(camLook);
     const left = Math.ceil(DUR - ride.t); hud.textContent = narrow() ? `⛵ ${ride.dir > 0 ? 'Tới Học viện' : 'Về đảo Rubik'} · còn ${left} s` : `⛵ Thuyền đèn lồng · ${ride.dir > 0 ? 'tới Học viện Pha Lê' : 'về đảo Rubik'} · còn ${left} s`;
     const fi = Math.floor(ride.t / 13); if (fi >= 1 && fi <= FACTS.length && ride.fact < fi) { ride.fact = fi; ctx.toast(FACTS[fi - 1], 7000); }
     if (ride.t >= DUR) finish();
