@@ -1,0 +1,51 @@
+{
+ "low": true,
+ "res": [
+  {
+   "id": "reg:village",
+   "groups": [
+    "reg_village-detail"
+   ],
+   "vis": [
+    false
+   ],
+   "lvl": 2,
+   "before": {
+    "calls": 76,
+    "tris": 197780
+   },
+   "after": {
+    "calls": 76,
+    "tris": 197780
+   },
+   "meshes": 13,
+   "detailTris": 86702
+  },
+  {
+   "id": "reg:future",
+   "groups": [
+    "reg_future-detail"
+   ],
+   "vis": [
+    false
+   ],
+   "lvl": 2,
+   "before": {
+    "calls": 49,
+    "tris": 131730
+   },
+   "after": {
+    "calls": 49,
+    "tris": 131730
+   },
+   "meshes": 11,
+   "detailTris": 75944
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}
