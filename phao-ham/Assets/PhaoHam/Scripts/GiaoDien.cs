@@ -915,7 +915,7 @@ namespace PhaoHam
             manCho = Hop(hud, "ManCho", giua, giua, new Vector2(-377, -233), new Vector2(377, 233));
             Nen(manCho, NenKinh, bo).raycastTarget = false;
             manCho.gameObject.AddComponent<RectMask2D>();
-            nenCho = NenDong.PhuKin(manCho, 0.5f);
+            nenCho = NenDong.PhuKin(manCho, 0.9f);   // trộn tuyến tính làm lớp tối nhạt đi → cần alpha cao để chữ đếm ngược đọc rõ
             cgCho = Nhom(manCho); cgCho.blocksRaycasts = false; cgCho.alpha = 0;
             tChoTieuDe = ChuTL(manCho, "", 16, Phu, TextAnchor.MiddleCenter, 26, 16, 702, 26, FontStyle.Bold);
             tChoSo = ChuTL(manCho, "", 110, Vang, TextAnchor.MiddleCenter, 26, 42, 702, 136, FontStyle.Bold);
@@ -1023,7 +1023,7 @@ namespace PhaoHam
         {
             var phu = Hop(canvas.transform, "KetQua", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             Nen(phu, new Color(0.01f, 0.03f, 0.06f, 0.5f)).raycastTarget = true;
-            nenKQ = NenDong.PhuKin(phu, 0.38f);
+            nenKQ = NenDong.PhuKin(phu, 0.618f);
             cgKetQua = Nhom(phu);
             var vua = Hop(phu, "Vua", Vector2.zero, Vector2.one, new Vector2(26, 26), new Vector2(-26, -26));
             var k = KhungVua(vua, new Vector2(932, 618));

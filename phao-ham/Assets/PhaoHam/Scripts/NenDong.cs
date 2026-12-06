@@ -40,7 +40,7 @@ namespace PhaoHam
             if (toi > 0)
             {
                 var t = new GameObject("Toi", typeof(RectTransform));
-                var tr = (RectTransform)t.transform; tr.SetParent(cha, false); tr.SetSiblingIndex(1);
+                var tr = (RectTransform)t.transform; tr.SetParent(r, false);   // con của video → luôn vẽ ngay trên video
                 tr.anchorMin = Vector2.zero; tr.anchorMax = Vector2.one; tr.offsetMin = tr.offsetMax = Vector2.zero;
                 var im = t.AddComponent<Image>(); im.raycastTarget = false; im.color = new Color(0.01f, 0.03f, 0.06f, toi);
             }
@@ -75,12 +75,19 @@ namespace PhaoHam
                 vp.targetTexture = rt;
             }
             vp.isLooping = lap;
-            if (vp.clip == clip && vp.isPrepared) { vp.time = 0; if (isActiveAndEnabled) vp.Play(); return; }
+            if (vp.clip == clip && vp.isPrepared) { vp.time = 0; if (isActiveAndEnabled) vp.Play(); else canChay = true; return; }
             vp.clip = clip;
-            vp.Prepare();
+            if (isActiveAndEnabled) vp.Prepare();   // đang ẩn: VideoPlayer không chuẩn bị được → để OnEnable lo
+            else canChay = true;
         }
 
-        void OnEnable() { if (vp != null && vp.isPrepared && (vp.isLooping || vp.time < vp.length - 0.1)) vp.Play(); }
+        bool canChay;
+        void OnEnable()
+        {
+            if (vp == null || vp.clip == null) return;
+            if (canChay || !vp.isPrepared) { canChay = false; vp.time = 0; vp.Prepare(); }
+            else if (vp.isLooping || vp.time < vp.length - 0.1) vp.Play();
+        }
         void OnDisable() { if (vp != null && vp.isPlaying) vp.Pause(); }
         void OnDestroy() { if (rt != null) rt.Release(); }
     }
