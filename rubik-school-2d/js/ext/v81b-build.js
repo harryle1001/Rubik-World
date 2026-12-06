@@ -71,14 +71,45 @@ function v81bSnap(cv){
 function v81bNightNow(){ let t = 600; try { t = clock; } catch(e){} return V81B.night ? !(t >= 390 && t < 1075) : (t >= 1085 || t < 380); }
 // ---------- 4b. quầng đèn cửa sổ (API của phiên v81l, nếu có): tâm cửa sổ sáng của nhà v65d, toạ độ đảo ----------
 // Vẽ thử từng nhà vào canvas nháp 1×1 với V81B.rec bật → v81bHouse ghi tâm ô cửa sổ (đã qua mọi phép dời của người gọi).
+// Quét tâm các ô cửa sổ trên canvas nhà v81a (195×208) khi v65dPlotSpr bị v81a bọc đè
+function v81bScanGlass(cv, shop){
+  const w = cv.width, h = cv.height, y0 = shop ? 128 : 110, y1 = Math.min(h, 196), x0 = 16, x1 = Math.min(w, 179);
+  const D = cv.getContext('2d').getImageData(0, 0, w, h).data, vis = new Uint8Array(w*h), raw = [];
+  const isGlass = o => { if(D[o + 3] < 200) return false; const r = D[o], g = D[o + 1], b = D[o + 2];
+    return (r === 0x4a && g === 0xa3 && b === 0xe0) || (r === 0x8f && g === 0xd3 && b === 0xf4) ||
+      (r === 0xf4 && g === 0xc0 && b === 0x4e) || (r === 0xfb && g === 0xf1 && b === 0xd3); };
+  for(let y = y0; y < y1; y++) for(let x = x0; x < x1; x++){
+    const idx = y*w + x; if(vis[idx] || !isGlass(idx*4)) continue;
+    const q = [idx]; vis[idx] = 1; let sx = 0, sy = 0, n = 0;
+    for(let qi = 0; qi < q.length; qi++){ const p = q[qi], px = p % w, py = (p/w)|0; sx += px; sy += py; n++;
+      for(const [nx, ny] of [[px - 1, py], [px + 1, py], [px, py - 1], [px, py + 1]]){
+        if(nx < x0 || nx >= x1 || ny < y0 || ny >= y1) continue;
+        const ni = ny*w + nx; if(!vis[ni] && isGlass(ni*4)){ vis[ni] = 1; q.push(ni); } } }
+    if(n >= 10) raw.push([sx/n, sy/n, 1]);
+  }
+  const out = [];
+  for(const c of raw){ const m = out.find(o => Math.hypot(o[0] - c[0], o[1] - c[1]) < 22);
+    if(m){ m[0] = (m[0]*m[2] + c[0])/(m[2] + 1); m[1] = (m[1]*m[2] + c[1])/(m[2] + 1); m[2]++; } else out.push(c.slice()); }
+  return out.map(o => [Math.round(o[0]), Math.round(o[1])]);
+}
 function v81bLights(){
   if(typeof V81L !== 'object' || !V81L || typeof V81L.setLights !== 'function' || typeof V65D !== 'object' || !V65D.built) return;
   const sig = (V65D.gen || 0) + '|' + (typeof STREET !== 'undefined' ? STREET.length : 0); if(V81B.lsig === sig) return; V81B.lsig = sig;
   const g = (V81B.dg || (V81B.dg = document.createElement('canvas').getContext('2d'))), L = [];
-  const rec = (ox, oy, f) => { V81B.rec = []; g.setTransform(1, 0, 0, 1, 0, 0); try { f(); } catch(e){} for(const [x, y, T, kd] of V81B.rec) L.push([ox + x, oy + y, Math.round(T*(kd === 'den' ? 1 : 1.5)), '#f4c04e', {kind:kd, on:'dem'}]); V81B.rec = null; };
+  const push = (lx, ly, r, kd) => {
+    // tránh đặt chồng hai quầng quá sát nhau gây cháy sáng trắng ở mặt tiền đông cửa sổ
+    if(L.some(q => Math.hypot(q[0] - lx, q[1] - ly) < (kd === 'den' ? 28 : 24))) return;
+    L.push([lx, ly, r, '#f4c04e', {kind:kd, on:'dem'}]);
+  };
+  const rec = (ox, oy, f) => { V81B.rec = []; g.setTransform(1, 0, 0, 1, 0, 0); try { f(); } catch(e){}
+    const got = V81B.rec.length;
+    for(const [x, y, T, kd] of V81B.rec) push(ox + x, oy + y, Math.round(T*(kd === 'den' ? .85 : 1.15)), kd);
+    V81B.rec = null; return got; };
   try { for(const id in V65D.B) for(const b of V65D.B[id]) if(b.draw) rec(b.x, b.y, () => b.draw(g)); } catch(e){}
   try { const z = V46.ZI.pstreet; if(z && typeof PLOTS !== 'undefined') PLOTS.forEach((P, i) => { const s = STREET[i]; if(!s) return;
-    rec(P.x + z.d[0], P.y + P.h - 6 - 196 + z.d[1], () => { V81B.recDraw = g; try { v65dPlotSpr(i, s); } finally { V81B.recDraw = null; } }); }); } catch(e){}
+    const ox = P.x + z.d[0], oy = P.y + P.h - 6 - 196 + z.d[1];
+    const got = rec(ox, oy, () => { V81B.recDraw = g; try { v65dPlotSpr(i, s); } finally { V81B.recDraw = null; } });
+    if(!got){ const cv = v65dPlotSpr(i, s); if(cv && cv.width) for(const [wx, wy] of v81bScanGlass(cv, s.kind === 'shop' || s.kind === 'pshop')) push(ox + wx, oy + wy, 36, 'cuaso'); } }); } catch(e){}
   V81B.lights = L.length; try { V81L.setLights('v81b', L); } catch(e){ console.warn('v81b lights', e); }
 }
 function v81bBust(ground){
@@ -124,7 +155,7 @@ function v81bHook(){
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; }});
     // gợi ý "Vào nhà" đẩy thẳng vào sp TRƯỚC lúc sắp xếp (đẩy trong f() thì vòng vẽ đã chạy qua → không hiện), y lớn → vẽ sau mọi toà nhà/bảng tên
     if(near) sp.push({y:P.y + P.h + 4000, f:() => {
-      const h = 'Vào nhà · ' + V48M_STN[v48mPlotStyle(i)], cx = P.x + P.w/2, cy = P.y + P.h + 22; ctx.font = "800 16px Nunito, 'Be Vietnam Pro', sans-serif";
+      const h = 'Vào nhà · ' + V48M_STN[v48mPlotStyle(i)], cx = P.x + P.w/2, cy = P.y + P.h + 13; ctx.font = "800 16px Nunito, 'Be Vietnam Pro', sans-serif";
       const w = Math.ceil(ctx.measureText(h).width) + 16; ctx.fillStyle = 'rgba(31,36,51,.88)'; ctx.fillRect(Math.round(cx - w/2), cy - 12, w, 24);
       ctx.fillStyle = '#f4c04e'; ctx.fillRect(Math.round(cx - w/2), cy + 11, w, 1); v81bBoardText(ctx, cx, cy + 1, h, '#f4c04e');
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; }}); }); }; }
