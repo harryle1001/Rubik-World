@@ -20,7 +20,7 @@ for (let lan = 1; lan <= 3 && !line; lan++) {
   const py = LM ? ['tools/bake/bake_lm.py', opt('mau') || '4096', opt('co') || '4096'] : ['tools/bake/bake.py', opt('mau') || '64', opt('tam') || '1.618'];
   try { out = execFileSync(BLENDER, ['-b', '--factory-startup', '--python', path.join(ROOT, py[0]), '--', inp + '.glb', inp + '.keys.json', path.join(ROOT, 'client/assets/baked'), zone, py[1], py[2]], { encoding: 'utf8', maxBuffer: 64 << 20 }); }
   catch (e) { out = String(e.stdout || '') + String(e.stderr || ''); }
-  line = out.split('\n').find(l => l.startsWith('BAKE_JSON '));
+  line = out.split('\n').find(l => l.startsWith('BAKE_JSON ') || l.startsWith('LM_JSON '));
   if (!line && lan < 3) { console.log(`! nướng lần ${lan} hỏng (${/out of (GPU )?memory/i.test(out) ? 'hết bộ nhớ card' : 'lỗi khác'}) — thử lại sau 13 s`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 13000); }
 }
 if (!line) { console.error(out.slice(-3000)); console.error('✗ nướng hỏng sau 3 lần'); process.exit(1); }

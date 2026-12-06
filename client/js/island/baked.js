@@ -42,18 +42,22 @@ const LM_CHUNK = THREE.ShaderChunk.lights_fragment_maps.replace('irradiance += l
 function lmMaterial(cache, m, tex, scale) {
   let c = cache.get(m); if (c) return c;
   c = m.clone(); c.lightMap = tex; c.lightMapIntensity = scale;
-  c.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', LM_CHUNK); };
-  c.customProgramCacheKey = () => 'lm-mul';
+  const prevCompile = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+  c.onBeforeCompile = (s, r) => {
+    if (prevCompile && prevCompile !== THREE.Material.prototype.onBeforeCompile) prevCompile.call(c, s, r);
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', LM_CHUNK);
+  };
+  c.customProgramCacheKey = () => (prevKey && prevKey !== THREE.Material.prototype.customProgramCacheKey ? prevKey.call(c) + '|' : '') + 'lm-mul';
   cache.set(m, c); return c;
 }
 async function loadLightmap(zone) {
-  if (CFG.isMobile || (typeof location !== 'undefined' && /[?&]nolm/.test(location.search))) return null;
+  if (CFG.isMobile || (typeof location !== 'undefined' && /[?&]nolm\\b/.test(location.search))) return null;
   try {
     const [rj, rb] = await Promise.all([fetch(`/assets/baked/${zone}.lm.json`), fetch(`/assets/baked/${zone}.lm.bin`)]);
     if (!rj.ok || !rb.ok) return null;
     const meta = await rj.json(), uv = new Uint16Array(await rb.arrayBuffer());
     const tex = await new THREE.TextureLoader().loadAsync(`/assets/baked/${zone}-lm.webp`);
-    tex.channel = 1; tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = true;   // UV Blender gốc dưới-trái (không lật v như glTF) tex.anisotropy = 4;
+    tex.channel = 1; tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = true; tex.anisotropy = 4;   // UV Blender gốc dưới-trái (không lật v như glTF)
     return { meta, uv, tex, mats: new Map() };
   } catch { return null; }
 }
