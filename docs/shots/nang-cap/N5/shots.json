@@ -1,15 +1,15 @@
 {
  "res": [
   {
-   "id": "reg:village",
-   "n": "Làng Cổ Việt Nam",
+   "id": "trainA",
+   "n": "Ga tàu (đảo chính)",
    "ground": {
-    "calls": 116,
-    "tris": 341927
+    "calls": 347,
+    "tris": 740537
    },
    "top": {
-    "calls": 69,
-    "tris": 123645
+    "calls": 148,
+    "tris": 362221
    }
   }
  ],
