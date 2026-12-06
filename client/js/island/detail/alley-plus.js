@@ -202,6 +202,14 @@ export function buildAlleyPlus(ctx, g) {
     vines.push([x, gy(u, v) + 2.2 + (i % 4) * 1.1, z, ry, 0.9 + rnd() * 0.35]);
   }
 
+  // 7. Mỏm đá tự nhiên dọc chân vách ngoài phố (v ~ 137..143, thấp hơn tường thành, gộp vào st → +0 lần vẽ)
+  for (let i = 0, u = 22; u >= -84; i++, u -= 7.5) {
+    const vOut = 138.0 + (i % 3) * 1.4, [x, z] = toWorld(u, vOut);
+    const yTop = gy(u, 135.0) - 4.0 - (i % 3) * 2.5, hCol = 28 + (i % 4) * 4;
+    const w = 3.2 + (i % 3) * 0.9, d = 2.8 + (i % 2) * 1.1;
+    st.add(new THREE.DodecahedronGeometry(d, 0), shade('stoneWarm', 0.65), x, yTop - hCol * 0.45, z, 0.1, i * 0.7, 0, 1.1, hCol / (d * 1.6), w / d);
+  }
+
   const mGround = new THREE.Mesh(
     gr.build(),
     toon('#ffffff', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
