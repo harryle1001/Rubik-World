@@ -2,11 +2,12 @@
 // Mỗi khu xuất buildDetail(ctx, root) → Group '<khu>-detail' (userData.detail = true); detail-layer.js lo hiện/ẩn theo mức chất lượng.
 import { buildDetail as B } from './b.js';
 import { buildDetail as C } from './c.js';
+import { buildDetail as D } from './d.js';
 
 export function createDetailN1(ctx, school) {
   const iv = setInterval(() => {
     if (!school.ready) return; clearInterval(iv);
-    for (const [id, f] of [['B', B], ['C', C]]) {
+    for (const [id, f] of [['B', B], ['C', C], ['D', D]]) {
       try { const g = f(ctx, ctx.scene); if (ctx.detailLayer) ctx.detailLayer.add(g); } catch (e) { console.warn('detail', id, e); }
     }
   }, 400);
