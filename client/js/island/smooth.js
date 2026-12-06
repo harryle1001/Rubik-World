@@ -32,7 +32,7 @@ export function createSmooth(ctx) {
       for (const t of texs) q.push(() => ctx.upload(t));   // 1 texture/lượt (ảnh lớn ~ vài ms)
       // ép liên kết TỪNG shader một mỗi lượt (getUniforms → three kiểm tra trạng thái liên kết): không có KHR_parallel_shader_compile thì việc chờ
       //   liên kết dồn hết vào khung vẽ đầu tiên (đo: 1,2 s khi vào Học viện); có thì chờ GPU xong (isReady) rồi mới lấy → không chặn
-      q.push(() => { for (const m of mats) { const link = () => { const pg = P.get(m).currentProgram; if (!pg) return; if (!pg.isReady()) { setTimeout(() => q.push(link), 16); return; } pg.getUniforms(); mats.delete(m); if (!mats.size) res(); }; q.push(link); } if (!mats.size) res(); });
+      q.push(() => { for (const m of mats) { const link = () => { const pg = P.get(m).currentProgram; if (!pg) { mats.delete(m); if (!mats.size) res(); return; } if (!pg.isReady()) { setTimeout(() => q.push(link), 16); return; } pg.getUniforms(); mats.delete(m); if (!mats.size) res(); }; q.push(link); } if (!mats.size) res(); });
     });
   };
   return {
