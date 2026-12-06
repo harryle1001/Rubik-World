@@ -28,5 +28,5 @@ export function buildDetail(ctx, root) {
   scan(P, R, rc(230, 395, 1280, 690), 24, 1.0, (x, z, i) => pine(A, x, H(x, z), z, 0.85 + R() * 0.3, i), 900);
   // 6) học sinh ×6 trên vỉa hè (ra khỏi lối đi: sát chân bồn đèn)
   [-52, -26, -2, 26, 39, 57].forEach((x, i) => student(A, x, TOWN_Y, Z + 0.55, R() * 6.28, i));
-  return finish(root, 'B-detail', A, tl);
+  return finish(root, 'B-detail', A, tl, [], ctx);
 }

@@ -34,5 +34,5 @@ export function buildDetail(ctx, root) {
   // 4) chậu hoa ×16 + cỏ chân tường ×40 theo mặt nhà; 5) học sinh ×6 ở khu lều + sân lát
   const d = wallDecor(P, A, R, Y, 16, 40);
   scan(P, R, [172, -24, 275, -6], 6, 0.7, (x, z, i) => student(A, x, Y, z, R() * 6.28, i), 300);
-  return finish(root, 'D-detail', A, d.tufts);
+  return finish(root, 'D-detail', A, d.tufts, [], ctx);
 }
