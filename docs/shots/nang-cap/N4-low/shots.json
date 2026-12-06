@@ -1,0 +1,84 @@
+{
+ "res": [
+  {
+   "id": "acad-quay",
+   "n": "Học viện Pha Lê — bến",
+   "ground": {
+    "calls": 170,
+    "tris": 689471
+   },
+   "top": {
+    "calls": 101,
+    "tris": 360191
+   }
+  },
+  {
+   "id": "acad-castle",
+   "n": "Học viện Pha Lê — lâu đài",
+   "ground": {
+    "calls": 163,
+    "tris": 416168
+   },
+   "top": {
+    "calls": 178,
+    "tris": 470634
+   }
+  },
+  {
+   "id": "alley",
+   "n": "Phố Phép Thuật",
+   "ground": {
+    "calls": 209,
+    "tris": 834033
+   },
+   "top": {
+    "calls": 212,
+    "tris": 636108
+   }
+  },
+  {
+   "id": "acad-forest",
+   "n": "Rừng Phép Thuật",
+   "ground": {
+    "calls": 139,
+    "tris": 384018
+   },
+   "top": {
+    "calls": 128,
+    "tris": 162850
+   }
+  },
+  {
+   "id": "acad-village",
+   "n": "Làng Học viện",
+   "ground": {
+    "calls": 139,
+    "tris": 714349
+   },
+   "top": {
+    "calls": 116,
+    "tris": 288689
+   }
+  },
+  {
+   "id": "trainB",
+   "n": "Ga tàu (Học viện)",
+   "ground": {
+    "calls": 206,
+    "tris": 444598
+   },
+   "top": {
+    "calls": 184,
+    "tris": 393286
+   }
+  }
+ ],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

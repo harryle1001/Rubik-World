@@ -11,6 +11,7 @@ import { Batch } from './geo.js';
 import { placeKit } from '../kit.js';
 import { toon } from '../style.js';
 import { CFG } from '../config.js';
+import { applyBaked } from '../baked.js';
 import { freeAll } from '../free.js';
 
 const PHI = 1.618;
@@ -542,6 +543,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     if (cols.length) (ctx.colliders = ctx.colliders || []).push(...cols);
 
     built = { g, gShared, gMain, gWand, gHerb, boxes, cols, paperMat, runeUni };
+    applyBaked('academy-court-dress', g);
   }
 
   function unbuild() {

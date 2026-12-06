@@ -12,6 +12,7 @@ import { addOutline } from './style.js';
 import { PAL } from './sample/palette.js';
 import { FC, cbox, scyl, archWindow, arcadeFront, hipRoofPlus, bellTower, vine, column } from './sample/facade.js';
 import { archMat, addWashLight } from './arch-tex.js';
+import { applyBaked } from './baked.js';
 import { MOD, floorY, roofRise } from './standard.js';
 
 const P2 = PHI * PHI, P3 = P2 * PHI, P4 = P3 * PHI;
@@ -144,7 +145,9 @@ export function buildSchoolFront({ ctx, scene, meshes, Y }) {
   const det = G.mesh(archMat({ ground: Y, wash: true }), false); det.name = 'school-front-detail';
   const gm = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); GLOW_MATS.push(gm);
   const glow = Lg.mesh(gm, false); glow.name = 'school-front-glow';
-  for (const m of [body, det, glow]) if (m) { scene.add(m); meshes.push(m); }
+  const root = new THREE.Group(); root.name = 'school-front-root'; scene.add(root);
+  for (const m of [body, det, glow]) if (m) { root.add(m); meshes.push(m); }
   shadowCells(body);
+  applyBaked('school-front', root);
   return { tris: Math.round(B.tris + G.tris + Lg.tris) };
 }

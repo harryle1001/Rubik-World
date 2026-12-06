@@ -15,6 +15,7 @@ import { archMat } from './arch-tex.js';
 import { addOutline } from './style.js';
 import { GLOW_MATS } from './decor.js';
 import { at, S_A, YA, PLAT_H } from './train/route.js';
+import { applyBaked } from './baked.js';
 
 const H = n => PAL[n].hex;
 
@@ -23,6 +24,7 @@ function out(scene, B, Lg, pos, rot, ground, name) {
   const gm = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); GLOW_MATS.push(gm);
   const g = new THREE.Mesh(Lg.build(), gm); g.position.copy(pos); g.rotation.y = rot; g.name = name + '-glow'; scene.add(g);
   m.updateMatrixWorld(true); g.updateMatrixWorld(true);   // town-buildings ẩn công trình xa theo tâm bao (cần matrixWorld đúng ngay khi dựng)
+  applyBaked(name, m);
   return [m, g];
 }
 
