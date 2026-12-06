@@ -1,0 +1,135 @@
+{
+  "res": [
+    {
+      "id": "D",
+      "n": "Thể thao & Rubik Kart",
+      "ground": {
+        "calls": 203,
+        "tris": 536190
+      },
+      "top": {
+        "calls": 173,
+        "tris": 533776
+      },
+      "detail": {
+        "visible": true,
+        "children": [
+          {
+            "name": "D-detail-static",
+            "type": "Mesh",
+            "count": null,
+            "tris": 9090
+          },
+          {
+            "name": "D-detail-outline",
+            "type": "Mesh",
+            "count": null,
+            "tris": 9090
+          },
+          {
+            "name": "D-detail-grass-pads",
+            "type": "Mesh",
+            "count": null,
+            "tris": 2336
+          },
+          {
+            "name": "D-detail-grass-tufts",
+            "type": "Mesh",
+            "count": 40,
+            "tris": 40
+          }
+        ],
+        "tris": 11426,
+        "tufts": 40,
+        "solids": 62,
+        "counts": {
+          "bleacher": 2,
+          "scoreboard": 1,
+          "dugout": 2,
+          "pennant": 20,
+          "tires": 15,
+          "pot": 16,
+          "student": 6,
+          "umbrella": 5,
+          "grass": 40
+        }
+      },
+      "lowTop": {
+        "calls": 143,
+        "tris": 429131
+      },
+      "lowDetailVisible": false
+    },
+    {
+      "id": "K",
+      "n": "Sân bay Cánh Diều",
+      "ground": {
+        "calls": 241,
+        "tris": 468307
+      },
+      "top": {
+        "calls": 193,
+        "tris": 467535
+      },
+      "detail": {
+        "visible": true,
+        "children": [
+          {
+            "name": "K-detail-static",
+            "type": "Mesh",
+            "count": null,
+            "tris": 5890
+          },
+          {
+            "name": "K-detail-outline",
+            "type": "Mesh",
+            "count": null,
+            "tris": 5890
+          },
+          {
+            "name": "K-detail-glow",
+            "type": "Mesh",
+            "count": null,
+            "tris": 384
+          },
+          {
+            "name": "K-detail-grass-pads",
+            "type": "Mesh",
+            "count": null,
+            "tris": 1452
+          },
+          {
+            "name": "K-detail-grass-tufts",
+            "type": "Mesh",
+            "count": 40,
+            "tris": 40
+          }
+        ],
+        "tris": 7726,
+        "tufts": 40,
+        "solids": 18,
+        "counts": {
+          "windsock": 2,
+          "kite": 5,
+          "tug": 3,
+          "pot": 7,
+          "student": 6,
+          "bed": 4,
+          "umbrella": 5,
+          "grass": 34
+        }
+      },
+      "lowTop": {
+        "calls": 183,
+        "tris": 422121
+      },
+      "lowDetailVisible": false
+    }
+  ],
+  "errors": [
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+}
