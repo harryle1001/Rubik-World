@@ -39,19 +39,20 @@ function pottedTreeProto() {
   const b = new Batch();
   const wood = PAL.wood.color, woodD = PAL.woodD.color;
   const leaf = PAL.leaf.color, leafD = PAL.leafD.color, grass = PAL.grass.color;
-  // Chậu gỗ 0,68 × 0,55 × 0,68 m + cây cảnh nhỏ cao ~3,1 m (tán nằm trên 1,7 m, không choán lối)
-  b.box(-0.34, 0.34, 0, 0.48, -0.34, 0.34, woodD);
-  b.box(-0.37, 0.37, 0.44, 0.54, -0.37, 0.37, wood);
-  b.box(-0.28, 0.28, 0.48, 0.55, -0.28, 0.28, PAL.soil.color);
-  b.cyl(0, 0.52, 0, 0.13, 1.35, woodD, 6, 0.1);
-  b.add(new THREE.DodecahedronGeometry(0.74, 0), leafD, 0, 2.15, 0, 0.3, 0, 0, 1.1, 0.9, 1.1);
-  b.add(new THREE.DodecahedronGeometry(0.58, 0), leaf, -0.3, 2.55, 0.22, 1.1, 0, 0, 1.0, 0.85, 1.0);
-  b.add(new THREE.DodecahedronGeometry(0.52, 0), grass, 0.28, 2.65, -0.2, 2.0, 0, 0, 1.0, 0.85, 1.0);
+  // Chậu gỗ gọn + cây cảnh 5 cụm tán nhiều tông xanh (không kẹo mút, không che giỏ hoa)
+  b.box(-0.3, 0.3, 0, 0.44, -0.3, 0.3, woodD);
+  b.box(-0.33, 0.33, 0.4, 0.5, -0.33, 0.33, wood);
+  b.box(-0.24, 0.24, 0.44, 0.51, -0.24, 0.24, PAL.soil.color);
+  b.cyl(0, 0.48, 0, 0.11, 1.15, woodD, 6, 0.075);
+  b.add(new THREE.DodecahedronGeometry(0.56, 0), leafD, 0, 1.82, 0, 0.3, 0, 0, 1.08, 0.85, 1.08);
+  b.add(new THREE.DodecahedronGeometry(0.45, 0), leaf, -0.28, 2.15, 0.2, 1.1, 0, 0, 0.96, 0.84, 0.96);
+  b.add(new THREE.DodecahedronGeometry(0.42, 0), grass, 0.26, 2.22, -0.18, 2.0, 0, 0, 0.94, 0.84, 0.94);
+  b.add(new THREE.DodecahedronGeometry(0.36, 0), leaf, 0.14, 2.48, 0.22, 0.7, 0, 0, 0.9, 0.78, 0.9);
+  b.add(new THREE.DodecahedronGeometry(0.32, 0), grass, -0.12, 2.62, -0.12, 1.5, 0, 0, 0.88, 0.78, 0.88);
   for (const [dx, dy, dz, c] of [
-    [-0.45, 2.35, 0.35, PAL.flowerPink.color],
-    [0.38, 2.55, 0.28, PAL.flowerYellow.color],
-    [0.12, 2.88, -0.22, PAL.flowerRed.color],
-  ]) b.add(new THREE.OctahedronGeometry(0.09, 0), c, dx, dy, dz);
+    [-0.36, 2.02, 0.28, PAL.flowerPink.color],
+    [0.32, 2.18, 0.22, PAL.flowerYellow.color],
+  ]) b.add(new THREE.OctahedronGeometry(0.075, 0), c, dx, dy, dz);
   return b.build();
 }
 
@@ -89,21 +90,17 @@ export function buildAlleyPlus(ctx, g) {
   const stoneW = PAL.stoneWarmL.color, stoneD = PAL.stoneWarmD.color;
 
   // 1. Mảng mặt đất màu (cao 2,5 cm trên mặt lát cobble gy+0,05, polygonOffset, noCollide, tên chứa 'grass'):
-  //    Bó vỉa đá dọc hai mép hẻm + vòng lát quảng trường + dải rêu/cỏ sát chân tường
+  //    Bó vỉa đá gọn dọc mép nhà (tránh hở mảng sáng giữa quảng trường) + vòng lát đài phun
   for (let u = 26; u >= -86; u -= 2.0) {
     for (const s of [-1, 1]) {
-      const v = vc(u) + s * (hw(u) - 0.18), [x, z] = toWorld(u, v), y = gy(u, v) + 0.052;
-      gr.box(x - 0.26, x + 0.26, y, y + 0.025, z - 0.95, z + 0.95, Math.abs(u | 0) % 4 < 2 ? stoneW : stoneD);
-      const vg = vc(u) + s * (hw(u) - 0.44), [xg, zg] = toWorld(u, vg), yg = gy(u, vg) + 0.052;
-      if (rnd() < 0.55) {
-        gr.box(xg - 0.28, xg + 0.28, yg, yg + 0.026, zg - 0.65, zg + 0.65, rnd() < 0.5 ? PAL.grass.color : PAL.grassD.color);
+      if (s > 0 && u > PLAZA - 9 && u < PLAZA + 8) continue;
+      const v = vc(u) + s * (hw(u) - 0.12), [x, z] = toWorld(u, v), y = gy(u, v) + 0.052;
+      gr.box(x - 0.16, x + 0.16, y, y + 0.022, z - 0.92, z + 0.92, Math.abs(u | 0) % 4 < 2 ? stoneW : stoneD);
+      const vg = vc(u) + s * (hw(u) - 0.32), [xg, zg] = toWorld(u, vg), yg = gy(u, vg) + 0.052;
+      if (rnd() < 0.5) {
+        gr.box(xg - 0.18, xg + 0.18, yg, yg + 0.024, zg - 0.55, zg + 0.55, rnd() < 0.5 ? PAL.grass.color : PAL.grassD.color);
       }
     }
-  }
-  // Thảm cỏ nhỏ sát bức tường đá phía đông quảng trường (v = 133,8..135,1, u = -22..-6)
-  for (let u = -21.5; u <= -6.5; u += 2.2) {
-    const [x, z] = toWorld(u, 134.4), y = gy(u, 134.4) + 0.052;
-    gr.box(x - 0.72, x + 0.72, y, y + 0.026, z - 1.0, z + 1.0, Math.round(u) % 2 ? PAL.grass.color : PAL.grassD.color);
   }
   // Vành gạch màu quanh đài phun quảng trường (PLAZA = -14)
   {
@@ -187,7 +184,7 @@ export function buildAlleyPlus(ctx, g) {
     [29.5, vc(29.5) - 3.3], [29.5, vc(29.5) + 3.3],
     [-30.5, 121.8], [-34.5, 121.8], [-38.5, 121.8],
     [-21.5, vc(-21.5) - hw(-21.5) + 0.65], [-6.5, vc(-6.5) - hw(-6.5) + 0.65],
-    [-21.2, 134.0], [-14.0, 134.2], [-6.8, 134.0],
+    [-21.2, 134.1], [-18.8, 134.3], [-6.8, 134.1],
     [-81.5, 133.4], [-85.0, 133.4],
     [-86.2, vc(-86.2) - 3.4], [-86.2, vc(-86.2) + 3.4],
   ]) {
