@@ -76,7 +76,7 @@ export function createLedge(ctx, T) {
       const x = px + dx * s, z = pz + dz * s, ci = Math.floor(x / C.CS), cj = Math.floor(z / C.CS), a = C.cellAt(ci, cj);
       let hit = false;
       if (a) { const i = C.idx(ci, cj);
-        for (let k = 0; k < 4; k += 2) { if (a[i + k] > a[i + k + 1]) continue; const l = a[i + k] / Q, h = a[i + k + 1] / Q;
+        for (let k = 0; k < 4; k += 2) { if (a[i + k] > a[i + k + 1]) continue; const l = a[i + k] / Q + (C.cb || 0), h = a[i + k + 1] / Q + (C.cb || 0);   /* lưới lưu độ cao tương đối gốc chunk */
           if (h <= y0 + VAULT[0] || l >= y0 + 2.0) continue;          // vật thấp bước qua / treo trên đầu
           if (h > y0 + VAULT[1] || l > y0 + 0.6) return null;           // tường cao hoặc thanh ngang giữa người (lan can) → không nhảy
           hit = true; if (h > top) top = h; } }
@@ -84,9 +84,11 @@ export function createLedge(ctx, T) {
       if (sA < 0) continue;
       if (++free >= 3) {   // 3 ô trống liền nhau sau vật cản → chỗ đáp
         if (sB - sA > 0.9) return null;
-        const ls = sB + 0.5, lx = px + dx * ls, lz = pz + dz * ls, g = supAt(lx, lz, y0 + 0.8);
+        const ls = sB + 1 / PHI, lx = px + dx * ls, lz = pz + dz * ls, g = supAt(lx, lz, y0 + 0.8);
         if (Math.abs(g - y0) > 0.35 || (g < W - 0.3 && !ctx.dive)) return null;   // đáp xuống mặt ngang chân (cao hơn thì là bậc/mép → leo)
         if (!roomAt(lx, lz, g)) return null;
+        // chỗ đáp phải đủ cho cả người (2 bên ± 0,4 m) và còn lối đi tiếp ≥ 1,35 m: khe hẹp giữa vành bồn cây và gốc cây → nhảy vào kẹt cứng không ra được
+        for (const [ox, oz] of [[-dz * 0.4, dx * 0.4], [dz * 0.4, -dx * 0.4], [-dx * 0.35, -dz * 0.35], [dx * 0.45, dz * 0.45], [dx * 0.9, dz * 0.9], [dx * 1.35, dz * 1.35]]) if (!roomAt(lx + ox, lz + oz, g) || Math.abs(supAt(lx + ox, lz + oz, y0 + 0.8) - g) > 0.35) return null;
         return { top, lx, lz, g, ls };
       }
     }
@@ -117,7 +119,7 @@ export function createLedge(ctx, T) {
   function probe(dx, dz, speed, swimming) {
     const P = pl.pos, m = probeMantle(P.x, P.z, dx, dz, P.y, swimming);
     if (m) return mantle(m, dx, dz, swimming);
-    if (swimming || speed < 1.5 || T.crouch) return null;
+    if (swimming || speed < CFG.player.walk * 1.2 || T.crouch) return null;   // nhảy rào chỉ khi CHẠY vào (docs/traverse.md); đi bộ va ghế/thùng rác thì bị chặn như vật thường
     const v = probeVault(P.x, P.z, dx, dz, P.y);
     return v ? vault(v, dx, dz, speed) : null;
   }
