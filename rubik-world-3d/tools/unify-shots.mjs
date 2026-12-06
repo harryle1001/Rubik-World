@@ -42,6 +42,22 @@ for (const a of A) {
   if (a.id === 'reg:coral') { await B(async () => { const { REGIONS } = await import('/js/island/regions/plan.js'), R = REGIONS.find(r => r.id === 'coral');
     const c = R.toWorld(-22.5, 24.5), lk = R.toWorld(-21.5, -22), y0 = R.h(-22.5, 24.5);
     window.__cam = { cam: [c[0], y0 + 4.0, c[1]], look: [lk[0], 1.4, lk[1]] }; }); await page.waitForTimeout(2500); }
+  // N6 (spawn, plaza): giữ mức 0 (Cao) tránh tự hạ tắt lớp detail khi đo, đặt camera khớp khung concept, ẩn bảng chỉ đường che hình
+  if (a.id === 'spawn' || a.id === 'plaza') {
+    await B(id => {
+      const c = __island, P = c.player;
+      if (c.setQuality) c.setQuality(0, true);
+      P.teleport(-120, 9);
+      for (const el of document.querySelectorAll('body > div, body > aside, #stSay, .toast')) {
+        const tx = el.textContent || '';
+        if (/Biển chỉ đường|Nói chuyện với Coach|Loài mới trong Sổ tay|Bí mật/.test(tx)) el.style.display = 'none';
+      }
+      window.__cam = id === 'spawn'
+        ? { cam: [-78.8, 5.2, 18.6], look: [-60.5, 3.2, 1.5] }
+        : { cam: [-105.5, 7.2, 22.0], look: [-87.5, 2.3, 4.2] };
+    }, a.id);
+    await page.waitForTimeout(2500);
+  }
   const g = await B(() => ({ ...window.__ri }));
   await page.screenshot({ path: `${OUT}/${a.id.replace(/[:\s]/g, '_')}-ground.jpg`, type: 'jpeg', quality: 72 });
   if (a.id === 'mp:Hải đăng Mũi Sóng') await B(async () => { const lp = await import('/js/island/lighthouse/plan.js'), p = lp.toWorld(16, 4); __island.player.teleport(p[0], p[1]); });

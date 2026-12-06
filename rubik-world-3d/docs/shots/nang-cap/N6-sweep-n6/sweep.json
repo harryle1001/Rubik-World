@@ -1,0 +1,525 @@
+{
+ "sum": {
+  "mobile": false,
+  "spots": 25,
+  "skipped": 0,
+  "dashes": 360,
+  "pen": 2,
+  "deep": 2,
+  "lowStep": 0,
+  "doors": 0,
+  "doorStuck": 0,
+  "modes": [
+   "run",
+   "bike",
+   "broom"
+  ],
+  "minutes": 41.6,
+  "errors": [
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+ },
+ "spots": [
+  {
+   "name": "N6 (-98, -13)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -98.3,
+    -12.8,
+    1.2
+   ],
+   "cands": 85,
+   "dashes": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-98, -2)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -98,
+    -2,
+    1.2
+   ],
+   "cands": 76,
+   "dashes": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-98, 9)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -98,
+    9,
+    1.2
+   ],
+   "cands": 77,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-98, 20)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -98,
+    20,
+    1.2
+   ],
+   "cands": 80,
+   "dashes": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-98, 31)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -98,
+    31,
+    1
+   ],
+   "cands": 73,
+   "dashes": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-98, 42)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -98,
+    42,
+    1
+   ],
+   "cands": 63,
+   "dashes": 12,
+   "pen": 1,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-88, -24)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -88,
+    -24,
+    1.2
+   ],
+   "cands": 80,
+   "dashes": 6,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-88, -13)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -88,
+    -13,
+    1
+   ],
+   "cands": 82,
+   "dashes": 6,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-88, -2)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -88,
+    -2,
+    1.2
+   ],
+   "cands": 82,
+   "dashes": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-88, 9)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -81.5,
+    9,
+    1
+   ],
+   "cands": 100,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-88, 20)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -88.1,
+    19.6,
+    1.2
+   ],
+   "cands": 90,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-88, 31)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -88,
+    31,
+    1.2
+   ],
+   "cands": 85,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-88, 42)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -87.3,
+    42.2,
+    1
+   ],
+   "cands": 69,
+   "dashes": 6,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-78, -2)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -78,
+    -2,
+    1.2
+   ],
+   "cands": 102,
+   "dashes": 6,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-78, 9)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -78,
+    9,
+    1
+   ],
+   "cands": 99,
+   "dashes": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-78, 20)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -78,
+    20,
+    1
+   ],
+   "cands": 97,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-78, 31)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -78,
+    31,
+    1
+   ],
+   "cands": 94,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-78, 42)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -78,
+    42,
+    1
+   ],
+   "cands": 88,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-68, -24)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -68,
+    -24,
+    1.2
+   ],
+   "cands": 82,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-68, -13)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -68,
+    -13,
+    1.2
+   ],
+   "cands": 102,
+   "dashes": 18,
+   "pen": 1,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-68, -2)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -68,
+    -2,
+    1.2
+   ],
+   "cands": 105,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-68, 9)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -68,
+    9,
+    1.2
+   ],
+   "cands": 100,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 2
+  },
+  {
+   "name": "N6 (-68, 20)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -67.7,
+    20,
+    1.2
+   ],
+   "cands": 103,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-68, 31)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -68,
+    31,
+    1.2
+   ],
+   "cands": 90,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "N6 (-68, 42)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -68,
+    42,
+    1
+   ],
+   "cands": 93,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0
+  }
+ ],
+ "pens": [
+  {
+   "spot": "N6 (-98, 42)",
+   "zone": "",
+   "mode": "bike",
+   "slant": 0.61,
+   "target": "noel-kit",
+   "d": 0.06618208167113608,
+   "x": -85.60697578615512,
+   "y": 1.499999952316279,
+   "z": 40.94110811404501,
+   "name": "Mesh",
+   "par": "",
+   "from": [
+    -85.67315050645384,
+    40.94209519444259,
+    1.0499999523162842
+   ],
+   "to": [
+    -85.03282826491677,
+    40.93254397110685,
+    1.2
+   ],
+   "h": 0.45,
+   "t": 1.7000000000003865,
+   "v": 12.80786943834254,
+   "path": [
+    [
+     -87.93,
+     41
+    ],
+    [
+     -87.42,
+     40.98
+    ],
+    [
+     -86.88,
+     40.97
+    ],
+    [
+     -86.29,
+     40.95
+    ],
+    [
+     -85.67,
+     40.94
+    ],
+    [
+     -85.03,
+     40.93
+    ]
+   ],
+   "shot": "01-xuyen-bike-Mesh.png"
+  },
+  {
+   "spot": "N6 (-68, -13)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "target": "school-front",
+   "d": 0.1481244279896968,
+   "x": -57.66393280029297,
+   "y": 2.23938317561274,
+   "z": -11.648690295596433,
+   "name": "school-front",
+   "par": "school-front-root",
+   "from": [
+    -57.81080733861585,
+    -11.66789227881991,
+    1.78938317561274
+   ],
+   "to": [
+    -57.61377087303061,
+    -11.642132259760217,
+    1.8624530556021115
+   ],
+   "h": 0.45,
+   "t": 1.9499999999982265,
+   "v": 3.9742645786284463,
+   "path": [
+    [
+     -59.15,
+     -11.84
+    ],
+    [
+     -58.68,
+     -11.78
+    ],
+    [
+     -58.2,
+     -11.72
+    ],
+    [
+     -58.01,
+     -11.69
+    ],
+    [
+     -57.81,
+     -11.67
+    ],
+    [
+     -57.61,
+     -11.64
+    ]
+   ],
+   "shot": "02-xuyen-run-school-front.png"
+  }
+ ],
+ "deeps": [
+  {
+   "spot": "N6 (-68, 9)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "d": 0.21178373297112385,
+   "x": -58.999753713728886,
+   "y": 2.1,
+   "z": 7.054671287536621,
+   "name": "gate-body",
+   "par": "gate-root",
+   "at": [
+    -58.85,
+    7.204425001265502,
+    1.5
+   ],
+   "t": 1.3499999999987722
+  },
+  {
+   "spot": "N6 (-68, 9)",
+   "zone": "",
+   "mode": "broom",
+   "slant": 0,
+   "d": 0.20310356181426137,
+   "x": -58.94993283022866,
+   "y": 2.1,
+   "z": 7.054671287536621,
+   "name": "gate-body",
+   "par": "gate-root",
+   "at": [
+    -58.94993283022866,
+    7.2577748493508825,
+    1.5
+   ],
+   "t": 1.3999999999987267
+  }
+ ],
+ "doors": [],
+ "okShots": 0
+}
