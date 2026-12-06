@@ -1,0 +1,48 @@
+// detail/reg_future.js — LỚP CHI TIẾT đợt 2: Thành phố Tương lai (concept reg_future/chi-tiet.json). Toạ độ cục bộ vùng (u, v), y tuyệt đối (FUT_Y).
+// Thêm: 12 tấm pin mặt trời trên mái tháp · 8 vườn bậc trên thân tháp · 8 cụm băng ghế + cây chậu quanh quảng trường (vòng r 17,8 m)
+//       · vạch đường phát sáng (vòng r 28,8 m + 4 trục đứt nét) · 16 chậu hoa đá · 40 khóm cỏ chân tường · 6 bạn nhỏ.
+// Lần vẽ thêm: 3 (khối tĩnh, vạch sáng, cỏ). Không đăng ký va chạm → không chặn lối đi. Bỏ: xe bay nhỏ (vật động).
+import { THREE, Batch, COL, S, rng, detailGroup, addStatic, addGlow, addInstanced, tuftGeo, bench, pot, kid, solarPanel } from './common.js';
+import { FUT_Y } from '../regions/plan.js';
+
+const TOWERS = [[-55, -55, 13, 13, 55], [-21, -76, 13, 8, 34], [21, -55, 8, 13, 34], [55, -80, 13, 13, 55], [89, -34, 13, 8, 34], [-100, -40, 13, 13, 21], [110, 8, 8, 13, 21], [-89, 0, 8, 8, 34]];
+// điểm giữa mặt tháp quay về quảng trường (gốc 0,0) → [x, z, pháp tuyến x, pháp tuyến z]
+function faceToPlaza(u, v, w, d) { return Math.abs(u) / w > Math.abs(v) / d ? [u - Math.sign(u) * w / 2, v, -Math.sign(u), 0] : [u, v - Math.sign(v) * d / 2, 0, -Math.sign(v)]; }
+
+export function buildDetail(ctx, root) {
+  const g = detailGroup('reg_future'), b = new Batch(), glow = new Batch(), rnd = rng(5503), Y = FUT_Y;
+  // --- 12 tấm pin trên mái (2 trên 4 tháp cao, 1 trên 4 tháp thấp) ---
+  TOWERS.forEach(([u, v, w, d, h], i) => { const top = Y + h + 0.6, n = i < 4 ? 2 : 1;
+    for (let k = 0; k < n; k++) solarPanel(b, u + (n === 1 ? 0 : (k ? 1 : -1) * w * 0.22), top, v, Math.min(2.6, w * 0.34), 1.6, 0); });
+  // --- 8 vườn bậc trên thân tháp: kệ 4,2 × 1 × 2,6 m nhô ra mặt tháp về phía quảng trường, cây bụi + hàng rào cây ---
+  TOWERS.forEach(([u, v, w, d, h]) => { const [fx, fz, nx, nz] = faceToPlaza(u, v, w, d), y0 = Y + Math.round(h * 0.5 / 3.4) * 3.4, along = nx ? 0 : 1;
+    const sx = along ? Math.min(4.2, w - 2) : 2.6, sz = along ? 2.6 : Math.min(4.2, d - 2), cx = fx + nx * 1.3, cz = fz + nz * 1.3;
+    b.box(cx - sx / 2, cx + sx / 2, y0, y0 + 0.5, cz - sz / 2, cz + sz / 2, COL.stone); b.box(cx - sx / 2 + 0.15, cx + sx / 2 - 0.15, y0 + 0.5, y0 + 0.9, cz - sz / 2 + 0.15, cz + sz / 2 - 0.15, COL.greenD);
+    for (let k = 0; k < 3; k++) b.add(new THREE.IcosahedronGeometry(0.5, 0), k % 2 ? COL.green : COL.grass, cx + (along ? (k - 1) * 1.2 : 0), y0 + 1.1, cz + (along ? 0 : (k - 1) * 1.2), k); });
+  // --- 8 cụm băng ghế + cây chậu quanh quảng trường: vòng r 17,8, mỗi 45° (lệch 22,5° để chừa trục đi) ---
+  for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * 6.2832, r = 17.8, x = Math.cos(a) * r, z = Math.sin(a) * r, tx = -Math.sin(a), tz = Math.cos(a);
+    bench(b, x, Y, z, Math.atan2(-Math.cos(a), -Math.sin(a)), COL.cream, COL.ironL);
+    const px = x + tx * 1.9, pz = z + tz * 1.9;
+    b.box(px - 0.55, px + 0.55, Y, Y + 0.45, pz - 0.55, pz + 0.55, COL.stone); b.cyl(px, Y + 0.45, pz, 0.08, 1.0, COL.woodD, 5); b.add(new THREE.IcosahedronGeometry(0.62, 0), i % 2 ? COL.green : COL.grass, px, Y + 1.7, pz, i); }
+  // --- vạch đường phát sáng (xanh dương/vàng): vòng r 28,8 + 4 trục đứt nét (đoạn 2,6 m, cách 4,2 m) ---
+  const NR = 55, RR = 28.8;
+  for (let k = 0; k < NR; k++) { const a0 = k / NR * 6.2832, a1 = (k + 1) / NR * 6.2832, x0 = Math.cos(a0) * RR, z0 = Math.sin(a0) * RR, x1 = Math.cos(a1) * RR, z1 = Math.sin(a1) * RR;
+    glow.add(new THREE.BoxGeometry(0.22, 0.03, Math.hypot(x1 - x0, z1 - z0) + 0.04), k % 8 === 0 ? COL.yellow : COL.blue, (x0 + x1) / 2, Y + 0.04, (z0 + z1) / 2, Math.atan2(x1 - x0, z1 - z0)); }
+  for (let q = 0; q < 4; q++) { const ux = Math.cos(q * 1.5708), uz = Math.sin(q * 1.5708);
+    for (let s = RR + 3.4; s < 89; s += S[1] + S[0]) glow.add(new THREE.BoxGeometry(0.22, 0.03, S[0]), COL.blue, ux * (s + S[0] / 2), Y + 0.04, uz * (s + S[0] / 2), Math.atan2(ux, uz)); }
+  // --- 16 chậu hoa đá: 8 chân tháp (mặt quay quảng trường) · 4 kiốt năng lượng · 4 nhà máy tái chế ---
+  TOWERS.forEach(([u, v, w, d], i) => { const [fx, fz, nx, nz] = faceToPlaza(u, v, w, d); pot(b, fx + nx * 0.7 - nz * 1.6, Y, fz + nz * 0.7 + nx * 1.6, i % 2 ? COL.yellow : COL.redF); });
+  for (const [x, z] of [[-3.6, 30.4], [3.6, 30.4], [-3.6, 37.6], [3.6, 37.6]]) pot(b, x, Y, z, COL.redF);
+  for (const x of [-86, -80, -74, -66]) pot(b, x, Y, 54.3, COL.pink);
+  // --- 6 bạn nhỏ quanh quảng trường ---
+  const shirts = [COL.red, COL.blue, COL.yellow];
+  for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832 + 0.5, r = 22 + (i % 2) * 2.6; kid(b, Math.cos(a) * r, Y, Math.sin(a) * r, a + 2, shirts[i % 3]); }
+  addStatic(g, b); addGlow(g, glow);
+  // --- 40 khóm cỏ chân tháp / kiốt / công viên ---
+  const t = [];
+  TOWERS.forEach(([u, v, w, d], i) => { for (let k = 0; k < 3; k++) { const a = rnd() * 6.2832, e = rnd() * 2 - 1; t.push([u + (k % 2 ? e * w / 2 : Math.sign(Math.cos(a)) * (w / 2 + 0.25)), Y, v + (k % 2 ? Math.sign(Math.sin(a)) * (d / 2 + 0.25) : e * d / 2), 0.9 + rnd() * 0.5, rnd() * 6.28]); } });
+  for (let i = 0; i < 10; i++) { const x = -3.4 + i * 0.76 + (rnd() - 0.5) * 0.2; t.push([x, Y, 37.7, 0.8 + rnd() * 0.5, rnd() * 6.28]); }
+  for (let i = 0; t.length < 40; i++) t.push([-21 + Math.cos(i * 0.9) * 21.8, Y, 89 + Math.sin(i * 0.9) * 21.8, 0.9 + rnd() * 0.5, rnd() * 6.28]);
+  addInstanced(g, tuftGeo(COL.grass, COL.greenD), t, 0.4, { shadow: false });
+  root.add(g); return g;
+}

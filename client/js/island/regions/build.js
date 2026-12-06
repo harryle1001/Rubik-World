@@ -13,6 +13,7 @@ import { fbm } from '../terrain.js';
 import { PEAK, SNOW_Y, TERRACE, ISLETS, REEF_Y, FUT_Y, FUT_RW } from './plan.js';
 import { buildDetail as detailSnow } from '../detail/reg_snow.js';   // lớp chi tiết đợt 2 (detail-layer.js)
 import { buildDetail as detailVillage } from '../detail/reg_village.js';
+import { buildDetail as detailFuture } from '../detail/reg_future.js';
 import { vnRoof, vnColumn, brickYard, lantern, VN } from '../rooms/vn.js';   // arch-coast: mái ngói cong, cột lim, sân gạch
 
 const C = new THREE.Color(), C2 = new THREE.Color();
@@ -272,6 +273,7 @@ function future(R) {
     meshes(g, b, glow);
     const sp = sign('🌆 Thành phố Tương lai'); sp.position.set(-R.R + 13, 8, 0); g.add(sp);
     const sp2 = sign('⚡ Năng lượng sạch', 5.3); sp2.position.set(0, Y + 6, 34); g.add(sp2);
+    detailFuture(null, g);   // lớp chi tiết đợt 2
     const o = new THREE.Object3D(); let spin = 0, pa = 0;
     return { group: g, boxes, update(dt, t, wind) {
       spin += dt * (0.4 + wind * 1.6);
