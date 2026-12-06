@@ -24,9 +24,17 @@ for (const a of A) {
   // trainA: camera người chơi kẹt trong tường nhà ga → đặt camera mặt đất từ phía phố (lat −34 m, cao 2,2 m) nhìn vào cửa ga
   if (a.id === 'trainA') { await B(async () => { const r = await import('/js/island/train/route.js'), p = r.at(r.S_A - 8), q = r.at(r.S_A), tp = r.YA + r.PLAT_H, P = lat => [p.x - p.tz * lat, p.z + p.tx * lat], c = P(-36), l = [q.x - q.tz * -19, q.z + q.tx * -19];
     window.__cam = { cam: [c[0], tp + 2.4, c[1]], look: [l[0], tp + 4.5, l[1]] }; }); await page.waitForTimeout(2500); }
+  if (a.id === 'G') { await B(([x, z]) => { const fz = z - 8, y = __island.terrain.heightAt(x, fz); __island.player.teleport(x + 2.2, fz + 7.2);
+    window.__cam = { cam: [x - 4.5, y + 4.5, fz + 10.6], look: [x + 10.5, y + 1.8, fz - 2.8] }; }, [m.x, m.z]); await page.waitForTimeout(2500); }
+  if (a.id === 'I') { await B(async () => { const { TF } = await import('/js/island/detail/kit-n2.js'), [px, pz] = TF.W(-1.2, 6.2), [cx, cz] = TF.W(-13.8, 12.8), [lx, lz] = TF.W(1.5, -0.5);
+    __island.player.teleport(px, pz); const cy = __island.terrain.heightAt(cx, cz), ly = __island.terrain.heightAt(lx, lz);
+    window.__cam = { cam: [cx, cy + 4.8, cz], look: [lx, ly + 1.8, lz] }; }); await page.waitForTimeout(2500); }
   const g = await B(() => ({ ...window.__ri }));
   await page.screenshot({ path: `${OUT}/${a.id.replace(/[:\s]/g, '_')}-ground.jpg`, type: 'jpeg', quality: 72 });
-  await B(([x, z]) => { const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0); window.__cam = { cam: [x + 42, y + 55, z + 42], look: [x, y, z] }; }, [m.x, m.z]);
+  if (a.id === 'G') await B(([x, z]) => { const y = __island.terrain.heightAt(x, z); window.__cam = { cam: [x + 35, y + 46, z + 42], look: [x - 5, y, z - 2] }; }, [m.x, m.z]);
+  else if (a.id === 'I') await B(async () => { const { TF } = await import('/js/island/detail/kit-n2.js'), [cx, cz] = TF.W(0, 56), [lx, lz] = TF.W(0, -4), ly = __island.terrain.heightAt(lx, lz);
+    window.__cam = { cam: [cx, ly + 42, cz], look: [lx, ly, lz] }; });
+  else await B(([x, z]) => { const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0); window.__cam = { cam: [x + 42, y + 55, z + 42], look: [x, y, z] }; }, [m.x, m.z]);
   await clear(); await page.waitForTimeout(2500);
   const t = await B(() => ({ ...window.__ri }));
   await page.screenshot({ path: `${OUT}/${a.id.replace(/[:\s]/g, '_')}-top.jpg`, type: 'jpeg', quality: 72 });
