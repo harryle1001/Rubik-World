@@ -63,11 +63,18 @@ for (const a of A) {
   if (a.id === 'C') { await B(() => { window.__cam = { cam: [147.5, 7.6, -158.0], look: [167.5, 3.0, -178.0] }; }); await page.waitForTimeout(2000); }
   if (a.id === 'D') { await B(() => { __island.setQuality && __island.setQuality(0, true); const y = Math.max(__island.terrain.heightAt(223, 0), 1.2); window.__cam = { cam: [217.9, y + 6.4, 5.8], look: [233.5, y + 2.2, -7.0] }; }); await page.waitForTimeout(2500); }
   if (a.id === 'K') { await B(() => { __island.setQuality && __island.setQuality(0, true); const y = Math.max(__island.terrain.heightAt(157.7, 157.7), 1.2); window.__cam = { cam: [148.5, y + 5.8, 173.5], look: [173.5, y + 5.2, 143.5] }; }); await page.waitForTimeout(2500); }
+  if (a.id === 'F') { await B(() => { __island.player.teleport(8.5, 236); window.__cam = { cam: [7.5, 4.4, 245], look: [20, 2.2, 196] }; }); await clear(); await page.waitForTimeout(2500); }
+  if (a.id === 'H') { await B(() => { __island.player.teleport(-233, 6); window.__cam = { cam: [-246, 10.2, 14.5], look: [-194, 2.8, -11.5] }; }); await clear(); await page.waitForTimeout(2500); }
   const g = await B(() => ({ ...window.__ri }));
   await page.screenshot({ path: `${OUT}/${a.id.replace(/[:\s]/g, '_')}-ground.jpg`, type: 'jpeg', quality: 72 });
   if (a.id === 'mp:Hải đăng Mũi Sóng') await B(async () => { const lp = await import('/js/island/lighthouse/plan.js'), p = lp.toWorld(16, 4); __island.player.teleport(p[0], p[1]); });
-  if (a.id === 'D') await B(([x, z]) => { const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0); window.__cam = { cam: [x + 43, y + 56, z + 46], look: [x - 3, y + 1, z - 1] }; }, [m.x, m.z]);
-  else await B(([x, z]) => { const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0); window.__cam = { cam: [x + 42, y + 55, z + 42], look: [x, y, z] }; }, [m.x, m.z]);
+  await B(([x, z, id]) => {
+    const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0);
+    if (id === 'D') window.__cam = { cam: [x + 43, y + 56, z + 46], look: [x - 3, y + 1, z - 1] };
+    else if (id === 'F') window.__cam = { cam: [42, y + 48, 268], look: [-4, y, 218] };
+    else if (id === 'H') window.__cam = { cam: [-176, y + 55, 48], look: [-228, y, -2] };
+    else window.__cam = { cam: [x + 42, y + 55, z + 42], look: [x, y, z] };
+  }, [m.x, m.z, a.id]);
   await clear(); await page.waitForTimeout(2500);
   const t = await B(() => ({ ...window.__ri }));
   await page.screenshot({ path: `${OUT}/${a.id.replace(/[:\s]/g, '_')}-top.jpg`, type: 'jpeg', quality: 72 });
