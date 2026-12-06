@@ -12,28 +12,28 @@ import bike_lib as bl
 
 
 def _build_velomobile_shell(bm, mat_yel, mat_red, mat_dark, mat_glass, mat_light, mat_amber):
-    """Sculpt streamlined teardrop velomobile shell matching 18-velomobile.jpg and 18-ref.obj bounds."""
+    """Sculpt streamlined teardrop velomobile shell matching 18-velomobile.jpg, Flow 4 views, and 18-ref.obj bounds."""
     # Longitudinal stations: (y, half_width, z_bottom, z_top, cockpit_dip)
-    # Front nose is -Y (-1.29), tail is +Y (+1.20). Front wheels at x=±0.42, y=-0.75, r=0.34.
+    # Front nose is -Y (-1.28), tail is +Y (+1.22). Front wheels at x=±0.42, y=-0.75, r=0.34.
     # Rear wheel at x=0, y=+0.60, r=0.34.
     stations = [
-        (-1.29, 0.06, 0.37, 0.45, 0.0),   # rounded nose tip
-        (-1.22, 0.22, 0.26, 0.56, 0.0),   # nose cone
-        (-1.04, 0.40, 0.17, 0.67, 0.0),   # ahead of front wheels
-        (-0.75, 0.34, 0.16, 0.72, 0.0),   # narrowed waist between front wheel wells
-        (-0.48, 0.48, 0.15, 0.73, 0.0),   # behind front wheel wells
-        (-0.28, 0.50, 0.15, 0.71, 0.20),  # cockpit front rim
-        (-0.04, 0.48, 0.15, 0.69, 0.30),  # cockpit mid
-        (+0.18, 0.46, 0.16, 0.74, 0.24),  # cockpit rear rim
-        (+0.30, 0.44, 0.17, 0.94, 0.0),   # headrest fairing peak!
-        (+0.58, 0.38, 0.20, 0.89, 0.0),   # upper body over rear wheel
-        (+0.88, 0.28, 0.25, 0.77, 0.0),   # tapering tail
-        (+1.12, 0.14, 0.32, 0.63, 0.0),   # tail near end
-        (+1.22, 0.03, 0.42, 0.52, 0.0),   # streamlined tail edge
+        (-1.28, 0.10, 0.28, 0.44, 0.0),   # rounded nose tip
+        (-1.20, 0.23, 0.17, 0.56, 0.0),   # nose cone
+        (-1.02, 0.34, 0.12, 0.65, 0.0),   # ahead of front wheels
+        (-0.75, 0.36, 0.11, 0.70, 0.0),   # front wheel station (flush wheel well)
+        (-0.46, 0.39, 0.11, 0.72, 0.0),   # behind front wheel wells
+        (-0.26, 0.40, 0.11, 0.71, 0.22),  # cockpit front rim
+        (-0.02, 0.39, 0.11, 0.70, 0.30),  # cockpit mid
+        (+0.20, 0.38, 0.12, 0.72, 0.24),  # cockpit rear rim
+        (+0.34, 0.36, 0.13, 0.75, 0.0),   # rear deck behind cockpit (narrow fin added separately)
+        (+0.60, 0.33, 0.14, 0.72, 0.0),   # over rear wheel
+        (+0.90, 0.27, 0.17, 0.66, 0.0),   # tapering tail
+        (+1.12, 0.19, 0.20, 0.58, 0.0),   # tail near end
+        (+1.22, 0.10, 0.26, 0.49, 0.0),   # streamlined tail edge
     ]
 
-    # 16 cross-section angles so a crisp horizontal belt band (k=3 & k=12) carries the red stripe!
-    n_c = 16
+    # 20 cross-section angles so flat boat floor + rounded shoulders match front/back Flow ortho views
+    n_c = 20
     rings = []
     for y, hw, zb, zt, dip in stations:
         zm = 0.5 * (zb + zt)
@@ -43,20 +43,26 @@ def _build_velomobile_shell(bm, mat_yel, mat_red, mat_dark, mat_glass, mat_light
             ang = 2.0 * math.pi * k / n_c
             sx = math.sin(ang)
             cz = math.cos(ang)
-            x = sx * hw
-            z = zm + cz * hh
-            if cz < 0:
-                z = zm + (cz * 0.88 - 0.10 * (1.0 - sx * sx)) * hh
-                z = max(zb, z)
-            if dip > 0 and cz > 0.35 and abs(sx) < 0.72:
-                w = max(0.0, (cz - 0.35) / 0.65) * max(0.0, 1.0 - (abs(sx) / 0.72) ** 2)
+            # Taper shoulders above mid-height while keeping sturdy lower skirt
+            taper = (1.0 - 0.18 * max(0.0, cz)) if cz > 0 else (1.0 + 0.04 * (1.0 + cz))
+            x = sx * hw * taper
+            if cz >= 0:
+                z = zm + (cz ** 0.88) * hh
+            else:
+                z = zb + (1.0 - ((-cz) ** 0.45)) * hh * 0.50
+                if abs(sx) < 0.75:
+                    z = zb + 0.015 * (abs(sx) / 0.75) ** 2
+            # Oval cockpit cutout only in inner width (preserving yellow side gunwales!)
+            if dip > 0 and cz > 0.42 and abs(sx) < 0.60:
+                w = max(0.0, (cz - 0.42) / 0.58) * max(0.0, 1.0 - (abs(sx) / 0.60) ** 2)
                 z -= dip * w
-            if y > 0.25 and y < 0.95 and cz < -0.45 and abs(sx) < 0.35:
-                z = max(z, 0.52)
+            # Rear wheel tunnel clearance underneath
+            if 0.28 < y < 0.92 and cz < -0.55 and abs(sx) < 0.35:
+                z = max(z, 0.38)
             ring.append(bm.verts.new(Vector((x, y, z))))
         rings.append(ring)
 
-    # Skin lofted rings with red racing stripe along upper-flank belt (k=3 on +X side, k=12 on -X side)
+    # Skin lofted rings with crisp single horizontal red racing stripe & curved nose band
     for i in range(len(rings) - 1):
         r0, r1 = rings[i], rings[i + 1]
         for k in range(n_c):
@@ -64,14 +70,15 @@ def _build_velomobile_shell(bm, mat_yel, mat_red, mat_dark, mat_glass, mat_light
             f = bm.faces.new((r0[k], r0[kn], r1[kn], r1[k]))
             f.smooth = True
             ang_mid = 2.0 * math.pi * ((k + 0.5) % n_c) / n_c
+            sx = math.sin(ang_mid)
             cz = math.cos(ang_mid)
-            if stations[i][4] > 0.15 and stations[i + 1][4] > 0.15 and cz > 0.45:
+            if stations[i][4] > 0.15 and stations[i + 1][4] > 0.15 and cz > 0.45 and abs(sx) < 0.58:
                 f.material_index = mat_dark
             elif i == 0:
                 f.material_index = mat_red
-            elif k in (3, 12) or (i == 1 and cz > -0.25 and cz < 0.55):
+            elif k in (4, 15) or (i == 1 and -0.10 < cz < 0.25):
                 f.material_index = mat_red
-            elif i == len(rings) - 2 and abs(math.sin(ang_mid)) < 0.40:
+            elif i == len(rings) - 2 and abs(sx) < 0.30:
                 f.material_index = mat_red
             else:
                 f.material_index = mat_yel
@@ -81,20 +88,48 @@ def _build_velomobile_shell(bm, mat_yel, mat_red, mat_dark, mat_glass, mat_light
     f_tail = bm.faces.new(rings[-1])
     f_tail.material_index = mat_red
 
-    # Curved tinted windshield visor seated directly on front cockpit rim (y=-0.28..0.32, z=0.63..0.82)
+    # Central streamlined headrest fairing fin (x in [-0.13..+0.13], y in [+0.20..+1.04], peak z=0.95)
+    fin_stations = [
+        (+0.18, 0.11, 0.66, 0.88),
+        (+0.30, 0.12, 0.66, 0.95),
+        (+0.46, 0.11, 0.65, 0.92),
+        (+0.66, 0.09, 0.63, 0.83),
+        (+0.88, 0.06, 0.59, 0.70),
+        (+1.08, 0.03, 0.54, 0.59),
+    ]
+    fin_rings = []
+    for fy, fhw, fzb, fzt in fin_stations:
+        fring = []
+        for k in range(10):
+            ang = 2.0 * math.pi * k / 10
+            fx = math.sin(ang) * fhw
+            fz = fzb + (0.5 + 0.5 * math.cos(ang)) * (fzt - fzb)
+            fring.append(bm.verts.new(Vector((fx, fy, fz))))
+        fin_rings.append(fring)
+    for i in range(len(fin_rings) - 1):
+        r0, r1 = fin_rings[i], fin_rings[i + 1]
+        for k in range(10):
+            kn = (k + 1) % 10
+            ff = bm.faces.new((r0[k], r0[kn], r1[kn], r1[k]))
+            ff.smooth = True
+            ff.material_index = mat_yel
+    bm.faces.new(list(reversed(fin_rings[0]))).material_index = mat_dark
+    bm.faces.new(fin_rings[-1]).material_index = mat_yel
+
+    # Curved tinted windshield visor seated on front cockpit rim (z=0.67..0.87)
     visor_pts_bot = [
-        Vector((-0.24, -0.20, 0.63)),
-        Vector((-0.14, -0.27, 0.65)),
-        Vector((0.0, -0.29, 0.66)),
-        Vector((+0.14, -0.27, 0.65)),
-        Vector((+0.24, -0.20, 0.63)),
+        Vector((-0.22, -0.20, 0.67)),
+        Vector((-0.14, -0.26, 0.69)),
+        Vector((0.0, -0.28, 0.70)),
+        Vector((+0.14, -0.26, 0.69)),
+        Vector((+0.22, -0.20, 0.67)),
     ]
     visor_pts_top = [
-        Vector((-0.20, -0.18, 0.72)),
-        Vector((-0.12, -0.23, 0.80)),
-        Vector((0.0, -0.25, 0.83)),
-        Vector((+0.12, -0.23, 0.80)),
-        Vector((+0.20, -0.18, 0.72)),
+        Vector((-0.18, -0.17, 0.77)),
+        Vector((-0.10, -0.22, 0.85)),
+        Vector((0.0, -0.24, 0.88)),
+        Vector((+0.10, -0.22, 0.85)),
+        Vector((+0.18, -0.17, 0.77)),
     ]
     for i in range(len(visor_pts_bot) - 1):
         v0 = bm.verts.new(visor_pts_bot[i])
@@ -105,18 +140,19 @@ def _build_velomobile_shell(bm, mat_yel, mat_red, mat_dark, mat_glass, mat_light
         fv.material_index = mat_glass
         fv.smooth = True
 
-    # Side rearview mirrors anchored cleanly on cockpit rim
+    # Side rearview mirrors seated cleanly on upper body edge (x=±0.35, z=0.75)
     for sx in (-1, 1):
-        bl.add_cylinder(bm, Vector((sx * 0.30, -0.20, 0.65)), Vector((sx * 0.34, -0.20, 0.71)), 0.008, segs=5, mat_idx=mat_yel)
-        bl.add_ellipsoid(bm, Vector((sx * 0.35, -0.20, 0.73)), (0.030, 0.042, 0.022), segs_u=8, segs_v=6, mat_idx=mat_yel)
-    # Headrest cushion & seat pad
-    bl.add_box(bm, Vector((0, +0.23, 0.80)), (0.16, 0.07, 0.16), rot_euler=(-0.15, 0, 0), mat_idx=mat_dark)
-    bl.add_box(bm, Vector((0, +0.20, 0.38)), (0.28, 0.26, 0.06), mat_idx=mat_dark)
+        bl.add_cylinder(bm, Vector((sx * 0.29, -0.18, 0.68)), Vector((sx * 0.34, -0.18, 0.73)), 0.008, segs=5, mat_idx=mat_yel)
+        bl.add_ellipsoid(bm, Vector((sx * 0.36, -0.18, 0.75)), (0.036, 0.044, 0.024), segs_u=8, segs_v=6, mat_idx=mat_yel)
+    # Headrest cushion & seat pad + rear vertical taillight strip
+    bl.add_box(bm, Vector((0, +0.18, 0.82)), (0.13, 0.06, 0.16), rot_euler=(-0.15, 0, 0), mat_idx=mat_dark)
+    bl.add_box(bm, Vector((0, +0.12, 0.38)), (0.24, 0.24, 0.06), mat_idx=mat_dark)
+    bl.add_box(bm, Vector((0, +1.21, 0.40)), (0.045, 0.024, 0.12), rot_euler=(0.20, 0, 0), mat_idx=mat_red)
 
     # Front nose central round headlight + twin amber turn signals
-    bl.add_ellipsoid(bm, Vector((0, -1.29, 0.41)), (0.044, 0.022, 0.044), segs_u=10, segs_v=6, mat_idx=mat_light)
+    bl.add_ellipsoid(bm, Vector((0, -1.28, 0.36)), (0.046, 0.022, 0.046), segs_u=10, segs_v=6, mat_idx=mat_light)
     for sx in (-1, 1):
-        bl.add_ellipsoid(bm, Vector((sx * 0.15, -1.21, 0.44)), (0.022, 0.018, 0.018), segs_u=8, segs_v=5, mat_idx=mat_amber)
+        bl.add_ellipsoid(bm, Vector((sx * 0.15, -1.21, 0.41)), (0.024, 0.018, 0.020), segs_u=8, segs_v=5, mat_idx=mat_amber)
 
 
 def build_bike_18(bake_atlas=True, render_dir=None):
@@ -179,12 +215,22 @@ def build_bike_18(bake_atlas=True, render_dir=None):
 
     parts = [obj_frame, obj_steer, bpy.data.objects["wheel0"], bpy.data.objects["wheel1"], bpy.data.objects["wheel2"], obj_crank]
 
-    if render_dir:
-        bl.render_evidence_views(parts, render_dir, 18)
+    flow_dir = r"E:\CLAUDE CODE\antigravity-viec\ket-qua\20261207-004903-thi-cong-rubik-3d-blender-xe-dap-14-19-that-chi-tie\flow_views\18"
+    if bake_atlas and os.path.isdir(flow_dir):
+        lo_all, hi_all = bl.c3d.world_bbox(parts)
+        bl.project_flow_to_part(obj_frame, {
+            "front": os.path.join(flow_dir, "front.png"),
+            "left": os.path.join(flow_dir, "right_body.png"),
+            "top": os.path.join(flow_dir, "top_body.png"),
+            "back": os.path.join(flow_dir, "back.png"),
+        }, lo_all, hi_all, sharp=7.0, bg_tol=0.075, blend=1.0)
 
     if bake_atlas:
         atlas_png = os.path.join(bl.REPO_ROOT, "blender", "bikes", "tex_18.png")
         bl.bake_single_atlas(parts, atlas_png, tex_size=1024, mat_name="bike_18_mat")
+
+    if render_dir:
+        bl.render_evidence_views(parts, render_dir, 18)
 
     glb_path = os.path.join(bl.OUT_GLB_DIR, "18.glb")
     bl.export_bike_glb(parts, glb_path)

@@ -28,8 +28,8 @@ def _add_bamboo_tube(bm, p0, p1, r, n_nodes=2, mat_bamboo=0, mat_wrap=1, wrap_en
         rads.append(r + bulge)
     bl.add_tube(bm, pts, rads, segs=8, mat_idx=mat_bamboo)
     if wrap_ends:
-        bl.add_cylinder(bm, a, a.lerp(b, 0.12), r * 1.16, r * 1.12, segs=8, mat_idx=mat_wrap)
-        bl.add_cylinder(bm, b.lerp(a, 0.12), b, r * 1.12, r * 1.16, segs=8, mat_idx=mat_wrap)
+        bl.add_cylinder(bm, a, a.lerp(b, 0.15), r * 1.24, r * 1.15, segs=8, mat_idx=mat_wrap)
+        bl.add_cylinder(bm, b.lerp(a, 0.15), b, r * 1.15, r * 1.24, segs=8, mat_idx=mat_wrap)
 
 
 def build_bike_17(bake_atlas=True, render_dir=None):
@@ -46,9 +46,40 @@ def build_bike_17(bake_atlas=True, render_dir=None):
     r_w = anc["banh"][0]["r"]            # 0.34
     p_stand = bl.g2b(anc["chan_chong"])  # (0.07, +0.10, 0.30)
 
-    # Materials matching 17-xe-dap-tre.jpg
+    # Materials matching 17-xe-dap-tre.jpg with procedural bamboo grain & woven twine wrap shaders
     m_bamboo = bl.make_material("bamboo", bl.srgb("#c99d57"), roughness=0.52, metallic=0.0)
+    nt_b = m_bamboo.node_tree
+    bsdf_b = nt_b.nodes["Principled BSDF"]
+    tc_b = nt_b.nodes.new("ShaderNodeTexCoord")
+    noise_b = nt_b.nodes.new("ShaderNodeTexNoise")
+    noise_b.inputs["Scale"].default_value = 32.0
+    noise_b.inputs["Detail"].default_value = 4.0
+    ramp_b = nt_b.nodes.new("ShaderNodeValToRGB")
+    ramp_b.color_ramp.elements[0].position = 0.25
+    ramp_b.color_ramp.elements[0].color = (*bl.srgb("#ab7c3a"), 1.0)
+    ramp_b.color_ramp.elements[1].position = 0.78
+    ramp_b.color_ramp.elements[1].color = (*bl.srgb("#dfb772"), 1.0)
+    nt_b.links.new(tc_b.outputs["Object"], noise_b.inputs["Vector"])
+    nt_b.links.new(noise_b.outputs["Fac"], ramp_b.inputs["Fac"])
+    nt_b.links.new(ramp_b.outputs["Color"], bsdf_b.inputs["Base Color"])
+
     m_twine = bl.make_material("twine", bl.srgb("#decfa8"), roughness=0.85, metallic=0.0)
+    nt_t = m_twine.node_tree
+    bsdf_t = nt_t.nodes["Principled BSDF"]
+    tc_t = nt_t.nodes.new("ShaderNodeTexCoord")
+    wave_t = nt_t.nodes.new("ShaderNodeTexWave")
+    wave_t.wave_type = "BANDS"
+    wave_t.bands_direction = "DIAGONAL"
+    wave_t.inputs["Scale"].default_value = 28.0
+    wave_t.inputs["Distortion"].default_value = 2.5
+    ramp_t = nt_t.nodes.new("ShaderNodeValToRGB")
+    ramp_t.color_ramp.elements[0].position = 0.2
+    ramp_t.color_ramp.elements[0].color = (*bl.srgb("#bfa97a"), 1.0)
+    ramp_t.color_ramp.elements[1].position = 0.8
+    ramp_t.color_ramp.elements[1].color = (*bl.srgb("#e6d9b5"), 1.0)
+    nt_t.links.new(tc_t.outputs["Object"], wave_t.inputs["Vector"])
+    nt_t.links.new(wave_t.outputs["Fac"], ramp_t.inputs["Fac"])
+    nt_t.links.new(ramp_t.outputs["Color"], bsdf_t.inputs["Base Color"])
     m_dark = bl.make_material("dark", bl.srgb("#2a2d33"), roughness=0.55, metallic=0.25)
     m_tire = bl.make_material("tire", bl.srgb("#282a2e"), roughness=0.85, metallic=0.04)
     m_silver = bl.make_material("silver", bl.srgb("#c2c7cc"), roughness=0.28, metallic=0.78)
@@ -81,8 +112,8 @@ def build_bike_17(bake_atlas=True, render_dir=None):
 
     # Dark steel front fork + vintage yellow headlight + bamboo fenders
     bl.add_box(bm, p_head_bot - Vector((0, 0.008, 0.01)), (0.074, 0.030, 0.024), mat_idx=I_DARK)
-    bl.add_cylinder(bm, Vector((0, -0.43, 0.76)), Vector((0, -0.48, 0.77)), 0.005, segs=5, mat_idx=I_SIL)
-    bl.add_lamp(bm, Vector((0, -0.505, 0.77)), radius=0.028, length=0.056, mat_body=I_YEL, mat_lens=I_SIL)
+    bl.add_cylinder(bm, Vector((0, -0.43, 0.77)), Vector((0, -0.485, 0.785)), 0.006, segs=5, mat_idx=I_SIL)
+    bl.add_lamp(bm, Vector((0, -0.515, 0.79)), radius=0.034, length=0.064, mat_body=I_YEL, mat_lens=I_SIL)
     for sx in (-1, 1):
         fk = bl.eval_catmull([
             Vector((sx * 0.030, p_head_bot.y - 0.01, p_head_bot.z)),
@@ -154,12 +185,12 @@ def build_bike_17(bake_atlas=True, render_dir=None):
 
     parts = [obj_frame, obj_steer, bpy.data.objects["wheel0"], bpy.data.objects["wheel1"], obj_crank, obj_stand]
 
-    if render_dir:
-        bl.render_evidence_views(parts, render_dir, 17)
-
     if bake_atlas:
         atlas_png = os.path.join(bl.REPO_ROOT, "blender", "bikes", "tex_17.png")
         bl.bake_single_atlas(parts, atlas_png, tex_size=1024, mat_name="bike_17_mat")
+
+    if render_dir:
+        bl.render_evidence_views(parts, render_dir, 17)
 
     glb_path = os.path.join(bl.OUT_GLB_DIR, "17.glb")
     bl.export_bike_glb(parts, glb_path)

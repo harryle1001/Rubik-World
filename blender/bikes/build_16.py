@@ -120,12 +120,12 @@ def build_bike_16(bake_atlas=True, render_dir=None):
 
     parts = [obj_frame, obj_steer, bpy.data.objects["wheel0"], bpy.data.objects["wheel1"], obj_crank, obj_stand]
 
-    if render_dir:
-        bl.render_evidence_views(parts, render_dir, 16)
-
     if bake_atlas:
         atlas_png = os.path.join(bl.REPO_ROOT, "blender", "bikes", "tex_16.png")
         bl.bake_single_atlas(parts, atlas_png, tex_size=1024, mat_name="bike_16_mat")
+
+    if render_dir:
+        bl.render_evidence_views(parts, render_dir, 16)
 
     glb_path = os.path.join(bl.OUT_GLB_DIR, "16.glb")
     bl.export_bike_glb(parts, glb_path)

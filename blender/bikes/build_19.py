@@ -1,5 +1,6 @@
 """Build Bike 19: Xe dap mot banh (Unicycle — frame + wheel0 + crank only, no steer/stand) in Blender 5.3 GPU."""
 import argparse
+import math
 import os
 import sys
 
@@ -46,7 +47,7 @@ def build_bike_19(bake_atlas=True, render_dir=None):
     bl.add_cylinder(bm, Vector((0, 0, 0.975)), p_yen + Vector((0, 0, -0.028)), 0.014, segs=8, mat_idx=I_DARK)
 
     # Curved banana unicycle saddle (red body + yellow front/rear bumper guards)
-    bl.add_saddle(bm, p_yen, length=0.30, width=0.145, thick=0.050, mat_top=I_RED, mat_rail=I_DARK, bumper_mat=I_YEL)
+    bl.add_saddle(bm, p_yen, length=0.32, width=0.150, thick=0.056, mat_top=I_RED, mat_rail=I_DARK, bumper_mat=I_YEL)
     bl.finalize_bmesh(bm, obj_frame)
 
     # ------------------------------------------------------------------ WHEEL0
@@ -61,29 +62,30 @@ def build_bike_19(bake_atlas=True, render_dir=None):
     )
     bl.finalize_bmesh(bm_w, obj_w0)
 
-    # ------------------------------------------------------------------ CRANK (Wider unicycle cranks at wheel center)
+    # ------------------------------------------------------------------ CRANK (Wider unicycle cranks at wheel center, angled 35° matching concept)
     obj_crank = bl.create_part_object("crank", [m_dark, m_red, m_silver])
     bm_c = bmesh.new()
-    # Axle spindle + 2 black crank arms + 2 red platform pedals (matching 19-ref.obj pedal_x=0.24)
     bl.add_cylinder(bm_c, p_crank + Vector((-0.19, 0, 0)), p_crank + Vector((0.19, 0, 0)), 0.013, segs=8, mat_idx=2)
-    for sx, y_dir in ((1, -1.0), (-1, 1.0)):
+    ang_c = math.radians(35.0)
+    cy_arm, cz_arm = math.cos(ang_c) * 0.17, math.sin(ang_c) * 0.17
+    for sx, sdir in ((1, -1.0), (-1, 1.0)):
         arm_x = sx * 0.145
         p0 = p_crank + Vector((arm_x, 0, 0))
-        p1 = p_crank + Vector((arm_x, y_dir * 0.17, 0))
+        p1 = p_crank + Vector((arm_x, sdir * cy_arm, -sdir * cz_arm))
         bl.add_tube(bm_c, [p0, p1], [0.016, 0.012], segs=6, mat_idx=0)
-        p_ped = p_crank + Vector((sx * 0.24, y_dir * 0.17, 0))
+        p_ped = p_crank + Vector((sx * 0.24, sdir * cy_arm, -sdir * cz_arm))
         bl.add_cylinder(bm_c, p1, p_ped, 0.007, segs=5, mat_idx=2)
         bl.add_box(bm_c, p_ped, (0.095, 0.080, 0.026), mat_idx=1)
     bl.finalize_bmesh(bm_c, obj_crank)
 
     parts = [obj_frame, obj_w0, obj_crank]
 
-    if render_dir:
-        bl.render_evidence_views(parts, render_dir, 19)
-
     if bake_atlas:
         atlas_png = os.path.join(bl.REPO_ROOT, "blender", "bikes", "tex_19.png")
         bl.bake_single_atlas(parts, atlas_png, tex_size=1024, mat_name="bike_19_mat")
+
+    if render_dir:
+        bl.render_evidence_views(parts, render_dir, 19)
 
     glb_path = os.path.join(bl.OUT_GLB_DIR, "19.glb")
     bl.export_bike_glb(parts, glb_path)

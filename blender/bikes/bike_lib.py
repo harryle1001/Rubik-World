@@ -495,6 +495,133 @@ def count_tris(objs):
     return total
 
 
+def project_flow_to_part(obj, concepts, world_lo, world_hi, sharp=5.0, bg_tol=0.085, blend=1.0):
+    """Project Flow orthographic views onto `obj` using full-bike world bbox, ignoring cream bg pixels."""
+    concepts = c3d.norm_views(concepts)
+    if not concepts:
+        return
+    c3d._compute_view_visibility(obj)
+    lo = Vector(world_lo)
+    ext = Vector((max(1e-4, world_hi[i] - world_lo[i]) for i in range(3)))
+
+    # Measure background RGB in linear/sRGB space (as sampled by ShaderNodeTexImage sRGB->linear)
+    bg_srgb = None
+    crops = {}
+    for k, p in concepts.items():
+        crops[k] = c3d._crop_norm(p)
+        if bg_srgb is None:
+            arr = c3d.load_rgba(p)
+            b = c3d.np.concatenate([arr[0, :, :3], arr[-1, :, :3], arr[:, 0, :3], arr[:, -1, :3]])
+            bg_srgb = c3d.np.median(b, axis=0)
+    bg_lin = srgb(tuple(float(x) for x in bg_srgb))
+
+    orig_mats = list(obj.data.materials)
+    for si, om in enumerate(orig_mats):
+        fallback = (0.5, 0.5, 0.5, 1.0)
+        if om and om.use_nodes and "Principled BSDF" in om.node_tree.nodes:
+            fallback = tuple(om.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value)
+
+        mat = bpy.data.materials.new(f"{obj.name}_flow_{si}")
+        mat.use_nodes = True
+        nt = mat.node_tree
+        N, L = nt.nodes, nt.links
+        N.clear()
+        out = N.new("ShaderNodeOutputMaterial")
+        bsdf = N.new("ShaderNodeBsdfPrincipled")
+        bsdf.inputs["Roughness"].default_value = 0.65
+        bsdf.inputs["Metallic"].default_value = 0.04
+        L.new(bsdf.outputs[0], out.inputs[0])
+
+        geo = N.new("ShaderNodeNewGeometry")
+        # Normalized position g in [0,1]^3 within full-bike world bbox
+        sub = N.new("ShaderNodeVectorMath"); sub.operation = "SUBTRACT"
+        sub.inputs[1].default_value = (lo.x, lo.y, lo.z)
+        L.new(geo.outputs["Position"], sub.inputs[0])
+        div = N.new("ShaderNodeVectorMath"); div.operation = "DIVIDE"
+        div.inputs[1].default_value = (ext.x, ext.y, ext.z)
+        L.new(sub.outputs[0], div.inputs[0])
+        sep_g = N.new("ShaderNodeSeparateXYZ")
+        L.new(div.outputs[0], sep_g.inputs[0])
+
+        sep_n = N.new("ShaderNodeSeparateXYZ")
+        L.new(geo.outputs["Normal"], sep_n.inputs[0])
+
+        att0 = N.new("ShaderNodeAttribute"); att0.attribute_name = "c3d_vis_0"
+        sep0 = N.new("ShaderNodeSeparateColor"); L.new(att0.outputs["Color"], sep0.inputs[0])
+        att1 = N.new("ShaderNodeAttribute"); att1.attribute_name = "c3d_vis_1"
+        sep1 = N.new("ShaderNodeSeparateColor"); L.new(att1.outputs["Color"], sep1.inputs[0])
+        vis_socks = {
+            "front": sep0.outputs[0], "back": sep0.outputs[1], "right": sep0.outputs[2],
+            "left": sep1.outputs[0], "top": sep1.outputs[1], "bottom": sep1.outputs[2],
+        }
+
+        def mnode(op, a, b=None, c=None):
+            m = N.new("ShaderNodeMath"); m.operation = op
+            for i, x in enumerate((a, b, c)):
+                if x is None:
+                    continue
+                if isinstance(x, (int, float)):
+                    m.inputs[i].default_value = x
+                else:
+                    L.new(x, m.inputs[i])
+            return m.outputs[0]
+
+        acc_c, acc_w = None, None
+        for view, v in c3d.VIEWS.items():
+            src = view if view in concepts else (c3d.OPP[view] if c3d.OPP[view] in concepts else None)
+            if src is None:
+                continue
+            spec = c3d.VIEWS[src]
+            cr = crops[src]
+            g_u = sep_g.outputs["xyz".index(spec["u"][0])]
+            g_v = sep_g.outputs["xyz".index(spec["v"][0])]
+            u = mnode("MULTIPLY_ADD", g_u, -cr["du"] if spec["u"][1] else cr["du"], cr["u0"] + (cr["du"] if spec["u"][1] else 0))
+            vv = mnode("MULTIPLY_ADD", g_v, -cr["dv"] if spec["v"][1] else cr["dv"], cr["v0"] + (cr["dv"] if spec["v"][1] else 0))
+            comb = N.new("ShaderNodeCombineXYZ")
+            L.new(u, comb.inputs[0]); L.new(vv, comb.inputs[1])
+            tex = N.new("ShaderNodeTexImage")
+            tex.image = bpy.data.images.load(concepts[src], check_existing=True)
+            tex.extension = "CLIP"
+            L.new(comb.outputs[0], tex.inputs[0])
+
+            # Reject cream background samples (distance in linear space)
+            dist = N.new("ShaderNodeVectorMath"); dist.operation = "DISTANCE"
+            dist.inputs[1].default_value = bg_lin
+            L.new(tex.outputs["Color"], dist.inputs[0])
+            fg_mask = mnode("GREATER_THAN", dist.outputs["Value"], bg_tol)
+
+            ax, sg = v["n"]
+            nd = mnode("MULTIPLY", sep_n.outputs["xyz".index(ax)], float(sg))
+            nw = mnode("POWER", mnode("MAXIMUM", nd, 0.0), sharp)
+            if src == view and view in vis_socks:
+                nw = mnode("MULTIPLY", nw, vis_socks[view])
+            w = mnode("MULTIPLY", nw, fg_mask)
+
+            sc_ = N.new("ShaderNodeVectorMath"); sc_.operation = "SCALE"
+            L.new(tex.outputs["Color"], sc_.inputs[0]); L.new(w, sc_.inputs["Scale"])
+            if acc_c is None:
+                acc_c, acc_w = sc_.outputs[0], w
+            else:
+                ad = N.new("ShaderNodeVectorMath"); ad.operation = "ADD"
+                L.new(acc_c, ad.inputs[0]); L.new(sc_.outputs[0], ad.inputs[1])
+                acc_c, acc_w = ad.outputs[0], mnode("ADD", acc_w, w)
+
+        # Fallback to slot's original Base Color when acc_w is ~0 (grazing/occluded/bg)
+        safe_w = mnode("MAXIMUM", acc_w, 1e-4)
+        inv = mnode("DIVIDE", 1.0, safe_w)
+        proj_col = N.new("ShaderNodeVectorMath"); proj_col.operation = "SCALE"
+        L.new(acc_c, proj_col.inputs[0]); L.new(inv, proj_col.inputs["Scale"])
+
+        has_hit = mnode("GREATER_THAN", acc_w, 1e-3)
+        mix_fac = mnode("MULTIPLY", has_hit, blend)
+        mix = N.new("ShaderNodeMix"); mix.data_type = "RGBA"
+        mix.inputs["A"].default_value = fallback
+        L.new(mix_fac, mix.inputs["Factor"])
+        L.new(proj_col.outputs[0], mix.inputs["B"])
+        L.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+        obj.data.materials[si] = mat
+
+
 def bake_single_atlas(objs, atlas_path, tex_size=1024, mat_name="bike_atlas_mat"):
     """Bake multi-material parts onto ONE shared 1024x1024 UV atlas image & assign 1 material across all parts."""
     sc = bpy.context.scene
@@ -543,7 +670,7 @@ def bake_single_atlas(objs, atlas_path, tex_size=1024, mat_name="bike_atlas_mat"
     nt = shared.node_tree
     bsdf = nt.nodes.get("Principled BSDF")
     bsdf.inputs["Roughness"].default_value = 0.65
-    bsdf.inputs["Metallic"].default_value = 0.12
+    bsdf.inputs["Metallic"].default_value = 0.04
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = img
     uvn = nt.nodes.new("ShaderNodeUVMap")
@@ -569,6 +696,8 @@ def export_bike_glb(objs, glb_path):
         use_selection=True,
         export_yup=True,
         export_materials="EXPORT",
+        export_image_format="JPEG",
+        export_image_quality=88,
         export_draco_mesh_compression_enable=True,
         export_draco_mesh_compression_level=6,
         export_draco_position_quantization=14,

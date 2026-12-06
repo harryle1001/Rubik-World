@@ -45,9 +45,9 @@ def build_bike_15(bake_atlas=True, render_dir=None):
 
     # Headtube + bullet headlight
     bl.add_cylinder(bm, p_head_bot, p_head_top, 0.021, 0.020, segs=10, mat_idx=I_MINT)
-    bl.add_cylinder(bm, Vector((0, -0.43, 0.72)), Vector((0, -0.47, 0.73)), 0.006, segs=5, mat_idx=I_SIL)
-    bl.add_ellipsoid(bm, Vector((0, -0.495, 0.735)), (0.028, 0.038, 0.028), segs_u=10, segs_v=6, mat_idx=I_YEL)
-    bl.add_ellipsoid(bm, Vector((0, -0.526, 0.735)), (0.023, 0.010, 0.023), segs_u=10, segs_v=5, mat_idx=I_SIL)
+    bl.add_cylinder(bm, Vector((0, -0.43, 0.74)), Vector((0, -0.475, 0.755)), 0.006, segs=5, mat_idx=I_SIL)
+    bl.add_ellipsoid(bm, Vector((0, -0.505, 0.76)), (0.032, 0.044, 0.032), segs_u=10, segs_v=6, mat_idx=I_YEL)
+    bl.add_ellipsoid(bm, Vector((0, -0.540, 0.76)), (0.026, 0.012, 0.026), segs_u=10, segs_v=5, mat_idx=I_SIL)
 
     # Signature sweeping cantilever twin top tubes + S-curved downtube
     top_arch = bl.eval_catmull([
@@ -162,12 +162,12 @@ def build_bike_15(bake_atlas=True, render_dir=None):
 
     parts = [obj_frame, obj_steer, bpy.data.objects["wheel0"], bpy.data.objects["wheel1"], obj_crank, obj_stand]
 
-    if render_dir:
-        bl.render_evidence_views(parts, render_dir, 15)
-
     if bake_atlas:
         atlas_png = os.path.join(bl.REPO_ROOT, "blender", "bikes", "tex_15.png")
         bl.bake_single_atlas(parts, atlas_png, tex_size=1024, mat_name="bike_15_mat")
+
+    if render_dir:
+        bl.render_evidence_views(parts, render_dir, 15)
 
     glb_path = os.path.join(bl.OUT_GLB_DIR, "15.glb")
     bl.export_bike_glb(parts, glb_path)
