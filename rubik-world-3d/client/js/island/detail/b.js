@@ -1,0 +1,32 @@
+// detail/b.js — Lớp chi tiết khu B "Đồi thông & Phố Đà Lạt" (đợt 2, concept Flow nhóm N1). Group 'B-detail', userData.detail = true.
+// Thêm: cột đèn gang ×10 (cách 13 m), dây đèn tròn ×4, ban công con tiện ×8, thông tầng thấp ×24, ghế gỗ ×6, chậu hoa ×16,
+// cỏ chân tường ×40 (InstancedMesh), học sinh ×6. KHÔNG làm: rêu decal, tàu/xe (động). Số đo φ, seed cố định.
+import { Acc, PXM, px2w, rng, makePlacer, scan, finish, pot, lamp, stringLights, balcony, pine, bench, student } from './kit.js';
+import { TOWN_Y } from '../layout.js';
+
+export function buildDetail(ctx, root) {
+  const CX = 0, CZ = -223, W = px2w(CX, CZ), R = rng(0xB0D1), A = new Acc(), H = (x, z) => Math.max(ctx.terrain.heightAt(x, z), TOWN_Y - 0.15);
+  const el = (X, Y, rx, rz) => { const [x, z] = W(X, Y); return { x, z, rx: rx / PXM, rz: rz / PXM }; }, rc = (a, b, c, d) => { const [x0, z0] = W(a, b), [x1, z1] = W(c, d); return [x0, z0, x1, z1]; };
+  // vùng cấm (đọc từ ảnh kiểm kê trên-xuống): 2 hồ, nông trại + kho, đá thác, sân lát trái, bệ gỗ tròn, dải phố nhà
+  const P = makePlacer(ctx, [-64, -256, 64, -190], [el(615, 570, 205, 115), el(930, 565, 112, 75), rc(815, 105, 1275, 395), rc(540, 70, 700, 225), rc(0, 100, 570, 395), rc(35, 425, 240, 615), rc(0, 690, 1330, 810)]);
+  const Z = -190.6, houses = P.boxes.filter(b => b.z0 < -196 && b.z0 > -199 && b.z1 < -193 && b.x1 - b.x0 > 4).sort((a, b) => a.x0 - b.x0);   // 16 nhà mặt phố (hộp tường sau)
+  // 1) cột đèn gang ×10 cách 13 m (Fibonacci) dọc vỉa hè + 4 dây đèn tròn giữa các cặp cột
+  const LX = Array.from({ length: 10 }, (_, i) => (i - 4.5) * 13);
+  LX.forEach(x => lamp(A, x, TOWN_Y, Z));
+  for (const i of [0, 2, 5, 7]) stringLights(A, LX[i], Z, LX[i + 1], Z, 3.0, 9);
+  // 2) ban công con tiện ×8 trên tầng 2 (mỗi nhà thứ hai), nhô ra mặt tiền
+  houses.filter((_, i) => i % 2 === 0).slice(0, 8).forEach(b => balcony(A, (b.x0 + b.x1) / 2, TOWN_Y + 2.55, b.z1 + 0.35, 0, Math.min(2.6, b.x1 - b.x0 - 1.2)));
+  // 3) chậu hoa ×16 + cỏ chân tường ×40: mặt tiền nhà phố (cạnh bậc cửa)
+  const tl = []; let np = 0;
+  for (const b of houses) for (const x of [b.x0 + 0.7, b.x1 - 0.7]) if (np < 16 && P.take(x, b.z1 + 0.75, 0.35)) { pot(A, x, TOWN_Y, b.z1 + 0.75, np++); }
+  for (let i = 0; i < 40; i++) { const b = houses[i % houses.length]; tl.push([b.x0 + 0.5 + R() * (b.x1 - b.x0 - 1), TOWN_Y - 0.02, b.z1 + 0.4 + R() * 0.3, 0.8 + R() * 0.7, R() * 6.28]); }
+  // 4) ghế gỗ ×6: 3 dọc phố, 3 quanh hồ lớn (quay mặt vào hồ)
+  [-39, 13, 52].forEach(x => bench(A, x, TOWN_Y, Z + 0.2, 0));
+  const [hx, hz] = W(615, 570); let nb = 0;
+  for (let k = 0; k < 14 && nb < 3; k++) { const a = Math.PI * 0.12 + k * Math.PI * 2 / 14 * 1.0, x = hx + Math.cos(a) * 20.2, z = hz + Math.sin(a) * 11.6; if (P.take(x, z, 0.9)) { bench(A, x, H(x, z), z, Math.atan2(hx - x, hz - z)); nb++; } }
+  // 5) thông tầng thấp ×24 giữa thông cao (chỗ trống giữa các cây có sẵn)
+  scan(P, R, rc(230, 395, 1280, 690), 24, 1.0, (x, z, i) => pine(A, x, H(x, z), z, 0.85 + R() * 0.3, i), 900);
+  // 6) học sinh ×6 trên vỉa hè (ra khỏi lối đi: sát chân bồn đèn)
+  [-52, -26, -2, 26, 39, 57].forEach((x, i) => student(A, x, TOWN_Y, Z + 0.55, R() * 6.28, i));
+  return finish(root, 'B-detail', A, tl);
+}
