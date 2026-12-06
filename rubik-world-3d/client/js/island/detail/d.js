@@ -1,7 +1,7 @@
 // detail/d.js — Lớp chi tiết khu D "Thể thao & Rubik Kart" (đợt 2). Group 'D-detail', userData.detail = true.
 // Thêm: khán đài màu Rubik ×2 (sân trong đường đua; khu chưa có sân bóng riêng), cờ đuôi nheo ×20 quanh đường đua, 15 cọc lốp (30 lốp)
 // ở 4 khúc cua, bảng điểm, băng ghế cầu thủ ×2, chậu hoa ×16, cỏ chân tường ×40, học sinh ×6. KHÔNG làm: rêu decal.
-import { Acc, PXM, px2w, rng, makePlacer, scan, wallDecor, finish, pennant, tires, bleacher, scoreboard, dugout, student, PHI } from './kit.js';
+import { Acc, PXM, px2w, rng, makePlacer, scan, wallDecor, finish, pennant, tires, bleacher, scoreboard, dugout, student, PHI, treeLayer, scatterTrees, flowerBed, umbrella, grassPatches } from './kit.js';
 import { TOWN_Y } from '../layout.js';
 
 export function buildDetail(ctx, root) {
@@ -34,5 +34,14 @@ export function buildDetail(ctx, root) {
   // 4) chậu hoa ×16 + cỏ chân tường ×40 theo mặt nhà; 5) học sinh ×6 ở khu lều + sân lát
   const d = wallDecor(P, A, R, Y, 16, 40);
   scan(P, R, [172, -24, 275, -6], 6, 0.7, (x, z, i) => student(A, x, Y, z, R() * 6.28, i), 300);
-  return finish(root, 'D-detail', A, d.tufts, [], ctx);
+  // ===== vòng 2: vạch đỏ-trắng viền đua, bồn hoa, cỏ sáng, cây dày quanh đường đua =====
+  const H = (x, z) => Math.max(ctx.terrain.heightAt(x, z), TOWN_Y - 0.15);
+  const NK = Math.round((2 * (2 * (HA - rr) + 2 * (HB - rr)) + 2 * Math.PI * (rr + 0.3)) / 1.9);
+  for (let i = 0; i < NK; i++) { const a = off(0.3, i / NK), b = off(0.3, (i + 0.4) / NK); A.pad((a[0] + b[0]) / 2, Y + 0.02, (a[1] + b[1]) / 2, 1.8, 0.45, i % 2 ? 'rubikR' : 'rubikW', Math.atan2(-(b[1] - a[1]), b[0] - a[0])); }
+  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (const [dx, dz] of [[0, 0], [5.5, 0], [0, 5.5]]) { const x = TCX + sx * (HA - rr - 4 - dx), z = TCZ + sz * (HB - rr - 4 - dz); P.take2(x, z, 2.2) && flowerBed(A, x, Y, z, 1.5, nf + dx); }
+  for (let i = 0; i < 8; i++) { const [x, z] = off(5.5, (i + 0.5) / 8); P.take2(x, z, 1.5) && umbrella(A, x, Y, z, i); }
+  const okT = (x, z) => !onTrack(x, z, 6.5);
+  grassPatches(A, P, R, [160, -31, 286, 31], 40, H, 2.8, 5.2);
+  const T = scatterTrees(P, R, [160, -31, 286, 31], 90, 1.7, [2, 2, 0, 0, 1, 3, 4, 6], H, okT).concat(scatterTrees(P, R, [160, -31, 286, 31], 40, 0.9, [5], H, okT));
+  return finish(root, 'D-detail', A, d.tufts, treeLayer(T, 'D', ctx), ctx);
 }
