@@ -158,9 +158,11 @@ export function createSchoolTown(ctx) {
 #schoolMenu button{padding:12px 13px;border-radius:13px;border:2px solid transparent;background:#efe3cc;color:#3a2a1a;font:700 15px system-ui;text-align:left;cursor:pointer}#schoolMenu button.x{background:#f0a23a;text-align:center;margin-top:13px;width:100%}`;
       document.head.appendChild(st);
       menuEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b && e.target !== menuEl) return; menuEl.hidden = true; ctx.player.frozen = false; if (!b || !b.dataset.k) return;
-        const q = town.doors.find(q => doorKey(ctx, q.d) === b.dataset.k); if (!q) return; ctx.player.teleport(q.x, q.z + 1.5); ctx.player.pos.y = TOWN_Y; setTimeout(() => town.enter(q), 300); });
+        const k = b.dataset.k, q = town.doors.find(q => doorKey(ctx, q.d) === k);
+        if (q) { ctx.player.teleport(q.x, q.z + 1.5); ctx.player.pos.y = TOWN_Y; setTimeout(() => town.enter(q), 300); }
+        else if (ctx.mg && (!ctx.warpReady || ctx.warpReady())) ctx.mg.start(k, ctx.mg.doorOf ? ctx.mg.doorOf(k) : null); });
     }
-    const G = ctx.miniGames || {}, open = Object.keys(G).filter(k => town.doors.some(q => doorKey(ctx, q.d) === k));
+    const G = ctx.miniGames || {}, seen = new Set(), open = Object.keys(G).filter(k => { if (seen.has(G[k])) return false; seen.add(G[k]); return true; });
     menuEl.innerHTML = `<div class="card"><h3>🎮 Mini game · Đảo Rubik</h3><p>${town.clock.label()} · ${town.clock.periodName()}</p>${ctx.mgMeta ? ctx.mgMeta.menuHtml() : ''}<div class="g">${open.map(k => `<button data-k="${k}">${G[k].name || k}</button>`).join('') || '<p>Chưa có mini game 3D.</p>'}</div>
       <button class="x">Đóng</button></div>`;
     menuEl.hidden = false; ctx.player.frozen = true;

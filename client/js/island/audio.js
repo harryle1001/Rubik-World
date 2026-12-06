@@ -82,7 +82,7 @@ export function createAudio(ctx) {
   }
   const start = () => { if (!on) return; if (listener.context.state !== 'running') listener.context.resume(); init(); };
   document.addEventListener('visibilitychange', () => { const ac = listener.context; if (document.hidden) { if (ac.state === 'running') ac.suspend(); } else if (on && ac.state === 'suspended') ac.resume(); });   // ẩn tab/khoá máy: dừng cả bộ trộn âm (đỡ tốn pin), quay lại thì phát tiếp
-  addEventListener('pointerdown', start); addEventListener('keydown', start); // bật ở mọi lần chạm (trình duyệt chỉ cho phát âm thanh sau khi người chơi chạm)
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'click']) addEventListener(ev, start, { capture: true, passive: true });   // bật ngay ở chạm/phím đầu tiên bất kỳ (trước stopPropagation)
   const setOn = v => { on = v; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} if (on) start(); listener.setMasterVolume(on ? 1 : 0); ctx.toast && ctx.toast(on ? '🔊 Bật âm thanh' : '🔇 Tắt âm thanh', 1200); };
   addEventListener('keydown', e => { if (e.code === 'KeyN') setOn(!on); });
   if (!on) listener.setMasterVolume(0);
@@ -219,5 +219,5 @@ export function createAudio(ctx) {
     addEventListener('pointerdown', e => { if (!box.hidden && !box.contains(e.target) && e.target !== btn) box.hidden = true; }, true);
   }
   ctx.voiceVol = () => (on ? mix.voice : 0);   // lời đọc (nếu có TTS) dùng mức giọng nói
-  return { update, listener, start, get on() { return on; }, get ready() { return ready; }, setOn, get music() { return Object.keys(tracks).map(k => k + ':' + tracks[k].w.toFixed(2)).join(' ') + ' · ' + activity() + ' · nhịp ' + layerW.toFixed(2); }, bus, mix };
+  return { update, listener, start, get ctx() { return AC; }, get started() { return ready && AC.state === 'running'; }, get on() { return on; }, get ready() { return ready; }, setOn, get music() { return Object.keys(tracks).map(k => k + ':' + tracks[k].w.toFixed(2)).join(' ') + ' · ' + activity() + ' · nhịp ' + layerW.toFixed(2); }, bus, mix };
 }

@@ -35,14 +35,15 @@ export function createStory(ctx) {
 #stHud .k{margin-top:3px;font-weight:700;color:#ffe9a8}#stHud .d{font-size:12px;opacity:.85}#stHud .bar{height:5px;border-radius:3px;background:#ffffff33;margin-top:5px;overflow:hidden}#stHud .bar u{display:block;height:100%;background:linear-gradient(90deg,#ff5a4e,#ffd23f,#4cd964,#3aa0ff,#a78bfa)}
 #stHud.go{animation:stP 1.618s ease-in-out infinite}@keyframes stP{50%{box-shadow:0 0 21px #ffd23f}}
 body.rs-modal #stHud,body.mg-on #stHud,body.st-cut #stHud{display:none}
-body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{visibility:hidden}
+body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info,body.st-cut .btns,body.st-cut #joy,body.st-cut .vbtns,body.st-cut #bCam,body.st-cut #trBtns,body.st-cut #bSpell,body.st-say .btns,body.st-say #joy,body.st-say .vbtns,body.st-say #bCam,body.st-say #trBtns,body.st-say #bSpell{visibility:hidden;pointer-events:none}
 #stBars::before,#stBars::after{content:'';position:fixed;left:0;right:0;height:8vh;background:#000;z-index:39;transition:transform .618s}#stBars::before{top:0;transform:translateY(-100%)}#stBars::after{bottom:0;transform:translateY(100%)}
 #stBars.on::before,#stBars.on::after{transform:none}
 #stSay{position:fixed;left:50%;bottom:calc(8vh + 13px);transform:translateX(-50%);z-index:40;box-sizing:border-box;width:min(610px,calc(100vw - 26px));background:#fffaf0f5;color:#3a2a1a;border-radius:21px;border:2px solid #f0a23a;padding:13px 13px 8px;font:15px/1.5 system-ui;box-shadow:0 8px 34px #0006;cursor:pointer}
 #stSay .w{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}#stSay .w i{font-style:normal;font-size:34px;line-height:1}#stSay .w span{flex:1}
 #stSay p{margin:5px 0 8px;font-size:16px;font-weight:600;min-height:44px}#stSay .r{display:flex;gap:5px;justify-content:flex-end;align-items:center}#stSay .r small{flex:1;opacity:.6}
 #stSay button{min-height:44px;min-width:44px;border:0;border-radius:21px;padding:0 13px;font-weight:800;font-size:14px;background:#f3e3c3;color:#5a3a12;cursor:pointer;font-family:system-ui}#stSay button.nx{background:#f0a23a;color:#2a1a0a}
-#stSay.plain{bottom:max(89px,calc(env(safe-area-inset-bottom) + 89px))}`;
+#stSay.plain{bottom:max(110px,calc(env(safe-area-inset-bottom) + 110px))}
+@media (max-height:500px){#stSay{bottom:max(10px,calc(8vh + 8px));max-height:calc(100dvh - 20px);overflow:auto}}`;
   document.head.appendChild(css);
   const hud = document.createElement('div'); hud.id = 'stHud'; hud.hidden = true; document.body.appendChild(hud);
   const bars = document.createElement('div'); bars.id = 'stBars'; document.body.appendChild(bars);
@@ -64,14 +65,14 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
       if (cine) { document.body.classList.add('st-cut'); bars.classList.add('on'); ctx.freeCam = true; const p = player.pos; cut = { t: 0, T: Math.max(8, lines.length * 4.2), target: o.target || [p.x + 10, p.z], yaw: player.cam.yaw, p0: new THREE.Vector3(p.x, p.y, p.z) }; }
       const fz = player.frozen; if (!cine) player.frozen = true;
       const end = () => {
-        if (!sayEl) return; sayEl.remove(); sayEl = null; removeEventListener('keydown', key, true); try { speechSynthesis.cancel(); } catch (e) {}
+        if (!sayEl) return; sayEl.remove(); sayEl = null; document.body.classList.remove('st-say'); removeEventListener('keydown', key, true); try { speechSynthesis.cancel(); } catch (e) {}
         if (cine) { document.body.classList.remove('st-cut'); bars.classList.remove('on'); ctx.freeCam = false; cut = null; } else player.frozen = fz;
         res();
       };
       const show = () => {
         if (i >= lines.length) return end();
         const [w, t] = lines[i], W0 = WHO[w] || WHO.me;
-        if (!sayEl) { sayEl = document.createElement('div'); sayEl.id = 'stSay'; document.body.appendChild(sayEl); }
+        if (!sayEl) { sayEl = document.createElement('div'); sayEl.id = 'stSay'; document.body.appendChild(sayEl); document.body.classList.add('st-say'); }
         sayEl.className = cine ? '' : 'plain';
         sayEl.innerHTML = `<div class="w"><i>${W0.i}</i><span>${esc(W0.n)}</span></div><p>${esc(t)}</p><div class="r"><small>${i + 1}/${lines.length}</small><button data-v title="Giọng đọc">${voiceOn ? '🔊' : '🔈'}</button>${cine ? '<button data-s>Bỏ qua ⏭</button>' : ''}<button class="nx">${i + 1 < lines.length ? 'Tiếp ▶' : 'Xong ✓'}</button></div>`;
         speak(t); ctx.sfx && ctx.sfx('ui');
