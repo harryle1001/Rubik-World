@@ -13,7 +13,8 @@ và xuất FBX vào `Assets/Resources/Dao/`. Unity (`KhoDao.cs`, Claude viết) 
 
 ## Quy ước lưới
 - Đơn vị mét, gốc (0,0,0) = chân vật trên mặt đất/mặt nước, trục cao +Z (Blender). Xuất giống `tau.py:1070`:
-  `export_scene.fbx(apply_scale_options="FBX_SCALE_ALL", bake_space_transform=True, object_types={"EMPTY","MESH"}, mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)`.
+  `export_scene.fbx(apply_scale_options="FBX_SCALE_ALL", bake_space_transform=True, object_types={"EMPTY","MESH"}, mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False, colors_type="LINEAR")`.
+- Hướng: mặt trước / phía ra biển của vật quay về **−Y Blender** (= +Z Unity). Cầu tàu: gốc ở đầu bờ, thân cầu chạy về −Y. Vách: mặt đá lộ ra quay −Y, lưng (+Y) áp vào đảo.
 - Một file FBX = một vật = MỘT lưới tên `<TenFile>` (gộp hết bộ phận, áp modifier). Tên file: `Dao_<Loai>_<BienThe>.fbx`, vd `Dao_Dua_A.fbx`.
 - **Màu theo đỉnh, không texture**: thuộc tính màu `Col`, miền CORNER, kiểu `FLOAT_COLOR`, giá trị **tuyến tính** (sRGB→linear: c<=0.04045 ? c/12.92 : ((c+0.055)/1.055)^2.4).
   Alpha = mức lay theo gió: 0 đứng yên (thân, đá, gỗ) → 1 ngọn lá dừa / mép cờ / ngọn cỏ. Shader `PhaoHam/DatMau` đọc đúng quy ước này.
