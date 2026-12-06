@@ -1,0 +1,177 @@
+{
+ "nanGeos": [],
+ "reachRes": [
+  {
+   "id": "K",
+   "group": "K-detail",
+   "foundGroups": 1,
+   "start": [
+    169.7,
+    169.7
+   ],
+   "withReached": 16839,
+   "withoutReached": 17104,
+   "dropPct": 1.5
+  },
+  {
+   "id": "I",
+   "group": "I-detail",
+   "foundGroups": 1,
+   "start": [
+    -145.7,
+    -145.7
+   ],
+   "withReached": 14219,
+   "withoutReached": 14983,
+   "dropPct": 5.1
+  },
+  {
+   "id": "zen",
+   "group": "zen-detail",
+   "foundGroups": 1,
+   "start": [
+    -145.7,
+    -145.7
+   ],
+   "withReached": 14224,
+   "withoutReached": 14749,
+   "dropPct": 3.6
+  },
+  {
+   "id": "destiny",
+   "group": "destiny-detail",
+   "foundGroups": 1,
+   "start": [
+    -175.8,
+    -273.2
+   ],
+   "withReached": 11764,
+   "withoutReached": 12660,
+   "dropPct": 7.1
+  },
+  {
+   "id": "acad-quay",
+   "group": "acad-quay-detail",
+   "foundGroups": 1,
+   "start": [
+    -801.8,
+    -751.8
+   ],
+   "withReached": 1446,
+   "withoutReached": 1446,
+   "dropPct": 0
+  },
+  {
+   "id": "acad-castle",
+   "group": "acad-castle-detail",
+   "foundGroups": 1,
+   "start": [
+    -809.8,
+    -805.8
+   ],
+   "withReached": 15263,
+   "withoutReached": 15677,
+   "dropPct": 2.6
+  },
+  {
+   "id": "alley",
+   "group": "alley-detail",
+   "foundGroups": 1,
+   "start": [
+    -687.3,
+    -829.5
+   ],
+   "withReached": 1936,
+   "withoutReached": 1936,
+   "dropPct": 0
+  },
+  {
+   "id": "acad-village",
+   "group": "acad-village-detail",
+   "foundGroups": 1,
+   "start": [
+    -767.8,
+    -658.8
+   ],
+   "withReached": 15680,
+   "withoutReached": 15680,
+   "dropPct": 0
+  }
+ ],
+ "bridgeWalk": {
+  "x": -143.16,
+  "y": 7.24,
+  "z": -297
+ },
+ "bikeResults": [
+  {
+   "id": "B",
+   "riding": "bike",
+   "x": 0.6,
+   "z": -203.4,
+   "dist": 3.5,
+   "sp": 0,
+   "rescued": 0
+  },
+  {
+   "id": "C",
+   "riding": "bike",
+   "x": 137,
+   "z": -135.7,
+   "dist": 2.1,
+   "sp": 0.76,
+   "rescued": 0
+  },
+  {
+   "id": "F",
+   "riding": "bike",
+   "x": 2,
+   "z": 225.9,
+   "dist": 25.9,
+   "sp": 12.69,
+   "rescued": 0
+  },
+  {
+   "id": "G",
+   "riding": "bike",
+   "x": -144.9,
+   "z": 146.4,
+   "dist": 15.1,
+   "sp": 0.03,
+   "rescued": 0
+  },
+  {
+   "id": "H",
+   "riding": "bike",
+   "x": -226.6,
+   "z": 1.2,
+   "dist": 26.6,
+   "sp": 12.69,
+   "rescued": 0
+  },
+  {
+   "id": "reg:snow",
+   "riding": "bike",
+   "x": -0.8,
+   "z": -646.2,
+   "dist": 16.2,
+   "sp": 11.2,
+   "rescued": 0
+  },
+  {
+   "id": "reg:village",
+   "riding": "bike",
+   "x": -666.4,
+   "z": 138.3,
+   "dist": 26.4,
+   "sp": 12.69,
+   "rescued": 0
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

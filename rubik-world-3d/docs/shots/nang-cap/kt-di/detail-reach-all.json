@@ -1,0 +1,948 @@
+{
+ "results": [
+  {
+   "id": "B",
+   "group": "B-detail",
+   "foundGroups": 1,
+   "start": [
+    0,
+    -223
+   ],
+   "withReached": 9870,
+   "withoutReached": 10157,
+   "withFree": 10608,
+   "withoutFree": 10783,
+   "dropPct": 2.8,
+   "blockedDirs": []
+  },
+  {
+   "id": "C",
+   "group": "C-detail",
+   "foundGroups": 1,
+   "start": [
+    157.7,
+    -157.7
+   ],
+   "withReached": 15717,
+   "withoutReached": 15717,
+   "withFree": 15785,
+   "withoutFree": 15785,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "D",
+   "group": "D-detail",
+   "foundGroups": 1,
+   "start": [
+    223,
+    0
+   ],
+   "withReached": 15114,
+   "withoutReached": 15114,
+   "withFree": 15148,
+   "withoutFree": 15148,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "K",
+   "group": "K-detail",
+   "foundGroups": 1,
+   "start": [
+    158.7,
+    157.7
+   ],
+   "withReached": 4,
+   "withoutReached": 4,
+   "withFree": 16780,
+   "withoutFree": 16780,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "F",
+   "group": "F-detail",
+   "foundGroups": 1,
+   "start": [
+    0,
+    223
+   ],
+   "withReached": 19888,
+   "withoutReached": 19888,
+   "withFree": 19931,
+   "withoutFree": 19931,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "G",
+   "group": "G-detail",
+   "foundGroups": 1,
+   "start": [
+    -157.7,
+    157.7
+   ],
+   "withReached": 17653,
+   "withoutReached": 17653,
+   "withFree": 17853,
+   "withoutFree": 17853,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "H",
+   "group": "H-detail",
+   "foundGroups": 1,
+   "start": [
+    -223,
+    0
+   ],
+   "withReached": 18448,
+   "withoutReached": 18448,
+   "withFree": 18449,
+   "withoutFree": 18449,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "I",
+   "group": "I-detail",
+   "foundGroups": 1,
+   "start": [
+    -157.7,
+    -157.7
+   ],
+   "withReached": 1,
+   "withoutReached": 1,
+   "withFree": 15064,
+   "withoutFree": 15079,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "zen",
+   "group": "zen-detail",
+   "foundGroups": 1,
+   "start": [
+    -157.7,
+    -157.7
+   ],
+   "withReached": 1,
+   "withoutReached": 1,
+   "withFree": 15079,
+   "withoutFree": 15079,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "destiny",
+   "group": "destiny-detail",
+   "foundGroups": 1,
+   "start": [
+    -181.8,
+    -280.8
+   ],
+   "withReached": 1,
+   "withoutReached": 1,
+   "withFree": 14439,
+   "withoutFree": 14439,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "trainA",
+   "group": "trainA-detail",
+   "foundGroups": 1,
+   "start": [
+    -214,
+    -99
+   ],
+   "withReached": 11862,
+   "withoutReached": 11862,
+   "withFree": 12515,
+   "withoutFree": 12515,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "trainB",
+   "group": "trainB-detail",
+   "foundGroups": 1,
+   "start": [
+    -942,
+    -818.4
+   ],
+   "withReached": 3930,
+   "withoutReached": 3930,
+   "withFree": 11004,
+   "withoutFree": 11004,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "reg:snow",
+   "group": "reg_snow-detail",
+   "foundGroups": 1,
+   "start": [
+    0,
+    -650
+   ],
+   "withReached": 20755,
+   "withoutReached": 20755,
+   "withFree": 20757,
+   "withoutFree": 20757,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "reg:village",
+   "group": "reg_village-detail",
+   "foundGroups": 1,
+   "start": [
+    -660,
+    140
+   ],
+   "withReached": 20380,
+   "withoutReached": 20380,
+   "withFree": 20390,
+   "withoutFree": 20390,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "reg:future",
+   "group": "reg_future-detail",
+   "foundGroups": 1,
+   "start": [
+    660,
+    -60
+   ],
+   "withReached": 20632,
+   "withoutReached": 20632,
+   "withFree": 20650,
+   "withoutFree": 20650,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "acad-quay",
+   "group": "acad-quay-detail",
+   "foundGroups": 0,
+   "start": [
+    -801.8,
+    -751.8
+   ],
+   "withReached": 1615,
+   "withoutReached": 1615,
+   "withFree": 11046,
+   "withoutFree": 11046,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "acad-castle",
+   "group": "acad-castle-detail",
+   "foundGroups": 0,
+   "start": [
+    -811.8,
+    -805.8
+   ],
+   "withReached": 21025,
+   "withoutReached": 21025,
+   "withFree": 21025,
+   "withoutFree": 21025,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "alley",
+   "group": "alley-detail",
+   "foundGroups": 0,
+   "start": [
+    -685.8,
+    -825.8
+   ],
+   "withReached": 15805,
+   "withoutReached": 15805,
+   "withFree": 16965,
+   "withoutFree": 16965,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "acad-forest",
+   "group": "acad-forest-detail",
+   "foundGroups": 1,
+   "start": [
+    -1128.8,
+    -845.8
+   ],
+   "withReached": 18960,
+   "withoutReached": 18960,
+   "withFree": 18961,
+   "withoutFree": 18961,
+   "dropPct": 0,
+   "blockedDirs": []
+  },
+  {
+   "id": "acad-village",
+   "group": "acad-village-detail",
+   "foundGroups": 0,
+   "start": [
+    -767.8,
+    -658.8
+   ],
+   "withReached": 17033,
+   "withoutReached": 17033,
+   "withFree": 17151,
+   "withoutFree": 17151,
+   "dropPct": 0,
+   "blockedDirs": []
+  }
+ ],
+ "bridgeDiag": [
+  {
+   "label": "at -112,-278",
+   "py": 8.09,
+   "out": [
+    {
+     "x": -142,
+     "h": 7.32,
+     "n": 0,
+     "gcol": false,
+     "gbox": 0
+    },
+    {
+     "x": -140,
+     "h": 8.15,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -29.9
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -41.4
+      ],
+      [
+       "Mesh",
+       "detail-cell",
+       "m",
+       -1.2
+      ],
+      [
+       "dest-cave",
+       "destiny",
+       "m",
+       -2.1
+      ]
+     ]
+    },
+    {
+     "x": -138,
+     "h": 8,
+     "n": 4,
+     "gcol": false,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -28.5
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -39.7
+      ],
+      [
+       "Mesh",
+       "detail-cell",
+       "m",
+       0.5
+      ],
+      [
+       "dest-cave",
+       "destiny",
+       "m",
+       -0.2
+      ]
+     ]
+    },
+    {
+     "x": -136,
+     "h": 7.82,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -27.1
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -37.9
+      ],
+      [
+       "Mesh",
+       "detail-cell",
+       "m",
+       2.3
+      ],
+      [
+       "dest-cave",
+       "destiny",
+       "m",
+       1.8
+      ]
+     ]
+    },
+    {
+     "x": -134,
+     "h": 7.71,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -25.6
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -36.1
+      ]
+     ]
+    },
+    {
+     "x": -132,
+     "h": 7.69,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -24
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -34.3
+      ]
+     ]
+    },
+    {
+     "x": -130,
+     "h": 7.76,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -22.4
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -32.4
+      ]
+     ]
+    },
+    {
+     "x": -128,
+     "h": 7.89,
+     "n": 4,
+     "gcol": false,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -30.6
+      ]
+     ]
+    },
+    {
+     "x": -126,
+     "h": 8,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -28.7
+      ]
+     ]
+    },
+    {
+     "x": -124,
+     "h": 8.02,
+     "n": 0,
+     "gcol": false,
+     "gbox": 0
+    }
+   ]
+  },
+  {
+   "label": "at -133,-297",
+   "py": -1.58,
+   "out": [
+    {
+     "x": -142,
+     "h": 7.32,
+     "n": 0,
+     "gcol": false,
+     "gbox": 0
+    },
+    {
+     "x": -140,
+     "h": 8.15,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -29.9
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -41.4
+      ],
+      [
+       "Mesh",
+       "detail-cell",
+       "m",
+       -1.2
+      ],
+      [
+       "dest-cave",
+       "destiny",
+       "m",
+       -2.1
+      ]
+     ]
+    },
+    {
+     "x": -138,
+     "h": 8,
+     "n": 4,
+     "gcol": false,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -28.5
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -39.7
+      ],
+      [
+       "Mesh",
+       "detail-cell",
+       "m",
+       0.5
+      ],
+      [
+       "dest-cave",
+       "destiny",
+       "m",
+       -0.2
+      ]
+     ]
+    },
+    {
+     "x": -136,
+     "h": 7.82,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -27.1
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -37.9
+      ],
+      [
+       "Mesh",
+       "detail-cell",
+       "m",
+       2.3
+      ],
+      [
+       "dest-cave",
+       "destiny",
+       "m",
+       1.8
+      ]
+     ]
+    },
+    {
+     "x": -134,
+     "h": 7.71,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -25.6
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -36.1
+      ]
+     ]
+    },
+    {
+     "x": -132,
+     "h": 7.69,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -24
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -34.3
+      ]
+     ]
+    },
+    {
+     "x": -130,
+     "h": 7.76,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -22.4
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -32.4
+      ]
+     ]
+    },
+    {
+     "x": -128,
+     "h": 7.89,
+     "n": 4,
+     "gcol": false,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -30.6
+      ]
+     ]
+    },
+    {
+     "x": -126,
+     "h": 8,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -28.7
+      ]
+     ]
+    },
+    {
+     "x": -124,
+     "h": 8.02,
+     "n": 0,
+     "gcol": false,
+     "gbox": 0
+    }
+   ]
+  },
+  {
+   "label": "at -140,-290",
+   "py": 15.23,
+   "out": [
+    {
+     "x": -142,
+     "h": 7.32,
+     "n": 0,
+     "gcol": false,
+     "gbox": 0
+    },
+    {
+     "x": -140,
+     "h": 8.15,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -29.9
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -41.4
+      ],
+      [
+       "Mesh",
+       "detail-cell",
+       "m",
+       -1.2
+      ],
+      [
+       "dest-cave",
+       "destiny",
+       "m",
+       -2.1
+      ]
+     ]
+    },
+    {
+     "x": -138,
+     "h": 8,
+     "n": 4,
+     "gcol": false,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -28.5
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -39.7
+      ],
+      [
+       "Mesh",
+       "detail-cell",
+       "m",
+       0.5
+      ],
+      [
+       "dest-cave",
+       "destiny",
+       "m",
+       -0.2
+      ]
+     ]
+    },
+    {
+     "x": -136,
+     "h": 7.82,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -27.1
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -37.9
+      ],
+      [
+       "Mesh",
+       "detail-cell",
+       "m",
+       2.3
+      ],
+      [
+       "dest-cave",
+       "destiny",
+       "m",
+       1.8
+      ]
+     ]
+    },
+    {
+     "x": -134,
+     "h": 7.71,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -25.6
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -36.1
+      ]
+     ]
+    },
+    {
+     "x": -132,
+     "h": 7.69,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -24
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -34.3
+      ]
+     ]
+    },
+    {
+     "x": -130,
+     "h": 7.76,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-ground",
+       "destiny",
+       "m",
+       -22.4
+      ],
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -32.4
+      ]
+     ]
+    },
+    {
+     "x": -128,
+     "h": 7.89,
+     "n": 4,
+     "gcol": false,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -30.6
+      ]
+     ]
+    },
+    {
+     "x": -126,
+     "h": 8,
+     "n": 4,
+     "gcol": true,
+     "gbox": 0,
+     "src": [
+      [
+       "dest-arch",
+       "destiny",
+       "m",
+       -28.7
+      ]
+     ]
+    },
+    {
+     "x": -124,
+     "h": 8.02,
+     "n": 0,
+     "gcol": false,
+     "gbox": 0
+    }
+   ]
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}
