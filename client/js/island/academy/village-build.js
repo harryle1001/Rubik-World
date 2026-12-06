@@ -95,7 +95,7 @@ export function createBuilder(ctx, magic, V0) {
     c.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x !== undefined) return c.remove(); onClick(b, c); };
     return c;
   }
-  function shout(text = '✨ Dựng Lên!') { say.textContent = text; say.classList.remove('go'); void say.offsetWidth; say.classList.add('go'); clearTimeout(say._t); say._t = setTimeout(() => say.classList.remove('go'), 700); }
+  function shout(text = '✨ Dựng Lên!') { if (!say) return; say.textContent = text; say.classList.remove('go'); void say.offsetWidth; say.classList.add('go'); clearTimeout(say._t); say._t = setTimeout(() => say && say.classList.remove('go'), 700); }
 
   // ---------- đặt / xoá / hoàn tác ----------
   // ô "chỗ" để 2 mảnh không chồng nhau: nền | đồ giữa ô | cạnh (cạnh chung của 2 ô quy về 1)
@@ -238,7 +238,7 @@ export function createBuilder(ctx, magic, V0) {
     refresh();
   }
   function close() {
-    if (!st.open) return; st.open = false; document.body.classList.remove('vb-on'); el && el.remove(); say && say.remove(); el = say = null; ghost.visible = grid.visible = false;
+    if (!st.open) return; st.open = false; document.body.classList.remove('vb-on'); clearTimeout(say && say._t); el && el.remove(); say && say.remove(); el = say = null; ghost.visible = grid.visible = false;
     document.getElementById('mgCard')?.remove(); if (camPrev) Object.assign(ctx.player.cam, camPrev);
   }
   function update(dt) {

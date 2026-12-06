@@ -23,10 +23,10 @@ body.op-on>*:not(canvas):not(#opening){visibility:hidden!important}
 
 const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
-const PH = [['meditate', 0, 3.0], ['open', 3.0, 4.5], ['rise', 4.5, 6.5], ['look', 6.5, 8.5]];
-const END = 8.5, SKIP_AT = 2.618;
-const CAPS = [[0.3, 'Sáng sớm trên Đảo Rubik, dưới gốc bồ đề cổ thụ…'], [1.7, 'Hít vào… 1 · 1 · 2 · 3 — thở ra… 5 · 8 <small style="opacity:.7">(nhịp Fibonacci)</small>'],
-  [3.1, 'Em mở mắt. Lòng thật nhẹ nhàng, đầu óc thật sáng suốt.'], [4.6, 'Nào, đứng dậy thôi!'], [6.6, 'Phía trước: <b>Bùng binh Rubik</b> — và <b>Trường Rubik</b> đang chờ em!']];
+const PH = [['meditate', 0, 1.8], ['open', 1.8, 3.0], ['rise', 3.0, 4.2], ['look', 4.2, 5.5]];
+const END = 5.5, SKIP_AT = 2.618;
+const CAPS = [[0.2, 'Sáng sớm trên Đảo Rubik, dưới gốc bồ đề cổ thụ…'], [1.0, 'Hít vào… 1 · 1 · 2 · 3 — thở ra… 5 · 8 <small style="opacity:.7">(nhịp Fibonacci)</small>'],
+  [1.9, 'Em mở mắt. Lòng thật nhẹ nhàng, đầu óc thật sáng suốt.'], [3.1, 'Nào, đứng dậy thôi!'], [4.3, 'Phía trước: <b>Bùng binh Rubik</b> — và <b>Trường Rubik</b> đang chờ em!']];
 
 export function createOpening(ctx) {
   const op = ctx.opening = ctx.opening || {};
@@ -94,36 +94,36 @@ export async function playOpening(ctx, { fromIntro = false } = {}) {
   function shot(pos, look) { camera.up.set(0, 1, 0); camera.position.copy(pos); camera.lookAt(look); }
   function tick() {
     if (done) return;
-    const now = performance.now(), step = window.__openDt || (now - last) / 1000, dt = Math.min(0.05, step); last = now; t += Math.min(step, 0.1);   // khựng lúc tải không làm nhảy cảnh
+    const now = performance.now(), step = window.__openDt || (now - last) / 1000, dt = Math.min(0.05, step); last = now; t += Math.min(step, 1.5);   // giữ đúng nhịp thời gian thực khi fps thấp, chỉ chặn khựng đột ngột >1,5 s
     if (!skipShown && t >= SKIP_AT) { skipShown = true; ui.classList.add('can-skip'); }
     const ph = PH.find(p => t < p[2]) || PH[PH.length - 1]; op.t = t; op.phase = ph[0]; op.phaseT = Math.min(1, (t - ph[1]) / (ph[2] - ph[1]));
-    ttl.style.opacity = t > 0.3 && t < 2.618 ? 1 : 0;
-    while (ci < CAPS.length && t >= CAPS[ci][0]) { const x = CAPS[ci++][1]; cap.style.opacity = 0; setTimeout(() => { if (!done) { cap.innerHTML = x; cap.style.opacity = 1; } }, 180); }
+    ttl.style.opacity = t > 0.2 && t < 2.2 ? 1 : 0;
+    while (ci < CAPS.length && t >= CAPS[ci][0]) { const x = CAPS[ci++][1]; cap.style.opacity = 0; setTimeout(() => { if (!done) { cap.innerHTML = x; cap.style.opacity = 1; } }, 150); }
     unbend(); const h = hero(); if (h && faced !== h) { faced = null; face(); }
     // ----- nhân vật -----
-    const rise = ease((t - 4.6) / 1.6);
-    if (t < 4.6) play('floor', 0.3); else play('idle', PHI);
+    const rise = ease((t - 3.0) / 1.2);
+    if (t < 3.0) play('floor', 0.3); else play('idle', PHI);
     place(lerp(SY, yStand, rise));
     if (h) h.anim.update(dt);
     const B = bones();
     if (B) {   // thiền: lưng thẳng, đầu cúi nhẹ, 2 tay hạ đặt trên gối; thở theo nhịp 4,24 s (φ³); đứng dậy: nghiêng người tới trước rồi thẳng
-      const med = 1 - ease((t - 3.0) / 1.2) * 0.6 - rise * 0.4, br = Math.sin(t * 2 * Math.PI / PHI ** 3);
-      bend(B.chest, -0.06 * med + 0.025 * br * med, RIGHT); bend(B.neck, 0.12 * med, RIGHT); bend(B.head, 0.16 * med * (1 - ease((t - 3.0) / 1.0)), RIGHT);
-      const lean = Math.sin(Math.max(0, Math.min(1, (t - 4.6) / 1.6)) * Math.PI) * 0.42; bend(B.spine, lean, RIGHT);
+      const med = 1 - ease((t - 1.8) / 0.8) * 0.6 - rise * 0.4, br = Math.sin(t * 2 * Math.PI / PHI ** 3);
+      bend(B.chest, -0.06 * med + 0.025 * br * med, RIGHT); bend(B.neck, 0.12 * med, RIGHT); bend(B.head, 0.16 * med * (1 - ease((t - 1.8) / 0.7)), RIGHT);
+      const lean = Math.sin(Math.max(0, Math.min(1, (t - 3.0) / 1.2)) * Math.PI) * 0.42; bend(B.spine, lean, RIGHT);
     }
-    eyes(t < 3.4 ? 1 : 1 - ease((t - 3.4) / 0.5));
-    if (t > 3.4 && !sfxd) { sfxd = true; sfx('open'); }
+    eyes(t < 2.0 ? 1 : 1 - ease((t - 2.0) / 0.4));
+    if (t > 2.0 && !sfxd) { sfxd = true; sfx('open'); }
     // ----- camera -----
     const hd = head();
-    if (t < 3.0) {   // trước mặt chéo 3/4, thấp, trôi chậm sang phải + hạ dần: thấy người + thân cây + tán
-      const k = ease(t / 3.0); orbit(lerp(0.55, 0.22, k), lerp(7.2, 4.4, k), lerp(0.75, 0.62, k)); _l.set(SX - 0.9, lerp(SY + 2.1, SY + 1.05, k), SZ - 0.15); shot(_p, _l);   // thấp, ngước lên: người 1/3 dưới, thân + tán bồ đề phía trên
-    } else if (t < 4.5) {   // cận mặt
-      const k = ease((t - 3.0) / 1.5); _l.copy(hd); _p.copy(hd).addScaledVector(DIR, lerp(1.25, 0.95, k)).addScaledVector(RIGHT, 0.28).y += 0.06; shot(_p, _l);
-    } else if (t < 6.5) {   // lùi ra nghiêng: thấy cả dáng đứng dậy
-      const k = ease((t - 4.5) / 2.0); C0.copy(hd).addScaledVector(DIR, 0.95).addScaledVector(RIGHT, 0.28); orbit(0.42, 4.8, 0.7); _p.lerpVectors(C0, _p.clone(), k);
+    if (t < 1.8) {   // trước mặt chéo 3/4, thấp, trôi chậm sang phải + hạ dần: thấy người + thân cây + tán
+      const k = ease(t / 1.8); orbit(lerp(0.55, 0.22, k), lerp(7.2, 4.4, k), lerp(0.75, 0.62, k)); _l.set(SX - 0.9, lerp(SY + 2.1, SY + 1.05, k), SZ - 0.15); shot(_p, _l);   // thấp, ngước lên: người 1/3 dưới, thân + tán bồ đề phía trên
+    } else if (t < 3.0) {   // cận mặt
+      const k = ease((t - 1.8) / 1.2); _l.copy(hd); _p.copy(hd).addScaledVector(DIR, lerp(1.25, 0.95, k)).addScaledVector(RIGHT, 0.28).y += 0.06; shot(_p, _l);
+    } else if (t < 4.2) {   // lùi ra nghiêng: thấy cả dáng đứng dậy
+      const k = ease((t - 3.0) / 1.2); C0.copy(hd).addScaledVector(DIR, 0.95).addScaledVector(RIGHT, 0.28); orbit(0.42, 4.8, 0.7); _p.lerpVectors(C0, _p.clone(), k);
       L0.copy(hd); _l.set(SX - 0.6, yStand + 1.6, SZ); _l.lerpVectors(L0, _l.clone(), k); shot(_p, _l);
     } else {   // qua vai phải: nhân vật ở 1/3 trái, tượng Rubik giữa khung, trường phía sau
-      const k = ease((t - 6.5) / 1.8); orbit(0.42, 4.8, 0.7); C0.copy(_p);
+      const k = ease((t - 4.2) / 1.3); orbit(0.42, 4.8, 0.7); C0.copy(_p);
       _p.set(SX - 3.2, yStand + 2.35, SZ + 1.6); _p.lerpVectors(C0, _p.clone(), k);
       L0.set(SX, yStand + 1.05, SZ); _l.lerpVectors(rubik, gate, 0.38); _l.lerpVectors(L0, _l.clone(), k); shot(_p, _l);
     }

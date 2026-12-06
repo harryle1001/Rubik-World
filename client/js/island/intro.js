@@ -61,11 +61,11 @@ export async function playIntro(ctx, { first = false } = {}) {
   const save = { pos: P.pos.clone(), yaw: P.cam.yaw, pitch: P.cam.pitch, dist: P.cam.dist, lock: ctx.sky ? ctx.sky.state.lock : null, rot: P.rot };
   const wake = first || ctx.indoor || P.vehicle ? [SPAWN[0], SPAWN[1]] : [save.pos.x, save.pos.z];
   const tmo = ms => new Promise(r => setTimeout(r, ms));
-  const vrmReady = (async () => { for (let i = 0; i < 18 && !(ctx.playerVrm && (ctx.playerVrm.active || ctx.playerVrm.weak)); i++) await tmo(150); })();
+  const vrmReady = (async () => { for (let i = 0; i < 6 && !(ctx.playerVrm && (ctx.playerVrm.active || ctx.playerVrm.weak)); i++) await tmo(130); })();
   const [S, teacher] = await Promise.all([
-    Promise.race([SI.stage('p5a', 8), tmo(5000).then(() => null)]),
+    Promise.race([SI.stage('p5a', 4), tmo(8000).then(() => null)]),
     loadHero('student-male-c', 1.72, { role: 'teacher', shirt: '#f4efe2', pants: '#3a3f5a', glasses: true, tie: '#8e5bd6' }).catch(() => null),
-    Promise.race([vrmReady, tmo(2618)]),
+    Promise.race([vrmReady, tmo(800)]),
   ]);
   if (done) { SI.stage(null); return; }   // bỏ qua lúc đang chuẩn bị
   if (!S) return finish(true);
@@ -132,9 +132,9 @@ export async function playIntro(ctx, { first = false } = {}) {
   }
 
   // ---------- kịch bản (giây) ----------
-  const NARR = [[0.4, 'Một buổi chiều nắng vàng ở Trường Rubik…'], [3.4, '…có một bạn nhỏ đã ngủ gật trên bàn. Khò… khò…'], [6.4, 'Bỗng khối Rubik trên bàn phát sáng và tự xoay!'], [9.2, 'Một vòng xoáy vàng cuốn em đi…'], [11.8, 'Em tỉnh dậy giữa <b>Đảo Rubik</b>!'], [13.8, '8 mảnh <b>Khối Rubik Pha Lê</b> đang chờ em tìm lại. Đi thôi!']];
-  const SAY = [[0.8, '👨‍🏫 “Khối Rubik có 6 mặt, mỗi mặt 3 × 3 = 9 ô nhỏ…”', 1], [3.0, '👨‍🏫 “…vậy cả khối có 6 × 9 = 54 ô màu, các em nhé…”', 0.72], [5.2, '👨‍🏫 “Mỗi lần xoay một mặt là một phép biến đổi…”', 0.42], [7.0, '👨‍🏫 “…biến… đổi…”', 0.22], [8.4, '', 0]];
-  const FIRST_END = 11.0, END = 16.18; let ni = 0, si = 0;
+  const NARR = [[0.2, 'Một buổi chiều nắng vàng ở Trường Rubik…'], [2.2, '…có một bạn nhỏ ngủ gật trên bàn. Khò… khò…'], [4.1, 'Khối Rubik trên bàn phát sáng và tự xoay!'], [5.4, 'Một vòng xoáy vàng cuốn em đi…'], [7.4, 'Em tỉnh dậy giữa <b>Đảo Rubik</b>!'], [9.2, '8 mảnh <b>Khối Rubik Pha Lê</b> đang chờ em tìm lại. Đi thôi!']];
+  const SAY = [[0.4, '👨‍🏫 “Khối Rubik có 6 mặt, mỗi mặt 3 × 3 = 9 ô nhỏ…”', 1], [2.1, '👨‍🏫 “…vậy cả khối có 6 × 9 = 54 ô màu…”', 0.72], [3.6, '👨‍🏫 “Mỗi lần xoay một mặt là một phép biến đổi…”', 0.42], [5.0, '', 0]];
+  const FIRST_END = 6.5, END = 10.5; let ni = 0, si = 0;
   const shot = (a, b, la, lb, k, roll = 0) => { camera.position.lerpVectors(a, b, ease(k)); _l.lerpVectors(la, lb, ease(k)); camera.up.set(Math.sin(roll), Math.cos(roll), 0); camera.lookAt(_l); };
   const _l = new THREE.Vector3(), head = () => { const B = bones(); return B && B.head ? B.head.getWorldPosition(new THREE.Vector3()) : P.pos.clone().setY(P.pos.y + 1.2); };
   const C = { a0: V(12.3, 2.5, 1.0), a1: V(9.8, 2.0, 1.9), la0: V(1.2, 1.5, 4.2), la1: V(1.6, 1.3, 4.0),
@@ -146,33 +146,33 @@ export async function playIntro(ctx, { first = false } = {}) {
 
   function tick() {
     if (done) return;
-    const now = performance.now(), step = window.__introDt || (now - last) / 1000, dt = Math.min(0.05, step); last = now; t += step; window.__introT = t;   // __introDt: bước cố định khi kiểm thử
+    const now = performance.now(), step = window.__introDt || (now - last) / 1000, dt = Math.min(0.05, step); last = now; t += Math.min(step, 1.5); window.__introT = t;   // __introDt: bước cố định khi kiểm thử (giữ đúng nhịp thời gian thực ngay cả khi máy yếu fps thấp)
     if (!skipShown && t >= SKIP_AT) { skipShown = true; ui.classList.add('can-skip'); }
-    ttl.style.opacity = t < 2.618 ? 1 : 0;
-    while (ni < NARR.length && t >= NARR[ni][0]) { const [, x] = NARR[ni++]; cap.style.opacity = 0; setTimeout(() => { if (done) return; cap.innerHTML = x; cap.style.opacity = 1; }, 200); speak(x); }
+    ttl.style.opacity = t < 2.4 ? 1 : 0;
+    while (ni < NARR.length && t >= NARR[ni][0]) { const [, x] = NARR[ni++]; cap.style.opacity = 0; setTimeout(() => { if (done) return; cap.innerHTML = x; cap.style.opacity = 1; }, 160); speak(x); }
     while (si < SAY.length && t >= SAY[si][0]) { const [, x, v] = SAY[si++]; say.innerHTML = x; say.style.opacity = v; if (x && ni < 2) speak(x.replace(/[“”👨‍🏫]/gu, ''), v, 0.95); }
-    if (music) music.volume = Math.max(0, Math.min(0.38, t < 1.5 ? t * 0.25 : t < 6.4 ? 0.38 - (t - 1.5) * 0.04 : t < 9.5 ? 0.16 : t < 11.5 ? 0.16 * (11.5 - t) / 2 : 0));
+    if (music) music.volume = Math.max(0, Math.min(0.38, t < 1.2 ? t * 0.3 : t < 4.8 ? 0.38 - (t - 1.2) * 0.05 : t < 7.0 ? 0.16 : t < 8.5 ? 0.16 * (8.5 - t) / 1.5 : 0));
     unbend(); const h = hero(); if (h) play(...want);   // giữ đúng động tác (hệ khác có thể gọi emote) if (h) h.anim.update(dt);
     if (teacher) teacher.anim.update(dt);
-    // ----- cảnh lớp học (0 – 11,0 s) -----
+    // ----- cảnh lớp học (0 – 8,0 s) -----
     if (t < FIRST_END) {
       keepFace(FWD); pose();
-      if (t < 3.4) shot(C.a0, C.a1, C.la0, C.la1, t / 3.4);
-      else if (t < 6.8) { const hd = head(); shot(C.b0, C.b1, hd, hd, (t - 3.4) / 3.4); }
-      else shot(C.c0, C.c1, cubeAt, cubeAt, (t - 6.8) / (FIRST_END - 6.8), t > 9.4 ? (t - 9.4) * 0.9 : 0);
+      if (t < 2.2) shot(C.a0, C.a1, C.la0, C.la1, t / 2.2);
+      else if (t < 4.3) { const hd = head(); shot(C.b0, C.b1, hd, hd, (t - 2.2) / 2.1); }
+      else shot(C.c0, C.c1, cubeAt, cubeAt, (t - 4.3) / (FIRST_END - 4.3), t > 5.4 ? (t - 5.4) * 0.9 : 0);
       // Z z z
-      const hp = head(); zs.forEach((z, i) => { const q = ((t * 0.55 + i / 3) % 1); z.visible = t > 2.4 && t < 8.6; z.position.set(hp.x - 0.1 - q * 0.15, hp.y + 0.25 + q * 0.6, hp.z + Math.sin(q * 6 + i) * 0.12); z.material.opacity = Math.sin(q * Math.PI) * (t < 7.6 ? 1 : (8.6 - t)); });
+      const hp = head(); zs.forEach((z, i) => { const q = ((t * 0.72 + i / 3) % 1); z.visible = t > 1.4 && t < 5.4; z.position.set(hp.x - 0.1 - q * 0.15, hp.y + 0.25 + q * 0.6, hp.z + Math.sin(q * 6 + i) * 0.12); z.material.opacity = Math.sin(q * Math.PI) * (t < 4.7 ? 1 : (5.4 - t) / 0.7); });
       // phấn bay: từ bảng trôi khắp lớp, rồi xoáy về khối Rubik
-      const pull = ease((t - 5.8) / 3.6); pm.opacity = Math.min(1, Math.max(0, (t - 1.6) / 2)); pm.size = 0.06 + pull * 0.04;
+      const pull = ease((t - 3.6) / 2.6); pm.opacity = Math.min(1, Math.max(0, (t - 0.8) / 1.4)); pm.size = 0.06 + pull * 0.04;
       for (let i = 0; i < N; i++) { const [a, b, c, d] = seed[i], w = t * (0.1 + a * 0.15) + d * 9;
         const fx = 0.4 + ((a * 13 + t * 0.35 * (0.4 + b)) % 12), fy = 0.6 + b * 1.9 + Math.sin(w * 2) * 0.15, fz = 1 + c * 6.5 + Math.cos(w) * 0.3;
         const r = 0.08 + d * 0.5 * (1 - pull * 0.7), an = w * 3 + t * 2.5 * pull;
         pos[i * 3] = X(lerp(fx, 4.3 + Math.cos(an) * r, pull)); pos[i * 3 + 1] = Y0 + lerp(fy, 0.84 + (b - 0.3) * r * 0.8, pull); pos[i * 3 + 2] = Z(lerp(fz, 5.62 + Math.sin(an) * r, pull)); }
       pg.attributes.position.needsUpdate = true;
       // khối Rubik sáng dần + xoay lớp trên + bay lên khỏi bàn
-      const gk = ease((t - 6.0) / 2.2); mats.forEach(m => { m.emissiveIntensity = gk * (0.8 + 0.4 * Math.sin(t * 9)); }); glow.intensity = gk * 5;
-      if (t > 6.6) { top.rotation.y = Math.floor((t - 6.6) / 0.618) * Math.PI / 2 + ease(((t - 6.6) % 0.618) / 0.382) * Math.PI / 2; cube.rotation.y = 0.5 + (t - 6.6) * 0.8 * (1 + gk); cube.position.y = cubeAt.y + ease((t - 8.2) / 1.8) * 0.12 + Math.sin(t * 3) * 0.008 * gk; }
-      if (t > 6.4 && !moved) { moved = true; sfx('win'); }
+      const gk = ease((t - 4.1) / 1.7); mats.forEach(m => { m.emissiveIntensity = gk * (0.8 + 0.4 * Math.sin(t * 9)); }); glow.intensity = gk * 5;
+      if (t > 4.4) { top.rotation.y = Math.floor((t - 4.4) / 0.45) * Math.PI / 2 + ease(((t - 4.4) % 0.45) / 0.32) * Math.PI / 2; cube.rotation.y = 0.5 + (t - 4.4) * 0.9 * (1 + gk); cube.position.y = cubeAt.y + ease((t - 5.5) / 1.4) * 0.12 + Math.sin(t * 3) * 0.008 * gk; }
+      if (t > 4.3 && !moved) { moved = true; sfx('win'); }
     } else if (!G.userData.moved) {
       // ----- giữa xoáy (màn trắng vàng): đổi sang Đảo Rubik -----
       G.userData.moved = true; SI.stage(null); G.clear(); sleepK = 0; if (teacher) teacher.model.removeFromParent();
@@ -191,10 +191,10 @@ export async function playIntro(ctx, { first = false } = {}) {
     drawSwirl();
     if (t >= END) finish(false);
   }
-  // ---------- xoáy ốc vàng (canvas 2D, 9,0 – 12,6 s) ----------
+  // ---------- xoáy ốc vàng (canvas 2D, 5,2 – 8,2 s) ----------
   function drawSwirl() {
-    const W = cv.width, H = cv.height; g2.clearRect(0, 0, W, H); if (t < 9.0 || t > 12.6) return;
-    const k = (t - 9.0) / 2.0, out = Math.max(0, (t - FIRST_END) / 1.6), m = Math.min(1, k) * (1 - out), cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2;
+    const W = cv.width, H = cv.height; g2.clearRect(0, 0, W, H); if (t < 5.2 || t > 8.2) return;
+    const k = (t - 5.2) / 1.5, out = Math.max(0, (t - FIRST_END) / 1.4), m = Math.min(1, k) * (1 - out), cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2;
     g2.save(); g2.globalCompositeOperation = 'lighter'; g2.translate(cx, cy); g2.rotate(t * (2 + k * 4));
     for (let arm = 0; arm < 5; arm++) {   // 5 nhánh xoắn ốc vàng r = a·φ^(2θ/π)
       g2.rotate(Math.PI * 2 / 5); g2.beginPath();
@@ -210,7 +210,7 @@ export async function playIntro(ctx, { first = false } = {}) {
   async function finish(skip) {
     if (done) return; done = true; ctx.intro.tick = null; removeEventListener('keydown', keySkip, true);
     if (window.speechSynthesis) speechSynthesis.cancel();
-    blk.style.opacity = 1; await tmo(skip ? 200 : 382);
+    blk.style.opacity = 1; await tmo(skip || first ? 180 : 300);
     if (built && !G.userData.moved) { SI.stage(null); if (teacher) teacher.model.removeFromParent(); if (ctx.sky) ctx.sky.state.lock = save.lock; if (S) { P.teleport(wake[0], wake[1]); P.pos.y = Math.max(P.pos.y, 1.2); } }
     if (built) { unbend(); G.removeFromParent(); G.traverse(o => { if (o.geometry) o.geometry.dispose(); }); geo.dispose(); mats.forEach(m => m.dispose()); pm.dispose(); dot.dispose(); }
     if (music) { music.pause(); music.src = ''; }
@@ -220,7 +220,7 @@ export async function playIntro(ctx, { first = false } = {}) {
     ctx.freeCam = false; P.frozen = false;
     const a = ctx.account; if (a && a.profile) { a.profile.introSeen = Date.now(); a.save(); }
     try { localStorage.setItem('island.intro', '1'); } catch (e) {}
-    document.body.classList.remove('intro-on'); ui.style.transition = 'opacity .382s'; ui.style.opacity = 0;
-    setTimeout(() => { ui.remove(); st.remove(); ctx.intro.open = false; if (first && ctx.opening && (!navigator.webdriver || /[?&]opening\b/.test(location.search))) ctx.opening.play({ fromIntro: true }); }, 382);   // giấc mơ → em mở mắt dưới gốc bồ đề
+    document.body.classList.remove('intro-on'); ui.style.transition = 'opacity .2s'; ui.style.opacity = 0;
+    setTimeout(() => { ui.remove(); st.remove(); ctx.intro.open = false; if (first && ctx.opening && (!navigator.webdriver || /[?&]opening\b/.test(location.search))) ctx.opening.play({ fromIntro: true }); }, 200);   // giấc mơ → em mở mắt dưới gốc bồ đề
   }
 }

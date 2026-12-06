@@ -217,7 +217,7 @@ ctx.intro = { open: false, pending: false, decided: false, tick: null, play: (o 
   let seen = !!a.profile.introSeen; try { seen = seen || localStorage.getItem('island.intro') === '1'; } catch (e) {}
   let opSeen = !!a.profile.openingSeen; try { opSeen = opSeen || localStorage.getItem('island.openingSeen') === '1' || localStorage.getItem('island.opening') === '0'; } catch (e) {}
   if ((!seen && !/[?&]test\b/.test(Q)) || /[?&]intro\b/.test(Q)) ctx.intro.play({ first: true });
-  else { let off = /[?&]test\b/.test(Q) || navigator.webdriver || seen || opSeen; /* lần 2 trở đi & Playwright tự bỏ qua, trừ ?opening */ if (!off || /[?&]opening\b/.test(Q)) ctx.opening.play(); } }, 300); }   // 🧘 lần đầu: thiền dưới cây bồ đề (opening/index.js)
+  else { let off = /[?&]test\b/.test(Q) || navigator.webdriver || seen || opSeen; /* lần 2 trở đi & Playwright tự bỏ qua, trừ ?opening */ if (!off || /[?&]opening\b/.test(Q)) ctx.opening.play(); } }, 150); }   // 🧘 lần đầu: thiền dưới cây bồ đề (opening/index.js)
 const dive = createDive(ctx); // bơi & lặn biển, dưỡng khí, góc nhìn dưới nước (ctx.dive, ctx.underwater)
 const ambience = ctx.ambience = createAmbience(ctx); // đèn đêm, đom đóm, khói bếp, sương thấp, cá, xe rao, âm thanh theo giờ, chỉnh màu
 const sealife = ctx.sealife = createSealife(ctx); // thế giới biển: san hô, đàn cá, sứa, rùa, cá đuối, cá heo, Bách khoa biển
@@ -257,7 +257,7 @@ const rest = createRest(ctx); // 🌿 nhắc nghỉ 34 phút + điểm dừng sa
 const goals = createGoals(ctx); // 📜 mục tiêu tiếp theo khi hết việc cốt truyện: ôn câu đến hạn · nơi chưa tới · bí mật (goals.js, gd-loop)
 createHudBar(ctx); // dải HUD gọn 1 hàng trên cùng + viên nhiệm vụ + menu ☰ (hud-bar.js)
 // Vào game: đứng trước cổng trường (giữa thế giới), camera nhìn về phía cổng
-player.teleport(SPAWN[0], SPAWN[1]); player.pos.y = Math.max(player.pos.y, 1.2); player.cam.yaw = -Math.PI / 2 + 0.75; player.cam.pitch = 0.3; player.cam.dist = 11; // nhìn chéo φ: tượng Rubik lệch sang bên, cổng + biển tên trọn khung
+player.teleport(SPAWN[0], SPAWN[1]); player.pos.y = Math.max(player.pos.y, 1.2); player.cam.yaw = -Math.PI / 2 + 0.22; player.cam.pitch = 0.3; player.cam.dist = 11; // nhìn chéo nhẹ: tượng Rubik lệch sang bên, mở thẳng lối qua cổng trường
 // menu ☰ (góc phải trên, cạnh 🗺️): 🎮 Mini game + ☀️ Ánh sáng; chọn xong hoặc chạm ra ngoài thì tự đóng
 {
   const more = document.getElementById('bMore'), menu = document.getElementById('moreMenu');
