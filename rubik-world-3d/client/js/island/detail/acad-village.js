@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { PHI } from '../layout.js';
 import { PAL, matV, shade, roofRise } from '../standard.js';
+import { toon } from '../style.js';
 import { Batch } from '../academy/geo.js';
 import { VILLAGE as V, toWorld, heightLocal } from '../academy/plan.js';
 import { buildVillagePlus } from './acad-village-plus.js';
@@ -67,43 +68,48 @@ function mossProto() {
 }
 
 function buildCottage(st, gl, x, y, z, ry, roofCol, winBoxCount) {
-  // Nhà gỗ ống khói 4,2 × 4,2 × 4,2 m + hộp hoa cửa sổ (0,8 × 0,3 × 0,3 m)
+  // Nhà gỗ ống khói 4,8 × 4,6 × 4,6 m — mặt tiền chi tiết: chân đá cao chống dốc, khung gỗ, cửa sổ kính tối + cửa chớp + hộp hoa
   const sub = new Batch(), gsub = new Batch();
-  const hw = 2.1, hWall = 2.75, rh = roofRise(4.6) * 1.15;
-  sub.box(-hw - 0.08, hw + 0.08, -0.35, 0.52, -hw - 0.08, hw + 0.08, PAL.stoneWarm.color);
-  sub.box(-hw, hw, 0.52, hWall, -hw, hw, PAL.stoneCream.color);
-  // Khung sườn gỗ góc & giằng ngang
+  const hw = 2.4, hWall = 2.95, rh = roofRise(5.2) * 1.18;
+  sub.box(-hw - 0.1, hw + 0.1, -0.9, 0.54, -hw - 0.1, hw + 0.1, PAL.stoneWarm.color);
+  sub.box(-hw, hw, 0.54, hWall, -hw, hw, PAL.stoneCream.color);
+  // Khung sườn gỗ góc, thanh chữ thập mặt tiền & giằng mái
   for (const sx of [-hw, hw]) for (const sz of [-hw, hw]) {
-    sub.box(sx - 0.09, sx + 0.09, 0.52, hWall, sz - 0.09, sz + 0.09, PAL.woodD.color);
+    sub.box(sx - 0.1, sx + 0.1, 0.54, hWall, sz - 0.1, sz + 0.1, PAL.woodD.color);
   }
-  sub.box(-hw - 0.04, hw + 0.04, hWall - 0.14, hWall, -hw - 0.04, hw + 0.04, PAL.woodD.color);
-  // Cửa gỗ mặt trước (+z) + bậc thềm đá
-  sub.box(-0.42, 0.42, 0.52, 2.22, hw - 0.02, hw + 0.08, PAL.wood.color);
-  sub.box(-0.56, 0.56, 0, 0.26, hw + 0.05, hw + 0.44, PAL.stoneWarm.color);
-  // Mái hai dốc + ống khói gạch + cụm khói trắng
-  sub.gable(-hw - 0.32, hw + 0.32, -hw - 0.32, hw + 0.32, hWall, rh, roofCol);
-  sub.box(0.95, 1.42, hWall + 0.2, hWall + rh + 0.65, -0.85, -0.38, PAL.roofD.color);
-  sub.box(0.9, 1.47, hWall + rh + 0.6, hWall + rh + 0.72, -0.9, -0.33, PAL.stoneCreamL.color);
-  for (let k = 0; k < 2; k++) {
-    sub.add(new THREE.DodecahedronGeometry(0.16 + k * 0.06, 0), PAL.stoneCreamL.color, 1.18 + k * 0.1, hWall + rh + 0.94 + k * 0.3, -0.62);
+  sub.box(-hw - 0.05, hw + 0.05, hWall - 0.16, hWall, -hw - 0.05, hw + 0.05, PAL.woodD.color);
+  sub.box(-hw - 0.03, hw + 0.03, 1.65, 1.77, -hw - 0.03, hw + 0.03, PAL.woodD.color);
+  // Cửa vòm gỗ mặt trước (+z) + khung đá + bậc thềm
+  sub.box(-0.5, 0.5, 0.54, 2.34, hw - 0.02, hw + 0.09, PAL.woodD.color);
+  sub.box(-0.42, 0.42, 0.54, 2.24, hw + 0.02, hw + 0.12, PAL.wood.color);
+  sub.box(-0.62, 0.62, -0.2, 0.28, hw + 0.05, hw + 0.48, PAL.stoneWarm.color);
+  // Mái hai dốc + viền diềm mái kem + ống khói gạch + 3 cụm khói trắng
+  sub.gable(-hw - 0.36, hw + 0.36, -hw - 0.36, hw + 0.36, hWall, rh, roofCol);
+  sub.box(-0.1, 0.1, hWall + rh - 0.06, hWall + rh + 0.08, -hw - 0.38, hw + 0.38, PAL.stoneCreamL.color);
+  sub.box(1.05, 1.56, hWall + 0.2, hWall + rh + 0.78, -0.95, -0.44, PAL.roofD.color);
+  sub.box(0.98, 1.63, hWall + rh + 0.72, hWall + rh + 0.86, -1.02, -0.37, PAL.stoneCreamL.color);
+  for (let k = 0; k < 3; k++) {
+    sub.add(new THREE.DodecahedronGeometry(0.18 + k * 0.07, 0), PAL.stoneCreamL.color, 1.3 + k * 0.12, hWall + rh + 1.06 + k * 0.34, -0.7);
   }
-  // Cửa sổ phát sáng ấm + hộp hoa cửa sổ (2 mặt trước + 1 mặt bên)
+  // Cửa sổ khung gỗ + cửa chớp xanh + kính sáng dịu + hộp hoa
   const winSpots = [
-    [-1.18, 1.35, hw + 0.03, 0],
-    [1.18, 1.35, hw + 0.03, 0],
-    [hw + 0.03, 1.35, 0, Math.PI / 2],
+    [-1.36, 1.38, hw + 0.03, 0],
+    [1.36, 1.38, hw + 0.03, 0],
+    [hw + 0.03, 1.38, -0.8, Math.PI / 2],
+    [-hw - 0.03, 1.38, 0.8, -Math.PI / 2],
   ];
   for (let w = 0; w < winSpots.length; w++) {
     const [wx, wy, wz, wry] = winSpots[w];
     const wb = new Batch(), wgb = new Batch();
-    wb.box(-0.38, 0.38, -0.04, 0.86, -0.05, 0.05, PAL.woodD.color);
-    wgb.box(-0.3, 0.3, 0.04, 0.78, -0.06, 0.06, PAL.lampGlow.color);
+    wb.box(-0.42, 0.42, -0.04, 0.92, -0.05, 0.05, PAL.woodD.color);
+    wb.box(-0.62, -0.42, 0, 0.88, 0.01, 0.06, PAL.shutter.color);
+    wb.box(0.42, 0.62, 0, 0.88, 0.01, 0.06, PAL.shutter.color);
+    wgb.box(-0.32, 0.32, 0.04, 0.82, -0.06, 0.06, PAL.lampGlow.color);
     if (w < winBoxCount) {
-      // Hộp hoa cửa sổ 0,8 × 0,3 × 0,3 m
-      wb.box(-0.4, 0.4, -0.26, -0.02, 0.02, 0.3, PAL.wood.color);
-      wb.box(-0.36, 0.36, -0.04, 0.06, 0.05, 0.26, PAL.leaf.color);
-      for (const [fx, fc] of [[-0.22, PAL.flowerRed.color], [0, PAL.flowerYellow.color], [0.22, PAL.flowerPink.color]]) {
-        wb.add(new THREE.OctahedronGeometry(0.065, 0), fc, fx, 0.11, 0.16);
+      wb.box(-0.44, 0.44, -0.28, -0.02, 0.02, 0.32, PAL.wood.color);
+      wb.box(-0.38, 0.38, -0.04, 0.08, 0.05, 0.28, PAL.leaf.color);
+      for (const [fx, fc] of [[-0.24, PAL.flowerRed.color], [0, PAL.flowerYellow.color], [0.24, PAL.flowerPink.color]]) {
+        wb.add(new THREE.OctahedronGeometry(0.07, 0), fc, fx, 0.13, 0.17);
       }
     }
     const g1 = wb.build(); g1.rotateY(wry); g1.translate(wx, wy, wz); sub.list.push(g1);
@@ -158,34 +164,35 @@ export function buildDetail(ctx, root) {
 
   const st = new Batch(), gl = new Batch();
 
-  // 1 & 2. Sáu nhà gỗ ống khói (4,2 × 4,2 × 4,2 m) + 16 hộp hoa cửa sổ trên thảm cỏ quanh làng (ngoài các lô xây)
+  // 1 & 2. Sáu nhà gỗ ống khói + hộp hoa cửa sổ trên thảm cỏ quanh làng (ngoài Lô 0..4 và đường làng)
   const cottages = [
-    // Dãy thảo nguyên phía tây Lô 0 (v = 25,2 < 34), quay mặt về +v (ry = Math.PI/2 vì x=v, z=u)
-    [148.5, 25.2, Math.PI / 2, PAL.roof.color, 3],
-    [159.0, 25.2, Math.PI / 2, PAL.roofL.color, 3],
-    [169.5, 25.2, Math.PI / 2, PAL.shutter.color, 2],
-    // Dãy bãi cỏ phía bắc đường làng (u = 131,0 < 137,4), quay mặt về +u (ry = 0)
-    [131.0, 39.2, 0, PAL.roof.color, 3],
-    [131.0, 64.5, 0, PAL.roofD.color, 3],
-    [131.0, 76.0, 0, PAL.roofL.color, 2],
+    // Cụm sân vườn gạch đỏ ngay đối diện Lô 0 qua đường làng (u = 130,5, nhìn rõ từ ground-sau-a)
+    [130.5, 42.0, 0, PAL.rubikR.color, 3],
+    [130.5, 50.2, 0, shade('rubikB', 0.85).lerp(PAL.flowerPink.color, 0.45), 3],
+    [130.5, 62.5, 0, PAL.rubikO.color, 3],
+    // Dãy thảo nguyên tây (v = 26,5 < 34, độ cao ~7,2 m) quay mặt về +v
+    [149.0, 26.5, Math.PI / 2, PAL.roof.color, 3],
+    [161.5, 26.5, Math.PI / 2, PAL.rubikO.color, 3],
+    // Dãy bãi cỏ phía đông bắc đường làng
+    [130.5, 76.0, 0, PAL.roofL.color, 2],
   ];
   for (const [u, v, ry, rCol, nBoxes] of cottages) {
     const [x, z] = toWorld(u, v);
     buildCottage(st, gl, x, hAt(u, v), z, ry, rCol, nBoxes);
   }
 
-  // 3. Một giếng đá giữa sân làng (u = 133,4, v = 51,8 — nhìn rõ cả ở góc top lẫn ground)
+  // 3. Giếng đá giữa sân vườn trước nhà gỗ (u = 134,5, v = 54,0)
   {
-    const [wx, wz] = toWorld(133.4, 51.8);
-    buildWell(st, wx, hAt(133.4, 51.8), wz);
+    const [wx, wz] = toWorld(134.5, 54.0);
+    buildWell(st, wx, hAt(134.5, 54.0), wz);
   }
 
   // 4. Bốn quầy chợ quanh sân giếng & ngõ giữa Lô 0 – Lô 1 (không lấn đường làng u = 137,4..141,6)
   const stalls = [
-    [134.8, 46.2, 0, PAL.rubikR.color],
-    [134.8, 57.4, 0, PAL.rubikB.color],
-    [146.5, 57.2, -Math.PI / 2, PAL.rubikY.color],
-    [153.5, 57.2, -Math.PI / 2, PAL.rubikR.color],
+    [134.4, 47.0, 0, PAL.rubikR.color],
+    [134.4, 58.6, 0, PAL.rubikY.color],
+    [146.5, 57.2, -Math.PI / 2, PAL.rubikB.color],
+    [154.5, 57.2, -Math.PI / 2, PAL.rubikR.color],
   ];
   for (const [u, v, ry, col] of stalls) {
     const [sx, sz] = toWorld(u, v);
@@ -249,7 +256,7 @@ export function buildDetail(ctx, root) {
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
 
-  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+  const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#ffd27a', emissiveIntensity: 0.42 }));
   mGlow.name = 'acad-village-detail-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { PHI } from '../layout.js';
 import { PAL, matV, shade } from '../standard.js';
+import { toon } from '../style.js';
 import { Batch } from '../academy/geo.js';
 import { FOREST, CLIFF, lakeAt, forestDist, toWorld } from '../academy/plan.js';
 import { GATE_PATH } from '../academy/forest.js';
@@ -117,21 +118,22 @@ export function buildDetail(ctx, root) {
     gl.cyl(x + armX, y + 1.98, z + armZ, 0.11, 0.28, PAL.lampGlow.color, 6);
   }
 
-  // 2. Mười cây hoa tím/hồng 3 × 4,2 × 3 m xen giữa rừng quanh vùng nhìn thấy từ đường mòn & hồ
+  // 2. Cây hoa tím/hồng/xanh xẻ tán nhiều khối 2–3 tông (bỏ dạng kẹo mút tròn, tránh sát đường mòn)
   const treeSpots = [
-    [-22, -284], [-46, -288], [-19, -304], [-51, -312], [-21, -324],
-    [-47, -331], [-18, -342], [-50, -347], [-14, -366], [-54, -368],
+    [-20, -284], [-47, -288], [-18, -304], [-51, -312], [-20, -324],
+    [-48, -331], [-17, -342], [-50, -347], [-14, -366], [-54, -368],
   ];
   treeSpots.forEach(([u, v], i) => {
-    if (pathDist(u, v) < 5.2 || lakeR(u, v) < FL.ring + 5) return;
+    if (pathDist(u, v) < 5.8 || lakeR(u, v) < FL.ring + 5.5) return;
     const [x, z] = toWorld(u, v), y = H(u, v) - 0.15;
-    const sc = 0.92 + (i % 3) * 0.12;
+    const sc = 1.0 + (i % 3) * 0.16;
     const crownA = i % 2 ? PAL.flowerPink.color : AMETHYST;
-    const crownB = i % 2 ? LAVENDER : PAL.flowerPink.color;
-    st.cyl(x, y, z, 0.24 * sc, 2.2 * sc, PAL.woodD.color, 6, 0.15 * sc);
-    st.add(new THREE.DodecahedronGeometry(1.28 * sc, 0), crownA, x, y + 2.75 * sc, z, i * 0.8, 0, 0, 1.15, 0.88, 1.15);
-    st.add(new THREE.DodecahedronGeometry(0.92 * sc, 0), crownB, x + 0.68 * sc, y + 3.25 * sc, z - 0.42 * sc, i * 1.3, 0, 0, 1.05, 0.85, 1.05);
-    st.add(new THREE.DodecahedronGeometry(0.86 * sc, 0), crownB, x - 0.62 * sc, y + 3.05 * sc, z + 0.48 * sc, i * 2.1, 0, 0, 1.05, 0.85, 1.05);
+    const crownB = i % 2 ? PAL.flowerPink.color.clone().lerp(PAL.stoneCreamL.color, 0.25) : LAVENDER;
+    const crownC = crownA.clone().multiplyScalar(0.84);
+    st.cyl(x, y, z, 0.24 * sc, 2.35 * sc, PAL.woodD.color, 6, 0.15 * sc);
+    st.add(new THREE.IcosahedronGeometry(1.32 * sc, 0), crownA, x, y + 2.95 * sc, z, i * 0.8, 0.2, 0, 1.18, 0.85, 1.18);
+    st.add(new THREE.IcosahedronGeometry(0.96 * sc, 0), crownB, x + 0.72 * sc, y + 3.4 * sc, z - 0.45 * sc, i * 1.3, 0, 0.15, 1.08, 0.82, 1.08);
+    st.add(new THREE.IcosahedronGeometry(0.88 * sc, 0), crownC, x - 0.68 * sc, y + 2.75 * sc, z + 0.5 * sc, i * 2.1, -0.15, 0, 1.05, 0.8, 1.05);
   });
 
   // 3. Mười hai cụm đá pha lê 0,6 × 1,0 × 0,6 m ven lối đi + bờ nước
@@ -213,13 +215,13 @@ export function buildDetail(ctx, root) {
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
 
-  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+  const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#6e52b8', emissiveIntensity: 0.34 }));
   mGlow.name = 'acad-forest-detail-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;
   mGlow.matrixAutoUpdate = false;
 
-  const mushMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+  const mushMat = toon('#ffffff', { vertexColors: true, emissive: '#6048b0', emissiveIntensity: 0.32 });
   g.add(
     mStatic,
     mGlow,
