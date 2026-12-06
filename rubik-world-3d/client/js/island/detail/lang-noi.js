@@ -1,0 +1,82 @@
+// detail/lang-noi.js — LỚP CHI TIẾT ĐỢT 2 cho E · Làng nổi trên biển (concept: antigravity-viec/ket-qua/…-nhom-n/E).
+// Chỉ THÊM đồ trang trí lên sàn/cầu có sẵn của zone-extra.js (không đụng hình, màu cái cũ). Mọi toạ độ dùng lại hệ W(a, f) của khu:
+//   a = ngang, f = tiến về đảo chính (từ tâm khu). Sảnh tròn r 9,5 (cao 1,1 m) · 6 biệt thự vòm · 6 lối gỗ cong · cầu tàu bắc f 9,3…40.
+// Số lượng ≤ trần trong chi-tiet.json; thuyền "chạy", vật liệu đổi → chỉ ghi báo cáo. Gộp 4 khối (solid, soft, glow, cloth) = 4 lần vẽ.
+import * as THREE from 'three';
+import { EXTRA, PHI } from '../layout.js';
+import { Detail, COL, TAU } from './lib.js';
+
+const Y = 1.1;   // mặt sàn gỗ (zone-extra.js)
+export function buildDetail(ctx, root) {
+  const E = EXTRA.find(e => e.id === 'E'); if (!E) return null;
+  const [x0, z0, x1, z1] = E.r, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, l = Math.hypot(cx, cz), ux = -cx / l, uz = -cz / l, rx = -uz, rz = ux;
+  const W = (a, f) => [cx + rx * a + ux * f, cz + rz * a + uz * f], face = Math.atan2(ux, uz);
+  const k = new Detail('lang-noi', 20261206), rnd = k.rnd;
+  const VILLAS = [[-25, 12], [25, 12], [-31, -9], [31, -9], [-15, -25], [15, -25]];
+  const walk = VILLAS.map(([a, f], i) => {   // đúng đường cong của zone-extra: p0 sảnh → p1 vồng → p2 mép biệt thự
+    const [vx, vz] = W(a, f), d = Math.hypot(vx - cx, vz - cz), dx = (vx - cx) / d, dz = (vz - cz) / d, s = i % 2 ? 1 : -1;
+    const p0 = [cx + dx * 9.2, cz + dz * 9.2], p2 = [vx - dx * 5, vz - dz * 5], p1 = [(p0[0] + p2[0]) / 2 - dz * 3.5 * s, (p0[1] + p2[1]) / 2 + dx * 3.5 * s];
+    const cv = new THREE.CatmullRomCurve3([p0, p1, p2].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'catmullrom', 0.5);
+    return { vx, vz, dx, dz, s, p0, p2, cv, th: Math.atan2(dz, dx) };
+  });
+
+  // 1 · cọc neo gỗ & dây thừng (24): mép cầu tàu bắc (12), đầu 2 nhánh (4), mép sảnh (8, né 7 lối ra)
+  for (let f = 12; f <= 37; f += 5) for (const s of [-1, 1]) { const [x, z] = W(s * 1.32, f); k.bollard(x, Y, z); }
+  for (const f of [30, 37]) for (const s of [-1, 1]) { const [x, z] = W(s * 9.4, f + 0.55); k.bollard(x, Y, z, 0.8); }
+  { const ang = [0, 1, 2, 3, 4, 5, 6, 7].map(i => i / 8 * TAU + 0.3).filter(a => walk.every(w => Math.abs(Math.atan2(Math.sin(a - w.th), Math.cos(a - w.th))) > 0.4) && Math.abs(Math.atan2(Math.sin(a - Math.atan2(uz, ux)), Math.cos(a - Math.atan2(uz, ux)))) > 0.4);
+    for (const a of ang.slice(0, 8)) k.bollard(cx + Math.cos(a) * 9.05, Y, cz + Math.sin(a) * 9.05, 0.75); }
+
+  // 2 · đèn lồng cột gỗ (14): hai bên cửa mỗi lối vào biệt thự (12) + đầu cầu tàu (2)
+  for (const w of walk) for (const q of [-1, 1]) {
+    const bx = w.vx - w.dx * 5.1 - w.dz * q * 1.55, bz = w.vz - w.dz * 5.1 + w.dx * q * 1.55;
+    k.lamp(bx, Y - 0.12, bz, 2.5, { pole: COL.wood, cap: COL.woodD });
+  }
+  for (const s of [-1, 1]) { const [x, z] = W(s * 1.62, 39.2); k.lamp(x, Y - 0.12, z, 2.6); }
+
+  // 3 · dây cờ & dây đèn (6 dây, mỗi dây chạy dọc 1 lối gỗ cong từ sảnh tới biệt thự): cột đỡ 3,6 m mỗi ~4,6 m
+  walk.forEach((w, i) => {
+    const n = Math.max(3, Math.round(w.cv.getLength() / 4.6)), pts = w.cv.getSpacedPoints(n), off = (w.s) * 1.28, poles = [];
+    pts.forEach((p, j) => { const q = pts[Math.min(n, j + 1)], q0 = pts[Math.max(0, j - 1)], tx = q.x - q0.x, tz = q.z - q0.z, tl = Math.hypot(tx, tz) || 1, nx = -tz / tl, nz = tx / tl; poles.push([p.x + nx * off, p.z + nz * off]); });
+    poles.forEach(([px, pz], j) => { k.cyl(px, Y - 0.1, pz, 0.065, 3.7, COL.woodD, 5); k.ball(px, Y + 3.62, pz, 0.1, COL.brass, 1, 1, 1, 5); });
+    for (let j = 0; j < poles.length - 1; j++) {
+      const a = [poles[j][0], Y + 3.55, poles[j][1]], b = [poles[j + 1][0], Y + 3.55, poles[j + 1][1]];
+      if ((i + j) % 2) k.bunting(a, b, 0.55, 8, i % 2 ? [COL.red, COL.yellow, COL.blue, COL.green] : [COL.orange, COL.white, COL.blue, COL.red]); else k.stringLights(a, b, 0.5, 8);
+    }
+    k.count('day-co');
+  });
+
+  // 4 · chậu hoa đá (18): quanh lối vào sảnh (6) + quanh cửa 6 biệt thự (12)
+  const flowers = [[COL.white, COL.green, COL.orange], [COL.pink, COL.white, COL.yellow], [COL.orange, COL.yellow, COL.white]];
+  walk.forEach((w, i) => { const a = w.th + (i % 2 ? 0.34 : -0.34); k.planter(cx + Math.cos(a) * 8.45, Y, cz + Math.sin(a) * 8.45, a, 0.72, flowers[i % 3], rnd); });
+  walk.forEach((w, i) => { for (const q of [-1, 1]) { const bx = w.vx - w.dx * 4.45 - w.dz * q * 2.35, bz = w.vz - w.dz * 4.45 + w.dx * q * 2.35; k.planter(bx, Y, bz, rnd() * TAU, 0.66, flowers[(i + q + 3) % 3], rnd); } });
+
+  // 5 · ô che nắng sọc đỏ trắng (6) trên sàn các đảo phụ, sau lưng biệt thự (phía ngoài khơi), kèm ghế bố
+  walk.forEach((w, i) => {
+    const a = w.th + (i % 2 ? -0.95 : 0.95), r = 3.95, px = w.vx + Math.cos(a) * r, pz = w.vz + Math.sin(a) * r;
+    k.umbrella(px, Y, pz, 1.35, 2.35, COL.red, COL.white, 0.1);
+    k.bench(px + Math.cos(a + 1.5) * 0.9, Y, pz + Math.sin(a + 1.5) * 0.9, -a + 0.3, 1.1, COL.woodL, COL.woodD);
+  });
+
+  // 6 · ghế dài gỗ boong tàu (8) vòng quanh sảnh, quay mặt ra biển
+  { let n = 0; for (let i = 0; i < 24 && n < 8; i++) { const a = i / 24 * TAU + 0.11; if (walk.some(w => Math.abs(Math.atan2(Math.sin(a - w.th), Math.cos(a - w.th))) < 0.42) || Math.abs(Math.atan2(Math.sin(a - Math.atan2(uz, ux)), Math.cos(a - Math.atan2(uz, ux)))) < 0.42 || i % 2) continue;
+      const bx = cx + Math.cos(a) * 8.0, bz = cz + Math.sin(a) * 8.0; k.bench(bx, Y, bz, Math.PI / 2 - a, 1.8); n++; } }
+
+  // 7 · thùng gỗ & lưới đánh cá (10) cạnh cầu tàu bắc: 5 thùng, 3 phuy, 2 đống lưới xanh
+  [[14.2, 1.15], [14.9, 1.1], [21.5, -1.15], [26.3, 1.15], [33.4, -1.2]].forEach(([f, a], i) => { const [x, z] = W(a, f); k.crate(x, Y, z, face + i, 0.5 + (i % 2) * 0.12); });
+  [[18.6, 1.2], [29.4, -1.2], [35.2, 1.15]].forEach(([f, a]) => { const [x, z] = W(a, f); k.barrel(x, Y, z, 0.3, 0.76); });
+  [[17.2, -1.0], [23.8, 1.0]].forEach(([f, a]) => { const [x, z] = W(a, f); k.in('soft', () => { k.ball(x, Y + 0.12, z, 0.46, COL.blue, 1.4, 0.38, 1.1, 6); k.ball(x + 0.1, Y + 0.3, z - 0.1, 0.3, COL.teal, 1.2, 0.4, 1, 6); }); k.count('luoi'); k.box(x, Y + 0.02, z, 1.2, 0.04, 0.9, COL.woodD, face); });
+
+  // 8 · phao cứu sinh đỏ trắng (12) treo trên cọc ngắn: đầu cầu tàu, cổng bến, mép sảnh
+  const buoys = [];
+  for (const f of [11.5, 26, 39.6]) for (const s of [-1, 1]) buoys.push(W(s * 1.5, f));
+  walk.forEach((w, i) => { if (i % 2 === 0) buoys.push([cx + w.dx * 9.0 - w.dz * 1.9, cz + w.dz * 9.0 + w.dx * 1.9]); });
+  buoys.slice(0, 12).forEach(([x, z]) => { k.cyl(x, Y - 0.05, z, 0.05, 1.2, COL.woodD, 5); k.lifebuoy(x + ux * 0.02, Y + 0.85, z + uz * 0.02, face + Math.PI / 2, 0.3); });
+
+  // 9 · biển chỉ dẫn bến thuyền (2) ở ngã ba boong ra cầu tàu bắc
+  for (const s of [-1, 1]) { const [x, z] = W(s * 2.55, 10.8); k.signpost(x, Y, z, face + (s > 0 ? 0.35 : -0.35), 1.1, 2.2, COL.blue, COL.yellow); }
+
+  // 10 · thuyền buồm đồ chơi (4) neo dọc hai bên cầu tàu bắc (buồm trắng/đỏ/vàng); tàu chạy → chỉ ghi báo cáo
+  [[-3.5, 17.5, COL.red], [3.4, 20.5, COL.yellow], [-3.6, 25, COL.blue], [3.5, 14.2, COL.orange]].forEach(([a, f, c], i) => { const [x, z] = W(a, f); k.sailboat(x, -0.06, z, face + (i % 2 ? 0.05 : -0.05), 3.0, COL.white, c, i % 2 ? COL.creamL : COL.white); });
+
+  return k.finish(root, { khu: 'E' });
+}
