@@ -3,12 +3,13 @@
 // Rừng Thiền (cùng nền đất, tre/torii/koi/đá kê bước) nằm ở detail/zen.js.
 import * as THREE from 'three';
 import { EXTRA } from '../layout.js';
-import { createDetail, C, TF, fernGeo, tuftGeo, stoneLamp, pot, kid, lampPost } from './kit-n2.js';
+import { zenNoPlant } from '../zone-zen.js';
+import { createDetail, C, TF, fernGeo, tuftGeo, stoneLamp, pot, kid, lampPost, roundTree, pineTree, bushCluster, grassPatches, wildflowerPatch } from './kit-n2.js';
 
 export function buildDetail(ctx, root, ex = {}) {
   const R = EXTRA.find(e => e.id === 'I').r, { W } = TF;
-  // nền đền (u −6,2…6,2 · v −9,5…3,3) + bia câu đố (−3,6; 4,6) + 2 cột cổng: chừa
-  const avoid = (x, z, r) => { const [u, v] = TF.L(x, z); return (Math.abs(u) < 6.4 + r && v > -9.8 - r && v < 3.0 + r) || (Math.abs(u) < 1.6 + r && v > 3.0 && v < 18); };
+  // nền đền (u −6,2…6,2 · v −9,5…3,3) + bia câu đố (−3,6; 4,6) + 2 cột cổng + hồ sen/vườn cát zen: chừa
+  const avoid = (x, z, r) => { const [u, v] = TF.L(x, z); return zenNoPlant(x, z, r) || (Math.abs(u) < 6.4 + r && v > -9.8 - r && v < 3.0 + r) || (Math.abs(u) < 1.6 + r && v > 3.0 && v < 19); };
   const d = createDetail(ctx, 'I', 20261209, { zone: R, avoid }), { b, rnd, H } = d, Hu = (u, v) => H(...W(u, v));
   const place = (u, v, r, fn) => { const [x, z] = W(u, v); if (!d.free(x, z, r)) return false; d.claim(x, z, r); fn(x, z); return true; };
 
@@ -37,15 +38,46 @@ export function buildDetail(ctx, root, ex = {}) {
   // 6) dương xỉ + rêu ×30 (Instanced): chân cột, mép bậc, quanh bia và đèn
   { const items = [], add = (u, v, s) => { const [x, z] = W(u + (rnd() - 0.5) * 0.8, v + (rnd() - 0.5) * 0.8); if (items.length < 30 && d.free(x, z, 0.4)) { d.claim(x, z, 0.4); items.push({ x, y: H(x, z) - 0.02, z, s, ry: rnd() * 6.28, col: items.length % 3 ? C.green : C.greenL }); } };
     for (const s of [-1, 1]) { add(s * 3.3, 2.3, 1.1); add(s * 3.5, 3.9, 0.9); add(s * 2.7, 5.2, 1.0); add(s * 4.4, 9.6, 1.0); add(s * 4.2, 14.2, 1.0); add(s * 9.4, 4.4, 1.0); add(s * 8.4, -5.0, 1.0); add(s * 10.6, 2.0, 1.0); }
-    for (let i = 0; items.length < 30 && i < 60; i++) add(d.r2(-14, 14), d.r2(-7, 14), d.r2(0.8, 1.3));
-    d.inst(fernGeo(), items, 0.7); }
+    for (let i = 0; items.length < 30 && i < 60; i++) add(d.r2(-14, 14), d.r2(-7, 14), d.r2(1.1, 1.6));
+    d.inst(fernGeo(), items, 1.8); }
   // 7) học sinh nhỏ ×3 trên lối vào đền
   { let n = 0; for (const [u, v] of [[-1.1, 8.0], [1.0, 11.2], [-0.5, 14.4]]) { const [x, z] = W(u, v); if (n < 3 && !d.occ.some(o => Math.hypot(x - o[0], z - o[1]) < 0.7)) { kid(b, x, H(x, z), z, TF.rot + Math.PI * (n % 2), [C.red, C.blue, C.yellow][n]); n++; } } }
   // ===== VÒNG 2: tăng mật độ quanh đền (vùng camera trên/mặt đất nhìn thấy) =====
-  // đèn đá thêm ×10 hai bên rìa sân đền + dọc lối, lồng đèn trụ ×6, rêu/dương xỉ thêm ×90, cụm hoa dại ×40
+  // đèn đá thêm ×10 hai bên rìa sân đền + dọc lối, lồng đèn trụ ×6
   { let n = 0; for (const [u, v] of [[-7.6, 4.8], [7.6, 4.8], [-7.6, -2], [7.6, -2], [-7.2, -9.6], [7.2, -9.6], [-5.8, 17], [5.8, 17], [-10, 12], [10, 12]]) if (n < 10 && place(u, v, 0.5, (x, z) => stoneLamp(b, x, H(x, z) - 0.04, z, C.cream))) n++; }
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) place(s * 5.2, 7 + k * 4.4, 0.4, (x, z) => lampPost(b, x, H(x, z) - 0.03, z, 2.4));
-  { const items = []; for (let i = 0; i < 500 && items.length < 90; i++) { const [x, z] = W(d.r2(-22, 22), d.r2(-14, 24)); if (d.free(x, z, 0.4)) { d.claim(x, z, 0.4); items.push({ x, y: H(x, z) - 0.02, z, s: d.r2(1.0, 1.7), ry: rnd() * 6.28, col: items.length % 3 ? C.green : C.greenL }); } } d.inst(fernGeo(), items, 1.7);
-    const fl = []; for (let i = 0; i < 400 && fl.length < 40; i++) { const [x, z] = W(d.r2(-20, 20), d.r2(-10, 22)); if (d.free(x, z, 0.3)) { d.claim(x, z, 0.3); fl.push({ x, y: H(x, z) - 0.02, z, s: d.r2(0.8, 1.2), ry: rnd() * 6.28, col: [C.flowerRed, C.yellow, C.flowerPink, C.white][fl.length % 4] }); } } d.inst(tuftGeo(), fl, 1.7); }
+  // lối đá phiến phẳng từ bậc đền ra lối vào (dày <= 0,08 m không chặn chân)
+  for (let i = 0; i < 12; i++) {
+    const v = 5.5 + i * 1.15, u = (i % 2 ? 0.55 : -0.55) * Math.sin(i * 0.8 + 0.6), [x, z] = W(u, v);
+    b.cyl(0.48 + (i % 2) * 0.1, 0.52 + (i % 2) * 0.1, 0.08, x, H(x, z) - 0.02, z, i % 3 ? C.stoneW : C.creamD, 7, i * 0.8);
+  }
+  // mảng cỏ rêu rừng lớn (pads, bám địa hình) + thảm hoa dại ×10
+  grassPatches(d, () => W(d.r2(-36, 36), d.r2(-30, 32)), 24, 2.6, 4.6, [C.forest, C.green, C.greenL, C.meadow]);
+  for (let i = 0, n = 0; i < 140 && n < 10; i++) {
+    const [x, z] = W(d.r2(-26, 26), d.r2(-22, 26)), [u, v] = TF.L(x, z);
+    if (Math.abs(u) < 2.8 && v > 2) continue;
+    if (H(x, z) > 1.0 && d.free(x, z, 1.9)) { d.claim(x, z, 1.9); wildflowerPatch(d, x, z, d.r2(1.5, 2.1), [C.flowerRed, C.yellow, C.flowerPink, C.white]); n++; }
+  }
+  // cây thông + cây lá thu + bụi rậm quanh đền & ven rừng (rõ từ góc trên)
+  { const autCols = ['#e8653f', C.yellow, '#d8463a', C.orange, C.green, C.greenD];
+    for (let i = 0, n = 0; i < 240 && n < 12; i++) {
+      const [x, z] = W(d.r2(-38, 38), d.r2(-32, 34)), [u, v] = TF.L(x, z);
+      if (Math.abs(u) < 3.5 && v > 1) continue;
+      if (H(x, z) > 1.0 && d.free(x, z, 2.6)) { d.claim(x, z, 2.6); pineTree(b, x, H(x, z) - 0.08, z, d.r2(1.05, 1.5), n % 2 ? C.greenD : C.forest, C.green); n++; }
+    }
+    for (let i = 0, n = 0; i < 240 && n < 12; i++) {
+      const [x, z] = W(d.r2(-36, 36), d.r2(-30, 32)), [u, v] = TF.L(x, z);
+      if (Math.abs(u) < 3.5 && v > 1) continue;
+      if (H(x, z) > 1.0 && d.free(x, z, 2.6)) { d.claim(x, z, 2.6); const c1 = autCols[n % 6]; roundTree(b, x, H(x, z) - 0.08, z, d.r2(1.0, 1.42), c1, n % 3 ? c1 : C.greenL); n++; }
+    }
+    for (let i = 0, n = 0; i < 180 && n < 12; i++) {
+      const [x, z] = W(d.r2(-30, 30), d.r2(-24, 28)), [u, v] = TF.L(x, z);
+      if (Math.abs(u) < 2.8 && v > 2) continue;
+      if (H(x, z) > 0.9 && d.free(x, z, 1.4)) { d.claim(x, z, 1.4); bushCluster(b, x, H(x, z) - 0.05, z, d.r2(0.95, 1.38), n % 2 ? C.green : C.greenD, C.greenL, n % 3 === 0 ? C.flowerPink : null); n++; }
+    }
+  }
+  // dương xỉ & hoa dại dày (itemR = 1.8)
+  { const items = []; for (let i = 0; i < 650 && items.length < 130; i++) { const [x, z] = W(d.r2(-32, 32), d.r2(-24, 28)); if (H(x, z) > 0.8 && d.free(x, z, 0.4)) { d.claim(x, z, 0.4); items.push({ x, y: H(x, z) - 0.02, z, s: d.r2(1.3, 2.1), ry: rnd() * 6.28, col: items.length % 3 ? C.green : C.greenL }); } } d.inst(fernGeo(), items, 1.8);
+    const fl = []; for (let i = 0; i < 500 && fl.length < 80; i++) { const [x, z] = W(d.r2(-28, 28), d.r2(-20, 26)); if (H(x, z) > 0.8 && d.free(x, z, 0.35)) { d.claim(x, z, 0.35); fl.push({ x, y: H(x, z) - 0.02, z, s: d.r2(1.2, 1.9), ry: rnd() * 6.28, col: [C.flowerRed, C.yellow, C.flowerPink, C.white, C.greenL][fl.length % 5] }); } } d.inst(tuftGeo(), fl, 1.8); }
   return d.finish(root);
 }
