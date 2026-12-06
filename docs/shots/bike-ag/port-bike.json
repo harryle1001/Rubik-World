@@ -12,13 +12,13 @@
    "a": 2.748893571891069
   },
   "slope": {
-   "x": 120.17906852909766,
-   "z": 73.98733939677037,
-   "a": 1.5707963267948966,
-   "g": 0.228,
+   "x": 237.9902526867626,
+   "z": 92.88060212265945,
+   "a": 3.5342917352885173,
+   "g": 0.223,
    "top": [
-    158.17906852909766,
-    73.98733939677037
+    223.44828225688917,
+    57.773179887230555
    ]
   },
   "bridge": {
@@ -55,31 +55,31 @@
    "id": "flat",
    "name": "Đường bằng: tăng tốc, bánh lăn đúng quãng đường, đạp theo tốc độ",
    "ok": true,
-   "note": "v=12.98 m/s · quãng 19.04 m · bánh lăn 19.04 m · nhịp đạp 1.4 vòng/s"
+   "note": "v=12.98 m/s · quãng 24.9 m · bánh lăn 24.9 m · nhịp đạp 1.49 vòng/s"
   },
   {
    "id": "coast-brake",
    "name": "Quán tính & phanh: thả ga xe lăn tiếp, bấm phanh dừng nhanh, dừng thì chống chân",
    "ok": true,
-   "note": "thả ga 17.55→16.66 m/s, lăn 8.04 m/0,8 s · phanh từ 16.32 m/s: dừng sau 4.72 m / 1.22 s · chống chân 1"
+   "note": "thả ga 17.39→16.44 m/s, lăn 8.46 m/0,8 s · phanh từ 16.34 m/s: dừng sau 4.47 m / 1.18 s · chống chân 1"
   },
   {
    "id": "slope",
    "name": "Dốc: lên chậm + đứng đạp, xuống nhanh (thả ga vẫn lăn), 2 bánh bám mặt dốc",
    "ok": true,
-   "note": "dốc 0.228 · bằng 11.59 m/s · lên 7.43 m/s (đứng đạp 1) · xuống thả ga tới 16.93 m/s · lệch chúc xe/dốc 0.03 rad · dốc đo 0.42"
+   "note": "dốc 0.223 · bằng 7.84 m/s · lên 3.04 m/s (đứng đạp 1) · xuống thả ga tới 15.12 m/s · lệch chúc xe/dốc 0.02 rad · dốc đo 0.7"
   },
   {
    "id": "bridge",
    "name": "Cầu: chạy qua cầu không rơi xuống nước",
    "ok": true,
-   "note": "cầu 34.5 m (mặt cầu y=1.2, bên dưới -2.6) · đi 69.62 m · khung trên mặt cầu 310/310 · rơi xuống dưới: 0"
+   "note": "cầu 34.5 m (mặt cầu y=1.2, bên dưới -2.6) · đi 78.22 m · khung trên mặt cầu 392/392 · rơi xuống dưới: 0"
   },
   {
    "id": "curve",
    "name": "Đường cong: ghi đông bẻ theo lái, xe nghiêng vào cua theo tốc độ",
    "ok": true,
-   "note": "nghiêng tối đa 0.45 rad (lý thuyết ≈ 1.13) · ghi đông 0.23 rad · cùng phía: true"
+   "note": "nghiêng tối đa 0.45 rad (lý thuyết ≈ 1.11) · ghi đông 0.24 rad · cùng phía: true"
   },
   {
    "id": "tree",
@@ -103,7 +103,7 @@
    "id": "mount",
    "name": "Lên/xuống xe có hoạt ảnh, chân chống dựng/gập, chuông 🔔",
    "ok": true,
-   "note": "lên: mA 0.29→1 · chuông 1 lần · xuống: đang bike mA 0.58 → đi bộ · chân chống 0 rad, nghiêng -0.11, cách người 0.79 m"
+   "note": "lên: mA 0.3→1 · chuông 1 lần · xuống: đang bike mA 0.58 → đi bộ · chân chống 0 rad, nghiêng -0.11, cách người 0.7 m"
   },
   {
    "id": "touch",
@@ -115,13 +115,8 @@
    "id": "pose",
    "name": "Tư thế cận cảnh: tay nắm ghi đông, chân trên bàn đạp, mông trên yên",
    "ok": true,
-   "note": "VRM · tay–ghi đông 0.037 m · chân–bàn đạp 0.081 m"
+   "note": "VRM · tay–ghi đông 0.035 m · chân–bàn đạp 0.081 m"
   }
  ],
- "errs": [
-  "[tải] THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
-  "[tải] THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
-  "[tải] THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
-  "[tải] THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
- ]
+ "errs": []
 }
