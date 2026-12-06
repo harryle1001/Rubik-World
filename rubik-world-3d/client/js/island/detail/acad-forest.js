@@ -4,9 +4,11 @@
 import * as THREE from 'three';
 import { PHI } from '../layout.js';
 import { PAL, matV, shade } from '../standard.js';
+import { toon } from '../style.js';
 import { Batch } from '../academy/geo.js';
 import { FOREST, CLIFF, lakeAt, forestDist, toWorld } from '../academy/plan.js';
 import { GATE_PATH } from '../academy/forest.js';
+import { buildForestPlus } from './acad-forest-plus.js';
 
 const AMETHYST = PAL.rubikB.color.clone().lerp(PAL.flowerPink.color, 0.45);
 const LAVENDER = PAL.flowerPink.color.clone().lerp(PAL.rubikB.color, 0.32);
@@ -116,89 +118,71 @@ export function buildDetail(ctx, root) {
     gl.cyl(x + armX, y + 1.98, z + armZ, 0.11, 0.28, PAL.lampGlow.color, 6);
   }
 
-  // 2. Mười tám cây hoa tím/hồng/vàng cam xen giữa rừng quanh đường mòn & vòng hồ
+  // 2. Cây hoa tím/hồng/xanh xẻ tán nhiều khối 2–3 tông (bỏ dạng kẹo mút tròn, tránh sát đường mòn)
   const treeSpots = [
-    [-22, -284], [-46, -288], [-19, -304], [-51, -312], [-21, -324],
-    [-47, -331], [-18, -342], [-50, -347], [-14, -366], [-54, -368],
-    [-8, -395], [-60, -395], [-16, -426], [-52, -426], [-68, -355],
-    [0, -355], [-34, -446], [-64, -322],
-  ];
-  const crownPals = [
-    [PAL.flowerPink.color, LAVENDER],
-    [AMETHYST, PAL.flowerPink.color],
-    [PAL.rubikO.color, PAL.rubikY.color],
-    [PAL.rubikB.color, LAVENDER],
+    [-20, -284], [-47, -288], [-18, -304], [-51, -312], [-20, -324],
+    [-48, -331], [-17, -342], [-50, -347], [-14, -366], [-54, -368],
   ];
   treeSpots.forEach(([u, v], i) => {
-    if (pathDist(u, v) < 5.2 || lakeR(u, v) < FL.ring + 5 || cliffD(u, v) < CLIFF.cr + 4) return;
+    if (pathDist(u, v) < 5.8 || lakeR(u, v) < FL.ring + 5.5) return;
     const [x, z] = toWorld(u, v), y = H(u, v) - 0.15;
-    if (y < 1.6) return;
-    const sc = 1.05 + (i % 3) * 0.18;
-    const [crownA, crownB] = crownPals[i % crownPals.length];
-    st.cyl(x, y, z, 0.24 * sc, 2.2 * sc, PAL.woodD.color, 6, 0.15 * sc);
-    st.add(new THREE.DodecahedronGeometry(1.28 * sc, 0), crownA, x, y + 2.75 * sc, z, i * 0.8, 0, 0, 1.15, 0.88, 1.15);
-    st.add(new THREE.DodecahedronGeometry(0.92 * sc, 0), crownB, x + 0.68 * sc, y + 3.25 * sc, z - 0.42 * sc, i * 1.3, 0, 0, 1.05, 0.85, 1.05);
-    st.add(new THREE.DodecahedronGeometry(0.86 * sc, 0), crownB, x - 0.62 * sc, y + 3.05 * sc, z + 0.48 * sc, i * 2.1, 0, 0, 1.05, 0.85, 1.05);
+    const sc = 1.0 + (i % 3) * 0.16;
+    const crownA = i % 2 ? PAL.flowerPink.color : AMETHYST;
+    const crownB = i % 2 ? PAL.flowerPink.color.clone().lerp(PAL.stoneCreamL.color, 0.25) : LAVENDER;
+    const crownC = crownA.clone().multiplyScalar(0.84);
+    st.cyl(x, y, z, 0.24 * sc, 2.35 * sc, PAL.woodD.color, 6, 0.15 * sc);
+    st.add(new THREE.IcosahedronGeometry(1.32 * sc, 0), crownA, x, y + 2.95 * sc, z, i * 0.8, 0.2, 0, 1.18, 0.85, 1.18);
+    st.add(new THREE.IcosahedronGeometry(0.96 * sc, 0), crownB, x + 0.72 * sc, y + 3.4 * sc, z - 0.45 * sc, i * 1.3, 0, 0.15, 1.08, 0.82, 1.08);
+    st.add(new THREE.IcosahedronGeometry(0.88 * sc, 0), crownC, x - 0.68 * sc, y + 2.75 * sc, z + 0.5 * sc, i * 2.1, -0.15, 0, 1.05, 0.8, 1.05);
   });
 
-  // 3. Hai mươi hai cụm đá pha lê nhiều màu cỡ lớn (rõ từ trên cao) ven lối đi + bờ hồ + rừng
+  // 3. Mười hai cụm đá pha lê 0,6 × 1,0 × 0,6 m ven lối đi + bờ nước
   const crystalSpots = [
     [-25.5, -272], [-43.5, -296], [-26.2, -311], [-40.8, -318],
     [-25.8, -327], [-39.5, -337], [-26.5, -346], [-42.2, -348],
-    [-16.0, -292], [-52.0, -298], [-15.0, -334], [-55.0, -338],
     lakeAt(0.35, FL.ring + 3.8), lakeAt(0.95, FL.ring + 3.8),
     lakeAt(1.65, FL.ring + 4.0), lakeAt(-0.45, FL.ring + 3.8),
-    lakeAt(2.25, FL.ring + 4.2), lakeAt(2.95, FL.ring + 4.2),
-    lakeAt(-2.2, FL.ring + 4.2), lakeAt(-2.8, FL.ring + 4.2),
-    [-20, -415], [-48, -418],
   ];
-  const crysCols = [AMETHYST, PAL.rubikB.color, PAL.rubikY.color, PAL.rubikR.color, PAL.rubikG.color, PAL.flowerPink.color];
+  const crysCols = [AMETHYST, PAL.rubikB.color, PAL.rubikY.color, PAL.rubikR.color];
   crystalSpots.forEach(([u, v], i) => {
     const [x, z] = toWorld(u, v), y = H(u, v) - 0.06;
-    if (y < 1.0) return;
-    const sc = 1.55 + (i % 3) * 0.28;
-    const cMain = crysCols[i % crysCols.length], cSub = crysCols[(i + 2) % crysCols.length], cSub2 = crysCols[(i + 4) % crysCols.length];
-    st.add(new THREE.DodecahedronGeometry(0.34 * sc, 0), PAL.rockSea.color, x, y + 0.16 * sc, z, i * 0.9, 0, 0, 1.25, 0.65, 1.25);
-    gl.add(new THREE.OctahedronGeometry(0.24 * sc, 0), cMain, x, y + 0.65 * sc, z, i * 0.7, 0.12, 0, 0.82, 2.15, 0.82);
-    gl.add(new THREE.OctahedronGeometry(0.18 * sc, 0), cSub, x + 0.22 * sc, y + 0.45 * sc, z - 0.14 * sc, i + 1.1, 0, -0.32, 0.75, 1.75, 0.75);
-    gl.add(new THREE.OctahedronGeometry(0.16 * sc, 0), cSub2, x - 0.2 * sc, y + 0.4 * sc, z + 0.16 * sc, i + 2.2, -0.25, 0.28, 0.72, 1.6, 0.72);
+    const cMain = crysCols[i % 2], cSub = crysCols[(i + 2) % 4];
+    st.add(new THREE.DodecahedronGeometry(0.34, 0), PAL.rockSea.color, x, y + 0.16, z, i * 0.9, 0, 0, 1.2, 0.65, 1.2);
+    gl.add(new THREE.OctahedronGeometry(0.22, 0), cMain, x, y + 0.58, z, i * 0.7, 0.12, 0, 0.78, 2.05, 0.78);
+    gl.add(new THREE.OctahedronGeometry(0.16, 0), cSub, x + 0.2, y + 0.4, z - 0.12, i + 1.1, 0, -0.32, 0.72, 1.65, 0.72);
+    gl.add(new THREE.OctahedronGeometry(0.14, 0), cMain, x - 0.18, y + 0.36, z + 0.14, i + 2.2, -0.25, 0.28, 0.7, 1.5, 0.7);
   });
 
-  // 4. Năm mươi lăm cụm nấm phát sáng cỡ lớn quanh gốc cây, ven hồ & dọc lối đi
-  const mushCols = [AMETHYST, PAL.rubikB.color, PAL.rubikO.color, PAL.flowerPink.color, PAL.rubikY.color];
+  // 4. Ba mươi cụm nấm phát sáng 0,4 × 0,5 × 0,4 m quanh gốc cây & dọc lối đi
+  const mushCols = [AMETHYST, PAL.rubikB.color, PAL.rubikO.color];
   const mushrooms = [];
-  for (let i = 0; i < 55; i++) {
+  for (let i = 0; i < 30; i++) {
     let u, v;
-    if (i < 24) {
-      const [pu, pv] = pathPts[3 + ((i * 2) % (pathPts.length - 6))];
+    if (i < 18) {
+      const [pu, pv] = pathPts[3 + ((i * 3) % (pathPts.length - 6))];
       const sd = i % 2 ? 1 : -1;
-      u = pu + sd * (3.1 + rnd() * 5.0);
-      v = pv + (rnd() - 0.5) * 4.5;
-    } else if (i < 42) {
+      u = pu + sd * (3.1 + rnd() * 4.5);
+      v = pv + (rnd() - 0.5) * 4.2;
+    } else {
       const [tu, tv] = treeSpots[i % treeSpots.length];
-      const a = rnd() * 6.28, r = 1.8 + rnd() * 3.2;
+      const a = rnd() * 6.28, r = 1.6 + rnd() * 2.6;
       u = tu + Math.cos(a) * r;
       v = tv + Math.sin(a) * r;
-    } else {
-      const th = -Math.PI + rnd() * 6.28, rr = FL.ring + 3.5 + rnd() * 14;
-      [u, v] = lakeAt(th, rr);
     }
-    if (pathDist(u, v) < 2.8 || lakeR(u, v) < FL.ring + 2 || cliffD(u, v) < CLIFF.cr + 3) continue;
-    const y = H(u, v) - 0.02;
-    if (y < 1.4) continue;
-    const [x, z] = toWorld(u, v);
-    mushrooms.push([x, y, z, rnd() * 6.28, 1.35 + rnd() * 0.7, mushCols[i % mushCols.length]]);
+    if (pathDist(u, v) < 2.8 || lakeR(u, v) < FL.r + 2) continue;
+    const [x, z] = toWorld(u, v), y = H(u, v) - 0.02;
+    mushrooms.push([x, y, z, rnd() * 6.28, 0.9 + rnd() * 0.35, mushCols[i % 3]]);
   }
 
-  // 5. Chín mươi lăm cụm dương xỉ lớn phủ thảm nền rừng (rõ từ trên cao)
+  // 5. Bốn mươi cụm dương xỉ 0,8 × 0,5 × 0,8 m trên nền rừng
   const ferns = [];
-  for (let k = 0; k < 360 && ferns.length < 95; k++) {
-    const u = -95 + rnd() * 120, v = -260 - rnd() * 195;
+  for (let k = 0; k < 120 && ferns.length < 40; k++) {
+    const u = -68 + rnd() * 68, v = -262 - rnd() * 140;
     if (forestDist(u, v) > -10 || pathDist(u, v) < 3.0 || lakeR(u, v) < FL.ring + 3.2 || cliffD(u, v) < CLIFF.cr + 4) continue;
     const y = H(u, v);
     if (y < 1.6) continue;
     const [x, z] = toWorld(u, v);
-    ferns.push([x, y - 0.02, z, rnd() * 6.28, 1.45 + rnd() * 0.8]);
+    ferns.push([x, y - 0.02, z, rnd() * 6.28, 0.85 + rnd() * 0.4]);
   }
 
   // 6. Tám chậu hoa đá hai bên cổng đá cổ & đầu đường dạo hồ (≤ 16)
@@ -231,13 +215,13 @@ export function buildDetail(ctx, root) {
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
 
-  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+  const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#6e52b8', emissiveIntensity: 0.34 }));
   mGlow.name = 'acad-forest-detail-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;
   mGlow.matrixAutoUpdate = false;
 
-  const mushMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+  const mushMat = toon('#ffffff', { vertexColors: true, emissive: '#6048b0', emissiveIntensity: 0.32 });
   g.add(
     mStatic,
     mGlow,
@@ -246,6 +230,7 @@ export function buildDetail(ctx, root) {
     makeInst(planterProto(), planters, 0.45, 'acad-forest-planters', false),
     makeInst(mossProto(), moss, 0.45, 'acad-forest-moss', true),
   );
+  buildForestPlus(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, treeSpots });
 
   root.add(g);
   Promise.resolve().then(() => {

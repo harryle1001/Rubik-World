@@ -3,8 +3,10 @@
 // Ngân sách: ≤ 6 lần vẽ (1 khối tĩnh matV + 1 khối phát sáng + 4 InstancedMesh có itemR).
 import * as THREE from 'three';
 import { PAL, matV, shade } from '../standard.js';
+import { toon } from '../style.js';
 import { Batch } from '../academy/geo.js';
 import { at, S_B, S_B0, S_B1, YB, PLAT_H, PLAT_W, PHI } from '../train/route.js';
+import { buildTrainBPlus } from './trainB-plus.js';
 
 const EDGE = 1.85, SIDE_B = 1; // khớp train/stations.js (không import ngược tránh vòng phụ thuộc)
 const AMETHYST = PAL.rubikB.color.clone().lerp(PAL.flowerPink.color, 0.45);
@@ -217,7 +219,7 @@ export function buildDetail(ctx, root) {
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
 
-  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+  const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#ffd27a', emissiveIntensity: 0.48 }));
   mGlow.name = 'trainB-detail-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;
@@ -231,6 +233,7 @@ export function buildDetail(ctx, root) {
     makeInst(planterProto(), planters, 0.45, 'trainB-planters', false),
     makeInst(mossProto(), moss, 0.45, 'trainB-moss', true),
   );
+  buildTrainBPlus(ctx, g);
 
   root.add(g);
   Promise.resolve().then(() => {

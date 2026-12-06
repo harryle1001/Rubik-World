@@ -24,6 +24,7 @@ for (const a of A) {
   // trainA: camera người chơi kẹt trong tường nhà ga → đặt camera mặt đất từ phía phố (lat −34 m, cao 2,2 m) nhìn vào cửa ga
   if (a.id === 'trainA') { await B(async () => { const r = await import('/js/island/train/route.js'), p = r.at(r.S_A - 8), q = r.at(r.S_A), tp = r.YA + r.PLAT_H, P = lat => [p.x - p.tz * lat, p.z + p.tx * lat], c = P(-36), l = [q.x - q.tz * -19, q.z + q.tx * -19];
     window.__cam = { cam: [c[0], tp + 2.4, c[1]], look: [l[0], tp + 4.5, l[1]] }; }); await page.waitForTimeout(2500); }
+<<<<<<< HEAD
   // nhóm N3: đặt góc mặt đất khớp khung concept (tránh kẹt trong vòm E, vách đá islet, và khớp góc nội thất Hải đăng / bãi biển Làng chài & San hô)
   if (a.id === 'E') { await B(async () => { const { EXTRA } = await import('/js/island/layout.js'), E = EXTRA.find(e => e.id === 'E');
     const [x0, z0, x1, z1] = E.r, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, l = Math.hypot(cx, cz), ux = -cx / l, uz = -cz / l, rx = -uz, rz = ux;
@@ -73,6 +74,14 @@ for (const a of A) {
   if (/^(acad-castle|acad-quay|alley)$/.test(a.id)) { await B(() => __island.setQuality && __island.setQuality(0, true)); await page.waitForFunction(() => !__island.zoneBusy, null, { timeout: 30000 }).catch(() => {}); }
   if (a.id === 'acad-castle') { await B(async () => { const { C, PLAT } = await import('/js/island/academy/plan.js'); __island.player.teleport(C[0] + 6, C[1] + 12, PLAT.y); window.__cam = { cam: [C[0] - 20, PLAT.y + 7.2, C[1] + 18], look: [C[0] + 10, PLAT.y + 4.8, C[1] - 26] }; }); await page.waitForTimeout(2500); }
   if (a.id === 'acad-quay') { await B(async () => { const { C, QUAY } = await import('/js/island/academy/plan.js'); window.__cam = { cam: [C[0] - 2.0, QUAY.y + 6.2, C[1] + 72.5], look: [C[0] + 14.5, QUAY.y + 2.5, C[1] + 58.0] }; }); await page.waitForTimeout(2500); }
+  if (a.id === 'acad-forest') { await B(async () => { __island.setQuality && __island.setQuality(0, true); const pl = await import('/js/island/academy/plan.js'), c = pl.toWorld(-31, -268), l = pl.toWorld(-34, -346), H = (x, z) => __island.terrain.heightAt(x, z);
+    window.__cam = { cam: [c[0], H(c[0], c[1]) + 3.8, c[1]], look: [l[0], H(l[0], l[1]) + 2.4, l[1]] }; }); await page.waitForFunction(() => !__island.loading.veil, null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(3000); }
+  if (a.id === 'acad-village') { await B(async () => { __island.setQuality && __island.setQuality(0, true); const pl = await import('/js/island/academy/plan.js'), c = pl.toWorld(176, 48), l = pl.toWorld(131, 36), y = pl.VILLAGE.y;
+    window.__cam = { cam: [c[0], y + 3.4, c[1]], look: [l[0], y + 3.0, l[1]] }; }); await page.waitForTimeout(2500); }
+  if (a.id === 'trainB') { await B(async () => { __island.setQuality && __island.setQuality(0, true); const r = await import('/js/island/train/route.js'), p = r.at(r.S_B - 6.8), q = r.at(r.S_B + 5), tp = r.YB + r.PLAT_H;
+    const W = (pt, lat) => [pt.x - pt.tz * lat, pt.z + pt.tx * lat], c = W(p, 2.25), l = W(q, 3.6);
+    window.__cam = { cam: [c[0], tp + 2.15, c[1]], look: [l[0], tp + 2.55, l[1]] }; }); await page.waitForFunction(() => !__island.loading.veil, null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(2500);
+    await B(async () => { const t = __island.train, r = await import('/js/island/train/route.js'); if (t && t.consist) { t.consist.place(r.S_B + 4, -1); t.consist.group.visible = true; } }); await page.waitForTimeout(250); }
   const g = await B(() => ({ ...window.__ri }));
   await page.screenshot({ path: `${OUT}/${a.id.replace(/[:\s]/g, '_')}-ground.jpg`, type: 'jpeg', quality: 72 });
   if (a.id === 'mp:Hải đăng Mũi Sóng') await B(async () => { const lp = await import('/js/island/lighthouse/plan.js'), p = lp.toWorld(16, 4); __island.player.teleport(p[0], p[1]); });
@@ -82,6 +91,13 @@ for (const a of A) {
   else if (a.id === 'acad-castle') await B(async () => { const { C, PLAT } = await import('/js/island/academy/plan.js'); window.__cam = { cam: [C[0] - 40, PLAT.y + 54, C[1] + 26], look: [C[0] + 4, PLAT.y + 6, C[1] - 20] }; });
   else if (a.id === 'acad-quay') await B(async () => { const { C, QUAY } = await import('/js/island/academy/plan.js'); window.__cam = { cam: [C[0] - 16, QUAY.y + 22, C[1] + 82], look: [C[0] + 10, QUAY.y + 4.5, C[1] + 58] }; });
   else if (a.id === 'alley') await B(async () => { const { C, PLAT } = await import('/js/island/academy/plan.js'); window.__cam = { cam: [C[0] + 158, PLAT.y + 34, C[1] + 32], look: [C[0] + 124, PLAT.y + 5, C[1] - 26] }; });
+  else if (a.id === 'acad-forest') { await B(async () => { const pl = await import('/js/island/academy/plan.js'), c = pl.toWorld(2, -275), l = pl.toWorld(-36, -352), H = (x, z) => __island.terrain.heightAt(x, z);
+    window.__cam = { cam: [c[0], H(c[0], c[1]) + 50, c[1]], look: [l[0], H(l[0], l[1]) + 2.0, l[1]] }; }); }
+  else if (a.id === 'acad-village') { await B(async () => { const pl = await import('/js/island/academy/plan.js'), c = pl.toWorld(196, 14), l = pl.toWorld(140, 78), y = pl.VILLAGE.y;
+    window.__cam = { cam: [c[0], y + 44, c[1]], look: [l[0], y + 2.0, l[1]] }; }); }
+  else if (a.id === 'trainB') { await B(async () => { const r = await import('/js/island/train/route.js'), p = r.at(r.S_B - 34), q = r.at(r.S_B + 6), tp = r.YB + r.PLAT_H;
+    const W = (pt, lat) => [pt.x - pt.tz * lat, pt.z + pt.tx * lat], c = W(p, -24), l = W(q, 6);
+    window.__cam = { cam: [c[0], tp + 31, c[1]], look: [l[0], tp + 5.0, l[1]] }; }); }
   else await B(([x, z, id]) => {
     const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0);
     if (id === 'D') window.__cam = { cam: [x + 43, y + 56, z + 46], look: [x - 3, y + 1, z - 1] };
@@ -90,6 +106,7 @@ for (const a of A) {
     else window.__cam = { cam: [x + 42, y + 55, z + 42], look: [x, y, z] };
   }, [m.x, m.z, a.id]);
   await clear(); await page.waitForTimeout(2500);
+  if (a.id === 'trainB') { await B(async () => { const t = __island.train, r = await import('/js/island/train/route.js'); if (t && t.consist) { t.consist.place(r.S_B - 4, -1); t.consist.group.visible = true; } }); await page.waitForTimeout(200); }
   const t = await B(() => ({ ...window.__ri }));
   await page.screenshot({ path: `${OUT}/${a.id.replace(/[:\s]/g, '_')}-top.jpg`, type: 'jpeg', quality: 72 });
   res.push({ id: a.id, n: a.n, ground: g, top: t }); console.log(a.id, JSON.stringify(g), JSON.stringify(t));
