@@ -278,7 +278,8 @@ async function measureViewport(target, vp, spots) {
 
   const rows = [];
   try {
-    // Khoá mức chất lượng đồng nhất (0 desk, 1 mobile) trước khi đo
+    // Chờ warm-up shader xong (tối đa 15s) + khoá mức chất lượng đồng nhất (0 desk, 1 mobile) trước khi đo
+    await page.waitForFunction(() => !!__island.warmed, null, { timeout: 15000 }).catch(() => {});
     await page.evaluate(isMob => {
       const c = __island;
       if (c.setQuality) c.setQuality(isMob ? 1 : 0, true);

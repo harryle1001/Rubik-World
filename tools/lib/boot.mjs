@@ -3,7 +3,8 @@ import { createRequire } from 'module'; const require = createRequire(import.met
 import { launchArgs } from './launch-args.mjs';
 const { chromium } = require('playwright');
 export async function boot({ mobile = false, hour = 10, url = 'http://localhost:3000/ocean.html', w = 1280, h = 800, args = [], init = null, verbose = false } = {}) {
-  const log = (...m) => { if (verbose) console.log('  [boot]', ...m); };
+  const bt0 = Date.now();
+  const log = (...m) => { if (verbose) console.log(`  [boot +${((Date.now() - bt0) / 1000).toFixed(1)}s]`, ...m); };
   log('launch', mobile ? 'mobile' : `${w}x${h}`);
   const browser = await chromium.launch({ args: launchArgs(args) });
   const page = await browser.newPage(mobile ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile' } : { viewport: { width: w, height: h } });
@@ -17,7 +18,8 @@ export async function boot({ mobile = false, hour = 10, url = 'http://localhost:
   log('wait ready');
   await page.waitForFunction(() => window.__island && __island.school && __island.school.ready && __island.player.hero, null, { timeout: 300000 });
   log('guest click');
-  await page.locator('#accBox button[data-a="guest"]').first().click({ timeout: 60000 }).catch(() => {});
+  await page.locator('#accBox:not([hidden]) button[data-a="guest"]').first().click({ force: true, timeout: 15000 }).catch(() => {});
+  await page.evaluate(() => { const g = document.querySelector('#accBox:not([hidden]) [data-a="guest"]'); if (g) g.click(); });
   await page.waitForTimeout(500); await page.evaluate(() => document.getElementById('accBox') && document.getElementById('accBox').remove());
   await page.evaluate(() => setInterval(() => { if (document.body.classList.contains('st-cut')) dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true })); }, 400));
   await page.waitForTimeout(6000);
