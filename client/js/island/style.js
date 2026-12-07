@@ -83,6 +83,7 @@ outlineMat.onBeforeCompile = sh => {
 // mỗi lần vẽ xen kẽ (getProgram + dựng khoá cache mỗi lần → CPU + rác cho GC), dù không phải biên dịch lại
 export const outlineSkinMat = outlineMat.clone(), outlineInstMat = outlineMat.clone();
 outlineSkinMat.onBeforeCompile = outlineInstMat.onBeforeCompile = outlineMat.onBeforeCompile;
+outlineMat.userData.shared = outlineSkinMat.userData.shared = outlineInstMat.userData.shared = true;
 export const isOutlineMat = m => m === outlineMat || m === outlineSkinMat || m === outlineInstMat;
 export function addOutline(root) {
   const list = []; root.traverse(o => { if (o.isMesh && !o.userData.outline) list.push(o); });

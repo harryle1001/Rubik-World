@@ -13,11 +13,11 @@ const draco = new DRACOLoader().setDecoderPath('/lib/three/examples/jsm/libs/dra
 const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder).register(texPlugin);   // texture trùng nội dung dùng chung · điện thoại ≤ 512 px (gltf-tex.js)
 const cache = new Map();
 // lưới trong bộ đệm model dùng chung mọi bản sao → đánh dấu: dỡ khu / thoát mini game không dispose (free.js, mg/host.js)
-const share = r => { if (r) r.traverse(o => { if (o.geometry) o.geometry.userData.shared = true; for (const m of [].concat(o.material || [])) if (m) for (const k in m) { const t = m[k]; if (t && t.isTexture) t.userData.shared = true; } }); return r; };
+const share = r => { if (r) r.traverse(o => { if (o.geometry) o.geometry.userData.shared = true; for (const m of [].concat(o.material || [])) if (m) { m.userData.shared = true; for (const k in m) { const t = m[k]; if (t && t.isTexture) t.userData.shared = true; } } }); return r; };
 
 // Nạp 1 model (có cache). Trả về scene của model đã chuyển sang vật liệu toon, hoặc null nếu thiếu file.
 export function loadModel(name) {
-  if (!cache.has(name)) cache.set(name, new Promise(res => loader.load(`/assets/models/${name}.glb`, g => res(share(toonify(g.scene))), undefined, e => { console.warn('Thiếu model', name, e?.message); res(null); })));
+  if (!cache.has(name)) cache.set(name, new Promise(res => loader.load(`/assets/models/${name}.glb`, g => { const sc = share(toonify(g.scene)); g.parser = null; res(sc); }, undefined, e => { console.warn('Thiếu model', name, e?.message); res(null); })));
   return cache.get(name).then(m => m && m.clone());
 }
 
@@ -99,7 +99,7 @@ function mergeSkinned(root) {
 // merge: gộp các lưới có xương thành 1 (mergeSkinned) — chỉ cho model không cần ẩn/hiện từng phần (thú).
 const animCache = new Map();
 export function loadAnimated(name, merge = false) {
-  if (!animCache.has(name)) animCache.set(name, new Promise(res => loader.load(`/assets/models/${name}.glb`, g => { toonify(g.scene); if (merge) mergeSkinned(g.scene); share(g.scene); res(g); }, undefined, e => { console.warn('Thiếu model', name, e?.message); res(null); })));
+  if (!animCache.has(name)) animCache.set(name, new Promise(res => loader.load(`/assets/models/${name}.glb`, g => { toonify(g.scene); if (merge) mergeSkinned(g.scene); share(g.scene); res({ scene: g.scene, animations: g.animations }); }, undefined, e => { console.warn('Thiếu model', name, e?.message); res(null); })));
   return animCache.get(name).then(g => {
     if (!g) return null;
     const scene = cloneSkinned(g.scene); scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; });

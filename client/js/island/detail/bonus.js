@@ -10,10 +10,11 @@ import { at, S_B, S_B0, S_B1, YB, PLAT_H, PLAT_W } from '../train/route.js';
 import { matV } from '../standard.js';
 import { Batch } from '../academy/geo.js';
 import { Detail, PHI, P, MAGIC, crystalGeo, tuftGeo, kidBuilder, rng } from './kit-n4.js';
+import { freeAll } from '../free.js';
 
 const EDGE = 1.85, SIDE_B = 1;            // khớp train/stations.js
 let _patchMat = null;
-const patchMat = () => _patchMat || (_patchMat = (m => { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; return m; })(matV().clone()));
+const patchMat = () => _patchMat || (_patchMat = (m => { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; m.userData.shared = true; return m; })(matV().clone()));
 
 // ---------- hình dựng sẵn (màu đỉnh trắng → màu theo tint của từng cây) ----------
 const bake = fn => { const b = new Batch(); fn(b); return b.build(); };
@@ -356,6 +357,6 @@ export function createBonus(ctx) {
     ctx.scene.traverse(o => { if (o.userData && o.userData.detail && want.has(o.name) && o !== want.get(o.name).g && !found.has(o.name)) found.set(o.name, o); });
     for (const [name, tgt] of found) { const p = want.get(name); for (const c of [...p.g.children]) tgt.attach(c); ctx.scene.remove(p.g); groups.splice(groups.indexOf(p.g), 1); pending.splice(pending.indexOf(p), 1); }
   }
-  function unbuild() { for (const g of groups) { ctx.scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } groups = []; pending = []; tWait = 0; }
+  function unbuild() { for (const g of groups) { ctx.scene.remove(g); freeAll(g); } groups = []; pending = []; tWait = 0; }
   return { build, unbuild, update };
 }

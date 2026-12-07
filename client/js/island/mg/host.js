@@ -230,7 +230,7 @@ export function createMiniGameHost(ctx) {
 
   // ---------- Bộ công cụ cho game ----------
   function makeApi(key, door, anchor, inPlace) {
-    const root = new THREE.Group(); root.position.set(anchor[0], anchor[3], anchor[1]); root.rotation.y = anchor[2]; scene.add(root);
+    const root = new THREE.Group(); root.position.set(anchor[0], anchor[3], anchor[1]); root.rotation.y = anchor[2]; root.userData.noDropCpu = true; scene.add(root);
     const api = { key, door, root, anchor, orbit: false, cam: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0.75, dist: 21, ...(S && S.lastCam || {}) }, mat, actors: [], listeners: [] };
     api.groundY = () => anchor[3];
     api.sfx = n => ctx.sfx && ctx.sfx(n);
@@ -278,7 +278,8 @@ export function createMiniGameHost(ctx) {
     if (!inPlace) root.add(pr);
     api.me = makeActor(pr, () => ctx.player.hero, true); api.actors.push(api.me);
     api.actor = async (kind, o = {}) => {
-      const h = await loadHero(kind, o.height || 1.25, o.look || null); if (!h || !S || S.api !== api) return null;   // thoát trước khi NPC nạp xong
+      const h = await loadHero(kind, o.height || 1.25, o.look || null);
+      if (!h || !S || S.api !== api) { if (h) { h.anim?.stopAllAction?.(); h.anim?.uncacheRoot?.(h.model); h.model.traverse(q => { if (q.isSkinnedMesh && q.skeleton && !q.skeleton.__gone) { q.skeleton.__gone = true; q.skeleton.dispose(); } }); } return null; }   // thoát trước khi NPC nạp xong
       h.npc = true; const g = new THREE.Group(); g.add(h.model); root.add(g); const A = makeActor(g, () => h, false); A.name = o.name; api.actors.push(A); return A;
     };
     return api;
@@ -331,14 +332,18 @@ export function createMiniGameHost(ctx) {
     const api = S.api;
     try { S.game && S.game.dispose && S.game.dispose(); } catch (e) { console.warn(e); }
     for (const [t, type, fn, o] of api.listeners) t.removeEventListener(type, fn, o);
+    for (const A of api.actors || []) if (A !== api.me && A.hero) { A.hero.anim?.stopAllAction?.(); A.hero.anim?.uncacheRoot?.(A.hero.model); ctx.vrmDetach && ctx.vrmDetach(A.hero); }
     const pr = ctx.player.root; pr.visible = true; if (S.prRoot) { (S.prRoot.parent || scene).add(pr); pr.position.copy(S.prRoot.pos); pr.rotation.y = S.prRoot.rot; }
     scene.remove(api.root);
     api.root.traverse(o => {
+      if (o.isInstancedMesh) o.dispose();
       if (o.isSkinnedMesh) {   // nhân vật dùng chung geometry (cache) → không dispose; nhưng xương (bone texture) + vật liệu chi tiết là riêng từng NPC
         if (o.skeleton && !o.skeleton.__gone) { o.skeleton.__gone = true; o.skeleton.dispose(); }
-        for (const m of [].concat(o.material || [])) if (m && !o.userData.outline && !(m.userData && m.userData.shared) && m.userData && m.userData.blink) m.dispose(); return; }   // VRM: material là mảng
+        for (const m of [].concat(o.material || [])) if (m && !o.userData.outline && !(m.userData && m.userData.shared)) { if (m.map && !(m.map.userData && m.map.userData.shared)) m.map.dispose(); m.dispose(); }
+        return;
+      }
       if (o.geometry && !(o.geometry.userData && o.geometry.userData.shared)) o.geometry.dispose();
-      for (const m of [].concat(o.material || [])) { if (!m || (m.userData && m.userData.shared)) continue; if (m.map && !(m.map.userData && m.map.userData.shared)) m.map.dispose(); m.dispose(); }
+      for (const m of [].concat(o.material || [])) { if (!m || (m.userData && m.userData.shared)) continue; for (const k in m) { const v = m[k]; if (v && v.isTexture && !(v.userData && v.userData.shared) && !v.isRenderTargetTexture) v.dispose(); } m.dispose(); }
     });
     S.lastCam = { ...api.cam }; S.api = null; S.game = null;
   }

@@ -61,6 +61,12 @@ export function* split(o) {
   o.userData._sp = { g, v: v0, kids }; o.geometry = EMPTY;
 }
 
+export function dropOrig(o) {
+  const s = o.userData._sp; if (!s || typeof s === 'string') return;
+  if (s.g) s.g.dispose();
+  o.userData._sp = 'done';
+}
+
 // gọi thưa (mỗi lần quét): file khác thay/sửa hình học gốc → hoàn lại
 export function check(o) {
   const s = o.userData._sp; if (!s || s === 'one') return;

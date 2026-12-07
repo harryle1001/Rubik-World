@@ -13,7 +13,7 @@ import { terrainGeo, GRID } from './island.js';
 import { FOREST, CLIFF, lakeAt, forestDist, toWorld, toLocal, PLAT } from './plan.js';
 import { L as CL } from './castle.js';
 import { applyBaked } from '../baked.js';
-import { freeAll } from '../free.js';
+import { freeAll, trackBounds } from '../free.js';
 import { buildDetail as buildForestDetail } from '../detail/acad-forest.js';
 
 const FL = FOREST.lake, M = CFG.isMobile, GA = Math.PI * (3 - Math.sqrt(5));
@@ -23,6 +23,7 @@ export const FOREST_NAME = 'Rừng Phép Thuật';
 export const GATE_PATH = [[-34, -252], [-27, -276], [-41, -306], [-30, -330], [-34, -349]];
 const soft = c0 => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, c0); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
 export const glowTex = soft('#ffffff');
+glowTex.userData.shared = true;
 
 export function createForest(ctx) {
   const { scene, player, terrain } = ctx, H = (u, v) => { const [x, z] = toWorld(u, v); return terrain.heightAt(x, z); };
@@ -89,13 +90,13 @@ export function createForest(ctx) {
     const ring = []; for (let k = 0; k <= 89; k++) { const a = k / 89 * Math.PI * 2 - Math.PI / 2 + 0.11; if (a > Math.PI * 1.5 - 0.11) break; ring.push(lakeAt(a, FL.ring)); }
     const paths = new THREE.Mesh(stripGeo([pathPts, ring], FL.rw, '#b9a27c'), matV()); paths.receiveShadow = true; paths.position.set(toWorld(0, 0)[0], 0, toWorld(0, 0)[1]); group.add(paths);
     // cổng đá cổ: 2 trụ + xà đá + đá chóp, phủ rêu; chữ cổ khắc phát sáng (1 lưới riêng)
-    const [gu, gv] = FOREST.gate, gy = H(gu, gv), b = new Batch(), rune = new Batch(), sto = '#8d887d', stoD = '#6d6a62', moss = '#5f7a52';
+    const [gu, gv] = FOREST.gate, gy = H(gu, gv), b = new Batch(), rune = new Batch(), sto = '#8d887d', stoD = '#6d6a62', moss = '#5f7a52', cols = [];
     for (const sd of [-1, 1]) {
       const v0 = gv, u0 = gu + sd * 4.2;
       b.box(v0 - 0.8, v0 + 0.8, gy - 1, gy + 5.5, u0 - 0.8, u0 + 0.8, sto); b.box(v0 - 1, v0 + 1, gy - 1, gy + 0.6, u0 - 1, u0 + 1, stoD);
       b.box(v0 - 0.84, v0 + 0.84, gy + 3.4, gy + 4.1, u0 - 0.84, u0 + 0.84, moss);
       for (let k = 0; k < 3; k++) rune.box(v0 + 0.82, v0 + 0.9, gy + 1 + k * 0.9, gy + 1.5 + k * 0.9, u0 - 0.25, u0 + 0.25, '#8ff7ff');
-      ctx.colliders.push({ x: toWorld(u0, v0)[0], z: toWorld(u0, v0)[1], r: 1.1 });
+      const col = { x: toWorld(u0, v0)[0], z: toWorld(u0, v0)[1], r: 1.1 }; ctx.colliders.push(col); cols.push(col);
     }
     b.box(gv - 1, gv + 1, gy + 5.5, gy + 6.6, gu - 6, gu + 6, sto); b.box(gv - 1.05, gv + 1.05, gy + 5.6, gy + 5.9, gu - 6.1, gu + 6.1, moss);
     b.add(new THREE.OctahedronGeometry(0.9, 0), '#b8a0ff', gv, gy + 7.6, gu);
@@ -151,15 +152,18 @@ export function createForest(ctx) {
     const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
     const fmat = new THREE.PointsMaterial({ size: 0.34, map: glowTex, color: '#d8ff9a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     const flies = new THREE.Points(fg, fmat); flies.frustumCulled = false; group.add(flies);
-    buildForestDetail(ctx, group);
+    trackBounds(ctx, group, () => buildForestDetail(ctx, group));
     scene.add(group);
-    F = { group, glowMat, glowMush, runeMat, mist, ms, fp, fg, fmat, seed, setVines, fl, fcol, get flowers() { return flowers; }, lampPts: glowP };
+    F = { group, glowMat, glowMush, runeMat, mist, ms, fp, fg, fmat, seed, setVines, fl, fcol, cols, get flowers() { return flowers; }, lampPts: glowP };
     for (const p of plugs) p.build && p.build(F);
     applyBaked('academy-forest', group);
   }
   function unbuild() {
     if (!F) return; for (const p of plugs) p.unbuild && p.unbuild();
-    scene.remove(F.group); F.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); freeAll(F.group); F = null;
+    for (const c of F.cols || []) { const i = ctx.colliders.indexOf(c); if (i >= 0) ctx.colliders.splice(i, 1); }
+    for (const m of F.glowMush) m.dispose();
+    F.runeMat.dispose(); F.mist.material.dispose(); F.fmat.dispose(); F.glowMat.dispose();
+    scene.remove(F.group); freeAll(F.group, ctx); F = null;
   }
 
   // ---------- cầu thang Tháp Gió ⇄ cổng rừng; tên vùng ----------

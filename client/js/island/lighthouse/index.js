@@ -82,7 +82,7 @@ export function createLighthouse(ctx) {
   });
   const spin = new THREE.Group(); rig.add(spin);
   { const L = 144, g = new THREE.ConeGeometry(8, L, 13, 1, true).translate(0, -L / 2, 0).rotateZ(Math.PI / 2); for (const s of [0, Math.PI]) { const m = new THREE.Mesh(g, beamMat); m.rotation.y = s; m.frustumCulled = false; m.renderOrder = 4; m.name = 'lighthouse-beam'; spin.add(m); } }
-  const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const k = c.getContext('2d'), gr = k.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(0.25, '#ffe9b0cc'); gr.addColorStop(1, '#ffd98a00'); k.fillStyle = gr; k.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const k = c.getContext('2d'), gr = k.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(0.25, '#ffe9b0cc'); gr.addColorStop(1, '#ffd98a00'); k.fillStyle = gr; k.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.userData.shared = true; return t; })();
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true })); glow.renderOrder = 5; rig.add(glow);
   const farMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
   const far = (() => {
@@ -184,9 +184,14 @@ export function createLighthouse(ctx) {
     const fp = isle.foam.geometry.attributes.position, fw = new Float32Array(fp.count * 2); for (let i = 0; i < fp.count; i++) { const [x, z] = toWorld(fp.getX(i), fp.getZ(i)); fw[i * 2] = x; fw[i * 2 + 1] = z; }
     buildDetail(ctx, g);   // đợt 2: lớp chi tiết ngoài trời — đặt TRƯỚC applyBaked để được nướng AO cùng
     applyBaked('lighthouse', world);   // nướng sáng GĐ 1b: bóng góc khuất tính sẵn (tools/bake) nhân vào màu đỉnh — thiếu file thì bỏ qua
-    fx = { gulls, GP, perch, bottle, needle, chest, mark, kp, fp, fw, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), s: new THREE.Vector3(), eu: new THREE.Euler(), tick: 0, bl: [-33, -22] };
+    fx = { gulls, GP, perch, bottle, needle, chest, mark, kp, fp, fw, colRoot: g, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), s: new THREE.Vector3(), eu: new THREE.Euler(), tick: 0, bl: [-33, -22] };
   }
-  function unbuild() { if (inside) { inside = false; ctx.indoor = null; } isle.dispose(); isle = null; fx = null; keeper.chip(null); }
+  function unbuild() {
+    if (inside) { inside = false; ctx.indoor = null; }
+    if (fx?.colRoot?.userData?.cols && ctx.colliders) for (const c of fx.colRoot.userData.cols) { const i = ctx.colliders.indexOf(c); if (i >= 0) ctx.colliders.splice(i, 1); }
+    if (fx?.kp?.hero) { fx.kp.hero.anim?.stopAllAction?.(); fx.kp.hero.anim?.uncacheRoot?.(fx.kp.hero.model); }
+    isle.dispose(); isle = null; fx = null; keeper.chip(null);
+  }
 
   const cDay = new THREE.Color('#2a3440'), cNight = new THREE.Color('#ffd98a'), iDay = new THREE.Color('#bfe3f2'), iNight = new THREE.Color('#1c2740'), lampC = new THREE.Color();
   const seen = {}; let hornT = 5, lastFloor = -1, greeted = false;

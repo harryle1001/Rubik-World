@@ -9,6 +9,7 @@ import { scatterModel, loadModel } from '../models.js';
 import { Batch } from './geo.js';
 import { FOREST, CLIFF, lakeAt, toWorld, toLocal } from './plan.js';
 import { glowTex } from './forest.js';
+import { freeAll } from '../free.js';
 
 const FL = FOREST.lake, M = CFG.isMobile, PI = Math.PI, GA = PI * (3 - Math.sqrt(5));
 export const SPOTS = {
@@ -113,7 +114,17 @@ export function createLake(ctx, forest) {
     loadModel('rua').then(m => { if (!G || !m) return; m.scale.setScalar(2.6); m.traverse(q => { if (q.isMesh) q.castShadow = true; }); G.turtle = m; group.add(m); });
     loadModel('kit/boat_row_small').then(m => { if (!G || !m) return; m.scale.setScalar(1.8); G.boat = m; group.add(m); placeBoat(0, PI); });
   }
-  function unbuild() { if (!G) return; if (ride) endRide(); G.group.parent && G.group.parent.remove(G.group); G = null; }
+  function unbuild() {
+    if (!G) return; if (ride) endRide();
+    for (const o of [G.gem, G.fall, G.spray?.parent ? null : null, G.fishPts, G.starPts, G.moonRef]) o?.material?.dispose?.();
+    if (G.group) {
+      G.group.traverse(o => { if (o.isPoints || (o.material && o.material.isMeshBasicMaterial)) o.material.dispose(); });
+      if (G.fishK?.ims) for (const im of G.fishK.ims) im.material?.dispose?.();
+      G.group.parent && G.group.parent.remove(G.group);
+      freeAll(G.group);
+    }
+    G = null;
+  }
 
   // ---------- thuyền dạo quanh hồ ----------
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();

@@ -9,6 +9,7 @@ import { Batch } from './geo.js';
 import { toon } from '../style.js';
 import { HOUSES, HOUSE, SORT_Q, SORT_N, TASKS, PTS } from './houses-data.js';
 import { HALL_HOUSE } from './plan.js';
+import { freeAll } from '../free.js';
 
 const PHI = 1.618, NEAR = 55;
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -20,15 +21,17 @@ const css = `#hsCard .hx{position:sticky;top:0;float:right;margin:-5px -6px 0 8p
 #hsCard .pg{height:5px;border-radius:3px;background:#fff2;margin:4px 0 8px;overflow:hidden}#hsCard .pg i{display:block;height:100%;background:#ffe3a0}
 #hsCard .hb{display:flex;align-items:center;gap:8px}#hsCard .sw{width:21px;height:21px;border-radius:6px;flex:none}`;
 
+const _banCache = new Map();
 /** cờ nhà (canvas 128 × 208, đuôi nhọn): dùng ở Đại sảnh và phòng sinh hoạt chung */
 export function bannerTex(h) {
+  if (_banCache.has(h.id)) return _banCache.get(h.id);
   const c = document.createElement('canvas'); c.width = 128; c.height = 208; const k = c.getContext('2d');
   k.fillStyle = h.col; k.fillRect(0, 0, 128, 208); k.fillStyle = h.col2; k.fillRect(0, 0, 128, 13); k.fillRect(0, 0, 8, 208); k.fillRect(120, 0, 8, 208);
   k.beginPath(); k.moveTo(0, 178); k.lineTo(64, 208); k.lineTo(128, 178); k.lineTo(128, 208); k.lineTo(0, 208); k.fillStyle = '#00000000'; k.globalCompositeOperation = 'destination-out'; k.fill(); k.globalCompositeOperation = 'source-over';
   k.beginPath(); k.arc(64, 84, 42, 0, 6.29); k.fillStyle = h.col2; k.globalAlpha = 0.35; k.fill(); k.globalAlpha = 1;
   k.font = '64px "Noto Color Emoji",system-ui'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(h.icon, 64, 86);
   k.font = 'bold 19px system-ui'; k.fillStyle = h.col2; k.fillText(h.name.toUpperCase(), 64, 150);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.shared = true; _banCache.set(h.id, t); return t;
 }
 
 export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
@@ -154,7 +157,11 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     beam.visible = wash.visible = false; g.add(beam, wash);
     ctx.scene.add(g);
   }
-  function unbuild() { if (!g) return; ctx.scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); g = null; banners = []; }
+  function unbuild() {
+    if (!g) return; ctx.scene.remove(g);
+    g.traverse(o => { if (o.material && !(o.material.userData && o.material.userData.shared)) o.material.dispose(); });
+    freeAll(g); g = null; plaque = null; plaqueC = null; orb = null; beam = null; wash = null; banners = [];
+  }
 
   function reveal(id, first) {
     const h = HOUSE[id]; busy = false; fx = 5; fxCol.set(h.col); wear();

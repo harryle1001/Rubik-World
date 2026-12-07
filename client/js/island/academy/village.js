@@ -10,7 +10,7 @@ import { VILLAGE as V, QUAY, toWorld as tw } from './plan.js';
 import { S, BY_ID, pieceGeo, loadAll, mergeLot, edgeDir, MAX_PIECES } from './village-pieces.js';
 import { TEMPLATES } from './village-data.js';
 import { createBuilder } from './village-build.js';
-import { freeTex, freeAll } from '../free.js';
+import { freeTex, freeAll, trackBounds } from '../free.js';
 import { applyBaked } from '../baked.js';
 import { buildDetail as buildVillageDetail } from '../detail/acad-village.js';
 
@@ -112,15 +112,15 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTex('🧙 Làng Phù Thuỷ Nhỏ', 'Xây nhà bằng phép thuật · 📮 thăm nhà bạn'), depthWrite: false })); sp.scale.set(8.1, 2, 1); sp.position.set(bx, V.y + 4.4, bz); g.add(sp);
     lots.forEach(L => { refreshSign(L); L.dirty = true; });
     ctx.colliders.push(built.col = { x: bx, z: bz, r: 0.4 });
-    buildVillageDetail(ctx, g);
-    if (!ready) loadAll().then(list => { list.forEach((G, k) => { if (G) geos[Object.keys(BY_ID)[k]] = G; }); ready = true; lots.forEach(L => L.dirty = true); });
+    trackBounds(ctx, g, () => buildVillageDetail(ctx, g));
+    if (!ready) loadAll().then(list => { if (!built) return; list.forEach((G, k) => { if (G) geos[Object.keys(BY_ID)[k]] = G; }); ready = true; lots.forEach(L => L.dirty = true); });
     fillOthers();
   }
   function unbuild() {
     if (!built) return; builder.close();
     for (const L of lots) { for (const b of L.boxes) { const k = ctx.boxes.indexOf(b); if (k >= 0) ctx.boxes.splice(k, 1); } L.boxes = []; L.cellMap = new Map(); if (L.mesh) L.mesh.geometry.dispose(); L.mesh = null; if (L.sign) { L.sign.material.map.dispose(); L.sign.material.dispose(); } L.sign = null; }
     const k = ctx.colliders.indexOf(built.col); if (k >= 0) ctx.colliders.splice(k, 1);
-    ctx.scene.remove(built.g); built.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); freeAll(built.g); built = null;
+    ctx.scene.remove(built.g); built.g.traverse(o => { if (o.isSprite && o.material) o.material.dispose(); }); freeAll(built.g, ctx); built = null;
   }
 
   // ---------- thăm nhà bạn (chỉ xem) ----------

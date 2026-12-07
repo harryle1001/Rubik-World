@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { PHI } from './layout.js';
 import { CFG } from './config.js';
 import { instancedTwin } from './style.js';
-import { canSplit, split, check as splitCheck } from './split.js';
+import { canSplit, split, check as splitCheck, dropOrig } from './split.js';
 import { shrinkCanvas } from './gltf-tex.js';
 import { updateGlass } from './standard.js';
 
@@ -27,6 +27,29 @@ const NOSHADOW_R = CFG.isMobile ? 1 / PHI : 0.5;                  // vật nhỏ
 const _m = new THREE.Matrix4(), _sc = new THREE.Vector3();
 const _s = new THREE.Sphere(), _v = new THREE.Vector3();
 const DEPTH = new Map(), NOSPLIT = /[?&]nosplit/.test(location.search);   // ?nosplit: so sánh khi đo
+const EMPTY_TYPED = new Map();
+const emptyLike = a => { let e = EMPTY_TYPED.get(a.constructor); if (!e) { e = new a.constructor(0); EMPTY_TYPED.set(a.constructor, e); } return e; };
+if (!THREE.BufferAttribute.prototype.__cpuHook) {
+  THREE.BufferAttribute.prototype.__cpuHook = 1;
+  THREE.BufferAttribute.prototype.onUploadCallback = function () {
+    this._up = 1;
+    if (this._dropCpu && this.array && this.array.byteLength) this.array = emptyLike(this.array);
+  };
+}
+const dropAttr = a => { if (!a || a.isInterleavedBufferAttribute || !a.array || !a.array.byteLength || a.usage === THREE.DynamicDrawUsage) return; a._dropCpu = 1; if (a._up) a.array = emptyLike(a.array); };
+const hasTexMap = m => m && (m.map || m.alphaMap || m.emissiveMap || m.normalMap);
+function dropGeoCpu(o) {
+  const g = o.geometry; if (!g || (g.userData && g.userData.shared) || o.isSkinnedMesh || o.isPoints || o.userData.outline || o.userData.keepCpu) return;
+  for (let p = o; p; p = p.parent) if (p.userData && (p.userData._baking > 0 || p.userData.noDropCpu)) return;
+  if (!g.boundingSphere) g.computeBoundingSphere();
+  if (!g.boundingBox) g.computeBoundingBox();
+  const A = g.attributes;
+  for (const k of ['normal', 'color', 'uv1', 'tint', 'tangent']) dropAttr(A[k]);
+  const ms = Array.isArray(o.material) ? o.material : [o.material];
+  if (!ms.some(hasTexMap)) dropAttr(A.uv);
+  if (o.name === 'ground' || o.name === 'seafloor') { dropAttr(A.position); dropAttr(g.index); }
+  else if (o.userData.shadowOnly) dropAttr(g.index);
+}
 // SkinnedMesh: three tính hình cầu bao lần đầu vẽ bằng biến đổi xương TỪNG ĐỈNH (VRM ~20k đỉnh: ~100 ms CPU 4×/người → khựng khi khu đông
 //   người/thú xuất hiện). Dùng hình cầu của lưới ở tư thế gốc × φ (tay chân vung) — đủ cho cắt khung hình/tia chọn.
 THREE.SkinnedMesh.prototype.computeBoundingSphere = function () {
@@ -92,8 +115,9 @@ export function createPerf(ctx) {
   function splitStep() {
     const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 50 : Math.max(2, lastDt * 100);   // ≤ 1/10 thời gian khung (máy chậm vẫn chia xong trong vài giây)
     while (performance.now() - t0 < B) {
-      if (!job) { jobO = splitQ.shift(); if (!jobO) return; if (!jobO.parent || !jobO.userData._fz || !canSplit(jobO)) { jobO.userData._spq = 0; job = null; continue; } job = split(jobO); }
-      if (job.next().done) { if (jobO.userData._sp && jobO.userData._sp.g) jobO.userData._sp.g.dispose(); else jobO.userData._spq = 0; job = null; }   // GPU: bỏ bộ đệm của hình học gốc (giữ bản CPU để hoàn lại nếu cần)
+      if (!job) { jobO = splitQ.shift(); if (!jobO) return; if (!jobO.parent || !jobO.userData._fz || !canSplit(jobO)) { jobO.userData._spq = 0; job = null; jobO = null; continue; } job = split(jobO); }
+      if (!jobO || !jobO.parent) { if (jobO) jobO.userData._spq = 0; job = null; jobO = null; continue; }
+      if (job.next().done) { dropOrig(jobO); jobO.userData._spq = 0; job = null; jobO = null; }   // giải phóng ngay hình học gốc + không giữ buffer trùng
     }
   }
   // ---- đóng băng ma trận ----
@@ -108,6 +132,7 @@ export function createPerf(ctx) {
     if (!a) { cand.set(o, snap(o, new Float64Array(10))); return; }
     if (!same(o, a)) { snap(o, a); return; }
     cand.delete(o); o.updateMatrix(); o.matrixAutoUpdate = false; ud._fz = 1; frozen.push({ o, a, p: o.parent, v: o.position, q: o.quaternion, s: o.scale });
+    if (o.isMesh && !ud._cpuDropped && ud._fz && !ud._spq && (!canSplit(o) || ud._sp)) { ud._cpuDropped = 1; dropGeoCpu(o); }
   }
   const unfreeze = (i) => { const o = frozen[i].o; o.matrixAutoUpdate = true; o.matrixWorldNeedsUpdate = true; o.userData._fz = 0; frozen[i] = frozen[frozen.length - 1]; frozen.pop(); };
   let half = 0;

@@ -12,6 +12,7 @@ import { Batch } from './geo.js';
 import { matV } from '../sample/palette.js';
 import { toon } from '../style.js';
 import { PLAT } from './plan.js';
+import { freeAll } from '../free.js';
 
 const PI = Math.PI, GOLDEN = PI * (3 - Math.sqrt(5));   // góc vàng ≈ 137,5°
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -177,7 +178,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
   function unbuild() {
     if (!g) return;
     if (S && ctx.colliders) for (const l of S.lans) { const k = ctx.colliders.indexOf(l.col); if (k >= 0) ctx.colliders.splice(k, 1); }
-    ctx.scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
+    ctx.scene.remove(g); freeAll(g);
     S && S.fMat.dispose(); g = null; S = null;
   }
 

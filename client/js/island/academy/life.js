@@ -55,10 +55,17 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
   const W = (u, v) => toWorld(u, v);
 
   // ---------- dựng ----------
+  let _flagTex = null, _orbTex = null;
   function flagTex() {
+    if (_flagTex) return _flagTex;
     const c = document.createElement('canvas'); c.width = 192; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#da251d'; g.fillRect(0, 0, 192, 128);
     g.fillStyle = '#ffde00'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 15 : 38, a = -PI / 2 + i * PI / 5; g.lineTo(96 + Math.cos(a) * r, 66 + Math.sin(a) * r); } g.fill();
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+    _flagTex = new THREE.CanvasTexture(c); _flagTex.colorSpace = THREE.SRGBColorSpace; _flagTex.userData.shared = true; return _flagTex;
+  }
+  function orbHaloTex() {
+    if (_orbTex) return _orbTex;
+    const c = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'), rg = k.createRadialGradient(64, 64, 4, 64, 64, 64); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.35, 'rgba(255,255,255,.55)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); k.fillStyle = rg; k.fillRect(0, 0, 128, 128);
+    _orbTex = new THREE.CanvasTexture(c); _orbTex.userData.shared = true; return _orbTex;
   }
   function build() {
     if (G) return;
@@ -78,8 +85,7 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     for (const [n, l] of Object.entries(dish)) placeKit(G, n, l, { shadow: false }).then(ims => { if (!G) return ims.forEach(im => im.parent && im.parent.remove(im)); for (const im of ims) { im.visible = false; plates.push(im); } });
     buildFest();
     // v3: quầng sáng Quả cầu Tứ Linh (lễ chọn nhà) + hạt sáng "món ăn hiện ra bằng phép"
-    { const c = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'), rg = k.createRadialGradient(64, 64, 4, 64, 64, 64); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.35, 'rgba(255,255,255,.55)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); k.fillStyle = rg; k.fillRect(0, 0, 128, 128);
-      orbFx = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); const [ox, oz] = W(...HALL_HOUSE.orb); orbFx.position.set(ox, Y + 2.2, oz); orbFx.visible = false; G.add(orbFx); }
+    { orbFx = new THREE.Sprite(new THREE.SpriteMaterial({ map: orbHaloTex(), depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); const [ox, oz] = W(...HALL_HOUSE.orb); orbFx.position.set(ox, Y + 2.2, oz); orbFx.visible = false; G.add(orbFx); }
     feastFx = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.09), mat('lampGlow'), 55); feastFx.frustumCulled = false; feastFx.visible = false; G.add(feastFx);
     ctx.scene.add(G);
     // học sinh
@@ -87,11 +93,11 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     for (let i = 0; i < n; i++) {
       const kid = { i, hero: null, pos: new THREE.Vector3(), tgt: null, mode: 'free', yaw: 0, clip: '', seat: null, hide: false, wait: Math.random() * 3 };
       const [x, z] = W(-5 - (i % 4) * 4, -8 + Math.floor(i / 4) * 16); kid.pos.set(x, Y, z); kids.push(kid);
-      loadHero(STUDENTS[(i * 5) % STUDENTS.length], 1.32 + (i % 3) * 0.06).then(h => { if (!G) return; kid.hero = h; h.npc = true; h.model.position.copy(kid.pos); G.add(h.model); play(kid, 'idle'); if (!MOB) dressWizard(h, ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'][i % 4]); });   // điện thoại: bỏ mũ (đỡ 5 draw call)
+      loadHero(STUDENTS[(i * 5) % STUDENTS.length], 1.32 + (i % 3) * 0.06).then(h => { if (!G) { if (h) { h.anim?.stopAllAction?.(); h.anim?.uncacheRoot?.(h.model); freeAll(h.model); } return; } kid.hero = h; h.npc = true; h.model.position.copy(kid.pos); G.add(h.model); play(kid, 'idle'); if (!MOB) dressWizard(h, ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'][i % 4]); });   // điện thoại: bỏ mũ (đỡ 5 draw call)
     }
     // Ma Cụ Đồ (đêm): người lớn mờ ảo bay lơ lửng cạnh đài phun nước
     loadHero('student-male-a', 1.7, { role: 'old', old: true, shirt: '#cfe6ff', pants: '#a8c4e8' }).then(h => {
-      if (!G || !h) return; ghost = h; h.model.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.55; o.material.depthWrite = false; } });
+      if (!G || !h) { if (h) { h.anim?.stopAllAction?.(); h.anim?.uncacheRoot?.(h.model); freeAll(h.model); } return; } ghost = h; h.model.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.55; o.material.depthWrite = false; } });
       h.model.visible = false; G.add(h.model); h.anim.play(h.set.idle, 0);
     });
   }
@@ -124,8 +130,11 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     if (gl.list.length) fest.g.add(new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })));
   }
   function unbuild() {
-    if (!G) return; ctx.scene.remove(G); G.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry) o.geometry.dispose(); }); freeAll(G);
-    G = null; kids = []; plates = []; ghost = null; fest = null;
+    if (!G) return;
+    for (const kid of kids) if (kid.hero) { kid.hero.anim?.stopAllAction?.(); kid.hero.anim?.uncacheRoot?.(kid.hero.model); }
+    if (ghost) { ghost.anim?.stopAllAction?.(); ghost.anim?.uncacheRoot?.(ghost.model); ghost.model?.traverse(o => { if (o.isMesh && o.material && !(o.material.userData && o.material.userData.shared)) o.material.dispose?.(); }); }
+    ctx.scene.remove(G); G.traverse(o => { if (o.material && !(o.material.userData && o.material.userData.shared) && (o.isSprite || o.isMeshBasicMaterial || o.material.isMeshBasicMaterial || o === flag)) o.material.dispose?.(); }); freeAll(G);
+    G = null; kids = []; plates = []; ghost = null; fest = null; flag = null; orbFx = null; candles = null; flames = null; feastFx = null;
   }
 
   // ---------- Thần Bếp (nội thất tầng −1) ----------

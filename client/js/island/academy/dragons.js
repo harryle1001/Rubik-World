@@ -14,6 +14,7 @@ import { terrainGeo, GRID } from './island.js';
 import { VALLEY, VALLEY_GATE, FOREST, toWorld, toLocal } from './plan.js';
 import { dragonSeg, dragonHead } from './creatures.js';
 import { applyBaked } from '../baked.js';
+import { freeAll } from '../free.js';
 
 const PI = Math.PI, GA = PI * (3 - Math.sqrt(5)), M = CFG.isMobile;
 const LOAD = 233, UNLOAD = 377, LOD = 144, NEAR = 13, KEY = 'academy.dragons';
@@ -195,7 +196,9 @@ export function createDragons(ctx, magic) {
   }
   function unbuild() {
     if (!D) return; scene.remove(D.g);
-    D.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); });
+    D.g.traverse(o => { if (o.material && !(o.material.userData && o.material.userData.shared) && !o.isInstancedMesh) o.material.dispose?.(); });
+    if (D.eggs?.material && !(D.eggs.material.userData && D.eggs.material.userData.shared)) D.eggs.material.dispose();
+    freeAll(D.g);
     for (let i = ctx.colliders.length - 1; i >= 0; i--) if (ctx.colliders[i].valley) ctx.colliders.splice(i, 1);
     D = null;
   }

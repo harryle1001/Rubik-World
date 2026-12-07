@@ -58,6 +58,9 @@ export function createVrmNpc(ctx) {
     e.vrm = v; e.hero.vrmOn = true; e.lk = {}; st.attached++;
   }
   function poolPush(k, v) {
+    let broken = false;
+    v.model.traverse(o => { if (o.isSkinnedMesh && o.skeleton && o.skeleton.__gone) broken = true; });
+    if (broken) { v.dispose(); return; }
     const l = pool.get(k) || []; l.push(v); pool.set(k, l);
     let n = 0; for (const a of pool.values()) n += a.length;
     if (n > POOL) { for (const [pk, a] of pool) if (a.length) { a.shift().dispose(); if (!a.length) pool.delete(pk); break; } }
@@ -68,6 +71,7 @@ export function createVrmNpc(ctx) {
     if (e.saved) { e.hero.outlines = e.saved; for (const o of e.saved) o.visible = e.hero.outlineOn !== false; e.saved = null; }
     poolPush(e.key, v);
   }
+  ctx.vrmDetach = hero => { for (const e of list) if (e.hero === hero && e.vrm) { detach(e); break; } };
   async function load(e) {
     loading = true; lastLoad = performance.now(); const L = lookOf(e), k = keyOf(L), t0 = performance.now();
     try {

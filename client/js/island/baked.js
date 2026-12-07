@@ -69,6 +69,8 @@ function applyLm(L, key, mesh) {
 
 export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
   if (typeof location !== 'undefined' && /[?&]nobake\b/.test(location.search)) return { zone, applied: 0, skipped: 0, off: true };   // ?nobake: chụp so sánh trước/sau
+  if (root && root.userData) root.userData._baking = (root.userData._baking || 0) + 1;
+  try {
   let meta, bin;
   try {
     const [rj, rb] = await Promise.all([fetch(`/assets/baked/${zone}.json`), fetch(`/assets/baked/${zone}.bin`)]);
@@ -90,4 +92,7 @@ export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
   }
   if (skipped) console.warn(`[baked] ${zone}: ${skipped} lưới đã đổi hình — chạy lại node tools/bake/run.mjs --zone=${zone}`);
   return { zone, applied, skipped, lit };
+  } finally {
+    if (root && root.userData) root.userData._baking = Math.max(0, (root.userData._baking || 1) - 1);
+  }
 }

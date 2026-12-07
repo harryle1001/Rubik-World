@@ -6,7 +6,7 @@
 // - mặt đất/nước bỏ qua (camera đã tự nâng trên mặt đất); vật mỏng (người, cột đèn…) bỏ qua → camera không co giật khi đi ngang.
 import * as THREE from 'three';
 
-const R = 55, MOVE = 13, MIN_R = 1, LEAF = 8, SKIP_NAME = /ground|ocean|water|sky/i;
+const R = 55, MOVE = 13, MIN_R = 1, LEAF = 12, SKIP_NAME = /ground|ocean|water|sky/i, BVH_MAX = 14, BVH_BYTES = 4 << 20;
 
 // BVH nhỏ (tam giác toạ độ cục bộ của lưới, chia đôi theo trục dài nhất tại trung bình tâm) — lập 1 lần cho mỗi lưới (đổi geometry → lập lại)
 function buildIndex(o) {
@@ -36,12 +36,23 @@ function buildIndex(o) {
     build(s, i); L[id] = build(i, e); return id;   // con trái = id + 1, con phải = L[id]
   };
   build(0, n);
-  return { P, ids, box, L, S0, N, stack: new Int32Array(128), g };
+  const bx = box.slice(0, nn * 6), l = L.slice(0, nn), s0 = S0.slice(0, nn), nArr = N.slice(0, nn);
+  const bytes = P.byteLength + ids.byteLength + bx.byteLength + l.byteLength + s0.byteLength + nArr.byteLength;
+  return { P, ids, box: bx, L: l, S0: s0, N: nArr, stack: new Int32Array(128), g, bytes };
 }
 
 export function createCamOcclude(ctx) {
   const rc = new THREE.Raycaster(), ray = rc.ray, list = [], at = new THREE.Vector3(1e9, 0, 0), sp = new THREE.Sphere(), dir = new THREE.Vector3(), hits = [];
-  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), hit = new THREE.Vector3(), idxOf = new WeakMap();
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), hit = new THREE.Vector3(), idxOf = new Map();
+  let bvhBytes = 0;
+  const getBvh = o => { const v = idxOf.get(o); if (v) { idxOf.delete(o); idxOf.set(o, v); } return v; };
+  const setBvh = (o, I) => {
+    const prev = idxOf.get(o); if (prev) { bvhBytes -= prev.bytes; idxOf.delete(o); }
+    idxOf.set(o, I); bvhBytes += I.bytes;
+    while (idxOf.size > BVH_MAX || bvhBytes > BVH_BYTES && idxOf.size > 2) {
+      const k0 = idxOf.keys().next().value, v0 = idxOf.get(k0); idxOf.delete(k0); bvhBytes -= v0.bytes;
+    }
+  };
   const lray = new THREE.Ray(), inv = new THREE.Matrix4(), _e = new THREE.Vector3();   // tia trong toạ độ cục bộ của lưới
   let n0 = -1, skipRoot = null;
   // mái có thể mờ dần khi vào nhà (transparent nhưng còn đặc) → vẫn tính; nước/hạt/kính mờ (depthWrite tắt hoặc mờ < 0,6) thì bỏ
@@ -77,7 +88,7 @@ export function createCamOcclude(ctx) {
   }
   // cây BVH cho lưới lớn: lập lúc rảnh (1 lưới/lượt); chưa có thì tạm bỏ qua vật đó vài khung (trước: lập ngay trong khung → 50–320 ms)
   const indexQ = new Set();
-  const indexSoon = o => { if (indexQ.has(o)) return; indexQ.add(o); ctx.idle(() => { indexQ.delete(o); if (!idxOf.get(o) || idxOf.get(o).g !== o.geometry) idxOf.set(o, buildIndex(o)); }); };
+  const indexSoon = o => { if (indexQ.has(o)) return; indexQ.add(o); ctx.idle(() => { indexQ.delete(o); const cur = getBvh(o); if (!cur || cur.g !== o.geometry) setBvh(o, buildIndex(o)); }); };
   // tia qua BVH: bỏ nhánh có hộp bao không chạm tia hoặc xa hơn điểm chạm tốt nhất
   //   lray.direction = phần tuyến tính của M⁻¹ nhân hướng thế giới (không chuẩn hoá) → tham số t dọc tia cục bộ = khoảng cách thế giới
   function bvhHit(I, far) {
@@ -114,8 +125,8 @@ export function createCamOcclude(ctx) {
         const ex = cx - dir.x * t, ey = cy - dir.y * t, ez = cz - dir.z * t; if (ex * ex + ey * ey + ez * ez > it.r * it.r) continue;
         const o = it.o; if (!o.visible || !solid(Array.isArray(o.material) ? o.material[0] : o.material)) continue;   // mái đang mờ (người chơi trong nhà)
         if (it.k === 1) {
-          let I = idxOf.get(o); if (I && I.g !== o.geometry) I = null;   // đổi lưới → lập lại cây
-          if (!I) { const nt = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (ctx.idle && nt > 2048) { indexSoon(o); continue; } idxOf.set(o, I = buildIndex(o)); }   // lưới nhỏ: lập ngay (rẻ)
+          let I = getBvh(o); if (I && I.g !== o.geometry) I = null;   // đổi lưới → lập lại cây
+          if (!I) { const nt = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (ctx.idle && nt > 2048) { indexSoon(o); continue; } setBvh(o, I = buildIndex(o)); }   // lưới nhỏ: lập ngay (rẻ)
           inv.copy(o.matrixWorld).invert(); lray.origin.copy(from).applyMatrix4(inv); lray.direction.copy(_e.copy(from).add(dir)).applyMatrix4(inv).sub(lray.origin);
           best = bvhHit(I, best); continue;
         }

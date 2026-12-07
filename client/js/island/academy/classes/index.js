@@ -16,6 +16,7 @@ import { startShape } from './shape.js';
 import { startAstro } from './astro.js';
 import { startCreature } from './creature.js';
 import { startHerb, domeStatus } from './herb.js';
+import { freeAll } from '../../free.js';
 
 // lớp: [khoá, tên, tâm phòng (u, v), cửa (u, v, pháp tuyến nu, nv), hàm chơi]
 const ROOMS = [
@@ -79,7 +80,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     built = {
       g, glassMesh: m2,
       update(dt) {
-        if ((tl -= dt) < 0) { tl = 5; labels.forEach((s, i) => { const st = domeStatus(i); if (s.userData.t !== st) { s.userData.t = st; const n = label(`🌱 Nhà kính ${i + 1} · ${st}`, 4.2, '#c8f5b0'); s.material.map.dispose(); s.material.map = n.material.map; } }); }
+        if ((tl -= dt) < 0) { tl = 5; labels.forEach((s, i) => { const st = domeStatus(i); if (s.userData.t !== st) { s.userData.t = st; const n = label(`🌱 Nhà kính ${i + 1} · ${st}`, 4.2, '#c8f5b0'); s.material.map.dispose(); s.material.map = n.material.map; s.material.needsUpdate = true; n.material.dispose(); } }); }
         if (ctx.mgActive || ctx.player.vehicle) return;
         const pp = ctx.player.pos; if (Math.abs(pp.y - Y) > 2) return;
         for (const d of doors) if (Math.hypot(pp.x - d.p.x, pp.z - d.p.z) < 3.4) { ctx.offer(d.text, d.start, 8); break; }
@@ -87,6 +88,12 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     };
     return built;
   }
-  function unbuild() { if (!built) return; ctx.scene.remove(built.g); built.g.traverse(o => { o.geometry && o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); }); built = null; }
+  function unbuild() {
+    if (!built) return;
+    ctx.scene.remove(built.g);
+    built.glassMesh?.material?.dispose?.();
+    built.g.traverse(o => { if (o.isSprite && o.material) o.material.dispose(); });
+    freeAll(built.g); built = null;
+  }
   return { build, unbuild, update(dt) { built && built.update(dt); } };
 }

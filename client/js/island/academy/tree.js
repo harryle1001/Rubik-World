@@ -7,6 +7,7 @@
 // Trả lời đúng: +21 năng lượng phép, cây nở thêm 13 hoa pha lê (tối đa 89) + đom đóm bay vòng 21 s.
 import * as THREE from 'three';
 import { Batch } from './geo.js';
+import { freeAll } from '../free.js';
 import { toon } from '../style.js';
 
 const PHI = 1.618, GA = Math.PI * (3 - Math.sqrt(5));         // góc vàng ≈ 137,5°
@@ -164,10 +165,12 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
     m.customProgramCacheKey = () => 'academy-tree-wind';
     return m;
   }
+  let _dotTex = null;
   function dotTex() {
+    if (_dotTex) return _dotTex;
     const cv = document.createElement('canvas'); cv.width = cv.height = 32; const k = cv.getContext('2d'), gr = k.createRadialGradient(16, 16, 0, 16, 16, 16);
     gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.38, 'rgba(255,255,255,.62)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-    k.fillStyle = gr; k.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(cv);
+    k.fillStyle = gr; k.fillRect(0, 0, 32, 32); _dotTex = new THREE.CanvasTexture(cv); _dotTex.userData.shared = true; return _dotTex;
   }
   function spawnLeaf(l, first) {
     const r = R * 0.9 * Math.sqrt(Math.random()), a = Math.random() * 6.283;
@@ -203,8 +206,8 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
   function unbuild() {
     if (!g) return;
     magic.removeTarget(A.target); ctx.scene.remove(g);
-    g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); });
-    A.body.material.dispose(); A.pts.material.dispose();
+    g.traverse(o => { if (o.material && !(o.material.userData && o.material.userData.shared)) o.material.dispose?.(); });
+    freeAll(g);
     g = null; A = null;
   }
 

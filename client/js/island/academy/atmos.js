@@ -6,7 +6,14 @@ import { PLAT } from './plan.js';
 import { L } from './castle.js';
 
 const Y = PLAT.y;
-const soft = (inner = '#ffffff') => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, inner); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); };
+const _soft = new Map();
+const soft = (inner = '#ffffff') => {
+  if (_soft.has(inner)) return _soft.get(inner);
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, inner); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.userData.shared = true; _soft.set(inner, t); return t;
+};
+let _rayTex = null;
+const getRayTex = () => _rayTex || (_rayTex = (() => { const c = document.createElement('canvas'); c.width = 32; c.height = 128; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,240,200,0)'); gr.addColorStop(0.4, 'rgba(255,240,200,.55)'); gr.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 128); const t = new THREE.CanvasTexture(c); t.userData.shared = true; return t; })());
 
 export function createAtmos(ctx, group) {
   const night = () => (ctx.sky && ctx.sky.state ? ctx.sky.state.night || 0 : 0);
@@ -29,7 +36,7 @@ export function createAtmos(ctx, group) {
   const wing = new THREE.BufferGeometry(); wing.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.35, -0.9, 0.05, -0.15, 0, 0, -0.3, 0, 0, 0.35, 0, 0, -0.3, 0.9, 0.05, -0.15], 3)); wing.computeVertexNormals();
   const NO = 5, owls = new THREE.InstancedMesh(wing, new THREE.MeshBasicMaterial({ color: '#3a2e28', side: THREE.DoubleSide }), NO); owls.frustumCulled = false; group.add(owls);
   // ---------- tia nắng xuyên mây (ban ngày) ----------
-  const rayTex = (() => { const c = document.createElement('canvas'); c.width = 32; c.height = 128; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,240,200,0)'); gr.addColorStop(0.4, 'rgba(255,240,200,.55)'); gr.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 128); const h = g.createLinearGradient(0, 0, 32, 0); return new THREE.CanvasTexture(c); })();
+  const rayTex = getRayTex();
   const rays = new THREE.Group(), rmat = new THREE.MeshBasicMaterial({ map: rayTex, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
   for (const [v, u, rot] of [[-40, -10, 0.3], [55, -40, -0.25], [0, 30, 0.1]]) for (const k of [0, Math.PI / 2]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(21, 144), rmat); m.position.set(v, Y + 55, u); m.rotation.set(0, k, rot); rays.add(m); }
   group.add(rays);

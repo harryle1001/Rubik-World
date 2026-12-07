@@ -16,8 +16,14 @@ export const BASES = {   // mẫu đã duyệt (CC0, pixiv/VRoid) — texture We
   shibu: { name: 'Nữ đồng phục', gender: 'f' }, dshibu: { name: 'Nữ váy hoa tím', gender: 'f' }, vita: { gender: 'f', donor: true, cover: true }, 'hair-f': { name: 'Nữ tóc hai bím', gender: 'f', donor: true },   // donor: chủ yếu cho tóc
 };
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); loader.register(p => new VRMLoaderPlugin(p)); loader.register(texPlugin);   // điện thoại: texture ≤ 512 px (gltf-tex.js)
-const bufs = new Map();   // ArrayBuffer theo url (tải 1 lần, mỗi nhân vật parse riêng: three-vrm không clone được)
-const fetchBuf = url => { if (!bufs.has(url)) bufs.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.arrayBuffer(); })); return bufs.get(url); };
+const bufs = new Map();   // giữ yêu cầu đang tải cùng lúc; tự xả ngay sau khi parse xong (tránh ôm 5–10 MB VRM thô)
+const fetchBuf = url => {
+  if (!bufs.has(url)) {
+    const p = fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.arrayBuffer(); });
+    bufs.set(url, p); p.finally(() => setTimeout(() => { if (bufs.get(url) === p) bufs.delete(url); }, 30000));
+  }
+  return bufs.get(url);
+};
 export const prefetch = (id, set = 'mobile') => fetchBuf(`/assets/vrm/${set}/${id}.vrm`).catch(() => null);
 
 // ---------- texture xám (đổi màu bằng litFactor) ----------
@@ -79,6 +85,7 @@ export async function loadVrm(id, set = 'mobile') {
   const g = await loader.parseAsync(buf.slice(0), '/assets/vrm/');
   const vrm = g.userData.vrm;
   VRMUtils.removeUnnecessaryVertices(g.scene); VRMUtils.combineSkeletons(g.scene); VRMUtils.rotateVRM0(vrm);
+  g.parser = null;
   const merged = mergeByMaterial(vrm.scene);
   const mats = matsOf(vrm.scene); shareTextures(id + set, mats);
   for (const m of mats) for (const k of ['map', 'shadeMultiplyTexture']) if (m[k] && m[k].anisotropy < 8) { m[k].anisotropy = 8; m[k].needsUpdate = true; }   // nét khi nhìn xiên

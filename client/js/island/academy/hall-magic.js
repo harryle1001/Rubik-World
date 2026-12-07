@@ -10,6 +10,7 @@ import { Batch } from './geo.js';
 import { stoneMaterial, lookChoice } from './castle.js';
 import { COL } from './kit.js';
 import { CFG } from '../config.js';
+import { freeAll } from '../free.js';
 
 const PI = Math.PI, GLASS = ['#ff5a4a', '#ffc23a', '#5ab0ff', '#9a6aff', '#4ad890', '#ff7ad0', '#ffffff'];
 
@@ -63,7 +64,13 @@ export function createHallMagic(ctx, { Y, toWorld, toLocal, L, getCastle }) {
     { const P = new Float32Array(233 * 3); for (let i = 0; i < 233; i++) P.set([v0 + rnd() * (v1 - v0), Y + 3 + rnd() * (TOP - Y), u0 + rnd() * (u1 - u0)], i * 3); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); motes = new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff3d0', size: 0.18, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); motes.frustumCulled = false; G.add(motes); }
     ctx.scene.add(G);
   }
-  function unbuild() { if (!G) return; setInside(false); ctx.scene.remove(G); G.traverse(o => { if (o.geometry) o.geometry.dispose(); }); G = null; rings = []; chand = []; ceil = null; }
+  function unbuild() {
+    if (!G) return; setInside(false); ctx.scene.remove(G);
+    for (const m of [glassM, beams?.material, spots?.material, books?.material, wax?.material, flame?.material, motes?.material]) m?.dispose?.();
+    for (const r of rings) r.material?.dispose?.();
+    for (const c of chand) c.material?.dispose?.();
+    freeAll(G); G = null; glassM = beams = spots = books = wax = flame = motes = null; rings = []; chand = []; ceil = null;
+  }
   function setInside(v) {
     if (v === inside) return; inside = v; if (G) G.visible = v; ctx.shadowHold = v;
     const castle = getCastle(); if (castle && castle.hallRoof) castle.hallRoof.visible = !v;
@@ -71,7 +78,7 @@ export function createHallMagic(ctx, { Y, toWorld, toLocal, L, getCastle }) {
     if (ceil) { ceil.position.y = v ? TOP - 0.2 : ceilY; ceil.scale.set(1, 1, 1); }
     if (v && !setInside.told) { setInside.told = true; ctx.toast('✨ Ngước lên! Đại sảnh được yểm <b>phép không gian</b>: bên trong cao <b>210 m</b> — gấp 10 lần bên ngoài. Khi nắng xuyên <b>cửa sổ hoa hồng</b>, kính màu tách ánh sáng thành nhiều màu in xuống sàn. 🔬 Kính màu chỉ cho ánh sáng cùng màu với nó đi qua!', 8000); }
   }
-  const o = new THREE.Object3D();
+  const o = new THREE.Object3D(), _from = new THREE.Vector3(), _to = new THREE.Vector3(), _d = new THREE.Vector3(), _down = new THREE.Vector3(0, -1, 0);
   function update(dt, tt) {
     if (!G) return; const cam = ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z);
     setInside(cu > H.u0 + 0.5 && cu < H.u1 - 0.3 && Math.abs(cv) < H.v1 - 0.3 && cam.y > Y - 2 && cam.y < TOP);
@@ -81,8 +88,10 @@ export function createHallMagic(ctx, { Y, toWorld, toLocal, L, getCastle }) {
     // nắng xuyên kính: dải sáng từ hoa hồng (u0, Y+13,5) xuống sàn trước bục; đốm màu trôi theo giờ
     beams.visible = spots.visible = sun > 0.05; beams.material.opacity = 0.1 * sun; spots.material.opacity = 0.45 * sun;
     const drift = (hr - 12) / 6;
-    for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.36, sx = Math.sin(a) * 3.2, tu = u0 + 9 + (i % 3) * 3.4 + drift * 2, tv = sx * 2.2 + drift * 3, from = new THREE.Vector3(sx, Y + 13.5 + Math.cos(a) * 3.2, u0 + 0.2), to = new THREE.Vector3(tv, Y + 0.1, tu), d = to.clone().sub(from);
-      o.position.copy(from); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.clone().normalize()); o.scale.set(1, d.length(), 1); o.updateMatrix(); beams.setMatrixAt(i, o.matrix); }
+    for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.36, sx = Math.sin(a) * 3.2, tu = u0 + 9 + (i % 3) * 3.4 + drift * 2, tv = sx * 2.2 + drift * 3;
+      _from.set(sx, Y + 13.5 + Math.cos(a) * 3.2, u0 + 0.2); _to.set(tv, Y + 0.1, tu); _d.subVectors(_to, _from);
+      const len = _d.length(); _d.multiplyScalar(len > 0 ? 1 / len : 1);
+      o.position.copy(_from); o.quaternion.setFromUnitVectors(_down, _d); o.scale.set(1, len, 1); o.updateMatrix(); beams.setMatrixAt(i, o.matrix); }
     o.quaternion.identity();
     for (let i = 0; i < 13; i++) { const a = i / 13 * 2 * PI; o.position.set(Math.sin(a + drift) * 4.2 + drift * 3, Y + 0.14, u0 + 11 + Math.cos(a) * 3.6 + drift * 2); o.scale.setScalar(0.8 + 0.3 * Math.sin(tt * 0.7 + i)); o.updateMatrix(); spots.setMatrixAt(i, o.matrix); }
     beams.instanceMatrix.needsUpdate = spots.instanceMatrix.needsUpdate = true;

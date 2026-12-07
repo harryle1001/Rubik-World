@@ -67,7 +67,12 @@ export function createGuide(ctx, { toWorld, Y, interior }) {
     out = signBoard(OUT.map(([u, v, ry, t]) => { const [x, z] = toWorld(u, v); return { x, y: Math.max(Y, heightLocal(u, v, x, z)), z, ry, t }; }));
     ctx.scene.add(out);
   };
-  const unbuild = () => { if (!out) return; ctx.scene.remove(out); out.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.map && o.material.map.dispose(); } }); out = null; };
+  const unbuild = () => {
+    if (!out) return;
+    ctx.scene.remove(out); freeAll(out);
+    out.traverse(o => { if (o.isMesh && o.material && !o.material.userData?.shared && o.material.isMeshBasicMaterial) o.material.dispose(); });
+    out = null;
+  };
   interior.onFloorBuilt((k, grp) => { const L = IN[k]; if (L) grp.add(signBoard(L.map(([x, z, ry, t]) => ({ x, y: yOf(k), z, ry, t })))); });
 
   // ---------- bản đồ nội thất ----------

@@ -29,7 +29,8 @@ export function createSpells(ctx, magic, { toWorld, L, Y }) {
   const lit = load('academy.lit', []), stone = { lifted: load('academy.stone', false) };
   // ---------- phép ----------
   let orb = null, orbT = 0, lamp = null, lampI = 0;
-  const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fffbe8'); r.addColorStop(0.3, '#ffe3a0aa'); r.addColorStop(1, '#ffe3a000'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fffbe8'); r.addColorStop(0.3, '#ffe3a0aa'); r.addColorStop(1, '#ffe3a000'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.userData.shared = true; return t; })();
+  const _orbTgt = new THREE.Vector3();
   const halo = (s = 2.6) => { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); h.scale.setScalar(s); return h; };
   magic.addSpell({
     id: 'light', name: 'Sáng lên', icon: '☀️', subjects: ['khoahoc'], learn: 'thắp sáng nơi tối (học về ánh sáng).',
@@ -43,7 +44,7 @@ export function createSpells(ctx, magic, { toWorld, L, Y }) {
     },
     update(dt) {
       if (!orb || !orb.visible) return; orbT -= dt; const p = ctx.player.pos, t = performance.now() / 1000;
-      orb.position.lerp(new THREE.Vector3(p.x + Math.sin(t) * 0.8, p.y + 2.4 + Math.sin(t * 1.7) * 0.2, p.z + Math.cos(t) * 0.8), Math.min(1, dt * 3));
+      orb.position.lerp(_orbTgt.set(p.x + Math.sin(t) * 0.8, p.y + 2.4 + Math.sin(t * 1.7) * 0.2, p.z + Math.cos(t) * 0.8), Math.min(1, dt * 3));
       if (lamp) lamp.position.copy(orb.position);
       if (lamp) lamp.intensity = orbT > 0 ? lampI * Math.min(1, orbT / 3) * (0.92 + Math.sin(t * 7) * 0.08) : 0;   // tắt dần 3 s cuối, lung linh nhẹ
       if (orbT <= 0) orb.visible = false;

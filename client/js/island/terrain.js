@@ -175,7 +175,7 @@ export function createTerrain(scene) {
       const ex = Math.min(NX, tx + TS), ez = Math.min(NZ, tz + TS), idx = []; bb.makeEmpty();
       for (let iz = tz; iz < ez; iz++) for (let ix = tx; ix < ex; ix++) { const a = iz * n + ix, b = a + n, c = b + 1, d = a + 1; idx.push(a, b, d, b, c, d); }
       for (let iz = tz; iz <= ez; iz++) for (let ix = tx; ix <= ex; ix++) bb.expandByPoint(v.fromBufferAttribute(pos, iz * n + ix));
-      const tg = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) tg.setAttribute(k, g.attributes[k]);
+      const tg = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) { const a = g.attributes[k]; if (a) a._dropCpu = 1; tg.setAttribute(k, a); }
       tg.setIndex(idx); tg.boundingBox = bb.clone(); tg.boundingSphere = bb.getBoundingSphere(new THREE.Sphere());
       const m = new THREE.Mesh(tg, gm); m.receiveShadow = true; m.name = 'ground'; ground.add(m);
       groundLod.push({ m, fine: tg.index, coarse: new THREE.Uint32BufferAttribute(coarseIdx(tx, tz, ex, ez, n), 1), b: tg.boundingBox });
@@ -448,12 +448,13 @@ export const NATURE = {
   beachGrass:{ type: 'plant', r: 0.4, model: 'plant_beach_grass', h: 0.7, bake: true, tints: ['#ffffff'], copies: 3, spread: 0.6, wind: 0.12, push: 1, dist: 'grass' },
   drift:    { type: 'plant', r: 0.6, model: 'qn_log', w: 1.6, sy: 0.6, tints: ['#c9b394'], dist: 45 },
 };
-const geoCache = new Map(), texPix = new WeakMap(), _hsl = {};
+const geoCache = new Map(), texPix = new Map(), _hsl = {};
+let texPixTimer = 0;
 // lấy màu texture tại uv từng đỉnh (bảng màu low-poly: mỗi mặt 1 ô màu) → Float32 rgb tuyến tính (khớp vertexColors)
 function bakeTex(tex, uv) {
   const n = uv ? uv.count : 0, out = new Float32Array(n * 3).fill(1), img = tex.image; if (!img || !n) return out;
   let P = texPix.get(img);
-  if (!P) { const w = img.width, h = img.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const k = cv.getContext('2d', { willReadFrequently: true }); k.drawImage(img, 0, 0); P = { w, h, d: k.getImageData(0, 0, w, h).data }; texPix.set(img, P); }
+  if (!P) { const w = img.width, h = img.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const k = cv.getContext('2d', { willReadFrequently: true }); k.drawImage(img, 0, 0); P = { w, h, d: k.getImageData(0, 0, w, h).data }; texPix.set(img, P); clearTimeout(texPixTimer); texPixTimer = setTimeout(() => texPix.clear(), 8000); }
   const c = new THREE.Color();
   for (let j = 0; j < n; j++) {
     let u = uv.getX(j), v = uv.getY(j); u -= Math.floor(u); v -= Math.floor(v); if (tex.flipY) v = 1 - v;

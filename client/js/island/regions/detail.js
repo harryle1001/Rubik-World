@@ -8,7 +8,8 @@ export function buildDetail(ctx, g, R) {
   const taken = [[-13, -13, 3.6], [8, 21, 6.2], [13, -8, 1.8], [-8, 13, 1.8]];
   const free = (u, v, r) => taken.every(t => Math.hypot(t[0] - u, t[1] - v) > t[2] + r);
   const take = (u, v, r) => taken.push([u, v, r]);
-  const addCol = (u, v, r) => { if (ctx && ctx.colliders) { const [wx, wz] = R.toWorld(u, v); ctx.colliders.push({ x: wx, z: wz, r }); } };
+  const cols = [], addCol = (u, v, r) => { if (ctx && ctx.colliders) { const [wx, wz] = R.toWorld(u, v), col = { x: wx, z: wz, r }; ctx.colliders.push(col); cols.push(col); } };
+  if (g) g.userData.cols = cols;
   const onShore = (u, v, lo = 0.8) => h(u, v) > lo && ISLETS.some(([iu, iv, r]) => Math.hypot(u - iu, v - iv) < r - 2.2);
 
   // lối cát nối chòi (8, 21) → hải đăng (−13, −13) → cầu tàu (bờ phía đảo chính)

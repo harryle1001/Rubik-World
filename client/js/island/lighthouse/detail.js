@@ -9,7 +9,8 @@ export function buildDetail(ctx, root) {
   const taken = [[0, 0, 6.4], [HOUSE.e, HOUSE.n, 6.5], [GARDEN.e, GARDEN.n, 4.6], [(LINE.e0 + LINE.e1) / 2, LINE.n, 3.8], [9.4, 3.6, 1.3], [9.5, -2.6, 1.1], [7.5, 1.2, 1.3], [CRAG.e, CRAG.n, CRAG.r + 1.5]];
   const free = (e, n, r) => taken.every(t => Math.hypot(t[0] - e, t[1] - n) > t[2] + r) && !(e > 5.0 && e < 47 && Math.abs(n) < 2.6 + r) && !(e > 14.0 && Math.abs(n) < 4.0);
   const take = (e, n, r) => taken.push([e, n, r]);
-  const addCol = (e, n, r) => { if (ctx && ctx.colliders) { const [x, z] = toWorld(e, n); ctx.colliders.push({ x, z, r }); } };
+  const cols = [], addCol = (e, n, r) => { if (ctx && ctx.colliders) { const [x, z] = toWorld(e, n), col = { x, z, r }; ctx.colliders.push(col); cols.push(col); } };
+  if (root) root.userData.cols = cols;
   const out = (e, n) => Math.PI / 2 - Math.atan2(n, e);
 
   // 0 · thềm cỏ nhiều màu (cỏ tươi, đồng cỏ vàng nắng, cỏ đậm) phủ sườn đá xám + khoảng sân cát quanh bậc đá + sàn gỗ sảnh tháp

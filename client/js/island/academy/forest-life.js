@@ -13,6 +13,7 @@ import { Batch } from './geo.js';
 import { dragonSeg, dragonHead } from './creatures.js';
 import { FOREST, lakeAt, toWorld, toLocal, forestDist } from './plan.js';
 import { glowTex, GATE_PATH } from './forest.js';
+import { freeAll } from '../free.js';
 
 const FL = FOREST.lake, PI = Math.PI, NEAR = 6, KEY = 'academy.forestFriends';
 const Q = (q, choices, explain) => ({ q, choices, a: 0, explain });   // đáp án đúng đứng đầu (magic.ask tự xáo)
@@ -46,7 +47,8 @@ export function createLife(ctx, forest, magic) {
     loadAnimated(name, true).then(g => {
       if (!g || !A) return; const m = g.scene; W.root.add(m);
       m.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(m), h = box.max.y - box.min.y || 1; m.scale.setScalar(size / h); m.position.y = -box.min.y * size / h;
-      m.traverse(q => { if (q.isMesh) { q.castShadow = true; if (tint) { q.material = q.material.clone(); q.material.color.lerp(new THREE.Color(tint[0]), tint[1]); if (tint[2]) { q.material.emissive = new THREE.Color(tint[2]); q.material.emissiveIntensity = tint[3] || 0.12; } } } });
+      W.clonedMats = [];
+      m.traverse(q => { if (q.isMesh) { q.castShadow = true; if (tint) { q.material = q.material.clone(); W.clonedMats.push(q.material); q.material.color.lerp(new THREE.Color(tint[0]), tint[1]); if (tint[2]) { q.material.emissive = new THREE.Color(tint[2]); q.material.emissiveIntensity = tint[3] || 0.12; } } } });
       W.anim = animator(m, g.animations, n => n.split('|').pop()); W.anim.play('Idle', 0);
       if (extra) { const [boneName, geo, accSize, dir] = extra(); m.traverse(q => { if (q.isBone && q.name === boneName && !W.bone) W.bone = q; }); if (W.bone) { W.acc = new THREE.Mesh(geo, matV()); W.acc.castShadow = true; W.bone.add(W.acc); W.accSize = accSize; W.accDir = new THREE.Vector3(...dir).normalize(); } }
       W.ready = true;
@@ -84,7 +86,16 @@ export function createLife(ctx, forest, magic) {
     const gi = forest.giants.length ? forest.giants : [[lx + 55, 0, lz, 34]]; A.dTree = gi[1 % gi.length];
     A.dragonPos = new THREE.Vector3();
   }
-  function unbuild() { if (!A) return; A.g.parent && A.g.parent.remove(A.g); A = null; }
+  function unbuild() {
+    if (!A) return;
+    for (const W of [A.unicorn, A.fox]) {
+      if (!W) continue;
+      W.anim?.stopAllAction?.(); W.anim?.uncacheRoot?.(W.root);
+      if (W.clonedMats) for (const m of W.clonedMats) m.dispose();
+    }
+    A.bird?.material?.dispose?.(); A.wings?.material?.dispose?.(); A.emberPts?.material?.dispose?.();
+    A.g.parent && A.g.parent.remove(A.g); freeAll(A.g); A = null;
+  }
 
   // ---------- cho ăn / kết bạn ----------
   function feed(key, pos) {

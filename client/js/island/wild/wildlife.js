@@ -190,7 +190,7 @@ export function createWildlife(ctx) {
     return A;
   }
   // biểu tượng nổi trên đầu (💤 ngủ · ❤ được cho ăn · ❗ giật mình): 1 texture/biểu tượng dùng chung
-  const iconTex = {}, iconOf = ch => { if (!iconTex[ch]) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.font = '48px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, 32, 36); iconTex[ch] = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, transparent: true }); } return iconTex[ch]; };
+  const iconTex = {}, iconOf = ch => { if (!iconTex[ch]) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.font = '48px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, 32, 36); const t = new THREE.CanvasTexture(c); t.userData.shared = true; const m = new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true }); m.userData.shared = true; iconTex[ch] = m; } return iconTex[ch]; };
   function badge(A, ch) {
     if (!ch) { if (A.badge) A.badge.visible = false; A.badgeCh = null; return; }
     if (A.badgeCh === ch) { A.badge.visible = true; return; }
