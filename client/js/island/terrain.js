@@ -279,11 +279,11 @@ export function createTerrain(scene) {
       } else {
         for (let b = 0; b < P.NB; b++) { const yb = (P.y0 + (b + 0.5) / P.NB * h) * sc; if (yb > 0.25 - h * sc / P.NB && yb < 1.4) r = Math.max(r, P.pr[b] * sc); }
       }
-      r = Math.min(r * (sc > 3 ? 0.96 : 0.92), def.type === 'rock' || /log/.test(kind) ? 2.6 : sc > 3 ? 4.5 : 1.2);
+      r = Math.min(r * (sc > 22 ? 1.0 : sc > 3 ? 0.96 : 0.92), def.type === 'rock' || /log/.test(kind) ? 2.6 : sc > 22 ? 6.5 : sc > 3 ? 4.5 : 1.2);
       if (r < 0.08) continue;
       let c = null; for (let dx = -1; dx <= 1 && !c; dx++) for (let dz = -1; dz <= 1 && !c; dz++) c = colAt.get(colKey(x + dx * 0.5, z + dz * 0.5)) || null;
       // thân gỗ đo chính xác phần gỗ (bỏ lá) → cây đặt tay (trừ A8 sát cầu khỉ) cũng nới vừa thân gỗ thật
-      if (c && Math.hypot(c.x - x, c.z - z) < 0.5) { if (c.r < r && (!c.dst || sc > 22)) c.r = r; } else { const n = { x, z, r }; colliders.push(n); colAt.set(colKey(x, z), n); colN = colliders.length; }
+      if (c && Math.hypot(c.x - x, c.z - z) < 0.5) { if (c.r < r && (!c.dst || sc > 22)) { c.r = r; colliders.v = (colliders.v || 0) + 1; } } else { const n = { x, z, r }; colliders.push(n); colAt.set(colKey(x, z), n); colN = colliders.length; }
     }
   }
   function kitSet(kind, items = []) {

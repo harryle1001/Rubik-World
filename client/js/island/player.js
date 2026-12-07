@@ -195,7 +195,11 @@ export function createPlayer(ctx) {
         if (nx !== ox || nz !== oz) { if (ctx.collide) { const r = ctx.collide.resolve(ox, oz, nx, nz, pos.y, R0, sup); nx = r.x; nz = r.z; }
           for (const c of N.cols) { const rr = c.r + R0 - 0.01, dn = Math.hypot(nx - c.x, nz - c.z); if (dn < rr && dn < Math.hypot(ox - c.x, oz - c.z) - 0.005 && !(GL && pos.y > terrain.heightAt(c.x, c.z) + (c.h || 8))) { nx = ox; nz = oz; break; } } }
       } else if (ctx.collide && !V.plane && !V.train && !V.ferry && pos.y - sup(nx, nz, pos.y) < 21) {   // chổi/khinh khí cầu chưa bay cao hẳn: không xuyên nhà, cây, cột, hàng rào, mái (lưới chung collide.js giữ cả dải độ cao)
-        const r = ctx.collide.resolve(ox, oz, nx, nz, pos.y, V.colR || 0.45, sup); if (r.hit) vel.multiplyScalar(0.9); nx = r.x; nz = r.z;
+        const rc = V.colR || 0.45, N = near(nx, nz);
+        for (const c of N.cols) { if (pos.y > terrain.heightAt(c.x, c.z) + (c.h || 8)) continue;
+          const dx = nx - c.x, dz = nz - c.z, rr = c.r + rc, d2 = dx * dx + dz * dz; if (d2 < rr * rr) { const d = Math.sqrt(d2) || 1e-3; nx = c.x + dx / d * rr; nz = c.z + dz / d * rr; } }
+        const r = ctx.collide.resolve(ox, oz, nx, nz, pos.y, rc, sup); if (r.hit) vel.multiplyScalar(0.9); nx = r.x; nz = r.z;
+        if (r.hit) for (const c of N.cols) { if (pos.y > terrain.heightAt(c.x, c.z) + (c.h || 8)) continue; const dx = nx - c.x, dz = nz - c.z, rr = c.r + rc, d2 = dx * dx + dz * dz; if (d2 < rr * rr) { const d = Math.sqrt(d2) || 1e-3; nx = c.x + dx / d * rr; nz = c.z + dz / d * rr; } }
         if (sup(nx, nz, pos.y) > pos.y + STEP && sup(ox, oz, pos.y) <= pos.y + STEP) { if (sup(nx, oz, pos.y) <= pos.y + STEP) nz = oz; else if (sup(ox, nz, pos.y) <= pos.y + STEP) nx = ox; else { nx = ox; nz = oz; } }   // mặt đỡ phía trước cao hơn chân > 1,1 m (vách tháp, mép mái): là tường — không bị nhấc vọt lên nóc
       }
       if (V && V.water) { if (sup(nx, nz) > CFG.island.waterLevel - 0.3) { nx = ox; nz = oz; vel.multiplyScalar(0.3); } } // thuyền: chỉ đi trên nước
