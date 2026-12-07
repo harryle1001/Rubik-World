@@ -210,32 +210,38 @@ export function createEmotes(ctx) {
   css.textContent = `#bEmo{position:fixed;z-index:26;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:52px;height:52px;padding:0;border-radius:50%;border:2px solid #fff8;background:#1b1626aa;color:#fff;font-size:26px;line-height:1;touch-action:manipulation;cursor:pointer;box-shadow:0 3px 8px #0004}
 #bEmo.on{background:#f0a23a;border-color:#fff}#bEmo kbd{position:absolute;right:-4px;top:-4px;font:800 10px/1 system-ui;background:#fff;color:#2a1a0a;border-radius:5px;padding:2px 4px}
 @media (pointer:coarse){#bEmo kbd{display:none}}body.rs-modal #bEmo,body.mg-on #bEmo,body.st-cut #bEmo{display:none}
-#emoWheel{position:fixed;inset:0;z-index:38;background:radial-gradient(circle,#1b162688 0,#1b162644 61.8%,#0000 100%);touch-action:none}
+#emoWheel{position:fixed;inset:0;z-index:38;background:radial-gradient(circle,#1b162688 0,#1b162644 61.8%,#0000 100%);touch-action:none;pointer-events:none}
 #emoWheel .w{position:absolute;left:50%;top:50%;width:0;height:0}
-#emoWheel button{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;border:2px solid #fff;background:#fff8ee;box-shadow:0 3px 8px #0005;font-size:calc(var(--d)*.5);line-height:1;padding:0;cursor:pointer;transform:scale(.2);opacity:0;transition:transform .24s cubic-bezier(.2,1.4,.5,1),opacity .2s}
+#emoWheel button{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;border:2px solid #fff;background:#fff8ee;box-shadow:0 3px 8px #0005;font-size:calc(var(--d)*.5);line-height:1;padding:0;cursor:pointer;pointer-events:auto;transform:scale(.2);opacity:0;transition:transform .24s cubic-bezier(.2,1.4,.5,1),opacity .2s}
 #emoWheel.open button{transform:scale(1);opacity:1}#emoWheel button:active,#emoWheel button.cur{background:#f0a23a}
 #emoWheel button span{position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);white-space:nowrap;font:700 10px/1.2 system-ui;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none}
-#emoWheel .tip{position:absolute;left:50%;bottom:max(13px,env(safe-area-inset-bottom));transform:translateX(-50%);font:700 13px system-ui;color:#fff;background:#1b1626cc;padding:5px 13px;border-radius:13px;white-space:nowrap}`;
+#emoWheel .tip{position:absolute;left:50%;bottom:max(13px,env(safe-area-inset-bottom));transform:translateX(-50%);font:700 13px system-ui;color:#fff;background:#1b1626cc;padding:5px 13px;border-radius:13px;white-space:nowrap;pointer-events:none}`;
   document.head.appendChild(css);
   const btn = document.createElement('button'); btn.id = 'bEmo'; btn.title = 'Cử chỉ (G)'; btn.innerHTML = '😊<kbd>G</kbd>'; document.body.appendChild(btn);
   const W = EMOTES.filter(e => e.wheel);   // 21 ô = số Fibonacci
+  const wheelBlocked = () => pl.frozen || ctx.freeCam || ctx.mapOpen || ctx.mgActive || document.body.classList.contains('rs-modal') || document.body.classList.contains('st-cut');
+  const outsideDown = e => { if (wheel && !e.target.closest('#emoWheel button, #bEmo')) closeWheel(); };
   function openWheel() {
-    if (wheel) return closeWheel(); prep();
+    if (wheel) return closeWheel();
+    if (wheelBlocked()) return;
+    prep();
     const el = document.createElement('div'); el.id = 'emoWheel'; const R = Math.min(innerWidth, innerHeight) / 2 - 30;
     const d = Math.round(Math.max(40, Math.min(58, R / 3.6))), c = Math.min((R - d / 2) / Math.sqrt(W.length - 0.5), d * 0.86);   // r_n = c·√n (Vogel)
     el.innerHTML = `<div class="w" style="--d:${d}px">${W.map((e, i) => { const a = i * GOLD - Math.PI / 2, r = c * Math.sqrt(i + 0.5);
       return `<button data-e="${e.id}" class="${cur === e ? 'cur' : ''}" style="left:${(Math.cos(a) * r).toFixed(1)}px;top:${(Math.sin(a) * r).toFixed(1)}px;transition-delay:${(i * 13)}ms" title="${e.name}">${e.icon}<span>${e.name}</span></button>`; }).join('')}</div>
       <div class="tip">${matchMedia('(pointer:coarse)').matches ? 'Chạm 1 cử chỉ · đi để dừng' : 'Bấm 1 cử chỉ (hoặc phím 1–9) · đi để dừng · G/Esc đóng'}</div>`;
-    el.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) { closeWheel(); return; } });
     el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; closeWheel(); play(b.dataset.e); });
-    document.body.appendChild(el); wheel = el; btn.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
+    document.body.appendChild(el); wheel = el; btn.classList.add('on');
+    addEventListener('pointerdown', outsideDown, true);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
     ctx.sfx && ctx.sfx('ui');
   }
-  function closeWheel() { if (!wheel) return; wheel.remove(); wheel = null; btn.classList.remove('on'); }
+  function closeWheel() { if (!wheel) return; removeEventListener('pointerdown', outsideDown, true); wheel.remove(); wheel = null; btn.classList.remove('on'); }
+  addEventListener('rw-teleport', closeWheel);
   btn.addEventListener('click', e => { e.stopPropagation(); openWheel(); });
   addEventListener('keydown', e => {
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-    if (e.code === 'KeyG' && !e.repeat) { if (!pl.frozen || wheel) openWheel(); }
+    if (e.code === 'KeyG' && !e.repeat) { if (wheel) closeWheel(); else if (!wheelBlocked()) openWheel(); }
     else if (e.code === 'Escape' && wheel) closeWheel();
     else if (wheel && /^Digit[1-9]$/.test(e.code)) { const E = W[+e.code.slice(5) - 1]; closeWheel(); if (E) play(E.id); }
   });
@@ -243,6 +249,7 @@ export function createEmotes(ctx) {
   // ---------- mỗi khung hình ----------
   function update(dt) {
     prep(); const h = pl.hero; if (!h) return;
+    if (wheel && (pl.mag > 0.12 || pl.speed > 0.6 || pl.vehicle || wheelBlocked())) closeWheel();
     if (cur) {
       const moving = pl.mag > 0.12 || pl.speed > 0.6 || !pl.grounded || pl.vehicle || ctx.mgActive;
       if (moving) stop();

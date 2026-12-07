@@ -360,6 +360,7 @@ export function createPlayer(ctx) {
     const ny = y ?? terrain.heightAt(x, z); tmp2.set(x - pos.x, ny - pos.y, z - pos.z);
     if (tmp2.lengthSq() < 36) visOff.sub(tmp2); else { visOff.set(0, 0, 0); visV.set(0, 0, 0); snapCam = true; }
     pos.set(x, ny, z); vel.set(0, 0, 0); vy = 0; prevY = ny; prevDy = 0;
+    dispatchEvent(new CustomEvent('rw-teleport'));
   };
   self.snapCamera = () => { snapCam = true; };
   return self;
