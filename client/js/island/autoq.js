@@ -25,10 +25,15 @@ export function createAutoQ({ low = 50, high = 57, prl, step = 1, crit: CK = 2.6
     if (fps < lo) {
       upT = 0; stableT = 0; const crit = fps < lo / CK;
       if (++bad < (crit ? 1 : 2)) return false; bad = 0;
-      if (t - lastUp < 5) upWait = Math.min(89, upWait * 2);
-      const to3 = cap && !q.cap30 && q.level >= 2;   // sắp xuống mức 3 (tắt bóng) → khoá 30 đều trước, trả lại độ phân giải
-      if (crit && q.level < 3) { if (to3) { q.cap30 = true; q.k = 0; } else setLevel(q.level + 1); }
-      else if (q.k < SK.length - 1) q.k = Math.min(SK.length - 1, q.k + step);
+      if (t - lastUp < 10) upWait = Math.min(89, upWait * 2);
+      const atFloor = q.k >= SK.length - 1;
+      const to3 = cap && !q.cap30 && q.level >= 2 && atFloor;   // chỉ khoá 30 sau khi đã hạ độ phân giải xuống đáy mà vẫn thiếu FPS
+      if (crit && q.level < 3) {
+        if (to3) { q.cap30 = true; q.k = 0; }
+        else if (q.level >= 2 && !atFloor) q.k = SK.length - 1;
+        else setLevel(q.level + 1);
+      }
+      else if (!atFloor) q.k = Math.min(SK.length - 1, q.k + step);
       else if (to3) { q.cap30 = true; q.k = 0; }
       else if (q.level < 3) setLevel(q.level + 1);
       else return false;
@@ -37,6 +42,7 @@ export function createAutoQ({ low = 50, high = 57, prl, step = 1, crit: CK = 2.6
     bad = 0; if ((stableT += 0.5) > 34) upWait = 3;
     if (fps < hi) { upT = 0; return false; }   // vùng trễ: giữ nguyên
     if ((upT += 0.5) < upWait) return false; upT = 0;
+    if (q.cap30) { q.cap30 = false; lastUp = t; settle = 2; return true; }   // mở khoá 30 fps trước khi tăng lại chất lượng để thử 60 fps
     if (q.k > 0) q.k--;
     else if (q.level > (q.mode === 'fast' ? 2 : 0) && q.level < 3) setLevel(q.level - 1);
     else return false;
