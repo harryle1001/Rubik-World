@@ -106,6 +106,7 @@ import { stoneMaterial, lookChoice } from './island/academy/castle.js';
 // chỉ báo tải (Rubik xoay góc trái dưới) + màn che lúc vào game: tạo đầu tiên để bắt mọi lượt tải model/âm thanh
 const loading = createLoader();
 const bootJob = loading.begin('Dựng thế giới');
+setTimeout(() => {
 const isTrailerMode = /[?&]trailer\b/.test(location.search);
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: isTrailerMode });
 // MẤT NGỮ CẢNH GPU (máy quá tải bộ nhớ / driver reset): trước đây game đứng hình hoặc văng ra. Giờ: giữ ngữ cảnh (preventDefault),
@@ -481,3 +482,4 @@ applyQuality();
 // ---------- Cache để mở nhanh/offline ----------
 // đăng ký SAU khi trường sẵn sàng + 5 s: lúc cài, service worker tải sẵn ~2 MB (đảo 3D, thú, âm thanh) — không tranh băng thông lúc vào game
 if ('serviceWorker' in navigator && !window.ISLAND_SERVER) { const sw = setInterval(() => { if (!school.ready) return; clearInterval(sw); setTimeout(() => navigator.serviceWorker.register('/sw.js').catch(() => {}), 5000); }, 1000); }
+}, 0);

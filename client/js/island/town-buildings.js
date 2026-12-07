@@ -320,7 +320,7 @@ export function buildTownArchitecture(ctx, RS, env) {
     life.update(t, p); north.update(p, t);
     SZ.update(p, dt);
     boats.update(t); zen.update(p, t, dt);
-    if ((upT -= dt) > 0) return; upT = 0.3; DG.update(p, 60);
+    if ((upT -= dt) > 0) return; upT = 0.3; DG.update(p, CFG.isMobile ? 42 : 55);
     const fogFar = (scene.fog && scene.fog.far) || 300;
     for (const q of far) if (!q.m.isInstancedMesh) q.m.visible = q.c.distanceTo(p) - q.r < fogFar + 10;
   }
