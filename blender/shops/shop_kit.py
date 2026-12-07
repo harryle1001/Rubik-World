@@ -49,6 +49,23 @@ class Kit:
         self.marks = {}        # điểm đánh dấu (cận cảnh, người bán...)
         self.base = Matrix.Identity(4)   # ma trận cha (đặt cụm đồ vật)
         self.lod = 1.0                   # hệ số bớt mặt cho cầu/trụ (vỏ ngoài nhìn từ phố)
+        self._item_id = 0                # id cụm đồ đang dựng (0 = vỏ/mặc định)
+        self.item_names = {}             # id -> (name, center, rz)
+
+    def item(self, name, center=(0, 0, 0), rz=0.0):
+        """Gắn nhãn c3d_item cho toàn bộ mặt dựng trong block để tách chấm concept3d từng món."""
+        kit = self
+        iid = len(self.item_names) + 1
+        self.item_names[iid] = (name, tuple(center), float(rz))
+
+        class _ItemCtx:
+            def __enter__(s):
+                s.prev = kit._item_id
+                kit._item_id = iid
+
+            def __exit__(s, *a):
+                kit._item_id = s.prev
+        return _ItemCtx()
 
     # ------------------------------------------------ nền
     def _bm(self, mat):
@@ -56,7 +73,10 @@ class Kit:
         if key not in self.parts:
             bm = bmesh.new()
             self.parts[key] = (bm, bm.loops.layers.float_color.new("Col"))
-        return self.parts[key]
+        bm, lay = self.parts[key]
+        if not bm.faces.layers.int.get("c3d_item"):
+            bm.faces.layers.int.new("c3d_item")
+        return bm, lay
 
     def _paint(self, mat, n0, col, shade=True):
         """Tô màu TOÀN BỘ lưới tạm của khối vừa dựng rồi gộp vào lưới (nhóm, vật liệu).
@@ -70,6 +90,10 @@ class Kit:
                 k = 0.86 + 0.14 * max(0.0, f.normal.z) if f.normal.z >= -0.5 else 0.78
             for l in f.loops:
                 l[lay] = (c[0] * k, c[1] * k, c[2] * k, c[3])
+        if self._item_id:
+            ilay = tb.faces.layers.int.new("c3d_item")
+            for f in tb.faces:
+                f[ilay] = self._item_id
         bm, _ = self._bm(mat)
         if not hasattr(self, "_me"):
             self._me = bpy.data.meshes.new("_kit_tmp")
@@ -381,9 +405,10 @@ def plant(k, c, s=1.0, pot="sat", leaf="luc"):
               rot=(math.cos(a + 1.57) * -tilt, math.sin(a + 1.57) * tilt, 0))
 
 
-def shell(k, awning="luc", sign="BẠN NHỎ BỐN CHÂN", sign_size=0.34):
+def shell(k, awning="luc", sign="BẠN NHỎ BỐN CHÂN", sign_size=0.34, apron_y=-0.78, apron_w=W + 1.32, apron_d=D + 1.62):
     """Vỏ nhà ngoài: tường, cột gỗ, ban công sắt + cây, cửa sổ chớp, biển hiệu, mái hiên sọc, mái ngói."""
     k.group = "vo"
+    k.box((0, apron_y, 0.02), (apron_w, apron_d, 0.04), mix("kem_toi", "kinh_toi", 0.35))                 # bó vỉa & nền đá quanh nhà (khớp plan/top)
     zt = H1 + H2
     # --- tường kem 3 mặt + sau (2 tầng), chân tường gỗ 0,55 m
     k.box((0, D / 2 - WT / 2, zt / 2), (W, WT, zt), "kem")                        # sau
@@ -460,11 +485,12 @@ def shell(k, awning="luc", sign="BẠN NHỎ BỐN CHÂN", sign_size=0.34):
         window2(k, 0.2, zw, 0.95, 1.75, side=sg)
     # --- biển hiệu gỗ tối, viền đồng, chữ đúng dấu
     sy = by0 - 0.12
-    k.box((0, sy, H1 + 0.62), (3.2, 0.08, 0.72), "dong")
-    k.box((0, sy - 0.03, H1 + 0.62), (3.04, 0.06, 0.58), "go_toi")
-    for sg in (-1, 1):
-        k.box((sg * 1.62, sy - 0.02, H1 + 0.62), (0.14, 0.1, 0.84), "dong")
-    k.text(sign, sign_size, (0, sy - 0.065, H1 + 0.6), "vang_nhat", depth=0.0, res=2)
+    with k.item("tex:bien", (0, sy - 0.06, H1 + 0.62)):
+        k.box((0, sy, H1 + 0.62), (3.2, 0.08, 0.72), "dong")
+        k.box((0, sy - 0.03, H1 + 0.62), (3.04, 0.06, 0.58), "go_toi")
+        for sg in (-1, 1):
+            k.box((sg * 1.62, sy - 0.02, H1 + 0.62), (0.14, 0.1, 0.84), "dong")
+        k.text(sign, sign_size, (0, sy - 0.065, H1 + 0.6), "vang_nhat", depth=0.0, res=1)
     # --- mái hiên sọc + diềm lượn sóng + thanh chống gỗ
     ax0, ax1 = -W / 2 + 0.1, W / 2 - 0.1
     ya, yb = FRONT - 0.02, FRONT - 1.75
@@ -622,65 +648,67 @@ def counter(k, c, w=2.4, d=0.7, h=1.0, rz=0.0, top="go"):
         k.solid(0, 0, w + 0.1, d + 0.1)
 
 
-def register(k, c, rz=0.0):
+def register(k, c, rz=0.0, s=1.0):
     """Máy tính tiền kiểu cổ (đồng)."""
     with k.at(c, rz):
-        k.box((0, 0, 0.09), (0.42, 0.34, 0.18), "dong")
-        k.box((0, 0.04, 0.24), (0.36, 0.22, 0.14), mix("dong", "vang", 0.3), r=(-0.35, 0, 0))
-        k.box((0, 0.13, 0.36), (0.3, 0.05, 0.16), "dong")
-        k.box((0, 0.11, 0.37), (0.24, 0.02, 0.09), "kem")
+        S = lambda *v: tuple(x * s for x in v)
+        k.box(S(0, 0, 0.09), S(0.42, 0.34, 0.18), "dong")
+        k.box(S(0, 0.04, 0.24), S(0.36, 0.22, 0.14), mix("dong", "vang", 0.3), r=(-0.35, 0, 0))
+        k.box(S(0, 0.13, 0.36), S(0.3, 0.05, 0.16), "dong")
+        k.box(S(0, 0.11, 0.37), S(0.24, 0.02, 0.09), "kem")
         for i in range(3):
             for j in range(3):
-                k.box((-0.1 + i * 0.1, -0.02 + j * 0.06, 0.3 + j * 0.02), (0.06, 0.04, 0.02), "kem", r=(-0.35, 0, 0))
-        k.box((0, -0.19, 0.06), (0.4, 0.06, 0.1), mix("dong", "go_toi", 0.3))
+                k.box(S(-0.1 + i * 0.1, -0.02 + j * 0.06, 0.3 + j * 0.02), S(0.06, 0.04, 0.02), "kem", r=(-0.35, 0, 0))
+        k.box(S(0, -0.19, 0.06), S(0.4, 0.06, 0.1), mix("dong", "go_toi", 0.3))
 
 
 def seller(k, c, apron="luc", rz=0.0, hair="muc"):
-    """Người bán chibi (cậu bé tóc đen, áo trắng, tạp dề) — đứng, mặt hướng -Y."""
+    """Người bán chibi (cậu bé tóc đen, áo trắng, tạp dề) — tỷ lệ chuẩn 0.46 W/H, khớp concept Flow."""
     with k.at(c, rz):
         for sg in (-1, 1):
-            k.cyl((sg * 0.09, 0, 0.27), 0.07, 0.54, "muc", seg=8)
-            k.box((sg * 0.09, -0.04, 0.04), (0.12, 0.2, 0.08), "go_toi")
-        k.cyl((0, 0, 0.78), 0.2, 0.52, "trang", seg=10, r2=0.17)
-        k.box((0, -0.17, 0.72), (0.3, 0.04, 0.5), apron)
-        k.box((0, -0.18, 0.99), (0.2, 0.03, 0.12), apron)
+            k.cyl((sg * 0.10, 0, 0.21), 0.095, 0.42, "muc", seg=8)
+            k.box((sg * 0.10, -0.03, 0.04), (0.17, 0.21, 0.08), "go_toi")
+        k.cyl((0, 0, 0.64), 0.25, 0.44, "trang", seg=10, r2=0.22)
+        k.box((0, -0.20, 0.60), (0.37, 0.05, 0.42), apron)
+        k.box((0, -0.21, 0.82), (0.25, 0.04, 0.11), apron)
         for sg in (-1, 1):
-            k.bar((sg * 0.12, -0.17, 1.04), (sg * 0.17, 0.1, 1.04), 0.025, apron)
-            k.cyl((sg * 0.25, -0.03, 0.82), 0.055, 0.38, "trang", seg=6, rot=(0.35, sg * 0.2, 0))
-            k.ball((sg * 0.27, -0.12, 0.64), 0.055, "da", seg=6, rings=4)
-        k.cyl((0, 0, 1.06), 0.06, 0.08, "da", seg=6)
-        k.ball((0, 0, 1.3), 0.25, "da", seg=12, rings=8, s=(1, 0.95, 0.95))
-        k.ball((0, 0.03, 1.37), 0.265, hair, seg=12, rings=8, s=(1.02, 1.0, 0.82))
-        k.box((0, -0.2, 1.47), (0.36, 0.1, 0.1), hair, r=(0.3, 0, 0))   # mái tóc trước
+            k.bar((sg * 0.13, -0.19, 0.87), (sg * 0.17, 0.1, 0.87), 0.025, apron)
+            k.cyl((sg * 0.29, -0.01, 0.66), 0.072, 0.34, "trang", seg=6, rot=(0.06, -sg * 0.22, 0))
+            k.ball((sg * 0.33, -0.02, 0.48), 0.064, "da", seg=6, rings=4)
+        k.cyl((0, 0, 0.88), 0.085, 0.06, "da", seg=6)
+        k.ball((0, 0.02, 1.18), 0.33, "da", seg=12, rings=8, s=(1.06, 1.18, 0.94))
+        k.ball((0, 0.08, 1.26), 0.35, hair, seg=12, rings=8, s=(1.08, 1.26, 0.88))
+        k.box((0, -0.27, 1.36), (0.42, 0.16, 0.11), hair, r=(0.35, 0, 0))   # mái tóc trước
         for sg in (-1, 1):
-            k.ball((sg * 0.085, -0.225, 1.29), 0.032, "muc", seg=6, rings=4, s=(1, 0.5, 1.2))
-            k.ball((sg * 0.15, -0.2, 1.22), 0.04, "hong", seg=6, rings=4, s=(1, 0.4, 0.6))
-            k.ball((sg * 0.25, 0, 1.3), 0.045, "da", seg=6, rings=4)
-        k.box((0, -0.235, 1.2), (0.08, 0.02, 0.018), "do")
+            k.ball((sg * 0.11, -0.35, 1.17), 0.040, "muc", seg=6, rings=4, s=(1, 0.5, 1.2))
+            k.ball((sg * 0.19, -0.32, 1.10), 0.048, "hong", seg=6, rings=4, s=(1, 0.4, 0.6))
+            k.ball((sg * 0.33, 0.02, 1.16), 0.062, "da", seg=6, rings=4)
+        k.box((0, -0.37, 1.08), (0.095, 0.02, 0.022), "do")
         k.mark("nguoi_ban", (0, 0, 0))
 
 
-def basket(k, c, fill="len", r=0.24):
-    """Giỏ mây + đồ chơi (len: cuộn len, xuong: xương gặm)."""
+def basket(k, c, fill="len", r=0.26):
+    """Giỏ mây + đồ chơi (len: cuộn len, xuong: xương gặm) — vòm len tròn khớp concept."""
     x, y, z = c
-    k.cyl((x, y, z + 0.13), r * 0.8, 0.26, "dong", seg=10, r2=r)
+    k.cyl((x, y, z + 0.04), r * 0.72, 0.08, mix("dong", "go_toi", 0.2), seg=12, r2=r * 0.92)
+    k.cyl((x, y, z + 0.16), r * 0.92, 0.16, "dong", seg=12, r2=r * 1.15)
     for i in range(3):
-        k.cyl((x, y, z + 0.05 + i * 0.08), r * (0.82 + i * 0.07), 0.015, mix("dong", "go_toi", 0.35), seg=10)
-    k.cyl((x, y, z + 0.27), r + 0.02, 0.04, mix("dong", "go", 0.3), seg=10)
-    k.cyl((x, y, z + 0.2), r * 0.92, 0.02, "go_toi", seg=10)
+        k.cyl((x, y, z + 0.06 + i * 0.068), r * (0.90 + i * 0.09), 0.018, mix("dong", "go_toi", 0.35), seg=12)
+    k.cyl((x, y, z + 0.25), r * 1.18, 0.048, mix("dong", "go", 0.3), seg=12)
+    k.cyl((x, y, z + 0.22), r * 1.06, 0.02, "go_toi", seg=12)
     if fill == "len":
-        for i, col in enumerate(("do", "luc", "lam", "hong", "vang")):
-            a = i * 1.26
-            k.ball((x + math.cos(a) * r * 0.45, y + math.sin(a) * r * 0.45, z + 0.3 + 0.03 * (i % 2)), r * 0.36, col,
-                   seg=8, rings=5)
-            k.bar((x + math.cos(a) * r * 0.45 - 0.05, y + math.sin(a) * r * 0.45, z + 0.3),
-                  (x + math.cos(a) * r * 0.45 + 0.05, y + math.sin(a) * r * 0.45, z + 0.38), 0.008, mix(col, "trang", .3))
+        for i, col in enumerate(("luc", "lam", "do", "hong", "vang")):
+            a = i * 1.26 - 0.35
+            rr = r * 0.44 if i > 0 else r * 0.08
+            zz = z + (0.35 if i in (0, 2) else 0.30)
+            k.ball((x + math.cos(a) * rr, y + math.sin(a) * rr, zz), r * 0.54, col, seg=8, rings=5)
+        bone(k, (x + r * 0.54, y - r * 0.12, z + 0.40), r * 1.50, -0.35, tilt=0.58)
     else:
         for i in range(4):
             a = i * 1.57 + 0.3
-            bone(k, (x + math.cos(a) * r * 0.35, y + math.sin(a) * r * 0.35, z + 0.32 + 0.04 * i), 0.26, a,
-                 tilt=0.5 if i % 2 else -0.3)
-        k.ball((x + 0.05, y, z + 0.33), r * 0.3, "lam", seg=8, rings=5)
+            bone(k, (x + math.cos(a) * r * 0.36, y + math.sin(a) * r * 0.36, z + 0.35 + 0.04 * i), 0.34, a,
+                 tilt=0.55 if i % 2 else -0.35)
+        k.ball((x + 0.05, y, z + 0.36), r * 0.38, "lam", seg=8, rings=5)
 
 
 def bone(k, c, L, rz=0.0, tilt=0.0, col="trang"):
@@ -760,17 +788,14 @@ def shelf_unit(k, c, w, d, h, levels, col="go", rz=0.0, back=True):
     return zs
 
 
-def hanging_lantern(k, c, col="do", r=0.17, mat="den", rope=0.4):
-    """Lồng đèn tròn: thân cầu dẹt + nắp đồng + tua + dây treo."""
+def hanging_lantern(k, c, col="do", r=0.27, mat="den", rope=0.10):
+    """Lồng đèn tròn: thân cầu cân đối (W/H=0.58) + vòng treo chắc + nắp đồng + tua dưới."""
     x, y, z = c
-    k.bar((x, y, z + r * 0.9), (x, y, z + r * 0.9 + rope), 0.01, "go_toi")
-    k.ball((x, y, z), r, col, seg=10, rings=7, s=(1, 1, 1.1), mat=mat)
-    for i in range(3):   # nan tre dọc thân đèn
-        a = i * math.pi / 3
-        k.box((x, y, z), (2.02 * r, 0.012, 2.1 * r), mix(col, "go_toi", 0.35), r=(0, 0, a), mat=mat)
-    k.cyl((x, y, z + r * 1.05), r * 0.45, 0.06, "dong", seg=8)
-    k.cyl((x, y, z - r * 1.05), r * 0.45, 0.06, "dong", seg=8)
-    k.cyl((x, y, z - r * 1.05 - 0.13), 0.035, 0.2, mix(col, "vang", 0.4), seg=6, r2=0.012)
+    k.cyl((x, y, z + r * 1.02 + rope * 0.5), 0.055, rope, "kem", seg=8)
+    k.ball((x, y, z), r, col, seg=14, rings=9, s=(1.04, 1.04, 0.94), mat=mat)
+    k.cyl((x, y, z + r * 0.94), r * 0.48, 0.06, "dong", seg=10)
+    k.cyl((x, y, z - r * 0.94), r * 0.48, 0.06, "dong", seg=10)
+    k.cyl((x, y, z - r * 0.98 - 0.14), 0.048, 0.25, mix(col, "vang", 0.35), seg=8, r2=0.016)
     k.mark("_den", (x, y, z))
 
 
@@ -779,21 +804,22 @@ def star(n=5, ro=1.0, ri=0.42, a0=math.pi / 2):
              (ro if i % 2 == 0 else ri) * math.sin(a0 + i * math.pi / n)) for i in range(2 * n)]
 
 
-def star_lantern(k, c, r=0.26, rz=0.0, rope=0.35, ring="do"):
-    """Đèn ông sao: vòng tre đỏ + ngôi sao vàng + giấy bóng đỏ + tua."""
+def star_lantern(k, c, r=0.32, rz=0.0, rope=0.35, ring="do", tassel=True):
+    """Đèn ông sao: vòng tre đỏ + ngôi sao vàng + giấy bóng đỏ (+ tua nếu treo)."""
     with k.at(c, rz):
-        k.bar((0, 0, r + 0.02), (0, 0, r + 0.02 + rope), 0.01, "go_toi")
+        if rope > 0:
+            k.bar((0, 0, r + 0.02), (0, 0, r + 0.02 + rope), 0.01, "go_toi")
         nseg = max(8, int(14 * k.lod))
         for i in range(nseg):
             a0, a1 = i * 2 * math.pi / nseg, (i + 1) * 2 * math.pi / nseg
-            k.bar((math.cos(a0) * r, 0, math.sin(a0) * r), (math.cos(a1) * r, 0, math.sin(a1) * r), 0.035, ring)
-        k.cyl((0, 0, 0), r * 0.97, 0.02, mix("do", "hong", 0.25), seg=14, rot=(math.pi / 2, 0, 0), mat="den")
+            k.bar((math.cos(a0) * r, 0, math.sin(a0) * r), (math.cos(a1) * r, 0, math.sin(a1) * r), 0.028, ring)
+        k.cyl((0, 0, 0), r * 0.96, 0.018, mix("do", "hong", 0.2), seg=14, rot=(math.pi / 2, 0, 0), mat="den")
         pts = [(x * r * 0.95, y * r * 0.95) for x, y in star()]
-        k.prism(pts, -0.03, 0.03, "vang", plane="XZ", mat="den")
-        pts2 = [(x * r * 0.5, y * r * 0.5) for x, y in star()]
-        k.prism(pts2, -0.04, 0.04, "do", plane="XZ")
-        for sx in (-1, 1):
-            k.cyl((sx * r * 0.35, 0, -r - 0.12), 0.025, 0.24, "vang", seg=5, r2=0.01)
+        k.prism(pts, -0.025, 0.025, "vang", plane="XZ", mat="den")
+        pts2 = [(x * r * 0.48, y * r * 0.48) for x, y in star()]
+        k.prism(pts2, -0.035, 0.035, "do", plane="XZ")
+        if tassel:
+            k.cyl((0, 0, -r - 0.14), 0.028, 0.26, "do", seg=6, r2=0.012)
 
 
 def balloon(k, c, col, r=0.2, string_to=None):
@@ -875,13 +901,13 @@ def dog(k, c, rz=0.0, s=1.0, main="cam", light="trang", sit=True):
             k.cyl(S(sx * 0.06, -0.08, 0.06), 0.035 * s, 0.12 * s, main, seg=6)
             k.ball(S(sx * 0.06, -0.1, 0.01), 0.04 * s, light, seg=6, rings=4, s=(1, 1.2, 0.6))
             k.ball(S(sx * 0.1, 0.06, 0.05), 0.065 * s, main, seg=6, rings=4, s=(1, 1.4, 0.7))
-        k.ball(S(0, -0.04, 0.42), 0.16 * s, main, seg=12, rings=8, s=(1.05, 0.95, 0.92))
-        k.ball(S(0, -0.14, 0.38), 0.085 * s, light, seg=8, rings=6, s=(1.2, 0.8, 0.75))
-        k.ball(S(0, -0.215, 0.4), 0.025 * s, "muc", seg=6, rings=4)
+        k.ball(S(0, -0.04, 0.43), 0.19 * s, main, seg=12, rings=8, s=(1.08, 0.96, 0.95))
+        k.ball(S(0, -0.15, 0.39), 0.1 * s, light, seg=8, rings=6, s=(1.2, 0.8, 0.75))
+        k.ball(S(0, -0.23, 0.41), 0.028 * s, "muc", seg=6, rings=4)
         for sx in (-1, 1):
-            k.cyl(S(sx * 0.1, -0.02, 0.57), 0.055 * s, 0.12 * s, main, seg=4, r2=0.0, rot=(0, sx * 0.3, 0))
-            k.ball(S(sx * 0.065, -0.17, 0.45), 0.022 * s, "muc", seg=6, rings=4)
-            k.ball(S(sx * 0.11, -0.15, 0.39), 0.02 * s, "hong", seg=5, rings=3, s=(1, 0.4, 0.7))
+            k.cyl(S(sx * 0.12, -0.02, 0.61), 0.065 * s, 0.14 * s, main, seg=4, r2=0.0, rot=(0, sx * 0.35, 0))
+            k.ball(S(sx * 0.075, -0.19, 0.46), 0.025 * s, "muc", seg=6, rings=4)
+            k.ball(S(sx * 0.125, -0.17, 0.4), 0.022 * s, "hong", seg=5, rings=3, s=(1, 0.4, 0.7))
         k.ball(S(0, -0.16, 0.34), 0.03 * s, "do", seg=6, rings=4, s=(1, 0.5, 0.7))
         k.cyl(S(0, 0.17, 0.27), 0.04 * s, 0.14 * s, main, seg=6, r2=0.015 * s, rot=(-0.9, 0, 0))
         k.cyl(S(0, -0.02, 0.29), 0.11 * s, 0.03 * s, "do", seg=10)   # vòng cổ
@@ -895,14 +921,14 @@ def cat(k, c, rz=0.0, s=1.0, main="kem", patch="cam"):
         for sx in (-1, 1):
             k.cyl(S(sx * 0.05, -0.07, 0.05), 0.03 * s, 0.1 * s, main, seg=6)
             k.ball(S(sx * 0.05, -0.08, 0.01), 0.035 * s, "trang", seg=6, rings=4, s=(1, 1.2, .6))
-        k.ball(S(0, -0.03, 0.35), 0.14 * s, main, seg=12, rings=8, s=(1.1, 0.95, 0.9))
-        k.ball(S(0.06, 0.0, 0.42), 0.07 * s, patch, seg=6, rings=4, s=(1, 1, 0.6))
+        k.ball(S(0, -0.03, 0.37), 0.17 * s, main, seg=12, rings=8, s=(1.1, 0.95, 0.94))
+        k.ball(S(0.07, 0.0, 0.44), 0.08 * s, patch, seg=6, rings=4, s=(1, 1, 0.6))
         for sx in (-1, 1):
-            k.cyl(S(sx * 0.08, -0.02, 0.48), 0.05 * s, 0.1 * s, main, seg=4, r2=0.0, rot=(0, sx * 0.35, 0))
-            k.cyl(S(sx * 0.078, -0.03, 0.475), 0.028 * s, 0.06 * s, "hong", seg=4, r2=0.0, rot=(0, sx * 0.35, 0))
-            k.ball(S(sx * 0.055, -0.145, 0.37), 0.02 * s, "muc", seg=6, rings=4)
-            k.ball(S(sx * 0.095, -0.13, 0.32), 0.018 * s, "hong", seg=5, rings=3, s=(1, 0.4, 0.7))
-        k.ball(S(0, -0.16, 0.33), 0.015 * s, "hong", seg=5, rings=3)
+            k.cyl(S(sx * 0.095, -0.02, 0.52), 0.06 * s, 0.12 * s, main, seg=4, r2=0.0, rot=(0, sx * 0.35, 0))
+            k.cyl(S(sx * 0.092, -0.03, 0.515), 0.034 * s, 0.07 * s, "hong", seg=4, r2=0.0, rot=(0, sx * 0.35, 0))
+            k.ball(S(sx * 0.065, -0.17, 0.39), 0.024 * s, "muc", seg=6, rings=4)
+            k.ball(S(sx * 0.115, -0.155, 0.34), 0.02 * s, "hong", seg=5, rings=3, s=(1, 0.4, 0.7))
+        k.ball(S(0, -0.19, 0.35), 0.018 * s, "hong", seg=5, rings=3)
         p = S(0, 0.12, 0.08)
         for j, q in enumerate((S(0.08, 0.2, 0.12), S(0.14, 0.22, 0.24), S(0.13, 0.18, 0.33))):
             k.bar(p, q, 0.035 * s, patch if j == 2 else main)
@@ -917,31 +943,31 @@ def bunny(k, c, rz=0.0, s=1.0, main="kem_toi"):
         k.ball(S(0, 0.17, 0.12), 0.05 * s, "trang", seg=6, rings=4)
         for sx in (-1, 1):
             k.ball(S(sx * 0.05, -0.09, 0.03), 0.035 * s, main, seg=6, rings=4, s=(1, 1.4, .6))
-        k.ball(S(0, -0.06, 0.3), 0.12 * s, main, seg=10, rings=7)
+        k.ball(S(0, -0.05, 0.33), 0.15 * s, main, seg=10, rings=7)
         for sx in (-1, 1):
-            k.ball(S(sx * 0.05, -0.02, 0.48), 0.04 * s, main, seg=6, rings=5, s=(0.8, 0.5, 2.6), rot=(0, sx * 0.2, 0))
-            k.ball(S(sx * 0.05, -0.035, 0.48), 0.022 * s, "hong", seg=6, rings=4, s=(0.8, 0.4, 2.4),
-                   rot=(0, sx * 0.2, 0))
-            k.ball(S(sx * 0.05, -0.16, 0.32), 0.018 * s, "muc", seg=6, rings=4)
-        k.ball(S(0, -0.175, 0.28), 0.015 * s, "hong", seg=5, rings=3)
+            k.ball(S(sx * 0.055, -0.02, 0.54), 0.048 * s, main, seg=6, rings=5, s=(0.85, 0.5, 2.8), rot=(0, sx * 0.18, 0))
+            k.ball(S(sx * 0.055, -0.038, 0.54), 0.026 * s, "hong", seg=6, rings=4, s=(0.85, 0.4, 2.5),
+                   rot=(0, sx * 0.18, 0))
+            k.ball(S(sx * 0.058, -0.18, 0.35), 0.022 * s, "muc", seg=6, rings=4)
+        k.ball(S(0, -0.195, 0.31), 0.018 * s, "hong", seg=5, rings=3)
         k.solid(0, 0, 0.3 * s, 0.36 * s)
 
 
-def dog_house(k, c, rz=0.0, s=1.0, body="go_sang", roof="go_toi", solid=True):
+def dog_house(k, c, rz=0.0, s=1.0, body="go_sang", roof="go_toi", solid=True, sd=1.0):
     with k.at(c, rz):
-        w, d, h = 0.7 * s, 0.8 * s, 0.55 * s
+        w, d, h = 0.78 * s, 0.72 * s * sd, 0.38 * s
         k.box((0, 0, h / 2), (w, d, h), body)
         for i in range(4):
-            k.box((-w / 2 - 0.003, 0, 0.08 * s + i * 0.13 * s), (0.006, d, 0.015), mix(body, "go_toi", .4))
-            k.box((w / 2 + 0.003, 0, 0.08 * s + i * 0.13 * s), (0.006, d, 0.015), mix(body, "go_toi", .4))
-        k.prism([(-w / 2, h), (w / 2, h), (0, h + 0.3 * s)], -d / 2, d / 2, body, plane="XZ")
-        rl = math.hypot(w / 2 + 0.08, 0.32 * s)
-        ra = math.atan2(0.32 * s, w / 2 + 0.08)
+            k.box((-w / 2 - 0.003, 0, 0.06 * s + i * 0.09 * s), (0.006, d, 0.015), mix(body, "go_toi", .4))
+            k.box((w / 2 + 0.003, 0, 0.06 * s + i * 0.09 * s), (0.006, d, 0.015), mix(body, "go_toi", .4))
+        k.prism([(-w / 2, h), (w / 2, h), (0, h + 0.42 * s)], -d / 2, d / 2, body, plane="XZ")
+        rl = math.hypot(w / 2 + 0.02 * s, 0.43 * s)
+        ra = math.atan2(0.43 * s, w / 2 + 0.02 * s)
         for sx in (-1, 1):
-            k.box((sx * (w / 4 + 0.02), 0, h + 0.17 * s), (rl, d + 0.12, 0.05), roof, r=(0, sx * ra, 0))
-        k.box((0, -d / 2 - 0.008, 0.2 * s), (0.28 * s, 0.012, 0.34 * s), "muc")
-        k.cyl((0, -d / 2 - 0.011, 0.37 * s), 0.14 * s, 0.006, "muc", seg=10, rot=(math.pi / 2, 0, 0))
-        k.box((0, -d / 2 - 0.01, h + 0.08 * s), (0.16 * s, 0.012, 0.08 * s), "kem")
+            k.box((sx * (w / 4 + 0.005 * s), 0, h + 0.22 * s), (rl, d + 0.02 * s, 0.045), roof, r=(0, sx * ra, 0))
+        k.box((0, -d / 2 - 0.006, 0.15 * s), (0.28 * s, 0.01, 0.28 * s), "muc")
+        k.cyl((0, -d / 2 - 0.008, 0.29 * s), 0.14 * s, 0.006, "muc", seg=10, rot=(math.pi / 2, 0, 0))
+        k.box((0, -d / 2 - 0.007, h + 0.11 * s), (0.16 * s, 0.01, 0.08 * s), "kem")
         if solid:
             k.solid(0, 0, w + 0.1, d + 0.1)
 
@@ -950,6 +976,7 @@ def cage(k, c, w=0.8, d=0.55, h=0.55, rz=0.0, col="sat", solid=True):
     with k.at(c, rz):
         k.box((0, 0, 0.03), (w, d, 0.06), mix(col, "go_toi", 0.3))
         k.box((0, 0, h), (w, d, 0.03), col)
+        k.box((0, 0, h / 2), (w - 0.08, d - 0.08, h - 0.08), mix("kem", "go_sang", 0.25))   # lõi kem ấm trong lồng (chống lộ nền qua nan)
         n = int(w / 0.07)
         for i in range(n + 1):
             x = -w / 2 + i * w / n
@@ -986,11 +1013,12 @@ def rug(k, c, rx, ry, col="hong", border="trang", seg=16):
 def chalkboard(k, c, lines, rz=0.0, w=1.2, h=0.75, size=0.1):
     """Bảng giá gỗ treo tường, chữ phấn tiếng Việt đúng dấu (mặt hướng -Y trước khi xoay)."""
     with k.at(c, rz):
-        k.box((0, 0, 0), (w + 0.1, 0.04, h + 0.1), "go")
-        k.box((0, -0.025, 0), (w, 0.02, h), mix("luc", "muc", 0.55))
-        n = len(lines)
-        for i, t in enumerate(lines):
-            k.text(t, size, (0, -0.04, h / 2 - (i + 0.8) * h / (n + 0.6)), "trang", depth=0.0, res=1)
+        with k.item("tex:bang_gia", c, rz):
+            k.box((0, 0, 0), (w + 0.1, 0.04, h + 0.1), "go")
+            k.box((0, -0.025, 0), (w, 0.02, h), mix("luc", "muc", 0.55))
+            n = len(lines)
+            for i, t in enumerate(lines):
+                k.text(t, size, (0, -0.04, h / 2 - (i + 0.8) * h / (n + 0.6)), "trang", depth=0.0, res=1)
 
 
 def frame(k, c, col, rz=0.0, w=0.36, h=0.3):
@@ -1001,20 +1029,27 @@ def frame(k, c, col, rz=0.0, w=0.36, h=0.3):
 
 
 def cat_tree(k, c, rz=0.0):
-    """Trụ cào cho mèo: đế, 2 cột quấn thừng, 2 bệ nệm, nhà hộp, bóng treo."""
+    """Trụ cào cho mèo: cột trên ở y=+0.08 thẳng tâm nhà dưới khớp mặt right."""
     with k.at(c, rz):
-        k.box((0, 0, 0.04), (0.6, 0.6, 0.08), "kem_toi")
-        for x, hgt in ((-0.15, 1.1), (0.17, 0.7)):
-            k.cyl((x, 0.05, hgt / 2 + 0.08), 0.06, hgt, "dong", seg=8)
-            for j in range(int(hgt / 0.1)):
-                k.cyl((x, 0.05, 0.12 + j * 0.1), 0.065, 0.02, mix("dong", "go_toi", 0.3), seg=8)
-        k.box((0.17, 0.05, 0.8), (0.42, 0.42, 0.06), "kem_toi")
-        k.box((0.17, 0.05, 0.85), (0.36, 0.36, 0.04), "hong")
-        k.box((-0.15, 0.0, 1.22), (0.44, 0.4, 0.3), "kem_toi")
-        k.cyl((-0.15, -0.205, 1.22), 0.09, 0.02, "go_toi", seg=10, rot=(math.pi / 2, 0, 0))
-        k.bar((0.3, 0.05, 0.77), (0.3, 0.05, 0.55), 0.008, "kem")
-        k.ball((0.3, 0.05, 0.52), 0.04, "do", seg=6, rings=4)
-        k.solid(0, 0, 0.6, 0.6)
+        k.box((0, 0, 0.04), (1.06, 0.92, 0.08), "go")
+        k.cyl((-0.28, 0.06, 0.72), 0.09, 1.28, "dong", seg=8)
+        for j in range(13):
+            k.cyl((-0.28, 0.06, 0.12 + j * 0.095), 0.098, 0.02, mix("dong", "go_toi", 0.3), seg=8)
+        k.box((-0.28, 0.08, 1.36), (0.52, 0.68, 0.06), "go")
+        k.box((-0.28, 0.08, 1.42), (0.46, 0.62, 0.08), "hong")
+        k.box((-0.08, -0.02, 0.72), (0.76, 0.72, 0.06), "go")
+        k.cyl((0.27, 0.12, 0.28), 0.09, 0.40, "dong", seg=8)
+        for j in range(4):
+            k.cyl((0.27, 0.12, 0.12 + j * 0.09), 0.098, 0.02, mix("dong", "go_toi", 0.3), seg=8)
+        k.box((0.27, 0.10, 0.68), (0.50, 0.68, 0.48), "go")
+        k.cyl((0.27, -0.245, 0.68), 0.14, 0.02, "go_toi", seg=10, rot=(math.pi / 2, 0, 0))
+        k.cyl((-0.24, -0.26, 0.38), 0.09, 0.64, "dong", seg=8)
+        for j in range(6):
+            k.cyl((-0.24, -0.26, 0.12 + j * 0.095), 0.098, 0.02, mix("dong", "go_toi", 0.3), seg=8)
+        for bx, by, ztop, bdrop in ((-0.08, 0.06, 1.33, 0.22), (-0.42, -0.26, 0.69, 0.22)):
+            k.bar((bx, by, ztop), (bx, by, ztop - bdrop), 0.008, "kem")
+            k.ball((bx, by, ztop - bdrop - 0.045), 0.052, "do", seg=6, rings=4)
+        k.solid(0, 0, 1.06, 0.92)
 
 
 def pet_bed(k, c, col="hong", w=0.6, d=0.45):
@@ -1069,7 +1104,7 @@ def door_clear(solids, y0, y1, half=DOOR_W / 2):
 
 # ================================================================ CHẠY 1 TIỆM
 def run_shop(shop_id, ten, awning, sign, exterior_fn, interior_fn, counter_front_y, out_blend, sign_size=0.34,
-             peek_fn=None):
+             peek_fn=None, apron_y=-0.78, apron_w=W + 1.32, apron_d=D + 1.62):
     """Dựng vỏ ngoài + phòng trong, kiểm luật cửa/lối đi, xuất 2 .glb Draco + .json, lưu .blend để render."""
     import sys
     repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -1077,8 +1112,8 @@ def run_shop(shop_id, ten, awning, sign, exterior_fn, interior_fn, counter_front
     bpy.ops.wm.read_factory_settings(use_empty=True)
     # ---- vỏ ngoài
     kn = Kit()
-    shell(kn, awning=awning, sign=sign, sign_size=sign_size)
-    inner_room(kn, dim=0.45, front=False)          # phòng mờ sau kính
+    shell(kn, awning=awning, sign=sign, sign_size=sign_size, apron_y=apron_y, apron_w=apron_w, apron_d=apron_d)
+    inner_room(kn, dim=0.10, front=False)          # phòng sáng ấm sau kính (khớp concept ngoài sáng)
     if peek_fn:
         kn.group = "noi_mo"
         peek_fn(kn)
@@ -1107,6 +1142,8 @@ def run_shop(shop_id, ten, awning, sign, exterior_fn, interior_fn, counter_front
                       [[s[0], round(-s[1], 3), s[2], s[3], s[4]] for s in kn.solids]})
     sc = bpy.context.scene
     sc["can_canh"] = json.dumps({k: v for k, v in kt.marks.items() if k.startswith("can_")})
+    sc["c3d_items_ngoai"] = json.dumps(kn.item_names, ensure_ascii=False)
+    sc["c3d_items_trong"] = json.dumps(kt.item_names, ensure_ascii=False)
     os.makedirs(os.path.dirname(out_blend), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     white = 0
