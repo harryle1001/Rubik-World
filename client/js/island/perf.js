@@ -23,9 +23,9 @@ import { updateGlass } from './standard.js';
 
 const HIGH = 21, FOG_HIGH = 1 / Math.sqrt(PHI);   // độ cao coi là "trên cao" (m) · hệ số sương khi bay cao (điện thoại)
 const FAR_K = 89, FAR_MIN = 34, OUTLINE_D = CFG.isMobile ? 21 : 34, SMALL_R = 1.6;   // ngưỡng Fibonacci; SMALL_R ≈ φ m · điện thoại: viền ẩn từ 21 m (màn 390 px: viền ở 21–34 m < 1 điểm ảnh, mỗi viền 1 lần vẽ)
-const NOSHADOW_R = CFG.isMobile ? 1 / PHI : 0.5;                  // vật nhỏ hơn: không đổ bóng
+const NOSHADOW_R = CFG.isMobile ? 0.9 : 0.5;                  // vật nhỏ hơn: không đổ bóng
 const _m = new THREE.Matrix4(), _sc = new THREE.Vector3();
-const _s = new THREE.Sphere(), _v = new THREE.Vector3();
+const _s = new THREE.Sphere(), _v = new THREE.Vector3(), _b = new THREE.Box3(), _pl = new THREE.Vector3();
 const DEPTH = new Map(), NOSPLIT = /[?&]nosplit/.test(location.search);   // ?nosplit: so sánh khi đo
 // SkinnedMesh: three tính hình cầu bao lần đầu vẽ bằng biến đổi xương TỪNG ĐỈNH (VRM ~20k đỉnh: ~100 ms CPU 4×/người → khựng khi khu đông
 //   người/thú xuất hiện). Dùng hình cầu của lưới ở tư thế gốc × φ (tay chân vung) — đủ cho cắt khung hình/tia chọn.
@@ -33,16 +33,16 @@ THREE.SkinnedMesh.prototype.computeBoundingSphere = function () {
   const g = this.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
   (this.boundingSphere ||= new THREE.Sphere()).copy(g.boundingSphere); this.boundingSphere.radius *= PHI; return this.boundingSphere;
 };
+const origUMW = THREE.Object3D.prototype.updateMatrixWorld;
+function skipUMW(force) {
+  if (this._fzTree && !force && !this.matrixWorldNeedsUpdate && !this.matrixAutoUpdate) return;
+  origUMW.call(this, force);
+}
 if (!THREE.Object3D.prototype._fzPatched) {
   THREE.Object3D.prototype._fzPatched = 1;
-  const origUMW = THREE.Object3D.prototype.updateMatrixWorld;
-  THREE.Object3D.prototype.updateMatrixWorld = function (force) {
-    if (this._fzTree && !force && !this.matrixWorldNeedsUpdate && !this.matrixAutoUpdate) return;
-    origUMW.call(this, force);
-  };
   const origAdd = THREE.Object3D.prototype.add;
   THREE.Object3D.prototype.add = function () {
-    for (let p = this; p; p = p.parent) p._fzTree = false;
+    for (let p = this; p; p = p.parent) if (p._fzTree) { p._fzTree = false; if (p.updateMatrixWorld === skipUMW) delete p.updateMatrixWorld; }
     return origAdd.apply(this, arguments);
   };
 }
@@ -116,13 +116,17 @@ export function createPerf(ctx) {
   // bản cho vòng lặp mỗi khung: giữ sẵn Vector3/Quaternion (một kiểu → JIT nội tuyến được, không tra o.position trên hàng chục kiểu Object3D)
   const still = e => { const p = e.v, q = e.q, s = e.s, a = e.a; return p.x === a[0] && p.y === a[1] && p.z === a[2] && q._x === a[3] && q._y === a[4] && q._z === a[5] && q._w === a[6] && s.x === a[7] && s.y === a[8] && s.z === a[9]; };
   function freezeScan(o) {
-    const ud = o.userData; if (ud._fz || !o.matrixAutoUpdate || o.isCamera || o.isBone) return;   // xương: hoạt ảnh đổi liên tục
+    const ud = o.userData;
+    if (o.isCamera || o.isBone || o.isLight || o.isSkinnedMesh) return;   // xương/đèn/camera: không đóng băng
+    if (!o.matrixAutoUpdate) { if (!ud._fz) ud._fz = 2; return; }   // đã tự đặt matrixAutoUpdate = false từ lúc dựng → cho phép _fzTree
+    if (ud._fz) return;
     const a = cand.get(o);
     if (!a) { cand.set(o, snap(o, new Float64Array(10))); return; }
     if (!same(o, a)) { snap(o, a); return; }
     cand.delete(o); o.updateMatrix(); o.matrixAutoUpdate = false; ud._fz = 1; frozen.push({ o, a, p: o.parent, v: o.position, q: o.quaternion, s: o.scale });
   }
-  const unfreeze = (i) => { const o = frozen[i].o; o.matrixAutoUpdate = true; o.matrixWorldNeedsUpdate = true; o.userData._fz = 0; for (let p = o; p; p = p.parent) p._fzTree = false; frozen[i] = frozen[frozen.length - 1]; frozen.pop(); };
+  const clearFzTree = o => { for (let p = o; p; p = p.parent) if (p._fzTree) { p._fzTree = false; if (p.updateMatrixWorld === skipUMW) delete p.updateMatrixWorld; } };
+  const unfreeze = (i) => { const o = frozen[i].o; o.matrixAutoUpdate = true; o.matrixWorldNeedsUpdate = true; o.userData._fz = 0; clearFzTree(o); frozen[i] = frozen[frozen.length - 1]; frozen.pop(); };
   let thawCur = 0;
   function thaw() {   // vật đã đóng băng bị dời/xoay/đổi cỡ (hoặc gỡ khỏi cảnh) → trả về tự cập nhật; mỗi khung xét 1 phần nhỏ (≤ 0,5 ms)
     const len = frozen.length; if (!len) return;
@@ -144,10 +148,15 @@ export function createPerf(ctx) {
     for (const o of cand.keys()) if (o.userData._sc !== scanId) cand.delete(o);
     for (let i = treeCands.length - 1; i >= 0; i--) {
       const o = treeCands[i];
-      if (!o.userData._fz || o.matrixAutoUpdate || o.matrixWorldNeedsUpdate) { o._fzTree = false; continue; }
+      if (!o.userData._fz || o.matrixAutoUpdate || o.matrixWorldNeedsUpdate) {
+        o._fzTree = false; if (o.updateMatrixWorld === skipUMW) delete o.updateMatrixWorld;
+        continue;
+      }
       const ch = o.children; let ok = true;
       for (let j = 0; j < ch.length; j++) if (!ch[j]._fzTree) { ok = false; break; }
       o._fzTree = ok;
+      if (ok && o.updateMatrixWorld !== skipUMW) o.updateMatrixWorld = skipUMW;
+      else if (!ok && o.updateMatrixWorld === skipUMW) delete o.updateMatrixWorld;
     }
     treeCands.length = 0;
   }
@@ -198,7 +207,32 @@ export function createPerf(ctx) {
     else { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); _s.copy(g.boundingSphere); }
     _s.applyMatrix4(o.matrixWorld); return Math.max(0, _s.center.distanceTo(cam) - _s.radius);
   }
-  let tScan = 4.0, cur = 0, first = true, tCheck = 0.2, fogK = 1;
+  let tScan = 4.0, cur = 0, first = true, tCheck = 0.2, fogK = 1, lastKids = -1, fogCur = 0;
+  const NO_FOG_RE = /^(ocean|sky|yard-life|school-yard|academy-|sea-|region-boat|train-consist|person-lod)/i;
+  function fogCullGroups() {
+    const ch = scene.children, len = ch.length; if (!len) return;
+    const F = scene.fog, fogFar = F ? F.far : CFG.view.far;
+    if (ctx.player && ctx.player.pos) _pl.copy(ctx.player.pos); else _pl.copy(cam);
+    let n = Math.min(len, Math.max(12, Math.ceil(len / 8))), builtBs = 0;
+    while (n-- > 0) {
+      if (fogCur >= len) fogCur = 0;
+      const g = ch[fogCur++], ud = g.userData;
+      if (!g._fzTree || ud.noFogCull || ud.occ || g.frustumCulled === false || g.isLight || g.isCamera || NO_FOG_RE.test(g.name)) continue;
+      let bs = ud._pfBs;
+      if (!bs) {
+        if (builtBs >= 2) continue;
+        builtBs++;
+        _b.makeEmpty(); _b.expandByObject(g);
+        if (_b.isEmpty()) { ud.noFogCull = 1; continue; }
+        bs = ud._pfBs = _b.getBoundingSphere(new THREE.Sphere());
+        if (bs.radius > 160) { ud.noFogCull = 1; continue; }
+      }
+      const dc = cam.distanceTo(bs.center) - bs.radius, dp = _pl.distanceTo(bs.center) - bs.radius;
+      const hideG = dc > fogFar + 21 && dp > 120;
+      if (hideG) { if (g.visible) { g.visible = false; ud._pfHid = 1; } }
+      else if (ud._pfHid) { g.visible = true; ud._pfHid = 0; }
+    }
+  }
   function fogByAlt(dt) {   // sau weather/dive (ocean.js): weather đặt lại sương mỗi khung → nhân hệ số không bị cộng dồn
     const F = scene.fog; if (!CFG.isMobile || !F || ctx.underwater || document.body.classList.contains('mg-on')) return;
     fogK += ((ctx.high ? FOG_HIGH : 1) - fogK) * Math.min(1, dt * 0.618);   // đổi dần ~1,6 s, không thấy "bật" sương
@@ -219,12 +253,14 @@ export function createPerf(ctx) {
   function update(dt) {
     snapShadow(); if (ctx.sky) updateGlass(ctx.sky.state.night);   // kính cửa sổ chung ngày → đêm (standard.js)
     thaw();
-    if (scanStack) scanStep(first || (ctx.loading && ctx.loading.veil) ? 1e9 : (CFG.isMobile ? 0.6 : 1.0));
-    else if ((tScan += dt) > (scanId < 2 ? 1.0 : 5.0)) { tScan = 0; scanStep(first || (ctx.loading && ctx.loading.veil) ? 1e9 : (CFG.isMobile ? 0.6 : 1.0)); }
+    if (scene.children.length !== lastKids) { lastKids = scene.children.length; if (tScan < 4.0) tScan = 4.0; }
+    if (scanStack) scanStep(first || (ctx.loading && ctx.loading.veil) ? 1e9 : (CFG.isMobile ? 0.8 : 1.2));
+    else if ((tScan += dt) > (scanId < 3 ? 1.0 : 5.0)) { tScan = 0; scanStep(first || (ctx.loading && ctx.loading.veil) ? 1e9 : (CFG.isMobile ? 0.8 : 1.2)); }
     const t0 = performance.now(), budget = first ? 1e9 : 1.0; if (pending.length) first = false;   // lần quét đầu (đang vào game): đăng ký hết ngay
     while (pending.length && performance.now() - t0 < budget) { const o = pending.pop(); delete o.userData._pq; register(o); }   // ≤ 1 ms/khung
     lastDt = dt; if (job || splitQ.length) splitStep();
     camera.getWorldPosition(cam);
+    fogCullGroups();
     if ((tCheck += dt) >= 0.2) {   // độ cao camera: 0,2 s/lần
       tCheck = 0; const g = ctx.terrain ? Math.max(ctx.terrain.heightAt(cam.x, cam.z), CFG.island.waterLevel) : 0;
       ctx.camAlt = cam.y - g; ctx.high = ctx.camAlt > HIGH && !ctx.underwater;   // terrain.js/vehicles: LOD theo độ cao

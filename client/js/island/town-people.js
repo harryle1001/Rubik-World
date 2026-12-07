@@ -46,7 +46,7 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
   POOL = Math.min(POOL, CFG.isMobile ? 20 : 24);   // điện thoại: tối đa 20 người cùng lúc
   const scene = ctx.scene, pool = [], loading = new Set(); ctx.townPeople = pool; // gỡ lỗi: __island.townPeople
   const NEAR_ANIM = 35;                            // trong 35 m: nói chuyện, gật đầu (animation/viền/bóng: LOD trong characters.js)
-  const MAX_FULL = CFG.isMobile ? 13 : 21;         // tối đa số người vẽ đầy đủ (gần nhất); còn lại dùng hình khối LOD (1 draw call chung)
+  const MAX_FULL = CFG.isMobile ? 8 : 21;         // tối đa số người vẽ đầy đủ (gần nhất); còn lại dùng hình khối LOD (1 draw call chung)
   const rank = [], byD = (a, b) => a.d - b.d; let near = [], selT = 0;
   // Ghế đá trong sân trường (cùng toạ độ 2D với town-buildings.js): người đứng chờ gần ghế sẽ ngồi xuống
   const seats = []; for (const [x2, y2] of [[200, 435], [500, 435], [1100, 435], [870, 700], [1180, 735], [1640, 700]]) { const [x, z] = P(x2, y2); for (const k of [-0.45, 0.45]) seats.push({ x: x + k, z, by: null }); }
@@ -81,7 +81,7 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
   const groundY = (x, z) => { const g = ctx.groundExtra(x, z, 9); return g > -50 ? g : TOWN_Y; };
   // LOD xa (> 34 m, điện thoại > 21 m, Fibonacci): người đứng/đi thay bằng hình khối đơn giản (chân · áo · mặt · tóc = 4 khúc trụ 8 cạnh),
   // tất cả gộp vào 1 InstancedMesh → mọi người ở xa chỉ tốn 1 draw call (trước: 1–3 call mỗi người). Người ngồi vẫn dùng model đầy đủ.
-  const LOD_D = CFG.isMobile ? 21 : 34, imp = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 8).translate(0, 0.5, 0), toon('#ffffff'), POOL * 4);
+  const LOD_D = CFG.isMobile ? 18 : 34, imp = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 8).translate(0, 0.5, 0), toon('#ffffff'), POOL * 4);
   imp.count = 0; imp.visible = false; imp.frustumCulled = false; imp.name = 'person-lod'; imp.castShadow = false; imp.receiveShadow = true; scene.add(imp);
   const _io = new THREE.Object3D(), SKIN = '#f2c9a0', HAIR = '#2a1d17';
   const impPart = (i, x, y, z, yaw, y0, hh, w, d, col) => { _io.position.set(x, y + y0, z); _io.rotation.set(0, yaw, 0); _io.scale.set(w, hh, d); _io.updateMatrix(); imp.setMatrixAt(i, _io.matrix); imp.setColorAt(i, col); };

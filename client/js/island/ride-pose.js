@@ -73,14 +73,14 @@ export function ridePose(hero, ref, R) {
       miss = Math.max(miss, S.arm[2].getWorldPosition(_l).distanceTo(T));
     }
   }
-  for (let i = 0; i < B.length; i++) rig.post[i].copy(B[i].quaternion);
+  for (let i = 0; i < B.length; i++) { rig.post[i].copy(B[i].quaternion); if (!B[i].matrixAutoUpdate) B[i].updateMatrix(); }
   if (R.hand) rig.reach = Math.min(0.35, Math.max(0, rig.reach + (miss > 0.04 ? 0.006 : miss < 0.015 ? -0.004 : 0)));   // tay chưa chạm ghi đông → rướn dần (≤ 0,35 rad)
 }
 
 // xuống xe: trả xương không có animation về tư thế cũ (vd. thân hết nghiêng)
 export function rideReset(hero) {
   const rig = hero && RIG.get(hero.model); if (!rig) return; rig.reach = 0;
-  for (let i = 0; i < rig.bones.length; i++) { const q = rig.bones[i].quaternion; if (q.equals(rig.post[i])) q.copy(rig.pre[i]); rig.post[i].set(2, 0, 0, 0); }
+  for (let i = 0; i < rig.bones.length; i++) { const b = rig.bones[i], q = b.quaternion; if (q.equals(rig.post[i])) { q.copy(rig.pre[i]); if (!b.matrixAutoUpdate) b.updateMatrix(); } rig.post[i].set(2, 0, 0, 0); }
 }
 
 // nhịp đạp (vòng/giây) khớp tốc độ bánh: vòng đạp = quãng đường / (chu vi bánh × tỉ số líp), tối đa ~1,5 vòng/s

@@ -53,14 +53,16 @@ export async function loadHero(kind, height = 1.65, look = null) {
   parts.body.geometry = G.body; addOutline(model); parts.body.geometry = G.all;   // viền theo hình thân (không viền mắt, miệng)
   const outlines = []; model.traverse(o => { if (o.userData.outline && isOutlineMat(o.material)) outlines.push(o); });
   const clips = rigClips(g.animations, B, model); for (const [n, k, v] of clips.pose) { const o = model.getObjectByName(n); if (o) o[k].fromArray(v); }   // tư thế cố định (track hằng đã cắt)
+  const bones = []; model.traverse(o => { if (o.isBone) { o.matrixAutoUpdate = false; o.updateMatrix(); bones.push(o); } });
+  const syncBones = () => { for (let i = 0; i < bones.length; i++) bones[i].updateMatrix(); };
   const anim = animator(model, clips);
   const N = NAMES.person; for (const [k, v] of Object.entries({ ...N, drive: N.sit })) if (!anim.actions[k] && anim.actions[v]) anim.actions[k] = anim.actions[v]; // tên cũ (vehicles: 'drive', 'sit', 'idle')
-  const hero = { model, anim, set: N, height, outlines, head: model.getObjectByName('head'), outlineOn: true, tris: G.tris, happyUntil: 0 };
+  const hero = { model, anim, set: N, height, outlines, head: model.getObjectByName('head'), outlineOn: true, tris: G.tris, happyUntil: 0, _syncBones: syncBones };
   // Biểu cảm: chớp mắt ngẫu nhiên (2–5 s/lần, ~0,13 s); mắt cười híp "^^" khi reo/chào (happyUntil)
   {
     const upd = anim.update; let next = 1 + Math.random() * 3, t = 0;
     anim.update = dt => {
-      upd(dt); t += dt; let o = 1;
+      upd(dt); syncBones(); t += dt; let o = 1;
       if (performance.now() < hero.happyUntil) o = 0.12;
       else if (t > next) { const k = (t - next) / 0.13; if (k >= 1) { t = 0; next = 2 + Math.random() * 3; } else o = Math.abs(k * 2 - 1) * 0.9 + 0.1; }
       parts.body.material.userData.blink.value = o;
@@ -107,7 +109,7 @@ const _q = new THREE.Quaternion(), _qp = new THREE.Quaternion(), _qi = new THREE
 // state.facing: hướng thân (nếu model nằm trong nhóm đã xoay, vd người chơi) · dt: làm mượt không phụ thuộc FPS
 export function lookAtTarget(hero, target, state, dt = 1 / 60) {
   const head = hero.head; if (!head || !head.parent) return;
-  if (state.after && head.quaternion.equals(state.after)) head.quaternion.copy(state.base); // animation không ghi đè xương đầu → bỏ phần xoay cũ (không cộng dồn)
+  if (state.after && head.quaternion.equals(state.after)) { head.quaternion.copy(state.base); if (!head.matrixAutoUpdate) head.updateMatrix(); } // animation không ghi đè xương đầu → bỏ phần xoay cũ (không cộng dồn)
   let want = 0;
   if (target) {
     head.getWorldPosition(_v); const yawTo = Math.atan2(target.x - _v.x, target.z - _v.z);
@@ -119,6 +121,7 @@ export function lookAtTarget(hero, target, state, dt = 1 / 60) {
   (state.base || (state.base = new THREE.Quaternion())).copy(head.quaternion);
   head.parent.getWorldQuaternion(_qp); _q.setFromAxisAngle(_up, state.look); _qi.copy(_qp).invert();
   head.quaternion.premultiply(_qi.multiply(_q).multiply(_qp)); // xoay theo trục đứng của thế giới
+  if (!head.matrixAutoUpdate) head.updateMatrix();
   (state.after || (state.after = new THREE.Quaternion())).copy(head.quaternion);
 }
 
