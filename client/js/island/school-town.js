@@ -146,6 +146,12 @@ export function createSchoolTown(ctx) {
     if (k && ctx.miniGames && ctx.miniGames[k] && ctx.teacherQuiz && ctx.teacherQuiz.intro) ctx.teacherQuiz.intro(k, { x: q.x, z: q.z, y: TOWN_Y }, go); else go();
   };
   // 🎮 Mini game (menu ☰): danh sách mini game 3D → bấm để dịch chuyển tới cửa & chơi tại chỗ
+  const MENU_LABEL = {
+    art: '🎨 Vẽ tranh · Xưởng Mỹ thuật',
+    music: '🎹 Phòng nhạc · Xưởng Âm nhạc',
+    'royal-library': '🏛️ Thư viện Hoàng gia (Học viện)',
+    'reader-books': '📖 Đọc sách Thư viện',
+  };
   let menuEl = null;
   town.menu = () => {
     if (!town.ready) { ctx.toast('Trường Rubik đang dựng…'); return; }
@@ -157,11 +163,28 @@ export function createSchoolTown(ctx) {
 #schoolMenu h3{margin:0 0 8px;font-size:21px}#schoolMenu p{margin:0 0 13px;font-size:13px;opacity:.75}#schoolMenu .g{display:grid;gap:8px}
 #schoolMenu button{padding:12px 13px;border-radius:13px;border:2px solid transparent;background:#efe3cc;color:#3a2a1a;font:700 15px system-ui;text-align:left;cursor:pointer}#schoolMenu button.x{background:#f0a23a;text-align:center;margin-top:13px;width:100%}`;
       document.head.appendChild(st);
-      menuEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b && e.target !== menuEl) return; menuEl.hidden = true; ctx.player.frozen = false; if (!b || !b.dataset.k) return;
-        const q = town.doors.find(q => doorKey(ctx, q.d) === b.dataset.k); if (!q) return; ctx.player.teleport(q.x, q.z + 1.5); ctx.player.pos.y = TOWN_Y; setTimeout(() => town.enter(q), 300); });
+      menuEl.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b && e.target !== menuEl) return;
+        menuEl.hidden = true; ctx.player.frozen = false;
+        const k = b && b.dataset.k; if (!k) return;
+        const G = ctx.miniGames || {};
+        let q = town.doors.find(q => doorKey(ctx, q.d) === k);
+        if (!q && G[k]) {
+          const aliasRe = k === 'art' ? /Vẽ tranh/ : k === 'music' ? /Phòng nhạc/ : null;
+          q = (aliasRe && town.doors.find(q => aliasRe.test(q.d.n || ''))) || town.doors.find(q => G[doorKey(ctx, q.d)] === G[k]);
+        }
+        if (q) {
+          if (ctx.warpReady && !ctx.warpReady()) return;
+          ctx.player.teleport(q.x, q.z + 1.5); ctx.player.pos.y = TOWN_Y;
+          setTimeout(() => (doorKey(ctx, q.d) === k ? town.enter(q) : ctx.mg && ctx.mg.start(k, q)), 300);
+        } else if (ctx.mg && ctx.mg.start) {
+          if (ctx.warpReady && !ctx.warpReady()) return;
+          setTimeout(() => ctx.mg.start(k, ctx.mg.doorOf ? ctx.mg.doorOf(k) : null), 100);
+        }
+      });
     }
-    const G = ctx.miniGames || {}, open = Object.keys(G).filter(k => town.doors.some(q => doorKey(ctx, q.d) === k));
-    menuEl.innerHTML = `<div class="card"><h3>🎮 Mini game · Đảo Rubik</h3><p>${town.clock.label()} · ${town.clock.periodName()}</p>${ctx.mgMeta ? ctx.mgMeta.menuHtml() : ''}<div class="g">${open.map(k => `<button data-k="${k}">${G[k].name || k}</button>`).join('') || '<p>Chưa có mini game 3D.</p>'}</div>
+    const G = ctx.miniGames || {}, open = Object.keys(G);
+    menuEl.innerHTML = `<div class="card"><h3>🎮 Mini game · Đảo Rubik</h3><p>${town.clock.label()} · ${town.clock.periodName()}</p>${ctx.mgMeta ? ctx.mgMeta.menuHtml() : ''}<div class="g">${open.map(k => `<button data-k="${k}">${MENU_LABEL[k] || G[k].name || k}</button>`).join('') || '<p>Chưa có mini game 3D.</p>'}</div>
       <button class="x">Đóng</button></div>`;
     menuEl.hidden = false; ctx.player.frozen = true;
   };
