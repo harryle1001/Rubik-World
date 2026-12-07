@@ -77,11 +77,13 @@ export function createNet(ctx) {
     sock.on('left', remove);
     sock.on('mg', ([id, st]) => { const o = others.get(id); if (o) setMg(o, st); });
     sock.on('look', ([id, look]) => { const o = others.get(id); if (o) { o.look = look; dress(o); } });
-    sock.on('m', ([id, x, y, z, r, sp, tc = -1, tx = 0, tz = 0, tst = -1]) => { // ước lượng vận tốc từ 2 gói liên tiếp để dự đoán giữa các gói (gói trễ không làm khựng)
+    const onMove = ([id, x, y, z, r, sp, tc = -1, tx = 0, tz = 0, tst = -1]) => { // ước lượng vận tốc từ 2 gói liên tiếp để dự đoán giữa các gói (gói trễ không làm khựng)
       const o = others.get(id); if (!o) return; const now = performance.now() / 1000, gap = Math.min(0.5, Math.max(0.05, now - o.recv));
       o.from.copy(o.to); const vx = (x - o.to.x) / gap, vz = (z - o.to.z) / gap; if (vx * vx + vz * vz > 400) o.vel.set(0, 0, 0); else { o.vel.x += (vx - o.vel.x) * 0.382; o.vel.z += (vz - o.vel.z) * 0.382; } // lọc nhiễu (1/φ²)
       o.to.set(x, y, z); o.r = r; o.s = sp; o.t = 0; o.age = 0; o.recv = now;
-      o.tr = tc >= 0 && tc !== undefined ? { c: tc, x: tx, z: tz, st: tst } : null; });   // đang trên Tàu Pha Lê: toạ độ cục bộ toa
+      o.tr = tc >= 0 && tc !== undefined ? { c: tc, x: tx, z: tz, st: tst } : null; };   // đang trên Tàu Pha Lê: toạ độ cục bộ toa
+    sock.on('m', onMove);
+    sock.on('mb', list => { if (Array.isArray(list)) for (let i = 0; i < list.length; i++) onMove(list[i]); });
   };
   s.onerror = setStatus; document.head.appendChild(s); setStatus();
   net.reconnect = () => { if (!sock) return; sock.disconnect(); sock.connect(); };

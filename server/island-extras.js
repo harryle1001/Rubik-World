@@ -12,14 +12,16 @@ const MGTOP_FILE = path.join(ROOT, 'data', 'mg-top.json'); let mgTop = {}; try {
 let mgSaveT = null; const mgSave = () => { clearTimeout(mgSaveT); mgSaveT = setTimeout(() => fs.writeFile(MGTOP_FILE, JSON.stringify(mgTop), () => {}), 3000); };
 // gói vị trí: trên Tàu Pha Lê gửi kèm toa + toạ độ cục bộ + ghế; thông tin công khai thêm áo choàng tàng hình / trang phục / mini game đang chơi
 hooks.m = (sid, d, pk) => { if (Number.isInteger(d.c) && d.c >= 0 && d.c < 16 && TR.aboard.has(sid)) pk.push(d.c, +num(d.lx, -3, 3).toFixed(2), +num(d.lz, -8, 8).toFixed(2), Number.isInteger(d.st) ? Math.max(-1, Math.min(1023, d.st)) : -1); };
-hooks.pub = m => ({ cloak: !!m.cloak, liftOk: !!m.liftOk, look: m.look || undefined, mg: m.mg || undefined });
+hooks.pub = m => { const o = {}; if (m.cloak) o.cloak = true; if (m.liftOk) o.liftOk = true; if (m.look) o.look = m.look; if (m.mg) o.mg = m.mg; return o; };
 island.on('connection', socket => {
-  // ---------- phép thuật (spellbook.js): chỉ chuyển tiếp hiệu ứng, kiểm tra dữ liệu; không có phép gây hại ----------
+  // ---------- phép thuật (spellbook.js): chỉ chuyển tiếp hiệu ứng trong phạm vi gần, kiểm tra dữ liệu; không có phép gây hại ----------
   let spT = 0; const pub = me => island.emit('pstate', { id: me.id, cloak: !!me.cloak, liftOk: !!me.liftOk });
   socket.on('spell', d => { const me = islanders.get(socket.id);
     const now = Date.now(); if (!me || !d || now - spT < 250 || !/^[a-z0-9_-]{1,20}$/.test(d.s) || !Array.isArray(d.a) || d.a.length !== 3) return; spT = now;
     const x = d.x && typeof d.x === 'object' && JSON.stringify(d.x).length <= 300 ? d.x : undefined;
-    socket.broadcast.emit('spell', { id: me.id, s: d.s, a: d.a.map(v => num(v, -2000, 2000)), c: /^#[0-9a-f]{6}$/i.test(d.c) ? d.c : '#ffe3a0', x });
+    const pkt = { id: me.id, s: d.s, a: d.a.map(v => num(v, -2000, 2000)), c: /^#[0-9a-f]{6}$/i.test(d.c) ? d.c : '#ffe3a0', x };
+    if (hooks.near) hooks.near(me, 160, o => { const s = island.sockets.get(o.id); if (s) s.emit('spell', pkt); });
+    else socket.broadcast.emit('spell', pkt);
   });
   socket.on('perm', d => { const me = islanders.get(socket.id); if (!me || !d) return; me.liftOk = !!d.liftOk; pub(me); });
   socket.on('liftReq', d => { const me = islanders.get(socket.id);   // Nâng Bạn: chỉ khi người được nâng đã bật cho phép; 1 lần / 5 giây

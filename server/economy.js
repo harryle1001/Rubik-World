@@ -9,7 +9,7 @@ function loadCatalog() {   // file ES module chỉ có dữ liệu: bỏ chữ e
   const code = fs.readFileSync(SRC, 'utf8').replace(/^export\s+/gm, '') + '\n;({ ITEMS, FREE, START_GOLD, CAP0, CAP_UP })';
   return vm.runInNewContext(code, {}, { timeout: 500 });
 }
-const C = loadCatalog(), ITEM = Object.fromEntries(C.ITEMS.map(x => [x.id, x]));
+const C = loadCatalog(), ITEM = Object.assign(Object.create(null), Object.fromEntries(C.ITEMS.map(x => [x.id, x])));
 // chống gian lận cơ bản: đồng vàng kiếm được tối đa 377 / 10 phút và 2584 / ngày (chơi rất chăm cũng không chạm tới)
 const EARN_WIN = 10 * 60e3, EARN_MAX = 144, EARN_DAY = 377;   // trần kiếm 🪙 khớp client (economy/wallet.js: đủ 144 · nửa tới 377) — chống lạm phát, docs/gd-audit-loop.md
 
@@ -36,14 +36,16 @@ module.exports = function setupEconomy(api, o) {
   api.get('/wallet', auth, (req, res) => res.json({ wallet: out(wallet(req.user)) }));
   // client báo thay đổi đồng vàng: d > 0 kiếm được (giới hạn tốc độ), d < 0 tiêu ở cửa tiệm Phố Phép Thuật (giá động, có câu đố)
   api.post('/wallet/sync', auth, (req, res) => {
-    const u = req.user, w = wallet(u), d = Math.round(+((req.body || {}).d) || 0); let capped = 0;
+    const u = req.user, w = wallet(u), raw = +(req.body && req.body.d);
+    if (!Number.isFinite(raw)) return res.status(400).json({ error: 'Giá trị không hợp lệ.', wallet: out(w) });
+    const d = Math.max(-10000, Math.min(10000, Math.round(raw))); let capped = 0;
     if (d > 0) {
       const now = Date.now(); w.earn = (w.earn || []).filter(e => now - e.t < EARN_WIN);
       const win = w.earn.reduce((s, e) => s + e.n, 0), today = w.eday === day() ? w.etoday | 0 : 0;
       const ok = Math.max(0, Math.min(d, EARN_MAX - win, EARN_DAY - today)); capped = d - ok;
-      if (ok) { w.earn.push({ t: now, n: ok }); w.gold += ok; w.eday = day(); w.etoday = today + ok; }
+      if (ok) { w.earn.push({ t: now, n: ok }); w.gold = Math.max(0, (w.gold | 0) + ok); w.eday = day(); w.etoday = today + ok; }
       if (capped) log(w, { k: 'cap', n: capped });
-    } else if (d < 0) { w.gold = Math.max(0, w.gold + d); log(w, { k: 'spend', n: d }); }
+    } else if (d < 0) { w.gold = Math.max(0, (w.gold | 0) + d); log(w, { k: 'spend', n: d }); }
     save(u); res.json({ wallet: out(w), capped });
   });
   // mua theo danh mục: máy chủ kiểm giá, trừ tiền, ghi đồ đã có

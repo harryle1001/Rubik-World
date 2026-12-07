@@ -26,11 +26,21 @@ async function openStore() {
     const { DatabaseSync } = require('node:sqlite');
     const dir = process.env.DATA_DIR || path.join(__dirname, '..', 'data'); fs.mkdirSync(dir, { recursive: true });
     const db = new DatabaseSync(path.join(dir, 'rubik.db'));
-    db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS docs (col TEXT NOT NULL, id TEXT NOT NULL, v TEXT NOT NULL, PRIMARY KEY (col, id))');
+    db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; CREATE TABLE IF NOT EXISTS docs (col TEXT NOT NULL, id TEXT NOT NULL, v TEXT NOT NULL, PRIMARY KEY (col, id))');
     const up = db.prepare('INSERT INTO docs (col,id,v) VALUES (?,?,?) ON CONFLICT (col,id) DO UPDATE SET v=excluded.v'), del = db.prepare('DELETE FROM docs WHERE col=? AND id=?');
     backend = {
       name: 'sqlite:' + path.join(dir, 'rubik.db'), rows: db.prepare('SELECT col, id, v FROM docs').all(),
-      async write(ops) { db.exec('BEGIN'); try { for (const [col, id, v] of ops) v == null ? del.run(col, id) : up.run(col, id, v); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; } },
+      async write(ops) {
+        for (let i = 0; i < ops.length; i += 25) {
+          db.exec('BEGIN');
+          try {
+            const end = Math.min(ops.length, i + 25);
+            for (let j = i; j < end; j++) { const [col, id, v] = ops[j]; v == null ? del.run(col, id) : up.run(col, id, v); }
+            db.exec('COMMIT');
+          } catch (e) { db.exec('ROLLBACK'); throw e; }
+          if (i + 25 < ops.length) await new Promise(r => setImmediate(r));
+        }
+      },
     };
   }
   for (const r of backend.rows) { if (!cols.has(r.col)) cols.set(r.col, new Map()); try { cols.get(r.col).set(r.id, JSON.parse(r.v)); } catch (e) {} }

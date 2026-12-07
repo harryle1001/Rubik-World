@@ -81,7 +81,8 @@ function compressed(dir, prefix = '') {
 app.use(compressed(path.join(ROOT, 'client')));
 const LONG = /\.(glb|gltf|png|jpe?g|webp|ktx2|mp3|ogg|wav|m4a|hdr|woff2?)$/i;
 const setCache = (res, f) => res.setHeader('Cache-Control', LONG.test(f) ? 'public, max-age=604800' : 'public, max-age=0, must-revalidate');
-app.use(express.static(path.join(ROOT, 'client'), { setHeaders: setCache }));
+const clientStatic = express.static(path.join(ROOT, 'client'), { setHeaders: setCache });
+app.use((req, res, next) => (req.path.startsWith('/api/') || req.path.startsWith('/socket.io/') ? next() : clientStatic(req, res, next)));
 app.use('/assets', express.static(path.join(ROOT, 'public', 'assets')));
 app.get('/lib/phaser.min.js', (req, res, next) => { req.url = '/phaser.min.js'; compressed(path.join(ROOT, 'node_modules', 'phaser', 'dist'))(req, res, () => res.sendFile(path.join(ROOT, 'node_modules', 'phaser', 'dist', 'phaser.min.js'))); });
 app.use('/lib/three', compressed(path.join(ROOT, 'node_modules', 'three')));
@@ -249,7 +250,9 @@ io.on('connection', socket => {
 });
 // ---------- Đảo Rubik 3D (ocean.html): namespace /island + API tài khoản/lớp/sự kiện → server/online.js ----------
 const ready = require('./online')(app, io, { ADMIN_KEY, express, rateLimit });
-setInterval(() => io.emit('leaderboard', leaderboard()), 3000);
-setInterval(() => io.to('vuon').emit('plots', plots), 5000);
 ready.then(r => require('./island-extras')(r, { clean, ADMIN_KEY, ROOT, DATA }));   // phép thuật, làng, Săn Cầu Vàng, trang phục, mini game, Tàu Pha Lê, Đồng Pha Lê trên /island
-ready.then(() => server.listen(PORT, () => { console.log(`Server game đang chạy tại http://localhost:${PORT}`); console.log(`Mã chủ game (để bật chế độ Sửa): ${ADMIN_KEY}  ·  lưu ở data/admin.json hoặc đặt biến môi trường ADMIN_KEY`); })).catch(e => { console.error('Không mở được kho dữ liệu:', e); process.exit(1); });
+ready.then(() => {
+  setInterval(() => { if (io.of('/').sockets.size) io.emit('leaderboard', leaderboard()); }, 3000);
+  setInterval(() => { if (io.of('/').adapter.rooms.get('vuon')?.size) io.to('vuon').emit('plots', plots); }, 5000);
+  server.listen(PORT, () => { console.log(`Server game đang chạy tại http://localhost:${PORT}`); console.log(`Mã chủ game (để bật chế độ Sửa): ${ADMIN_KEY}  ·  lưu ở data/admin.json hoặc đặt biến môi trường ADMIN_KEY`); });
+}).catch(e => { console.error('Không mở được kho dữ liệu:', e); process.exit(1); });

@@ -55,8 +55,22 @@ module.exports = async function setupOnline(app, io, { ADMIN_KEY, express, rateL
   // ---------- REST ----------
   const api = express.Router();
   api.use(express.json({ limit: '300kb' }));
-  const authLimit = rateLimit({ windowMs: 15 * 60e3, limit: 120, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Thử quá nhiều lần, đợi vài phút nhé.' } });   // cả lớp chung 1 IP trường → nới
-  api.use(rateLimit({ windowMs: 60e3, limit: 600, standardHeaders: 'draft-7', legacyHeaders: false }));
+  // Giới hạn theo cặp (IP + tên tài khoản) để chống dò mật khẩu mà vẫn cho 200+ học sinh chung 1 IP trường đăng nhập cùng lúc
+  const authLimit = rateLimit({
+    windowMs: 15 * 60e3, limit: 25, standardHeaders: 'draft-7', legacyHeaders: false,
+    keyGenerator: req => `${req.ip}:${String((req.body && req.body.name) || '').trim().toLowerCase().slice(0, 20)}`,
+    message: { error: 'Thử quá nhiều lần, đợi vài phút nhé.' }
+  });
+  const authIpLimit = rateLimit({ windowMs: 15 * 60e3, limit: 2000, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Quá nhiều yêu cầu từ mạng này, đợi vài phút nhé.' } });
+  api.use(rateLimit({
+    windowMs: 60e3,
+    limit: req => ((req.headers.authorization || '').startsWith('Bearer ') ? 240 : 2000),
+    keyGenerator: req => {
+      const tok = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+      return tok ? 't:' + sha(tok) : 'ip:' + req.ip;
+    },
+    standardHeaders: 'draft-7', legacyHeaders: false
+  }));
   const fails = new Map();   // khoá tạm 5 phút sau 8 lần sai mật khẩu của 1 tài khoản
   function newSession(u) { const tok = rnd(32), h = sha(tok); db.put('sessions', h, { h, uid: u.id, exp: Date.now() + 60 * 864e5 }); return tok; }
   function fromToken(tok) {
@@ -68,7 +82,7 @@ module.exports = async function setupOnline(app, io, { ADMIN_KEY, express, rateL
   const wrap = f => (req, res) => Promise.resolve(f(req, res)).catch(e => { console.error(e); res.status(500).json({ error: 'Lỗi máy chủ.' }); });
 
   api.get('/health', (req, res) => res.json({ ok: true, db: db.backend.split(':')[0], phrases: PHRASES, emotes: EMOTES, reasons: REASONS }));
-  api.post('/auth/register', authLimit, wrap(async (req, res) => {
+  api.post('/auth/register', authIpLimit, authLimit, wrap(async (req, res) => {
     const b = req.body || {}, name = String(b.name || '').trim().replace(/\s+/g, ' '), pass = String(b.pass || '');
     const err = nameError(name); if (err) return res.status(400).json({ error: err });
     if (pass.length < 6 || pass.length > 64) return res.status(400).json({ error: 'Mật khẩu cần 6–64 ký tự.' });
@@ -82,7 +96,7 @@ module.exports = async function setupOnline(app, io, { ADMIN_KEY, express, rateL
     byName.set(u.lname, u); byCode.set(code, u); save(u);
     res.json({ token: newSession(u), user: self(u) });
   }));
-  api.post('/auth/login', authLimit, wrap(async (req, res) => {
+  api.post('/auth/login', authIpLimit, authLimit, wrap(async (req, res) => {
     const b = req.body || {}, u = byName.get(String(b.name || '').trim().replace(/\s+/g, ' ').toLowerCase());
     if (!u) return res.status(404).json({ error: 'Không tìm thấy tài khoản này. Hãy bấm "Tạo tài khoản".' });
     const f = fails.get(u.id); if (f && f.n >= 8 && Date.now() - f.t < 5 * 60e3) return res.status(429).json({ error: 'Sai nhiều lần quá, đợi 5 phút rồi thử lại nhé.' });
@@ -106,6 +120,7 @@ module.exports = async function setupOnline(app, io, { ADMIN_KEY, express, rateL
   }
   api.put('/progress', auth, (req, res) => {
     const b = req.body || {}; if (JSON.stringify(b).length > 280000) return res.status(413).json({ error: 'Dữ liệu quá lớn.' });
+    if (eco) eco.wallet(req.user);   // đảm bảo ví tồn tại trước khi cập nhật progress, tránh bơm xu qua PUT /progress
     const ls = {}; for (const [k, v] of Object.entries(b.ls || {})) if (/^(island|academy|mg|rs)\./.test(k) && typeof v === 'string') ls[k] = v;
     req.user.progress = { profile: b.profile && typeof b.profile === 'object' ? b.profile : null, ls, at: +b.at || Date.now() }; if (eco) eco.apply(req.user); save(req.user);
     res.json({ ok: true, at: req.user.progress.at });
@@ -191,9 +206,50 @@ module.exports = async function setupOnline(app, io, { ADMIN_KEY, express, rateL
 
   // ---------- Socket.io /island ----------
   const island = io.of('/island'), islanders = new Map(), byUid = new Map(), parties = new Map();
+  const CELL = 100, TICK_MS = 50;
+  const grid = new Map(), dirtyCells = new Map();
+  let blockerCount = 0;
+  const cellKey = (cx, cz) => (cx + 512) * 1024 + (cz + 512);
+  function removeFromGrid(m, socket) {
+    if (m.gk == null) return;
+    if (socket) socket.leave('g:' + m.gk);
+    const set = grid.get(m.gk);
+    if (set) { set.delete(m); if (!set.size) grid.delete(m.gk); }
+    m.gk = null;
+  }
+  function placeInGrid(m, x, z, socket) {
+    if (m.hidden) { removeFromGrid(m, socket); return; }
+    const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), k = cellKey(cx, cz);
+    if (m.gk === k) return;
+    removeFromGrid(m, socket);
+    let set = grid.get(k); if (!set) { set = new Set(); grid.set(k, set); }
+    set.add(m); m.cx = cx; m.cz = cz; m.gk = k;
+    if (socket) socket.join('g:' + k);
+  }
+  function forNear(m, radius, fn) {
+    const r2 = radius * radius, span = Math.ceil(radius / CELL);
+    const cx0 = m.cx != null ? m.cx : Math.floor(m.x / CELL);
+    const cz0 = m.cz != null ? m.cz : Math.floor(m.z / CELL);
+    for (let dx = -span; dx <= span; dx++) {
+      for (let dz = -span; dz <= span; dz++) {
+        const set = grid.get(cellKey(cx0 + dx, cz0 + dz));
+        if (!set) continue;
+        for (const o of set) {
+          if (o === m) continue;
+          const ddx = o.x - m.x, ddz = o.z - m.z;
+          if (ddx * ddx + ddz * ddz <= r2 && (!blockerCount || visibleTo(o, m))) fn(o);
+        }
+      }
+    }
+  }
   const num = (v, lo, hi) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : 0);
-  const hooks = {};   // server/island-extras.js gắn thêm: hooks.m (gói vị trí trên tàu), hooks.pub (trang phục, áo choàng tàng hình…)
-  const pub = m => Object.assign({ id: m.id, name: m.name, hue: m.hue, x: m.x, y: m.y, z: m.z, r: m.r, s: 0, acc: !!m.uid }, hooks.pub ? hooks.pub(m) : null);
+  const hooks = { near: forNear };   // server/island-extras.js gắn thêm: hooks.m (gói vị trí trên tàu), hooks.pub (trang phục, áo choàng tàng hình…)
+  const pub = m => {
+    const o = { id: m.id, name: m.name, hue: m.hue, x: +m.x.toFixed(2), y: +m.y.toFixed(2), z: +m.z.toFixed(2), r: +m.r.toFixed(2), s: 0 };
+    if (m.uid) o.acc = true;
+    if (hooks.pub) Object.assign(o, hooks.pub(m));
+    return o;
+  };
   const sockOf = uid => { const sid = byUid.get(uid); return sid && island.sockets.get(sid); };
   function kick(uid, why) { const s = sockOf(uid); if (s) { s.emit(why); setTimeout(() => s.disconnect(true), 500); } }
   function notifyLimit(u) { const s = sockOf(u.id); if (s) s.emit('limit', { limitMin: u.limitMin || 0, usedMin: usedMin(u) }); }
@@ -226,12 +282,16 @@ module.exports = async function setupOnline(app, io, { ADMIN_KEY, express, rateL
       if (u && timeLeft(u) <= 0) { socket.emit('timeup', { limitMin: u.limitMin }); return setTimeout(() => socket.disconnect(true), 1500); }
       if (u) { const old = sockOf(u.id); if (old) old.disconnect(true); }   // 1 tài khoản = 1 kết nối
       me = { id: socket.id, uid: u ? u.id : null, u, name: u ? u.name : 'Khách ' + (100 + (parseInt(sha(socket.id).slice(0, 4), 16) % 900)), hue: num(d && d.hue, 0, 360), x: 0, y: 0, z: 10, r: 0, s: 0,
-        admin: !!(d && typeof d.adminKey === 'string' && ADMIN_KEY && d.adminKey.trim().toUpperCase() === ADMIN_KEY.toUpperCase()), hidden: false, blockSids: new Set(), party: null, tick: Date.now() };
+        admin: !!(d && typeof d.adminKey === 'string' && ADMIN_KEY && d.adminKey.trim().toUpperCase() === ADMIN_KEY.toUpperCase()), hidden: false, blockSids: new Set(), hasBlock: !!(u && u.blocked && u.blocked.length), party: null, tick: Date.now(), gk: null, cx: 0, cz: 0, pkt: null, _mb: null };
+      if (me.hasBlock) blockerCount++;
       islanders.set(socket.id, me); if (u) byUid.set(u.id, socket.id);
-      const others = [...islanders.values()].filter(p => p.id !== socket.id && visibleTo(me, p));
-      socket.emit('hello', { me: { id: me.id, name: me.name, acc: !!u, admin: me.admin }, players: others.map(pub), phrases: PHRASES, emotes: EMOTES, reasons: REASONS,
+      placeInGrid(me, me.x, me.z, socket);
+      const others = [];
+      for (const p of islanders.values()) if (p !== me && visibleTo(me, p)) others.push(pub(p));
+      socket.emit('hello', { me: { id: me.id, name: me.name, acc: !!u, admin: me.admin }, players: others, phrases: PHRASES, emotes: EMOTES, reasons: REASONS,
         blocked: [], limit: u ? { limitMin: u.limitMin || 0, usedMin: usedMin(u) } : null, ev: evPublic() });
-      for (const o of islanders.values()) if (o !== me && visibleTo(o, me)) island.to(o.id).emit('joined', pub(me));
+      const joinPkt = pub(me);
+      for (const o of islanders.values()) if (o !== me && visibleTo(o, me)) { const s = island.sockets.get(o.id); if (s) s.emit('joined', joinPkt); }
       if (u) { socket.emit('friends', friendsOf(me)); for (const f of u.friends || []) pushFriends(f); }
       if (d && d.adminKey && !me.admin) toast('🔑 Mã chủ game không đúng.');
     });
@@ -239,22 +299,28 @@ module.exports = async function setupOnline(app, io, { ADMIN_KEY, express, rateL
       const now = Date.now(); if (!me || !d || now - last < 50) return; last = now; // tối đa 20 lần/giây
       me.x = num(d.x, -3000, 3000); me.y = num(d.y, -60, 500); me.z = num(d.z, -3000, 3000); me.r = num(d.r, -10, 10); me.s = num(d.s, 0, 40);
       if (me.hidden) return;
+      placeInGrid(me, me.x, me.z, socket);
       const pkt = [me.id, +me.x.toFixed(2), +me.y.toFixed(2), +me.z.toFixed(2), +me.r.toFixed(2), +me.s.toFixed(1)];
       if (hooks.m) hooks.m(socket.id, d, pkt);
-      if (!me.blockSids.size && !(u && u.blocked && u.blocked.length)) socket.broadcast.volatile.emit('m', pkt);
-      else for (const o of islanders.values()) if (o !== me && visibleTo(o, me)) island.to(o.id).volatile.emit('m', pkt);
+      me.pkt = pkt;
+      let dc = dirtyCells.get(me.gk);
+      if (!dc) { dc = { cx: me.cx, cz: me.cz, movers: new Set() }; dirtyCells.set(me.gk, dc); }
+      dc.movers.add(me);
     });
     // biểu cảm & câu nói có sẵn: chỉ gửi SỐ THỨ TỰ, server kiểm tra trong danh sách → không thể gõ chữ tự do
     socket.on('say', d => {
       const now = Date.now(); if (!me || !d || now - lastSay < 1200) return; lastSay = now;
       const t = d.t === 'e' ? 'e' : 'p', i = d.i | 0; if (i < 0 || i >= (t === 'e' ? EMOTES : PHRASES).length) return;
-      for (const o of islanders.values()) if (visibleTo(o, me) || o === me) island.to(o.id).emit('say', { id: me.id, t, i });
+      const payload = { id: me.id, t, i };
+      socket.emit('say', payload);
+      forNear(me, 160, o => { const s = island.sockets.get(o.id); if (s) s.emit('say', payload); });
     });
     // cử chỉ nhân vật (emotes.js): chỉ SỐ THỨ TỰ (−1 = dừng), tối đa ~2 lần/giây, chỉ người nhìn thấy mình nhận
     let lastEmo = 0;
     socket.on('emo', d => {
       const now = Date.now(), i = d | 0; if (!me || me.hidden || now - lastEmo < 450 || i < -1 || i >= 64) return; lastEmo = now;
-      for (const o of islanders.values()) if (o !== me && visibleTo(o, me)) island.to(o.id).emit('emo', [me.id, i]);
+      const payload = [me.id, i];
+      forNear(me, 120, o => { const s = island.sockets.get(o.id); if (s) s.emit('emo', payload); });
     });
     // học tập: mỗi câu trả lời → thống kê theo môn (cho giáo viên, phụ huynh, nhiệm vụ học)
     socket.on('learn', d => {
@@ -308,6 +374,7 @@ module.exports = async function setupOnline(app, io, { ADMIN_KEY, express, rateL
     // ---------- chặn & báo cáo ----------
     socket.on('block', d => {
       if (!me || !d || slow()) return; const o = islanders.get(d.sid); if (!o || o === me) return;
+      if (!me.hasBlock) { me.hasBlock = true; blockerCount++; }
       me.blockSids.add(o.id);
       if (u && o.uid) { u.blocked = [...new Set([...(u.blocked || []), o.uid])].slice(-144); u.friends = (u.friends || []).filter(x => x !== o.uid); const ou = user(o.uid); if (ou) { ou.friends = (ou.friends || []).filter(x => x !== u.id); save(ou); pushFriends(ou.id); } save(u); pushFriends(u.id); }
       socket.emit('left', o.id); island.to(o.id).emit('left', me.id); toast(`🚫 Đã chặn ${o.name}. Hai bạn sẽ không thấy nhau nữa.`);
@@ -321,7 +388,7 @@ module.exports = async function setupOnline(app, io, { ADMIN_KEY, express, rateL
     // ---------- công cụ chủ game ----------
     socket.on('admin', d => {
       if (!me || !me.admin || !d) return; const o = d.sid && islanders.get(d.sid);
-      if (d.op === 'hide') { me.hidden = !!d.on; if (me.hidden) socket.broadcast.emit('left', me.id); else for (const x of islanders.values()) if (x !== me && visibleTo(x, me)) island.to(x.id).emit('joined', pub(me)); toast(me.hidden ? '👻 Đang tàng hình.' : '👀 Đã hiện hình.'); }
+      if (d.op === 'hide') { me.hidden = !!d.on; if (me.hidden) { if (me.gk != null && dirtyCells.has(me.gk)) dirtyCells.get(me.gk).movers.delete(me); removeFromGrid(me, socket); socket.broadcast.emit('left', me.id); } else { placeInGrid(me, me.x, me.z, socket); const jp = pub(me); for (const x of islanders.values()) if (x !== me && visibleTo(x, me)) { const s = island.sockets.get(x.id); if (s) s.emit('joined', jp); } } toast(me.hidden ? '👻 Đang tàng hình.' : '👀 Đã hiện hình.'); }
       else if (d.op === 'gate' && o) { island.to(o.id).emit('goGate'); toast(`🏝️ Đã đưa ${o.name} về cổng.`); }
       else if (d.op === 'ban' && o && o.uid) { const ou = user(o.uid); ou.banned = true; save(ou); kick(o.uid, 'banned'); toast(`🔒 Đã khoá tài khoản ${o.name}.`); }
       else if (d.op === 'unban') { const ou = byName.get(String(d.name || '').trim().toLowerCase()); if (ou) { ou.banned = false; save(ou); toast(`🔓 Đã mở khoá ${ou.name}.`); } else toast('Không thấy tài khoản.'); }
@@ -346,20 +413,80 @@ module.exports = async function setupOnline(app, io, { ADMIN_KEY, express, rateL
         if (u) { if (!u.ev || u.ev.week !== wk()) u.ev = { week: wk(), pts: 0 }; u.ev.pts += 5; save(u); }
       }
     });
-    // Ván bạc bay: chuyển tiếp trạng thái cưỡi ván + tiến độ đua cho người khác (on, màu viền, đường đua, tiến độ 0..1, thời gian về đích)
+    // Ván bạc bay: chuyển tiếp trạng thái cưỡi ván + tiến độ đua cho người gần (on, màu viền, đường đua, tiến độ 0..1, thời gian về đích)
     let lastSb = 0;
     socket.on('sb', d => {
       const now = Date.now(); if (!me || !d || now - lastSb < 100) return; lastSb = now;
-      const o = { on: d.on ? 1 : 0 }; if (/^#[0-9a-f]{6}$/i.test(d.c)) o.c = d.c; if (typeof d.k === 'string') o.k = d.k.slice(0, 12).replace(/[^a-z]/g, ''); if (d.p != null) o.p = num(d.p, 0, 1); if (d.f != null) o.f = num(d.f, 0, 9999);
-      if (!me.hidden) socket.broadcast.emit('sb', [me.id, o]);
+      const sb = { on: d.on ? 1 : 0 }; if (/^#[0-9a-f]{6}$/i.test(d.c)) sb.c = d.c; if (typeof d.k === 'string') sb.k = d.k.slice(0, 12).replace(/[^a-z]/g, ''); if (d.p != null) sb.p = num(d.p, 0, 1); if (d.f != null) sb.f = num(d.f, 0, 9999);
+      if (!me.hidden) { const pkt = [me.id, sb]; forNear(me, 200, o => { const s = island.sockets.get(o.id); if (s) s.emit('sb', pkt); }); }
     });
     socket.on('disconnect', () => {
-      if (!me) return; addPlay(me); leaveParty(me); islanders.delete(socket.id);
+      if (!me) return; addPlay(me); leaveParty(me);
+      if (me.gk != null && dirtyCells.has(me.gk)) dirtyCells.get(me.gk).movers.delete(me);
+      if (me.hasBlock && blockerCount > 0) blockerCount--;
+      removeFromGrid(me, socket); islanders.delete(socket.id);
       if (u && byUid.get(u.id) === socket.id) { byUid.delete(u.id); for (const f of u.friends || []) pushFriends(f); }
-      island.emit('left', socket.id);
+      socket.broadcast.emit('left', socket.id);
     });
   });
-  setInterval(() => { for (const m of islanders.values()) addPlay(m); evTick(); }, 30e3).unref();
+  // Gộp gói vị trí theo ô nhận 100 m mỗi 50 ms (20 Hz): mỗi ô nhận tối đa 1 gói 'mb' / tick cho cả vùng 3×3 lân cận
+  setInterval(() => {
+    if (!dirtyCells.size) return;
+    if (!blockerCount) {
+      const targetCells = new Set();
+      for (const dc of dirtyCells.values()) {
+        if (!dc.movers.size) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dz = -1; dz <= 1; dz++) {
+            const nk = cellKey(dc.cx + dx, dc.cz + dz);
+            if (grid.has(nk)) targetCells.add(nk);
+          }
+        }
+      }
+      for (const tk of targetCells) {
+        const set = grid.get(tk);
+        if (!set || !set.size) continue;
+        const tcx = Math.floor(tk / 1024) - 512, tcz = (tk % 1024) - 512;
+        const batch = [];
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dz = -1; dz <= 1; dz++) {
+            const dc = dirtyCells.get(cellKey(tcx + dx, tcz + dz));
+            if (!dc) continue;
+            for (const m of dc.movers) if (m.pkt && !m.hidden) batch.push(m.pkt);
+          }
+        }
+        if (!batch.length) continue;
+        if (set.size === 1 && batch.length === 1 && set.values().next().value.pkt === batch[0]) continue;
+        island.to('g:' + tk).volatile.emit('mb', batch);
+      }
+      dirtyCells.clear();
+      return;
+    }
+    const recipients = [];
+    for (const dc of dirtyCells.values()) {
+      for (const m of dc.movers) {
+        if (!m.pkt || m.hidden) continue;
+        forNear(m, 160, o => {
+          if (!o._mb) { o._mb = [m.pkt]; recipients.push(o); }
+          else o._mb.push(m.pkt);
+        });
+      }
+    }
+    dirtyCells.clear();
+    for (let i = 0; i < recipients.length; i++) {
+      const o = recipients[i], batch = o._mb; o._mb = null;
+      if (!batch || !batch.length) continue;
+      const s = island.sockets.get(o.id);
+      if (s) s.volatile.emit('mb', batch);
+    }
+  }, TICK_MS).unref();
+  setInterval(() => {
+    const now = Date.now();
+    for (const m of islanders.values()) addPlay(m);
+    for (const [k, f] of fails) if (now - f.t >= 5 * 60e3) fails.delete(k);
+    for (const s of db.all('sessions')) if (s.exp < now && s.h) db.del('sessions', s.h);
+    evTick();
+  }, 30e3).unref();
   evTick();
   // ---------- Gói Phụ huynh, trang /parent, /admin, cổng thanh toán (server/billing.js) ----------
   const push = (uid, ev, data) => { const s = sockOf(uid); if (s) s.emit(ev, data); };
