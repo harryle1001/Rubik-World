@@ -47,12 +47,12 @@ export async function loadVrmHero(look = {}, opt = {}) {
   if ((neck && !out.scarf) || (BASES[base].gender === 'f' && look.tie !== true)) out.tie = false;   // nữ: giữ nơ/cà vạt in sẵn của đồng phục VRoid   // có nơ cổ gốc VRoid (sắc nét) → giữ nơ, đổi màu theo nhà thay cho cà vạt
   const bowOf = h => (PALETTE[h] || PALETTE.long).bow;
   tint(vrm, { hair: look.hair, eye: look.eye, skin: SKINS[look.skin | 0], bow: bowOf(out.house) });
-  if (out.robe && !hasPart(vrm, 'bottoms')) {   // váy liền (Victoria, Vivi): cắt váy dưới eo, khép vạt trước áo choàng
+  if (out.robe && !out.aodai && !hasPart(vrm, 'bottoms')) {   // váy liền (Victoria, Vivi): cắt váy dưới eo, khép vạt trước áo choàng
     const hy = vrm.humanoid.getRawBoneNode('hips').getWorldPosition(new THREE.Vector3()).y; cutBelow(vrm, 'tops', hy + 0.05); out.closed = true;
   }
   const fit = dressVrm(vrm, model, out);
   if (out.scarf) hideParts(vrm, ['neck']);
-  if (out.aodai) hideParts(vrm, ['bottoms', 'neck']);   // quần/váy gốc → quần ống rộng; nơ cổ gốc → cổ đứng áo dài
+  if (out.aodai) hideParts(vrm, ['tops', 'bottoms', 'neck']);   // áo/váy/quần/nơ gốc → áo dài + quần ống rộng
   // cỡ: chiều cao tự nhiên của mẫu (đỉnh tóc) → height mong muốn
   const nat = Math.max(fit.headTop, 1.2), height = opt.height || nat; model.userData.k = height / nat;
   vrm.scene.scale.setScalar(1); model.scale.setScalar(1);
@@ -100,7 +100,33 @@ export async function loadVrmHero(look = {}, opt = {}) {
   // sách (đọc) gắn tay trái · mắt nhìn theo (vrm.lookAt) qua 1 điểm đích làm mượt
   // (gắn vào khung model — mặt nhìn +Z — giữa 2 bàn tay ở dáng Read, nghiêng về phía mặt; model đã co theo height/nat)
   const book = makeBook(), kS = height / nat; model.add(book); book.position.set(0, 0.6 * height / kS, 0.24 / kS); book.rotation.x = -0.75; book.scale.setScalar(1 / kS);
-  const eyeObj = new THREE.Object3D(), eyeWant = new THREE.Vector3(), _hp = new THREE.Vector3(), _fw = new THREE.Vector3();
+  const eyeObj = new THREE.Object3D(), eyeWant = new THREE.Vector3(), _hp = new THREE.Vector3(), _fw = new THREE.Vector3(), _fv = new THREE.Vector3(), _fl = new THREE.Vector3();
+  const legNodes = fit.aodaiFlaps ? [['leftUpperLeg', 0.105], ['leftLowerLeg', 0.115], ['leftFoot', 0.11], ['leftToes', 0.095], ['rightUpperLeg', 0.105], ['rightLowerLeg', 0.115], ['rightFoot', 0.11], ['rightToes', 0.095]].map(([n, r]) => [H.getRawBoneNode(n), r * fit.S]).filter(x => x[0]) : null;
+  function updateAoDaiFlaps(dt) {
+    const F = fit.aodaiFlaps; if (!F || !legNodes) return;
+    F.hips.updateMatrixWorld(true);
+    let wantF = 0, wantB = 0;
+    for (const [b, r] of legNodes) {
+      b.getWorldPosition(_fv); F.hips.worldToLocal(_fv);
+      _fl.copy(_fv).sub(F.pF);
+      const duF = -_fl.dot(F.up), dfF = _fl.dot(F.fwd);
+      if (duF > 0.08 * F.S) {
+        const t = Math.min(1, duF / F.flapLen), zF = F.zf0 + (F.zf1 - F.zf0) * t;
+        if (dfF + r > zF) wantF = Math.max(wantF, Math.atan2(dfF + r, duF) - Math.atan2(zF, duF));
+      }
+      _fl.copy(_fv).sub(F.pB);
+      const duB = -_fl.dot(F.up), dbB = -_fl.dot(F.fwd);
+      if (duB > 0.08 * F.S) {
+        const t = Math.min(1, duB / F.flapLen), zB = F.zb0 + (F.zb1 - F.zb0) * t;
+        if (dbB + r > zB) wantB = Math.max(wantB, Math.atan2(dbB + r, duB) - Math.atan2(zB, duB));
+      }
+    }
+    wantF = Math.min(1.15, wantF); wantB = Math.min(1.15, wantB);
+    const k = dt > 0 ? 1 - Math.exp(-dt * 28) : 1;
+    F.fAng += (wantF - F.fAng) * k; F.bAng += (wantB - F.bAng) * k;
+    F.front.quaternion.setFromAxisAngle(F.axis, F.fAng);
+    F.back.quaternion.setFromAxisAngle(F.axis, -F.bAng);
+  }
   if (vrm.lookAt) { vrm.lookAt.target = eyeObj; vrm.lookAt.autoUpdate = true; }
   const feelW = Object.fromEntries(FEEL_KEYS.map(k => [k, 0]));
   // chi tiết nhỏ chỉ cần khi ở gần (LOD 'lite': ẩn ánh mắt, kẻ mắt, đũa → bớt 3 lần vẽ/người)
@@ -135,7 +161,8 @@ export async function loadVrmHero(look = {}, opt = {}) {
           sbT += dt; if ((sbF ^= 1) === 0) { vrm.springBoneManager.update(sbT); sbT = 0; }
           if (vrm.materials) for (const m of vrm.materials) if (m.update) m.update(dt);
         } else vrm.update(dt);
-      } else { vrm.humanoid.update(); if (exprs && exprs.getValue('blink')) { exprs.setValue('blink', 0); exprs.update(); } }
+        updateAoDaiFlaps(dt);
+      } else { vrm.humanoid.update(); updateAoDaiFlaps(dt); if (exprs && exprs.getValue('blink')) { exprs.setValue('blink', 0); exprs.update(); } }
     },
   };
   hero.anim.play('Idle', 0); hero.anim.update(0);

@@ -66,7 +66,7 @@ export function dressVrm(vrm, model, opt = {}) {
   // ---- lát cắt thân (đỉnh của da thân, áo, váy ở tư thế nghỉ) → bán kính áo theo chiều cao ----
   const BIN = 0.02 * S, bins = new Map(), v = V(), hairPts = [], facePts = [];
   model.traverse(o => {
-    if (!o.isSkinnedMesh) return; const k = o.userData.vrmKind; if (!['skin', 'tops', 'bottoms', 'hair', 'neck'].includes(k) || (opt.aodai && k === 'bottoms')) return;   // áo dài: quần/váy gốc ẩn, thay quần ống rộng
+    if (!o.isSkinnedMesh) return; const k = o.userData.vrmKind; if (!['skin', 'tops', 'bottoms', 'hair', 'neck'].includes(k) || (opt.aodai && (k === 'tops' || k === 'bottoms' || k === 'neck'))) return;   // áo dài: ẩn áo/quần/váy/nơ gốc, chỉ đo thân da thật
     const morph = Object.keys(o.geometry.morphAttributes).length, pa = o.geometry.attributes.position, step = pa.count > 6000 ? 2 : 1;
     for (let i = 0; i < pa.count; i += step) {
       v.fromBufferAttribute(pa, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld);
@@ -82,17 +82,18 @@ export function dressVrm(vrm, model, opt = {}) {
 
   // ---- dáng áo: các vòng điều khiển (y, rx, z trước, z sau, tâm z) ----
   const collarY = neck.y + 0.012 * S, hemY = lerp(knee.y, foot.y, 1 / PHI), m = 0.03 * S;
-  const hipE = ext(hips.y), hip = { rx: hipE.x + m, zf: (hipE.z1 - hipE.z0) / 2 + m, zc: (hipE.z1 + hipE.z0) / 2 };
+  const uLX = Math.abs(wp('leftUpperLeg')?.x || 0.09 * S);
+  const hipE = ext(hips.y), hip = { rx: Math.max(hipE.x + m, opt.aodai ? uLX * 0.62 + 0.092 * S : 0), zf: (hipE.z1 - hipE.z0) / 2 + m + (opt.aodai ? 0.012 * S : 0), zc: (hipE.z1 + hipE.z0) / 2 };
   hip.zb = hip.zf;
   const ring = y => {
     if (y >= lArm.y) {   // vai → cổ
       const t = smooth(lArm.y, collarY, y), e = ext(collarY - 0.01 * S), zc = (e.z1 + e.z0) / 2, zr = (e.z1 - e.z0) / 2 + m * 0.7, es = ext(lArm.y - 0.04 * S), zcs = (es.z1 + es.z0) / 2, zrs = (es.z1 - es.z0) / 2 + m;
       return { y, rx: lerp(shX * 1.02, e.x + m * 0.8, t), zf: lerp(zrs, zr, t), zb: lerp(zrs, zr, t), zc: lerp(zcs, zc, t) };
     }
-    if (y >= hips.y) { const e = ext(y), zc = (e.z1 + e.z0) / 2, zr = (e.z1 - e.z0) / 2; return { y, rx: Math.max(e.x + m, hip.rx * 0.9), zf: zr + m, zb: zr + m, zc }; }
+    if (y >= hips.y) { const e = ext(y), zc = (e.z1 + e.z0) / 2, zr = (e.z1 - e.z0) / 2; return { y, rx: Math.max(e.x + m, hip.rx * (opt.aodai ? 0.96 : 0.9)), zf: zr + m + (opt.aodai ? 0.012 * S : 0), zb: zr + m + (opt.aodai ? 0.012 * S : 0), zc }; }
     const t = (hips.y - y) / (hips.y - hemY), e = ext(y), zc = lerp(hip.zc, (e.z1 + e.z0) / 2, 0.5);
     const cap = 9;   // (váy liền đã cắt dưới eo trước khi đo → không cần chặn)
-    return { y, rx: Math.min(Math.max(hip.rx, e.x + m), cap) * (1 + (opt.aodai ? 0.06 : 0.146) * t), zf: Math.min(Math.max(hip.zf, e.z1 - zc + m), cap * 0.8) + 0.03 * S * t, zb: Math.min(Math.max(hip.zb, zc - e.z0 + m), cap * 0.8) + 0.045 * S * t, zc };
+    return { y, rx: Math.min(Math.max(hip.rx, e.x + m), cap) * (1 + (opt.aodai ? 0.15 : 0.146) * t), zf: Math.min(Math.max(hip.zf, e.z1 - zc + m), cap * 0.8) + (opt.aodai ? 0.085 * t + 0.03 * Math.sin(Math.PI * t) : 0.03 * t) * S, zb: Math.min(Math.max(hip.zb, zc - e.z0 + m), cap * 0.8) + (opt.aodai ? 0.085 : 0.045) * S * t, zc };
   };
   // khe xẻ trước (nửa góc, rad): cổ chữ V rộng → khép ở eo → hơi mở ở gấu
   const gapAt = y => y > chest.y ? lerp(0.2, 0.62, smooth(chest.y, collarY, y)) : y > hips.y ? lerp(0.1, 0.2, smooth(hips.y, chest.y, y)) : opt.closed ? lerp(0.1, 0.05, smooth(hips.y, hemY, y)) : lerp(0.1, 0.3, smooth(hips.y, hemY, y));
@@ -105,14 +106,34 @@ export function dressVrm(vrm, model, opt = {}) {
   const bones = [], bi = new Map(); const B = (n, o) => { if (!o) return -1; if (!bi.has(n)) { bi.set(n, bones.length); bones.push(o); } return bi.get(n); };
   const iU = B('upper', raw('upperChest') || raw('chest')), iC = B('chest', raw('chest')), iS = B('spine', raw('spine')), iH = B('hips', raw('hips')), iN = B('neck', raw('neck')), iHd = B('head', raw('head'));
   const iLL = B('lleg', raw('leftUpperLeg')), iRL = B('rleg', raw('rightUpperLeg')), iLA = B('larm', raw('leftUpperArm')), iLF = B('lfore', raw('leftLowerArm')), iRA = B('rarm', raw('rightUpperArm')), iRF = B('rfore', raw('rightLowerArm')), iRH = B('rhand', raw('rightHand'));
-  // 4 dây SpringBone cho vạt sau (vải): gốc ở hông, đuôi ở gấu
-  const CH = 4, chainTh = [...Array(CH)].map((_, i) => Math.PI / 2 + Math.PI * (i + 0.5) / CH), chains = [], ringHip = ring(hips.y - 0.03 * S), ringHem = R[R.length - 1];
+  // 4 dây SpringBone 2 đốt cho vạt sau (vải): gốc ở hông → giữa (gối) → đuôi ở gấu
+  const CH = 4, chainTh = [...Array(CH)].map((_, i) => Math.PI / 2 + Math.PI * (i + 0.5) / CH), chains = [], chainsMid = [], ringHip = ring(hips.y - 0.03 * S), ringMid = ring(lerp(hips.y, hemY, opt.aodai ? 0.68 : 0.52)), ringHem = R[R.length - 1];
   const hipsBone = raw('hips');
+  let aodaiFlaps = null;
+  if (opt.aodai) {
+    const fB = new THREE.Bone(), bB = new THREE.Bone();
+    fB.name = 'aodai-front'; bB.name = 'aodai-back';
+    hipsBone.add(fB); fB.position.copy(hipsBone.worldToLocal(new THREE.Vector3(0, hips.y, hip.zc + hip.zf * 0.45))); fB.updateMatrixWorld(true);
+    hipsBone.add(bB); bB.position.copy(hipsBone.worldToLocal(new THREE.Vector3(0, hips.y, hip.zc - hip.zb * 0.45))); bB.updateMatrixWorld(true);
+    const invH = hipsBone.matrixWorld.clone().invert();
+    const fwd = new THREE.Vector3(0, 0, 1).transformDirection(invH).normalize();
+    const up = new THREE.Vector3(0, 1, 0).transformDirection(invH).normalize();
+    const axis = new THREE.Vector3().crossVectors(fwd, up).normalize();
+    aodaiFlaps = {
+      front: fB, back: bB, hips: hipsBone, S, flapLen: Math.max(0.2, hips.y - hemY),
+      pF: fB.position.clone(), pB: bB.position.clone(), fwd, up, axis,
+      zf0: hip.zc + hip.zf - (hip.zc + hip.zf * 0.45), zf1: ringHem.zc + ringHem.zf - (hip.zc + hip.zf * 0.45),
+      zb0: -(hip.zc - hip.zb) + (hip.zc - hip.zb * 0.45), zb1: -(ringHem.zc - ringHem.zb) + (hip.zc - hip.zb * 0.45),
+      iF: B('aodaiF', fB), iB: B('aodaiB', bB), fAng: 0, bAng: 0,
+    };
+  }
   for (let i = 0; i < CH; i++) {
-    const b0 = new THREE.Bone(), b1 = new THREE.Bone(); b0.name = 'robe-spring-' + i; b1.name = b0.name + '-tail';
+    const b0 = new THREE.Bone(), bM = new THREE.Bone(), b1 = new THREE.Bone(); b0.name = 'robe-spring-' + i; bM.name = b0.name + '-mid'; b1.name = b0.name + '-tail';
     hipsBone.add(b0); b0.position.copy(hipsBone.worldToLocal(surf(ringHip, chainTh[i], -0.02 * S))); b0.updateMatrixWorld(true);
-    b0.add(b1); b1.position.copy(b0.worldToLocal(surf(ringHem, chainTh[i], -0.02 * S))); b1.updateMatrixWorld(true);
-    chains.push(B('ch' + i, b0)); chains.b0 = chains.b0 || []; chains.b0.push(b0); chains.b1 = chains.b1 || []; chains.b1.push(b1);
+    b0.add(bM); bM.position.copy(b0.worldToLocal(surf(ringMid, chainTh[i], -0.02 * S))); bM.updateMatrixWorld(true);
+    bM.add(b1); b1.position.copy(bM.worldToLocal(surf(ringHem, chainTh[i], -0.02 * S))); b1.updateMatrixWorld(true);
+    chains.push(B('ch' + i, b0)); chainsMid.push(B('chm' + i, bM));
+    chains.b0 = chains.b0 || []; chains.b0.push(b0); chains.bM = chains.bM || []; chains.bM.push(bM); chains.b1 = chains.b1 || []; chains.b1.push(b1);
   }
   // trọng số áo theo độ cao + góc quanh thân (θ = 0 phía trước, dương = bên trái)
   const wRobe = (y, th, x) => {
@@ -122,11 +143,19 @@ export function dressVrm(vrm, model, opt = {}) {
     else if (y >= hips.y) { const t = smooth(hips.y, spine.y, y); w[iS] = t; w[iH] = 1 - t; }
     else {
       const t = smooth(hips.y, hemY, y), c = Math.cos(th), s = Math.sin(th);
-      if (c >= 0) { const k = 0.5 * smooth(0, 0.618, t) * smooth(0.1, 0.8, c); w[s >= 0 ? iLL : iRL] = k; w[iH] = 1 - k; }   // vạt trước theo đùi (một nửa: vải không cứng như ống quần)
-      else {   // vạt sau theo dây vải gần nhất (nội suy 2 dây)
-        const k = smooth(0, 0.3, t) * smooth(0, 0.3, -c); let f = ((((th % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - chainTh[0]) / (Math.PI / CH);
-        f = Math.max(0, Math.min(CH - 1, f)); const a = Math.floor(Math.min(f, CH - 1.0001)), u = f - a;
-        w[chains[a]] = k * (1 - u); w[chains[Math.min(a + 1, CH - 1)]] = (w[chains[Math.min(a + 1, CH - 1)]] || 0) + k * u; w[iH] = 1 - k;
+      if (opt.aodai) {
+        const k = smooth(0, 0.2, t), bi = c >= 0 ? aodaiFlaps.iF : aodaiFlaps.iB;
+        w[bi] = k; w[iH] = 1 - k;
+      } else if (c >= 0) {
+        const k = 0.5 * smooth(0, 0.618, t) * smooth(0.1, 0.8, c); w[s >= 0 ? iLL : iRL] = k; w[iH] = 1 - k;   // vạt trước theo đùi
+      } else {   // vạt sau theo dây vải 2 đốt gần nhất (nội suy 2 dây)
+        const k = smooth(0, 0.25, t) * smooth(0, 0.25, -c), mT = smooth(0.32, 0.72, t);
+        let f = ((((th % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - chainTh[0]) / (Math.PI / CH);
+        f = Math.max(0, Math.min(CH - 1, f)); const a = Math.floor(Math.min(f, CH - 1.0001)), b = Math.min(a + 1, CH - 1), u = f - a;
+        const addW = (bi, val) => { if (val > 1e-4) w[bi] = (w[bi] || 0) + val; };
+        addW(chains[a], k * (1 - mT) * (1 - u)); addW(chains[b], k * (1 - mT) * u);
+        addW(chainsMid[a], k * mT * (1 - u)); addW(chainsMid[b], k * mT * u);
+        w[iH] = 1 - k;
       }
     }
     return w;
@@ -140,8 +169,8 @@ export function dressVrm(vrm, model, opt = {}) {
     const thetas = r => { const g = gapAt(r.y); return [...Array(M)].map((_, j) => g + (2 * Math.PI - 2 * g) * j / (M - 1)); };
     const shell = (sk, d, flip) => sk.grid(R.map(r => thetas(r).map(th => { const p = surf(r, th, d); return sk.v(p.x, p.y, p.z, wRobe(p.y, th, p.x)); })), flip);
     const sh2 = (sk, rows, ths, d, flip) => sk.grid(rows.map(r => ths.map(th => { const p = surf(r, th, d); return sk.v(p.x, p.y, p.z, wRobe(p.y, th, p.x)); })), flip);
-    if (opt.aodai) {   // ÁO DÀI (cửa hàng): thân kín ôm, xẻ tà 2 bên từ eo (tà trước theo đùi, tà sau theo 4 dây vải), cổ đứng + 5 khuy chéo, viền gấu đồng
-      const sl = 0.16, up = R.filter(r => r.y >= hips.y - 1e-6), lo = R.filter(r => r.y <= hips.y + 1e-6), full = [...Array(M + 1)].map((_, j) => 2 * Math.PI * j / M);
+    if (opt.aodai) {   // ÁO DÀI (cửa hàng): thân kín ôm, xẻ tà 2 bên từ eo (tà trước theo đùi, tà sau theo 4 dây vải 2 đốt), cổ đứng + 5 khuy chéo, viền gấu đồng
+      const sl = 0.1, up = R.filter(r => r.y >= hips.y - 1e-6), lo = R.filter(r => r.y <= hips.y + 1e-6), full = [...Array(M + 1)].map((_, j) => 2 * Math.PI * j / M);
       sh2(A, up, full, 0, false); sh2(A, up, full, -0.007 * S, true);
       for (const [a0, a1] of [[-Math.PI / 2 + sl, Math.PI / 2 - sl], [Math.PI / 2 + sl, 3 * Math.PI / 2 - sl]]) {
         const ths = [...Array(13)].map((_, j) => lerp(a0, a1, j / 12));
@@ -201,10 +230,10 @@ export function dressVrm(vrm, model, opt = {}) {
   if (opt.aodai) for (const sd of ['left', 'right']) {
     const uL = wp(sd + 'UpperLeg'), kL = wp(sd + 'LowerLeg'), fL = wp(sd + 'Foot'); if (!uL || !kL || !fL) continue;
     const iT = B(sd[0] + 'leg', raw(sd + 'UpperLeg')), iK = B(sd[0] + 'shin', raw(sd + 'LowerLeg')), nS = 14;
-    const pts = [{ x: uL.x * 0.7, y: hips.y + 0.02 * S, z: uL.z }, uL, kL, { x: fL.x, y: fL.y + 0.035 * S, z: fL.z }];
+    const pts = [{ x: uL.x * 0.62, y: hips.y + 0.02 * S, z: uL.z }, uL, kL, { x: fL.x, y: fL.y + 0.035 * S, z: fL.z }];
     const at = y => { for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1]; if (y <= a.y + 1e-6 && y >= b.y - 1e-6) { const t = (a.y - y) / (a.y - b.y || 1); return [lerp(a.x, b.x, t), lerp(a.z, b.z, t)]; } } return [fL.x, fL.z]; };
     const ys = [pts[0].y, uL.y, lerp(uL.y, kL.y, 0.5), kL.y + 0.03 * S, kL.y - 0.03 * S, lerp(kL.y, pts[3].y, 0.5), pts[3].y];
-    const rows = k => ys.map(y => { const [cx, cz] = at(y), r = lerp(0.095, 0.088, smooth(pts[0].y, pts[3].y, y)) * S * k, wt = smooth(kL.y - 0.04 * S, kL.y + 0.04 * S, y);
+    const rows = k => ys.map(y => { const [cx, cz] = at(y), r = (y > kL.y ? lerp(0.074, 0.084, smooth(pts[0].y, kL.y, y)) : lerp(0.084, 0.09, smooth(kL.y, pts[3].y, y))) * S * k, wt = smooth(kL.y - 0.04 * S, kL.y + 0.04 * S, y);
       const w = y > uL.y ? { [iH]: 0.5, [iT]: 0.5 } : { [iT]: wt, [iK]: 1 - wt };
       return [...Array(nS + 1)].map((_, j) => { const a = 2 * Math.PI * j / nS; return Q.v(cx + r * Math.sin(a), y, cz + r * Math.cos(a), w); }); });
     Q.grid(rows(1), false); Q.grid(rows(0.96), true);   // ngoài + lót
@@ -299,8 +328,13 @@ export function dressVrm(vrm, model, opt = {}) {
   if (opt.robe !== false && vrm.springBoneManager) {
     const SBM = vrm.springBoneManager, cg = { name: 'robe-legs', colliders: [] };
     const cap = (bone, toBone, r) => { const b = raw(bone), t = raw(toBone); if (!b || !t) return; const c = new VRMSpringBoneCollider(new VRMSpringBoneColliderShapeCapsule({ offset: new THREE.Vector3(), tail: b.worldToLocal(t.getWorldPosition(V())), radius: r })); b.add(c); cg.colliders.push(c); };
-    cap('leftUpperLeg', 'leftLowerLeg', 0.085 * S); cap('rightUpperLeg', 'rightLowerLeg', 0.085 * S); cap('leftLowerLeg', 'leftFoot', 0.07 * S); cap('rightLowerLeg', 'rightFoot', 0.07 * S);
-    chains.b0.forEach((b0, i) => SBM.addJoint(new VRMSpringBoneJoint(b0, chains.b1[i], { stiffness: 0.9, gravityPower: 0.6, dragForce: 0.55, hitRadius: 0.04 * S }, [cg])));
+    cap('leftUpperLeg', 'leftLowerLeg', (opt.aodai ? 0.12 : 0.085) * S); cap('rightUpperLeg', 'rightLowerLeg', (opt.aodai ? 0.12 : 0.085) * S);
+    cap('leftLowerLeg', 'leftFoot', (opt.aodai ? 0.13 : 0.07) * S); cap('rightLowerLeg', 'rightFoot', (opt.aodai ? 0.13 : 0.07) * S);
+    if (opt.aodai) { cap('leftFoot', 'leftToes', 0.11 * S); cap('rightFoot', 'rightToes', 0.11 * S); }
+    chains.b0.forEach((b0, i) => {
+      SBM.addJoint(new VRMSpringBoneJoint(b0, chains.bM[i], { stiffness: opt.aodai ? 0.22 : 0.85, gravityPower: 0.55, dragForce: 0.45, hitRadius: (opt.aodai ? 0.09 : 0.04) * S }, [cg]));
+      SBM.addJoint(new VRMSpringBoneJoint(chains.bM[i], chains.b1[i], { stiffness: opt.aodai ? 0.22 : 0.85, gravityPower: 0.55, dragForce: 0.45, hitRadius: (opt.aodai ? 0.095 : 0.04) * S }, [cg]));
+    });
     // lưng áo cho tóc dài (tóc không xuyên vào trong áo)
     const back = { name: 'robe-back', colliders: [] }, sp = raw('spine'), r0 = ring(chest.y), r1 = ring(hips.y), rad = 0.07 * S;
     const c = new VRMSpringBoneCollider(new VRMSpringBoneColliderShapeCapsule({ offset: sp.worldToLocal(new THREE.Vector3(0, chest.y + 0.05 * S, r0.zc - r0.zb + rad)), tail: sp.worldToLocal(new THREE.Vector3(0, hips.y - 0.1 * S, r1.zc - r1.zb + rad)), radius: rad }));
@@ -311,7 +345,7 @@ export function dressVrm(vrm, model, opt = {}) {
   return {
     group, parts, tris, outlines, S, headTop, eye,
     mats: { robe: matA[0], robeOutline: matA[1], trim: matT[0] },
-    house: opt.house, robeCol: null, aodai: !!opt.aodai,
+    house: opt.house, robeCol: null, aodai: !!opt.aodai, aodaiFlaps,
     setHouse(id) { this.house = id; const p = this.aodai ? AODAI : PALETTE[id] || PALETTE.long; /* áo dài giữ màu riêng khi đổi nhà */ for (const [m, c] of [[matA[0], this.robeCol || p.robe], [matT[0], p.trim]]) { m.color.set(c); m.shadeColorFactor.set(c).multiplyScalar(0.62); } },
     setRobe(col) { this.robeCol = col || null; this.setHouse(this.house); },   // áo choàng mua ở Phố Phép Thuật (academy/wear.js): đổi màu áo đồng phục, không mặc chồng áo thứ hai
     setWand(on) { if (parts.wand) parts.wand.visible = !!on; },
