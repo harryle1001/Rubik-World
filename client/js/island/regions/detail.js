@@ -180,17 +180,17 @@ export function buildDetail(ctx, g, R) {
     // viền bọt sóng trắng ôm sát bờ 5 đảo (cao y=0,12 nổi trên sóng cạn), cắt bỏ đoạn sát đảo khác
     ISLETS.forEach(([iu, iv, ir], idx) => {
       const seg = idx ? 22 : 40;
-      const rShore = a => { let rr = ir * 0.7; while (rr < ir + 9 && h(iu + Math.cos(a) * rr, iv + Math.sin(a) * rr) > 0.08) rr += 0.4; return rr + 0.35; };
+      const rShore = a => { let rr = ir * 0.7; while (rr < ir + 9 && h(iu + Math.cos(a) * rr, iv + Math.sin(a) * rr) > 0.08) rr += 0.4; return rr + 0.75; };
       const farOther = (x, z) => ISLETS.every(([ou, ov, or], oi) => oi === idx || Math.hypot(x - ou, z - ov) > or + 6.2);
       k.in('ground', () => {
         for (let i = 0; i < seg; i++) {
           const t0 = i / seg * TAU, t1 = (i + 1) / seg * TAU, r0 = rShore(t0), r1 = rShore(t1), w = 1.65;
           const mx = iu + Math.cos((t0 + t1) / 2) * r0, mz = iv + Math.sin((t0 + t1) / 2) * r0;
           if (!farOther(mx, mz)) continue;
-          const p0 = [iu + Math.cos(t0) * (r0 - w * 0.15), 0.12, iv + Math.sin(t0) * (r0 - w * 0.15)];
-          const p1 = [iu + Math.cos(t0) * (r0 + w * 0.85), 0.12, iv + Math.sin(t0) * (r0 + w * 0.85)];
-          const p2 = [iu + Math.cos(t1) * (r1 + w * 0.85), 0.12, iv + Math.sin(t1) * (r1 + w * 0.85)];
-          const p3 = [iu + Math.cos(t1) * (r1 - w * 0.15), 0.12, iv + Math.sin(t1) * (r1 - w * 0.15)];
+          const p0 = [iu + Math.cos(t0) * (r0 - w * 0.15), 0.14, iv + Math.sin(t0) * (r0 - w * 0.15)];
+          const p1 = [iu + Math.cos(t0) * (r0 + w * 0.85), 0.14, iv + Math.sin(t0) * (r0 + w * 0.85)];
+          const p2 = [iu + Math.cos(t1) * (r1 + w * 0.85), 0.14, iv + Math.sin(t1) * (r1 + w * 0.85)];
+          const p3 = [iu + Math.cos(t1) * (r1 - w * 0.15), 0.14, iv + Math.sin(t1) * (r1 - w * 0.15)];
           k.tri3(p0, p2, p1, COL.white); k.tri3(p0, p3, p2, COL.white);
         }
       });
