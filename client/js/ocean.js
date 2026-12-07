@@ -405,7 +405,7 @@ renderer.setAnimationLoop(now => {
   if (Q.cap30) {
     const step = 1000 / 30;
     if (now - lastF < step - 4.5) return;   // 30 fps đều (bỏ khung theo pha cố định → không giật ở màn 60/90/120 Hz)
-    lastF = now - lastF > step * 1.45 ? now : lastF + step;
+    lastF = now - lastF > step + 6 ? now : lastF + step;
   }
   stepOneFrame(stepDt(clock.getDelta()));
 });
