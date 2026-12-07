@@ -11,9 +11,9 @@
 //  · chế độ: 'auto' (mức 0–3) · 'fast' ⚡ Mượt (mức 2–3) · 'pretty' ✨ Đẹp (khoá mức 0, đủ độ phân giải). Trả true khi có thay đổi.
 export const SK = Array.from({ length: 9 }, (_, k) => 1.618 ** (-k / 8));
 
-// step: số bậc độ phân giải hạ mỗi lần (điện thoại 2 → chạm đáy sau ~4 s thay vì ~8 s) · crit: FPS < low/crit → hạ mức ngay (điện thoại φ ≈ 31 FPS)
-export function createAutoQ({ low = 50, high = 57, prl, step = 1, crit: CK = 2.618, cap = false }) {
-  const q = { level: 0, k: 0, mode: 'auto', cap30: false };
+// step: số bậc độ phân giải hạ mỗi lần (điện thoại 2 → chạm đáy nhanh hơn) · crit: FPS < low/crit → hạ DPR nhanh (chỉ hạ mức chất lượng khi DPR đã đáy)
+export function createAutoQ({ low = 50, high = 57, prl, step = 1, crit: CK = 2.618, cap = false, badReq = 2 }) {
+  const q = { level: 0, k: 0, mode: 'auto', cap30: false, autoCap: false, saver: false };
   let bad = 0, upT = 0, upWait = 3, lastUp = -1e9, stableT = 0, settle = 0;
   const pr = () => prl[q.level] * SK[q.k];
   const keepPR = L => { const want = pr() / prl[L]; let k = 0; for (let i = 0; i < SK.length; i++) if (Math.abs(SK[i] - want) < Math.abs(SK[k] - want)) k = i; return k; };
@@ -24,17 +24,17 @@ export function createAutoQ({ low = 50, high = 57, prl, step = 1, crit: CK = 2.6
     const lo = q.cap30 ? 28.5 : low, hi = q.cap30 ? 29.5 : high;   // khoá 30: đo được tối đa 30 → hạ ngay khi hụt nhịp (< 28,5), chỉ tăng khi giữ đủ 30 (thử, hụt thì chờ lâu gấp đôi)
     if (fps < lo) {
       upT = 0; stableT = 0; const crit = fps < lo / CK;
-      if (++bad < (crit ? 1 : 2)) return false; bad = 0;
+      if (++bad < (crit ? 1 : badReq)) return false; bad = 0;
       if (t - lastUp < 5) upWait = Math.min(89, upWait * 2);
       const to3 = cap && !q.cap30 && q.level >= 2;   // sắp xuống mức 3 (tắt bóng) → khoá 30 đều trước, trả lại độ phân giải
-      if (crit && q.level < 3) { if (to3) { q.cap30 = true; q.k = 0; } else setLevel(q.level + 1); }
-      else if (q.k < SK.length - 1) q.k = Math.min(SK.length - 1, q.k + step);
-      else if (to3) { q.cap30 = true; q.k = 0; }
+      // Chỉ hạ mức chất lượng (hoặc khoá 30 tự động) khi bậc độ phân giải động k đã chạm đáy (×0,618)
+      if (q.k < SK.length - 1) q.k = Math.min(SK.length - 1, q.k + (crit ? step * 2 : step));
+      else if (to3) { q.autoCap = true; q.cap30 = true; q.k = 0; }
       else if (q.level < 3) setLevel(q.level + 1);
       else return false;
       settle = 1; return true;
     }
-    bad = 0; if ((stableT += 0.5) > 34) upWait = 3;
+    bad = 0; if ((stableT += 0.5) > 34) upWait = q.autoCap ? Math.min(upWait, 21) : 3;
     if (fps < hi) { upT = 0; return false; }   // vùng trễ: giữ nguyên
     if ((upT += 0.5) < upWait) return false; upT = 0;
     if (q.k > 0) q.k--;
@@ -43,9 +43,12 @@ export function createAutoQ({ low = 50, high = 57, prl, step = 1, crit: CK = 2.6
     lastUp = t; settle = 1; return true;
   }
   function setMode(m, start = 1) {
-    const prev = q.mode; q.mode = m; bad = upT = 0; upWait = 3; q.cap30 = false;
+    const prev = q.mode; q.mode = m; bad = upT = 0; upWait = 3; q.autoCap = false; q.cap30 = q.saver;
     if (m === 'pretty') { q.level = 0; q.k = 0; } else if (m === 'fast') { q.level = Math.max(2, q.level); q.k = 0; }
     else if (prev !== 'auto' && q.level !== 3) { q.level = start; q.k = 0; }   // rời Mượt/Đẹp: thử lại mức khởi đầu, chậm thì tự hạ
   }
-  return { q, feed, setMode, pr, get upWait() { return upWait; } };
+  function setSaver(on) {
+    q.saver = !!on; q.cap30 = q.saver || q.autoCap; bad = upT = 0; settle = 0;
+  }
+  return { q, feed, setMode, setSaver, pr, get upWait() { return upWait; } };
 }

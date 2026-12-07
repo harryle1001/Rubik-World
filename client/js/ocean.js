@@ -272,7 +272,10 @@ player.teleport(SPAWN[0], SPAWN[1]); player.pos.y = Math.max(player.pos.y, 1.2);
   addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== more) show(false); }, true);
 }
 document.getElementById('bMenu').onclick = () => school.menu();
-{ const m = document.getElementById('moreMenu'), add = (id, t, fn) => { const b = document.createElement('button'); b.id = id; b.textContent = t; b.onclick = fn; m.appendChild(b); };
+{ const m = document.getElementById('moreMenu'), add = (id, t, fn) => { const b = document.createElement('button'); b.id = id; b.textContent = t; b.onclick = fn; m.appendChild(b); return b; };
+  const st = document.createElement('style'); st.textContent = '#moreMenu #bSaver[aria-pressed=true]{background:#ffc23e!important;border-color:#ffc23e!important;color:#231600!important}'; document.head.appendChild(st);
+  const bSaver = add('bSaver', '🔋 Tiết kiệm pin', () => ctx.setBatterySaver && ctx.setBatterySaver(!ctx.batterySaver, true));
+  bSaver.title = 'Khoá 30 FPS đều để đỡ nóng máy & tiết kiệm pin'; bSaver.setAttribute('aria-pressed', 'false');
   add('bHelp', '❓ Hướng dẫn', () => tutorial.show()); add('bIntro', '🎬 Xem lại clip mở đầu', () => ctx.intro.play()); }
 
 // Đồ trang trí (Quaternius/Kenney CC0): khu cắm trại, hoa, nấm, gốc cây, pha lê quanh đền (khu I rừng & đền, layout.js)
@@ -399,7 +402,11 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
 }
 renderer.setAnimationLoop(now => {
   if (manualStep) return;
-  if (Q.cap30) { if (now - lastF < 1000 / 30 - 4) return; lastF = now; }   // 30 fps đều (autoq.js, máy yếu): bỏ khung theo thời gian → nhịp 33 ms đều ở màn 60/90/120 Hz
+  if (Q.cap30) {
+    const step = 1000 / 30;
+    if (now - lastF < step - 4.5) return;   // 30 fps đều (bỏ khung theo pha cố định → không giật ở màn 60/90/120 Hz)
+    lastF = now - lastF > step * 1.45 ? now : lastF + step;
+  }
   stepOneFrame(stepDt(clock.getDelta()));
 });
 
@@ -415,7 +422,7 @@ function unfreezeGuard(dt) {
 
 // ---------- Chất lượng tự động: mức (0..3) + độ phân giải động (logic trong autoq.js) ----------
 // mức 0: đầy đủ · 1: tắt bloom, giảm độ phân giải · 2: không MSAA, cỏ/cây chi tiết gần hơn, bóng nhỏ · 3: tắt bóng đổ
-const AQ = createAutoQ({ low: CFG.quality.lowFps, high: CFG.quality.highFps, prl: [pr, Math.min(pr, 1.15), 1.0, 0.85], step: CFG.isMobile ? 2 : 1, crit: CFG.isMobile ? 1.618 : 2.618, cap: CFG.isMobile }), Q = AQ.q;
+const AQ = createAutoQ({ low: CFG.quality.lowFps, high: CFG.quality.highFps, prl: [pr, Math.min(pr, 1.15), 1.0, 0.85], step: CFG.isMobile ? 2 : 1, crit: CFG.isMobile ? 1.618 : 2.618, cap: CFG.isMobile, badReq: 1 }), Q = AQ.q;
 let qLock = false, appliedL = -1; const cheapMSAA = renderer.extensions.has('WEBGL_multisampled_render_to_texture');
 const base = { grass: terrain.state.grassDist, tree: terrain.state.treeDist };
 function applyQuality() {
@@ -432,22 +439,37 @@ function applyQuality() {
   ctx.qualityLevel = L; terrain.water.setQuality(L);   // máy yếu: ít lớp sóng hơn
   ctx.perfScale = [1, 1, 0.786, 0.618][L];   // perf.js: vật nhỏ ẩn sớm hơn ở mức thấp (1/√φ, 1/φ)
 }
-// mỗi 0,5 s: FPS = 1000 / trung vị thời gian khung (khung khựng lẻ không làm hạ chất lượng)
-let tq = 0, tPrev = 0; const dts = [];
+// FPS trung bình trượt 2 s (đánh giá mỗi 0,5 s khi đã gom đủ ≥ 1,8 s sau lần đổi gần nhất → không nhấp nháy)
+let tq = 0, tPrev = 0, qWinSum = 0, qWinStart = 0; const qWin = [];
+const resetQWin = () => { qWin.length = 0; qWinSum = 0; qWinStart = 0; tq = 0; tPrev = 0; };
 function quality(dt) {
   // lúc vào game (màn che + 2 s sau) FPS tụt do dựng thị trấn/biên dịch shader → không tính, kẻo hạ chất lượng oan rồi biên dịch lại (giật)
-  if (loading.veil || (ctx.qHold = (ctx.qHold ?? 2) - dt) > 0) { dts.length = 0; tPrev = 0; tq = 0; return; }
-  const now = performance.now(); if (tPrev) dts.push(now - tPrev); tPrev = now;
-  if ((tq += dt) < 0.5) return; tq = 0;
-  dts.sort((a, b) => a - b); const fps = 1000 / (dts[dts.length >> 1] || 16.7); dts.length = 0; ctx.fps = Math.round(fps);
-  if (qLock || worldMap.open || document.hidden) return;
-  if (AQ.feed(fps, now / 1000)) applyQuality();
+  if (loading.veil || (ctx.qHold = (ctx.qHold ?? 2) - dt) > 0 || worldMap.open || document.hidden) { resetQWin(); return; }
+  const now = performance.now();
+  if (!tPrev) { tPrev = now; qWinStart = now; return; }
+  const ms = now - tPrev; tPrev = now;
+  qWin.push({ t: now, ms }); qWinSum += ms;
+  while (qWin.length && now - qWin[0].t > 2000) qWinSum -= qWin.shift().ms;
+  if ((tq += ms) < 500) return; tq = 0;
+  if (now - qWinStart < 1800 || !qWin.length || qWinSum <= 0) return;
+  const fps = 1000 * qWin.length / qWinSum; ctx.fps = Math.round(fps);
+  if (qLock) return;
+  if (AQ.feed(fps, now / 1000)) { applyQuality(); resetQWin(); }
 }
 // gỡ lỗi/đo: __island.setQuality(L, khoá, k) — khoá = không tự đổi nữa
-ctx.setQuality = (L, lock = true, k = 0) => { Q.level = L; Q.k = k; qLock = lock; applyQuality(); };   // k: bậc độ phân giải động (0..8)
+ctx.setQuality = (L, lock = true, k = 0) => { Q.level = L; Q.k = k; qLock = lock; resetQWin(); applyQuality(); };   // k: bậc độ phân giải động (0..8)
 // nút ☀️ (brightness.js): 'auto' · 'fast' ⚡ Mượt · 'pretty' ✨ Đẹp
-ctx.setQualityMode = m => { qLock = false; AQ.setMode(m, CFG.isMobile ? 1 : 0); ctx.qualityMode = m; applyQuality(); };
+ctx.setQualityMode = m => { qLock = false; AQ.setMode(m, CFG.isMobile ? 1 : 0); ctx.qualityMode = m; resetQWin(); applyQuality(); };
 ctx.qualityMode = 'auto';
+// Tuỳ chọn "Tiết kiệm pin" trong menu ☰: khoá 30 FPS đều (bỏ khung theo pha cố định, lưu trên máy)
+ctx.setBatterySaver = (on, notify = false) => {
+  const v = !!on; AQ.setSaver(v); ctx.batterySaver = v; lastF = 0; resetQWin();
+  try { localStorage.setItem('island.saver', v ? '1' : '0'); } catch (e) {}
+  const b = document.getElementById('bSaver');
+  if (b) { b.setAttribute('aria-pressed', v ? 'true' : 'false'); b.textContent = v ? '🔋 Tiết kiệm pin · 30 FPS' : '🔋 Tiết kiệm pin'; }
+  if (notify && ctx.toast) ctx.toast(v ? '🔋 Tiết kiệm pin: khoá 30 FPS (đỡ nóng máy)' : '🔋 Đã tắt Tiết kiệm pin', 2600);
+};
+{ let sv = false; try { sv = localStorage.getItem('island.saver') === '1'; } catch (e) {} ctx.setBatterySaver(sv, false); }
 if (new URLSearchParams(location.search).has('low')) Q.level = 2; // ?low: bắt đầu ở chất lượng thấp
 else Q.level = CFG.isMobile ? 1 : 0; // điện thoại: bắt đầu ở mức 1 (không bloom, độ phân giải vừa) rồi tự lên/xuống theo FPS
 applyQuality();
