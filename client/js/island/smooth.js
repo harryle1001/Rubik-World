@@ -47,7 +47,8 @@ export function createSmooth(ctx) {
       if (waiters.length) { const w = waiters.splice(0); for (const r of w) r(); }
       if (!q.length) return;
       const t0 = performance.now(), veiledBusy = ctx.veiled && ctx.zoneBusy > 0;
-      const B = veiledBusy ? 180 : (ctx.loading && ctx.loading.veil ? 55 : Math.min(BUDGET, ctx.frameT0 ? Math.max(0, 11.5 - (t0 - ctx.frameT0)) : BUDGET));   // màn chuyển: 180 ms; tải đầu: 55 ms; đang chơi: nhường phần còn lại của khung 11,5 ms để giữ 60 FPS
+      const cap = CFG.isMobile ? 1.5 : BUDGET, lim = CFG.isMobile ? 8.5 : 10.5;
+      const B = veiledBusy ? 180 : (ctx.loading && ctx.loading.veil ? 55 : Math.min(cap, ctx.frameT0 ? Math.max(0, lim - (t0 - ctx.frameT0)) : cap));   // màn chuyển: 180 ms; tải đầu: 55 ms; đang chơi: nhường phần còn lại của khung để giữ 60 FPS
       while (q.length && performance.now() - t0 < B) { const fn = q.shift(); try { fn(); } catch (e) { console.error('smooth', e); } }
     },
     get pending() { return q.length; },   // ocean.js: còn việc → chưa vẽ dưới màn chuyển

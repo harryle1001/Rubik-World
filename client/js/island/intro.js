@@ -37,8 +37,9 @@ export async function playIntro(ctx, { first = false } = {}) {
   const ui = document.createElement('div'); ui.id = 'intro';
   ui.innerHTML = `<div class="grade"></div><div class="vig"></div><canvas></canvas><div class="bar t"></div><div class="bar b"></div><div class="blk"></div>
   <div class="ttl"><b>KHỐI RUBIK PHA LÊ</b><small>MỞ ĐẦU</small></div><div class="say"></div><div class="cap"></div><div class="prep">Đang chuẩn bị…</div>
-  <div class="ibtns"><button class="vo" type="button" title="Giọng đọc">🔈</button><button class="sk" type="button">Bỏ qua ⏭</button></div>`;
+  <div class="ibtns"><button class="vo" type="button" title="Giọng đọc">🔈</button><button class="sk" data-s type="button">Bỏ qua ⏭</button></div>`;
   document.body.appendChild(ui); document.body.classList.add('intro-on');
+  P.frozen = true;   // khoá di chuyển ngay khi màn chuẩn bị đen hiện ra (hết bị trôi/test trượt trước khi Promise.all xong)
   const $ = s => ui.querySelector(s), blk = $('.blk'), cap = $('.cap'), say = $('.say'), cv = $('canvas'), g2 = cv.getContext('2d');
   let voice = localStorage.getItem('island.voice') === '1';
   const vo = $('.vo'); const vSet = () => { vo.textContent = voice ? '🔊' : '🔈'; vo.setAttribute('aria-pressed', voice); }; vSet();

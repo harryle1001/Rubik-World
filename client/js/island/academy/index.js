@@ -222,7 +222,7 @@ export function createAcademy(ctx) {
       const p0 = ctx.slice ? ctx.slice(buildSteps()).then(done).then(ctx.settle) : Promise.resolve([...buildSteps()]).then(done);
       const startLate = () => { if (tok !== buildTok || !isle) return; if (ctx.zoneBusy > 0 || ctx.veiled) return setTimeout(startLate, 150); ctx.slice(lateSteps(tok)); };
       const inCourt = u > CASTLE_BOX.u0 + 2 && u < CASTLE_BOX.u1 - 2 && Math.abs(v) < CASTLE_BOX.hv - 2;
-      p0.then(() => { if (tok === buildTok && isle && ctx.slice) setTimeout(startLate, inCourt ? 2800 : 50); }).finally(() => { building = false; ctx.zoneBusy--; });
+      p0.then(() => { if (tok === buildTok && isle && ctx.slice) setTimeout(startLate, inCourt ? 5200 : 50); }).finally(() => { building = false; ctx.zoneBusy--; });
     }   // dựng dần (smooth.js): mỗi khung ≤ ngân sách, không khựng 1,8 s
     else if (isle && d > UNLOAD) { buildTok++; spells.unbuild(); content.unbuild(); for (const x of extras) x.unbuild(); guide.unbuild(); ext.unbuild(); broom.unbuild(); life.unbuild(); for (const x of v3) x.unbuild(); for (const b of isle.castle.boxes) { const k = boxes.indexOf(b); if (k >= 0) boxes.splice(k, 1); } isle.dispose(); isle = null; }
     far.moundOn = !isle;
