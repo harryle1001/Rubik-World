@@ -454,10 +454,11 @@ const geoCache = new Map(), _hsl = {};
 function bakeTex(tex, uv) {
   const n = uv ? uv.count : 0, out = new Float32Array(n * 3).fill(1); if (!tex || !n) return out;
   const P = readTexPixels(tex); if (!P) return out;
-  const c = new THREE.Color();
+  tex.updateMatrix();
+  const c = new THREE.Color(), q = new THREE.Vector2();
   for (let j = 0; j < n; j++) {
-    let u = uv.getX(j), v = uv.getY(j); u -= Math.floor(u); v -= Math.floor(v); if (tex.flipY) v = 1 - v;
-    const x = Math.min(P.w - 1, Math.floor(u * P.w)), y = Math.min(P.h - 1, Math.floor(v * P.h)), i = (y * P.w + x) * 4;
+    q.set(uv.getX(j), uv.getY(j)); tex.transformUv(q);
+    const x = Math.min(P.w - 1, Math.max(0, Math.floor(q.x * P.w))), y = Math.min(P.h - 1, Math.max(0, Math.floor(q.y * P.h))), i = (y * P.w + x) * 4;
     c.setRGB(P.d[i] / 255, P.d[i + 1] / 255, P.d[i + 2] / 255, THREE.SRGBColorSpace);
     c.getHSL(_hsl); if (_hsl.s < 0.62 && _hsl.h > 0.55 && _hsl.h < 0.92) c.setHSL(0.09, 0.16, _hsl.l * 1.08);   // xám tím lạnh của bảng màu Kenney → xám đá ấm (palette.js)
     out.set([c.r, c.g, c.b], j * 3);

@@ -23,7 +23,9 @@ function makePixMat(isSrgb) {
 // Đọc pixel RGBA (Uint8Array) của bất kỳ THREE.Texture nào — hỗ trợ cả CompressedTexture (KTX2/Basis).
 export function readTexPixels(tex) {
   const img = tex && tex.image; if (!img || !img.width || !img.height) return null;
-  if (pixCache.has(tex)) return pixCache.get(tex);
+  const key = tex.source || img, cs = tex.colorSpace || '';
+  let byCs = pixCache.get(key);
+  if (byCs && byCs[cs]) return byCs[cs];
   const w = img.width, h = img.height;
   let res = null;
   if (!tex.isCompressedTexture && typeof img === 'object' && ('naturalWidth' in img || 'getContext' in img || (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) || (typeof OffscreenCanvas !== 'undefined' && img instanceof OffscreenCanvas))) {
@@ -39,7 +41,7 @@ export function readTexPixels(tex) {
       pixMatSrgb = makePixMat(true); pixMatLin = makePixMat(false);
       pixScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), pixMatSrgb));
     }
-    const mat = tex.colorSpace === THREE.SRGBColorSpace ? pixMatSrgb : pixMatLin;
+    const mat = cs === THREE.SRGBColorSpace ? pixMatSrgb : pixMatLin;
     mat.uniforms.tMap.value = tex; pixScene.children[0].material = mat;
     const rt = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false, stencilBuffer: false });
     const prev = texRenderer.getRenderTarget();
@@ -50,7 +52,7 @@ export function readTexPixels(tex) {
     rt.dispose(); mat.uniforms.tMap.value = null;
     res = { w, h, d };
   }
-  if (res) pixCache.set(tex, res);
+  if (res) { if (!byCs) { byCs = {}; pixCache.set(key, byCs); } byCs[cs] = res; }
   return res;
 }
 function shrink(t) {

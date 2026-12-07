@@ -42,10 +42,11 @@ export const CATS = [['nha', '🏠 Nhà'], ['vuon', '🌳 Vườn'], ['noi', '�
 // ---------- nướng model → lưới màu đỉnh ----------
 function sampler(tex) {
   const P = readTexPixels(tex); if (!P) return null;
-  const { d, w, h } = P, fy = tex.flipY;
+  tex.updateMatrix();
+  const { d, w, h } = P, q = new THREE.Vector2();
   return (u, v, out) => {
-    u -= Math.floor(u); v -= Math.floor(v); if (fy) v = 1 - v;
-    const k = (Math.min(h - 1, Math.floor(v * h)) * w + Math.min(w - 1, Math.floor(u * w))) * 4;
+    q.set(u, v); tex.transformUv(q);
+    const k = (Math.min(h - 1, Math.max(0, Math.floor(q.y * h))) * w + Math.min(w - 1, Math.max(0, Math.floor(q.x * w)))) * 4;
     out.setRGB(d[k] / 255, d[k + 1] / 255, d[k + 2] / 255, THREE.SRGBColorSpace);
   };
 }
