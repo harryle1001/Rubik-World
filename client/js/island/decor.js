@@ -78,7 +78,7 @@ export function splitCells(m, cell = 89, minR = 34) {
 }
 // Bóng đổ theo ô: thân khối gộp KHÔNG đổ bóng; thay bằng các mảnh ô 55 m chỉ nằm ở layer 1 (camera chính không thấy, chỉ camera
 // bóng của mặt trời thấy — sky.js bật layer 1) → pass bóng (tầm 40 m quanh người chơi) chỉ vẽ mảnh gần, không vẽ trọn cả khu.
-export function shadowCells(m, cell = 55) {
+export function shadowCells(m, cell = 89) {
   if (!m.castShadow) return false;
   const parts = splitCells(m, cell); if (parts.length < 2) return false;
   for (const p of parts) { p.castShadow = true; p.receiveShadow = false; p.layers.set(1); p.raycast = () => {}; p.userData.shadowOnly = true; m.add(p); }
@@ -95,7 +95,7 @@ export function prismGeo(w, h, d) {
 
 // ---------- Chi tiết theo ô, bật/tắt theo khoảng cách ----------
 export class DetailGrid extends Batch {
-  constructor(name = 'detail', cell = 40) { super(name); this.cell = cell; this.cells = new Map(); this.glowMode = false; this.list = []; }
+  constructor(name = 'detail', cell = 55) { super(name); this.cell = cell; this.cells = new Map(); this.glowMode = false; this.list = []; }
   follow(b) { this.pre = b ? b.pre : null; return this; }      // dùng chung nhóm cục bộ của 1 batch khác
   glow(fn) { const o = this.glowMode; this.glowMode = true; fn(); this.glowMode = o; return this; }   // các khối phát sáng (đèn, cửa sổ đêm)
   store(g) {

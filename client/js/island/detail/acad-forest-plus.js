@@ -133,7 +133,7 @@ function addPlanter(b, x, y, z) {
   }
 }
 
-export function buildForestPlus(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, treeSpots }) {
+export function* buildForestPlusSteps(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, treeSpots }) {
   let seed = 8191;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const FL = FOREST.lake;
@@ -366,6 +366,7 @@ export function buildForestPlus(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, t
     addKid(st, x, H(u, v), z, ry, kidCols[k][0], kidCols[k][1]);
   }
 
+  yield;
   const groundMat = matV().clone();
   groundMat.polygonOffset = true;
   groundMat.polygonOffsetFactor = -1;
@@ -402,3 +403,4 @@ export function buildForestPlus(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, t
   ].filter(Boolean);
   g.add(...parts);
 }
+export function buildForestPlus(ctx, g, opts) { for (const _ of buildForestPlusSteps(ctx, g, opts)); }

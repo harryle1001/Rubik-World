@@ -22,8 +22,10 @@ import { shrinkCanvas } from './gltf-tex.js';
 import { updateGlass } from './standard.js';
 
 const HIGH = 21, FOG_HIGH = 1 / Math.sqrt(PHI);   // độ cao coi là "trên cao" (m) · hệ số sương khi bay cao (điện thoại)
-const FAR_K = 89, FAR_MIN = 34, OUTLINE_D = CFG.isMobile ? 13 : 18, SMALL_R = 1.6;   // ngưỡng Fibonacci
-const NOSHADOW_R = CFG.isMobile ? 1.4 : 2.1;                  // vật nhỏ hơn (Fibonacci 2,1 m): không đổ bóng
+const FAR_K = 42, FAR_MIN = 26, OUTLINE_D = CFG.isMobile ? 8 : 8.5, SMALL_R = 2.6, MED_R = 115;   // ngưỡng Fibonacci
+const NOSHADOW_R = CFG.isMobile ? 2.6 : 3.4;                  // vật nhỏ hơn (Fibonacci 3,4 m): không đổ bóng
+const BIG_ENV = /^(ocean|ground|seafloor|meadow|sky|dome|sun|moon|cloud|academy-far|town-ground|waymarks|school-ground)/;
+const NO_SH_NAME = /^(plaza-rubik|glide-pads|mg-signs|shops5-temp-shells)/;
 const _m = new THREE.Matrix4(), _sc = new THREE.Vector3();
 const _s = new THREE.Sphere(), _v = new THREE.Vector3();
 const DEPTH = new Map(), NOSPLIT = /[?&]nosplit/.test(location.search);   // ?nosplit: so sánh khi đo
@@ -40,7 +42,16 @@ export function createPerf(ctx) {
   const back = new WeakMap(), keep = (arr, e) => { let a = back.get(e.o); if (!a) back.set(e.o, a = []); a.push([arr, e]); arr.push(e); };
   function register(o) {
     const ud = o.userData; if (ud._pf) return; ud._pf = 1;
-    if (o.isPoints && o.geometry && o.geometry.attributes.position) { keep(pts, { o, ver: -1, h: false }); return; }
+    if (o.isPoints && o.geometry && o.geometry.attributes.position) {
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      const pr = o.geometry.boundingSphere ? o.geometry.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() : 999;
+      keep(pts, { o, ver: -1, h: false, farH: false, checkD: pr > 0 && pr < 160 }); return;
+    }
+    if (o.isLine && o.geometry) {
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      const lr = o.geometry.boundingSphere ? o.geometry.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() : 999;
+      keep(list, { o, kind: 'line', r: lr }); return;
+    }
     if (!(o.isMesh)) return;
     const g = o.geometry; if (!g || !g.attributes.position) return;
     if (CFG.isMobile && o.material) for (const m of [].concat(o.material)) if (m.map && m.map.isCanvasTexture) { shrinkCanvas(m.map); const t = m.map; if (ctx.idle) ctx.idle(() => ctx.upload(t)); }   // biển chữ canvas lớn: ½ trên điện thoại (gltf-tex.js)
@@ -57,9 +68,11 @@ export function createPerf(ctx) {
         try { o.computeBoundingSphere();   // tư thế gốc × φ (vá ở trên; trước: biến đổi xương từng đỉnh ~650 ms CPU 4× khi nạp VRM → khựng)
           o.frustumCulled = true; } catch (e) { return; }
       }
+      if (o.castShadow && o.boundingSphere && o.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() < 0.9) o.castShadow = false;
       keep(list, { o, kind: ud.outline ? 'outline' : 'skin' }); return;
     }
     if (ud.outline) { o.frustumCulled = true; keep(list, { o, kind: 'outline' }); return; }
+    if (ud.shadowOnly) { o.frustumCulled = true; keep(list, { o, kind: 'sh' }); return; }
     // viền "vỏ ngược" tự làm ở file khu (zone-school, cổng…: MeshBasic mặt sau, dày cố định 2,2 cm, cùng lưới với vật cha) không gắn cờ outline
     //   → ở xa mỏng dưới 1 điểm ảnh, nhấp nháy "rằn rằn" theo mép mái/tường: coi như viền thường (ẩn > 34 m)
     if (!o.isInstancedMesh && o.parent && o.parent.isMesh && o.geometry === o.parent.geometry && mt && mt.isMeshBasicMaterial && mt.side === THREE.BackSide && !mt.transparent) {
@@ -68,29 +81,33 @@ export function createPerf(ctx) {
     const ie = o.isInstancedMesh ? { o, far: false } : null; if (ie) keep(ins, ie);
     if (!o.frustumCulled) {   // vật cố ý luôn vẽ (bầu trời, nước, hiệu ứng) — giữ nguyên; bộ bản sao di chuyển (chim, thuyền, người LOD…): ẩn khi bản sao gần nhất > 89 m
       if (ie && o.count <= 4096) keep(list, Object.assign(ie, { kind: 'iset', ver: -1, n: -1, P: null, r: 0, min: 89 }));
+      else if (/^lighthouse-/.test(o.name)) keep(list, { o, kind: 'fog', r: 8 });
       return;
     }
     if (o.isInstancedMesh) {
+      if (NO_SH_NAME.test(o.name)) o.castShadow = false;
       if (ud.itemR === undefined) {   // InstancedMesh phủ rộng không rõ cỡ từng vật → xét bóng đổ + ẩn cả bộ khi mọi bản sao đều xa
-        if (o.castShadow && o.count > 0) { if (!g.boundingSphere) g.computeBoundingSphere(); o.getMatrixAt(0, _m); _sc.setFromMatrixScale(_m); if (g.boundingSphere.radius * Math.max(_sc.x, _sc.y, _sc.z) * o.matrixWorld.getMaxScaleOnAxis() < NOSHADOW_R) o.castShadow = false; }
+        if (o.castShadow && o.count > 0) { if (!g.boundingSphere) g.computeBoundingSphere(); o.getMatrixAt(0, _m); _sc.setFromMatrixScale(_m); if (g.boundingSphere.radius * Math.max(_sc.x, _sc.y, _sc.z) * o.matrixWorld.getMaxScaleOnAxis() < 7.5) o.castShadow = false; }
         if (o.count <= 4096) keep(list, Object.assign(ie, { kind: 'iset', ver: -1, n: -1, P: null, r: 0, min: FAR_MIN }));   // bộ rải khắp đảo (vòng mốc, pha lê, đèn…): khung hình luôn chạm hình cầu bao lớn → 1 lần vẽ mỗi khung dù bản sao gần nhất ở rất xa
         return;
       }
-      if (ud.itemR < NOSHADOW_R) o.castShadow = false;
+      if (ud.itemR < 7.5) o.castShadow = false;
       if (ud.itemR < SMALL_R) keep(list, Object.assign(ie, { kind: 'inst', r: ud.itemR }));
       return;
     }
     if (!g.boundingSphere) g.computeBoundingSphere();
     const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis();
-    if (r < NOSHADOW_R) o.castShadow = false;
-    if (r < SMALL_R && !o.isSprite) keep(list, { o, kind: 'small', r });
+    if (r < NOSHADOW_R || NO_SH_NAME.test(o.name)) o.castShadow = false;
+    if (o.isSprite) { keep(list, { o, kind: 'fog', r }); return; }
+    if (!ud.noCull && (/^(region-bridge|region-pier)/.test(o.name) || (o.parent && /^(region-bridge|region-pier)/.test(o.parent.name)))) { keep(list, { o, kind: 'fog', r }); return; }
+    if (r < MED_R && !ud.noCull && !BIG_ENV.test(o.name)) keep(list, { o, kind: 'small', r });
   }
   // quét: chỉ gom vật CHƯA đăng ký (rẻ); đăng ký (tính hình cầu bao…) tối đa 1,5 ms/khung → không dồn vài chục ms vào 1 khung
   const pending = [];
   // ---- chia khối gộp lớn thành ô (split.js): chạy dần, ≤ 2 ms/khung (lúc màn che vào game: không giới hạn) ----
   const splitQ = []; let job = null, jobO = null, lastDt = 1 / 60;
   function splitStep() {
-    const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 50 : Math.max(2, lastDt * 100);   // ≤ 1/10 thời gian khung (máy chậm vẫn chia xong trong vài giây)
+    const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 21 : 2;   // luôn giữ ≤ 2 ms/khung khi đang chơi → không dồn spike theo lastDt
     while (performance.now() - t0 < B) {
       if (!job) { jobO = splitQ.shift(); if (!jobO) return; if (!jobO.parent || !jobO.userData._fz || !canSplit(jobO)) { jobO.userData._spq = 0; job = null; continue; } job = split(jobO); }
       if (job.next().done) { if (jobO.userData._sp && jobO.userData._sp.g) jobO.userData._sp.g.dispose(); else jobO.userData._spq = 0; job = null; }   // GPU: bỏ bộ đệm của hình học gốc (giữ bản CPU để hoàn lại nếu cần)
@@ -187,10 +204,14 @@ export function createPerf(ctx) {
     fogByAlt(dt);
     // hạt (Points) đang "cất" dưới đất (mọi điểm y < −50: bụi chân, bọt nước, tia lửa… lúc không dùng) → không vẽ; tính lại khi vị trí đổi
     for (let i = pts.length - 1; i >= 0; i--) { const e = pts[i], o = e.o; if (!o.parent || o.userData._sc !== scanId) { o.userData._pfOut = 1; pts[i] = pts[pts.length - 1]; pts.pop(); continue; }
-      const A = o.geometry.attributes.position; if (!A || A.version === e.ver && !e.dirty) continue; e.ver = A.version;
-      const W = o.matrixWorld.elements, n = Math.min(A.count, o.geometry.drawRange.count); let low = n > 0;
-      for (let j = 0; j < n && low; j++) if (W[1] * A.getX(j) + W[5] * A.getY(j) + W[9] * A.getZ(j) + W[13] > -50) low = false;
-      if (low !== e.h) { e.h = low; hide(o, low); } }
+      const A = o.geometry.attributes.position; if (A && A.version !== e.ver) { e.ver = A.version;
+        const W = o.matrixWorld.elements, n = Math.min(A.count, o.geometry.drawRange.count); let low = n > 0, zero = n > 0;
+        for (let j = 0; j < n && (low || zero); j++) { const ax = A.getX(j), ay = A.getY(j), az = A.getZ(j); if (ax !== 0 || ay !== 0 || az !== 0) zero = false; if (W[1] * ax + W[5] * ay + W[9] * az + W[13] > -50) low = false; }
+        e.h = n === 0 || low || zero;
+      }
+      if (e.checkD) e.farH = near(o) > 89;
+      const mt = o.material, dim = mt && ((mt.transparent && mt.opacity <= 0.025) || (mt.uniforms && ((mt.uniforms.uOp && mt.uniforms.uOp.value <= 0.025) || (mt.uniforms.uN && mt.uniforms.uN.value <= 0.025) || (mt.uniforms.uNight && mt.uniforms.uNight.value <= 0.025 && mt.uniforms.uDay && mt.uniforms.uDay.value <= 0.025) || (mt.uniforms.uA && mt.uniforms.uA.value <= 0.025))));
+      hide(o, e.h || e.farH || !!dim); }
     for (let i = ins.length - 1; i >= 0; i--) { const e = ins[i], o = e.o; if (!o.parent || o.userData._sc !== scanId) { o.userData._pfOut = 1; ins[i] = ins[ins.length - 1]; ins.pop(); continue; } const h = e.far || o.count === 0; if (h !== e.h) { e.h = h; hide(o, h); } }
     if (!list.length) return;
     const k = (ctx.underwater ? 0.5 : ctx.high ? 1 / PHI : 1) * (ctx.perfScale || 1);   // dưới nước nhìn gần hơn; bay cao/chất lượng thấp: ẩn sớm hơn
@@ -199,12 +220,15 @@ export function createPerf(ctx) {
       if (cur >= list.length) cur = 0;
       const i = cur++, e = list[i], o = e.o;
       if (!o.parent || o.userData._sc !== scanId) { hide(o, false); o.userData._pfOut = 1; list.splice(i, 1); cur--; continue; }   // vật đã bị gỡ khỏi cảnh (cả khi cả nhóm cha bị gỡ: lần quét gần nhất không thấy)
-      if (e.kind === 'iset') { if (o.count) e.far = nearInst(e) > Math.max(e.min, FAR_K * e.r) * k; continue; }
+      if (e.kind === 'iset') { if (o.count) e.far = nearInst(e) > Math.min(125, Math.max(e.min, 24 * e.r)) * k; continue; }
       const d = near(o);
       if (e.kind === 'inst') { e.far = d > Math.max(FAR_MIN, FAR_K * e.r) * k; continue; }
       if (e.kind === 'outline') hide(o, d > OUTLINE_D * k);
+      else if (e.kind === 'sh') hide(o, d > 21 * k);
+      else if (e.kind === 'fog') { const fogFar = (scene.fog && scene.fog.far) || 300; hide(o, fogFar <= 150 && d > fogFar + 13); }
+      else if (e.kind === 'line') { const posA = o.geometry.attributes.position, empty = !posA || Math.min(posA.count, o.geometry.drawRange.count) === 0; const mt = o.material, dim = mt && ((mt.transparent && mt.opacity <= 0.025) || (mt.uniforms && ((mt.uniforms.uRain && mt.uniforms.uRain.value <= 0.01 && mt.uniforms.uSnow && mt.uniforms.uSnow.value <= 0.01 && (!mt.uniforms.uHail || mt.uniforms.uHail.value <= 0.01)) || (mt.uniforms.uN && mt.uniforms.uN.value <= 0.025) || (mt.uniforms.uOp && mt.uniforms.uOp.value <= 0.025)))); hide(o, empty || !!dim || (e.r > 0 && e.r < 120 && d > 55 * k)); }
       else if (e.kind === 'skin') hide(o, d > FAR_K * k);
-      else hide(o, d > Math.max(FAR_MIN, FAR_K * e.r) * k);
+      else hide(o, d > (e.r < SMALL_R ? Math.max(FAR_MIN, FAR_K * e.r) : Math.min(135, Math.max(55, 8 * e.r))) * k);
     }
   }
   return { update, scan, list, frozen, splitQ };

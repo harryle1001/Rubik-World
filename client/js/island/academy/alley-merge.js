@@ -35,7 +35,7 @@ export async function mergeModels(list, root, opts = {}) {
     });
   });
   const out = [], M = new THREE.Matrix4(), N = new THREE.Matrix3(), v = new THREE.Vector3(), n = new THREE.Vector3(), uv = new THREE.Vector3(), col = new THREE.Color();
-  let t0 = performance.now(); const pause = async () => { if (performance.now() - t0 > 6) { await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); } };   // nhường luồng chính ~6 ms/lượt → gộp hàng nghìn đỉnh không khựng
+  let t0 = performance.now(); const pause = async () => { if (performance.now() - t0 > 4) { await (typeof requestAnimationFrame === 'function' ? new Promise(r => requestAnimationFrame(r)) : new Promise(r => setTimeout(r, 0))); t0 = performance.now(); } };   // nhường theo khung rAF → tránh 2 phần dồn chung 1 khung
   for (const [key, G] of groups) {
     await pause();
     let nv = 0, ni = 0;

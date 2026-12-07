@@ -23,7 +23,7 @@ export function buildDetail(ctx, root) {
   const P = makePlacer(ctx, [cx - 48, cz - 48, cx + 44, cz + 48], [[cx - 30, gz - 2.8, xf + 2, gz + 2.8], { x: cx, z: cz, rx: 6.45, rz: 6.45 }, [cx - 3.2, cz + 10.6, cx + 3.2, cz + 13.4]], avoid);
 
   // ===== 1) ĐÀI PHUN NƯỚC QUANH BỆ RUBIK (r = 4,86 → 6,24 m): nước xanh dịu + viền đá + 8 tia phun trắng =====
-  { const N = 21, rIn = 4.86, rW = 5.98, rRim = 6.24, yW = yP + 0.14;
+  { const N = 13, rIn = 4.86, rW = 5.98, rRim = 6.24, yW = yP + 0.14;
     const waterCol = mutedCol('rubikB', 'glass', 0.42);
     for (let i = 0; i < N; i++) {
       const a = TAU * (i + 0.5) / N, ry = -(a + PI / 2);
@@ -37,7 +37,7 @@ export function buildDetail(ctx, root) {
       const a = PI / 8 + k * PI / 4, [fx, fz] = at(5.46, a);
       A.cone(fx, yW + 0.02, fz, 0.14, 1.15, 'flowerWhite', 6);
       A.sph(fx, yW + 1.24, fz, 0.11, 'flowerWhite');
-      for (let j = 0; j < 4; j++) { const ja = a + j * PI / 2; A.sph(fx + Math.cos(ja) * 0.22, yW + 0.65 - (j % 2) * 0.22, fz + Math.sin(ja) * 0.22, 0.06, 'flowerWhite'); }
+      for (let j = 0; j < 2; j++) { const ja = a + j * PI; A.sph(fx + Math.cos(ja) * 0.22, yW + 0.65 - (j % 2) * 0.22, fz + Math.sin(ja) * 0.22, 0.06, 'flowerWhite'); }
     }
     ctx.colliders = ctx.colliders || [];
     ctx.colliders.push({ x: cx, z: cz, r: 6.32 });
@@ -54,10 +54,10 @@ export function buildDetail(ctx, root) {
         A.flat(x, yy, z, w, d, cols[i % cols.length], ry);
       }
     };
-    ring(6.26, 6.40, 24, ['stoneCreamD', 'brass'], 0, yP + 0.012);
-    ring(6.40, 6.92, 34, [tileY, tileR, tileB, tileG, tileO, 'stoneCreamL'], 0, yP + 0.015);
-    ring(7.62, 8.26, 42, [tileB, 'stoneCreamL', tileR, tileY, tileG, tileO], 0.5, yP + 0.015);
-    ring(8.26, 8.40, 24, ['stoneCreamD', 'brass'], 0, yP + 0.012);
+    ring(6.26, 6.40, 16, ['stoneCreamD', 'brass'], 0, yP + 0.012);
+    ring(6.40, 6.92, 21, [tileY, tileR, tileB, tileG, tileO, 'stoneCreamL'], 0, yP + 0.015);
+    ring(7.62, 8.26, 24, [tileB, 'stoneCreamL', tileR, tileY, tileG, tileO], 0.5, yP + 0.015);
+    ring(8.26, 8.40, 16, ['stoneCreamD', 'brass'], 0, yP + 0.012);
     for (const a of [PI * 0.25, PI * 0.75, PI * 1.25, PI * 1.75]) {
       const [rx, rz] = at(10.6, a), ry = -(a + PI / 2);
       A.flat(rx, yP + 0.013, rz, 2.8, 1.35, 'stoneCreamD', ry);
@@ -131,13 +131,13 @@ export function buildDetail(ctx, root) {
   }
   // cụm hoa bụi: viền ngoài bùng binh và trong sân (không viền/bóng)
   { let n = 0;
-    for (let k = 0; k < 64 && n < 12; k++) { const a = k * 0.4 + 0.1, r = 11.8 + (k % 2) * 0.4, [x, z] = at(r, a); if (angDiff(a, 0) < 0.3 || angDiff(a, PI) < 0.3) continue; if (P.take(x, z, 0.42)) { flowerPatch(A, x, gy(x, z), z, R, n++); } }
-    for (let k = 0; k < 24 && n < 20; k++) { const a = k * PI / 12 + 0.13, [x, z] = at(RO + 2.0, a); if (angDiff(a, 0) < 0.32 || angDiff(a, PI) < 0.32) continue; if (!onFore(x, z) && P.take(x, z, 0.42)) { flowerPatch(A, x, gy(x, z), z, R, n++); } } }
+    for (let k = 0; k < 64 && n < 8; k++) { const a = k * 0.55 + 0.1, r = 11.8 + (k % 2) * 0.4, [x, z] = at(r, a); if (angDiff(a, 0) < 0.3 || angDiff(a, PI) < 0.3) continue; if (P.take(x, z, 0.42)) { flowerPatch(A, x, gy(x, z), z, R, n++); } }
+    for (let k = 0; k < 24 && n < 13; k++) { const a = k * PI / 12 + 0.13, [x, z] = at(RO + 2.0, a); if (angDiff(a, 0) < 0.32 || angDiff(a, PI) < 0.32) continue; if (!onFore(x, z) && P.take(x, z, 0.42)) { flowerPatch(A, x, gy(x, z), z, R, n++); } } }
   // ===== 7) DÂY CỜ ĐUÔI NHEO giăng giữa 8 cột đèn trong (độ cao 3,45 m) + 4 dây ngoài =====
-  for (let k = 0; k < 8; k++) { const a0 = PI / 8 + k * PI / 4, a1 = a0 + PI / 4, [x0, z0] = at(RP - 1, a0), [x1, z1] = at(RP - 1, a1); bunting(A, x0, yP + 3.45, z0, x1, yP + 3.45, z1, 9, 0.42, k); }
-  for (const k of [2, 3, 4, 5]) { const a0 = PI / 8 + k * PI / 4, a1 = a0 + PI / 4, [x0, z0] = at(RO + 1.35, a0), [x1, z1] = at(RO + 1.35, a1); bunting(A, x0, Y + 3.45, z0, x1, Y + 3.45, z1, 11, 0.55, k + 2); }
-  // ===== 8) HỌC SINH ×16: tụm quanh đài phun, vòng ghế và dãy quầy trái =====
-  for (let t = 0; t < 3000 && placed.kid < 16; t++) {
+  for (let k = 0; k < 8; k++) { const a0 = PI / 8 + k * PI / 4, a1 = a0 + PI / 4, [x0, z0] = at(RP - 1, a0), [x1, z1] = at(RP - 1, a1); bunting(A, x0, yP + 3.45, z0, x1, yP + 3.45, z1, 6, 0.42, k); }
+  for (const k of [2, 3, 4, 5]) { const a0 = PI / 8 + k * PI / 4, a1 = a0 + PI / 4, [x0, z0] = at(RO + 1.35, a0), [x1, z1] = at(RO + 1.35, a1); bunting(A, x0, Y + 3.45, z0, x1, Y + 3.45, z1, 7, 0.55, k + 2); }
+  // ===== 8) HỌC SINH ×10: tụm quanh đài phun, vòng ghế và dãy quầy trái =====
+  for (let t = 0; t < 2000 && placed.kid < 10; t++) {
     const zone = placed.kid < 6 ? 0 : placed.kid < 11 ? 1 : 2;
     const a = zone === 2 ? PI * (0.72 + R() * 0.55) : R() * TAU;
     const r = zone === 0 ? 6.6 + R() * 1.4 : zone === 1 ? 9.2 + R() * 2.0 : 17.2 + R() * 3.8;
@@ -148,14 +148,12 @@ export function buildDetail(ctx, root) {
   // mảng cỏ tươi 2,5 cm + cây/bụi InstancedMesh theo đúng tỉ lệ concept (~78 % xanh nhiều tông, ~15 % vàng-lục dịu, ~7 % thu dịu)
   const lawnReg = [cx - 46, cz - 46, cx + 4, cz + 46];
   const outOk = (x, z) => Math.hypot(x - cx, z - cz) > RO + 4.8 && !onFore(x, z) && !(x > cx - 24 && x < cx + 10 && z > cz - 24 && z < cz + 14);
-  grassPatches(A, P, R, lawnReg, 26, hg, 2.0, 4.4, ['grass', 'meadow', 'grassD'], (x, z) => Math.hypot(x - cx, z - cz) > RO + 4.8 && !onFore(x, z));
-  // 24 cây xanh nhiều khối + điểm nhấn vàng dịu rải hợp lý, 100 % InstancedMesh (không kẹo mút, không chắn quầy trái)
-  const instList = scatterTrees(P, R, lawnReg, 48, 2.1, [0], hg, outOk)
-    .concat(scatterTrees(P, R, lawnReg, 28, 0.9, [4], hg, outOk));
-  placed.tree = instList.filter(t => t[5] !== 4).length;
-  // cỏ chân vật ngoài sân
-  const tufts = []; for (let t = 0; t < 180 && tufts.length < 85; t++) { const a = R() * TAU, r = RO + 1.4 + R() * 22, [x, z] = at(r, a); if (P.free(x, z, 0.3)) tufts.push([x, hg(x, z) - 0.02, z, 0.8 + R() * 0.7, R() * TAU]); }
-  const g = finish(root, 'plaza-detail', A, tufts, ctx, treeLayer(instList, 'plaza', ctx));
+  grassPatches(A, P, R, lawnReg, 10, hg, 2.0, 4.4, ['grass', 'meadow', 'grassD'], (x, z) => Math.hypot(x - cx, z - cz) > RO + 4.8 && !onFore(x, z));
+  // cây xanh nhiều khối + bụi gộp vào foliage → bớt draw call
+  const instList = scatterTrees(P, R, lawnReg, 13, 2.4, [0], hg, outOk);
+  for (let b = 0; b < 8; b++) { const x = lawnReg[0] + R() * (lawnReg[2] - lawnReg[0]), z = lawnReg[1] + R() * (lawnReg[3] - lawnReg[1]); if (outOk(x, z) && P.take(x, z, 0.9)) A.folIco(x, hg(x, z) + 0.36, z, 0.52, b % 2 ? 'grass' : 'leaf', 0.76, b); }
+  placed.tree = instList.length;
+  const g = finish(root, 'plaza-detail', A, [], ctx, treeLayer(instList, 'plaza', ctx));
   g.userData.counts = Object.assign({}, A.n, placed, { instTrees: instList.length });
   return g;
 }

@@ -17,7 +17,7 @@ import { enqueueHeavy } from '../smooth.js';
 const HOUSE_IDS = ['long', 'phung', 'lan', 'quy'];
 export function createVrmNpc(ctx) {
   // mỗi VRM ≈ 10–14 lưới có xương → khống chế MAX + co theo draw call thật (≤ 135) + giãn nạp qua enqueueHeavy
-  const M = CFG.isMobile, MAX = +(new URLSearchParams(location.search).get('vrmMax') || (M ? 1 : 2)), NEAR = 5, FAR = M ? 9 : 13, HY = 2, POOL = M ? MAX * 2 + 2 : MAX * 2, GAP = M ? 3 : 1.618;
+  const M = CFG.isMobile, MAX = +(new URLSearchParams(location.search).get('vrmMax') || (M ? 0 : 1)), NEAR = 5, FAR = M ? 8 : 11, HY = 2, POOL = M ? 2 : MAX * 2, GAP = M ? 3 : 1.618;
   let lastLoad = -1e9;
   const st = { on: !weakDevice(), attached: 0, loads: 0, loadMs: 0, n: 0 };
   const reg = []; let seq = 0, loading = false, t = 0;
@@ -82,7 +82,7 @@ export function createVrmNpc(ctx) {
   function budget(dt) {
     if (!ctx.post || (capT += dt) < 1) return; capT = 0;
     const I = ctx.renderer.info, ar = I.autoReset, post = ctx.post, r = post.render;
-    post.render = function () { post.render = r; I.autoReset = false; I.reset(); r.call(this); const c = I.render.calls; I.autoReset = ar; if (c > 135 && cap > 0) cap--; else if (c < 110 && cap < MAX) cap++; };
+    post.render = function () { post.render = r; I.autoReset = false; I.reset(); r.call(this); const c = I.render.calls; I.autoReset = ar; if (c > 115 && cap > 0) cap--; else if (c < 95 && cap < MAX) cap++; };
   }
   function update(dt) {
     budget(dt);

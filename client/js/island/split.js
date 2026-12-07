@@ -7,7 +7,7 @@
 // (đổi màu đỉnh, uv…) hoặc thay hình học → tự hoàn lại như cũ. Chia dần (nhiều khung, ≤ ngân sách ms/khung) → không khựng.
 import * as THREE from 'three';
 
-const MIN_R = 89, MIN_TRI = 5000, MIN_CELL = 1500;   // chỉ chia lưới bán kính ≥ 89 m, ≥ 5 000 tam giác, trung bình ≥ 1 500 tam giác/ô (đo: chia nhỏ hơn thì thêm lần vẽ nhiều hơn số tam giác bớt được)
+const MIN_R = 144, MIN_TRI = 24000, MIN_CELL = 3500;   // chỉ chia lưới bán kính ≥ 144 m, ≥ 24 000 tam giác, trung bình ≥ 3 500 tam giác/ô (không băm lưới 15k thành 8 call)
 const SKIP = /^(ground|seafloor|ocean|sky)|water/i;
 const EMPTY = new THREE.BufferGeometry(); EMPTY.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3)); EMPTY.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0); EMPTY.boundingBox = new THREE.Box3();
 const ver = g => { let s = g.index ? g.index.version : 0; for (const k in g.attributes) s += g.attributes[k].version; return s; };
@@ -31,7 +31,7 @@ export function* split(o) {
   }
   // cỡ ô nhỏ nhất (89 → 144 → 233 m) cho ≤ 6 ô: lưới thưa trải rộng (cột đèn khắp đảo…) không bị băm thành hàng chục lần vẽ vụn
   let C = 0, keys = null;
-  for (const c of [89, 144, 233]) { const set = new Set(); for (let t = 0; t < n; t++) set.add(Math.floor(X[t] / c) * 4096 + Math.floor(Z[t] / c)); C = c; keys = set; if (set.size <= 6) break; yield; }
+  for (const c of [89, 144, 233]) { const set = new Set(); for (let t = 0; t < n; t++) { set.add(Math.floor(X[t] / c) * 4096 + Math.floor(Z[t] / c)); if ((t & 4095) === 4095) yield; } C = c; keys = set; if (set.size <= 6) break; yield; }
   if (keys.size < 2 || n / keys.size < MIN_CELL) { o.userData._sp = 'one'; return; }   // ít tam giác mỗi ô: chia không lợi (thêm lần vẽ)
   const cells = new Map();
   for (let t = 0; t < n; t++) { const key = Math.floor(X[t] / C) * 4096 + Math.floor(Z[t] / C); let a = cells.get(key); if (!a) cells.set(key, a = []); a.push(t); }
@@ -39,9 +39,10 @@ export function* split(o) {
   const kids = [];
   for (const tris of cells.values()) {
     const map = new Map(), order = [], I = [];
-    for (const t of tris) for (let k = 0; k < 3; k++) { const i = vi(t * 3 + k); let j = map.get(i); if (j === undefined) { j = order.length; map.set(i, j); order.push(i); } I.push(j); }
+    for (let ti = 0; ti < tris.length; ti++) { const t = tris[ti]; for (let k = 0; k < 3; k++) { const i = vi(t * 3 + k); let j = map.get(i); if (j === undefined) { j = order.length; map.set(i, j); order.push(i); } I.push(j); } if ((ti & 2047) === 2047) yield; }
     const cg = new THREE.BufferGeometry();
     for (const name in g.attributes) {
+      if (order.length > 4096) yield;
       const A = g.attributes[name], IL = A.isInterleavedBufferAttribute, src = IL ? A.data.array : A.array, st = IL ? A.data.stride : A.itemSize, off = IL ? A.offset : 0, s = A.itemSize, arr = new src.constructor(order.length * s);
       for (let j = 0; j < order.length; j++) { const b = order[j] * st + off; for (let c = 0; c < s; c++) arr[j * s + c] = src[b + c]; }   // chép giá trị THÔ (getComponent giải chuẩn hoá → hỏng thuộc tính nén Int16/Uint8)
       cg.setAttribute(name, new THREE.BufferAttribute(arr, s, A.normalized));

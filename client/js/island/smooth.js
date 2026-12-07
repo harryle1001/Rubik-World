@@ -8,11 +8,12 @@ import { CFG } from './config.js';
 
 // Hàng chờ tài nguyên nặng dùng chung (GLB / VRM / InstancedMesh): sau khi mở màn che, tối đa 1 tài nguyên nặng / khung hình
 const _hq = [];
-let _veil = () => true, _heavyHooked = false;
+let _veil = () => true, _heavyHooked = false, _pw = null;
 export function enqueueHeavy(fn) {
   if (!_heavyHooked || _veil()) return Promise.resolve().then(fn);
   return new Promise((res, rej) => _hq.push(() => Promise.resolve().then(fn).then(res, rej)));
 }
+export function prewarmAny(root) { return _pw ? _pw(root) : Promise.resolve(); }
 
 export function createSmooth(ctx) {
   const BUDGET = CFG.isMobile ? 5 : 8;
@@ -60,10 +61,11 @@ export function createSmooth(ctx) {
       const part = objs.slice(i, i + 3);
       waits.push(new Promise(r => q.push(() => compilePart(part, full).then(r, r))));
     }
-    for (const t of texs) q.push(() => ctx.upload(t));
+    for (const t of texs) waits.push(new Promise(r => q.push(() => { ctx.upload(t); r(); })));
     if (!waits.length) return Promise.resolve();
     return Promise.all(waits);
   };
+  _pw = ctx.prewarm;
   let heavyBusy = false;
   return {
     // gọi cuối mỗi khung (sau vẽ): chạy việc chờ tới khi hết ngân sách + tối đa 1 việc nặng / khung
@@ -71,11 +73,11 @@ export function createSmooth(ctx) {
       if (waiters.length) { const w = waiters.splice(0); for (const r of w) r(); }
       const isV = veiled();
       if (_hq.length) {
-        if (isV) { const t0h = performance.now(); while (_hq.length && performance.now() - t0h < 34) { const fn = _hq.shift(); try { fn(); } catch (e) { console.error('heavy', e); } } }
+        if (isV) { const t0h = performance.now(); while (_hq.length && performance.now() - t0h < 13) { const fn = _hq.shift(); try { fn(); } catch (e) { console.error('heavy', e); } } }
         else if (!heavyBusy) { heavyBusy = true; const fn = _hq.shift(); Promise.resolve().then(fn).catch(e => console.error('heavy', e)).finally(() => { heavyBusy = false; }); }
       }
       if (!q.length) return;
-      const t0 = performance.now(), B = isV ? 55 : BUDGET;   // màn chuyển/màn tải đang che: không ai thấy khựng → làm nhanh
+      const t0 = performance.now(), B = isV ? 21 : BUDGET;   // màn che vẫn giới hạn ≤ 21 ms để chuyển cảnh không rớt > 100 ms
       while (q.length && performance.now() - t0 < B) { const fn = q.shift(); try { fn(); } catch (e) { console.error('smooth', e); } }
     },
     get pending() { return q.length + _hq.length; },   // ocean.js: còn việc → chưa vẽ dưới màn chuyển

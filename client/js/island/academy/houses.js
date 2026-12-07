@@ -123,11 +123,11 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
   }
 
   // ---------- Đại sảnh: bệ + quả cầu, 4 cờ nhà (cuộn → rủ xuống), cột sáng + vầng sáng màu nhà ----------
-  let g = null, orb = null, banners = [], beam = null, wash = null, fx = 0, fxCol = new THREE.Color(), glassM = null, sand = null, plaque = null, plaqueC = null, tRank = 0;
+  let g = null, orb = null, banners = [], beam = null, wash = null, fx = 0, fxCol = new THREE.Color(), glassM = null, sand = null, plaque = null, plaqueC = null, tRank = 0, ready = false;
   const [ou, ov] = HALL_HOUSE.orb;
   function build() {
-    if (g) return;
-    const [cx, cz] = toWorld(0, 0); g = new THREE.Group(); g.name = 'academy-houses-hall'; g.position.set(cx, 0, cz);   // x = v, z = u
+    if (g) return; ready = false;
+    const [cx, cz] = toWorld(0, 0); g = new THREE.Group(); g.name = 'academy-houses-hall'; g.visible = false; g.position.set(cx, 0, cz);   // x = v, z = u
     const b = new Batch(), wood = '#6e4a30', stone = '#9a9286', gold = '#d4a24a';
     b.cyl(ov, Y, ou, 0.62, 0.34, stone, 8, 0.55); b.cyl(ov, Y + 0.34, ou, 0.3, 0.8, stone, 8, 0.24); b.cyl(ov, Y + 1.14, ou, 0.42, 0.12, gold, 8);   // bệ cầu
     const bu = Hh.u0 + 1.75, top = Y + 13;
@@ -153,8 +153,9 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     wash = new THREE.Mesh(new THREE.BoxGeometry(Hh.v1 - Hh.v0 - 3.4, Hh.h - 0.4, Hh.u1 - Hh.u0 - 3.4), beam.material.clone()); wash.position.set(0, Y + Hh.h / 2, (Hh.u0 + Hh.u1) / 2); wash.material.side = THREE.BackSide;
     beam.visible = wash.visible = false; g.add(beam, wash);
     ctx.scene.add(g);
+    if (ctx.prewarm) ctx.prewarm(g).then(() => { ready = true; }); else ready = true;
   }
-  function unbuild() { if (!g) return; ctx.scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); g = null; banners = []; }
+  function unbuild() { if (!g) return; ready = false; ctx.scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); g = null; banners = []; }
 
   function reveal(id, first) {
     const h = HOUSE[id]; busy = false; fx = 5; fxCol.set(h.col); wear();
@@ -210,7 +211,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     if (wearFor !== (houseId() ? houseId() + capeKey() : null)) wear();
     hookReward();
     if (wearMesh) wearMesh.visible = !player.vehicle;
-    if (!g) return;
+    if (!g || !ready) return;
     const [hx, hz] = toWorld((Hh.u0 + Hh.u1) / 2, 0), near = Math.hypot(player.pos.x - hx, player.pos.z - hz) < NEAR; g.visible = near;
     if (!near) return;
     const id = houseId();

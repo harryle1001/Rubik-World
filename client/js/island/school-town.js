@@ -61,7 +61,7 @@ export function createSchoolTown(ctx) {
     // nền có màu theo vùng, mỗi khối 1 tấm
     const c = new THREE.Color(), gmat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap });
     for (const b of BLOCKS) {
-      const [x0, z0, x1, z1] = b.r, W = Math.round((x1 - x0) / 1.5), D = Math.round((z1 - z0) / 1.5), geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, W, D); geo.rotateX(-Math.PI / 2);
+      const [x0, z0, x1, z1] = b.r, W = Math.round((x1 - x0) / 4.5), D = Math.round((z1 - z0) / 4.5), geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, W, D); geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i) + (x0 + x1) / 2, z = pos.getZ(i) + (z0 + z1) / 2, q = to2(Math.min(x, x1 - 0.01), Math.min(z, z1 - 0.01)) || [0, 0]; let reg = 'north'; try { reg = q[0] < 0 ? 'plaza' : RS.regionAt(q[0], q[1]); } catch (e) {}

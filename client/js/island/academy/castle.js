@@ -68,10 +68,10 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
   const K = makeKit(B, { far, Y, ground }), { boxes, tips, solid, winAt, range, tower } = K;
   const { box: X, H, T } = L;
   // --- 4 dãy bao quanh ---
-  range(X.u1 - T, X.u1, -X.hv, X.hv, H, 8, [[-L.gate, L.gate]], 13, 1, [[-16.4, -11.6]]);                              // mặt tiền + cổng 11 × 13 m
-  range(X.u0, X.u0 + T, -X.hv, X.hv, H, 8, [[-L.back, L.back]], 8, -1);                              // dãy sau + cổng sau 8 × 8 m
-  range(X.u0, X.u1, -X.hv, -X.hv + T, H, 8, [[L.bridge.u - 3.5, L.bridge.u + 3.5]], 8, -1);          // dãy tây (cửa ra cầu)
-  range(X.u0, X.u1, X.hv - T, X.hv, H, 8, [], 8, 1);                                                  // dãy đông
+  range(X.u1 - T, X.u1, -X.hv, X.hv, H, 8, [[-L.gate, L.gate]], 13, 1, [[-16.4, -11.6]]); yield;                             // mặt tiền + cổng 11 × 13 m
+  range(X.u0, X.u0 + T, -X.hv, X.hv, H, 8, [[-L.back, L.back]], 8, -1); yield;                             // dãy sau + cổng sau 8 × 8 m
+  range(X.u0, X.u1, -X.hv, -X.hv + T, H, 8, [[L.bridge.u - 3.5, L.bridge.u + 3.5]], 8, -1); yield;         // dãy tây (cửa ra cầu)
+  range(X.u0, X.u1, X.hv - T, X.hv, H, 8, [], 8, 1);                                                 // dãy đông
   yield;
   // --- 2 dãy ngăn 3 sân (lối qua giữa) ---
   range(X.u0 + T, X.u1 - T, -40, -32, 13, 5, [[-L.pass, L.pass]]);
@@ -99,6 +99,7 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
   wall.box(vw - 0.5, vw, yC, yC + 1.1, VIA.uA - vw, VIA.uA + vw, C_WALL_D); solid(VIA.uA - vw, VIA.uA + vw, vw - 0.5, vw, yC + 1.1);
   K.arcade('u', VIA.uA + vw, VIA.uB1 + 1, 0, yC, Y + sl, vw);       // nhánh B → mép vách, cổng sau
   // tháp thiên văn: thân dưới r 8 tới 55 m, ban công r 10,5, thân trên r 6 tới 89 m, mái nón 21 m
+  yield;
   const A = L.astro;
   wall.cyl(A.v, Y - 3, A.u, A.r, A.h1 + 3, C_WALL, seg, A.r * 0.95);
   wall.cyl(A.v, Y + A.h1 - 0.5, A.u, A.deck, 0.8, C_WALL_D, seg + 6);
@@ -193,21 +194,21 @@ export function castleFarGeo() {
 
 // ---------- vật liệu đá: A = toon thuần · B = toon + vân đá/rêu (canvas 512, chiếu tam diện theo toạ độ thế giới) ----------
 export function stoneTexture() {
-  const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); let s = 21;
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); let s = 21;
   const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   g.fillStyle = '#8c8880'; g.fillRect(0, 0, N, N);
-  const rowH = 32;   // 16 hàng đá / 512 px; viên dài 55–89 px (Fibonacci), so le
+  const rowH = 16;   // 16 hàng đá / 256 px; viên dài 28–45 px, so le
   for (let y = 0; y < N; y += rowH) {
-    let x = (y / rowH) % 2 ? -34 : 0;
+    let x = (y / rowH) % 2 ? -17 : 0;
     while (x < N) {
-      const w = 55 + r() * 34, k = 118 + r() * 34 | 0, mo = r() < 0.18;
-      g.fillStyle = `rgb(${k},${k - 3},${k - 9})`; g.fillRect(x + 2, y + 2, w - 3, rowH - 3);
-      for (let i = 0; i < 21; i++) { const q = k - 21 + r() * 34 | 0; g.fillStyle = `rgba(${q},${q},${q - 6},.35)`; g.fillRect(x + 2 + r() * (w - 8), y + 2 + r() * (rowH - 8), 2 + r() * 8, 2 + r() * 5); }
-      if (mo) { g.fillStyle = 'rgba(86,112,70,.45)'; g.fillRect(x + 2, y + rowH - 9, w - 3, 7); }
+      const w = 28 + r() * 17, k = 118 + r() * 34 | 0, mo = r() < 0.18;
+      g.fillStyle = `rgb(${k},${k - 3},${k - 9})`; g.fillRect(x + 1, y + 1, w - 2, rowH - 2);
+      for (let i = 0; i < 10; i++) { const q = k - 21 + r() * 34 | 0; g.fillStyle = `rgba(${q},${q},${q - 6},.35)`; g.fillRect(x + 1 + r() * Math.max(1, w - 4), y + 1 + r() * (rowH - 4), 1 + r() * 4, 1 + r() * 3); }
+      if (mo) { g.fillStyle = 'rgba(86,112,70,.45)'; g.fillRect(x + 1, y + rowH - 5, w - 2, 4); }
       x += w;
     }
   }
-  for (let i = 0; i < 89; i++) { g.fillStyle = `rgba(70,96,60,${0.08 + r() * 0.14})`; g.beginPath(); g.arc(r() * N, r() * N, 4 + r() * 21, 0, 6.29); g.fill(); }   // vệt rêu loang
+  for (let i = 0; i < 42; i++) { g.fillStyle = `rgba(70,96,60,${0.08 + r() * 0.14})`; g.beginPath(); g.arc(r() * N, r() * N, 2 + r() * 11, 0, 6.29); g.fill(); }   // vệt rêu loang
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 let _tex = null;
@@ -239,9 +240,11 @@ export function* buildCastleSteps(ctx) {
   add(B.wall.build(), stone, true);
   yield;
   const detail = add(B.det.build(), stone, true), hallRoof = add(B.hallRoof.build(), stone, true);
+  yield;
   add(B.fr.build(), stone, false).name = 'academy-cloister';   // không đổ bóng: thêm 0 lần vẽ ở pass bóng
   const merl = instMesh(MERLON, C_WALL_D, inst.merlon, stone), arch = instMesh(ARCH_GEO, C_WALL, inst.arch, stone);   // răng cưa · nhịp vòm (instancing)
   g.add(merl, arch);
+  yield;
   add(B.glow.build(), mat('lampGlow'), false);
   const winMat = new THREE.MeshBasicMaterial({ color: '#3a4250', vertexColors: true, toneMapped: false }), DAY = new THREE.Color('#3a4250'), NIGHT = new THREE.Color('#ffffff');   // kính màu: ngày sẫm, đêm sáng rực
   // G7a: kính đố chì hình thoi (lưới theo toạ độ thế giới, ô 0,34 m) + ban đêm chỉ ~1/2 ô cửa sáng ấm #ffc35a (băm theo ô 4,2 m — đổi theo giờ),

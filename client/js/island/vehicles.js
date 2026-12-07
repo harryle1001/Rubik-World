@@ -73,7 +73,26 @@ export function createVehicles(ctx) {
   let clock = 0;
   const all = [];
   const register = v => { if (!all.includes(v)) all.push(v); if (!v.group.parent) scene.add(v.group); return v; };
-  const park = (v, x, z, ry) => { v.group.position.set(x, v.type === 'boat' ? waterY(x, z) : sup(x, z), z); v.group.rotation.set(0, ry, v.tilt || 0); if (v.stand) v.stand.rotation.x = 0; return register(v); };   // xe đạp đỗ: dựng chân chống, hơi nghiêng trái
+  const _inv = new THREE.Matrix4(), _rel = new THREE.Matrix4();
+  function bakeBike(v) {
+    if (v.type !== 'bike' || v.skinned || v._parked) return;
+    v.group.updateMatrixWorld(true);
+    _inv.copy(v.group.matrixWorld).invert();
+    const kids = v.group.children.slice(), parts = [];
+    v.group.traverse(o => {
+      if (!o.isMesh || o.userData.outline || !o.visible) return;
+      let g = o.geometry; if (!g || !g.attributes.position || !g.attributes.color) return;
+      g = g.index ? g.toNonIndexed() : g.clone();
+      for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'color') g.deleteAttribute(k);
+      _rel.multiplyMatrices(_inv, o.matrixWorld); g.applyMatrix4(_rel); parts.push(g);
+    });
+    if (!parts.length) return;
+    const m = new THREE.Mesh(mergeGeos(parts), colorMat); m.name = 'bike-parked'; m.receiveShadow = true; m.castShadow = false;
+    for (const c of kids) c.visible = false;
+    v._kids = kids; v._parked = m; v.group.add(m);
+    v._unbake = () => { if (!v._parked) return; v._parked.removeFromParent(); v._parked.geometry.dispose(); v._parked = null; for (const c of v._kids) c.visible = true; };
+  }
+  const park = (v, x, z, ry) => { v.group.position.set(x, v.type === 'boat' ? waterY(x, z) : sup(x, z), z); v.group.rotation.set(0, ry, v.tilt || 0); if (v.stand) v.stand.rotation.x = 0; bakeBike(v); return register(v); };   // xe đạp đỗ: dựng chân chống, gộp 1 lưới nhẹ
   const BOAT_MODE = { speed: 5.2, boost: 1.4, turn: 1.8, accel: 1.618, water: true, anim: 'sit', seat: -0.05, seatZ: -0.35, camAdd: 2.5, waterY: (x, z) => waterY(x, z) };
   const BALLOON_MODE = { speed: 6.5, turn: 1.2, accel: 1, fly: true, climb: 4, lift: 0, maxAlt: 75, anim: 'idle', seat: 0.12, seatZ: 0, camAdd: 9 };
   const boat = c => Object.assign(makeBoat(c), { mode: BOAT_MODE });
@@ -118,6 +137,7 @@ export function createVehicles(ctx) {
   const say = (v, txt, ms = 3500) => ctx.toast(txt, ms);
   function mount(v) {
     if (cur || pl.frozen) return;
+    if (v._unbake) v._unbake();
     cur = v; lastRot = null; lastSp = 0; cad = steer = vy = 0; update.py = update.px = undefined; mA = v.type === 'bike' ? 0 : 1; mDir = 1; grade = stand = bumpT = bounce = downW = 0; gradeSt.v = standSt.v = downSt.v = 0; lean = roll = pitch = 0; leanSt.v = rollSt.v = pitchSt.v = 0; const g = v.group, x = g.position.x, z = g.position.z, r = g.rotation.y;
     if (v.type === 'boat') pl.teleport(x, z, waterY(x, z));
     else pl.teleport(x, z, v.mode.fly ? Math.max(g.position.y, supB(x, z, g.position.y)) : supB(x, z, g.position.y));   // trên mái: không tụt vào nhà

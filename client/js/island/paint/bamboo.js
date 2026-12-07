@@ -23,8 +23,8 @@ function leafTex() {
 
 function clumpGeos(rnd) {
   const culms = [], leaves = [], col = new THREE.Color();
-  for (let i = 0; i < 8; i++) {
-    const a = i * TAU / 8 + rnd() * 0.5, r0 = 0.15 + rnd() * 0.3, H = 5.5 + rnd() * 3.4, lean = 0.1 + rnd() * 0.16, segs = 4;
+  for (let i = 0; i < 5; i++) {
+    const a = i * TAU / 5 + rnd() * 0.5, r0 = 0.15 + rnd() * 0.3, H = 5.5 + rnd() * 3.4, lean = 0.1 + rnd() * 0.16, segs = 3;
     const g = new THREE.CylinderGeometry(0.045, 0.06, H, 5, segs, true).translate(0, H / 2, 0), p = g.attributes.position, c = new Float32Array(p.count * 3);
     for (let k = 0; k < p.count; k++) {
       const y = p.getY(k), t = y / H, bend = lean * H * t * t;   // thân cong vồng ra ngoài
@@ -69,7 +69,7 @@ export function createBamboo(ctx) {
   function update() {
     const c = camera.position, far = !spots.length || ctx.underwater && ctx.underwater.on || ctx.mgActive;
     let near = 1e9; if (!far) for (const ce of centers) near = Math.min(near, Math.hypot(c.x - ce[0], c.z - ce[1]) - 89);
-    const v = !far && near < 144; if (culms.visible !== v) culms.visible = leaves.visible = v;
+    const v = !far && near < 55; if (culms.visible !== v) culms.visible = leaves.visible = v;
   }
   return { update, n: spots.length };
 }

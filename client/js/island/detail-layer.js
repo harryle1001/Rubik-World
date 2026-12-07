@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { PHI } from './layout.js';
 import { CFG } from './config.js';
 
-const NEAR = PHI ** 5, SHOW = CFG.isMobile ? 68 : 110, HIDE = SHOW * Math.sqrt(PHI), SCAN = 3;
+const NEAR = PHI ** 5, SHOW = CFG.isMobile ? 34 : 55, HIDE = SHOW * Math.sqrt(PHI), SCAN = 3;
 const _s = new THREE.Sphere(), _b = new THREE.Box3();
 
 export function createDetailLayer(ctx) {
@@ -27,6 +27,7 @@ export function createDetailLayer(ctx) {
   // tâm + bán kính của group tính lúc đăng ký (và khi số con đổi, vd bonus.js gắn thêm); group trống → bán kính 0
   function add(g) {
     if (seen.has(g)) return; seen.add(g);
+    g.traverse(o => { if (o.isMesh && o.castShadow) o.castShadow = false; });
     const e = { g, c: new THREE.Vector3(), r: 0, ch: 0 };
     fit(e); list.push(e);
     const m = mode(), P = ctx.player && ctx.player.pos;

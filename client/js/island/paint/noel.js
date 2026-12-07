@@ -93,28 +93,28 @@ export function createNoel(ctx) {
   const strand = (ax, ay, az, bx, by, bz, n, sag, size = 1) => { for (let i = 1; i <= n; i++) { const t = i / (n + 1); bulb(ax + (bx - ax) * t, ay + (by - ay) * t - sag * 4 * t * (1 - t), az + (bz - az) * t, RUBIK[i % 6], size); } };
 
   // ================= CÂY THÔNG LỚN =================
-  const bag = new Bag(), N = FIB[5], y0 = 1.5, gap = (H - 0.5 - y0) / N, KS = [13, 13, 11, 11, 9, 8, 7, 5];
-  bag.add(new THREE.CylinderGeometry(5.2, 5.5, 0.14, 34), (x, y, z, i) => i % 3 ? C.snow : C.snow2, T.x, ty + 0.05, T.z);                 // nền tuyết tròn
-  bag.add(new THREE.CylinderGeometry(1.18, 1.05, 0.8, 13), C.red, T.x, ty + 0.5, T.z);                                                      // chậu đỏ
-  for (const yy of [0.14, 0.86]) bag.add(new THREE.CylinderGeometry(1.24, 1.24, 0.1, 13), C.gold, T.x, ty + yy, T.z);
-  bag.add(new THREE.CylinderGeometry(0.3, 0.46, 2.4, 8), C.bark, T.x, ty + 1.9, T.z);
+  const bag = new Bag(), N = FIB[5], y0 = 1.5, gap = (H - 0.5 - y0) / N, KS = [7, 7, 6, 6, 5, 5, 4, 4];
+  bag.add(new THREE.CylinderGeometry(5.2, 5.5, 0.14, 16), (x, y, z, i) => i % 3 ? C.snow : C.snow2, T.x, ty + 0.05, T.z);                 // nền tuyết tròn
+  bag.add(new THREE.CylinderGeometry(1.18, 1.05, 0.8, 8), C.red, T.x, ty + 0.5, T.z);                                                      // chậu đỏ
+  for (const yy of [0.14, 0.86]) bag.add(new THREE.CylinderGeometry(1.24, 1.24, 0.1, 8), C.gold, T.x, ty + yy, T.z);
+  bag.add(new THREE.CylinderGeometry(0.3, 0.46, 2.4, 6), C.bark, T.x, ty + 1.9, T.z);
   for (let i = 0; i < N; i++) {
     const r = T.R * (1 - i / N) ** 0.92 + 0.14, h = gap * (1.9 - 0.5 * i / N), yb = ty + y0 + gap * i, K = KS[i], tw = i * GA;
     bag.add(tier(r, h, K), (x, y) => y < yb + h * 0.19 ? C.under : C.leaf[Math.floor(rand() * 4)], T.x, yb, T.z, tw);
     bag.add(tier(r * 0.74, h * 0.7, K, 0.2, 0.62), (x, y, z, f) => f % 2 ? C.snow : C.snow2, T.x, yb + h * 0.3 + 0.05, T.z, tw);            // tuyết phủ nửa trên mỗi tầng
     for (let k = 0; k < K; k++) {                                                                                                           // mũi lá: quả châu xen bóng đèn
       const a = -tw - k / K * Math.PI * 2, x = T.x + Math.cos(a) * r * 0.97, z = T.z + Math.sin(a) * r * 0.97, y = yb - h * 0.1;
-      if ((k + i) % 2 === 0) bag.add(new THREE.IcosahedronGeometry(0.17 - i * 0.008, 1), RUBIK[(k + i * 2) % 6], x, y - 0.2, z); else bulb(x, y - 0.08, z, null, 1.25);
+      if ((k + i) % 2 === 0) bag.add(new THREE.IcosahedronGeometry(0.17 - i * 0.008, 0), RUBIK[(k + i * 2) % 6], x, y - 0.2, z); else bulb(x, y - 0.08, z, null, 1.25);
       const a2 = a - Math.PI / K; bulb(T.x + Math.cos(a2) * r * 0.74, yb + h * 0.1, T.z + Math.sin(a2) * r * 0.74, WARM, 0.9);            // hốc giữa 2 mũi: đèn vàng ấm
     }
   }
-  for (let i = 0; i < 144; i++) { const t = i / 144, y = y0 + 0.5 + t * (H - y0 - 1.3), r = (T.R * (1 - (y - y0) / (H - y0)) + 0.1) * 0.86, a = i * 0.26; bulb(T.x + Math.cos(a) * r, ty + y, T.z + Math.sin(a) * r, RUBIK[Math.floor(i / 3) % 6], 0.85); }   // dây đèn xoắn ốc
+  for (let i = 0; i < 55; i++) { const t = i / 55, y = y0 + 0.5 + t * (H - y0 - 1.3), r = (T.R * (1 - (y - y0) / (H - y0)) + 0.1) * 0.86, a = i * 0.618; bulb(T.x + Math.cos(a) * r, ty + y, T.z + Math.sin(a) * r, RUBIK[Math.floor(i / 3) % 6], 0.85); }   // dây đèn xoắn ốc
   // đường ray tròn + tà vẹt
-  for (const dr of [-0.22, 0.22]) bag.add(new THREE.TorusGeometry(T.rail + dr, 0.035, 5, 89).rotateX(Math.PI / 2), C.iron, T.x, ty + 0.2, T.z);
-  for (let i = 0; i < FIB[9]; i++) { const a = i / FIB[9] * Math.PI * 2; bag.add(new THREE.BoxGeometry(0.66, 0.05, 0.11), C.wood, T.x + Math.cos(a) * T.rail, ty + 0.15, T.z + Math.sin(a) * T.rail, -a); }
+  for (const dr of [-0.22, 0.22]) bag.add(new THREE.TorusGeometry(T.rail + dr, 0.035, 3, 34).rotateX(Math.PI / 2), C.iron, T.x, ty + 0.2, T.z);
+  for (let i = 0; i < FIB[8]; i++) { const a = i / FIB[8] * Math.PI * 2; bag.add(new THREE.BoxGeometry(0.66, 0.05, 0.11), C.wood, T.x + Math.cos(a) * T.rail, ty + 0.15, T.z + Math.sin(a) * T.rail, -a); }
   // đụn tuyết nhỏ quanh nền
-  for (let i = 0; i < FIB[6]; i++) { const a = i * GA, r = 5.0 + rand() * 1.3, s = 0.5 + rand() * 0.6, x = T.x + Math.cos(a) * r, z = T.z + Math.sin(a) * r; bag.add(new THREE.IcosahedronGeometry(1, 1), C.snow, x, hgt(x, z) + 0.02, z, a, s, s * 0.34, s * 0.8); }
-  const treeMesh = bag.mesh('noel-tree'); root.add(treeMesh);
+  for (let i = 0; i < FIB[5]; i++) { const a = i * GA, r = 5.0 + rand() * 1.3, s = 0.5 + rand() * 0.6, x = T.x + Math.cos(a) * r, z = T.z + Math.sin(a) * r; bag.add(new THREE.IcosahedronGeometry(1, 0), C.snow, x, hgt(x, z) + 0.02, z, a, s, s * 0.34, s * 0.8); }
+  const treeMesh = bag.mesh('noel-tree'); treeMesh.castShadow = false; root.add(treeMesh);
   ctx.colliders.push({ x: T.x, z: T.z, r: 1.5 });
   // ngôi sao đỉnh cây + quầng sáng
   const star = new THREE.Mesh(starGeo(0.9, 0.24), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd23f').multiplyScalar(1.6), toneMapped: false }));
@@ -137,7 +137,7 @@ export function createNoel(ctx) {
     NOEL.gate = { fx, gy, HS, Rg };
   }
   // hàng rào kẹo gậy quanh cây (13 cây) + dây đèn nối
-  const CANES = []; { const n = FIB[6], r = T.rail * 1.3; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + 0.24; CANES.push([T.x + Math.cos(a) * r, T.z + Math.sin(a) * r, a]); }
+  const CANES = []; { const n = FIB[4], r = T.rail * 1.3; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + 0.24; CANES.push([T.x + Math.cos(a) * r, T.z + Math.sin(a) * r, a]); }
     CANES.forEach((p, k) => { const b = CANES[(k + 1) % n], ya = hgt(p[0], p[1]) + 1.12, yb = hgt(b[0], b[1]) + 1.12; strand(p[0], ya, p[1], b[0], yb, b[1], 5, 0.22, 0.8); }); }
 
   // ================= MODEL KENNEY (nạp không chặn khung hình) =================
@@ -150,8 +150,8 @@ export function createNoel(ctx) {
     const put = (list, name, x, z, h, ry = 0, dy = 0) => { const g0 = geo[name]; if (!g0) return; const b = g0.boundingBox, s = h / (b.max.y - b.min.y), g = g0.clone(); g.applyMatrix4(_m.compose(_v.set(x, hgt(x, z) + dy - b.min.y * s, z), _q.setFromEuler(_e.set(0, ry, 0)), _s.set(s, s, s))); list.push(g); };
     const mk = (list, name, shadow) => { const m = new THREE.Mesh(mergeGeometries(list), mat); for (const g of list) g.dispose(); m.name = name; m.castShadow = shadow; m.receiveShadow = true; root.add(m); return m; };
     const near = [], PRES = ['present-a-cube', 'present-b-round', 'present-a-rectangle', 'present-b-cube', 'present-a-round', 'present-b-rectangle'];
-    // quà quanh gốc: 21 hộp theo góc vàng, 2 vòng
-    for (let i = 0; i < FIB[7]; i++) { const a = i * GA, r = 1.75 + (i % 3) * 0.62 + rand() * 0.2; put(near, PRES[i % 6], T.x + Math.cos(a) * r, T.z + Math.sin(a) * r, 0.5 + rand() * 0.5, rand() * 6.28, 0.12); }
+    // quà quanh gốc: 5 hộp theo góc vàng (gọn hơn, giữ dáng)
+    for (let i = 0; i < FIB[4]; i++) { const a = i * GA, r = 1.75 + (i % 3) * 0.62 + rand() * 0.2; put(near, PRES[i % 6], T.x + Math.cos(a) * r, T.z + Math.sin(a) * r, 0.5 + rand() * 0.5, rand() * 6.28, 0.12); }
     CANES.forEach((p, k) => put(near, k % 2 ? 'candy-cane-green' : 'candy-cane-red', p[0], p[1], 1.3, -p[2] + Math.PI / 2));
     // lính gỗ gác 2 bên vòm cổng + vòng nguyệt quế trên đỉnh vòm
     const G = NOEL.gate;
@@ -164,9 +164,9 @@ export function createNoel(ctx) {
     { const sx = T.x - 12.2, sz = T.z + 8.2, hd = Math.atan2(T.x - sx, T.z - sz - 6), dx = Math.sin(hd), dz = Math.cos(hd), px = dz, pz = -dx;
       put(near, 'sled-long', sx, sz, 1.05, hd); ctx.colliders.push({ x: sx, z: sz, r: 1.1 });
       put(near, 'present-a-cube', sx - dx * 0.4, sz - dz * 0.4, 0.62, hd + 0.4, 0.5); put(near, 'present-b-round', sx + dx * 0.34, sz + dz * 0.34, 0.5, hd, 0.5); put(near, 'present-b-rectangle', sx - dx * 0.05, sz - dz * 0.05, 0.4, hd + 1.2, 0.5);
-      for (const [f, s] of [[2.3, -0.62], [2.3, 0.62], [4.1, -0.62], [4.1, 0.62]]) { const x = sx + dx * f + px * s, z = sz + dz * f + pz * s; put(near, 'reindeer', x, z, 1.55, hd); ctx.colliders.push({ x, z, r: 0.4 }); }
+      for (const [f, s] of [[2.3, -0.62], [2.3, 0.62]]) { const x = sx + dx * f + px * s, z = sz + dz * f + pz * s; put(near, 'reindeer', x, z, 1.55, hd); ctx.colliders.push({ x, z, r: 0.4 }); }
       // cây thông tuyết nhỏ làm nền
-      for (const [n, ox, oz, h] of [['tree-snow-a', -3.2, 3.4, 3.4], ['tree-snow-b', 1.8, 5.2, 2.6], ['tree-snow-a', -5.6, -1.2, 4.2], ['tree-snow-b', -2.4, -4.6, 2.9]]) { put(near, n, sx + ox, sz + oz, h, ox); ctx.colliders.push({ x: sx + ox, z: sz + oz, r: 0.4 }); }
+      for (const [n, ox, oz, h] of [['tree-snow-a', -3.2, 3.4, 3.4]]) { put(near, n, sx + ox, sz + oz, h, ox); ctx.colliders.push({ x: sx + ox, z: sz + oz, r: 0.4 }); }
     }
     kitMesh = mk(near, 'noel-kit', false);
     // tàu hoả đồ chơi: các toa xếp sẵn trên vòng tròn, quay cả lưới quanh gốc cây
@@ -174,9 +174,10 @@ export function createNoel(ctx) {
       if (lb) for (const n of list) { const g0 = geo[n]; if (!g0) continue; const b = g0.boundingBox, s = 1.0 / (lb.max.y - lb.min.y), len = (b.max.z - b.min.z) * s, g = g0.clone();
         a += len / 2 / R; g.applyMatrix4(_m.compose(_v.set(Math.cos(a) * R, -b.min.y * s, Math.sin(a) * R), _q.setFromEuler(_e.set(0, Math.PI - a, 0)), _s.set(s, s, s))); cars.push(g); a += (len / 2 + 0.12) / R; }
       if (cars.length) { train = mk(cars, 'noel-train', false); train.position.set(T.x, ty + 0.24, T.z); } }
-    // sân trước 13 ngôi nhà: cây thông trang trí + người tuyết (máy yếu: chỉ cây)
-    { const far = []; yardSpots.forEach((sp, i) => { put(far, 'tree-decorated-snow', sp.t[0], sp.t[1], 3.1, sp.ry + i); ctx.colliders.push({ x: sp.t[0], z: sp.t[1], r: 0.5 }); if (!mobile) put(far, i % 2 ? 'snowman' : 'snowman-hat', sp.s[0], sp.s[1], 1.3, sp.ry + Math.PI * 0.9); });
+    // sân trước những ngôi nhà gần nhất (nhẹ hơn: 2 nhà gần cổng)
+    { const far = []; yardSpots.slice(0, 2).forEach((sp, i) => { put(far, 'tree-decorated-snow', sp.t[0], sp.t[1], 3.1, sp.ry + i); ctx.colliders.push({ x: sp.t[0], z: sp.t[1], r: 0.5 }); });
       if (far.length) yard = mk(far, 'noel-yard', false); }
+    if (ctx.prewarm) ctx.prewarm(root);
   });
 
   // ================= ĐÈN NHÁY: 1 Points =================
@@ -216,9 +217,10 @@ export function createNoel(ctx) {
   }
   function update(dt) {
     t += dt; const P = ctx.player && ctx.player.pos, night = ctx.sky ? ctx.sky.state.night : 0, L = ctx.qualityLevel || 0;
-    const far = Math.hypot(ctx.camera.position.x - T.x, ctx.camera.position.z - T.z) > 144 || !!ctx.mgActive;
+    const far = Math.hypot(ctx.camera.position.x - T.x, ctx.camera.position.z - T.z) > 89 || !!ctx.mgActive;
     root.visible = !far; if (far) return;
-    BU.uTime.value = t; BU.uNight.value = night; ctx.renderer.getDrawingBufferSize(size); BU.uPx.value = size.y * ctx.camera.projectionMatrix.elements[5] * 0.5;
+    bulbs.visible = night > 0.05;
+    BU.uTime.value = t; BU.uNight.value = night; if (bulbs.visible) { ctx.renderer.getDrawingBufferSize(size); BU.uPx.value = size.y * ctx.camera.projectionMatrix.elements[5] * 0.5; }
     star.rotation.y = t * 0.618; const pulse = 1 + 0.08 * Math.sin(t * 2.618); halo.scale.setScalar((3.4 + 1.6 * night) * pulse); halo.material.opacity = 0.5 + 0.3 * night;
     pool.material.opacity = night * 0.55 * (0.92 + 0.08 * Math.sin(t * 1.618)); pool.visible = night > 0.02;
     if (train) train.rotation.y += dt * 0.236;

@@ -126,7 +126,7 @@ export function buildTrack(ctx, ground) {
     if (j.isle) { const isle = new THREE.Mesh(isletGeo(), matV()); isle.receiveShadow = isle.castShadow = true; isle.matrixAutoUpdate = false; isle.name = 'islet'; group.add(isle); }
     else {
       const { st, dt } = buildChunk(j.s0, Math.min(LEN, j.s0 + CHUNK), ground);
-      const a = new THREE.Mesh(st, matV()); a.castShadow = a.receiveShadow = true; a.name = 'track-st-' + j.s0;
+      const a = new THREE.Mesh(st, matV()); a.castShadow = false; a.receiveShadow = true; a.name = 'track-st-' + j.s0;
       const b = new THREE.Mesh(dt, matV()); b.receiveShadow = true; b.name = 'track-dt-' + j.s0;
       for (const o of [a, b]) { o.matrixAutoUpdate = false; group.add(o); }
       chunks.push({ st: a, dt: b, c: j.c, r: st.boundingSphere.radius });

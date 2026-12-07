@@ -149,9 +149,10 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
   const clear = (u0, v0, u1, v1, m) => { const n = Math.ceil(Math.hypot(u1 - u0, v1 - v0)); for (let i = 1; i <= n; i++) if (blocked(u0 + (u1 - u0) * i / n, v0 + (v1 - v0) * i / n, m)) return false; return true; };
   const info = Object.fromEntries(Object.keys(INFO).map(k => [k, { ...INFO[k], met: false, k: 0, cool: 0 }]));
 
-  let g = null, S = null, clock = 0, frame = 0, slowDt = 0;
+  let g = null, S = null, clock = 0, frame = 0, slowDt = 0, ready = false;
   function build() {
-    g = new THREE.Group(); g.name = 'academy-creatures'; g.position.set(C0[0], 0, C0[1]); ctx.scene.add(g);
+    ready = false;
+    g = new THREE.Group(); g.name = 'academy-creatures'; g.visible = false; g.position.set(C0[0], 0, C0[1]); ctx.scene.add(g);
     const inst = (geo, mtl, n, shadow) => { const m = new THREE.InstancedMesh(geo, mtl, n); m.frustumCulled = false; m.castShadow = !!shadow; g.add(m); return m; };
     // 🐉 rồng
     const ND = 34, dBody = inst(dragonSeg(), matV(), ND), dHead = new THREE.Mesh(dragonHead(), matV()); dHead.matrixAutoUpdate = false; g.add(dHead);
@@ -173,6 +174,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     fWing.instanceColor.needsUpdate = true;
     S = { ND, dBody, dHead, ds: rnd() * 500, NB, bBody, bWing, gsp, birds, tBody, tFlip, ts: PLAT.hv - PLAT.r - 40, lBody, lHead, lLeg, lans, NF, fWing, fMat, flies };
     clock = 0; frame = 0;
+    if (ctx.prewarm) ctx.prewarm(g).then(() => { ready = true; }); else ready = true;
   }
   function unbuild() {
     if (!g) return;
@@ -251,7 +253,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
   }
   const fPos = (f, T, out) => out.set(f.v + Math.cos(T * 0.53 + f.ph * 1.3) * f.r, f.y + 1 + 0.65 * (1 + Math.sin(T * 0.71 + f.ph)) + 0.2 * Math.sin(T * 6 + f.ph), f.u + Math.sin(T * 0.37 + f.ph) * f.r);
   function upFlies(dt, T) {
-    const n = night(), glow = n > 0.3; S.fMat.color.setScalar(0.75 + 0.6 * n); S.fMat.fog = !glow; if (S.fMat.blending !== (glow ? THREE.AdditiveBlending : THREE.NormalBlending)) { S.fMat.blending = glow ? THREE.AdditiveBlending : THREE.NormalBlending; S.fMat.needsUpdate = true; }   // đêm: cánh tự sáng, không bị sương phủ
+    const n = night(), glow = n > 0.3; S.fMat.color.setScalar(0.75 + 0.6 * n); S.fMat.fog = !glow;   // không đổi blending (tránh biên dịch lại shader)
     S.flies.forEach((f, i) => {
       const p = fPos(f, T, _a), q = fPos(f, T + 0.1, _b), yaw = Math.atan2(q.x - p.x, q.z - p.z);
       _m.copy(placeO(p.x, p.y, p.z, 0, yaw, 0.89 + 0.34 * n)); const a = 0.25 + Math.abs(Math.sin(T * 11 + f.ph)) * 1.0;
@@ -276,7 +278,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
   }
 
   function update(dt) {
-    if (!g || !S) return;
+    if (!g || !S || !ready) return;
     dt = Math.min(dt, 0.1); clock += dt; frame++; const T = clock;
     const cam = ctx.camera.position, cx = cam.x - C0[0], cz = cam.z - C0[1], dist = (x, z) => Math.hypot(x - cx, z - cz);
     g.visible = Math.hypot(cx, cz) < 296 + 89 + 144;

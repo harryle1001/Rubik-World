@@ -89,7 +89,7 @@ function addNetGrid(b, x0, x1, y0, y1, z0, z1, rows, cols, col) {
   }
 }
 
-export function buildQuayPlus(ctx, g) {
+export function* buildQuayPlusSteps(ctx, g) {
   let seed = 4219;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -253,6 +253,7 @@ export function buildQuayPlus(ctx, g) {
     gl.add(new THREE.OctahedronGeometry(0.24, 0), cCol, lx, ly + 2.68, lz, 0.35, 0, 0, 0.85, 1.6, 0.85);
   }
 
+  yield;
   for (const [cx, cy, czForce, cc, sc] of [
     [-10.0, Q.y + 12.2, null, AMETHYST, 1.5],
     [2.0, Q.y + 9.2, null, PAL.rubikG.color, 1.45],
@@ -310,6 +311,7 @@ export function buildQuayPlus(ctx, g) {
     vines.push([v, wy, wu, (rnd() - 0.5) * 0.22, sc]);
   }
 
+  yield;
   const mGround = new THREE.Mesh(
     gr.build(),
     toon('#ffffff', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
@@ -341,3 +343,4 @@ export function buildQuayPlus(ctx, g) {
     makeInst(cliffVineProto(), vines, 1.4, 'acad-quay-plus-vines-grass', true),
   );
 }
+export function buildQuayPlus(ctx, g) { for (const _ of buildQuayPlusSteps(ctx, g)); }

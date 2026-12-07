@@ -54,6 +54,8 @@ export async function loadVrmHero(look = {}, opt = {}) {
   }
   const fit = dressVrm(vrm, model, out);
   await _yield();
+  let shMain = fit.parts && fit.parts.robe ? fit.parts.robe : null;
+  model.traverse(o => { if (!o.isMesh) return; if (!shMain && o.castShadow) shMain = o; o.castShadow = o === shMain; });   // tối đa 1 draw call đổ bóng / VRM
   if (out.scarf) hideParts(vrm, ['neck']);
   if (out.aodai) hideParts(vrm, ['bottoms', 'neck']);   // quần/váy gốc → quần ống rộng; nơ cổ gốc → cổ đứng áo dài
   // cỡ: chiều cao tự nhiên của mẫu (đỉnh tóc) → height mong muốn
@@ -107,8 +109,9 @@ export async function loadVrmHero(look = {}, opt = {}) {
   const eyeObj = new THREE.Object3D(), eyeWant = new THREE.Vector3(), _hp = new THREE.Vector3(), _fw = new THREE.Vector3();
   if (vrm.lookAt) { vrm.lookAt.target = eyeObj; vrm.lookAt.autoUpdate = true; }
   const feelW = Object.fromEntries(FEEL_KEYS.map(k => [k, 0]));
-  // chi tiết nhỏ chỉ cần khi ở gần (LOD 'lite': ẩn ánh mắt, kẻ mắt, đũa → bớt 3 lần vẽ/người)
-  const detail = []; vrm.scene.traverse(o => { if (o.isMesh && /EyeHighlight|FaceEyeline/.test([].concat(o.material)[0].name)) detail.push(o); });
+  // chi tiết nhỏ chỉ cần khi ở gần (LOD 'lite': ẩn ánh mắt, kẻ mắt, đũa → bớt 3-5 lần vẽ/người)
+  const detail = []; vrm.scene.traverse(o => { if (o.isMesh && /EyeHighlight|FaceEyeline|EyeExtra|FaceBrow|Eyelash|HAIR_02|HAIR_03|HairBack/.test([].concat(o.material)[0].name)) detail.push(o); });
+  hero.setDetail = on => { for (const o of detail) o.visible = !!on; };
   hero.setLod = mode => { if (hero.vrmMode === mode) return; hero.vrmMode = mode; const near = mode === 'full'; for (const o of detail) o.visible = near; if (fit.parts.wand) fit.parts.wand.visible = near && hero.wandOn !== false; };
   hero.setWand = on => { hero.wandOn = !!on; fit.setWand(on && hero.vrmMode === 'full'); };
   let blinkT = 1 + Math.random() * 3, t = 0, sbT = 0, sbF = 0;

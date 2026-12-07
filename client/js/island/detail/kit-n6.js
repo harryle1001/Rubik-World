@@ -15,9 +15,9 @@ export function rng(seed) {   // mulberry32: cùng seed → cùng bố cục m�
 }
 
 const G = {
-  box: new THREE.BoxGeometry(1, 1, 1), cyl6: new THREE.CylinderGeometry(1, 1, 1, 6), cyl8: new THREE.CylinderGeometry(1, 1, 1, 8), cyl12: new THREE.CylinderGeometry(1, 1, 1, 8),
-  cone7: new THREE.ConeGeometry(1, 1, 7), cone4: new THREE.ConeGeometry(1, 1, 4), sph: new THREE.SphereGeometry(1, 5, 3), ico: new THREE.IcosahedronGeometry(1, 0),
-  ico0: new THREE.IcosahedronGeometry(1, 0), torus: new THREE.TorusGeometry(1, 0.07, 3, 8),
+  box: new THREE.BoxGeometry(1, 1, 1), cyl6: new THREE.CylinderGeometry(1, 1, 1, 5), cyl8: new THREE.CylinderGeometry(1, 1, 1, 6), cyl12: new THREE.CylinderGeometry(1, 1, 1, 6),
+  cone7: new THREE.ConeGeometry(1, 1, 5), cone4: new THREE.ConeGeometry(1, 1, 4), sph: new THREE.SphereGeometry(1, 4, 3), ico: new THREE.IcosahedronGeometry(1, 0),
+  ico0: new THREE.IcosahedronGeometry(1, 0), torus: new THREE.TorusGeometry(1, 0.07, 3, 6),
 };
 for (const k of ['box', 'cyl6', 'cyl8', 'cyl12', 'cone7', 'cone4']) G[k].translate(0, 0.5, 0);   // gốc ở ĐÁY → đặt y = độ cao mặt đứng
 G.sph.translate(0, 0, 0); G.ico.translate(0, 0, 0);
@@ -44,10 +44,10 @@ export class Acc {
     const g = geo.index ? geo.toNonIndexed() : geo.clone(); _e.set(rx, ry, rz, 'YXZ'); _q.setFromEuler(_e); _m.compose(_p.set(x, y, z), _q, _s.set(sx, sy, sz)); g.applyMatrix4(_m);
     const n = g.attributes.position.count, a = new Float32Array(n * 3);
     _c.copy(col && col.isColor ? col : PAL[col] ? PAL[col].color : _c.set(col));
+    if (list === this.s && typeof col === 'string' && BRIGHT.has(col)) _c.offsetHSL(0, 0, 0.08);
     for (let i = 0; i < n; i++) { a[i * 3] = _c.r; a[i * 3 + 1] = _c.g; a[i * 3 + 2] = _c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (g.attributes.uv) g.deleteAttribute('uv');
-    const dst = (list === this.s && typeof col === 'string' && BRIGHT.has(col)) ? this.b : list;
-    dst.push(g); this.tris += n / 3;
+    list.push(g); this.tris += n / 3;
   }
   // y = độ cao ĐÁY vật; w/h/d = kích thước (m); ry/rx/rz xoay; glow = true → lưới phát sáng (đèn)
   box(x, y, z, w, h, d, col, ry = 0, glow = false, rx = 0, rz = 0) { this._add(glow ? this.g : this.s, G.box, col, x, y, z, w, h, d, ry, rx, rz); }
@@ -224,7 +224,7 @@ export function fountain(A, x, y, z, k = 0) { A.n.fountain = (A.n.fountain || 0)
 export function flowerPatch(A, x, y, z, R, k = 0) { A.n.patch = (A.n.patch || 0) + 1;
   A.folIco(x, y + 0.2, z, 0.34, k % 2 ? 'leaf' : 'leafD', 0.72, k); A.folIco(x + 0.28, y + 0.14, z + 0.12, 0.24, 'leaf', 0.72, k + 1);
   const cols = [['flowerRed', 'flowerYellow', 'rubikO'], ['flowerPink', 'flowerYellow', 'flowerWhite'], ['rubikO', 'flowerRed', 'flowerYellow']][k % 3];
-  for (let i = 0; i < 5; i++) { const a = i * 1.25 + R() * 0.4, r = 0.18 + R() * 0.22; A.folSph(x + Math.cos(a) * r, y + 0.35 + R() * 0.12, z + Math.sin(a) * r, 0.09, cols[i % 3]); }
+  for (let i = 0; i < 3; i++) { const a = i * 2.1 + R() * 0.4, r = 0.18 + R() * 0.22; A.folSph(x + Math.cos(a) * r, y + 0.35 + R() * 0.12, z + Math.sin(a) * r, 0.095, cols[i % 3]); }
 }
 /** Bồn cây 1,6 × 1 × 1,6: hộp sọc 2 màu, đất, bụi lá cắt tròn, hoa (lá/hoa không viền). */
 export function planter(A, x, y, z, k = 0, ry = 0) { A.n.planter = (A.n.planter || 0) + 1;
@@ -241,7 +241,7 @@ export function flowerBed(A, x, y, z, ry, R, len = 4.2, k = 0) { A.n.bed = (A.n.
   const at = rot(x, z, ry), w = 1.15;
   A.box(x, y, z, len, 0.38, w, 'stoneWarm', ry); A.box(x, y + 0.36, z, len - 0.16, 0.08, w - 0.16, 'soil', ry);
   A.folBox(x, y + 0.44, z, len - 0.24, 0.2, w - 0.24, 'leafD', ry);
-  const cols = [['flowerRed', 'flowerYellow', 'rubikO', 'flowerPink'], ['flowerYellow', 'flowerRed', 'rubikO', 'flowerRed'], ['flowerRed', 'flowerPink', 'flowerYellow', 'rubikO']][k % 3], n = Math.round(len * 15);
+  const cols = [['flowerRed', 'flowerYellow', 'rubikO', 'flowerPink'], ['flowerYellow', 'flowerRed', 'rubikO', 'flowerRed'], ['flowerRed', 'flowerPink', 'flowerYellow', 'rubikO']][k % 3], n = Math.round(len * 5);
   for (let i = 0; i < n; i++) { const u = (R() - 0.5) * (len - 0.32), v = (R() - 0.5) * (w - 0.24), [px, pz] = at(u, v);
     if (i % 4 === 0) A.folIco(px, y + 0.58, pz, 0.19 + R() * 0.05, R() < 0.5 ? 'leaf' : 'grass', 0.75, i); else A.folSph(px, y + 0.65 + R() * 0.16, pz, 0.125 + R() * 0.035, cols[i % 4]); }
   A.solid(x, z, len, w, ry, y + 0.55);

@@ -75,7 +75,7 @@ export function buildSchoolFront({ ctx, scene, meshes, Y }) {
     for (let i = 0; i < 8; i++) {
       const u = -L / 2 + (i + 0.5) * BAY;
       archWindow(B, G, G, u, floorY(1) + 0.95, zf, 0.8, 0.8 * PHI + 0.4, (i + (w.s > 0 ? 1 : 0)) % 3 ? 0 : 1 + i % 5);
-      for (let k = -2; k <= 2; k++) G.cyl(0.035, 0.035, 0.5, u + k * 0.2, floorY(1) + 0.32, zf + 0.12, C.trim, 5);   // lan can con tiện
+      for (let k = -1; k <= 1; k++) G.box(0.06, 0.5, 0.06, u + k * 0.3, floorY(1) + 0.32, zf + 0.12, C.trim);   // lan can con tiện
       G.box(1.0, 0.06, 0.12, u, floorY(1) + 0.82, zf + 0.12, C.trim);
     }
     B.group(0, 0, 0, Math.PI, () => { G.pre = B.pre; for (let i = 0; i < 8; i++) if (i % 2) archWindow(B, G, G, -L / 2 + (i + 0.5) * BAY, floorY(1) + 0.95, zf, 0.8, 0.8 * PHI + 0.4, 0); });   // mặt sau nhìn vào sân trường
@@ -86,14 +86,14 @@ export function buildSchoolFront({ ctx, scene, meshes, Y }) {
     // diềm trán + phào mái răng cưa
     B.box(L, 0.5, T + 0.06, 0, HT - 0.5, zf - T / 2, C.frieze);
     cbox(B, L + 0.3, 0.12, D + 0.5, 0, HT, 0, C.trim, 0.04); cbox(B, L + 0.6, 0.14, D + 0.8, 0, HT + 0.12, 0, C.trim, 0.04);
-    for (let x = -L / 2 + 0.2; x < L / 2; x += 0.42) G.box(0.2, 0.18, 0.14, x, HT - 0.2, zf + 0.05, C.trim);
+    for (let x = -L / 2 + 0.2; x < L / 2; x += 0.84) G.box(0.2, 0.18, 0.14, x, HT - 0.2, zf + 0.05, C.trim);
     hipRoofPlus(B, -L / 2 - 0.5, -D / 2 - 0.5, L / 2 + 0.5, D / 2 + 0.5, HT + 0.26, roofRise(D + 1), 5);
     // máng xối + ống thoát nước 2 đầu mặt trước
     G.box(L + 0.9, 0.12, 0.16, 0, HT + 0.12, zf + 0.42, C.iron);
     for (const s of [-1, 1]) G.cyl(0.06, 0.06, HT + 0.1, s * (L / 2 - 0.25), 0, zf + 0.28, C.iron, 6);
     // dây leo 3 trụ, chậu hoa ở chân trụ giữa
     for (const i of [1, 4, 7]) vine(G, xs[i], zf + 0.12, floorY(1) - 0.6, i + (w.s > 0 ? 3 : 0), 0, 1, 0.15);
-    for (const i of [2, 6]) { G.cyl(0.32, 0.24, 0.42, xs[i], 0.15, zf + 0.55, PAL.roof.hex, 8); for (let k = 0; k < 5; k++) G.ball(0.13, xs[i] + Math.cos(k * 2.4) * 0.16, 0.66, zf + 0.55 + Math.sin(k * 2.4) * 0.16, FC.flowers[k]); G.ball(0.26, xs[i], 0.58, zf + 0.55, FC.vine2, 1, 0.7, 1); }
+    for (const i of [2, 6]) { G.cyl(0.32, 0.24, 0.42, xs[i], 0.15, zf + 0.55, PAL.roof.hex, 6); for (let k = 0; k < 3; k++) G.ball(0.13, xs[i] + Math.cos(k * 2.1) * 0.16, 0.66, zf + 0.55 + Math.sin(k * 2.1) * 0.16, FC.flowers[k]); G.ball(0.26, xs[i], 0.58, zf + 0.55, FC.vine2, 1, 0.7, 1); }
     // va chạm: tường sau, 2 tường hồi (chừa không), trụ vòm, bệ bước lên được
     wbox(w.x, w.z, -L / 2, L / 2, -zf, -zf + T, Y + HT);
     for (const s of [-1, 1]) wbox(w.x, w.z, s * L / 2 - (s > 0 ? T : 0), s * L / 2 + (s < 0 ? T : 0), -zf, zf, Y + HT);
@@ -106,8 +106,8 @@ export function buildSchoolFront({ ctx, scene, meshes, Y }) {
     cbox(B, a + 0.4, 0.2, a + 0.4, 0, -0.05, 0, C.stone, 0.05);
     B.box(a, h, a, 0, 0, 0, C.wall);
     cbox(B, a + 0.12, MOD.plinth + 0.2, a + 0.12, 0, 0, 0, C.stone, 0.06);
-    for (const s of [-1, 1]) for (const t of [-1, 1]) for (let k = 0; k < 13; k++) {              // góc đá chẻ so le (quoin) 13 viên
-      const y = MOD.plinth + 0.2 + k * (h - MOD.plinth - 0.7) / 13, long = k % 2 ? 0.62 : 0.38;
+    for (const s of [-1, 1]) for (const t of [-1, 1]) for (let k = 0; k < 7; k++) {              // góc đá chẻ so le (quoin) 7 viên
+      const y = MOD.plinth + 0.2 + k * (h - MOD.plinth - 0.7) / 7, long = k % 2 ? 0.62 : 0.38;
       G.box(long, 0.34, 0.12, s * (a / 2 - long / 2 + 0.06), y, t * (a / 2 + 0.02), C.trim); G.box(0.12, 0.34, long, s * (a / 2 + 0.02), y, t * (a / 2 - long / 2 + 0.06), C.trim);
     }
     for (let n = 1; n <= 2; n++) cbox(B, a + 0.3, 0.22, a + 0.3, 0, floorY(n) - 0.12, 0, C.trim, 0.04);   // gờ tầng
@@ -117,7 +117,7 @@ export function buildSchoolFront({ ctx, scene, meshes, Y }) {
         for (let n = 0; n < 3; n++) for (let k = 0; k < faces; k++) {
           if (ry === 0 && n === 0) continue;
           if (n < 2 && ry === -w.s * Math.PI / 2) continue;   // mặt hông áp vào cánh: chỉ lầu 3 có cửa sổ
-          archWindow(B, G, G, (k - (faces - 1) / 2) * a / 2.618, floorY(n) + 0.95, a / 2, 0.8, 0.8 * PHI + 0.4, (n + k) % 2 ? 0 : 2);
+          archWindow(B, G, G, (k - (faces - 1) / 2) * a / 2.618, floorY(n) + 0.95, a / 2, 0.8, 0.8 * PHI + 0.4, 0);
         }
       });
     }

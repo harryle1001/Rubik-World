@@ -67,6 +67,7 @@ export function archMat(o = {}) {
   if (!o.unique && cache.has(key)) return cache.get(key);
   if (!tex) tex = buildTex();
   const m = new THREE.MeshToonMaterial({ color: '#ffffff', vertexColors: true, gradientMap, transparent: !!o.transparent, side: o.side ?? THREE.FrontSide });
+  if (m.transparent && m.side === THREE.DoubleSide) m.forceSinglePass = true;
   m.userData.arch = true; if (!o.unique) { m.userData.shared = true; cache.set(key, m); }
   if (wash) m.defines = { ARCH_WASH: '' };
   m.customProgramCacheKey = () => 'arch-tex' + (wash ? '-wash' : '');

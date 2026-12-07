@@ -24,23 +24,23 @@ export function buildDetail(ctx, root) {
   { const x0 = FORE_X0 + 0.8, x1 = xf - 0.15, yy = Y + 0.094;
     const warmTerr = mutedCol('roofL', 'sand', 0.38), softO = mutedCol('rubikO', 'sand', 0.22), softY = mutedCol('rubikY', 'stoneCream', 0.22);
     const brickFore = (za, zb) => {
-      const pw = 0.62, ph = 0.31, cl = ['sandWet', 'sand', warmTerr, 'stoneWarmL', 'sandWet'];
+      const pw = 1.24, ph = 0.62, cl = ['sandWet', 'sand', warmTerr, 'stoneWarmL', 'sandWet'];
       let row = 0;
       for (let z = za; z < zb - 0.02; z += ph, row++) {
         for (let x = x0 + (row % 2) * pw / 2; x < x1 - 0.05; x += pw) {
-          const w = Math.min(pw - 0.04, x1 - x - 0.02); if (w < 0.2) continue;
-          A.flat(x + w / 2, yy, z + ph / 2, w, ph - 0.04, cl[Math.floor(R() * cl.length)]);
+          const w = Math.min(pw - 0.06, x1 - x - 0.02); if (w < 0.2) continue;
+          A.flat(x + w / 2, yy, z + ph / 2, w, ph - 0.06, cl[Math.floor(R() * cl.length)]);
         }
       }
     };
     brickFore(gz - hw + 0.45, gz - 2.2);
     brickFore(gz + 2.2, gz + hw - 0.45);
-    const cw = 0.85, ch = 0.68, stoneCl = ['stoneCreamL', 'stoneCream', 'stoneWarmL', 'stoneCreamL'];
+    const cw = 1.7, ch = 1.0, stoneCl = ['stoneCreamL', 'stoneCream', 'stoneWarmL', 'stoneCreamL'];
     for (const s of [-1, 1]) A.flat((x0 + x1) / 2, yy + 0.002, gz + s * 2.18, x1 - x0, 0.22, 'stoneWarm');
     let col = 0;
     for (let x = x0; x < x1 - 0.2; x += cw, col++) {
-      const w = Math.min(cw - 0.05, x1 - x - 0.02);
-      for (let j = -2; j <= 2; j++) {
+      const w = Math.min(cw - 0.06, x1 - x - 0.02);
+      for (let j = -1; j <= 1; j++) {
         const z = gz + j * ch + (col % 2 ? 0.16 : -0.16);
         if (Math.abs(z - gz) > 1.85) continue;
         A.flat(x + w / 2, yy + 0.003, z, w, ch - 0.06, stoneCl[(col + j + 4) % stoneCl.length]);
@@ -51,8 +51,8 @@ export function buildDetail(ctx, root) {
       }
     }
   }
-  const brick = (z0, z1, xa, xb) => { const pw = 0.62, ph = 0.31, cl = ['roofL', 'sandWet', 'stoneWarmL', 'roofL', 'sand', 'roof']; let row = 0;
-    for (let z = z0; z < z1 - 0.01; z += ph, row++) for (let x = xa + (row % 2) * pw / 2; x < xb - 0.05; x += pw) { const w = Math.min(pw - 0.04, xb - x - 0.02); if (w < 0.2) continue; A.flat(x + w / 2, hg(x, z) + 0.03, z + ph / 2, w, ph - 0.04, cl[Math.floor(R() * cl.length)]); } };
+  const brick = (z0, z1, xa, xb) => { const pw = 1.24, ph = 0.62, cl = ['roofL', 'sandWet', 'stoneWarmL', 'roofL', 'sand', 'roof']; let row = 0;
+    for (let z = z0; z < z1 - 0.01; z += ph, row++) for (let x = xa + (row % 2) * pw / 2; x < xb - 0.05; x += pw) { const w = Math.min(pw - 0.06, xb - x - 0.02); if (w < 0.2) continue; A.flat(x + w / 2, hg(x, z) + 0.03, z + ph / 2, w, ph - 0.06, cl[Math.floor(R() * cl.length)]); } };
   brick(FRONT.wings[0].z - L / 2, gz - hw + 0.2, xf - 3.1, xf - 0.1);
   brick(gz + hw - 0.2, wings[1].z + L / 2, xf - 3.1, xf - 0.1);
 
@@ -112,19 +112,19 @@ export function buildDetail(ctx, root) {
       return true; } return false; };
   [-0.2, -6.0, -11.8, -17.6].forEach((z, i) => strip(z, i));
   [18.2, 24.0, 29.8, 35.6].forEach((z, i) => strip(z, i + 1));
-  { let n = 0; for (const s of [-1, 1]) for (let x = FORE_X0 + 1.8; x < xf - 2.6 && n < 32; x += 2.2) { const z = gz + s * (hw - 0.72); if (P.take(x, z, 0.42)) flowerPatch(A, x, gy(x, z), z, R, n++); } }
-  for (let t = 0; t < 500 && nb < 12; t++) { const x = xf - 7 - R() * 15, z = gz + (R() * 2 - 1) * 34, ry = R() < 0.5 ? 0 : Math.PI / 2, hx = ry ? 1.45 : 2.2, hz = ry ? 2.2 : 1.45;
+  { let n = 0; for (const s of [-1, 1]) for (let x = FORE_X0 + 1.8; x < xf - 2.6 && n < 16; x += 3.4) { const z = gz + s * (hw - 0.72); if (P.take(x, z, 0.42)) flowerPatch(A, x, gy(x, z), z, R, n++); } }
+  for (let t = 0; t < 400 && nb < 8; t++) { const x = xf - 7 - R() * 15, z = gz + (R() * 2 - 1) * 34, ry = R() < 0.5 ? 0 : Math.PI / 2, hx = ry ? 1.45 : 2.2, hz = ry ? 2.2 : 1.45;
     if (!RC(x, z, hx, hz)) continue; flowerBed(A, x, gy(x, z), z, ry, R, 4.2, nb++);
-    for (const sx of [-1, 1]) if (nh < 16) { hedge(A, ry ? x + sx * 0.95 : x, gy(x, z), ry ? z : z + sx * 0.95, ry, 4.0, nb + sx); nh++; } }
+    for (const sx of [-1, 1]) if (nh < 10) { hedge(A, ry ? x + sx * 0.95 : x, gy(x, z), ry ? z : z + sx * 0.95, ry, 4.0, nb + sx); nh++; } }
 
-  // ===== 7) HỌC SINH ×12, CHẬU HOA ×10, CÂY TÁN NHIỀU KHỐI INSTANCED (ĐÚNG TỈ LỆ CONCEPT) =====
+  // ===== 7) HỌC SINH ×8, CHẬU HOA ×8, CÂY TÁN NHIỀU KHỐI INSTANCED =====
   let nk = 0;
-  for (let t = 0; t < 1200 && nk < 12; t++) {
+  for (let t = 0; t < 800 && nk < 8; t++) {
     const x = xf - 1.8 - R() * 11.5, z = gz + (R() * 2 - 1) * (hw + 3);
     if (Math.abs(z - gz) < 2.2 && x > xf - 3.5) continue;
     if (P.take(x, z, 0.55)) { kid(A, x, gy(x, z), z, R() * 6.28, nk++, 0.85 + R() * 0.2); }
   }
-  let np = 0; for (const s of [-1, 1]) for (const u of [3.0, 4.6, 6.4, 8.0, 9.6, 11.2, 12.8, 14.4, 16.0, 17.6, 19.2, 20.8]) { const x = xf - 0.7, z = gz + s * u; if (np < 10 && P.take(x, z, 0.35)) { pot(A, x, gy(x, z), z, np++); } }
+  let np = 0; for (const s of [-1, 1]) for (const u of [3.0, 6.4, 9.6, 12.8, 16.0, 19.2]) { const x = xf - 0.7, z = gz + s * u; if (np < 6 && P.take(x, z, 0.35)) { pot(A, x, gy(x, z), z, np++); } }
   // 6 cây điểm nhấn hai bên sân đón (5 xanh nhiều tông + 1 vàng-lục dịu) + cây/bụi InstancedMesh lấp chỗ trống
   const heroInst = [];
   for (const [tx, tz, ty] of [[xf - 8.8, gz - 10.2, 0], [xf - 11.5, gz - 12.8, 3], [xf - 14.2, gz - 8.5, 1], [xf - 8.8, gz + 10.5, 0], [xf - 13.5, gz + 14.5, 3], [xf - 11.0, gz - 23.0, 0]]) {
@@ -132,13 +132,11 @@ export function buildDetail(ctx, root) {
   }
   const lawnReg = [cx + 4, gz - 50, xf - 2, gz + 52];
   const lawnOk = (x, z) => !onFore(x, z) && Math.hypot(x - cx, z - cz) > PLAZA_RO + 6.5;
-  grassPatches(A, P, R, lawnReg, 26, hg, 2.0, 4.4, ['grass', 'meadow', 'grassD'], lawnOk);
-  const instList = heroInst
-    .concat(scatterTrees(P, R, lawnReg, 48, 1.9, [0], hg, lawnOk))
-    .concat(scatterTrees(P, R, lawnReg, 28, 0.85, [4], hg, lawnOk));
-  const nt = instList.filter(t => t[5] !== 4).length;
-  const tufts = []; for (let t = 0; t < 160 && tufts.length < 80; t++) { const x = xf - 4.6 - R() * 13, z = gz + (R() * 2 - 1) * 42; if (P.free(x, z, 0.3)) tufts.push([x, hg(x, z) - 0.02, z, 0.8 + R() * 0.7, R() * 6.28]); }
-  const g = finish(root, 'spawn-detail', A, tufts, ctx, treeLayer(instList, 'spawn', ctx));
+  grassPatches(A, P, R, lawnReg, 10, hg, 2.0, 4.4, ['grass', 'meadow', 'grassD'], lawnOk);
+  const instList = heroInst.concat(scatterTrees(P, R, lawnReg, 13, 2.1, [0], hg, lawnOk));
+  for (let b = 0; b < 8; b++) { const x = lawnReg[0] + R() * (lawnReg[2] - lawnReg[0]), z = lawnReg[1] + R() * (lawnReg[3] - lawnReg[1]); if (lawnOk(x, z) && P.take(x, z, 0.8)) A.folIco(x, hg(x, z) + 0.36, z, 0.52, b % 2 ? 'grass' : 'leaf', 0.76, b); }
+  const nt = instList.length;
+  const g = finish(root, 'spawn-detail', A, [], ctx, treeLayer(instList, 'spawn', ctx));
   g.userData.counts = Object.assign({}, A.n, { lamp: nl, board: nbd, bikeRack: nbk, bed: nb, hedge: nh, tree: nt, kid: nk, pot: np, bench: nbn, instTrees: instList.length });
   return g;
 }

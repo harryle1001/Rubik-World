@@ -14,7 +14,7 @@ import { FOREST, CLIFF, lakeAt, forestDist, toWorld, toLocal, PLAT } from './pla
 import { L as CL } from './castle.js';
 import { applyBaked } from '../baked.js';
 import { freeAll } from '../free.js';
-import { buildDetail as buildForestDetail } from '../detail/acad-forest.js';
+import { buildDetail as buildForestDetail, buildDetailSteps as buildForestDetailSteps } from '../detail/acad-forest.js';
 
 const FL = FOREST.lake, M = CFG.isMobile, GA = Math.PI * (3 - Math.sqrt(5));
 const LOAD = 233, UNLOAD = 377;
@@ -33,7 +33,7 @@ export function createForest(ctx) {
   const pathDist = (u, v) => { let d = 1e9; for (const [a, b] of pathPts) d = Math.min(d, (a - u) ** 2 + (b - v) ** 2); return Math.sqrt(d); };
   const lakeR = (u, v) => Math.hypot(u - FL.u, v - FL.v);
   const [cu, cv] = lakeAt(CLIFF.th, CLIFF.r), cliffD = (u, v) => Math.hypot(u - cu, v - cv);
-  const plugs = []; let F = null, planted = false, greeted = false, inside = false;
+  const plugs = []; let F = null, building = false, planted = false, greeted = false, inside = false;
 
   // ---------- trồng cây (1 lần, vào bộ instancing chung của terrain.js: có LOD + cắt theo khung nhìn, không thêm draw call) ----------
   const giants = [];   // [x, y, z, cao]
@@ -75,88 +75,103 @@ export function createForest(ctx) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
   }
 
-  function build() {
-    if (F) return;
-    if (!planted) { plant(); planted = true; }
-    s = 987;
-    const group = new THREE.Group(); group.name = 'academy-forest';
-    // nền: dải lưới tiếp nối lưới đảo (mép v = −GRID.V)
-    const st = GRID.st, vMin = FOREST.v - FOREST.r - 34, nv = Math.ceil((-GRID.V - vMin) / st), j0 = Math.floor((FOREST.u - FOREST.r - 34 - GRID.U0) / st), nu = Math.ceil((2 * FOREST.r + 68) / st);
-    const tg = terrainGeo(-GRID.V - nv * st, nv, GRID.U0 + j0 * st, nu), land = new THREE.Mesh(tg, matV()); land.receiveShadow = true;
-    land.position.set(toWorld(0, 0)[0], 0, toWorld(0, 0)[1]);   // lưới ở hệ cục bộ (x = v, z = u) → dời về tâm đảo
-    group.add(land);
-    // đường mòn: nhánh cổng → hồ + vòng quanh hồ (bỏ đoạn qua suối chân thác — có cầu gỗ)
-    const ring = []; for (let k = 0; k <= 89; k++) { const a = k / 89 * Math.PI * 2 - Math.PI / 2 + 0.11; if (a > Math.PI * 1.5 - 0.11) break; ring.push(lakeAt(a, FL.ring)); }
-    const paths = new THREE.Mesh(stripGeo([pathPts, ring], FL.rw, '#b9a27c'), matV()); paths.receiveShadow = true; paths.position.set(toWorld(0, 0)[0], 0, toWorld(0, 0)[1]); group.add(paths);
-    // cổng đá cổ: 2 trụ + xà đá + đá chóp, phủ rêu; chữ cổ khắc phát sáng (1 lưới riêng)
-    const [gu, gv] = FOREST.gate, gy = H(gu, gv), b = new Batch(), rune = new Batch(), sto = '#8d887d', stoD = '#6d6a62', moss = '#5f7a52';
-    for (const sd of [-1, 1]) {
-      const v0 = gv, u0 = gu + sd * 4.2;
-      b.box(v0 - 0.8, v0 + 0.8, gy - 1, gy + 5.5, u0 - 0.8, u0 + 0.8, sto); b.box(v0 - 1, v0 + 1, gy - 1, gy + 0.6, u0 - 1, u0 + 1, stoD);
-      b.box(v0 - 0.84, v0 + 0.84, gy + 3.4, gy + 4.1, u0 - 0.84, u0 + 0.84, moss);
-      for (let k = 0; k < 3; k++) rune.box(v0 + 0.82, v0 + 0.9, gy + 1 + k * 0.9, gy + 1.5 + k * 0.9, u0 - 0.25, u0 + 0.25, '#8ff7ff');
-      ctx.colliders.push({ x: toWorld(u0, v0)[0], z: toWorld(u0, v0)[1], r: 1.1 });
-    }
-    b.box(gv - 1, gv + 1, gy + 5.5, gy + 6.6, gu - 6, gu + 6, sto); b.box(gv - 1.05, gv + 1.05, gy + 5.6, gy + 5.9, gu - 6.1, gu + 6.1, moss);
-    b.add(new THREE.OctahedronGeometry(0.9, 0), '#b8a0ff', gv, gy + 7.6, gu);
-    rune.box(gv + 1.0, gv + 1.08, gy + 5.75, gy + 6.35, gu - 3.4, gu + 3.4, '#c9a3ff');
-    const gm = new THREE.Mesh(b.build(), matV()); gm.castShadow = true; gm.position.set(toWorld(0, 0)[0], 0, toWorld(0, 0)[1]); group.add(gm);
-    const runeMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6 }), rm = new THREE.Mesh(rune.build(), runeMat); rm.position.copy(gm.position); group.add(rm);
-    {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 96; const k = c.getContext('2d');
-      k.font = 'bold 42px system-ui'; k.fillStyle = 'rgba(27,22,48,.8)'; k.beginPath(); k.roundRect(16, 12, 480, 72, 30); k.fill(); k.fillStyle = '#d9c8ff'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('🌲 Rừng Phép Thuật', 256, 49, 460);
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false })); sp.scale.set(8.1, 1.5, 1); const [x, z] = toWorld(gu, gv + 1.2); sp.position.set(x, gy + 9.2, z); group.add(sp);
-    }
-    // đèn lồng cột (Kenney CC0) dọc đường mòn + quanh hồ; quầng sáng ban đêm = 1 Points
-    const lamps = [], glowP = [];
-    const lamp = (u, v) => { const [x, z] = toWorld(u, v), y = H(u, v); lamps.push([x, y - 0.05, z, 1.9, rnd() * 6.28]); glowP.push(x, y + 2.75, z); };
-    for (let i = 3; i < pathPts.length - 2; i += 5) { const [u, v] = pathPts[i], [u1, v1] = pathPts[i + 1], du = u1 - u, dv = v1 - v, L = Math.hypot(du, dv) || 1, sd = (i / 5) % 2 ? 1 : -1; lamp(u - dv / L * 3.6 * sd, v + du / L * 3.6 * sd); }
-    for (let k = 0; k < 21; k++) { const a = k / 21 * Math.PI * 2; if (Math.abs(a - Math.PI * 1.5) < 0.2) continue; const [u, v] = lakeAt(a, FL.ring + FL.rw + 1.2); lamp(u, v); }
-    placeKit(group, 'prop_lantern', lamps, { shadow: false });
-    const glowMat = new THREE.PointsMaterial({ size: 2.1, map: glowTex, color: '#ffd27a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
-    const glowG = new THREE.BufferGeometry(); glowG.setAttribute('position', new THREE.Float32BufferAttribute(glowP, 3)); const glow = new THREE.Points(glowG, glowMat); group.add(glow);
-    // nấm phát sáng khổng lồ (Kenney CC0 mushroom_red, cao 1–2 m): 2 màu = 2 draw call; vật liệu riêng có emissive theo đêm
-    const mush = [[], []];
-    for (let k = 0; k < (M ? 34 : 55); k++) {
-      let u, v; const g0 = giants[k % Math.max(1, giants.length)];
-      if (g0 && k % 3) { const [lu, lv] = toLocal(g0[0], g0[2]), a = rnd() * 6.28, r = 4 + rnd() * 8; u = lu + Math.cos(a) * r; v = lv + Math.sin(a) * r; }
-      else { const i = Math.floor(rnd() * pathPts.length), [pu, pv] = pathPts[i], sd = rnd() < 0.5 ? -1 : 1; u = pu + sd * (3.6 + rnd() * 4); v = pv + (rnd() - 0.5) * 4; }
-      const [x, z] = toWorld(u, v); mush[k % 2].push([x, H(u, v) - 0.05, z, 4 + rnd() * 4.5, rnd() * 6.28]);
-    }
-    const glowMush = [];
-    mush.forEach((list, i) => placeKit(group, 'mushroom_red', list, { shadow: false }).then(ims => ims.forEach(im => { const m = im.material.clone(); m.color.set(i ? '#d9a8ff' : '#a8f0ff'); m.emissive = new THREE.Color(i ? '#b35cff' : '#2fd6ff'); m.emissiveIntensity = 0; im.material = m; glowMush.push(m); })));
-    // hoa đổi màu khi lại gần (Kenney CC0 plant_flower_purple): màu từng bông = instanceColor
-    const fl = [];
-    for (let k = 0; k < (M ? 55 : 89); k++) {
-      const onRing = k % 2, a = rnd() * 6.283;
-      let u, v; if (onRing) [u, v] = lakeAt(a, FL.ring + (rnd() < 0.5 ? -FL.rw - 0.8 : FL.rw + 0.8 + rnd() * 3)); else { const [pu, pv] = pathPts[Math.floor(rnd() * pathPts.length)], sd = rnd() < 0.5 ? -1 : 1; u = pu + sd * (FL.rw + 0.6 + rnd() * 2.5); v = pv + (rnd() - 0.5) * 3; }
-      if (cliffD(u, v) < CLIFF.cr + 3 || Math.abs(u - FL.u) < 5 && v < FL.v - FL.r) continue;
-      const [x, z] = toWorld(u, v); fl.push([x, H(u, v) - 0.03, z, 3.4 + rnd() * 1.6, rnd() * 6.28]);
-    }
-    let flowers = null; const fcol = fl.map(() => ({ h: 0, on: 0 }));
-    placeKit(group, 'plant_flower_purple', fl, { shadow: false }).then(ims => { flowers = ims; const c = new THREE.Color(1, 1, 1); for (const im of ims) { for (let i = 0; i < fl.length; i++) im.setColorAt(i, c); im.instanceColor.needsUpdate = true; } });
-    // dây leo rủ từ tán cổ thụ (1 InstancedMesh, đung đưa nhẹ khi ở gần)
-    const vb = new Batch(); vb.box(-0.05, 0.05, -1, 0, -0.05, 0.05, '#3f7a45'); for (let k = 0; k < 5; k++) vb.add(new THREE.OctahedronGeometry(0.14, 0), k % 2 ? '#6fbf6a' : '#8fd1a8', (k % 2 ? 0.1 : -0.1), -0.15 - k * 0.19, 0, 0, 0, 0, 1, 1.6, 0.5);
-    const vines = [], NV = M ? 34 : 55;
-    for (let k = 0; k < NV && giants.length; k++) { const [x, y, z, h] = giants[k % giants.length], a = k * GA, r = h * (0.13 + rnd() * 0.15); vines.push({ x: x + Math.cos(a) * r, y: y + h * (0.42 + rnd() * 0.12), z: z + Math.sin(a) * r, len: 3 + rnd() * 5, ph: rnd() * 6.28 }); }
-    const vineM = new THREE.InstancedMesh(vb.build(), toon('#ffffff', { vertexColors: true }), Math.max(1, vines.length)); vineM.count = vines.length; group.add(vineM);
-    const o = new THREE.Object3D(), setVines = t => { vines.forEach((q, i) => { o.position.set(q.x, q.y, q.z); o.rotation.set(Math.sin(t * 0.9 + q.ph) * 0.08, q.ph, Math.cos(t * 0.7 + q.ph) * 0.08); o.scale.set(1, q.len, 1); o.updateMatrix(); vineM.setMatrixAt(i, o.matrix); }); vineM.instanceMatrix.needsUpdate = true; };
-    setVines(0); vineM.computeBoundingSphere();
-    // sương tím trôi thấp (InstancedMesh tấm phẳng) + đom đóm (Points)
-    const NM = 13, mist = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: soft('rgba(214,196,255,1)'), color: '#cdb8ff', transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }), NM);
-    const ms = Array.from({ length: NM }, (_, i) => ({ a: i * GA, r: i % 2 ? FL.r * (0.4 + rnd() * 0.6) : FL.ring + 8 + rnd() * 55, y: i % 2 ? 0.9 + rnd() * 1.5 : 2.6 + rnd() * 3, sz: 21 + rnd() * 21, sp: (rnd() - 0.5) * 0.03 }));
-    mist.frustumCulled = false; group.add(mist);
-    const NF = M ? 89 : 144, fp = new Float32Array(NF * 3), seed = [];
-    for (let i = 0; i < NF; i++) { const a = rnd() * 6.283, r = i % 3 ? FL.ring + rnd() * 34 : rnd() * FL.r, [u, v] = lakeAt(a, r), [x, z] = toWorld(u, v); seed.push([x, Math.max(0.5, H(u, v)) + 0.6 + rnd() * 3.4, z, rnd() * 6.28, 0.3 + rnd() * 0.6]); }
-    const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
-    const fmat = new THREE.PointsMaterial({ size: 0.34, map: glowTex, color: '#d8ff9a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-    const flies = new THREE.Points(fg, fmat); flies.frustumCulled = false; group.add(flies);
-    buildForestDetail(ctx, group);
-    scene.add(group);
-    F = { group, glowMat, glowMush, runeMat, mist, ms, fp, fg, fmat, seed, setVines, fl, fcol, get flowers() { return flowers; }, lampPts: glowP };
-    for (const p of plugs) p.build && p.build(F);
-    applyBaked('academy-forest', group);
+  function* buildSteps() {
+    if (F || building) return;
+    building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1;
+    try {
+      if (!planted) { plant(); planted = true; yield; }
+      s = 987;
+      const group = new THREE.Group(); group.name = 'academy-forest'; group.visible = false;
+      // nền: dải lưới tiếp nối lưới đảo (mép v = −GRID.V)
+      const st = GRID.st, vMin = FOREST.v - FOREST.r - 34, nv = Math.ceil((-GRID.V - vMin) / st), j0 = Math.floor((FOREST.u - FOREST.r - 34 - GRID.U0) / st), nu = Math.ceil((2 * FOREST.r + 68) / st);
+      const tg = terrainGeo(-GRID.V - nv * st, nv, GRID.U0 + j0 * st, nu), land = new THREE.Mesh(tg, matV()); land.receiveShadow = true;
+      land.position.set(toWorld(0, 0)[0], 0, toWorld(0, 0)[1]);   // lưới ở hệ cục bộ (x = v, z = u) → dời về tâm đảo
+      group.add(land); yield;
+      // đường mòn: nhánh cổng → hồ + vòng quanh hồ (bỏ đoạn qua suối chân thác — có cầu gỗ)
+      const ring = []; for (let k = 0; k <= 89; k++) { const a = k / 89 * Math.PI * 2 - Math.PI / 2 + 0.11; if (a > Math.PI * 1.5 - 0.11) break; ring.push(lakeAt(a, FL.ring)); }
+      const paths = new THREE.Mesh(stripGeo([pathPts, ring], FL.rw, '#b9a27c'), matV()); paths.receiveShadow = true; paths.position.set(toWorld(0, 0)[0], 0, toWorld(0, 0)[1]); group.add(paths);
+      // cổng đá cổ: 2 trụ + xà đá + đá chóp, phủ rêu; chữ cổ khắc phát sáng (1 lưới riêng)
+      const [gu, gv] = FOREST.gate, gy = H(gu, gv), b = new Batch(), rune = new Batch(), sto = '#8d887d', stoD = '#6d6a62', moss = '#5f7a52';
+      for (const sd of [-1, 1]) {
+        const v0 = gv, u0 = gu + sd * 4.2;
+        b.box(v0 - 0.8, v0 + 0.8, gy - 1, gy + 5.5, u0 - 0.8, u0 + 0.8, sto); b.box(v0 - 1, v0 + 1, gy - 1, gy + 0.6, u0 - 1, u0 + 0.8 + 0.2, stoD);
+        b.box(v0 - 0.84, v0 + 0.84, gy + 3.4, gy + 4.1, u0 - 0.84, u0 + 0.84, moss);
+        for (let k = 0; k < 3; k++) rune.box(v0 + 0.82, v0 + 0.9, gy + 1 + k * 0.9, gy + 1.5 + k * 0.9, u0 - 0.25, u0 + 0.25, '#8ff7ff');
+        ctx.colliders.push({ x: toWorld(u0, v0)[0], z: toWorld(u0, v0)[1], r: 1.1 });
+      }
+      b.box(gv - 1, gv + 1, gy + 5.5, gy + 6.6, gu - 6, gu + 6, sto); b.box(gv - 1.05, gv + 1.05, gy + 5.6, gy + 5.9, gu - 6.1, gu + 6.1, moss);
+      b.add(new THREE.OctahedronGeometry(0.9, 0), '#b8a0ff', gv, gy + 7.6, gu);
+      rune.box(gv + 1.0, gv + 1.08, gy + 5.75, gy + 6.35, gu - 3.4, gu + 3.4, '#c9a3ff');
+      const gm = new THREE.Mesh(b.build(), matV()); gm.castShadow = true; gm.position.set(toWorld(0, 0)[0], 0, toWorld(0, 0)[1]); group.add(gm);
+      const runeMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6 }), rm = new THREE.Mesh(rune.build(), runeMat); rm.position.copy(gm.position); group.add(rm);
+      {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 96; const k = c.getContext('2d');
+        k.font = 'bold 42px system-ui'; k.fillStyle = 'rgba(27,22,48,.8)'; k.beginPath(); k.roundRect(16, 12, 480, 72, 30); k.fill(); k.fillStyle = '#d9c8ff'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('🌲 Rừng Phép Thuật', 256, 49, 460);
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false })); sp.scale.set(8.1, 1.5, 1); const [x, z] = toWorld(gu, gv + 1.2); sp.position.set(x, gy + 9.2, z); group.add(sp);
+      }
+      yield;
+      // đèn lồng cột (Kenney CC0) dọc đường mòn + quanh hồ; quầng sáng ban đêm = 1 Points
+      const lamps = [], glowP = [];
+      const lamp = (u, v) => { const [x, z] = toWorld(u, v), y = H(u, v); lamps.push([x, y - 0.05, z, 1.9, rnd() * 6.28]); glowP.push(x, y + 2.75, z); };
+      for (let i = 3; i < pathPts.length - 2; i += 5) { const [u, v] = pathPts[i], [u1, v1] = pathPts[i + 1], du = u1 - u, dv = v1 - v, L = Math.hypot(du, dv) || 1, sd = (i / 5) % 2 ? 1 : -1; lamp(u - dv / L * 3.6 * sd, v + du / L * 3.6 * sd); }
+      for (let k = 0; k < 21; k++) { const a = k / 21 * Math.PI * 2; if (Math.abs(a - Math.PI * 1.5) < 0.2) continue; const [u, v] = lakeAt(a, FL.ring + FL.rw + 1.2); lamp(u, v); }
+      placeKit(group, 'prop_lantern', lamps, { shadow: false });
+      const glowMat = new THREE.PointsMaterial({ size: 2.1, map: glowTex, color: '#ffd27a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+      const glowG = new THREE.BufferGeometry(); glowG.setAttribute('position', new THREE.Float32BufferAttribute(glowP, 3)); const glow = new THREE.Points(glowG, glowMat); group.add(glow);
+      const mush = [[], []];
+      for (let k = 0; k < (M ? 34 : 55); k++) {
+        let u, v; const g0 = giants[k % Math.max(1, giants.length)];
+        if (g0 && k % 3) { const [lu, lv] = toLocal(g0[0], g0[2]), a = rnd() * 6.28, r = 4 + rnd() * 8; u = lu + Math.cos(a) * r; v = lv + Math.sin(a) * r; }
+        else { const i = Math.floor(rnd() * pathPts.length), [pu, pv] = pathPts[i], sd = rnd() < 0.5 ? -1 : 1; u = pu + sd * (3.6 + rnd() * 4); v = pv + (rnd() - 0.5) * 4; }
+        const [x, z] = toWorld(u, v); mush[k % 2].push([x, H(u, v) - 0.05, z, 4 + rnd() * 4.5, rnd() * 6.28]);
+      }
+      const glowMush = [];
+      mush.forEach((list, i) => placeKit(group, 'mushroom_red', list, { shadow: false }).then(ims => ims.forEach(im => { const m = im.material.clone(); m.color.set(i ? '#d9a8ff' : '#a8f0ff'); m.emissive = new THREE.Color(i ? '#b35cff' : '#2fd6ff'); m.emissiveIntensity = 0; im.material = m; glowMush.push(m); })));
+      const fl = [];
+      for (let k = 0; k < (M ? 55 : 89); k++) {
+        const onRing = k % 2, a = rnd() * 6.283;
+        let u, v; if (onRing) [u, v] = lakeAt(a, FL.ring + (rnd() < 0.5 ? -FL.rw - 0.8 : FL.rw + 0.8 + rnd() * 3)); else { const [pu, pv] = pathPts[Math.floor(rnd() * pathPts.length)], sd = rnd() < 0.5 ? -1 : 1; u = pu + sd * (FL.rw + 0.6 + rnd() * 2.5); v = pv + (rnd() - 0.5) * 3; }
+        if (cliffD(u, v) < CLIFF.cr + 3 || Math.abs(u - FL.u) < 5 && v < FL.v - FL.r) continue;
+        const [x, z] = toWorld(u, v); fl.push([x, H(u, v) - 0.03, z, 3.4 + rnd() * 1.6, rnd() * 6.28]);
+      }
+      let flowers = null; const fcol = fl.map(() => ({ h: 0, on: 0 }));
+      placeKit(group, 'plant_flower_purple', fl, { shadow: false }).then(ims => { flowers = ims; const c = new THREE.Color(1, 1, 1); for (const im of ims) { for (let i = 0; i < fl.length; i++) im.setColorAt(i, c); im.instanceColor.needsUpdate = true; } });
+      const vb = new Batch(); vb.box(-0.05, 0.05, -1, 0, -0.05, 0.05, '#3f7a45'); for (let k = 0; k < 5; k++) vb.add(new THREE.OctahedronGeometry(0.14, 0), k % 2 ? '#6fbf6a' : '#8fd1a8', (k % 2 ? 0.1 : -0.1), -0.15 - k * 0.19, 0, 0, 0, 0, 1, 1.6, 0.5);
+      const vines = [], NV = M ? 34 : 55;
+      for (let k = 0; k < NV && giants.length; k++) { const [x, y, z, h] = giants[k % giants.length], a = k * GA, r = h * (0.13 + rnd() * 0.15); vines.push({ x: x + Math.cos(a) * r, y: y + h * (0.42 + rnd() * 0.12), z: z + Math.sin(a) * r, len: 3 + rnd() * 5, ph: rnd() * 6.28 }); }
+      const vineM = new THREE.InstancedMesh(vb.build(), toon('#ffffff', { vertexColors: true }), Math.max(1, vines.length)); vineM.count = vines.length; group.add(vineM);
+      const o = new THREE.Object3D(), setVines = t => { vines.forEach((q, i) => { o.position.set(q.x, q.y, q.z); o.rotation.set(Math.sin(t * 0.9 + q.ph) * 0.08, q.ph, Math.cos(t * 0.7 + q.ph) * 0.08); o.scale.set(1, q.len, 1); o.updateMatrix(); vineM.setMatrixAt(i, o.matrix); }); vineM.instanceMatrix.needsUpdate = true; };
+      setVines(0); vineM.computeBoundingSphere();
+      const NM = 13, mist = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: soft('rgba(214,196,255,1)'), color: '#cdb8ff', transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }), NM);
+      const ms = Array.from({ length: NM }, (_, i) => ({ a: i * GA, r: i % 2 ? FL.r * (0.4 + rnd() * 0.6) : FL.ring + 8 + rnd() * 55, y: i % 2 ? 0.9 + rnd() * 1.5 : 2.6 + rnd() * 3, sz: 21 + rnd() * 21, sp: (rnd() - 0.5) * 0.03 }));
+      mist.frustumCulled = false; group.add(mist);
+      const NF = M ? 89 : 144, fp = new Float32Array(NF * 3), seed = [];
+      for (let i = 0; i < NF; i++) { const a = rnd() * 6.283, r = i % 3 ? FL.ring + rnd() * 34 : rnd() * FL.r, [u, v] = lakeAt(a, r), [x, z] = toWorld(u, v); seed.push([x, Math.max(0.5, H(u, v)) + 0.6 + rnd() * 3.4, z, rnd() * 6.28, 0.3 + rnd() * 0.6]); }
+      const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
+      const fmat = new THREE.PointsMaterial({ size: 0.34, map: glowTex, color: '#d8ff9a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+      const flies = new THREE.Points(fg, fmat); flies.frustumCulled = false; group.add(flies);
+      yield;
+      yield* buildForestDetailSteps(ctx, group);
+      scene.add(group);
+      F = { group, glowMat, glowMush, runeMat, mist, ms, fp, fg, fmat, seed, setVines, fl, fcol, get flowers() { return flowers; }, lampPts: glowP };
+      for (const p of plugs) p.build && p.build(F);
+      applyBaked('academy-forest', group);
+      const leaves = [];
+      group.traverse(ob => { if (ob !== group && ob.visible && (ob.isMesh || ob.isInstancedMesh || ob.isPoints || ob.isLine)) { leaves.push(ob); ob.visible = false; } });
+      const pw = ctx.prewarm ? ctx.prewarm(group) : Promise.resolve();
+      pw.then(() => {
+        if (!F || group.parent !== scene) { ctx.zoneBusy = Math.max(0, (ctx.zoneBusy || 1) - 1); building = false; return; }
+        group.visible = true;
+        const step = () => {
+          for (let k = 0; k < 3 && leaves.length; k++) { const ob = leaves.shift(); if (ob.parent) ob.visible = true; }
+          if (leaves.length) requestAnimationFrame(step);
+          else { ctx.zoneBusy = Math.max(0, (ctx.zoneBusy || 1) - 1); building = false; }
+        };
+        requestAnimationFrame(step);
+      });
+    } catch (e) { building = false; ctx.zoneBusy = Math.max(0, (ctx.zoneBusy || 1) - 1); throw e; }
   }
+  function build() { if (!F && !building) { if (ctx.slice) ctx.slice(buildSteps()); else { const it = buildSteps(); while (!it.next().done); } } }
   function unbuild() {
     if (!F) return; for (const p of plugs) p.unbuild && p.unbuild();
     scene.remove(F.group); F.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); freeAll(F.group); F = null;
@@ -170,7 +185,7 @@ export function createForest(ctx) {
   const c3 = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1), o = new THREE.Object3D();
   function update(dt, t) {
     const p = player.pos, [u, v] = toLocal(p.x, p.z), d = forestDist(u, v);
-    if (!F && d < LOAD) build(); else if (F && d > UNLOAD) unbuild();
+    if (!F && !building && !(ctx.zoneBusy > 0) && d < LOAD) build(); else if (F && d > UNLOAD) unbuild();
     if (!player.vehicle && !(ctx.ferry && ctx.ferry.riding)) {
       if (Math.hypot(u - tu, v - tv) < tr + 3.4 && p.y > Y - 3) ctx.offer('🌲 Xuống Rừng Phép Thuật (cầu thang Tháp Gió)', toGate, 8);
       else if (Math.hypot(u - FOREST.gate[0], v - FOREST.gate[1]) < 6.5 && p.y < 21) ctx.offer('🗼 Lên Tháp Gió (về lâu đài)', () => { const [x, z] = toWorld(tu, tv + tr + 2.5); player.teleport(x, z, Y + 0.2); }, 8);

@@ -46,6 +46,7 @@ function hideCode(root, skip) {
 
 function apply(b, id) {
   const src = skins.get(id); if (!src || b.skinned) return;
+  if (b._unbake) b._unbake();
   const g = b.group, nodes = {};
   for (const c of src.children) if (PARTS.includes(c.name) || c.name === 'lod1') nodes[c.name] = c;
   const host = {

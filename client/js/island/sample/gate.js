@@ -41,24 +41,24 @@ const G = {
 const _w = new THREE.Vector3();
 // trụ có rãnh (8 rãnh lõm hình sin, bóng toon tách từng rãnh)
 function fluted(r, h, n = 8) {
-  const g = new THREE.CylinderGeometry(r, r, h, n * 3, 1, true), p = g.attributes.position;
+  const g = new THREE.CylinderGeometry(r, r, h, n * 2, 1, true), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), f = ((Math.atan2(x, z) / (2 * Math.PI)) * n % 1 + 1) % 1, k = 1 - 0.11 * Math.sin(Math.PI * f); p.setX(i, x * k); p.setZ(i, z * k); }
   return g;
 }
-const rbox = (b, w, h, d, x, y0, z, col, rad = 0.08) => b.push(new RoundedBoxGeometry(w, h, d, 1, Math.min(rad, w / 2, h / 2, d / 2) * 0.99), col, x, y0 + h / 2, z);
+const rbox = (b, w, h, d, x, y0, z, col) => b.box(w, h, d, x, y0, z, col);
 // cột: đế vuông bo + gờ tròn, thân rãnh, cổ cột, đầu cột loe + bàn đá bo
 function column(b, x, y0, z, r, h) {
   rbox(b, r * 2.9, r * 0.9, r * 2.9, x, y0, z, G.stone2, r * 0.25);
-  b.push(new THREE.TorusGeometry(r * 1.12, r * 0.22, 4, 12).rotateX(Math.PI / 2), G.light, x, y0 + r * 1.05, z);
+  b.push(new THREE.TorusGeometry(r * 1.12, r * 0.22, 3, 6).rotateX(Math.PI / 2), G.light, x, y0 + r * 1.05, z);
   b.push(fluted(r, h - r * 2.7), G.light, x, y0 + r * 1.05 + (h - r * 2.7) / 2, z);
-  b.push(new THREE.TorusGeometry(r * 1.02, r * 0.12, 4, 12).rotateX(Math.PI / 2), G.stone2, x, y0 + h - r * 1.6, z);
-  b.cyl(r * 1.45, r, r * 0.8, x, y0 + h - r * 1.6, z, G.light, 12);
+  b.push(new THREE.TorusGeometry(r * 1.02, r * 0.12, 3, 6).rotateX(Math.PI / 2), G.stone2, x, y0 + h - r * 1.6, z);
+  b.cyl(r * 1.45, r, r * 0.8, x, y0 + h - r * 1.6, z, G.light, 6);
   rbox(b, r * 3.1, r * 0.55, r * 3.1, x, y0 + h - r * 0.8, z, G.stone2, r * 0.2);
 }
 // mái cong ngói: 4 mái lõm (cao dần ^φ), góc đầu đao vểnh, mặt dưới gỗ; bờ nóc + bờ góc ống cong cuộn đầu
 function curvedRoof(b, x0, y0, z0, a, d, h, lift, skip = -1) {
   const rr = Math.max(0, a - d), R0 = [x0 - rr, z0], R1 = [x0 + rr, z0], C4 = [[x0 - a, z0 - d], [x0 + a, z0 - d], [x0 + a, z0 + d], [x0 - a, z0 + d]];
-  const top = c => (c[0] < x0 ? R0 : R1), N = 4, M = 6, pt = (A_, B_, LA, LB, t, s) => {
+  const top = c => (c[0] < x0 ? R0 : R1), N = 3, M = 4, pt = (A_, B_, LA, LB, t, s) => {
     const TA = top(A_), TB = top(B_), ex = A_[0] + (B_[0] - A_[0]) * s, ez = A_[1] + (B_[1] - A_[1]) * s, rx = TA[0] + (TB[0] - TA[0]) * s, rz = TA[1] + (TB[1] - TA[1]) * s;
     return [ex + (rx - ex) * t, y0 + h * t ** PHI + (LA * (1 - s) ** 4 + LB * s ** 4) * (1 - t) ** 2, ez + (rz - ez) * t];
   };
@@ -79,7 +79,7 @@ function curvedRoof(b, x0, y0, z0, a, d, h, lift, skip = -1) {
       b.push(geo(up), i % 2 ? G.roof2 : G.roof); b.push(geo(dn), G.soffit);
     }
   }
-  const tube = (pts, r) => b.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), pts.length * 3, r, 6), G.ridge);
+  const tube = (pts, r) => b.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), pts.length, r, 3), G.ridge);
   for (let e = 0; e < 4; e++) {
     if (!lift[e]) continue;
     const c = C4[e], h0 = hips[e][0], ox = Math.sign(c[0] - x0) * 0.3, oz = Math.sign(c[1] - z0) * 0.3;
@@ -120,15 +120,15 @@ function archGate({ ctx, scene, meshes, gx, gz, Y, rubikCube }) {
   const bev = 0.14, sh = new THREE.Shape(), r0 = R - bev, xa = A / 2 - bev;
   sh.moveTo(-W / 2 + bev, 0); sh.lineTo(-xa, 0); sh.lineTo(-xa, HS); sh.absarc(0, HS, r0, Math.PI, 0, true); sh.lineTo(xa, 0); sh.lineTo(W / 2 - bev, 0);
   sh.lineTo(W / 2 - bev, HW - bev); sh.lineTo(XC - bev, HW - bev); sh.lineTo(XC - bev, HB - bev); sh.lineTo(-XC + bev, HB - bev); sh.lineTo(-XC + bev, HW - bev); sh.lineTo(-W / 2 + bev, HW - bev); sh.closePath();
-  B.push(new THREE.ExtrudeGeometry(sh, { depth: DEP - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 1, curveSegments: 12 }).translate(0, 0, -(DEP - 2 * bev) / 2), G.stone);
+  B.push(new THREE.ExtrudeGeometry(sh, { depth: DEP - 2 * bev, bevelEnabled: false, curveSegments: 7 }).translate(0, 0, -(DEP - 2 * bev) / 2), G.stone);
 
   for (const sz of [1, -1]) {   // mặt trước (sz=1) & sau (sz=-1)
     const fz = sz * F, out = sz > 0 ? 0 : Math.PI;
     // đế chân trụ bo tròn (chừa lòng vòm)
     for (const s of [-1, 1]) rbox(B, W / 2 - A / 2 + 0.3, PL, 0.9, s * (A / 2 + (W / 2 - A / 2) / 2 + 0.15), 0, fz + sz * 0.2, G.stone2, 0.14);
     // vòm giữa: gờ viền bán nguyệt + chỉ vàng + đá khoá
-    B.push(new THREE.TorusGeometry(R + 0.2, 0.2, 5, 16, Math.PI), G.light, 0, HS, fz + sz * 0.02);
-    Dt.push(new THREE.TorusGeometry(R + 0.47, 0.06, 4, 16, Math.PI), G.gold, 0, HS, fz + sz * 0.08);
+    B.push(new THREE.TorusGeometry(R + 0.2, 0.2, 3, 8, Math.PI), G.light, 0, HS, fz + sz * 0.02);
+    Dt.push(new THREE.TorusGeometry(R + 0.47, 0.06, 3, 8, Math.PI), G.gold, 0, HS, fz + sz * 0.08);
     for (const s of [-1, 1]) { rbox(B, 0.5, 0.36, 0.42, s * (R + 0.2), HS - 0.36, fz, G.stone2, 0.1); rbox(B, 0.36, HS - 0.6, 0.18, s * (R + 0.2), 0.6, fz + sz * 0.02, G.light, 0.08); }   // đá chân vòm + gờ dọc
     B.push(new THREE.CylinderGeometry(0.42, 0.3, 0.86, 4, 1).rotateY(Math.PI / 4).scale(1, 1, 0.6), G.light, 0, HS + R + 0.15, fz + sz * 0.12);   // đá khoá
     // cột rãnh: 2 cột lớn ở trụ giữa, 2 cột nhỏ ở trụ ngoài
@@ -136,12 +136,12 @@ function archGate({ ctx, scene, meshes, gx, gz, Y, rubikCube }) {
     // khám vòm hai bên (lõm giả: nền tối + gờ viền nổi) + huy chương phù điêu
     for (const s of [-1, 1]) {
       const nx = s * (XC + A2 / 2), nh = (HU * PHI ** 3) / PHI - A2 / 2;
-      B.push(new THREE.ShapeGeometry(archShape(A2 - 0.5, nh - 0.6), 7), G.niche, nx, 0.6, fz + sz * 0.012, out);
-      B.push(new THREE.TorusGeometry(A2 / 2 - 0.15, 0.14, 4, 12, Math.PI), G.light, nx, 0.6 + nh - 0.6, fz + sz * 0.03);
+      B.push(new THREE.ShapeGeometry(archShape(A2 - 0.5, nh - 0.6), 5), G.niche, nx, 0.6, fz + sz * 0.012, out);
+      B.push(new THREE.TorusGeometry(A2 / 2 - 0.15, 0.14, 3, 8, Math.PI), G.light, nx, 0.6 + nh - 0.6, fz + sz * 0.03);
       for (const t of [-1, 1]) rbox(B, 0.24, nh - 0.6, 0.18, nx + t * (A2 / 2 - 0.15), 0.6, fz + sz * 0.03, G.light, 0.07);
       const my = 0.6 + (nh - 0.6) * 0.85, mz = fz + sz * 0.05;
-      Dt.push(new THREE.CylinderGeometry(0.62, 0.62, 0.1, 12).rotateX(Math.PI / 2), G.relief, nx, my, mz);
-      Dt.push(new THREE.TorusGeometry(0.64, 0.07, 4, 12), G.gold, nx, my, mz + sz * 0.04);
+      Dt.push(new THREE.CylinderGeometry(0.62, 0.62, 0.1, 8).rotateX(Math.PI / 2), G.relief, nx, my, mz);
+      Dt.push(new THREE.TorusGeometry(0.64, 0.07, 3, 8), G.gold, nx, my, mz + sz * 0.04);
       Dt.group(nx, my, mz + sz * 0.06, out, () => {
         if (s < 0) { for (const t of [-1, 1]) Dt.box(0.4, 0.52, 0.06, t * 0.2, -0.26, 0.06, G.light, -t * 0.35); Dt.box(0.05, 0.54, 0.05, 0, -0.27, 0.02, G.stone2); }   // sách mở
         else for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) Dt.box(0.21, 0.21, 0.07, i * 0.25, j * 0.25 - 0.21, 0.02, (i + j) % 2 ? G.light : G.stone2);   // khối Rubik khắc nổi
@@ -155,14 +155,14 @@ function archGate({ ctx, scene, meshes, gx, gz, Y, rubikCube }) {
     for (const s of [-1, 1]) {
       const cx = s * (XC + (W / 2 - XC) / 2), cw = W / 2 - XC + 0.4;
       rbox(B, cw, 0.3, 0.34, cx, HW - 0.82, fz + sz * 0.1, G.stone2, 0.1);
-      for (let x = -cw / 2 + 0.25; x < cw / 2 - 0.1; x += 0.36) Dt.box(0.18, 0.18, 0.12, cx + x, HW - 0.5, fz + sz * 0.1, G.light);
+      for (let x = -cw / 2 + 0.25; x < cw / 2 - 0.1; x += 0.72) Dt.box(0.18, 0.18, 0.12, cx + x, HW - 0.5, fz + sz * 0.1, G.light);
     }
     rbox(B, HB + 0.35, 0.32, 0.4, 0, ET, fz + sz * 0.1, G.stone2, 0.1);
-    for (let x = -HB / 2 + 0.1; x < HB / 2; x += 0.38) Dt.box(0.2, 0.2, 0.14, x, ET + 0.32, fz + sz * 0.1, G.light);
+    for (let x = -HB / 2 + 0.1; x < HB / 2; x += 0.76) Dt.box(0.2, 0.2, 0.14, x, ET + 0.32, fz + sz * 0.1, G.light);
     // khung biển tên vàng (bo) — chữ ở mesh riêng
     rbox(B, SW + 0.26, SH + 0.26, 0.2, 0, (ET + 0.52 + HB - 0.32) / 2 - SH / 2 - 0.13, fz + sz * 0.02, G.gold, 0.1);
     // dây leo + rêu ở chân trụ
-    for (const s of [-1, 1]) for (const [x0, h0, n] of [[s * (W / 2 - 0.12), 3.0, 9], [s * (A / 2 + 0.05), 2.1, 6], [s * (XC + 0.1), 2.5, 8]]) {
+    for (const s of [-1, 1]) for (const [x0, h0, n] of [[s * (W / 2 - 0.12), 3.0, 4], [s * (A / 2 + 0.05), 2.1, 3], [s * (XC + 0.1), 2.5, 4]]) {
       for (let k = 0; k < n; k++) { const y = 0.3 + k * h0 / n, x = x0 + Math.sin(k * 1.3 + x0) * 0.16, sc = 1 - k / n * 0.55; Dt.push(new THREE.IcosahedronGeometry(0.17 * sc, 0), k % 3 ? G.ivy : G.ivy2, x, y, fz + sz * 0.2, k, 0, 0, 1.3, 0.9, 0.6); }
     }
     for (let x = -W / 2 + 0.2; x < W / 2; x += 0.85) if (Math.abs(x) > A / 2 + 0.2 && Math.sin(x * 2.7) > -0.3) Dt.push(new THREE.IcosahedronGeometry(0.2, 0), (x * 7 | 0) % 2 ? G.moss : G.moss2, x, PL + 0.02, fz + sz * 0.55, x, 0, 0, 1.4, 0.35, 0.8);
@@ -190,8 +190,8 @@ function archGate({ ctx, scene, meshes, gx, gz, Y, rubikCube }) {
   Dt.ball(0.16, 0, HB + HU + 0.2, 0, G.gold);
   // bậc thềm thoải hình quạt mở ra quảng trường (3 bậc thấp, bán kính theo φ); nền lòng vòm
   const ST = 0.1, RS3 = [A / 2 * PHI ** 2, A / 2 * PHI, A / 2 + 0.4];
-  RS3.forEach((r, i) => { B.push(new THREE.CylinderGeometry(r, r + 0.06, ST, 20, 1, false, -Math.PI / 2, Math.PI), i % 2 ? G.stone2 : G.light, 0, ST * (i + 0.5), F - 0.02); });
-  [A / 2 + 0.8, A / 2 + 0.4].forEach((r, i) => B.push(new THREE.CylinderGeometry(r, r + 0.06, ST, 16, 1, false, Math.PI / 2, Math.PI), i % 2 ? G.light : G.stone2, 0, ST * (i + 0.5), -F + 0.02));
+  RS3.forEach((r, i) => { B.push(new THREE.CylinderGeometry(r, r + 0.06, ST, 10, 1, false, -Math.PI / 2, Math.PI), i % 2 ? G.stone2 : G.light, 0, ST * (i + 0.5), F - 0.02); });
+  [A / 2 + 0.8, A / 2 + 0.4].forEach((r, i) => B.push(new THREE.CylinderGeometry(r, r + 0.06, ST, 8, 1, false, Math.PI / 2, Math.PI), i % 2 ? G.light : G.stone2, 0, ST * (i + 0.5), -F + 0.02));
   rbox(B, A + 0.1, ST * 3, DEP + 0.1, 0, 0, 0, G.light, 0.04);
 
   // đèn hắt chân 2 trụ chính mặt trước (quay ra sân đón): hộp sắt + mắt sáng trong 2 batch có sẵn; ánh sáng tính trong shader archMat({ wash }) → 0 draw call.

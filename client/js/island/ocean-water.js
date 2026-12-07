@@ -154,7 +154,7 @@ export function createOceanWater(scene, { heightAt, hTex, WORLD, SX, SZ, W, WIND
   U.uH.value = hTex; U.uTime = WIND.uTime; U.uPlayer = WIND.uPlayer;
 
   // ---------- Lưới vòng đồng tâm: bán kính tăng theo cấp số φ (khoảng cách vòng ∝ bán kính ∝ khoảng cách đỉnh theo góc) ----------
-  const AS = CFG.isMobile ? 55 : 89, RMAX = 610, C0 = 1.2;                 // 610 m (Fibonacci) > tầm sương mù
+  const AS = CFG.isMobile ? 34 : 55, RMAX = 610, C0 = 1.618;                 // 610 m (Fibonacci) > tầm sương mù, tỉ lệ φ
   const m = AS * Math.log(PHI) / (2 * Math.PI), NR = Math.ceil(m * Math.log(1 + RMAX / C0) / Math.log(PHI));
   const pos = [0, 0, 0], idx = [];
   for (let j = 1; j <= NR; j++) {

@@ -12,6 +12,7 @@ import { buildDetail as detailA } from '../detail/trainA.js';   // lớp chi ti�
 import { at, nearest, LEN, S_A0, S_A1, S_A, S_B0, S_B1, S_B, YA, YB, PLAT_H, PLAT_W, PHI } from './route.js';
 import { applyBaked } from '../baked.js';
 import { buildDetail as buildTrainBDetail } from '../detail/trainB.js';
+import { splitCells } from '../decor.js';
 
 export const EDGE = 1.85;                                  // mép sân ga cách tim đường 1,85 m (toa rộng 3,24 m = 2φ)
 export const SIDE_A = -1, SIDE_B = 1;                      // ga đi: sân ga bên phải chiều đi (phía đất liền); ga đến: bên trái (phía lâu đài)
@@ -180,10 +181,11 @@ export function buildStations(ctx) {
   quads.push({ i: 1, w: 5.2, h: 1.0, s: S_B, lat: SIDE_B * (EDGE + 4.62), y: topB + 2.0, face: -SIDE_B });
   { const s = S_B1 + 6, lat = SIDE_B * (EDGE + 3); along(b, box(0.14, 2.6, 0.14), WOODD, s, lat, topB - 0.9 + 1.3); quads.push({ i: 3, w: 3.6, h: 0.9, s, lat, y: topB + 0.9, face: 0 }); }
   // ---------- dựng ----------
-  const m = new THREE.Mesh(b.build(), matV()); m.castShadow = m.receiveShadow = true;
+  const m = new THREE.Mesh(b.build(), matV()); m.castShadow = false; m.receiveShadow = true;
   const g = new THREE.Mesh(glow.build(), mat('lampGlow'));
   const sg = new THREE.Mesh(signQuad([...quads, ...back()], signs.length), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
-  group.add(m, g, sg);
+  for (const p of splitCells(m, 89, 34)) { p.receiveShadow = true; p.userData.noSplit = true; group.add(p); }
+  group.add(g, sg);
   // đồng hồ tháp: 2 mặt, vẽ kim theo giờ trong game (vẽ lại mỗi phút game, chỉ khi ở gần)
   const cc = document.createElement('canvas'); cc.width = cc.height = 256; const ck = cc.getContext('2d'), ctex = new THREE.CanvasTexture(cc); ctex.colorSpace = THREE.SRGBColorSpace;
   const drawClock = h => {
@@ -225,7 +227,9 @@ export function buildStations(ctx) {
   function update(dt) {
     ctx.camera.getWorldPosition(cam);
     for (const c of crowd) if ((c.x - cam.x) ** 2 + (c.z - cam.z) ** 2 < 89 * 89) c.h.anim.update(dt);
-    const pA = at(S_A); if ((pA.x - cam.x) ** 2 + (pA.z - cam.z) ** 2 < 144 * 144) { const h = ctx.sky.state.hour, mnt = Math.floor(h * 60); if (mnt !== lastMin) { lastMin = mnt; drawClock(h); } }
+    const pA = at(S_A), pB = at(S_B), da2 = (pA.x - cam.x) ** 2 + (pA.z - cam.z) ** 2, db2 = (pB.x - cam.x) ** 2 + (pB.z - cam.z) ** 2;
+    group.visible = Math.min(da2, db2) < 160 * 160;
+    if (da2 < 144 * 144) { const h = ctx.sky.state.hour, mnt = Math.floor(h * 60); if (mnt !== lastMin) { lastMin = mnt; drawClock(h); } }
   }
   // vẫy tay khi tàu chạy qua
   const cheer = stn => { for (const c of crowd) if (Math.random() < 0.8) c.h.anim.play('Cheer', 0.2, true); };

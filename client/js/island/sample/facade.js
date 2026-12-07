@@ -34,7 +34,7 @@ export const scyl = (b, rt, rb, h, x, y0, z, col, seg = 10) => pushSmooth(b, new
 // hộp vát cạnh (chamfer c): 26 mặt, bắt sáng ở mép → khối mềm, không sắc cạnh
 const chamCache = new Map();
 export function chamferGeo(w, h, d, c = 0.04) {
-  if (c < 0.06) return new THREE.BoxGeometry(w, h, d);
+  if (c < 0.08) return new THREE.BoxGeometry(w, h, d);
   const k = [w, h, d, c].map(v => v.toFixed(3)).join(); let g = chamCache.get(k);
   if (!g) {
     c = Math.min(c, w / 3, h / 3, d / 3); const X = w / 2, Y = h / 2, Z = d / 2, pts = [];
@@ -57,10 +57,10 @@ const archCache = new Map();
 function archShape(w, h, rise = w / 2) {   // chữ nhật đáy y=0 + nửa elip trên, tổng cao h
   const s = new THREE.Shape(), r = w / 2; s.moveTo(-r, 0); s.lineTo(r, 0); s.lineTo(r, h - rise); s.absellipse(0, h - rise, r, rise, 0, Math.PI, false); s.lineTo(-r, 0); return s;
 }
-const archGeo = (w, h, rise) => { const k = [w, h, rise].join(); let g = archCache.get(k); if (!g) { g = new THREE.ShapeGeometry(archShape(w, h, rise), 7); archCache.set(k, g); } return g.clone(); };
+const archGeo = (w, h, rise) => { const k = [w, h, rise].join(); let g = archCache.get(k); if (!g) { g = new THREE.ShapeGeometry(archShape(w, h, rise), 4); archCache.set(k, g); } return g.clone(); };
 function ringGeo(w, h, rise, t) {   // khung vòm (viền dày t quanh cửa vòm)
-  const o = archShape(w + 2 * t, h + 2 * t, rise + t); o.holes.push(new THREE.Path(archShape(w, h, rise).getPoints(7).map(p => new THREE.Vector2(p.x, p.y + t)).reverse()));
-  return new THREE.ShapeGeometry(o, 7).translate(0, -t, 0);
+  const o = archShape(w + 2 * t, h + 2 * t, rise + t); o.holes.push(new THREE.Path(archShape(w, h, rise).getPoints(4).map(p => new THREE.Vector2(p.x, p.y + t)).reverse()));
+  return new THREE.ShapeGeometry(o, 4).translate(0, -t, 0);
 }
 
 // CỬA SỔ VÒM CUỐN: khung + kính + song chia ô + đá khoá + bậu + 2 cánh chớp mở; w rộng, h cao (h/w = φ²... tuỳ người gọi)
@@ -68,8 +68,7 @@ function ringGeo(w, h, rise, t) {   // khung vòm (viền dày t quanh cửa vò
 export function archWindow(b, g, d, u, y0, z, w, h, flowers = 0) {
   const r = w / 2;
   g.push(ringGeo(w, h, r, 0.11), FC.trim, u, y0, z + 0.06);                         // khung vòm (chi tiết phẳng: không bóng, không viền)
-  g.push(archGeo(w, h, r), FC.glass, u, y0, z + 0.02);                               // kính
-  g.push(archGeo(w * 0.62, (h - r) * 0.9 + r * 0.62, r * 0.62), FC.glassDk, u, y0 + 0.06, z + 0.04);   // bóng tối trong phòng
+  g.push(archGeo(w, h, r), FC.glassDk, u, y0, z + 0.02);                             // kính
   d.box(0.05, h - 0.04, 0.03, u, y0, z + 0.07, FC.trim); d.box(w, 0.05, 0.03, u, y0 + h - r, z + 0.07, FC.trim);   // song chia ô
   g.box(0.2, 0.3, 0.1, u, y0 + h - 0.16, z + 0.09, FC.trim);                         // đá khoá
   cbox(b, w + 0.4, 0.1, 0.22, u, y0 - 0.1, z + 0.08, FC.trim, 0.03);                 // bậu (đổ bóng nhỏ xuống tường)
@@ -78,12 +77,11 @@ export function archWindow(b, g, d, u, y0, z, w, h, flowers = 0) {
   for (const s of [-1, 1]) {                                                          // cửa chớp mở 2 bên
     const x = u + s * (r + 0.11 + sw / 2);
     g.plane(sw, sh, x, y0 + sh / 2, z + 0.04, FC.shutter);
-    for (let i = 1; i < 6; i += 2) d.plane(sw * 0.8, 0.035, x, y0 + i * sh / 6, z + 0.062, FC.louver);
+    for (let i = 1; i < 6; i += 3) d.plane(sw * 0.8, 0.035, x, y0 + i * sh / 6, z + 0.062, FC.louver);
   }
   if (flowers) {                                                                      // bồn hoa dưới bậu
     d.box(w + 0.3, 0.22, 0.26, u, y0 - 0.42, z + 0.14, FC.box);
-    for (let k = -1; k <= 1; k += 2) d.ball(0.14, u + k * w / 3.4, y0 - 0.16, z + 0.16, FC.flowers[(k + 2 + flowers) % 5]);
-    for (const s of [-1, 1]) d.ball(0.14, u + s * (w / 2 + 0.05), y0 - 0.38, z + 0.25, FC.vine2, 0.8, 1.6, 0.8);
+    d.ball(0.15, u, y0 - 0.18, z + 0.16, FC.flowers[flowers % 5]);
   }
 }
 
@@ -108,17 +106,17 @@ export function blindArch(b, g, u, z, w, h, y0 = 0.7) {
 // trụ góc bo tròn (thay hộp vuông)
 export function roundPier(b, x, z, HV, r = 0.36) {
   cbox(b, 2 * r + 0.16, 0.55, 2 * r + 0.16, x, 0, z, FC.stone, 0.06);
-  scyl(b, r, r, HV - 0.55, x, 0.55, z, FC.trim, 12);
+  scyl(b, r, r, HV - 0.55, x, 0.55, z, FC.trim, 6);
   cbox(b, 2 * r + 0.24, 0.16, 2 * r + 0.24, x, HV - 0.16, z, FC.trim, 0.05);
 }
 
 // dây leo bám trụ/tường: chuỗi lá dẹt leo dần lên (DetailGrid, không đổ bóng)
 export function vine(d, x, z, h, s = 1, nx = 0, nz = 1, y0 = 0) {
-  const n = Math.max(3, Math.round(h / 0.34));   // lá nhỏ dẹt áp sát tường, lượn hình sin, thưa dần lên cao
+  const n = Math.max(3, Math.round(h / 0.68));   // lá nhỏ dẹt áp sát tường, lượn hình sin, thưa dần lên cao
   for (let i = 0; i < n; i++) {
     const t = i / (n - 1), w = Math.sin(i * 0.9 + s * 5) * 0.2 * (0.6 + t), r = (0.11 + 0.04 * Math.sin(i * 1.7 + s)) * (1 - t * 0.4);
     d.ball(r, x + nz * w + nx * 0.04, y0 + 0.2 + t * h, z - nx * w + nz * 0.04, [FC.vine, FC.vine2, FC.vine3][(i + s) % 3], 1 + Math.abs(nz) * 0.5, 0.9, 1 + Math.abs(nx) * 0.5);
-    if (i % 4 === 2) d.ball(0.05, x + nz * (w + 0.1) + nx * 0.1, y0 + 0.24 + t * h, z - nx * (w + 0.1) + nz * 0.1, FC.flowers[(i + s) % 3]);   // hoa giấy
+    if (i % 6 === 2) d.ball(0.05, x + nz * (w + 0.1) + nx * 0.1, y0 + 0.24 + t * h, z - nx * (w + 0.1) + nz * 0.1, FC.flowers[(i + s) % 3]);   // hoa giấy
   }
 }
 
@@ -142,12 +140,12 @@ export function arcadeFront(b, g, xs, ys, top, rise, cw, depth, z, col = FC.wall
     s.absellipse(c, ys, rx, Math.min(rise, top - ys - 0.18), 0, Math.PI, false);
     s.lineTo(xs[i - 1] - cw, ys);
   }
-  const geo = new THREE.ExtrudeGeometry(s, { depth, curveSegments: 6, bevelEnabled: false });
+  const geo = new THREE.ExtrudeGeometry(s, { depth, curveSegments: 4, bevelEnabled: false });
   b.push(geo.translate(0, 0, -depth / 2), col, 0, 0, z);
   for (let i = 1; i <= n; i++) {                                                      // vành vòm trắng (archivolt)
     const c = (xs[i - 1] + xs[i]) / 2, rx = (xs[i] - xs[i - 1]) / 2 - cw, ry = Math.min(rise, top - ys - 0.18), t = 0.12, a = new THREE.Shape();
     a.moveTo(rx + t, 0); a.absellipse(0, 0, rx + t, ry + t, 0, Math.PI, false); a.lineTo(-rx, 0); a.absellipse(0, 0, rx, ry, Math.PI, 0, true); a.lineTo(rx + t, 0);
-    g.push(new THREE.ShapeGeometry(a, 6), ring, c, ys, z + depth / 2 + 0.035);
+    g.push(new THREE.ShapeGeometry(a, 4), ring, c, ys, z + depth / 2 + 0.035);
   }
 }
 // cột tròn: đế vát, thân thon (pháp tuyến mượt), mũ cột loe + tấm đỉnh
@@ -173,16 +171,16 @@ export function pediment(b, W, y, z, depth, attic, finial = true, wall = FC.wall
 }
 // cửa sổ tròn (ô thoáng) — đầu hồi / trán tường
 export function oculus(b, g, x, y, z, r, ry = 0) {
-  g.push(new THREE.CircleGeometry(r, 12), FC.glass, x, y, z, ry);
-  g.push(new THREE.RingGeometry(r, r + 0.1, 12), FC.trim, x + Math.sin(ry) * 0.012, y, z + Math.cos(ry) * 0.012, ry);
+  g.push(new THREE.CircleGeometry(r, 6), FC.glass, x, y, z, ry);
+  g.push(new THREE.RingGeometry(r, r + 0.1, 6), FC.trim, x + Math.sin(ry) * 0.012, y, z + Math.cos(ry) * 0.012, ry);
   if (!ry) { g.box(r * 2, 0.04, 0.02, x, y - 0.02, z + 0.01, FC.trim); g.box(0.04, r * 2, 0.02, x, y - r, z + 0.01, FC.trim); }
 }
 // ô kính quạt bán nguyệt trên cửa chính (gốc: giữa chân quạt)
 export function fanlight(b, g, d, y, z, rx, rise) {
   const s = new THREE.Shape(); s.moveTo(rx, 0); s.absellipse(0, 0, rx, rise, 0, Math.PI, false); s.lineTo(rx, 0);
-  g.push(new THREE.ShapeGeometry(s, 9), FC.glass, 0, y, z + 0.01);
+  g.push(new THREE.ShapeGeometry(s, 5), FC.glass, 0, y, z + 0.01);
   const t = 0.11, a = new THREE.Shape(); a.moveTo(rx + t, 0); a.absellipse(0, 0, rx + t, rise + t, 0, Math.PI, false); a.lineTo(-rx, 0); a.absellipse(0, 0, rx, rise, Math.PI, 0, true); a.lineTo(rx + t, 0);
-  g.push(new THREE.ShapeGeometry(a, 9), FC.trim, 0, y, z + 0.02);
+  g.push(new THREE.ShapeGeometry(a, 5), FC.trim, 0, y, z + 0.02);
   for (let k = 1; k < 4; k++) { const an = k * Math.PI / 4; d.push(new THREE.PlaneGeometry(0.04, 1), FC.trim, Math.cos(an) * rx / 2, y + Math.sin(an) * rise / 2, z + 0.025, 0, 0, an - Math.PI / 2, 1, Math.hypot(Math.cos(an) * rx, Math.sin(an) * rise), 1); }
   cbox(b, 0.22, 0.34, 0.12, 0, y + rise - 0.06, z + 0.06, FC.trim, 0.03);
 }
@@ -211,7 +209,7 @@ function eaveTip(b, x, y, z, ax, az) {
 
 // MÁI 2 MÁI CÓ ĐẦU HỒI (gốc x0..x1, z0..z1 = mép mái; y = chân mái; h = cao nóc; gx/gz = lùi đầu hồi so với mép mái 2 đầu)
 // front: { s: +1|-1, inset } cho biết mặt tiền ở phía nào (để đầu hồi không phủ ra hành lang)
-export function gableRoof(rb, x0, z0, x1, z1, y, h, ov = 0.9, alongX = null, N = 5) {
+export function gableRoof(rb, x0, z0, x1, z1, y, h, ov = 0.9, alongX = null, N = 3) {
   const w = x1 - x0, dd = z1 - z0, along = alongX ?? w >= dd, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   const Lx = (along ? w : dd) / 2, Dz = (along ? dd : w) / 2;
   rb.group(cx, y, cz, along ? 0 : Math.PI / 2, () => {
@@ -238,7 +236,7 @@ export function gableRoof(rb, x0, z0, x1, z1, y, h, ov = 0.9, alongX = null, N =
 }
 
 // MÁI 4 MÁI (toà chính): cong, nhiều hàng ngói, bờ nóc tròn, đầu đao 4 góc, diềm mái
-export function hipRoofPlus(b, x0, z0, x1, z1, y, h, N = 5) {
+export function hipRoofPlus(b, x0, z0, x1, z1, y, h, N = 3) {
   const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, alongX = w >= d, r = Math.abs(w - d) / 2;
   const R0 = alongX ? [cx - r, y + h, cz] : [cx, y + h, cz - r], R1 = alongX ? [cx + r, y + h, cz] : [cx, y + h, cz + r];
   const top = p => (alongX ? (p[0] < cx ? R0 : R1) : (p[2] < cz ? R0 : R1));

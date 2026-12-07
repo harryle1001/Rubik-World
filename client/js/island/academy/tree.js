@@ -44,7 +44,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
   // cfg (tuỳ chọn): dựng thêm cây biết nói khác (Rừng Phép Thuật) — vị trí, khoá lưu, tên, chuyện kể, câu đố, lời chào
   const C = Object.assign({ at: AT, key: 'academy.tree', name: 'Cụ Đa', stories: STORIES, quiz: QUIZ, hello: null }, cfg);
   const st = load(C.key, { bloom: 0, n: 0, s: 0 });
-  let g = null, A = null, colAdded = false;
+  let g = null, A = null, colAdded = false, ready = false;
 
   // ống nối 2 điểm (cành, rễ): r0 ở a, r1 ở c
   const _up = new THREE.Vector3(0, 1, 0), _q = new THREE.Quaternion();
@@ -59,7 +59,8 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
     if (g) return;
     seed = 1618;
     const [wx, wz] = toWorld(C.at.u, C.at.v), gy = Math.max(Y, ctx.terrain.heightAt(wx, wz)) - 0.1;
-    g = new THREE.Group(); g.name = 'academy-tree'; g.position.set(wx, gy, wz);
+    ready = false;
+    g = new THREE.Group(); g.name = 'academy-tree'; g.visible = false; g.position.set(wx, gy, wz);
     const [ex, ez] = toWorld(0, 40);   // mặt cây nhìn về lối vào Sân Thảo Mộc (khe dãy ngăn v 32–40, |u| < 5)
     g.rotation.y = Math.atan2(ex - wx, ez - wz);
     ctx.scene.add(g);
@@ -142,6 +143,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
     } });
     A = { body, lids, brows, mouth, leafM, leaves, pts, pos, target, wx, wz, gy, awake: false, talk: 0, away: 0, blink: 2, blinkT: 0, lid: 1, swirl: 0, mode: 0, dummy: new THREE.Object3D() };
     refreshBloom();
+    if (ctx.prewarm) ctx.prewarm(g).then(() => { ready = true; }); else ready = true;
   }
 
   // gộp 1 hình thành 2 bản đối xứng trái/phải (mắt, mày)
@@ -211,6 +213,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
   function update(dt, t) {
     if (!A) return;
     const p = ctx.player.pos, d = Math.hypot(p.x - A.wx, p.z - A.wz), near = d < 144;
+    if (!ready) { g.visible = false; return; }
     g.visible = d < 296; if (!near) return;
     // thức / ngủ
     const inYard = Math.abs(p.y - A.gy) < 4;

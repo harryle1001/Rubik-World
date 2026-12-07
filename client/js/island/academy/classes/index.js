@@ -46,7 +46,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
   let built = null;
   const W = (u, v, y = Y) => { const [x, z] = toWorld(u, v); return new THREE.Vector3(x, y, z); };
   function build() {
-    const g = new THREE.Group(); g.name = 'academy-classes'; ctx.scene.add(g);
+    const g = new THREE.Group(); g.name = 'academy-classes'; g.visible = false; ctx.scene.add(g);
     const b = new Batch(), glass = new Batch(), doors = [];
     const addDoor = (u, v, nu, nv, text, start) => {
       const [x, z] = toWorld(u, v), [x2, z2] = toWorld(u + nu, v + nv), o = new THREE.Object3D();
@@ -75,6 +75,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     const m1 = new THREE.Mesh(b.build(), matV()); m1.castShadow = m1.receiveShadow = true;
     const m2 = new THREE.Mesh(glass.build(), new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide }));
     g.add(m1, m2);
+    if (ctx.prewarm) ctx.prewarm(g).then(() => { g.visible = true; }); else g.visible = true;
     let tl = 0;
     built = {
       g, glassMesh: m2,

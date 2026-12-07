@@ -60,7 +60,7 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     g.fillStyle = '#ffde00'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 15 : 38, a = -PI / 2 + i * PI / 5; g.lineTo(96 + Math.cos(a) * r, 66 + Math.sin(a) * r); } g.fill();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   }
-  function build() {
+  function* buildSteps() {
     if (G) return;
     G = new THREE.Group(); G.name = 'academy-life'; const b = new Batch();
     // cột cờ + bệ
@@ -76,25 +76,28 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     const dish = { kk_plate_food_A: [], kk_plate_food_B: [], kk_plate_stack: [] }, names = Object.keys(dish); let k = 0;
     for (const v of [-6.5, -2.2, 2.2, 6.5]) for (let u = H.u0 + 9.5; u < H.u1 - 5; u += 3.4) { const [x, z] = W(u, v); dish[names[k++ % 3]].push([x, Y + 0.8, z, 0.8, k]); }
     for (const [n, l] of Object.entries(dish)) placeKit(G, n, l, { shadow: false }).then(ims => { if (!G) return ims.forEach(im => im.parent && im.parent.remove(im)); for (const im of ims) { im.visible = false; plates.push(im); } });
+    yield;
     buildFest();
+    yield;
     // v3: quầng sáng Quả cầu Tứ Linh (lễ chọn nhà) + hạt sáng "món ăn hiện ra bằng phép"
     { const c = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'), rg = k.createRadialGradient(64, 64, 4, 64, 64, 64); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.35, 'rgba(255,255,255,.55)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); k.fillStyle = rg; k.fillRect(0, 0, 128, 128);
       orbFx = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); const [ox, oz] = W(...HALL_HOUSE.orb); orbFx.position.set(ox, Y + 2.2, oz); orbFx.visible = false; G.add(orbFx); }
     feastFx = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.09), mat('lampGlow'), 55); feastFx.frustumCulled = false; feastFx.visible = false; G.add(feastFx);
     ctx.scene.add(G);
-    // học sinh
-    const n = MOB ? 5 : 13;   // v3: đông học sinh hơn, đội mũ phù thủy màu nhà
+    // học sinh (giãn nạp từng nhịp để không khựng khi vào Học viện)
+    const n = MOB ? 5 : 13;
     for (let i = 0; i < n; i++) {
       const kid = { i, hero: null, pos: new THREE.Vector3(), tgt: null, mode: 'free', yaw: 0, clip: '', seat: null, hide: false, wait: Math.random() * 3 };
       const [x, z] = W(-5 - (i % 4) * 4, -8 + Math.floor(i / 4) * 16); kid.pos.set(x, Y, z); kids.push(kid);
-      loadHero(STUDENTS[(i * 5) % STUDENTS.length], 1.32 + (i % 3) * 0.06).then(h => { if (!G) return; kid.hero = h; h.npc = true; h.model.position.copy(kid.pos); G.add(h.model); play(kid, 'idle'); if (!MOB) dressWizard(h, ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'][i % 4]); });   // điện thoại: bỏ mũ (đỡ 5 draw call)
+      setTimeout(() => { if (!G) return; loadHero(STUDENTS[(i * 5) % STUDENTS.length], 1.32 + (i % 3) * 0.06).then(async h => { if (!G) return; kid.hero = h; h.npc = true; h.model.visible = false; h.model.position.copy(kid.pos); G.add(h.model); play(kid, 'idle'); if (!MOB) dressWizard(h, ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'][i % 4]); if (ctx.prewarm) await ctx.prewarm(h.model); if (G && h.model.parent) h.model.visible = true; }); }, i * 162);
     }
     // Ma Cụ Đồ (đêm): người lớn mờ ảo bay lơ lửng cạnh đài phun nước
-    loadHero('student-male-a', 1.7, { role: 'old', old: true, shirt: '#cfe6ff', pants: '#a8c4e8' }).then(h => {
+    setTimeout(() => { if (!G) return; loadHero('student-male-a', 1.7, { role: 'old', old: true, shirt: '#cfe6ff', pants: '#a8c4e8' }).then(h => {
       if (!G || !h) return; ghost = h; h.model.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.55; o.material.depthWrite = false; } });
       h.model.visible = false; G.add(h.model); h.anim.play(h.set.idle, 0);
-    });
+    }); }, 262);
   }
+  function build() { for (const _ of buildSteps()); }
   function buildFest() {
     const f = festNow(); fest = { id: f, g: new THREE.Group() }; G.add(fest.g);
     const b = new Batch(), gl = new Batch(), hu = (H.u0 + H.u1) / 2;
@@ -227,5 +230,5 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     if (ph === 'dinner' && !interior.inside && pu > H.u0 && pu < H.u1 && Math.abs(pv) < H.v1) ctx.offer('🍽️ Ngồi ăn tối cùng các bạn', () => { magic.setMana && magic.setMana((magic.mana || 0) + 21); ctx.toast('🍽️ Cơm canh nóng hổi! Ăn đủ chất: <b>tinh bột</b> cho sức, <b>đạm</b> để lớn, <b>rau</b> có vitamin. +21 năng lượng phép.', 6000); }, 6);
     if (fest && fest.id && !interior.inside && pu > H.u0 && pu < H.u1 && Math.abs(pv) < 3 && pu < H.u0 + 8) ctx.offer(fest.id === 'tet' ? '🧧 Nhận lì xì đầu năm' : '🥮 Phá cỗ Trung Thu', () => magic.ask(fest.id === 'tet' ? COOK[3] : 'khoahoc', () => { ctx.account && ctx.account.addCoins(5); ctx.toast(fest.id === 'tet' ? '🧧 Lì xì <b>+5 🪙</b>! Chúc em năm mới học giỏi.' : '🥮 Bánh nướng, bánh dẻo cho em! <b>+5 🪙</b>', 4000); }, fest.id === 'tet' ? '🧧 Đố vui ngày Tết' : '🏮 Đố vui Trung Thu'), 7);
   }
-  return { build, unbuild, update, phase: () => phase(hour()), get fest() { return fest && fest.id; } };
+  return { build, buildSteps, unbuild, update, phase: () => phase(hour()), get fest() { return fest && fest.id; } };
 }

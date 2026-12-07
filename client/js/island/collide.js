@@ -41,7 +41,7 @@ export function createCollide(ctx) {
   }
   // cạnh tam giác chiếu xuống mặt phẳng ngang, mỗi bước ≤ ½ ô; mỗi bước ghi khoảng độ cao cạnh đi qua
   function edge(ax, ay, az, bx, by, bz) {
-    const dx = bx - ax, dy = by - ay, dz = bz - az, n = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dz * dz) / (CS * 0.5)));
+    const dx = bx - ax, dy = by - ay, dz = bz - az, n = Math.min(128, Math.max(1, Math.ceil(Math.sqrt(dx * dx + dz * dz) / (CS * 0.5))));
     for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, y0 = ay + dy * k / n, y1 = ay + dy * (k + 1) / n; mark(ax + dx * t, az + dz * t, y0 < y1 ? y0 : y1, y0 < y1 ? y1 : y0); }
   }
   function tri(ax, ay, az, bx, by, bz, cx, cy, cz) {
@@ -57,6 +57,7 @@ export function createCollide(ctx) {
   function localTris(g) {
     let L = local.get(g); if (L) return L;
     const p = g.attributes.position, ix = g.index, n = ((ix ? ix.count : p.count) / 3) | 0, out = [];
+    if (n > 8192) { L = new Float32Array(0); local.set(g, L); return L; }
     for (let t = 0; t < n; t++) {
       const a = ix ? ix.getX(t * 3) : t * 3, b = ix ? ix.getX(t * 3 + 1) : t * 3 + 1, c = ix ? ix.getX(t * 3 + 2) : t * 3 + 2;
       const ax = p.getX(a), ay = p.getY(a), az = p.getZ(a), bx = p.getX(b), by = p.getY(b), bz = p.getZ(b), cx = p.getX(c), cy = p.getY(c), cz = p.getZ(c);
@@ -94,7 +95,7 @@ export function createCollide(ctx) {
       if (l2 < 1e-12 || ny * ny > 0.5 * l2 || Math.max(V[1], V[4], V[7]) - Math.min(V[1], V[4], V[7]) < 0.03) continue;
       const x0 = Math.min(V[0], V[3], V[6]) - CS, x1 = Math.max(V[0], V[3], V[6]) + CS, z0 = Math.min(V[2], V[5], V[8]) - CS, z1 = Math.max(V[2], V[5], V[8]) + CS;
       for (let i = Math.floor(x0 / CM); i <= Math.floor(x1 / CM); i++) for (let j = Math.floor(z0 / CM); j <= Math.floor(z1 / CM); j++) addB(s, ck(i, j), s.ti);
-      if ((s.ti & 255) === 255 && performance.now() > until) { s.ti++; return false; }
+      if ((s.ti & 31) === 31 && performance.now() > until) { s.ti++; return false; }
     }
     return true;
   }
@@ -116,7 +117,7 @@ export function createCollide(ctx) {
       const e = o.matrixWorld.elements;
       for (; jb.p < list.length; jb.p++) {
         loadTri(g, e, list[jb.p]); tri(V[0], V[1], V[2], V[3], V[4], V[5], V[6], V[7], V[8]);
-        if ((jb.p & 127) === 127 && performance.now() > until) { jb.p++; clipKey = -1; return false; }
+        if ((jb.p & 15) === 15 && performance.now() > until) { jb.p++; clipKey = -1; return false; }
       }
     }
     clipKey = -1; return true;
@@ -255,15 +256,16 @@ export function createCollide(ctx) {
     const now = performance.now(), el = lastU ? now - lastU : 16.7; lastU = now;
     const pl = ctx.player; if (ctx.high && pl && pl.vehicle && pl.vehicle.fly && pl.pos.y - Math.max(ctx.terrain.heightAt(pl.pos.x, pl.pos.z), ctx.groundExtra ? ctx.groundExtra(pl.pos.x, pl.pos.z, pl.pos.y) : -99) > 21) { wasUp = true; return; }   // bay cao (máy bay, chổi, tàu lượn): không đi bộ → nghỉ quét/lập chỉ mục (bay nhanh dựng chunk liên tục, vô ích)
     if (wasUp) { wasUp = false; nextScan = Math.min(nextScan, now); }   // hạ thấp: quét ngay
-    // vừa vào game / dịch chuyển > 12 m trong 1 khung: làm nóng ngay (≤ 150 ms điện thoại, 250 ms máy tính — 1 lần lúc dịch chuyển, thường có màn mờ che), rồi 3 s quét dày + ngân sách ×4 (khu vừa dựng xong cũng kịp chặn)
-    const P = pl && pl.pos; if (P) { if (Math.abs(P.x - lx) + Math.abs(P.z - lz) > 12) { warm(lastU && lx < 1e8 ? (CFG.isMobile ? 150 : 250) : (CFG.isMobile ? 400 : 600)); boost = now + 3000; nextScan = now + 200; } lx = P.x; lz = P.z; }
-    // KHẨN: ô lưới quanh chân (± 2 m) chưa dựng/đang chờ dựng lại, hoặc vật trong 6 m chưa lập chỉ mục → làm ngay trong khung này (không đợi việc nền)
+    // vừa vào game / dịch chuyển > 12 m: chỉ làm nóng dài khi đang che màn; khi thấy hình chỉ dùng ≤ 10 ms rồi chia qua các khung tiếp
+    const P = pl && pl.pos, isV = ctx.veiled || (ctx.loading && ctx.loading.veil) || lx >= 1e8;
+    if (P) { if (Math.abs(P.x - lx) + Math.abs(P.z - lz) > 12) { warm(isV ? (lastU && lx < 1e8 ? (CFG.isMobile ? 55 : 89) : (CFG.isMobile ? 144 : 233)) : (CFG.isMobile ? 8 : 10)); boost = now + 3000; nextScan = now + 500; } lx = P.x; lz = P.z; }
+    // KHẨN: ô lưới quanh chân (± 2 m) chưa dựng/đang chờ dựng lại, hoặc vật trong 6 m chưa lập chỉ mục → giới hạn ≤ 8 ms mỗi khung
     if (P) { let urgent = pending.length > 0 && pending[0].state === 1 && pending[0].d < 6; for (let dx = -2; dx <= 2 && !urgent; dx += 2) for (let dz = -2; dz <= 2 && !urgent; dz += 2) { const k = ck(Math.floor((P.x + dx) / CM), Math.floor((P.z + dz) / CM)); if (!chunks.has(k) || dirty.has(k)) urgent = true; }
-      if (urgent) { plan(); nextPlan = now + 100; work(CFG.isMobile ? 20 : 30); return; } }
+      if (urgent) { plan(); nextPlan = now + 100; work(CFG.isMobile ? 6 : 8); return; } }
     const hot = now < boost;
-    if (now >= nextScan) { nextScan = now + (hot ? 200 : nextScan ? SCAN * 1000 : 500); scan(); return; }
-    if (now >= nextPlan) { nextPlan = now + (hot ? 100 : 250); plan(); }
-    work(BUDGET * Math.min(8, Math.max(1, el / 16.7)) * (hot ? 4 : pending.length > 55 ? 3 : 1));   // máy chậm (khung dài): giữ cùng tỉ lệ ≈ 1,5 % thời gian; hàng chờ dài (vừa vào game/vùng mới) ×3 → vật kịp chặn, không đi xuyên
+    if (now >= nextScan) { nextScan = now + (hot ? 500 : nextScan ? SCAN * 1000 : 500); scan(); return; }
+    if (now >= nextPlan) { nextPlan = now + (hot ? 120 : 250); plan(); }
+    work(Math.min(hot ? 8 : 6, BUDGET * Math.min(3, Math.max(1, el / 16.7)) * (hot ? 2 : pending.length > 55 ? 2 : 1)));   // giữ ngân sách va chạm ≤ 8 ms/khung → tránh khung dài cộng dồn khựng
   }
   const stats = () => { let n = 0, q = 0, idx = 0; for (const s of src.values()) { if (s.state === 2) n++; else if (s.state === 1) q++; for (const b of s.b.values()) idx += b.length; } return { chunks: chunks.size, sources: n, queued: q, idx, want: want.length, kb: chunks.size * CN * CN * 8 / 1024 | 0 }; };
   // gỡ lỗi: nguồn nào đang chiếm chunk chứa (x, z) (tên, cha, số lần đổi)

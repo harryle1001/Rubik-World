@@ -187,15 +187,27 @@ export function createAcademy(ctx) {
     const I = yield* buildIslandSteps(ctx); boxes.push(...I.castle.boxes); I.group.visible = false; yield; I.atmos = createAtmos(ctx, I.group); yield;
     spells.build(I.group); yield; content.build(); yield;
     for (const x of extras) { if (x.buildSteps) yield* x.buildSteps(); else x.build(); yield; }
-    guide.build(); yield; ext.build(); yield; broom.build(); yield; life.build(); yield;
+    guide.build(); yield; if (ext.buildSteps) yield* ext.buildSteps(); else ext.build(); yield; broom.build(); yield; if (life.buildSteps) yield* life.buildSteps(); else life.build(); yield;
     for (const x of v3) { if (x.buildSteps) yield* x.buildSteps(); else x.build(); yield; }
     if (!planted) { plantIsland(ctx); planted = true; yield; }
     applyBaked('academy', I.group); yield;
-    const added = scene.children.slice(n0), prevVis = added.map(g => g.visible);
+    const added = scene.children.slice(n0), prevVis = added.map(g => g.visible), leaves = [];
+    for (const g of added) g.traverse(o => { if (o !== g && o.visible && (o.isMesh || o.isInstancedMesh || o.isPoints || o.isLine)) { leaves.push(o); o.visible = false; } });
     for (const g of added) g.visible = false;
-    const pws = ctx.prewarm ? ctx.prewarm(I.group) : Promise.resolve();
+    const pws = ctx.prewarm ? Promise.all([ctx.prewarm(I.group), ...added.map(g => g === I.group ? Promise.resolve() : ctx.prewarm(g))]) : Promise.resolve();
     isle = I;
-    return pws.then(() => { added.forEach((g, i) => { if (g.parent) g.visible = prevVis[i]; }); I.group.visible = true; });
+    return pws.then(() => {
+      added.forEach((g, i) => { if (g.parent) g.visible = prevVis[i]; });
+      if (I.group.parent) I.group.visible = true;
+      if (!leaves.length) return;
+      return new Promise(res => {
+        const step = () => {
+          for (let k = 0; k < 3 && leaves.length; k++) { const o = leaves.shift(); if (o.parent) o.visible = true; }
+          if (leaves.length) requestAnimationFrame(step); else res();
+        };
+        requestAnimationFrame(step);
+      });
+    });
   }
   function stream() {
     const p = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? ctx.camera.position : player.pos;

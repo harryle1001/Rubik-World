@@ -20,8 +20,8 @@ export function rng(seed) {   // mulberry32: cùng seed → cùng bố cục m�
 
 // ---------- hình gốc dùng chung (sao chép + biến đổi khi gộp) ----------
 const G = {
-  box: new THREE.BoxGeometry(1, 1, 1), cyl6: new THREE.CylinderGeometry(1, 1, 1, 6), cyl8: new THREE.CylinderGeometry(1, 1, 1, 8), cyl12: new THREE.CylinderGeometry(1, 1, 1, 12),
-  cone7: new THREE.ConeGeometry(1, 1, 7), cone4: new THREE.ConeGeometry(1, 1, 4), sph: new THREE.SphereGeometry(1, 7, 5),
+  box: new THREE.BoxGeometry(1, 1, 1), cyl6: new THREE.CylinderGeometry(1, 1, 1, 5), cyl8: new THREE.CylinderGeometry(1, 1, 1, 6), cyl12: new THREE.CylinderGeometry(1, 1, 1, 8),
+  cone7: new THREE.ConeGeometry(1, 1, 5), cone4: new THREE.ConeGeometry(1, 1, 4), sph: new THREE.SphereGeometry(1, 5, 3),
 };
 for (const k in G) G[k].translate(0, 0.5, 0);   // gốc ở ĐÁY → đặt y = độ cao mặt đứng
 

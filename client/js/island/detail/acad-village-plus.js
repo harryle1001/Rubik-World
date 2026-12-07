@@ -259,7 +259,7 @@ function addKid(b, x, y, z, ry, robeCol, bagCol) {
   );
 }
 
-export function buildVillagePlus(ctx, g, { hAt }) {
+export function* buildVillagePlusSteps(ctx, g, { hAt }) {
   let seed = 4397;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -350,6 +350,7 @@ export function buildVillagePlus(ctx, g, { hAt }) {
     gl.add(new THREE.OctahedronGeometry(0.28, 0), LAVENDER, cx + 0.4, cy + 0.75, cz - 0.25, 0.8, 0, -0.3, 0.75, 1.7, 0.75);
   }
 
+  yield;
   // 4. Thêm 6 nhà làng lớn chi tiết mặt tiền (mái đỏ, cam, tím — khớp top-sau-a cụm nhà làng bên phải) + 1 lều sọc + 3 hình nộm tập phép
   const extraHouses = [
     [131.5, 134.0, 0, PAL.rubikR.color],
@@ -467,6 +468,7 @@ export function buildVillagePlus(ctx, g, { hAt }) {
     crates.push([x, y, z, ry, 1.0]);
   }
 
+  yield;
   // 9. Cây tán nhiều khối (58% xanh, 22% cam thu, 14% tím, 6% vàng-lục) + Rừng thông sườn đồi bắc-tây
   const trees = [];
   const treeCols = [
@@ -583,3 +585,4 @@ export function buildVillagePlus(ctx, g, { hAt }) {
   ].filter(Boolean);
   g.add(...parts);
 }
+export function buildVillagePlus(ctx, g, opts) { for (const _ of buildVillagePlusSteps(ctx, g, opts)); }

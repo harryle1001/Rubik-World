@@ -30,10 +30,11 @@ export function createPractice(ctx, magic, { Y, toWorld, toLocal }) {
   const W = (u, v) => toWorld(u, v);
   function npc(kind, h, look, u, v, face, hat, cape, clip) {
     const n = { u, v, face, hero: null, clip }; npcs.push(n);
-    loadHero(kind, h, look).then(hero => { if (!hero || !G) return; n.hero = hero; hero.npc = true; const [x, z] = W(u, v); hero.model.position.set(x, Y, z); hero.model.rotation.y = face; G.add(hero.model); hero.anim.play(hero.set[clip] || hero.set.idle, 0); dressWizard(hero, hat, cape); });
+    setTimeout(() => loadHero(kind, h, look).then(async hero => { if (!hero || !G) return; hero.npc = true; const [x, z] = W(u, v); hero.model.visible = false; hero.model.position.set(x, Y, z); hero.model.rotation.y = face; G.add(hero.model); hero.anim.play(hero.set[clip] || hero.set.idle, 0); dressWizard(hero, hat, cape); if (ctx.prewarm) await ctx.prewarm(hero.model); if (G) { hero.model.visible = true; n.hero = hero; } }), npcs.length * 140);
   }
+  let ready = false;
   function build() {
-    if (G) return; G = new THREE.Group(); G.name = 'academy-practice';
+    if (G) return; ready = false; G = new THREE.Group(); G.name = 'academy-practice'; G.visible = false;
     const b = new Batch(), gl = new Batch();
     // A: vòng tập (thảm đá) + cô giáo + học sinh hình cung
     { const [x, z] = W(A.u, A.v); b.add(new THREE.CircleGeometry(5.5, 21).rotateX(-PI / 2), '#9a8f80', x, Y + 0.06, z); gl.add(new THREE.RingGeometry(5.2, 5.5, 34).rotateX(-PI / 2), '#9fe6ff', x, Y + 0.08, z); }
@@ -55,12 +56,13 @@ export function createPractice(ctx, magic, { Y, toWorld, toLocal }) {
     G.add(new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })));
     ctx.scene.add(G);
     applyBaked('academy-practice', m);
+    if (ctx.prewarm) ctx.prewarm(G).then(() => { ready = true; }); else ready = true;
     for (const n of npcs) { const [x, z] = W(n.u, n.v); ctx.colliders.push({ x, z, r: 0.35, practice: 1 }); }
   }
-  function unbuild() { if (!G) return; ctx.scene.remove(G); freeAll(G); G = null; npcs = []; books = sparks = bubbles = brew = null; for (let i = ctx.colliders.length - 1; i >= 0; i--) if (ctx.colliders[i].practice) ctx.colliders.splice(i, 1); }
+  function unbuild() { if (!G) return; ready = false; ctx.scene.remove(G); freeAll(G); G = null; npcs = []; books = sparks = bubbles = brew = null; for (let i = ctx.colliders.length - 1; i >= 0; i--) if (ctx.colliders[i].practice) ctx.colliders.splice(i, 1); }
   const o = new THREE.Object3D(), col = new THREE.Color();
   function update(dt, t) {
-    if (!G) return; const cam = ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z), near = Math.hypot(cu - A.u, cv - A.v) < 144 && cam.y < 600 && (cu < -100 || cam.y > Y + 21); G.visible = near; if (!near) return;
+    if (!G || !ready) return; const cam = ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z), near = Math.hypot(cu - A.u, cv - A.v) < 144 && cam.y < 600 && (cu < -100 || cam.y > Y + 21); G.visible = near; if (!near) return;
     const live = Math.hypot(cu - A.u, cv - A.v) < 55;
     for (const n of npcs) if (n.hero && live) n.hero.anim.update(dt);
     if (!live) return;

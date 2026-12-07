@@ -17,13 +17,14 @@ export function createPlayerVrm(ctx) {
         if (!chibi && P.hero && !P.hero.isVrm) chibi = P.hero;
         if (look.mode === 'chibi' || st.weak) { if (cur && chibi) { P.setHero(chibi); cur.dispose(); cur = null; st.active = false; } continue; }
         const t0 = performance.now();
-        const run = () => loadVrmHero({ ...look, house: houseOf(ctx, look), wand: false }, { set: CFG.isMobile ? 'mobile' : 'full', height: look.base === 'hair-m' ? 1.66 : 1.58 });
+        const run = () => loadVrmHero({ ...look, house: houseOf(ctx, look), wand: false }, { set: 'mobile', height: look.base === 'hair-m' ? 1.66 : 1.58 });
         const h = await (ctx.heavy ? ctx.heavy(run) : run()).catch(e => { console.warn('VRM người chơi', e); return null; });
         if (!h) continue;
         st.loadMs = Math.round(performance.now() - t0);
-        h.model.traverse(o => { if (o.isMesh && o.castShadow) o.receiveShadow = true; });
+        let shPick = null;
+        h.model.traverse(o => { if (!o.isMesh) return; if (!shPick && o.castShadow) shPick = o; o.castShadow = o === shPick; if (o.castShadow) o.receiveShadow = true; });
         if (ctx.prewarm) await ctx.prewarm(h.model);   // biên dịch shader + tải texture trước khi hiện → không khựng lần đầu quay camera (smooth.js)
-        const old = cur; P.setHero(h); cur = h; st.active = true; lastHouse = houseOf(ctx, look); if (old) old.dispose();
+        const old = cur; P.setHero(h); cur = h; st.active = true; lastHouse = houseOf(ctx, look); if (cur.setDetail) cur.setDetail(false); if (old) old.dispose();
       }
     } finally { busy = false; }
   }

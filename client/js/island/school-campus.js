@@ -272,28 +272,28 @@ export function createSchoolCampus(ctx) {
   const Htot = H1 + H2 + H3;
   // Nền + 2 bậc thềm mỗi cánh (chừa nhịp 6 ở giữa cho đường k=0)
   for (const [wa0, wa1] of [[a0, bay0(6)], [bay1(6), a1]]) {
-    arcPrism(bEx, r0, r1, Y, Y_FLOOR, wa0, wa1, C.stone, 10);
-    arcPrism(bEx, r0 - 0.39, r0, Y, Y + 0.15, wa0, wa1, C.pave, 10);
-    arcPrism(bEx, r0 - 0.78, r0 - 0.39, Y, Y + 0.04, wa0, wa1, C.curb, 10);
+    arcPrism(bEx, r0, r1, Y, Y_FLOOR, wa0, wa1, C.stone, 5);
+    arcPrism(bEx, r0 - 0.39, r0, Y, Y + 0.15, wa0, wa1, C.pave, 5);
+    arcPrism(bEx, r0 - 0.78, r0 - 0.39, Y, Y + 0.04, wa0, wa1, C.curb, 5);
     // Sàn gỗ phòng học + sàn tầng 2, tầng 3, mái bằng
-    arcPrism(bEx, rLoggia, r1 - 0.1, Y_FLOOR, Y_FLOOR + 0.04, wa0, wa1, C.wood, 10);
-    arcPrism(bEx, r0, r1, Y_FLOOR + H1 - 0.22, Y_FLOOR + H1, wa0, wa1, C.trim, 12);
-    arcPrism(bEx, r0, r1, Y_FLOOR + H1 + H2 - 0.20, Y_FLOOR + H1 + H2, wa0, wa1, C.trim, 12);
-    arcPrism(bEx, r0 - 0.35, r1, Y_FLOOR + Htot - 0.24, Y_FLOOR + Htot, wa0, wa1, C.roof, 12);
+    arcPrism(bEx, rLoggia, r1 - 0.1, Y_FLOOR, Y_FLOOR + 0.04, wa0, wa1, C.wood, 5);
+    arcPrism(bEx, r0, r1, Y_FLOOR + H1 - 0.22, Y_FLOOR + H1, wa0, wa1, C.trim, 6);
+    arcPrism(bEx, r0, r1, Y_FLOOR + H1 + H2 - 0.20, Y_FLOOR + H1 + H2, wa0, wa1, C.trim, 6);
+    arcPrism(bEx, r0 - 0.35, r1, Y_FLOOR + Htot - 0.24, Y_FLOOR + Htot, wa0, wa1, C.roof, 6);
     // Phào chỉ + lan can ban công tầng 2 (r 66,8..68,0)
-    arcPrism(bEx, r0 - 1.2, r0, Y_FLOOR + H1 - 0.24, Y_FLOOR + H1, wa0, wa1, C.stone, 12);
-    arcPrism(bEx, r0 - 1.24, r0 - 0.96, Y_FLOOR + H1 + MOD.rail - 0.1, Y_FLOOR + H1 + MOD.rail, wa0, wa1, C.trim, 12);
+    arcPrism(bEx, r0 - 1.2, r0, Y_FLOOR + H1 - 0.24, Y_FLOOR + H1, wa0, wa1, C.stone, 6);
+    arcPrism(bEx, r0 - 1.24, r0 - 0.96, Y_FLOOR + H1 + MOD.rail - 0.1, Y_FLOOR + H1 + MOD.rail, wa0, wa1, C.trim, 6);
     // Phào mái + tay vịn lan can mái
-    arcPrism(bEx, r0 - 0.5, r0 + 0.1, Y_FLOOR + Htot - 0.08, Y_FLOOR + Htot + 0.06, wa0, wa1, C.trim, 12);
-    arcPrism(bEx, r0 - 0.46, r0 - 0.18, Y_FLOOR + Htot + MOD.rail - 0.08, Y_FLOOR + Htot + MOD.rail + 0.02, wa0, wa1, C.trim, 12);
-    arcPrism(bEx, r1 - 0.45, r1, Y_FLOOR + Htot, Y_FLOOR + Htot + 0.45, wa0, wa1, C.trim, 12);
+    arcPrism(bEx, r0 - 0.5, r0 + 0.1, Y_FLOOR + Htot - 0.08, Y_FLOOR + Htot + 0.06, wa0, wa1, C.trim, 6);
+    arcPrism(bEx, r0 - 0.46, r0 - 0.18, Y_FLOOR + Htot + MOD.rail - 0.08, Y_FLOOR + Htot + MOD.rail + 0.02, wa0, wa1, C.trim, 6);
+    arcPrism(bEx, r1 - 0.45, r1, Y_FLOOR + Htot, Y_FLOOR + Htot + 0.45, wa0, wa1, C.trim, 6);
   }
 
   // Tường vách ngăn 6 phòng học + 2 đầu hồi (chia đốt theo r & 3 tầng cao để collide.js kín ở mọi ô)
   for (const bi of [0, 2, 4, 6, 7, 9, 11, 13]) {
     const ba = bay0(bi), end = bi === 0 || bi === 6 || bi === 7 || bi === 13;
     const ra = end && bi !== 0 && bi !== 13 ? r0 : rLoggia;   // đầu hồi 0/13: tầng trệt thông hành lang vòm → hiên nối tholos
-    const nR = Math.ceil((r1 - ra) / 0.65);
+    const nR = Math.ceil((r1 - ra) / 2.6);
     for (let j = 0; j < nR; j++) {
       const rr0 = ra + (r1 - ra) * j / nR, rr1 = ra + (r1 - ra) * (j + 1) / nR;
       for (const [ya, yb] of [[Y_FLOOR, Y_FLOOR + 1.8], [Y_FLOOR + 1.8, Y_FLOOR + 3.6], [Y_FLOOR + 3.6, Y_FLOOR + H1]]) {
@@ -593,7 +593,7 @@ export function createSchoolCampus(ctx) {
     mesh.name = name; mesh.castShadow = shadow; mesh.receiveShadow = true;
     group.add(mesh); return mesh;
   };
-  addMesh(bEx, 'school-campus-exedra', true);
+  addMesh(bEx, 'school-campus-exedra', false);
   addMesh(bArch, 'school-campus-arch', false);
   addMesh(bTho, 'school-campus-tholos', false);
   addMesh(bCrt, 'school-campus-court', false);
@@ -646,8 +646,8 @@ export function createSchoolCampus(ctx) {
     if (p) {
       const dist = Math.hypot(p.x, p.z + 65);
       interiorGroup.visible = dist < 55;
-      outdoorGroup.visible = dist < 89;
-      group.visible = dist < 233;
+      outdoorGroup.visible = dist < 68;
+      group.visible = dist < 110 && !(p.z > 2 && dist > 60);
     }
     if (fPos && outdoorGroup.visible && t - lastT > 0.04) {   // cờ chỉ lắc khi khu đang hiện
       lastT = t;

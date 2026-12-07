@@ -10,7 +10,7 @@ import { roomKit, tickCut, offerSpots } from './build.js';
 import { freeAll } from '../free.js';
 import { TOWN_Y } from '../layout.js';
 
-const NEAR = 34, FAR = 144, IDLE_S = 21;
+const NEAR = 13, FAR = 144, IDLE_S = 21;
 export function createPockets(ctx) {
   const defs = [], st = new Map();   // id → { g, K, it, ready, far }
   let cur = null, back = null;

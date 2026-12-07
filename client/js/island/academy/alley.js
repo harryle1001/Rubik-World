@@ -6,6 +6,7 @@
 // Tỷ lệ φ/Fibonacci: ô module 3,4 m · lối rộng 4,2 m, quảng trường giữa hẻm rộng ~9,4 m · hẻm dài 118 m (u 29 → −89) · uốn chu kỳ 2π·13 m.
 import * as THREE from 'three';
 import { loadModel } from '../models.js';
+import { prewarmAny } from '../smooth.js';
 import { toon } from '../style.js';
 import { heightLocal } from './plan.js';
 import { loadHero } from '../characters.js';
@@ -73,7 +74,7 @@ const STYLE = {
 export function create(ctx, magic, { toWorld, toLocal, Y }) {
   const W = (u, v, y) => { const [x, z] = toWorld(u, v); return new THREE.Vector3(x, y, z); };
   const gy = (u, v) => { const [x, z] = toWorld(u, v); return heightLocal(u, v, x, z); };
-  let built = null, glowWin = null;
+  let built = null, glowWin = null, ready = false;
 
   // ---------- bố cục (tính 1 lần): danh sách nhà ----------
   function layout() {
@@ -110,8 +111,9 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
   }
 
   // ---------- dựng ----------
-  function build() {
-    const g = new THREE.Group(); g.name = 'academy-alley'; ctx.scene.add(g);
+  function* buildSteps() {
+    ready = false;
+    const g = new THREE.Group(); g.name = 'academy-alley'; g.visible = false; ctx.scene.add(g);
     const inst = new Map(), boxes = [];                                   // tên module → [{ m, c }]
     const put = (name, m, c) => { if (!inst.has(name)) inst.set(name, []); inst.get(name).push({ m, c }); };
     const T = new THREE.Matrix4(), R = new THREE.Matrix4(), Sc = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
@@ -162,6 +164,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       // biển hiệu biểu tượng treo nhô ra (nhà thường, 1/3 số nhà)
       if (!h.shop && h.fl > 1 && rnd() < 0.36) icons.push(h);
     }
+    let hn = 0;
     for (const h of houses) {
       // khung nhà: gốc = giữa mép trước, chân tường; Z = vào sâu (ra xa lối), X = dọc mặt tiền
       let n;                                                                       // thế giới: x = v, z = u
@@ -205,6 +208,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       // va chạm: hộp thẳng trục bao chân nhà, thu vào 0,3 m
       const cs = [[-0.5, 0], [0.5, 0], [-0.5, 1], [0.5, 1]].map(([a, b]) => fx.clone().addScaledVector(X, a * h.w * S).addScaledVector(n, b * h.d * S));
       boxes.push({ x0: Math.min(...cs.map(p => p.x)) + 0.3, x1: Math.max(...cs.map(p => p.x)) - 0.3, z0: Math.min(...cs.map(p => p.z)) + 0.3, z1: Math.max(...cs.map(p => p.z)) - 0.3, top: y0 + h.fl * S + rh });
+      if (++hn % 4 === 0) yield;
     }
     // ---------- cổng hẻm (đầu nam): 2 cột đá + xà gỗ ----------
     const gw = hw(U0) + 0.6, gyv = gy(U0, vc(U0));
@@ -262,6 +266,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       lamps.push(p.clone().setY(p.y + 3.15)); ctx.colliders.push({ x: p.x, z: p.z, r: 0.2, alley: true });
     }
     // ---------- mặt đường đá cuội: dải lưới theo lối (vá cả dưới chân mặt tiền) ----------
+    yield;
     {
       const tex = new THREE.TextureLoader().load('/assets/tex/cobble.jpg'); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       const pos = [], uv = [], idx = [], N = 6; let rows = 0;
@@ -288,6 +293,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       m.material.customProgramCacheKey = () => 'alley-wet';
     }
     // ---------- biển hiệu: 1 canvas atlas cho cả phố → 1 draw call; biển treo vuông góc mặt tiền, đung đưa theo gió (shader) ----------
+    yield;
     {
       const names = [...SHOPS.map(s => s.name), '✨ Phố Phép Thuật ✨'], N0 = names.length, NI = ICONS.length;
       const slots = [...names, ...ICONS, ...boards.map(b => b.txt)];
@@ -380,7 +386,9 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       put('pillar-wood', new THREE.Matrix4().compose(a.clone().lerp(b, 0.5).setY(a.y + 0.02), new THREE.Quaternion().setFromUnitVectors(up, b.clone().sub(a).normalize()), new THREE.Vector3(0.25, a.distanceTo(b), 0.25)).multiply(T.makeTranslation(0, -0.5, 0)), new THREE.Color(0.5, 0.42, 0.35));
     }
     // ---------- Hẻm Đêm (ngõ nhánh sau ngân hàng) ----------
+    yield;
     const night = buildNight({ ctx, magic, put, prop, boxes, W, gy, g, S, T, R }); lamps.push(...night.lights);
+    yield;
     // ---------- nạp model: đèn lồng → InstancedMesh (kính phát sáng đêm); mọi thứ khác gộp theo texture → vài draw call ----------
     const meshes = [], merged = new Map(), GEO = { 'geo:cage': cageGeo };
     for (const [name, list] of inst) {
@@ -399,8 +407,12 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       else merged.set(name.includes('/') ? name : 'alley/' + name, list);
     }
     mergeModels(merged, g, { shadow: n => /^alley\/(wall|roof|chimney$|stairs|balcony|overhang)/.test(n), flatMat: () => toon('#ffffff', { unique: true }) })
-      .then(ms => { for (const m of ms) if (m.material.map) { m.material.emissiveMap = m.material.map; m.material.emissive.setRGB(0.2, 0.17, 0.15); }   // ánh sáng dội trong hẻm hẹp: mặt khuất bóng vẫn thấy màu gỗ/vữa
-      if (built && built.g === g) meshes.push(...ms); else ms.forEach(m => { m.geometry.dispose(); freeTex(m); }); }).catch(e => console.error('alley merge', e));
+      .then(ms => {
+        for (const m of ms) { if (m.material.map) { m.material.emissiveMap = m.material.map; m.material.emissive.setRGB(0.2, 0.17, 0.15); } m.visible = false; }
+        if (built && built.g === g) { meshes.push(...ms); prewarmAny(g).then(() => { for (const m of ms) if (m.parent) m.visible = true; if (built && built.g === g) ready = true; }); }
+        else ms.forEach(m => { m.geometry.dispose(); freeTex(m); });
+      }).catch(e => console.error('alley merge', e));
+    yield;
     // ---------- hạt sáng, khói, quầng đèn ----------
     steams.push(stalls[1].clone().setY(stalls[1].y + 1.05));
     const fx = makeFx(houses.filter(h => h.smoke).map(h => h.smoke), lamps, W, gy, steams);
@@ -426,9 +438,11 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       loadHero(SHOP_TALK.night.kind, 1.66, SHOP_TALK.night.look).then(hero => { if (!hero || !built || built.g !== g) return; hero.npc = true; hero.model.position.copy(p); hero.model.rotation.y = k.face; g.add(hero.model); hero.anim.play(hero.set.idle, 0); k.hero = hero; });
       ctx.colliders.push({ x: p.x, z: p.z, r: 0.35, alley: true }); }
     const life = createLife(ctx, { W, gy, vc, hw, U0, U1, PLAZA, keepers }); g.add(life.g);
+    yield;
     buildAlleyDetail(ctx, g);
     built = { g, boxes, houses, lamps, stalls, meshes, keepers, fx, night, life, clock, shopDoors };
   }
+  function build() { for (const _ of buildSteps()); }
 
   function unbuild() {
     if (!built) return;
@@ -445,7 +459,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
   function update(dt) {
     bag.update(dt);
     if (!built) return;
-    const vis = ctx.camera.position.distanceTo(center()) < 233; built.g.visible = vis; if (!vis) return;
+    const vis = ready && ctx.camera.position.distanceTo(center()) < 233; built.g.visible = vis; if (!vis) return;
     NIGHT.value = ctx.sky && ctx.sky.state ? Math.min(1, ctx.sky.state.night * 1.4) : 0;
     built.fx.update(dt, NIGHT.value); TIME.value += dt;
     if (NIGHT.value > 0.01) { const cp = ctx.camera.position, L = built.lamps.map(p => [p.distanceToSquared(cp), p]).sort((a, b) => a[0] - b[0]); for (let i = 0; i < 8; i++) WET.value[i].copy(L[i] ? L[i][1] : WET.value[i].set(0, -999, 0)); }
@@ -466,7 +480,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       if (d < 3.4 && !ctx.player.vehicle && Math.abs(pp.y - k.p.y) < 2) ctx.offer(`🛍️ ${k.sh.name}`, () => shop.open(k), 8);
     }
   }
-  return (ctx.alley = { build, unbuild, update, shop, get built() { return built; } });
+  return (ctx.alley = { build, buildSteps, unbuild, update, shop, get built() { return built; } });
 }
 
 // ---------- HIỆU ỨNG: hạt sáng lơ lửng (89), khói ống khói (13/ống), quầng đèn lồng — Points, 3 draw call ----------

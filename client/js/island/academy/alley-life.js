@@ -24,18 +24,22 @@ export function createLife(ctx, { W, gy, vc, hw, U0, U1, PLAZA, keepers }) {
       const kid = i % 3 !== 0, kind = STUDENTS[(i * 5) % STUDENTS.length];
       const w = { u: U0 - 4 - rnd() * (U0 - U1 - 10), side: rnd() < 0.5 ? -1 : 1, off: 0.35 + rnd() * 0.45, dir: rnd() < 0.5 ? 1 : -1, sp: 1.1 + rnd() * 0.5, wait: 0, target: null, hero: null, an: {}, face: 0, pos: new THREE.Vector3() };
       walkers.push(w);
-      loadHero(kind, kid ? 1.3 + rnd() * 0.2 : 1.62 + rnd() * 0.1, kid ? null : { role: 'adult', shirt: ['#3a3f6b', '#5b3a8e', '#2f6b45', '#7a3a3a'][i % 4], pants: '#2a2433', hat: null }).then(async hero => {
-        if (!hero) return; w.hero = hero; hero.npc = true; g.add(hero.model); hero.anim.play(hero.set.idle, 0); hero.model.visible = false;
-        if (i % 2 === 0) dressHero(hero, { hat: HATS[i % HATS.length].id, cape: i % 4 === 0 ? CAPES[i % CAPES.length].id : null });
-      });
+      setTimeout(() => loadHero(kind, kid ? 1.3 + rnd() * 0.2 : 1.62 + rnd() * 0.1, kid ? null : { role: 'adult', shirt: ['#3a3f6b', '#5b3a8e', '#2f6b45', '#7a3a3a'][i % 4], pants: '#2a2433', hat: null }).then(async hero => {
+        if (!hero) return; hero.npc = true; hero.model.visible = false; g.add(hero.model); hero.anim.play(hero.set.idle, 0);
+        if (i % 2 === 0) await dressHero(hero, { hat: HATS[i % HATS.length].id, cape: i % 4 === 0 ? CAPES[i % CAPES.length].id : null });
+        if (ctx.prewarm) await ctx.prewarm(hero.model);
+        w.hero = hero;
+      }), i * 160);
     }
     // ---- mèo: 3 bé mèo quanh quảng trường & quán trà, đi thong thả rồi nằm nghỉ ----
-    for (let i = 0; i < 3; i++) loadAnimated('animal-cat', true).then(gl => {
-      if (!gl) return; const root = new THREE.Group(), m = gl.scene; root.add(m);
+    for (let i = 0; i < 3; i++) setTimeout(() => loadAnimated('animal-cat', true).then(async gl => {
+      if (!gl) return; const root = new THREE.Group(), m = gl.scene; root.visible = false; root.add(m);
       m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m), k = 0.42 / (b.max.y - b.min.y || 1); m.scale.setScalar(k); m.position.y = -b.min.y * k;
       const anim = animator(m, gl.animations, n => n.split('|').pop()); anim.play('Idle', 0);
-      const c = { root, anim, u: PLAZA + (i - 1) * 8, v: 0, goal: null, rest: 2 + rnd() * 5, an: {} }; c.v = vc(c.u) + (rnd() - 0.5) * 2; g.add(root); cats.push(c);
-    });
+      const c = { root, anim, u: PLAZA + (i - 1) * 8, v: 0, goal: null, rest: 2 + rnd() * 5, an: {} }; c.v = vc(c.u) + (rnd() - 0.5) * 2; g.add(root);
+      if (ctx.prewarm) await ctx.prewarm(root);
+      cats.push(c);
+    }), 500 + i * 260);
     // ---- sách bay: 13 cuốn lượn vòng trên cửa Tiệm Sách Cũ & Hiệu Sách Bay, lật trang (đập nhẹ) ----
     loadModel('kit/furn_book_set').then(src => {
       if (!src) return; let geo = null, mat = null; src.updateMatrixWorld(true);

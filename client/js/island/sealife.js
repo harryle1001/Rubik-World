@@ -315,7 +315,8 @@ export function createSealife(ctx) {
   const crabs = []; for (const [id, n] of [['reef', 5], ['lagoon', 3], ['wreck', 3], ['cave', 2]]) { const Z = z0(id); for (let k = 0; k < n; k++) { for (let t = 0; t < 13; t++) { const a = rand() * 6.28, r = 3 + rand() * Z.r * 0.8, x = Z.x + Math.cos(a) * r, z = Z.z + Math.sin(a) * r; if (H(x, z) < W - 0.8) { crabs.push({ x, z, ry: rand() * 6.28, ph: rand() * 6.28, pos: new THREE.Vector3(x, H(x, z), z), Z }); break; } } } }
   const crabM = mk(crabG, toonV(), crabs.length, 'sea-crab');
   const dolphins = [0, 1, 2].map(i => ({ ph: i * 0.29, off: (i - 1) * 2.2, pos: new THREE.Vector3() })); const dolM = mk(dolphinG, matDolphin, 3, 'sea-dolphin');
-  let dHome = null, dT = 0, dSplash = [0, 0, 0];
+  let dHome = null, dT = 0, dSplash = [0, 0, 0], dolReady = !ctx.prewarm;
+  if (ctx.prewarm) setTimeout(() => { ctx.prewarm(dolM).then(() => { dolReady = true; }); }, 2500);
 
   // ---------- Cập nhật ----------
   const _o = new THREE.Object3D(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
@@ -358,7 +359,7 @@ export function createSealife(ctx) {
     dT -= dt;
     if (dT <= 0) { dT = 5; if (!dHome || Math.hypot(dHome.x - p.x, dHome.z - p.z) > 70 || Math.hypot(dHome.x - p.x, dHome.z - p.z) < 13) {
       dHome = null; for (let k = 0; k < 13; k++) { const a = rand() * 6.28, r = 21 + rand() * 34, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; if (H(x, z) < W - 4 && H(x + 13, z) < W - 3 && H(x - 13, z) < W - 3 && H(x, z + 13) < W - 3 && H(x, z - 13) < W - 3) { dHome = { x, z }; break; } } } }
-    dolM.visible = !!dHome && q < 3 && (ctx.sky ? ctx.sky.state.night < 0.7 : true);
+    dolM.visible = dolReady && !!dHome && q < 3 && (ctx.sky ? ctx.sky.state.night < 0.7 : true);
     if (dolM.visible) {
       dolphins.forEach((d, i) => {
         const a = T * 0.11 + d.ph, R = 13 + d.off, x = dHome.x + Math.cos(a) * R, z = dHome.z + Math.sin(a) * R, c = (T * 0.13 + d.ph * 1.7) % 1;

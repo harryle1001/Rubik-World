@@ -211,15 +211,15 @@ export function buildSchoolZone(a) {
             const y0 = k * FLH; rb.box(len, FLH, T + 0.04, 0, y0, 0, FC.wall);
             cbox(rb, len + 0.2, 0.16, T + 0.3, 0, y0, 0, FC.trim, 0.03); rb.box(len + 0.06, 0.08, T + 0.16, 0, y0 + 0.95, 0, FC.trim);   // dải phào sàn + gờ bậu
             const sp = PHI * PHI, n = Math.floor((len - 1.6) / sp);
-            for (let i = 0; i < n; i++) { const u = -len / 2 + (len - (n - 1) * sp) / 2 + i * sp; archWindow(rb, rb, rb, u, y0 + 1.0, T / 2 + 0.02, WIN_W, WIN_H, front && k === 0 ? 1 + (i % 4) : 0); }
+            for (let i = 0; i < n; i++) { const u = -len / 2 + (len - (n - 1) * sp) / 2 + i * sp; archWindow(rb, rb, rb, u, y0 + 1.0, T / 2 + 0.02, WIN_W, WIN_H, 0); }
             for (let i = 0; i <= n; i++) { const u = -len / 2 + (len - (n - 1) * sp) / 2 + (i - 0.5) * sp; if (Math.abs(u) < len / 2 - 0.3) rb.box(0.34, FLH - 0.2, 0.12, u, y0 + 0.16, T / 2 + 0.06, FC.trim); }   // trụ áp tường
             if (front) {   // ban công giữa mặt tiền: sàn đá đỡ bằng 3 công-xon, lan can con tiện
               const bw = sp * 3 + 0.4, bd = 1.0, by = y0 + 0.02;
               cbox(rb, bw, 0.18, bd, 0, by - 0.18, T / 2 + bd / 2, FC.stone, 0.03); for (const s2 of [-1, 0, 1]) rb.box(0.2, 0.4, 0.7, s2 * (bw / 2 - 0.3), by - 0.56, T / 2 + 0.35, FC.trim);
-              for (let j = 0; j <= 16; j++) { const u = -bw / 2 + 0.1 + j * (bw - 0.2) / 16; rb.cyl(0.05, 0.06, 0.78, u, by, T / 2 + bd - 0.08, FC.trim, 5); }
+              for (let j = 0; j <= 3; j++) { const u = -bw / 2 + 0.1 + j * (bw - 0.2) / 3; rb.box(0.08, 0.78, 0.08, u, by, T / 2 + bd - 0.08, FC.trim); }
               for (const s2 of [-1, 1]) rb.box(0.1, 0.78, bd, s2 * (bw / 2 - 0.05), by, T / 2 + bd / 2, FC.trim);
               cbox(rb, bw, 0.1, 0.16, 0, by + 0.78, T / 2 + bd - 0.08, FC.trim, 0.02); rb.box(bw, 0.08, 0.14, 0, by + 0.1, T / 2 + bd - 0.08, FC.trim);
-              for (const s2 of [-1, 1]) { rb.cyl(0.24, 0.18, 0.3, s2 * (bw / 2 - 0.4), by, T / 2 + bd - 0.35, C.pot, 8); rb.ball(0.3, s2 * (bw / 2 - 0.4), by + 0.45, T / 2 + bd - 0.35, C.leaf); rb.ball(0.1, s2 * (bw / 2 - 0.4) + 0.1, by + 0.66, T / 2 + bd - 0.3, C.fl[k + 1]); }
+              for (const s2 of [-1, 1]) { rb.cyl(0.24, 0.18, 0.3, s2 * (bw / 2 - 0.4), by, T / 2 + bd - 0.35, C.pot, 6); rb.ball(0.3, s2 * (bw / 2 - 0.4), by + 0.45, T / 2 + bd - 0.35, C.leaf); }
             }
           }
           cbox(rb, len + 0.3, 0.14, T + 0.4, 0, NFU * FLH - 0.26, 0, FC.trim, 0.04); cbox(rb, len + 0.5, 0.16, T + 0.6, 0, NFU * FLH - 0.12, 0, FC.trim, 0.04);   // phào mái 2 bậc
@@ -228,7 +228,7 @@ export function buildSchoolZone(a) {
             for (const [u0, u1] of [[-len / 2 - 0.3, du - PW2], [du + PW2, len / 2 + 0.3]]) {
               const L = u1 - u0, um = (u0 + u1) / 2; if (L < 0.5) continue;
               rb.push(new THREE.BoxGeometry(L, 0.12, Math.hypot(sd, rise) + 0.2), FC.roof, um, -0.05 + rise / 2 - 0.12, T / 2 + sd / 2, 0, ang);
-              for (let j = 0; j < 6; j++) rb.push(new THREE.BoxGeometry(L + 0.02, 0.05, 0.08), FC.roof2, um, -0.05 + rise * (1 - (j + 0.5) / 6) - 0.05, T / 2 + sd * (j + 0.5) / 6, 0, ang);
+              for (let j = 0; j < 2; j++) rb.push(new THREE.BoxGeometry(L + 0.02, 0.05, 0.08), FC.roof2, um, -0.05 + rise * (1 - (j + 0.5) / 2) - 0.05, T / 2 + sd * (j + 0.5) / 2, 0, ang);
               rb.box(L + 0.06, 0.16, 0.2, um, -0.2, T / 2 + sd + 0.02, FC.ridge);
             }
           }
@@ -330,18 +330,18 @@ export function buildSchoolZone(a) {
   // bể r = 2,6 m (≈ φ²), tầng giữa r = 2,6/φ², tầng trên r = 2,6/φ⁴; 8 bồn hoa trên vòng r = 2,6·φ lệch góc vàng; khối Rubik trên đỉnh
   { const [fx, fz] = P(1580, 775), b = SB, d = DG.follow(null), w1 = PH('glass'), w2 = SH('glass', 1.382), R0 = 2.6, R1 = R0 / PHI ** 2, R2 = R0 / PHI ** 4, GA = Math.PI * (3 - Math.sqrt(5));
     addFoot(fx - R0 * PHI - 1.2, fz - R0 * PHI - 1.2, fx + R0 * PHI + 1.2, fz + R0 * PHI + 1.2);
-    GR.cyl(R0 * PHI + 0.9, R0 * PHI + 0.9, 0.05, fx, Y, fz, C.walk, 32); for (let k = 0; k < 13; k++) { const a = k * GA; GR.box(0.5, 0.012, 1.1, fx + Math.cos(a) * (R0 + 0.8), Y + 0.05, fz + Math.sin(a) * (R0 + 0.8), SH('stoneWarmL', 0.9), -a); }
-    b.cyl(R0, R0 + 0.12, 0.55, fx, Y, fz, C.trim, 32); b.cyl(R0 + 0.16, R0 + 0.16, 0.08, fx, Y + 0.55, fz, C.stone, 32); GR.cyl(R0 - 0.22, R0 - 0.22, 0.02, fx, Y + 0.56, fz, w1, 32);
-    b.cyl(0.32, 0.45, 1.1, fx, Y + 0.55, fz, C.trim, 12); b.cyl(R1 + 0.1, 0.35, 0.36, fx, Y + 1.62, fz, C.trim, 16); GR.cyl(R1 - 0.02, R1 - 0.02, 0.02, fx, Y + 1.97, fz, w1, 16);
-    b.cyl(0.13, 0.18, 0.55, fx, Y + 1.98, fz, C.trim, 8); b.cyl(R2 + 0.08, 0.16, 0.2, fx, Y + 2.52, fz, C.trim, 12); GR.cyl(R2, R2, 0.02, fx, Y + 2.71, fz, w1, 12);
+    GR.cyl(R0 * PHI + 0.9, R0 * PHI + 0.9, 0.05, fx, Y, fz, C.walk, 14); for (let k = 0; k < 13; k++) { const a = k * GA; GR.box(0.5, 0.012, 1.1, fx + Math.cos(a) * (R0 + 0.8), Y + 0.05, fz + Math.sin(a) * (R0 + 0.8), SH('stoneWarmL', 0.9), -a); }
+    b.cyl(R0, R0 + 0.12, 0.55, fx, Y, fz, C.trim, 14); b.cyl(R0 + 0.16, R0 + 0.16, 0.08, fx, Y + 0.55, fz, C.stone, 14); GR.cyl(R0 - 0.22, R0 - 0.22, 0.02, fx, Y + 0.56, fz, w1, 14);
+    b.cyl(0.32, 0.45, 1.1, fx, Y + 0.55, fz, C.trim, 8); b.cyl(R1 + 0.1, 0.35, 0.36, fx, Y + 1.62, fz, C.trim, 10); GR.cyl(R1 - 0.02, R1 - 0.02, 0.02, fx, Y + 1.97, fz, w1, 10);
+    b.cyl(0.13, 0.18, 0.55, fx, Y + 1.98, fz, C.trim, 6); b.cyl(R2 + 0.08, 0.16, 0.2, fx, Y + 2.52, fz, C.trim, 8); GR.cyl(R2, R2, 0.02, fx, Y + 2.71, fz, w1, 8);
     rubikCube(d, fx, Y + 3.05, fz, 0.42, 0.3, true, true);
-    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; for (let i = 1; i <= 5; i++) { const t = i / 6, r = R1 + (R0 - 0.5 - R1) * t; d.ball(0.06 + 0.02 * (1 - t), fx + Math.cos(a) * r, Y + 1.95 + Math.sin(t * Math.PI) * 0.5 - t * 1.35, fz + Math.sin(a) * r, w2); } }   // tia nước toả 8 hướng
-    d.cyl(0.035, 0.07, 0.55, fx, Y + 2.72, fz, w2, 6);
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; for (let i = 1; i <= 2; i++) { const t = i / 3, r = R1 + (R0 - 0.5 - R1) * t; d.ball(0.06 + 0.02 * (1 - t), fx + Math.cos(a) * r, Y + 1.95 + Math.sin(t * Math.PI) * 0.5 - t * 1.35, fz + Math.sin(a) * r, w2); } }   // tia nước toả 8 hướng
+    d.cyl(0.035, 0.07, 0.55, fx, Y + 2.72, fz, w2, 5);
     for (let k = 0; k < 8; k++) {   // 8 bồn hoa lệch góc vàng, xen 2 ghế đá
       const a = k * Math.PI / 4 + GA / 8, r = R0 * PHI, x = fx + Math.cos(a) * r, z = fz + Math.sin(a) * r;
       if (k === 2 || k === 6) { stoneBench(SB, x, z, -a + Math.PI / 2); continue; }
-      b.cyl(0.62, 0.66, 0.32, x, Y, z, C.stone, 10); d.cyl(0.55, 0.55, 0.04, x, Y + 0.3, z, PH('soil'), 10);
-      for (let j = 0; j < 5; j++) { const q = j * GA; d.ball(0.14, x + Math.cos(q) * 0.32 * Math.sqrt(j / 5), Y + 0.42, z + Math.sin(q) * 0.32 * Math.sqrt(j / 5), C.fl[(j + k) % 4]); } d.ball(0.24, x, Y + 0.38, z, C.leaf, 1, 0.6, 1);
+      b.cyl(0.62, 0.66, 0.32, x, Y, z, C.stone, 6); d.cyl(0.55, 0.55, 0.04, x, Y + 0.3, z, PH('soil'), 6);
+      for (let j = 0; j < 2; j++) { const q = j * GA; d.ball(0.14, x + Math.cos(q) * 0.3, Y + 0.42, z + Math.sin(q) * 0.3, C.fl[(j + k) % 4]); } d.ball(0.24, x, Y + 0.38, z, C.leaf, 1, 0.6, 1);
     }
     signAt(d, atlas.sign('ĐÀI PHUN NƯỚC φ · 1,618', C.board, '#fff', C.gold), 2.2, 0.3, fx, Y + 0.3, fz + R0 + 0.14);
   }
@@ -375,36 +375,41 @@ export function buildSchoolZone(a) {
   applyBaked('zone-school', sg);
   for (const r of roofs) {
     fakeAO(r.b, Y + H - 2);
-    r.mat = archMat({ ground: Y, transparent: true, side: THREE.DoubleSide, unique: true });
+    r.mat = archMat({ ground: Y, transparent: false, side: THREE.DoubleSide, unique: true }); r.mat.forceSinglePass = true;
     r.m = r.b.mesh(r.mat, false); r.m.name = 'school-' + r.b.name; scene.add(r.m); meshes.push(r.m); r.op = 1;
   }
-  // cây phượng: thân + tán lá xanh + chùm hoa đỏ (InstancedMesh)
+  // cây phượng: gộp thân + tán lá + chùm hoa thành 1 InstancedMesh có màu đỉnh → 1 draw call (thay vì 3)
   if (phuong.length) {
-    const g0 = g => { g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
-    const trunk = mergeGeometries([new THREE.CylinderGeometry(0.16, 0.26, 2.0, 6).translate(0, 1.0, 0), new THREE.CylinderGeometry(0.08, 0.12, 1.4, 5).rotateZ(0.9).translate(0.6, 2.1, 0), new THREE.CylinderGeometry(0.08, 0.12, 1.4, 5).rotateZ(-0.9).translate(-0.6, 2.1, 0.1)].map(g0));
-    const blob = (r, x, y, z, sy = 0.45) => new THREE.IcosahedronGeometry(r, 0).scale(1, sy, 1).translate(x, y, z);
-    const green = mergeGeometries([blob(1.7, 0, 2.6, 0), blob(1.2, 1.3, 2.45, 0.4), blob(1.2, -1.3, 2.5, -0.3), blob(1.1, 0.2, 2.45, 1.3), blob(1.1, -0.2, 2.5, -1.3)].map(g0));
-    const red = mergeGeometries([blob(1.4, 0.1, 3.05, 0, 0.4), blob(1.0, 1.25, 2.85, 0.5, 0.42), blob(1.0, -1.2, 2.9, -0.4, 0.42), blob(0.9, -0.3, 2.85, 1.25, 0.42), blob(0.9, 0.4, 2.9, -1.2, 0.42)].map(g0));
-    for (const g of [green, red]) g.computeVertexNormals();
-    const REDS = [PH('flowerRed'), C.R, SH('flowerRed', 0.854)];
-    const mk = (geo, material, colOf) => {
-      const im = new THREE.InstancedMesh(geo, material, phuong.length);
-      phuong.forEach(([x, z, s], i) => { _o.position.set(x, Y + 0.4, z); _o.rotation.set(0, (x * 7 + z) % 6.28, 0); _o.scale.setScalar(s); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); if (colOf) im.setColorAt(i, new THREE.Color(colOf(i))); });
-      im.name = 'school-phuong'; im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); meshes.push(im); return im;
+    const paint = (geo, hex) => {
+      const g = geo.index ? geo.toNonIndexed() : geo; g.deleteAttribute('uv');
+      const n = g.attributes.position.count, c = new Float32Array(n * 3), cl = new THREE.Color(hex);
+      for (let i = 0; i < n; i++) { c[i * 3] = cl.r; c[i * 3 + 1] = cl.g; c[i * 3 + 2] = cl.b; }
+      g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g;
     };
-    mk(trunk, toon(C.woodD));
-    mk(green, toon(C.W), i => [C.leaf, C.leafD, PH('grassD')][i % 3]);
-    mk(red, toon(C.W), i => REDS[i % 3]);
+    const parts = [
+      paint(new THREE.CylinderGeometry(0.16, 0.26, 2.0, 5).translate(0, 1.0, 0), C.woodD),
+      paint(new THREE.CylinderGeometry(0.08, 0.12, 1.4, 4).rotateZ(0.9).translate(0.6, 2.1, 0), C.woodD),
+      paint(new THREE.CylinderGeometry(0.08, 0.12, 1.4, 4).rotateZ(-0.9).translate(-0.6, 2.1, 0.1), C.woodD),
+      ...[blobPos(1.7, 0, 2.6, 0), blobPos(1.25, 1.25, 2.45, 0.35), blobPos(1.25, -1.25, 2.5, -0.35)].map(g => paint(g, C.leaf)),
+      ...[blobPos(1.4, 0.1, 3.05, 0, 0.4), blobPos(1.05, 1.15, 2.85, 0.45, 0.42), blobPos(1.05, -1.15, 2.9, -0.45, 0.42)].map(g => paint(g, PH('flowerRed'))),
+    ];
+    function blobPos(r, x, y, z, sy = 0.45) { return new THREE.IcosahedronGeometry(r, 0).scale(1, sy, 1).translate(x, y, z); }
+    const merged = mergeGeometries(parts); merged.computeVertexNormals();
+    const im = new THREE.InstancedMesh(merged, toon(C.W, { vertexColors: true }), phuong.length);
+    phuong.forEach(([x, z, s], i) => { _o.position.set(x, Y + 0.4, z); _o.rotation.set(0, (x * 7 + z) % 6.28, 0); _o.scale.setScalar(s); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); });
+    im.name = 'school-phuong'; im.castShadow = false; im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); meshes.push(im);
   }
   for (const [name, list] of Object.entries(kits)) placeKit(scene, name, list, { shadow: false }).then(l => l.forEach(m => { m.name = 'school-kit-' + name; }));
 
   // mái mờ dần khi người chơi ở trong lớp/hành lang (để camera luôn thấy nhân vật)
   function update(p, dt = 0.016) {
     for (const r of roofs) {
+      const far = Math.hypot(p.x - (r.x0 + r.x1) / 2, p.z - (r.z0 + r.z1) / 2) > 89;
+      r.m.visible = !far; if (far) continue;
       const inside = p.x > r.x0 && p.x < r.x1 && p.z > r.z0 && p.z < r.z1, tgt = inside ? 0 : 1;
       if (r.op === tgt) continue;
       r.op = Math.max(0, Math.min(1, r.op + (tgt - r.op > 0 ? 1 : -1) * dt * 3)); if (Math.abs(r.op - tgt) < 0.02) r.op = tgt;
-      r.mat.opacity = r.op; r.mat.depthWrite = r.op > 0.98; r.mat.visible = r.op > 0.01;   // material.visible: không đụng m.visible (town-buildings dùng để ẩn vật ở xa) r.m.castShadow = r.op > 0.5;
+      r.mat.opacity = r.op; r.mat.depthWrite = r.op > 0.98; r.mat.visible = r.op > 0.01;
     }
   }
   return { meshes, flagAt, update };

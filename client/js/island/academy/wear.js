@@ -41,7 +41,7 @@ export const PETS = [
 const load = () => { try { return JSON.parse(localStorage.getItem('academy.wear')) || null; } catch (e) { return null; } };
 const clean = n => n.split('|').pop();
 
-const tint = (obj, col) => obj.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set(col); o.castShadow = true; } });
+const tint = (obj, col) => obj.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set(col); o.castShadow = false; } });
 // vị trí gắn (đơn vị xương của people-model, đã căn bằng ảnh chụp)
 const MOUNT = {
   hat: { bone: 'head', file: 'alley/wiz-hat', p: [0, 0.2, -0.01], s: 0.42, r: [-0.12, 0, 0] },
@@ -132,7 +132,7 @@ export function createWear(ctx) {
     const P = PETS.find(x => x.id === id), g = P.fly && !P.walk ? { scene: await loadModel(P.model), animations: [] } : await loadAnimated(P.model, true); if (!g || !g.scene || petId !== id) return;   // thú bay có động tác (bướm) vẫn nạp animation
     const root = new THREE.Group(), src = g.scene, model = new THREE.Group(); model.add(src); root.add(model); if (P.col) tint(src, P.col); model.rotation.y = P.ry || 0;   // mũi hướng +z (xoay nhóm bọc: động tác ghi đè hướng của chính model)
     model.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(model), h = box.max.y - box.min.y || 1;
-    model.scale.setScalar(P.size / h); model.position.y = -box.min.y * P.size / h; model.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    model.scale.setScalar(P.size / h); model.position.y = -box.min.y * P.size / h; model.traverse(o => { if (o.isMesh) o.castShadow = false; });
     const p = ctx.player.pos; root.position.set(p.x - 1, p.y, p.z - 1); ctx.scene.add(root);
     const anim = !g.animations.length ? { play() {}, update() {} } : animator(src, g.animations, clean); anim.play(P.idle, 0);
     pet = { P, root, anim, rot: 0, sp: 0, hop: 0 };

@@ -72,7 +72,7 @@ export function rawHeight(x, z) {
 
 export function createTerrain(scene) {
   // lưới chữ nhật phủ cả đảo lẫn các khu (WORLD trong layout.js)
-  const step = CFG.isMobile ? 3.4 : 2.8, SX = WORLD.x1 - WORLD.x0, SZ = WORLD.z1 - WORLD.z0, NX = Math.round(SX / step), NZ = Math.round(SZ / step), W = CFG.island.waterLevel;
+  const step = CFG.isMobile ? 7.0 : 6.8, SX = WORLD.x1 - WORLD.x0, SZ = WORLD.z1 - WORLD.z0, NX = Math.round(SX / step), NZ = Math.round(SZ / step), W = CFG.island.waterLevel;
   const CX = (WORLD.x0 + WORLD.x1) / 2, CZ = (WORLD.z0 + WORLD.z1) / 2, half = 0;
   const H = new Float32Array((NX + 1) * (NZ + 1));
   for (let iz = 0; iz <= NZ; iz++) for (let ix = 0; ix <= NX; ix++) H[iz * (NX + 1) + ix] = rawHeight(WORLD.x0 + ix * step, WORLD.z0 + iz * step);
@@ -156,7 +156,7 @@ export function createTerrain(scene) {
   // trước đây 1 mesh ~190k tam giác luôn được vẽ toàn bộ
   const ground = new THREE.Group(); ground.name = 'ground'; scene.add(ground);
   // LOD mặt đất: ô xa (điểm gần nhất > 55 m; điện thoại ô 55 mắt lưới ≈ 154 m, > 21 m) vẽ lưới thưa 2× (¼ tam giác); mép ô giữ đủ đỉnh (tam giác quạt) → khớp ô bên cạnh dù ô đó mịn hay thưa, không hở
-  const groundLod = [], LOD_G = CFG.isMobile ? 21 : 55;   // m: ô có điểm gần nhất xa hơn → lưới thưa
+  const groundLod = [], LOD_G = CFG.isMobile ? 13 : 21;   // m: ô có điểm gần nhất xa hơn → lưới thưa
   function coarseIdx(tx, tz, ex, ez, n) {
     const I = [], bx = (ex - tx) >> 1, bz = (ez - tz) >> 1, X = tx + bx * 2, Z = tz + bz * 2, v = (ix, iz) => iz * n + ix;
     for (let j = 0; j < bz; j++) for (let i = 0; i < bx; i++) {
@@ -170,7 +170,7 @@ export function createTerrain(scene) {
     for (let iz = tz; iz < ez; iz++) for (let ix = tx; ix < ex; ix++) if (ix >= X || iz >= Z) { const a = iz * n + ix, b = a + n, c = b + 1, d = a + 1; I.push(a, b, d, b, c, d); }   // dải lẻ cuối ô: lưới mịn
     return I;
   }
-  { const gm = groundMat, TS = CFG.isMobile ? 55 : 89, n = NX + 1, bb = new THREE.Box3(), v = new THREE.Vector3();
+  { const gm = groundMat, TS = CFG.isMobile ? 89 : 110, n = NX + 1, bb = new THREE.Box3(), v = new THREE.Vector3();
     for (let tz = 0; tz < NZ; tz += TS) for (let tx = 0; tx < NX; tx += TS) {
       const ex = Math.min(NX, tx + TS), ez = Math.min(NZ, tz + TS), idx = []; bb.makeEmpty();
       for (let iz = tz; iz < ez; iz++) for (let ix = tx; ix < ex; ix++) { const a = iz * n + ix, b = a + n, c = b + 1, d = a + 1; idx.push(a, b, d, b, c, d); }
@@ -269,10 +269,10 @@ export function createTerrain(scene) {
     set.relayout = p => {
       set.last.copy(p); if (!set.near) return;
       // bay cao (> 21 m): bụi, hoa, nấm, sỏi, gốc cây chỉ còn vài điểm ảnh → ẩn hết (cây, đá lớn giữ nguyên)
-      const dNear = def.dist === 'tree' ? state.treeDist : state.high ? 0 : def.dist === 'grass' ? state.grassDist : def.dist === 'flower' ? state.grassDist * 0.75 : def.dist, dFar = Math.min(scene.fog ? scene.fog.far + 10 : 300, 296), a = set._a || (set._a = []), b = set._b || (set._b = []), c = set._c || (set._c = []);
+      const dNear = def.dist === 'tree' ? state.treeDist : state.high ? 0 : def.dist === 'grass' ? state.grassDist : def.dist === 'flower' ? state.grassDist * 0.75 : def.dist, dFar = Math.min(scene.fog ? scene.fog.far + 10 : 300, 68), a = set._a || (set._a = []), b = set._b || (set._b = []), c = set._c || (set._c = []);
       a.length = b.length = c.length = 0; const n2 = dNear * dNear, f2 = dFar * dFar, l2 = set.lod ? LOD_D * LOD_D : 1e12;   // dùng lại mảng, so bình phương khoảng cách (không tạo rác mỗi lần)
-      // tắt bóng đổ (chất lượng 3) → gần/xa như nhau: gộp hết vào 1 mesh, đỡ 1 draw call mỗi loại
-      const one = !state.shadows, V = view, r0 = def.r * 8 + 13, r02 = r0 * r0;
+      // tắt bóng đổ (chất lượng 3) hoặc loại không đổ bóng → gần/xa như nhau: gộp vào 1 mesh, đỡ 1 draw call mỗi loại
+      const one = !state.shadows || !def.shadow, V = view, r0 = def.r * 8 + 13, r02 = r0 * r0;
       for (let k = 0; k < items.length; k++) {
         const e = items[k].m.elements, x = e[12], z = e[14], dx = x - p.x, dz = z - p.z, d = dx * dx + dz * dz;
         if (NAT.skip && NAT.skip(x, z, def.r * 6)) continue;   // khu mini game đang chơi (mg/host.js): không mọc cây/cỏ trong sân chơi
@@ -335,7 +335,7 @@ export function createTerrain(scene) {
     m.computeBoundingSphere(); m.receiveShadow = true; scene.add(m); grass.push({ m, x: cx / list.length, z: cz / list.length });
   }
 
-  let lodT = 0, viewT = 0; const lodQ = []; const state = { grassDist: CFG.isMobile ? 34 : 50, treeDist: CFG.isMobile ? 28 : 38, shadows: true, high: false, camera: null };
+  let lodT = 0, viewT = 0; const lodQ = []; const state = { grassDist: CFG.isMobile ? 13 : 16, treeDist: CFG.isMobile ? 10 : 13, shadows: true, high: false, camera: null };
   const _d = new THREE.Vector3();
   // hình nón nhìn từ camera (ocean.js gán state.camera); nhìn gần thẳng đứng / bay cao → tắt lọc
   function aim(player) {
@@ -412,17 +412,17 @@ const LEAF = ['#6aae55', '#5a9f4c', '#7cb860'], PINE = ['#3f8a55', '#4a9a5a', '#
 // w: thay cho h — khớp theo bề ngang lớn nhất (đá, khúc gỗ). lod: bản ít tam giác cho vùng xa.
 export const NATURE = {
   oak:      { type: 'tree', r: 0.35, model: 'qn_tree_d', lod: 'qn_tree_d_lod', h: 1.23, tints: LEAF, wind: 0.035, shadow: true, far: true, dist: 'tree' },
-  fat:      { type: 'tree', r: 0.35, model: 'qn_tree_b', lod: 'qn_tree_b_lod', h: 1.15, tints: ['#7cb860', '#6aae55', '#86c066'], wind: 0.03, shadow: true, far: true, dist: 'tree' },
-  round:    { type: 'tree', r: 0.35, model: 'qn_tree_c', lod: 'qn_tree_c_lod', h: 1.5, tints: ['#5a9f4c', '#4f9a4a', '#6aae55'], wind: 0.03, shadow: true, far: true, dist: 'tree' },
-  phuong:   { type: 'tree', r: 0.35, model: 'qn_tree_a', lod: 'qn_tree_a_lod', h: 1.25, tints: ['#e0503e', '#e8653f', '#d8463a'], wind: 0.035, shadow: true, far: true, dist: 'tree' },
-  autumn:   { type: 'tree', r: 0.35, model: 'qn_tree_a', lod: 'qn_tree_a_lod', h: 1.4, tints: ['#e8963a', '#f2b443', '#d9763a'], wind: 0.035, shadow: true, far: true, dist: 'tree' },
-  birch:    { type: 'tree', r: 0.3, model: 'qn_birch_a', lod: 'qn_birch_a_lod', h: 1.5, tints: ['#8fbf5e', '#7cb860', '#9ccb6a'], wind: 0.04, shadow: true, far: true, dist: 'tree' },
+  fat:      { type: 'tree', r: 0.35, model: 'qn_tree_b', lod: 'qn_tree_b_lod', h: 1.15, tints: ['#7cb860', '#6aae55', '#86c066'], wind: 0.03, shadow: false, far: true, dist: 'tree' },
+  round:    { type: 'tree', r: 0.35, model: 'qn_tree_c', lod: 'qn_tree_c_lod', h: 1.5, tints: ['#5a9f4c', '#4f9a4a', '#6aae55'], wind: 0.03, shadow: false, far: true, dist: 'tree' },
+  phuong:   { type: 'tree', r: 0.35, model: 'qn_tree_a', lod: 'qn_tree_a_lod', h: 1.25, tints: ['#e0503e', '#e8653f', '#d8463a'], wind: 0.035, shadow: false, far: true, dist: 'tree' },
+  autumn:   { type: 'tree', r: 0.35, model: 'qn_tree_a', lod: 'qn_tree_a_lod', h: 1.4, tints: ['#e8963a', '#f2b443', '#d9763a'], wind: 0.035, shadow: false, far: true, dist: 'tree' },
+  birch:    { type: 'tree', r: 0.3, model: 'qn_birch_a', lod: 'qn_birch_a_lod', h: 1.5, tints: ['#8fbf5e', '#7cb860', '#9ccb6a'], wind: 0.04, shadow: false, far: true, dist: 'tree' },
   pine:     { type: 'pine', r: 0.3, model: 'qn_pine_a', lod: 'qn_pine_a_lod', h: 1.55, tints: PINE, wind: 0.02, shadow: true, far: true, dist: 'tree' },
   pineTall: { type: 'pine', r: 0.25, model: 'qn_pine_c', lod: 'qn_pine_c_lod', h: 1.6, tints: PINE, wind: 0.02, shadow: true, far: true, dist: 'tree' },
-  palm:     { type: 'palm', r: 0.15, model: 'qn_palm_c', h: 1.36, tints: ['#5aa64a', '#4f9a45', '#66b052'], wind: 0.04, shadow: true, far: true, dist: 'tree' },
-  palmB:    { type: 'palm', r: 0.15, model: 'qn_palm_a', h: 1.36, tints: ['#5aa64a', '#4f9a45', '#66b052'], wind: 0.04, shadow: true, far: true, dist: 'tree' },
-  rockL:    { type: 'rock', r: 0.45, model: 'qn_rock_moss_f', w: 1.0, sy: 0.55, tints: ['#b9b0a1', '#aaa293', '#c2b9aa'], shadow: true, far: true, dist: 'tree' },
-  rockT:    { type: 'rock', r: 0.45, model: 'qn_rock_a', h: 1.0, tints: ['#b9b0a1', '#a9a297'], shadow: true, far: true, dist: 'tree' },
+  palm:     { type: 'palm', r: 0.15, model: 'qn_palm_c', h: 1.36, tints: ['#5aa64a', '#4f9a45', '#66b052'], wind: 0.04, shadow: false, far: true, dist: 'tree' },
+  palmB:    { type: 'palm', r: 0.15, model: 'qn_palm_a', h: 1.36, tints: ['#5aa64a', '#4f9a45', '#66b052'], wind: 0.04, shadow: false, far: true, dist: 'tree' },
+  rockL:    { type: 'rock', r: 0.45, model: 'qn_rock_moss_f', w: 1.0, sy: 0.55, tints: ['#b9b0a1', '#aaa293', '#c2b9aa'], shadow: false, far: true, dist: 'tree' },
+  rockT:    { type: 'rock', r: 0.45, model: 'qn_rock_a', h: 1.0, tints: ['#b9b0a1', '#a9a297'], shadow: false, far: true, dist: 'tree' },
   pebbles:  { type: 'rock', r: 0.3, model: 'qn_rock_c', w: 0.3, sy: 0.6, tints: ['#c2b9aa', '#a9a297', '#d0c7b8'], copies: 4, spread: 0.35, dist: 55 },
   bush:     { type: 'bush', r: 0.3, model: 'qn_bush_a', w: 0.4, tints: ['#5a9f4c', '#4f9a4a', '#6aae55', '#357a4c'], copies: 2, spread: 0.25, wind: 0.05, push: 0.5, dist: 55 },
   berry:    { type: 'bush', r: 0.3, model: 'qn_bush_berry', w: 0.4, tints: ['#5a9f4c', '#4f9a4a'], wind: 0.05, push: 0.5, dist: 60 },

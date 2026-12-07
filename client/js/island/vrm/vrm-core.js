@@ -24,8 +24,9 @@ export const prefetch = (id, set = 'mobile') => fetchBuf(`/assets/vrm/${set}/${i
 const grayCache = new Map();
 function grayTex(tex, key) {
   if (grayCache.has(key)) return grayCache.get(key);
-  const img = tex.image, w = img.width, h = img.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-  const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, w, h), a = d.data;
+  const img = tex.image, sc = Math.min(1, 512 / Math.max(img.width, img.height)), w = Math.max(1, Math.round(img.width * sc)), h = Math.max(1, Math.round(img.height * sc));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h); const d = g.getImageData(0, 0, w, h), a = d.data;
   let mx = 0; for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 8) mx = Math.max(mx, 0.3 * a[i] + 0.59 * a[i + 1] + 0.11 * a[i + 2]);
   const k = 255 / Math.max(mx, 1);   // sáng nhất → trắng: litFactor quyết định màu
   for (let i = 0; i < a.length; i += 4) { const l = Math.min(255, (0.3 * a[i] + 0.59 * a[i + 1] + 0.11 * a[i + 2]) * k); a[i] = a[i + 1] = a[i + 2] = l; }
@@ -71,13 +72,17 @@ const matsOf = root => { const s = new Set(); root.traverse(o => { if (o.isMesh)
 export const kindOf = n => /HAIR/.test(n) ? 'hair' : /EyeIris/.test(n) ? 'iris' : /_SKIN/.test(n) ? 'skin' : /EyeExtra/.test(n) ? 'extra' : /AccessoryNeck/.test(n) ? 'neck' : /Tops/.test(n) ? 'tops' : /Bottoms/.test(n) ? 'bottoms' : /Shoes/.test(n) ? 'shoes' : 'face';
 
 // Nạp 1 bản VRM. Trả về { vrm, ms, tris, prims }
+const _tick = () => new Promise(r => requestAnimationFrame(r));
 export async function loadVrm(id, set = 'mobile') {
   const t0 = performance.now(), url = `/assets/vrm/${set}/${id}.vrm`;
   const buf = await fetchBuf(url);
   const g = await loader.parseAsync(buf.slice(0), '/assets/vrm/');
+  await _tick();
   const vrm = g.userData.vrm;
   VRMUtils.removeUnnecessaryVertices(g.scene); VRMUtils.combineSkeletons(g.scene); VRMUtils.rotateVRM0(vrm);
+  await _tick();
   const merged = mergeByMaterial(vrm.scene);
+  await _tick();
   const mats = matsOf(vrm.scene); shareTextures(id + set, mats);
   for (const m of mats) for (const k of ['map', 'shadeMultiplyTexture']) if (m[k] && m[k].anisotropy < 8) { m[k].anisotropy = 8; m[k].needsUpdate = true; }   // nét khi nhìn xiên
   for (const m of mats) {   // tóc + mống mắt: texture xám → đổi màu bằng litFactor
@@ -85,6 +90,7 @@ export async function loadVrm(id, set = 'mobile') {
     const src = m.map, gt = grayTex(src, id + set + m.name);
     m.map = gt; if (m.shadeMultiplyTexture === src) m.shadeMultiplyTexture = gt;
     m.userData.base = m.color.clone(); m.userData.shade = m.shadeColorFactor ? m.shadeColorFactor.clone() : null;
+    await _tick();
   }
   let tris = 0, prims = 0, shPicked = false;
   vrm.scene.traverse(o => {

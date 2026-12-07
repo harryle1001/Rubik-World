@@ -186,7 +186,7 @@ function* upstairs(K0, ctx, i, o) {
   K.rail(bxa, 0.15, bxa, BD, 0, 0, C.wallL, 1.0); K.rail(bxb, 0.15, bxb, BD, 0, 0, C.wallL, 1.0); K.rail(bxa, BD, bxb, BD, 0, 0, C.wallL, 1.0);
   for (const x of [bxa + 0.35, bxb - 0.35]) { DB.box(0.5, 0.26, 0.2, x, 1.0, BD + 0.05, C.roof); for (let k = 0; k < 4; k++) DB.ball(0.07, x - 0.18 + k * 0.12, 1.32, BD + 0.05, [C.R, PH('flowerPink'), C.Y, C.Wt][k]); }   // chậu hoa treo lan can
   K.kit('furn_chair_wood', (bxa + bxb) / 2 + 0.6 * s, 0.7, 0.55, ry(Math.PI));
-  { const m = new THREE.Mesh(new THREE.PlaneGeometry(30, 15), new THREE.MeshBasicMaterial({ map: yardTex(), fog: false })); m.position.set((bxa + bxb) / 2 - g2.position.x * 0, 3.2, 9.5); m.rotation.y = Math.PI; m.name = 'home-yard-view'; m.userData.noCollide = m.userData.noCamOcc = true; m.position.add(g2.position); ctx.scene.add(m); K.yard = m;
+  { const m = new THREE.Mesh(new THREE.PlaneGeometry(30, 15), new THREE.MeshBasicMaterial({ map: yardTex(), fog: false })); m.position.set((bxa + bxb) / 2 - g2.position.x * 0, 3.2, 9.5); m.rotation.y = Math.PI; m.name = 'home-yard-view'; m.visible = false; m.userData.noCollide = m.userData.noCamOcc = true; m.position.add(g2.position); ctx.scene.add(m); K.yard = m;
     const day = new THREE.Color('#ffffff'), night = new THREE.Color('#3c4270'); K.onTick(() => { const S = ctx.sky && ctx.sky.state; m.material.color.copy(day).lerp(night, Math.min(1, (S && S.night) || 0)); }); }
   K.spot((bxa + bxb) / 2, BD - 0.5, 0, 1.3, '🌤 Ngắm trời từ ban công (Khoa học)', () => ctx.learn && ctx.learn.askSet({ s: 'kh', n: 2, need: 1, title: 'Ban công · ngắm trời', ava: '🌤' }).then(r => { if (r.ok) { ctx.reward && ctx.reward(1, 'Ngắm trời'); ctx.toast && ctx.toast('🌤 Nhà khoa học nhí! +1 ⭐', 2200); } }));
   A.add(256, 64, plate('⬇ Xuống nhà', '#2c6455'), 0.9, X(x0 + 0.17), 2.2, zt + 0.6, ry(Math.PI / 2));
@@ -194,7 +194,7 @@ function* upstairs(K0, ctx, i, o) {
 
   // gắn gác vào túi: dựng/dỡ/nhịp cùng tầng 1; gác chỉ hiện với camera khi người chơi lên gần sàn gác
   const f0 = K0.finish, u0 = K0.unlink, t0 = K0.tick, yard = K.yard;
-  K0.finish = op => { const p = K.finish({ wallCollide: false }); ctx.scene.remove(yard); K0.g.add(g2); g2.position.set(0, FY, 0); yard.position.sub(K0.g.position).sub(g2.position); g2.add(yard); for (const sp of K.spots) K0.spots.push(sp); return Promise.all([f0(op), p]); };
+  K0.finish = op => { const p = K.finish({ wallCollide: false }); ctx.scene.remove(yard); yard.visible = true; K0.g.add(g2); g2.position.set(0, FY, 0); yard.position.sub(K0.g.position).sub(g2.position); g2.add(yard); for (const sp of K.spots) K0.spots.push(sp); return Promise.all([f0(op), p]); };
   K0.unlink = () => { K.unlink(); u0(); };
   let shown = null; const show = v => { if (v === shown) return; shown = v; g2.traverse(ob => ob.layers.set(v ? 0 : 1)); };
   K0.tick = () => { t0(); K.tick(); show(ctx.player.pos.y - K0.g.position.y > FY - 0.9); };

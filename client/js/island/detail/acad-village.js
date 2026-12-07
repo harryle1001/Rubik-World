@@ -8,7 +8,7 @@ import { PAL, matV, shade, roofRise } from '../standard.js';
 import { toon } from '../style.js';
 import { Batch } from '../academy/geo.js';
 import { VILLAGE as V, toWorld, heightLocal } from '../academy/plan.js';
-import { buildVillagePlus } from './acad-village-plus.js';
+import { buildVillagePlusSteps } from './acad-village-plus.js';
 
 function makeInst(geo, items, itemR, name, noCollide = false) {
   const im = new THREE.InstancedMesh(geo, matV(), items.length);
@@ -153,7 +153,7 @@ function buildStall(st, x, y, z, ry, stripeCol) {
   const geo = sub.build(); geo.rotateY(ry); geo.translate(x, y, z); st.list.push(geo);
 }
 
-export function buildDetail(ctx, root) {
+export function* buildDetailSteps(ctx, root) {
   const g = new THREE.Group();
   g.name = 'acad-village-detail';
   g.userData.detail = true;
@@ -269,7 +269,8 @@ export function buildDetail(ctx, root) {
     makeInst(planterProto(), planters, 0.45, 'acad-village-planters', false),
     makeInst(mossProto(), moss, 0.45, 'acad-village-moss', true),
   );
-  buildVillagePlus(ctx, g, { hAt });
+  yield;
+  yield* buildVillagePlusSteps(ctx, g, { hAt });
 
   root.add(g);
   Promise.resolve().then(() => {
@@ -278,3 +279,4 @@ export function buildDetail(ctx, root) {
   });
   return g;
 }
+export function buildDetail(ctx, root) { let r; const gen = buildDetailSteps(ctx, root); for (;;) { const n = gen.next(); if (n.done) { r = n.value; break; } } return r; }

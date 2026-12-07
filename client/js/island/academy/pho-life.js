@@ -24,10 +24,12 @@ export function createPhoLife(ctx, { Y, toWorld }) {
       const path = routes[i % 2], m = { street, path, k: Math.floor((i / N) * path.length), f: 0, wait: 0, hero: null, pos: new THREE.Vector3(), adult: i % 3 === 1, grnd: street === 'old' };
       people.push(m);
       const kind = STUDENTS[(i * 7 + (street === 'old' ? 1 : 4)) % STUDENTS.length];
-      loadHero(kind, m.adult ? 1.66 : 1.36, m.adult ? { role: 'shopper', shirt: COL[i % 5], pants: '#2a2a30', old: i % 2 === 0 } : null).then(h => {
-        if (!h || !G) return; h.npc = true; m.hero = h; G.add(h.model); h.anim.play(h.set.walk, 0); m.clip = 'walk';
+      setTimeout(() => loadHero(kind, m.adult ? 1.66 : 1.36, m.adult ? { role: 'shopper', shirt: COL[i % 5], pants: '#2a2a30', old: i % 2 === 0 } : null).then(async h => {
+        if (!h || !G) return; h.npc = true; m.hero = h; h.model.visible = false; G.add(h.model); h.anim.play(h.set.walk, 0); m.clip = 'walk';
         if (!MOB && i % 2 === 0) dressWizard(h, COL[(i + 2) % 5], m.adult ? COL[(i + 2) % 5] : null);
-      });
+        if (ctx.prewarm) await ctx.prewarm(h.model);
+        if (G && h.model.parent) h.model.visible = true;
+      }), i * 200);
     }
   }
   function unbuild() { if (!G) return; ctx.scene.remove(G); G = null; people = []; }

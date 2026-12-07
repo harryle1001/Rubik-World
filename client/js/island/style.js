@@ -60,7 +60,7 @@ export function toon(color, opts = {}) {
   const key = color + JSON.stringify(opts);
   if (!opts.unique && cache.has(key)) return cache.get(key);
   const o = Object.assign({ color, gradientMap }, opts); delete o.unique;
-  const m = new THREE.MeshToonMaterial(o); if (!opts.unique) { cache.set(key, m); m.userData.shared = true; } return m;   // unique: không giữ trong bộ đệm (khu dỡ ra được giải phóng)
+  const m = new THREE.MeshToonMaterial(o); if (m.transparent && m.side === THREE.DoubleSide) m.forceSinglePass = true; if (!opts.unique) { cache.set(key, m); m.userData.shared = true; } return m;   // unique: không giữ trong bộ đệm (khu dỡ ra được giải phóng)
 }
 // Bản sao cho InstancedMesh của vật liệu dùng chung (toon theo màu, viền): cùng 1 vật liệu vừa cho Mesh vừa cho InstancedMesh
 // → three đổi chương trình shader mỗi lần vẽ xen kẽ (getProgram mỗi lần đổi). perf.js gán tự động khi quét cảnh.

@@ -113,7 +113,7 @@ function addCrystalCluster(gl, x, y, z, col, sc) {
   gl.add(new THREE.OctahedronGeometry(0.36 * sc, 0), PAL.lampGlow.color, x - 0.46 * sc, y + 0.4 * sc, z - 0.18 * sc, -0.35, -0.2, 0.42, 0.72, 1.6, 0.72);
 }
 
-export function buildCastlePlus(ctx, g) {
+export function* buildCastlePlusSteps(ctx, g) {
   let seed = 6899;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const surfY = (v, u) => (ctx && ctx.terrain ? Math.max(Y, ctx.terrain.heightAt(C[0] + v, C[1] + u)) : Y);
@@ -207,6 +207,7 @@ export function buildCastlePlus(ctx, g) {
     }
   }
 
+  yield;
   // 2. Đài phun cầu vồng + mặt nước phát sáng + mảnh pha lê nhỏ gọn quanh thành hồ (không chắn tầm mắt mặt đất)
   const fx = 0, fz = -13;
   gl.add(new THREE.CircleGeometry(3.45, 24).rotateX(-Math.PI / 2), WATER_GLOW, fx, Y + 0.56, fz);
@@ -368,6 +369,7 @@ export function buildCastlePlus(ctx, g) {
     bushes.push([25.4, surfY(25.4, u), u, rnd() * 6.28, 0.85]);
   }
 
+  yield;
   const mGround = new THREE.Mesh(
     gr.build(),
     toon('#ffffff', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
@@ -400,3 +402,4 @@ export function buildCastlePlus(ctx, g) {
     makeInst(bushProto(), bushes, 0.45, 'acad-castle-plus-bushes-grass', true),
   );
 }
+export function buildCastlePlus(ctx, g) { for (const _ of buildCastlePlusSteps(ctx, g)); }

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { CFG } from './config.js';
 import { toon, addOutline } from './style.js';
-import { loadHero, drivePlayer, emote, lookAtTarget } from './characters.js';
+import { loadHero, drivePlayer, emote, lookAtTarget, setOutline } from './characters.js';
 import { PHI } from './layout.js';
 import { T, damp, dampAngle, dampV3, ease, wrapAngle } from './motion.js';
 import { createCamOcclude } from './cam-occlude.js';
@@ -324,6 +324,7 @@ export function createPlayer(ctx) {
     // dò tia điểm nhìn → camera (tường, mái hiên, vòm cổng, thân cây…): kéo camera vào trước vật cản, chừa đệm 1/φ² m
     camTo.set(pivot.x + dx * camDist * fit, pivot.y + dy * camDist * fit, pivot.z + dz * camDist * fit);
     const wc = fly ? camDist * fit : Math.max(Math.min(camDist * fit, occ.clear(pivot, camTo, h.root) - 1 / PHI ** 2, ctx.collide ? ctx.collide.camClear(pivot.x, pivot.y, pivot.z, dx, dy, dz, camDist * fit) : 1e9), 1); colDist = snapCam ? wc : damp(colDist, wc, colSt, wc < colDist ? T.fast : T.slow, dt); if (colDist > camDist) colDist = camDist;
+    if (hero) setOutline(hero, colDist < 8);
     let cx = pivot.x + dx * colDist, cy = pivot.y + dy * colDist, cz = pivot.z + dz * colDist;
     const need = Math.max(terrain.heightAt(cx, cz) + 0.8, (ctx.groundExtra ? ctx.groundExtra(cx, cz, 99) : -99) + 0.8, D && D.diving ? -99 : CFG.island.waterLevel + 0.5);
     camLift = damp(camLift, Math.max(0, need - cy), liftSt, need - cy > camLift ? T.fast : T.soft, dt); cy = Math.max(cy + camLift, need - 0.3);

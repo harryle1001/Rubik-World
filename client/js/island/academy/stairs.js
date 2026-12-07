@@ -30,9 +30,11 @@ export function createStairs(ctx, { Y, toWorld, toLocal }) {
     for (const f of F) { const hf = onFlight(f, du, dv, y); if (hf !== null) h = Math.max(h, hf); }
     return h;
   };
+  let ready = false;
   function build() {
     if (G) return;
-    const c0 = toWorld(0, 0); G = new THREE.Group(); G.name = 'academy-stair-tower'; G.position.set(c0[0], 0, c0[1]);
+    ready = false;
+    const c0 = toWorld(0, 0); G = new THREE.Group(); G.name = 'academy-stair-tower'; G.visible = false; G.position.set(c0[0], 0, c0[1]);
     const b = new Batch(), gl = new Batch(), H = T.n * T.FH + 4.4;
     // tường: mặt ngoài + mặt trong (lật pháp tuyến), cửa vòm ở chân tháp hướng +u (về lâu đài)
     const ring = (r, y0, h, a0, al, flip) => b.add(new THREE.CylinderGeometry(r, r, h, 34, 1, true, a0, al), COL.wall, T.v, y0 + h / 2, T.u, 0, 0, 0, flip ? -1 : 1, 1, 1);
@@ -64,10 +66,11 @@ export function createStairs(ctx, { Y, toWorld, toLocal }) {
     for (const f of F) { const g = new THREE.Mesh(fg, stone); g.position.set(T.v + f.p[1], Y + f.k * T.FH, T.u + f.p[0]); g.castShadow = true; G.add(g); f.g = g; }
     ctx.scene.add(G); (ctx.boxes = ctx.boxes || []).push(...boxes);
     applyBaked('academy-stair-tower', m);
+    if (ctx.prewarm) ctx.prewarm(G).then(() => { ready = true; }); else ready = true;
   }
-  function unbuild() { if (!G) return; ctx.scene.remove(G); freeAll(G); for (const x of boxes) { const i = ctx.boxes.indexOf(x); if (i >= 0) ctx.boxes.splice(i, 1); } boxes = []; G = null; }
+  function unbuild() { if (!G) return; ready = false; ctx.scene.remove(G); freeAll(G); for (const x of boxes) { const i = ctx.boxes.indexOf(x); if (i >= 0) ctx.boxes.splice(i, 1); } boxes = []; G = null; }
   function update(dt, t) {
-    if (!G) return; const cam = ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z); G.visible = Math.hypot(cu - T.u, cv - T.v) < 233 && cam.y < 600 && (cu < -92 || cam.y > Y + 21 || Math.abs(cv) > 150); if (!G.visible) return;
+    if (!G || !ready) return; const cam = ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z); G.visible = Math.hypot(cu - T.u, cv - T.v) < 233 && cam.y < 600 && (cu < -92 || cam.y > Y + 21 || Math.abs(cv) > 150); if (!G.visible) return;
     const p = ctx.player.pos, [u, v] = toLocal(p.x, p.z), du = u - T.u, dv = v - T.v, inside = Math.hypot(du, dv) < T.R && p.y > Y - 1 && p.y < Y + 40;
     for (const f of F) {
       const th = angAt(f, t), d = th - f.th;

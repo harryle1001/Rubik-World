@@ -78,10 +78,11 @@ const SONG = [0, 1, 2, 4, 3, 2, 1, -1, 2, 3, 4, 6, 5, 4, 3, -1, 4, 3, 2, 1, 2, 3
 export function create(ctx, magic, { toWorld, L, Y }) {
   const C0 = toWorld(0, 0), Hh = L.hall, Lb = L.library, A = L.astro;
   const FT = { u: -13, v: 0 }, ST = { u: -44, v: 14 };   // đài phun nước · tượng (Sân Đại Sảnh)
-  let W = null;
+  let W = null, ready = false;
 
   function build() {
-    const G = new THREE.Group(); G.name = 'academy-wonders'; G.position.set(C0[0], 0, C0[1]); ctx.scene.add(G);
+    ready = false;
+    const G = new THREE.Group(); G.name = 'academy-wonders'; G.visible = false; G.position.set(C0[0], 0, C0[1]); ctx.scene.add(G);
     const hall = new THREE.Group(), lib = new THREE.Group(), court = new THREE.Group(); G.add(hall, lib, court);
     const o = new THREE.Object3D(), all = [];
     const keep = m => { all.push(m); return m; };
@@ -273,12 +274,13 @@ export function create(ctx, magic, { toWorld, L, Y }) {
     } })));
 
     W = { G, hall, lib, court, all, AR, armH, placeHelm, ghosts, loop, owl, mail, head, stat, DOORS, doors, placeDoor, JET, jets, DU, bow, bowM, song, CU, statue, T, placeLift, LF };
+    if (ctx.prewarm) ctx.prewarm(G).then(() => { ready = true; }); else ready = true;
   }
 
   const _v = new THREE.Vector3(), _w = new THREE.Vector3(), o2 = new THREE.Object3D(); o2.rotation.order = 'YXZ';
   let ghostTold = -99;
   function update(dt, t) {
-    if (!W) return;
+    if (!W || !ready) return;
     U_T.value = t;
     const pp = ctx.player.pos, lu = pp.z - C0[1], lv = pp.x - C0[0], inCastle = Math.abs(pp.y - Y) < 6;
     const dHall = Math.hypot(lu - (Hh.u0 + Hh.u1) / 2, lv), dLib = Math.hypot(lu - (Lb.u0 + Lb.u1) / 2, lv - (Lb.v0 + Lb.v1) / 2), dCourt = Math.hypot(lu - FT.u, lv - FT.v);
@@ -366,7 +368,7 @@ export function create(ctx, magic, { toWorld, L, Y }) {
   }
 
   function unbuild() {
-    if (!W) return; ctx.scene.remove(W.G); for (const x of W.T) magic.removeTarget(x);
+    if (!W) return; ready = false; ctx.scene.remove(W.G); for (const x of W.T) magic.removeTarget(x);
     W.G.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material && !x.material.userData.shared) x.material.dispose(); if (x.isInstancedMesh) x.dispose(); });
     W = null;
   }
