@@ -211,9 +211,11 @@ export function stoneTexture() {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 let _tex = null;
-export function stoneMaterial(look) {
+const _stoneMats = new Map();
+export function stoneMaterial(look, fresh = false) {
+  if (!fresh && _stoneMats.has(look)) return _stoneMats.get(look);
   const m = toon('#ffffff', { vertexColors: true, unique: true });
-  if (look !== 'b') return m;
+  if (look !== 'b') { if (!fresh) _stoneMats.set(look, m); return m; }
   const U = { uStone: { value: _tex || (_tex = stoneTexture()) } };
   m.onBeforeCompile = sh => {
     sh.uniforms.uStone = U.uStone;
@@ -225,6 +227,7 @@ export function stoneMaterial(look) {
         diffuseColor.rgb = mix(c, c * t * 1.72, 1.0 - smoothstep(0.07, 0.16, sat)); }`);
   };
   m.customProgramCacheKey = () => 'academy-stone-b';
+  if (!fresh) _stoneMats.set(look, m);
   return m;
 }
 export const lookChoice = () => { let v = new URLSearchParams(location.search).get('castle'); try { if (v) localStorage.setItem('academy.look', v); else v = localStorage.getItem('academy.look'); } catch (e) {} return v === 'a' ? 'a' : 'b'; };   // v2: mặc định vân đá + rêu (B); ?castle=a để về toon thuần

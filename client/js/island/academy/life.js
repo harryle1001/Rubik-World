@@ -82,18 +82,31 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
       orbFx = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); const [ox, oz] = W(...HALL_HOUSE.orb); orbFx.position.set(ox, Y + 2.2, oz); orbFx.visible = false; G.add(orbFx); }
     feastFx = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.09), mat('lampGlow'), 55); feastFx.frustumCulled = false; feastFx.visible = false; G.add(feastFx);
     ctx.scene.add(G);
-    // học sinh
-    const n = MOB ? 5 : 13;   // v3: đông học sinh hơn, đội mũ phù thủy màu nhà
-    for (let i = 0; i < n; i++) {
+    // học sinh: nạp rải đều theo thời gian để tránh nghẽn 2,5 s đầu khi vừa vào sân Học viện
+    const n = MOB ? 4 : 8;
+    const spawnKid = i => {
       const kid = { i, hero: null, pos: new THREE.Vector3(), tgt: null, mode: 'free', yaw: 0, clip: '', seat: null, hide: false, wait: Math.random() * 3 };
       const [x, z] = W(-5 - (i % 4) * 4, -8 + Math.floor(i / 4) * 16); kid.pos.set(x, Y, z); kids.push(kid);
-      loadHero(STUDENTS[(i * 5) % STUDENTS.length], 1.32 + (i % 3) * 0.06).then(h => { if (!G) return; kid.hero = h; h.npc = true; h.model.position.copy(kid.pos); G.add(h.model); play(kid, 'idle'); if (!MOB) dressWizard(h, ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'][i % 4]); });   // điện thoại: bỏ mũ (đỡ 5 draw call)
+      loadHero(STUDENTS[(i * 5) % STUDENTS.length], 1.32 + (i % 3) * 0.06).then(h => {
+        if (!G || !h) return;
+        kid.hero = h; h.npc = true; h.model.position.copy(kid.pos);
+        const reveal = () => { if (!G) return; G.add(h.model); play(kid, 'idle'); if (!MOB) dressWizard(h, ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'][i % 4]); };
+        if (ctx.prewarm) { h.model.visible = false; G.add(h.model); ctx.prewarm(h.model).then(() => { if (!G) return; h.model.visible = true; play(kid, 'idle'); if (!MOB) dressWizard(h, ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'][i % 4]); }); }
+        else reveal();
+      });
+    };
+    for (let i = 0; i < n; i++) {
+      if (i < 2) spawnKid(i);
+      else setTimeout(() => { if (G) spawnKid(i); }, i * 350);
     }
-    // Ma Cụ Đồ (đêm): người lớn mờ ảo bay lơ lửng cạnh đài phun nước
-    loadHero('student-male-a', 1.7, { role: 'old', old: true, shirt: '#cfe6ff', pants: '#a8c4e8' }).then(h => {
-      if (!G || !h) return; ghost = h; h.model.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.55; o.material.depthWrite = false; } });
-      h.model.visible = false; G.add(h.model); h.anim.play(h.set.idle, 0);
-    });
+    // Ma Cụ Đồ (đêm): nạp trễ sau 2,8 s (chỉ hiện ban đêm, tránh tranh băng thông lúc vào khu)
+    setTimeout(() => {
+      if (!G) return;
+      loadHero('student-male-a', 1.7, { role: 'old', old: true, shirt: '#cfe6ff', pants: '#a8c4e8' }).then(h => {
+        if (!G || !h) return; ghost = h; h.model.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.55; o.material.depthWrite = false; } });
+        h.model.visible = false; G.add(h.model); h.anim.play(h.set.idle, 0);
+      });
+    }, 2800);
   }
   function buildFest() {
     const f = festNow(); fest = { id: f, g: new THREE.Group() }; G.add(fest.g);

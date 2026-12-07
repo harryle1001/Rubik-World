@@ -42,7 +42,7 @@ export function createInterior(ctx, opt) {
   // ánh sáng trong nhà: cộng thêm màu × uLift (đèn nến/đuốc khắp lâu đài) → ban đêm vẫn rõ, ban ngày bớt tối góc khuất
   const LIFT = { value: 0.2 };
   const lifted = (m, key) => { const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); sh.uniforms.uLift = LIFT; sh.fragmentShader = 'uniform float uLift;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLift;'); }; m.customProgramCacheKey = () => 'academy-int-' + key; m.needsUpdate = true; return m; };
-  function ensureMats() { if (stoneMat) return; const look = lookChoice(); stoneMat = lifted(stoneMaterial(look), 'stone-' + look); glowMat = new THREE.MeshBasicMaterial({ vertexColors: true }); }
+  function ensureMats() { if (stoneMat) return; const look = lookChoice(); stoneMat = lifted(stoneMaterial(look, true), 'stone-' + look); glowMat = new THREE.MeshBasicMaterial({ vertexColors: true }); }
   const kitMats = new Map(), kitMat = m => { if (!kitMats.has(m)) kitMats.set(m, lifted(m.clone(), 'kit')); return kitMats.get(m); };
   function buildCoreOnce() {
     if (core) return; ensureMats();

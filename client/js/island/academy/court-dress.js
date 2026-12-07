@@ -184,6 +184,21 @@ const PAVING_RECTS = [
   [-37, -3, 44, 65, 'carpet'],
 ];
 
+const _emMats = new Map(), _tintMats = new WeakMap();
+let _paveMat = null;
+function emissiveMat(col) {
+  const k = String(col);
+  if (!_emMats.has(k)) _emMats.set(k, new THREE.MeshStandardMaterial({ color: col, emissive: new THREE.Color(col), emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.1 }));
+  return _emMats.get(k);
+}
+function tintedMat(orig, tint) {
+  let byTint = _tintMats.get(orig);
+  if (!byTint) _tintMats.set(orig, byTint = new Map());
+  const k = String(tint);
+  if (!byTint.has(k)) { const m = orig.clone(); m.color.set(tint); byTint.set(k, m); }
+  return byTint.get(k);
+}
+
 export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
   let built = null;
   const hAt = (u, v) => {
@@ -392,12 +407,13 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
             if (cfg.colR || cfg.box) im.userData.noCollide = true;   // đã có vòng/hộp va chạm riêng → collide.js không quét thêm (2 lớp đẩy ngược làm kẹt người; xem nhánh gộp 2846adf)
             im.castShadow = !!cfg.shadow;
             if (cfg.emissive && im.material) {
-              im.material = new THREE.MeshStandardMaterial({
-                color: cfg.emissive, emissive: new THREE.Color(cfg.emissive), emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.1,
-              });
+              im.material = emissiveMat(cfg.emissive);
             } else if (cfg.tint && im.material && im.material.color) {
-              im.material = im.material.clone();
-              im.material.color.set(cfg.tint);
+              im.material = tintedMat(im.material, cfg.tint);
+            }
+            if (ctx.prewarm && im.material && ctx.renderer && !ctx.renderer.properties.get(im.material).currentProgram) {
+              im.visible = false;
+              ctx.prewarm(im).then(() => { if (built && built.g === rootGroup) im.visible = true; });
             }
           }
         });
@@ -419,24 +435,26 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
 
     const boxes = [], cols = [], cloisterSpots = cloisterLanternSpots();
 
-    // E5: lưới đá lát + texture ambientCG PavingStones150
-    const loader = new THREE.TextureLoader();
-    const tex = loader.load(`/assets/tex/${CFG.isMobile ? 'ld_paving.jpg' : 'ld_paving_1k.jpg'}`);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-
-    const nTex = loader.load('/assets/tex/ld_paving_n.jpg');
-    nTex.wrapS = nTex.wrapT = THREE.RepeatWrapping;
-    nTex.colorSpace = THREE.NoColorSpace;
-
-    const paveMat = toon('#ffffff', {
-      vertexColors: true,
-      map: tex,
-      normalMap: nTex,
-      normalScale: new THREE.Vector2(0.65, 0.65),
-      unique: true,
-    });
+    // E5: lưới đá lát + texture ambientCG PavingStones150 (cache vật liệu/texture để tái dùng không biên dịch lại)
+    if (!_paveMat) {
+      const loader = new THREE.TextureLoader();
+      const upTex = t => { if (ctx.upload) ctx.upload(t); };
+      const tex = loader.load(`/assets/tex/${CFG.isMobile ? 'ld_paving.jpg' : 'ld_paving_1k.jpg'}`, upTex);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = CFG.isMobile ? 2 : 4;
+      const nTex = loader.load('/assets/tex/ld_paving_n.jpg', upTex);
+      nTex.wrapS = nTex.wrapT = THREE.RepeatWrapping;
+      nTex.colorSpace = THREE.NoColorSpace;
+      _paveMat = toon('#ffffff', {
+        vertexColors: true,
+        map: tex,
+        normalMap: nTex,
+        normalScale: new THREE.Vector2(0.65, 0.65),
+        unique: true,
+      });
+    }
+    const paveMat = _paveMat;
     const paveMesh = new THREE.Mesh(buildPavingGeo(), paveMat);
     paveMesh.name = 'court-ground-paving';
     paveMesh.userData.noCollide = true;

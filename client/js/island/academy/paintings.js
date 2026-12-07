@@ -402,9 +402,9 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
         let nb = null, nd = 10.5; for (const Q of list) { if (Q === P || Q.land || Q.room !== P.room || P.door || Q.door) continue; const d = Math.hypot(Q.x - P.x, Q.z - P.z); if (d < nd && Q.nx * P.nx + Q.nz * P.nz > 0.75 && Math.abs(Q.y - P.y) < 1.6) { nd = d; nb = Q; } }
         if (nb) { P.nb = nb; P.sP = Math.sign((nb.x - P.x) * P.rx + (nb.z - P.z) * P.rz) || 1; P.sQ = Math.sign((P.x - nb.x) * nb.rx + (P.z - nb.z) * nb.rz) || 1; }
       }
-      rect.set([P.cell.x / AW, P.cell.y / AH, P.cell.w / AW, P.cell.h / AH], i * 4); glow[i] = 0.12; P.i = i;
-      drawCell(P, 0);
+      rect.set([P.cell.x / AW, P.cell.y / AH, P.cell.w / AW, P.cell.h / AH], i * 4); glow[i] = 0.12; P.i = i; P.dirty = true;
     });
+    k.fillStyle = '#241e2c'; k.fillRect(0, 0, AW, AH);   // vẽ dần từng bức trong update() thay vì vẽ 25 bức đồng bộ lúc dựng khu
     im.computeBoundingSphere(); im.name = 'academy-paintings-canvas';
     const fm = new THREE.Mesh(fb.build(), matV()); fm.name = 'academy-paintings-frames';
     g.add(fm, im);
@@ -477,9 +477,11 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     }
     // ---- tranh-cửa đang mở / đóng ----
     for (const P of B.doors) { const D = P.door; if (Math.abs(D.target - D.ang) > 0.002) { D.ang += (D.target - D.ang) * Math.min(1, dt * 2.6); swing(P); } }
-    // vẽ lại ≤ 2 ô / khung, chỉ tranh trong 21 m
-    for (let n = 0; n < 2; n++) {
-      let pick = null; for (const P of B.list) if (P.d < 21 && t >= P.next && (!pick || P.next < pick.next)) pick = P;
+    // vẽ lại ≤ 2 ô / khung (ưu tiên ô chưa vẽ lần đầu khi vừa vào Học viện, tránh khựng khung đầu)
+    let initBudget = 2;
+    for (const P of B.list) if (P.dirty && initBudget > 0) { P.dirty = false; drawCell(P, t); upload(P); P.next = t + 0.19; initBudget--; }
+    for (let n = 0; n < (initBudget === 2 ? 2 : 1); n++) {
+      let pick = null; for (const P of B.list) if (!P.dirty && P.d < 21 && t >= P.next && (!pick || P.next < pick.next)) pick = P;
       if (!pick) break;
       const s = pick.st, dd = Math.min(0.3, t - (pick.lastT || t)); pick.lastT = t;
       s.hx += (s.hxT - s.hx) * Math.min(1, dd * 4 + 0.15);

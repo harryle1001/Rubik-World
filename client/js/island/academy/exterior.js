@@ -77,7 +77,7 @@ export function createExterior(ctx, { Y, toLocal }) {
     glow = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 6, 4), mat('lampGlow'), torch.length); const o = new THREE.Object3D();
     torch.forEach(([u, v, ry, y], i) => { o.position.set(v + Math.sin(ry) * 0.34, y + 1.02, u + Math.cos(ry) * 0.34); o.updateMatrix(); glow.setMatrixAt(i, o.matrix); }); glow.frustumCulled = false; G.add(glow);
     const stoneDragon = toon('#8a857c');
-    for (const [name, list] of Object.entries(kit)) placeKit(G, name, list, { shadow: name !== 'qn_flowers' }).then(ims => { if (!G) return; for (const im of ims) { if (name === 'qn_dragon') im.material = stoneDragon; im.matrixAutoUpdate = false; kitMs.push(im); } });
+    for (const [name, list] of Object.entries(kit)) placeKit(G, name, list, { shadow: name !== 'qn_flowers' }).then(ims => { if (!G) return; for (const im of ims) { if (name === 'qn_dragon') im.material = stoneDragon; im.matrixAutoUpdate = false; kitMs.push(im); if (ctx.prewarm && im.material && ctx.renderer && !ctx.renderer.properties.get(im.material).currentProgram) { im.visible = false; ctx.prewarm(im).then(() => { if (G) im.visible = true; }); } } });
     ctx.scene.add(G); (ctx.boxes = ctx.boxes || []).push(...boxes); ctx.colliders.push(...cols);
     applyBaked('academy-exterior', G);
   }
