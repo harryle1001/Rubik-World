@@ -252,26 +252,30 @@ def generate_textures():
 
 
 # ------------------------------------------------------------------ Vật liệu (≤ 4 vỏ, ≤ 6 nội thất)
-def _mat_vcol(name, roughness=0.76, metallic=0.0):
+def _mat_vcol(name, roughness=0.82, metallic=0.0):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
     bsdf = nt.nodes["Principled BSDF"]
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metallic
+    if metallic == 0.0 and "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.08
     attr = nt.nodes.new("ShaderNodeAttribute")
     attr.attribute_name = "Col"
     nt.links.new(attr.outputs["Color"], bsdf.inputs["Base Color"])
     return m
 
 
-def _mat_tex(name, img_path, roughness=0.68, metallic=0.0):
+def _mat_tex(name, img_path, roughness=0.76, metallic=0.0):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
     bsdf = nt.nodes["Principled BSDF"]
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metallic
+    if metallic == 0.0 and "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.08
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = bpy.data.images.load(img_path, check_existing=True)
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
@@ -613,23 +617,23 @@ def build_mannequin_aodai(
         mb.add_box(cx, cy, z + 0.05, 0.56, 0.56, 0.10, PAL["go"], mat_idx=vcol_idx)
         mb.add_box(cx, cy, z + 0.11, 0.48, 0.48, 0.02, PAL["go_toi"], mat_idx=vcol_idx)
         z += 0.12
-    build_tripod_stand(mb, cx, cy, z, rot_z=rot_z, vcol_idx=vcol_idx, leg_reach=0.220)
+    build_tripod_stand(mb, cx, cy, z, rot_z=rot_z + math.pi / 6.0, vcol_idx=vcol_idx, leg_reach=0.205)
     # Quần ống suông màu kem gọn dưới tà xẻ
-    for side in (-0.068, 0.068):
+    for side in (-0.076, 0.076):
         mb.add_cyl(
             cx + side * math.cos(rot_z), cy + side * math.sin(rot_z),
-            z + 0.35, 0.062, 0.060, 0.52, 12, PAL["kem"], mat_idx=vcol_idx
+            z + 0.35, 0.070, 0.066, 0.54, 12, PAL["kem"], mat_idx=vcol_idx
         )
-    # Tà áo dài đỏ thon eo, vai xuôi đầy đặn chuẩn ortho front+right
+    # Tà áo dài đỏ thon eo, vai xuôi đầy đặn chuẩn ortho front+right+top
     prof = [
-        (0.25, 0.220, 0.160),
-        (0.41, 0.198, 0.148),
-        (0.56, 0.168, 0.134),
-        (0.71, 0.140, 0.118),
-        (0.86, 0.190, 0.140),
-        (0.99, 0.194, 0.128),
-        (1.06, 0.148, 0.102),
-        (1.085, 0.088, 0.072),
+        (0.24, 0.228, 0.186),
+        (0.41, 0.205, 0.172),
+        (0.56, 0.174, 0.154),
+        (0.71, 0.145, 0.136),
+        (0.86, 0.194, 0.162),
+        (0.99, 0.202, 0.148),
+        (1.06, 0.164, 0.120),
+        (1.09, 0.105, 0.086),
     ]
     mb.add_skirt_lathe(
         cx, cy, z, prof, segs, PAL["do"],
@@ -637,19 +641,19 @@ def build_mannequin_aodai(
         uv_rect=uv_aodai, pleat_amp=0.025, pleat_freq=6, rot_z=rot_z, split_sides=True
     )
     # Cổ áo dài truyền thống màu đỏ viền mảnh + cổ kem & núm gỗ nâu ấm
-    mb.add_cyl(cx, cy, z + 1.095, 0.064, 0.068, 0.048, 12, PAL["do"], mat_idx=vcol_idx)
-    mb.add_cyl(cx, cy, z + 1.122, 0.066, 0.066, 0.010, 12, PAL["vang"], mat_idx=metal_idx)
-    mb.add_cyl(cx, cy, z + 1.152, 0.036, 0.042, 0.056, 10, PAL["kem"], mat_idx=vcol_idx)
-    mb.add_sphere(cx, cy, z + 1.210, 0.035, 0.035, 0.048, 10, 6, PAL["go"], mat_idx=vcol_idx, mul=0.92)
+    mb.add_cyl(cx, cy, z + 1.112, 0.068, 0.074, 0.060, 12, PAL["do"], mat_idx=vcol_idx)
+    mb.add_cyl(cx, cy, z + 1.145, 0.070, 0.070, 0.012, 12, PAL["vang"], mat_idx=metal_idx)
+    mb.add_cyl(cx, cy, z + 1.170, 0.038, 0.044, 0.056, 10, PAL["kem"], mat_idx=vcol_idx)
+    mb.add_sphere(cx, cy, z + 1.225, 0.036, 0.036, 0.050, 10, 6, PAL["go"], mat_idx=vcol_idx, mul=0.92)
     # Vai tròn mượt & hai tay áo dài xoè nhẹ ra ngoài giống concept
     c_r, s_r = math.cos(rot_z), math.sin(rot_z)
     for side in (-1, 1):
-        sx = cx + side * 0.172 * c_r
-        sy = cy + side * 0.172 * s_r
-        mb.add_sphere(sx, sy, z + 0.99, 0.066, 0.062, 0.066, 10, 6, PAL["do"], mat_idx=vcol_idx)
-        ax = cx + side * 0.228 * c_r
-        ay = cy + side * 0.228 * s_r
-        mb.add_cyl(ax, ay, z + 0.81, 0.066, 0.054, 0.37, 10, PAL["do"], mat_idx=vcol_idx, rot=(0, -side * 0.26, rot_z))
+        sx = cx + side * 0.180 * c_r
+        sy = cy + side * 0.180 * s_r
+        mb.add_sphere(sx, sy, z + 1.00, 0.068, 0.066, 0.068, 10, 6, PAL["do"], mat_idx=vcol_idx)
+        ax = cx + side * 0.232 * c_r
+        ay = cy + side * 0.232 * s_r
+        mb.add_cyl(ax, ay, z + 0.81, 0.068, 0.056, 0.37, 10, PAL["do"], mat_idx=vcol_idx, rot=(0, -side * 0.25, rot_z))
     if not uv_aodai:
         mb.add_cyl(cx, cy, z + 0.26, 0.198, 0.194, 0.035, segs, PAL["vang"], mat_idx=vcol_idx)
 
@@ -663,28 +667,28 @@ def build_mannequin_aochoang(
         mb.add_box(cx, cy, z + 0.05, 0.56, 0.56, 0.10, PAL["go"], mat_idx=vcol_idx)
         mb.add_box(cx, cy, z + 0.11, 0.48, 0.48, 0.02, PAL["go_toi"], mat_idx=vcol_idx)
         z += 0.12
-    build_tripod_stand(mb, cx, cy, z, rot_z=rot_z, vcol_idx=vcol_idx, leg_reach=0.205)
+    build_tripod_stand(mb, cx, cy, z, rot_z=rot_z, vcol_idx=vcol_idx, leg_reach=0.225)
     # Thân áo trong kem gọn gàng, gấu không lòi dài hơn áo choàng
     c_r, s_r = math.cos(rot_z), math.sin(rot_z)
-    mb.add_cyl(cx + 0.030 * s_r, cy - 0.030 * c_r, z + 0.65, 0.128, 0.086, 0.72, 14, PAL["kem"], mat_idx=vcol_idx)
-    # Áo choàng xanh lam xoè rộng ngang, vai tròn & cổ đứng
+    mb.add_cyl(cx + 0.025 * s_r, cy - 0.025 * c_r, z + 0.63, 0.124, 0.084, 0.72, 14, PAL["kem"], mat_idx=vcol_idx)
+    # Áo choàng xanh lam xoè rộng ngang, vai tròn đầy & cổ đứng
     prof = [
-        (0.28, 0.355, 0.215),
-        (0.47, 0.315, 0.195),
-        (0.66, 0.278, 0.172),
-        (0.84, 0.244, 0.148),
-        (0.95, 0.220, 0.128),
-        (1.01, 0.155, 0.102),
-        (1.05, 0.082, 0.072),
+        (0.25, 0.365, 0.195),
+        (0.45, 0.328, 0.180),
+        (0.65, 0.292, 0.162),
+        (0.84, 0.258, 0.144),
+        (0.96, 0.246, 0.128),
+        (1.02, 0.195, 0.104),
+        (1.06, 0.112, 0.076),
     ]
     mb.add_skirt_lathe(
         cx, cy, z, prof, segs, PAL["lam"],
         mat_idx=tex_idx if uv_cloak else vcol_idx,
-        uv_rect=uv_cloak, open_front=True, pleat_amp=0.024, pleat_freq=8, rot_z=rot_z
+        uv_rect=uv_cloak, open_front=True, pleat_amp=0.022, pleat_freq=8, rot_z=rot_z
     )
     # Cổ đứng áo choàng xanh lam (hở nhẹ phía trước)
     mb.add_skirt_lathe(
-        cx, cy, z + 1.05, [(0.0, 0.076, 0.068), (0.055, 0.072, 0.065)], 18, PAL["lam"],
+        cx, cy, z + 1.06, [(0.0, 0.080, 0.068), (0.048, 0.076, 0.064)], 18, PAL["lam"],
         mat_idx=tex_idx if uv_cloak else vcol_idx, uv_rect=uv_cloak, open_front=True, rot_z=rot_z
     )
     # Hai khuy đồng cài cổ áo choàng (thanh đồng ngang + 2 nút tròn hai đầu)
@@ -695,7 +699,7 @@ def build_mannequin_aochoang(
         for sx in (-0.048, 0.048):
             mb.add_sphere(bx + sx * c_r, by + sx * s_r, z + kz, 0.018, 0.015, 0.018, 8, 6, PAL["vang"], mat_idx=metal_idx)
     mb.add_cyl(cx, cy, z + 1.12, 0.042, 0.048, 0.08, 10, PAL["kem"], mat_idx=vcol_idx)
-    mb.add_sphere(cx, cy, z + 1.195, 0.034, 0.034, 0.048, 10, 6, PAL["go"], mat_idx=vcol_idx, mul=0.92)
+    mb.add_sphere(cx, cy, z + 1.195, 0.032, 0.032, 0.044, 10, 6, PAL["go"], mat_idx=vcol_idx, mul=0.92)
 
 
 def build_sewing_machine(mb, cx, cy, cz, vcol_idx=0, metal_idx=0, rot_z=0.0, scale=1.0):
@@ -1075,26 +1079,26 @@ def build_item_01_counter(mats, cx=-1.65, cy=0.65):
     for lx in (-0.65, 0.65):
         for ly in (-0.28, 0.28):
             mb.add_box(cx + lx, cy + ly, SLAB_Z + 0.03, 0.09, 0.09, 0.06, PAL["go_toi"], mat_idx=VC)
-    mb.add_box(cx, cy, SLAB_Z + 0.445, 1.42, 0.66, 0.81, PAL["go"], mat_idx=VC, mul=1.08)
-    mb.add_box(cx, cy - 0.32, SLAB_Z + 0.445, 1.24, 0.03, 0.62, PAL["go"], mat_idx=VC, mul=0.98)
-    mb.add_box(cx, cy, SLAB_Z + 0.885, 1.48, 0.72, 0.07, PAL["go"], mat_idx=VC, mul=1.04)
-    rx, ry = cx - 0.42, cy - 0.02
+    mb.add_box(cx, cy, SLAB_Z + 0.445, 1.42, 0.66, 0.81, PAL["go"], mat_idx=VC, mul=0.98)
+    mb.add_box(cx, cy - 0.32, SLAB_Z + 0.445, 1.24, 0.03, 0.62, PAL["go"], mat_idx=VC, mul=0.90)
+    mb.add_box(cx, cy, SLAB_Z + 0.890, 1.48, 0.72, 0.08, PAL["go"], mat_idx=VC, mul=0.96)
+    rx, ry = cx - 0.39, cy - 0.02
     # Đế ngăn kéo tiền + tháp màn hình trước (-Y) + thân máy tính tiền vát cong nối xuống bàn phím (+Y)
-    mb.add_box(rx, ry, SLAB_Z + 0.965, 0.52, 0.46, 0.09, PAL["go_toi"], mat_idx=VC, mul=1.18)
-    mb.add_box(rx, ry - 0.225, SLAB_Z + 0.965, 0.14, 0.02, 0.02, PAL["dong"], mat_idx=MT)
-    rgba_k = hex_to_srgb(PAL["kem"])
+    mb.add_box(rx, ry, SLAB_Z + 0.975, 0.54, 0.48, 0.09, PAL["go_toi"], mat_idx=VC, mul=1.12)
+    mb.add_box(rx, ry - 0.235, SLAB_Z + 0.975, 0.14, 0.02, 0.02, PAL["dong"], mat_idx=MT)
+    rgba_k = hex_to_srgb(PAL["kem"], mul=0.96)
     prof_pts = [
-        (-0.20, 0.00),
-        (-0.20, 0.44),
-        (-0.09, 0.44),
-        (-0.06, 0.31),
-        (0.10, 0.20),
+        (-0.23, 0.00),
+        (-0.23, 0.46),
+        (-0.10, 0.46),
+        (-0.07, 0.33),
+        (0.10, 0.21),
         (0.19, 0.11),
         (0.19, 0.00),
     ]
-    z0_reg = SLAB_Z + 1.010
-    left_vs = [mb.bm.verts.new((rx - 0.225, ry + py, z0_reg + pz)) for py, pz in prof_pts]
-    right_vs = [mb.bm.verts.new((rx + 0.225, ry + py, z0_reg + pz)) for py, pz in prof_pts]
+    z0_reg = SLAB_Z + 1.020
+    left_vs = [mb.bm.verts.new((rx - 0.235, ry + py, z0_reg + pz)) for py, pz in prof_pts]
+    right_vs = [mb.bm.verts.new((rx + 0.235, ry + py, z0_reg + pz)) for py, pz in prof_pts]
     reg_faces = [mb.bm.faces.new(left_vs), mb.bm.faces.new(list(reversed(right_vs)))]
     n_p = len(prof_pts)
     for i in range(n_p):
@@ -1104,9 +1108,9 @@ def build_item_01_counter(mats, cx=-1.65, cy=0.65):
         f.material_index = VC
         for lp in f.loops:
             lp[mb.col_layer] = rgba_k
-    mb.add_box(rx, ry - 0.202, z0_reg + 0.35, 0.35, 0.02, 0.09, PAL["muc"], mat_idx=VC)
-    mb.add_box(rx, ry - 0.145, z0_reg + 0.455, 0.47, 0.13, 0.032, PAL["kem"], mat_idx=VC, mul=0.96)
-    for row_k, (ky, kz) in enumerate(((0.00, 0.285), (0.08, 0.230), (0.14, 0.175))):
+    mb.add_box(rx, ry - 0.232, z0_reg + 0.36, 0.36, 0.02, 0.09, PAL["muc"], mat_idx=VC)
+    mb.add_box(rx, ry - 0.165, z0_reg + 0.475, 0.49, 0.14, 0.032, PAL["kem"], mat_idx=VC, mul=0.94)
+    for row_k, (ky, kz) in enumerate(((0.00, 0.295), (0.08, 0.240), (0.14, 0.185))):
         for k in range(5):
             col_k = PAL["hong"] if row_k == 0 and k % 2 else (PAL["luc"] if row_k == 1 and k % 2 == 0 else PAL["sat"])
             mb.add_box(rx - 0.13 + k * 0.065, ry + ky, z0_reg + kz, 0.036, 0.036, 0.028, col_k, mat_idx=MT)
@@ -1122,40 +1126,40 @@ def build_item_02_seller(mats, cx=-1.45, cy=1.22):
     for sx in (-0.115, 0.115):
         mb.add_sphere(cx + sx, cy - 0.055, z + 0.045, 0.076, 0.115, 0.048, 10, 6, PAL["go_toi"], mat_idx=VC)
         mb.add_cyl(cx + sx, cy - 0.015, z + 0.20, 0.086, 0.094, 0.27, 12, PAL["muc"], mat_idx=VC)
-    # Váy tạp dề hồng xoè + áo kem ấm + nơ lưng nhỏ gọn
-    mb.add_cyl(cx, cy - 0.02, z + 0.45, 0.255, 0.195, 0.30, 16, PAL["hong"], mat_idx=VC)
-    mb.add_cyl(cx, cy - 0.015, z + 0.74, 0.192, 0.168, 0.28, 16, PAL["kem"], mat_idx=VC, mul=1.03)
-    mb.add_box(cx, cy - 0.178, z + 0.73, 0.26, 0.062, 0.26, PAL["hong"], mat_idx=VC)
-    mb.add_box(cx, cy + 0.182, z + 0.54, 0.15, 0.06, 0.07, PAL["hong"], mat_idx=VC, mul=0.92)
+    # Váy tạp dề hồng xoè + áo kem ấm + nơ lưng nhỏ gọn (cân đối mặt sau +Y)
+    mb.add_cyl(cx, cy - 0.045, z + 0.45, 0.255, 0.185, 0.30, 16, PAL["hong"], mat_idx=VC)
+    mb.add_cyl(cx, cy - 0.040, z + 0.74, 0.192, 0.165, 0.28, 16, PAL["kem"], mat_idx=VC, mul=1.01)
+    mb.add_box(cx, cy - 0.195, z + 0.73, 0.26, 0.058, 0.26, PAL["hong"], mat_idx=VC)
+    mb.add_box(cx, cy + 0.145, z + 0.54, 0.14, 0.05, 0.06, PAL["hong"], mat_idx=VC, mul=0.92)
     for sx in (-0.102, 0.102):
-        mb.add_box(cx + sx, cy - 0.04, z + 0.885, 0.042, 0.22, 0.024, PAL["hong"], mat_idx=VC)
+        mb.add_box(cx + sx, cy - 0.06, z + 0.885, 0.042, 0.20, 0.024, PAL["hong"], mat_idx=VC)
     # Cổ & thước dây vàng nổi bật phía trước tạp dề hồng
-    mb.add_cyl(cx, cy - 0.02, z + 0.91, 0.066, 0.072, 0.07, 10, PAL["da"], mat_idx=VC)
-    mb.add_cyl(cx, cy - 0.030, z + 0.895, 0.114, 0.114, 0.025, 14, PAL["vang"], mat_idx=VC)
+    mb.add_cyl(cx, cy - 0.045, z + 0.91, 0.066, 0.072, 0.07, 10, PAL["da"], mat_idx=VC)
+    mb.add_cyl(cx, cy - 0.052, z + 0.895, 0.114, 0.114, 0.025, 14, PAL["vang"], mat_idx=VC)
     for sx in (-0.094, 0.094):
-        mb.add_box(cx + sx, cy - 0.212, z + 0.75, 0.038, 0.018, 0.26, PAL["vang"], mat_idx=VC)
+        mb.add_box(cx + sx, cy - 0.230, z + 0.75, 0.038, 0.018, 0.26, PAL["vang"], mat_idx=VC)
         for tz in (0.64, 0.69, 0.74, 0.79, 0.84):
-            mb.add_box(cx + sx, cy - 0.222, z + tz, 0.018, 0.004, 0.007, PAL["muc"], mat_idx=VC)
+            mb.add_box(cx + sx, cy - 0.240, z + tz, 0.018, 0.004, 0.007, PAL["muc"], mat_idx=VC)
     # Hai tay áo kem xắn gấu & bàn tay tròn mũm mĩm khép gọn
     for side in (-1, 1):
-        mb.add_cyl(cx + side * 0.205, cy - 0.02, z + 0.77, 0.070, 0.064, 0.14, 10, PAL["kem"], mat_idx=VC, rot=(-0.10, -side * 0.24, 0), mul=1.03)
-        mb.add_cyl(cx + side * 0.252, cy - 0.04, z + 0.61, 0.056, 0.058, 0.24, 10, PAL["da"], mat_idx=VC, rot=(-0.14, -side * 0.18, 0))
-        mb.add_sphere(cx + side * 0.272, cy - 0.06, z + 0.48, 0.054, 0.054, 0.054, 10, 6, PAL["da"], mat_idx=VC)
-    # Đầu tròn chibi to (khớp front) nhưng vừa phải theo chiều sâu Y (khớp right/top)
-    mb.add_sphere(cx, cy - 0.02, z + 1.15, 0.318, 0.272, 0.272, 18, 12, PAL["da"], mat_idx=VC)
+        mb.add_cyl(cx + side * 0.205, cy - 0.045, z + 0.77, 0.070, 0.064, 0.14, 10, PAL["kem"], mat_idx=VC, rot=(-0.10, -side * 0.24, 0), mul=1.01)
+        mb.add_cyl(cx + side * 0.252, cy - 0.065, z + 0.61, 0.056, 0.058, 0.24, 10, PAL["da"], mat_idx=VC, rot=(-0.14, -side * 0.18, 0))
+        mb.add_sphere(cx + side * 0.272, cy - 0.085, z + 0.48, 0.054, 0.054, 0.054, 10, 6, PAL["da"], mat_idx=VC)
+    # Đầu tròn chibi to (khớp front + chiều sâu Y right/top)
+    mb.add_sphere(cx, cy - 0.040, z + 1.15, 0.318, 0.296, 0.276, 18, 12, PAL["da"], mat_idx=VC)
     for side in (-1, 1):
-        mb.add_sphere(cx + side * 0.305, cy - 0.02, z + 1.13, 0.046, 0.034, 0.056, 8, 6, PAL["da"], mat_idx=VC)
-    mb.add_sphere(cx, cy + 0.036, z + 1.22, 0.330, 0.296, 0.292, 18, 12, PAL["muc"], mat_idx=VC)
+        mb.add_sphere(cx + side * 0.305, cy - 0.040, z + 1.13, 0.046, 0.034, 0.056, 8, 6, PAL["da"], mat_idx=VC)
+    mb.add_sphere(cx, cy + 0.025, z + 1.22, 0.330, 0.322, 0.294, 18, 12, PAL["muc"], mat_idx=VC)
     for side in (-1, 1):
-        mb.add_sphere(cx + side * 0.120, cy - 0.17, z + 1.32, 0.172, 0.102, 0.100, 10, 6, PAL["muc"], mat_idx=VC, rot=(0.25, side * 0.30, 0))
-        mb.add_sphere(cx + side * 0.240, cy + 0.025, z + 1.07, 0.098, 0.114, 0.124, 10, 6, PAL["muc"], mat_idx=VC)
-    mb.add_sphere(cx, cy + 0.19, z + 1.49, 0.140, 0.136, 0.122, 12, 8, PAL["muc"], mat_idx=VC)
+        mb.add_sphere(cx + side * 0.120, cy - 0.195, z + 1.32, 0.172, 0.105, 0.100, 10, 6, PAL["muc"], mat_idx=VC, rot=(0.25, side * 0.30, 0))
+        mb.add_sphere(cx + side * 0.240, cy + 0.015, z + 1.07, 0.098, 0.114, 0.124, 10, 6, PAL["muc"], mat_idx=VC)
+    mb.add_sphere(cx, cy + 0.175, z + 1.49, 0.140, 0.136, 0.122, 12, 8, PAL["muc"], mat_idx=VC)
     for sx in (-0.112, 0.112):
-        mb.add_sphere(cx + sx, cy - 0.274, z + 1.14, 0.029, 0.016, 0.033, 8, 6, PAL["muc"], mat_idx=MT)
-        mb.add_sphere(cx + sx * 1.46, cy - 0.250, z + 1.08, 0.046, 0.016, 0.024, 8, 6, PAL["da_hong"], mat_idx=VC)
-    mb.add_box(cx, cy - 0.286, z + 1.064, 0.040, 0.012, 0.010, PAL["muc"], mat_idx=VC)
+        mb.add_sphere(cx + sx, cy - 0.314, z + 1.14, 0.029, 0.016, 0.033, 8, 6, PAL["muc"], mat_idx=MT)
+        mb.add_sphere(cx + sx * 1.46, cy - 0.290, z + 1.08, 0.046, 0.016, 0.024, 8, 6, PAL["da_hong"], mat_idx=VC)
+    mb.add_box(cx, cy - 0.326, z + 1.064, 0.040, 0.012, 0.010, PAL["muc"], mat_idx=VC)
     for mx, mz, ry in ((-0.026, 1.072, 0.48), (0.026, 1.072, -0.48)):
-        mb.add_box(cx + mx, cy - 0.284, z + mz, 0.028, 0.012, 0.010, PAL["muc"], mat_idx=VC, rot=(0.0, ry, 0.0))
+        mb.add_box(cx + mx, cy - 0.324, z + mz, 0.028, 0.012, 0.010, PAL["muc"], mat_idx=VC, rot=(0.0, ry, 0.0))
     return mb.build_object()
 
 
@@ -1267,18 +1271,18 @@ def build_item_07_low_cabinet(mats, cx=-2.26, cy=-1.15, rot_z=0.0):
         for ly in (-0.28, 0.28):
             px, py, pz = pt(lx, ly, 0.03)
             mb.add_box(px, py, pz, 0.08, 0.08, 0.06, PAL["go_toi"], mat_idx=VC, rot=(0, 0, rot_z))
-    px, py, pz = pt(0, 0, 0.345)
-    mb.add_box(px, py, pz, 1.38, 0.64, 0.61, PAL["go"], mat_idx=VC, rot=(0, 0, rot_z), mul=1.08)
-    px, py, pz = pt(0, -0.31, 0.345)
-    mb.add_box(px, py, pz, 1.24, 0.03, 0.50, PAL["go"], mat_idx=VC, rot=(0, 0, rot_z), mul=0.98)
-    px, py, pz = pt(0, 0, 0.675)
-    mb.add_box(px, py, pz, 1.44, 0.70, 0.060, PAL["go"], mat_idx=VC, rot=(0, 0, rot_z), mul=1.04)
+    px, py, pz = pt(0, 0, 0.355)
+    mb.add_box(px, py, pz, 1.38, 0.64, 0.63, PAL["go"], mat_idx=VC, rot=(0, 0, rot_z), mul=0.96)
+    px, py, pz = pt(0, -0.31, 0.355)
+    mb.add_box(px, py, pz, 1.24, 0.03, 0.50, PAL["go"], mat_idx=VC, rot=(0, 0, rot_z), mul=0.88)
+    px, py, pz = pt(0, 0, 0.680)
+    mb.add_box(px, py, pz, 1.44, 0.70, 0.062, PAL["go"], mat_idx=VC, rot=(0, 0, rot_z), mul=0.95)
     axis = "x" if abs(math.sin(rot_z)) > 0.7 else "y"
     build_fabric_rolls_stack(
-        mb, cx, cy, SLAB_Z + 0.705,
+        mb, cx, cy, SLAB_Z + 0.692,
         [PAL["hong"], PAL["vang"], PAL["do"], PAL["lam"], PAL["cua_chop"], PAL["luc"],
          PAL["hong"], PAL["vang"], PAL["do"], PAL["lam"], PAL["luc"]],
-        cols=6, rows=2, r=0.107, length=0.58, mat_idx=VC, axis=axis, segs=12
+        cols=6, rows=2, r=0.112, length=0.58, mat_idx=VC, axis=axis, segs=12, step_mul=1.88
     )
     return mb.build_object()
 
