@@ -234,10 +234,16 @@ export function createVehicles(ctx) {
     wg.attributes.life.needsUpdate = true;
 
     if (!cur) {
-      if (pl.frozen) return;
+      if (pl.frozen || pl.vehicle) { edge = null; return; }
       const v = nearestAny(); if (v) { if (v.offer) v.offer(); else ctx.offer(v.label, () => v.type === 'balloon' ? toggleBalloon() : mount(v), 3); } // thú cưỡi tự quyết định nhãn (thuần phục / cưỡi)
-      if ((scanT -= dt) <= 0) { dimUI(); scanT = 0.25; edge = !ctx.indoor && onLand() && p.y < W + 3.5 && pl.grounded ? findAround(isWater, 1.5, 4.5) : null; }
-      if (edge) ctx.offer('⛵ Lên thuyền', boardEdge, 1);
+      const coolShore = performance.now() < (ctx.noShoreBoatUntil || 0);
+      if ((scanT -= dt) <= 0) {
+        dimUI(); scanT = 0.25;
+        edge = !coolShore && !ctx.indoor && onLand() && p.y < W + 3.5 && pl.grounded
+          ? findAround((x, z) => isWater(x, z) && ![1, 2, 3, 4, 5, 6, 7].some(k => sup(p.x + (x - p.x) * k / 8, p.z + (z - p.z) * k / 8, p.y) > p.y + 0.5), 1.5, 4.5)
+          : null;
+      }
+      if (edge && !coolShore) ctx.offer('⛵ Lên thuyền', boardEdge, 1);
       return;
     }
     const sp = pl.speed, M = cur.mode;

@@ -143,7 +143,7 @@ export function createLighthouse(ctx) {
     ctx.toast(dir > 0 ? '⛵ Thuyền rời bến… ra <b>Hải đăng Mũi Sóng</b> (233 m ngoài khơi)' : '⛵ Thuyền đưa bạn về <b>đảo Rubik</b>', 3500);
   }
   function rideEnd() {
-    const dir = ride.dir; ride = null; idle = dir > 0 ? 'B' : 'A'; rideCool = 0.8; player.vehicle = null;
+    const dir = ride.dir; ride = null; idle = dir > 0 ? 'B' : 'A'; rideCool = 0.8; ctx.noShoreBoatUntil = performance.now() + 2500; player.vehicle = null;
     const [x, z] = dir > 0 ? toWorld(PIER.e1 - 3, 0) : toWorld(me0 + 2.5, 0); player.teleport(x, z, PIER_Y); player.root.quaternion.identity();
     const [lx, lz] = dir > 0 ? toWorld(0, 0) : toWorld(me1 + 21, 0); player.cam.yaw = Math.atan2(x - lx, z - lz); player.snapCamera && player.snapCamera();
     ctx.toast(dir > 0 ? '🗼 Chào mừng tới <b>Hải đăng Mũi Sóng</b>! Theo cầu gỗ và 21 bậc đá lên gặp ông Bảy gác đèn.' : '🏝️ Đã về <b>đảo Rubik</b>.', 4500);
