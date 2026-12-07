@@ -370,7 +370,11 @@ export function buildCastlePlus(ctx, g) {
 
   const mGround = new THREE.Mesh(
     gr.build(),
-    toon('#ffffff', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+    matV().userData._patch || (matV().userData._patch = (() => {
+      const m = toon('#ffffff', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+      m.userData.shared = true;
+      return m;
+    })()),
   );
   mGround.name = 'acad-castle-plus-ground-grass';
   mGround.castShadow = false;

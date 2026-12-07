@@ -259,7 +259,7 @@ function addKid(b, x, y, z, ry, robeCol, bagCol) {
   );
 }
 
-export function buildVillagePlus(ctx, g, { hAt }) {
+export function* buildVillagePlusSteps(ctx, g, { hAt }) {
   let seed = 4397;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -540,22 +540,26 @@ export function buildVillagePlus(ctx, g, { hAt }) {
     flowers.push([x, y, z, rnd() * 6.28, 0.8 + rnd() * 0.45]);
   }
 
-  const groundMat = matV().clone();
-  groundMat.polygonOffset = true;
-  groundMat.polygonOffsetFactor = -1;
-  groundMat.polygonOffsetUnits = -1;
+  const groundMat = matV().userData._patch || (matV().userData._patch = (() => {
+    const m = matV().clone();
+    m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1;
+    m.userData.shared = true;
+    return m;
+  })());
   const mGround = new THREE.Mesh(ground.build(), groundMat);
   mGround.name = 'acad-village-plus-grass-patches';
   mGround.receiveShadow = true;
   mGround.castShadow = false;
   mGround.userData.noCollide = true;
   mGround.matrixAutoUpdate = false;
+  yield;
 
   const mStatic = new THREE.Mesh(st.build(), matV());
   mStatic.name = 'acad-village-plus-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
+  yield;
 
   const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#ffd27a', emissiveIntensity: 0.42 }));
   mGlow.name = 'acad-village-plus-glow';
@@ -568,6 +572,7 @@ export function buildVillagePlus(ctx, g, { hAt }) {
   mGlass.castShadow = false;
   mGlass.userData.noCollide = true;
   mGlass.matrixAutoUpdate = false;
+  yield;
 
   const parts = [
     mGround,
@@ -583,3 +588,4 @@ export function buildVillagePlus(ctx, g, { hAt }) {
   ].filter(Boolean);
   g.add(...parts);
 }
+export function buildVillagePlus(ctx, g, opt) { for (const _ of buildVillagePlusSteps(ctx, g, opt)); }

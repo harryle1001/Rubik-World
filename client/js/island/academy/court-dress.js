@@ -487,7 +487,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     }
   }
 
-  function build() {
+  function* buildSteps() {
     if (built) return;
     const g = new THREE.Group();
     g.name = 'academy-court-dress';
@@ -500,6 +500,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     g.add(gShared, gMain, gWand, gHerb);
 
     const boxes = [], cols = [], cloisterSpots = cloisterLanternSpots();
+    yield;
 
     // E5: lưới đá lát + texture ambientCG PavingStones150 (cache vật liệu/texture để tái dùng không biên dịch lại)
     if (!_paveMat) {
@@ -530,6 +531,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     paveMesh.castShadow = false;
     paveMesh.matrixAutoUpdate = false;
     gShared.add(paveMesh);
+    yield;
 
     // E5 viền đá + bồn cỏ + E7 bệ tượng + E8 cột đèn & ty treo (1 draw call gShared)
     const trimMesh = new THREE.Mesh(buildTrimAndLawns(boxes, cols, cloisterSpots), toon('#ffffff', { vertexColors: true }));
@@ -539,6 +541,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     trimMesh.castShadow = false;
     trimMesh.matrixAutoUpdate = false;
     gShared.add(trimMesh);
+    yield;
 
     // E8 đèn lồng (2 InstancedMesh: khung + giấy #ffc35a)
     const paperMat = buildE8Lanterns(gShared, cloisterSpots);
@@ -563,15 +566,16 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     runeIm.computeBoundingSphere();
     gShared.add(runeIm);
 
-    // E7 tượng & E13 cây cảnh, chậu, ghế, rào, trụ, đèn, pha lê theo từng sân
+    built = { g, gShared, gMain, gWand, gHerb, boxes, cols, paperMat, runeUni };
+    yield;
     scatterCourtProps({ main: gMain, wand: gWand, herb: gHerb }, boxes, cols, g);
 
     if (boxes.length) (ctx.boxes = ctx.boxes || []).push(...boxes);
     if (cols.length) (ctx.colliders = ctx.colliders || []).push(...cols);
 
-    built = { g, gShared, gMain, gWand, gHerb, boxes, cols, paperMat, runeUni };
     applyBaked('academy-court-dress', g);
   }
+  function build() { for (const _ of buildSteps()); }
 
   function unbuild() {
     if (!built) return;
@@ -616,5 +620,5 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     void dt; void t;
   }
 
-  return { build, unbuild, update };
+  return { build, buildSteps, unbuild, update };
 }

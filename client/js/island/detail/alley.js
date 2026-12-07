@@ -82,7 +82,7 @@ function mossProto() {
   return b.build();
 }
 
-export function buildDetail(ctx, root) {
+export function* buildDetailSteps(ctx, root) {
   const g = new THREE.Group();
   g.name = 'alley-detail';
   g.userData.detail = true;
@@ -239,6 +239,7 @@ export function buildDetail(ctx, root) {
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
+  yield;
 
   const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
   mGlow.name = 'alley-detail-glow-merged';
@@ -255,6 +256,7 @@ export function buildDetail(ctx, root) {
     makeInst(planterProto(), planters, 0.45, 'alley-detail-planters', false),
     makeInst(mossProto(), moss, 0.45, 'alley-detail-moss', true),
   );
+  yield;
   buildAlleyPlus(ctx, g);
 
   root.add(g);
@@ -264,3 +266,4 @@ export function buildDetail(ctx, root) {
   });
   return g;
 }
+export function buildDetail(ctx, root) { const it = buildDetailSteps(ctx, root); let r; while (!(r = it.next()).done); return r.value; }

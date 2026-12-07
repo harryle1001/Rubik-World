@@ -12,7 +12,7 @@ import { TEMPLATES } from './village-data.js';
 import { createBuilder } from './village-build.js';
 import { freeTex, freeAll } from '../free.js';
 import { applyBaked } from '../baked.js';
-import { buildDetail as buildVillageDetail } from '../detail/acad-village.js';
+import { buildDetail as buildVillageDetail, buildDetailSteps as buildVillageDetailSteps } from '../detail/acad-village.js';
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -47,7 +47,7 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
   function fetchHouse(name, cb) { const s = sock(); if (!s) return cb(null); s.timeout(5000).emit('house:get', name, (e, d) => cb(e || !d ? null : valid(d.pieces))); }
   function setLot(L, owner, pieces, title) { L.owner = owner; L.pieces = pieces; L.title = title || ''; L.dirty = true; if (built) refreshSign(L); }
   function fillOthers() {   // lô 1–4: nhà mới nhất của các bạn (server) → còn trống thì nhà mẫu
-    const tpl = () => lots.slice(1).forEach((L, k) => { if (!L.owner || L.tpl) { const T = TEMPLATES[k % TEMPLATES.length]; setLot(L, null, T.make(), T.icon + ' Nhà mẫu: ' + T.name); L.tpl = true; } });
+    const tpl = () => lots.slice(1).forEach((L, k) => { if (!L.owner || L.tpl) { const T = TEMPLATES[k % TEMPLATES.length]; L.tplKey = T.name; setLot(L, null, T.make(), T.icon + ' Nhà mẫu: ' + T.name); L.tpl = true; } });
     tpl();
     fetchList(list => {
       if (!list) return; const others = list.filter(h => h.name !== myName() && h.n > 0).slice(0, V.n - 1);
@@ -56,10 +56,18 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
   }
 
   // ---------- dựng lưới lô ----------
+  const tplGeo = new Map();
   function rebuildLot(L) {
     L.dirty = false; if (!built) return;
     if (L.mesh) { built.g.remove(L.mesh); L.mesh.geometry.dispose(); L.mesh = null; }
-    const g = ready ? mergeLot(L.flying && L.flying.size ? L.pieces.filter(p => !L.flying.has(p)) : L.pieces, geos) : null;
+    let g = null;
+    if (ready) {
+      if (L.tpl && tplGeo.has(L.tplKey)) g = tplGeo.get(L.tplKey).clone();
+      else {
+        g = mergeLot(L.flying && L.flying.size ? L.pieces.filter(p => !L.flying.has(p)) : L.pieces, geos);
+        if (g && L.tpl && L.tplKey) tplGeo.set(L.tplKey, g.clone());
+      }
+    }
     if (g) { const m = new THREE.Mesh(g, matV()); m.position.set(L.x, L.y, L.z); m.castShadow = m.receiveShadow = true; m.updateMatrix(); m.matrixAutoUpdate = false; m.name = 'village-lot-' + L.n; built.g.add(m); L.mesh = m; }
     // va chạm: tường/khối = hộp (đứng lên được nếu thấp); nền/cầu thang/khối = mặt đi (groundExtra)
     for (const b of L.boxes) { const k = ctx.boxes.indexOf(b); if (k >= 0) ctx.boxes.splice(k, 1); }
@@ -116,7 +124,7 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
     for (const L of lots) { refreshSign(L); L.dirty = true; if (performance.now() - ts > 6) { yield; ts = performance.now(); } }
     ctx.colliders.push(built.col = { x: bx, z: bz, r: 0.4 });
     yield;
-    buildVillageDetail(ctx, g);
+    yield* buildVillageDetailSteps(ctx, g);
     if (!ready) loadAll().then(list => { list.forEach((G, k) => { if (G) geos[Object.keys(BY_ID)[k]] = G; }); ready = true; lots.forEach(L => L.dirty = true); });
     fillOthers();
   }

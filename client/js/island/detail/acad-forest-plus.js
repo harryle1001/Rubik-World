@@ -366,10 +366,12 @@ export function buildForestPlus(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, t
     addKid(st, x, H(u, v), z, ry, kidCols[k][0], kidCols[k][1]);
   }
 
-  const groundMat = matV().clone();
-  groundMat.polygonOffset = true;
-  groundMat.polygonOffsetFactor = -1;
-  groundMat.polygonOffsetUnits = -1;
+  const groundMat = matV().userData._patch || (matV().userData._patch = (() => {
+    const m = matV().clone();
+    m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1;
+    m.userData.shared = true;
+    return m;
+  })());
   const mGround = new THREE.Mesh(ground.build(), groundMat);
   mGround.name = 'acad-forest-plus-grass-patches';
   mGround.receiveShadow = true;

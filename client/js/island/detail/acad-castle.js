@@ -85,7 +85,7 @@ function mossProto() {
   return b.build();
 }
 
-export function buildDetail(ctx, root) {
+export function* buildDetailSteps(ctx, root) {
   const g = new THREE.Group();
   g.name = 'acad-castle-detail';
   g.userData.detail = true;
@@ -226,6 +226,7 @@ export function buildDetail(ctx, root) {
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
+  yield;
 
   const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
   mGlow.name = 'acad-castle-detail-glow';
@@ -239,6 +240,7 @@ export function buildDetail(ctx, root) {
     makeInst(bannerProto(), banners, 1.4, 'acad-castle-banners', true),
     makeInst(mossProto(), moss, 0.45, 'acad-castle-moss', true),
   );
+  yield;
   buildCastlePlus(ctx, g);
 
   root.add(g);
@@ -248,3 +250,4 @@ export function buildDetail(ctx, root) {
   });
   return g;
 }
+export function buildDetail(ctx, root) { const it = buildDetailSteps(ctx, root); let r; while (!(r = it.next()).done); return r.value; }

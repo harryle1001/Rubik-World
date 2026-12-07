@@ -9,7 +9,7 @@ import { makeKit, deckAt, instMesh, COL, MERLON, ARCH_GEO, archGeo } from './kit
 import { mat, matV } from '../sample/palette.js';
 import { CFG } from '../config.js';
 import { toon } from '../style.js';
-import { buildDetail as buildCastleDetail } from '../detail/acad-castle.js';
+import { buildDetail as buildCastleDetail, buildDetailSteps as buildCastleDetailSteps } from '../detail/acad-castle.js';
 
 const Y = PLAT.y, PHI = 1.618;
 export const L = CASTLE_L;   // mặt bằng (m): plan.js
@@ -65,16 +65,16 @@ function cloister(det, solid, X, T) {
 /** Dựng toàn bộ hình lâu đài vào các batch. far = true: chỉ khối ngoài (bóng xa). Trả về hộp va chạm cục bộ, chóp tháp, mặt cầu, instancing. */
 function* layoutSteps(B, far = false) {   // generator: yield giữa các phần → buildCastleSteps dựng dần qua nhiều khung (smooth.js)
   const { glow, glass } = B, wall = B.wall, roof = B.roof, win = B.win, det = far ? null : B.det, seg = far ? 6 : 10;
-  const K = makeKit(B, { far, Y, ground }), { boxes, tips, solid, winAt, range, tower } = K;
+  const K = makeKit(B, { far, Y, ground }), { boxes, tips, solid, winAt, range, rangeSteps, tower } = K;
   const { box: X, H, T } = L;
   // --- 4 dãy bao quanh ---
-  range(X.u1 - T, X.u1, -X.hv, X.hv, H, 8, [[-L.gate, L.gate]], 13, 1, [[-16.4, -11.6]]);                              // mặt tiền + cổng 11 × 13 m
+  yield* rangeSteps(X.u1 - T, X.u1, -X.hv, X.hv, H, 8, [[-L.gate, L.gate]], 13, 1, [[-16.4, -11.6]]);                              // mặt tiền + cổng 11 × 13 m
   yield;
-  range(X.u0, X.u0 + T, -X.hv, X.hv, H, 8, [[-L.back, L.back]], 8, -1);                              // dãy sau + cổng sau 8 × 8 m
+  yield* rangeSteps(X.u0, X.u0 + T, -X.hv, X.hv, H, 8, [[-L.back, L.back]], 8, -1);                              // dãy sau + cổng sau 8 × 8 m
   yield;
-  range(X.u0, X.u1, -X.hv, -X.hv + T, H, 8, [[L.bridge.u - 3.5, L.bridge.u + 3.5]], 8, -1);          // dãy tây (cửa ra cầu)
+  yield* rangeSteps(X.u0, X.u1, -X.hv, -X.hv + T, H, 8, [[L.bridge.u - 3.5, L.bridge.u + 3.5]], 8, -1);          // dãy tây (cửa ra cầu)
   yield;
-  range(X.u0, X.u1, X.hv - T, X.hv, H, 8, [], 8, 1);                                                  // dãy đông
+  yield* rangeSteps(X.u0, X.u1, X.hv - T, X.hv, H, 8, [], 8, 1);                                                  // dãy đông
   yield;
   // --- 2 dãy ngăn 3 sân (lối qua giữa) ---
   range(X.u0 + T, X.u1 - T, -40, -32, 13, 5, [[-L.pass, L.pass]]);
@@ -298,7 +298,7 @@ export function* buildCastleSteps(ctx) {
     wax.instanceMatrix.needsUpdate = flame.instanceMatrix.needsUpdate = true;
   };
   placeFlags(0); placeCandles(0);
-  yield; buildCastleDetail(ctx, g);
+  yield; yield* buildCastleDetailSteps(ctx, g);
   // hộp va chạm → toạ độ thế giới
   const boxes = local.map(b => { const [x0, z0] = toWorld(b.u0, b.v0), [x1, z1] = toWorld(b.u1, b.v1); return { x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), top: b.top }; });
   const A = L.astro, Bg = L.bridge;

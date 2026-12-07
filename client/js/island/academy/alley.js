@@ -19,7 +19,7 @@ import { createLife } from './alley-life.js';
 import { GATE_RIDDLES } from './alley-shops.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { freeTex, freeAll } from '../free.js';
-import { buildDetail as buildAlleyDetail } from '../detail/alley.js';
+import { buildDetail as buildAlleyDetail, buildDetailSteps as buildAlleyDetailSteps } from '../detail/alley.js';
 
 const S = 3.4;                                                   // 1 ô module Kenney = 3,4 m (cửa ≈ 2 m)
 const V_CASTLE = 117, V_WALL = 135.2;                            // mặt ngoài dãy đông lâu đài · mặt trong tường thành
@@ -438,7 +438,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       ctx.colliders.push({ x: p.x, z: p.z, r: 0.35, alley: true }); }
     const life = createLife(ctx, { W, gy, vc, hw, U0, U1, PLAZA, keepers }); g.add(life.g);
     yield;
-    buildAlleyDetail(ctx, g);
+    yield* buildAlleyDetailSteps(ctx, g);
     built = { g, boxes, houses, lamps, stalls, meshes, keepers, fx, night, life, clock, shopDoors };
   }
   function build() { for (const _ of buildSteps()); }

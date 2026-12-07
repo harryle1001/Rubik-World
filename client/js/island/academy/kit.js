@@ -55,13 +55,15 @@ export function makeKit(B, { far = false, Y, ground }) {
   const put = (kind, geo, col, x, y, z, ry = 0, rx = 0, rz = 0, sx = 1) => { if (far) wall.add(geo, col, x, y, z, ry, rx, rz, sx); else inst[kind].push([x, y, z, rx, ry, rz, sx]); };
 
   /** Dãy nhà dọc trục u hoặc v, có các khoảng hở (cửa) [a, b] dọc chiều dài, cao cửa dh; outer = ±1: mặt ngoài có trụ chống */
-  const range = (u0, u1, v0, v1, h, rh, gaps = [], dh = 8, outer = 0, noWin = []) => {
+  function* rangeSteps(u0, u1, v0, v1, h, rh, gaps = [], dh = 8, outer = 0, noWin = []) {
     const alongV = v1 - v0 > u1 - u0, a0 = alongV ? v0 : u0, a1 = alongV ? v1 : u1;
+    let tSlice = performance.now();
     // cửa sổ 2 mặt dài: 2 hàng (dãy cao 21 m) / 1 hàng (13 m); cách nhau 4,2 m (bóng xa: 8,4 m, 1 hàng)
     const rows = far ? [Y + 4] : h > 15 ? [Y + 2.6, Y + 11] : [Y + 2.6], stp = far ? 8.4 : 4.2;
     for (let a = a0 + 8; a <= a1 - 8; a += stp) {
       if (gaps.some(([g0, g1]) => a > g0 - 1.6 && a < g1 + 1.6) || noWin.some(([g0, g1]) => a > g0 - 1.6 && a < g1 + 1.6)) continue;
       for (const y of rows) { if (alongV) { winAt('u', u0, -1, a, y); winAt('u', u1, 1, a, y); } else { winAt('v', v0, -1, a, y); winAt('v', v1, 1, a, y); } }
+      if (performance.now() - tSlice > 7) { yield; tSlice = performance.now(); }
     }
     if (det) {
       { let s2 = a0; for (const [g0, g1] of [...gaps, [a1, a1]].sort((p, q) => p[0] - q[0])) { const e0 = s2 === a0 ? a0 - 0.4 : s2, e1 = g0 === a1 ? a1 + 0.4 : g0; if (e1 > e0) { if (alongV) det.box(e0, e1, Y - 1, Y + 1.4, u0 - 0.4, u1 + 0.4, '#6f7466'); else det.box(v0 - 0.4, v1 + 0.4, Y - 1, Y + 1.4, e0, e1, '#6f7466'); } s2 = Math.max(s2, g1); } }   // chân tường rêu — bỏ qua lối cửa (trước: gờ 0,95 m chắn cổng chính/lối giữa các sân)
@@ -69,7 +71,9 @@ export function makeKit(B, { far = false, Y, ground }) {
         if (gaps.some(([g0, g1]) => a > g0 - 1 && a < g1 + 1)) continue;
         if (alongV) { const f = outer > 0 ? u1 : u0; det.box(a - 0.5, a + 0.5, Y - 2, Y + 15, Math.min(f, f + outer * 1.2), Math.max(f, f + outer * 1.2), COL.wallD); det.cone(a, Y + 15, f + outer * 0.6, 0.55, 2.6, COL.roof); }
         else { const f = outer > 0 ? v1 : v0; det.box(Math.min(f, f + outer * 1.2), Math.max(f, f + outer * 1.2), Y - 2, Y + 15, a - 0.5, a + 0.5, COL.wallD); det.cone(f + outer * 0.6, Y + 15, a, 0.55, 2.6, COL.roof); }
+        if (performance.now() - tSlice > 7) { yield; tSlice = performance.now(); }
       }
+      yield; tSlice = performance.now();
       const c = alongV ? (u0 + u1) / 2 : (v0 + v1) / 2;                                                              // tháp nhọn dọc nóc mái (34 m/chiếc)
       for (let a = a0 + 21; a <= a1 - 21; a += 34) {
         if (gaps.some(([g0, g1]) => a > g0 - 3 && a < g1 + 3)) continue;
@@ -86,7 +90,8 @@ export function makeKit(B, { far = false, Y, ground }) {
     if (a1 > s) { seg2(s, a1, Y, Y + h); solid(...(alongV ? [u0, u1, s, a1] : [s, a1, v0, v1]), Y + h); }
     roof.gable(v0 - 0.6, v1 + 0.6, u0 - 0.6, u1 + 0.6, Y + h, rh, COL.roof);
     if (!far) wall.box(v0 - 0.3, v1 + 0.3, Y + h - 0.6, Y + h, u0 - 0.3, u1 + 0.3, COL.wallD);   // gờ mái
-  };
+  }
+  const range = (...args) => { for (const _ of rangeSteps(...args)); };
 
   /** Tháp tròn cao h trên mặt Y, mái nón nhọn cao rh; y0 = chân tháp (mặc định Y − 3) */
   const tower = (u, v, r, h, rh, col = COL.roof, flag = true, y0 = Y - 3) => {
@@ -204,7 +209,7 @@ export function makeKit(B, { far = false, Y, ground }) {
     if (!far) for (let a = lo; a < hi - 0.01; a += 8) { const b = Math.min(hi, a + 8), top = Math.max(yAt(a), yAt(b)) + 1.1; for (const s of rails) { const c = f + s * (w - 0.25); if (axis === 'v') solid(c - 0.25, c + 0.25, a, b, top); else solid(a, b, c - 0.25, c + 0.25, top); } }
   };
 
-  return { solid, winAt, range, tower, mass, turret, curtain, watch, arches, arcade, merlons, boxes, tips, decks, inst, put };
+  return { solid, winAt, range, rangeSteps, tower, mass, turret, curtain, watch, arches, arcade, merlons, boxes, tips, decks, inst, put };
 }
 
 /** độ cao mặt đi trên các cầu (null nếu không đứng trên cầu nào) */

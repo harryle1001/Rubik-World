@@ -18,7 +18,7 @@ export function createHallMagic(ctx, { Y, toWorld, toLocal, L, getCastle }) {
   const v0 = H.v0 + t, v1 = H.v1 - t, u0 = H.u0 + t, u1 = H.u1 - t, uc = (H.u0 + H.u1) / 2;
   let G = null, inside = false, glassM = null, beams = null, spots = null, books = null, wax = null, flame = null, rings = [], chand = [], motes = null, ceil = null, ceilY = 0;
   const N = MOB ? 55 : 144, rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(144);
-  function build() {
+  function* buildSteps() {
     if (G) return; const c = toWorld(0, 0); G = new THREE.Group(); G.name = 'academy-hall-magic'; G.position.set(c[0], 0, c[1]); G.visible = false;
     const s = new Batch(), gl = new Batch();
     // tường trong 21 → 210 m + cột + đai rune
@@ -28,11 +28,15 @@ export function createHallMagic(ctx, { Y, toWorld, toLocal, L, getCastle }) {
       s.cyl(v, Y, u, 0.55, TOP - Y, COL.wallD, 8);
       for (let y = Y + 21; y < TOP; y += 34) { s.cyl(v, y, u, 0.8, 0.6, '#b3aca0', 8); gl.add(new THREE.TorusGeometry(0.72, 0.06, 4, 13).rotateX(PI / 2), '#7fd8ff', v, y + 0.9, u); }
     }
+    yield;
     // cửa sổ nhọn kính màu (3 tầng) hai bên
-    for (const [y0, hh] of [[Y + 24, 26], [Y + 58, 26], [Y + 92, 47]]) for (const [v, sg] of [[v0 + 0.02, 1], [v1 - 0.02, -1]]) for (let u = u0 + 5.25; u < u1 - 2; u += 5.5) {
-      const k = Math.floor(u * 3 + y0) % GLASS.length;
-      for (let j = 0; j < 5; j++) gl.add(new THREE.PlaneGeometry(1.9, hh / 5 - 0.15), GLASS[(k + j) % 6], v + sg * 0.01, y0 + (j + 0.5) * hh / 5, u, sg * PI / 2);
-      gl.add(new THREE.ConeGeometry(0.95, 2.4, 4).rotateY(PI / 4).scale(1, 1, 0.05).rotateY(PI / 2), '#ffd27a', v + sg * 0.02, y0 + hh + 1.2, u);
+    for (const [y0, hh] of [[Y + 24, 26], [Y + 58, 26], [Y + 92, 47]]) {
+      for (const [v, sg] of [[v0 + 0.02, 1], [v1 - 0.02, -1]]) for (let u = u0 + 5.25; u < u1 - 2; u += 5.5) {
+        const k = Math.floor(u * 3 + y0) % GLASS.length;
+        for (let j = 0; j < 5; j++) gl.add(new THREE.PlaneGeometry(1.9, hh / 5 - 0.15), GLASS[(k + j) % 6], v + sg * 0.01, y0 + (j + 0.5) * hh / 5, u, sg * PI / 2);
+        gl.add(new THREE.ConeGeometry(0.95, 2.4, 4).rotateY(PI / 4).scale(1, 1, 0.05).rotateY(PI / 2), '#ffd27a', v + sg * 0.02, y0 + hh + 1.2, u);
+      }
+      yield;
     }
     // cửa sổ hoa hồng sau bục (thay tranh lớn) + hoa hồng thứ hai ở 89 m
     const rose = (y, R) => {
@@ -45,9 +49,12 @@ export function createHallMagic(ctx, { Y, toWorld, toLocal, L, getCastle }) {
     // ban công lơ lửng 3 tầng (khung chữ nhật dọc tường) + cờ nhà dài 34 m
     for (const y of [Y + 55, Y + 89, Y + 144]) { s.box(v0, v1, y - 0.4, y, u0, u0 + 2, '#8d857a'); s.box(v0, v1, y - 0.4, y, u1 - 2, u1, '#8d857a'); s.box(v0, v0 + 2, y - 0.4, y, u0, u1, '#8d857a'); s.box(v1 - 2, v1, y - 0.4, y, u0, u1, '#8d857a'); for (const [a, b] of [[v0 + 2, u0 + 2], [v1 - 2, u1 - 2]]) gl.add(new THREE.BoxGeometry(Math.abs(v1 - v0) - 4, 0.08, 0.08), '#ffd27a', 0, y + 1, a === v0 + 2 ? u0 + 2 : u1 - 2); }
     [['#c8302c', -5.2], ['#3a6fc4', -1.8], ['#3f8a4c', 1.8], ['#7a4fb0', 5.2]].forEach(([col, v]) => { s.box(v - 1.3, v + 1.3, Y + 110, Y + 144, u1 - 0.25, u1 - 0.15, col); s.box(v - 1.4, v + 1.4, Y + 143.6, Y + 144.2, u1 - 0.3, u1 - 0.1, '#c9a24a'); gl.add(new THREE.OctahedronGeometry(0.9).scale(1, 1.3, 0.15), '#ffd27a', v, Y + 130, u1 - 0.32); });
+    yield;
     const stone = stoneMaterial(lookChoice());
     const sm = new THREE.Mesh(s.build(), stone); sm.matrixAutoUpdate = false; G.add(sm);
+    yield;
     glassM = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide }); G.add(new THREE.Mesh(gl.build(), glassM));
+    yield;
     // dải nắng màu + đốm màu trên sàn (cộng màu, không ghi chiều sâu)
     const add = (geo, n) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), n); m.frustumCulled = false; G.add(m); return m; };
     beams = add(new THREE.CylinderGeometry(0.9, 1.6, 1, 8, 1, true).translate(0, -0.5, 0), 7); spots = add(new THREE.CircleGeometry(1.2, 13).rotateX(-PI / 2), 13); spots.material.opacity = 0.42;
@@ -63,6 +70,7 @@ export function createHallMagic(ctx, { Y, toWorld, toLocal, L, getCastle }) {
     { const P = new Float32Array(233 * 3); for (let i = 0; i < 233; i++) P.set([v0 + rnd() * (v1 - v0), Y + 3 + rnd() * (TOP - Y), u0 + rnd() * (u1 - u0)], i * 3); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); motes = new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff3d0', size: 0.18, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); motes.frustumCulled = false; G.add(motes); }
     ctx.scene.add(G);
   }
+  function build() { for (const _ of buildSteps()); }
   function unbuild() { if (!G) return; setInside(false); ctx.scene.remove(G); G.traverse(o => { if (o.geometry) o.geometry.dispose(); }); G = null; rings = []; chand = []; ceil = null; }
   function setInside(v) {
     if (v === inside) return; inside = v; if (G) G.visible = v; ctx.shadowHold = v;
@@ -95,5 +103,5 @@ export function createHallMagic(ctx, { Y, toWorld, toLocal, L, getCastle }) {
     wax.instanceMatrix.needsUpdate = flame.instanceMatrix.needsUpdate = true;
     motes.rotation.y = 0; motes.position.y = Math.sin(tt * 0.2) * 2;
   }
-  return { build, unbuild, update, get inside() { return inside; } };
+  return { build, buildSteps, unbuild, update, get inside() { return inside; } };
 }
