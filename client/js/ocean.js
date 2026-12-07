@@ -325,27 +325,56 @@ function warm() {
   const nx1 = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); nx1.needsUpdate = true;
   const pm1 = toon('#ffffff', { vertexColors: true, map: px1, normalMap: nx1, unique: true });
   const pm1b = toon('#ffffff', { map: px1, unique: true });
+  const pmAlpha = toon('#ffffff', { map: px1, alphaTest: 0.3, side: THREE.DoubleSide, unique: true });
+  const pmToonDS = toon('#ffffff', { side: THREE.DoubleSide });
+  const pmToonVCT = toon('#ffffff', { vertexColors: true, transparent: true, opacity: 0.6 });
   const pm2 = new THREE.MeshStandardMaterial({ color: '#a78bfa', emissive: '#a78bfa', emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.1 });
   const pm3 = glassMaterial();
   const pm4 = toon('#ffffff', { vertexColors: true, side: THREE.DoubleSide });
   const pm5 = toon('#ffffff');
   const pm6 = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   const pm7 = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6 });
+  const pmBasic = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });
+  const pmBasicMap = new THREE.MeshBasicMaterial({ map: px1, toneMapped: false });
+  const pmBasicMapDS = new THREE.MeshBasicMaterial({ map: px1, side: THREE.DoubleSide, toneMapped: false });
+  const pmBasicBack = new THREE.MeshBasicMaterial({ color: '#000000', side: THREE.BackSide });
   const pm8 = new THREE.MeshLambertMaterial({ map: px1, emissiveMap: px1, emissive: 0xffffff });
+  const pmLamb = new THREE.MeshLambertMaterial({ color: '#ffffff' });
+  const pmLambVCT = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
+  const pmPhong = new THREE.MeshPhongMaterial({ map: px1 });
   const pmPt = new THREE.PointsMaterial({ size: 1, map: px1, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const pmPtPlain = new THREE.PointsMaterial({ size: 1 });
+  const pmPtVC = new THREE.PointsMaterial({ size: 1, vertexColors: true, transparent: true });
+  const pmSprite = new THREE.SpriteMaterial({ map: px1, depthWrite: false });
   const preStone = stoneMaterial(lookChoice());
-  const px = player.pos.x, py = player.pos.y - 10, pz = player.pos.z, cWhite = new THREE.Color('#ffffff');
-  for (const m of [preStone, pm1, pm1b, pm2, pm3, matV(), archMat({ ground: -99 }), winMaterial(), pm4, pm5, pm6, pm7, pm8]) {
+  const px = player.pos.x, py = player.pos.y + 0.5, pz = player.pos.z, cWhite = new THREE.Color('#ffffff');
+  const mats = [preStone, pm1, pm1b, pmAlpha, pmToonDS, pmToonVCT, pm2, pm3, matV(), archMat({ ground: -99 }), winMaterial(), pm4, pm5, pm6, pm7, pmBasic, pmBasicMap, pmBasicMapDS, pmBasicBack, pm8, pmLamb, pmLambVCT, pmPhong];
+  for (const m of mats) {
     const o = new THREE.Mesh(preGeo, m); o.position.set(px, py, pz); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; preGrp.add(o);
     const mt = instancedTwin(m);
     const im = new THREE.InstancedMesh(preGeo, mt, 1); im.position.set(px, py, pz); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; preGrp.add(im);
     const imc = new THREE.InstancedMesh(preGeo, mt, 1); imc.position.set(px, py, pz); imc.castShadow = imc.receiveShadow = true; imc.frustumCulled = false; imc.setColorAt(0, cWhite); preGrp.add(imc);
   }
+  const skGeo = preGeo.clone();
+  skGeo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4));
+  skGeo.setAttribute('skinWeight', new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
+  skGeo.morphAttributes.position = [preGeo.attributes.position.clone()];
+  const skBone = new THREE.Bone(); skBone.position.set(px, py, pz);
+  const skel = new THREE.Skeleton([skBone]);
+  for (const m of [pm1b, pmAlpha, pmBasicBack]) {
+    const sm = new THREE.SkinnedMesh(skGeo, m);
+    sm.add(skBone); sm.bind(skel);
+    sm.castShadow = sm.receiveShadow = true; sm.frustumCulled = false; preGrp.add(sm);
+  }
   { const rim = new THREE.InstancedMesh(preGeo, runeMaterial(), 1); rim.position.set(px, py, pz); rim.frustumCulled = false; preGrp.add(rim); }
-  { const pt = new THREE.Points(preGeo, pmPt); pt.position.set(px, py, pz); pt.frustumCulled = false; preGrp.add(pt); }
+  for (const pm of [pmPt, pmPtPlain, pmPtVC]) { const pt = new THREE.Points(preGeo, pm); pt.position.set(px, py, pz); pt.frustumCulled = false; preGrp.add(pt); }
+  { const sp = new THREE.Sprite(pmSprite); sp.position.set(px, py, pz); sp.scale.setScalar(0.01); sp.frustumCulled = false; preGrp.add(sp); }
   scene.add(preGrp);
-  const cleanupPre = () => { scene.remove(preGrp); preGeo.dispose(); px1.dispose(); nx1.dispose(); pm1.dispose(); pm1b.dispose(); pm2.dispose(); pm4.dispose(); pm5.dispose(); pm6.dispose(); pm7.dispose(); pm8.dispose(); pmPt.dispose(); };
-  const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer); let pw; try { const mats = renderer.compile(scene, camera); pw = new Promise(res => { const chk = () => { for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); } if (mats.size) setTimeout(chk, 10); else res(); }; chk(); }); } catch (e) { pw = Promise.resolve(); } renderer.setRenderTarget(rt);   // như compileAsync nhưng bỏ qua vật liệu bị huỷ giữa chừng (three: currentProgram undefined → lỗi isReady)
+  const cleanupPre = () => {
+    scene.remove(preGrp); preGeo.dispose(); skGeo.dispose(); skel.dispose(); px1.dispose(); nx1.dispose();
+    for (const m of [pm1, pm1b, pmAlpha, pmToonDS, pmToonVCT, pm2, pm4, pm5, pm6, pm7, pmBasic, pmBasicMap, pmBasicMapDS, pmBasicBack, pm8, pmLamb, pmLambVCT, pmPhong, pmPt, pmPtPlain, pmPtVC, pmSprite]) m.dispose();
+  };
+  const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer); let pw; try { const compiled = renderer.compile(scene, camera); pw = new Promise(res => { const chk = () => { for (const m of compiled) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) compiled.delete(m); } if (compiled.size) setTimeout(chk, 10); else res(); }; chk(); }); } catch (e) { pw = Promise.resolve(); } renderer.setRenderTarget(rt);   // như compileAsync nhưng bỏ qua vật liệu bị huỷ giữa chừng (three: currentProgram undefined → lỗi isReady)
   pw = pw.then(() => { try { if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true; post.render(); } catch (e) {} }).finally(cleanupPre);
   // biên dịch với render target hậu kỳ (đúng biến thể shader); tải sẵn texture lên GPU (biển chữ canvas, model): lần đầu vật vào khung hình không phải chờ tải ảnh
   const T = new Set(); scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) T.add(v); } });

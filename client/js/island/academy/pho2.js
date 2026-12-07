@@ -105,10 +105,10 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
     // module → InstancedMesh
     for (const [name, list] of inst) loadModel('alley/' + name).then(src => {
       if (!src || !built || built.g !== g) return; src.updateMatrixWorld(true);
-      src.traverse(o => { if (!o.isMesh) return; const im = new THREE.InstancedMesh(o.geometry, o.material, list.length); list.forEach((it, i) => { im.setMatrixAt(i, it.m.clone().multiply(o.matrixWorld)); im.setColorAt(i, it.c); }); im.castShadow = /^(wall|roof)/.test(name); im.receiveShadow = true; im.computeBoundingSphere(); g.add(im); });
+      src.traverse(o => { if (!o.isMesh) return; const im = new THREE.InstancedMesh(o.geometry, o.material, list.length); list.forEach((it, i) => { im.setMatrixAt(i, it.m.clone().multiply(o.matrixWorld)); im.setColorAt(i, it.c); }); im.castShadow = /^(wall|roof)/.test(name); im.receiveShadow = true; im.computeBoundingSphere(); if (ctx.prewarm) { im.visible = false; g.add(im); ctx.prewarm(im).then(() => { if (built && built.g === g) im.visible = true; }); } else g.add(im); });
     });
     const nk = CFG.isMobile ? 4 : keepers.length;
-    keepers.slice(0, nk).forEach((k, i) => loadHero(STUDENTS[(i * 5 + 3) % STUDENTS.length], 1.62, { role: 'shop', shirt: ['#7a3b2e', '#2e5a4a', '#3d4f7a', '#8a6a2e'][i % 4], pants: '#2a2a30' }).then(h => { if (!h || !built || built.g !== g) return; h.npc = true; h.model.position.copy(k.p); h.model.rotation.y = k.face; g.add(h.model); h.anim.play(h.set.idle, 0); k.hero = h; }));
+    keepers.slice(0, nk).forEach((k, i) => loadHero(STUDENTS[(i * 5 + 3) % STUDENTS.length], 1.62, { role: 'shop', shirt: ['#7a3b2e', '#2e5a4a', '#3d4f7a', '#8a6a2e'][i % 4], pants: '#2a2a30' }).then(h => { if (!h || !built || built.g !== g) return; h.npc = true; h.model.position.copy(k.p); h.model.rotation.y = k.face; if (ctx.prewarm) { h.model.visible = false; g.add(h.model); ctx.prewarm(h.model).then(() => { if (built && built.g === g) h.model.visible = true; }); } else g.add(h.model); h.anim.play(h.set.idle, 0); k.hero = h; }));
     ctx.boxes.push(...boxes);
     built = { g, boxes, keepers, doors };
   }

@@ -109,9 +109,9 @@ export function createLake(ctx, forest) {
     const starPts = new THREE.Points(stg, new THREE.PointsMaterial({ size: 0.42, map: glowTex, color: '#fff8e0', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); starPts.frustumCulled = false; group.add(starPts);
     const moonRef = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: glowTex, color: '#fff3c8', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); group.add(moonRef);
     G = { group, deck, gem, fall, wTex, spray, sprayS, sg, fish, fishGlow, fgg, fishPts, starPts, stS, moonRef, fishK: null, turtle: null, boat: null, palace: toWorld(FL.u + pu, FL.v + pv), shrine: toWorld(FL.u, FL.v) };
-    kitAnim(group, 'fish', NFISH).then(k => { if (!G) return; G.fishK = k; for (const im of k.ims) { const m = im.material.clone(); m.emissive = new THREE.Color('#38d9ff'); m.emissiveIntensity = 0.4; im.material = m; im.castShadow = false; } });
-    loadModel('rua').then(m => { if (!G || !m) return; m.scale.setScalar(2.6); m.traverse(q => { if (q.isMesh) q.castShadow = true; }); G.turtle = m; group.add(m); });
-    loadModel('kit/boat_row_small').then(m => { if (!G || !m) return; m.scale.setScalar(1.8); G.boat = m; group.add(m); placeBoat(0, PI); });
+    kitAnim(group, 'fish', NFISH).then(k => { if (!G) return; G.fishK = k; for (const im of k.ims) { const m = im.material.clone(); m.emissive = new THREE.Color('#38d9ff'); m.emissiveIntensity = 0.4; im.material = m; im.castShadow = false; if (ctx.prewarm) { im.visible = false; ctx.prewarm(im).then(() => { if (G) im.visible = true; }); } } });
+    loadModel('rua').then(m => { if (!G || !m) return; m.scale.setScalar(2.6); m.traverse(q => { if (q.isMesh) q.castShadow = true; }); G.turtle = m; if (ctx.prewarm) { m.visible = false; group.add(m); ctx.prewarm(m).then(() => { if (G) m.visible = true; }); } else group.add(m); });
+    loadModel('kit/boat_row_small').then(m => { if (!G || !m) return; m.scale.setScalar(1.8); G.boat = m; if (ctx.prewarm) { m.visible = false; group.add(m); placeBoat(0, PI); ctx.prewarm(m).then(() => { if (G) m.visible = true; }); } else { group.add(m); placeBoat(0, PI); } });
   }
   function unbuild() { if (!G) return; if (ride) endRide(); G.group.parent && G.group.parent.remove(G.group); G = null; }
 
