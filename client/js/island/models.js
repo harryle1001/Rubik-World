@@ -20,8 +20,10 @@ let parseScheduled = false;
 function pumpParse() {
   parseScheduled = false;
   const t0 = performance.now();
+  const c = typeof window !== 'undefined' ? window.__island : null;
+  const budget = c && c.veiled && c.zoneBusy > 0 ? 120 : (c && c.loading && c.loading.veil ? 18 : 3.5);
   let ran = false;
-  while (parseQueue.length && (!ran || performance.now() - t0 < 3.5)) {
+  while (parseQueue.length && (!ran || performance.now() - t0 < budget)) {
     ran = true;
     parseQueue.shift()();
   }

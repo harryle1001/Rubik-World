@@ -417,7 +417,7 @@ function warm() {
   for (const ao of acadWarm.objs) { ao.position.set(px, py, pz); ao.frustumCulled = false; if (ao.material) keepMats.push(ao.material); preGrp.add(ao); }
   for (const pm of [pmPt, pmPtPlain, pmPtVC, pmPtNoFog, pmPtT, pmPtMapNormal, pmPtMapNoFogAdd]) { const pt = new THREE.Points(preGeo, pm); pt.position.set(px, py, pz); pt.frustumCulled = false; preGrp.add(pt); }
   const natGeo = preGeo.clone(); natGeo.setAttribute('tint', new THREE.Float32BufferAttribute([1, 1, 1], 1));
-  for (const nm of [natureMat(0.02, 0), natureMat(0.08, 0.8)]) {
+  for (const nm of [natureMat(0.02, 0), natureMat(0.08, 0.8), natureMat(0.12, 0.5), natureMat(0.14, 0.5)]) {
     keepMats.push(nm);
     const im = new THREE.InstancedMesh(natGeo, nm, 1); im.position.set(px, py, pz); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.setColorAt(0, cWhite); preGrp.add(im);
   }

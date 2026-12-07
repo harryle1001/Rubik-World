@@ -18,13 +18,18 @@ export function createSmooth(ctx) {
   // tải 1 texture lên GPU ngay (lượt rảnh) nếu ảnh đổi mà GPU còn bản cũ (biển chữ canvas thu nhỏ, ảnh model mới nạp) → lần vẽ đầu không phải chờ
   ctx.upload = t => { const R = ctx.renderer; if (t && t.version > 0 && R.properties.get(t).__version !== t.version) R.initTexture(t); };
   ctx.prewarm = (root = ctx.scene, full = false) => {
-    const R = ctx.renderer, P = R.properties, objs = [], mats = new Set(), texs = [];
+    const R = ctx.renderer, P = R.properties, objs = [], mats = new Set(), texs = [], seenMat = new Set();
     root.traverse(o => { if (!isDraw(o) || !o.material) return; let need = full;
-      const ms = Array.isArray(o.material) ? o.material : (one[0] = o.material, one);
+      const ms = Array.isArray(o.material) ? o.material : (one[0] = o.material, one), attr = o.geometry && o.geometry.attributes;
+      const gTag = (o.isInstancedMesh ? 'I' : o.isSkinnedMesh ? 'S' : 'M') + (attr && attr.color ? 'C' : '') + (attr && attr.uv ? 'U' : '');
       for (const m of ms) { if (!P.get(m).currentProgram) need = true;
         let ks = texKeys.get(m); if (!ks) { ks = []; for (const k in m) { const v = m[k]; if (v && v.isTexture) ks.push(k); } texKeys.set(m, ks); }   // khoá texture của vật liệu: tìm 1 lần
         for (const k of ks) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture && v.version > 0 && seenTex.get(v) !== v.version && P.get(v).__version !== v.version) { seenTex.set(v, v.version); texs.push(v); } } }
-      if (need) objs.push(o); });
+      if (need) {
+        const key = ms.map(m => m.id).join(',') + ':' + gTag;
+        if (!seenMat.has(key)) { seenMat.add(key); objs.push(o); }
+      }
+    });
     return new Promise(res => {
       for (let i = 0; i < objs.length; i += 3) { const part = objs.slice(i, i + 3), it = f => part.forEach(f);
         q.push(() => { const post = ctx.post, rt = R.getRenderTarget(); if (post) R.setRenderTarget(post.composer.readBuffer);   // đúng biến thể (vẽ vào render target hậu kỳ)
@@ -40,7 +45,7 @@ export function createSmooth(ctx) {
     update() {
       if (waiters.length) { const w = waiters.splice(0); for (const r of w) r(); }
       if (!q.length) return;
-      const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 55 : BUDGET;   // chỉ màn tải ban đầu làm 55 ms; khi đang chơi/dịch chuyển giữ BUDGET để ≥ 55 FPS
+      const t0 = performance.now(), B = ctx.veiled && ctx.zoneBusy > 0 ? 450 : (ctx.loading && ctx.loading.veil ? 55 : BUDGET);   // màn chuyển đang che kín: dồn dựng xong nhanh trước khi mở màn; tải đầu: 55 ms; khi đang chơi giữ BUDGET để ≥ 55 FPS
       while (q.length && performance.now() - t0 < B) { const fn = q.shift(); try { fn(); } catch (e) { console.error('smooth', e); } }
     },
     get pending() { return q.length; },   // ocean.js: còn việc → chưa vẽ dưới màn chuyển

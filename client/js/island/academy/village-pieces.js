@@ -6,7 +6,7 @@
 // Khối Rubik: hộp 6 màu chuẩn Rubik (không có model tương ứng).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { loadModel } from '../models.js';
+import { loadModel, paceWork } from '../models.js';
 import { VILLAGE } from './plan.js';
 
 export const S = VILLAGE.S;                                    // 1 ô = 3,4 m (cao 1 tầng cũng 3,4 m)
@@ -104,21 +104,13 @@ export function pieceGeo(id) {
   const p = BY_ID[id];
   const job = p.fit === 'cube'
     ? Promise.resolve((() => { const g = new THREE.BoxGeometry(S * 0.96, S * 0.96, S * 0.96).toNonIndexed().translate(0, S * 0.48, 0); g.deleteAttribute('uv'); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); g.computeBoundingBox(); return g; })())
-    : Promise.all([loadModel(p.model), p.cap ? loadModel(p.cap) : null]).then(([a, b]) => {
+    : Promise.all([loadModel(p.model), p.cap ? loadModel(p.cap) : null]).then(([a, b]) => paceWork(() => {
       if (!a) return null; const body = fitGeo(p, bake(a));
       if (!b) return body; const cap = fitGeo({ fit: 'cap' }, bake(b)); cap.translate(0, S, 0); cap.computeBoundingBox(); return { body, cap };
-    });
+    }));
   geoCache.set(id, job); return job;
 }
-export const loadAll = async () => {
-  const out = [];
-  const raf = () => typeof requestAnimationFrame === 'function' ? new Promise(r => requestAnimationFrame(r)) : new Promise(r => setTimeout(r, 16));
-  for (let i = 0; i < PIECES.length; i += 2) {
-    out.push(...await Promise.all(PIECES.slice(i, i + 2).map(p => pieceGeo(p.id))));
-    if (i + 2 < PIECES.length) await raf();
-  }
-  return out;
-};
+export const loadAll = () => Promise.all(PIECES.map(p => pieceGeo(p.id)));
 
 // ---------- 1 mảnh = [id, i, j, k, r, c]: ô (i theo trục x/v, j theo trục z/u), tầng k, hướng r (0 +z, 1 +x, 2 −z, 3 −x), màu c ----------
 export const edgeDir = r => [[0, 1], [1, 0], [0, -1], [-1, 0]][r & 3];

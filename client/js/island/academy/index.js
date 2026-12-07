@@ -201,7 +201,7 @@ export function createAcademy(ctx) {
     for (const x of v3) { if (x.buildSteps) yield* x.buildSteps(); else { x.build(); yield; } }
     if (!planted) { plantIsland(ctx); planted = true; yield; }
     applyBaked('academy', I.group);
-    isle = I; if (ctx.prewarm) return ctx.prewarm();   // biên dịch shader/tải texture phần mới (chia khung) trước khi tới gần
+    isle = I; if (ctx.prewarm) return ctx.prewarm(I.group);   // biên dịch shader/tải texture phần mới (chia khung) trước khi tới gần
   }
   function stream() {
     const p = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? ctx.camera.position : player.pos;

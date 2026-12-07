@@ -15,14 +15,14 @@ function texKey(map) {                       // nhận dạng ảnh texture bằ
 }
 
 export async function mergeModels(list, root, opts = {}) {
-  const pause = async (t0Ref) => { if (performance.now() - t0Ref.t > 4) { await (typeof requestAnimationFrame === 'function' ? new Promise(r => requestAnimationFrame(r)) : new Promise(r => setTimeout(r, 16))); t0Ref.t = performance.now(); } };
-  const names = [...list.keys()], srcs = [];
+  const pause = async (t0Ref) => {
+    const c = typeof window !== 'undefined' ? window.__island : null;
+    const budget = c && c.veiled && c.zoneBusy > 0 ? 45 : 3.5;
+    if (performance.now() - t0Ref.t > budget) { await (typeof requestAnimationFrame === 'function' ? new Promise(r => requestAnimationFrame(r)) : new Promise(r => setTimeout(r, 16))); t0Ref.t = performance.now(); }
+  };
+  const names = [...list.keys()];
+  const srcs = await Promise.all(names.map(n => (list.get(n).geo ? null : loadModel(n))));
   const tRef = { t: performance.now() };
-  for (let i = 0; i < names.length; i += 4) {
-    const chunk = await Promise.all(names.slice(i, i + 4).map(n => (list.get(n).geo ? null : loadModel(n))));
-    srcs.push(...chunk);
-    if (i + 4 < names.length) { await (typeof requestAnimationFrame === 'function' ? new Promise(r => requestAnimationFrame(r)) : new Promise(r => setTimeout(r, 16))); tRef.t = performance.now(); }
-  }
   const groups = new Map();                   // khoá → { mat, parts: [{ geo, mw, items, base, uvm }] }
   const add = (key, mat, part) => { if (!groups.has(key)) groups.set(key, { mat, parts: [] }); groups.get(key).parts.push(part); };
   for (let i = 0; i < names.length; i++) {

@@ -203,6 +203,7 @@ export async function playIntro(ctx, { first = false } = {}) {
   // ---------- kết thúc / bỏ qua: dọn sạch, trả quyền điều khiển ----------
   async function finish(skip) {
     if (done) return; done = true; ctx.intro.tick = null; removeEventListener('keydown', keySkip, true);
+    SI && SI.stage && SI.stage(null);
     if (window.speechSynthesis) speechSynthesis.cancel();
     blk.style.opacity = 1; await tmo(skip ? 300 : 618);
     if (built && !G.userData.moved) { SI.stage(null); if (teacher) teacher.model.removeFromParent(); if (ctx.sky) ctx.sky.state.lock = save.lock; if (S) { P.teleport(wake[0], wake[1]); P.pos.y = Math.max(P.pos.y, 1.2); } }
