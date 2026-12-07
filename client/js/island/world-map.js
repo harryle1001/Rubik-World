@@ -26,18 +26,19 @@ export function createWorldMap(ctx) {
   const css = document.createElement('style');
   css.textContent = `#wmap{position:fixed;inset:0;z-index:30;background:#16323a;display:flex;flex-direction:column;touch-action:none;font-family:system-ui,sans-serif}
 #wmap canvas{flex:1;width:100%;min-height:0;display:block;cursor:grab}
-#wmap .bar{position:absolute;left:0;right:0;top:max(13px,env(safe-area-inset-top));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 62px;pointer-events:none}
-@media (max-width:700px){#wmap .bar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;right:62px;padding:0 8px 5px 21px;pointer-events:auto}#wmap .bar::-webkit-scrollbar{display:none}#wmap .bar button{flex:none;font-size:13px;padding:6px 10px}}
-#wmap .bar button,#wmap .zoom button,#wmap .x{pointer-events:auto;border:2px solid #7a5a2e;background:#fff3d6;color:#5a3d1a;font:800 14px system-ui;border-radius:20px;padding:7px 12px;box-shadow:0 3px 0 #7a5a2e}
+#wmap .bar{position:absolute;left:0;right:0;top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 64px;pointer-events:none;box-sizing:border-box}
+@media (max-width:700px){#wmap .bar{flex-wrap:wrap;justify-content:flex-start;gap:6px;padding:0 62px 0 10px;pointer-events:none}#wmap .bar button{flex:0 1 auto;font-size:14px;padding:6px 10px;min-height:44px;max-width:100%}}
+#wmap .bar button,#wmap .zoom button,#wmap .x{pointer-events:auto;border:2px solid #7a5a2e;background:#fff3d6;color:#5a3d1a;font:800 14px system-ui;border-radius:22px;padding:7px 12px;min-height:44px;box-sizing:border-box;white-space:nowrap;box-shadow:0 3px 0 #7a5a2e}
 #wmap .bar button.off{background:#d9cdb3;color:#8a7a62;box-shadow:none;transform:translateY(3px)}
-#wmap .x{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:42px;height:42px;padding:0;font-size:18px}
+#wmap .x{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:44px;height:44px;padding:0;font-size:18px}
 #wmap .zoom{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 #wmap .zoom button{width:44px;height:44px;padding:0;font-size:20px}
-#wmap .hint{position:absolute;left:34px;bottom:max(34px,calc(env(safe-area-inset-bottom) + 21px));max-width:calc(100% - 130px);background:rgba(58,42,22,.72);color:#fff3d6;font:700 12px/1.35 system-ui;padding:5px 11px;border-radius:13px;pointer-events:none}
+#wmap .hint{position:absolute;left:21px;bottom:max(21px,calc(env(safe-area-inset-bottom) + 13px));max-width:calc(100% - 92px);background:rgba(58,42,22,.78);color:#fff3d6;font:700 14px/1.35 system-ui;padding:6px 12px;border-radius:13px;pointer-events:none}
 @media (max-width:700px){#wmap .hint .pc{display:none}}@media (min-width:701px){#wmap .hint .ph{display:none}}
 #wmap .dex{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(92vw,460px);max-height:calc(100% - 140px);overflow:auto;background:#fff3d6;border:3px solid #7a5a2e;border-radius:16px;padding:10px 14px;color:#4a3218;font:14px system-ui;box-shadow:0 6px 0 #7a5a2e}#wmap .dex h3{margin:4px 0 8px;font-size:16px}#wmap .dex .it{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-top:1px dashed #c9a86a}#wmap .dex .it.no{opacity:.55}#wmap .dex b{font-size:15px}
-#bMap{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:42px;padding:0;font-size:20px;z-index:26}
-body.rs-modal #bMap{display:none}`;
+@media (max-width:700px){#wmap .dex{top:164px;max-height:calc(100% - 220px)}}
+#bMap{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:44px;height:44px;padding:0;font-size:20px;z-index:26}
+body.rs-modal #bMap,body:has(#wmap:not([hidden])) #ldr{display:none}`;
   document.head.appendChild(css);
   const root = document.createElement('div'); root.id = 'wmap'; root.hidden = true;
   root.innerHTML = `<canvas></canvas><div class="bar">
@@ -157,7 +158,7 @@ body.rs-modal #bMap{display:none}`;
     const RS = sc.RS;
     if (RS && RS.R) for (const k in RS.R) { const r = RS.R[k]; if (!r || !r.name || r.w == null || r.y + r.h / 2 < Y_MIN || r.y + r.h / 2 > Y_MAX) continue; const [cx, cz] = to3(r.x + r.w / 2, r.y + r.h / 2); L.push({ n: r.name, x: cx, z: cz, ext: Math.min(r.w, r.h, 2400) * 0.05 }); }
     for (const q of sc.doors || []) L.push({ n: q.d.n.split('·')[0].trim(), x: q.x, z: q.z, door: true });
-    for (const g of ctx.mgSigns || []) L.push({ n: '🎮 ' + g.n, x: g.x, z: g.z, ic: '🎮' });   // mini game 3D (mg/signs.js)
+    for (const g of ctx.mgSigns || []) L.push({ n: g.n, tip: '🎮 ' + g.n, x: g.x, z: g.z, ic: '🎮', mg: true });   // mini game 3D (mg/signs.js)
     return L;
   }
 
@@ -199,7 +200,11 @@ body.rs-modal #bMap{display:none}`;
   const dexLabel = () => { dexBtn.textContent = `📗 Sổ sinh vật ${dexCount()}/${ALL.length}`; };
   const renderDex = () => { dexBox.innerHTML = `<h3>📗 Sổ sinh vật · ${dexCount()}/${ALL.length} loài</h3>` + [...ALL].sort((a, b) => (dex[b.id] ? 1 : 0) - (dex[a.id] ? 1 : 0)).map(S => dex[S.id]
     ? `<div class="it"><b>${ANIMAL_ICON[S.id] || S.icon || '🐾'} ${S.name}</b><span>${S.fact}</span></div>` : `<div class="it no"><b>❓ ???</b><span>Chưa gặp — đi khám phá đảo để tìm nhé!</span></div>`).join(''); };
-  dexBtn.onclick = () => { dexBox.hidden = !dexBox.hidden; if (!dexBox.hidden) renderDex(); };
+  const openDex = (boxEl) => {
+    const barEl = root.querySelector('.bar');
+    if (barEl && boxEl) boxEl.style.top = Math.max(64, Math.ceil(barEl.getBoundingClientRect().bottom + 8)) + 'px';
+  };
+  dexBtn.onclick = () => { dexBox.hidden = !dexBox.hidden; if (!dexBox.hidden) { openDex(dexBox); renderDex(); } };
   ctx.discover = S => { if (!S || !S.id || dex[S.id]) return; dex[S.id] = Date.now(); try { localStorage.setItem(DEX_KEY, JSON.stringify(dex)); } catch (e) {} dexLabel();
     ctx.toast && ctx.toast(`📗 Loài mới trong Sổ sinh vật: <b>${ANIMAL_ICON[S.id] || S.icon || ''} ${S.name}</b> (${dexCount()}/${ALL.length})<br>${S.fact}`, 6000); ctx.sfx && ctx.sfx('ok'); };
   ctx.dexAdd = list => { for (const S of list) if (!ALL.some(a => a.id === S.id)) ALL.push(S); dexLabel(); };   // thẻ thêm (sinh vật Rừng Phép Thuật…)
@@ -219,7 +224,8 @@ body.rs-modal #bMap{display:none}`;
     if (v) {
       ctx.sfx && ctx.sfx('ui');
       if (!baseDone || (!baseTown && ctx.school && ctx.school.RS)) buildBase();
-      placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
+      placeList = places().sort((a, b) => ((b.ic ? 2 : 0) - (b.spot || b.mg ? 1 : 0)) - ((a.ic ? 2 : 0) - (a.spot || a.mg ? 1 : 0)));   // địa danh chính trước, rồi biểu tượng, rồi chữ to tự né
+      focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
     } else ctx.player.frozen = frozenBefore;
   }
 
@@ -273,18 +279,55 @@ body.rs-modal #bMap{display:none}`;
     icons = []; const taken = [];
     for (const el of root.querySelectorAll('.bar button, .x, .zoom, .hint')) { const r = el.getBoundingClientRect(), o = cv.getBoundingClientRect(); if (r.width) taken.push([r.left - o.left + r.width / 2, r.top - o.top + r.height / 2, r.width / 2 + 3, r.height / 2 + 3]); }
     taken.push([58, h - 110, 52, 52]);   // la bàn
-    const topSafe = Math.max(30, ...taken.filter(q => q[1] < h / 3).map(q => q[1] + q[3]));
+    taken.push([sx(p.x), sy(p.z) + 6, 20, 28]);   // vị trí người chơi ("BẠN")
+    const topSafe = Math.max(30, ...taken.filter(q => q[1] < h / 2).map(q => q[1] + q[3]));
     const free = (x, y, r, rh = r) => { for (const q of taken) if (Math.abs(q[0] - x) < q[2] + r && Math.abs(q[1] - y) < q[3] + rh) return false; taken.push([x, y, r, rh]); return true; }; // chống chồng chữ/biểu tượng
     for (const f of ctx.mapLayers || []) f({ g, sx, sy, zoom, text, bubble, icons, free });   // lớp thêm: vùng ngoài khơi (regions/index.js)
-    // địa danh
-    if (opts.places) for (const L of placeList) {
-      if (!inView(L.x, L.z, 200) || !near(L.x, L.z)) continue; const X = sx(L.x), Y = sy(L.z);
-      if (L.big) { const fs = Math.round(Math.max(13, Math.min(26, zoom * 9))); g.font = `900 ${fs}px system-ui`; const hw = g.measureText(L.n).width / 2 + 4, Y0 = Math.max(Y, topSafe + fs);   // tên khu sát mép trên → hạ xuống dưới hàng nút
-        for (const k of [0, -1.6, 1.6, -3.2, 3.2, 4.8, 6.4]) { const yy = Y0 + k * fs; if (free(X, yy, hw, fs * 0.7)) { text(L.n, X, yy, fs, '#fff3d6'); break; } } if (L.ic) { bubble(X, Y, L.ic, 15, '#e0a030'); icons.push({ x: X, y: Y, t: L.n }); } continue; }
-      if (L.door) { if (zoom < 5) continue; g.beginPath(); g.arc(X, Y, 4, 0, 7); g.fillStyle = '#f0a23a'; g.fill(); if (zoom > 8) { g.font = '900 11px system-ui'; if (free(X, Y - 12, g.measureText(L.n).width / 2 + 3, 8)) text(L.n, X, Y - 12, 11); } icons.push({ x: X, y: Y, t: '🚪 ' + L.n }); continue; }
-      if (L.ic) { if (!free(X, Y, 15) && L.spot) continue; bubble(X, Y, L.ic, 14, L.spot ? '#c77dd8' : '#e0a030'); icons.push({ x: X, y: Y, t: L.n }); if (zoom > 1.6) { g.font = '900 13px system-ui'; const hw = g.measureText(L.n).width / 2 + 3; for (const yy of [Y + 24, Y - 24]) if (free(X, yy, hw, 9)) { text(L.n, X, yy, 13); break; } } continue; }
-      const ext = (L.ext || 10) * zoom; if (ext < 34) continue;
-      const fs = Math.max(11, Math.min(18, ext / 6)), T = L.n.toUpperCase(); g.font = `900 ${fs}px system-ui`; if (free(X, Y, g.measureText(T).width / 2 + 4, fs * 0.7)) text(T, X, Y, fs);
+    // địa danh: vẽ MỌI biểu tượng trước để giữ chỗ trong `taken`, rồi mới đặt nhãn chữ (không bao giờ đè biểu tượng)
+    const icLabels = [];
+    if (opts.places) {
+      for (const L of placeList) {
+        if (!L.ic || !inView(L.x, L.z, 200) || !near(L.x, L.z)) continue;
+        const X = sx(L.x), Y = sy(L.z);
+        if (!free(X, Y, 16)) continue;
+        bubble(X, Y, L.ic, L.big ? 15 : 14, L.spot ? '#c77dd8' : '#e0a030');
+        icons.push({ x: X, y: Y, t: L.tip || L.n });
+        if (!L.big && zoom > 1.6) icLabels.push({ L, X, Y });
+      }
+      for (const L of placeList) {
+        if (!L.big || !inView(L.x, L.z, 200) || !near(L.x, L.z)) continue;
+        const X = sx(L.x), Y = sy(L.z), fs = Math.round(Math.max(13, Math.min(26, zoom * 9)));
+        g.font = `900 ${fs}px system-ui`;
+        const hw = g.measureText(L.n).width / 2 + 4, Y0 = Math.max(Y, topSafe + fs);   // tên khu sát mép trên → hạ xuống dưới hàng nút
+        for (const k of [0, -1.6, 1.6, -3.2, 3.2, 4.8, 6.4]) {
+          const yy = Y0 + k * fs;
+          if (X - hw >= 18 && X + hw <= w - 18 && yy - fs * 0.7 >= topSafe && yy + fs * 0.7 <= h - 20 && free(X, yy, hw, fs * 0.7)) { text(L.n, X, yy, fs, '#fff3d6'); break; }
+        }
+      }
+      for (const { L, X, Y } of icLabels) {
+        g.font = '900 13px system-ui';
+        const hw = g.measureText(L.n).width / 2 + 4;
+        if (X - hw < 18 || X + hw > w - 18) continue;
+        for (const yy of [Y + 24, Y - 24]) {
+          if (yy - 9 >= topSafe && yy + 9 <= h - 20 && free(X, yy, hw, 9)) { text(L.n, X, yy, 13); break; }
+        }
+      }
+      for (const L of placeList) {
+        if (L.big || L.ic || !inView(L.x, L.z, 200) || !near(L.x, L.z)) continue;
+        const X = sx(L.x), Y = sy(L.z);
+        if (L.door) {
+          if (zoom < 5) continue;
+          g.beginPath(); g.arc(X, Y, 4, 0, 7); g.fillStyle = '#f0a23a'; g.fill();
+          if (zoom > 8) { g.font = '900 11px system-ui'; const hw = g.measureText(L.n).width / 2 + 3; if (X - hw >= 18 && X + hw <= w - 18 && free(X, Y - 12, hw, 8)) text(L.n, X, Y - 12, 11); }
+          icons.push({ x: X, y: Y, t: '🚪 ' + L.n });
+          continue;
+        }
+        const ext = (L.ext || 10) * zoom; if (ext < 34) continue;
+        const fs = Math.max(11, Math.min(18, ext / 6)), T = L.n.toUpperCase();
+        g.font = `900 ${fs}px system-ui`;
+        const hw = g.measureText(T).width / 2 + 4;
+        if (X - hw >= 18 && X + hw <= w - 18 && Y - fs * 0.7 >= topSafe && Y + fs * 0.7 <= h - 20 && free(X, Y, hw, fs * 0.7)) text(T, X, Y, fs);
+      }
     }
     // con vật
     if (opts.animals && ctx.animals) for (const A of ctx.animals.list.concat(ctx.animals.flocks || [])) {

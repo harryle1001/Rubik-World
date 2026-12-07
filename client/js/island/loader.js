@@ -88,8 +88,9 @@ export function createLoader(ctx) {
 @keyframes vFly{from{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.2);opacity:0}to{transform:none;opacity:1}}
 @keyframes vWob{from{transform:rotate(-8deg) scale(.94)}to{transform:rotate(8deg) scale(1.04)}}
 @keyframes vIn{to{opacity:1}}@keyframes vSh{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
-.dlc{position:absolute;left:max(13px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));pointer-events:auto;color:#fff;opacity:.6;font:500 11px/1.6 system-ui;letter-spacing:.08em;text-decoration:none;transition:opacity .38s}
-.dlc:hover,.dlc:focus-visible{opacity:.9}
+.dlc{position:absolute;left:max(13px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));pointer-events:auto;color:#fff;opacity:.72;font:600 12px/1.6 system-ui;letter-spacing:.08em;text-decoration:none;transition:opacity .38s}
+.dlc:hover,.dlc:focus-visible{opacity:.95}
+body:has(#accBox:not([hidden])) #ldr{bottom:calc(max(13px,env(safe-area-inset-bottom)) + 34px)}
 @media (prefers-reduced-motion:reduce){#veil .fly,#veil .wob,#veil .sq,#vsh{animation:none!important;opacity:1}}
 @media (prefers-reduced-motion:reduce){#ldr .rk,#ldr .ly,#ldr .stage::after{animation-duration:30s}}`;
   document.head.appendChild(css);

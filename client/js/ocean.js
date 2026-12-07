@@ -156,11 +156,45 @@ const noel = ctx.noel = createNoel(ctx);   // khung cảnh Giáng sinh quanh c�
   act.onclick = () => { if (!cur) return; ctx.onAct && ctx.onAct(cur.label); cur.fn(); };   // emotes.js: cử chỉ mở/gõ cửa, nhặt đồ
   addEventListener('keydown', e => { if (e.code === 'KeyE' && cur && !ctx.player.frozen) { ctx.onAct && ctx.onAct(cur.label); cur.fn(); } });
 }
-// thông báo ngắn
-// đủ lâu cho học sinh lớp 1 đọc (≥ 5 s), luôn có biểu tượng; trên điện thoại "bấm E" → "chạm nút ✋"
+// thông báo ngắn — hàng đợi FIFO + vùng an toàn (không đè nhau, không hiện đè popup/cảnh)
+// đủ lâu cho học sinh lớp 1 đọc (≥ 5 s khi đứng riêng), luôn có biểu tượng; trên điện thoại "bấm E" → "chạm nút ✋"
 const TOUCH = matchMedia('(pointer:coarse)').matches, HAS_ICON = /^\s*(<[^>]+>\s*)*\p{Extended_Pictographic}/u;
 const touchText = t => TOUCH ? t.replace(/([Bb])ấm\s*(<b>)?E(<\/b>)?(?![\wÀ-ỹ])/g, (m, b) => (b === 'B' ? 'Chạm' : 'chạm') + ' nút <b>✋</b>').replace(/<b>E<\/b>/g, '<b>✋</b>') : t;
-ctx.toast = (t, ms = 3000) => { const el = document.getElementById('info'); t = touchText(String(t)); if (!HAS_ICON.test(t)) t = '💬 ' + t; ms = Math.max(ms, 5000); el.innerHTML = t; el.style.opacity = 1; clearTimeout(ctx._tt); ctx._tt = setTimeout(() => el.style.opacity = 0, ms); };
+const toastQ = []; let toastCur = null, toastBusy = false, toastAt = 0;
+const toastBlocked = () => document.body.classList.contains('rs-modal') || document.body.classList.contains('st-cut') || !!(ctx.intro && ctx.intro.open) || !!(ctx.skills && ctx.skills.screen) || !!(ctx.worldMap && ctx.worldMap.open) || !!document.querySelector('#accBox:not([hidden]), #quiz:not([hidden]), #tame:not([hidden])');
+function pumpToast() {
+  clearTimeout(ctx._tt);
+  const el = document.getElementById('info');
+  if (toastBlocked()) {
+    if (toastBusy) { el.style.opacity = 0; toastBusy = false; if (toastCur) toastQ.unshift(toastCur); toastCur = null; }
+    ctx._tt = setTimeout(pumpToast, 300);
+    return;
+  }
+  if (toastBusy) {
+    toastBusy = false; toastCur = null; el.style.opacity = 0;
+    if (toastQ.length) ctx._tt = setTimeout(pumpToast, 262);
+    return;
+  }
+  const next = toastQ.shift();
+  if (!next) return;
+  toastBusy = true; toastCur = next; toastAt = performance.now();
+  el.innerHTML = next.html; el.style.opacity = 1;
+  const dur = toastQ.length ? Math.max(2600, Math.min(next.ms, 4000)) : next.ms;
+  ctx._tt = setTimeout(pumpToast, dur);
+}
+ctx.toast = (t, ms = 3000) => {
+  t = touchText(String(t));
+  if (!HAS_ICON.test(t)) t = '💬 ' + t;
+  const dur = Math.max(ms, 5000);
+  if ((toastCur && toastCur.html === t) || (toastQ.length && toastQ[toastQ.length - 1].html === t)) return;
+  if (toastQ.length >= 5) toastQ.shift();
+  toastQ.push({ html: t, ms: dur });
+  if (!toastBusy) pumpToast();
+  else if (toastQ.length === 1) {
+    const left = Math.max(262, 2600 - (performance.now() - toastAt));
+    clearTimeout(ctx._tt); ctx._tt = setTimeout(pumpToast, left);
+  }
+};
 // tên & màu áo người chơi (lưu trên máy)
 ctx.playerName = localStorage.getItem('island.name') || ('Bạn nhỏ ' + Math.floor(100 + Math.random() * 900)); localStorage.setItem('island.name', ctx.playerName);
 ctx.hue = +(localStorage.getItem('island.hue') || Math.floor(Math.random() * 360)); localStorage.setItem('island.hue', ctx.hue);

@@ -146,7 +146,7 @@ export function createSecrets(ctx, forest, magic) {
     const bar = wm.querySelector('.bar'), btn = document.createElement('button'); btn.dataset.forest = 1; btn.textContent = '🌲 Rừng Phép Thuật'; bar.appendChild(btn);
     const box = document.createElement('div'); box.className = 'dex'; box.hidden = true; box.style.textAlign = 'center'; wm.appendChild(box);
     const cv = document.createElement('canvas'); cv.width = cv.height = 610;
-    btn.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) draw(); };
+    btn.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) { box.style.top = Math.max(64, Math.ceil(bar.getBoundingClientRect().bottom + 8)) + 'px'; draw(); } };
     function draw() {
       const g = cv.getContext('2d'), R = FOREST.r + 13, s = cv.width / (2 * R), X = v => (v - FOREST.v + R) * s, Y = u => (u - FOREST.u + R) * s;   // x = v (đông →), y = u (nam ↓)
       g.fillStyle = '#16323a'; g.fillRect(0, 0, cv.width, cv.height);

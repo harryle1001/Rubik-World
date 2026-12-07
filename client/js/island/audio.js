@@ -80,9 +80,9 @@ export function createAudio(ctx) {
     const night = await load('music-night'); if (night) { nightMusic.setBuffer(night); nightMusic.setLoop(true); nightMusic.setVolume(0); nightMusic.play(); }
     Object.values(STEPS).flat().concat(Object.values(SFX).flat()).forEach(load); // tải trước
   }
-  const start = () => { if (!on) return; if (listener.context.state !== 'running') listener.context.resume(); init(); };
-  document.addEventListener('visibilitychange', () => { const ac = listener.context; if (document.hidden) { if (ac.state === 'running') ac.suspend(); } else if (on && ac.state === 'suspended') ac.resume(); });   // ẩn tab/khoá máy: dừng cả bộ trộn âm (đỡ tốn pin), quay lại thì phát tiếp
-  addEventListener('pointerdown', start); addEventListener('keydown', start); // bật ở mọi lần chạm (trình duyệt chỉ cho phát âm thanh sau khi người chơi chạm)
+  const start = () => { if (!on) return; if (listener.context.state !== 'running') listener.context.resume().catch(() => {}); init(); };
+  document.addEventListener('visibilitychange', () => { const ac = listener.context; if (document.hidden) { if (ac.state === 'running') ac.suspend(); } else if (on && ac.state === 'suspended') ac.resume().catch(() => {}); });   // ẩn tab/khoá máy: dừng cả bộ trộn âm (đỡ tốn pin), quay lại thì phát tiếp
+  for (const ev of ['pointerdown', 'touchstart', 'click', 'keydown']) addEventListener(ev, start, { capture: true, passive: true }); // mở AudioContext ở lần chạm/click/phím đầu (kể cả khi nút con gọi stopPropagation)
   const setOn = v => { on = v; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} if (on) start(); listener.setMasterVolume(on ? 1 : 0); ctx.toast && ctx.toast(on ? '🔊 Bật âm thanh' : '🔇 Tắt âm thanh', 1200); };
   addEventListener('keydown', e => { if (e.code === 'KeyN') setOn(!on); });
   if (!on) listener.setMasterVolume(0);
@@ -203,7 +203,7 @@ export function createAudio(ctx) {
   {
     const css = document.createElement('style');
     css.textContent = `#mixBox{position:fixed;z-index:29;right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 55px);width:min(calc(100vw - 24px),377px);box-sizing:border-box;padding:13px 16px;border-radius:16px;background:#101a2ee6;color:#f2f4ff;font:600 14px system-ui;box-shadow:0 6px 18px #0006;display:grid;grid-template-columns:auto 1fr 2.6em;gap:8px 10px;align-items:center}
-#mixBox input[type=range]{accent-color:#ffc23e;min-width:0}#mixBox span{text-align:right;font-variant-numeric:tabular-nums}#mixBox label{grid-column:1/-1;display:flex;gap:8px;align-items:center}body.rs-modal #mixBox{display:none}`;
+#mixBox input[type=range]{accent-color:#ffc23e;min-width:0}#mixBox span{text-align:right;font-variant-numeric:tabular-nums}#mixBox label{grid-column:1/-1;display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}body.rs-modal #mixBox{display:none}`;
     document.head.appendChild(css);
     const btn = document.createElement('button'); btn.id = 'bMix'; btn.textContent = '🎚️ Âm thanh'; btn.title = 'Âm lượng nhạc, hiệu ứng, giọng nói (N: tắt/bật)';
     (document.getElementById('moreMenu') || document.body).appendChild(btn);
@@ -219,5 +219,5 @@ export function createAudio(ctx) {
     addEventListener('pointerdown', e => { if (!box.hidden && !box.contains(e.target) && e.target !== btn) box.hidden = true; }, true);
   }
   ctx.voiceVol = () => (on ? mix.voice : 0);   // lời đọc (nếu có TTS) dùng mức giọng nói
-  return { update, listener, start, get on() { return on; }, get ready() { return ready; }, setOn, get music() { return Object.keys(tracks).map(k => k + ':' + tracks[k].w.toFixed(2)).join(' ') + ' · ' + activity() + ' · nhịp ' + layerW.toFixed(2); }, bus, mix };
+  return { update, listener, start, get ctx() { return listener.context; }, getCtx: () => listener.context, get started() { return ready && listener.context.state === 'running'; }, get on() { return on; }, get ready() { return ready; }, setOn, get music() { return Object.keys(tracks).map(k => k + ':' + tracks[k].w.toFixed(2)).join(' ') + ' · ' + activity() + ' · nhịp ' + layerW.toFixed(2); }, bus, mix };
 }

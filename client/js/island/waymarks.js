@@ -56,7 +56,11 @@ export function createWaymarks(ctx) {
 
   // ---------- thẻ HUD ----------
   const css = document.createElement('style');
-  css.textContent = `#wmk{position:fixed;left:50%;bottom:calc(max(13px,env(safe-area-inset-bottom)) + 89px);transform:translateX(-50%);z-index:24;background:#fff3d6ee;color:#4a3218;border:2px solid #7a5a2e;border-radius:13px;padding:5px 13px;font:800 13px/1.6 system-ui;box-shadow:0 3px 0 #7a5a2e;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden}#wmk b{font-size:11px;color:#7a5a2e;display:block;text-align:center}body.rs-modal #wmk,body.st-cut #wmk{display:none}`;
+  css.textContent = `#wmk{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 232px);z-index:24;background:#fff3d6ee;color:#4a3218;border:2px solid #7a5a2e;border-radius:13px;padding:6px 13px;font:800 14px/1.5 system-ui;box-shadow:0 3px 0 #7a5a2e;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 84px);overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}#wmk b{font-size:12px;color:#7a5a2e;display:block;text-align:center}
+@media (pointer:coarse) and (max-height:750px) and (orientation:portrait){#wmk{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 215px)}}
+@media (max-height:500px) and (orientation:landscape){#wmk{left:max(12px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 84px);bottom:auto;max-width:min(320px,36vw)}}
+@media (pointer:fine){#wmk{left:50%;transform:translateX(-50%);top:auto;bottom:calc(max(13px,env(safe-area-inset-bottom)) + 128px);max-width:92vw}}
+body.rs-modal #wmk,body.st-cut #wmk,body.hudOpen #wmk,body.mg-on #wmk{display:none}`;
   document.head.appendChild(css);
   const el = document.createElement('div'); el.id = 'wmk'; el.hidden = true; document.body.appendChild(el);
   let near = null, tick = 0, lastHtml = '';
