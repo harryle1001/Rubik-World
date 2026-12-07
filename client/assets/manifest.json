@@ -5280,16 +5280,16 @@
    "cu": true
   },
   "models/kit/prop_inner_tube.glb": {
-   "tris": 344,
+   "tris": 2264,
    "mats": 1,
-   "kb": 6,
-   "tex": false,
+   "kb": 131,
+   "tex": true,
    "anim": 0,
    "skin": false,
    "h": 0.19,
    "w": 1,
-   "dPal": 30,
-   "sz": 6528,
+   "dPal": 0,
+   "sz": 134040,
    "cu": true
   },
   "models/kit/prop_jewel.glb": {
@@ -5722,16 +5722,16 @@
    "cu": true
   },
   "models/kit/prop_umbrella_cute.glb": {
-   "tris": 398,
-   "mats": 0,
-   "kb": 11,
-   "tex": false,
+   "tris": 2668,
+   "mats": 1,
+   "kb": 60,
+   "tex": true,
    "anim": 0,
    "skin": false,
    "h": 1,
    "w": 1.39,
    "dPal": 0,
-   "sz": 10992,
+   "sz": 61360,
    "cu": true
   },
   "models/kit/prop_urn.glb": {
@@ -6478,14 +6478,14 @@
   "models/kit/sport_ball_volley.glb": {
    "tris": 696,
    "mats": 1,
-   "kb": 10,
-   "tex": false,
+   "kb": 111,
+   "tex": true,
    "anim": 0,
    "skin": false,
    "h": 0.21,
    "w": 0.21,
-   "dPal": 30,
-   "sz": 10320,
+   "dPal": 0,
+   "sz": 113536,
    "cu": true
   },
   "models/kit/sport_bench.glb": {

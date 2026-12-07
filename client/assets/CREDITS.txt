@@ -337,3 +337,6 @@ models/kit/ld_statue_horse.glb
 models/kit/ld_crystal_a.glb, ld_crystal_b.glb
   Quaternius – Ultimate RPG Pack, CC0 1.0 — https://quaternius.com/packs/ultimaterpg.html
   (Crystal1, Crystal5; căn giữa và nén Meshopt).
+
+models/kit/prop_inner_tube.glb, prop_umbrella_cute.glb, sport_ball_volley.glb (nâng cấp hình khối + texture 2026-12-07)
+  Dựng lại từ concept CC0/nội bộ bằng Blender + PBR texture bake 1024x1024, PBR Material, nén Meshopt; giữ nguyên tên kit và bản quyền CC0.
