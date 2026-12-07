@@ -85,25 +85,29 @@ export function createSmooth(ctx) {
   const prewarmDepth = (objs, useAsync = false) => {
     const R = ctx.renderer;
     if (!R.shadowMap || !R.shadowMap.enabled) return Promise.resolve();
-    const ps = [];
-    for (const o of objs) {
-      if (!o.castShadow || !o.material) continue;
-      const ms = Array.isArray(o.material) ? o.material : (one[0] = o.material, one);
-      const prevM = o.material;
-      for (const m of ms) {
-        if (!m) continue;
-        const [dk, dm] = depthFor(o, m);
-        if (seenDepth.has(dk)) continue;
-        seenDepth.add(dk);
-        try {
-          o.material = dm;
-          const it = f => f(o);
-          if (useAsync) ps.push(R.compileAsync({ traverse: it, traverseVisible: it }, ctx.camera, ctx.scene));
-          else R.compile({ traverse: it, traverseVisible: it }, ctx.camera, ctx.scene);
-        } catch (e) {}
-        finally { o.material = prevM; }
+    const ps = [], prevFog = ctx.scene.fog;
+    // WebGLShadowMap truyền scene = null (_emptyScene, fog = null) khi vẽ bóng → phải tắt fog lúc biên dịch depth để khớp cacheKey
+    ctx.scene.fog = null;
+    try {
+      for (const o of objs) {
+        if (!o.castShadow || !o.material) continue;
+        const ms = Array.isArray(o.material) ? o.material : (one[0] = o.material, one);
+        const prevM = o.material;
+        for (const m of ms) {
+          if (!m) continue;
+          const [dk, dm] = depthFor(o, m);
+          if (seenDepth.has(dk)) continue;
+          seenDepth.add(dk);
+          try {
+            o.material = dm;
+            const it = f => f(o);
+            if (useAsync) ps.push(R.compileAsync({ traverse: it, traverseVisible: it }, ctx.camera, ctx.scene));
+            else R.compile({ traverse: it, traverseVisible: it }, ctx.camera, ctx.scene);
+          } catch (e) {}
+          finally { o.material = prevM; }
+        }
       }
-    }
+    } finally { ctx.scene.fog = prevFog; }
     return ps.length ? Promise.all(ps).catch(() => {}) : Promise.resolve();
   };
   const objPos = (o, out) => {
@@ -165,7 +169,7 @@ export function createSmooth(ctx) {
     items.sort((a, b) => a.d2 - b.d2);
     if (!items.length && !depthItems.length && !texs.length) return Promise.resolve();
     const veiled = !!(ctx.veiled || (ctx.loading && ctx.loading.veil));
-    const stepSize = veiled ? 13 : 3;   // đã gộp biến thể trùng → mỗi bó chỉ chứa biến thể duy nhất
+    const stepSize = veiled ? 13 : 1;   // đã gộp biến thể trùng → khi đang chơi chỉ 1 biến thể/lượt để không vượt ngân sách khung
     const tasks = [];
     for (let i = 0; i < items.length; i += stepSize) {
       const slice = items.slice(i, i + stepSize);

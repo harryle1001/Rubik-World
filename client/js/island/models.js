@@ -41,6 +41,7 @@ export async function scatterModel(scene, name, transforms, cell = 0) {
       im.castShadow = im.receiveShadow = true; im.userData.itemR = r0 * sMax; im.computeBoundingSphere(); im.name = 'scatter-' + name; scene.add(im); out.push(im);
     }
   }
+  if (out.length && scene.userData && scene.userData.onModelReady) scene.userData.onModelReady(out);
   return out;
 }
 

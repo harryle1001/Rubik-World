@@ -283,7 +283,7 @@ export function createTerrain(scene) {
       }
       fill(set.near, a); if (set.far) fill(set.far, b); if (set.lod) fill(set.lod, c);
     };
-    Promise.all([kitGeo(kind), def.lod ? kitGeo(kind, true) : null]).then(([g, l]) => { set.geo = g; set.lodGeo = l; set.build(); });
+    Promise.all([kitGeo(kind), def.lod ? kitGeo(kind, true) : null]).then(([g, l]) => { set.geo = g; set.lodGeo = l; set.build(); if (scene.userData && scene.userData.onModelReady) scene.userData.onModelReady([set.near, set.far, set.lod].filter(Boolean)); });
     lodSets.push(set); KS[kind] = set; return set;
   }
   // thêm vật: [x, y, z, tỷ lệ, xoay, màu (tô lên phần lá/hoa/đá)] — dùng được từ file khác qua terrain.nature.add()

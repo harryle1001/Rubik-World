@@ -143,6 +143,7 @@ const terrain = createTerrain(scene);
 terrain.state.camera = camera;   // cây/đá chỉ dựng trong hình nón nhìn (terrain.js)
 const ctx = { scene, camera, renderer, terrain, colliders: terrain.colliders, loading };
 const smooth = createSmooth(ctx); // ctx.idle / ctx.yieldFrame / ctx.slice: chia việc nặng qua nhiều khung (smooth.js)
+scene.userData.onModelReady = list => { if (!ctx.warmed || ctx.mgActive || !ctx.prewarm) return; ctx.prewarm({ traverse: f => { for (const o of list) if (o) o.traverse(f); } }); };
 const meadow = ctx.meadow = createMeadow(ctx);   // thảm cỏ & hoa dại vẽ tay quanh người chơi + vân đất chi tiết (paint/meadow.js)
 const shore = ctx.shore = createShore(ctx);   // bờ hồ bán nguyệt: cuội, lau sậy, hoa súng, chuồn chuồn (paint/shore.js)
 const bamboo = ctx.bamboo = createBamboo(ctx);   // bụi tre bìa rừng Đền và Đồi thông (paint/bamboo.js)
@@ -309,8 +310,11 @@ window.__trailerStepScene = (sceneId, localT, dt = 1 / 60) => {
 function warm() {
   weather.patchGrounds && weather.patchGrounds();
   perf.flush && perf.flush();
-  ctx.warmSig = scene.children.length + ':' + perf.list.length;
-  const pw = ctx.prewarmNow ? ctx.prewarmNow(scene) : (ctx.prewarm ? ctx.prewarm(scene) : Promise.resolve());
+  const n0 = scene.children.length;
+  const run = () => ctx.prewarmNow ? ctx.prewarmNow(scene) : (ctx.prewarm ? ctx.prewarm(scene) : Promise.resolve());
+  const pw = run().then(() => {
+    if (scene.children.length !== n0) { perf.flush && perf.flush(); return run(); }
+  }).then(() => { ctx.warmSig = scene.children.length + ':' + perf.list.length; });
   const T = new Set(); scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) T.add(v); } });
   for (const t of T) renderer.initTexture(t);
   return pw;
@@ -388,7 +392,7 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   // biên dịch ĐÚNG biến thể: cảnh vẽ vào render target hậu kỳ (warm()). Sau đó: mỗi 1,6 s, nếu cảnh có vật mới (khu/model nạp thêm,
   // đèn đêm bật…) → biên dịch trước phần mới.
   if (!ctx.warmed && school.ready && (player.hero || player.heroFailed) && (ctx.warmT = (ctx.warmT || 0) + dt) > 0.382) { ctx.warmed = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob); warm().finally(() => { loading.end(wj); requestAnimationFrame(() => requestAnimationFrame(() => loading.lift())); }); setTimeout(() => loading.lift(), 13000); }   // máy chậm: tối đa 13 s rồi mở màn che
-  else if (ctx.warmed && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + perf.list.length; if (sig !== ctx.warmSig && !ctx.mgActive) { ctx.warmSig = sig; ctx.prewarm(scene, false); } }   // chỉ phần CHƯA biên dịch, chia nhiều khung (smooth.js); đang chơi mini game: không biên dịch đồ của game
+  else if (ctx.warmed && (ctx.warmT += dt) > 0.45) { ctx.warmT = 0; const sig = scene.children.length + ':' + perf.list.length; if (sig !== ctx.warmSig && !ctx.mgActive) { ctx.warmSig = sig; ctx.prewarm(scene, false); } }   // chỉ phần CHƯA biên dịch, chia nhiều khung (smooth.js); đang chơi mini game: không biên dịch đồ của game
   // bóng đổ thưa (điện thoại): vẽ lại bản đồ bóng mỗi 2 khung (cây/nhà đứng yên; người/xe ở 30 Hz vẫn mượt) → pass bóng tốn ½
   if (ctx.shadowHold || (ctx.qualityLevel || 0) >= 3) renderer.shadowMap.autoUpdate = false;   // trong không gian kín / mức 3: giữ nguyên, không vẽ lại bóng
   else if (CFG.isMobile) { renderer.shadowMap.autoUpdate = false; if ((ctx.shF = (ctx.shF || 0) + 1) % 2 === 1) renderer.shadowMap.needsUpdate = true; }
