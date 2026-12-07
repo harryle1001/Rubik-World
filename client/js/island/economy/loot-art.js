@@ -92,7 +92,33 @@ export function lootModel(id) {
 }
 
 // ---------- biểu tượng 2D chụp từ model (cùng ánh sáng toon, nền trong) ----------
-const icons = new Map(); let rig = null;
+const icons = new Map(); let rig = null, snapLock = Promise.resolve();
+function ensureRig() {
+  const S = 96;
+  if (!rig) {
+    const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.05, 10);
+    scene.add(new THREE.HemisphereLight('#fff6e8', '#b9a4c8', 1.15)); const d = new THREE.DirectionalLight('#fff0d2', 2.1); d.position.set(1.6, 2.6, 2); scene.add(d);
+    rig = { scene, cam, rt: new THREE.WebGLRenderTarget(S, S, { samples: 0 }), buf: new Uint8Array(S * S * 4), S };
+  }
+  return rig;
+}
+function renderRig(o, bs, renderer) {
+  const r = ensureRig();
+  r.scene.add(o);
+  const dist = bs.radius * 1.08 / Math.sin(15 * Math.PI / 180), v = bs.view || [0.62, 0.52, 0.58];
+  r.cam.position.set(bs.center.x + dist * v[0], bs.center.y + dist * v[1], bs.center.z + dist * v[2]); r.cam.lookAt(bs.center); r.cam.updateMatrixWorld();
+  const prev = renderer.getRenderTarget(), pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
+  renderer.setRenderTarget(r.rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(r.scene, r.cam);
+  return { r, prev, pc, pa };
+}
+function finishRig(id, buf, S) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'), im = g.createImageData(S, S);
+  const enc = x => Math.round(255 * Math.min(1, x <= 0.0031308 ? x * 12.92 : 1.055 * Math.pow(x, 1 / 2.4) - 0.055));   // tuyến tính → sRGB (render target không tự đổi)
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = ((S - 1 - y) * S + x) * 4, j = (y * S + x) * 4, a = Math.max(buf[i + 3] / 255, 1e-3);
+    im.data[j] = enc(buf[i] / 255 / a); im.data[j + 1] = enc(buf[i + 1] / 255 / a); im.data[j + 2] = enc(buf[i + 2] / 255 / a); im.data[j + 3] = buf[i + 3]; }
+  g.putImageData(im, 0, 0);
+  const url = cv.toDataURL('image/png'); icons.set(id, url); return url;
+}
 export function lootIcon(id, renderer) {
   if (icons.has(id)) return icons.get(id);
   if (!renderer) return null;
@@ -100,27 +126,32 @@ export function lootIcon(id, renderer) {
 }
 /** chụp 1 vật bất kỳ thành biểu tượng 96 px (dùng chung cho đồ mặc/chổi — economy/wear-art.js); key = khoá cache lootImg */
 export function snapIcon(id, o, bs, renderer) {
-  const S = 96;
-  if (!rig) {
-    const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.05, 10);
-    scene.add(new THREE.HemisphereLight('#fff6e8', '#b9a4c8', 1.15)); const d = new THREE.DirectionalLight('#fff0d2', 2.1); d.position.set(1.6, 2.6, 2); scene.add(d);
-    rig = { scene, cam, rt: new THREE.WebGLRenderTarget(S, S, { samples: 4 }), buf: new Uint8Array(S * S * 4) };
-  }
-  rig.scene.add(o);
-  const dist = bs.radius * 1.08 / Math.sin(15 * Math.PI / 180), v = bs.view || [0.62, 0.52, 0.58];
-  rig.cam.position.set(bs.center.x + dist * v[0], bs.center.y + dist * v[1], bs.center.z + dist * v[2]); rig.cam.lookAt(bs.center); rig.cam.updateMatrixWorld();
-  const prev = renderer.getRenderTarget(), pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
-  renderer.setRenderTarget(rig.rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(rig.scene, rig.cam);
-  renderer.readRenderTargetPixels(rig.rt, 0, 0, S, S, rig.buf);
-  renderer.setRenderTarget(prev); renderer.setClearColor(pc, pa); rig.scene.remove(o);
-  const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'), im = g.createImageData(S, S), B = rig.buf;
-  const enc = x => Math.round(255 * Math.min(1, x <= 0.0031308 ? x * 12.92 : 1.055 * Math.pow(x, 1 / 2.4) - 0.055));   // tuyến tính → sRGB (render target không tự đổi)
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = ((S - 1 - y) * S + x) * 4, j = (y * S + x) * 4, a = Math.max(B[i + 3] / 255, 1e-3);
-    im.data[j] = enc(B[i] / 255 / a); im.data[j + 1] = enc(B[i + 1] / 255 / a); im.data[j + 2] = enc(B[i + 2] / 255 / a); im.data[j + 3] = B[i + 3]; }
-  g.putImageData(im, 0, 0);
-  const url = cv.toDataURL('image/png'); icons.set(id, url); return url;
+  const { r, prev, pc, pa } = renderRig(o, bs, renderer);
+  renderer.readRenderTargetPixels(r.rt, 0, 0, r.S, r.S, r.buf);
+  renderer.setRenderTarget(prev); renderer.setClearColor(pc, pa); r.scene.remove(o);
+  return finishRig(id, r.buf, r.S);
+}
+export function snapIconAsync(id, o, bs, renderer) {
+  const run = async () => {
+    const { r, prev, pc, pa } = renderRig(o, bs, renderer);
+    try {
+      if (typeof renderer.readRenderTargetPixelsAsync === 'function') await renderer.readRenderTargetPixelsAsync(r.rt, 0, 0, r.S, r.S, r.buf);
+      else renderer.readRenderTargetPixels(r.rt, 0, 0, r.S, r.S, r.buf);
+    } finally {
+      renderer.setRenderTarget(prev); renderer.setClearColor(pc, pa); r.scene.remove(o);
+    }
+    return finishRig(id, r.buf, r.S);
+  };
+  return (snapLock = snapLock.then(run, run));
 }
 /** <img> cho HTML (cặp, cửa hàng, thông báo); '' khi chưa chụp → nơi gọi giữ emoji dự phòng */
 export const lootImg = (id, px = 34) => { const u = icons.get(id); return u ? `<img class="lootIc" src="${u}" width="${px}" height="${px}" alt="" draggable="false">` : ''; };
-/** chụp sẵn mọi biểu tượng (gọi lúc rảnh: ~1 ms/món) */
-export function warmLootIcons(renderer, idle) { const L = LOOT_IDS.filter(id => !icons.has(id)); const step = () => { const id = L.shift(); if (!id) return; try { lootIcon(id, renderer); } catch (e) { icons.set(id, null); } if (L.length) (idle || setTimeout)(step); }; step(); }
+/** chụp sẵn mọi biểu tượng (PBO bất đồng bộ, không chặn GPU bằng readPixels đồng bộ) */
+export function warmLootIcons(renderer, idle) {
+  const L = LOOT_IDS.filter(id => !icons.has(id));
+  const step = () => {
+    const id = L.shift(); if (!id || (renderer.getContext().isContextLost && renderer.getContext().isContextLost())) return;
+    snapIconAsync(id, lootModel(id), geoOf(id).boundingSphere, renderer).catch(() => icons.set(id, null)).finally(() => { if (L.length) setTimeout(step, 120); });
+  };
+  if (L.length) setTimeout(step, 120);
+}
