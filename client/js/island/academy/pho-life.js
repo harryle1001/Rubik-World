@@ -8,6 +8,7 @@ import { vc, hw } from './alley.js';
 import { PHO2 } from './pho2.js';
 import { dressWizard } from './practice.js';
 import { CFG } from '../config.js';
+import { freeAll, freeHero } from '../free.js';
 
 const COL = ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0', '#c9a24a'];
 // tuyến đi (u, v): phố cũ dọc tim lối u 26 → −84 (lệch trái/phải), phố mới hình chữ U
@@ -19,18 +20,20 @@ export function createPhoLife(ctx, { Y, toWorld }) {
   let G = null, people = [];
   const gy = (u, v) => { const [x, z] = toWorld(u, v); return heightLocal(u, v, x, z); };
   function build() {
-    if (G) return; G = new THREE.Group(); G.name = 'academy-pho-life'; ctx.scene.add(G);
+    if (G) return; const g = G = new THREE.Group(); g.name = 'academy-pho-life'; ctx.scene.add(g);
     for (const [street, routes] of [['old', [OLD(-1), OLD(1)]], ['new', [NEW(), NEW().reverse()]]]) for (let i = 0; i < N; i++) {
       const path = routes[i % 2], m = { street, path, k: Math.floor((i / N) * path.length), f: 0, wait: 0, hero: null, pos: new THREE.Vector3(), adult: i % 3 === 1, grnd: street === 'old' };
       people.push(m);
       const kind = STUDENTS[(i * 7 + (street === 'old' ? 1 : 4)) % STUDENTS.length];
       loadHero(kind, m.adult ? 1.66 : 1.36, m.adult ? { role: 'shopper', shirt: COL[i % 5], pants: '#2a2a30', old: i % 2 === 0 } : null).then(h => {
-        if (!h || !G) return; h.npc = true; m.hero = h; G.add(h.model); h.anim.play(h.set.walk, 0); m.clip = 'walk';
+        if (!h) return;
+        if (G !== g) { freeHero(h); return; }
+        h.npc = true; m.hero = h; g.add(h.model); h.anim.play(h.set.walk, 0); m.clip = 'walk';
         if (!MOB && i % 2 === 0) dressWizard(h, COL[(i + 2) % 5], m.adult ? COL[(i + 2) % 5] : null);
       });
     }
   }
-  function unbuild() { if (!G) return; ctx.scene.remove(G); G = null; people = []; }
+  function unbuild() { if (!G) return; ctx.scene.remove(G); freeAll(G); G = null; people = []; newG = null; }
   const play = (m, c) => { if (m.clip !== c) { m.clip = c; m.hero.anim.play(m.hero.set[c] || m.hero.set.idle, 0.3); } };
   let newG = null, findT = 0;   // nhóm phố mới: tìm theo tên 1 lần/s khi chưa có (getObjectByName duyệt cả cảnh — mỗi khung tốn ~2 ms trên điện thoại)
   function update(dt) {

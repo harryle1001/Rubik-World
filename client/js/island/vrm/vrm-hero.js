@@ -11,6 +11,7 @@ import { setHairStyle, HAIRS } from './vrm-hair.js';
 import { emoteClips, makeBook } from './vrm-emotes.js';
 import { CFG } from '../config.js';
 import { animCtl } from '../models.js';
+import { freeAll } from '../free.js';
 
 export const NAMES = { idle: 'Idle', walk: 'Walking_A', run: 'Running_A', jump: 'Jump_Idle', cheer: 'Cheer', interact: 'Interact', pickup: 'PickUp', sit: 'Sit_Chair', floor: 'Sit_Floor_Idle', no: 'Head_No', hit: 'Hit_A', use: 'Use_Item',
   wave: 'Wave', joy: 'Joy_Jump', read: 'Read', cast: 'Cast', celebrate: 'Celebrate', bow: 'Bow',
@@ -91,7 +92,7 @@ export async function loadVrmHero(look = {}, opt = {}) {
     tris: bodyTris + fit.tris, prims, happyUntil: 0, vrmMode: 'full', look: { ...look, base }, fit, isVrm: true, loadMs: 0,
     setHouse: id => { fit.setHouse(id); tint(vrm, { bow: bowOf(id) }); },
     setLook(L) { tint(vrm, { hair: L.hair, eye: L.eye, skin: SKINS[L.skin | 0], bow: L.house ? bowOf(L.house) : null }); if (L.house) fit.setHouse(L.house); Object.assign(hero.look, L); },
-    dispose() { outer.removeFromParent(); mixer.stopAllAction(); vrm.scene.traverse(o => { if (o.isMesh && !o.geometry.userData.shared) { o.geometry.dispose(); } }); for (const me of fit.group) me.geometry.dispose(); },
+    dispose() { outer.removeFromParent(); mixer.stopAllAction(); mixer.uncacheRoot(vrm.scene); if (vrm.lookAt) vrm.lookAt.target = null; freeAll(outer); },
     // biểu cảm trong sec giây: 'happy' | 'surprised' | 'sad' | 'angry' | 'calm' (trả lời đúng/sai, chào…)
     feel(name, sec = 1.618) { hero.feelName = FEEL[name] ? name : null; hero.feelUntil = performance.now() + sec * 1000; },
     // mắt nhìn theo điểm (thế giới) — đầu do lookAtTarget (characters.js) xoay; null = nhìn thẳng

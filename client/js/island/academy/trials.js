@@ -184,7 +184,7 @@ export function createTrials(ctx, magic, { Y, toWorld }) {
     G.add(base, pil, gem); G.position.copy(pos); ctx.scene.add(G);
     const bx = { x0: x - 0.7, x1: x + 0.7, z0: z - 0.7, z1: z + 0.7, top: Y + 3 }; G.userData.box = bx; ctx.boxes && ctx.boxes.push(bx);
   }
-  function unbuild() { if (!G) return; const k = ctx.boxes ? ctx.boxes.indexOf(G.userData.box) : -1; if (k >= 0) ctx.boxes.splice(k, 1); ctx.scene.remove(G); freeAll(G); G = gem = null; }
+  function unbuild() { if (run && run.id === 'aim') close(); if (crys) { freeAll(crys); crys = null; } if (!G) return; const k = ctx.boxes ? ctx.boxes.indexOf(G.userData.box) : -1; if (k >= 0) ctx.boxes.splice(k, 1); ctx.scene.remove(G); freeAll(G); G = gem = null; }
   function update(dt, t) {
     if (!G) return; gem.rotation.y = t * 1.3; gem.position.y = 3.6 + Math.sin(t * 2) * 0.13;
     if (!run && !box && ctx.player.pos.distanceTo(pos) < 3.4) ctx.offer('🏆 Bia Thử Thách', menu, 8);

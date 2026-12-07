@@ -13,7 +13,7 @@ import { C } from './plan.js';
 import { loadHero, STUDENTS } from '../characters.js';
 import { dressWizard } from './practice.js';
 import { CFG } from '../config.js';
-import { freeTex, freeAll } from '../free.js';
+import { freeTex, freeAll, freeHero } from '../free.js';
 import { applyBaked } from '../baked.js';
 
 const PI = Math.PI, AU = 21, AV = 34, PU = 82, PV = 80;   // tâm sân (u, v), bán trục
@@ -78,7 +78,7 @@ export function createBroom(ctx, magic, { Y, toWorld, toLocal }) {
   function paint(next) { RINGS.forEach((_, i) => rings.setColorAt(i, col.set(i < next ? '#ffd25a' : i === next ? (QUIZ.has(i) ? '#e6b0ff' : '#7ad0ff') : next < 0 ? (QUIZ.has(i) ? '#b89adf' : '#9fc6e6') : '#5a6a80'))); rings.instanceColor.needsUpdate = true; }
   function unbuild() {
     if (!G) return; if (run) stop(false);
-    ctx.scene.remove(G); G.traverse(o => { if (o.isMesh && !o.isInstancedMesh) o.geometry.dispose(); }); freeAll(G); G = null;
+    ctx.scene.remove(G); freeAll(G); G = null; M = null;
     for (const x of boxes) { const i = ctx.boxes.indexOf(x); if (i >= 0) ctx.boxes.splice(i, 1); } boxes = [];
     for (let i = ctx.colliders.length - 1; i >= 0; i--) if (ctx.colliders[i].broom) ctx.colliders.splice(i, 1);
   }
@@ -157,11 +157,11 @@ export function createBroom(ctx, magic, { Y, toWorld, toLocal }) {
   // Giờ thi đấu 15:00–17:30 (và mọi lúc nếu chưa có ai bay). Nhà Long (đỏ) gặp Nhà Phụng (xanh). Điện thoại 4 cầu thủ.
   let M = null;
   function buildMatch() {
-    const n = CFG.isMobile ? 4 : 6, fl = [];
+    const g = G, n = CFG.isMobile ? 4 : 6, fl = [];
     for (let i = 0; i < n; i++) {
       const f = { i, team: i % 2, hero: null, br: null, ph: i * 1.05, r: 9 + (i % 3) * 5, h: 4 + (i % 3) * 3.4 }; fl.push(f);
-      loadHero(STUDENTS[(i * 7) % STUDENTS.length], 1.36).then(h => { if (!h || !G) return; f.hero = h; h.npc = true; G.add(h.model); h.anim.play(h.set.sit || h.set.idle, 0); dressWizard(h, f.team ? '#3a6fc4' : '#c8302c', CFG.isMobile ? null : (f.team ? '#3a6fc4' : '#c8302c'));
-        loadModel('alley/broom').then(m => { if (m && G) { m.scale.setScalar(1.3); m.position.set(0, 0.42 / h.model.scale.y, 0.15 / h.model.scale.y); m.scale.multiplyScalar(1 / h.model.scale.y); h.model.add(m); } }); });
+      loadHero(STUDENTS[(i * 7) % STUDENTS.length], 1.36).then(h => { if (!h) return; if (G !== g) { freeHero(h); return; } f.hero = h; h.npc = true; g.add(h.model); h.anim.play(h.set.sit || h.set.idle, 0); dressWizard(h, f.team ? '#3a6fc4' : '#c8302c', CFG.isMobile ? null : (f.team ? '#3a6fc4' : '#c8302c'));
+        loadModel('alley/broom').then(m => { if (m && G === g) { m.scale.setScalar(1.3); m.position.set(0, 0.42 / h.model.scale.y, 0.15 / h.model.scale.y); m.scale.multiplyScalar(1 / h.model.scale.y); h.model.add(m); } }); });
     }
     const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), new THREE.MeshBasicMaterial({ color: '#bff4ff', toneMapped: false })); G.add(ball);
     const stars = []; for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.OctahedronGeometry(1.3), new THREE.MeshBasicMaterial({ color: s < 0 ? '#ff6a5a' : '#6ab0ff', toneMapped: false })); st.position.set(PV + s * (AV - 4), Y + 9, PU); G.add(st); stars.push(st); }

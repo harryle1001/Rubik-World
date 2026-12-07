@@ -15,7 +15,7 @@ import { CFG } from '../config.js';
 import { HALL_HOUSE } from './plan.js';
 import { toon } from '../style.js';
 import { dressWizard } from './practice.js';
-import { freeTex, freeAll } from '../free.js';
+import { freeTex, freeAll, freeHero } from '../free.js';
 
 const PI = Math.PI;
 const Q = (q, choices, explain) => ({ q, choices, a: 0, explain });
@@ -62,7 +62,7 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
   }
   function build() {
     if (G) return;
-    G = new THREE.Group(); G.name = 'academy-life'; const b = new Batch();
+    const g = G = new THREE.Group(); g.name = 'academy-life'; const b = new Batch();
     // cột cờ + bệ
     const [px, pz] = W(...POLE); b.cyl(px, Y, pz, 1.3, 0.4, '#8f8a82', 13); b.cyl(px, Y + 0.4, pz, 0.08, 13, '#d8d8de', 8); b.add(new THREE.SphereGeometry(0.16, 8, 6), '#c9a24a', px, Y + 13.5, pz);
     const fg = new THREE.PlaneGeometry(2.6, 1.73, 8, 1).translate(1.3, -0.87, 0); flag = new THREE.Mesh(fg, new THREE.MeshToonMaterial({ map: flagTex(), side: THREE.DoubleSide })); flag.position.set(px + 0.08, Y + 12.9, pz); G.add(flag);
@@ -75,7 +75,7 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     // đĩa thức ăn trên 4 bàn dài (chỉ hiện giờ ăn tối)
     const dish = { kk_plate_food_A: [], kk_plate_food_B: [], kk_plate_stack: [] }, names = Object.keys(dish); let k = 0;
     for (const v of [-6.5, -2.2, 2.2, 6.5]) for (let u = H.u0 + 9.5; u < H.u1 - 5; u += 3.4) { const [x, z] = W(u, v); dish[names[k++ % 3]].push([x, Y + 0.8, z, 0.8, k]); }
-    for (const [n, l] of Object.entries(dish)) placeKit(G, n, l, { shadow: false }).then(ims => { if (!G) return ims.forEach(im => im.parent && im.parent.remove(im)); for (const im of ims) { im.visible = false; plates.push(im); } });
+    for (const [n, l] of Object.entries(dish)) placeKit(g, n, l, { shadow: false }).then(ims => { if (G !== g) return ims.forEach(im => { im.parent && im.parent.remove(im); im.dispose && im.dispose(); }); for (const im of ims) { im.visible = false; plates.push(im); } });
     buildFest();
     // v3: quầng sáng Quả cầu Tứ Linh (lễ chọn nhà) + hạt sáng "món ăn hiện ra bằng phép"
     { const c = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'), rg = k.createRadialGradient(64, 64, 4, 64, 64, 64); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.35, 'rgba(255,255,255,.55)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); k.fillStyle = rg; k.fillRect(0, 0, 128, 128);
@@ -87,12 +87,12 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     for (let i = 0; i < n; i++) {
       const kid = { i, hero: null, pos: new THREE.Vector3(), tgt: null, mode: 'free', yaw: 0, clip: '', seat: null, hide: false, wait: Math.random() * 3 };
       const [x, z] = W(-5 - (i % 4) * 4, -8 + Math.floor(i / 4) * 16); kid.pos.set(x, Y, z); kids.push(kid);
-      loadHero(STUDENTS[(i * 5) % STUDENTS.length], 1.32 + (i % 3) * 0.06).then(h => { if (!G) return; kid.hero = h; h.npc = true; h.model.position.copy(kid.pos); G.add(h.model); play(kid, 'idle'); if (!MOB) dressWizard(h, ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'][i % 4]); });   // điện thoại: bỏ mũ (đỡ 5 draw call)
+      loadHero(STUDENTS[(i * 5) % STUDENTS.length], 1.32 + (i % 3) * 0.06).then(h => { if (!h) return; if (G !== g) { freeHero(h); return; } kid.hero = h; h.npc = true; h.model.position.copy(kid.pos); g.add(h.model); play(kid, 'idle'); if (!MOB) dressWizard(h, ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'][i % 4]); });   // điện thoại: bỏ mũ (đỡ 5 draw call)
     }
     // Ma Cụ Đồ (đêm): người lớn mờ ảo bay lơ lửng cạnh đài phun nước
     loadHero('student-male-a', 1.7, { role: 'old', old: true, shirt: '#cfe6ff', pants: '#a8c4e8' }).then(h => {
-      if (!G || !h) return; ghost = h; h.model.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.55; o.material.depthWrite = false; } });
-      h.model.visible = false; G.add(h.model); h.anim.play(h.set.idle, 0);
+      if (!h) return; if (G !== g) { freeHero(h); return; } ghost = h; h.model.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.55; o.material.depthWrite = false; } });
+      h.model.visible = false; g.add(h.model); h.anim.play(h.set.idle, 0);
     });
   }
   function buildFest() {
@@ -124,8 +124,8 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     if (gl.list.length) fest.g.add(new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })));
   }
   function unbuild() {
-    if (!G) return; ctx.scene.remove(G); G.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry) o.geometry.dispose(); }); freeAll(G);
-    G = null; kids = []; plates = []; ghost = null; fest = null;
+    if (!G) return; ctx.scene.remove(G); freeAll(G);
+    G = null; kids = []; plates = []; ghost = null; fest = null; orbFx = feastFx = flag = candles = flames = null;
   }
 
   // ---------- Thần Bếp (nội thất tầng −1) ----------

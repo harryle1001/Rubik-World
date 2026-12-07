@@ -5,6 +5,7 @@
 // Pool tối đa POOL người gần nhất; ai gần mới cập nhật animation mỗi khung hình. Đứng gần: quay mặt, gật/vẫy, hiện tên.
 import * as THREE from 'three';
 import { loadHero, driveHero, emote, setOutline, lookAtTarget, LOD, actorLod, stepAnim } from './characters.js';
+import { freeHero } from './free.js';
 import { CFG } from './config.js';
 import { toon } from './style.js';
 import { T, damp, dampAngle } from './motion.js';
@@ -99,7 +100,7 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
 
   // bỏ 1 người khỏi pool: giải phóng texture xương trên GPU (mỗi SkinnedMesh/Skeleton 1 DataTexture) + hoạt ảnh
   // (trước: chỉ gỡ khỏi cảnh → mỗi lần đổi người rò 1–2 texture, đi vòng đảo vài lần tăng hàng chục texture)
-  const dropHero = h => { scene.remove(h.model); const sk = new Set(); h.model.traverse(o => { if (o.isSkinnedMesh) sk.add(o.skeleton); }); for (const k of sk) k.dispose(); const mx = h.anim && h.anim.mixer; if (mx) { mx.stopAllAction(); mx.uncacheRoot(h.model); } };
+  const dropHero = h => freeHero(h);
   return function updatePeople(dt, RS) {
     const t0 = performance.now(), p = ctx.player.pos;
     if ((selT -= dt) <= 0) {   // chọn POOL người gần nhất: tính thưa 0,25 s/lần (người đi chậm, không cần mỗi khung)

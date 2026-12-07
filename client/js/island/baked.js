@@ -9,6 +9,7 @@
 //   → ngày/đêm/mùa đúng. Lưới có ảnh ánh sáng chỉ giữ 0,382 độ đậm AO đỉnh (bóng tiếp xúc cho nắng). Điện thoại / ?nolm: chỉ AO đỉnh như cũ.
 import * as THREE from 'three';
 import { CFG } from './config.js';
+import { isFreed } from './free.js';
 
 export const BAKE_K = 0.618;   // độ đậm bóng = 1/φ: màu × (1 − k·(1 − ao))
 
@@ -41,7 +42,7 @@ const nextFrame = () => typeof requestAnimationFrame === 'function'
 const LM_CHUNK = THREE.ShaderChunk.lights_fragment_maps.replace('irradiance += lightMapIrradiance;', 'irradiance *= lightMapIrradiance;');
 function lmMaterial(cache, m, tex, scale) {
   let c = cache.get(m); if (c) return c;
-  c = m.clone(); c.lightMap = tex; c.lightMapIntensity = scale;
+  c = m.clone(); if (c.userData) delete c.userData.shared; c.lightMap = tex; c.lightMapIntensity = scale;
   c.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', LM_CHUNK); };
   c.customProgramCacheKey = () => 'lm-mul';
   cache.set(m, c); return c;
@@ -75,7 +76,9 @@ export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
     if (!rj.ok || !rb.ok) return { zone, applied: 0, skipped: 0, missing: true };
     meta = await rj.json(); bin = new Uint8Array(await rb.arrayBuffer());
   } catch { return { zone, applied: 0, skipped: 0, missing: true }; }
+  if (isFreed(root)) return { zone, applied: 0, skipped: 0, aborted: true };
   const L = await loadLightmap(zone, meta);
+  if (isFreed(root)) { if (L) { L.tex.dispose(); for (const m of L.mats.values()) m.dispose(); } return { zone, applied: 0, skipped: 0, aborted: true }; }
   let applied = 0, skipped = 0, lit = 0;
   if (!sliceStart || performance.now() - sliceStart > 16) sliceStart = performance.now();
   for (const { key, mesh } of bakeKeys(root)) {

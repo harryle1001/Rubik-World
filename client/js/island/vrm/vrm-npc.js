@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { CFG } from '../config.js';
 import { setNpcHook, lookAtTarget } from '../characters.js';
 import { loadVrmHero, HAIR, EYES } from './vrm-hero.js';
+import { freeHero, onFree } from '../free.js';
 import { prefetch } from './vrm-core.js';
 import { weakDevice } from './avatar.js';
 import { ACADEMY } from '../layout.js';
@@ -24,11 +25,12 @@ export function createVrmNpc(ctx) {
   const pool = new Map();   // VRM đã tháo, dùng lại theo kiểu (không parse lại)
   setNpcHook((hero, kind, look, height) => {
     const role = (look && look.role) || 'student'; if (role !== 'student' && role !== 'teacher') return;
-    const e = { hero, kind, role, height, seed: seq++, vrm: null, key: null, d: 1e9, hidden: [], saved: null, lk: {}, solo: 0 };
+    const e = { hero, kind, role, height, seed: seq++, vrm: null, key: null, d: 1e9, hidden: [], saved: null, lk: {}, solo: 0, dead: false };
     const A = hero.anim, play = A.play.bind(A), upd = A.update;
     // clip chỉ VRM có (vẫy tay, nhảy vui… vrm-emotes.js): chạy riêng trên VRM tới hết clip, chibi (đang ẩn) giữ dáng cũ
     A.play = (n, fade, once) => { const a = play(n, fade, once); if (e.vrm) { const va = e.vrm.anim.play(n, fade, once); if (!a && va) { e.solo = performance.now() + va.getClip().duration * 1000 / (va.timeScale || 1) - 100; return va; } } if (a) e.solo = 0; return a; };
-    A.update = dt => { if (e.parked) { e.parked = false; reg.push(e); } upd(dt); if (e.vrm) sync(e, dt); };   // người được gắn lại vào cảnh (hoạt ảnh chạy tiếp) → vào lại danh sách
+    A.update = dt => { if (e.parked && !e.dead) { e.parked = false; reg.push(e); } upd(dt); if (e.vrm) sync(e, dt); };   // người được gắn lại vào cảnh (hoạt ảnh chạy tiếp) → vào lại danh sách
+    onFree(hero.model, () => { e.dead = true; if (e.vrm) detach(e); const i = reg.indexOf(e); if (i >= 0) { reg[i] = reg[reg.length - 1]; reg.pop(); st.n = reg.length; } });
     reg.push(e); st.n = reg.length;
   });
   const inScene = o => { for (let p = o; p; p = p.parent) { if (p === ctx.scene) return true; if (!p.visible) return false; } return false; };
@@ -57,12 +59,16 @@ export function createVrmNpc(ctx) {
     const ca = e.hero.anim.current; if (ca) v.anim.play(ca.getClip().name, 0);
     e.vrm = v; e.hero.vrmOn = true; e.lk = {}; st.attached++;
   }
+  function pushPool(k, v) {
+    const list = pool.get(k) || []; list.push(v); pool.set(k, list);
+    let n = 0; for (const l of pool.values()) n += l.length;
+    if (n > POOL) { for (const l of pool.values()) if (l.length) { freeHero(l.shift()); break; } }
+  }
   function detach(e) {
     const v = e.vrm; if (!v) return; e.vrm = null; e.hero.vrmOn = false; e.solo = 0; st.attached--;
     v.model.removeFromParent(); for (const o of e.hidden) o.visible = true; e.hidden = [];
     if (e.saved) { e.hero.outlines = e.saved; for (const o of e.saved) o.visible = e.hero.outlineOn !== false; e.saved = null; }
-    const list = pool.get(e.key) || []; list.push(v); pool.set(e.key, list);
-    let n = 0; for (const l of pool.values()) n += l.length; if (n > POOL) { for (const [k, l] of pool) if (l.length) { l.shift().dispose(); break; } }
+    pushPool(e.key, v);
   }
   async function load(e) {
     loading = true; lastLoad = performance.now(); const L = lookOf(e), k = keyOf(L), t0 = performance.now();
@@ -70,8 +76,8 @@ export function createVrmNpc(ctx) {
       let v = (pool.get(k) || []).pop();
       if (!v) { v = await loadVrmHero(L, { set: 'mobile', height: Math.max(1.42, Math.min(1.8, e.height * (e.role === 'teacher' ? 1.05 : 1.16) * (L.hScale || 1))) }); st.loads++; st.loadMs = Math.round(performance.now() - t0); if (ctx.prewarm) await ctx.prewarm(v.model); }   // shader + texture lên GPU trước khi gắn (smooth.js) → không khựng khung đầu
       v.npc = true; v.setWand(!!L.wand);
-      const ok = st.on && inScene(e.hero.model) && e.d < FAR + HY && st.attached < cap;
-      if (ok) { e.key = k; attach(e, v); } else { const l = pool.get(k) || []; l.push(v); pool.set(k, l); }
+      const ok = !e.dead && st.on && inScene(e.hero.model) && e.d < FAR + HY && st.attached < cap;
+      if (ok) { e.key = k; attach(e, v); } else { pushPool(k, v); }
     } catch (err) { console.warn('VRM NPC', err); e.fail = true; }
     loading = false;
   }

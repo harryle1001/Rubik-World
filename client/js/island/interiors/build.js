@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { Batch } from '../decor.js';
 import { toon, gradientMap } from '../style.js';
+import { markShared } from '../free.js';
 import { placeKit } from '../kit.js';
 import { PHI } from '../layout.js';
 import { PAL, shade } from '../sample/palette.js';
@@ -37,11 +38,11 @@ export function cutawayMat() {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uP; uniform vec3 uC; varying vec3 vWP;')
       .replace('void main() {', 'void main() {\n  vec3 sd = uP - uC; float L = length(sd); vec3 dn = sd / max(L, 1e-3); float t = dot(vWP - uC, dn);\n  vec3 lat = vWP - uC - dn * t; lat.y = 0.0;\n  if (t < L - 1.0 && t > 0.0 && length(lat) < 6.854 && vWP.y > uP.y - 0.9) discard;');   // bỏ mảng tường TRƯỚC người chơi (rộng φ²·2,618 m) — nhìn kiểu nhà búp bê
   };
-  m.customProgramCacheKey = () => 'interior-cutaway'; m.userData.shared = true;
+  m.customProgramCacheKey = () => 'interior-cutaway'; m.userData.shared = true; markShared(m);
   return m;
 }
 const vmat = toon('#ffffff', { vertexColors: true }), ceilMat = toon('#ffffff', { vertexColors: true }), glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
-for (const m of [vmat, ceilMat, glowMat]) m.userData.shared = true;
+for (const m of [vmat, ceilMat, glowMat]) { m.userData.shared = true; markShared(m); }
 
 // ---------- atlas chữ/tranh: 1 canvas 1024² ----------
 function makeAtlas() {

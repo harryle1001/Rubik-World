@@ -13,6 +13,7 @@ import { Batch } from './geo.js';
 import { dragonSeg, dragonHead } from './creatures.js';
 import { FOREST, lakeAt, toWorld, toLocal, forestDist } from './plan.js';
 import { glowTex, GATE_PATH } from './forest.js';
+import { freeAll, onFree } from '../free.js';
 
 const FL = FOREST.lake, PI = Math.PI, NEAR = 6, KEY = 'academy.forestFriends';
 const Q = (q, choices, explain) => ({ q, choices, a: 0, explain });   // đáp án đúng đứng đầu (magic.ask tự xáo)
@@ -41,13 +42,14 @@ export function createLife(ctx, forest, magic) {
   const inForest = (x, z) => { const [u, v] = toLocal(x, z); const r = Math.hypot(u - FL.u, v - FL.v); return forestDist(u, v) < -21 && r > FL.ring - 1; };
 
   // thú có xương (Quaternius): bọc tải + màu + phụ kiện gắn xương
-  function walker(name, size, tint, extra) {
+  function walker(name, size, tint, extra, aRef) {
     const W = { root: new THREE.Group(), anim: null, ready: false, pos: new THREE.Vector3(), tgt: new THREE.Vector3(), rot: 0, wait: 2, bone: null, acc: null, accSize: 0 };
     loadAnimated(name, true).then(g => {
-      if (!g || !A) return; const m = g.scene; W.root.add(m);
+      if (!g || A !== aRef) return; const m = g.scene; W.root.add(m);
       m.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(m), h = box.max.y - box.min.y || 1; m.scale.setScalar(size / h); m.position.y = -box.min.y * size / h;
       m.traverse(q => { if (q.isMesh) { q.castShadow = true; if (tint) { q.material = q.material.clone(); q.material.color.lerp(new THREE.Color(tint[0]), tint[1]); if (tint[2]) { q.material.emissive = new THREE.Color(tint[2]); q.material.emissiveIntensity = tint[3] || 0.12; } } } });
       W.anim = animator(m, g.animations, n => n.split('|').pop()); W.anim.play('Idle', 0);
+      onFree(m, () => { W.anim.mixer.stopAllAction(); W.anim.mixer.uncacheRoot(m); });
       if (extra) { const [boneName, geo, accSize, dir] = extra(); m.traverse(q => { if (q.isBone && q.name === boneName && !W.bone) W.bone = q; }); if (W.bone) { W.acc = new THREE.Mesh(geo, matV()); W.acc.castShadow = true; W.bone.add(W.acc); W.accSize = accSize; W.accDir = new THREE.Vector3(...dir).normalize(); } }
       W.ready = true;
     });
@@ -55,17 +57,17 @@ export function createLife(ctx, forest, magic) {
   }
   function build(F) {
     ctx.dexAdd && ctx.dexAdd(Object.values(CARDS).map(c => ({ id: c.id, name: c.name, icon: c.icon, fact: c.fact })));
-    const g = new THREE.Group(); g.name = 'forest-life'; F.group.add(g); A = { g };
+    const g = new THREE.Group(); g.name = 'forest-life'; F.group.add(g); const a = A = { g };
     // 🦄 kỳ lân con trên bãi cỏ phía nam hồ
     A.unicorn = walker('animal-deer', 1.3, ['#fff4fb', 0.9, '#ffd9ef', 0.55], () => {
       const b = new Batch(); for (let k = 0; k < 5; k++) b.add(new THREE.CylinderGeometry(0.11 - k * 0.02, 0.13 - k * 0.02, 0.2, 6), k % 2 ? '#ffe08a' : '#ffd1ec', 0, 0.1 + k * 0.18, 0, k * 0.5);
       b.add(new THREE.ConeGeometry(0.04, 0.2, 6), '#fff6d0', 0, 1.0, 0); return ['Head', b.build(), 0.42, [0, 0.85, 0.55]];
-    });
+    }, a);
     // 🦊 cáo chín đuôi gần đường mòn
     A.fox = walker('animal-fox', 0.8, ['#ffb070', 0.25, '#ff8a3a'], () => {
       const b = new Batch(); for (let k = 0; k < 8; k++) { const a = (k - 3.5) * 0.26; b.add(new THREE.ConeGeometry(0.16, 1.1, 6), k % 2 ? '#e8823a' : '#f29a4a', -Math.sin(a) * 0.55, Math.cos(a) * 0.55, 0, 0, 0, a); b.add(new THREE.ConeGeometry(0.1, 0.3, 6), '#fff6ee', -Math.sin(a) * 1.18, Math.cos(a) * 1.18, 0, 0, 0, a); }
       return ['Tail1', b.build(), 0.55, [0, 0.75, -0.65]];
-    });
+    }, a);
     for (const [W, at] of [[A.unicorn, lakeAt(0.6, FL.ring + 13)], [A.fox, GATE_PATH[2]]]) { const [x, z] = toWorld(at[0] + 5, at[1]); W.pos.set(x, ground(x, z), z); W.tgt.copy(W.pos); g.add(W.root); }
     // 🔥 chim lửa: thân + 2 cánh (InstancedMesh 2 bản: trái/phải) + tàn lửa
     const bb = new Batch(); bb.add(new THREE.OctahedronGeometry(0.35, 0), '#e8452e', 0, 0, 0, 0, 0, 0, 0.8, 0.8, 1.4); bb.add(new THREE.OctahedronGeometry(0.22, 0), '#f27a2e', 0, 0.18, 0.45);
@@ -84,7 +86,7 @@ export function createLife(ctx, forest, magic) {
     const gi = forest.giants.length ? forest.giants : [[lx + 55, 0, lz, 34]]; A.dTree = gi[1 % gi.length];
     A.dragonPos = new THREE.Vector3();
   }
-  function unbuild() { if (!A) return; A.g.parent && A.g.parent.remove(A.g); A = null; }
+  function unbuild() { if (!A) return; A.g.parent && A.g.parent.remove(A.g); freeAll(A.g); A = null; }
 
   // ---------- cho ăn / kết bạn ----------
   function feed(key, pos) {

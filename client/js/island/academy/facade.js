@@ -11,11 +11,12 @@ import { archMat } from '../arch-tex.js';
 import { C, CASTLE_L as L, TOWERS } from './plan.js';
 import { stoneMaterial, lookChoice } from './castle.js';
 import { applyBaked } from '../baked.js';
+import { freeAll } from '../free.js';
 
 const PI = Math.PI, BRASS = '#c9a24a', SLATE = '#3f4a56';
 
 export function createFacade(ctx, { Y }) {
-  let G = null, boxes = [], stone = null;
+  let G = null, boxes = [];
   const X = L.box, H = L.H;
   // chỗ cấm đặt trụ: cổng, tháp (r + 4), cửa ra cầu
   const nearTower = (u, v) => TOWERS.some(t => Math.hypot(u - t[0], v - t[1]) < t[2] + 4);
@@ -55,7 +56,7 @@ export function createFacade(ctx, { Y }) {
       band(y, 'v', X.u0, -1, -X.hv + 7, X.hv - 7, y < 8.5 ? [[-L.back - 0.5, L.back + 0.5]] : []);
       band(y, 'u', -X.hv, -1, X.u0 + 7, X.u1 - 7, y < 8.5 ? [[L.bridge.u - 4, L.bridge.u + 4]] : []);
     }
-    stone = stone || stoneMaterial(lookChoice());
+    const stone = stoneMaterial(lookChoice());
     const ms = new THREE.Mesh(S.build(), stone), ma = new THREE.Mesh(A.build(), archMat({ ground: -99 }));
     for (const m of [ms, ma]) { m.matrixAutoUpdate = false; m.updateMatrix(); m.castShadow = false; m.receiveShadow = false; G.add(m); }
     ctx.scene.add(G); ctx.boxes = ctx.boxes || []; ctx.boxes.push(...boxes);
@@ -63,7 +64,7 @@ export function createFacade(ctx, { Y }) {
   }
   function unbuild() {
     if (!G) return; ctx.scene.remove(G);
-    G.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
+    freeAll(G);
     for (const b of boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); }
     G = null; boxes = [];
   }

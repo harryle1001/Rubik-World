@@ -10,10 +10,11 @@ import { at, S_B, S_B0, S_B1, YB, PLAT_H, PLAT_W } from '../train/route.js';
 import { matV } from '../standard.js';
 import { Batch } from '../academy/geo.js';
 import { Detail, PHI, P, MAGIC, crystalGeo, tuftGeo, kidBuilder, rng } from './kit-n4.js';
+import { markShared } from '../free.js';
 
 const EDGE = 1.85, SIDE_B = 1;            // khớp train/stations.js
 let _patchMat = null;
-const patchMat = () => _patchMat || (_patchMat = (m => { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; return m; })(matV().clone()));
+const patchMat = () => _patchMat || (_patchMat = markShared((m => { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; return m; })(matV().clone())));
 
 // ---------- hình dựng sẵn (màu đỉnh trắng → màu theo tint của từng cây) ----------
 const bake = fn => { const b = new Batch(); fn(b); return b.build(); };

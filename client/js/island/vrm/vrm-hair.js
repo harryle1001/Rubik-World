@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { clone as cloneSk } from 'three/addons/utils/SkeletonUtils.js';
 import { VRMSpringBoneJoint } from '../../vendor/three-vrm.module.min.js';
 import { loadVrm } from './vrm-core.js';
+import { isSharedMat } from '../free.js';
 
 // kiểu tóc (id = mẫu cho tóc) · g: hợp nữ/nam/cả hai
 export const HAIRS = {
@@ -31,7 +32,7 @@ function kit(id, set) {
       return { m, nb, inv, bind: m.bindMatrix.clone() };
     });
     for (const r of head.children.filter(isHairRoot)) K.attach(r);
-    for (const b of binds) { b.m.removeFromParent(); K.add(b.m); b.m.bind(new THREE.Skeleton(b.nb, b.inv), b.bind); }
+    for (const b of binds) { b.m.geometry.userData.shared = true; b.m.removeFromParent(); K.add(b.m); b.m.bind(new THREE.Skeleton(b.nb, b.inv), b.bind); }
     const e = eyeMid(vrm.humanoid, new THREE.Vector3()), eye = e ? K.worldToLocal(e.c.clone()) : new THREE.Vector3(0, 0.07, 0.05);
     const joints = [...vrm.springBoneManager.joints].filter(j => hair.has(j.bone)).map(j => ({ b: j.bone.name, c: j.child && j.child.name, s: { ...j.settings, gravityDir: j.settings.gravityDir.clone() } }));
     return { K, eye, eyeD: e ? e.d : 0.042, joints };
@@ -45,7 +46,7 @@ export async function setHairStyle(vrm, id, set = 'mobile') {
   vrm.humanoid.update(); vrm.scene.updateMatrixWorld(true);
   // bỏ tóc gốc (lưới + lò xo); giữ xương (khung xương chung của thân có thể còn trỏ tới)
   const old = []; vrm.scene.traverse(o => { if (o.isMesh && o.userData.vrmKind === 'hair') old.push(o); });
-  for (const o of old) { o.removeFromParent(); o.geometry.dispose(); }
+  for (const o of old) { o.removeFromParent(); if (!o.geometry.userData.shared) o.geometry.dispose(); for (const m of [].concat(o.material || [])) if (!isSharedMat(m)) m.dispose(); }
   const SBM = vrm.springBoneManager;
   for (const j of [...SBM.joints]) { let p = j.bone; while (p && p !== head && !isHairRoot(p)) p = p.parent; if (p && isHairRoot(p)) SBM.deleteJoint(j); }
   // nhân bản bộ tóc, canh theo tâm mắt + tỉ lệ khoảng cách mắt

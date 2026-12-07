@@ -120,7 +120,7 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
     if (!built) return; builder.close();
     for (const L of lots) { for (const b of L.boxes) { const k = ctx.boxes.indexOf(b); if (k >= 0) ctx.boxes.splice(k, 1); } L.boxes = []; L.cellMap = new Map(); if (L.mesh) L.mesh.geometry.dispose(); L.mesh = null; if (L.sign) { L.sign.material.map.dispose(); L.sign.material.dispose(); } L.sign = null; }
     const k = ctx.colliders.indexOf(built.col); if (k >= 0) ctx.colliders.splice(k, 1);
-    ctx.scene.remove(built.g); built.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); freeAll(built.g); built = null;
+    ctx.scene.remove(built.g); freeAll(built.g); built = null;
   }
 
   // ---------- thăm nhà bạn (chỉ xem) ----------

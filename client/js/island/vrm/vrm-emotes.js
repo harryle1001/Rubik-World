@@ -6,6 +6,7 @@
 // Xương chuẩn hoá nghỉ = T-pose đơn vị → xoay cục bộ tính theo trục thế giới của T-pose. Nhịp: Fibonacci / φ.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { markShared } from '../free.js';
 
 const PHI = 1.618033988749895, D2R = Math.PI / 180;
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
@@ -105,7 +106,7 @@ export function makeBook() {
     const cover = new THREE.BoxGeometry(0.21 * PHI, 0.01, 0.21), pages = new THREE.BoxGeometry(0.21 * PHI - 0.02, 0.018, 0.2).translate(0, 0.012, 0);   // sách mở: rộng φ × cao
     const col = (g, c) => { const a = new Float32Array(g.attributes.position.count * 3); const k = new THREE.Color(c); for (let i = 0; i < a.length; i += 3) { a[i] = k.r; a[i + 1] = k.g; a[i + 2] = k.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
     bookGeo = mergeGeometries([col(cover, '#7a3b2a'), col(pages, '#f6efdc')]); bookGeo.userData.shared = true;   // 1 lần vẽ
-    bookMat = new THREE.MeshLambertMaterial({ vertexColors: true }); bookMat.userData.shared = true;
+    bookMat = new THREE.MeshLambertMaterial({ vertexColors: true }); bookMat.userData.shared = true; markShared(bookMat);
   }
   const m = new THREE.Mesh(bookGeo, bookMat); m.name = 'vrm-book'; m.userData.shared = true; m.visible = false; m.frustumCulled = false; return m;
 }

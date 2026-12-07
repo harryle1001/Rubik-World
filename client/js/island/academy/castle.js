@@ -208,7 +208,7 @@ export function stoneTexture() {
     }
   }
   for (let i = 0; i < 89; i++) { g.fillStyle = `rgba(70,96,60,${0.08 + r() * 0.14})`; g.beginPath(); g.arc(r() * N, r() * N, 4 + r() * 21, 0, 6.29); g.fill(); }   // vệt rêu loang
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.shared = true; return t;
 }
 let _tex = null;
 export function stoneMaterial(look) {

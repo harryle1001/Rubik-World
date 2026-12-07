@@ -9,7 +9,7 @@ import { matV, mat } from '../sample/palette.js';
 import { loadHero, STUDENTS } from '../characters.js';
 import { loadModel } from '../models.js';
 import { CFG } from '../config.js';
-import { freeAll } from '../free.js';
+import { freeAll, freeHero } from '../free.js';
 import { applyBaked } from '../baked.js';
 
 const PI = Math.PI, HOUSE_COL = ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'];
@@ -28,27 +28,27 @@ export function createPractice(ctx, magic, { Y, toWorld, toLocal }) {
   const A = { u: -134, v: -28, name: 'Lớp Bay Lơ Lửng' }, Bc = { u: -152, v: -28, name: 'Lớp Pha Chế ngoài trời' };
   let G = null, npcs = [], books = null, sparks = null, bubbles = null, brew = null, mine = 0, brewHue = 0;
   const W = (u, v) => toWorld(u, v);
-  function npc(kind, h, look, u, v, face, hat, cape, clip) {
+  function npc(kind, h, look, u, v, face, hat, cape, clip, g) {
     const n = { u, v, face, hero: null, clip }; npcs.push(n);
-    loadHero(kind, h, look).then(hero => { if (!hero || !G) return; n.hero = hero; hero.npc = true; const [x, z] = W(u, v); hero.model.position.set(x, Y, z); hero.model.rotation.y = face; G.add(hero.model); hero.anim.play(hero.set[clip] || hero.set.idle, 0); dressWizard(hero, hat, cape); });
+    loadHero(kind, h, look).then(hero => { if (!hero) return; if (G !== g) { freeHero(hero); return; } n.hero = hero; hero.npc = true; const [x, z] = W(u, v); hero.model.position.set(x, Y, z); hero.model.rotation.y = face; g.add(hero.model); hero.anim.play(hero.set[clip] || hero.set.idle, 0); dressWizard(hero, hat, cape); });
   }
   function build() {
-    if (G) return; G = new THREE.Group(); G.name = 'academy-practice';
+    if (G) return; const g = G = new THREE.Group(); g.name = 'academy-practice';
     const b = new Batch(), gl = new Batch();
     // A: vòng tập (thảm đá) + cô giáo + học sinh hình cung
     { const [x, z] = W(A.u, A.v); b.add(new THREE.CircleGeometry(5.5, 21).rotateX(-PI / 2), '#9a8f80', x, Y + 0.06, z); gl.add(new THREE.RingGeometry(5.2, 5.5, 34).rotateX(-PI / 2), '#9fe6ff', x, Y + 0.08, z); }
-    npc('student-female-b', 1.68, { role: 'teacher', shirt: '#3a3f6b', pants: '#2a2433', skirt: true }, A.u - 4.2, A.v, 0, '#3a3f6b', '#3a3f6b', 'interact');   // cô giáo nhìn về +u
-    for (let i = 0; i < NS; i++) { const a = (i / (NS - 1) - 0.5) * 1.6, u = A.u + Math.cos(a) * 2.6, v = A.v + Math.sin(a) * 3.4; npc(STUDENTS[(i * 3 + 1) % STUDENTS.length], 1.36, null, u, v, PI, HOUSE_COL[i % 4], HOUSE_COL[i % 4], i % 2 ? 'use' : 'interact'); }
+    npc('student-female-b', 1.68, { role: 'teacher', shirt: '#3a3f6b', pants: '#2a2433', skirt: true }, A.u - 4.2, A.v, 0, '#3a3f6b', '#3a3f6b', 'interact', g);   // cô giáo nhìn về +u
+    for (let i = 0; i < NS; i++) { const a = (i / (NS - 1) - 0.5) * 1.6, u = A.u + Math.cos(a) * 2.6, v = A.v + Math.sin(a) * 3.4; npc(STUDENTS[(i * 3 + 1) % STUDENTS.length], 1.36, null, u, v, PI, HOUSE_COL[i % 4], HOUSE_COL[i % 4], i % 2 ? 'use' : 'interact', g); }
     books = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 0.07, 0.46), new THREE.MeshToonMaterial({ color: '#ffffff' }), NS + 1); const bc = new THREE.Color();
-    for (let i = 0; i <= NS; i++) books.setColorAt(i, bc.set(['#c84a3a', '#3a6fc4', '#e0b040', '#3f8a4c', '#8a4fb0', '#ffffff'][i % 6])); books.frustumCulled = false; G.add(books);
-    sparks = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.05), mat('lampGlow'), NS * 5); sparks.frustumCulled = false; G.add(sparks);
+    for (let i = 0; i <= NS; i++) books.setColorAt(i, bc.set(['#c84a3a', '#3a6fc4', '#e0b040', '#3f8a4c', '#8a4fb0', '#ffffff'][i % 6])); books.frustumCulled = false; g.add(books);
+    sparks = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.05), mat('lampGlow'), NS * 5); sparks.frustumCulled = false; g.add(sparks);
     // B: 4 vạc (thân sắt + mặt thuốc phát sáng) + thầy giáo
     for (let i = 0; i < NB; i++) { const v = Bc.v - 6 + i * 4, [x, z] = W(Bc.u, v); b.cyl(x, Y, z, 0.55, 0.25, '#2a2a30', 8); b.add(new THREE.CylinderGeometry(0.75, 0.55, 0.9, 10), '#34343c', x, Y + 0.7, z); b.add(new THREE.ConeGeometry(0.32, 0.3, 6), '#ff8a3a', x, Y + 0.15, z); }
-    brew = new THREE.InstancedMesh(new THREE.CircleGeometry(0.62, 12).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), NB); brew.frustumCulled = false; G.add(brew);
+    brew = new THREE.InstancedMesh(new THREE.CircleGeometry(0.62, 12).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), NB); brew.frustumCulled = false; g.add(brew);
     { const o = new THREE.Object3D(); for (let i = 0; i < NB; i++) { const [x, z] = W(Bc.u, Bc.v - 6 + i * 4); o.position.set(x, Y + 1.12, z); o.updateMatrix(); brew.setMatrixAt(i, o.matrix); } }
-    bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(0.09, 6, 4), new THREE.MeshBasicMaterial({ color: '#d8ffe8', transparent: true, opacity: 0.7, toneMapped: false }), NB * 6); bubbles.frustumCulled = false; G.add(bubbles);
-    npc('student-male-a', 1.72, { role: 'teacher', old: true, shirt: '#2f5a4a', pants: '#2a2a30', glasses: true }, Bc.u + 3.4, Bc.v, PI, '#2f5a4a', '#2f5a4a', 'interact');
-    for (let i = 0; i < NB; i++) npc(STUDENTS[(i * 5 + 2) % STUDENTS.length], 1.36, null, Bc.u - 1.3, Bc.v - 6 + i * 4, 0, HOUSE_COL[(i + 1) % 4], HOUSE_COL[(i + 1) % 4], 'use');
+    bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(0.09, 6, 4), new THREE.MeshBasicMaterial({ color: '#d8ffe8', transparent: true, opacity: 0.7, toneMapped: false }), NB * 6); bubbles.frustumCulled = false; g.add(bubbles);
+    npc('student-male-a', 1.72, { role: 'teacher', old: true, shirt: '#2f5a4a', pants: '#2a2a30', glasses: true }, Bc.u + 3.4, Bc.v, PI, '#2f5a4a', '#2f5a4a', 'interact', g);
+    for (let i = 0; i < NB; i++) npc(STUDENTS[(i * 5 + 2) % STUDENTS.length], 1.36, null, Bc.u - 1.3, Bc.v - 6 + i * 4, 0, HOUSE_COL[(i + 1) % 4], HOUSE_COL[(i + 1) % 4], 'use', g);
     // biển lớp (2 bảng gỗ nhỏ)
     for (const C of [A, Bc]) { const [x, z] = W(C.u + 6.5, C.v + 4.5); b.cyl(x, Y, z, 0.08, 2.2, '#6e4a30', 5); b.box(x - 0.9, x + 0.9, Y + 1.6, Y + 2.3, z - 0.05, z + 0.05, '#4a3020'); }
     const m = new THREE.Mesh(b.build(), matV()); m.name = 'academy-practice-static'; m.castShadow = true; m.matrixAutoUpdate = false; G.add(m);

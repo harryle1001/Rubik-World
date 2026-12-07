@@ -10,6 +10,7 @@ import { Batch } from './geo.js';
 import { stoneMaterial, lookChoice } from './castle.js';
 import { COL } from './kit.js';
 import { CFG } from '../config.js';
+import { freeAll } from '../free.js';
 
 const PI = Math.PI, GLASS = ['#ff5a4a', '#ffc23a', '#5ab0ff', '#9a6aff', '#4ad890', '#ff7ad0', '#ffffff'];
 
@@ -63,7 +64,7 @@ export function createHallMagic(ctx, { Y, toWorld, toLocal, L, getCastle }) {
     { const P = new Float32Array(233 * 3); for (let i = 0; i < 233; i++) P.set([v0 + rnd() * (v1 - v0), Y + 3 + rnd() * (TOP - Y), u0 + rnd() * (u1 - u0)], i * 3); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); motes = new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff3d0', size: 0.18, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); motes.frustumCulled = false; G.add(motes); }
     ctx.scene.add(G);
   }
-  function unbuild() { if (!G) return; setInside(false); ctx.scene.remove(G); G.traverse(o => { if (o.geometry) o.geometry.dispose(); }); G = null; rings = []; chand = []; ceil = null; }
+  function unbuild() { if (!G) return; setInside(false); ctx.scene.remove(G); freeAll(G); G = null; rings = []; chand = []; ceil = null; glassM = beams = spots = books = wax = flame = motes = null; }
   function setInside(v) {
     if (v === inside) return; inside = v; if (G) G.visible = v; ctx.shadowHold = v;
     const castle = getCastle(); if (castle && castle.hallRoof) castle.hallRoof.visible = !v;

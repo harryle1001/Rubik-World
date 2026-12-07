@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { loadAnimated, loadModel, animator } from '../models.js';
 import { addOutline, isOutlineMat, toon } from '../style.js';
+import { markShared } from '../free.js';
 import { actorLod, stepAnim } from '../characters.js';
 import { CFG } from '../config.js';
 import { TEMPLE_C, ISLAND_R, EXTRA, SPAWN, to3, landDist } from '../layout.js';
@@ -153,11 +154,11 @@ export function createWildlife(ctx) {
           for (let i = 0; i < P.count; i++) { const u = (P.getComponent(i, ax === 'z' ? 2 : ax === 'x' ? 0 : 1) - bb.min[ax]) / sz[ax], h = (P.getComponent(i, up === 'y' ? 1 : 2) - bb.min[up]) / sz[up];
             c.copy(base); if (h < 0.3) c.lerp(white, 0.55); if (Math.sin(u * 44 + h * 5) > 0.25 && h > 0.22) c.copy(dark); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
           g.setAttribute('color', new THREE.BufferAttribute(col, 3)); stripeGeo.set(o.geometry.uuid, g); }
-        o.geometry = g; const k = S.id + '|s'; let m = tintCache.get(k); if (!m) { m = o.material.clone(); m.vertexColors = true; m.color.set('#ffffff'); m.needsUpdate = true; tintCache.set(k, m); } o.material = m; return;
+        o.geometry = g; const k = S.id + '|s'; let m = tintCache.get(k); if (!m) { m = o.material.clone(); m.vertexColors = true; m.color.set('#ffffff'); m.needsUpdate = true; markShared(m); tintCache.set(k, m); } o.material = m; return;
       }
       if (!S.t) return;
       const k = S.id + '|' + o.material.uuid; let m = tintCache.get(k);
-      if (!m) { m = o.material.clone(); if (S.flat) { m.vertexColors = false; m.color.set(S.t); } else m.color.multiply(new THREE.Color(S.t)); m.needsUpdate = true; tintCache.set(k, m); }
+      if (!m) { m = o.material.clone(); if (S.flat) { m.vertexColors = false; m.color.set(S.t); } else m.color.multiply(new THREE.Color(S.t)); m.needsUpdate = true; markShared(m); tintCache.set(k, m); }
       o.material = m;
     });
   }

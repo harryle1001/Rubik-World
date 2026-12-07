@@ -12,6 +12,7 @@ import { Batch } from './geo.js';
 import { placeKit } from '../kit.js';
 import { loadHero } from '../characters.js';
 import { toon } from '../style.js';
+import { freeAll, freeHero } from '../free.js';
 
 const PY = 987, RW = 6.5, RD = 8, RH = 5, PI = Math.PI;
 const WALL = { plaster: ['#e8dcc4', '#6e4a30'], wood: ['#a8744a', '#4a3020'], stone: ['#8d857a', '#4a4440'] };
@@ -130,12 +131,12 @@ export function createShopRooms(ctx) {
     g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.userData.noCamOcc = true; } });
     scene.add(g);
     const R = { d, T, F, g, keeper: null, kp: [0, 6.9] };
-    if (d.hero) loadHero(...d.hero).then(h => { if (!h || room !== R) return; h.npc = true; h.model.position.set(0, 0, 6.9); h.model.rotation.y = PI; g.add(h.model); h.anim.play(h.set.idle, 0); R.keeper = h; });
+    if (d.hero) loadHero(...d.hero).then(h => { if (!h) return; if (room !== R) { freeHero(h); return; } h.npc = true; h.model.position.set(0, 0, 6.9); h.model.rotation.y = PI; g.add(h.model); h.anim.play(h.set.idle, 0); R.keeper = h; });
     return R;
   }
   function dispose(R) {   // chỉ huỷ hình của phòng (lưới kit/nhân vật dùng chung giữ nguyên; InstancedMesh kit chỉ bỏ bộ đệm instance)
     scene.remove(R.g);
-    R.g.traverse(o => { if (o.userData.own) { o.geometry.dispose(); const mt = o.material; if (mt.map) mt.map.dispose(); mt.dispose(); if (o.isInstancedMesh) o.dispose(); } else if (o.isInstancedMesh) o.dispose(); });
+    freeAll(R.g);
   }
   // vào / ra (mờ dần như nội thất lâu đài)
   let fadeEl = null;

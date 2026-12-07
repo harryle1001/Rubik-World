@@ -14,6 +14,7 @@ import { loadHero, STUDENTS } from '../characters.js';
 import { makeBroomMesh, makeCape, holdPose } from '../brooms.js';
 import { CFG } from '../config.js';
 import { applyBaked } from '../baked.js';
+import { freeAll } from '../free.js';
 
 export const PITCH = { u: -34, v: 172, hl: 55, hw: 21, hoopR: 2.6, hoopX: [-8, 0, 8], hoopY: [21, 34, 21], pts: [2, 3, 2], top: 89 };
 const W = CFG.island.waterLevel, R_PICK = 2.6, SPD = 13, PHI = 1.618;
@@ -56,7 +57,7 @@ export function create(ctx, magic, { toWorld }) {
     scene.add(G); drawBoard();
     applyBaked('academy-pitch', G);
   }
-  function unbuild() { if (!G) return; if (M) endMatch(true); if (R) endRings(true); scene.remove(G); G.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); } }); G = null; }
+  function unbuild() { if (!G) return; if (M) endMatch(true); if (R) endRings(true); scene.remove(G); freeAll(G); G = null; }
   function drawBoard() {
     if (!boardC) return; const k = boardC.getContext('2d'); k.clearRect(0, 0, 512, 128);
     k.fillStyle = 'rgba(20,16,34,.86)'; k.beginPath(); k.roundRect(4, 4, 504, 120, 26); k.fill(); k.textAlign = 'center'; k.textBaseline = 'middle';

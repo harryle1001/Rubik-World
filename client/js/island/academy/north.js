@@ -55,10 +55,11 @@ export function createNorth(ctx, magic, { Y, toWorld, toLocal }) {
     boxes = K.boxes.map(b => { const [x0, z0] = toWorld(b.u0, b.v0), [x1, z1] = toWorld(b.u1, b.v1); return { x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), top: b.top }; });
     (ctx.boxes = ctx.boxes || []).push(...boxes);
     // đàn cú: 21 con (đại bàng Quaternius CC0 thu nhỏ, tô nâu) — 13 quanh Tháp Cú, 8 bay vòng lớn quanh lâu đài
+    const g = G;
     loadModel('kit/qn_eagle').then(m => {
-      if (!m || !G) return; let mesh = null; m.traverse(o => { if (o.isMesh && !mesh) mesh = o; }); if (!mesh) return;
+      if (!m || G !== g) return; let mesh = null; m.traverse(o => { if (o.isMesh && !mesh) mesh = o; }); if (!mesh) return;
       const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld); const mt = mesh.material.clone(); mt.color = new THREE.Color('#b08a5a');
-      owls = new THREE.InstancedMesh(geo, mt, 21); owls.frustumCulled = false; G.add(owls);
+      owls = new THREE.InstancedMesh(geo, mt, 21); owls.frustumCulled = false; g.add(owls);
       for (let i = 0; i < 21; i++) ow.push(i < 13 ? { c: [OWLERY.u, OWLERY.v], r: 6 + (i % 5) * 3.4, y: Y + 21 + (i * 7) % 21, sp: 0.35 + (i % 4) * 0.1, ph: i * 0.9, s: 0.75 } : { c: [-34, 0], r: 89 + (i % 3) * 21, y: Y + 34 + (i % 4) * 8, sp: 0.06 + (i % 3) * 0.02, ph: i * 1.3, s: 0.9 });
     });
     ctx.scene.add(G);

@@ -7,6 +7,7 @@ import { loadModel, loadAnimated, animator } from '../models.js';
 import { CFG } from '../config.js';
 import { dressHero, CAPES, HATS } from './wear.js';
 import { SHOP_TALK } from './alley-shops.js';
+import { freeHero, onFree } from '../free.js';
 
 const CALL = ['Mời vào xem hàng mới!', 'Hôm nay giảm giá cho học sinh chăm!', 'Ghé tiệm đi cháu ơi!', 'Có món hay lắm này!', 'Giải đố đúng là mua được ngay!'];
 
@@ -14,7 +15,7 @@ export function createLife(ctx, { W, gy, vc, hw, U0, U1, PLAZA, keepers }) {
   const g = new THREE.Group(); g.name = 'alley-life';
   const MOB = CFG.isMobile, NW = MOB ? 8 : 13, SEE = MOB ? 21 : 34;
   const walkers = [], cats = [];
-  let loaded = false, owls = null, owlData = [], books = null, bookData = [], t = 0;
+  let loaded = false, dead = false, owls = null, owlData = [], books = null, bookData = [], t = 0;
   const rnd = Math.random;
 
   function load() {
@@ -25,29 +26,30 @@ export function createLife(ctx, { W, gy, vc, hw, U0, U1, PLAZA, keepers }) {
       const w = { u: U0 - 4 - rnd() * (U0 - U1 - 10), side: rnd() < 0.5 ? -1 : 1, off: 0.35 + rnd() * 0.45, dir: rnd() < 0.5 ? 1 : -1, sp: 1.1 + rnd() * 0.5, wait: 0, target: null, hero: null, an: {}, face: 0, pos: new THREE.Vector3() };
       walkers.push(w);
       loadHero(kind, kid ? 1.3 + rnd() * 0.2 : 1.62 + rnd() * 0.1, kid ? null : { role: 'adult', shirt: ['#3a3f6b', '#5b3a8e', '#2f6b45', '#7a3a3a'][i % 4], pants: '#2a2433', hat: null }).then(async hero => {
-        if (!hero) return; w.hero = hero; hero.npc = true; g.add(hero.model); hero.anim.play(hero.set.idle, 0); hero.model.visible = false;
+        if (!hero) return; if (dead) { freeHero(hero); return; } w.hero = hero; hero.npc = true; g.add(hero.model); hero.anim.play(hero.set.idle, 0); hero.model.visible = false;
         if (i % 2 === 0) dressHero(hero, { hat: HATS[i % HATS.length].id, cape: i % 4 === 0 ? CAPES[i % CAPES.length].id : null });
       });
     }
     // ---- mèo: 3 bé mèo quanh quảng trường & quán trà, đi thong thả rồi nằm nghỉ ----
     for (let i = 0; i < 3; i++) loadAnimated('animal-cat', true).then(gl => {
-      if (!gl) return; const root = new THREE.Group(), m = gl.scene; root.add(m);
+      if (!gl || dead) return; const root = new THREE.Group(), m = gl.scene; root.add(m);
       m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m), k = 0.42 / (b.max.y - b.min.y || 1); m.scale.setScalar(k); m.position.y = -b.min.y * k;
       const anim = animator(m, gl.animations, n => n.split('|').pop()); anim.play('Idle', 0);
+      onFree(root, () => { anim.mixer.stopAllAction(); anim.mixer.uncacheRoot(m); });
       const c = { root, anim, u: PLAZA + (i - 1) * 8, v: 0, goal: null, rest: 2 + rnd() * 5, an: {} }; c.v = vc(c.u) + (rnd() - 0.5) * 2; g.add(root); cats.push(c);
     });
     // ---- sách bay: 13 cuốn lượn vòng trên cửa Tiệm Sách Cũ & Hiệu Sách Bay, lật trang (đập nhẹ) ----
     loadModel('kit/furn_book_set').then(src => {
-      if (!src) return; let geo = null, mat = null; src.updateMatrixWorld(true);
+      if (!src || dead) return; let geo = null, mat = null; src.updateMatrixWorld(true);
       src.traverse(o => { if (o.isMesh && !geo) { geo = o.geometry.clone().applyMatrix4(o.matrixWorld); mat = o.material; } });
       geo.computeBoundingBox(); const bb = geo.boundingBox, s = 0.34 / (bb.max.x - bb.min.x), c = bb.getCenter(new THREE.Vector3()); geo.translate(-c.x, -c.y, -c.z).scale(s, s, s);
-      const homes = keepers.filter(k => k.sh.id === 'oldbook' || k.sh.id === 'book').map(k => k.p); if (!homes.length) return;
+      const homes = keepers.filter(k => k.sh.id === 'oldbook' || k.sh.id === 'book').map(k => k.p); if (!homes.length) { geo.dispose(); return; }
       books = new THREE.InstancedMesh(geo, mat, 13); books.name = 'alley-flying-books'; books.frustumCulled = false; g.add(books);
       bookData = Array.from({ length: 13 }, (_, i) => ({ c: homes[i % homes.length], r: 1 + Math.random() * 1.6, h: 2.6 + Math.random() * 1.6, w: (0.4 + Math.random() * 0.5) * (i % 2 ? 1 : -1), ph: Math.random() * 6.28 }));
     });
     // ---- cú: đậu trên cần biển/ban công (nhìn quanh), 2 con bay vòng trên hẻm ----
     loadModel('alley/owl').then(src => {
-      if (!src) return; let geo = null, mat = null; src.updateMatrixWorld(true);
+      if (!src || dead) return; let geo = null, mat = null; src.updateMatrixWorld(true);
       src.traverse(o => { if (o.isMesh && !geo) { geo = o.geometry.clone().applyMatrix4(o.matrixWorld); mat = o.material.clone(); } });
       geo.computeBoundingBox(); const bb = geo.boundingBox, s = 1 / (bb.max.y - bb.min.y); geo.translate(0, -bb.min.y, 0).scale(s, s, s);
       mat.color.set('#8a6a48');
@@ -127,5 +129,5 @@ export function createLife(ctx, { W, gy, vc, hw, U0, U1, PLAZA, keepers }) {
       }
     }
   }
-  return { g, update };
+  return { g, update, unbuild() { dead = true; owls = books = null; } };
 }
