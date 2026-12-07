@@ -35,7 +35,7 @@ export const texPlugin = parser => ({
 // 1024×3072 = 16 MB GPU → 4 MB). File tạo canvas vẫn vẽ lên canvas gốc như cũ: mỗi lần đặt needsUpdate, bản nhỏ được vẽ lại.
 const NU = Object.getOwnPropertyDescriptor(THREE.Texture.prototype, 'needsUpdate');
 export function shrinkCanvas(t) {
-  if (!CFG.isMobile || t.userData._half) return; t.userData._half = 1;
+  if (!CFG.isMobile || t.userData._half || t.userData.noShrink) return; t.userData._half = 1;
   const src = t.image, w = src && src.width, h = src && src.height;
   if (!w || !h || !(Math.max(w, h) >= 2048 || w * h >= 1 << 20) || !NU) return;
   const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = w >> 1; cv.height = h >> 1; g.imageSmoothingQuality = 'high';

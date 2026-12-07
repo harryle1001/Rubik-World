@@ -350,6 +350,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     const g = new THREE.Group(); g.name = 'academy-paintings'; ctx.scene.add(g);
     const cv = document.createElement('canvas'); cv.width = AW; cv.height = AH; k = cv.getContext('2d');
     const atlas = new THREE.CanvasTexture(cv); atlas.flipY = false; atlas.colorSpace = THREE.SRGBColorSpace; atlas.generateMipmaps = false; atlas.minFilter = THREE.LinearFilter;
+    atlas.userData.noShrink = true;   // copyTextureToTexture cập nhật từng ô theo toạ độ pixel AW×AH → không co ½ trên mobile
     const S = slots(), list = [], fb = new Batch(), doors = [], B0 = {};
     let pi = 0, li = 1, lx = 512;
     for (const s of S) {
