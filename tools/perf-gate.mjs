@@ -169,11 +169,15 @@ function validateGitRef(ref) {
  */
 async function acquireTarget(role, spec, portHint) {
   if (/^https?:\/\//i.test(spec)) {
-    return { role, spec, kind: 'url', url: normalizeUrl(spec), commit: null, cleanup: async () => {} };
+    const url = normalizeUrl(spec);
+    await waitHttpOk(url, 5000);
+    return { role, spec, kind: 'url', url, commit: null, cleanup: async () => {} };
   }
   if (/^:?\d+$/.test(spec)) {
     const port = Number(spec.replace(':', ''));
-    return { role, spec, kind: 'port', url: `http://localhost:${port}/ocean.html`, commit: null, cleanup: async () => {} };
+    const url = `http://localhost:${port}/ocean.html`;
+    await waitHttpOk(url, 5000);
+    return { role, spec, kind: 'port', url, commit: null, cleanup: async () => {} };
   }
 
   const sha = validateGitRef(spec);
