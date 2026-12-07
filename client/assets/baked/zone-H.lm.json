@@ -1,0 +1,1 @@
+{"v": 2, "zone": "zone-H", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce GTX 1080 Ti", "meshes": {"town-H#0": {"hash": "12gv6e1:16422", "n": 16422, "off": 0}}}

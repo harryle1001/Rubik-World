@@ -1,0 +1,1 @@
+{"v": 2, "zone": "town-npark", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce GTX 1080 Ti", "meshes": {"town-npark#0": {"hash": "1nclz9h:17856", "n": 17856, "off": 0}}}

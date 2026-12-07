@@ -1,0 +1,1 @@
+{"v": 2, "zone": "temple-extra", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"temple-extra#0": {"hash": "1674gx4:8208", "n": 8208, "off": 0}}}

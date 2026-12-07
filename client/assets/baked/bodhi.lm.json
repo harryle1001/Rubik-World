@@ -1,0 +1,1 @@
+{"v": 2, "zone": "bodhi", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce GTX 1080 Ti", "meshes": {"bodhi-wood#0": {"hash": "cefd61:25356", "n": 25356, "off": 0}, "bodhi-canopy#0": {"hash": "l5o0tj:6240", "n": 6240, "off": 25356}, "bodhi-far#0": {"hash": "1vumshd:4044", "n": 4044, "off": 31596}}}

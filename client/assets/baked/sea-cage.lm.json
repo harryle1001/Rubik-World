@@ -1,0 +1,1 @@
+{"v": 2, "zone": "sea-cage", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce GTX 1080 Ti", "meshes": {"mesh#0": {"hash": "11rspl:1938", "n": 1938, "off": 0}}}

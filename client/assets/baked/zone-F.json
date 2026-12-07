@@ -1,1 +1,1 @@
-{"v": 1, "zone": "zone-F", "ao_m": 1.618, "samples": 64, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"town-F#0": {"hash": "16muqkw:16950", "n": 16950, "off": 0}}}
+{"v": 1, "zone": "zone-F", "ao_m": 1.618, "samples": 64, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"town-F#0": {"hash": "16muqkw:16950", "n": 16950, "off": 0}}, "lm": true, "lmNight": true, "lmFmt": "ktx2"}

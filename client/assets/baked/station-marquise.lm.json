@@ -1,0 +1,1 @@
+{"v": 2, "zone": "station-marquise", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"station-marquise#0": {"hash": "17v5aje:1980", "n": 1980, "off": 0}}}

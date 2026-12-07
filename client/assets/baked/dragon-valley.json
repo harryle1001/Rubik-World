@@ -1,1 +1,1 @@
-{"v": 1, "zone": "dragon-valley", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"dragon-valley-static#0": {"hash": "duox62:4836", "n": 4836, "off": 0}}}
+{"v": 1, "zone": "dragon-valley", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"dragon-valley-static#0": {"hash": "duox62:4836", "n": 4836, "off": 0}}, "lm": true, "lmNight": true, "lmFmt": "ktx2"}

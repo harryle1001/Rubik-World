@@ -1,0 +1,1 @@
+{"v": 2, "zone": "academy-north", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"mesh#0": {"hash": "cq6rf5:6720", "n": 6720, "off": 0}, "mesh#1": {"hash": "12hq7xl:1068", "n": 1068, "off": 6720}, "mesh#2": {"hash": "1bw4ig5:5568", "n": 5568, "off": 7788}}}

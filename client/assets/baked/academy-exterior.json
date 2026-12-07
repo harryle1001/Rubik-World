@@ -1,1 +1,1 @@
-{"v": 1, "zone": "academy-exterior", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"mesh#0": {"hash": "58jwne:8574", "n": 8574, "off": 0}}}
+{"v": 1, "zone": "academy-exterior", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"mesh#0": {"hash": "58jwne:8574", "n": 8574, "off": 0}}, "lm": true, "lmNight": true, "lmFmt": "ktx2"}

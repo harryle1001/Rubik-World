@@ -1,0 +1,1 @@
+{"v": 2, "zone": "academy-pitch", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce GTX 1080 Ti", "meshes": {"mesh#0": {"hash": "v20445:9864", "n": 9864, "off": 0}, "mesh#1": {"hash": "13dfotl:4248", "n": 4248, "off": 9864}}}

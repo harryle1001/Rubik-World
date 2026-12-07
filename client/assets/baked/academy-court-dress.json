@@ -1,1 +1,1 @@
-{"v": 1, "zone": "academy-court-dress", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"court-ground-trim#0": {"hash": "1bwrf4j:15768", "n": 15768, "off": 0}}}
+{"v": 1, "zone": "academy-court-dress", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"court-ground-trim#0": {"hash": "1bwrf4j:15768", "n": 15768, "off": 0}}, "lm": true, "lmNight": true, "lmFmt": "ktx2"}

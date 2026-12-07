@@ -1,0 +1,1 @@
+{"v": 2, "zone": "shops5", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"shops5-sidewalk#0": {"hash": "jojngz:756", "n": 756, "off": 0}, "shops5-temp-shells#0": {"hash": "1vme49d:2700", "n": 2700, "off": 756}}}

@@ -1,0 +1,1 @@
+{"v": 2, "zone": "sea-jetty-west", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"mesh#0": {"hash": "1kcndi3:5862", "n": 5862, "off": 0}}}

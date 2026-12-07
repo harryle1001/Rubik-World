@@ -1,0 +1,1 @@
+{"v": 2, "zone": "destiny-out", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"dest-carving#0": {"hash": "12oskdx:180", "n": 180, "off": 0}, "dest-gate-body#0": {"hash": "clgn12:642", "n": 642, "off": 180}}}

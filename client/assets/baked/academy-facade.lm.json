@@ -1,0 +1,1 @@
+{"v": 2, "zone": "academy-facade", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce GTX 1080 Ti", "meshes": {"mesh#0": {"hash": "efcamp:6024", "n": 6024, "off": 0}, "mesh#1": {"hash": "yi14c5:7296", "n": 7296, "off": 6024}}}

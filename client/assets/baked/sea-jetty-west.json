@@ -1,1 +1,1 @@
-{"v": 1, "zone": "sea-jetty-west", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"mesh#0": {"hash": "1kcndi3:5862", "n": 5862, "off": 0}}}
+{"v": 1, "zone": "sea-jetty-west", "ao_m": 1.618, "samples": 64, "device": "OPTIX", "meshes": {"mesh#0": {"hash": "1kcndi3:5862", "n": 5862, "off": 0}}, "lm": true, "lmNight": true, "lmFmt": "ktx2"}
