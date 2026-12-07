@@ -129,7 +129,7 @@ export function* buildIslandSteps(ctx) {   // generator: dựng dần (academy/i
   group.updateMatrixWorld(true); ctx.scene.add(group);
   return {
     group, castle, land,
-    dispose() { ctx.scene.remove(group); group.traverse(o => o.geometry && o.geometry.dispose()); freeAll(group); },
+    dispose() { ctx.scene.remove(group); freeAll(group); },
   };
 }
 

@@ -23,6 +23,7 @@ export const FOREST_NAME = 'Rừng Phép Thuật';
 export const GATE_PATH = [[-34, -252], [-27, -276], [-41, -306], [-30, -330], [-34, -349]];
 const soft = c0 => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, c0); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
 export const glowTex = soft('#ffffff');
+glowTex.userData.shared = true;
 
 export function createForest(ctx) {
   const { scene, player, terrain } = ctx, H = (u, v) => { const [x, z] = toWorld(u, v); return terrain.heightAt(x, z); };
@@ -124,7 +125,7 @@ export function createForest(ctx) {
       const [x, z] = toWorld(u, v); mush[k % 2].push([x, H(u, v) - 0.05, z, 4 + rnd() * 4.5, rnd() * 6.28]);
     }
     const glowMush = [];
-    mush.forEach((list, i) => placeKit(group, 'mushroom_red', list, { shadow: false }).then(ims => ims.forEach(im => { const m = im.material.clone(); m.color.set(i ? '#d9a8ff' : '#a8f0ff'); m.emissive = new THREE.Color(i ? '#b35cff' : '#2fd6ff'); m.emissiveIntensity = 0; im.material = m; glowMush.push(m); })));
+    mush.forEach((list, i) => placeKit(group, 'mushroom_red', list, { shadow: false }).then(ims => { if (!F || F.group !== group) { for (const im of ims) { im.removeFromParent(); im.dispose(); } return; } ims.forEach(im => { const m = im.material.clone(); m.color.set(i ? '#d9a8ff' : '#a8f0ff'); m.emissive = new THREE.Color(i ? '#b35cff' : '#2fd6ff'); m.emissiveIntensity = 0; im.material = m; glowMush.push(m); }); }));
     // hoa đổi màu khi lại gần (Kenney CC0 plant_flower_purple): màu từng bông = instanceColor
     const fl = [];
     for (let k = 0; k < (M ? 55 : 89); k++) {
@@ -134,7 +135,7 @@ export function createForest(ctx) {
       const [x, z] = toWorld(u, v); fl.push([x, H(u, v) - 0.03, z, 3.4 + rnd() * 1.6, rnd() * 6.28]);
     }
     let flowers = null; const fcol = fl.map(() => ({ h: 0, on: 0 }));
-    placeKit(group, 'plant_flower_purple', fl, { shadow: false }).then(ims => { flowers = ims; const c = new THREE.Color(1, 1, 1); for (const im of ims) { for (let i = 0; i < fl.length; i++) im.setColorAt(i, c); im.instanceColor.needsUpdate = true; } });
+    placeKit(group, 'plant_flower_purple', fl, { shadow: false }).then(ims => { if (!F || F.group !== group) { for (const im of ims) { im.removeFromParent(); im.dispose(); } return; } flowers = ims; const c = new THREE.Color(1, 1, 1); for (const im of ims) { for (let i = 0; i < fl.length; i++) im.setColorAt(i, c); im.instanceColor.needsUpdate = true; } });
     // dây leo rủ từ tán cổ thụ (1 InstancedMesh, đung đưa nhẹ khi ở gần)
     const vb = new Batch(); vb.box(-0.05, 0.05, -1, 0, -0.05, 0.05, '#3f7a45'); for (let k = 0; k < 5; k++) vb.add(new THREE.OctahedronGeometry(0.14, 0), k % 2 ? '#6fbf6a' : '#8fd1a8', (k % 2 ? 0.1 : -0.1), -0.15 - k * 0.19, 0, 0, 0, 0, 1, 1.6, 0.5);
     const vines = [], NV = M ? 34 : 55;
@@ -159,7 +160,7 @@ export function createForest(ctx) {
   }
   function unbuild() {
     if (!F) return; for (const p of plugs) p.unbuild && p.unbuild();
-    scene.remove(F.group); F.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); freeAll(F.group); F = null;
+    scene.remove(F.group); freeAll(F.group); F = null;
   }
 
   // ---------- cầu thang Tháp Gió ⇄ cổng rừng; tên vùng ----------

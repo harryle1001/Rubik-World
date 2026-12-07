@@ -10,6 +10,7 @@ import { matV } from '../sample/palette.js';
 import { W, D, FH, LV0, LV1, FLOORS, EXITS, TOWERS, REG, SHAFT_DEF, MIRROR, ANCHORS } from './interior/plan.js';
 import { cellId, kindOf, yOf } from './interior/build.js';
 import { heightLocal } from './plan.js';
+import { freeAll } from '../free.js';
 
 const SW = 512, SH = 122, COLS = 2;
 /** Dựng nhóm biển: list = [{ x, y, z, ry, t: 'dòng 1\ndòng 2', post = true }] (toạ độ của group cha). Trả về THREE.Group (2 mesh). */
@@ -66,7 +67,7 @@ export function createGuide(ctx, { toWorld, Y, interior }) {
     out = signBoard(OUT.map(([u, v, ry, t]) => { const [x, z] = toWorld(u, v); return { x, y: Math.max(Y, heightLocal(u, v, x, z)), z, ry, t }; }));
     ctx.scene.add(out);
   };
-  const unbuild = () => { if (!out) return; ctx.scene.remove(out); out.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.map && o.material.map.dispose(); } }); out = null; };
+  const unbuild = () => { if (!out) return; ctx.scene.remove(out); freeAll(out); out = null; };
   interior.onFloorBuilt((k, grp) => { const L = IN[k]; if (L) grp.add(signBoard(L.map(([x, z, ry, t]) => ({ x, y: yOf(k), z, ry, t })))); });
 
   // ---------- bản đồ nội thất ----------

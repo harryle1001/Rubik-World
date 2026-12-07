@@ -13,6 +13,7 @@ import { Batch } from './geo.js';
 import { dragonSeg, dragonHead } from './creatures.js';
 import { FOREST, lakeAt, toWorld, toLocal, forestDist } from './plan.js';
 import { glowTex, GATE_PATH } from './forest.js';
+import { freeAll } from '../free.js';
 
 const FL = FOREST.lake, PI = Math.PI, NEAR = 6, KEY = 'academy.forestFriends';
 const Q = (q, choices, explain) => ({ q, choices, a: 0, explain });   // đáp án đúng đứng đầu (magic.ask tự xáo)
@@ -35,25 +36,29 @@ const save = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch 
 
 export function createLife(ctx, forest, magic) {
   const { player } = ctx, H = forest.H, st = load(), [lx, lz] = toWorld(FL.u, FL.v);
-  let A = null, sinceFeed = 0;
+  let A = null, sinceFeed = 0, gen = 0;
   const o = new THREE.Object3D(), v3 = new THREE.Vector3();
   const ground = (x, z) => { const [u, v] = toLocal(x, z); return H(u, v); };
   const inForest = (x, z) => { const [u, v] = toLocal(x, z); const r = Math.hypot(u - FL.u, v - FL.v); return forestDist(u, v) < -21 && r > FL.ring - 1; };
 
   // thú có xương (Quaternius): bọc tải + màu + phụ kiện gắn xương
   function walker(name, size, tint, extra) {
-    const W = { root: new THREE.Group(), anim: null, ready: false, pos: new THREE.Vector3(), tgt: new THREE.Vector3(), rot: 0, wait: 2, bone: null, acc: null, accSize: 0 };
+    const myGen = gen, W = { root: new THREE.Group(), anim: null, ready: false, pos: new THREE.Vector3(), tgt: new THREE.Vector3(), rot: 0, wait: 2, bone: null, acc: null, accSize: 0 };
     loadAnimated(name, true).then(g => {
-      if (!g || !A) return; const m = g.scene; W.root.add(m);
+      if (!g) return;
+      const m = g.scene;
+      if (myGen !== gen || !A) { freeAll(m); return; }
+      W.root.add(m);
       m.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(m), h = box.max.y - box.min.y || 1; m.scale.setScalar(size / h); m.position.y = -box.min.y * size / h;
       m.traverse(q => { if (q.isMesh) { q.castShadow = true; if (tint) { q.material = q.material.clone(); q.material.color.lerp(new THREE.Color(tint[0]), tint[1]); if (tint[2]) { q.material.emissive = new THREE.Color(tint[2]); q.material.emissiveIntensity = tint[3] || 0.12; } } } });
-      W.anim = animator(m, g.animations, n => n.split('|').pop()); W.anim.play('Idle', 0);
+      W.anim = animator(m, g.animations, n => n.split('|').pop()); m.userData._mixer = W.anim.mixer; W.anim.play('Idle', 0);
       if (extra) { const [boneName, geo, accSize, dir] = extra(); m.traverse(q => { if (q.isBone && q.name === boneName && !W.bone) W.bone = q; }); if (W.bone) { W.acc = new THREE.Mesh(geo, matV()); W.acc.castShadow = true; W.bone.add(W.acc); W.accSize = accSize; W.accDir = new THREE.Vector3(...dir).normalize(); } }
       W.ready = true;
     });
     return W;
   }
   function build(F) {
+    if (A) return; gen++;
     ctx.dexAdd && ctx.dexAdd(Object.values(CARDS).map(c => ({ id: c.id, name: c.name, icon: c.icon, fact: c.fact })));
     const g = new THREE.Group(); g.name = 'forest-life'; F.group.add(g); A = { g };
     // 🦄 kỳ lân con trên bãi cỏ phía nam hồ
@@ -84,7 +89,7 @@ export function createLife(ctx, forest, magic) {
     const gi = forest.giants.length ? forest.giants : [[lx + 55, 0, lz, 34]]; A.dTree = gi[1 % gi.length];
     A.dragonPos = new THREE.Vector3();
   }
-  function unbuild() { if (!A) return; A.g.parent && A.g.parent.remove(A.g); A = null; }
+  function unbuild() { if (!A) return; gen++; A.g.parent && A.g.parent.remove(A.g); freeAll(A.g); A = null; }
 
   // ---------- cho ăn / kết bạn ----------
   function feed(key, pos) {

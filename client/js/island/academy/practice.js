@@ -9,7 +9,7 @@ import { matV, mat } from '../sample/palette.js';
 import { loadHero, STUDENTS } from '../characters.js';
 import { loadModel } from '../models.js';
 import { CFG } from '../config.js';
-import { freeAll } from '../free.js';
+import { freeAll, freeHero } from '../free.js';
 import { applyBaked } from '../baked.js';
 
 const PI = Math.PI, HOUSE_COL = ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'];
@@ -17,7 +17,9 @@ const MOUNT = { hat: ['head', 'alley/wiz-hat', [0, 0.2, -0.01], 0.42, [-0.12, 0,
 /** Gắn mũ (và áo choàng nếu capeCol) lên NPC loadHero */
 export async function dressWizard(hero, hatCol, capeCol) {
   for (const [slot, col] of [['hat', hatCol], ['cape', capeCol]]) {
-    if (!col) continue; const [bn, file, p, s, r] = MOUNT[slot], bone = hero.model.getObjectByName(bn), src = await loadModel(file); if (!bone || !src) continue;
+    if (!col) continue; const [bn, file, p, s, r] = MOUNT[slot], bone = hero.model.getObjectByName(bn), src = await loadModel(file);
+    if (!src) continue;
+    if (!bone || !hero.model.parent) { freeAll(src); continue; }
     const g = new THREE.Group(); g.add(src); g.position.fromArray(p); g.rotation.set(...r); Array.isArray(s) ? g.scale.fromArray(s) : g.scale.setScalar(s);
     src.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set(col); } }); bone.add(g);
   }
@@ -26,14 +28,18 @@ export async function dressWizard(hero, hatCol, capeCol) {
 export function createPractice(ctx, magic, { Y, toWorld, toLocal }) {
   const MOB = CFG.isMobile, NS = MOB ? 3 : 5, NB = MOB ? 3 : 4;
   const A = { u: -134, v: -28, name: 'Lớp Bay Lơ Lửng' }, Bc = { u: -152, v: -28, name: 'Lớp Pha Chế ngoài trời' };
-  let G = null, npcs = [], books = null, sparks = null, bubbles = null, brew = null, mine = 0, brewHue = 0;
+  let G = null, npcs = [], books = null, sparks = null, bubbles = null, brew = null, mine = 0, brewHue = 0, gen = 0;
   const W = (u, v) => toWorld(u, v);
   function npc(kind, h, look, u, v, face, hat, cape, clip) {
-    const n = { u, v, face, hero: null, clip }; npcs.push(n);
-    loadHero(kind, h, look).then(hero => { if (!hero || !G) return; n.hero = hero; hero.npc = true; const [x, z] = W(u, v); hero.model.position.set(x, Y, z); hero.model.rotation.y = face; G.add(hero.model); hero.anim.play(hero.set[clip] || hero.set.idle, 0); dressWizard(hero, hat, cape); });
+    const myGen = gen, n = { u, v, face, hero: null, clip }; npcs.push(n);
+    loadHero(kind, h, look).then(hero => {
+      if (!hero) return;
+      if (myGen !== gen || !G) { freeHero(hero); return; }
+      n.hero = hero; hero.npc = true; const [x, z] = W(u, v); hero.model.position.set(x, Y, z); hero.model.rotation.y = face; G.add(hero.model); hero.anim.play(hero.set[clip] || hero.set.idle, 0); dressWizard(hero, hat, cape);
+    });
   }
   function build() {
-    if (G) return; G = new THREE.Group(); G.name = 'academy-practice';
+    if (G) return; gen++; G = new THREE.Group(); G.name = 'academy-practice';
     const b = new Batch(), gl = new Batch();
     // A: vòng tập (thảm đá) + cô giáo + học sinh hình cung
     { const [x, z] = W(A.u, A.v); b.add(new THREE.CircleGeometry(5.5, 21).rotateX(-PI / 2), '#9a8f80', x, Y + 0.06, z); gl.add(new THREE.RingGeometry(5.2, 5.5, 34).rotateX(-PI / 2), '#9fe6ff', x, Y + 0.08, z); }
@@ -57,7 +63,7 @@ export function createPractice(ctx, magic, { Y, toWorld, toLocal }) {
     applyBaked('academy-practice', m);
     for (const n of npcs) { const [x, z] = W(n.u, n.v); ctx.colliders.push({ x, z, r: 0.35, practice: 1 }); }
   }
-  function unbuild() { if (!G) return; ctx.scene.remove(G); freeAll(G); G = null; npcs = []; books = sparks = bubbles = brew = null; for (let i = ctx.colliders.length - 1; i >= 0; i--) if (ctx.colliders[i].practice) ctx.colliders.splice(i, 1); }
+  function unbuild() { if (!G) return; gen++; npcs.forEach(n => n.hero && freeHero(n.hero)); ctx.scene.remove(G); freeAll(G); G = null; npcs = []; books = sparks = bubbles = brew = null; for (let i = ctx.colliders.length - 1; i >= 0; i--) if (ctx.colliders[i].practice) ctx.colliders.splice(i, 1); }
   const o = new THREE.Object3D(), col = new THREE.Color();
   function update(dt, t) {
     if (!G) return; const cam = ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z), near = Math.hypot(cu - A.u, cv - A.v) < 144 && cam.y < 600 && (cu < -100 || cam.y > Y + 21); G.visible = near; if (!near) return;

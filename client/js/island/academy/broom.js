@@ -24,7 +24,7 @@ const QUIZ = new Set([2, 5]), R = 2.6;
 
 export function createBroom(ctx, magic, { Y, toWorld, toLocal }) {
   const { player } = ctx;
-  let G = null, rings = null, arrow = null, boxes = [];
+  let G = null, rings = null, arrow = null, boxes = [], gen = 0;
   const inPitch = (u, v) => ((u - PU) / AU) ** 2 + ((v - PV) / AV) ** 2 < 1;
   const onBridge = (u, v) => u > 54 && u < PU - AU + 1.5 && Math.abs(v - PV) < 2.1;
   // mặt đi: sân + cầu (chỉ khi người ở gần độ cao sân → không ảnh hưởng dốc đá bên dưới)
@@ -35,7 +35,7 @@ export function createBroom(ctx, magic, { Y, toWorld, toLocal }) {
   };
   function build() {
     if (G) return;
-    G = new THREE.Group(); G.name = 'academy-broom-pitch'; G.position.set(C[0], 0, C[1]);
+    const myGen = ++gen; G = new THREE.Group(); G.name = 'academy-broom-pitch'; G.position.set(C[0], 0, C[1]);
     const b = new Batch(), N = 34;
     // bậc đá: đĩa elip dày 3 m + chân côn nhỏ dần vào vách; cỏ + vạch
     const ell = (r0, h, y, col, sx = AV, sz = AU) => b.add(new THREE.CylinderGeometry(r0, r0 * 0.9, h, N), col, PV, y, PU, 0, 0, 0, sx, 1, sz);
@@ -63,7 +63,7 @@ export function createBroom(ctx, magic, { Y, toWorld, toLocal }) {
       const [x, z] = toWorld(u, v); ctx.colliders.push({ x, z, r: 3.6, broom: 1 });
     });
     const m = new THREE.Mesh(b.build(), matV()); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; G.add(m);
-    for (const [n, l] of Object.entries(kit)) placeKit(G, n, l);
+    for (const [n, l] of Object.entries(kit)) placeKit(G, n, l).then(ims => { if (myGen !== gen || !G) for (const im of ims) { im.removeFromParent(); im.dispose(); } });
     // vòng bay: 1 InstancedMesh
     rings = new THREE.InstancedMesh(new THREE.TorusGeometry(R, 0.22, 6, 21), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), RINGS.length);
     const o = new THREE.Object3D();
@@ -77,8 +77,9 @@ export function createBroom(ctx, magic, { Y, toWorld, toLocal }) {
   const col = new THREE.Color();
   function paint(next) { RINGS.forEach((_, i) => rings.setColorAt(i, col.set(i < next ? '#ffd25a' : i === next ? (QUIZ.has(i) ? '#e6b0ff' : '#7ad0ff') : next < 0 ? (QUIZ.has(i) ? '#b89adf' : '#9fc6e6') : '#5a6a80'))); rings.instanceColor.needsUpdate = true; }
   function unbuild() {
-    if (!G) return; if (run) stop(false);
-    ctx.scene.remove(G); G.traverse(o => { if (o.isMesh && !o.isInstancedMesh) o.geometry.dispose(); }); freeAll(G); G = null;
+    if (!G) return; gen++; if (run) stop(false);
+    if (broomM && !broomM.parent) { freeAll(broomM); broomM = null; }
+    ctx.scene.remove(G); freeAll(G); G = null; rings = arrow = null;
     for (const x of boxes) { const i = ctx.boxes.indexOf(x); if (i >= 0) ctx.boxes.splice(i, 1); } boxes = [];
     for (let i = ctx.colliders.length - 1; i >= 0; i--) if (ctx.colliders[i].broom) ctx.colliders.splice(i, 1);
   }

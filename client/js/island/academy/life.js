@@ -15,7 +15,7 @@ import { CFG } from '../config.js';
 import { HALL_HOUSE } from './plan.js';
 import { toon } from '../style.js';
 import { dressWizard } from './practice.js';
-import { freeTex, freeAll } from '../free.js';
+import { freeTex, freeAll, freeHero } from '../free.js';
 
 const PI = Math.PI;
 const Q = (q, choices, explain) => ({ q, choices, a: 0, explain });
@@ -83,20 +83,23 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     feastFx = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.09), mat('lampGlow'), 55); feastFx.frustumCulled = false; feastFx.visible = false; G.add(feastFx);
     ctx.scene.add(G);
     // học sinh
+    const myGen = gen = (build._gen = (build._gen || 0) + 1);
     const n = MOB ? 5 : 13;   // v3: đông học sinh hơn, đội mũ phù thủy màu nhà
     for (let i = 0; i < n; i++) {
       const kid = { i, hero: null, pos: new THREE.Vector3(), tgt: null, mode: 'free', yaw: 0, clip: '', seat: null, hide: false, wait: Math.random() * 3 };
       const [x, z] = W(-5 - (i % 4) * 4, -8 + Math.floor(i / 4) * 16); kid.pos.set(x, Y, z); kids.push(kid);
-      loadHero(STUDENTS[(i * 5) % STUDENTS.length], 1.32 + (i % 3) * 0.06).then(h => { if (!G) return; kid.hero = h; h.npc = true; h.model.position.copy(kid.pos); G.add(h.model); play(kid, 'idle'); if (!MOB) dressWizard(h, ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'][i % 4]); });   // điện thoại: bỏ mũ (đỡ 5 draw call)
+      loadHero(STUDENTS[(i * 5) % STUDENTS.length], 1.32 + (i % 3) * 0.06).then(h => { if (!h) return; if (myGen !== build._gen || !G) { freeHero(h); return; } kid.hero = h; h.npc = true; h.model.position.copy(kid.pos); G.add(h.model); play(kid, 'idle'); if (!MOB) dressWizard(h, ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'][i % 4]); });   // điện thoại: bỏ mũ (đỡ 5 draw call)
     }
     // Ma Cụ Đồ (đêm): người lớn mờ ảo bay lơ lửng cạnh đài phun nước
     loadHero('student-male-a', 1.7, { role: 'old', old: true, shirt: '#cfe6ff', pants: '#a8c4e8' }).then(h => {
-      if (!G || !h) return; ghost = h; h.model.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.55; o.material.depthWrite = false; } });
+      if (!h) return;
+      if (myGen !== build._gen || !G) { freeHero(h); return; }
+      ghost = h; h.model.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.55; o.material.depthWrite = false; } });
       h.model.visible = false; G.add(h.model); h.anim.play(h.set.idle, 0);
     });
   }
   function buildFest() {
-    const f = festNow(); fest = { id: f, g: new THREE.Group() }; G.add(fest.g);
+    const myGen = build._gen, f = festNow(); fest = { id: f, g: new THREE.Group() }; G.add(fest.g);
     const b = new Batch(), gl = new Batch(), hu = (H.u0 + H.u1) / 2;
     if (f) {
       const star = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.2 : 0.5, a = PI / 2 + i * PI / 5; i ? star.lineTo(Math.cos(a) * r, Math.sin(a) * r) : star.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
@@ -110,8 +113,8 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
       if (f === 'tet') {   // câu đối + 2 cây đào trước bục
         for (const s of [-1, 1]) { const [x, z] = W(H.u0 + 1.8, s * 9.2); b.box(x - 0.6, x + 0.6, Y + 3, Y + 9.5, z - 0.05, z + 0.05, '#c8202a'); }
         const tr = []; for (const s of [-1, 1]) { const [x, z] = W(H.u0 + 7.5, s * 8.6); tr.push([x, Y, z, 1.1, s]); }
-        placeKit(fest.g, 'qn_tree_c', tr).then(ims => { for (const im of ims) { im.material = im.material.clone(); im.material.color.set('#ffc2d6'); } });
-      } else { const l = []; for (let u = H.u0 + 3; u < H.u0 + 5; u += 0.9) { const [x, z] = W(u, 0); l.push([x, Y + 1.4, z, 0.8, u]); } placeKit(fest.g, 'kk_plate_food_B', l); }
+        placeKit(fest.g, 'qn_tree_c', tr).then(ims => { if (myGen !== build._gen || !G) { for (const im of ims) { im.removeFromParent(); im.dispose(); } return; } for (const im of ims) { im.material = im.material.clone(); im.material.color.set('#ffc2d6'); } });
+      } else { const l = []; for (let u = H.u0 + 3; u < H.u0 + 5; u += 0.9) { const [x, z] = W(u, 0); l.push([x, Y + 1.4, z, 0.8, u]); } placeKit(fest.g, 'kk_plate_food_B', l).then(ims => { if (myGen !== build._gen || !G) for (const im of ims) { im.removeFromParent(); im.dispose(); } }); }
     }
     // bảng lễ hội cạnh cửa đại sảnh (mặt trong)
     const c = document.createElement('canvas'); c.width = 512; c.height = 160; const g = c.getContext('2d'); g.fillStyle = f === 'tet' ? '#a8141c' : '#2b2238'; g.beginPath(); g.roundRect(4, 4, 504, 152, 21); g.fill(); g.strokeStyle = '#d9b45a'; g.lineWidth = 6; g.stroke();
@@ -124,8 +127,9 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     if (gl.list.length) fest.g.add(new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })));
   }
   function unbuild() {
-    if (!G) return; ctx.scene.remove(G); G.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry) o.geometry.dispose(); }); freeAll(G);
-    G = null; kids = []; plates = []; ghost = null; fest = null;
+    if (!G) return; build._gen = (build._gen || 0) + 1; kids.forEach(k => k.hero && freeHero(k.hero)); if (ghost) freeHero(ghost);
+    ctx.scene.remove(G); freeAll(G);
+    G = null; kids = []; plates = []; ghost = null; fest = null; orbFx = feastFx = flag = candles = flames = myDish = null;
   }
 
   // ---------- Thần Bếp (nội thất tầng −1) ----------
@@ -221,7 +225,8 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     if (myDish) { const e = t - myDish.t0; myDish.m.scale.setScalar(Math.min(1, e * 2) * 0.9); myDish.m.rotation.y = e * 0.5; if (e > 30) { G.remove(myDish.m); myDish = null; } }
     if (ph === 'dinner' && !interior.inside && pu > H.u0 + 8 && pu < H.u1 - 4 && Math.abs(pv) < H.v1 && !myDish) ctx.offer('✨ Gọi món bằng phép', () => {
       const D = [['🍜 Phở bò', 'tinh bột (bánh phở) + đạm (thịt bò) + rau thơm'], ['🍚 Cơm tấm', 'tinh bột + đạm + rau dưa'], ['🥗 Gỏi cuốn', 'rau sống + tôm (đạm) + bún'], ['🍲 Canh chua', 'cá (đạm) + rau + cà chua (vitamin C)'], ['🍉 Dưa hấu', 'nhiều nước và vitamin']], d = D[Math.floor(Math.random() * D.length)];
-      magic.ask('toan', () => loadModel('kit/kk_plate_food_A').then(m => { if (!m || !G) return; const pp = player.pos; m.position.set(pp.x + Math.sin(player.rot || 0) * 1.2, Y + 0.82, pp.z + Math.cos(player.rot || 0) * 1.2); m.scale.setScalar(0.01); G.add(m); myDish = { m, t0: performance.now() / 1000 }; feastT = t; ctx.sfx && ctx.sfx('magic');
+      const myGen = build._gen;
+      magic.ask('toan', () => loadModel('kit/kk_plate_food_A').then(m => { if (!m) return; if (myGen !== build._gen || !G) { freeAll(m); return; } const pp = player.pos; m.position.set(pp.x + Math.sin(player.rot || 0) * 1.2, Y + 0.82, pp.z + Math.cos(player.rot || 0) * 1.2); m.scale.setScalar(0.01); G.add(m); myDish = { m, t0: performance.now() / 1000 }; feastT = t; ctx.sfx && ctx.sfx('magic');
         ctx.toast(`✨ <b>Vút!</b> ${d[0]} hiện ra trước mặt em! Bữa ăn cân bằng: ${d[1]}.`, 6000); }), '✨ Đọc đúng thần chú (giải phép tính) để gọi món');
     }, 7.5);
     if (ph === 'dinner' && !interior.inside && pu > H.u0 && pu < H.u1 && Math.abs(pv) < H.v1) ctx.offer('🍽️ Ngồi ăn tối cùng các bạn', () => { magic.setMana && magic.setMana((magic.mana || 0) + 21); ctx.toast('🍽️ Cơm canh nóng hổi! Ăn đủ chất: <b>tinh bột</b> cho sức, <b>đạm</b> để lớn, <b>rau</b> có vitamin. +21 năng lượng phép.', 6000); }, 6);

@@ -196,7 +196,7 @@ export function createAcademy(ctx) {
     const p = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? ctx.camera.position : player.pos;
     const [u, v] = toLocal(p.x, p.z), d = Math.max(0, isleDist(u, v));
     if (!isle && !building && d < LOAD) { building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; (ctx.slice ? ctx.slice(buildSteps()).then(ctx.settle) : Promise.resolve([...buildSteps()])).finally(() => { building = false; ctx.zoneBusy--; }); }   // dựng dần (smooth.js): mỗi khung ≤ ngân sách, không khựng 1,8 s
-    else if (isle && d > UNLOAD) { spells.unbuild(); content.unbuild(); for (const x of extras) x.unbuild(); guide.unbuild(); ext.unbuild(); broom.unbuild(); life.unbuild(); for (const x of v3) x.unbuild(); for (const b of isle.castle.boxes) { const k = boxes.indexOf(b); if (k >= 0) boxes.splice(k, 1); } isle.dispose(); isle = null; }
+    else if (isle && d > UNLOAD) { spells.unbuild(); content.unbuild(); for (const x of extras) x.unbuild(); guide.unbuild(); ext.unbuild(); broom.unbuild(); life.unbuild(); for (const x of v3) x.unbuild(); for (const b of isle.castle.boxes) { const k = boxes.indexOf(b); if (k >= 0) boxes.splice(k, 1); } isle.dispose(); isle = null; if (!interior.inside) interior.dispose(); }
     far.moundOn = !isle;
     if (isle) isle.castle.group.visible = far.dist < 296 + 89;
     if (isle && !doorG) doorG = buildDoors(); if (doorG) doorG.visible = !!isle;

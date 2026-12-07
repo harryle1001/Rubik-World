@@ -12,6 +12,7 @@ import { furnish } from './furnish.js';
 import { placeKit } from '../../kit.js';
 import { Batch } from '../geo.js';
 import { stoneMaterial, lookChoice } from '../castle.js';
+import { freeAll } from '../../free.js';
 
 const LS = 'academy.secrets';
 const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || []; } catch (e) { return []; } };
@@ -66,9 +67,12 @@ export function createInterior(ctx, opt) {
   const toLocalGroup = (x, z) => [x - OX, z - OZ];   // nhóm tầng nằm trong root (gốc = điểm (0,0) mặt bằng) → toạ độ con = toạ độ mặt bằng
   function place(obj, a) { obj.position.set(a.x, yOf(a.k) + (a.kind === 'painting' ? 3.0 : 0), a.z); obj.rotation.y = a.face; return obj; }
   function disposeAll() {
-    for (const F of floors.values()) { F.group.traverse(o => { if (o.isMesh && !o.isInstancedMesh) o.geometry.dispose(); }); root.remove(F.group); }
+    for (const F of floors.values()) { root.remove(F.group); freeAll(F.group); }
     floors.clear(); setActive([]);
-    if (core) { core.group.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); root.remove(core.group); core = null; }
+    if (core) { root.remove(core.group); freeAll(core.group); core = null; }
+    for (const m of kitMats.values()) m.dispose(); kitMats.clear();
+    if (glowMat) { glowMat.dispose(); glowMat = null; }
+    stoneMat = null;
     scene.remove(root); live = false; cur = null;
   }
 
@@ -191,6 +195,7 @@ export function createInterior(ctx, opt) {
     toWorld: (x, z, k = 0) => { const [wx, wz] = toWorld(x, z); return [wx, yOf(k), wz]; },
     secrets: () => SECRETS.map(s => ({ id: s.id, found: found.includes(s.id) })),
     get shaft() { return core && core.state; },
+    dispose: disposeAll,
   };
   return api;
 }

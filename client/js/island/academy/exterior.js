@@ -17,12 +17,12 @@ const PHI = 1.618, PI = Math.PI;
 const STONE = '#8f8a82', STONE_D = '#6f6a62', WOOD = '#6e4a30', IRON = '#34343c';
 
 export function createExterior(ctx, { Y, toLocal }) {
-  let G = null, boxes = [], cols = [], glow = null, shadow = null, kitMs = [];
+  let G = null, boxes = [], cols = [], glow = null, shadow = null, kitMs = [], gen = 0;
   const SD = [-14, 13];   // đồng hồ mặt trời (u, v) — Sân Đại Sảnh, cạnh đài phun nước
   const B = (u0, u1, v0, v1, top) => boxes.push({ x0: C[0] + v0, x1: C[0] + v1, z0: C[1] + u0, z1: C[1] + u1, top });
 
   function build() {
-    if (G) return;
+    if (G) return; const myGen = ++gen;
     G = new THREE.Group(); G.name = 'academy-exterior'; G.position.set(C[0], 0, C[1]);
     const b = new Batch(), kit = {}, put = (n, u, y, v, s = 1, ry = 0) => (kit[n] = kit[n] || []).push([v, y, u, s, ry]);
     const { box: X } = L, Cw = L.curtain;
@@ -77,15 +77,15 @@ export function createExterior(ctx, { Y, toLocal }) {
     glow = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 6, 4), mat('lampGlow'), torch.length); const o = new THREE.Object3D();
     torch.forEach(([u, v, ry, y], i) => { o.position.set(v + Math.sin(ry) * 0.34, y + 1.02, u + Math.cos(ry) * 0.34); o.updateMatrix(); glow.setMatrixAt(i, o.matrix); }); glow.frustumCulled = false; G.add(glow);
     const stoneDragon = toon('#8a857c');
-    for (const [name, list] of Object.entries(kit)) placeKit(G, name, list, { shadow: name !== 'qn_flowers' }).then(ims => { if (!G) return; for (const im of ims) { if (name === 'qn_dragon') im.material = stoneDragon; im.matrixAutoUpdate = false; kitMs.push(im); } });
+    for (const [name, list] of Object.entries(kit)) placeKit(G, name, list, { shadow: name !== 'qn_flowers' }).then(ims => { if (myGen !== gen || !G) { for (const im of ims) { im.removeFromParent(); im.dispose(); } return; } for (const im of ims) { if (name === 'qn_dragon') im.material = stoneDragon; im.matrixAutoUpdate = false; kitMs.push(im); } });
     ctx.scene.add(G); (ctx.boxes = ctx.boxes || []).push(...boxes); ctx.colliders.push(...cols);
     applyBaked('academy-exterior', G);
   }
   function unbuild() {
-    if (!G) return; ctx.scene.remove(G);
+    if (!G) return; gen++; ctx.scene.remove(G);
     freeAll(G);
     for (const arr of [[ctx.boxes, boxes], [ctx.colliders, cols]]) for (const x of arr[1]) { const i = arr[0].indexOf(x); if (i >= 0) arr[0].splice(i, 1); }
-    G = null; boxes = []; cols = []; kitMs = [];
+    G = null; boxes = []; cols = []; kitMs = []; glow = shadow = null;
   }
   const hc = [C[0], C[1] - 30];
   function update(dt, t) {

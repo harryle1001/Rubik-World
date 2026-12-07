@@ -13,6 +13,7 @@ import { FOREST, CLIFF, lakeAt, toWorld, toLocal, forestDist } from './plan.js';
 import { glowTex, GATE_PATH } from './forest.js';
 import { SPOTS } from './forest-lake.js';
 import { L as CL } from './castle.js';
+import { freeAll } from '../free.js';
 
 const FL = FOREST.lake, PI = Math.PI, KEY = 'academy.forestSecrets', IKEY = 'academy.ingredients';
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
@@ -70,7 +71,7 @@ export function createSecrets(ctx, forest, magic) {
   const { player } = ctx, H = forest.H, found = load(KEY, {}), bag = load(IKEY, {});
   const tree = createTree(ctx, magic, { toWorld, toLocal, L: CL, Y: 0, cfg: { at: TREE_AT, key: 'academy.forestTree', name: 'Cụ Si', stories: TALES, quiz: TALE_Q,
     hello: '🌳 Cây si cổ thụ mở mắt, rễ phụ đung đưa: «Chào cháu! Ta là <b>Cụ Si</b>, giữ kho <b>truyện cổ tích</b> của rừng này. Ngồi xuống đây, ông kể cho nghe!»' } });
-  let S = null, gotAll = !!found.__all;
+  let S = null, gotAll = !!found.__all, gen = 0;
   const count = () => SECRETS.filter(s => found[s.id]).length;
   function discover(id) {
     const sc = SECRETS.find(s => s.id === id); if (!sc || found[id]) return; found[id] = Date.now(); save(KEY, found);
@@ -93,10 +94,11 @@ export function createSecrets(ctx, forest, magic) {
   // ---------- dựng: vòng nấm tiên, vòng đá cổ, hốc đá sau thác, đốm gợi ý ----------
   const W = (u, v) => toWorld(u, v), hintPos = [];
   function build(F) {
+    const myGen = ++gen;
     tree.build();
     const g = new THREE.Group(); g.name = 'forest-secrets'; F.group.add(g); S = { g };
     const ring = []; for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2, u = FAIRY[0] + Math.cos(a) * 3.4, v = FAIRY[1] + Math.sin(a) * 3.4, [x, z] = W(u, v); ring.push([x, H(u, v) - 0.05, z, 2.6 + (k % 3) * 0.4, a]); }
-    placeKit(g, 'mushroom_red', ring, { shadow: false }).then(ims => ims.forEach(im => { const m = im.material.clone(); m.emissive = new THREE.Color('#ff7ad9'); m.emissiveIntensity = 0.5; im.material = m; S && (S.fairy = m); }));
+    placeKit(g, 'mushroom_red', ring, { shadow: false }).then(ims => { if (myGen !== gen || !S) { for (const im of ims) { im.removeFromParent(); im.dispose(); } return; } ims.forEach(im => { const m = im.material.clone(); m.emissive = new THREE.Color('#ff7ad9'); m.emissiveIntensity = 0.5; im.material = m; S && (S.fairy = m); }); });
     const b = new Batch(), [su, sv] = STONES, sy = H(su, sv);
     for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2, u = su + Math.cos(a) * 5.5, v = sv + Math.sin(a) * 5.5, h = k % 2 ? 2.1 : 3.4; b.add(new THREE.BoxGeometry(1.0, h, 0.6), k % 2 ? '#8d887d' : '#9a958c', v - sv, sy + h / 2 - 0.3, u - su, -a); b.add(new THREE.ConeGeometry(0.16, 0.4, 4), '#c9a3ff', (v - sv) * 0.86, sy + h * 0.7, (u - su) * 0.86, 0, -PI / 2 * Math.cos(a), PI / 2 * Math.sin(a)); }
     b.cyl(0, sy - 0.3, 0, 0.9, 0.7, '#77736d', 8);
@@ -119,7 +121,7 @@ export function createSecrets(ctx, forest, magic) {
     for (const sc of SECRETS) { const p = secretPos(sc); if (!p || found[sc.id]) continue; const [u, v] = toLocal(p[0], p[1]); S.hp.set([p[0], H(u, v) + 1.6, p[1]], k * 3); k++; }
     S.hg.setDrawRange(0, k); S.hg.attributes.position.needsUpdate = true;
   }
-  function unbuild() { tree.unbuild(); if (!S) return; S.g.parent && S.g.parent.remove(S.g); S = null; }
+  function unbuild() { tree.unbuild(); if (!S) return; gen++; S.g.parent && S.g.parent.remove(S.g); freeAll(S.g); S = null; }
 
   let scanT = 0, ingrT = 0;
   function update(dt, t, F, d) {

@@ -20,13 +20,13 @@ const PI = Math.PI;
 
 export function createNorth(ctx, magic, { Y, toWorld, toLocal }) {
   const N = NORTH;
-  let G = null, boxes = [], owls = null, ow = [];
+  let G = null, boxes = [], owls = null, ow = [], gen = 0;
   const inN = (u, v) => u > N.u0 && u < N.u1 && Math.abs(v) > N.gap && Math.abs(v) < N.hv;
   const prev = ctx.groundExtra;
   ctx.groundExtra = (x, z, y) => { const h = prev ? prev(x, z, y) : -99; if (!G || (y !== undefined && y < Y - 3)) return h; const [u, v] = toLocal(x, z); return inN(u, v) ? Math.max(h, Y) : h; };
   const ground = (u, v) => { const [x, z] = tw0(u, v); return heightLocal(u, v, x, z); };
   function build() {
-    if (G) return;
+    if (G) return; const myGen = ++gen;
     G = new THREE.Group(); G.name = 'academy-north'; G.position.set(...[toWorld(0, 0)[0], 0, toWorld(0, 0)[1]]);
     const B = { wall: new Batch(), glow: new Batch(), glass: new Batch(), win: new Batch(), det: new Batch() }; B.roof = B.wall;
     const K = makeKit(B, { Y, ground }), w = B.wall;
@@ -56,7 +56,9 @@ export function createNorth(ctx, magic, { Y, toWorld, toLocal }) {
     (ctx.boxes = ctx.boxes || []).push(...boxes);
     // đàn cú: 21 con (đại bàng Quaternius CC0 thu nhỏ, tô nâu) — 13 quanh Tháp Cú, 8 bay vòng lớn quanh lâu đài
     loadModel('kit/qn_eagle').then(m => {
-      if (!m || !G) return; let mesh = null; m.traverse(o => { if (o.isMesh && !mesh) mesh = o; }); if (!mesh) return;
+      if (!m) return;
+      if (myGen !== gen || !G) { freeAll(m); return; }
+      let mesh = null; m.traverse(o => { if (o.isMesh && !mesh) mesh = o; }); if (!mesh) return;
       const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld); const mt = mesh.material.clone(); mt.color = new THREE.Color('#b08a5a');
       owls = new THREE.InstancedMesh(geo, mt, 21); owls.frustumCulled = false; G.add(owls);
       for (let i = 0; i < 21; i++) ow.push(i < 13 ? { c: [OWLERY.u, OWLERY.v], r: 6 + (i % 5) * 3.4, y: Y + 21 + (i * 7) % 21, sp: 0.35 + (i % 4) * 0.1, ph: i * 0.9, s: 0.75 } : { c: [-34, 0], r: 89 + (i % 3) * 21, y: Y + 34 + (i % 4) * 8, sp: 0.06 + (i % 3) * 0.02, ph: i * 1.3, s: 0.9 });
@@ -65,7 +67,7 @@ export function createNorth(ctx, magic, { Y, toWorld, toLocal }) {
     applyBaked('academy-north', G);
   }
   function unbuild() {
-    if (!G) return; ctx.scene.remove(G); freeAll(G);
+    if (!G) return; gen++; ctx.scene.remove(G); freeAll(G);
     for (const b of boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); } boxes = []; G = null; owls = null; ow = [];
   }
   const o3 = new THREE.Object3D(); let mailT = -99;

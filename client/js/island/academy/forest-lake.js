@@ -9,6 +9,7 @@ import { scatterModel, loadModel } from '../models.js';
 import { Batch } from './geo.js';
 import { FOREST, CLIFF, lakeAt, toWorld, toLocal } from './plan.js';
 import { glowTex } from './forest.js';
+import { freeAll } from '../free.js';
 
 const FL = FOREST.lake, M = CFG.isMobile, PI = Math.PI, GA = PI * (3 - Math.sqrt(5));
 export const SPOTS = {
@@ -39,7 +40,7 @@ async function kitAnim(group, name, n) {
 export function createLake(ctx, forest) {
   const { player, camera } = ctx, H = forest.H, night = () => (ctx.sky && ctx.sky.state ? ctx.sky.state.night || 0 : 0);
   const W0 = toWorld(0, 0), [lx, lz] = toWorld(FL.u, FL.v);
-  let G = null, ride = null, seenTurtle = false, seenPalace = false;
+  let G = null, ride = null, seenTurtle = false, seenPalace = false, gen = 0;
   // mặt đi: nối vào chuỗi groundExtra
   const prev = ctx.groundExtra;
   ctx.groundExtra = (x, z, y) => {
@@ -49,7 +50,7 @@ export function createLake(ctx, forest) {
   };
 
   function build(F) {
-    const group = new THREE.Group(); group.name = 'forest-lake'; F.group.add(group);
+    const myGen = ++gen, group = new THREE.Group(); group.name = 'forest-lake'; F.group.add(group);
     const b = new Batch(), wood = '#a8744a', woodD = '#6e4a30', rope = '#c9b28a', S = SPOTS;
     // bến gỗ (θ = π, chìa về −u) + cọc
     const D = S.dock; b.box(-D.w, D.w, D.y - 0.25, D.y, -D.r0 - 0.5, -D.r1, wood);
@@ -95,7 +96,7 @@ export function createLake(ctx, forest) {
     lb.add(new THREE.CylinderGeometry(0.1, 0.08, 0.1, 6), '#f2c443', 0, 0.3, 0);
     const lotusA = [], pads = [], s0 = forest.rnd;
     for (let k = 0; k < (M ? 21 : 34); k++) { const a = k * GA, r = 13 + (k * 7 % 13) + 3 * Math.sin(k), [u, v] = lakeAt(a, r); if (Math.abs(Math.sin(a)) < 0.12 || Math.abs(a % (2 * PI) - PI) < 0.3) continue; const [x, z] = toWorld(u, v); pads.push([x, 0.16, z, 8 + (k % 5), k * 1.3]); if (k % 2 === 0) lotusA.push([x + 0.3, z + 0.2, 1.2 + (k % 3) * 0.3]); }
-    scatterModel(group, 'kit/plant_lily', pads).then(ims => ims.forEach(im => { im.castShadow = false; }));
+    scatterModel(group, 'kit/plant_lily', pads).then(ims => { if (myGen !== gen || !G) { for (const im of ims) { im.removeFromParent(); im.dispose(); } return; } ims.forEach(im => { im.castShadow = false; }); });
     const lotus = new THREE.InstancedMesh(lb.build(), matV(), lotusA.length), o = new THREE.Object3D();
     lotusA.forEach(([x, z, s], i) => { o.position.set(x, 0.12, z); o.rotation.set(0, i, 0); o.scale.setScalar(s); o.updateMatrix(); lotus.setMatrixAt(i, o.matrix); }); lotus.computeBoundingSphere(); group.add(lotus);
     // cá phát sáng (Kenney CC0 fish): bơi vòng dưới mặt nước; đêm có quầng sáng nổi trên mặt hồ
@@ -109,11 +110,11 @@ export function createLake(ctx, forest) {
     const starPts = new THREE.Points(stg, new THREE.PointsMaterial({ size: 0.42, map: glowTex, color: '#fff8e0', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); starPts.frustumCulled = false; group.add(starPts);
     const moonRef = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: glowTex, color: '#fff3c8', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); group.add(moonRef);
     G = { group, deck, gem, fall, wTex, spray, sprayS, sg, fish, fishGlow, fgg, fishPts, starPts, stS, moonRef, fishK: null, turtle: null, boat: null, palace: toWorld(FL.u + pu, FL.v + pv), shrine: toWorld(FL.u, FL.v) };
-    kitAnim(group, 'fish', NFISH).then(k => { if (!G) return; G.fishK = k; for (const im of k.ims) { const m = im.material.clone(); m.emissive = new THREE.Color('#38d9ff'); m.emissiveIntensity = 0.4; im.material = m; im.castShadow = false; } });
-    loadModel('rua').then(m => { if (!G || !m) return; m.scale.setScalar(2.6); m.traverse(q => { if (q.isMesh) q.castShadow = true; }); G.turtle = m; group.add(m); });
-    loadModel('kit/boat_row_small').then(m => { if (!G || !m) return; m.scale.setScalar(1.8); G.boat = m; group.add(m); placeBoat(0, PI); });
+    kitAnim(group, 'fish', NFISH).then(k => { if (myGen !== gen || !G) { for (const im of k.ims) { im.removeFromParent(); im.dispose(); } return; } G.fishK = k; for (const im of k.ims) { const m = im.material.clone(); m.emissive = new THREE.Color('#38d9ff'); m.emissiveIntensity = 0.4; im.material = m; im.castShadow = false; } });
+    loadModel('rua').then(m => { if (!m) return; if (myGen !== gen || !G) { freeAll(m); return; } m.scale.setScalar(2.6); m.traverse(q => { if (q.isMesh) q.castShadow = true; }); G.turtle = m; group.add(m); });
+    loadModel('kit/boat_row_small').then(m => { if (!m) return; if (myGen !== gen || !G) { freeAll(m); return; } m.scale.setScalar(1.8); G.boat = m; group.add(m); placeBoat(0, PI); });
   }
-  function unbuild() { if (!G) return; if (ride) endRide(); G.group.parent && G.group.parent.remove(G.group); G = null; }
+  function unbuild() { if (!G) return; gen++; if (ride) endRide(); G.group.parent && G.group.parent.remove(G.group); freeAll(G.group); G = null; }
 
   // ---------- thuyền dạo quanh hồ ----------
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();

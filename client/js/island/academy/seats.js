@@ -9,6 +9,7 @@ import { loadModel } from '../models.js';
 import { placeKit } from '../kit.js';
 import { dressWizard } from './practice.js';
 import { CFG } from '../config.js';
+import { freeAll, freeHero } from '../free.js';
 
 const PI = Math.PI;
 const BOOKS = [
@@ -29,19 +30,28 @@ const LETTERS = [
 
 export function createSeats(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
   const H = L.hall, { player } = ctx, TABLES = [-6.5, -2.2, 2.2, 6.5];
-  let G = null, teachers = [], seat = null, ui = null, owl = null, owlM = null, prop = null, nextOwl = 0;
+  let G = null, teachers = [], seat = null, ui = null, owl = null, owlM = null, prop = null, nextOwl = 0, gen = 0;
   // ---------- dựng: ghế + thầy cô trên bục ----------
   function build() {
-    if (G) return; G = new THREE.Group(); G.name = 'academy-seats'; ctx.scene.add(G);
+    if (G) return; const myGen = ++gen; G = new THREE.Group(); G.name = 'academy-seats'; ctx.scene.add(G);
     const n = CFG.isMobile ? 5 : 7, chairs = [];
     for (let i = 0; i < n; i++) {
       const v = (i - (n - 1) / 2) * 1.6, u = H.u0 + 2.25, [x, z] = toWorld(u, v); chairs.push([x, Y + 1.6, z, 1, 0]);
       const kind = STUDENTS[(i * 5 + 2) % STUDENTS.length], col = ['#3a3f6b', '#5a2a3a', '#2f5a4a', '#6b4a2a', '#2a4a6b', '#4a2a5a', '#3a5a3a'][i];
-      loadHero(kind, 1.68, { role: 'teacher', old: i % 3 === 0, shirt: col, pants: '#2a2433', glasses: i % 2 === 0 }).then(h => { if (!h || !G) return; h.npc = true; h.model.position.set(x, Y + 1.6, z); h.model.rotation.y = 0; G.add(h.model); h.anim.play(h.set.sit || h.set.idle, 0); dressWizard(h, col); teachers.push(h); });
+      loadHero(kind, 1.68, { role: 'teacher', old: i % 3 === 0, shirt: col, pants: '#2a2433', glasses: i % 2 === 0 }).then(h => {
+        if (!h) return;
+        if (myGen !== gen || !G) { freeHero(h); return; }
+        h.npc = true; h.model.position.set(x, Y + 1.6, z); h.model.rotation.y = 0; G.add(h.model); h.anim.play(h.set.sit || h.set.idle, 0); dressWizard(h, col); teachers.push(h);
+      });
     }
-    placeKit(G, 'furn_chair', chairs, { shadow: false });
+    placeKit(G, 'furn_chair', chairs, { shadow: false }).then(ims => { if (myGen !== gen || !G) for (const im of ims) { im.removeFromParent(); im.dispose(); } });
   }
-  function unbuild() { if (!G) return; stand(); ctx.scene.remove(G); G = null; teachers = []; }
+  function unbuild() {
+    if (!G) return; gen++; stand(); clearProp();
+    if (owl) { owl.m.removeFromParent(); owl = null; }
+    if (owlM) { freeAll(owlM); owlM = null; }
+    teachers.forEach(freeHero); ctx.scene.remove(G); freeAll(G); G = null; teachers = [];
+  }
 
   // ---------- chỗ ngồi gần nhất ----------
   function nearSeat() {
@@ -91,7 +101,8 @@ export function createSeats(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     if (owl || !seat) return;
     const go = m => { const from = new THREE.Vector3(seat.x + 13, seat.y + 11, seat.z + 8), to = new THREE.Vector3(seat.tx, seat.y + 1.6, seat.tz); m.position.copy(from); ctx.scene.add(m); owl = { m, from, to, t0: performance.now() / 1000, dropped: false }; ctx.sfx && ctx.sfx('magic'); };
     if (owlM) return go(owlM);
-    loadModel('kit/qn_eagle').then(m => { if (!m) return; m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set('#b08a5a'); } }); m.scale.setScalar(0.55); owlM = m; if (seat) go(m); });
+    const myGen = gen;
+    loadModel('kit/qn_eagle').then(m => { if (!m) return; if (myGen !== gen || !G) { freeAll(m); return; } m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set('#b08a5a'); } }); m.scale.setScalar(0.55); owlM = m; if (seat) go(m); });
   }
   function owlStep(t) {
     if (!owl) return; const e = t - owl.t0, m = owl.m;

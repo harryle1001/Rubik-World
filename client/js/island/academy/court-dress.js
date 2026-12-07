@@ -384,7 +384,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
         }
         placeKit(target, kit, transforms, { shadow: !!cfg.shadow }).then(ims => {
           if (!built || built.g !== rootGroup) {
-            for (const im of ims) im.dispose();
+            for (const im of ims) { im.removeFromParent(); im.dispose(); }
             return;
           }
           for (const im of ims) {
