@@ -41,8 +41,12 @@ app.get(['/privacy', '/terms'], (req, res) => {   // văn bản pháp lý: docs/
 });
 app.get('/lib/chart.js', (req, res) => { res.set('Cache-Control', 'public, max-age=604800'); res.sendFile(path.join(ROOT, 'node_modules', 'chart.js', 'dist', 'chart.umd.min.js')); });
 app.get('/sw.js', (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(ROOT, 'client', 'sw.js')); });
-// Trang gốc mở thẳng Đảo Rubik 3D (game duy nhất; game 2D client/school/ chỉ còn lưu trữ, không liên kết)
-app.get(['/', '/index.html'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(ROOT, 'client', 'ocean.html')); });
+// Trang gốc mở thẳng Đảo Rubik 3D (game duy nhất; ưu tiên bản đóng gói esbuild client/dist/ocean.html nếu có, trừ ?dev)
+const DIST_HTML = path.join(ROOT, 'client', 'dist', 'ocean.html');
+app.get(['/', '/index.html', '/ocean.html'], (req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.sendFile(req.query.dev == null && fs.existsSync(DIST_HTML) ? DIST_HTML : path.join(ROOT, 'client', 'ocean.html'));
+});
 app.get('/manifest.webmanifest', (req, res) => { res.type('application/manifest+json'); res.sendFile(path.join(ROOT, 'client', 'manifest.webmanifest')); });
 // Danh sách asset tuỳ chọn hiện có trong models/{bikes,shops} — giúp client bỏ qua HEAD 404 khi chưa gộp các nhánh vỏ xe/tiệm
 app.get('/api/optional-assets', (req, res) => {
@@ -79,7 +83,7 @@ function compressed(dir, prefix = '') {
   };
 }
 app.use(compressed(path.join(ROOT, 'client')));
-const LONG = /\.(glb|gltf|png|jpe?g|webp|ktx2|mp3|ogg|wav|m4a|hdr|woff2?)$/i;
+const LONG = /(\.(glb|gltf|png|jpe?g|webp|ktx2|mp3|ogg|wav|m4a|hdr|woff2?)$|\/dist\/chunk-)/i;
 const setCache = (res, f) => res.setHeader('Cache-Control', LONG.test(f) ? 'public, max-age=604800' : 'public, max-age=0, must-revalidate');
 app.use(express.static(path.join(ROOT, 'client'), { setHeaders: setCache }));
 app.use('/assets', express.static(path.join(ROOT, 'public', 'assets')));

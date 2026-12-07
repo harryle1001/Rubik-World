@@ -1,19 +1,64 @@
-// Service worker: chỉ cache Đảo Rubik 3D (game duy nhất; game 2D lưu trữ không được cache) → mở nhanh, offline có trang thân thiện.
-const CACHE = 'dao-rubik-v5';
-// Đảo 3D: file nạp sẵn; model .glb, three.js, bộ giải nén Draco được cache khi dùng lần đầu
-const ISLAND = ['/ocean.html', '/js/ocean.js', ...['config', 'style', 'sky', 'post', 'terrain', 'player', 'models', 'quiz-data', 'temple', 'audio', 'net', 'characters', 'animals', 'school-town', 'layout', 'data/index', 'data/map', 'data/people', 'data/clock', 'data/account', 'mg/host'].map(n => `/js/island/${n}.js`),
-  '/lib/three/build/three.module.js', ...['den', 'rua', 'da'].map(n => `/assets/models/${n}.glb`),
-  ...['postprocessing/EffectComposer', 'postprocessing/RenderPass', 'postprocessing/UnrealBloomPass', 'postprocessing/ShaderPass', 'postprocessing/OutputPass', 'postprocessing/MaskPass', 'postprocessing/Pass',
-    'shaders/CopyShader', 'shaders/LuminosityHighPassShader', 'shaders/OutputShader', 'loaders/GLTFLoader', 'loaders/DRACOLoader', 'libs/meshopt_decoder.module', 'utils/BufferGeometryUtils', 'libs/draco/gltf/draco_wasm_wrapper'].map(n => `/lib/three/examples/jsm/${n}.js`),
-  '/lib/three/examples/jsm/libs/draco/gltf/draco_decoder.wasm', '/lib/three/examples/jsm/utils/SkeletonUtils.js',
-  ...['student-male-a', 'animal-deer', 'animal-fox', 'animal-shiba', 'animal-cat', 'animal-frog', 'animal-crab', 'prop-campfire', 'prop-tent', 'prop-log', 'prop-crystal', 'prop-flower-red', 'prop-mushroom-red', 'prop-stump'].map(n => `/assets/models/${n}.glb`),
-  ...['amb-wave1', 'amb-wave2', 'amb-birds', 'amb-fire', 'step-sandl1', 'step-sandr1', 'step-leaves01', 'step-leaves02', 'step-wood01', 'step-wood02', 'step-stone01', 'sfx-dash', 'sfx-land', 'sfx-level-up', 'sfx-gem', 'sfx-coin', 'sfx-ui'].map(n => `/assets/audio/${n}.mp3`)]; // nhạc nền (lớn) và nhân vật khác được cache khi dùng lần đầu
-const SHELL = ['/', '/offline.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];   // '/' = ocean.html (server.js)
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.concat(ISLAND))).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+// Service worker: cache Đảo Rubik 3D (gói esbuild + shell + tài nguyên tĩnh tải khi chơi) → mở nhanh, lần 2 offline vẫn vào được.
+try { importScripts('/dist/sw-manifest.js'); } catch (e) {}
+const CACHE = self.__SW_CACHE || 'dao-rubik-v6';
+const PRECACHE = self.__SW_PRECACHE || [
+  '/', '/ocean.html', '/offline.html', '/manifest.webmanifest',
+  '/icons/logo.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png',
+  '/lib/three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js',
+  '/lib/three/examples/jsm/libs/draco/gltf/draco_decoder.wasm',
+  '/assets/models/hero-rogue-rig.glb',
+  '/assets/tex/ground-detail.webp',
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE).then(c => Promise.all(PRECACHE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || d.type !== 'CACHE_URLS' || !Array.isArray(d.urls)) return;
+  e.waitUntil(
+    caches.open(CACHE).then(c => Promise.all(d.urls.map(async u => {
+      try {
+        const hit = await c.match(u, { ignoreSearch: true });
+        if (!hit) { const r = await fetch(u); if (r.ok) await c.put(u, r); }
+      } catch {}
+    })))
+  );
+});
+
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if(e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/socket.io/') || url.pathname.startsWith('/api/') || url.pathname.startsWith('/pay/') || url.pathname.startsWith('/school/')) return; // live game traffic + API (ví, tiến độ, thanh toán) never cached
-  if(e.request.mode === 'navigate'){ e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match('/ocean.html')).then(r => r || caches.match('/offline.html')))); return; }
-  e.respondWith(caches.match(e.request).then(hit => { const net = fetch(e.request).then(r => { if(r.ok){ const c = r.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); } return r; }).catch(() => hit); return hit || net; }));
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/socket.io/') || url.pathname.startsWith('/api/') || url.pathname.startsWith('/pay/') || url.pathname.startsWith('/school/')) return;
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request).then(r => {
+        if (r.ok) { const c = r.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); }
+        return r;
+      }).catch(() =>
+        caches.match(e.request, { ignoreSearch: true })
+          .then(r => r || caches.match('/'))
+          .then(r => r || caches.match('/ocean.html'))
+          .then(r => r || caches.match('/offline.html'))
+      )
+    );
+    return;
+  }
+  e.respondWith(
+    caches.match(e.request, { ignoreSearch: true }).then(hit => {
+      if (hit) return hit;
+      return fetch(e.request).then(r => {
+        if (r.ok) { const c = r.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); }
+        return r;
+      });
+    })
+  );
 });

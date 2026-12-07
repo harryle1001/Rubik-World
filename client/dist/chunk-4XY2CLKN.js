@@ -1,0 +1,1 @@
+import{a as b}from"./chunk-MYXVWG6B.js";import"./chunk-IATZTFLA.js";import"./chunk-NEE7D6GO.js";import"./chunk-QF7VHGRD.js";import"./chunk-7446YL2E.js";import{Pb as a}from"./chunk-ZVHUJ6I6.js";import"./chunk-TTYOOMXC.js";import"./chunk-CSHSRXO6.js";export{a as THREE,b as createArch};

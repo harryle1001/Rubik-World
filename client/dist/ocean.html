@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Đảo Rubik 3D</title>
+<link rel="icon" href="/icons/logo.svg" type="image/svg+xml"><link rel="icon" href="/icons/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0f22">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Đảo Rubik">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#2a3a74;font-family:system-ui,sans-serif}
+/* bấm/nháy đúp khi chơi không bôi xanh chữ HUD (lỗi "click xanh"); ô nhập vẫn chọn chữ được */
+body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text}
+#hud{position:fixed;left:12px;top:12px;color:#d8f6ff;font-size:14px;text-shadow:0 1px 3px #000;pointer-events:none}
+#joy{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:#fff2;border:2px solid #fff6;opacity:0;pointer-events:none;transition:opacity .15s}
+#knob{position:absolute;left:30px;top:30px;width:50px;height:50px;border-radius:50%;background:#fffc}
+.btns{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:70px 84px;grid-template-areas:"l r";gap:13px;align-items:end;pointer-events:none}
+.btns button{pointer-events:auto;grid-row:1;width:70px;height:70px;border-radius:50%;border:2px solid #fff8;background:#1b1626aa;color:#fff;font:700 13px system-ui;touch-action:none;-webkit-user-select:none;user-select:none}
+#bRun,#bDive,#bDown{grid-area:l}#bJump,#bSurf,#bUp,#bBoost,#bBrake{grid-area:r;width:84px!important;height:84px!important}#bJump{background:#3d8f4acc}#bBrake{background:#c8323acc;font-size:15px}
+@media (pointer:fine){.btns{display:none}}
+canvas{touch-action:none}
+/* chạm nút phản hồi tức thì (budget.md): không chờ double-tap, thu nhẹ khi nhấn (scale riêng, không đè transform sẵn có) */
+button,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:scale .09s}button:active,[role=button]:active{scale:.94}
+#hud{line-height:1.5}
+#hud,#bAct,.btns,.topbtns,#joy,#bSound,#inv,#info{z-index:26}#bAct{z-index:27}body.rs-modal #bAct,body.rs-modal .btns,body.rs-modal .topbtns,body.rs-modal #joy,body.rs-modal #bSound,body.rs-modal #inv{display:none}.topbtns{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:flex;gap:5px;z-index:26}
+.topbtns button,#bMore,#bMap{height:42px;min-width:42px;box-sizing:border-box;padding:0 8px;border-radius:21px;border:2px solid #fff8;background:#1b1626cc;color:#fff;font:700 14px system-ui;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;cursor:pointer}
+.topbtns i{font-style:normal;font-size:20px;line-height:1}.topbtns .lb{display:none}.topbtns .tx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.topbtns small{font:600 11px system-ui;opacity:.85}.topbtns b{font-size:14px}
+.topbtns .cmp{position:absolute;left:0;top:calc(100% + 5px);font:700 12px system-ui;font-style:normal;padding:2px 8px;border-radius:13px;background:#0b2a40cc;white-space:nowrap}#bSea{position:relative}
+@media (min-width:700px){.topbtns .lb{display:inline}}
+#bMore{position:fixed;z-index:26;top:max(12px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 50px);font-size:20px;padding:0}
+#bMore[aria-expanded=true]{background:#f0a23a;color:#231600}
+#moreMenu{position:fixed;z-index:29;top:calc(max(12px,env(safe-area-inset-top)) + 50px);right:max(12px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:21px;background:#101a2ee6;box-shadow:0 6px 18px #0006}
+#moreMenu button{min-height:42px;padding:0 21px;border-radius:21px;border:2px solid #fff6;background:#ffffff14;color:#fff;font:700 15px system-ui;text-align:left;white-space:nowrap;cursor:pointer}
+body.rs-modal #bMore,body.rs-modal #moreMenu,body.st-cut #bMore,body.st-cut #moreMenu{display:none}
+@media (max-height:500px) and (orientation:landscape){#moreMenu{top:max(12px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 100px);flex-direction:row;padding:0;background:none;box-shadow:none}#moreMenu button{background:#101a2ee6}}
+#bSound{position:fixed;right:12px;top:10px;width:42px;height:42px;border-radius:50%;border:2px solid #fff8;background:#1b1626aa;font-size:20px}
+#inv{position:fixed;right:64px;top:20px;color:#fff;font:700 16px system-ui;text-shadow:0 1px 3px #000}
+#bAct{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 149px);width:52px;height:52px;box-sizing:border-box;padding:0;border-radius:50%;border:2px solid #fff;background:#f0a23a;color:#2a1a0a;font:800 24px/1 system-ui;box-shadow:0 5px 13px #0005;display:flex;align-items:center;justify-content:center}
+#bAct i{font-style:normal;display:flex}#bAct i svg{width:26px;height:26px}
+#bAct .cap{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);max-width:min(40vw,144px);padding:3px 8px;border-radius:13px;background:#1b1626d9;color:#fff;font:700 12px/1.4 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+body:has(#bDown:not([hidden])) #bAct .cap{display:none}
+#bCam{position:fixed;z-index:26;right:max(20px,calc(env(safe-area-inset-right) + 4px));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 97px);width:44px;height:44px;box-sizing:border-box;padding:0;border-radius:50%;border:2px solid #fff8;background:#1b1626aa;color:#fff;font-size:21px;line-height:1;touch-action:manipulation;cursor:pointer}
+#bCam.on{background:#f0a23a;border-color:#fff}body.rs-modal #bCam,body.mg-on #bCam,body.st-cut #bCam{display:none}
+@media (pointer:coarse){body .vbtns{top:auto;right:max(20px,calc(env(safe-area-inset-right) + 4px));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 214px)}body .vbtns button{width:44px;height:44px;font-size:21px}body .vbtns #bBell[hidden]{display:none!important}}
+@media (pointer:coarse) and (max-height:799px) and (orientation:portrait){body .vbtns{gap:5px}body .vbtns button{width:40px;height:40px;font-size:19px;margin-right:2px}}
+@media (pointer:coarse) and (max-height:500px) and (orientation:landscape){body .vbtns{display:grid;top:auto;grid-template-rows:repeat(4,44px);grid-auto-flow:column;grid-auto-columns:44px;direction:rtl;right:max(16px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 97px)}
+#bCam{right:calc(max(16px,env(safe-area-inset-right)) + 180px);bottom:max(18px,env(safe-area-inset-bottom))}#bAct{right:calc(max(16px,env(safe-area-inset-right)) + 232px);bottom:max(18px,env(safe-area-inset-bottom))}}
+@media (pointer:fine){#bAct{right:auto;left:50%;transform:translateX(-50%);bottom:max(13px,env(safe-area-inset-bottom));width:auto;max-width:min(62vw,377px);height:auto;min-height:52px;padding:8px 21px;border-radius:30px;font:800 17px system-ui;gap:5px}#bAct .cap{position:static;transform:none;background:none;color:inherit;padding:0;font:inherit;max-width:none}
+#bCam{right:max(12px,env(safe-area-inset-right));bottom:auto;top:calc(50% - 176px);width:52px;height:52px;font-size:24px}}
+#o2{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 89px);transform:translate(-50%,-8px);width:min(233px,62vw);height:21px;padding:0 13px 0 34px;border-radius:13px;background:#0b2a40b3;border:2px solid #bff4ff88;box-shadow:0 5px 13px #0004;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none;z-index:26;box-sizing:border-box;display:flex;align-items:center}
+#o2.on{opacity:1;transform:translate(-50%,0)}#o2::before{content:'🫧';position:absolute;left:8px;top:0;font-size:15px;line-height:21px}
+#o2 i{display:block;width:100%;height:8px;border-radius:5px;background:#ffffff26;overflow:hidden}#o2f{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#46e3c6,#7fd0ff);transform-origin:left;transition:transform .2s linear}
+#o2.low{border-color:#ffb3a1;animation:o2b .62s ease-in-out infinite alternate}#o2.low #o2f{background:linear-gradient(90deg,#ff8a6b,#ffc36b)}@keyframes o2b{to{box-shadow:0 0 21px #ff8a6bcc;border-color:#fff}}
+#bDive{background:#2a7fb8cc}#bSurf{background:#3fb39acc}body.rs-modal #o2{display:none}
+[hidden]{display:none!important}
+.vbtns{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(50% - 116px);display:flex;flex-direction:column;gap:8px;z-index:26}
+.vbtns #bBell[hidden]{display:block!important;visibility:hidden}
+@media (max-height:500px) and (orientation:landscape){.vbtns{flex-direction:row;top:calc(max(12px,env(safe-area-inset-top)) + 55px)}}
+.vbtns button{width:52px;height:52px;border-radius:50%;border:2px solid #fff8;background:#1b1626aa;font-size:24px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+@media (pointer:fine) and (min-height:501px) and (max-height:820px){.vbtns{top:calc(max(8px,env(safe-area-inset-top)) + 97px);gap:5px}.vbtns button{width:44px;height:44px;font-size:21px}#bCam{top:calc(max(8px,env(safe-area-inset-top)) + 47px);right:max(12px,env(safe-area-inset-right));width:44px;height:44px;font-size:21px}}
+@media (pointer:fine) and (min-height:501px) and (max-height:640px){.vbtns{display:grid;grid-template-rows:repeat(5,44px);grid-auto-flow:column;grid-auto-columns:44px;direction:rtl}}
+.vbtns button.off{opacity:.38;filter:grayscale(1)}body.rs-modal .vbtns{display:none}@media (pointer:fine){#info{bottom:max(13px,env(safe-area-inset-bottom))}}
+#bUp{background:#d8632acc}#bDown{background:#3d6fb0cc}.btns:has(#bDown:not([hidden])) #bRun:not([hidden]){transform:translateY(-83px);background:#c9962acc}
+#whistle{position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 63px);top:50%;transform:translateY(-50%);z-index:27;background:#1b1626e6;border:2px solid #fff6;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto;color:#fff;font:700 14px system-ui;min-width:190px}
+#whistle button{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;border:0;background:#ffffff1c;color:#fff;font:700 15px system-ui;text-align:left;cursor:pointer}#whistle button:hover{background:#ffffff33}#whistle small{opacity:.7;font-weight:500}
+#tame{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#0a1a2a99;padding:14px}
+#tame .card{width:min(100%,460px);background:#fff8ec;color:#3a2a1a;border-radius:22px;padding:18px;border-top:8px solid #f0a23a;text-align:center;font-family:system-ui}
+#tame .big{font-size:52px}#tame h3{margin:6px 0 4px;font-size:19px}#tame p{margin:6px 0 12px;font-size:15px;line-height:1.45}
+#tame .ch{display:grid;gap:8px}#tame button{padding:12px;border-radius:12px;border:2px solid transparent;background:#efe3cc;font:700 15px system-ui;color:#3a2a1a;cursor:pointer}
+#tame button.ok{background:#c9efc9;border-color:#3fa36b}#tame button.bad{background:#ffd0c8;border-color:#d2553f}
+#quiz{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0a1a2acc;padding:14px}
+#quiz .card{width:min(100%,520px);background:#fff8ec;color:#3a2a1a;border-radius:22px;padding:18px;border-top:8px solid #3d8f4a;text-align:center}
+#quiz .sub{margin:0;font-weight:700;opacity:.65;font-size:13px}#quiz h3{font-size:19px;margin:10px 0 14px}#quiz .big{font-size:60px}
+#quiz .ch{display:grid;grid-template-columns:1fr 1fr;gap:9px}#quiz button{padding:13px 10px;border-radius:12px;border:2px solid transparent;background:#efe3cc;font:700 15px system-ui;color:#3a2a1a}
+#quiz button.ok{background:#c9efc9;border-color:#3fa36b}#quiz button.bad{background:#ffd0c8;border-color:#d2553f}#quiz .ex{font-size:15px;line-height:1.5}#quiz .ex button,#qOk{margin-top:10px;width:100%;background:#f0a23a}
+@media(max-width:420px){#quiz .ch{grid-template-columns:1fr}}
+#info{position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 65px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 165px);max-width:min(calc(100vw - 89px),360px);box-sizing:border-box;text-align:left!important;background:#000b;color:#fff;padding:10px 16px;border-radius:13px;font-size:15px;line-height:1.45;opacity:0;transition:.3s;pointer-events:none;text-align:center}
+@media (max-height:500px) and (orientation:landscape){#info{right:auto;left:calc(38.2% + 42px);transform:none;top:calc(max(8px,env(safe-area-inset-top)) + 76px);bottom:auto;max-width:min(calc(61.8% - 130px),320px)}}   /* ngang: đáy màn là nút 💬/📷/Chạy/Nhảy → lời nhắc lên giữa trên (trước: đè nút hành động) */
+@media (pointer:fine){#info{right:max(12px,env(safe-area-inset-right));bottom:max(13px,env(safe-area-inset-bottom))}}</style>
+<link rel="preload" href="/assets/models/hero-rogue-rig.glb" as="fetch" crossorigin="anonymous"><!-- xương + animation nhân vật: tải trước tiên -->
+</head><body>
+<div class="topbtns"><button id="bSchool" title="Dịch chuyển tới cổng Trường Rubik"><i>🏫</i><span class="lb">Đến trường</span></button></div><button id="bMore" aria-expanded="false" aria-controls="moreMenu" title="Thêm: Mini game, Ánh sáng">☰</button><div id="moreMenu" hidden><button id="bMenu">🎮 Mini game</button></div><div id="info"></div>
+<button id="bAct" hidden></button><button id="bCam" title="Chụp ảnh: chạm để ngắm con vật gần nhất, chạm lần nữa để chụp">📷</button>
+<div id="o2"><i><b id="o2f"></b></i></div>
+<div id="joy"><div id="knob"></div></div>
+<div class="vbtns"><button id="bStyle" title="Đổi kiểu xe (V)" hidden>🔄</button><button id="bBell" title="Chuông (R)" hidden>🔔</button><button id="bBike" title="Xe đạp (X)">🚲</button><button id="bBalloon" title="Khinh khí cầu (T)"></button><button id="bBroom" title="Chổi bay (J)">🧹</button><button id="bBoard" title="Ván bạc bay (U)">🏄</button><button id="bWhistle" title="Huýt sáo gọi thú cưỡi (H)">🎶</button></div>
+<div id="whistle" hidden></div><div id="tame" hidden></div>
+<div class="btns"><button id="bRun">Chạy</button><button id="bJump">Nhảy</button><button id="bBrake" title="Phanh (Space)" hidden>🛑 Phanh</button><button id="bDive" hidden>🤿 Lặn</button><button id="bSurf" hidden>⬆ Nổi</button><button id="bDown" hidden>⬇ Xuống</button><button id="bUp" hidden>⬆ Lên</button></div>
+<link rel="modulepreload" href="/dist/ocean.js">
+<link rel="modulepreload" href="/dist/chunk-HBLMOIKY.js">
+<link rel="modulepreload" href="/dist/chunk-4GQ45FG3.js">
+<link rel="modulepreload" href="/dist/chunk-4DS2IF43.js">
+<link rel="modulepreload" href="/dist/chunk-W2LK6HFQ.js">
+<link rel="modulepreload" href="/dist/chunk-TVMMEEYO.js">
+<link rel="modulepreload" href="/dist/chunk-FGK763BL.js">
+<link rel="modulepreload" href="/dist/chunk-UCJS73XR.js">
+<link rel="modulepreload" href="/dist/chunk-C63BTER3.js">
+<link rel="modulepreload" href="/dist/chunk-MZ2NPG2O.js">
+<link rel="modulepreload" href="/dist/chunk-DAZMY5KW.js">
+<link rel="modulepreload" href="/dist/chunk-XXHU5RS6.js">
+<link rel="modulepreload" href="/dist/chunk-IATZTFLA.js">
+<link rel="modulepreload" href="/dist/chunk-NEE7D6GO.js">
+<link rel="modulepreload" href="/dist/chunk-QF7VHGRD.js">
+<link rel="modulepreload" href="/dist/chunk-F4G3ZRAW.js">
+<link rel="modulepreload" href="/dist/chunk-JB2634DN.js">
+<link rel="modulepreload" href="/dist/chunk-R22MQPNP.js">
+<link rel="modulepreload" href="/dist/chunk-7446YL2E.js">
+<link rel="modulepreload" href="/dist/chunk-ZVHUJ6I6.js">
+<link rel="modulepreload" href="/dist/chunk-TTYOOMXC.js">
+<link rel="modulepreload" href="/dist/chunk-BVJTQLLF.js">
+<link rel="modulepreload" href="/dist/chunk-CSHSRXO6.js">
+<script type="module" src="/dist/ocean.js"></script>
+</body></html>
