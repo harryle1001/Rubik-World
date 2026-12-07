@@ -376,7 +376,7 @@ export function* buildForestPlusSteps(ctx, g, { H, pathPts, pathDist, lakeR, cli
     m.userData.shared = true;
     return m;
   })());
-  const mGround = new THREE.Mesh(ground.build(), groundMat);
+  const mGround = new THREE.Mesh(yield* ground.buildSteps(180), groundMat);
   mGround.name = 'acad-forest-plus-grass-patches';
   mGround.receiveShadow = true;
   mGround.castShadow = false;
@@ -384,29 +384,29 @@ export function* buildForestPlusSteps(ctx, g, { H, pathPts, pathDist, lakeR, cli
   mGround.matrixAutoUpdate = false;
   yield;
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(180), matV());
   mStatic.name = 'acad-forest-plus-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
+  yield;
 
-  const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#765cc4', emissiveIntensity: 0.35 }));
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(180), toon('#ffffff', { vertexColors: true, emissive: '#765cc4', emissiveIntensity: 0.35 }));
   mGlow.name = 'acad-forest-plus-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;
   mGlow.matrixAutoUpdate = false;
 
+  yield;
   const mushMat = toon('#ffffff', { vertexColors: true, emissive: '#6448b8', emissiveIntensity: 0.3 });
-  const parts = [
-    mGround,
-    mStatic,
-    mGlow,
-    makeInst(treeProto(), trees, 1.8, 'acad-forest-plus-trees', false),
-    makeInst(bushProto(), bushes, 0.65, 'acad-forest-plus-bushes', false),
-    makeInst(denseFernProto(), ferns, 0.5, 'acad-forest-plus-ferns', true),
-    makeInst(wildflowerProto(), flowers, 0.4, 'acad-forest-plus-flowers', true),
-    makeInst(heroMushroomProto(), mushrooms, 0.35, 'acad-forest-plus-flower-mushrooms', true, mushMat),
-  ].filter(Boolean);
+  const parts = [mGround, mStatic, mGlow];
+  for (const args of [
+    [treeProto(), trees, 1.8, 'acad-forest-plus-trees', false],
+    [bushProto(), bushes, 0.65, 'acad-forest-plus-bushes', false],
+    [denseFernProto(), ferns, 0.5, 'acad-forest-plus-ferns', true],
+    [wildflowerProto(), flowers, 0.4, 'acad-forest-plus-flowers', true],
+    [heroMushroomProto(), mushrooms, 0.35, 'acad-forest-plus-flower-mushrooms', true, mushMat],
+  ]) { const m = makeInst(...args); if (m) parts.push(m); yield; }
   g.add(...parts);
 }
 export function buildForestPlus(ctx, g, opt) { for (const _ of buildForestPlusSteps(ctx, g, opt)); }

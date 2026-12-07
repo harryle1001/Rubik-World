@@ -176,9 +176,11 @@ export function* buildDetailSteps(ctx, root) {
     // Dãy bãi cỏ phía đông bắc đường làng
     [130.5, 76.0, 0, PAL.roofL.color, 2],
   ];
-  for (const [u, v, ry, rCol, nBoxes] of cottages) {
+  for (let ci = 0; ci < cottages.length; ci++) {
+    const [u, v, ry, rCol, nBoxes] = cottages[ci];
     const [x, z] = toWorld(u, v);
     buildCottage(st, gl, x, hAt(u, v), z, ry, rCol, nBoxes);
+    if (ci % 2 === 1) yield;
   }
 
   // 3. Giếng đá giữa sân vườn trước nhà gỗ (u = 134,5, v = 54,0)
@@ -198,6 +200,7 @@ export function* buildDetailSteps(ctx, root) {
     const [sx, sz] = toWorld(u, v);
     buildStall(st, sx, hAt(u, v), sz, ry, col);
   }
+  yield;
 
   // 5. Hai mươi tám đoạn hàng rào cọc trắng (2,6 × 0,8 × 0,1 m ≤ 30) bao sân cỏ & viền ngoài Lô 0 (chừa lối vào rộng)
   const fences = [];
@@ -250,14 +253,15 @@ export function* buildDetailSteps(ctx, root) {
     moss.push([x, hAt(u, v) + 0.02, z, rnd() * 6.28, 0.85 + rnd() * 0.3]);
   }
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  yield;
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(180), matV());
   mStatic.name = 'acad-village-detail-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
   yield;
 
-  const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#ffd27a', emissiveIntensity: 0.42 }));
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(180), toon('#ffffff', { vertexColors: true, emissive: '#ffd27a', emissiveIntensity: 0.42 }));
   mGlow.name = 'acad-village-detail-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;

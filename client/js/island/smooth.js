@@ -7,7 +7,7 @@
 import { CFG } from './config.js';
 
 export function createSmooth(ctx) {
-  const BUDGET = CFG.isMobile ? 5 : 8;
+  const BUDGET = CFG.isMobile ? 4 : 6;
   const q = [], waiters = [];
   ctx.yieldFrame = () => new Promise(r => waiters.push(r));
   ctx.idle = fn => { q.push(fn); };

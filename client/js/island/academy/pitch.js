@@ -36,6 +36,7 @@ export function create(ctx, magic, { toWorld }) {
       b.add(new THREE.TorusGeometry(PITCH.hoopR, 0.24, 6, 21), '#d4a24a', x, y, z);          // vòng gôn vàng φ
       gl.add(new THREE.TorusGeometry(PITCH.hoopR - 0.3, 0.06, 4, 21), end < 0 ? '#9fe6ff' : '#ffb8e0', x, y, z);
     });
+    yield;
     for (const z of [-34, 0, 34]) {                                                          // 3 tháp khán đài phía đông (bờ hồ)
       const x = PITCH.hw + 13;
       b.cyl(x, -3.5, z, 2.6, 24.5, stone, 8, 2.1); b.cyl(x, 21, z, 4.2, 0.6, wood, 8);
@@ -48,8 +49,9 @@ export function create(ctx, magic, { toWorld }) {
       const a = k / 34 * Math.PI * 2, x = Math.sin(a) * (PITCH.hw + 3), z = Math.cos(a) * (PITCH.hl + 8);
       b.cyl(x, W - 0.4, z, 0.4, 0.7, '#3a3344', 6); gl.box(x - 0.2, x + 0.2, W + 0.3, W + 0.75, z - 0.2, z + 0.2, '#ffe3a0');
     }
+    yield;
     G = new THREE.Group(); G.name = 'academy-pitch'; G.position.set(OX, 0, OZ);
-    const m1 = new THREE.Mesh(b.build(), matV()); m1.castShadow = m1.receiveShadow = true;
+    const m1 = new THREE.Mesh(yield* b.buildSteps(180), matV()); m1.castShadow = m1.receiveShadow = true;
     yield;
     const m2 = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
     boardC = document.createElement('canvas'); boardC.width = 512; boardC.height = 128;

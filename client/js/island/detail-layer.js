@@ -39,7 +39,10 @@ export function createDetailLayer(ctx) {
       if (!inScene(e.g)) { seen.delete(e.g); list[i] = list[list.length - 1]; list.pop(); continue; }   // khu đã dỡ (kể cả khi cha bị gỡ khỏi scene)
       if (e.ch !== e.g.children.length) fit(e);
     }
-    ctx.scene.traverse(o => { if (o.userData && o.userData.detail) add(o); });
+    for (const o of ctx.scene.children) {
+      if (o.userData && o.userData.detail) add(o);
+      if (o.children && o.children.length) for (const c of o.children) if (c.userData && c.userData.detail) add(c);
+    }
   }
   function update(dt) {
     if ((tScan -= dt) <= 0) { tScan = SCAN; scan(); }

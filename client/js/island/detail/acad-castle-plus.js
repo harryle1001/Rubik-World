@@ -168,8 +168,10 @@ export function* buildCastlePlusSteps(ctx, g) {
   };
   addCobbleStrip(-28.4, -23.6, -51.0, 26.0);
   addCobbleStrip(23.6, 28.4, -51.0, 26.0);
+  yield;
   addCobbleStrip(-23.6, -5.8, 21.4, 26.0);
   addCobbleStrip(5.8, 23.6, 21.4, 26.0);
+  yield;
   addCobbleStrip(-23.6, -5.8, -51.0, -46.4);
   addCobbleStrip(5.8, 23.6, -51.0, -46.4);
   yield;
@@ -302,6 +304,7 @@ export function* buildCastlePlusSteps(ctx, g) {
   addCrystalCluster(gl, A.v, Y + A.h + A.roof - 0.2, A.u, AMETHYST, 2.2);
   const [bu, bv, br] = CASTLE_L.bridge.tower;
   addCrystalCluster(gl, bv, Y + 21 + br * PHI ** 3 - 0.2, bu, AQUA_CRYSTAL, 1.8);
+  yield;
   WATCH.at.forEach(([wu, wv], i) => {
     addCrystalCluster(gl, wv, Y + WATCH.h + 1.2, wu, towerCols[(i + 1) % towerCols.length], 1.25);
   });
@@ -320,6 +323,7 @@ export function* buildCastlePlusSteps(ctx, g) {
   ]) addCrystalCluster(gl, cx, cy, cz, cc, sc);
 
   // 6. Cờ phướn treo tường bám đúng chiều cao tường & bậu hoa cửa sổ
+  yield;
   const bannerCols = [PAL.rubikR.color, PAL.rubikB.color, PAL.rubikY.color, PAL.rubikG.color, AMETHYST];
   const wallBanners = [];
   for (let i = 0, u = -92; u <= 22; i++, u += 14) {
@@ -373,7 +377,7 @@ export function* buildCastlePlusSteps(ctx, g) {
   }
 
   const mGround = new THREE.Mesh(
-    gr.build(),
+    yield* gr.buildSteps(180),
     matV().userData._patch || (matV().userData._patch = (() => {
       const m = toon('#ffffff', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
       m.userData.shared = true;
@@ -387,27 +391,27 @@ export function* buildCastlePlusSteps(ctx, g) {
   mGround.matrixAutoUpdate = false;
   yield;
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(180), matV());
   mStatic.name = 'acad-castle-plus-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
   yield;
 
-  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(180), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   mGlow.name = 'acad-castle-plus-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;
   mGlow.matrixAutoUpdate = false;
 
-  g.add(
-    mGround,
-    mStatic,
-    mGlow,
-    makeInst(wallBannerProto(), wallBanners, 1.5, 'acad-castle-plus-banners', true),
-    makeInst(windowBoxProto(), wboxes, 0.8, 'acad-castle-plus-windowboxes', true),
-    makeInst(treeProto(), trees, 0.65, 'acad-castle-plus-trees', false),
-    makeInst(bushProto(), bushes, 0.45, 'acad-castle-plus-bushes-grass', true),
-  );
+  yield;
+  const inst = [];
+  for (const args of [
+    [wallBannerProto(), wallBanners, 1.5, 'acad-castle-plus-banners', true],
+    [windowBoxProto(), wboxes, 0.8, 'acad-castle-plus-windowboxes', true],
+    [treeProto(), trees, 0.65, 'acad-castle-plus-trees', false],
+    [bushProto(), bushes, 0.45, 'acad-castle-plus-bushes-grass', true],
+  ]) { const m = makeInst(...args); if (m) inst.push(m); yield; }
+  g.add(mGround, mStatic, mGlow, ...inst);
 }
 export function buildCastlePlus(ctx, g) { for (const _ of buildCastlePlusSteps(ctx, g)); }

@@ -22,7 +22,7 @@ const ground = (u, v) => { const [x, z] = toWorld(u, v); return heightLocal(u, v
 // Mặt: [trục ('u' = tường vuông góc trục u), toạ độ mặt tường, hướng vào sân, a0, a1, khe [[a, b]]]; mặt dọc u cắt bớt D 2 đầu để gặp mặt ngang ở góc.
 const CLO = { S: 5.5, H: 6.2, p: 0.34, t: 0.55, D: 3.4, rise: 1.4 };
 const CLO_ARCH = archGeo(CLO.S, CLO.H, CLO.p, CLO.t), CLO_ROOF = '#5a6470', CLO_PAVE = '#bdb3a2', CLO_PLINTH = '#8f877b';
-function cloister(det, solid, X, T) {
+function* cloisterSteps(det, solid, X, T) {
   const fu = X.u1 - T, bu = X.u0 + T, wv = -X.hv + T, ev = X.hv - T, D = CLO.D, ps = L.pass + 1.2, Lb = L.library, Bg = L.bridge;
   const faces = [
     ['u', fu, -1, -32, 32, [[-L.gate - 0.6, L.gate + 0.6], [-16.4, -11.6]]], ['u', bu, 1, -32, 32, [[-L.back - 0.6, L.back + 0.6]]],
@@ -31,7 +31,9 @@ function cloister(det, solid, X, T) {
     ['u', fu, -1, 40, ev, []], ['u', bu, 1, 40, ev, [[Lb.v0 - 1.6, Lb.v1 + 1.6]]], ['v', 40, 1, bu + D, fu - D, [[-ps, ps]]], ['v', ev, -1, bu + D, fu - D, []],
   ];
   const ang = Math.atan(CLO.rise / (D + 0.6)), roofL = Math.hypot(D + 0.6, CLO.rise);
-  for (const [axis, f, n, a0, a1, gaps] of faces) {
+  let ts = performance.now();
+  for (let fi = 0; fi < faces.length; fi++) {
+    const [axis, f, n, a0, a1, gaps] = faces[fi];
     // đoạn liền giữa các khe → mỗi đoạn một dãy vòm đặt giữa
     const cuts = [a0, ...gaps.flat().filter(x => x > a0 && x < a1).sort((p, q) => p - q), a1], segs = [];
     for (let i = 0; i + 1 < cuts.length; i += 2) segs.push([cuts[i], cuts[i + 1]]);
@@ -59,6 +61,7 @@ function cloister(det, solid, X, T) {
       }
       void mid;
     }
+    if (fi < faces.length - 1 && performance.now() - ts > 4) { yield; ts = performance.now(); }
   }
 }
 
@@ -80,7 +83,7 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
   range(X.u0 + T, X.u1 - T, -40, -32, 13, 5, [[-L.pass, L.pass]]);
   range(X.u0 + T, X.u1 - T, 32, 40, 13, 5, [[-L.pass, L.pass]]);
   yield;
-  if (det && B.fr) { cloister(B.fr, solid, X, T); yield; }
+  if (det && B.fr) { yield* cloisterSteps(B.fr, solid, X, T); yield; }
   // --- tháp ---
   for (const [u, v, r, h, rh] of TOWERS) tower(u, v, r, h, rh, h > 40 ? C_ROOF : C_ROOF_G, h > 30 || Math.abs(v) < 20);
   yield;
@@ -101,6 +104,7 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
   K.arcade('v', -vw, vw, VIA.uA, yC, yC, vw, [-1]);                 // chiếu nghỉ ở góc (mở về phía nhánh B)
   wall.box(vw - 0.5, vw, yC, yC + 1.1, VIA.uA - vw, VIA.uA + vw, C_WALL_D); solid(VIA.uA - vw, VIA.uA + vw, vw - 0.5, vw, yC + 1.1);
   K.arcade('u', VIA.uA + vw, VIA.uB1 + 1, 0, yC, Y + sl, vw);       // nhánh B → mép vách, cổng sau
+  yield;
   // tháp thiên văn: thân dưới r 8 tới 55 m, ban công r 10,5, thân trên r 6 tới 89 m, mái nón 21 m
   const A = L.astro;
   wall.cyl(A.v, Y - 3, A.u, A.r, A.h1 + 3, C_WALL, seg, A.r * 0.95);
@@ -269,18 +273,26 @@ export function* buildCastleSteps(ctx) {
   const { boxes: local, tips, decks, inst } = yield* layoutSteps(B), look = lookChoice(), stone = stoneMaterial(look);
   const g = new THREE.Group(); g.name = 'academy-castle';
   const add = (geo, m, shadow) => { const o = new THREE.Mesh(geo, m); o.castShadow = shadow; o.receiveShadow = true; o.matrixAutoUpdate = false; g.add(o); return o; };
-  add(B.wall.build(), stone, true);
+  add(yield* B.wall.buildSteps(180), stone, true);
   yield;
-  const detail = add(B.det.build(), stone, true), hallRoof = add(B.hallRoof.build(), stone, true);
+  const detail = add(yield* B.det.buildSteps(180), stone, true);
   yield;
-  add(B.fr.build(), stone, false).name = 'academy-cloister';   // không đổ bóng: thêm 0 lần vẽ ở pass bóng
+  const hallRoof = add(yield* B.hallRoof.buildSteps(180), stone, true);
   yield;
-  const merl = instMesh(MERLON, C_WALL_D, inst.merlon, stone), arch = instMesh(ARCH_GEO, C_WALL, inst.arch, stone);   // răng cưa · nhịp vòm (instancing)
+  add(yield* B.fr.buildSteps(180), stone, false).name = 'academy-cloister';   // không đổ bóng: thêm 0 lần vẽ ở pass bóng
+  yield;
+  const merl = instMesh(MERLON, C_WALL_D, inst.merlon, stone);
+  yield;
+  const arch = instMesh(ARCH_GEO, C_WALL, inst.arch, stone);   // răng cưa · nhịp vòm (instancing)
   g.add(merl, arch);
-  add(B.glow.build(), mat('lampGlow'), false);
+  yield;
+  add(yield* B.glow.buildSteps(180), mat('lampGlow'), false);
+  yield;
   const winMat = winMaterial();
-  add(B.win.build(), winMat, false);
-  add(B.glass.build(), glassMaterial(), false);
+  add(yield* B.win.buildSteps(180), winMat, false);
+  yield;
+  add(yield* B.glass.buildSteps(180), glassMaterial(), false);
+  yield;
   // cờ đuôi nheo trên chóp tháp lớn
   const pen = new THREE.BufferGeometry(); pen.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, -0.9, 0, 2.6, -0.45, 0], 3)); pen.computeVertexNormals();
   const flags = new THREE.InstancedMesh(pen, new THREE.MeshToonMaterial({ color: '#ffffff', side: THREE.DoubleSide }), tips.length);

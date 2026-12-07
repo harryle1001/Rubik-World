@@ -120,6 +120,7 @@ export function* buildDetailSteps(ctx, root) {
       for (const s of [-1.22, 1.22]) st.cyl(px + s, -2.8, z, 0.14, py + 2.8 + 0.55, woodD, 6);
     }
   }
+  yield;
 
   // 2. Sáu cột đèn pha lê 0,3 × 3 × 0,3 m dọc mép bến & đầu cầu tàu
   const lampSpots = [
@@ -166,7 +167,9 @@ export function* buildDetailSteps(ctx, root) {
       const col = k % 2 ? PAL.leafD.color : PAL.leaf.color;
       st.add(new THREE.DodecahedronGeometry(0.36 - k * 0.05, 0), col, vx + Math.sin(i + k) * 0.22, baseY - drop, cz + 0.16, k * 0.6, 0, 0, 1.0, 1.25, 0.55);
     }
+    if (i % 6 === 5) yield;
   }
+  yield;
 
   // 3. Sáu thuyền chèo có đèn lồng buộc dọc hai cầu tàu
   const boatColors = [PAL.rubikR.color, PAL.rubikY.color, PAL.rubikB.color];
@@ -228,7 +231,8 @@ export function* buildDetailSteps(ctx, root) {
     if (ry !== null) mossSpots.push([v, ry + 0.02, u0 + 0.2, rnd() * 0.3, 0.95]);
   }
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  yield;
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(180), matV());
   mStatic.name = 'acad-quay-detail-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
@@ -241,14 +245,15 @@ export function* buildDetailSteps(ctx, root) {
   mGlow.userData.noCollide = true;
   mGlow.matrixAutoUpdate = false;
 
-  g.add(
-    mStatic,
-    mGlow,
-    makeInst(boatProto(), boatPlacements, 1.8, 'acad-quay-water-boats', true),
-    makeInst(barrelRopeProto(), barrelSpots, 0.55, 'acad-quay-barrels', false),
-    makeInst(planterProto(), planterSpots, 0.45, 'acad-quay-planters', false),
-    makeInst(mossProto(), mossSpots, 0.45, 'acad-quay-moss', true),
-  );
+  yield;
+  g.add(mStatic, mGlow);
+  yield;
+  for (const args of [
+    [boatProto(), boatPlacements, 1.8, 'acad-quay-water-boats', true],
+    [barrelRopeProto(), barrelSpots, 0.55, 'acad-quay-barrels', false],
+    [planterProto(), planterSpots, 0.45, 'acad-quay-planters', false],
+    [mossProto(), mossSpots, 0.45, 'acad-quay-moss', true],
+  ]) { const m = makeInst(...args); if (m) g.add(m); yield; }
   yield;
   yield* buildQuayPlusSteps(ctx, g);
 

@@ -38,20 +38,24 @@ export class Detail {
   /** vật lặp: geo tô màu đỉnh (Batch.build), items = [x, y, z, ry, scale, màu tint hex hoặc null].
    *  Đo thực tế: mỗi lưới thêm tốn 2–3 lần vẽ (khung chính + các lượt phụ của hậu kỳ) → vật lặp được NƯỚNG thẳng vào khối tĩnh/phát sáng (không InstancedMesh)
    *  để cả khu chỉ thêm tối đa 2 lưới. Màu tint nhân vào màu đỉnh (đỉnh trắng → đúng màu tint). */
-  instanced(geo, items, { glow = false } = {}) {
+  *instancedSteps(geo, items, { glow = false } = {}) {
     const into = glow ? this.glow : this.s, col = geo.attributes.color;
-    for (const it of items) {
+    let t = performance.now();
+    for (let j = 0; j < items.length; j++) {
+      const it = items[j];
       const g = geo.clone(); _p.set(it[0], it[1], it[2]); _q.setFromEuler(_e.set(0, it[3] || 0, 0)); const k = it[4] == null ? 1 : it[4]; _s.set(k, k, k);
       g.applyMatrix4(_m.compose(_p, _q, _s));
       if (it[5] && col) { _c.set(it[5]); const a = g.attributes.color; for (let i = 0; i < a.count; i++) a.setXYZ(i, a.getX(i) * _c.r, a.getY(i) * _c.g, a.getZ(i) * _c.b); }
       into.list.push(g);
+      if (j < items.length - 1 && performance.now() - t > 4) { yield; t = performance.now(); }
     }
     return this;
   }
+  instanced(geo, items, opt) { for (const _ of this.instancedSteps(geo, items, opt)); return this; }
   /** hoàn tất: gộp khối tĩnh + phát sáng, trả Group (còn chưa add vào cảnh) */
   *finishSteps() {
-    if (this.s.list.length) { const m = new THREE.Mesh(this.s.build(), matV()); m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); this.g.add(m); yield; }   // vật nhỏ: không đổ bóng (giữ ≤ 6 lần vẽ kể cả bản đồ bóng)
-    if (this.glow.list.length) { const m = new THREE.Mesh(this.glow.build(), glowMat()); m.matrixAutoUpdate = false; m.updateMatrix(); this.g.add(m); yield; }
+    if (this.s.list.length) { const geo = yield* this.s.buildSteps(180); const m = new THREE.Mesh(geo, matV()); m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); this.g.add(m); yield; }   // vật nhỏ: không đổ bóng (giữ ≤ 6 lần vẽ kể cả bản đồ bóng)
+    if (this.glow.list.length) { const geo = yield* this.glow.buildSteps(180); const m = new THREE.Mesh(geo, glowMat()); m.matrixAutoUpdate = false; m.updateMatrix(); this.g.add(m); yield; }
     this.draws = this.g.children.length; this.g.userData.draws = this.draws; return this.g;
   }
   finish() { for (const _ of this.finishSteps()); return this.g; }

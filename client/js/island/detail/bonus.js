@@ -29,9 +29,10 @@ const MIX_TREES = [...GREENS, ...GREENS, ...AUTUMN, ...PINKS];
 const FLOWER_BUSH = [...GREENS, P('flowerPink'), P('flowerYellow'), P('flowerRed'), MAGIC.violet];
 
 /** rải điểm: gen() → [u, v]; ok(u, v) kiểm; khoảng cách tối thiểu gap */
-function scatter(n, gen, ok, gap, tries = 4000) {
-  const out = [];
+function* scatterSteps(n, gen, ok, gap, tries = 4000) {
+  const out = []; let t = performance.now();
   for (let k = 0; k < tries && out.length < n; k++) {
+    if ((k & 31) === 31 && performance.now() - t > 2.5) { yield; t = performance.now(); }
     const p = gen(); if (!p) continue; const [u, v] = p;
     if (!ok(u, v)) continue;
     if (out.some(q => (q[0] - u) ** 2 + (q[1] - v) ** 2 < gap * gap)) continue;
@@ -48,16 +49,16 @@ export function createBonus(ctx) {
 
   // ---------- mảnh nhỏ ----------
   const kids = (d, pts) => { const cs = [P('rubikR'), P('rubikB'), P('rubikY')]; pts.forEach(([x, y, z, a], i) => kidBuilder(d, x, y, z, a, cs[i % 3])); };
-  const trees = (d, pts, r, pal = GREENS, pine = 0.5, y = H, sMin = 0.75, sSpan = 0.8) => {   // pts: [u, v] → chèn thân + tán
+  const trees = function* (d, pts, r, pal = GREENS, pine = 0.5, y = H, sMin = 0.75, sSpan = 0.8) {   // pts: [u, v] → chèn thân + tán
     const trunk = [], fol = [], fol2 = [];
     for (const [u, v] of pts) {
       const s = sMin + r() * sSpan, yy = y(u, v), col = pal[Math.floor(r() * pal.length)];
       trunk.push([v, yy, u, 0, s, null]);
       (r() < pine ? fol : fol2).push([v, yy, u, r() * 6.28, s, col]);
     }
-    d.instanced(trunkGeo(), trunk); d.instanced(foliageGeo(), fol); d.instanced(roundFoliageGeo(), fol2);
+    yield* d.instancedSteps(trunkGeo(), trunk); yield* d.instancedSteps(foliageGeo(), fol); yield* d.instancedSteps(roundFoliageGeo(), fol2);
   };
-  const bushes = (d, pts, r, pal = GREENS, sMin = 0.8, sSpan = 0.7) => d.instanced(bushGeo(), pts.map(([u, v]) => [v, H(u, v), u, r() * 6.28, sMin + r() * sSpan, pal[Math.floor(r() * pal.length)]]));
+  const bushes = function* (d, pts, r, pal = GREENS, sMin = 0.8, sSpan = 0.7) { yield* d.instancedSteps(bushGeo(), pts.map(([u, v]) => [v, H(u, v), u, r() * 6.28, sMin + r() * sSpan, pal[Math.floor(r() * pal.length)]])); };
   const pottedTree = (d, x, y, z, col = P('leaf'), s = 1) => d.part(b => {
     b.cyl(0, 0, 0, 0.44 * s, 0.52 * s, P('stoneWarm'), 7, 0.36 * s);
     b.cyl(0, 0.52 * s, 0, 0.48 * s, 0.1 * s, P('stoneCreamL'), 7);
@@ -114,9 +115,9 @@ export function createBonus(ctx) {
   const zones = {
     'acad-quay-detail': function* () {
       const d = new Detail('acad-quay-detail', C[0], C[1]), r = rng(0x9a11), gp = new Batch(), Y = QUAY.y;
-      trees(d, scatter(110, () => [46.8 + r() * 7.4, -124 + r() * 188], (u, v) => land(u, v, 1) && quayY(u, v) === null && Math.abs(v) > 7.2, 2.5), r, [...GREENS, ...GREENS, MAGIC.gold, MAGIC.violet, P('flowerPink')], 0.45);
+      yield* trees(d, yield* scatterSteps(110, () => [46.8 + r() * 7.4, -124 + r() * 188], (u, v) => land(u, v, 1) && quayY(u, v) === null && Math.abs(v) > 7.2, 2.5), r, [...GREENS, ...GREENS, MAGIC.gold, MAGIC.violet, P('flowerPink')], 0.45);
       yield;
-      bushes(d, scatter(75, () => [46.5 + r() * 8.2, -124 + r() * 188], (u, v) => land(u, v, 1) && quayY(u, v) === null && Math.abs(v) > 6.5, 1.8), r, FLOWER_BUSH);
+      yield* bushes(d, yield* scatterSteps(75, () => [46.5 + r() * 8.2, -124 + r() * 188], (u, v) => land(u, v, 1) && quayY(u, v) === null && Math.abs(v) > 6.5, 1.8), r, FLOWER_BUSH);
       yield;
       // Cây chậu & luống hoa tại các góc bến thuyền & chiếu nghỉ (tránh dốc lên, cột đèn & lối cập phà v = 6..14)
       for (const [px, py, pz, col, sc] of [
@@ -151,9 +152,9 @@ export function createBonus(ctx) {
         && !(v > 117 && v < 136 && u > -91 && u < 37) && !(v < -117 && v > -136 && u > -60 && u < 47)
         && Math.abs(u - 46) > 1.6 && Math.abs(u + 115) > 1.6 && Math.abs(Math.abs(v) - 136) > 1.6
         && [[38, -116.5, 8], [38, 116.5, 8], [-106, -116.5, 7], [-106, 116.5, 8], [46, -136, 5], [46, 136, 5], [-115, -136, 5], [-115, 136, 5]].every(([tu, tv, tr]) => Math.hypot(u - tu, v - tv) > tr);
-      trees(d, scatter(135, rim, okTree, 3.0), r, MIX_TREES, 0.45);
+      yield* trees(d, yield* scatterSteps(135, rim, okTree, 3.0), r, MIX_TREES, 0.45);
       yield;
-      bushes(d, scatter(95, rim, okTree, 2.1), r, FLOWER_BUSH);
+      yield* bushes(d, yield* scatterSteps(95, rim, okTree, 2.1), r, FLOWER_BUSH);
       yield;
       // Cây chậu lớn & bụi cắt tỉa sát tường trong 3 sân (tránh lối đi, tượng, đài phun, sân tròn, nhà kính)
       const potSpecs = [
@@ -168,7 +169,8 @@ export function createBonus(ctx) {
         [44.6, 24.5], [44.6, -92.5], [104.0, 24.5], [104.0, -92.5],
         [44.6, -42.0], [104.0, -42.0], [64.0, 24.5], [84.0, 24.5],
       ];
-      potSpecs.forEach(([vx, uz], i) => pottedTree(d, vx, Y0, uz, MIX_TREES[i % MIX_TREES.length], 1.05));
+      for (let pi = 0; pi < potSpecs.length; pi++) { const [vx, uz] = potSpecs[pi]; pottedTree(d, vx, Y0, uz, MIX_TREES[pi % MIX_TREES.length], 1.05); if (pi % 8 === 7) yield; }
+      yield;
       for (const [vx, uz] of [
         [-26.8, 4.5], [26.8, 4.5], [-26.8, -14.0], [26.8, -14.0], [-26.8, -36.0], [26.8, -36.0],
         [-44.6, 14.0], [-44.6, -24.0], [-104.0, 14.0], [-104.0, -24.0],
@@ -191,7 +193,9 @@ export function createBonus(ctx) {
         [-16, 44.5, 0, 0], [16, 44.5, 0, 1], [-58, 23.5, Math.PI, 2], [58, 23.5, Math.PI, 3],
         [-58, -48.0, 0, 4], [58, -48.0, 0, 0], [-90, 23.5, Math.PI, 1], [90, 23.5, Math.PI, 2],
       ]) flag(d, fx, Y0, fz, fry, fc[ci], 4.4 * PHI);
+      yield;
       for (let i = 0; i < 6; i++) bed(d, (i % 2 ? 1 : -1) * 16, Y0, -4 - Math.floor(i / 2) * 8, 1.5708, 1.6, 4.4);
+      yield;
       for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; quad(gp, 11.6 * Math.sin(a), Y0, -13 + 11.6 * Math.cos(a), 3.0, 1.9, a, i % 2 ? P('stoneWarmL') : P('stoneCreamD')); }
       for (let i = 0; i < 4; i++) quad(gp, (i % 2 ? 1 : -1) * 21, Y0, -20 - Math.floor(i / 2) * 8, 4.5, 4.5, 0, i % 3 ? P('grass') : P('grassD'));
       kids(d, [[6, Y0, -2, 2.5], [-9, Y0, -5, 0.8], [-3, Y0, 8, 4.1], [9, Y0, -20, 5.2], [-8, Y0, -24, 1.9], [11, Y0, 12, 3.4]]);
@@ -206,9 +210,9 @@ export function createBonus(ctx) {
         return [30 + r() * 13, 118.5 + r() * 15];
       };
       const okAlleyRim = (u, v) => land(u, v, 1) && !(u > 28 && u < 37 && v > 122 && v < 133);
-      trees(d, scatter(48, rim, okAlleyRim, 4.4), r, MIX_TREES, 0.45);
+      yield* trees(d, yield* scatterSteps(48, rim, okAlleyRim, 4.4), r, MIX_TREES, 0.45);
       yield;
-      bushes(d, scatter(40, rim, okAlleyRim, 3.0), r, FLOWER_BUSH);
+      yield* bushes(d, yield* scatterSteps(40, rim, okAlleyRim, 3.0), r, FLOWER_BUSH);
       yield;
       // Cây chậu nhỏ & luống hoa tại các hốc trống trong phố (tránh lòng đường vc(u) ± hw(u))
       for (const [u, v, col] of [
@@ -221,6 +225,7 @@ export function createBonus(ctx) {
         const u = 17 - i * 10.5, side = i % 2 ? 1 : -1, v = vc(u) + side * (hw(u) - 0.1), y = H(u, v) + 3.6;
         d.part(b => { b.box(-0.04, 0.04, 0.5, 0.56, 0, 1.4, P('iron')); b.box(-0.05, 0.05, -0.2, 0.46, 0.2, 1.3, [P('rubikR'), P('rubikB'), P('rubikG'), P('rubikY')][i % 4]); b.box(-0.06, 0.06, -0.24, -0.2, 0.18, 1.32, P('brass')); b.box(-0.06, 0.06, 0.46, 0.5, 0.18, 1.32, P('brass')); }, v, y, u, side > 0 ? -Math.PI / 2 : Math.PI / 2);
       }
+      yield;
       for (let i = 0; i < 14; i++) { const u = 24 - i * 7.7 + r(), side = i % 2 ? 1 : -1, v = vc(u) + side * (hw(u) - 0.35); if (i % 3 === 0) barrel(d, v, H(u, v), u); else crate(d, v, H(u, v), u, r() * 6, 0.5 + r() * 0.2); }
       for (let i = 0; i < 34; i++) { const u = 24 - i * 3.2, v = vc(u); quad(gp, v, H(u, v), u, 2.2, 3.1, Math.atan2(vc(u + 1) - vc(u - 1), 2), [P('stoneWarmL'), P('stoneCreamD'), '#cdbfa6'][i % 3]); }
       for (let i = 0; i < 6; i++) { const u = 20 - i * 14, side = i % 2 ? 1 : -1, v = vc(u) + side * (hw(u) - 0.5); bed(d, v, H(u, v), u, Math.atan2(vc(u + 1) - vc(u - 1), 2), 0.9, 2.2); }
@@ -233,21 +238,25 @@ export function createBonus(ctx) {
       const LK = FOREST.lake, away = (u, v, m) => samp.every(([a, b]) => Math.hypot(a - u, b - v) > m) && Math.hypot(u - LK.u, v - LK.v) > LK.r + 7;
       const gen = () => { const a = r() * 6.283, rr = 14 + r() * 112; return [LK.u + Math.sin(a) * rr, LK.v + Math.cos(a) * rr]; };
       const okF = (u, v, m) => forestDist(u, v) < -13 && land(u, v, 0.6) && away(u, v, m);
-      trees(d, scatter(145, gen, (u, v) => okF(u, v, 5.2), 3.4), r, [...PINKS, ...GREENS, MAGIC.gold, MAGIC.orange], 0.35);
+      yield* trees(d, yield* scatterSteps(145, gen, (u, v) => okF(u, v, 5.2), 3.4), r, [...PINKS, ...GREENS, MAGIC.gold, MAGIC.orange], 0.35);
       yield;
-      bushes(d, scatter(85, gen, (u, v) => okF(u, v, 3.5), 2.2), r, [...GREENS, ...PINKS, MAGIC.violet]);
+      yield* bushes(d, yield* scatterSteps(85, gen, (u, v) => okF(u, v, 3.5), 2.2), r, [...GREENS, ...PINKS, MAGIC.violet]);
       yield;
       const gr = [P('leaf'), P('grass'), P('leafD'), P('grassD'), MAGIC.violet, P('flowerPink')];
-      d.instanced(tuftGeo(), scatter(180, gen, (u, v) => okF(u, v, 2.7), 1.5).map(([u, v], i) => [v, H(u, v), u, r() * 6.28, 1.85 + r() * 1.4, gr[i % 6]]));
+      yield* d.instancedSteps(tuftGeo(), (yield* scatterSteps(180, gen, (u, v) => okF(u, v, 2.7), 1.5)).map(([u, v], i) => [v, H(u, v), u, r() * 6.28, 1.85 + r() * 1.4, gr[i % 6]]));
       yield;
-      const mp = scatter(40, gen, (u, v) => okF(u, v, 3.0), 4.2), mc = [MAGIC.pink, MAGIC.violet, MAGIC.blue, MAGIC.gold, MAGIC.green];
-      d.instanced(stemGeo(), mp.map(([u, v]) => [v, H(u, v), u, 0, 2.2 + r() * 1.4, null]));
-      d.instanced(capGeo(), mp.map(([u, v], i) => [v, H(u, v), u, 0, 2.2 + (i % 3) * 0.65, mc[i % 5]]), { glow: true });
+      const mp = yield* scatterSteps(40, gen, (u, v) => okF(u, v, 3.0), 4.2), mc = [MAGIC.pink, MAGIC.violet, MAGIC.blue, MAGIC.gold, MAGIC.green];
+      yield* d.instancedSteps(stemGeo(), mp.map(([u, v]) => [v, H(u, v), u, 0, 2.2 + r() * 1.4, null]));
+      yield* d.instancedSteps(capGeo(), mp.map(([u, v], i) => [v, H(u, v), u, 0, 2.2 + (i % 3) * 0.65, mc[i % 5]]), { glow: true });
+      yield;
       const fcCols = [MAGIC.violet, MAGIC.blue, MAGIC.gold, MAGIC.red, MAGIC.green, MAGIC.pink];
-      scatter(24, gen, (u, v) => okF(u, v, 3.6), 5.2).forEach(([u, v], i) => big(d, v, H(u, v), u, fcCols[i % 6], 3.4 + r() * 2.2));
+      (yield* scatterSteps(24, gen, (u, v) => okF(u, v, 3.6), 5.2)).forEach(([u, v], i) => big(d, v, H(u, v), u, fcCols[i % 6], 3.4 + r() * 2.2));
+      yield;
       for (let i = 0; i < 12; i++) { const [u, v] = samp[3 + i * 4]; if (!land(u, v, 0.5)) continue; const s = i % 2 ? 1 : -1; lamp(d, v + s * 3.8, H(u, v + s * 3.8), u, 3.0, MAGIC.green); }
+      yield;
       for (let i = 0; i < 24; i++) { const [u, v] = samp[2 + i * 2]; quad(gp, v + (i % 2 ? 2.6 : -2.6), H(u, v), u, 3.0 + r() * 3, 2.6 + r() * 2.4, r() * 3, i % 3 ? P('grass') : '#9ad46d'); }
       for (let i = 0; i < 10; i++) { const [u, v] = samp[4 + i * 5]; bed(d, v + (i % 2 ? 4.6 : -4.6), H(u, v), u, r() * 3, 1.2, 3); }
+      yield;
       kids(d, [0.1, 0.26, 0.4, 0.55, 0.7, 0.85].map((t, i) => { const p = curve.getPointAt(t), tg = curve.getTangentAt(t), off = i % 2 ? -0.9 : 0.9, u = p.z + tg.x * off, v = p.x - tg.z * off; return [v, H(u, v), u, r() * 6.28]; }));
       return { d, gp };
     },
@@ -267,9 +276,9 @@ export function createBonus(ctx) {
       ];
       const okV = (u, v) => land(u, v, 1.2) && !inLots(u, v) && !inRoad(u, v) && keepClear.every(([cu, cv, cr]) => Math.hypot(u - cu, v - cv) > cr);
       const gen = () => [118 + r() * 75, 20 + r() * 155];
-      trees(d, scatter(145, gen, okV, 3.0), r, MIX_TREES, 0.35);
+      yield* trees(d, yield* scatterSteps(145, gen, okV, 3.0), r, MIX_TREES, 0.35);
       yield;
-      bushes(d, scatter(95, gen, okV, 2.0), r, FLOWER_BUSH);
+      yield* bushes(d, yield* scatterSteps(95, gen, okV, 2.0), r, FLOWER_BUSH);
       yield;
       // Cây chậu & bụi cắt tỉa dọc ngõ giữa các lô 1–4 (tuyệt đối KHÔNG đụng Lô 0 v=34..54,4)
       for (const vGap of [83.2, 109.2, 135.2]) {
@@ -286,14 +295,17 @@ export function createBonus(ctx) {
       for (const [u, v, ry] of [[126, 48, 0.2], [126, 72, -0.3], [179.5, 52, 0.1], [179.5, 104, -0.2]]) {
         if (okV(u, v)) tableSet(d, v, H(u, v), u, ry);
       }
+      yield;
       for (const [u, v] of [[136.6, 42], [136.6, 66], [136.6, 94], [136.6, 122], [136.6, 148], [178.5, 76]]) {
         lamp(d, v, H(u, v), u, 3.1, MAGIC.gold);
       }
       for (let i = 0; i < 10; i++) { const u = 125 + (i % 5) * 12, v = 30 + Math.floor(i / 5) * 118; if (okV(u, v)) bed(d, v, H(u, v), u, 0, 1.4, 3.4); }
       yield;
       for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; quad(gp, 51.8 + 4.0 * Math.sin(a), H(133.4, 51.8), 133.4 + 4.0 * Math.cos(a), 2.4, 1.4, -a, i % 2 ? P('stoneWarmL') : P('stoneCreamD')); }
+      yield;
       for (let k = 0; k < 20; k++) quad(gp, V.v0 + 2 + k * 6.2, V.y, V.u0 - 2.5, 5.8, 2.6, 0, k % 2 ? P('stoneWarmL') : '#cdbfa6');
       for (let i = 0; i < 8; i++) { const u = 118 + r() * 20, v = V.v0 + r() * 100; if (land(u, v, 1) && !inLots(u, v)) quad(gp, v, H(u, v), u, 6 + r() * 4, 5 + r() * 3, r() * 3, i % 2 ? P('grass') : '#9ad46d'); }
+      yield;
       const UP = V.u0 - 4.0, l0 = k => V.v0 + k * (V.lw + V.gap), g = k => l0(k) + V.lw + V.gap / 2;
       kids(d, [[l0(0) + 9, UP - 0.3, 1.2], [g(1) + 1.5, UP - 1.5, 4.4], [l0(2) + V.lw / 2 + 3, UP - 1.2, 2.6], [g(2) - 1.5, UP - 2.5, 0.3], [l0(3) + 5, UP - 0.6, 5.0], [g(3), UP - 2.2, 3.4]].map(([v, u, a]) => [v, H(u, v), u, a]));
       return { d, gp };
@@ -306,14 +318,14 @@ export function createBonus(ctx) {
       const ptsBig = [], ptsSmall = [];
       let tS = performance.now();
       for (let k = 0; k < 5000 && ptsBig.length < 65; k++) {
-        if ((k & 63) === 63 && performance.now() - tS > 6) { yield; tS = performance.now(); }
+        if ((k & 31) === 31 && performance.now() - tS > 2.5) { yield; tS = performance.now(); }
         const s = S_B0 - 22 + r() * 90, lat = -SIDE_B * (7.2 + r() * 6.3), [x, z] = F(s, lat);
         if (gy(x, z) < 40 || ptsBig.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 7.5)) continue;
         ptsBig.push([x, z]);
       }
       yield; tS = performance.now();
       for (let k = 0; k < 4000 && ptsSmall.length < 38; k++) {
-        if ((k & 63) === 63 && performance.now() - tS > 6) { yield; tS = performance.now(); }
+        if ((k & 31) === 31 && performance.now() - tS > 2.5) { yield; tS = performance.now(); }
         const mode = r();
         let s, lat;
         if (mode < 0.35) { s = S_B0 - 16 + r() * 82; lat = -SIDE_B * (3.2 + r() * 1.3); }
@@ -335,7 +347,7 @@ export function createBonus(ctx) {
       });
       addT(ptsBig, 0.8, 0.75);
       addT(ptsSmall, 0.52, 0.28);
-      d.instanced(trunkGeo(), tr); d.instanced(foliageGeo(), f1); d.instanced(roundFoliageGeo(), f2); d.instanced(bushGeo(), bsh);
+      yield* d.instancedSteps(trunkGeo(), tr); yield* d.instancedSteps(foliageGeo(), f1); yield* d.instancedSteps(roundFoliageGeo(), f2); yield* d.instancedSteps(bushGeo(), bsh);
       yield;
       // Cờ cột cao 5 m & cây chậu trang trí hai đầu & dọc sân ga
       const tfc = [P('rubikR'), P('rubikB'), P('rubikY'), P('rubikG'), MAGIC.violet];
@@ -343,16 +355,19 @@ export function createBonus(ctx) {
         const [x, z, ry] = F(S_B + s0, LAT(PLAT_W - 0.35));
         flag(d, x, top, z, ry + Math.PI / 2, tfc[i % 5], 5.0);
       });
+      yield;
       [-27.0, -25.5, 25.5, 27.0].forEach((s0, i) => {
         const [x, z] = F(S_B + s0, LAT(PLAT_W - 1.0));
         pottedTree(d, x, top, z, MIX_TREES[i % MIX_TREES.length], 0.9);
       });
+      yield;
       [-26, -19, -8, 7, 16, 24].forEach(s0 => { const [x, z, ry] = F(S_B + s0, LAT(PLAT_W - 1.5)); bench(d, x, top, z, ry + Math.PI / 2); });
       [-27, -17, -5, 6, 17, 26].forEach((s0, i) => { const [x, z] = F(S_B + s0, LAT(PLAT_W - 0.6)); lamp(d, x, top, z, 3.3, i % 2 ? MAGIC.gold : MAGIC.orange); });
       [-23, -12, 12, 21].forEach(s0 => { const [x, z, ry] = F(S_B + s0, LAT(PLAT_W - 2.0)); bed(d, x, top, z, ry, 1.0, 2.6); });
       yield;
       for (let i = 0; i < 6; i++) { const [x, z, ry] = F(S_B - 13 + i * 5.2 + r(), LAT(PLAT_W - 1.0)); crate(d, x, top, z, ry + r() * 3, 0.5 + r() * 0.3); }
       for (let k = 0; k < 28; k++) { const [x, z, ry] = F(S_B - 27 + k * 2, LAT(0.2)); quad(gp, x, top, z, 0.4, 2.0, ry, '#f3c640'); }
+      yield;
       for (let k = 0; k < 28; k++) for (const j of [0, 1]) { const [x, z, ry] = F(S_B - 27 + k * 2, LAT(1.5 + j * 1.5)); quad(gp, x, top, z, 1.4, 1.95, ry, (k + j) % 2 ? P('stoneWarmL') : P('stoneCreamD')); }
       [S_B - 14, S_B - 6, S_B + 3, S_B + 11, S_B + 18, S_B - 21].forEach((s, i) => { const [x, z] = F(s, LAT(1.2 + (i % 3) * 0.4)); kidBuilder(d, x, top, z, r() * 6.28, [P('rubikR'), P('rubikB'), P('rubikY')][i % 3]); });
       return { d, gp };
@@ -367,7 +382,7 @@ export function createBonus(ctx) {
         yield;
         const g = d.finishSteps ? yield* d.finishSteps() : d.finish();
         yield;
-        if (gp.list.length) { const m = new THREE.Mesh(gp.build(), patchMat()); m.name = name + '-pave'; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); g.add(m); }
+        if (gp.list.length) { const m = new THREE.Mesh(yield* gp.buildSteps(180), patchMat()); m.name = name + '-pave'; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); g.add(m); }
         g.userData.draws = g.children.length; g.name = name + '-2'; pending.push({ name, g });
         ctx.scene.add(g); groups.push(g);
       } catch (e) { console.error('[detail+]', name, e); }

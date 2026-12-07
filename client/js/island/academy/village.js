@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { matV } from '../sample/palette.js';
 import { Batch } from './geo.js';
 import { VILLAGE as V, QUAY, toWorld as tw } from './plan.js';
-import { S, BY_ID, pieceGeo, loadAll, mergeLot, edgeDir, MAX_PIECES } from './village-pieces.js';
+import { S, BY_ID, pieceGeo, loadAll, mergeLot, mergeLotSteps, edgeDir, MAX_PIECES } from './village-pieces.js';
 import { TEMPLATES } from './village-data.js';
 import { createBuilder } from './village-build.js';
 import { freeTex, freeAll } from '../free.js';
@@ -45,9 +45,9 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
   function pushServer() { const s = sock(); if (!s) return; s.emit('house:save', { name: myName(), token: token(), pieces: mine.pieces }, r => { if (r && r.err) ctx.toast('🏡 ' + r.err, 4000); }); }
   function fetchList(cb) { const s = sock(); if (!s) return cb(null); s.timeout(5000).emit('house:list', null, (e, list) => cb(e ? null : list)); }
   function fetchHouse(name, cb) { const s = sock(); if (!s) return cb(null); s.timeout(5000).emit('house:get', name, (e, d) => cb(e || !d ? null : valid(d.pieces))); }
-  function setLot(L, owner, pieces, title) { L.owner = owner; L.pieces = pieces; L.title = title || ''; L.dirty = true; if (built) refreshSign(L); }
-  function fillOthers() {   // lô 1–4: nhà mới nhất của các bạn (server) → còn trống thì nhà mẫu
-    const tpl = () => lots.slice(1).forEach((L, k) => { if (!L.owner || L.tpl) { const T = TEMPLATES[k % TEMPLATES.length]; L.tplKey = T.name; setLot(L, null, T.make(), T.icon + ' Nhà mẫu: ' + T.name); L.tpl = true; } });
+  function setLot(L, owner, pieces, title, sign = true) { L.owner = owner; L.pieces = pieces; L.title = title || ''; L.dirty = true; if (built && sign) refreshSign(L); }
+  function fillOthers(sign = true) {   // lô 1–4: nhà mới nhất của các bạn (server) → còn trống thì nhà mẫu
+    const tpl = () => lots.slice(1).forEach((L, k) => { if (!L.owner || L.tpl) { const T = TEMPLATES[k % TEMPLATES.length]; L.tplKey = T.name; setLot(L, null, T.make(), T.icon + ' Nhà mẫu: ' + T.name, sign); L.tpl = true; } });
     tpl();
     fetchList(list => {
       if (!list) return; const others = list.filter(h => h.name !== myName() && h.n > 0).slice(0, V.n - 1);
@@ -60,15 +60,27 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
   function rebuildLot(L) {
     L.dirty = false; if (!built) return;
     if (L.mesh) { built.g.remove(L.mesh); L.mesh.geometry.dispose(); L.mesh = null; }
-    let g = null;
+    const finish = g => {
+      if (!built || !g) return;
+      if (L.mesh) { built.g.remove(L.mesh); L.mesh.geometry.dispose(); }
+      const m = new THREE.Mesh(g, matV()); m.position.set(L.x, L.y, L.z); m.castShadow = m.receiveShadow = true; m.updateMatrix(); m.matrixAutoUpdate = false; m.name = 'village-lot-' + L.n; built.g.add(m); L.mesh = m;
+    };
+    const pts = L.flying && L.flying.size ? L.pieces.filter(p => !L.flying.has(p)) : L.pieces;
     if (ready) {
-      if (L.tpl && tplGeo.has(L.tplKey)) g = tplGeo.get(L.tplKey).clone();
-      else {
-        g = mergeLot(L.flying && L.flying.size ? L.pieces.filter(p => !L.flying.has(p)) : L.pieces, geos);
+      if (L.tpl && tplGeo.has(L.tplKey)) finish(tplGeo.get(L.tplKey).clone());
+      else if (ctx.slice && pts.length > 20 && (!L.flying || !L.flying.size)) {
+        const ver = (L._ver = (L._ver || 0) + 1);
+        ctx.slice(mergeLotSteps(pts, geos, 35)).then(g => {
+          if (!built || L._ver !== ver) { if (g) g.dispose(); return; }
+          if (g && L.tpl && L.tplKey) tplGeo.set(L.tplKey, g.clone());
+          finish(g);
+        });
+      } else {
+        const g = mergeLot(pts, geos);
         if (g && L.tpl && L.tplKey) tplGeo.set(L.tplKey, g.clone());
+        finish(g);
       }
     }
-    if (g) { const m = new THREE.Mesh(g, matV()); m.position.set(L.x, L.y, L.z); m.castShadow = m.receiveShadow = true; m.updateMatrix(); m.matrixAutoUpdate = false; m.name = 'village-lot-' + L.n; built.g.add(m); L.mesh = m; }
     // va chạm: tường/khối = hộp (đứng lên được nếu thấp); nền/cầu thang/khối = mặt đi (groundExtra)
     for (const b of L.boxes) { const k = ctx.boxes.indexOf(b); if (k >= 0) ctx.boxes.splice(k, 1); }
     L.boxes = []; L.cellMap = new Map();
@@ -116,17 +128,17 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
     b.box(px0, px1, V.y - 0.3, V.y + 0.06, pz0, pz0 + 4.2, path);                               // đường làng dọc mặt tiền các lô
     b.box(bx - 0.12, bx + 0.12, V.y, V.y + 2.1, bz - 0.12, bz + 0.12, '#6e4a30'); b.box(bx - 1.1, bx + 1.1, V.y + 1.2, V.y + 2.3, bz - 0.08, bz + 0.08, '#a8744a');   // bảng tin
     yield;
-    const m = new THREE.Mesh(b.build(), matV()); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'village-ground'; g.add(m);
+    const m = new THREE.Mesh(yield* b.buildSteps(180), matV()); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'village-ground'; g.add(m);
     applyBaked('academy-village', m);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTex('🧙 Làng Phù Thuỷ Nhỏ', 'Xây nhà bằng phép thuật · 📮 thăm nhà bạn'), depthWrite: false })); sp.scale.set(8.1, 2, 1); sp.position.set(bx, V.y + 4.4, bz); g.add(sp);
     yield;
+    fillOthers(false);
     let ts = performance.now();
-    for (const L of lots) { refreshSign(L); L.dirty = true; if (performance.now() - ts > 6) { yield; ts = performance.now(); } }
+    for (const L of lots) { refreshSign(L); L.dirty = true; if (performance.now() - ts > 4) { yield; ts = performance.now(); } }
     ctx.colliders.push(built.col = { x: bx, z: bz, r: 0.4 });
     yield;
     yield* buildVillageDetailSteps(ctx, g);
     if (!ready) loadAll().then(list => { list.forEach((G, k) => { if (G) geos[Object.keys(BY_ID)[k]] = G; }); ready = true; lots.forEach(L => L.dirty = true); });
-    fillOthers();
   }
   function build() { for (const _ of buildSteps()); }
   function unbuild() {

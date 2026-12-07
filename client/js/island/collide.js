@@ -255,15 +255,15 @@ export function createCollide(ctx) {
     const now = performance.now(), el = lastU ? now - lastU : 16.7; lastU = now;
     const pl = ctx.player; if (ctx.high && pl && pl.vehicle && pl.vehicle.fly && pl.pos.y - Math.max(ctx.terrain.heightAt(pl.pos.x, pl.pos.z), ctx.groundExtra ? ctx.groundExtra(pl.pos.x, pl.pos.z, pl.pos.y) : -99) > 21) { wasUp = true; return; }   // bay cao (máy bay, chổi, tàu lượn): không đi bộ → nghỉ quét/lập chỉ mục (bay nhanh dựng chunk liên tục, vô ích)
     if (wasUp) { wasUp = false; nextScan = Math.min(nextScan, now); }   // hạ thấp: quét ngay
-    // vừa vào game / dịch chuyển > 12 m trong 1 khung: làm nóng ngay (≤ 150 ms điện thoại, 250 ms máy tính — 1 lần lúc dịch chuyển, thường có màn mờ che), rồi 3 s quét dày + ngân sách ×4 (khu vừa dựng xong cũng kịp chặn)
-    const P = pl && pl.pos; if (P) { if (Math.abs(P.x - lx) + Math.abs(P.z - lz) > 12) { warm(lastU && lx < 1e8 ? (CFG.isMobile ? 150 : 250) : (CFG.isMobile ? 400 : 600)); boost = now + 3000; nextScan = now + 200; } lx = P.x; lz = P.z; }
-    // KHẨN: ô lưới quanh chân (± 2 m) chưa dựng/đang chờ dựng lại, hoặc vật trong 6 m chưa lập chỉ mục → làm ngay trong khung này (không đợi việc nền)
+    // vừa vào game / dịch chuyển > 12 m trong 1 khung: làm nóng quanh chân rồi dựng tiếp nền dần theo ngân sách nhỏ để không khựng khung hình
+    const P = pl && pl.pos; if (P) { if (Math.abs(P.x - lx) + Math.abs(P.z - lz) > 12) { warm(lastU && lx < 1e8 ? (CFG.isMobile ? 25 : 40) : (CFG.isMobile ? 400 : 600)); boost = now + 3000; nextScan = now + 200; } lx = P.x; lz = P.z; }
+    // KHẨN: ô lưới quanh chân (± 2 m) chưa dựng/đang chờ dựng lại, hoặc vật trong 6 m chưa lập chỉ mục → dựng giới hạn budget/khung
     if (P) { let urgent = pending.length > 0 && pending[0].state === 1 && pending[0].d < 6; for (let dx = -2; dx <= 2 && !urgent; dx += 2) for (let dz = -2; dz <= 2 && !urgent; dz += 2) { const k = ck(Math.floor((P.x + dx) / CM), Math.floor((P.z + dz) / CM)); if (!chunks.has(k) || dirty.has(k)) urgent = true; }
-      if (urgent) { plan(); nextPlan = now + 100; work(CFG.isMobile ? 20 : 30); return; } }
+      if (urgent) { plan(); nextPlan = now + 100; work(CFG.isMobile ? 3.5 : 5); return; } }
     const hot = now < boost;
     if (now >= nextScan) { nextScan = now + (hot ? 200 : nextScan ? SCAN * 1000 : 500); scan(); return; }
     if (now >= nextPlan) { nextPlan = now + (hot ? 100 : 250); plan(); }
-    work(BUDGET * Math.min(8, Math.max(1, el / 16.7)) * (hot ? 4 : pending.length > 55 ? 3 : 1));   // máy chậm (khung dài): giữ cùng tỉ lệ ≈ 1,5 % thời gian; hàng chờ dài (vừa vào game/vùng mới) ×3 → vật kịp chặn, không đi xuyên
+    work(BUDGET * Math.min(3, Math.max(1, el / 16.7)) * (hot ? 2 : pending.length > 55 ? 2 : 1));   // máy chậm (khung dài): giữ cùng tỉ lệ ≈ 1,5 % thời gian; hàng chờ dài (vừa vào game/vùng mới) ×3 → vật kịp chặn, không đi xuyên
   }
   const stats = () => { let n = 0, q = 0, idx = 0; for (const s of src.values()) { if (s.state === 2) n++; else if (s.state === 1) q++; for (const b of s.b.values()) idx += b.length; } return { chunks: chunks.size, sources: n, queued: q, idx, want: want.length, kb: chunks.size * CN * CN * 8 / 1024 | 0 }; };
   // gỡ lỗi: nguồn nào đang chiếm chunk chứa (x, z) (tên, cha, số lần đổi)

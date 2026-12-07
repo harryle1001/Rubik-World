@@ -34,4 +34,33 @@ export class Batch {
     return this.add(g, col);
   }
   build() { if (!this.list.length) return new THREE.BufferGeometry(); const g = mergeGeometries(this.list); g.computeBoundingSphere(); this.list = []; return g; }
+  /** gộp theo lô nhỏ (nhường khung sau mỗi lô, giữ nguyên 1 BufferGeometry duy nhất = 0 draw call thêm) */
+  *buildSteps(chunk = 16, maxVerts = 2400) {
+    if (!this.list.length) return new THREE.BufferGeometry();
+    if (this.list.length === 1) return this.build();
+    let out = [], cur = [], verts = 0;
+    for (let i = 0; i < this.list.length; i++) {
+      const g = this.list[i], v = g.attributes.position ? g.attributes.position.count : 0;
+      if (cur.length && (cur.length >= chunk || verts + v > maxVerts)) {
+        out.push(cur.length === 1 ? cur[0] : mergeGeometries(cur));
+        cur = []; verts = 0;
+        yield;
+      }
+      cur.push(g); verts += v;
+    }
+    if (cur.length) { out.push(cur.length === 1 ? cur[0] : mergeGeometries(cur)); yield; }
+    this.list = [];
+    while (out.length > 2) {
+      const next = [];
+      for (let i = 0; i < out.length; i += 2) {
+        const sl = out.slice(i, i + 2);
+        next.push(sl.length === 1 ? sl[0] : mergeGeometries(sl));
+        if (i + 2 < out.length) yield;
+      }
+      out = next;
+      yield;
+    }
+    const g = out.length === 1 ? out[0] : mergeGeometries(out);
+    g.computeBoundingSphere(); return g;
+  }
 }

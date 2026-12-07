@@ -110,7 +110,15 @@ export function pieceGeo(id) {
     });
   geoCache.set(id, job); return job;
 }
-export const loadAll = () => Promise.all(PIECES.map(p => pieceGeo(p.id)));
+export const loadAll = async () => {
+  const out = [];
+  const raf = () => typeof requestAnimationFrame === 'function' ? new Promise(r => requestAnimationFrame(r)) : new Promise(r => setTimeout(r, 16));
+  for (let i = 0; i < PIECES.length; i += 2) {
+    out.push(...await Promise.all(PIECES.slice(i, i + 2).map(p => pieceGeo(p.id))));
+    if (i + 2 < PIECES.length) await raf();
+  }
+  return out;
+};
 
 // ---------- 1 mảnh = [id, i, j, k, r, c]: ô (i theo trục x/v, j theo trục z/u), tầng k, hướng r (0 +z, 1 +x, 2 −z, 3 −x), màu c ----------
 export const edgeDir = r => [[0, 1], [1, 0], [0, -1], [-1, 0]][r & 3];
@@ -125,20 +133,32 @@ export function pieceMatrix(pc, out = new THREE.Matrix4()) {
   return out.compose(_p, _q, _s);
 }
 const _c = new THREE.Color();
-/** gộp danh sách mảnh → 1 BufferGeometry (đồng bộ: lưới mảnh phải nạp xong) — trả null nếu rỗng */
-export function mergeLot(list, geos) {
+/** gộp danh sách mảnh thành generator chia khung (giữ nguyên 1 BufferGeometry duy nhất) */
+export function* mergeLotSteps(list, geos, chunk = 35) {
   const parts = [], has = new Set(list.filter(p => p[0] === 'tower').map(p => p[1] + ',' + p[2] + ',' + p[3]));
-  for (const pc of list) {
-    const G = geos[pc[0]]; if (!G) continue; const m = pieceMatrix(pc, M.clone());
+  let ts = performance.now();
+  for (let i = 0; i < list.length; i++) {
+    const pc = list[i], G = geos[pc[0]]; if (!G) continue; const m = pieceMatrix(pc, M.clone());
     const add = src => {
       const g = src.clone().applyMatrix4(m);
       if (BY_ID[pc[0]].color) { _c.set(RUBIK[pc[5] | 0]); const C = g.attributes.color; for (let n = 0; n < C.count; n++) C.setXYZ(n, _c.r, _c.g, _c.b); }
       parts.push(g);
     };
     if (G.body) { add(G.body); if (!has.has(pc[1] + ',' + pc[2] + ',' + (pc[3] + 1))) add(G.cap); } else add(G);
+    if (i < list.length - 1 && performance.now() - ts > 4) { yield; ts = performance.now(); }
   }
   if (!parts.length) return null;
-  const g = mergeGeometries(parts); g.computeBoundingSphere(); return g;
+  if (parts.length <= chunk) { const g = mergeGeometries(parts); g.computeBoundingSphere(); return g; }
+  const out = []; ts = performance.now();
+  for (let i = 0; i < parts.length; i += chunk) {
+    out.push(mergeGeometries(parts.slice(i, i + chunk)));
+    if (i + chunk < parts.length && performance.now() - ts > 4) { yield; ts = performance.now(); }
+  }
+  const g = out.length === 1 ? out[0] : mergeGeometries(out); g.computeBoundingSphere(); return g;
+}
+/** gộp danh sách mảnh → 1 BufferGeometry (đồng bộ: lưới mảnh phải nạp xong) — trả null nếu rỗng */
+export function mergeLot(list, geos) {
+  const it = mergeLotSteps(list, geos, 1e9); let r; while (!(r = it.next()).done); return r.value;
 }
 /** hộp bao (khung lô) của 1 mảnh — dùng để chạm chọn khi xoá */
 export function pieceBox(pc, geos, out = new THREE.Box3()) {

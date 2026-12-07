@@ -192,7 +192,8 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
   ctx.groundExtra = (x, z, y) => { let h = prevExtra ? prevExtra(x, z, y) : -99; if (room && Math.abs(x - room.e.x) < hw && Math.abs(z - room.e.z) < hd && y !== undefined && y > FY - 21) h = Math.max(h, FY); return h; };   // chỉ người ở trên cao (không kéo vật dưới sân lên)
 
   let built = false;
-  function build() { if (built) return; built = true; for (const e of E) buildDoor(e); }
+  function* buildSteps() { if (built) return; built = true; for (const e of E) { buildDoor(e); yield; } }
+  function build() { for (const _ of buildSteps()); }
   function unbuild() { if (!built) return; built = false; for (const e of E) { ctx.scene.remove(e.g); dispose(e.g); e.g = null; } unbuildRoom(); }
   function update(dt, t) {
     if (!built) return;
@@ -222,7 +223,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     }
     if (bd < 3 && Math.abs(p.y - Y) < 2.5 && !opening) ctx.offer(`${best.h.icon} ${best.h.door} — ${best.h.name}`, () => tryDoor(best), 9);
   }
-  const api = { build, unbuild, update, redraw: () => room && drawBoard(room), tryDoor: id => tryDoor(E.find(e => e.h.id === id)), enter: id => enter(E.find(e => e.h.id === id)) };
+  const api = { build, buildSteps, unbuild, update, redraw: () => room && drawBoard(room), tryDoor: id => tryDoor(E.find(e => e.h.id === id)), enter: id => enter(E.find(e => e.h.id === id)) };
   if (ctx.houses) ctx.houses.rooms = api;
   return api;
 }

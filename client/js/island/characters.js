@@ -4,7 +4,7 @@
 // - Bộ phiêu lưu gốc (KayKit, CC0): 'hero-knight' … (vẫn dùng được nếu muốn).
 // Animation theo trạng thái: driveHero(). Hành động một lần (vẫy tay, nhặt đồ…): emote().
 import * as THREE from 'three';
-import { loadAnimated, animator } from './models.js';
+import { loadAnimated, animator, paceWork } from './models.js';
 import { addOutline, isOutlineMat } from './style.js';
 import { CFG } from './config.js';
 import { RIG, BUILD, stretchRig, rigClips, buildPerson, jointsOf, skinTo } from './people-model.js';
@@ -42,30 +42,33 @@ const jointCache = new Map(), geoCache = new Map();
 export async function loadHero(kind, height = 1.65, look = null) {
   if (kind.startsWith('hero-')) return loadKayKit(kind, height);
   const g = await loadAnimated(RIG); if (!g) return null;
-  const model = g.scene, L = personLook(kind, look), B = L.adult ? BUILD.adult : BUILD.kid, bk = L.adult ? 'adult' : 'kid';
-  const kill = []; model.traverse(o => { if (o.isMesh) kill.push(o); }); for (const o of kill) o.parent.remove(o); // chỉ giữ xương
-  stretchRig(model, B);
-  if (!jointCache.has(bk)) jointCache.set(bk, jointsOf(model));
-  const key = JSON.stringify(L);
-  if (!geoCache.has(key)) { const G = buildPerson(jointCache.get(bk), L); G.body.userData.shared = G.all.userData.shared = true; geoCache.set(key, G); }   // lưới dùng chung nhiều người: dỡ khu không dispose (free.js)
-  const G = geoCache.get(key);
-  const parts = skinTo(model, G); model.scale.setScalar(height / G.top);
-  parts.body.geometry = G.body; addOutline(model); parts.body.geometry = G.all;   // viền theo hình thân (không viền mắt, miệng)
-  const outlines = []; model.traverse(o => { if (o.userData.outline && isOutlineMat(o.material)) outlines.push(o); });
-  const clips = rigClips(g.animations, B, model); for (const [n, k, v] of clips.pose) { const o = model.getObjectByName(n); if (o) o[k].fromArray(v); }   // tư thế cố định (track hằng đã cắt)
-  const anim = animator(model, clips);
-  const N = NAMES.person; for (const [k, v] of Object.entries({ ...N, drive: N.sit })) if (!anim.actions[k] && anim.actions[v]) anim.actions[k] = anim.actions[v]; // tên cũ (vehicles: 'drive', 'sit', 'idle')
-  const hero = { model, anim, set: N, height, outlines, head: model.getObjectByName('head'), outlineOn: true, tris: G.tris, happyUntil: 0 };
-  // Biểu cảm: chớp mắt ngẫu nhiên (2–5 s/lần, ~0,13 s); mắt cười híp "^^" khi reo/chào (happyUntil)
-  {
-    const upd = anim.update; let next = 1 + Math.random() * 3, t = 0;
-    anim.update = dt => {
-      upd(dt); t += dt; let o = 1;
-      if (performance.now() < hero.happyUntil) o = 0.12;
-      else if (t > next) { const k = (t - next) / 0.13; if (k >= 1) { t = 0; next = 2 + Math.random() * 3; } else o = Math.abs(k * 2 - 1) * 0.9 + 0.1; }
-      parts.body.material.userData.blink.value = o;
-    };
-  }
+  const hero = await paceWork(() => {
+    const model = g.scene, L = personLook(kind, look), B = L.adult ? BUILD.adult : BUILD.kid, bk = L.adult ? 'adult' : 'kid';
+    const kill = []; model.traverse(o => { if (o.isMesh) kill.push(o); }); for (const o of kill) o.parent.remove(o); // chỉ giữ xương
+    stretchRig(model, B);
+    if (!jointCache.has(bk)) jointCache.set(bk, jointsOf(model));
+    const key = JSON.stringify(L);
+    if (!geoCache.has(key)) { const G = buildPerson(jointCache.get(bk), L); G.body.userData.shared = G.all.userData.shared = true; geoCache.set(key, G); }   // lưới dùng chung nhiều người: dỡ khu không dispose (free.js)
+    const G = geoCache.get(key);
+    const parts = skinTo(model, G); model.scale.setScalar(height / G.top);
+    parts.body.geometry = G.body; addOutline(model); parts.body.geometry = G.all;   // viền theo hình thân (không viền mắt, miệng)
+    const outlines = []; model.traverse(o => { if (o.userData.outline && isOutlineMat(o.material)) outlines.push(o); });
+    const clips = rigClips(g.animations, B, model); for (const [n, k, v] of clips.pose) { const o = model.getObjectByName(n); if (o) o[k].fromArray(v); }   // tư thế cố định (track hằng đã cắt)
+    const anim = animator(model, clips);
+    const N = NAMES.person; for (const [k, v] of Object.entries({ ...N, drive: N.sit })) if (!anim.actions[k] && anim.actions[v]) anim.actions[k] = anim.actions[v]; // tên cũ (vehicles: 'drive', 'sit', 'idle')
+    const h = { model, anim, set: N, height, outlines, head: model.getObjectByName('head'), outlineOn: true, tris: G.tris, happyUntil: 0 };
+    // Biểu cảm: chớp mắt ngẫu nhiên (2–5 s/lần, ~0,13 s); mắt cười híp "^^" khi reo/chào (happyUntil)
+    {
+      const upd = anim.update; let next = 1 + Math.random() * 3, t = 0;
+      anim.update = dt => {
+        upd(dt); t += dt; let o = 1;
+        if (performance.now() < h.happyUntil) o = 0.12;
+        else if (t > next) { const k = (t - next) / 0.13; if (k >= 1) { t = 0; next = 2 + Math.random() * 3; } else o = Math.abs(k * 2 - 1) * 0.9 + 0.1; }
+        parts.body.material.userData.blink.value = o;
+      };
+    }
+    return h;
+  });
   if (npcHook) npcHook(hero, kind, look, height);   // vrm/vrm-npc.js: người gần → nhân vật anime
   return hero;
 }

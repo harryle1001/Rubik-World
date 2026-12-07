@@ -26,7 +26,7 @@ export function* terrainGeoSteps(V0 = -GRID.V, nv = Math.ceil(2 * GRID.V / GRID.
       const u = U0 + j * st, v = -V + i * st, [x, z] = toWorld(u, v), k = j * w + i;
       H[k] = heightLocal(u, v, x, z); pos.set([v, H[k], u], k * 3);
     }
-    if (performance.now() - tSlice > 7) { yield; tSlice = performance.now(); }
+    if (performance.now() - tSlice > 3.5) { yield; tSlice = performance.now(); }
   }
   const at = (j, i) => H[Math.min(nu, Math.max(0, j)) * w + Math.min(nv, Math.max(0, i))];
   tSlice = performance.now();
@@ -42,7 +42,7 @@ export function* terrainGeoSteps(V0 = -GRID.V, nv = Math.ceil(2 * GRID.V / GRID.
       c.lerp(COL.rock, Math.min(1, Math.max(0, (sl - 0.7) * 1.6))); if (sl > 2) { c.lerp(COL.rockD, 0.5); const m = Math.sin(u * 0.37 + v * 0.23) * Math.sin(h * 0.61); if (m > 0.3) c.lerp(COL.moss, 0.55); }   // vách phong hoá, mảng rêu
       col.set([c.r, c.g, c.b], (j * w + i) * 3);
     }
-    if (performance.now() - tSlice > 7) { yield; tSlice = performance.now(); }
+    if (performance.now() - tSlice > 3.5) { yield; tSlice = performance.now(); }
   }
   const idx = [];
   tSlice = performance.now();
@@ -52,8 +52,9 @@ export function* terrainGeoSteps(V0 = -GRID.V, nv = Math.ceil(2 * GRID.V / GRID.
       if (Math.max(H[a], H[b], H[cc], H[d]) < -4.5) continue;   // đáy biển sâu: bỏ (không ai thấy)
       idx.push(a, b, cc, cc, b, d);
     }
-    if (performance.now() - tSlice > 7) { yield; tSlice = performance.now(); }
+    if (performance.now() - tSlice > 3.5) { yield; tSlice = performance.now(); }
   }
+  yield;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere(); return g;
 }

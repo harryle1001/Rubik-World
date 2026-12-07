@@ -361,11 +361,11 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
     [182.5, 72.0, Math.PI, PAL.rubikR.color],
     [182.5, 96.0, Math.PI, AUTUMN_O],
   ];
-  for (const [u, v, ry, col] of extraHouses) {
+  for (let hi = 0; hi < extraHouses.length; hi++) {
+    const [u, v, ry, col] = extraHouses[hi];
     const y = hAt(u, v);
-    if (y < 2.8) continue;
-    const [x, z] = toWorld(u, v);
-    addDetailedHouse(st, gl, glassB, x, y, z, ry, col);
+    if (y >= 2.8) { const [x, z] = toWorld(u, v); addDetailedHouse(st, gl, glassB, x, y, z, ry, col); }
+    yield;
   }
   {
     const ty = hAt(128.0, 26.0);
@@ -391,6 +391,7 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
     const [x, z] = toWorld(u, v);
     addMarketStall(st, x, y, z, ry, col);
   }
+  yield;
 
   // 6. Mười bốn luống vườn rau & hoa gỗ (dọc sân gạch đỏ, thảo nguyên tây, sau các lô & cạnh nhà)
   const gardenSpots = [
@@ -409,11 +410,13 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
     [182.5, 138.0, 3.4, 1.6, 0],
     [125.5, 142.0, 3.2, 1.6, 0],
   ];
+  let tsG = performance.now();
   for (const [u, v, w, d, ry] of gardenSpots) {
     const y = hAt(u, v);
     if (y < 2.8) continue;
     const [x, z] = toWorld(u, v);
     addGardenBed(st, x, y, z, w, d, ry);
+    if (performance.now() - tsG > 2.5) { yield; tsG = performance.now(); }
   }
   yield;
 
@@ -444,6 +447,7 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
     const [x, z] = toWorld(u, v);
     addKid(st, x, y, z, ry, rc, bc);
   }
+  yield;
 
   // 8. Ghế gỗ (10) & Thùng hàng/rượu (16)
   const benches = [];
@@ -494,8 +498,10 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
     const [x, z] = toWorld(u, v);
     trees.push([x, y - 0.14, z, rnd() * 6.28, 0.9 + (i % 3) * 0.2, treeCols[i % treeCols.length]]);
   });
+  yield;
 
   // 20 cây thông sườn đồi bắc & đông (tạo rừng thông nền sau giống ground-sau-a & rìa đảo top-sau-a)
+  yield;
   const pines = [];
   for (const [u, v, sc] of [
     [123, 72, 1.2], [122, 78, 1.35], [124, 85, 1.15], [121, 92, 1.4], [123, 98, 1.25],
@@ -544,6 +550,7 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
     const [x, z] = toWorld(u, v);
     flowers.push([x, y, z, rnd() * 6.28, 0.8 + rnd() * 0.45]);
   }
+  yield;
 
   const groundMat = matV().userData._patch || (matV().userData._patch = (() => {
     const m = matV().clone();
@@ -551,7 +558,7 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
     m.userData.shared = true;
     return m;
   })());
-  const mGround = new THREE.Mesh(ground.build(), groundMat);
+  const mGround = new THREE.Mesh(yield* ground.buildSteps(180), groundMat);
   mGround.name = 'acad-village-plus-grass-patches';
   mGround.receiveShadow = true;
   mGround.castShadow = false;
@@ -559,20 +566,21 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
   mGround.matrixAutoUpdate = false;
   yield;
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(180), matV());
   mStatic.name = 'acad-village-plus-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
   yield;
 
-  const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#ffd27a', emissiveIntensity: 0.42 }));
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(180), toon('#ffffff', { vertexColors: true, emissive: '#ffd27a', emissiveIntensity: 0.42 }));
   mGlow.name = 'acad-village-plus-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;
   mGlow.matrixAutoUpdate = false;
 
-  const mGlass = new THREE.Mesh(glassB.build(), glassMatV());
+  yield;
+  const mGlass = new THREE.Mesh(yield* glassB.buildSteps(), glassMatV());
   mGlass.name = 'acad-village-plus-glass';
   mGlass.castShadow = false;
   mGlass.userData.noCollide = true;

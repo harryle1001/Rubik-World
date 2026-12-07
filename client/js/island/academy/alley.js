@@ -201,7 +201,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       if (!h.shop && h.fl > 1 && rnd() < 0.36) icons.push(h);
     }
     for (const h of houses) {
-      if (performance.now() - tSlice > 7) { yield; tSlice = performance.now(); }
+      if (performance.now() - tSlice > 3.5) { yield; tSlice = performance.now(); }
       // khung nhà: gốc = giữa mép trước, chân tường; Z = vào sâu (ra xa lối), X = dọc mặt tiền
       let n;                                                                       // thế giới: x = v, z = u
       if (h.bank) n = new THREE.Vector3(0, 0, -1);                                 // ngân hàng: mặt tiền nhìn về +u, sâu về −u
@@ -278,7 +278,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     yield; tSlice = performance.now();
     const clockAt = [];
     for (const h of houses) {
-      if (performance.now() - tSlice > 7) { yield; tSlice = performance.now(); }
+      if (performance.now() - tSlice > 3.5) { yield; tSlice = performance.now(); }
       if (!h.shop || h.bank) continue;
       const F = (x, z, a = 0) => { const p = h.front.clone().addScaledVector(h.X, x).addScaledVector(h.n, -z); const [u, v] = toLocal(p.x, p.z); p.y = gy(u, v); return new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromAxisAngle(up, Math.atan2(-h.n.x, -h.n.z) + a), new THREE.Vector3(1, 1, 1)); };
       const col = (m, r = 0.3) => { const p = new THREE.Vector3().setFromMatrixPosition(m); ctx.colliders.push({ x: p.x, z: p.z, r, alley: true }); };
@@ -323,8 +323,9 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       const COLS = 4, RW = 384, RH = 120, c = document.createElement('canvas'); c.width = RW * COLS; c.height = RH * Math.ceil(slots.length / COLS); const k = c.getContext('2d');
       const BG = ['#2c4a3e', '#5a2a3a', '#2a3550', '#3e3a22'];
       k.textAlign = 'center'; k.textBaseline = 'middle';
-      slots.forEach((t, i) => {
-        const x = (i % COLS) * RW, y = Math.floor(i / COLS) * RH;
+      let ts = performance.now();
+      for (let i = 0; i < slots.length; i++) {
+        const t = slots[i], x = (i % COLS) * RW, y = Math.floor(i / COLS) * RH;
         if (i < N0 + NI) {
           k.fillStyle = BG[i % BG.length]; k.fillRect(x + 4, y + 4, RW - 8, RH - 8); k.strokeStyle = '#d4a24a'; k.lineWidth = 6; k.strokeRect(x + 11, y + 11, RW - 22, RH - 22);
           k.fillStyle = '#ffe3a0'; k.font = i < N0 ? 'bold 37px "Times New Roman", "Segoe UI", Georgia, serif' : '64px serif'; k.fillText(t, x + RW / 2, y + RH / 2 + 2, RW - 40);
@@ -332,8 +333,10 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
           k.fillStyle = '#6b4a2e'; k.fillRect(x + 2, y + 2, RW - 4, RH - 4); k.fillStyle = '#23392e'; k.fillRect(x + 12, y + 10, RW - 24, RH - 20);
           k.fillStyle = '#f2efe4'; k.font = 'italic 27px "Comic Sans MS", "Chalkboard SE", cursive'; t.split('\n').forEach((ln, j, A) => k.fillText(ln, x + RW / 2, y + RH / 2 + (j - (A.length - 1) / 2) * 32, RW - 36));
         }
-      });
+        if (i < slots.length - 1 && performance.now() - ts > 4) { yield; ts = performance.now(); }
+      }
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      yield;
       const pos = [], uv = [], piv = [], axs = [], idx = [];
       const quad = (slot, ctr, ax, ay, hwid, hht, swing = 0, sax = ax, ph = (ctr.x * 1.7 + ctr.z) % 6.28) => {   // ctr: tâm; ax: trục ngang chữ; ay: trục đứng; swing: biên độ đung đưa (rad)
         const u0 = (slot % COLS) / COLS, u1 = u0 + 1 / COLS, v1 = 1 - Math.floor(slot / COLS) * RH / c.height, v0 = v1 - RH / c.height, b = pos.length / 3;
@@ -365,6 +368,8 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       geo.setAttribute('piv', new THREE.Float32BufferAttribute(piv, 4)); geo.setAttribute('sax', new THREE.Float32BufferAttribute(axs, 3)); geo.setIndex(idx); geo.computeBoundingSphere();
       const mat = signsMat(tex);
       const m = new THREE.Mesh(geo, mat); m.name = 'alley-signs'; g.add(m);
+      yield;
+      ctx.upload && ctx.upload(tex);
     }
     // ---------- đồng hồ lớn trước Tiệm Đồng Hồ: mặt số vẽ canvas, kim theo GIỜ TRONG GAME (học xem giờ) ----------
     let clock = null;
@@ -390,7 +395,9 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       glows.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, new THREE.Color().setHSL(0.08 + Math.random() * 0.04, 0.9, 0.45 + Math.random() * 0.2)); });
       im.computeBoundingSphere(); im.name = 'alley-window-light'; g.add(im); glowWin = im;
     }
+    yield;
     // ---------- cờ dây ngang lối: model banner Kenney thu nhỏ treo dọc dây võng (mỗi 21 m một dây) ----------
+    let tsB = performance.now();
     for (let u = U0 - 9, n = 0; u > U1 + 6; u -= 10.5, n++) {
       if (Math.abs(u - PLAZA) < 4) continue;
       const a = W(u, vc(u) - hw(u) - 0.4, gy(u, vc(u)) + S * (n % 2 ? 2.7 : 2.15)), b = W(u + 1.5, vc(u + 1.5) + hw(u + 1.5) + 0.4, gy(u, vc(u)) + S * (n % 2 ? 2.7 : 2.15)), N = 8;
@@ -401,6 +408,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       }
       if (n % 2) { const p = a.clone().lerp(b, 0.5); p.y -= 0.55 + 0.62; prop('kit/prop_lantern_hanging', 0.55, new THREE.Matrix4().makeTranslation(p.x, p.y, p.z)); lamps.push(p.clone().setY(p.y + 0.2)); }   // đèn lồng treo giữa dây cờ
       put('pillar-wood', new THREE.Matrix4().compose(a.clone().lerp(b, 0.5).setY(a.y + 0.02), new THREE.Quaternion().setFromUnitVectors(up, b.clone().sub(a).normalize()), new THREE.Vector3(0.25, a.distanceTo(b), 0.25)).multiply(T.makeTranslation(0, -0.5, 0)), new THREE.Color(0.5, 0.42, 0.35));
+      if (performance.now() - tsB > 4) { yield; tsB = performance.now(); }
     }
     yield;
     // ---------- Hẻm Đêm (ngõ nhánh sau ngân hàng) ----------
@@ -435,7 +443,8 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     yield;
     // ---------- chủ tiệm (NPC): đứng trước cửa, quay ra lối ----------
     const keepers = [], shopDoors = [];
-    SHOPS.forEach(sh => {
+    for (let si = 0; si < SHOPS.length; si++) {
+      const sh = SHOPS[si];
       const h = houses.find(x => x.shop === sh), T = SHOP_TALK[sh.id];
       let p, face;
       if (h) { p = h.front.clone().addScaledVector(h.n, h.bank ? -1.6 : -0.95); face = Math.atan2(-h.n.x, -h.n.z); if (!h.bank) p.addScaledVector(h.X, h.side * 0.9); }
@@ -449,7 +458,8 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
         if (ctx.prewarm) { hero.model.visible = false; g.add(hero.model); ctx.prewarm(hero.model).then(() => { if (built && built.g === g) hero.model.visible = true; }); } else g.add(hero.model);
       });
       ctx.colliders.push({ x: p.x, z: p.z, r: 0.35, alley: true });
-    });
+      if (si % 3 === 2) yield;
+    }
     { const p = night.keeperAt, k = { sh: { id: 'night', name: '🌙 Hẻm Đêm · Cô Đom Đóm' }, p, face: night.keeperFace, hero: null, line: 0 }; keepers.push(k);
       loadHero(SHOP_TALK.night.kind, 1.66, SHOP_TALK.night.look).then(hero => { if (!hero || !built || built.g !== g) return; hero.npc = true; hero.model.position.copy(p); hero.model.rotation.y = k.face; hero.anim.play(hero.set.idle, 0); k.hero = hero; if (ctx.prewarm) { hero.model.visible = false; g.add(hero.model); ctx.prewarm(hero.model).then(() => { if (built && built.g === g) hero.model.visible = true; }); } else g.add(hero.model); });
       ctx.colliders.push({ x: p.x, z: p.z, r: 0.35, alley: true }); }

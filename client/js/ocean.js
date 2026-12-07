@@ -4,7 +4,7 @@ import { CFG } from './island/config.js';
 import { createSky } from './island/sky.js';
 import { createPost } from './island/post.js';
 import { createBrightness } from './island/brightness.js';
-import { createTerrain } from './island/terrain.js';
+import { createTerrain, natureMat } from './island/terrain.js';
 import { createPlayer } from './island/player.js';
 import { scatterModel } from './island/models.js';
 import { createTemples } from './island/temple.js';
@@ -69,6 +69,7 @@ import { createSchoolInterior, cutawayMat } from './island/school-interior.js';
 import { createPockets } from './island/interiors/pockets.js';
 import { createShopInteriors } from './island/interiors/shops.js';
 import { createHomeInteriors } from './island/interiors/homes.js';
+import { cutawayMat as intCutawayMat } from './island/interiors/build.js';
 import { createStationHall } from './island/interiors/station-hall.js';
 import { createAirportHall } from './island/interiors/airport.js';
 import { createSchoolYard } from './island/school-yard.js';
@@ -357,6 +358,8 @@ function warm() {
   const pmWet3 = weather.patchWet(toon('#ffffff', { vertexColors: true, side: THREE.DoubleSide, unique: true }));
   const pmWet4 = weather.patchWet(toon('#ffffff', { map: px1, emissiveMap: px1, emissive: '#ffffff', vertexColors: true, unique: true }));
   const pmWet5 = weather.patchWet(toon('#ffffff', { map: px1, vertexColors: true, unique: true }));
+  const pmWet6 = weather.patchWet(toon('#ffffff', { map: px1, normalMap: nx1, emissiveMap: px1, emissive: '#ffffff', vertexColors: true, unique: true }));
+  const pmWet7 = weather.patchWet(toon('#ffffff', { map: px1, normalMap: nx1, vertexColors: true, unique: true }));
   const pmCut = cutawayMat({ uP: { value: new THREE.Vector3() }, uC: { value: new THREE.Vector3() } });
   const pmBasicNF = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, side: THREE.BackSide });
   const pmBasicNFT = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, transparent: true });
@@ -366,6 +369,20 @@ function warm() {
   const pmBasicVCTDS = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const pmBasicBackT = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, side: THREE.BackSide });
   const pmBasicMapT = new THREE.MeshBasicMaterial({ map: px1, transparent: true, toneMapped: false });
+  const pmBasicMapTone = new THREE.MeshBasicMaterial({ map: px1 });
+  const pmBasicMapToneDS = new THREE.MeshBasicMaterial({ map: px1, side: THREE.DoubleSide });
+  const pmBasicMapToneT = new THREE.MeshBasicMaterial({ map: px1, transparent: true });
+  const pmBasicMapToneTDW = new THREE.MeshBasicMaterial({ map: px1, transparent: true, depthWrite: false });
+  const pmBasicMapToneTAdd = new THREE.MeshBasicMaterial({ map: px1, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const pmBasicMapToneAT = new THREE.MeshBasicMaterial({ map: px1, transparent: true, alphaTest: 0.5 });
+  const pmBasicMapBackNF = new THREE.MeshBasicMaterial({ map: px1, side: THREE.BackSide, fog: false });
+  const pmBasicMapTDSAddNF = new THREE.MeshBasicMaterial({ map: px1, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
+  const pmBasicMapTDSAddNF0 = new THREE.MeshBasicMaterial({ map: px1, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, toneMapped: false });
+  const pmBasicMapTNF = new THREE.MeshBasicMaterial({ map: px1, transparent: true, depthWrite: false, fog: false });
+  const pmBasicMapTAddNF = new THREE.MeshBasicMaterial({ map: px1, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  const pmBasicMapDSAdd = new THREE.MeshBasicMaterial({ map: px1, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const pmPtMapNormal = new THREE.PointsMaterial({ size: 1, map: px1, transparent: true, depthWrite: false });
+  const pmPtMapNoFogAdd = new THREE.PointsMaterial({ size: 1, map: px1, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   const pmLambVCTB = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, side: THREE.BackSide });
   const pmLambVCTF = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true });
   const pmPhongPlain = new THREE.MeshPhongMaterial({ color: '#ffffff' });
@@ -373,8 +390,8 @@ function warm() {
   const pmPtT = new THREE.PointsMaterial({ size: 1, transparent: true });
   const preStone = stoneMaterial(lookChoice());
   const px = player.pos.x, py = player.pos.y + 0.5, pz = player.pos.z, cWhite = new THREE.Color('#ffffff');
-  const mats = [preStone, pm1, pm1b, pmAlpha, preAlphaF, preAlphaB, pmAlphaT, pmAlphaTB, pmToonUVVC, pmToonUVEM, pmWet1, pmWet2, pmWet3, pmWet4, pmWet5, pmCut, pmToonDS, pmToonVCT, pm2, pm3, matV(), archMat({ ground: -99 }), winMaterial(), pm4, pm5, pm6, pm7, pmBasic, pmBasicNF, pmBasicNFT, pmBasicNFTB, pmBasicT, pmBasicDS, pmBasicVCTDS, pmBasicBackT, pmBasicMap, pmBasicMapT, pmBasicMapDS, pmBasicBack, pm8, pmLamb, pmLambVCT, pmLambVCTB, pmLambVCTF, pmPhong, pmPhongPlain];
-  const keepMats = [...mats, pmPt, pmPtPlain, pmPtVC, pmPtNoFog, pmPtT, pmSprite, px1, nx1];
+  const mats = [preStone, pm1, pm1b, pmAlpha, preAlphaF, preAlphaB, pmAlphaT, pmAlphaTB, pmToonUVVC, pmToonUVEM, pmWet1, pmWet2, pmWet3, pmWet4, pmWet5, pmWet6, pmWet7, pmCut, intCutawayMat(), pmToonDS, pmToonVCT, pm2, pm3, matV(), archMat({ ground: -99 }), winMaterial(), pm4, pm5, pm6, pm7, pmBasic, pmBasicNF, pmBasicNFT, pmBasicNFTB, pmBasicT, pmBasicDS, pmBasicVCTDS, pmBasicBackT, pmBasicMap, pmBasicMapT, pmBasicMapTone, pmBasicMapToneDS, pmBasicMapToneT, pmBasicMapToneTDW, pmBasicMapToneTAdd, pmBasicMapToneAT, pmBasicMapBackNF, pmBasicMapTDSAddNF, pmBasicMapTDSAddNF0, pmBasicMapTNF, pmBasicMapTAddNF, pmBasicMapDSAdd, pmBasicMapDS, pmBasicBack, pm8, pmLamb, pmLambVCT, pmLambVCTB, pmLambVCTF, pmPhong, pmPhongPlain];
+  const keepMats = [...mats, pmPt, pmPtPlain, pmPtVC, pmPtNoFog, pmPtT, pmPtMapNormal, pmPtMapNoFogAdd, pmSprite, px1, nx1];
   for (const m of mats) {
     const o = new THREE.Mesh(preGeo, m); o.position.set(px, py, pz); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; preGrp.add(o);
     const mt = instancedTwin(m); keepMats.push(mt);
@@ -398,12 +415,17 @@ function warm() {
   { const rim = new THREE.InstancedMesh(preGeo, runeMaterial(), 1); rim.position.set(px, py, pz); rim.frustumCulled = false; keepMats.push(rim.material); preGrp.add(rim); }
   const acadWarm = warmAcademyShaders(preGeo, px1, sky.U);
   for (const ao of acadWarm.objs) { ao.position.set(px, py, pz); ao.frustumCulled = false; if (ao.material) keepMats.push(ao.material); preGrp.add(ao); }
-  for (const pm of [pmPt, pmPtPlain, pmPtVC, pmPtNoFog, pmPtT]) { const pt = new THREE.Points(preGeo, pm); pt.position.set(px, py, pz); pt.frustumCulled = false; preGrp.add(pt); }
+  for (const pm of [pmPt, pmPtPlain, pmPtVC, pmPtNoFog, pmPtT, pmPtMapNormal, pmPtMapNoFogAdd]) { const pt = new THREE.Points(preGeo, pm); pt.position.set(px, py, pz); pt.frustumCulled = false; preGrp.add(pt); }
+  const natGeo = preGeo.clone(); natGeo.setAttribute('tint', new THREE.Float32BufferAttribute([1, 1, 1], 1));
+  for (const nm of [natureMat(0.02, 0), natureMat(0.08, 0.8)]) {
+    keepMats.push(nm);
+    const im = new THREE.InstancedMesh(natGeo, nm, 1); im.position.set(px, py, pz); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.setColorAt(0, cWhite); preGrp.add(im);
+  }
   { const sp = new THREE.Sprite(pmSprite); sp.position.set(px, py, pz); sp.scale.setScalar(0.01); sp.frustumCulled = false; preGrp.add(sp); }
   scene.add(preGrp);
   ctx._warmMats = keepMats;   // giữ material sống để Three.js không releaseProgram → gl.deleteProgram ngay sau warm()
   const cleanupPre = () => {
-    scene.remove(preGrp); preGeo.dispose(); skPlain.dispose(); skPlainVA.dispose(); skGeo.dispose(); skel.dispose();
+    scene.remove(preGrp); preGeo.dispose(); natGeo.dispose(); skPlain.dispose(); skPlainVA.dispose(); skGeo.dispose(); skel.dispose();
     for (const g of acadWarm.geos) g.dispose();
   };
   const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer); let pw; try { const compiled = renderer.compile(scene, camera); pw = new Promise(res => { const chk = () => { for (const m of compiled) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) compiled.delete(m); } if (compiled.size) setTimeout(chk, 10); else res(); }; chk(); }); } catch (e) { pw = Promise.resolve(); } renderer.setRenderTarget(rt);   // như compileAsync nhưng bỏ qua vật liệu bị huỷ giữa chừng (three: currentProgram undefined → lỗi isReady)

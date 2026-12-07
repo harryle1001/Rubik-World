@@ -66,10 +66,12 @@ export function create(ctx, magic, { toWorld, toLocal }) {
   } else local.load();
 
   // ---------- dựng ----------
-  function build() {
+  function* buildSteps() {
+    if (built) return;
     const g = new THREE.Group(); g.name = 'academy-build'; ctx.scene.add(g);
     Y0 = Infinity; for (let i = 0; i < NP; i++) { const [x, z] = origin(i); for (let a = 0; a <= W; a += 3) for (let b = 0; b <= W; b += 3) Y0 = Math.min(Y0, gyAt(x + a, z + b)); }
     Y0 = Math.floor(Y0);
+    yield;
     const geo = new THREE.BoxGeometry(1, 1, 1), mat = new THREE.MeshPhongMaterial({ map: crystalTex(), shininess: 89, specular: 0x8899aa, emissive: 0x0a0d12 });
     const meshes = [], boxes = [];
     for (let i = 0; i < NP; i++) { const m = new THREE.InstancedMesh(geo, mat, MAXB); m.count = 0; m.name = 'build-plot-' + i; m.castShadow = m.receiveShadow = true; m.frustumCulled = true; g.add(m); meshes.push(m); boxes.push([]); }
@@ -82,13 +84,16 @@ export function create(ctx, magic, { toWorld, toLocal }) {
     }
     const lines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)), new THREE.LineBasicMaterial({ color: 0xbfe0ff, transparent: true, opacity: 0.8 }));
     g.add(lines, posts);
+    yield;
     // bảng tên chủ lô (sprite, chỉ hiện khi lại gần)
     const tags = Array.from({ length: NP }, (_, i) => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false })); const [x, z] = origin(i); s.position.set(x + W / 2, gyAt(x + W / 2, z) + 3.2, z - 0.3); s.scale.set(4, 1, 1); s.userData.c = c; g.add(s); return s; });
     // khung ngắm (xanh: đặt · đỏ: phá)
     const ghost = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.03, 1.03, 1.03)), new THREE.LineBasicMaterial({ color: 0x7dffb0, depthTest: false, transparent: true })); ghost.renderOrder = 9; ghost.visible = false; g.add(ghost);
     built = { g, meshes, boxes, tags, ghost, mat };
-    for (let i = 0; i < NP; i++) refresh(i);
+    let ts = performance.now();
+    for (let i = 0; i < NP; i++) { refresh(i); if (i < NP - 1 && performance.now() - ts > 4) { yield; ts = performance.now(); } }
   }
+  function build() { for (const _ of buildSteps()); }
   function unbuild() {
     if (!built) return; setMode(false);
     for (const L of built.boxes) for (const b of L) { const k = ctx.boxes.indexOf(b); if (k >= 0) ctx.boxes.splice(k, 1); }
@@ -239,5 +244,5 @@ export function create(ctx, magic, { toWorld, toLocal }) {
     }
   }
   const removingHint = () => false;
-  return (ctx.build = { build, unbuild, update, get plots() { return plots; }, get mine() { return mine; }, get queue() { return queue.length; }, templates: TEMPLATES, origin, act, stamp, setMode, aim });
+  return (ctx.build = { build, buildSteps, unbuild, update, get plots() { return plots; }, get mine() { return mine; }, get queue() { return queue.length; }, templates: TEMPLATES, origin, act, stamp, setMode, aim });
 }

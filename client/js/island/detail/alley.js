@@ -7,7 +7,7 @@ import { PAL, matV, shade } from '../standard.js';
 import { Batch } from '../academy/geo.js';
 import { toWorld, heightLocal } from '../academy/plan.js';
 import { vc, hw } from '../academy/alley.js';
-import { buildAlleyPlus } from './alley-plus.js';
+import { buildAlleyPlus, buildAlleyPlusSteps } from './alley-plus.js';
 
 const AMETHYST = PAL.rubikB.color.clone().lerp(PAL.flowerPink.color, 0.45);
 const PLAZA = -14;
@@ -107,7 +107,9 @@ export function* buildDetailSteps(ctx, root) {
   ];
   const awningCols = [PAL.rubikR.color, PAL.rubikY.color, PAL.rubikB.color, PAL.rubikG.color];
   const awnings = [];
-  shopSpots.forEach(([u, side], i) => {
+  let ts = performance.now();
+  for (let i = 0; i < shopSpots.length; i++) {
+    const [u, side] = shopSpots[i];
     const fv = vc(u) + side * (hw(u) - 0.05);
     const [x, z] = toWorld(u, fv), y0 = gy(u, fv);
     const dv = vc(u + 0.5) - vc(u - 0.5);
@@ -134,7 +136,8 @@ export function* buildDetailSteps(ctx, root) {
     lb.cone(0, 0.14, 0.38, 0.14, 0.1, PAL.iron.color, 6);
     pushSub(st, lb, lx, ly, lz, faceRy);
     gl.cyl(lx - side * 0.38, ly - 0.02, lz, 0.085, 0.22, PAL.lampGlow.color, 6);
-  });
+    if (performance.now() - ts > 3.5) { yield; ts = performance.now(); }
+  }
 
   // 2. Mười sáu ống khói gạch + làn khói bông trắng dày trên mái nhà (nổi bật ở góc top)
   const chimSpots = [
@@ -152,6 +155,7 @@ export function* buildDetailSteps(ctx, root) {
       const r = 0.18 + k * 0.08;
       st.add(new THREE.DodecahedronGeometry(r, 0), PAL.stoneCreamL.color, x + k * 0.16, y + 1.32 + k * 0.38, z - k * 0.11);
     }
+    if (performance.now() - ts > 3.5) { yield; ts = performance.now(); }
   }
 
   // 3. Ba giá chổi bay 1,2 × 1,6 × 0,4 m nép sát tường/sạp (không chắn lối đi)
@@ -197,7 +201,9 @@ export function* buildDetailSteps(ctx, root) {
       }
       void tm;
     }
+    if (performance.now() - ts > 3.5) { yield; ts = performance.now(); }
   }
+  yield;
 
   // 5. Ba mươi chai thuốc phép trên kệ sạp quảng trường & bệ tiệm (0,15 × 0,3 × 0,15 m)
   const potCols = [AMETHYST, PAL.rubikG.color, PAL.rubikB.color];
@@ -234,14 +240,15 @@ export function* buildDetailSteps(ctx, root) {
     moss.push([x, gy(u, v) + 0.03, z, rnd() * 6.28, 0.85 + rnd() * 0.3]);
   }
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  yield;
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(), matV());
   mStatic.name = 'alley-detail-merged';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
   yield;
 
-  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(), new THREE.MeshBasicMaterial({ vertexColors: true }));
   mGlow.name = 'alley-detail-glow-merged';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;
@@ -257,7 +264,8 @@ export function* buildDetailSteps(ctx, root) {
     makeInst(mossProto(), moss, 0.45, 'alley-detail-moss', true),
   );
   yield;
-  buildAlleyPlus(ctx, g);
+  yield;
+  yield* buildAlleyPlusSteps(ctx, g);
 
   root.add(g);
   Promise.resolve().then(() => {

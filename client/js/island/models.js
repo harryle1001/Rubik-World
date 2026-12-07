@@ -15,9 +15,49 @@ const cache = new Map();
 // lưới trong bộ đệm model dùng chung mọi bản sao → đánh dấu: dỡ khu / thoát mini game không dispose (free.js, mg/host.js)
 const share = r => { if (r) r.traverse(o => { if (o.geometry) o.geometry.userData.shared = true; for (const m of [].concat(o.material || [])) if (m) for (const k in m) { const t = m[k]; if (t && t.isTexture) t.userData.shared = true; } }); return r; };
 
+const parseQueue = [];
+let parseScheduled = false;
+function pumpParse() {
+  parseScheduled = false;
+  const t0 = performance.now();
+  let ran = false;
+  while (parseQueue.length && (!ran || performance.now() - t0 < 3.5)) {
+    ran = true;
+    parseQueue.shift()();
+  }
+  if (parseQueue.length) scheduleParse();
+}
+function scheduleParse() {
+  if (parseScheduled) return;
+  parseScheduled = true;
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(pumpParse);
+  else setTimeout(pumpParse, 0);
+}
+export function deferWork(fn) {
+  return new Promise(res => {
+    parseQueue.push(() => { try { res(fn()); } catch (e) { console.warn('deferWork', e); res(null); } });
+    scheduleParse();
+  });
+}
+export function paceWork(fn) {
+  return new Promise((resolve, reject) => {
+    parseQueue.push(() => { try { resolve(fn()); } catch (e) { reject(e); } });
+    scheduleParse();
+  });
+}
+function loadPaced(url, onParsed) {
+  const base = url.slice(0, url.lastIndexOf('/') + 1);
+  return fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(buf => new Promise(res => {
+      parseQueue.push(() => loader.parse(buf, base, g => deferWork(() => onParsed(g)).then(res), e => { console.warn('Thiếu model', url, e?.message); res(null); }));
+      scheduleParse();
+    }))
+    .catch(e => { console.warn('Thiếu model', url, e?.message); return null; });
+}
+
 // Nạp 1 model (có cache). Trả về scene của model đã chuyển sang vật liệu toon, hoặc null nếu thiếu file.
 export function loadModel(name) {
-  if (!cache.has(name)) cache.set(name, new Promise(res => loader.load(`/assets/models/${name}.glb`, g => res(share(toonify(g.scene))), undefined, e => { console.warn('Thiếu model', name, e?.message); res(null); })));
+  if (!cache.has(name)) cache.set(name, loadPaced(`/assets/models/${name}.glb`, g => share(toonify(g.scene))));
   return cache.get(name).then(m => m && m.clone());
 }
 
@@ -104,7 +144,7 @@ function mergeSkinned(root) {
 // merge: gộp các lưới có xương thành 1 (mergeSkinned) — chỉ cho model không cần ẩn/hiện từng phần (thú).
 const animCache = new Map();
 export function loadAnimated(name, merge = false) {
-  if (!animCache.has(name)) animCache.set(name, new Promise(res => loader.load(`/assets/models/${name}.glb`, g => { toonify(g.scene); if (merge) mergeSkinned(g.scene); share(g.scene); res(g); }, undefined, e => { console.warn('Thiếu model', name, e?.message); res(null); })));
+  if (!animCache.has(name)) animCache.set(name, loadPaced(`/assets/models/${name}.glb`, g => { toonify(g.scene); if (merge) mergeSkinned(g.scene); share(g.scene); return g; }));
   return animCache.get(name).then(g => {
     if (!g) return null;
     const scene = cloneSkinned(g.scene); scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; });

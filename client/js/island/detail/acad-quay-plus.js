@@ -126,6 +126,7 @@ export function* buildQuayPlusSteps(ctx, g) {
     }
   };
   layApron(0.35, 7.4);
+  yield;
   layApron(12.6, 20.65);
   yield;
 
@@ -183,6 +184,7 @@ export function* buildQuayPlusSteps(ctx, g) {
   gl.add(new THREE.OctahedronGeometry(0.32, 0), PAL.rubikO.color, 15.1, Q.y + 5.2, u0 + 0.92, -0.2, 0, 0, 0.8, 1.6, 0.8);
   gl.add(new THREE.OctahedronGeometry(0.55, 0), AMETHYST, 17.5, Q.y + 12.2, u0 + 0.2, 0.15, 0.2, 0, 0.8, 1.9, 0.8);
   // Mỏm đá tự nhiên + rêu xanh cắm vào vách đá (cùng tông nâu xám island.js, tránh đè khối Rubik)
+  yield;
   for (const [bx, by, br, bh] of [
     [-22, Q.y + 15.5, 3.2, 10], [-10, Q.y + 12.5, 2.8, 8], [2, Q.y + 12.2, 2.6, 6.5],
     [24, Q.y + 10.0, 3.4, 9], [28, Q.y + 19.5, 3.2, 11],
@@ -256,6 +258,7 @@ export function* buildQuayPlusSteps(ctx, g) {
     gl.add(new THREE.OctahedronGeometry(0.24, 0), cCol, lx, ly + 2.68, lz, 0.35, 0, 0, 0.85, 1.6, 0.85);
   }
 
+  yield;
   for (const [cx, cy, czForce, cc, sc] of [
     [-10.0, Q.y + 12.2, null, AMETHYST, 1.5],
     [2.0, Q.y + 9.2, null, PAL.rubikG.color, 1.45],
@@ -304,6 +307,7 @@ export function* buildQuayPlusSteps(ctx, g) {
   for (const v of [0.8, 6.2, 13.8, 20.2]) shrubs.push([v, Q.y + 0.05, u0 + 0.45, rnd() * 6.28, 0.72]);
 
   const vines = [];
+  yield;
   for (const [v, yOff, sc] of [
     [-22, 16, 1.25], [-16, 26, 1.3], [-10, 12, 1.2], [-4, 22, 1.3], [2, 9, 1.2], [9, 24, 1.3],
     [16, 15, 1.3], [24, 10, 1.35], [28, 20, 1.35],
@@ -315,7 +319,7 @@ export function* buildQuayPlusSteps(ctx, g) {
   }
 
   const mGround = new THREE.Mesh(
-    gr.build(),
+    yield* gr.buildSteps(180),
     matV().userData._patch || (matV().userData._patch = (() => {
       const m = toon('#ffffff', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
       m.userData.shared = true;
@@ -327,27 +331,28 @@ export function* buildQuayPlusSteps(ctx, g) {
   mGround.receiveShadow = true;
   mGround.userData.noCollide = true;
   mGround.matrixAutoUpdate = false;
+  yield;
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(180), matV());
   mStatic.name = 'acad-quay-plus-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
   yield;
 
-  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(180), new THREE.MeshBasicMaterial({ vertexColors: true }));
   mGlow.name = 'acad-quay-plus-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;
   mGlow.matrixAutoUpdate = false;
 
-  g.add(
-    mGround,
-    mStatic,
-    mGlow,
-    makeInst(cargoStackProto(), cargoSpots, 0.65, 'acad-quay-plus-cargo', false),
-    makeInst(shrubProto(), shrubs, 0.5, 'acad-quay-plus-shrubs-grass', true),
-    makeInst(cliffVineProto(), vines, 1.4, 'acad-quay-plus-vines-grass', true),
-  );
+  yield;
+  const inst = [];
+  for (const args of [
+    [cargoStackProto(), cargoSpots, 0.65, 'acad-quay-plus-cargo', false],
+    [shrubProto(), shrubs, 0.5, 'acad-quay-plus-shrubs-grass', true],
+    [cliffVineProto(), vines, 1.4, 'acad-quay-plus-vines-grass', true],
+  ]) { const m = makeInst(...args); if (m) inst.push(m); yield; }
+  g.add(mGround, mStatic, mGlow, ...inst);
 }
 export function buildQuayPlus(ctx, g) { for (const _ of buildQuayPlusSteps(ctx, g)); }

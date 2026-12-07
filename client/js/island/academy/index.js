@@ -197,7 +197,7 @@ export function createAcademy(ctx) {
     const I = yield* buildIslandSteps(ctx); boxes.push(...I.castle.boxes); yield; I.atmos = createAtmos(ctx, I.group); yield;
     spells.build(I.group); yield; content.build(); yield;
     for (const x of extras) { if (x.buildSteps) yield* x.buildSteps(); else { x.build(); yield; } }
-    guide.build(); yield; ext.build(); yield; broom.build(); yield; life.build(); yield;
+    if (guide.buildSteps) yield* guide.buildSteps(); else { guide.build(); yield; } ext.build(); yield; broom.build(); yield; life.build(); yield;
     for (const x of v3) { if (x.buildSteps) yield* x.buildSteps(); else { x.build(); yield; } }
     if (!planted) { plantIsland(ctx); planted = true; yield; }
     applyBaked('academy', I.group);

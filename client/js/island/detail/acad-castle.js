@@ -131,6 +131,7 @@ export function* buildDetailSteps(ctx, root) {
     gl.add(new THREE.OctahedronGeometry(0.46, 0), cc, cx, Y + 2.15, cz, 0.4, 0, 0, 0.95, 2.35, 0.95);
     gl.add(new THREE.OctahedronGeometry(0.24, 0), PAL.lampGlow.color, cx + 0.34, Y + 1.65, cz - 0.2, 0.1, 0.25, 0, 0.8, 1.7, 0.8);
   }
+  yield;
 
   // 2. Tinh thể nổi trên chóp tháp phóng ×φ (nhô cao rõ rệt từ trên cao lẫn góc ground)
   const spireTips = [
@@ -158,6 +159,7 @@ export function* buildDetailSteps(ctx, root) {
     gl.add(new THREE.OctahedronGeometry(sparkR, 0), PAL.lampGlow.color, tx + 0.78, ty - 0.32, tz, 0.2, 0, -0.25, 0.9, 1.65, 0.9);
     gl.add(new THREE.OctahedronGeometry(sparkR * 0.85, 0), tc, tx - 0.68, ty - 0.42, tz + 0.32, -0.3, 0.25, 0.2, 0.85, 1.5, 0.85);
   }
+  yield;
 
   // 3. Cờ phướn treo tường phóng √φ (~1.27×, treo gọn trên mảng tường hành lang để không che vòm ở góc ground nhưng vẫn rõ từ trên)
   const bannerCols = [PAL.rubikR.color, PAL.rubikB.color, PAL.rubikY.color, PAL.rubikG.color, AMETHYST];
@@ -178,6 +180,7 @@ export function* buildDetailSteps(ctx, root) {
   [-80, -52, -24, 24, 52, 80].forEach((vx, i) => {
     banners.push([vx, Y + 12.2, 38.12, 0, BSC, bannerCols[i % bannerCols.length]]);
   });
+  yield;
 
   // 4. Sáu luống hoa bậc + 16 chậu hoa đá gộp thẳng vào khối tĩnh st (giữ tổng ≤ 4–5 lần vẽ và nướng AO được)
   const bedGeo = flowerBedProto();
@@ -221,7 +224,8 @@ export function* buildDetailSteps(ctx, root) {
     moss.push([vx, Y + 0.02, rnd() < 0.5 ? 26.3 : -54.7, rnd() * 0.4, 0.85 + rnd() * 0.3]);
   }
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  yield;
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(180), matV());
   mStatic.name = 'acad-castle-detail-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
@@ -234,12 +238,12 @@ export function* buildDetailSteps(ctx, root) {
   mGlow.userData.noCollide = true;
   mGlow.matrixAutoUpdate = false;
 
-  g.add(
-    mStatic,
-    mGlow,
-    makeInst(bannerProto(), banners, 1.4, 'acad-castle-banners', true),
-    makeInst(mossProto(), moss, 0.45, 'acad-castle-moss', true),
-  );
+  yield;
+  g.add(mStatic, mGlow);
+  yield;
+  g.add(makeInst(bannerProto(), banners, 1.4, 'acad-castle-banners', true));
+  yield;
+  g.add(makeInst(mossProto(), moss, 0.45, 'acad-castle-moss', true));
   yield;
   yield* buildCastlePlusSteps(ctx, g);
 

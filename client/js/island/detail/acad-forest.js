@@ -210,14 +210,15 @@ export function* buildDetailSteps(ctx, root) {
     moss.push([x, H(u, v) + 0.02, z, rnd() * 6.28, 0.85 + rnd() * 0.3]);
   }
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  yield;
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(180), matV());
   mStatic.name = 'acad-forest-detail-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
   yield;
 
-  const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#6e52b8', emissiveIntensity: 0.34 }));
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(180), toon('#ffffff', { vertexColors: true, emissive: '#6e52b8', emissiveIntensity: 0.34 }));
   mGlow.name = 'acad-forest-detail-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;

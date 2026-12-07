@@ -15,13 +15,21 @@ function texKey(map) {                       // nhận dạng ảnh texture bằ
 }
 
 export async function mergeModels(list, root, opts = {}) {
-  const names = [...list.keys()], srcs = await Promise.all(names.map(n => (list.get(n).geo ? null : loadModel(n))));
+  const pause = async (t0Ref) => { if (performance.now() - t0Ref.t > 4) { await (typeof requestAnimationFrame === 'function' ? new Promise(r => requestAnimationFrame(r)) : new Promise(r => setTimeout(r, 16))); t0Ref.t = performance.now(); } };
+  const names = [...list.keys()], srcs = [];
+  const tRef = { t: performance.now() };
+  for (let i = 0; i < names.length; i += 4) {
+    const chunk = await Promise.all(names.slice(i, i + 4).map(n => (list.get(n).geo ? null : loadModel(n))));
+    srcs.push(...chunk);
+    if (i + 4 < names.length) { await (typeof requestAnimationFrame === 'function' ? new Promise(r => requestAnimationFrame(r)) : new Promise(r => setTimeout(r, 16))); tRef.t = performance.now(); }
+  }
   const groups = new Map();                   // khoá → { mat, parts: [{ geo, mw, items, base, uvm }] }
   const add = (key, mat, part) => { if (!groups.has(key)) groups.set(key, { mat, parts: [] }); groups.get(key).parts.push(part); };
-  names.forEach((name, i) => {
-    const L = list.get(name), sh = opts.shadow ? !!opts.shadow(name) : false;
-    if (L.geo) { add('flat' + sh, null, { geo: L.geo, mw: new THREE.Matrix4(), items: L.items, base: new THREE.Color(L.col || '#fff'), sh }); return; }
-    const src = srcs[i]; if (!src) return;
+  for (let i = 0; i < names.length; i++) {
+    await pause(tRef);
+    const name = names[i], L = list.get(name), sh = opts.shadow ? !!opts.shadow(name) : false;
+    if (L.geo) { add('flat' + sh, null, { geo: L.geo, mw: new THREE.Matrix4(), items: L.items, base: new THREE.Color(L.col || '#fff'), sh }); continue; }
+    const src = srcs[i]; if (!src) continue;
     src.updateMatrixWorld(true);
     if (L.fit) {                              // L.fit = chiều cao mong muốn (m): chuẩn hoá cỡ, đặt đáy model ở gốc, tâm giữa
       const b = new THREE.Box3().setFromObject(src), k = L.fit / Math.max(1e-4, b.max.y - b.min.y), c = b.getCenter(new THREE.Vector3());
@@ -33,11 +41,11 @@ export async function mergeModels(list, root, opts = {}) {
       let uvm = null; if (map) { map.updateMatrix(); uvm = map.matrix.clone(); }
       add((map ? 'tex' + texKey(map) : 'flat') + sh, map ? mat : null, { name, geo: o.geometry, mw: o.matrixWorld.clone(), items: L, base: mat.color.clone(), uvm, sh });
     });
-  });
+  }
   const out = [], M = new THREE.Matrix4(), N = new THREE.Matrix3(), v = new THREE.Vector3(), n = new THREE.Vector3(), uv = new THREE.Vector3(), col = new THREE.Color();
-  let t0 = performance.now(); const pause = async () => { if (performance.now() - t0 > 6) { await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); } };   // nhường luồng chính ~6 ms/lượt → gộp hàng nghìn đỉnh không khựng
+  tRef.t = performance.now();   // nhường theo rAF mỗi ~4 ms → gộp hàng nghìn đỉnh không dồn setTimeout(0) cùng khung
   for (const [key, G] of groups) {
-    await pause();
+    await pause(tRef);
     let nv = 0, ni = 0;
     for (const p of G.parts) { const c = p.geo.attributes.position.count, k = p.geo.index ? p.geo.index.count : c; nv += c * p.items.length; ni += k * p.items.length; }
     if (!nv) continue;
@@ -47,7 +55,7 @@ export async function mergeModels(list, root, opts = {}) {
     for (const p of G.parts) {
       const P = p.geo.attributes.position, VC = p.geo.attributes.color, Nn = p.geo.attributes.normal, U = p.geo.attributes.uv, I = p.geo.index, cnt = P.count;
       for (const it of p.items) {
-        await pause();
+        await pause(tRef);
         M.multiplyMatrices(it.m, p.mw); N.getNormalMatrix(M);
         col.copy(p.base); if (it.c) col.multiply(it.c);
         for (let j = 0; j < cnt; j++) {
