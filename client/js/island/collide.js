@@ -74,6 +74,7 @@ export function createCollide(ctx) {
   function addB(s, key, v) { let b = s.b.get(key); if (!b) { s.b.set(key, b = []); let S = byKey.get(key); if (!S) byKey.set(key, S = new Set()); S.add(s); } b.push(v); }
   function indexStep(s, until) {   // trả true khi xong
     const o = s.o, g = o.geometry;
+    if (!g.boundingBox) g.computeBoundingBox();
     if (o.isInstancedMesh) {
       const bb = g.boundingBox, hy = bb.max.y - bb.min.y, r0 = Math.hypot(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2, cx = (bb.max.x + bb.min.x) / 2, cz = (bb.max.z + bb.min.z) / 2;
       if (!localTris(g).length) return true;
@@ -145,7 +146,7 @@ export function createCollide(ctx) {
       if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || (Array.isArray(o.material) ? !o.material.every(solid) : !solid(o.material))) continue;
       if (o.isInstancedMesh && o.count === 0) continue;
       let s = src.get(o); const sg = sig(o);
-      if (!s) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); src.set(o, s = { o, sg, seen: scanId, state: 0, moves: 0, b: new Map(), ti: 0 });
+      if (!s) { src.set(o, s = { o, sg, seen: scanId, state: 0, moves: 0, b: new Map(), ti: 0 });
         if (nearNew(o)) { s.state = 1; pending.push(s); }   // vật mới gần người chơi: đăng ký NGAY (không chờ lần quét 2) — vật động sẽ tự bị gỡ khi đổi chỗ
         continue; }
       s.seen = scanId; if (s.hid) { s.hid = false; if (s.sg === sg) { s.state = 1; s.ti = 0; pending.push(s); continue; } }   // hiện lại, không đổi chỗ: đăng ký ngay
@@ -261,7 +262,7 @@ export function createCollide(ctx) {
     if (P) { let urgent = pending.length > 0 && pending[0].state === 1 && pending[0].d < 6; for (let dx = -2; dx <= 2 && !urgent; dx += 2) for (let dz = -2; dz <= 2 && !urgent; dz += 2) { const k = ck(Math.floor((P.x + dx) / CM), Math.floor((P.z + dz) / CM)); if (!chunks.has(k) || dirty.has(k)) urgent = true; }
       if (urgent) { plan(); nextPlan = now + 100; work(CFG.isMobile ? 3.5 : 5); return; } }
     const hot = now < boost;
-    if (now >= nextScan) { nextScan = now + (hot ? 200 : nextScan ? SCAN * 1000 : 500); scan(); return; }
+    if (now >= nextScan) { nextScan = now + (hot ? 600 : nextScan ? SCAN * 1000 : 500); scan(); return; }
     if (now >= nextPlan) { nextPlan = now + (hot ? 100 : 250); plan(); }
     work(BUDGET * Math.min(3, Math.max(1, el / 16.7)) * (hot ? 2 : pending.length > 55 ? 2 : 1));   // máy chậm (khung dài): giữ cùng tỉ lệ ≈ 1,5 % thời gian; hàng chờ dài (vừa vào game/vùng mới) ×3 → vật kịp chặn, không đi xuyên
   }
