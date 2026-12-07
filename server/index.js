@@ -68,7 +68,7 @@ function compressed(dir, prefix = '') {
     let c = zipCache.get(key);
     if (!c || c.tag !== tag) {
       const raw = fs.readFileSync(file);
-      const body = enc === 'br' ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }) : zlib.gzipSync(raw, { level: 9 });
+      const body = enc === 'br' ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }) : zlib.gzipSync(raw, { level: 6 });
       if (body.length > raw.length * 0.95) return next();   // nén không lợi (ảnh đã nén…) → gửi nguyên
       c = { tag, body }; zipCache.set(key, c);
     }
