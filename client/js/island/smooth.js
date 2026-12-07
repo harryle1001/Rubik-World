@@ -18,10 +18,15 @@ export function createSmooth(ctx) {
   // tải 1 texture lên GPU ngay (lượt rảnh) nếu ảnh đổi mà GPU còn bản cũ (biển chữ canvas thu nhỏ, ảnh model mới nạp) → lần vẽ đầu không phải chờ
   ctx.upload = t => { const R = ctx.renderer; if (t && t.version > 0 && R.properties.get(t).__version !== t.version) R.initTexture(t); };
   ctx.prewarm = (root = ctx.scene, full = false) => {
-    const R = ctx.renderer, P = R.properties, objs = [], mats = new Set(), texs = [];
-    root.traverse(o => { if (!isDraw(o) || !o.material) return; let need = full;
+    const R = ctx.renderer, P = R.properties, objs = [], mats = new Set(), texs = [], fullSeen = full ? new Set() : null;
+    root.traverse(o => { if (!isDraw(o) || !o.material) return; let need = false;
       const ms = Array.isArray(o.material) ? o.material : (one[0] = o.material, one);
-      for (const m of ms) { if (!P.get(m).currentProgram) need = true;
+      for (const m of ms) {
+        if (!P.get(m).currentProgram) need = true;
+        else if (fullSeen) {
+          const vk = m.id + (o.isInstancedMesh ? 'i' : o.isSkinnedMesh ? 's' : 'm') + (o.receiveShadow ? 'r' : '') + (o.castShadow ? 'c' : '');
+          if (!fullSeen.has(vk)) { fullSeen.add(vk); need = true; }
+        }
         let ks = texKeys.get(m); if (!ks) { ks = []; for (const k in m) { const v = m[k]; if (v && v.isTexture) ks.push(k); } texKeys.set(m, ks); }   // khoá texture của vật liệu: tìm 1 lần
         for (const k of ks) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture && v.version > 0 && seenTex.get(v) !== v.version && P.get(v).__version !== v.version) { seenTex.set(v, v.version); texs.push(v); } } }
       if (need) objs.push(o); });

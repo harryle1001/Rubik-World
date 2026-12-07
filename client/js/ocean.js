@@ -454,7 +454,7 @@ function applyQuality() {
   post.setDirect && post.setDirect(L >= 2 || (!CFG.isMobile && L >= 1));
   let modeChanged = wasDirect !== post.direct;
   if (L === appliedL) {
-    if (modeChanged && ctx.warmed && ctx.prewarm) { ctx.warmSig = scene.children.length + ':' + Math.floor(perf.list.length / 32) + ':' + (sky.state.night > 0.5) + ':' + (post.direct ? 1 : 0) + ':' + (renderer.shadowMap.enabled ? 1 : 0); ctx.prewarm(scene, true); }
+    if (modeChanged && ctx.warmed && ctx.prewarm && L < 2) { ctx.warmSig = scene.children.length + ':' + Math.floor(perf.list.length / 32) + ':' + (sky.state.night > 0.5) + ':' + (post.direct ? 1 : 0) + ':' + (renderer.shadowMap.enabled ? 1 : 0); ctx.prewarm(scene, true); }
     return;
   }
   appliedL = L;   // dưới đây là phần nặng (dựng lại cỏ/cây, bóng, shader): chỉ khi đổi mức
@@ -470,7 +470,7 @@ function applyQuality() {
   if (camera.far !== wantFar) { camera.far = wantFar; camera.updateProjectionMatrix(); sky.setFar && sky.setFar(wantFar); }
   ctx.qualityLevel = L; terrain.water.setQuality(L);   // máy yếu: ít lớp sóng hơn
   ctx.perfScale = [1, 0.78, 0.55, 0.35][L];   // perf.js: vật nhỏ ẩn sớm hơn ở mức thấp
-  if (modeChanged && ctx.warmed && ctx.prewarm) { ctx.warmSig = scene.children.length + ':' + Math.floor(perf.list.length / 32) + ':' + (sky.state.night > 0.5) + ':' + (post.direct ? 1 : 0) + ':' + (renderer.shadowMap.enabled ? 1 : 0); ctx.prewarm(scene, true); }
+  if (modeChanged && ctx.warmed && ctx.prewarm && L < 2) { ctx.warmSig = scene.children.length + ':' + Math.floor(perf.list.length / 32) + ':' + (sky.state.night > 0.5) + ':' + (post.direct ? 1 : 0) + ':' + (renderer.shadowMap.enabled ? 1 : 0); ctx.prewarm(scene, true); }
 }
 // mỗi 0,5 s: FPS = 1000 / trung vị thời gian khung (khung khựng lẻ không làm hạ chất lượng)
 let tq = 0, tPrev = 0; const dts = [];

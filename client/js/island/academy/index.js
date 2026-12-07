@@ -191,9 +191,8 @@ export function createAcademy(ctx) {
     if (!planted) { plantIsland(ctx); planted = true; }
     ctx.weather && ctx.weather.patchGrounds && ctx.weather.patchGrounds(I.group);
     isle = I;
-    const warmAll = () => ctx.prewarm ? ctx.prewarm(I.group) : null;
-    applyBaked('academy', I.group).then(warmAll);
-    if (ctx.prewarm) return ctx.prewarm(I.group);   // giữ isle hiển thị cho collide, đồng thời biên dịch ngay trước khi lightmap xong
+    applyBaked('academy', I.group);
+    if (ctx.prewarm) return ctx.prewarm(I.group);   // giữ isle hiển thị cho collide, baked.js tự prewarm lightmap khi xong
   }
   function stream() {
     const p = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? ctx.camera.position : player.pos;
