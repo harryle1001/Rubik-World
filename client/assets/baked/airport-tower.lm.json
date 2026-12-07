@@ -1,1 +1,1 @@
-{"v": 1, "zone": "airport-tower", "size": 4096, "samples": 4096, "scale": 1.25, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"airport-tower#0": {"hash": "1tlle8l:3828", "n": 3828, "off": 0}}}
+{"v":1,"zone":"airport-tower","size":4096,"samples":8192,"scale":1.25,"device":"OPTIX:NVIDIA GeForce GTX 1080 Ti","meshes":{"airport-tower#0":{"hash":"1tlle8l:3828","n":3828,"off":0}},"goc":8192}

@@ -24,7 +24,7 @@ log(`BẮT ĐẦU ${ds.length} khu · ${CO}px × ${MAU} mẫu → thu về ${RA}
 function mot(z) {
   return new Promise(res => {
     for (const f of [`${z}-lm.webp`, `${z}.lm.json`, `${z}.lm.bin`]) { const s = path.join(BK, f), d = path.join(CU, f); if (fs.existsSync(s) && !fs.existsSync(d)) fs.copyFileSync(s, d); }
-    const p = spawn(process.execPath, [GC, '--vram', '5', '--ten', `lm-dinh ${z}`, '--', process.execPath, path.join(ROOT, 'tools/bake/run.mjs'), `--zone=${z}`, '--lm', `--mau=${MAU}`, `--co=${CO}`, '--chi-nuong'], { cwd: ROOT });
+    const p = spawn(process.execPath, [GC, '--vram', '2', '--ten', `lm-dinh ${z}`, '--', process.execPath, path.join(ROOT, 'tools/bake/run.mjs'), `--zone=${z}`, '--lm', `--mau=${MAU}`, `--co=${CO}`, '--chi-nuong'], { cwd: ROOT });
     let t = ''; for (const s of [p.stdout, p.stderr]) s.on('data', d => { t = (t + d).slice(-2000); });
     p.on('close', c => {
       const dong = (t.split('\n').reverse().find(l => /^[✓✗]/.test(l)) || t.slice(-200)).replace(/\s+/g, ' ');
