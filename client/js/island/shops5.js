@@ -12,6 +12,7 @@ import { loadHero } from './characters.js';
 import { panel } from './rooms/core.js';
 import { freeAll } from './free.js';
 import { gradientMap } from './style.js';
+import { getAssetManifest } from './asset-manifest.js';
 
 export const SHOPS = [
   { id: '01', loai: 'Tiệm Phụ kiện', name: 'Nơ & Nón', icon: '🎀', accent: '#e0503e', lines: ['Chào em! Tiệm Nơ & Nón có đủ nơ xinh, kẹp tóc và nón lá dễ thương.', 'Mỗi chiếc nón đều làm tỉ mỉ để bạn đội đi dạo phố!'] },
@@ -52,13 +53,16 @@ function makeSignAtlas() {
       g.strokeStyle = '#f6d27a';
       g.lineWidth = 3;
       g.strokeRect(12, 12, w - 24, h - 24);
-      g.fillStyle = '#fff3d6';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
       g.font = 'bold 42px system-ui';
-      g.fillText(`${s.icon} ${s.name}`, w / 2, h * 0.44, w - 40);
+      const title = s.name, tw = Math.min(w - 92, g.measureText(title).width), totalW = 46 + tw, x0 = (w - totalW) / 2;
+      g.fillStyle = 'rgba(255, 243, 214, 0.94)';
+      g.beginPath(); g.arc(x0 + 18, h * 0.43, 20, 0, Math.PI * 2); g.fill();
+      g.font = '28px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(s.icon, x0 + 18, h * 0.44);
+      g.fillStyle = '#fff3d6'; g.font = 'bold 42px system-ui'; g.textAlign = 'left';
+      g.fillText(title, x0 + 46, h * 0.44, w - 92);
       g.fillStyle = '#f6d27a';
-      g.font = '600 22px system-ui';
+      g.font = '600 22px system-ui'; g.textAlign = 'center';
       g.fillText(s.loai.toUpperCase(), w / 2, h * 0.78, w - 40);
       g.restore();
 
@@ -156,7 +160,14 @@ function parseJsonBoxes(json, R, ox, oz) {
   for (const b of raw) {
     let x0, z0, x1, z1, top;
     if (Array.isArray(b) && b.length >= 4) {
-      [x0, z0, x1, z1, top = 2.5] = b;
+      if (Array.isArray(json?.colliders) && raw === json.colliders && b.length === 5) {
+        const [cx, cz, w, d, ry = 0] = b;
+        const c = Math.abs(Math.cos(ry)), s = Math.abs(Math.sin(ry));
+        const hw = (w * c + d * s) / 2, hd = (w * s + d * c) / 2;
+        x0 = cx - hw; x1 = cx + hw; z0 = cz - hd; z1 = cz + hd; top = 2.2;
+      } else {
+        [x0, z0, x1, z1, top = 2.5] = b;
+      }
     } else if (b && Array.isArray(b.min) && Array.isArray(b.max)) {
       x0 = b.min[0]; z0 = b.min[2]; x1 = b.max[0]; z1 = b.max[2]; top = b.max[1];
     } else if (b && b.x0 != null && b.x1 != null) {
@@ -178,7 +189,7 @@ function parseJsonBoxes(json, R, ox, oz) {
 }
 
 function parseSeller(json, ox, oz) {
-  const n = json?.seller || json?.npc || json?.nguoi_ban;
+  const n = json?.shopkeeper || json?.seller || json?.npc || json?.nguoi_ban;
   if (!n) return null;
   const sx = json.coords === 'room' ? 0 : ox;
   const sz = json.coords === 'room' ? 0 : oz;
@@ -189,7 +200,7 @@ function parseSeller(json, ox, oz) {
   return {
     x: x + sx, y, z: z + sz,
     ry: n.ry ?? Math.PI,
-    name: n.name || n.ten || 'Chủ tiệm',
+    name: n.name || n.ten || n.label || 'Chủ tiệm',
     kind: n.kind || 'student-female-a',
     h: n.h || 1.62,
     look: n.look || null,
@@ -262,10 +273,16 @@ export function createShops5(ctx) {
     MP.push({ n: 'Phố Cửa Hàng', x: PLACE_POS[0], z: PLACE_POS[1], ic: '🛍️' });
   }
 
-  // 3. Ngoại thất: kiểm HEAD 0N-ngoai.glb → có thì loadModel, chưa có → gộp khối tạm 6,8×8,5×6,8 m màu kem + biển tên
-  const headOk = url => fetch(url, { method: 'HEAD' }).then(r => r.ok).catch(() => false);
+  // 3. Ngoại thất: kiểm manifest (tránh HEAD 404) → có thì loadModel, chưa có → gộp khối tạm 6,8×8,5×6,8 m màu kem + biển tên
+  const manifestP = getAssetManifest();
+  const hasShopAsset = async (kind, id) => {
+    const mf = await manifestP;
+    if (mf && Array.isArray(mf[kind])) return mf[kind].includes(id);
+    const suf = kind === 'shops' ? '-ngoai.glb' : kind === 'shopIn' ? '-trong.glb' : '.json';
+    return fetch(`/assets/models/shops/${id}${suf}`, { method: 'HEAD' }).then(r => r.ok).catch(() => false);
+  };
   const extReady = Promise.all(SHOPS.map(async s => {
-    const ok = await headOk(`/assets/models/shops/${s.id}-ngoai.glb`);
+    const ok = await hasShopAsset('shops', s.id);
     if (ok) {
       const m = await loadModel(`shops/${s.id}-ngoai`);
       if (m) {
@@ -295,7 +312,28 @@ export function createShops5(ctx) {
     if (signs) street.add(signs);
   });
 
-  // 4. Nội thất: đăng ký 5 phòng trong túi (rooms/core.js); nạp 0N-trong.glb + 0N.json khi vào, dỡ khi ra
+  // 4. Nội thất: đăng ký 5 phòng trong túi (rooms/core.js); nạp sẵn khi lại gần để bước vào không khựng
+  const preloaded = new Map();
+  const preheat = s => {
+    if (preloaded.has(s.id)) return preloaded.get(s.id);
+    const p = Promise.all([hasShopAsset('shopIn', s.id), hasShopAsset('shopJson', s.id)]).then(async ([hasGlb, hasJson]) => {
+      const [m, json] = await Promise.all([
+        hasGlb ? loadModel(`shops/${s.id}-trong`) : null,
+        hasJson ? fetch(`/assets/models/shops/${s.id}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null) : null,
+      ]);
+      if (m && ctx.prewarm) ctx.prewarm(m);
+      return { hasGlb, hasJson, json };
+    });
+    preloaded.set(s.id, p);
+    return p;
+  };
+  extReady.then(() => {
+    const iv = setInterval(() => {
+      if (!ctx.warmed || (ctx.loading && ctx.loading.veil) || (ctx.player && ctx.player.frozen)) return;
+      clearInterval(iv);
+      setTimeout(() => SHOPS.slice(0, 2).forEach(s => preheat(s)), 4000);
+    }, 1000);
+  });
   const roomList = [];
   if (ctx.rooms) {
     for (const s of SHOPS) {
@@ -337,6 +375,7 @@ export function createShops5(ctx) {
         floor: PAL.stoneCreamD.hex,
         void: '#2a2230',
         door: { x: s.doorX, z: s.doorZ, y: TOWN_Y, ry: INWARD },
+        noFrame: s.id === '01' || s.id === '02',
         greet: `Chào mừng bạn tới ${s.loai.toLowerCase()} <b>${s.name}</b>!`,
         build(a) {
           const W = SHOPS5.w, D = SHOPS5.d;
@@ -355,15 +394,9 @@ export function createShops5(ctx) {
           const myToken = ++st.token;
           const R = handle.R;
           (async () => {
-            const [hasGlb, hasJson] = await Promise.all([
-              headOk(`/assets/models/shops/${s.id}-trong.glb`),
-              headOk(`/assets/models/shops/${s.id}.json`),
-            ]);
+            const { hasGlb, json } = await preheat(s);
             if (myToken !== st.token || !R.S || ctx.rooms.cur !== R) return;
-            const [model, json] = await Promise.all([
-              hasGlb ? loadModel(`shops/${s.id}-trong`) : null,
-              hasJson ? fetch(`/assets/models/shops/${s.id}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null) : null,
-            ]);
+            const model = hasGlb ? await loadModel(`shops/${s.id}-trong`) : null;
             if (myToken !== st.token || !R.S || ctx.rooms.cur !== R) return;
             if (!model && !json) return;
 
@@ -375,7 +408,7 @@ export function createShops5(ctx) {
             let ox = 0, oz = 0;
             if (model) {
               const bb = new THREE.Box3().setFromObject(model);
-              let oy = -bb.min.y;
+              let oy = -bb.min.y - 0.115;
               if (Array.isArray(json?.offset)) {
                 ox = json.offset[0] || 0; oy = json.offset[1] ?? oy; oz = json.offset[2] || 0;
               } else if (bb.min.x < -0.5 && bb.max.x > 0.5) {
@@ -383,7 +416,18 @@ export function createShops5(ctx) {
               }
               model.position.set(ox, oy, oz);
               if (json?.ry != null) model.rotation.y = json.ry;
-              model.traverse(o => { if (o.isMesh) { o.receiveShadow = true; o.userData.noCamOcc = true; } });
+              model.traverse(o => {
+                if (o.isMesh) {
+                  o.castShadow = false;
+                  o.receiveShadow = true;
+                  o.userData.noCamOcc = true;
+                  if (/_room\b/i.test(o.name) && ctx.rooms.patchCutaway) {
+                    o.material = Array.isArray(o.material)
+                      ? o.material.map(m => ctx.rooms.patchCutaway(m.clone()))
+                      : ctx.rooms.patchCutaway(o.material.clone());
+                  }
+                }
+              });
               dyn.add(model);
             }
 
