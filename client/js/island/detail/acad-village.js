@@ -188,6 +188,7 @@ export function* buildDetailSteps(ctx, root) {
   }
 
   // 4. Bốn quầy chợ quanh sân giếng & ngõ giữa Lô 0 – Lô 1 (không lấn đường làng u = 137,4..141,6)
+  yield;
   const stalls = [
     [134.4, 47.0, 0, PAL.rubikR.color],
     [134.4, 58.6, 0, PAL.rubikY.color],
@@ -225,6 +226,7 @@ export function* buildDetailSteps(ctx, root) {
   }
 
   // 6. Mười sáu chậu hoa đá cạnh cửa nhà gỗ, bảng tin, giếng & đầu các lô
+  yield;
   const planterUV = [
     [139.6, 29.6], [139.6, 32.8], // 2 bên bảng tin đầu làng
     [142.3, 34.4], [142.3, 53.8], [142.3, 60.4], [142.3, 79.8], // đầu Lô 0 & Lô 1
@@ -250,13 +252,14 @@ export function* buildDetailSteps(ctx, root) {
     moss.push([x, hAt(u, v) + 0.02, z, rnd() * 6.28, 0.85 + rnd() * 0.3]);
   }
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(), matV());
   mStatic.name = 'acad-village-detail-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
+  yield;
 
-  const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#ffd27a', emissiveIntensity: 0.42 }));
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(), toon('#ffffff', { vertexColors: true, emissive: '#ffd27a', emissiveIntensity: 0.42 }));
   mGlow.name = 'acad-village-detail-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;

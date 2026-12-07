@@ -26,13 +26,23 @@ export function createSmooth(ctx) {
   // vẽ 2 khung dưới màn chuyển (shader bóng đổ/biến thể còn lại biên dịch lúc vẽ) rồi mới cho mở màn
   ctx.settle = () => ctx.yieldFrame().then(ctx.yieldFrame);
   ctx.slice = gen => new Promise((res, rej) => { const step = () => { try { const r = gen.next(); if (r.done) res(r.value); else q.unshift(step); } catch (e) { rej(e); } }; q.push(step); });
-  const seenTex = new WeakMap(), texKeys = new WeakMap(), one = [null], isDraw = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
+  const seenTex = new WeakMap(), texKeys = new WeakMap(), seenObjMat = new WeakMap(), seenVar = new WeakMap(), one = [null], isDraw = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
+  const varBit = o => 1 | (o.isInstancedMesh ? 2 : 0) | (o.isSkinnedMesh ? 4 : 0) | (o.receiveShadow ? 8 : 0) | (ctx.sky && ctx.sky.state && ctx.sky.state.night > 0.5 ? 16 : 0);
   // tải 1 texture lên GPU ngay (lượt rảnh) nếu ảnh đổi mà GPU còn bản cũ → lần vẽ đầu không phải chờ
   ctx.upload = t => { const R = ctx.renderer; if (t && t.version > 0 && R.properties.get(t).__version !== t.version) R.initTexture(t); };
   const compilePart = (part, full) => {
     const R = ctx.renderer, P = R.properties, post = ctx.post, rt = R.getRenderTarget();
-    const alive = part.filter(o => o.material && (full || [].concat(o.material).some(m => m && !P.get(m).currentProgram)));
+    const alive = part.filter(o => {
+      if (!o.material) return false;
+      if (full) return true;
+      const vk = varBit(o), ms = Array.isArray(o.material) ? o.material : (one[0] = o.material, one);
+      return ms.some(m => m && (!P.get(m).currentProgram || ((seenVar.get(m) || 0) & vk) !== vk));
+    });
     if (!alive.length) return Promise.resolve();
+    for (const o of alive) {
+      const vk = varBit(o), ms = Array.isArray(o.material) ? o.material : (one[0] = o.material, one);
+      for (const m of ms) if (m) seenVar.set(m, (seenVar.get(m) || 0) | vk);
+    }
     const it = f => alive.forEach(f), proxy = { traverse: it, traverseVisible: it };
     if (post) R.setRenderTarget(post.composer.readBuffer);   // đúng biến thể (vẽ vào render target hậu kỳ)
     let mats = null;
@@ -49,9 +59,16 @@ export function createSmooth(ctx) {
   };
   ctx.prewarm = (root = ctx.scene, full = false) => {
     const R = ctx.renderer, P = R.properties, objs = [], texs = [];
-    root.traverse(o => { if (!isDraw(o) || !o.material) return; let need = full;
+    root.traverse(o => { if (!isDraw(o) || !o.material) return;
+      const vk = varBit(o);
+      if (!full && seenObjMat.get(o) === o.material) {
+        const ms = Array.isArray(o.material) ? o.material : (one[0] = o.material, one);
+        if (ms.every(m => !m || (P.get(m).currentProgram && ((seenVar.get(m) || 0) & vk) === vk))) return;
+      }
+      seenObjMat.set(o, o.material);
+      let need = full;
       const ms = Array.isArray(o.material) ? o.material : (one[0] = o.material, one);
-      for (const m of ms) { if (!m) continue; if (!P.get(m).currentProgram) need = true;
+      for (const m of ms) { if (!m) continue; if (!P.get(m).currentProgram || ((seenVar.get(m) || 0) & vk) !== vk) need = true;
         let ks = texKeys.get(m); if (!ks) { ks = []; for (const k in m) { const v = m[k]; if (v && v.isTexture) ks.push(k); } texKeys.set(m, ks); }
         for (const k of ks) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture && v.version > 0 && seenTex.get(v) !== v.version && P.get(v).__version !== v.version) { seenTex.set(v, v.version); texs.push(v); } } }
       if (need) objs.push(o); });

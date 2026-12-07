@@ -216,6 +216,7 @@ export function* buildForestPlusSteps(ctx, g, { H, pathPts, pathDist, lakeR, cli
   }
 
   // 3. Bụi cây tán thấp (24 bụi InstancedMesh — màu xanh/tím dịu)
+  yield;
   const bushes = [];
   const bushCols = [PAL.leaf.color, PAL.grass.color, SAGE, AMETHYST, PAL.shutter.color];
   for (let k = 0; k < 140 && bushes.length < 24; k++) {
@@ -271,6 +272,7 @@ export function* buildForestPlusSteps(ctx, g, { H, pathPts, pathDist, lakeR, cli
   }
 
   // 6. Nấm phát sáng dịu quanh gốc cây & mép đường (36 cụm, noCollide, dùng toon emissive dịu)
+  yield;
   const mushCols = [AMETHYST, CYAN_CRYSTAL, PAL.flowerPink.color, PAL.rubikB.color];
   const mushrooms = [];
   for (let k = 0; k < 100 && mushrooms.length < 36; k++) {

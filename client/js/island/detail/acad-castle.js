@@ -160,6 +160,7 @@ export function* buildDetailSteps(ctx, root) {
   }
 
   // 3. Cờ phướn treo tường phóng √φ (~1.27×, treo gọn trên mảng tường hành lang để không che vòm ở góc ground nhưng vẫn rõ từ trên)
+  yield;
   const bannerCols = [PAL.rubikR.color, PAL.rubikB.color, PAL.rubikY.color, PAL.rubikG.color, AMETHYST];
   const banners = [], BSC = Math.sqrt(PHI);
   const westZ = [-48, -36, -24, -14, 12, 22];
@@ -193,6 +194,7 @@ export function* buildDetailSteps(ctx, root) {
   }
 
   // 5. Mười sáu chậu hoa đá hai bên bậc cửa & góc thảm đá
+  yield;
   const plGeo = planterProto();
   for (const [px, py, pz, pry] of [
     [-4.2, Y, -53.6, 0.2], [4.2, Y, -53.6, 1.1],
@@ -221,13 +223,14 @@ export function* buildDetailSteps(ctx, root) {
     moss.push([vx, Y + 0.02, rnd() < 0.5 ? 26.3 : -54.7, rnd() * 0.4, 0.85 + rnd() * 0.3]);
   }
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(), matV());
   mStatic.name = 'acad-castle-detail-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
 
-  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+  yield;
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(), new THREE.MeshBasicMaterial({ vertexColors: true }));
   mGlow.name = 'acad-castle-detail-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;

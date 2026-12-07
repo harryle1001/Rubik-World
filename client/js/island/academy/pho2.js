@@ -63,9 +63,9 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
     while (si < SHOPS.length) { const h = houses.find(x => !x.shop && x.w === 2) || houses[houses.length - 1]; h.shop = SHOPS[si++]; h.fl = 3; h.w = 2; }
     return houses;
   }
-  function build() {
+  function* buildSteps() {
     if (built) return;
-    const g = new THREE.Group(); g.name = 'academy-pho2'; ctx.scene.add(g);
+    const g = new THREE.Group(); g.name = 'academy-pho2'; g.visible = false; ctx.scene.add(g);
     const inst = new Map(), boxes = [], keepers = [], doors = [], signs = [], put = (n, m, c) => { if (!inst.has(n)) inst.set(n, []); inst.get(n).push({ m, c }); };
     const T = new THREE.Matrix4(), Rm = new THREE.Matrix4(), Sc = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
     for (const h of layout()) {
@@ -86,12 +86,15 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
         const fp = fx.clone().addScaledVector(n, -0.35); signs.push({ x: fp.x, y: Y + S * 0.78, z: fp.z, ry: Math.atan2(-n.x, -n.z), t: h.shop.name + '\n✨ chạm để vào tiệm', post: false });
         const kp = fx.clone().addScaledVector(n, -1.3).addScaledVector(X, 1.3); const kk = { sh: h.shop, p: kp, face: Math.atan2(-n.x, -n.z), hero: null, line: 0 }; keepers.push(kk); doors.push({ id: 'p2-' + keepers.length, name: h.shop.name, p: fx.clone().setY(Y), n: n.clone(), open: () => doJob(kk), hero: [STUDENTS[((keepers.length - 1) * 5 + 3) % STUDENTS.length], 1.62, { role: 'shop', shirt: ['#7a3b2e', '#2e5a4a', '#3d4f7a', '#8a6a2e'][(keepers.length - 1) % 4], pants: '#2a2a30' }] });
       }
+      if (boxes.length % 8 === 0) yield;
     }
+    yield;
     // đèn lồng 2 bên phố (13 m/cột)
     for (const su of PHO2.streets) for (let v = PHO2.v0 + 4, k = 0; v < PHO2.v1; v += 13, k++) { const p = W(su + (k % 2 ? 1 : -1) * (PHO2.hw - 0.4), v); put('lantern', new THREE.Matrix4().compose(p, new THREE.Quaternion(), new THREE.Vector3(2.1, 2.1, 2.1)), new THREE.Color(1, 1, 1)); }
     // quảng trường cuối phố: đài phun nước + sạp hàng
     put('fountain-round-detail', new THREE.Matrix4().compose(W(-141, 88.5), new THREE.Quaternion(), new THREE.Vector3(1.8, 1.8, 1.8)), new THREE.Color(1, 1, 1));
     for (const [u, nm] of [[-128.5, 'stall-red'], [-153.5, 'stall-green']]) put(nm, new THREE.Matrix4().compose(W(u, 90), new THREE.Quaternion().setFromAxisAngle(up, u > -141 ? PI : 0), new THREE.Vector3(2.4, 2.4, 2.4)), new THREE.Color(1, 1, 1));
+    yield;
     // mặt đường đá cuội: 2 phố + quảng trường (1 lưới)
     {
       const tex = new THREE.TextureLoader().load('/assets/tex/cobble.jpg'); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
@@ -100,18 +103,38 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
       const m = new THREE.Mesh(geo, toon('#d8d0c4', { map: tex, unique: true })); m.receiveShadow = true; g.add(m);
     }
+    yield;
     signs.push({ ...(() => { const p = W(-124, 7.4); return { x: p.x, y: Y, z: p.z }; })(), ry: 0, t: '✨ PHỐ PHÉP THUẬT MỚI ✨\n8 tiệm · quảng trường đài phun nước' });
     g.add(signBoard(signs));
-    // module → InstancedMesh
-    for (const [name, list] of inst) loadModel('alley/' + name).then(src => {
-      if (!src || !built || built.g !== g) return; src.updateMatrixWorld(true);
-      src.traverse(o => { if (!o.isMesh) return; const im = new THREE.InstancedMesh(o.geometry, o.material, list.length); list.forEach((it, i) => { im.setMatrixAt(i, it.m.clone().multiply(o.matrixWorld)); im.setColorAt(i, it.c); }); im.castShadow = /^(wall|roof)/.test(name); im.receiveShadow = true; im.computeBoundingSphere(); g.add(im); });
+    // module → InstancedMesh (giãn từng món + làm nóng trước khi hiện)
+    const entries = [...inst], pause = () => new Promise(r => requestAnimationFrame(r));
+    Promise.resolve().then(async () => {
+      for (const [name, list] of entries) {
+        if (!built || built.g !== g) return;
+        const src = await loadModel('alley/' + name);
+        if (!src || !built || built.g !== g) continue;
+        src.updateMatrixWorld(true);
+        const ims = [];
+        src.traverse(o => { if (!o.isMesh) return; const im = new THREE.InstancedMesh(o.geometry, o.material, list.length); list.forEach((it, i) => { im.setMatrixAt(i, it.m.clone().multiply(o.matrixWorld)); im.setColorAt(i, it.c); }); im.castShadow = /^(wall|roof)/.test(name); im.receiveShadow = true; im.computeBoundingSphere(); im.visible = false; g.add(im); ims.push(im); });
+        if (ims.length && ctx.prewarm) await Promise.all(ims.map(im => ctx.prewarm(im)));
+        for (const im of ims) im.visible = true;
+        await pause();
+      }
+      const nk = CFG.isMobile ? 4 : keepers.length;
+      for (let i = 0; i < nk; i++) {
+        if (!built || built.g !== g) return;
+        const k = keepers[i], h = await loadHero(STUDENTS[(i * 5 + 3) % STUDENTS.length], 1.62, { role: 'shop', shirt: ['#7a3b2e', '#2e5a4a', '#3d4f7a', '#8a6a2e'][i % 4], pants: '#2a2a30' });
+        if (!h || !built || built.g !== g) continue;
+        h.npc = true; h.model.position.copy(k.p); h.model.rotation.y = k.face; h.model.visible = false; g.add(h.model); h.anim.play(h.set.idle, 0); k.hero = h;
+        if (ctx.prewarm) await ctx.prewarm(h.model);
+        if (built && built.g === g) h.model.visible = true;
+        await pause();
+      }
     });
-    const nk = CFG.isMobile ? 4 : keepers.length;
-    keepers.slice(0, nk).forEach((k, i) => loadHero(STUDENTS[(i * 5 + 3) % STUDENTS.length], 1.62, { role: 'shop', shirt: ['#7a3b2e', '#2e5a4a', '#3d4f7a', '#8a6a2e'][i % 4], pants: '#2a2a30' }).then(h => { if (!h || !built || built.g !== g) return; h.npc = true; h.model.position.copy(k.p); h.model.rotation.y = k.face; g.add(h.model); h.anim.play(h.set.idle, 0); k.hero = h; }));
     ctx.boxes.push(...boxes);
     built = { g, boxes, keepers, doors };
   }
+  function build() { for (const _ of buildSteps()); }
   function unbuild() { if (!built) return; ctx.scene.remove(built.g); built.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); freeAll(built.g); for (const b of built.boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); } built = null; }
   let cool = 0, top = null, topT = 0;
   (ctx.shopDoors = ctx.shopDoors || {}).pho2 = () => (built ? built.doors : []);   // cửa vào trong tiệm (shop-rooms.js)
@@ -138,5 +161,5 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
       if (d < 2.8 && Math.abs(p.y - Y) < 2 && cool <= 0) ctx.offer((JOB[k.sh.name] || {}).act || `🛍️ Vào ${k.sh.name}`, () => doJob(k), 8);
     }
   }
-  return { build, unbuild, update };
+  return { build, buildSteps, unbuild, update };
 }

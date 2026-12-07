@@ -34,7 +34,7 @@ export class Batch {
     return this.add(g, col);
   }
   build() { if (!this.list.length) return new THREE.BufferGeometry(); const g = mergeGeometries(this.list); g.computeBoundingSphere(); this.list = []; return g; }
-  *buildSteps(chunk = 34) {
+  *buildSteps(chunk = 13) {
     if (!this.list.length) return new THREE.BufferGeometry();
     while (this.list.length > chunk) { this.list.push(mergeGeometries(this.list.splice(0, chunk))); yield; }
     const g = mergeGeometries(this.list); g.computeBoundingSphere(); this.list = []; return g;

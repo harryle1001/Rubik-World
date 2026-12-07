@@ -315,6 +315,7 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
   }
 
   // 2. Tường gạch đỏ thấp + mũ đá kem bao cụm chợ-giếng-nhà ngay đối diện Lô 0 + cổng cọc gỗ mở
+  yield;
   for (let k = 0; k < 12; k++) {
     const v = 37.5 + k * 2.8, u = 136.9;
     const [x, z] = toWorld(u, v);
@@ -376,6 +377,7 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
   }
 
   // 5. Thêm 5 quầy chợ (cộng 4 quầy cũ = 9 quầy sặc sỡ quanh sân chợ & ngõ làng)
+  yield;
   const extraStalls = [
     [134.2, 41.2, 0, PAL.rubikB.color],
     [134.2, 64.0, 0, PAL.shutter.color],
@@ -391,6 +393,7 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
   }
 
   // 6. Mười bốn luống vườn rau & hoa gỗ (dọc sân gạch đỏ, thảo nguyên tây, sau các lô & cạnh nhà)
+  yield;
   const gardenSpots = [
     [134.6, 39.2, 2.8, 1.5, Math.PI / 2],
     [149.0, 21.2, 3.0, 1.6, Math.PI / 2],
@@ -415,6 +418,7 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
   }
 
   // 7. Mười cột đèn lồng + 8 học sinh / cư dân đứng dạo
+  yield;
   for (const [u, v, ang] of [
     [136.8, 32.0, 0], [136.8, 44.0, 0], [136.8, 56.0, 0], [136.8, 68.0, 0], [136.8, 86.0, 0],
     [142.2, 31.5, Math.PI], [142.2, 56.8, Math.PI], [142.2, 83.2, Math.PI],
@@ -546,26 +550,29 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
   groundMat.polygonOffset = true;
   groundMat.polygonOffsetFactor = -1;
   groundMat.polygonOffsetUnits = -1;
-  const mGround = new THREE.Mesh(ground.build(), groundMat);
+  const mGround = new THREE.Mesh(yield* ground.buildSteps(), groundMat);
   mGround.name = 'acad-village-plus-grass-patches';
   mGround.receiveShadow = true;
   mGround.castShadow = false;
   mGround.userData.noCollide = true;
   mGround.matrixAutoUpdate = false;
+  yield;
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(), matV());
   mStatic.name = 'acad-village-plus-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
+  yield;
 
-  const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#ffd27a', emissiveIntensity: 0.42 }));
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(), toon('#ffffff', { vertexColors: true, emissive: '#ffd27a', emissiveIntensity: 0.42 }));
   mGlow.name = 'acad-village-plus-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;
   mGlow.matrixAutoUpdate = false;
+  yield;
 
-  const mGlass = new THREE.Mesh(glassB.build(), glassMatV());
+  const mGlass = new THREE.Mesh(yield* glassB.buildSteps(), glassMatV());
   mGlass.name = 'acad-village-plus-glass';
   mGlass.castShadow = false;
   mGlass.userData.noCollide = true;

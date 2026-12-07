@@ -19,7 +19,7 @@ export function createFacade(ctx, { Y }) {
   const X = L.box, H = L.H;
   // chỗ cấm đặt trụ: cổng, tháp (r + 4), cửa ra cầu
   const nearTower = (u, v) => TOWERS.some(t => Math.hypot(u - t[0], v - t[1]) < t[2] + 4);
-  function build() {
+  function* buildSteps() {
     if (G) return;
     G = new THREE.Group(); G.name = 'academy-facade'; G.position.set(C[0], 0, C[1]);
     const S = new Batch(), A = new Batch();
@@ -43,8 +43,10 @@ export function createFacade(ctx, { Y }) {
     };
     const gargV = []; for (let v = -X.hv + 13; v <= X.hv - 13; v += 21) gargV.push(v);
     for (let i = 0; i + 1 < gargV.length; i++) { const v = (gargV[i] + gargV[i + 1]) / 2; if (Math.abs(v) > L.gate + 6) pier(X.u1, v, 1, 0); if (Math.abs(v) > L.back + 6) pier(X.u0, v, -1, 0); }
+    yield;
     const gargU = []; for (let u = X.u0 + 13; u <= X.u1 - 13; u += 21) gargU.push(u);
     for (let i = 0; i + 1 < gargU.length; i++) { const u = (gargU[i] + gargU[i + 1]) / 2; if (Math.abs(u - L.bridge.u) > 6) pier(u, -X.hv, 0, -1); }
+    yield;
     // gờ đá ngang 2 tầng: mặt tiền / mặt sau (theo v), mặt tây (theo u); ngắt ở lỗ cổng
     const band = (y, along, at, n, a0, a1, gaps) => {
       let s = a0; const cuts = [...gaps].sort((p, q) => p[0] - q[0]);
@@ -55,12 +57,15 @@ export function createFacade(ctx, { Y }) {
       band(y, 'v', X.u0, -1, -X.hv + 7, X.hv - 7, y < 8.5 ? [[-L.back - 0.5, L.back + 0.5]] : []);
       band(y, 'u', -X.hv, -1, X.u0 + 7, X.u1 - 7, y < 8.5 ? [[L.bridge.u - 4, L.bridge.u + 4]] : []);
     }
+    yield;
     stone = stone || stoneMaterial(lookChoice());
-    const ms = new THREE.Mesh(S.build(), stone), ma = new THREE.Mesh(A.build(), archMat({ ground: -99 }));
+    const ms = new THREE.Mesh(yield* S.buildSteps(), stone); yield;
+    const ma = new THREE.Mesh(yield* A.buildSteps(), archMat({ ground: -99 }));
     for (const m of [ms, ma]) { m.matrixAutoUpdate = false; m.updateMatrix(); m.castShadow = false; m.receiveShadow = false; G.add(m); }
     ctx.scene.add(G); ctx.boxes = ctx.boxes || []; ctx.boxes.push(...boxes);
     applyBaked('academy-facade', G);
   }
+  function build() { for (const _ of buildSteps()); }
   function unbuild() {
     if (!G) return; ctx.scene.remove(G);
     G.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
@@ -69,5 +74,5 @@ export function createFacade(ctx, { Y }) {
   }
   const hc = [C[0], C[1] - 34];
   function update() { if (!G) return; const cam = ctx.camera.position; G.visible = Math.hypot(cam.x - hc[0], cam.z - hc[1]) < 233 + 89 && cam.y < 600; }
-  return { build, unbuild, update };
+  return { build, buildSteps, unbuild, update };
 }

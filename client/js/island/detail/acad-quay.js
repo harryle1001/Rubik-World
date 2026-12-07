@@ -169,6 +169,7 @@ export function* buildDetailSteps(ctx, root) {
   }
 
   // 3. Sáu thuyền chèo có đèn lồng buộc dọc hai cầu tàu
+  yield;
   const boatColors = [PAL.rubikR.color, PAL.rubikY.color, PAL.rubikB.color];
   const boatPlacements = [
     [1.05, 0.06, uEdge + 3.4, 0.06, 1.0, boatColors[0]],
@@ -200,6 +201,7 @@ export function* buildDetailSteps(ctx, root) {
   ];
 
   // 5. Mười hai chậu hoa đá hai bên đầu dốc & chân vách (≤ 16)
+  yield;
   const planterSpots = [
     [0.5, Q.y, u0 + 0.55, 0, 1.0],
     [0.5, Q.y, u1 - 0.55, 0.8, 1.0],
@@ -228,13 +230,14 @@ export function* buildDetailSteps(ctx, root) {
     if (ry !== null) mossSpots.push([v, ry + 0.02, u0 + 0.2, rnd() * 0.3, 0.95]);
   }
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(), matV());
   mStatic.name = 'acad-quay-detail-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
 
-  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+  yield;
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(), new THREE.MeshBasicMaterial({ vertexColors: true }));
   mGlow.name = 'acad-quay-detail-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;

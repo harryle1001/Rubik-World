@@ -137,6 +137,7 @@ export function* buildDetailSteps(ctx, root) {
   });
 
   // 3. Mười hai cụm đá pha lê 0,6 × 1,0 × 0,6 m ven lối đi + bờ nước
+  yield;
   const crystalSpots = [
     [-25.5, -272], [-43.5, -296], [-26.2, -311], [-40.8, -318],
     [-25.8, -327], [-39.5, -337], [-26.5, -346], [-42.2, -348],
@@ -175,6 +176,7 @@ export function* buildDetailSteps(ctx, root) {
   }
 
   // 5. Bốn mươi cụm dương xỉ 0,8 × 0,5 × 0,8 m trên nền rừng
+  yield;
   const ferns = [];
   for (let k = 0; k < 120 && ferns.length < 40; k++) {
     const u = -68 + rnd() * 68, v = -262 - rnd() * 140;
@@ -209,13 +211,14 @@ export function* buildDetailSteps(ctx, root) {
     moss.push([x, H(u, v) + 0.02, z, rnd() * 6.28, 0.85 + rnd() * 0.3]);
   }
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(), matV());
   mStatic.name = 'acad-forest-detail-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
 
-  const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#6e52b8', emissiveIntensity: 0.34 }));
+  yield;
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(), toon('#ffffff', { vertexColors: true, emissive: '#6e52b8', emissiveIntensity: 0.34 }));
   mGlow.name = 'acad-forest-detail-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;

@@ -25,7 +25,7 @@ export function createNorth(ctx, magic, { Y, toWorld, toLocal }) {
   const prev = ctx.groundExtra;
   ctx.groundExtra = (x, z, y) => { const h = prev ? prev(x, z, y) : -99; if (!G || (y !== undefined && y < Y - 3)) return h; const [u, v] = toLocal(x, z); return inN(u, v) ? Math.max(h, Y) : h; };
   const ground = (u, v) => { const [x, z] = tw0(u, v); return heightLocal(u, v, x, z); };
-  function build() {
+  function* buildSteps() {
     if (G) return;
     G = new THREE.Group(); G.name = 'academy-north'; G.position.set(...[toWorld(0, 0)[0], 0, toWorld(0, 0)[1]]);
     const B = { wall: new Batch(), glow: new Batch(), glass: new Batch(), win: new Batch(), det: new Batch() }; B.roof = B.wall;
@@ -38,32 +38,38 @@ export function createNorth(ctx, magic, { Y, toWorld, toLocal }) {
       // lan can + va chạm: mép ngoài (u0), 2 cạnh v
       const rail = (a0, a1, f, axis) => { if (axis === 'v') { w.box(a0, a1, Y, Y + 1.1, f - 0.3, f + 0.3, COL.wallD); K.solid(f - 0.3, f + 0.3, a0, a1, Y + 1.1); } else { w.box(f - 0.3, f + 0.3, Y, Y + 1.1, a0, a1, COL.wallD); K.solid(a0, a1, f - 0.3, f + 0.3, Y + 1.1); } };
       rail(v0, v1, N.u0 + 0.3, 'v'); rail(N.u0, N.u1 - 2, s > 0 ? N.hv - 0.3 : -N.hv + 0.3, 'u'); rail(N.u0, N.u1 - 7, s > 0 ? N.gap + 0.3 : -N.gap - 0.3, 'u');
+      yield;
     }
     // Cánh Bắc: dãy 66 × 8 m cao 21 + khối mái chồng + Tháp Cú
-    K.range(N.u0 + 1, N.u0 + 9, -N.hv + 1, -30, 21, 8, [[-70, -64]], 8, -1);
-    K.mass(N.u0 + 1, N.u0 + 9, -92, -76, 29, 8);
+    K.range(N.u0 + 1, N.u0 + 9, -N.hv + 1, -30, 21, 8, [[-70, -64]], 8, -1); yield;
+    K.mass(N.u0 + 1, N.u0 + 9, -92, -76, 29, 8); yield;
     K.tower(OWLERY.u, OWLERY.v, OWLERY.r, OWLERY.h, OWLERY.r * 1.618 ** 3, COL.roofG, true);
     w.cyl(OWLERY.v, Y + OWLERY.h - 4, OWLERY.u, OWLERY.r * 1.35, 0.4, COL.wood, 12);                 // gờ đậu cho cú
     for (let k = 0; k < 8; k++) { const a = k / 8 * 2 * PI; w.box(OWLERY.v + Math.cos(a) * (OWLERY.r + 0.6) - 0.5, OWLERY.v + Math.cos(a) * (OWLERY.r + 0.6) + 0.5, Y + OWLERY.h - 4.6, Y + OWLERY.h - 3.6, OWLERY.u + Math.sin(a) * (OWLERY.r + 0.6) - 0.5, OWLERY.u + Math.sin(a) * (OWLERY.r + 0.6) + 0.5, COL.wood); }   // ổ cú
+    yield;
     const look = lookChoice(), stone = stoneMaterial(look);
     const add = (geo, m, sh = true) => { const o = new THREE.Mesh(geo, m); o.castShadow = sh; o.receiveShadow = true; o.matrixAutoUpdate = false; G.add(o); return o; };
-    add(B.wall.build(), stone); add(B.det.build(), stone);
-    const win = add(B.win.build(), new THREE.MeshBasicMaterial({ color: '#3a4250', vertexColors: true, toneMapped: false }), false); G.userData.win = win;
-    add(B.glow.build(), mat('lampGlow'), false);
+    add(yield* B.wall.buildSteps(), stone); yield;
+    add(yield* B.det.buildSteps(), stone); yield;
+    const win = add(yield* B.win.buildSteps(), new THREE.MeshBasicMaterial({ color: '#3a4250', vertexColors: true, toneMapped: false }), false); G.userData.win = win;
+    add(yield* B.glow.buildSteps(), mat('lampGlow'), false); yield;
     if (K.inst.merlon.length) G.add(instMesh(MERLON, COL.wallD, K.inst.merlon, stone));
     if (K.inst.arch.length) G.add(instMesh(ARCH_GEO, COL.wall, K.inst.arch, stone));
     boxes = K.boxes.map(b => { const [x0, z0] = toWorld(b.u0, b.v0), [x1, z1] = toWorld(b.u1, b.v1); return { x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), top: b.top }; });
     (ctx.boxes = ctx.boxes || []).push(...boxes);
     // đàn cú: 21 con (đại bàng Quaternius CC0 thu nhỏ, tô nâu) — 13 quanh Tháp Cú, 8 bay vòng lớn quanh lâu đài
-    loadModel('kit/qn_eagle').then(m => {
+    loadModel('kit/qn_eagle').then(async m => {
       if (!m || !G) return; let mesh = null; m.traverse(o => { if (o.isMesh && !mesh) mesh = o; }); if (!mesh) return;
       const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld); const mt = mesh.material.clone(); mt.color = new THREE.Color('#b08a5a');
-      owls = new THREE.InstancedMesh(geo, mt, 21); owls.frustumCulled = false; G.add(owls);
+      owls = new THREE.InstancedMesh(geo, mt, 21); owls.frustumCulled = false; owls.visible = false; G.add(owls);
       for (let i = 0; i < 21; i++) ow.push(i < 13 ? { c: [OWLERY.u, OWLERY.v], r: 6 + (i % 5) * 3.4, y: Y + 21 + (i * 7) % 21, sp: 0.35 + (i % 4) * 0.1, ph: i * 0.9, s: 0.75 } : { c: [-34, 0], r: 89 + (i % 3) * 21, y: Y + 34 + (i % 4) * 8, sp: 0.06 + (i % 3) * 0.02, ph: i * 1.3, s: 0.9 });
+      if (ctx.prewarm) await ctx.prewarm(owls);
+      if (owls && G) owls.visible = true;
     });
     ctx.scene.add(G);
     applyBaked('academy-north', G);
   }
+  function build() { for (const _ of buildSteps()); }
   function unbuild() {
     if (!G) return; ctx.scene.remove(G); freeAll(G);
     for (const b of boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); } boxes = []; G = null; owls = null; ow = [];
@@ -81,5 +87,5 @@ export function createNorth(ctx, magic, { Y, toWorld, toLocal }) {
       setTimeout(() => magic.ask('khoahoc', () => { ctx.account && ctx.account.addCoins(2); ctx.toast('🦉 Cú mang về <b>thư khen</b> của thầy cô: +2 🪙', 3500); }, '🦉 Cú đố em trước khi bay'), 7200);
     }, 8);
   }
-  return { build, unbuild, update, inN };
+  return { build, buildSteps, unbuild, update, inN };
 }

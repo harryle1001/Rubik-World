@@ -8,7 +8,7 @@ import { ACADEMY } from '../layout.js';
 import { Batch } from './geo.js';
 import { matV, mat } from '../sample/palette.js';
 import { BASE_Y as BASE, C, F, S, R_BOUND, heightAt as acadH, toWorld, toLocal, quayY, RUNWAY, QUAY, DOCK, ISLE, isleDist, CASTLE as CASTLE_BOX } from './plan.js';
-import { buildIslandSteps, plantIsland } from './island.js';
+import { buildIslandSteps, plantIslandSteps } from './island.js';
 import { applyBaked } from '../baked.js';
 import { createFar } from './far.js';
 import { createFerry } from './ferry.js';
@@ -189,7 +189,7 @@ export function createAcademy(ctx) {
     for (const x of extras) { if (x.buildSteps) yield* x.buildSteps(); else x.build(); yield; }
     guide.build(); yield; if (ext.buildSteps) yield* ext.buildSteps(); else ext.build(); yield; broom.build(); yield; if (life.buildSteps) yield* life.buildSteps(); else life.build(); yield;
     for (const x of v3) { if (x.buildSteps) yield* x.buildSteps(); else x.build(); yield; }
-    if (!planted) { plantIsland(ctx); planted = true; yield; }
+    if (!planted) { yield* plantIslandSteps(ctx); planted = true; yield; }
     applyBaked('academy', I.group); yield;
     const added = scene.children.slice(n0), prevVis = added.map(g => g.visible), leaves = [];
     for (const g of added) g.traverse(o => { if (o !== g && o.visible && (o.isMesh || o.isInstancedMesh || o.isPoints || o.isLine)) { leaves.push(o); o.visible = false; } });

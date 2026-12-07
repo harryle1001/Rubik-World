@@ -44,7 +44,7 @@ export function createDetailLayer(ctx) {
     ctx.scene.traverse(o => { if (o.userData && o.userData.detail && !seen.has(o)) pending.push(o); });
   }
   function update(dt) {
-    if (pending.length) { const o = pending.shift(); if (o && inScene(o) && !seen.has(o)) add(o); }
+    if (pending.length) { const o = pending.shift(); if (o && inScene(o) && !seen.has(o)) { add(o); ctx.prewarm && ctx.prewarm(o); } }
     if ((tScan -= dt) <= 0) { tScan = SCAN; scan(); }
     const m = mode(), n = list.length; if (!n) return;
     if (m !== 1) { const v = m === 0; for (const e of list) if (e.g.visible !== v) e.g.visible = v; return; }   // cả group mới quét được

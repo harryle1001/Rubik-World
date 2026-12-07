@@ -25,7 +25,7 @@ export function* terrainGeoSteps(V0 = -GRID.V, nv = Math.ceil(2 * GRID.V / GRID.
       const u = U0 + j * st, v = -V + i * st, [x, z] = toWorld(u, v), k = j * w + i;
       H[k] = heightLocal(u, v, x, z); pos.set([v, H[k], u], k * 3);
     }
-    if (slice && j % 21 === 20) yield;
+    if (slice && j % 8 === 7) yield;
   }
   if (slice) yield;
   const at = (j, i) => H[Math.min(nu, Math.max(0, j)) * w + Math.min(nv, Math.max(0, i))];
@@ -41,17 +41,21 @@ export function* terrainGeoSteps(V0 = -GRID.V, nv = Math.ceil(2 * GRID.V / GRID.
       c.lerp(COL.rock, Math.min(1, Math.max(0, (sl - 0.7) * 1.6))); if (sl > 2) { c.lerp(COL.rockD, 0.5); const m = Math.sin(u * 0.37 + v * 0.23) * Math.sin(h * 0.61); if (m > 0.3) c.lerp(COL.moss, 0.55); }   // vách phong hoá, mảng rêu
       col.set([c.r, c.g, c.b], (j * w + i) * 3);
     }
-    if (slice && j % 21 === 20) yield;
+    if (slice && j % 8 === 7) yield;
   }
   if (slice) yield;
   const idx = [];
-  for (let j = 0; j < nu; j++) for (let i = 0; i < nv; i++) {
-    const a = j * w + i, b = a + w, cc = a + 1, d = b + 1;
-    if (Math.max(H[a], H[b], H[cc], H[d]) < -4.5) continue;   // đáy biển sâu: bỏ (không ai thấy)
-    idx.push(a, b, cc, cc, b, d);
+  for (let j = 0; j < nu; j++) {
+    for (let i = 0; i < nv; i++) {
+      const a = j * w + i, b = a + w, cc = a + 1, d = b + 1;
+      if (Math.max(H[a], H[b], H[cc], H[d]) < -4.5) continue;   // đáy biển sâu: bỏ (không ai thấy)
+      idx.push(a, b, cc, cc, b, d);
+    }
+    if (slice && j % 13 === 12) yield;
   }
+  if (slice) yield;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere(); return g;
+  g.setIndex(idx); if (slice) yield; g.computeVertexNormals(); g.computeBoundingSphere(); return g;
 }
 export const terrainGeo = (V0, nv, U0, nu) => { const it = terrainGeoSteps(V0, nv, U0, nu, false); let r; while (!(r = it.next()).done); return r.value; };
 
@@ -143,11 +147,12 @@ export function* buildIslandSteps(ctx) {   // generator: dựng dần (academy/i
 }
 
 // cây thông + đá ven hồ (thêm 1 lần vào bộ instancing chung của terrain.js → không thêm draw call)
-export function plantIsland(ctx) {
+export function* plantIslandSteps(ctx) {
   const { terrain } = ctx, pines = [], tall = [], rocks = []; let s = 1597;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const N = CFG.isMobile ? 144 : 233;
   for (let k = 0; k < N * 8 && pines.length + tall.length < N; k++) {
+    if (k % 55 === 54) yield;
     const u = ISLE.u + (rnd() * 2 - 1) * ISLE.hu, v = (rnd() * 2 - 1) * ISLE.hv;
     if (isleDist(u, v) > -13 || plateauDist(u, v) < LAKE + 13 || villageDist(u, v) < 8) continue;
     if (Math.abs(u - RUNWAY.u) < RUNWAY.hw + 21 && Math.abs(v) < RUNWAY.hl + 21) continue;
@@ -156,13 +161,16 @@ export function plantIsland(ctx) {
     const [x, z] = toWorld(u, v), h = terrain.heightAt(x, z); if (h < 2.6) continue;
     const big = 3.6 + rnd() * 1.6; (rnd() < 0.4 ? tall : pines).push([x, h - 0.2, z, big, rnd() * 6.28]);
   }
+  yield;
   for (let k = 0; k < 400 && rocks.length < 34; k++) {
     const u = ISLE.u + (rnd() * 2 - 1) * ISLE.hu, v = (rnd() * 2 - 1) * ISLE.hv, d = plateauDist(u, v);
     if (d < LAKE - 3 || d > LAKE + 8) continue;
     const [x, z] = toWorld(u, v), h = terrain.heightAt(x, z); if (h < -0.6 || h > 2.5) continue;
     rocks.push([x, h - 0.3, z, 1.6 + rnd() * 2, rnd() * 6.28]);
   }
-  terrain.nature.add('pine', pines); terrain.nature.add('pineTall', tall); terrain.nature.add('rockL', rocks);
+  yield;
+  terrain.nature.add('pine', pines); yield; terrain.nature.add('pineTall', tall); yield; terrain.nature.add('rockL', rocks);
   for (const [x, , z, sc] of [...pines, ...tall]) ctx.colliders.push({ x, z, r: 0.1 * sc });
   for (const [x, , z, sc] of rocks) ctx.colliders.push({ x, z, r: 0.45 * sc });
 }
+export function plantIsland(ctx) { for (const _ of plantIslandSteps(ctx)); }
