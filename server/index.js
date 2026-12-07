@@ -44,6 +44,16 @@ app.get('/sw.js', (req, res) => { res.set('Cache-Control', 'no-cache'); res.send
 // Trang gốc mở thẳng Đảo Rubik 3D (game duy nhất; game 2D client/school/ chỉ còn lưu trữ, không liên kết)
 app.get(['/', '/index.html'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(ROOT, 'client', 'ocean.html')); });
 app.get('/manifest.webmanifest', (req, res) => { res.type('application/manifest+json'); res.sendFile(path.join(ROOT, 'client', 'manifest.webmanifest')); });
+app.get('/assets/manifest.json', (req, res) => {
+  const ls = (sub, rx) => { try { return fs.readdirSync(path.join(ROOT, 'client', 'assets', sub)).filter(f => rx.test(f)); } catch (e) { return []; } };
+  res.set('Cache-Control', 'no-cache').json({
+    lm: ls('baked', /\.lm\.json$/).map(f => f.replace(/\.lm\.json$/, '')),
+    bikes: ls('models/bikes', /^\d+\.glb$/).map(f => parseInt(f, 10)),
+    shops: ls('models/shops', /^\d+-ngoai\.glb$/).map(f => f.slice(0, 2)),
+    shopIn: ls('models/shops', /^\d+-trong\.glb$/).map(f => f.slice(0, 2)),
+    shopJson: ls('models/shops', /^\d+\.json$/).map(f => f.slice(0, 2)),
+  });
+});
 // Nén brotli/gzip (zlib có sẵn của Node, không thêm thư viện): JS, HTML, model .glb (meshopt được thiết kế để nén tiếp),
 // wasm… Nén 1 lần rồi giữ trong bộ nhớ (theo thời điểm sửa file). three.module.js 1,27 MB → ~0,25 MB qua mạng.
 const zlib = require('zlib');

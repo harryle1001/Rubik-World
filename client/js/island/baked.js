@@ -9,6 +9,7 @@
 //   → ngày/đêm/mùa đúng. Lưới có ảnh ánh sáng chỉ giữ 0,382 độ đậm AO đỉnh (bóng tiếp xúc cho nắng). Điện thoại / ?nolm: chỉ AO đỉnh như cũ.
 import * as THREE from 'three';
 import { CFG } from './config.js';
+import { getAssetManifest } from './asset-manifest.js';
 
 export const BAKE_K = 0.618;   // độ đậm bóng = 1/φ: màu × (1 − k·(1 − ao))
 
@@ -49,6 +50,8 @@ function lmMaterial(cache, m, tex, scale) {
 async function loadLightmap(zone) {
   if (CFG.isMobile || (typeof location !== 'undefined' && /[?&]nolm/.test(location.search))) return null;
   try {
+    const mf = await getAssetManifest();
+    if (mf && Array.isArray(mf.lm) && !mf.lm.includes(zone)) return null;
     const [rj, rb] = await Promise.all([fetch(`/assets/baked/${zone}.lm.json`), fetch(`/assets/baked/${zone}.lm.bin`)]);
     if (!rj.ok || !rb.ok) return null;
     const meta = await rj.json(), uv = new Uint16Array(await rb.arrayBuffer());

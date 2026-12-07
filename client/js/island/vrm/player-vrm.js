@@ -8,7 +8,7 @@ import { loadAvatar, houseOf, weakDevice } from './avatar.js';
 
 export function createPlayerVrm(ctx) {
   const P = ctx.player; let chibi = null, cur = null, busy = false, want = null, lastHouse = null;
-  const st = { loadMs: 0, active: false, weak: weakDevice() };
+  const st = { loadMs: 0, active: false, weak: weakDevice(), done: false };
   async function apply(L) {
     want = L; if (busy) return; busy = true;
     try {
@@ -24,7 +24,7 @@ export function createPlayerVrm(ctx) {
         if (ctx.prewarm) await ctx.prewarm(h.model);   // biên dịch shader + tải texture trước khi hiện → không khựng lần đầu quay camera (smooth.js)
         const old = cur; P.setHero(h); cur = h; st.active = true; lastHouse = houseOf(ctx, look); if (old) old.dispose();
       }
-    } finally { busy = false; }
+    } finally { busy = false; st.done = true; }
   }
   ctx.onAvatar = L => apply(L);
   // trả lời câu hỏi (learn.js phát 'learn:answer'): đúng → mắt cười 2,6 s; sai → ngạc nhiên 0,6 s rồi hơi buồn 1,6 s (nhẹ nhàng, không trách)
@@ -33,8 +33,8 @@ export function createPlayerVrm(ctx) {
     if (!cur) return; clearTimeout(feelT); const ok = ev.detail && ev.detail.ok;
     if (ok) cur.feel('happy', 2.618); else { cur.feel('surprised', 0.618); feelT = setTimeout(() => cur && cur.feel('sad', 1.618), 618); }
   });
-  // vào game xong (màn che đã mở hẳn) → nạp nhân vật anime
-  const iv = setInterval(() => { if (!ctx.warmed || !P.hero || ctx.loading && ctx.loading.veil) return; clearInterval(iv); setTimeout(() => apply(loadAvatar(ctx)), 600); }, 300);
+  // nạp nhân vật anime song song ngay khi xương cơ bản P.hero xong (dưới màn che lúc vào game → không khựng spin0)
+  const iv = setInterval(() => { if (!P.hero) return; clearInterval(iv); apply(loadAvatar(ctx)); }, 200);
   // đăng nhập tài khoản khác / lễ chọn nhà xong
   if (ctx.account) ctx.account.onChange(() => {
     const L = loadAvatar(ctx), h = houseOf(ctx, L);

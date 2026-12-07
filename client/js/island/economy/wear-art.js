@@ -37,7 +37,7 @@ function starN(r, d, n, col, m) {
 function recolor(g, f) { const p = g.attributes.position, c = g.attributes.color, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = f(v); c.setXYZ(i, k.r, k.g, k.b); } return g; }
 // vạt vải: mặt trụ hở (lưng + hai bên, chừa khe trước), f(v, u, t) uốn mép: u 0..1 quanh vạt, t 0 (cổ) … 1 (gấu)
 // rSh/ySh: vai — vạt xoè rộng ngay dưới cổ để khoác NGOÀI tay áo đồng phục (bán kính theo đoạn cổ → vai → gấu)
-const rAt = (o, y) => (o.rSh && y < o.yT && y > o.yB ? (y >= o.ySh ? o.rT + (o.rSh - o.rT) * Math.sqrt((o.yT - y) / (o.yT - o.ySh)) : o.rSh + (o.rB - o.rSh) * (o.ySh - y) / (o.ySh - o.yB)) : o.rT + (o.rB - o.rT) * (o.yT - y) / (o.yT - o.yB));
+const rAt = (o, y) => (o.rSh && y < o.yT && y > o.yB ? (y >= o.ySh ? o.rT + (o.rSh - o.rT) * Math.sqrt(Math.max(0, (o.yT - y) / (o.yT - o.ySh))) : o.rSh + (o.rB - o.rSh) * (o.ySh - y) / (o.ySh - o.yB)) : o.rT + (o.rB - o.rT) * (o.yT - y) / (o.yT - o.yB));
 function shell(o) {
   const { yT, yB, rT, rB, cz = 0, th = 1.4 * PI, nA = 21, sz = 0.82, f, col } = o, nY = o.nY || (o.rSh ? 8 : 4);
   const h = yT - yB, t0 = PI - th / 2, g = new THREE.CylinderGeometry(rT, rB, h, nA, nY, true, t0, th);
@@ -94,7 +94,7 @@ const CAPE = {
   },
   'cape-vang'(K) {   // Poncho thổ cẩm: tấm thoi chui đầu, nhọn trước/sau, 5 dải 3:1:2:1:3, 21 tua rua
     const s = K.S, yT = K.neckY + 0.01 * s, yB = K.hipsY + 0.02 * s, bands = [[3, 'rubikY'], [1, 'rubikR'], [2, 'shutter'], [1, 'flowerWhite'], [3, 'rubikY']], tot = 10, out = [];
-    const r = y => (0.1 + Math.min(1, Math.sqrt((yT - y) / (yT - K.shY + 0.03 * s))) * 0.14 + Math.max(0, (K.shY - 0.03 * s - y) / (yT - yB)) * 0.06) * s, dip = (u, t) => 0.11 * s * Math.abs(Math.cos(u * 2 * PI)) * t * t;
+    const r = y => (0.1 + Math.min(1, Math.sqrt(Math.max(0, (yT - y) / (yT - K.shY + 0.03 * s)))) * 0.14 + Math.max(0, (K.shY - 0.03 * s - y) / (yT - yB)) * 0.06) * s, dip = (u, t) => 0.11 * s * Math.abs(Math.cos(u * 2 * PI)) * t * t;
     let acc = 0;
     for (const [n, ck] of bands) { const y0 = yT - (yT - yB) * acc / tot, y1 = yT - (yT - yB) * (acc + n) / tot, T0 = acc / tot, T1 = (acc + n) / tot; acc += n;
       out.push({ b: 'chest', sw: 1, kind: 'shell', g: shell({ yT: y0, yB: y1, rT: r(y0), rB: r(y1), cz: K.chestZ, th: 2 * PI, nA: 32, nY: 1, sz: 0.85, f: (v, u, t) => { v.y -= dip(u, T0 + (T1 - T0) * t); }, col: C(ck) }) }); }
@@ -268,7 +268,7 @@ const D2 = {
       { b: 'chest', g: part(new THREE.TorusGeometry(0.072 * s, 0.005 * s, 3, 13), C('brass'), M(0, K.neckY + 0.055 * s, K.chestZ, PI / 2)) }];
     const yT = K.hipsY + 0.06 * s, L = yT - (K.kneeY - 0.2 * s);   // 2 tà: xoè ra ngoài váy (cong 0,13 ở gấu), tà trước theo hông
     for (const [z, b, sw, dir] of [[K.chestZ + 0.12 * s, 'hips', 0, 1], [K.chestZ - 0.12 * s, 'chest', 1, -1]])
-      out.push({ b, sw, kind: 'shell', g: part(warp(new THREE.BoxGeometry(0.24 * s, L, 0.008 * s, 3, 8, 1), v => { const t = (L / 2 - v.y) / L; v.x *= 1 + 0.15 * t; v.z += dir * 0.13 * s * Math.sqrt(t); }), C('rubikB'), M(0, yT - L / 2, z)) });
+      out.push({ b, sw, kind: 'shell', g: part(warp(new THREE.BoxGeometry(0.24 * s, L, 0.008 * s, 3, 8, 1), v => { const t = Math.max(0, (L / 2 - v.y) / L); v.x *= 1 + 0.15 * t; v.z += dir * 0.13 * s * Math.sqrt(t); }), C('rubikB'), M(0, yT - L / 2, z)) });
     const a = V(0, K.neckY - 0.02 * s, fz), b2 = V(-0.1 * s, K.shY - 0.08 * s, fz + 0.01 * s); out.push({ b: 'chest', g: rod(a, b2, 0.003 * s, C('brass'), 3) });
     for (let i = 0; i < 5; i++) { const p = a.clone().lerp(b2, (i + 0.5) / 5); out.push({ b: 'chest', g: part(new THREE.IcosahedronGeometry(0.007 * s, 0), C('brass'), M(p.x, p.y, p.z + 0.004 * s)) }); }
     return out;

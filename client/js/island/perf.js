@@ -176,7 +176,7 @@ export function createPerf(ctx) {
     snapShadow(); if (ctx.sky) updateGlass(ctx.sky.state.night);   // kính cửa sổ chung ngày → đêm (standard.js)
     thaw();
     if ((tScan += dt) > 3) { tScan = 0; scan(); }
-    const t0 = performance.now(), budget = first ? 1e9 : 1.5; if (pending.length) first = false;   // lần quét đầu (đang vào game): đăng ký hết ngay
+    const t0 = performance.now(), budget = first ? (ctx.loading && ctx.loading.veil ? 50 : 2) : 1.5; if (pending.length && first && !(ctx.loading && ctx.loading.veil)) first = false;   // chia nhỏ ngoài màn tải, không dồn hàng trăm vật vào 1 khung đầu
     while (pending.length && performance.now() - t0 < budget) { const o = pending.pop(); delete o.userData._pq; register(o); }   // ≤ 1,5 ms/khung
     lastDt = dt; if (job || splitQ.length) splitStep();
     camera.getWorldPosition(cam);

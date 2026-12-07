@@ -14,7 +14,7 @@ export function createDecks(ctx, T) {
 
   // đo boong 1 loại tàu: lưới ô 0,5 m trong hộp bao model (hệ cục bộ tàu); mỗi ô bắn 1 tia thẳng đứng → mặt NGỬA thấp nhất = sàn
   // có khoảng trống ≥ 1,1 m phía trên (lòng phà, sàn cabin, sàn ghe trên lớp ván…); không có → ô chặn (cabin kín, ngoài mạn)
-  const CS = 0.5;
+  const CS = 0.6;
   function measure(kind) {
     const parts = fleet.parts[kind]; if (!parts || !parts.length) return null;
     const box = new THREE.Box3(), meshes = [], down = new THREE.Vector3(0, -1, 0), n = new THREE.Vector3();
@@ -38,8 +38,14 @@ export function createDecks(ctx, T) {
   function attach() {
     fleet = ctx.sea && ctx.sea.fleet; if (!fleet || !fleet.parts) return false;
     let missing = false;
-    for (const kind in KINDS) { if (decks.some(d => d.kind === kind)) continue; const list = fleet.byKind[kind]; if (!list) continue; const m = measure(kind); if (!m) { missing = true; continue; }
-      for (const v of list) decks.push({ kind, v, ...m, inv: new THREE.Matrix4(), f: -1 }); }
+    for (const kind in KINDS) {
+      if (decks.some(d => d.kind === kind)) continue;
+      const list = fleet.byKind[kind]; if (!list) continue;
+      const m = measure(kind);
+      if (!m) { missing = true; continue; }
+      for (const v of list) decks.push({ kind, v, ...m, inv: new THREE.Matrix4(), f: -1 });
+      if (!(ctx.loading && ctx.loading.veil)) return false; // 1 loại tàu / khung khi đang chơi → tránh khựng 600 ms dồn cả 5 loại vào 1 khung
+    }
     return !missing;
   }
   // nghịch đảo ma trận tàu (tính 1 lần/khung/tàu khi cần)
@@ -62,7 +68,7 @@ export function createDecks(ctx, T) {
     get ride() { return ride; },
     pre() {
       frame++;
-      if (!ready && (++tries % 30) === 1) ready = attach();
+      if (!ready && (++tries % 6) === 1) ready = attach();
     },
     // cuối khung (sau khi người chơi đi): đang đứng trên boong nào → lưu toạ độ cục bộ; giữ trong thành boong
     post() {

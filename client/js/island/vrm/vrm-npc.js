@@ -93,7 +93,7 @@ export function createVrmNpc(ctx) {
     for (const e of reg) { e.d = st.on && e.hero !== me && !e.fail && inScene(e.hero.model) ? e.hero.model.getWorldPosition(Q).distanceTo(P) : 1e9; }
     const order = reg.filter(e => e.d < FAR + (e.vrm ? HY : 0)).sort((a, b) => a.d - b.d).slice(0, cap), want = new Set(order);
     for (const e of reg) if (e.vrm && !want.has(e)) detach(e);
-    if (!loading && performance.now() - lastLoad > GAP * 1000) { const next = order.find(e => !e.vrm); if (next) load(next); }
+    if (!loading && readyVrm && performance.now() - lastLoad > GAP * 1000) { const next = order.find(e => !e.vrm); if (next) load(next); }
     for (const e of reg) if (e.vrm) lod(e);
   }
   function lod(e) {
@@ -103,6 +103,6 @@ export function createVrmNpc(ctx) {
     const sh = e.d < 13; if (v._sh !== sh) { v._sh = sh; v.model.traverse(o => { if (o.isMesh && o.userData.cast0 === undefined) o.userData.cast0 = o.castShadow; if (o.isMesh) o.castShadow = sh && o.userData.cast0; }); }
   }
   // tải trước file VRM mobile (mạng) 5 s SAU khi màn che mở (trước: lúc còn màn che → 3,8 MB tranh băng thông với model khu đang nạp, 4G vào chơi chậm ~3 s); parse khi cần
-  let lift = 0; const iv = setInterval(() => { if (!ctx.warmed || ctx.loading && ctx.loading.veil) { lift = 0; return; } if (++lift < 5) return; clearInterval(iv); const c = navigator.connection; if (st.on && !(c && (c.saveData || /2g|3g/.test(c.effectiveType || '')))) for (const id of ['victoria', 'vivi', 'hair-m']) prefetch(id, 'mobile'); }, 1000);   // mạng yếu / tiết kiệm dữ liệu: chỉ tải khi gặp
+  let readyVrm = false, lift = 0; const iv = setInterval(() => { if (!ctx.warmed || (ctx.loading && ctx.loading.veil) || (ctx.player && ctx.player.frozen)) { lift = 0; return; } if (++lift < 8) return; readyVrm = true; clearInterval(iv); const c = navigator.connection; if (st.on && !(c && (c.saveData || /2g|3g/.test(c.effectiveType || '')))) for (const id of ['victoria', 'vivi', 'hair-m']) prefetch(id, 'mobile'); }, 1000);   // mạng yếu / tiết kiệm dữ liệu: chỉ tải khi gặp
   return Object.assign(st, { update, reg, setOn(on) { st.on = on; if (!on) for (const e of reg) detach(e); } });
 }
