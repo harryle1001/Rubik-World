@@ -11,7 +11,7 @@ import { isOutlineMat } from './style.js';
 export const CS = 0.25;                 // cạnh ô (m)
 const CN = 64, CM = CS * CN, Q = 32;    // ô/chunk · cạnh chunk (16 m) · lượng tử độ cao 1/32 m (Int16)
 export const LOW = 0.3, HEAD = 1.4;     // vật/mép cao ≤ 0,3 m trên chân (cỏ, hoa, nấm, gờ thấp): bước qua · đáy vật cao hơn đầu 1,4 m: đi dưới
-const GAP = 1.7 * Q, SCAN = 0.809, BUDGET = CFG.isMobile ? 0.25 : 0.5;   // ms/khung cho việc nền (lập chỉ mục, vẽ chunk)
+const GAP = 1.7 * Q, SCAN = 2.0, BUDGET = CFG.isMobile ? 0.25 : 0.5;   // ms/khung cho việc nền (lập chỉ mục, vẽ chunk)
 // nature-*: cây/đá/bụi của terrain.js đổi bản sao theo khoảng cách người chơi → đã có collider tròn riêng (terrain.js), không quét
 // person-*: người (NPC) đứng/ngồi yên vẫn là vật động — không đăng ký
 const SKIP_NAME = /^(ground|seafloor|ocean|sky|nature-|person)|water|grass|flower|fern|reed|vine|ivy|moss|kelp|seaweed/i, EMPTY_LO = 32767, EMPTY_HI = -32768;
@@ -135,27 +135,10 @@ export function createCollide(ctx) {
   const _bs = new THREE.Sphere();
   function nearNew(o) { const P = ctx.player && ctx.player.pos; if (!P || o.isInstancedMesh) return true; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
     _bs.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); return Math.hypot(_bs.center.x - P.x, _bs.center.z - P.z) - _bs.radius < 60; }
-  function scan() {
-    scanId++; const skipRoot = ctx.player && ctx.player.root;
-    stack.length = 0; stack.push(ctx.scene);
-    while (stack.length) {
-      const o = stack.pop();
-      if (!o.visible || o === skipRoot || o.isBone || o.isSkinnedMesh || o.userData.outline || o.userData.noCollide || dead.has(o) || SKIP_NAME.test(o.name)) continue;
-      for (let i = 0; i < o.children.length; i++) stack.push(o.children[i]);
-      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || (Array.isArray(o.material) ? !o.material.every(solid) : !solid(o.material))) continue;
-      if (o.isInstancedMesh && o.count === 0) continue;
-      let s = src.get(o); const sg = sig(o);
-      if (!s) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); src.set(o, s = { o, sg, seen: scanId, state: 0, moves: 0, b: new Map(), ti: 0 });
-        if (nearNew(o)) { s.state = 1; pending.push(s); }   // vật mới gần người chơi: đăng ký NGAY (không chờ lần quét 2) — vật động sẽ tự bị gỡ khi đổi chỗ
-        continue; }
-      s.seen = scanId; if (s.hid) { s.hid = false; if (s.sg === sg) { s.state = 1; s.ti = 0; pending.push(s); continue; } }   // hiện lại, không đổi chỗ: đăng ký ngay
-      if (s.sg !== sg) {   // vừa di chuyển / đổi bản sao (cây nạp theo ô đất…): gỡ rồi đăng ký lại; đổi ở 3 lần quét LIÊN TIẾP → vật động (người, xe, thuyền, chim…) bỏ hẳn
-        s.sg = sg; if (s.state) unregister(s); if (++s.moves >= 3) { dead.add(o); src.delete(o); } continue;
-      }
-      s.moves = 0;
-      if (s.state === 0) { s.state = 1; s.ti = 0; pending.push(s); }   // đứng yên qua 2 lần quét → lập chỉ mục
-    }
-    for (const s of src.values()) if (s.seen !== scanId && !s.hid) { if (s.state) unregister(s); s.hid = true; }   // bị ẩn: gỡ, nhớ chỗ (hiện lại đăng ký ngay) · đã gỡ khỏi cảnh: quên
+  let scanCurId = 0, scanStack = null, scanSkipRoot = null;
+  function finishScan() {
+    scanStack = null; const id = scanCurId;
+    for (const s of src.values()) if (s.seen !== id && !s.hid) { if (s.state) unregister(s); s.hid = true; }   // bị ẩn: gỡ, nhớ chỗ (hiện lại đăng ký ngay) · đã gỡ khỏi cảnh: quên
     for (const s of src.values()) if (s.hid) { let r = s.o; while (r.parent) r = r.parent; if (r !== ctx.scene) src.delete(s.o); }   // nhóm đã rời cảnh (vùng xa gỡ ra): quên hẳn
     { let k = 0; for (const s of pending) if (s.state === 1 && src.get(s.o) === s) pending[k++] = s; pending.length = k; }   // hàng chờ: bỏ nguồn đã gỡ/ẩn (không giữ tham chiếu tới khu đã dỡ)
     // nguồn chờ lập chỉ mục: gần người chơi trước
@@ -164,6 +147,31 @@ export function createCollide(ctx) {
       q.d = q.o.isInstancedMesh ? instD(q.o, e, P) : Math.max(0, Math.hypot(e[12] + g.boundingSphere.center.x - P.x, e[14] + g.boundingSphere.center.z - P.z) - g.boundingSphere.radius * Math.hypot(e[0], e[1], e[2])); }
       pending.sort((a, b) => a.d - b.d); }
   }
+  function scanStep(budget) {
+    if (!scanStack) { scanId++; scanCurId = scanId; scanSkipRoot = ctx.player && ctx.player.root; scanStack = [ctx.scene]; }
+    const id = scanCurId, skipRoot = scanSkipRoot, t0 = performance.now();
+    let count = 0;
+    while (scanStack.length) {
+      const o = scanStack.pop();
+      if (!o.visible || o === skipRoot || o.isBone || o.isSkinnedMesh || o.userData.outline || o.userData.noCollide || dead.has(o) || SKIP_NAME.test(o.name)) continue;
+      const ch = o.children;
+      for (let i = 0; i < ch.length; i++) scanStack.push(ch[i]);
+      if (o.isMesh && o.geometry && o.geometry.attributes.position && (Array.isArray(o.material) ? o.material.every(solid) : solid(o.material)) && !(o.isInstancedMesh && o.count === 0)) {
+        let s = src.get(o); const sg = sig(o);
+        if (!s) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); src.set(o, s = { o, sg, seen: id, state: 0, moves: 0, b: new Map(), ti: 0 });
+          if (nearNew(o)) { s.state = 1; pending.push(s); }   // vật mới gần người chơi: đăng ký NGAY (không chờ lần quét 2) — vật động sẽ tự bị gỡ khi đổi chỗ
+        } else {
+          s.seen = id;
+          if (s.hid) { s.hid = false; if (s.sg === sg) { s.state = 1; s.ti = 0; pending.push(s); } }
+          else if (s.sg !== sg) { s.sg = sg; if (s.state) unregister(s); if (++s.moves >= 3) { dead.add(o); src.delete(o); } }
+          else { s.moves = 0; if (s.state === 0) { s.state = 1; s.ti = 0; pending.push(s); } }
+        }
+      }
+      if ((++count & 63) === 0 && performance.now() - t0 > budget) return false;
+    }
+    finishScan(); return true;
+  }
+  function scan() { scanStack = null; scanStep(1e9); }
   // nạp chunk trong BUILD m quanh người chơi (gần trước), bỏ chunk xa hơn DROP m
   const BUILD = 40, DROP = 72, want = [];
   function plan() {
@@ -257,11 +265,12 @@ export function createCollide(ctx) {
     if (wasUp) { wasUp = false; nextScan = Math.min(nextScan, now); }   // hạ thấp: quét ngay
     // vừa vào game / dịch chuyển > 12 m trong 1 khung: làm nóng ngay (≤ 150 ms điện thoại, 250 ms máy tính — 1 lần lúc dịch chuyển, thường có màn mờ che), rồi 3 s quét dày + ngân sách ×4 (khu vừa dựng xong cũng kịp chặn)
     const P = pl && pl.pos; if (P) { if (Math.abs(P.x - lx) + Math.abs(P.z - lz) > 12) { warm(lastU && lx < 1e8 ? (CFG.isMobile ? 150 : 250) : (CFG.isMobile ? 400 : 600)); boost = now + 3000; nextScan = now + 200; } lx = P.x; lz = P.z; }
-    // KHẨN: ô lưới quanh chân (± 2 m) chưa dựng/đang chờ dựng lại, hoặc vật trong 6 m chưa lập chỉ mục → làm ngay trong khung này (không đợi việc nền)
-    if (P) { let urgent = pending.length > 0 && pending[0].state === 1 && pending[0].d < 6; for (let dx = -2; dx <= 2 && !urgent; dx += 2) for (let dz = -2; dz <= 2 && !urgent; dz += 2) { const k = ck(Math.floor((P.x + dx) / CM), Math.floor((P.z + dz) / CM)); if (!chunks.has(k) || dirty.has(k)) urgent = true; }
-      if (urgent) { plan(); nextPlan = now + 100; work(CFG.isMobile ? 20 : 30); return; } }
+    // KHẨN: ô lưới ngay dưới chân chưa dựng/đang chờ dựng lại → dựng nhanh theo ngân sách nhỏ (≤ 4 ms ĐT)
+    if (P) { const kc = ck(Math.floor(P.x / CM), Math.floor(P.z / CM));
+      if (!chunks.has(kc) || dirty.has(kc)) { plan(); nextPlan = now + 100; work(CFG.isMobile ? 4 : 8); return; } }
     const hot = now < boost;
-    if (now >= nextScan) { nextScan = now + (hot ? 200 : nextScan ? SCAN * 1000 : 500); scan(); return; }
+    if (scanStack) { if (scanStep(hot ? 1.0 : 0.4)) nextScan = now + (hot ? 500 : SCAN * 1000); return; }
+    if (now >= nextScan) { if (scanStep(hot ? 1.0 : 0.4)) nextScan = now + (hot ? 500 : SCAN * 1000); return; }
     if (now >= nextPlan) { nextPlan = now + (hot ? 100 : 250); plan(); }
     work(BUDGET * Math.min(8, Math.max(1, el / 16.7)) * (hot ? 4 : pending.length > 55 ? 3 : 1));   // máy chậm (khung dài): giữ cùng tỉ lệ ≈ 1,5 % thời gian; hàng chờ dài (vừa vào game/vùng mới) ×3 → vật kịp chặn, không đi xuyên
   }

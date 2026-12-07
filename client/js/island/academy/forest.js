@@ -177,10 +177,10 @@ export function createForest(ctx) {
     }
     const now = d < -8; if (now && !inside && !greeted) { greeted = true; ctx.toast('🌲 <b>Rừng Phép Thuật</b> — cây cổ thụ, nấm phát sáng, hoa đổi màu… Đi theo đường đèn lồng tới <b>hồ</b>. Có <b>13 bí mật</b> đang chờ em!', 6500); } inside = now;
     if (!F) return;
+    if (d > 89) { for (const q of plugs) q.update && q.update(dt, t, F, d); return; }
     const n = night();
     F.glowMat.opacity = 0.15 + 0.85 * n; F.runeMat.opacity = 0.45 + 0.5 * n * (0.8 + 0.2 * Math.sin(t * 2.1));
     for (const m of F.glowMush) m.emissiveIntensity = 0.12 + 0.9 * n * (0.85 + 0.15 * Math.sin(t * 1.3));
-    if (d > 89) { for (const q of plugs) q.update && q.update(dt, t, F, d); return; }
     // sương + đom đóm + dây leo
     const [lx, lz] = toWorld(FL.u, FL.v);
     F.ms.forEach((m, i) => { m.a += m.sp * dt; o.position.set(lx + Math.sin(m.a) * m.r, m.y, lz + Math.cos(m.a) * m.r); o.rotation.set(0, m.a * 2, 0); o.scale.set(m.sz, 1, m.sz * 0.618); o.updateMatrix(); F.mist.setMatrixAt(i, o.matrix); });

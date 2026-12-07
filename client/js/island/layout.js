@@ -78,8 +78,8 @@ export function to3(x, y, hintX = x) {
   return [b.o[0] + (cx - b.x2[0]) * S, b.o[1] + (cy - b.y2[0]) * S];
 }
 // 3D → 2D (null nếu không thuộc khối nào)
-export function to2(x, z) {
-  for (const b of BLOCKS) { const r = b.r; if (x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) return [b.x2[0] + (x - b.o[0]) / S, b.y2[0] + (z - b.o[1]) / S]; }
+export function to2(x, z, out) {
+  for (const b of BLOCKS) { const r = b.r; if (x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) { const u = b.x2[0] + (x - b.o[0]) / S, v = b.y2[0] + (z - b.o[1]) / S; if (out) { out[0] = u; out[1] = v; return out; } return [u, v]; } }
   return null;
 }
 // khoảng cách tới khu đất gần nhất (0 nếu ở trong)
@@ -107,19 +107,37 @@ export const RADIALS = Array.from({ length: ZONES_N }, (_, k) => {
 });
 // khoảng cách tới tim đường gần nhất (đường vòng hoặc đường hướng tâm)
 export function roadDist(x, z) {
-  let d = Math.abs(Math.hypot(x, z) - RING_ROAD_R);
-  for (const R of RADIALS) { const t = clamp(x * R.c + z * R.s, R.r0, R.r1); d = Math.min(d, Math.hypot(x - R.c * t, z - R.s * t)); }
-  return d;
+  let d2 = (Math.hypot(x, z) - RING_ROAD_R) ** 2;
+  for (let i = 0; i < RADIALS.length; i++) { const R = RADIALS[i], t = clamp(x * R.c + z * R.s, R.r0, R.r1), dx = x - R.c * t, dz = z - R.s * t, q = dx * dx + dz * dz; if (q < d2) d2 = q; }
+  return Math.sqrt(d2);
 }
+const LOT_R_MIN2 = (LOT_R0 - 2) * (LOT_R0 - 2), LOT_R_MAX = LOT_R0 + LOT_L + 4;
 // có nằm trong lô đất nào (kể cả sân vườn) không → trả về lô
-export function lotAt(x, z, m = 0) { for (const L of LOTS) { const [u, v] = worldToLot(L, x, z); if (Math.abs(u) < LOT_W / 2 + m && Math.abs(v) < LOT_L / 2 + m) return L; } return null; }
+export function lotAt(x, z, m = 0) {
+  const r2 = x * x + z * z;
+  if (m === 0 && (r2 < LOT_R_MIN2 || r2 > LOT_R_MAX * LOT_R_MAX)) return null;
+  const hw = LOT_W / 2 + m, hl = LOT_L / 2 + m;
+  for (let i = 0; i < LOTS.length; i++) { const L = LOTS[i], dx = x - L.cx, dz = z - L.cz, u = dx * L.cos - dz * L.sin, v = dx * L.sin + dz * L.cos; if (u > -hw && u < hw && v > -hl && v < hl) return L; }
+  return null;
+}
 // nền nhà (trong lô) có trùng điểm không
-export function houseAt(x, z, m = 0) { for (const L of HOUSE_LOTS) { const [u, v] = worldToLot(L, x, z); if (Math.abs(u) < HOUSE_W / 2 + m && v > -LOT_L / 2 + LOT_BACK - m && v < HOUSE_V1 + m) return L; } return null; }
+export function houseAt(x, z, m = 0) {
+  const r2 = x * x + z * z;
+  if (m === 0 && (r2 < LOT_R_MIN2 || r2 > LOT_R_MAX * LOT_R_MAX)) return null;
+  const hw = HOUSE_W / 2 + m, v0 = -LOT_L / 2 + LOT_BACK - m, v1 = HOUSE_V1 + m;
+  for (let i = 0; i < HOUSE_LOTS.length; i++) { const L = HOUSE_LOTS[i], dx = x - L.cx, dz = z - L.cz, u = dx * L.cos - dz * L.sin, v = dx * L.sin + dz * L.cos; if (u > -hw && u < hw && v > v0 && v < v1) return L; }
+  return null;
+}
 // hồ bán nguyệt phía nam trường
 export const LAGOON = { x: 0, z: A[3], r: LAGOON_R };
 export const lagoonDist = (x, z) => z < LAGOON.z ? 1e9 : Math.hypot(x - LAGOON.x, z - LAGOON.z) - LAGOON.r;
 // đất bằng ở cao độ TOWN_Y ngoài các khu (đường, lô đất) — terrain.js làm phẳng, school-town.js cho đứng đúng cao độ
-export const onFlat = (x, z, m = 0) => roadDist(x, z) < ROAD_W / 2 + m || !!lotAt(x, z, m) || !!meadowAt(x, z, m) || pathDist(x, z) < PATH_W / 2 + m || campusDist(x, z) <= m || shops5At(x, z, m);
+const FLAT_MAX = RING + 10;
+export const onFlat = (x, z, m = 0) => {
+  const rLim = FLAT_MAX + m;
+  if (x * x + z * z > rLim * rLim) return false;
+  return campusDist(x, z) <= m || shops5At(x, z, m) || !!meadowAt(x, z, m) || !!lotAt(x, z, m) || roadDist(x, z) < ROAD_W / 2 + m || pathDist(x, z) < PATH_W / 2 + m;
+};
 // khoảng cách tới vùng làm phẳng (0 = ở trong): đĩa thị trấn quanh trường + dải đường hướng tâm + vùng bắc mới (z ≤ A[1], r ≤ CAMPUS_N.rMax + 3)
 export const TOWN_DISC = LOT_R0 + LOT_L + 8;
 export function flatDist(x, z) {
@@ -150,7 +168,14 @@ for (const M of MEADOWS) {
   M.path = { ax: M.x + ux * M.r * 0.7, az: M.z + uz * M.r * 0.7, bx: best.x - ux * ROAD_W / 2, bz: best.z - uz * ROAD_W / 2, ry: Math.atan2(ux, uz) };
 }
 export const PATH_W = 1.6;
-export const pathDist = (x, z) => { let d = 1e9; for (const M of MEADOWS) d = Math.min(d, segDist(x, z, M.path.ax, M.path.az, M.path.bx, M.path.bz)); return d; };
+export const pathDist = (x, z) => {
+  let d2 = 1e18;
+  for (let i = 0; i < MEADOWS.length; i++) {
+    const p = MEADOWS[i].path, dx = p.bx - p.ax, dz = p.bz - p.az, t = clamp(((x - p.ax) * dx + (z - p.az) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+    const ex = x - p.ax - dx * t, ez = z - p.az - dz * t, q = ex * ex + ez * ez; if (q < d2) d2 = q;
+  }
+  return Math.sqrt(d2);
+};
 // VÙNG CẤM TRỒNG CÂY/ĐÁ/HOA ngẫu nhiên: trong khu, lô đất, đường (+ lề), hồ, sân đền, vườn tròn, phố 5 tiệm
 export function blocked(x, z, m = 0) {
   if (meadowAt(x, z, m) || pathDist(x, z) < PATH_W / 2 + m + 0.5) return true;

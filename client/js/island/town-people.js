@@ -105,7 +105,7 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
     if ((selT -= dt) <= 0) {   // chọn POOL người gần nhất: tính thưa 0,25 s/lần (người đi chậm, không cần mỗi khung)
       selT = 0.25;
       const list = []; for (const a of RS.agents) if (a.visible && !a.inSub) list.push(a); for (const n of RS.npcs) if (RS.npcShown(n)) list.push(n);
-      near = list.filter(a => a.y > Y_MIN && a.y < Y_MAX).map(a => { const [x, z] = P(a.x, a.y); return [a, Math.hypot(x - p.x, z - p.z)]; }).filter(q => q[1] < 70).sort((a, b) => a[1] - b[1]).slice(0, POOL).map(q => q[0]);
+      near = list.filter(a => a.y > Y_MIN && a.y < Y_MAX).map(a => { const [x, z] = P(a.x, a.y); return [a, Math.hypot(x - p.x, z - p.z)]; }).filter(q => q[1] < (CFG.isMobile ? 60 : 70)).sort((a, b) => a[1] - b[1]).slice(0, POOL).map(q => q[0]);
       const want = new Set(near); if (ctx.talkHold && ctx.talkHold.a) want.add(ctx.talkHold.a);   // đang nói chuyện: không đổi người trong pool
       for (const e of pool) if (e.a && !want.has(e.a)) { e.a = null; e.hero.model.visible = false; if (e.seat) { e.seat.by = null; e.seat = null; } }
       for (const a of near) {
@@ -136,14 +136,20 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
         const ex = A.px - B.px, ez = A.pz - B.pz, d2 = ex * ex + ez * ez; if (d2 > 0.81 || d2 < 1e-6) continue; const d = Math.sqrt(d2), k = (0.9 - d) * 0.5 / d;
         A.sx += ex * k; A.sz += ez * k; B.sx -= ex * k; B.sz -= ez * k; } }
     for (const e of pool) {
-      if (!e.a) continue; const a = e.a;
+      if (!e.a) continue; const a = e.a, m = e.hero.model;
+      const far = e.d > LOD_D && !e.seat && !e.a.cycling && !e.a.boat && !a._floor;
+      if (far) {
+        e.farDt = (e.farDt || 0) + dt;
+        if (e.farDt < 0.1 && !m.visible && e.gy !== undefined) { impPut(e, e.gx, e.gy, e.gz, e.yaw, 0); continue; }
+      }
+      const edt = far ? (e.farDt || dt) : dt; if (far) e.farDt = 0;
       // toạ độ 3D đệm theo vị trí 2D (người đứng yên/ngồi không đổi → không gọi to3, không tạo mảng mới mỗi khung)
       if (a._px !== a.x || a._py !== a.y) { a._p3 = P(a.x, a.y); a._px = a.x; a._py = a.y; } let x = a._p3[0], z = a._p3[1];
       // vị trí hiển thị: lò xo giảm chấn bám theo mô phỏng 2D (đi theo đường cong mượt, tăng/giảm tốc mềm); lệch xa > 4 m thì đặt lại
       const hold = ctx.talkHold === e;   // đang nói chuyện với người chơi (teacher-quiz.js): đứng lại, quay mặt về phía người chơi
-      if (hold) { x = e.px; z = e.pz; e.kx.v = e.kz.v = 0; } else if (Math.hypot(x - e.px, z - e.pz) > 4) { e.kx.v = e.kz.v = 0; } else { x = damp(e.px, x, e.kx, T.soft, dt); z = damp(e.pz, z, e.kz, T.soft, dt); }
+      if (hold) { x = e.px; z = e.pz; e.kx.v = e.kz.v = 0; } else if (Math.hypot(x - e.px, z - e.pz) > 4) { e.kx.v = e.kz.v = 0; } else { x = damp(e.px, x, e.kx, T.soft, edt); z = damp(e.pz, z, e.kz, T.soft, edt); }
       const dx = e.kx.v, dz = e.kz.v; e.spd = Math.min(9, Math.hypot(dx, dz));
-      e.ox = damp(e.ox, Math.max(-0.618, Math.min(0.618, e.sx)), e.kox, T.slow, dt); e.oz = damp(e.oz, Math.max(-0.618, Math.min(0.618, e.sz)), e.koz, T.slow, dt);
+      e.ox = damp(e.ox, Math.max(-0.618, Math.min(0.618, e.sx)), e.kox, T.slow, edt); e.oz = damp(e.oz, Math.max(-0.618, Math.min(0.618, e.sz)), e.koz, T.slow, edt);
       const dist = e.d = Math.hypot(x - p.x, z - p.z), moving = !hold && a.moving && e.spd > 0.2;
       if (a._kc !== a.kind) { a._kc = a.kind; a._floor = /sun|picnic|camp|fishing/.test(a.kind || ''); }
       let sit = a.cycling || a.boat || a.kind === 'bike' ? 'drive' : a._floor ? 'floor' : false; // floor: ngồi bệt trên cát/cỏ
@@ -155,12 +161,15 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
       else if (e.spd > 0.25) face = Math.atan2(dx, dz);
       else if (e.partner && e.partner.a && !(e.react && !e.react.quiet) && now >= (e.faceT || 0)) face = Math.atan2(e.partner.px - x, e.partner.pz - z); // nói chuyện: quay vào nhau
       else if ((dist < 4 || (e.react && !e.react.quiet) || now < (e.faceT || 0)) && !sit) face = Math.atan2(p.x - x, p.z - z); // đứng gần / đang đáp lại cử chỉ → quay về phía người chơi
-      if (face !== null) e.yaw = dampAngle(e.yaw, face, e.ky, T.soft, dt, 2 * Math.PI); else e.ky.v = 0; // rẽ mềm, quay tối đa 1 vòng/s
-      e.px = x; e.pz = z; const m = e.hero.model, gy = groundY(gx, gz); m.position.set(gx, gy + (e.seat ? SEAT_Y : 0), gz); m.rotation.y = e.yaw; m.visible = !(ctx.mgHide && ctx.mgHide(gx, gz));   // khu mini game: ẩn người đi ngang
+      if (face !== null) e.yaw = dampAngle(e.yaw, face, e.ky, T.soft, edt, 2 * Math.PI); else e.ky.v = 0; // rẽ mềm, quay tối đa 1 vòng/s
+      e.px = x; e.pz = z; e.gx = gx; e.gz = gz;
+      if (e.gy === undefined || Math.abs(gx - e.gyX) + Math.abs(gz - e.gyZ) > 0.25) { e.gy = groundY(gx, gz); e.gyX = gx; e.gyZ = gz; }
+      const gy = e.gy;
+      m.position.set(gx, gy + (e.seat ? SEAT_Y : 0), gz); m.rotation.y = e.yaw; m.visible = !(ctx.mgHide && ctx.mgHide(gx, gz));   // khu mini game: ẩn người đi ngang
       // người đạp xe: gắn xe đạp thật dưới người (bù tỉ lệ model), nâng người lên yên; bánh + bàn đạp quay theo tốc độ
       const bk = sit === 'drive' && !a.boat; if (bk && !e.bike) { e.bike = makeBike([0, 2, 4, 5, 7, 15][(e.tick + pool.indexOf(e)) % 6]); e.bike.group.name = 'npc-bike'; m.add(e.bike.group); }
       if (e.bike) { const B = e.bike, M = B.mode, s = m.scale.x; if (B.group.visible && !bk) rideReset(e.hero); B.group.visible = bk; if (bk) { B.group.scale.setScalar(1 / s); B.group.position.set(0, -M.seat / s, -M.seatZ / s); m.position.y += M.seat;
-        const v = moving ? e.spd : 0; for (const w of B.wheels) w.m.rotation.x += v * dt / w.r; B.crank.rotation.x += cadence(v, B.wheels[B.ride.drive].r, B.ride.gear) * 2 * Math.PI * dt; } }
+        const v = moving ? e.spd : 0; for (const w of B.wheels) w.m.rotation.x += v * edt / w.r; B.crank.rotation.x += cadence(v, B.wheels[B.ride.drive].r, B.ride.gear) * 2 * Math.PI * edt; } }
       // đứng nói chuyện: 2 người đứng yên cách nhau < 1.8 m (kiểm tra thưa, 0.6 s/lần)
       if (doTalk) {
         e.partner = null;
@@ -175,13 +184,13 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
       if (e.goalAt && now >= e.goalAt) { e.goalAt = 0; if (dist < 5) { const ck = ctx.school && ctx.school.clock; say(e, goal(a, e.goalRole, ck ? ck.period() : 'dem')); } }   // mục tiêu: bong bóng thứ 2
       if (e.react && now >= e.react.at) { const r = e.react; e.react = null; if (!sit) { emote(e.hero, e.st, r.g); if (!r.quiet) { say(e, r.b); e.greet = Math.max(e.greet, now + 8000); e.faceT = now + 2600; } } }   // đáp lại cử chỉ (người chơi / bạn đang nói)
       if ((dist > LOD_D || !e.full) && !sit && !e.seat && m.visible) {   // xa / quá số người vẽ đầy đủ: hình khối LOD, bỏ qua animation (dồn thời gian cho lúc lại gần)
-        m.visible = false; impPut(e, gx, gy, gz, e.yaw, moving ? Math.abs(Math.sin(now * 0.012 + e.tick)) * 0.05 : 0); e.an.acc = Math.min(1, (e.an.acc || 0) + dt);
+        m.visible = false; impPut(e, gx, gy, gz, e.yaw, moving ? Math.abs(Math.sin(now * 0.012 + e.tick)) * 0.05 : 0); e.an.acc = Math.min(1, (e.an.acc || 0) + edt);
         setOutline(e.hero, false); continue;
       }
       const dv = e.dv || (e.dv = { speed: 0, grounded: true, walk: 5.5, sitting: false, oneShot: null }); dv.speed = moving ? e.spd : 0; dv.sitting = sit; dv.oneShot = e.st.oneShot; driveHero(e.hero, dv);   // dùng lại 1 đối tượng
       // LOD (characters.js): animation mỗi khung < 13 m (điện thoại), 1/2 khung < 21 m, xa hơn 1/4; viền & bóng đổ chỉ cho người gần
-      const up = stepAnim(e.hero.anim, e.an, dist, dt); if (up && e.bike && e.bike.group.visible) ridePose(e.hero, m, e.bike.ride);   // tư thế đạp xe (sau animation)
-      if (up && dist < LOD.a1) { let lt = null; if (dist < 6 && !e.seat) lt = p; else if (e.partner && dist < 15) { lt = e.lp || (e.lp = { x: 0, z: 0 }); lt.x = e.partner.px; lt.z = e.partner.pz; } lookAtTarget(e.hero, lt, e.st, dt); }
+      const up = stepAnim(e.hero.anim, e.an, dist, edt); if (up && e.bike && e.bike.group.visible) ridePose(e.hero, m, e.bike.ride);   // tư thế đạp xe (sau animation)
+      if (up && dist < LOD.a1) { let lt = null; if (dist < 6 && !e.seat) lt = p; else if (e.partner && dist < 15) { lt = e.lp || (e.lp = { x: 0, z: 0 }); lt.x = e.partner.px; lt.z = e.partner.pz; } lookAtTarget(e.hero, lt, e.st, edt); }
       actorLod(e.hero, m, dist);
       if (dist < bd) { bd = dist; best = e; }
     }

@@ -3,6 +3,7 @@
 //   tên địa danh, con vật (🦌🦊…), mọi người (thầy cô, học sinh, khách), vị trí của bạn (mũi tên).
 // Bật/tắt từng lớp bằng các nút trên bản đồ; "Gần tôi" chỉ hiện những thứ trong bán kính NEAR mét.
 // Kéo để di chuyển, lăn chuột / chụm 2 ngón / nút +− để phóng to. Bấm vào biểu tượng để xem tên (con vật: điều thú vị).
+import { CFG } from './config.js';
 import { TEMPLES } from './temple.js';
 import { SPECIES } from './animals.js';
 import { FAUNA_INFO } from './fauna.js';
@@ -12,7 +13,7 @@ import { WORLD, BLOCKS, EXTRA, CAMPUS_N, to2, to3, LOTS, LOT_W, LOT_L, RING_ROAD
 
 const B = WORLD; // khung thế giới (m), theo bố cục layout.js
 const EXTRA_COL = { F: '#c9c27a', G: '#e9cfa0', H: '#f1dca2', K: '#cfc8b8' };
-const PPM = 2, NEAR = 60;                       // ảnh nền: 2 điểm ảnh / mét; "Gần tôi": 60 m
+const PPM = CFG.isMobile ? 1 : 2, NEAR = 60;                       // ảnh nền: 1 px/m trên ĐT, 2 px/m trên PC; "Gần tôi": 60 m
 const ANIMAL_ICON = { duck: '🦆', dragonfly: '🪰', firefly: '✨', gull: '🕊️', sparrow: '🐦', butterfly: '🦋', fish: '🐟', 'animal-deer': '🦌', 'animal-fox': '🦊', 'animal-shiba': '🐕', 'animal-cat': '🐈', 'animal-frog': '🐸', 'animal-crab': '🦀' };
 const NPC_ICON = { swim: '🏊', surf: '🏄', sun: '😎', bike: '🚲', camp: '⛺', picnic: '🧺', fishing: '🎣', walk: '🚶', kite: '🪁' };
 const NPC_NAME = { swim: 'Người tắm biển', surf: 'Bạn lướt sóng', sun: 'Khách du lịch', bike: 'Người đạp xe', camp: 'Bạn cắm trại', picnic: 'Dã ngoại', fishing: 'Bác câu cá', walk: 'Người đi dạo', kite: 'Bạn thả diều' };
@@ -52,31 +53,45 @@ body.rs-modal #bMap{display:none}`;
   chips.forEach(b => b.onclick = () => { opts[b.dataset.k] = !opts[b.dataset.k]; if (b.dataset.k === 'near' && opts.near) focusMe(4); try { localStorage.setItem(OPT_KEY, JSON.stringify(opts)); } catch (e) {} syncChips(); tip = null; });
   syncChips();
 
-  // ---------- Ảnh nền (vẽ khi mở lần đầu; vẽ lại phần thị trấn khi trường tải xong) ----------
-  const base = document.createElement('canvas'); let baseTown = false, baseDone = false;
-  function buildBase() {
-    const W = Math.round((B.x1 - B.x0) * PPM), H = Math.round((B.z1 - B.z0) * PPM); base.width = W; base.height = H;
+  // ---------- Ảnh nền (vẽ dần theo hàng lúc rảnh qua ctx.slice, không khựng hàng giây khi bấm 🗺️) ----------
+  const base = document.createElement('canvas'); let baseTown = false, baseDone = false, baseState = null, baseSlice = false;
+  function initBaseState() {
+    const W = Math.round((B.x1 - B.x0) * PPM), H = Math.round((B.z1 - B.z0) * PPM);
+    base.width = W; base.height = H;
     const b = base.getContext('2d'), img = b.createImageData(W, H), d = img.data, land = new Uint8Array(W * H);
     const RS = ctx.school && ctx.school.RS, rgb = {}, hex = h => rgb[h] || (rgb[h] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
-    const lerp = (a, c, t) => a.map((v, i) => v + (c[i] - v) * t);
-    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
-      const x = B.x0 + px / PPM, z = B.z0 + py / PPM, i = py * W + px; let c;
-      const p2 = RS && to2(x, z), ex = !p2 && EXTRA.find(e => !e.sea && !e.wild && x >= e.r[0] && x <= e.r[2] && z >= e.r[1] && z <= e.r[3]);
-      if (p2) { let reg = 'north'; try { reg = RS.regionAt(p2[0], p2[1]); } catch (e) {} c = hex(REGION_COL[reg] || '#d8cdb5'); land[i] = 1; }
-      else if (ex) { c = hex(EXTRA_COL[ex.id] || '#e6d6a8'); land[i] = 1; }
-      else {
-        const h = ctx.destiny && ctx.destiny.mapHide(x, z) ? -6 : ctx.terrain.heightAt(x, z);   // Rừng Thiên Định: chưa tìm ra thì chỉ là biển
-        if (h < 0.15) { const t = Math.min(1, Math.max(0, -h / 6)); c = lerp([116, 214, 205], [52, 160, 168], t); }
-        else if (h < 1.1 && !(flatDist(x, z) < 3 && lagoonDist(x, z) > 4)) { c = [244, 221, 156]; land[i] = 1; }
-        else { const t = Math.min(1, (h - 1.1) / 12); c = h > 13 ? [205, 186, 140] : lerp([166, 216, 115], [96, 158, 72], t); land[i] = 1; }
+    return { W, H, b, img, d, land, RS, hex, py: 0, p2: [0, 0] };
+  }
+  function stepBaseRows(st, rows) {
+    const { W, H, d, land, RS, hex, p2 } = st, end = Math.min(H, st.py + rows);
+    for (let py = st.py; py < end; py++) {
+      const z = B.z0 + py / PPM;
+      for (let px = 0; px < W; px++) {
+        const x = B.x0 + px / PPM, i = py * W + px; let r, gg, bl;
+        const p = RS && to2(x, z, p2);
+        let ex = null; if (!p) for (let k = 0; k < EXTRA.length; k++) { const e = EXTRA[k]; if (!e.sea && !e.wild && x >= e.r[0] && x <= e.r[2] && z >= e.r[1] && z <= e.r[3]) { ex = e; break; } }
+        if (p) { let reg = 'north'; try { reg = RS.regionAt(p[0], p[1]); } catch (e) {} const c = hex(REGION_COL[reg] || '#d8cdb5'); r = c[0]; gg = c[1]; bl = c[2]; land[i] = 1; }
+        else if (ex) { const c = hex(EXTRA_COL[ex.id] || '#e6d6a8'); r = c[0]; gg = c[1]; bl = c[2]; land[i] = 1; }
+        else {
+          const h = ctx.destiny && ctx.destiny.mapHide(x, z) ? -6 : ctx.terrain.heightAt(x, z);   // Rừng Thiên Định: chưa tìm ra thì chỉ là biển
+          if (h < 0.15) { const t = Math.min(1, Math.max(0, -h / 6)); r = 116 + (52 - 116) * t; gg = 214 + (160 - 214) * t; bl = 205 + (168 - 205) * t; }
+          else if (h < 1.1 && !(x * x + z * z < 67600 && flatDist(x, z) < 3 && lagoonDist(x, z) > 4)) { r = 244; gg = 221; bl = 156; land[i] = 1; }
+          else if (h > 13) { r = 205; gg = 186; bl = 140; land[i] = 1; }
+          else { const t = Math.min(1, (h - 1.1) / 12); r = 166 + (96 - 166) * t; gg = 216 + (158 - 216) * t; bl = 115 + (72 - 115) * t; land[i] = 1; }
+        }
+        const n = ((px * 7 + py * 13) % 11) / 11 * 6 - 3, o = i * 4; // hạt giấy nhẹ
+        d[o] = r + n; d[o + 1] = gg + n; d[o + 2] = bl + n; d[o + 3] = 255;
       }
-      const n = ((px * 7 + py * 13) % 11) / 11 * 6 - 3; // hạt giấy nhẹ
-      d[i * 4] = c[0] + n; d[i * 4 + 1] = c[1] + n; d[i * 4 + 2] = c[2] + n; d[i * 4 + 3] = 255;
     }
+    st.py = end;
+    if (end >= H) finishBase(st);
+  }
+  function finishBase(st) {
+    const { W, H, b, img, d, land, RS } = st;
     // viền bờ biển đậm (giống nét vẽ tay)
     for (let py = 1; py < H - 1; py++) for (let px = 1; px < W - 1; px++) {
       const i = py * W + px; if (!land[i]) continue;
-      if (!land[i - 1] || !land[i + 1] || !land[i - W] || !land[i + W]) { d[i * 4] = 150; d[i * 4 + 1] = 110; d[i * 4 + 2] = 60; }
+      if (!land[i - 1] || !land[i + 1] || !land[i - W] || !land[i + W]) { const o = i * 4; d[o] = 150; d[o + 1] = 110; d[o + 2] = 60; }
     }
     b.putImageData(img, 0, 0);
     // sóng nước nhỏ
@@ -91,7 +106,7 @@ body.rs-modal #bMap{display:none}`;
       const cx0 = -B.x0 * PPM, cz0 = -B.z0 * PPM, { r0, r1, rCourt, zEdge, a0, a1, tholos, tholosR } = CAMPUS_N;
       b.save(); b.beginPath(); b.moveTo(cx0 + zEdge * PPM, cz0 + zEdge * PPM); b.arc(cx0, cz0, rCourt * PPM, -Math.PI * 0.75, -Math.PI * 0.25); b.lineTo(cx0 - zEdge * PPM, cz0 + zEdge * PPM); b.closePath();
       b.fillStyle = PAL.stoneWarmL.hex; b.fill();
-      b.fillStyle = PAL.stoneCreamL.hex; b.fillRect(( -2.5 - B.x0) * PPM, (-r1 - B.z0) * PPM, 5 * PPM, (r1 + zEdge) * PPM);
+      b.fillStyle = PAL.stoneCreamL.hex; b.fillRect((-2.5 - B.x0) * PPM, (-r1 - B.z0) * PPM, 5 * PPM, (r1 + zEdge) * PPM);
       b.beginPath(); b.arc(cx0, cz0, r1 * PPM, a0, a1); b.arc(cx0, cz0, r0 * PPM, a1, a0, true); b.closePath();
       b.fillStyle = PAL.stoneCream.hex; b.fill(); b.lineWidth = 2; b.strokeStyle = PAL.roof.hex; b.stroke();
       const rm = (r0 + r1) / 2;
@@ -112,7 +127,19 @@ body.rs-modal #bMap{display:none}`;
     // sàn gỗ, bến nổi (làng nổi trên biển)
     b.fillStyle = '#b07f4e'; b.strokeStyle = '#6b4a2b'; b.lineWidth = 1;
     for (const k of ctx.decks || []) { if (ctx.destiny && ctx.destiny.mapHide(k.x0, k.z0, 1)) continue; const r = [(k.x0 - B.x0) * PPM, (k.z0 - B.z0) * PPM, (k.x1 - k.x0) * PPM, (k.z1 - k.z0) * PPM]; b.fillRect(...r); b.strokeRect(...r); }
-    baseTown = !!RS; baseDone = true;
+    baseTown = !!RS; baseDone = true; baseState = null; baseSlice = false;
+  }
+  function scheduleBase() {
+    if (baseDone || baseSlice || !ctx.slice) return;
+    if (!baseState) baseState = initBaseState();
+    baseSlice = true;
+    ctx.slice(function* () {
+      while (baseState && !baseDone) { stepBaseRows(baseState, 16); yield; }
+    }()).finally(() => { baseSlice = false; });
+  }
+  function buildBase() {
+    if (ctx.slice) { baseDone = false; baseState = initBaseState(); scheduleBase(); return; }
+    const st = initBaseState(); stepBaseRows(st, st.H);
   }
 
   // ---------- Nền NGOÀI KHƠI (Học viện, hải đăng, 4 vùng mới, đảo Đồi Thông): vẽ dần từ ĐÚNG độ cao thế giới (terrain.heightAt) ----------
@@ -218,7 +245,7 @@ body.rs-modal #bMap{display:none}`;
     if (v === open) return; open = v; ctx.mapOpen = v; root.hidden = !v; tip = null;
     if (v) {
       ctx.sfx && ctx.sfx('ui');
-      if (!baseDone || (!baseTown && ctx.school && ctx.school.RS)) buildBase();
+      if ((!baseDone && !baseSlice) || (!baseTown && ctx.school && ctx.school.RS && !baseSlice)) buildBase();
       placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
     } else ctx.player.frozen = frozenBefore;
   }
@@ -259,14 +286,16 @@ body.rs-modal #bMap{display:none}`;
   let lastT = performance.now();
   function update() {
     const now = performance.now(); scanDex(Math.min(0.1, (now - lastT) / 1000)); scanZone(Math.min(0.1, (now - lastT) / 1000)); lastT = now;
+    if (!baseDone && !baseSlice && ctx.warmed && ctx.school && ctx.school.ready) buildBase();
     if (!open) return;
     const dpr = Math.min(devicePixelRatio, 2), w = W(), h = H();
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#3aa3a9'; g.fillRect(0, 0, w, h);
     g.imageSmoothingEnabled = zoom < PPM * 2;
+    if (!baseDone && baseState) stepBaseRows(baseState, 24);
     if (outRow < outer.height) buildOuter(21);
     g.drawImage(outer, sx(OB.x0), sy(OB.z0), (OB.x1 - OB.x0) * zoom, (OB.z1 - OB.z0) * zoom);
-    g.drawImage(base, sx(B.x0), sy(B.z0), (B.x1 - B.x0) * zoom, (B.z1 - B.z0) * zoom);
+    if (baseDone) g.drawImage(base, sx(B.x0), sy(B.z0), (B.x1 - B.x0) * zoom, (B.z1 - B.z0) * zoom);
     const p = ctx.player.pos, inView = (x, z, m = 30) => { const X = sx(x), Y = sy(z); return X > -m && X < w + m && Y > -m && Y < h + m; };
     const near = (x, z) => !opts.near || Math.hypot(x - p.x, z - p.z) < NEAR;
     if (opts.near) { g.beginPath(); g.arc(sx(p.x), sy(p.z), NEAR * zoom, 0, 7); g.setLineDash([10, 8]); g.lineWidth = 3; g.strokeStyle = 'rgba(255,243,214,.9)'; g.stroke(); g.setLineDash([]); }

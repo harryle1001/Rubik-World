@@ -61,37 +61,42 @@ export function createAnimals(ctx) {
     }
     for (const A of list) {
       const d = A.root.position.distanceTo(p);
-      if (d > 70) { A.root.visible = false; continue; } A.root.visible = true; // ở xa: không cập nhật (LOD)
+      if (d > 65) { A.root.visible = false; continue; } A.root.visible = true; // ở xa: không cập nhật (LOD)
+      let adt = dt;
+      if (d > 25) { A.farDt = (A.farDt || 0) + dt; if (A.farDt < 0.1) continue; adt = A.farDt; A.farDt = 0; }
       actorLod(A, A.root, d); // viền, bóng đổ chỉ cho thú gần (LOD chung với người: characters.js)
       // để ý người chơi: đứng lại, quay nhìn khi người chơi tới gần (trước khi bỏ chạy)
-      if (!A.target && !A.fleeing && d < (A.S.shy || 4) * 1.8) A.rot = dampAngle(A.rot, Math.atan2(p.x - A.root.position.x, p.z - A.root.position.z), A.kr, T.slow, dt, 3);
+      if (!A.target && !A.fleeing && d < (A.S.shy || 4) * 1.8) A.rot = dampAngle(A.rot, Math.atan2(p.x - A.root.position.x, p.z - A.root.position.z), A.kr, T.slow, adt, 3);
       if (A.S.shy && d < A.S.shy && !A.fleeing) { // chạy ra xa người chơi
         v.subVectors(A.root.position, p).setY(0).normalize().multiplyScalar(10).add(A.root.position);
         if (ok(A.S, v.x, v.z)) { A.target = A.tgt.copy(v); A.fleeing = true; A.wait = 0; }
       }
       if (!A.target) {
-        if ((A.wait -= dt) <= 0) {
+        if ((A.wait -= adt) <= 0) {
           const a = Math.random() * 6.283, r = 4 + Math.random() * 8, tx = A.root.position.x + Math.cos(a) * r, tz = A.root.position.z + Math.sin(a) * r;
           if (ok(A.S, tx, tz)) A.target = A.tgt.set(tx, 0, tz); else A.wait = 0.5;
         }
-        A.sp = damp(A.sp, 0, A.ks, T.soft, dt); // dừng có quán tính: trôi nốt vài bước rồi đứng
-        if (A.sp > 0.05) { A.root.position.x += Math.sin(A.rot) * A.sp * dt; A.root.position.z += Math.cos(A.rot) * A.sp * dt; const act = A.anim.play(A.S.walk, 0.3); if (act) act.timeScale = Math.max(0.4, A.sp / A.S.speed); }
+        A.sp = damp(A.sp, 0, A.ks, T.soft, adt); // dừng có quán tính: trôi nốt vài bước rồi đứng
+        if (A.sp > 0.05) { A.root.position.x += Math.sin(A.rot) * A.sp * adt; A.root.position.z += Math.cos(A.rot) * A.sp * adt; const act = A.anim.play(A.S.walk, 0.3); if (act) act.timeScale = Math.max(0.4, A.sp / A.S.speed); }
         else A.anim.play(A.idle, 0.4); // dáng đứng chọn 1 lần mỗi lần dừng (trước đây đổi liên tục mỗi khung hình)
       } else {
         const dx = A.target.x - A.root.position.x, dz = A.target.z - A.root.position.z, L = Math.hypot(dx, dz);
         // lái mượt: quay đầu bằng lò xo (giới hạn tốc độ quay) → đi theo đường cong; chậm lại khi phải rẽ gắt hoặc sắp tới nơi
         const want = Math.atan2(dx + A.ax * 2, dz + A.az * 2), dr = Math.atan2(Math.sin(want - A.rot), Math.cos(want - A.rot));
-        A.rot = dampAngle(A.rot, want, A.kr, A.fleeing ? T.quick : T.soft, dt, A.fleeing ? 6 : 3);
+        A.rot = dampAngle(A.rot, want, A.kr, A.fleeing ? T.quick : T.soft, adt, A.fleeing ? 6 : 3);
         const base = A.S.speed * (A.fleeing ? 2.6 : 1), spT = base * Math.max(0.2, Math.cos(dr)) * Math.min(1, 0.3 + L / 2);
-        A.sp = damp(A.sp, spT, A.ks, T.slow, dt); const sp = A.sp; // tăng/giảm tốc mượt
-        A.root.position.x += Math.sin(A.rot) * sp * dt; A.root.position.z += Math.cos(A.rot) * sp * dt; // tới nơi vẫn trôi tiếp (không khựng 1 khung)
+        A.sp = damp(A.sp, spT, A.ks, T.slow, adt); const sp = A.sp; // tăng/giảm tốc mượt
+        A.root.position.x += Math.sin(A.rot) * sp * adt; A.root.position.z += Math.cos(A.rot) * sp * adt; // tới nơi vẫn trôi tiếp (không khựng 1 khung)
         if (L < 0.4) { A.target = null; A.fleeing = false; A.wait = 2 + Math.random() * 6; A.idle = A.S.idle[(Math.random() * A.S.idle.length) | 0]; }
         else {
           const act = A.anim.play(A.fleeing ? A.S.run : A.S.walk, 0.3); if (act) act.timeScale = Math.max(0.4, Math.min(1.8, sp / base)); // chân khớp tốc độ
         }
       }
-      A.root.position.y = terrain.heightAt(A.root.position.x, A.root.position.z); A.root.rotation.y = A.rot;
-      stepAnim(A.anim, A.an, d, dt); // gần: mỗi khung · vừa: 1/2 · xa: 1/4 khung hình
+      if (A.gy === undefined || Math.abs(A.root.position.x - A.gx) + Math.abs(A.root.position.z - A.gz) > 0.15) {
+        A.gx = A.root.position.x; A.gz = A.root.position.z; A.gy = terrain.heightAt(A.gx, A.gz);
+      }
+      A.root.position.y = A.gy; A.root.rotation.y = A.rot;
+      stepAnim(A.anim, A.an, d, adt); // gần: mỗi khung · vừa: 1/2 · xa: 10 Hz
     }
     perfMs += performance.now() - t0; perfN++; if (perfN > 600) { perfMs /= 2; perfN /= 2; }
   }

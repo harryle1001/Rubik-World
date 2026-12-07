@@ -307,6 +307,7 @@ export function createWildlife(ctx) {
   function stepActor(A, dt, env) {
     const G = A.G, S = A.S, P = A.root.position, p = env.p, d = Math.hypot(P.x - p.x, P.z - p.z), k = S.k; A.d = d;
     if (d > 95) { A.root.visible = false; return; } A.root.visible = !A.hidden;
+    if (d > 25) { A.farDt = (A.farDt || 0) + dt; if (A.farDt < 0.1) return; dt = A.farDt; A.farDt = 0; }
     actorLod(A, A.root, d);
     if (k === 'r' || k === 'b') return stepFlyer(A, dt, env, d);
     if (k === 's') return stepSwimmer(A, dt, env, d);
@@ -452,21 +453,28 @@ export function createWildlife(ctx) {
 
   // ───────── vòng lặp ─────────
   const env = { p: null, night: 0, rain: false, rainSoon: false, time: 0, day: 0, shyK: 1, hide: null, dOf: A => A.d ?? 99, say, fedT: 0 };
-  let loadT = 0, perfMs = 0, perfN = 0, evT = 0;
+  let loadT = 0, perfMs = 0, perfN = 0, nestT = 0, huntT = 0;
   function update(dt) {
     const t0 = performance.now(), p = ctx.player.pos;
     if (!W.ready) { if ((ctx.school && ctx.school.ready) || (loadT += dt) > 21) buildSites(); return; }
     const st = ctx.sky ? ctx.sky.state : { night: 0, day: 0 }, wt = ctx.weather ? ctx.weather.type : 'clear';
     env.p = p; env.night = st.night; env.day = st.day || 0; env.time += dt; env.rain = wt === 'rain' || wt === 'storm'; env.rainSoon = env.rain || wt === 'cloudy';
     W.season = ((env.day % 4) + 4) % 4;
-    env.hide = hides.find(h => Math.hypot(h.x - p.x, h.z - p.z) < h.r) || null;
+    env.hide = null; for (let i = 0; i < hides.length; i++) { const h = hides[i]; if (Math.hypot(h.x - p.x, h.z - p.z) < h.r) { env.hide = h; break; } }
     const spd = ctx.player.speed || 0; env.shyK = env.hide ? 0.25 : ctx.player.crouch ? 0.38 : spd > 7 ? 1.35 : spd < 3 ? 0.7 : 1;   // nấp trong chòi / đi rón rén (C, traverse/crouch.js: 1/φ²) thì thú ít sợ; chạy thì thú sợ từ xa
     if (ctx.player.frozen && ctx.mapOpen) return;
     if ((scanT -= dt) < 0) { scanT = 0.4; scan(p, env.night, env.rain); for (const G of groups) if (G.on && (G.S.beh || []).includes('climb')) findTree(G); }
-    nests(env);
-    flyover(dt, p, env.night); hunts(dt, env);
+    if ((nestT -= dt) < 0) { nestT = 1.0; nests(env); }
+    flyover(dt, p, env.night);
+    huntT += dt; if (huntT >= 0.1) { hunts(huntT, env); huntT = 0; }
     for (let i = 0; i < actors.length; i++) stepActor(actors[i], dt, env);
-    for (const G of groups) if (G.on && G.flock && !G.loading) { const F = G.flock; const k0 = env.shyK; env.shyK = k0 * G.shyK; env.fedT = G.fedT > 0 ? 1 : 0; F.update(dt, env.time, env); env.shyK = k0; env.fedT = 0; if (G.fedT > 0) G.fedT -= dt; }
+    for (let i = 0; i < groups.length; i++) {
+      const G = groups[i]; if (!G.on || !G.flock || G.loading) continue;
+      const F = G.flock, df = Math.hypot(F.cx - p.x, F.cz - p.z);
+      let fdt = dt;
+      if (df > 34) { G.farDt = (G.farDt || 0) + dt; if (G.farDt < 0.1) continue; fdt = G.farDt; G.farDt = 0; }
+      const k0 = env.shyK; env.shyK = k0 * G.shyK; env.fedT = G.fedT > 0 ? 1 : 0; F.update(fdt, env.time, env); env.shyK = k0; env.fedT = 0; if (G.fedT > 0) G.fedT -= fdt;
+    }
     perfMs += performance.now() - t0; perfN++; if (perfN > 600) { perfMs /= 2; perfN /= 2; }
   }
 

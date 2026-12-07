@@ -142,9 +142,10 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
       const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.9, 5), toon('#a8744a')); sp.position.set(-0.35, 0.95, 0.35); sp.rotation.z = 0.5; holder.add(sp); cook.spoon = sp;
     });
   });
+  const _co = new THREE.Object3D();
   function cookUpdate(dt, t) {
     if (!cook || !interior.inside || interior.level !== -1) return;
-    const o = new THREE.Object3D();
+    const o = _co;
     for (let i = 0; i < 6; i++) { const f = ((t * 0.4 + i / 6) % 1); o.position.set(Math.sin(i * 2.4 + t) * 0.3, 1.2 + f * 2.2, Math.cos(i * 1.7 + t) * 0.3); o.scale.setScalar(0.6 + f * 1.4); o.updateMatrix(); cook.steam.setMatrixAt(i, o.matrix); }
     cook.steam.instanceMatrix.needsUpdate = true;
     if (cook.hero) { cook.hero.anim.update(dt); if (cook.spoon) cook.spoon.rotation.y = t * 3; }
@@ -156,7 +157,7 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
   }
 
   // ---------- mỗi khung hình ----------
-  const o3 = new THREE.Object3D(); let lastPh = null, tale = 0;
+  const o3 = new THREE.Object3D(); let lastPh = null, tale = 0, flagT = 0;
   const lineSpot = i => [POLE[0] - 6 - Math.floor(i / 5) * 1.6, -3.2 + (i % 5) * 1.6];   // hàng chào cờ: 2 hàng × 4, quay mặt về cột (+u)
   const seatSpot = i => { const v = [-7.5, -5.5, -3.2, -1.2, 1.2, 3.2, 5.5, 7.5][i % 8]; return [H.u0 + 11 + (i % 5) * 4.2, v]; };
   const doorSpot = i => i % 2 ? [H.u1 - 1.5, -5.3] : [L.box.u1 - L.T - 0.5, -14];
@@ -173,14 +174,18 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
       for (const p of plates) p.visible = false; if (ph === 'dinner') { feastT = t; setTimeout(() => { if (lastPh === 'dinner') for (const p of plates) p.visible = true; }, 2600); }   // món ăn hiện ra bằng phép sau 2,6 s hạt sáng
       candles.visible = flames.visible = ph === 'night'; if (ghost) ghost.model.visible = ph === 'night';
     }
-    // cờ: kéo lên 6:30 → 6:45, phấp phới
+    // cờ: kéo lên 6:30 → 6:45, phấp phới (20 Hz khi ở gần)
     const lift = Math.min(1, Math.max(0, (h - 6.5) / 0.25)), fy = h >= 6.5 && h < 18.5 ? Y + 2 + lift * 10.9 : Y + 2; flag.position.y = fy;
-    { const pa = flag.geometry.attributes.position, p0 = flag.userData.p0; for (let i = 0; i < pa.count; i++) { const x = p0[i * 3]; pa.setZ(i, Math.sin(x * 2.2 - t * 5) * 0.12 * x / 2.6); } pa.needsUpdate = true; }
+    if ((flagT += dt) >= 0.05 && cu * cu + cv * cv < 65 * 65) { flagT = 0; const pa = flag.geometry.attributes.position, p0 = flag.userData.p0; for (let i = 0; i < pa.count; i++) { const x = p0[i * 3]; pa.setZ(i, Math.sin(x * 2.2 - t * 5) * 0.12 * x / 2.6); } pa.needsUpdate = true; }
     // nến bay
     if (candles.visible) { candles.userData.c.forEach((c, i) => { const y = c.y + Math.sin(t * 0.8 + c.ph) * 0.3, [x, z] = W(c.u + Math.sin(t * 0.1 + c.ph) * 2, c.v); o3.position.set(x, y, z); o3.updateMatrix(); candles.setMatrixAt(i, o3.matrix); o3.position.y = y + 0.25; o3.updateMatrix(); flames.setMatrixAt(i, o3.matrix); }); candles.instanceMatrix.needsUpdate = flames.instanceMatrix.needsUpdate = true; }
-    // học sinh
+    // học sinh (xa > 25 m: 10 Hz)
     for (const k of kids) {
       if (!k.hero) continue;
+      const d2cam = cam.distanceToSquared(k.pos);
+      let kdt = dt;
+      if (d2cam > 625) { k.acc = (k.acc || 0) + dt; if (k.acc < 0.1) continue; kdt = k.acc; k.acc = 0; }
+      else if (k.acc) { kdt += k.acc; k.acc = 0; }
       if (!k.tgt) {
         if (ph === 'flag') k.tgt = lineSpot(k.i); else if (ph === 'sorting') k.tgt = [HALL_HOUSE.orb[0] + 3.4 + Math.floor(k.i / 2) * 1.3, (k.i % 2 ? 1 : -1) * 1.1]; else if (ph === 'dinner') k.tgt = seatSpot(k.i); else if (ph === 'class' || (ph === 'night' && k.i % 3)) k.tgt = doorSpot(k.i);   // vào lớp / đêm: phần lớn về phòng ngủ
         else k.tgt = [-2 - Math.random() * 38, (Math.random() - 0.5) * 40];
@@ -188,14 +193,14 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
         if (k.snap) { k.snap = false; const [sx, sz] = W(...k.tgt), d0 = Math.hypot(sx - k.pos.x, sz - k.pos.z); if (d0 > 13) { k.pos.x = sx + (k.pos.x - sx) / d0 * 13; k.pos.z = sz + (k.pos.z - sz) / d0 * 13; } }   // đổi giờ: đặt cách đích ≤ 13 m
       }
       const [tu, tv] = k.tgt, [x, z] = W(tu, tv), dx = x - k.pos.x, dz = z - k.pos.z, d = Math.hypot(dx, dz);
-      if (d > 0.3) { const sp = (d > 5 ? 3 : 1.4) * dt; k.pos.x += dx / d * Math.min(sp, d); k.pos.z += dz / d * Math.min(sp, d); k.yaw = Math.atan2(dx, dz); play(k, d > 5 ? 'run' : 'walk'); }
+      if (d > 0.3) { const sp = (d > 5 ? 3 : 1.4) * kdt; k.pos.x += dx / d * Math.min(sp, d); k.pos.z += dz / d * Math.min(sp, d); k.yaw = Math.atan2(dx, dz); play(k, d > 5 ? 'run' : 'walk'); }
       else {
         if (ph === 'flag') { k.yaw = 0; play(k, 'idle'); } else if (ph === 'dinner') { k.yaw = tv < 0 ? PI / 2 : -PI / 2; play(k, 'sit'); }
-        else if (ph === 'class' || (ph === 'night' && k.i % 3)) k.hide = true; else { play(k, 'idle'); if ((k.wait += dt) > 4 + k.i) k.tgt = null; }
+        else if (ph === 'class' || (ph === 'night' && k.i % 3)) k.hide = true; else { play(k, 'idle'); if ((k.wait += kdt) > 4 + k.i) k.tgt = null; }
       }
       k.hero.model.visible = !k.hide;
       k.hero.model.position.set(k.pos.x, Y + (k.clip === 'sit' && d <= 0.3 ? 0.05 : 0), k.pos.z); k.hero.model.rotation.y = k.yaw;
-      if (!k.hide && cam.distanceTo(k.pos) < 55) k.hero.anim.update(dt);
+      if (!k.hide && d2cam < 3025) k.hero.anim.update(kdt);
     }
     // Ma Cụ Đồ
     const p = player.pos, [pu, pv] = toLocal(p.x, p.z);

@@ -40,10 +40,13 @@ export function createSchoolTown(ctx) {
   const prevExtra = ctx.groundExtra;
   ctx.groundExtra = (x, z, y) => {
     let h = prevExtra ? prevExtra(x, z, y) : -99;
-    for (const r of LAND) if (x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) { h = Math.max(h, TOWN_Y); break; }
-    if (h < TOWN_Y && onFlat(x, z)) h = TOWN_Y;   // đường vòng, đường hướng tâm (cả cầu qua hồ), lô đất
+    if (x * x + z * z < 90000) {
+      for (let i = 0; i < LAND.length; i++) { const r = LAND[i]; if (x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) { if (TOWN_Y > h) h = TOWN_Y; break; } }
+      if (h < TOWN_Y && onFlat(x, z)) h = TOWN_Y;   // đường vòng, đường hướng tâm (cả cầu qua hồ), lô đất
+    }
     // sàn treo (cầu vòm, chòi…): chỉ tính khi không cao hơn chân quá 1 bậc (1,1 m = STEP player.js) → đi dưới gầm cầu không bị kéo lên
-    for (const d of ctx.decks) if (d.y <= (y ?? 99) + 1.1 && x >= d.x0 && x <= d.x1 && z >= d.z0 && z <= d.z1) h = Math.max(h, d.y);
+    const yLim = (y ?? 99) + 1.1;
+    for (let i = 0; i < ctx.decks.length; i++) { const d = ctx.decks[i]; if (d.y <= yLim && d.y > h && x >= d.x0 && x <= d.x1 && z >= d.z0 && z <= d.z1) h = d.y; }
     return h;
   };
 

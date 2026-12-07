@@ -71,8 +71,8 @@ export function createDecks(ctx, T) {
       // thành boong: đang đứng trên boong mà bước ra ô không sàn (ngoài mạn, vào cabin kín) → giữ lại chỗ cũ; nhảy (vy > 0) thì qua được
       if (!on && ride && ride.l && pl.vy <= 0.5 && !T.act) { const d = ride.d; local.copy(P).applyMatrix4(invOf(d)); const h = cell(d, local.x, local.z);
         if (h !== h && Math.abs(local.y - cell(d, ride.l.x, ride.l.z)) < 0.4 && local.distanceToSquared(ride.l) < 4) { _v.copy(ride.l).applyMatrix4(d.v.mat); P.x = _v.x; P.z = _v.z; P.y = _v.y; on = d; } }   // < 2 m: bước ra mép (máy chậm ~5 khung/s chạy được > 1 m/khung; dịch chuyển xa thì thôi)
-      if (on !== (ride && ride.d)) { ride = on ? { d: on } : null; if (on) lastH = on.v.h; T.onDeck = on ? on.kind : null; }
-      if (ride) { local.copy(P).applyMatrix4(invOf(ride.d)); ride.l = local.clone(); }
+      if (on !== (ride && ride.d)) { ride = on ? { d: on, l: new THREE.Vector3() } : null; if (on) lastH = on.v.h; T.onDeck = on ? on.kind : null; }
+      if (ride) { local.copy(P).applyMatrix4(invOf(ride.d)); ride.l.copy(local); }
     },
     // sau khi tàu di chuyển (ocean.js gọi sau sea.update): đặt lại người theo boong — không trượt, không trễ khung
     late() {

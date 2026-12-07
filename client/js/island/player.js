@@ -39,7 +39,8 @@ export function createPlayer(ctx) {
   const { scene, camera, terrain, renderer } = ctx;
   // FOV dọc 50° cho màn ngang; màn dọc (điện thoại) mở rộng theo (1/tỷ lệ)^(1/φ), tối đa 72° (= 2 × 36°, góc ngũ giác vàng) → cổng không bị cắt hai bên
   let fovK = 0, fovOwn = false;   // độ FOV đang cộng thêm theo tốc độ (fitFov đặt lại FOV gốc → về 0)
-  const fitFov = () => { fovK = 0; const a = innerWidth / innerHeight; camera.fov = a >= 1 ? CAM.fov : Math.min(72, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(CAM.fov / 2)) / a ** (1 / PHI)))); camera.updateProjectionMatrix(); };
+  let vpW = innerWidth, vpH = innerHeight;
+  const fitFov = () => { vpW = innerWidth; vpH = innerHeight; fovK = 0; const a = vpW / vpH; camera.fov = a >= 1 ? CAM.fov : Math.min(72, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(CAM.fov / 2)) / a ** (1 / PHI)))); camera.updateProjectionMatrix(); };
   camera.far = CFG.view.far; fitFov(); addEventListener('resize', fitFov);   // cắt xa = nơi sương đặc hẳn
   const h = makeHero(ctx.hue); h.body.visible = false; scene.add(h.root);   // khối tạm chỉ hiện nếu nạp nhân vật học sinh lỗi (không còn cảnh đổi nhân vật lúc vào game)
   const pos = new THREE.Vector3(0, 0, 10); pos.y = terrain.heightAt(pos.x, pos.z); const safe = pos.clone();   // safe: chỗ đứng vững trên đất liền gần nhất
@@ -347,7 +348,7 @@ export function createPlayer(ctx) {
   // Chỗ khác đang dời khung (phòng thay đồ ba lô) → nhường; nó clearViewOffset xong thì tự áp lại.
   let myOff = null;
   function shiftView() {
-    const W = innerWidth, H = innerHeight, sx = Math.round(W * (0.5 - 1 / PHI ** 2)), v = camera.view;
+    const W = vpW, H = vpH, sx = Math.round(W * (0.5 - 1 / PHI ** 2)), v = camera.view;
     if (v && v.enabled && !(myOff && v.offsetX === myOff[0] && v.offsetY === 0 && v.fullWidth === myOff[1] && v.fullHeight === myOff[2])) return;
     if (v && v.enabled && v.offsetX === sx && v.fullWidth === W && v.fullHeight === H) return;
     camera.setViewOffset(W, H, sx, 0, W, H); myOff = [sx, W, H];

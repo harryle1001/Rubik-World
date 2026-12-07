@@ -195,9 +195,13 @@ export function createSky(scene) {
   const MOON_COL = new THREE.Color('#c8d6ff');
   // sáng sớm: trời hắt ấm (đào nhạt) · chiều: trời hắt tím oải hương → bóng ngả tím, không xám/đen; đất hắt ấm theo nắng sáng
   const AM_SKY = new THREE.Color('#ffd9c2'), PM_SKY = new THREE.Color('#cbb8ee'), AM_GROUND = new THREE.Color('#d8b383'), SHADE_DAY = new THREE.Color('#b9b2e0'), SEA_DAY = new THREE.Color('#1f7fa8'), SEA_NIGHT = new THREE.Color('#0c2140');
-  const bell = (x, c, w) => Math.max(0, 1 - ((x - c) / w) ** 2);
+  const bell = (x, c, w) => Math.max(0, 1 - ((x - c) / w) ** 2), _neg = new THREE.Vector3();
+  let lastH = -1, lastS = null, lastD = -1;
   function apply() {
-    const h = state.hour; let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] <= h) i++;
+    const h = state.hour;
+    if (Math.abs(h - lastH) < 1e-4 && state.season === lastS && state.day === lastD) return;
+    lastH = h; lastS = state.season; lastD = state.day;
+    let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] <= h) i++;
     const A = KEYS[i], B = KEYS[i + 1], t = (h - A[0]) / (B[0] - A[0]);
     U.uTop.value.copy(A[1]).lerp(B[1], t); U.uHor.value.copy(A[2]).lerp(B[2], t);
     { const ss = SEASON_SKY[state.season], dk = ss ? 0.236 * Math.max(0, Math.sin(((h - 6) / 12) * Math.PI)) : 0; if (dk) { U.uTop.value.lerp(ss[0], dk); U.uHor.value.lerp(ss[1], dk); } }   // sắc trời theo mùa (đo từ thư viện cảnh Flow N7), chỉ ban ngày, 1/φ³
@@ -206,7 +210,7 @@ export function createSky(scene) {
     hemi.groundColor.copy(GROUND_DAY).lerp(AM_GROUND, 0.5 * bell(h, 8, 3)).lerp(GROUND_NIGHT, Math.min(1, Math.max(0, (0.1 - Math.sin(((h - 6) / 12) * Math.PI)) / 0.25)));
     const a = ((h - 6) / 12) * Math.PI, el = Math.sin(a);
     U.uSun.value.set(Math.cos(a) * 0.8, el, 0.45).normalize();
-    state.sunDir.copy(el > 0 ? U.uSun.value : U.uSun.value.clone().negate()); state.sunDir.y = Math.max(state.sunDir.y, 0.27); state.sunDir.normalize();   // nắng thấp: bóng dài tối đa ≈ 3,6 lần vật (không phủ đen nửa khung)
+    state.sunDir.copy(el > 0 ? U.uSun.value : _neg.copy(U.uSun.value).negate()); state.sunDir.y = Math.max(state.sunDir.y, 0.27); state.sunDir.normalize();   // nắng thấp: bóng dài tối đa ≈ 3,6 lần vật (không phủ đen nửa khung)
     U.uSunCol.value.copy(sun.color);
     state.night = Math.min(1, Math.max(0, (0.1 - el) / 0.25)); U.uNight.value = state.night;
     // ánh trời = trung bình vòm trời pha trắng (lam mát cả lúc hoàng hôn → nắng ấm/bóng mát); đêm: lam ánh trăng dịu

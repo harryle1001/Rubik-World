@@ -79,13 +79,14 @@ export function createVrmNpc(ctx) {
   // Điện thoại: số NPC anime tự co theo draw call thật của khung (≤ 233): đo 1 khung mỗi giây, vượt → bớt 1 VRM (về chibi), dư nhiều → thêm lại
   let cap = MAX, capT = 0;
   function budget(dt) {
-    if (!M || !ctx.post || (capT += dt) < 1) return; capT = 0;
+    if (!M || !ctx.post || (capT += dt) < 1 || ctx.post.render._vrmB) return; capT = 0;
     const I = ctx.renderer.info, ar = I.autoReset, post = ctx.post, r = post.render;
-    post.render = function () { post.render = r; I.autoReset = false; I.reset(); r.call(this); const c = I.render.calls; I.autoReset = ar; if (c > 233 && cap > 0) cap--; else if (c < 178 && cap < MAX) cap++; };
+    const fn = function () { post.render = r; I.autoReset = false; I.reset(); r.call(this); const c = I.render.calls; I.autoReset = ar; if (c > 233 && cap > 0) cap--; else if (c < 178 && cap < MAX) cap++; };
+    fn._vrmB = 1; post.render = fn;
   }
   function update(dt) {
     budget(dt);
-    t += dt; if (t < 0.25) { for (const e of reg) if (e.vrm) lod(e); return; } t = 0;
+    t += dt; if (t < 0.25) return; t = 0;
     // người đã rời cảnh hẳn (khu xa dỡ ra): bỏ khỏi danh sách → không giữ cả nhóm khu đã dỡ trong bộ nhớ
     for (let i = reg.length - 1; i >= 0; i--) { const e = reg[i]; let r = e.hero.model; while (r.parent) r = r.parent; if (r === ctx.scene) continue; if (e.vrm) detach(e); e.parked = true; reg[i] = reg[reg.length - 1]; reg.pop(); }
     st.n = reg.length;

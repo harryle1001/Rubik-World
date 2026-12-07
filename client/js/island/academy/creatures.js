@@ -267,7 +267,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     { let d = 1e9; for (let i = 0; i < S.ND; i += 3) { S.dBody.getMatrixAt(i, _m); d = Math.min(d, _p.setFromMatrixPosition(_m).distanceTo(P)); } _p.setFromMatrixPosition(S.dHead.matrix); test('dragon', Math.min(d, _p.distanceTo(P))); }
     { let d = 1e9; for (const B of S.birds) d = Math.min(d, B.p.distanceTo(P)); test('birds', d); }
     if (S.tPos) test('turtle', Math.hypot(S.tPos[0] - P.x, S.tPos[2] - P.z, Math.max(0, S.tPos[1] - P.y - 2)));
-    test('lan', Math.min(...S.lans.map(l => Math.hypot(l.v - P.x, l.u - P.z, l.y - P.y))));
+    { let d = 1e9; for (const l of S.lans) { const q = Math.hypot(l.v - P.x, l.u - P.z, l.y - P.y); if (q < d) d = q; } test('lan', d); }
     { let d = 1e9; for (const f of S.flies) d = Math.min(d, fPos(f, clock, _a).distanceTo(P)); test('bfly', d); }
     if (!best || bd > NEAR) return;
     const I = info[best];
@@ -291,7 +291,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     const hc = dist((HERB.v0 + HERB.v1) / 2, (HERB.u0 + HERB.u1) / 2), hOn = hc < LOD;
     S.lBody.visible = S.lHead.visible = S.lLeg.visible = S.fWing.visible = hOn;
     if (hOn) { upLan(dt, T); upFlies(dt, T); }
-    const pl = ctx.player; if (pl && !(ctx.ferry && ctx.ferry.riding) && !pl.vehicle && !(ctx.aircraft && ctx.aircraft.flying)) meet(pl.pos);
+    const pl = ctx.player; if (pl && (frame & 3) === 0 && !(ctx.ferry && ctx.ferry.riding) && !pl.vehicle && !(ctx.aircraft && ctx.aircraft.flying)) meet(pl.pos);
   }
   const api = { build, unbuild, update: (dt, t) => update(dt, t), get state() { return S; }, get clock() { return clock; }, set clock(v) { clock = v; } };
   ctx.academyCreatures = api;   // (gỡ lỗi / kiểm thử tự động)

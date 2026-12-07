@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toon, addOutline } from '../style.js';
 import { PAL, PHI } from '../sample/palette.js';
+import { CFG } from '../config.js';
 
 export const C = k => (PAL[k] ? PAL[k].color : new THREE.Color(k)).clone();
 const col = c => (c instanceof THREE.Color ? c : new THREE.Color(c));
@@ -92,7 +93,7 @@ export function lootModel(id) {
 }
 
 // ---------- biểu tượng 2D chụp từ model (cùng ánh sáng toon, nền trong) ----------
-const icons = new Map(); let rig = null;
+const icons = new Map(), _pc = new THREE.Color(); let rig = null, iconCv = null, iconCtx = null, iconIm = null;
 export function lootIcon(id, renderer) {
   if (icons.has(id)) return icons.get(id);
   if (!renderer) return null;
@@ -104,23 +105,24 @@ export function snapIcon(id, o, bs, renderer) {
   if (!rig) {
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.05, 10);
     scene.add(new THREE.HemisphereLight('#fff6e8', '#b9a4c8', 1.15)); const d = new THREE.DirectionalLight('#fff0d2', 2.1); d.position.set(1.6, 2.6, 2); scene.add(d);
-    rig = { scene, cam, rt: new THREE.WebGLRenderTarget(S, S, { samples: 4 }), buf: new Uint8Array(S * S * 4) };
+    rig = { scene, cam, rt: new THREE.WebGLRenderTarget(S, S, { samples: CFG.isMobile ? 0 : 4 }), buf: new Uint8Array(S * S * 4) };
   }
   rig.scene.add(o);
   const dist = bs.radius * 1.08 / Math.sin(15 * Math.PI / 180), v = bs.view || [0.62, 0.52, 0.58];
   rig.cam.position.set(bs.center.x + dist * v[0], bs.center.y + dist * v[1], bs.center.z + dist * v[2]); rig.cam.lookAt(bs.center); rig.cam.updateMatrixWorld();
-  const prev = renderer.getRenderTarget(), pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
+  const prev = renderer.getRenderTarget(), pc = renderer.getClearColor(_pc), pa = renderer.getClearAlpha();
   renderer.setRenderTarget(rig.rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(rig.scene, rig.cam);
   renderer.readRenderTargetPixels(rig.rt, 0, 0, S, S, rig.buf);
   renderer.setRenderTarget(prev); renderer.setClearColor(pc, pa); rig.scene.remove(o);
-  const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'), im = g.createImageData(S, S), B = rig.buf;
+  if (!iconCv) { iconCv = document.createElement('canvas'); iconCv.width = iconCv.height = S; iconCtx = iconCv.getContext('2d'); iconIm = iconCtx.createImageData(S, S); }
+  const g = iconCtx, im = iconIm, B = rig.buf;
   const enc = x => Math.round(255 * Math.min(1, x <= 0.0031308 ? x * 12.92 : 1.055 * Math.pow(x, 1 / 2.4) - 0.055));   // tuyến tính → sRGB (render target không tự đổi)
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = ((S - 1 - y) * S + x) * 4, j = (y * S + x) * 4, a = Math.max(B[i + 3] / 255, 1e-3);
     im.data[j] = enc(B[i] / 255 / a); im.data[j + 1] = enc(B[i + 1] / 255 / a); im.data[j + 2] = enc(B[i + 2] / 255 / a); im.data[j + 3] = B[i + 3]; }
   g.putImageData(im, 0, 0);
-  const url = cv.toDataURL('image/png'); icons.set(id, url); return url;
+  const url = iconCv.toDataURL('image/png'); icons.set(id, url); return url;
 }
 /** <img> cho HTML (cặp, cửa hàng, thông báo); '' khi chưa chụp → nơi gọi giữ emoji dự phòng */
 export const lootImg = (id, px = 34) => { const u = icons.get(id); return u ? `<img class="lootIc" src="${u}" width="${px}" height="${px}" alt="" draggable="false">` : ''; };
 /** chụp sẵn mọi biểu tượng (gọi lúc rảnh: ~1 ms/món) */
-export function warmLootIcons(renderer, idle) { const L = LOOT_IDS.filter(id => !icons.has(id)); const step = () => { const id = L.shift(); if (!id) return; try { lootIcon(id, renderer); } catch (e) { icons.set(id, null); } if (L.length) (idle || setTimeout)(step); }; step(); }
+export function warmLootIcons(renderer, idle) { const L = LOOT_IDS.filter(id => !icons.has(id)); const step = () => { const id = L.shift(); if (!id) return; try { lootIcon(id, renderer); } catch (e) { icons.set(id, null); } if (L.length) (idle || setTimeout)(step); }; if (L.length) (idle || setTimeout)(step); }

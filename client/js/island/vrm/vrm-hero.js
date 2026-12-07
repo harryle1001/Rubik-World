@@ -127,12 +127,13 @@ export async function loadVrmHero(look = {}, opt = {}) {
           let b = 0;
           if (shut < 0.3 && t > blinkT) { const q = (t - blinkT) / 0.14; if (q >= 1) { t = 0; blinkT = 2 + Math.random() * 3; } else b = 1 - Math.abs(q * 2 - 1); }
           exprs.setValue('blink', b * (1 - shut));
-          // mắt: đích làm mượt; không nhìn gì → điểm trước mặt 3 m
-          if (vrm.lookAt) { hero.head.getWorldPosition(_hp); if (!hero.eyeOn) { _fw.set(0, 0, 3).applyQuaternion(outer.getWorldQuaternion(_q)); eyeWant.copy(_hp).add(_fw); } eyeObj.position.lerp(eyeWant, 1 - Math.exp(-dt * 8)); }
+          // mắt: đích làm mượt; không nhìn gì → điểm trước mặt 3 m (chỉ cập nhật cho người chơi hoặc khi NPC nhìn người chơi để tránh getWorldPosition/updateWorldMatrix thừa)
+          if (vrm.lookAt && (!hero.npc || hero.eyeOn)) { hero.head.getWorldPosition(_hp); if (!hero.eyeOn) { _fw.set(0, 0, 3).applyQuaternion(outer.getWorldQuaternion(_q)); eyeWant.copy(_hp).add(_fw); } eyeObj.position.lerp(eyeWant, 1 - Math.exp(-dt * 8)); }
         }
-        if (CFG.isMobile && vrm.springBoneManager) {   // điện thoại: tóc/áo (lò xo) 30 Hz với bước 2·dt — khung bỏ qua tóc vẫn bám đầu; thân, mặt, mắt vẫn mỗi khung
-          vrm.humanoid.update(); if (vrm.lookAt) vrm.lookAt.update(dt); if (vrm.expressionManager) vrm.expressionManager.update(); if (vrm.nodeConstraintManager) vrm.nodeConstraintManager.update();
-          sbT += dt; if ((sbF ^= 1) === 0) { vrm.springBoneManager.update(sbT); sbT = 0; }
+        if (CFG.isMobile && vrm.springBoneManager) {   // điện thoại: tóc/áo (lò xo) 30 Hz (NPC: 10 Hz) với bước cộng dồn
+          vrm.humanoid.update(); if (vrm.lookAt && (!hero.npc || hero.eyeOn)) vrm.lookAt.update(dt); if (vrm.expressionManager) vrm.expressionManager.update(); if (vrm.nodeConstraintManager) vrm.nodeConstraintManager.update();
+          sbT += dt;
+          if (!hero.npc ? (sbF ^= 1) === 0 : sbT >= 0.1) { vrm.springBoneManager.update(sbT); sbT = 0; }
           if (vrm.materials) for (const m of vrm.materials) if (m.update) m.update(dt);
         } else vrm.update(dt);
       } else { vrm.humanoid.update(); if (exprs && exprs.getValue('blink')) { exprs.setValue('blink', 0); exprs.update(); } }
