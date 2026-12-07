@@ -1,0 +1,273 @@
+{
+  "id": "01-no-va-non",
+  "name": "Nơ & Nón",
+  "size": [
+    6.8,
+    8.5,
+    9.04
+  ],
+  "door": [
+    0.0,
+    2.85
+  ],
+  "doorWidth": 2.4,
+  "doorHeight": 2.72,
+  "walkwayClearMin": 1.8,
+  "shopkeeper": {
+    "x": -1.85,
+    "z": -1.25,
+    "ry": 0.0,
+    "label": "Cô bán hàng Nơ & Nón"
+  },
+  "colliders": [
+    [
+      -1.85,
+      -0.35,
+      1.38,
+      0.62,
+      0.0
+    ],
+    [
+      -1.85,
+      -1.25,
+      0.45,
+      0.4,
+      0.0
+    ],
+    [
+      -1.85,
+      -3.45,
+      1.25,
+      0.5,
+      0.0
+    ],
+    [
+      1.65,
+      -2.15,
+      1.06,
+      0.62,
+      -0.35
+    ],
+    [
+      1.75,
+      -0.2,
+      1.38,
+      0.72,
+      0.0
+    ],
+    [
+      2.45,
+      1.65,
+      0.6,
+      0.42,
+      -0.25
+    ],
+    [
+      1.75,
+      -3.55,
+      1.35,
+      0.66,
+      0.0
+    ]
+  ],
+  "metrics": {
+    "ngoai_tris": 5848,
+    "ngoai_mats": 4,
+    "ngoai_kb": 341.0,
+    "trong_tris": 12572,
+    "trong_mats": 2,
+    "trong_kb": 1546.8,
+    "ngoai_match": 5.53,
+    "items_match": {
+      "01-counter": {
+        "diem": 8.74,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.8696,
+            "de": 6.04,
+            "diem": 8.57
+          },
+          "left": {
+            "iou": 0.8267,
+            "de": 6.4,
+            "diem": 7.76
+          },
+          "top": {
+            "iou": 0.943,
+            "de": 5.6,
+            "diem": 9.88
+          }
+        }
+      },
+      "02-shopkeeper": {
+        "diem": 5.84,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.8254,
+            "de": 7.76,
+            "diem": 7.52
+          },
+          "left": {
+            "iou": 0.6595,
+            "de": 8.24,
+            "diem": 4.51
+          },
+          "top": {
+            "iou": 0.7808,
+            "de": 15.55,
+            "diem": 5.49
+          }
+        }
+      },
+      "03-cap-shelf": {
+        "diem": 5.89,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.7789,
+            "de": 8.71,
+            "diem": 6.55
+          },
+          "left": {
+            "iou": 0.7408,
+            "de": 13.42,
+            "diem": 5.12
+          },
+          "top": {
+            "iou": 0.7335,
+            "de": 7.17,
+            "diem": 5.99
+          }
+        }
+      },
+      "04-wall-hats": {
+        "diem": 3.88,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.8554,
+            "de": 10.1,
+            "diem": 7.68
+          },
+          "left": {
+            "iou": 0.3968,
+            "de": 8.2,
+            "diem": 3.47
+          },
+          "top": {
+            "iou": 0.3177,
+            "de": 26.92,
+            "diem": 0.49
+          }
+        }
+      },
+      "05-bow-rack": {
+        "diem": 6.56,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.9635,
+            "de": 6.26,
+            "diem": 9.96
+          },
+          "right": {
+            "iou": 0.7564,
+            "de": 7.92,
+            "diem": 6.28
+          },
+          "top": {
+            "iou": 0.6709,
+            "de": 16.17,
+            "diem": 3.45
+          }
+        }
+      },
+      "06-bracelet-table": {
+        "diem": 9.36,
+        "dat": true,
+        "views": {
+          "front": {
+            "iou": 0.8917,
+            "de": 5.38,
+            "diem": 8.97
+          },
+          "left": {
+            "iou": 0.9122,
+            "de": 6.94,
+            "diem": 9.18
+          },
+          "top": {
+            "iou": 0.9808,
+            "de": 6.46,
+            "diem": 9.93
+          }
+        }
+      },
+      "07-sunglasses-stand": {
+        "diem": 6.87,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.8778,
+            "de": 5.85,
+            "diem": 8.72
+          },
+          "right": {
+            "iou": 0.633,
+            "de": 5.35,
+            "diem": 4.4
+          },
+          "top": {
+            "iou": 0.8084,
+            "de": 4.75,
+            "diem": 7.5
+          }
+        }
+      },
+      "08-umbrella-rack": {
+        "diem": 4.46,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.6946,
+            "de": 7.15,
+            "diem": 5.31
+          },
+          "left": {
+            "iou": 0.6239,
+            "de": 3.71,
+            "diem": 4.24
+          },
+          "top": {
+            "iou": 0.4692,
+            "de": 5.43,
+            "diem": 3.82
+          }
+        }
+      },
+      "09-outdoor-bench": {
+        "diem": 3.86,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.5323,
+            "de": 7.82,
+            "diem": 3.53
+          },
+          "left": {
+            "iou": 0.4538,
+            "de": 12.54,
+            "diem": 2.78
+          },
+          "top": {
+            "iou": 0.7004,
+            "de": 7.97,
+            "diem": 5.28
+          }
+        }
+      }
+    }
+  }
+}

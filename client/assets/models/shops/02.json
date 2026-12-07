@@ -1,0 +1,273 @@
+{
+  "id": "02-banh-xe-vang",
+  "name": "Bánh Xe Vàng",
+  "size": [
+    6.8,
+    8.5,
+    9.04
+  ],
+  "door": [
+    0.0,
+    2.85
+  ],
+  "doorWidth": 2.4,
+  "doorHeight": 2.72,
+  "walkwayClearMin": 1.8,
+  "shopkeeper": {
+    "x": 1.95,
+    "z": -1.25,
+    "ry": 0.0,
+    "label": "Thợ xe đạp Bánh Xe Vàng"
+  },
+  "colliders": [
+    [
+      1.95,
+      -0.35,
+      1.44,
+      0.6,
+      0.0
+    ],
+    [
+      1.95,
+      -1.25,
+      0.45,
+      0.4,
+      0.0
+    ],
+    [
+      -2.65,
+      0.35,
+      0.62,
+      1.36,
+      1.5708
+    ],
+    [
+      -1.45,
+      0.45,
+      1.25,
+      0.56,
+      -0.35
+    ],
+    [
+      -1.35,
+      -2.55,
+      1.7,
+      1.25,
+      0.0
+    ],
+    [
+      0.85,
+      -3.85,
+      0.54,
+      0.38,
+      0.0
+    ],
+    [
+      2.35,
+      1.75,
+      0.32,
+      1.25,
+      -1.5708
+    ]
+  ],
+  "metrics": {
+    "ngoai_tris": 9792,
+    "ngoai_mats": 4,
+    "ngoai_kb": 391.3,
+    "trong_tris": 10940,
+    "trong_mats": 2,
+    "trong_kb": 1331.1,
+    "ngoai_match": 6.95,
+    "items_match": {
+      "01-counter": {
+        "diem": 8.24,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.7982,
+            "de": 9.07,
+            "diem": 6.83
+          },
+          "left": {
+            "iou": 0.8532,
+            "de": 5.66,
+            "diem": 8.29
+          },
+          "top": {
+            "iou": 0.9266,
+            "de": 5.44,
+            "diem": 9.59
+          }
+        }
+      },
+      "02-shopkeeper": {
+        "diem": 6.73,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.866,
+            "de": 5.68,
+            "diem": 8.52
+          },
+          "left": {
+            "iou": 0.7314,
+            "de": 9.06,
+            "diem": 5.65
+          },
+          "top": {
+            "iou": 0.7793,
+            "de": 12.0,
+            "diem": 6.03
+          }
+        }
+      },
+      "03-repair-bench": {
+        "diem": 7.71,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.8369,
+            "de": 5.81,
+            "diem": 8.0
+          },
+          "right": {
+            "iou": 0.7845,
+            "de": 8.63,
+            "diem": 6.66
+          },
+          "top": {
+            "iou": 0.8632,
+            "de": 5.72,
+            "diem": 8.47
+          }
+        }
+      },
+      "04-repair-stand": {
+        "diem": 3.37,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.3403,
+            "de": 12.65,
+            "diem": 2.76
+          },
+          "right": {
+            "iou": 0.4928,
+            "de": 7.77,
+            "diem": 3.54
+          },
+          "top": {
+            "iou": 0.346,
+            "de": 5.93,
+            "diem": 3.82
+          }
+        }
+      },
+      "05-bike-rack": {
+        "diem": 3.64,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.4595,
+            "de": 6.78,
+            "diem": 3.69
+          },
+          "right": {
+            "iou": 0.3246,
+            "de": 8.52,
+            "diem": 3.42
+          },
+          "top": {
+            "iou": 0.3263,
+            "de": 5.47,
+            "diem": 3.82
+          }
+        }
+      },
+      "06-wall-wheels": {
+        "diem": 3.66,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.5536,
+            "de": 7.71,
+            "diem": 3.55
+          },
+          "left": {
+            "iou": 0.3489,
+            "de": 4.5,
+            "diem": 3.82
+          },
+          "top": {
+            "iou": 0.5627,
+            "de": 7.32,
+            "diem": 3.61
+          }
+        }
+      },
+      "07-helmet-shelf": {
+        "diem": 7.81,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.9187,
+            "de": 13.09,
+            "diem": 8.32
+          },
+          "left": {
+            "iou": 0.8767,
+            "de": 5.7,
+            "diem": 8.71
+          },
+          "top": {
+            "iou": 0.7651,
+            "de": 8.09,
+            "diem": 6.4
+          }
+        }
+      },
+      "08-tool-board": {
+        "diem": 6.56,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.9997,
+            "de": 6.7,
+            "diem": 9.89
+          },
+          "left": {
+            "iou": 0.7193,
+            "de": 6.52,
+            "diem": 5.84
+          },
+          "top": {
+            "iou": 0.6271,
+            "de": 8.19,
+            "diem": 3.95
+          }
+        }
+      },
+      "09-pumps": {
+        "diem": 6.24,
+        "dat": false,
+        "views": {
+          "front": {
+            "iou": 0.6864,
+            "de": 10.16,
+            "diem": 4.68
+          },
+          "left": {
+            "iou": 0.8413,
+            "de": 7.3,
+            "diem": 7.87
+          },
+          "top": {
+            "iou": 0.7333,
+            "de": 3.97,
+            "diem": 6.17
+          }
+        }
+      }
+    }
+  }
+}
