@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toon, addOutline } from '../style.js';
 import { PHI } from '../sample/palette.js';
+import { CFG } from '../config.js';
 import { C, part, M, warp, snapIcon, lootImg } from './loot-art.js';
 
 const PI = Math.PI;
@@ -980,4 +981,4 @@ export function wearIcon(id, renderer) {
   snapIcon('w:' + id, o, bs, renderer); o.traverse(m => { if (m.isMesh && !m.userData.outline && !m.geometry.userData.shared) m.geometry.dispose(); });
 }
 export const wearImg = (id, px = 38) => lootImg('w:' + id, px);
-export function warmWearIcons(renderer, idle) { const L = ICON_IDS.filter(id => !done.has(id)); const step = () => { const id = L.shift(); if (!id) return; if (renderer.getContext().isContextLost && renderer.getContext().isContextLost()) return; /* mất ngữ cảnh WebGL: dừng */ try { wearIcon(id, renderer); } catch (e) { console.warn('wear icon', id, e); } if (L.length) (idle || setTimeout)(step); }; if (L.length) (idle || setTimeout)(step); }
+export function warmWearIcons(renderer, idle) { const L = ICON_IDS.filter(id => !done.has(id)); const next = fn => CFG.isMobile && idle ? setTimeout(() => idle(fn), 120) : (idle || setTimeout)(fn); const step = () => { const id = L.shift(); if (!id) return; if (renderer.getContext().isContextLost && renderer.getContext().isContextLost()) return; /* mất ngữ cảnh WebGL: dừng */ try { wearIcon(id, renderer); } catch (e) { console.warn('wear icon', id, e); } if (L.length) next(step); }; if (L.length) next(step); }

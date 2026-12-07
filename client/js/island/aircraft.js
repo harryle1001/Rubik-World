@@ -271,9 +271,10 @@ export function createAircraft(ctx) {
     for (let i = 0; i < PER; i++) { bL.setColorAt(f * PER + i, col); bR.setColorAt(f * PER + i, col); }
   }
   bL.frustumCulled = bR.frustumCulled = false; scene.add(bL, bR);
-  const dummy = new THREE.Object3D(); dummy.rotation.order = 'YXZ';
+  const dummy = new THREE.Object3D(); dummy.rotation.order = 'YXZ'; let birdDt = 0;
   function updateBirds(dt, t) {
     const night = ctx.sky ? ctx.sky.state.night : 0; bL.visible = bR.visible = night < 0.6; if (!bL.visible) return;
+    if (ctx.CFG && ctx.CFG.isMobile) { birdDt += dt; if (birdDt < 0.05) return; dt = birdDt; birdDt = 0; }
     for (let f = 0; f < NF; f++) {
       const F = flocks[f]; F.a += F.sp * dt;
       const hx = F.cx + Math.cos(F.a) * F.r, hz = F.cz + Math.sin(F.a) * F.r * 0.7, yaw = Math.atan2(-Math.sin(F.a) * F.sp, Math.cos(F.a) * F.sp * 0.7);
@@ -528,12 +529,16 @@ export function createAircraft(ctx) {
   function update(dt, t) {
     if (!eng) initSound();
     // máy bay AI bay theo quỹ đạo, nghiêng cánh khi rẽ
+    const ppos = ctx.player.pos;
     for (const pl of AI) {
+      const far = pl.group.position.distanceToSquared(ppos) > 22500;
+      if (far && (pl._aiDt = (pl._aiDt || 0) + dt) < 0.066) continue;
+      const d = far ? pl._aiDt : dt; pl._aiDt = 0;
       const a = pl.route(pl.t, RA), b = pl.route(pl.t + 0.01, RB), len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 0.01;
-      pl.t += pl.speed * dt / Math.max(1, len);
+      pl.t += pl.speed * d / Math.max(1, len);
       const hd = Math.atan2(b[0] - a[0], b[2] - a[2]), pt = Math.atan2(b[1] - a[1], Math.hypot(b[0] - a[0], b[2] - a[2]));
       let dh = hd - (pl.yaw ?? hd); dh = Math.atan2(Math.sin(dh), Math.cos(dh)); pl.yaw = hd;
-      pl.roll += (Math.max(-0.8, Math.min(0.8, -dh / Math.max(dt, 1e-3) * 1.2)) - pl.roll) * Math.min(1, dt * 2);
+      pl.roll += (Math.max(-0.8, Math.min(0.8, -dh / Math.max(d, 1e-3) * 1.2)) - pl.roll) * Math.min(1, d * 2);
       pl.group.position.set(a[0], a[1], a[2]); pl.group.rotation.set(-pt, hd, pl.roll); pl.spin = 45;
     }
     for (const pl of planes) { pl.prop.rotation.z += pl.spin * dt; pl.disc.visible = pl.spin > 20; if (pl.parked) pl.spin = Math.max(0, pl.spin - dt * 20); }

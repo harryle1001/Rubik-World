@@ -7,8 +7,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadHero, STUDENTS, setOutline, stepAnim, emote, lookAtTarget } from './characters.js';
 import { PHI, SPAWN, roadDist, houseAt } from './layout.js';
+import { CFG } from './config.js';
 
-const NEAR = 55, KID_H = 1.45;
+const NEAR = CFG.isMobile ? 34 : 55, KID_H = 1.45;
 const ROPE_W = 2 * Math.PI / (PHI * 0.55);   // dây quay ~1,1 vòng/giây
 const FACT = {
   rope: '🪢 Nhảy dây: chân đạp đất xuống thì đất đẩy ngược ta lên — lực và phản lực (định luật 3 Newton)!',
@@ -88,12 +89,13 @@ export function createYardLife(ctx, fact) {
   // reo hò 1 lần rồi quay về động tác cũ
   const cheer = (k, back) => { if (!k || !k.anim.play(k.set.cheer, 0.15, true)) return; k.backT = PHI; k.back = back; };
   const _p = new THREE.Vector3(), _q = new THREE.Vector3();
-  let vis = false;
+  let vis = false, farDt = 0;
   function update(dt, t, day, W) {
     const p = ctx.player.pos, h = ctx.sky.state.hour, d = Math.min(Math.hypot(R[0] - p.x, R[1] - p.z), Math.hypot(C[0] - p.x, C[1] - p.z)), dAll = Math.min(d, ...[GC, CH, LB].filter(Boolean).map(q => Math.hypot(q[0] - p.x, q[1] - p.z)));
-    const want = day > 0.6 && h > 6.5 && h < 18 && W.r < 0.25 && dAll < NEAR * 1.6 && (ctx.qualityLevel || 0) < 3;
-    if (want !== vis) { vis = want; root.visible = want; }
+    const want = day > 0.6 && h > 6.5 && h < 18 && W.r < 0.25 && dAll < (CFG.isMobile ? 55 : NEAR * 1.6) && (ctx.qualityLevel || 0) < 3;
+    if (want !== vis) { vis = want; root.visible = want; farDt = 0; }
     if (!vis) return;
+    if (CFG.isMobile && dAll > 21) { farDt += dt; if (farDt < 0.1) return; dt = farDt; farDt = 0; }
     const animate = dAll < NEAR;
     for (const k of kids) { if (!k.model.parent.visible) continue; if (animate) stepAnim(k.anim, k.an || (k.an = {}), Math.hypot(k.model.position.x - p.x, k.model.position.z - p.z), dt); if (k.backT > 0 && (k.backT -= dt) <= 0) k.anim.play(k.back || k.set.idle, 0.25); }
 

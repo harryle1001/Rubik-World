@@ -328,9 +328,11 @@ export function createSealife(ctx) {
     if (isNew) { ctx.sfx && ctx.sfx('ok'); if (n === SPECIES.length) setTimeout(() => ctx.toast('🏅 <b>Nhà sinh vật biển nhí!</b> Bạn đã khám phá đủ 13 loài — 13 là một số Fibonacci.', 8000), 8200); }
     api.onDiscover && api.onDiscover(s, n);
   }
+  let seaDt = 0;
   function update(dt) {
     T += dt; U.uTime.value = T;
     const cam = camera.position, p = ctx.player.pos, under = !!ctx.underwater || cam.y < W - 0.1, q = ctx.qualityLevel || 0;
+    if (!under) { seaDt += dt; if (seaDt < 0.05) return; seaDt = 0; }
     // bật vùng gần camera: dưới nước (55 m) hoặc nhìn gần mặt nước (vịnh/từ thuyền)
     active = [];
     for (const Z of ZONES) { const d = Math.hypot(cam.x - Z.x, cam.z - Z.z) - Z.r; const on = under ? d < ACT : cam.y < 13 && d < 34; Z.group.visible = on; if (on) active.push(Z); }

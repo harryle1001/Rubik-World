@@ -183,12 +183,18 @@ export function createEmotes(ctx) {
   }
   // ---------- gợi ý hành động (nút ✋): cho thú ăn · tưới cây ----------
   const PLANT_RE = /^kit-(flower|bush|plant_(flower|bush|lily)|crop)|prop-flower/i;   // hoa, bụi cây, hoa súng (không tính cỏ, cọ, hàng rào cây)
+  const _sp = new THREE.Sphere();
   let plants = [], plantsAt = -1e9, scanT = 0, near = null;
   function scanNear() {
     near = null; const p = pl.pos;
     const an = ctx.animals && ctx.animals.list; if (an) for (const A of an) { const q = A.root && A.root.position; if (!q || A.root.visible === false || A.ride) continue; const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < 2.6 && Math.abs(q.y - p.y) < 1.5) { near = { k: 'feed', A, x: q.x, z: q.z }; return; } }
-    const now = performance.now(); if (now - plantsAt > 13000) { plantsAt = now; plants = []; ctx.scene.traverse(o => { if (o.isInstancedMesh && o.visible && PLANT_RE.test(o.name)) plants.push(o); }); }
-    for (const o of plants) { o.updateWorldMatrix(true, false); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, _m); _m.premultiply(o.matrixWorld); _p.setFromMatrixPosition(_m); if (Math.abs(_p.x - p.x) < 1.9 && Math.abs(_p.z - p.z) < 1.9 && Math.abs(_p.y - p.y) < 1.2) { near = { k: 'water', x: _p.x, z: _p.z }; return; } } }
+    const now = performance.now(); if (now - plantsAt > 21000) { plantsAt = now; plants = []; ctx.scene.traverseVisible(o => { if (o.isInstancedMesh && PLANT_RE.test(o.name)) { if (!o.boundingSphere) o.computeBoundingSphere(); plants.push(o); } }); }
+    for (const o of plants) {
+      if (!o.visible) continue;
+      o.updateWorldMatrix(true, false);
+      if (o.boundingSphere) { _sp.copy(o.boundingSphere).applyMatrix4(o.matrixWorld); if (_sp.distanceToPoint(p) > 2.5) continue; }
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, _m); _m.premultiply(o.matrixWorld); _p.setFromMatrixPosition(_m); if (Math.abs(_p.x - p.x) < 1.9 && Math.abs(_p.z - p.z) < 1.9 && Math.abs(_p.y - p.y) < 1.2) { near = { k: 'water', x: _p.x, z: _p.z }; return; } }
+    }
   }
   function face(x, z) { const p = pl.pos; pl.setRot && pl.setRot(Math.atan2(x - p.x, z - p.z)); }
   function doNear(n) {

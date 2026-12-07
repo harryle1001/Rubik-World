@@ -177,10 +177,10 @@ export function createBroom(ctx, magic, { Y, toWorld, toLocal }) {
   const fpos = (f, t, out) => { const a = t * (0.45 + f.i * 0.03) * (f.team ? 1 : -1) + f.ph; return out.set(PV + Math.sin(a) * (AV - 8) * (0.5 + 0.5 * Math.cos(a * 0.5 + f.i)), Y + f.h + Math.sin(t * 0.9 + f.i) * 1.6, PU + Math.cos(a) * (AU - 6) * 0.8); };
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
   function matchUpdate(dt, t) {
-    if (!M) return; const hr = ctx.sky && ctx.sky.state ? ctx.sky.state.hour : 10, cp = ctx.camera.position, [cu2, cv2] = toLocal(cp.x, cp.z), on = !run && hr >= 8 && hr < 20 && Math.hypot(cu2 - PU, cv2 - PV) < 77;   // ban ngày, chỉ vẽ cầu thủ khi camera trong 77 m
+    if (!M) return; const hr = ctx.sky && ctx.sky.state ? ctx.sky.state.hour : 10, cp = ctx.camera.position, [cu2, cv2] = toLocal(cp.x, cp.z), md = Math.hypot(cu2 - PU, cv2 - PV), on = !run && hr >= 8 && hr < 20 && md < 77;   // ban ngày, chỉ vẽ cầu thủ khi camera trong 77 m
     if (on !== M.on) { M.on = on; for (const f of M.fl) if (f.hero) f.hero.model.visible = on; M.ball.visible = on; for (const s of M.stars) s.visible = on; }
     if (!on) return;
-    for (const f of M.fl) { if (!f.hero) continue; fpos(f, t, tmp); fpos(f, t + 0.1, tmp2); f.hero.model.position.copy(tmp); f.hero.model.rotation.y = Math.atan2(tmp2.x - tmp.x, tmp2.z - tmp.z); f.hero.anim.update(dt); }
+    for (const f of M.fl) { if (!f.hero) continue; fpos(f, t, tmp); fpos(f, t + 0.1, tmp2); f.hero.model.position.copy(tmp); f.hero.model.rotation.y = Math.atan2(tmp2.x - tmp.x, tmp2.z - tmp.z); if (md <= 34) { f.hero.anim.update(dt + (f._dt || 0)); f._dt = 0; } else if ((f._dt = (f._dt || 0) + dt) >= 0.066) { f.hero.anim.update(f._dt); f._dt = 0; } }
     for (const s of M.stars) s.rotation.y = t * 1.3;
     // bóng: bay từ người giữ tới người kế tiếp (0,9 s); đôi khi lao tới Sao Đích → ghi điểm
     if (t > M.next) {

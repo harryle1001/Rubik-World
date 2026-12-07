@@ -71,7 +71,7 @@ const STYLE = {
 };
 
 export function create(ctx, magic, { toWorld, toLocal, Y }) {
-  const W = (u, v, y) => { const [x, z] = toWorld(u, v); return new THREE.Vector3(x, y, z); };
+  const W = (u, v, y, out) => { const [x, z] = toWorld(u, v); return out ? out.set(x, y, z) : new THREE.Vector3(x, y, z); };
   const gy = (u, v) => { const [x, z] = toWorld(u, v); return heightLocal(u, v, x, z); };
   let built = null, glowWin = null;
 
@@ -447,20 +447,21 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     if (!built) return;
     const vis = ctx.camera.position.distanceTo(center()) < 233; built.g.visible = vis; if (!vis) return;
     NIGHT.value = ctx.sky && ctx.sky.state ? Math.min(1, ctx.sky.state.night * 1.4) : 0;
-    built.fx.update(dt, NIGHT.value); TIME.value += dt;
+    const pp = ctx.player.pos, [pu, pv] = toLocal(pp.x, pp.z), inAlley = pu < U0 + 21 && pu > U1 - 34 && Math.abs(pv - vc(pu)) < 21;
+    built.fx.update(dt, NIGHT.value, !inAlley); TIME.value += dt;
     if (NIGHT.value > 0.01) { const cp = ctx.camera.position, L = built.lamps.map(p => [p.distanceToSquared(cp), p]).sort((a, b) => a[0] - b[0]); for (let i = 0; i < 8; i++) WET.value[i].copy(L[i] ? L[i][1] : WET.value[i].set(0, -999, 0)); }
     if (glowWin) glowWin.material.color.setRGB(0.16 + NIGHT.value * 0.84, 0.11 + NIGHT.value * 0.69, 0.08 + NIGHT.value * 0.37);
-    const pp = ctx.player.pos;
     built.night.update(dt, pp);
     if (shop.isOpen && shop.cur && Math.hypot(pp.x - shop.cur.p.x, pp.z - shop.cur.p.z) > 6.5) shop.close();   // đi xa thì cất bảng hàng
     if (built.clock && ctx.sky && ctx.sky.state) built.clock(ctx.sky.state.hour);
-    { const [u, v] = toLocal(pp.x, pp.z); built.life.update(dt, pp, u < U0 + 21 && u > U1 - 34 && Math.abs(v - vc(u)) < 21); }
+    built.life.update(dt, pp, inAlley);
     for (const k of built.keepers) {
       if (!k.hero) continue;
       const d = Math.hypot(pp.x - k.p.x, pp.z - k.p.z);
       const near = d < 21; if (k.hero.model.visible !== near) k.hero.model.visible = near;   // LOD: chủ tiệm chỉ hiện khi lại gần
       if (!near) continue;
-      k.hero.anim.update(dt);
+      if (d <= 13) { k.hero.anim.update(dt + (k._dt || 0)); k._dt = 0; }
+      else if ((k._dt = (k._dt || 0) + dt) >= 0.066) { k.hero.anim.update(k._dt); k._dt = 0; }
       const want = d < 5 ? Math.atan2(pp.x - k.p.x, pp.z - k.p.z) : k.face, r = k.hero.model.rotation;
       r.y += (((want - r.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 4);
       if (d < 3.4 && !ctx.player.vehicle && Math.abs(pp.y - k.p.y) < 2) ctx.offer(`🛍️ ${k.sh.name}`, () => shop.open(k), 8);
@@ -495,15 +496,16 @@ function makeFx(smokes, lamps, W, gy, steams) {
   // đom đóm ban đêm: bay chập chờn sát mái hiên & bậu hoa, nhấp nháy (chỉ hiện khi tối)
   const NFF = 34, fv = pts(NFF, new THREE.PointsMaterial({ map: tex, size: 0.2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xd8ff6a, opacity: 0 }));
   const flies = Array.from({ length: NFF }, () => ({ u: U0 - Math.random() * (U0 - U1), s: Math.random() < 0.5 ? -1 : 1, h: 0.6 + Math.random() * 4, r: Math.random() * 6.28 }));
-  let t = 0;
-  function update(dt, night) {
+  let t = 0, fxDt = 0; const _pw = new THREE.Vector3();
+  function update(dt, night, far) {
     t += dt;
+    if (far) { fxDt += dt; if (fxDt < 0.066) return; dt = fxDt; fxDt = 0; }
     fv.visible = night > 0.05;
-    if (fv.visible) { const a = fv.geometry.attributes.position; flies.forEach((f, i) => { const u = f.u + Math.sin(t * 0.21 + f.r) * 3, v = vc(u) + f.s * hw(u) * (0.55 + 0.35 * Math.sin(t * 0.4 + f.r * 2)), p = W(u, v, gy(u, vc(u)) + f.h + Math.sin(t * 1.1 + f.r * 3) * 0.35); a.setXYZ(i, p.x, p.y, p.z); }); a.needsUpdate = true; fv.material.opacity = night * (0.6 + 0.4 * Math.sin(t * 2.7)); }
+    if (fv.visible) { const a = fv.geometry.attributes.position; flies.forEach((f, i) => { const u = f.u + Math.sin(t * 0.21 + f.r) * 3, v = vc(u) + f.s * hw(u) * (0.55 + 0.35 * Math.sin(t * 0.4 + f.r * 2)), p = W(u, v, gy(u, vc(u)) + f.h + Math.sin(t * 1.1 + f.r * 3) * 0.35, _pw); a.setXYZ(i, p.x, p.y, p.z); }); a.needsUpdate = true; fv.material.opacity = night * (0.6 + 0.4 * Math.sin(t * 2.7)); }
     { const a = sv.geometry.attributes.position; steams.forEach((p, j) => { for (let k = 0; k < NV; k++) { const f = (t * 0.45 + k / NV) % 1; a.setXYZ(j * NV + k, p.x + Math.sin(f * 7 + k) * 0.12 * f, p.y + f * 1.6, p.z + Math.cos(f * 5 + k) * 0.12 * f); } }); a.needsUpdate = true; }
-    { const a = lv.geometry.attributes.position; leaves.forEach((l, i) => { l.f += dt * l.sp; if (l.f > 1) { l.f = 0; l.u = U0 - Math.random() * (U0 - U1); } const u = l.u - l.f * 4 + Math.sin(t * 0.7 + l.r) * 0.6, v = vc(u) + Math.sin(t * 1.3 + l.r * 2) * hw(u) * 0.9, p = W(u, v, gy(u, vc(u)) + 11 * (1 - l.f) + Math.sin(t * 3 + l.r) * 0.15); a.setXYZ(i, p.x, p.y, p.z); }); a.needsUpdate = true; }
+    { const a = lv.geometry.attributes.position; leaves.forEach((l, i) => { l.f += dt * l.sp; if (l.f > 1) { l.f = 0; l.u = U0 - Math.random() * (U0 - U1); } const u = l.u - l.f * 4 + Math.sin(t * 0.7 + l.r) * 0.6, v = vc(u) + Math.sin(t * 1.3 + l.r * 2) * hw(u) * 0.9, p = W(u, v, gy(u, vc(u)) + 11 * (1 - l.f) + Math.sin(t * 3 + l.r) * 0.15, _pw); a.setXYZ(i, p.x, p.y, p.z); }); a.needsUpdate = true; }
     const a = sp.geometry.attributes.position;
-    seeds.forEach((s, i) => { const u = s.u + Math.sin(t * 0.13 + i) * 2, v = vc(u) + Math.sin(t * s.w + s.r) * hw(u) * 0.8, y = gy(u, vc(u)) + s.h + Math.sin(t * 0.7 + s.r * 3) * 0.5, p = W(u, v, y); a.setXYZ(i, p.x, p.y, p.z); });
+    seeds.forEach((s, i) => { const u = s.u + Math.sin(t * 0.13 + i) * 2, v = vc(u) + Math.sin(t * s.w + s.r) * hw(u) * 0.8, y = gy(u, vc(u)) + s.h + Math.sin(t * 0.7 + s.r * 3) * 0.5, p = W(u, v, y, _pw); a.setXYZ(i, p.x, p.y, p.z); });
     a.needsUpdate = true; sp.material.opacity = 0.35 + night * 0.55; sp.material.size = 0.26 + night * 0.12;
     const b = sm.geometry.attributes.position;
     smokes.forEach((p, j) => { for (let k = 0; k < NK; k++) { const f = ((t * 0.18 + k / NK) % 1); b.setXYZ(j * NK + k, p.x + Math.sin(f * 5 + j) * 0.5 * f + f * 1.6, p.y + f * 5.5, p.z + Math.cos(f * 4 + j) * 0.4 * f); } });

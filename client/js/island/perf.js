@@ -34,15 +34,15 @@ THREE.SkinnedMesh.prototype.computeBoundingSphere = function () {
   (this.boundingSphere ||= new THREE.Sphere()).copy(g.boundingSphere); this.boundingSphere.radius *= PHI; return this.boundingSphere;
 };
 const origUMW = THREE.Object3D.prototype.updateMatrixWorld;
-function skipUMW(force) {
-  if (this._fzTree && !force && !this.matrixWorldNeedsUpdate && !this.matrixAutoUpdate) return;
+THREE.Object3D.prototype.updateMatrixWorld = function (force) {
+  if (this.userData._ft && !force && !this.matrixWorldNeedsUpdate && !this.matrixAutoUpdate) return;
   origUMW.call(this, force);
-}
+};
 if (!THREE.Object3D.prototype._fzPatched) {
   THREE.Object3D.prototype._fzPatched = 1;
   const origAdd = THREE.Object3D.prototype.add;
   THREE.Object3D.prototype.add = function () {
-    for (let p = this; p; p = p.parent) if (p._fzTree) { p._fzTree = false; if (p.updateMatrixWorld === skipUMW) delete p.updateMatrixWorld; }
+    if (this.userData._ft) { for (let p = this; p; p = p.parent) p.userData._ft = false; }
     return origAdd.apply(this, arguments);
   };
 }
@@ -103,7 +103,7 @@ export function createPerf(ctx) {
   // ---- chia khối gộp lớn thành ô (split.js): chạy dần, ≤ 2 ms/khung (lúc màn che vào game: không giới hạn) ----
   const splitQ = []; let job = null, jobO = null, lastDt = 1 / 60;
   function splitStep() {
-    const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 50 : Math.max(2, lastDt * 100);   // ≤ 1/10 thời gian khung (máy chậm vẫn chia xong trong vài giây)
+    const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 50 : (CFG.isMobile ? 1.5 : 3);   // ngân sách cố định, không phình theo lastDt khi FPS thấp
     while (performance.now() - t0 < B) {
       if (!job) { jobO = splitQ.shift(); if (!jobO) return; if (!jobO.parent || !jobO.userData._fz || !canSplit(jobO)) { jobO.userData._spq = 0; job = null; continue; } job = split(jobO); }
       if (job.next().done) { if (jobO.userData._sp && jobO.userData._sp.g) jobO.userData._sp.g.dispose(); else jobO.userData._spq = 0; job = null; }   // GPU: bỏ bộ đệm của hình học gốc (giữ bản CPU để hoàn lại nếu cần)
@@ -125,7 +125,7 @@ export function createPerf(ctx) {
     if (!same(o, a)) { snap(o, a); return; }
     cand.delete(o); o.updateMatrix(); o.matrixAutoUpdate = false; ud._fz = 1; frozen.push({ o, a, p: o.parent, v: o.position, q: o.quaternion, s: o.scale });
   }
-  const clearFzTree = o => { for (let p = o; p; p = p.parent) if (p._fzTree) { p._fzTree = false; if (p.updateMatrixWorld === skipUMW) delete p.updateMatrixWorld; } };
+  const clearFzTree = o => { for (let p = o; p; p = p.parent) if (p.userData._ft) p.userData._ft = false; };
   const unfreeze = (i) => { const o = frozen[i].o; o.matrixAutoUpdate = true; o.matrixWorldNeedsUpdate = true; o.userData._fz = 0; clearFzTree(o); frozen[i] = frozen[frozen.length - 1]; frozen.pop(); };
   let thawCur = 0;
   function thaw() {   // vật đã đóng băng bị dời/xoay/đổi cỡ (hoặc gỡ khỏi cảnh) → trả về tự cập nhật; mỗi khung xét 1 phần nhỏ (≤ 0,5 ms)
@@ -147,16 +147,11 @@ export function createPerf(ctx) {
     for (let i = frozen.length - 1; i >= 0; i--) if (frozen[i].o.userData._sc !== scanId) unfreeze(i);   // cả nhánh đã gỡ khỏi cảnh: thả ra, không giữ tham chiếu
     for (const o of cand.keys()) if (o.userData._sc !== scanId) cand.delete(o);
     for (let i = treeCands.length - 1; i >= 0; i--) {
-      const o = treeCands[i];
-      if (!o.userData._fz || o.matrixAutoUpdate || o.matrixWorldNeedsUpdate) {
-        o._fzTree = false; if (o.updateMatrixWorld === skipUMW) delete o.updateMatrixWorld;
-        continue;
-      }
+      const o = treeCands[i], ud = o.userData;
+      if (!ud._fz || o.matrixAutoUpdate || o.matrixWorldNeedsUpdate) { ud._ft = false; continue; }
       const ch = o.children; let ok = true;
-      for (let j = 0; j < ch.length; j++) if (!ch[j]._fzTree) { ok = false; break; }
-      o._fzTree = ok;
-      if (ok && o.updateMatrixWorld !== skipUMW) o.updateMatrixWorld = skipUMW;
-      else if (!ok && o.updateMatrixWorld === skipUMW) delete o.updateMatrixWorld;
+      for (let j = 0; j < ch.length; j++) if (!ch[j].userData._ft) { ok = false; break; }
+      ud._ft = ok;
     }
     treeCands.length = 0;
   }
@@ -217,7 +212,7 @@ export function createPerf(ctx) {
     while (n-- > 0) {
       if (fogCur >= len) fogCur = 0;
       const g = ch[fogCur++], ud = g.userData;
-      if (!g._fzTree || ud.noFogCull || ud.occ || g.frustumCulled === false || g.isLight || g.isCamera || NO_FOG_RE.test(g.name)) continue;
+      if (!ud._ft || ud.noFogCull || ud.occ || g.frustumCulled === false || g.isLight || g.isCamera || NO_FOG_RE.test(g.name)) continue;
       let bs = ud._pfBs;
       if (!bs) {
         if (builtBs >= 2) continue;

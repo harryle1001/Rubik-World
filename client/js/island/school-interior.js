@@ -176,8 +176,8 @@ export function createSchoolInterior(ctx) {
     // sàn để đi (decks): cả tầng trừ ô cầu thang; sảnh ngoài cửa chính (tầng 1)
     deck(0, 0, SX0, D); deck(SX1, 0, W, D); deck(SX0, 0, SX1, LA[0] - 0.2); deck(SX0, LB[1] + 0.2, SX1, D);
     let hall = null;
-    if (f === 0) { const K = roomKit(ctx, g, 'si-hall'); yield* buildSchoolHall(K, ctx); yield; hall = { K, ready: K.finish() }; yield; A.add(256, 64, plate('⬅ Sảnh lớn · ra sân trường', '#2c6455'), 1.6, 0.13, 2.5, 7.3, Math.PI / 2); }
-    stairs(f, WB, FB, DB, A, kit, deck, box);
+    if (f === 0) { const K = roomKit(ctx, g, 'si-hall'); yield* buildSchoolHall(K, ctx); yield; hall = { K, ready: K.finish() }; yield; A.add(256, 64, plate('⬅ Sảnh lớn · ra sân trường', '#2c6455'), 1.6, 0.13, 2.5, 7.3, Math.PI / 2); yield; }
+    stairs(f, WB, FB, DB, A, kit, deck, box); yield;
     // biển tầng trong hành lang
     A.add(512, 64, plate(FLOOR_NAME[f], '#2c6455', '#f7efdc', 'bold 34px system-ui'), 4.2, 6, 2.55, CZ0 + T / 2 + 0.02);
     // hành lang: chậu cây, ghế chờ, bảng tin, bình nước uống
@@ -192,13 +192,14 @@ export function createSchoolInterior(ctx) {
     KC.ceiling(0, CZ0, W, CZ1, WH - 0.01, SH('stoneCreamL', 0.96), 0); for (let x = 3; x < W - 1; x += 5.2) { KC.panel(x, WH, MIDZ, 1.0, 0.3); KC.halo(x, WH - 0.25, MIDZ, 0.6); }
     for (let x = 2.1; x < W - 1; x += PHI * PHI) { KC.sunWin(x, 1.0, 0.11, 0, 1, 1.0, 1.3); KC.sunWin(x, 1.0, D - 0.11, 0, -1, 1.0, 1.3); }
     KC.light(W * 0.3, WH - 0.5, 4.0, '#fff2d8', 0.8, 16); KC.light(W * 0.7, WH - 0.5, 17.0, '#fff2d8', 0.8, 16);
-    const kcReady = KC.finish();
+    yield;
+    const kcReady = KC.finish(); yield;
     // void: hộp tối bao quanh tầng (che trời/biển)
     const vg = new THREE.Mesh(f ? new THREE.BoxGeometry(W + 55, 23, D + 55) : new THREE.BoxGeometry(W + 55 + 20, 21, D + 55 + 34).translate(-10, 0, 0), new THREE.MeshBasicMaterial({ color: '#3a3140', side: THREE.BackSide, fog: false }));
     vg.position.set(W / 2, 10.5 - 0.35 - (f ? 1 : 0), D / 2); vg.name = 'school-interior-void'; vg.userData.noCamOcc = true; g.add(vg);
     // xuất
     const add = (m, shadow, cut) => { if (!m) return; m.castShadow = shadow; m.receiveShadow = true; m.userData.noCamOcc = !!cut; g.add(m); };
-    add(WB.mesh(wallMat, true), true, true); add(FB.mesh(vmat, false), false); add(DB.mesh(vmat, false), false); add(A.mesh(), false, true);
+    add(WB.mesh(wallMat, true), true, true); yield; add(FB.mesh(vmat, false), false); yield; add(DB.mesh(vmat, false), false); add(A.mesh(), false, true);
     const ready = Promise.all([hall && hall.ready, kcReady, ...Object.entries(kits).map(([n, l]) => placeKit(g, n, l, { shadow: false }).then(ms => ms.forEach(m => { m.userData.noCamOcc = true; m.receiveShadow = true; })))]).catch(() => {});
     return { g, ready, seats: g.userData.seats || [], spots: hall ? hall.K.spots : [], tick: KC.tick };
 
@@ -469,7 +470,7 @@ export function createSchoolInterior(ctx) {
     if (cur < 0) {   // ngoài trời: bước qua cửa Văn phòng (mặt bắc) → vào toà
       const d = doorOut(); if (!d) return;
       const dxp = p.x - d[0], dzp = p.z - d[1];
-      if (!floors[0] && dxp * dxp + dzp * dzp < 34 * 34) preFloor0();
+      if (!floors[0] && dxp * dxp + dzp * dzp < 15 * 15) preFloor0();
       if (ctx.player.vehicle) return;
       if (Math.abs(dxp) < 1.2 && dzp > 0.1 && dzp < 1.6 && Math.abs(p.y - TOWN_Y) < 1.5) enter();
       else if (Math.abs(dxp) < 3 && dzp > -4 && dzp < 0.1) ctx.offer && ctx.offer('🏫 Vào Toà học tập (3 tầng)', enter, 1);

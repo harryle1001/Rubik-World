@@ -189,12 +189,12 @@ body.rs-modal #bMap{display:none}`;
   }
 
   // ---------- Xem / phóng to ----------
-  let open = false, cx = 0, cz = 0, zoom = 3, tip = null, frozenBefore = false, placeList = [];
+  let open = false, cx = 0, cz = 0, zoom = 3, tip = null, frozenBefore = false, placeList = [], dirty = true;
   const W = () => cv.clientWidth, H = () => cv.clientHeight;
-  const sx = x => (x - cx) * zoom + W() / 2, sy = z => (z - cz) * zoom + H() / 2;
+  addEventListener('resize', () => { dirty = true; });
   const clampView = () => { const V = ctx.mapBounds || B; cx = Math.max(V.x0, Math.min(V.x1, cx)); cz = Math.max(V.z0, Math.min(V.z1, cz)); zoom = Math.max(ctx.mapBounds ? 0.3 : 0.8, Math.min(14, zoom)); };   // ctx.mapBounds: vùng ngoài khơi (regions/index.js)
   const focusMe = z => { const p = ctx.player.pos; cx = p.x; cz = p.z; if (z) zoom = z; clampView(); };
-  root.querySelector('.zoom').onclick = e => { const z = e.target.dataset.z; if (!z) return; if (z === 'me') focusMe(); else { zoom *= +z; clampView(); } };
+  root.querySelector('.zoom').onclick = e => { const z = e.target.dataset.z; if (!z) return; dirty = true; if (z === 'me') focusMe(); else { zoom *= +z; clampView(); } };
   root.querySelector('.x').onclick = () => toggle(false);
   btn.onclick = () => toggle(true);
   // Phím M mở/đóng bản đồ 3D (pha capture)
@@ -209,14 +209,15 @@ body.rs-modal #bMap{display:none}`;
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; pinch = 0; });
   cv.addEventListener('pointermove', e => {
     const o = pts.get(e.pointerId); if (!o) return;
+    dirty = true;
     if (pts.size === 1) { cx -= (e.clientX - o[0]) / zoom; cz -= (e.clientY - o[1]) / zoom; moved += Math.abs(e.clientX - o[0]) + Math.abs(e.clientY - o[1]); }
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom *= d / pinch; pinch = d; moved = 99; }
     clampView();
   });
-  const up = e => { const was = pts.has(e.pointerId); pts.delete(e.pointerId); pinch = 0; if (was && moved < 6 && e.type === 'pointerup') pick(e.offsetX, e.offsetY); };
+  const up = e => { const was = pts.has(e.pointerId); pts.delete(e.pointerId); pinch = 0; if (was && moved < 6 && e.type === 'pointerup') { pick(e.offsetX, e.offsetY); dirty = true; } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { e.preventDefault(); const k = Math.exp(-e.deltaY * 0.0015), wx = (e.offsetX - W() / 2) / zoom + cx, wz = (e.offsetY - H() / 2) / zoom + cz; zoom *= k; clampView(); cx = wx - (e.offsetX - W() / 2) / zoom; cz = wz - (e.offsetY - H() / 2) / zoom; clampView(); }, { passive: false });
+  cv.addEventListener('wheel', e => { e.preventDefault(); dirty = true; const k = Math.exp(-e.deltaY * 0.0015), wx = (e.offsetX - W() / 2) / zoom + cx, wz = (e.offsetY - H() / 2) / zoom + cz; zoom *= k; clampView(); cx = wx - (e.offsetX - W() / 2) / zoom; cz = wz - (e.offsetY - H() / 2) / zoom; clampView(); }, { passive: false });
 
   // ---------- Sổ sinh vật: lại gần (≤ 7 m) hoặc bấm vào con vật → ghi vào sổ (lưu trên máy) ----------
   const DEX_KEY = 'island.dex', ALL = [...SPECIES.map(S => ({ id: S.id, name: S.name, fact: S.fact })), ...Object.values(FAUNA_INFO)];
@@ -244,6 +245,7 @@ body.rs-modal #bMap{display:none}`;
     if (v && !open && ctx.mapHook && ctx.mapHook()) return;   // nơi khác (vd. nội thất Học viện) tự mở bản đồ riêng
     if (v === open) return; open = v; ctx.mapOpen = v; root.hidden = !v; tip = null;
     if (v) {
+      dirty = true;
       ctx.sfx && ctx.sfx('ui');
       if ((!baseDone && !baseSlice) || (!baseTown && ctx.school && ctx.school.RS && !baseSlice)) buildBase();
       placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
@@ -283,20 +285,30 @@ body.rs-modal #bMap{display:none}`;
     if (!z || !ctx.school || !ctx.school.ready || ctx.zoneGreeted === z.id || p.y > ctx.terrain.heightAt(p.x, p.z) + 21) return;   // đang bay: aircraft.js tự báo tên khu
     ctx.zoneGreeted = z.id; ctx.toast && ctx.toast(GREET[z.id], 5500);
   }
-  let lastT = performance.now();
+  let lastT = performance.now(), prevKey = '', lastDraw = 0, cw = 0, ch = 0;
+  const _tw = new Map(), mtw = (font, s) => { const k = font + '|' + s; let v = _tw.get(k); if (v === undefined) { if (_tw.size > 500) _tw.clear(); g.font = font; v = g.measureText(s).width; _tw.set(k, v); } return v; };
   function update() {
     const now = performance.now(); scanDex(Math.min(0.1, (now - lastT) / 1000)); scanZone(Math.min(0.1, (now - lastT) / 1000)); lastT = now;
     if (!baseDone && !baseSlice && ctx.warmed && ctx.school && ctx.school.ready) buildBase();
     if (!open) return;
-    const dpr = Math.min(devicePixelRatio, 2), w = W(), h = H();
+    const p = ctx.player.pos;
+    if (!dirty && now - lastDraw < 250) {
+      const k0 = `${cx.toFixed(2)}_${cz.toFixed(2)}_${zoom.toFixed(3)}_${baseDone?1:0}_${outRow}_${tip?tip.t:''}_${Math.round(p.x*2)}_${Math.round(p.z*2)}_${ctx.player.rot.toFixed(2)}_${opts.near?1:0}${opts.places?1:0}${opts.animals?1:0}${opts.people?1:0}${opts.eggs?1:0}`;
+      if (k0 === prevKey) return;
+    }
+    dirty = false;
+    const dpr = Math.min(devicePixelRatio, 2), w = cw = W(), h = ch = H();
+    const sx = x => (x - cx) * zoom + w / 2, sy = z => (z - cz) * zoom + h / 2;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    prevKey = `${cx.toFixed(2)}_${cz.toFixed(2)}_${zoom.toFixed(3)}_${baseDone?1:0}_${outRow}_${tip?tip.t:''}_${Math.round(p.x*2)}_${Math.round(p.z*2)}_${ctx.player.rot.toFixed(2)}_${opts.near?1:0}${opts.places?1:0}${opts.animals?1:0}${opts.people?1:0}${opts.eggs?1:0}`;
+    lastDraw = now;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#3aa3a9'; g.fillRect(0, 0, w, h);
     g.imageSmoothingEnabled = zoom < PPM * 2;
     if (!baseDone && baseState) stepBaseRows(baseState, 24);
     if (outRow < outer.height) buildOuter(21);
     g.drawImage(outer, sx(OB.x0), sy(OB.z0), (OB.x1 - OB.x0) * zoom, (OB.z1 - OB.z0) * zoom);
     if (baseDone) g.drawImage(base, sx(B.x0), sy(B.z0), (B.x1 - B.x0) * zoom, (B.z1 - B.z0) * zoom);
-    const p = ctx.player.pos, inView = (x, z, m = 30) => { const X = sx(x), Y = sy(z); return X > -m && X < w + m && Y > -m && Y < h + m; };
+    const inView = (x, z, m = 30) => { const X = sx(x), Y = sy(z); return X > -m && X < w + m && Y > -m && Y < h + m; };
     const near = (x, z) => !opts.near || Math.hypot(x - p.x, z - p.z) < NEAR;
     if (opts.near) { g.beginPath(); g.arc(sx(p.x), sy(p.z), NEAR * zoom, 0, 7); g.setLineDash([10, 8]); g.lineWidth = 3; g.strokeStyle = 'rgba(255,243,214,.9)'; g.stroke(); g.setLineDash([]); }
     icons = []; const taken = [];
@@ -308,12 +320,12 @@ body.rs-modal #bMap{display:none}`;
     // địa danh
     if (opts.places) for (const L of placeList) {
       if (!inView(L.x, L.z, 200) || !near(L.x, L.z)) continue; const X = sx(L.x), Y = sy(L.z);
-      if (L.big) { const fs = Math.round(Math.max(13, Math.min(26, zoom * 9))); g.font = `900 ${fs}px system-ui`; const hw = g.measureText(L.n).width / 2 + 4, Y0 = Math.max(Y, topSafe + fs);   // tên khu sát mép trên → hạ xuống dưới hàng nút
+      if (L.big) { const fs = Math.round(Math.max(13, Math.min(26, zoom * 9))); const hw = mtw(`900 ${fs}px system-ui`, L.n) / 2 + 4, Y0 = Math.max(Y, topSafe + fs);   // tên khu sát mép trên → hạ xuống dưới hàng nút
         for (const k of [0, -1.6, 1.6, -3.2, 3.2, 4.8, 6.4]) { const yy = Y0 + k * fs; if (free(X, yy, hw, fs * 0.7)) { text(L.n, X, yy, fs, '#fff3d6'); break; } } if (L.ic) { bubble(X, Y, L.ic, 15, '#e0a030'); icons.push({ x: X, y: Y, t: L.n }); } continue; }
-      if (L.door) { if (zoom < 5) continue; g.beginPath(); g.arc(X, Y, 4, 0, 7); g.fillStyle = '#f0a23a'; g.fill(); if (zoom > 8) { g.font = '900 11px system-ui'; if (free(X, Y - 12, g.measureText(L.n).width / 2 + 3, 8)) text(L.n, X, Y - 12, 11); } icons.push({ x: X, y: Y, t: '🚪 ' + L.n }); continue; }
-      if (L.ic) { if (!free(X, Y, 15) && L.spot) continue; bubble(X, Y, L.ic, 14, L.spot ? '#c77dd8' : '#e0a030'); icons.push({ x: X, y: Y, t: L.n }); if (zoom > 1.6) { g.font = '900 13px system-ui'; const hw = g.measureText(L.n).width / 2 + 3; for (const yy of [Y + 24, Y - 24]) if (free(X, yy, hw, 9)) { text(L.n, X, yy, 13); break; } } continue; }
+      if (L.door) { if (zoom < 5) continue; g.beginPath(); g.arc(X, Y, 4, 0, 7); g.fillStyle = '#f0a23a'; g.fill(); if (zoom > 8) { if (free(X, Y - 12, mtw('900 11px system-ui', L.n) / 2 + 3, 8)) text(L.n, X, Y - 12, 11); } icons.push({ x: X, y: Y, t: '🚪 ' + L.n }); continue; }
+      if (L.ic) { if (!free(X, Y, 15) && L.spot) continue; bubble(X, Y, L.ic, 14, L.spot ? '#c77dd8' : '#e0a030'); icons.push({ x: X, y: Y, t: L.n }); if (zoom > 1.6) { const hw = mtw('900 13px system-ui', L.n) / 2 + 3; for (const yy of [Y + 24, Y - 24]) if (free(X, yy, hw, 9)) { text(L.n, X, yy, 13); break; } } continue; }
       const ext = (L.ext || 10) * zoom; if (ext < 34) continue;
-      const fs = Math.max(11, Math.min(18, ext / 6)), T = L.n.toUpperCase(); g.font = `900 ${fs}px system-ui`; if (free(X, Y, g.measureText(T).width / 2 + 4, fs * 0.7)) text(T, X, Y, fs);
+      const fs = Math.max(11, Math.min(18, ext / 6)), T = L.n.toUpperCase(); if (free(X, Y, mtw(`900 ${fs}px system-ui`, T) / 2 + 4, fs * 0.7)) text(T, X, Y, fs);
     }
     // con vật
     if (opts.animals && ctx.animals) for (const A of ctx.animals.list.concat(ctx.animals.flocks || [])) {
