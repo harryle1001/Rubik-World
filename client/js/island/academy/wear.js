@@ -24,7 +24,7 @@ export const PETS = [
   { id: 'pet-ga', name: 'Gà con', model: 'pets/ga', size: 0.28, walk: 'walk', run: 'walk', idle: 'idle' },
   { id: 'pet-tho', name: 'Thỏ nâu', model: 'pets/tho', size: 0.4, walk: 'walk', run: 'walk', idle: 'idle' },
   { id: 'pet-soc', name: 'Sóc nâu', model: 'pets/soc', size: 0.36, walk: 'walk', run: 'walk', idle: 'idle' },
-  { id: 'pet-rua', name: 'Rùa núi vàng', model: 'wild/tortoise', size: 0.16, walk: 'Walking-loop', run: 'Walking-loop', idle: 'Walking-loop', sp: 2.6, still: true },   // Gobkit chưa có rùa → giữ model cũ
+  { id: 'pet-rua', name: 'Rùa núi vàng', model: 'wild/tortoise', size: 0.16, col: '#c9a54a', walk: 'Walking-loop', run: 'Walking-loop', idle: 'Walking-loop', sp: 2.6, still: true },   // Gobkit chưa có rùa → giữ model cũ
   { id: 'pet-cut', name: 'Chim cánh cụt', model: 'pets/cut', size: 0.4, walk: 'walk', run: 'walk', idle: 'idle' },
   { id: 'pet-de', name: 'Dê con', model: 'pets/de', size: 0.46, walk: 'walk', run: 'walk', idle: 'idle' },
   { id: 'pet-cua', name: 'Cua đá', model: 'wild/redcrab', size: 0.12, walk: 'walk', run: 'walk', idle: 'idle', sp: 3.4, ry: Math.PI / 2 },   // Gobkit chưa có cua → giữ model cũ (bò ngang)
@@ -131,8 +131,8 @@ export function createWear(ctx) {
     petId = id; if (!id) return;
     const P = PETS.find(x => x.id === id), g = P.fly && !P.walk ? { scene: await loadModel(P.model), animations: [] } : await loadAnimated(P.model, true); if (!g || !g.scene || petId !== id) return;   // thú bay có động tác (bướm) vẫn nạp animation
     const root = new THREE.Group(), src = g.scene, model = new THREE.Group(); model.add(src); root.add(model); if (P.col) tint(src, P.col); model.rotation.y = P.ry || 0;   // mũi hướng +z (xoay nhóm bọc: động tác ghi đè hướng của chính model)
-    model.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(model), h = box.max.y - box.min.y || 1;
-    model.scale.setScalar(P.size / h); model.position.y = -box.min.y * P.size / h; model.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    model.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(model), sz = box.getSize(new THREE.Vector3()), h = sz.y || 1, ref = Math.max(h, Math.max(sz.x, sz.z) * 0.3), k = P.size / ref;
+    model.scale.setScalar(k); model.position.y = -box.min.y * k; model.traverse(o => { if (o.isMesh) o.castShadow = true; });
     const p = ctx.player.pos; root.position.set(p.x - 1, p.y, p.z - 1); ctx.scene.add(root);
     const anim = !g.animations.length ? { play() {}, update() {} } : animator(src, g.animations, clean); anim.play(P.idle, 0);
     pet = { P, root, anim, rot: 0, sp: 0, hop: 0 };
