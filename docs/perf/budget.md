@@ -52,6 +52,22 @@ node tools/perf-gpu.mjs --json=docs/perf/gpu/<nhanh>.json             # draw cal
 ```
 Số liệu trước/sau và lịch sử tối ưu: `docs/perf/smooth.md`.
 
+### Cổng hiệu năng tự động (`tools/perf-gate.mjs`) — chặn thụt lùi trước khi gộp
+Chạy một lệnh so sánh cùng điều kiện giữa `--base` và `--head` (nhánh git, số cổng hoặc URL) qua 12 điểm (`Cổng`, `Quảng trường`, `B`, `C`, `Học viện`, `Làng`, `Thiền`, `Định mệnh`, `Hải đăng`, `Làng chài`, `Sân bay`, `Ga` — lấy toạ độ từ `docs/shots/unify/walk-bot.json`) × 2 khổ (`desk` 1280×720, `port` 390×844 CPU 4×), dùng lại `tools/lib/boot.mjs` và `tools/lib/launch-args.mjs`.
+
+```bash
+# So sánh hai nhánh git (tự tách worktree tạm, mở server riêng trên cổng 3687+ rồi dọn sạch):
+node "E:/CLAUDE CODE/scripts/gpu-chay.mjs" --card 1080 --vram 2 --ten perf-gate --khong-thu-lai -- \
+  node tools/perf-gate.mjs --base=claude/elegant-archimedes-mdknl3 --head=gop/tong-0712
+
+# Hoặc so sánh hai máy chủ đang chạy qua cổng / URL:
+node tools/perf-gate.mjs --base=3687 --head=3688 --json=docs/perf/gate-latest.json
+```
+
+- Chỉ số đo tại mỗi điểm × khổ: **FPS**, **p95/p99 thời gian khung (ms)**, **draw call**, **tris**, **heap JS (MB)**, **texture GPU (MB)**.
+- **Tiêu chí chặn (mã thoát `1`)**: bất kỳ điểm × khổ nào có bản `head` tệ hơn `base` > **10 %** (chỉnh được bằng `--threshold=<n>`). Đạt toàn bộ → mã thoát `0`, in bảng so sánh và ghi báo cáo JSON (`--json=...`, mặc định `docs/perf/gate-latest.json`).
+- Tuỳ chọn lọc nhanh khi gỡ lỗi: `--only=cong,B` · `--sample-ms=3000`. Nếu nhánh cũ không có `server/index.js` / `client/ocean.html` (như nhánh lưu trữ `main`), dùng nhánh phát triển gốc (vd `claude/elegant-archimedes-mdknl3`) làm `--base`.
+
 ## 6. API chống khựng (client/js/island/smooth.js) — dùng khi thêm khu/nội dung
 | API | Dùng khi |
 |---|---|
