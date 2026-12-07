@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-07T02:14:45.200Z",
-  "durationSec": 659.5,
+  "at": "2026-12-07T06:44:10.233Z",
+  "durationSec": 724.8,
   "thresholdPct": 10,
   "gpuBackend": "d3d11",
   "base": {
@@ -110,180 +110,204 @@
           "label": "Cổng",
           "id": "spawn",
           "mode": "desk",
-          "frames": 15,
-          "fps": 7,
-          "p95": 300,
-          "p99": 300,
-          "calls": 365,
-          "tris": 1060871,
-          "heapMB": 250.1,
-          "texMB": 176.47,
-          "texCount": 229
+          "rn": 13,
+          "frames": 12,
+          "unrendered": false,
+          "fps": 5.5,
+          "p95": 506.5,
+          "p99": 506.5,
+          "calls": 366,
+          "tris": 1052948,
+          "heapMB": 254.3,
+          "texMB": 189,
+          "texCount": 256
         },
         {
           "key": "quang-trg",
           "label": "Quảng trường",
           "id": "plaza",
           "mode": "desk",
-          "frames": 14,
-          "fps": 6.8,
-          "p95": 283.4,
-          "p99": 283.4,
-          "calls": 315,
-          "tris": 800596,
-          "heapMB": 256.9,
-          "texMB": 176.47,
-          "texCount": 229
+          "rn": 17,
+          "frames": 16,
+          "unrendered": false,
+          "fps": 8.3,
+          "p95": 165.8,
+          "p99": 165.8,
+          "calls": 314,
+          "tris": 793826,
+          "heapMB": 260.5,
+          "texMB": 205.11,
+          "texCount": 263
         },
         {
           "key": "B",
           "label": "B",
           "id": "B",
           "mode": "desk",
+          "rn": 9,
           "frames": 8,
-          "fps": 3.6,
-          "p95": 900,
-          "p99": 900,
-          "calls": 290,
-          "tris": 692927,
-          "heapMB": 280.3,
-          "texMB": 193.03,
-          "texCount": 276
+          "unrendered": false,
+          "fps": 2.9,
+          "p95": 849.9,
+          "p99": 849.9,
+          "calls": 269,
+          "tris": 666512,
+          "heapMB": 278.7,
+          "texMB": 205.55,
+          "texCount": 298
         },
         {
           "key": "C",
           "label": "C",
           "id": "C",
           "mode": "desk",
-          "frames": 36,
-          "fps": 17.1,
-          "p95": 133.3,
-          "p99": 133.4,
-          "calls": 179,
-          "tris": 483876,
-          "heapMB": 293.5,
-          "texMB": 222.87,
-          "texCount": 290
+          "rn": 39,
+          "frames": 38,
+          "unrendered": false,
+          "fps": 19.2,
+          "p95": 124.2,
+          "p99": 193.2,
+          "calls": 184,
+          "tris": 490648,
+          "heapMB": 292.2,
+          "texMB": 235.39,
+          "texCount": 309
         },
         {
           "key": "hoc-vien",
           "label": "Học viện",
           "id": "acad-castle",
           "mode": "desk",
+          "rn": 14,
           "frames": 13,
-          "fps": 5.8,
-          "p95": 1183.3,
-          "p99": 1183.3,
-          "calls": 276,
-          "tris": 581589,
-          "heapMB": 368.7,
-          "texMB": 277.84,
-          "texCount": 369
+          "unrendered": false,
+          "fps": 3.8,
+          "p95": 1852.2,
+          "p99": 1852.2,
+          "calls": 311,
+          "tris": 619432,
+          "heapMB": 387.7,
+          "texMB": 304.05,
+          "texCount": 430
         },
         {
           "key": "lang",
           "label": "Làng",
           "id": "reg:village",
           "mode": "desk",
-          "frames": 107,
-          "fps": 51.4,
-          "p95": 33.4,
-          "p99": 33.4,
-          "calls": 105,
-          "tris": 301161,
-          "heapMB": 318.2,
-          "texMB": 248.07,
-          "texCount": 311
+          "rn": 68,
+          "frames": 67,
+          "unrendered": false,
+          "fps": 34.6,
+          "p95": 55.6,
+          "p99": 171.4,
+          "calls": 97,
+          "tris": 298731,
+          "heapMB": 328.6,
+          "texMB": 235.13,
+          "texCount": 308
         },
         {
           "key": "thien",
           "label": "Thiền",
           "id": "zen",
           "mode": "desk",
-          "frames": 19,
-          "fps": 21.9,
-          "p95": 116.7,
-          "p99": 116.7,
-          "calls": 349,
-          "tris": 671704,
-          "heapMB": 326.7,
-          "texMB": 249.4,
-          "texCount": 345
+          "rn": 32,
+          "frames": 31,
+          "unrendered": false,
+          "fps": 15.6,
+          "p95": 130,
+          "p99": 130.9,
+          "calls": 343,
+          "tris": 653259,
+          "heapMB": 339.4,
+          "texMB": 236.46,
+          "texCount": 339
         },
         {
           "key": "dinh-menh",
           "label": "Định mệnh",
           "id": "destiny",
           "mode": "desk",
-          "frames": 35,
-          "fps": 16.4,
-          "p95": 183.3,
-          "p99": 233.4,
-          "calls": 152,
-          "tris": 411408,
-          "heapMB": 331.7,
-          "texMB": 249.41,
-          "texCount": 350
+          "rn": 13,
+          "frames": 12,
+          "unrendered": false,
+          "fps": 6,
+          "p95": 876.4,
+          "p99": 876.4,
+          "calls": 153,
+          "tris": 413804,
+          "heapMB": 342.8,
+          "texMB": 236.47,
+          "texCount": 344
         },
         {
           "key": "hai-dang",
           "label": "Hải đăng",
           "id": "mp:Hải đăng Mũi Sóng",
           "mode": "desk",
-          "frames": 42,
-          "fps": 18.4,
-          "p95": 66.7,
-          "p99": 483.3,
-          "calls": 192,
-          "tris": 399821,
-          "heapMB": 336.2,
-          "texMB": 257.51,
-          "texCount": 355
+          "rn": 70,
+          "frames": 69,
+          "unrendered": false,
+          "fps": 34.9,
+          "p95": 58.5,
+          "p99": 80.2,
+          "calls": 182,
+          "tris": 377836,
+          "heapMB": 346.6,
+          "texMB": 243.24,
+          "texCount": 348
         },
         {
           "key": "lang-chai",
           "label": "Làng chài",
           "id": "mp:Làng chài Vịnh Én",
           "mode": "desk",
-          "frames": 31,
-          "fps": 7.5,
-          "p95": 1200,
-          "p99": 1250,
-          "calls": 243,
-          "tris": 537412,
-          "heapMB": 336.8,
-          "texMB": 261.04,
-          "texCount": 357
+          "rn": 17,
+          "frames": 16,
+          "unrendered": false,
+          "fps": 7.4,
+          "p95": 390.1,
+          "p99": 390.1,
+          "calls": 245,
+          "tris": 536703,
+          "heapMB": 352.8,
+          "texMB": 246.27,
+          "texCount": 348
         },
         {
           "key": "san-bay",
           "label": "Sân bay",
           "id": "K",
           "mode": "desk",
-          "frames": 34,
-          "fps": 15.3,
-          "p95": 183.4,
-          "p99": 300,
-          "calls": 257,
-          "tris": 641669,
-          "heapMB": 338.6,
-          "texMB": 269.04,
-          "texCount": 359
+          "rn": 53,
+          "frames": 52,
+          "unrendered": false,
+          "fps": 26,
+          "p95": 66.8,
+          "p99": 281.2,
+          "calls": 250,
+          "tris": 632418,
+          "heapMB": 350.1,
+          "texMB": 244.1,
+          "texCount": 350
         },
         {
           "key": "ga",
           "label": "Ga",
           "id": "trainA",
           "mode": "desk",
-          "frames": 16,
-          "fps": 7.8,
-          "p95": 583.3,
-          "p99": 583.3,
-          "calls": 226,
-          "tris": 584709,
-          "heapMB": 360.4,
-          "texMB": 287.37,
-          "texCount": 417
+          "rn": 16,
+          "frames": 15,
+          "unrendered": false,
+          "fps": 7.3,
+          "p95": 493.8,
+          "p99": 493.8,
+          "calls": 268,
+          "tris": 630488,
+          "heapMB": 384.2,
+          "texMB": 244.8,
+          "texCount": 436
         }
       ],
       "errors": []
@@ -296,180 +320,204 @@
           "label": "Cổng",
           "id": "spawn",
           "mode": "port",
+          "rn": 9,
           "frames": 8,
-          "fps": 3.7,
-          "p95": 566.7,
-          "p99": 566.7,
-          "calls": 234,
-          "tris": 563490,
-          "heapMB": 218.6,
+          "unrendered": false,
+          "fps": 4,
+          "p95": 317.3,
+          "p99": 317.3,
+          "calls": 232,
+          "tris": 572644,
+          "heapMB": 219.5,
           "texMB": 71.73,
-          "texCount": 189
+          "texCount": 187
         },
         {
           "key": "quang-trg",
           "label": "Quảng trường",
           "id": "plaza",
           "mode": "port",
-          "frames": 8,
-          "fps": 2.1,
-          "p95": 800,
-          "p99": 800,
-          "calls": 223,
-          "tris": 435219,
-          "heapMB": 234.6,
-          "texMB": 87.76,
-          "texCount": 195
+          "rn": 10,
+          "frames": 9,
+          "unrendered": false,
+          "fps": 5.3,
+          "p95": 243.8,
+          "p99": 243.8,
+          "calls": 215,
+          "tris": 411913,
+          "heapMB": 225.3,
+          "texMB": 71.73,
+          "texCount": 187
         },
         {
           "key": "B",
           "label": "B",
           "id": "B",
           "mode": "port",
+          "rn": 12,
           "frames": 11,
-          "fps": 1.4,
-          "p95": 2549.9,
-          "p99": 2549.9,
-          "calls": 175,
-          "tris": 332574,
-          "heapMB": 244.4,
-          "texMB": 79.91,
-          "texCount": 210
+          "unrendered": false,
+          "fps": 2.5,
+          "p95": 965.4,
+          "p99": 965.4,
+          "calls": 214,
+          "tris": 366247,
+          "heapMB": 240.1,
+          "texMB": 88.17,
+          "texCount": 220
         },
         {
           "key": "C",
           "label": "C",
           "id": "C",
           "mode": "port",
-          "frames": 12,
-          "fps": 5.2,
-          "p95": 583.3,
-          "p99": 583.3,
-          "calls": 116,
-          "tris": 219962,
-          "heapMB": 265.1,
-          "texMB": 96.41,
-          "texCount": 218
+          "rn": 23,
+          "frames": 22,
+          "unrendered": false,
+          "fps": 11.3,
+          "p95": 115,
+          "p99": 170.5,
+          "calls": 119,
+          "tris": 222480,
+          "heapMB": 252.9,
+          "texMB": 90,
+          "texCount": 230
         },
         {
           "key": "hoc-vien",
           "label": "Học viện",
           "id": "acad-castle",
           "mode": "port",
-          "frames": 20,
-          "fps": 2.2,
-          "p95": 2649.9,
-          "p99": 2649.9,
-          "calls": 0,
-          "tris": 0,
-          "heapMB": 326.8,
-          "texMB": 136.09,
-          "texCount": 285
+          "rn": 9,
+          "frames": 8,
+          "unrendered": false,
+          "fps": 2,
+          "p95": 2407.9,
+          "p99": 2407.9,
+          "calls": 175,
+          "tris": 373434,
+          "heapMB": 320.3,
+          "texMB": 130.19,
+          "texCount": 296
         },
         {
           "key": "lang",
           "label": "Làng",
           "id": "reg:village",
           "mode": "port",
+          "rn": 10,
           "frames": 9,
-          "fps": 3,
-          "p95": 1350,
-          "p99": 1350,
-          "calls": 80,
-          "tris": 126963,
-          "heapMB": 293.4,
-          "texMB": 90.16,
-          "texCount": 225
+          "unrendered": false,
+          "fps": 5,
+          "p95": 410.2,
+          "p99": 410.2,
+          "calls": 79,
+          "tris": 135377,
+          "heapMB": 319.1,
+          "texMB": 101.77,
+          "texCount": 254
         },
         {
           "key": "thien",
           "label": "Thiền",
           "id": "zen",
           "mode": "port",
+          "rn": 11,
           "frames": 10,
-          "fps": 1.6,
-          "p95": 2666.5,
-          "p99": 2666.5,
-          "calls": 233,
-          "tris": 322381,
-          "heapMB": 300.4,
-          "texMB": 91.56,
-          "texCount": 252
+          "unrendered": false,
+          "fps": 0.8,
+          "p95": 4886.2,
+          "p99": 4886.2,
+          "calls": 240,
+          "tris": 321501,
+          "heapMB": 288.8,
+          "texMB": 103,
+          "texCount": 279
         },
         {
           "key": "dinh-menh",
           "label": "Định mệnh",
           "id": "destiny",
           "mode": "port",
-          "frames": 9,
-          "fps": 3.9,
-          "p95": 666.7,
-          "p99": 666.7,
-          "calls": 120,
-          "tris": 203242,
-          "heapMB": 306.1,
-          "texMB": 91.57,
-          "texCount": 257
+          "rn": 9,
+          "frames": 8,
+          "unrendered": false,
+          "fps": 1.9,
+          "p95": 1128.4,
+          "p99": 1128.4,
+          "calls": 115,
+          "tris": 197517,
+          "heapMB": 293.8,
+          "texMB": 103.01,
+          "texCount": 284
         },
         {
           "key": "hai-dang",
           "label": "Hải đăng",
           "id": "mp:Hải đăng Mũi Sóng",
           "mode": "port",
-          "frames": 16,
-          "fps": 7.2,
-          "p95": 333.3,
-          "p99": 333.3,
-          "calls": 105,
-          "tris": 151244,
-          "heapMB": 297.1,
-          "texMB": 94.34,
-          "texCount": 261
+          "rn": 13,
+          "frames": 12,
+          "unrendered": false,
+          "fps": 6.5,
+          "p95": 197.9,
+          "p99": 197.9,
+          "calls": 102,
+          "tris": 141940,
+          "heapMB": 299.7,
+          "texMB": 107.11,
+          "texCount": 289
         },
         {
           "key": "lang-chai",
           "label": "Làng chài",
           "id": "mp:Làng chài Vịnh Én",
           "mode": "port",
-          "frames": 13,
-          "fps": 5.8,
-          "p95": 383.3,
-          "p99": 383.3,
-          "calls": 160,
-          "tris": 290942,
-          "heapMB": 296.4,
-          "texMB": 87.29,
-          "texCount": 261
+          "rn": 9,
+          "frames": 8,
+          "unrendered": false,
+          "fps": 3.5,
+          "p95": 429.3,
+          "p99": 429.3,
+          "calls": 158,
+          "tris": 283987,
+          "heapMB": 306.9,
+          "texMB": 105.4,
+          "texCount": 293
         },
         {
           "key": "san-bay",
           "label": "Sân bay",
           "id": "K",
           "mode": "port",
-          "frames": 12,
-          "fps": 5.1,
-          "p95": 683.3,
-          "p99": 683.3,
-          "calls": 158,
-          "tris": 336114,
-          "heapMB": 298.2,
-          "texMB": 89.29,
-          "texCount": 264
+          "rn": 19,
+          "frames": 18,
+          "unrendered": false,
+          "fps": 9.2,
+          "p95": 193.6,
+          "p99": 193.6,
+          "calls": 166,
+          "tris": 340092,
+          "heapMB": 305.4,
+          "texMB": 108.73,
+          "texCount": 296
         },
         {
           "key": "ga",
           "label": "Ga",
           "id": "trainA",
           "mode": "port",
+          "rn": 10,
           "frames": 9,
-          "fps": 2.1,
-          "p95": 1249.9,
-          "p99": 1249.9,
-          "calls": 166,
-          "tris": 285387,
-          "heapMB": 314.6,
-          "texMB": 99.25,
-          "texCount": 294
+          "unrendered": false,
+          "fps": 2.9,
+          "p95": 940.6,
+          "p99": 940.6,
+          "calls": 152,
+          "tris": 252431,
+          "heapMB": 323.5,
+          "texMB": 108.65,
+          "texCount": 301
         }
       ],
       "errors": []
@@ -484,180 +532,204 @@
           "label": "Cổng",
           "id": "spawn",
           "mode": "desk",
-          "frames": 16,
-          "fps": 8,
-          "p95": 550,
-          "p99": 550,
-          "calls": 436,
-          "tris": 1392049,
-          "heapMB": 322.2,
-          "texMB": 204.89,
-          "texCount": 290
+          "rn": 14,
+          "frames": 13,
+          "unrendered": false,
+          "fps": 5.7,
+          "p95": 532.6,
+          "p99": 532.6,
+          "calls": 411,
+          "tris": 1361195,
+          "heapMB": 314.1,
+          "texMB": 198.8,
+          "texCount": 238
         },
         {
           "key": "quang-trg",
           "label": "Quảng trường",
           "id": "plaza",
           "mode": "desk",
-          "frames": 66,
-          "fps": 32.2,
-          "p95": 50,
-          "p99": 133.3,
+          "rn": 15,
+          "frames": 14,
+          "unrendered": false,
+          "fps": 6.9,
+          "p95": 224.2,
+          "p99": 224.2,
           "calls": 374,
-          "tris": 1047021,
-          "heapMB": 327.9,
-          "texMB": 220.99,
-          "texCount": 297
+          "tris": 1061362,
+          "heapMB": 318.5,
+          "texMB": 214.91,
+          "texCount": 246
         },
         {
           "key": "B",
           "label": "B",
           "id": "B",
           "mode": "desk",
-          "frames": 28,
-          "fps": 13.1,
-          "p95": 450,
-          "p99": 483.3,
-          "calls": 323,
-          "tris": 901938,
-          "heapMB": 355.6,
-          "texMB": 221.44,
-          "texCount": 338
+          "rn": 10,
+          "frames": 9,
+          "unrendered": false,
+          "fps": 3.3,
+          "p95": 1028.6,
+          "p99": 1028.6,
+          "calls": 330,
+          "tris": 902322,
+          "heapMB": 346.5,
+          "texMB": 215.35,
+          "texCount": 282
         },
         {
           "key": "C",
           "label": "C",
           "id": "C",
           "mode": "desk",
-          "frames": 73,
-          "fps": 35.6,
-          "p95": 50,
-          "p99": 166.6,
-          "calls": 204,
-          "tris": 639331,
-          "heapMB": 374.2,
-          "texMB": 251.28,
-          "texCount": 347
+          "rn": 30,
+          "frames": 29,
+          "unrendered": false,
+          "fps": 14.5,
+          "p95": 284.6,
+          "p99": 305.9,
+          "calls": 210,
+          "tris": 643564,
+          "heapMB": 365,
+          "texMB": 245.18,
+          "texCount": 292
         },
         {
           "key": "hoc-vien",
           "label": "Học viện",
           "id": "acad-castle",
           "mode": "desk",
-          "frames": 18,
-          "fps": 7.9,
-          "p95": 316.7,
-          "p99": 316.7,
-          "calls": 328,
-          "tris": 727471,
-          "heapMB": 493.9,
-          "texMB": 321.18,
-          "texCount": 483
+          "rn": 9,
+          "frames": 8,
+          "unrendered": false,
+          "fps": 1.8,
+          "p95": 2061.8,
+          "p99": 2061.8,
+          "calls": 325,
+          "tris": 741914,
+          "heapMB": 471.9,
+          "texMB": 309.86,
+          "texCount": 403
         },
         {
           "key": "lang",
           "label": "Làng",
           "id": "reg:village",
           "mode": "desk",
-          "frames": 120,
-          "fps": 58.1,
-          "p95": 16.8,
-          "p99": 16.8,
-          "calls": 122,
-          "tris": 388311,
-          "heapMB": 413.3,
-          "texMB": 221.37,
-          "texCount": 306
+          "rn": 49,
+          "frames": 48,
+          "unrendered": false,
+          "fps": 24.3,
+          "p95": 56.6,
+          "p99": 129.6,
+          "calls": 124,
+          "tris": 390559,
+          "heapMB": 423.1,
+          "texMB": 259.93,
+          "texCount": 341
         },
         {
           "key": "thien",
           "label": "Thiền",
           "id": "zen",
           "mode": "desk",
-          "frames": 71,
-          "fps": 34.4,
-          "p95": 50,
-          "p99": 100,
-          "calls": 371,
-          "tris": 865880,
-          "heapMB": 429.8,
-          "texMB": 222.7,
-          "texCount": 338
+          "rn": 23,
+          "frames": 22,
+          "unrendered": false,
+          "fps": 11.5,
+          "p95": 131.7,
+          "p99": 323.2,
+          "calls": 387,
+          "tris": 876586,
+          "heapMB": 418.9,
+          "texMB": 261.25,
+          "texCount": 372
         },
         {
           "key": "dinh-menh",
           "label": "Định mệnh",
           "id": "destiny",
           "mode": "desk",
-          "frames": 101,
-          "fps": 48.9,
-          "p95": 33.4,
-          "p99": 50,
-          "calls": 178,
-          "tris": 529452,
-          "heapMB": 436.9,
-          "texMB": 222.72,
-          "texCount": 345
+          "rn": 50,
+          "frames": 49,
+          "unrendered": false,
+          "fps": 24.6,
+          "p95": 64,
+          "p99": 74.7,
+          "calls": 179,
+          "tris": 532441,
+          "heapMB": 425.9,
+          "texMB": 261.27,
+          "texCount": 379
         },
         {
           "key": "hai-dang",
           "label": "Hải đăng",
           "id": "mp:Hải đăng Mũi Sóng",
           "mode": "desk",
-          "frames": 116,
-          "fps": 56.1,
-          "p95": 16.8,
-          "p99": 50,
-          "calls": 224,
-          "tris": 548857,
-          "heapMB": 446.2,
-          "texMB": 230.82,
-          "texCount": 350
+          "rn": 39,
+          "frames": 38,
+          "unrendered": false,
+          "fps": 19.2,
+          "p95": 152.5,
+          "p99": 192.4,
+          "calls": 223,
+          "tris": 546049,
+          "heapMB": 434.8,
+          "texMB": 269.37,
+          "texCount": 384
         },
         {
           "key": "lang-chai",
           "label": "Làng chài",
           "id": "mp:Làng chài Vịnh Én",
           "mode": "desk",
-          "frames": 8,
-          "fps": 3.5,
-          "p95": 716.6,
-          "p99": 716.6,
-          "calls": 287,
-          "tris": 843702,
-          "heapMB": 441.6,
-          "texMB": 223.68,
-          "texCount": 351
+          "rn": 49,
+          "frames": 48,
+          "unrendered": false,
+          "fps": 24.5,
+          "p95": 59.1,
+          "p99": 60.1,
+          "calls": 293,
+          "tris": 832311,
+          "heapMB": 441.4,
+          "texMB": 262.23,
+          "texCount": 384
         },
         {
           "key": "san-bay",
           "label": "Sân bay",
           "id": "K",
           "mode": "desk",
-          "frames": 102,
-          "fps": 49,
-          "p95": 33.4,
-          "p99": 66.7,
-          "calls": 318,
-          "tris": 991549,
-          "heapMB": 446.2,
-          "texMB": 231.68,
-          "texCount": 354
+          "rn": 60,
+          "frames": 59,
+          "unrendered": false,
+          "fps": 29.8,
+          "p95": 49.4,
+          "p99": 108.1,
+          "calls": 327,
+          "tris": 992313,
+          "heapMB": 443.5,
+          "texMB": 243.57,
+          "texCount": 381
         },
         {
           "key": "ga",
           "label": "Ga",
           "id": "trainA",
           "mode": "desk",
-          "frames": 28,
-          "fps": 13.4,
-          "p95": 266.6,
-          "p99": 266.7,
-          "calls": 279,
-          "tris": 652247,
-          "heapMB": 486.6,
-          "texMB": 238.88,
-          "texCount": 450
+          "rn": 18,
+          "frames": 17,
+          "unrendered": false,
+          "fps": 8.5,
+          "p95": 358.7,
+          "p99": 358.7,
+          "calls": 336,
+          "tris": 722708,
+          "heapMB": 480.7,
+          "texMB": 259.69,
+          "texCount": 468
         }
       ],
       "errors": []
@@ -670,180 +742,204 @@
           "label": "Cổng",
           "id": "spawn",
           "mode": "port",
-          "frames": 10,
-          "fps": 5,
-          "p95": 449.9,
-          "p99": 449.9,
-          "calls": 258,
-          "tris": 706470,
-          "heapMB": 275.8,
-          "texMB": 75.32,
-          "texCount": 194
+          "rn": 10,
+          "frames": 9,
+          "unrendered": false,
+          "fps": 1.3,
+          "p95": 1072.6,
+          "p99": 1072.6,
+          "calls": 253,
+          "tris": 702828,
+          "heapMB": 273.9,
+          "texMB": 71.06,
+          "texCount": 184
         },
         {
           "key": "quang-trg",
           "label": "Quảng trường",
           "id": "plaza",
           "mode": "port",
-          "frames": 12,
-          "fps": 6.1,
-          "p95": 300,
-          "p99": 300,
-          "calls": 241,
-          "tris": 549434,
-          "heapMB": 283.7,
-          "texMB": 75.32,
-          "texCount": 194
+          "rn": 9,
+          "frames": 8,
+          "unrendered": false,
+          "fps": 3.5,
+          "p95": 379.9,
+          "p99": 379.9,
+          "calls": 238,
+          "tris": 538633,
+          "heapMB": 280.8,
+          "texMB": 71.06,
+          "texCount": 184
         },
         {
           "key": "B",
           "label": "B",
           "id": "B",
           "mode": "port",
+          "rn": 9,
           "frames": 8,
-          "fps": 2.9,
-          "p95": 683.3,
-          "p99": 683.3,
-          "calls": 206,
-          "tris": 517543,
-          "heapMB": 307.4,
-          "texMB": 91.5,
-          "texCount": 226
+          "unrendered": false,
+          "fps": 2.7,
+          "p95": 939,
+          "p99": 939,
+          "calls": 215,
+          "tris": 512774,
+          "heapMB": 303.8,
+          "texMB": 87.49,
+          "texCount": 215
         },
         {
           "key": "C",
           "label": "C",
           "id": "C",
           "mode": "port",
-          "frames": 17,
-          "fps": 8.1,
-          "p95": 216.6,
-          "p99": 216.6,
-          "calls": 138,
-          "tris": 304976,
-          "heapMB": 325.9,
-          "texMB": 100.25,
-          "texCount": 236
+          "rn": 15,
+          "frames": 14,
+          "unrendered": false,
+          "fps": 7.1,
+          "p95": 191.6,
+          "p99": 191.6,
+          "calls": 132,
+          "tris": 302581,
+          "heapMB": 321.3,
+          "texMB": 109.33,
+          "texCount": 224
         },
         {
           "key": "hoc-vien",
           "label": "Học viện",
           "id": "acad-castle",
           "mode": "port",
-          "frames": 9,
-          "fps": 4.3,
-          "p95": 633.4,
-          "p99": 633.4,
-          "calls": 202,
-          "tris": 492255,
-          "heapMB": 409.6,
-          "texMB": 145.44,
-          "texCount": 311
+          "rn": 9,
+          "frames": 8,
+          "unrendered": false,
+          "fps": 6.1,
+          "p95": 192.6,
+          "p99": 192.6,
+          "calls": 178,
+          "tris": 473168,
+          "heapMB": 405,
+          "texMB": 132.05,
+          "texCount": 298
         },
         {
           "key": "lang",
           "label": "Làng",
           "id": "reg:village",
           "mode": "port",
-          "frames": 20,
-          "fps": 9.7,
-          "p95": 249.9,
-          "p99": 249.9,
-          "calls": 98,
-          "tris": 172542,
-          "heapMB": 411.5,
-          "texMB": 106.92,
-          "texCount": 264
+          "rn": 11,
+          "frames": 10,
+          "unrendered": false,
+          "fps": 5.2,
+          "p95": 898,
+          "p99": 898,
+          "calls": 84,
+          "tris": 167493,
+          "heapMB": 349.5,
+          "texMB": 95.24,
+          "texCount": 233
         },
         {
           "key": "thien",
           "label": "Thiền",
           "id": "zen",
           "mode": "port",
+          "rn": 9,
           "frames": 8,
-          "fps": 3.7,
-          "p95": 433.2,
-          "p99": 433.2,
-          "calls": 280,
-          "tris": 477801,
-          "heapMB": 423.6,
-          "texMB": 108.15,
-          "texCount": 289
+          "unrendered": false,
+          "fps": 2.3,
+          "p95": 1199.4,
+          "p99": 1199.4,
+          "calls": 269,
+          "tris": 469042,
+          "heapMB": 356.9,
+          "texMB": 96.47,
+          "texCount": 258
         },
         {
           "key": "dinh-menh",
           "label": "Định mệnh",
           "id": "destiny",
           "mode": "port",
-          "frames": 15,
-          "fps": 7,
-          "p95": 333.3,
-          "p99": 333.3,
-          "calls": 139,
-          "tris": 251553,
-          "heapMB": 375.3,
-          "texMB": 108.16,
-          "texCount": 294
+          "rn": 15,
+          "frames": 14,
+          "unrendered": false,
+          "fps": 7.2,
+          "p95": 306.3,
+          "p99": 306.3,
+          "calls": 132,
+          "tris": 249586,
+          "heapMB": 369.5,
+          "texMB": 96.49,
+          "texCount": 263
         },
         {
           "key": "hai-dang",
           "label": "Hải đăng",
           "id": "mp:Hải đăng Mũi Sóng",
           "mode": "port",
-          "frames": 19,
-          "fps": 8.9,
-          "p95": 350.1,
-          "p99": 350.1,
-          "calls": 122,
-          "tris": 197444,
-          "heapMB": 389.6,
-          "texMB": 116.26,
-          "texCount": 299
+          "rn": 12,
+          "frames": 11,
+          "unrendered": false,
+          "fps": 5.7,
+          "p95": 353.7,
+          "p99": 353.7,
+          "calls": 111,
+          "tris": 167184,
+          "heapMB": 384.4,
+          "texMB": 104.59,
+          "texCount": 268
         },
         {
           "key": "lang-chai",
           "label": "Làng chài",
           "id": "mp:Làng chài Vịnh Én",
           "mode": "port",
-          "frames": 13,
-          "fps": 6.4,
-          "p95": 300,
-          "p99": 300,
-          "calls": 175,
-          "tris": 385889,
-          "heapMB": 388.2,
-          "texMB": 111.63,
-          "texCount": 301
+          "rn": 9,
+          "frames": 8,
+          "unrendered": false,
+          "fps": 1.4,
+          "p95": 2779.8,
+          "p99": 2779.8,
+          "calls": 178,
+          "tris": 402318,
+          "heapMB": 395.4,
+          "texMB": 108.2,
+          "texCount": 272
         },
         {
           "key": "san-bay",
           "label": "Sân bay",
           "id": "K",
           "mode": "port",
-          "frames": 20,
-          "fps": 9.6,
-          "p95": 233.4,
-          "p99": 233.4,
-          "calls": 190,
-          "tris": 433777,
-          "heapMB": 393.5,
-          "texMB": 119.88,
-          "texCount": 304
+          "rn": 14,
+          "frames": 13,
+          "unrendered": false,
+          "fps": 6.5,
+          "p95": 543.4,
+          "p99": 543.4,
+          "calls": 177,
+          "tris": 427854,
+          "heapMB": 385.5,
+          "texMB": 102.2,
+          "texCount": 274
         },
         {
           "key": "ga",
           "label": "Ga",
           "id": "trainA",
           "mode": "port",
+          "rn": 10,
           "frames": 9,
-          "fps": 3.1,
-          "p95": 900,
-          "p99": 900,
-          "calls": 159,
-          "tris": 291041,
-          "heapMB": 417.9,
-          "texMB": 119.29,
-          "texCount": 306
+          "unrendered": false,
+          "fps": 2.2,
+          "p95": 1055.3,
+          "p99": 1055.3,
+          "calls": 153,
+          "tris": 278696,
+          "heapMB": 404.7,
+          "texMB": 101.61,
+          "texCount": 275
         }
       ],
       "errors": []
@@ -859,112 +955,98 @@
         "label": "Cổng",
         "id": "spawn",
         "mode": "desk",
-        "frames": 15,
-        "fps": 7,
-        "p95": 300,
-        "p99": 300,
-        "calls": 365,
-        "tris": 1060871,
-        "heapMB": 250.1,
-        "texMB": 176.47,
-        "texCount": 229
+        "rn": 13,
+        "frames": 12,
+        "unrendered": false,
+        "fps": 5.5,
+        "p95": 506.5,
+        "p99": 506.5,
+        "calls": 366,
+        "tris": 1052948,
+        "heapMB": 254.3,
+        "texMB": 189,
+        "texCount": 256
       },
       "head": {
         "key": "cong",
         "label": "Cổng",
         "id": "spawn",
         "mode": "desk",
-        "frames": 16,
-        "fps": 8,
-        "p95": 550,
-        "p99": 550,
-        "calls": 436,
-        "tris": 1392049,
-        "heapMB": 322.2,
-        "texMB": 204.89,
-        "texCount": 290
+        "rn": 14,
+        "frames": 13,
+        "unrendered": false,
+        "fps": 5.7,
+        "p95": 532.6,
+        "p99": 532.6,
+        "calls": 411,
+        "tris": 1361195,
+        "heapMB": 314.1,
+        "texMB": 198.8,
+        "texCount": 238
       },
       "diffs": {
         "fps": {
-          "base": 7,
-          "head": 8,
-          "pct": 14.3,
-          "worsePct": -14.3
+          "base": 5.5,
+          "head": 5.7,
+          "pct": 3.6,
+          "worsePct": -3.6
         },
         "p95": {
-          "base": 300,
-          "head": 550,
-          "pct": 83.3,
-          "worsePct": 83.3
+          "base": 506.5,
+          "head": 532.6,
+          "pct": 5.2,
+          "worsePct": 5.2
         },
         "p99": {
-          "base": 300,
-          "head": 550,
-          "pct": 83.3,
-          "worsePct": 83.3
+          "base": 506.5,
+          "head": 532.6,
+          "pct": 5.2,
+          "worsePct": 5.2
         },
         "calls": {
-          "base": 365,
-          "head": 436,
-          "pct": 19.5,
-          "worsePct": 19.5
+          "base": 366,
+          "head": 411,
+          "pct": 12.3,
+          "worsePct": 12.3
         },
         "tris": {
-          "base": 1060871,
-          "head": 1392049,
-          "pct": 31.2,
-          "worsePct": 31.2
+          "base": 1052948,
+          "head": 1361195,
+          "pct": 29.3,
+          "worsePct": 29.3
         },
         "heapMB": {
-          "base": 250.1,
-          "head": 322.2,
-          "pct": 28.8,
-          "worsePct": 28.8
+          "base": 254.3,
+          "head": 314.1,
+          "pct": 23.5,
+          "worsePct": 23.5
         },
         "texMB": {
-          "base": 176.47,
-          "head": 204.89,
-          "pct": 16.1,
-          "worsePct": 16.1
+          "base": 189,
+          "head": 198.8,
+          "pct": 5.2,
+          "worsePct": 5.2
         }
       },
       "ok": false,
       "failedMetrics": [
         {
-          "metric": "p95",
-          "base": 300,
-          "head": 550,
-          "worsePct": 83.3
-        },
-        {
-          "metric": "p99",
-          "base": 300,
-          "head": 550,
-          "worsePct": 83.3
-        },
-        {
           "metric": "Calls",
-          "base": 365,
-          "head": 436,
-          "worsePct": 19.5
+          "base": 366,
+          "head": 411,
+          "worsePct": 12.3
         },
         {
           "metric": "Tris",
-          "base": 1060871,
-          "head": 1392049,
-          "worsePct": 31.2
+          "base": 1052948,
+          "head": 1361195,
+          "worsePct": 29.3
         },
         {
           "metric": "Heap MB",
-          "base": 250.1,
-          "head": 322.2,
-          "worsePct": 28.8
-        },
-        {
-          "metric": "Tex MB",
-          "base": 176.47,
-          "head": 204.89,
-          "worsePct": 16.1
+          "base": 254.3,
+          "head": 314.1,
+          "worsePct": 23.5
         }
       ]
     },
@@ -977,100 +1059,116 @@
         "label": "Quảng trường",
         "id": "plaza",
         "mode": "desk",
-        "frames": 14,
-        "fps": 6.8,
-        "p95": 283.4,
-        "p99": 283.4,
-        "calls": 315,
-        "tris": 800596,
-        "heapMB": 256.9,
-        "texMB": 176.47,
-        "texCount": 229
+        "rn": 17,
+        "frames": 16,
+        "unrendered": false,
+        "fps": 8.3,
+        "p95": 165.8,
+        "p99": 165.8,
+        "calls": 314,
+        "tris": 793826,
+        "heapMB": 260.5,
+        "texMB": 205.11,
+        "texCount": 263
       },
       "head": {
         "key": "quang-trg",
         "label": "Quảng trường",
         "id": "plaza",
         "mode": "desk",
-        "frames": 66,
-        "fps": 32.2,
-        "p95": 50,
-        "p99": 133.3,
+        "rn": 15,
+        "frames": 14,
+        "unrendered": false,
+        "fps": 6.9,
+        "p95": 224.2,
+        "p99": 224.2,
         "calls": 374,
-        "tris": 1047021,
-        "heapMB": 327.9,
-        "texMB": 220.99,
-        "texCount": 297
+        "tris": 1061362,
+        "heapMB": 318.5,
+        "texMB": 214.91,
+        "texCount": 246
       },
       "diffs": {
         "fps": {
-          "base": 6.8,
-          "head": 32.2,
-          "pct": 373.5,
-          "worsePct": -373.5
+          "base": 8.3,
+          "head": 6.9,
+          "pct": -16.9,
+          "worsePct": 16.9
         },
         "p95": {
-          "base": 283.4,
-          "head": 50,
-          "pct": -82.4,
-          "worsePct": -82.4
+          "base": 165.8,
+          "head": 224.2,
+          "pct": 35.2,
+          "worsePct": 35.2
         },
         "p99": {
-          "base": 283.4,
-          "head": 133.3,
-          "pct": -53,
-          "worsePct": -53
+          "base": 165.8,
+          "head": 224.2,
+          "pct": 35.2,
+          "worsePct": 35.2
         },
         "calls": {
-          "base": 315,
+          "base": 314,
           "head": 374,
-          "pct": 18.7,
-          "worsePct": 18.7
+          "pct": 19.1,
+          "worsePct": 19.1
         },
         "tris": {
-          "base": 800596,
-          "head": 1047021,
-          "pct": 30.8,
-          "worsePct": 30.8
+          "base": 793826,
+          "head": 1061362,
+          "pct": 33.7,
+          "worsePct": 33.7
         },
         "heapMB": {
-          "base": 256.9,
-          "head": 327.9,
-          "pct": 27.6,
-          "worsePct": 27.6
+          "base": 260.5,
+          "head": 318.5,
+          "pct": 22.3,
+          "worsePct": 22.3
         },
         "texMB": {
-          "base": 176.47,
-          "head": 220.99,
-          "pct": 25.2,
-          "worsePct": 25.2
+          "base": 205.11,
+          "head": 214.91,
+          "pct": 4.8,
+          "worsePct": 4.8
         }
       },
       "ok": false,
       "failedMetrics": [
         {
+          "metric": "FPS",
+          "base": 8.3,
+          "head": 6.9,
+          "worsePct": 16.9
+        },
+        {
+          "metric": "p95",
+          "base": 165.8,
+          "head": 224.2,
+          "worsePct": 35.2
+        },
+        {
+          "metric": "p99",
+          "base": 165.8,
+          "head": 224.2,
+          "worsePct": 35.2
+        },
+        {
           "metric": "Calls",
-          "base": 315,
+          "base": 314,
           "head": 374,
-          "worsePct": 18.7
+          "worsePct": 19.1
         },
         {
           "metric": "Tris",
-          "base": 800596,
-          "head": 1047021,
-          "worsePct": 30.8
+          "base": 793826,
+          "head": 1061362,
+          "worsePct": 33.7
         },
         {
           "metric": "Heap MB",
-          "base": 256.9,
-          "head": 327.9,
-          "worsePct": 27.6
-        },
-        {
-          "metric": "Tex MB",
-          "base": 176.47,
-          "head": 220.99,
-          "worsePct": 25.2
+          "base": 260.5,
+          "head": 318.5,
+          "worsePct": 22.3
         }
       ]
     },
@@ -1083,100 +1181,110 @@
         "label": "B",
         "id": "B",
         "mode": "desk",
+        "rn": 9,
         "frames": 8,
-        "fps": 3.6,
-        "p95": 900,
-        "p99": 900,
-        "calls": 290,
-        "tris": 692927,
-        "heapMB": 280.3,
-        "texMB": 193.03,
-        "texCount": 276
+        "unrendered": false,
+        "fps": 2.9,
+        "p95": 849.9,
+        "p99": 849.9,
+        "calls": 269,
+        "tris": 666512,
+        "heapMB": 278.7,
+        "texMB": 205.55,
+        "texCount": 298
       },
       "head": {
         "key": "B",
         "label": "B",
         "id": "B",
         "mode": "desk",
-        "frames": 28,
-        "fps": 13.1,
-        "p95": 450,
-        "p99": 483.3,
-        "calls": 323,
-        "tris": 901938,
-        "heapMB": 355.6,
-        "texMB": 221.44,
-        "texCount": 338
+        "rn": 10,
+        "frames": 9,
+        "unrendered": false,
+        "fps": 3.3,
+        "p95": 1028.6,
+        "p99": 1028.6,
+        "calls": 330,
+        "tris": 902322,
+        "heapMB": 346.5,
+        "texMB": 215.35,
+        "texCount": 282
       },
       "diffs": {
         "fps": {
-          "base": 3.6,
-          "head": 13.1,
-          "pct": 263.9,
-          "worsePct": -263.9
+          "base": 2.9,
+          "head": 3.3,
+          "pct": 13.8,
+          "worsePct": -13.8
         },
         "p95": {
-          "base": 900,
-          "head": 450,
-          "pct": -50,
-          "worsePct": -50
+          "base": 849.9,
+          "head": 1028.6,
+          "pct": 21,
+          "worsePct": 21
         },
         "p99": {
-          "base": 900,
-          "head": 483.3,
-          "pct": -46.3,
-          "worsePct": -46.3
+          "base": 849.9,
+          "head": 1028.6,
+          "pct": 21,
+          "worsePct": 21
         },
         "calls": {
-          "base": 290,
-          "head": 323,
-          "pct": 11.4,
-          "worsePct": 11.4
+          "base": 269,
+          "head": 330,
+          "pct": 22.7,
+          "worsePct": 22.7
         },
         "tris": {
-          "base": 692927,
-          "head": 901938,
-          "pct": 30.2,
-          "worsePct": 30.2
+          "base": 666512,
+          "head": 902322,
+          "pct": 35.4,
+          "worsePct": 35.4
         },
         "heapMB": {
-          "base": 280.3,
-          "head": 355.6,
-          "pct": 26.9,
-          "worsePct": 26.9
+          "base": 278.7,
+          "head": 346.5,
+          "pct": 24.3,
+          "worsePct": 24.3
         },
         "texMB": {
-          "base": 193.03,
-          "head": 221.44,
-          "pct": 14.7,
-          "worsePct": 14.7
+          "base": 205.55,
+          "head": 215.35,
+          "pct": 4.8,
+          "worsePct": 4.8
         }
       },
       "ok": false,
       "failedMetrics": [
         {
+          "metric": "p95",
+          "base": 849.9,
+          "head": 1028.6,
+          "worsePct": 21
+        },
+        {
+          "metric": "p99",
+          "base": 849.9,
+          "head": 1028.6,
+          "worsePct": 21
+        },
+        {
           "metric": "Calls",
-          "base": 290,
-          "head": 323,
-          "worsePct": 11.4
+          "base": 269,
+          "head": 330,
+          "worsePct": 22.7
         },
         {
           "metric": "Tris",
-          "base": 692927,
-          "head": 901938,
-          "worsePct": 30.2
+          "base": 666512,
+          "head": 902322,
+          "worsePct": 35.4
         },
         {
           "metric": "Heap MB",
-          "base": 280.3,
-          "head": 355.6,
-          "worsePct": 26.9
-        },
-        {
-          "metric": "Tex MB",
-          "base": 193.03,
-          "head": 221.44,
-          "worsePct": 14.7
+          "base": 278.7,
+          "head": 346.5,
+          "worsePct": 24.3
         }
       ]
     },
@@ -1189,106 +1297,116 @@
         "label": "C",
         "id": "C",
         "mode": "desk",
-        "frames": 36,
-        "fps": 17.1,
-        "p95": 133.3,
-        "p99": 133.4,
-        "calls": 179,
-        "tris": 483876,
-        "heapMB": 293.5,
-        "texMB": 222.87,
-        "texCount": 290
+        "rn": 39,
+        "frames": 38,
+        "unrendered": false,
+        "fps": 19.2,
+        "p95": 124.2,
+        "p99": 193.2,
+        "calls": 184,
+        "tris": 490648,
+        "heapMB": 292.2,
+        "texMB": 235.39,
+        "texCount": 309
       },
       "head": {
         "key": "C",
         "label": "C",
         "id": "C",
         "mode": "desk",
-        "frames": 73,
-        "fps": 35.6,
-        "p95": 50,
-        "p99": 166.6,
-        "calls": 204,
-        "tris": 639331,
-        "heapMB": 374.2,
-        "texMB": 251.28,
-        "texCount": 347
+        "rn": 30,
+        "frames": 29,
+        "unrendered": false,
+        "fps": 14.5,
+        "p95": 284.6,
+        "p99": 305.9,
+        "calls": 210,
+        "tris": 643564,
+        "heapMB": 365,
+        "texMB": 245.18,
+        "texCount": 292
       },
       "diffs": {
         "fps": {
-          "base": 17.1,
-          "head": 35.6,
-          "pct": 108.2,
-          "worsePct": -108.2
+          "base": 19.2,
+          "head": 14.5,
+          "pct": -24.5,
+          "worsePct": 24.5
         },
         "p95": {
-          "base": 133.3,
-          "head": 50,
-          "pct": -62.5,
-          "worsePct": -62.5
+          "base": 124.2,
+          "head": 284.6,
+          "pct": 129.1,
+          "worsePct": 129.1
         },
         "p99": {
-          "base": 133.4,
-          "head": 166.6,
+          "base": 193.2,
+          "head": 305.9,
+          "pct": 58.3,
+          "worsePct": 58.3
+        },
+        "calls": {
+          "base": 184,
+          "head": 210,
+          "pct": 14.1,
+          "worsePct": 14.1
+        },
+        "tris": {
+          "base": 490648,
+          "head": 643564,
+          "pct": 31.2,
+          "worsePct": 31.2
+        },
+        "heapMB": {
+          "base": 292.2,
+          "head": 365,
           "pct": 24.9,
           "worsePct": 24.9
         },
-        "calls": {
-          "base": 179,
-          "head": 204,
-          "pct": 14,
-          "worsePct": 14
-        },
-        "tris": {
-          "base": 483876,
-          "head": 639331,
-          "pct": 32.1,
-          "worsePct": 32.1
-        },
-        "heapMB": {
-          "base": 293.5,
-          "head": 374.2,
-          "pct": 27.5,
-          "worsePct": 27.5
-        },
         "texMB": {
-          "base": 222.87,
-          "head": 251.28,
-          "pct": 12.7,
-          "worsePct": 12.7
+          "base": 235.39,
+          "head": 245.18,
+          "pct": 4.2,
+          "worsePct": 4.2
         }
       },
       "ok": false,
       "failedMetrics": [
         {
+          "metric": "FPS",
+          "base": 19.2,
+          "head": 14.5,
+          "worsePct": 24.5
+        },
+        {
+          "metric": "p95",
+          "base": 124.2,
+          "head": 284.6,
+          "worsePct": 129.1
+        },
+        {
           "metric": "p99",
-          "base": 133.4,
-          "head": 166.6,
-          "worsePct": 24.9
+          "base": 193.2,
+          "head": 305.9,
+          "worsePct": 58.3
         },
         {
           "metric": "Calls",
-          "base": 179,
-          "head": 204,
-          "worsePct": 14
+          "base": 184,
+          "head": 210,
+          "worsePct": 14.1
         },
         {
           "metric": "Tris",
-          "base": 483876,
-          "head": 639331,
-          "worsePct": 32.1
+          "base": 490648,
+          "head": 643564,
+          "worsePct": 31.2
         },
         {
           "metric": "Heap MB",
-          "base": 293.5,
-          "head": 374.2,
-          "worsePct": 27.5
-        },
-        {
-          "metric": "Tex MB",
-          "base": 222.87,
-          "head": 251.28,
-          "worsePct": 12.7
+          "base": 292.2,
+          "head": 365,
+          "worsePct": 24.9
         }
       ]
     },
@@ -1301,100 +1419,110 @@
         "label": "Học viện",
         "id": "acad-castle",
         "mode": "desk",
+        "rn": 14,
         "frames": 13,
-        "fps": 5.8,
-        "p95": 1183.3,
-        "p99": 1183.3,
-        "calls": 276,
-        "tris": 581589,
-        "heapMB": 368.7,
-        "texMB": 277.84,
-        "texCount": 369
+        "unrendered": false,
+        "fps": 3.8,
+        "p95": 1852.2,
+        "p99": 1852.2,
+        "calls": 311,
+        "tris": 619432,
+        "heapMB": 387.7,
+        "texMB": 304.05,
+        "texCount": 430
       },
       "head": {
         "key": "hoc-vien",
         "label": "Học viện",
         "id": "acad-castle",
         "mode": "desk",
-        "frames": 18,
-        "fps": 7.9,
-        "p95": 316.7,
-        "p99": 316.7,
-        "calls": 328,
-        "tris": 727471,
-        "heapMB": 493.9,
-        "texMB": 321.18,
-        "texCount": 483
+        "rn": 9,
+        "frames": 8,
+        "unrendered": false,
+        "fps": 1.8,
+        "p95": 2061.8,
+        "p99": 2061.8,
+        "calls": 325,
+        "tris": 741914,
+        "heapMB": 471.9,
+        "texMB": 309.86,
+        "texCount": 403
       },
       "diffs": {
         "fps": {
-          "base": 5.8,
-          "head": 7.9,
-          "pct": 36.2,
-          "worsePct": -36.2
+          "base": 3.8,
+          "head": 1.8,
+          "pct": -52.6,
+          "worsePct": 52.6
         },
         "p95": {
-          "base": 1183.3,
-          "head": 316.7,
-          "pct": -73.2,
-          "worsePct": -73.2
+          "base": 1852.2,
+          "head": 2061.8,
+          "pct": 11.3,
+          "worsePct": 11.3
         },
         "p99": {
-          "base": 1183.3,
-          "head": 316.7,
-          "pct": -73.2,
-          "worsePct": -73.2
+          "base": 1852.2,
+          "head": 2061.8,
+          "pct": 11.3,
+          "worsePct": 11.3
         },
         "calls": {
-          "base": 276,
-          "head": 328,
-          "pct": 18.8,
-          "worsePct": 18.8
+          "base": 311,
+          "head": 325,
+          "pct": 4.5,
+          "worsePct": 4.5
         },
         "tris": {
-          "base": 581589,
-          "head": 727471,
-          "pct": 25.1,
-          "worsePct": 25.1
+          "base": 619432,
+          "head": 741914,
+          "pct": 19.8,
+          "worsePct": 19.8
         },
         "heapMB": {
-          "base": 368.7,
-          "head": 493.9,
-          "pct": 34,
-          "worsePct": 34
+          "base": 387.7,
+          "head": 471.9,
+          "pct": 21.7,
+          "worsePct": 21.7
         },
         "texMB": {
-          "base": 277.84,
-          "head": 321.18,
-          "pct": 15.6,
-          "worsePct": 15.6
+          "base": 304.05,
+          "head": 309.86,
+          "pct": 1.9,
+          "worsePct": 1.9
         }
       },
       "ok": false,
       "failedMetrics": [
         {
-          "metric": "Calls",
-          "base": 276,
-          "head": 328,
-          "worsePct": 18.8
+          "metric": "FPS",
+          "base": 3.8,
+          "head": 1.8,
+          "worsePct": 52.6
+        },
+        {
+          "metric": "p95",
+          "base": 1852.2,
+          "head": 2061.8,
+          "worsePct": 11.3
+        },
+        {
+          "metric": "p99",
+          "base": 1852.2,
+          "head": 2061.8,
+          "worsePct": 11.3
         },
         {
           "metric": "Tris",
-          "base": 581589,
-          "head": 727471,
-          "worsePct": 25.1
+          "base": 619432,
+          "head": 741914,
+          "worsePct": 19.8
         },
         {
           "metric": "Heap MB",
-          "base": 368.7,
-          "head": 493.9,
-          "worsePct": 34
-        },
-        {
-          "metric": "Tex MB",
-          "base": 277.84,
-          "head": 321.18,
-          "worsePct": 15.6
+          "base": 387.7,
+          "head": 471.9,
+          "worsePct": 21.7
         }
       ]
     },
@@ -1407,94 +1535,110 @@
         "label": "Làng",
         "id": "reg:village",
         "mode": "desk",
-        "frames": 107,
-        "fps": 51.4,
-        "p95": 33.4,
-        "p99": 33.4,
-        "calls": 105,
-        "tris": 301161,
-        "heapMB": 318.2,
-        "texMB": 248.07,
-        "texCount": 311
+        "rn": 68,
+        "frames": 67,
+        "unrendered": false,
+        "fps": 34.6,
+        "p95": 55.6,
+        "p99": 171.4,
+        "calls": 97,
+        "tris": 298731,
+        "heapMB": 328.6,
+        "texMB": 235.13,
+        "texCount": 308
       },
       "head": {
         "key": "lang",
         "label": "Làng",
         "id": "reg:village",
         "mode": "desk",
-        "frames": 120,
-        "fps": 58.1,
-        "p95": 16.8,
-        "p99": 16.8,
-        "calls": 122,
-        "tris": 388311,
-        "heapMB": 413.3,
-        "texMB": 221.37,
-        "texCount": 306
+        "rn": 49,
+        "frames": 48,
+        "unrendered": false,
+        "fps": 24.3,
+        "p95": 56.6,
+        "p99": 129.6,
+        "calls": 124,
+        "tris": 390559,
+        "heapMB": 423.1,
+        "texMB": 259.93,
+        "texCount": 341
       },
       "diffs": {
         "fps": {
-          "base": 51.4,
-          "head": 58.1,
-          "pct": 13,
-          "worsePct": -13
+          "base": 34.6,
+          "head": 24.3,
+          "pct": -29.8,
+          "worsePct": 29.8
         },
         "p95": {
-          "base": 33.4,
-          "head": 16.8,
-          "pct": -49.7,
-          "worsePct": -49.7
+          "base": 55.6,
+          "head": 56.6,
+          "pct": 1.8,
+          "worsePct": 1.8
         },
         "p99": {
-          "base": 33.4,
-          "head": 16.8,
-          "pct": -49.7,
-          "worsePct": -49.7
+          "base": 171.4,
+          "head": 129.6,
+          "pct": -24.4,
+          "worsePct": -24.4
         },
         "calls": {
-          "base": 105,
-          "head": 122,
-          "pct": 16.2,
-          "worsePct": 16.2
+          "base": 97,
+          "head": 124,
+          "pct": 27.8,
+          "worsePct": 27.8
         },
         "tris": {
-          "base": 301161,
-          "head": 388311,
-          "pct": 28.9,
-          "worsePct": 28.9
+          "base": 298731,
+          "head": 390559,
+          "pct": 30.7,
+          "worsePct": 30.7
         },
         "heapMB": {
-          "base": 318.2,
-          "head": 413.3,
-          "pct": 29.9,
-          "worsePct": 29.9
+          "base": 328.6,
+          "head": 423.1,
+          "pct": 28.8,
+          "worsePct": 28.8
         },
         "texMB": {
-          "base": 248.07,
-          "head": 221.37,
-          "pct": -10.8,
-          "worsePct": -10.8
+          "base": 235.13,
+          "head": 259.93,
+          "pct": 10.5,
+          "worsePct": 10.5
         }
       },
       "ok": false,
       "failedMetrics": [
         {
+          "metric": "FPS",
+          "base": 34.6,
+          "head": 24.3,
+          "worsePct": 29.8
+        },
+        {
           "metric": "Calls",
-          "base": 105,
-          "head": 122,
-          "worsePct": 16.2
+          "base": 97,
+          "head": 124,
+          "worsePct": 27.8
         },
         {
           "metric": "Tris",
-          "base": 301161,
-          "head": 388311,
-          "worsePct": 28.9
+          "base": 298731,
+          "head": 390559,
+          "worsePct": 30.7
         },
         {
           "metric": "Heap MB",
-          "base": 318.2,
-          "head": 413.3,
-          "worsePct": 29.9
+          "base": 328.6,
+          "head": 423.1,
+          "worsePct": 28.8
+        },
+        {
+          "metric": "Tex MB",
+          "base": 235.13,
+          "head": 259.93,
+          "worsePct": 10.5
         }
       ]
     },
@@ -1507,88 +1651,116 @@
         "label": "Thiền",
         "id": "zen",
         "mode": "desk",
-        "frames": 19,
-        "fps": 21.9,
-        "p95": 116.7,
-        "p99": 116.7,
-        "calls": 349,
-        "tris": 671704,
-        "heapMB": 326.7,
-        "texMB": 249.4,
-        "texCount": 345
+        "rn": 32,
+        "frames": 31,
+        "unrendered": false,
+        "fps": 15.6,
+        "p95": 130,
+        "p99": 130.9,
+        "calls": 343,
+        "tris": 653259,
+        "heapMB": 339.4,
+        "texMB": 236.46,
+        "texCount": 339
       },
       "head": {
         "key": "thien",
         "label": "Thiền",
         "id": "zen",
         "mode": "desk",
-        "frames": 71,
-        "fps": 34.4,
-        "p95": 50,
-        "p99": 100,
-        "calls": 371,
-        "tris": 865880,
-        "heapMB": 429.8,
-        "texMB": 222.7,
-        "texCount": 338
+        "rn": 23,
+        "frames": 22,
+        "unrendered": false,
+        "fps": 11.5,
+        "p95": 131.7,
+        "p99": 323.2,
+        "calls": 387,
+        "tris": 876586,
+        "heapMB": 418.9,
+        "texMB": 261.25,
+        "texCount": 372
       },
       "diffs": {
         "fps": {
-          "base": 21.9,
-          "head": 34.4,
-          "pct": 57.1,
-          "worsePct": -57.1
+          "base": 15.6,
+          "head": 11.5,
+          "pct": -26.3,
+          "worsePct": 26.3
         },
         "p95": {
-          "base": 116.7,
-          "head": 50,
-          "pct": -57.2,
-          "worsePct": -57.2
+          "base": 130,
+          "head": 131.7,
+          "pct": 1.3,
+          "worsePct": 1.3
         },
         "p99": {
-          "base": 116.7,
-          "head": 100,
-          "pct": -14.3,
-          "worsePct": -14.3
+          "base": 130.9,
+          "head": 323.2,
+          "pct": 146.9,
+          "worsePct": 146.9
         },
         "calls": {
-          "base": 349,
-          "head": 371,
-          "pct": 6.3,
-          "worsePct": 6.3
+          "base": 343,
+          "head": 387,
+          "pct": 12.8,
+          "worsePct": 12.8
         },
         "tris": {
-          "base": 671704,
-          "head": 865880,
-          "pct": 28.9,
-          "worsePct": 28.9
+          "base": 653259,
+          "head": 876586,
+          "pct": 34.2,
+          "worsePct": 34.2
         },
         "heapMB": {
-          "base": 326.7,
-          "head": 429.8,
-          "pct": 31.6,
-          "worsePct": 31.6
+          "base": 339.4,
+          "head": 418.9,
+          "pct": 23.4,
+          "worsePct": 23.4
         },
         "texMB": {
-          "base": 249.4,
-          "head": 222.7,
-          "pct": -10.7,
-          "worsePct": -10.7
+          "base": 236.46,
+          "head": 261.25,
+          "pct": 10.5,
+          "worsePct": 10.5
         }
       },
       "ok": false,
       "failedMetrics": [
         {
+          "metric": "FPS",
+          "base": 15.6,
+          "head": 11.5,
+          "worsePct": 26.3
+        },
+        {
+          "metric": "p99",
+          "base": 130.9,
+          "head": 323.2,
+          "worsePct": 146.9
+        },
+        {
+          "metric": "Calls",
+          "base": 343,
+          "head": 387,
+          "worsePct": 12.8
+        },
+        {
           "metric": "Tris",
-          "base": 671704,
-          "head": 865880,
-          "worsePct": 28.9
+          "base": 653259,
+          "head": 876586,
+          "worsePct": 34.2
         },
         {
           "metric": "Heap MB",
-          "base": 326.7,
-          "head": 429.8,
-          "worsePct": 31.6
+          "base": 339.4,
+          "head": 418.9,
+          "worsePct": 23.4
+        },
+        {
+          "metric": "Tex MB",
+          "base": 236.46,
+          "head": 261.25,
+          "worsePct": 10.5
         }
       ]
     },
@@ -1601,94 +1773,104 @@
         "label": "Định mệnh",
         "id": "destiny",
         "mode": "desk",
-        "frames": 35,
-        "fps": 16.4,
-        "p95": 183.3,
-        "p99": 233.4,
-        "calls": 152,
-        "tris": 411408,
-        "heapMB": 331.7,
-        "texMB": 249.41,
-        "texCount": 350
+        "rn": 13,
+        "frames": 12,
+        "unrendered": false,
+        "fps": 6,
+        "p95": 876.4,
+        "p99": 876.4,
+        "calls": 153,
+        "tris": 413804,
+        "heapMB": 342.8,
+        "texMB": 236.47,
+        "texCount": 344
       },
       "head": {
         "key": "dinh-menh",
         "label": "Định mệnh",
         "id": "destiny",
         "mode": "desk",
-        "frames": 101,
-        "fps": 48.9,
-        "p95": 33.4,
-        "p99": 50,
-        "calls": 178,
-        "tris": 529452,
-        "heapMB": 436.9,
-        "texMB": 222.72,
-        "texCount": 345
+        "rn": 50,
+        "frames": 49,
+        "unrendered": false,
+        "fps": 24.6,
+        "p95": 64,
+        "p99": 74.7,
+        "calls": 179,
+        "tris": 532441,
+        "heapMB": 425.9,
+        "texMB": 261.27,
+        "texCount": 379
       },
       "diffs": {
         "fps": {
-          "base": 16.4,
-          "head": 48.9,
-          "pct": 198.2,
-          "worsePct": -198.2
+          "base": 6,
+          "head": 24.6,
+          "pct": 310,
+          "worsePct": -310
         },
         "p95": {
-          "base": 183.3,
-          "head": 33.4,
-          "pct": -81.8,
-          "worsePct": -81.8
+          "base": 876.4,
+          "head": 64,
+          "pct": -92.7,
+          "worsePct": -92.7
         },
         "p99": {
-          "base": 233.4,
-          "head": 50,
-          "pct": -78.6,
-          "worsePct": -78.6
+          "base": 876.4,
+          "head": 74.7,
+          "pct": -91.5,
+          "worsePct": -91.5
         },
         "calls": {
-          "base": 152,
-          "head": 178,
-          "pct": 17.1,
-          "worsePct": 17.1
+          "base": 153,
+          "head": 179,
+          "pct": 17,
+          "worsePct": 17
         },
         "tris": {
-          "base": 411408,
-          "head": 529452,
+          "base": 413804,
+          "head": 532441,
           "pct": 28.7,
           "worsePct": 28.7
         },
         "heapMB": {
-          "base": 331.7,
-          "head": 436.9,
-          "pct": 31.7,
-          "worsePct": 31.7
+          "base": 342.8,
+          "head": 425.9,
+          "pct": 24.2,
+          "worsePct": 24.2
         },
         "texMB": {
-          "base": 249.41,
-          "head": 222.72,
-          "pct": -10.7,
-          "worsePct": -10.7
+          "base": 236.47,
+          "head": 261.27,
+          "pct": 10.5,
+          "worsePct": 10.5
         }
       },
       "ok": false,
       "failedMetrics": [
         {
           "metric": "Calls",
-          "base": 152,
-          "head": 178,
-          "worsePct": 17.1
+          "base": 153,
+          "head": 179,
+          "worsePct": 17
         },
         {
           "metric": "Tris",
-          "base": 411408,
-          "head": 529452,
+          "base": 413804,
+          "head": 532441,
           "worsePct": 28.7
         },
         {
           "metric": "Heap MB",
-          "base": 331.7,
-          "head": 436.9,
-          "worsePct": 31.7
+          "base": 342.8,
+          "head": 425.9,
+          "worsePct": 24.2
+        },
+        {
+          "metric": "Tex MB",
+          "base": 236.47,
+          "head": 261.27,
+          "worsePct": 10.5
         }
       ]
     },
@@ -1701,94 +1883,122 @@
         "label": "Hải đăng",
         "id": "mp:Hải đăng Mũi Sóng",
         "mode": "desk",
-        "frames": 42,
-        "fps": 18.4,
-        "p95": 66.7,
-        "p99": 483.3,
-        "calls": 192,
-        "tris": 399821,
-        "heapMB": 336.2,
-        "texMB": 257.51,
-        "texCount": 355
+        "rn": 70,
+        "frames": 69,
+        "unrendered": false,
+        "fps": 34.9,
+        "p95": 58.5,
+        "p99": 80.2,
+        "calls": 182,
+        "tris": 377836,
+        "heapMB": 346.6,
+        "texMB": 243.24,
+        "texCount": 348
       },
       "head": {
         "key": "hai-dang",
         "label": "Hải đăng",
         "id": "mp:Hải đăng Mũi Sóng",
         "mode": "desk",
-        "frames": 116,
-        "fps": 56.1,
-        "p95": 16.8,
-        "p99": 50,
-        "calls": 224,
-        "tris": 548857,
-        "heapMB": 446.2,
-        "texMB": 230.82,
-        "texCount": 350
+        "rn": 39,
+        "frames": 38,
+        "unrendered": false,
+        "fps": 19.2,
+        "p95": 152.5,
+        "p99": 192.4,
+        "calls": 223,
+        "tris": 546049,
+        "heapMB": 434.8,
+        "texMB": 269.37,
+        "texCount": 384
       },
       "diffs": {
         "fps": {
-          "base": 18.4,
-          "head": 56.1,
-          "pct": 204.9,
-          "worsePct": -204.9
+          "base": 34.9,
+          "head": 19.2,
+          "pct": -45,
+          "worsePct": 45
         },
         "p95": {
-          "base": 66.7,
-          "head": 16.8,
-          "pct": -74.8,
-          "worsePct": -74.8
+          "base": 58.5,
+          "head": 152.5,
+          "pct": 160.7,
+          "worsePct": 160.7
         },
         "p99": {
-          "base": 483.3,
-          "head": 50,
-          "pct": -89.7,
-          "worsePct": -89.7
+          "base": 80.2,
+          "head": 192.4,
+          "pct": 139.9,
+          "worsePct": 139.9
         },
         "calls": {
-          "base": 192,
-          "head": 224,
-          "pct": 16.7,
-          "worsePct": 16.7
+          "base": 182,
+          "head": 223,
+          "pct": 22.5,
+          "worsePct": 22.5
         },
         "tris": {
-          "base": 399821,
-          "head": 548857,
-          "pct": 37.3,
-          "worsePct": 37.3
+          "base": 377836,
+          "head": 546049,
+          "pct": 44.5,
+          "worsePct": 44.5
         },
         "heapMB": {
-          "base": 336.2,
-          "head": 446.2,
-          "pct": 32.7,
-          "worsePct": 32.7
+          "base": 346.6,
+          "head": 434.8,
+          "pct": 25.4,
+          "worsePct": 25.4
         },
         "texMB": {
-          "base": 257.51,
-          "head": 230.82,
-          "pct": -10.4,
-          "worsePct": -10.4
+          "base": 243.24,
+          "head": 269.37,
+          "pct": 10.7,
+          "worsePct": 10.7
         }
       },
       "ok": false,
       "failedMetrics": [
         {
+          "metric": "FPS",
+          "base": 34.9,
+          "head": 19.2,
+          "worsePct": 45
+        },
+        {
+          "metric": "p95",
+          "base": 58.5,
+          "head": 152.5,
+          "worsePct": 160.7
+        },
+        {
+          "metric": "p99",
+          "base": 80.2,
+          "head": 192.4,
+          "worsePct": 139.9
+        },
+        {
           "metric": "Calls",
-          "base": 192,
-          "head": 224,
-          "worsePct": 16.7
+          "base": 182,
+          "head": 223,
+          "worsePct": 22.5
         },
         {
           "metric": "Tris",
-          "base": 399821,
-          "head": 548857,
-          "worsePct": 37.3
+          "base": 377836,
+          "head": 546049,
+          "worsePct": 44.5
         },
         {
           "metric": "Heap MB",
-          "base": 336.2,
-          "head": 446.2,
-          "worsePct": 32.7
+          "base": 346.6,
+          "head": 434.8,
+          "worsePct": 25.4
+        },
+        {
+          "metric": "Tex MB",
+          "base": 243.24,
+          "head": 269.37,
+          "worsePct": 10.7
         }
       ]
     },
@@ -1801,100 +2011,98 @@
         "label": "Làng chài",
         "id": "mp:Làng chài Vịnh Én",
         "mode": "desk",
-        "frames": 31,
-        "fps": 7.5,
-        "p95": 1200,
-        "p99": 1250,
-        "calls": 243,
-        "tris": 537412,
-        "heapMB": 336.8,
-        "texMB": 261.04,
-        "texCount": 357
+        "rn": 17,
+        "frames": 16,
+        "unrendered": false,
+        "fps": 7.4,
+        "p95": 390.1,
+        "p99": 390.1,
+        "calls": 245,
+        "tris": 536703,
+        "heapMB": 352.8,
+        "texMB": 246.27,
+        "texCount": 348
       },
       "head": {
         "key": "lang-chai",
         "label": "Làng chài",
         "id": "mp:Làng chài Vịnh Én",
         "mode": "desk",
-        "frames": 8,
-        "fps": 3.5,
-        "p95": 716.6,
-        "p99": 716.6,
-        "calls": 287,
-        "tris": 843702,
-        "heapMB": 441.6,
-        "texMB": 223.68,
-        "texCount": 351
+        "rn": 49,
+        "frames": 48,
+        "unrendered": false,
+        "fps": 24.5,
+        "p95": 59.1,
+        "p99": 60.1,
+        "calls": 293,
+        "tris": 832311,
+        "heapMB": 441.4,
+        "texMB": 262.23,
+        "texCount": 384
       },
       "diffs": {
         "fps": {
-          "base": 7.5,
-          "head": 3.5,
-          "pct": -53.3,
-          "worsePct": 53.3
+          "base": 7.4,
+          "head": 24.5,
+          "pct": 231.1,
+          "worsePct": -231.1
         },
         "p95": {
-          "base": 1200,
-          "head": 716.6,
-          "pct": -40.3,
-          "worsePct": -40.3
+          "base": 390.1,
+          "head": 59.1,
+          "pct": -84.9,
+          "worsePct": -84.9
         },
         "p99": {
-          "base": 1250,
-          "head": 716.6,
-          "pct": -42.7,
-          "worsePct": -42.7
+          "base": 390.1,
+          "head": 60.1,
+          "pct": -84.6,
+          "worsePct": -84.6
         },
         "calls": {
-          "base": 243,
-          "head": 287,
-          "pct": 18.1,
-          "worsePct": 18.1
+          "base": 245,
+          "head": 293,
+          "pct": 19.6,
+          "worsePct": 19.6
         },
         "tris": {
-          "base": 537412,
-          "head": 843702,
-          "pct": 57,
-          "worsePct": 57
+          "base": 536703,
+          "head": 832311,
+          "pct": 55.1,
+          "worsePct": 55.1
         },
         "heapMB": {
-          "base": 336.8,
-          "head": 441.6,
-          "pct": 31.1,
-          "worsePct": 31.1
+          "base": 352.8,
+          "head": 441.4,
+          "pct": 25.1,
+          "worsePct": 25.1
         },
         "texMB": {
-          "base": 261.04,
-          "head": 223.68,
-          "pct": -14.3,
-          "worsePct": -14.3
+          "base": 246.27,
+          "head": 262.23,
+          "pct": 6.5,
+          "worsePct": 6.5
         }
       },
       "ok": false,
       "failedMetrics": [
         {
-          "metric": "FPS",
-          "base": 7.5,
-          "head": 3.5,
-          "worsePct": 53.3
-        },
-        {
           "metric": "Calls",
-          "base": 243,
-          "head": 287,
-          "worsePct": 18.1
+          "base": 245,
+          "head": 293,
+          "worsePct": 19.6
         },
         {
           "metric": "Tris",
-          "base": 537412,
-          "head": 843702,
-          "worsePct": 57
+          "base": 536703,
+          "head": 832311,
+          "worsePct": 55.1
         },
         {
           "metric": "Heap MB",
-          "base": 336.8,
-          "head": 441.6,
-          "worsePct": 31.1
+          "base": 352.8,
+          "head": 441.4,
+          "worsePct": 25.1
         }
       ]
     },
@@ -1907,94 +2115,98 @@
         "label": "Sân bay",
         "id": "K",
         "mode": "desk",
-        "frames": 34,
-        "fps": 15.3,
-        "p95": 183.4,
-        "p99": 300,
-        "calls": 257,
-        "tris": 641669,
-        "heapMB": 338.6,
-        "texMB": 269.04,
-        "texCount": 359
+        "rn": 53,
+        "frames": 52,
+        "unrendered": false,
+        "fps": 26,
+        "p95": 66.8,
+        "p99": 281.2,
+        "calls": 250,
+        "tris": 632418,
+        "heapMB": 350.1,
+        "texMB": 244.1,
+        "texCount": 350
       },
       "head": {
         "key": "san-bay",
         "label": "Sân bay",
         "id": "K",
         "mode": "desk",
-        "frames": 102,
-        "fps": 49,
-        "p95": 33.4,
-        "p99": 66.7,
-        "calls": 318,
-        "tris": 991549,
-        "heapMB": 446.2,
-        "texMB": 231.68,
-        "texCount": 354
+        "rn": 60,
+        "frames": 59,
+        "unrendered": false,
+        "fps": 29.8,
+        "p95": 49.4,
+        "p99": 108.1,
+        "calls": 327,
+        "tris": 992313,
+        "heapMB": 443.5,
+        "texMB": 243.57,
+        "texCount": 381
       },
       "diffs": {
         "fps": {
-          "base": 15.3,
-          "head": 49,
-          "pct": 220.3,
-          "worsePct": -220.3
+          "base": 26,
+          "head": 29.8,
+          "pct": 14.6,
+          "worsePct": -14.6
         },
         "p95": {
-          "base": 183.4,
-          "head": 33.4,
-          "pct": -81.8,
-          "worsePct": -81.8
+          "base": 66.8,
+          "head": 49.4,
+          "pct": -26,
+          "worsePct": -26
         },
         "p99": {
-          "base": 300,
-          "head": 66.7,
-          "pct": -77.8,
-          "worsePct": -77.8
+          "base": 281.2,
+          "head": 108.1,
+          "pct": -61.6,
+          "worsePct": -61.6
         },
         "calls": {
-          "base": 257,
-          "head": 318,
-          "pct": 23.7,
-          "worsePct": 23.7
+          "base": 250,
+          "head": 327,
+          "pct": 30.8,
+          "worsePct": 30.8
         },
         "tris": {
-          "base": 641669,
-          "head": 991549,
-          "pct": 54.5,
-          "worsePct": 54.5
+          "base": 632418,
+          "head": 992313,
+          "pct": 56.9,
+          "worsePct": 56.9
         },
         "heapMB": {
-          "base": 338.6,
-          "head": 446.2,
-          "pct": 31.8,
-          "worsePct": 31.8
+          "base": 350.1,
+          "head": 443.5,
+          "pct": 26.7,
+          "worsePct": 26.7
         },
         "texMB": {
-          "base": 269.04,
-          "head": 231.68,
-          "pct": -13.9,
-          "worsePct": -13.9
+          "base": 244.1,
+          "head": 243.57,
+          "pct": -0.2,
+          "worsePct": -0.2
         }
       },
       "ok": false,
       "failedMetrics": [
         {
           "metric": "Calls",
-          "base": 257,
-          "head": 318,
-          "worsePct": 23.7
+          "base": 250,
+          "head": 327,
+          "worsePct": 30.8
         },
         {
           "metric": "Tris",
-          "base": 641669,
-          "head": 991549,
-          "worsePct": 54.5
+          "base": 632418,
+          "head": 992313,
+          "worsePct": 56.9
         },
         {
           "metric": "Heap MB",
-          "base": 338.6,
-          "head": 446.2,
-          "worsePct": 31.8
+          "base": 350.1,
+          "head": 443.5,
+          "worsePct": 26.7
         }
       ]
     },
@@ -2007,94 +2219,98 @@
         "label": "Ga",
         "id": "trainA",
         "mode": "desk",
-        "frames": 16,
-        "fps": 7.8,
-        "p95": 583.3,
-        "p99": 583.3,
-        "calls": 226,
-        "tris": 584709,
-        "heapMB": 360.4,
-        "texMB": 287.37,
-        "texCount": 417
+        "rn": 16,
+        "frames": 15,
+        "unrendered": false,
+        "fps": 7.3,
+        "p95": 493.8,
+        "p99": 493.8,
+        "calls": 268,
+        "tris": 630488,
+        "heapMB": 384.2,
+        "texMB": 244.8,
+        "texCount": 436
       },
       "head": {
         "key": "ga",
         "label": "Ga",
         "id": "trainA",
         "mode": "desk",
-        "frames": 28,
-        "fps": 13.4,
-        "p95": 266.6,
-        "p99": 266.7,
-        "calls": 279,
-        "tris": 652247,
-        "heapMB": 486.6,
-        "texMB": 238.88,
-        "texCount": 450
+        "rn": 18,
+        "frames": 17,
+        "unrendered": false,
+        "fps": 8.5,
+        "p95": 358.7,
+        "p99": 358.7,
+        "calls": 336,
+        "tris": 722708,
+        "heapMB": 480.7,
+        "texMB": 259.69,
+        "texCount": 468
       },
       "diffs": {
         "fps": {
-          "base": 7.8,
-          "head": 13.4,
-          "pct": 71.8,
-          "worsePct": -71.8
+          "base": 7.3,
+          "head": 8.5,
+          "pct": 16.4,
+          "worsePct": -16.4
         },
         "p95": {
-          "base": 583.3,
-          "head": 266.6,
-          "pct": -54.3,
-          "worsePct": -54.3
+          "base": 493.8,
+          "head": 358.7,
+          "pct": -27.4,
+          "worsePct": -27.4
         },
         "p99": {
-          "base": 583.3,
-          "head": 266.7,
-          "pct": -54.3,
-          "worsePct": -54.3
+          "base": 493.8,
+          "head": 358.7,
+          "pct": -27.4,
+          "worsePct": -27.4
         },
         "calls": {
-          "base": 226,
-          "head": 279,
-          "pct": 23.5,
-          "worsePct": 23.5
+          "base": 268,
+          "head": 336,
+          "pct": 25.4,
+          "worsePct": 25.4
         },
         "tris": {
-          "base": 584709,
-          "head": 652247,
-          "pct": 11.6,
-          "worsePct": 11.6
+          "base": 630488,
+          "head": 722708,
+          "pct": 14.6,
+          "worsePct": 14.6
         },
         "heapMB": {
-          "base": 360.4,
-          "head": 486.6,
-          "pct": 35,
-          "worsePct": 35
+          "base": 384.2,
+          "head": 480.7,
+          "pct": 25.1,
+          "worsePct": 25.1
         },
         "texMB": {
-          "base": 287.37,
-          "head": 238.88,
-          "pct": -16.9,
-          "worsePct": -16.9
+          "base": 244.8,
+          "head": 259.69,
+          "pct": 6.1,
+          "worsePct": 6.1
         }
       },
       "ok": false,
       "failedMetrics": [
         {
           "metric": "Calls",
-          "base": 226,
-          "head": 279,
-          "worsePct": 23.5
+          "base": 268,
+          "head": 336,
+          "worsePct": 25.4
         },
         {
           "metric": "Tris",
-          "base": 584709,
-          "head": 652247,
-          "worsePct": 11.6
+          "base": 630488,
+          "head": 722708,
+          "worsePct": 14.6
         },
         {
           "metric": "Heap MB",
-          "base": 360.4,
-          "head": 486.6,
-          "worsePct": 35
+          "base": 384.2,
+          "head": 480.7,
+          "worsePct": 25.1
         }
       ]
     },
@@ -2107,94 +2323,110 @@
         "label": "Cổng",
         "id": "spawn",
         "mode": "port",
+        "rn": 9,
         "frames": 8,
-        "fps": 3.7,
-        "p95": 566.7,
-        "p99": 566.7,
-        "calls": 234,
-        "tris": 563490,
-        "heapMB": 218.6,
+        "unrendered": false,
+        "fps": 4,
+        "p95": 317.3,
+        "p99": 317.3,
+        "calls": 232,
+        "tris": 572644,
+        "heapMB": 219.5,
         "texMB": 71.73,
-        "texCount": 189
+        "texCount": 187
       },
       "head": {
         "key": "cong",
         "label": "Cổng",
         "id": "spawn",
         "mode": "port",
-        "frames": 10,
-        "fps": 5,
-        "p95": 449.9,
-        "p99": 449.9,
-        "calls": 258,
-        "tris": 706470,
-        "heapMB": 275.8,
-        "texMB": 75.32,
-        "texCount": 194
+        "rn": 10,
+        "frames": 9,
+        "unrendered": false,
+        "fps": 1.3,
+        "p95": 1072.6,
+        "p99": 1072.6,
+        "calls": 253,
+        "tris": 702828,
+        "heapMB": 273.9,
+        "texMB": 71.06,
+        "texCount": 184
       },
       "diffs": {
         "fps": {
-          "base": 3.7,
-          "head": 5,
-          "pct": 35.1,
-          "worsePct": -35.1
+          "base": 4,
+          "head": 1.3,
+          "pct": -67.5,
+          "worsePct": 67.5
         },
         "p95": {
-          "base": 566.7,
-          "head": 449.9,
-          "pct": -20.6,
-          "worsePct": -20.6
+          "base": 317.3,
+          "head": 1072.6,
+          "pct": 238,
+          "worsePct": 238
         },
         "p99": {
-          "base": 566.7,
-          "head": 449.9,
-          "pct": -20.6,
-          "worsePct": -20.6
+          "base": 317.3,
+          "head": 1072.6,
+          "pct": 238,
+          "worsePct": 238
         },
         "calls": {
-          "base": 234,
-          "head": 258,
-          "pct": 10.3,
-          "worsePct": 10.3
+          "base": 232,
+          "head": 253,
+          "pct": 9.1,
+          "worsePct": 9.1
         },
         "tris": {
-          "base": 563490,
-          "head": 706470,
-          "pct": 25.4,
-          "worsePct": 25.4
+          "base": 572644,
+          "head": 702828,
+          "pct": 22.7,
+          "worsePct": 22.7
         },
         "heapMB": {
-          "base": 218.6,
-          "head": 275.8,
-          "pct": 26.2,
-          "worsePct": 26.2
+          "base": 219.5,
+          "head": 273.9,
+          "pct": 24.8,
+          "worsePct": 24.8
         },
         "texMB": {
           "base": 71.73,
-          "head": 75.32,
-          "pct": 5,
-          "worsePct": 5
+          "head": 71.06,
+          "pct": -0.9,
+          "worsePct": -0.9
         }
       },
       "ok": false,
       "failedMetrics": [
         {
-          "metric": "Calls",
-          "base": 234,
-          "head": 258,
-          "worsePct": 10.3
+          "metric": "FPS",
+          "base": 4,
+          "head": 1.3,
+          "worsePct": 67.5
+        },
+        {
+          "metric": "p95",
+          "base": 317.3,
+          "head": 1072.6,
+          "worsePct": 238
+        },
+        {
+          "metric": "p99",
+          "base": 317.3,
+          "head": 1072.6,
+          "worsePct": 238
         },
         {
           "metric": "Tris",
-          "base": 563490,
-          "head": 706470,
-          "worsePct": 25.4
+          "base": 572644,
+          "head": 702828,
+          "worsePct": 22.7
         },
         {
           "metric": "Heap MB",
-          "base": 218.6,
-          "head": 275.8,
-          "worsePct": 26.2
+          "base": 219.5,
+          "head": 273.9,
+          "worsePct": 24.8
         }
       ]
     },
@@ -2207,88 +2439,116 @@
         "label": "Quảng trường",
         "id": "plaza",
         "mode": "port",
-        "frames": 8,
-        "fps": 2.1,
-        "p95": 800,
-        "p99": 800,
-        "calls": 223,
-        "tris": 435219,
-        "heapMB": 234.6,
-        "texMB": 87.76,
-        "texCount": 195
+        "rn": 10,
+        "frames": 9,
+        "unrendered": false,
+        "fps": 5.3,
+        "p95": 243.8,
+        "p99": 243.8,
+        "calls": 215,
+        "tris": 411913,
+        "heapMB": 225.3,
+        "texMB": 71.73,
+        "texCount": 187
       },
       "head": {
         "key": "quang-trg",
         "label": "Quảng trường",
         "id": "plaza",
         "mode": "port",
-        "frames": 12,
-        "fps": 6.1,
-        "p95": 300,
-        "p99": 300,
-        "calls": 241,
-        "tris": 549434,
-        "heapMB": 283.7,
-        "texMB": 75.32,
-        "texCount": 194
+        "rn": 9,
+        "frames": 8,
+        "unrendered": false,
+        "fps": 3.5,
+        "p95": 379.9,
+        "p99": 379.9,
+        "calls": 238,
+        "tris": 538633,
+        "heapMB": 280.8,
+        "texMB": 71.06,
+        "texCount": 184
       },
       "diffs": {
         "fps": {
-          "base": 2.1,
-          "head": 6.1,
-          "pct": 190.5,
-          "worsePct": -190.5
+          "base": 5.3,
+          "head": 3.5,
+          "pct": -34,
+          "worsePct": 34
         },
         "p95": {
-          "base": 800,
-          "head": 300,
-          "pct": -62.5,
-          "worsePct": -62.5
+          "base": 243.8,
+          "head": 379.9,
+          "pct": 55.8,
+          "worsePct": 55.8
         },
         "p99": {
-          "base": 800,
-          "head": 300,
-          "pct": -62.5,
-          "worsePct": -62.5
+          "base": 243.8,
+          "head": 379.9,
+          "pct": 55.8,
+          "worsePct": 55.8
         },
         "calls": {
-          "base": 223,
-          "head": 241,
-          "pct": 8.1,
-          "worsePct": 8.1
+          "base": 215,
+          "head": 238,
+          "pct": 10.7,
+          "worsePct": 10.7
         },
         "tris": {
-          "base": 435219,
-          "head": 549434,
-          "pct": 26.2,
-          "worsePct": 26.2
+          "base": 411913,
+          "head": 538633,
+          "pct": 30.8,
+          "worsePct": 30.8
         },
         "heapMB": {
-          "base": 234.6,
-          "head": 283.7,
-          "pct": 20.9,
-          "worsePct": 20.9
+          "base": 225.3,
+          "head": 280.8,
+          "pct": 24.6,
+          "worsePct": 24.6
         },
         "texMB": {
-          "base": 87.76,
-          "head": 75.32,
-          "pct": -14.2,
-          "worsePct": -14.2
+          "base": 71.73,
+          "head": 71.06,
+          "pct": -0.9,
+          "worsePct": -0.9
         }
       },
       "ok": false,
       "failedMetrics": [
         {
+          "metric": "FPS",
+          "base": 5.3,
+          "head": 3.5,
+          "worsePct": 34
+        },
+        {
+          "metric": "p95",
+          "base": 243.8,
+          "head": 379.9,
+          "worsePct": 55.8
+        },
+        {
+          "metric": "p99",
+          "base": 243.8,
+          "head": 379.9,
+          "worsePct": 55.8
+        },
+        {
+          "metric": "Calls",
+          "base": 215,
+          "head": 238,
+          "worsePct": 10.7
+        },
+        {
           "metric": "Tris",
-          "base": 435219,
-          "head": 549434,
-          "worsePct": 26.2
+          "base": 411913,
+          "head": 538633,
+          "worsePct": 30.8
         },
         {
           "metric": "Heap MB",
-          "base": 234.6,
-          "head": 283.7,
-          "worsePct": 20.9
+          "base": 225.3,
+          "head": 280.8,
+          "worsePct": 24.6
         }
       ]
     },
@@ -2301,100 +2561,92 @@
         "label": "B",
         "id": "B",
         "mode": "port",
+        "rn": 12,
         "frames": 11,
-        "fps": 1.4,
-        "p95": 2549.9,
-        "p99": 2549.9,
-        "calls": 175,
-        "tris": 332574,
-        "heapMB": 244.4,
-        "texMB": 79.91,
-        "texCount": 210
+        "unrendered": false,
+        "fps": 2.5,
+        "p95": 965.4,
+        "p99": 965.4,
+        "calls": 214,
+        "tris": 366247,
+        "heapMB": 240.1,
+        "texMB": 88.17,
+        "texCount": 220
       },
       "head": {
         "key": "B",
         "label": "B",
         "id": "B",
         "mode": "port",
+        "rn": 9,
         "frames": 8,
-        "fps": 2.9,
-        "p95": 683.3,
-        "p99": 683.3,
-        "calls": 206,
-        "tris": 517543,
-        "heapMB": 307.4,
-        "texMB": 91.5,
-        "texCount": 226
+        "unrendered": false,
+        "fps": 2.7,
+        "p95": 939,
+        "p99": 939,
+        "calls": 215,
+        "tris": 512774,
+        "heapMB": 303.8,
+        "texMB": 87.49,
+        "texCount": 215
       },
       "diffs": {
         "fps": {
-          "base": 1.4,
-          "head": 2.9,
-          "pct": 107.1,
-          "worsePct": -107.1
+          "base": 2.5,
+          "head": 2.7,
+          "pct": 8,
+          "worsePct": -8
         },
         "p95": {
-          "base": 2549.9,
-          "head": 683.3,
-          "pct": -73.2,
-          "worsePct": -73.2
+          "base": 965.4,
+          "head": 939,
+          "pct": -2.7,
+          "worsePct": -2.7
         },
         "p99": {
-          "base": 2549.9,
-          "head": 683.3,
-          "pct": -73.2,
-          "worsePct": -73.2
+          "base": 965.4,
+          "head": 939,
+          "pct": -2.7,
+          "worsePct": -2.7
         },
         "calls": {
-          "base": 175,
-          "head": 206,
-          "pct": 17.7,
-          "worsePct": 17.7
+          "base": 214,
+          "head": 215,
+          "pct": 0.5,
+          "worsePct": 0.5
         },
         "tris": {
-          "base": 332574,
-          "head": 517543,
-          "pct": 55.6,
-          "worsePct": 55.6
+          "base": 366247,
+          "head": 512774,
+          "pct": 40,
+          "worsePct": 40
         },
         "heapMB": {
-          "base": 244.4,
-          "head": 307.4,
-          "pct": 25.8,
-          "worsePct": 25.8
+          "base": 240.1,
+          "head": 303.8,
+          "pct": 26.5,
+          "worsePct": 26.5
         },
         "texMB": {
-          "base": 79.91,
-          "head": 91.5,
-          "pct": 14.5,
-          "worsePct": 14.5
+          "base": 88.17,
+          "head": 87.49,
+          "pct": -0.8,
+          "worsePct": -0.8
         }
       },
       "ok": false,
       "failedMetrics": [
         {
-          "metric": "Calls",
-          "base": 175,
-          "head": 206,
-          "worsePct": 17.7
-        },
-        {
           "metric": "Tris",
-          "base": 332574,
-          "head": 517543,
-          "worsePct": 55.6
+          "base": 366247,
+          "head": 512774,
+          "worsePct": 40
         },
         {
           "metric": "Heap MB",
-          "base": 244.4,
-          "head": 307.4,
-          "worsePct": 25.8
-        },
-        {
-          "metric": "Tex MB",
-          "base": 79.91,
-          "head": 91.5,
-          "worsePct": 14.5
+          "base": 240.1,
+          "head": 303.8,
+          "worsePct": 26.5
         }
       ]
     },
@@ -2407,94 +2659,122 @@
         "label": "C",
         "id": "C",
         "mode": "port",
-        "frames": 12,
-        "fps": 5.2,
-        "p95": 583.3,
-        "p99": 583.3,
-        "calls": 116,
-        "tris": 219962,
-        "heapMB": 265.1,
-        "texMB": 96.41,
-        "texCount": 218
+        "rn": 23,
+        "frames": 22,
+        "unrendered": false,
+        "fps": 11.3,
+        "p95": 115,
+        "p99": 170.5,
+        "calls": 119,
+        "tris": 222480,
+        "heapMB": 252.9,
+        "texMB": 90,
+        "texCount": 230
       },
       "head": {
         "key": "C",
         "label": "C",
         "id": "C",
         "mode": "port",
-        "frames": 17,
-        "fps": 8.1,
-        "p95": 216.6,
-        "p99": 216.6,
-        "calls": 138,
-        "tris": 304976,
-        "heapMB": 325.9,
-        "texMB": 100.25,
-        "texCount": 236
+        "rn": 15,
+        "frames": 14,
+        "unrendered": false,
+        "fps": 7.1,
+        "p95": 191.6,
+        "p99": 191.6,
+        "calls": 132,
+        "tris": 302581,
+        "heapMB": 321.3,
+        "texMB": 109.33,
+        "texCount": 224
       },
       "diffs": {
         "fps": {
-          "base": 5.2,
-          "head": 8.1,
-          "pct": 55.8,
-          "worsePct": -55.8
+          "base": 11.3,
+          "head": 7.1,
+          "pct": -37.2,
+          "worsePct": 37.2
         },
         "p95": {
-          "base": 583.3,
-          "head": 216.6,
-          "pct": -62.9,
-          "worsePct": -62.9
+          "base": 115,
+          "head": 191.6,
+          "pct": 66.6,
+          "worsePct": 66.6
         },
         "p99": {
-          "base": 583.3,
-          "head": 216.6,
-          "pct": -62.9,
-          "worsePct": -62.9
+          "base": 170.5,
+          "head": 191.6,
+          "pct": 12.4,
+          "worsePct": 12.4
         },
         "calls": {
-          "base": 116,
-          "head": 138,
-          "pct": 19,
-          "worsePct": 19
+          "base": 119,
+          "head": 132,
+          "pct": 10.9,
+          "worsePct": 10.9
         },
         "tris": {
-          "base": 219962,
-          "head": 304976,
-          "pct": 38.6,
-          "worsePct": 38.6
+          "base": 222480,
+          "head": 302581,
+          "pct": 36,
+          "worsePct": 36
         },
         "heapMB": {
-          "base": 265.1,
-          "head": 325.9,
-          "pct": 22.9,
-          "worsePct": 22.9
+          "base": 252.9,
+          "head": 321.3,
+          "pct": 27,
+          "worsePct": 27
         },
         "texMB": {
-          "base": 96.41,
-          "head": 100.25,
-          "pct": 4,
-          "worsePct": 4
+          "base": 90,
+          "head": 109.33,
+          "pct": 21.5,
+          "worsePct": 21.5
         }
       },
       "ok": false,
       "failedMetrics": [
         {
+          "metric": "FPS",
+          "base": 11.3,
+          "head": 7.1,
+          "worsePct": 37.2
+        },
+        {
+          "metric": "p95",
+          "base": 115,
+          "head": 191.6,
+          "worsePct": 66.6
+        },
+        {
+          "metric": "p99",
+          "base": 170.5,
+          "head": 191.6,
+          "worsePct": 12.4
+        },
+        {
           "metric": "Calls",
-          "base": 116,
-          "head": 138,
-          "worsePct": 19
+          "base": 119,
+          "head": 132,
+          "worsePct": 10.9
         },
         {
           "metric": "Tris",
-          "base": 219962,
-          "head": 304976,
-          "worsePct": 38.6
+          "base": 222480,
+          "head": 302581,
+          "worsePct": 36
         },
         {
           "metric": "Heap MB",
-          "base": 265.1,
-          "head": 325.9,
-          "worsePct": 22.9
+          "base": 252.9,
+          "head": 321.3,
+          "worsePct": 27
+        },
+        {
+          "metric": "Tex MB",
+          "base": 90,
+          "head": 109.33,
+          "worsePct": 21.5
         }
       ]
     },
@@ -2507,82 +2787,92 @@
         "label": "Học viện",
         "id": "acad-castle",
         "mode": "port",
-        "frames": 20,
-        "fps": 2.2,
-        "p95": 2649.9,
-        "p99": 2649.9,
-        "calls": 0,
-        "tris": 0,
-        "heapMB": 326.8,
-        "texMB": 136.09,
-        "texCount": 285
+        "rn": 9,
+        "frames": 8,
+        "unrendered": false,
+        "fps": 2,
+        "p95": 2407.9,
+        "p99": 2407.9,
+        "calls": 175,
+        "tris": 373434,
+        "heapMB": 320.3,
+        "texMB": 130.19,
+        "texCount": 296
       },
       "head": {
         "key": "hoc-vien",
         "label": "Học viện",
         "id": "acad-castle",
         "mode": "port",
-        "frames": 9,
-        "fps": 4.3,
-        "p95": 633.4,
-        "p99": 633.4,
-        "calls": 202,
-        "tris": 492255,
-        "heapMB": 409.6,
-        "texMB": 145.44,
-        "texCount": 311
+        "rn": 9,
+        "frames": 8,
+        "unrendered": false,
+        "fps": 6.1,
+        "p95": 192.6,
+        "p99": 192.6,
+        "calls": 178,
+        "tris": 473168,
+        "heapMB": 405,
+        "texMB": 132.05,
+        "texCount": 298
       },
       "diffs": {
         "fps": {
-          "base": 2.2,
-          "head": 4.3,
-          "pct": 95.5,
-          "worsePct": -95.5
+          "base": 2,
+          "head": 6.1,
+          "pct": 205,
+          "worsePct": -205
         },
         "p95": {
-          "base": 2649.9,
-          "head": 633.4,
-          "pct": -76.1,
-          "worsePct": -76.1
+          "base": 2407.9,
+          "head": 192.6,
+          "pct": -92,
+          "worsePct": -92
         },
         "p99": {
-          "base": 2649.9,
-          "head": 633.4,
-          "pct": -76.1,
-          "worsePct": -76.1
+          "base": 2407.9,
+          "head": 192.6,
+          "pct": -92,
+          "worsePct": -92
         },
         "calls": {
-          "base": 0,
-          "head": 202,
-          "pct": 0,
-          "worsePct": 0
+          "base": 175,
+          "head": 178,
+          "pct": 1.7,
+          "worsePct": 1.7
         },
         "tris": {
-          "base": 0,
-          "head": 492255,
-          "pct": 0,
-          "worsePct": 0
+          "base": 373434,
+          "head": 473168,
+          "pct": 26.7,
+          "worsePct": 26.7
         },
         "heapMB": {
-          "base": 326.8,
-          "head": 409.6,
-          "pct": 25.3,
-          "worsePct": 25.3
+          "base": 320.3,
+          "head": 405,
+          "pct": 26.4,
+          "worsePct": 26.4
         },
         "texMB": {
-          "base": 136.09,
-          "head": 145.44,
-          "pct": 6.9,
-          "worsePct": 6.9
+          "base": 130.19,
+          "head": 132.05,
+          "pct": 1.4,
+          "worsePct": 1.4
         }
       },
       "ok": false,
       "failedMetrics": [
         {
+          "metric": "Tris",
+          "base": 373434,
+          "head": 473168,
+          "worsePct": 26.7
+        },
+        {
           "metric": "Heap MB",
-          "base": 326.8,
-          "head": 409.6,
-          "worsePct": 25.3
+          "base": 320.3,
+          "head": 405,
+          "worsePct": 26.4
         }
       ]
     },
@@ -2595,100 +2885,98 @@
         "label": "Làng",
         "id": "reg:village",
         "mode": "port",
+        "rn": 10,
         "frames": 9,
-        "fps": 3,
-        "p95": 1350,
-        "p99": 1350,
-        "calls": 80,
-        "tris": 126963,
-        "heapMB": 293.4,
-        "texMB": 90.16,
-        "texCount": 225
+        "unrendered": false,
+        "fps": 5,
+        "p95": 410.2,
+        "p99": 410.2,
+        "calls": 79,
+        "tris": 135377,
+        "heapMB": 319.1,
+        "texMB": 101.77,
+        "texCount": 254
       },
       "head": {
         "key": "lang",
         "label": "Làng",
         "id": "reg:village",
         "mode": "port",
-        "frames": 20,
-        "fps": 9.7,
-        "p95": 249.9,
-        "p99": 249.9,
-        "calls": 98,
-        "tris": 172542,
-        "heapMB": 411.5,
-        "texMB": 106.92,
-        "texCount": 264
+        "rn": 11,
+        "frames": 10,
+        "unrendered": false,
+        "fps": 5.2,
+        "p95": 898,
+        "p99": 898,
+        "calls": 84,
+        "tris": 167493,
+        "heapMB": 349.5,
+        "texMB": 95.24,
+        "texCount": 233
       },
       "diffs": {
         "fps": {
-          "base": 3,
-          "head": 9.7,
-          "pct": 223.3,
-          "worsePct": -223.3
+          "base": 5,
+          "head": 5.2,
+          "pct": 4,
+          "worsePct": -4
         },
         "p95": {
-          "base": 1350,
-          "head": 249.9,
-          "pct": -81.5,
-          "worsePct": -81.5
+          "base": 410.2,
+          "head": 898,
+          "pct": 118.9,
+          "worsePct": 118.9
         },
         "p99": {
-          "base": 1350,
-          "head": 249.9,
-          "pct": -81.5,
-          "worsePct": -81.5
+          "base": 410.2,
+          "head": 898,
+          "pct": 118.9,
+          "worsePct": 118.9
         },
         "calls": {
-          "base": 80,
-          "head": 98,
-          "pct": 22.5,
-          "worsePct": 22.5
+          "base": 79,
+          "head": 84,
+          "pct": 6.3,
+          "worsePct": 6.3
         },
         "tris": {
-          "base": 126963,
-          "head": 172542,
-          "pct": 35.9,
-          "worsePct": 35.9
+          "base": 135377,
+          "head": 167493,
+          "pct": 23.7,
+          "worsePct": 23.7
         },
         "heapMB": {
-          "base": 293.4,
-          "head": 411.5,
-          "pct": 40.3,
-          "worsePct": 40.3
+          "base": 319.1,
+          "head": 349.5,
+          "pct": 9.5,
+          "worsePct": 9.5
         },
         "texMB": {
-          "base": 90.16,
-          "head": 106.92,
-          "pct": 18.6,
-          "worsePct": 18.6
+          "base": 101.77,
+          "head": 95.24,
+          "pct": -6.4,
+          "worsePct": -6.4
         }
       },
       "ok": false,
       "failedMetrics": [
         {
-          "metric": "Calls",
-          "base": 80,
-          "head": 98,
-          "worsePct": 22.5
+          "metric": "p95",
+          "base": 410.2,
+          "head": 898,
+          "worsePct": 118.9
+        },
+        {
+          "metric": "p99",
+          "base": 410.2,
+          "head": 898,
+          "worsePct": 118.9
         },
         {
           "metric": "Tris",
-          "base": 126963,
-          "head": 172542,
-          "worsePct": 35.9
-        },
-        {
-          "metric": "Heap MB",
-          "base": 293.4,
-          "head": 411.5,
-          "worsePct": 40.3
-        },
-        {
-          "metric": "Tex MB",
-          "base": 90.16,
-          "head": 106.92,
-          "worsePct": 18.6
+          "base": 135377,
+          "head": 167493,
+          "worsePct": 23.7
         }
       ]
     },
@@ -2701,100 +2989,98 @@
         "label": "Thiền",
         "id": "zen",
         "mode": "port",
+        "rn": 11,
         "frames": 10,
-        "fps": 1.6,
-        "p95": 2666.5,
-        "p99": 2666.5,
-        "calls": 233,
-        "tris": 322381,
-        "heapMB": 300.4,
-        "texMB": 91.56,
-        "texCount": 252
+        "unrendered": false,
+        "fps": 0.8,
+        "p95": 4886.2,
+        "p99": 4886.2,
+        "calls": 240,
+        "tris": 321501,
+        "heapMB": 288.8,
+        "texMB": 103,
+        "texCount": 279
       },
       "head": {
         "key": "thien",
         "label": "Thiền",
         "id": "zen",
         "mode": "port",
+        "rn": 9,
         "frames": 8,
-        "fps": 3.7,
-        "p95": 433.2,
-        "p99": 433.2,
-        "calls": 280,
-        "tris": 477801,
-        "heapMB": 423.6,
-        "texMB": 108.15,
-        "texCount": 289
+        "unrendered": false,
+        "fps": 2.3,
+        "p95": 1199.4,
+        "p99": 1199.4,
+        "calls": 269,
+        "tris": 469042,
+        "heapMB": 356.9,
+        "texMB": 96.47,
+        "texCount": 258
       },
       "diffs": {
         "fps": {
-          "base": 1.6,
-          "head": 3.7,
-          "pct": 131.3,
-          "worsePct": -131.3
+          "base": 0.8,
+          "head": 2.3,
+          "pct": 187.5,
+          "worsePct": -187.5
         },
         "p95": {
-          "base": 2666.5,
-          "head": 433.2,
-          "pct": -83.8,
-          "worsePct": -83.8
+          "base": 4886.2,
+          "head": 1199.4,
+          "pct": -75.5,
+          "worsePct": -75.5
         },
         "p99": {
-          "base": 2666.5,
-          "head": 433.2,
-          "pct": -83.8,
-          "worsePct": -83.8
+          "base": 4886.2,
+          "head": 1199.4,
+          "pct": -75.5,
+          "worsePct": -75.5
         },
         "calls": {
-          "base": 233,
-          "head": 280,
-          "pct": 20.2,
-          "worsePct": 20.2
+          "base": 240,
+          "head": 269,
+          "pct": 12.1,
+          "worsePct": 12.1
         },
         "tris": {
-          "base": 322381,
-          "head": 477801,
-          "pct": 48.2,
-          "worsePct": 48.2
+          "base": 321501,
+          "head": 469042,
+          "pct": 45.9,
+          "worsePct": 45.9
         },
         "heapMB": {
-          "base": 300.4,
-          "head": 423.6,
-          "pct": 41,
-          "worsePct": 41
+          "base": 288.8,
+          "head": 356.9,
+          "pct": 23.6,
+          "worsePct": 23.6
         },
         "texMB": {
-          "base": 91.56,
-          "head": 108.15,
-          "pct": 18.1,
-          "worsePct": 18.1
+          "base": 103,
+          "head": 96.47,
+          "pct": -6.3,
+          "worsePct": -6.3
         }
       },
       "ok": false,
       "failedMetrics": [
         {
           "metric": "Calls",
-          "base": 233,
-          "head": 280,
-          "worsePct": 20.2
+          "base": 240,
+          "head": 269,
+          "worsePct": 12.1
         },
         {
           "metric": "Tris",
-          "base": 322381,
-          "head": 477801,
-          "worsePct": 48.2
+          "base": 321501,
+          "head": 469042,
+          "worsePct": 45.9
         },
         {
           "metric": "Heap MB",
-          "base": 300.4,
-          "head": 423.6,
-          "worsePct": 41
-        },
-        {
-          "metric": "Tex MB",
-          "base": 91.56,
-          "head": 108.15,
-          "worsePct": 18.1
+          "base": 288.8,
+          "head": 356.9,
+          "worsePct": 23.6
         }
       ]
     },
@@ -2807,100 +3093,98 @@
         "label": "Định mệnh",
         "id": "destiny",
         "mode": "port",
-        "frames": 9,
-        "fps": 3.9,
-        "p95": 666.7,
-        "p99": 666.7,
-        "calls": 120,
-        "tris": 203242,
-        "heapMB": 306.1,
-        "texMB": 91.57,
-        "texCount": 257
+        "rn": 9,
+        "frames": 8,
+        "unrendered": false,
+        "fps": 1.9,
+        "p95": 1128.4,
+        "p99": 1128.4,
+        "calls": 115,
+        "tris": 197517,
+        "heapMB": 293.8,
+        "texMB": 103.01,
+        "texCount": 284
       },
       "head": {
         "key": "dinh-menh",
         "label": "Định mệnh",
         "id": "destiny",
         "mode": "port",
-        "frames": 15,
-        "fps": 7,
-        "p95": 333.3,
-        "p99": 333.3,
-        "calls": 139,
-        "tris": 251553,
-        "heapMB": 375.3,
-        "texMB": 108.16,
-        "texCount": 294
+        "rn": 15,
+        "frames": 14,
+        "unrendered": false,
+        "fps": 7.2,
+        "p95": 306.3,
+        "p99": 306.3,
+        "calls": 132,
+        "tris": 249586,
+        "heapMB": 369.5,
+        "texMB": 96.49,
+        "texCount": 263
       },
       "diffs": {
         "fps": {
-          "base": 3.9,
-          "head": 7,
-          "pct": 79.5,
-          "worsePct": -79.5
+          "base": 1.9,
+          "head": 7.2,
+          "pct": 278.9,
+          "worsePct": -278.9
         },
         "p95": {
-          "base": 666.7,
-          "head": 333.3,
-          "pct": -50,
-          "worsePct": -50
+          "base": 1128.4,
+          "head": 306.3,
+          "pct": -72.9,
+          "worsePct": -72.9
         },
         "p99": {
-          "base": 666.7,
-          "head": 333.3,
-          "pct": -50,
-          "worsePct": -50
+          "base": 1128.4,
+          "head": 306.3,
+          "pct": -72.9,
+          "worsePct": -72.9
         },
         "calls": {
-          "base": 120,
-          "head": 139,
-          "pct": 15.8,
-          "worsePct": 15.8
+          "base": 115,
+          "head": 132,
+          "pct": 14.8,
+          "worsePct": 14.8
         },
         "tris": {
-          "base": 203242,
-          "head": 251553,
-          "pct": 23.8,
-          "worsePct": 23.8
+          "base": 197517,
+          "head": 249586,
+          "pct": 26.4,
+          "worsePct": 26.4
         },
         "heapMB": {
-          "base": 306.1,
-          "head": 375.3,
-          "pct": 22.6,
-          "worsePct": 22.6
+          "base": 293.8,
+          "head": 369.5,
+          "pct": 25.8,
+          "worsePct": 25.8
         },
         "texMB": {
-          "base": 91.57,
-          "head": 108.16,
-          "pct": 18.1,
-          "worsePct": 18.1
+          "base": 103.01,
+          "head": 96.49,
+          "pct": -6.3,
+          "worsePct": -6.3
         }
       },
       "ok": false,
       "failedMetrics": [
         {
           "metric": "Calls",
-          "base": 120,
-          "head": 139,
-          "worsePct": 15.8
+          "base": 115,
+          "head": 132,
+          "worsePct": 14.8
         },
         {
           "metric": "Tris",
-          "base": 203242,
-          "head": 251553,
-          "worsePct": 23.8
+          "base": 197517,
+          "head": 249586,
+          "worsePct": 26.4
         },
         {
           "metric": "Heap MB",
-          "base": 306.1,
-          "head": 375.3,
-          "worsePct": 22.6
-        },
-        {
-          "metric": "Tex MB",
-          "base": 91.57,
-          "head": 108.16,
-          "worsePct": 18.1
+          "base": 293.8,
+          "head": 369.5,
+          "worsePct": 25.8
         }
       ]
     },
@@ -2913,100 +3197,110 @@
         "label": "Hải đăng",
         "id": "mp:Hải đăng Mũi Sóng",
         "mode": "port",
-        "frames": 16,
-        "fps": 7.2,
-        "p95": 333.3,
-        "p99": 333.3,
-        "calls": 105,
-        "tris": 151244,
-        "heapMB": 297.1,
-        "texMB": 94.34,
-        "texCount": 261
+        "rn": 13,
+        "frames": 12,
+        "unrendered": false,
+        "fps": 6.5,
+        "p95": 197.9,
+        "p99": 197.9,
+        "calls": 102,
+        "tris": 141940,
+        "heapMB": 299.7,
+        "texMB": 107.11,
+        "texCount": 289
       },
       "head": {
         "key": "hai-dang",
         "label": "Hải đăng",
         "id": "mp:Hải đăng Mũi Sóng",
         "mode": "port",
-        "frames": 19,
-        "fps": 8.9,
-        "p95": 350.1,
-        "p99": 350.1,
-        "calls": 122,
-        "tris": 197444,
-        "heapMB": 389.6,
-        "texMB": 116.26,
-        "texCount": 299
+        "rn": 12,
+        "frames": 11,
+        "unrendered": false,
+        "fps": 5.7,
+        "p95": 353.7,
+        "p99": 353.7,
+        "calls": 111,
+        "tris": 167184,
+        "heapMB": 384.4,
+        "texMB": 104.59,
+        "texCount": 268
       },
       "diffs": {
         "fps": {
-          "base": 7.2,
-          "head": 8.9,
-          "pct": 23.6,
-          "worsePct": -23.6
+          "base": 6.5,
+          "head": 5.7,
+          "pct": -12.3,
+          "worsePct": 12.3
         },
         "p95": {
-          "base": 333.3,
-          "head": 350.1,
-          "pct": 5,
-          "worsePct": 5
+          "base": 197.9,
+          "head": 353.7,
+          "pct": 78.7,
+          "worsePct": 78.7
         },
         "p99": {
-          "base": 333.3,
-          "head": 350.1,
-          "pct": 5,
-          "worsePct": 5
+          "base": 197.9,
+          "head": 353.7,
+          "pct": 78.7,
+          "worsePct": 78.7
         },
         "calls": {
-          "base": 105,
-          "head": 122,
-          "pct": 16.2,
-          "worsePct": 16.2
+          "base": 102,
+          "head": 111,
+          "pct": 8.8,
+          "worsePct": 8.8
         },
         "tris": {
-          "base": 151244,
-          "head": 197444,
-          "pct": 30.5,
-          "worsePct": 30.5
+          "base": 141940,
+          "head": 167184,
+          "pct": 17.8,
+          "worsePct": 17.8
         },
         "heapMB": {
-          "base": 297.1,
-          "head": 389.6,
-          "pct": 31.1,
-          "worsePct": 31.1
+          "base": 299.7,
+          "head": 384.4,
+          "pct": 28.3,
+          "worsePct": 28.3
         },
         "texMB": {
-          "base": 94.34,
-          "head": 116.26,
-          "pct": 23.2,
-          "worsePct": 23.2
+          "base": 107.11,
+          "head": 104.59,
+          "pct": -2.4,
+          "worsePct": -2.4
         }
       },
       "ok": false,
       "failedMetrics": [
         {
-          "metric": "Calls",
-          "base": 105,
-          "head": 122,
-          "worsePct": 16.2
+          "metric": "FPS",
+          "base": 6.5,
+          "head": 5.7,
+          "worsePct": 12.3
+        },
+        {
+          "metric": "p95",
+          "base": 197.9,
+          "head": 353.7,
+          "worsePct": 78.7
+        },
+        {
+          "metric": "p99",
+          "base": 197.9,
+          "head": 353.7,
+          "worsePct": 78.7
         },
         {
           "metric": "Tris",
-          "base": 151244,
-          "head": 197444,
-          "worsePct": 30.5
+          "base": 141940,
+          "head": 167184,
+          "worsePct": 17.8
         },
         {
           "metric": "Heap MB",
-          "base": 297.1,
-          "head": 389.6,
-          "worsePct": 31.1
-        },
-        {
-          "metric": "Tex MB",
-          "base": 94.34,
-          "head": 116.26,
-          "worsePct": 23.2
+          "base": 299.7,
+          "head": 384.4,
+          "worsePct": 28.3
         }
       ]
     },
@@ -3019,94 +3313,116 @@
         "label": "Làng chài",
         "id": "mp:Làng chài Vịnh Én",
         "mode": "port",
-        "frames": 13,
-        "fps": 5.8,
-        "p95": 383.3,
-        "p99": 383.3,
-        "calls": 160,
-        "tris": 290942,
-        "heapMB": 296.4,
-        "texMB": 87.29,
-        "texCount": 261
+        "rn": 9,
+        "frames": 8,
+        "unrendered": false,
+        "fps": 3.5,
+        "p95": 429.3,
+        "p99": 429.3,
+        "calls": 158,
+        "tris": 283987,
+        "heapMB": 306.9,
+        "texMB": 105.4,
+        "texCount": 293
       },
       "head": {
         "key": "lang-chai",
         "label": "Làng chài",
         "id": "mp:Làng chài Vịnh Én",
         "mode": "port",
-        "frames": 13,
-        "fps": 6.4,
-        "p95": 300,
-        "p99": 300,
-        "calls": 175,
-        "tris": 385889,
-        "heapMB": 388.2,
-        "texMB": 111.63,
-        "texCount": 301
+        "rn": 9,
+        "frames": 8,
+        "unrendered": false,
+        "fps": 1.4,
+        "p95": 2779.8,
+        "p99": 2779.8,
+        "calls": 178,
+        "tris": 402318,
+        "heapMB": 395.4,
+        "texMB": 108.2,
+        "texCount": 272
       },
       "diffs": {
         "fps": {
-          "base": 5.8,
-          "head": 6.4,
-          "pct": 10.3,
-          "worsePct": -10.3
+          "base": 3.5,
+          "head": 1.4,
+          "pct": -60,
+          "worsePct": 60
         },
         "p95": {
-          "base": 383.3,
-          "head": 300,
-          "pct": -21.7,
-          "worsePct": -21.7
+          "base": 429.3,
+          "head": 2779.8,
+          "pct": 547.5,
+          "worsePct": 547.5
         },
         "p99": {
-          "base": 383.3,
-          "head": 300,
-          "pct": -21.7,
-          "worsePct": -21.7
+          "base": 429.3,
+          "head": 2779.8,
+          "pct": 547.5,
+          "worsePct": 547.5
         },
         "calls": {
-          "base": 160,
-          "head": 175,
-          "pct": 9.4,
-          "worsePct": 9.4
+          "base": 158,
+          "head": 178,
+          "pct": 12.7,
+          "worsePct": 12.7
         },
         "tris": {
-          "base": 290942,
-          "head": 385889,
-          "pct": 32.6,
-          "worsePct": 32.6
+          "base": 283987,
+          "head": 402318,
+          "pct": 41.7,
+          "worsePct": 41.7
         },
         "heapMB": {
-          "base": 296.4,
-          "head": 388.2,
-          "pct": 31,
-          "worsePct": 31
+          "base": 306.9,
+          "head": 395.4,
+          "pct": 28.8,
+          "worsePct": 28.8
         },
         "texMB": {
-          "base": 87.29,
-          "head": 111.63,
-          "pct": 27.9,
-          "worsePct": 27.9
+          "base": 105.4,
+          "head": 108.2,
+          "pct": 2.7,
+          "worsePct": 2.7
         }
       },
       "ok": false,
       "failedMetrics": [
         {
+          "metric": "FPS",
+          "base": 3.5,
+          "head": 1.4,
+          "worsePct": 60
+        },
+        {
+          "metric": "p95",
+          "base": 429.3,
+          "head": 2779.8,
+          "worsePct": 547.5
+        },
+        {
+          "metric": "p99",
+          "base": 429.3,
+          "head": 2779.8,
+          "worsePct": 547.5
+        },
+        {
+          "metric": "Calls",
+          "base": 158,
+          "head": 178,
+          "worsePct": 12.7
+        },
+        {
           "metric": "Tris",
-          "base": 290942,
-          "head": 385889,
-          "worsePct": 32.6
+          "base": 283987,
+          "head": 402318,
+          "worsePct": 41.7
         },
         {
           "metric": "Heap MB",
-          "base": 296.4,
-          "head": 388.2,
-          "worsePct": 31
-        },
-        {
-          "metric": "Tex MB",
-          "base": 87.29,
-          "head": 111.63,
-          "worsePct": 27.9
+          "base": 306.9,
+          "head": 395.4,
+          "worsePct": 28.8
         }
       ]
     },
@@ -3119,100 +3435,110 @@
         "label": "Sân bay",
         "id": "K",
         "mode": "port",
-        "frames": 12,
-        "fps": 5.1,
-        "p95": 683.3,
-        "p99": 683.3,
-        "calls": 158,
-        "tris": 336114,
-        "heapMB": 298.2,
-        "texMB": 89.29,
-        "texCount": 264
+        "rn": 19,
+        "frames": 18,
+        "unrendered": false,
+        "fps": 9.2,
+        "p95": 193.6,
+        "p99": 193.6,
+        "calls": 166,
+        "tris": 340092,
+        "heapMB": 305.4,
+        "texMB": 108.73,
+        "texCount": 296
       },
       "head": {
         "key": "san-bay",
         "label": "Sân bay",
         "id": "K",
         "mode": "port",
-        "frames": 20,
-        "fps": 9.6,
-        "p95": 233.4,
-        "p99": 233.4,
-        "calls": 190,
-        "tris": 433777,
-        "heapMB": 393.5,
-        "texMB": 119.88,
-        "texCount": 304
+        "rn": 14,
+        "frames": 13,
+        "unrendered": false,
+        "fps": 6.5,
+        "p95": 543.4,
+        "p99": 543.4,
+        "calls": 177,
+        "tris": 427854,
+        "heapMB": 385.5,
+        "texMB": 102.2,
+        "texCount": 274
       },
       "diffs": {
         "fps": {
-          "base": 5.1,
-          "head": 9.6,
-          "pct": 88.2,
-          "worsePct": -88.2
+          "base": 9.2,
+          "head": 6.5,
+          "pct": -29.3,
+          "worsePct": 29.3
         },
         "p95": {
-          "base": 683.3,
-          "head": 233.4,
-          "pct": -65.8,
-          "worsePct": -65.8
+          "base": 193.6,
+          "head": 543.4,
+          "pct": 180.7,
+          "worsePct": 180.7
         },
         "p99": {
-          "base": 683.3,
-          "head": 233.4,
-          "pct": -65.8,
-          "worsePct": -65.8
+          "base": 193.6,
+          "head": 543.4,
+          "pct": 180.7,
+          "worsePct": 180.7
         },
         "calls": {
-          "base": 158,
-          "head": 190,
-          "pct": 20.3,
-          "worsePct": 20.3
+          "base": 166,
+          "head": 177,
+          "pct": 6.6,
+          "worsePct": 6.6
         },
         "tris": {
-          "base": 336114,
-          "head": 433777,
-          "pct": 29.1,
-          "worsePct": 29.1
+          "base": 340092,
+          "head": 427854,
+          "pct": 25.8,
+          "worsePct": 25.8
         },
         "heapMB": {
-          "base": 298.2,
-          "head": 393.5,
-          "pct": 32,
-          "worsePct": 32
+          "base": 305.4,
+          "head": 385.5,
+          "pct": 26.2,
+          "worsePct": 26.2
         },
         "texMB": {
-          "base": 89.29,
-          "head": 119.88,
-          "pct": 34.3,
-          "worsePct": 34.3
+          "base": 108.73,
+          "head": 102.2,
+          "pct": -6,
+          "worsePct": -6
         }
       },
       "ok": false,
       "failedMetrics": [
         {
-          "metric": "Calls",
-          "base": 158,
-          "head": 190,
-          "worsePct": 20.3
+          "metric": "FPS",
+          "base": 9.2,
+          "head": 6.5,
+          "worsePct": 29.3
+        },
+        {
+          "metric": "p95",
+          "base": 193.6,
+          "head": 543.4,
+          "worsePct": 180.7
+        },
+        {
+          "metric": "p99",
+          "base": 193.6,
+          "head": 543.4,
+          "worsePct": 180.7
         },
         {
           "metric": "Tris",
-          "base": 336114,
-          "head": 433777,
-          "worsePct": 29.1
+          "base": 340092,
+          "head": 427854,
+          "worsePct": 25.8
         },
         {
           "metric": "Heap MB",
-          "base": 298.2,
-          "head": 393.5,
-          "worsePct": 32
-        },
-        {
-          "metric": "Tex MB",
-          "base": 89.29,
-          "head": 119.88,
-          "worsePct": 34.3
+          "base": 305.4,
+          "head": 385.5,
+          "worsePct": 26.2
         }
       ]
     },
@@ -3225,88 +3551,110 @@
         "label": "Ga",
         "id": "trainA",
         "mode": "port",
+        "rn": 10,
         "frames": 9,
-        "fps": 2.1,
-        "p95": 1249.9,
-        "p99": 1249.9,
-        "calls": 166,
-        "tris": 285387,
-        "heapMB": 314.6,
-        "texMB": 99.25,
-        "texCount": 294
+        "unrendered": false,
+        "fps": 2.9,
+        "p95": 940.6,
+        "p99": 940.6,
+        "calls": 152,
+        "tris": 252431,
+        "heapMB": 323.5,
+        "texMB": 108.65,
+        "texCount": 301
       },
       "head": {
         "key": "ga",
         "label": "Ga",
         "id": "trainA",
         "mode": "port",
+        "rn": 10,
         "frames": 9,
-        "fps": 3.1,
-        "p95": 900,
-        "p99": 900,
-        "calls": 159,
-        "tris": 291041,
-        "heapMB": 417.9,
-        "texMB": 119.29,
-        "texCount": 306
+        "unrendered": false,
+        "fps": 2.2,
+        "p95": 1055.3,
+        "p99": 1055.3,
+        "calls": 153,
+        "tris": 278696,
+        "heapMB": 404.7,
+        "texMB": 101.61,
+        "texCount": 275
       },
       "diffs": {
         "fps": {
-          "base": 2.1,
-          "head": 3.1,
-          "pct": 47.6,
-          "worsePct": -47.6
+          "base": 2.9,
+          "head": 2.2,
+          "pct": -24.1,
+          "worsePct": 24.1
         },
         "p95": {
-          "base": 1249.9,
-          "head": 900,
-          "pct": -28,
-          "worsePct": -28
+          "base": 940.6,
+          "head": 1055.3,
+          "pct": 12.2,
+          "worsePct": 12.2
         },
         "p99": {
-          "base": 1249.9,
-          "head": 900,
-          "pct": -28,
-          "worsePct": -28
+          "base": 940.6,
+          "head": 1055.3,
+          "pct": 12.2,
+          "worsePct": 12.2
         },
         "calls": {
-          "base": 166,
-          "head": 159,
-          "pct": -4.2,
-          "worsePct": -4.2
+          "base": 152,
+          "head": 153,
+          "pct": 0.7,
+          "worsePct": 0.7
         },
         "tris": {
-          "base": 285387,
-          "head": 291041,
-          "pct": 2,
-          "worsePct": 2
+          "base": 252431,
+          "head": 278696,
+          "pct": 10.4,
+          "worsePct": 10.4
         },
         "heapMB": {
-          "base": 314.6,
-          "head": 417.9,
-          "pct": 32.8,
-          "worsePct": 32.8
+          "base": 323.5,
+          "head": 404.7,
+          "pct": 25.1,
+          "worsePct": 25.1
         },
         "texMB": {
-          "base": 99.25,
-          "head": 119.29,
-          "pct": 20.2,
-          "worsePct": 20.2
+          "base": 108.65,
+          "head": 101.61,
+          "pct": -6.5,
+          "worsePct": -6.5
         }
       },
       "ok": false,
       "failedMetrics": [
         {
-          "metric": "Heap MB",
-          "base": 314.6,
-          "head": 417.9,
-          "worsePct": 32.8
+          "metric": "FPS",
+          "base": 2.9,
+          "head": 2.2,
+          "worsePct": 24.1
         },
         {
-          "metric": "Tex MB",
-          "base": 99.25,
-          "head": 119.29,
-          "worsePct": 20.2
+          "metric": "p95",
+          "base": 940.6,
+          "head": 1055.3,
+          "worsePct": 12.2
+        },
+        {
+          "metric": "p99",
+          "base": 940.6,
+          "head": 1055.3,
+          "worsePct": 12.2
+        },
+        {
+          "metric": "Tris",
+          "base": 252431,
+          "head": 278696,
+          "worsePct": 10.4
+        },
+        {
+          "metric": "Heap MB",
+          "base": 323.5,
+          "head": 404.7,
+          "worsePct": 25.1
         }
       ]
     }
@@ -3316,270 +3664,342 @@
       "mode": "desk",
       "key": "cong",
       "label": "Cổng",
-      "metric": "p95",
-      "base": 300,
-      "head": 550,
-      "worsePct": 83.3
-    },
-    {
-      "mode": "desk",
-      "key": "cong",
-      "label": "Cổng",
-      "metric": "p99",
-      "base": 300,
-      "head": 550,
-      "worsePct": 83.3
-    },
-    {
-      "mode": "desk",
-      "key": "cong",
-      "label": "Cổng",
       "metric": "Calls",
-      "base": 365,
-      "head": 436,
-      "worsePct": 19.5
+      "base": 366,
+      "head": 411,
+      "worsePct": 12.3
     },
     {
       "mode": "desk",
       "key": "cong",
       "label": "Cổng",
       "metric": "Tris",
-      "base": 1060871,
-      "head": 1392049,
+      "base": 1052948,
+      "head": 1361195,
+      "worsePct": 29.3
+    },
+    {
+      "mode": "desk",
+      "key": "cong",
+      "label": "Cổng",
+      "metric": "Heap MB",
+      "base": 254.3,
+      "head": 314.1,
+      "worsePct": 23.5
+    },
+    {
+      "mode": "desk",
+      "key": "quang-trg",
+      "label": "Quảng trường",
+      "metric": "FPS",
+      "base": 8.3,
+      "head": 6.9,
+      "worsePct": 16.9
+    },
+    {
+      "mode": "desk",
+      "key": "quang-trg",
+      "label": "Quảng trường",
+      "metric": "p95",
+      "base": 165.8,
+      "head": 224.2,
+      "worsePct": 35.2
+    },
+    {
+      "mode": "desk",
+      "key": "quang-trg",
+      "label": "Quảng trường",
+      "metric": "p99",
+      "base": 165.8,
+      "head": 224.2,
+      "worsePct": 35.2
+    },
+    {
+      "mode": "desk",
+      "key": "quang-trg",
+      "label": "Quảng trường",
+      "metric": "Calls",
+      "base": 314,
+      "head": 374,
+      "worsePct": 19.1
+    },
+    {
+      "mode": "desk",
+      "key": "quang-trg",
+      "label": "Quảng trường",
+      "metric": "Tris",
+      "base": 793826,
+      "head": 1061362,
+      "worsePct": 33.7
+    },
+    {
+      "mode": "desk",
+      "key": "quang-trg",
+      "label": "Quảng trường",
+      "metric": "Heap MB",
+      "base": 260.5,
+      "head": 318.5,
+      "worsePct": 22.3
+    },
+    {
+      "mode": "desk",
+      "key": "B",
+      "label": "B",
+      "metric": "p95",
+      "base": 849.9,
+      "head": 1028.6,
+      "worsePct": 21
+    },
+    {
+      "mode": "desk",
+      "key": "B",
+      "label": "B",
+      "metric": "p99",
+      "base": 849.9,
+      "head": 1028.6,
+      "worsePct": 21
+    },
+    {
+      "mode": "desk",
+      "key": "B",
+      "label": "B",
+      "metric": "Calls",
+      "base": 269,
+      "head": 330,
+      "worsePct": 22.7
+    },
+    {
+      "mode": "desk",
+      "key": "B",
+      "label": "B",
+      "metric": "Tris",
+      "base": 666512,
+      "head": 902322,
+      "worsePct": 35.4
+    },
+    {
+      "mode": "desk",
+      "key": "B",
+      "label": "B",
+      "metric": "Heap MB",
+      "base": 278.7,
+      "head": 346.5,
+      "worsePct": 24.3
+    },
+    {
+      "mode": "desk",
+      "key": "C",
+      "label": "C",
+      "metric": "FPS",
+      "base": 19.2,
+      "head": 14.5,
+      "worsePct": 24.5
+    },
+    {
+      "mode": "desk",
+      "key": "C",
+      "label": "C",
+      "metric": "p95",
+      "base": 124.2,
+      "head": 284.6,
+      "worsePct": 129.1
+    },
+    {
+      "mode": "desk",
+      "key": "C",
+      "label": "C",
+      "metric": "p99",
+      "base": 193.2,
+      "head": 305.9,
+      "worsePct": 58.3
+    },
+    {
+      "mode": "desk",
+      "key": "C",
+      "label": "C",
+      "metric": "Calls",
+      "base": 184,
+      "head": 210,
+      "worsePct": 14.1
+    },
+    {
+      "mode": "desk",
+      "key": "C",
+      "label": "C",
+      "metric": "Tris",
+      "base": 490648,
+      "head": 643564,
       "worsePct": 31.2
     },
     {
       "mode": "desk",
-      "key": "cong",
-      "label": "Cổng",
-      "metric": "Heap MB",
-      "base": 250.1,
-      "head": 322.2,
-      "worsePct": 28.8
-    },
-    {
-      "mode": "desk",
-      "key": "cong",
-      "label": "Cổng",
-      "metric": "Tex MB",
-      "base": 176.47,
-      "head": 204.89,
-      "worsePct": 16.1
-    },
-    {
-      "mode": "desk",
-      "key": "quang-trg",
-      "label": "Quảng trường",
-      "metric": "Calls",
-      "base": 315,
-      "head": 374,
-      "worsePct": 18.7
-    },
-    {
-      "mode": "desk",
-      "key": "quang-trg",
-      "label": "Quảng trường",
-      "metric": "Tris",
-      "base": 800596,
-      "head": 1047021,
-      "worsePct": 30.8
-    },
-    {
-      "mode": "desk",
-      "key": "quang-trg",
-      "label": "Quảng trường",
-      "metric": "Heap MB",
-      "base": 256.9,
-      "head": 327.9,
-      "worsePct": 27.6
-    },
-    {
-      "mode": "desk",
-      "key": "quang-trg",
-      "label": "Quảng trường",
-      "metric": "Tex MB",
-      "base": 176.47,
-      "head": 220.99,
-      "worsePct": 25.2
-    },
-    {
-      "mode": "desk",
-      "key": "B",
-      "label": "B",
-      "metric": "Calls",
-      "base": 290,
-      "head": 323,
-      "worsePct": 11.4
-    },
-    {
-      "mode": "desk",
-      "key": "B",
-      "label": "B",
-      "metric": "Tris",
-      "base": 692927,
-      "head": 901938,
-      "worsePct": 30.2
-    },
-    {
-      "mode": "desk",
-      "key": "B",
-      "label": "B",
-      "metric": "Heap MB",
-      "base": 280.3,
-      "head": 355.6,
-      "worsePct": 26.9
-    },
-    {
-      "mode": "desk",
-      "key": "B",
-      "label": "B",
-      "metric": "Tex MB",
-      "base": 193.03,
-      "head": 221.44,
-      "worsePct": 14.7
-    },
-    {
-      "mode": "desk",
       "key": "C",
       "label": "C",
-      "metric": "p99",
-      "base": 133.4,
-      "head": 166.6,
+      "metric": "Heap MB",
+      "base": 292.2,
+      "head": 365,
       "worsePct": 24.9
     },
     {
       "mode": "desk",
-      "key": "C",
-      "label": "C",
-      "metric": "Calls",
-      "base": 179,
-      "head": 204,
-      "worsePct": 14
+      "key": "hoc-vien",
+      "label": "Học viện",
+      "metric": "FPS",
+      "base": 3.8,
+      "head": 1.8,
+      "worsePct": 52.6
     },
     {
       "mode": "desk",
-      "key": "C",
-      "label": "C",
+      "key": "hoc-vien",
+      "label": "Học viện",
+      "metric": "p95",
+      "base": 1852.2,
+      "head": 2061.8,
+      "worsePct": 11.3
+    },
+    {
+      "mode": "desk",
+      "key": "hoc-vien",
+      "label": "Học viện",
+      "metric": "p99",
+      "base": 1852.2,
+      "head": 2061.8,
+      "worsePct": 11.3
+    },
+    {
+      "mode": "desk",
+      "key": "hoc-vien",
+      "label": "Học viện",
       "metric": "Tris",
-      "base": 483876,
-      "head": 639331,
-      "worsePct": 32.1
+      "base": 619432,
+      "head": 741914,
+      "worsePct": 19.8
     },
     {
       "mode": "desk",
-      "key": "C",
-      "label": "C",
+      "key": "hoc-vien",
+      "label": "Học viện",
       "metric": "Heap MB",
-      "base": 293.5,
-      "head": 374.2,
-      "worsePct": 27.5
+      "base": 387.7,
+      "head": 471.9,
+      "worsePct": 21.7
     },
     {
       "mode": "desk",
-      "key": "C",
-      "label": "C",
+      "key": "lang",
+      "label": "Làng",
+      "metric": "FPS",
+      "base": 34.6,
+      "head": 24.3,
+      "worsePct": 29.8
+    },
+    {
+      "mode": "desk",
+      "key": "lang",
+      "label": "Làng",
+      "metric": "Calls",
+      "base": 97,
+      "head": 124,
+      "worsePct": 27.8
+    },
+    {
+      "mode": "desk",
+      "key": "lang",
+      "label": "Làng",
+      "metric": "Tris",
+      "base": 298731,
+      "head": 390559,
+      "worsePct": 30.7
+    },
+    {
+      "mode": "desk",
+      "key": "lang",
+      "label": "Làng",
+      "metric": "Heap MB",
+      "base": 328.6,
+      "head": 423.1,
+      "worsePct": 28.8
+    },
+    {
+      "mode": "desk",
+      "key": "lang",
+      "label": "Làng",
       "metric": "Tex MB",
-      "base": 222.87,
-      "head": 251.28,
-      "worsePct": 12.7
+      "base": 235.13,
+      "head": 259.93,
+      "worsePct": 10.5
     },
     {
       "mode": "desk",
-      "key": "hoc-vien",
-      "label": "Học viện",
+      "key": "thien",
+      "label": "Thiền",
+      "metric": "FPS",
+      "base": 15.6,
+      "head": 11.5,
+      "worsePct": 26.3
+    },
+    {
+      "mode": "desk",
+      "key": "thien",
+      "label": "Thiền",
+      "metric": "p99",
+      "base": 130.9,
+      "head": 323.2,
+      "worsePct": 146.9
+    },
+    {
+      "mode": "desk",
+      "key": "thien",
+      "label": "Thiền",
       "metric": "Calls",
-      "base": 276,
-      "head": 328,
-      "worsePct": 18.8
-    },
-    {
-      "mode": "desk",
-      "key": "hoc-vien",
-      "label": "Học viện",
-      "metric": "Tris",
-      "base": 581589,
-      "head": 727471,
-      "worsePct": 25.1
-    },
-    {
-      "mode": "desk",
-      "key": "hoc-vien",
-      "label": "Học viện",
-      "metric": "Heap MB",
-      "base": 368.7,
-      "head": 493.9,
-      "worsePct": 34
-    },
-    {
-      "mode": "desk",
-      "key": "hoc-vien",
-      "label": "Học viện",
-      "metric": "Tex MB",
-      "base": 277.84,
-      "head": 321.18,
-      "worsePct": 15.6
-    },
-    {
-      "mode": "desk",
-      "key": "lang",
-      "label": "Làng",
-      "metric": "Calls",
-      "base": 105,
-      "head": 122,
-      "worsePct": 16.2
-    },
-    {
-      "mode": "desk",
-      "key": "lang",
-      "label": "Làng",
-      "metric": "Tris",
-      "base": 301161,
-      "head": 388311,
-      "worsePct": 28.9
-    },
-    {
-      "mode": "desk",
-      "key": "lang",
-      "label": "Làng",
-      "metric": "Heap MB",
-      "base": 318.2,
-      "head": 413.3,
-      "worsePct": 29.9
+      "base": 343,
+      "head": 387,
+      "worsePct": 12.8
     },
     {
       "mode": "desk",
       "key": "thien",
       "label": "Thiền",
       "metric": "Tris",
-      "base": 671704,
-      "head": 865880,
-      "worsePct": 28.9
+      "base": 653259,
+      "head": 876586,
+      "worsePct": 34.2
     },
     {
       "mode": "desk",
       "key": "thien",
       "label": "Thiền",
       "metric": "Heap MB",
-      "base": 326.7,
-      "head": 429.8,
-      "worsePct": 31.6
+      "base": 339.4,
+      "head": 418.9,
+      "worsePct": 23.4
+    },
+    {
+      "mode": "desk",
+      "key": "thien",
+      "label": "Thiền",
+      "metric": "Tex MB",
+      "base": 236.46,
+      "head": 261.25,
+      "worsePct": 10.5
     },
     {
       "mode": "desk",
       "key": "dinh-menh",
       "label": "Định mệnh",
       "metric": "Calls",
-      "base": 152,
-      "head": 178,
-      "worsePct": 17.1
+      "base": 153,
+      "head": 179,
+      "worsePct": 17
     },
     {
       "mode": "desk",
       "key": "dinh-menh",
       "label": "Định mệnh",
       "metric": "Tris",
-      "base": 411408,
-      "head": 529452,
+      "base": 413804,
+      "head": 532441,
       "worsePct": 28.7
     },
     {
@@ -3587,468 +4007,630 @@
       "key": "dinh-menh",
       "label": "Định mệnh",
       "metric": "Heap MB",
-      "base": 331.7,
-      "head": 436.9,
-      "worsePct": 31.7
+      "base": 342.8,
+      "head": 425.9,
+      "worsePct": 24.2
+    },
+    {
+      "mode": "desk",
+      "key": "dinh-menh",
+      "label": "Định mệnh",
+      "metric": "Tex MB",
+      "base": 236.47,
+      "head": 261.27,
+      "worsePct": 10.5
     },
     {
       "mode": "desk",
       "key": "hai-dang",
       "label": "Hải đăng",
-      "metric": "Calls",
-      "base": 192,
-      "head": 224,
-      "worsePct": 16.7
-    },
-    {
-      "mode": "desk",
-      "key": "hai-dang",
-      "label": "Hải đăng",
-      "metric": "Tris",
-      "base": 399821,
-      "head": 548857,
-      "worsePct": 37.3
-    },
-    {
-      "mode": "desk",
-      "key": "hai-dang",
-      "label": "Hải đăng",
-      "metric": "Heap MB",
-      "base": 336.2,
-      "head": 446.2,
-      "worsePct": 32.7
-    },
-    {
-      "mode": "desk",
-      "key": "lang-chai",
-      "label": "Làng chài",
       "metric": "FPS",
-      "base": 7.5,
-      "head": 3.5,
-      "worsePct": 53.3
+      "base": 34.9,
+      "head": 19.2,
+      "worsePct": 45
     },
     {
       "mode": "desk",
-      "key": "lang-chai",
-      "label": "Làng chài",
+      "key": "hai-dang",
+      "label": "Hải đăng",
+      "metric": "p95",
+      "base": 58.5,
+      "head": 152.5,
+      "worsePct": 160.7
+    },
+    {
+      "mode": "desk",
+      "key": "hai-dang",
+      "label": "Hải đăng",
+      "metric": "p99",
+      "base": 80.2,
+      "head": 192.4,
+      "worsePct": 139.9
+    },
+    {
+      "mode": "desk",
+      "key": "hai-dang",
+      "label": "Hải đăng",
       "metric": "Calls",
-      "base": 243,
-      "head": 287,
-      "worsePct": 18.1
+      "base": 182,
+      "head": 223,
+      "worsePct": 22.5
     },
     {
       "mode": "desk",
-      "key": "lang-chai",
-      "label": "Làng chài",
+      "key": "hai-dang",
+      "label": "Hải đăng",
       "metric": "Tris",
-      "base": 537412,
-      "head": 843702,
-      "worsePct": 57
+      "base": 377836,
+      "head": 546049,
+      "worsePct": 44.5
     },
     {
       "mode": "desk",
-      "key": "lang-chai",
-      "label": "Làng chài",
+      "key": "hai-dang",
+      "label": "Hải đăng",
       "metric": "Heap MB",
-      "base": 336.8,
-      "head": 441.6,
-      "worsePct": 31.1
-    },
-    {
-      "mode": "desk",
-      "key": "san-bay",
-      "label": "Sân bay",
-      "metric": "Calls",
-      "base": 257,
-      "head": 318,
-      "worsePct": 23.7
-    },
-    {
-      "mode": "desk",
-      "key": "san-bay",
-      "label": "Sân bay",
-      "metric": "Tris",
-      "base": 641669,
-      "head": 991549,
-      "worsePct": 54.5
-    },
-    {
-      "mode": "desk",
-      "key": "san-bay",
-      "label": "Sân bay",
-      "metric": "Heap MB",
-      "base": 338.6,
-      "head": 446.2,
-      "worsePct": 31.8
-    },
-    {
-      "mode": "desk",
-      "key": "ga",
-      "label": "Ga",
-      "metric": "Calls",
-      "base": 226,
-      "head": 279,
-      "worsePct": 23.5
-    },
-    {
-      "mode": "desk",
-      "key": "ga",
-      "label": "Ga",
-      "metric": "Tris",
-      "base": 584709,
-      "head": 652247,
-      "worsePct": 11.6
-    },
-    {
-      "mode": "desk",
-      "key": "ga",
-      "label": "Ga",
-      "metric": "Heap MB",
-      "base": 360.4,
-      "head": 486.6,
-      "worsePct": 35
-    },
-    {
-      "mode": "port",
-      "key": "cong",
-      "label": "Cổng",
-      "metric": "Calls",
-      "base": 234,
-      "head": 258,
-      "worsePct": 10.3
-    },
-    {
-      "mode": "port",
-      "key": "cong",
-      "label": "Cổng",
-      "metric": "Tris",
-      "base": 563490,
-      "head": 706470,
+      "base": 346.6,
+      "head": 434.8,
       "worsePct": 25.4
     },
     {
+      "mode": "desk",
+      "key": "hai-dang",
+      "label": "Hải đăng",
+      "metric": "Tex MB",
+      "base": 243.24,
+      "head": 269.37,
+      "worsePct": 10.7
+    },
+    {
+      "mode": "desk",
+      "key": "lang-chai",
+      "label": "Làng chài",
+      "metric": "Calls",
+      "base": 245,
+      "head": 293,
+      "worsePct": 19.6
+    },
+    {
+      "mode": "desk",
+      "key": "lang-chai",
+      "label": "Làng chài",
+      "metric": "Tris",
+      "base": 536703,
+      "head": 832311,
+      "worsePct": 55.1
+    },
+    {
+      "mode": "desk",
+      "key": "lang-chai",
+      "label": "Làng chài",
+      "metric": "Heap MB",
+      "base": 352.8,
+      "head": 441.4,
+      "worsePct": 25.1
+    },
+    {
+      "mode": "desk",
+      "key": "san-bay",
+      "label": "Sân bay",
+      "metric": "Calls",
+      "base": 250,
+      "head": 327,
+      "worsePct": 30.8
+    },
+    {
+      "mode": "desk",
+      "key": "san-bay",
+      "label": "Sân bay",
+      "metric": "Tris",
+      "base": 632418,
+      "head": 992313,
+      "worsePct": 56.9
+    },
+    {
+      "mode": "desk",
+      "key": "san-bay",
+      "label": "Sân bay",
+      "metric": "Heap MB",
+      "base": 350.1,
+      "head": 443.5,
+      "worsePct": 26.7
+    },
+    {
+      "mode": "desk",
+      "key": "ga",
+      "label": "Ga",
+      "metric": "Calls",
+      "base": 268,
+      "head": 336,
+      "worsePct": 25.4
+    },
+    {
+      "mode": "desk",
+      "key": "ga",
+      "label": "Ga",
+      "metric": "Tris",
+      "base": 630488,
+      "head": 722708,
+      "worsePct": 14.6
+    },
+    {
+      "mode": "desk",
+      "key": "ga",
+      "label": "Ga",
+      "metric": "Heap MB",
+      "base": 384.2,
+      "head": 480.7,
+      "worsePct": 25.1
+    },
+    {
+      "mode": "port",
+      "key": "cong",
+      "label": "Cổng",
+      "metric": "FPS",
+      "base": 4,
+      "head": 1.3,
+      "worsePct": 67.5
+    },
+    {
+      "mode": "port",
+      "key": "cong",
+      "label": "Cổng",
+      "metric": "p95",
+      "base": 317.3,
+      "head": 1072.6,
+      "worsePct": 238
+    },
+    {
+      "mode": "port",
+      "key": "cong",
+      "label": "Cổng",
+      "metric": "p99",
+      "base": 317.3,
+      "head": 1072.6,
+      "worsePct": 238
+    },
+    {
+      "mode": "port",
+      "key": "cong",
+      "label": "Cổng",
+      "metric": "Tris",
+      "base": 572644,
+      "head": 702828,
+      "worsePct": 22.7
+    },
+    {
       "mode": "port",
       "key": "cong",
       "label": "Cổng",
       "metric": "Heap MB",
-      "base": 218.6,
-      "head": 275.8,
-      "worsePct": 26.2
+      "base": 219.5,
+      "head": 273.9,
+      "worsePct": 24.8
     },
     {
       "mode": "port",
       "key": "quang-trg",
       "label": "Quảng trường",
-      "metric": "Tris",
-      "base": 435219,
-      "head": 549434,
-      "worsePct": 26.2
+      "metric": "FPS",
+      "base": 5.3,
+      "head": 3.5,
+      "worsePct": 34
     },
     {
       "mode": "port",
       "key": "quang-trg",
       "label": "Quảng trường",
-      "metric": "Heap MB",
-      "base": 234.6,
-      "head": 283.7,
-      "worsePct": 20.9
+      "metric": "p95",
+      "base": 243.8,
+      "head": 379.9,
+      "worsePct": 55.8
     },
     {
       "mode": "port",
-      "key": "B",
-      "label": "B",
+      "key": "quang-trg",
+      "label": "Quảng trường",
+      "metric": "p99",
+      "base": 243.8,
+      "head": 379.9,
+      "worsePct": 55.8
+    },
+    {
+      "mode": "port",
+      "key": "quang-trg",
+      "label": "Quảng trường",
       "metric": "Calls",
-      "base": 175,
-      "head": 206,
-      "worsePct": 17.7
+      "base": 215,
+      "head": 238,
+      "worsePct": 10.7
+    },
+    {
+      "mode": "port",
+      "key": "quang-trg",
+      "label": "Quảng trường",
+      "metric": "Tris",
+      "base": 411913,
+      "head": 538633,
+      "worsePct": 30.8
+    },
+    {
+      "mode": "port",
+      "key": "quang-trg",
+      "label": "Quảng trường",
+      "metric": "Heap MB",
+      "base": 225.3,
+      "head": 280.8,
+      "worsePct": 24.6
     },
     {
       "mode": "port",
       "key": "B",
       "label": "B",
       "metric": "Tris",
-      "base": 332574,
-      "head": 517543,
-      "worsePct": 55.6
+      "base": 366247,
+      "head": 512774,
+      "worsePct": 40
     },
     {
       "mode": "port",
       "key": "B",
       "label": "B",
       "metric": "Heap MB",
-      "base": 244.4,
-      "head": 307.4,
-      "worsePct": 25.8
+      "base": 240.1,
+      "head": 303.8,
+      "worsePct": 26.5
     },
     {
       "mode": "port",
-      "key": "B",
-      "label": "B",
+      "key": "C",
+      "label": "C",
+      "metric": "FPS",
+      "base": 11.3,
+      "head": 7.1,
+      "worsePct": 37.2
+    },
+    {
+      "mode": "port",
+      "key": "C",
+      "label": "C",
+      "metric": "p95",
+      "base": 115,
+      "head": 191.6,
+      "worsePct": 66.6
+    },
+    {
+      "mode": "port",
+      "key": "C",
+      "label": "C",
+      "metric": "p99",
+      "base": 170.5,
+      "head": 191.6,
+      "worsePct": 12.4
+    },
+    {
+      "mode": "port",
+      "key": "C",
+      "label": "C",
+      "metric": "Calls",
+      "base": 119,
+      "head": 132,
+      "worsePct": 10.9
+    },
+    {
+      "mode": "port",
+      "key": "C",
+      "label": "C",
+      "metric": "Tris",
+      "base": 222480,
+      "head": 302581,
+      "worsePct": 36
+    },
+    {
+      "mode": "port",
+      "key": "C",
+      "label": "C",
+      "metric": "Heap MB",
+      "base": 252.9,
+      "head": 321.3,
+      "worsePct": 27
+    },
+    {
+      "mode": "port",
+      "key": "C",
+      "label": "C",
       "metric": "Tex MB",
-      "base": 79.91,
-      "head": 91.5,
-      "worsePct": 14.5
+      "base": 90,
+      "head": 109.33,
+      "worsePct": 21.5
     },
     {
       "mode": "port",
-      "key": "C",
-      "label": "C",
-      "metric": "Calls",
-      "base": 116,
-      "head": 138,
-      "worsePct": 19
-    },
-    {
-      "mode": "port",
-      "key": "C",
-      "label": "C",
+      "key": "hoc-vien",
+      "label": "Học viện",
       "metric": "Tris",
-      "base": 219962,
-      "head": 304976,
-      "worsePct": 38.6
-    },
-    {
-      "mode": "port",
-      "key": "C",
-      "label": "C",
-      "metric": "Heap MB",
-      "base": 265.1,
-      "head": 325.9,
-      "worsePct": 22.9
+      "base": 373434,
+      "head": 473168,
+      "worsePct": 26.7
     },
     {
       "mode": "port",
       "key": "hoc-vien",
       "label": "Học viện",
       "metric": "Heap MB",
-      "base": 326.8,
-      "head": 409.6,
-      "worsePct": 25.3
+      "base": 320.3,
+      "head": 405,
+      "worsePct": 26.4
     },
     {
       "mode": "port",
       "key": "lang",
       "label": "Làng",
-      "metric": "Calls",
-      "base": 80,
-      "head": 98,
-      "worsePct": 22.5
+      "metric": "p95",
+      "base": 410.2,
+      "head": 898,
+      "worsePct": 118.9
+    },
+    {
+      "mode": "port",
+      "key": "lang",
+      "label": "Làng",
+      "metric": "p99",
+      "base": 410.2,
+      "head": 898,
+      "worsePct": 118.9
     },
     {
       "mode": "port",
       "key": "lang",
       "label": "Làng",
       "metric": "Tris",
-      "base": 126963,
-      "head": 172542,
-      "worsePct": 35.9
-    },
-    {
-      "mode": "port",
-      "key": "lang",
-      "label": "Làng",
-      "metric": "Heap MB",
-      "base": 293.4,
-      "head": 411.5,
-      "worsePct": 40.3
-    },
-    {
-      "mode": "port",
-      "key": "lang",
-      "label": "Làng",
-      "metric": "Tex MB",
-      "base": 90.16,
-      "head": 106.92,
-      "worsePct": 18.6
+      "base": 135377,
+      "head": 167493,
+      "worsePct": 23.7
     },
     {
       "mode": "port",
       "key": "thien",
       "label": "Thiền",
       "metric": "Calls",
-      "base": 233,
-      "head": 280,
-      "worsePct": 20.2
+      "base": 240,
+      "head": 269,
+      "worsePct": 12.1
     },
     {
       "mode": "port",
       "key": "thien",
       "label": "Thiền",
       "metric": "Tris",
-      "base": 322381,
-      "head": 477801,
-      "worsePct": 48.2
+      "base": 321501,
+      "head": 469042,
+      "worsePct": 45.9
     },
     {
       "mode": "port",
       "key": "thien",
       "label": "Thiền",
       "metric": "Heap MB",
-      "base": 300.4,
-      "head": 423.6,
-      "worsePct": 41
-    },
-    {
-      "mode": "port",
-      "key": "thien",
-      "label": "Thiền",
-      "metric": "Tex MB",
-      "base": 91.56,
-      "head": 108.15,
-      "worsePct": 18.1
+      "base": 288.8,
+      "head": 356.9,
+      "worsePct": 23.6
     },
     {
       "mode": "port",
       "key": "dinh-menh",
       "label": "Định mệnh",
       "metric": "Calls",
-      "base": 120,
-      "head": 139,
-      "worsePct": 15.8
+      "base": 115,
+      "head": 132,
+      "worsePct": 14.8
     },
     {
       "mode": "port",
       "key": "dinh-menh",
       "label": "Định mệnh",
       "metric": "Tris",
-      "base": 203242,
-      "head": 251553,
-      "worsePct": 23.8
+      "base": 197517,
+      "head": 249586,
+      "worsePct": 26.4
     },
     {
       "mode": "port",
       "key": "dinh-menh",
       "label": "Định mệnh",
       "metric": "Heap MB",
-      "base": 306.1,
-      "head": 375.3,
-      "worsePct": 22.6
-    },
-    {
-      "mode": "port",
-      "key": "dinh-menh",
-      "label": "Định mệnh",
-      "metric": "Tex MB",
-      "base": 91.57,
-      "head": 108.16,
-      "worsePct": 18.1
+      "base": 293.8,
+      "head": 369.5,
+      "worsePct": 25.8
     },
     {
       "mode": "port",
       "key": "hai-dang",
       "label": "Hải đăng",
-      "metric": "Calls",
-      "base": 105,
-      "head": 122,
-      "worsePct": 16.2
+      "metric": "FPS",
+      "base": 6.5,
+      "head": 5.7,
+      "worsePct": 12.3
+    },
+    {
+      "mode": "port",
+      "key": "hai-dang",
+      "label": "Hải đăng",
+      "metric": "p95",
+      "base": 197.9,
+      "head": 353.7,
+      "worsePct": 78.7
+    },
+    {
+      "mode": "port",
+      "key": "hai-dang",
+      "label": "Hải đăng",
+      "metric": "p99",
+      "base": 197.9,
+      "head": 353.7,
+      "worsePct": 78.7
     },
     {
       "mode": "port",
       "key": "hai-dang",
       "label": "Hải đăng",
       "metric": "Tris",
-      "base": 151244,
-      "head": 197444,
-      "worsePct": 30.5
+      "base": 141940,
+      "head": 167184,
+      "worsePct": 17.8
     },
     {
       "mode": "port",
       "key": "hai-dang",
       "label": "Hải đăng",
       "metric": "Heap MB",
-      "base": 297.1,
-      "head": 389.6,
-      "worsePct": 31.1
-    },
-    {
-      "mode": "port",
-      "key": "hai-dang",
-      "label": "Hải đăng",
-      "metric": "Tex MB",
-      "base": 94.34,
-      "head": 116.26,
-      "worsePct": 23.2
+      "base": 299.7,
+      "head": 384.4,
+      "worsePct": 28.3
     },
     {
       "mode": "port",
       "key": "lang-chai",
       "label": "Làng chài",
-      "metric": "Tris",
-      "base": 290942,
-      "head": 385889,
-      "worsePct": 32.6
+      "metric": "FPS",
+      "base": 3.5,
+      "head": 1.4,
+      "worsePct": 60
     },
     {
       "mode": "port",
       "key": "lang-chai",
       "label": "Làng chài",
-      "metric": "Heap MB",
-      "base": 296.4,
-      "head": 388.2,
-      "worsePct": 31
+      "metric": "p95",
+      "base": 429.3,
+      "head": 2779.8,
+      "worsePct": 547.5
     },
     {
       "mode": "port",
       "key": "lang-chai",
       "label": "Làng chài",
-      "metric": "Tex MB",
-      "base": 87.29,
-      "head": 111.63,
-      "worsePct": 27.9
+      "metric": "p99",
+      "base": 429.3,
+      "head": 2779.8,
+      "worsePct": 547.5
     },
     {
       "mode": "port",
-      "key": "san-bay",
-      "label": "Sân bay",
+      "key": "lang-chai",
+      "label": "Làng chài",
       "metric": "Calls",
       "base": 158,
-      "head": 190,
-      "worsePct": 20.3
+      "head": 178,
+      "worsePct": 12.7
+    },
+    {
+      "mode": "port",
+      "key": "lang-chai",
+      "label": "Làng chài",
+      "metric": "Tris",
+      "base": 283987,
+      "head": 402318,
+      "worsePct": 41.7
+    },
+    {
+      "mode": "port",
+      "key": "lang-chai",
+      "label": "Làng chài",
+      "metric": "Heap MB",
+      "base": 306.9,
+      "head": 395.4,
+      "worsePct": 28.8
+    },
+    {
+      "mode": "port",
+      "key": "san-bay",
+      "label": "Sân bay",
+      "metric": "FPS",
+      "base": 9.2,
+      "head": 6.5,
+      "worsePct": 29.3
+    },
+    {
+      "mode": "port",
+      "key": "san-bay",
+      "label": "Sân bay",
+      "metric": "p95",
+      "base": 193.6,
+      "head": 543.4,
+      "worsePct": 180.7
+    },
+    {
+      "mode": "port",
+      "key": "san-bay",
+      "label": "Sân bay",
+      "metric": "p99",
+      "base": 193.6,
+      "head": 543.4,
+      "worsePct": 180.7
     },
     {
       "mode": "port",
       "key": "san-bay",
       "label": "Sân bay",
       "metric": "Tris",
-      "base": 336114,
-      "head": 433777,
-      "worsePct": 29.1
+      "base": 340092,
+      "head": 427854,
+      "worsePct": 25.8
     },
     {
       "mode": "port",
       "key": "san-bay",
       "label": "Sân bay",
       "metric": "Heap MB",
-      "base": 298.2,
-      "head": 393.5,
-      "worsePct": 32
+      "base": 305.4,
+      "head": 385.5,
+      "worsePct": 26.2
     },
     {
       "mode": "port",
-      "key": "san-bay",
-      "label": "Sân bay",
-      "metric": "Tex MB",
-      "base": 89.29,
-      "head": 119.88,
-      "worsePct": 34.3
+      "key": "ga",
+      "label": "Ga",
+      "metric": "FPS",
+      "base": 2.9,
+      "head": 2.2,
+      "worsePct": 24.1
+    },
+    {
+      "mode": "port",
+      "key": "ga",
+      "label": "Ga",
+      "metric": "p95",
+      "base": 940.6,
+      "head": 1055.3,
+      "worsePct": 12.2
+    },
+    {
+      "mode": "port",
+      "key": "ga",
+      "label": "Ga",
+      "metric": "p99",
+      "base": 940.6,
+      "head": 1055.3,
+      "worsePct": 12.2
+    },
+    {
+      "mode": "port",
+      "key": "ga",
+      "label": "Ga",
+      "metric": "Tris",
+      "base": 252431,
+      "head": 278696,
+      "worsePct": 10.4
     },
     {
       "mode": "port",
       "key": "ga",
       "label": "Ga",
       "metric": "Heap MB",
-      "base": 314.6,
-      "head": 417.9,
-      "worsePct": 32.8
-    },
-    {
-      "mode": "port",
-      "key": "ga",
-      "label": "Ga",
-      "metric": "Tex MB",
-      "base": 99.25,
-      "head": 119.29,
-      "worsePct": 20.2
+      "base": 323.5,
+      "head": 404.7,
+      "worsePct": 25.1
     }
   ],
   "passed": false

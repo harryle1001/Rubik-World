@@ -32,11 +32,24 @@ if (!BASE_SPEC || !HEAD_SPEC) {
 
 const THRESHOLD = Number(arg('threshold') ?? 10);
 const SAMPLE_MS = Number(arg('sample-ms') ?? 2000);
-const MAX_SAMPLE_MS = Math.max(SAMPLE_MS + 2500, 4500);
+const MAX_SAMPLE_MS = Math.max(SAMPLE_MS + 6000, 9000);
 const MIN_FRAMES = Number(arg('min-frames') ?? 8);
 const ONLY = arg('only') ? arg('only').split(',').map(s => s.trim()).filter(Boolean) : null;
 const JSON_OUT = path.resolve(ROOT, arg('json') || 'docs/perf/gate-latest.json');
 const MARKS_PATH = path.resolve(ROOT, arg('marks') || 'docs/shots/unify/walk-bot.json');
+
+const activeCleanups = new Set();
+let cleaningUp = false;
+async function cleanupAllAndExit(code) {
+  if (cleaningUp) return;
+  cleaningUp = true;
+  for (const fn of [...activeCleanups]) {
+    try { await fn(); } catch {}
+  }
+  process.exit(code);
+}
+process.on('SIGINT', () => { cleanupAllAndExit(130); });
+process.on('SIGTERM', () => { cleanupAllAndExit(143); });
 
 // 12 điểm cố định lấy toạ độ từ walk-bot.json (cùng nguồn với tools/unify-shots.mjs).
 const GATE_SPOTS = [
@@ -169,6 +182,7 @@ async function acquireTarget(role, spec, portHint) {
   let proc = null;
 
   const cleanup = async () => {
+    activeCleanups.delete(cleanup);
     killProc(proc);
     proc = null;
     await sleep(300);
@@ -185,6 +199,7 @@ async function acquireTarget(role, spec, portHint) {
       try { execFileSync('git', ['-C', ROOT, 'worktree', 'prune'], { stdio: 'ignore' }); } catch {}
     }
   };
+  activeCleanups.add(cleanup);
 
   try {
     console.log(`[perf-gate] Tạo worktree tạm cho ${role}=${spec} (${sha.slice(0, 8)})...`);
@@ -285,13 +300,15 @@ async function measureViewport(target, vp, spots) {
       if (c.setQuality) c.setQuality(isMob ? 1 : 0, true);
       if (c.sky && c.sky.state) c.sky.state.lock = 13;
     }, vp.mobile);
+    // Đợi shader/shadowMap biên dịch lại xong sau setQuality trước khi đo điểm đầu tiên
+    await page.waitForTimeout(1500);
 
     if (vp.cpuThrottle > 1) {
       const cdp = await page.context().newCDPSession(page);
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: vp.cpuThrottle });
     }
 
-    // Bọc post.render + requestAnimationFrame để đo FPS, p95/p99, draw call, tris
+    // Bọc post.render để đo đồng bộ FPS, p95/p99, draw call, tris chỉ trên khung ĐÃ VẼ THẬT (tránh đếm rAF rỗng khi đang che màn)
     await page.evaluate(() => {
       const c = __island, R = c.renderer;
       R.info.autoReset = false;
@@ -301,31 +318,30 @@ async function measureViewport(target, vp, spots) {
         R.info.reset();
         const out = origRender(...a);
         if (G.on) {
+          const now = performance.now();
+          if (G.last > 0) G.frames.push(now - G.last);
+          G.last = now;
           G.rn++;
           G.calls += R.info.render.calls;
           G.tris += R.info.render.triangles;
         }
         return out;
       };
-      function loop(now) {
-        if (G.on) {
-          if (G.last > 0) G.frames.push(now - G.last);
-          G.last = now;
-        } else {
-          G.last = 0;
-        }
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
+    });
+
+    const calm = () => page.evaluate(() => {
+      const c = __island, p = c.player;
+      for (const b of document.querySelectorAll('[data-s], #stSay button.nx')) { try { b.click(); } catch {} }
+      document.body.classList.remove('st-cut');
+      if (c.worldMap && c.worldMap.open && c.worldMap.toggle) c.worldMap.toggle();
+      c.freeCam = false;
+      p.frozen = false;
     });
 
     for (const spot of spots) {
+      await calm();
       await page.evaluate(([x, z]) => {
         const c = __island, p = c.player;
-        for (const b of document.querySelectorAll('[data-s], #stSay button.nx')) { try { b.click(); } catch {} }
-        document.body.classList.remove('st-cut');
-        c.freeCam = false;
-        p.frozen = false;
         p.vehicle = null;
         p.teleport(x, z);
         p.cam.yaw = 0.3;
@@ -334,13 +350,15 @@ async function measureViewport(target, vp, spots) {
         if (p.snapCamera) p.snapCamera();
       }, [spot.x, spot.z]);
 
-      // Chờ ổn định vùng lười tải (nếu có) và màn chuyển feel.js tắt hẳn trước khi đo
-      await page.waitForTimeout(spot.lazy ? 2200 : 1200);
+      // Chờ qua ngưỡng warmT (1.618s) và chờ vùng lười tải + màn chuyển feel.js mở hẳn trước khi lấy mẫu
+      await page.waitForTimeout(spot.lazy ? 2500 : 1800);
       await page.waitForFunction(
-        () => !__island.zoneBusy && !__island.veiled && !(__island.loading && __island.loading.veil),
+        () => !__island.zoneBusy && !__island.veiled && !(__island.loading && __island.loading.veil) && !(__island.worldMap && __island.worldMap.open),
         null,
-        { timeout: spot.lazy ? 25000 : 12000 },
+        { timeout: spot.lazy ? 45000 : 18000 },
       ).catch(() => {});
+      await calm();
+      await page.waitForTimeout(400);
 
       // Dọn GC rồi bắt đầu lấy mẫu khung trong 1 lượt chờ duy nhất (giảm nghẽn round-trip)
       await page.evaluate(() => {
@@ -358,13 +376,13 @@ async function measureViewport(target, vp, spots) {
       await page.waitForFunction(
         ([minF, minMs]) => {
           const G = window.__pgate;
-          return G.rn >= 3 && G.frames.length >= minF && (performance.now() - G.t0) >= minMs;
+          return G.rn >= minF + 1 && G.frames.length >= minF && (performance.now() - G.t0) >= minMs;
         },
         [MIN_FRAMES, SAMPLE_MS],
         { timeout: MAX_SAMPLE_MS },
       ).catch(async () => {
-        // Nếu khung quá chậm chưa kịp có render pass nào, chờ thêm tối đa 4s để có ít nhất 1 pass vẽ
-        await page.waitForFunction(() => window.__pgate.rn >= 1, null, { timeout: 4000 }).catch(() => {});
+        // Nếu khung quá chậm chưa đủ mẫu, chờ thêm tối đa 8s để có ít nhất 2 khung vẽ đo được khoảng thời gian khung
+        await page.waitForFunction(() => window.__pgate.frames.length >= 2, null, { timeout: 8000 }).catch(() => {});
       });
 
       const m = await page.evaluate(() => {
@@ -377,16 +395,19 @@ async function measureViewport(target, vp, spots) {
         const pct = q => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] : 0;
         const sumMs = f.reduce((a, b) => a + b, 0);
         const fps = sumMs > 0 ? (f.length * 1000) / sumMs : 0;
-        const rn = Math.max(1, G.rn);
+        const rn = G.rn;
+        const unrendered = rn === 0;
         const texBytes = window.__gmem ? window.__gmem.sum().tex : 0;
         const heapMB = performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0;
         return {
+          rn,
           frames: f.length,
+          unrendered,
           fps: +fps.toFixed(1),
           p95: +pct(0.95).toFixed(1),
           p99: +pct(0.99).toFixed(1),
-          calls: Math.round(G.calls / rn),
-          tris: Math.round(G.tris / rn),
+          calls: rn > 0 ? Math.round(G.calls / rn) : 0,
+          tris: rn > 0 ? Math.round(G.tris / rn) : 0,
           heapMB: +heapMB.toFixed(1),
           texMB: +(texBytes / 1048576).toFixed(2),
           texCount: c.renderer.info.memory.textures,
@@ -394,7 +415,7 @@ async function measureViewport(target, vp, spots) {
       });
 
       rows.push({ key: spot.key, label: spot.label, id: spot.id, mode: vp.mode, ...m });
-      console.log(`  [${target.role} · ${vp.mode}] ${spot.label.padEnd(13)} FPS=${m.fps} p95=${m.p95}ms p99=${m.p99}ms calls=${m.calls} tris=${m.tris} heap=${m.heapMB}MB tex=${m.texMB}MB (${m.frames}fr)`);
+      console.log(`  [${target.role} · ${vp.mode}] ${spot.label.padEnd(13)} FPS=${m.fps} p95=${m.p95}ms p99=${m.p99}ms calls=${m.calls} tris=${m.tris} heap=${m.heapMB}MB tex=${m.texMB}MB (${m.frames}fr/${m.rn}rn${m.unrendered ? ' UNRENDERED' : ''})`);
     }
   } finally {
     await browser.close();
@@ -437,6 +458,18 @@ function compareResults(baseRuns, headRuns) {
     if (!h) continue;
     const diffs = {};
     const failedMetrics = [];
+    if (h.unrendered || h.rn === 0) {
+      failedMetrics.push({ metric: 'Render', base: b.rn ?? b.frames, head: 0, worsePct: 100 });
+      regressions.push({
+        mode: b.mode,
+        key: b.key,
+        label: b.label,
+        metric: 'Render',
+        base: b.rn ?? b.frames,
+        head: 0,
+        worsePct: 100,
+      });
+    }
     for (const m of METRICS) {
       const { pct, worsePct } = pctChange(b[m.key], h[m.key], m.higherIsBetter);
       diffs[m.key] = { base: b[m.key], head: h[m.key], pct, worsePct };
