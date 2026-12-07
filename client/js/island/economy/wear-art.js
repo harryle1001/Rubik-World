@@ -980,4 +980,4 @@ export function wearIcon(id, renderer) {
   snapIcon('w:' + id, o, bs, renderer); o.traverse(m => { if (m.isMesh && !m.userData.outline && !m.geometry.userData.shared) m.geometry.dispose(); });
 }
 export const wearImg = (id, px = 38) => lootImg('w:' + id, px);
-export function warmWearIcons(renderer, idle) { const L = ICON_IDS.filter(id => !done.has(id)); const step = () => { const id = L.shift(); if (!id) return; if (renderer.getContext().isContextLost && renderer.getContext().isContextLost()) return; /* mất ngữ cảnh WebGL: dừng */ try { wearIcon(id, renderer); } catch (e) { console.warn('wear icon', id, e); } if (L.length) (idle || setTimeout)(step); }; step(); }
+export function warmWearIcons(renderer, idle) { const L = ICON_IDS.filter(id => !done.has(id)); const step = () => { const id = L.shift(); if (!id) return; if (renderer.getContext().isContextLost && renderer.getContext().isContextLost()) return; /* mất ngữ cảnh WebGL: dừng */ try { wearIcon(id, renderer); } catch (e) { console.warn('wear icon', id, e); } if (L.length) (idle || setTimeout)(step); }; if (L.length) (idle || setTimeout)(step); }

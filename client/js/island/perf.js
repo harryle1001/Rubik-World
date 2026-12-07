@@ -207,5 +207,6 @@ export function createPerf(ctx) {
       else hide(o, d > Math.max(FAR_MIN, FAR_K * e.r) * k);
     }
   }
-  return { update, scan, list, frozen, splitQ };
+  const flush = () => { scan(); first = false; while (pending.length) { const o = pending.pop(); delete o.userData._pq; register(o); } };
+  return { update, scan, flush, list, frozen, splitQ };
 }

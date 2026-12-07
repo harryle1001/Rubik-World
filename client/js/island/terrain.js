@@ -253,13 +253,15 @@ export function createTerrain(scene) {
     const lodOK = def.far && def.type !== 'rock';   // cây: tầng thứ 3 > 89 m dùng khối giản lược (lowGeo)
     const set = { kind, items, near: null, far: null, lod: null, lodGeo: null, cap: 0, at: new THREE.Vector3(1e9, 0, 0), last: new THREE.Vector3(0, 0, 10) };
     const mk = (geo, shadow, mt = mat) => { const m = new THREE.InstancedMesh(geo, mt, set.cap); m.castShadow = shadow; m.receiveShadow = true; m.name = 'nature-' + kind; scene.add(m); return m; };
+    const setWP = (g, w, p) => { if (!g || g.attributes.natWP) return g; const n = g.attributes.position.count, a = new Float32Array(n * 2); for (let i = 0; i < n; i++) { a[i * 2] = w; a[i * 2 + 1] = p; } g.setAttribute('natWP', new THREE.BufferAttribute(a, 2)); return g; };
     set.build = () => {
       if (!set.geo || !items.length) return;
+      setWP(set.geo, def.wind || 0, def.push || 0); setWP(set.lodGeo, def.wind || 0, def.push || 0);
       trunkCols(set, def, kind);
       if (set.cap >= items.length) return set.relayout(set.last);
       for (const m of [set.near, set.far, set.lod]) if (m) { scene.remove(m); m.dispose(); }
       set.cap = Math.ceil(items.length * 1.1); set.near = mk(set.geo, !!def.shadow); set.far = def.far ? mk(set.lodGeo || set.geo, false) : null;
-      set.lod = lodOK ? mk(set.low || (set.low = lowGeo(set.geo, def.type)), false, natureMat(0, 0)) : null; set.relayout(set.last);
+      set.lod = lodOK ? mk(setWP(set.low || (set.low = lowGeo(set.geo, def.type)), 0, 0), false, natureMat(0, 0)) : null; set.relayout(set.last);
     };
     const fill = (m, idx) => {
       for (let j = 0; j < idx.length; j++) { const q = items[idx[j]]; m.setMatrixAt(j, q.m); m.setColorAt(j, q.c); } m.count = idx.length; m.visible = idx.length > 0;
@@ -507,14 +509,14 @@ export function kitGeo(kind, lod = false) {
   geoCache.set(ck, p); return p;
 }
 // Vật liệu toon dùng màu theo đỉnh; màu riêng từng bản sao chỉ tô lên phần 'tint' (lá, hoa, đá) — thân cây giữ màu gỗ.
-// wind: lay theo gió (tăng theo độ cao); push: rẽ ra khi người chơi đi qua (hoa, cỏ)
-const natCache = new Map();
+// Gộp mọi biến thể (wind, push) về 1 chương trình shader duy nhất qua thuộc tính đỉnh `natWP = vec2(wind, push)`.
+let natShared = null;
 export function natureMat(wind = 0, push = 0) {
-  const key = wind + ':' + push; if (natCache.has(key)) return natCache.get(key);
-  const mat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap });
+  if (natShared) return natShared;
+  const mat = natShared = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap });
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, WIND);
-    sh.vertexShader = 'attribute float tint; varying float vLeaf, vUp;\n' + WIND_GLSL + sh.vertexShader
+    sh.vertexShader = 'attribute float tint; attribute vec2 natWP; varying float vLeaf, vUp;\n' + WIND_GLSL + sh.vertexShader
       .replace('#include <color_vertex>', `vLeaf = tint; vUp = normal.y; vColor = vec3(1.); vColor *= color;
         #ifdef USE_INSTANCING_COLOR
           vColor *= mix(vec3(1.), instanceColor.xyz, tint);
@@ -522,9 +524,9 @@ export function natureMat(wind = 0, push = 0) {
         vColor = mix(vColor, seasonCol(vColor, 1.), tint);`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 ip = (modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.)).xyz;
-        ${wind ? `float hh = max(position.y, 0.); hh *= hh;
-        vec2 wo = windOff(ip) * ${wind.toFixed(3)} + shake(ip) * ${(wind * 1.618).toFixed(3)}; transformed += toL(vec3(wo.x, 0., wo.y)) * length(instanceMatrix[0].xyz) * hh;` : ''}
-        ${push ? `vec3 mp = movPush(ip); transformed += toL(vec3(mp.x, 0., mp.z)) * max(position.y, 0.) * ${(0.7 * push).toFixed(3)}; transformed.y -= mp.y * max(position.y, 0.) * 0.4;` : ''}`);
+        if (natWP.x > 0.) { float hh = max(position.y, 0.); hh *= hh;
+        vec2 wo = windOff(ip) * natWP.x + shake(ip) * (natWP.x * 1.618); transformed += toL(vec3(wo.x, 0., wo.y)) * length(instanceMatrix[0].xyz) * hh; }
+        if (natWP.y > 0.) { vec3 mp = movPush(ip); transformed += toL(vec3(mp.x, 0., mp.z)) * max(position.y, 0.) * (0.7 * natWP.y); transformed.y -= mp.y * max(position.y, 0.) * 0.4; }`);
     // tán lá (nâng cấp 3h the-gioi): mặt hướng lên sáng ấm, lòng tán dưới mát tối hơn; nhìn ngược nắng thì lá ánh vàng lục (ánh sáng xuyên tán)
     sh.fragmentShader = 'varying float vLeaf, vUp;\n' + sh.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -535,6 +537,6 @@ export function natureMat(wind = 0, push = 0) {
           totalEmissiveRadiance += directionalLights[0].color * diffuseColor.rgb * vec3(0.9, 1.05, 0.55) * trn * 0.382;
         #endif`);
   };
-  mat.customProgramCacheKey = () => 'nature' + key;
-  natCache.set(key, mat); return mat;
+  mat.customProgramCacheKey = () => 'nature';
+  return mat;
 }

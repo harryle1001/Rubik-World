@@ -44,6 +44,7 @@ const _v = new THREE.Vector3(), _o = new THREE.Object3D();
 // viền mảnh màu nâu tím (thay viền đen dày) — chỉ cho khối kiến trúc
 const softOutline = new THREE.MeshBasicMaterial({ color: '#4a3548', side: THREE.BackSide });
 softOutline.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.022;'); };
+softOutline.customProgramCacheKey = () => 'outline-soft';
 const outline = m => { const e = new THREE.Mesh(m.geometry, softOutline); e.raycast = () => {}; e.castShadow = false; m.add(e); return m; };
 
 // "AO giả": tối dần về chân tường theo độ cao (tô màu đỉnh, không tốn gì lúc chạy)

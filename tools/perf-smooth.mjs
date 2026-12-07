@@ -7,6 +7,7 @@
 // Khi chạy SWIFTSHADER=1 (GPU giả lập; mặc định nay là card thật) → giảm điểm ảnh (--px) để đo đúng phần JS/CPU; ms chỉ so TRƯỚC/SAU trên cùng máy.
 import { createRequire } from 'module';
 import fs from 'fs';
+import path from 'path';
 import { launchArgs } from './lib/launch-args.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -120,6 +121,6 @@ const lateProgs = progEvents.filter(e => e.caseName !== 'boot');
 const total = { frames: all.length, programs: rows.at(-1)?.p1 || 0, latePrograms: lateProgs.length, p95: pct(all, 0.95), p99: pct(all, 0.99), max: Math.round(all.at(-1) || 0), over50: all.filter(t => t > 50).length, over100: all.filter(t => t > 100).length };
 console.table(rows); console.log('TỔNG', JSON.stringify(total), 'vào chơi', tPlay, 's', 'chạm', JSON.stringify(taps));
 if (lateProgs.length) console.log('SHADER SINH MUỘN (' + lateProgs.length + '):\n' + lateProgs.slice(0, 30).map(e => `  [${e.caseName}] id=${e.id} ${e.frameMs}ms ${e.type} ${e.name} (${e.defs.join(',')})`).join('\n'));
-if (JSONF) { fs.mkdirSync(JSONF.replace(/[^/]+$/, ''), { recursive: true }); fs.writeFileSync(JSONF, JSON.stringify({ tPlay, total, rows, taps, lateProgs, errors }, null, 1)); }
+if (JSONF) { fs.mkdirSync(path.dirname(JSONF), { recursive: true }); fs.writeFileSync(JSONF, JSON.stringify({ tPlay, total, rows, taps, lateProgs, errors }, null, 1)); }
 console.log(errors.length ? 'LỖI:\n' + errors.slice(0, 20).join('\n') : 'Không lỗi console');
 await browser.close();

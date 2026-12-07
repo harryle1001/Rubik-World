@@ -163,6 +163,7 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
   }
   const stick = new THREE.InstancedMesh(stickerGeo, new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap }), stickers.length);
   stick.material.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * 0.24;'); };   // nhựa dán luôn tươi màu (kể cả lúc chiều tối)
+  stick.material.customProgramCacheKey = () => 'rubik-sticker';
   const _c = new THREE.Color(); stickers.forEach((st, i) => stick.setColorAt(i, _c.set(RUBIK[st.key])));
   const _o = new THREE.Object3D(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _cq = new THREE.Quaternion(), _cp = new THREE.Vector3();
   const AX = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)], KEY = ['x', 'y', 'z'];
@@ -282,7 +283,7 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
   const add = (b, m, shadow) => { const me = b.mesh(m, shadow); if (!me) return null; me.name = b.name; plazaRoot.add(me); meshes.push(me); return me; };
   add(G, mat, false); const st = add(S, mat, true); add(F, mat, false); add(L, glow, false);
   applyBaked('plaza', plazaRoot);
-  if (st && !low) { const ol = new THREE.MeshBasicMaterial({ color: '#4a3548', side: THREE.BackSide }); ol.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.022;'); }; const e = new THREE.Mesh(st.geometry, ol); e.raycast = () => {}; e.castShadow = false; e.name = 'plaza-outline'; st.add(e); meshes.push(e); }
+  if (st && !low) { const ol = new THREE.MeshBasicMaterial({ color: '#4a3548', side: THREE.BackSide }); ol.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.022;'); }; ol.customProgramCacheKey = () => 'outline-soft'; const e = new THREE.Mesh(st.geometry, ol); e.raycast = () => {}; e.castShadow = false; e.name = 'plaza-outline'; st.add(e); meshes.push(e); }
   addFoot(cx - PLAZA.R - 1, cz - PLAZA.R - 1, cx + PLAZA.R + 1, cz + PLAZA.R + 1);
   const bodhi = buildBodhi({ ctx, env, hgt }); if (bodhi) meshes.push(...bodhi.meshes);
   ctx.plaza = { meshes, PLAZA, drawCalls: meshes.length };

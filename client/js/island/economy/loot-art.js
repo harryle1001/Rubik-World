@@ -103,6 +103,7 @@ export function snapIcon(id, o, bs, renderer) {
   const S = 96;
   if (!rig) {
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.05, 10);
+    scene.fog = new THREE.Fog('#ffffff', 9999, 99999);   // khớp USE_FOG với cảnh chính → không sinh biến thể shader riêng
     scene.add(new THREE.HemisphereLight('#fff6e8', '#b9a4c8', 1.15)); const d = new THREE.DirectionalLight('#fff0d2', 2.1); d.position.set(1.6, 2.6, 2); scene.add(d);
     rig = { scene, cam, rt: new THREE.WebGLRenderTarget(S, S, { samples: 4 }), buf: new Uint8Array(S * S * 4) };
   }
@@ -123,4 +124,4 @@ export function snapIcon(id, o, bs, renderer) {
 /** <img> cho HTML (cặp, cửa hàng, thông báo); '' khi chưa chụp → nơi gọi giữ emoji dự phòng */
 export const lootImg = (id, px = 34) => { const u = icons.get(id); return u ? `<img class="lootIc" src="${u}" width="${px}" height="${px}" alt="" draggable="false">` : ''; };
 /** chụp sẵn mọi biểu tượng (gọi lúc rảnh: ~1 ms/món) */
-export function warmLootIcons(renderer, idle) { const L = LOOT_IDS.filter(id => !icons.has(id)); const step = () => { const id = L.shift(); if (!id) return; try { lootIcon(id, renderer); } catch (e) { icons.set(id, null); } if (L.length) (idle || setTimeout)(step); }; step(); }
+export function warmLootIcons(renderer, idle) { const L = LOOT_IDS.filter(id => !icons.has(id)); const step = () => { const id = L.shift(); if (!id) return; try { lootIcon(id, renderer); } catch (e) { icons.set(id, null); } if (L.length) (idle || setTimeout)(step); }; if (L.length) (idle || setTimeout)(step); }

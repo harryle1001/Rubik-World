@@ -36,7 +36,7 @@ export function createPockets(ctx) {
   function pre(def) {
     if (st.has(def.id) || !ctx.slice) return;
     const it = make(def), t0 = performance.now(); st.set(def.id, { it });
-    ctx.slice(it).then(v => { const s = st.get(def.id); if (v && s && s.it === it) { st.set(def.id, v); console.info('[pocket] dựng trước', def.id, Math.round(performance.now() - t0), 'ms (chia khung)'); } }).catch(() => {});
+    ctx.slice(it).then(v => { const s = st.get(def.id); if (v && s && s.it === it) { st.set(def.id, v); if (ctx.prewarm) ctx.prewarm(v.g); console.info('[pocket] dựng trước', def.id, Math.round(performance.now() - t0), 'ms (chia khung)'); } }).catch(() => {});
   }
   function unload(def) {
     const s = st.get(def.id); if (!s || !s.g) return;
@@ -47,6 +47,7 @@ export function createPockets(ctx) {
     const s = ensure(def), P = ctx.player; if (P.vehicle && P.exitVehicle) P.exitVehicle();
     back = outOf(def.doors[i]); const sp = def.spawns[i] || def.spawns[0];
     s.g.visible = true; cur = def;
+    if (ctx.prewarm) { ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; ctx.prewarm(s.g).then(ctx.settle).finally(() => { ctx.zoneBusy--; }); }
     P.teleport(s.g.position.x + sp[0], s.g.position.z + sp[1], s.g.position.y); P.cam.yaw = sp[2]; P.cam.pitch = Math.max(P.cam.pitch, 0.5); P.snapCamera && P.snapCamera();
     ctx.indoor = { name: def.name, pocket: def.id };
     ctx.toast && ctx.toast(`${def.icon || '🚪'} <b>${def.name}</b>${def.hint ? '<br><small>' + def.hint + '</small>' : ''}`, 3800); ctx.sfx && ctx.sfx('open');
