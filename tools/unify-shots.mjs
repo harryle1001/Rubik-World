@@ -49,7 +49,7 @@ for (const a of A) {
   if (a.id === 'mp:Hải đăng Mũi Sóng') await B(async ([x, z]) => { const lp = await import('/js/island/lighthouse/plan.js'), p = lp.toWorld(16, 4);
     __island.player.teleport(p[0], p[1], lp.Y0);
     const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0);
-    window.__cam = { cam: [x + 30, y + 39, z + 30], look: [x, y + 5, z] }; }, [m.x, m.z]);
+    window.__cam = { cam: [x + 38, y + 48, z + 38], look: [x, y + 10, z] }; }, [m.x, m.z]);
   else if (a.id === 'islet') await B(async () => { const r = await import('/js/island/train/route.js'), s0 = r.TUNNEL.s0, p = r.at(s0 - 68), q = r.at(s0 - 4);
     const c = [p.x - p.tz * -16, p.z + p.tx * -16], lk = [q.x - q.tz * 6, q.z + q.tx * 6];
     window.__cam = { cam: [c[0], p.y + 38, c[1]], look: [lk[0], q.y + 10, lk[1]] }; });

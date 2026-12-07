@@ -4,8 +4,8 @@
    "id": "E",
    "n": "Làng nổi trên biển",
    "ground": {
-    "calls": 114,
-    "tris": 187353
+    "calls": 99,
+    "tris": 163487
    },
    "top": {
     "calls": 130,
@@ -16,48 +16,48 @@
    "id": "reg:coral",
    "n": "Quần đảo San Hô",
    "ground": {
-    "calls": 68,
-    "tris": 166729
+    "calls": 49,
+    "tris": 127859
    },
    "top": {
-    "calls": 57,
-    "tris": 129837
+    "calls": 50,
+    "tris": 112523
    }
   },
   {
    "id": "mp:Hải đăng Mũi Sóng",
    "n": "Hải đăng Mũi Sóng",
    "ground": {
-    "calls": 120,
-    "tris": 178302
+    "calls": 129,
+    "tris": 203625
    },
    "top": {
-    "calls": 132,
-    "tris": 210571
+    "calls": 71,
+    "tris": 120336
    }
   },
   {
    "id": "mp:Làng chài Vịnh Én",
    "n": "Làng chài Vịnh Én",
    "ground": {
-    "calls": 123,
-    "tris": 209299
+    "calls": 150,
+    "tris": 263576
    },
    "top": {
-    "calls": 158,
-    "tris": 448663
+    "calls": 155,
+    "tris": 448201
    }
   },
   {
    "id": "islet",
    "n": "Đảo Đồi Thông",
    "ground": {
-    "calls": 75,
-    "tris": 180122
+    "calls": 93,
+    "tris": 216282
    },
    "top": {
-    "calls": 56,
-    "tris": 160294
+    "calls": 47,
+    "tris": 143170
    }
   }
  ],
