@@ -4,6 +4,7 @@
 // Tối ưu: mọi khối dùng chung 1 vật liệu toon tô màu theo đỉnh, gộp (merge) theo khu → vài draw call;
 //         cây, hoa, lá sen dùng InstancedMesh; chữ bảng tên gom vào 1 tấm atlas.
 import * as THREE from 'three';
+import { CFG } from './config.js';
 import { archMat, archNight } from './arch-tex.js';
 import { buildSiteExtras } from './site-extras.js';   // tam quan + lư hương đền, đài kiểm soát sân bay (3h kien-truc đợt 2)
 const ARCH_K = new Set(['gate', 'school', 'homes', 'dalat', 'eastC', 'eastD', 'farm', 'E', 'G', 'H']);   // Batch kiến trúc: vân vật liệu nhìn gần (arch-tex.js)
