@@ -17,13 +17,13 @@ function postGeo() {
     paint(new THREE.BoxGeometry(0.14, POST_H, 0.14).translate(0, POST_H / 2, 0), PAL.woodD.hex),          // thân
     paint(new THREE.ConeGeometry(0.13, 0.21, 4).rotateY(Math.PI / 4).translate(0, POST_H + 0.1, 0), PAL.brass.hex),   // mũ đồng
   ];
-  return mergeGeometries(parts.map(g => g.toNonIndexed()));
+  return mergeGeometries(parts.map(g => g.index ? g.toNonIndexed() : g));
 }
 function boardGeo() {   // tấm mũi tên dài 0,89 m (Fibonacci), cao 0,21 m, đầu nhọn — gốc ở tim cột, hướng +x
   const s = new THREE.Shape(); const L = 0.89, h = 0.105, t = 0.21;
   s.moveTo(0.06, -h); s.lineTo(L - t, -h); s.lineTo(L, 0); s.lineTo(L - t, h); s.lineTo(0.06, h); s.closePath();
   const g = new THREE.ExtrudeGeometry(s, { depth: 0.04, bevelEnabled: false }).translate(0, 0, -0.02);
-  return paint(g.toNonIndexed(), PAL.wood.hex);
+  return paint(g.index ? g.toNonIndexed() : g, PAL.wood.hex);
 }
 
 export function createWaymarks(ctx) {

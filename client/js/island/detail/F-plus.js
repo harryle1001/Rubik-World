@@ -51,7 +51,7 @@ const shrubGeo = () => getGeo('f-shrub', () => {
     new THREE.DodecahedronGeometry(0.3, 0).scale(1.1, 0.72, 1.0).translate(0.32, 0.19, 0.14),
     new THREE.DodecahedronGeometry(0.26, 0).scale(1.0, 0.7, 1.1).translate(-0.28, 0.18, -0.16),
   ];
-  return mergeGeometries(parts.map(g => g.toNonIndexed()));
+  return mergeGeometries(parts.map(g => g.index ? g.toNonIndexed() : g));
 });
 
 // Khóm cỏ xavan mảnh xoè tự nhiên (9 lá hẹp — không thành khối chóp cam)
@@ -66,7 +66,7 @@ const savannaTuftGeo = () => getGeo('f-savanna-tuft', () => {
       .rotateZ(tilt)
       .translate(0.08 + (i % 2) * 0.05, 0, 0)
       .rotateY(a);
-    parts.push(g.toNonIndexed());
+    parts.push(g.index ? g.toNonIndexed() : g);
   }
   return mergeGeometries(parts);
 });

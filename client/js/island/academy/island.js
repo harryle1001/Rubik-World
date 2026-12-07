@@ -94,7 +94,7 @@ function runwayGeo() {
 
 // mỏm đá lởm chởm dọc chân vách (1 InstancedMesh): vách 55 m nhìn dựng đứng, bóng đổ gãy khúc
 function cragMesh() {
-  const geo = new THREE.DodecahedronGeometry(1, 0).toNonIndexed(), n = geo.attributes.position.count, col = new Float32Array(n * 3), c = new THREE.Color(), rock = new THREE.Color('#6a6660'), moss = new THREE.Color('#5f7352');
+  const g0 = new THREE.DodecahedronGeometry(1, 0), geo = g0.index ? g0.toNonIndexed() : g0, n = geo.attributes.position.count, col = new Float32Array(n * 3), c = new THREE.Color(), rock = new THREE.Color('#6a6660'), moss = new THREE.Color('#5f7352');
   geo.computeVertexNormals();
   for (let i = 0; i < n; i += 3) {                                                              // mỗi mặt 1 màu: mặt hướng lên phủ rêu, mặt đứng đá phong hoá
     const ny = geo.attributes.normal.getY(i), k = 0.8 + 0.2 * Math.abs(Math.sin(i * 1.7));

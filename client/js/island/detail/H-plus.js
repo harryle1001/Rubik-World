@@ -20,7 +20,7 @@ const tropBushGeo = () => getGeo('h-bush', () => {
     new THREE.DodecahedronGeometry(0.26, 0).scale(1.05, 0.75, 1.05).translate(0.26, 0.19, 0.12),
     new THREE.DodecahedronGeometry(0.24, 0).scale(1.08, 0.72, 1.0).translate(-0.24, 0.17, -0.14),
   ];
-  return mergeGeometries(parts.map(g => g.toNonIndexed()));
+  return mergeGeometries(parts.map(g => g.index ? g.toNonIndexed() : g));
 });
 
 // Khóm cỏ nhiệt đới mảnh (7 lá thấp tự nhiên trên bãi cỏ & ven cát)
@@ -34,7 +34,7 @@ const lawnTuftGeo = () => getGeo('h-lawn-tuft', () => {
       .rotateZ(0.32 + (i % 2) * 0.14)
       .translate(0.07, 0, 0)
       .rotateY(a);
-    parts.push(g.toNonIndexed());
+    parts.push(g.index ? g.toNonIndexed() : g);
   }
   return mergeGeometries(parts);
 });

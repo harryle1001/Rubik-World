@@ -81,7 +81,7 @@ const pineCanopyGeo = () => cached('i-canopy-pine-v1', () => makeColoredGeo([
 const broadFernGeo = () => cached('i-broad-fern-v2', () => {
   const parts = [], c = new THREE.Color();
   const add = (g, colHex) => {
-    const t = g.toNonIndexed();
+    const t = g.index ? g.toNonIndexed() : g;
     for (const k of Object.keys(t.attributes)) if (k !== 'position' && k !== 'normal') t.deleteAttribute(k);
     c.set(colHex);
     const n = t.attributes.position.count, a = new Float32Array(n * 3);

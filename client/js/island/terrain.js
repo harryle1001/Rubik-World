@@ -377,7 +377,7 @@ function lowGeo(src, type) {
     if (!n) continue;
     const sz = bb.getSize(new THREE.Vector3()), ct = bb.getCenter(new THREE.Vector3());
     let g = t ? (type === 'pine' ? new THREE.ConeGeometry(0.5, 1, 6, 1) : new THREE.IcosahedronGeometry(0.5, 0)) : new THREE.CylinderGeometry(0.5, 0.5, 1, 5, 1, true);
-    g = g.toNonIndexed(); g.deleteAttribute('uv'); g.scale(t ? sz.x : sz.x * 0.618, sz.y, t ? sz.z : sz.z * 0.618).translate(ct.x, ct.y, ct.z); g.computeVertexNormals();
+    if (g.index) g = g.toNonIndexed(); g.deleteAttribute('uv'); g.scale(t ? sz.x : sz.x * 0.618, sz.y, t ? sz.z : sz.z * 0.618).translate(ct.x, ct.y, ct.z); g.computeVertexNormals();
     const k = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(k * 3).map((_, j) => col[j % 3] / n), 3));
     g.setAttribute('tint', new THREE.BufferAttribute(new Float32Array(k).fill(t), 1)); parts.push(g);
   }

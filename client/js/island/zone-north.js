@@ -505,7 +505,7 @@ export function buildNorth(k) {
   if (koiSets.length) {
     const body = new THREE.IcosahedronGeometry(0.5, 0).scale(0.32, 0.2, 0.9), tail = new THREE.ConeGeometry(0.2, 0.35, 3).rotateX(-Math.PI / 2).scale(1, 0.4, 1).translate(0, 0, -0.55);
     for (const g of [body, tail]) g.deleteAttribute('uv');
-    const geo = (() => { const a = body.toNonIndexed(), b = tail.toNonIndexed(); const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute([...a.attributes.position.array, ...b.attributes.position.array], 3)); m.computeVertexNormals(); return m; })();
+    const geo = (() => { const a = body.index ? body.toNonIndexed() : body, b = tail.index ? tail.toNonIndexed() : tail; const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute([...a.attributes.position.array, ...b.attributes.position.array], 3)); m.computeVertexNormals(); return m; })();
     const _o = new THREE.Object3D(), _c = new THREE.Color(), mat = toon('#ffffff');
     for (const ks of koiSets) {
       const im = new THREE.InstancedMesh(geo, mat, ks.n), fish = [];

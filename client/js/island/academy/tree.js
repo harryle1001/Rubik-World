@@ -151,7 +151,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
     const out = b.build(); out.deleteAttribute('color'); return out;
   }
   function windMat() {
-    const m = toon('#ffffff', { vertexColors: true, flatShading: true, unique: true });
+    const m = toon('#ffffff', { vertexColors: true, unique: true });
     m.userData.u = { uT: { value: 0 }, uA: { value: 0.3 } };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, m.userData.u);

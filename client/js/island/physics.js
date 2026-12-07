@@ -56,7 +56,7 @@ export function createPhysics(ctx) {
   const sup = (x, z, y) => Math.max(terrain.heightAt(x, z), ctx.groundExtra ? ctx.groundExtra(x, z, y) : -99);
 
   // ---------- Hình greybox (mỗi loại 1 InstancedMesh → 4 draw call) ----------
-  const paint = (geo, fn) => { geo = geo.toNonIndexed(); const p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color(); for (let i = 0; i < p.count; i += 3) { fn(c, p.getX(i) + p.getX(i + 1) + p.getX(i + 2), p.getY(i) + p.getY(i + 1) + p.getY(i + 2), p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2), i / 3); for (let k = 0; k < 3; k++) col.set([c.r, c.g, c.b], (i + k) * 3); } geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); return geo; };
+  const paint = (geo, fn) => { if (geo.index) geo = geo.toNonIndexed(); const p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color(); for (let i = 0; i < p.count; i += 3) { fn(c, p.getX(i) + p.getX(i + 1) + p.getX(i + 2), p.getY(i) + p.getY(i + 1) + p.getY(i + 2), p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2), i / 3); for (let k = 0; k < 3; k++) col.set([c.r, c.g, c.b], (i + k) * 3); } geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); return geo; };
   const geos = {
     ball: paint(new THREE.IcosahedronGeometry(KIND.ball.r, 1), (c, x, y, z, f) => c.set(f % 4 === 0 ? '#222222' : '#ffffff')),
     beach: paint(new THREE.SphereGeometry(KIND.beach.r, 12, 8), (c, x, y, z) => c.set(Math.abs(y) > KIND.beach.r * 2.6 ? '#ffffff' : ['#ff4d4d', '#ffd23f', '#3fa7ff', '#ffffff', '#52d273', '#ff8c3f'][Math.floor((Math.atan2(z, x) / Math.PI + 1) * 3) % 6])),
