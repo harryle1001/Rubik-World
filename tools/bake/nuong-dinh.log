@@ -72,3 +72,5 @@
 13:31:30 7/12/2026 ✓ region-future: ✓ ảnh ánh sáng region-future: 1 lưới, 13161 đỉnh, 8192px × 8192 mẫu, TB 0.364 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 13s, nướng 358.5s, tổng 421.6s → client/assets/baked/region-future-lm.webp
 13:31:30 7/12/2026 HẾT
 13:32:00 7/12/2026 ✓ academy-forest: ✓ ảnh ánh sáng academy-forest: 14 lưới, 78180 đỉnh, 8192px × 8192 mẫu, TB 0.495 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 2s, nướng 4264.4s, tổng 4393.7s → client/assets/baked/academy-forest-lm.webp
+14:08:17 7/12/2026 ✓ train-track: ✓ ảnh ánh sáng train-track: 20 lưới, 169812 đỉnh, 8192px × 8192 mẫu, TB 0.24 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 6.9s, nướng 4294.4s, tổng 4405.6s → client/assets/baked/train-track-lm.webp
+14:08:17 7/12/2026 HẾT
