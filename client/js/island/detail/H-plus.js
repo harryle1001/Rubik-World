@@ -178,7 +178,7 @@ function addBungalowFacade(b, x, y, z, isNorth, isTypeA, withPicketFence, idx) {
           b.box(0.14, 0.68, 0.07, px2, 0, fz, pCols[(k + idx) % pCols.length]);
         }
       }
-      if (idx === 0) {
+      if (idx <= 1) {
         for (const side of [-1, 1]) {
           b.box(0.06, 0.07, 1.8, side * 3.5, 0.44, fz - 0.9, C.wood);
           b.box(0.06, 0.07, 1.8, side * 3.5, 0.2, fz - 0.9, C.wood);

@@ -4,24 +4,24 @@
    "id": "F",
    "n": "Công viên Safari",
    "ground": {
-    "calls": 218,
-    "tris": 457840
+    "calls": 199,
+    "tris": 595373
    },
    "top": {
-    "calls": 133,
-    "tris": 393073
+    "calls": 128,
+    "tris": 464251
    }
   },
   {
    "id": "H",
    "n": "Resort Biển Xanh",
    "ground": {
-    "calls": 244,
-    "tris": 747808
+    "calls": 217,
+    "tris": 693336
    },
    "top": {
-    "calls": 145,
-    "tris": 310240
+    "calls": 130,
+    "tris": 305433
    }
   }
  ],
@@ -29,6 +29,12 @@
   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
-  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
  ]
 }
