@@ -1,23 +1,18 @@
-// node tools/bake/run.mjs --zone=<khu> [--url=http://localhost:3621] [--mau=64] [--tam=1.618] [--chi-nuong]
-// node tools/bake/run.mjs --zone=<khu> --lm [--mau=4096] [--co=4096] [--chi-nuong]   ẢNH ÁNH SÁNG (bake_lm.py, máy tính) → <khu>-lm.webp + .lm.bin/.lm.json
-// node tools/bake/run.mjs --changed [--url=http://localhost:3621] [--mau=64] [--tam=1.618] [--chi-nuong] [--gpus=1080] [--dry-run]
-// NƯỚNG SÁNG MỘT KHU (GĐ 1b): xuất lưới từ game (export-zone.mjs, cần máy chủ đang chạy + trình duyệt — Antigravity chạy)
-// → Blender Cycles OptiX nướng AO (bake.py) → client/assets/baked/<khu>.bin/.json → game tự áp khi dựng khu (baked.js).
-// --chi-nuong: bỏ bước xuất (dùng lại tools/bake/in/<khu>.glb đã có).
-// --changed:   chỉ nướng khu có cảnh báo '[baked] … lưới đã đổi hình' (hoặc lệch hash) hoặc có Group *-detail.
+// node tools/bake/run.mjs --zone=<khu> [--url=http://localhost:3621] [--mau=1024] [--co=4096] [--lm] [--mode=both|day|night] [--chi-nuong]
+// node tools/bake/run.mjs --changed [--url=http://localhost:3621] [--mau=1024] [--co=4096] [--lm] [--chi-nuong] [--gpus=1080,4060] [--dry-run]
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { ZONES } from './zones.mjs';
+import { ZONES, ZONE_VRAM } from './zones.mjs';
 import { launchArgs } from '../lib/launch-args.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const BLENDER = process.env.BLENDER || 'E:/Apps/Blender-5.3/blender.exe';
+const GPU_CHAY = 'E:/CLAUDE CODE/scripts/gpu-chay.mjs';
 const opt = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('=')[1];
 const has = k => process.argv.includes(`--${k}`);
 
-// Group *-detail gắn trực tiếp lên scene/region ngoài Z.root → ánh xạ về khu bake tương ứng để re-bake AO xung quanh
 const DETAIL_TO_ZONE = {
   'B-detail': 'zone-B',
   'C-detail': 'zone-C',
@@ -43,27 +38,54 @@ const DETAIL_TO_ZONE = {
   'reg_future-detail': 'region-future',
 };
 
+function runBlenderViaQueue(zone, pyArgs) {
+  const inQueue = !!process.env.C3D_GPU;
+  const blenderArgs = ['-b', '--factory-startup', '--python-exit-code', '1', '--python', path.join(ROOT, pyArgs[0]), '--', ...pyArgs.slice(1)];
+  if (inQueue) {
+    return execFileSync(BLENDER, blenderArgs, { encoding: 'utf8', maxBuffer: 64 << 20 });
+  }
+  const vram = String(ZONE_VRAM[zone] || 2);
+  const gpus = opt('gpus') || '1080';
+  const cardFlag = gpus.includes(',') ? [] : ['--card', gpus];
+  return execFileSync(
+    process.execPath,
+    [GPU_CHAY, ...cardFlag, '--vram', vram, '--ten', `bake:${zone}`, '--', BLENDER, ...blenderArgs],
+    { encoding: 'utf8', maxBuffer: 64 << 20 }
+  );
+}
+
 function bakeOne(zone) {
   if (!has('chi-nuong')) {
     execFileSync(process.execPath, [path.join(ROOT, 'tools/bake/export-zone.mjs'), `--zone=${zone}`, ...(opt('url') ? [`--url=${opt('url')}`] : [])], { stdio: 'inherit' });
   }
   const inp = path.join(ROOT, 'tools/bake/in', zone);
-  // card đang bị app khác giữ VRAM (trình duyệt thử, ComfyUI…) → Cycles có thể hết bộ nhớ: thử lại tối đa 3 lần, nghỉ 13 s giữa các lần
-  let out = '', line = null;
+  const outDir = path.join(ROOT, 'client/assets/baked');
   const LM = has('lm');
-  const py = LM ? ['tools/bake/bake_lm.py', opt('mau') || '4096', opt('co') || '4096'] : ['tools/bake/bake.py', opt('mau') || '64', opt('tam') || '1.618'];
+  const samples = LM ? String(Math.max(1024, Number(opt('mau') || 1024))) : (opt('mau') || '64');
+  const py = LM
+    ? ['tools/bake/bake_lm.py', inp + '.glb', inp + '.keys.json', outDir, zone, samples, opt('co') || '4096', opt('mode') || 'both']
+    : ['tools/bake/bake.py', inp + '.glb', inp + '.keys.json', outDir, zone, samples, opt('tam') || '1.618'];
+
+  let out = '', line = null;
   for (let lan = 1; lan <= 3 && !line; lan++) {
     try {
-      out = execFileSync(BLENDER, ['-b', '--factory-startup', '--python', path.join(ROOT, py[0]), '--', inp + '.glb', inp + '.keys.json', path.join(ROOT, 'client/assets/baked'), zone, py[1], py[2]], { encoding: 'utf8', maxBuffer: 64 << 20 });
-    } catch (e) { out = String(e.stdout || '') + String(e.stderr || ''); }
+      out = runBlenderViaQueue(zone, py);
+    } catch (e) {
+      out = String(e.stdout || '') + String(e.stderr || '');
+    }
     line = out.split('\n').find(l => l.startsWith('BAKE_JSON ') || l.startsWith('LM_JSON '));
     if (!line && lan < 3) {
-      console.log(`! nướng lần ${lan} hỏng (${/out of (GPU )?memory/i.test(out) ? 'hết bộ nhớ card' : 'lỗi khác'}) — thử lại sau 13 s`);
+      const reason = /out of (GPU )?memory/i.test(out) ? 'hết bộ nhớ card' : 'lỗi khác';
+      console.log(`! nướng lần ${lan} hỏng (${reason}): ${out.slice(-600).replace(/\s+/g, ' ')} — thử lại sau 13 s`);
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 13000);
     }
   }
   if (!line) { console.error(out.slice(-3000)); console.error('✗ nướng hỏng sau 3 lần'); process.exit(1); }
-  if (line.startsWith('LM_JSON ')) { const r = JSON.parse(line.slice(8)); console.log(`✓ ảnh ánh sáng ${zone}: ${r.meshes} lưới, ${r.verts} đỉnh, ${r.size}px × ${r.samples} mẫu, TB ${r.mean} (${r.device}) · UV ${r.giay_uv}s, nướng ${r.giay_nuong}s, tổng ${r.giay}s → client/assets/baked/${zone}-lm.webp`); return; }
+  if (line.startsWith('LM_JSON ')) {
+    const r = JSON.parse(line.slice(8));
+    console.log(`✓ lightmap ${zone}: ${r.meshes} lưới, ${r.verts} đỉnh, ${r.size}px × ${r.samples} mẫu, ngày TB ${r.mean} (${r.kb_day} KB) · đêm TB ${r.night_mean} (${r.kb_night} KB, ${r.lights} đèn) (${r.device}) · UV ${r.giay_uv}s, ngày ${r.giay_ngay}s, đêm ${r.giay_dem}s, tổng ${r.giay}s`);
+    return;
+  }
   const r = JSON.parse(line.slice(10));
   console.log(`✓ nướng ${zone}: ${r.meshes} lưới, ${r.verts} đỉnh, AO trung bình ${r.ao_tb} (${r.device}) → client/assets/baked/${zone}.bin${r.bo_qua_kin.length ? ` · bỏ ${r.bo_qua_kin.length} lưới trong không gian kín: ${r.bo_qua_kin.join(', ')}` : ''}`);
 }
@@ -124,8 +146,21 @@ async function detectChangedZones(url) {
                   const e = meta.meshes?.[key];
                   if (e && (e.n !== mesh.geometry.attributes.position.count || e.hash !== B.geoHash(mesh.geometry))) stale++;
                 }
+              } else {
+                stale = keys.length;
               }
-            } catch {}
+              const rlm = await fetch(`/assets/baked/${zone}.lm.json`);
+              if (rlm.ok) {
+                const lmm = await rlm.json();
+                if (lmm.fmt !== 'ktx2' || !lmm.night) stale = Math.max(stale, 1);
+                for (const { key, mesh } of keys) {
+                  const e = lmm.meshes?.[key];
+                  if (!e || e.n !== mesh.geometry.attributes.position.count || e.hash !== B.geoHash(mesh.geometry)) stale++;
+                }
+              } else {
+                stale = Math.max(stale, keys.length);
+              }
+            } catch { stale = Math.max(stale, keys.length); }
             return { stale, hasDetail, sceneDetails };
           }, { zone, root: Z.root });
           if (info.stale > 0) mark(zone, `đổi hình (${info.stale} lưới)`);
@@ -149,14 +184,14 @@ async function detectChangedZones(url) {
 
 if (has('changed')) {
   const url = (opt('url') || `http://localhost:${process.env.PORT || 3621}`).replace(/\/$/, '');
-  console.log(`→ Đang rà soát 47 khu tại ${url}…`);
+  console.log(`→ Đang rà soát ${Object.keys(ZONES).length} khu tại ${url}…`);
   const list = await detectChangedZones(url);
   if (!list.length) { console.log('✓ không có khu nào có cảnh báo [baked] hay Group *-detail'); process.exit(0); }
   console.log(`→ Cần nướng ${list.length} khu:`);
   for (const item of list) console.log(`  · ${item.zone}: ${item.why}`);
   if (has('dry-run')) process.exit(0);
-  const gpus = opt('gpus') || (process.env.BAKE_GPU ? process.env.BAKE_GPU : '');
-  const pass = process.argv.slice(2).filter(a => !/^--(changed|dry-run|gpus=)/.test(a) && !a.startsWith('--gpus='));
+  const gpus = opt('gpus') || (process.env.BAKE_GPU ? process.env.BAKE_GPU : '1080,4060');
+  const pass = process.argv.slice(2).filter(a => !/^--(changed|dry-run|gpus=)/.test(a));
   if (list.length > 1 && !process.env.BAKE_GPU) {
     execFileSync(process.execPath, [path.join(ROOT, 'tools/bake/run-many.mjs'), `--zones=${list.map(x => x.zone).join(',')}`, ...(gpus ? [`--gpus=${gpus}`] : []), ...pass], { stdio: 'inherit' });
   } else {
@@ -164,6 +199,6 @@ if (has('changed')) {
   }
 } else {
   const zone = opt('zone');
-  if (!zone) { console.log('Dùng: node tools/bake/run.mjs --zone=lighthouse  hoặc  --changed'); process.exit(2); }
+  if (!zone) { console.log('Dùng: node tools/bake/run.mjs --zone=lighthouse [--lm] [--mau=1024] [--co=4096] [--chi-nuong]  hoặc  --changed'); process.exit(2); }
   bakeOne(zone);
 }

@@ -43,6 +43,7 @@ import { createMeadow } from './island/paint/meadow.js';
 import { createShore } from './island/paint/shore.js';
 import { createBamboo } from './island/paint/bamboo.js';
 import { createNoel } from './island/paint/noel.js';
+import { initBaked } from './island/baked.js';
 import { createTraverse } from './island/traverse/index.js';
 import { createPerf } from './island/perf.js';
 import { createDetailLayer } from './island/detail-layer.js';
@@ -107,6 +108,7 @@ const loading = createLoader();
 const bootJob = loading.begin('Dựng thế giới');
 const isTrailerMode = /[?&]trailer\b/.test(location.search);
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: isTrailerMode });
+initBaked(renderer);
 // MẤT NGỮ CẢNH GPU (máy quá tải bộ nhớ / driver reset): trước đây game đứng hình hoặc văng ra. Giờ: giữ ngữ cảnh (preventDefault),
 // hiện thông báo, chờ trình duyệt trả lại 4,2 s; không được thì lưu tiến độ rồi tải lại trang.
 { let lostT = 0, el = null;

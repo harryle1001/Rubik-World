@@ -11,6 +11,7 @@ import { WIND } from './terrain.js';
 import { gradientMap } from './style.js';
 import { createYardLife } from './yard-life.js';
 import { CFG } from './config.js';
+import { setBakeNight } from './baked.js';
 
 const MOTES = [610, 377, 233, 0];            // số hạt theo mức chất lượng (Fibonacci)
 const BOX = 34;                              // hạt quấn quanh người chơi trong ô 34 m (Fibonacci)
@@ -271,6 +272,7 @@ export function createAmbience(ctx) {
     updScale(); MU.uT.value = t; MU.uP.value.copy(p); MU.uWind.value = W.w;
     const dusk = h >= 12 ? smooth(17.4, 19.2, h) : 1 - smooth(5.4, 6.8, h);   // 0 ngày … 1 tối (đèn bật từ chạng vạng, tắt khi sáng hẳn)
     const lit = Math.max(night, Math.min(1, dusk));
+    setBakeNight(lit);
 
     // đèn
     if ((lightT -= dt) <= 0) { lightT = 2; if (LIGHTS.length !== L.n) buildLights(); if (!stoves && HOUSE_LOTS.some(l => l.house)) stoves = buildStoves() || true; }   // nhà được gán sau khi trường tải xong

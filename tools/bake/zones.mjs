@@ -196,4 +196,19 @@ export const ZONES = {
     root: 'region-arch-future', ready: 'region-future', r: 165,
     go: async () => { window.__island.player.teleport(660, -60); },
   },
+  shops5: {
+    root: 'shops5-street', ready: 'shops5-sidewalk', r: 50,
+    go: async () => { window.__island.player.teleport(-109.76, 39.46); },
+  },
+};
+
+// Uoc luong VRAM (GB) cho moi khu de gpu-chay giu 4060 Ti <= 4 GB va uu tien 1080 Ti
+export const ZONE_VRAM = {
+  academy: 3,
+  'train-track': 3,
+  'school-campus': 3,
+  'zone-B': 3,
+  destiny: 3,
+  'academy-forest': 2.5,
+  'train-stations': 2.5,
 };

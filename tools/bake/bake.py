@@ -1,36 +1,33 @@
 # blender -b --factory-startup --python tools/bake/bake.py -- <vào.glb> <keys.json> <thư_mục_ra> <khu> [mẫu=64] [tầm_AO_m=1.618]
-# BƯỚC 2 NƯỚNG SÁNG (GĐ 1b): Cycles trên card NVIDIA (OptiX, lùi CUDA) nướng bóng góc khuất (AO) vào màu đỉnh của các lưới bake__<i>;
-# vật che occ__<i> chỉ góp bóng. Lưới không index → mỗi đỉnh đúng 1 góc → AO theo đúng thứ tự đỉnh glTF (Blender giữ thứ tự khi nhập).
-# Ra: <thư_mục_ra>/<khu>.bin (Uint8, 1 byte/đỉnh, nối liền theo i) + <khu>.json ({v, zone, ao_m, samples, meshes:{khoá:{hash,n,off}}}).
+# BƯỚC 2 NƯỚNG SÁNG (GĐ 1b): Cycles trên 1 card NVIDIA qua c3d.gpu() (OptiX, lùi CUDA) nướng bóng góc khuất (AO) vào màu đỉnh của các lưới bake__<i>;
+# vật che occ__<i> chỉ góp bóng. Lưới không index → mỗi đỉnh đúng 1 góc → AO theo đúng thứ tự đỉnh glTF.
 import bpy, sys, json, os, array
+
+for _p in ('E:/CLAUDE CODE/concept3d', 'E:/CLAUDE CODE/concept3d-gop-0712'):
+    if os.path.isdir(_p) and _p not in sys.path:
+        sys.path.insert(0, _p)
+import c3d
 
 a = sys.argv[sys.argv.index('--') + 1:]
 src, keys_path, out_dir, zone = a[0], a[1], a[2], a[3]
 samples = int(a[4]) if len(a) > 4 else 64
-ao_m = float(a[5]) if len(a) > 5 else 1.618   # φ m: tầm tia AO — chỉ bóng tiếp xúc (3 m làm trong tháp/phòng tối đều)
-MIN_TB = 0.28   # ngưỡng bỏ lưới kín/lộn mặt (lưới Batch chồng khối có mặt đáy ẩn AO≈0 nên TB thực ngoài trời ~0,30–0,55; <0,28 = kín/ngược mặt)
+ao_m = float(a[5]) if len(a) > 5 else 1.618   # φ m: tầm tia AO — chỉ bóng tiếp xúc
+MIN_TB = 0.28   # ngưỡng bỏ lưới kín/lộn mặt
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-sc.render.engine = 'CYCLES'
-prefs = bpy.context.preferences.addons['cycles'].preferences
-dev = None
-for t in ('OPTIX', 'CUDA'):
-    try:
-        prefs.compute_device_type = t; prefs.get_devices()
-        gpus = [d for d in prefs.devices if d.type == t]
-        if gpus:
-            # BAKE_GPU=<một phần tên card> (vd 4060, 1080): ghim tiến trình này vào một card để 2 tiến trình nướng song song (tools/bake/run-many.mjs);
-            # Mặc định 1080 (luật người dùng 06/12 23h: nướng sáng chạy trên GTX 1080 Ti 11 GB); BAKE_GPU=4060 để dùng card kia.
-            pin = (os.environ.get('BAKE_GPU') or '1080').strip().lower()
-            for d in prefs.devices: d.use = d.type == t and (not pin or pin in d.name.lower())
-            if not any(d.use for d in prefs.devices): raise SystemExit('BAKE_GPU=%s không khớp card nào: %s' % (pin, [d.name for d in gpus]))
-            dev = t + ':' + ','.join(d.name for d in prefs.devices if d.use); break
-    except TypeError: pass
-if not dev: raise SystemExit('KHÔNG THẤY CARD NVIDIA (OptiX/CUDA) — không nướng bằng CPU')
-sc.cycles.device = 'GPU'; sc.cycles.samples = samples
-try: sc.cycles.use_auto_tile = True; sc.cycles.tile_size = 512   # ô nhỏ → ít bộ nhớ card khi các app khác đang giữ VRAM
-except AttributeError: pass
+if not os.environ.get('C3D_GPU') and os.environ.get('BAKE_GPU'):
+    os.environ['C3D_GPU'] = os.environ['BAKE_GPU']
+dev = c3d.gpu(sc, samples=samples)
+sc.cycles.use_denoising = True
+try:
+    sc.cycles.denoiser = 'OPTIX' if dev.startswith('OPTIX:') else 'OPENIMAGEDENOISE'
+except Exception:
+    pass
+try:
+    sc.cycles.use_auto_tile = True; sc.cycles.tile_size = 512
+except AttributeError:
+    pass
 sc.world = sc.world or bpy.data.worlds.new('w')
 sc.world.light_settings.distance = ao_m
 
@@ -47,7 +44,6 @@ for k in keys:
     me.materials.clear(); me.materials.append(mat)
     ca = me.color_attributes.new(name='AO', type='FLOAT_COLOR', domain='CORNER'); me.color_attributes.active_color = ca
     targets.append((k, o))
-# mọi lưới (cả vật che) dùng 1 vật liệu đục: vật liệu "unlit" nhập từ glTF trong suốt với tia không phải camera → tia AO xuyên qua
 for o in sc.objects:
     if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(mat)
 
@@ -68,7 +64,24 @@ for k, o in targets:
     buf.extend(ao)
 os.makedirs(out_dir, exist_ok=True)
 with open(os.path.join(out_dir, zone + '.bin'), 'wb') as f: buf.tofile(f)
-with open(os.path.join(out_dir, zone + '.json'), 'w', encoding='utf-8') as f:
-    json.dump({'v': 1, 'zone': zone, 'ao_m': ao_m, 'samples': samples, 'device': dev, 'meshes': meshes}, f, ensure_ascii=False)
+old_meta = {}
+meta_path = os.path.join(out_dir, zone + '.json')
+if os.path.exists(meta_path):
+    try: old_meta = json.load(open(meta_path, encoding='utf-8'))
+    except Exception: old_meta = {}
+meta = {'v': 1, 'zone': zone, 'ao_m': ao_m, 'samples': samples, 'device': dev, 'meshes': meshes}
+for extra in ('lm', 'lmNight', 'lmFmt'):
+    if extra in old_meta: meta[extra] = old_meta[extra]
+lm_meta_path = os.path.join(out_dir, zone + '.lm.json')
+if os.path.exists(lm_meta_path):
+    try:
+        lmm = json.load(open(lm_meta_path, encoding='utf-8'))
+        meta['lm'] = True
+        meta['lmNight'] = bool(lmm.get('night'))
+        meta['lmFmt'] = lmm.get('fmt', 'ktx2')
+    except Exception:
+        pass
+with open(meta_path, 'w', encoding='utf-8') as f:
+    json.dump(meta, f, ensure_ascii=False)
 avg = sum(buf) / max(1, len(buf)) / 255
 print('BAKE_JSON ' + json.dumps({'zone': zone, 'meshes': len(meshes), 'verts': len(buf), 'ao_tb': round(avg, 3), 'device': dev, 'bo_qua_kin': skipped}, ensure_ascii=False))

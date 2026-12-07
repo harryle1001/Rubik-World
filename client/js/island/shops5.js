@@ -13,6 +13,7 @@ import { loadHero } from './characters.js';
 import { panel } from './rooms/core.js';
 import { freeAll } from './free.js';
 import { gradientMap } from './style.js';
+import { applyBaked } from './baked.js';
 
 export const SHOPS = [
   { id: '01', loai: 'Tiệm Phụ kiện', name: 'Nơ & Nón', icon: '🎀', accent: '#e0503e', lines: ['Chào em! Tiệm Nơ & Nón có đủ nơ xinh, kẹp tóc và nón lá dễ thương.', 'Mỗi chiếc nón đều làm tỉ mỉ để bạn đội đi dạo phố!'] },
@@ -293,7 +294,7 @@ export function createShops5(ctx) {
     street.add(shells);
     const signs = atlas.mesh();
     if (signs) street.add(signs);
-  });
+  }).finally(() => applyBaked('shops5', street));
 
   // 4. Nội thất: đăng ký 5 phòng trong túi (rooms/core.js); nạp 0N-trong.glb + 0N.json khi vào, dỡ khi ra
   const roomList = [];
