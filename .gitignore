@@ -17,3 +17,4 @@ docs/shots/**/walk-grid*/
 
 # nướng sáng: lưới xuất từ game (đầu vào Blender, sinh lại được bằng tools/bake/run.mjs)
 tools/bake/in/
+__pycache__/
