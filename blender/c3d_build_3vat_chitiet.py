@@ -18,7 +18,7 @@ import c3d
 CONCEPT_ROOT = r"E:\CLAUDE CODE\antigravity-viec\ket-qua\20261207-004904-thi-cong-rubik-3d-lam-lai-3-vat-chua-dat-01-04-08-f\concepts"
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_GLB_DIR = os.path.join(REPO_ROOT, "client", "assets", "models", "c3d")
-OUT_EVAL_DIR = r"E:\CLAUDE CODE\antigravity-viec\ket-qua\20261207-004904-thi-cong-rubik-3d-lam-lai-3-vat-chua-dat-01-04-08-f\c3d"
+OUT_EVAL_DIR = r"E:\CLAUDE CODE\antigravity-viec\ket-qua\20261207-072401-do-hoa-rubik-3d-sua-c3d-01-04-08-8-vat\c3d"
 
 
 def clear_scene():
@@ -63,14 +63,14 @@ def add_cyl(bm, cx, cy, z0, z1, r_bot, r_top=None, segs=10, rot_x=0.0, rot_y=0.0
     return verts
 
 
-def add_cylinder_between(bm, p0, p1, radius, segs=6):
+def add_cylinder_between(bm, p0, p1, radius, segs=6, cap_ends=True):
     v0, v1 = Vector(p0), Vector(p1)
     dv = v1 - v0
     length = dv.length
     if length < 1e-5:
         return []
     res = bmesh.ops.create_cone(
-        bm, cap_ends=True, cap_tris=True, segments=segs,
+        bm, cap_ends=cap_ends, cap_tris=True, segments=segs,
         radius1=radius, radius2=radius, depth=length
     )
     verts = res["verts"]
@@ -177,8 +177,8 @@ def add_tile_ribs_slope(bm, p_eave_a, p_eave_b, p_ridge_a, p_ridge_b, n_cols, ri
         t = (i + 0.5) / n_cols
         p0 = ea.lerp(eb, t)
         p1 = ra.lerp(rb, t)
-        # ngói trên mái: tạo gờ sống ống dọc
-        add_cylinder_between(bm, p0, p1, rib_r, segs=4)
+        # ngói trên mái: tạo gờ sống ống dọc (3 cạnh không nắp để tiết kiệm tam giác)
+        add_cylinder_between(bm, p0, p1, rib_r, segs=3, cap_ends=False)
 
 
 def add_arched_window(bm, cx, cy, z_sill, w, h, wall_normal="Y-", depth=0.14):
@@ -194,10 +194,10 @@ def add_arched_window(bm, cx, cy, z_sill, w, h, wall_normal="Y-", depth=0.14):
         # 2 trụ khung đứng
         add_box(bm, cx - hw, cy + s * 0.04, (z_sill + z_spring) / 2, t, depth, z_spring - z_sill)
         add_box(bm, cx + hw, cy + s * 0.04, (z_sill + z_spring) / 2, t, depth, z_spring - z_sill)
-        # vòm cung (5 đoạn)
-        pts = [(cx + math.cos(math.pi * (1 - k / 5)) * hw, z_spring + math.sin(math.pi * (1 - k / 5)) * arch_r) for k in range(6)]
-        for k in range(5):
-            add_cylinder_between(bm, (pts[k][0], cy + s * 0.04, pts[k][1]), (pts[k + 1][0], cy + s * 0.04, pts[k + 1][1]), t * 0.55, segs=4)
+        # vòm cung (4 đoạn)
+        pts = [(cx + math.cos(math.pi * (1 - k / 4)) * hw, z_spring + math.sin(math.pi * (1 - k / 4)) * arch_r) for k in range(5)]
+        for k in range(4):
+            add_cylinder_between(bm, (pts[k][0], cy + s * 0.04, pts[k][1]), (pts[k + 1][0], cy + s * 0.04, pts[k + 1][1]), t * 0.55, segs=3, cap_ends=False)
         # đố dọc + ngang bên trong kính
         add_box(bm, cx, cy + s * 0.015, z_sill + h * 0.45, 0.04, 0.04, h * 0.85)
         add_box(bm, cx, cy + s * 0.015, z_sill + h * 0.48, w * 0.88, 0.04, 0.04)
@@ -206,9 +206,9 @@ def add_arched_window(bm, cx, cy, z_sill, w, h, wall_normal="Y-", depth=0.14):
         add_box(bm, cx + s * 0.08, cy, z_sill - 0.04, 0.20, w + 0.22, 0.09)
         add_box(bm, cx + s * 0.04, cy - hw, (z_sill + z_spring) / 2, depth, t, z_spring - z_sill)
         add_box(bm, cx + s * 0.04, cy + hw, (z_sill + z_spring) / 2, depth, t, z_spring - z_sill)
-        pts = [(cy + math.cos(math.pi * (1 - k / 5)) * hw, z_spring + math.sin(math.pi * (1 - k / 5)) * arch_r) for k in range(6)]
-        for k in range(5):
-            add_cylinder_between(bm, (cx + s * 0.04, pts[k][0], pts[k][1]), (cx + s * 0.04, pts[k + 1][0], pts[k + 1][1]), t * 0.55, segs=4)
+        pts = [(cy + math.cos(math.pi * (1 - k / 4)) * hw, z_spring + math.sin(math.pi * (1 - k / 4)) * arch_r) for k in range(5)]
+        for k in range(4):
+            add_cylinder_between(bm, (cx + s * 0.04, pts[k][0], pts[k][1]), (cx + s * 0.04, pts[k + 1][0], pts[k + 1][1]), t * 0.55, segs=3, cap_ends=False)
         add_box(bm, cx + s * 0.015, cy, z_sill + h * 0.45, 0.04, 0.04, h * 0.85)
         add_box(bm, cx + s * 0.015, cy, z_sill + h * 0.48, 0.04, w * 0.88, 0.04)
 
@@ -216,11 +216,11 @@ def add_arched_window(bm, cx, cy, z_sill, w, h, wall_normal="Y-", depth=0.14):
 def add_baluster_row(bm, p0, p1, z0, z1, count, r_post=0.045):
     """Hàng lan can gồm con tiện đứng + thanh vịn trên."""
     v0, v1 = Vector((p0[0], p0[1], 0)), Vector((p1[0], p1[1], 0))
-    add_cylinder_between(bm, (p0[0], p0[1], z1), (p1[0], p1[1], z1), 0.065, segs=6)
+    add_cylinder_between(bm, (p0[0], p0[1], z1), (p1[0], p1[1], z1), 0.065, segs=4, cap_ends=False)
     for k in range(count):
         t = (k + 0.5) / count
         p = v0.lerp(v1, t)
-        add_cyl(bm, p.x, p.y, z0, z1, r_post, r_post * 0.82, segs=6)
+        add_cyl(bm, p.x, p.y, z0, z1, r_post, r_post * 0.82, segs=4)
 
 
 def add_classical_column(bm, cx, cy, z0, z1, r=0.22, segs=10):
@@ -295,21 +295,21 @@ def build_01_toa_truong():
     # 4. Hiên cột trước: 4 cột cổ điển + vách vòm hông hiên + dầm trán
     col_xs = (-3.22, -1.42, 1.42, 3.22)
     for cx in col_xs:
-        add_classical_column(bm, cx, y_port0 + 0.34, z_plinth, 3.92, r=0.26, segs=10)
+        add_classical_column(bm, cx, y_port0 + 0.34, z_plinth, 3.92, r=0.26, segs=8)
     # vách trong thụt của hiên cột (để không hở lỗ trống khi nhìn ngang như trên right.png)
     add_box_bounds(bm, -3.05, 3.05, y_port0 + 0.65, y_main0 + 0.05, z_plinth, 4.15)
     # dầm ngang hiên + vòm cuốn phía trên
     add_box_bounds(bm, -x_port - 0.06, x_port + 0.06, y_port0 - 0.05, y_main0 + 0.1, 3.92, 4.92)
     # hai bên hiên cột (lan can con tiện nối từ cột ngoài vào tường)
     for sx in (-3.22, 3.22):
-        add_baluster_row(bm, (sx, y_port0 + 0.55), (sx, y_main0), z_plinth, z_plinth + 0.72, 4, r_post=0.055)
+        add_baluster_row(bm, (sx, y_port0 + 0.55), (sx, y_main0), z_plinth, z_plinth + 0.72, 3, r_post=0.055)
     # lan can con tiện giữa các cặp cột hiên ngoài
-    add_baluster_row(bm, (-3.00, y_port0 + 0.34), (-1.65, y_port0 + 0.34), z_plinth, z_plinth + 0.72, 4, r_post=0.055)
-    add_baluster_row(bm, (1.65, y_port0 + 0.34), (3.00, y_port0 + 0.34), z_plinth, z_plinth + 0.72, 4, r_post=0.055)
+    add_baluster_row(bm, (-3.00, y_port0 + 0.34), (-1.65, y_port0 + 0.34), z_plinth, z_plinth + 0.72, 3, r_post=0.055)
+    add_baluster_row(bm, (1.65, y_port0 + 0.34), (3.00, y_port0 + 0.34), z_plinth, z_plinth + 0.72, 3, r_post=0.055)
 
     # Lan can con tiện dọc 2 cánh trái/phải mặt tiền
     for x_a, x_b in [(-7.20, -5.65), (-5.40, -3.75), (3.75, 5.40), (5.65, 7.20)]:
-        add_baluster_row(bm, (x_a, y_main0 - 0.08), (x_b, y_main0 - 0.08), z_plinth, z_plinth + 0.72, 4, r_post=0.055)
+        add_baluster_row(bm, (x_a, y_main0 - 0.08), (x_b, y_main0 - 0.08), z_plinth, z_plinth + 0.72, 3, r_post=0.055)
         add_box_bounds(bm, min(x_a, x_b) - 0.12, min(x_a, x_b) + 0.12, y_main0 - 0.16, y_main0 + 0.05, z_plinth, z_plinth + 0.84)
 
     # 5. Cửa sổ vòm có khung & đố chữ thập (4 mặt tiền + 3 hông phải + 3 hông trái = 10 cửa)
@@ -325,15 +325,15 @@ def build_01_toa_truong():
             qz = z_plinth + 0.28 + k * 0.72
             add_box(bm, qx, qy, qz, 0.36, 0.36, 0.34)
     # dải diềm răng cưa (dentil) quanh mặt tiền & 2 hông
-    for dx in np.linspace(-x_main + 0.35, x_main - 0.35, 22):
+    for dx in np.linspace(-x_main + 0.35, x_main - 0.35, 14):
         if abs(dx) > x_port + 0.1:
-            add_box(bm, float(dx), y_main0 - 0.08, z_wall - 0.16, 0.22, 0.16, 0.22)
-    for dy in np.linspace(y_main0 + 0.35, y_main1 - 0.35, 11):
-        add_box(bm, x_main + 0.08, float(dy), z_wall - 0.16, 0.16, 0.22, 0.22)
-        add_box(bm, -x_main - 0.08, float(dy), z_wall - 0.16, 0.16, 0.22, 0.22)
-    for dy in np.linspace(y_main1 + 0.35, y_rear1 - 0.35, 6):
-        add_box(bm, x_rear + 0.08, float(dy), z_wall - 0.16, 0.16, 0.22, 0.22)
-        add_box(bm, -x_rear - 0.08, float(dy), z_wall - 0.16, 0.16, 0.22, 0.22)
+            add_box(bm, float(dx), y_main0 - 0.08, z_wall - 0.16, 0.26, 0.16, 0.22)
+    for dy in np.linspace(y_main0 + 0.35, y_main1 - 0.35, 7):
+        add_box(bm, x_main + 0.08, float(dy), z_wall - 0.16, 0.16, 0.26, 0.22)
+        add_box(bm, -x_main - 0.08, float(dy), z_wall - 0.16, 0.16, 0.26, 0.22)
+    for dy in np.linspace(y_main1 + 0.35, y_rear1 - 0.35, 4):
+        add_box(bm, x_rear + 0.08, float(dy), z_wall - 0.16, 0.16, 0.26, 0.22)
+        add_box(bm, -x_rear - 0.08, float(dy), z_wall - 0.16, 0.16, 0.26, 0.22)
 
     # 7. Trán tam giác sảnh trước (Pediment) + phào nổi (liền mạch tới nóc chính)
     ped_w = x_port + 0.28
@@ -396,8 +396,8 @@ def build_01_toa_truong():
         add_cyl(bm, math.cos(ang) * 0.56, y_mid + math.sin(ang) * 0.56, 8.22, 9.02, 0.085, 0.08, segs=6)
     add_cyl(bm, 0.0, y_mid, 9.02, 9.14, 0.75, 0.76, segs=8)
     # mái vòm nửa cầu + chóp bi đỉnh (z = 10.00)
-    add_uv_sphere(bm, 0.0, y_mid, 9.14, 0.68, 0.68, 0.66, u_segs=10, v_segs=6)
-    add_uv_sphere(bm, 0.0, y_mid, 9.88, 0.13, 0.13, 0.12, u_segs=8, v_segs=5)
+    add_uv_sphere(bm, 0.0, y_mid, 9.14, 0.68, 0.68, 0.66, u_segs=8, v_segs=5)
+    add_uv_sphere(bm, 0.0, y_mid, 9.88, 0.13, 0.13, 0.12, u_segs=6, v_segs=4)
 
     return finalize_bm(bm, "01-toa-truong")
 
@@ -708,7 +708,7 @@ def main():
         con = prep_concepts(name, mode)
         obj = builder()
         tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
-        assert tris <= 6000, f"{name}: {tris} tris vượt ngân sách 6000"
+        assert tris <= 5000, f"{name}: {tris} tris vượt ngân sách 5000"
         c3d.project_texture(obj, con, sharp=5.0, occlude=True)
         c3d.bake_to_uv(obj, os.path.join(ev_dir, f"{name}_albedo.png"), size=texsize, margin=8, samples=16)
         res = c3d.match([obj], con, ev_dir, res=512)

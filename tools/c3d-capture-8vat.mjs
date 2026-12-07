@@ -79,7 +79,8 @@ for (const [tag, vp] of [['doc', { width: 390, height: 844 }], ['ngang', { width
       const it = c.c3dProps.items[id];
       const [cx, cy, cz] = it.center;
       const d = it.camDist;
-      const a = it.obj.rotation.y - Math.PI * 0.22;
+      const offMap = { '04-cong-truong': -Math.PI * 0.72, '06-cay-dua': Math.PI * 0.45 };
+      const a = it.obj.rotation.y + (offMap[id] ?? -Math.PI * 0.22);
       c.camera.position.set(cx + Math.sin(a) * d, cy + d * 0.25, cz + Math.cos(a) * d);
       c.camera.lookAt(cx, cy, cz);
       c.renderer.setRenderTarget(null);
