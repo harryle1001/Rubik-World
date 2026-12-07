@@ -178,7 +178,7 @@ export function createAircraft(ctx) {
     K('vehicle_firetruck', [[AIR[0] + 76, GY, AIR[1] + 11, 1.8, Math.PI]]);
     K('vehicle_van', [[AIR[0] + 84, GY, AIR[1] + 13, 1.6, Math.PI / 2], [AIR[0] + 108.5, GY, AIR[1] + 13.5, 1.6, -Math.PI / 2]]);
     K('vehicle_delivery', [[AIR[0] + 66, GY, AIR[1] + 8.5, 1.6, Math.PI]]);
-    K('prop_traffic_cone', [[AIR[0] + 16, GY, AIR[1] + 25, 1], [AIR[0] + 24, GY, AIR[1] + 25, 1], [AIR[0] + 38, GY, AIR[1] + 25, 1], [AIR[0] + 46, GY, AIR[1] + 25, 1]]);
+    K('prop_traffic_cone', [[AIR[0] + 16, GY, AIR[1] + 22.5, 1], [AIR[0] + 24, GY, AIR[1] + 22.5, 1], [AIR[0] + 38, GY, AIR[1] + 22.5, 1], [AIR[0] + 46, GY, AIR[1] + 22.5, 1]]);
     K('prop_light_apron', [AIR[0] + 10, AIR[0] + 31, AIR[0] + 53, AIR[0] + 79].map(x => [x, GY, AIR[1] + 5.2, 12, Math.PI / 2]));
     // tháp điều khiển
     const tx = AIR[0] + 70, tz = AIR[1] + 5;
@@ -233,7 +233,7 @@ export function createAircraft(ctx) {
   // 3 máy bay đỗ ở sân đỗ: người chơi chọn để bay
   // 3 máy bay bánh xe + 1 thủy phi cơ Hải Âu (phao: đáp được cả trên mặt biển)
   [['chimlua', AIR[0] + 20], ['hoanggia', AIR[0] + 42], ['bacgio', AIR[0] + 64], ['hailau', AIR[0] + 86]].forEach(([k, x], i) => {
-    const pl = makePlane(STYLES[k]); pl.group.position.set(x, GY, AIR[1] + 20); pl.yaw = 0; pl.pitch = 0.1; pl.roll = 0;
+    const pl = makePlane(STYLES[k]); pl.group.position.set(x, GY, AIR[1] + 17); pl.yaw = 0; pl.pitch = 0.1; pl.roll = 0;
     pl.group.rotation.set(-0.1, 0, 0); scene.add(pl.group); pl.parked = true; pl.spin = 0; planes.push(pl);
   });
   // máy bay tự bay vòng quanh bầu trời (có phi công)
@@ -399,11 +399,51 @@ export function createAircraft(ctx) {
       : '✈️ <b>WASD/mũi tên</b>: ⬆ bay lên · ⬇ hạ thấp · ⬅➡ rẽ · <b>Shift</b> tăng tốc · <b>E</b> hạ cánh';
     setTimeout(() => ctx.toast(ctl + `<br>⭕ Bay xuyên <b>${NR} vòng vàng</b> · 🛬 đáp đúng đường băng để nhận ⭐` + (pl.style.kind === 'sea' ? '<br>🌊 Thủy phi cơ: đáp được cả trên mặt biển!' : ''), 6500), 2600);
   }
+  // đẩy nhân vật ra khỏi hình chiếu đặc của máy bay đang đỗ (tránh kẹt trong cánh rỗng / thân máy bay khi dịch chuyển hoặc hạ cánh)
+  const PARKED_BOXES = {
+    bi:   [[0, 0.15, 0.85, 3.9], [0, -3.45, 1.89, 0.55], [0, 1.15, 5.13, 0.92]],
+    mono: [[0, 0.15, 0.85, 3.9], [0, -3.45, 1.89, 0.55], [0, 0.95, 5.81, 1.09]],
+    sea:  [[0, 0.15, 0.85, 3.9], [0, -3.45, 1.89, 0.55], [-1.62, 0.6, 0.32, 3.05], [1.62, 0.6, 0.32, 3.05]],
+  };
+  function pushOutOBB(pp, yawPl, cx, cz, hw, hd) {
+    const c = Math.cos(yawPl), s = Math.sin(yawPl), dx = pp.x - cx, dz = pp.z - cz;
+    const lx = dx * c - dz * s, lz = dx * s + dz * c;
+    const ox = hw + 0.32 - Math.abs(lx), oz = hd + 0.32 - Math.abs(lz);
+    if (ox <= 0 || oz <= 0) return false;
+    let nx = lx, nz = lz;
+    if (ox < oz) nx = (lx >= 0 ? 1 : -1) * (hw + 0.38);
+    else nz = (lz >= 0 ? 1 : -1) * (hd + 0.38);
+    pp.x = cx + nx * c + nz * s; pp.z = cz - nx * s + nz * c;
+    return true;
+  }
+  function pushOutParked(pl) {
+    if (!pl.parked || player.vehicle) return;
+    const pp = player.pos, gp = pl.group.position;
+    if (Math.abs(pp.x - gp.x) > 8 || Math.abs(pp.z - gp.z) > 8) return;
+    const dy = pp.y - gp.y;
+    if (dy < -0.6 || dy > 1.7) return;
+    const yw = pl.yaw || 0, s = Math.sin(yw), c = Math.cos(yw), boxes = PARKED_BOXES[pl.style.kind] || PARKED_BOXES.mono;
+    for (let pass = 0; pass < 2; pass++) {
+      let moved = false;
+      for (let i = 0; i < boxes.length; i++) {
+        const b = boxes[i];
+        if (pushOutOBB(pp, yw, gp.x + b[0] * c + b[1] * s, gp.z - b[0] * s + b[1] * c, b[2], b[3])) moved = true;
+      }
+      if (!moved) break;
+    }
+    player.root.position.x = pp.x; player.root.position.z = pp.z;
+  }
   function leave() {
     const pl = me; if (!pl) return; me = null; phase = 'none'; pl.parked = true; pl.yaw = yaw; pl.pitch = 0.1;
-    const p = pl.group.position, onWater = ground(p.x, p.z) < W + 0.3;
+    const p = pl.group.position, onWater = ground(p.x, p.z) < W + 0.3, sea = pl.style.kind === 'sea';
     if (onWater) pl.group.rotation.set(0, yaw, 0); else { groundTilt(p.x, p.z, yaw); pl.group.rotation.set(-0.1 - GT.p, yaw, GT.r); }
-    const rx = -Math.cos(yaw), rz = Math.sin(yaw), x = p.x - rx * 4, z = p.z - rz * 4;
+    const cs = Math.cos(yaw), sn = Math.sin(yaw);
+    let x = p.x + cs * 6.8, z = p.z - sn * 6.8;
+    for (const [lx, lz] of [[6.8, 0], [-6.8, 0], [0, -5.2], [0, 5.2], [6.8, 3.2], [-6.8, 3.2]]) {
+      const tx = p.x + lx * cs + lz * sn, tz = p.z - lx * sn + lz * cs, tg = ground(tx, tz);
+      const okLand = (sea && tg < W + 0.3) || tg >= W - 0.4;
+      if (okLand && roofAt(tx, tz, 0.5) < tg + 0.5 && !(ctx.collide && ctx.collide.blocked(tx, tz, tg, tg))) { x = tx; z = tz; break; }
+    }
     player.vehicle = null; player.teleport(x, z, Math.max(ground(x, z), onWater ? W : -99)); player.setRot && player.setRot(yaw); player.cam.yaw = yaw + Math.PI;
     player.root.quaternion.identity(); player.root.rotation.y = yaw; // FOV trở lại dần trong update(); camera người chơi tự hoà từ vị trí này (player.js)
     setUI(false); ringMesh.visible = false; if (myEng && myEng.isPlaying) myEng.stop();
@@ -546,8 +586,8 @@ export function createAircraft(ctx) {
     const pp = player.pos;
     if (!welcomed && inAir(pp.x, pp.z)) { welcomed = true; ctx.toast(`✈️ <b>Sân bay Cánh Diều</b>: chọn 1 chiếc máy bay cổ điển, ${PRESS} để bay khắp đảo · bay xuyên ${NR} vòng · đáp đúng đường băng nhận ⭐!`, 6500); }
     if (player.vehicle) return;
-    let best = null, bd = 5.5;
-    for (const pl of planes) if (pl.parked) { const d = Math.hypot(pl.group.position.x - pp.x, pl.group.position.z - pp.z); if (d < bd && Math.abs(pl.group.position.y - pp.y) < 4) { bd = d; best = pl; } }
+    let best = null, bd = 7.2;
+    for (const pl of planes) if (pl.parked) { pushOutParked(pl); const d = Math.hypot(pl.group.position.x - pp.x, pl.group.position.z - pp.z); if (d < bd && Math.abs(pl.group.position.y - pp.y) < 4) { bd = d; best = pl; } }
     const lic = !ctx.eco || ctx.eco.owns('ride-plane');   // 🔒 Bằng lái máy bay mua ở 🛒 Cửa hàng (economy/catalog.js)
     if (best) ctx.offer(lic ? best.label || (best.label = '✈️ Lái máy bay ' + best.style.name) : '✈️ Lái máy bay 🔒', lic ? best.boardFn || (best.boardFn = () => board(best)) : () => ctx.eco.locked('ride-plane'), 7);
   }
