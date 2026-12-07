@@ -69,3 +69,6 @@
 12:58:05 7/12/2026 ✓ sea-pontoon: ✓ ảnh ánh sáng sea-pontoon: 1 lưới, 528 đỉnh, 8192px × 8192 mẫu, TB 0.463 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 8.1s, nướng 158.7s, tổng 195.7s → client/assets/baked/sea-pontoon-lm.webp
 13:21:15 7/12/2026 ✓ academy-north: ✓ ảnh ánh sáng academy-north: 3 lưới, 13356 đỉnh, 8192px × 8192 mẫu, TB 0.201 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 22.6s, nướng 11514.4s, tổng 11584.9s → client/assets/baked/academy-north-lm.webp
 13:24:22 7/12/2026 BẮT ĐẦU 1 khu · 8192px × 8192 mẫu → thu về 4096
+13:31:30 7/12/2026 ✓ region-future: ✓ ảnh ánh sáng region-future: 1 lưới, 13161 đỉnh, 8192px × 8192 mẫu, TB 0.364 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 13s, nướng 358.5s, tổng 421.6s → client/assets/baked/region-future-lm.webp
+13:31:30 7/12/2026 HẾT
+13:32:00 7/12/2026 ✓ academy-forest: ✓ ảnh ánh sáng academy-forest: 14 lưới, 78180 đỉnh, 8192px × 8192 mẫu, TB 0.495 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 2s, nướng 4264.4s, tổng 4393.7s → client/assets/baked/academy-forest-lm.webp
