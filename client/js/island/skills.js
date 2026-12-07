@@ -131,7 +131,7 @@ export function createSkills(ctx, { S, save, addXP, prof }) {
 #stBook .hint{font-size:12px;opacity:.75;margin:5px 0}`;
   document.head.appendChild(css);
   const queue = []; let scr = null, waitT = 0;
-  const busy = () => !!document.getElementById('lnCard') || !!document.getElementById('mgCard') || document.body.classList.contains('st-cut') || !!(ctx.intro && ctx.intro.open) || !!document.querySelector('#stBook:not([hidden])');
+  const busy = () => !!document.getElementById('lnCard') || !!document.getElementById('mgCard') || document.body.classList.contains('st-cut') || !!(ctx.intro && ctx.intro.open) || !!document.querySelector('#stBook:not([hidden])') || !!document.querySelector('#brightBox:not([hidden])') || !!document.querySelector('#moreMenu:not([hidden])');
   function levelUp(L0, L1) { queue.push([L0, L1]); }
   function show([L0, L1]) {
     const nodes = BRANCHES.flatMap(B => B.nodes.filter(n => n.lv.some(v => v > L0 && v <= L1)).map(n => `${n.i} <b>${n.n}</b> · ${B.i} ${B.n}`));

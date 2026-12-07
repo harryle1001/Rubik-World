@@ -54,12 +54,14 @@ body.rs-modal #brightBox{display:none}
   btn.onclick = () => { box.hidden = !box.hidden; };
   addEventListener('pointerdown', e => { if (!box.hidden && !box.contains(e.target) && e.target !== btn) box.hidden = true; }, true);   // chạm ra ngoài → đóng
   addEventListener('keydown', e => {
-    if (e.code === 'BracketLeft') { set(v - 0.05); box.hidden = false; }
+    if (e.code === 'Escape' && !box.hidden) box.hidden = true;
+    else if (e.code === 'BracketLeft') { set(v - 0.05); box.hidden = false; }
     else if (e.code === 'BracketRight') { set(v + 0.05); box.hidden = false; }
   });
 
   // mỗi khung: phơi sáng = gốc × mức người chơi chọn × bù đêm (đêm sáng thêm tối đa 1/φ³ ≈ 0,24: đã có ánh trời lam, giữ đêm dịu)
   function update() {
+    if (!box.hidden && document.body.classList.contains('rs-modal')) box.hidden = true;
     const night = ctx.sky ? ctx.sky.state.night : 0;
     renderer.toneMappingExposure = base * v * (1 + night * 0.38);   // đêm sáng bù 1/φ² để vẫn thấy cảnh vật
   }
