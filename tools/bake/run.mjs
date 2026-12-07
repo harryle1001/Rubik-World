@@ -126,7 +126,7 @@ async function detectChangedZones(url) {
             await page.waitForFunction(r => !!window.__island.scene.getObjectByName(r) && !window.__island.zoneBusy, Z.ready, { timeout: 45000, polling: 250 }).catch(() => false);
           }
           await page.waitForTimeout(already ? 700 : 1800);
-          const info = await page.evaluate(async ({ zone, root }) => {
+          const info = await page.evaluate(async ({ zone, root, hasLmFlag }) => {
             const B = await import('/js/island/baked.js');
             const scene = window.__island.scene, r = scene.getObjectByName(root);
             const sceneDetails = [];
@@ -139,16 +139,6 @@ async function detectChangedZones(url) {
             const keys = B.bakeKeys(r);
             let stale = 0;
             try {
-              const res = await fetch(`/assets/baked/${zone}.json`);
-              if (res.ok) {
-                const meta = await res.json();
-                for (const { key, mesh } of keys) {
-                  const e = meta.meshes?.[key];
-                  if (e && (e.n !== mesh.geometry.attributes.position.count || e.hash !== B.geoHash(mesh.geometry))) stale++;
-                }
-              } else {
-                stale = keys.length;
-              }
               const rlm = await fetch(`/assets/baked/${zone}.lm.json`);
               if (rlm.ok) {
                 const lmm = await rlm.json();
@@ -160,12 +150,26 @@ async function detectChangedZones(url) {
               } else {
                 stale = Math.max(stale, keys.length);
               }
+              if (!hasLmFlag) {
+                const res = await fetch(`/assets/baked/${zone}.json`);
+                if (res.ok) {
+                  const meta = await res.json();
+                  for (const { key, mesh } of keys) {
+                    const e = meta.meshes?.[key];
+                    if (e && (e.n !== mesh.geometry.attributes.position.count || e.hash !== B.geoHash(mesh.geometry))) stale++;
+                  }
+                } else {
+                  stale = Math.max(stale, keys.length);
+                }
+              }
             } catch { stale = Math.max(stale, keys.length); }
             return { stale, hasDetail, sceneDetails };
-          }, { zone, root: Z.root });
+          }, { zone, root: Z.root, hasLmFlag: has('lm') });
           if (info.stale > 0) mark(zone, `đổi hình (${info.stale} lưới)`);
-          if (info.hasDetail) mark(zone, 'có *-detail');
-          for (const dName of info.sceneDetails) if (DETAIL_TO_ZONE[dName]) mark(DETAIL_TO_ZONE[dName], `có ${dName}`);
+          if (!has('lm')) {
+            if (info.hasDetail) mark(zone, 'có *-detail');
+            for (const dName of info.sceneDetails) if (DETAIL_TO_ZONE[dName]) mark(DETAIL_TO_ZONE[dName], `có ${dName}`);
+          }
           break;
         } catch (e) {
           console.warn(`! lỗi rà ${zone} (lần ${tries + 1}), mở lại trang:`, e.message.split('\n')[0]);
