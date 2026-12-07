@@ -69,7 +69,7 @@ export async function playIntro(ctx, { first = false } = {}) {
     Promise.race([vrmReady, tmo(500)]),
   ]);
   if (done) { SI.stage(null); return; }   // bỏ qua lúc đang chuẩn bị
-  if (!S) return finish(true);
+  if (!S) { SI.stage(null); return finish(true); }
   const X = S.X, Z = S.Z, Y0 = S.Y, V = (x, y, z) => new THREE.Vector3(X(x), Y0 + y, Z(z));
   ctx.freeCam = true; P.frozen = true;
   if (ctx.sky) ctx.sky.state.lock = 16.8;   // chiều nắng vàng
