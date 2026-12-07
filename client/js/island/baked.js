@@ -54,6 +54,8 @@ async function loadLightmap(zone, meta) {
     const lmMeta = await rj.json(), uv = new Uint16Array(await rb.arrayBuffer());
     const tex = await new THREE.TextureLoader().loadAsync(`/assets/baked/${zone}-lm.webp`);
     tex.channel = 1; tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = true; tex.anisotropy = 4;   // UV Blender gốc dưới-trái (không lật v như glTF)
+    const isl = typeof window !== 'undefined' && window.__island;
+    if (isl && isl.idle && isl.upload) isl.idle(() => isl.upload(tex));
     return { meta: lmMeta, uv, tex, mats: new Map() };
   } catch { return null; }
 }
@@ -88,6 +90,7 @@ export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
     for (let v = 0; v < e.n; v++) { const f = 1 - kk * (1 - bin[e.off + v] / 255); c[v * isz] *= f; c[v * isz + 1] *= f; c[v * isz + 2] *= f; }
     col.needsUpdate = true; done.add(g); applied++;
   }
+  if (lit > 0) { const isl = typeof window !== 'undefined' && window.__island; if (isl && isl.warmed && isl.prewarm) isl.prewarm(root); }
   if (skipped) console.warn(`[baked] ${zone}: ${skipped} lưới đã đổi hình — chạy lại node tools/bake/run.mjs --zone=${zone}`);
   return { zone, applied, skipped, lit };
 }

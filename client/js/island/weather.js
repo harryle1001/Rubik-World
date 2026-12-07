@@ -98,9 +98,10 @@ export function createWeather(ctx) {
 
   // ---------- Mặt đất ướt + vũng nước (vá shader nền đất) ----------
   const WET = { uWet: { value: 0 }, uRainNow: { value: 0 }, uWT: WIND.uTime, uCloudSh: { value: 0 }, uSeason: WIND.uSeason, uSnowCov: { value: 0 } };   // uSnowCov: tuyết phủ trắng mặt hướng lên // uCloudSh: bóng mây trôi trên mặt đất
-  const patched = new Set(); let scanT = 0, scans = 0;
-  function patchGrounds() {
-    scene.traverse(o => {
+  const patched = new Set(); let scanT = 0, scans = 0, lastSceneCh = -1;
+  function patchGrounds(root = scene) {
+    let dirtied = false;
+    root.traverse(o => {
       const m = o.material; if (!o.isMesh || o.isInstancedMesh || !m || !m.isMeshToonMaterial || !m.vertexColors || patched.has(m) || m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) return;
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius < 18) return;
       patched.add(m);
@@ -123,8 +124,9 @@ export function createWeather(ctx) {
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.37, 0.46) + rip * 0.035, pud * 0.85 * smoothstep(0.85, 0.97, vUp));
           }`);
       };
-      m.customProgramCacheKey = () => 'wet'; m.needsUpdate = true;
+      m.customProgramCacheKey = () => 'wet'; m.needsUpdate = true; dirtied = true;
     });
+    if (dirtied && ctx.warmed && ctx.prewarm && root === scene) ctx.prewarm(scene);
   }
 
   // ---------- Âm thanh tổng hợp: mưa, gió (vòng lặp nhiễu), sấm ----------
@@ -201,7 +203,7 @@ export function createWeather(ctx) {
     rg.setDrawRange(0, DROPS[L] * 2);   // (trước đây dòng này nằm lẫn trong chú thích → luôn vẽ đủ 3200 hạt ở mọi mức)
     WET.uSnowCov.value = cur.cov; WET.uWet.value = cur.wet; WET.uRainNow.value = cur.r; { const wm = ctx.terrain.water && ctx.terrain.water.mat; if (wm && wm.uniforms.uCloudR) wm.uniforms.uCloudR.value = (ctx.qualityLevel || 0) >= 2 ? 0 : 0.236 + cur.c * 0.5; }   // ⚡ Mượt (mức ≥ 2): tắt mây phản chiếu, bóng mây
     WET.uCloudSh.value = (ctx.qualityLevel || 0) >= 2 ? 0 : day * (1 - S.state.low * 0.6) * (0.1 + cur.c * 0.22) * (1 - cur.r * 0.8);
-    if ((scanT -= dt) <= 0 && scans < 25) { scanT = 3; scans++; patchGrounds(); } // nền thị trấn dựng sau → quét vài lần
+    if ((scanT -= dt) <= 0 && scans < 12) { scanT = 3; if (scans === 0 || scene.children.length !== lastSceneCh) { lastSceneCh = scene.children.length; scans++; patchGrounds(); } } // nền thị trấn dựng sau → chỉ quét khi cảnh có nhóm mới
 
     // giông: chớp lóe + sấm đến muộn theo khoảng cách (ánh sáng nhanh hơn âm thanh)
     if (T.bolt && cur.c > 0.8 && (st.boltT -= dt) <= 0) {
@@ -238,5 +240,5 @@ export function createWeather(ctx) {
       A.wind.g.gain.setTargetAtTime(cur.w * cur.w * 0.18 * (0.7 + 0.3 * Math.sin(t * 0.7)), now, 0.5); A.wind.fl.frequency.setTargetAtTime(260 + 260 * cur.w + 120 * Math.sin(t * 0.43), now, 0.5);
     }
   }
-  return { update, set, cur, st, get type() { return st.type; }, get season() { return season(); }, setSeason: s => { seasonLock = SEASON_W[s] ? s : null; } };
+  return { update, set, patchGrounds, cur, st, get type() { return st.type; }, get season() { return season(); }, setSeason: s => { seasonLock = SEASON_W[s] ? s : null; } };
 }
