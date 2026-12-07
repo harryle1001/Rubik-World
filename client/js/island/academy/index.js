@@ -182,6 +182,11 @@ export function createAcademy(ctx) {
   let isle = null, planted = false; const boxes = ctx.boxes = ctx.boxes || [];
   const P = new THREE.Vector3(); let hallHi = false;
   let building = false;
+  function unbuildAll(I) {
+    spells.unbuild(); content.unbuild(); for (const x of extras) x.unbuild(); guide.unbuild(); ext.unbuild(); broom.unbuild(); life.unbuild(); for (const x of v3) x.unbuild();
+    if (I) { for (const b of I.castle.boxes) { const k = boxes.indexOf(b); if (k >= 0) boxes.splice(k, 1); } I.dispose(); }
+    if (!interior.inside) interior.dispose();
+  }
   function* buildSteps() {   // mỗi bước 1 phần (yield = nhường khung); isle chỉ gán khi xong hết → update() không chạy với khu dở dang
     const I = yield* buildIslandSteps(ctx); boxes.push(...I.castle.boxes); yield; I.atmos = createAtmos(ctx, I.group); yield;
     spells.build(I.group); yield; content.build(); yield;
@@ -190,13 +195,15 @@ export function createAcademy(ctx) {
     for (const x of v3) { x.build(); yield; }
     if (!planted) { plantIsland(ctx); planted = true; }
     applyBaked('academy', I.group);
-    isle = I; if (ctx.prewarm) return ctx.prewarm();   // biên dịch shader/tải texture phần mới (chia khung) trước khi tới gần
+    isle = I;
+    const pp = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? ctx.camera.position : player.pos, [lu, lv] = toLocal(pp.x, pp.z);
+    if (Math.max(0, isleDist(lu, lv)) <= UNLOAD && ctx.prewarm) return ctx.prewarm();   // chỉ biên dịch trước khi người chơi vẫn ở gần
   }
   function stream() {
     const p = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? ctx.camera.position : player.pos;
     const [u, v] = toLocal(p.x, p.z), d = Math.max(0, isleDist(u, v));
-    if (!isle && !building && d < LOAD) { building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; (ctx.slice ? ctx.slice(buildSteps()).then(ctx.settle) : Promise.resolve([...buildSteps()])).finally(() => { building = false; ctx.zoneBusy--; }); }   // dựng dần (smooth.js): mỗi khung ≤ ngân sách, không khựng 1,8 s
-    else if (isle && d > UNLOAD) { spells.unbuild(); content.unbuild(); for (const x of extras) x.unbuild(); guide.unbuild(); ext.unbuild(); broom.unbuild(); life.unbuild(); for (const x of v3) x.unbuild(); for (const b of isle.castle.boxes) { const k = boxes.indexOf(b); if (k >= 0) boxes.splice(k, 1); } isle.dispose(); isle = null; if (!interior.inside) interior.dispose(); }
+    if (!isle && !building && d < LOAD) { building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; (ctx.slice ? ctx.slice(buildSteps()).then(ctx.settle) : Promise.resolve([...buildSteps()])).catch(e => { console.error('academy build', e); unbuildAll(isle); isle = null; }).finally(() => { building = false; ctx.zoneBusy--; }); }   // dựng dần (smooth.js): mỗi khung ≤ ngân sách, không khựng 1,8 s
+    else if (isle && d > UNLOAD) { unbuildAll(isle); isle = null; }
     far.moundOn = !isle;
     if (isle) isle.castle.group.visible = far.dist < 296 + 89;
     if (isle && !doorG) doorG = buildDoors(); if (doorG) doorG.visible = !!isle;
