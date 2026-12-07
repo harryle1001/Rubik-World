@@ -1,20 +1,22 @@
 {
  "sum": {
   "mobile": false,
-  "spots": 0,
+  "frozen": false,
+  "spots": 16,
   "skipped": 0,
-  "dashes": 0,
-  "pen": 0,
-  "deep": 0,
-  "lowStep": 0,
-  "doors": 0,
+  "dashes": 198,
+  "moved": 198,
+  "pen": 1,
+  "deep": 4,
+  "lowStep": 2,
+  "doors": 2,
   "doorStuck": 0,
   "modes": [
    "run",
    "bike",
    "broom"
   ],
-  "minutes": 0.8,
+  "minutes": 11.1,
   "errors": [
    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
@@ -22,9 +24,418 @@
    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
   ]
  },
- "spots": [],
- "pens": [],
- "deeps": [],
- "doors": [],
+ "spots": [
+  {
+   "name": "E (Làng nổi trên biển)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    271,
+    271,
+    1.1
+   ],
+   "cands": 30,
+   "dashes": 18,
+   "moved": 18,
+   "pen": 0,
+   "deep": 4
+  },
+  {
+   "name": "E (Làng nổi trên biển)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    271,
+    311,
+    1.1
+   ],
+   "cands": 28,
+   "dashes": 12,
+   "moved": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "E (Làng nổi trên biển)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    291.2,
+    291.3,
+    1.1
+   ],
+   "cands": 33,
+   "dashes": 12,
+   "moved": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "reg:coral (Quần đảo San Hô)",
+   "kind": "outdoor",
+   "zone": "Quần đảo San Hô",
+   "at": [
+    25,
+    605,
+    1.1
+   ],
+   "cands": 9,
+   "dashes": 12,
+   "moved": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "reg:coral (Quần đảo San Hô)",
+   "kind": "outdoor",
+   "zone": "Quần đảo San Hô",
+   "at": [
+    45,
+    645,
+    2.6
+   ],
+   "cands": 13,
+   "dashes": 6,
+   "moved": 6,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "reg:coral (Quần đảo San Hô)",
+   "kind": "outdoor",
+   "zone": "Quần đảo San Hô",
+   "at": [
+    45,
+    665,
+    3.3
+   ],
+   "cands": 13,
+   "dashes": 18,
+   "moved": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "mp:Hải đăng Mũi Sóng",
+   "kind": "outdoor",
+   "zone": "Hải đăng Mũi Sóng",
+   "at": [
+    -373,
+    407,
+    5.8
+   ],
+   "cands": 39,
+   "dashes": 6,
+   "moved": 6,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "mp:Hải đăng Mũi Sóng",
+   "kind": "outdoor",
+   "zone": "Hải đăng Mũi Sóng",
+   "at": [
+    -353,
+    387,
+    5
+   ],
+   "cands": 41,
+   "dashes": 12,
+   "moved": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "mp:Hải đăng Mũi Sóng",
+   "kind": "outdoor",
+   "zone": "Hải đăng Mũi Sóng",
+   "at": [
+    -353,
+    407,
+    5
+   ],
+   "cands": 35,
+   "dashes": 12,
+   "moved": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "mp:Làng chài Vịnh Én",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    162.9,
+    137,
+    1.2
+   ],
+   "cands": 32,
+   "dashes": 18,
+   "moved": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "mp:Làng chài Vịnh Én",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    206.3,
+    140.7,
+    1.2
+   ],
+   "cands": 27,
+   "dashes": 18,
+   "moved": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "mp:Làng chài Vịnh Én",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    195,
+    21.3,
+    1.2
+   ],
+   "cands": 36,
+   "dashes": 18,
+   "moved": 18,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "islet (Đảo Đồi Thông)",
+   "kind": "outdoor",
+   "zone": "Đảo Đồi Thông",
+   "at": [
+    -551,
+    -192,
+    42.6
+   ],
+   "cands": 5,
+   "dashes": 6,
+   "moved": 6,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "islet (Đảo Đồi Thông)",
+   "kind": "outdoor",
+   "zone": "Đảo Đồi Thông",
+   "at": [
+    -551,
+    -172,
+    38
+   ],
+   "cands": 5,
+   "dashes": 12,
+   "moved": 12,
+   "pen": 0,
+   "deep": 0
+  },
+  {
+   "name": "islet (Đảo Đồi Thông)",
+   "kind": "outdoor",
+   "zone": "Đảo Đồi Thông",
+   "at": [
+    -551.2,
+    -131.7,
+    8.2
+   ],
+   "cands": 5,
+   "dashes": 6,
+   "moved": 6,
+   "pen": 1,
+   "deep": 0
+  },
+  {
+   "name": "Hải đăng (trong tháp)",
+   "kind": "interior",
+   "zone": "Hải đăng Mũi Sóng",
+   "at": [
+    -361.7,
+    396.6,
+    5
+   ],
+   "cands": 37,
+   "dashes": 12,
+   "moved": 12,
+   "pen": 0,
+   "deep": 0
+  }
+ ],
+ "pens": [
+  {
+   "spot": "islet (Đảo Đồi Thông)",
+   "zone": "Đảo Đồi Thông",
+   "mode": "broom",
+   "slant": 0,
+   "target": "nature-pineTall",
+   "hit": {
+    "d": 0.23864845284800376,
+    "x": -564.6441089380344,
+    "y": 9.176000793223528,
+    "z": -133.45618448453192,
+    "name": "nature-pineTall",
+    "par": "",
+    "inst": 2,
+    "from": [
+     -564.4074742261963,
+     -133.4252474969594,
+     8.176000793223528
+    ],
+    "to": [
+     -564.7891005047874,
+     -133.4751402931024,
+     8.176000793223528
+    ],
+    "h": 1,
+    "t": 1.6136170773073104,
+    "v": 12.01669699997512
+   },
+   "shot": "01-xuyen-broom-nature-pineTall.png"
+  }
+ ],
+ "deeps": [
+  {
+   "spot": "E (Làng nổi trên biển)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0.61,
+   "hit": {
+    "d": 0.2022097734666204,
+    "x": 273.0467999719398,
+    "y": 0.11552630596424562,
+    "z": 267.41063071350544,
+    "name": "lang-noi-detail-solid",
+    "par": "lang-noi-detail",
+    "at": [
+     273.0467999719398,
+     267.2084209400388,
+     -0.48447369403575435
+    ],
+    "t": 1.3499999999999956
+   }
+  },
+  {
+   "spot": "E (Làng nổi trên biển)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "hit": {
+    "d": 0.22122984250943967,
+    "x": 265.9355688642786,
+    "y": 0.21276072630873943,
+    "z": 271.8853013604825,
+    "name": "lang-noi-detail-solid",
+    "par": "lang-noi-detail",
+    "at": [
+     266.09200198611785,
+     272.0417344823218,
+     -0.38723927369126054
+    ],
+    "t": 1.0499999999999963
+   }
+  },
+  {
+   "spot": "E (Làng nổi trên biển)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0.61,
+   "hit": {
+    "d": 0.13647764116637973,
+    "x": 265.8242223611048,
+    "y": 0.3067934119914806,
+    "z": 270.90136744069315,
+    "name": "lang-noi-detail-solid",
+    "par": "lang-noi-detail",
+    "at": [
+     265.96070000227115,
+     270.90136744069315,
+     -0.2932065880085194
+    ],
+    "t": 1.2999999999999963
+   }
+  },
+  {
+   "spot": "E (Làng nổi trên biển)",
+   "zone": "",
+   "mode": "bike",
+   "slant": 0,
+   "hit": {
+    "d": 0.22810310253031807,
+    "x": 270.9056890794796,
+    "y": 1.7000000000000002,
+    "z": 269.3278019348327,
+    "name": "lang-noi-detail-solid",
+    "par": "lang-noi-detail",
+    "at": [
+     270.7443958288707,
+     269.48909518544156,
+     1.1
+    ],
+    "t": 1.3000000000000185
+   }
+  }
+ ],
+ "doors": [
+  {
+   "name": "Hải đăng cửa tháp",
+   "dir": 0,
+   "past": 1.31,
+   "ok": true,
+   "L": 0.59,
+   "pen": null
+  },
+  {
+   "name": "Hải đăng cửa tháp",
+   "dir": 1,
+   "past": 0.9,
+   "ok": true,
+   "L": 0.5,
+   "pen": null
+  }
+ ],
+ "lows": [
+  {
+   "spot": "E (Làng nổi trên biển)",
+   "zone": "",
+   "mode": "run",
+   "hit": {
+    "d": 0.07797183067130702,
+    "x": 269.93748237671895,
+    "y": 1.55,
+    "z": 271.3113491796902,
+    "name": "lang-noi-detail-solid",
+    "par": "lang-noi-detail",
+    "at": [
+     269.85,
+     271.36937208438707,
+     1.1
+    ]
+   }
+  },
+  {
+   "spot": "mp:Hải đăng Mũi Sóng",
+   "zone": "Hải đăng Mũi Sóng",
+   "mode": "run",
+   "hit": {
+    "d": 3.632307166211538,
+    "x": -361.18825547918874,
+    "y": 5.449999999999999,
+    "z": 387.9298420075114,
+    "name": "kit-barrels",
+    "par": "",
+    "inst": 0,
+    "at": [
+     2141.5,
+     1599.2,
+     21.05
+    ]
+   }
+  }
+ ],
  "okShots": 0
 }
