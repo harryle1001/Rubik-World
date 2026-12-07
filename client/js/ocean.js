@@ -355,6 +355,8 @@ function warm() {
   const pmWet1 = weather.patchWet(toon('#ffffff', { vertexColors: true, unique: true }));
   const pmWet2 = weather.patchWet(toon('#ffffff', { vertexColors: true, transparent: true, opacity: 0.9, unique: true }));
   const pmWet3 = weather.patchWet(toon('#ffffff', { vertexColors: true, side: THREE.DoubleSide, unique: true }));
+  const pmWet4 = weather.patchWet(toon('#ffffff', { map: px1, emissiveMap: px1, emissive: '#ffffff', vertexColors: true, unique: true }));
+  const pmWet5 = weather.patchWet(toon('#ffffff', { map: px1, vertexColors: true, unique: true }));
   const pmCut = cutawayMat({ uP: { value: new THREE.Vector3() }, uC: { value: new THREE.Vector3() } });
   const pmBasicNF = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, side: THREE.BackSide });
   const pmBasicNFT = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, transparent: true });
@@ -371,7 +373,7 @@ function warm() {
   const pmPtT = new THREE.PointsMaterial({ size: 1, transparent: true });
   const preStone = stoneMaterial(lookChoice());
   const px = player.pos.x, py = player.pos.y + 0.5, pz = player.pos.z, cWhite = new THREE.Color('#ffffff');
-  const mats = [preStone, pm1, pm1b, pmAlpha, preAlphaF, preAlphaB, pmAlphaT, pmAlphaTB, pmToonUVVC, pmToonUVEM, pmWet1, pmWet2, pmWet3, pmCut, pmToonDS, pmToonVCT, pm2, pm3, matV(), archMat({ ground: -99 }), winMaterial(), pm4, pm5, pm6, pm7, pmBasic, pmBasicNF, pmBasicNFT, pmBasicNFTB, pmBasicT, pmBasicDS, pmBasicVCTDS, pmBasicBackT, pmBasicMap, pmBasicMapT, pmBasicMapDS, pmBasicBack, pm8, pmLamb, pmLambVCT, pmLambVCTB, pmLambVCTF, pmPhong, pmPhongPlain];
+  const mats = [preStone, pm1, pm1b, pmAlpha, preAlphaF, preAlphaB, pmAlphaT, pmAlphaTB, pmToonUVVC, pmToonUVEM, pmWet1, pmWet2, pmWet3, pmWet4, pmWet5, pmCut, pmToonDS, pmToonVCT, pm2, pm3, matV(), archMat({ ground: -99 }), winMaterial(), pm4, pm5, pm6, pm7, pmBasic, pmBasicNF, pmBasicNFT, pmBasicNFTB, pmBasicT, pmBasicDS, pmBasicVCTDS, pmBasicBackT, pmBasicMap, pmBasicMapT, pmBasicMapDS, pmBasicBack, pm8, pmLamb, pmLambVCT, pmLambVCTB, pmLambVCTF, pmPhong, pmPhongPlain];
   const keepMats = [...mats, pmPt, pmPtPlain, pmPtVC, pmPtNoFog, pmPtT, pmSprite, px1, nx1];
   for (const m of mats) {
     const o = new THREE.Mesh(preGeo, m); o.position.set(px, py, pz); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; preGrp.add(o);
@@ -388,7 +390,7 @@ function warm() {
   skPlainVA.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 4));
   const skBone = new THREE.Bone(); skBone.position.set(px, py, pz); preGrp.add(skBone);
   const skel = new THREE.Skeleton([skBone]);
-  for (const [g, m] of [[skGeo, pm1b], [skGeo, pmAlpha], [skGeo, pmBasicBack], [skPlain, pm1b], [skPlain, preAlphaF], [skPlain, pmAlpha], [skPlain, preAlphaB], [skPlainVA, pmToonUVVC]]) {
+  for (const [g, m] of [[skGeo, pm1b], [skGeo, pmAlpha], [skGeo, pmBasicBack], [skPlain, pm1b], [skPlain, preAlphaF], [skPlain, pmAlpha], [skPlain, preAlphaB], [skPlain, pmToonVCT], [skPlain, pmBasicBackT], [skPlainVA, pmToonUVVC]]) {
     const sm = new THREE.SkinnedMesh(g, m);
     sm.bind(skel);
     sm.castShadow = sm.receiveShadow = true; sm.frustumCulled = false; preGrp.add(sm);

@@ -14,7 +14,7 @@ import { FOREST, CLIFF, lakeAt, forestDist, toWorld, toLocal, PLAT } from './pla
 import { L as CL } from './castle.js';
 import { applyBaked } from '../baked.js';
 import { freeAll } from '../free.js';
-import { buildDetail as buildForestDetail } from '../detail/acad-forest.js';
+import { buildDetail as buildForestDetail, buildDetailSteps as buildForestDetailSteps } from '../detail/acad-forest.js';
 
 const FL = FOREST.lake, M = CFG.isMobile, GA = Math.PI * (3 - Math.sqrt(5));
 const LOAD = 233, UNLOAD = 377;
@@ -153,7 +153,7 @@ export function createForest(ctx) {
     const fmat = new THREE.PointsMaterial({ size: 0.34, map: glowTex, color: '#d8ff9a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     const flies = new THREE.Points(fg, fmat); flies.frustumCulled = false; group.add(flies);
     yield;
-    buildForestDetail(ctx, group); yield;
+    yield* buildForestDetailSteps(ctx, group); yield;
     scene.add(group);
     fObj = { group, glowMat, glowMush, runeMat, mist, ms, fp, fg, fmat, seed, setVines, fl, fcol, get flowers() { return flowers; }, lampPts: glowP };
     for (const p of plugs) { if (p.buildSteps) yield* p.buildSteps(fObj); else p.build && p.build(fObj); yield; }

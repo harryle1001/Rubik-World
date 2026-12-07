@@ -28,7 +28,7 @@ export function create(ctx, magic, { toWorld }) {
   let G = null, board = null, boardC = null;
 
   // ---------- sân (greybox gộp: 1 mesh tô màu đỉnh + 1 mesh phát sáng) ----------
-  function build() {
+  function* buildSteps() {
     const b = new Batch(), gl = new Batch(), stone = '#8d8496', wood = '#6e4a30';
     for (const end of [-1, 1]) PITCH.hoopX.forEach((x, i) => {
       const y = W + PITCH.hoopY[i], z = end * PITCH.hl;
@@ -43,19 +43,23 @@ export function create(ctx, magic, { toWorld }) {
       b.cone(x, 25.5, z, 4.6, 6.8, '#4f3a6e', 8);
       HOUSES.forEach((h, k) => { const a = k * Math.PI / 2 + Math.PI / 4; b.add(new THREE.BoxGeometry(1.3, 3.4, 0.08), h.col, x + Math.cos(a) * 2.7, 18.5, z + Math.sin(a) * 2.7, -a + Math.PI / 2); });
     }
+    yield;
     for (let k = 0; k < 34; k++) {                                                           // phao đèn viền sân
       const a = k / 34 * Math.PI * 2, x = Math.sin(a) * (PITCH.hw + 3), z = Math.cos(a) * (PITCH.hl + 8);
       b.cyl(x, W - 0.4, z, 0.4, 0.7, '#3a3344', 6); gl.box(x - 0.2, x + 0.2, W + 0.3, W + 0.75, z - 0.2, z + 0.2, '#ffe3a0');
     }
     G = new THREE.Group(); G.name = 'academy-pitch'; G.position.set(OX, 0, OZ);
     const m1 = new THREE.Mesh(b.build(), matV()); m1.castShadow = m1.receiveShadow = true;
+    yield;
     const m2 = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
     boardC = document.createElement('canvas'); boardC.width = 512; boardC.height = 128;
     board = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(boardC), depthWrite: false })); board.scale.set(21, 5.25, 1); board.position.set(0, W + 55, 0);
     G.add(m1, m2, board); for (const m of G.children) { m.updateMatrix(); m.matrixAutoUpdate = false; }
     scene.add(G); drawBoard();
+    yield;
     applyBaked('academy-pitch', G);
   }
+  function build() { for (const _ of buildSteps()); }
   function unbuild() { if (!G) return; if (M) endMatch(true); if (R) endRings(true); scene.remove(G); G.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); } }); G = null; }
   function drawBoard() {
     if (!boardC) return; const k = boardC.getContext('2d'); k.clearRect(0, 0, 512, 128);
@@ -412,5 +416,5 @@ export function create(ctx, magic, { toWorld }) {
     if (nearPitch || nearRack) ctx.offer('🏆 Săn Cầu Vàng / 🎯 Luyện bay', () => { if (nearRack && !nearPitch) { if (!onBroom()) return; offBroom(); const s = L2W(0, W + 26, -21); pl.teleport(s.x, s.z, s.y); } openMenu(); }, 6);
   }
   ctx.pitch = { start: startMatch, rings: startRings, get match() { return M; }, get practice() { return R; }, end: endMatch, PITCH, origin: [OX, OZ] };
-  return { build, unbuild, update };
+  return { build, buildSteps, unbuild, update };
 }

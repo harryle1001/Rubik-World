@@ -251,7 +251,7 @@ export function createBonus(ctx) {
       kids(d, [0.1, 0.26, 0.4, 0.55, 0.7, 0.85].map((t, i) => { const p = curve.getPointAt(t), tg = curve.getTangentAt(t), off = i % 2 ? -0.9 : 0.9, u = p.z + tg.x * off, v = p.x - tg.z * off; return [v, H(u, v), u, r() * 6.28]; }));
       return { d, gp };
     },
-    'acad-village-detail': () => {
+    'acad-village-detail': function* () {
       const d = new Detail('acad-village-detail', C[0], C[1]), r = rng(0x7a22), gp = new Batch();
       const inLots = (u, v) => u > V.u0 - 1.5 && u < V.u1 + 1.5 && v > V.v0 - 1.5 && v < V.v1 + 1.5;
       const inRoad = (u, v) => u > 136.2 && u < 142.8 && v > 29.0 && v < 163.0;
@@ -268,7 +268,9 @@ export function createBonus(ctx) {
       const okV = (u, v) => land(u, v, 1.2) && !inLots(u, v) && !inRoad(u, v) && keepClear.every(([cu, cv, cr]) => Math.hypot(u - cu, v - cv) > cr);
       const gen = () => [118 + r() * 75, 20 + r() * 155];
       trees(d, scatter(145, gen, okV, 3.0), r, MIX_TREES, 0.35);
+      yield;
       bushes(d, scatter(95, gen, okV, 2.0), r, FLOWER_BUSH);
+      yield;
       // Cây chậu & bụi cắt tỉa dọc ngõ giữa các lô 1–4 (tuyệt đối KHÔNG đụng Lô 0 v=34..54,4)
       for (const vGap of [83.2, 109.2, 135.2]) {
         for (const uPos of [148, 158, 168]) {
@@ -279,6 +281,7 @@ export function createBonus(ctx) {
       [[124, 40, 0], [124, 64, 0], [124, 96, 0], [124, 128, 0], [128, 78, 0.4], [179.5, 65, Math.PI], [179.5, 118, Math.PI]].forEach(([u, v, a], i) => {
         if (okV(u, v)) stall(d, v, H(u, v), u, a, SC[i % 4]);
       });
+      yield;
       for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2, u = 133.4 + 5.2 * Math.cos(a), v = 51.8 + 5.2 * Math.sin(a); bench(d, v, H(u, v), u, -a + Math.PI / 2); }
       for (const [u, v, ry] of [[126, 48, 0.2], [126, 72, -0.3], [179.5, 52, 0.1], [179.5, 104, -0.2]]) {
         if (okV(u, v)) tableSet(d, v, H(u, v), u, ry);
@@ -287,6 +290,7 @@ export function createBonus(ctx) {
         lamp(d, v, H(u, v), u, 3.1, MAGIC.gold);
       }
       for (let i = 0; i < 10; i++) { const u = 125 + (i % 5) * 12, v = 30 + Math.floor(i / 5) * 118; if (okV(u, v)) bed(d, v, H(u, v), u, 0, 1.4, 3.4); }
+      yield;
       for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; quad(gp, 51.8 + 4.0 * Math.sin(a), H(133.4, 51.8), 133.4 + 4.0 * Math.cos(a), 2.4, 1.4, -a, i % 2 ? P('stoneWarmL') : P('stoneCreamD')); }
       for (let k = 0; k < 20; k++) quad(gp, V.v0 + 2 + k * 6.2, V.y, V.u0 - 2.5, 5.8, 2.6, 0, k % 2 ? P('stoneWarmL') : '#cdbfa6');
       for (let i = 0; i < 8; i++) { const u = 118 + r() * 20, v = V.v0 + r() * 100; if (land(u, v, 1) && !inLots(u, v)) quad(gp, v, H(u, v), u, 6 + r() * 4, 5 + r() * 3, r() * 3, i % 2 ? P('grass') : '#9ad46d'); }
@@ -294,18 +298,22 @@ export function createBonus(ctx) {
       kids(d, [[l0(0) + 9, UP - 0.3, 1.2], [g(1) + 1.5, UP - 1.5, 4.4], [l0(2) + V.lw / 2 + 3, UP - 1.2, 2.6], [g(2) - 1.5, UP - 2.5, 0.3], [l0(3) + 5, UP - 0.6, 5.0], [g(3), UP - 2.2, 3.4]].map(([v, u, a]) => [v, H(u, v), u, a]));
       return { d, gp };
     },
-    'trainB-detail': () => {
+    'trainB-detail': function* () {
       const p0 = at(S_B), top = YB + PLAT_H, d = new Detail('trainB-detail', p0.x, p0.z), r = rng(0x7b2c), gp = new Batch();
       const F = (s, lat) => { const p = at(s); return [p.x - p.tz * lat - p0.x, p.z + p.tx * lat - p0.z, Math.atan2(p.tx, p.tz)]; };
       const LAT = k => SIDE_B * (EDGE + k), gy = (x, z) => Hw(x + p0.x, z + p0.z);
       // Cây rải dày hai bên đường ray & 2 đầu sân ga (tránh lòng ray, sân ga, tháp lâu đài & không lọt vào tường lâu đài)
       const ptsBig = [], ptsSmall = [];
+      let tS = performance.now();
       for (let k = 0; k < 5000 && ptsBig.length < 65; k++) {
+        if ((k & 63) === 63 && performance.now() - tS > 6) { yield; tS = performance.now(); }
         const s = S_B0 - 22 + r() * 90, lat = -SIDE_B * (7.2 + r() * 6.3), [x, z] = F(s, lat);
         if (gy(x, z) < 40 || ptsBig.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 7.5)) continue;
         ptsBig.push([x, z]);
       }
+      yield; tS = performance.now();
       for (let k = 0; k < 4000 && ptsSmall.length < 38; k++) {
+        if ((k & 63) === 63 && performance.now() - tS > 6) { yield; tS = performance.now(); }
         const mode = r();
         let s, lat;
         if (mode < 0.35) { s = S_B0 - 16 + r() * 82; lat = -SIDE_B * (3.2 + r() * 1.3); }
@@ -317,6 +325,7 @@ export function createBonus(ctx) {
         if (ptsSmall.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 5.5)) continue;
         ptsSmall.push([x, z]);
       }
+      yield;
       const tr = [], f1 = [], f2 = [], bsh = [];
       const addT = (list, sMin, sSpan) => list.forEach(([x, z], i) => {
         const s = sMin + r() * sSpan, y = gy(x, z), c = MIX_TREES[i % MIX_TREES.length];
@@ -327,6 +336,7 @@ export function createBonus(ctx) {
       addT(ptsBig, 0.8, 0.75);
       addT(ptsSmall, 0.52, 0.28);
       d.instanced(trunkGeo(), tr); d.instanced(foliageGeo(), f1); d.instanced(roundFoliageGeo(), f2); d.instanced(bushGeo(), bsh);
+      yield;
       // Cờ cột cao 5 m & cây chậu trang trí hai đầu & dọc sân ga
       const tfc = [P('rubikR'), P('rubikB'), P('rubikY'), P('rubikG'), MAGIC.violet];
       [-26, -15, -3.5, 3.5, 15, 26].forEach((s0, i) => {
@@ -340,6 +350,7 @@ export function createBonus(ctx) {
       [-26, -19, -8, 7, 16, 24].forEach(s0 => { const [x, z, ry] = F(S_B + s0, LAT(PLAT_W - 1.5)); bench(d, x, top, z, ry + Math.PI / 2); });
       [-27, -17, -5, 6, 17, 26].forEach((s0, i) => { const [x, z] = F(S_B + s0, LAT(PLAT_W - 0.6)); lamp(d, x, top, z, 3.3, i % 2 ? MAGIC.gold : MAGIC.orange); });
       [-23, -12, 12, 21].forEach(s0 => { const [x, z, ry] = F(S_B + s0, LAT(PLAT_W - 2.0)); bed(d, x, top, z, ry, 1.0, 2.6); });
+      yield;
       for (let i = 0; i < 6; i++) { const [x, z, ry] = F(S_B - 13 + i * 5.2 + r(), LAT(PLAT_W - 1.0)); crate(d, x, top, z, ry + r() * 3, 0.5 + r() * 0.3); }
       for (let k = 0; k < 28; k++) { const [x, z, ry] = F(S_B - 27 + k * 2, LAT(0.2)); quad(gp, x, top, z, 0.4, 2.0, ry, '#f3c640'); }
       for (let k = 0; k < 28; k++) for (const j of [0, 1]) { const [x, z, ry] = F(S_B - 27 + k * 2, LAT(1.5 + j * 1.5)); quad(gp, x, top, z, 1.4, 1.95, ry, (k + j) % 2 ? P('stoneWarmL') : P('stoneCreamD')); }

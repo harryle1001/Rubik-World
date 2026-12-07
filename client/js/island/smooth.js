@@ -40,7 +40,7 @@ export function createSmooth(ctx) {
     update() {
       if (waiters.length) { const w = waiters.splice(0); for (const r of w) r(); }
       if (!q.length) return;
-      const t0 = performance.now(), B = ctx.veiled || (ctx.loading && ctx.loading.veil) ? 55 : BUDGET;   // màn chuyển/màn tải đang che: không ai thấy khựng → làm nhanh
+      const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 55 : BUDGET;   // chỉ màn tải ban đầu làm 55 ms; khi đang chơi/dịch chuyển giữ BUDGET để ≥ 55 FPS
       while (q.length && performance.now() - t0 < B) { const fn = q.shift(); try { fn(); } catch (e) { console.error('smooth', e); } }
     },
     get pending() { return q.length; },   // ocean.js: còn việc → chưa vẽ dưới màn chuyển

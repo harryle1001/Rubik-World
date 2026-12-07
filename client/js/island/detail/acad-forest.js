@@ -8,7 +8,7 @@ import { toon } from '../style.js';
 import { Batch } from '../academy/geo.js';
 import { FOREST, CLIFF, lakeAt, forestDist, toWorld } from '../academy/plan.js';
 import { GATE_PATH } from '../academy/forest.js';
-import { buildForestPlus } from './acad-forest-plus.js';
+import { buildForestPlus, buildForestPlusSteps } from './acad-forest-plus.js';
 
 const AMETHYST = PAL.rubikB.color.clone().lerp(PAL.flowerPink.color, 0.45);
 const LAVENDER = PAL.flowerPink.color.clone().lerp(PAL.rubikB.color, 0.32);
@@ -79,7 +79,7 @@ function mossProto() {
   return b.build();
 }
 
-export function buildDetail(ctx, root) {
+export function* buildDetailSteps(ctx, root) {
   const g = new THREE.Group();
   g.name = 'acad-forest-detail';
   g.userData.detail = true;
@@ -135,6 +135,7 @@ export function buildDetail(ctx, root) {
     st.add(new THREE.IcosahedronGeometry(0.96 * sc, 0), crownB, x + 0.72 * sc, y + 3.4 * sc, z - 0.45 * sc, i * 1.3, 0, 0.15, 1.08, 0.82, 1.08);
     st.add(new THREE.IcosahedronGeometry(0.88 * sc, 0), crownC, x - 0.68 * sc, y + 2.75 * sc, z + 0.5 * sc, i * 2.1, -0.15, 0, 1.05, 0.8, 1.05);
   });
+  yield;
 
   // 3. Mười hai cụm đá pha lê 0,6 × 1,0 × 0,6 m ven lối đi + bờ nước
   const crystalSpots = [
@@ -214,6 +215,7 @@ export function buildDetail(ctx, root) {
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
+  yield;
 
   const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#6e52b8', emissiveIntensity: 0.34 }));
   mGlow.name = 'acad-forest-detail-glow';
@@ -230,7 +232,8 @@ export function buildDetail(ctx, root) {
     makeInst(planterProto(), planters, 0.45, 'acad-forest-planters', false),
     makeInst(mossProto(), moss, 0.45, 'acad-forest-moss', true),
   );
-  buildForestPlus(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, treeSpots });
+  yield;
+  yield* buildForestPlusSteps(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, treeSpots });
 
   root.add(g);
   Promise.resolve().then(() => {
@@ -239,3 +242,4 @@ export function buildDetail(ctx, root) {
   });
   return g;
 }
+export function buildDetail(ctx, root) { const it = buildDetailSteps(ctx, root); let r; while (!(r = it.next()).done); return r.value; }

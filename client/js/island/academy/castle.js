@@ -272,7 +272,9 @@ export function* buildCastleSteps(ctx) {
   add(B.wall.build(), stone, true);
   yield;
   const detail = add(B.det.build(), stone, true), hallRoof = add(B.hallRoof.build(), stone, true);
+  yield;
   add(B.fr.build(), stone, false).name = 'academy-cloister';   // không đổ bóng: thêm 0 lần vẽ ở pass bóng
+  yield;
   const merl = instMesh(MERLON, C_WALL_D, inst.merlon, stone), arch = instMesh(ARCH_GEO, C_WALL, inst.arch, stone);   // răng cưa · nhịp vòm (instancing)
   g.add(merl, arch);
   add(B.glow.build(), mat('lampGlow'), false);

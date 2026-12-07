@@ -313,6 +313,7 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
     const [x, z] = toWorld(u, v);
     ground.add(new THREE.CylinderGeometry(1, 1, 0.025, 7), col, x, y + 0.02, z, rnd() * 3.14, 0, 0, rx, 1, rz);
   }
+  yield;
 
   // 2. Tường gạch đỏ thấp + mũ đá kem bao cụm chợ-giếng-nhà ngay đối diện Lô 0 + cổng cọc gỗ mở
   for (let k = 0; k < 12; k++) {
@@ -349,6 +350,7 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
     gl.add(new THREE.OctahedronGeometry(0.45, 0), cc, cx, cy + 1.15, cz, 0.2, 0, 0.1, 0.8, 2.2, 0.8);
     gl.add(new THREE.OctahedronGeometry(0.28, 0), LAVENDER, cx + 0.4, cy + 0.75, cz - 0.25, 0.8, 0, -0.3, 0.75, 1.7, 0.75);
   }
+  yield;
 
   // 4. Thêm 6 nhà làng lớn chi tiết mặt tiền (mái đỏ, cam, tím — khớp top-sau-a cụm nhà làng bên phải) + 1 lều sọc + 3 hình nộm tập phép
   const extraHouses = [
@@ -373,6 +375,7 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
     const dy = hAt(du, dv);
     if (dy > 2.5) { const [dx, dz] = toWorld(du, dv); addDummy(st, dx, dy, dz, ry); }
   }
+  yield;
 
   // 5. Thêm 5 quầy chợ (cộng 4 quầy cũ = 9 quầy sặc sỡ quanh sân chợ & ngõ làng)
   const extraStalls = [
@@ -412,6 +415,7 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
     const [x, z] = toWorld(u, v);
     addGardenBed(st, x, y, z, w, d, ry);
   }
+  yield;
 
   // 7. Mười cột đèn lồng + 8 học sinh / cư dân đứng dạo
   for (const [u, v, ang] of [
@@ -466,6 +470,7 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
     const [x, z] = toWorld(u, v);
     crates.push([x, y, z, ry, 1.0]);
   }
+  yield;
 
   // 9. Cây tán nhiều khối (58% xanh, 22% cam thu, 14% tím, 6% vàng-lục) + Rừng thông sườn đồi bắc-tây
   const trees = [];
@@ -574,18 +579,15 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
   mGlass.matrixAutoUpdate = false;
   yield;
 
-  const parts = [
-    mGround,
-    mStatic,
-    mGlow,
-    mGlass,
-    makeInst(benchProto(), benches, 0.85, 'acad-village-plus-benches', false),
-    makeInst(crateBarrelProto(), crates, 0.55, 'acad-village-plus-crates', false),
-    makeInst(treeProto(), trees, 1.6, 'acad-village-plus-trees', false),
-    makeInst(pineProto(), pines, 1.5, 'acad-village-plus-pines', false),
-    makeInst(bushProto(), bushes, 0.6, 'acad-village-plus-bushes', false),
-    makeInst(flowerStoneProto(), flowers, 0.4, 'acad-village-plus-flowers', true),
-  ].filter(Boolean);
-  g.add(...parts);
+  const inst = [];
+  for (const args of [
+    [benchProto(), benches, 0.85, 'acad-village-plus-benches', false],
+    [crateBarrelProto(), crates, 0.55, 'acad-village-plus-crates', false],
+    [treeProto(), trees, 1.6, 'acad-village-plus-trees', false],
+    [pineProto(), pines, 1.5, 'acad-village-plus-pines', false],
+    [bushProto(), bushes, 0.6, 'acad-village-plus-bushes', false],
+    [flowerStoneProto(), flowers, 0.4, 'acad-village-plus-flowers', true],
+  ]) { const m = makeInst(...args); if (m) inst.push(m); yield; }
+  g.add(mGround, mStatic, mGlow, mGlass, ...inst);
 }
 export function buildVillagePlus(ctx, g, opt) { for (const _ of buildVillagePlusSteps(ctx, g, opt)); }

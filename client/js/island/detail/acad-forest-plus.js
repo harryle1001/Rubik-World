@@ -133,7 +133,7 @@ function addPlanter(b, x, y, z) {
   }
 }
 
-export function buildForestPlus(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, treeSpots }) {
+export function* buildForestPlusSteps(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, treeSpots }) {
   let seed = 8191;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const FL = FOREST.lake;
@@ -165,6 +165,7 @@ export function buildForestPlus(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, t
     if (cliffD(u, v) < CLIFF.cr + 4 || forestDist(u, v) > -10) continue;
     addPatch(u, v, 3.8 + rnd() * 2.2, 3.0 + rnd() * 1.8, brightCols[k % brightCols.length]);
   }
+  yield;
 
   // 2. Cây tán low-poly đúng tỉ lệ màu concept (45% xanh/xô thơm, 30% tím/oải hương, 15% hồng phấn, 10% lam/mơ ấm)
   // Đặt cách đường mòn ≥ 5,5 m để giữ đường dạo thoáng sáng như ground-sau-a & top-sau-a
@@ -214,6 +215,7 @@ export function buildForestPlus(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, t
     const sc = 0.92 + rnd() * 0.62;
     trees.push([x, y - 0.14, z, rnd() * Math.PI * 2, sc, treeCols[trees.length % treeCols.length]]);
   }
+  yield;
 
   // 3. Bụi cây tán thấp (24 bụi InstancedMesh — màu xanh/tím dịu)
   const bushes = [];
@@ -269,6 +271,7 @@ export function buildForestPlus(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, t
     const [x, z] = toWorld(u, v);
     flowers.push([x, y - 0.01, z, rnd() * 6.28, 0.85 + rnd() * 0.5, flCols[flowers.length % flCols.length]]);
   }
+  yield;
 
   // 6. Nấm phát sáng dịu quanh gốc cây & mép đường (36 cụm, noCollide, dùng toon emissive dịu)
   const mushCols = [AMETHYST, CYAN_CRYSTAL, PAL.flowerPink.color, PAL.rubikB.color];
@@ -347,6 +350,7 @@ export function buildForestPlus(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, t
     const geo = bg.build(); geo.rotateY(ry); geo.translate(x, y, z);
     st.list.push(geo);
   }
+  yield;
   const kidCols = [
     [PAL.rubikR.color, PAL.rubikY.color],
     [PAL.rubikB.color, PAL.flowerPink.color],
@@ -378,6 +382,7 @@ export function buildForestPlus(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, t
   mGround.castShadow = false;
   mGround.userData.noCollide = true;
   mGround.matrixAutoUpdate = false;
+  yield;
 
   const mStatic = new THREE.Mesh(st.build(), matV());
   mStatic.name = 'acad-forest-plus-static';
@@ -404,3 +409,4 @@ export function buildForestPlus(ctx, g, { H, pathPts, pathDist, lakeR, cliffD, t
   ].filter(Boolean);
   g.add(...parts);
 }
+export function buildForestPlus(ctx, g, opt) { for (const _ of buildForestPlusSteps(ctx, g, opt)); }

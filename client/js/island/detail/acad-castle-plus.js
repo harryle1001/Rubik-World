@@ -113,7 +113,7 @@ function addCrystalCluster(gl, x, y, z, col, sc) {
   gl.add(new THREE.OctahedronGeometry(0.36 * sc, 0), PAL.lampGlow.color, x - 0.46 * sc, y + 0.4 * sc, z - 0.18 * sc, -0.35, -0.2, 0.42, 0.72, 1.6, 0.72);
 }
 
-export function buildCastlePlus(ctx, g) {
+export function* buildCastlePlusSteps(ctx, g) {
   let seed = 6899;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const surfY = (v, u) => (ctx && ctx.terrain ? Math.max(Y, ctx.terrain.heightAt(C[0] + v, C[1] + u)) : Y);
@@ -172,6 +172,7 @@ export function buildCastlePlus(ctx, g) {
   addCobbleStrip(5.8, 23.6, 21.4, 26.0);
   addCobbleStrip(-23.6, -5.8, -51.0, -46.4);
   addCobbleStrip(5.8, 23.6, -51.0, -46.4);
+  yield;
 
   // Thảm cỏ 2 tông + bó vỉa đá ở góc sân (giữ Sân Đại Sảnh thoáng rộng như concept, tránh đè lối đi/thảm đá)
   const lawns = [
@@ -224,6 +225,7 @@ export function buildCastlePlus(ctx, g) {
     [-24.2, 6.5], [24.2, 6.5], [-24.2, -24.5], [24.2, -24.5],
     [54.2, -13.0], [93.8, -13.0],
   ]) addTieredFlowerBed(st, bx, bz, surfY(bx, bz));
+  yield;
 
   for (const [bx, bz, ry] of [
     [-24.0, 14.5, Math.PI / 2], [24.0, 14.5, -Math.PI / 2],
@@ -270,6 +272,7 @@ export function buildCastlePlus(ctx, g) {
   for (let k = -3; k <= 3; k++) {
     st.box(k * 1.15 - 0.45, k * 1.15 + 0.45, Y + 9.2, Y + 10.0, -55.0, -54.72, rubikCols[(k + 4) % 4]);
   }
+  yield;
   // Khối Rubik màu hai bên cửa Đại Sảnh (khớp góc phải concept ground-sau-a.png)
   for (const [v0, v1, y0, y1, u0, u1, col] of [
     [-9.8, -7.8, Y, Y + 1.4, -54.8, -53.2, PAL.rubikB.color],
@@ -342,6 +345,7 @@ export function buildCastlePlus(ctx, g) {
     wboxes.push([v, Y + 7.75, -54.7, 0, 1.0]);
     wboxes.push([v, Y + 7.75, 29.7, Math.PI, 1.0]);
   }
+  yield;
 
   // 7. Cây xanh nhiều tán 3 tông xanh (InstancedMesh có itemR — trên thảm cỏ góc/cánh ngoài, không chắn giữa sân) & bụi hoa
   const trees = [
@@ -381,12 +385,14 @@ export function buildCastlePlus(ctx, g) {
   mGround.receiveShadow = true;
   mGround.userData.noCollide = true;
   mGround.matrixAutoUpdate = false;
+  yield;
 
   const mStatic = new THREE.Mesh(st.build(), matV());
   mStatic.name = 'acad-castle-plus-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
+  yield;
 
   const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   mGlow.name = 'acad-castle-plus-glow';
@@ -404,3 +410,4 @@ export function buildCastlePlus(ctx, g) {
     makeInst(bushProto(), bushes, 0.45, 'acad-castle-plus-bushes-grass', true),
   );
 }
+export function buildCastlePlus(ctx, g) { for (const _ of buildCastlePlusSteps(ctx, g)); }

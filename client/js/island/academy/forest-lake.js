@@ -48,7 +48,7 @@ export function createLake(ctx, forest) {
     return h;
   };
 
-  function build(F) {
+  function* buildSteps(F) {
     const group = new THREE.Group(); group.name = 'forest-lake'; F.group.add(group);
     const b = new Batch(), wood = '#a8744a', woodD = '#6e4a30', rope = '#c9b28a', S = SPOTS;
     // bến gỗ (θ = π, chìa về −u) + cọc
@@ -78,6 +78,7 @@ export function createLake(ctx, forest) {
     b.gable(pv - 2.6, pv + 2.6, pu - 2.0, pu + 2.0, py + 3.95, 0.7, '#2f8f8a'); b.box(pv - 1.6, pv + 1.6, py + 3.55, py + 3.95, pu - 1.2, pu + 1.2, '#b8423a');
     b.box(pv - 2.7, pv + 2.7, py + 4.62, py + 4.75, pu - 0.1, pu + 0.1, '#f2c443');
     const deck = new THREE.Mesh(b.build(), matV()); deck.castShadow = deck.receiveShadow = true; deck.position.set(W0[0] + FL.v, 0, W0[1] + FL.u); group.add(deck);
+    yield;
     // ngọc phát sáng trong thuỷ cung + ngọc trên miếu
     const gb = new Batch(); gb.add(new THREE.OctahedronGeometry(0.5, 1), '#aef6ff', pv, py + 1.2, pu); gb.add(new THREE.OctahedronGeometry(0.28, 0), '#ffe08a', 0, 3.25, 1.2);
     const gem = new THREE.Mesh(gb.build(), new THREE.MeshBasicMaterial({ vertexColors: true })); gem.position.copy(deck.position); group.add(gem);
@@ -90,6 +91,7 @@ export function createLake(ctx, forest) {
     const NS = 34, spray = new Float32Array(NS * 3), sprayS = Array.from({ length: NS }, (_, i) => [Math.random() * 6.28, 0.5 + Math.random()]);
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(spray, 3));
     const sp = new THREE.Points(sg, new THREE.PointsMaterial({ size: 1.3, map: glowTex, color: '#eaf8ff', transparent: true, opacity: 0.55, depthWrite: false })); sp.frustumCulled = false; group.add(sp);
+    yield;
     // hoa sen (dựng khối: 8 cánh hồng + đài vàng) 1 InstancedMesh + lá súng Kenney CC0
     const lb = new Batch(); for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2; lb.add(new THREE.OctahedronGeometry(0.22, 0), k % 2 ? '#f2a6c4' : '#ffc6da', Math.cos(a) * 0.17, 0.2, Math.sin(a) * 0.17, -a, 0, 0.75, 0.6, 1.4, 1); }
     lb.add(new THREE.CylinderGeometry(0.1, 0.08, 0.1, 6), '#f2c443', 0, 0.3, 0);
@@ -102,6 +104,7 @@ export function createLake(ctx, forest) {
     const NFISH = M ? 13 : 21, fish = Array.from({ length: NFISH }, (_, i) => ({ r: 9 + (i * 5) % 21, a: i * GA, sp: (0.13 + (i % 5) * 0.03) * (i % 2 ? 1 : -1), y: -0.5 - (i % 4) * 0.7 }));
     const fishGlow = new Float32Array(NFISH * 3), fgg = new THREE.BufferGeometry(); fgg.setAttribute('position', new THREE.BufferAttribute(fishGlow, 3));
     const fishPts = new THREE.Points(fgg, new THREE.PointsMaterial({ size: 1.6, map: glowTex, color: '#7ff0ff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); fishPts.frustumCulled = false; group.add(fishPts);
+    yield;
     // sao + trăng phản chiếu trên mặt hồ (đêm)
     const NSTAR = M ? 89 : 144, stars = new Float32Array(NSTAR * 3), stS = [];
     for (let i = 0; i < NSTAR; i++) { const a = Math.random() * PI * 2, r = 7 + Math.sqrt(Math.random()) * (FL.r - 9); stars.set([lx + Math.sin(a) * r, 0.09, lz + Math.cos(a) * r], i * 3); stS.push(Math.random() * 6.28); }
@@ -185,5 +188,6 @@ export function createLake(ctx, forest) {
     if (!player.vehicle && Math.hypot(u - (FL.u - FL.ring + 4), v - FL.v) < 4.2) ctx.offer('🛶 Đi thuyền một vòng quanh hồ', startRide, 8);
     if (!seenPalace && Math.hypot(p.x - G.palace[0], p.z - G.palace[1]) < 8 && p.y < -1.6) { seenPalace = true; ctx.forestEvent && ctx.forestEvent('palace'); ctx.toast('🏯 Em lặn tới <b>Thuỷ cung</b> nhỏ dưới đáy hồ! 🔬 Càng xuống sâu, nước càng nén mạnh: cứ <b>10 m</b> nước thì áp suất tăng thêm khoảng <b>1 lần áp suất không khí</b>.', 7500); }
   }
-  return { build, unbuild, update, ride: startRide, get G() { return G; } };
+  function build(F) { for (const _ of buildSteps(F)); }
+  return { build, buildSteps, unbuild, update, ride: startRide, get G() { return G; } };
 }

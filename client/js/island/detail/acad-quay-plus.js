@@ -89,7 +89,7 @@ function addNetGrid(b, x0, x1, y0, y1, z0, z1, rows, cols, col) {
   }
 }
 
-export function buildQuayPlus(ctx, g) {
+export function* buildQuayPlusSteps(ctx, g) {
   let seed = 4219;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -127,6 +127,7 @@ export function buildQuayPlus(ctx, g) {
   };
   layApron(0.35, 7.4);
   layApron(12.6, 20.65);
+  yield;
 
   // Ván gỗ ấm tự nhiên trên 2 nhánh dốc đá
   const plankCols = [wood, woodL, shade('wood', 0.92), sand, pathC];
@@ -191,6 +192,7 @@ export function buildQuayPlus(ctx, g) {
     st.add(new THREE.DodecahedronGeometry(br, 0), cliffRock, bx, by - bh * 0.4, cz - 1.1, 0.15, 0.4, 0, 1.15, bh / (br * 1.4), 1.35);
     st.add(new THREE.DodecahedronGeometry(br * 0.82, 0), PAL.grassD.color, bx, by + 0.05, cz - 0.75, 0.2, 0.9, 0, 1.1, 0.24, 1.1);
   }
+  yield;
 
   // 3. Lưới đánh cá phơi trên khung gỗ + lưới vắt mép cầu tàu
   for (const [vx, uz, ry] of [
@@ -236,6 +238,7 @@ export function buildQuayPlus(ctx, g) {
     const lx = sx - Math.sin(sry) * 1.68 * sc, lz = sz - Math.cos(sry) * 1.68 * sc;
     gl.cyl(lx, 1.12 * sc, lz, 0.09, 0.2, PAL.lampGlow.color, 6);
   }
+  yield;
 
   // 5. Đèn bến bổ sung + tinh thể cỡ ×φ cắm trên các bậc vách đá
   const extraLamps = [
@@ -286,6 +289,7 @@ export function buildQuayPlus(ctx, g) {
     [3.2, 1.05, uEdge + 9.0, 0.4, 0.82],
     [16.8, 1.05, uEdge + 9.0, 2.5, 0.82],
   ];
+  yield;
 
   // 7. Bụi cây ven dốc & dây leo rủ vách đá bám sát bậc đá (không lơ lửng)
   const shrubs = [];
@@ -329,6 +333,7 @@ export function buildQuayPlus(ctx, g) {
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
+  yield;
 
   const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
   mGlow.name = 'acad-quay-plus-glow';
@@ -345,3 +350,4 @@ export function buildQuayPlus(ctx, g) {
     makeInst(cliffVineProto(), vines, 1.4, 'acad-quay-plus-vines-grass', true),
   );
 }
+export function buildQuayPlus(ctx, g) { for (const _ of buildQuayPlusSteps(ctx, g)); }
