@@ -54,14 +54,14 @@ const shrubGeo = () => getGeo('f-shrub', () => {
   return mergeGeometries(parts.map(g => g.toNonIndexed()));
 });
 
-// Khóm cỏ xavan mảnh xoè tự nhiên (9 lá hẹp — không thành khối chóp cam)
+// Khóm cỏ xavan mảnh xoè tự nhiên (7 lá hẹp — giữ < 89k tam giác toàn khu)
 const savannaTuftGeo = () => getGeo('f-savanna-tuft', () => {
   const parts = [];
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2 + (i % 2) * 0.22;
-    const h = 0.42 + (i % 3) * 0.14;
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 + (i % 2) * 0.22;
+    const h = 0.44 + (i % 3) * 0.14;
     const tilt = 0.24 + (i % 3) * 0.14;
-    const g = new THREE.ConeGeometry(0.055, h, 3)
+    const g = new THREE.ConeGeometry(0.06, h, 3)
       .translate(0, h / 2, 0)
       .rotateZ(tilt)
       .translate(0.08 + (i % 2) * 0.05, 0, 0)
@@ -371,7 +371,7 @@ export function addFPlus(ctx, d, cfg) {
     const p = d.spot(0.85, () => P(r2(-51, 51), r2(-46, 46)), 1);
     if (p) shrubs.push({ x: p[0], y: GY(p[0], p[1]) - 0.02, z: p[1], s: r2(0.75, 1.25), ry: r2(0, 6.28), col: shrubCols[shrubs.length % shrubCols.length] });
   }
-  for (let i = 0; i < 2000 && tufts.length < 1050; i++) {
+  for (let i = 0; i < 1800 && tufts.length < 840; i++) {
     const nearSouthOrCreek = i < 180;
     const nearFg = i >= 180 && i < 320;
     const p = d.spot(0.34, nearSouthOrCreek
