@@ -7,10 +7,13 @@ import * as THREE from 'three';
 import { loadModel } from '../models.js';
 
 const hashCv = document.createElement('canvas'); hashCv.width = hashCv.height = 8;
-function texKey(map) {                       // nhận dạng ảnh texture bằng 8×8 điểm ảnh (texture trùng nhau giữa các file .glb)
+function texKey(map) {                       // nhận dạng ảnh texture bằng khoá cache KTX2/8×8 điểm ảnh (texture trùng nhau giữa các file .glb)
   if (map.userData.mk) return map.userData.mk;
+  if (map.userData.texKey) return (map.userData.mk = map.userData.texKey);
   let k = 'u' + map.uuid;
-  try { const g = hashCv.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 8, 8); g.drawImage(map.image, 0, 0, 8, 8); k = (map.image.width || 0) + ':' + Array.from(g.getImageData(0, 0, 8, 8).data).join(','); } catch (e) {}
+  if (!map.isCompressedTexture) {
+    try { const g = hashCv.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 8, 8); g.drawImage(map.image, 0, 0, 8, 8); k = (map.image.width || 0) + ':' + Array.from(g.getImageData(0, 0, 8, 8).data).join(','); } catch (e) {}
+  }
   return (map.userData.mk = k);
 }
 
