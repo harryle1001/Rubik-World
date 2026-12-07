@@ -26,6 +26,8 @@ export function createRide(ctx, { consist, interior }) {
   cabin.state.back = () => blink(() => cabin.walkMode(2, 0, 5.95, Math.PI));   // buồng lái → tiền sảnh toa khách đầu
   cabin.state.taken = id => interior.occupiedByNpc(id) || !!(ctx.trainSeats && ctx.trainSeats(id));
   // trạng thái: tàu đỗ ở ga nào, chạy theo chiều nào khi khởi hành
+  const dirFor = stn => (stn === 'A' ? 1 : -1);
+  let boarding = false, arriveT = null;
   const st = { at: 'A', dir: 1, sHead: PARK.A.hi, phase: 'wait', t: 0, dep: null, wait: 0, s0: 0, s1: 0, L: 0, vmax: 0, aboard: false, speed: 0, mode: 1, clack: 0 };   // mode 1 = 🪑 Trong toa (camera của mình); 🎥 đổi sang điện ảnh
   const headFor = (stn, dir) => (dir > 0 ? PARK[stn].hi : PARK[stn].lo);
   // đổi đầu tàu sang phía bên kia (khi không ai thấy / lúc chuyển cảnh lên tàu): cùng chỗ đỗ, đổi chiều
@@ -63,12 +65,15 @@ export function createRide(ctx, { consist, interior }) {
   const V = { speed: 0, turn: 0, accel: 4, fly: true, lift: 0, maxAlt: 999, anim: 'idle', seat: 0, seatZ: 0, camAdd: 0, train: true };
   const coachIdx = consist.cars.map((c, i) => i).filter(i => consist.cars[i].kind === 'coach');
   function board() {
-    if (st.aboard || st.phase === 'run' || player.vehicle || (ctx.aircraft && ctx.aircraft.flying) || (ctx.ferry && ctx.ferry.riding)) return;
-    const q = nearest(player.pos.x, player.pos.z, PARK[st.at].lo - 13, PARK[st.at].hi + 13);
-    if (st.at === 'A' && ctx.premium && !ctx.premium.allow('academy')) return;   // tàu tới cao nguyên Học viện: Gói Phụ huynh
+    if (boarding || st.aboard || st.phase === 'run' || st.phase === 'arrive' || player.vehicle || (ctx.aircraft && ctx.aircraft.flying) || (ctx.ferry && ctx.ferry.riding)) return;
+    const at0 = st.at, q = nearest(player.pos.x, player.pos.z, PARK[at0].lo - 13, PARK[at0].hi + 13);
+    if (at0 === 'A' && ctx.premium && !ctx.premium.allow('academy')) return;   // tàu tới cao nguyên Học viện: Gói Phụ huynh
+    boarding = true;
+    clearTimeout(arriveT); arriveT = null;
     blink(() => {
-      face(st.at === 'A' ? 1 : -1);
-      st.aboard = true; st.phase = 'board'; schedule(); if (online()) ride.net.emit({ op: 'board' });
+      boarding = false;
+      st.at = at0; face(dirFor(at0));
+      st.aboard = true; st.phase = 'board'; schedule(); if (online()) ride.net.emit({ op: 'board', at: at0 });
       player.vehicle = V; showUI(true); btns.skip.hidden = true; btns.off.hidden = false;
       // toa gần chỗ người chơi đứng nhất → tiền sảnh đầu toa phía gần, mặt hướng vào trong toa
       let ci = coachIdx[0], bd = 1e9; for (const i of coachIdx) { const d = Math.abs(consist.cars[i].s - q.s); if (d < bd) { bd = d; ci = i; } }
@@ -78,10 +83,11 @@ export function createRide(ctx, { consist, interior }) {
     });
   }
   function alight() {
+    clearTimeout(arriveT); arriveT = null; boarding = false;
     if (!st.aboard || st.phase === 'run') return;
     blink(() => {
       if (online()) ride.net.emit({ op: 'leave' });
-      cabin.stop(); st.aboard = false; st.phase = 'wait'; player.vehicle = null; showUI(false); director.reset();
+      cabin.stop(); st.aboard = false; st.phase = 'wait'; face(dirFor(st.at)); player.vehicle = null; showUI(false); director.reset();
       const P = PARK[st.at], c = consist.cars[cabin.state.car] || consist.cars[2];
       const p = at(st.at === 'B' ? S_B1 - 5 : Math.max(S_A0 + 3, Math.min(S_A1 - 3, c.s))), lat = P.side * (EDGE + 1.8);   // ga Học viện: cuối sân ga, ngoài mái chờ (camera không kẹt mái)
       player.teleport(p.x - p.tz * lat, p.z + p.tx * lat, P.top); player.root.quaternion.identity();
@@ -92,6 +98,7 @@ export function createRide(ctx, { consist, interior }) {
     });
   }
   function depart() {
+    const wantDir = dirFor(st.at); if (st.dir !== wantDir) face(wantDir);
     st.phase = 'run'; st.t = 0; st.s0 = st.sHead; st.s1 = headFor(st.at === 'A' ? 'B' : 'A', st.dir); st.L = Math.abs(st.s1 - st.s0);
     st.vmax = st.L / (DUR - (TA + TD) / 2); btns.skip.hidden = false; btns.off.hidden = true; st.titled = false; st.whistled = 0; st.near = 0;
     snd.whistle(1.6); if (!st.aboard) return;
@@ -104,9 +111,11 @@ export function createRide(ctx, { consist, interior }) {
     const r = DUR - t; return st.L - 0.5 * st.vmax / TD * r * r;
   };
   function arrive() {
-    st.at = st.at === 'A' ? 'B' : 'A'; st.sHead = st.s1; st.phase = st.aboard ? 'board' : 'wait'; consist.place(st.sHead, st.dir); st.speed = 0;
+    st.at = st.at === 'A' ? 'B' : 'A'; st.sHead = st.s1; st.phase = st.aboard ? 'arrive' : 'wait';
+    if (!st.aboard) st.dir = dirFor(st.at);
+    consist.place(st.sHead, st.dir); st.speed = 0;
     snd.hiss(2); if (st.aboard) { const n = st.at === 'B' ? 'Học viện Pha Lê' : 'đảo Rubik'; snd.announce(`Tàu đã tới ga <b>${n}</b>. Quý khách nhớ mang theo hành lý!`, `Tàu đã tới ga ${n}. Quý khách nhớ mang theo hành lý.`); }
-    setTimeout(alight, 2600);
+    clearTimeout(arriveT); arriveT = st.aboard ? setTimeout(alight, 2600) : null;
   }
 
   const lp = new THREE.Vector3();
@@ -134,6 +143,9 @@ export function createRide(ctx, { consist, interior }) {
         label.textContent = narrow() ? `🚂 ${st.locked ? '' : fmt(st.dep) + ' · '}còn ${left} s` : `🚂 Tàu Pha Lê → ${st.at === 'A' ? PARK.B.name : PARK.A.name} · khởi hành ${st.locked ? 'ngay' : fmt(st.dep)} · còn ${left} s`;
         if (!online() && untilDep() <= 0) depart();
         snd.mix(3, true, false);
+      } else if (st.phase === 'arrive') {
+        label.textContent = narrow() ? '🚂 Đã tới ga!' : `🚂 Đã tới ga ${PARK[st.at].name}`;
+        snd.mix(3, true, false);
       } else if (st.phase === 'run') {
         const left = Math.ceil(DUR - st.t); label.textContent = narrow() ? `🚂 còn ${left} s` : `🚂 Tàu Pha Lê · ${st.dir > 0 ? 'tới Học viện Pha Lê' : 'về đảo Rubik'} · còn ${left} s`;
         const from = PARK[st.at], to = PARK[st.at === 'A' ? 'B' : 'A'];   // st.at đổi khi tới ga
@@ -153,17 +165,18 @@ export function createRide(ctx, { consist, interior }) {
     if ((pp.x - pS.x) ** 2 + (pp.z - pS.z) ** 2 < 55 * 55 && Math.abs(pp.y - P.top) < 1.6) ctx.offer(`🚂 Lên tàu${st.at === 'A' && ctx.premium && !ctx.premium.on() ? ' 🔒' : ''} (${fmt(Math.floor(sky.state.hour) + 1)} → ${st.at === 'A' ? PARK.B.name : PARK.A.name})`, board, 9);
   }
   // tàu đang đỗ ở ga xa, người chơi ở ga kia (đi thuyền/máy bay sang) → chuyển tàu về ga gần khi không ai thấy
-  function relocate(stn) { if (online()) { if (srv.phase === 'wait' && !srv.n && srv.at !== stn) ride.net.emit({ op: 'reloc', at: stn }); return; } if (st.aboard || st.phase === 'run' || st.at === stn) return; st.at = stn; st.dir = stn === 'A' ? 1 : -1; st.sHead = headFor(stn, st.dir); consist.place(st.sHead, st.dir); }
+  function relocate(stn) { if (online()) { if (srv.phase === 'wait' && !srv.n && srv.at !== stn) ride.net.emit({ op: 'reloc', at: stn }); return; } if (boarding || st.aboard || st.phase === 'run' || st.phase === 'arrive' || st.at === stn) return; st.at = stn; st.dir = dirFor(stn); st.sHead = headFor(stn, st.dir); consist.place(st.sHead, st.dir); }
   // trạng thái server mới: khởi hành / dời ga cùng mọi người
   function netState(d, clk) {
     srv = d; clock = clk;
+    const dDir = dirFor(d.at);
     if (d.phase === 'run' && st.phase !== 'run') {   // tàu chung lăn bánh (cả khi mình chưa lên: thấy tàu chạy)
-      if (st.aboard && st.at !== d.at) return;
-      if (!st.aboard) { st.at = d.at; st.dir = d.dir; st.sHead = headFor(d.at, d.dir); consist.place(st.sHead, st.dir); }
-      else face(d.dir);
+      if (st.phase === 'arrive' || (st.aboard && st.at !== d.at)) return;
+      if (!st.aboard && !boarding) { st.at = d.at; st.dir = dDir; st.sHead = headFor(d.at, dDir); consist.place(st.sHead, st.dir); }
+      else face(dirFor(st.at));
       depart(); st.t = Math.max(0, (clock() - d.t0) / 1000);
-    } else if ((d.phase === 'wait' || d.phase === 'board') && st.phase === 'wait' && !st.aboard && (st.at !== d.at || st.dir !== d.dir)) {
-      st.at = d.at; st.dir = d.dir; st.sHead = headFor(d.at, d.dir); consist.place(st.sHead, st.dir);
+    } else if ((d.phase === 'wait' || d.phase === 'board' || d.phase === 'arrive') && st.phase === 'wait' && !st.aboard && !boarding && (st.at !== d.at || st.dir !== dDir)) {
+      st.at = d.at; st.dir = dDir; st.sHead = headFor(d.at, dDir); consist.place(st.sHead, st.dir);
     }
   }
   function seatRefused() { if (cabin.state.mode === 'seat') { cabin.standUp(); ctx.toast('🪑 Bạn khác vừa ngồi ghế này trước — tìm ghế khác nhé!', 3000); } }

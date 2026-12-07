@@ -62,12 +62,22 @@ island.on('connection', socket => {
   // ---------- Tàu Pha Lê: 1 đoàn tàu chung, lịch theo GIỜ SERVER; ghế ngồi giữ chỗ trên server ----------
   socket.on('tr', d => { const me = islanders.get(socket.id);
     if (!me || !d) return; const now = Date.now();
-    if (d.op === 'board') { if (TR.phase === 'run') return; TR.aboard.add(socket.id); if (TR.phase === 'wait') { TR.phase = 'board'; TR.dep = now + TR_BOARD; } }
+    if (d.op === 'board') {
+      if (TR.phase === 'arrive' && !TR.aboard.size) { TR.dir = TR.at === 'A' ? 1 : -1; TR.phase = 'wait'; TR.seats.clear(); }
+      if (TR.phase === 'run' || TR.phase === 'arrive') return;
+      if (TR.phase === 'wait' && !TR.aboard.size && (d.at === 'A' || d.at === 'B') && TR.at !== d.at) { TR.at = d.at; TR.dir = d.at === 'A' ? 1 : -1; }
+      if ((d.at === 'A' || d.at === 'B') && TR.at !== d.at) return;
+      TR.aboard.add(socket.id); if (TR.phase === 'wait') { TR.phase = 'board'; TR.dep = now + TR_BOARD; }
+    }
     else if (d.op === 'leave') { TR.aboard.delete(socket.id); freeSeat(socket.id); if (!TR.aboard.size && TR.phase === 'board') TR.phase = 'wait'; }
     else if (d.op === 'sit') { const id = num(d.id, 0, 1023) | 0, who = TR.seats.get(id); if (!TR.aboard.has(socket.id) || (who && who !== socket.id)) { socket.emit('trSeat', { ok: false, id }); return; } freeSeat(socket.id); TR.seats.set(id, socket.id); socket.emit('trSeat', { ok: true, id }); }
     else if (d.op === 'stand') freeSeat(socket.id);
     else if (d.op === 'skip') { if (TR.phase !== 'run' || !TR.aboard.has(socket.id)) return; if (TR.aboard.size > 1) { socket.emit('toast', '🚂 Có bạn khác cùng chuyến — mình cùng ngắm cảnh tới ga nhé!'); return; } TR.t0 = now - TR_DUR; }
-    else if (d.op === 'reloc') { if (TR.phase !== 'wait' || TR.aboard.size || (d.at !== 'A' && d.at !== 'B')) return; TR.at = d.at; TR.dir = d.at === 'A' ? 1 : -1; }
+    else if (d.op === 'reloc') {
+      if (TR.phase === 'arrive' && !TR.aboard.size) { TR.dir = TR.at === 'A' ? 1 : -1; TR.phase = 'wait'; TR.seats.clear(); }
+      if (TR.phase !== 'wait' || TR.aboard.size || (d.at !== 'A' && d.at !== 'B')) return;
+      TR.at = d.at; TR.dir = d.at === 'A' ? 1 : -1;
+    }
     else return;
     trSend();
   });
@@ -84,7 +94,7 @@ setInterval(() => {   // máy trạng thái: chờ khách → khởi hành đún
   const now = Date.now();
   if (TR.phase === 'board' && now >= TR.dep) { TR.phase = 'run'; TR.t0 = now; trSend(); }
   else if (TR.phase === 'run' && now >= TR.t0 + TR_DUR) { TR.at = TR.at === 'A' ? 'B' : 'A'; TR.phase = 'arrive'; TR.dep = now + 3000; trSend(); }
-  else if (TR.phase === 'arrive' && now >= TR.dep) { TR.dir = -TR.dir; TR.phase = 'wait'; TR.aboard.clear(); TR.seats.clear(); trSend(); }
+  else if (TR.phase === 'arrive' && now >= TR.dep) { TR.dir = TR.at === 'A' ? 1 : -1; TR.phase = 'wait'; TR.aboard.clear(); TR.seats.clear(); trSend(); }
 }, 250);
 // ---------- Đồng Pha Lê (đảo Học viện): mỗi người 1 lô đất, xếp khối pha lê; lưu data/builds.json, mọi người cùng thấy ----------
 // lô 21 × 21 ô × cao 34 tầng; chỉ chủ lô (mã thiết bị ngẫu nhiên, không phải tên) được đặt/phá; tối đa 2584 khối/lô, 34 thao tác/giây
