@@ -339,7 +339,7 @@ export function createBonus(ctx) {
     },
   };
 
-  function build() {
+  function* buildSteps() {
     if (groups.length || pending.length) return;
     for (const [name, f] of Object.entries(zones)) {
       try {
@@ -348,8 +348,10 @@ export function createBonus(ctx) {
         g.userData.draws = g.children.length; g.name = name + '-2'; pending.push({ name, g });
         ctx.scene.add(g); groups.push(g);
       } catch (e) { console.error('[detail+]', name, e); }
+      yield;
     }
   }
+  function build() { for (const _ of buildSteps()); }
   function update(dt) {   // gắn vào group '<khu>-detail' của bản chính khi nó đã dựng xong (khu dựng muộn: thử lại mỗi 5 s)
     if (!pending.length || (tAttach -= dt) > 0) return; tWait += 1; tAttach = tWait > 25 ? 5 : 1;
     const want = new Map(pending.map(p => [p.name, p])), found = new Map();
@@ -357,5 +359,5 @@ export function createBonus(ctx) {
     for (const [name, tgt] of found) { const p = want.get(name); for (const c of [...p.g.children]) tgt.attach(c); ctx.scene.remove(p.g); groups.splice(groups.indexOf(p.g), 1); pending.splice(pending.indexOf(p), 1); }
   }
   function unbuild() { for (const g of groups) { ctx.scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } groups = []; pending = []; tWait = 0; }
-  return { build, unbuild, update };
+  return { build, buildSteps, unbuild, update };
 }

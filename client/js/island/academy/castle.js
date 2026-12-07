@@ -69,8 +69,11 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
   const { box: X, H, T } = L;
   // --- 4 dãy bao quanh ---
   range(X.u1 - T, X.u1, -X.hv, X.hv, H, 8, [[-L.gate, L.gate]], 13, 1, [[-16.4, -11.6]]);                              // mặt tiền + cổng 11 × 13 m
+  yield;
   range(X.u0, X.u0 + T, -X.hv, X.hv, H, 8, [[-L.back, L.back]], 8, -1);                              // dãy sau + cổng sau 8 × 8 m
+  yield;
   range(X.u0, X.u1, -X.hv, -X.hv + T, H, 8, [[L.bridge.u - 3.5, L.bridge.u + 3.5]], 8, -1);          // dãy tây (cửa ra cầu)
+  yield;
   range(X.u0, X.u1, X.hv - T, X.hv, H, 8, [], 8, 1);                                                  // dãy đông
   yield;
   // --- 2 dãy ngăn 3 sân (lối qua giữa) ---
@@ -232,6 +235,33 @@ export function stoneMaterial(look, fresh = false) {
 }
 export const lookChoice = () => { let v = new URLSearchParams(location.search).get('castle'); try { if (v) localStorage.setItem('academy.look', v); else v = localStorage.getItem('academy.look'); } catch (e) {} return v === 'a' ? 'a' : 'b'; };   // v2: mặc định vân đá + rêu (B); ?castle=a để về toon thuần
 
+const DAY = new THREE.Color('#3a4250'), NIGHT = new THREE.Color('#ffffff');
+const WU = { uNight: { value: 0 }, uHour: { value: 0 } };
+let _winMat = null, _glassMat = null;
+export function winMaterial() {
+  if (_winMat) return _winMat;
+  const m = new THREE.MeshBasicMaterial({ color: '#3a4250', vertexColors: true, toneMapped: false });
+  // G7a: kính đố chì hình thoi (lưới theo toạ độ thế giới, ô 0,34 m) + ban đêm chỉ ~1/2 ô cửa sáng ấm #ffc35a (băm theo ô 4,2 m — đổi theo giờ),
+  // ô tắt còn ánh trăng mờ → hết "mảng màu sáng đều". 0 draw call mới.
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, WU);
+    sh.vertexShader = 'varying vec3 vWW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'uniform float uNight; uniform float uHour; varying vec3 vWW;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      { float s = vWW.x + vWW.z; vec2 q = vec2(s + vWW.y, s - vWW.y) * 2.94; vec2 g = abs(fract(q) - 0.5);
+        float lead = smoothstep(0.42, 0.47, max(g.x, g.y));
+        vec2 cell = floor(vec2(s, vWW.y) / 4.2); float h = fract(sin(dot(cell, vec2(12.9898, 78.233)) + floor(uHour)) * 43758.5453);
+        float on = step(0.5, h);
+        vec3 warm = mix(diffuseColor.rgb, vec3(1.0, 0.765, 0.353), 0.55);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * 0.32, warm * 1.15, on), uNight);
+        diffuseColor.rgb *= 1.0 - lead * 0.78; }`);
+  };
+  m.customProgramCacheKey = () => 'academy-win-lead';
+  return (_winMat = m);
+}
+export function glassMaterial() {
+  return _glassMat || (_glassMat = new THREE.MeshToonMaterial({ color: '#9fd9c4', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
+}
+
 /** Lâu đài gần: trả về { group, boxes (thế giới), deckY(u,v), update(dt, t, playerPos) } */
 export const buildCastle = ctx => run(buildCastleSteps(ctx));
 export function* buildCastleSteps(ctx) {
@@ -246,25 +276,9 @@ export function* buildCastleSteps(ctx) {
   const merl = instMesh(MERLON, C_WALL_D, inst.merlon, stone), arch = instMesh(ARCH_GEO, C_WALL, inst.arch, stone);   // răng cưa · nhịp vòm (instancing)
   g.add(merl, arch);
   add(B.glow.build(), mat('lampGlow'), false);
-  const winMat = new THREE.MeshBasicMaterial({ color: '#3a4250', vertexColors: true, toneMapped: false }), DAY = new THREE.Color('#3a4250'), NIGHT = new THREE.Color('#ffffff');   // kính màu: ngày sẫm, đêm sáng rực
-  // G7a: kính đố chì hình thoi (lưới theo toạ độ thế giới, ô 0,34 m) + ban đêm chỉ ~1/2 ô cửa sáng ấm #ffc35a (băm theo ô 4,2 m — đổi theo giờ),
-  // ô tắt còn ánh trăng mờ → hết "mảng màu sáng đều". 0 draw call mới.
-  const WU = { uNight: { value: 0 }, uHour: { value: 0 } };
-  winMat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, WU);
-    sh.vertexShader = 'varying vec3 vWW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = 'uniform float uNight; uniform float uHour; varying vec3 vWW;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      { float s = vWW.x + vWW.z; vec2 q = vec2(s + vWW.y, s - vWW.y) * 2.94; vec2 g = abs(fract(q) - 0.5);
-        float lead = smoothstep(0.42, 0.47, max(g.x, g.y));
-        vec2 cell = floor(vec2(s, vWW.y) / 4.2); float h = fract(sin(dot(cell, vec2(12.9898, 78.233)) + floor(uHour)) * 43758.5453);
-        float on = step(0.5, h);
-        vec3 warm = mix(diffuseColor.rgb, vec3(1.0, 0.765, 0.353), 0.55);
-        diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * 0.32, warm * 1.15, on), uNight);
-        diffuseColor.rgb *= 1.0 - lead * 0.78; }`);
-  };
-  winMat.customProgramCacheKey = () => 'academy-win-lead';
+  const winMat = winMaterial();
   add(B.win.build(), winMat, false);
-  add(B.glass.build(), new THREE.MeshToonMaterial({ color: '#9fd9c4', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }), false);
+  add(B.glass.build(), glassMaterial(), false);
   // cờ đuôi nheo trên chóp tháp lớn
   const pen = new THREE.BufferGeometry(); pen.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, -0.9, 0, 2.6, -0.45, 0], 3)); pen.computeVertexNormals();
   const flags = new THREE.InstancedMesh(pen, new THREE.MeshToonMaterial({ color: '#ffffff', side: THREE.DoubleSide }), tips.length);

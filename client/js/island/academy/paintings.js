@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { Batch } from './geo.js';
 import { matV } from '../sample/palette.js';
+import { CFG } from '../config.js';
 
 const PHI = 1.618, AW = 2048, AH = 1558;   // hàng 3 (y 1144): 5 chân dung cầu thang
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -348,8 +349,9 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
 
   function build() {
     const g = new THREE.Group(); g.name = 'academy-paintings'; ctx.scene.add(g);
-    const cv = document.createElement('canvas'); cv.width = AW; cv.height = AH; k = cv.getContext('2d');
-    const atlas = new THREE.CanvasTexture(cv); atlas.flipY = false; atlas.colorSpace = THREE.SRGBColorSpace; atlas.generateMipmaps = false; atlas.minFilter = THREE.LinearFilter;
+    const AS = CFG.isMobile ? 0.5 : 1;
+    const cv = document.createElement('canvas'); cv.width = Math.round(AW * AS); cv.height = Math.round(AH * AS); k = cv.getContext('2d');
+    const atlas = new THREE.CanvasTexture(cv); atlas.flipY = false; atlas.colorSpace = THREE.SRGBColorSpace; atlas.generateMipmaps = false; atlas.minFilter = THREE.LinearFilter; atlas.needsUpdate = true;
     const S = slots(), list = [], fb = new Batch(), doors = [], B0 = {};
     let pi = 0, li = 1, lx = 512;
     for (const s of S) {
@@ -404,11 +406,12 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
       }
       rect.set([P.cell.x / AW, P.cell.y / AH, P.cell.w / AW, P.cell.h / AH], i * 4); glow[i] = 0.12; P.i = i; P.dirty = true;
     });
-    k.fillStyle = '#241e2c'; k.fillRect(0, 0, AW, AH);   // vẽ dần từng bức trong update() thay vì vẽ 25 bức đồng bộ lúc dựng khu
+    k.fillStyle = '#241e2c'; k.fillRect(0, 0, cv.width, cv.height);   // vẽ dần từng bức trong update() thay vì vẽ 25 bức đồng bộ lúc dựng khu
     im.computeBoundingSphere(); im.name = 'academy-paintings-canvas';
     const fm = new THREE.Mesh(fb.build(), matV()); fm.name = 'academy-paintings-frames';
     g.add(fm, im);
-    B = { g, list, atlas, aGlow, glow, im, fm, cv, doors, B0, box: new THREE.Box2(new THREE.Vector2(), new THREE.Vector2()), pos: new THREE.Vector2(), cur: null };
+    if (ctx.upload) ctx.upload(atlas);
+    B = { g, list, atlas, AS, aGlow, glow, im, fm, cv, doors, B0, box: new THREE.Box2(new THREE.Vector2(), new THREE.Vector2()), pos: new THREE.Vector2(), cur: null };
     for (const P of doors) { P.door.ang = P.door.target; swing(P); }
   }
   // tranh-cửa: tấm tranh (bản InstancedMesh) bám theo khung đang xoay quanh bản lề
@@ -420,15 +423,16 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
   }
 
   function drawCell(P, t) {
-    const c = P.cell; k.save(); k.translate(c.x, c.y); k.beginPath(); k.rect(0, 0, c.w, c.h); k.clip();
+    const c = P.cell, s = B.AS || 1; k.save(); k.scale(s, s); k.translate(c.x, c.y); k.beginPath(); k.rect(0, 0, c.w, c.h); k.clip();
     const v = visit, fig = v && P === v.P ? { ox: v.ox } : null, guest = v && P === v.Q && v.gx != null ? { p: v.P.data, st: v.P.st, x: v.gx, sc: 0.62 } : null;
     if (P.land) { k.scale(c.w / 414, c.h / 256); drawScene(P.data, t); } else drawPerson(P.data, P.st, t, fig, guest);
     k.restore();
   }
   function upload(P) {
-    const c = P.cell, r = ctx.renderer;
+    const c = P.cell, r = ctx.renderer, s = B.AS || 1;
     if (!r) return;
-    B.box.min.set(c.x, c.y); B.box.max.set(c.x + c.w, c.y + c.h); B.pos.set(c.x, c.y);
+    const x0 = Math.floor(c.x * s), y0 = Math.floor(c.y * s);
+    B.box.min.set(x0, y0); B.box.max.set(Math.ceil((c.x + c.w) * s), Math.ceil((c.y + c.h) * s)); B.pos.set(x0, y0);
     r.copyTextureToTexture(B.atlas, B.atlas, B.box, B.pos);
   }
 
@@ -477,10 +481,10 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     }
     // ---- tranh-cửa đang mở / đóng ----
     for (const P of B.doors) { const D = P.door; if (Math.abs(D.target - D.ang) > 0.002) { D.ang += (D.target - D.ang) * Math.min(1, dt * 2.6); swing(P); } }
-    // vẽ lại ≤ 2 ô / khung (ưu tiên ô chưa vẽ lần đầu khi vừa vào Học viện, tránh khựng khung đầu)
-    let initBudget = 2;
+    // vẽ lại ≤ 1 ô / khung (ưu tiên ô chưa vẽ lần đầu khi vừa vào Học viện, tránh khựng khung đầu)
+    let initBudget = 1;
     for (const P of B.list) if (P.dirty && initBudget > 0) { P.dirty = false; drawCell(P, t); upload(P); P.next = t + 0.19; initBudget--; }
-    for (let n = 0; n < (initBudget === 2 ? 2 : 1); n++) {
+    for (let n = 0; n < (initBudget === 1 ? 1 : 0); n++) {
       let pick = null; for (const P of B.list) if (!P.dirty && P.d < 21 && t >= P.next && (!pick || P.next < pick.next)) pick = P;
       if (!pick) break;
       const s = pick.st, dd = Math.min(0.3, t - (pick.lastT || t)); pick.lastT = t;

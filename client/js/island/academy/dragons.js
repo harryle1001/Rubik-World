@@ -141,15 +141,16 @@ export function createDragons(ctx, magic) {
   const [cx, cz] = W(VALLEY.u, VALLEY.v), at = (th, r) => W(VALLEY.u + Math.cos(th) * r, VALLEY.v + Math.sin(th) * r);
   const fx = createFx(scene);
   const see = id => { if (!st.met.includes(id)) { st.met.push(id); save(); } ctx.bestiary && ctx.bestiary.see(id); };
-  let D = null, clock = 0, skip = 0, acc = 0, greeted = false, showT = -99;
+  let D = null, building = false, clock = 0, skip = 0, acc = 0, greeted = false, showT = -99;
 
   // ---------- dựng / dỡ ----------
-  function build() {
-    const g = new THREE.Group(); g.name = 'dragon-valley'; scene.add(g);
+  function* buildSteps() {
+    const g = new THREE.Group(); g.name = 'dragon-valley'; g.visible = false; scene.add(g);
     // nền: lưới địa hình phần thung lũng nằm ngoài lưới đảo + lưới rừng (u < mép tây lưới rừng)
     const st0 = GRID.st, vMin = VALLEY.v - VALLEY.rim - 34, nv = Math.ceil((-GRID.V - vMin) / st0), j0 = Math.floor((VALLEY.u - VALLEY.rim - 34 - GRID.U0) / st0), j1 = Math.floor((FOREST.u - FOREST.r - 34 - GRID.U0) / st0);
     const land = new THREE.Mesh(terrainGeo(-GRID.V - nv * st0, nv, GRID.U0 + j0 * st0, j1 - j0 + 1), matV()); land.receiveShadow = true; land.matrixAutoUpdate = false;
     land.rotation.y = 0; land.position.set(0, 0, 0); land.updateMatrix(); const tw = new THREE.Group(); tw.position.set(toWorld(0, 0)[0], 0, toWorld(0, 0)[1]); tw.add(land); g.add(tw);
+    yield;
     // cột đá đậu (đỉnh vách), tổ trứng, suối ấm, pha lê, cổng
     const b = new Batch(), glow = new Batch(), perches = [], nests = [], beds = [];
     for (let i = 0; i < 5; i++) {
@@ -171,6 +172,7 @@ export function createDragons(ctx, magic) {
     applyBaked('dragon-valley', sm);
     for (const m of [sm]) { m.matrixAutoUpdate = false; m.updateMatrix(); }
     for (const [x, , z] of nests) ctx.colliders.push({ x, z, r: 1.4, valley: 1 });
+    yield;
     // biển tên ở cửa thung lũng
     const c = document.createElement('canvas'); c.width = 512; c.height = 96; const k = c.getContext('2d');
     k.font = 'bold 42px system-ui'; k.fillStyle = 'rgba(27,22,38,.8)'; k.beginPath(); k.roundRect(16, 12, 480, 72, 30); k.fill(); k.fillStyle = '#ffd08a'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('🐉 Thung Lũng Rồng', 256, 50);
@@ -182,6 +184,7 @@ export function createDragons(ctx, magic) {
       const p = perches[i]; w.group.position.set(p[0], p[1], p[2]);
       return Object.assign(w, { i, perch: p, bed: beds[i], state: 'fly', t: 13 + i * 8, a: i * PI / 2, vel: new THREE.Vector3(), yaw: 0, bank: 0, show: null, sleepT: 0 });
     });
+    yield;
     // rồng Việt: 34 đốt InstancedMesh + đầu
     const NS = 34, seg = new THREE.InstancedMesh(dragonSeg(), matV(), NS), head = new THREE.Mesh(dragonHead(), matV());
     seg.frustumCulled = false; head.castShadow = true; g.add(seg, head);
@@ -192,6 +195,13 @@ export function createDragons(ctx, magic) {
     g.add(eggs);
     D = { g, dr, seg, head, NS, trail: [], eggs, nests, beds, perches, wob: [0, 0, 0, 0], tmp: new THREE.Object3D() };
     layEggs();
+    g.visible = true;
+    if (ctx.prewarm) return ctx.prewarm(g);
+  }
+  function build() {
+    if (D || building) return;
+    building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1;
+    (ctx.slice ? ctx.slice(buildSteps()).then(ctx.settle) : Promise.resolve([...buildSteps()])).finally(() => { building = false; ctx.zoneBusy--; });
   }
   function unbuild() {
     if (!D) return; scene.remove(D.g);
@@ -328,7 +338,7 @@ export function createDragons(ctx, magic) {
   function update(dt, t) {
     clock += dt; petUpdate(dt); fx.update(dt);
     const p = player.pos, [u, v] = toLocal(p.x, p.z), dv = Math.hypot(u - VALLEY.u, v - VALLEY.v) - VALLEY.rim;
-    if (!D && dv < LOAD) build(); else if (D && dv > UNLOAD) unbuild();
+    if (!D && !building && dv < LOAD && !(ctx.zoneBusy > 0)) build(); else if (D && dv > UNLOAD) unbuild();
     if (!D) return;
     const far = dv > LOD; acc += dt; if (far && (skip = (skip + 1) % 3)) return; const ddt = Math.min(acc, 0.1); acc = 0;
     for (const w of D.dr) wyrmUpdate(w, ddt);

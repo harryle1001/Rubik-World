@@ -21,7 +21,7 @@ export function createAutoQ({ low = 50, high = 57, prl, step = 1, crit: CK = 2.6
   function feed(fps, t) {
     if (q.mode === 'pretty') return false;
     if (settle > 0) { settle--; return false; }   // lần đo ngay sau khi đổi: còn lẫn khung khựng do cấp phát lại
-    const lo = q.cap30 ? 28.5 : low, hi = q.cap30 ? 29.5 : high;   // khoá 30: đo được tối đa 30 → hạ ngay khi hụt nhịp (< 28,5), chỉ tăng khi giữ đủ 30 (thử, hụt thì chờ lâu gấp đôi)
+    const lo = q.cap30 ? 27.0 : low, hi = q.cap30 ? 28.5 : high;   // khoá 30: đo được tối đa 30 → hạ ngay khi hụt nhịp (< 27), chỉ tăng khi giữ đủ ~30
     if (fps < lo) {
       upT = 0; stableT = 0; const crit = fps < lo / CK;
       if (++bad < (crit ? 1 : 2)) return false; bad = 0;
@@ -41,7 +41,7 @@ export function createAutoQ({ low = 50, high = 57, prl, step = 1, crit: CK = 2.6
     }
     bad = 0; if ((stableT += 0.5) > 34) upWait = 3;
     if (fps < hi) { upT = 0; return false; }   // vùng trễ: giữ nguyên
-    if ((upT += 0.5) < upWait) return false; upT = 0;
+    if ((upT += 0.5) < (q.cap30 ? Math.min(upWait, 3) : upWait)) return false; upT = 0;
     if (q.cap30) { q.cap30 = false; lastUp = t; settle = 2; return true; }   // mở khoá 30 fps trước khi tăng lại chất lượng để thử 60 fps
     if (q.k > 0) q.k--;
     else if (q.level > (q.mode === 'fast' ? 2 : 0) && q.level < 3) setLevel(q.level - 1);

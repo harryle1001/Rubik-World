@@ -101,7 +101,11 @@ import { createBackpack } from './island/economy/backpack.js';
 import { createShop } from './island/economy/shop.js';
 import { createPickups } from './island/economy/pickups.js';
 import { createShops5 } from './island/shops5.js';
-import { stoneMaterial, lookChoice } from './island/academy/castle.js';
+import { stoneMaterial, lookChoice, winMaterial, glassMaterial } from './island/academy/castle.js';
+import { runeMaterial } from './island/academy/court-dress.js';
+import { archMat } from './island/arch-tex.js';
+import { matV } from './island/sample/palette.js';
+import { toon } from './island/style.js';
 
 // chỉ báo tải (Rubik xoay góc trái dưới) + màn che lúc vào game: tạo đầu tiên để bắt mọi lượt tải model/âm thanh
 const loading = createLoader();
@@ -321,16 +325,24 @@ function warm() {
   const nx1 = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); nx1.needsUpdate = true;
   const pm1 = new THREE.MeshToonMaterial({ color: '#ffffff', vertexColors: true, map: px1, normalMap: nx1 });
   const pm2 = new THREE.MeshStandardMaterial({ color: '#a78bfa', emissive: '#a78bfa', emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.1 });
-  const pm3 = new THREE.MeshToonMaterial({ color: '#9fd9c4', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+  const pm3 = glassMaterial();
+  const pm4 = toon('#ffffff', { vertexColors: true, side: THREE.DoubleSide });
+  const pm5 = toon('#ffffff');
+  const pm6 = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  const pm7 = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6 });
+  const pmPt = new THREE.PointsMaterial({ size: 1, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   const preStone = stoneMaterial(lookChoice());
-  for (const m of [preStone, pm1, pm2, pm3]) {
-    const o = new THREE.Mesh(preGeo, m); o.position.set(0, -80, 0); o.castShadow = o.receiveShadow = true; preGrp.add(o);
-    const im = new THREE.InstancedMesh(preGeo, m, 1); im.position.set(0, -80, 0); im.castShadow = im.receiveShadow = true; preGrp.add(im);
+  const px = player.pos.x, py = player.pos.y - 10, pz = player.pos.z;
+  for (const m of [preStone, pm1, pm2, pm3, matV(), archMat({ ground: -99 }), winMaterial(), pm4, pm5, pm6, pm7]) {
+    const o = new THREE.Mesh(preGeo, m); o.position.set(px, py, pz); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; preGrp.add(o);
+    const im = new THREE.InstancedMesh(preGeo, m, 1); im.position.set(px, py, pz); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; preGrp.add(im);
   }
+  { const rim = new THREE.InstancedMesh(preGeo, runeMaterial(), 1); rim.position.set(px, py, pz); rim.frustumCulled = false; preGrp.add(rim); }
+  { const pt = new THREE.Points(preGeo, pmPt); pt.position.set(px, py, pz); pt.frustumCulled = false; preGrp.add(pt); }
   scene.add(preGrp);
-  const cleanupPre = () => { scene.remove(preGrp); preGeo.dispose(); px1.dispose(); nx1.dispose(); pm1.dispose(); pm2.dispose(); pm3.dispose(); };
+  const cleanupPre = () => { scene.remove(preGrp); preGeo.dispose(); px1.dispose(); nx1.dispose(); pm1.dispose(); pm2.dispose(); pm4.dispose(); pm5.dispose(); pm6.dispose(); pm7.dispose(); pmPt.dispose(); };
   const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer); let pw; try { const mats = renderer.compile(scene, camera); pw = new Promise(res => { const chk = () => { for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); } if (mats.size) setTimeout(chk, 10); else res(); }; chk(); }); } catch (e) { pw = Promise.resolve(); } renderer.setRenderTarget(rt);   // như compileAsync nhưng bỏ qua vật liệu bị huỷ giữa chừng (three: currentProgram undefined → lỗi isReady)
-  pw = pw.finally(cleanupPre);
+  pw = pw.then(() => { try { if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true; post.render(); } catch (e) {} }).finally(cleanupPre);
   // biên dịch với render target hậu kỳ (đúng biến thể shader); tải sẵn texture lên GPU (biển chữ canvas, model): lần đầu vật vào khung hình không phải chờ tải ảnh
   const T = new Set(); scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) T.add(v); } });
   for (const t of T) renderer.initTexture(t);
@@ -438,7 +450,7 @@ function unfreezeGuard(dt) {
 
 // ---------- Chất lượng tự động: mức (0..3) + độ phân giải động (logic trong autoq.js) ----------
 // mức 0: đầy đủ · 1: tắt bloom, giảm độ phân giải · 2: không MSAA, cỏ/cây chi tiết gần hơn, bóng nhỏ · 3: tắt bóng đổ
-const AQ = createAutoQ({ low: CFG.quality.lowFps, high: CFG.quality.highFps, prl: [pr, Math.min(pr, 1.15), 1.0, 0.85], step: CFG.isMobile ? 2 : 1, crit: CFG.isMobile ? 1.618 : 2.618, cap: CFG.isMobile }), Q = AQ.q;
+const AQ = createAutoQ({ low: CFG.quality.lowFps, high: CFG.quality.highFps, prl: [pr, Math.min(pr, 1.15), 1.0, 0.85], step: CFG.isMobile ? 2 : 1, crit: 2.618, cap: CFG.isMobile }), Q = AQ.q;
 let qLock = false, appliedL = -1; const cheapMSAA = renderer.extensions.has('WEBGL_multisampled_render_to_texture');
 const base = { grass: terrain.state.grassDist, tree: terrain.state.treeDist };
 function applyQuality() {

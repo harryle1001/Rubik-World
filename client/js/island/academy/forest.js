@@ -33,7 +33,7 @@ export function createForest(ctx) {
   const pathDist = (u, v) => { let d = 1e9; for (const [a, b] of pathPts) d = Math.min(d, (a - u) ** 2 + (b - v) ** 2); return Math.sqrt(d); };
   const lakeR = (u, v) => Math.hypot(u - FL.u, v - FL.v);
   const [cu, cv] = lakeAt(CLIFF.th, CLIFF.r), cliffD = (u, v) => Math.hypot(u - cu, v - cv);
-  const plugs = []; let F = null, planted = false, greeted = false, inside = false;
+  const plugs = []; let F = null, building = false, planted = false, greeted = false, inside = false;
 
   // ---------- trồng cây (1 lần, vào bộ instancing chung của terrain.js: có LOD + cắt theo khung nhìn, không thêm draw call) ----------
   const giants = [];   // [x, y, z, cao]
@@ -75,16 +75,16 @@ export function createForest(ctx) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
   }
 
-  function build() {
+  function* buildSteps() {
     if (F) return;
-    if (!planted) { plant(); planted = true; }
+    if (!planted) { plant(); planted = true; yield; }
     s = 987;
-    const group = new THREE.Group(); group.name = 'academy-forest';
+    const group = new THREE.Group(); group.name = 'academy-forest'; group.visible = false;
     // nền: dải lưới tiếp nối lưới đảo (mép v = −GRID.V)
     const st = GRID.st, vMin = FOREST.v - FOREST.r - 34, nv = Math.ceil((-GRID.V - vMin) / st), j0 = Math.floor((FOREST.u - FOREST.r - 34 - GRID.U0) / st), nu = Math.ceil((2 * FOREST.r + 68) / st);
     const tg = terrainGeo(-GRID.V - nv * st, nv, GRID.U0 + j0 * st, nu), land = new THREE.Mesh(tg, matV()); land.receiveShadow = true;
     land.position.set(toWorld(0, 0)[0], 0, toWorld(0, 0)[1]);   // lưới ở hệ cục bộ (x = v, z = u) → dời về tâm đảo
-    group.add(land);
+    group.add(land); yield;
     // đường mòn: nhánh cổng → hồ + vòng quanh hồ (bỏ đoạn qua suối chân thác — có cầu gỗ)
     const ring = []; for (let k = 0; k <= 89; k++) { const a = k / 89 * Math.PI * 2 - Math.PI / 2 + 0.11; if (a > Math.PI * 1.5 - 0.11) break; ring.push(lakeAt(a, FL.ring)); }
     const paths = new THREE.Mesh(stripGeo([pathPts, ring], FL.rw, '#b9a27c'), matV()); paths.receiveShadow = true; paths.position.set(toWorld(0, 0)[0], 0, toWorld(0, 0)[1]); group.add(paths);
@@ -151,11 +151,19 @@ export function createForest(ctx) {
     const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
     const fmat = new THREE.PointsMaterial({ size: 0.34, map: glowTex, color: '#d8ff9a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     const flies = new THREE.Points(fg, fmat); flies.frustumCulled = false; group.add(flies);
-    buildForestDetail(ctx, group);
+    yield;
+    buildForestDetail(ctx, group); yield;
     scene.add(group);
-    F = { group, glowMat, glowMush, runeMat, mist, ms, fp, fg, fmat, seed, setVines, fl, fcol, get flowers() { return flowers; }, lampPts: glowP };
-    for (const p of plugs) p.build && p.build(F);
+    const fObj = { group, glowMat, glowMush, runeMat, mist, ms, fp, fg, fmat, seed, setVines, fl, fcol, get flowers() { return flowers; }, lampPts: glowP };
+    for (const p of plugs) { p.build && p.build(fObj); yield; }
     applyBaked('academy-forest', group);
+    F = fObj; group.visible = true;
+    if (ctx.prewarm) return ctx.prewarm(group);
+  }
+  function build() {
+    if (F || building) return;
+    building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1;
+    (ctx.slice ? ctx.slice(buildSteps()).then(ctx.settle) : Promise.resolve([...buildSteps()])).finally(() => { building = false; ctx.zoneBusy--; });
   }
   function unbuild() {
     if (!F) return; for (const p of plugs) p.unbuild && p.unbuild();
@@ -170,7 +178,7 @@ export function createForest(ctx) {
   const c3 = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1), o = new THREE.Object3D();
   function update(dt, t) {
     const p = player.pos, [u, v] = toLocal(p.x, p.z), d = forestDist(u, v);
-    if (!F && d < LOAD) build(); else if (F && d > UNLOAD) unbuild();
+    if (!F && !building && d < LOAD && !(ctx.zoneBusy > 0)) build(); else if (F && d > UNLOAD) unbuild();
     if (!player.vehicle && !(ctx.ferry && ctx.ferry.riding)) {
       if (Math.hypot(u - tu, v - tv) < tr + 3.4 && p.y > Y - 3) ctx.offer('🌲 Xuống Rừng Phép Thuật (cầu thang Tháp Gió)', toGate, 8);
       else if (Math.hypot(u - FOREST.gate[0], v - FOREST.gate[1]) < 6.5 && p.y < 21) ctx.offer('🗼 Lên Tháp Gió (về lâu đài)', () => { const [x, z] = toWorld(tu, tv + tr + 2.5); player.teleport(x, z, Y + 0.2); }, 8);

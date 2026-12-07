@@ -185,7 +185,73 @@ const PAVING_RECTS = [
 ];
 
 const _emMats = new Map(), _tintMats = new WeakMap();
-let _paveMat = null;
+let _paveMat = null, _runeMat = null, _paperMat = null;
+export function runeMaterial() {
+  if (_runeMat) return _runeMat;
+  const runeUni = {
+    uTime: { value: 0 },
+    uNight: { value: 0 },
+    uPlayer: { value: new THREE.Vector3(0, 0, 0) },
+    uColBase: { value: new THREE.Color(CRYSTAL) },
+    uColWarm: { value: new THREE.Color(LAMP) },
+  };
+  _runeMat = new THREE.ShaderMaterial({
+    uniforms: runeUni,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+    vertexShader: `
+        uniform vec3 uPlayer;
+        varying vec2 vUv;
+        varying float vNear;
+        void main() {
+          vUv = uv * 2.0 - 1.0;
+          mat4 inst = mat4(1.0);
+          #ifdef USE_INSTANCING
+            inst = instanceMatrix;
+          #endif
+          vec4 wp = modelMatrix * inst * vec4(position, 1.0);
+          vec4 center = modelMatrix * inst * vec4(0.0, 0.0, 0.0, 1.0);
+          vNear = 1.0 - smoothstep(1.9, 2.75, length(uPlayer.xz - center.xz));
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }`,
+    fragmentShader: `
+        uniform float uTime;
+        uniform float uNight;
+        uniform vec3 uColBase;
+        uniform vec3 uColWarm;
+        varying vec2 vUv;
+        varying float vNear;
+        vec2 rot2(vec2 p, float a) {
+          float s = sin(a), c = cos(a);
+          return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+        }
+        void main() {
+          float r = length(vUv);
+          if (r > 0.99) discard;
+          vec2 p1 = rot2(vUv, uTime * 0.25);
+          float ang = atan(p1.y, p1.x);
+          float outerRing = smoothstep(0.032, 0.008, abs(r - 0.90)) + smoothstep(0.024, 0.006, abs(r - 0.78));
+          float ticks = smoothstep(0.65, 0.95, cos(ang * 12.0)) * smoothstep(0.06, 0.01, abs(r - 0.84));
+          vec2 p2 = rot2(vUv, -uTime * 0.16);
+          vec2 q = p2 / 0.56;
+          float inside = step(max(abs(q.x), abs(q.y)), 1.0);
+          float borderBox = smoothstep(0.055, 0.015, abs(max(abs(q.x), abs(q.y)) - 1.0)) * step(max(abs(q.x), abs(q.y)), 1.08);
+          vec2 gUv = fract((q + 1.0) * 1.5);
+          float gridLines = (smoothstep(0.075, 0.018, min(gUv.x, 1.0 - gUv.x)) + smoothstep(0.075, 0.018, min(gUv.y, 1.0 - gUv.y))) * inside;
+          float centerDot = smoothstep(0.22, 0.14, r) * smoothstep(0.07, 0.11, r);
+          float glow = clamp(outerRing + ticks * 0.85 + borderBox + gridLines * 0.9 + 0.22 * inside + centerDot, 0.0, 1.25);
+          if (glow < 0.02) discard;
+          float pulse = 0.88 + 0.12 * sin(uTime * 2.4);
+          vec3 col = mix(uColBase, mix(uColBase, uColWarm, 0.55), vNear * smoothstep(0.65, 0.92, r));
+          float boost = (0.72 + uNight * 0.65 + vNear * 1.15) * pulse;
+          gl_FragColor = vec4(col * boost, clamp(glow * (0.55 + uNight * 0.25 + vNear * 0.35), 0.0, 0.95));
+        }`,
+  });
+  return _runeMat;
+}
 function emissiveMat(col) {
   const k = String(col);
   if (!_emMats.has(k)) _emMats.set(k, new THREE.MeshStandardMaterial({ color: col, emissive: new THREE.Color(col), emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.1 }));
@@ -344,9 +410,9 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
 
     const frameIm = new THREE.InstancedMesh(kb.build(), toon('#ffffff', { vertexColors: true }), spots.length);
     const paperGeo = new THREE.CylinderGeometry(0.11, 0.09, 0.32, 6);
-    const paperMat = new THREE.MeshStandardMaterial({
+    const paperMat = _paperMat || (_paperMat = new THREE.MeshStandardMaterial({
       color: LAMP, emissive: new THREE.Color(LAMP), emissiveIntensity: 0.45, roughness: 0.45, metalness: 0,
-    });
+    }));
     const paperIm = new THREE.InstancedMesh(paperGeo, paperMat, spots.length);
     const dummy = new THREE.Object3D();
     spots.forEach(([x, y, z], i) => {
@@ -443,9 +509,11 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = CFG.isMobile ? 2 : 4;
+      tex.userData.shared = true;
       const nTex = loader.load('/assets/tex/ld_paving_n.jpg', upTex);
       nTex.wrapS = nTex.wrapT = THREE.RepeatWrapping;
       nTex.colorSpace = THREE.NoColorSpace;
+      nTex.userData.shared = true;
       _paveMat = toon('#ffffff', {
         vertexColors: true,
         map: tex,
@@ -477,68 +545,9 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
 
     // E11: 13 vòng rune Rubik 3×3 r 2,6 m (1 InstancedMesh, xoay shader uTime)
     const runeGeo = new THREE.PlaneGeometry(5.2, 5.2).rotateX(-Math.PI / 2);
-    const runeUni = {
-      uTime: { value: 0 },
-      uNight: { value: 0 },
-      uPlayer: { value: new THREE.Vector3(0, Y, 0) },
-      uColBase: { value: new THREE.Color(CRYSTAL) },
-      uColWarm: { value: new THREE.Color(LAMP) },
-    };
-    const runeMat = new THREE.ShaderMaterial({
-      uniforms: runeUni,
-      transparent: true,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
-      vertexShader: `
-        uniform vec3 uPlayer;
-        varying vec2 vUv;
-        varying float vNear;
-        void main() {
-          vUv = uv * 2.0 - 1.0;
-          mat4 inst = mat4(1.0);
-          #ifdef USE_INSTANCING
-            inst = instanceMatrix;
-          #endif
-          vec4 wp = modelMatrix * inst * vec4(position, 1.0);
-          vec4 center = modelMatrix * inst * vec4(0.0, 0.0, 0.0, 1.0);
-          vNear = 1.0 - smoothstep(1.9, 2.75, length(uPlayer.xz - center.xz));
-          gl_Position = projectionMatrix * viewMatrix * wp;
-        }`,
-      fragmentShader: `
-        uniform float uTime;
-        uniform float uNight;
-        uniform vec3 uColBase;
-        uniform vec3 uColWarm;
-        varying vec2 vUv;
-        varying float vNear;
-        vec2 rot2(vec2 p, float a) {
-          float s = sin(a), c = cos(a);
-          return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
-        }
-        void main() {
-          float r = length(vUv);
-          if (r > 0.99) discard;
-          vec2 p1 = rot2(vUv, uTime * 0.25);
-          float ang = atan(p1.y, p1.x);
-          float outerRing = smoothstep(0.032, 0.008, abs(r - 0.90)) + smoothstep(0.024, 0.006, abs(r - 0.78));
-          float ticks = smoothstep(0.65, 0.95, cos(ang * 12.0)) * smoothstep(0.06, 0.01, abs(r - 0.84));
-          vec2 p2 = rot2(vUv, -uTime * 0.16);
-          vec2 q = p2 / 0.56;
-          float inside = step(max(abs(q.x), abs(q.y)), 1.0);
-          float borderBox = smoothstep(0.055, 0.015, abs(max(abs(q.x), abs(q.y)) - 1.0)) * step(max(abs(q.x), abs(q.y)), 1.08);
-          vec2 gUv = fract((q + 1.0) * 1.5);
-          float gridLines = (smoothstep(0.075, 0.018, min(gUv.x, 1.0 - gUv.x)) + smoothstep(0.075, 0.018, min(gUv.y, 1.0 - gUv.y))) * inside;
-          float centerDot = smoothstep(0.22, 0.14, r) * smoothstep(0.07, 0.11, r);
-          float glow = clamp(outerRing + ticks * 0.85 + borderBox + gridLines * 0.9 + 0.22 * inside + centerDot, 0.0, 1.25);
-          if (glow < 0.02) discard;
-          float pulse = 0.88 + 0.12 * sin(uTime * 2.4);
-          vec3 col = mix(uColBase, mix(uColBase, uColWarm, 0.55), vNear * smoothstep(0.65, 0.92, r));
-          float boost = (0.72 + uNight * 0.65 + vNear * 1.15) * pulse;
-          gl_FragColor = vec4(col * boost, clamp(glow * (0.55 + uNight * 0.25 + vNear * 0.35), 0.0, 0.95));
-        }`,
-    });
+    const runeMat = runeMaterial();
+    const runeUni = runeMat.uniforms;
+    runeUni.uPlayer.value.set(0, Y, 0);
     const runeIm = new THREE.InstancedMesh(runeGeo, runeMat, E11_RUNES.length);
     runeIm.name = 'court-e11-runes';
     runeIm.castShadow = runeIm.receiveShadow = false;
