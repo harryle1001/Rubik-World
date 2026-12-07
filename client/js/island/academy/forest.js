@@ -95,7 +95,7 @@ export function createForest(ctx) {
       b.box(v0 - 0.8, v0 + 0.8, gy - 1, gy + 5.5, u0 - 0.8, u0 + 0.8, sto); b.box(v0 - 1, v0 + 1, gy - 1, gy + 0.6, u0 - 1, u0 + 1, stoD);
       b.box(v0 - 0.84, v0 + 0.84, gy + 3.4, gy + 4.1, u0 - 0.84, u0 + 0.84, moss);
       for (let k = 0; k < 3; k++) rune.box(v0 + 0.82, v0 + 0.9, gy + 1 + k * 0.9, gy + 1.5 + k * 0.9, u0 - 0.25, u0 + 0.25, '#8ff7ff');
-      ctx.colliders.push({ x: toWorld(u0, v0)[0], z: toWorld(u0, v0)[1], r: 1.1 });
+      ctx.colliders.push({ x: toWorld(u0, v0)[0], z: toWorld(u0, v0)[1], r: 1.1, forest: 1 });
     }
     b.box(gv - 1, gv + 1, gy + 5.5, gy + 6.6, gu - 6, gu + 6, sto); b.box(gv - 1.05, gv + 1.05, gy + 5.6, gy + 5.9, gu - 6.1, gu + 6.1, moss);
     b.add(new THREE.OctahedronGeometry(0.9, 0), '#b8a0ff', gv, gy + 7.6, gu);
@@ -159,7 +159,7 @@ export function createForest(ctx) {
   }
   function unbuild() {
     if (!F) return; for (const p of plugs) p.unbuild && p.unbuild();
-    scene.remove(F.group); F.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); freeAll(F.group); F = null;
+    scene.remove(F.group); F.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); freeAll(F.group); for (let i = ctx.colliders.length - 1; i >= 0; i--) if (ctx.colliders[i].forest) ctx.colliders.splice(i, 1); F = null;
   }
 
   // ---------- cầu thang Tháp Gió ⇄ cổng rừng; tên vùng ----------

@@ -103,7 +103,7 @@ export function createPost(renderer, scene, camera) {
     setSize(w, h) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); bloom.resolution.set(w / BD, h / BD); const pr = renderer.getPixelRatio(); vignette.uniforms.uTexel.value.set(1 / (w * pr), 1 / (h * pr)); },
     // đổi số mẫu MSAA (0 = tắt) khi máy yếu: cấp phát lại 2 render target ở lần vẽ sau
     // (độ phân giải đã hạ vì máy chậm → MSAA giảm còn 2x trước khi tắt hẳn)
-    setMSAA(n) { if (n && renderer.getPixelRatio() < basePR) n = Math.min(n, 2); vignette.uniforms.uAA.value = n ? 0 : 1; for (const t of [composer.renderTarget1, composer.renderTarget2]) if (t.samples !== n) { t.samples = n; t.dispose(); } },
+    setMSAA(n) { if (n && renderer.getPixelRatio() < basePR) n = !CFG.isMobile ? 0 : Math.min(n, 2); vignette.uniforms.uAA.value = n ? 0 : 1; for (const t of [composer.renderTarget1, composer.renderTarget2]) if (t.samples !== n) { t.samples = n; t.dispose(); } },
     render() { if (direct) { renderer.render(scene, camera); return; } if (frame++ % 144 === 0 && frame < 144 * 21) sweepAniso(); composer.render(); },   // quét texture mới nạp trong ~1 phút đầu (Fibonacci 144 khung × 21)
   };
 }

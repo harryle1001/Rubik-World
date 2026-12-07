@@ -7,7 +7,7 @@ export function createDetailN6(ctx, school) {
   const iv = setInterval(() => {
     if (!school.ready) return; clearInterval(iv);
     for (const [id, f] of [['spawn', SPAWN], ['plaza', PLAZA]]) {
-      try { const g = f(ctx, ctx.scene); if (g && ctx.detailLayer) ctx.detailLayer.add(g); } catch (e) { console.warn('detail', id, e); }
+      try { const g = f(ctx, ctx.scene); if (g) { if ((ctx.qualityLevel || 0) >= 2) g.visible = false; if (ctx.detailLayer) ctx.detailLayer.add(g); } } catch (e) { console.warn('detail', id, e); }
     }
   }, 400);
 }

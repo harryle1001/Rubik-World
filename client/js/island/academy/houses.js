@@ -9,6 +9,7 @@ import { Batch } from './geo.js';
 import { toon } from '../style.js';
 import { HOUSES, HOUSE, SORT_Q, SORT_N, TASKS, PTS } from './houses-data.js';
 import { HALL_HOUSE } from './plan.js';
+import { freeAll } from '../free.js';
 
 const PHI = 1.618, NEAR = 55;
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -154,7 +155,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     beam.visible = wash.visible = false; g.add(beam, wash);
     ctx.scene.add(g);
   }
-  function unbuild() { if (!g) return; ctx.scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); g = null; banners = []; }
+  function unbuild() { if (!g) return; ctx.scene.remove(g); freeAll(g); g = null; banners = []; }
 
   function reveal(id, first) {
     const h = HOUSE[id]; busy = false; fx = 5; fxCol.set(h.col); wear();

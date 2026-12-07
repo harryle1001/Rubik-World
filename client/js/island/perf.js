@@ -145,10 +145,10 @@ export function createPerf(ctx) {
   let scanId = 0;
   const scan = () => {
     const id = ++scanId; scene.traverse(o => { const u = o.userData; u._sc = id; if (!u._pf && !u._pq) { u._pq = 1; pending.push(o); } else if (u._pfOut) { u._pfOut = 0; const a = back.get(o); if (a) for (const [arr, e] of a) if (!arr.includes(e)) arr.push(e); } freezeScan(o);
-      if (u._sp) { if (u._sp.g) splitCheck(o); } else if (u._fz && !u._spq && o.isMesh && !NOSPLIT && canSplit(o)) { u._spq = 1; splitQ.push(o); } });
+      if (u._sp) { if (u._sp.g) splitCheck(o); } else if ((ctx.qualityLevel || 0) < 3 && u._fz && !u._spq && o.isMesh && !NOSPLIT && canSplit(o)) { u._spq = 1; splitQ.push(o); } });
     for (let i = frozen.length - 1; i >= 0; i--) if (frozen[i].o.userData._sc !== id) unfreeze(i);   // cả nhánh đã gỡ khỏi cảnh: thả ra, không giữ tham chiếu
     for (const o of cand.keys()) if (o.userData._sc !== id) cand.delete(o);
-    for (let i = 0; i < scene.children.length; i++) { const c = scene.children[i]; c.userData._fzSub = isTreeFrozen(c) ? 1 : 0; c.userData._fzCh = c.children.length; }
+    for (let i = 0; i < scene.children.length; i++) { const c = scene.children[i]; if (c.userData._fzSub && c.children.length === c.userData._fzCh) continue; c.userData._fzSub = isTreeFrozen(c) ? 1 : 0; c.userData._fzCh = c.children.length; }
   };
   const cam = new THREE.Vector3();
   function hide(o, h) {
@@ -178,7 +178,7 @@ export function createPerf(ctx) {
     else { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); _s.copy(g.boundingSphere); }
     _s.applyMatrix4(o.matrixWorld); return Math.max(0, _s.center.distanceTo(cam) - _s.radius);
   }
-  let nextScanT = 0, cur = 0, first = true, tCheck = 0.2, fogK = 1;
+  let nextScanT = 0, cur = 0, first = true, tCheck = 0.2, fogK = 1, lastSceneN = -1;
   function fogByAlt(dt) {   // sau weather/dive (ocean.js): weather đặt lại sương mỗi khung → nhân hệ số không bị cộng dồn
     const F = scene.fog; if (!CFG.isMobile || !F || ctx.underwater || document.body.classList.contains('mg-on')) return;
     fogK += ((ctx.high ? FOG_HIGH : 1) - fogK) * Math.min(1, dt * 0.618);   // đổi dần ~1,6 s, không thấy "bật" sương
@@ -201,8 +201,9 @@ export function createPerf(ctx) {
     if (rendererShadowOn(ctx)) snapShadow();
     if (ctx.sky) updateGlass(ctx.sky.state.night);   // kính cửa sổ chung ngày → đêm (standard.js)
     thaw();
-    const nowMs = performance.now();
-    if (nowMs >= nextScanT) { nextScanT = nowMs + (QL >= 2 ? 2500 : 3000); scan(); }
+    const nowMs = performance.now(), scN = scene.children.length;
+    if (QL >= 3 && scN !== lastSceneN && nextScanT > nowMs + 800) nextScanT = nowMs + 800;
+    if (nowMs >= nextScanT) { lastSceneN = scN; nextScanT = nowMs + (QL >= 3 ? 15000 : QL >= 2 ? 2500 : 3000); scan(); }
     const t0 = performance.now(), budget = first ? 1e9 : (QL >= 2 && pending.length > 30 ? 4.5 : 1.5); if (pending.length) first = false;   // lần đầu đăng ký hết ngay; khi chuyển khu ở máy yếu đẩy nhanh để kịp ẩn vật xa
     while (pending.length && performance.now() - t0 < budget) { const o = pending.pop(); delete o.userData._pq; register(o); }   // ≤ 1,5 ms/khung
     lastDt = dt; if (QL < 3 && (job || splitQ.length)) splitStep();
@@ -221,7 +222,7 @@ export function createPerf(ctx) {
     for (let i = ins.length - 1; i >= 0; i--) { const e = ins[i], o = e.o; if (!o.parent || o.userData._sc !== scanId) { o.userData._pfOut = 1; ins[i] = ins[ins.length - 1]; ins.pop(); continue; } const h = e.far || o.count === 0; if (h !== e.h) { e.h = h; hide(o, h); } }
     if (!list.length) return;
     const k = (ctx.underwater ? 0.5 : ctx.high ? 1 / PHI : 1) * (ctx.perfScale || 1);   // dưới nước nhìn gần hơn; bay cao/chất lượng thấp: ẩn sớm hơn
-    let n = QL >= 3 ? Math.min(list.length, Math.max(40, Math.ceil(list.length * 0.25))) : QL >= 2 ? Math.min(list.length, Math.max(24, Math.ceil(list.length * 0.15))) : Math.ceil(list.length * Math.min(1, dt / 0.2));   // mức 3 quét nhanh hơn để kịp ẩn vật khi dịch chuyển
+    let n = QL >= 3 ? Math.min(list.length, Math.max(24, Math.ceil(list.length * 0.08))) : QL >= 2 ? Math.min(list.length, Math.max(24, Math.ceil(list.length * 0.15))) : Math.ceil(list.length * Math.min(1, dt / 0.2));   // mức 3 quét gọn (8%/khung) để không ngốn CPU×4
     while (n-- > 0 && list.length) {
       if (cur >= list.length) cur = 0;
       const i = cur++, e = list[i], o = e.o;
@@ -231,13 +232,13 @@ export function createPerf(ctx) {
       const d = near(o);
       if (e.kind === 'inst') { e.far = d > (QL >= 3 ? 16 : Math.max(FAR_MIN, FAR_K * e.r) * k); continue; }
       if (e.kind === 'med') {
-        const lim = QL >= 3 ? 22 : Math.max(24, 18 * e.r) * k;
+        const lim = QL >= 3 ? 16 : Math.max(24, 18 * e.r) * k;
         if (o.isInstancedMesh) e.far = QL >= 2 && d > lim;
         else hide(o, QL >= 2 && d > lim);
         continue;
       }
-      if (e.kind === 'skin') hide(o, d > (QL >= 3 ? 14 : QL >= 2 ? 32 : FAR_K) * k);
-      else hide(o, d > (QL >= 3 ? 14 : Math.max(FAR_MIN, FAR_K * e.r) * k));
+      if (e.kind === 'skin') hide(o, d > (QL >= 3 ? 12 : QL >= 2 ? 32 : FAR_K) * k);
+      else hide(o, d > (QL >= 3 ? 12 : Math.max(FAR_MIN, FAR_K * e.r) * k));
     }
   }
   return { update, scan, list, frozen, splitQ };

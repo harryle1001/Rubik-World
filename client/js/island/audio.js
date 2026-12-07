@@ -170,17 +170,17 @@ export function createAudio(ctx) {
     for (const k in tracks) {
       const T = tracks[k], tw = k === file ? want : 0; T.w += (tw - T.w) * Math.min(1, dt * 1.618);   // chuyển nhạc khu: 90 % sau ≈ 1,4 s (chuẩn 1–2 s; trước 0,618/s ≈ 3,7 s)
       if (T.w > 0.01 && !T.a && !T.loading) { T.loading = true; load(k).then(b => { T.loading = false; if (!b) return; T.a = route(new THREE.Audio(listener), 'music'); T.a.setBuffer(b); T.a.setLoop(true); T.a.setVolume(0); T.a.play(); }); }
-      if (T.a) { vol(T.a, T.w); if (T.w < 0.005 && k !== file) { T.a.stop(); T.a = null; delete tracks[k]; } }
+      if (T.a) { vol(T.a, T.w); if (T.w < 0.005 && k !== file) { try { T.a.stop(); T.a.disconnect(); T.a.gain.disconnect(); } catch {} T.a = null; delete tracks[k]; } }
     }
     // lớp nhịp (trống nhẹ tổng hợp) tăng dần theo cường độ hành động: chạy nhanh, đạp xe, bay, mini game
     const inten = act === 'mg' ? 1 : act === 'fly' ? 0.75 : act === 'magic' ? 0.6 : V ? 0.5 + Math.min(0.3, sp / 40) : Math.min(1, sp / 9.5) * 0.45;
     layerW += (inten * (1 - st.night * 0.5) - layerW) * Math.min(1, dt * 0.382);
     if (layerW > 0.02 && !layer) layer = pulseLayer();
-    if (layer) layer.gain.setTargetAtTime(layerW * 0.11, AC.currentTime, 0.3);
+    if (layer && Math.abs(layerW - (layer._w ?? -1)) > 0.005) { layer._w = layerW; layer.gain.setTargetAtTime(layerW * 0.11, AC.currentTime, 0.3); }
     // gió vù vù khi bay (to theo tốc độ) — nhiễu lọc dải, 1 nguồn lặp
     const fw = V && V.fly ? Math.min(1, sp / 34) : 0;
     if (fw > 0.01 && !wind) wind = windLoop();
-    if (wind) { wind.gain.setTargetAtTime(fw * 0.32, AC.currentTime, 0.25); wind.f.frequency.setTargetAtTime(500 + fw * 900, AC.currentTime, 0.3); }
+    if (wind && Math.abs(fw - (wind._w ?? -1)) > 0.005) { wind._w = fw; wind.gain.setTargetAtTime(fw * 0.32, AC.currentTime, 0.25); wind.f.frequency.setTargetAtTime(500 + fw * 900, AC.currentTime, 0.3); }
     // chuông trường: vào giờ ra chơi và hết giờ ra chơi (đồng hồ trường data/clock.js)
     if ((bellT -= dt) <= 0) { bellT = 1; const ck = ctx.school && ctx.school.clock, pd = ck && ck.period(); if (pd && lastPd && pd !== lastPd && (pd === 'rachoi' || lastPd === 'rachoi')) schoolBell(); lastPd = pd; }
     // vùng âm thanh lặp: chỉ bật khi ở gần và đúng thời điểm (ngày/đêm/giờ học)
@@ -189,7 +189,7 @@ export function createAudio(ctx) {
       for (const z of zones) {
         const near = Math.hypot(z.x - p.x, z.z - p.z) < ACTIVE && isOn(z.when, st);
         if (near && !z.a && !z.loading) { z.loading = true; load(z.file).then(b => { z.loading = false; if (!b) return; z.a = make(b, z.x, z.y, z.z, z.ref, 0, true, z.file); z.a.offset = Math.random() * b.duration * 0.8; z.a.play(); }); }
-        if (z.a) { const want = near ? z.vol : 0; const v = z.a.getVolume(); z.a.setVolume(v + (want - v) * 0.5); if (!near && v < 0.02 && z.a.isPlaying) { z.a.stop(); z.a.parent.removeFromParent(); z.a = null; } }
+        if (z.a) { const want = near ? z.vol : 0; const v = z.a.getVolume(); vol(z.a, v + (want - v) * 0.5); if (!near && v < 0.02 && z.a.isPlaying) { try { z.a.stop(); z.a.disconnect(); z.a.gain.disconnect(); } catch {} z.a.parent.removeFromParent(); z.a = null; } }
       }
     }
     // âm thanh thỉnh thoảng

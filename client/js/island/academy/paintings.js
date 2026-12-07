@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { Batch } from './geo.js';
 import { matV } from '../sample/palette.js';
+import { freeAll } from '../free.js';
 
 const PHI = 1.618, AW = 2048, AH = 1558;   // hàng 3 (y 1144): 5 chân dung cầu thang
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -516,6 +517,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     for (const P of B.doors) { P.door.fm.geometry.dispose(); P.door.pass.geometry.dispose(); P.door.pass.material.dispose(); }
     if (B.B0.pass) B.B0.pass.dispose(); visit = null;
     B.fm.geometry.dispose(); B.im.geometry.dispose(); B.im.material.dispose(); B.im.dispose(); B.atlas.dispose(); B.cv.width = B.cv.height = 1;
+    freeAll(B.g);
     B = null; k = null;
   }
   // gỡ lỗi: __island.paintings.visit() · .open('deck' | 'lib')
