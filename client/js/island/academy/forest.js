@@ -112,6 +112,7 @@ export function createForest(ctx) {
     const lamp = (u, v) => { const [x, z] = toWorld(u, v), y = H(u, v); lamps.push([x, y - 0.05, z, 1.9, rnd() * 6.28]); glowP.push(x, y + 2.75, z); };
     for (let i = 3; i < pathPts.length - 2; i += 5) { const [u, v] = pathPts[i], [u1, v1] = pathPts[i + 1], du = u1 - u, dv = v1 - v, L = Math.hypot(du, dv) || 1, sd = (i / 5) % 2 ? 1 : -1; lamp(u - dv / L * 3.6 * sd, v + du / L * 3.6 * sd); }
     for (let k = 0; k < 21; k++) { const a = k / 21 * Math.PI * 2; if (Math.abs(a - Math.PI * 1.5) < 0.2) continue; const [u, v] = lakeAt(a, FL.ring + FL.rw + 1.2); lamp(u, v); }
+    let fObj = null;
     placeKit(group, 'prop_lantern', lamps, { shadow: false }).then(ims => { if (ctx.prewarm && F === fObj) for (const im of ims) { im.visible = false; ctx.prewarm(im).then(() => { if (F === fObj) im.visible = true; }); } });
     const glowMat = new THREE.PointsMaterial({ size: 2.1, map: glowTex, color: '#ffd27a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
     const glowG = new THREE.BufferGeometry(); glowG.setAttribute('position', new THREE.Float32BufferAttribute(glowP, 3)); const glow = new THREE.Points(glowG, glowMat); group.add(glow);
@@ -154,7 +155,7 @@ export function createForest(ctx) {
     yield;
     buildForestDetail(ctx, group); yield;
     scene.add(group);
-    const fObj = { group, glowMat, glowMush, runeMat, mist, ms, fp, fg, fmat, seed, setVines, fl, fcol, get flowers() { return flowers; }, lampPts: glowP };
+    fObj = { group, glowMat, glowMush, runeMat, mist, ms, fp, fg, fmat, seed, setVines, fl, fcol, get flowers() { return flowers; }, lampPts: glowP };
     for (const p of plugs) { if (p.buildSteps) yield* p.buildSteps(fObj); else p.build && p.build(fObj); yield; }
     applyBaked('academy-forest', group);
     F = fObj;
