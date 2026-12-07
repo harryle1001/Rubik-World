@@ -111,8 +111,8 @@ export async function loadVrmHero(look = {}, opt = {}) {
       _fl.copy(_fv).sub(F.pF);
       const duF = -_fl.dot(F.up), dfF = _fl.dot(F.fwd);
       if (duF > 0.06 * F.S) {
-        const t = Math.min(1, duF / F.flapLen), zF = (F.zf0 + (F.zf1 - F.zf0) * t) * 0.7;
-        if (dfF + r > zF) wantF = Math.max(wantF, (Math.atan2(dfF + r, duF) - Math.atan2(zF, duF)) * 1.18);
+        const t = Math.min(1, duF / F.flapLen), zF = (F.zf0 + (F.zf1 - F.zf0) * t) * 0.65;
+        if (dfF + r > zF) wantF = Math.max(wantF, (Math.atan2(dfF + r, duF) - Math.atan2(zF, duF)) * 1.28);
       }
       _fl.copy(_fv).sub(F.pB);
       const duB = -_fl.dot(F.up), dbB = -_fl.dot(F.fwd);

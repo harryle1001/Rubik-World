@@ -70,7 +70,7 @@ const CAPE = {
     return out;
   },
   'cape-lam'(K) {   // Thiên Văn: dài tới mắt cá, cổ đứng 2 cánh nhọn, 13 sao xoắn φ, khoá trăng
-    const s = K.S, o = capeBase(K, { yB: 0.14 * s, rB: 0.32 * s, th: 1.5 * PI, nA: 26, nY: 6 });
+    const s = K.S, o = capeBase(K, { yB: 0.14 * s, rSh: 0.26 * s, rB: 0.34 * s, th: 1.56 * PI, nA: 26, nY: 6 });
     const out = [{ b: 'chest', sw: 1, kind: 'shell', g: shell({ ...o, col: sh('rubikB', 0.382) }) },
       { b: 'chest', kind: 'shell', g: shell({ yT: K.neckY + 0.09 * s, yB: K.neckY - 0.02 * s, rT: 0.115 * s, rB: 0.1 * s, cz: o.cz, th: 1.1 * PI, nA: 13, nY: 1, f: (v, u) => { v.y += 0.05 * s * Math.pow(Math.abs(2 * u - 1), 3); }, col: sh('rubikB', 0.618) }) }];
     for (let i = 0; i < 13; i++) { const t = 0.15 + 0.8 * (i + 0.5) / 13, u = 0.5 + 0.36 * Math.sin(i * 2.39996) * (0.4 + t * 0.6), p = onShell(o, u, t), a = PI - o.th / 2 + u * o.th;
@@ -297,13 +297,13 @@ const D2 = {
         }
       }
       const fY = K.hipsY + 0.05 * s, fB = K.kneeY - 0.06 * s, fH = fY - fB;
-      const flap = (t0, th) => {
-        const g = new THREE.CylinderGeometry(0.212 * s, 0.3 * s, fH, 14, 6, true, t0, th);
+      const flap = (t0, th, dz = 0) => {
+        const g = new THREE.CylinderGeometry(0.218 * s, 0.31 * s, fH, 14, 6, true, t0, th);
         const col = C('rubikB'), br = C('brass');
-        return recolor(part(g, col, M(0, (fY + fB) / 2, cz, 0, 0, 0, 1, 1, 0.96)), v => (v.y < fB + 0.03 * s ? br : col));
+        return recolor(part(g, col, M(0, (fY + fB) / 2, K.chestZ + dz, 0, 0, 0, 1, 1, 0.98)), v => (v.y < fB + 0.03 * s ? br : col));
       };
-      out.push({ b: 'hips', sw: -0.75, kind: 'shell', g: flap(-0.39 * PI, 0.78 * PI) });
-      out.push({ b: 'hips', sw: 0.45, kind: 'shell', g: flap(0.61 * PI, 0.78 * PI) });
+      out.push({ b: 'hips', sw: -1.35, kind: 'shell', g: flap(-0.39 * PI, 0.78 * PI, 0.015 * s) });
+      out.push({ b: 'hips', sw: 0.5, kind: 'shell', g: flap(0.61 * PI, 0.78 * PI, -0.005 * s) });
       const fz = cz + rB * sz + 0.004 * s, a = V(0, K.neckY + 0.005 * s, fz), b2 = V(-0.12 * s, K.shY - 0.08 * s, fz + 0.008 * s);
       out.push({ b: 'chest', g: rod(a, b2, 0.003 * s, C('brass'), 3) });
       for (let i = 0; i < 5; i++) { const p = a.clone().lerp(b2, (i + 0.5) / 5); out.push({ b: 'chest', g: part(new THREE.IcosahedronGeometry(0.007 * s, 0), C('brass'), M(p.x, p.y, p.z + 0.004 * s)) }); }
