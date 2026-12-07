@@ -62,10 +62,10 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
     return new Promise(res => {
       let i = 0; const cine = !!o.cine;
       if (cine) { document.body.classList.add('st-cut'); bars.classList.add('on'); ctx.freeCam = true; const p = player.pos; cut = { t: 0, T: Math.max(8, lines.length * 4.2), target: o.target || [p.x + 10, p.z], yaw: player.cam.yaw, p0: new THREE.Vector3(p.x, p.y, p.z) }; }
-      const fz = player.frozen; if (!cine) player.frozen = true;
+      const fz = player.frozen; player.frozen = true;
       const end = () => {
         if (!sayEl) return; sayEl.remove(); sayEl = null; removeEventListener('keydown', key, true); try { speechSynthesis.cancel(); } catch (e) {}
-        if (cine) { document.body.classList.remove('st-cut'); bars.classList.remove('on'); ctx.freeCam = false; cut = null; } else player.frozen = fz;
+        if (cine) { document.body.classList.remove('st-cut'); bars.classList.remove('on'); ctx.freeCam = false; cut = null; } player.frozen = fz;
         res();
       };
       const show = () => {
