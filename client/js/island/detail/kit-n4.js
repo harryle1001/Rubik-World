@@ -49,11 +49,12 @@ export class Detail {
     return this;
   }
   /** hoàn tất: gộp khối tĩnh + phát sáng, trả Group (còn chưa add vào cảnh) */
-  finish() {
-    if (this.s.list.length) { const m = new THREE.Mesh(this.s.build(), matV()); m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); this.g.add(m); }   // vật nhỏ: không đổ bóng (giữ ≤ 6 lần vẽ kể cả bản đồ bóng)
-    if (this.glow.list.length) { const m = new THREE.Mesh(this.glow.build(), glowMat()); m.matrixAutoUpdate = false; m.updateMatrix(); this.g.add(m); }
+  *finishSteps() {
+    if (this.s.list.length) { const m = new THREE.Mesh(this.s.build(), matV()); m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); this.g.add(m); yield; }   // vật nhỏ: không đổ bóng (giữ ≤ 6 lần vẽ kể cả bản đồ bóng)
+    if (this.glow.list.length) { const m = new THREE.Mesh(this.glow.build(), glowMat()); m.matrixAutoUpdate = false; m.updateMatrix(); this.g.add(m); yield; }
     this.draws = this.g.children.length; this.g.userData.draws = this.draws; return this.g;
   }
+  finish() { for (const _ of this.finishSteps()); return this.g; }
 }
 
 // ---------- hình dựng sẵn (mỗi hàm điền vào 1 Batch cục bộ, gốc ở chân vật, +z = hướng trước) ----------

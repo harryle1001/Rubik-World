@@ -112,10 +112,12 @@ export function createBonus(ctx) {
 
   // ---------- dựng từng khu → { d, gp } ----------
   const zones = {
-    'acad-quay-detail': () => {
+    'acad-quay-detail': function* () {
       const d = new Detail('acad-quay-detail', C[0], C[1]), r = rng(0x9a11), gp = new Batch(), Y = QUAY.y;
       trees(d, scatter(110, () => [46.8 + r() * 7.4, -124 + r() * 188], (u, v) => land(u, v, 1) && quayY(u, v) === null && Math.abs(v) > 7.2, 2.5), r, [...GREENS, ...GREENS, MAGIC.gold, MAGIC.violet, P('flowerPink')], 0.45);
+      yield;
       bushes(d, scatter(75, () => [46.5 + r() * 8.2, -124 + r() * 188], (u, v) => land(u, v, 1) && quayY(u, v) === null && Math.abs(v) > 6.5, 1.8), r, FLOWER_BUSH);
+      yield;
       // Cây chậu & luống hoa tại các góc bến thuyền & chiếu nghỉ (tránh dốc lên, cột đèn & lối cập phà v = 6..14)
       for (const [px, py, pz, col, sc] of [
         [2.6, Y, 55.9, P('leaf'), 1.0], [6.2, Y, 55.9, P('flowerPink'), 0.95], [14.2, Y, 55.9, P('leaf'), 1.0],
@@ -134,7 +136,7 @@ export function createBonus(ctx) {
       kids(d, [[3.6, Y, 58.6, 2.4], [14.4, Y, 59.6, 4.0], [18.8, Y, 58.2, 3.3], [8.2, Y, 60.4, 0.7], [-4.0, quayY(59.2, -4) ?? Y, 59.2, 1.5], [-11.5, quayY(58.8, -11.5) ?? Y, 58.8, 4.5]]);
       return { d, gp };
     },
-    'acad-castle-detail': () => {
+    'acad-castle-detail': function* () {
       const d = new Detail('acad-castle-detail', C[0], C[1]), r = rng(0x3c41), gp = new Batch();
       const rim = () => {
         const k = r();
@@ -150,7 +152,9 @@ export function createBonus(ctx) {
         && Math.abs(u - 46) > 1.6 && Math.abs(u + 115) > 1.6 && Math.abs(Math.abs(v) - 136) > 1.6
         && [[38, -116.5, 8], [38, 116.5, 8], [-106, -116.5, 7], [-106, 116.5, 8], [46, -136, 5], [46, 136, 5], [-115, -136, 5], [-115, 136, 5]].every(([tu, tv, tr]) => Math.hypot(u - tu, v - tv) > tr);
       trees(d, scatter(135, rim, okTree, 3.0), r, MIX_TREES, 0.45);
+      yield;
       bushes(d, scatter(95, rim, okTree, 2.1), r, FLOWER_BUSH);
+      yield;
       // Cây chậu lớn & bụi cắt tỉa sát tường trong 3 sân (tránh lối đi, tượng, đài phun, sân tròn, nhà kính)
       const potSpecs = [
         // Sân Đại Sảnh
@@ -193,7 +197,7 @@ export function createBonus(ctx) {
       kids(d, [[6, Y0, -2, 2.5], [-9, Y0, -5, 0.8], [-3, Y0, 8, 4.1], [9, Y0, -20, 5.2], [-8, Y0, -24, 1.9], [11, Y0, 12, 3.4]]);
       return { d, gp };
     },
-    'alley-detail': () => {
+    'alley-detail': function* () {
       const d = new Detail('alley-detail', C[0], C[1]), r = rng(0xa11f), gp = new Batch();
       const rim = () => {
         const k = r();
@@ -203,7 +207,9 @@ export function createBonus(ctx) {
       };
       const okAlleyRim = (u, v) => land(u, v, 1) && !(u > 28 && u < 37 && v > 122 && v < 133);
       trees(d, scatter(48, rim, okAlleyRim, 4.4), r, MIX_TREES, 0.45);
+      yield;
       bushes(d, scatter(40, rim, okAlleyRim, 3.0), r, FLOWER_BUSH);
+      yield;
       // Cây chậu nhỏ & luống hoa tại các hốc trống trong phố (tránh lòng đường vc(u) ± hw(u))
       for (const [u, v, col] of [
         [-31, 119.5, P('leaf')], [-34, 119.5, MAGIC.violet], [-37, 119.5, P('flowerPink')],
@@ -221,16 +227,19 @@ export function createBonus(ctx) {
       kids(d, [[18, 0.5, 4.7], [1, -0.7, 1.6], [-20, 1.1, 3.0], [-38, -0.9, 0.2], [-56, 0.6, 5.2], [-74, -0.3, 2.2]].map(([u, dv, a]) => { const v = vc(u) + dv; return [v, H(u, v), u, a]; }));
       return { d, gp };
     },
-    'acad-forest-detail': () => {
+    'acad-forest-detail': function* () {
       const d = new Detail('acad-forest-detail', C[0], C[1]), r = rng(0xf0c1), gp = new Batch();
       const curve = new THREE.CatmullRomCurve3(GATE_PATH.map(([u, v]) => new THREE.Vector3(v, 0, u))), samp = curve.getSpacedPoints(60).map(p => [p.z, p.x]);
       const LK = FOREST.lake, away = (u, v, m) => samp.every(([a, b]) => Math.hypot(a - u, b - v) > m) && Math.hypot(u - LK.u, v - LK.v) > LK.r + 7;
       const gen = () => { const a = r() * 6.283, rr = 14 + r() * 112; return [LK.u + Math.sin(a) * rr, LK.v + Math.cos(a) * rr]; };
       const okF = (u, v, m) => forestDist(u, v) < -13 && land(u, v, 0.6) && away(u, v, m);
       trees(d, scatter(145, gen, (u, v) => okF(u, v, 5.2), 3.4), r, [...PINKS, ...GREENS, MAGIC.gold, MAGIC.orange], 0.35);
+      yield;
       bushes(d, scatter(85, gen, (u, v) => okF(u, v, 3.5), 2.2), r, [...GREENS, ...PINKS, MAGIC.violet]);
+      yield;
       const gr = [P('leaf'), P('grass'), P('leafD'), P('grassD'), MAGIC.violet, P('flowerPink')];
       d.instanced(tuftGeo(), scatter(180, gen, (u, v) => okF(u, v, 2.7), 1.5).map(([u, v], i) => [v, H(u, v), u, r() * 6.28, 1.85 + r() * 1.4, gr[i % 6]]));
+      yield;
       const mp = scatter(40, gen, (u, v) => okF(u, v, 3.0), 4.2), mc = [MAGIC.pink, MAGIC.violet, MAGIC.blue, MAGIC.gold, MAGIC.green];
       d.instanced(stemGeo(), mp.map(([u, v]) => [v, H(u, v), u, 0, 2.2 + r() * 1.4, null]));
       d.instanced(capGeo(), mp.map(([u, v], i) => [v, H(u, v), u, 0, 2.2 + (i % 3) * 0.65, mc[i % 5]]), { glow: true });
@@ -343,7 +352,10 @@ export function createBonus(ctx) {
     if (groups.length || pending.length) return;
     for (const [name, f] of Object.entries(zones)) {
       try {
-        const { d, gp } = f(), g = d.finish();
+        const res = f(), { d, gp } = res && typeof res.next === 'function' ? yield* res : res;
+        yield;
+        const g = d.finishSteps ? yield* d.finishSteps() : d.finish();
+        yield;
         if (gp.list.length) { const m = new THREE.Mesh(gp.build(), patchMat()); m.name = name + '-pave'; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); g.add(m); }
         g.userData.draws = g.children.length; g.name = name + '-2'; pending.push({ name, g });
         ctx.scene.add(g); groups.push(g);

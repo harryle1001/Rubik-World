@@ -17,34 +17,47 @@ const COL = {
 
 // lưới địa hình (x = v, z = u). Mặc định: cả đảo; rừng phép thuật (forest.js) gọi với dải v riêng, cùng bước + cùng gốc u → mép nối khít
 export const GRID = { st: CFG.isMobile ? 4.2 : 3.4, U0: ISLE.u - ISLE.hu - 21, V: ISLE.hv + 21 };
-export function terrainGeo(V0 = -GRID.V, nv = Math.ceil(2 * GRID.V / GRID.st), U0 = GRID.U0, nu = Math.ceil((ISLE.u + ISLE.hu + 21 - U0) / GRID.st)) {
+export function* terrainGeoSteps(V0 = -GRID.V, nv = Math.ceil(2 * GRID.V / GRID.st), U0 = GRID.U0, nu = Math.ceil((ISLE.u + ISLE.hu + 21 - U0) / GRID.st)) {
   const st = GRID.st, V = -V0, w = nv + 1, H = new Float32Array((nu + 1) * w);
   const pos = new Float32Array((nu + 1) * w * 3), col = new Float32Array((nu + 1) * w * 3), c = new THREE.Color();
-  for (let j = 0; j <= nu; j++) for (let i = 0; i <= nv; i++) {
-    const u = U0 + j * st, v = -V + i * st, [x, z] = toWorld(u, v), k = j * w + i;
-    H[k] = heightLocal(u, v, x, z); pos.set([v, H[k], u], k * 3);
+  let tSlice = performance.now();
+  for (let j = 0; j <= nu; j++) {
+    for (let i = 0; i <= nv; i++) {
+      const u = U0 + j * st, v = -V + i * st, [x, z] = toWorld(u, v), k = j * w + i;
+      H[k] = heightLocal(u, v, x, z); pos.set([v, H[k], u], k * 3);
+    }
+    if (performance.now() - tSlice > 7) { yield; tSlice = performance.now(); }
   }
   const at = (j, i) => H[Math.min(nu, Math.max(0, j)) * w + Math.min(nv, Math.max(0, i))];
-  for (let j = 0; j <= nu; j++) for (let i = 0; i <= nv; i++) {
-    const h = at(j, i), sl = Math.hypot(at(j + 1, i) - at(j - 1, i), at(j, i + 1) - at(j, i - 1)) / (2 * st), u = U0 + j * st, v = -V + i * st;
-    const fd = forestDist(u, v);
-    if (h < 0.2) c.copy(COL.bed);
-    else if (h < 2.2 && fd > -8) c.copy(COL.sand);
-    else c.copy(COL.grass).lerp(COL.grassD, Math.min(1, (h - 2) / 21));
-    if (plateauDist(u, v) < -2) c.copy(COL.top);
-    else if (h > 0.2 && fd < -8) c.lerp(COL.fmoss, 0.55);   // nền rừng phép thuật: rêu xanh ánh tím
-    c.lerp(COL.rock, Math.min(1, Math.max(0, (sl - 0.7) * 1.6))); if (sl > 2) { c.lerp(COL.rockD, 0.5); const m = Math.sin(u * 0.37 + v * 0.23) * Math.sin(h * 0.61); if (m > 0.3) c.lerp(COL.moss, 0.55); }   // vách phong hoá, mảng rêu
-    col.set([c.r, c.g, c.b], (j * w + i) * 3);
+  tSlice = performance.now();
+  for (let j = 0; j <= nu; j++) {
+    for (let i = 0; i <= nv; i++) {
+      const h = at(j, i), sl = Math.hypot(at(j + 1, i) - at(j - 1, i), at(j, i + 1) - at(j, i - 1)) / (2 * st), u = U0 + j * st, v = -V + i * st;
+      const fd = forestDist(u, v);
+      if (h < 0.2) c.copy(COL.bed);
+      else if (h < 2.2 && fd > -8) c.copy(COL.sand);
+      else c.copy(COL.grass).lerp(COL.grassD, Math.min(1, (h - 2) / 21));
+      if (plateauDist(u, v) < -2) c.copy(COL.top);
+      else if (h > 0.2 && fd < -8) c.lerp(COL.fmoss, 0.55);   // nền rừng phép thuật: rêu xanh ánh tím
+      c.lerp(COL.rock, Math.min(1, Math.max(0, (sl - 0.7) * 1.6))); if (sl > 2) { c.lerp(COL.rockD, 0.5); const m = Math.sin(u * 0.37 + v * 0.23) * Math.sin(h * 0.61); if (m > 0.3) c.lerp(COL.moss, 0.55); }   // vách phong hoá, mảng rêu
+      col.set([c.r, c.g, c.b], (j * w + i) * 3);
+    }
+    if (performance.now() - tSlice > 7) { yield; tSlice = performance.now(); }
   }
   const idx = [];
-  for (let j = 0; j < nu; j++) for (let i = 0; i < nv; i++) {
-    const a = j * w + i, b = a + w, cc = a + 1, d = b + 1;
-    if (Math.max(H[a], H[b], H[cc], H[d]) < -4.5) continue;   // đáy biển sâu: bỏ (không ai thấy)
-    idx.push(a, b, cc, cc, b, d);
+  tSlice = performance.now();
+  for (let j = 0; j < nu; j++) {
+    for (let i = 0; i < nv; i++) {
+      const a = j * w + i, b = a + w, cc = a + 1, d = b + 1;
+      if (Math.max(H[a], H[b], H[cc], H[d]) < -4.5) continue;   // đáy biển sâu: bỏ (không ai thấy)
+      idx.push(a, b, cc, cc, b, d);
+    }
+    if (performance.now() - tSlice > 7) { yield; tSlice = performance.now(); }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere(); return g;
 }
+export function terrainGeo(V0, nv, U0, nu) { const it = terrainGeoSteps(V0, nv, U0, nu); let r; while (!(r = it.next()).done); return r.value; }
 
 // bến + đường mòn gấp khúc lên vách (nhánh 1 men chân vách, chiếu nghỉ, nhánh 2 khắc vào vách) + lan can + cột đèn (x = v, z = u)
 const LAMPS = [[-55, 1], [-21, 1], [2, 1], [19, 1], [-70, 2], [-40, 2]];   // [v, nhánh]
@@ -121,9 +134,11 @@ export const buildIsland = ctx => { const it = buildIslandSteps(ctx); let r; whi
 export function* buildIslandSteps(ctx) {   // generator: dựng dần (academy/index.js qua ctx.slice)
   const group = new THREE.Group(); group.position.set(C[0], 0, C[1]); group.rotation.y = ROT; group.name = 'academy'; group.visible = false;
   const add = (geo, m, shadow = false) => { const o = new THREE.Mesh(geo, m); o.receiveShadow = true; o.castShadow = shadow; o.matrixAutoUpdate = false; o.updateMatrix(); group.add(o); return o; };
-  const land = add(terrainGeo(), matV()); yield;
-  const castle = yield* buildCastleSteps(ctx); group.add(castle.group); group.add(cragMesh()); yield;
-  const qb = []; add(quayGeo(qb), matV(), true); add(lampGeo(), mat('lampGlow')); add(runwayGeo(), matV()); yield;
+  const land = add(yield* terrainGeoSteps(), matV()); yield;
+  const castle = yield* buildCastleSteps(ctx); group.add(castle.group); yield;
+  group.add(cragMesh()); yield;
+  const qb = []; add(quayGeo(qb), matV(), true); add(lampGeo(), mat('lampGlow')); yield;
+  add(runwayGeo(), matV()); yield;
   for (const b of qb) { const [x0, z0] = toWorld(b.u0, b.v0), [x1, z1] = toWorld(b.u1, b.v1); castle.boxes.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), top: b.top }); }
   yield; buildQuayDetail(ctx, group);
   group.updateMatrixWorld(true); ctx.scene.add(group);

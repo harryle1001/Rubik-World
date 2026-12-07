@@ -97,7 +97,7 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
   }
   const [bx, bz] = toWorld(V.u0 - 3.4, V.v0 - 2.8), board = new THREE.Vector3(bx, V.y, bz);   // bảng tin đầu làng
   const [qx, qz] = toWorld(QUAY.u0 + 3, 18);                                                   // chân bến lâu đài → bay chổi tới làng
-  function build() {
+  function* buildSteps() {
     if (built) return; const g = new THREE.Group(); g.name = 'academy-village'; ctx.scene.add(g); built = { g };
     const b = new Batch(), stone = '#9a948a', path = '#c9b894', soil = '#7a6a4a';
     for (const L of lots) {   // nền lô: đất + viền đá (Fibonacci: viền 0,34 m)
@@ -107,15 +107,20 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
     const [px0, pz0] = toWorld(V.u0 - 5.6, V.v0 - 3.4), [px1] = toWorld(V.u0, V.v1 + 3.4);
     b.box(px0, px1, V.y - 0.3, V.y + 0.06, pz0, pz0 + 4.2, path);                               // đường làng dọc mặt tiền các lô
     b.box(bx - 0.12, bx + 0.12, V.y, V.y + 2.1, bz - 0.12, bz + 0.12, '#6e4a30'); b.box(bx - 1.1, bx + 1.1, V.y + 1.2, V.y + 2.3, bz - 0.08, bz + 0.08, '#a8744a');   // bảng tin
+    yield;
     const m = new THREE.Mesh(b.build(), matV()); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'village-ground'; g.add(m);
     applyBaked('academy-village', m);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTex('🧙 Làng Phù Thuỷ Nhỏ', 'Xây nhà bằng phép thuật · 📮 thăm nhà bạn'), depthWrite: false })); sp.scale.set(8.1, 2, 1); sp.position.set(bx, V.y + 4.4, bz); g.add(sp);
-    lots.forEach(L => { refreshSign(L); L.dirty = true; });
+    yield;
+    let ts = performance.now();
+    for (const L of lots) { refreshSign(L); L.dirty = true; if (performance.now() - ts > 6) { yield; ts = performance.now(); } }
     ctx.colliders.push(built.col = { x: bx, z: bz, r: 0.4 });
+    yield;
     buildVillageDetail(ctx, g);
     if (!ready) loadAll().then(list => { list.forEach((G, k) => { if (G) geos[Object.keys(BY_ID)[k]] = G; }); ready = true; lots.forEach(L => L.dirty = true); });
     fillOthers();
   }
+  function build() { for (const _ of buildSteps()); }
   function unbuild() {
     if (!built) return; builder.close();
     for (const L of lots) { for (const b of L.boxes) { const k = ctx.boxes.indexOf(b); if (k >= 0) ctx.boxes.splice(k, 1); } L.boxes = []; L.cellMap = new Map(); if (L.mesh) L.mesh.geometry.dispose(); L.mesh = null; if (L.sign) { L.sign.material.map.dispose(); L.sign.material.dispose(); } L.sign = null; }
@@ -159,7 +164,8 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
     if (!built) {   // chưa dựng: chỉ còn lối bay chổi từ bến
       return;
     }
-    for (const L of lots) if (L.dirty && (ready || !L.mesh)) rebuildLot(L);
+    const tL = performance.now();
+    for (const L of lots) if (L.dirty && (ready || !L.mesh)) { rebuildLot(L); if (performance.now() - tL > 4) break; }
     builder.update(dt);
     const p = ctx.player.pos; if (ctx.player.vehicle || builder.active) return;
     if (Math.hypot(p.x - qx, p.z - qz) < 5 && Math.abs(p.y - QUAY.y) < 3) ctx.offer('🧹 Bay chổi tới Làng Phù Thuỷ Nhỏ', () => goVillage(), 7);
@@ -168,6 +174,6 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
     else if (Math.hypot(p.x - bx, p.z - bz) < 34 && Math.abs(p.y - V.y) < 8) ctx.offer('⛵ Về bến thuyền lâu đài', () => { ctx.player.teleport(qx, qz, QUAY.y + 0.3); }, 2);
   }
   function goVillage() { const [x, z] = toWorld(V.u0 - 3, V.v0 + V.lw / 2); magic.burst && magic.burst(ctx.player.pos.clone().setY(ctx.player.pos.y + 1), new THREE.Vector3(0, 1, 0), '#ffe3a0', 21, 4, 1); ctx.player.teleport(x, z, V.y + 0.3); ctx.player.cam.yaw = Math.PI; ctx.toast('🧙 Chào mừng tới <b>Làng Phù Thuỷ Nhỏ</b>! Lô cỏ xanh có biển tên em là đất của em — niệm phép <b>Dựng Lên!</b> để xây nhà.', 5000); }
-  ctx.village = { build, unbuild, update, lots, mine, builder, castBuild, goVillage, visitBoard, get built() { return built; }, get ready() { return ready; }, pushServer };
+  ctx.village = { build, buildSteps, unbuild, update, lots, mine, builder, castBuild, goVillage, visitBoard, get built() { return built; }, get ready() { return ready; }, pushServer };
   return ctx.village;
 }
