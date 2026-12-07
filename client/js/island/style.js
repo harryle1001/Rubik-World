@@ -67,7 +67,7 @@ export function toon(color, opts = {}) {
 const instTwins = new Map();
 export function instancedTwin(m) {
   if (m === outlineMat) return outlineInstMat;
-  if (!m.userData.shared) return m;
+  if (!m.userData.shared || m.userData.twinOf) return m;
   let t = instTwins.get(m); if (!t) { t = m.clone(); t.userData = { shared: true, twinOf: m }; instTwins.set(m, t); } return t;
 }
 

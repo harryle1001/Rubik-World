@@ -12,6 +12,7 @@ import { applyBaked } from '../baked.js';
 
 const softOutline = new THREE.MeshBasicMaterial({ color: '#4a3548', side: THREE.BackSide });
 softOutline.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.022;'); };
+softOutline.customProgramCacheKey = () => 'outline-soft';
 
 export function buildGate(a) {
   const { ctx, scene, meshes, RS, D, GB, X3, Z3, Y, C, ROOM, DG, atlas, signAt, measure, rubikCube, addFoot, kit, rnd, lampPost, stoneBench, col } = a;

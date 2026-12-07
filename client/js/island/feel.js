@@ -96,7 +96,7 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
   // ---------- cập nhật ----------
   let vyPrev = 0, shake = 0, t = 0, veilT = 0, hold = 0, mgPrev = null, inPrev = null; let mv = 0; const lastP = new THREE.Vector3().copy(player.pos), lastCam = new THREE.Vector3().copy(camera.position), q = new THREE.Quaternion(), e3 = new THREE.Euler();
   ctx.camShake = a => { shake = Math.max(shake, a); };   // juice.js: rung camera (rad, xoay nhẹ)
-  const transition = () => { veil.style.transition = 'none'; veil.style.opacity = 1; veilT = 0.146; };
+  const transition = () => { veil.style.transition = 'none'; veil.style.opacity = 1; veilT = 0.146; ctx.veiled = true; };
   // biên dịch shader/tải texture phần chưa vẽ lần nào quanh chỗ mới (smooth.js) trong lúc màn còn che
   const warmHere = () => { if (!ctx.prewarm || !ctx.warmed) return; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; setTimeout(() => ctx.prewarm().then(ctx.settle).finally(() => { ctx.zoneBusy--; }), 0); };
   // dịch chuyển xa (bản đồ, cửa, phà…): che ngay lúc dịch chuyển (camera có thể bám theo từ từ → không thấy "nhảy" ở update)
