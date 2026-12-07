@@ -260,7 +260,7 @@ export function createCollide(ctx) {
     const hot = now < boost, ql = ctx.qualityLevel || 0;
     // KHẨN: ô lưới quanh chân (± 2 m) chưa dựng/đang chờ dựng lại, hoặc vật trong 6 m chưa lập chỉ mục → làm ngay trong khung này (không đợi việc nền)
     if (P) { let urgent = pending.length > 0 && pending[0].state === 1 && pending[0].d < 6; for (let dx = -2; dx <= 2 && !urgent; dx += 2) for (let dz = -2; dz <= 2 && !urgent; dz += 2) { const k = ck(Math.floor((P.x + dx) / CM), Math.floor((P.z + dz) / CM)); if (!chunks.has(k) || dirty.has(k)) urgent = true; }
-      if (urgent) { plan(); nextPlan = now + 100; work(ql >= 3 ? 2 : (CFG.isMobile || ql >= 2 ? 5 : 30)); return; } }
+      if (urgent) { plan(); nextPlan = now + 100; work(ql >= 3 ? 2 : (CFG.isMobile || ql >= 2 ? 4 : 8)); return; } }
     if (now >= nextScan) { nextScan = now + (hot ? 200 : nextScan ? SCAN * (ql >= 3 ? 4000 : 1000) : 500); scan(); return; }
     if (now >= nextPlan) { nextPlan = now + (hot ? 100 : ql >= 3 ? 450 : 250); plan(); }
     const elScale = (CFG.isMobile || ql >= 2) ? 1 : Math.min(8, Math.max(1, el / 16.7));

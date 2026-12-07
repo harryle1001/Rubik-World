@@ -36,7 +36,7 @@ export function createYardLife(ctx, fact) {
   const kids = [];
   const add = (i, x, z, face, parent = root) => loadHero(STUDENTS[i % STUDENTS.length], KID_H).then(h => {
     if (!h) return; setOutline(h, false); h.model.position.set(x, groundY(x, z), z); h.model.rotation.y = face; h.y0 = h.model.position.y;
-    h.model.traverse(o => { if (o.isMesh) o.castShadow = false; }); /* không đổ bóng: bớt 1 lượt vẽ mỗi bạn */ parent.add(h.model); h.anim.play(h.set.idle); kids.push(h); return h;
+    h.model.traverse(o => { if (o.isMesh) o.castShadow = false; }); /* không đổ bóng: bớt 1 lượt vẽ mỗi bạn */ h.noShadow = true; parent.add(h.model); h.anim.play(h.set.idle); kids.push(h); return h;
   });
   // ---- nhảy dây: trục dây theo hướng x', 2 bạn quay ở 2 đầu, 1 bạn nhảy ở giữa ----
   const ax = new THREE.Vector3(Math.cos(0.4), 0, Math.sin(0.4)), side = new THREE.Vector3(-ax.z, 0, ax.x), HALF = PHI;   // 2 đầu dây cách nhau 2φ ≈ 3,2 m

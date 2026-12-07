@@ -95,7 +95,7 @@ export function createPerf(ctx) {
   // ---- chia khối gộp lớn thành ô (split.js): chạy dần, ≤ 2 ms/khung (lúc màn che vào game: không giới hạn) ----
   const splitQ = []; let job = null, jobO = null, lastDt = 1 / 60;
   function splitStep() {
-    const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 50 : Math.max(2, lastDt * 100);   // ≤ 1/10 thời gian khung (máy chậm vẫn chia xong trong vài giây)
+    const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 20 : Math.min(4, Math.max(1.5, lastDt * 25));   // chặn trần 4 ms/khung lúc đang chơi tránh xoáy tụt FPS sau khung khựng
     while (performance.now() - t0 < B) {
       if (!job) { jobO = splitQ.shift(); if (!jobO) return; if (!jobO.parent || !jobO.userData._fz || !canSplit(jobO)) { jobO.userData._spq = 0; job = null; continue; } job = split(jobO); }
       if (job.next().done) { if (jobO.userData._sp && jobO.userData._sp.g) jobO.userData._sp.g.dispose(); else jobO.userData._spq = 0; job = null; }   // GPU: bỏ bộ đệm của hình học gốc (giữ bản CPU để hoàn lại nếu cần)
@@ -222,7 +222,7 @@ export function createPerf(ctx) {
     for (let i = ins.length - 1; i >= 0; i--) { const e = ins[i], o = e.o; if (!o.parent || o.userData._sc !== scanId) { o.userData._pfOut = 1; ins[i] = ins[ins.length - 1]; ins.pop(); continue; } const h = e.far || o.count === 0; if (h !== e.h) { e.h = h; hide(o, h); } }
     if (!list.length) return;
     const k = (ctx.underwater ? 0.5 : ctx.high ? 1 / PHI : 1) * (ctx.perfScale || 1);   // dưới nước nhìn gần hơn; bay cao/chất lượng thấp: ẩn sớm hơn
-    let n = QL >= 3 ? Math.min(list.length, Math.max(24, Math.ceil(list.length * 0.08))) : QL >= 2 ? Math.min(list.length, Math.max(24, Math.ceil(list.length * 0.15))) : Math.ceil(list.length * Math.min(1, dt / 0.2));   // mức 3 quét gọn (8%/khung) để không ngốn CPU×4
+    let n = QL >= 3 ? Math.min(list.length, Math.max(24, Math.ceil(list.length * 0.08))) : QL >= 2 ? Math.min(list.length, Math.max(24, Math.ceil(list.length * 0.15))) : Math.min(list.length, Math.max(32, Math.ceil(list.length * Math.min(0.2, dt / 0.2))));   // giới hạn ≤ 20%/khung dù dt đột biến
     while (n-- > 0 && list.length) {
       if (cur >= list.length) cur = 0;
       const i = cur++, e = list[i], o = e.o;
