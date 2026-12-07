@@ -1,1 +1,1 @@
-{"v": 1, "zone": "temple-extra", "size": 4096, "samples": 4096, "scale": 1.25, "device": "OPTIX:NVIDIA GeForce GTX 1080 Ti", "meshes": {"temple-extra#0": {"hash": "1674gx4:8208", "n": 8208, "off": 0}}}
+{"v":1,"zone":"temple-extra","size":4096,"samples":8192,"scale":1.25,"device":"OPTIX:NVIDIA GeForce GTX 1080 Ti","meshes":{"temple-extra#0":{"hash":"1674gx4:8208","n":8208,"off":0}},"goc":8192}

@@ -1,1 +1,1 @@
-{"v": 1, "zone": "sea-village", "size": 4096, "samples": 4096, "scale": 1.25, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"sea-village-wood#0": {"hash": "xbx4rv:22542", "n": 22542, "off": 0}}}
+{"v":1,"zone":"sea-village","size":4096,"samples":8192,"scale":1.25,"device":"OPTIX:NVIDIA GeForce RTX 4060 Ti","meshes":{"sea-village-wood#0":{"hash":"xbx4rv:22542","n":22542,"off":0}},"goc":8192}

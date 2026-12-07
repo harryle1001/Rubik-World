@@ -39,3 +39,16 @@
 08:07:21 7/12/2026 ✗ academy-village: s running as primary display, and NVIDIA GPU is in WDDM mode.\r\n" + '\r\n' + 'Failed to properly shut down NVML: Driver Not Loaded\r\n' + '\r\n', stderr: '' } Node.js v24.23.0 
 08:07:21 7/12/2026 ✗ academy-court-dress: s running as primary display, and NVIDIA GPU is in WDDM mode.\r\n" + '\r\n' + 'Failed to properly shut down NVML: Driver Not Loaded\r\n' + '\r\n', stderr: '' } Node.js v24.23.0 
 08:07:55 7/12/2026 ✗ dragon-valley: ', '--format=csv,noheader,nounits' ], error: [Circular *1], status: null, signal: null, output: null, pid: 0, stdout: undefined, stderr: undefined } Node.js v24.23.0 
+08:14:49 7/12/2026 ✗ zone-E: s running as primary display, and NVIDIA GPU is in WDDM mode.\r\n" + '\r\n' + 'Failed to properly shut down NVML: Driver Not Loaded\r\n' + '\r\n', stderr: '' } Node.js v24.23.0 
+08:14:50 7/12/2026 ✗ sea-village: tryPointWithESMLoader (node:internal/modules/run_main:101:5) { status: 3221225773, signal: null, output: [ null, '', '' ], pid: 49520, stdout: '', stderr: '' } Node.js v24.23.0 
+08:19:42 7/12/2026 ✗ train-track:  signal: null, output: [ null, 'Failed to initialize NVML: Unknown Error\r\n', '' ], pid: 83420, stdout: 'Failed to initialize NVML: Unknown Error\r\n', stderr: '' } Node.js v24.23.0 
+08:58:02 7/12/2026 ✓ temple-extra: ✓ ảnh ánh sáng temple-extra: 1 lưới, 8208 đỉnh, 8192px × 8192 mẫu, TB 0.227 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 86.7s, nướng 1612.5s, tổng 1776.2s → client/assets/baked/temple-extra-lm.webp
+09:31:39 7/12/2026 ✓ destiny-out: ✓ ảnh ánh sáng destiny-out: 2 lưới, 822 đỉnh, 8192px × 8192 mẫu, TB 0.309 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 57.8s, nướng 388.9s, tổng 486.8s → client/assets/baked/destiny-out-lm.webp
+09:36:29 7/12/2026 ✓ sea-cage: ✓ ảnh ánh sáng sea-cage: 1 lưới, 1938 đỉnh, 8192px × 8192 mẫu, TB 0.397 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 13.1s, nướng 236.4s, tổng 286.4s → client/assets/baked/sea-cage-lm.webp
+09:39:54 7/12/2026 ✓ sea-jetty-west: ✓ ảnh ánh sáng sea-jetty-west: 1 lưới, 5862 đỉnh, 8192px × 8192 mẫu, TB 0.368 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 1.8s, nướng 406.8s, tổng 459.7s → client/assets/baked/sea-jetty-west-lm.webp
+09:42:40 7/12/2026 ✓ academy-stair-tower: ✓ ảnh ánh sáng academy-stair-tower: 1 lưới, 4428 đỉnh, 8192px × 8192 mẫu, TB 0.172 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 28.3s, nướng 307.7s, tổng 367.4s → client/assets/baked/academy-stair-tower-lm.webp
+09:58:32 7/12/2026 ✓ destiny: ✓ ảnh ánh sáng destiny: 20 lưới, 79236 đỉnh, 8192px × 8192 mẫu, TB 0.175 (OPTIX:NVIDIA GeForce GTX 1080 Ti) · UV 14.7s, nướng 3427.9s, tổng 3522.7s → client/assets/baked/destiny-lm.webp
+09:58:32 7/12/2026 HẾT
+10:01:57 7/12/2026 BẮT ĐẦU 20 khu · 8192px × 8192 mẫu → thu về 4096
+10:09:38 7/12/2026 ✓ sea-village: ✓ ảnh ánh sáng sea-village: 1 lưới, 22542 đỉnh, 8192px × 8192 mẫu, TB 0.373 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 9.7s, nướng 384.4s, tổng 450.1s → client/assets/baked/sea-village-lm.webp
+10:10:30 7/12/2026 ✓ academy-exterior: ✓ ảnh ánh sáng academy-exterior: 1 lưới, 8574 đỉnh, 8192px × 8192 mẫu, TB 0.152 (OPTIX:NVIDIA GeForce RTX 4060 Ti) · UV 20.6s, nướng 365.1s, tổng 421.4s → client/assets/baked/academy-exterior-lm.webp
