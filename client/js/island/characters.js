@@ -53,7 +53,7 @@ export async function loadHero(kind, height = 1.65, look = null) {
   parts.body.geometry = G.body; addOutline(model); parts.body.geometry = G.all;   // viền theo hình thân (không viền mắt, miệng)
   const outlines = []; model.traverse(o => { if (o.userData.outline && isOutlineMat(o.material)) outlines.push(o); });
   const clips = rigClips(g.animations, B, model); for (const [n, k, v] of clips.pose) { const o = model.getObjectByName(n); if (o) o[k].fromArray(v); }   // tư thế cố định (track hằng đã cắt)
-  const anim = animator(model, clips);
+  const anim = animator(model, clips); model.userData._mixer = anim.mixer;
   const N = NAMES.person; for (const [k, v] of Object.entries({ ...N, drive: N.sit })) if (!anim.actions[k] && anim.actions[v]) anim.actions[k] = anim.actions[v]; // tên cũ (vehicles: 'drive', 'sit', 'idle')
   const hero = { model, anim, set: N, height, outlines, head: model.getObjectByName('head'), outlineOn: true, tris: G.tris, happyUntil: 0 };
   // Biểu cảm: chớp mắt ngẫu nhiên (2–5 s/lần, ~0,13 s); mắt cười híp "^^" khi reo/chào (happyUntil)
@@ -80,7 +80,8 @@ async function loadKayKit(kind, height) {
   model.updateMatrixWorld(true); const box = new THREE.Box3(); model.traverse(o => { if (o.isMesh && o.visible) box.expandByObject(o); });
   model.scale.multiplyScalar(height / (box.max.y - box.min.y || 1)); addOutline(model);
   const outlines = []; model.traverse(o => { if (o.userData.outline && isOutlineMat(o.material)) outlines.push(o); });
-  return { model, anim: animator(model, g.animations, n => n.split('|').pop()), set: NAMES.kaykit, height, outlines, head: model.getObjectByName('head'), outlineOn: true };
+  const anim = animator(model, g.animations, n => n.split('|').pop()); model.userData._mixer = anim.mixer;
+  return { model, anim, set: NAMES.kaykit, height, outlines, head: model.getObjectByName('head'), outlineOn: true };
 }
 
 // Bật/tắt viền (chỉ người gần mới cần viền: đỡ 1 lần vẽ mỗi người ở xa)

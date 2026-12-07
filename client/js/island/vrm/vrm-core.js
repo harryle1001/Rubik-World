@@ -31,14 +31,14 @@ function grayTex(tex, key) {
   for (let i = 0; i < a.length; i += 4) { const l = Math.min(255, (0.3 * a[i] + 0.59 * a[i + 1] + 0.11 * a[i + 2]) * k); a[i] = a[i + 1] = a[i + 2] = l; }
   g.putImageData(d, 0, 0);
   const t = new THREE.CanvasTexture(cv); for (const p of ['flipY', 'wrapS', 'wrapT', 'magFilter', 'minFilter', 'colorSpace', 'anisotropy', 'channel']) t[p] = tex[p];
-  grayCache.set(key, t); return t;
+  t.userData.shared = true; grayCache.set(key, t); return t;
 }
 // texture dùng chung giữa các bản sao cùng mẫu (đỡ bộ nhớ GPU): giữ texture của bản đầu tiên
 const texShare = new Map();
 function shareTextures(id, mats) {
   for (const m of mats) for (const k of ['map', 'shadeMultiplyTexture', 'normalMap', 'emissiveMap', 'matcapTexture', 'rimMultiplyTexture', 'shadingShiftTexture', 'uvAnimationMaskTexture']) {
     const t = m[k]; if (!t || !t.isTexture) continue; const key = id + '|' + m.name + '|' + k;
-    if (!texShare.has(key)) texShare.set(key, t); else if (texShare.get(key) !== t) { t.dispose(); m[k] = texShare.get(key); }
+    if (!texShare.has(key)) { t.userData.shared = true; texShare.set(key, t); } else if (texShare.get(key) !== t) { t.dispose(); m[k] = texShare.get(key); }
   }
 }
 

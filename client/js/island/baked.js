@@ -32,6 +32,8 @@ export function bakeKeys(root) {
 }
 
 const done = new WeakSet();
+let activeBakes = 0;
+export const isBaking = () => activeBakes > 0;
 let sliceStart = 0;
 const nextFrame = () => typeof requestAnimationFrame === 'function'
   ? new Promise(r => requestAnimationFrame(() => { sliceStart = performance.now(); r(); }))
@@ -41,7 +43,7 @@ const nextFrame = () => typeof requestAnimationFrame === 'function'
 const LM_CHUNK = THREE.ShaderChunk.lights_fragment_maps.replace('irradiance += lightMapIrradiance;', 'irradiance *= lightMapIrradiance;');
 function lmMaterial(cache, m, tex, scale) {
   let c = cache.get(m); if (c) return c;
-  c = m.clone(); c.lightMap = tex; c.lightMapIntensity = scale;
+  c = m.clone(); delete c.userData.shared; c.lightMap = tex; c.lightMapIntensity = scale;
   c.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', LM_CHUNK); };
   c.customProgramCacheKey = () => 'lm-mul';
   cache.set(m, c); return c;
@@ -69,6 +71,8 @@ function applyLm(L, key, mesh) {
 
 export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
   if (typeof location !== 'undefined' && /[?&]nobake\b/.test(location.search)) return { zone, applied: 0, skipped: 0, off: true };   // ?nobake: chụp so sánh trước/sau
+  activeBakes++;
+  try {
   let meta, bin;
   try {
     const [rj, rb] = await Promise.all([fetch(`/assets/baked/${zone}.json`), fetch(`/assets/baked/${zone}.bin`)]);
@@ -90,4 +94,5 @@ export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
   }
   if (skipped) console.warn(`[baked] ${zone}: ${skipped} lưới đã đổi hình — chạy lại node tools/bake/run.mjs --zone=${zone}`);
   return { zone, applied, skipped, lit };
+  } finally { activeBakes--; }
 }

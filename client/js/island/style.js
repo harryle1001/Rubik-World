@@ -1,6 +1,7 @@
 // style.js — Phong cách vẽ kiểu Zelda: MeshToonMaterial 4 bậc sáng mềm + viền mảnh nâu tím (inverted hull).
 import * as THREE from 'three';
 import { CFG } from './config.js';
+import { markSharedMat } from './free.js';
 
 // Dải sáng nhiều bậc (CFG.toon.steps), lọc Nearest để ra các mảng màu rõ ràng
 const steps = CFG.toon.steps.map(v => Math.round(v * 255));
@@ -60,7 +61,7 @@ export function toon(color, opts = {}) {
   const key = color + JSON.stringify(opts);
   if (!opts.unique && cache.has(key)) return cache.get(key);
   const o = Object.assign({ color, gradientMap }, opts); delete o.unique;
-  const m = new THREE.MeshToonMaterial(o); if (!opts.unique) { cache.set(key, m); m.userData.shared = true; } return m;   // unique: không giữ trong bộ đệm (khu dỡ ra được giải phóng)
+  const m = new THREE.MeshToonMaterial(o); if (!opts.unique) { cache.set(key, m); m.userData.shared = true; markSharedMat(m); } return m;   // unique: không giữ trong bộ đệm (khu dỡ ra được giải phóng)
 }
 // Bản sao cho InstancedMesh của vật liệu dùng chung (toon theo màu, viền): cùng 1 vật liệu vừa cho Mesh vừa cho InstancedMesh
 // → three đổi chương trình shader mỗi lần vẽ xen kẽ (getProgram mỗi lần đổi). perf.js gán tự động khi quét cảnh.
@@ -68,7 +69,7 @@ const instTwins = new Map();
 export function instancedTwin(m) {
   if (m === outlineMat) return outlineInstMat;
   if (!m.userData.shared) return m;
-  let t = instTwins.get(m); if (!t) { t = m.clone(); t.userData = { shared: true, twinOf: m }; instTwins.set(m, t); } return t;
+  let t = instTwins.get(m); if (!t) { t = m.clone(); t.userData = { shared: true, twinOf: m }; markSharedMat(t); instTwins.set(m, t); } return t;
 }
 
 // Viền: vẽ lại mặt sau, đẩy đỉnh theo pháp tuyến ra ngoài
@@ -83,6 +84,8 @@ outlineMat.onBeforeCompile = sh => {
 // mỗi lần vẽ xen kẽ (getProgram + dựng khoá cache mỗi lần → CPU + rác cho GC), dù không phải biên dịch lại
 export const outlineSkinMat = outlineMat.clone(), outlineInstMat = outlineMat.clone();
 outlineSkinMat.onBeforeCompile = outlineInstMat.onBeforeCompile = outlineMat.onBeforeCompile;
+outlineMat.userData.shared = outlineSkinMat.userData.shared = outlineInstMat.userData.shared = true;
+markSharedMat(outlineMat); markSharedMat(outlineSkinMat); markSharedMat(outlineInstMat);
 export const isOutlineMat = m => m === outlineMat || m === outlineSkinMat || m === outlineInstMat;
 export function addOutline(root) {
   const list = []; root.traverse(o => { if (o.isMesh && !o.userData.outline) list.push(o); });

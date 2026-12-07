@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { gradientMap } from './style.js';
 import { PHI } from './layout.js';
+import { markSharedMat } from './free.js';
 
 const N = 256;   // 256² × 4 kênh (R vữa · G đá khối · B ngói · A gỗ), 1 ô vân = TILE m
 const TILE = 2.0;
@@ -67,7 +68,7 @@ export function archMat(o = {}) {
   if (!o.unique && cache.has(key)) return cache.get(key);
   if (!tex) tex = buildTex();
   const m = new THREE.MeshToonMaterial({ color: '#ffffff', vertexColors: true, gradientMap, transparent: !!o.transparent, side: o.side ?? THREE.FrontSide });
-  m.userData.arch = true; if (!o.unique) { m.userData.shared = true; cache.set(key, m); }
+  m.userData.arch = true; if (!o.unique) { m.userData.shared = true; markSharedMat(m); cache.set(key, m); }
   if (wash) m.defines = { ARCH_WASH: '' };
   m.customProgramCacheKey = () => 'arch-tex' + (wash ? '-wash' : '');
   m.onBeforeCompile = sh => {
