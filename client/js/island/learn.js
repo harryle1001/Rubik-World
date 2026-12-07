@@ -118,7 +118,7 @@ SUBJECTS.bien.questions.forEach((q, i) => add({ s: 'kh', g: 4, tag: 'bien', q: q
 BANK.vocab.forEach((t, i) => add({ s: 'ta', g: i < 9 ? 1 : 2, q: t.q, c: [t.a, ...t.wrong], e: t.why || `Đáp án: ${t.a}` }, 'mv' + i));
 BANK.science.forEach((t, i) => add({ s: 'kh', g: 4, q: t.q, c: [t.a, ...t.wrong], e: t.why || `Đáp án: ${t.a}` }, 'ms' + i));
 BANK.geo.forEach((t, i) => add({ s: 'lsdl', g: 4, q: t.q, c: [t.a, ...t.wrong], e: t.why || `Đáp án: ${t.a}` }, 'mg' + i));
-const ready = fetch(new URL('./data/quiz-bank.json', import.meta.url)).then(r => r.json()).then(b => {
+const ready = fetch('/js/island/data/quiz-bank.json').then(r => r.json()).then(b => {
   for (const [g, subs] of Object.entries(b.grades)) for (const [s, list] of Object.entries(subs))
     list.forEach((q, i) => add({ s, g: +g, q: q.q, c: [q.c[q.a], ...q.c.filter((_, k) => k !== q.a)], e: q.e }, `b${g}${s}${i}`));
 }).catch(() => {});

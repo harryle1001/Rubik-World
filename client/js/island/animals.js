@@ -26,7 +26,7 @@ export function createAnimals(ctx) {
 
   // TẢI LƯỜI: thú sống ở rừng đền/bãi biển, xa chỗ vào game → chỉ nạp (~1,2 MB model) sau khi trường đã sẵn sàng
   // → nay chờ màn che mở (hoặc sau 21 s) để băng thông lúc mở game dành cho phần nhìn thấy ngay
-  let loadT = 0, loading = false;
+  let loadT = 0, postT = 0, loading = false;
   const loadAll = () => { loading = true; for (const S of SPECIES) loadAnimated(S.id, true).then(g0 => {
     if (!g0) return;
     for (let i = 0; i < S.n; i++) (i === 0 ? Promise.resolve(g0) : loadAnimated(S.id, true)).then(g => {
@@ -53,7 +53,10 @@ export function createAnimals(ctx) {
   const fauna = createFauna(ctx); // chim, bướm, cá (InstancedMesh)
   let perfMs = 0, perfN = 0; ctx.perfAnimals = () => perfN ? perfMs / perfN : 0;
   function update(dt) {
-    if (!loading && ((ctx.warmed && !(ctx.loading && ctx.loading.veil)) || (loadT += dt) > 21)) loadAll();   // sau khi màn che mở (trước: khi trường sẵn sàng → ~670 KB tranh băng thông với lúc vào game)
+    if (!loading) {
+      if (ctx.warmed && !(ctx.loading && ctx.loading.veil)) postT += dt;
+      if (postT > 2.618 || (loadT += dt) > 21) loadAll();   // hoãn 2,618 s sau khi mở màn che để không tranh băng thông 4G lúc vào game
+    }
     const t0 = performance.now(), p = ctx.player.pos;
     fauna.update(dt, t0 / 1000);
     for (const A of list) { // tránh nhau: đẩy nhẹ hướng đi khỏi con khác quá gần (tính thưa: chỉ con đang đi)

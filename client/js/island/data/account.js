@@ -30,6 +30,7 @@ export const getToken = () => { try { return sessionStorage.getItem(TOK) || loca
 function setToken(t, name, remember) { try { for (const S of [localStorage, sessionStorage]) { S.removeItem(TOK); S.removeItem(TOKN); } if (t) { const S = remember ? localStorage : sessionStorage; S.setItem(TOK, t); S.setItem(TOKN, name); } } catch (e) {} }
 const tokenName = () => { try { return sessionStorage.getItem(TOKN) || localStorage.getItem(TOKN) || ''; } catch (e) { return ''; } };
 async function call(path, body, method) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return { status: 0, error: 'Đang ngoại tuyến.' };
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
   try {
     const r = await fetch(API + path, { method: method || (body ? 'POST' : 'GET'), signal: ctl.signal, cache: 'no-store', headers: Object.assign({ 'Content-Type': 'application/json' }, getToken() ? { Authorization: 'Bearer ' + getToken() } : {}), body: body ? JSON.stringify(body) : undefined });

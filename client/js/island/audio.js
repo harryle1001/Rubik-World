@@ -36,7 +36,14 @@ export function createAudio(ctx) {
   const VOICE = /children|crowd/;   // tiếng người (học sinh, đám đông) đi bus giọng nói
   let on = true; try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
   let ready = false; const loader = new THREE.AudioLoader(), buf = {};
-  const load = n => buf[n] || (buf[n] = new Promise(res => loader.load(DIR + n + '.mp3', res, undefined, () => res(null))));
+  const load = n => buf[n] || (buf[n] = (async () => {
+    const url = DIR + n + '.mp3';
+    if (typeof navigator !== 'undefined' && navigator.onLine === false && typeof caches !== 'undefined') {
+      const hit = await caches.match(url, { ignoreSearch: true }).catch(() => null);
+      if (!hit) return null;
+    }
+    return new Promise(res => loader.load(url, res, undefined, () => res(null)));
+  })());
   const nightMusic = route(new THREE.Audio(listener), 'music');
   const zones = [], spots = [], musics = [];
   const isOn = (when, st) => !when || (when === 'day' ? st.night < 0.5 : when === 'night' ? st.night >= 0.5 : when === 'school' ? st.night < 0.5 && st.school : true);

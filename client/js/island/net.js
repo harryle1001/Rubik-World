@@ -62,28 +62,36 @@ export function createNet(ctx) {
 
   // nạp thư viện client của socket.io (server tự phục vụ ở /socket.io/socket.io.js)
   // trong app (Capacitor) thư viện có sẵn ở /lib và server ở xa: window.ISLAND_SERVER
+  // hoãn tới khi màn hình vào game sẵn sàng (hoặc 3,2 s), và bỏ qua khi đang offline (đỡ lỗi console + giữ băng thông 4G)
   const server = window.ISLAND_SERVER || '';
-  const s = document.createElement('script'); s.src = server ? (window.ISLAND_SOCKET_LIB || '/lib/socket.io.min.js') : '/socket.io/socket.io.js';   // bản Artifact: thư viện từ CDN (build-artifact.sh)
-  s.onload = () => {
-    sock = window.io(server + '/island', { transports: ['websocket', 'polling'], auth: cb => cb({ token: getToken() }) });
-    sock.on('connect', () => { for (const id of [...others.keys()]) remove(id); sock.emit('join', { name: ctx.playerName, hue: ctx.hue, adminKey: net.adminKey || undefined }); sendLook(); if (lastMg) sock.emit('mg', lastMg); setStatus(); fire('connect'); });   // nối lại: báo lại game đang chơi
-    sock.on('disconnect', () => { setStatus(); fire('disconnect'); });
-    for (const ev in subs) if (!['connect', 'disconnect'].includes(ev)) sock.on(ev, d => fire(ev, d));
-    sock.on('pstate', d => { const o = d && others.get(d.id); if (!o) return; if ('cloak' in d) o.cloak = !!d.cloak; if ('liftOk' in d) o.liftOk = !!d.liftOk; setStatus(); });   // áo choàng tàng hình / cho bạn nâng
-    sock.on('hello', d => { net.info = d; d.players.forEach(add); for (const f of net._hello || []) f(d); });
-    sock.on('players', list => list.forEach(add));
+  const connectIo = () => {
+    if (connectIo.done || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+    connectIo.done = true;
+    const s = document.createElement('script'); s.src = server ? (window.ISLAND_SOCKET_LIB || '/lib/socket.io.min.js') : '/socket.io/socket.io.js';   // bản Artifact: thư viện từ CDN (build-artifact.sh)
+    s.onload = () => {
+      sock = window.io(server + '/island', { transports: ['websocket', 'polling'], auth: cb => cb({ token: getToken() }) });
+      sock.on('connect', () => { for (const id of [...others.keys()]) remove(id); sock.emit('join', { name: ctx.playerName, hue: ctx.hue, adminKey: net.adminKey || undefined }); sendLook(); if (lastMg) sock.emit('mg', lastMg); setStatus(); fire('connect'); });   // nối lại: báo lại game đang chơi
+      sock.on('disconnect', () => { setStatus(); fire('disconnect'); });
+      for (const ev in subs) if (!['connect', 'disconnect'].includes(ev)) sock.on(ev, d => fire(ev, d));
+      sock.on('pstate', d => { const o = d && others.get(d.id); if (!o) return; if ('cloak' in d) o.cloak = !!d.cloak; if ('liftOk' in d) o.liftOk = !!d.liftOk; setStatus(); });   // áo choàng tàng hình / cho bạn nâng
+      sock.on('hello', d => { net.info = d; d.players.forEach(add); for (const f of net._hello || []) f(d); });
+      sock.on('players', list => list.forEach(add));
 
-    sock.on('joined', add);
-    sock.on('left', remove);
-    sock.on('mg', ([id, st]) => { const o = others.get(id); if (o) setMg(o, st); });
-    sock.on('look', ([id, look]) => { const o = others.get(id); if (o) { o.look = look; dress(o); } });
-    sock.on('m', ([id, x, y, z, r, sp, tc = -1, tx = 0, tz = 0, tst = -1]) => { // ước lượng vận tốc từ 2 gói liên tiếp để dự đoán giữa các gói (gói trễ không làm khựng)
-      const o = others.get(id); if (!o) return; const now = performance.now() / 1000, gap = Math.min(0.5, Math.max(0.05, now - o.recv));
-      o.from.copy(o.to); const vx = (x - o.to.x) / gap, vz = (z - o.to.z) / gap; if (vx * vx + vz * vz > 400) o.vel.set(0, 0, 0); else { o.vel.x += (vx - o.vel.x) * 0.382; o.vel.z += (vz - o.vel.z) * 0.382; } // lọc nhiễu (1/φ²)
-      o.to.set(x, y, z); o.r = r; o.s = sp; o.t = 0; o.age = 0; o.recv = now;
-      o.tr = tc >= 0 && tc !== undefined ? { c: tc, x: tx, z: tz, st: tst } : null; });   // đang trên Tàu Pha Lê: toạ độ cục bộ toa
+      sock.on('joined', add);
+      sock.on('left', remove);
+      sock.on('mg', ([id, st]) => { const o = others.get(id); if (o) setMg(o, st); });
+      sock.on('look', ([id, look]) => { const o = others.get(id); if (o) { o.look = look; dress(o); } });
+      sock.on('m', ([id, x, y, z, r, sp, tc = -1, tx = 0, tz = 0, tst = -1]) => { // ước lượng vận tốc từ 2 gói liên tiếp để dự đoán giữa các gói (gói trễ không làm khựng)
+        const o = others.get(id); if (!o) return; const now = performance.now() / 1000, gap = Math.min(0.5, Math.max(0.05, now - o.recv));
+        o.from.copy(o.to); const vx = (x - o.to.x) / gap, vz = (z - o.to.z) / gap; if (vx * vx + vz * vz > 400) o.vel.set(0, 0, 0); else { o.vel.x += (vx - o.vel.x) * 0.382; o.vel.z += (vz - o.vel.z) * 0.382; } // lọc nhiễu (1/φ²)
+        o.to.set(x, y, z); o.r = r; o.s = sp; o.t = 0; o.age = 0; o.recv = now;
+        o.tr = tc >= 0 && tc !== undefined ? { c: tc, x: tx, z: tz, st: tst } : null; });   // đang trên Tàu Pha Lê: toạ độ cục bộ toa
+    };
+    s.onerror = setStatus; document.head.appendChild(s);
   };
-  s.onerror = setStatus; document.head.appendChild(s); setStatus();
+  setStatus();
+  addEventListener('online', connectIo);
+  { const iv = setInterval(() => { if (!ctx.warmed) return; clearInterval(iv); connectIo(); }, 300); setTimeout(() => { clearInterval(iv); connectIo(); }, 3236); }
   net.reconnect = () => { if (!sock) return; sock.disconnect(); sock.connect(); };
   net.onHello = f => { (net._hello = net._hello || []).push(f); if (net.info) f(net.info); };
 

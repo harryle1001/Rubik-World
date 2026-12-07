@@ -72,7 +72,7 @@ export function rawHeight(x, z) {
 
 export function createTerrain(scene) {
   // lưới chữ nhật phủ cả đảo lẫn các khu (WORLD trong layout.js)
-  const step = CFG.isMobile ? 7.0 : 6.8, SX = WORLD.x1 - WORLD.x0, SZ = WORLD.z1 - WORLD.z0, NX = Math.round(SX / step), NZ = Math.round(SZ / step), W = CFG.island.waterLevel;
+  const step = CFG.isMobile ? 8.0 : 6.8, SX = WORLD.x1 - WORLD.x0, SZ = WORLD.z1 - WORLD.z0, NX = Math.round(SX / step), NZ = Math.round(SZ / step), W = CFG.island.waterLevel;
   const CX = (WORLD.x0 + WORLD.x1) / 2, CZ = (WORLD.z0 + WORLD.z1) / 2, half = 0;
   const H = new Float32Array((NX + 1) * (NZ + 1));
   for (let iz = 0; iz <= NZ; iz++) for (let ix = 0; ix <= NX; ix++) H[iz * (NX + 1) + ix] = rawHeight(WORLD.x0 + ix * step, WORLD.z0 + iz * step);

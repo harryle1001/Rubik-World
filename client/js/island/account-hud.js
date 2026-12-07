@@ -83,9 +83,9 @@ body.rs-modal #accChip,body.mg-on #accChip{display:none}`;
   acc.onExpired = () => { ctx.toast && ctx.toast('🔑 Phiên đăng nhập đã hết, em đăng nhập lại nhé.'); open(); };
   acc.ready.then(() => { if (!box.hidden && !acc.profile) open(); });
   chip.onclick = open; chip.onkeydown = e => { if (e.key === 'Enter') open(); };
-  // vào game: đã "Lưu đăng nhập" → vào thẳng; chưa → mở bảng đăng nhập (có nút Chơi khách)
+  // vào game: đã "Lưu đăng nhập" → vào thẳng; chưa → mở bảng đăng nhập ngay (có nút Chơi ngay)
   if (acc.resume()) setTimeout(() => ctx.toast && ctx.toast(`👋 Chào mừng ${esc(acc.name)} quay lại!`), 1500);
-  else { render(); setTimeout(open, 600); }
+  else { render(); open(); }
   render();
   return { open, account: acc };
 }

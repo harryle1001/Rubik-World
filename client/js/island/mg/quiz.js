@@ -43,7 +43,7 @@ export const setQuizProvider = f => { provider = f; };
 // Cấp độ + lớp của phiên chơi (mg/meta.js đặt khi vào game): lv 1–3, grade 1–9 ('island.grade', 0 = chưa chọn).
 // Câu theo lớp lấy từ data/quiz-bank.json (GDPT 2018) — nạp 1 lần, chưa nạp xong thì dùng ngân hàng ngắn ở trên.
 export const QZ = { lv: 1, grade: 0, bank: null };
-fetch(new URL('../data/quiz-bank.json', import.meta.url)).then(r => r.json()).then(b => { QZ.bank = b; }).catch(() => {});
+fetch('/js/island/data/quiz-bank.json').then(r => r.json()).then(b => { QZ.bank = b; }).catch(() => {});
 const TOPIC_SUBJ = { math: 'toan', science: 'kh', geo: 'lsdl', viet: 'tv' };
 export function gradeQ(subj) {   // → { q, a, wrong: [..], why } hoặc null; lớp = lớp em chọn (mặc định theo cấp độ) ± cấp độ
   const B = QZ.bank && QZ.bank.grades; if (!B) return null;

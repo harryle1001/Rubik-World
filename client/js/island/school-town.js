@@ -138,7 +138,8 @@ export function createSchoolTown(ctx) {
 
   // ---------- Mở cửa → mini game 3D chơi tại chỗ (mg/host.js); mọi cửa trong data/map.js đều có game ----------
   let nearDoor = null, nameTag = null;
-  town.enter = q => {
+  town.enter = async q => {
+    if (ctx.ensureMiniGames) await ctx.ensureMiniGames();
     const k = doorKey(ctx, q.d);
     const go = () => { if (k && ctx.mg && ctx.miniGames && ctx.miniGames[k] && ctx.mg.start(k, q)) { ctx.sfx && ctx.sfx('ok'); return; }
       ctx.toast(`<b>${q.d.n}</b>`, 2100); };

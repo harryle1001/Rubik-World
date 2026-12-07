@@ -23,7 +23,7 @@ const dir4 = (dx, dz) => DIR4[((Math.round(Math.atan2(dz, dx) / (Math.PI / 2)) %
 const shuffle = q => { const o = [0, 1, 2, 3].sort(() => Math.random() - 0.5); return { q: q.q, c: o.map(k => q.c[k]), a: o.indexOf(q.a), e: q.e }; };
 
 export function createTeacherQuiz(ctx) {
-  let bank = null; const ready = fetch(new URL('./data/quiz-bank.json', import.meta.url)).then(r => r.json()).then(b => (bank = b)).catch(() => null);
+  let bank = null; const ready = fetch('/js/island/data/quiz-bank.json').then(r => r.json()).then(b => (bank = b)).catch(() => null);
   const css = document.createElement('style'); css.textContent = `
 #tQuiz{position:fixed;left:0;top:0;z-index:27;box-sizing:border-box;width:min(377px,calc(100vw - 26px));background:#fffaf0f2;color:#3a2a1a;border-radius:21px;padding:8px 13px 13px;font:14px/1.45 system-ui;text-align:center;box-shadow:0 8px 21px #0005;border:2px solid #f0a23a;will-change:transform}
 #tQuiz::after{content:'';position:absolute;left:var(--tail,50%);bottom:-13px;margin-left:-13px;border:13px solid transparent;border-bottom:0;border-top-color:#f0a23a}
