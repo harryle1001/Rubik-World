@@ -166,7 +166,7 @@ function addBungalowFacade(b, x, y, z, isNorth, isTypeA, withPicketFence, idx) {
     b.box(0.56, 1.35, 0.56, cxOff, cyTop, -0.55, PAL.stoneWarm.hex);
     b.box(0.68, 0.14, 0.68, cxOff, cyTop + 1.32, -0.55, PAL.stoneWarmD.hex);
 
-    // Hàng rào gỗ nhiều màu trước sân bungalow phía tây (chừa lối cổng 1.8 m ở giữa)
+    // Hàng rào gỗ nhiều màu trước sân bungalow phía tây (chừa lối cổng 1.8 m ở giữa; căn đầu thêm 2 cánh bên)
     if (withPicketFence) {
       const pCols = [PAL.rubikR.hex, PAL.rubikY.hex, PAL.rubikB.hex, PAL.rubikG.hex, PAL.rubikO.hex];
       const fz = wallZ + 1.15;
@@ -176,6 +176,15 @@ function addBungalowFacade(b, x, y, z, isNorth, isTypeA, withPicketFence, idx) {
         for (let k = 0; k < 6; k++) {
           const px2 = side * (1.05 + k * 0.46);
           b.box(0.14, 0.68, 0.07, px2, 0, fz, pCols[(k + idx) % pCols.length]);
+        }
+      }
+      if (idx === 0) {
+        for (const side of [-1, 1]) {
+          b.box(0.06, 0.07, 1.8, side * 3.5, 0.44, fz - 0.9, C.wood);
+          b.box(0.06, 0.07, 1.8, side * 3.5, 0.2, fz - 0.9, C.wood);
+          for (let k = 0; k < 4; k++) {
+            b.box(0.07, 0.68, 0.14, side * 3.5, 0, fz - 0.35 - k * 0.45, pCols[(k + 2) % pCols.length]);
+          }
         }
       }
     }
@@ -244,12 +253,12 @@ export function addHPlus(ctx, d, cfg) {
   const sandDeck = shade('sand', 1.03).getStyle();
   const boardWalkX = px - 14.8; // -218.3: ranh giới gọn giữa thảm cỏ và sàn cát hồ bơi
 
-  // Sàn cát phẳng liền 4 phía quanh hồ bơi (bước ô 2.4 m, chừa lòng hồ bơi, y = 1.213 < mép hồ 1.22)
+  // Sàn cát phẳng mịn liền 4 phía quanh hồ bơi (y = 1.213 < mép hồ 1.22, không kẻ caro gắt)
   for (let x = boardWalkX + 1.0; x < hx - 11.2; x += 2.4) {
     for (let z = -19.2; z < 19.2; z += 2.4) {
       const mx = x + 1.2, mz = z + 1.2;
       if (Math.hypot((mx - px) / 6.8, (mz - pz) / 17.5) < 1) continue;
-      gp.pushBox(mx, baseY + 0.002, mz, 2.44, 2.44, ((Math.round(mx) + Math.round(mz)) & 1) ? PAL.sand.hex : sandDeck, 0.011);
+      gp.pushBox(mx, baseY + 0.002, mz, 2.44, 2.44, PAL.sand.hex, 0.011);
     }
   }
 
@@ -366,10 +375,11 @@ export function addHPlus(ctx, d, cfg) {
     }
   });
 
-  // Hàng dừa dọc mép biển tây và các góc hồ bơi (TRÁNH vùng tiền cảnh tây-nam [-244..-224, 4..20] để không che ống kính)
+  // Hàng dừa dọc mép biển tây và mép sàn hồ bơi (giữ thông thoáng lối nhìn từ tây-nam cho camera ground)
   const palmSpots = [
-    [sandX + 2.2, -18.5], [sandX + 2.5, -10.5], [sandX + 2.2, -3.2], [sandX + 2.5, 3.2], [sandX + 2.2, 18.5],
-    [px + 13.5, -19.5], [px + 13.5, 19.5], [px - 13.2, -19.2], [px - 16.5, -15.5], [px - 18.8, -11.5],
+    [sandX + 2.2, -18.5], [sandX + 2.5, -10.5], [sandX + 2.2, -3.2], [sandX + 2.5, 3.2],
+    [boardWalkX - 2.2, -17.5], [boardWalkX - 2.4, -11.5], [boardWalkX - 2.2, -5.8], [boardWalkX - 2.4, 17.5],
+    [px + 13.5, -19.5], [px + 13.5, 19.5], [px - 13.2, -19.2],
   ];
   palmSpots.forEach(([tx, tz], i) => {
     if (okStatic(tx, tz, 1.0)) {
@@ -416,40 +426,44 @@ export function addHPlus(ctx, d, cfg) {
   });
   addHotelFacade(b, hx, cz, baseY, ctx);
 
-  // ---------- 4. Bụi, cỏ & dương xỉ InstancedMesh gộp (3 draw call, userData.itemR = 4.24 m) ----------
-  const itemR = P2 * PHI;
+  // ---------- 4. Bụi, cỏ & dương xỉ ôm viền bungalow/mép cát/mép lối gỗ (giữ thảm cỏ giữa resort sạch như concept) ----------
   const bushes = [], tufts = [], ferns = [];
   const bushCols = [PAL.leaf.hex, PAL.grass.hex, PAL.leafD.hex];
   const onWalkOrDeck = (x, z) => (
-    x >= boardWalkX - 1.6 ||
+    x >= boardWalkX - 1.4 ||
     Math.abs(z) < 2.2 ||
     Math.abs(Math.abs(z) - 20.2) < 1.6 ||
     (Math.abs(x - courtX) < 5.2 && Math.abs(Math.abs(z) - 9.4) < 3.4)
   );
+  const onBorder = (x, z) => (
+    x < sandX + 4.5 ||
+    x > boardWalkX - 4.2 ||
+    Math.abs(z) > 15.2
+  );
 
-  for (let i = 0; i < 160 && bushes.length < 36; i++) {
-    const x = r2(sandX + 2, boardWalkX - 2.2), z = r2(z0 + 6, z1 - 6);
-    if (!okStatic(x, z, 0.65) || onWalkOrDeck(x, z)) continue;
+  for (let i = 0; i < 240 && bushes.length < 36; i++) {
+    const x = r2(sandX - 0.5, boardWalkX - 2.0), z = r2(z0 + 4, z1 - 4);
+    if (!onBorder(x, z) || !okStatic(x, z, 0.65) || onWalkOrDeck(x, z)) continue;
     d.claim(x, z, 0.65);
-    bushes.push({ x, y: GY(x, z), z, s: r2(0.72, 1.05), ry: r2(0, 6.28), col: bushCols[bushes.length % 3] });
+    bushes.push({ x, y: GY(x, z), z, s: r2(0.75, 1.08), ry: r2(0, 6.28), col: bushCols[bushes.length % 3] });
   }
-  for (let i = 0; i < 320 && tufts.length < 110; i++) {
-    const x = r2(sandX + 1.5, boardWalkX - 1.8), z = r2(z0 + 4, z1 - 4);
-    if (!okStatic(x, z, 0.3) || onWalkOrDeck(x, z)) continue;
-    tufts.push({ x, y: GY(x, z), z, s: r2(0.8, 1.25), ry: r2(0, 6.28), col: i % 2 ? PAL.grass.hex : PAL.leaf.hex });
+  for (let i = 0; i < 260 && tufts.length < 72; i++) {
+    const x = r2(sandX - 1.0, boardWalkX - 1.8), z = r2(z0 + 4, z1 - 4);
+    if (!onBorder(x, z) || !okStatic(x, z, 0.3) || onWalkOrDeck(x, z)) continue;
+    tufts.push({ x, y: GY(x, z), z, s: r2(0.85, 1.2), ry: r2(0, 6.28), col: i % 2 ? PAL.grass.hex : PAL.meadow.hex });
   }
-  for (let i = 0; i < 180 && ferns.length < 48; i++) {
-    const onSandEdge = i < 24;
-    const x = onSandEdge ? r2(sandX - 2, sandX + 3.5) : r2(sandX + 2, boardWalkX - 2.2);
+  for (let i = 0; i < 220 && ferns.length < 48; i++) {
+    const onSandEdge = i < 26;
+    const x = onSandEdge ? r2(sandX - 1.5, sandX + 3.8) : r2(boardWalkX - 3.8, boardWalkX - 1.8);
     const z = r2(z0 + 4, z1 - 4);
     if (!okStatic(x, z, 0.35) || onWalkOrDeck(x, z)) continue;
     ferns.push({ x, y: GY(x, z), z, s: r2(0.95, 1.32), ry: r2(0, 6.28), col: i % 2 ? PAL.leaf.hex : PAL.grassD.hex });
   }
 
-  const mBush = d.inst(tropBushGeo(), bushes, itemR);
+  const mBush = d.inst(tropBushGeo(), bushes, 1.3);
   if (mBush) mBush.name = 'H-plus-bush-grass';
-  const mTuft = d.inst(lawnTuftGeo(), tufts, itemR);
+  const mTuft = d.inst(lawnTuftGeo(), tufts, 1.1);
   if (mTuft) mTuft.name = 'H-plus-tuft-grass';
-  const mFern = d.inst(fernGeo(), ferns, itemR);
+  const mFern = d.inst(fernGeo(), ferns, 1.1);
   if (mFern) mFern.name = 'H-plus-fern-grass';
 }

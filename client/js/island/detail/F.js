@@ -101,8 +101,7 @@ export function buildDetail(ctx, root, ex = {}) {
     for (let k = 0; k < 4; k++) { const kx = x + (k - 1.5) * 0.12, h = d.r2(1.2, 1.9); b.cyl(0.02, 0.03, h, kx, Y(x, z), z + (k % 2) * 0.1, C.greenL, 4, 0, 0.06 * (k - 1.5), 0); b.cyl(0.06, 0.06, 0.28, kx, Y(x, z) + h - 0.1, z + (k % 2) * 0.1, C.woodD, 5); }
   }
 
-  // 7) bụi cây thấp (màu ô-liu xavan tự nhiên; giữ nguyên 3 chòi trại gốc theo concept)
-  for (let i = 0, n = 0; i < 160 && n < 22; i++) { const p = d.spot(1.0, () => P(d.r2(-52, 52), d.r2(-47, 47)), 1); if (p) { b.ball(0.65, p[0], Y(...p) + 0.22, p[1], i % 2 ? PAL.leaf.hex : PAL.leafD.hex, 1.25, 0.65, 1.05); n++; } }
+  // 7) bụi cây thấp đa khối quanh khu (thay cho khối cầu đơn giản — giao cho F-plus.js instanced gộp để tiết kiệm draw call)
 
   // 8) Nền xavan vàng khô/nâu đất, vệt bánh xe, keo tán dẹt, đá xám ấm & cỏ Instanced gộp (F-plus.js)
   addFPlus(ctx, d, { R, P, GY: Y, trail, creek, pond, camp, huts });

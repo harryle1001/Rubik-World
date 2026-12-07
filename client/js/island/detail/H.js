@@ -21,19 +21,20 @@ export function buildDetail(ctx, root, ex = {}) {
     [C.red, C.white],
   ];
 
-  // 1) ô dù biển sọc ×14 trên bãi cát phía tây + 2 ghế nằm dưới mỗi ô
+  // 1) ô dù biển sọc ×5 thưa thoáng trên bãi cát phía tây + 2 ghế nằm dưới mỗi ô (tránh đè chòi & dù có sẵn)
   {
     let n = 0, lg = 0;
-    for (let k = 0; k < 14; k++) {
-      const p = d.spot(2.3, () => [d.r2(x0 + 5, sandX - 3), d.r2(z0 + 4, z1 - 4)], 50);
+    for (let k = 0; k < 18 && n < 5; k++) {
+      const p = d.spot(2.8, () => [d.r2(x0 + 6, sandX - 4), d.r2(z0 + 5, z1 - 5)], 40);
       if (!p) continue;
+      if (Math.hypot(p[0] - (x0 + 8), p[1] - (z0 + 8)) < 5.5 || Math.hypot(p[0] - (x0 + 8), p[1] - (z1 - 8)) < 5.5) continue;
       const [c1, c2] = STRIPES[n % STRIPES.length];
       stripedUmbrella(b, p[0], Y(...p) - 0.02, p[1], c1, c2, 0.06);
       if (ctx && ctx.colliders && (ctx.qualityLevel || 0) < 2) ctx.colliders.push({ x: p[0], z: p[1], r: 0.35 });
       n++;
       const ry = rnd() * 0.5 + Math.PI / 2;
       for (const s of [-1, 1]) {
-        if (lg < 16) {
+        if (lg < 10) {
           const lx = p[0] + s * 0.85 * Math.cos(ry + Math.PI / 2) + 0.45, lz = p[1] + s * 0.85;
           if (d.free(lx, lz, 0.5)) {
             d.claim(lx, lz, 0.5);
@@ -46,10 +47,10 @@ export function buildDetail(ctx, root, ex = {}) {
     }
   }
 
-  // 2) dừa ven mép cát tây (chừa khoảng tầm nhìn sân cỏ tây-nam)
+  // 2) dừa ven mép cát tây (chừa khoảng tầm nhìn góc ground từ tây-nam)
   for (let k = 0; k < 8; k++) {
     const p = d.spot(1.6, () => [d.r2(sandX - 5.5, sandX - 0.5), d.r2(z0 + 3, z1 - 3)], 50);
-    if (p) {
+    if (p && !(p[0] > -252 && p[1] > 5 && p[1] < 22)) {
       palmTree(b, p[0], Y(...p) - 0.1, p[1], d.r2(0.82, 1.05), rnd() * 6.28);
       if (ctx && ctx.colliders && (ctx.qualityLevel || 0) < 2) ctx.colliders.push({ x: p[0], z: p[1], r: 0.45 });
     }
