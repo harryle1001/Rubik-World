@@ -10,6 +10,7 @@ import { matV } from '../sample/palette.js';
 import { W, D, FH, LV0, LV1, FLOORS, EXITS, TOWERS, REG, SHAFT_DEF, MIRROR, ANCHORS } from './interior/plan.js';
 import { cellId, kindOf, yOf } from './interior/build.js';
 import { heightLocal } from './plan.js';
+import { freeAll } from '../free.js';
 
 const SW = 512, SH = 122, COLS = 2;
 /** Dựng nhóm biển: list = [{ x, y, z, ry, t: 'dòng 1\ndòng 2', post = true }] (toạ độ của group cha). Trả về THREE.Group (2 mesh). */

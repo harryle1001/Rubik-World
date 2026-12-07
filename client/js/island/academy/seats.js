@@ -9,6 +9,7 @@ import { loadModel } from '../models.js';
 import { placeKit } from '../kit.js';
 import { dressWizard } from './practice.js';
 import { CFG } from '../config.js';
+import { freeAll } from '../free.js';
 
 const PI = Math.PI;
 const BOOKS = [
