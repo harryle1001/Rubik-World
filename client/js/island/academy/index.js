@@ -16,14 +16,14 @@ import { createMagic, WOODS, CORES } from './magic.js';
 import { createSpells } from './spells.js';
 import { createAtmos } from './atmos.js';
 import { createContent } from './content.js';
-import { create as createPaintings } from './paintings.js';   // tranh biết cử động
+import { create as createPaintings, canvasMat } from './paintings.js';   // tranh biết cử động
 import { create as createCreatures } from './creatures.js';   // sinh vật kỳ ảo
-import { create as createTree } from './tree.js';             // cây cổ thụ biết nói
+import { create as createTree, windMat } from './tree.js';             // cây cổ thụ biết nói
 import { create as createHouses } from './houses.js';         // 4 nhà Tứ Linh: lễ chọn nhà, khăn áo màu nhà, điểm nhà
 import { create as createCommons } from './commons.js';       // 4 lối vào bí mật + phòng sinh hoạt chung
 import { create as createClasses } from './classes/index.js'; // lớp học phép thuật (mini game) + nhà kính
-import { create as createWonders } from './wonders.js';       // phép thuật khắp nơi: trần trời, giáp, sách bay, ma, cú, tượng, cửa, nhạc nước
-import { create as createAlley } from './alley.js';           // Phố Phép Thuật (hẻm mua sắm)
+import { create as createWonders, warmWondersObjs } from './wonders.js';       // phép thuật khắp nơi: trần trời, giáp, sách bay, ma, cú, tượng, cửa, nhạc nước
+import { create as createAlley, warmAlleyObjs } from './alley.js';           // Phố Phép Thuật (hẻm mua sắm)
 import { create as createVillage } from './village.js';       // Làng Phù Thuỷ Nhỏ: lô đất xây nhà bằng phép "Dựng Lên!"
 import { create as createPitch } from './pitch.js';           // Sân Bay Chổi trên hồ phía đông + môn Săn Cầu Vàng + luyện bay vòng
 import { create as createBuild } from './build.js';           // Đồng Pha Lê (xếp khối pha lê)
@@ -58,6 +58,17 @@ import { createCourtDress } from './court-dress.js';      // lâu đài phép G6
 
 const LOAD = 351, UNLOAD = 610, PIER_Y = 1.6;
 const CLASS_AT = [['class0', 'cls-light'], ['class1', 'cls-shape'], ['class1b', 'cls-creature'], ['potion', 'cls-brew'], ['herbcls', 'cls-herb'], ['astrocls', 'cls-astro']];   // điểm neo lớp (interior/plan.js) → lớp phép thuật (classes/index.js)
+
+export function warmAcademyShaders(geo, px1, skyU) {
+  const pg = geo.clone();
+  pg.setAttribute('aRect', new THREE.InstancedBufferAttribute(new Float32Array([0, 0, 1, 1]), 4));
+  pg.setAttribute('aGlow', new THREE.InstancedBufferAttribute(new Float32Array([1]), 1));
+  const alley = warmAlleyObjs(geo, px1), wonders = warmWondersObjs(geo, skyU);
+  return {
+    geos: [pg, ...alley.geos, ...wonders.geos],
+    objs: [new THREE.Mesh(geo, windMat()), new THREE.InstancedMesh(pg, canvasMat(px1), 1), ...alley.objs, ...wonders.objs],
+  };
+}
 
 export function createAcademy(ctx) {
   const { terrain, scene, player } = ctx;

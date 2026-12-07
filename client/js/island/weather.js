@@ -99,31 +99,34 @@ export function createWeather(ctx) {
   // ---------- Mặt đất ướt + vũng nước (vá shader nền đất) ----------
   const WET = { uWet: { value: 0 }, uRainNow: { value: 0 }, uWT: WIND.uTime, uCloudSh: { value: 0 }, uSeason: WIND.uSeason, uSnowCov: { value: 0 } };   // uSnowCov: tuyết phủ trắng mặt hướng lên // uCloudSh: bóng mây trôi trên mặt đất
   const patched = new Set(); let scanT = 0, scans = 0;
+  const patchWet = m => {
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, WET);
+      sh.vertexShader = 'varying highp vec3 vWP; varying float vUp;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.)).xyz; vUp = normalize(mat3(modelMatrix) * objectNormal).y;');
+      sh.fragmentShader = 'uniform float uWet, uRainNow, uCloudSh, uSnowCov; uniform highp float uWT; varying highp vec3 vWP; varying float vUp;\n' + SEASON_GLSL + '\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        diffuseColor.rgb = seasonCol(diffuseColor.rgb, .5);   // cỏ nền ngả vàng (thu) / nhạt (đông) — nhẹ hơn lá cây
+        if (uSnowCov > 0.01) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .96, 1.), uSnowCov * smoothstep(.55, .9, vUp) * (.75 + .25 * sin(vWP.x * .7 + sin(vWP.z * .6) * 2.)));
+        if (uCloudSh > 0.01) {   // bóng mây: vệt tối mềm trôi theo gió
+          vec2 cq = vWP.xz * 0.018 + vec2(uWT * 0.035, uWT * 0.012);
+          float cn = sin(cq.x * 1.7 + sin(cq.y * 1.3) * 1.9) * sin(cq.y * 1.9 + sin(cq.x * 0.9) * 2.2);
+          diffuseColor.rgb *= 1. - uCloudSh * smoothstep(0.25, 0.6, cn);
+        }
+        if (uWet > 0.01 && vUp > 0.6) {   // chỉ mặt hướng lên (nền, sân, mái), tường không đọng nước
+          float n = sin(vWP.x*0.47 + sin(vWP.z*0.31)*2.1) * sin(vWP.z*0.43 + sin(vWP.x*0.29)*2.3);
+          float pud = smoothstep(0.9 - uWet*0.2, 0.93 - uWet*0.2, n*0.5+0.5);
+          vec2 q = fract(vWP.xz * 0.6) - 0.5; float rip = sin(length(q) * 38. - uWT * 9. + floor(vWP.x*0.6)*3.7 + floor(vWP.z*0.6)*5.1) * uRainNow;
+          diffuseColor.rgb *= 1. - 0.18 * uWet;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.37, 0.46) + rip * 0.035, pud * 0.85 * smoothstep(0.85, 0.97, vUp));
+        }`);
+    };
+    m.customProgramCacheKey = () => 'wet'; m.needsUpdate = true;
+    return m;
+  };
   function patchGrounds() {
     scene.traverse(o => {
       const m = o.material; if (!o.isMesh || o.isInstancedMesh || !m || !m.isMeshToonMaterial || !m.vertexColors || patched.has(m) || m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) return;
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius < 18) return;
-      patched.add(m);
-      m.onBeforeCompile = sh => {
-        Object.assign(sh.uniforms, WET);
-        sh.vertexShader = 'varying highp vec3 vWP; varying float vUp;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.)).xyz; vUp = normalize(mat3(modelMatrix) * objectNormal).y;');
-        sh.fragmentShader = 'uniform float uWet, uRainNow, uCloudSh, uSnowCov; uniform highp float uWT; varying highp vec3 vWP; varying float vUp;\n' + SEASON_GLSL + '\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-          diffuseColor.rgb = seasonCol(diffuseColor.rgb, .5);   // cỏ nền ngả vàng (thu) / nhạt (đông) — nhẹ hơn lá cây
-          if (uSnowCov > 0.01) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .96, 1.), uSnowCov * smoothstep(.55, .9, vUp) * (.75 + .25 * sin(vWP.x * .7 + sin(vWP.z * .6) * 2.)));
-          if (uCloudSh > 0.01) {   // bóng mây: vệt tối mềm trôi theo gió
-            vec2 cq = vWP.xz * 0.018 + vec2(uWT * 0.035, uWT * 0.012);
-            float cn = sin(cq.x * 1.7 + sin(cq.y * 1.3) * 1.9) * sin(cq.y * 1.9 + sin(cq.x * 0.9) * 2.2);
-            diffuseColor.rgb *= 1. - uCloudSh * smoothstep(0.25, 0.6, cn);
-          }
-          if (uWet > 0.01 && vUp > 0.6) {   // chỉ mặt hướng lên (nền, sân, mái), tường không đọng nước
-            float n = sin(vWP.x*0.47 + sin(vWP.z*0.31)*2.1) * sin(vWP.z*0.43 + sin(vWP.x*0.29)*2.3);
-            float pud = smoothstep(0.9 - uWet*0.2, 0.93 - uWet*0.2, n*0.5+0.5);
-            vec2 q = fract(vWP.xz * 0.6) - 0.5; float rip = sin(length(q) * 38. - uWT * 9. + floor(vWP.x*0.6)*3.7 + floor(vWP.z*0.6)*5.1) * uRainNow;
-            diffuseColor.rgb *= 1. - 0.18 * uWet;
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.37, 0.46) + rip * 0.035, pud * 0.85 * smoothstep(0.85, 0.97, vUp));
-          }`);
-      };
-      m.customProgramCacheKey = () => 'wet'; m.needsUpdate = true;
+      patched.add(m); patchWet(m);
     });
   }
 
@@ -238,5 +241,5 @@ export function createWeather(ctx) {
       A.wind.g.gain.setTargetAtTime(cur.w * cur.w * 0.18 * (0.7 + 0.3 * Math.sin(t * 0.7)), now, 0.5); A.wind.fl.frequency.setTargetAtTime(260 + 260 * cur.w + 120 * Math.sin(t * 0.43), now, 0.5);
     }
   }
-  return { update, set, cur, st, get type() { return st.type; }, get season() { return season(); }, setSeason: s => { seasonLock = SEASON_W[s] ? s : null; } };
+  return { update, set, cur, st, patchWet, get type() { return st.type; }, get season() { return season(); }, setSeason: s => { seasonLock = SEASON_W[s] ? s : null; } };
 }

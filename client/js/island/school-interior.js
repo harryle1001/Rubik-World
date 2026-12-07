@@ -109,7 +109,7 @@ const drawing = seed => (g, w, h) => {   // tranh thiếu nhi: trời, núi, n�
 };
 
 // ---------- Vật liệu tường "cắt" quanh nhân vật ----------
-function cutawayMat(U) {
+export function cutawayMat(U) {
   const m = new THREE.MeshToonMaterial({ color: '#ffffff', vertexColors: true, gradientMap });
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);

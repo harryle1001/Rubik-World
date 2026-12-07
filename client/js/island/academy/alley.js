@@ -14,7 +14,7 @@ import { CAPES, HATS, BROOMS, PETS } from './wear.js';
 import { SHOP_TALK } from './alley-shops.js';
 import { createBag, FIREWORKS, INSTRUMENTS, GADGETS } from './alley-bag.js';
 import { mergeModels } from './alley-merge.js';
-import { buildNight } from './alley-night.js';
+import { buildNight, nightVeilMat } from './alley-night.js';
 import { createLife } from './alley-life.js';
 import { GATE_RIDDLES } from './alley-shops.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -52,6 +52,43 @@ export const SHOPS = [
 const ICONS = ['🗝️', '🕯️', '✒️', '🧪', '🧵', '🍞', '🔮', '🪶'];
 const PRICE = ['Táo đỏ 1🪙 · Cà chua 1🪙\nBí ngô 2🪙 · Dưa hấu 3🪙', 'Hôm nay: Cà rốt tươi!\n3 củ = 1🪙', 'Bình lọ thuỷ tinh\n2🪙 một chiếc', 'Giảm giá cho học sinh\nchăm học ✨'];
 const TIME = { value: 0 }, WET = { value: Array.from({ length: 8 }, () => new THREE.Vector3(0, -999, 0)) };
+function wetAlleyMat(tex) {
+  const m = toon('#d8d0c4', { map: tex, unique: true });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uNight = NIGHT; sh.uniforms.uLamp = WET;
+    sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'uniform float uNight; uniform vec3 uLamp[8]; varying vec3 vWp;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      if (uNight > 0.01) {
+        float lum = dot(diffuseColor.rgb, vec3(0.333)), shine = smoothstep(0.18, 0.55, lum);
+        diffuseColor.rgb *= 1.0 - 0.22 * uNight;
+        vec2 V = normalize(vWp.xz - cameraPosition.xz + 1e-4), Pn = vec2(-V.y, V.x); float r = 0.0;
+        for (int i = 0; i < 8; i++) { vec2 d = vWp.xz - uLamp[i].xz + V * 1.4; float a = dot(d, V), b = dot(d, Pn); r += exp(-b * b * 2.4 - a * a * 0.09) * (0.6 + 0.4 * sin(a * 6.0 + b * 3.0)); }
+        totalEmissiveRadiance += vec3(1.0, 0.62, 0.3) * r * (0.35 + shine) * uNight * 1.35;
+      }`);
+  };
+  m.customProgramCacheKey = () => 'alley-wet';
+  return m;
+}
+function signsMat(tex) {
+  const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, toneMapped: false, color: 0xdddddd });
+  mat.onBeforeCompile = sh => {                                // xoay quanh cần treo: góc = |sax| · sin(t + pha) (Rodrigues)
+    sh.uniforms.uT = TIME;
+    sh.vertexShader = 'uniform float uT; attribute vec4 piv; attribute vec3 sax;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      { float A = length(sax); if (A > 0.0) { vec3 k = sax / A; float a = A * sin(uT * 1.3 + piv.w) + A * 0.4 * sin(uT * 2.9 + piv.w * 2.0); vec3 r = transformed - piv.xyz;
+        transformed = piv.xyz + r * cos(a) + cross(k, r) * sin(a) + k * dot(k, r) * (1.0 - cos(a)); } }`);
+  };
+  return mat;
+}
+export function warmAlleyObjs(geo, px1) {
+  const sg = geo.clone();
+  sg.setAttribute('piv', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4));
+  sg.setAttribute('sax', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3));
+  const lm = toon('#ffffff', { map: px1, unique: true }); glowMat(lm, true, new THREE.Matrix4());
+  const wm = toon('#ffffff', { map: px1, unique: true }); glowMat(wm, false, new THREE.Matrix4());
+  const lim = new THREE.InstancedMesh(geo, lm, 1); lim.setColorAt(0, new THREE.Color(1, 1, 1));
+  const wim = new THREE.InstancedMesh(geo, wm, 1); wim.setColorAt(0, new THREE.Color(1, 1, 1));
+  return { geos: [sg], objs: [new THREE.Mesh(geo, wetAlleyMat(px1)), new THREE.Mesh(sg, signsMat(px1)), lim, wim, new THREE.Mesh(geo, nightVeilMat(false))] };
+}
 const OWL = new THREE.Color('#8a6a48');
 const STARS = '⭐ <b>Bản đồ sao</b>: chòm <b>Bắc Đẩu</b> 7 sao hình cái gáo — kéo dài cạnh gáo ≈ 5 lần tới <b>sao Bắc Cực</b> chỉ hướng Bắc. Mùa hè có “tam giác mùa hè” gồm sao Chức Nữ (chòm Thiên Cầm), Ngưu Lang và Thiên Tân.';
 function cageGeo() {                                             // lồng chim nhỏ (không có model CC0): 10 nan + 3 vành + chóp
@@ -276,21 +313,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       }
       for (let r = 0; r < rows - 1; r++) for (let i = 0; i < N; i++) { const a = r * (N + 1) + i, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-      const m = new THREE.Mesh(geo, toon('#d8d0c4', { map: tex, unique: true })); m.receiveShadow = true; m.name = 'alley-cobble'; g.add(m);
-      // đá ẩm ban đêm: vệt phản chiếu đèn kéo dài về phía camera (như phố mưa), mặt đá sẫm lại — 8 đèn gần nhất (CPU chọn mỗi khung)
-      m.material.onBeforeCompile = sh => {
-        sh.uniforms.uNight = NIGHT; sh.uniforms.uLamp = WET;
-        sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-        sh.fragmentShader = 'uniform float uNight; uniform vec3 uLamp[8]; varying vec3 vWp;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          if (uNight > 0.01) {
-            float lum = dot(diffuseColor.rgb, vec3(0.333)), shine = smoothstep(0.18, 0.55, lum);
-            diffuseColor.rgb *= 1.0 - 0.22 * uNight;
-            vec2 V = normalize(vWp.xz - cameraPosition.xz + 1e-4), Pn = vec2(-V.y, V.x); float r = 0.0;
-            for (int i = 0; i < 8; i++) { vec2 d = vWp.xz - uLamp[i].xz + V * 1.4; float a = dot(d, V), b = dot(d, Pn); r += exp(-b * b * 2.4 - a * a * 0.09) * (0.6 + 0.4 * sin(a * 6.0 + b * 3.0)); }
-            totalEmissiveRadiance += vec3(1.0, 0.62, 0.3) * r * (0.35 + shine) * uNight * 1.35;
-          }`);
-      };
-      m.material.customProgramCacheKey = () => 'alley-wet';
+      const m = new THREE.Mesh(geo, wetAlleyMat(tex)); m.receiveShadow = true; m.name = 'alley-cobble'; g.add(m);
     }
     // ---------- biển hiệu: 1 canvas atlas cho cả phố → 1 draw call; biển treo vuông góc mặt tiền, đung đưa theo gió (shader) ----------
     yield;
@@ -340,13 +363,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       { const p = W(U0 + 0.5, vc(U0), gyv + S * 1.45 + 0.35); quad(SHOPS.length, p, new THREE.Vector3(1, 0, 0), Yv, 2.4, 0.75); quad(SHOPS.length, p.clone().add(new THREE.Vector3(0, 0, -0.04)), new THREE.Vector3(-1, 0, 0), Yv, 2.4, 0.75); }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       geo.setAttribute('piv', new THREE.Float32BufferAttribute(piv, 4)); geo.setAttribute('sax', new THREE.Float32BufferAttribute(axs, 3)); geo.setIndex(idx); geo.computeBoundingSphere();
-      const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, toneMapped: false, color: 0xdddddd });
-      mat.onBeforeCompile = sh => {                                // xoay quanh cần treo: góc = |sax| · sin(t + pha) (Rodrigues)
-        sh.uniforms.uT = TIME;
-        sh.vertexShader = 'uniform float uT; attribute vec4 piv; attribute vec3 sax;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-          { float A = length(sax); if (A > 0.0) { vec3 k = sax / A; float a = A * sin(uT * 1.3 + piv.w) + A * 0.4 * sin(uT * 2.9 + piv.w * 2.0); vec3 r = transformed - piv.xyz;
-            transformed = piv.xyz + r * cos(a) + cross(k, r) * sin(a) + k * dot(k, r) * (1.0 - cos(a)); } }`);
-      };
+      const mat = signsMat(tex);
       const m = new THREE.Mesh(geo, mat); m.name = 'alley-signs'; g.add(m);
     }
     // ---------- đồng hồ lớn trước Tiệm Đồng Hồ: mặt số vẽ canvas, kim theo GIỜ TRONG GAME (học xem giờ) ----------

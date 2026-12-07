@@ -317,6 +317,15 @@ function passageTex() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+export function canvasMat(atlas) {
+  const m = new THREE.MeshLambertMaterial({ map: atlas, emissiveMap: atlas, emissive: 0xffffff });
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = 'attribute vec4 aRect;\nattribute float aGlow;\nvarying float vGlow;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv = vec2(aRect.x + uv.x * aRect.z, aRect.y + (1.0 - uv.y) * aRect.w);\n vEmissiveMapUv = vMapUv;\n vGlow = aGlow;');
+    sh.fragmentShader = 'varying float vGlow;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vGlow;');
+  };
+  return m;
+}
+
 export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
   const solved = load('academy.paintings', []);
   PEOPLE.forEach(prepPerson); SCENES.forEach(prepScene);
@@ -392,11 +401,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     const geo = new THREE.PlaneGeometry(1, 1);
     const aRect = new THREE.InstancedBufferAttribute(rect, 4), aGlow = new THREE.InstancedBufferAttribute(glow, 1); aGlow.setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute('aRect', aRect); geo.setAttribute('aGlow', aGlow);
-    const m = new THREE.MeshLambertMaterial({ map: atlas, emissiveMap: atlas, emissive: 0xffffff });
-    m.onBeforeCompile = sh => {
-      sh.vertexShader = 'attribute vec4 aRect;\nattribute float aGlow;\nvarying float vGlow;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv = vec2(aRect.x + uv.x * aRect.z, aRect.y + (1.0 - uv.y) * aRect.w);\n vEmissiveMapUv = vMapUv;\n vGlow = aGlow;');
-      sh.fragmentShader = 'varying float vGlow;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vGlow;');
-    };
+    const m = canvasMat(atlas);
     const im = new THREE.InstancedMesh(geo, m, n), o = new THREE.Object3D();
     list.forEach((P, i) => {
       o.position.set(P.x, P.y, P.z); o.rotation.set(0, P.ry, 0); o.scale.set(P.w, P.h, 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix);

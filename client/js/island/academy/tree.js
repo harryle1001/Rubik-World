@@ -40,6 +40,21 @@ const QUIZ = [
   Q('🔬', 'Vì sao rừng được gọi là "lá phổi xanh"?', ['Hút các-bô-níc, nhả ô-xi', 'Vì lá giống phổi', 'Vì rừng biết thở ra khói', 'Vì rừng màu xanh dương'], 'Rừng <b>hút các-bô-níc, nhả ô-xi</b>, làm không khí trong lành.'),
 ];
 
+export function windMat() {
+  const m = toon('#ffffff', { vertexColors: true, flatShading: true, unique: true });
+  m.userData.u = { uT: { value: 0 }, uA: { value: 0.3 } };
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, m.userData.u);
+    sh.vertexShader = 'uniform float uT; uniform float uA;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float hw = max(0.0, position.y - 11.0), w = hw * hw * 0.0025 * uA;
+      transformed.x += sin(uT * 1.3 + position.z * 0.17 + position.y * 0.07) * w;
+      transformed.z += cos(uT * 1.07 + position.x * 0.17) * w * 0.7;
+      transformed.y += sin(uT * 2.1 + position.x * 0.3) * w * 0.12;`);
+  };
+  m.customProgramCacheKey = () => 'academy-tree-wind';
+  return m;
+}
+
 export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
   // cfg (tuỳ chọn): dựng thêm cây biết nói khác (Rừng Phép Thuật) — vị trí, khoá lưu, tên, chuyện kể, câu đố, lời chào
   const C = Object.assign({ at: AT, key: 'academy.tree', name: 'Cụ Đa', stories: STORIES, quiz: QUIZ, hello: null }, cfg);
@@ -150,20 +165,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
     for (const s of [-1, 1]) b.add(geo, '#ffffff', s * x, y, z, 0, 0, s * rz);
     const out = b.build(); out.deleteAttribute('color'); return out;
   }
-  function windMat() {
-    const m = toon('#ffffff', { vertexColors: true, flatShading: true, unique: true });
-    m.userData.u = { uT: { value: 0 }, uA: { value: 0.3 } };
-    m.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, m.userData.u);
-      sh.vertexShader = 'uniform float uT; uniform float uA;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        float hw = max(0.0, position.y - 11.0), w = hw * hw * 0.0025 * uA;
-        transformed.x += sin(uT * 1.3 + position.z * 0.17 + position.y * 0.07) * w;
-        transformed.z += cos(uT * 1.07 + position.x * 0.17) * w * 0.7;
-        transformed.y += sin(uT * 2.1 + position.x * 0.3) * w * 0.12;`);
-    };
-    m.customProgramCacheKey = () => 'academy-tree-wind';
-    return m;
-  }
+  // G1+G2: gió nhẹ cho thân + lá trên cao (giảm dần tới gốc y ≤ 11 → thân giữ nguyên)
   function dotTex() {
     const cv = document.createElement('canvas'); cv.width = cv.height = 32; const k = cv.getContext('2d'), gr = k.createRadialGradient(16, 16, 0, 16, 16, 16);
     gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.38, 'rgba(255,255,255,.62)'); gr.addColorStop(1, 'rgba(255,255,255,0)');

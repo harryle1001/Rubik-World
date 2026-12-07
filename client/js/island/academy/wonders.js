@@ -39,6 +39,71 @@ function gpu(m, key, local = '', group = '') {
 const vtoon = key => toon('#ffffff', { vertexColors: true, unique: true });
 const glowMat = () => new THREE.MeshBasicMaterial({ vertexColors: true });
 
+const ceilMat = (S, CU) => new THREE.ShaderMaterial({
+  uniforms: { uTop: S.uTop, uHor: S.uHor, uSun: S.uSun, uSunCol: S.uSunCol, uMoon: S.uMoon, uNight: S.uNight, ...CU }, fog: false,
+  vertexShader: 'varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `uniform vec3 uTop, uHor, uSun, uSunCol, uMoon; uniform float uNight, uT, uCloud, uRain, uBow; varying vec2 vP;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+    void main(){
+      vec3 d = normalize(vec3(vP.x, 8.9, vP.y));            // hướng nhìn lên "vòm trời" tưởng tượng cao 8,9 m
+      float y = d.y; vec3 c = mix(uHor, uTop, smoothstep(0.55, 1.0, y));
+      float s = max(dot(d, normalize(uSun)), 0.);
+      c += uSunCol * (pow(s, 40.) * 0.5 + smoothstep(0.9975, 0.999, s) * 1.4) * step(0., uSun.y);
+      if (uNight > 0.01) { vec2 g = floor(vP * 13.); float r = h(g); c += step(0.93, r) * uNight * (0.5 + 0.5 * sin(uT * (1.5 + r * 5.) + r * 40.)) * smoothstep(0.35, 0.05, length(fract(vP * 13.) - 0.5));
+        float m = max(dot(d, normalize(uMoon)), 0.); c += vec3(0.85, 0.9, 1.) * smoothstep(0.9965, 0.998, m) * uNight * step(0., uMoon.y) + vec3(0.3, 0.35, 0.5) * pow(m, 30.) * uNight * 0.4; }
+      vec2 q = vP * 0.21 + vec2(uT * 0.013, uT * 0.006); float n = n2(q) * 0.55 + n2(q * 2.3) * 0.3 + n2(q * 5.1) * 0.15;
+      float cov = smoothstep(0.66 - uCloud * 0.42, 0.9 - uCloud * 0.3, n);
+      c = mix(c, mix(vec3(0.97), vec3(0.5, 0.53, 0.6), uRain) * mix(1., 0.22, uNight), cov * (0.75 + 0.2 * uCloud));
+      if (uRain > 0.02) c = mix(c, c * 0.6 + 0.12, uRain * step(0.86, fract(vP.y * 0.9 + vP.x * 0.25 + uT * 2.6 + h(floor(vec2(vP.x * 3., 0.))) )) * 0.5);
+      if (uBow > 0.01) { float r = length(vP - vec2(0., 13.)) / 11.; vec3 bow = clamp(abs(fract(vec3(r * 8.) + vec3(0., 0.333, 0.667)) * 6. - 3.) - 1., 0., 1.); c = mix(c, bow, uBow * 0.45 * smoothstep(0.08, 0., abs(r - 1.) - 0.05)); }
+      gl_FragColor = vec4(c, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
+const dropsMat = (DU) => new THREE.ShaderMaterial({
+  uniforms: DU, transparent: true, depthWrite: false,
+  vertexShader: `uniform float uT, uAmp; attribute float aI; varying float vA;
+    float h1(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
+    void main(){ float k = fract(uT * (0.7 + h1(aI) * 0.5) + h1(aI + 1.)); float a = h1(aI + 2.) * 6.283, sp = 0.3 + h1(aI + 3.) * 0.6;
+      float H = 1.2 + uAmp * 3.6; vec3 p = position + vec3(cos(a) * sp * k, 4. * H * k * (1. - k), sin(a) * sp * k);
+      vA = smoothstep(0., 0.1, k) * (1. - k); vec4 mv = modelViewMatrix * vec4(p, 1.); gl_PointSize = ${(MOB ? 89 : 55).toFixed(1)} / -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: 'varying float vA; void main(){ vec2 c = gl_PointCoord - .5; if (dot(c, c) > .25) discard; gl_FragColor = vec4(0.86, 0.95, 1., vA * 0.8); }',
+});
+const bowWaterMat = () => new THREE.ShaderMaterial({
+  uniforms: { uO: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  vertexShader: 'varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `uniform float uO; varying vec2 vU; void main(){ float r = (length(vU) - 2.1) / 0.55; if (r < 0. || r > 1.) discard;
+    vec3 c = clamp(abs(fract(vec3(1. - r) * 0.8 + vec3(0., 0.333, 0.667)) * 6. - 3.) - 1., 0., 1.); gl_FragColor = vec4(c, uO * sin(r * 3.1416)); }`,
+});
+const SHADERS = {
+  book: [vtoon, 'book', `float side = sign(transformed.x); float fl = 0.35 + 0.55 * sin(uT * 7. + id * 1.7);   // vỗ bìa
+       transformed.xy = vec2(abs(transformed.x) * cos(fl) * side, transformed.y + abs(transformed.x) * sin(fl));
+       float a = uT * (0.21 + h1(id) * 0.2) + id * ${GOLD.toFixed(4)}; transformed.xz = r2(transformed.xz, -a);`,
+    `float a = uT * (0.21 + h1(id) * 0.2) + id * ${GOLD.toFixed(4)};
+       mvPosition.xyz += vec3(sin(a) * (9. + h1(id + 3.) * 4.), 3.2 + h1(id + 7.) * 6. + sin(uT * 0.9 + id) * 0.6, cos(a) * (2.6 + h1(id + 5.) * 1.4));`],
+  broom: [vtoon, 'broom', `transformed.xy = r2(transformed.xy, 0.5 * sin(uT * 3.2 + id * 2.));            // vẩy qua lại`,
+    `float a = uT * 0.23 + id * 2.094; mvPosition.xyz += vec3(cos(a) * (8. + id * 3.), 0., sin(a * 1.618) * 6.);`],
+  lantern: [glowMat, 'lantern', '', `float k = fract(uT * (0.008 + h1(id) * 0.006) + h1(id + 11.)); float rr = 13. + h1(id + 2.) * 55.; float a = id * ${GOLD.toFixed(4)} + uT * 0.02;
+       mvPosition.xyz *= smoothstep(0., 0.06, k) * smoothstep(1., 0.85, k);
+       mvPosition.xyz += vec3(sin(a) * rr, ${(2 + 3).toFixed(1)} + k * 55. + sin(uT + id) * 0.4, ${(-13).toFixed(1)} + cos(a) * rr * 0.618);`],
+  owl: [vtoon, 'owl', `float wf = sin(uT * 13.) * 0.7 * step(0.3, abs(transformed.x)); transformed.y += (abs(transformed.x) - 0.3) * sin(wf) * 1.2;`, ''],
+  flame: [() => new THREE.MeshBasicMaterial({ color: '#ffcf6a' }), 'flame', 'transformed.x += sin(uT * 13. + id * 3.) * 0.02 * transformed.y * 6.; transformed.y *= 0.85 + 0.15 * sin(uT * 17. + id);', ''],
+};
+export function warmWondersObjs(geo, S) {
+  const c = new THREE.Color(1, 1, 1);
+  const dg = geo.clone(); dg.setAttribute('aI', new THREE.Float32BufferAttribute([0, 1, 2], 1));
+  const objs = [new THREE.Points(dg, dropsMat({ uT: U_T, uAmp: { value: 0.3 } })), new THREE.Mesh(geo, bowWaterMat())];
+  if (S) objs.push(new THREE.Mesh(geo, ceilMat(S, { uCloud: { value: 0 }, uRain: { value: 0 }, uBow: { value: 0 }, uT: U_T })));
+  for (const [k, [mk, tag, l, g]] of Object.entries(SHADERS)) {
+    const m = gpu(mk(), tag, l, g);
+    if (k === 'owl') objs.push(new THREE.Mesh(geo, m));
+    else { const im = new THREE.InstancedMesh(geo, m, 1); if (k === 'book') im.setColorAt(0, c); objs.push(im); }
+  }
+  return { geos: [dg], objs };
+}
+
 // ---------- nội dung ----------
 const GHOSTS = [
   { name: 'Cụ Đồ Mực', col: '#cfe8ff', stories: [
@@ -90,29 +155,7 @@ export function create(ctx, magic, { toWorld, L, Y }) {
     const S = ctx.sky && ctx.sky.U, CU = { uCloud: { value: 0 }, uRain: { value: 0 }, uBow: { value: 0 }, uT: U_T };
     if (S) {
       const cw = Hh.v1 - Hh.v0 - 3.2, cl = Hh.u1 - Hh.u0 - 3.2;
-      const ceil = keep(new THREE.Mesh(new THREE.PlaneGeometry(cw, cl).rotateX(Math.PI / 2), new THREE.ShaderMaterial({
-        uniforms: { uTop: S.uTop, uHor: S.uHor, uSun: S.uSun, uSunCol: S.uSunCol, uMoon: S.uMoon, uNight: S.uNight, ...CU }, fog: false,
-        vertexShader: 'varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-        fragmentShader: `uniform vec3 uTop, uHor, uSun, uSunCol, uMoon; uniform float uNight, uT, uCloud, uRain, uBow; varying vec2 vP;
-          float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-          float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-          void main(){
-            vec3 d = normalize(vec3(vP.x, 8.9, vP.y));            // hướng nhìn lên "vòm trời" tưởng tượng cao 8,9 m
-            float y = d.y; vec3 c = mix(uHor, uTop, smoothstep(0.55, 1.0, y));
-            float s = max(dot(d, normalize(uSun)), 0.);
-            c += uSunCol * (pow(s, 40.) * 0.5 + smoothstep(0.9975, 0.999, s) * 1.4) * step(0., uSun.y);
-            if (uNight > 0.01) { vec2 g = floor(vP * 13.); float r = h(g); c += step(0.93, r) * uNight * (0.5 + 0.5 * sin(uT * (1.5 + r * 5.) + r * 40.)) * smoothstep(0.35, 0.05, length(fract(vP * 13.) - 0.5));
-              float m = max(dot(d, normalize(uMoon)), 0.); c += vec3(0.85, 0.9, 1.) * smoothstep(0.9965, 0.998, m) * uNight * step(0., uMoon.y) + vec3(0.3, 0.35, 0.5) * pow(m, 30.) * uNight * 0.4; }
-            vec2 q = vP * 0.21 + vec2(uT * 0.013, uT * 0.006); float n = n2(q) * 0.55 + n2(q * 2.3) * 0.3 + n2(q * 5.1) * 0.15;
-            float cov = smoothstep(0.66 - uCloud * 0.42, 0.9 - uCloud * 0.3, n);
-            c = mix(c, mix(vec3(0.97), vec3(0.5, 0.53, 0.6), uRain) * mix(1., 0.22, uNight), cov * (0.75 + 0.2 * uCloud));
-            if (uRain > 0.02) c = mix(c, c * 0.6 + 0.12, uRain * step(0.86, fract(vP.y * 0.9 + vP.x * 0.25 + uT * 2.6 + h(floor(vec2(vP.x * 3., 0.))) )) * 0.5);
-            if (uBow > 0.01) { float r = length(vP - vec2(0., 13.)) / 11.; vec3 bow = clamp(abs(fract(vec3(r * 8.) + vec3(0., 0.333, 0.667)) * 6. - 3.) - 1., 0., 1.); c = mix(c, bow, uBow * 0.45 * smoothstep(0.08, 0., abs(r - 1.) - 0.05)); }
-            gl_FragColor = vec4(c, 1.);
-            #include <tonemapping_fragment>
-            #include <colorspace_fragment>
-          }`,
-      })));
+      const ceil = keep(new THREE.Mesh(new THREE.PlaneGeometry(cw, cl).rotateX(Math.PI / 2), ceilMat(S, CU)));
       ceil.position.set(0, Y + Hh.h - 0.15, (Hh.u0 + Hh.u1) / 2); ceil.frustumCulled = false; ceil.name = 'hall-sky-ceiling'; hall.add(ceil);
     }
 
@@ -221,21 +264,10 @@ export function create(ctx, magic, { toWorld, L, Y }) {
     for (let i = 0; i < ND; i++) { const j = JET[i % NJ]; dpos.set([j.x, Y + 0.5, j.z], i * 3); dsd[i] = i; }
     const dgeo = new THREE.BufferGeometry(); dgeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3)); dgeo.setAttribute('aI', new THREE.BufferAttribute(dsd, 1));
     const DU = { uT: U_T, uAmp: { value: 0.3 } };
-    const drops = new THREE.Points(dgeo, new THREE.ShaderMaterial({
-      uniforms: DU, transparent: true, depthWrite: false,
-      vertexShader: `uniform float uT, uAmp; attribute float aI; varying float vA;
-        float h1(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
-        void main(){ float k = fract(uT * (0.7 + h1(aI) * 0.5) + h1(aI + 1.)); float a = h1(aI + 2.) * 6.283, sp = 0.3 + h1(aI + 3.) * 0.6;
-          float H = 1.2 + uAmp * 3.6; vec3 p = position + vec3(cos(a) * sp * k, 4. * H * k * (1. - k), sin(a) * sp * k);
-          vA = smoothstep(0., 0.1, k) * (1. - k); vec4 mv = modelViewMatrix * vec4(p, 1.); gl_PointSize = ${(MOB ? 89 : 55).toFixed(1)} / -mv.z; gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: 'varying float vA; void main(){ vec2 c = gl_PointCoord - .5; if (dot(c, c) > .25) discard; gl_FragColor = vec4(0.86, 0.95, 1., vA * 0.8); }',
-    }));
+    const drops = new THREE.Points(dgeo, dropsMat(DU));
     drops.frustumCulled = false; court.add(keep(drops));
     // cầu vồng trong bụi nước (nắng, quay lưng về Mặt Trời): nửa vòng tròn 7 màu, xoay theo hướng Mặt Trời
-    const bowM = new THREE.ShaderMaterial({ uniforms: { uO: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      vertexShader: 'varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: `uniform float uO; varying vec2 vU; void main(){ float r = (length(vU) - 2.1) / 0.55; if (r < 0. || r > 1.) discard;
-        vec3 c = clamp(abs(fract(vec3(1. - r) * 0.8 + vec3(0., 0.333, 0.667)) * 6. - 3.) - 1., 0., 1.); gl_FragColor = vec4(c, uO * sin(r * 3.1416)); }` });
+    const bowM = bowWaterMat();
     const bow = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.65, 34, 1, 0, Math.PI), bowM); bow.position.set(FT.v, Y + 0.6, FT.u); court.add(keep(bow));
     const song = { i: 0, t: 0, amp: 0, told: false };
 

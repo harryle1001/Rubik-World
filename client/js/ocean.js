@@ -65,14 +65,14 @@ import { createQuests } from './island/quests.js';
 import { createLearn } from './island/learn.js';
 import { createStory } from './island/story/index.js';
 import { createLessons } from './island/lessons.js';
-import { createSchoolInterior } from './island/school-interior.js';
+import { createSchoolInterior, cutawayMat } from './island/school-interior.js';
 import { createPockets } from './island/interiors/pockets.js';
 import { createShopInteriors } from './island/interiors/shops.js';
 import { createHomeInteriors } from './island/interiors/homes.js';
 import { createStationHall } from './island/interiors/station-hall.js';
 import { createAirportHall } from './island/interiors/airport.js';
 import { createSchoolYard } from './island/school-yard.js';
-import { createAcademy } from './island/academy/index.js';
+import { createAcademy, warmAcademyShaders } from './island/academy/index.js';
 import { createSpellbook } from './island/spellbook.js';
 import { createTrain } from './island/train/index.js';
 import { createRegions } from './island/regions/index.js';
@@ -346,33 +346,63 @@ function warm() {
   const pmPtPlain = new THREE.PointsMaterial({ size: 1 });
   const pmPtVC = new THREE.PointsMaterial({ size: 1, vertexColors: true, transparent: true });
   const pmSprite = new THREE.SpriteMaterial({ map: px1, depthWrite: false });
+  const preAlphaF = toon('#ffffff', { map: px1, alphaTest: 0.3, unique: true });
+  const preAlphaB = toon('#ffffff', { map: px1, alphaTest: 0.3, side: THREE.BackSide, unique: true });
+  const pmAlphaT = toon('#ffffff', { map: px1, alphaTest: 0.3, transparent: true, unique: true });
+  const pmAlphaTB = toon('#ffffff', { map: px1, alphaTest: 0.3, transparent: true, side: THREE.BackSide, unique: true });
+  const pmToonUVVC = toon('#ffffff', { map: px1, vertexColors: true, unique: true });
+  const pmToonUVEM = toon('#ffffff', { map: px1, emissiveMap: px1, emissive: '#ffffff', vertexColors: true, unique: true });
+  const pmWet1 = weather.patchWet(toon('#ffffff', { vertexColors: true, unique: true }));
+  const pmWet2 = weather.patchWet(toon('#ffffff', { vertexColors: true, transparent: true, opacity: 0.9, unique: true }));
+  const pmWet3 = weather.patchWet(toon('#ffffff', { vertexColors: true, side: THREE.DoubleSide, unique: true }));
+  const pmCut = cutawayMat({ uP: { value: new THREE.Vector3() }, uC: { value: new THREE.Vector3() } });
+  const pmBasicNF = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, side: THREE.BackSide });
+  const pmBasicNFT = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, transparent: true });
+  const pmBasicNFTB = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, transparent: true, side: THREE.BackSide });
+  const pmBasicT = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true });
+  const pmBasicDS = new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide });
+  const pmBasicVCTDS = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const pmBasicBackT = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, side: THREE.BackSide });
+  const pmBasicMapT = new THREE.MeshBasicMaterial({ map: px1, transparent: true, toneMapped: false });
+  const pmLambVCTB = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, side: THREE.BackSide });
+  const pmLambVCTF = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true });
+  const pmPhongPlain = new THREE.MeshPhongMaterial({ color: '#ffffff' });
+  const pmPtNoFog = new THREE.PointsMaterial({ size: 1, transparent: true, fog: false });
+  const pmPtT = new THREE.PointsMaterial({ size: 1, transparent: true });
   const preStone = stoneMaterial(lookChoice());
   const px = player.pos.x, py = player.pos.y + 0.5, pz = player.pos.z, cWhite = new THREE.Color('#ffffff');
-  const mats = [preStone, pm1, pm1b, pmAlpha, pmToonDS, pmToonVCT, pm2, pm3, matV(), archMat({ ground: -99 }), winMaterial(), pm4, pm5, pm6, pm7, pmBasic, pmBasicMap, pmBasicMapDS, pmBasicBack, pm8, pmLamb, pmLambVCT, pmPhong];
+  const mats = [preStone, pm1, pm1b, pmAlpha, preAlphaF, preAlphaB, pmAlphaT, pmAlphaTB, pmToonUVVC, pmToonUVEM, pmWet1, pmWet2, pmWet3, pmCut, pmToonDS, pmToonVCT, pm2, pm3, matV(), archMat({ ground: -99 }), winMaterial(), pm4, pm5, pm6, pm7, pmBasic, pmBasicNF, pmBasicNFT, pmBasicNFTB, pmBasicT, pmBasicDS, pmBasicVCTDS, pmBasicBackT, pmBasicMap, pmBasicMapT, pmBasicMapDS, pmBasicBack, pm8, pmLamb, pmLambVCT, pmLambVCTB, pmLambVCTF, pmPhong, pmPhongPlain];
+  const keepMats = [...mats, pmPt, pmPtPlain, pmPtVC, pmPtNoFog, pmPtT, pmSprite, px1, nx1];
   for (const m of mats) {
     const o = new THREE.Mesh(preGeo, m); o.position.set(px, py, pz); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; preGrp.add(o);
-    const mt = instancedTwin(m);
+    const mt = instancedTwin(m); keepMats.push(mt);
     const im = new THREE.InstancedMesh(preGeo, mt, 1); im.position.set(px, py, pz); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; preGrp.add(im);
     const imc = new THREE.InstancedMesh(preGeo, mt, 1); imc.position.set(px, py, pz); imc.castShadow = imc.receiveShadow = true; imc.frustumCulled = false; imc.setColorAt(0, cWhite); preGrp.add(imc);
   }
-  const skGeo = preGeo.clone();
-  skGeo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4));
-  skGeo.setAttribute('skinWeight', new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
+  const skPlain = preGeo.clone();
+  skPlain.setAttribute('skinIndex', new THREE.Uint16BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4));
+  skPlain.setAttribute('skinWeight', new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
+  const skGeo = skPlain.clone();
   skGeo.morphAttributes.position = [preGeo.attributes.position.clone()];
-  const skBone = new THREE.Bone(); skBone.position.set(px, py, pz);
+  const skPlainVA = skPlain.clone();
+  skPlainVA.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 4));
+  const skBone = new THREE.Bone(); skBone.position.set(px, py, pz); preGrp.add(skBone);
   const skel = new THREE.Skeleton([skBone]);
-  for (const m of [pm1b, pmAlpha, pmBasicBack]) {
-    const sm = new THREE.SkinnedMesh(skGeo, m);
-    sm.add(skBone); sm.bind(skel);
+  for (const [g, m] of [[skGeo, pm1b], [skGeo, pmAlpha], [skGeo, pmBasicBack], [skPlain, pm1b], [skPlain, preAlphaF], [skPlain, pmAlpha], [skPlain, preAlphaB], [skPlainVA, pmToonUVVC]]) {
+    const sm = new THREE.SkinnedMesh(g, m);
+    sm.bind(skel);
     sm.castShadow = sm.receiveShadow = true; sm.frustumCulled = false; preGrp.add(sm);
   }
-  { const rim = new THREE.InstancedMesh(preGeo, runeMaterial(), 1); rim.position.set(px, py, pz); rim.frustumCulled = false; preGrp.add(rim); }
-  for (const pm of [pmPt, pmPtPlain, pmPtVC]) { const pt = new THREE.Points(preGeo, pm); pt.position.set(px, py, pz); pt.frustumCulled = false; preGrp.add(pt); }
+  { const rim = new THREE.InstancedMesh(preGeo, runeMaterial(), 1); rim.position.set(px, py, pz); rim.frustumCulled = false; keepMats.push(rim.material); preGrp.add(rim); }
+  const acadWarm = warmAcademyShaders(preGeo, px1, sky.U);
+  for (const ao of acadWarm.objs) { ao.position.set(px, py, pz); ao.frustumCulled = false; if (ao.material) keepMats.push(ao.material); preGrp.add(ao); }
+  for (const pm of [pmPt, pmPtPlain, pmPtVC, pmPtNoFog, pmPtT]) { const pt = new THREE.Points(preGeo, pm); pt.position.set(px, py, pz); pt.frustumCulled = false; preGrp.add(pt); }
   { const sp = new THREE.Sprite(pmSprite); sp.position.set(px, py, pz); sp.scale.setScalar(0.01); sp.frustumCulled = false; preGrp.add(sp); }
   scene.add(preGrp);
+  ctx._warmMats = keepMats;   // giữ material sống để Three.js không releaseProgram → gl.deleteProgram ngay sau warm()
   const cleanupPre = () => {
-    scene.remove(preGrp); preGeo.dispose(); skGeo.dispose(); skel.dispose(); px1.dispose(); nx1.dispose();
-    for (const m of [pm1, pm1b, pmAlpha, pmToonDS, pmToonVCT, pm2, pm4, pm5, pm6, pm7, pmBasic, pmBasicMap, pmBasicMapDS, pmBasicBack, pm8, pmLamb, pmLambVCT, pmPhong, pmPt, pmPtPlain, pmPtVC, pmSprite]) m.dispose();
+    scene.remove(preGrp); preGeo.dispose(); skPlain.dispose(); skPlainVA.dispose(); skGeo.dispose(); skel.dispose();
+    for (const g of acadWarm.geos) g.dispose();
   };
   const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer); let pw; try { const compiled = renderer.compile(scene, camera); pw = new Promise(res => { const chk = () => { for (const m of compiled) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) compiled.delete(m); } if (compiled.size) setTimeout(chk, 10); else res(); }; chk(); }); } catch (e) { pw = Promise.resolve(); } renderer.setRenderTarget(rt);   // như compileAsync nhưng bỏ qua vật liệu bị huỷ giữa chừng (three: currentProgram undefined → lỗi isReady)
   pw = pw.then(() => { try { if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true; post.render(); } catch (e) {} }).finally(cleanupPre);

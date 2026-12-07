@@ -8,6 +8,17 @@ import { GATE_RIDDLES } from './alley-shops.js';
 export const NIGHT_U = { gate: -89.6, u0: -97, u1: -111, v0: 124.5, v1: 134.4, lane: [131.9, 135.0] };
 const KEY = 'academy.nightGate';
 
+export function nightVeilMat(open = true) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, o: { value: open ? 0 : 1 } },
+    vertexShader: 'varying vec2 vu; void main(){ vu = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec2 vu; uniform float t, o;
+      void main(){ float w = sin(vu.x * 21.0 + t * 2.0) * sin(vu.y * 13.0 - t * 1.3) * 0.5 + 0.5, e = smoothstep(0.0, 0.12, vu.x) * smoothstep(1.0, 0.88, vu.x) * smoothstep(1.0, 0.8, vu.y);
+        float s = step(0.985, fract(sin(dot(floor(vu * vec2(34.0, 21.0)), vec2(12.9898, 78.233))) * 43758.5453 + t * 0.1));
+        gl_FragColor = vec4(mix(vec3(0.35, 0.2, 0.75), vec3(0.85, 0.75, 1.0), w * 0.6 + s), (0.38 + w * 0.3 + s) * e * o); }`,
+  });
+}
+
 export function buildNight({ ctx, magic, put, prop, boxes, W, gy, g, S, T, R }) {
   const N = NIGHT_U, up = new THREE.Vector3(0, 1, 0), white = new THREE.Color(1, 1, 1), violet = new THREE.Color(0.78, 0.66, 1);
   let open = (() => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } })();
@@ -16,14 +27,7 @@ export function buildNight({ ctx, magic, put, prop, boxes, W, gy, g, S, T, R }) 
   for (const v of N.lane) put('pillar-stone', new THREE.Matrix4().compose(W(N.gate, v, gyy), new THREE.Quaternion(), new THREE.Vector3(S * 1.1, S * 1.05, S * 1.1)), violet);
   put('wall-arch-top-detail', new THREE.Matrix4().compose(W(N.gate, gv, gyy + S * 0.98), new THREE.Quaternion().setFromAxisAngle(up, Math.PI / 2), new THREE.Vector3(S * 0.6, gw * 0.42, gw * 1.02)), violet);
   // ---- màn phép (mặt phẳng lấp lánh, chặn lối tới khi giải đố) ----
-  const veilMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, o: { value: open ? 0 : 1 } },
-    vertexShader: 'varying vec2 vu; void main(){ vu = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec2 vu; uniform float t, o;
-      void main(){ float w = sin(vu.x * 21.0 + t * 2.0) * sin(vu.y * 13.0 - t * 1.3) * 0.5 + 0.5, e = smoothstep(0.0, 0.12, vu.x) * smoothstep(1.0, 0.88, vu.x) * smoothstep(1.0, 0.8, vu.y);
-        float s = step(0.985, fract(sin(dot(floor(vu * vec2(34.0, 21.0)), vec2(12.9898, 78.233))) * 43758.5453 + t * 0.1));
-        gl_FragColor = vec4(mix(vec3(0.35, 0.2, 0.75), vec3(0.85, 0.75, 1.0), w * 0.6 + s), (0.38 + w * 0.3 + s) * e * o); }`,
-  });
+  const veilMat = nightVeilMat(open);
   const veil = new THREE.Mesh(new THREE.PlaneGeometry(gw - 0.2, 2.9), veilMat);
   veil.position.copy(W(N.gate, gv, gyy + 1.45)); veil.rotation.y = Math.PI / 2 * 0; veil.visible = !open; veil.name = 'alley-night-veil'; g.add(veil);
   { const a = W(N.gate, N.lane[0], 0), b = W(N.gate, N.lane[1], 0); veil.lookAt(veil.position.clone().add(new THREE.Vector3(0, 0, 1).cross(new THREE.Vector3().subVectors(b, a)).length() ? new THREE.Vector3(a.z - b.z, 0, b.x - a.x).normalize() : new THREE.Vector3(0, 0, 1))); }
