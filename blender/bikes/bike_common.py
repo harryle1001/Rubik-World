@@ -483,6 +483,36 @@ def project_and_bake_multi(objs, concepts: dict, tex_path: str, size: int = 1024
         return m.outputs[0]
 
     crops, acc_c, acc_w = {}, None, None
+    dilated_paths = {}
+    import numpy as np
+    from collections import deque
+    for src, p in concepts.items():
+        arr = c3d.load_rgba(p)
+        mask = c3d.concept_mask(arr)
+        rgb = arr[..., :3].copy()
+        H, W = mask.shape
+        filled = mask.copy()
+        # Full Voronoi BFS from all foreground pixels so 0 background pixels remain
+        q = deque()
+        ys_fg, xs_fg = np.nonzero(mask)
+        if len(xs_fg) > 0:
+            # Seed only boundary foreground pixels (adjacent to at least 1 bg pixel)
+            pad_m = np.pad(mask, 1, constant_values=True)
+            is_bnd = mask & (~(pad_m[:-2, 1:-1] & pad_m[2:, 1:-1] & pad_m[1:-1, :-2] & pad_m[1:-1, 2:]))
+            by, bx = np.nonzero(is_bnd)
+            for y, x in zip(by.tolist(), bx.tolist()):
+                q.append((y, x))
+            while q:
+                y, x = q.popleft()
+                c_val = rgb[y, x]
+                for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                    if 0 <= ny < H and 0 <= nx < W and not filled[ny, nx]:
+                        filled[ny, nx] = True
+                        rgb[ny, nx] = c_val
+                        q.append((ny, nx))
+        dp = os.path.join(bpy.app.tempdir, f"proj_{src}_{os.path.basename(p)}.png")
+        c3d.save_rgba(rgb, dp)
+        dilated_paths[src] = dp
     sharp = 4.0
     for view, v in c3d.VIEWS.items():
         src = view if view in concepts else (c3d.OPP[view] if c3d.OPP[view] in concepts else None)
@@ -498,7 +528,7 @@ def project_and_bake_multi(objs, concepts: dict, tex_path: str, size: int = 1024
         L.new(u, comb.inputs[0])
         L.new(vv, comb.inputs[1])
         tex = N.new("ShaderNodeTexImage")
-        tex.image = bpy.data.images.load(concepts[src], check_existing=True)
+        tex.image = bpy.data.images.load(dilated_paths[src], check_existing=True)
         tex.extension = "EXTEND"
         L.new(comb.outputs[0], tex.inputs[0])
         ax, sg = v["n"]
@@ -582,7 +612,7 @@ def export_bike_glb(objs, glb_path: str):
         export_format="GLB",
         use_selection=True,
         export_image_format="JPEG",
-        export_image_quality=88,
+        export_image_quality=72,
         export_draco_mesh_compression_enable=True,
         export_draco_mesh_compression_level=6,
         export_draco_position_quantization=14,
