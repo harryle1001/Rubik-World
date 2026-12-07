@@ -289,7 +289,7 @@ body.rs-modal #bMap,body:has(#wmap:not([hidden])) #ldr{display:none}`;
       for (const L of placeList) {
         if (!L.ic || !inView(L.x, L.z, 200) || !near(L.x, L.z)) continue;
         const X = sx(L.x), Y = sy(L.z);
-        if (!free(X, Y, 16)) continue;
+        if (X < 22 || X > w - 22 || Y < 22 || Y > h - 22 || !free(X, Y, 16)) continue;
         bubble(X, Y, L.ic, L.big ? 15 : 14, L.spot ? '#c77dd8' : '#e0a030');
         icons.push({ x: X, y: Y, t: L.tip || L.n });
         if (!L.big && zoom > 1.6) icLabels.push({ L, X, Y });
