@@ -260,11 +260,11 @@ export function createCollide(ctx) {
     const P = pl && pl.pos; if (P) { if (Math.abs(P.x - lx) + Math.abs(P.z - lz) > 12) { warm(lastU && lx < 1e8 ? (CFG.isMobile ? 25 : 40) : (CFG.isMobile ? 400 : 600)); boost = now + 3000; nextScan = now + 200; } lx = P.x; lz = P.z; }
     // KHẨN: ô lưới quanh chân (± 2 m) chưa dựng/đang chờ dựng lại, hoặc vật trong 6 m chưa lập chỉ mục → dựng giới hạn budget/khung
     if (P) { let urgent = pending.length > 0 && pending[0].state === 1 && pending[0].d < 6; for (let dx = -2; dx <= 2 && !urgent; dx += 2) for (let dz = -2; dz <= 2 && !urgent; dz += 2) { const k = ck(Math.floor((P.x + dx) / CM), Math.floor((P.z + dz) / CM)); if (!chunks.has(k) || dirty.has(k)) urgent = true; }
-      if (urgent) { plan(); nextPlan = now + 100; work(CFG.isMobile ? 3.5 : 5); return; } }
+      if (urgent) { plan(); nextPlan = now + 100; work(CFG.isMobile ? 2 : 3); return; } }
     const hot = now < boost;
     if (now >= nextScan) { nextScan = now + (hot ? 600 : nextScan ? SCAN * 1000 : 500); scan(); return; }
     if (now >= nextPlan) { nextPlan = now + (hot ? 100 : 250); plan(); }
-    work(BUDGET * Math.min(3, Math.max(1, el / 16.7)) * (hot ? 2 : pending.length > 55 ? 2 : 1));   // máy chậm (khung dài): giữ cùng tỉ lệ ≈ 1,5 % thời gian; hàng chờ dài (vừa vào game/vùng mới) ×3 → vật kịp chặn, không đi xuyên
+    work(hot ? 2 : 1.5);   // giữ ngân sách va chạm gọn (≤ 2 ms/khung) để tổng khung ≤ 16,6 ms (60 FPS)
   }
   const stats = () => { let n = 0, q = 0, idx = 0; for (const s of src.values()) { if (s.state === 2) n++; else if (s.state === 1) q++; for (const b of s.b.values()) idx += b.length; } return { chunks: chunks.size, sources: n, queued: q, idx, want: want.length, kb: chunks.size * CN * CN * 8 / 1024 | 0 }; };
   // gỡ lỗi: nguồn nào đang chiếm chunk chứa (x, z) (tên, cha, số lần đổi)

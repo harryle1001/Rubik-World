@@ -436,8 +436,18 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
   function upload(P) {
     const c = P.cell, r = ctx.renderer, s = B.AS || 1;
     if (!r) return;
-    const x0 = Math.floor(c.x * s), y0 = Math.floor(c.y * s);
-    B.box.min.set(x0, y0); B.box.max.set(Math.ceil((c.x + c.w) * s), Math.ceil((c.y + c.h) * s)); B.pos.set(x0, y0);
+    const x0 = Math.floor(c.x * s), y0 = Math.floor(c.y * s), x1 = Math.ceil((c.x + c.w) * s), y1 = Math.ceil((c.y + c.h) * s), w = x1 - x0, h = y1 - y0;
+    const tex = r.properties.get(B.atlas).__webglTexture;
+    if (tex) {   // tải thẳng ô con qua gl.texSubImage2D trên canvas phụ → tránh 5× gl.getParameter() IPC chặn GPU trong copyTextureToTexture
+      const sc = B.sub || (B.sub = document.createElement('canvas'), B.subK = B.sub.getContext('2d'), B.sub);
+      if (sc.width !== w || sc.height !== h) { sc.width = w; sc.height = h; }
+      B.subK.drawImage(B.cv, x0, y0, w, h, 0, 0, w, h);
+      const gl = r.getContext(); r.state.activeTexture(gl.TEXTURE0); r.state.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, gl.RGBA, gl.UNSIGNED_BYTE, sc);
+      return;
+    }
+    B.box.min.set(x0, y0); B.box.max.set(x1, y1); B.pos.set(x0, y0);
     r.copyTextureToTexture(B.atlas, B.atlas, B.box, B.pos);
   }
 
@@ -486,9 +496,10 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     }
     // ---- tranh-cửa đang mở / đóng ----
     for (const P of B.doors) { const D = P.door; if (Math.abs(D.target - D.ang) > 0.002) { D.ang += (D.target - D.ang) * Math.min(1, dt * 2.6); swing(P); } }
-    // vẽ lại ≤ 1 ô / khung (ưu tiên ô chưa vẽ lần đầu khi vừa vào Học viện, tránh khựng khung đầu)
+    // vẽ lại ≤ 1 ô / khung (tranh trong nhà d < 34 m: tránh texSubImage2D vô ích khi còn ngoài sân)
     let initBudget = 1;
-    for (const P of B.list) if (P.dirty && initBudget > 0) { P.dirty = false; drawCell(P, t); upload(P); P.next = t + 0.19; initBudget--; }
+    let pickDirty = null; for (const P of B.list) if (P.dirty && P.d < 34 && (!pickDirty || P.d < pickDirty.d)) pickDirty = P;
+    if (pickDirty) { pickDirty.dirty = false; drawCell(pickDirty, t); upload(pickDirty); pickDirty.next = t + 0.19; initBudget = 0; }
     for (let n = 0; n < (initBudget === 1 ? 1 : 0); n++) {
       let pick = null; for (const P of B.list) if (!P.dirty && P.d < 21 && t >= P.next && (!pick || P.next < pick.next)) pick = P;
       if (!pick) break;

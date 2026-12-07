@@ -17,7 +17,7 @@ function texKey(map) {                       // nhận dạng ảnh texture bằ
 export async function mergeModels(list, root, opts = {}) {
   const pause = async (t0Ref) => {
     const c = typeof window !== 'undefined' ? window.__island : null;
-    const budget = c && c.veiled && c.zoneBusy > 0 ? 45 : 3.5;
+    const budget = c && c.veiled && c.zoneBusy > 0 ? 45 : 1.8;
     if (performance.now() - t0Ref.t > budget) { await (typeof requestAnimationFrame === 'function' ? new Promise(r => requestAnimationFrame(r)) : new Promise(r => setTimeout(r, 16))); t0Ref.t = performance.now(); }
   };
   const names = [...list.keys()];

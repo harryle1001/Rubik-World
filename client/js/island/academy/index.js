@@ -192,22 +192,39 @@ export function createAcademy(ctx) {
   const far = createFar(ctx);
   let isle = null, planted = false; const boxes = ctx.boxes = ctx.boxes || [];
   const P = new THREE.Vector3(); let hallHi = false;
-  let building = false;
+  let building = false, buildTok = 0;
+  // ngoài tường thành / bị OCC che trong sân (alley=7, village=8, bonus=12) + phần mở rộng sân sau/tầng mây: dựng nối tiếp mượt sau khi mở màn
+  const deferIdx = new Set([7, 8, extras.length - 1]);
+  const lateModules = [...extras.filter((_, i) => deferIdx.has(i)), ...v3.slice(0, -1)];
   function* buildSteps() {   // mỗi bước 1 phần (yield = nhường khung); isle chỉ gán khi xong hết → update() không chạy với khu dở dang
     const I = yield* buildIslandSteps(ctx); boxes.push(...I.castle.boxes); yield; I.atmos = createAtmos(ctx, I.group); yield;
     spells.build(I.group); yield; content.build(); yield;
-    for (const x of extras) { if (x.buildSteps) yield* x.buildSteps(); else { x.build(); yield; } }
+    for (let i = 0; i < extras.length; i++) if (!deferIdx.has(i)) { const x = extras[i]; if (x.buildSteps) yield* x.buildSteps(); else { x.build(); yield; } }
     if (guide.buildSteps) yield* guide.buildSteps(); else { guide.build(); yield; } ext.build(); yield; broom.build(); yield; life.build(); yield;
-    for (const x of v3) { if (x.buildSteps) yield* x.buildSteps(); else { x.build(); yield; } }
+    const cd = v3[v3.length - 1]; if (cd.buildSteps) yield* cd.buildSteps(); else { cd.build(); yield; }
     if (!planted) { plantIsland(ctx); planted = true; yield; }
     applyBaked('academy', I.group);
-    isle = I; if (ctx.prewarm) return ctx.prewarm(I.group);   // biên dịch shader/tải texture phần mới (chia khung) trước khi tới gần
+    isle = I; if (ctx.prewarm) return ctx.prewarm();   // biên dịch shader/tải texture toàn khu mới (extras, guide, courtDress ở scene) trước khi mở màn
+  }
+  function* lateSteps(tok) {
+    for (const x of lateModules) {
+      if (tok !== buildTok || !isle) return;
+      if (x.buildSteps) yield* x.buildSteps(); else x.build();
+      yield;
+    }
   }
   function stream() {
     const p = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? ctx.camera.position : player.pos;
     const [u, v] = toLocal(p.x, p.z), d = Math.max(0, isleDist(u, v));
-    if (!isle && !building && d < LOAD) { building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; (ctx.slice ? ctx.slice(buildSteps()).then(() => { if (isle) isle.group.visible = true; }).then(ctx.settle) : Promise.resolve([...buildSteps()]).then(() => { if (isle) isle.group.visible = true; })).finally(() => { building = false; ctx.zoneBusy--; }); }   // dựng dần (smooth.js): mỗi khung ≤ ngân sách, không khựng 1,8 s
-    else if (isle && d > UNLOAD) { spells.unbuild(); content.unbuild(); for (const x of extras) x.unbuild(); guide.unbuild(); ext.unbuild(); broom.unbuild(); life.unbuild(); for (const x of v3) x.unbuild(); for (const b of isle.castle.boxes) { const k = boxes.indexOf(b); if (k >= 0) boxes.splice(k, 1); } isle.dispose(); isle = null; }
+    if (!isle && !building && d < LOAD) {
+      const tok = ++buildTok; building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1;
+      const done = () => { if (isle) isle.group.visible = true; };
+      const p0 = ctx.slice ? ctx.slice(buildSteps()).then(done).then(ctx.settle) : Promise.resolve([...buildSteps()]).then(done);
+      const startLate = () => { if (tok !== buildTok || !isle) return; if (ctx.zoneBusy > 0 || ctx.veiled) return setTimeout(startLate, 150); ctx.slice(lateSteps(tok)); };
+      const inCourt = u > CASTLE_BOX.u0 + 2 && u < CASTLE_BOX.u1 - 2 && Math.abs(v) < CASTLE_BOX.hv - 2;
+      p0.then(() => { if (tok === buildTok && isle && ctx.slice) setTimeout(startLate, inCourt ? 2800 : 50); }).finally(() => { building = false; ctx.zoneBusy--; });
+    }   // dựng dần (smooth.js): mỗi khung ≤ ngân sách, không khựng 1,8 s
+    else if (isle && d > UNLOAD) { buildTok++; spells.unbuild(); content.unbuild(); for (const x of extras) x.unbuild(); guide.unbuild(); ext.unbuild(); broom.unbuild(); life.unbuild(); for (const x of v3) x.unbuild(); for (const b of isle.castle.boxes) { const k = boxes.indexOf(b); if (k >= 0) boxes.splice(k, 1); } isle.dispose(); isle = null; }
     far.moundOn = !isle;
     if (isle) isle.castle.group.visible = far.dist < 296 + 89;
     if (isle && !doorG) doorG = buildDoors(); if (doorG) doorG.visible = !!isle;

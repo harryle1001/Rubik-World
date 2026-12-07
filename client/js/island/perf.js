@@ -119,19 +119,23 @@ export function createPerf(ctx) {
       unfreeze(i);
     }
   }
-  let scanId = 0; const scanStk = [];
-  const scan = () => {
-    const id = ++scanId; scanStk.length = 0; scanStk.push(scene);
+  let scanId = 0, nextScanId = 0, scanning = false; const scanStk = [];
+  function* scanSteps() {
+    const id = ++nextScanId; scanStk.length = 0; scanStk.push(scene);
+    let ts = performance.now(), n = 0;
     while (scanStk.length) {
+      if ((++n & 127) === 0 && !first && performance.now() - ts > 1.8) { yield; ts = performance.now(); }
       const o = scanStk.pop();
       if (o.isBone) continue;
       for (let i = o.children.length - 1; i >= 0; i--) scanStk.push(o.children[i]);
       const u = o.userData; u._sc = id; if (!u._pf && !u._pq) { u._pq = 1; pending.push(o); } else if (u._pfOut) { u._pfOut = 0; const a = back.get(o); if (a) for (const [arr, e] of a) if (!arr.includes(e)) arr.push(e); } freezeScan(o);
       if (u._sp) { if (u._sp.g) splitCheck(o); } else if (u._fz && !u._spq && o.isMesh && !NOSPLIT && canSplit(o)) { u._spq = 1; splitQ.push(o); }
     }
+    scanId = id;
     for (let i = frozen.length - 1; i >= 0; i--) if (frozen[i].o.userData._sc !== id) unfreeze(i);   // cả nhánh đã gỡ khỏi cảnh: thả ra, không giữ tham chiếu
     for (const o of cand.keys()) if (o.userData._sc !== id) cand.delete(o);
-  };
+  }
+  const scan = () => { if (first || !ctx.slice) { for (const _ of scanSteps()); return; } if (scanning) return; scanning = true; ctx.slice(scanSteps()).finally(() => { scanning = false; }); };
   const cam = new THREE.Vector3();
   function hide(o, h) {
     const L = o.layers;

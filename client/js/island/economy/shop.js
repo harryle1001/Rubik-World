@@ -61,6 +61,7 @@ export function createShop(ctx) {
   }
   function open(t, id) {
     if (!acc.profile) { ctx.toast('🛒 Hãy đăng nhập hoặc chơi khách để mua sắm nhé!', 3000); return; }
+    ctx.warmEcoIcons && ctx.warmEcoIcons();
     if (t === 'loot') t = 'wear'; if (t) tab = t; sel = id || null; open.scroll = !!id; msg = '';
     if (ctx.backpack && ctx.backpack.isOpen) ctx.backpack.close();
     if (!el) {
