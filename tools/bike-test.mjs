@@ -74,7 +74,7 @@ const SPOTS = await ev(W0 => {
   for (let r = 10; r < 600 && !out.slope; r += 6) for (let k = 0; k < 36 && !out.slope; k++) { const x = Math.cos(k * 0.1745) * r, z = Math.sin(k * 0.1745) * r;
     for (const a of A) { const ux = Math.sin(a), uz = Math.cos(a); const h0 = gy(x, z), h1 = gy(x + ux * 30, z + uz * 30), g = (h1 - h0) / 30; let mono = true;
       for (let s = 3; s <= 30; s += 3) { const gs = (gy(x + ux * s, z + uz * s) - gy(x + ux * (s - 3), z + uz * (s - 3))) / 3; if (gs < 0.06 || gs > 0.5) mono = false; }
-      if (g > 0.1 && g < 0.35 && mono && lane(x - ux * 8, z - uz * 8, ux, uz, 40)) { out.slope = { x: x - ux * 8, z: z - uz * 8, a, g: +g.toFixed(3), top: [x + ux * 30, z + uz * 30] }; break; } } }
+      if (g > 0.1 && g < 0.35 && mono && Math.abs(h0 - gy(x - ux * 8, z - uz * 8)) < 0.6 && lane(x - ux * 8, z - uz * 8, ux, uz, 40)) { out.slope = { x: x - ux * 8, z: z - uz * 8, a, g: +g.toFixed(3), top: [x + ux * 30, z + uz * 30] }; break; } } }
   // cầu: sàn cầu (ctx.decks) cao hơn mặt đất/nước bên dưới — chọn nhịp dài nhất, chạy dọc trục dài từ đầu cầu
   for (const d of c.decks || []) { const lx = d.x1 - d.x0, lz = d.z1 - d.z0, len = Math.max(lx, lz), cx = (d.x0 + d.x1) / 2, cz = (d.z0 + d.z1) / 2;
     if (len < 6 || Math.min(lx, lz) < 1.2 || d.y - c.terrain.heightAt(cx, cz) < 0.4 || (out.bridge && out.bridge.len >= len)) continue;
