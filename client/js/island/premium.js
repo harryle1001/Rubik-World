@@ -28,19 +28,35 @@ export function createPremium(ctx) {
       invite(feature, opts); return false;
     },
     invite,
+    close: () => close(),
   };
   const css = document.createElement('style');
   css.textContent = `#pmBox{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:#0a1222b3;padding:13px}
-#pmBox .card{width:min(100%,377px);box-sizing:border-box;background:#fff8ec;color:#3a2a1a;border-radius:21px;padding:21px;border-top:8px solid #c9a24a;box-shadow:0 13px 34px #0008;font:16px/1.5 system-ui;text-align:center}
+#pmBox[hidden]{display:none}
+#pmBox .card{width:min(100%,377px);max-height:calc(100dvh - 26px);overflow-y:auto;box-sizing:border-box;background:#fff8ec;color:#3a2a1a;border-radius:21px;padding:21px;border-top:8px solid #c9a24a;box-shadow:0 13px 34px #0008;font:16px/1.5 system-ui;text-align:center}
 #pmBox .big{font-size:55px;line-height:1.2}#pmBox h3{margin:5px 0 8px;font-size:21px}#pmBox p{margin:0 0 13px;font-size:15px}#pmBox small{font-size:13px;opacity:.75}
-#pmBox button{width:100%;padding:13px;border-radius:13px;border:0;font:800 16px system-ui;cursor:pointer;margin-top:8px;background:#efe3cc;color:#3a2a1a}#pmBox button.pri{background:#f0a23a;color:#2a1a0a}
+#pmBox button{width:100%;min-height:44px;padding:12px 13px;border-radius:13px;border:0;font:800 16px system-ui;cursor:pointer;margin-top:8px;background:#efe3cc;color:#3a2a1a;touch-action:manipulation}#pmBox button.pri{background:#f0a23a;color:#2a1a0a}
 #pmBox input{width:100%;box-sizing:border-box;padding:13px;border-radius:13px;border:2px solid #d9c6a3;font:800 21px system-ui;text-align:center}
 #pmBox .code{font:900 34px/1.3 ui-monospace,monospace;letter-spacing:8px;background:#fff;border-radius:13px;padding:8px;margin:8px 0}#pmBox .msg{min-height:21px;color:#b23a2a;font:700 13px system-ui}`;
   document.head.appendChild(css);
-  const box = document.createElement('div'); box.id = 'pmBox'; box.hidden = true; document.body.appendChild(box);
-  const close = () => { box.hidden = true; ctx.player && (ctx.player.frozen = false); };
-  const openBox = html => { box.innerHTML = `<div class="card">${html}</div>`; box.hidden = false; ctx.player && (ctx.player.frozen = true); };
+  const box = document.createElement('div'); box.id = 'pmBox'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); document.body.appendChild(box);
+  let wasModal = false, wasFrozen = false;
+  const close = () => {
+    if (box.hidden) return;
+    box.hidden = true;
+    if (!wasModal && !document.querySelector('#stBook:not([hidden]), #trBox, #luScr, #ecoShop, #ecoBag, #mgHud:not([hidden])')) document.body.classList.remove('rs-modal');
+    if (ctx.player) ctx.player.frozen = wasFrozen;
+    wasModal = false; wasFrozen = false;
+  };
+  const openBox = html => {
+    if (box.hidden) { wasModal = document.body.classList.contains('rs-modal'); wasFrozen = !!(ctx.player && ctx.player.frozen); }
+    box.innerHTML = `<div class="card">${html}</div>`;
+    box.hidden = false;
+    document.body.classList.add('rs-modal');
+    ctx.player && (ctx.player.frozen = true);
+  };
   box.addEventListener('keydown', e => e.stopPropagation()); box.addEventListener('keyup', e => e.stopPropagation());
+  addEventListener('keydown', e => { if (!box.hidden && e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); close(); } }, true);
   box.addEventListener('click', e => { if (e.target === box) close(); });
 
   function invite(feature, opts = {}) {
