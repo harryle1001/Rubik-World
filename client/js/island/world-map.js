@@ -37,7 +37,8 @@ export function createWorldMap(ctx) {
 @media (max-width:700px){#wmap .hint .pc{display:none}}@media (min-width:701px){#wmap .hint .ph{display:none}}
 #wmap .dex{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(92vw,460px);max-height:calc(100% - 140px);overflow:auto;background:#fff3d6;border:3px solid #7a5a2e;border-radius:16px;padding:10px 14px;color:#4a3218;font:14px system-ui;box-shadow:0 6px 0 #7a5a2e}#wmap .dex h3{margin:4px 0 8px;font-size:16px}#wmap .dex .it{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-top:1px dashed #c9a86a}#wmap .dex .it.no{opacity:.55}#wmap .dex b{font-size:15px}
 #bMap{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:42px;padding:0;font-size:20px;z-index:26}
-body.rs-modal #bMap{display:none}`;
+body.rs-modal #bMap{display:none}
+body.wmap-open #ldr,body.wmap-open #stSay,body.wmap-open #stBars,body.wmap-open #info{display:none!important}`;
   document.head.appendChild(css);
   const root = document.createElement('div'); root.id = 'wmap'; root.hidden = true;
   root.innerHTML = `<canvas></canvas><div class="bar">
@@ -215,7 +216,7 @@ body.rs-modal #bMap{display:none}`;
 
   function toggle(v = !open) {
     if (v && !open && ctx.mapHook && ctx.mapHook()) return;   // nơi khác (vd. nội thất Học viện) tự mở bản đồ riêng
-    if (v === open) return; open = v; ctx.mapOpen = v; root.hidden = !v; tip = null;
+    if (v === open) return; open = v; ctx.mapOpen = v; root.hidden = !v; tip = null; document.body.classList.toggle('wmap-open', v);
     if (v) {
       ctx.sfx && ctx.sfx('ui');
       if (!baseDone || (!baseTown && ctx.school && ctx.school.RS)) buildBase();
