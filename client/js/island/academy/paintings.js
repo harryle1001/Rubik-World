@@ -385,7 +385,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
         pass.position.set(base[0] + nx * 0.03, s.y, base[1] + nz * 0.03); pass.rotation.y = ry; pass.visible = false; g.add(pass);
         P.door = { key: s.door, grp, fm: fm2, pass, hx, ang: 0, target: solved.includes(P.id) ? 1.25 : 0 }; doors.push(P);
       }
-      if (++si % 5 === 0) yield;
+      if (++si % 2 === 0) yield;
     }
     // tranh: InstancedMesh 1 tấm phẳng, mỗi bản đọc 1 ô atlas (aRect) + độ sáng tự phát (aGlow)
     const n = list.length, rect = new Float32Array(n * 4), glow = new Float32Array(n);
@@ -397,6 +397,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
       sh.vertexShader = 'attribute vec4 aRect;\nattribute float aGlow;\nvarying float vGlow;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv = vec2(aRect.x + uv.x * aRect.z, aRect.y + (1.0 - uv.y) * aRect.w);\n vEmissiveMapUv = vMapUv;\n vGlow = aGlow;');
       sh.fragmentShader = 'varying float vGlow;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vGlow;');
     };
+    m.customProgramCacheKey = () => 'academy-paintings-canvas';
     const im = new THREE.InstancedMesh(geo, m, n), o = new THREE.Object3D();
     for (let i = 0; i < list.length; i++) {
       const P = list[i];
@@ -407,7 +408,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
       }
       rect.set([P.cell.x / AW, P.cell.y / AH, P.cell.w / AW, P.cell.h / AH], i * 4); glow[i] = 0.12; P.i = i;
       drawCell(P, 0);
-      if (i % 4 === 3) yield;
+      yield;
     }
     im.computeBoundingSphere(); im.name = 'academy-paintings-canvas';
     const fm = new THREE.Mesh(yield* fb.buildSteps(), matV()); fm.name = 'academy-paintings-frames';

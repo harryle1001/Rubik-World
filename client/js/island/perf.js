@@ -22,8 +22,8 @@ import { shrinkCanvas } from './gltf-tex.js';
 import { updateGlass } from './standard.js';
 
 const HIGH = 21, FOG_HIGH = 1 / Math.sqrt(PHI);   // độ cao coi là "trên cao" (m) · hệ số sương khi bay cao (điện thoại)
-const FAR_K = 42, FAR_MIN = 26, OUTLINE_D = CFG.isMobile ? 8 : 8.5, SMALL_R = 2.6, MED_R = 115;   // ngưỡng Fibonacci
-const NOSHADOW_R = CFG.isMobile ? 2.6 : 3.4;                  // vật nhỏ hơn (Fibonacci 3,4 m): không đổ bóng
+const FAR_K = 24, FAR_MIN = 16, OUTLINE_D = CFG.isMobile ? 5 : 5.5, SMALL_R = 2.6, MED_R = 115;   // ngưỡng Fibonacci
+const NOSHADOW_R = CFG.isMobile ? 2.6 : 4.5;                  // vật nhỏ hơn (Fibonacci 4,5 m): không đổ bóng
 const BIG_ENV = /^(ocean|ground|seafloor|meadow|sky|dome|sun|moon|cloud|academy-far|town-ground|waymarks|school-ground)/;
 const NO_SH_NAME = /^(plaza-rubik|glide-pads|mg-signs|shops5-temp-shells)/;
 const _m = new THREE.Matrix4(), _sc = new THREE.Vector3();
@@ -92,15 +92,18 @@ export function createPerf(ctx) {
         return;
       }
       if (ud.itemR < 7.5) o.castShadow = false;
-      if (ud.itemR < SMALL_R) keep(list, Object.assign(ie, { kind: 'inst', r: ud.itemR }));
+      const sh = o.castShadow ? 1 : 0;
+      if (ud.itemR < SMALL_R) keep(list, Object.assign(ie, { kind: 'inst', r: ud.itemR, sh }));
+      else if (sh) keep(list, Object.assign(ie, { kind: 'instSh', r: ud.itemR }));
       return;
     }
     if (!g.boundingSphere) g.computeBoundingSphere();
     const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis();
     if (r < NOSHADOW_R || NO_SH_NAME.test(o.name)) o.castShadow = false;
-    if (o.isSprite) { keep(list, { o, kind: 'fog', r }); return; }
-    if (!ud.noCull && (/^(region-bridge|region-pier)/.test(o.name) || (o.parent && /^(region-bridge|region-pier)/.test(o.parent.name)))) { keep(list, { o, kind: 'fog', r }); return; }
-    if (r < MED_R && !ud.noCull && !BIG_ENV.test(o.name)) keep(list, { o, kind: 'small', r });
+    const sh = o.castShadow ? 1 : 0;
+    if (o.isSprite) { keep(list, { o, kind: 'fog', r, sh }); return; }
+    if (!ud.noCull && (/^(region-bridge|region-pier)/.test(o.name) || (o.parent && /^(region-bridge|region-pier)/.test(o.parent.name)))) { keep(list, { o, kind: 'fog', r, sh }); return; }
+    if (r < MED_R && !ud.noCull && !BIG_ENV.test(o.name)) keep(list, { o, kind: 'small', r, sh });
   }
   // quét: chỉ gom vật CHƯA đăng ký (rẻ); đăng ký (tính hình cầu bao…) tối đa 1,5 ms/khung → không dồn vài chục ms vào 1 khung
   const pending = [];
@@ -209,7 +212,7 @@ export function createPerf(ctx) {
         for (let j = 0; j < n && (low || zero); j++) { const ax = A.getX(j), ay = A.getY(j), az = A.getZ(j); if (ax !== 0 || ay !== 0 || az !== 0) zero = false; if (W[1] * ax + W[5] * ay + W[9] * az + W[13] > -50) low = false; }
         e.h = n === 0 || low || zero;
       }
-      if (e.checkD) e.farH = near(o) > 89;
+      if (e.checkD) e.farH = near(o) > 42;
       const mt = o.material, dim = mt && ((mt.transparent && mt.opacity <= 0.025) || (mt.uniforms && ((mt.uniforms.uOp && mt.uniforms.uOp.value <= 0.025) || (mt.uniforms.uN && mt.uniforms.uN.value <= 0.025) || (mt.uniforms.uNight && mt.uniforms.uNight.value <= 0.025 && mt.uniforms.uDay && mt.uniforms.uDay.value <= 0.025) || (mt.uniforms.uA && mt.uniforms.uA.value <= 0.025))));
       hide(o, e.h || e.farH || !!dim); }
     for (let i = ins.length - 1; i >= 0; i--) { const e = ins[i], o = e.o; if (!o.parent || o.userData._sc !== scanId) { o.userData._pfOut = 1; ins[i] = ins[ins.length - 1]; ins.pop(); continue; } const h = e.far || o.count === 0; if (h !== e.h) { e.h = h; hide(o, h); } }
@@ -222,13 +225,14 @@ export function createPerf(ctx) {
       if (!o.parent || o.userData._sc !== scanId) { hide(o, false); o.userData._pfOut = 1; list.splice(i, 1); cur--; continue; }   // vật đã bị gỡ khỏi cảnh (cả khi cả nhóm cha bị gỡ: lần quét gần nhất không thấy)
       if (e.kind === 'iset') { if (o.count) e.far = nearInst(e) > Math.min(125, Math.max(e.min, 24 * e.r)) * k; continue; }
       const d = near(o);
-      if (e.kind === 'inst') { e.far = d > Math.max(FAR_MIN, FAR_K * e.r) * k; continue; }
+      if (e.kind === 'inst') { if (e.sh) o.castShadow = d <= 48 * k; e.far = d > Math.max(FAR_MIN, FAR_K * e.r) * k; continue; }
+      if (e.kind === 'instSh') { o.castShadow = d <= 48 * k; continue; }
       if (e.kind === 'outline') hide(o, d > OUTLINE_D * k);
-      else if (e.kind === 'sh') hide(o, d > 21 * k);
+      else if (e.kind === 'sh') hide(o, d > 18 * k);
       else if (e.kind === 'fog') { const fogFar = (scene.fog && scene.fog.far) || 300; hide(o, fogFar <= 150 && d > fogFar + 13); }
-      else if (e.kind === 'line') { const posA = o.geometry.attributes.position, empty = !posA || Math.min(posA.count, o.geometry.drawRange.count) === 0; const mt = o.material, dim = mt && ((mt.transparent && mt.opacity <= 0.025) || (mt.uniforms && ((mt.uniforms.uRain && mt.uniforms.uRain.value <= 0.01 && mt.uniforms.uSnow && mt.uniforms.uSnow.value <= 0.01 && (!mt.uniforms.uHail || mt.uniforms.uHail.value <= 0.01)) || (mt.uniforms.uN && mt.uniforms.uN.value <= 0.025) || (mt.uniforms.uOp && mt.uniforms.uOp.value <= 0.025)))); hide(o, empty || !!dim || (e.r > 0 && e.r < 120 && d > 55 * k)); }
-      else if (e.kind === 'skin') hide(o, d > FAR_K * k);
-      else hide(o, d > (e.r < SMALL_R ? Math.max(FAR_MIN, FAR_K * e.r) : Math.min(135, Math.max(55, 8 * e.r))) * k);
+      else if (e.kind === 'line') { const posA = o.geometry.attributes.position, empty = !posA || Math.min(posA.count, o.geometry.drawRange.count) === 0; const mt = o.material, dim = mt && ((mt.transparent && mt.opacity <= 0.025) || (mt.uniforms && ((mt.uniforms.uRain && mt.uniforms.uRain.value <= 0.01 && mt.uniforms.uSnow && mt.uniforms.uSnow.value <= 0.01 && (!mt.uniforms.uHail || mt.uniforms.uHail.value <= 0.01)) || (mt.uniforms.uN && mt.uniforms.uN.value <= 0.025) || (mt.uniforms.uOp && mt.uniforms.uOp.value <= 0.025)))); hide(o, empty || !!dim || (e.r > 0 && e.r < 120 && d > 42 * k)); }
+      else if (e.kind === 'skin') hide(o, d > 26 * k);
+      else { if (e.sh) o.castShadow = d <= 48 * k; hide(o, d > (e.r < SMALL_R ? Math.max(FAR_MIN, FAR_K * e.r) : Math.min(110, Math.max(44, 6.5 * e.r))) * k); }
     }
   }
   return { update, scan, list, frozen, splitQ };

@@ -81,7 +81,7 @@ function denseSignProto() {
   return b.build();
 }
 
-export function buildAlleyPlus(ctx, g) {
+export function* buildAlleyPlusSteps(ctx, g) {
   let seed = 8317;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const gy = (u, v) => { const [x, z] = toWorld(u, v); return heightLocal(u, v, x, z); };
@@ -102,6 +102,7 @@ export function buildAlleyPlus(ctx, g) {
       }
     }
   }
+  yield;
   // Vành gạch màu quanh đài phun quảng trường (PLAZA = -14)
   {
     const [fx, fz] = toWorld(PLAZA, vc(PLAZA) - 0.6), fy = gy(PLAZA, vc(PLAZA) - 0.6) + 0.054;
@@ -132,6 +133,7 @@ export function buildAlleyPlus(ctx, g) {
       }
     }
   });
+  yield;
 
   // Đèn lồng gắn tường dọc hai bên cửa tiệm (cao 2,8 m, nhô 0,4 m) + dải đèn + giỏ hoa trên tường đông quảng trường
   for (let i = 0, u = 24; u >= -80; i++, u -= 7.2) {
@@ -165,6 +167,7 @@ export function buildAlleyPlus(ctx, g) {
       st.add(new THREE.DodecahedronGeometry(0.18 + k * 0.08, 0), PAL.stoneCreamL.color, x + k * 0.15, y + 1.2 + k * 0.36, z - k * 0.1);
     }
   }
+  yield;
 
   // 4. Biển hiệu treo dày hai bên phố (InstancedMesh, noCollide, cao 3,2..4,1 m)
   const signCols = [PAL.woodD.color, PAL.shutter.color, PAL.rubikR.color, PAL.rubikB.color, AMETHYST, PAL.roofD.color];
@@ -211,7 +214,7 @@ export function buildAlleyPlus(ctx, g) {
   }
 
   const mGround = new THREE.Mesh(
-    gr.build(),
+    yield* gr.buildSteps(),
     toon('#ffffff', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
   );
   mGround.name = 'alley-plus-curbs-grass';
@@ -219,25 +222,25 @@ export function buildAlleyPlus(ctx, g) {
   mGround.receiveShadow = true;
   mGround.userData.noCollide = true;
   mGround.matrixAutoUpdate = false;
+  yield;
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(), matV());
   mStatic.name = 'alley-plus-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
+  yield;
 
-  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(), new THREE.MeshBasicMaterial({ vertexColors: true }));
   mGlow.name = 'alley-plus-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;
   mGlow.matrixAutoUpdate = false;
+  yield;
 
-  g.add(
-    mGround,
-    mStatic,
-    mGlow,
-    makeInst(denseSignProto(), denseSigns, 0.7, 'alley-plus-signs', true),
-    makeInst(pottedTreeProto(), trees, 0.45, 'alley-plus-trees', false),
-    makeInst(vineProto(), vines, 0.45, 'alley-plus-vines-grass', true),
-  );
+  const imSigns = makeInst(denseSignProto(), denseSigns, 0.7, 'alley-plus-signs', true); yield;
+  const imTrees = makeInst(pottedTreeProto(), trees, 0.45, 'alley-plus-trees', false); yield;
+  const imVines = makeInst(vineProto(), vines, 0.45, 'alley-plus-vines-grass', true);
+  g.add(mGround, mStatic, mGlow, imSigns, imTrees, imVines);
 }
+export function buildAlleyPlus(ctx, g) { for (const _ of buildAlleyPlusSteps(ctx, g)); }

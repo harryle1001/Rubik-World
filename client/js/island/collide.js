@@ -83,7 +83,7 @@ export function createCollide(ctx) {
         if (hy * sy < LOW * 0.75) continue;   // cỏ, hoa, nấm nhỏ: đi qua
         const x = e[0] * cx + e[8] * cz + e[12], z = e[2] * cx + e[10] * cz + e[14], r = r0 * sx + CS;
         for (let i = Math.floor((x - r) / CM); i <= Math.floor((x + r) / CM); i++) for (let j = Math.floor((z - r) / CM); j <= Math.floor((z + r) / CM); j++) addB(s, ck(i, j), s.ti);
-        if ((s.ti & 31) === 31 && performance.now() > until) { s.ti++; return false; }
+        if ((s.ti & 15) === 15 && performance.now() > until) { s.ti++; return false; }
       }
       return true;
     }
@@ -95,7 +95,7 @@ export function createCollide(ctx) {
       if (l2 < 1e-12 || ny * ny > 0.5 * l2 || Math.max(V[1], V[4], V[7]) - Math.min(V[1], V[4], V[7]) < 0.03) continue;
       const x0 = Math.min(V[0], V[3], V[6]) - CS, x1 = Math.max(V[0], V[3], V[6]) + CS, z0 = Math.min(V[2], V[5], V[8]) - CS, z1 = Math.max(V[2], V[5], V[8]) + CS;
       for (let i = Math.floor(x0 / CM); i <= Math.floor(x1 / CM); i++) for (let j = Math.floor(z0 / CM); j <= Math.floor(z1 / CM); j++) addB(s, ck(i, j), s.ti);
-      if ((s.ti & 31) === 31 && performance.now() > until) { s.ti++; return false; }
+      if ((s.ti & 15) === 15 && performance.now() > until) { s.ti++; return false; }
     }
     return true;
   }
@@ -253,19 +253,19 @@ export function createCollide(ctx) {
     nextPlan = 0;
   }
   function update() {   // theo đồng hồ thật (không theo dt bị kẹp khi khung chậm)
-    const now = performance.now(), el = lastU ? now - lastU : 16.7; lastU = now;
+    const now = performance.now(); lastU = now;
     const pl = ctx.player; if (ctx.high && pl && pl.vehicle && pl.vehicle.fly && pl.pos.y - Math.max(ctx.terrain.heightAt(pl.pos.x, pl.pos.z), ctx.groundExtra ? ctx.groundExtra(pl.pos.x, pl.pos.z, pl.pos.y) : -99) > 21) { wasUp = true; return; }   // bay cao (máy bay, chổi, tàu lượn): không đi bộ → nghỉ quét/lập chỉ mục (bay nhanh dựng chunk liên tục, vô ích)
     if (wasUp) { wasUp = false; nextScan = Math.min(nextScan, now); }   // hạ thấp: quét ngay
-    // vừa vào game / dịch chuyển > 12 m: chỉ làm nóng dài khi đang che màn; khi thấy hình chỉ dùng ≤ 10 ms rồi chia qua các khung tiếp
+    // vừa vào game / dịch chuyển > 12 m: chỉ làm nóng dài khi đang che màn; khi thấy hình chỉ dùng ≤ 6 ms rồi chia qua các khung tiếp
     const P = pl && pl.pos, isV = ctx.veiled || (ctx.loading && ctx.loading.veil) || lx >= 1e8;
-    if (P) { if (Math.abs(P.x - lx) + Math.abs(P.z - lz) > 12) { warm(isV ? (lastU && lx < 1e8 ? (CFG.isMobile ? 55 : 89) : (CFG.isMobile ? 144 : 233)) : (CFG.isMobile ? 8 : 10)); boost = now + 3000; nextScan = now + 500; } lx = P.x; lz = P.z; }
-    // KHẨN: ô lưới quanh chân (± 2 m) chưa dựng/đang chờ dựng lại, hoặc vật trong 6 m chưa lập chỉ mục → giới hạn ≤ 8 ms mỗi khung
+    if (P) { if (Math.abs(P.x - lx) + Math.abs(P.z - lz) > 12) { warm(isV ? (lastU && lx < 1e8 ? (CFG.isMobile ? 55 : 89) : (CFG.isMobile ? 144 : 233)) : (CFG.isMobile ? 4 : 6)); boost = now + 2000; nextScan = now + 500; } lx = P.x; lz = P.z; }
+    // KHẨN: ô lưới quanh chân (± 2 m) chưa dựng/đang chờ dựng lại, hoặc vật trong 6 m chưa lập chỉ mục → giới hạn ≤ 2,5 ms mỗi khung
     if (P) { let urgent = pending.length > 0 && pending[0].state === 1 && pending[0].d < 6; for (let dx = -2; dx <= 2 && !urgent; dx += 2) for (let dz = -2; dz <= 2 && !urgent; dz += 2) { const k = ck(Math.floor((P.x + dx) / CM), Math.floor((P.z + dz) / CM)); if (!chunks.has(k) || dirty.has(k)) urgent = true; }
-      if (urgent) { plan(); nextPlan = now + 100; work(CFG.isMobile ? 6 : 8); return; } }
+      if (urgent) { plan(); nextPlan = now + 150; work(isV ? 8 : (CFG.isMobile ? 1.8 : 2.5)); return; } }
     const hot = now < boost;
-    if (now >= nextScan) { nextScan = now + (hot ? 500 : nextScan ? SCAN * 1000 : 500); scan(); return; }
-    if (now >= nextPlan) { nextPlan = now + (hot ? 120 : 250); plan(); }
-    work(Math.min(hot ? 8 : 6, BUDGET * Math.min(3, Math.max(1, el / 16.7)) * (hot ? 2 : pending.length > 55 ? 2 : 1)));   // giữ ngân sách va chạm ≤ 8 ms/khung → tránh khung dài cộng dồn khựng
+    if (now >= nextScan) { nextScan = now + (hot ? 650 : nextScan ? SCAN * 1000 : 500); scan(); return; }
+    if (now >= nextPlan) { nextPlan = now + (hot ? 180 : 280); plan(); }
+    work(isV ? 8 : (hot ? 1.6 : BUDGET));   // giữ ngân sách va chạm ≤ 2,5 ms/khung khi không che màn → không tụt 60 FPS
   }
   const stats = () => { let n = 0, q = 0, idx = 0; for (const s of src.values()) { if (s.state === 2) n++; else if (s.state === 1) q++; for (const b of s.b.values()) idx += b.length; } return { chunks: chunks.size, sources: n, queued: q, idx, want: want.length, kb: chunks.size * CN * CN * 8 / 1024 | 0 }; };
   // gỡ lỗi: nguồn nào đang chiếm chunk chứa (x, z) (tên, cha, số lần đổi)

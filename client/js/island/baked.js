@@ -9,6 +9,7 @@
 //   → ngày/đêm/mùa đúng. Lưới có ảnh ánh sáng chỉ giữ 0,382 độ đậm AO đỉnh (bóng tiếp xúc cho nắng). Điện thoại / ?nolm: chỉ AO đỉnh như cũ.
 import * as THREE from 'three';
 import { CFG } from './config.js';
+import { prewarmAny } from './smooth.js';
 
 export const BAKE_K = 0.618;   // độ đậm bóng = 1/φ: màu × (1 − k·(1 − ao))
 
@@ -57,13 +58,13 @@ async function loadLightmap(zone, meta) {
     return { meta: lmMeta, uv, tex, mats: new Map() };
   } catch { return null; }
 }
-function applyLm(L, key, mesh) {
+function applyLm(L, key, mesh, swaps) {
   const e = L.meta.meshes[key], g = mesh.geometry;
   if (!e || e.n !== g.attributes.position.count || e.hash !== geoHash(g) || (e.off + e.n) * 2 > L.uv.length) return false;
   const a = new Float32Array(e.n * 2), s = 1 / 65535;
   for (let i = 0, o = e.off * 2; i < e.n * 2; i++) a[i] = L.uv[o + i] * s;
   g.setAttribute('uv1', new THREE.BufferAttribute(a, 2));
-  mesh.material = lmMaterial(L.mats, mesh.material, L.tex, L.meta.scale || 1.25);
+  swaps.push([mesh, lmMaterial(L.mats, mesh.material, L.tex, L.meta.scale || 1.25)]);
   return true;
 }
 
@@ -77,17 +78,23 @@ export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
   } catch { return { zone, applied: 0, skipped: 0, missing: true }; }
   const L = await loadLightmap(zone, meta);
   let applied = 0, skipped = 0, lit = 0;
+  const swaps = [];
   if (!sliceStart || performance.now() - sliceStart > 16) sliceStart = performance.now();
   for (const { key, mesh } of bakeKeys(root)) {
     if (performance.now() - sliceStart > 4) await nextFrame();   // nhường khung chung mọi khu: ≤ 4 ms/khung (tránh 30 khu tranh setTimeout(0))
     const e = meta.meshes[key], g = mesh.geometry, col = g.attributes.color;
     if (done.has(g)) continue;   // đã áp (vd cầu tàu khi khu dựng lại)
     if (!e || e.n !== g.attributes.position.count || e.hash !== geoHash(g) || e.off + e.n > bin.length) { if (e) skipped++; continue; }
-    const kk = L && applyLm(L, key, mesh) ? (lit++, k * 0.382) : k;   // có ảnh ánh sáng → AO đỉnh chỉ còn bóng tiếp xúc
+    const kk = L && applyLm(L, key, mesh, swaps) ? (lit++, k * 0.382) : k;   // có ảnh ánh sáng → AO đỉnh chỉ còn bóng tiếp xúc
     const c = col.array, isz = col.itemSize;
     for (let v = 0; v < e.n; v++) { const f = 1 - kk * (1 - bin[e.off + v] / 255); c[v * isz] *= f; c[v * isz + 1] *= f; c[v * isz + 2] *= f; }
     col.needsUpdate = true; done.add(g); applied++;
   }
   if (skipped) console.warn(`[baked] ${zone}: ${skipped} lưới đã đổi hình — chạy lại node tools/bake/run.mjs --zone=${zone}`);
+  if (swaps.length) {
+    // Biên dịch trước lightmap shader trên proxy trước khi gán mesh.material mới → tránh khựng 300–760 ms trên khung đầu vẽ lightmap
+    await prewarmAny({ traverse: fn => { for (const [m, lm] of swaps) fn({ isMesh: true, material: lm, geometry: m.geometry, receiveShadow: m.receiveShadow, castShadow: m.castShadow }); } });
+    for (const [m, lm] of swaps) m.material = lm;
+  }
   return { zone, applied, skipped, lit };
 }

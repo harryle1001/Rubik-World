@@ -191,7 +191,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     return Math.max(Y, ctx.terrain.heightAt(x, z));
   };
 
-  function buildPavingGeo() {
+  function* buildPavingGeoSteps() {
     const pos = [], nrm = [], uv = [], col = [], idx = [];
     const cPath = new THREE.Color(STONE_M);
     const cCarpet = new THREE.Color('#eae0cf');
@@ -225,9 +225,12 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
       }
     };
 
-    for (const [u0, u1, v0, v1, kind] of PAVING_RECTS) {
+    for (let ri = 0; ri < PAVING_RECTS.length; ri++) {
+      const [u0, u1, v0, v1, kind] = PAVING_RECTS[ri];
       addSubQuad(u0, u1, v0, v1, kind === 'carpet' ? 0.06 : 0.045, kind === 'carpet');
+      if (ri % 6 === 5) yield;
     }
+    yield;
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
@@ -239,7 +242,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     return geo;
   }
 
-  function buildTrimAndLawns(boxes, cols, cloisterSpots) {
+  function* buildTrimAndLawnsSteps(boxes, cols, cloisterSpots) {
     const b = new Batch();
     const curb = (u0, u1, v0, v1, w, hTop, col) => {
       const y0 = Math.min(hAt(u0, v0), hAt(u1, v1)) - 0.15;
@@ -302,8 +305,8 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
       const [x, z] = toWorld(u, v);
       b.cyl(x, Y + 4.44, z, 0.02, 0.58, '#2d3036', 4, 0.02);
     }
-
-    return b.build();
+    yield;
+    return yield* b.buildSteps();
   }
 
   function buildE8Lanterns(gShared, cloisterSpots) {
@@ -409,6 +412,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     if (built) return;
     const g = new THREE.Group();
     g.name = 'academy-court-dress';
+    g.visible = false;
     ctx.scene.add(g);
 
     const gShared = new THREE.Group(); gShared.name = 'court-shared';
@@ -437,7 +441,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
       normalScale: new THREE.Vector2(0.65, 0.65),
       unique: true,
     });
-    const paveMesh = new THREE.Mesh(buildPavingGeo(), paveMat);
+    const paveMesh = new THREE.Mesh(yield* buildPavingGeoSteps(), paveMat);
     paveMesh.name = 'court-ground-paving';
     paveMesh.userData.noCollide = true;
     paveMesh.receiveShadow = true;
@@ -447,7 +451,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     yield;
 
     // E5 viền đá + bồn cỏ + E7 bệ tượng + E8 cột đèn & ty treo (1 draw call gShared)
-    const trimMesh = new THREE.Mesh(buildTrimAndLawns(boxes, cols, cloisterSpots), toon('#ffffff', { vertexColors: true }));
+    const trimMesh = new THREE.Mesh(yield* buildTrimAndLawnsSteps(boxes, cols, cloisterSpots), toon('#ffffff', { vertexColors: true }));
     trimMesh.name = 'court-ground-trim';
     trimMesh.userData.noCollide = true;
     trimMesh.receiveShadow = true;

@@ -42,7 +42,14 @@ export const SHEET_CSS = `.ecoSheet{position:fixed;z-index:41;left:0;right:0;bot
 const CSS = `#bBag{font-size:21px}`;
 
 export function createBackpack(ctx) {
-  setTimeout(() => ctx.renderer && (warmLootIcons(ctx.renderer, ctx.idle), warmWearIcons(ctx.renderer, ctx.idle)), 3000);   // chụp biểu tượng vật phẩm lúc rảnh (17 món, ~1 ms/món)
+  let warmedIcons = false;
+  const warm = () => {
+    if (warmedIcons || !ctx.renderer) return;
+    warmedIcons = true;
+    warmLootIcons(ctx.renderer, ctx.idle);
+    warmWearIcons(ctx.renderer, ctx.idle);
+    setTimeout(() => { if (el) render(); }, 450);
+  };
   const eco = ctx.eco, acc = ctx.account, pl = ctx.player;
   const st0 = document.createElement('style'); st0.textContent = SHEET_CSS + CSS; document.head.appendChild(st0);
   // nút 🎒 đầu cột phương tiện (bên phải, ngón cái với tới)
@@ -150,6 +157,7 @@ export function createBackpack(ctx) {
   }
   function open(t) {
     if (!P()) { ctx.toast('🎒 Hãy đăng nhập hoặc chơi khách để có cặp sách nhé!', 3000); return; }
+    warm();
     if (t) tab = t; if (el) return render();
     if (pl.vehicle) ctx.vehicles && ctx.vehicles.current && !ctx.vehicles.current.mode.fly && ctx.vehicles.dismount();
     el = document.createElement('div'); el.className = 'ecoSheet'; el.id = 'ecoBag';
@@ -220,7 +228,7 @@ export function createBackpack(ctx) {
   acc.onChange(() => { if (el) render(); });
   const useItems = createUseItems(ctx);
   function update(dt) { dressExtra(false); if (el && dressing) aimCam(); else saveCam = null; useItems.update(dt); }
-  const self = { open, close, toggle, update, render, get isOpen() { return !!el; } };
+  const self = { open, close, toggle, update, render, warm, get isOpen() { return !!el; } };
   ctx.backpack = self;
   return self;
 }

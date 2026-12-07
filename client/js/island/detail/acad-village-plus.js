@@ -361,11 +361,11 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
     [182.5, 72.0, Math.PI, PAL.rubikR.color],
     [182.5, 96.0, Math.PI, AUTUMN_O],
   ];
-  for (const [u, v, ry, col] of extraHouses) {
+  for (let hi = 0; hi < extraHouses.length; hi++) {
+    const [u, v, ry, col] = extraHouses[hi];
     const y = hAt(u, v);
-    if (y < 2.8) continue;
-    const [x, z] = toWorld(u, v);
-    addDetailedHouse(st, gl, glassB, x, y, z, ry, col);
+    if (y >= 2.8) { const [x, z] = toWorld(u, v); addDetailedHouse(st, gl, glassB, x, y, z, ry, col); }
+    if (hi % 2 === 1) yield;
   }
   {
     const ty = hAt(128.0, 26.0);
@@ -429,6 +429,7 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
     const [x, z] = toWorld(u, v);
     addLanternPost(st, gl, x, y, z, ang);
   }
+  yield;
   const kidSpots = [
     [135.2, 52.2, Math.PI, PAL.rubikR.color, PAL.rubikY.color],
     [134.8, 48.8, 0.4, PAL.rubikB.color, PAL.rubikR.color],
@@ -578,18 +579,13 @@ export function* buildVillagePlusSteps(ctx, g, { hAt }) {
   mGlass.userData.noCollide = true;
   mGlass.matrixAutoUpdate = false;
 
-  const parts = [
-    mGround,
-    mStatic,
-    mGlow,
-    mGlass,
-    makeInst(benchProto(), benches, 0.85, 'acad-village-plus-benches', false),
-    makeInst(crateBarrelProto(), crates, 0.55, 'acad-village-plus-crates', false),
-    makeInst(treeProto(), trees, 1.6, 'acad-village-plus-trees', false),
-    makeInst(pineProto(), pines, 1.5, 'acad-village-plus-pines', false),
-    makeInst(bushProto(), bushes, 0.6, 'acad-village-plus-bushes', false),
-    makeInst(flowerStoneProto(), flowers, 0.4, 'acad-village-plus-flowers', true),
-  ].filter(Boolean);
+  const iB = makeInst(benchProto(), benches, 0.85, 'acad-village-plus-benches', false); yield;
+  const iC = makeInst(crateBarrelProto(), crates, 0.55, 'acad-village-plus-crates', false); yield;
+  const iT = makeInst(treeProto(), trees, 1.6, 'acad-village-plus-trees', false); yield;
+  const iP = makeInst(pineProto(), pines, 1.5, 'acad-village-plus-pines', false); yield;
+  const iBu = makeInst(bushProto(), bushes, 0.6, 'acad-village-plus-bushes', false); yield;
+  const iFl = makeInst(flowerStoneProto(), flowers, 0.4, 'acad-village-plus-flowers', true);
+  const parts = [mGround, mStatic, mGlow, mGlass, iB, iC, iT, iP, iBu, iFl].filter(Boolean);
   g.add(...parts);
 }
 export function buildVillagePlus(ctx, g, opts) { for (const _ of buildVillagePlusSteps(ctx, g, opts)); }

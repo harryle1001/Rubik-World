@@ -7,6 +7,7 @@ import { ITEM, ITEMS } from './catalog.js';
 import { wearImg } from './wear-art.js';   // đồ mặc/chổi: hình chụp từ model (mỗi món một kiểu)
 import { ic, priceHtml, vnd } from './wallet.js';
 import { SPAWN } from '../layout.js';
+import { prewarmAny } from '../smooth.js';
 
 const TABS = [['wear', '👕', 'Đồ mặc'], ['use', '🎁', 'Vật phẩm'], ['ride', '🚲', 'Phương tiện'], ['pet', '🐾', 'Thú cưng'], ['gem', '💎', 'Kim cương']];
 const CSS = `#ecoShop .cd.lock{opacity:.92}#ecoShop .gemc{background:linear-gradient(135deg,#fff0f7,#ffe1ef);border-color:#ffb3d6}
@@ -61,6 +62,7 @@ export function createShop(ctx) {
   }
   function open(t, id) {
     if (!acc.profile) { ctx.toast('🛒 Hãy đăng nhập hoặc chơi khách để mua sắm nhé!', 3000); return; }
+    ctx.backpack && ctx.backpack.warm && ctx.backpack.warm();
     if (t === 'loot') t = 'wear'; if (t) tab = t; sel = id || null; open.scroll = !!id; msg = '';
     if (ctx.backpack && ctx.backpack.isOpen) ctx.backpack.close();
     if (!el) {
@@ -130,10 +132,11 @@ export function createShop(ctx) {
   // ---------- quầy 🛒 trước cổng Trường Rubik (model quầy hàng Kenney CC0 có sẵn: prop_stall_red) ----------
   const KX = SPAWN[0] + 8, KZ = SPAWN[1] + 13;
   import('../models.js').then(({ loadModel }) => loadModel('alley/stall-red')).then(m => {
-    if (!m) return; const y = ctx.terrain.heightAt(KX, KZ); m.position.set(KX, y, KZ); m.rotation.y = Math.atan2(SPAWN[0] - KX, SPAWN[1] - KZ); m.scale.setScalar(1.618); ctx.scene.add(m);
+    if (!m) return; const y = ctx.terrain.heightAt(KX, KZ); m.position.set(KX, y, KZ); m.rotation.y = Math.atan2(SPAWN[0] - KX, SPAWN[1] - KZ); m.scale.setScalar(1.618); m.visible = false; ctx.scene.add(m);
     ctx.colliders && ctx.colliders.push({ x: KX, z: KZ, r: 1.3 });
     const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#f0a23a'; g.beginPath(); g.roundRect(4, 4, 248, 88, 21); g.fill(); g.fillStyle = '#2a1a0a'; g.font = '800 44px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🛒 Cửa hàng', 128, 50);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false })); sp.scale.set(2.6, 0.97, 1); sp.position.set(KX, y + 3.4, KZ); ctx.scene.add(sp);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false })); sp.scale.set(2.6, 0.97, 1); sp.position.set(KX, y + 3.4, KZ); sp.visible = false; ctx.scene.add(sp);
+    prewarmAny([m, sp]).then(() => { m.visible = true; sp.visible = true; });
   }).catch(() => {});
   function update() {
     if (el || pl.vehicle) return; const p = pl.pos;

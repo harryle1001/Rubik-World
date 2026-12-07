@@ -21,6 +21,7 @@ import { SPECIES } from './species.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeFlock } from './flocks.js';
 import { createCalls } from './calls.js';
+import { prewarmAny } from '../smooth.js';
 
 const mob = CFG.isMobile, CAP = mob ? 21 : 34, R_ON = mob ? 46 : 60, R_HYS = 13;
 const BAD = /tpose|t pose|pose$|die|death|dying|dead|attack|reset|old_|angry|gettingup|fly$|swim|taunt|salute|loony|sing/i;
@@ -220,7 +221,8 @@ export function createWildlife(ctx) {
       for (const [x, z] of [[x0, z0], [x1, z1]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 4.6, 6), M_WOOD); p.position.set(x, groundY(G, x, z) + 2.3, z); P.add(p); const bar = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.08), M_WOOD); bar.position.set(x, yy + 0.05, z); bar.rotation.y = -a + Math.PI / 2; P.add(bar); }
       const pts = []; for (let i = 0; i <= 8; i++) { const u = i / 8; pts.push(new THREE.Vector3(x0 + (x1 - x0) * u, yy - Math.sin(u * Math.PI) * 0.18, z0 + (z1 - z0) * u)); }
       P.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#2b2633' }))); G.wire = { x0, z0, x1, z1, y: yy, yaw: Math.atan2(x1 - x0, z1 - z0) + Math.PI / 2 }; }
-    mergeStatic(P, G.eggs ? [G.eggs] : []); props.add(P);
+    mergeStatic(P, G.eggs ? [G.eggs] : []);
+    if (P.children.length) { P.visible = false; props.add(P); prewarmAny(P).then(() => { if (G.on) P.visible = true; }); } else props.add(P);
   }
 
   // ───────── bật / tắt nhóm ─────────
@@ -240,7 +242,8 @@ export function createWildlife(ctx) {
       G.members.forEach((A, i) => { let x = G.hx, z = G.hz; for (let k = 0; k < 12; k++) { const a = rnd(0, 6.28), r = rnd(0.5, 2 + S.s * 1.6), tx = G.hx + Math.cos(a) * r, tz = G.hz + Math.sin(a) * r; if (S.k !== 'w' || walkable(G, tx, tz)) { x = tx; z = tz; break; } }
         A.root.position.set(x, groundY(G, x, z), z); A.idx = i; A.ph = i * 2.4; });
     }
-    for (const A of G.members) { scene.add(A.root); actors.push(A); A.st = 'idle'; A.t = S.k === 'w' ? rnd(0.3, 3) : rnd(13, 34); A.go = false; A.hidden = false; }
+    for (const A of G.members) { A.warming = true; A.root.visible = false; scene.add(A.root); actors.push(A); A.st = 'idle'; A.t = S.k === 'w' ? rnd(0.3, 3) : rnd(13, 34); A.go = false; A.hidden = false; }
+    if (G.members.length) prewarmAny(G.members.map(A => A.root)).then(() => { for (const A of G.members) { A.warming = false; if (G.on && !A.hidden) A.root.visible = true; } });
     G.loading = false; if (!G.on) deactivate(G);
   }
   function deactivate(G) {
@@ -306,7 +309,7 @@ export function createWildlife(ctx) {
   }
   function stepActor(A, dt, env) {
     const G = A.G, S = A.S, P = A.root.position, p = env.p, d = Math.hypot(P.x - p.x, P.z - p.z), k = S.k; A.d = d;
-    if (d > 95) { A.root.visible = false; return; } A.root.visible = !A.hidden;
+    if (A.warming || d > 95) { A.root.visible = false; return; } A.root.visible = !A.hidden;
     actorLod(A, A.root, d);
     if (k === 'r' || k === 'b') return stepFlyer(A, dt, env, d);
     if (k === 's') return stepSwimmer(A, dt, env, d);

@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { matV } from '../sample/palette.js';
 import { Batch } from './geo.js';
 import { VILLAGE as V, QUAY, toWorld as tw } from './plan.js';
-import { S, BY_ID, pieceGeo, loadAll, mergeLot, edgeDir, MAX_PIECES } from './village-pieces.js';
+import { S, BY_ID, pieceGeo, loadAll, mergeLot, mergeLotSteps, edgeDir, MAX_PIECES } from './village-pieces.js';
 import { TEMPLATES } from './village-data.js';
 import { createBuilder } from './village-build.js';
 import { freeTex, freeAll } from '../free.js';
@@ -60,10 +60,9 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
   function fillOthers() { for (const _ of fillOthersSteps()); }
 
   // ---------- dựng lưới lô ----------
-  function rebuildLot(L) {
-    L.dirty = false; if (!built) return;
+  function applyLotMesh(L, g) {
+    if (!built) { if (g) g.dispose(); return; }
     if (L.mesh) { built.g.remove(L.mesh); L.mesh.geometry.dispose(); L.mesh = null; }
-    const g = ready ? mergeLot(L.flying && L.flying.size ? L.pieces.filter(p => !L.flying.has(p)) : L.pieces, geos) : null;
     if (g) { const m = new THREE.Mesh(g, matV()); m.position.set(L.x, L.y, L.z); m.castShadow = m.receiveShadow = true; m.updateMatrix(); m.matrixAutoUpdate = false; m.name = 'village-lot-' + L.n; built.g.add(m); L.mesh = m; }
     // va chạm: tường/khối = hộp (đứng lên được nếu thấp); nền/cầu thang/khối = mặt đi (groundExtra)
     for (const b of L.boxes) { const k = ctx.boxes.indexOf(b); if (k >= 0) ctx.boxes.splice(k, 1); }
@@ -75,6 +74,20 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
       if (p.solid === 'floor' || p.solid === 'ramp' || p.solid === 'block') { const key = i + ',' + j; if (!L.cellMap.has(key)) L.cellMap.set(key, []); L.cellMap.get(key).push(pc); }
     }
     ctx.boxes.push(...L.boxes);
+  }
+  function rebuildLot(L) {
+    L.dirty = false; if (!built) return;
+    const g = ready ? mergeLot(L.flying && L.flying.size ? L.pieces.filter(p => !L.flying.has(p)) : L.pieces, geos) : null;
+    applyLotMesh(L, g);
+  }
+  function* rebuildLotSteps(L) {
+    L.dirty = false; L.building = true;
+    try {
+      const list = L.flying && L.flying.size ? L.pieces.filter(p => !L.flying.has(p)) : L.pieces;
+      const g = ready ? yield* mergeLotSteps(list, geos) : null;
+      yield;
+      applyLotMesh(L, g);
+    } finally { L.building = false; }
   }
   const lotAt = (x, z) => { for (const L of lots) if (x >= L.x && x < L.x + V.lw && z >= L.z && z < L.z + V.ll) return L; return null; };
   const prevExtra = ctx.groundExtra;
@@ -165,7 +178,7 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
     if (!built) {   // chưa dựng: chỉ còn lối bay chổi từ bến
       return;
     }
-    for (const L of lots) if (L.dirty && (ready || !L.mesh)) { rebuildLot(L); break; }
+    for (const L of lots) if (L.dirty && !L.building && (ready || !L.mesh)) { if (!builder.active && ctx.slice) ctx.slice(rebuildLotSteps(L)); else rebuildLot(L); break; }
     builder.update(dt);
     const p = ctx.player.pos; if (ctx.player.vehicle || builder.active) return;
     if (Math.hypot(p.x - qx, p.z - qz) < 5 && Math.abs(p.y - QUAY.y) < 3) ctx.offer('🧹 Bay chổi tới Làng Phù Thuỷ Nhỏ', () => goVillage(), 7);

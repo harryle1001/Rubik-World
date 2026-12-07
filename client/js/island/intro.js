@@ -205,7 +205,8 @@ export async function playIntro(ctx, { first = false } = {}) {
     if (done) return; done = true; ctx.intro.tick = null; removeEventListener('keydown', keySkip, true);
     if (window.speechSynthesis) speechSynthesis.cancel();
     blk.style.opacity = 1; await tmo(skip ? 300 : 618);
-    if (built && !G.userData.moved) { SI.stage(null); if (teacher) teacher.model.removeFromParent(); if (ctx.sky) ctx.sky.state.lock = save.lock; if (S) { P.teleport(wake[0], wake[1]); P.pos.y = Math.max(P.pos.y, 1.2); } }
+    SI && SI.stage && SI.stage(null);
+    if (built && !G.userData.moved) { if (teacher) teacher.model.removeFromParent(); if (ctx.sky) ctx.sky.state.lock = save.lock; if (S) { P.teleport(wake[0], wake[1]); P.pos.y = Math.max(P.pos.y, 1.2); } }
     if (built) { unbend(); G.removeFromParent(); G.traverse(o => { if (o.geometry) o.geometry.dispose(); }); geo.dispose(); mats.forEach(m => m.dispose()); pm.dispose(); dot.dispose(); }
     if (music) { music.pause(); music.src = ''; }
     camera.up.set(0, 1, 0); P.root.rotation.set(0, 0, 0);

@@ -278,7 +278,7 @@ document.getElementById('bMenu').onclick = () => school.menu();
 // Đồ trang trí (Quaternius/Kenney CC0): khu cắm trại, hoa, nấm, gốc cây, pha lê quanh đền (khu I rừng & đền, layout.js)
 {
   const [TX, TZ] = TEMPLE_C, ux = Math.SQRT1_2, uz = Math.SQRT1_2, T = (u, v) => [TX + u * uz + v * ux, TZ - u * ux + v * uz];   // u ngang, v hướng về trường
-  const put = (name, x, z, s = 1, ry = 0) => loadModel(name).then(m => { if (!m) return; m.position.set(x, terrain.heightAt(x, z), z); m.scale.setScalar(s); m.rotation.y = ry; scene.add(m); });
+  const put = (name, x, z, s = 1, ry = 0) => loadModel(name).then(m => { if (!m) return; m.position.set(x, terrain.heightAt(x, z), z); m.scale.setScalar(s); m.rotation.y = ry; m.visible = false; scene.add(m); ctx.prewarm ? ctx.prewarm(m).then(() => { m.visible = true; }) : (m.visible = true); });
   const [cfx, cfz] = T(11, 15), [tnx, tnz] = T(15, 18); put('prop-campfire', cfx, cfz, 1.2); put('prop-tent', tnx, tnz, 2.2, -2.3); put('prop-log', ...T(9.2, 17), 1.2, 0.4); put('prop-log', ...T(12.8, 12.6), 1.2, 1.9);
   ctx.colliders.push({ x: cfx, z: cfz, r: 0.8 }, { x: tnx, z: tnz, r: 1.6 });
   for (const [u, v] of [[-6, 5], [6, 5], [-4.5, -6], [4.5, -6]]) put('prop-crystal', ...T(u, v), 1.4, u);
@@ -307,19 +307,31 @@ window.__trailerStepScene = (sceneId, localT, dt = 1 / 60) => {
 };
 }
 function warm() {
+  renderer.debug.checkShaderErrors = false;
   const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer);
   let pw;
   try {
     const mats = renderer.compile(scene, camera);
     pw = new Promise(res => {
       const chk = () => {
-        for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); }
-        if (mats.size) setTimeout(chk, 10); else res();
+        for (const m of mats) {
+          const mp = renderer.properties.get(m);
+          const list = mp && mp.programs ? [...mp.programs.values()] : (mp && mp.currentProgram ? [mp.currentProgram] : []);
+          let ready = true;
+          for (const pg of list) {
+            if (!pg) continue;
+            if (!pg.isReady()) { ready = false; break; }
+            try { pg.getUniforms(); pg.getAttributes(); } catch {}
+          }
+          if (ready) mats.delete(m);
+        }
+        if (mats.size) setTimeout(chk, 16); else res();
       };
-      chk();
+      setTimeout(chk, 50);
     });
   } catch (e) { pw = Promise.resolve(); }
   renderer.setRenderTarget(rt);
+  perf.update(0);
   // biên dịch với render target hậu kỳ (đúng biến thể shader); tải sẵn texture lên GPU (biển chữ canvas, model): lần đầu vật vào khung hình không phải chờ tải ảnh
   const T = new Set(); scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) T.add(v); } });
   for (const t of T) renderer.initTexture(t);
@@ -331,6 +343,7 @@ createDetailN6(ctx, school); // dựng 'spawn-detail' + 'plaza-detail' khi thị
 const perf = ctx.perf = createPerf(ctx); // cắt vật nhỏ ở xa, viền, người/thú ngoài khung hình (perf.js)
 window.__island = ctx; Object.assign(ctx, { sky, post });
 let lastF = 0;
+const warmSeen = new WeakSet();
 function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay trailer (__trailerStep) dùng chung
   const dt = ctx.hitStop > 0 ? (ctx.hitStop -= dt0, dt0 * 0.1) : dt0; // dừng khung (hit-stop 30–60 ms, juice.js) · dt ổn định (motion.js): làm mượt khi FPS dao động, giới hạn bước
   if (ctx.photoMode) { photo.update(dt); post.render(); stats.frame(); return; }   // 📷 chụp ảnh: thế giới đứng yên, chỉ camera tự do
@@ -397,8 +410,8 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   // làm ngay sau khi trường dựng xong + nhân vật đã nạp, khi màn che còn phủ (người chơi không thấy khựng), rồi mới mở màn che
   // biên dịch ĐÚNG biến thể: cảnh vẽ vào render target hậu kỳ (warm()). Sau đó: mỗi 1,6 s, nếu cảnh có vật mới (khu/model nạp thêm,
   // đèn đêm bật…) → biên dịch trước phần mới.
-  if (!ctx.warmed && school.ready && (player.hero || player.heroFailed) && (ctx.warmT = (ctx.warmT || 0) + dt) > 0.382) { ctx.warmed = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob); warm().finally(() => { loading.end(wj); requestAnimationFrame(() => requestAnimationFrame(() => loading.lift())); }); setTimeout(() => loading.lift(), 8000); }   // máy chậm: tối đa 8 s rồi mở màn che
-  else if (ctx.warmed && !ctx.zoneBusy && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + (sky.state.night > 0.5); if (sig !== ctx.warmSig && !ctx.mgActive) { const full = ctx.warmSig && ctx.warmSig.split(':')[1] !== sig.split(':')[1]; ctx.warmSig = sig; ctx.prewarm(scene, full); } }   // chỉ phần CHƯA biên dịch, chia nhiều khung (smooth.js); đổi đêm/ngày: xét lại hết (đèn → biến thể mới)   // đang chơi mini game: không biên dịch đồ của game (thoát game dispose vật liệu giữa lúc compileAsync → lỗi isReady)
+  if (!ctx._warmStarted && school.ready && (player.hero || player.heroFailed) && (ctx.warmT = (ctx.warmT || 0) + dt) > 0.382) { ctx._warmStarted = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob); warm().finally(() => { renderer.debug.checkShaderErrors = false; ctx.warmed = true; ctx.qHold = 2; for (const ch of scene.children) warmSeen.add(ch); loading.end(wj); requestAnimationFrame(() => requestAnimationFrame(() => loading.lift())); }); setTimeout(() => { renderer.debug.checkShaderErrors = false; ctx.warmed = true; loading.lift(); }, 8000); }   // máy chậm: tối đa 8 s rồi mở màn che
+  else if (ctx.warmed && !ctx.zoneBusy && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + (sky.state.night > 0.5); if (sig !== ctx.warmSig && !ctx.mgActive) { const full = ctx.warmSig && ctx.warmSig.split(':')[1] !== sig.split(':')[1]; ctx.warmSig = sig; if (full) { for (const ch of scene.children) warmSeen.add(ch); ctx.prewarm(scene, true); } else { const added = scene.children.filter(ch => !warmSeen.has(ch)); for (const ch of added) warmSeen.add(ch); if (added.length) ctx.prewarm(added, false); } } }   // chỉ phần CHƯA biên dịch, chia nhiều khung (smooth.js); đổi đêm/ngày: xét lại hết (đèn → biến thể mới)   // đang chơi mini game: không biên dịch đồ của game (thoát game dispose vật liệu giữa lúc compileAsync → lỗi isReady)
   // bóng đổ thưa (điện thoại): vẽ lại bản đồ bóng mỗi 2 khung (cây/nhà đứng yên; người/xe ở 30 Hz vẫn mượt) → pass bóng tốn ½
   if (ctx.shadowHold) renderer.shadowMap.autoUpdate = false;   // trong không gian kín (Đại sảnh phép): giữ nguyên bóng, không vẽ lại cả thế giới
   else if (CFG.isMobile) { renderer.shadowMap.autoUpdate = false; if ((ctx.shF = (ctx.shF || 0) + 1) % 2 === 1) renderer.shadowMap.needsUpdate = true; }

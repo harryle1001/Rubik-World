@@ -98,6 +98,8 @@ function fitGeo(p, g) {
   g.computeBoundingBox(); g.computeBoundingSphere(); return g;
 }
 const geoCache = new Map();
+let bakeQ = Promise.resolve();
+const nextFrame = () => new Promise(r => typeof requestAnimationFrame === 'function' ? requestAnimationFrame(r) : setTimeout(r, 0));
 /** Lưới chuẩn của mảnh (Promise). tower trả { body, cap } */
 export function pieceGeo(id) {
   if (geoCache.has(id)) return geoCache.get(id);
@@ -105,8 +107,16 @@ export function pieceGeo(id) {
   const job = p.fit === 'cube'
     ? Promise.resolve((() => { const g = new THREE.BoxGeometry(S * 0.96, S * 0.96, S * 0.96).toNonIndexed().translate(0, S * 0.48, 0); g.deleteAttribute('uv'); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); g.computeBoundingBox(); return g; })())
     : Promise.all([loadModel(p.model), p.cap ? loadModel(p.cap) : null]).then(([a, b]) => {
-      if (!a) return null; const body = fitGeo(p, bake(a));
-      if (!b) return body; const cap = fitGeo({ fit: 'cap' }, bake(b)); cap.translate(0, S, 0); cap.computeBoundingBox(); return { body, cap };
+      if (!a) return null;
+      const run = bakeQ.then(async () => {
+        await nextFrame();
+        const body = fitGeo(p, bake(a));
+        if (!b) return body;
+        await nextFrame();
+        const cap = fitGeo({ fit: 'cap' }, bake(b)); cap.translate(0, S, 0); cap.computeBoundingBox(); return { body, cap };
+      });
+      bakeQ = run.catch(() => {});
+      return run;
     });
   geoCache.set(id, job); return job;
 }
@@ -125,9 +135,10 @@ export function pieceMatrix(pc, out = new THREE.Matrix4()) {
   return out.compose(_p, _q, _s);
 }
 const _c = new THREE.Color();
-/** gộp danh sách mảnh → 1 BufferGeometry (đồng bộ: lưới mảnh phải nạp xong) — trả null nếu rỗng */
-export function mergeLot(list, geos) {
+/** gộp danh sách mảnh theo từng khung → 1 BufferGeometry */
+export function* mergeLotSteps(list, geos, chunk = 16) {
   const parts = [], has = new Set(list.filter(p => p[0] === 'tower').map(p => p[1] + ',' + p[2] + ',' + p[3]));
+  let k = 0;
   for (const pc of list) {
     const G = geos[pc[0]]; if (!G) continue; const m = pieceMatrix(pc, M.clone());
     const add = src => {
@@ -136,9 +147,26 @@ export function mergeLot(list, geos) {
       parts.push(g);
     };
     if (G.body) { add(G.body); if (!has.has(pc[1] + ',' + pc[2] + ',' + (pc[3] + 1))) add(G.cap); } else add(G);
+    if (++k % chunk === 0) yield;
   }
   if (!parts.length) return null;
+  if (parts.length > 24) {
+    yield;
+    const sub = [];
+    for (let i = 0; i < parts.length; i += 24) {
+      const sl = parts.slice(i, i + 24);
+      sub.push(sl.length > 1 ? mergeGeometries(sl) : sl[0]);
+      if (i + 24 < parts.length) yield;
+    }
+    const g = sub.length > 1 ? mergeGeometries(sub) : sub[0]; g.computeBoundingSphere(); return g;
+  }
+  yield;
   const g = mergeGeometries(parts); g.computeBoundingSphere(); return g;
+}
+/** gộp danh sách mảnh → 1 BufferGeometry (đồng bộ: lưới mảnh phải nạp xong) — trả null nếu rỗng */
+export function mergeLot(list, geos) {
+  const it = mergeLotSteps(list, geos, 1e9);
+  for (;;) { const r = it.next(); if (r.done) return r.value; }
 }
 /** hộp bao (khung lô) của 1 mảnh — dùng để chạm chọn khi xoá */
 export function pieceBox(pc, geos, out = new THREE.Box3()) {

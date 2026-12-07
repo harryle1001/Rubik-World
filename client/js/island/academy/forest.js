@@ -37,7 +37,7 @@ export function createForest(ctx) {
 
   // ---------- trồng cây (1 lần, vào bộ instancing chung của terrain.js: có LOD + cắt theo khung nhìn, không thêm draw call) ----------
   const giants = [];   // [x, y, z, cao]
-  function plant() {
+  function* plantSteps() {
     s = 610; const tints = ['#9b7fd4', '#7a6fd0', '#6fc7c0', '#e59ac9', '#5fae8c', '#8fd1a8'], add = {}, cols = ctx.colliders;
     const put = (kind, u, v, sc, col) => { const [x, z] = toWorld(u, v), y = H(u, v) - 0.3; (add[kind] = add[kind] || []).push([x, y, z, sc, rnd() * 6.28, col]); cols.push({ x, z, r: (kind === 'pine' ? 0.1 : 0.13) * sc }); return [x, y, z]; };
     for (let i = 0; i < 8; i++) {   // 8 cổ thụ khổng lồ theo góc vàng quanh hồ, tránh vách thác + đường mòn
@@ -47,18 +47,22 @@ export function createForest(ctx) {
         const sc = 26 + (i % 3) * 8, p = put(i % 2 ? 'round' : 'oak', u, v, sc, tints[i % tints.length]); giants.push([...p, sc * (i % 2 ? 1.5 : 1.23)]); break;
       }
     }
+    yield;
     const N = M ? 89 : 144;
     for (let k = 0; k < N * 6 && Object.values(add).reduce((a, b) => a + b.length, 0) < N + giants.length; k++) {
+      if (k % 89 === 88) yield;
       const a = rnd() * 6.283, r = Math.sqrt(rnd()) * FOREST.r, u = FOREST.u + Math.cos(a) * r, v = FOREST.v + Math.sin(a) * r;
       if (forestDist(u, v) > -13 || lakeR(u, v) < FL.ring + 13 || cliffD(u, v) < CLIFF.cr + 4 || pathDist(u, v) < 6) continue;
       if (H(u, v) < 2) continue;
       const q = rnd(), kind = q < 0.34 ? 'oak' : q < 0.6 ? 'round' : q < 0.8 ? 'birch' : 'pine';
       put(kind, u, v, (kind === 'pine' ? 4.2 : 5.5) + rnd() * 4, tints[Math.floor(rnd() * tints.length)]);
     }
-    for (const k in add) terrain.nature.add(k, add[k]);
+    yield;
+    for (const k in add) { terrain.nature.add(k, add[k]); yield; }
     const ferns = [], tufts = [];
     for (let k = 0; k < (M ? 144 : 233); k++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * (FOREST.r - 21), u = FOREST.u + Math.cos(a) * r, v = FOREST.v + Math.sin(a) * r, [x, z] = toWorld(u, v), y = H(u, v); if (y < 1.8 || lakeR(u, v) < FL.ring + 4 || pathDist(u, v) < 3) continue; (k % 2 ? ferns : tufts).push([x, y, z, 2.6 + rnd() * 2, rnd() * 6.28, k % 3 ? '#5a9f4c' : '#7a6fd0']); }
-    terrain.nature.add('fern', ferns); terrain.nature.add('tuft', tufts);
+    yield;
+    terrain.nature.add('fern', ferns); yield; terrain.nature.add('tuft', tufts);
   }
 
   // ---------- dải đường mòn bám đất (1 lưới) ----------
@@ -79,7 +83,7 @@ export function createForest(ctx) {
     if (F || building) return;
     building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1;
     try {
-      if (!planted) { plant(); planted = true; yield; }
+      if (!planted) { yield* plantSteps(); planted = true; yield; }
       s = 987;
       const group = new THREE.Group(); group.name = 'academy-forest'; group.visible = false;
       // nền: dải lưới tiếp nối lưới đảo (mép v = −GRID.V)
@@ -154,9 +158,12 @@ export function createForest(ctx) {
       yield;
       yield* buildForestDetailSteps(ctx, group);
       scene.add(group);
-      F = { group, glowMat, glowMush, runeMat, mist, ms, fp, fg, fmat, seed, setVines, fl, fcol, get flowers() { return flowers; }, lampPts: glowP };
-      for (const p of plugs) p.build && p.build(F);
-      applyBaked('academy-forest', group);
+      const F0 = { group, glowMat, glowMush, runeMat, mist, ms, fp, fg, fmat, seed, setVines, fl, fcol, get flowers() { return flowers; }, lampPts: glowP };
+      for (const p of plugs) { if (!group.parent) { unbuild(); return; } if (p.buildSteps) yield* p.buildSteps(F0); else if (p.build) p.build(F0); yield; }
+      if (!group.parent) return;
+      F = F0;
+      applyBaked('academy-forest', group); yield;
+      if (!F || group.parent !== scene) return;
       const leaves = [];
       group.traverse(ob => { if (ob !== group && ob.visible && (ob.isMesh || ob.isInstancedMesh || ob.isPoints || ob.isLine)) { leaves.push(ob); ob.visible = false; } });
       const pw = ctx.prewarm ? ctx.prewarm(group) : Promise.resolve();
@@ -164,6 +171,7 @@ export function createForest(ctx) {
         if (!F || group.parent !== scene) { ctx.zoneBusy = Math.max(0, (ctx.zoneBusy || 1) - 1); building = false; return; }
         group.visible = true;
         const step = () => {
+          if (!F || group.parent !== scene) { ctx.zoneBusy = Math.max(0, (ctx.zoneBusy || 1) - 1); building = false; return; }
           for (let k = 0; k < 3 && leaves.length; k++) { const ob = leaves.shift(); if (ob.parent) ob.visible = true; }
           if (leaves.length) requestAnimationFrame(step);
           else { ctx.zoneBusy = Math.max(0, (ctx.zoneBusy || 1) - 1); building = false; }

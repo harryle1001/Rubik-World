@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { loadModel } from '../models.js';
 import { loadHero, STUDENTS } from '../characters.js';
 import { toon } from '../style.js';
-import { signBoard } from './guide.js';
+import { signBoardSteps } from './guide.js';
 import { CFG } from '../config.js';
 import { freeTex, freeAll } from '../free.js';
 
@@ -105,7 +105,7 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
     }
     yield;
     signs.push({ ...(() => { const p = W(-124, 7.4); return { x: p.x, y: Y, z: p.z }; })(), ry: 0, t: '✨ PHỐ PHÉP THUẬT MỚI ✨\n8 tiệm · quảng trường đài phun nước' });
-    g.add(signBoard(signs));
+    yield* signBoardSteps(signs, {}, s => g.add(s));
     // module → InstancedMesh (giãn từng món + làm nóng trước khi hiện)
     const entries = [...inst], pause = () => new Promise(r => requestAnimationFrame(r));
     Promise.resolve().then(async () => {

@@ -179,6 +179,7 @@ export function* buildDetailSteps(ctx, root) {
   for (const [u, v, ry, rCol, nBoxes] of cottages) {
     const [x, z] = toWorld(u, v);
     buildCottage(st, gl, x, hAt(u, v), z, ry, rCol, nBoxes);
+    yield;
   }
 
   // 3. Giếng đá giữa sân vườn trước nhà gỗ (u = 134,5, v = 54,0)
@@ -195,9 +196,11 @@ export function* buildDetailSteps(ctx, root) {
     [146.5, 57.2, -Math.PI / 2, PAL.rubikB.color],
     [154.5, 57.2, -Math.PI / 2, PAL.rubikR.color],
   ];
-  for (const [u, v, ry, col] of stalls) {
+  for (let si = 0; si < stalls.length; si++) {
+    const [u, v, ry, col] = stalls[si];
     const [sx, sz] = toWorld(u, v);
     buildStall(st, sx, hAt(u, v), sz, ry, col);
+    if (si % 2 === 1) yield;
   }
 
   // 5. Hai mươi tám đoạn hàng rào cọc trắng (2,6 × 0,8 × 0,1 m ≤ 30) bao sân cỏ & viền ngoài Lô 0 (chừa lối vào rộng)

@@ -34,10 +34,11 @@ export function createAnimals(ctx) {
       model.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(model); const h = box.max.y - box.min.y || 1; model.scale.setScalar(S.size / h); model.position.y = -box.min.y * S.size / h;
       model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.userData.animal = S; } });
       addOutline(model); const outlines = []; model.traverse(o => { if (o.userData.outline && isOutlineMat(o.material)) outlines.push(o); });
-      const [x, z] = land(S.beach); root.position.set(x, terrain.heightAt(x, z), z); scene.add(root);
+      const [x, z] = land(S.beach); root.position.set(x, terrain.heightAt(x, z), z); root.visible = false; scene.add(root);
       const anim = animator(model, g.animations, clean);
-      const A = { S, root, anim, target: null, tgt: new THREE.Vector3(), wait: Math.random() * 4, rot: Math.random() * 6.28, fleeing: false, outlines, outlineOn: true, an: { tick: i }, sp: 0, kr: { v: 0 }, ks: { v: 0 }, idle: S.idle[0] };
+      const A = { S, root, anim, target: null, tgt: new THREE.Vector3(), wait: Math.random() * 4, rot: Math.random() * 6.28, fleeing: false, outlines, outlineOn: true, an: { tick: i }, sp: 0, kr: { v: 0 }, ks: { v: 0 }, idle: S.idle[0], warming: !!ctx.prewarm };
       anim.play(S.idle[0], 0); list.push(A);
+      if (A.warming) ctx.prewarm(root).then(() => { A.warming = false; });
     });
   }); };
 
@@ -61,7 +62,7 @@ export function createAnimals(ctx) {
     }
     for (const A of list) {
       const d = A.root.position.distanceTo(p);
-      if (d > 70) { A.root.visible = false; continue; } A.root.visible = true; // ở xa: không cập nhật (LOD)
+      if (A.warming || d > 70) { A.root.visible = false; continue; } A.root.visible = true; // ở xa: không cập nhật (LOD)
       actorLod(A, A.root, d); // viền, bóng đổ chỉ cho thú gần (LOD chung với người: characters.js)
       // để ý người chơi: đứng lại, quay nhìn khi người chơi tới gần (trước khi bỏ chạy)
       if (!A.target && !A.fleeing && d < (A.S.shy || 4) * 1.8) A.rot = dampAngle(A.rot, Math.atan2(p.x - A.root.position.x, p.z - A.root.position.z), A.kr, T.slow, dt, 3);

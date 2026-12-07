@@ -22,7 +22,7 @@ const ground = (u, v) => { const [x, z] = toWorld(u, v); return heightLocal(u, v
 // Mặt: [trục ('u' = tường vuông góc trục u), toạ độ mặt tường, hướng vào sân, a0, a1, khe [[a, b]]]; mặt dọc u cắt bớt D 2 đầu để gặp mặt ngang ở góc.
 const CLO = { S: 5.5, H: 6.2, p: 0.34, t: 0.55, D: 3.4, rise: 1.4 };
 const CLO_ARCH = archGeo(CLO.S, CLO.H, CLO.p, CLO.t), CLO_ROOF = '#5a6470', CLO_PAVE = '#bdb3a2', CLO_PLINTH = '#8f877b';
-function cloister(det, solid, X, T) {
+function* cloisterSteps(det, solid, X, T, slice = false) {
   const fu = X.u1 - T, bu = X.u0 + T, wv = -X.hv + T, ev = X.hv - T, D = CLO.D, ps = L.pass + 1.2, Lb = L.library, Bg = L.bridge;
   const faces = [
     ['u', fu, -1, -32, 32, [[-L.gate - 0.6, L.gate + 0.6], [-16.4, -11.6]]], ['u', bu, 1, -32, 32, [[-L.back - 0.6, L.back + 0.6]]],
@@ -59,6 +59,7 @@ function cloister(det, solid, X, T) {
       }
       void mid;
     }
+    if (slice) yield;
   }
 }
 
@@ -74,12 +75,12 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
   range(X.u0, X.u1, X.hv - T, X.hv, H, 8, [], 8, 1);                                                 // dãy đông
   yield;
   // --- 2 dãy ngăn 3 sân (lối qua giữa) ---
-  range(X.u0 + T, X.u1 - T, -40, -32, 13, 5, [[-L.pass, L.pass]]);
+  range(X.u0 + T, X.u1 - T, -40, -32, 13, 5, [[-L.pass, L.pass]]); if (!far) yield;
   range(X.u0 + T, X.u1 - T, 32, 40, 13, 5, [[-L.pass, L.pass]]);
   yield;
-  if (det && B.fr) { cloister(B.fr, solid, X, T); yield; }
+  if (det && B.fr) { yield* cloisterSteps(B.fr, solid, X, T, !far); yield; }
   // --- tháp ---
-  let tn = 0; for (const [u, v, r, h, rh] of TOWERS) { tower(u, v, r, h, rh, h > 40 ? C_ROOF : C_ROOF_G, h > 30 || Math.abs(v) < 20); if (++tn % 3 === 0) yield; }
+  for (const [u, v, r, h, rh] of TOWERS) { tower(u, v, r, h, rh, h > 40 ? C_ROOF : C_ROOF_G, h > 30 || Math.abs(v) < 20); if (!far) yield; }
   yield;
   // --- khối mái chồng lớp + tháp góc nhỏ trên nóc → bóng mái nhiều cấp ---
   for (const m of L.masses) K.mass(...m);
@@ -90,12 +91,14 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
   K.curtain(Cw, { front: [[-133.5, -126.5], [-L.gate, L.gate], [123.6, 131.2]],   // khe tây: đường Tàu Pha Lê (train/route.js B_V = −130) · khe đông: cổng Phố Phép Thuật
    // (trước: tường thấp nhìn thấy nhưng hộp va chạm cao 5 m → tường tàng hình, không vào được hẻm từ bến; unify.js thêm bậc đá 2 bên)
  back: [[-L.back, L.back]], west: [[Bg0.u - Bg0.w - 1, Bg0.u + Bg0.w + 1]], east: [] });
-  for (const [u, v] of WATCH.at) { K.watch(u, v, WATCH.r, WATCH.h); yield; }
+  if (!far) yield;
+  for (const [u, v] of WATCH.at) { K.watch(u, v, WATCH.r, WATCH.h); if (!far) yield; }
   // --- cầu cạn nhiều nhịp vòm: đường băng → cổng sau (nhánh A dọc v, nhánh B dọc u); đầu cầu cao hơn đất 0,1 m (≤ 0,3: bước lên được — trước 0,3 + dốc đất = 0,36 m → chặn) ---
   const vw = VIA.w, yA0 = ground(VIA.uA, VIA.vA0) + 0.1, sl = (Y - yA0) / (-vw - VIA.vA0 + VIA.uB1 - VIA.uA - vw), yC = yA0 + (-vw - VIA.vA0) * sl;
-  K.arcade('v', VIA.vA0, -vw, VIA.uA, yA0, yC, vw);                 // nhánh A
+  K.arcade('v', VIA.vA0, -vw, VIA.uA, yA0, yC, vw); if (!far) yield;                 // nhánh A
   K.arcade('v', -vw, vw, VIA.uA, yC, yC, vw, [-1]);                 // chiếu nghỉ ở góc (mở về phía nhánh B)
   wall.box(vw - 0.5, vw, yC, yC + 1.1, VIA.uA - vw, VIA.uA + vw, C_WALL_D); solid(VIA.uA - vw, VIA.uA + vw, vw - 0.5, vw, yC + 1.1);
+  if (!far) yield;
   K.arcade('u', VIA.uA + vw, VIA.uB1 + 1, 0, yC, Y + sl, vw);       // nhánh B → mép vách, cổng sau
   // tháp thiên văn: thân dưới r 8 tới 55 m, ban công r 10,5, thân trên r 6 tới 89 m, mái nón 21 m
   yield;
@@ -241,7 +244,9 @@ export function* buildCastleSteps(ctx) {
   const detail = add(yield* B.det.buildSteps(), stone, true), hallRoof = add(yield* B.hallRoof.buildSteps(), stone, true);
   yield;
   add(yield* B.fr.buildSteps(), stone, false).name = 'academy-cloister';   // không đổ bóng: thêm 0 lần vẽ ở pass bóng
-  const merl = instMesh(MERLON, C_WALL_D, inst.merlon, stone), arch = instMesh(ARCH_GEO, C_WALL, inst.arch, stone);   // răng cưa · nhịp vòm (instancing)
+  const merl = instMesh(MERLON, C_WALL_D, inst.merlon, stone);
+  yield;
+  const arch = instMesh(ARCH_GEO, C_WALL, inst.arch, stone);   // răng cưa · nhịp vòm (instancing)
   g.add(merl, arch);
   yield;
   add(B.glow.build(), mat('lampGlow'), false);
@@ -283,7 +288,7 @@ export function* buildCastleSteps(ctx) {
     cand.forEach((c, i) => { const y = c.y + Math.sin(t * 0.9 + c.ph) * 0.25; o.position.set(c.v, y, c.u); o.updateMatrix(); wax.setMatrixAt(i, o.matrix); o.position.y = y + 0.25; o.updateMatrix(); flame.setMatrixAt(i, o.matrix); });
     wax.instanceMatrix.needsUpdate = flame.instanceMatrix.needsUpdate = true;
   };
-  placeFlags(0); placeCandles(0);
+  placeFlags(0); yield; placeCandles(0);
   yield; yield* buildCastleDetailSteps(ctx, g);
   // hộp va chạm → toạ độ thế giới
   const boxes = local.map(b => { const [x0, z0] = toWorld(b.u0, b.v0), [x1, z1] = toWorld(b.u1, b.v1); return { x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), top: b.top }; });

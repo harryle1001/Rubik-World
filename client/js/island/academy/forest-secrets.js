@@ -80,6 +80,7 @@ export function createSecrets(ctx, forest, magic) {
     if (n === 13 && !gotAll) { gotAll = found.__all = true; save(KEY, found); magic.setMana && magic.setMana(magic.mana + 89); setTimeout(() => ctx.toast('🌟 Em đã tìm đủ <b>13 bí mật</b> của Rừng Phép Thuật! Khu rừng tặng em <b>+89 năng lượng phép</b>. Em là <b>Nhà thám hiểm rừng</b> thật sự!', 7000), 7500); }
     refreshHints();
   }
+  function build(F) { for (const _ of buildSteps(F)); }
   ctx.forestEvent = ev => { if (ev.startsWith('friend-')) { discover('friend'); if (ev === 'friend-firebird') collect('feather'); } else discover(ev); };
   // móc nối rỗng cho lớp Pha Chế / nhà kính (chưa có): đọc kho, nghe sự kiện
   ctx.academyIngredients = { get: () => ({ ...bag }), list: INGR.map(i => ({ id: i.id, icon: i.icon, name: i.name })), use(id) { if (!bag[id]) return false; bag[id]--; save(IKEY, bag); return true; } };
@@ -92,8 +93,8 @@ export function createSecrets(ctx, forest, magic) {
 
   // ---------- dựng: vòng nấm tiên, vòng đá cổ, hốc đá sau thác, đốm gợi ý ----------
   const W = (u, v) => toWorld(u, v), hintPos = [];
-  function build(F) {
-    tree.build();
+  function* buildSteps(F) {
+    yield* tree.buildSteps();
     const g = new THREE.Group(); g.name = 'forest-secrets'; F.group.add(g); S = { g };
     const ring = []; for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2, u = FAIRY[0] + Math.cos(a) * 3.4, v = FAIRY[1] + Math.sin(a) * 3.4, [x, z] = W(u, v); ring.push([x, H(u, v) - 0.05, z, 2.6 + (k % 3) * 0.4, a]); }
     placeKit(g, 'mushroom_red', ring, { shadow: false }).then(ims => ims.forEach(im => { const m = im.material.clone(); m.emissive = new THREE.Color('#ff7ad9'); m.emissiveIntensity = 0.5; im.material = m; S && (S.fairy = m); }));
@@ -109,6 +110,7 @@ export function createSecrets(ctx, forest, magic) {
     S.hint = new THREE.Points(hg, new THREE.PointsMaterial({ size: 1.1, map: glowTex, color: '#e6d6ff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 })); S.hint.frustumCulled = false; S.hp = hp; S.hg = hg; g.add(S.hint);
     refreshHints();
   }
+  function build(F) { for (const _ of buildSteps(F)); }
   function secretPos(sc) {
     if (sc.at) { const [x, z] = W(...sc.at); return [x, z]; }
     if (sc.tree !== undefined && forest.giants[sc.tree]) { const [x, , z] = forest.giants[sc.tree]; return [x, z]; }
@@ -173,5 +175,5 @@ export function createSecrets(ctx, forest, magic) {
   setTimeout(mapPanel, 1000); addEventListener('keydown', e => { if (e.code === 'KeyM') mapPanel(); });
   document.addEventListener('click', e => { if (e.target && e.target.id === 'bMap') mapPanel(); }, true);
 
-  return { build, unbuild, update, discover, found, get count() { return count(); } };
+  return { build, buildSteps, unbuild, update, discover, found, get count() { return count(); } };
 }

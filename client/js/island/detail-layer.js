@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { PHI } from './layout.js';
 import { CFG } from './config.js';
 
-const NEAR = PHI ** 5, SHOW = CFG.isMobile ? 34 : 55, HIDE = SHOW * Math.sqrt(PHI), SCAN = 3;
+const NEAR = PHI ** 5, SHOW = CFG.isMobile ? 34 : 42, HIDE = SHOW * Math.sqrt(PHI), SCAN = 3;
 const _s = new THREE.Sphere(), _b = new THREE.Box3();
 
 export function createDetailLayer(ctx) {
@@ -24,15 +24,23 @@ export function createDetailLayer(ctx) {
     if (!_b.isEmpty()) { _b.getBoundingSphere(_s); e.c.copy(_s.center); e.r = _s.radius; }
     e.ch = e.g.children.length;
   }
+  const setVis = e => {
+    if (e.warming) { e.g.visible = false; return; }
+    const m = mode(), P = ctx.player && ctx.player.pos;
+    if (m === 2) e.g.visible = false;
+    else if (m === 1 && P) { const d = P.distanceTo(e.c); e.g.visible = d <= NEAR || d - e.r <= SHOW; }   // tránh loé 1–7 khung khi khu xa vừa tải
+    else e.g.visible = true;
+  };
   // tâm + bán kính của group tính lúc đăng ký (và khi số con đổi, vd bonus.js gắn thêm); group trống → bán kính 0
   function add(g) {
     if (seen.has(g)) return; seen.add(g);
     g.traverse(o => { if (o.isMesh && o.castShadow) o.castShadow = false; });
-    const e = { g, c: new THREE.Vector3(), r: 0, ch: 0 };
+    const e = { g, c: new THREE.Vector3(), r: 0, ch: 0, warming: !!ctx.prewarm };
     fit(e); list.push(e);
-    const m = mode(), P = ctx.player && ctx.player.pos;
-    if (m === 2) g.visible = false;
-    else if (m === 1 && P) { const d = P.distanceTo(e.c); g.visible = d <= NEAR || d - e.r <= SHOW; }   // tránh loé 1–7 khung khi khu xa vừa tải
+    if (e.warming) {
+      g.visible = false;
+      ctx.prewarm(g).then(() => { e.warming = false; if (inScene(g)) setVis(e); });
+    } else setVis(e);
   }
   const pending = [];
   function scan() {
@@ -44,14 +52,16 @@ export function createDetailLayer(ctx) {
     ctx.scene.traverse(o => { if (o.userData && o.userData.detail && !seen.has(o)) pending.push(o); });
   }
   function update(dt) {
-    if (pending.length) { const o = pending.shift(); if (o && inScene(o) && !seen.has(o)) { add(o); ctx.prewarm && ctx.prewarm(o); } }
+    if (pending.length) { const o = pending.shift(); if (o && inScene(o) && !seen.has(o)) add(o); }
     if ((tScan -= dt) <= 0) { tScan = SCAN; scan(); }
     const m = mode(), n = list.length; if (!n) return;
-    if (m !== 1) { const v = m === 0; for (const e of list) if (e.g.visible !== v) e.g.visible = v; return; }   // cả group mới quét được
+    if (m !== 1) { const v = m === 0; for (const e of list) if (!e.warming && e.g.visible !== v) e.g.visible = v; return; }   // cả group mới quét được
     const P = ctx.player && ctx.player.pos; if (!P) return;
     const k = Math.max(1, Math.ceil(n / 8));
     for (let j = 0; j < k; j++) {
-      const e = list[cur = (cur + 1) % n], d = P.distanceTo(e.c), edge = d - e.r;
+      const e = list[cur = (cur + 1) % n];
+      if (e.warming) continue;
+      const d = P.distanceTo(e.c), edge = d - e.r;
       e.g.visible = d <= NEAR || edge <= (e.g.visible ? HIDE : SHOW);
     }
   }

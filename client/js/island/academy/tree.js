@@ -55,7 +55,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
   }
   let seed = 1618; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // ngẫu nhiên cố định
 
-  function build() {
+  function* buildSteps() {
     if (g) return;
     seed = 1618;
     const [wx, wz] = toWorld(C.at.u, C.at.v), gy = Math.max(Y, ctx.terrain.heightAt(wx, wz)) - 0.1;
@@ -78,12 +78,14 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
       for (const s of [-0.42, 0.42]) tube(b, p1, [Math.cos(a + s) * (Lk + 5), y1 + 3.5, Math.sin(a + s) * (Lk + 5)], 0.45, 0.18, bark, 5);
     }
     for (const a of [0.9, 4.1]) tube(b, [0, 13.5, 0], [Math.cos(a) * 4, 25, Math.sin(a) * 4], 1.0, 0.4, bark, 6);
+    yield;
     // tán: 55 chùm lá trên vòm, xếp theo góc vàng (tâm vòm 30 m, mép 21 m, đỉnh lá ≈ 34 m)
     const greens = ['#4f8a3c', '#5f9a44', '#3f7434', '#6fa84a', '#467f39'], clumps = [];
     for (let i = 0; i < 55; i++) {
       const r = (R - 2.5) * Math.sqrt((i + 0.5) / 55), a = i * GA, y = 21 + 9 * (1 - (r / R) ** 2), s = 4.2 + rnd() * 1.8;
       b.add(new THREE.IcosahedronGeometry(1, 0), greens[i % 5], Math.cos(a) * r, y, Math.sin(a) * r, rnd() * 6, 0, 0, s, s * 0.62, s);
       clumps.push([Math.cos(a) * r, y, Math.sin(a) * r, s]);
+      if (i % 15 === 14) yield;
     }
     // rễ phụ buông: 3 sợi / cành chính + sợi rủ từ mép tán; 4 rễ chạm đất thành cột (va chạm)
     const props = [];
@@ -95,6 +97,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
       }
     });
     for (let i = 0; i < 13; i++) { const [x, y, z, s] = clumps[42 + (i % 13)]; tube(b, [x, y - s * 0.5, z], [x * 1.02, 4 + rnd() * 8, z * 1.02], 0.09, 0.06, rootC, 4, true); }
+    yield;
     // mặt hiền trên thân (nhìn về +z): bướu gỗ làm nền mặt, hốc mắt, lòng trắng, con ngươi, mũi mấu gỗ, má, môi cười
     const FZ = 2.12, eyeY = 7.4, EX = 0.8;
     b.add(new THREE.SphereGeometry(1, 10, 8), barkL, 0, 6.6, FZ, 0, 0, 0, 1.9, 2.47, 0.86);
@@ -107,7 +110,8 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
     }
     b.add(new THREE.ConeGeometry(0.3, 0.75, 6).rotateX(Math.PI / 2), barkD, 0, 6.55, 3.18);
     b.add(new THREE.TorusGeometry(0.55, 0.09, 4, 10, Math.PI), '#4e3624', 0, 5.62, 2.94, 0, 0, Math.PI);
-    const body = new THREE.Mesh(b.build(), windMat()); body.castShadow = true; body.receiveShadow = true; g.add(body);
+    const body = new THREE.Mesh(yield* b.buildSteps(), windMat()); body.castShadow = true; body.receiveShadow = true; g.add(body);
+    yield;
     // ---------- phần mặt cử động (3 mesh nhỏ) ----------
     const fm = c => toon(c);
     const lidG = merge2(new THREE.SphereGeometry(0.53, 8, 6).scale(1, 1, 0.62).translate(0, -0.53, 0), EX, 2.8);
@@ -145,6 +149,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
     refreshBloom();
     if (ctx.prewarm) ctx.prewarm(g).then(() => { ready = true; }); else ready = true;
   }
+  function build() { for (const _ of buildSteps()); }
 
   // gộp 1 hình thành 2 bản đối xứng trái/phải (mắt, mày)
   function merge2(geo, x, z, rz = 0, y = 0) {
@@ -255,5 +260,5 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y, cfg }) {
     }
   }
 
-  return { build, unbuild, update, get state() { return A; }, ask: () => quiz(), tell: () => story() };
+  return { build, buildSteps, unbuild, update, get state() { return A; }, ask: () => quiz(), tell: () => story() };
 }

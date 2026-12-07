@@ -80,7 +80,7 @@ export function create(ctx, magic, { toWorld, L, Y }) {
   const FT = { u: -13, v: 0 }, ST = { u: -44, v: 14 };   // đài phun nước · tượng (Sân Đại Sảnh)
   let W = null, ready = false;
 
-  function build() {
+  function* buildSteps() {
     ready = false;
     const G = new THREE.Group(); G.name = 'academy-wonders'; G.visible = false; G.position.set(C0[0], 0, C0[1]); ctx.scene.add(G);
     const hall = new THREE.Group(), lib = new THREE.Group(), court = new THREE.Group(); G.add(hall, lib, court);
@@ -116,6 +116,7 @@ export function create(ctx, magic, { toWorld, L, Y }) {
       })));
       ceil.position.set(0, Y + Hh.h - 0.15, (Hh.u0 + Hh.u1) / 2); ceil.frustumCulled = false; ceil.name = 'hall-sky-ceiling'; hall.add(ceil);
     }
+    yield;
 
     // ---------- 🛡️ áo giáp: thân (1 call) + mũ (1 call) ----------
     const AR = [];
@@ -134,6 +135,7 @@ export function create(ctx, magic, { toWorld, L, Y }) {
     hall.add(keep(armB), keep(armH));
     const placeHelm = () => { AR.forEach((a, i) => { o.position.set(a.v, Y + 0.12 + 1.72 * 1.18, a.u); o.rotation.set(0, 0, 0, 'YXZ'); o.rotation.y = (a.face > 0 ? Math.PI / 2 : -Math.PI / 2) + a.yaw; o.rotation.x = a.nod; o.scale.setScalar(1.18); o.updateMatrix(); armH.setMatrixAt(i, o.matrix); }); armH.instanceMatrix.needsUpdate = true; };
     o.rotation.order = 'YXZ'; placeHelm();
+    yield;
 
     // ---------- 📚 sách bay (GPU): quỹ đạo elip quanh thư viện, vỗ bìa ----------
     const NB = MOB ? 13 : 21, bk = new Batch();
@@ -165,6 +167,7 @@ export function create(ctx, magic, { toWorld, L, Y }) {
        mvPosition.xyz += vec3(sin(a) * rr, ${(Y + 3).toFixed(1)} + k * 55. + sin(uT + id) * 0.4, ${FT.u.toFixed(1)} + cos(a) * rr * 0.618);`), NL);
     for (let i = 0; i < NL; i++) { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1.3); o.updateMatrix(); lanterns.setMatrixAt(i, o.matrix); }
     lanterns.frustumCulled = false; G.add(keep(lanterns));
+    yield;
 
     // ---------- 👻 hồn ma (JS: 3 ma trận) ----------
     const gb = new Batch(); gb.add(new THREE.ConeGeometry(0.55, 1.6, 8, 1, true), '#ffffff', 0, 0.8, 0); gb.add(new THREE.SphereGeometry(0.42, 8, 6), '#ffffff', 0, 1.65, 0);
@@ -208,6 +211,7 @@ export function create(ctx, magic, { toWorld, L, Y }) {
     const doors = new THREE.InstancedMesh(dg.build(), toon('#ffffff', { vertexColors: true }), DOORS.length);
     const placeDoor = (d, i) => { o.position.set(d.v, Y, d.u); o.rotation.set(0, d.s > 0 ? d.ang : Math.PI - d.ang, 0); o.scale.set(d.w, d.h, 1); o.updateMatrix(); doors.setMatrixAt(i, o.matrix); doors.instanceMatrix.needsUpdate = true; };
     DOORS.forEach(placeDoor); doors.frustumCulled = false; G.add(keep(doors));
+    yield;
 
     // ---------- ⛲ đài phun nhạc nước ----------
     const fb = new Batch(), RB = 3.4;
@@ -239,6 +243,7 @@ export function create(ctx, magic, { toWorld, L, Y }) {
         vec3 c = clamp(abs(fract(vec3(1. - r) * 0.8 + vec3(0., 0.333, 0.667)) * 6. - 3.) - 1., 0., 1.); gl_FragColor = vec4(c, uO * sin(r * 3.1416)); }` });
     const bow = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.65, 34, 1, 0, Math.PI), bowM); bow.position.set(FT.v, Y + 0.6, FT.u); court.add(keep(bow));
     const song = { i: 0, t: 0, amp: 0, told: false };
+    yield;
 
     // ---------- 🪄 ĐŨA PHÉP TƯƠNG TÁC (F / ✨): mỗi lần trúng đích có hạt sáng + âm thanh ----------
     const T = [], up = new THREE.Vector3(0, 1, 0), Wp = (u, v, y) => new THREE.Vector3(C0[0] + v, y, C0[1] + u);
@@ -276,6 +281,7 @@ export function create(ctx, magic, { toWorld, L, Y }) {
     W = { G, hall, lib, court, all, AR, armH, placeHelm, ghosts, loop, owl, mail, head, stat, DOORS, doors, placeDoor, JET, jets, DU, bow, bowM, song, CU, statue, T, placeLift, LF };
     if (ctx.prewarm) ctx.prewarm(G).then(() => { ready = true; }); else ready = true;
   }
+  function build() { for (const _ of buildSteps()); }
 
   const _v = new THREE.Vector3(), _w = new THREE.Vector3(), o2 = new THREE.Object3D(); o2.rotation.order = 'YXZ';
   let ghostTold = -99;
@@ -374,5 +380,5 @@ export function create(ctx, magic, { toWorld, L, Y }) {
   }
   // gỡ lỗi: __island.wonders.owl(gần?) · .doors(true)
   ctx.wonders = { owl(near) { if (W) { W.mail.next = 0; W.mail.near = near; W.mail.t = 0; W.mail.got = false; } }, doors(open) { if (W) for (const d of W.DOORS) d.force = open ? 1e9 : 0; }, get W() { return W; } };
-  return { build, unbuild, update };
+  return { build, buildSteps, unbuild, update };
 }

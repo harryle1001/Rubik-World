@@ -179,29 +179,49 @@ export function createAcademy(ctx) {
 
   // ---------- tải / dỡ theo khoảng cách ----------
   const far = createFar(ctx);
-  let isle = null, planted = false; const boxes = ctx.boxes = ctx.boxes || [];
+  let isle = null, isleReady = false, planted = false; const boxes = ctx.boxes = ctx.boxes || [];
   const P = new THREE.Vector3(); let hallHi = false;
   let building = false;
   function* buildSteps() {   // mỗi bước 1 phần (yield = nhường khung); dựng ngoài màn hình rồi mới hiện + compileAsync trước khi vào
     const n0 = scene.children.length;
-    const I = yield* buildIslandSteps(ctx); boxes.push(...I.castle.boxes); I.group.visible = false; yield; I.atmos = createAtmos(ctx, I.group); yield;
-    spells.build(I.group); yield; content.build(); yield;
-    for (const x of extras) { if (x.buildSteps) yield* x.buildSteps(); else x.build(); yield; }
-    guide.build(); yield; if (ext.buildSteps) yield* ext.buildSteps(); else ext.build(); yield; broom.build(); yield; if (life.buildSteps) yield* life.buildSteps(); else life.build(); yield;
-    for (const x of v3) { if (x.buildSteps) yield* x.buildSteps(); else x.build(); yield; }
-    if (!planted) { yield* plantIslandSteps(ctx); planted = true; yield; }
-    applyBaked('academy', I.group); yield;
-    const added = scene.children.slice(n0), prevVis = added.map(g => g.visible), leaves = [];
+    const added = [], prevVis = [], seenAdd = new Set();
+    const hideNew = () => {
+      for (let i = n0; i < scene.children.length; i++) {
+        const g = scene.children[i];
+        if (seenAdd.has(g)) continue;
+        seenAdd.add(g); added.push(g); prevVis.push(g.visible); g.visible = false;
+      }
+    };
+    function* trackSteps(gen) {
+      for (;;) {
+        const r = gen.next();
+        hideNew();
+        if (r.done) return r.value;
+        yield r.value;
+      }
+    }
+    const I = yield* trackSteps(buildIslandSteps(ctx)); boxes.push(...I.castle.boxes); yield; I.atmos = createAtmos(ctx, I.group); hideNew(); yield;
+    spells.build(I.group); hideNew(); yield; content.build(); hideNew(); yield;
+    for (const x of extras) { if (x.buildSteps) yield* trackSteps(x.buildSteps()); else x.build(); hideNew(); yield; }
+    if (guide.buildSteps) yield* trackSteps(guide.buildSteps()); else guide.build(); hideNew(); yield; if (ext.buildSteps) yield* trackSteps(ext.buildSteps()); else ext.build(); hideNew(); yield; broom.build(); hideNew(); yield; if (life.buildSteps) yield* trackSteps(life.buildSteps()); else life.build(); hideNew(); yield;
+    for (const x of v3) { if (x.buildSteps) yield* trackSteps(x.buildSteps()); else x.build(); hideNew(); yield; }
+    if (!planted) { yield* trackSteps(plantIslandSteps(ctx)); planted = true; yield; }
+    if (!doorG) { doorG = buildDoors(); hideNew(); yield; }
+    const bakeP = applyBaked('academy', I.group); hideNew(); yield;
+    const leaves = [];
     for (const g of added) g.traverse(o => { if (o !== g && o.visible && (o.isMesh || o.isInstancedMesh || o.isPoints || o.isLine)) { leaves.push(o); o.visible = false; } });
     for (const g of added) g.visible = false;
-    const pws = ctx.prewarm ? Promise.all([ctx.prewarm(I.group), ...added.map(g => g === I.group ? Promise.resolve() : ctx.prewarm(g))]) : Promise.resolve();
-    isle = I;
+    const pws = bakeP.then(() => ctx.prewarm ? Promise.all([ctx.prewarm(I.group), ...added.map(g => g === I.group ? Promise.resolve() : ctx.prewarm(g))]) : Promise.resolve());
+    isle = I; isleReady = false;
     return pws.then(() => {
+      if (isle !== I || !I.group.parent) return;
+      isleReady = true;
       added.forEach((g, i) => { if (g.parent) g.visible = prevVis[i]; });
       if (I.group.parent) I.group.visible = true;
       if (!leaves.length) return;
       return new Promise(res => {
         const step = () => {
+          if (isle !== I || !I.group.parent) { res(); return; }
           for (let k = 0; k < 3 && leaves.length; k++) { const o = leaves.shift(); if (o.parent) o.visible = true; }
           if (leaves.length) requestAnimationFrame(step); else res();
         };
@@ -213,10 +233,10 @@ export function createAcademy(ctx) {
     const p = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? ctx.camera.position : player.pos;
     const [u, v] = toLocal(p.x, p.z), d = Math.max(0, isleDist(u, v));
     if (!isle && !building && d < PREWARM) { building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; (ctx.slice ? ctx.slice(buildSteps()).then(ctx.settle) : Promise.resolve([...buildSteps()])).finally(() => { building = false; ctx.zoneBusy--; }); }   // làm nóng trước ở 568 m (φ·351) + dựng dần bằng ctx.slice → 0 khung > 100 ms khi vào Học viện
-    else if (isle && d > UNLOAD) { spells.unbuild(); content.unbuild(); for (const x of extras) x.unbuild(); guide.unbuild(); ext.unbuild(); broom.unbuild(); life.unbuild(); for (const x of v3) x.unbuild(); for (const b of isle.castle.boxes) { const k = boxes.indexOf(b); if (k >= 0) boxes.splice(k, 1); } isle.dispose(); isle = null; }
+    else if (isle && d > UNLOAD) { isleReady = false; spells.unbuild(); content.unbuild(); for (const x of extras) x.unbuild(); guide.unbuild(); ext.unbuild(); broom.unbuild(); life.unbuild(); for (const x of v3) x.unbuild(); for (const b of isle.castle.boxes) { const k = boxes.indexOf(b); if (k >= 0) boxes.splice(k, 1); } isle.dispose(); isle = null; }
     far.moundOn = !isle;
-    if (isle) isle.castle.group.visible = far.dist < 296 + 89;
-    if (isle && !doorG) doorG = buildDoors(); if (doorG) doorG.visible = !!isle;
+    if (isle && isleReady && isle.castle && isle.castle.group) isle.castle.group.visible = far.dist < 296 + 89;
+    if (isle && isleReady && !doorG) doorG = buildDoors(); if (doorG) doorG.visible = !!(isle && isleReady);
   }
 
   // CHE KHUẤT TRONG SÂN: camera ở trong khung lâu đài, dưới đỉnh dãy nhà 21 m → tường che hết các khu phía sau tường
@@ -237,7 +257,7 @@ export function createAcademy(ctx) {
     occlude(dt);
     ferry.update(dt);
     stream(); far.update();
-    if (isle) { const t = performance.now() / 1000; isle.castle.update(dt, t, player.pos); isle.atmos.update(dt, t); for (const x of extras) x.update(dt, t); ext.update(dt, t); broom.update(dt, t); for (const x of v3) x.update(dt, t); }
+    if (isle && isleReady) { const t = performance.now() / 1000; isle.castle.update(dt, t, player.pos); isle.atmos.update(dt, t); for (const x of extras) x.update(dt, t); ext.update(dt, t); broom.update(dt, t); for (const x of v3) x.update(dt, t); }
     life.update(dt, performance.now() / 1000);
     forest.update(dt, performance.now() / 1000);
     dragons.update(dt, performance.now() / 1000); flyers.update(dt);

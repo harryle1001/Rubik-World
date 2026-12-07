@@ -16,10 +16,14 @@ const cache = new Map();
 // lưới trong bộ đệm model dùng chung mọi bản sao → đánh dấu: dỡ khu / thoát mini game không dispose (free.js, mg/host.js)
 const share = r => { if (r) r.traverse(o => { if (o.geometry) o.geometry.userData.shared = true; for (const m of [].concat(o.material || [])) if (m) for (const k in m) { const t = m[k]; if (t && t.isTexture) t.userData.shared = true; } }); return r; };
 
+const loadGLB = name => fetch(`/assets/models/${name}.glb`)
+  .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('HTTP ' + r.status))))
+  .then(buf => enqueueHeavy(() => loader.parseAsync(buf, '/assets/models/')));
+
 // Nạp 1 model (có cache). Trả về scene của model đã chuyển sang vật liệu toon, hoặc null nếu thiếu file.
 export function loadModel(name) {
-  if (!cache.has(name)) cache.set(name, new Promise(res => loader.load(`/assets/models/${name}.glb`, g => enqueueHeavy(() => res(share(toonify(g.scene)))), undefined, e => { console.warn('Thiếu model', name, e?.message); res(null); })));
-  return cache.get(name).then(m => m && m.clone());
+  if (!cache.has(name)) cache.set(name, loadGLB(name).then(g => share(toonify(g.scene)), e => { console.warn('Thiếu model', name, e?.message); return null; }));
+  return cache.get(name).then(m => m && enqueueHeavy(() => m.clone()));
 }
 
 // Rải nhiều bản sao 1 model bằng InstancedMesh (mỗi phần/vật liệu của model = 1 InstancedMesh).
@@ -103,11 +107,13 @@ function mergeSkinned(root) {
 // merge: gộp các lưới có xương thành 1 (mergeSkinned) — chỉ cho model không cần ẩn/hiện từng phần (thú).
 const animCache = new Map();
 export function loadAnimated(name, merge = false) {
-  if (!animCache.has(name)) animCache.set(name, new Promise(res => loader.load(`/assets/models/${name}.glb`, g => { toonify(g.scene); if (merge) mergeSkinned(g.scene); share(g.scene); res(g); }, undefined, e => { console.warn('Thiếu model', name, e?.message); res(null); })));
+  if (!animCache.has(name)) animCache.set(name, loadGLB(name).then(g => { toonify(g.scene); if (merge) mergeSkinned(g.scene); share(g.scene); return g; }, e => { console.warn('Thiếu model', name, e?.message); return null; }));
   return animCache.get(name).then(g => {
     if (!g) return null;
-    const scene = cloneSkinned(g.scene); scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
-    return { scene, animations: g.animations };
+    return enqueueHeavy(() => {
+      const scene = cloneSkinned(g.scene); scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+      return { scene, animations: g.animations };
+    });
   });
 }
 

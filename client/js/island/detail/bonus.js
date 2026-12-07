@@ -169,11 +169,13 @@ export function createBonus(ctx) {
         [44.6, -42.0], [104.0, -42.0], [64.0, 24.5], [84.0, 24.5],
       ];
       potSpecs.forEach(([vx, uz], i) => pottedTree(d, vx, Y0, uz, MIX_TREES[i % MIX_TREES.length], 1.05));
+      yield;
       for (const [vx, uz] of [
         [-26.8, 4.5], [26.8, 4.5], [-26.8, -14.0], [26.8, -14.0], [-26.8, -36.0], [26.8, -36.0],
         [-44.6, 14.0], [-44.6, -24.0], [-104.0, 14.0], [-104.0, -24.0],
         [44.6, 14.0], [44.6, -24.0], [104.0, 14.0], [104.0, -24.0],
       ]) topiary(d, vx, Y0, uz, P('leaf'), 1.05);
+      yield;
       // 4 tinh thể bay trên cao quanh đài phun + 4 tinh thể ở 2 sân bên (cỡ vừa, không che mặt sân)
       for (const [cx, cy, cz, cc, ch] of [
         [-9.5, Y0 + 6.2, -13, MAGIC.violet, 3.0],
@@ -247,9 +249,12 @@ export function createBonus(ctx) {
       yield;
       const fcCols = [MAGIC.violet, MAGIC.blue, MAGIC.gold, MAGIC.red, MAGIC.green, MAGIC.pink];
       scatter(24, gen, (u, v) => okF(u, v, 3.6), 5.2).forEach(([u, v], i) => big(d, v, H(u, v), u, fcCols[i % 6], 3.4 + r() * 2.2));
+      yield;
       for (let i = 0; i < 12; i++) { const [u, v] = samp[3 + i * 4]; if (!land(u, v, 0.5)) continue; const s = i % 2 ? 1 : -1; lamp(d, v + s * 3.8, H(u, v + s * 3.8), u, 3.0, MAGIC.green); }
       for (let i = 0; i < 24; i++) { const [u, v] = samp[2 + i * 2]; quad(gp, v + (i % 2 ? 2.6 : -2.6), H(u, v), u, 3.0 + r() * 3, 2.6 + r() * 2.4, r() * 3, i % 3 ? P('grass') : '#9ad46d'); }
+      yield;
       for (let i = 0; i < 10; i++) { const [u, v] = samp[4 + i * 5]; bed(d, v + (i % 2 ? 4.6 : -4.6), H(u, v), u, r() * 3, 1.2, 3); }
+      yield;
       kids(d, [0.1, 0.26, 0.4, 0.55, 0.7, 0.85].map((t, i) => { const p = curve.getPointAt(t), tg = curve.getTangentAt(t), off = i % 2 ? -0.9 : 0.9, u = p.z + tg.x * off, v = p.x - tg.z * off; return [v, H(u, v), u, r() * 6.28]; }));
       return { d, gp };
     },
@@ -283,10 +288,12 @@ export function createBonus(ctx) {
       [[124, 40, 0], [124, 64, 0], [124, 96, 0], [124, 128, 0], [128, 78, 0.4], [179.5, 65, Math.PI], [179.5, 118, Math.PI]].forEach(([u, v, a], i) => {
         if (okV(u, v)) stall(d, v, H(u, v), u, a, SC[i % 4]);
       });
+      yield;
       for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2, u = 133.4 + 5.2 * Math.cos(a), v = 51.8 + 5.2 * Math.sin(a); bench(d, v, H(u, v), u, -a + Math.PI / 2); }
       for (const [u, v, ry] of [[126, 48, 0.2], [126, 72, -0.3], [179.5, 52, 0.1], [179.5, 104, -0.2]]) {
         if (okV(u, v)) tableSet(d, v, H(u, v), u, ry);
       }
+      yield;
       for (const [u, v] of [[136.6, 42], [136.6, 66], [136.6, 94], [136.6, 122], [136.6, 148], [178.5, 76]]) {
         lamp(d, v, H(u, v), u, 3.1, MAGIC.gold);
       }
@@ -305,11 +312,14 @@ export function createBonus(ctx) {
       // Cây rải dày hai bên đường ray & 2 đầu sân ga (tránh lòng ray, sân ga, tháp lâu đài & không lọt vào tường lâu đài)
       const ptsBig = [], ptsSmall = [];
       for (let k = 0; k < 5000 && ptsBig.length < 65; k++) {
+        if (k % 800 === 799) yield;
         const s = S_B0 - 22 + r() * 90, lat = -SIDE_B * (7.2 + r() * 6.3), [x, z] = F(s, lat);
         if (gy(x, z) < 40 || ptsBig.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 7.5)) continue;
         ptsBig.push([x, z]);
       }
+      yield;
       for (let k = 0; k < 4000 && ptsSmall.length < 38; k++) {
+        if (k % 800 === 799) yield;
         const mode = r();
         let s, lat;
         if (mode < 0.35) { s = S_B0 - 16 + r() * 82; lat = -SIDE_B * (3.2 + r() * 1.3); }

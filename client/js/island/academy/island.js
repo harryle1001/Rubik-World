@@ -25,7 +25,7 @@ export function* terrainGeoSteps(V0 = -GRID.V, nv = Math.ceil(2 * GRID.V / GRID.
       const u = U0 + j * st, v = -V + i * st, [x, z] = toWorld(u, v), k = j * w + i;
       H[k] = heightLocal(u, v, x, z); pos.set([v, H[k], u], k * 3);
     }
-    if (slice && j % 8 === 7) yield;
+    if (slice && j % 2 === 1) yield;
   }
   if (slice) yield;
   const at = (j, i) => H[Math.min(nu, Math.max(0, j)) * w + Math.min(nv, Math.max(0, i))];
@@ -41,7 +41,7 @@ export function* terrainGeoSteps(V0 = -GRID.V, nv = Math.ceil(2 * GRID.V / GRID.
       c.lerp(COL.rock, Math.min(1, Math.max(0, (sl - 0.7) * 1.6))); if (sl > 2) { c.lerp(COL.rockD, 0.5); const m = Math.sin(u * 0.37 + v * 0.23) * Math.sin(h * 0.61); if (m > 0.3) c.lerp(COL.moss, 0.55); }   // vách phong hoá, mảng rêu
       col.set([c.r, c.g, c.b], (j * w + i) * 3);
     }
-    if (slice && j % 8 === 7) yield;
+    if (slice && j % 2 === 1) yield;
   }
   if (slice) yield;
   const idx = [];
@@ -51,11 +51,11 @@ export function* terrainGeoSteps(V0 = -GRID.V, nv = Math.ceil(2 * GRID.V / GRID.
       if (Math.max(H[a], H[b], H[cc], H[d]) < -4.5) continue;   // đáy biển sâu: bỏ (không ai thấy)
       idx.push(a, b, cc, cc, b, d);
     }
-    if (slice && j % 13 === 12) yield;
+    if (slice && j % 4 === 3) yield;
   }
   if (slice) yield;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.setIndex(idx); if (slice) yield; g.computeVertexNormals(); g.computeBoundingSphere(); return g;
+  g.setIndex(idx); if (slice) yield; g.computeVertexNormals(); if (slice) yield; g.computeBoundingSphere(); return g;
 }
 export const terrainGeo = (V0, nv, U0, nu) => { const it = terrainGeoSteps(V0, nv, U0, nu, false); let r; while (!(r = it.next()).done); return r.value; };
 

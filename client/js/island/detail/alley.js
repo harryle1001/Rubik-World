@@ -7,7 +7,7 @@ import { PAL, matV, shade } from '../standard.js';
 import { Batch } from '../academy/geo.js';
 import { toWorld, heightLocal } from '../academy/plan.js';
 import { vc, hw } from '../academy/alley.js';
-import { buildAlleyPlus } from './alley-plus.js';
+import { buildAlleyPlusSteps } from './alley-plus.js';
 
 const AMETHYST = PAL.rubikB.color.clone().lerp(PAL.flowerPink.color, 0.45);
 const PLAZA = -14;
@@ -82,7 +82,7 @@ function mossProto() {
   return b.build();
 }
 
-export function buildDetail(ctx, root) {
+export function* buildDetailSteps(ctx, root) {
   const g = new THREE.Group();
   g.name = 'alley-detail';
   g.userData.detail = true;
@@ -135,6 +135,7 @@ export function buildDetail(ctx, root) {
     pushSub(st, lb, lx, ly, lz, faceRy);
     gl.cyl(lx - side * 0.38, ly - 0.02, lz, 0.085, 0.22, PAL.lampGlow.color, 6);
   });
+  yield;
 
   // 2. Mười sáu ống khói gạch + làn khói bông trắng dày trên mái nhà (nổi bật ở góc top)
   const chimSpots = [
@@ -176,6 +177,7 @@ export function buildDetail(ctx, root) {
     }
     pushSub(st, rb, x, y, z, ry);
   }
+  yield;
 
   // 4. Mười hai dây đèn giăng ngang phố (cao ~4,9 m trên đầu người & sạp)
   const stringUs = [24, 19, 13, 6, 0, -7, -14, -22, -30, -44, -56, -68];
@@ -234,28 +236,28 @@ export function buildDetail(ctx, root) {
     moss.push([x, gy(u, v) + 0.03, z, rnd() * 6.28, 0.85 + rnd() * 0.3]);
   }
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(), matV());
   mStatic.name = 'alley-detail-merged';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
+  yield;
 
-  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(), new THREE.MeshBasicMaterial({ vertexColors: true }));
   mGlow.name = 'alley-detail-glow-merged';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;
   mGlow.matrixAutoUpdate = false;
+  yield;
 
   const potionMat = new THREE.MeshBasicMaterial({ vertexColors: true });
-  g.add(
-    mStatic,
-    mGlow,
-    makeInst(awningProto(), awnings, 1.4, 'alley-detail-awnings', true),
-    makeInst(potionProto(), potions.slice(0, 30), 0.25, 'alley-detail-potions', true, potionMat),
-    makeInst(planterProto(), planters, 0.45, 'alley-detail-planters', false),
-    makeInst(mossProto(), moss, 0.45, 'alley-detail-moss', true),
-  );
-  buildAlleyPlus(ctx, g);
+  const iAwn = makeInst(awningProto(), awnings, 1.4, 'alley-detail-awnings', true); yield;
+  const iPot = makeInst(potionProto(), potions.slice(0, 30), 0.25, 'alley-detail-potions', true, potionMat); yield;
+  const iPl = makeInst(planterProto(), planters, 0.45, 'alley-detail-planters', false); yield;
+  const iMo = makeInst(mossProto(), moss, 0.45, 'alley-detail-moss', true);
+  g.add(mStatic, mGlow, iAwn, iPot, iPl, iMo);
+  yield;
+  yield* buildAlleyPlusSteps(ctx, g);
 
   root.add(g);
   Promise.resolve().then(() => {
@@ -264,3 +266,4 @@ export function buildDetail(ctx, root) {
   });
   return g;
 }
+export function buildDetail(ctx, root) { let r; const gen = buildDetailSteps(ctx, root); for (;;) { const n = gen.next(); if (n.done) { r = n.value; break; } } return r; }

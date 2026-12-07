@@ -34,9 +34,45 @@ export class Batch {
     return this.add(g, col);
   }
   build() { if (!this.list.length) return new THREE.BufferGeometry(); const g = mergeGeometries(this.list); g.computeBoundingSphere(); this.list = []; return g; }
-  *buildSteps(chunk = 13) {
+  *buildSteps(chunk = 6, maxVerts = 2500) {
     if (!this.list.length) return new THREE.BufferGeometry();
-    while (this.list.length > chunk) { this.list.push(mergeGeometries(this.list.splice(0, chunk))); yield; }
-    const g = mergeGeometries(this.list); g.computeBoundingSphere(); this.list = []; return g;
+    const list = this.list; this.list = [];
+    // Đường nhanh: mọi phần đều non-indexed và chỉ có position/normal/color → cấp phát 1 lần, chép ≤ 2500 đỉnh/khung (tránh O(N log N) mergeGeometries gây khựng 40–55 ms)
+    let tot = 0, fast = true;
+    for (let i = 0; i < list.length; i++) {
+      const g = list[i], at = g.attributes;
+      if (g.index || Object.keys(at).length !== 3 || !at.position || !at.normal || !at.color || !(at.position.array instanceof Float32Array) || !(at.normal.array instanceof Float32Array) || !(at.color.array instanceof Float32Array) || at.normal.count !== at.position.count || at.color.count !== at.position.count) { fast = false; break; }
+      tot += at.position.count;
+    }
+    if (fast && tot > 0) {
+      const pos = new Float32Array(tot * 3), nrm = new Float32Array(tot * 3), col = new Float32Array(tot * 3);
+      let off = 0, stepV = 0;
+      for (let i = 0; i < list.length; i++) {
+        const g = list[i], at = g.attributes, n = at.position.count;
+        pos.set(at.position.array, off);
+        nrm.set(at.normal.array, off);
+        col.set(at.color.array, off);
+        off += n * 3; stepV += n;
+        g.dispose();
+        if (stepV >= maxVerts && i + 1 < list.length) { stepV = 0; yield; }
+      }
+      const out = new THREE.BufferGeometry();
+      out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      out.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+      out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      out.computeBoundingSphere(); return out;
+    }
+    while (list.length > 1) {
+      if (list.length <= chunk) {
+        let s = 0; for (const g of list) s += g.attributes.position ? g.attributes.position.count : 0;
+        if (s <= maxVerts) break;
+      }
+      const batch = []; let verts = 0;
+      while (list.length && batch.length < chunk && (batch.length < 2 || verts < maxVerts)) {
+        const g = list.shift(); batch.push(g); verts += g.attributes.position ? g.attributes.position.count : 0;
+      }
+      list.push(mergeGeometries(batch)); yield;
+    }
+    const g = mergeGeometries(list); g.computeBoundingSphere(); return g;
   }
 }

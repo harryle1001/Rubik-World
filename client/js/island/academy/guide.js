@@ -12,12 +12,11 @@ import { cellId, kindOf, yOf } from './interior/build.js';
 import { heightLocal } from './plan.js';
 
 const SW = 512, SH = 122, COLS = 2;
-/** Dựng nhóm biển: list = [{ x, y, z, ry, t: 'dòng 1\ndòng 2', post = true }] (toạ độ của group cha). Trả về THREE.Group (2 mesh). */
-export function signBoard(list, { w = 2.6, post = true } = {}) {
+export function* signBoardSteps(list, { w = 2.6, post = true } = {}, onDone) {
   const rows = Math.ceil(list.length / COLS), c = document.createElement('canvas'); c.width = SW * COLS; c.height = THREE.MathUtils.ceilPowerOfTwo(rows * SH);
   const g = c.getContext('2d'), pos = [], uv = [], idx = [], posts = new Batch(), h = w * SH / SW;
-  list.forEach((s, i) => {
-    const ox = (i % COLS) * SW, oy = Math.floor(i / COLS) * SH, L = s.t.split('\n');
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i], ox = (i % COLS) * SW, oy = Math.floor(i / COLS) * SH, L = s.t.split('\n');
     g.fillStyle = '#2b2238'; g.beginPath(); g.roundRect(ox + 4, oy + 4, SW - 8, SH - 8, 21); g.fill();
     g.strokeStyle = '#d9b45a'; g.lineWidth = 5; g.stroke();
     g.fillStyle = '#fff3d0'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -27,12 +26,20 @@ export function signBoard(list, { w = 2.6, post = true } = {}) {
     for (const [sx, sy, tu, tv] of [[-1, 0, u0, v0], [1, 0, u1, v0], [1, 1, u1, v1], [-1, 1, u0, v1]]) pos.push(s.x + ca * sx * w / 2, top + sy * h, s.z - sa * sx * w / 2), uv.push(tu, tv);
     idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
     if (post && s.post !== false) { posts.box(-0.07, 0.07, 0, 2.1 + h + 0.08, -0.07, 0.07, '#6e4a30'); posts.list[posts.list.length - 1].rotateY(s.ry || 0).translate(s.x, s.y, s.z); posts.box(-w / 2 - 0.06, w / 2 + 0.06, 2.06, 2.12 + h, -0.09, -0.02, '#4a3020'); posts.list[posts.list.length - 1].rotateY(s.ry || 0).translate(s.x, s.y, s.z); }
-  });
+    yield;
+  }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const grp = new THREE.Group(); grp.name = 'academy-signs';
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide, toneMapped: false })); m.matrixAutoUpdate = false; grp.add(m);
-  if (posts.list.length) { const p = new THREE.Mesh(posts.build(), matV()); p.matrixAutoUpdate = false; p.castShadow = true; grp.add(p); }
+  if (posts.list.length) { yield; const p = new THREE.Mesh(posts.build(), matV()); p.matrixAutoUpdate = false; p.castShadow = true; grp.add(p); }
+  if (onDone) onDone(grp);
+  return grp;
+}
+/** Dựng nhóm biển: list = [{ x, y, z, ry, t: 'dòng 1\ndòng 2', post = true }] (toạ độ của group cha). Trả về THREE.Group (2 mesh). */
+export function signBoard(list, opts = {}) {
+  let grp = null;
+  for (const _ of signBoardSteps(list, opts, g => { grp = g; }));
   return grp;
 }
 
@@ -61,13 +68,13 @@ const IN = {
 
 export function createGuide(ctx, { toWorld, Y, interior }) {
   let out = null;
-  const build = () => {
+  function* buildSteps() {
     if (out) return;
-    out = signBoard(OUT.map(([u, v, ry, t]) => { const [x, z] = toWorld(u, v); return { x, y: Math.max(Y, heightLocal(u, v, x, z)), z, ry, t }; }));
-    ctx.scene.add(out);
-  };
+    yield* signBoardSteps(OUT.map(([u, v, ry, t]) => { const [x, z] = toWorld(u, v); return { x, y: Math.max(Y, heightLocal(u, v, x, z)), z, ry, t }; }), {}, g => { if (!out) { out = g; ctx.scene.add(out); } });
+  }
+  const build = () => { for (const _ of buildSteps()); };
   const unbuild = () => { if (!out) return; ctx.scene.remove(out); out.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.map && o.material.map.dispose(); } }); out = null; };
-  interior.onFloorBuilt((k, grp) => { const L = IN[k]; if (L) grp.add(signBoard(L.map(([x, z, ry, t]) => ({ x, y: yOf(k), z, ry, t })))); });
+  interior.onFloorBuilt((k, grp) => { const L = IN[k]; if (L) { const items = L.map(([x, z, ry, t]) => ({ x, y: yOf(k), z, ry, t })); if (ctx.slice) ctx.slice(signBoardSteps(items, {}, g => { if (grp.parent) grp.add(g); })); else grp.add(signBoard(items)); } });
 
   // ---------- bản đồ nội thất ----------
   let el = null, cv = null, view = 0, open = false, frozen0 = false;
@@ -124,5 +131,5 @@ export function createGuide(ctx, { toWorld, Y, interior }) {
   ctx.mapHook = () => { if (interior.inside) { show(true); return true; } return prevHook ? prevHook() : false; };
   let hinted = false;
   function update() { if (interior.inside && !hinted) { hinted = true; setTimeout(() => ctx.toast('🗺️ Lạc đường trong lâu đài? Bấm <b>M</b> (hoặc nút 🗺️) để xem <b>bản đồ tầng</b>.', 5500), 6500); } if (open && interior.level !== null) draw(); }
-  return { build, unbuild, update, show, get open() { return open; } };
+  return { build, buildSteps, unbuild, update, show, get open() { return open; } };
 }
