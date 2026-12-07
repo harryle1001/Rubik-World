@@ -137,24 +137,24 @@ def build_bike_17(bake_atlas=True, render_dir=None):
     # ------------------------------------------------------------------ STEER
     obj_steer = bl.create_part_object("steer", [m_silver, m_cork, m_brass])
     bm_s = bmesh.new()
-    bl.add_cylinder(bm_s, Vector((0, -0.41, 0.825)), Vector((0, -0.395, 0.99)), 0.013, segs=8, mat_idx=0)
-    bl.add_cylinder(bm_s, Vector((0, -0.395, 0.99)), Vector((0, p_lai.y, p_lai.z - 0.01)), 0.013, segs=8, mat_idx=0)
+    bl.add_cylinder(bm_s, Vector((0, -0.41, 0.825)), Vector((0, -0.38, 0.99)), 0.013, segs=8, mat_idx=0)
+    bl.add_cylinder(bm_s, Vector((0, -0.38, 0.99)), Vector((0, p_lai.y, p_lai.z - 0.01)), 0.013, segs=8, mat_idx=0)
 
     hbar = bl.eval_catmull([
         p_grip_r,
-        Vector((-0.18, p_lai.y - 0.02, p_lai.z + 0.015)),
+        Vector((-0.18, p_lai.y + 0.02, p_lai.z)),
         Vector((-0.06, p_lai.y, p_lai.z - 0.008)),
         Vector((0, p_lai.y, p_lai.z - 0.01)),
         Vector((+0.06, p_lai.y, p_lai.z - 0.008)),
-        Vector((+0.18, p_lai.y - 0.02, p_lai.z + 0.015)),
+        Vector((+0.18, p_lai.y + 0.02, p_lai.z)),
         p_grip_l,
     ], samples_per_seg=3)
     bl.add_tube(bm_s, hbar, 0.011, segs=6, mat_idx=0)
     for sx, pg in ((1, p_grip_l), (-1, p_grip_r)):
-        g_in = pg - Vector((sx * 0.075, -0.02, 0))
-        g_out = pg + Vector((sx * 0.022, 0.01, 0))
+        g_in = pg - Vector((sx * 0.065, 0.025, 0))
+        g_out = pg + Vector((sx * 0.022, 0.015, 0))
         bl.add_cylinder(bm_s, g_in, g_out, 0.016, segs=8, mat_idx=1)
-    bl.add_ellipsoid(bm_s, Vector((-0.16, p_lai.y - 0.015, p_lai.z + 0.032)), (0.020, 0.020, 0.016), segs_u=10, segs_v=6, mat_idx=2)
+    bl.add_ellipsoid(bm_s, Vector((-0.15, p_lai.y + 0.015, p_lai.z + 0.028)), (0.020, 0.020, 0.016), segs_u=10, segs_v=6, mat_idx=2)
     bl.finalize_bmesh(bm_s, obj_steer)
 
     # ------------------------------------------------------------------ WHEELS

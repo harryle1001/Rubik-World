@@ -40,15 +40,18 @@ def build_bike_19(bake_atlas=True, render_dir=None):
         # Bearing housing caps around axle
         bl.add_cylinder(bm, Vector((sx * 0.046, 0, p_w0.z)), Vector((sx * 0.072, 0, p_w0.z)), 0.020, segs=10, mat_idx=I_RED)
 
-    # Red upper seat tube + black quick-release clamp + black seatpost
+    # Red upper seat tube + black quick-release clamp
     bl.add_cylinder(bm, Vector((0, 0, z_crown)), Vector((0, 0, 0.965)), 0.018, segs=10, mat_idx=I_RED)
     bl.add_cylinder(bm, Vector((0, 0, 0.955)), Vector((0, 0, 0.985)), 0.023, segs=10, mat_idx=I_DARK)
     bl.add_cylinder(bm, Vector((0, -0.022, 0.970)), Vector((0, -0.052, 0.962)), 0.004, segs=5, mat_idx=I_DARK)
-    bl.add_cylinder(bm, Vector((0, 0, 0.975)), p_yen + Vector((0, 0, -0.028)), 0.014, segs=8, mat_idx=I_DARK)
-
-    # Curved banana unicycle saddle (red body + yellow front/rear bumper guards)
-    bl.add_saddle(bm, p_yen, length=0.32, width=0.150, thick=0.056, mat_top=I_RED, mat_rail=I_DARK, bumper_mat=I_YEL)
     bl.finalize_bmesh(bm, obj_frame)
+
+    # ------------------------------------------------------------------ STEER (Seatpost + banana saddle rotates subtly on turns)
+    obj_steer = bl.create_part_object("steer", [m_red, m_yellow, m_dark, m_silver])
+    bm_s = bmesh.new()
+    bl.add_cylinder(bm_s, Vector((0, 0, 0.975)), p_yen + Vector((0, 0, -0.028)), 0.014, segs=8, mat_idx=I_DARK)
+    bl.add_saddle(bm_s, p_yen, length=0.32, width=0.150, thick=0.056, mat_top=I_RED, mat_rail=I_DARK, bumper_mat=I_YEL)
+    bl.finalize_bmesh(bm_s, obj_steer)
 
     # ------------------------------------------------------------------ WHEEL0
     obj_w0 = bl.create_part_object("wheel0", [m_tire, m_silver, m_dark])
@@ -78,7 +81,7 @@ def build_bike_19(bake_atlas=True, render_dir=None):
         bl.add_box(bm_c, p_ped, (0.095, 0.080, 0.026), mat_idx=1)
     bl.finalize_bmesh(bm_c, obj_crank)
 
-    parts = [obj_frame, obj_w0, obj_crank]
+    parts = [obj_frame, obj_steer, obj_w0, obj_crank]
 
     if bake_atlas:
         atlas_png = os.path.join(bl.REPO_ROOT, "blender", "bikes", "tex_19.png")

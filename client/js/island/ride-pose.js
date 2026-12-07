@@ -37,7 +37,8 @@ function rigOf(model, hero) {
   let r = RIG.get(model); if (r) return r;
   const H = hero && hero.isVrm && hero.vrm.humanoid;   // nhân vật anime: xương thật của VRM (được chép lại từ xương chuẩn hoá mỗi khung → IK không cộng dồn)
   const g = H ? n => { const m = /^(\w+?)([lr])$/.exec(n); return m ? H.getRawBoneNode((m[2] === 'l' ? 'left' : 'right') + VB[m[1]]) : H.getRawBoneNode(n); } : n => model.getObjectByName(n), side = s => ({ arm: [g('upperarm' + s), g('lowerarm' + s), g('wrist' + s)], leg: [g('upperleg' + s), g('lowerleg' + s), g('foot' + s)] });
-  r = { l: side('l'), r: side('r'), spine: g('spine') };
+  r = { l: side('l'), r: side('r'), spine: g('spine'), robe: [] };
+  model.traverse(o => { if (o.isBone && /^robe-spring-\d$/.test(o.name)) r.robe.push(o); });
   r.reach = 0; r.ok = [...r.l.arm, ...r.l.leg, ...r.r.arm, ...r.r.leg].every(Boolean);
   r.bones = [r.spine, ...r.l.arm, ...r.l.leg, ...r.r.arm, ...r.r.leg].filter(Boolean); r.pre = r.bones.map(b => b.quaternion.clone()); r.post = r.bones.map(() => new THREE.Quaternion(2, 0, 0, 0));
   RIG.set(model, r); return r;
@@ -68,10 +69,13 @@ export function ridePose(hero, ref, R) {
       solve(S.leg[0], S.leg[1], S.leg[2], T, _pole.set(KNEE.x * sg, KNEE.y, KNEE.z).applyQuaternion(_rq));
     }
     if (R.hand && R.hands) {
-      const sg = pick(ref, S.arm[0], R.hand, R.hands, T);
-      solve(S.arm[0], S.arm[1], S.arm[2], T, _pole.set(ELBOW.x * sg, ELBOW.y, ELBOW.z).applyQuaternion(_rq));
+      const sg = pick(ref, S.arm[0], R.hand, R.hands, T), eb = R.elbow || ELBOW;
+      solve(S.arm[0], S.arm[1], S.arm[2], T, _pole.set(eb.x * sg, eb.y, eb.z).applyQuaternion(_rq));
       miss = Math.max(miss, S.arm[2].getWorldPosition(_l).distanceTo(T));
     }
+  }
+  if (rig.robe.length && R.robeTilt != null) {
+    for (const b of rig.robe) { b.rotation.set(R.robeTilt, 0, 0); b.updateMatrixWorld(true); }
   }
   for (let i = 0; i < B.length; i++) rig.post[i].copy(B[i].quaternion);
   if (R.hand) rig.reach = Math.min(0.35, Math.max(0, rig.reach + (miss > 0.04 ? 0.006 : miss < 0.015 ? -0.004 : 0)));   // tay chưa chạm ghi đông → rướn dần (≤ 0,35 rad)
@@ -80,6 +84,7 @@ export function ridePose(hero, ref, R) {
 // xuống xe: trả xương không có animation về tư thế cũ (vd. thân hết nghiêng)
 export function rideReset(hero) {
   const rig = hero && RIG.get(hero.model); if (!rig) return; rig.reach = 0;
+  if (rig.robe) for (const b of rig.robe) b.rotation.set(0, 0, 0);
   for (let i = 0; i < rig.bones.length; i++) { const q = rig.bones[i].quaternion; if (q.equals(rig.post[i])) q.copy(rig.pre[i]); rig.post[i].set(2, 0, 0, 0); }
 }
 

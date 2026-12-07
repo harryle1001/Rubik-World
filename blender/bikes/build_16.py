@@ -69,35 +69,34 @@ def build_bike_16(bake_atlas=True, render_dir=None):
     # ------------------------------------------------------------------ STEER
     obj_steer = bl.create_part_object("steer", [m_dark, m_pink, m_silver])
     bm_s = bmesh.new()
-    # Ahead stem from steerer to bullhorn center
-    bl.add_cylinder(bm_s, Vector((0, -0.41, 0.855)), Vector((0, -0.41, 0.96)), 0.014, segs=8, mat_idx=0)
-    bl.add_cylinder(bm_s, Vector((0, -0.41, 0.945)), Vector((0, -0.47, 0.96)), 0.015, segs=8, mat_idx=0)
+    # Ahead stem from steerer to swept-back bullhorn grip center (y=-0.34, z=0.98)
+    bl.add_cylinder(bm_s, Vector((0, -0.41, 0.855)), Vector((0, p_lai.y, p_lai.z)), 0.014, segs=8, mat_idx=0)
+    bl.add_cylinder(bm_s, Vector((0, p_lai.y, p_lai.z - 0.015)), Vector((0, p_lai.y - 0.03, p_lai.z)), 0.015, segs=8, mat_idx=0)
 
-    # Pink bullhorn handlebars sweeping out to tay_nam and forward
+    # Pink bullhorn handlebars meeting tay_nam at y=-0.34, then curving forward
     for sx, pg in ((1, p_grip_l), (-1, p_grip_r)):
         inner_bar = bl.eval_catmull([
-            Vector((0, -0.47, 0.96)),
-            Vector((sx * 0.14, -0.465, 0.96)),
-            Vector((sx * 0.24, -0.445, 0.96)),
+            Vector((0, p_lai.y - 0.02, p_lai.z)),
+            Vector((sx * 0.14, p_lai.y - 0.01, p_lai.z)),
+            pg,
         ], samples_per_seg=3)
         bl.add_tube(bm_s, inner_bar, 0.012, segs=6, mat_idx=0)
         horn = bl.eval_catmull([
-            Vector((sx * 0.24, -0.445, 0.96)),
             pg,
-            Vector((sx * 0.252, -0.515, 0.985)),
-            Vector((sx * 0.248, -0.555, 1.015)),
+            Vector((pg.x, pg.y - 0.07, pg.z + 0.015)),
+            Vector((pg.x * 0.98, pg.y - 0.12, pg.z + 0.045)),
         ], samples_per_seg=3)
         bl.add_tube(bm_s, horn, 0.015, segs=8, mat_idx=1)
     # Single track brake lever on right horn
-    bl.add_box(bm_s, Vector((-0.14, -0.49, 0.945)), (0.045, 0.016, 0.010), rot_euler=(0, 0, -0.35), mat_idx=2)
+    bl.add_box(bm_s, Vector((-0.14, p_lai.y - 0.04, p_lai.z - 0.015)), (0.045, 0.016, 0.010), rot_euler=(0, 0, -0.35), mat_idx=2)
     bl.finalize_bmesh(bm_s, obj_steer)
 
-    # ------------------------------------------------------------------ WHEELS
+    # ------------------------------------------------------------------ WHEELS (r_w - 0.004 so tire bottom >= +0.003m above ground)
     for wi, (wname, wc) in enumerate([("wheel0", p_w0), ("wheel1", p_w1)]):
         obj_w = bl.create_part_object(wname, [m_tire, m_pink, m_silver])
         bm_w = bmesh.new()
         bl.add_wheel_assembly(
-            bm_w, wc, r_w,
+            bm_w, wc, r_w - 0.004,
             tire_thick=0.022, tire_width=0.024, rim_depth=0.046, rim_width=0.020,
             n_spokes=14, hub_w=0.042, hub_r=0.018,
             mat_tire=0, mat_rim=1, mat_spoke=2, mat_hub=1,

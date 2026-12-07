@@ -111,12 +111,15 @@ export function makeBike(idx) {
   if (S.cargo) { zF = 1.35; bar = [0, 1.0, 0.5]; }
   if (S.penny) { rF = 0.78; rB = 0.2; zF = 0.25; zB = -0.75; saddle = [0, 1.66, 0.12]; bar = [0, 1.78, 0.4]; crank = [0, rF, zF]; }
   if (S.uni) { rF = 0.4; zF = 0; saddle = [0, 1.12, 0]; crank = [0, rF, 0]; }
-  if (S.recumb || S.velo) { zF = 0.75; zB = -0.6; saddle = [0, 0.5, -0.2]; bar = [0, 0.62, 0.15]; crank = [0, 0.48, 0.85]; }
+  if (S.recumb) { zF = 0.75; zB = -0.6; saddle = [0, 0.5, -0.2]; bar = [0, 0.62, 0.15]; crank = [0, 0.48, 0.85]; }
+  if (S.velo) { zF = 0.75; zB = -0.6; saddle = [0, 0.48, -0.2]; bar = [0, 0.60, 0.15]; crank = [0, 0.44, 0.44]; }
   if (S.xichlo) { zF = 0.75; zB = -0.75; saddle = [0, 1.0, -0.55]; bar = [0, 1.1, -0.2]; crank = [0, rB, -0.45]; trike = true; }
   if (S.rickshaw) { zF = 0.65; zB = -0.95; saddle = [0, 0.95, 0.05]; bar = [0, 1.06, 0.55]; crank = [0, rB, 0.3]; trike = true; }
   if (S.bmx) { saddle = [0, 0.7, -0.3]; bar = [0, 1.02, 0.38]; }
   if (S.fold) { saddle = [0, 0.92, -0.25]; bar = [0, 1.05, 0.4]; }
-  if (S.drop || S.fixie) { saddle = [0, 0.92, -0.26]; bar = [0, 0.9, 0.48]; }
+  if (S.drop) { saddle = [0, 0.92, -0.26]; bar = [0, 0.9, 0.48]; }
+  if (S.fixie) { saddle = [0, 0.92, -0.26]; bar = [0, 0.92, 0.41]; }
+  if (S.bamboo) { bar = [0, 0.97, 0.41]; }
   if (S.cruiser) { bar = [0, 1.05, 0.35]; }
   if (S.upright) { bar = [0, 1.08, 0.38]; }
 
@@ -352,8 +355,13 @@ export function makeBike(idx) {
     else { T([-bw, by + up, bz - bk], [0, by, bz], 0.022, METAL); T([0, by, bz], [bw, by + up, bz - bk], 0.022, METAL); if (S.bmx) T([0, by, bz], [0, by - 0.18, bz + 0.05], 0.03, METAL); parts.push(paint(at(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 6).rotateX(Math.PI / 2), 0.2, by + 0.03, bz), '#f2c14e')); }
     // ghi đông tách thành nhóm riêng xoay quanh cổ lái (rẽ thì tay lái xoay, tay bám theo); điểm nắm = tay cầm (trong hệ nhóm lái)
     const bm = mesh(parts.splice(i0)); bm.position.set(0, -by, -bz); steer = new THREE.Group(); steer.position.set(0, by, bz); steer.add(bm); g.add(steer);
-    const gx = S.drop ? 0.2 : bw * 0.84, gy = S.drop ? 0 : up * 0.84, gz = S.drop ? 0.03 : -bk * 0.84;
+    const gx = S.drop ? 0.2 : S.velo ? 0.145 : S.fixie ? 0.252 : S.bamboo ? 0.26 : bw * 0.84;
+    const gy = S.drop || S.velo || S.fixie || S.bamboo ? 0 : up * 0.84;
+    const gz = S.drop ? 0.03 : S.velo ? 0.02 : S.fixie ? -0.02 : S.bamboo ? -0.06 : -bk * 0.84;
     grips = [new THREE.Vector3(gx, gy, gz), new THREE.Vector3(-gx, gy, gz)];
+  } else {
+    steer = new THREE.Group(); steer.position.set(0, 1.02, 0); g.add(steer);
+    grips = [new THREE.Vector3(0.44, 0.36, 0.04), new THREE.Vector3(-0.44, 0.36, 0.04)];
   }
   if (!CONCEPT.has(id)) {
     if (S.basket) parts.push(box(0.4, 0.26, 0.3, '#d9b46a', 0, 0.84, zF + 0.16), box(0.42, 0.04, 0.32, '#b88a40', 0, 0.98, zF + 0.16));
@@ -392,13 +400,14 @@ export function makeBike(idx) {
     stand.rotation.x = STAND_UP; g.add(stand);
   }
   addOutline(g);
-  mode = { speed: CFG.player.run * 1.35 * (S.sp || 1), boost: 1.35, turn: S.uni ? 3.5 : trike ? 3.6 : 5, accel: 2.6, anim: S.recumb || S.velo ? 'sit' : 'drive', seat: saddle[1] - 0.44 - (S.recumb || S.velo ? 0.12 : 0), seatZ: saddle[2] + 0.04, camAdd: S.penny ? 2.5 : 1.5,
-    bike: true, coast: 0.1, brakeK: 4.2, push: 0, wb: [zB, zF] };   // vật lý xe (player.js): thả ga lăn quán tính (cản 0,1/s) · phanh · dốc đẩy · trục bánh sau/trước (bám địa hình)
+  mode = { speed: CFG.player.run * 1.35 * (S.sp || 1), boost: 1.35, turn: S.uni ? 3.5 : trike ? 3.6 : 5, accel: 3.1, anim: S.recumb || S.velo ? 'sit' : 'drive', seat: saddle[1] - 0.44 - (S.recumb || S.velo ? 0.12 : 0), seatZ: saddle[2] + 0.04, camAdd: S.penny ? 2.5 : 1.5,
+    bike: true, coast: 0.1, brakeK: 6.8, push: 0, wb: [zB, zF] };   // vật lý xe (player.js): thả ga lăn quán tính (cản 0,1/s) · phanh · dốc đẩy · trục bánh sau/trước (bám địa hình)
   mode.vmax = mode.speed * 1.618;   // xuống dốc dài thả trôi tối đa φ × tốc độ đạp
   // tư thế lái (ride-pose.js): tay nắm ghi đông (xe 1 bánh: dang tay giữ thăng bằng) · chân bám bàn đạp · thân nghiêng tới
-  const ride = { hand: steer || g, hands: grips || [new THREE.Vector3(0.62, saddle[1] + 0.3, 0.05), new THREE.Vector3(-0.62, saddle[1] + 0.3, 0.05)], foot: cr,
-    feet: [new THREE.Vector3(0.15, 0.03, 0.17), new THREE.Vector3(-0.15, 0.03, -0.17)], ankle: new THREE.Vector3(0, 0.07, -0.04),
-    lean: S.drop ? 0.5 : S.fixie ? 0.42 : S.bmx || S.mtb ? 0.3 : S.recumb || S.velo ? -0.15 : S.upright || S.cruiser || S.uni ? 0.06 : 0.18,
+  const ride = { hand: steer || g, hands: grips, foot: cr,
+    feet: S.velo ? [new THREE.Vector3(0.13, 0.02, 0.13), new THREE.Vector3(-0.13, 0.02, -0.13)] : [new THREE.Vector3(0.15, 0.03, 0.17), new THREE.Vector3(-0.15, 0.03, -0.17)], ankle: new THREE.Vector3(0, 0.07, -0.04),
+    elbow: S.velo ? new THREE.Vector3(0.06, -1, -0.35) : null, robeTilt: S.velo ? -1.22 : 0.95,
+    lean: S.drop ? 0.5 : S.fixie ? 0.48 : S.bmx || S.mtb ? 0.3 : S.bamboo ? 0.25 : S.recumb || S.velo ? -0.15 : S.upright || S.cruiser || S.uni ? 0.06 : 0.18,
     gear: S.uni || S.penny ? 1 : S.bmx ? 2.2 : S.drop || S.fixie ? 3.2 : 2.6, fixed: !!(S.uni || S.penny || S.fixie), drive: S.uni || S.penny ? 0 : S.rickshaw ? 1 : wheels.length - 1, steer };
   if (!trike && !S.uni && wheels[0]) wheels[0].m.rotation.order = 'YXZ', ride.fork = wheels[0].m;   // bánh trước xoay theo tay lái
   return skinBike({ stand, tilt: stand && id !== 3 && id !== 4 ? -0.11 : 0, type: 'bike', style: idx % BIKES.length, info: S, group: g, wheels, crank: cr, mode, ride, lean: !trike && !S.uni, tris: tris(g), r: 2.6, label: `🚲 Lên xe: ${S.name} (${S.from})` }, id);

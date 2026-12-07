@@ -207,10 +207,10 @@ def build_bike_18(bake_atlas=True, render_dir=None):
         )
         bl.finalize_bmesh(bm_w, obj_w)
 
-    # ------------------------------------------------------------------ CRANK (Recumbent pedals inside nose)
+    # ------------------------------------------------------------------ CRANK (Recumbent pedals reachable inside nose)
     obj_crank = bl.create_part_object("crank", [m_silver, m_dark])
     bm_c = bmesh.new()
-    bl.add_crank_assembly(bm_c, p_crank, arm_len=0.17, pedal_x=0.15, ring_r=0.080, mat_ring=0, mat_arm=0, mat_pedal=1, spider_arms=5)
+    bl.add_crank_assembly(bm_c, p_crank, arm_len=0.13, pedal_x=0.13, ring_r=0.075, mat_ring=0, mat_arm=0, mat_pedal=1, spider_arms=5)
     bl.finalize_bmesh(bm_c, obj_crank)
 
     parts = [obj_frame, obj_steer, bpy.data.objects["wheel0"], bpy.data.objects["wheel1"], bpy.data.objects["wheel2"], obj_crank]
