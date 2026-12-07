@@ -96,7 +96,13 @@ export function createSeats(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
   function owlStep(t) {
     if (!owl) return; const e = t - owl.t0, m = owl.m;
     if (e < 2.6) { const k = e / 2.6, s = k * k * (3 - 2 * k); m.position.lerpVectors(owl.from, owl.to, s); m.position.y += Math.sin(k * PI) * 2; m.lookAt(owl.to.x, m.position.y, owl.to.z); }
-    else if (e < 3.6) { m.position.y = owl.to.y + Math.sin(e * 9) * 0.1; if (!owl.dropped) { owl.dropped = true; const [c, txt] = LETTERS[Math.floor(Math.random() * LETTERS.length)]; if (c) ctx.account && ctx.account.addCoins(c); ctx.toast(`🦉 Cú đưa thư thả lá thư xuống bàn! ${txt}`, 8000); } }
+    else if (e < 3.6) { m.position.y = owl.to.y + Math.sin(e * 9) * 0.1; if (!owl.dropped) { owl.dropped = true;
+      const day = new Date().toISOString().slice(0, 10); let oc = { d: day, n: 0 };
+      try { const raw = JSON.parse(localStorage.getItem('academy.owlDay') || '{}'); if (raw.d === day) oc = raw; } catch (er) {}
+      let [c, txt] = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+      if (c && oc.n >= 5) { c = 0; [, txt] = LETTERS.filter(x => !x[0])[0] || [0, LETTERS[0][1]]; }
+      if (c) { oc.n++; try { localStorage.setItem('academy.owlDay', JSON.stringify(oc)); } catch (er) {} ctx.account && ctx.account.addCoins(c); }
+      ctx.toast(`🦉 Cú đưa thư thả lá thư xuống bàn! ${txt}`, 8000); } }
     else if (e < 6) { const k = (e - 3.6) / 2.4; m.position.lerpVectors(owl.to, owl.from, k); m.position.y += k * 6; m.lookAt(owl.from.x, m.position.y, owl.from.z); }
     else { m.removeFromParent(); owl = null; }
     m.scale.y = 0.55 * (0.85 + Math.abs(Math.sin(e * 10)) * 0.3);

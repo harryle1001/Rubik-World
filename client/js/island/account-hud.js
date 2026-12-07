@@ -21,7 +21,7 @@ export function createAccountHud(ctx) {
 #accBox .go{display:block;width:100%;min-height:68px;margin:8px 0 5px;border:0;border-radius:21px;background:linear-gradient(#ffc04d,#f0a23a);color:#2a1a0a;font:900 26px system-ui;cursor:pointer;box-shadow:0 5px 0 #b8741c,0 8px 21px #f0a23a66;animation:accGo 1.618s ease-in-out infinite}
 @keyframes accGo{50%{box-shadow:0 5px 0 #b8741c,0 0 34px #ffd23f}}#accBox p.sub{text-align:center;margin:0 0 8px}
 #accBox details.lg{border-top:1px solid #e2cfa6;padding-top:8px}#accBox details.lg summary{min-height:44px;display:flex;align-items:center;font:800 14px system-ui;color:#7a5a2e;cursor:pointer}#accBox .msg{min-height:21px;margin:8px 0 0;color:#b23a2a;font:700 13px system-ui}
-#accBox .stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}#accBox .stat div{background:#f3e6cc;border-radius:13px;padding:8px 13px;font:700 13px system-ui}#accBox .stat b{display:block;font-size:21px}
+#accBox .stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}#accBox .stat div{background:#f3e6cc;border-radius:13px;padding:8px 13px;font:700 13px system-ui}#accBox .stat b{display:block;font-size:21px}#accBox .stat .full{grid-column:1/-1;background:linear-gradient(135deg,#fff4d2,#f3e6cc)}
 body.rs-modal #accChip,body.mg-on #accChip{display:none}`;
   document.head.appendChild(css);
   const row = document.getElementById('chipRow') || (() => { const r = document.createElement('div'); r.id = 'chipRow'; document.body.appendChild(r); const st = document.createElement('style'); st.textContent = `#chipRow{position:fixed;z-index:26;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 47px);display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100vw - 80px);pointer-events:none}#chipRow>*{pointer-events:auto}body.rs-modal #chipRow,body.mg-on #chipRow{display:none}`; document.head.appendChild(st); return r; })();
@@ -44,8 +44,11 @@ body.rs-modal #accChip,body.mg-on #accChip{display:none}`;
   const open = () => {
     const p = acc.profile;
     if (p && !acc.guest) {
+      const inv = (() => { try { return JSON.parse(localStorage.getItem('island.inventory') || '{}'); } catch (e) { return {}; } })();
+      const stars = ctx.eco ? ctx.eco.stars() : (p.stars ?? inv.sao?.n ?? 0) | 0;
+      const phaLe = ctx.eco ? ctx.eco.phaLe() : (p.phaLe ?? inv['pha-le']?.n ?? 0) | 0;
       box.innerHTML = `<div class="card"><h3>👤 ${esc(acc.name)}</h3><p>${acc.cloud ? `☁️ Tiến độ lưu trên máy chủ trường — chơi máy nào cũng được.${acc.user ? ` Mã bạn bè: <b style="letter-spacing:2px">${esc(acc.user.code)}</b>` : ''}` : `Tài khoản lưu trên máy này${acc.migrated ? ' (đã chuyển từ Trường Rubik 2D)' : ''}.`}</p>
-        <div class="stat"><div>Cấp độ<b>${p.level}</b></div><div>Ví<b>🪙 ${p.money | 0} · 💎 ${p.gems | 0}</b></div><div>Kinh nghiệm<b>${p.exp | 0}/${acc.needExp(p.level)}</b></div><div>Cặp sách<b>🎒 ${Object.values(p.bag || {}).reduce((a, n) => a + n, 0)}/${p.cap || 21}</b></div></div>
+        <div class="stat"><div>Cấp độ<b>${p.level}</b></div><div>Ví<b>🪙 ${p.money | 0} · 💎 ${p.gems | 0}</b></div><div>Kinh nghiệm<b>${p.exp | 0}/${acc.needExp(p.level)}</b></div><div>Cặp sách<b>🎒 ${Object.values(p.bag || {}).reduce((a, n) => a + n, 0)}/${p.cap || 21}</b></div><div class="full">Sao &amp; Pha lê<b>⭐ ${stars} · 💠 ${phaLe}</b></div></div>
         ${acc.cloud ? planHtml() : ''}<div class="row"><button class="pri" data-a="close">Chơi tiếp</button><button data-a="out">Đăng xuất</button></div></div>`;
     } else {
       // 60 giây đầu (gd-audit-loop §2): người mới chỉ cần 1 chạm "▶ Chơi ngay"; ô đăng nhập thu gọn (mở sẵn nếu máy đã nhớ tên)

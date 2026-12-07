@@ -98,14 +98,14 @@ export function createAccount() {
   acc.register = async (name, pass, remember = true) => {
     name = String(name || '').trim();
     if (await acc.ready) {
-      const g = acc.guest ? acc.profile : null, prog = { profile: g ? Object.assign(newProfile(name), { money: g.money, inv: g.inv, exp: g.exp, level: g.level, house: g.house, own: g.own, bag: g.bag, cap: g.cap }) : null, ls: snapshot() };
+      const g = acc.guest ? acc.profile : null, prog = { profile: g ? Object.assign(newProfile(name), { money: g.money, inv: g.inv, exp: g.exp, level: g.level, house: g.house, own: g.own, bag: g.bag, cap: g.cap, stars: g.stars, phaLe: g.phaLe, starOwn: g.starOwn, crystals: g.crystals }) : null, ls: snapshot() };
       const r = await call('/auth/register', { name, pass, progress: prog }); if (r.error || !r.user) return r.error || 'Máy chủ trả lời chậm — thử lại nhé.';
       enterCloud(r.user, remember, r.token); return null;
     } if (!/^[\p{L}\p{N}_.\- ]{3,20}$/u.test(name)) return 'Tên đăng nhập cần 3–20 ký tự (chữ, số, dấu cách, _ . -).';
     if (String(pass || '').length < 4) return 'Mật khẩu cần ít nhất 4 ký tự.';
     const a = all(); if (a.users[name]) return 'Tên này đã có người dùng trên máy này. Hãy chọn tên khác hoặc đăng nhập.';
     const salt = newSalt(), g = load(GUEST), prof = newProfile(name);
-    if (g && acc.guest) { prof.money = Math.max(prof.money, g.money || 0); Object.assign(prof.inv, g.inv || {}); Object.assign(prof, { own: g.own, bag: g.bag, cap: g.cap }); }   // đang chơi khách → giữ đồng vàng, đồ & cặp đã kiếm
+    if (g && acc.guest) { prof.money = Math.max(prof.money, g.money || 0); Object.assign(prof.inv, g.inv || {}); Object.assign(prof, { own: g.own, bag: g.bag, cap: g.cap, stars: g.stars, phaLe: g.phaLe, starOwn: g.starOwn, crystals: g.crystals }); }   // đang chơi khách → giữ đồng vàng, đồ & cặp đã kiếm
     a.users[name] = { salt, hash: await passHash(pass, salt), profile: prof }; a.last = name; a.remember = remember ? name : null; store(KEY, a);
     enter(name, prof); return null;
   };
@@ -142,7 +142,7 @@ export function createAccount() {
   acc.nameRemembered = () => { try { return localStorage.getItem(NK) !== ''; } catch (e) { return true; } };
   // 🪙 đồng vàng (profile.money — trước đây gọi là "xu") & vật phẩm
   Object.defineProperty(acc, 'coins', { get: () => acc.profile ? acc.profile.money | 0 : 0 });
-  acc.addCoins = n => { if (!acc.profile) return false; if (acc.profile.money + n < 0) return false; acc.profile.money += n; acc.save(); emit(); return true; };
+  acc.addCoins = n => { if (!acc.profile) return false; n = Math.round(n); if (!Number.isFinite(n)) return false; if (acc.profile.money + n < 0) return false; acc.profile.money += n; acc.save(); emit(); return true; };
   acc.addExp = n => { const p = acc.profile; if (!p) return; p.exp += n; while (p.exp >= needExp(p.level)) { p.exp -= needExp(p.level); p.level++; } acc.save(); emit(); };
   acc.addItem = id => { if (!acc.profile || acc.profile.inv[id]) return; acc.profile.inv[id] = Date.now(); acc.save(); emit(); };   // như 2D: inv[id] = lúc nhận
   acc.hasItem = id => !!(acc.profile && acc.profile.inv[id]);

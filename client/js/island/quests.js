@@ -74,13 +74,14 @@ body.rs-modal #questHud,body.mg-on #questHud{display:none}`;
 
   const prog = () => ({ zones: Math.min(NEED.zones, S.zones.length), quiz: Math.min(NEED.quiz, S.quiz), gems: Math.min(NEED.gems, S.gems.length) });
   const doneCount = () => { const p = prog(); return (p.zones >= NEED.zones) + (p.quiz >= NEED.quiz) + (p.gems >= NEED.gems); };
-  const coins = () => load(INV, {}).sao?.n || 0;   // ⭐ sao (teacher-quiz.js: ctx.reward)
+  const coins = () => (ctx.eco && ctx.eco.stars ? ctx.eco.stars() : load(INV, {}).sao?.n || 0);   // ⭐ sao (teacher-quiz.js: ctx.reward)
+  const phaLe = () => (ctx.eco && ctx.eco.phaLe ? ctx.eco.phaLe() : load(INV, {})['pha-le']?.n || 0);
   const bookToday = () => { const d = new Date().toDateString(); let k = 0, ok = 0; for (const b of (ctx.book ? ctx.book() : [])) if (b.d === d) { k += b.k; ok += b.ok; } return { k, ok }; };
   function nearestGem() { const p = ctx.player.pos; let b = null, bd = 1e9; gemPos.forEach((g, i) => { if (!gemLeft(i)) return; const d = Math.hypot(g[0] - p.x, g[1] - p.z); if (d < bd) { bd = d; b = g; } }); return b && `${Math.round(bd)} m về hướng ${dirName(b[0] - p.x, b[1] - p.z)}`; }
   function render() {
     const p = prog(), n = doneCount(), ready = n === 3 && !S.claimed;
     const mini = (ok, ic, v, need) => `<b class="${ok ? 'ok' : ''}">${ok ? '✅' : ic} ${v}/${need}<i><u style="width:${v / need * 100}%"></u></i></b>`;
-    let h = `<button class="hd" aria-expanded="${open}"><span>📋 ${S.claimed ? 'Xong hôm nay ✓' : `Nhiệm vụ · ${n}/3`}</span><small>⭐ ${coins()}${S.streak ? ` · 📅${S.streak}/7` : ''}</small> ${open ? '▴' : '▾'}</button>`;
+    let h = `<button class="hd" aria-expanded="${open}"><span>📋 ${S.claimed ? 'Xong hôm nay ✓' : `Nhiệm vụ · ${n}/3`}</span><small>⭐ ${coins()} · 💠 ${phaLe()}${S.streak ? ` · 📅${S.streak}/7` : ''}</small> ${open ? '▴' : '▾'}</button>`;
     if (!S.claimed) h += `<div class="mini">${mini(p.zones >= NEED.zones, '🗺️', p.zones, NEED.zones)}${mini(p.quiz >= NEED.quiz, '📚', p.quiz, NEED.quiz)}${mini(p.gems >= NEED.gems, '💎', p.gems, NEED.gems)}</div>`;
     if (ready && !open) h += `<div class="more"><button class="claim">🎉 Nhận thưởng</button></div>`;
     if (open) {
@@ -103,7 +104,8 @@ body.rs-modal #questHud,body.mg-on #questHud{display:none}`;
     if (S.claimed || doneCount() < 3) return;
     // 📅 số ngày xong nhiệm vụ trong 7 ngày gần nhất (gd-loop: thay chuỗi 🔥 bị đặt về 1 khi lỡ 1 ngày — không phạt, không ép quay lại)
     S.days = [...new Set([...(S.days || []), S.day])].filter(d => (Date.parse(S.day) - Date.parse(d)) / 864e5 < 7); S.streak = S.days.length; S.lastClaim = S.day; S.claimed = true; save(KEY, S);
-    const inv = load(INV, {}); inv.sao = inv.sao || { icon: '⭐', n: 0 }; inv.sao.n += REWARD_SAO; inv['pha-le'] = inv['pha-le'] || { icon: '💠', n: 0 }; inv['pha-le'].n++; save(INV, inv);
+    if (ctx.eco && ctx.eco.addStars) { ctx.eco.addStars(REWARD_SAO); ctx.eco.addPhaLe(1); }
+    else { const inv = load(INV, {}); inv.sao = inv.sao || { icon: '⭐', n: 0 }; inv.sao.n += REWARD_SAO; inv['pha-le'] = inv['pha-le'] || { icon: '💠', n: 0 }; inv['pha-le'].n++; save(INV, inv); }
     ctx.sfx && ctx.sfx('win'); ctx.player.emote && ctx.player.emote('cheer'); open = false; render();
     ctx.juice && ctx.juice('unlock', { text: '🎉' });
     ctx.toast(`🎉 Hoàn thành nhiệm vụ hôm nay! +${REWARD_SAO} ⭐ và 💠 Pha lê Tri Thức${S.streak > 1 ? `<br>📅 Tuần này em đã xong ${S.streak}/7 ngày — nghỉ ngày nào cũng không sao!` : ''}`, 5000);

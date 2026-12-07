@@ -8,8 +8,9 @@ import { wearImg } from './wear-art.js';   // đồ mặc/chổi: hình chụp t
 import { ic, priceHtml, vnd } from './wallet.js';
 import { SPAWN } from '../layout.js';
 
-const TABS = [['wear', '👕', 'Đồ mặc'], ['use', '🎁', 'Vật phẩm'], ['ride', '🚲', 'Phương tiện'], ['pet', '🐾', 'Thú cưng'], ['gem', '💎', 'Kim cương']];
-const CSS = `#ecoShop .cd.lock{opacity:.92}#ecoShop .gemc{background:linear-gradient(135deg,#fff0f7,#ffe1ef);border-color:#ffb3d6}
+const TABS = [['wear', '👕', 'Đồ mặc'], ['use', '🎁', 'Vật phẩm'], ['ride', '🚲', 'Phương tiện'], ['pet', '🐾', 'Thú cưng'], ['star', '⭐', 'Sao & Pha lê'], ['gem', '💎', 'Kim cương']];
+const CSS = `#ecoShop .tb{grid-template-columns:repeat(3,1fr)}#ecoShop .cd.lock{opacity:.92}#ecoShop .gemc{background:linear-gradient(135deg,#fff0f7,#ffe1ef);border-color:#ffb3d6}
+#ecoShop .starc{background:linear-gradient(135deg,#fff9e6,#fff0c2);border-color:#ffd23f}
 #ecoShop .pk{display:flex;align-items:center;gap:13px;background:#fff;border:2px solid #ffc7e0;border-radius:13px;padding:13px;margin-bottom:8px;cursor:pointer}#ecoShop .pk.sel{border-color:#ff5fa8;box-shadow:0 0 0 3px #ff5fa833}
 #ecoShop .pk b{font:900 21px system-ui;display:flex;align-items:center;gap:5px;flex:1}#ecoShop .pk .vnd{font:900 16px system-ui;color:#c8166b}
 #ecoShop .gw{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}#ecoShop .gw button{flex:1 1 40%;border:2px solid #eadbbd;background:#fff;border-radius:13px;padding:8px;font:700 13px system-ui;cursor:pointer}#ecoShop .gw button.sel{border-color:#ff5fa8;background:#fff0f7}
@@ -25,11 +26,13 @@ export function createShop(ctx) {
 
   function bodyHtml() {
     if (tab === 'gem') return gemHtml();
-    const L = forSale(tab), groups = tab === 'wear' ? [['cape', 'Áo choàng'], ['hat', 'Mũ'], ['glasses', 'Kính'], ['scarf', 'Khăn'], ['shoes', 'Giày'], ['pack', 'Ba lô'], ['acc', 'Phụ kiện'], ['hand', 'Cầm tay']] : tab === 'use' ? [[null, 'Vật phẩm dùng được — mua theo gói, dùng trong 🎒 Cặp sách']] : tab === 'ride' ? [['bike', 'Xe đạp khắp thế giới'], ['broom', 'Chổi bay & ván bay'], ['balloon', 'Khinh khí cầu'], ['plane', 'Máy bay']] : [[null, 'Thú cưng']];
-    let h = `<div class="hint">Giá bằng ${ic('gold', 14)} đồng vàng — kiếm khi học, làm nhiệm vụ, chơi mini game, khám phá. Món ${ic('gem', 14)} là đồ trang trí đặc biệt.</div>`;
+    const L = forSale(tab), groups = tab === 'wear' ? [['cape', 'Áo choàng'], ['hat', 'Mũ'], ['glasses', 'Kính'], ['scarf', 'Khăn'], ['shoes', 'Giày'], ['pack', 'Ba lô'], ['acc', 'Phụ kiện'], ['hand', 'Cầm tay']] : tab === 'use' ? [[null, 'Vật phẩm dùng được — mua theo gói, dùng trong 🎒 Cặp sách']] : tab === 'ride' ? [['bike', 'Xe đạp khắp thế giới'], ['broom', 'Chổi bay & ván bay'], ['balloon', 'Khinh khí cầu'], ['plane', 'Máy bay']] : tab === 'star' ? [['sao', 'Đổi ⭐ Sao (dãy φ: 100 → 162 → 262 → 424 → 685)'], ['phale', 'Đổi 💠 Pha lê Tri Thức']] : [[null, 'Thú cưng']];
+    let h = tab === 'star'
+      ? `<div class="hint">⭐ Sao nhận từ đố vui, nhiệm vụ, mini game, cốt truyện · 💠 Pha lê Tri Thức từ nhiệm vụ ngày &amp; 100 ⭐.</div>`
+      : `<div class="hint">Giá bằng ${ic('gold', 14)} đồng vàng — kiếm khi học, làm nhiệm vụ, chơi mini game, khám phá. Món ${ic('gem', 14)} là đồ trang trí đặc biệt.</div>`;
     for (const [k, name] of groups) {
       const G = L.filter(it => k == null || it.slot === k || it.kind === k || (k === 'broom' && it.kind === 'board')); if (!G.length) continue;
-      h += `<div class="sec">${name}</div><div class="gr">` + G.map(it => { const own = eco.owns(it.id); const nUse = it.tab === 'use' && ctx.wear ? ctx.wear.count(it.id) : 0; if (it.tab === 'use') return `<div class="cd lock${sel === it.id ? ' sel' : ''}" data-id="${it.id}"><span class="e">${wearImg(it.id, 38) || it.icon}</span><span class="n">${esc(it.name)} ×${it.pack}</span><span class="pr">${priceHtml(it.price, 14)}${nUse ? ` · có ${nUse}` : ''}</span></div>`; return `<div class="cd ${own ? 'own' : 'lock'} ${it.price.gem != null ? 'gemc' : ''}${sel === it.id ? ' sel' : ''}" data-id="${it.id}">${it.col ? `<i class="sw" style="background:${it.col}"></i>` : ''}<span class="e">${wearImg(it.id, 38) || it.icon}</span><span class="n">${esc(it.name)}</span><span class="pr">${own ? '✓ Đã có' : priceHtml(it.price, 14)}</span></div>`; }).join('') + '</div>';
+      h += `<div class="sec">${name}</div><div class="gr">` + G.map(it => { const own = !it.repeatable && eco.owns(it.id); const nUse = it.tab === 'use' && ctx.wear ? ctx.wear.count(it.id) : 0; if (it.tab === 'use') return `<div class="cd lock${sel === it.id ? ' sel' : ''}" data-id="${it.id}"><span class="e">${wearImg(it.id, 38) || it.icon}</span><span class="n">${esc(it.name)} ×${it.pack}</span><span class="pr">${priceHtml(it.price, 14)}${nUse ? ` · có ${nUse}` : ''}</span></div>`; return `<div class="cd ${own ? 'own' : 'lock'} ${it.price.gem != null ? 'gemc' : (it.price.star != null || it.price.phaLe != null) ? 'starc' : ''}${sel === it.id ? ' sel' : ''}" data-id="${it.id}">${it.col ? `<i class="sw" style="background:${it.col}"></i>` : ''}<span class="e">${wearImg(it.id, 38) || it.icon}</span><span class="n">${esc(it.name)}</span><span class="pr">${own ? (it.tab === 'star' ? '✓ Đã đổi' : '✓ Đã có') : priceHtml(it.price, 14)}</span></div>`; }).join('') + '</div>';
     }
     return h;
   }
@@ -47,13 +50,15 @@ export function createShop(ctx) {
     if (tab === 'gem') { const p = eco.packs.find(x => x.id === pack); return Date.now() - gateOk <= 600e3 && eco.online ? `<div class="t"><b>${p ? `${p.gems} kim cương hồng` : 'Chọn một gói'}</b>${p ? `Số tiền thật: <b>${vnd(p.price)}</b>` : ''}</div><button class="gem" data-a="pay"${p && gw ? '' : ' disabled style="opacity:.5"'}>💳 Thanh toán ${p ? vnd(p.price) : ''}</button>` : ''; }
     const it = ITEM[sel]; if (!it) return '';
     if (it.tab === 'use') return `<div class="t"><b>${it.icon} ${esc(it.name)} ×${it.pack}</b>${esc(it.desc)}</div><button class="pri" data-a="buyuse">Mua ${priceHtml(it.price, 16)}</button>`;
-    const own = eco.owns(it.id), cur = it.price.gem != null ? 'gem' : 'gold', bal = cur === 'gem' ? eco.gems() : eco.gold(), short = bal < it.price[cur];
-    return `<div class="t"><b>${it.icon} ${esc(it.name)}</b>${esc(it.desc)}</div>` + (own ? `<button class="pri" data-a="use">${it.tab === 'ride' ? 'Gọi ra' : it.tab === 'pet' ? 'Dắt theo' : 'Mặc thử'}</button>`
-      : `<button class="${cur === 'gem' ? 'gem' : 'pri'}" data-a="buy"${short ? ' style="opacity:.62"' : ''}>${cur === 'gem' ? 'Đổi' : 'Mua'} ${priceHtml(it.price, 16)}</button>`);
+    const own = !it.repeatable && eco.owns(it.id);
+    const cur = it.price.gem != null ? 'gem' : it.price.star != null ? 'star' : it.price.phaLe != null ? 'phaLe' : 'gold';
+    const bal = cur === 'gem' ? eco.gems() : cur === 'star' ? eco.stars() : cur === 'phaLe' ? eco.phaLe() : eco.gold(), short = bal < it.price[cur];
+    return `<div class="t"><b>${it.icon} ${esc(it.name)}</b>${esc(it.desc)}</div>` + (own ? (it.tab === 'star' ? `<button disabled style="opacity:.6">✓ Đã nhận</button>` : `<button class="pri" data-a="use">${it.tab === 'ride' ? 'Gọi ra' : it.tab === 'pet' ? 'Dắt theo' : 'Mặc thử'}</button>`)
+      : `<button class="${cur === 'gem' ? 'gem' : 'pri'}" data-a="buy"${short ? ' style="opacity:.62"' : ''}>${cur === 'gold' ? 'Mua' : 'Đổi'} ${priceHtml(it.price, 16)}</button>`);
   }
   function render() {
     if (!el) return;
-    el.querySelector('.wl').innerHTML = `<span>${ic('gold', 18)}${eco.gold()}</span><span>${ic('gem', 18)}${eco.gems()}</span>`;
+    el.querySelector('.wl').innerHTML = `<span>${ic('gold', 18)}${eco.gold()}</span><span>${ic('gem', 18)}${eco.gems()}</span><span>${ic('star', 16)}${eco.stars()}</span><span>${ic('phaLe', 16)}${eco.phaLe()}</span>`;
     el.querySelectorAll('.tb button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
     const bd = el.querySelector('.bd'), top = bd.scrollTop; bd.innerHTML = bodyHtml(); bd.scrollTop = top;
     const dt = el.querySelector('.dt'); dt.innerHTML = detailHtml(); dt.hidden = !dt.innerHTML;
@@ -109,8 +114,8 @@ export function createShop(ctx) {
     }
     if (a === 'buy') {
       const it = ITEM[sel]; const r = await eco.buy(sel);
-      if (r.error) { ctx.toast((it && it.price.gem != null ? ic('gem', 14) : ic('gold', 14)) + ' ' + r.error, 4000); if (it && it.price.gem != null && /bố mẹ/.test(r.error)) { tab = 'gem'; } return render(); }
-      ctx.toast(`🎉 Đã mở khoá <b>${it.icon} ${it.name}</b>! Xem trong 🎒 Cặp sách.`, 3500); pl.emote && pl.emote('cheer'); ctx.juice && ctx.juice('unlock', { text: it.icon });
+      if (r.error) { const curK = it && it.price.gem != null ? 'gem' : it && it.price.star != null ? 'star' : it && it.price.phaLe != null ? 'phaLe' : 'gold'; ctx.toast(ic(curK, 14) + ' ' + r.error, 4000); if (it && it.price.gem != null && /bố mẹ/.test(r.error)) { tab = 'gem'; } return render(); }
+      ctx.toast(it.tab === 'star' ? `🎉 Đã đổi <b>${it.icon} ${it.name}</b>!` : `🎉 Đã mở khoá <b>${it.icon} ${it.name}</b>! Xem trong 🎒 Cặp sách.`, 3500); pl.emote && pl.emote('cheer'); ctx.juice && ctx.juice('unlock', { text: it.icon });
       const s = el.querySelector(`[data-id="${sel}"]`), r2 = s && s.getBoundingClientRect(); if (r2) burst(r2.left + r2.width / 2, r2.top + r2.height / 2, it.icon);
       return render();
     }

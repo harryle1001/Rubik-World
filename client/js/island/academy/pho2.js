@@ -118,7 +118,12 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
   function doJob(k) {
     const J = JOB[k.sh.name] || {}; cool = 1.2; ctx.sfx && ctx.sfx('ui'); k.work = 3;
     if (J.buy) { const [price, mana, what] = J.buy; if (!ctx.account || !ctx.account.addCoins(-price)) return ctx.toast('🪙 Chưa đủ đồng vàng — làm nhiệm vụ, trả lời câu đố để có thêm đồng vàng nhé!', 3500); magic.setMana && magic.setMana((magic.mana || 0) + mana); ctx.sfx && ctx.sfx('coin'); return ctx.toast(`${k.sh.name}: “${what}, của cháu đây!” +${mana} năng lượng phép. 🔬 ${k.sh.fact}`, 6500); }
-    if (J.quiz) return magic.ask(J.quiz, () => { ctx.account && ctx.account.addCoins(2); ctx.toast(`🎁 ${k.sh.name}: “Giỏi lắm!” +2 🪙`, 3500); }, J.act);
+    if (J.quiz) return magic.ask(J.quiz, () => {
+      const day = new Date().toISOString().slice(0, 10); let pd = { d: day, n: 0 };
+      try { const raw = JSON.parse(localStorage.getItem('academy.pho2Day') || '{}'); if (raw.d === day) pd = raw; } catch (e) {}
+      if (pd.n < 8) { pd.n++; try { localStorage.setItem('academy.pho2Day', JSON.stringify(pd)); } catch (e) {} ctx.account && ctx.account.addCoins(2); ctx.toast(`🎁 ${k.sh.name}: “Giỏi lắm!” +2 🪙`, 3500); }
+      else ctx.toast(`🎁 ${k.sh.name}: “Giỏi lắm!”`, 3500);
+    }, J.act);
     if (J.look) { ctx.toast(`🔭 Em ghé mắt vào kính… ${J.look[k.line++ % J.look.length]}`, 6500); return; }
     if (J.music) { pluck(6); return ctx.toast(`🎵 Tiếng đàn tranh ngân nga 5 nốt <b>ngũ cung</b> (Sol · La · Đô · Rê · Mi) — thang âm của nhạc dân tộc Việt. 🔬 ${k.sh.fact}`, 6500); }
     if (J.toy) { if (!top) { top = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.4, 8).rotateX(Math.PI), new THREE.MeshToonMaterial({ color: '#e0484a' })); built.g.add(top); } top.position.copy(k.p).addScaledVector(new THREE.Vector3(Math.sin(k.face), 0, Math.cos(k.face)), 1.2); top.position.y = Y + 0.2; topT = 6; return ctx.toast(`🧸 Con quay đỏ xoay tít trên mặt đường đá! 🔬 ${k.sh.fact}`, 5500); }

@@ -52,11 +52,12 @@ body.rs-modal #tQuiz,body.mg-on #tQuiz{display:none}`;
 
   // ---------- Thưởng ⭐ + Sổ học tập ----------
   ctx.reward = (n, note) => {
-    const v = load(INV, {}); v.sao = v.sao || { icon: '⭐', n: 0 }; v.sao.n += n; save(INV, v);
+    if (ctx.eco && ctx.eco.addStars) ctx.eco.addStars(n);
+    else { const v = load(INV, {}); v.sao = v.sao || { icon: '⭐', n: 0 }; v.sao.n += n; save(INV, v); }
     if (note) { const b = load(BOOK, []); b.push({ t: Date.now(), note, n }); while (b.length > 89) b.shift(); save(BOOK, b); }
     ctx.questEvent && ctx.questEvent('stars');
   };
-  ctx.stars = () => load(INV, {}).sao?.n || 0;
+  ctx.stars = () => (ctx.eco && ctx.eco.stars ? ctx.eco.stars() : load(INV, {}).sao?.n || 0);
   ctx.book = () => load(BOOK, []);
   const logQ = (subj, ok) => { dispatchEvent(new CustomEvent('rw-learn', { detail: { s: (bank?.subjects?.[subj]?.name || subj), ok } })); const b = load(BOOK, []), d = today(), last = b[b.length - 1]; if (last && last.d === d && last.s === subj) { last.k++; last.ok += ok ? 1 : 0; } else b.push({ t: Date.now(), d, s: subj, k: 1, ok: ok ? 1 : 0, note: (bank?.subjects[subj]?.name || subj) }); while (b.length > 89) b.shift(); save(BOOK, b); };
 

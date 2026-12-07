@@ -79,10 +79,15 @@ export function createMeta(ctx, host, $) {
   function dailyStep(fn) {
     const D = daily(); let msg = '';
     for (const q of D.list) { if (q.n >= q.need) continue; if (fn(q)) { q.n = Math.min(q.need, q.n + 1); if (q.n >= q.need) msg += `<br>📋 Xong nhiệm vụ: <b>${q.t}</b>${pay(8, 5, 'nhiệm vụ mini game')}`; } }
-    if (!D.done && D.list.every(q => q.n >= q.need)) { D.done = true; P.dailyDone++; keep(); msg += `<br>🎉 Xong cả 3 nhiệm vụ hôm nay!${pay(21, 8, 'nhiệm vụ mini game')}`; }
+    if (!D.done && D.list.every(q => q.n >= q.need)) {
+      D.done = true; P.dailyDone++; keep();
+      if (ctx.eco && ctx.eco.addPhaLe) ctx.eco.addPhaLe(1);
+      else { const inv = load('island.inventory', {}); inv['pha-le'] = inv['pha-le'] || { icon: '💠', n: 0 }; inv['pha-le'].n++; save('island.inventory', inv); }
+      msg += `<br>🎉 Xong cả 3 nhiệm vụ hôm nay!${pay(21, 8, 'nhiệm vụ mini game')} · 💠 +1 Pha lê Tri Thức`;
+    }
     save('mg.daily', D); return msg;
   }
-  const dailyHtml = () => { const D = daily(); return `<div class="meta">📋 <b>Nhiệm vụ mini game hôm nay</b>${D.list.map(q => `<br>${q.n >= q.need ? '✅' : '⬜'} ${esc(q.t)} (${q.n}/${q.need})`).join('')}${D.done ? '<br>🎉 Đã xong hôm nay!' : '<br>Thưởng: 🪙 8 đồng vàng + 🏰 5 điểm nhà mỗi việc, xong cả 3 thêm 21 đồng vàng'}</div>`; };
+  const dailyHtml = () => { const D = daily(); return `<div class="meta">📋 <b>Nhiệm vụ mini game hôm nay</b>${D.list.map(q => `<br>${q.n >= q.need ? '✅' : '⬜'} ${esc(q.t)} (${q.n}/${q.need})`).join('')}${D.done ? '<br>🎉 Đã xong hôm nay!' : '<br>Thưởng: 🪙 8 đồng vàng + 🏰 5 điểm nhà mỗi việc, xong cả 3 thêm 21 đồng vàng + 💠 1 Pha lê Tri Thức'}</div>`; };
   const badgesHtml = () => `<div class="mgBadges">${BADGES.map(b => `<div class="${P.badges[b[0]] ? '' : 'off'}" title="${esc(b[3])}"><b>${b[1]}</b>${esc(b[2])}</div>`).join('')}</div>`;
 
   // ---------- Bảng xếp hạng ----------

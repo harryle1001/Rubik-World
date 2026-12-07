@@ -559,7 +559,7 @@ function createShop(ctx, magic) {
   // danh sách hàng mỗi tiệm: [{ name, col?, price, state: 'buy' | 'own' | 'on' | 'free', act() }]
   function items(id) {
     const W = wear(), eq = W.eq, L = [];
-    const gear = (slot, list, price) => list.forEach(x => L.push({ name: x.name, col: x.col, price, state: eq[slot] === x.id ? 'on' : W.own(x.id) ? 'own' : 'buy', act: st => st === 'buy' ? buy(id, price, x.name, () => W.give(slot, x.id)) : (W.equip(slot, eq[slot] === x.id ? null : x.id), open(cur, true)) }));
+    const gear = (slot, list, price) => list.forEach(x => { const p = (ctx.eco && ctx.eco.ITEM[x.id] && ctx.eco.ITEM[x.id].price && ctx.eco.ITEM[x.id].price.gold) ?? x.price ?? price; L.push({ name: x.name, col: x.col, price: p, state: eq[slot] === x.id ? 'on' : W.own(x.id) ? 'own' : 'buy', act: st => st === 'buy' ? buy(id, p, x.name, () => W.give(slot, x.id)) : (W.equip(slot, eq[slot] === x.id ? null : x.id), open(cur, true)) }); });
     const use = (name, price, gain, icon) => L.push({ name: `${icon} ${name} (+${gain} năng lượng phép)`, price, state: 'buy', act: () => buy(id, price, name, () => magic.setMana(magic.mana + gain)) });
     if (id === 'wand') {
       if (!magic.hasWand) L.push({ name: '🪄 Cây đũa đầu tiên của em', price: 0, state: 'free', act: () => { close(); magic.chooseWand(true); } });

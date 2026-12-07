@@ -76,7 +76,12 @@ export function createNorth(ctx, magic, { Y, toWorld, toLocal }) {
     if (Math.hypot(u - OWLERY.u, v - OWLERY.v) < OWLERY.r + 3 && Math.abs(p.y - Y) < 2) ctx.offer('🦉 Gửi thư cú', () => {
       if (t - mailT < 8) return; mailT = t; ctx.sfx && ctx.sfx('magic');
       ctx.toast('🦉 Một chú cú sà xuống nhận thư! 🔬 Cú săn mồi ban đêm nhờ <b>mắt to</b> và <b>tai lệch</b> hai bên (nghe được hướng tiếng động); lông mềm giúp bay <b>không tiếng động</b>.', 7000);
-      setTimeout(() => magic.ask('khoahoc', () => { ctx.account && ctx.account.addCoins(2); ctx.toast('🦉 Cú mang về <b>thư khen</b> của thầy cô: +2 🪙', 3500); }, '🦉 Cú đố em trước khi bay'), 7200);
+      setTimeout(() => magic.ask('khoahoc', () => {
+        const day = new Date().toISOString().slice(0, 10); let oc = { d: day, n: 0 };
+        try { const raw = JSON.parse(localStorage.getItem('academy.northDay') || '{}'); if (raw.d === day) oc = raw; } catch (e) {}
+        if (oc.n < 5) { oc.n++; try { localStorage.setItem('academy.northDay', JSON.stringify(oc)); } catch (e) {} ctx.account && ctx.account.addCoins(2); ctx.toast('🦉 Cú mang về <b>thư khen</b> của thầy cô: +2 🪙', 3500); }
+        else ctx.toast('🦉 Cú đã mang thư tới thầy cô an toàn!', 3500);
+      }, '🦉 Cú đố em trước khi bay'), 7200);
     }, 8);
   }
   return { build, unbuild, update, inN };

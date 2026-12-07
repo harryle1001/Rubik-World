@@ -12,8 +12,8 @@ const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden=
 <symbol id="ic-gold" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15.5" fill="url(#ecoG)" stroke="#9a5f06" stroke-width="1.6"/><circle cx="17" cy="17" r="11.2" fill="none" stroke="#b97a0c" stroke-width="1.3" opacity=".75"/><path d="M17 8.4l2.4 6.2 6.2 2.4-6.2 2.4L17 25.6l-2.4-6.2L8.4 17l6.2-2.4z" fill="#fff3b0" stroke="#b97a0c" stroke-width=".8" stroke-linejoin="round"/></symbol>
 <symbol id="ic-gem" viewBox="0 0 34 34"><path d="M9 4.5h16l7.5 9.5L17 31.5 1.5 14z" fill="url(#ecoP)" stroke="#a3195b" stroke-width="1.4" stroke-linejoin="round"/><path d="M1.5 14h31M9 4.5l4 9.5 4-9.5 4 9.5 4-9.5M13 14l4 17.5 4-17.5" fill="none" stroke="#ffe1ef" stroke-width="1" opacity=".8"/><path d="M10.5 7l-3 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".95"/></symbol>
 </defs></svg>`;
-export const ic = (k, s = 18) => `<svg class="ecoIc" width="${s}" height="${s}" aria-hidden="true"><use href="#ic-${k === 'gem' ? 'gem' : 'gold'}"/></svg>`;
-export const priceHtml = (p, s = 16) => p ? (p.gem != null ? `${ic('gem', s)}<b>${p.gem}</b>` : `${ic('gold', s)}<b>${p.gold}</b>`) : '';
+export const ic = (k, s = 18) => k === 'star' ? `<span class="ecoEmo" style="font-size:${Math.round(s * 0.9)}px" aria-hidden="true">⭐</span>` : k === 'phaLe' ? `<span class="ecoEmo" style="font-size:${Math.round(s * 0.9)}px" aria-hidden="true">💠</span>` : `<svg class="ecoIc" width="${s}" height="${s}" aria-hidden="true"><use href="#ic-${k === 'gem' ? 'gem' : 'gold'}"/></svg>`;
+export const priceHtml = (p, s = 16) => p ? (p.gem != null ? `${ic('gem', s)}<b>${p.gem}</b>` : p.star != null ? `${ic('star', s)}<b>${p.star}</b>` : p.phaLe != null ? `${ic('phaLe', s)}<b>${p.phaLe}</b>` : `${ic('gold', s)}<b>${p.gold}</b>`) : '';
 export const vnd = n => Number(n).toLocaleString('vi-VN') + ' ₫';
 
 const CSS = `#ecoWallet{order:0;display:flex;align-items:center;gap:8px;height:34px;padding:0 13px 0 8px;border-radius:21px;border:2px solid #fff5;background:#1b1626cc;color:#fff;font:800 15px/1 system-ui;cursor:pointer;white-space:nowrap}
@@ -29,7 +29,7 @@ export function createWallet(ctx) {
   document.body.insertAdjacentHTML('afterbegin', SPRITE);
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   const row = document.getElementById('chipRow');
-  const chip = document.createElement('div'); chip.id = 'ecoWallet'; chip.setAttribute('role', 'button'); chip.title = 'Ví: đồng vàng · kim cương hồng (bấm để mở cửa hàng)';
+  const chip = document.createElement('div'); chip.id = 'ecoWallet'; chip.setAttribute('role', 'button'); chip.title = 'Ví: đồng vàng · kim cương hồng · ⭐ sao · 💠 pha lê (bấm để mở cửa hàng)';
   (row || document.body).prepend(chip);
   chip.onclick = () => ctx.shop && ctx.shop.open();
   const P = () => acc.profile;
@@ -47,8 +47,41 @@ export function createWallet(ctx) {
     }
     for (const f of FREE) if (!p.own.includes(f)) p.own.push(f);
   }
-  const owns = id => { const p = P(); if (FREE.includes(id)) return true; return !!(p && p.own && p.own.includes(id)) || !!(ctx.wear && ctx.wear.own && ctx.wear.own(id)); };
+  const owns = id => { const p = P(); if (FREE.includes(id)) return true; return !!(p && p.own && p.own.includes(id)) || !!(p && p.starOwn && p.starOwn.includes(id)) || !!(ctx.wear && ctx.wear.own && ctx.wear.own(id)); };
   const gold = () => (P() ? P().money | 0 : 0), gems = () => (P() ? P().gems | 0 : 0);
+  // ⭐ Sao & 💠 Pha lê Tri Thức: lưu trên profile tài khoản + phản chiếu sang localStorage 'island.inventory' cho temple/quests
+  const INV_K = 'island.inventory';
+  const loadInv = () => { try { return JSON.parse(localStorage.getItem(INV_K) || '{}'); } catch (e) { return {}; } };
+  const saveInv = v => { try { localStorage.setItem(INV_K, JSON.stringify(v)); } catch (e) {} };
+  const showInvEl = v => { const el = document.getElementById('inv'); if (el) el.textContent = Object.values(v).map(i => `${i.icon} ${i.n}`).join('  '); };
+  const syncProfileCurrencies = () => {
+    const p = P(); if (!p) return;
+    const inv = loadInv();
+    if (p.stars == null) p.stars = Math.max(0, inv.sao?.n | 0);
+    if (p.phaLe == null) p.phaLe = Math.max(0, inv['pha-le']?.n | 0);
+    inv.sao = { icon: '⭐', n: Math.max(0, p.stars | 0) };
+    inv['pha-le'] = { icon: '💠', n: Math.max(0, p.phaLe | 0) };
+    saveInv(inv); showInvEl(inv);
+  };
+  const stars = () => { const p = P(); return p && p.stars != null ? Math.max(0, p.stars | 0) : Math.max(0, loadInv().sao?.n | 0); };
+  const phaLe = () => { const p = P(); return p && p.phaLe != null ? Math.max(0, p.phaLe | 0) : Math.max(0, loadInv()['pha-le']?.n | 0); };
+  function addStars(n) {
+    n = Math.round(n); if (!Number.isFinite(n)) return false;
+    const cur = stars(); if (cur + n < 0) return false;
+    const next = cur + n, inv = loadInv(); inv.sao = { icon: '⭐', n: next }; saveInv(inv); showInvEl(inv);
+    const p = P(); if (p) { p.stars = next; acc.save(); }
+    render(); acc.changed(); ctx.questEvent && ctx.questEvent('stars'); return true;
+  }
+  function addPhaLe(n) {
+    n = Math.round(n); if (!Number.isFinite(n)) return false;
+    const cur = phaLe(); if (cur + n < 0) return false;
+    const next = cur + n, inv = loadInv(); inv['pha-le'] = { icon: '💠', n: next }; saveInv(inv); showInvEl(inv);
+    const p = P(); if (p) { p.phaLe = next; acc.save(); }
+    render(); acc.changed(); ctx.questEvent && ctx.questEvent('stars'); return true;
+  }
+  const addStarOwn = id => {
+    const p = P(); if (p) { p.starOwn = p.starOwn || []; if (!p.starOwn.includes(id)) p.starOwn.push(id); acc.save(); }
+  };
   const online = () => !!(acc.cloud && acc.online);
 
   // ---------- HUD ----------
@@ -109,17 +142,42 @@ export function createWallet(ctx) {
     const k = await acc.api('/gems/packs'); if (k.packs) { packs = k.packs; gateways = k.gateways; }
   }
   let who = null;
-  acc.onChange(() => { norm(); render(); const n = acc.profile && acc.name; if (n !== who) { who = n; if (n) pull(); } });
+  acc.onChange(() => { norm(); const n = acc.profile && acc.name; if (n !== who) { who = n; syncProfileCurrencies(); if (n) pull(); } render(); });
   if (ctx.net && ctx.net.on) ctx.net.on('wallet', w => { fromServer(w, true); if (w.got && w.got.gems) ctx.toast(`${ic('gem')} Bố mẹ đã nạp <b>${w.got.gems} kim cương hồng</b>! Cảm ơn bố mẹ nhé 💛`, 5500); });
 
   // ---------- mua ----------
-  // id trong catalog, cur 'gold' | 'gem' → { ok, error }
+  // id trong catalog, cur 'gold' | 'gem' | 'star' | 'phaLe' → { ok, error }
   async function buy(id, cur) {
     const p = P(); if (!p) return { error: 'Hãy đăng nhập hoặc chơi khách để có ví.' };
     const it = ITEM[id]; if (!it || !it.price) return { error: 'Không có món này.' };
-    if (owns(id)) return { ok: true, already: true };
-    cur = cur || (it.price.gem != null ? 'gem' : 'gold'); const price = it.price[cur];
-    if (price == null) return { error: cur === 'gem' ? 'Món này mua bằng đồng vàng.' : 'Món đặc biệt này chỉ đổi bằng kim cương hồng.' };
+    if (!it.repeatable && owns(id)) return { ok: true, already: true };
+    cur = cur || (it.price.gem != null ? 'gem' : it.price.star != null ? 'star' : it.price.phaLe != null ? 'phaLe' : 'gold');
+    const price = it.price[cur];
+    if (price == null) return { error: cur === 'gem' ? 'Món này mua bằng đồng vàng.' : 'Loại tiền không khớp.' };
+    if (cur === 'star' || cur === 'phaLe') {
+      const bal = cur === 'star' ? stars() : phaLe();
+      if (bal < price) return { error: cur === 'star' ? `Chưa đủ sao (cần ${price} ⭐, em có ${bal} ⭐). Trả lời câu đố, làm nhiệm vụ, chơi mini game để kiếm thêm!` : `Chưa đủ Pha lê Tri Thức (cần ${price} 💠, em có ${bal} 💠). Xong nhiệm vụ hằng ngày, nhiệm vụ mini game, chương truyện hoặc đổi 100 ⭐!` };
+      const g = it.grant || {};
+      if (g.gold && !g.phaLe && !g.unlock && !BOT && p.coinDay && p.coinDay.d === dayK() && p.coinDay.n >= HARD) return { error: `Hôm nay em đã nhận đủ ${HARD} đồng vàng rồi — để ngày mai đổi tiếp nhé!` };
+      const ok = cur === 'star' ? addStars(-price) : addPhaLe(-price);
+      if (!ok) return { error: 'Không đủ số dư.' };
+      if (!it.repeatable) addStarOwn(id);
+      if (g.unlock) {
+        if (owns(g.unlock)) { if (g.fallbackGold) acc.addCoins(g.fallbackGold); }
+        else { addStarOwn(g.unlock); if (ITEM[g.unlock]) grant(ITEM[g.unlock]); }
+      }
+      if (g.gold) acc.addCoins(g.gold);
+      if (g.phaLe) addPhaLe(g.phaLe);
+      if (g.xp) acc.addExp(g.xp);
+      if (g.crystals) {
+        let curC = p.crystals; if (curC == null) { try { curC = JSON.parse(localStorage.getItem('village.crystals') || '34'); } catch (e) { curC = 34; } }
+        p.crystals = Math.max(0, (curC | 0) + g.crystals); try { localStorage.setItem('village.crystals', JSON.stringify(p.crystals)); } catch (e) {} acc.save();
+      }
+      if (g.use && ctx.wear) for (const [uid, cnt] of Object.entries(g.use)) ctx.wear.addItem(uid, cnt);
+      if (g.useAll && ctx.wear) for (const u of ITEMS) if (u.tab === 'use') ctx.wear.addItem(u.id, g.useAll);
+      if (g.title && ctx.story && ctx.story.journal && ctx.story.journal.giveTitle) ctx.story.journal.giveTitle(g.title);
+      render(); acc.changed(); ctx.sfx && ctx.sfx('ok'); return { ok: true };
+    }
     if ((cur === 'gem' ? gems() : gold()) < price) return { error: cur === 'gem' ? 'Chưa đủ kim cương hồng — nhờ bố mẹ nạp qua cổng phụ huynh nhé.' : `Chưa đủ đồng vàng (cần ${price}, em có ${gold()}). Học, làm nhiệm vụ, chơi mini game, khám phá để kiếm thêm!` };
     if (online()) {
       if (pend) { clearTimeout(syncT); await sync(); }
@@ -142,13 +200,13 @@ export function createWallet(ctx) {
   const bagCount = () => Object.values((P() && P().bag) || {}).reduce((s, n) => s + n, 0);
   const cap = () => (P() && P().cap) || CAP0;
   function addLoot(id, n = 1) {
-    const p = P(); if (!p || !ITEM[id]) return 0;
+    n = Math.floor(n); const p = P(); if (!p || !ITEM[id] || !Number.isFinite(n) || n <= 0) return 0;
     const room = Math.max(0, cap() - bagCount()), k = Math.min(n, room); if (!k) return 0;
     p.bag[id] = (p.bag[id] | 0) + k; acc.save(); acc.changed(); return k;
   }
-  function takeLoot(id, n = 1) { const p = P(); if (!p || (p.bag[id] | 0) < n) return false; p.bag[id] -= n; if (!p.bag[id]) delete p.bag[id]; acc.save(); return true; }
+  function takeLoot(id, n = 1) { n = Math.floor(n); const p = P(); if (!p || !Number.isFinite(n) || n <= 0 || (p.bag[id] | 0) < n) return false; p.bag[id] -= n; if (!p.bag[id]) delete p.bag[id]; acc.save(); return true; }
   function sell(id, n = 1) {
-    const it = ITEM[id]; if (!it || !it.sell) return 0; n = Math.min(n, (P().bag[id] | 0)); if (!n || !takeLoot(id, n)) return 0;
+    n = Math.floor(n); const it = ITEM[id]; if (!it || !it.sell || !Number.isFinite(n) || n <= 0) return 0; n = Math.min(n, (P().bag[id] | 0)); if (!n || !takeLoot(id, n)) return 0;
     acc.addCoins(it.sell * n); return it.sell * n;
   }
   const nextCap = () => CAP_UP.find(x => x.cap > cap()) || null;
@@ -173,8 +231,8 @@ export function createWallet(ctx) {
     ctx.toast(`🔒 <b>${it ? it.name : 'Món này'}</b> chưa mở khoá — mở ở <b>🛒 Cửa hàng</b> (${it && it.price ? priceHtml(it.price, 14) : ''})`, 3500);
     ctx.shop && ctx.shop.open(it && it.tab, id);
   }
-  norm(); render();
-  const self = { owns, buy, gold, gems, fly, render, addLoot, takeLoot, sell, bagCount, cap, nextCap, upgradeCap, checkout, locked, pull, ITEMS, ITEM,
+  norm(); syncProfileCurrencies(); render();
+  const self = { owns, buy, gold, gems, stars, phaLe, addStars, addPhaLe, fly, render, addLoot, takeLoot, sell, bagCount, cap, nextCap, upgradeCap, checkout, locked, pull, ITEMS, ITEM,
     get packs() { return packs; }, get gateways() { return gateways; }, get online() { return online(); } };
   ctx.eco = self;
   return self;

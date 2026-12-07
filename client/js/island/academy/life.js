@@ -151,7 +151,13 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     const p = player.pos, [wx, wy, wz] = interior.toWorld(cook.at[0], cook.at[1], -1);
     if (Math.hypot(p.x - wx, p.z - wz) < 3.2 && Math.abs(p.y - wy) < 2) ctx.offer('🍲 Trò chuyện với Thần Bếp', () => {
       ctx.toast(`👨‍🍳 <b>Thần Bếp</b>: “${COOK_TALK[cook.line++ % COOK_TALK.length]}” — Cháu giúp ông câu đố này nhé!`, 5000);
-      setTimeout(() => magic.ask(COOK[Math.floor(Math.random() * COOK.length)], () => { magic.setMana && magic.setMana((magic.mana || 0) + 13); ctx.account && ctx.account.addCoins(2); ctx.toast('🍡 Thần Bếp tặng em <b>bánh trôi nước</b> nóng hổi: +13 năng lượng phép, +2 🪙!', 4500); }, '🍲 Đố vui nhà bếp'), 1200);
+      setTimeout(() => magic.ask(COOK[Math.floor(Math.random() * COOK.length)], () => {
+        magic.setMana && magic.setMana((magic.mana || 0) + 13);
+        const day = new Date().toISOString().slice(0, 10); let ck = { d: day, n: 0 };
+        try { const raw = JSON.parse(localStorage.getItem('academy.cookDay') || '{}'); if (raw.d === day) ck = raw; } catch (e) {}
+        if (ck.n < 5) { ck.n++; try { localStorage.setItem('academy.cookDay', JSON.stringify(ck)); } catch (e) {} ctx.account && ctx.account.addCoins(2); ctx.toast('🍡 Thần Bếp tặng em <b>bánh trôi nước</b> nóng hổi: +13 năng lượng phép, +2 🪙!', 4500); }
+        else ctx.toast('🍡 Thần Bếp tặng em <b>bánh trôi nước</b> nóng hổi: +13 năng lượng phép!', 4500);
+      }, '🍲 Đố vui nhà bếp'), 1200);
     }, 8.5);
   }
 
@@ -225,7 +231,11 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
         ctx.toast(`✨ <b>Vút!</b> ${d[0]} hiện ra trước mặt em! Bữa ăn cân bằng: ${d[1]}.`, 6000); }), '✨ Đọc đúng thần chú (giải phép tính) để gọi món');
     }, 7.5);
     if (ph === 'dinner' && !interior.inside && pu > H.u0 && pu < H.u1 && Math.abs(pv) < H.v1) ctx.offer('🍽️ Ngồi ăn tối cùng các bạn', () => { magic.setMana && magic.setMana((magic.mana || 0) + 21); ctx.toast('🍽️ Cơm canh nóng hổi! Ăn đủ chất: <b>tinh bột</b> cho sức, <b>đạm</b> để lớn, <b>rau</b> có vitamin. +21 năng lượng phép.', 6000); }, 6);
-    if (fest && fest.id && !interior.inside && pu > H.u0 && pu < H.u1 && Math.abs(pv) < 3 && pu < H.u0 + 8) ctx.offer(fest.id === 'tet' ? '🧧 Nhận lì xì đầu năm' : '🥮 Phá cỗ Trung Thu', () => magic.ask(fest.id === 'tet' ? COOK[3] : 'khoahoc', () => { ctx.account && ctx.account.addCoins(5); ctx.toast(fest.id === 'tet' ? '🧧 Lì xì <b>+5 🪙</b>! Chúc em năm mới học giỏi.' : '🥮 Bánh nướng, bánh dẻo cho em! <b>+5 🪙</b>', 4000); }, fest.id === 'tet' ? '🧧 Đố vui ngày Tết' : '🏮 Đố vui Trung Thu'), 7);
+    if (fest && fest.id && !interior.inside && pu > H.u0 && pu < H.u1 && Math.abs(pv) < 3 && pu < H.u0 + 8) ctx.offer(fest.id === 'tet' ? '🧧 Nhận lì xì đầu năm' : '🥮 Phá cỗ Trung Thu', () => {
+      const fKey = 'academy.fest.' + fest.id, today = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem(fKey) === today) return ctx.toast(fest.id === 'tet' ? '🧧 Hôm nay em đã nhận lì xì rồi — mai ghé lại nhé!' : '🥮 Hôm nay em đã phá cỗ rồi — mai ghé lại nhé!', 3500);
+      magic.ask(fest.id === 'tet' ? COOK[3] : 'khoahoc', () => { try { localStorage.setItem(fKey, today); } catch (er) {} ctx.account && ctx.account.addCoins(5); ctx.toast(fest.id === 'tet' ? '🧧 Lì xì <b>+5 🪙</b>! Chúc em năm mới học giỏi.' : '🥮 Bánh nướng, bánh dẻo cho em! <b>+5 🪙</b>', 4000); }, fest.id === 'tet' ? '🧧 Đố vui ngày Tết' : '🏮 Đố vui Trung Thu');
+    }, 7);
   }
   return { build, unbuild, update, phase: () => phase(hour()), get fest() { return fest && fest.id; } };
 }

@@ -12,7 +12,7 @@ export const CAPES = [
   { id: 'cape-tim', name: 'Mũ Tai Cáo', col: '#5b3a8e' }, { id: 'cape-vang', name: 'Poncho Thổ Cẩm', col: '#c9962a' }, { id: 'cape-den', name: 'Cánh Đêm', col: '#26232b' },
 ];
 export const HATS = [{ id: 'hat-tim', name: 'Mũ chóp Sao Chổi', col: '#6b4aa8' }, { id: 'hat-lam', name: 'Nón lá', col: '#2a3f7a' }, { id: 'hat-do', name: 'Mũ len Quả Bông', col: '#8e2433' }];
-export const BROOMS = [{ id: 'broom', name: 'Chổi bay gỗ sồi', col: '#9a6a3e', price: 34 }, { id: 'broom-tre', name: 'Chổi Tre Gió Lộng', col: '#9cb85a', price: 44 }, { id: 'broom-vang', name: 'Chổi Đuôi Én cán vàng', col: '#e0b040', price: 55 }, { id: 'broom-sao', name: 'Chổi Sao Băng', col: '#8a7cff', price: 89 }];   // cưỡi được (brooms.js): 13 · 17 · 21 · 21×2 m/s
+export const BROOMS = [{ id: 'broom-tap', name: 'Chổi Tập Bay', col: '#b98a5a', price: 21 }, { id: 'broom', name: 'Chổi bay gỗ sồi', col: '#9a6a3e', price: 34 }, { id: 'broom-tre', name: 'Chổi Tre Gió Lộng', col: '#9cb85a', price: 55 }, { id: 'broom-vang', name: 'Chổi Đuôi Én cán vàng', col: '#e0b040', price: 89 }, { id: 'broom-sao', name: 'Chổi Sao Băng', col: '#8a7cff', price: 144 }];   // cưỡi được (brooms.js): 8 · 13 · 17 · 21 · 21×2 m/s, giá Fibonacci khớp catalog.js
 const RY0 = {};   // hướng mũi model → +z: Gobkit mặc định +z (riêng cua bò ngang xoay π/2; kiểm lưới tại /wear-lab.html?pets=1)
 export const PETS = [
   { id: 'pet-meo', name: 'Mèo mướp', model: 'animal-cat', size: 0.5, walk: 'Walk', run: 'Run', idle: 'Idle' },                       // Gobkit chưa có mèo tự nhiên → giữ model cũ
