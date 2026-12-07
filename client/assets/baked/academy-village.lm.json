@@ -1,1 +1,1 @@
-{"v": 1, "zone": "academy-village", "size": 4096, "samples": 4096, "scale": 1.25, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"village-ground#0": {"hash": "5gyowl:1008", "n": 1008, "off": 0}}}
+{"v":1,"zone":"academy-village","size":4096,"samples":8192,"scale":1.25,"device":"OPTIX:NVIDIA GeForce RTX 4060 Ti","meshes":{"village-ground#0":{"hash":"5gyowl:1008","n":1008,"off":0}},"goc":8192}

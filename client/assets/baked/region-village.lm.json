@@ -1,1 +1,1 @@
-{"v": 1, "zone": "region-village", "size": 4096, "samples": 4096, "scale": 1.25, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"region-arch-village#0": {"hash": "1jxqoyj:33240", "n": 33240, "off": 0}}}
+{"v":1,"zone":"region-village","size":4096,"samples":8192,"scale":1.25,"device":"OPTIX:NVIDIA GeForce RTX 4060 Ti","meshes":{"region-arch-village#0":{"hash":"1jxqoyj:33240","n":33240,"off":0}},"goc":8192}
