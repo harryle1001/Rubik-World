@@ -142,6 +142,12 @@ const post = createPost(renderer, scene, camera);
 const terrain = createTerrain(scene);
 terrain.state.camera = camera;   // cây/đá chỉ dựng trong hình nón nhìn (terrain.js)
 const ctx = { scene, camera, renderer, terrain, colliders: terrain.colliders, loading };
+const MODAL_SEL = '#pmBox:not([hidden]), #stSay, #dstWish, #dstBreath, #quiz:not([hidden]), #eggBook:not([hidden]), #townInfo:not([hidden]), #accBox:not([hidden]), #schoolMenu:not([hidden])';
+function hasBlockingModal(opts = {}) {
+  return !!((!opts.ignoreMap && ctx.worldMap && ctx.worldMap.open) || (ctx.trailer && ctx.trailer.ready)
+    || document.body.classList.contains('rs-modal') || document.body.classList.contains('st-cut') || document.querySelector(MODAL_SEL));
+}
+ctx.hasBlockingModal = hasBlockingModal;
 const smooth = createSmooth(ctx); // ctx.idle / ctx.yieldFrame / ctx.slice: chia việc nặng qua nhiều khung (smooth.js)
 const meadow = ctx.meadow = createMeadow(ctx);   // thảm cỏ & hoa dại vẽ tay quanh người chơi + vân đất chi tiết (paint/meadow.js)
 const shore = ctx.shore = createShore(ctx);   // bờ hồ bán nguyệt: cuội, lau sậy, hoa súng, chuồn chuồn (paint/shore.js)
@@ -403,14 +409,19 @@ renderer.setAnimationLoop(now => {
   stepOneFrame(stepDt(clock.getDelta()));
 });
 
-// ---------- Lưới an toàn: nhân vật bị khoá (player.frozen) mà không còn bảng nào mở → mở khoá ----------
+// ---------- Lưới an toàn: nhân vật bị khoá (player.frozen) mà không còn bảng nào mở → mở khoá; ngược lại, bản đồ/gói phụ huynh đang mở thì giữ khoá ----------
 // Cờ frozen dùng chung (bảng trường, bản đồ, câu đố đền, sổ bí mật, bảng φ & π); bên này đóng/mở chồng lên bên kia
-// (vd. mở bản đồ khi bảng trường đang mở → đóng bản đồ khôi phục frozen = true) làm nhân vật đứng yên mãi.
+// (vd. mở bản đồ khi bảng trường đang mở → đóng bản đồ khôi phục frozen = true) làm nhân vật đứng yên mãi hoặc mất khoá khi bảng vẫn che màn hình.
 let frzT = 0;
 function unfreezeGuard(dt) {
+  if (worldMap.open || document.querySelector('#pmBox:not([hidden])')) {
+    if (!player.frozen) player.frozen = true;
+    frzT = 0;
+    return;
+  }
   if (!player.frozen) { frzT = 0; return; }
   if ((frzT += dt) < 1) return; frzT = 0;
-  if (!worldMap.open && !(ctx.trailer && ctx.trailer.ready) && !document.body.classList.contains('rs-modal') && !document.querySelector('#dstWish, #dstBreath, #quiz:not([hidden]), #eggBook:not([hidden]), #townInfo:not([hidden]), #accBox:not([hidden]), #schoolMenu:not([hidden])')) player.frozen = false;
+  if (!hasBlockingModal()) player.frozen = false;
 }
 
 // ---------- Chất lượng tự động: mức (0..3) + độ phân giải động (logic trong autoq.js) ----------

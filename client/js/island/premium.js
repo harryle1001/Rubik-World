@@ -38,9 +38,23 @@ export function createPremium(ctx) {
 #pmBox .code{font:900 34px/1.3 ui-monospace,monospace;letter-spacing:8px;background:#fff;border-radius:13px;padding:8px;margin:8px 0}#pmBox .msg{min-height:21px;color:#b23a2a;font:700 13px system-ui}`;
   document.head.appendChild(css);
   const box = document.createElement('div'); box.id = 'pmBox'; box.hidden = true; document.body.appendChild(box);
-  const close = () => { box.hidden = true; ctx.player && (ctx.player.frozen = false); };
-  const openBox = html => { box.innerHTML = `<div class="card">${html}</div>`; box.hidden = false; ctx.player && (ctx.player.frozen = true); };
-  box.addEventListener('keydown', e => e.stopPropagation()); box.addEventListener('keyup', e => e.stopPropagation());
+  let frozenBefore = false, addedModal = false;
+  const hasRsOwner = () => document.body.classList.contains('mg-on') || !!document.querySelector('#ecoBag, #ecoShop, #dstWish, #dstBreath, #regCard:not([hidden])');
+  const close = () => {
+    box.hidden = true;
+    if (addedModal && !hasRsOwner()) document.body.classList.remove('rs-modal');
+    addedModal = false;
+    if (ctx.player) ctx.player.frozen = (ctx.hasBlockingModal && ctx.hasBlockingModal()) ? true : frozenBefore;
+    frozenBefore = false;
+  };
+  const openBox = html => {
+    if (box.hidden) {
+      frozenBefore = !!(ctx.player && ctx.player.frozen);
+      if (!document.body.classList.contains('rs-modal')) { document.body.classList.add('rs-modal'); addedModal = true; }
+    }
+    box.innerHTML = `<div class="card">${html}</div>`; box.hidden = false; ctx.player && (ctx.player.frozen = true);
+  };
+  box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); }); box.addEventListener('keyup', e => e.stopPropagation());
   box.addEventListener('click', e => { if (e.target === box) close(); });
 
   function invite(feature, opts = {}) {
