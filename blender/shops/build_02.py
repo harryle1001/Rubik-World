@@ -226,7 +226,7 @@ def build_shop02():
         if k == "grey":
             sc.set_uv_rect_for_mat(shell_atlas_obj, "tmp_plinth", rect, "UVMap", tile_repeat=(0.1, 0.1))
             continue
-        repeat = (0.45, 0.45) if k in ("roof", "awning", "shutter", "wood_tex") else (0.1, 0.1)
+        repeat = (0.95, 0.55) if k == "awning" else ((0.45, 0.45) if k in ("roof", "shutter", "wood_tex") else (0.1, 0.1))
         sc.set_uv_rect_for_mat(shell_atlas_obj, f"tmp_{k}", rect, "UVMap", tile_repeat=repeat)
     shell_atlas_obj.data.materials.clear()
     shell_atlas_obj.data.materials.append(mat_shell_atlas)
@@ -254,9 +254,9 @@ def build_shop02():
     item_mats["glass"] = sc.make_mat_color("it2_glass", sc.PALETTE["glass"], roughness=0.2)
 
     # Clear >= 1.6m aisle from door (0, -3.05) toward counter/rack
+    # Rotated 180 deg around Z before export so doorway lands at glTF -Z (LÔI RA z=0); 02-shopkeeper omitted (VRM dynamic NPC)
     items_spec = [
         ("01-counter",      sc.build_counter("01-counter", item_mats, False, True),          ( 1.95,  0.35, 0.12), (0, 0, 0.0),          "left",  7.0),
-        ("02-shopkeeper",   sc.build_chibi_person("02-shopkeeper", item_mats, "male_mechanic"), ( 1.95,  1.25, 0.12), (0, 0, 0.0),       "left",  8.0),
         ("03-repair-bench", build_repair_bench(item_mats),                                   (-2.65, -0.35, 0.12), (0, 0, math.pi / 2),  "right", 6.0),
         ("04-repair-stand", build_repair_stand(item_mats),                                   (-1.45, -0.45, 0.12), (0, 0, -0.35),        "right", 6.0),
         ("05-bike-rack",    build_bike_rack(item_mats),                                      (-1.35,  2.55, 0.12), (0, 0, 0.0),          "right", 6.0),
@@ -283,37 +283,46 @@ def build_shop02():
         print(f"=== ITEM {iname}: DIEM={res['diem']} DAT={res['dat']} | {item_scores[iname]['views']}", flush=True)
 
     items_atlas_png = os.path.join(EVAL_DIR, "02_trong_items_atlas.png")
-    sc.pack_baked_items_atlas(baked_results, items_atlas_png, size=2048)
+    sc.pack_baked_items_atlas(baked_results, items_atlas_png, size=1024)
     mat_items_atlas = sc.make_mat_tex("02_items_atlas", items_atlas_png, uv_name="UVMap", roughness=0.82)
-    trong_objs = []
+    baked_objs = []
     for obj_b, _ in baked_results:
+        obj_b.location = (-obj_b.location.x, -obj_b.location.y, obj_b.location.z)
+        obj_b.rotation_euler.z += math.pi
         obj_b.data.materials.clear()
         obj_b.data.materials.append(mat_items_atlas)
-        trong_objs.append(obj_b)
+        baked_objs.append(obj_b)
+    items_merged = c3d.prepare(baked_objs, name="02_items", preserve_materials=True, copy=False)
+    items_merged.data.materials.clear()
+    items_merged.data.materials.append(mat_items_atlas)
+    trong_objs = [items_merged]
 
-    # 3. Room enclosure + dark grey rubber repair mat
+    # 3. Room enclosure (cutaway walls, no ceiling) + dark grey rubber repair mat
     room_atlas_png = os.path.join(EVAL_DIR, "02_trong_room_atlas.png")
     room_rects = sc.build_shell_atlas(
         FLOW_DIR, room_atlas_png,
-        [("wall", sc.PALETTE["cream"]), ("ceiling", sc.PALETTE["white"]), ("wainscot", sc.PALETTE["wood_dk"]), ("mat", sc.PALETTE["iron"])],
+        [("wall", sc.PALETTE["cream"]), ("wainscot", sc.PALETTE["wood_dk"]), ("mat", sc.PALETTE["iron"])],
         [("floor", "tex_wood.png"), ("shutter", "tex_shutter.png")],
     )
     rtmp = {
         "floor": sc.make_mat_color("rt2_floor", sc.PALETTE["wood"]),
         "wall": sc.make_mat_color("rt2_wall", sc.PALETTE["cream"]),
         "wainscot": sc.make_mat_color("rt2_wainscot", sc.PALETTE["wood_dk"]),
-        "ceiling": sc.make_mat_color("rt2_ceiling", sc.PALETTE["white"]),
         "shutter": sc.make_mat_color("rt2_shutter", sc.PALETTE["shutter"]),
         "mat": sc.make_mat_color("rt2_mat", sc.PALETTE["iron"]),
     }
-    bms_room = sc.build_room_enclosure("02_room", rtmp["wall"], rtmp["shutter"])
-    sc.bm_box(bms_room["mat"] if "mat" in bms_room else bms_room.setdefault("mat", bmesh.new()), -1.90, -0.45, 0.132, 1.95, 2.15, 0.02)
+    bms_room = sc.build_room_enclosure("02_room", rtmp["wall"], rtmp["shutter"], w=6.64, y_front=-4.20, y_back=4.20, has_ceiling=False)
+    sc.bm_box(bms_room.setdefault("mat", bmesh.new()), -1.90, -0.45, 0.132, 1.95, 2.15, 0.02)
     room_parts = [sc.new_mesh_obj(f"02_room_{k}", bm, mat=rtmp[k]) for k, bm in bms_room.items()]
     room_obj = c3d.prepare(room_parts, name="02_room", preserve_materials=True, copy=False)
     sc.apply_box_uv(room_obj, "UVMap", tex_scale=0.5)
     for k, rect in room_rects.items():
-        rep = (1.8, 1.8) if k == "floor" else ((0.45, 0.45) if k == "shutter" else (0.1, 0.1))
+        rep = (0.55, 0.55) if k == "floor" else ((0.45, 0.45) if k == "shutter" else (0.1, 0.1))
         sc.set_uv_rect_for_mat(room_obj, f"rt2_{k}", rect, "UVMap", tile_repeat=rep)
+    room_obj.rotation_euler.z = math.pi
+    bpy.context.view_layer.objects.active = room_obj
+    room_obj.select_set(True)
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
     mat_room_atlas = sc.make_mat_tex("02_room_atlas", room_atlas_png, uv_name="UVMap", roughness=0.85)
     room_obj.data.materials.clear()
     room_obj.data.materials.append(mat_room_atlas)
@@ -329,19 +338,18 @@ def build_shop02():
         "id": "02-banh-xe-vang",
         "name": "Bánh Xe Vàng",
         "size": [6.8, 8.5, 9.04],
-        "door": [0.0, 2.85],
+        "door": [0.0, -4.2],
         "doorWidth": 2.4,
         "doorHeight": 2.72,
         "walkwayClearMin": 1.8,
-        "shopkeeper": {"x": 1.95, "z": -1.25, "ry": 0.0, "label": "Thợ xe đạp Bánh Xe Vàng"},
+        "shopkeeper": {"x": -1.95, "z": 1.25, "ry": 3.1416, "label": "Thợ xe đạp Bánh Xe Vàng"},
         "colliders": [
-            sc.blender_to_gltf_box( 1.95,  0.35, 1.44, 0.60, 0.0),          # 01-counter
-            sc.blender_to_gltf_box( 1.95,  1.25, 0.45, 0.40, 0.0),          # 02-shopkeeper
-            sc.blender_to_gltf_box(-2.65, -0.35, 0.62, 1.36, math.pi / 2),  # 03-repair-bench
-            sc.blender_to_gltf_box(-1.45, -0.45, 1.25, 0.56, -0.35),        # 04-repair-stand
-            sc.blender_to_gltf_box(-1.35,  2.55, 1.70, 1.25, 0.0),          # 05-bike-rack
-            sc.blender_to_gltf_box( 0.85,  3.85, 0.54, 0.38, 0.0),          # 07-helmet-shelf
-            sc.blender_to_gltf_box( 2.35, -1.75, 0.32, 1.25, -math.pi / 2), # 09-pumps
+            sc.blender_to_gltf_box(-1.95, -0.35, 1.44, 0.60, math.pi),          # 01-counter
+            sc.blender_to_gltf_box( 2.65,  0.35, 0.62, 1.36, math.pi * 1.5),    # 03-repair-bench
+            sc.blender_to_gltf_box( 1.45,  0.45, 1.25, 0.56, math.pi - 0.35),   # 04-repair-stand
+            sc.blender_to_gltf_box( 1.35, -2.55, 1.70, 1.25, math.pi),          # 05-bike-rack
+            sc.blender_to_gltf_box(-0.85, -3.85, 0.54, 0.38, math.pi),          # 07-helmet-shelf
+            sc.blender_to_gltf_box(-2.35,  1.75, 0.32, 1.25, math.pi * 0.5),    # 09-pumps
         ],
         "metrics": {
             "ngoai_tris": ngoai_tris, "ngoai_mats": ngoai_mats, "ngoai_kb": ngoai_kb,

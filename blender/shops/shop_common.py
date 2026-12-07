@@ -287,11 +287,21 @@ def set_uv_rect_for_mat(obj, mat_name_substr, tile_rect, uv_name="UVMap", tile_r
                 else:
                     raw_u.append(c.y * sx); raw_v.append(c.z * sy)
             # Keep within [0, 1] by shifting integer part so tiles don't bleed into neighbor atlas cells
-            bu = math.floor(min(raw_u))
-            bv = math.floor(min(raw_v))
+            umin, umax = min(raw_u), max(raw_u)
+            vmin, vmax = min(raw_v), max(raw_v)
+            uspan = umax - umin
+            vspan = vmax - vmin
+            bu = math.floor(umin)
+            bv = math.floor(vmin)
             for li, ru, rv in zip(p.loop_indices, raw_u, raw_v):
-                lu = max(0.02, min(0.98, ru - bu))
-                lv = max(0.02, min(0.98, rv - bv))
+                if uspan > 0.96:
+                    lu = 0.02 + 0.96 * ((ru - umin) / max(1e-6, uspan))
+                else:
+                    lu = max(0.02, min(0.98, ru - bu))
+                if vspan > 0.96:
+                    lv = 0.02 + 0.96 * ((rv - vmin) / max(1e-6, vspan))
+                else:
+                    lv = max(0.02, min(0.98, rv - bv))
                 uv.data[li].uv = (u0 + lu * du, v0 + lv * dv)
 
 
@@ -776,27 +786,33 @@ def build_shophouse_shell(name, mat_map, sign_mat, shop_extras_fn=None):
         bm_cyl(plinth, px, Y_BAL + 0.36, H1 + 0.28, r * 0.45, r * 0.55, 0.32, segs=10)
         bm_uvsphere(green, px, Y_BAL + 0.36, H1 + 0.62, r, r, r * 1.15, 8, 6)
 
-    # 6. Striped sloped awning (Y: -4.20..-2.85): +0.44 rad slopes -Y front edge DOWN toward street!
+    # 6. Striped sloped awning (Y: -4.20..-2.85): split X into 8 strips so UVs tile seamlessly without clamping/tearing
     aw_w = W - 0.22
-    bm_box(awning, 0, -3.52, 2.94, aw_w, 1.44, 0.08, rot=(0.44, 0, 0))
-    # Scalloped valance edge
+    aw_n = 8
+    for ai in range(aw_n):
+        ax = -aw_w * 0.5 + (ai + 0.5) * (aw_w / aw_n)
+        bm_box(awning, ax, -3.52, 2.94, aw_w / aw_n, 1.44, 0.08, rot=(0.44, 0, 0))
+    # Scalloped valance edge placed cleanly below/front of awning lip (no intersection/z-fighting)
     n_scal = 16
     for si in range(n_scal):
         sx = -aw_w * 0.5 + (si + 0.5) * (aw_w / n_scal)
-        bm_cyl(awning, sx, -4.18, 2.58, aw_w / (2.05 * n_scal), aw_w / (2.05 * n_scal), 0.14, segs=8, rot=(math.pi / 2, 0, 0))
+        bm_cyl(awning, sx, -4.19, 2.545, aw_w / (2.25 * n_scal), aw_w / (2.25 * n_scal), 0.06, segs=8, rot=(math.pi / 2, 0, 0))
     for sx in (-W * 0.5 + 0.16, W * 0.5 - 0.16):
         bm_box(wood, sx, -3.50, 2.86, 0.06, 1.30, 0.06, rot=(0.44, 0, 0))
         bm_box(wood, sx, -3.32, 2.48, 0.05, 0.85, 0.05, rot=(-0.65, 0, 0))
 
-    # 7. Gable Roof (ridge along X at Y_MID, slope 0.5536 rad)
+    # 7. Gable Roof (ridge along X at Y_MID, slope 0.5536 rad), subdivided across X to avoid UV clamping
     # Note: +SLOPE around +X lifts +Y (ridge) up and drops -Y (front eave) down!
     roof_w = W + 0.36
     sl_len = HALF_R / math.cos(SLOPE) + 0.14
     cf_y = Y_MID - HALF_R * 0.5
     cb_y = Y_MID + HALF_R * 0.5
     cz_mid = H2 + RISE * 0.5
-    bm_box(roof, 0, cf_y, cz_mid, roof_w, sl_len, 0.16, rot=(SLOPE, 0, 0))
-    bm_box(roof, 0, cb_y, cz_mid, roof_w, sl_len, 0.16, rot=(-SLOPE, 0, 0))
+    rf_n = 6
+    for ri in range(rf_n):
+        rx = -roof_w * 0.5 + (ri + 0.5) * (roof_w / rf_n)
+        bm_box(roof, rx, cf_y, cz_mid, roof_w / rf_n, sl_len, 0.16, rot=(SLOPE, 0, 0))
+        bm_box(roof, rx, cb_y, cz_mid, roof_w / rf_n, sl_len, 0.16, rot=(-SLOPE, 0, 0))
     # Ridge cap & gable end trims (terracotta ridge, cream gable trims)
     bm_box(roof, 0, Y_MID, H2 + RISE + 0.09, roof_w + 0.04, 0.34, 0.18)
     for gx in (-W * 0.5 - 0.12, W * 0.5 + 0.12):
@@ -862,19 +878,25 @@ def build_shophouse_shell(name, mat_map, sign_mat, shop_extras_fn=None):
     return shell_atlas_obj, extra_objs
 
 
-def build_room_enclosure(name, room_mat, shutter_mat, w=6.56, y_front=-2.85, y_back=4.20, h=3.35, door_w=2.40, door_h=2.72):
-    """Build 0N-trong interior room shell (floor, 4 inward walls with 0.55m wainscot, ceiling, open doorway + shutters)."""
-    bms = {"floor": bmesh.new(), "wall": bmesh.new(), "wainscot": bmesh.new(), "ceiling": bmesh.new(), "shutter": bmesh.new()}
+def build_room_enclosure(name, room_mat, shutter_mat, w=6.64, y_front=-4.20, y_back=4.20, h=3.35, door_w=2.40, door_h=2.72, has_ceiling=False):
+    """Build 0N-trong interior room shell (tiled floor, 4 cutaway walls with 0.55m wainscot, open doorway + shutters; ceiling omitted by default)."""
+    bms = {"floor": bmesh.new(), "wall": bmesh.new(), "wainscot": bmesh.new(), "shutter": bmesh.new()}
+    if has_ceiling:
+        bms["ceiling"] = bmesh.new()
     y_mid = 0.5 * (y_front + y_back)
     d = y_back - y_front
     z_fl = 0.12
 
-    # Floor slab
-    bm_box(bms["floor"], 0, y_mid, z_fl - 0.06, w, d, 0.12)
-    # Ceiling slab + beams
-    bm_box(bms["ceiling"], 0, y_mid, z_fl + h + 0.06, w, d, 0.12)
-    for by in np.linspace(y_front + 0.8, y_back - 0.8, 4):
-        bm_box(bms["wainscot"], 0, float(by), z_fl + h - 0.08, w - 0.1, 0.18, 0.16)
+    # Tiled floor slab (grid cells <= ~1.4m so plank UVs tile seamlessly without clamping/smudging)
+    nx_f, ny_f = 5, 6
+    cw, cd = w / nx_f, d / ny_f
+    for ix in range(nx_f):
+        for iy in range(ny_f):
+            fx = -w * 0.5 + (ix + 0.5) * cw
+            fy = y_front + (iy + 0.5) * cd
+            bm_box(bms["floor"], fx, fy, z_fl - 0.06, cw, cd, 0.12)
+    if has_ceiling:
+        bm_box(bms["ceiling"], 0, y_mid, z_fl + h + 0.06, w, d, 0.12)
     # Back wall
     bm_box(bms["wainscot"], 0, y_back - 0.06, z_fl + 0.275, w, 0.12, 0.55)
     bm_box(bms["wall"], 0, y_back - 0.06, z_fl + 0.55 + (h - 0.55) * 0.5, w, 0.12, h - 0.55)

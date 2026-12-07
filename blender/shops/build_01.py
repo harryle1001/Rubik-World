@@ -254,7 +254,7 @@ def build_shop01():
     # Assign UVs into shell atlas rects and replace temp materials with single mat_shell_atlas
     sc.apply_box_uv(shell_atlas_obj, "UVMap", tex_scale=0.5)
     for k, rect in rects.items():
-        repeat = (0.45, 0.45) if k in ("roof", "awning", "shutter", "wood_tex") else (0.1, 0.1)
+        repeat = (0.95, 0.55) if k == "awning" else ((0.45, 0.45) if k in ("roof", "shutter", "wood_tex") else (0.1, 0.1))
         sc.set_uv_rect_for_mat(shell_atlas_obj, f"tmp_{k}", rect, "UVMap", tile_repeat=repeat)
     shell_atlas_obj.data.materials.clear()
     shell_atlas_obj.data.materials.append(mat_shell_atlas)
@@ -283,17 +283,17 @@ def build_shop01():
     item_mats = {k: sc.make_mat_color(f"it_{k}", hx) for k, hx in sc.PALETTE.items()}
     item_mats["glass"] = sc.make_mat_color("it_glass", sc.PALETTE["glass"], roughness=0.2)
 
-    # Placement inside 01-trong (X in [-3.1, +3.1], Y in [-2.9, +4.0], Z=0.12 floor)
-    # Clear 1.6m aisle from door (0, -3.05) -> X in [-0.95, +0.95] clear up to Y = +2.0
+    # Placement inside 01-trong (X in [-3.1, +3.1], Y in [-4.05, +4.05], Z=0.12 floor)
+    # Will be rotated 180 deg around Z before export so doorway y_front=-4.20 lands at glTF -Z (rooms/core.js z=0 LOI RA)
+    # Note: 02-shopkeeper omitted from static GLB (dynamic VRM shopkeeper rendered at runtime from 01.json)
     items_spec = [
         ("01-counter",          sc.build_counter("01-counter", item_mats, True, False),  (-1.85,  0.35, 0.12), (0, 0, 0.0),   "left",  7.0),
-        ("02-shopkeeper",       sc.build_chibi_person("02-shopkeeper", item_mats, "female_bow"), (-1.85,  1.25, 0.12), (0, 0, 0.0), "left", 8.0),
         ("03-cap-shelf",        build_cap_shelf(item_mats),                                (-1.85,  3.45, 0.12), (0, 0, 0.0),   "left",  6.0),
-        ("04-wall-hats",        build_wall_hats(item_mats),                                (-2.95,  0.90, 1.35), (0, 0, -math.pi / 2), "left", 6.0),
+        ("04-wall-hats",        build_wall_hats(item_mats),                                (-3.02,  0.90, 1.35), (0, 0, -math.pi / 2), "left", 6.0),
         ("05-bow-rack",         build_bow_rack(item_mats),                                 ( 1.65,  2.15, 0.12), (0, 0, -0.35), "right", 6.0),
         ("06-bracelet-table",   build_bracelet_table(item_mats),                           ( 1.75,  0.20, 0.12), (0, 0, 0.0),   "left",  6.0),
         ("07-sunglasses-stand", build_sunglasses_stand(item_mats),                         ( 2.45, -1.65, 0.12), (0, 0, -0.25), "right", 6.0),
-        ("08-umbrella-rack",    build_umbrella_rack(item_mats),                            ( 2.15, -2.76, 1.15), (0, 0, math.pi), "left", 6.0),
+        ("08-umbrella-rack",    build_umbrella_rack(item_mats),                            ( 2.15, -4.05, 1.15), (0, 0, math.pi), "left", 6.0),
         ("09-outdoor-bench",    build_outdoor_bench(item_mats),                            ( 1.75,  3.55, 0.12), (0, 0, 0.0),   "left",  6.0),
     ]
 
@@ -313,37 +313,46 @@ def build_shop01():
         }
         print(f"=== ITEM {iname}: DIEM={res['diem']} DAT={res['dat']} | {item_scores[iname]['views']}", flush=True)
 
-    # Pack all 9 baked item textures into 1 single 2048x2048 atlas (1 material!)
+    # Pack all 8 baked item textures into 1 single 1024x1024 atlas and merge items into 1 mesh
     items_atlas_png = os.path.join(EVAL_DIR, "01_trong_items_atlas.png")
-    sc.pack_baked_items_atlas(baked_results, items_atlas_png, size=2048)
+    sc.pack_baked_items_atlas(baked_results, items_atlas_png, size=1024)
     mat_items_atlas = sc.make_mat_tex("01_items_atlas", items_atlas_png, uv_name="UVMap", roughness=0.82)
-    trong_objs = []
+    baked_objs = []
     for obj_b, _ in baked_results:
+        obj_b.location = (-obj_b.location.x, -obj_b.location.y, obj_b.location.z)
+        obj_b.rotation_euler.z += math.pi
         obj_b.data.materials.clear()
         obj_b.data.materials.append(mat_items_atlas)
-        trong_objs.append(obj_b)
+        baked_objs.append(obj_b)
+    items_merged = c3d.prepare(baked_objs, name="01_items", preserve_materials=True, copy=False)
+    items_merged.data.materials.clear()
+    items_merged.data.materials.append(mat_items_atlas)
+    trong_objs = [items_merged]
 
-    # 3. Build 01-trong room enclosure (1 material using 2048 room atlas)
+    # 3. Build 01-trong cutaway room enclosure (no ceiling, 1 material using 2048 room atlas)
     room_atlas_png = os.path.join(EVAL_DIR, "01_trong_room_atlas.png")
     room_rects = sc.build_shell_atlas(
         FLOW_DIR, room_atlas_png,
-        [("wall", sc.PALETTE["cream"]), ("ceiling", sc.PALETTE["white"]), ("wainscot", sc.PALETTE["wood_dk"])],
+        [("wall", sc.PALETTE["cream"]), ("wainscot", sc.PALETTE["wood_dk"])],
         [("floor", "tex_wood.png"), ("shutter", "tex_shutter.png")],
     )
     rtmp = {
         "floor": sc.make_mat_color("rt_floor", sc.PALETTE["wood"]),
         "wall": sc.make_mat_color("rt_wall", sc.PALETTE["cream"]),
         "wainscot": sc.make_mat_color("rt_wainscot", sc.PALETTE["wood_dk"]),
-        "ceiling": sc.make_mat_color("rt_ceiling", sc.PALETTE["white"]),
         "shutter": sc.make_mat_color("rt_shutter", sc.PALETTE["shutter"]),
     }
-    bms_room = sc.build_room_enclosure("01_room", rtmp["wall"], rtmp["shutter"])
+    bms_room = sc.build_room_enclosure("01_room", rtmp["wall"], rtmp["shutter"], w=6.64, y_front=-4.20, y_back=4.20, has_ceiling=False)
     room_parts = [sc.new_mesh_obj(f"01_room_{k}", bm, mat=rtmp[k]) for k, bm in bms_room.items()]
     room_obj = c3d.prepare(room_parts, name="01_room", preserve_materials=True, copy=False)
     sc.apply_box_uv(room_obj, "UVMap", tex_scale=0.5)
     for k, rect in room_rects.items():
-        rep = (1.8, 1.8) if k == "floor" else ((0.45, 0.45) if k == "shutter" else (0.1, 0.1))
+        rep = (0.55, 0.55) if k == "floor" else ((0.45, 0.45) if k == "shutter" else (0.1, 0.1))
         sc.set_uv_rect_for_mat(room_obj, f"rt_{k}", rect, "UVMap", tile_repeat=rep)
+    room_obj.rotation_euler.z = math.pi
+    bpy.context.view_layer.objects.active = room_obj
+    room_obj.select_set(True)
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
     mat_room_atlas = sc.make_mat_tex("01_room_atlas", room_atlas_png, uv_name="UVMap", roughness=0.85)
     room_obj.data.materials.clear()
     room_obj.data.materials.append(mat_room_atlas)
@@ -360,19 +369,18 @@ def build_shop01():
         "id": "01-no-va-non",
         "name": "Nơ & Nón",
         "size": [6.8, 8.5, 9.04],
-        "door": [0.0, 2.85],
+        "door": [0.0, -4.2],
         "doorWidth": 2.4,
         "doorHeight": 2.72,
         "walkwayClearMin": 1.8,
-        "shopkeeper": {"x": -1.85, "z": -1.25, "ry": 0.0, "label": "Cô bán hàng Nơ & Nón"},
+        "shopkeeper": {"x": 1.85, "z": 1.25, "ry": 3.1416, "label": "Cô bán hàng Nơ & Nón"},
         "colliders": [
-            sc.blender_to_gltf_box(-1.85,  0.35, 1.38, 0.62, 0.0),    # 01-counter
-            sc.blender_to_gltf_box(-1.85,  1.25, 0.45, 0.40, 0.0),    # 02-shopkeeper
-            sc.blender_to_gltf_box(-1.85,  3.45, 1.25, 0.50, 0.0),    # 03-cap-shelf
-            sc.blender_to_gltf_box( 1.65,  2.15, 1.06, 0.62, -0.35),  # 05-bow-rack
-            sc.blender_to_gltf_box( 1.75,  0.20, 1.38, 0.72, 0.0),    # 06-bracelet-table
-            sc.blender_to_gltf_box( 2.45, -1.65, 0.60, 0.42, -0.25),  # 07-sunglasses-stand
-            sc.blender_to_gltf_box( 1.75,  3.55, 1.35, 0.66, 0.0),    # 09-outdoor-bench
+            sc.blender_to_gltf_box( 1.85, -0.35, 1.38, 0.62, math.pi),        # 01-counter
+            sc.blender_to_gltf_box( 1.85, -3.45, 1.25, 0.50, math.pi),        # 03-cap-shelf
+            sc.blender_to_gltf_box(-1.65, -2.15, 1.06, 0.62, math.pi - 0.35), # 05-bow-rack
+            sc.blender_to_gltf_box(-1.75, -0.20, 1.38, 0.72, math.pi),        # 06-bracelet-table
+            sc.blender_to_gltf_box(-2.45,  1.65, 0.60, 0.42, math.pi - 0.25), # 07-sunglasses-stand
+            sc.blender_to_gltf_box(-1.75, -3.55, 1.35, 0.66, math.pi),        # 09-outdoor-bench
         ],
         "metrics": {
             "ngoai_tris": ngoai_tris, "ngoai_mats": ngoai_mats, "ngoai_kb": ngoai_kb,

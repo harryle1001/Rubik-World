@@ -64,6 +64,37 @@ export function createRooms(ctx) {
   const { scene } = ctx; ctx.boxes = ctx.boxes || []; ctx.decks = ctx.decks || [];
   const U = { uP: { value: new THREE.Vector3(0, -999, 0) }, uC: { value: new THREE.Vector3() } };
   const wallMat = cutawayMat(U), vmat = toon('#ffffff', { vertexColors: true });
+  function patchCutaway(m) {
+    if (!m || m._cutPatched) return m;
+    m._cutPatched = true;
+    const prev = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => {
+      if (prev) prev(sh, r);
+      Object.assign(sh.uniforms, U);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uP; uniform vec3 uC; varying vec3 vWP;')
+        .replace('void main() {', 'void main() {\n  vec3 sd = uP - uC; float st = clamp(dot(vWP - uC, sd) / dot(sd, sd), 0.0, 1.0);\n  if (st < 0.96 && length(vWP - (uC + sd * st)) < 2.618 && vWP.y > uP.y - 0.9) discard;');
+    };
+    m.customProgramCacheKey = () => (m.type || 'mat') + '-rooms-cutaway';
+    m.needsUpdate = true;
+    return m;
+  }
+  const savedVis = new Map();
+  function hideWorld(on, keepG) {
+    if (on) {
+      const pr = ctx.player && ctx.player.root;
+      for (const c of scene.children) {
+        if (c.isLight || c === keepG || c === pr || (pr && c.children && c.children.includes(pr))) continue;
+        if (!savedVis.has(c)) savedVis.set(c, c.visible);
+        c.visible = false;
+      }
+      ctx.shadowHold = true;
+    } else {
+      for (const [c, v] of savedVis) if (c.parent === scene) c.visible = v;
+      savedVis.clear();
+      ctx.shadowHold = false;
+    }
+  }
   const list = []; let cur = null, entry = null, near = null;
   const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 300));
 
@@ -159,6 +190,7 @@ export function createRooms(ctx) {
     if (cur || ctx.player.vehicle) return;
     if (!R.S) { const t0 = performance.now(); R.S = make(R); console.info('[rooms] dựng', R.id, Math.round(performance.now() - t0), 'ms'); }
     R.idle = 0; cur = R; R.S.g.visible = true; entry = R.door;
+    hideWorld(true, R.S.g);
     const p = ctx.player, sx = R.spawn ? R.spawn[0] : R.exitX ?? R.W / 2, sz = R.spawn ? R.spawn[1] : 2.2;
     p.teleport(R.O[0] + sx, R.O[2] + sz, R.O[1] + 0.05); p.cam.yaw = Math.PI + (R.yaw0 || 0); p.cam.pitch = Math.max(p.cam.pitch, 0.42); p.snapCamera && p.snapCamera();
     ctx.indoor = { name: R.name, room: R.id };
@@ -166,7 +198,7 @@ export function createRooms(ctx) {
     R.onEnter && R.onEnter();
   }
   function exit() {
-    const R = cur; if (!R) return; cur = null; R.S.g.visible = false; if (ctx.indoor && ctx.indoor.room === R.id) ctx.indoor = null;
+    const R = cur; if (!R) return; cur = null; R.S.g.visible = false; hideWorld(false); if (ctx.indoor && ctx.indoor.room === R.id) ctx.indoor = null;
     const d = entry || R.door, p = ctx.player, ox = Math.sin(d.ry), oz = Math.cos(d.ry);
     p.teleport(d.x - ox * 2.2, d.z - oz * 2.2, d.y); p.cam.yaw = d.ry + Math.PI; p.snapCamera && p.snapCamera();   // ra trước cửa, quay lưng vào nhà
     R.onExit && R.onExit();
@@ -178,7 +210,7 @@ export function createRooms(ctx) {
     for (const R of list) if (R.S && R !== cur && (R.idle += dt) > KEEP) unmake(R);
     if (cur) {
       const R = cur;
-      if (!inPocket(R, p)) { cur = null; R.S.g.visible = false; if (ctx.indoor && ctx.indoor.room === R.id) ctx.indoor = null; return; }   // bị dịch chuyển đi nơi khác (bản đồ, nút về trường…)
+      if (!inPocket(R, p)) { cur = null; R.S.g.visible = false; hideWorld(false); if (ctx.indoor && ctx.indoor.room === R.id) ctx.indoor = null; return; }   // bị dịch chuyển đi nơi khác (bản đồ, nút về trường…)
       U.uP.value.set(p.x, p.y + 1.0, p.z); U.uC.value.copy(ctx.camera.position);
       const lx = p.x - R.O[0], lz = p.z - R.O[2], ly = p.y - R.O[1];
       if (lz < 0.75 && Math.abs(lx - (R.exitX ?? R.W / 2)) < 1.0 && ly < 1) { exit(); return; }
@@ -207,7 +239,7 @@ export function createRooms(ctx) {
       R.slot = list.length; R.O = [PX + R.slot * SLOT, PY, PZ]; R.S = null; R.idle = 0; list.push(R);
       return { enter: () => enter(R), exit, get inside() { return cur === R; }, R };
     },
-    update, exit, get cur() { return cur; }, list, GREY,
+    update, exit, patchCutaway, get cur() { return cur; }, list, GREY,
     // kiểm thử: ?test → window.__ctx.rooms.go('id') vào thẳng phòng
     go(id) { const R = list.find(q => q.id === id); if (R) { if (cur) exit(); enter(R); } return !!R; },
   };
