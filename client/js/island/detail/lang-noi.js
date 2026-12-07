@@ -12,6 +12,7 @@ export function buildDetail(ctx, root) {
   const [x0, z0, x1, z1] = E.r, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, l = Math.hypot(cx, cz), ux = -cx / l, uz = -cz / l, rx = -uz, rz = ux;
   const W = (a, f) => [cx + rx * a + ux * f, cz + rz * a + uz * f], face = Math.atan2(ux, uz);
   const k = new Detail('lang-noi', 20261206), rnd = k.rnd;
+  const addCol = (x, z, r) => { if (ctx && ctx.colliders) ctx.colliders.push({ x, z, r }); };
   const VILLAS = [[-25, 12], [25, 12], [-31, -9], [31, -9], [-15, -25], [15, -25]];
   const VILLA_COLS = [[COL.red, COL.white], [COL.yellow, COL.white], [COL.blue, COL.white], [COL.orange, COL.white], [COL.white, COL.red], [COL.purple, COL.white]];
   const walk = VILLAS.map(([a, f], i) => {   // đúng đường cong của zone-extra: p0 sảnh → p1 vồng → p2 mép biệt thự
@@ -59,22 +60,22 @@ export function buildDetail(ctx, root) {
   k.patch(cx, cz, 7.1, 7.1, COL.wood, () => Y, 12, 0, 0.02);
   walk.forEach((w, i) => k.patch(w.vx, w.vz, 4.4, 4.4, i % 2 ? COL.woodL : COL.wood, () => Y, 10, 0, 0.015));
 
-  // 1 · cọc neo gỗ & dây thừng (24): mép cầu tàu bắc (12) + dây thừng nối cọc, đầu 2 nhánh (4), mép sảnh (8, né 7 lối ra)
+  // 1 · cọc neo gỗ & dây thừng (24): mép cầu tàu bắc (12) + dây thừng nối cọc (soft), đầu 2 nhánh (4), mép sảnh (8, né 7 lối ra)
   for (const s of [-1, 1]) {
     const pts = [];
-    for (let f = 12; f <= 37; f += 5) { const [x, z] = W(s * 1.32, f); k.bollard(x, Y, z); pts.push([x, Y + 0.62, z]); }
-    for (let i = 0; i < pts.length - 1; i++) k.rope(pts[i], pts[i + 1], 0.16, 5, 0.035, COL.rope);
+    for (let f = 12; f <= 37; f += 5) { const [x, z] = W(s * 1.32, f); k.bollard(x, Y, z); addCol(x, z, 0.32); pts.push([x, Y + 0.62, z]); }
+    k.in('soft', () => { for (let i = 0; i < pts.length - 1; i++) k.rope(pts[i], pts[i + 1], 0.16, 5, 0.035, COL.rope); });
   }
-  for (const f of [30, 37]) for (const s of [-1, 1]) { const [x, z] = W(s * 9.4, f + 0.55); k.bollard(x, Y, z, 0.8); }
+  for (const f of [30, 37]) for (const s of [-1, 1]) { const [x, z] = W(s * 9.4, f + 0.55); k.bollard(x, Y, z, 0.8); addCol(x, z, 0.32); }
   { const ang = [0, 1, 2, 3, 4, 5, 6, 7].map(i => i / 8 * TAU + 0.3).filter(a => walk.every(w => Math.abs(Math.atan2(Math.sin(a - w.th), Math.cos(a - w.th))) > 0.4) && Math.abs(Math.atan2(Math.sin(a - Math.atan2(uz, ux)), Math.cos(a - Math.atan2(uz, ux)))) > 0.4);
-    for (const a of ang.slice(0, 8)) k.bollard(cx + Math.cos(a) * 9.05, Y, cz + Math.sin(a) * 9.05, 0.75); }
+    for (const a of ang.slice(0, 8)) { const bx = cx + Math.cos(a) * 9.05, bz = cz + Math.sin(a) * 9.05; k.bollard(bx, Y, bz, 0.75); addCol(bx, bz, 0.32); } }
 
   // 2 · đèn lồng cột gỗ (14): hai bên cửa mỗi lối vào biệt thự (12) + đầu cầu tàu (2)
   for (const w of walk) for (const q of [-1, 1]) {
     const bx = w.vx - w.dx * 5.1 - w.dz * q * 1.55, bz = w.vz - w.dz * 5.1 + w.dx * q * 1.55;
-    k.lamp(bx, Y - 0.12, bz, 2.5, { pole: COL.wood, cap: COL.woodD });
+    k.lamp(bx, Y - 0.12, bz, 2.5, { pole: COL.wood, cap: COL.woodD }); addCol(bx, bz, 0.32);
   }
-  for (const s of [-1, 1]) { const [x, z] = W(s * 1.62, 39.2); k.lamp(x, Y - 0.12, z, 2.6); }
+  for (const s of [-1, 1]) { const [x, z] = W(s * 1.62, 39.2); k.lamp(x, Y - 0.12, z, 2.6); addCol(x, z, 0.32); }
 
   // 3 · dây cờ & dây đèn (6 dây, mỗi dây chạy dọc 1 lối gỗ cong từ sảnh tới biệt thự): cột đỡ 3,6 m mỗi ~4,6 m
   walk.forEach((w, i) => {
@@ -90,24 +91,25 @@ export function buildDetail(ctx, root) {
 
   // 4 · chậu hoa đá (18): quanh lối vào sảnh (6) + quanh cửa 6 biệt thự (12)
   const flowers = [[COL.white, COL.green, COL.orange], [COL.pink, COL.white, COL.yellow], [COL.orange, COL.yellow, COL.white]];
-  walk.forEach((w, i) => { const a = w.th + (i % 2 ? 0.34 : -0.34); k.planter(cx + Math.cos(a) * 8.45, Y, cz + Math.sin(a) * 8.45, a, 0.72, flowers[i % 3], rnd); });
-  walk.forEach((w, i) => { for (const q of [-1, 1]) { const bx = w.vx - w.dx * 4.45 - w.dz * q * 2.35, bz = w.vz - w.dz * 4.45 + w.dx * q * 2.35; k.planter(bx, Y, bz, rnd() * TAU, 0.66, flowers[(i + q + 3) % 3], rnd); } });
+  walk.forEach((w, i) => { const a = w.th + (i % 2 ? 0.34 : -0.34), px = cx + Math.cos(a) * 8.45, pz = cz + Math.sin(a) * 8.45; k.planter(px, Y, pz, a, 0.72, flowers[i % 3], rnd); addCol(px, pz, 0.48); });
+  walk.forEach((w, i) => { for (const q of [-1, 1]) { const bx = w.vx - w.dx * 4.45 - w.dz * q * 2.35, bz = w.vz - w.dz * 4.45 + w.dx * q * 2.35; k.planter(bx, Y, bz, rnd() * TAU, 0.66, flowers[(i + q + 3) % 3], rnd); addCol(bx, bz, 0.45); } });
 
   // 5 · ô che nắng sọc đỏ trắng (6) trên sàn các đảo phụ, sau lưng biệt thự (phía ngoài khơi), kèm ghế bố
   walk.forEach((w, i) => {
     const a = w.th + (i % 2 ? -0.95 : 0.95), r = 3.95, px = w.vx + Math.cos(a) * r, pz = w.vz + Math.sin(a) * r;
-    k.umbrella(px, Y, pz, 1.35, 2.35, COL.red, COL.white, 0.1);
-    k.bench(px + Math.cos(a + 1.5) * 0.9, Y, pz + Math.sin(a + 1.5) * 0.9, -a + 0.3, 1.1, COL.woodL, COL.woodD);
+    k.umbrella(px, Y, pz, 1.35, 2.35, COL.red, COL.white, 0.1); addCol(px, pz, 0.35);
+    const bx = px + Math.cos(a + 1.5) * 0.9, bz = pz + Math.sin(a + 1.5) * 0.9;
+    k.bench(bx, Y, bz, -a + 0.3, 1.1, COL.woodL, COL.woodD); addCol(bx, bz, 0.55);
   });
 
   // 6 · ghế dài gỗ boong tàu (8) vòng quanh sảnh, quay mặt ra biển
   { let n = 0; for (let i = 0; i < 24 && n < 8; i++) { const a = i / 24 * TAU + 0.11; if (walk.some(w => Math.abs(Math.atan2(Math.sin(a - w.th), Math.cos(a - w.th))) < 0.42) || Math.abs(Math.atan2(Math.sin(a - Math.atan2(uz, ux)), Math.cos(a - Math.atan2(uz, ux)))) < 0.42 || i % 2) continue;
-      const bx = cx + Math.cos(a) * 8.0, bz = cz + Math.sin(a) * 8.0; k.bench(bx, Y, bz, Math.PI / 2 - a, 1.8); n++; } }
+      const bx = cx + Math.cos(a) * 8.0, bz = cz + Math.sin(a) * 8.0; k.bench(bx, Y, bz, Math.PI / 2 - a, 1.8); addCol(bx, bz, 0.72); n++; } }
 
   // 7 · thùng gỗ & lưới đánh cá (10) cạnh cầu tàu bắc: 5 thùng, 3 phuy, 2 đống lưới xanh
-  [[14.2, 1.15], [14.9, 1.1], [21.5, -1.15], [26.3, 1.15], [33.4, -1.2]].forEach(([f, a], i) => { const [x, z] = W(a, f); k.crate(x, Y, z, face + i, 0.5 + (i % 2) * 0.12); });
-  [[18.6, 1.2], [29.4, -1.2], [35.2, 1.15]].forEach(([f, a]) => { const [x, z] = W(a, f); k.barrel(x, Y, z, 0.3, 0.76); });
-  [[17.2, -1.0], [23.8, 1.0]].forEach(([f, a]) => { const [x, z] = W(a, f); k.in('soft', () => { k.ball(x, Y + 0.12, z, 0.46, COL.blue, 1.4, 0.38, 1.1, 6); k.ball(x + 0.1, Y + 0.3, z - 0.1, 0.3, COL.teal, 1.2, 0.4, 1, 6); }); k.count('luoi'); k.box(x, Y + 0.02, z, 1.2, 0.04, 0.9, COL.woodD, face); });
+  [[14.2, 1.24], [14.9, 1.2], [21.5, -1.24], [26.3, 1.24], [33.4, -1.24]].forEach(([f, a], i) => { const [x, z] = W(a, f); k.crate(x, Y, z, face + i, 0.54 + (i % 2) * 0.1); addCol(x, z, 0.46); });
+  [[18.6, 1.24], [29.4, -1.24], [35.2, 1.22]].forEach(([f, a]) => { const [x, z] = W(a, f); k.barrel(x, Y, z, 0.3, 0.76); addCol(x, z, 0.42); });
+  [[17.2, -1.05], [23.8, 1.05]].forEach(([f, a]) => { const [x, z] = W(a, f); k.in('soft', () => { k.ball(x, Y + 0.12, z, 0.46, COL.blue, 1.4, 0.38, 1.1, 6); k.ball(x + 0.1, Y + 0.3, z - 0.1, 0.3, COL.teal, 1.2, 0.4, 1, 6); k.box(x, Y + 0.02, z, 1.1, 0.04, 0.85, COL.woodD, face); }); k.count('luoi'); });
 
   // 8 · phao cứu sinh đỏ trắng (12) treo trên cọc ngắn: đầu cầu tàu, cổng bến, mép sảnh
   const buoys = [];
@@ -116,7 +118,7 @@ export function buildDetail(ctx, root) {
   buoys.slice(0, 12).forEach(([x, z]) => { k.cyl(x, Y - 0.05, z, 0.05, 1.2, COL.woodD, 5); k.lifebuoy(x + ux * 0.02, Y + 0.85, z + uz * 0.02, face + Math.PI / 2, 0.3); });
 
   // 9 · biển chỉ dẫn bến thuyền (2) ở ngã ba boong ra cầu tàu bắc
-  for (const s of [-1, 1]) { const [x, z] = W(s * 2.55, 10.8); k.signpost(x, Y, z, face + (s > 0 ? 0.35 : -0.35), 1.1, 2.2, COL.blue, COL.yellow); }
+  for (const s of [-1, 1]) { const [x, z] = W(s * 2.55, 10.8); k.signpost(x, Y, z, face + (s > 0 ? 0.35 : -0.35), 1.1, 2.2, COL.blue, COL.yellow); addCol(x, z, 0.48); }
 
   // 10 · thuyền buồm (6) + 6 kayak màu + 1 ca nô + 8 phao tiêu + 3 bè phao Rubik + thang gỗ + mái hiên sảnh
   [[-3.6, 17.5, COL.red], [3.5, 20.5, COL.yellow], [-3.7, 25, COL.blue], [3.6, 14.2, COL.orange], [32, 8, COL.red], [-24, 32, COL.teal]].forEach(([a, f, c], i) => {
@@ -126,7 +128,7 @@ export function buildDetail(ctx, root) {
     const [x, z] = W(a, f); k.kayak(x, -0.02, z, face + r, h, ac);
   });
   { const [sx, sz] = W(-48, 36); k.speedboat(sx, -0.04, sz, face - 0.65, 4.0, COL.white, COL.blue);
-    k.foamArc(sx - ux * 2.5, sz - uz * 2.5, 2.2, 4.5, face - 0.8, face - 0.2, 0.55, 6, 0.04); }
+    k.foamArc(sx - ux * 2.5, sz - uz * 2.5, 2.2, 4.5, face - 0.8, face - 0.2, 0.75, 6, 0.12); }
   for (const [a, f, c] of [[-26, 28, COL.red], [22, 30, COL.yellow], [38, -22, COL.red], [-38, -22, COL.yellow], [-4, -38, COL.blue], [26, -34, COL.orange], [-44, 10, COL.red], [44, 6, COL.blue]]) {
     const [bx, bz] = W(a, f);
     k.in('soft', () => { k.cyl(bx, -0.22, bz, 0.44, 0.52, c, 9, 0.34); k.cyl(bx, 0.28, bz, 0.4, 0.14, COL.white, 9, 0.4); k.cone(bx, 0.42, bz, 0.28, 0.45, c, 9); });
@@ -139,17 +141,17 @@ export function buildDetail(ctx, root) {
       for (let ix = 0; ix < 2; ix++) for (let iz = 0; iz < 2; iz++) k.box((ix - 0.5) * 1.42, 0.04, (iz - 0.5) * 1.42, 1.32, 0.12, 1.32, cs[(ix * 2 + iz) % 4]);
     }));
   }
-  walk.forEach((w, i) => {   // thang gỗ nhỏ bên mép đảo phụ xuống nước
+  walk.forEach((w, i) => {   // thang gỗ nhỏ bên mép đảo phụ xuống nước (soft để không vướng va chạm sát nước)
     const a = w.th + (i % 2 ? 0.65 : -0.65), lx = w.vx + Math.cos(a) * 5.05, lz = w.vz + Math.sin(a) * 5.05;
-    k.frame(lx, 0, lz, Math.PI / 2 - a, () => {
+    k.frame(lx, 0, lz, Math.PI / 2 - a, () => k.in('soft', () => {
       for (const s of [-0.26, 0.26]) k.bar([s, -0.2, 0.2], [s, Y + 0.15, -0.15], 0.06, COL.woodD);
       for (let r = 0; r < 4; r++) { const t = (r + 0.5) / 4; k.box(0, -0.2 + (Y + 0.35) * t, 0.2 - 0.35 * t, 0.5, 0.04, 0.08, COL.wood); }
-    });
+    }));
   });
-  { const [ax, az] = W(5.4, 2.5); k.frame(ax, Y, az, face + 1.15, () => {
+  { const [ax, az] = W(5.4, 2.5); k.frame(ax, Y, az, face + 1.15, () => k.in('soft', () => {
     k.in('cloth', () => k.quad([-1.1, 2.65, -0.2], [1.1, 2.65, -0.2], [1.2, 1.95, 1.4], [-1.2, 1.95, 1.4], COL.blue));
     for (const s of [-1.05, 1.05]) k.bar([s, 2.65, -0.2], [s, 1.95, 1.4], 0.04, COL.woodD);
-  }); }
+  })); }
 
   // 11 · làm dày 3 đảo cát nhỏ (nền 2 tông, dừa InstancedMesh xanh tươi theo concept, bụi cây, đá bờ, ô che nắng, bọt sóng)
   [[-56, -10, 6], [52, 28, 5], [46, -34, 4.5]].forEach(([a, f, r], idx) => {
@@ -170,9 +172,9 @@ export function buildDetail(ctx, root) {
       k.rock(ix + Math.cos(ang) * (r * 0.82), 0.12, iz + Math.sin(ang) * (r * 0.82), 0.55 + rnd() * 0.45, COL.rockL, true);
     }
     if (idx < 2) k.umbrella(ix + 1.2, 0.78, iz - 0.8, 1.25, 2.1, idx ? COL.yellow : COL.red, COL.white, 0.08);
-    k.foamRing(ix, iz, () => r + 1.4 + Math.sin(rnd() * 2) * 0.2, 18, 0.85, 0.045);
+    k.foamRing(ix, iz, () => r + 1.4 + Math.sin(rnd() * 2) * 0.2, 18, 1.15, 0.11);
   });
-  for (let i = 0; i < 8; i++) { const a0 = i / 8 * TAU + 0.15, rad = 36 + (i % 3) * 6; k.foamArc(cx, cz, rad, rad * 0.9, a0, a0 + 0.28, 0.55, 6, 0.04); }
+  for (let i = 0; i < 8; i++) { const a0 = i / 8 * TAU + 0.15, rad = 36 + (i % 3) * 6; k.foamArc(cx, cz, rad, rad * 0.9, a0, a0 + 0.28, 0.75, 6, 0.11); }
 
   return k.finish(root, { khu: 'E' });
 }

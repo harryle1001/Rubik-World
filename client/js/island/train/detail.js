@@ -117,9 +117,17 @@ export function buildDetail(ctx, root) {
         }
         prev = [bx, by, bz];
       }
-      // đá rêu & khóm hoa trên thềm nhà gỗ
+      // đá rêu & khóm hoa trên thềm nhà gỗ + tảng đá gờ vách đá dọc cầu thang (concept top)
       k.rock(cx - 3.6, H(cx - 3.6, cz - 1.2) - 0.1, cz - 1.2, 1.15, COL.rock, true);
-      k.flowerBed(cx - 2.4, cz + 2.8, 2.4, 1.8, H, [COL.yellowF, COL.redF, COL.whiteF], 16);
+      k.flowerBed(cx - 2.4, cz + 2.8, 2.8, 2.0, H, [COL.yellowF, COL.redF, COL.whiteF, COL.blue], 22);
+      for (const [ds, dl, sc] of [[-11, 7.8, 1.3], [-7, 9.8, 1.2], [-3, 12.2, 1.35], [-1, 4.5, 1.4], [2, -6.5, 1.3], [-5, -7.2, 1.2]]) {
+        const [rx, rz] = P(s0 + ds, dl), ry2 = H(rx, rz);
+        if (ry2 > 2.5) k.rock(rx, ry2 - 0.15, rz, sc, COL.rockL, true);
+      }
+      for (const [ds, dl] of [[-14, 11.5], [-18, -10.5], [-24, 12.0], [-28, -11.0]]) {
+        const [fx, fz] = P(s0 + ds, dl);
+        k.flowerBed(fx, fz, 3.0, 2.4, H, [COL.yellowF, COL.redF, COL.whiteF, COL.blue], 24);
+      }
     });
   }
 
@@ -140,28 +148,28 @@ export function buildDetail(ctx, root) {
     });
   });
 
-  // 5 · 145 thông InstancedMesh phủ dày sườn đồi trước & cụm rừng theo concept (110 cây phía trước + 35 cây mặt sau)
+  // 5 · 176 thông InstancedMesh phủ dày sườn đồi trước & cụm rừng theo concept (tỉ lệ màu: 45% sáng, 35% vừa, 20% đậm)
   const Cc = ISLET.c, trees = [];
-  const tryPine = (x, z, minGap = 2.25) => {
+  const tryPine = (x, z, minGap = 2.05) => {
     const h = H(x, z);
     if (h < 2.6 || h > 46 || isletNatural(x, z) - h > 1.8) return false;
-    if (nearest(x, z).dist < 8.2) return false;
+    if (nearest(x, z).dist < 8.0) return false;
     if (Math.hypot(x - cabinPos[0], z - cabinPos[1]) < 4.8) return false;
     if (trees.some(([tx, tz]) => Math.hypot(tx - x, tz - z) < minGap)) return false;
-    if (wf.some(([, wx, wz]) => Math.hypot(wx - x, wz - z) < 4.0)) return false;
+    if (wf.some(([, wx, wz]) => Math.hypot(wx - x, wz - z) < 3.8)) return false;
     trees.push([x, z, h]); return true;
   };
-  for (let t = 0; t < 3200 && trees.length < 115; t++) {
-    const s = s0 - 58 + rnd() * 94, l = (rnd() < 0.5 ? -1 : 1) * (8.5 + rnd() * 42), [x, z] = P(s, l);
-    tryPine(x, z, 2.15);
+  for (let t = 0; t < 3800 && trees.length < 134; t++) {
+    const s = s0 - 60 + rnd() * 96, l = (rnd() < 0.5 ? -1 : 1) * (8.2 + rnd() * 44), [x, z] = P(s, l);
+    tryPine(x, z, 2.0);
   }
-  for (let t = 0; t < 2400 && trees.length < 148; t++) {
+  for (let t = 0; t < 2600 && trees.length < 176; t++) {
     const a = rnd() * TAU, r = (0.14 + 0.84 * Math.sqrt(rnd())) * 92, x = Cc[0] + Math.cos(a) * r, z = Cc[1] + Math.sin(a) * r;
-    tryPine(x, z, 2.5);
+    tryPine(x, z, 2.3);
   }
   trees.forEach(([x, z, h], i) => {
     const s = 1.0 + rnd() * 0.72;
-    k.pineInst(x, h - 0.14, z, s, rnd() * TAU, i % 10 === 0 ? COL.leafD : i % 2 ? COL.grassL : COL.leaf);
+    k.pineInst(x, h - 0.14, z, s, rnd() * TAU, i % 5 === 0 ? COL.leafD : i % 2 ? COL.grassL : COL.leaf);
     if (ctx && ctx.colliders) ctx.colliders.push({ x, z, r: 0.48 * s });
   });
 
@@ -177,14 +185,14 @@ export function buildDetail(ctx, root) {
     k.rock(x, h - 0.16, z, sc, i % 3 ? COL.rock : COL.rockL, true);
     if (sc >= 0.7 && ctx && ctx.colliders) ctx.colliders.push({ x, z, r: sc * 0.68 });
   });
-  nearSpots(120, 6.0).concat(spots(40, 6.2, 45, 2.8, 1.1)).forEach(([x, z, h], i) => k.tuft(x, h - 0.02, z, 1.05 + rnd() * 0.55, [[COL.yellowF, COL.whiteF], [COL.pink, COL.redF], [COL.orange, COL.yellowF]][i % 3]));
+  nearSpots(120, 6.0).concat(spots(40, 6.2, 45, 2.8, 1.1)).forEach(([x, z, h], i) => k.tuft(x, h - 0.02, z, 1.18 + rnd() * 0.55, [[COL.yellowF, COL.whiteF], [COL.pink, COL.redF], [COL.orange, COL.yellowF]][i % 3]));
   nearSpots(22, 7.6).forEach(([x, z], i) => k.flowerBed(x, z, 3.0, 2.3, H, [[COL.yellowF, COL.redF, COL.whiteF], [COL.pink, COL.yellowF, COL.orange]][i % 2], 22));
   spots(12, 9.5, 44, 3.6, 2).forEach(([x, z, h]) => { k.count('goc'); k.cyl(x, h - 0.05, z, 0.44, 0.45, COL.woodD, 7, 0.38); k.cyl(x, h + 0.3, z, 0.3, 0.06, COL.woodL, 7);
     if (ctx && ctx.colliders) ctx.colliders.push({ x, z, r: 0.55 });
     for (let m = 0; m < 2; m++) { const a = rnd() * TAU, mx = x + Math.cos(a) * 0.6, mz = z + Math.sin(a) * 0.6, mh = H(mx, mz); k.cyl(mx, mh, mz, 0.04, 0.18, COL.white, 5); k.ball(mx, mh + 0.2, mz, 0.12, COL.red, 1, 0.55, 1, 6); } });
   nearSpots(120, 6.2).concat(spots(60, 6.5, 45, 2.8, 1.1)).forEach(([x, z, h], i) => k.bush(x, h - 0.05, z, 0.9 + rnd() * 0.78, rnd() * TAU, i % 8 === 0 ? COL.leafD : i % 2 ? COL.grassL : COL.grass));
-  k.foamRing(Cc[0], Cc[1], a => { let rr = 82; while (rr < 114 && H(Cc[0] + Math.cos(a) * rr, Cc[1] + Math.sin(a) * rr) > 0.08) rr += 0.6; return rr + 1.0; }, 44, 1.8, 0.045);
-  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.2; k.foamArc(Cc[0], Cc[1], 103, 103, a, a + 0.28, 0.95, 6, 0.045); }
+  k.foamRing(Cc[0], Cc[1], a => { let rr = 82; while (rr < 114 && H(Cc[0] + Math.cos(a) * rr, Cc[1] + Math.sin(a) * rr) > 0.08) rr += 0.6; return rr + 1.0; }, 44, 2.1, 0.14);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.2; k.foamArc(Cc[0], Cc[1], 103, 103, a, a + 0.32, 1.1, 6, 0.14); }
 
   return k.finish(root, { khu: 'islet' });
 }

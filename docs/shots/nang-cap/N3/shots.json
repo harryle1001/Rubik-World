@@ -5,35 +5,35 @@
    "n": "Làng nổi trên biển",
    "ground": {
     "calls": 150,
-    "tris": 400284
+    "tris": 400508
    },
    "top": {
     "calls": 155,
-    "tris": 361542
+    "tris": 363628
    }
   },
   {
    "id": "reg:coral",
    "n": "Quần đảo San Hô",
    "ground": {
-    "calls": 114,
-    "tris": 395504
+    "calls": 108,
+    "tris": 354062
    },
    "top": {
-    "calls": 86,
-    "tris": 223312
+    "calls": 87,
+    "tris": 228082
    }
   },
   {
    "id": "mp:Hải đăng Mũi Sóng",
    "n": "Hải đăng Mũi Sóng",
    "ground": {
-    "calls": 199,
-    "tris": 449268
+    "calls": 87,
+    "tris": 228082
    },
    "top": {
-    "calls": 111,
-    "tris": 221355
+    "calls": 153,
+    "tris": 395428
    }
   },
   {
@@ -41,11 +41,11 @@
    "n": "Làng chài Vịnh Én",
    "ground": {
     "calls": 214,
-    "tris": 569915
+    "tris": 589027
    },
    "top": {
-    "calls": 186,
-    "tris": 521868
+    "calls": 203,
+    "tris": 547044
    }
   },
   {
@@ -53,18 +53,24 @@
    "n": "Đảo Đồi Thông",
    "ground": {
     "calls": 114,
-    "tris": 367654
+    "tris": 376309
    },
    "top": {
-    "calls": 73,
-    "tris": 199890
+    "calls": 76,
+    "tris": 210528
    }
   }
  ],
  "errors": [
-  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
-  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
-  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
-  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
  ]
 }

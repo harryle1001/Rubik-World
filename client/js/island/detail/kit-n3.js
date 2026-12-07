@@ -16,7 +16,7 @@ const h = n => PAL[n].hex, sh = (n, k) => '#' + shade(n, k).getHexString();
 export const COL = {
   wood: h('wood'), woodD: h('woodD'), woodL: sh('wood', PHI * 0.75), woodAmber: sh('wood', 1.15), rope: h('stoneCreamD'), cream: h('stoneCream'), creamL: h('stoneCreamL'),
   stone: h('stoneWarm'), stoneL: h('stoneWarmL'), stoneD: h('stoneWarmD'), rock: h('rockSea'), rockL: h('rock'), rockM: sh('rockSea', 1 / PHI ** 0.5),
-  iron: h('iron'), ironL: h('ironL'), ironD: sh('iron', -1 / PHI), brass: h('brass'), glow: h('lampGlow'),
+  iron: h('iron'), ironL: h('ironL'), ironD: sh('iron', 1 / PHI), brass: h('brass'), glow: h('lampGlow'),
   red: h('rubikR'), blue: h('rubikB'), green: h('rubikG'), yellow: h('rubikY'), orange: h('rubikO'), white: h('rubikW'), pink: h('flowerPink'),
   redF: h('flowerRed'), yellowF: h('flowerYellow'), whiteF: h('flowerWhite'),
   grass: h('grass'), grassL: sh('grass', 1.12), grassD: h('grassD'), meadow: h('meadow'), leaf: h('leaf'), leafD: h('leafD'), forest: h('forest'), teal: h('shutter'), tealD: h('shutterD'),
@@ -109,7 +109,7 @@ export class Detail {
     this.count('thong'); this.pines.push([x, y, z, s, ry, col]);
   }
   /** dải bọt sóng trắng uốn lượn trên mặt nước (nằm trong ground, không va chạm) */
-  foamArc(cx, cz, rx, rz, a0, a1, w = 0.75, seg = 10, y = 0.04, col = COL.white) {
+  foamArc(cx, cz, rx, rz, a0, a1, w = 0.75, seg = 10, y = 0.11, col = COL.white) {
     this.in('ground', () => {
       const n = Math.max(2, seg);
       for (let i = 0; i < n; i++) {
@@ -124,7 +124,7 @@ export class Detail {
     });
   }
   /** vòng bọt sóng quanh đảo / mỏm đá theo hàm bán kính rFn(a) */
-  foamRing(cx, cz, rFn, seg = 24, w = 0.85, y = 0.04, col = COL.white) {
+  foamRing(cx, cz, rFn, seg = 24, w = 0.85, y = 0.11, col = COL.white) {
     this.in('ground', () => {
       for (let i = 0; i < seg; i++) {
         const t0 = i / seg * TAU, t1 = (i + 1) / seg * TAU, r0 = rFn(t0), r1 = rFn(t1);
@@ -414,9 +414,11 @@ export class Detail {
     this.count('thuyen');
     this.frame(x, y, z, ry, () => {
       const w = len * 0.4;
-      this.box(0, 0.1, 0, w, 0.5, len * 0.75, hull); this.box(0, 0.12, len * 0.48, w * 0.5, 0.42, len * 0.3, hull, 0, 0, 0); this.cone(0, 0.1 - 0.25, len * 0.62, w * 0.3, len * 0.22, hull, 4, 0, Math.PI / 2, 0);
-      this.box(0, 0.4, 0, w + 0.04, 0.08, len * 0.77, accent); this.box(0, 0.38, -len * 0.37, w - 0.2, 0.34, 0.2, COL.woodD); this.bx(-0.2, 0.2, 0.34, 0.4, -0.5, 0.5, COL.woodL);
-      this.cyl(0, 0.4, len * 0.1, 0.05, len * 1.0, COL.woodD, 5);
+      this.in('soft', () => {
+        this.box(0, 0.1, 0, w, 0.5, len * 0.75, hull); this.box(0, 0.12, len * 0.48, w * 0.5, 0.42, len * 0.3, hull, 0, 0, 0); this.cone(0, 0.1 - 0.25, len * 0.62, w * 0.3, len * 0.22, hull, 4, 0, Math.PI / 2, 0);
+        this.box(0, 0.4, 0, w + 0.04, 0.08, len * 0.77, accent); this.box(0, 0.38, -len * 0.37, w - 0.2, 0.34, 0.2, COL.woodD); this.bx(-0.2, 0.2, 0.34, 0.4, -0.5, 0.5, COL.woodL);
+        this.cyl(0, 0.4, len * 0.1, 0.05, len * 1.0, COL.woodD, 5);
+      });
       this.in('cloth', () => { this.tri3([0.02, 0.62, len * 0.1 - 0.05], [0.02, len * 1.05, len * 0.1 - 0.05], [0.02, 0.62, -len * 0.42], sail); this.tri3([0.02, 0.62, len * 0.1 + 0.05], [0.02, len * 0.9, len * 0.1 + 0.05], [0.02, 0.5, len * 0.6], accent); this.tri3([0.02, len * 1.0, len * 0.1], [0.02, len * 1.1, len * 0.1 - 0.3], [0.02, len * 1.0, len * 0.1 - 0.6], COL.yellow); });
     });
   }
@@ -426,7 +428,13 @@ export class Detail {
   /** gom thành group: name + '-detail', userData.detail = true (chỉ group!), add vào root. Trả về group (kèm .stats). */
   finish(root, extra = {}) {
     const g = new THREE.Group(); g.name = this.name + '-detail'; g.userData.detail = true; g.userData.noCamOcc = false;
-    const MOB = CFG.isMobile, mk = (key, nm, material, cast, noCol = false) => {
+    const MOB = CFG.isMobile;
+    if (MOB && this.A.canopy.p.length) {   // trên điện thoại cả soft và canopy đều tắt bóng & không va chạm → gộp bớt 1 draw call
+      const S = this.A.soft, C = this.A.canopy;
+      S.p.push(...C.p); S.n.push(...C.n); S.c.push(...C.c); S.tris += C.tris;
+      C.p.length = C.n.length = C.c.length = C.tris = 0;
+    }
+    const mk = (key, nm, material, cast, noCol = false) => {
       const A = this.A[key]; if (!A.p.length) return null; const m = new THREE.Mesh(A.geometry(), material); m.name = `${this.name}-detail-${nm}`;
       m.castShadow = cast && !MOB; m.receiveShadow = key !== 'glow'; if (noCol) m.userData.noCollide = true; g.add(m); return m;
     };
@@ -466,19 +474,19 @@ export class Detail {
     }, 'bush', true, true, false, 1.1);
     mkInst(this.palms, (put, putG) => {
       // thân dừa mảnh cong duyên dáng 5 đốt thuôn dần, màu gỗ vàng ấm đúng concept (thẳng ở gốc tránh kẹt va chạm)
-      const segs = 5, H = 4.5, lean = 0.96;
+      const segs = 5, H = 4.6, lean = 1.05, c1 = sh('wood', 1.38), c2 = COL.woodL;
       for (let i = 0; i < segs; i++) {
         const f0 = i / segs, f1 = (i + 1) / segs;
         const z0 = lean * f0 * f0, y0 = H * f0, z1 = lean * f1 * f1, y1 = H * f1;
         const dy = y1 - y0, dz = z1 - z0, L = Math.hypot(dy, dz), tilt = Math.atan2(dz, dy);
-        const rBot = 0.16 * (1 - f0 * 0.34), rTop = 0.16 * (1 - f1 * 0.36);
+        const rBot = 0.14 * (1 - f0 * 0.34), rTop = 0.14 * (1 - f1 * 0.36);
         putG('cyt6:' + (rTop / rBot).toFixed(2), () => new THREE.CylinderGeometry(rTop / rBot, 1, 1, 6).translate(0, 0.5, 0),
-          i % 2 ? COL.woodL : COL.woodAmber, 0, y0, z0, rBot, L * 1.06, rBot, 0, tilt, 0);
+          i % 2 ? c1 : c2, 0, y0, z0, rBot, L * 1.06, rBot, 0, tilt, 0);
       }
     }, 'palm-trunk', false, false, false, 2.8);
     mkInst(this.palms, (put, putG) => {
       // 7 tàu lá dừa bản rộng 3 đốt vát nhọn đầy đặn (sáng rõ từ trên cao & mặt đất) + chùm dừa nhỏ
-      const px = 0, py = 4.45, pz = 0.96;
+      const px = 0, py = 4.55, pz = 1.05;
       for (let i = 0; i < 7; i++) {
         const a = i / 7 * TAU, L = 2.05, tone = i % 2 ? '#ffffff' : '#f2f8ec';
         put('box', tone, px + Math.sin(a) * 0.4, py + 0.2, pz + Math.cos(a) * 0.4, 0.44, 0.09, L * 0.42, a, -0.32, 0);

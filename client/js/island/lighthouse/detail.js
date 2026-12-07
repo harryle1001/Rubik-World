@@ -24,7 +24,7 @@ export function buildDetail(ctx, root) {
     [8.8, 6.2, 4.4, 3.8, COL.meadow], [-15, 7, 5.5, 4.5, COL.meadow],
     [-14, -15, 6.2, 4.8, COL.grassL], [14, 15, 5.8, 4.4, COL.meadow], [-18, 2, 5.2, 4.5, COL.grass], [3, 19, 5.8, 4.4, COL.grassL],
   ];
-  patches.forEach(([e, n, rx, rz, c]) => k.patch(e, n, rx, rz, c, gy, 10, rnd() * TAU, 0.035));
+  patches.forEach(([e, n, rx, rz, c]) => k.patch(e, n, rx * 1.12, rz * 1.12, c, gy, 10, rnd() * TAU, 0.045));
   k.patch(10.5, 0, 4.6, 2.0, COL.stoneL, gy, 10, 0, 0.015);
   k.patch(5.6, -8.5, 4.2, 3.2, COL.path, gy, 10, 0, 0.016);
   // sàn đá nhẵn hình vành khăn (r = 2.08..4.52, né thảm đỏ r <= 2.1) phủ che cỏ Z-fighting của isleGeo + ván gỗ ấm tới ngưỡng cửa
@@ -33,8 +33,8 @@ export function buildDetail(ctx, root) {
       const a0 = i / 24 * TAU, a1 = (i + 1) / 24 * TAU, r0 = 2.08, r1 = 4.52, yy = Y0 + 0.012;
       k.quad([Math.cos(a0) * r0, yy, Math.sin(a0) * r0], [Math.cos(a1) * r0, yy, Math.sin(a1) * r0], [Math.cos(a1) * r1, yy, Math.sin(a1) * r1], [Math.cos(a0) * r1, yy, Math.sin(a0) * r1], COL.stoneL);
     }
-    for (let i = -5; i <= 5; i++) {
-      k.box(3.1, Y0 + 0.018, i * 0.42, 3.2, 0.016, 0.36, i % 2 ? COL.wood : COL.woodL);
+    for (let i = -7; i <= 7; i++) {
+      k.box(3.1, Y0 + 0.018, i * 0.36, 3.3, 0.016, 0.3, i % 2 ? COL.wood : COL.woodL);
     }
     k.box(4.78, Y0 + 0.022, 0, 0.45, 0.024, T.DOOR_W + 0.12, COL.stone);
   });
@@ -155,7 +155,7 @@ export function buildDetail(ctx, root) {
     k.bar([6.2, Y0 + 0.85, 1.42], [14.8, Y0 + 0.85, 1.42], 0.075, COL.wood);
     for (const ex of [6.4, 9.2, 12.0, 14.8]) k.cyl(ex, Y0 - 0.05, 1.42, 0.055, 0.96, COL.woodD, 5);
     k.bunting([12.2, Y0 + 3.15, -1.6], [14.6, Y0 + 2.85, 1.5], 0.32, 8, [COL.red, COL.yellow, COL.blue, COL.orange]);
-    // áo mặt tiền nhà ông Bảy (mái hiên gỗ trước cửa, bậu hoa, khung cửa sổ & ống khói)
+    // áo mặt tiền nhà ông Bảy (mái hiên gỗ trước cửa, bậu hoa, khung cửa sổ hai bên, gờ nóc & ống khói)
     k.frame(HOUSE.e, Y0, HOUSE.n, HOUSE.ry, () => {
       k.box(0, 2.35, 2.45, 2.2, 0.12, 0.9, COL.roofD, 0, 0.22, 0);
       for (const sx of [-0.95, 0.95]) k.cyl(sx, 0, 2.75, 0.06, 2.25, COL.woodD, 5);
@@ -165,6 +165,11 @@ export function buildDetail(ctx, root) {
         k.box(sx, 1.25, 2.22, 0.82, 0.14, 0.22, COL.wood);
         for (let j = -1; j <= 1; j++) k.ball(sx + j * 0.2, 1.38, 2.24, 0.09, [COL.redF, COL.yellowF, COL.pink][j + 1], 1, 0.85, 1, 5);
       }
+      for (const sx of [-2.42, 2.42]) {
+        k.box(sx, 1.75, 0, 0.08, 0.82, 0.82, COL.woodD);
+        k.box(sx + (sx > 0 ? 0.03 : -0.03), 1.75, 0, 0.05, 0.62, 0.62, COL.glass);
+      }
+      k.box(0, 4.35, 0, 4.9, 0.16, 0.26, COL.roofD);
     });
   });
 
@@ -216,11 +221,12 @@ export function buildDetail(ctx, root) {
   { let n = 0, g = 0; while (n < 28 && g++ < 1100) { const a = rnd() * TAU, r = edgeR(a) - 3.2 + rnd() * 4.5, e = Math.cos(a) * r, z = Math.sin(a) * r, y = gy(e, z); if (y < 0.2 || y > 5.6 || !free(e, z, 1.4) || (e > 12 && Math.abs(z) < 5)) continue; take(e, z, 1.1); const sc = 0.85 + rnd() * 0.95; if (y > 1.0 && sc >= 0.7) addCol(e, z, sc * 0.68); k.rock(e, y - 0.14, z, sc, rnd() < 0.45 ? COL.rockM : COL.rock, rnd() < 0.8); n++; } }
   for (let i = 0; i < 3; i++) { const a = 0.8 + i * 2.1, e = Math.cos(a) * 5.9, z = Math.sin(a) * 5.9; if (free(e, z, 0.8)) { k.rock(e, Y0 - 0.1, z, 0.62 + 0.15 * i, COL.rockL, true); addCol(e, z, 0.55); } }
   SKERRIES.forEach(([e, n, s], i) => {
-    k.rock(e + 0.8 * s, -0.25, n - 0.5 * s, 0.85 * s, COL.rockM, false);
-    k.foamRing(e, n, () => 2.2 * s, 14, 0.95, 0.045);
+    k.rock(e + 0.8 * s, -0.25, n - 0.5 * s, 0.95 * s, COL.rockM, false);
+    k.foamRing(e, n, () => 2.25 * s, 16, 1.35, 0.16);
+    k.foamRing(e, n, () => 3.3 * s, 16, 0.55, 0.15);
   });
-  k.foamRing(0, 0, a => { let r = edgeR(a) + 5; const ca = Math.cos(a), sa = Math.sin(a); while (r > 8 && gy(ca * r, sa * r) < 0.05) r -= 0.4; return r + 0.35; }, 44, 1.15, 0.045);
-  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.25, rad = 28 + (i % 3) * 3.5; k.foamArc(0, 0, rad, rad * 0.94, a, a + 0.3, 0.65, 6, 0.04); }
+  k.foamRing(0, 0, a => { let r = edgeR(a) + 5; const ca = Math.cos(a), sa = Math.sin(a); while (r > 8 && gy(ca * r, sa * r) < 0.05) r -= 0.4; return r + 0.45; }, 44, 1.65, 0.12);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.25, rad = 28 + (i % 3) * 3.5; k.foamArc(0, 0, rad, rad * 0.94, a, a + 0.34, 0.9, 6, 0.12); }
 
   // 7 · cây nhỏ triền đồi (16) + 165 bụi cây InstancedMesh dày (tỉ lệ màu concept: 53% sáng, 24% vừa, 14% vàng cỏ, 9% đậm) + 56 cỏ hoa dại + 8 hải âu
   { let n = 0, g = 0; while (n < 16 && g++ < 900) { const a = rnd() * TAU, r = 9 + rnd() * 15, e = Math.cos(a) * r, z = Math.sin(a) * r, y = gy(e, z); if (y < 2.4 || !free(e, z, 2.0) || Math.hypot(e - CRAG.e, z - CRAG.n) < CRAG.r + 1.0 || (e > 4 && e < 20 && Math.abs(z) < 5)) continue;
@@ -228,7 +234,8 @@ export function buildDetail(ctx, root) {
       k.cyl(e, y - 0.08, z, 0.22 * s, 1.9 * s, COL.woodD, 6, 0.15 * s);
       k.in('canopy', () => { k.ico(e, y + 2.3 * s, z, 1.25 * s, n % 3 === 0 ? COL.grassL : n % 2 ? COL.grass : COL.leaf, 1.1, 0.85, 1.1, rnd() * 3); k.ico(e + 0.4 * s, y + 1.9 * s, z - 0.3 * s, 0.85 * s, n % 4 === 0 ? COL.leafD : COL.leaf, 1, 0.85, 1, rnd() * 3); }); n++; } }
   { let n = 0, g = 0; while (n < 56 && g++ < 900) { const a = rnd() * TAU, r = 6.5 + rnd() * 19, e = Math.cos(a) * r, z = Math.sin(a) * r, y = gy(e, z); if (y < 2.2 || !free(e, z, 0.7)) continue; take(e, z, 0.65); k.tuft(e, y - 0.03, z, 0.85 + rnd() * 0.48, [COL.yellowF, COL.whiteF, COL.pink, COL.redF]); n++; } }
-  { let n = 0, g = 0; while (n < 165 && g++ < 1800) { const a = rnd() * TAU, r = 6.2 + rnd() * 20.5, e = Math.cos(a) * r, z = Math.sin(a) * r, y = gy(e, z); if (y < 1.8 || !free(e, z, 0.85) || (e > 4.5 && e < 17 && Math.abs(z) < 3.5)) continue; const mc = n % 10 === 0 ? COL.leafD : n % 7 === 0 ? COL.meadow : n % 3 === 0 ? COL.leaf : COL.grassL; k.bush(e, y - 0.05, z, 0.85 + rnd() * 0.75, rnd() * TAU, mc); n++; } }
+  { let n = 0, g = 0; while (n < 165 && g++ < 1800) { const a = rnd() * TAU, r = 6.2 + rnd() * 20.5, e = Math.cos(a) * r, z = Math.sin(a) * r, y = gy(e, z); if (y < 1.8 || !free(e, z, 0.85) || (e > 4.5 && e < 17 && Math.abs(z) < 3.5)) continue; const mc = n % 10 === 0 ? COL.leafD : n % 7 === 0 ? COL.meadow : n % 3 === 0 ? COL.leaf : COL.grassL; k.bush(e, y - 0.05, z, 0.9 + rnd() * 0.82, rnd() * TAU, mc); n++; } }
+  for (const [e, n] of [[15.5, 3.2], [18.5, 3.4], [21.5, 3.2], [15.5, -3.2], [18.5, -3.4], [21.5, -3.2]]) { const y = gy(e, n); if (y > 1.0) k.bush(e, y - 0.05, n, 1.05 + rnd() * 0.4, rnd() * TAU, COL.grassL); }
   k.in('soft', () => { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, gx = Math.cos(a) * (15 + (i % 3) * 5), gz = Math.sin(a) * (15 + (i % 2) * 6), gy2 = 14 + (i % 4) * 2.5;
     k.tri3([gx, gy2, gz], [gx - 0.6, gy2 + 0.22, gz - 0.2], [gx - 0.2, gy2 + 0.04, gz + 0.25], COL.white);
     k.tri3([gx, gy2, gz], [gx + 0.6, gy2 + 0.22, gz - 0.2], [gx + 0.2, gy2 + 0.04, gz + 0.25], COL.white); } });

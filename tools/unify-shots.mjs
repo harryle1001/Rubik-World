@@ -34,19 +34,25 @@ for (const a of A) {
     const c = [p.x - p.tz * -5.2, p.z + p.tx * -5.2], lk = [q.x - q.tz * 7.2, q.z + q.tx * 7.2];
     window.__cam = { cam: [c[0], p.y + 6.5, c[1]], look: [lk[0], q.y + 3.8, lk[1]] }; }); await page.waitForTimeout(2500); }
   if (a.id === 'mp:Hải đăng Mũi Sóng') { await B(async () => { const lp = await import('/js/island/lighthouse/plan.js');
-    const off = lp.toWorld(-3.2, -2.0); __island.player.teleport(off[0], off[1]);
-    const c = lp.toWorld(-4.48, 0.05), lk = lp.toWorld(4.2, 0.45);
-    window.__cam = { cam: [c[0], lp.Y0 + 1.78, c[1]], look: [lk[0], lp.Y0 + 1.48, lk[1]] }; }); await page.waitForTimeout(2500); }
+    const off = lp.toWorld(16.0, 4.0); __island.player.teleport(off[0], off[1]);
+    const c = lp.toWorld(-2.45, -0.35), lk = lp.toWorld(4.2, 0.72);
+    window.__cam = { cam: [c[0], lp.Y0 + 1.70, c[1]], look: [lk[0], lp.Y0 + 1.48, lk[1]] }; }); await page.waitForTimeout(2500); }
   if (a.id === 'mp:Làng chài Vịnh Én') { await B(async () => { const s = await import('/js/island/sea/site.js'), H = __island.terrain.heightAt;
     const c = s.toW(-10.5, 4.5), lk = s.toW(12.0, -24.0);
     window.__cam = { cam: [c[0], Math.max(2, H(...c)) + 4.8, c[1]], look: [lk[0], 1.8, lk[1]] }; }); await page.waitForTimeout(2500); }
   if (a.id === 'reg:coral') { await B(async () => { const { REGIONS } = await import('/js/island/regions/plan.js'), R = REGIONS.find(r => r.id === 'coral');
-    const c = R.toWorld(-28.0, 14.0), lk = R.toWorld(-17.0, -30.0), y0 = Math.max(0.5, R.h(-28.0, 14.0));
-    window.__cam = { cam: [c[0], y0 + 2.8, c[1]], look: [lk[0], 1.4, lk[1]] }; }); await page.waitForTimeout(2500); }
+    const c = R.toWorld(-30.5, 11.0), lk = R.toWorld(-9.0, -44.0), y0 = Math.max(0.5, R.h(-30.5, 11.0));
+    window.__cam = { cam: [c[0], y0 + 2.6, c[1]], look: [lk[0], 1.4, lk[1]] }; }); await page.waitForTimeout(2500); }
   const g = await B(() => ({ ...window.__ri }));
   await page.screenshot({ path: `${OUT}/${a.id.replace(/[:\s]/g, '_')}-ground.jpg`, type: 'jpeg', quality: 72 });
-  if (a.id === 'mp:Hải đăng Mũi Sóng') await B(async () => { const lp = await import('/js/island/lighthouse/plan.js'), p = lp.toWorld(16, 4); __island.player.teleport(p[0], p[1]); });
-  await B(([x, z]) => { const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0); window.__cam = { cam: [x + 42, y + 55, z + 42], look: [x, y, z] }; }, [m.x, m.z]);
+  if (a.id === 'mp:Hải đăng Mũi Sóng') await B(async () => { const lp = await import('/js/island/lighthouse/plan.js');
+    const c = lp.toWorld(20, 26), lk = lp.toWorld(2, -1);
+    window.__cam = { cam: [c[0], lp.Y0 + 25, c[1]], look: [lk[0], lp.Y0 + 4.5, lk[1]] }; });
+  else if (a.id === 'islet') await B(async () => { const r = await import('/js/island/train/route.js'), s0 = r.TUNNEL.s0, p = r.at(s0 - 68), q = r.at(s0 - 4);
+    const c = [p.x - p.tz * -16, p.z + p.tx * -16], lk = [q.x - q.tz * 6, q.z + q.tx * 6];
+    window.__cam = { cam: [c[0], p.y + 38, c[1]], look: [lk[0], q.y + 10, lk[1]] }; });
+  else if (a.id === 'mp:Làng chài Vịnh Én') await B(([x, z]) => { const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0); window.__cam = { cam: [x + 34, y + 40, z + 34], look: [x, y, z] }; }, [m.x, m.z]);
+  else await B(([x, z]) => { const c = __island, y = Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, 999) : -99, 0); window.__cam = { cam: [x + 42, y + 55, z + 42], look: [x, y, z] }; }, [m.x, m.z]);
   await clear(); await page.waitForTimeout(2500);
   const t = await B(() => ({ ...window.__ri }));
   await page.screenshot({ path: `${OUT}/${a.id.replace(/[:\s]/g, '_')}-top.jpg`, type: 'jpeg', quality: 72 });

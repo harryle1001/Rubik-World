@@ -25,7 +25,7 @@ export function buildDetail(ctx, g, R) {
   for (const [u, v] of [[-20, -5], [-3, 15.5], [17, 6.5], [14, -15], [-21, 5], [22, -2.5], [0, -22], [18, 16]]) {
     if (nu >= 8 || !onShore(u, v, 1.0) || !free(u, v, 2.2)) continue;
     const y = h(u, v); take(u, v, 2.4); addCol(u, v, 0.35); const [c1, c2] = UM[nu++];
-    k.umbrella(u, y - 0.03, v, 1.75, 2.55, c1, c2, 0.1);
+    k.umbrella(u, y - 0.03, v, 1.95, 2.65, c1, c2, 0.1);
     if (nu === 1) {
       // thảm biển & 2 thùng gỗ cạnh dù đầu tiên giống concept ground
       k.in('soft', () => k.frame(u + 0.4, h(u + 0.4, v + 0.9) + 0.03, v + 0.9, 0.25, () => k.box(0, 0, 0, 1.3, 0.04, 1.9, COL.pink)));
@@ -84,17 +84,24 @@ export function buildDetail(ctx, g, R) {
   k.kayak(-44, -0.02, -30, -0.5, COL.yellow, COL.blue);
   k.sailboat(-28, -0.06, -42, 0.5, 3.0, COL.white, COL.blue, COL.white);
 
-  // 5 · rạn san hô nông màu sắc (85) nổi sát mặt nước nông quanh 5 đảo (gọn đẹp, không thành đĩa quá khổ)
+  // 5 · rạn san hô nông màu sắc (92) nổi sát mặt nước nông quanh 5 đảo + ven bờ tây (góc ground)
   { const CC = [COL.red, COL.orange, COL.yellow, COL.blue, COL.pink, COL.purple, COL.teal]; let n = 0, gg = 0;
-    while (n < 85 && gg++ < 2400) { const [iu, iv, ir] = ISLETS[n % 5 === 4 ? 1 + (n >> 2) % 4 : (n % 3 === 0 ? 0 : (n >> 1) % 5)], a = rnd() * TAU, r = ir + 3.0 + rnd() * 11.0, u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, hy = h(u, v);
-      if (hy > -0.1 || hy < REEF_Y - 1.1 || ISLETS.some(([a2, b2, r2]) => Math.hypot(u - a2, v - b2) < r2 + 2.0) || (Math.abs(u - pierU(seaT)[0]) < 7 && Math.abs(v - pierU(seaT)[1]) < 8)) continue;
-      const y = Math.max(-0.28, hy), col = CC[Math.floor(rnd() * CC.length)], col2 = CC[Math.floor(rnd() * CC.length)], s = 0.72 + rnd() * 0.48, type = n % 4; n++;
+    const putCoral = (u, v, y, s, type, col, col2) => {
       k.in('soft', () => {
-        if (type === 0) { for (let i = 0; i < 5; i++) { const b = i / 5 * TAU; k.bar([u, y, v], [u + Math.cos(b) * 0.5 * s, y + (0.52 + rnd() * 0.34) * s, v + Math.sin(b) * 0.5 * s], 0.14 * s, i % 2 ? col : col2, 0.05 * s); } k.ball(u, y + 0.14 * s, v, 0.28 * s, col, 1, 0.7, 1, 6); }
-        else if (type === 1) { k.ball(u, y + 0.18 * s, v, 0.44 * s, col, 1.15, 0.65, 1.05, 6); k.ball(u + 0.26 * s, y + 0.14 * s, v + 0.18 * s, 0.28 * s, col2, 1, 0.7, 1, 5); }
-        else if (type === 2) { k.cyl(u, y, v, 0.11 * s, 0.34 * s, COL.stone, 5); k.cyl(u, y + 0.32 * s, v, 0.42 * s, 0.1 * s, col, 7, 0.34 * s); k.cyl(u + 0.38 * s, y, v + 0.15 * s, 0.1 * s, 0.26 * s, col2, 5, 0.16 * s); }
-        else { for (let i = 0; i < 5; i++) { const b = i / 5 * TAU; k.cyl(u + Math.cos(b) * 0.28 * s, y, v + Math.sin(b) * 0.28 * s, 0.07 * s, (0.46 + (i % 3) * 0.18) * s, i % 2 ? col : col2, 5, 0.1 * s); } }
-      }); k.count('san-ho'); } }
+        if (type === 0) { for (let i = 0; i < 5; i++) { const b = i / 5 * TAU; k.bar([u, y, v], [u + Math.cos(b) * 0.55 * s, y + (0.58 + rnd() * 0.36) * s, v + Math.sin(b) * 0.55 * s], 0.16 * s, i % 2 ? col : col2, 0.06 * s); } k.ball(u, y + 0.16 * s, v, 0.32 * s, col, 1, 0.7, 1, 6); }
+        else if (type === 1) { k.ball(u, y + 0.2 * s, v, 0.48 * s, col, 1.2, 0.7, 1.1, 6); k.ball(u + 0.28 * s, y + 0.16 * s, v + 0.2 * s, 0.32 * s, col2, 1, 0.75, 1, 5); }
+        else if (type === 2) { k.cyl(u, y, v, 0.12 * s, 0.38 * s, COL.stone, 5); k.cyl(u, y + 0.34 * s, v, 0.46 * s, 0.12 * s, col, 7, 0.38 * s); k.cyl(u + 0.42 * s, y, v + 0.18 * s, 0.11 * s, 0.3 * s, col2, 5, 0.18 * s); }
+        else { for (let i = 0; i < 5; i++) { const b = i / 5 * TAU; k.cyl(u + Math.cos(b) * 0.32 * s, y, v + Math.sin(b) * 0.32 * s, 0.08 * s, (0.5 + (i % 3) * 0.2) * s, i % 2 ? col : col2, 5, 0.12 * s); } }
+      }); k.count('san-ho');
+    };
+    for (const [cu, cv, c1, c2, tp] of [[-35.5, 2.5, COL.purple, COL.pink, 0], [-36.2, -3.5, COL.orange, COL.yellow, 1], [-32.5, -9.5, COL.blue, COL.teal, 2], [-34.0, 8.0, COL.pink, COL.red, 3], [-29.0, -16.5, COL.purple, COL.blue, 0]]) {
+      putCoral(cu, cv, -0.14, 1.25, tp, c1, c2); n++;
+    }
+    while (n < 92 && gg++ < 2400) { const [iu, iv, ir] = ISLETS[n % 5 === 4 ? 1 + (n >> 2) % 4 : (n % 3 === 0 ? 0 : (n >> 1) % 5)], a = rnd() * TAU, r = ir + 2.6 + rnd() * 10.5, u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, hy = h(u, v);
+      if (hy > -0.08 || hy < REEF_Y - 1.0 || ISLETS.some(([a2, b2, r2]) => Math.hypot(u - a2, v - b2) < r2 + 1.8) || (Math.abs(u - pierU(seaT)[0]) < 7 && Math.abs(v - pierU(seaT)[1]) < 8)) continue;
+      const y = Math.max(-0.16, hy), col = CC[Math.floor(rnd() * CC.length)], col2 = CC[Math.floor(rnd() * CC.length)], s = 0.98 + rnd() * 0.62, type = n % 4; n++;
+      putCoral(u, v, y, s, type, col, col2);
+    } }
 
   // 6 · sao biển năm cánh (24) & vỏ ốc (24) rải mép nước bãi cát
   { let n = 0, gg = 0; while (n < 48 && gg++ < 1500) { const [iu, iv, ir] = ISLETS[(n * 3) % 5], a = rnd() * TAU, r = ir * (0.68 + rnd() * 0.28), u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, y = h(u, v); if (y < 0.25 || y > 1.8 || !free(u, v, 0.45)) continue;
@@ -123,18 +130,18 @@ export function buildDetail(ctx, g, R) {
     addGrove(-4, 0, 7.5, 5);
     addGrove(11, 2, 7.5, 5);
     addGrove(-17, -15, 6.0, 4);
-    putPalm(-24.8, 3.8, 0.9, 1.85);   // cây dừa nghiêng ven bờ tây trong khung ground-sau-a
-    for (let i = 1; i < ISLETS.length; i++) addGrove(ISLETS[i][0], ISLETS[i][1], ISLETS[i][2] * 0.62, 6);
+    putPalm(-24.8, 3.8, 0.92, 2.3);   // cây dừa nghiêng ven bờ tây trong khung ground-sau-a
+    for (let i = 1; i < ISLETS.length; i++) addGrove(ISLETS[i][0], ISLETS[i][1], ISLETS[i][2] * 0.62, i === 2 ? 8 : 6);
     // sao biển cạnh cây dừa ven bờ tây (giống concept ground)
-    for (const [su, sv] of [[-26.5, 6.5], [-24.2, -1.5]]) {
-      const sy = h(su, sv); if (sy > 0.25) k.in('soft', () => { for (let i = 0; i < 5; i++) { const b = i / 5 * TAU; k.bar([su, sy + 0.05, sv], [su + Math.cos(b) * 0.38, sy + 0.04, sv + Math.sin(b) * 0.38], 0.12, COL.orange, 0.05); } k.ball(su, sy + 0.06, sv, 0.12, COL.red, 1, 0.55, 1, 5); });
+    for (const [su, sv] of [[-26.5, 6.5], [-25.6, -0.5]]) {
+      const sy = h(su, sv); if (sy > 0.25) k.in('soft', () => { for (let i = 0; i < 5; i++) { const b = i / 5 * TAU; k.bar([su, sy + 0.05, sv], [su + Math.cos(b) * 0.42, sy + 0.04, sv + Math.sin(b) * 0.42], 0.13, COL.orange, 0.05); } k.ball(su, sy + 0.06, sv, 0.13, COL.red, 1, 0.55, 1, 5); });
     }
-    // đá tảng cụm giữa các đảo phụ & rìa đảo chính (26)
+    // đá tảng cụm giữa các đảo phụ & rìa đảo chính (28)
     for (let i = 1; i < ISLETS.length; i++) {
       const [iu, iv, ir] = ISLETS[i];
-      for (let j = 0; j < 5; j++) {
+      for (let j = 0; j < (i === 2 ? 7 : 5); j++) {
         const a = rnd() * TAU, r = ir * (0.15 + rnd() * 0.55), u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, y = h(u, v);
-        if (!free(u, v, 1.0)) continue; const sc = 0.9 + rnd() * 0.8; take(u, v, 1.0); addCol(u, v, sc * 0.65); k.rock(u, y - 0.12, v, sc, j % 2 ? COL.rock : COL.rockM, true);
+        if (!free(u, v, 1.0)) continue; const sc = (i === 2 ? 1.05 : 0.9) + rnd() * 0.85; take(u, v, 1.0); addCol(u, v, sc * 0.65); k.rock(u, y - 0.12, v, sc, j % 2 ? COL.rock : COL.rockM, true);
       }
     }
     for (let i = 0; i < 10; i++) {
@@ -169,24 +176,25 @@ export function buildDetail(ctx, g, R) {
         k.bush(bx, h(bx, bz) - 0.04, bz, 0.55 + rnd() * 0.45, rnd() * TAU, (idx + j) % 3 === 0 ? COL.leaf : COL.grassL);
       }
     });
-    n = 0; gg = 0; while (n < 44 && gg++ < 900) { const [iu, iv, ir] = ISLETS[1 + (n % 4)], a = rnd() * TAU, r = ir * (0.15 + rnd() * 0.6), u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, y = h(u, v); if (y < 0.9 || !free(u, v, 0.9)) continue; k.bush(u, y - 0.04, v, 0.7 + rnd() * 0.58, rnd() * TAU, n % 4 === 0 ? COL.leafD : n % 2 ? COL.grassL : COL.grass); n++; }
-    // viền bọt sóng trắng ôm sát bờ 5 đảo, cắt bỏ đoạn sát đảo khác để 2 vòng không giao cắt nhau
+    n = 0; gg = 0; while (n < 56 && gg++ < 900) { const [iu, iv, ir] = ISLETS[n % 3 === 0 ? 2 : 1 + (n % 4)], a = rnd() * TAU, r = ir * (0.15 + rnd() * 0.6), u = iu + Math.cos(a) * r, v = iv + Math.sin(a) * r, y = h(u, v); if (y < 0.9 || !free(u, v, 0.9)) continue; k.bush(u, y - 0.04, v, 0.7 + rnd() * 0.58, rnd() * TAU, n % 4 === 0 ? COL.leafD : n % 2 ? COL.grassL : COL.grass); n++; }
+    // viền bọt sóng trắng ôm sát bờ 5 đảo (cao y=0,12 nổi trên sóng cạn), cắt bỏ đoạn sát đảo khác
     ISLETS.forEach(([iu, iv, ir], idx) => {
-      const seg = idx ? 20 : 38;
-      const rShore = a => { let rr = ir * 0.7; while (rr < ir + 9 && h(iu + Math.cos(a) * rr, iv + Math.sin(a) * rr) > 0.08) rr += 0.4; return rr + 0.25; };
+      const seg = idx ? 22 : 40;
+      const rShore = a => { let rr = ir * 0.7; while (rr < ir + 9 && h(iu + Math.cos(a) * rr, iv + Math.sin(a) * rr) > 0.08) rr += 0.4; return rr + 0.35; };
       const farOther = (x, z) => ISLETS.every(([ou, ov, or], oi) => oi === idx || Math.hypot(x - ou, z - ov) > or + 6.2);
       k.in('ground', () => {
         for (let i = 0; i < seg; i++) {
-          const t0 = i / seg * TAU, t1 = (i + 1) / seg * TAU, r0 = rShore(t0), r1 = rShore(t1), w = 1.05;
+          const t0 = i / seg * TAU, t1 = (i + 1) / seg * TAU, r0 = rShore(t0), r1 = rShore(t1), w = 1.65;
           const mx = iu + Math.cos((t0 + t1) / 2) * r0, mz = iv + Math.sin((t0 + t1) / 2) * r0;
           if (!farOther(mx, mz)) continue;
-          const p0 = [iu + Math.cos(t0) * (r0 - w * 0.15), 0.045, iv + Math.sin(t0) * (r0 - w * 0.15)];
-          const p1 = [iu + Math.cos(t0) * (r0 + w * 0.85), 0.045, iv + Math.sin(t0) * (r0 + w * 0.85)];
-          const p2 = [iu + Math.cos(t1) * (r1 + w * 0.85), 0.045, iv + Math.sin(t1) * (r1 + w * 0.85)];
-          const p3 = [iu + Math.cos(t1) * (r1 - w * 0.15), 0.045, iv + Math.sin(t1) * (r1 - w * 0.15)];
+          const p0 = [iu + Math.cos(t0) * (r0 - w * 0.15), 0.12, iv + Math.sin(t0) * (r0 - w * 0.15)];
+          const p1 = [iu + Math.cos(t0) * (r0 + w * 0.85), 0.12, iv + Math.sin(t0) * (r0 + w * 0.85)];
+          const p2 = [iu + Math.cos(t1) * (r1 + w * 0.85), 0.12, iv + Math.sin(t1) * (r1 + w * 0.85)];
+          const p3 = [iu + Math.cos(t1) * (r1 - w * 0.15), 0.12, iv + Math.sin(t1) * (r1 - w * 0.15)];
           k.tri3(p0, p2, p1, COL.white); k.tri3(p0, p3, p2, COL.white);
         }
       });
+      for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + idx * 0.4; k.foamArc(iu, iv, ir + 4.2, ir + 4.2, a, a + 0.35, 0.65, 6, 0.12); }
     });
   }
 
