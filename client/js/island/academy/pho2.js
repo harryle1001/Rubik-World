@@ -9,6 +9,7 @@ import { toon } from '../style.js';
 import { signBoardSteps } from './guide.js';
 import { CFG } from '../config.js';
 import { freeTex, freeAll } from '../free.js';
+import { loadTex } from '../gltf-tex.js';
 
 const S = 3.4, PI = Math.PI;
 const STYLE = {
@@ -97,7 +98,7 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
     yield;
     // mặt đường đá cuội: 2 phố + quảng trường (1 lưới)
     {
-      const tex = new THREE.TextureLoader().load('/assets/tex/cobble.jpg'); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
+      const tex = loadTex('/assets/tex/cobble.jpg', { repeat: true, srgb: true, anisotropy: 0 });
       const pos = [], uv = [], idx = [], quad = (u0, u1, v0, v1) => { const b = pos.length / 3; for (const [u, v] of [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) { const p = W(u, v, Y + 0.05); pos.push(p.x, p.y, p.z); uv.push(v / 2.6, u / 2.6); } idx.push(b, b + 2, b + 1, b, b + 3, b + 2); };
       for (const su of PHO2.streets) quad(su - PHO2.hw, su + PHO2.hw, PHO2.v0 - 3, PHO2.v1); quad(-158, -124, PHO2.plaza[0], PHO2.plaza[1]);
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();

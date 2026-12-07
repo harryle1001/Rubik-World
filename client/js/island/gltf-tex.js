@@ -45,3 +45,20 @@ export function shrinkCanvas(t) {
   Object.defineProperty(t, 'needsUpdate', { set(v) { if (v) draw(); NU.set.call(this, v); }, configurable: true });
   t.needsUpdate = true;
 }
+
+const texLoader = new THREE.TextureLoader();
+/** Tải texture cho thế giới: tự chọn bản .webp nhẹ hơn trên điện thoại (fallback .jpg nếu lỗi). */
+export function loadTex(url, { repeat = false, srgb = true, anisotropy = 4, shared = false, onLoad } = {}) {
+  const src = CFG.isMobile ? url.replace(/\.jpe?g(\?|$)/i, '.webp$1') : url;
+  const apply = t => {
+    if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    if (anisotropy) t.anisotropy = anisotropy;
+    if (shared) t.userData.shared = true;
+  };
+  const tex = texLoader.load(src, t => { apply(t); onLoad && onLoad(t); }, undefined, () => {
+    if (src !== url) texLoader.load(url, t => { tex.image = t.image; apply(tex); tex.needsUpdate = true; onLoad && onLoad(tex); }, undefined, () => {});
+  });
+  apply(tex);
+  return tex;
+}

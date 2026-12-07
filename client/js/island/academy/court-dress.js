@@ -425,12 +425,12 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
 
     // E5: lưới đá lát + texture ambientCG PavingStones150
     const loader = new THREE.TextureLoader();
-    const tex = loader.load(`/assets/tex/${CFG.isMobile ? 'ld_paving.jpg' : 'ld_paving_1k.jpg'}`);
+    const tex = loader.load(`/assets/tex/${CFG.isMobile ? 'ld_paving.webp' : 'ld_paving_1k.jpg'}`);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
 
-    const nTex = loader.load('/assets/tex/ld_paving_n.jpg');
+    const nTex = loader.load(`/assets/tex/${CFG.isMobile ? 'ld_paving_n.webp' : 'ld_paving_n.jpg'}`);
     nTex.wrapS = nTex.wrapT = THREE.RepeatWrapping;
     nTex.colorSpace = THREE.NoColorSpace;
 

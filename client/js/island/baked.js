@@ -68,14 +68,25 @@ function applyLm(L, key, mesh, swaps) {
   return true;
 }
 
+const bakedCache = new Map();
+function fetchBaked(zone) {
+  if (!bakedCache.has(zone)) {
+    bakedCache.set(zone, (async () => {
+      try {
+        const [rj, rb] = await Promise.all([fetch(`/assets/baked/${zone}.json`), fetch(`/assets/baked/${zone}.bin`)]);
+        if (!rj.ok || !rb.ok) return null;
+        return { meta: await rj.json(), bin: new Uint8Array(await rb.arrayBuffer()) };
+      } catch { return null; }
+    })());
+  }
+  return bakedCache.get(zone);
+}
+
 export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
   if (typeof location !== 'undefined' && /[?&]nobake\b/.test(location.search)) return { zone, applied: 0, skipped: 0, off: true };   // ?nobake: chụp so sánh trước/sau
-  let meta, bin;
-  try {
-    const [rj, rb] = await Promise.all([fetch(`/assets/baked/${zone}.json`), fetch(`/assets/baked/${zone}.bin`)]);
-    if (!rj.ok || !rb.ok) return { zone, applied: 0, skipped: 0, missing: true };
-    meta = await rj.json(); bin = new Uint8Array(await rb.arrayBuffer());
-  } catch { return { zone, applied: 0, skipped: 0, missing: true }; }
+  const loaded = await fetchBaked(zone);
+  if (!loaded) return { zone, applied: 0, skipped: 0, missing: true };
+  const { meta, bin } = loaded;
   const L = await loadLightmap(zone, meta);
   let applied = 0, skipped = 0, lit = 0;
   const swaps = [];

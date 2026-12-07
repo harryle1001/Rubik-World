@@ -10,6 +10,8 @@ import { toon, gradientMap } from '../style.js';
 import { placeKit } from '../kit.js';
 import { PHI } from '../layout.js';
 import { PAL, shade } from '../sample/palette.js';
+import { CFG } from '../config.js';
+import { loadTex } from '../gltf-tex.js';
 
 export const PH = n => PAL[n].hex, SH = (n, k) => '#' + shade(n, k).getHexString();
 export const C = {
@@ -19,11 +21,10 @@ export const C = {
   sky: SH('glass', 1.382), skyL: SH('glass', 1.618), paper: PH('flowerWhite'), teal: PH('shutterD'), greenLamp: PH('grass'),
 };
 // ---------- texture sàn CC0 (dùng chung toàn game, không dispose) ----------
-const TEX = {}, loader = new THREE.TextureLoader();
+const TEX = {};
 export function floorTex(name) {
   if (TEX[name]) return TEX[name];
-  const t = loader.load('assets/tex/' + name + '-512.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.shared = true;
-  return (TEX[name] = t);
+  return (TEX[name] = loadTex('assets/tex/' + name + '-512.jpg', { repeat: true, srgb: true, anisotropy: 4, shared: true }));
 }
 // ---------- vật liệu tường "cắt" quanh nhân vật (bỏ phần tường giữa camera và người chơi) ----------
 export const CUT = { uP: { value: new THREE.Vector3(0, -999, 0) }, uC: { value: new THREE.Vector3() } };

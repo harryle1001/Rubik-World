@@ -18,6 +18,7 @@ import { mergeModels } from './alley-merge.js';
 import { buildNight } from './alley-night.js';
 import { createLife } from './alley-life.js';
 import { GATE_RIDDLES } from './alley-shops.js';
+import { loadTex } from '../gltf-tex.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { freeTex, freeAll } from '../free.js';
 import { buildDetailSteps as buildAlleyDetailSteps } from '../detail/alley.js';
@@ -271,7 +272,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     // ---------- mặt đường đá cuội: dải lưới theo lối (vá cả dưới chân mặt tiền) ----------
     yield;
     {
-      const tex = new THREE.TextureLoader().load('/assets/tex/cobble.jpg'); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const tex = loadTex('/assets/tex/cobble.jpg', { repeat: true, srgb: true, anisotropy: 4 });
       const pos = [], uv = [], idx = [], N = 6; let rows = 0;
       for (let u = U0 + 5; u >= U1 - 4; u -= 1, rows++) for (let i = 0; i <= N; i++) {
         const v = vc(u) + (i / N * 2 - 1) * (hw(u) + 1.4), [x, z] = toWorld(u, v);

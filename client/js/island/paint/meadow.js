@@ -63,10 +63,10 @@ function paintAtlas() {
 // ---------- Texture độ cao + mặt nạ nơi cỏ mọc ----------
 function bakeMaps(terrain) {
   const W0 = CFG.island.waterLevel, x0 = WORLD.x0, z0 = WORLD.z0, SX = WORLD.x1 - WORLD.x0, SZ = WORLD.z1 - WORLD.z0;
-  const hs = CFG.isMobile ? 1.5 : 1, HW = Math.ceil(SX / hs) + 1, HH = Math.ceil(SZ / hs) + 1, hd = new Uint16Array(HW * HH), th = THREE.DataUtils.toHalfFloat;
+  const hs = CFG.isMobile ? 2 : 1, HW = Math.ceil(SX / hs) + 1, HH = Math.ceil(SZ / hs) + 1, hd = new Uint16Array(HW * HH), th = THREE.DataUtils.toHalfFloat;
   for (let j = 0; j < HH; j++) for (let i = 0; i < HW; i++) hd[j * HW + i] = th(terrain.heightAt(x0 + i * hs, z0 + j * hs));
   const hTex = new THREE.DataTexture(hd, HW, HH, THREE.RedFormat, THREE.HalfFloatType); hTex.minFilter = hTex.magFilter = THREE.LinearFilter; hTex.needsUpdate = true;
-  const ms = 2, MW = Math.ceil(SX / ms) + 1, MH = Math.ceil(SZ / ms) + 1, ok = new Uint8Array(MW * MH), soft = new Float32Array(MW * MH), md = new Uint8Array(MW * MH * 4);
+  const ms = CFG.isMobile ? 3 : 2, MW = Math.ceil(SX / ms) + 1, MH = Math.ceil(SZ / ms) + 1, ok = new Uint8Array(MW * MH), soft = new Float32Array(MW * MH), md = new Uint8Array(MW * MH * 4);
   for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) {
     const x = x0 + i * ms, z = z0 + j * ms, h = terrain.heightAt(x, z);
     const sl = terrain.slopeAt(x, z); const town = flatDist(x, z) < 3 && lagoonDist(x, z) > 4;   // thị trấn phẳng (cao 1,05–1,2 m) là bãi cỏ, không phải cát
@@ -108,7 +108,7 @@ function paintGround(terrain, renderer, maps) {
   const mat = mesh.material, prev = mat.onBeforeCompile;
   const grey = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255]), 1, 1); grey.needsUpdate = true;
   const uDetail = { value: grey }, uZone = { value: maps.zTex }, uZW = { value: maps.uM }, uZH = { value: maps.mHalf };
-  new THREE.TextureLoader().load('assets/tex/ground-detail.jpg', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = Math.min(CFG.quality.anisotropy, renderer.capabilities.getMaxAnisotropy()); t.userData.shared = true; uDetail.value = t; }, undefined, () => {});
+  new THREE.TextureLoader().load(CFG.isMobile ? 'assets/tex/ground-detail.webp' : 'assets/tex/ground-detail.jpg', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = Math.min(CFG.quality.anisotropy, renderer.capabilities.getMaxAnisotropy()); t.userData.shared = true; uDetail.value = t; }, undefined, () => {});
   mat.onBeforeCompile = (sh, rr) => {
     prev.call(mat, sh, rr); Object.assign(sh.uniforms, { uDetail, uZone, uZW, uZH });
     sh.fragmentShader = 'uniform sampler2D uDetail, uZone; uniform vec4 uZW; uniform vec2 uZH;\n' + sh.fragmentShader.replace('if (sd > 0.03) {', `if (sd < -0.05) {   // vân đất nhìn gần: 2 tỷ lệ (φ³ lần) để không thấy ô lặp, mờ dần 13 → 55 m
