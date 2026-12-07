@@ -41,7 +41,15 @@ export function createLighthouse(ctx) {
     const b = new Batch(), wood = PAL.wood.hex, woodD = PAL.woodD.hex;
     for (let x = me0; x < me1 - 0.01; x += 0.5) b.box(x + 0.02, x + 0.48, PIER_Y - 0.12, PIER_Y, -MP_HW, MP_HW, (x * 2 | 0) % 3 ? wood : '#b98356');
     for (let x = me0 + 0.6; x <= me1; x += 5) for (const s of [-1, 1]) b.cyl(x, -4, s * (MP_HW - 0.12), 0.16, 4 + PIER_Y + 0.9, woodD, 6);
-    for (const s of [-1, 1]) b.box(me0, me1, PIER_Y + 0.78, PIER_Y + 0.86, s * (MP_HW - 0.12) - 0.04, s * (MP_HW - 0.12) + 0.04, woodD);
+    for (const s of [-1, 1]) {
+      const nz = s * (MP_HW - 0.12);
+      b.box(me0, me1, PIER_Y, PIER_Y + 0.16, nz - 0.05, nz + 0.05, woodD);
+      b.box(me0, me1, PIER_Y + 0.42, PIER_Y + 0.48, nz - 0.04, nz + 0.04, wood);
+      b.box(me0, me1, PIER_Y + 0.78, PIER_Y + 0.86, nz - 0.05, nz + 0.05, woodD);
+    }
+    b.box(me0, me0 + 0.12, PIER_Y, PIER_Y + 0.16, -MP_HW, MP_HW, woodD);
+    b.box(me0, me0 + 0.1, PIER_Y + 0.42, PIER_Y + 0.48, -MP_HW, MP_HW, wood);
+    b.box(me0, me0 + 0.12, PIER_Y + 0.78, PIER_Y + 0.86, -MP_HW, MP_HW, woodD);
     for (const x of [me0 + 0.6, me1 - 4.4]) { b.cyl(x, PIER_Y, MP_HW + 0.25, 0.07, 2.9, PAL.iron.hex, 6); b.box(x - 0.2, x + 0.2, PIER_Y + 2.9, PIER_Y + 3.3, MP_HW + 0.05, MP_HW + 0.45, PAL.lampGlow.hex); }
     const m = new THREE.Mesh(b.build(), matV()); m.castShadow = m.receiveShadow = true; m.name = 'lighthouse-main-pier'; world.add(m);
     const c = document.createElement('canvas'); c.width = 512; c.height = 96; const k = c.getContext('2d');
@@ -56,7 +64,10 @@ export function createLighthouse(ctx) {
     let h = prevExtra ? prevExtra(x, z, y) : -99;
     const dx = x - C[0], dz = z - C[1], d2 = dx * dx + dz * dz; if (d2 > FAR2) return h;
     const e = dx * E[0] + dz * E[1], n = dx * N[0] + dz * N[1];
-    if (e > me0 && e < me1 && Math.abs(n) < MP_HW) return Math.max(h, PIER_Y);
+    if (e >= me0 - 0.25 && e <= me1 && Math.abs(n) <= MP_HW + 0.25 && (y === undefined || y > PIER_Y - 1.0)) {
+      if (Math.abs(n) >= MP_HW - 0.18 || e <= me0 + 0.18) return Math.max(h, PIER_Y + 1.3);
+      return Math.max(h, PIER_Y);
+    }
     if (d2 > RB2) return h;
     const p = pathY(e, n); if (p !== null && (y === undefined || y > p - 2.5)) h = Math.max(h, p);
     if (d2 < 27.1) { let yy = y === undefined ? 999 : y; if (yy >= 90 && inside) yy = player.pos.y + 2.2; const t = towerGround(e, n, yy - Y0); if (t !== null) h = Math.max(h, Y0 + t); }
@@ -118,7 +129,7 @@ export function createLighthouse(ctx) {
   const curve = new THREE.CatmullRomCurve3([pA, [me0 - 13, MP_HW + 1.5], [PIER.e1 + 34, -5], [PIER.e1 + 8, -PIER.hw - 1.5], pB].map(([e, n]) => { const [x, z] = toWorld(e, n); return new THREE.Vector3(x, 0, z); }), false, 'centripetal', 0.5);
   const CL = curve.getLength(), TA = 3, TD = 5, VMAX = CL / (DUR - (TA + TD) / 2);
   const distAt = t => t <= TA ? 0.5 * VMAX / TA * t * t : t <= DUR - TD ? 0.5 * VMAX * TA + VMAX * (t - TA) : CL - 0.5 * VMAX / TD * (DUR - t) ** 2;
-  let ride = null, idle = 'A'; const P3 = new THREE.Vector3(), Tn = new THREE.Vector3(), camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), camV = new THREE.Vector3(), lookV = new THREE.Vector3(), tmp = new THREE.Vector3(), seat = new THREE.Vector3();
+  let ride = null, idle = 'A', rideCool = 0; const P3 = new THREE.Vector3(), Tn = new THREE.Vector3(), camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), camV = new THREE.Vector3(), lookV = new THREE.Vector3(), tmp = new THREE.Vector3(), seat = new THREE.Vector3();
   const place = (u, dir) => {
     u = Math.min(1, Math.max(0, u)); curve.getPointAt(u, P3); curve.getTangentAt(u, Tn); if (dir < 0) Tn.negate();
     const t = performance.now() / 1000, y = terrain.waveHeight ? terrain.waveHeight(P3.x, P3.z) : 0;
@@ -132,7 +143,7 @@ export function createLighthouse(ctx) {
     ctx.toast(dir > 0 ? '⛵ Thuyền rời bến… ra <b>Hải đăng Mũi Sóng</b> (233 m ngoài khơi)' : '⛵ Thuyền đưa bạn về <b>đảo Rubik</b>', 3500);
   }
   function rideEnd() {
-    const dir = ride.dir; ride = null; idle = dir > 0 ? 'B' : 'A'; player.vehicle = null;
+    const dir = ride.dir; ride = null; idle = dir > 0 ? 'B' : 'A'; rideCool = 0.8; player.vehicle = null;
     const [x, z] = dir > 0 ? toWorld(PIER.e1 - 3, 0) : toWorld(me0 + 2.5, 0); player.teleport(x, z, PIER_Y); player.root.quaternion.identity();
     const [lx, lz] = dir > 0 ? toWorld(0, 0) : toWorld(me1 + 21, 0); player.cam.yaw = Math.atan2(x - lx, z - lz); player.snapCamera && player.snapCamera();
     ctx.toast(dir > 0 ? '🗼 Chào mừng tới <b>Hải đăng Mũi Sóng</b>! Theo cầu gỗ và 21 bậc đá lên gặp ông Bảy gác đèn.' : '🏝️ Đã về <b>đảo Rubik</b>.', 4500);
@@ -198,6 +209,7 @@ export function createLighthouse(ctx) {
   }
 
   function update(dt) {
+    if (rideCool > 0) rideCool -= dt;
     const t = performance.now() / 1000, night = sky.state.night || 0;
     rideUpdate(dt);
     const sp = ride || (ctx.aircraft && ctx.aircraft.flying) ? camera.position : player.pos, dl = Math.hypot(sp.x - C[0], sp.z - C[1]);
@@ -205,7 +217,7 @@ export function createLighthouse(ctx) {
     lightUpdate(dt);
     const pp = player.pos, [pe, pn] = toLocal(pp.x, pp.z), busy = ride || player.vehicle;
     // bến đảo chính
-    if (!busy && pe > me0 - 1 && pe < me0 + 8 && Math.abs(pn) < 4 && pp.y < PIER_Y + 2) ctx.offer(idle === 'A' ? '⛵ Đi thuyền ra Hải đăng Mũi Sóng' : '⛵ Gọi thuyền ra Hải đăng', () => rideStart(1), 8);
+    if (!busy && rideCool <= 0 && pe > me0 - 1 && pe < me0 + 8 && Math.abs(pn) < 4 && pp.y < PIER_Y + 2) ctx.offer(idle === 'A' ? '⛵ Đi thuyền ra Hải đăng Mũi Sóng' : '⛵ Gọi thuyền ra Hải đăng', () => rideStart(1), 8);
     // còi sương mù: sương dày che ánh đèn → báo tàu bằng âm thanh (2 hồi mỗi 21 s)
     const fog = ctx.weather && ctx.weather.cur ? ctx.weather.cur.f || 0 : 0;
     if (fog > 0.45 && camDist < 300) { if ((hornT -= dt) < 0) { hornT = 21; horn(); once('horn', () => ctx.toast('📯 <b>Còi sương mù</b>: khi sương dày che mất ánh đèn, hải đăng báo cho tàu bằng <b>âm thanh</b>. Âm trầm truyền đi xa hơn âm cao.', 6500)); } } else hornT = Math.min(hornT, 3);
@@ -250,7 +262,7 @@ export function createLighthouse(ctx) {
     if (busy || keeper.isOpen) return;
     if (r < R_BOUND && !greeted && pp.y > 0.5) { greeted = true; ctx.toast('🗼 <b>Hải đăng Mũi Sóng</b> — tháp cao 34 m trên đảo đá. Tìm <b>ông Bảy gác đèn</b> trước cửa tháp, rồi leo 144 bậc lên buồng đèn!', 6500); }
     if (Math.hypot(pe - KP[0], pn - KP[1]) < 3.4 && Math.abs(yr) < 2) ctx.offer('💬 Nói chuyện với ông Bảy gác đèn', () => keeper.open(), 8.5);
-    if (pe > PIER.e1 - 9 && pe < PIER.e1 + 1 && Math.abs(pn) < 4 && pp.y < PIER_Y + 2 && pp.y > 0.5) ctx.offer('⛵ Đi thuyền về đảo Rubik', () => rideStart(-1), 8);
+    if (rideCool <= 0 && pe > PIER.e1 - 9 && pe < PIER.e1 + 1 && Math.abs(pn) < 4 && pp.y < PIER_Y + 2 && pp.y > 0.5) ctx.offer('⛵ Đi thuyền về đảo Rubik', () => rideStart(-1), 8);
     if (Math.hypot(pe - 9.4, pn - 3.6) < 2.2 && Math.abs(yr) < 2) ctx.offer('🌙 Xem đồng hồ thuỷ triều', () => { const M = moonInfo(sky.state.moonPhase); ctx.toast(`🌙 ${M.icon} <b>${M.name}</b> → <b>${M.kind}</b>. Lúc này nước ${TD.level >= 0 ? 'cao hơn' : 'thấp hơn'} mực trung bình <b>${Math.abs(TD.level).toFixed(1).replace('.', ',')} m</b> và đang <b>${TD.rising ? 'lên' : 'xuống'}</b>.`, 7000); }, 8);
     if (fx.bottle.visible && Math.hypot(pe - fx.bl[0], pn - fx.bl[1]) < 3.4 && pp.y < 1.5) ctx.offer('🍾 Nhặt chai thư', () => { st.bottle = 1; keeper.save(); fx.bottle.visible = false; ctx.sfx && ctx.sfx('open'); keeper.note('🍾 Thư trong chai', '<i>«Gửi người tìm thấy chai này: kho báu của thuyền trưởng <b>Sóng Bạc</b> nằm dưới đáy biển. Từ chân ngọn hải đăng, đi đúng <b>55 m</b> về hướng <b>Mặt Trời lặn</b> rồi lặn xuống. Chúc may mắn!»</i><br><br>🧭 Mặt Trời lặn ở hướng nào nhỉ? Lên ban công nhìn dòng chữ chỉ hướng, hoặc hỏi ông Bảy về la bàn.', 'Đi tìm kho báu!'); }, 8.5);
     if (!st.chest && Math.hypot(pe - fx.chest.position.x, pn - fx.chest.position.z) < 3.4 && pp.y < -3) ctx.offer('🧰 Mở rương thuyền trưởng', () => { st.chest = 1; keeper.save(); fx.mark.visible = false; ctx.reward && ctx.reward(3, 'Kho báu thuyền trưởng Sóng Bạc dưới chân hải đăng'); ctx.sfx && ctx.sfx('win'); ctx.toast('🧰 <b>Kho báu thuyền trưởng Sóng Bạc!</b> Trong rương có chiếc <b>la bàn đồng</b> và 3 ngôi sao. Em đã đi đúng 55 m về hướng <b>Tây</b> (hướng Mặt Trời lặn). ⭐ +3', 8000); }, 9);

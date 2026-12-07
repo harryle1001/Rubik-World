@@ -66,9 +66,20 @@ STAIR.tread = (STAIR.e1 - STAIR.e0) / STAIR.n; STAIR.rise = (Y0 - PIER.y) / STAI
 export const CRAG = { e: -19, n: 9, r: 8, h: 8 };                          // mỏm đá cao 8 m phía biển khơi (chỗ hải âu đậu)
 /** bậc đá + bến gỗ: cao độ tuyệt đối hoặc null */
 export function pathY(e, n) {
-  if (Math.abs(n) > PIER.hw) return null;
-  if (e >= STAIR.e1 - 0.4 && e <= PIER.e1) return PIER.y;
-  if (Math.abs(n) <= STAIR.hw && e >= STAIR.e0 && e < STAIR.e1) return Math.min(Y0, PIER.y + Math.ceil((STAIR.e1 - e) / STAIR.tread) * STAIR.rise);
+  const an = Math.abs(n);
+  if (an > PIER.hw + 0.28) return null;
+  if (e >= STAIR.e1 && e <= PIER.e1 + 0.28) {
+    if (an >= PIER.hw - 0.2 || e > PIER.e1 - 0.2) return PIER.y + 1.3;
+    return PIER.y;
+  }
+  if (e >= STAIR.e1 - 0.4 && e < STAIR.e1) {
+    if (an >= STAIR.hw - 0.08) return PIER.y + 1.3;
+    return PIER.y;
+  }
+  if (e >= STAIR.e0 && e < STAIR.e1 && an <= STAIR.hw + 0.28) {
+    const sy = Math.min(Y0, PIER.y + Math.ceil((STAIR.e1 - e) / STAIR.tread) * STAIR.rise);
+    return an >= STAIR.hw - 0.08 ? sy + 1.3 : sy;
+  }
   return null;
 }
 export const edgeR = a => 30 + 3 * Math.sin(a * 3 + 1.2) + 10 * (fbm(Math.cos(a) * 1.7 + 11, Math.sin(a) * 1.7 + 4) - 0.5);   // mép đảo 24…36 m

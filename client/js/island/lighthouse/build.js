@@ -184,8 +184,29 @@ function propsGeo() {
   for (let x = P.e0; x < P.e1 - 0.01; x += 0.5) b.box(x + 0.02, x + 0.48, P.y - 0.12, P.y, -P.hw, P.hw, (x * 2 | 0) % 3 ? WOOD : '#b98356');   // ván sàn
   for (const s of [-1, 1]) b.box(P.e0, P.e1, P.y - 0.3, P.y - 0.12, s * (P.hw - 0.25) - 0.08, s * (P.hw - 0.25) + 0.08, WOOD_D);
   for (let x = P.e0 + 1; x <= P.e1; x += 5) for (const s of [-1, 1]) b.cyl(x, -6, s * (P.hw - 0.12), 0.16, 6 + P.y + (x > P.e1 - 6 ? 1.0 : 0.25), WOOD_D, 6);   // cọc (2 cọc cuối cao: buộc thuyền)
+  // lan can gỗ hai bên & đầu cầu tàu (chặn rơi xuống biển)
+  for (const s of [-1, 1]) {
+    const nz = s * (P.hw - 0.08);
+    b.box(P.e0, P.e1, P.y, P.y + 0.16, nz - 0.06, nz + 0.06, WOOD_D);
+    b.box(P.e0, P.e1, P.y + 0.44, P.y + 0.52, nz - 0.045, nz + 0.045, WOOD);
+    b.box(P.e0, P.e1, P.y + 0.88, P.y + 0.96, nz - 0.06, nz + 0.06, WOOD_D);
+    for (let x = P.e0 + 0.2; x <= P.e1 - 0.1; x += 2.5) b.cyl(x, P.y, nz, 0.055, 0.96, WOOD_D, 5);
+  }
+  b.box(P.e1 - 0.12, P.e1, P.y, P.y + 0.16, -P.hw, P.hw, WOOD_D);
+  b.box(P.e1 - 0.1, P.e1 - 0.01, P.y + 0.44, P.y + 0.52, -P.hw, P.hw, WOOD);
+  b.box(P.e1 - 0.12, P.e1, P.y + 0.88, P.y + 0.96, -P.hw, P.hw, WOOD_D);
+  b.cyl(P.e1 - 0.06, P.y, 0, 0.055, 0.96, WOOD_D, 5);
   b.add(new THREE.TorusGeometry(0.2, 0.05, 4, 8).rotateX(Math.PI / 2), HEX('stoneCreamD'), P.e1 - 0.6, P.y + 0.8, P.hw - 0.12);                 // vòng dây thừng
-  for (let k = 0; k < S.n; k++) { const x1 = S.e1 - k * S.tread, y = P.y + (k + 1) * S.rise; b.box(x1 - S.tread - 0.03, x1, y - S.rise - 0.5, y, -S.hw, S.hw, k % 2 ? STONE : STONE_L); }   // 21 bậc đá
+  for (let k = 0; k < S.n; k++) {
+    const x1 = S.e1 - k * S.tread, x0 = x1 - S.tread - 0.03, y = P.y + (k + 1) * S.rise;
+    b.box(x0, x1, y - S.rise - 0.5, y, -S.hw, S.hw, k % 2 ? STONE : STONE_L);   // 21 bậc đá
+    for (const s of [-1, 1]) {
+      const nz = s * (S.hw + 0.06);
+      b.box(x0, x1, y, y + 0.18, nz - 0.05, nz + 0.05, WOOD_D);
+      b.box(x0, x1, y + 0.85, y + 0.94, nz - 0.05, nz + 0.05, WOOD_D);
+      if (k % 3 === 0) b.cyl((x0 + x1) / 2, y, nz, 0.05, 0.94, WOOD_D, 5);
+    }
+  }
   for (const s of [-1, 1]) for (let k = 0; k <= 3; k++) { const x = S.e1 - k * 3.1, y = P.y + Math.min(S.n, Math.ceil(k * 3.1 / S.tread)) * S.rise; b.cyl(x, y - 0.4, s * (S.hw + 0.2), 0.07, 1.5, WOOD_D, 5); }   // cọc dây vịn
   for (let k = 0; k < 13; k++) { const a = k * 2.4, x = 6.2 + k * 0.72, z = Math.sin(k * 1.9) * 0.35; b.add(new THREE.CylinderGeometry(0.5, 0.55, 0.07, 7), k % 2 ? STONE : STONE_L, x, Y0 + 0.035, z, a); }   // lối đá lát từ cửa tháp ra bậc
   // vườn rau: 3 luống đất viền đá + cọc giàn
