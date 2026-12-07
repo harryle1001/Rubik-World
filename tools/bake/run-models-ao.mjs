@@ -89,6 +89,32 @@ function scanModels() {
   return out.sort((a, b) => a.rel.localeCompare(b.rel));
 }
 
+function stripOpaqueColorAlpha(doc) {
+  for (const mesh of doc.getRoot().listMeshes()) {
+    for (const prim of mesh.listPrimitives()) {
+      const col = prim.getAttribute('COLOR_0');
+      if (!col || col.getElementSize() < 4) continue;
+      const n = col.getCount(), tmp = [1, 1, 1, 1];
+      let hasAlpha = false;
+      for (let i = 0; i < n; i++) {
+        col.getElement(i, tmp);
+        if (tmp[3] < 0.99) { hasAlpha = true; break; }
+      }
+      if (hasAlpha) continue;
+      const out = new Uint8Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        col.getElement(i, tmp);
+        out[i * 3] = Math.max(0, Math.min(255, Math.round(tmp[0] * 255)));
+        out[i * 3 + 1] = Math.max(0, Math.min(255, Math.round(tmp[1] * 255)));
+        out[i * 3 + 2] = Math.max(0, Math.min(255, Math.round(tmp[2] * 255)));
+      }
+      const acc = doc.createAccessor().setType('VEC3').setNormalized(true).setArray(out);
+      prim.setAttribute('COLOR_0', acc);
+      if (col.listParents().length <= 1) col.dispose();
+    }
+  }
+}
+
 function patchRiggedAo(doc, aoData) {
   const entries = aoData.meshes || [];
   if (!entries.length) return { matched: 0, total: 0 };
@@ -125,8 +151,16 @@ function patchRiggedAo(doc, aoData) {
       if (!pos) continue;
       const oldCol = prim.getAttribute('COLOR_0');
       const n = pos.getCount();
-      const out = new Uint8Array(n * 4);
       const cTmp = [1, 1, 1, 1];
+      let keepAlpha = false;
+      if (oldCol && oldCol.getElementSize() >= 4) {
+        for (let i = 0; i < n; i++) {
+          oldCol.getElement(i, cTmp);
+          if (cTmp[3] < 0.99) { keepAlpha = true; break; }
+        }
+      }
+      const stride = keepAlpha ? 4 : 3;
+      const out = new Uint8Array(n * stride);
       const canIndex = entry && entry.f && (offset + n <= entry.f.length);
       for (let i = 0; i < n; i++) {
         const f = canIndex ? entry.f[offset + i] : 1.0;
@@ -138,13 +172,13 @@ function patchRiggedAo(doc, aoData) {
         } else {
           cTmp[0] = cTmp[1] = cTmp[2] = cTmp[3] = 1;
         }
-        out[i * 4] = Math.max(0, Math.min(255, Math.round(cTmp[0] * f * 255)));
-        out[i * 4 + 1] = Math.max(0, Math.min(255, Math.round(cTmp[1] * f * 255)));
-        out[i * 4 + 2] = Math.max(0, Math.min(255, Math.round(cTmp[2] * f * 255)));
-        out[i * 4 + 3] = Math.max(0, Math.min(255, Math.round(cTmp[3] * 255)));
+        out[i * stride] = Math.max(0, Math.min(255, Math.round(cTmp[0] * f * 255)));
+        out[i * stride + 1] = Math.max(0, Math.min(255, Math.round(cTmp[1] * f * 255)));
+        out[i * stride + 2] = Math.max(0, Math.min(255, Math.round(cTmp[2] * f * 255)));
+        if (keepAlpha) out[i * stride + 3] = Math.max(0, Math.min(255, Math.round(cTmp[3] * 255)));
       }
       offset += n;
-      const acc = doc.createAccessor().setType('VEC4').setNormalized(true).setArray(out);
+      const acc = doc.createAccessor().setType(keepAlpha ? 'VEC4' : 'VEC3').setNormalized(true).setArray(out);
       prim.setAttribute('COLOR_0', acc);
     }
   }
@@ -244,6 +278,7 @@ async function main() {
       const mInfo = patchRiggedAo(doc, aoData);
       r.matched = mInfo.matched; r.verts = mInfo.total;
     } else {
+      stripOpaqueColorAlpha(doc);
       await doc.transform(prune());
     }
     await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'high' }));

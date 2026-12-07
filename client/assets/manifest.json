@@ -37,7 +37,7 @@
    "h": 0.84,
    "w": 0.5,
    "dPal": 0,
-   "sz": 17208,
+   "sz": 17204,
    "cu": true
   },
   "models/alley/banner-red.glb": {
@@ -50,7 +50,7 @@
    "h": 0.84,
    "w": 0.5,
    "dPal": 0,
-   "sz": 17064,
+   "sz": 17068,
    "cu": true
   },
   "models/alley/broom.glb": {
@@ -63,7 +63,7 @@
    "h": 0.21,
    "w": 1.3,
    "dPal": 30,
-   "sz": 3912,
+   "sz": 3908,
    "cu": true
   },
   "models/alley/cart-high.glb": {
@@ -76,7 +76,7 @@
    "h": 0.86,
    "w": 1.39,
    "dPal": 0,
-   "sz": 29860,
+   "sz": 29892,
    "cu": true
   },
   "models/alley/cart.glb": {
@@ -89,7 +89,7 @@
    "h": 0.54,
    "w": 1.34,
    "dPal": 0,
-   "sz": 25440,
+   "sz": 25436,
    "cu": true
   },
   "models/alley/chimney-base.glb": {
@@ -115,7 +115,7 @@
    "h": 0.63,
    "w": 0.34,
    "dPal": 0,
-   "sz": 17400,
+   "sz": 17412,
    "cu": true
   },
   "models/alley/chimney.glb": {
@@ -141,7 +141,7 @@
    "h": 0.48,
    "w": 2,
    "dPal": 66,
-   "sz": 31540,
+   "sz": 32028,
    "cu": true
   },
   "models/alley/lantern.glb": {
@@ -154,7 +154,7 @@
    "h": 1.56,
    "w": 0.22,
    "dPal": 0,
-   "sz": 18256,
+   "sz": 18252,
    "cu": true
   },
   "models/alley/overhang.glb": {
@@ -167,7 +167,7 @@
    "h": 0.33,
    "w": 1,
    "dPal": 0,
-   "sz": 17780,
+   "sz": 17788,
    "cu": true
   },
   "models/alley/owl.glb": {
@@ -180,7 +180,7 @@
    "h": 2.73,
    "w": 1.3,
    "dPal": 14,
-   "sz": 4380,
+   "sz": 4372,
    "cu": true
   },
   "models/alley/pillar-stone.glb": {
@@ -193,7 +193,7 @@
    "h": 1,
    "w": 0.16,
    "dPal": 0,
-   "sz": 17876,
+   "sz": 17880,
    "cu": true
   },
   "models/alley/pillar-wood.glb": {
@@ -271,7 +271,7 @@
    "h": 0.57,
    "w": 1.09,
    "dPal": 0,
-   "sz": 16320,
+   "sz": 16316,
    "cu": true
   },
   "models/alley/roof-high-corner.glb": {
@@ -310,7 +310,7 @@
    "h": 1.16,
    "w": 1.13,
    "dPal": 0,
-   "sz": 16668,
+   "sz": 16664,
    "cu": true
   },
   "models/alley/roof-high-gable-top.glb": {
@@ -336,7 +336,7 @@
    "h": 1.16,
    "w": 1.13,
    "dPal": 0,
-   "sz": 17212,
+   "sz": 17208,
    "cu": true
   },
   "models/alley/roof-high-point.glb": {
@@ -375,7 +375,7 @@
    "h": 1.18,
    "w": 1.07,
    "dPal": 0,
-   "sz": 16548,
+   "sz": 16544,
    "cu": true
   },
   "models/alley/roof-point.glb": {
@@ -414,7 +414,7 @@
    "h": 0.23,
    "w": 0.94,
    "dPal": 0,
-   "sz": 18560,
+   "sz": 18552,
    "cu": true
   },
   "models/alley/stall-green.glb": {
@@ -427,7 +427,7 @@
    "h": 1.24,
    "w": 1,
    "dPal": 0,
-   "sz": 21732,
+   "sz": 21728,
    "cu": true
   },
   "models/alley/stall-red.glb": {
@@ -440,7 +440,7 @@
    "h": 1.24,
    "w": 1,
    "dPal": 0,
-   "sz": 21148,
+   "sz": 21152,
    "cu": true
   },
   "models/alley/stall-stool.glb": {
@@ -453,7 +453,7 @@
    "h": 0.23,
    "w": 0.26,
    "dPal": 0,
-   "sz": 19264,
+   "sz": 19252,
    "cu": true
   },
   "models/alley/stall.glb": {
@@ -466,7 +466,7 @@
    "h": 0.37,
    "w": 1,
    "dPal": 0,
-   "sz": 18464,
+   "sz": 18468,
    "cu": true
   },
   "models/alley/wall-arch-top-detail.glb": {
@@ -479,7 +479,7 @@
    "h": 1,
    "w": 1,
    "dPal": 0,
-   "sz": 18412,
+   "sz": 18416,
    "cu": true
   },
   "models/alley/wall-arch.glb": {
@@ -531,7 +531,7 @@
    "h": 1,
    "w": 1,
    "dPal": 0,
-   "sz": 20324,
+   "sz": 20296,
    "cu": true
   },
   "models/alley/wall-doorway-round.glb": {
@@ -544,7 +544,7 @@
    "h": 1,
    "w": 1,
    "dPal": 0,
-   "sz": 17556,
+   "sz": 17568,
    "cu": true
   },
   "models/alley/wall-side.glb": {
@@ -583,7 +583,7 @@
    "h": 1,
    "w": 1,
    "dPal": 0,
-   "sz": 18340,
+   "sz": 18328,
    "cu": true
   },
   "models/alley/wall-window-round.glb": {
@@ -596,7 +596,7 @@
    "h": 1,
    "w": 1,
    "dPal": 0,
-   "sz": 18888,
+   "sz": 18884,
    "cu": true
   },
   "models/alley/wall-window-shutters.glb": {
@@ -661,7 +661,7 @@
    "h": 1,
    "w": 1,
    "dPal": 0,
-   "sz": 17864,
+   "sz": 17872,
    "cu": true
   },
   "models/alley/wall-wood-side.glb": {
@@ -700,7 +700,7 @@
    "h": 1,
    "w": 1,
    "dPal": 0,
-   "sz": 17368,
+   "sz": 17352,
    "cu": true
   },
   "models/alley/wall-wood-window-round.glb": {
@@ -713,7 +713,7 @@
    "h": 1,
    "w": 1,
    "dPal": 0,
-   "sz": 19180,
+   "sz": 19192,
    "cu": true
   },
   "models/alley/wall-wood-window-shutters.glb": {
@@ -726,7 +726,7 @@
    "h": 1,
    "w": 1,
    "dPal": 0,
-   "sz": 17408,
+   "sz": 17392,
    "cu": true
   },
   "models/alley/wall-wood-window-small.glb": {
@@ -739,7 +739,7 @@
    "h": 1,
    "w": 1,
    "dPal": 0,
-   "sz": 17652,
+   "sz": 17664,
    "cu": true
   },
   "models/alley/wall-wood.glb": {
@@ -778,7 +778,7 @@
    "h": 0.48,
    "w": 0.47,
    "dPal": 0,
-   "sz": 20432,
+   "sz": 20440,
    "cu": true
   },
   "models/alley/wiz-cape.glb": {
@@ -817,46 +817,46 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 58312,
+   "sz": 58324,
    "cu": true
   },
   "models/animal-crab.glb": {
    "tris": 3624,
    "mats": 4,
-   "kb": 66,
+   "kb": 65,
    "tex": false,
    "anim": 10,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 47,
-   "sz": 67680,
+   "sz": 66404,
    "cu": true
   },
   "models/animal-deer.glb": {
    "tris": 2096,
    "mats": 7,
-   "kb": 298,
+   "kb": 282,
    "tex": false,
    "anim": 26,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 64,
-   "sz": 305612,
+   "sz": 288896,
    "cu": true
   },
   "models/animal-fox.glb": {
    "tris": 1848,
    "mats": 4,
-   "kb": 318,
+   "kb": 291,
    "tex": false,
    "anim": 24,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 30,
-   "sz": 325408,
+   "sz": 298372,
    "cu": true
   },
   "models/animal-frog.glb": {
@@ -869,20 +869,20 @@
    "h": null,
    "w": null,
    "dPal": 48,
-   "sz": 162232,
+   "sz": 162260,
    "cu": true
   },
   "models/animal-shiba.glb": {
    "tris": 1950,
    "mats": 6,
-   "kb": 297,
+   "kb": 282,
    "tex": false,
    "anim": 24,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 70,
-   "sz": 303716,
+   "sz": 288436,
    "cu": true
   },
   "models/ca-map.glb": {
@@ -895,7 +895,7 @@
    "h": 2.5,
    "w": 5.18,
    "dPal": 82,
-   "sz": 12468,
+   "sz": 12464,
    "cu": true
   },
   "models/ca.glb": {
@@ -960,46 +960,46 @@
    "h": 5.05,
    "w": 5.2,
    "dPal": 10,
-   "sz": 9992,
+   "sz": 9984,
    "cu": true
   },
   "models/hero-barbarian.glb": {
    "tris": 6543,
    "mats": 1,
-   "kb": 480,
+   "kb": 432,
    "tex": true,
    "anim": 14,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 492000,
+   "sz": 442512,
    "cu": true
   },
   "models/hero-knight.glb": {
    "tris": 6952,
    "mats": 1,
-   "kb": 496,
+   "kb": 447,
    "tex": true,
    "anim": 14,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 507464,
+   "sz": 457788,
    "cu": true
   },
   "models/hero-mage.glb": {
    "tris": 5683,
    "mats": 1,
-   "kb": 475,
+   "kb": 427,
    "tex": true,
    "anim": 14,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 486760,
+   "sz": 436960,
    "cu": true
   },
   "models/hero-rogue-rig.glb": {
@@ -1018,14 +1018,14 @@
   "models/hero-rogue.glb": {
    "tris": 6377,
    "mats": 1,
-   "kb": 479,
+   "kb": 430,
    "tex": true,
    "anim": 14,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 490156,
+   "sz": 440420,
    "cu": true
   },
   "models/kit/air_container_a.glb": {
@@ -1038,7 +1038,7 @@
    "h": 0.35,
    "w": 0.82,
    "dPal": 0,
-   "sz": 24216,
+   "sz": 24224,
    "cu": true
   },
   "models/kit/air_container_c.glb": {
@@ -1051,7 +1051,7 @@
    "h": 0.35,
    "w": 0.82,
    "dPal": 0,
-   "sz": 24212,
+   "sz": 24220,
    "cu": true
   },
   "models/kit/air_fuel_tank.glb": {
@@ -1064,7 +1064,7 @@
    "h": 0.42,
    "w": 0.85,
    "dPal": 0,
-   "sz": 22280,
+   "sz": 22288,
    "cu": true
   },
   "models/kit/air_hangar.glb": {
@@ -1077,7 +1077,7 @@
    "h": 0.86,
    "w": 1.3,
    "dPal": 0,
-   "sz": 30312,
+   "sz": 30296,
    "cu": true
   },
   "models/kit/air_hangar_b.glb": {
@@ -1090,7 +1090,7 @@
    "h": 0.73,
    "w": 1.3,
    "dPal": 0,
-   "sz": 32328,
+   "sz": 32356,
    "cu": true
   },
   "models/kit/apple.glb": {
@@ -1103,7 +1103,7 @@
    "h": 0.19,
    "w": 0.2,
    "dPal": 0,
-   "sz": 15060,
+   "sz": 15084,
    "cu": true
   },
   "models/kit/barrel.glb": {
@@ -1129,7 +1129,7 @@
    "h": 0.35,
    "w": 0.55,
    "dPal": 35,
-   "sz": 13904,
+   "sz": 13912,
    "cu": true
   },
   "models/kit/boat_canoe.glb": {
@@ -1142,7 +1142,7 @@
    "h": 0.18,
    "w": 1.15,
    "dPal": 24,
-   "sz": 5600,
+   "sz": 5604,
    "cu": true
   },
   "models/kit/boat_cargo.glb": {
@@ -1155,7 +1155,7 @@
    "h": 3.38,
    "w": 10.55,
    "dPal": 0,
-   "sz": 27856,
+   "sz": 27888,
    "cu": true
   },
   "models/kit/boat_ferry.glb": {
@@ -1168,7 +1168,7 @@
    "h": 2.59,
    "w": 10.55,
    "dPal": 0,
-   "sz": 18392,
+   "sz": 18396,
    "cu": true
   },
   "models/kit/boat_fishing.glb": {
@@ -1181,7 +1181,7 @@
    "h": 2.6,
    "w": 3.87,
    "dPal": 0,
-   "sz": 16692,
+   "sz": 16700,
    "cu": true
   },
   "models/kit/boat_house_a.glb": {
@@ -1194,7 +1194,7 @@
    "h": 2.17,
    "w": 4.64,
    "dPal": 0,
-   "sz": 19908,
+   "sz": 19896,
    "cu": true
   },
   "models/kit/boat_house_c.glb": {
@@ -1207,7 +1207,7 @@
    "h": 3,
    "w": 5.15,
    "dPal": 0,
-   "sz": 20532,
+   "sz": 20520,
    "cu": true
   },
   "models/kit/boat_liner.glb": {
@@ -1220,7 +1220,7 @@
    "h": 8.93,
    "w": 15.2,
    "dPal": 0,
-   "sz": 38768,
+   "sz": 38784,
    "cu": true
   },
   "models/kit/boat_pirate_small.glb": {
@@ -1233,7 +1233,7 @@
    "h": 9.96,
    "w": 8.8,
    "dPal": 0,
-   "sz": 33524,
+   "sz": 33536,
    "cu": true
   },
   "models/kit/boat_row.glb": {
@@ -1259,7 +1259,7 @@
    "h": 0.85,
    "w": 2.75,
    "dPal": 0,
-   "sz": 15520,
+   "sz": 15536,
    "cu": true
   },
   "models/kit/boat_sail_a.glb": {
@@ -1272,7 +1272,7 @@
    "h": 4.74,
    "w": 3.77,
    "dPal": 0,
-   "sz": 18708,
+   "sz": 18728,
    "cu": true
   },
   "models/kit/boat_sail_b.glb": {
@@ -1285,20 +1285,20 @@
    "h": 4.48,
    "w": 4.07,
    "dPal": 0,
-   "sz": 19264,
+   "sz": 19288,
    "cu": true
   },
   "models/kit/boat_ship_small.glb": {
    "tris": 1740,
    "mats": 1,
-   "kb": 35,
+   "kb": 36,
    "tex": true,
    "anim": 0,
    "skin": false,
    "h": 9.96,
    "w": 10.6,
    "dPal": 0,
-   "sz": 36344,
+   "sz": 36404,
    "cu": true
   },
   "models/kit/boat_speed_a.glb": {
@@ -1311,7 +1311,7 @@
    "h": 1.5,
    "w": 3.37,
    "dPal": 0,
-   "sz": 15928,
+   "sz": 15924,
    "cu": true
   },
   "models/kit/boat_speed_e.glb": {
@@ -1350,7 +1350,7 @@
    "h": 0.4,
    "w": 1.04,
    "dPal": 39,
-   "sz": 7972,
+   "sz": 7976,
    "cu": true
   },
   "models/kit/bridge_stone_arch.glb": {
@@ -1389,7 +1389,7 @@
    "h": 0.45,
    "w": 1.04,
    "dPal": 39,
-   "sz": 11384,
+   "sz": 11380,
    "cu": true
   },
   "models/kit/building_a.glb": {
@@ -1402,7 +1402,7 @@
    "h": 1.29,
    "w": 0.94,
    "dPal": 0,
-   "sz": 31132,
+   "sz": 31136,
    "cu": true
   },
   "models/kit/building_b.glb": {
@@ -1415,7 +1415,7 @@
    "h": 1.29,
    "w": 0.97,
    "dPal": 0,
-   "sz": 31512,
+   "sz": 31540,
    "cu": true
   },
   "models/kit/building_c.glb": {
@@ -1428,7 +1428,7 @@
    "h": 0.89,
    "w": 1.09,
    "dPal": 0,
-   "sz": 29580,
+   "sz": 29624,
    "cu": true
   },
   "models/kit/building_d.glb": {
@@ -1441,7 +1441,7 @@
    "h": 1.29,
    "w": 0.9,
    "dPal": 0,
-   "sz": 29068,
+   "sz": 29064,
    "cu": true
   },
   "models/kit/building_e.glb": {
@@ -1454,7 +1454,7 @@
    "h": 0.89,
    "w": 1.64,
    "dPal": 0,
-   "sz": 34556,
+   "sz": 34584,
    "cu": true
   },
   "models/kit/building_f.glb": {
@@ -1467,7 +1467,7 @@
    "h": 1.69,
    "w": 1.03,
    "dPal": 0,
-   "sz": 37320,
+   "sz": 37300,
    "cu": true
   },
   "models/kit/building_g.glb": {
@@ -1480,7 +1480,7 @@
    "h": 1.69,
    "w": 0.97,
    "dPal": 0,
-   "sz": 40324,
+   "sz": 40328,
    "cu": true
   },
   "models/kit/building_h.glb": {
@@ -1493,7 +1493,7 @@
    "h": 1.29,
    "w": 1.01,
    "dPal": 0,
-   "sz": 34404,
+   "sz": 34388,
    "cu": true
   },
   "models/kit/bush.glb": {
@@ -1532,7 +1532,7 @@
    "h": 0.08,
    "w": 0.54,
    "dPal": 27,
-   "sz": 7020,
+   "sz": 7016,
    "cu": true
   },
   "models/kit/camp_bedroll.glb": {
@@ -1558,7 +1558,7 @@
    "h": 0.11,
    "w": 0.28,
    "dPal": 0,
-   "sz": 17320,
+   "sz": 17300,
    "cu": true
   },
   "models/kit/camp_fire_stones.glb": {
@@ -1571,7 +1571,7 @@
    "h": 0.08,
    "w": 0.54,
    "dPal": 27,
-   "sz": 7020,
+   "sz": 7016,
    "cu": true
   },
   "models/kit/camp_tent.glb": {
@@ -1584,7 +1584,7 @@
    "h": 0.49,
    "w": 0.56,
    "dPal": 0,
-   "sz": 14364,
+   "sz": 14368,
    "cu": true
   },
   "models/kit/camp_tent_canvas.glb": {
@@ -1597,7 +1597,7 @@
    "h": 0.49,
    "w": 0.56,
    "dPal": 0,
-   "sz": 15124,
+   "sz": 15120,
    "cu": true
   },
   "models/kit/camp_tent_open.glb": {
@@ -1623,7 +1623,7 @@
    "h": 0.72,
    "w": 0.34,
    "dPal": 0,
-   "sz": 15720,
+   "sz": 15724,
    "cu": true
   },
   "models/kit/cat.glb": {
@@ -1636,7 +1636,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 58312,
+   "sz": 58324,
    "cu": true
   },
   "models/kit/chess_bishop_black.glb": {
@@ -1649,7 +1649,7 @@
    "h": 0.74,
    "w": 0.25,
    "dPal": 33,
-   "sz": 11000,
+   "sz": 10976,
    "cu": true
   },
   "models/kit/chess_bishop_white.glb": {
@@ -1662,7 +1662,7 @@
    "h": 0.74,
    "w": 0.25,
    "dPal": 14,
-   "sz": 10992,
+   "sz": 10968,
    "cu": true
   },
   "models/kit/chess_king_black.glb": {
@@ -1675,7 +1675,7 @@
    "h": 0.88,
    "w": 0.24,
    "dPal": 33,
-   "sz": 9268,
+   "sz": 9264,
    "cu": true
   },
   "models/kit/chess_king_white.glb": {
@@ -1688,7 +1688,7 @@
    "h": 0.88,
    "w": 0.24,
    "dPal": 14,
-   "sz": 9260,
+   "sz": 9256,
    "cu": true
   },
   "models/kit/chess_knight_black.glb": {
@@ -1701,7 +1701,7 @@
    "h": 0.71,
    "w": 0.34,
    "dPal": 33,
-   "sz": 17180,
+   "sz": 17188,
    "cu": true
   },
   "models/kit/chess_knight_white.glb": {
@@ -1714,7 +1714,7 @@
    "h": 0.71,
    "w": 0.34,
    "dPal": 14,
-   "sz": 17172,
+   "sz": 17180,
    "cu": true
   },
   "models/kit/chess_pawn_black.glb": {
@@ -1727,7 +1727,7 @@
    "h": 0.6,
    "w": 0.25,
    "dPal": 33,
-   "sz": 5884,
+   "sz": 5876,
    "cu": true
   },
   "models/kit/chess_pawn_white.glb": {
@@ -1740,7 +1740,7 @@
    "h": 0.6,
    "w": 0.25,
    "dPal": 14,
-   "sz": 5880,
+   "sz": 5872,
    "cu": true
   },
   "models/kit/chess_queen_black.glb": {
@@ -1753,7 +1753,7 @@
    "h": 0.77,
    "w": 0.23,
    "dPal": 33,
-   "sz": 9980,
+   "sz": 9972,
    "cu": true
   },
   "models/kit/chess_queen_white.glb": {
@@ -1766,7 +1766,7 @@
    "h": 0.77,
    "w": 0.23,
    "dPal": 14,
-   "sz": 9972,
+   "sz": 9964,
    "cu": true
   },
   "models/kit/chess_rook_black.glb": {
@@ -1779,7 +1779,7 @@
    "h": 0.7,
    "w": 0.25,
    "dPal": 33,
-   "sz": 11480,
+   "sz": 11488,
    "cu": true
   },
   "models/kit/chess_rook_white.glb": {
@@ -1792,7 +1792,7 @@
    "h": 0.7,
    "w": 0.25,
    "dPal": 14,
-   "sz": 11476,
+   "sz": 11484,
    "cu": true
   },
   "models/kit/chest.glb": {
@@ -1805,7 +1805,7 @@
    "h": 0.9,
    "w": 1.18,
    "dPal": 27,
-   "sz": 40040,
+   "sz": 40016,
    "cu": true
   },
   "models/kit/column.glb": {
@@ -1837,14 +1837,14 @@
   "models/kit/crab.glb": {
    "tris": 3624,
    "mats": 4,
-   "kb": 66,
+   "kb": 65,
    "tex": false,
    "anim": 10,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 47,
-   "sz": 67680,
+   "sz": 66404,
    "cu": true
   },
   "models/kit/crate.glb": {
@@ -1857,20 +1857,20 @@
    "h": 0.37,
    "w": 1,
    "dPal": 0,
-   "sz": 25112,
+   "sz": 25136,
    "cu": true
   },
   "models/kit/deer.glb": {
    "tris": 2096,
    "mats": 7,
-   "kb": 298,
+   "kb": 282,
    "tex": false,
    "anim": 26,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 64,
-   "sz": 305612,
+   "sz": 288896,
    "cu": true
   },
   "models/kit/delivery_van.glb": {
@@ -1883,7 +1883,7 @@
    "h": 1.65,
    "w": 3.25,
    "dPal": 0,
-   "sz": 43924,
+   "sz": 43900,
    "cu": true
   },
   "models/kit/dock_frame.glb": {
@@ -1896,7 +1896,7 @@
    "h": 2.2,
    "w": 2.5,
    "dPal": 0,
-   "sz": 17832,
+   "sz": 17852,
    "cu": true
   },
   "models/kit/dock_hut.glb": {
@@ -1909,7 +1909,7 @@
    "h": 3.4,
    "w": 3.23,
    "dPal": 0,
-   "sz": 19340,
+   "sz": 19356,
    "cu": true
   },
   "models/kit/dock_planks.glb": {
@@ -1935,7 +1935,7 @@
    "h": 1.31,
    "w": 2.51,
    "dPal": 0,
-   "sz": 19932,
+   "sz": 19928,
    "cu": true
   },
   "models/kit/dock_small.glb": {
@@ -1948,7 +1948,7 @@
    "h": 1.31,
    "w": 2.51,
    "dPal": 0,
-   "sz": 19616,
+   "sz": 19608,
    "cu": true
   },
   "models/kit/farm_carrot.glb": {
@@ -1961,7 +1961,7 @@
    "h": 0.62,
    "w": 0.34,
    "dPal": 61,
-   "sz": 6972,
+   "sz": 6976,
    "cu": true
   },
   "models/kit/farm_corn.glb": {
@@ -1987,7 +1987,7 @@
    "h": 0.05,
    "w": 1,
    "dPal": 20,
-   "sz": 4360,
+   "sz": 4356,
    "cu": true
   },
   "models/kit/farm_hay_bale.glb": {
@@ -2013,7 +2013,7 @@
    "h": 0.38,
    "w": 0.61,
    "dPal": 0,
-   "sz": 19460,
+   "sz": 19456,
    "cu": true
   },
   "models/kit/farm_pumpkin.glb": {
@@ -2052,7 +2052,7 @@
    "h": 0.35,
    "w": 1,
    "dPal": 21,
-   "sz": 4684,
+   "sz": 4692,
    "cu": true
   },
   "models/kit/fence_brick_wall.glb": {
@@ -2078,7 +2078,7 @@
    "h": 0.88,
    "w": 1,
    "dPal": 0,
-   "sz": 19652,
+   "sz": 19672,
    "cu": true
   },
   "models/kit/fence_iron_gate.glb": {
@@ -2091,7 +2091,7 @@
    "h": 0.76,
    "w": 1,
    "dPal": 0,
-   "sz": 18396,
+   "sz": 18428,
    "cu": true
   },
   "models/kit/fence_picket.glb": {
@@ -2104,7 +2104,7 @@
    "h": 0.27,
    "w": 0.48,
    "dPal": 0,
-   "sz": 16436,
+   "sz": 16432,
    "cu": true
   },
   "models/kit/fence_picket_low.glb": {
@@ -2117,7 +2117,7 @@
    "h": 0.17,
    "w": 1.28,
    "dPal": 0,
-   "sz": 18044,
+   "sz": 18052,
    "cu": true
   },
   "models/kit/fence_planks.glb": {
@@ -2130,7 +2130,7 @@
    "h": 0.35,
    "w": 1,
    "dPal": 21,
-   "sz": 3844,
+   "sz": 3840,
    "cu": true
   },
   "models/kit/fence_simple.glb": {
@@ -2143,7 +2143,7 @@
    "h": 0.35,
    "w": 1,
    "dPal": 21,
-   "sz": 4684,
+   "sz": 4692,
    "cu": true
   },
   "models/kit/fence_stone_wall.glb": {
@@ -2195,7 +2195,7 @@
    "h": 0.38,
    "w": 1,
    "dPal": 0,
-   "sz": 23808,
+   "sz": 23800,
    "cu": true
   },
   "models/kit/fish.glb": {
@@ -2221,7 +2221,7 @@
    "h": 0.29,
    "w": 0.18,
    "dPal": 61,
-   "sz": 5644,
+   "sz": 5636,
    "cu": true
   },
   "models/kit/food_cake.glb": {
@@ -2234,7 +2234,7 @@
    "h": 0.16,
    "w": 0.28,
    "dPal": 0,
-   "sz": 29200,
+   "sz": 29236,
    "cu": true
   },
   "models/kit/food_cookie.glb": {
@@ -2260,7 +2260,7 @@
    "h": 0.1,
    "w": 0.08,
    "dPal": 0,
-   "sz": 17196,
+   "sz": 17204,
    "cu": true
   },
   "models/kit/food_donut.glb": {
@@ -2273,7 +2273,7 @@
    "h": 0.04,
    "w": 0.12,
    "dPal": 0,
-   "sz": 16828,
+   "sz": 16832,
    "cu": true
   },
   "models/kit/food_icecream.glb": {
@@ -2286,20 +2286,20 @@
    "h": 0.16,
    "w": 0.09,
    "dPal": 0,
-   "sz": 14716,
+   "sz": 14712,
    "cu": true
   },
   "models/kit/fox.glb": {
    "tris": 1848,
    "mats": 4,
-   "kb": 318,
+   "kb": 291,
    "tex": false,
    "anim": 24,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 30,
-   "sz": 325408,
+   "sz": 298372,
    "cu": true
   },
   "models/kit/furn_armchair.glb": {
@@ -2312,7 +2312,7 @@
    "h": 1.22,
    "w": 1.8,
    "dPal": 0,
-   "sz": 31160,
+   "sz": 31148,
    "cu": true
   },
   "models/kit/furn_bookshelf.glb": {
@@ -2325,7 +2325,7 @@
    "h": 0.4,
    "w": 2,
    "dPal": 0,
-   "sz": 27988,
+   "sz": 27996,
    "cu": true
   },
   "models/kit/furn_bookshelf_full.glb": {
@@ -2338,7 +2338,7 @@
    "h": 0.82,
    "w": 2,
    "dPal": 0,
-   "sz": 34284,
+   "sz": 34280,
    "cu": true
   },
   "models/kit/furn_bookshelf_small.glb": {
@@ -2351,7 +2351,7 @@
    "h": 1.01,
    "w": 1,
    "dPal": 0,
-   "sz": 33840,
+   "sz": 33820,
    "cu": true
   },
   "models/kit/furn_book_set.glb": {
@@ -2364,7 +2364,7 @@
    "h": 0.5,
    "w": 0.78,
    "dPal": 0,
-   "sz": 28400,
+   "sz": 28408,
    "cu": true
   },
   "models/kit/furn_cabinet.glb": {
@@ -2377,7 +2377,7 @@
    "h": 1,
    "w": 2,
    "dPal": 0,
-   "sz": 33432,
+   "sz": 33408,
    "cu": true
   },
   "models/kit/furn_cactus_pot.glb": {
@@ -2390,7 +2390,7 @@
    "h": 0.83,
    "w": 0.88,
    "dPal": 0,
-   "sz": 31400,
+   "sz": 31416,
    "cu": true
   },
   "models/kit/furn_chair.glb": {
@@ -2403,7 +2403,7 @@
    "h": 1.26,
    "w": 0.85,
    "dPal": 0,
-   "sz": 30620,
+   "sz": 30636,
    "cu": true
   },
   "models/kit/furn_chair_wood.glb": {
@@ -2416,7 +2416,7 @@
    "h": 1.26,
    "w": 0.85,
    "dPal": 0,
-   "sz": 30620,
+   "sz": 30640,
    "cu": true
   },
   "models/kit/furn_chair_wood_b.glb": {
@@ -2429,7 +2429,7 @@
    "h": 1.26,
    "w": 0.85,
    "dPal": 0,
-   "sz": 31712,
+   "sz": 31724,
    "cu": true
   },
   "models/kit/furn_couch.glb": {
@@ -2442,7 +2442,7 @@
    "h": 1.22,
    "w": 3,
    "dPal": 0,
-   "sz": 32680,
+   "sz": 32740,
    "cu": true
   },
   "models/kit/furn_kitchen_table.glb": {
@@ -2455,7 +2455,7 @@
    "h": 1,
    "w": 2,
    "dPal": 0,
-   "sz": 37928,
+   "sz": 37940,
    "cu": true
   },
   "models/kit/furn_lamp.glb": {
@@ -2468,7 +2468,7 @@
    "h": 2.52,
    "w": 1,
    "dPal": 0,
-   "sz": 28296,
+   "sz": 28312,
    "cu": true
   },
   "models/kit/furn_picture.glb": {
@@ -2507,7 +2507,7 @@
    "h": 0.4,
    "w": 2,
    "dPal": 0,
-   "sz": 27864,
+   "sz": 27872,
    "cu": true
   },
   "models/kit/furn_stool.glb": {
@@ -2520,7 +2520,7 @@
    "h": 0.5,
    "w": 0.75,
    "dPal": 0,
-   "sz": 28232,
+   "sz": 28220,
    "cu": true
   },
   "models/kit/furn_table.glb": {
@@ -2533,7 +2533,7 @@
    "h": 1,
    "w": 2,
    "dPal": 0,
-   "sz": 27352,
+   "sz": 27360,
    "cu": true
   },
   "models/kit/furn_table_long.glb": {
@@ -2546,7 +2546,7 @@
    "h": 1,
    "w": 3,
    "dPal": 0,
-   "sz": 27372,
+   "sz": 27380,
    "cu": true
   },
   "models/kit/furn_table_low.glb": {
@@ -2572,7 +2572,7 @@
    "h": 1,
    "w": 3,
    "dPal": 0,
-   "sz": 38200,
+   "sz": 38212,
    "cu": true
   },
   "models/kit/furn_table_round_set.glb": {
@@ -2585,7 +2585,7 @@
    "h": 1.86,
    "w": 3,
    "dPal": 0,
-   "sz": 93028,
+   "sz": 92884,
    "cu": true
   },
   "models/kit/furn_table_small.glb": {
@@ -2598,7 +2598,7 @@
    "h": 1,
    "w": 1,
    "dPal": 0,
-   "sz": 27380,
+   "sz": 27388,
    "cu": true
   },
   "models/kit/house_city_a.glb": {
@@ -2611,7 +2611,7 @@
    "h": 1.55,
    "w": 1.45,
    "dPal": 0,
-   "sz": 41200,
+   "sz": 41176,
    "cu": true
   },
   "models/kit/house_city_b.glb": {
@@ -2637,7 +2637,7 @@
    "h": 2.25,
    "w": 1.3,
    "dPal": 0,
-   "sz": 45632,
+   "sz": 45620,
    "cu": true
   },
   "models/kit/house_city_d.glb": {
@@ -2650,7 +2650,7 @@
    "h": 2.25,
    "w": 1.61,
    "dPal": 0,
-   "sz": 49512,
+   "sz": 49484,
    "cu": true
   },
   "models/kit/house_city_e.glb": {
@@ -2663,7 +2663,7 @@
    "h": 2.25,
    "w": 2.01,
    "dPal": 0,
-   "sz": 51272,
+   "sz": 51284,
    "cu": true
   },
   "models/kit/house_city_f.glb": {
@@ -2676,7 +2676,7 @@
    "h": 2.25,
    "w": 2.01,
    "dPal": 0,
-   "sz": 53828,
+   "sz": 53832,
    "cu": true
   },
   "models/kit/house_city_g.glb": {
@@ -2689,7 +2689,7 @@
    "h": 2.25,
    "w": 2.01,
    "dPal": 0,
-   "sz": 53208,
+   "sz": 53248,
    "cu": true
   },
   "models/kit/house_city_h.glb": {
@@ -2702,7 +2702,7 @@
    "h": 2.95,
    "w": 2.01,
    "dPal": 0,
-   "sz": 58696,
+   "sz": 58684,
    "cu": true
   },
   "models/kit/house_shop_i.glb": {
@@ -2715,7 +2715,7 @@
    "h": 1.68,
    "w": 1.3,
    "dPal": 0,
-   "sz": 47280,
+   "sz": 47592,
    "cu": true
   },
   "models/kit/house_shop_j.glb": {
@@ -2728,7 +2728,7 @@
    "h": 1.69,
    "w": 2.08,
    "dPal": 0,
-   "sz": 80808,
+   "sz": 81400,
    "cu": true
   },
   "models/kit/house_shop_k.glb": {
@@ -2741,20 +2741,20 @@
    "h": 1.47,
    "w": 2.08,
    "dPal": 0,
-   "sz": 51284,
+   "sz": 51412,
    "cu": true
   },
   "models/kit/house_shop_l.glb": {
    "tris": 3520,
    "mats": 1,
-   "kb": 57,
+   "kb": 58,
    "tex": true,
    "anim": 0,
    "skin": false,
    "h": 2.27,
    "w": 1.4,
    "dPal": 0,
-   "sz": 58676,
+   "sz": 59044,
    "cu": true
   },
   "models/kit/house_shop_m.glb": {
@@ -2767,20 +2767,20 @@
    "h": 3.15,
    "w": 1.24,
    "dPal": 0,
-   "sz": 60148,
+   "sz": 60464,
    "cu": true
   },
   "models/kit/house_shop_n.glb": {
    "tris": 4389,
    "mats": 1,
-   "kb": 62,
+   "kb": 63,
    "tex": true,
    "anim": 0,
    "skin": false,
    "h": 2.48,
    "w": 2.32,
    "dPal": 0,
-   "sz": 63904,
+   "sz": 64048,
    "cu": true
   },
   "models/kit/house_suburb_a.glb": {
@@ -2793,7 +2793,7 @@
    "h": 0.83,
    "w": 1.3,
    "dPal": 0,
-   "sz": 34192,
+   "sz": 34136,
    "cu": true
   },
   "models/kit/house_suburb_a_warm.glb": {
@@ -2806,7 +2806,7 @@
    "h": 0.83,
    "w": 1.3,
    "dPal": 0,
-   "sz": 34560,
+   "sz": 34508,
    "cu": true
   },
   "models/kit/house_suburb_b.glb": {
@@ -2819,7 +2819,7 @@
    "h": 1.14,
    "w": 1.83,
    "dPal": 0,
-   "sz": 38756,
+   "sz": 38844,
    "cu": true
   },
   "models/kit/house_suburb_b_warm.glb": {
@@ -2832,7 +2832,7 @@
    "h": 1.14,
    "w": 1.83,
    "dPal": 0,
-   "sz": 39128,
+   "sz": 39216,
    "cu": true
   },
   "models/kit/house_suburb_c.glb": {
@@ -2845,7 +2845,7 @@
    "h": 1.03,
    "w": 1.29,
    "dPal": 0,
-   "sz": 33836,
+   "sz": 33828,
    "cu": true
   },
   "models/kit/house_suburb_c_warm.glb": {
@@ -2858,7 +2858,7 @@
    "h": 1.03,
    "w": 1.29,
    "dPal": 0,
-   "sz": 34200,
+   "sz": 34188,
    "cu": true
   },
   "models/kit/house_suburb_d.glb": {
@@ -2871,7 +2871,7 @@
    "h": 1.24,
    "w": 1.76,
    "dPal": 0,
-   "sz": 38668,
+   "sz": 38752,
    "cu": true
   },
   "models/kit/house_suburb_d_warm.glb": {
@@ -2884,7 +2884,7 @@
    "h": 1.24,
    "w": 1.76,
    "dPal": 0,
-   "sz": 39036,
+   "sz": 39120,
    "cu": true
   },
   "models/kit/house_suburb_e.glb": {
@@ -2897,7 +2897,7 @@
    "h": 1.14,
    "w": 1.3,
    "dPal": 0,
-   "sz": 37708,
+   "sz": 37756,
    "cu": true
   },
   "models/kit/house_suburb_e_warm.glb": {
@@ -2910,7 +2910,7 @@
    "h": 1.14,
    "w": 1.3,
    "dPal": 0,
-   "sz": 38076,
+   "sz": 38128,
    "cu": true
   },
   "models/kit/house_suburb_f.glb": {
@@ -2923,7 +2923,7 @@
    "h": 1.14,
    "w": 1.43,
    "dPal": 0,
-   "sz": 37392,
+   "sz": 37448,
    "cu": true
   },
   "models/kit/house_suburb_f_warm.glb": {
@@ -2936,7 +2936,7 @@
    "h": 1.14,
    "w": 1.43,
    "dPal": 0,
-   "sz": 37760,
+   "sz": 37816,
    "cu": true
   },
   "models/kit/house_suburb_g.glb": {
@@ -2949,7 +2949,7 @@
    "h": 0.77,
    "w": 1.45,
    "dPal": 0,
-   "sz": 28828,
+   "sz": 28888,
    "cu": true
   },
   "models/kit/house_suburb_g_warm.glb": {
@@ -2962,7 +2962,7 @@
    "h": 0.77,
    "w": 1.45,
    "dPal": 0,
-   "sz": 29196,
+   "sz": 29256,
    "cu": true
   },
   "models/kit/house_suburb_h.glb": {
@@ -2975,7 +2975,7 @@
    "h": 0.74,
    "w": 1.3,
    "dPal": 0,
-   "sz": 26796,
+   "sz": 26864,
    "cu": true
   },
   "models/kit/house_suburb_h_warm.glb": {
@@ -2988,7 +2988,7 @@
    "h": 0.74,
    "w": 1.3,
    "dPal": 0,
-   "sz": 27180,
+   "sz": 27248,
    "cu": true
   },
   "models/kit/house_suburb_i.glb": {
@@ -3001,7 +3001,7 @@
    "h": 0.74,
    "w": 1.29,
    "dPal": 0,
-   "sz": 27564,
+   "sz": 27580,
    "cu": true
   },
   "models/kit/house_suburb_i_warm.glb": {
@@ -3014,7 +3014,7 @@
    "h": 0.74,
    "w": 1.29,
    "dPal": 0,
-   "sz": 27932,
+   "sz": 27948,
    "cu": true
   },
   "models/kit/house_suburb_j.glb": {
@@ -3027,7 +3027,7 @@
    "h": 1.04,
    "w": 1.37,
    "dPal": 0,
-   "sz": 33140,
+   "sz": 33192,
    "cu": true
   },
   "models/kit/house_suburb_j_warm.glb": {
@@ -3040,7 +3040,7 @@
    "h": 1.04,
    "w": 1.37,
    "dPal": 0,
-   "sz": 33504,
+   "sz": 33552,
    "cu": true
   },
   "models/kit/house_suburb_k.glb": {
@@ -3053,7 +3053,7 @@
    "h": 1.15,
    "w": 1.02,
    "dPal": 0,
-   "sz": 28332,
+   "sz": 28412,
    "cu": true
   },
   "models/kit/house_suburb_k_warm.glb": {
@@ -3066,7 +3066,7 @@
    "h": 1.15,
    "w": 1.02,
    "dPal": 0,
-   "sz": 28700,
+   "sz": 28780,
    "cu": true
   },
   "models/kit/house_suburb_l.glb": {
@@ -3079,7 +3079,7 @@
    "h": 1.05,
    "w": 1.03,
    "dPal": 0,
-   "sz": 31580,
+   "sz": 31568,
    "cu": true
   },
   "models/kit/house_suburb_l_warm.glb": {
@@ -3092,7 +3092,7 @@
    "h": 1.05,
    "w": 1.03,
    "dPal": 0,
-   "sz": 31952,
+   "sz": 31940,
    "cu": true
   },
   "models/kit/house_suburb_m.glb": {
@@ -3105,7 +3105,7 @@
    "h": 0.74,
    "w": 1.43,
    "dPal": 0,
-   "sz": 31728,
+   "sz": 31744,
    "cu": true
   },
   "models/kit/house_suburb_m_warm.glb": {
@@ -3118,7 +3118,7 @@
    "h": 0.74,
    "w": 1.43,
    "dPal": 0,
-   "sz": 32096,
+   "sz": 32112,
    "cu": true
   },
   "models/kit/house_suburb_n.glb": {
@@ -3131,7 +3131,7 @@
    "h": 1.14,
    "w": 1.78,
    "dPal": 0,
-   "sz": 37736,
+   "sz": 37788,
    "cu": true
   },
   "models/kit/house_suburb_n_warm.glb": {
@@ -3144,7 +3144,7 @@
    "h": 1.14,
    "w": 1.78,
    "dPal": 0,
-   "sz": 38100,
+   "sz": 38152,
    "cu": true
   },
   "models/kit/house_suburb_o.glb": {
@@ -3157,7 +3157,7 @@
    "h": 1.14,
    "w": 1.27,
    "dPal": 0,
-   "sz": 34060,
+   "sz": 34124,
    "cu": true
   },
   "models/kit/house_suburb_o_warm.glb": {
@@ -3170,7 +3170,7 @@
    "h": 1.14,
    "w": 1.27,
    "dPal": 0,
-   "sz": 34428,
+   "sz": 34500,
    "cu": true
   },
   "models/kit/house_suburb_p.glb": {
@@ -3183,7 +3183,7 @@
    "h": 0.92,
    "w": 1.24,
    "dPal": 0,
-   "sz": 30660,
+   "sz": 30716,
    "cu": true
   },
   "models/kit/house_suburb_q.glb": {
@@ -3196,7 +3196,7 @@
    "h": 0.92,
    "w": 1.24,
    "dPal": 0,
-   "sz": 30212,
+   "sz": 30248,
    "cu": true
   },
   "models/kit/house_suburb_r.glb": {
@@ -3209,7 +3209,7 @@
    "h": 1.14,
    "w": 1.03,
    "dPal": 0,
-   "sz": 29620,
+   "sz": 29664,
    "cu": true
   },
   "models/kit/house_suburb_r_warm.glb": {
@@ -3222,7 +3222,7 @@
    "h": 1.14,
    "w": 1.03,
    "dPal": 0,
-   "sz": 29988,
+   "sz": 30032,
    "cu": true
   },
   "models/kit/house_suburb_s.glb": {
@@ -3235,7 +3235,7 @@
    "h": 1.14,
    "w": 1.41,
    "dPal": 0,
-   "sz": 33964,
+   "sz": 34008,
    "cu": true
   },
   "models/kit/house_suburb_s_warm.glb": {
@@ -3248,7 +3248,7 @@
    "h": 1.14,
    "w": 1.41,
    "dPal": 0,
-   "sz": 34332,
+   "sz": 34376,
    "cu": true
   },
   "models/kit/house_suburb_t.glb": {
@@ -3261,7 +3261,7 @@
    "h": 1.16,
    "w": 1.41,
    "dPal": 0,
-   "sz": 41756,
+   "sz": 41760,
    "cu": true
   },
   "models/kit/house_suburb_t_warm.glb": {
@@ -3274,7 +3274,7 @@
    "h": 1.16,
    "w": 1.41,
    "dPal": 0,
-   "sz": 42124,
+   "sz": 42128,
    "cu": true
   },
   "models/kit/house_suburb_u.glb": {
@@ -3287,7 +3287,7 @@
    "h": 1.14,
    "w": 1.43,
    "dPal": 0,
-   "sz": 33716,
+   "sz": 33712,
    "cu": true
   },
   "models/kit/house_suburb_u_warm.glb": {
@@ -3300,7 +3300,7 @@
    "h": 1.14,
    "w": 1.43,
    "dPal": 0,
-   "sz": 34084,
+   "sz": 34080,
    "cu": true
   },
   "models/kit/house_tower_a.glb": {
@@ -3313,7 +3313,7 @@
    "h": 2.88,
    "w": 1.36,
    "dPal": 0,
-   "sz": 33252,
+   "sz": 33264,
    "cu": true
   },
   "models/kit/house_tower_b.glb": {
@@ -3326,7 +3326,7 @@
    "h": 4.48,
    "w": 1.36,
    "dPal": 0,
-   "sz": 37596,
+   "sz": 37620,
    "cu": true
   },
   "models/kit/house_watchtower.glb": {
@@ -3339,7 +3339,7 @@
    "h": 2.78,
    "w": 3.05,
    "dPal": 0,
-   "sz": 16812,
+   "sz": 16820,
    "cu": true
   },
   "models/kit/house_watertower.glb": {
@@ -3352,7 +3352,7 @@
    "h": 0.67,
    "w": 0.5,
    "dPal": 0,
-   "sz": 34744,
+   "sz": 34776,
    "cu": true
   },
   "models/kit/kart_a.glb": {
@@ -3365,7 +3365,7 @@
    "h": 1.33,
    "w": 1.43,
    "dPal": 0,
-   "sz": 46000,
+   "sz": 46036,
    "cu": true
   },
   "models/kit/kart_b.glb": {
@@ -3378,7 +3378,7 @@
    "h": 1.33,
    "w": 1.43,
    "dPal": 0,
-   "sz": 44644,
+   "sz": 44700,
    "cu": true
   },
   "models/kit/kart_c.glb": {
@@ -3391,7 +3391,7 @@
    "h": 1.33,
    "w": 1.43,
    "dPal": 0,
-   "sz": 45044,
+   "sz": 45096,
    "cu": true
   },
   "models/kit/kart_d.glb": {
@@ -3404,7 +3404,7 @@
    "h": 1.33,
    "w": 1.43,
    "dPal": 0,
-   "sz": 44744,
+   "sz": 44788,
    "cu": true
   },
   "models/kit/kart_e.glb": {
@@ -3417,7 +3417,7 @@
    "h": 1.33,
    "w": 1.43,
    "dPal": 0,
-   "sz": 41696,
+   "sz": 41748,
    "cu": true
   },
   "models/kit/kk_armchair.glb": {
@@ -3430,7 +3430,7 @@
    "h": 0.9,
    "w": 1.32,
    "dPal": 0,
-   "sz": 21864,
+   "sz": 21856,
    "cu": true
   },
   "models/kit/kk_banner_patternA_blue.glb": {
@@ -3443,7 +3443,7 @@
    "h": 3.2,
    "w": 1.5,
    "dPal": 0,
-   "sz": 21576,
+   "sz": 21580,
    "cu": true
   },
   "models/kit/kk_banner_patternA_green.glb": {
@@ -3456,7 +3456,7 @@
    "h": 3.2,
    "w": 1.5,
    "dPal": 0,
-   "sz": 21576,
+   "sz": 21580,
    "cu": true
   },
   "models/kit/kk_banner_patternA_red.glb": {
@@ -3469,7 +3469,7 @@
    "h": 3.2,
    "w": 1.5,
    "dPal": 0,
-   "sz": 21576,
+   "sz": 21580,
    "cu": true
   },
   "models/kit/kk_banner_patternA_yellow.glb": {
@@ -3482,7 +3482,7 @@
    "h": 3.2,
    "w": 1.5,
    "dPal": 0,
-   "sz": 21576,
+   "sz": 21580,
    "cu": true
   },
   "models/kit/kk_barrel_large.glb": {
@@ -3495,7 +3495,7 @@
    "h": 2,
    "w": 1.8,
    "dPal": 0,
-   "sz": 28340,
+   "sz": 28336,
    "cu": true
   },
   "models/kit/kk_books.glb": {
@@ -3508,7 +3508,7 @@
    "h": 0.2,
    "w": 0.31,
    "dPal": 0,
-   "sz": 19112,
+   "sz": 19120,
    "cu": true
   },
   "models/kit/kk_cabinet_half.glb": {
@@ -3521,7 +3521,7 @@
    "h": 0.6,
    "w": 1.2,
    "dPal": 0,
-   "sz": 21736,
+   "sz": 21732,
    "cu": true
   },
   "models/kit/kk_candle_triple.glb": {
@@ -3534,7 +3534,7 @@
    "h": 0.87,
    "w": 0.5,
    "dPal": 0,
-   "sz": 22860,
+   "sz": 22868,
    "cu": true
   },
   "models/kit/kk_chair.glb": {
@@ -3547,7 +3547,7 @@
    "h": 0.95,
    "w": 0.64,
    "dPal": 0,
-   "sz": 21312,
+   "sz": 21328,
    "cu": true
   },
   "models/kit/kk_chest_gold.glb": {
@@ -3560,7 +3560,7 @@
    "h": 1.3,
    "w": 1.7,
    "dPal": 0,
-   "sz": 50488,
+   "sz": 50480,
    "cu": true
   },
   "models/kit/kk_couch.glb": {
@@ -3573,7 +3573,7 @@
    "h": 0.85,
    "w": 2.08,
    "dPal": 0,
-   "sz": 23356,
+   "sz": 23416,
    "cu": true
   },
   "models/kit/kk_counter.glb": {
@@ -3586,7 +3586,7 @@
    "h": 1,
    "w": 2.04,
    "dPal": 0,
-   "sz": 21992,
+   "sz": 22012,
    "cu": true
   },
   "models/kit/kk_counter_deco.glb": {
@@ -3612,7 +3612,7 @@
    "h": 2.14,
    "w": 2.25,
    "dPal": 0,
-   "sz": 52812,
+   "sz": 52780,
    "cu": true
   },
   "models/kit/kk_jar_a.glb": {
@@ -3664,7 +3664,7 @@
    "h": 2.05,
    "w": 3.52,
    "dPal": 0,
-   "sz": 61460,
+   "sz": 61416,
    "cu": true
   },
   "models/kit/kk_lamp_table.glb": {
@@ -3677,7 +3677,7 @@
    "h": 0.36,
    "w": 0.35,
    "dPal": 0,
-   "sz": 20080,
+   "sz": 20064,
    "cu": true
   },
   "models/kit/kk_menu.glb": {
@@ -3703,7 +3703,7 @@
    "h": 4,
    "w": 2.23,
    "dPal": 0,
-   "sz": 35940,
+   "sz": 35952,
    "cu": true
   },
   "models/kit/kk_pillow.glb": {
@@ -3729,7 +3729,7 @@
    "h": 0.02,
    "w": 0.22,
    "dPal": 0,
-   "sz": 20716,
+   "sz": 20708,
    "cu": true
   },
   "models/kit/kk_plate_food_A.glb": {
@@ -3755,7 +3755,7 @@
    "h": 0.24,
    "w": 0.97,
    "dPal": 0,
-   "sz": 23756,
+   "sz": 23748,
    "cu": true
   },
   "models/kit/kk_plate_stack.glb": {
@@ -3768,7 +3768,7 @@
    "h": 0.56,
    "w": 1,
    "dPal": 0,
-   "sz": 26224,
+   "sz": 26232,
    "cu": true
   },
   "models/kit/kk_shelf.glb": {
@@ -3794,7 +3794,7 @@
    "h": 0.99,
    "w": 1,
    "dPal": 0,
-   "sz": 23740,
+   "sz": 23756,
    "cu": true
   },
   "models/kit/kk_shelves.glb": {
@@ -3807,7 +3807,7 @@
    "h": 1.95,
    "w": 2,
    "dPal": 0,
-   "sz": 22440,
+   "sz": 22436,
    "cu": true
   },
   "models/kit/kk_stool.glb": {
@@ -3820,7 +3820,7 @@
    "h": 0.72,
    "w": 1.08,
    "dPal": 0,
-   "sz": 22344,
+   "sz": 22264,
    "cu": true
   },
   "models/kit/kk_sword_shield.glb": {
@@ -3833,7 +3833,7 @@
    "h": 1.67,
    "w": 2.23,
    "dPal": 0,
-   "sz": 31016,
+   "sz": 31012,
    "cu": true
   },
   "models/kit/kk_table_round.glb": {
@@ -3859,7 +3859,7 @@
    "h": 0.7,
    "w": 0.7,
    "dPal": 0,
-   "sz": 18152,
+   "sz": 18160,
    "cu": true
   },
   "models/kit/kk_torch_mounted.glb": {
@@ -3872,7 +3872,7 @@
    "h": 1.06,
    "w": 0.62,
    "dPal": 0,
-   "sz": 24352,
+   "sz": 24356,
    "cu": true
   },
   "models/kit/kk_trunk_large_A.glb": {
@@ -3885,7 +3885,7 @@
    "h": 1,
    "w": 1.5,
    "dPal": 0,
-   "sz": 23792,
+   "sz": 23796,
    "cu": true
   },
   "models/kit/log.glb": {
@@ -3898,7 +3898,7 @@
    "h": 0.42,
    "w": 1,
    "dPal": 17,
-   "sz": 6372,
+   "sz": 6364,
    "cu": true
   },
   "models/kit/mushroom_red.glb": {
@@ -3911,7 +3911,7 @@
    "h": 0.25,
    "w": 0.14,
    "dPal": 30,
-   "sz": 4592,
+   "sz": 4596,
    "cu": true
   },
   "models/kit/music_drums.glb": {
@@ -3950,7 +3950,7 @@
    "h": 1,
    "w": 0.41,
    "dPal": 98,
-   "sz": 34344,
+   "sz": 34336,
    "cu": true
   },
   "models/kit/music_guitar_electric.glb": {
@@ -3976,7 +3976,7 @@
    "h": 0.22,
    "w": 0.5,
    "dPal": 98,
-   "sz": 11076,
+   "sz": 11064,
    "cu": true
   },
   "models/kit/obelisk.glb": {
@@ -4041,7 +4041,7 @@
    "h": 1.31,
    "w": 2.51,
    "dPal": 0,
-   "sz": 19932,
+   "sz": 19928,
    "cu": true
   },
   "models/kit/pk_flag.glb": {
@@ -4067,7 +4067,7 @@
    "h": 7.89,
    "w": 4.39,
    "dPal": 0,
-   "sz": 17996,
+   "sz": 18012,
    "cu": true
   },
   "models/kit/pk_paddle.glb": {
@@ -4080,7 +4080,7 @@
    "h": 2.35,
    "w": 0.66,
    "dPal": 0,
-   "sz": 13648,
+   "sz": 13652,
    "cu": true
   },
   "models/kit/pk_roof.glb": {
@@ -4093,7 +4093,7 @@
    "h": 3.4,
    "w": 3.23,
    "dPal": 0,
-   "sz": 19340,
+   "sz": 19356,
    "cu": true
   },
   "models/kit/pk_ship_large.glb": {
@@ -4106,7 +4106,7 @@
    "h": 9.96,
    "w": 13.1,
    "dPal": 0,
-   "sz": 38408,
+   "sz": 38468,
    "cu": true
   },
   "models/kit/pk_ship_medium.glb": {
@@ -4119,7 +4119,7 @@
    "h": 9.96,
    "w": 10.6,
    "dPal": 0,
-   "sz": 36752,
+   "sz": 36812,
    "cu": true
   },
   "models/kit/pk_ship_small.glb": {
@@ -4132,7 +4132,7 @@
    "h": 9.96,
    "w": 8.8,
    "dPal": 0,
-   "sz": 32448,
+   "sz": 32472,
    "cu": true
   },
   "models/kit/pk_ship_wreck.glb": {
@@ -4145,7 +4145,7 @@
    "h": 9.96,
    "w": 10.6,
    "dPal": 0,
-   "sz": 45372,
+   "sz": 45412,
    "cu": true
   },
   "models/kit/pk_structure.glb": {
@@ -4158,7 +4158,7 @@
    "h": 2.2,
    "w": 2.5,
    "dPal": 0,
-   "sz": 17832,
+   "sz": 17852,
    "cu": true
   },
   "models/kit/plant_beach_grass.glb": {
@@ -4171,7 +4171,7 @@
    "h": 0.52,
    "w": 1.24,
    "dPal": 0,
-   "sz": 16204,
+   "sz": 16196,
    "cu": true
   },
   "models/kit/plant_bush_city.glb": {
@@ -4184,7 +4184,7 @@
    "h": 0.38,
    "w": 0.2,
    "dPal": 0,
-   "sz": 32536,
+   "sz": 32552,
    "cu": true
   },
   "models/kit/plant_bush_detailed.glb": {
@@ -4197,7 +4197,7 @@
    "h": 0.36,
    "w": 0.6,
    "dPal": 61,
-   "sz": 5424,
+   "sz": 5420,
    "cu": true
   },
   "models/kit/plant_bush_play_a.glb": {
@@ -4210,7 +4210,7 @@
    "h": 1.34,
    "w": 2.33,
    "dPal": 73,
-   "sz": 4676,
+   "sz": 4672,
    "cu": true
   },
   "models/kit/plant_bush_play_b.glb": {
@@ -4223,7 +4223,7 @@
    "h": 1.05,
    "w": 1.51,
    "dPal": 73,
-   "sz": 4724,
+   "sz": 4720,
    "cu": true
   },
   "models/kit/plant_bush_round.glb": {
@@ -4262,7 +4262,7 @@
    "h": 0.37,
    "w": 0.31,
    "dPal": 125,
-   "sz": 6952,
+   "sz": 6948,
    "cu": true
   },
   "models/kit/plant_flower_purple.glb": {
@@ -4288,7 +4288,7 @@
    "h": 0.29,
    "w": 0.18,
    "dPal": 61,
-   "sz": 5644,
+   "sz": 5636,
    "cu": true
   },
   "models/kit/plant_flower_white.glb": {
@@ -4301,7 +4301,7 @@
    "h": 0.37,
    "w": 0.31,
    "dPal": 85,
-   "sz": 6892,
+   "sz": 6888,
    "cu": true
   },
   "models/kit/plant_flower_yellow.glb": {
@@ -4314,7 +4314,7 @@
    "h": 0.19,
    "w": 0.18,
    "dPal": 61,
-   "sz": 5776,
+   "sz": 5768,
    "cu": true
   },
   "models/kit/plant_grass.glb": {
@@ -4340,7 +4340,7 @@
    "h": 0.25,
    "w": 1,
    "dPal": 0,
-   "sz": 17016,
+   "sz": 17012,
    "cu": true
   },
   "models/kit/plant_hedge_gate.glb": {
@@ -4353,7 +4353,7 @@
    "h": 0.25,
    "w": 1,
    "dPal": 0,
-   "sz": 17460,
+   "sz": 17468,
    "cu": true
   },
   "models/kit/plant_hedge_large.glb": {
@@ -4366,7 +4366,7 @@
    "h": 0.6,
    "w": 1,
    "dPal": 0,
-   "sz": 17576,
+   "sz": 17568,
    "cu": true
   },
   "models/kit/plant_lily.glb": {
@@ -4379,7 +4379,7 @@
    "h": 0.1,
    "w": 0.31,
    "dPal": 56,
-   "sz": 6984,
+   "sz": 6980,
    "cu": true
   },
   "models/kit/plant_mushroom_group.glb": {
@@ -4392,7 +4392,7 @@
    "h": 0.25,
    "w": 0.27,
    "dPal": 30,
-   "sz": 7648,
+   "sz": 7644,
    "cu": true
   },
   "models/kit/plant_palm_bend.glb": {
@@ -4405,7 +4405,7 @@
    "h": 4.25,
    "w": 3.22,
    "dPal": 0,
-   "sz": 17376,
+   "sz": 17388,
    "cu": true
   },
   "models/kit/plant_palm_detailed.glb": {
@@ -4418,7 +4418,7 @@
    "h": 4.21,
    "w": 3.22,
    "dPal": 0,
-   "sz": 19696,
+   "sz": 19708,
    "cu": true
   },
   "models/kit/plant_palm_detailed_bend.glb": {
@@ -4444,7 +4444,7 @@
    "h": 1.06,
    "w": 1.03,
    "dPal": 56,
-   "sz": 7392,
+   "sz": 7384,
    "cu": true
   },
   "models/kit/plant_palm_straight.glb": {
@@ -4457,7 +4457,7 @@
    "h": 4.21,
    "w": 2.49,
    "dPal": 0,
-   "sz": 17200,
+   "sz": 17196,
    "cu": true
   },
   "models/kit/plant_palm_tall.glb": {
@@ -4483,7 +4483,7 @@
    "h": 1.42,
    "w": 1.46,
    "dPal": 56,
-   "sz": 10780,
+   "sz": 10776,
    "cu": true
   },
   "models/kit/plant_pine_round.glb": {
@@ -4496,7 +4496,7 @@
    "h": 1.37,
    "w": 0.71,
    "dPal": 40,
-   "sz": 7988,
+   "sz": 7972,
    "cu": true
   },
   "models/kit/plant_qt_bush.glb": {
@@ -4509,7 +4509,7 @@
    "h": 1.58,
    "w": 1.97,
    "dPal": 0,
-   "sz": 35808,
+   "sz": 35804,
    "cu": true
   },
   "models/kit/plant_qt_bush_flowers.glb": {
@@ -4522,7 +4522,7 @@
    "h": 1.58,
    "w": 1.97,
    "dPal": 0,
-   "sz": 67188,
+   "sz": 67256,
    "cu": true
   },
   "models/kit/plant_qt_clover.glb": {
@@ -4548,7 +4548,7 @@
    "h": 0.84,
    "w": 2.83,
    "dPal": 0,
-   "sz": 36760,
+   "sz": 36800,
    "cu": true
   },
   "models/kit/plant_qt_flowers_a.glb": {
@@ -4561,7 +4561,7 @@
    "h": 2.05,
    "w": 1.59,
    "dPal": 0,
-   "sz": 68732,
+   "sz": 68736,
    "cu": true
   },
   "models/kit/plant_qt_flowers_b.glb": {
@@ -4574,7 +4574,7 @@
    "h": 2.49,
    "w": 1.78,
    "dPal": 0,
-   "sz": 72216,
+   "sz": 72208,
    "cu": true
   },
   "models/kit/plant_qt_grass.glb": {
@@ -4587,7 +4587,7 @@
    "h": 1.87,
    "w": 0.99,
    "dPal": 0,
-   "sz": 12544,
+   "sz": 12572,
    "cu": true
   },
   "models/kit/plant_qt_mushroom.glb": {
@@ -4626,7 +4626,7 @@
    "h": 0.56,
    "w": 7.74,
    "dPal": 0,
-   "sz": 21492,
+   "sz": 21504,
    "cu": true
   },
   "models/kit/plant_spruce_a.glb": {
@@ -4652,7 +4652,7 @@
    "h": 0.21,
    "w": 0.37,
    "dPal": 17,
-   "sz": 5892,
+   "sz": 5880,
    "cu": true
   },
   "models/kit/plant_tree_blocks.glb": {
@@ -4691,7 +4691,7 @@
    "h": 2.41,
    "w": 1.02,
    "dPal": 0,
-   "sz": 19236,
+   "sz": 19260,
    "cu": true
   },
   "models/kit/plant_tree_detailed.glb": {
@@ -4756,7 +4756,7 @@
    "h": 0.77,
    "w": 0.24,
    "dPal": 0,
-   "sz": 15576,
+   "sz": 15572,
    "cu": true
   },
   "models/kit/plant_tree_suburb_small.glb": {
@@ -4769,7 +4769,7 @@
    "h": 0.57,
    "w": 0.24,
    "dPal": 0,
-   "sz": 15480,
+   "sz": 15496,
    "cu": true
   },
   "models/kit/plant_tree_tall_round.glb": {
@@ -4782,7 +4782,7 @@
    "h": 2.75,
    "w": 1.02,
    "dPal": 0,
-   "sz": 18264,
+   "sz": 18248,
    "cu": true
   },
   "models/kit/plant_tree_town.glb": {
@@ -4795,7 +4795,7 @@
    "h": 2.41,
    "w": 1.02,
    "dPal": 0,
-   "sz": 18472,
+   "sz": 18476,
    "cu": true
   },
   "models/kit/play_seesaw.glb": {
@@ -4808,7 +4808,7 @@
    "h": 0.96,
    "w": 2.98,
    "dPal": 40,
-   "sz": 7060,
+   "sz": 7056,
    "cu": true
   },
   "models/kit/play_slide.glb": {
@@ -4821,7 +4821,7 @@
    "h": 2.2,
    "w": 4.11,
    "dPal": 58,
-   "sz": 12372,
+   "sz": 12368,
    "cu": true
   },
   "models/kit/play_swing.glb": {
@@ -4834,7 +4834,7 @@
    "h": 2.4,
    "w": 2.12,
    "dPal": 51,
-   "sz": 9052,
+   "sz": 9044,
    "cu": true
   },
   "models/kit/play_swing_b.glb": {
@@ -4847,7 +4847,7 @@
    "h": 2.6,
    "w": 4.1,
    "dPal": 98,
-   "sz": 16772,
+   "sz": 16744,
    "cu": true
   },
   "models/kit/prop_awning.glb": {
@@ -4886,7 +4886,7 @@
    "h": 1.02,
    "w": 0.6,
    "dPal": 0,
-   "sz": 15984,
+   "sz": 15988,
    "cu": true
   },
   "models/kit/prop_banner_green.glb": {
@@ -4899,7 +4899,7 @@
    "h": 0.84,
    "w": 0.5,
    "dPal": 0,
-   "sz": 18184,
+   "sz": 18180,
    "cu": true
   },
   "models/kit/prop_banner_red.glb": {
@@ -4912,7 +4912,7 @@
    "h": 0.84,
    "w": 0.5,
    "dPal": 0,
-   "sz": 18040,
+   "sz": 18044,
    "cu": true
   },
   "models/kit/prop_beach_umbrella.glb": {
@@ -4938,7 +4938,7 @@
    "h": 0.73,
    "w": 1.12,
    "dPal": 0,
-   "sz": 19380,
+   "sz": 19376,
    "cu": true
   },
   "models/kit/prop_bench_park.glb": {
@@ -4977,7 +4977,7 @@
    "h": 0.73,
    "w": 0.63,
    "dPal": 0,
-   "sz": 19644,
+   "sz": 19636,
    "cu": true
   },
   "models/kit/prop_bin.glb": {
@@ -4990,7 +4990,7 @@
    "h": 4.28,
    "w": 2.34,
    "dPal": 34,
-   "sz": 5252,
+   "sz": 5244,
    "cu": true
   },
   "models/kit/prop_box.glb": {
@@ -5003,7 +5003,7 @@
    "h": 0.25,
    "w": 0.5,
    "dPal": 0,
-   "sz": 13292,
+   "sz": 13296,
    "cu": true
   },
   "models/kit/prop_box_city.glb": {
@@ -5016,7 +5016,7 @@
    "h": 0.18,
    "w": 0.2,
    "dPal": 0,
-   "sz": 32008,
+   "sz": 32004,
    "cu": true
   },
   "models/kit/prop_bucket.glb": {
@@ -5042,7 +5042,7 @@
    "h": 1.84,
    "w": 0.93,
    "dPal": 0,
-   "sz": 14656,
+   "sz": 14652,
    "cu": true
   },
   "models/kit/prop_buoy_flag.glb": {
@@ -5055,7 +5055,7 @@
    "h": 2.72,
    "w": 1.29,
    "dPal": 0,
-   "sz": 16164,
+   "sz": 16168,
    "cu": true
   },
   "models/kit/prop_burger.glb": {
@@ -5068,7 +5068,7 @@
    "h": 0.86,
    "w": 0.95,
    "dPal": 0,
-   "sz": 56200,
+   "sz": 56020,
    "cu": true
   },
   "models/kit/prop_cannon.glb": {
@@ -5094,7 +5094,7 @@
    "h": 0.54,
    "w": 1.34,
    "dPal": 0,
-   "sz": 25440,
+   "sz": 25436,
    "cu": true
   },
   "models/kit/prop_cart_high.glb": {
@@ -5107,7 +5107,7 @@
    "h": 0.86,
    "w": 1.39,
    "dPal": 0,
-   "sz": 29860,
+   "sz": 29892,
    "cu": true
   },
   "models/kit/prop_column_arena.glb": {
@@ -5133,7 +5133,7 @@
    "h": 1.1,
    "w": 2.76,
    "dPal": 0,
-   "sz": 15392,
+   "sz": 15420,
    "cu": true
   },
   "models/kit/prop_crate_bottles.glb": {
@@ -5146,7 +5146,7 @@
    "h": 1.06,
    "w": 1.31,
    "dPal": 0,
-   "sz": 23056,
+   "sz": 23124,
    "cu": true
   },
   "models/kit/prop_crate_carrots.glb": {
@@ -5159,7 +5159,7 @@
    "h": 0.94,
    "w": 2,
    "dPal": 0,
-   "sz": 60024,
+   "sz": 60036,
    "cu": true
   },
   "models/kit/prop_crate_tomatoes.glb": {
@@ -5172,7 +5172,7 @@
    "h": 0.92,
    "w": 2,
    "dPal": 0,
-   "sz": 66960,
+   "sz": 66988,
    "cu": true
   },
   "models/kit/prop_dumpster.glb": {
@@ -5185,7 +5185,7 @@
    "h": 0.32,
    "w": 0.57,
    "dPal": 0,
-   "sz": 34708,
+   "sz": 34704,
    "cu": true
   },
   "models/kit/prop_firewood.glb": {
@@ -5224,7 +5224,7 @@
    "h": 0.16,
    "w": 0.31,
    "dPal": 0,
-   "sz": 15352,
+   "sz": 15360,
    "cu": true
   },
   "models/kit/prop_flag.glb": {
@@ -5250,7 +5250,7 @@
    "h": 0.48,
    "w": 2,
    "dPal": 66,
-   "sz": 31540,
+   "sz": 32028,
    "cu": true
   },
   "models/kit/prop_heart.glb": {
@@ -5276,7 +5276,7 @@
    "h": 0.22,
    "w": 0.14,
    "dPal": 0,
-   "sz": 34672,
+   "sz": 34688,
    "cu": true
   },
   "models/kit/prop_inner_tube.glb": {
@@ -5315,7 +5315,7 @@
    "h": 0.22,
    "w": 0.41,
    "dPal": 22,
-   "sz": 5672,
+   "sz": 5676,
    "cu": true
   },
   "models/kit/prop_ladder.glb": {
@@ -5354,7 +5354,7 @@
    "h": 1.27,
    "w": 0.73,
    "dPal": 0,
-   "sz": 23868,
+   "sz": 23852,
    "cu": true
   },
   "models/kit/prop_lantern.glb": {
@@ -5367,7 +5367,7 @@
    "h": 1.56,
    "w": 0.22,
    "dPal": 0,
-   "sz": 18256,
+   "sz": 18252,
    "cu": true
   },
   "models/kit/prop_lantern_hanging.glb": {
@@ -5380,20 +5380,20 @@
    "h": 0.67,
    "w": 0.43,
    "dPal": 0,
-   "sz": 18752,
+   "sz": 18756,
    "cu": true
   },
   "models/kit/prop_lights.glb": {
    "tris": 760,
    "mats": 1,
-   "kb": 22,
+   "kb": 23,
    "tex": true,
    "anim": 0,
    "skin": false,
    "h": 0.32,
    "w": 1.01,
    "dPal": 0,
-   "sz": 22936,
+   "sz": 23332,
    "cu": true
   },
   "models/kit/prop_light_apron.glb": {
@@ -5406,7 +5406,7 @@
    "h": 0.6,
    "w": 0.43,
    "dPal": 0,
-   "sz": 16216,
+   "sz": 16228,
    "cu": true
   },
   "models/kit/prop_log_stack.glb": {
@@ -5432,7 +5432,7 @@
    "h": 0.45,
    "w": 0.4,
    "dPal": 0,
-   "sz": 16488,
+   "sz": 16480,
    "cu": true
   },
   "models/kit/prop_parasol_b.glb": {
@@ -5445,7 +5445,7 @@
    "h": 0.45,
    "w": 0.4,
    "dPal": 0,
-   "sz": 16908,
+   "sz": 16900,
    "cu": true
   },
   "models/kit/prop_planter.glb": {
@@ -5458,7 +5458,7 @@
    "h": 0.18,
    "w": 0.4,
    "dPal": 0,
-   "sz": 17216,
+   "sz": 17220,
    "cu": true
   },
   "models/kit/prop_pot_large.glb": {
@@ -5471,7 +5471,7 @@
    "h": 0.2,
    "w": 0.56,
    "dPal": 23,
-   "sz": 4908,
+   "sz": 4904,
    "cu": true
   },
   "models/kit/prop_pot_small.glb": {
@@ -5497,7 +5497,7 @@
    "h": 0.29,
    "w": 0.07,
    "dPal": 0,
-   "sz": 13464,
+   "sz": 13472,
    "cu": true
   },
   "models/kit/prop_signpost.glb": {
@@ -5510,7 +5510,7 @@
    "h": 0.46,
    "w": 0.21,
    "dPal": 0,
-   "sz": 12904,
+   "sz": 12896,
    "cu": true
   },
   "models/kit/prop_sign_single.glb": {
@@ -5549,7 +5549,7 @@
    "h": 0.37,
    "w": 1,
    "dPal": 0,
-   "sz": 18464,
+   "sz": 18468,
    "cu": true
   },
   "models/kit/prop_stall_bench.glb": {
@@ -5562,7 +5562,7 @@
    "h": 0.23,
    "w": 0.94,
    "dPal": 0,
-   "sz": 19300,
+   "sz": 19292,
    "cu": true
   },
   "models/kit/prop_stall_green.glb": {
@@ -5575,7 +5575,7 @@
    "h": 1.24,
    "w": 1,
    "dPal": 0,
-   "sz": 21732,
+   "sz": 21728,
    "cu": true
   },
   "models/kit/prop_stall_red.glb": {
@@ -5588,7 +5588,7 @@
    "h": 1.24,
    "w": 1,
    "dPal": 0,
-   "sz": 21148,
+   "sz": 21152,
    "cu": true
   },
   "models/kit/prop_statue.glb": {
@@ -5601,7 +5601,7 @@
    "h": 1.34,
    "w": 0.7,
    "dPal": 0,
-   "sz": 21424,
+   "sz": 21436,
    "cu": true
   },
   "models/kit/prop_statue_head.glb": {
@@ -5614,7 +5614,7 @@
    "h": 1,
    "w": 0.73,
    "dPal": 39,
-   "sz": 8588,
+   "sz": 8572,
    "cu": true
   },
   "models/kit/prop_stool.glb": {
@@ -5627,7 +5627,7 @@
    "h": 0.23,
    "w": 0.26,
    "dPal": 0,
-   "sz": 19268,
+   "sz": 19256,
    "cu": true
   },
   "models/kit/prop_streetlight.glb": {
@@ -5640,7 +5640,7 @@
    "h": 0.96,
    "w": 0.27,
    "dPal": 0,
-   "sz": 33872,
+   "sz": 33876,
    "cu": true
   },
   "models/kit/prop_swim_ring.glb": {
@@ -5666,7 +5666,7 @@
    "h": 0.73,
    "w": 0.17,
    "dPal": 0,
-   "sz": 42624,
+   "sz": 42584,
    "cu": true
   },
   "models/kit/prop_traffic_cone.glb": {
@@ -5679,7 +5679,7 @@
    "h": 0.6,
    "w": 0.48,
    "dPal": 0,
-   "sz": 20760,
+   "sz": 20756,
    "cu": true
   },
   "models/kit/prop_trashcan.glb": {
@@ -5718,7 +5718,7 @@
    "h": 0.48,
    "w": 0.57,
    "dPal": 0,
-   "sz": 15600,
+   "sz": 15596,
    "cu": true
   },
   "models/kit/prop_umbrella_cute.glb": {
@@ -5744,7 +5744,7 @@
    "h": 0.38,
    "w": 0.26,
    "dPal": 0,
-   "sz": 18000,
+   "sz": 18016,
    "cu": true
   },
   "models/kit/prop_watermill_wheel.glb": {
@@ -5757,7 +5757,7 @@
    "h": 1.8,
    "w": 1.8,
    "dPal": 0,
-   "sz": 24644,
+   "sz": 24652,
    "cu": true
   },
   "models/kit/prop_wheel.glb": {
@@ -5770,7 +5770,7 @@
    "h": 0.48,
    "w": 0.47,
    "dPal": 0,
-   "sz": 20432,
+   "sz": 20440,
    "cu": true
   },
   "models/kit/prop_windmill_blades.glb": {
@@ -5783,7 +5783,7 @@
    "h": 3.11,
    "w": 3.11,
    "dPal": 0,
-   "sz": 28684,
+   "sz": 28680,
    "cu": true
   },
   "models/kit/prop_workbench.glb": {
@@ -5809,7 +5809,7 @@
    "h": null,
    "w": null,
    "dPal": 47,
-   "sz": 52816,
+   "sz": 52932,
    "cu": true
   },
   "models/kit/pumpkin.glb": {
@@ -5822,7 +5822,7 @@
    "h": 0.23,
    "w": 0.42,
    "dPal": 0,
-   "sz": 16320,
+   "sz": 16304,
    "cu": true
   },
   "models/kit/qn_birch_a.glb": {
@@ -5835,7 +5835,7 @@
    "h": 3.57,
    "w": 2.29,
    "dPal": 32,
-   "sz": 16608,
+   "sz": 16612,
    "cu": true
   },
   "models/kit/qn_birch_a_lod.glb": {
@@ -5900,7 +5900,7 @@
    "h": 1,
    "w": 0.8,
    "dPal": 23,
-   "sz": 33872,
+   "sz": 33868,
    "cu": true
   },
   "models/kit/qn_flowers.glb": {
@@ -5913,7 +5913,7 @@
    "h": 0.83,
    "w": 0.6,
    "dPal": 63,
-   "sz": 6988,
+   "sz": 6984,
    "cu": true
   },
   "models/kit/qn_grass_b.glb": {
@@ -5978,7 +5978,7 @@
    "h": 2.7,
    "w": 1.95,
    "dPal": 26,
-   "sz": 12512,
+   "sz": 12508,
    "cu": true
   },
   "models/kit/qn_pine_a_lod.glb": {
@@ -6056,7 +6056,7 @@
    "h": 0.68,
    "w": 0.8,
    "dPal": 23,
-   "sz": 4380,
+   "sz": 4376,
    "cu": true
   },
   "models/kit/qn_rock_moss_f.glb": {
@@ -6082,7 +6082,7 @@
    "h": 1.56,
    "w": 1.85,
    "dPal": 64,
-   "sz": 69764,
+   "sz": 69776,
    "cu": true
   },
   "models/kit/qn_stump.glb": {
@@ -6095,7 +6095,7 @@
    "h": 0.62,
    "w": 1.36,
    "dPal": 26,
-   "sz": 10392,
+   "sz": 10396,
    "cu": true
   },
   "models/kit/qn_tree_a.glb": {
@@ -6108,7 +6108,7 @@
    "h": 2.44,
    "w": 2.75,
    "dPal": 26,
-   "sz": 14484,
+   "sz": 14480,
    "cu": true
   },
   "models/kit/qn_tree_a_lod.glb": {
@@ -6147,7 +6147,7 @@
    "h": 3.12,
    "w": 2.34,
    "dPal": 26,
-   "sz": 7176,
+   "sz": 7172,
    "cu": true
   },
   "models/kit/qn_tree_c.glb": {
@@ -6160,7 +6160,7 @@
    "h": 3.45,
    "w": 1.56,
    "dPal": 32,
-   "sz": 14332,
+   "sz": 14328,
    "cu": true
   },
   "models/kit/qn_tree_c_lod.glb": {
@@ -6186,7 +6186,7 @@
    "h": 2.76,
    "w": 1.79,
    "dPal": 32,
-   "sz": 13452,
+   "sz": 13448,
    "cu": true
   },
   "models/kit/qn_tree_d_lod.glb": {
@@ -6199,7 +6199,7 @@
    "h": 2.76,
    "w": 1.79,
    "dPal": 32,
-   "sz": 9344,
+   "sz": 9348,
    "cu": true
   },
   "models/kit/rock_beach_a.glb": {
@@ -6212,7 +6212,7 @@
    "h": 3.21,
    "w": 5.11,
    "dPal": 0,
-   "sz": 21424,
+   "sz": 21436,
    "cu": true
   },
   "models/kit/rock_beach_b.glb": {
@@ -6225,7 +6225,7 @@
    "h": 3.71,
    "w": 4.71,
    "dPal": 0,
-   "sz": 21084,
+   "sz": 21092,
    "cu": true
   },
   "models/kit/rock_beach_c.glb": {
@@ -6238,7 +6238,7 @@
    "h": 2.61,
    "w": 3.72,
    "dPal": 0,
-   "sz": 20244,
+   "sz": 20256,
    "cu": true
   },
   "models/kit/rock_large.glb": {
@@ -6277,7 +6277,7 @@
    "h": 1,
    "w": 0.98,
    "dPal": 61,
-   "sz": 7896,
+   "sz": 7900,
    "cu": true
   },
   "models/kit/rock_qt_a.glb": {
@@ -6290,7 +6290,7 @@
    "h": 2.26,
    "w": 3.23,
    "dPal": 0,
-   "sz": 47664,
+   "sz": 47656,
    "cu": true
   },
   "models/kit/rock_qt_b.glb": {
@@ -6355,7 +6355,7 @@
    "h": 0.19,
    "w": 0.36,
    "dPal": 61,
-   "sz": 3932,
+   "sz": 3936,
    "cu": true
   },
   "models/kit/rock_tall.glb": {
@@ -6368,7 +6368,7 @@
    "h": 1,
    "w": 0.98,
    "dPal": 61,
-   "sz": 7900,
+   "sz": 7896,
    "cu": true
   },
   "models/kit/rock_wide.glb": {
@@ -6381,7 +6381,7 @@
    "h": 1.02,
    "w": 1.57,
    "dPal": 0,
-   "sz": 19716,
+   "sz": 19720,
    "cu": true
   },
   "models/kit/school_chair.glb": {
@@ -6433,20 +6433,20 @@
    "h": 1.3,
    "w": 2.55,
    "dPal": 0,
-   "sz": 38192,
+   "sz": 38164,
    "cu": true
   },
   "models/kit/shiba.glb": {
    "tris": 1950,
    "mats": 6,
-   "kb": 297,
+   "kb": 282,
    "tex": false,
    "anim": 24,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 70,
-   "sz": 303716,
+   "sz": 288436,
    "cu": true
   },
   "models/kit/sport_ball_basket.glb": {
@@ -6459,7 +6459,7 @@
    "h": 0.24,
    "w": 0.24,
    "dPal": 98,
-   "sz": 10640,
+   "sz": 10628,
    "cu": true
   },
   "models/kit/sport_ball_soccer.glb": {
@@ -6472,7 +6472,7 @@
    "h": 0.22,
    "w": 0.22,
    "dPal": 98,
-   "sz": 9640,
+   "sz": 9636,
    "cu": true
   },
   "models/kit/sport_ball_volley.glb": {
@@ -6498,7 +6498,7 @@
    "h": 1.3,
    "w": 4.44,
    "dPal": 98,
-   "sz": 33604,
+   "sz": 33588,
    "cu": true
   },
   "models/kit/sport_goal.glb": {
@@ -6511,7 +6511,7 @@
    "h": 1.3,
    "w": 5,
    "dPal": 30,
-   "sz": 20452,
+   "sz": 20460,
    "cu": true
   },
   "models/kit/sport_goal_mini.glb": {
@@ -6524,7 +6524,7 @@
    "h": 2.05,
    "w": 3.1,
    "dPal": 21,
-   "sz": 5564,
+   "sz": 5556,
    "cu": true
   },
   "models/kit/sport_golf_flag.glb": {
@@ -6537,7 +6537,7 @@
    "h": 1.02,
    "w": 0.4,
    "dPal": 0,
-   "sz": 13756,
+   "sz": 13740,
    "cu": true
   },
   "models/kit/sport_golf_windmill.glb": {
@@ -6550,7 +6550,7 @@
    "h": 1.56,
    "w": 1.2,
    "dPal": 0,
-   "sz": 17244,
+   "sz": 17240,
    "cu": true
   },
   "models/kit/sport_halfpipe.glb": {
@@ -6576,7 +6576,7 @@
    "h": 3.82,
    "w": 1.8,
    "dPal": 31,
-   "sz": 13184,
+   "sz": 13180,
    "cu": true
   },
   "models/kit/sport_net.glb": {
@@ -6589,7 +6589,7 @@
    "h": 2.41,
    "w": 6.1,
    "dPal": 31,
-   "sz": 6764,
+   "sz": 6788,
    "cu": true
   },
   "models/kit/sport_pingpong.glb": {
@@ -6602,7 +6602,7 @@
    "h": 0.98,
    "w": 4.23,
    "dPal": 0,
-   "sz": 20224,
+   "sz": 20220,
    "cu": true
   },
   "models/kit/sport_rail.glb": {
@@ -6615,7 +6615,7 @@
    "h": 0.25,
    "w": 1,
    "dPal": 0,
-   "sz": 17100,
+   "sz": 17092,
    "cu": true
   },
   "models/kit/sport_ramp.glb": {
@@ -6628,7 +6628,7 @@
    "h": 0.31,
    "w": 1,
    "dPal": 0,
-   "sz": 16268,
+   "sz": 16272,
    "cu": true
   },
   "models/kit/sport_scooter.glb": {
@@ -6641,7 +6641,7 @@
    "h": 0.44,
    "w": 0.69,
    "dPal": 0,
-   "sz": 19892,
+   "sz": 19904,
    "cu": true
   },
   "models/kit/sport_skateboard.glb": {
@@ -6654,20 +6654,20 @@
    "h": 0.18,
    "w": 0.69,
    "dPal": 0,
-   "sz": 19684,
+   "sz": 19740,
    "cu": true
   },
   "models/kit/stag.glb": {
    "tris": 3667,
    "mats": 5,
-   "kb": 295,
+   "kb": 287,
    "tex": false,
    "anim": 26,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 64,
-   "sz": 301660,
+   "sz": 294204,
    "cu": true
   },
   "models/kit/stump.glb": {
@@ -6680,7 +6680,7 @@
    "h": 0.21,
    "w": 0.37,
    "dPal": 17,
-   "sz": 4856,
+   "sz": 4848,
    "cu": true
   },
   "models/kit/target.glb": {
@@ -6693,7 +6693,7 @@
    "h": 0.34,
    "w": 0.34,
    "dPal": 0,
-   "sz": 14028,
+   "sz": 14032,
    "cu": true
   },
   "models/kit/taxi.glb": {
@@ -6706,7 +6706,7 @@
    "h": 1.5,
    "w": 2.75,
    "dPal": 0,
-   "sz": 37604,
+   "sz": 37632,
    "cu": true
   },
   "models/kit/tent.glb": {
@@ -6732,7 +6732,7 @@
    "h": 1.6,
    "w": 2.2,
    "dPal": 0,
-   "sz": 46892,
+   "sz": 46888,
    "cu": true
   },
   "models/kit/tree_autumn.glb": {
@@ -6745,7 +6745,7 @@
    "h": 1.71,
    "w": 0.75,
    "dPal": 24,
-   "sz": 8944,
+   "sz": 8940,
    "cu": true
   },
   "models/kit/tree_dark.glb": {
@@ -6810,7 +6810,7 @@
    "h": 1.55,
    "w": 0.53,
    "dPal": 40,
-   "sz": 7352,
+   "sz": 7348,
    "cu": true
   },
   "models/kit/tree_pine_tall.glb": {
@@ -6823,7 +6823,7 @@
    "h": 1.53,
    "w": 0.39,
    "dPal": 40,
-   "sz": 6760,
+   "sz": 6756,
    "cu": true
   },
   "models/kit/van.glb": {
@@ -6836,7 +6836,7 @@
    "h": 1.35,
    "w": 2.75,
    "dPal": 0,
-   "sz": 38996,
+   "sz": 38964,
    "cu": true
   },
   "models/kit/vehicle_ambulance.glb": {
@@ -6849,7 +6849,7 @@
    "h": 1.8,
    "w": 3.25,
    "dPal": 0,
-   "sz": 52664,
+   "sz": 52672,
    "cu": true
   },
   "models/kit/vehicle_bicycle.glb": {
@@ -6875,7 +6875,7 @@
    "h": 1.65,
    "w": 3.25,
    "dPal": 0,
-   "sz": 47992,
+   "sz": 47964,
    "cu": true
   },
   "models/kit/vehicle_firetruck.glb": {
@@ -6888,7 +6888,7 @@
    "h": 1.7,
    "w": 3.4,
    "dPal": 0,
-   "sz": 52556,
+   "sz": 52588,
    "cu": true
   },
   "models/kit/vehicle_hatchback.glb": {
@@ -6901,7 +6901,7 @@
    "h": 0.37,
    "w": 0.81,
    "dPal": 0,
-   "sz": 51980,
+   "sz": 52064,
    "cu": true
   },
   "models/kit/vehicle_police.glb": {
@@ -6914,7 +6914,7 @@
    "h": 1.3,
    "w": 3.1,
    "dPal": 0,
-   "sz": 45004,
+   "sz": 44948,
    "cu": true
   },
   "models/kit/vehicle_tractor.glb": {
@@ -6927,7 +6927,7 @@
    "h": 1.6,
    "w": 2.2,
    "dPal": 0,
-   "sz": 42056,
+   "sz": 42152,
    "cu": true
   },
   "models/kit/vehicle_train_loco.glb": {
@@ -6940,7 +6940,7 @@
    "h": 0.43,
    "w": 0.67,
    "dPal": 0,
-   "sz": 26844,
+   "sz": 26840,
    "cu": true
   },
   "models/kit/vehicle_train_wagon.glb": {
@@ -6966,7 +6966,7 @@
    "h": 1.3,
    "w": 2.95,
    "dPal": 0,
-   "sz": 41184,
+   "sz": 41208,
    "cu": true
   },
   "models/kit/vehicle_truck_flat.glb": {
@@ -6979,7 +6979,7 @@
    "h": 1.3,
    "w": 2.75,
    "dPal": 0,
-   "sz": 47064,
+   "sz": 47060,
    "cu": true
   },
   "models/kit/vehicle_van.glb": {
@@ -6992,7 +6992,7 @@
    "h": 1.35,
    "w": 2.75,
    "dPal": 0,
-   "sz": 41384,
+   "sz": 41428,
    "cu": true
   },
   "models/kit/vehicle_wagon.glb": {
@@ -7005,7 +7005,7 @@
    "h": 0.37,
    "w": 0.94,
    "dPal": 0,
-   "sz": 53300,
+   "sz": 53332,
    "cu": true
   },
   "models/kit/watermelon.glb": {
@@ -7018,7 +7018,7 @@
    "h": 0.48,
    "w": 0.46,
    "dPal": 0,
-   "sz": 44944,
+   "sz": 44832,
    "cu": true
   },
   "models/prop-campfire.glb": {
@@ -7031,7 +7031,7 @@
    "h": 0.08,
    "w": 0.54,
    "dPal": 27,
-   "sz": 7020,
+   "sz": 7016,
    "cu": true
   },
   "models/prop-crystal.glb": {
@@ -7044,7 +7044,7 @@
    "h": 1.65,
    "w": 1.48,
    "dPal": 0,
-   "sz": 16488,
+   "sz": 16480,
    "cu": true
   },
   "models/prop-flower-red.glb": {
@@ -7057,7 +7057,7 @@
    "h": 0.29,
    "w": 0.18,
    "dPal": 61,
-   "sz": 5640,
+   "sz": 5632,
    "cu": true
   },
   "models/prop-gem-pink.glb": {
@@ -7083,7 +7083,7 @@
    "h": 0.42,
    "w": 1,
    "dPal": 17,
-   "sz": 6372,
+   "sz": 6364,
    "cu": true
   },
   "models/prop-mushroom-red.glb": {
@@ -7096,7 +7096,7 @@
    "h": 0.25,
    "w": 0.14,
    "dPal": 30,
-   "sz": 4592,
+   "sz": 4596,
    "cu": true
   },
   "models/prop-stump.glb": {
@@ -7109,7 +7109,7 @@
    "h": 0.21,
    "w": 0.37,
    "dPal": 17,
-   "sz": 4856,
+   "sz": 4848,
    "cu": true
   },
   "models/prop-tent.glb": {
@@ -7161,7 +7161,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 73028,
+   "sz": 72864,
    "cu": true
   },
   "models/student-female-b.glb": {
@@ -7174,7 +7174,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 70568,
+   "sz": 70416,
    "cu": true
   },
   "models/student-female-c.glb": {
@@ -7187,7 +7187,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 70716,
+   "sz": 70568,
    "cu": true
   },
   "models/student-female-d.glb": {
@@ -7200,7 +7200,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 71444,
+   "sz": 71292,
    "cu": true
   },
   "models/student-female-e.glb": {
@@ -7213,7 +7213,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 70764,
+   "sz": 70624,
    "cu": true
   },
   "models/student-female-f.glb": {
@@ -7226,7 +7226,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 71644,
+   "sz": 71500,
    "cu": true
   },
   "models/student-male-a.glb": {
@@ -7239,7 +7239,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 70348,
+   "sz": 70196,
    "cu": true
   },
   "models/student-male-b.glb": {
@@ -7252,7 +7252,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 70608,
+   "sz": 70456,
    "cu": true
   },
   "models/student-male-c.glb": {
@@ -7265,7 +7265,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 71944,
+   "sz": 71788,
    "cu": true
   },
   "models/student-male-d.glb": {
@@ -7278,7 +7278,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 70456,
+   "sz": 70296,
    "cu": true
   },
   "models/student-male-e.glb": {
@@ -7291,7 +7291,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 70636,
+   "sz": 70492,
    "cu": true
   },
   "models/student-male-f.glb": {
@@ -7304,7 +7304,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 70624,
+   "sz": 70504,
    "cu": true
   },
   "models/ual-emotes.glb": {
@@ -7330,7 +7330,7 @@
    "h": null,
    "w": null,
    "dPal": 98,
-   "sz": 93568,
+   "sz": 93476,
    "cu": true
   },
   "models/wild/bear.glb": {
@@ -7343,7 +7343,7 @@
    "h": 2.55,
    "w": 4.08,
    "dPal": 30,
-   "sz": 8744,
+   "sz": 8760,
    "cu": true
   },
   "models/wild/bee.glb": {
@@ -7356,7 +7356,7 @@
    "h": null,
    "w": null,
    "dPal": 98,
-   "sz": 70588,
+   "sz": 70552,
    "cu": true
   },
   "models/wild/bigcat.glb": {
@@ -7369,7 +7369,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 19008,
+   "sz": 18976,
    "cu": true
   },
   "models/wild/bird.glb": {
@@ -7395,7 +7395,7 @@
    "h": null,
    "w": null,
    "dPal": 52,
-   "sz": 38768,
+   "sz": 38796,
    "cu": true
   },
   "models/wild/boar.glb": {
@@ -7408,7 +7408,7 @@
    "h": null,
    "w": null,
    "dPal": 30,
-   "sz": 72284,
+   "sz": 72264,
    "cu": true
   },
   "models/wild/butterfly.glb": {
@@ -7421,7 +7421,7 @@
    "h": null,
    "w": null,
    "dPal": 30,
-   "sz": 46520,
+   "sz": 46524,
    "cu": true
   },
   "models/wild/camel.glb": {
@@ -7434,7 +7434,7 @@
    "h": 1.72,
    "w": 2.26,
    "dPal": 30,
-   "sz": 6768,
+   "sz": 6812,
    "cu": true
   },
   "models/wild/chick.glb": {
@@ -7460,7 +7460,7 @@
    "h": null,
    "w": null,
    "dPal": 36,
-   "sz": 129884,
+   "sz": 130000,
    "cu": true
   },
   "models/wild/crocodile.glb": {
@@ -7499,7 +7499,7 @@
    "h": 1.15,
    "w": 3.49,
    "dPal": 0,
-   "sz": 47376,
+   "sz": 47344,
    "cu": true
   },
   "models/wild/eagle.glb": {
@@ -7512,20 +7512,20 @@
    "h": null,
    "w": null,
    "dPal": 29,
-   "sz": 81004,
+   "sz": 81000,
    "cu": true
   },
   "models/wild/elephant.glb": {
    "tris": 760,
    "mats": 3,
-   "kb": 154,
+   "kb": 135,
    "tex": false,
    "anim": 5,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 27,
-   "sz": 157340,
+   "sz": 137828,
    "cu": true
   },
   "models/wild/goat.glb": {
@@ -7544,14 +7544,14 @@
   "models/wild/hammerhead.glb": {
    "tris": 1026,
    "mats": 1,
-   "kb": 12,
+   "kb": 13,
    "tex": false,
    "anim": 0,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 30,
-   "sz": 12772,
+   "sz": 12816,
    "cu": true
   },
   "models/wild/hen.glb": {
@@ -7577,7 +7577,7 @@
    "h": null,
    "w": null,
    "dPal": 30,
-   "sz": 18404,
+   "sz": 18416,
    "cu": true
   },
   "models/wild/hornet.glb": {
@@ -7590,7 +7590,7 @@
    "h": null,
    "w": null,
    "dPal": 30,
-   "sz": 61416,
+   "sz": 61484,
    "cu": true
   },
   "models/wild/horse.glb": {
@@ -7603,7 +7603,7 @@
    "h": null,
    "w": null,
    "dPal": 41,
-   "sz": 116412,
+   "sz": 116532,
    "cu": true
   },
   "models/wild/humpback.glb": {
@@ -7616,20 +7616,20 @@
    "h": null,
    "w": null,
    "dPal": 43,
-   "sz": 27564,
+   "sz": 27580,
    "cu": true
   },
   "models/wild/husky.glb": {
    "tris": 1920,
    "mats": 5,
-   "kb": 334,
+   "kb": 285,
    "tex": false,
    "anim": 24,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 70,
-   "sz": 342372,
+   "sz": 291960,
    "cu": true
   },
   "models/wild/lemur.glb": {
@@ -7655,7 +7655,7 @@
    "h": null,
    "w": null,
    "dPal": 39,
-   "sz": 53620,
+   "sz": 53636,
    "cu": true
   },
   "models/wild/mallard.glb": {
@@ -7681,7 +7681,7 @@
    "h": 0.42,
    "w": 1.98,
    "dPal": 30,
-   "sz": 40784,
+   "sz": 40788,
    "cu": true
   },
   "models/wild/penguin.glb": {
@@ -7694,7 +7694,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 25708,
+   "sz": 25704,
    "cu": true
   },
   "models/wild/pig.glb": {
@@ -7707,7 +7707,7 @@
    "h": null,
    "w": null,
    "dPal": 31,
-   "sz": 51484,
+   "sz": 51516,
    "cu": true
   },
   "models/wild/pug.glb": {
@@ -7720,20 +7720,20 @@
    "h": null,
    "w": null,
    "dPal": 47,
-   "sz": 52816,
+   "sz": 52932,
    "cu": true
   },
   "models/wild/rabbit.glb": {
    "tris": 1585,
    "mats": 2,
-   "kb": 375,
+   "kb": 374,
    "tex": true,
    "anim": 7,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 383512,
+   "sz": 383476,
    "cu": true
   },
   "models/wild/raven.glb": {
@@ -7746,7 +7746,7 @@
    "h": null,
    "w": null,
    "dPal": 30,
-   "sz": 73164,
+   "sz": 73140,
    "cu": true
   },
   "models/wild/redcrab.glb": {
@@ -7759,7 +7759,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 149596,
+   "sz": 149628,
    "cu": true
   },
   "models/wild/reddeer.glb": {
@@ -7772,7 +7772,7 @@
    "h": null,
    "w": null,
    "dPal": 37,
-   "sz": 226492,
+   "sz": 226488,
    "cu": true
   },
   "models/wild/rhino.glb": {
@@ -7811,7 +7811,7 @@
    "h": null,
    "w": null,
    "dPal": 30,
-   "sz": 11340,
+   "sz": 11360,
    "cu": true
   },
   "models/wild/shark.glb": {
@@ -7837,7 +7837,7 @@
    "h": null,
    "w": null,
    "dPal": 23,
-   "sz": 51448,
+   "sz": 51468,
    "cu": true
   },
   "models/wild/shrike.glb": {
@@ -7850,7 +7850,7 @@
    "h": null,
    "w": null,
    "dPal": 30,
-   "sz": 33520,
+   "sz": 33548,
    "cu": true
   },
   "models/wild/snake.glb": {
@@ -7863,7 +7863,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 43652,
+   "sz": 43740,
    "cu": true
   },
   "models/wild/spermwhale.glb": {
@@ -7889,7 +7889,7 @@
    "h": null,
    "w": null,
    "dPal": 30,
-   "sz": 84456,
+   "sz": 84452,
    "cu": true
   },
   "models/wild/squirrel.glb": {
@@ -7902,7 +7902,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 42760,
+   "sz": 42768,
    "cu": true
   },
   "models/wild/tang.glb": {
@@ -7915,7 +7915,7 @@
    "h": null,
    "w": null,
    "dPal": 40,
-   "sz": 26324,
+   "sz": 26320,
    "cu": true
   },
   "models/wild/tortoise.glb": {
@@ -7941,7 +7941,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 92012,
+   "sz": 92024,
    "cu": true
   },
   "models/wild/tuna.glb": {
@@ -7960,14 +7960,14 @@
   "models/wild/wolf.glb": {
    "tris": 1962,
    "mats": 4,
-   "kb": 320,
+   "kb": 295,
    "tex": false,
    "anim": 24,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 64,
-   "sz": 327672,
+   "sz": 301960,
    "cu": true
   },
   "models/wild/zebra.glb": {
@@ -7980,7 +7980,7 @@
    "h": null,
    "w": null,
    "dPal": 28,
-   "sz": 135088,
+   "sz": 135204,
    "cu": true
   },
   "models/kit/ld_bench.glb": {
@@ -7995,7 +7995,7 @@
    "h": 0.53,
    "w": 0.81,
    "dPal": 0,
-   "sz": 8948,
+   "sz": 8936,
    "cu": false
   },
   "models/kit/ld_fence_iron.glb": {
@@ -8010,7 +8010,7 @@
    "h": 0.88,
    "w": 1,
    "dPal": 0,
-   "sz": 10132,
+   "sz": 10160,
    "cu": false
   },
   "models/kit/ld_lantern.glb": {
@@ -8025,7 +8025,7 @@
    "h": 0.39,
    "w": 0.24,
    "dPal": 0,
-   "sz": 9392,
+   "sz": 9384,
    "cu": false
   },
   "models/kit/ld_lightpost.glb": {
@@ -8040,7 +8040,7 @@
    "h": 1.27,
    "w": 0.46,
    "dPal": 0,
-   "sz": 10292,
+   "sz": 10296,
    "cu": false
   },
   "models/kit/ld_obelisk.glb": {
@@ -8055,7 +8055,7 @@
    "h": 1.01,
    "w": 0.35,
    "dPal": 0,
-   "sz": 6276,
+   "sz": 6280,
    "cu": false
   },
   "models/kit/ld_urn.glb": {
@@ -8070,7 +8070,7 @@
    "h": 0.38,
    "w": 0.26,
    "dPal": 0,
-   "sz": 8052,
+   "sz": 8068,
    "cu": false
   },
   "models/kit/ld_pillar.glb": {
@@ -8085,7 +8085,7 @@
    "h": 4,
    "w": 2.23,
    "dPal": 0,
-   "sz": 23612,
+   "sz": 23620,
    "cu": false
   },
   "models/kit/ld_statue_horse.glb": {
@@ -8100,7 +8100,7 @@
    "h": 5.85,
    "w": 3.38,
    "dPal": 40,
-   "sz": 36236,
+   "sz": 36232,
    "cu": false
   },
   "models/kit/ld_crystal_a.glb": {
@@ -8115,7 +8115,7 @@
    "h": 0.76,
    "w": 0.46,
    "dPal": 30,
-   "sz": 3048,
+   "sz": 3052,
    "cu": false
   },
   "models/kit/ld_crystal_b.glb": {
@@ -8160,7 +8160,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 50020,
+   "sz": 50048,
    "cu": false
   },
   "models/pets/corgi.glb": {
@@ -8175,7 +8175,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 60844,
+   "sz": 60840,
    "cu": false
   },
   "models/pets/cu.glb": {
@@ -8205,7 +8205,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 45728,
+   "sz": 45740,
    "cu": false
   },
   "models/pets/cuu.glb": {
@@ -8220,7 +8220,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 52584,
+   "sz": 52600,
    "cu": false
   },
   "models/pets/de.glb": {
@@ -8250,7 +8250,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 48688,
+   "sz": 48660,
    "cu": false
   },
   "models/pets/ga.glb": {
@@ -8258,14 +8258,14 @@
    "giay_phep": "CC0",
    "tris": 316,
    "mats": 1,
-   "kb": 47,
+   "kb": 48,
    "tex": true,
    "anim": 4,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 48592,
+   "sz": 48644,
    "cu": false
   },
   "models/pets/gau-do.glb": {
@@ -8280,7 +8280,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 61220,
+   "sz": 61232,
    "cu": false
   },
   "models/pets/heo.glb": {
@@ -8295,7 +8295,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 50212,
+   "sz": 50240,
    "cu": false
   },
   "models/pets/koala.glb": {
@@ -8303,14 +8303,14 @@
    "giay_phep": "CC0",
    "tris": 732,
    "mats": 1,
-   "kb": 52,
+   "kb": 51,
    "tex": true,
    "anim": 4,
    "skin": true,
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 52776,
+   "sz": 52732,
    "cu": false
   },
   "models/pets/ngua.glb": {
@@ -8325,7 +8325,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 45748,
+   "sz": 45764,
    "cu": false
   },
   "models/pets/nhim.glb": {
@@ -8340,7 +8340,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 51956,
+   "sz": 51984,
    "cu": false
   },
   "models/pets/ong.glb": {
@@ -8385,7 +8385,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 51140,
+   "sz": 51144,
    "cu": false
   },
   "models/pets/vit.glb": {
@@ -8400,7 +8400,7 @@
    "h": null,
    "w": null,
    "dPal": 0,
-   "sz": 59764,
+   "sz": 59744,
    "cu": false
   }
  }
