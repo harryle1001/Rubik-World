@@ -139,7 +139,7 @@ export function buildDetail(ctx, root, V) {
   V.hutPos.forEach((h, i) => { pot(h.su + 1.7, HOUSES[h.i].v + 3.3, 1.3, 0.9); if (i % 2 === 0) pot(h.su + 1.7, HOUSES[h.i].v - 3.3, 1.3, 0.9); });
 
   // 8 · thuyền thúng đan nan nằm nghiêng trên cát sạch + mái chèo (6, né bụi cỏ có sẵn quanh v=4)
-  [[-47.2, -0.4], [-35, -0.6], [-31.5, -0.2], [-22.5, -0.4], [-7.5, -0.5], [14.5, -0.4]].forEach(([v, du], i) => {
+  [[-47.2, -0.4], [-35, -0.6], [-31.5, -0.2], [-28.0, -0.5], [-11.0, -0.5], [14.5, -0.4]].forEach(([v, du], i) => {
     const u = su(v) + du, y = Math.max(0.05, gy(u, v) - 0.04), col = [COL.bamboo, COL.straw][i % 2]; take(u, v, 1.2);
     at(u, v, y, rnd() * TAU, () => {
       k.frame(0, 0.04, 0, 0, () => {
