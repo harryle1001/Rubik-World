@@ -38,7 +38,7 @@ export function createAutoQ({ low = 50, high = 57, prl, step = 1, crit: CK = 2.6
     if (fps < hi) { upT = 0; return false; }   // vùng trễ: giữ nguyên
     if ((upT += 0.5) < upWait) return false; upT = 0;
     if (q.k > 0) q.k--;
-    else if (q.level > (q.mode === 'fast' ? 2 : 0) && q.level < 3) setLevel(q.level - 1);
+    else if (q.level > (q.mode === 'fast' ? 2 : q.saver ? 1 : 0) && q.level < 3) setLevel(q.level - 1);
     else return false;
     lastUp = t; settle = 1; return true;
   }
