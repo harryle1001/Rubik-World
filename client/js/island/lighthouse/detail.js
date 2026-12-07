@@ -14,22 +14,29 @@ export function buildDetail(ctx, root) {
 
   // 0 · thềm cỏ nhiều màu (cỏ tươi, đồng cỏ vàng nắng, cỏ đậm) phủ sườn đá xám + khoảng sân cát quanh bậc đá + sàn gỗ sảnh tháp
   const patches = [
-    [-10, -7, 7.5, 5.5, COL.grassL], [-11, -1, 6.2, 4.8, COL.grass], [-6, -15, 7.2, 5.0, COL.meadow],
+    [-10.5, -7.5, 6.4, 5.0, COL.grassL], [-11, -1, 5.8, 4.8, COL.grass], [-6, -15, 7.2, 5.0, COL.meadow],
     [8, 12, 7.2, 5.0, COL.grassL], [13, -10, 6.0, 4.8, COL.leaf], [0, 14, 6.8, 5.0, COL.meadow],
     [-16, -12, 6.5, 5.2, COL.meadow], [-4, 19, 6.5, 4.5, COL.grass], [11, 16, 5.8, 4.2, COL.meadow],
     [-19, -9, 6.0, 5.0, COL.grassL], [2, -19, 6.2, 4.5, COL.grass], [16, 9, 5.2, 4.2, COL.meadow],
     [-12, 16, 6.2, 4.8, COL.leaf], [18, -7, 4.8, 4.0, COL.grassL],
     [-6, 11, 5.5, 4.5, COL.grass], [-1, 19, 6.0, 4.5, COL.leaf], [5, 19, 5.5, 4.2, COL.meadow],
     [13, 14, 5.2, 4.0, COL.grassL], [-12, -16, 5.8, 4.5, COL.leaf], [-16, -5, 5.5, 4.2, COL.meadow],
-    [7.5, 5.5, 5.0, 4.2, COL.meadow], [-15, 7, 5.5, 4.5, COL.meadow],
+    [8.8, 6.2, 4.4, 3.8, COL.meadow], [-15, 7, 5.5, 4.5, COL.meadow],
+    [-14, -15, 6.2, 4.8, COL.grassL], [14, 15, 5.8, 4.4, COL.meadow], [-18, 2, 5.2, 4.5, COL.grass], [3, 19, 5.8, 4.4, COL.grassL],
   ];
   patches.forEach(([e, n, rx, rz, c]) => k.patch(e, n, rx, rz, c, gy, 10, rnd() * TAU, 0.035));
-  k.patch(10.5, 0, 4.8, 2.2, COL.sand, gy, 10, 0, 0.012);
-  // sàn ván gỗ ấm trong sảnh tầng trệt (giữa thảm đỏ và cửa ra vào)
+  k.patch(10.5, 0, 4.6, 2.0, COL.stoneL, gy, 10, 0, 0.015);
+  k.patch(5.6, -8.5, 4.2, 3.2, COL.path, gy, 10, 0, 0.016);
+  // sàn đá nhẵn hình vành khăn (r = 2.08..4.52, né thảm đỏ r <= 2.1) phủ che cỏ Z-fighting của isleGeo + ván gỗ ấm tới ngưỡng cửa
   k.in('ground', () => {
-    for (let i = -3; i <= 3; i++) {
-      k.box(2.75, Y0 + 0.018, i * 0.44, 2.8, 0.016, 0.38, i % 2 ? COL.wood : COL.woodL);
+    for (let i = 0; i < 24; i++) {
+      const a0 = i / 24 * TAU, a1 = (i + 1) / 24 * TAU, r0 = 2.08, r1 = 4.52, yy = Y0 + 0.012;
+      k.quad([Math.cos(a0) * r0, yy, Math.sin(a0) * r0], [Math.cos(a1) * r0, yy, Math.sin(a1) * r0], [Math.cos(a1) * r1, yy, Math.sin(a1) * r1], [Math.cos(a0) * r1, yy, Math.sin(a0) * r1], COL.stoneL);
     }
+    for (let i = -5; i <= 5; i++) {
+      k.box(3.1, Y0 + 0.018, i * 0.42, 3.2, 0.016, 0.36, i % 2 ? COL.wood : COL.woodL);
+    }
+    k.box(4.78, Y0 + 0.022, 0, 0.45, 0.024, T.DOOR_W + 0.12, COL.stone);
   });
 
   // 0b · nội thất tầng trệt tháp hải đăng (khung cửa gỗ to + bản lề sắt, đèn bão, 4 khung tranh hải đồ, bàn gỗ, tủ gỗ, ghế, mô hình thuyền, sách)
@@ -53,20 +60,23 @@ export function buildDetail(ctx, root) {
       k.cyl(0, 0.12, 0, 0.03, 1.45, COL.wood, 5, 0.025, 0, 0, 0.08);
       k.cone(0, 0, 0, 0.16, 0.34, COL.straw, 6);
     });
-    // 2 đèn bão treo tường (trái cửa + trên tranh hải đồ bên phải)
+    // 2 đèn bão treo tường (trái cửa + trên tranh hải đồ bên phải, ánh vàng ấm rõ)
     const wallLantern = (ang, yh) => {
       const r = rIn(yh) - 0.16, lx = Math.cos(ang) * r, lz = Math.sin(ang) * r;
       k.frame(lx, Y0 + yh, lz, -ang - Math.PI / 2, () => {
-        k.box(0, 0.05, -0.06, 0.18, 0.28, 0.06, COL.woodD);
-        k.bar([0, 0.12, -0.04], [0, 0.12, 0.16], 0.04, COL.ironD);
-        k.cyl(0, -0.18, 0.16, 0.1, 0.05, COL.ironD, 6);
-        k.cone(0, 0.03, 0.16, 0.14, 0.1, COL.ironD, 6);
-        k.in('glow', () => k.cyl(0, -0.13, 0.16, 0.075, 0.18, COL.glow, 6, 0.085));
+        k.box(0, 0.04, -0.06, 0.2, 0.32, 0.06, COL.woodD);
+        k.bar([0, 0.14, -0.04], [0, 0.14, 0.18], 0.045, COL.ironD);
+        k.cyl(0, -0.22, 0.18, 0.11, 0.05, COL.ironD, 6);
+        k.cone(0, 0.05, 0.18, 0.15, 0.11, COL.ironD, 6);
+        k.in('glow', () => {
+          k.cyl(0, -0.17, 0.18, 0.085, 0.22, COL.orange, 6, 0.095);
+          k.ball(0, -0.06, 0.18, 0.08, COL.glow, 1, 1.2, 1, 5);
+        });
       });
     };
     wallLantern(-0.56, 2.15);
     wallLantern(stepAngle(1), 3.35);
-    // 4 khung tranh hải đồ treo ngay phía trên bảng số 1, 2, 3, 5
+    // 4 khung tranh hải đồ treo ngay phía trên bảng số 1, 2, 3, 5 (mô tả hải đăng, đảo, sóng biển)
     [
       [1, COL.teal, COL.red],
       [2, COL.blue, COL.grass],
@@ -75,16 +85,20 @@ export function buildDetail(ctx, root) {
     ].forEach(([n, bg, acc], idx) => {
       const a = stepAngle(n - 1), yh = n * T.RISE + 2.38, r = rIn(yh) - 0.07;
       k.frame(Math.cos(a) * r, Y0 + yh, Math.sin(a) * r, -a - Math.PI / 2, () => {
-        k.box(0, 0, 0, 0.64, 0.78, 0.06, COL.woodD);
-        k.box(0, 0, 0.03, 0.50, 0.64, 0.03, bg);
+        k.box(0, 0, 0, 0.68, 0.82, 0.06, COL.woodD);
+        k.box(0, 0, 0.03, 0.54, 0.68, 0.03, bg);
         if (idx === 0 || idx === 2) {
-          k.cone(0, -0.08, 0.05, 0.12, 0.34, acc, 5);
-          k.box(0, 0.02, 0.055, 0.14, 0.08, 0.02, COL.white);
+          k.box(0, -0.1, 0.048, 0.44, 0.12, 0.02, COL.blue);
+          k.cyl(0, -0.05, 0.055, 0.1, 0.28, COL.white, 6, 0.07);
+          k.cyl(0, 0.04, 0.058, 0.09, 0.09, acc, 6, 0.08);
+          k.cone(0, 0.23, 0.055, 0.09, 0.1, acc, 6);
         } else {
-          k.box(-0.06, 0.06, 0.05, 0.24, 0.2, 0.02, acc);
-          k.box(0.08, -0.06, 0.05, 0.2, 0.16, 0.02, COL.sand);
+          k.box(0, -0.1, 0.048, 0.44, 0.14, 0.02, COL.teal);
+          k.box(-0.06, 0.04, 0.05, 0.26, 0.18, 0.02, acc);
+          k.box(0.08, -0.02, 0.052, 0.22, 0.12, 0.02, COL.sand);
+          k.ball(0.14, 0.18, 0.05, 0.06, COL.yellow, 1, 1, 0.4, 5);
         }
-        k.box(0, -0.22, 0.05, 0.34, 0.05, 0.02, COL.creamL);
+        k.box(0, -0.24, 0.05, 0.36, 0.045, 0.02, COL.creamL);
       });
     });
     // bàn gỗ + ghế đẩu + sách + la bàn (dưới tranh 1-2, vòng trong r=2.75 không chắn cầu thang)
@@ -132,12 +146,15 @@ export function buildDetail(ctx, root) {
         for (const sx of [-0.52, 0.52]) k.box(sx, 0.2, 0, 0.09, 0.4, 0.32, COL.woodD);
       });
     });
-    // tay vịn gỗ bên phải bậc đá (nhìn thấy qua cửa mở giống concept)
+    // tay vịn gỗ & dây cờ ngoài cửa tháp (nhìn thấy qua cửa mở giống concept)
     k.bar([15.6, Y0 + 0.9, 1.45], [24.8, PIER.y + 0.9, 1.45], 0.08, COL.wood);
     for (let i = 0; i <= 4; i++) {
       const ex = 15.6 + i * 2.3, ey = Y0 + (PIER.y - Y0) * (i / 4);
       k.cyl(ex, ey - 0.1, 1.45, 0.06, 1.05, COL.woodD, 5);
     }
+    k.bar([6.2, Y0 + 0.85, 1.42], [14.8, Y0 + 0.85, 1.42], 0.075, COL.wood);
+    for (const ex of [6.4, 9.2, 12.0, 14.8]) k.cyl(ex, Y0 - 0.05, 1.42, 0.055, 0.96, COL.woodD, 5);
+    k.bunting([12.2, Y0 + 3.15, -1.6], [14.6, Y0 + 2.85, 1.5], 0.32, 8, [COL.red, COL.yellow, COL.blue, COL.orange]);
     // áo mặt tiền nhà ông Bảy (mái hiên gỗ trước cửa, bậu hoa, khung cửa sổ & ống khói)
     k.frame(HOUSE.e, Y0, HOUSE.n, HOUSE.ry, () => {
       k.box(0, 2.35, 2.45, 2.2, 0.12, 0.9, COL.roofD, 0, 0.22, 0);
@@ -202,8 +219,8 @@ export function buildDetail(ctx, root) {
     k.rock(e + 0.8 * s, -0.25, n - 0.5 * s, 0.85 * s, COL.rockM, false);
     k.foamRing(e, n, () => 2.2 * s, 14, 0.95, 0.045);
   });
-  k.foamRing(0, 0, a => { let r = edgeR(a) + 5; const ca = Math.cos(a), sa = Math.sin(a); while (r > 8 && gy(ca * r, sa * r) < 0.05) r -= 0.4; return r + 0.7; }, 44, 1.35, 0.045);
-  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.3; k.foamArc(0, 0, 34, 34, a, a + 0.52, 0.85, 8, 0.04); }
+  k.foamRing(0, 0, a => { let r = edgeR(a) + 5; const ca = Math.cos(a), sa = Math.sin(a); while (r > 8 && gy(ca * r, sa * r) < 0.05) r -= 0.4; return r + 0.35; }, 44, 1.15, 0.045);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.25, rad = 28 + (i % 3) * 3.5; k.foamArc(0, 0, rad, rad * 0.94, a, a + 0.3, 0.65, 6, 0.04); }
 
   // 7 · cây nhỏ triền đồi (16) + 165 bụi cây InstancedMesh dày (tỉ lệ màu concept: 53% sáng, 24% vừa, 14% vàng cỏ, 9% đậm) + 56 cỏ hoa dại + 8 hải âu
   { let n = 0, g = 0; while (n < 16 && g++ < 900) { const a = rnd() * TAU, r = 9 + rnd() * 15, e = Math.cos(a) * r, z = Math.sin(a) * r, y = gy(e, z); if (y < 2.4 || !free(e, z, 2.0) || Math.hypot(e - CRAG.e, z - CRAG.n) < CRAG.r + 1.0 || (e > 4 && e < 20 && Math.abs(z) < 5)) continue;

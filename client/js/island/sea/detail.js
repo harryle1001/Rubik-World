@@ -134,12 +134,12 @@ export function buildDetail(ctx, root, V) {
   });
 
   // 7 · chậu dừa kiểng (10): 4 ở cổng cầu tàu, 6 ở bậc lên nhà sàn
-  const pot = (u, v, y, s = 1) => { k.count('chau-dua'); at(u, v, y, rnd() * TAU, () => { k.cyl(0, 0, 0, 0.35 * s, 0.55 * s, COL.roofL, 8, 0.27 * s); k.cyl(0, 0.52 * s, 0, 0.37 * s, 0.06, COL.roofD, 8); k.in('soft', () => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; k.bar([0, 0.6 * s, 0], [Math.cos(a) * 0.62 * s, 1.02 * s, Math.sin(a) * 0.62 * s], 0.09, i % 2 ? COL.leaf : COL.leafD, 0.03); } k.bar([0, 0.6 * s, 0], [0, 1.3 * s, 0], 0.1, COL.leaf, 0.04); }); }); };
+  const pot = (u, v, y, s = 1) => { k.count('chau-dua'); at(u, v, y, rnd() * TAU, () => { k.cyl(0, 0, 0, 0.35 * s, 0.55 * s, COL.roofL, 7, 0.27 * s); k.cyl(0, 0.52 * s, 0, 0.37 * s, 0.06, COL.roofD, 7); k.in('soft', () => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; k.bar([0, 0.6 * s, 0], [Math.cos(a) * 0.55 * s, 0.96 * s, Math.sin(a) * 0.55 * s], 0.14, i % 2 ? COL.grassL : COL.leaf, 0.05); } k.ball(0, 0.82 * s, 0, 0.24 * s, COL.grassL, 1.1, 0.9, 1.1, 5); }); }); };
   for (const dv of [-2.4, 2.4]) { pot(PIER_U0 + 0.6, PIER_V + dv, gy(PIER_U0 + 0.6, PIER_V + dv)); pot(PIER_U0 + 2.6, PIER_V + dv * 0.62, DECK_Y, 0.9); }
   V.hutPos.forEach((h, i) => { pot(h.su + 1.7, HOUSES[h.i].v + 3.3, 1.3, 0.9); if (i % 2 === 0) pot(h.su + 1.7, HOUSES[h.i].v - 3.3, 1.3, 0.9); });
 
-  // 8 · thuyền thúng đan nan nằm nghiêng trên cát + mái chèo (6) + 2 xuồng gỗ nhỏ kéo lên mép nước
-  [[-47.2, -0.4], [-35, -0.6], [-31.5, -0.2], [-1.7, -0.6], [4.4, -0.3], [16.5, -0.4]].forEach(([v, du], i) => {
+  // 8 · thuyền thúng đan nan nằm nghiêng trên cát + mái chèo (6) + 2 xuồng gỗ nhỏ kéo lên mép nước (né bụi cỏ có sẵn ở v=4.4)
+  [[-47.2, -0.4], [-35, -0.6], [-31.5, -0.2], [-1.7, -0.6], [7.6, -0.5], [16.5, -0.4]].forEach(([v, du], i) => {
     const u = su(v) + du, y = Math.max(0.05, gy(u, v) - 0.04), col = [COL.bamboo, COL.straw][i % 2]; take(u, v, 1.2);
     at(u, v, y, rnd() * TAU, () => {
       k.frame(0, 0.04, 0, 0, () => {
@@ -172,22 +172,23 @@ export function buildDetail(ctx, root, V) {
       const s = 0.94 + rnd() * 0.46, [x, z] = P(u, v); addCol(u, v, 0.65 * s); k.palmInst(x, y - 0.1, z, s, rnd() * TAU, n % 8 === 0 ? COL.meadow : n % 3 === 0 ? COL.leaf : n % 2 ? COL.grass : COL.grassL); n++; } }
   { let n = 0, g = 0; while (n < 120 && g++ < 1700) { const v = -72 + rnd() * 102, u = su(v) - 7.5 - rnd() * 36, y = gy(u, v); if (y < 1.5 || !free(u, v, 1.0) || (u > -38 && u < -14 && v > -31 && v < -1)) continue;
       const [x, z] = P(u, v); k.bush(x, y - 0.05, z, 0.84 + rnd() * 0.68, rnd() * TAU, n % 12 === 0 ? COL.leafD : n % 5 === 0 ? COL.meadow : n % 2 ? COL.grassL : COL.grass); n++; } }
-  { let n = 0, g = 0; while (n < 56 && g++ < 700) { const v = -70 + rnd() * 100, u = su(v) - 5.5 - rnd() * 25, y = gy(u, v); if (y < 1.4 || !free(u, v, 0.8)) continue; k.tuft(...P(u, v).slice(0, 1), y - 0.03, P(u, v)[1], 0.78 + rnd() * 0.34, [COL.yellowF, COL.whiteF, COL.pink]); n++; } }
+  { let n = 0, g = 0; while (n < 56 && g++ < 700) { const v = -70 + rnd() * 100, u = su(v) - 5.5 - rnd() * 25, y = gy(u, v); if (y < 1.4 || !free(u, v, 1.1) || Math.hypot(u + 10.5, v - 4.5) < 4.5) continue; k.tuft(...P(u, v).slice(0, 1), y - 0.03, P(u, v)[1], 0.78 + rnd() * 0.34, [COL.yellowF, COL.whiteF, COL.pink]); n++; } }
 
-  // 12 · 6 thuyền cá & xuồng neo dọc hai bên cầu tàu + viền bọt sóng trắng dọc bờ vịnh
+  // 12 · 6 thuyền cá & xuồng neo dọc hai bên cầu tàu + viền bọt sóng trắng dọc bờ vịnh & chân nhà sàn
   [
-    [10, PIER_V - 4.2, 0.12, 4.8, COL.blue, COL.creamL, COL.red],
-    [21, PIER_V + 4.4, -0.15, 5.2, COL.red, COL.white, COL.yellow],
-    [29, PIER_V - 4.5, 0.08, 4.4, COL.teal, COL.creamL, COL.orange],
-    [33, PIER_V + 4.8, 0.2, 4.6, COL.blue, COL.white, COL.red],
+    [10, PIER_V - 4.2, 0.12, 5.4, COL.blue, COL.creamL, COL.red],
+    [21, PIER_V + 4.4, -0.15, 5.8, COL.red, COL.white, COL.yellow],
+    [29, PIER_V - 4.5, 0.08, 5.0, COL.teal, COL.creamL, COL.orange],
+    [33, PIER_V + 4.8, 0.2, 5.2, COL.blue, COL.white, COL.red],
   ].forEach(([u, v, ry, len, h, cb, ac]) => k.fishingBoat(-v, -0.05, u, ry, len, h, cb, ac));
   [[15, PIER_V + 3.6, 0.25, COL.wood, COL.red], [25, PIER_V - 3.6, -0.2, COL.woodL, COL.blue]].forEach(([u, v, ry, h, ac]) => {
     at(u, v, -0.04, ry, () => k.in('soft', () => { k.box(0, 0.08, 0, 1.0, 0.3, 2.8, h); k.box(0, 0.24, 0, 0.84, 0.06, 2.0, COL.woodL); k.box(0, 0.28, 0, 0.88, 0.06, 0.3, ac); }));
   });
-  for (let v = -64; v <= 22; v += 14) {
-    const u = su(v) + 1.2, [x, z] = P(u, v);
-    k.foamArc(x, z, 6.5, 1.4, -0.5, 0.5, 0.8, 8, 0.045);
+  for (let v = -64; v <= 22; v += 9) {
+    const u = su(v) + 0.6, [x, z] = P(u, v);
+    k.foamArc(x, z, 5.5, 1.1, -0.55, 0.55, 0.75, 7, 0.05);
   }
+  V.hutPos.forEach(h => { const [x, z] = P(h.u, HOUSES[h.i].v); k.foamArc(x, z, 3.6, 3.6, -0.9, 0.9, 0.55, 6, 0.05); });
   k.count('khu', 0);
   return k.finish(root, { khu: 'lang-chai' });
 }

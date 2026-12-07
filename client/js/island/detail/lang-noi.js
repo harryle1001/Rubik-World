@@ -135,7 +135,8 @@ export function buildDetail(ctx, root) {
   for (const [a, f, ry] of [[-12, 18, 0.2], [14, -14, -0.3], [-16, -16, 0.4]]) {
     const [rx2, rz2] = W(a, f), cs = [COL.red, COL.yellow, COL.blue, COL.green];
     k.frame(rx2, 0.04, rz2, face + ry, () => k.in('soft', () => {
-      for (let ix = 0; ix < 2; ix++) for (let iz = 0; iz < 2; iz++) k.box((ix - 0.5) * 1.45, 0, (iz - 0.5) * 1.45, 1.38, 0.16, 1.38, cs[(ix * 2 + iz) % 4]);
+      k.box(0, -0.02, 0, 3.15, 0.14, 3.15, COL.woodD);
+      for (let ix = 0; ix < 2; ix++) for (let iz = 0; iz < 2; iz++) k.box((ix - 0.5) * 1.42, 0.04, (iz - 0.5) * 1.42, 1.32, 0.12, 1.32, cs[(ix * 2 + iz) % 4]);
     }));
   }
   walk.forEach((w, i) => {   // thang gỗ nhỏ bên mép đảo phụ xuống nước
@@ -169,9 +170,9 @@ export function buildDetail(ctx, root) {
       k.rock(ix + Math.cos(ang) * (r * 0.82), 0.12, iz + Math.sin(ang) * (r * 0.82), 0.55 + rnd() * 0.45, COL.rockL, true);
     }
     if (idx < 2) k.umbrella(ix + 1.2, 0.78, iz - 0.8, 1.25, 2.1, idx ? COL.yellow : COL.red, COL.white, 0.08);
-    k.foamRing(ix, iz, () => r + 1.6 + Math.sin(rnd() * 2) * 0.2, 18, 0.9, 0.045);
+    k.foamRing(ix, iz, () => r + 1.4 + Math.sin(rnd() * 2) * 0.2, 18, 0.85, 0.045);
   });
-  for (let i = 0; i < 6; i++) { const a0 = i / 6 * TAU + 0.15; k.foamArc(cx, cz, 41 + (i % 2) * 5, 38 + (i % 3) * 4, a0, a0 + 0.55, 0.85, 8, 0.04); }
+  for (let i = 0; i < 8; i++) { const a0 = i / 8 * TAU + 0.15, rad = 36 + (i % 3) * 6; k.foamArc(cx, cz, rad, rad * 0.9, a0, a0 + 0.28, 0.55, 6, 0.04); }
 
   return k.finish(root, { khu: 'E' });
 }
