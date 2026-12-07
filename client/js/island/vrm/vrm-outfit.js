@@ -144,7 +144,7 @@ export function dressVrm(vrm, model, opt = {}) {
     else {
       const t = smooth(hips.y, hemY, y), c = Math.cos(th), s = Math.sin(th);
       if (opt.aodai) {
-        const k = smooth(0, 0.2, t), bi = c >= 0 ? aodaiFlaps.iF : aodaiFlaps.iB;
+        const k = smooth(0, 0.12, t), bi = c >= 0 ? aodaiFlaps.iF : aodaiFlaps.iB;
         w[bi] = k; w[iH] = 1 - k;
       } else if (c >= 0) {
         const k = 0.5 * smooth(0, 0.618, t) * smooth(0.1, 0.8, c); w[s >= 0 ? iLL : iRL] = k; w[iH] = 1 - k;   // vạt trước theo đùi

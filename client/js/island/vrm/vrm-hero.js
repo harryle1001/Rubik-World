@@ -110,15 +110,15 @@ export async function loadVrmHero(look = {}, opt = {}) {
       b.getWorldPosition(_fv); F.hips.worldToLocal(_fv);
       _fl.copy(_fv).sub(F.pF);
       const duF = -_fl.dot(F.up), dfF = _fl.dot(F.fwd);
-      if (duF > 0.08 * F.S) {
-        const t = Math.min(1, duF / F.flapLen), zF = F.zf0 + (F.zf1 - F.zf0) * t;
-        if (dfF + r > zF) wantF = Math.max(wantF, Math.atan2(dfF + r, duF) - Math.atan2(zF, duF));
+      if (duF > 0.06 * F.S) {
+        const t = Math.min(1, duF / F.flapLen), zF = (F.zf0 + (F.zf1 - F.zf0) * t) * 0.7;
+        if (dfF + r > zF) wantF = Math.max(wantF, (Math.atan2(dfF + r, duF) - Math.atan2(zF, duF)) * 1.18);
       }
       _fl.copy(_fv).sub(F.pB);
       const duB = -_fl.dot(F.up), dbB = -_fl.dot(F.fwd);
-      if (duB > 0.08 * F.S) {
-        const t = Math.min(1, duB / F.flapLen), zB = F.zb0 + (F.zb1 - F.zb0) * t;
-        if (dbB + r > zB) wantB = Math.max(wantB, Math.atan2(dbB + r, duB) - Math.atan2(zB, duB));
+      if (duB > 0.06 * F.S) {
+        const t = Math.min(1, duB / F.flapLen), zB = (F.zb0 + (F.zb1 - F.zb0) * t) * 0.72;
+        if (dbB + r > zB) wantB = Math.max(wantB, (Math.atan2(dbB + r, duB) - Math.atan2(zB, duB)) * 1.15);
       }
     }
     wantF = Math.min(1.15, wantF); wantB = Math.min(1.15, wantB);

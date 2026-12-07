@@ -281,11 +281,11 @@ const D2 = {
   'cape-ao-dai'(K) {   // Áo dài xanh lam: thân kín, cổ đứng viền đồng, 2 tà phẳng (tà trước theo hông, tà sau lượn), khuy chéo
     const s = K.S;
     if (K.isChibi) {   // nhân vật học sinh (chibi): áo bọc kín sơ mi/khăn đỏ/tay ngắn, 2 tà cong bọc ngoài váy xếp ly
-      const cz = K.chestZ, yT = K.neckY + 0.028 * s, yB = K.hipsY - 0.07 * s, rT = 0.135 * s, rSh = 0.215 * s, rB = 0.215 * s, sz = 0.62;
+      const cz = K.chestZ + 0.016 * s, yT = K.neckY + 0.028 * s, yB = K.hipsY - 0.07 * s, rT = 0.135 * s, rSh = 0.215 * s, rB = 0.215 * s, sz = 0.74;
       const out = [
         { b: 'chest', kind: 'shell', g: shell({ yT, yB, rT, rSh, ySh: K.shY - 0.02 * s, rB, cz, th: 2 * PI, nA: 24, nY: 8, sz, col: C('rubikB') }) },
-        { b: 'chest', kind: 'shell', g: shell({ yT: K.neckY + 0.072 * s, yB: K.neckY - 0.03 * s, rT: 0.095 * s, rB: 0.132 * s, th: 2 * PI, nA: 14, nY: 1, cz, sz: 0.78, col: sh('rubikB', 0.618) }) },
-        { b: 'chest', g: part(new THREE.TorusGeometry(0.095 * s, 0.005 * s, 3, 14), C('brass'), M(0, K.neckY + 0.072 * s, cz, PI / 2, 0, 0, 1, 0.78, 1)) },
+        { b: 'chest', kind: 'shell', g: shell({ yT: K.neckY + 0.072 * s, yB: K.neckY - 0.03 * s, rT: 0.095 * s, rB: 0.132 * s, th: 2 * PI, nA: 14, nY: 1, cz: K.chestZ, sz: 0.78, col: sh('rubikB', 0.618) }) },
+        { b: 'chest', g: part(new THREE.TorusGeometry(0.095 * s, 0.005 * s, 3, 14), C('brass'), M(0, K.neckY + 0.072 * s, K.chestZ, PI / 2, 0, 0, 1, 0.78, 1)) },
       ];
       for (const [bU, bF, pA, pE, pW] of [['upperArmL', 'foreL', K.armL, K.elbL, K.wriL], ['upperArmR', 'foreR', K.armR, K.elbR, K.wriR]]) {
         if (pA && pE) out.push({ b: bU, g: rod(pA, pE, 0.08 * s, C('rubikB'), 10) });
