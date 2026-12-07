@@ -139,7 +139,7 @@ function paintGround(terrain, renderer, maps) {
 
 export function createMeadow(ctx) {
   const { scene, terrain, camera, renderer } = ctx, MOB = CFG.isMobile;
-  const R = MOB ? 21 : 34, S = R * 2, N = MOB ? 10946 : 46368;   // bán kính, cạnh ô lặp, số cụm (Fibonacci)
+  const R = MOB ? 17 : 26, S = R * 2, N = MOB ? 4181 : 17711;   // bán kính, cạnh ô lặp, số cụm (Fibonacci — giảm 62 % overdraw mà vẫn phủ dày quanh người chơi)
   const maps = bakeMaps(terrain), atlas = paintAtlas();
   paintGround(terrain, renderer, maps);
 

@@ -48,6 +48,11 @@ export async function scatterModel(scene, name, transforms, cell = 0) {
 // = 1 draw call / ô (trước: 1 draw call cho MỖI vật liệu, cả ở pass bóng). Chỉ gộp khi các phần không có texture,
 // không trong suốt, không phát sáng, cùng mặt vẽ → hình ảnh y hệt (toon nhân màu vật liệu × màu đỉnh như nhau).
 const baked = new Map();
+const bakedMats = new Map();
+function bakedMat(side) {
+  if (!bakedMats.has(side)) bakedMats.set(side, new THREE.MeshToonMaterial({ name: 'baked-toon-' + side, color: 0xffffff, vertexColors: true, gradientMap, side }));
+  return bakedMats.get(side);
+}
 function bakeParts(name, parts) {
   if (parts.length < 2) return parts;
   if (baked.has(name)) return baked.get(name);
@@ -69,7 +74,7 @@ function bakeParts(name, parts) {
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); geo.setIndex(new THREE.BufferAttribute(I, 1));
   if (parts.some(p => !p.geometry.attributes.normal)) geo.computeVertexNormals();
   geo.computeBoundingSphere();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ name: 'baked-' + name, color: 0xffffff, vertexColors: true, gradientMap, side: m0.side }));
+  const mesh = new THREE.Mesh(geo, bakedMat(m0.side));
   mesh.geometry.userData.shared = true; const out = [mesh]; baked.set(name, out); return out;
 }
 

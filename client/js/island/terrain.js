@@ -335,14 +335,14 @@ export function createTerrain(scene) {
     m.computeBoundingSphere(); m.receiveShadow = true; scene.add(m); grass.push({ m, x: cx / list.length, z: cz / list.length });
   }
 
-  let lodT = 0, viewT = 0; const lodQ = []; const state = { grassDist: CFG.isMobile ? 45 : 65, treeDist: CFG.isMobile ? 34 : 44, shadows: true, high: false, camera: null };
+  let lodT = 0, viewT = 0; const lodQ = []; const state = { grassDist: CFG.isMobile ? 30 : 42, treeDist: CFG.isMobile ? 28 : 36, shadows: true, high: false, camera: null };
   const _d = new THREE.Vector3();
   // hình nón nhìn từ camera (ocean.js gán state.camera); nhìn gần thẳng đứng / bay cao → tắt lọc
   function aim(player) {
     const cam = state.camera; if (!cam) return false;
     cam.getWorldDirection(_d); const L = Math.hypot(_d.x, _d.z), was = view.cos;
     if (Math.abs(_d.y) > 0.8 || L < 0.3 || cam.position.y - player.y > 34) { view.cos = -2; return was > -1; }
-    const half = Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + 0.55, yaw = Math.atan2(_d.x, _d.z);
+    const half = Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + 0.25, yaw = Math.atan2(_d.x, _d.z);
     const turned = was < -1 || Math.abs(Math.atan2(Math.sin(yaw - view.yaw), Math.cos(yaw - view.yaw))) > 0.21;
     if (!turned) return false;
     view.dx = _d.x / L; view.dz = _d.z / L; view.x = cam.position.x - view.dx * 5; view.z = cam.position.z - view.dz * 5; view.yaw = yaw; view.cos = Math.cos(Math.min(half, Math.PI)); return true;

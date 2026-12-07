@@ -9,6 +9,7 @@ import { gradientMap, addOutline } from './style.js';
 import { mergeGeos } from './terrain.js';
 import { TOWN_Y, BLOCKS, EXTRA, PHI, FIB, ISLAND_R, TOWN_DISC, zoneAngle, meadowAt, lagoonDist } from './layout.js';
 import { placeKit } from './kit.js';
+import { loadModel } from './models.js';
 import { applyBaked } from './baked.js';
 
 const AIR = EXTRA.find(e => e.id === 'K').r;                // khu sân bay [x0,z0,x1,z1]
@@ -63,7 +64,8 @@ const STYLES = {
 };
 
 // Máy bay mũi hướng +Z, bánh chạm đất ở y = 0. Trả về { group, prop, disc, seat }
-function makePlane(st, pilot = false) {
+const discMat = new THREE.MeshBasicMaterial({ color: '#e8e2d0', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+function makePlane(st, pilot = false, far = false) {
   const p = [], { body, wing, trim, strut } = st, dark = '#2b2b30', wood = '#7a4a26', cream = '#efe3c2';
   // thân thuôn: mũi to, đuôi nhỏ
   p.push(part(cyl(0.56, 0.22, 5.2, 10), body, 0, 1.05, -0.2, Math.PI / 2));
@@ -113,15 +115,18 @@ function makePlane(st, pilot = false) {
     p.push(part(new THREE.SphereGeometry(0.28, 8, 6, 0, Math.PI * 2, 0, 1.7), '#6b4226', 0, 1.92, -0.02));
     p.push(part(box(0.44, 0.09, 0.08), '#333', 0, 1.92, 0.24)); p.push(part(box(0.5, 0.25, 0.4), '#f2f2f2', 0, 1.6, 0));
   }
-  const g = new THREE.Group(), m = meshOf(p); g.add(m);
+  const g = new THREE.Group(), m = meshOf(p, vmat, !far); if (far) m.castShadow = false; g.add(m);
   // cánh quạt (quay) + đĩa mờ khi quay nhanh
   const prop = meshOf([part(box(0.14, 2.3, 0.07), wood, 0, 0, 0), part(new THREE.ConeGeometry(0.2, 0.45, 8), trim, 0, 0, 0.18, Math.PI / 2)], vmat, false);
-  prop.position.set(0, 1.05, 2.98); g.add(prop);
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.15, 18), new THREE.MeshBasicMaterial({ color: '#e8e2d0', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
+  prop.castShadow = false; prop.receiveShadow = false; prop.position.set(0, 1.05, 2.98); g.add(prop);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.15, 16), discMat);
   disc.position.set(0, 1.05, 3.0); g.add(disc);
   // đèn hàng hải đầu cánh: đỏ trái (+x), xanh phải (-x)
-  const wy = st.kind === 'bi' ? 2.15 : st.kind === 'sea' ? 1.75 : 0.72, wx = st.kind === 'bi' ? 4.15 : 4.35;
-  g.add(meshOf([part(new THREE.SphereGeometry(0.12, 6, 4), '#ff3a2a', wx, wy, 1), part(new THREE.SphereGeometry(0.12, 6, 4), '#2aff6a', -wx, wy, 1)], lampMat, false));
+  if (!far) {
+    const wy = st.kind === 'bi' ? 2.15 : st.kind === 'sea' ? 1.75 : 0.72, wx = st.kind === 'bi' ? 4.15 : 4.35;
+    const nav = meshOf([part(new THREE.SphereGeometry(0.12, 6, 4), '#ff3a2a', wx, wy, 1), part(new THREE.SphereGeometry(0.12, 6, 4), '#2aff6a', -wx, wy, 1)], lampMat, false);
+    nav.castShadow = false; nav.receiveShadow = false; g.add(nav);
+  }
   g.scale.setScalar(1.35); g.rotation.order = 'YXZ';
   return { group: g, prop, disc, style: st, seat: new THREE.Vector3(0, 0.95, -0.05) };
 }
@@ -167,19 +172,59 @@ export function createAircraft(ctx) {
     // nhà chứa máy bay + kho bảo dưỡng: model CC0 Kenney City Kit Industrial (cửa quay ra đường băng), va chạm như cũ
     for (const hx of [AIR[0] + 20, AIR[0] + 42]) ctx.boxes && ctx.boxes.push({ x0: hx - 7, z0: AIR[1] - 4.2, x1: hx + 7, z1: AIR[1] + 12, top: GY + 10.5 });
     ctx.boxes && ctx.boxes.push({ x0: AIR[0] + 53.4, z0: AIR[1] - 5, x1: AIR[0] + 62.6, z1: AIR[1] + 5.6, top: GY + 6.5 });
-    const K = (n, l, sh = false) => placeKit(scene, n, l, { shadow: sh });
+    const airProps = new THREE.Group(); airProps.name = 'airport-props'; air.add(airProps);
+    const K = (n, l, sh = false) => placeKit(airProps, n, l, { shadow: sh });
     K('air_hangar', [[AIR[0] + 20, GY, AIR[1] + 4, 12.3, Math.PI], [AIR[0] + 42, GY, AIR[1] + 4, 12.3, Math.PI]], true);
     K('air_hangar_b', [[AIR[0] + 58, GY, AIR[1] + 0.3, 8.9, Math.PI]], true);
     K('air_fuel_tank', [[AIR[0] + 5, GY, AIR[1] + 1, 6.2, Math.PI / 2], [AIR[0] + 9.2, GY, AIR[1] + 1, 6.2, Math.PI / 2]], true);
-    K('air_container_a', [[AIR[0] + 5, GY, AIR[1] + 10, 6.8, Math.PI / 2], [AIR[0] + 5, GY + 2.4, AIR[1] + 10, 6.8, Math.PI / 2 + 0.06]]);
-    K('air_container_c', [[AIR[0] + 5, GY, AIR[1] + 13, 6.8, Math.PI / 2]]);
-    K('vehicle_tractor', [[AIR[0] + 30.5, GY, AIR[1] + 17, 1.5, -0.4]]);
-    K('vehicle_truck_flat', [[AIR[0] + 52.5, GY, AIR[1] + 15, 1.7, Math.PI / 2]]);
-    K('vehicle_firetruck', [[AIR[0] + 76, GY, AIR[1] + 11, 1.8, Math.PI]]);
-    K('vehicle_van', [[AIR[0] + 84, GY, AIR[1] + 13, 1.6, Math.PI / 2], [AIR[0] + 108.5, GY, AIR[1] + 13.5, 1.6, -Math.PI / 2]]);
-    K('vehicle_delivery', [[AIR[0] + 66, GY, AIR[1] + 8.5, 1.6, Math.PI]]);
-    K('prop_traffic_cone', [[AIR[0] + 16, GY, AIR[1] + 25, 1], [AIR[0] + 24, GY, AIR[1] + 25, 1], [AIR[0] + 38, GY, AIR[1] + 25, 1], [AIR[0] + 46, GY, AIR[1] + 25, 1]]);
-    K('prop_light_apron', [AIR[0] + 10, AIR[0] + 31, AIR[0] + 53, AIR[0] + 79].map(x => [x, GY, AIR[1] + 5.2, 12, Math.PI / 2]));
+    // gộp 9 cụm xe cộ / container / cọc tiêu / đèn sân đỗ thành 1 mesh tĩnh (giảm ~25–30 draw call tại sân bay)
+    const staticProps = [
+      ['air_container_a', [[AIR[0] + 5, GY, AIR[1] + 10, 6.8, Math.PI / 2], [AIR[0] + 5, GY + 2.4, AIR[1] + 10, 6.8, Math.PI / 2 + 0.06]]],
+      ['air_container_c', [[AIR[0] + 5, GY, AIR[1] + 13, 6.8, Math.PI / 2]]],
+      ['vehicle_tractor', [[AIR[0] + 30.5, GY, AIR[1] + 17, 1.5, -0.4]]],
+      ['vehicle_truck_flat', [[AIR[0] + 52.5, GY, AIR[1] + 15, 1.7, Math.PI / 2]]],
+      ['vehicle_firetruck', [[AIR[0] + 76, GY, AIR[1] + 11, 1.8, Math.PI]]],
+      ['vehicle_van', [[AIR[0] + 84, GY, AIR[1] + 13, 1.6, Math.PI / 2], [AIR[0] + 108.5, GY, AIR[1] + 13.5, 1.6, -Math.PI / 2]]],
+      ['vehicle_delivery', [[AIR[0] + 66, GY, AIR[1] + 8.5, 1.6, Math.PI]]],
+      ['prop_traffic_cone', [[AIR[0] + 16, GY, AIR[1] + 25, 1], [AIR[0] + 24, GY, AIR[1] + 25, 1], [AIR[0] + 38, GY, AIR[1] + 25, 1], [AIR[0] + 46, GY, AIR[1] + 25, 1]]],
+      ['prop_light_apron', [AIR[0] + 10, AIR[0] + 31, AIR[0] + 53, AIR[0] + 79].map(x => [x, GY, AIR[1] + 5.2, 12, Math.PI / 2])],
+    ];
+    Promise.all(staticProps.map(async ([nm, list]) => {
+      const mdl = await loadModel('kit/' + nm); if (!mdl) return null;
+      mdl.updateMatrixWorld(true);
+      const meshes = []; mdl.traverse(o => { if (o.isMesh && o.geometry.attributes.position) meshes.push(o); });
+      const bakeOk = meshes.length && meshes.every(o => { const m = o.material; return !Array.isArray(m) && !m.map && !m.transparent && !(m.alphaTest > 0) && (!m.emissive || m.emissive.getHex() === 0); });
+      if (!bakeOk) { K(nm, list, false); return null; }
+      const out = [], o3 = new THREE.Object3D();
+      for (const [x, y, z, s = 1, ry = 0] of list) {
+        o3.position.set(x, y, z); o3.rotation.set(0, ry, 0); o3.scale.setScalar(s); o3.updateMatrix();
+        for (const sub of meshes) {
+          let g = sub.geometry.index ? sub.geometry.toNonIndexed() : sub.geometry.clone();
+          const mat4 = new THREE.Matrix4().multiplyMatrices(o3.matrix, sub.matrixWorld);
+          g.applyMatrix4(mat4);
+          for (const k of Object.keys(g.attributes)) if (!/^(position|normal|color)$/.test(k)) g.deleteAttribute(k);
+          if (!g.attributes.normal) g.computeVertexNormals();
+          const pa = g.attributes.position, ca = g.attributes.color, mc = sub.material.color || new THREE.Color(1, 1, 1);
+          const cols = new Float32Array(pa.count * 3);
+          for (let i = 0; i < pa.count; i++) {
+            cols[i * 3] = ca ? ca.getX(i) * mc.r : mc.r;
+            cols[i * 3 + 1] = ca ? ca.getY(i) * mc.g : mc.g;
+            cols[i * 3 + 2] = ca ? ca.getZ(i) * mc.b : mc.b;
+          }
+          g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+          out.push(g);
+        }
+      }
+      return out;
+    })).then(groups => {
+      const all = groups.flat().filter(Boolean);
+      if (!all.length) return;
+      const mg = mergeGeos(all);
+      for (const g of all) g.dispose();
+      const mm = new THREE.Mesh(mg, new THREE.MeshToonMaterial({ color: '#ffffff', vertexColors: true, gradientMap }));
+      mm.name = 'airport-props-merged'; mm.castShadow = false; mm.receiveShadow = true;
+      airProps.add(mm);
+    });
     // tháp điều khiển
     const tx = AIR[0] + 70, tz = AIR[1] + 5;
     p.push(part(cyl(2.2, 2.6, 11, 10), '#efe6d0', tx, GY + 5.5, tz)); p.push(part(cyl(2.3, 2.3, 0.4, 10), '#c8302a', tx, GY + 3, tz));
@@ -245,7 +290,7 @@ export function createAircraft(ctx) {
     (t, o) => (o[0] = CENTER[0] + Math.cos(-t) * 230, o[1] = 92, o[2] = CENTER[1] + Math.sin(-t) * 165, o),
   ];
   const AI = ['nghe', 'hailau', 'tim', 'luc', 'hoanggia'].slice(0, mobile ? 4 : 5).map((k, i) => {
-    const pl = makePlane(STYLES[k], true); pl.route = routes[i]; pl.t = i * 1.7; pl.speed = 20 + i * 2.5; pl.roll = 0; pl.spin = 0;
+    const pl = makePlane(STYLES[k], true, true); pl.route = routes[i]; pl.t = i * 1.7; pl.speed = 20 + i * 2.5; pl.roll = 0; pl.spin = 0;
     scene.add(pl.group); planes.push(pl); return pl;
   });
 
@@ -524,9 +569,11 @@ export function createAircraft(ctx) {
     }
   }
 
+  const airCx = (AIR[0] + AIR[2]) / 2, airCz = (AIR[1] + AIR[3]) / 2, airPropsRef = air.getObjectByName('airport-props');
   let welcomed = false; const RA = [0, 0, 0], RB = [0, 0, 0];
   function update(dt, t) {
     if (!eng) initSound();
+    if (airPropsRef) airPropsRef.visible = Math.hypot(camera.position.x - airCx, camera.position.z - airCz) < 233;
     // máy bay AI bay theo quỹ đạo, nghiêng cánh khi rẽ
     for (const pl of AI) {
       const a = pl.route(pl.t, RA), b = pl.route(pl.t + 0.01, RB), len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 0.01;
@@ -536,7 +583,7 @@ export function createAircraft(ctx) {
       pl.roll += (Math.max(-0.8, Math.min(0.8, -dh / Math.max(dt, 1e-3) * 1.2)) - pl.roll) * Math.min(1, dt * 2);
       pl.group.position.set(a[0], a[1], a[2]); pl.group.rotation.set(-pt, hd, pl.roll); pl.spin = 45;
     }
-    for (const pl of planes) { pl.prop.rotation.z += pl.spin * dt; pl.disc.visible = pl.spin > 20; if (pl.parked) pl.spin = Math.max(0, pl.spin - dt * 20); }
+    for (const pl of planes) { if (pl.spin > 0) pl.prop.rotation.z += pl.spin * dt; pl.disc.visible = pl.spin > 20; if (pl.parked && pl.spin > 0) pl.spin = Math.max(0, pl.spin - dt * 20); }
     if (ctx._sock) ctx._sock.rotation.y = 0.4 + Math.sin(t * 0.7) * 0.25;
     updateBirds(dt, t); if (auto.length) flyAuto(dt);
     if (me) { fovBack = true; fly(dt, t); if (me) drawRings(t); if (phase === 'fly') ctx.offer('🛬 Hạ cánh', land, 9); return; }

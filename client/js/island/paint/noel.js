@@ -104,16 +104,16 @@ export function createNoel(ctx) {
     bag.add(tier(r * 0.74, h * 0.7, K, 0.2, 0.62), (x, y, z, f) => f % 2 ? C.snow : C.snow2, T.x, yb + h * 0.3 + 0.05, T.z, tw);            // tuyết phủ nửa trên mỗi tầng
     for (let k = 0; k < K; k++) {                                                                                                           // mũi lá: quả châu xen bóng đèn
       const a = -tw - k / K * Math.PI * 2, x = T.x + Math.cos(a) * r * 0.97, z = T.z + Math.sin(a) * r * 0.97, y = yb - h * 0.1;
-      if ((k + i) % 2 === 0) bag.add(new THREE.IcosahedronGeometry(0.17 - i * 0.008, 1), RUBIK[(k + i * 2) % 6], x, y - 0.2, z); else bulb(x, y - 0.08, z, null, 1.25);
+      if ((k + i) % 2 === 0) bag.add(new THREE.IcosahedronGeometry(0.17 - i * 0.008, 0), RUBIK[(k + i * 2) % 6], x, y - 0.2, z); else bulb(x, y - 0.08, z, null, 1.25);
       const a2 = a - Math.PI / K; bulb(T.x + Math.cos(a2) * r * 0.74, yb + h * 0.1, T.z + Math.sin(a2) * r * 0.74, WARM, 0.9);            // hốc giữa 2 mũi: đèn vàng ấm
     }
   }
   for (let i = 0; i < 144; i++) { const t = i / 144, y = y0 + 0.5 + t * (H - y0 - 1.3), r = (T.R * (1 - (y - y0) / (H - y0)) + 0.1) * 0.86, a = i * 0.26; bulb(T.x + Math.cos(a) * r, ty + y, T.z + Math.sin(a) * r, RUBIK[Math.floor(i / 3) % 6], 0.85); }   // dây đèn xoắn ốc
   // đường ray tròn + tà vẹt
-  for (const dr of [-0.22, 0.22]) bag.add(new THREE.TorusGeometry(T.rail + dr, 0.035, 5, 89).rotateX(Math.PI / 2), C.iron, T.x, ty + 0.2, T.z);
+  for (const dr of [-0.22, 0.22]) bag.add(new THREE.TorusGeometry(T.rail + dr, 0.035, 4, 48).rotateX(Math.PI / 2), C.iron, T.x, ty + 0.2, T.z);
   for (let i = 0; i < FIB[9]; i++) { const a = i / FIB[9] * Math.PI * 2; bag.add(new THREE.BoxGeometry(0.66, 0.05, 0.11), C.wood, T.x + Math.cos(a) * T.rail, ty + 0.15, T.z + Math.sin(a) * T.rail, -a); }
   // đụn tuyết nhỏ quanh nền
-  for (let i = 0; i < FIB[6]; i++) { const a = i * GA, r = 5.0 + rand() * 1.3, s = 0.5 + rand() * 0.6, x = T.x + Math.cos(a) * r, z = T.z + Math.sin(a) * r; bag.add(new THREE.IcosahedronGeometry(1, 1), C.snow, x, hgt(x, z) + 0.02, z, a, s, s * 0.34, s * 0.8); }
+  for (let i = 0; i < FIB[6]; i++) { const a = i * GA, r = 5.0 + rand() * 1.3, s = 0.5 + rand() * 0.6, x = T.x + Math.cos(a) * r, z = T.z + Math.sin(a) * r; bag.add(new THREE.IcosahedronGeometry(1, 0), C.snow, x, hgt(x, z) + 0.02, z, a, s, s * 0.34, s * 0.8); }
   const treeMesh = bag.mesh('noel-tree'); root.add(treeMesh);
   ctx.colliders.push({ x: T.x, z: T.z, r: 1.5 });
   // ngôi sao đỉnh cây + quầng sáng
@@ -122,7 +122,7 @@ export function createNoel(ctx) {
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex([[0, 'rgba(255,244,200,1)'], [0.16, 'rgba(255,214,110,.5)'], [0.5, 'rgba(255,190,80,.1)'], [1, 'rgba(255,190,80,0)']], 4), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
   halo.position.copy(star.position); root.add(halo);
   // quầng sáng ấm trên nền quanh gốc (đêm)
-  const pool = new THREE.Mesh(new THREE.CircleGeometry(FIB[6], 34).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: radialTex([[0, 'rgba(255,214,140,.9)'], [0.45, 'rgba(255,180,90,.4)'], [1, 'rgba(255,160,70,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(FIB[6], 21).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: radialTex([[0, 'rgba(255,214,140,.9)'], [0.45, 'rgba(255,180,90,.4)'], [1, 'rgba(255,160,70,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   pool.position.set(T.x, ty + 0.24, T.z); pool.renderOrder = 1; root.add(pool);
 
   // ================= DÂY ĐÈN: quảng trường · vòm cổng =================
@@ -173,7 +173,7 @@ export function createNoel(ctx) {
     { const cars = [], R = T.rail, list = ['train-locomotive', 'train-tender', 'train-wagon', 'train-wagon-logs', 'train-wagon'], lb = geo['train-locomotive'] && geo['train-locomotive'].boundingBox; let a = 0;
       if (lb) for (const n of list) { const g0 = geo[n]; if (!g0) continue; const b = g0.boundingBox, s = 1.0 / (lb.max.y - lb.min.y), len = (b.max.z - b.min.z) * s, g = g0.clone();
         a += len / 2 / R; g.applyMatrix4(_m.compose(_v.set(Math.cos(a) * R, -b.min.y * s, Math.sin(a) * R), _q.setFromEuler(_e.set(0, Math.PI - a, 0)), _s.set(s, s, s))); cars.push(g); a += (len / 2 + 0.12) / R; }
-      if (cars.length) { train = mk(cars, 'noel-train', true); train.position.set(T.x, ty + 0.24, T.z); } }
+      if (cars.length) { train = mk(cars, 'noel-train', false); train.position.set(T.x, ty + 0.24, T.z); } }
     // sân trước 13 ngôi nhà: cây thông trang trí + người tuyết (máy yếu: chỉ cây)
     { const far = []; yardSpots.forEach((sp, i) => { put(far, 'tree-decorated-snow', sp.t[0], sp.t[1], 3.1, sp.ry + i); ctx.colliders.push({ x: sp.t[0], z: sp.t[1], r: 0.5 }); if (!mobile) put(far, i % 2 ? 'snowman' : 'snowman-hat', sp.s[0], sp.s[1], 1.3, sp.ry + Math.PI * 0.9); });
       if (far.length) yard = mk(far, 'noel-yard', false); }

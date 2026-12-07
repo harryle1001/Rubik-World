@@ -610,7 +610,7 @@ export function createSchoolCampus(ctx) {
     const target = IN_SET.has(name) ? interiorGroup : outdoorGroup;
     scatterModel(target, 'kit/' + name, list, 0).then(ms => ms.forEach(m => {
       m.name = 'school-campus-kit-' + name;
-      if (/flower|bush/.test(name)) m.castShadow = false;
+      m.castShadow = /tree/.test(name);
     }));
   }
 
