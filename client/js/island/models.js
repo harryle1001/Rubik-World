@@ -15,30 +15,255 @@ const cache = new Map();
 // lưới trong bộ đệm model dùng chung mọi bản sao → đánh dấu: dỡ khu / thoát mini game không dispose (free.js, mg/host.js)
 const share = r => { if (r) r.traverse(o => { if (o.geometry) o.geometry.userData.shared = true; for (const m of [].concat(o.material || [])) if (m) for (const k in m) { const t = m[k]; if (t && t.isTexture) t.userData.shared = true; } }); return r; };
 
-// Nạp 1 model (có cache). Trả về scene của model đã chuyển sang vật liệu toon, hoặc null nếu thiếu file.
-export function loadModel(name) {
+// Khoảng cách LOD theo φ: 26 / 68 / 178 m (10·φ², 10·φ⁴, 10·φ⁶), nhân hệ số theo mức chất lượng
+export const LOD_DISTS = [0, 26, 68, 178];
+let lodScale = 1;
+const lodIdxPromise = (typeof window !== 'undefined' && typeof fetch === 'function')
+  ? fetch('/assets/models/lod-index.json').then(r => (r.ok && /json/.test(r.headers.get('content-type') || '') ? r.json() : {})).catch(() => ({}))
+  : Promise.resolve({});
+let lodIdx = null;
+lodIdxPromise.then(j => { lodIdx = j || {}; });
+export const lodReady = lodIdxPromise;
+export function hasLod(name, lvl = 1) { return !!(lodIdx && lodIdx[name] && lodIdx[name][lvl] > 0); }
+export function getLodScale() { return lodScale; }
+
+const activeLods = new Set();   // WeakRef<THREE.LOD>
+const instLodList = [];         // { im0, im1, im2, mats, pos, count, maxR, cx, cy, cz, groupR, init, baseMat, colors, lastB, lastS }
+let instLodCur = 0, instLodDirty = false;
+const _lodV = new THREE.Vector3(), _lodB = new THREE.Box3(), _lodS = new THREE.Sphere(), _lodM = new THREE.Matrix4(), _lodC = new THREE.Color();
+
+export function setLodScale(s) {
+  const next = Math.max(0.25, Number(s) || 1);
+  if (Math.abs(next - lodScale) < 1e-3) return;
+  lodScale = next;
+  instLodDirty = true;
+  for (const ref of activeLods) {
+    const lod = ref.deref();
+    if (!lod) { activeLods.delete(ref); continue; }
+    const bd = lod.userData._lodBase;
+    if (!bd) continue;
+    for (let i = 1; i < lod.levels.length && i < bd.length; i++) lod.levels[i].distance = bd[i] * lodScale;
+  }
+}
+
+function loadRaw(name) {
   if (!cache.has(name)) cache.set(name, new Promise(res => loader.load(`/assets/models/${name}.glb`, g => res(share(toonify(g.scene))), undefined, e => { console.warn('Thiếu model', name, e?.message); res(null); })));
-  return cache.get(name).then(m => m && m.clone());
+  return cache.get(name);
+}
+
+// Nạp 1 model (có cache). Mặc định trả về THREE.LOD (26 / 68 / 178 m × hệ số chất lượng) nếu có bản LOD1/LOD2.
+// Truyền { lod: false } khi chỉ lấy hình học gốc để gộp / đọc khung xương.
+export async function loadModel(name, opts) {
+  if (opts && opts.lod === false) {
+    const m = await loadRaw(name);
+    return m && m.clone();
+  }
+  await lodIdxPromise;
+  const h1 = hasLod(name, 1), h2 = hasLod(name, 2);
+  if (!h1 && !h2) {
+    const m = await loadRaw(name);
+    return m && m.clone();
+  }
+  const [r0, r1, r2] = await Promise.all([loadRaw(name), h1 ? loadRaw(name + '.lod1') : null, h2 ? loadRaw(name + '.lod2') : null]);
+  if (!r0) return null;
+  const m0 = r0.clone();
+  if (!r1 && !r2) return m0;
+  const lod = new THREE.LOD();
+  lod.name = 'lod-' + name;
+  m0.userData._lod0 = lod;
+  lod.addLevel(m0, 0, 0.1);
+  const bd = [0];
+  if (r1) {
+    const m1 = r1.clone(); m1.visible = false;
+    m1.traverse(o => { if (o.isMesh) o.userData.noCollide = true; });
+    lod.addLevel(m1, LOD_DISTS[1] * lodScale, 0.1); bd.push(LOD_DISTS[1]);
+  }
+  if (r2) {
+    const m2 = r2.clone(); m2.visible = false;
+    m2.traverse(o => { if (o.isMesh) o.userData.noCollide = true; });
+    lod.addLevel(m2, LOD_DISTS[2] * lodScale, 0.1); bd.push(LOD_DISTS[2]);
+  }
+  _lodB.setFromObject(m0);
+  const rad = _lodB.isEmpty() ? 1 : _lodB.getBoundingSphere(_lodS).radius;
+  if (rad < 4) {
+    const empty = new THREE.Object3D(); empty.visible = false;
+    lod.addLevel(empty, LOD_DISTS[3] * lodScale, 0.1); bd.push(LOD_DISTS[3]);
+  }
+  lod.userData._lodBase = bd;
+  if (typeof WeakRef !== 'undefined') activeLods.add(new WeakRef(lod));
+  return lod;
+}
+
+function fillInstLod(im, indices, origArr, origCols) {
+  const n = indices.length;
+  im.count = n;
+  if (!n) return;
+  const dst = im.instanceMatrix.array;
+  for (let i = 0; i < n; i++) {
+    const s = indices[i] * 16, d = i * 16;
+    for (let k = 0; k < 16; k++) dst[d + k] = origArr[s + k];
+  }
+  im.instanceMatrix.needsUpdate = true;
+  if (origCols) {
+    for (let i = 0; i < n; i++) {
+      const s = indices[i] * 3;
+      _lodC.setRGB(origCols[s], origCols[s + 1], origCols[s + 2]);
+      im.setColorAt(i, _lodC);
+    }
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  }
+  im.computeBoundingSphere();
+}
+
+function updateInstLodItem(e, camPos, force) {
+  const { im0, im1, im2, mats, pos, count, maxR, cx, cy, cz, groupR } = e;
+  if (!im0.parent) return false;
+  if (im0.instanceMatrix.usage === THREE.DynamicDrawUsage) {
+    if (im0.count !== count) { fillInstLod(im0, Array.from({ length: count }, (_, i) => i), mats, e.colors); }
+    if (im1) im1.count = 0;
+    if (im2) im2.count = 0;
+    return false;
+  }
+  // Lần đầu chạy (sau khi caller .then() gán màu/vật liệu xong): đồng bộ material & snapshot instanceColor
+  if (!e.init) {
+    e.init = true;
+    e.baseMat = im0.material.userData?.twinOf || im0.material;
+    if (im0.instanceColor) e.colors = im0.instanceColor.array.slice();
+    const syncM = m => { if (!m) return; m.material = im0.material; m.receiveShadow = im0.receiveShadow; };
+    syncM(im1); syncM(im2);
+    if (im1) im1.castShadow = im0.castShadow;
+  } else {
+    const curBase = im0.material.userData?.twinOf || im0.material;
+    if (curBase !== e.baseMat) {
+      e.baseMat = curBase;
+      if (im1) im1.material = curBase;
+      if (im2) im2.material = curBase;
+    }
+    if (im1 && im1.castShadow !== im0.castShadow) im1.castShadow = im0.castShadow;
+  }
+
+  const s = lodScale, d1 = LOD_DISTS[1] * s, d2 = LOD_DISTS[2] * s, d3 = maxR < 4 ? LOD_DISTS[3] * s : 1e9;
+  const d1_2 = d1 * d1, d2_2 = d2 * d2, d3_2 = d3 * d3;
+  const dCenter = Math.hypot(cx - camPos.x, cy - camPos.y, cz - camPos.z);
+
+  // Lối tắt cho nhóm gọn: cả nhóm rơi vào đúng 1 mức LOD → không cần duyệt từng bản sao
+  let single = -1;
+  if (dCenter + groupR < d1) single = 0;
+  else if (dCenter - groupR >= d1 && dCenter + groupR < d2) single = im1 ? 1 : 0;
+  else if (dCenter - groupR >= d2 && dCenter + groupR < d3) single = im2 ? 2 : (im1 ? 1 : 0);
+  else if (dCenter - groupR >= d3) single = 3;
+
+  const b0 = [], b1 = [], b2 = [];
+  let changed = force || e.lastS !== s;
+  if (single >= 0) {
+    if (e.lastSingle !== single || changed) {
+      changed = true;
+      e.lastSingle = single;
+      const all = single === 3 ? [] : Array.from({ length: count }, (_, i) => i);
+      if (single === 0) b0.push(...all);
+      else if (single === 1) b1.push(...all);
+      else if (single === 2) b2.push(...all);
+      for (let i = 0; i < count; i++) e.lastB[i] = single;
+    }
+  } else {
+    e.lastSingle = -1;
+    for (let i = 0; i < count; i++) {
+      const dx = pos[i * 3] - camPos.x, dy = pos[i * 3 + 1] - camPos.y, dz = pos[i * 3 + 2] - camPos.z;
+      const dq = dx * dx + dy * dy + dz * dz;
+      let b = dq < d1_2 ? 0 : dq < d2_2 ? (im1 ? 1 : 0) : dq < d3_2 ? (im2 ? 2 : (im1 ? 1 : 0)) : 3;
+      if (e.lastB[i] !== b) { changed = true; e.lastB[i] = b; }
+      if (b === 0) b0.push(i);
+      else if (b === 1) b1.push(i);
+      else if (b === 2) b2.push(i);
+    }
+  }
+  if (!changed) return true;
+  e.lastS = s;
+  fillInstLod(im0, b0, mats, e.colors);
+  if (im1) fillInstLod(im1, b1, mats, e.colors);
+  if (im2) fillInstLod(im2, b2, mats, e.colors);
+  return true;
+}
+
+export function updateLods(camPos, force = false) {
+  if (!instLodList.length) return;
+  if (instLodDirty) { force = true; instLodDirty = false; }
+  const n = force ? instLodList.length : Math.min(instLodList.length, Math.max(4, Math.ceil(instLodList.length / 4)));
+  for (let k = 0; k < n && instLodList.length; k++) {
+    if (instLodCur >= instLodList.length) instLodCur = 0;
+    const e = instLodList[instLodCur];
+    if (!updateInstLodItem(e, camPos, force)) {
+      instLodList[instLodCur] = instLodList[instLodList.length - 1];
+      instLodList.pop();
+    } else {
+      instLodCur++;
+    }
+  }
 }
 
 // Rải nhiều bản sao 1 model bằng InstancedMesh (mỗi phần/vật liệu của model = 1 InstancedMesh).
 // cell > 0: chia theo ô cell×cell m (vd. 55, Fibonacci) → camera cắt bỏ ô ngoài khung hình, perf.js ẩn ô xa (chỉ số instance
 // khi đó tính trong từng ô — đừng dùng khi cần setColorAt/getMatrixAt theo chỉ số của cả danh sách).
 // userData.itemR = bán kính 1 vật lớn nhất trong mesh (perf.js dùng để ẩn vật nhỏ ở xa, tắt bóng vật < 1 m).
-export async function scatterModel(scene, name, transforms, cell = 0) {
-  const src = await loadModel(name); if (!src || !transforms.length) return [];
-  src.updateMatrixWorld(true);
+export async function scatterModel(scene, name, transforms, cell = 0, opts = {}) {
+  if (!transforms.length) return [];
+  await lodIdxPromise;
+  const allOrigin = transforms.every(t => t[0] === 0 && t[1] === 0 && t[2] === 0);
+  const useLod = !opts.noLod && !allOrigin && (hasLod(name, 1) || hasLod(name, 2));
+  const [src0, src1, src2] = await Promise.all([
+    loadRaw(name),
+    useLod && hasLod(name, 1) ? loadRaw(name + '.lod1') : null,
+    useLod && hasLod(name, 2) ? loadRaw(name + '.lod2') : null,
+  ]);
+  if (!src0) return [];
+  const collect = s => { s.updateMatrixWorld(true); const p = []; s.traverse(m => { if (m.isMesh) p.push(m); }); return p; };
+  const parts0 = bakeParts(name, collect(src0));
+  const p1Raw = src1 ? bakeParts(name + '.lod1', collect(src1)) : null;
+  const p2Raw = src2 ? bakeParts(name + '.lod2', collect(src2)) : null;
+  const parts1 = p1Raw && p1Raw.length === parts0.length ? p1Raw : null;
+  const parts2 = p2Raw && p2Raw.length === parts0.length ? p2Raw : null;
+
   const groups = new Map();
   for (const t of transforms) { const k = cell ? Math.floor(t[0] / cell) + ',' + Math.floor(t[2] / cell) : 0; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
-  const out = [], o = new THREE.Object3D(), parts = [];
-  src.traverse(m => { if (m.isMesh) parts.push(m); });
-  for (const mesh of bakeParts(name, parts)) {
-    if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
-    const r0 = mesh.geometry.boundingSphere.radius * mesh.matrixWorld.getMaxScaleOnAxis();
+  const out = [], o = new THREE.Object3D();
+  for (let pi = 0; pi < parts0.length; pi++) {
+    const mesh0 = parts0[pi], mesh1 = parts1?.[pi] || null, mesh2 = parts2?.[pi] || null;
+    if (!mesh0.geometry.boundingSphere) mesh0.geometry.computeBoundingSphere();
+    const r0 = mesh0.geometry.boundingSphere.radius * mesh0.matrixWorld.getMaxScaleOnAxis();
     for (const list of groups.values()) {
-      const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, list.length); let sMax = 0;
-      list.forEach(([x, y, z, s, ry], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix.clone().multiply(mesh.matrixWorld)); sMax = Math.max(sMax, s); });
-      im.castShadow = im.receiveShadow = true; im.userData.itemR = r0 * sMax; im.computeBoundingSphere(); im.name = 'scatter-' + name; scene.add(im); out.push(im);
+      const im0 = new THREE.InstancedMesh(mesh0.geometry, mesh0.material, list.length);
+      let sMax = 0, cx = 0, cy = 0, cz = 0;
+      const pos = (mesh1 || mesh2) ? new Float32Array(list.length * 3) : null;
+      list.forEach(([x, y, z, s, ry], i) => {
+        o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); o.updateMatrix();
+        im0.setMatrixAt(i, o.matrix.clone().multiply(mesh0.matrixWorld));
+        sMax = Math.max(sMax, s);
+        if (pos) { pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; cx += x; cy += y; cz += z; }
+      });
+      const maxR = r0 * sMax;
+      im0.castShadow = im0.receiveShadow = true; im0.userData.itemR = maxR; im0.computeBoundingSphere(); im0.name = 'scatter-' + name;
+      scene.add(im0); out.push(im0);
+
+      if (mesh1 || mesh2) {
+        cx /= list.length; cy /= list.length; cz /= list.length;
+        let groupR = 0;
+        for (let i = 0; i < list.length; i++) groupR = Math.max(groupR, Math.hypot(pos[i * 3] - cx, pos[i * 3 + 1] - cy, pos[i * 3 + 2] - cz) + maxR);
+        im0.userData._lodAll = { count: list.length, matrix: im0.instanceMatrix.clone() };
+        const mkSub = (mesh, suf, sh) => {
+          if (!mesh) return null;
+          const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, list.length);
+          im.count = 0; im.castShadow = sh; im.receiveShadow = true;
+          im.userData.itemR = maxR; im.userData.noCollide = true; im.name = 'scatter-' + name + suf;
+          im0.add(im); return im;
+        };
+        const im1 = mkSub(mesh1, '-lod1', true);
+        const im2 = mkSub(mesh2, '-lod2', false);
+        instLodList.push({
+          im0, im1, im2, mats: im0.instanceMatrix.array.slice(), pos, count: list.length, maxR,
+          cx, cy, cz, groupR, init: false, baseMat: im0.material, colors: null,
+          lastB: new Uint8Array(list.length), lastSingle: 0, lastS: lodScale,
+        });
+      }
     }
   }
   return out;

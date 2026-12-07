@@ -57,7 +57,7 @@ function deq(attr) {   // thuộc tính lượng tử hoá (meshopt) → Float32
 }
 async function bakeKit(scene, name, list, out, shadow = true, skip = null) {   // skip: regex tên phần bỏ đi
     // list: [x, y(mặt đất), z, scale, ry] hoặc hàm (kích thước) → danh sách
-  const src = await loadModel(KIT + name); if (!src) return;
+  const src = await loadModel(KIT + name, { lod: false }); if (!src) return;
   src.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(src), lift = -box.min.y;
   if (typeof list === 'function') list = list(box.getSize(new THREE.Vector3())); if (!list.length) return;
   const byMat = new Map(), m4 = new THREE.Matrix4();

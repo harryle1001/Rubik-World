@@ -23,7 +23,7 @@ function preload() {
   started = true;
   for (let id = 0; id < N; id++) {
     const file = `${pad(id)}.glb`;
-    hasOptionalAsset('bikes', file).then(ok => (ok ? loadModel(`bikes/${pad(id)}`) : null)).catch(() => null).then(m => {
+    hasOptionalAsset('bikes', file).then(ok => (ok ? loadModel(`bikes/${pad(id)}`, { lod: false }) : null)).catch(() => null).then(m => {
       skins.set(id, m || null);
       const set = waiting.get(id); waiting.delete(id);
       if (m && set) for (const b of set) apply(b, id);

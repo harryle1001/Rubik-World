@@ -65,7 +65,7 @@ function analyse(file) {
 }
 
 // ---- chạy ----
-const files = []; (function scan(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) scan(p); else if (e.name.endsWith('.glb')) files.push(p); } })(MODELS);
+const files = []; (function scan(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) scan(p); else if (e.name.endsWith('.glb') && !/\.lod[12]\.glb$/i.test(e.name)) files.push(p); } })(MODELS);
 const rel = f => path.relative(path.join(ROOT, 'client/assets'), f).split(path.sep).join('/');
 const first = !fs.existsSync(MANIFEST);   // lập lần đầu: mọi model hiện có = model cũ (cu:true)
 const man = first ? { _ghi_chu: '', models: {} } : JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));

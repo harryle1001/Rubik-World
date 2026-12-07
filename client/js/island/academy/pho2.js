@@ -103,7 +103,7 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
     signs.push({ ...(() => { const p = W(-124, 7.4); return { x: p.x, y: Y, z: p.z }; })(), ry: 0, t: '✨ PHỐ PHÉP THUẬT MỚI ✨\n8 tiệm · quảng trường đài phun nước' });
     g.add(signBoard(signs));
     // module → InstancedMesh
-    for (const [name, list] of inst) loadModel('alley/' + name).then(src => {
+    for (const [name, list] of inst) loadModel('alley/' + name, { lod: false }).then(src => {
       if (!src || !built || built.g !== g) return; src.updateMatrixWorld(true);
       src.traverse(o => { if (!o.isMesh) return; const im = new THREE.InstancedMesh(o.geometry, o.material, list.length); list.forEach((it, i) => { im.setMatrixAt(i, it.m.clone().multiply(o.matrixWorld)); im.setColorAt(i, it.c); }); im.castShadow = /^(wall|roof)/.test(name); im.receiveShadow = true; im.computeBoundingSphere(); g.add(im); });
     });

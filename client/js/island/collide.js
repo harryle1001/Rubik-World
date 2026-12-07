@@ -73,12 +73,13 @@ export function createCollide(ctx) {
   function loadTri(g, e, t) { const ix = g.index, p = g.attributes.position; for (let k = 0; k < 3; k++) vert(p, e, ix ? ix.getX(t * 3 + k) : t * 3 + k, k * 3); }
   function addB(s, key, v) { let b = s.b.get(key); if (!b) { s.b.set(key, b = []); let S = byKey.get(key); if (!S) byKey.set(key, S = new Set()); S.add(s); } b.push(v); }
   function indexStep(s, until) {   // trả true khi xong
-    const o = s.o, g = o.geometry;
+    const o = s.o, g = o.geometry, la = o.userData._lodAll;
     if (o.isInstancedMesh) {
+      const cnt = la ? la.count : o.count, mat = la ? la.matrix : o.instanceMatrix;
       const bb = g.boundingBox, hy = bb.max.y - bb.min.y, r0 = Math.hypot(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2, cx = (bb.max.x + bb.min.x) / 2, cz = (bb.max.z + bb.min.z) / 2;
       if (!localTris(g).length) return true;
-      for (; s.ti < o.count; s.ti++) {
-        o.getMatrixAt(s.ti, _m); _w.multiplyMatrices(o.matrixWorld, _m); const e = _w.elements, sy = Math.hypot(e[4], e[5], e[6]), sx = Math.hypot(e[0], e[1], e[2]);
+      for (; s.ti < cnt; s.ti++) {
+        mat.toArray ? _m.fromArray(mat.array, s.ti * 16) : _m.fromArray(mat.array, s.ti * 16); _w.multiplyMatrices(o.matrixWorld, _m); const e = _w.elements, sy = Math.hypot(e[4], e[5], e[6]), sx = Math.hypot(e[0], e[1], e[2]);
         if (hy * sy < LOW * 0.75) continue;   // cỏ, hoa, nấm nhỏ: đi qua
         const x = e[0] * cx + e[8] * cz + e[12], z = e[2] * cx + e[10] * cz + e[14], r = r0 * sx + CS;
         for (let i = Math.floor((x - r) / CM); i <= Math.floor((x + r) / CM); i++) for (let j = Math.floor((z - r) / CM); j <= Math.floor((z + r) / CM); j++) addB(s, ck(i, j), s.ti);
@@ -103,9 +104,9 @@ export function createCollide(ctx) {
     const s = jb.s, o = s.o, g = o.geometry, list = s.b.get(jb.key); if (!list) return true;
     clipKey = jb.key; lastKey = -1;
     if (o.isInstancedMesh) {
-      const L = localTris(g), nT = L.length;
+      const L = localTris(g), nT = L.length, mat = o.userData._lodAll ? o.userData._lodAll.matrix : o.instanceMatrix;
       for (; jb.p < list.length; jb.p++) {
-        o.getMatrixAt(list[jb.p], _m); _w.multiplyMatrices(o.matrixWorld, _m); const e = _w.elements;
+        _m.fromArray(mat.array, list[jb.p] * 16); _w.multiplyMatrices(o.matrixWorld, _m); const e = _w.elements;
         for (let b = 0; b < nT; b += 9) {
           for (let k = 0; k < 9; k += 3) { const x = L[b + k], y = L[b + k + 1], z = L[b + k + 2]; V[k] = e[0] * x + e[4] * y + e[8] * z + e[12]; V[k + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; V[k + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
           tri(V[0], V[1], V[2], V[3], V[4], V[5], V[6], V[7], V[8]);
@@ -124,13 +125,13 @@ export function createCollide(ctx) {
 
   // ---------- quét cảnh: tìm mesh tĩnh mới, gỡ mesh đã mất/di chuyển ----------
   const solid = m => m && m.visible !== false && !isOutlineMat(m) && !(m.transparent && (m.depthWrite === false || m.opacity < 0.6));
-  const sig = o => { const e = o.matrixWorld.elements; return e[0] * 3.1 + e[2] * 5.3 + e[5] * 7.7 + e[12] * 11.3 + e[13] * 13.1 + e[14] * 17.9 + (o.isInstancedMesh ? o.instanceMatrix.version * 19.7 + o.count * 23.3 : 0); };
+  const sig = o => { const e = o.matrixWorld.elements, la = o.userData._lodAll; return e[0] * 3.1 + e[2] * 5.3 + e[5] * 7.7 + e[12] * 11.3 + e[13] * 13.1 + e[14] * 17.9 + (o.isInstancedMesh ? (la ? la.count * 23.3 : o.instanceMatrix.version * 19.7 + o.count * 23.3) : 0); };
   function unregister(s) {
     for (const key of s.b.keys()) { const S = byKey.get(key); if (S) { S.delete(s); if (!S.size) byKey.delete(key); } if (chunks.has(key)) dirty.add(key); }
     s.b.clear(); s.state = 0; s.ti = 0;
   }
   // InstancedMesh: khoảng cách tới bản sao gần nhất (mesh rải khắp đảo không còn chen trước vật ngay cạnh người chơi)
-  function instD(o, e, P) { const a = o.instanceMatrix.array, n = o.count; let m = 1e9; for (let i = 0; i < n; i++) { const d = Math.hypot(e[12] + a[i * 16 + 12] - P.x, e[14] + a[i * 16 + 14] - P.z); if (d < m) m = d; } return Math.max(0, m - 3); }
+  function instD(o, e, P) { const la = o.userData._lodAll, a = (la ? la.matrix : o.instanceMatrix).array, n = la ? la.count : o.count; let m = 1e9; for (let i = 0; i < n; i++) { const d = Math.hypot(e[12] + a[i * 16 + 12] - P.x, e[14] + a[i * 16 + 14] - P.z); if (d < m) m = d; } return Math.max(0, m - 3); }
   // vật mới xuất hiện trong 60 m quanh người chơi (InstancedMesh rải rộng: luôn tính là gần)
   const _bs = new THREE.Sphere();
   function nearNew(o) { const P = ctx.player && ctx.player.pos; if (!P || o.isInstancedMesh) return true; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
@@ -139,11 +140,12 @@ export function createCollide(ctx) {
     scanId++; const skipRoot = ctx.player && ctx.player.root;
     stack.length = 0; stack.push(ctx.scene);
     while (stack.length) {
-      const o = stack.pop();
-      if (!o.visible || o === skipRoot || o.isBone || o.isSkinnedMesh || o.userData.outline || o.userData.noCollide || dead.has(o) || SKIP_NAME.test(o.name)) continue;
+      const o = stack.pop(), vis = o.userData._lod0 ? o.userData._lod0.visible : o.visible;
+      if (!vis || o === skipRoot || o.isBone || o.isSkinnedMesh || o.userData.outline || o.userData.noCollide || dead.has(o) || SKIP_NAME.test(o.name)) continue;
       for (let i = 0; i < o.children.length; i++) stack.push(o.children[i]);
       if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || (Array.isArray(o.material) ? !o.material.every(solid) : !solid(o.material))) continue;
-      if (o.isInstancedMesh && o.count === 0) continue;
+      const imCnt = o.userData._lodAll ? o.userData._lodAll.count : o.count;
+      if (o.isInstancedMesh && imCnt === 0) continue;
       let s = src.get(o); const sg = sig(o);
       if (!s) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); src.set(o, s = { o, sg, seen: scanId, state: 0, moves: 0, b: new Map(), ti: 0 });
         if (nearNew(o)) { s.state = 1; pending.push(s); }   // vật mới gần người chơi: đăng ký NGAY (không chờ lần quét 2) — vật động sẽ tự bị gỡ khi đổi chỗ

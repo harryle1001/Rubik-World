@@ -6,7 +6,7 @@ import { createPost } from './island/post.js';
 import { createBrightness } from './island/brightness.js';
 import { createTerrain } from './island/terrain.js';
 import { createPlayer } from './island/player.js';
-import { scatterModel } from './island/models.js';
+import { scatterModel, setLodScale } from './island/models.js';
 import { createTemples } from './island/temple.js';
 import { createAudio } from './island/audio.js';
 import { createNet } from './island/net.js';
@@ -431,6 +431,7 @@ function applyQuality() {
   if (renderer.shadowMap.enabled !== (L < 3)) { renderer.shadowMap.enabled = L < 3; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }
   ctx.qualityLevel = L; terrain.water.setQuality(L);   // máy yếu: ít lớp sóng hơn
   ctx.perfScale = [1, 1, 0.786, 0.618][L];   // perf.js: vật nhỏ ẩn sớm hơn ở mức thấp (1/√φ, 1/φ)
+  setLodScale([1, 0.786, 0.618, 0.382][L]);   // models.js: nhân khoảng cách LOD (26 / 68 / 178 m) theo mức chất lượng
 }
 // mỗi 0,5 s: FPS = 1000 / trung vị thời gian khung (khung khựng lẻ không làm hạ chất lượng)
 let tq = 0, tPrev = 0; const dts = [];

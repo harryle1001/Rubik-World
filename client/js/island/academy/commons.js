@@ -25,7 +25,7 @@ const label = (txt, col) => {
 
 // đặt model kit theo hộp bao (tâm đáy về đúng chỗ), co theo chiều cao h; tint: tô màu instance
 const boxes = new Map();
-async function kitBox(name) { if (!boxes.has(name)) boxes.set(name, loadModel('kit/' + name).then(m => m ? new THREE.Box3().setFromObject(m) : null)); return boxes.get(name); }
+async function kitBox(name) { if (!boxes.has(name)) boxes.set(name, loadModel('kit/' + name, { lod: false }).then(m => m ? new THREE.Box3().setFromObject(m) : null)); return boxes.get(name); }
 async function place(group, name, items, h, tint) {
   const bb = await kitBox(name); if (!bb) return [];
   const sz = bb.getSize(new THREE.Vector3()), s = h > 0 ? h / sz.y : -h / sz.x,   // h < 0: co theo bề rộng |h|

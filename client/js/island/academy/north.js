@@ -55,7 +55,7 @@ export function createNorth(ctx, magic, { Y, toWorld, toLocal }) {
     boxes = K.boxes.map(b => { const [x0, z0] = toWorld(b.u0, b.v0), [x1, z1] = toWorld(b.u1, b.v1); return { x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), top: b.top }; });
     (ctx.boxes = ctx.boxes || []).push(...boxes);
     // đàn cú: 21 con (đại bàng Quaternius CC0 thu nhỏ, tô nâu) — 13 quanh Tháp Cú, 8 bay vòng lớn quanh lâu đài
-    loadModel('kit/qn_eagle').then(m => {
+    loadModel('kit/qn_eagle', { lod: false }).then(m => {
       if (!m || !G) return; let mesh = null; m.traverse(o => { if (o.isMesh && !mesh) mesh = o; }); if (!mesh) return;
       const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld); const mt = mesh.material.clone(); mt.color = new THREE.Color('#b08a5a');
       owls = new THREE.InstancedMesh(geo, mt, 21); owls.frustumCulled = false; G.add(owls);

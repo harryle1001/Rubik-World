@@ -384,7 +384,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     // ---------- nạp model: đèn lồng → InstancedMesh (kính phát sáng đêm); mọi thứ khác gộp theo texture → vài draw call ----------
     const meshes = [], merged = new Map(), GEO = { 'geo:cage': cageGeo };
     for (const [name, list] of inst) {
-      if (name === 'lantern') loadModel('alley/lantern').then(src => {
+      if (name === 'lantern') loadModel('alley/lantern', { lod: false }).then(src => {
         if (!src || !built || built.g !== g) return;
         src.updateMatrixWorld(true);
         src.traverse(o => {
