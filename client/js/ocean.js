@@ -107,6 +107,7 @@ const loading = createLoader();
 const bootJob = loading.begin('Dựng thế giới');
 const isTrailerMode = /[?&]trailer\b/.test(location.search);
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: isTrailerMode });
+renderer.debug.checkShaderErrors = /[?&]debugShader/.test(location.search);   // tắt đồng bộ getProgramInfoLog chặn 1-2s trên ANGLE D3D11
 // MẤT NGỮ CẢNH GPU (máy quá tải bộ nhớ / driver reset): trước đây game đứng hình hoặc văng ra. Giờ: giữ ngữ cảnh (preventDefault),
 // hiện thông báo, chờ trình duyệt trả lại 4,2 s; không được thì lưu tiến độ rồi tải lại trang.
 { let lostT = 0, el = null;
@@ -451,7 +452,7 @@ function applyQuality() {
   pr = AQ.pr(); renderer.setPixelRatio(pr); post.setSize(innerWidth, innerHeight); ctx.resScale = SK[Q.k];
   post.bloom.enabled = L === 0 && (CFG.quality.bloom || (CFG.isMobile && Q.mode === 'pretty'));   // điện thoại: bloom 1/4 độ phân giải, chỉ ở ✨ Đẹp
   const wasDirect = post.direct;
-  post.setDirect && post.setDirect(L >= 2 || (!CFG.isMobile && L >= 1));
+  post.setDirect && post.setDirect(L >= 2);   // giữ composer (không bloom, không MSAA) ở L=1 PC để dùng đúng 1 bộ shader đã warm(), tránh compile lại toàn cảnh khi đổi sang L=1
   let modeChanged = wasDirect !== post.direct;
   if (L === appliedL) {
     if (modeChanged && ctx.warmed && ctx.prewarm && L < 2) { ctx.warmSig = scene.children.length + ':' + Math.floor(perf.list.length / 32) + ':' + (sky.state.night > 0.5) + ':' + (post.direct ? 1 : 0) + ':' + (renderer.shadowMap.enabled ? 1 : 0); ctx.prewarm(scene, true); }

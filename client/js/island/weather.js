@@ -138,7 +138,7 @@ export function createWeather(ctx) {
       if (ctx.prewarm) {
         const proxy = new THREE.Group();
         for (const s of swaps) { const pm = new THREE.Mesh(s.o.geometry, s.w); pm.castShadow = s.o.castShadow; pm.receiveShadow = s.o.receiveShadow; proxy.add(pm); }
-        ctx.prewarm(proxy).then(() => { for (const s of swaps) if (s.o.parent && s.o.material === s.m) s.o.material = s.w; });
+        ctx.prewarm(proxy, true).then(() => { for (const s of swaps) if (s.o.parent && s.o.material === s.m) s.o.material = s.w; });
       } else for (const s of swaps) s.o.material = s.w;
     }
   }

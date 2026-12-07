@@ -192,7 +192,7 @@ export function createAcademy(ctx) {
     ctx.weather && ctx.weather.patchGrounds && ctx.weather.patchGrounds(I.group);
     isle = I;
     applyBaked('academy', I.group);
-    if (ctx.prewarm) return ctx.prewarm(I.group);   // giữ isle hiển thị cho collide, baked.js tự prewarm lightmap khi xong
+    if (ctx.prewarm) return ctx.prewarm();   // biên dịch mọi phần vừa dựng (kể cả village, exterior, tr-ladders...) trước khi xong buildSteps
   }
   function stream() {
     const p = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? ctx.camera.position : player.pos;
