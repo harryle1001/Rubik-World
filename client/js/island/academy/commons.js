@@ -35,7 +35,7 @@ async function place(group, name, items, h, tint) {
   if (tint) for (const im of list) {   // tô màu nhà: màu đỉnh gốc → độ sáng, nhân màu instance (sofa xanh vẫn ra đúng đỏ/lục/tím)
     const c = new THREE.Color(tint); for (let i = 0; i < im.count; i++) im.setColorAt(i, c); im.instanceColor.needsUpdate = true;
     im.material = im.material.clone(); im.userData.ownMat = true; im.material.customProgramCacheKey = () => 'kit-tint';
-    im.material.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', THREE.ShaderChunk.color_vertex.replace('vColor *= color;', 'vColor *= vec3(min(1.0, dot(color.rgb, vec3(0.299, 0.587, 0.114)) * 1.6));')); };
+    im.material.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', THREE.ShaderChunk.color_vertex.replaceAll('vColor *= color;', 'vColor.rgb *= vec3(min(1.0, dot(color.rgb, vec3(0.299, 0.587, 0.114)) * 1.6));')); };
   }
   for (const im of list) { im.castShadow = false; im.userData.shared = true; }   // geometry/vật liệu thuộc cache models.js
   return list;
