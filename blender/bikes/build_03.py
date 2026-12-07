@@ -17,7 +17,7 @@ def build(A):
     Ar, Fw, C = V(0, 0.34, -0.52), V(A['banh'][0]['tam']), V(A['dui_dia'])
     Y = V(A['yen']); grips = A['tay_nam']; piv = V(A['truc_lai'])
     rf = A['banh'][0]['r']                       # 0.255
-    wheel(w0, Fw, rf, 0.034, k, spokes=24, seg=22); wheel(w1, Ar, 0.34, 0.042, k, cog=True)
+    wheel(w0, Fw, rf, 0.034, k, spokes=20, seg=20); wheel(w1, Ar, 0.34, 0.042, k, spokes=22, cog=True)
     ST = V(0, 0.80, -0.24)
     tube(fr, [C + V(0, 0.01, 0), ST + V(0, 0.02, 0.005)], 0.022, 'frame', seg=6)
     cyl(fr, ST + V(0, 0.01, 0.003), ST + V(0, 0.035, -0.006), 0.025, 'frame', seg=6)
@@ -36,37 +36,42 @@ def build(A):
         tube(fr, [HTb + V(s * 0.03, 0.0, 0.0), HTb + V(s * 0.05, -0.08, 0.02), Fw + V(s * 0.05, 0.008, 0.0)], 0.014, 'frame', seg=6, sub=2)
     box(fr, HTb + V(0, -0.012, 0.002), (0.11, 0.026, 0.04), 'frame')
     rod(fr, V(0.045, 0.30, 0.50), V(0.045, 0.43, 1.22), 0.007, 'metal', seg=4)                            # thanh nối lái
-    fender(fr, Ar, 0.405, 0.036, math.radians(38), math.radians(205), 'frame', n=12, stays=[math.radians(185)], stay_key='metal')
-    fender(fr, Fw, rf + 0.064, 0.03, math.radians(-8), math.radians(115), 'frame', n=9, stays=[math.radians(0)], stay_key='metal')
+    fender(fr, Ar, 0.385, 0.036, math.radians(38), math.radians(205), 'frame', n=10, stays=[math.radians(185)], stay_key='metal')
+    fender(fr, Fw, rf + 0.042, 0.032, math.radians(-8), math.radians(115), 'frame', n=8, stays=[math.radians(0)], stay_key='metal')
     taillight(fr, V(0, 0.47, -0.915), k)
     rack(fr, -0.82, -0.32, 0.745, Ar, k, key='frame', stay_to=(0, 0.74, -0.23), slats=3)
     tube(fr, [ST + V(0, 0.03, -0.004), V(0, 0.79, -0.245)], 0.013, 'metal', seg=6)
-    saddle(fr, Y, 'saddle', w=0.18, L=0.27, h=0.048, rails_key='metal', springs_key='metal', spring_h=0.05)
+    saddle(fr, Y, 'saddle', w=0.19, L=0.27, h=0.052, rails_key='metal', springs_key='metal', spring_h=0.05)
     chain(fr, C, 0.1, Ar, 0.04, 'chain')
     chaincase(fr, C, 0.122, Ar, 0.062, 'frame')
-    lamp(fr, V(0, 0.76, 1.335), k, r=0.046, L=0.062, bracket_to=V(0, 0.72, 1.28))
-    # thùng gỗ: đáy, vách sau cao, 2 vách bên 3 ván vát dần, vách trước loe; nẹp góc đen; ghế + đai cam
-    box(fr, V(0, 0.31, 0.77), (0.54, 0.024, 0.56), 'wood2', tex=True)
-    # 4 ván ngang: vách sau cao 0,82 m; vách bên dài dần lên trên (mép trước vát theo vách trước loe)
+    lamp(fr, V(0, 0.72, 1.29), k, r=0.044, L=0.064, bracket_to=V(0, 0.68, 1.23))
+    # thùng gỗ dốc nhẹ về trước khớp 03/left, front, top: z 0.43..1.14, rộng 0.44 đáy -> 0.56 miệng, cao sau 0.75 -> trước 0.67
+    box(fr, V(0, 0.31, 0.72), (0.44, 0.024, 0.58), 'wood2', tex=True)
     for j in range(4):
-        y = 0.385 + j * 0.125
+        t = j / 3.0
+        yb = 0.37 + j * 0.112
+        yf = 0.37 + j * 0.090
         wk = 'wood' if j % 2 == 0 else 'wood2'
-        box(fr, V(0, y, 0.50), (0.54, 0.12, 0.022), wk, tex=True)
-        zf0 = 1.03 + j * 0.075
-        box(fr, V(0, y - 0.01, zf0 + 0.02), (0.54, 0.115, 0.022), 'wood2' if j % 2 == 0 else 'wood', rot=(0.55, 0, 0), tex=True)
+        wb = 0.44 + 0.10 * t
+        wf = 0.46 + 0.11 * t
+        zf = 1.00 + j * 0.042
+        box(fr, V(0, yb, 0.43), (wb, 0.108, 0.022), wk, tex=True)
+        box(fr, V(0, yf - 0.005, zf + 0.01), (wf, 0.09, 0.022), 'wood2' if j % 2 == 0 else 'wood', rot=(0.40, 0, 0), tex=True)
         for s in (-1, 1):
-            Ls = zf0 - 0.50
-            box(fr, V(s * 0.27, y - 0.005 * j, 0.50 + Ls / 2), (0.022, 0.12, Ls), wk, tex=True)
+            xb, xf = s * wb * 0.5, s * wf * 0.5
+            pts_l = [V(xb, yb - 0.052, 0.43), V(xf, yf - 0.044, zf), V(xf, yf + 0.044, zf + 0.015), V(xb, yb + 0.052, 0.43)]
+            fr._add([p - V(s * 0.01, 0, 0) for p in pts_l] + [p + V(s * 0.01, 0, 0) for p in pts_l],
+                    [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]], wk, False, None)
     for s in (-1, 1):
-        box(fr, V(s * 0.272, 0.57, 0.50), (0.03, 0.54, 0.03), 'dark')                                      # nẹp góc sau
-        box(fr, V(s * 0.272, 0.55, 1.16), (0.03, 0.56, 0.03), 'dark', rot=(0.55, 0, 0))                     # nẹp góc trước
-        box(fr, V(s * 0.272, 0.315, 0.80), (0.03, 0.03, 0.62), 'dark')
-        box(fr, V(s * 0.11, 0.66, 0.525), (0.035, 0.3, 0.012), 'orange')                                    # đai cam ghế trẻ
-    box(fr, V(0, 0.47, 0.60), (0.5, 0.024, 0.2), 'wood2', tex=True)                                         # ghế băng trong thùng
-    box(fr, V(0, 0.70, 0.522), (0.42, 0.06, 0.02), 'orange')
-    city_bar(st, V(0, 0.93, 0.458), piv, grips, k, cable_to=V(0, 0.88, 0.47))
+        rod(fr, V(s * 0.22, 0.31, 0.43), V(s * 0.27, 0.755, 0.43), 0.015, 'dark', seg=4)
+        rod(fr, V(s * 0.23, 0.32, 1.00), V(s * 0.285, 0.68, 1.14), 0.015, 'dark', seg=4)
+        box(fr, V(s * 0.24, 0.315, 0.72), (0.026, 0.026, 0.58), 'dark')
+        box(fr, V(s * 0.12, 0.65, 0.465), (0.032, 0.28, 0.014), 'orange')
+    box(fr, V(0, 0.46, 0.53), (0.46, 0.024, 0.20), 'wood2', tex=True)
+    box(fr, V(0, 0.72, 0.46), (0.42, 0.07, 0.024), 'orange')
+    city_bar(st, V(0, 0.93, 0.458), piv, grips, k, cable_to=V(0, 0.88, 0.47), arch=0.022, grip_len=0.115)
     crankset(cr, C, k)
-    center_stand(sd, V(A['chan_chong']), 0.05, k)
+    center_stand(sd, V(A['chan_chong']), 0.10, k, spread=0.075)
     return [fr, st, w0, w1, cr, sd], at, {}
 
 

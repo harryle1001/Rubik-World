@@ -5,9 +5,9 @@ import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bike_lib import *
 
-COL = {'frame': ('#f2c230', 'grad'), 'tire': '#2b2730', 'wall': '#8f8b96', 'rim': '#9b99a4', 'spoke': '#3e3a44', 'hub': '#3a3640',
-       'metal': '#8a8892', 'grip': ('#232027', 'tape'), 'tape': ('#232027', 'tape'), 'saddle': ('#25222a', 'leather'), 'fork': ('#2a2730', 'grad'),
-       'bell': '#3a3640', 'pedal': '#25222a', 'crank': '#2e2b33', 'ring': '#34313a', 'chain': ('#4a4652', 'chain'), 'red': '#d9382e',
+COL = {'frame': ('#f5c535', 'grad'), 'tire': '#2d2831', 'wall': '#9a96a0', 'rim': '#a4a1ac', 'spoke': '#423e48', 'hub': '#3a3640',
+       'metal': '#8a8892', 'grip': ('#28242c', 'tape'), 'tape': ('#28242c', 'tape'), 'saddle': ('#2a2630', 'leather'), 'fork': ('#2e2b35', 'grad'),
+       'bell': '#3a3640', 'pedal': '#28242c', 'crank': '#2e2b33', 'ring': '#34313a', 'chain': ('#4a4652', 'chain'), 'red': '#d9382e',
        'dark': '#2a2630', 'cable': '#26222b', 'reflect': '#e89a2a', 'silver': '#c9cad1'}
 
 
@@ -56,20 +56,21 @@ def build(A):
         tube(fr, [m0 + V(s * 0.01, 0, 0), m0 + nrm * 0.06 + V(s * 0.03, 0, 0), m1 + nrm * 0.07 + V(s * 0.03, 0, 0), m1 + nrm * 0.03 + V(s * 0.015, 0, 0), m1 + V(s * 0.01, 0, 0)], 0.0035, 'dark', seg=3, sub=2)
     # dây phanh/số sau dọc ống ngang
     tube(fr, [HTt + V(0.0, -0.01, 0.03), HTt + V(0.03, 0.02, 0.09), SC + V(0.0, 0.0, 0.08)], 0.003, 'cable', seg=3, sub=2)
-    # ghi đông cong quấn băng: pô-tăng ngắn + đoạn ngang (tay nắm mốc ±0.2) + cong xuống trước + ống drop
-    stem0, clamp = V(0, 0.905, 0.458), V(0, 0.955, 0.505)
-    tube(st, [stem0, clamp], 0.016, 'fork', seg=6)
-    cyl(st, clamp + V(-0.03, 0, 0), clamp + V(0.03, 0, 0), 0.02, 'fork', seg=6)
+    # ghi đông cong quấn băng: pô-tăng + đoạn ngang (tay nắm mốc ±0.2) + vòm tròn forward khớp 06/front, top, back
+    stem0, clamp = V(0, 0.905, 0.455), V(0, 0.932, 0.49)
+    tube(st, [stem0, clamp], 0.017, 'fork', seg=6)
+    cyl(st, clamp + V(-0.035, 0, 0), clamp + V(0.035, 0, 0), 0.021, 'fork', seg=6)
     for g in grips:
         g = V(g); s = 1 if g.x > 0 else -1
-        tube(st, [clamp + V(s * 0.03, 0, 0), V(s * 0.12, g.y, 0.49), g, g + V(s * 0.012, -0.002, 0.04), V(s * 0.212, 0.958, 0.555),
-                   V(s * 0.215, 0.905, 0.6), V(s * 0.216, 0.845, 0.575), V(s * 0.215, 0.82, 0.515), V(s * 0.214, 0.815, 0.46)], 0.012, 'tape', seg=6, sub=2, caps=True)
-        hb = V(s * 0.21, 0.975, 0.565)   # tay phanh-số (hood) + lưỡi phanh
-        box(st, hb, (0.03, 0.045, 0.06), 'dark', rot=(-0.5, 0, 0))
-        tube(st, [hb + V(0, 0.0, 0.03), hb + V(s * 0.004, -0.06, 0.05), hb + V(s * 0.006, -0.13, 0.03)], 0.0065, 'dark', seg=4, sub=2)
-        tube(st, [hb + V(-s * 0.01, -0.01, -0.02), V(s * 0.06, 0.93, 0.5), V(s * 0.03, 0.89, 0.47)], 0.0035, 'cable', seg=3, sub=2)
-    crankset(cr, C, {'metal': 'silver', 'crank': 'crank', 'pedal': 'pedal', 'reflect': 'reflect', 'ring': 'ring'}, ring_r=0.11, teeth=18, ring_key='ring', double=True)
-    side_stand(sd, C, {'metal': 'dark', 'dark': 'dark'})
+        tube(st, [clamp + V(s * 0.03, 0, 0), V(s * 0.12, 0.935, 0.48), V(s * 0.185, 0.942, 0.475),
+                   V(s * 0.202, 0.946, 0.515), V(s * 0.205, 0.938, 0.56), V(s * 0.205, 0.885, 0.59),
+                   V(s * 0.205, 0.825, 0.565), V(s * 0.204, 0.805, 0.505), V(s * 0.204, 0.805, 0.455)], 0.013, 'tape', seg=6, sub=2, caps=True)
+        hb = V(s * 0.205, 0.962, 0.552)   # tay phanh-số (hood) + lưỡi phanh
+        box(st, hb, (0.030, 0.048, 0.06), 'dark', rot=(-0.4, 0, 0))
+        tube(st, [hb + V(0, 0.0, 0.025), hb + V(s * 0.004, -0.055, 0.045), hb + V(s * 0.006, -0.125, 0.025)], 0.007, 'dark', seg=4, sub=2)
+        tube(st, [hb + V(-s * 0.01, -0.01, -0.02), V(s * 0.06, 0.91, 0.50), V(s * 0.03, 0.88, 0.47)], 0.0038, 'cable', seg=3, sub=2)
+    crankset(cr, C, {'metal': 'silver', 'crank': 'crank', 'pedal': 'pedal', 'reflect': 'reflect', 'ring': 'ring'}, ring_r=0.11, teeth=18, ring_key='ring', double=True, ped_w=0.068)
+    side_stand(sd, C, {'metal': 'dark', 'dark': 'dark'}, foot_x=0.045)
     return [fr, st, w0, w1, cr, sd], at, {}
 
 

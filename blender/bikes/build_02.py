@@ -4,11 +4,11 @@ import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bike_lib import *
 
-COL = {'frame': ('#24242a', 'grad'), 'tire': '#2b2730', 'wall': '#ece4cf', 'rim': '#cfd0d6', 'spoke': '#c2c3ca', 'hub': '#b9bac2',
-       'metal': '#d4d4da', 'grip': ('#7a4a2a', 'leather'), 'saddle': ('#a0662e', 'leather'), 'strap': ('#8a5a2c', 'leather'),
-       'body': '#b08a3c', 'rimc': '#c9a24a', 'lens': '#f5d44a', 'bell': '#d9b04a', 'pedal': '#2a2630', 'crank': '#b8b9c0',
+COL = {'frame': ('#2c2930', 'grad'), 'tire': '#2b2730', 'wall': '#ece4cf', 'rim': '#cfd0d6', 'spoke': '#c2c3ca', 'hub': '#b9bac2',
+       'metal': '#d4d4da', 'grip': ('#7a4a2a', 'leather'), 'saddle': ('#9c6434', 'leather'), 'strap': ('#7a4c28', 'leather'),
+       'body': '#b08a3c', 'rimc': '#caa248', 'lens': '#f5d44a', 'bell': '#d9b04a', 'pedal': '#2a2630', 'crank': '#b8b9c0',
        'chain': ('#3a3640', 'chain'), 'red': '#d9382e', 'dark': '#2a2630', 'cable': '#26222b', 'reflect': '#e89a2a',
-       'gold': '#c9a24a', 'guard': '#34343c', 'white': '#ece9e0'}
+       'gold': '#caa248', 'guard': '#34313a', 'white': '#ece9e0'}
 
 
 def build(A):
@@ -38,9 +38,9 @@ def build(A):
         for a in (55, 80, 105):
             rod(fr, Ar + V(s * 0.07, 0.36 * math.sin(math.radians(a)), 0.36 * math.cos(math.radians(a))), Ar + V(s * 0.07, 0.07 * math.sin(math.radians(a)), 0.07 * math.cos(math.radians(a))), 0.0025, 'gold')
     box(fr, HT0 + V(0, -0.012, 0.004), (0.12, 0.026, 0.042), 'frame')
-    fender(fr, Ar, 0.405, 0.036, math.radians(38), math.radians(205), 'frame', n=12, stays=[math.radians(185)], stay_key='frame')
-    fender(fr, Fw, 0.405, 0.036, math.radians(-8), math.radians(125), 'frame', n=10, stays=[math.radians(2)], stay_key='frame')
-    fender(fr, Ar, 0.407, 0.038, math.radians(198), math.radians(222), 'white', n=2)            # đuôi chắn bùn trắng kiểu Hà Lan
+    fender(fr, Ar, 0.385, 0.036, math.radians(38), math.radians(205), 'frame', n=12, stays=[math.radians(185)], stay_key='frame')
+    fender(fr, Fw, 0.385, 0.036, math.radians(-8), math.radians(125), 'frame', n=10, stays=[math.radians(2)], stay_key='frame')
+    fender(fr, Ar, 0.387, 0.038, math.radians(198), math.radians(222), 'white', n=2)            # đuôi chắn bùn trắng kiểu Hà Lan
     taillight(fr, V(0, 0.50, -0.915), k)
     rack(fr, -0.84, -0.33, 0.775, Ar, k, key='frame', stay_to=(0, 0.74, -0.23), slats=3)
     for s in (-1, 1):   # 2 dây da buộc baga buông xuống
@@ -48,16 +48,16 @@ def build(A):
         box(fr, V(s * 0.095, 0.66, -0.62), (0.006, 0.24, 0.028), 'strap', rot=(0.06, 0, 0))
         box(fr, V(s * 0.095, 0.545, -0.618), (0.01, 0.018, 0.034), 'gold')
     tube(fr, [ST + V(0, 0.03, -0.004), V(0, 0.79, -0.245)], 0.013, 'metal', seg=6)
-    saddle(fr, Y, 'saddle', w=0.19, L=0.28, h=0.05, rails_key='metal', springs_key='metal', spring_h=0.05)
+    saddle(fr, Y, 'saddle', w=0.20, L=0.27, h=0.056, rails_key='metal', springs_key='metal', spring_h=0.052)
     chain(fr, C, 0.1, Ar, 0.04, 'chain')
     chaincase(fr, C, 0.125, Ar, 0.065, 'frame')
     stripe(fr, C + V(0, 0.06, -0.07), Ar + V(0, 0.03, 0.08), 'gold', -0.0965)
     stripe(fr, C + V(0, -0.06, -0.07), Ar + V(0, -0.03, 0.08), 'gold', -0.0965)
     # đèn đồng viên đạn trên cổ, giá bắt
-    lamp(fr, V(0, 0.885, 0.44), {'body': 'body', 'rimc': 'rimc', 'lens': 'lens'}, r=0.04, L=0.085, bracket_to=V(0, 0.86, 0.36))
-    city_bar(st, V(0, 0.925, 0.333), piv, grips, k, cable_to=V(0, 0.86, 0.37), grip_len=0.12)
+    lamp(fr, V(0, 0.895, 0.448), {'body': 'body', 'rimc': 'rimc', 'lens': 'lens'}, r=0.045, L=0.092, bracket_to=V(0, 0.86, 0.36))
+    city_bar(st, V(0, 0.925, 0.333), piv, grips, k, cable_to=V(0, 0.86, 0.37), grip_len=0.115, arch=0.024)
     crankset(cr, C, k)
-    side_stand(sd, C, k)
+    side_stand(sd, C, k, foot_x=0.055)
     return [fr, st, w0, w1, cr, sd], at, {}
 
 

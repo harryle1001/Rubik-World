@@ -4,8 +4,8 @@ import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bike_lib import *
 
-COL = {'frame': ('#1c1c22', 'grad'), 'tire': '#2b2730', 'wall': '#e6dfcc', 'rim': '#d6d7dc', 'spoke': '#c8c9cf', 'hub': '#c2c3ca',
-       'metal': '#dcdce2', 'grip': ('#6b4026', 'leather'), 'saddle': ('#5e3b24', 'leather'), 'body': '#e4e0d4', 'rimc': '#d6d7dc',
+COL = {'frame': ('#24242a', 'grad'), 'tire': '#2b2730', 'wall': '#e6dfcc', 'rim': '#d6d7dc', 'spoke': '#c8c9cf', 'hub': '#c2c3ca',
+       'metal': '#dcdce2', 'grip': ('#6b4026', 'leather'), 'saddle': ('#5e3b24', 'leather'), 'body': '#e8e4d8', 'rimc': '#d8d9de',
        'lens': '#f5d44a', 'bell': '#d9b04a', 'pedal': '#2a2630', 'crank': '#c8c9cf', 'chain': ('#3a3640', 'chain'), 'red': '#d9382e',
        'dark': '#2a2630', 'cable': '#26222b', 'reflect': '#e89a2a', 'gold': '#c9a24a'}
 
@@ -43,24 +43,24 @@ def build(A):
     box(fr, V(0, 0.672, 0.50), (0.15, 0.012, 0.016), 'metal')
     box(fr, V(0, 0.66, -0.36), (0.15, 0.012, 0.016), 'metal')
     box(fr, HT0 + V(0, -0.012, 0.004), (0.12, 0.026, 0.042), 'frame')
-    fender(fr, Ar, 0.405, 0.036, math.radians(38), math.radians(208), 'frame', n=12, stays=[math.radians(185)], stay_key='metal')
-    fender(fr, Fw, 0.405, 0.036, math.radians(-10), math.radians(122), 'frame', n=10, stays=[math.radians(0)], stay_key='metal')
+    fender(fr, Ar, 0.385, 0.036, math.radians(38), math.radians(208), 'frame', n=12, stays=[math.radians(185)], stay_key='metal')
+    fender(fr, Fw, 0.385, 0.036, math.radians(-10), math.radians(122), 'frame', n=10, stays=[math.radians(0)], stay_key='metal')
     taillight(fr, V(0, 0.48, -0.918), k)
     box(fr, V(0, 0.755, -0.845), (0.036, 0.036, 0.02), 'red')
     rack(fr, -0.84, -0.32, 0.765, Ar, k, key='frame', stay_to=(0, 0.76, -0.24), slats=3)
     tube(fr, [ST + V(0, 0.03, -0.004), V(0, 0.79, -0.245)], 0.013, 'metal', seg=6)
-    saddle(fr, Y, 'saddle', w=0.19, L=0.27, h=0.05, rails_key='metal', springs_key='metal', spring_h=0.05)
+    saddle(fr, Y, 'saddle', w=0.20, L=0.27, h=0.056, rails_key='metal', springs_key='metal', spring_h=0.052)
     chain(fr, C, 0.1, Ar, 0.04, 'chain')
     chaincase(fr, C, 0.125, Ar, 0.065, 'frame')
     stripe(fr, C + V(0, 0.08, -0.06), Ar + V(0, 0.045, 0.07), 'gold', -0.0965)
-    lamp(fr, V(0, 0.87, 0.475), {'body': 'body', 'rimc': 'rimc', 'lens': 'lens'}, r=0.05, L=0.078, bracket_to=V(0, 0.84, 0.405))
-    city_bar(st, V(0, 0.865, 0.39), piv, grips, k, cable_to=None, grip_len=0.12)
+    lamp(fr, V(0, 0.875, 0.47), {'body': 'body', 'rimc': 'rimc', 'lens': 'lens'}, r=0.056, L=0.092, bracket_to=V(0, 0.84, 0.405))
+    city_bar(st, V(0, 0.865, 0.39), piv, grips, k, cable_to=None, grip_len=0.115, arch=0.020)
     for g in grips:   # tay phanh đũa trên ghi đông + đũa xuống cổ
         g = V(g); s = 1 if g.x > 0 else -1
         rod(st, g + V(-s * 0.04, -0.02, 0.03), V(s * 0.03, piv.y - 0.02, piv.z + 0.01), 0.0045, 'metal', seg=4)
         rod(st, V(s * 0.03, piv.y - 0.02, piv.z + 0.01), V(s * 0.03, 0.88, 0.39), 0.0045, 'metal', seg=4)
     crankset(cr, C, k)
-    side_stand(sd, C, k)
+    side_stand(sd, C, k, foot_x=0.055)
     return [fr, st, w0, w1, cr, sd], at, {}
 
 
