@@ -39,7 +39,7 @@ export function createPerf(ctx) {
   // mục giữ theo vật (WeakMap): vật rời cảnh → bỏ khỏi danh sách (không giữ cả khu đã dỡ trong bộ nhớ); gắn lại → lần quét sau đưa vào lại
   const back = new WeakMap(), keep = (arr, e) => { let a = back.get(e.o); if (!a) back.set(e.o, a = []); a.push([arr, e]); arr.push(e); };
   function register(o) {
-    const ud = o.userData; if (ud._pf) return; ud._pf = 1;
+    const ud = o.userData; if (ud._pf || !o.parent) return; ud._pf = 1;
     if (o.isPoints && o.geometry && o.geometry.attributes.position) { keep(pts, { o, ver: -1, h: false }); return; }
     if (!(o.isMesh)) return;
     const g = o.geometry; if (!g || !g.attributes.position) return;
@@ -50,7 +50,8 @@ export function createPerf(ctx) {
     const mt = o.material;
     if ((o.isInstancedMesh || o.isSkinnedMesh) && !o.customDepthMaterial && mt && !Array.isArray(mt) && !(mt.alphaTest > 0) && !mt.alphaMap && !mt.displacementMap) {
       const k = (o.isSkinnedMesh ? 's' : o.instanceColor ? 'c' : 'i') + (mt.map ? 'm' : '');
-      o.customDepthMaterial = DEPTH.get(k) || DEPTH.set(k, new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })).get(k);   // giống vật liệu mặc định của WebGLShadowMap
+      let dm = DEPTH.get(k); if (!dm) { dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); dm.userData.shared = true; DEPTH.set(k, dm); }
+      o.customDepthMaterial = dm;   // giống vật liệu mặc định của WebGLShadowMap
     }
     if (o.isSkinnedMesh) {
       if (!o.frustumCulled) {   // hình cầu bao theo tư thế hiện tại, nới rộng φ lần (tay chân vung, chạy nhảy); tính 1 lần cho mỗi lưới dùng chung
@@ -93,7 +94,7 @@ export function createPerf(ctx) {
     const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 50 : Math.max(2, lastDt * 100);   // ≤ 1/10 thời gian khung (máy chậm vẫn chia xong trong vài giây)
     while (performance.now() - t0 < B) {
       if (!job) { jobO = splitQ.shift(); if (!jobO) return; if (!jobO.parent || !jobO.userData._fz || !canSplit(jobO)) { jobO.userData._spq = 0; job = null; continue; } job = split(jobO); }
-      if (job.next().done) { if (jobO.userData._sp && jobO.userData._sp.g) jobO.userData._sp.g.dispose(); else jobO.userData._spq = 0; job = null; }   // GPU: bỏ bộ đệm của hình học gốc (giữ bản CPU để hoàn lại nếu cần)
+      if (job.next().done) { if (jobO.userData._sp && jobO.userData._sp.g) jobO.userData._sp.g.dispose(); else jobO.userData._spq = 0; job = null; jobO = null; }   // GPU: bỏ bộ đệm của hình học gốc (bản CPU sẽ thả sau 2 lần quét ổn định)
     }
   }
   // ---- đóng băng ma trận ----
@@ -123,6 +124,7 @@ export function createPerf(ctx) {
   const scan = () => {
     const id = ++scanId; scene.traverse(o => { const u = o.userData; u._sc = id; if (!u._pf && !u._pq) { u._pq = 1; pending.push(o); } else if (u._pfOut) { u._pfOut = 0; const a = back.get(o); if (a) for (const [arr, e] of a) if (!arr.includes(e)) arr.push(e); } freezeScan(o);
       if (u._sp) { if (u._sp.g) splitCheck(o); } else if (u._fz && !u._spq && o.isMesh && !NOSPLIT && canSplit(o)) { u._spq = 1; splitQ.push(o); } });
+    for (let i = pending.length - 1; i >= 0; i--) if (pending[i].userData._sc !== id) { delete pending[i].userData._pq; pending[i] = pending[pending.length - 1]; pending.pop(); }
     for (let i = frozen.length - 1; i >= 0; i--) if (frozen[i].o.userData._sc !== id) unfreeze(i);   // cả nhánh đã gỡ khỏi cảnh: thả ra, không giữ tham chiếu
     for (const o of cand.keys()) if (o.userData._sc !== id) cand.delete(o);
   };

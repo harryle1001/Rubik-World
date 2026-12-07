@@ -6,6 +6,7 @@
 // hình học của nó nhường cho các lưới con (mỗi ô 1 con, cùng vật liệu) gắn làm con của nó. Nếu file khác sửa hình học gốc
 // (đổi màu đỉnh, uv…) hoặc thay hình học → tự hoàn lại như cũ. Chia dần (nhiều khung, ≤ ngân sách ms/khung) → không khựng.
 import * as THREE from 'three';
+import { isBaking } from './baked.js';
 
 const MIN_R = 89, MIN_TRI = 5000, MIN_CELL = 1500;   // chỉ chia lưới bán kính ≥ 89 m, ≥ 5 000 tam giác, trung bình ≥ 1 500 tam giác/ô (đo: chia nhỏ hơn thì thêm lần vẽ nhiều hơn số tam giác bớt được)
 const SKIP = /^(ground|seafloor|ocean|sky)|water/i;
@@ -58,13 +59,19 @@ export function* split(o) {
   }
   if (o.geometry !== g || ver(g) !== v0) return;   // file khác vừa đổi hình học trong lúc chia → bỏ, thử lại sau
   for (const m of kids) { o.add(m); m.updateMatrixWorld(true); }   // cha thường đã đóng băng ma trận (perf.js) → three không tự tính ma trận thế giới cho con mới
-  o.userData._sp = { g, v: v0, kids }; o.geometry = EMPTY;
+  o.userData._sp = { g, v: v0, kids, settled: 0 }; o.geometry = EMPTY;
 }
 
-// gọi thưa (mỗi lần quét): file khác thay/sửa hình học gốc → hoàn lại
+// gọi thưa (mỗi lần quét): file khác thay/sửa hình học gốc → hoàn lại; ổn định sau 2 lần quét → thả bản CPU gốc
 export function check(o) {
-  const s = o.userData._sp; if (!s || s === 'one') return;
-  if (o.geometry === EMPTY && ver(s.g) === s.v) return;
+  const s = o.userData._sp; if (!s || typeof s !== 'object' || !s.g) return;
+  if (o.geometry === EMPTY && ver(s.g) === s.v) {
+    if (!isBaking() && ++s.settled >= 2) {
+      s.g.dispose(); s.g = null; s.kids = null;
+      o.userData._sp = 'done';
+    }
+    return;
+  }
   for (const m of s.kids) { o.remove(m); m.geometry.dispose(); }
   if (o.geometry === EMPTY) o.geometry = s.g;
   o.userData._sp = 'undo';   // không chia lại vật này nữa
