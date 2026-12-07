@@ -8,8 +8,7 @@
 // Bảng mẫu toàn bộ kit: /tools/kit-preview.html (?cols=12&cell=160&filter=house_)
 // Danh sách lấy từ /tools/kit-list.json (tạo khi chạy tools/kit-catalog). Dùng để render docs/shots/assets/catalog.png.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { gltfLoader as loader, initGltfLoaders } from '/js/island/gltf-loader.js';
 const q = new URLSearchParams(location.search), COLS = +q.get('cols') || 12, CELL = +q.get('cell') || 160, LBL = 18;
 const DIR = q.get('dir') || 'kit';   // ?dir=alley&list=a,b,c — xem kho khác
 let names = q.get('list') ? q.get('list').split(',') : await (await fetch('/tools/kit-list.json')).json();
@@ -19,11 +18,11 @@ sheet.width = COLS * CELL; sheet.height = rows * (CELL + LBL);
 const g = sheet.getContext('2d'); g.fillStyle = '#fbf1de'; g.fillRect(0, 0, sheet.width, sheet.height);
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
 r.setSize(CELL, CELL); r.outputColorSpace = THREE.SRGBColorSpace;
+initGltfLoaders(r);
 const scene = new THREE.Scene();
 scene.add(new THREE.HemisphereLight(0xfff6e8, 0x8a7a6a, 1.6));
 const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(3, 5, 4); scene.add(sun);
 const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 1000);
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 for (let i = 0; i < names.length; i++) {
   const gl = await new Promise(res => loader.load(`/assets/models/${DIR}/${names[i]}.glb`, res, undefined, () => res(null)));
   const x = (i % COLS) * CELL, y = Math.floor(i / COLS) * (CELL + LBL);

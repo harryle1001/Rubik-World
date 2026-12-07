@@ -6,8 +6,8 @@
 //   • đêm: quầng sáng ấm dưới gốc cây · lại gần: nhạc chuông "Jingle Bells" (1857, phạm vi công cộng) tổng hợp bằng ctx.note
 // Hiệu năng: 7 draw call (cây · đèn · sao · quầng sao · quầng đất · model gần cổng · tàu) + 1 (sân nhà, ẩn khi xa / máy yếu).
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { gltfLoader as loader } from '../gltf-loader.js';
 import { CFG } from '../config.js';
 import { gradientMap } from '../style.js';
 import { PHI, FIB, GATE3, HOUSE_LOTS, lotToWorld, HOUSE_V1 } from '../layout.js';
@@ -66,7 +66,7 @@ function radialTex(stops, rays = 0) {
 // ---------- model Kenney: gói assets/noel/pack.wasm → hình học đã nướng UV (dùng chung 1 texture bảng màu) ----------
 async function loadKit() {
   const [idx, buf] = await Promise.all([fetch('assets/noel/pack.json').then(r => r.json()), fetch('assets/noel/pack.wasm').then(r => r.arrayBuffer())]);
-  const loader = new GLTFLoader(), geo = {}, uv = new THREE.Vector2(); let tex = null;
+  const geo = {}, uv = new THREE.Vector2(); let tex = null;
   await Promise.all(Object.keys(idx).map(n => new Promise(res => loader.parse(buf.slice(idx[n][0], idx[n][0] + idx[n][1]), 'assets/noel/', g => {
     g.scene.updateMatrixWorld(true); const parts = [];
     g.scene.traverse(o => {

@@ -31,6 +31,21 @@ export const texPlugin = parser => ({
   },
 });
 
+export const ktx2Plugin = parser => ({
+  name: 'KHR_texture_basisu',
+  loadTexture(ti) {
+    const J = parser.json, td = J.textures[ti], ext = td && td.extensions && td.extensions.KHR_texture_basisu;
+    if (!td || !ext || !parser.options.ktx2Loader) return null;
+    const si = ext.source; if (si == null) return null;
+    const img = J.images[si]; if (!img || img.bufferView == null) return null;
+    return parser.getDependency('bufferView', img.bufferView).then(buf => {
+      const key = 'ktx2|' + hash(new Uint8Array(buf)) + '|' + JSON.stringify(td.sampler != null ? J.samplers[td.sampler] : 0);
+      if (!cache.has(key)) cache.set(key, parser.loadTextureImage(ti, si, parser.options.ktx2Loader));
+      return cache.get(key);
+    });
+  },
+});
+
 // Biển chữ/atlas vẽ bằng canvas (điện thoại): ảnh ≥ 2048 px hoặc ≥ 1 triệu điểm ảnh → ½ mỗi chiều (vd. atlas biển thị trấn
 // 1024×3072 = 16 MB GPU → 4 MB). File tạo canvas vẫn vẽ lên canvas gốc như cũ: mỗi lần đặt needsUpdate, bản nhỏ được vẽ lại.
 const NU = Object.getOwnPropertyDescriptor(THREE.Texture.prototype, 'needsUpdate');
