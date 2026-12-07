@@ -413,7 +413,7 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   // biên dịch ĐÚNG biến thể: cảnh vẽ vào render target hậu kỳ (warm()). Sau đó: mỗi 1,6 s, nếu cảnh có vật mới (khu/model nạp thêm,
   // đèn đêm bật…) → biên dịch trước phần mới.
   if (!ctx.warmed && school.ready && (player.hero || player.heroFailed) && (ctx.warmT = (ctx.warmT || 0) + dt) > 0.382) { ctx.warmed = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob); warm().finally(() => { loading.end(wj); requestAnimationFrame(() => requestAnimationFrame(() => loading.lift())); }); setTimeout(() => loading.lift(), 8000); }   // máy chậm: tối đa 8 s rồi mở màn che
-  else if (ctx.warmed && Q.level < 3 && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + Math.floor(perf.list.length / 32) + ':' + (sky.state.night > 0.5); if (sig !== ctx.warmSig && !ctx.mgActive) { const full = ctx.warmSig && ctx.warmSig.split(':')[2] !== sig.split(':')[2]; ctx.warmSig = sig; ctx.prewarm(scene, full); } }   // chỉ phần CHƯA biên dịch, chia nhiều khung (smooth.js); đổi đêm/ngày: xét lại hết (đèn → biến thể mới)   // đang chơi mini game: không biên dịch đồ của game (thoát game dispose vật liệu giữa lúc compileAsync → lỗi isReady)
+  else if (ctx.warmed && Q.level < 3 && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + Math.floor(perf.list.length / 32) + ':' + (sky.state.night > 0.5) + ':' + (post.direct ? 1 : 0) + ':' + (renderer.shadowMap.enabled ? 1 : 0); if (sig !== ctx.warmSig && !ctx.mgActive) { const p0 = ctx.warmSig ? ctx.warmSig.split(':') : null, ns = sig.split(':'), full = !!(p0 && (p0[2] !== ns[2] || p0[3] !== ns[3] || p0[4] !== ns[4])); ctx.warmSig = sig; ctx.prewarm(scene, full); } }   // chỉ phần CHƯA biên dịch, chia nhiều khung (smooth.js); đổi đêm/ngày/render-target/bóng: xét lại hết (biến thể mới)   // đang chơi mini game: không biên dịch đồ của game (thoát game dispose vật liệu giữa lúc compileAsync → lỗi isReady)
   if (Q.level >= 3 && scene.fog) { scene.fog.far = Math.min(scene.fog.far, 72); scene.fog.near = Math.min(scene.fog.near, 32); }
   // bóng đổ thưa (điện thoại): vẽ lại bản đồ bóng mỗi 2 khung (cây/nhà đứng yên; người/xe ở 30 Hz vẫn mượt) → pass bóng tốn ½
   if (ctx.shadowHold) renderer.shadowMap.autoUpdate = false;   // trong không gian kín (Đại sảnh phép): giữ nguyên bóng, không vẽ lại cả thế giới
@@ -452,8 +452,12 @@ function applyQuality() {
   post.bloom.enabled = L === 0 && (CFG.quality.bloom || (CFG.isMobile && Q.mode === 'pretty'));   // điện thoại: bloom 1/4 độ phân giải, chỉ ở ✨ Đẹp
   const wasDirect = post.direct;
   post.setDirect && post.setDirect(L >= 2 || (!CFG.isMobile && L >= 1));
-  if (wasDirect !== post.direct && ctx.warmed) ctx.warmSig = '';
-  if (L === appliedL) return; appliedL = L;   // dưới đây là phần nặng (dựng lại cỏ/cây, bóng, shader): chỉ khi đổi mức
+  let modeChanged = wasDirect !== post.direct;
+  if (L === appliedL) {
+    if (modeChanged && ctx.warmed && ctx.prewarm) { ctx.warmSig = scene.children.length + ':' + Math.floor(perf.list.length / 32) + ':' + (sky.state.night > 0.5) + ':' + (post.direct ? 1 : 0) + ':' + (renderer.shadowMap.enabled ? 1 : 0); ctx.prewarm(scene, true); }
+    return;
+  }
+  appliedL = L;   // dưới đây là phần nặng (dựng lại cỏ/cây, bóng, shader): chỉ khi đổi mức
   // MSAA: điện thoại mức 1 chỉ bật khi GPU có WEBGL_multisampled_render_to_texture; PC mức 1 hạ 2x, mức >=2 chuyển vẽ trực tiếp
   const msaa = L >= 1 ? 0 : CFG.quality.msaa;
   post.setMSAA(msaa);
@@ -461,11 +465,12 @@ function applyQuality() {
   terrain.state.grassDist = base.grass * [1, 0.8, 0.45, 0.1][L]; terrain.state.treeDist = base.tree * [1, 0.9, 0.6, 0.25][L]; terrain.state.shadows = wantSh; terrain.state.relayoutAll(player.pos);
   const ss = L >= 2 ? 512 : L === 1 ? Math.min(1024, CFG.quality.shadowSize) : CFG.quality.shadowSize;
   if (sky.sun.shadow.mapSize.x !== ss) { sky.sun.shadow.mapSize.set(ss, ss); sky.sun.shadow.map?.dispose(); sky.sun.shadow.map = null; }
-  if (renderer.shadowMap.enabled !== wantSh) { renderer.shadowMap.enabled = wantSh; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }
+  if (renderer.shadowMap.enabled !== wantSh) { renderer.shadowMap.enabled = wantSh; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); modeChanged = true; }
   const wantFar = L >= 3 ? Math.min(CFG.view.far, 75) : CFG.view.far;
   if (camera.far !== wantFar) { camera.far = wantFar; camera.updateProjectionMatrix(); sky.setFar && sky.setFar(wantFar); }
   ctx.qualityLevel = L; terrain.water.setQuality(L);   // máy yếu: ít lớp sóng hơn
   ctx.perfScale = [1, 0.78, 0.55, 0.35][L];   // perf.js: vật nhỏ ẩn sớm hơn ở mức thấp
+  if (modeChanged && ctx.warmed && ctx.prewarm) { ctx.warmSig = scene.children.length + ':' + Math.floor(perf.list.length / 32) + ':' + (sky.state.night > 0.5) + ':' + (post.direct ? 1 : 0) + ':' + (renderer.shadowMap.enabled ? 1 : 0); ctx.prewarm(scene, true); }
 }
 // mỗi 0,5 s: FPS = 1000 / trung vị thời gian khung (khung khựng lẻ không làm hạ chất lượng)
 let tq = 0, tPrev = 0; const dts = [];

@@ -98,17 +98,12 @@ export function createWeather(ctx) {
 
   // ---------- Mặt đất ướt + vũng nước (vá shader nền đất) ----------
   const WET = { uWet: { value: 0 }, uRainNow: { value: 0 }, uWT: WIND.uTime, uCloudSh: { value: 0 }, uSeason: WIND.uSeason, uSnowCov: { value: 0 } };   // uSnowCov: tuyết phủ trắng mặt hướng lên // uCloudSh: bóng mây trôi trên mặt đất
-  const patched = new Set(); let scanT = 0, scans = 0, lastSceneCh = -1;
-  function patchGrounds(root = scene) {
-    let dirtied = false;
-    root.traverse(o => {
-      const m = o.material; if (!o.isMesh || o.isInstancedMesh || !m || !m.isMeshToonMaterial || !m.vertexColors || patched.has(m) || m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) return;
-      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius < 18) return;
-      patched.add(m);
-      m.onBeforeCompile = sh => {
-        Object.assign(sh.uniforms, WET);
-        sh.vertexShader = 'varying highp vec3 vWP; varying float vUp;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.)).xyz; vUp = normalize(mat3(modelMatrix) * objectNormal).y;');
-        sh.fragmentShader = 'uniform float uWet, uRainNow, uCloudSh, uSnowCov; uniform highp float uWT; varying highp vec3 vWP; varying float vUp;\n' + SEASON_GLSL + '\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  const patched = new Set(), wetClones = new WeakMap(), wetSwapped = new WeakSet(); let scanT = 0, scans = 0, lastSceneCh = -1;
+  function applyWet(m) {
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, WET);
+      sh.vertexShader = 'varying highp vec3 vWP; varying float vUp;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.)).xyz; vUp = normalize(mat3(modelMatrix) * objectNormal).y;');
+      sh.fragmentShader = 'uniform float uWet, uRainNow, uCloudSh, uSnowCov; uniform highp float uWT; varying highp vec3 vWP; varying float vUp;\n' + SEASON_GLSL + '\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
           diffuseColor.rgb = seasonCol(diffuseColor.rgb, .5);   // cỏ nền ngả vàng (thu) / nhạt (đông) — nhẹ hơn lá cây
           if (uSnowCov > 0.01) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .96, 1.), uSnowCov * smoothstep(.55, .9, vUp) * (.75 + .25 * sin(vWP.x * .7 + sin(vWP.z * .6) * 2.)));
           if (uCloudSh > 0.01) {   // bóng mây: vệt tối mềm trôi theo gió
@@ -123,10 +118,29 @@ export function createWeather(ctx) {
             diffuseColor.rgb *= 1. - 0.18 * uWet;
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.37, 0.46) + rip * 0.035, pud * 0.85 * smoothstep(0.85, 0.97, vUp));
           }`);
-      };
-      m.customProgramCacheKey = () => 'wet'; m.needsUpdate = true; dirtied = true;
+    };
+    m.customProgramCacheKey = () => 'wet'; m.needsUpdate = true;
+  }
+  function patchGrounds(root = scene) {
+    const P = ctx.renderer && ctx.renderer.properties, swaps = [];
+    root.traverse(o => {
+      const m = o.material; if (!o.isMesh || o.isInstancedMesh || !m || !m.isMeshToonMaterial || !m.vertexColors || patched.has(m) || m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) return;
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius < 18) return;
+      if (!ctx.warmed || !P || !P.get(m).currentProgram) {
+        patched.add(m); applyWet(m);
+      } else {
+        if (wetSwapped.has(o)) return; wetSwapped.add(o);
+        let w = wetClones.get(m); if (!w) { w = m.clone(); applyWet(w); wetClones.set(m, w); patched.add(w); }
+        swaps.push({ o, m, w });
+      }
     });
-    if (dirtied && ctx.warmed && ctx.prewarm && root === scene) ctx.prewarm(scene);
+    if (swaps.length) {
+      if (ctx.prewarm) {
+        const proxy = new THREE.Group();
+        for (const s of swaps) { const pm = new THREE.Mesh(s.o.geometry, s.w); pm.castShadow = s.o.castShadow; pm.receiveShadow = s.o.receiveShadow; proxy.add(pm); }
+        ctx.prewarm(proxy).then(() => { for (const s of swaps) if (s.o.parent && s.o.material === s.m) s.o.material = s.w; });
+      } else for (const s of swaps) s.o.material = s.w;
+    }
   }
 
   // ---------- Âm thanh tổng hợp: mưa, gió (vòng lặp nhiễu), sấm ----------
