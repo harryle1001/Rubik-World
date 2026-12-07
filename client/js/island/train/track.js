@@ -114,7 +114,7 @@ function buildChunk(s0, s1, ground) {
 }
 
 export function buildTrack(ctx, ground) {
-  const group = new THREE.Group(); group.name = 'train-track'; ctx.scene.add(group);
+  const group = new THREE.Group(); group.name = 'train-track'; group.userData.noDropCpu = true; ctx.scene.add(group);
   // dựng dần: mỗi khung hình 1 việc (khúc gần camera trước) → không khựng lúc tải
   const chunks = [], jobs = [], cam = new THREE.Vector3();
   for (let s0 = 0; s0 < LEN; s0 += CHUNK) { const c = at(Math.min(LEN, s0 + CHUNK / 2)); jobs.push({ s0, c: new THREE.Vector3(c.x, c.y, c.z) }); }
@@ -131,7 +131,7 @@ export function buildTrack(ctx, ground) {
       for (const o of [a, b]) { o.matrixAutoUpdate = false; group.add(o); }
       chunks.push({ st: a, dt: b, c: j.c, r: st.boundingSphere.radius });
     }
-    if (!jobs.length && !baked) { baked = true; const mk = new THREE.Object3D(); mk.name = 'train-track-ready'; group.add(mk); applyBaked('train-track', group); }
+    if (!jobs.length && !baked) { baked = true; const mk = new THREE.Object3D(); mk.name = 'train-track-ready'; group.add(mk); applyBaked('train-track', group).finally(() => { delete group.userData.noDropCpu; }); }
   }
   // LOD: tà vẹt chỉ vẽ khi khúc nằm trong 144 m quanh camera
   function update() {

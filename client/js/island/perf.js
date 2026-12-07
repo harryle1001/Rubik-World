@@ -20,6 +20,7 @@ import { instancedTwin } from './style.js';
 import { canSplit, split, check as splitCheck, dropOrig } from './split.js';
 import { shrinkCanvas } from './gltf-tex.js';
 import { updateGlass } from './standard.js';
+import { packGeoAttrs } from './decor.js';
 
 const HIGH = 21, FOG_HIGH = 1 / Math.sqrt(PHI);   // độ cao coi là "trên cao" (m) · hệ số sương khi bay cao (điện thoại)
 const FAR_K = 89, FAR_MIN = 34, OUTLINE_D = CFG.isMobile ? 21 : 34, SMALL_R = 1.6;   // ngưỡng Fibonacci; SMALL_R ≈ φ m · điện thoại: viền ẩn từ 21 m (màn 390 px: viền ở 21–34 m < 1 điểm ảnh, mỗi viền 1 lần vẽ)
@@ -35,22 +36,34 @@ if (!THREE.BufferAttribute.prototype.__cpuHook) {
     this._up = 1;
     if (this._dropCpu && this.array && this.array.byteLength) this.array = emptyLike(this.array);
   };
+  const d = Object.getOwnPropertyDescriptor(THREE.BufferAttribute.prototype, 'needsUpdate');
+  if (d && d.set) Object.defineProperty(THREE.BufferAttribute.prototype, 'needsUpdate', {
+    configurable: true,
+    set(v) {
+      if (v && this._dropCpu && this.array && !this.array.byteLength) {
+        console.warn('[perf] skip needsUpdate on dropped attr:', this.count, this.itemSize, new Error().stack?.split('\n').slice(1, 4).join(' <- '));
+        return;
+      }
+      d.set.call(this, v);
+    },
+  });
 }
 const dropAttr = a => { if (!a || a.isInterleavedBufferAttribute || !a.array || !a.array.byteLength || a.usage === THREE.DynamicDrawUsage) return; a._dropCpu = 1; if (a._up) a.array = emptyLike(a.array); };
 const hasTexMap = m => m && (m.map || m.alphaMap || m.emissiveMap || m.normalMap);
 function dropGeoCpu(o) {
-  const g = o.geometry; if (!g || (g.userData && g.userData.shared) || o.isSkinnedMesh || o.isPoints || o.userData.outline || o.userData.keepCpu) return;
+  const g = o.geometry; if (!g || (g.userData && g.userData.shared) || o.isSkinnedMesh || o.isPoints || o.userData.keepCpu) return;
   for (let p = o; p; p = p.parent) if (p.userData && (p.userData._baking > 0 || p.userData.noDropCpu)) return;
   if (!g.boundingSphere) g.computeBoundingSphere();
   if (!g.boundingBox) g.computeBoundingBox();
   const A = g.attributes;
+  if (!Object.keys(g.morphAttributes).length && A.position && A.position.usage !== THREE.DynamicDrawUsage && (!A.normal || A.normal.usage !== THREE.DynamicDrawUsage) && (!A.color || A.color.usage !== THREE.DynamicDrawUsage)) packGeoAttrs(g);
   for (const k of ['normal', 'color', 'uv1', 'tint', 'tangent']) dropAttr(A[k]);
   const ms = Array.isArray(o.material) ? o.material : [o.material];
   if (!ms.some(hasTexMap)) dropAttr(A.uv);
-  const noRay = o.name === 'ground' || o.name === 'seafloor' || /^(ground|seafloor|ocean|sky)|water/i.test(o.name)
-    || o.userData.shadowOnly || (o.userData.noCollide && o.userData.noCamOcc)
-    || ms.every(m => m && m.transparent && (m.depthWrite === false || m.opacity < 0.6));
-  if (noRay) { dropAttr(A.position); dropAttr(g.index); }
+  const noRay = o.name === 'ground' || o.name === 'seafloor'
+    || /^(ground|seafloor|sky)|grass|flower|fern|reed|moss|kelp|seaweed|foliage|-flat$/i.test(o.name)
+    || o.userData.shadowOnly || o.userData.ownOutline || (o.userData.noCollide && o.userData.noCamOcc);
+  if ((noRay && !o.userData.outline) || o.userData.ownOutline) { dropAttr(A.position); dropAttr(g.index); }
 }
 const tryDropCpu = o => {
   const ud = o.userData;

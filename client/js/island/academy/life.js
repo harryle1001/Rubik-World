@@ -72,7 +72,7 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     G = new THREE.Group(); G.name = 'academy-life'; const b = new Batch();
     // cột cờ + bệ
     const [px, pz] = W(...POLE); b.cyl(px, Y, pz, 1.3, 0.4, '#8f8a82', 13); b.cyl(px, Y + 0.4, pz, 0.08, 13, '#d8d8de', 8); b.add(new THREE.SphereGeometry(0.16, 8, 6), '#c9a24a', px, Y + 13.5, pz);
-    const fg = new THREE.PlaneGeometry(2.6, 1.73, 8, 1).translate(1.3, -0.87, 0); flag = new THREE.Mesh(fg, new THREE.MeshToonMaterial({ map: flagTex(), side: THREE.DoubleSide })); flag.position.set(px + 0.08, Y + 12.9, pz); G.add(flag);
+    const fg = new THREE.PlaneGeometry(2.6, 1.73, 8, 1).translate(1.3, -0.87, 0); fg.attributes.position.setUsage(THREE.DynamicDrawUsage); flag = new THREE.Mesh(fg, new THREE.MeshToonMaterial({ map: flagTex(), side: THREE.DoubleSide })); flag.position.set(px + 0.08, Y + 12.9, pz); G.add(flag);
     flag.userData.p0 = fg.attributes.position.array.slice();
     // nến bay trên sân (đêm): 55 cây
     const N = MOB ? 34 : 55; candles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.08, 0.34, 6), toon('#f6f1e6'), N); flames = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.16, 6), mat('lampGlow'), N);

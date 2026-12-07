@@ -104,8 +104,8 @@ export function createDive(ctx) {
   under.visible = false; under.frustumCulled = false; scene.add(under);
 
   // ---------- Caustics: lưới 34×34 (Fibonacci) ôm theo đáy biển quanh người chơi, cộng sáng (additive) ----------
-  const CN = 34, CS = PHI, cGeo = new THREE.PlaneGeometry(CN * CS, CN * CS, CN - 1, CN - 1).rotateX(-Math.PI / 2), cPos = cGeo.attributes.position;
-  const cDep = new Float32Array(cPos.count); cGeo.setAttribute('dep', new THREE.BufferAttribute(cDep, 1));
+  const CN = 34, CS = PHI, cGeo = new THREE.PlaneGeometry(CN * CS, CN * CS, CN - 1, CN - 1).rotateX(-Math.PI / 2), cPos = cGeo.attributes.position; cPos.setUsage(THREE.DynamicDrawUsage);
+  const cDep = new Float32Array(cPos.count); cGeo.setAttribute('dep', new THREE.BufferAttribute(cDep, 1).setUsage(THREE.DynamicDrawUsage));
   const CU = { uTex: { value: causticTex() }, uTime: WIND.uTime, uA: { value: 1 }, uFar: { value: 34 } };
   const caustic = new THREE.Mesh(cGeo, new THREE.ShaderMaterial({
     uniforms: CU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,

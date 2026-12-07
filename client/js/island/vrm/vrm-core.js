@@ -9,6 +9,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { VRMLoaderPlugin, VRMUtils } from '../../vendor/three-vrm.module.min.js';
 import { texPlugin } from '../gltf-tex.js';
+import { packGeoAttrs } from '../decor.js';
 
 export const BASES = {   // mẫu đã duyệt (CC0, pixiv/VRoid) — texture WebP đủ màu (tools/vrm-slim.mjs --hq)
   victoria: { name: 'Nữ tóc buộc', gender: 'f' }, vivi: { name: 'Nữ tóc bob', gender: 'f' }, shino: { name: 'Nữ tóc dài', gender: 'f' },
@@ -101,6 +102,7 @@ export async function loadVrm(id, set = 'mobile') {
     const k = kindOf([].concat(o.material)[0].name);
     if (k === 'extra') o.visible = false;
     o.castShadow = k === 'hair' || k === 'skin' && !Object.keys(o.geometry.morphAttributes).length || k === 'tops';   // bóng: chỉ thân + tóc (mặt, mắt không cần)
+    if (!Object.keys(o.geometry.morphAttributes).length) packGeoAttrs(o.geometry);
     o.userData.vrmKind = k; prims++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
   });
   return { vrm, ms: Math.round(performance.now() - t0), tris: Math.round(tris), prims, merged };

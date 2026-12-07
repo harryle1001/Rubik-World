@@ -44,7 +44,7 @@ function boardGeo() {
 function makeTrail(mat, n = 34) {
   const pos = new Float32Array(n * 6), col = new Float32Array(n * 8), idx = [];
   for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.setIndex(idx);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('color', new THREE.BufferAttribute(col, 4).setUsage(THREE.DynamicDrawUsage)); g.setIndex(idx);
   const uv = new Float32Array(n * 4); for (let i = 0; i < n; i++) { uv[i * 4] = 0; uv[i * 4 + 2] = 1; uv[i * 4 + 1] = uv[i * 4 + 3] = i / n; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));   // u ngang vệt: vệt nước dùng ảnh 2 mép bọt
   const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.renderOrder = 3;
   const R = Array.from({ length: n }, () => ({ x: 0, y: -999, z: 0, rx: 1, rz: 0, w: 0, r: 0, g: 0, b: 0, a: 0, life: 0, grow: 0 }));

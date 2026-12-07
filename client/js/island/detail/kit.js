@@ -4,6 +4,7 @@
 // Tất cả số đo theo φ: khoảng cách 2,6 / 4,2 / 6,8 / 11 / 13 m; seed cố định (mulberry32), không Math.random.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { packGeoAttrs } from '../decor.js';
 import { PAL, mat, matV } from '../sample/palette.js';
 import { outlineMat } from '../style.js';
 import { PHI } from '../layout.js';
@@ -35,17 +36,18 @@ export class Acc {
   solid(x, z, w, d, ry, top) { const c = Math.abs(Math.cos(ry)), s = Math.abs(Math.sin(ry)), hx = (w * c + d * s) / 2, hz = (w * s + d * c) / 2; this.solids.push({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, top }); }
   _add(list, geo, col, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) {
     const g = geo.clone(); _e.set(rx, ry, rz, 'YXZ'); _q.setFromEuler(_e); _m.compose(_p.set(x, y, z), _q, _s.set(sx, sy, sz)); g.applyMatrix4(_m);
-    const n = g.attributes.position.count, a = new Float32Array(n * 3);
+    const n = g.attributes.position.count, a = new Uint8Array(n * 3);
     if (PAL[col]) _c.copy(PAL[col].color); else if (col && col.isColor) _c.copy(col); else _c.set(col);
-    for (let i = 0; i < n; i++) { a[i * 3] = _c.r; a[i * 3 + 1] = _c.g; a[i * 3 + 2] = _c.b; }
-    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); list.push(g); this.tris += (g.index ? g.index.count : n) / 3;
+    const r = Math.max(0, Math.min(255, Math.round(_c.r * 255))), gr = Math.max(0, Math.min(255, Math.round(_c.g * 255))), b = Math.max(0, Math.min(255, Math.round(_c.b * 255)));
+    for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = gr; a[i * 3 + 2] = b; }
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3, true)); packGeoAttrs(g); list.push(g); this.tris += (g.index ? g.index.count : n) / 3;
   }
   // y = độ cao ĐÁY vật; w/h/d = kích thước (m); ry/rx/rz xoay; glow = true → lưới phát sáng (đèn)
   box(x, y, z, w, h, d, col, ry = 0, glow = false, rx = 0, rz = 0) { this._add(glow ? this.g : this.s, G.box, col, x, y, z, w, h, d, ry, rx, rz); }
   cyl(x, y, z, r, h, col, seg = 8, glow = false, rz = 0, ry = 0) { this._add(glow ? this.g : this.s, seg <= 6 ? G.cyl6 : seg <= 8 ? G.cyl8 : G.cyl12, col, x, y, z, r, h, r, ry, 0, rz); }
   cone(x, y, z, r, h, col, seg = 7, ry = 0, rz = 0, sz = 1) { this._add(this.s, seg <= 4 ? G.cone4 : G.cone7, col, x, y, z, r, h, r * sz, ry, 0, rz); }
   sph(x, y, z, r, col, glow = false, sy = 1) { this._add(glow ? this.g : this.s, G.sph, col, x, y - r * sy, z, r, r * 2 * sy, r, 0); }
-  merge(list) { if (!list.length) return null; const g = mergeGeometries(list, false); list.forEach(q => q.dispose()); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
+  merge(list) { if (!list.length) return null; for (const q of list) packGeoAttrs(q); const g = mergeGeometries(list, false); list.forEach(q => q.dispose()); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
   /** Dựng Group '<khu>-detail': y = 0 là mặt đất; position (0,0,0), toạ độ đỉnh ở hệ thế giới. */
   build(name) {
     const root = new THREE.Group(); root.name = name; root.userData.detail = true;

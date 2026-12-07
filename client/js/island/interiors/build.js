@@ -233,7 +233,7 @@ export function roomKit(ctx, g, name) {
     if (books.length) { const m = new THREE.Mesh(merge(books, ['position', 'normal', 'uv']), new THREE.MeshToonMaterial({ map: booksTex(), gradientMap })); add(m, 'books', true); m.userData.noCollide = true; }
     if (sunWins.length) {   // vệt nắng: 1 mesh, 4 đỉnh/cửa, cộng sáng
       const n = sunWins.length, pos = new Float32Array(n * 12), idx = []; for (let i = 0; i < n; i++) idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx);
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); geo.setIndex(idx);
       const mat = new THREE.MeshBasicMaterial({ color: '#ffe2a0', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
       const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.renderOrder = 2; add(m, 'sun', true); m.userData.noCollide = true; m.castShadow = m.receiveShadow = false;
       const D = new THREE.Vector3();

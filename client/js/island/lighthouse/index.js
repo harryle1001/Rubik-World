@@ -37,13 +37,14 @@ export function createLighthouse(ctx) {
   let r1 = rs; while (r1 > 250 && base(D[0] * r1, D[1] * r1) < PIER_Y - 0.25) r1 -= 0.5;
   const me0 = CR - (rs + 13), me1 = CR - (r1 - 2.5);   // cầu tàu theo trục e cục bộ: me0 (đầu ngoài biển) … me1 (trên bờ cát)
   const world = new THREE.Group(); world.position.set(C[0], 0, C[1]); world.rotation.y = ROT; world.name = 'lighthouse-world'; scene.add(world);
+  let pierMesh = null;
   {
     const b = new Batch(), wood = PAL.wood.hex, woodD = PAL.woodD.hex;
     for (let x = me0; x < me1 - 0.01; x += 0.5) b.box(x + 0.02, x + 0.48, PIER_Y - 0.12, PIER_Y, -MP_HW, MP_HW, (x * 2 | 0) % 3 ? wood : '#b98356');
     for (let x = me0 + 0.6; x <= me1; x += 5) for (const s of [-1, 1]) b.cyl(x, -4, s * (MP_HW - 0.12), 0.16, 4 + PIER_Y + 0.9, woodD, 6);
     for (const s of [-1, 1]) b.box(me0, me1, PIER_Y + 0.78, PIER_Y + 0.86, s * (MP_HW - 0.12) - 0.04, s * (MP_HW - 0.12) + 0.04, woodD);
     for (const x of [me0 + 0.6, me1 - 4.4]) { b.cyl(x, PIER_Y, MP_HW + 0.25, 0.07, 2.9, PAL.iron.hex, 6); b.box(x - 0.2, x + 0.2, PIER_Y + 2.9, PIER_Y + 3.3, MP_HW + 0.05, MP_HW + 0.45, PAL.lampGlow.hex); }
-    const m = new THREE.Mesh(b.build(), matV()); m.castShadow = m.receiveShadow = true; m.name = 'lighthouse-main-pier'; world.add(m);
+    const m = pierMesh = new THREE.Mesh(b.build(), matV()); m.castShadow = m.receiveShadow = true; m.name = 'lighthouse-main-pier'; m.userData.noDropCpu = true; world.add(m);
     const c = document.createElement('canvas'); c.width = 512; c.height = 96; const k = c.getContext('2d');
     k.font = 'bold 38px system-ui'; k.fillStyle = 'rgba(27,22,38,.78)'; k.beginPath(); k.roundRect(16, 12, 480, 72, 30); k.fill(); k.fillStyle = '#ffe3a0'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('🗼 Bến thuyền ra Hải đăng', 256, 49, 460);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false })); sp.scale.set(5.5, 1.02, 1); sp.position.set(me1 - 1.5, PIER_Y + 3.9, 0); world.add(sp);
@@ -181,9 +182,9 @@ export function createLighthouse(ctx) {
     // ông Bảy
     const kp = { hero: null }; loadHero('student-male-e', 1.72, { role: 'adult', old: true, shirt: '#2f4a6b', pants: '#3a3a44', cap: '#1f2a44', brim: '#1f2a44' }).then(h => { if (!h || !isle) return; h.npc = true; h.model.position.set(KP[0], Y0, KP[1]); h.model.rotation.y = Math.PI / 2; g.add(h.model); h.anim.play(h.set.idle, 0); kp.hero = h; });
     // bọt sóng: toạ độ thế giới của từng đỉnh (để bám mặt sóng)
-    const fp = isle.foam.geometry.attributes.position, fw = new Float32Array(fp.count * 2); for (let i = 0; i < fp.count; i++) { const [x, z] = toWorld(fp.getX(i), fp.getZ(i)); fw[i * 2] = x; fw[i * 2 + 1] = z; }
+    const fp = isle.foam.geometry.attributes.position, fw = new Float32Array(fp.count * 2); fp.setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < fp.count; i++) { const [x, z] = toWorld(fp.getX(i), fp.getZ(i)); fw[i * 2] = x; fw[i * 2 + 1] = z; }
     buildDetail(ctx, g);   // đợt 2: lớp chi tiết ngoài trời — đặt TRƯỚC applyBaked để được nướng AO cùng
-    applyBaked('lighthouse', world);   // nướng sáng GĐ 1b: bóng góc khuất tính sẵn (tools/bake) nhân vào màu đỉnh — thiếu file thì bỏ qua
+    applyBaked('lighthouse', world).finally(() => { if (pierMesh) delete pierMesh.userData.noDropCpu; });   // nướng sáng GĐ 1b: bóng góc khuất tính sẵn (tools/bake) nhân vào màu đỉnh — thiếu file thì bỏ qua
     fx = { gulls, GP, perch, bottle, needle, chest, mark, kp, fp, fw, colRoot: g, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), s: new THREE.Vector3(), eu: new THREE.Euler(), tick: 0, bl: [-33, -22] };
   }
   function unbuild() {

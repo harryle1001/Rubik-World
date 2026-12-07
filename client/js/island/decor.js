@@ -21,13 +21,13 @@ function note(g, col, glow) {
 export function packGeoAttrs(g) {
   if (!g) return g;
   const norm = g.attributes.normal;
-  if (norm && norm.itemSize === 3 && !(norm.array instanceof Int8Array)) {
+  if (norm && norm.itemSize === 3 && !norm._up && !norm.isInterleavedBufferAttribute && norm.array && norm.array.byteLength && !(norm.array instanceof Int8Array)) {
     const src = norm.array, dst = new Int8Array(src.length);
     for (let i = 0; i < src.length; i++) dst[i] = Math.max(-127, Math.min(127, Math.round(src[i] * 127)));
     g.setAttribute('normal', new THREE.BufferAttribute(dst, 3, true));
   }
   const col = g.attributes.color;
-  if (col && col.itemSize === 3 && !(col.array instanceof Uint8Array)) {
+  if (col && col.itemSize === 3 && !col._up && !col.isInterleavedBufferAttribute && col.array && col.array.byteLength && !(col.array instanceof Uint8Array)) {
     const src = col.array, dst = new Uint8Array(src.length);
     for (let i = 0; i < src.length; i++) dst[i] = Math.max(0, Math.min(255, Math.round(src[i] * 255)));
     g.setAttribute('color', new THREE.BufferAttribute(dst, 3, true));
@@ -126,8 +126,8 @@ export class DetailGrid extends Batch {
   build(scene, matBase, matGlow) {
     for (const c of this.cells.values()) {
       const grp = new THREE.Group(); grp.name = 'detail-cell'; grp.visible = false;
-      if (c.base.length) { const m = new THREE.Mesh(mergeGeometries(c.base), matBase); m.receiveShadow = true; grp.add(m); }
-      if (c.glow.length) grp.add(new THREE.Mesh(mergeGeometries(c.glow), matGlow));
+      if (c.base.length) { for (const g of c.base) packGeoAttrs(g); const m = new THREE.Mesh(mergeGeometries(c.base), matBase); m.receiveShadow = true; grp.add(m); }
+      if (c.glow.length) { for (const g of c.glow) packGeoAttrs(g); grp.add(new THREE.Mesh(mergeGeometries(c.glow), matGlow)); }
       scene.add(grp); this.list.push({ grp, x: c.x, z: c.z });
     }
     this.cells.clear(); return this;
@@ -175,7 +175,7 @@ export function createLife(scene, { butterflies = [], gulls = [], flag = null })
   }
   // lá cờ: tấm 8×5 ô, sóng dọc theo chiều ngang (đỉnh gắn cột đứng yên)
   if (flag) {
-    const geo = new THREE.PlaneGeometry(flag.w, flag.h, 8, 5).translate(flag.w / 2, 0, 0), base = geo.attributes.position.array.slice();
+    const geo = new THREE.PlaneGeometry(flag.w, flag.h, 8, 5).translate(flag.w / 2, 0, 0), base = geo.attributes.position.array.slice(); geo.attributes.position.setUsage(THREE.DynamicDrawUsage);
     const m = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ map: flag.tex, gradientMap, side: THREE.DoubleSide })); m.position.set(flag.x, flag.y, flag.z); m.rotation.y = flag.ry || 0; scene.add(m);
     parts.push(t => { const a = geo.attributes.position; for (let i = 0; i < a.count; i++) { const x = base[i * 3]; a.setZ(i, Math.sin(x * 2.4 - t * 4) * 0.12 * x); } a.needsUpdate = true; });
   }

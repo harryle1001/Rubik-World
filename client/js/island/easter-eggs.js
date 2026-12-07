@@ -430,6 +430,7 @@ export function createEasterEggs(ctx) {
   const PAINT = { body: '#f2c14e', trim: '#1f3f8a', wing: '#fff4d6' };
   function paint(pl) {   // sơn lại máy bay bằng cách đổi màu đỉnh (thân → vàng φ)
     pl._phi = true; const m = pl.group.children[0], c = m.geometry.attributes.color, a = new THREE.Color(), map = Object.keys(PAINT).map(k => [new THREE.Color(pl.style[k]), new THREE.Color(PAINT[k])]);
+    if (!c || !c.array || c.array.length < c.count * c.itemSize) return;
     for (let i = 0; i < c.count; i++) { a.fromBufferAttribute(c, i); for (const [from, to] of map) if (Math.abs(a.r - from.r) + Math.abs(a.g - from.g) + Math.abs(a.b - from.b) < 0.01) { c.setXYZ(i, to.r, to.g, to.b); break; } }
     c.needsUpdate = true;
   }

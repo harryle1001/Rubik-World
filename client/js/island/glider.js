@@ -114,13 +114,13 @@ export function createGlider(ctx) {
   const RB = [{ n: 8, L: 1.7, w: 0.05, col: '#e23b3b' }, { n: 8, L: 1.7, w: 0.05, col: '#ffd21f' }, { n: 6, L: 0.95, w: 0.07, col: '#e53935' }];
   const rbN = RB.reduce((a, r) => a + (r.n + 1) * 2, 0), rbP = new Float32Array(rbN * 3), rbC = new Float32Array(rbN * 3), rbNm = new Float32Array(rbN * 3), rbI = [];
   { let o = 0; for (const r of RB) { r.o = o; _c.set(r.col); for (let k = 0; k <= r.n; k++) for (let s = 0; s < 2; s++) { const i = o + k * 2 + s; rbC.set([_c.r, _c.g, _c.b], i * 3); rbNm[i * 3 + 1] = 1; } for (let k = 0; k < r.n; k++) { const a = o + k * 2; rbI.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } o += (r.n + 1) * 2; } }
-  const rbG = new THREE.BufferGeometry(); rbG.setAttribute('position', new THREE.BufferAttribute(rbP, 3)); rbG.setAttribute('color', new THREE.BufferAttribute(rbC, 3)); rbG.setAttribute('normal', new THREE.BufferAttribute(rbNm, 3)); rbG.setIndex(rbI);
+  const rbG = new THREE.BufferGeometry(); rbG.setAttribute('position', new THREE.BufferAttribute(rbP, 3).setUsage(THREE.DynamicDrawUsage)); rbG.setAttribute('color', new THREE.BufferAttribute(rbC, 3)); rbG.setAttribute('normal', new THREE.BufferAttribute(rbNm, 3)); rbG.setIndex(rbI);
   const ribbons = new THREE.Mesh(rbG, vmat({ side: THREE.DoubleSide })); ribbons.frustumCulled = false; ribbons.visible = false; ribbons.userData.noCamOcc = true; scene.add(ribbons);   // noCamOcc: cam-occlude.js không coi dải lụa là vật che camera
   // ---------- vệt gió đầu cánh: 2 dải mờ dần (cộng sáng) ----------
   const TN = 21, trP = new Float32Array(2 * TN * 2 * 3), trC = new Float32Array(2 * TN * 2 * 3), trI = [], hist = [[], []];
   for (let s = 0; s < 2; s++) for (let k = 0; k < TN - 1; k++) { const a = (s * TN + k) * 2; trI.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   for (let s = 0; s < 2; s++) for (let k = 0; k < TN; k++) hist[s].push(new THREE.Vector3());
-  const trG = new THREE.BufferGeometry(); trG.setAttribute('position', new THREE.BufferAttribute(trP, 3)); trG.setAttribute('color', new THREE.BufferAttribute(trC, 3)); trG.setIndex(trI);
+  const trG = new THREE.BufferGeometry(); trG.setAttribute('position', new THREE.BufferAttribute(trP, 3).setUsage(THREE.DynamicDrawUsage)); trG.setAttribute('color', new THREE.BufferAttribute(trC, 3).setUsage(THREE.DynamicDrawUsage)); trG.setIndex(trI);
   const trails = new THREE.Mesh(trG, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); trails.frustumCulled = false; trails.visible = false; scene.add(trails);
 
   // ---------- cột khí nóng ----------

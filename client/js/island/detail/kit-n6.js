@@ -4,6 +4,7 @@
 // Hợp đồng detail-layer.js: group '<khu>-detail', userData.detail = true. Số đo theo φ (2,6 / 4,2 / 6,8 / 11 m…); seed cố định (mulberry32).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { packGeoAttrs } from '../decor.js';
 import { PAL, mat, matV } from '../sample/palette.js';
 import { outlineMat, toon } from '../style.js';
 import { PHI } from '../layout.js';
@@ -42,10 +43,11 @@ export class Acc {
   solid(x, z, w, d, ry, top) { const c = Math.abs(Math.cos(ry)), s = Math.abs(Math.sin(ry)), hx = (w * c + d * s) / 2, hz = (w * s + d * c) / 2; this.solids.push({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, top }); }
   _add(list, geo, col, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) {
     const g = geo.index ? geo.toNonIndexed() : geo.clone(); _e.set(rx, ry, rz, 'YXZ'); _q.setFromEuler(_e); _m.compose(_p.set(x, y, z), _q, _s.set(sx, sy, sz)); g.applyMatrix4(_m);
-    const n = g.attributes.position.count, a = new Float32Array(n * 3);
+    const n = g.attributes.position.count, a = new Uint8Array(n * 3);
     _c.copy(col && col.isColor ? col : PAL[col] ? PAL[col].color : _c.set(col));
-    for (let i = 0; i < n; i++) { a[i * 3] = _c.r; a[i * 3 + 1] = _c.g; a[i * 3 + 2] = _c.b; }
-    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (g.attributes.uv) g.deleteAttribute('uv');
+    const r = Math.max(0, Math.min(255, Math.round(_c.r * 255))), gr = Math.max(0, Math.min(255, Math.round(_c.g * 255))), b = Math.max(0, Math.min(255, Math.round(_c.b * 255)));
+    for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = gr; a[i * 3 + 2] = b; }
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3, true)); packGeoAttrs(g); if (g.attributes.uv) g.deleteAttribute('uv');
     const dst = (list === this.s && typeof col === 'string' && BRIGHT.has(col)) ? this.b : list;
     dst.push(g); this.tris += n / 3;
   }
@@ -70,7 +72,7 @@ export class Acc {
   pad(x, y, z, w, d, col, ry = 0, round = false) { this._add(this.f, round ? G.cyl8 : G.box, col, x, y, z, round ? w / 2 : w, 0.025, round ? d / 2 : d, ry); }
   /** cờ đuôi nheo tam giác 2 mặt: cạnh trên ở độ cao y, rộng w, dài h, ry hướng dây */
   flag(x, y, z, w, h, col, ry = 0, rx = 0) { this._add(this.s, G.tri, col, x, y, z, w, h, 1, ry, rx, 0); }
-  merge(list) { if (!list.length) return null; const g = mergeGeometries(list, false); list.forEach(q => q.dispose()); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
+  merge(list) { if (!list.length) return null; for (const q of list) packGeoAttrs(q); const g = mergeGeometries(list, false); list.forEach(q => q.dispose()); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
   /** Dựng Group '<khu>-detail': y = 0 là mặt đất; position (0,0,0), toạ độ đỉnh ở hệ thế giới. */
   build(name) {
     const root = new THREE.Group(); root.name = name; root.userData.detail = true;
@@ -78,7 +80,7 @@ export class Acc {
     if (sg) { const m = new THREE.Mesh(sg, matV()); m.name = name + '-static'; m.castShadow = m.receiveShadow = true; m.userData.noSplit = true; root.add(m); }   // noSplit: perf.js không chia ô (giữ số lần vẽ)
     if (bg) { const m = new THREE.Mesh(bg, brightMaterial()); m.name = name + '-bright'; m.castShadow = true; m.receiveShadow = true; m.userData.noSplit = true; root.add(m); }
     const og = sg && bg ? mergeGeometries([sg.clone(), bg.clone()], false) : (sg || bg);   // viền chung cho static+bright (không cho hoa/cỏ/lá nhỏ)
-    if (og) { const o = new THREE.Mesh(og, outlineMat); o.name = name + '-outline'; o.userData.outline = true; o.userData.noSplit = true; o.castShadow = false; o.frustumCulled = false; o.raycast = () => {}; root.add(o); }
+    if (og) { if (sg && bg) og.userData.ownOutline = true; const o = new THREE.Mesh(og, outlineMat); o.name = name + '-outline'; o.userData.outline = true; o.userData.ownOutline = !!og.userData.ownOutline; o.userData.noSplit = true; o.castShadow = false; o.frustumCulled = false; o.raycast = () => {}; root.add(o); }
     if (folg) { const m = new THREE.Mesh(folg, matV()); m.name = name + '-foliage'; m.castShadow = false; m.receiveShadow = true; m.userData.noSplit = true; m.userData.noCollide = true; m.userData.itemR = 1.4; root.add(m); }
     const gg = this.merge(this.g);
     if (gg) { const m = new THREE.Mesh(gg, mat('lampGlow')); m.name = name + '-glow'; m.castShadow = false; m.userData.noSplit = true; root.add(m); }

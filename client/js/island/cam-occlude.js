@@ -5,8 +5,9 @@
 //   cây lập trong toạ độ CỤC BỘ của lưới, tia đổi sang toạ độ cục bộ → vật di chuyển (xe, thuyền, cửa…) không phải lập lại cây mỗi khung;
 // - mặt đất/nước bỏ qua (camera đã tự nâng trên mặt đất); vật mỏng (người, cột đèn…) bỏ qua → camera không co giật khi đi ngang.
 import * as THREE from 'three';
+import { CFG } from './config.js';
 
-const R = 55, MOVE = 13, MIN_R = 1, LEAF = 16, SKIP_NAME = /ground|ocean|water|sky/i, BVH_MAX = 48, BVH_BYTES = 12 << 20;
+const R = 55, MOVE = 13, MIN_R = 1, LEAF = 16, SKIP_NAME = /ground|ocean|water|sky|outline|grass|flower|fern|reed|moss|kelp|seaweed|foliage|-flat$/i, BVH_MAX = CFG.isMobile ? 16 : 36, BVH_BYTES = CFG.isMobile ? (4 << 20) : (8 << 20);
 
 // BVH nhỏ (tam giác toạ độ cục bộ của lưới, chia đôi theo trục dài nhất tại trung bình tâm) — lập 1 lần cho mỗi lưới (đổi geometry → lập lại)
 function buildIndex(o) {
@@ -125,10 +126,13 @@ export function createCamOcclude(ctx) {
         const ex = cx - dir.x * t, ey = cy - dir.y * t, ez = cz - dir.z * t; if (ex * ex + ey * ey + ez * ez > it.r * it.r) continue;
         const o = it.o; if (!o.visible || !solid(Array.isArray(o.material) ? o.material[0] : o.material)) continue;   // mái đang mờ (người chơi trong nhà)
         if (it.k === 1) {
-          let I = getBvh(o); if (I && I.g !== o.geometry) I = null;   // đổi lưới → lập lại cây
-          if (!I) { const nt = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (ctx.idle && nt > 2048) { indexSoon(o); continue; } setBvh(o, I = buildIndex(o)); }   // lưới nhỏ: lập ngay (rẻ)
-          inv.copy(o.matrixWorld).invert(); lray.origin.copy(from).applyMatrix4(inv); lray.direction.copy(_e.copy(from).add(dir)).applyMatrix4(inv).sub(lray.origin);
-          best = bvhHit(I, best); continue;
+          const nt = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+          if (nt > 128) {
+            let I = getBvh(o); if (I && I.g !== o.geometry) I = null;   // đổi lưới → lập lại cây
+            if (!I) { if (ctx.idle && nt > 2048) { indexSoon(o); continue; } setBvh(o, I = buildIndex(o)); }
+            inv.copy(o.matrixWorld).invert(); lray.origin.copy(from).applyMatrix4(inv); lray.direction.copy(_e.copy(from).add(dir)).applyMatrix4(inv).sub(lray.origin);
+            best = bvhHit(I, best); continue;
+          }
         }
         let m = o; if (it.k === 2) { tmp.geometry = o.geometry; tmp.material = o.material; tmp.matrixWorld.copy(it.m); m = tmp; }
         hits.length = 0; rc.far = best; m.raycast(rc, hits); for (const h of hits) if (h.distance < best && h.distance > rc.near) best = h.distance;

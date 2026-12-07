@@ -8,12 +8,13 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toonify, gradientMap } from './style.js';
 import { texPlugin } from './gltf-tex.js';
+import { packGeoAttrs } from './decor.js';
 
 const draco = new DRACOLoader().setDecoderPath('/lib/three/examples/jsm/libs/draco/gltf/');
 const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder).register(texPlugin);   // texture trùng nội dung dùng chung · điện thoại ≤ 512 px (gltf-tex.js)
 const cache = new Map();
 // lưới trong bộ đệm model dùng chung mọi bản sao → đánh dấu: dỡ khu / thoát mini game không dispose (free.js, mg/host.js)
-const share = r => { if (r) r.traverse(o => { if (o.geometry) o.geometry.userData.shared = true; for (const m of [].concat(o.material || [])) if (m) { m.userData.shared = true; for (const k in m) { const t = m[k]; if (t && t.isTexture) t.userData.shared = true; } } }); return r; };
+const share = r => { if (r) r.traverse(o => { if (o.geometry) { o.geometry.userData.shared = true; if (!Object.keys(o.geometry.morphAttributes).length) packGeoAttrs(o.geometry); } for (const m of [].concat(o.material || [])) if (m) { m.userData.shared = true; for (const k in m) { const t = m[k]; if (t && t.isTexture) t.userData.shared = true; } } }); return r; };
 
 // Nạp 1 model (có cache). Trả về scene của model đã chuyển sang vật liệu toon, hoặc null nếu thiếu file.
 export function loadModel(name) {
@@ -68,7 +69,7 @@ function bakeParts(name, parts) {
   }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); geo.setIndex(new THREE.BufferAttribute(I, 1));
   if (parts.some(p => !p.geometry.attributes.normal)) geo.computeVertexNormals();
-  geo.computeBoundingSphere();
+  packGeoAttrs(geo); geo.computeBoundingSphere();
   const mesh = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ name: 'baked-' + name, color: 0xffffff, vertexColors: true, gradientMap, side: m0.side }));
   mesh.geometry.userData.shared = true; const out = [mesh]; baked.set(name, out); return out;
 }
@@ -88,7 +89,7 @@ function mergeSkinned(root) {
       out.setAttribute('skinIndex', conv(A.skinIndex, Uint16Array)); out.setAttribute('skinWeight', conv(A.skinWeight, Float32Array));
       out.setIndex(g.index ? Array.from(g.index.array) : [...Array(n).keys()]); return out;
     });
-    const geo = mergeGeometries(geos); if (!geo) continue; geo.computeBoundingSphere();
+    const geo = mergeGeometries(geos); if (!geo) continue; packGeoAttrs(geo); geo.computeBoundingSphere();
     const sm = new THREE.SkinnedMesh(geo, new THREE.MeshToonMaterial({ name: 'merged-' + m0.name, vertexColors: true, gradientMap, side: m0.material.side }));
     sm.name = m0.name; sm.position.copy(m0.position); sm.quaternion.copy(m0.quaternion); sm.scale.copy(m0.scale); sm.bind(m0.skeleton, m0.bindMatrix);
     sm.castShadow = m0.castShadow; sm.receiveShadow = m0.receiveShadow; m0.parent.add(sm); for (const m of list) m.parent.remove(m);

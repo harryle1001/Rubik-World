@@ -15,7 +15,7 @@ export const BAKE_K = 0.618;   // độ đậm bóng = 1/φ: màu × (1 − k·(
 export function bakeable(o) {
   if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh) return false;
   const g = o.geometry, m = o.material;
-  return !!(g && !g.index && g.attributes.color && g.attributes.position && m && !Array.isArray(m) && m.vertexColors && !m.transparent);
+  return !!(g && !g.index && g.attributes.color && g.attributes.color.array?.byteLength && g.attributes.position && g.attributes.position.array?.byteLength && m && !Array.isArray(m) && m.vertexColors && !m.transparent);
 }
 // mã băm hình học (vị trí cục bộ, làm tròn 1 cm) — đổi hình khu → mã đổi → không áp AO cũ
 export function geoHash(g) {
@@ -84,7 +84,7 @@ export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
     if (performance.now() - sliceStart > 4) await nextFrame();   // nhường khung chung mọi khu: ≤ 4 ms/khung (tránh 30 khu tranh setTimeout(0))
     const e = meta.meshes[key], g = mesh.geometry, col = g.attributes.color;
     if (done.has(g)) continue;   // đã áp (vd cầu tàu khi khu dựng lại)
-    if (!e || e.n !== g.attributes.position.count || e.hash !== geoHash(g) || e.off + e.n > bin.length) { if (e) skipped++; continue; }
+    if (!e || !col || !col.array || col.array.length < e.n * col.itemSize || !g.attributes.position?.array?.byteLength || e.n !== g.attributes.position.count || e.hash !== geoHash(g) || e.off + e.n > bin.length) { if (e) skipped++; continue; }
     const kk = L && applyLm(L, key, mesh) ? (lit++, k * 0.382) : k;   // có ảnh ánh sáng → AO đỉnh chỉ còn bóng tiếp xúc
     const c = col.array, isz = col.itemSize;
     for (let v = 0; v < e.n; v++) { const f = 1 - kk * (1 - bin[e.off + v] / 255); c[v * isz] *= f; c[v * isz + 1] *= f; c[v * isz + 2] *= f; }

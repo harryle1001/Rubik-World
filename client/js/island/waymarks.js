@@ -5,6 +5,7 @@
 // Vị trí đặt: mọi ngã rẽ của mạng đường (đường vòng × 8 tia, cuối tia), đầu cầu, bến phà/thuyền, ga tàu, cổng khu (sign()).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { packGeoAttrs } from './decor.js';
 import { PAL, matV, MOD } from './standard.js';
 
 const POST_H = 2.6, R = 8;
@@ -49,7 +50,7 @@ export function createWaymarks(ctx) {
     }
     for (const g of ctx.unifyGeoms || []) parts.push(g.index ? g.toNonIndexed() : g.clone());   // cầu bộ hành + bậc đá (links.js)
     if (!parts.length) return;
-    for (const g of parts) for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k);   // cùng bộ thuộc tính để gộp
+    for (const g of parts) { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k); packGeoAttrs(g); }   // cùng bộ thuộc tính để gộp
     mesh = new THREE.Mesh(mergeGeometries(parts), matV()); mesh.name = 'waymarks'; mesh.castShadow = false; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
     parts.forEach(g => g.dispose()); scene.add(mesh); ctx.waymarkList = live;
   }
