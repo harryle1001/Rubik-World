@@ -17,7 +17,7 @@ export function createDetailLayer(ctx) {
   const list = [], seen = new WeakSet();
   let tScan = 1.5, cur = 0;
   // 0 = luôn hiện · 1 = theo khoảng cách · 2 = tắt
-  const mode = () => { const L = ctx.qualityLevel || 0; return L >= 2 ? 2 : CFG.isMobile ? 1 : 0; };
+  const mode = () => { const L = ctx.qualityLevel || 0; return L >= 2 ? 2 : (L >= 1 || CFG.isMobile) ? 1 : 0; };
   const inScene = o => { while (o) { if (o === ctx.scene) return true; o = o.parent; } return false; };
   function fit(e) {
     e.g.updateWorldMatrix(true, true); _b.setFromObject(e.g);

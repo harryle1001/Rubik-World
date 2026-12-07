@@ -257,5 +257,10 @@ export function createSky(scene) {
       if (dz > CLOUD_R) c.position.z -= 2 * CLOUD_R; else if (dz < -CLOUD_R) c.position.z += 2 * CLOUD_R;
     }
   }
-  return { update, state, sun, hemi, U, clouds, cloudMat: cm, farClouds, farU: FU }; // U/clouds/cloudMat: weather.js chỉnh theo thời tiết
+  const setFar = (far) => {
+    dome.scale.setScalar(Math.min(1, far * 0.90 / 400));
+    farClouds.visible = far >= 180;
+    clouds.visible = far >= 120;
+  };
+  return { update, state, sun, hemi, U, clouds, cloudMat: cm, farClouds, farU: FU, dome, setFar }; // U/clouds/cloudMat: weather.js chỉnh theo thời tiết
 }

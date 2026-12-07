@@ -268,6 +268,18 @@ export function createAmbience(ctx) {
   function update(dt) {
     t += dt; factT -= dt;
     const p = ctx.player.pos, q = Q(), S = sky.state, h = S.hour, night = S.night, day = 1 - night, W = ctx.weather ? ctx.weather.cur : { c: 0, r: 0, w: 0, f: 0 };
+    if (yard && yard.root) yard.root.visible = q < 3;
+    if (q >= 3) {
+      MU.uT.value = t; MU.uP.value.copy(p);
+      const dusk = h >= 12 ? smooth(17.4, 19.2, h) : 1 - smooth(5.4, 6.8, h);
+      const lit = Math.max(night, Math.min(1, dusk));
+      L.night.value = lit * 0.6;
+      if (L.halo) { L.halo.visible = lit > 0.02; if (L.pool) L.pool.visible = false; }
+      wU.uLight.value = (0.3 + 0.7 * day) * (0.75 + 0.25 * Math.min(1, sky.hemi.intensity / 0.85));
+      motes.visible = false; smoke.visible = false; mist.visible = false; fish.visible = false; carts.visible = false;
+      st.school = !!ctx.schoolHours;
+      return;
+    }
     updScale(); MU.uT.value = t; MU.uP.value.copy(p); MU.uWind.value = W.w;
     const dusk = h >= 12 ? smooth(17.4, 19.2, h) : 1 - smooth(5.4, 6.8, h);   // 0 ngày … 1 tối (đèn bật từ chạng vạng, tắt khi sáng hẳn)
     const lit = Math.max(night, Math.min(1, dusk));

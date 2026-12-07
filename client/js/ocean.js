@@ -133,7 +133,7 @@ const scene = new THREE.Scene();
   const ch = this.children, n = ch.length; let turn = -1;
   for (let k = 0; k < n; k++) { const i = (rr + k) % n; if (!ch[i].visible) { turn = i; break; } }
   if (turn >= 0) rr = turn + 1;
-  for (let i = 0; i < n; i++) { const c = ch[i]; if (c.visible || i === turn || force) c.updateMatrixWorld(force); }
+  for (let i = 0; i < n; i++) { const c = ch[i]; if (!force && c.userData._fzSub && c.children.length === c.userData._fzCh) continue; if (c.visible || i === turn || force) c.updateMatrixWorld(force); }
 }; }
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.2, 500);
 const sky = createSky(scene);
@@ -319,7 +319,17 @@ createDetailN6(ctx, school); // dựng 'spawn-detail' + 'plaza-detail' khi thị
 const perf = ctx.perf = createPerf(ctx); // cắt vật nhỏ ở xa, viền, người/thú ngoài khung hình (perf.js)
 window.__island = ctx; Object.assign(ctx, { sky, post });
 let lastF = 0;
+let _sf = 0; const _acc = {};
+const _stg = (k, dt) => {
+  const s = Q.level >= 3 ? 3 : Q.level >= 2 ? 2 : 1;
+  if (s === 1) return dt;
+  _acc[k] = (_acc[k] || 0) + dt;
+  let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0;
+  if ((_sf + (h & 7)) % s !== 0) return -1;
+  const r = _acc[k]; _acc[k] = 0; return r;
+};
 function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay trailer (__trailerStep) dùng chung
+  _sf++;
   const dt = ctx.hitStop > 0 ? (ctx.hitStop -= dt0, dt0 * 0.1) : dt0; // dừng khung (hit-stop 30–60 ms, juice.js) · dt ổn định (motion.js): làm mượt khi FPS dao động, giới hạn bước
   if (ctx.photoMode) { photo.update(dt); post.render(); stats.frame(); return; }   // 📷 chụp ảnh: thế giới đứng yên, chỉ camera tự do
   if (!ctx.freeCam) player.update(dt); // freeCam: camera tự do để gỡ lỗi
@@ -327,41 +337,41 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   physics.update(dt);
   ctx.collide.update(dt);
   terrain.update(dt, clock.elapsedTime, player.pos);
-  meadow.update(); shore.update(); bamboo.update(); noel.update(dt);
-  temples.update(dt, clock.elapsedTime);
+  { const d = _stg('nat', dt); if (d >= 0) { meadow.update(); shore.update(); bamboo.update(); noel.update(d); } }
+  { const d = _stg('tmp', dt); if (d >= 0) temples.update(d, clock.elapsedTime); }
   audio.update(dt, { night: sky.state.night, school: !!ctx.schoolHours });
   net.update(dt); events.update(dt);
-  animals.update(dt);
-  school.update(dt, clock.elapsedTime);
-  schoolCampus.update(dt, clock.elapsedTime);
+  { const d = _stg('ani', dt); if (d >= 0) animals.update(d); }
+  { const d = _stg('sch', dt); if (d >= 0) school.update(d, clock.elapsedTime); }
+  { const d = _stg('cam', dt); if (d >= 0) schoolCampus.update(d, clock.elapsedTime); }
   doors.update(dt);
   vehicles.update(dt);
-  aircraft.update(dt, clock.elapsedTime);
+  { const d = _stg('air', dt); if (d >= 0) aircraft.update(d, clock.elapsedTime); }
   mounts.update(dt);
-  vrmNpc.update(dt);
+  { const d = _stg('vrm', dt); if (d >= 0) vrmNpc.update(d); }
   brooms.update(dt);
   glider.update(dt);
   silverBoard.update(dt);
   backpack.update(dt); shop.update(dt); pickups.update(dt);
-  academy.update(dt);
+  { const d = _stg('aca', dt); if (d >= 0) academy.update(d); }
   spells.update(dt); // sau thị trấn/học viện: Bay Lên cộng độ cao lên người đã đặt vị trí
-  train.update(dt);
-  regions.update(dt);
-  lighthouse.update(dt);
+  { const d = _stg('trn', dt); if (d >= 0) train.update(d); }
+  { const d = _stg('reg', dt); if (d >= 0) regions.update(d); }
+  { const d = _stg('lgt', dt); if (d >= 0) lighthouse.update(d); }
   sky.update(dt, camera, player.pos);
-  weather.update(dt, clock.elapsedTime);
-  eggs.update(dt, clock.elapsedTime);
-  ambience.update(dt);
-  living.update(dt);
+  { const d = _stg('wth', dt); if (d >= 0) weather.update(d, clock.elapsedTime); }
+  { const d = _stg('egg', dt); if (d >= 0) eggs.update(d, clock.elapsedTime); }
+  { const d = _stg('amb', dt); if (d >= 0) ambience.update(d); }
+  { const d = _stg('liv', dt); if (d >= 0) living.update(d); }
   skyshow.update(dt); // sau player/sky: chế độ ngắm trời đặt lại camera
   dive.update(dt); // sau ambience: ghi đè sương/màu khi dưới nước
   unify.update(dt); gdWorld.update(dt);
   destiny.update(dt, clock.elapsedTime); // sau weather/ambience: sương đặc trong bãi sương
   mg.update(dt, clock.elapsedTime);
-  sealife.update(dt);
-  wild.update(dt);
-  treasure.update(dt);
-  sea.update(dt, clock.elapsedTime);
+  { const d = _stg('slf', dt); if (d >= 0) sealife.update(d); }
+  { const d = _stg('wld', dt); if (d >= 0) wild.update(d); }
+  { const d = _stg('trs', dt); if (d >= 0) treasure.update(d); }
+  if (player.vehicle) sea.update(dt, clock.elapsedTime); else { const d = _stg('sea', dt); if (d >= 0) sea.update(d, clock.elapsedTime); }
   ctx.traverse.late(dt); // sau khi tàu thuyền di chuyển: người đứng trên boong đi theo
   teacherQuiz.update(dt);
   schoolInterior.update(dt); shopIn.update(); homeIn.update(); pockets.update(dt);
@@ -378,7 +388,8 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   tutorial.update(dt);
   if (ctx.intro.tick) ctx.intro.tick();   // 🎬 clip mở đầu: camera điện ảnh (sau mọi cập nhật, trước khi vẽ)
   if (ctx.trailer && ctx.trailer.ready && ctx.trailer._sceneMode) ctx.trailer.tickScene(dt);
-  perf.update(dt); detail.update(dt);
+  perf.update(dt);
+  { const d = _stg('dtl', dt); if (d >= 0) detail.update(d); }
   unfreezeGuard(dt);
   // biên dịch trước mọi shader của thế giới (song song nếu GPU hỗ trợ KHR_parallel_shader_compile) khi trường dựng xong
   // → không khựng lần đầu khi quay camera/đi tới khu mới (three chỉ biên dịch lúc vật thể lần đầu vào khung hình)
@@ -386,10 +397,11 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   // biên dịch ĐÚNG biến thể: cảnh vẽ vào render target hậu kỳ (warm()). Sau đó: mỗi 1,6 s, nếu cảnh có vật mới (khu/model nạp thêm,
   // đèn đêm bật…) → biên dịch trước phần mới.
   if (!ctx.warmed && school.ready && (player.hero || player.heroFailed) && (ctx.warmT = (ctx.warmT || 0) + dt) > 0.382) { ctx.warmed = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob); warm().finally(() => { loading.end(wj); requestAnimationFrame(() => requestAnimationFrame(() => loading.lift())); }); setTimeout(() => loading.lift(), 8000); }   // máy chậm: tối đa 8 s rồi mở màn che
-  else if (ctx.warmed && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + perf.list.length + ':' + (sky.state.night > 0.5); if (sig !== ctx.warmSig && !ctx.mgActive) { const full = ctx.warmSig && ctx.warmSig.split(':')[2] !== sig.split(':')[2]; ctx.warmSig = sig; ctx.prewarm(scene, full); } }   // chỉ phần CHƯA biên dịch, chia nhiều khung (smooth.js); đổi đêm/ngày: xét lại hết (đèn → biến thể mới)   // đang chơi mini game: không biên dịch đồ của game (thoát game dispose vật liệu giữa lúc compileAsync → lỗi isReady)
+  else if (ctx.warmed && Q.level < 3 && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + perf.list.length + ':' + (sky.state.night > 0.5); if (sig !== ctx.warmSig && !ctx.mgActive) { const full = ctx.warmSig && ctx.warmSig.split(':')[2] !== sig.split(':')[2]; ctx.warmSig = sig; ctx.prewarm(scene, full); } }   // chỉ phần CHƯA biên dịch, chia nhiều khung (smooth.js); đổi đêm/ngày: xét lại hết (đèn → biến thể mới)   // đang chơi mini game: không biên dịch đồ của game (thoát game dispose vật liệu giữa lúc compileAsync → lỗi isReady)
+  if (Q.level >= 3 && scene.fog) { scene.fog.far = Math.min(scene.fog.far, 72); scene.fog.near = Math.min(scene.fog.near, 32); }
   // bóng đổ thưa (điện thoại): vẽ lại bản đồ bóng mỗi 2 khung (cây/nhà đứng yên; người/xe ở 30 Hz vẫn mượt) → pass bóng tốn ½
   if (ctx.shadowHold) renderer.shadowMap.autoUpdate = false;   // trong không gian kín (Đại sảnh phép): giữ nguyên bóng, không vẽ lại cả thế giới
-  else if (CFG.isMobile) { renderer.shadowMap.autoUpdate = false; if ((ctx.shF = (ctx.shF || 0) + 1) % 2 === 1) renderer.shadowMap.needsUpdate = true; }
+  else if (CFG.isMobile || Q.level >= 1) { renderer.shadowMap.autoUpdate = false; if ((ctx.shF = (ctx.shF || 0) + 1) % (CFG.isMobile ? 2 : 3) === 1) renderer.shadowMap.needsUpdate = true; }
   else renderer.shadowMap.autoUpdate = true;
   if (!worldMap.open && !loading.veil && !(ctx.veiled && ctx.zoneBusy > 0 && smooth.pending)) post.render(); // màn chuyển đang che khu dựng dở (feel.js): không vẽ, dồn CPU dựng khu // bản đồ / màn che lúc vào game phủ kín → không vẽ 3D (dồn CPU cho nạp nhân vật, dựng thị trấn)
   worldMap.update();
@@ -415,28 +427,33 @@ function unfreezeGuard(dt) {
 
 // ---------- Chất lượng tự động: mức (0..3) + độ phân giải động (logic trong autoq.js) ----------
 // mức 0: đầy đủ · 1: tắt bloom, giảm độ phân giải · 2: không MSAA, cỏ/cây chi tiết gần hơn, bóng nhỏ · 3: tắt bóng đổ
-const AQ = createAutoQ({ low: CFG.quality.lowFps, high: CFG.quality.highFps, prl: [pr, Math.min(pr, 1.15), 1.0, 0.85], step: CFG.isMobile ? 2 : 1, crit: CFG.isMobile ? 1.618 : 2.618, cap: CFG.isMobile }), Q = AQ.q;
+const AQ = createAutoQ({ low: CFG.quality.lowFps, high: CFG.quality.highFps, prl: [pr, Math.min(pr, 1.0), 0.85, 0.7], step: 2, crit: CFG.isMobile ? 1.35 : 1.618, cap: false }), Q = AQ.q;
 let qLock = false, appliedL = -1; const cheapMSAA = renderer.extensions.has('WEBGL_multisampled_render_to_texture');
 const base = { grass: terrain.state.grassDist, tree: terrain.state.treeDist };
 function applyQuality() {
   const L = Q.level;
   pr = AQ.pr(); renderer.setPixelRatio(pr); post.setSize(innerWidth, innerHeight); ctx.resScale = SK[Q.k];
   post.bloom.enabled = L === 0 && (CFG.quality.bloom || (CFG.isMobile && Q.mode === 'pretty'));   // điện thoại: bloom 1/4 độ phân giải, chỉ ở ✨ Đẹp
+  post.setDirect && post.setDirect(L >= 2);
   if (L === appliedL) return; appliedL = L;   // dưới đây là phần nặng (dựng lại cỏ/cây, bóng, shader): chỉ khi đổi mức
-  // MSAA: điện thoại mức 1 chỉ bật khi GPU có WEBGL_multisampled_render_to_texture (khử răng cưa ngay trong ô nhớ của GPU, gần như miễn phí);
-  // không có (iPhone…) thì mẫu phụ ghi ra bộ nhớ + bước gộp → đo: chiếm ~48 % thời gian khung → bỏ, làm nét bù (ambience.js)
-  post.setMSAA(L >= 2 || (L === 1 && CFG.isMobile && !cheapMSAA) ? 0 : CFG.quality.msaa);
-  terrain.state.grassDist = base.grass * (L >= 2 ? 0.6 : 1); terrain.state.treeDist = base.tree * (L >= 2 ? 0.7 : 1); terrain.state.shadows = L < 3; terrain.state.relayoutAll(player.pos);
-  const ss = L >= 2 ? 512 : CFG.quality.shadowSize; if (sky.sun.shadow.mapSize.x !== ss) { sky.sun.shadow.mapSize.set(ss, ss); sky.sun.shadow.map?.dispose(); sky.sun.shadow.map = null; }
-  if (renderer.shadowMap.enabled !== (L < 3)) { renderer.shadowMap.enabled = L < 3; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }
+  // MSAA: điện thoại mức 1 chỉ bật khi GPU có WEBGL_multisampled_render_to_texture; PC mức 1 hạ 2x, mức >=2 chuyển vẽ trực tiếp
+  const msaa = L >= 1 ? 0 : CFG.quality.msaa;
+  post.setMSAA(msaa);
+  const wantSh = L < (CFG.isMobile ? 1 : 3);
+  terrain.state.grassDist = base.grass * [1, 0.8, 0.45, 0.1][L]; terrain.state.treeDist = base.tree * [1, 0.9, 0.6, 0.25][L]; terrain.state.shadows = wantSh; terrain.state.relayoutAll(player.pos);
+  const ss = L >= 2 ? 512 : L === 1 ? Math.min(1024, CFG.quality.shadowSize) : CFG.quality.shadowSize;
+  if (sky.sun.shadow.mapSize.x !== ss) { sky.sun.shadow.mapSize.set(ss, ss); sky.sun.shadow.map?.dispose(); sky.sun.shadow.map = null; }
+  if (renderer.shadowMap.enabled !== wantSh) { renderer.shadowMap.enabled = wantSh; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }
+  const wantFar = L >= 3 ? Math.min(CFG.view.far, 75) : CFG.view.far;
+  if (camera.far !== wantFar) { camera.far = wantFar; camera.updateProjectionMatrix(); sky.setFar && sky.setFar(wantFar); }
   ctx.qualityLevel = L; terrain.water.setQuality(L);   // máy yếu: ít lớp sóng hơn
-  ctx.perfScale = [1, 1, 0.786, 0.618][L];   // perf.js: vật nhỏ ẩn sớm hơn ở mức thấp (1/√φ, 1/φ)
+  ctx.perfScale = [1, 0.78, 0.55, 0.35][L];   // perf.js: vật nhỏ ẩn sớm hơn ở mức thấp
 }
 // mỗi 0,5 s: FPS = 1000 / trung vị thời gian khung (khung khựng lẻ không làm hạ chất lượng)
 let tq = 0, tPrev = 0; const dts = [];
 function quality(dt) {
-  // lúc vào game (màn che + 2 s sau) FPS tụt do dựng thị trấn/biên dịch shader → không tính, kẻo hạ chất lượng oan rồi biên dịch lại (giật)
-  if (loading.veil || (ctx.qHold = (ctx.qHold ?? 2) - dt) > 0) { dts.length = 0; tPrev = 0; tq = 0; return; }
+  // lúc vào game (màn che + 1 s sau) FPS tụt do dựng thị trấn/biên dịch shader → không tính, kẻo hạ chất lượng oan rồi biên dịch lại (giật)
+  if (loading.veil || (ctx.qHold = (ctx.qHold ?? 0.5) - dt) > 0) { dts.length = 0; tPrev = 0; tq = 0; return; }
   const now = performance.now(); if (tPrev) dts.push(now - tPrev); tPrev = now;
   if ((tq += dt) < 0.5) return; tq = 0;
   dts.sort((a, b) => a - b); const fps = 1000 / (dts[dts.length >> 1] || 16.7); dts.length = 0; ctx.fps = Math.round(fps);

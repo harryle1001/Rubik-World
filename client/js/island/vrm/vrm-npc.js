@@ -91,13 +91,14 @@ export function createVrmNpc(ctx) {
     st.n = reg.length;
     const me = ctx.player && ctx.player.hero; P.copy(ctx.player ? ctx.player.pos : ctx.camera.position);
     for (const e of reg) { e.d = st.on && e.hero !== me && !e.fail && inScene(e.hero.model) ? e.hero.model.getWorldPosition(Q).distanceTo(P) : 1e9; }
-    const order = reg.filter(e => e.d < FAR + (e.vrm ? HY : 0)).sort((a, b) => a.d - b.d).slice(0, cap), want = new Set(order);
+    const ql = ctx.qualityLevel || 0, effCap = ql >= 3 ? 0 : ql >= 2 ? Math.min(cap, 1) : cap;
+    const order = reg.filter(e => e.d < FAR + (e.vrm ? HY : 0)).sort((a, b) => a.d - b.d).slice(0, effCap), want = new Set(order);
     for (const e of reg) if (e.vrm && !want.has(e)) detach(e);
     if (!loading && performance.now() - lastLoad > GAP * 1000) { const next = order.find(e => !e.vrm); if (next) load(next); }
     for (const e of reg) if (e.vrm) lod(e);
   }
   function lod(e) {
-    const v = e.vrm, near = e.d < NEAR + (v.vrmMode === 'full' ? 1 : 0);
+    const v = e.vrm, q = ctx.qualityLevel || 0, near = e.d < (q >= 2 ? 6 : NEAR) + (v.vrmMode === 'full' ? 1 : 0);
     v.setLod(near ? 'full' : 'lite'); if (v.wandOn !== undefined) v.setWand(v.wandOn);
     if (M) { const ol = near && e.hero.outlineOn !== false; if (v._ol !== ol) { v._ol = ol; for (const o of v.outlines) o.visible = ol; } }   // điện thoại: viền VRM (thêm 1 lưới có xương mỗi phần) chỉ khi ở gần
     const sh = e.d < 13; if (v._sh !== sh) { v._sh = sh; v.model.traverse(o => { if (o.isMesh && o.userData.cast0 === undefined) o.userData.cast0 = o.castShadow; if (o.isMesh) o.castShadow = sh && o.userData.cast0; }); }

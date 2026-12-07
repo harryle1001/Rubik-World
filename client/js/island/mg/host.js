@@ -334,12 +334,24 @@ export function createMiniGameHost(ctx) {
     const pr = ctx.player.root; pr.visible = true; if (S.prRoot) { (S.prRoot.parent || scene).add(pr); pr.position.copy(S.prRoot.pos); pr.rotation.y = S.prRoot.rot; }
     scene.remove(api.root);
     api.root.traverse(o => {
+      if (o.isInstancedMesh && o.dispose) o.dispose();
       if (o.isSkinnedMesh) {   // nhân vật dùng chung geometry (cache) → không dispose; nhưng xương (bone texture) + vật liệu chi tiết là riêng từng NPC
         if (o.skeleton && !o.skeleton.__gone) { o.skeleton.__gone = true; o.skeleton.dispose(); }
-        for (const m of [].concat(o.material || [])) if (m && !o.userData.outline && !(m.userData && m.userData.shared) && m.userData && m.userData.blink) m.dispose(); return; }   // VRM: material là mảng
-      if (o.geometry && !(o.geometry.userData && o.geometry.userData.shared)) o.geometry.dispose();
-      for (const m of [].concat(o.material || [])) { if (!m || (m.userData && m.userData.shared)) continue; if (m.map && !(m.map.userData && m.map.userData.shared)) m.map.dispose(); m.dispose(); }
+      }
+      if (o.geometry && !o.isSkinnedMesh && !(o.geometry.userData && o.geometry.userData.shared)) o.geometry.dispose();
+      for (const m of [].concat(o.material || [])) {
+        if (!m || (m.userData && m.userData.shared)) continue;
+        if (o.isSkinnedMesh && o.userData.outline) continue;
+        for (const k in m) { const v = m[k]; if (v && v.isTexture && !(v.userData && v.userData.shared) && !v.isRenderTargetTexture) v.dispose(); }
+        if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture && !(v.userData && v.userData.shared) && !v.isRenderTargetTexture) v.dispose(); }
+        m.dispose();
+      }
     });
+    for (const a of api.actors || []) {
+      const mx = a.hero && a.hero.anim && a.hero.anim.mixer;
+      if (mx) { mx.stopAllAction(); mx.uncacheRoot(a.hero.model); }
+      if (a.bubble && a.bubble.material) { a.bubble.material.map && a.bubble.material.map.dispose(); a.bubble.material.dispose(); }
+    }
     S.lastCam = { ...api.cam }; S.api = null; S.game = null;
   }
   host.findSpot = findSpot;

@@ -27,7 +27,7 @@ export function createAutoQ({ low = 50, high = 57, prl, step = 1, crit: CK = 2.6
       if (++bad < (crit ? 1 : 2)) return false; bad = 0;
       if (t - lastUp < 5) upWait = Math.min(89, upWait * 2);
       const to3 = cap && !q.cap30 && q.level >= 2;   // sắp xuống mức 3 (tắt bóng) → khoá 30 đều trước, trả lại độ phân giải
-      if (crit && q.level < 3) { if (to3) { q.cap30 = true; q.k = 0; } else setLevel(q.level + 1); }
+      if (crit && q.level < 3) { if (to3) { q.cap30 = true; q.k = 0; } else setLevel(q.level + 1); settle = 0; return true; }
       else if (q.k < SK.length - 1) q.k = Math.min(SK.length - 1, q.k + step);
       else if (to3) { q.cap30 = true; q.k = 0; }
       else if (q.level < 3) setLevel(q.level + 1);
