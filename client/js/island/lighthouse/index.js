@@ -189,7 +189,7 @@ export function createLighthouse(ctx) {
   function unbuild() {
     if (inside) { inside = false; ctx.indoor = null; }
     if (fx?.colRoot?.userData?.cols && ctx.colliders) for (const c of fx.colRoot.userData.cols) { const i = ctx.colliders.indexOf(c); if (i >= 0) ctx.colliders.splice(i, 1); }
-    if (fx?.kp?.hero) { fx.kp.hero.anim?.stopAllAction?.(); fx.kp.hero.anim?.uncacheRoot?.(fx.kp.hero.model); }
+    if (fx?.kp?.hero) { fx.kp.hero.anim?.mixer?.stopAllAction?.(); fx.kp.hero.anim?.mixer?.uncacheRoot?.(fx.kp.hero.model); ctx.vrmDrop?.(fx.kp.hero); }
     isle.dispose(); isle = null; fx = null; keeper.chip(null);
   }
 

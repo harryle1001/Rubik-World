@@ -90,7 +90,7 @@ export function createLife(ctx, forest, magic) {
     if (!A) return;
     for (const W of [A.unicorn, A.fox]) {
       if (!W) continue;
-      W.anim?.stopAllAction?.(); W.anim?.uncacheRoot?.(W.root);
+      W.anim?.mixer?.stopAllAction?.(); W.anim?.mixer?.uncacheRoot?.(W.root);
       if (W.clonedMats) for (const m of W.clonedMats) m.dispose();
     }
     A.bird?.material?.dispose?.(); A.wings?.material?.dispose?.(); A.emberPts?.material?.dispose?.();

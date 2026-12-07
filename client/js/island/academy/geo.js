@@ -1,6 +1,7 @@
 // academy/geo.js — gom khối greybox (hộp, trụ, nón, mái hai dốc) thành 1 geometry tô màu đỉnh → 1 draw call / nhóm.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { packGeoAttrs } from '../decor.js';
 
 const _c = new THREE.Color(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
 
@@ -11,9 +12,10 @@ export class Batch {
     let g = geo.index ? geo.toNonIndexed() : geo.clone();
     for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
     g.applyMatrix4(_m.compose(new THREE.Vector3(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)));
-    _c.set(col); const n = g.attributes.position.count, a = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) { a[i * 3] = _c.r; a[i * 3 + 1] = _c.g; a[i * 3 + 2] = _c.b; }
-    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); this.list.push(g); return this;
+    _c.set(col); const n = g.attributes.position.count, a = new Uint8Array(n * 3);
+    const r = Math.max(0, Math.min(255, Math.round(_c.r * 255))), gr = Math.max(0, Math.min(255, Math.round(_c.g * 255))), b = Math.max(0, Math.min(255, Math.round(_c.b * 255)));
+    for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = gr; a[i * 3 + 2] = b; }
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3, true)); packGeoAttrs(g); this.list.push(g); return this;
   }
   /** hộp theo khoảng [x0,x1]×[y0,y1]×[z0,z1] */
   box(x0, x1, y0, y1, z0, z1, col) { return this.add(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), col, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); }
@@ -33,5 +35,5 @@ export class Batch {
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals();
     return this.add(g, col);
   }
-  build() { if (!this.list.length) return new THREE.BufferGeometry(); const g = mergeGeometries(this.list); g.computeBoundingSphere(); this.list = []; return g; }
+  build() { if (!this.list.length) return new THREE.BufferGeometry(); for (const g of this.list) packGeoAttrs(g); const g = mergeGeometries(this.list); g.computeBoundingSphere(); this.list = []; return g; }
 }

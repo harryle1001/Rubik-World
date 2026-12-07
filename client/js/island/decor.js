@@ -18,6 +18,23 @@ function note(g, col, glow) {
   if (Math.max(sx, sy, sz) < 0.8) LIGHTS.push(_b.getCenter(new THREE.Vector3()));   // khối nhỏ màu vàng ấm = bóng đèn
 }
 
+export function packGeoAttrs(g) {
+  if (!g) return g;
+  const norm = g.attributes.normal;
+  if (norm && norm.itemSize === 3 && !(norm.array instanceof Int8Array)) {
+    const src = norm.array, dst = new Int8Array(src.length);
+    for (let i = 0; i < src.length; i++) dst[i] = Math.max(-127, Math.min(127, Math.round(src[i] * 127)));
+    g.setAttribute('normal', new THREE.BufferAttribute(dst, 3, true));
+  }
+  const col = g.attributes.color;
+  if (col && col.itemSize === 3 && !(col.array instanceof Uint8Array)) {
+    const src = col.array, dst = new Uint8Array(src.length);
+    for (let i = 0; i < src.length; i++) dst[i] = Math.max(0, Math.min(255, Math.round(src[i] * 255)));
+    g.setAttribute('color', new THREE.BufferAttribute(dst, 3, true));
+  }
+  return g;
+}
+
 export class Batch {
   constructor(name) { this.name = name; this.geos = []; this.pre = null; this.tris = 0; }
   // biến đổi + tô màu 1 geometry (toạ độ cục bộ theo nhóm hiện tại)
@@ -26,9 +43,10 @@ export class Batch {
     for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
     _o.position.set(x, y, z); _o.rotation.set(rx, ry, rz, 'YXZ'); _o.scale.set(sx, sy, sz); _o.updateMatrix();
     _m.copy(_o.matrix); if (this.pre) _m.premultiply(this.pre); g.applyMatrix4(_m); g.computeVertexNormals();
-    _c.set(col); const n = g.attributes.position.count, a = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) { a[i * 3] = _c.r; a[i * 3 + 1] = _c.g; a[i * 3 + 2] = _c.b; }
-    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); this.tris += n / 3; if (typeof col === 'string') note(g, col.toLowerCase(), this.glowMode); return g;
+    _c.set(col); const n = g.attributes.position.count, a = new Uint8Array(n * 3);
+    const r = Math.max(0, Math.min(255, Math.round(_c.r * 255))), gr = Math.max(0, Math.min(255, Math.round(_c.g * 255))), b = Math.max(0, Math.min(255, Math.round(_c.b * 255)));
+    for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = gr; a[i * 3 + 2] = b; }
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3, true)); packGeoAttrs(g); this.tris += n / 3; if (typeof col === 'string') note(g, col.toLowerCase(), this.glowMode); return g;
   }
   store(g) { this.geos.push(g); }
   push(...a) { this.store(this.make(...a)); return this; }
@@ -47,6 +65,7 @@ export class Batch {
   }
   mesh(mat, shadow = true) {
     if (!this.geos.length) return null;
+    for (const g of this.geos) packGeoAttrs(g);
     const m = new THREE.Mesh(mergeGeometries(this.geos), mat); this.geos.length = 0;
     m.castShadow = shadow; m.receiveShadow = true; m.name = 'town-' + this.name; return m;
   }

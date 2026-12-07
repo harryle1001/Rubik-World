@@ -20,7 +20,7 @@ const bufs = new Map();   // giữ yêu cầu đang tải cùng lúc; tự xả 
 const fetchBuf = url => {
   if (!bufs.has(url)) {
     const p = fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.arrayBuffer(); });
-    bufs.set(url, p); p.finally(() => setTimeout(() => { if (bufs.get(url) === p) bufs.delete(url); }, 30000));
+    bufs.set(url, p); p.finally(() => setTimeout(() => { if (bufs.get(url) === p) bufs.delete(url); }, 3000));
   }
   return bufs.get(url);
 };

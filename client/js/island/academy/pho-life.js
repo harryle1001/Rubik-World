@@ -26,7 +26,7 @@ export function createPhoLife(ctx, { Y, toWorld }) {
       people.push(m);
       const kind = STUDENTS[(i * 7 + (street === 'old' ? 1 : 4)) % STUDENTS.length];
       loadHero(kind, m.adult ? 1.66 : 1.36, m.adult ? { role: 'shopper', shirt: COL[i % 5], pants: '#2a2a30', old: i % 2 === 0 } : null).then(h => {
-        if (!h || !G) { if (h) { h.anim?.stopAllAction?.(); h.anim?.uncacheRoot?.(h.model); freeAll(h.model); } return; }
+        if (!h || !G) { if (h) { h.anim?.mixer?.stopAllAction?.(); h.anim?.mixer?.uncacheRoot?.(h.model); freeAll(h.model, ctx); ctx.vrmDrop?.(h); } return; }
         h.npc = true; m.hero = h; G.add(h.model); h.anim.play(h.set.walk, 0); m.clip = 'walk';
         if (!MOB && i % 2 === 0) dressWizard(h, COL[(i + 2) % 5], m.adult ? COL[(i + 2) % 5] : null);
       });
@@ -34,7 +34,7 @@ export function createPhoLife(ctx, { Y, toWorld }) {
   }
   function unbuild() {
     if (!G) return;
-    for (const m of people) if (m.hero) { m.hero.anim?.stopAllAction?.(); m.hero.anim?.uncacheRoot?.(m.hero.model); }
+    for (const m of people) if (m.hero) { m.hero.anim?.mixer?.stopAllAction?.(); m.hero.anim?.mixer?.uncacheRoot?.(m.hero.model); ctx.vrmDrop?.(m.hero); }
     ctx.scene.remove(G); freeAll(G); G = null; people = [];
   }
   const play = (m, c) => { if (m.clip !== c) { m.clip = c; m.hero.anim.play(m.hero.set[c] || m.hero.set.idle, 0.3); } };

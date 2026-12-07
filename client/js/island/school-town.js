@@ -62,16 +62,17 @@ export function createSchoolTown(ctx) {
     const c = new THREE.Color(), gmat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap });
     for (const b of BLOCKS) {
       const [x0, z0, x1, z1] = b.r, W = Math.round((x1 - x0) / 1.5), D = Math.round((z1 - z0) / 1.5), geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, W, D); geo.rotateX(-Math.PI / 2);
-      const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
+      const pos = geo.attributes.position, col = new Uint8Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i) + (x0 + x1) / 2, z = pos.getZ(i) + (z0 + z1) / 2, q = to2(Math.min(x, x1 - 0.01), Math.min(z, z1 - 0.01)) || [0, 0]; let reg = 'north'; try { reg = q[0] < 0 ? 'plaza' : RS.regionAt(q[0], q[1]); } catch (e) {}
         c.set(REGION_COL[reg] || '#d8cdb5'); if (q[1] > 690 && q[1] < 740 && q[0] > 1572) c.set(REGION_COL.road);
         c.offsetHSL(0, 0, (Math.random() - 0.5) * 0.03);
         // mép khu: hoà dần vào cỏ địa hình trong dải 8 m gợn theo sóng (world-standard.md §3 — không ranh giới cắt thẳng)
         { const e = Math.min(x - x0, x1 - x, z - z0, z1 - z) + 2.2 * Math.sin(x * 0.21 + z * 0.07) + 1.6 * Math.sin(z * 0.29 - x * 0.11), t = Math.max(0, Math.min(1, e / 8)); c.lerp(EDGE_GRASS, (1 - t * t * (3 - 2 * t)) * 0.85); }
-        col.set([c.r, c.g, c.b], i * 3);
+        const o3 = i * 3; col[o3] = Math.max(0, Math.min(255, Math.round(c.r * 255))); col[o3 + 1] = Math.max(0, Math.min(255, Math.round(c.g * 255))); col[o3 + 2] = Math.max(0, Math.min(255, Math.round(c.b * 255)));
       }
-      geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3, true)); geo.computeVertexNormals();
+      { const nm = geo.attributes.normal; if (nm) { const ns = nm.array, ni = new Int8Array(ns.length); for (let i = 0; i < ns.length; i++) ni[i] = Math.max(-127, Math.min(127, Math.round(ns[i] * 127))); geo.setAttribute('normal', new THREE.BufferAttribute(ni, 3, true)); } }
       const ground = new THREE.Mesh(geo, gmat); ground.position.set((x0 + x1) / 2, TOWN_Y, (z0 + z1) / 2); ground.receiveShadow = true; scene.add(ground);
     }
 

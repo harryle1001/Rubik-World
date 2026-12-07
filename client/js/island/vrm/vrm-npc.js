@@ -17,7 +17,7 @@ const HOUSE_IDS = ['long', 'phung', 'lan', 'quy'];
 export function createVrmNpc(ctx) {
   // điện thoại: mỗi VRM ≈ 12–16 lưới có xương (≈ 16 draw call + pass bóng) → 5 bạn VRM ≈ 80 call, đẩy quảng trường/bay chổi lên 236–266 call
   // → tối đa 2 bạn trong 13 m (Fibonacci); kho VRM giữ 2×MAX bản đã parse (đi qua lại không parse lại → không khựng); nạp thưa ≥ 3 s/lần
-  const M = CFG.isMobile, MAX = +(new URLSearchParams(location.search).get('vrmMax') || (M ? 2 : 8)), NEAR = 5, FAR = M ? 13 : 21, HY = 2, POOL = M ? MAX * 2 + 1 : MAX, GAP = M ? 3 : 0;
+  const M = CFG.isMobile, MAX = +(new URLSearchParams(location.search).get('vrmMax') || (M ? 2 : 8)), NEAR = 5, FAR = M ? 13 : 21, HY = 2, POOL = M ? MAX + 1 : Math.min(6, MAX), GAP = M ? 3 : 0;
   let lastLoad = -1e9;
   const st = { on: !weakDevice(), attached: 0, loads: 0, loadMs: 0, n: 0 };
   const reg = []; let seq = 0, loading = false, t = 0;
@@ -28,7 +28,7 @@ export function createVrmNpc(ctx) {
     const A = hero.anim, play = A.play.bind(A), upd = A.update;
     // clip chỉ VRM có (vẫy tay, nhảy vui… vrm-emotes.js): chạy riêng trên VRM tới hết clip, chibi (đang ẩn) giữ dáng cũ
     A.play = (n, fade, once) => { const a = play(n, fade, once); if (e.vrm) { const va = e.vrm.anim.play(n, fade, once); if (!a && va) { e.solo = performance.now() + va.getClip().duration * 1000 / (va.timeScale || 1) - 100; return va; } } if (a) e.solo = 0; return a; };
-    A.update = dt => { if (e.parked) { e.parked = false; reg.push(e); } upd(dt); if (e.vrm) sync(e, dt); };   // người được gắn lại vào cảnh (hoạt ảnh chạy tiếp) → vào lại danh sách
+    A.update = dt => { if (e.dead) return; if (e.parked) { e.parked = false; reg.push(e); } upd(dt); if (e.vrm) sync(e, dt); };   // người được gắn lại vào cảnh (hoạt ảnh chạy tiếp) → vào lại danh sách
     reg.push(e); st.n = reg.length;
   });
   const inScene = o => { for (let p = o; p; p = p.parent) { if (p === ctx.scene) return true; if (!p.visible) return false; } return false; };
@@ -71,7 +71,8 @@ export function createVrmNpc(ctx) {
     if (e.saved) { e.hero.outlines = e.saved; for (const o of e.saved) o.visible = e.hero.outlineOn !== false; e.saved = null; }
     poolPush(e.key, v);
   }
-  ctx.vrmDetach = hero => { for (const e of list) if (e.hero === hero && e.vrm) { detach(e); break; } };
+  ctx.vrmDetach = hero => { for (const e of reg) if (e.hero === hero && e.vrm) { detach(e); break; } };
+  ctx.vrmDrop = hero => { const i = reg.findIndex(e => e.hero === hero); if (i >= 0) { const e = reg[i]; e.dead = true; if (e.vrm) detach(e); reg[i] = reg[reg.length - 1]; reg.pop(); st.n = reg.length; } };
   async function load(e) {
     loading = true; lastLoad = performance.now(); const L = lookOf(e), k = keyOf(L), t0 = performance.now();
     try {
@@ -79,7 +80,7 @@ export function createVrmNpc(ctx) {
       if (arr && !arr.length) pool.delete(k);
       if (!v) { v = await loadVrmHero(L, { set: 'mobile', height: Math.max(1.42, Math.min(1.8, e.height * (e.role === 'teacher' ? 1.05 : 1.16) * (L.hScale || 1))) }); st.loads++; st.loadMs = Math.round(performance.now() - t0); if (ctx.prewarm) await ctx.prewarm(v.model); }   // shader + texture lên GPU trước khi gắn (smooth.js) → không khựng khung đầu
       v.npc = true; v.setWand(!!L.wand);
-      const ok = st.on && inScene(e.hero.model) && e.d < FAR + HY && st.attached < cap;
+      const ok = !e.dead && st.on && inScene(e.hero.model) && e.d < FAR + HY && st.attached < cap;
       if (ok) { e.key = k; attach(e, v); } else poolPush(k, v);
     } catch (err) { console.warn('VRM NPC', err); e.fail = true; }
     loading = false;

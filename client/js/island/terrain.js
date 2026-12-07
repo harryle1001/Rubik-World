@@ -86,7 +86,7 @@ export function createTerrain(scene) {
 
   // ---------- Mặt đất (toon, màu theo độ cao/độ dốc) ----------
   const g = new THREE.PlaneGeometry(SX, SZ, NX, NZ); g.rotateX(-Math.PI / 2); g.translate(CX, 0, CZ);
-  const pos = g.attributes.position, col = new Float32Array(pos.count * 3);
+  const pos = g.attributes.position, col = new Uint8Array(pos.count * 3);
   // bảng màu docs/art-style.md: cát hồng-kem, cát ướt, cỏ tươi có mảng sáng/tối, đá ấm
   // cỏ theo bảng màu docs/style-guide.md (grass #7fbf5e · grassD #5a9a48, bão hoà ≤ 0,62) — kiểu vẽ tay: đỉnh đồi sáng ấm, chân/khe tối mát
   const cSand = new THREE.Color('#f3d6a8'), cWet = new THREE.Color('#e8c391'), cG1 = new THREE.Color('#72ad58'), cG2 = new THREE.Color('#7fbf5e'), cG3 = new THREE.Color('#5a9a48'), cMeadow = new THREE.Color('#a7c172');
@@ -120,9 +120,10 @@ export function createTerrain(scene) {
       c.lerp(h < W - 0.05 ? cRock : cSoil, smooth(0.7, 1.15, sl) * (0.55 + 0.3 * n));
       if (h >= W - 0.05) c.lerp(cStone, smooth(1.15, 1.7, sl) * (0.45 + 0.4 * (1 - n)));
     }
-    col.set([c.r, c.g, c.b], i * 3);
+    const o3 = i * 3; col[o3] = Math.max(0, Math.min(255, Math.round(c.r * 255))); col[o3 + 1] = Math.max(0, Math.min(255, Math.round(c.g * 255))); col[o3 + 2] = Math.max(0, Math.min(255, Math.round(c.b * 255)));
   }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3, true)); g.computeVertexNormals();
+  { const nm = g.attributes.normal; if (nm) { const ns = nm.array, ni = new Int8Array(ns.length); for (let i = 0; i < ns.length; i++) ni[i] = Math.max(-127, Math.min(127, Math.round(ns[i] * 127))); g.setAttribute('normal', new THREE.BufferAttribute(ni, 3, true)); } }
   const groundMat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap });
   // đáy biển: gợn cát (sóng cát song song bờ) + vân sáng khúc xạ (caustics) lay động dưới nước nông — chỉ vài phép sin/điểm ảnh
   groundMat.onBeforeCompile = sh => {   // highp: toạ độ thế giới tới ±335 m × 4,2 — mediump mất chính xác

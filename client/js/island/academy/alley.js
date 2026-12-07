@@ -423,7 +423,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       ctx.colliders.push({ x: p.x, z: p.z, r: 0.35, alley: true });
     });
     { const p = night.keeperAt, k = { sh: { id: 'night', name: '🌙 Hẻm Đêm · Cô Đom Đóm' }, p, face: night.keeperFace, hero: null, line: 0 }; keepers.push(k);
-      loadHero(SHOP_TALK.night.kind, 1.66, SHOP_TALK.night.look).then(hero => { if (!hero || !built || built.g !== g) return; hero.npc = true; hero.model.position.copy(p); hero.model.rotation.y = k.face; g.add(hero.model); hero.anim.play(hero.set.idle, 0); k.hero = hero; });
+      loadHero(SHOP_TALK.night.kind, 1.66, SHOP_TALK.night.look).then(hero => { if (!hero || !built || built.g !== g) { if (hero) { hero.anim?.mixer?.stopAllAction?.(); hero.anim?.mixer?.uncacheRoot?.(hero.model); freeAll(hero.model, ctx); ctx.vrmDrop?.(hero); } return; } hero.npc = true; hero.model.position.copy(p); hero.model.rotation.y = k.face; g.add(hero.model); hero.anim.play(hero.set.idle, 0); k.hero = hero; });
       ctx.colliders.push({ x: p.x, z: p.z, r: 0.35, alley: true }); }
     const life = createLife(ctx, { W, gy, vc, hw, U0, U1, PLAZA, keepers }); g.add(life.g);
     trackBounds(ctx, g, () => buildAlleyDetail(ctx, g));
@@ -434,7 +434,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     if (!built) return;
     for (const b of built.boxes) { const k = ctx.boxes.indexOf(b); if (k >= 0) ctx.boxes.splice(k, 1); }
     for (let i = ctx.colliders.length - 1; i >= 0; i--) if (ctx.colliders[i].alley) ctx.colliders.splice(i, 1);
-    for (const k of built.keepers || []) if (k.hero) { k.hero.anim?.stopAllAction?.(); k.hero.anim?.uncacheRoot?.(k.hero.model); }
+    for (const k of built.keepers || []) if (k.hero) { k.hero.anim?.mixer?.stopAllAction?.(); k.hero.anim?.mixer?.uncacheRoot?.(k.hero.model); ctx.vrmDrop?.(k.hero); }
     shop.close();
     ctx.scene.remove(built.g); freeAll(built.g, ctx); glowWin = null;
     built = null;

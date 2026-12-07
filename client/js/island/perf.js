@@ -47,9 +47,17 @@ function dropGeoCpu(o) {
   for (const k of ['normal', 'color', 'uv1', 'tint', 'tangent']) dropAttr(A[k]);
   const ms = Array.isArray(o.material) ? o.material : [o.material];
   if (!ms.some(hasTexMap)) dropAttr(A.uv);
-  if (o.name === 'ground' || o.name === 'seafloor') { dropAttr(A.position); dropAttr(g.index); }
-  else if (o.userData.shadowOnly) dropAttr(g.index);
+  const noRay = o.name === 'ground' || o.name === 'seafloor' || /^(ground|seafloor|ocean|sky)|water/i.test(o.name)
+    || o.userData.shadowOnly || (o.userData.noCollide && o.userData.noCamOcc)
+    || ms.every(m => m && m.transparent && (m.depthWrite === false || m.opacity < 0.6));
+  if (noRay) { dropAttr(A.position); dropAttr(g.index); }
 }
+const tryDropCpu = o => {
+  const ud = o.userData;
+  if (o.isMesh && !ud._cpuDropped && (ud._fz || !o.matrixAutoUpdate) && !ud._spq && (!canSplit(o) || ud._sp === 'done' || ud._sp === 'undo' || ud._sp === 'one' || ud.noSplit)) {
+    ud._cpuDropped = 1; dropGeoCpu(o);
+  }
+};
 // SkinnedMesh: three tính hình cầu bao lần đầu vẽ bằng biến đổi xương TỪNG ĐỈNH (VRM ~20k đỉnh: ~100 ms CPU 4×/người → khựng khi khu đông
 //   người/thú xuất hiện). Dùng hình cầu của lưới ở tư thế gốc × φ (tay chân vung) — đủ cho cắt khung hình/tia chọn.
 THREE.SkinnedMesh.prototype.computeBoundingSphere = function () {
@@ -107,6 +115,7 @@ export function createPerf(ctx) {
     const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis();
     if (r < NOSHADOW_R) o.castShadow = false;
     if (r < SMALL_R && !o.isSprite) keep(list, { o, kind: 'small', r });
+    tryDropCpu(o);
   }
   // quét: chỉ gom vật CHƯA đăng ký (rẻ); đăng ký (tính hình cầu bao…) tối đa 1,5 ms/khung → không dồn vài chục ms vào 1 khung
   const pending = [];
@@ -117,7 +126,7 @@ export function createPerf(ctx) {
     while (performance.now() - t0 < B) {
       if (!job) { jobO = splitQ.shift(); if (!jobO) return; if (!jobO.parent || !jobO.userData._fz || !canSplit(jobO)) { jobO.userData._spq = 0; job = null; jobO = null; continue; } job = split(jobO); }
       if (!jobO || !jobO.parent) { if (jobO) jobO.userData._spq = 0; job = null; jobO = null; continue; }
-      if (job.next().done) { dropOrig(jobO); jobO.userData._spq = 0; job = null; jobO = null; }   // giải phóng ngay hình học gốc + không giữ buffer trùng
+      if (job.next().done) { dropOrig(jobO); for (const m of jobO.children) if (m.userData._spKid) tryDropCpu(m); jobO.userData._spq = 0; job = null; jobO = null; }   // giải phóng ngay hình học gốc + không giữ buffer trùng
     }
   }
   // ---- đóng băng ma trận ----
@@ -132,7 +141,7 @@ export function createPerf(ctx) {
     if (!a) { cand.set(o, snap(o, new Float64Array(10))); return; }
     if (!same(o, a)) { snap(o, a); return; }
     cand.delete(o); o.updateMatrix(); o.matrixAutoUpdate = false; ud._fz = 1; frozen.push({ o, a, p: o.parent, v: o.position, q: o.quaternion, s: o.scale });
-    if (o.isMesh && !ud._cpuDropped && ud._fz && !ud._spq && (!canSplit(o) || ud._sp)) { ud._cpuDropped = 1; dropGeoCpu(o); }
+    tryDropCpu(o);
   }
   const unfreeze = (i) => { const o = frozen[i].o; o.matrixAutoUpdate = true; o.matrixWorldNeedsUpdate = true; o.userData._fz = 0; frozen[i] = frozen[frozen.length - 1]; frozen.pop(); };
   let half = 0;
@@ -147,7 +156,7 @@ export function createPerf(ctx) {
   let scanId = 0;
   const scan = () => {
     const id = ++scanId; scene.traverse(o => { const u = o.userData; u._sc = id; if (!u._pf && !u._pq) { u._pq = 1; pending.push(o); } else if (u._pfOut) { u._pfOut = 0; const a = back.get(o); if (a) for (const [arr, e] of a) if (!arr.includes(e)) arr.push(e); } freezeScan(o);
-      if (u._sp) { if (u._sp.g) splitCheck(o); } else if (u._fz && !u._spq && o.isMesh && !NOSPLIT && canSplit(o)) { u._spq = 1; splitQ.push(o); } });
+      if (u._sp) { if (u._sp.g) splitCheck(o); } else if (u._fz && !u._spq && o.isMesh && !NOSPLIT && canSplit(o)) { u._spq = 1; splitQ.push(o); } tryDropCpu(o); });
     for (let i = frozen.length - 1; i >= 0; i--) if (frozen[i].o.userData._sc !== id) unfreeze(i);   // cả nhánh đã gỡ khỏi cảnh: thả ra, không giữ tham chiếu
     for (const o of cand.keys()) if (o.userData._sc !== id) cand.delete(o);
   };

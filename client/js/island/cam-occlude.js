@@ -6,7 +6,7 @@
 // - mặt đất/nước bỏ qua (camera đã tự nâng trên mặt đất); vật mỏng (người, cột đèn…) bỏ qua → camera không co giật khi đi ngang.
 import * as THREE from 'three';
 
-const R = 55, MOVE = 13, MIN_R = 1, LEAF = 12, SKIP_NAME = /ground|ocean|water|sky/i, BVH_MAX = 14, BVH_BYTES = 4 << 20;
+const R = 55, MOVE = 13, MIN_R = 1, LEAF = 16, SKIP_NAME = /ground|ocean|water|sky/i, BVH_MAX = 48, BVH_BYTES = 12 << 20;
 
 // BVH nhỏ (tam giác toạ độ cục bộ của lưới, chia đôi theo trục dài nhất tại trung bình tâm) — lập 1 lần cho mỗi lưới (đổi geometry → lập lại)
 function buildIndex(o) {
@@ -65,7 +65,7 @@ export function createCamOcclude(ctx) {
     at.copy(c); n0 = ctx.scene.children.length; const out = [], cands = [];
     const add = (o, k, i, m) => { if (sp.radius >= MIN_R && sp.center.distanceTo(c) < sp.radius + R) out.push({ o, k, i, m, x: sp.center.x, y: sp.center.y, z: sp.center.z, r: sp.radius }); };
     ctx.scene.traverse(o => {   // traverse (không phải traverseVisible): perf.js ẩn/hiện vật theo khung nhìn, vật sau lưng camera vẫn phải tính
-      if (!o.isMesh || !o.visible || o.isSkinnedMesh || !o.geometry || SKIP_NAME.test(o.name)) return;
+      if (!o.isMesh || !o.visible || o.isSkinnedMesh || !o.geometry || o.userData.shadowOnly || o.userData.noCamOcc || SKIP_NAME.test(o.name)) return;
       if (Array.isArray(o.material) ? !o.material.every(solid) : !solid(o.material)) return;
       if (o.isInstancedMesh && o.count > 377) return;   // cỏ/hoa rất nhiều bản sao: bỏ qua
       cands.push(o); });

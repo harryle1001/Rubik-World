@@ -53,7 +53,7 @@ export function* split(o) {
     m.customDepthMaterial = o.customDepthMaterial; m.customDistanceMaterial = o.customDistanceMaterial; m.onBeforeRender = o.onBeforeRender;
     m.layers.mask = o.userData._pm !== undefined && o.layers.mask === 0 ? o.userData._pm : o.layers.mask;
     for (const k in o.userData) if (k[0] !== '_') m.userData[k] = o.userData[k];
-    m.userData._spKid = 1; kids.push(m);
+    m.userData._spKid = 1; m.userData.noSplit = true; kids.push(m);
     yield;
   }
   if (o.geometry !== g || ver(g) !== v0) return;   // file khác vừa đổi hình học trong lúc chia → bỏ, thử lại sau

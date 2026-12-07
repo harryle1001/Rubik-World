@@ -279,7 +279,7 @@ export function createMiniGameHost(ctx) {
     api.me = makeActor(pr, () => ctx.player.hero, true); api.actors.push(api.me);
     api.actor = async (kind, o = {}) => {
       const h = await loadHero(kind, o.height || 1.25, o.look || null);
-      if (!h || !S || S.api !== api) { if (h) { h.anim?.stopAllAction?.(); h.anim?.uncacheRoot?.(h.model); h.model.traverse(q => { if (q.isSkinnedMesh && q.skeleton && !q.skeleton.__gone) { q.skeleton.__gone = true; q.skeleton.dispose(); } }); } return null; }   // thoát trước khi NPC nạp xong
+      if (!h || !S || S.api !== api) { if (h) { h.anim?.mixer?.stopAllAction?.(); h.anim?.mixer?.uncacheRoot?.(h.model); ctx.vrmDrop ? ctx.vrmDrop(h) : ctx.vrmDetach?.(h); h.model.traverse(q => { if (q.isSkinnedMesh && q.skeleton && !q.skeleton.__gone) { q.skeleton.__gone = true; q.skeleton.dispose(); } }); } return null; }   // thoát trước khi NPC nạp xong
       h.npc = true; const g = new THREE.Group(); g.add(h.model); root.add(g); const A = makeActor(g, () => h, false); A.name = o.name; api.actors.push(A); return A;
     };
     return api;
@@ -332,7 +332,7 @@ export function createMiniGameHost(ctx) {
     const api = S.api;
     try { S.game && S.game.dispose && S.game.dispose(); } catch (e) { console.warn(e); }
     for (const [t, type, fn, o] of api.listeners) t.removeEventListener(type, fn, o);
-    for (const A of api.actors || []) if (A !== api.me && A.hero) { A.hero.anim?.stopAllAction?.(); A.hero.anim?.uncacheRoot?.(A.hero.model); ctx.vrmDetach && ctx.vrmDetach(A.hero); }
+    for (const A of api.actors || []) if (A !== api.me && A.hero) { A.hero.anim?.mixer?.stopAllAction?.(); A.hero.anim?.mixer?.uncacheRoot?.(A.hero.model); ctx.vrmDrop ? ctx.vrmDrop(A.hero) : ctx.vrmDetach?.(A.hero); }
     const pr = ctx.player.root; pr.visible = true; if (S.prRoot) { (S.prRoot.parent || scene).add(pr); pr.position.copy(S.prRoot.pos); pr.rotation.y = S.prRoot.rot; }
     scene.remove(api.root);
     api.root.traverse(o => {

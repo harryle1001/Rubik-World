@@ -4,6 +4,7 @@
 // Bật/tắt từng lớp bằng các nút trên bản đồ; "Gần tôi" chỉ hiện những thứ trong bán kính NEAR mét.
 // Kéo để di chuyển, lăn chuột / chụm 2 ngón / nút +− để phóng to. Bấm vào biểu tượng để xem tên (con vật: điều thú vị).
 import { TEMPLES } from './temple.js';
+import { CFG } from './config.js';
 import { SPECIES } from './animals.js';
 import { FAUNA_INFO } from './fauna.js';
 import { REGION_COL, Y_MIN, Y_MAX } from './school-town.js';
@@ -12,7 +13,7 @@ import { WORLD, BLOCKS, EXTRA, CAMPUS_N, to2, to3, LOTS, LOT_W, LOT_L, RING_ROAD
 
 const B = WORLD; // khung thế giới (m), theo bố cục layout.js
 const EXTRA_COL = { F: '#c9c27a', G: '#e9cfa0', H: '#f1dca2', K: '#cfc8b8' };
-const PPM = 2, NEAR = 60;                       // ảnh nền: 2 điểm ảnh / mét; "Gần tôi": 60 m
+const PPM = CFG.isMobile ? 1 : 2, NEAR = 60;                       // ảnh nền: 1–2 điểm ảnh / mét; "Gần tôi": 60 m
 const ANIMAL_ICON = { duck: '🦆', dragonfly: '🪰', firefly: '✨', gull: '🕊️', sparrow: '🐦', butterfly: '🦋', fish: '🐟', 'animal-deer': '🦌', 'animal-fox': '🦊', 'animal-shiba': '🐕', 'animal-cat': '🐈', 'animal-frog': '🐸', 'animal-crab': '🦀' };
 const NPC_ICON = { swim: '🏊', surf: '🏄', sun: '😎', bike: '🚲', camp: '⛺', picnic: '🧺', fishing: '🎣', walk: '🚶', kite: '🪁' };
 const NPC_NAME = { swim: 'Người tắm biển', surf: 'Bạn lướt sóng', sun: 'Khách du lịch', bike: 'Người đạp xe', camp: 'Bạn cắm trại', picnic: 'Dã ngoại', fishing: 'Bác câu cá', walk: 'Người đi dạo', kite: 'Bạn thả diều' };
@@ -117,10 +118,10 @@ body.rs-modal #bMap{display:none}`;
 
   // ---------- Nền NGOÀI KHƠI (Học viện, hải đăng, 4 vùng mới, đảo Đồi Thông): vẽ dần từ ĐÚNG độ cao thế giới (terrain.heightAt) ----------
   // → bản đồ khớp thế giới mà không vẽ tay; 0,4 điểm ảnh/m, mỗi khung tối đa 21 hàng (không khựng); bỏ phần đảo chính (đã có `base`).
-  const OB = { x0: -1400, x1: 900, z0: -1150, z1: 900 }, OPPM = 0.4, outer = document.createElement('canvas');
-  outer.width = Math.round((OB.x1 - OB.x0) * OPPM); outer.height = Math.round((OB.z1 - OB.z0) * OPPM);
-  let outRow = 0; const og = outer.getContext('2d'), orow = og.createImageData(outer.width, 1);
+  const OB = { x0: -1400, x1: 900, z0: -1150, z1: 900 }, OPPM = CFG.isMobile ? 0.25 : 0.4, outer = document.createElement('canvas');
+  let outRow = 0, og = null, orow = null;
   function buildOuter(rows) {
+    if (!og) { outer.width = Math.round((OB.x1 - OB.x0) * OPPM); outer.height = Math.round((OB.z1 - OB.z0) * OPPM); og = outer.getContext('2d'); orow = og.createImageData(outer.width, 1); }
     const Wd = outer.width, d = orow.data;
     for (let n = 0; n < rows && outRow < outer.height; n++, outRow++) {
       const z = OB.z0 + (outRow + 0.5) / OPPM;
@@ -264,7 +265,7 @@ body.rs-modal #bMap{display:none}`;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#3aa3a9'; g.fillRect(0, 0, w, h);
     g.imageSmoothingEnabled = zoom < PPM * 2;
-    if (outRow < outer.height) buildOuter(21);
+    if (!og || outRow < outer.height) buildOuter(21);
     g.drawImage(outer, sx(OB.x0), sy(OB.z0), (OB.x1 - OB.x0) * zoom, (OB.z1 - OB.z0) * zoom);
     g.drawImage(base, sx(B.x0), sy(B.z0), (B.x1 - B.x0) * zoom, (B.z1 - B.z0) * zoom);
     const p = ctx.player.pos, inView = (x, z, m = 30) => { const X = sx(x), Y = sy(z); return X > -m && X < w + m && Y > -m && Y < h + m; };

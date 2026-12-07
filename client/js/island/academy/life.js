@@ -93,11 +93,11 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     for (let i = 0; i < n; i++) {
       const kid = { i, hero: null, pos: new THREE.Vector3(), tgt: null, mode: 'free', yaw: 0, clip: '', seat: null, hide: false, wait: Math.random() * 3 };
       const [x, z] = W(-5 - (i % 4) * 4, -8 + Math.floor(i / 4) * 16); kid.pos.set(x, Y, z); kids.push(kid);
-      loadHero(STUDENTS[(i * 5) % STUDENTS.length], 1.32 + (i % 3) * 0.06).then(h => { if (!G) { if (h) { h.anim?.stopAllAction?.(); h.anim?.uncacheRoot?.(h.model); freeAll(h.model); } return; } kid.hero = h; h.npc = true; h.model.position.copy(kid.pos); G.add(h.model); play(kid, 'idle'); if (!MOB) dressWizard(h, ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'][i % 4]); });   // điện thoại: bỏ mũ (đỡ 5 draw call)
+      loadHero(STUDENTS[(i * 5) % STUDENTS.length], 1.32 + (i % 3) * 0.06).then(h => { if (!G) { if (h) { h.anim?.mixer?.stopAllAction?.(); h.anim?.mixer?.uncacheRoot?.(h.model); freeAll(h.model, ctx); ctx.vrmDrop?.(h); } return; } kid.hero = h; h.npc = true; h.model.position.copy(kid.pos); G.add(h.model); play(kid, 'idle'); if (!MOB) dressWizard(h, ['#c8302c', '#3a6fc4', '#3f8a4c', '#7a4fb0'][i % 4]); });   // điện thoại: bỏ mũ (đỡ 5 draw call)
     }
     // Ma Cụ Đồ (đêm): người lớn mờ ảo bay lơ lửng cạnh đài phun nước
     loadHero('student-male-a', 1.7, { role: 'old', old: true, shirt: '#cfe6ff', pants: '#a8c4e8' }).then(h => {
-      if (!G || !h) { if (h) { h.anim?.stopAllAction?.(); h.anim?.uncacheRoot?.(h.model); freeAll(h.model); } return; } ghost = h; h.model.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.55; o.material.depthWrite = false; } });
+      if (!G || !h) { if (h) { h.anim?.mixer?.stopAllAction?.(); h.anim?.mixer?.uncacheRoot?.(h.model); freeAll(h.model, ctx); ctx.vrmDrop?.(h); } return; } ghost = h; h.model.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.55; o.material.depthWrite = false; } });
       h.model.visible = false; G.add(h.model); h.anim.play(h.set.idle, 0);
     });
   }
@@ -131,9 +131,9 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
   }
   function unbuild() {
     if (!G) return;
-    for (const kid of kids) if (kid.hero) { kid.hero.anim?.stopAllAction?.(); kid.hero.anim?.uncacheRoot?.(kid.hero.model); }
-    if (ghost) { ghost.anim?.stopAllAction?.(); ghost.anim?.uncacheRoot?.(ghost.model); ghost.model?.traverse(o => { if (o.isMesh && o.material && !(o.material.userData && o.material.userData.shared)) o.material.dispose?.(); }); }
-    ctx.scene.remove(G); G.traverse(o => { if (o.material && !(o.material.userData && o.material.userData.shared) && (o.isSprite || o.isMeshBasicMaterial || o.material.isMeshBasicMaterial || o === flag)) o.material.dispose?.(); }); freeAll(G);
+    for (const kid of kids) if (kid.hero) { kid.hero.anim?.mixer?.stopAllAction?.(); kid.hero.anim?.mixer?.uncacheRoot?.(kid.hero.model); ctx.vrmDrop?.(kid.hero); }
+    if (ghost) { ghost.anim?.mixer?.stopAllAction?.(); ghost.anim?.mixer?.uncacheRoot?.(ghost.model); ghost.model?.traverse(o => { if (o.isMesh && o.material && !(o.material.userData && o.material.userData.shared)) o.material.dispose?.(); }); ctx.vrmDrop?.(ghost); }
+    ctx.scene.remove(G); G.traverse(o => { if (o.material && !(o.material.userData && o.material.userData.shared) && (o.isSprite || o.isMeshBasicMaterial || o.material.isMeshBasicMaterial || o === flag)) o.material.dispose?.(); }); freeAll(G, ctx);
     G = null; kids = []; plates = []; ghost = null; fest = null; flag = null; orbFx = null; candles = null; flames = null; feastFx = null;
   }
 

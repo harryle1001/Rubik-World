@@ -15,7 +15,7 @@ import { bannerTex } from './houses.js';
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const today = () => new Date().toISOString().slice(0, 10);
-const dispose = g => g.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); if (o.material && (!o.userData.shared || o.userData.ownMat)) { for (const m of [].concat(o.material)) { if (m.map) m.map.dispose(); m.dispose(); } } });
+const dispose = g => g.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry && !(o.userData.shared || o.geometry.userData?.shared)) o.geometry.dispose(); if (o.material && (!o.userData.shared || o.userData.ownMat)) { for (const m of [].concat(o.material)) { if (!(m.userData && m.userData.shared)) { if (m.map && !(m.map.userData && m.map.userData.shared)) m.map.dispose(); m.dispose(); } } } });
 const label = (txt, col) => {
   const c = document.createElement('canvas'); c.width = 512; c.height = 96; const k = c.getContext('2d');
   k.font = 'bold 40px system-ui'; k.fillStyle = 'rgba(20,16,34,.82)'; k.beginPath(); k.roundRect(16, 12, 480, 72, 30); k.fill(); k.strokeStyle = col; k.lineWidth = 5; k.stroke();
