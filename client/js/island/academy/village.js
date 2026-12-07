@@ -111,7 +111,7 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
     const [px0, pz0] = toWorld(V.u0 - 5.6, V.v0 - 3.4), [px1] = toWorld(V.u0, V.v1 + 3.4);
     b.box(px0, px1, V.y - 0.3, V.y + 0.06, pz0, pz0 + 4.2, path);                               // đường làng dọc mặt tiền các lô
     b.box(bx - 0.12, bx + 0.12, V.y, V.y + 2.1, bz - 0.12, bz + 0.12, '#6e4a30'); b.box(bx - 1.1, bx + 1.1, V.y + 1.2, V.y + 2.3, bz - 0.08, bz + 0.08, '#a8744a');   // bảng tin
-    const m = new THREE.Mesh(b.build(), matV()); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'village-ground'; g.add(m);
+    const m = new THREE.Mesh(yield* b.buildSteps(), matV()); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'village-ground'; g.add(m);
     applyBaked('academy-village', m);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTex('🧙 Làng Phù Thuỷ Nhỏ', 'Xây nhà bằng phép thuật · 📮 thăm nhà bạn'), depthWrite: false })); sp.scale.set(8.1, 2, 1); sp.position.set(bx, V.y + 4.4, bz); g.add(sp);
     for (const L of lots) { refreshSign(L); L.dirty = true; yield; }

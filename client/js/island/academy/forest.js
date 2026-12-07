@@ -9,7 +9,7 @@ import { matV } from '../sample/palette.js';
 import { toon } from '../style.js';
 import { placeKit } from '../kit.js';
 import { Batch } from './geo.js';
-import { terrainGeo, GRID } from './island.js';
+import { terrainGeoSteps, GRID } from './island.js';
 import { FOREST, CLIFF, lakeAt, forestDist, toWorld, toLocal, PLAT } from './plan.js';
 import { L as CL } from './castle.js';
 import { applyBaked } from '../baked.js';
@@ -84,7 +84,7 @@ export function createForest(ctx) {
       const group = new THREE.Group(); group.name = 'academy-forest'; group.visible = false;
       // nền: dải lưới tiếp nối lưới đảo (mép v = −GRID.V)
       const st = GRID.st, vMin = FOREST.v - FOREST.r - 34, nv = Math.ceil((-GRID.V - vMin) / st), j0 = Math.floor((FOREST.u - FOREST.r - 34 - GRID.U0) / st), nu = Math.ceil((2 * FOREST.r + 68) / st);
-      const tg = terrainGeo(-GRID.V - nv * st, nv, GRID.U0 + j0 * st, nu), land = new THREE.Mesh(tg, matV()); land.receiveShadow = true;
+      const tg = yield* terrainGeoSteps(-GRID.V - nv * st, nv, GRID.U0 + j0 * st, nu, true), land = new THREE.Mesh(tg, matV()); land.receiveShadow = true;
       land.position.set(toWorld(0, 0)[0], 0, toWorld(0, 0)[1]);   // lưới ở hệ cục bộ (x = v, z = u) → dời về tâm đảo
       group.add(land); yield;
       // đường mòn: nhánh cổng → hồ + vòng quanh hồ (bỏ đoạn qua suối chân thác — có cầu gỗ)
@@ -102,8 +102,9 @@ export function createForest(ctx) {
       b.box(gv - 1, gv + 1, gy + 5.5, gy + 6.6, gu - 6, gu + 6, sto); b.box(gv - 1.05, gv + 1.05, gy + 5.6, gy + 5.9, gu - 6.1, gu + 6.1, moss);
       b.add(new THREE.OctahedronGeometry(0.9, 0), '#b8a0ff', gv, gy + 7.6, gu);
       rune.box(gv + 1.0, gv + 1.08, gy + 5.75, gy + 6.35, gu - 3.4, gu + 3.4, '#c9a3ff');
-      const gm = new THREE.Mesh(b.build(), matV()); gm.castShadow = true; gm.position.set(toWorld(0, 0)[0], 0, toWorld(0, 0)[1]); group.add(gm);
-      const runeMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6 }), rm = new THREE.Mesh(rune.build(), runeMat); rm.position.copy(gm.position); group.add(rm);
+      const gm = new THREE.Mesh(yield* b.buildSteps(), matV()); gm.castShadow = true; gm.position.set(toWorld(0, 0)[0], 0, toWorld(0, 0)[1]); group.add(gm);
+      yield;
+      const runeMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6 }), rm = new THREE.Mesh(yield* rune.buildSteps(), runeMat); rm.position.copy(gm.position); group.add(rm);
       {
         const c = document.createElement('canvas'); c.width = 512; c.height = 96; const k = c.getContext('2d');
         k.font = 'bold 42px system-ui'; k.fillStyle = 'rgba(27,22,48,.8)'; k.beginPath(); k.roundRect(16, 12, 480, 72, 30); k.fill(); k.fillStyle = '#d9c8ff'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('🌲 Rừng Phép Thuật', 256, 49, 460);
@@ -139,7 +140,7 @@ export function createForest(ctx) {
       const vb = new Batch(); vb.box(-0.05, 0.05, -1, 0, -0.05, 0.05, '#3f7a45'); for (let k = 0; k < 5; k++) vb.add(new THREE.OctahedronGeometry(0.14, 0), k % 2 ? '#6fbf6a' : '#8fd1a8', (k % 2 ? 0.1 : -0.1), -0.15 - k * 0.19, 0, 0, 0, 0, 1, 1.6, 0.5);
       const vines = [], NV = M ? 34 : 55;
       for (let k = 0; k < NV && giants.length; k++) { const [x, y, z, h] = giants[k % giants.length], a = k * GA, r = h * (0.13 + rnd() * 0.15); vines.push({ x: x + Math.cos(a) * r, y: y + h * (0.42 + rnd() * 0.12), z: z + Math.sin(a) * r, len: 3 + rnd() * 5, ph: rnd() * 6.28 }); }
-      const vineM = new THREE.InstancedMesh(vb.build(), toon('#ffffff', { vertexColors: true }), Math.max(1, vines.length)); vineM.count = vines.length; group.add(vineM);
+      const vineM = new THREE.InstancedMesh(yield* vb.buildSteps(), toon('#ffffff', { vertexColors: true }), Math.max(1, vines.length)); vineM.count = vines.length; group.add(vineM);
       const o = new THREE.Object3D(), setVines = t => { vines.forEach((q, i) => { o.position.set(q.x, q.y, q.z); o.rotation.set(Math.sin(t * 0.9 + q.ph) * 0.08, q.ph, Math.cos(t * 0.7 + q.ph) * 0.08); o.scale.set(1, q.len, 1); o.updateMatrix(); vineM.setMatrixAt(i, o.matrix); }); vineM.instanceMatrix.needsUpdate = true; };
       setVines(0); vineM.computeBoundingSphere();
       const NM = 13, mist = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: soft('rgba(214,196,255,1)'), color: '#cdb8ff', transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }), NM);

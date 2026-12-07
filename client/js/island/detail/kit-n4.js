@@ -54,6 +54,12 @@ export class Detail {
     if (this.glow.list.length) { const m = new THREE.Mesh(this.glow.build(), glowMat()); m.matrixAutoUpdate = false; m.updateMatrix(); this.g.add(m); }
     this.draws = this.g.children.length; this.g.userData.draws = this.draws; return this.g;
   }
+  *finishSteps() {
+    if (this.s.list.length) { const m = new THREE.Mesh(yield* this.s.buildSteps(), matV()); m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); this.g.add(m); }
+    yield;
+    if (this.glow.list.length) { const m = new THREE.Mesh(yield* this.glow.buildSteps(), glowMat()); m.matrixAutoUpdate = false; m.updateMatrix(); this.g.add(m); }
+    this.draws = this.g.children.length; this.g.userData.draws = this.draws; return this.g;
+  }
 }
 
 // ---------- hình dựng sẵn (mỗi hàm điền vào 1 Batch cục bộ, gốc ở chân vật, +z = hướng trước) ----------

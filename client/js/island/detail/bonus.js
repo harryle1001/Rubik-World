@@ -359,8 +359,8 @@ export function createBonus(ctx) {
     for (const [name, f] of Object.entries(zones)) {
       try {
         const { d, gp } = yield* f(); yield;
-        const g = d.finish(); yield;
-        if (gp.list.length) { const m = new THREE.Mesh(gp.build(), patchMat()); m.name = name + '-pave'; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); g.add(m); }
+        const g = yield* d.finishSteps(); yield;
+        if (gp.list.length) { const m = new THREE.Mesh(yield* gp.buildSteps(), patchMat()); m.name = name + '-pave'; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); g.add(m); }
         g.userData.draws = g.children.length; g.name = name + '-2'; g.visible = false; pending.push({ name, g });
         ctx.scene.add(g); groups.push(g);
         if (ctx.prewarm) ctx.prewarm(g);

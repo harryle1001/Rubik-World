@@ -47,7 +47,7 @@ export function create(ctx, magic, { toWorld }) {
       const a = k / 34 * Math.PI * 2, x = Math.sin(a) * (PITCH.hw + 3), z = Math.cos(a) * (PITCH.hl + 8);
       b.cyl(x, W - 0.4, z, 0.4, 0.7, '#3a3344', 6); gl.box(x - 0.2, x + 0.2, W + 0.3, W + 0.75, z - 0.2, z + 0.2, '#ffe3a0');
     }
-    G = new THREE.Group(); G.name = 'academy-pitch'; G.position.set(OX, 0, OZ);
+    G = new THREE.Group(); G.name = 'academy-pitch'; G.visible = false; G.position.set(OX, 0, OZ);
     const m1 = new THREE.Mesh(b.build(), matV()); m1.castShadow = m1.receiveShadow = true;
     const m2 = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true }));
     boardC = document.createElement('canvas'); boardC.width = 512; boardC.height = 128;
@@ -55,6 +55,7 @@ export function create(ctx, magic, { toWorld }) {
     G.add(m1, m2, board); for (const m of G.children) { m.updateMatrix(); m.matrixAutoUpdate = false; }
     scene.add(G); drawBoard();
     applyBaked('academy-pitch', G);
+    if (ctx.prewarm) ctx.prewarm(G).then(() => { if (G) G.visible = true; }); else G.visible = true;
   }
   function unbuild() { if (!G) return; if (M) endMatch(true); if (R) endRings(true); scene.remove(G); G.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); } }); G = null; }
   function drawBoard() {

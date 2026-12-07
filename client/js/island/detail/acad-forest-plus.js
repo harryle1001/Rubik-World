@@ -371,20 +371,22 @@ export function* buildForestPlusSteps(ctx, g, { H, pathPts, pathDist, lakeR, cli
   groundMat.polygonOffset = true;
   groundMat.polygonOffsetFactor = -1;
   groundMat.polygonOffsetUnits = -1;
-  const mGround = new THREE.Mesh(ground.build(), groundMat);
+  const mGround = new THREE.Mesh(yield* ground.buildSteps(), groundMat);
   mGround.name = 'acad-forest-plus-grass-patches';
   mGround.receiveShadow = true;
   mGround.castShadow = false;
   mGround.userData.noCollide = true;
   mGround.matrixAutoUpdate = false;
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  yield;
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(), matV());
   mStatic.name = 'acad-forest-plus-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
 
-  const mGlow = new THREE.Mesh(gl.build(), toon('#ffffff', { vertexColors: true, emissive: '#765cc4', emissiveIntensity: 0.35 }));
+  yield;
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(), toon('#ffffff', { vertexColors: true, emissive: '#765cc4', emissiveIntensity: 0.35 }));
   mGlow.name = 'acad-forest-plus-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;

@@ -79,7 +79,7 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
   yield;
   if (det && B.fr) { cloister(B.fr, solid, X, T); yield; }
   // --- tháp ---
-  for (const [u, v, r, h, rh] of TOWERS) tower(u, v, r, h, rh, h > 40 ? C_ROOF : C_ROOF_G, h > 30 || Math.abs(v) < 20);
+  let tn = 0; for (const [u, v, r, h, rh] of TOWERS) { tower(u, v, r, h, rh, h > 40 ? C_ROOF : C_ROOF_G, h > 30 || Math.abs(v) < 20); if (++tn % 3 === 0) yield; }
   yield;
   // --- khối mái chồng lớp + tháp góc nhỏ trên nóc → bóng mái nhiều cấp ---
   for (const m of L.masses) K.mass(...m);
@@ -90,8 +90,7 @@ function* layoutSteps(B, far = false) {   // generator: yield giữa các phần
   K.curtain(Cw, { front: [[-133.5, -126.5], [-L.gate, L.gate], [123.6, 131.2]],   // khe tây: đường Tàu Pha Lê (train/route.js B_V = −130) · khe đông: cổng Phố Phép Thuật
    // (trước: tường thấp nhìn thấy nhưng hộp va chạm cao 5 m → tường tàng hình, không vào được hẻm từ bến; unify.js thêm bậc đá 2 bên)
  back: [[-L.back, L.back]], west: [[Bg0.u - Bg0.w - 1, Bg0.u + Bg0.w + 1]], east: [] });
-  for (const [u, v] of WATCH.at) K.watch(u, v, WATCH.r, WATCH.h);
-  yield;
+  for (const [u, v] of WATCH.at) { K.watch(u, v, WATCH.r, WATCH.h); yield; }
   // --- cầu cạn nhiều nhịp vòm: đường băng → cổng sau (nhánh A dọc v, nhánh B dọc u); đầu cầu cao hơn đất 0,1 m (≤ 0,3: bước lên được — trước 0,3 + dốc đất = 0,36 m → chặn) ---
   const vw = VIA.w, yA0 = ground(VIA.uA, VIA.vA0) + 0.1, sl = (Y - yA0) / (-vw - VIA.vA0 + VIA.uB1 - VIA.uA - vw), yC = yA0 + (-vw - VIA.vA0) * sl;
   K.arcade('v', VIA.vA0, -vw, VIA.uA, yA0, yC, vw);                 // nhánh A
@@ -237,11 +236,11 @@ export function* buildCastleSteps(ctx) {
   const { boxes: local, tips, decks, inst } = yield* layoutSteps(B), look = lookChoice(), stone = stoneMaterial(look);
   const g = new THREE.Group(); g.name = 'academy-castle';
   const add = (geo, m, shadow) => { const o = new THREE.Mesh(geo, m); o.castShadow = shadow; o.receiveShadow = true; o.matrixAutoUpdate = false; g.add(o); return o; };
-  add(B.wall.build(), stone, true);
+  add(yield* B.wall.buildSteps(), stone, true);
   yield;
-  const detail = add(B.det.build(), stone, true), hallRoof = add(B.hallRoof.build(), stone, true);
+  const detail = add(yield* B.det.buildSteps(), stone, true), hallRoof = add(yield* B.hallRoof.buildSteps(), stone, true);
   yield;
-  add(B.fr.build(), stone, false).name = 'academy-cloister';   // không đổ bóng: thêm 0 lần vẽ ở pass bóng
+  add(yield* B.fr.buildSteps(), stone, false).name = 'academy-cloister';   // không đổ bóng: thêm 0 lần vẽ ở pass bóng
   const merl = instMesh(MERLON, C_WALL_D, inst.merlon, stone), arch = instMesh(ARCH_GEO, C_WALL, inst.arch, stone);   // răng cưa · nhịp vòm (instancing)
   g.add(merl, arch);
   yield;
@@ -263,8 +262,9 @@ export function* buildCastleSteps(ctx) {
         diffuseColor.rgb *= 1.0 - lead * 0.78; }`);
   };
   winMat.customProgramCacheKey = () => 'academy-win-lead';
-  add(B.win.build(), winMat, false);
-  add(B.glass.build(), new THREE.MeshToonMaterial({ color: '#9fd9c4', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }), false);
+  add(yield* B.win.buildSteps(), winMat, false);
+  yield;
+  add(yield* B.glass.buildSteps(), new THREE.MeshToonMaterial({ color: '#9fd9c4', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }), false);
   // cờ đuôi nheo trên chóp tháp lớn
   const pen = new THREE.BufferGeometry(); pen.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, -0.9, 0, 2.6, -0.45, 0], 3)); pen.computeVertexNormals();
   const flags = new THREE.InstancedMesh(pen, new THREE.MeshToonMaterial({ color: '#ffffff', side: THREE.DoubleSide }), tips.length);

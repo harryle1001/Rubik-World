@@ -371,7 +371,7 @@ export function* buildCastlePlusSteps(ctx, g) {
 
   yield;
   const mGround = new THREE.Mesh(
-    gr.build(),
+    yield* gr.buildSteps(),
     toon('#ffffff', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
   );
   mGround.name = 'acad-castle-plus-ground-grass';
@@ -380,13 +380,15 @@ export function* buildCastlePlusSteps(ctx, g) {
   mGround.userData.noCollide = true;
   mGround.matrixAutoUpdate = false;
 
-  const mStatic = new THREE.Mesh(st.build(), matV());
+  yield;
+  const mStatic = new THREE.Mesh(yield* st.buildSteps(), matV());
   mStatic.name = 'acad-castle-plus-static';
   mStatic.castShadow = false;
   mStatic.receiveShadow = true;
   mStatic.matrixAutoUpdate = false;
 
-  const mGlow = new THREE.Mesh(gl.build(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  yield;
+  const mGlow = new THREE.Mesh(yield* gl.buildSteps(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   mGlow.name = 'acad-castle-plus-glow';
   mGlow.castShadow = false;
   mGlow.userData.noCollide = true;

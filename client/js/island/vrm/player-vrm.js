@@ -23,8 +23,12 @@ export function createPlayerVrm(ctx) {
         st.loadMs = Math.round(performance.now() - t0);
         let shPick = null;
         h.model.traverse(o => { if (!o.isMesh) return; if (!shPick && o.castShadow) shPick = o; o.castShadow = o === shPick; if (o.castShadow) o.receiveShadow = true; });
-        if (ctx.prewarm) await ctx.prewarm(h.model);   // biên dịch shader + tải texture trước khi hiện → không khựng lần đầu quay camera (smooth.js)
-        const old = cur; P.setHero(h); cur = h; st.active = true; lastHouse = houseOf(ctx, look); if (cur.setDetail) cur.setDetail(false); if (old) old.dispose();
+        if (h.setDetail) h.setDetail(false);
+        h.model.visible = false; ctx.scene.add(h.model);
+        if (ctx.prewarm) await ctx.prewarm(h.model);   // biên dịch shader + tải texture trong scene trước khi hiện
+        if (ctx.yieldFrame) await ctx.yieldFrame();
+        ctx.scene.remove(h.model); h.model.visible = true;
+        const old = cur; P.setHero(h); cur = h; st.active = true; lastHouse = houseOf(ctx, look); if (old) old.dispose();
       }
     } finally { busy = false; }
   }

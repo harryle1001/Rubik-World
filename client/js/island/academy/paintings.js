@@ -327,7 +327,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     deck: { name: 'ban công tháp thiên văn (55 m)', at: () => [...toWorld(A.u + A.r2 + 2.5, A.v), Y + A.h1] },
     lib: { name: 'thư viện', at: () => [...toWorld(Lb0.u1 - 4, (Lb0.v0 + Lb0.v1) / 2), Y] },
   };
-  let B = null, visit = null, visitT = 8;
+  let B = null, visit = null, visitT = 8, ready = false;
 
   // ---------- vị trí treo: [phòng, trục mặt tường, toạ độ mặt tường, hướng pháp tuyến, toạ độ dọc tường, cao tâm, rộng, cao, loại] ----------
   function slots() {
@@ -346,12 +346,13 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     return S;
   }
 
-  function build() {
-    const g = new THREE.Group(); g.name = 'academy-paintings'; ctx.scene.add(g);
+  function* buildSteps() {
+    ready = false;
+    const g = new THREE.Group(); g.name = 'academy-paintings'; g.visible = false; ctx.scene.add(g);
     const cv = document.createElement('canvas'); cv.width = AW; cv.height = AH; k = cv.getContext('2d');
     const atlas = new THREE.CanvasTexture(cv); atlas.flipY = false; atlas.colorSpace = THREE.SRGBColorSpace; atlas.generateMipmaps = false; atlas.minFilter = THREE.LinearFilter;
     const S = slots(), list = [], fb = new Batch(), doors = [], B0 = {};
-    let pi = 0, li = 1, lx = 512;
+    let pi = 0, li = 1, lx = 512, si = 0;
     for (const s of S) {
       // ô atlas: chân dung 256 × 414 (2 hàng × 8) · tranh lớn 512 × 316 · phong cảnh 414 × 256 (hàng dưới)
       let cell, data, land = s.kind !== 'p';
@@ -384,6 +385,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
         pass.position.set(base[0] + nx * 0.03, s.y, base[1] + nz * 0.03); pass.rotation.y = ry; pass.visible = false; g.add(pass);
         P.door = { key: s.door, grp, fm: fm2, pass, hx, ang: 0, target: solved.includes(P.id) ? 1.25 : 0 }; doors.push(P);
       }
+      if (++si % 5 === 0) yield;
     }
     // tranh: InstancedMesh 1 tấm phẳng, mỗi bản đọc 1 ô atlas (aRect) + độ sáng tự phát (aGlow)
     const n = list.length, rect = new Float32Array(n * 4), glow = new Float32Array(n);
@@ -396,7 +398,8 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
       sh.fragmentShader = 'varying float vGlow;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vGlow;');
     };
     const im = new THREE.InstancedMesh(geo, m, n), o = new THREE.Object3D();
-    list.forEach((P, i) => {
+    for (let i = 0; i < list.length; i++) {
+      const P = list[i];
       o.position.set(P.x, P.y, P.z); o.rotation.set(0, P.ry, 0); o.scale.set(P.w, P.h, 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
       if (!P.land) {   // hàng xóm để chạy sang chơi: chân dung gần nhất cùng phòng, cùng hướng, ≤ 10,5 m (không tính tranh-cửa)
         let nb = null, nd = 10.5; for (const Q of list) { if (Q === P || Q.land || Q.room !== P.room || P.door || Q.door) continue; const d = Math.hypot(Q.x - P.x, Q.z - P.z); if (d < nd && Q.nx * P.nx + Q.nz * P.nz > 0.75 && Math.abs(Q.y - P.y) < 1.6) { nd = d; nb = Q; } }
@@ -404,13 +407,16 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
       }
       rect.set([P.cell.x / AW, P.cell.y / AH, P.cell.w / AW, P.cell.h / AH], i * 4); glow[i] = 0.12; P.i = i;
       drawCell(P, 0);
-    });
+      if (i % 4 === 3) yield;
+    }
     im.computeBoundingSphere(); im.name = 'academy-paintings-canvas';
-    const fm = new THREE.Mesh(fb.build(), matV()); fm.name = 'academy-paintings-frames';
+    const fm = new THREE.Mesh(yield* fb.buildSteps(), matV()); fm.name = 'academy-paintings-frames';
     g.add(fm, im);
     B = { g, list, atlas, aGlow, glow, im, fm, cv, doors, B0, box: new THREE.Box2(new THREE.Vector2(), new THREE.Vector2()), pos: new THREE.Vector2(), cur: null };
     for (const P of doors) { P.door.ang = P.door.target; swing(P); }
+    if (ctx.prewarm) ctx.prewarm(g).then(() => { ready = true; }); else ready = true;
   }
+  function build() { for (const _ of buildSteps()); }
   // tranh-cửa: tấm tranh (bản InstancedMesh) bám theo khung đang xoay quanh bản lề
   const _m = new THREE.Matrix4(), _l = new THREE.Matrix4();
   function swing(P) {
@@ -440,7 +446,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
   }
 
   function update(dt, t) {
-    if (!B) return;
+    if (!B || !ready) return;
     const cam = ctx.camera.position, vis = Math.hypot(cam.x - CC[0], cam.z - CC[1]) < 233;
     B.g.visible = vis; if (!vis) return;
     const pp = ctx.player.pos, night = ctx.sky && ctx.sky.state ? ctx.sky.state.night || 0 : 0;
@@ -512,7 +518,7 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
   }
 
   function unbuild() {
-    if (!B) return; ctx.scene.remove(B.g);
+    ready = false; if (!B) return; ctx.scene.remove(B.g);
     for (const P of B.doors) { P.door.fm.geometry.dispose(); P.door.pass.geometry.dispose(); P.door.pass.material.dispose(); }
     if (B.B0.pass) B.B0.pass.dispose(); visit = null;
     B.fm.geometry.dispose(); B.im.geometry.dispose(); B.im.material.dispose(); B.im.dispose(); B.atlas.dispose(); B.cv.width = B.cv.height = 1;
@@ -520,5 +526,5 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
   }
   // gỡ lỗi: __island.paintings.visit() · .open('deck' | 'lib')
   ctx.paintings = { visit() { visitT = 0; }, open(key) { if (B) for (const P of B.doors) if (!key || P.door.key === key) P.door.target = 1.25; }, get list() { return B && B.list; } };
-  return { build, unbuild, update };
+  return { build, buildSteps, unbuild, update };
 }
