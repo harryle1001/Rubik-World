@@ -95,12 +95,69 @@ export function addOutline(root) {
   }
 }
 
-// Chuyển mọi vật liệu của model (GLTF) sang toon, giữ màu/texture gốc
+// Chuyển mọi vật liệu của model (GLTF) sang toon, giữ màu/texture/normalMap gốc
 export function toonify(root) {
   root.traverse(o => {
     if (!o.isMesh) return;
-    const m = o.material; o.material = new THREE.MeshToonMaterial({ name: m.name, color: m.color || 0xffffff, map: m.map || null, gradientMap, vertexColors: !!o.geometry.attributes.color });
+    const m = o.material;
+    const opts = {
+      name: m.name,
+      color: m.color || 0xffffff,
+      map: m.map || null,
+      gradientMap,
+      vertexColors: !!o.geometry.attributes.color,
+    };
+    if (m.normalMap) {
+      opts.normalMap = m.normalMap;
+      opts.normalScale = m.normalScale ? m.normalScale.clone() : new THREE.Vector2(1, 1);
+    }
+    o.material = new THREE.MeshToonMaterial(opts);
     o.castShadow = o.receiveShadow = true;
   });
   return root;
+}
+
+// Tạo bản sao vật liệu hỗ trợ crossfade LOD 262 ms bằng Bayer 4×4 screen-door dither (không nháy, không lỗi thứ tự alpha)
+const fadePool = new WeakMap();
+export function borrowFadeMat(baseMat, sign = 1) {
+  if (!baseMat || Array.isArray(baseMat)) return null;
+  let bySign = fadePool.get(baseMat);
+  if (!bySign) fadePool.set(baseMat, bySign = { pos: [], neg: [] });
+  const list = sign > 0 ? bySign.pos : bySign.neg;
+  let entry = list.find(e => !e.busy);
+  if (!entry) {
+    const m = baseMat.clone();
+    const u = { uLodFade: { value: sign > 0 ? 0 : 1 }, uLodSign: { value: sign } };
+    const prevCompile = baseMat.onBeforeCompile;
+    const prevKey = baseMat.customProgramCacheKey ? baseMat.customProgramCacheKey() : '';
+    m.customProgramCacheKey = () => prevKey + '|lodfade';
+    m.onBeforeCompile = (sh, r) => {
+      if (prevCompile) prevCompile.call(m, sh, r);
+      sh.uniforms.uLodFade = u.uLodFade;
+      sh.uniforms.uLodSign = u.uLodSign;
+      sh.fragmentShader = 'uniform float uLodFade;\nuniform float uLodSign;\n' + sh.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `{ float _lf = clamp(uLodFade, 0.0, 1.0);
+          if (_lf < 0.999) {
+            int _bx = int(mod(gl_FragCoord.x, 4.0));
+            int _by = int(mod(gl_FragCoord.y, 4.0));
+            int _bi = _bx + _by * 4;
+            float _th = (_bi==0?0.5:_bi==1?8.5:_bi==2?2.5:_bi==3?10.5:_bi==4?12.5:_bi==5?4.5:_bi==6?14.5:_bi==7?6.5:_bi==8?3.5:_bi==9?11.5:_bi==10?1.5:_bi==11?9.5:_bi==12?15.5:_bi==13?7.5:_bi==14?13.5:5.5) / 16.0;
+            if (uLodSign > 0.0) { if (_lf < _th) discard; }
+            else { if ((1.0 - _lf) >= _th) discard; }
+          }
+        }\n#include <opaque_fragment>`
+      );
+    };
+    m.userData = Object.assign({}, baseMat.userData, { _lodFadeBase: baseMat });
+    entry = { mat: m, u, busy: false };
+    list.push(entry);
+  }
+  entry.busy = true;
+  entry.u.uLodFade.value = sign > 0 ? 0 : 1;
+  entry.u.uLodSign.value = sign;
+  return entry;
+}
+export function releaseFadeMat(entry) {
+  if (entry) entry.busy = false;
 }

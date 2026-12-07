@@ -8,7 +8,7 @@ import { loadModel, scatterModel } from './models.js';
 export const KIT = 'kit/';
 const sizes = new Map();
 export async function kitSize(name) {
-  if (!sizes.has(name)) { const m = await loadModel(KIT + name); sizes.set(name, m ? new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()) : new THREE.Vector3(1, 1, 1)); }
+  if (!sizes.has(name)) { const m = await loadModel(KIT + name, { lod: false }); sizes.set(name, m ? new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()) : new THREE.Vector3(1, 1, 1)); }
   return sizes.get(name);
 }
 // Model lá/lưới dạng tấm cắt alpha (toonify bỏ alphaTest) → bật lại alphaTest + 2 mặt

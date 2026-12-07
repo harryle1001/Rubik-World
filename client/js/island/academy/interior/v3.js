@@ -51,7 +51,7 @@ export function createInteriorV3(ctx, I) {
       for (const m of [candles, flames]) { m.frustumCulled = false; m.userData.y = y; g.add(m); }
       animCandles(0);
     }
-    if (k === 3) loadModel('alley/owl').then(src => {   // cú đậu giàn Phòng Thư Cú
+    if (k === 3) loadModel('alley/owl', { lod: false }).then(src => {   // cú đậu giàn Phòng Thư Cú
       if (!src || owls) return; let geo = null, mat = null; src.updateMatrixWorld(true);
       src.traverse(o => { if (o.isMesh && !geo) { geo = o.geometry.clone().applyMatrix4(o.matrixWorld); mat = o.material; } });
       geo.computeBoundingBox(); const bb = geo.boundingBox, s = 0.8 / (bb.max.y - bb.min.y), c = bb.getCenter(v);

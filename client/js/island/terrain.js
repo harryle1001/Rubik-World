@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { CFG } from './config.js';
 import { gradientMap, toon } from './style.js';
 import { LAND, WORLD, FLAT, rectDist, landDist, SPAWN, ISLAND_R, TEMPLE_C, blocked, flatDist, lagoonDist, roadDist, houseAt, ROAD_W, shops5At } from './layout.js';
-import { loadModel } from './models.js';
+import { loadModel, hasLod, lodReady } from './models.js';
 import { createOceanWater } from './ocean-water.js';
 import { PLAZA } from './sample/plaza.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -251,15 +251,17 @@ export function createTerrain(scene) {
   function kitSet(kind, items = []) {
     const def = NATURE[kind], mat = natureMat(def.wind || 0, def.push || 0);
     const lodOK = def.far && def.type !== 'rock';   // cây: tầng thứ 3 > 89 m dùng khối giản lược (lowGeo)
-    const set = { kind, items, near: null, far: null, lod: null, lodGeo: null, cap: 0, at: new THREE.Vector3(1e9, 0, 0), last: new THREE.Vector3(0, 0, 10) };
-    const mk = (geo, shadow, mt = mat) => { const m = new THREE.InstancedMesh(geo, mt, set.cap); m.castShadow = shadow; m.receiveShadow = true; m.name = 'nature-' + kind; scene.add(m); return m; };
+    const set = { kind, items, near: null, far: null, lod: null, lod2: null, geo: null, lodGeo: null, lod2Geo: null, cap: 0, at: new THREE.Vector3(1e9, 0, 0), last: new THREE.Vector3(0, 0, 10) };
+    const mk = (geo, shadow, mt = mat, suf = '') => { const m = new THREE.InstancedMesh(geo, mt, set.cap); m.castShadow = shadow; m.receiveShadow = true; m.name = 'nature-' + kind + suf; scene.add(m); return m; };
     set.build = () => {
       if (!set.geo || !items.length) return;
       trunkCols(set, def, kind);
       if (set.cap >= items.length) return set.relayout(set.last);
-      for (const m of [set.near, set.far, set.lod]) if (m) { scene.remove(m); m.dispose(); }
-      set.cap = Math.ceil(items.length * 1.1); set.near = mk(set.geo, !!def.shadow); set.far = def.far ? mk(set.lodGeo || set.geo, false) : null;
-      set.lod = lodOK ? mk(set.low || (set.low = lowGeo(set.geo, def.type)), false, natureMat(0, 0)) : null; set.relayout(set.last);
+      for (const m of [set.near, set.far, set.lod, set.lod2]) if (m) { scene.remove(m); m.dispose(); }
+      set.cap = Math.ceil(items.length * 1.1); set.near = mk(set.geo, !!def.shadow); set.far = def.far ? mk(set.lodGeo || set.geo, false, mat, '-lod1') : null;
+      set.lod = lodOK ? mk(set.low || (set.low = lowGeo(set.geo, def.type)), false, natureMat(0, 0)) : null;
+      set.lod2 = set.lod2Geo ? mk(set.lod2Geo, false, mat, '-lod2') : null;
+      set.relayout(set.last);
     };
     const fill = (m, idx) => {
       for (let j = 0; j < idx.length; j++) { const q = items[idx[j]]; m.setMatrixAt(j, q.m); m.setColorAt(j, q.c); } m.count = idx.length; m.visible = idx.length > 0;
@@ -269,19 +271,23 @@ export function createTerrain(scene) {
     set.relayout = p => {
       set.last.copy(p); if (!set.near) return;
       // bay cao (> 21 m): bụi, hoa, nấm, sỏi, gốc cây chỉ còn vài điểm ảnh → ẩn hết (cây, đá lớn giữ nguyên)
-      const dNear = def.dist === 'tree' ? state.treeDist : state.high ? 0 : def.dist === 'grass' ? state.grassDist : def.dist === 'flower' ? state.grassDist * 0.75 : def.dist, dFar = scene.fog ? scene.fog.far + 20 : 400, a = set._a || (set._a = []), b = set._b || (set._b = []), c = set._c || (set._c = []);
-      a.length = b.length = c.length = 0; const n2 = dNear * dNear, f2 = dFar * dFar, l2 = set.lod ? LOD_D * LOD_D : 1e12;   // dùng lại mảng, so bình phương khoảng cách (không tạo rác mỗi lần)
-      // tắt bóng đổ (chất lượng 3) → gần/xa như nhau: gộp hết vào 1 mesh, đỡ 1 draw call mỗi loại
-      const one = !state.shadows, V = view, r0 = def.r * 8 + 13, r02 = r0 * r0;
+      const dNear = def.dist === 'tree' ? state.treeDist : state.high ? 0 : def.dist === 'grass' ? state.grassDist : def.dist === 'flower' ? state.grassDist * 0.75 : def.dist, dFar = scene.fog ? scene.fog.far + 20 : 400, a = set._a || (set._a = []), b = set._b || (set._b = []), c = set._c || (set._c = []), d2 = set._d2 || (set._d2 = []);
+      a.length = b.length = c.length = d2.length = 0; const n2 = dNear * dNear, f2 = dFar * dFar, l2 = set.lod ? LOD_D * LOD_D : 1e12, l2_2 = set.lod2 ? (LOD_D * 1.44) ** 2 : 1e12;   // dùng lại mảng, so bình phương khoảng cách (không tạo rác mỗi lần)
+      // tắt bóng đổ (chất lượng 3) → chỉ gộp vào 1 mesh khi không có hình học LOD riêng
+      const one = !state.shadows && !set.lodGeo, V = view, r0 = def.r * 8 + 13, r02 = r0 * r0;
       for (let k = 0; k < items.length; k++) {
         const e = items[k].m.elements, x = e[12], z = e[14], dx = x - p.x, dz = z - p.z, d = dx * dx + dz * dz;
         if (NAT.skip && NAT.skip(x, z, def.r * 6)) continue;   // khu mini game đang chơi (mg/host.js): không mọc cây/cỏ trong sân chơi
         if (d > r02 && V.cos > -1) { const ex = x - V.x, ez = z - V.z, L = Math.hypot(ex, ez) || 1; if ((ex * V.dx + ez * V.dz) / L < V.cos) continue; }   // ngoài hình nón nhìn
-        if (d < n2) a.push(k); else if (set.far && d < f2) (d > l2 ? c : one ? a : b).push(k);
+        if (d < n2) a.push(k); else if (set.far && d < f2) { if (d > l2_2) d2.push(k); else if (d > l2) c.push(k); else (one ? a : b).push(k); }
       }
-      fill(set.near, a); if (set.far) fill(set.far, b); if (set.lod) fill(set.lod, c);
+      fill(set.near, a); if (set.far) fill(set.far, b); if (set.lod) fill(set.lod, c); if (set.lod2) fill(set.lod2, d2);
     };
-    Promise.all([kitGeo(kind), def.lod ? kitGeo(kind, true) : null]).then(([g, l]) => { set.geo = g; set.lodGeo = l; set.build(); });
+    Promise.all([
+      kitGeo(kind, 0),
+      (def.lod || def.far || (typeof def.dist === 'number' && def.dist > 34)) ? kitGeo(kind, 1) : null,
+      (def.type === 'rock' && def.far) ? kitGeo(kind, 2) : null,
+    ]).then(([g, l1, l2]) => { set.geo = g; set.lodGeo = l1; set.lod2Geo = l2; set.build(); });
     lodSets.push(set); KS[kind] = set; return set;
   }
   // thêm vật: [x, y, z, tỷ lệ, xoay, màu (tô lên phần lá/hoa/đá)] — dùng được từ file khác qua terrain.nature.add()
@@ -465,10 +471,20 @@ function bakeTex(tex, uv) {
   return out;
 }
 // Gộp các phần của model thành 1 geometry có màu theo đỉnh + thuộc tính 'tint' (phần nào nhận màu riêng của từng bản sao)
-export function kitGeo(kind, lod = false) {
-  const ck = kind + (lod ? ':lod' : ''); if (geoCache.has(ck)) return geoCache.get(ck);
+export function kitGeo(kind, lod = 0) {
+  const lvl = lod === true ? 1 : (lod || 0);
+  const ck = kind + (lvl ? ':lod' + lvl : ''); if (geoCache.has(ck)) return geoCache.get(ck);
   const def = NATURE[kind];
-  const p = loadModel('kit/' + (lod ? def.lod : def.model)).then(src => {
+  const p = (async () => {
+    let modelName = 'kit/' + def.model;
+    if (lvl === 1) {
+      if (def.lod) modelName = 'kit/' + def.lod;
+      else { await lodReady; if (hasLod(modelName, 1)) modelName += '.lod1'; else return null; }
+    } else if (lvl === 2) {
+      await lodReady; if (hasLod(modelName, 2)) modelName += '.lod2'; else return null;
+    }
+    return loadModel(modelName, { lod: false });
+  })().then(src => {
     if (!src) return null;
     src.updateMatrixWorld(true); const parts = []; let i = 0; const c = new THREE.Color();
     src.traverse(m => {

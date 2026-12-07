@@ -8,6 +8,7 @@ import { TOWN_Y, SHOPS5 } from './layout.js';
 import { PAL, matV, MOD } from './standard.js';
 import { Batch } from './academy/geo.js';
 import { loadModel } from './models.js';
+import { registerHlodCluster } from './hlod.js';
 import { hasOptionalAsset } from './optional-assets.js';
 import { loadHero } from './characters.js';
 import { panel } from './rooms/core.js';
@@ -293,6 +294,7 @@ export function createShops5(ctx) {
     street.add(shells);
     const signs = atlas.mesh();
     if (signs) street.add(signs);
+    registerHlodCluster('shops5-shells', street, { scene });
   });
 
   // 4. Nội thất: đăng ký 5 phòng trong túi (rooms/core.js); nạp 0N-trong.glb + 0N.json khi vào, dỡ khi ra

@@ -6,6 +6,7 @@
 // Tỷ lệ φ/Fibonacci: ô module 3,4 m · lối rộng 4,2 m, quảng trường giữa hẻm rộng ~9,4 m · hẻm dài 118 m (u 29 → −89) · uốn chu kỳ 2π·13 m.
 import * as THREE from 'three';
 import { loadModel } from '../models.js';
+import { registerHlodCluster } from '../hlod.js';
 import { toon } from '../style.js';
 import { heightLocal } from './plan.js';
 import { loadHero } from '../characters.js';
@@ -384,7 +385,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     // ---------- nạp model: đèn lồng → InstancedMesh (kính phát sáng đêm); mọi thứ khác gộp theo texture → vài draw call ----------
     const meshes = [], merged = new Map(), GEO = { 'geo:cage': cageGeo };
     for (const [name, list] of inst) {
-      if (name === 'lantern') loadModel('alley/lantern').then(src => {
+      if (name === 'lantern') loadModel('alley/lantern', { lod: false }).then(src => {
         if (!src || !built || built.g !== g) return;
         src.updateMatrixWorld(true);
         src.traverse(o => {
@@ -400,7 +401,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     }
     mergeModels(merged, g, { shadow: n => /^alley\/(wall|roof|chimney$|stairs|balcony|overhang)/.test(n), flatMat: () => toon('#ffffff', { unique: true }) })
       .then(ms => { for (const m of ms) if (m.material.map) { m.material.emissiveMap = m.material.map; m.material.emissive.setRGB(0.2, 0.17, 0.15); }   // ánh sáng dội trong hẻm hẹp: mặt khuất bóng vẫn thấy màu gỗ/vữa
-      if (built && built.g === g) meshes.push(...ms); else ms.forEach(m => { m.geometry.dispose(); freeTex(m); }); }).catch(e => console.error('alley merge', e));
+      if (built && built.g === g) { meshes.push(...ms); registerHlodCluster('alley-buildings', ms, { scene: ctx.scene, dist: 110, maxRadius: 150 }); } else ms.forEach(m => { m.geometry.dispose(); freeTex(m); }); }).catch(e => console.error('alley merge', e));
     // ---------- hạt sáng, khói, quầng đèn ----------
     steams.push(stalls[1].clone().setY(stalls[1].y + 1.05));
     const fx = makeFx(houses.filter(h => h.smoke).map(h => h.smoke), lamps, W, gy, steams);

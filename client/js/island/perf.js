@@ -20,6 +20,8 @@ import { instancedTwin } from './style.js';
 import { canSplit, split, check as splitCheck } from './split.js';
 import { shrinkCanvas } from './gltf-tex.js';
 import { updateGlass } from './standard.js';
+import { updateLods } from './models.js';
+import { updateHlod } from './hlod.js';
 
 const HIGH = 21, FOG_HIGH = 1 / Math.sqrt(PHI);   // độ cao coi là "trên cao" (m) · hệ số sương khi bay cao (điện thoại)
 const FAR_K = 89, FAR_MIN = 34, OUTLINE_D = CFG.isMobile ? 21 : 34, SMALL_R = 1.6;   // ngưỡng Fibonacci; SMALL_R ≈ φ m · điện thoại: viền ẩn từ 21 m (màn 390 px: viền ở 21–34 m < 1 điểm ảnh, mỗi viền 1 lần vẽ)
@@ -154,7 +156,8 @@ export function createPerf(ctx) {
     else { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); _s.copy(g.boundingSphere); }
     _s.applyMatrix4(o.matrixWorld); return Math.max(0, _s.center.distanceTo(cam) - _s.radius);
   }
-  let tScan = 1.5, cur = 0, first = true, tCheck = 0.2, fogK = 1;
+  let tScan = 1.5, cur = 0, first = true, tCheck = 0.2, fogK = 1, tLod = 0;
+  const lastLodCam = new THREE.Vector3(1e9, 0, 0);
   function fogByAlt(dt) {   // sau weather/dive (ocean.js): weather đặt lại sương mỗi khung → nhân hệ số không bị cộng dồn
     const F = scene.fog; if (!CFG.isMobile || !F || ctx.underwater || document.body.classList.contains('mg-on')) return;
     fogK += ((ctx.high ? FOG_HIGH : 1) - fogK) * Math.min(1, dt * 0.618);   // đổi dần ~1,6 s, không thấy "bật" sương
@@ -180,6 +183,9 @@ export function createPerf(ctx) {
     while (pending.length && performance.now() - t0 < budget) { const o = pending.pop(); delete o.userData._pq; register(o); }   // ≤ 1,5 ms/khung
     lastDt = dt; if (job || splitQ.length) splitStep();
     camera.getWorldPosition(cam);
+    if ((tLod += dt) >= 0.2 || cam.distanceToSquared(lastLodCam) > 225) { const jump = cam.distanceToSquared(lastLodCam) > 225; tLod = 0; lastLodCam.copy(cam); updateLods(cam, jump, dt); }
+    else { updateLods(cam, false, dt); }
+    updateHlod(cam, dt, scene.fog ? scene.fog.far : 300);
     if ((tCheck += dt) >= 0.2) {   // độ cao camera: 0,2 s/lần
       tCheck = 0; const g = ctx.terrain ? Math.max(ctx.terrain.heightAt(cam.x, cam.z), CFG.island.waterLevel) : 0;
       ctx.camAlt = cam.y - g; ctx.high = ctx.camAlt > HIGH && !ctx.underwater;   // terrain.js/vehicles: LOD theo độ cao

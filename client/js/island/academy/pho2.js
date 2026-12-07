@@ -4,6 +4,7 @@
 // 8 tiệm mới (thiết kế nguyên bản) có chủ tiệm + câu đố nhỏ, đèn lồng, mặt đường đá cuội ambientCG (CC0), biển tiệm gộp atlas.
 import * as THREE from 'three';
 import { loadModel } from '../models.js';
+import { registerHlodCluster } from '../hlod.js';
 import { loadHero, STUDENTS } from '../characters.js';
 import { toon } from '../style.js';
 import { signBoard } from './guide.js';
@@ -103,7 +104,7 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
     signs.push({ ...(() => { const p = W(-124, 7.4); return { x: p.x, y: Y, z: p.z }; })(), ry: 0, t: '✨ PHỐ PHÉP THUẬT MỚI ✨\n8 tiệm · quảng trường đài phun nước' });
     g.add(signBoard(signs));
     // module → InstancedMesh
-    for (const [name, list] of inst) loadModel('alley/' + name).then(src => {
+    for (const [name, list] of inst) loadModel('alley/' + name, { lod: false }).then(src => {
       if (!src || !built || built.g !== g) return; src.updateMatrixWorld(true);
       src.traverse(o => { if (!o.isMesh) return; const im = new THREE.InstancedMesh(o.geometry, o.material, list.length); list.forEach((it, i) => { im.setMatrixAt(i, it.m.clone().multiply(o.matrixWorld)); im.setColorAt(i, it.c); }); im.castShadow = /^(wall|roof)/.test(name); im.receiveShadow = true; im.computeBoundingSphere(); g.add(im); });
     });
@@ -111,6 +112,7 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
     keepers.slice(0, nk).forEach((k, i) => loadHero(STUDENTS[(i * 5 + 3) % STUDENTS.length], 1.62, { role: 'shop', shirt: ['#7a3b2e', '#2e5a4a', '#3d4f7a', '#8a6a2e'][i % 4], pants: '#2a2a30' }).then(h => { if (!h || !built || built.g !== g) return; h.npc = true; h.model.position.copy(k.p); h.model.rotation.y = k.face; g.add(h.model); h.anim.play(h.set.idle, 0); k.hero = h; }));
     ctx.boxes.push(...boxes);
     built = { g, boxes, keepers, doors };
+    registerHlodCluster('pho2-buildings', g, { scene: ctx.scene, dist: 110, maxRadius: 160 });
   }
   function unbuild() { if (!built) return; ctx.scene.remove(built.g); built.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); freeAll(built.g); for (const b of built.boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); } built = null; }
   let cool = 0, top = null, topT = 0;

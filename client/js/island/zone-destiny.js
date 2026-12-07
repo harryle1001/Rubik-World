@@ -11,6 +11,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toon, addOutline } from './style.js';
 import { Batch, DetailGrid, detailMats } from './decor.js';
 import { applyBaked } from './baked.js';
+import { registerHlodCluster } from './hlod.js';
 import { NATURE } from './terrain.js';
 import { loadAnimated, animator } from './models.js';
 import { CFG } from './config.js';
@@ -403,6 +404,7 @@ export function createDestiny(ctx) {
   const gateOut = new THREE.Group(); gateOut.name = 'dest-gate-out'; out.add(gateOut);
   { const m = BG.mesh(mat, true); m.name = 'dest-gate-body'; addOutline(m); gateOut.add(m); gateOut.add(new THREE.Mesh(mergeGeometries(signsGate), new THREE.MeshToonMaterial({ map: atlas, gradientMap: mat.gradientMap }))); gateOut.add(swirlOut); }
   applyBaked('destiny', root); applyBaked('destiny-out', out);
+  registerHlodCluster('destiny-out', out, { scene: ctx.scene });
 
   // ----- sinh vật hiếm: hươu trắng (model CC0 có sẵn, nhuộm trắng) + công (khối cơ bản, đuôi xoè theo góc vàng) -----
   const deer = { root: null, anim: null, i: 0, wait: 3, x: -192, z: -268, rot: 0, pts: [[-192, -268], [-170, -266], [-164, -276], [-190, -262], [-198, -290]] };

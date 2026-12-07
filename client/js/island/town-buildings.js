@@ -26,6 +26,7 @@ import * as MAP from './data/map.js';
 import { buildWorldDetail } from './world-detail.js';
 import { buildDetail as buildDetailE } from './detail/lang-noi.js';   // lớp chi tiết đợt 2 · E Làng nổi
 import { applyBaked } from './baked.js';
+import { registerHlodCluster, isHlodManaged } from './hlod.js';
 
 const _o = new THREE.Object3D(), _c = new THREE.Color();
 const shade = (hex, l) => '#' + new THREE.Color(hex).offsetHSL(0, 0, l).getHexString();
@@ -260,15 +261,22 @@ export function buildTownArchitecture(ctx, RS, env) {
   const gB = new THREE.Group(); gB.name = 'zone-B'; scene.add(gB);
   const BK = new Set(['dalat', 'lakes', 'hills', 'farm']);
   const B_ZONES = { homes: 'town-homes', parks: 'town-parks', npark: 'town-npark', eastC: 'zone-C', eastD: 'zone-D', E: 'zone-E', F: 'zone-F', G: 'zone-G', H: 'zone-H' };
+  const B_BY_KEY = {};
   for (const k of Object.keys(B)) {
     const m = B[k].mesh(ARCH_K.has(k) ? archMat({ ground: Y, stone: !'EGH'.includes(k) || k.length > 1 }) : mat, k !== 'ground');
     if (!m) continue;
-    if (k !== 'ground') addOutline(m); shadowCells(m); (BK.has(k) ? gB : scene).add(m); out.push(m);
+    if (k !== 'ground') addOutline(m); shadowCells(m); (BK.has(k) ? gB : scene).add(m); out.push(m); B_BY_KEY[k] = m;
     if (B_ZONES[k]) applyBaked(B_ZONES[k], m);
   }
   applyBaked('zone-B', gB);
   out.push(...SZ.meshes);
-  try { out.push(...buildSiteExtras(ctx)); } catch (e) { console.warn('site-extras', e); }
+  let extrasOut = [];
+  try { extrasOut = buildSiteExtras(ctx); out.push(...extrasOut); } catch (e) { console.warn('site-extras', e); }
+  // Đăng ký HLOD (gộp cụm nhà xa thành 1 mesh proxy ~15% tam giác, crossfade 262 ms)
+  for (const zk of ['eastC', 'eastD', 'E', 'F', 'G', 'H']) if (B_BY_KEY[zk]) registerHlodCluster('town-' + zk, B_BY_KEY[zk], { scene });
+  if (B_BY_KEY.school || SZ.meshes.length) registerHlodCluster('zone-school', [B_BY_KEY.school, ...SZ.meshes].filter(Boolean), { scene });
+  if (B_BY_KEY.gate) registerHlodCluster('town-gate', B_BY_KEY.gate, { scene });
+  for (const em of extrasOut) registerHlodCluster(em.name || 'site-extra', em, { scene });
   { const [mb, mg] = detailMats(); DG.build(scene, mb, mg); }
   const sm = atlas.mesh(); if (sm) { sm.position.y = 0; scene.add(sm); out.push(sm); }
   // nước
@@ -313,7 +321,7 @@ export function buildTownArchitecture(ctx, RS, env) {
   for (const [id, f] of [['F', detailF], ['G', detailG], ['H', detailH]]) { try { f(ctx, scene, { isBuilt, Y }); } catch (e) { console.warn('[detail ' + id + ']', e); } }
   const boats = buildBoats(scene, [...boatsDeco.map(([x, z, ry]) => [x, z, ry, 'boat_sail_a', 1.3]), ...extra.boats]);
   // ẩn công trình ở quá xa (sau sương mù) để giữ FPS
-  const far = out.filter(m => m.isMesh && m.geometry && !m.isInstancedMesh).map(m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const c = m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); return { m, c, r: m.geometry.boundingSphere.radius }; });
+  const far = out.filter(m => m.isMesh && m.geometry && !m.isInstancedMesh && !isHlodManaged(m)).map(m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const c = m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); return { m, c, r: m.geometry.boundingSphere.radius }; });
   let upT = 0;
   function update(p, t, dt = 0.016) {
     if (ctx.sky) archNight.value = ctx.sky.state.night;   // kính cửa sổ kiến trúc sáng ấm khi đêm (arch-tex.js)

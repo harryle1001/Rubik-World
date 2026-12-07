@@ -15,7 +15,7 @@ function texKey(map) {                       // nhận dạng ảnh texture bằ
 }
 
 export async function mergeModels(list, root, opts = {}) {
-  const names = [...list.keys()], srcs = await Promise.all(names.map(n => (list.get(n).geo ? null : loadModel(n))));
+  const names = [...list.keys()], srcs = await Promise.all(names.map(n => (list.get(n).geo ? null : loadModel(n, { lod: false }))));
   const groups = new Map();                   // khoá → { mat, parts: [{ geo, mw, items, base, uvm }] }
   const add = (key, mat, part) => { if (!groups.has(key)) groups.set(key, { mat, parts: [] }); groups.get(key).parts.push(part); };
   names.forEach((name, i) => {

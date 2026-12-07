@@ -11,6 +11,7 @@ import { toon, addOutline } from './style.js';
 import { TEMPLE_C, PHI, FIB, blocked } from './layout.js';
 import { Batch, DetailGrid, detailMats } from './decor.js';
 import { applyBaked } from './baked.js';
+import { registerHlodCluster } from './hlod.js';
 import { NATURE } from './terrain.js';
 
 const ROT = Math.PI / 4, CR = Math.cos(ROT), SR = Math.sin(ROT), [TX, TZ] = TEMPLE_C;
@@ -430,7 +431,7 @@ export function buildZen({ ctx, low = false }) {
 
   // ================= XUẤT RA SCENE =================
   const mat = toon('#ffffff', { vertexColors: true });
-  const mb = B.mesh(mat, true); if (mb) { mb.name = 'zen-arch'; addOutline(mb); root.add(mb); }
+  const mb = B.mesh(mat, true); if (mb) { mb.name = 'zen-arch'; addOutline(mb); root.add(mb); registerHlodCluster('zone-zen', mb, { scene: ctx.scene }); }
   const mg = G.mesh(mat, false); if (mg) { mg.name = 'zen-ground'; mg.castShadow = false; mg.receiveShadow = true; root.add(mg); }
   applyBaked('zen', root);
   { const [b2, g2] = detailMats(); DG.build(root, b2, g2); }

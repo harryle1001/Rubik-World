@@ -32,7 +32,7 @@ export function createInterior(ctx, consist) {
   const kitRows = new Map(); const _o = new THREE.Object3D();
   coaches.forEach((c, ci) => { for (const [n, x, y, z, s, ry] of c.L.kit) { if (!kitRows.has(n)) kitRows.set(n, []); _o.position.set(x, y, z); _o.rotation.set(0, ry, 0); _o.scale.setScalar(s); _o.updateMatrix(); kitRows.get(n).push({ ci, m: _o.matrix.clone() }); } });
   const kitI = [];
-  for (const [n, rows] of kitRows) loadModel('kit/' + n).then(src => {
+  for (const [n, rows] of kitRows) loadModel('kit/' + n, { lod: false }).then(src => {
     if (!src) return; src.updateMatrixWorld(true);
     src.traverse(m => { if (!m.isMesh) return; const im = new THREE.InstancedMesh(m.geometry, m.material, rows.length); im.frustumCulled = false; im.count = 0; im.castShadow = false; im.receiveShadow = false; group.add(im); kitI.push({ im, rows, part: m.matrixWorld.clone() }); dirty = true; });
   });

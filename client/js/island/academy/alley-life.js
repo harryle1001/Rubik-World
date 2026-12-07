@@ -37,7 +37,7 @@ export function createLife(ctx, { W, gy, vc, hw, U0, U1, PLAZA, keepers }) {
       const c = { root, anim, u: PLAZA + (i - 1) * 8, v: 0, goal: null, rest: 2 + rnd() * 5, an: {} }; c.v = vc(c.u) + (rnd() - 0.5) * 2; g.add(root); cats.push(c);
     });
     // ---- sách bay: 13 cuốn lượn vòng trên cửa Tiệm Sách Cũ & Hiệu Sách Bay, lật trang (đập nhẹ) ----
-    loadModel('kit/furn_book_set').then(src => {
+    loadModel('kit/furn_book_set', { lod: false }).then(src => {
       if (!src) return; let geo = null, mat = null; src.updateMatrixWorld(true);
       src.traverse(o => { if (o.isMesh && !geo) { geo = o.geometry.clone().applyMatrix4(o.matrixWorld); mat = o.material; } });
       geo.computeBoundingBox(); const bb = geo.boundingBox, s = 0.34 / (bb.max.x - bb.min.x), c = bb.getCenter(new THREE.Vector3()); geo.translate(-c.x, -c.y, -c.z).scale(s, s, s);
@@ -46,7 +46,7 @@ export function createLife(ctx, { W, gy, vc, hw, U0, U1, PLAZA, keepers }) {
       bookData = Array.from({ length: 13 }, (_, i) => ({ c: homes[i % homes.length], r: 1 + Math.random() * 1.6, h: 2.6 + Math.random() * 1.6, w: (0.4 + Math.random() * 0.5) * (i % 2 ? 1 : -1), ph: Math.random() * 6.28 }));
     });
     // ---- cú: đậu trên cần biển/ban công (nhìn quanh), 2 con bay vòng trên hẻm ----
-    loadModel('alley/owl').then(src => {
+    loadModel('alley/owl', { lod: false }).then(src => {
       if (!src) return; let geo = null, mat = null; src.updateMatrixWorld(true);
       src.traverse(o => { if (o.isMesh && !geo) { geo = o.geometry.clone().applyMatrix4(o.matrixWorld); mat = o.material.clone(); } });
       geo.computeBoundingBox(); const bb = geo.boundingBox, s = 1 / (bb.max.y - bb.min.y); geo.translate(0, -bb.min.y, 0).scale(s, s, s);
