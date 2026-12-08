@@ -13,12 +13,17 @@ const SHOT = arg('shot');
 const WALK = +(arg('walk') || 5);
 const fails = [], errors = [];
 const browser = await chromium.launch({ args: launchArgs() });
-const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 720 } });
+const page = await browser.newPage(MOBILE ? { viewport: { width: 390, height: 844 }, userAgent: devices['Pixel 7'].userAgent, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 720 } });
 page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 const t0 = Date.now();
 await page.goto(URL);
 await page.waitForFunction(() => window.__island && __island.school && __island.school.ready, null, { timeout: 240000 });
+const adapter = await page.evaluate(() => {
+  const gl = __island.renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+  return gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+});
+console.log('GPU:', adapter);
 console.log(`Tải xong sau ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 // bảng tài khoản 3D (account-hud.js) nếu hiện → "Chơi khách"
 const acc = page.locator('#accBox:not([hidden])');
@@ -30,20 +35,20 @@ await page.waitForFunction(() => !__island.player.frozen, null, { timeout: 30000
 await page.waitForTimeout(500);
 // bọc đo: thời gian JS từng module + renderer.info mỗi khung
 await page.evaluate(() => {
-  const c = __island, P = window.__perf = { t: {}, n: 0, calls: 0, tris: 0, frame: 0, maxFrame: 0 };
+  const c = __island, P = window.__perf = { t: {}, n: 0, calls: 0, tris: 0, maxFrame: 0 };
   c.renderer.info.autoReset = false;
   const wrap = (name, o, fn = 'update') => { if (!o || !o[fn] || o[fn].__w) return; const f = o[fn]; o[fn] = function (...a) { const s = performance.now(); const r = f.apply(this, a); P.t[name] = (P.t[name] || 0) + performance.now() - s; return r; }; o[fn].__w = 1; };
   const pu = c.player.update; P.sim = 0; c.player.update = function (dt) { P.sim += dt; return pu.call(this, dt); };
   for (const k of ['player', 'physics', 'terrain', 'net', 'animals', 'school', 'aircraft', 'sky', 'weather', 'eggs', 'ambience', 'worldMap', 'audio']) wrap(k, c[k]);
   const r = c.post.render; c.post.render = function () { c.renderer.info.reset(); const s = performance.now(); r.call(this); const d = performance.now() - s; P.t.render = (P.t.render || 0) + d; P.n++; P.calls += c.renderer.info.render.calls; P.tris += c.renderer.info.render.triangles; };
-  let last = performance.now(); (function loop() { const n = performance.now(), d = n - last; last = n; P.frame += d; P.raf++; P.maxFrame = Math.max(P.maxFrame, d); requestAnimationFrame(loop); })();
+  let last = performance.now(); (function loop() { const n = performance.now(), d = n - last; last = n; P.maxFrame = Math.max(P.maxFrame, d); requestAnimationFrame(loop); })();
 });
 // hướng đi: theo trục cổng trường (+x, lòng vòm mở hoàn toàn) — camera xuất phát nhìn chéo φ (ocean.js) sẽ đâm vào trụ cổng/góc tường
 await page.evaluate(() => { const P = __island.player; P.cam.yaw = -Math.PI / 2; P.cam.yawV = 0; P.snapCamera && P.snapCamera(); });
 await page.waitForTimeout(3000);   // khởi động: GPU biên dịch shader các khối mới vào tầm nhìn, chưa đo
 const before = await page.evaluate(() => ({ x: __island.player.pos.x, z: __island.player.pos.z, frozen: __island.player.frozen, modal: document.body.classList.contains('rs-modal') }));
 console.log('Trước khi đi:', JSON.stringify(before));
-await page.evaluate(() => { const P = __perf; P.t = {}; P.n = 0; P.calls = 0; P.tris = 0; P.sim = 0; P.frame = 0; P.maxFrame = 0; P.raf = 0; });
+await page.evaluate(() => { const P = __perf; P.t = {}; P.n = 0; P.calls = 0; P.tris = 0; P.sim = 0; P.started = performance.now(); P.maxFrame = 0; });
 // đi bộ: giữ W (máy tính) hoặc kéo joystick (điện thoại)
 if (MOBILE) {
   const cx = 110, cy = 700;
@@ -57,9 +62,11 @@ if (MOBILE) {
   await page.mouse.click(640, 360).catch(() => {});
   await page.keyboard.down('KeyW'); await page.waitForTimeout(WALK * 1000); await page.keyboard.up('KeyW');
 }
-const after = await page.evaluate(() => ({ x: __island.player.pos.x, z: __island.player.pos.z, frozen: __island.player.frozen, q: __island.qualityLevel, sim: +__perf.sim.toFixed(2), fps: +(1000 * __perf.raf / Math.max(1, __perf.frame)).toFixed(1), maxFrameMs: Math.round(__perf.maxFrame) }));
+const after = await page.evaluate(() => ({ x: __island.player.pos.x, z: __island.player.pos.z, frozen: __island.player.frozen, q: __island.qualityLevel, sim: +__perf.sim.toFixed(2), fps: +(1000 * __perf.n / Math.max(1, performance.now() - __perf.started)).toFixed(1), maxFrameMs: Math.round(__perf.maxFrame) }));
 const moved = Math.hypot(after.x - before.x, after.z - before.z), expect = 5.5 * after.sim;   // tốc độ đi bộ CFG.player.walk × thời gian mô phỏng
 console.log('Sau khi đi:', JSON.stringify(after), `→ đi được ${moved.toFixed(2)} m (đi bộ thẳng tối đa ≈ ${expect.toFixed(1)} m)`);
+const minFps = Number(arg('min-fps') || 0);
+if (after.fps < minFps) fails.push(`FPS vẽ ${after.fps} dưới cổng ${minFps}`);
 if (moved < Math.max(0.5, expect * 0.3)) fails.push(`nhân vật không di chuyển đủ (${moved.toFixed(2)} m / ${expect.toFixed(1)} m), frozen=${after.frozen}`);
 const perf = await page.evaluate(() => { const P = __perf, n = Math.max(1, P.n), t = {}; for (const k in P.t) t[k] = +(P.t[k] / n).toFixed(2); return { frames: P.n, drawCalls: Math.round(P.calls / n), triangles: Math.round(P.tris / n), msPerFrame: t, geometries: __island.renderer.info.memory.geometries, textures: __island.renderer.info.memory.textures, programs: __island.renderer.info.programs.length }; });
 console.log('Hiệu năng (trung bình mỗi khung):', JSON.stringify(perf, null, 1));

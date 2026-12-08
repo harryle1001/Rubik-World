@@ -54,6 +54,9 @@ export function createPost(renderer, scene, camera) {
     });
     bloom.bloomTintColors = bloom.compositeMaterial.uniforms.bloomTintColors.value;
   }
+  // EffectComposer truyền kích thước vật lý toàn khung mỗi lần đổi DPR hoặc xoay màn hình.
+  const resizeBloom = bloom.setSize.bind(bloom);
+  bloom.setSize = (w, h) => resizeBloom(Math.max(1, w / BD), Math.max(1, h / BD));
   composer.addPass(bloom);
   // bloom lấy điểm sáng → làm mờ rộng: 1 điểm NaN thành cả vùng đen → lọc NaN ngay ở bước lấy điểm sáng
   { const m = bloom.materialHighPassFilter; m.fragmentShader = m.fragmentShader.replace('void main() {', FIN + '\n void main() {').replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = texture2D( tDiffuse, vUv ); texel.rgb = fin( texel.rgb );'); m.needsUpdate = true;
