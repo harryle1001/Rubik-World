@@ -13,6 +13,7 @@ import { toon } from '../style.js';
 import { CFG } from '../config.js';
 import { applyBaked } from '../baked.js';
 import { freeAll } from '../free.js';
+import { ORIGIN_U } from '../floating-origin.js';
 
 const PHI = 1.618;
 const TILE = 2.6;
@@ -463,6 +464,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
       uTime: { value: 0 },
       uNight: { value: 0 },
       uPlayer: { value: new THREE.Vector3(0, Y, 0) },
+      uOrigin: ORIGIN_U.uOrigin,
       uColBase: { value: new THREE.Color(CRYSTAL) },
       uColWarm: { value: new THREE.Color(LAMP) },
     };
@@ -475,6 +477,7 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
       polygonOffsetUnits: -2,
       vertexShader: `
         uniform vec3 uPlayer;
+        uniform highp vec3 uOrigin;
         varying vec2 vUv;
         varying float vNear;
         void main() {
@@ -484,8 +487,8 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
             inst = instanceMatrix;
           #endif
           vec4 wp = modelMatrix * inst * vec4(position, 1.0);
-          vec4 center = modelMatrix * inst * vec4(0.0, 0.0, 0.0, 1.0);
-          vNear = 1.0 - smoothstep(1.9, 2.75, length(uPlayer.xz - center.xz));
+          highp vec4 center = modelMatrix * inst * vec4(0.0, 0.0, 0.0, 1.0);
+          vNear = 1.0 - smoothstep(1.9, 2.75, length(uPlayer.xz - (center.xz + uOrigin.xz)));
           gl_Position = projectionMatrix * viewMatrix * wp;
         }`,
       fragmentShader: `
@@ -561,9 +564,10 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
     built = null;
   }
 
+  const _cw = new THREE.Vector3();
   function update(dt, t) {
     if (!built) return;
-    const cam = ctx.camera.position;
+    const cam = ctx.camWorld ? ctx.camWorld(_cw) : ctx.camera.position;
     const [cu, cv] = toLocal(cam.x, cam.z);
     const du = Math.max(-106 - cu, 0, cu - 38), dv = Math.max(0, Math.abs(cv) - 116.5);
     const near = Math.hypot(du, dv) <= 89 && cam.y < 240;

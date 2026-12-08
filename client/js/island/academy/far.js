@@ -41,10 +41,10 @@ export function createFar(ctx) {
   const g = new THREE.Group(); g.add(castle, mound, wins); g.rotation.y = ROT; g.name = 'academy-far';
   for (const m of [castle, mound, wins]) { m.frustumCulled = false; m.matrixAutoUpdate = false; m.updateMatrix(); }
   scene.add(g);
-  const C3 = new THREE.Vector3(C[0], 0, C[1]), d3 = new THREE.Vector3(), sil = new THREE.Color(), slate = new THREE.Color('#3e4656');
+  const C3 = new THREE.Vector3(C[0], 0, C[1]), d3 = new THREE.Vector3(), _cw = new THREE.Vector3(), sil = new THREE.Color(), slate = new THREE.Color('#3e4656');
   const self = { group: g, dist: 1e9, moundOn: true };
   self.update = () => {
-    const cam = camera.position, fog = scene.fog;
+    const cam = ctx.renderToWorld ? ctx.renderToWorld(camera.position, _cw) : camera.position, fog = scene.fog;
     d3.subVectors(C3, cam); const d = Math.hypot(d3.x, d3.z); self.dist = d;
     if (d < NEAR || !fog) { g.visible = false; return; }
     g.visible = true; mound.visible = self.moundOn;

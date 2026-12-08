@@ -275,10 +275,11 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     if (clock > I.cool) ctx.offer(`❓ Câu đố của ${I.short}`, () => magic.ask(I.qs[I.k++ % I.qs.length], () => { magic.setMana(magic.mana + GAIN); I.cool = clock + 55; ctx.toast(`✨ ${I.short} khen em giỏi! +${GAIN} năng lượng phép.`, 2600); }, `❓ ${I.short} đố em`), 6);
   }
 
+  const _cw = new THREE.Vector3();
   function update(dt) {
     if (!g || !S) return;
     dt = Math.min(dt, 0.1); clock += dt; frame++; const T = clock;
-    const cam = ctx.camera.position, cx = cam.x - C0[0], cz = cam.z - C0[1], dist = (x, z) => Math.hypot(x - cx, z - cz);
+    const cam = ctx.camWorld ? ctx.camWorld(_cw) : ctx.camera.position, cx = cam.x - C0[0], cz = cam.z - C0[1], dist = (x, z) => Math.hypot(x - cx, z - cz);
     g.visible = Math.hypot(cx, cz) < 296 + 89 + 144;
     if (!g.visible) return;
     // rồng + chim: bóng dáng lớn → 144–296 m vẫn cập nhật thưa (1/4 khung), xa hơn đứng yên

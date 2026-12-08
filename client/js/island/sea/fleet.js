@@ -258,7 +258,7 @@ export function createFleet(ctx) {
     _e.set(v.pitch, v.h, v.roll); _q.setFromEuler(_e); v.mat.compose(_p.set(v.x, v.y + K.dy, v.z), _q, _s1);
   }
 
-  let first = true, hornT = 34, uiT = 0;
+  let first = true, hornT = 34, uiT = 0; const _cw = new THREE.Vector3();
   function update(dt, t) {
     const W = ctx.weather, S = ctx.sky.state; st.hour = S.hour; st.night = S.night;
     st.stormy = W && (W.type === 'storm' || (W.cur && W.cur.r > 0.55 && W.cur.w > 0.5));
@@ -266,7 +266,7 @@ export function createFleet(ctx) {
       first = false;
       for (const v of vessels) if (v.mode === 'fish' || v.mode === 'thung') { if (outNow(v)) { v.s = v.path.L; if (v.mode === 'fish') v.r = 13; } }
     }
-    const cx = camera.position.x, cz = camera.position.z, far = Math.min(camera.far, scene.fog ? scene.fog.far : 300);
+    const camW = ctx.renderToWorld ? ctx.renderToWorld(camera.position, _cw) : camera.position, cx = camW.x, cz = camW.z, far = Math.min(camera.far, scene.fog ? scene.fog.far : 300);
     const anyVis = {};
     for (const v of vessels) {
       move(v, dt, t);

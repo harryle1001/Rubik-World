@@ -110,8 +110,9 @@ export function createWild(ctx, { fleet, pilot, village }) {
       if ((W.wait -= dt) <= 0) {
         W.wait = 55 + Math.random() * 89;
         const out = Math.hypot(p.x, p.z) > 225 && S.night < 0.6 && !stormy && !ctx.underwater;
+        const camW = ctx.renderToWorld ? ctx.renderToWorld(camera.position, _o.position) : camera.position;
         if (out) for (let k = 0; k < 21; k++) {   // chọn điểm ngoài khơi, trong tầm sương: ưu tiên trước mặt camera, không có biển thì thử quanh
-          const a = Math.atan2(camera.position.x - p.x, camera.position.z - p.z) + Math.PI + (Math.random() - 0.5) * (k < 8 ? 1.6 : 6.28), d = Math.min(far * 0.72, 150 + Math.random() * 60), x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d;
+          const a = Math.atan2(camW.x - p.x, camW.z - p.z) + Math.PI + (Math.random() - 0.5) * (k < 8 ? 1.6 : 6.28), d = Math.min(far * 0.72, 150 + Math.random() * 60), x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d;
           if (terrain.heightAt(x, z) < -5 && Math.hypot(x, z) > 390 && Math.hypot(x - 286, z - 286) > 110) { Object.assign(W, { on: true, t: 0, x, z, h: a + Math.PI / 2, blow: 0 }); whale.visible = spout.visible = true; break; }
         }
       }

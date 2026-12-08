@@ -102,10 +102,11 @@ export function createSeats(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     m.scale.y = 0.55 * (0.85 + Math.abs(Math.sin(e * 10)) * 0.3);
   }
   // ---------- mỗi khung hình ----------
+  const _cw = new THREE.Vector3();
   function update(dt, t) {
     owlStep(t);
     if (prop) { const k = Math.min(1, (performance.now() - prop.userData.t0) / 400); prop.scale.setScalar(prop.userData.s * k); }
-    if (G) { const cam = ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z), near = Math.abs(cv) < 21 && cu > H.u0 - 3 && cu < H.u1 + 34 && Math.abs(cam.y - Y) < 30; G.visible = near; if (near) { const hr = ctx.sky && ctx.sky.state ? ctx.sky.state.hour : 10; for (const h of teachers) { h.model.visible = hr >= 6 && hr < 21; h.anim.update(dt); } } }
+    if (G) { const cam = ctx.camWorld ? ctx.camWorld(_cw) : ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z), near = Math.abs(cv) < 21 && cu > H.u0 - 3 && cu < H.u1 + 34 && Math.abs(cam.y - Y) < 30; G.visible = near; if (near) { const hr = ctx.sky && ctx.sky.state ? ctx.sky.state.hour : 10; for (const h of teachers) { h.model.visible = hr >= 6 && hr < 21; h.anim.update(dt); } } }
     if (seat) { if (!player.vehicle || !player.vehicle.chair) { seat = null; showUI(false); clearProp(); return; } if (t > nextOwl) { nextOwl = t + 34 + Math.random() * 21; sendOwl(); } return; }
     if (player.vehicle || ctx.mgActive) return;
     const s = nearSeat(); if (s) ctx.offer('🪑 Ngồi xuống ghế', () => sit(s), 9.5);   // ưu tiên hơn "Nhận đũa phép" khi đứng sát ghế

@@ -75,7 +75,7 @@ export function createFerry(ctx, { pierA, dockB, pathAB, toAcademy, toMain }) {
     if (dir > 0 && ctx.premium && !ctx.premium.allow('academy')) return;   // Gói Phụ huynh
     ride = { dir, t: 0, fact: 0 }; idle = null;
     player.vehicle = { speed: 0, turn: 0, accel: 4, fly: true, lift: 0, maxAlt: 999, anim: 'sit', seat: 0, seatZ: 0, camAdd: 0, ferry: true };
-    camPos.copy(camera.position); camV.set(0, 0, 0); lookV.set(0, 0, 0); camLook.copy(g.position);
+    camPos.copy(camera.position); if (ctx.renderToWorld) ctx.renderToWorld(camPos, camPos); camV.set(0, 0, 0); lookV.set(0, 0, 0); camLook.copy(g.position);
     setUI(true); ctx.sfx && ctx.sfx('splash');
     ctx.toast(dir > 0 ? '⛵ Thuyền đèn lồng rời bến… hướng về <b>Học viện Pha Lê</b>' : '⛵ Thuyền đèn lồng đưa bạn về <b>đảo Rubik</b>', 3500);
   }
@@ -98,8 +98,8 @@ export function createFerry(ctx, { pierA, dockB, pathAB, toAcademy, toMain }) {
     player.pos.copy(seat); player.root.position.copy(seat); player.root.quaternion.copy(g.quaternion);
     // camera điện ảnh: sau lưng 9 m, cao 3,4 m; nhìn trước 34 m, ngước 8 m (về phía lâu đài)
     const fx = Math.sin(g.rotation.y), fz = Math.cos(g.rotation.y);
-    tmp.set(g.position.x - fx * 9, g.position.y + 3.4, g.position.z - fz * 9); dampV3(camPos, tmp, camV, T.soft, dt); camera.position.copy(camPos);
-    dampV3(camLook, tmp.set(g.position.x + fx * 34, g.position.y + 1.5, g.position.z + fz * 34), lookV, T.slow, dt); camera.lookAt(camLook);
+    tmp.set(g.position.x - fx * 9, g.position.y + 3.4, g.position.z - fz * 9); dampV3(camPos, tmp, camV, T.soft, dt); if (ctx.worldToRender) ctx.worldToRender(camPos, camera.position); else camera.position.copy(camPos);
+    dampV3(camLook, tmp.set(g.position.x + fx * 34, g.position.y + 1.5, g.position.z + fz * 34), lookV, T.slow, dt); if (ctx.worldToRender) camera.lookAt(ctx.worldToRender(camLook, tmp)); else camera.lookAt(camLook);
     const left = Math.ceil(DUR - ride.t); hud.textContent = narrow() ? `⛵ ${ride.dir > 0 ? 'Tới Học viện' : 'Về đảo Rubik'} · còn ${left} s` : `⛵ Thuyền đèn lồng · ${ride.dir > 0 ? 'tới Học viện Pha Lê' : 'về đảo Rubik'} · còn ${left} s`;
     const fi = Math.floor(ride.t / 13); if (fi >= 1 && fi <= FACTS.length && ride.fact < fi) { ride.fact = fi; ctx.toast(FACTS[fi - 1], 7000); }
     if (ride.t >= DUR) finish();

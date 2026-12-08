@@ -71,9 +71,9 @@ export function createHallMagic(ctx, { Y, toWorld, toLocal, L, getCastle }) {
     if (ceil) { ceil.position.y = v ? TOP - 0.2 : ceilY; ceil.scale.set(1, 1, 1); }
     if (v && !setInside.told) { setInside.told = true; ctx.toast('✨ Ngước lên! Đại sảnh được yểm <b>phép không gian</b>: bên trong cao <b>210 m</b> — gấp 10 lần bên ngoài. Khi nắng xuyên <b>cửa sổ hoa hồng</b>, kính màu tách ánh sáng thành nhiều màu in xuống sàn. 🔬 Kính màu chỉ cho ánh sáng cùng màu với nó đi qua!', 8000); }
   }
-  const o = new THREE.Object3D();
+  const o = new THREE.Object3D(), _cw = new THREE.Vector3();
   function update(dt, tt) {
-    if (!G) return; const cam = ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z);
+    if (!G) return; const cam = ctx.camWorld ? ctx.camWorld(_cw) : ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z);
     setInside(cu > H.u0 + 0.5 && cu < H.u1 - 0.3 && Math.abs(cv) < H.v1 - 0.3 && cam.y > Y - 2 && cam.y < TOP);
     if (!inside) return;
     const sky = ctx.sky && ctx.sky.state, night = sky ? sky.night || 0 : 0, hr = sky ? sky.hour : 12, day = Math.max(0, 1 - night * 1.6), cloud = ctx.weather && ctx.weather.cur ? ctx.weather.cur.c || 0 : 0, sun = day * (1 - cloud * 0.6);

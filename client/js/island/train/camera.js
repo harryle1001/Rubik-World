@@ -28,7 +28,7 @@ export function createDirector(ctx, consist) {
   let titleT = 0;
 
   const loco = () => consist.cars[0].o;
-  const local = (o, x, y, z, out) => out.set(x, y, z).applyMatrix4(o.matrixWorld);
+  const local = (o, x, y, z, out) => { out.set(x, y, z).applyMatrix4(o.matrixWorld); if (ctx.renderToWorld) ctx.renderToWorld(out, out); return out; };
   const fwdOf = o => v.set(0, 0, 1).applyQuaternion(o.quaternion);
   // vị trí trên tuyến lệch ngang (+ trái theo chiều s tăng), cao y
   const route = (s, lat, y, out) => { at(Math.min(LEN, Math.max(0, s)), p); return out.set(p.x - p.tz * lat, y ?? p.y, p.z + p.tx * lat); };
@@ -72,7 +72,7 @@ export function createDirector(ctx, consist) {
       case 'aerial': case 'aerial2': {
         const f = fwdOf(L), sd = type === 'aerial' ? 1 : -1;
         want.copy(L.position).addScaledVector(f, -30).add(v.set(f.z * 21 * sd, 21, -f.x * 21 * sd));
-        consist.cars[4].o.getWorldPosition(wlook); wlook.y += 1; fov = 48; break;
+        consist.cars[4].o.getWorldPosition(wlook); if (ctx.renderToWorld) ctx.renderToWorld(wlook, wlook); wlook.y += 1; fov = 48; break;
       }
       case 'track': {   // máy cố định ven đường ray phía trước, đổi chỗ khi tàu đã qua
         if (!fixed || (R.s - fixed.s) * R.dir > 13) {
@@ -86,17 +86,18 @@ export function createDirector(ctx, consist) {
         if (!fixed || (R.s - fixed.s) * R.dir > 144) {
           const s = R.s + R.dir * 34; route(s, -55, 6, want); fixed = { s, p: want.clone() }; cut = true;
         }
-        want.copy(fixed.p); L.getWorldPosition(wlook); wlook.addScaledVector(fwdOf(L), 21); wlook.y += 2; fov = 50; break;
+        want.copy(fixed.p); L.getWorldPosition(wlook); if (ctx.renderToWorld) ctx.renderToWorld(wlook, wlook); wlook.addScaledVector(fwdOf(L), 21); wlook.y += 2; fov = 50; break;
       }
     }
     if (cut || type === 'window' || type === 'cab') { pos.copy(want); look.copy(wlook); pv.set(0, 0, 0); lv.set(0, 0, 0); }
     else { dampV3(pos, want, pv, type.startsWith('aerial') ? T.soft : T.quick, dt); dampV3(look, wlook, lv, T.quick, dt); }
-    camera.position.copy(pos); camera.lookAt(look);
+    if (ctx.worldToRender) { ctx.worldToRender(pos, camera.position); camera.lookAt(ctx.worldToRender(look, want)); } else { camera.position.copy(pos); camera.lookAt(look); }
     if (innerHeight > innerWidth) fov *= 1.38;   // màn dọc: mở rộng góc (giống player.js)
     if (fov0 === null) fov0 = camera.fov;
     if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * (cut ? 1 : Math.min(1, dt * 3)); camera.updateProjectionMatrix(); }
     // camera trong hầm → tối; ra hầm đi Học viện → chữ tiêu đề
-    const nq = nearest(camera.position.x, camera.position.z, TUNNEL.s0 - 30, TUNNEL.s1 + 30), inTun = nq.s > TUNNEL.s0 + 2 && nq.s < TUNNEL.s1 - 2 && nq.dist < 4 && camera.position.y < nq.y + 6;
+    const cw = ctx.renderToWorld ? ctx.renderToWorld(camera.position, want) : camera.position;
+    const nq = nearest(cw.x, cw.z, TUNNEL.s0 - 30, TUNNEL.s1 + 30), inTun = nq.s > TUNNEL.s0 + 2 && nq.s < TUNNEL.s1 - 2 && nq.dist < 4 && cw.y < nq.y + 6;
     dark.style.opacity = inTun ? 1 : 0;
     if (R.dir > 0 && !R.titled && R.s > TUNNEL.s1 + 13) { R.titled = true; titleT = 6.5; title.style.opacity = 1; }
     if (titleT > 0 && (titleT -= dt) <= 0) title.style.opacity = 0;

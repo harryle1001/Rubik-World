@@ -8,6 +8,7 @@ import { loadAnimated, animator } from './models.js';
 import { addOutline, isOutlineMat } from './style.js';
 import { CFG } from './config.js';
 import { RIG, BUILD, stretchRig, rigClips, buildPerson, jointsOf, skinTo } from './people-model.js';
+import { ORIGIN } from './floating-origin.js';
 
 // 12 học sinh để người chơi chọn (theo màu): 6 bạn nam, 6 bạn nữ — khác kiểu tóc, màu da, màu ba lô, phụ kiện
 export const STUDENTS = ['male-a', 'female-a', 'male-b', 'female-b', 'male-c', 'female-c', 'male-d', 'female-d', 'male-e', 'female-e', 'male-f', 'female-f'].map(v => 'student-' + v);
@@ -110,7 +111,7 @@ export function lookAtTarget(hero, target, state, dt = 1 / 60) {
   if (state.after && head.quaternion.equals(state.after)) head.quaternion.copy(state.base); // animation không ghi đè xương đầu → bỏ phần xoay cũ (không cộng dồn)
   let want = 0;
   if (target) {
-    head.getWorldPosition(_v); const yawTo = Math.atan2(target.x - _v.x, target.z - _v.z);
+    head.getWorldPosition(_v); _v.add(ORIGIN); const yawTo = Math.atan2(target.x - _v.x, target.z - _v.z);
     let d = yawTo - (state.facing ?? hero.model.rotation.y); d = Math.atan2(Math.sin(d), Math.cos(d));
     if (Math.abs(d) < 2.2) want = Math.max(-1.13, Math.min(1.13, d));
   }

@@ -317,13 +317,13 @@ export function createMiniGameHost(ctx) {
   }
   function hideWorld(api, anchor, R) { const sp = new THREE.Sphere(), c = new THREE.Vector3(anchor[0], anchor[3], anchor[1]), RR = R * 1.15;
       scene.traverse(o => { if (!(o.isMesh || o.isSprite) || o.isInstancedMesh || o.isSkinnedMesh || !o.visible || !o.geometry) return; for (let q = o; q; q = q.parent) if (q === api.root || q === ctx.player.root) return;   // + nhãn chữ (Sprite) của thế giới
-        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); sp.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); sp.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); if (ctx.renderToWorld) ctx.renderToWorld(sp.center, sp.center);
         if ((sp.radius < 5 ? inZone(sp.center.x, sp.center.z, sp.radius * 0.5, 1.15) : sp.radius < 13 && inZone(sp.center.x, sp.center.z, 0, S.zone ? 1 : 0.9)) && sp.center.y < c.y + 8 && sp.center.y > c.y - 3) { o.visible = false; S.hidden.push(o); } });   // vật lớn (cây to, cột đèn cao) có tâm trong khu chơi cũng ẩn
       // cây, tre, bụi trồng bằng instancing trong khu chơi: thu nhỏ về 0 tạm thời, thoát thì trả lại ma trận cũ
       const m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), Z = new THREE.Matrix4().makeScale(0, 0, 0);
       scene.traverse(o => { if (!o.isInstancedMesh || !o.visible) return; for (let q = o; q; q = q.parent) if (q === api.root || q === ctx.player.root) return;
-        if (o.boundingSphere && !S.zone) { sp.copy(o.boundingSphere).applyMatrix4(o.matrixWorld); if (Math.hypot(sp.center.x - c.x, sp.center.z - c.z) > sp.radius + RR + 2) return; }   // cả cụm ở ngoài khu chơi: khỏi duyệt từng bản sao
-        const saved = []; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); if (m4.elements[0] === 0 && m4.elements[5] === 0) continue; v3.setFromMatrixPosition(m4).applyMatrix4(o.matrixWorld); if (inZone(v3.x, v3.z, 1, 1.15) && v3.y < c.y + 8 && v3.y > c.y - 3) { saved.push([i, m4.clone()]); o.setMatrixAt(i, Z); } }
+        if (o.boundingSphere && !S.zone) { sp.copy(o.boundingSphere).applyMatrix4(o.matrixWorld); if (ctx.renderToWorld) ctx.renderToWorld(sp.center, sp.center); if (Math.hypot(sp.center.x - c.x, sp.center.z - c.z) > sp.radius + RR + 2) return; }   // cả cụm ở ngoài khu chơi: khỏi duyệt từng bản sao
+        const saved = []; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); if (m4.elements[0] === 0 && m4.elements[5] === 0) continue; v3.setFromMatrixPosition(m4).applyMatrix4(o.matrixWorld); if (ctx.renderToWorld) ctx.renderToWorld(v3, v3); if (inZone(v3.x, v3.z, 1, 1.15) && v3.y < c.y + 8 && v3.y > c.y - 3) { saved.push([i, m4.clone()]); o.setMatrixAt(i, Z); } }
         if (saved.length) { o.instanceMatrix.needsUpdate = true; S.hiddenInst.push([o, saved]); } }); }
   function teardown() {
     if (!S || !S.api) return;

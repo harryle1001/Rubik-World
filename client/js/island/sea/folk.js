@@ -192,7 +192,7 @@ export function createFolk(ctx, { village, fleet }) {
       // dây câu + phao
       if (f.angler) {
         anyLine = true; const sc = h.model.scale.x, fx = Math.sin(h.model.rotation.y), fz = Math.cos(h.model.rotation.y), rx = fz, rz = -fx;
-        if (f.hand) f.hand.getWorldPosition(_v); else _v.set(x, y + 0.9, z);
+        if (f.hand) { f.hand.getWorldPosition(_v); if (ctx.renderToWorld) ctx.renderToWorld(_v, _v); } else _v.set(x, y + 0.9, z);
         const tx = _v.x + (fx * 1.1 - rx * 1.05) * sc * 1.0, ty = _v.y + 0.25, tz = _v.z + (fz * 1.1 - rz * 1.05) * sc * 1.0;   // đầu cần
         const reach = s.boat ? 3.2 : 4.6, wx = x + fx * reach, wz = z + fz * reach; f.dip = Math.max(0, (f.dip || 0) - dt * 1.5);
         const wy = terrain.waveHeight(wx, wz) + 0.05 - f.dip * 0.25 - (f.bite < 2.5 ? Math.max(0, Math.sin(t * 9)) * 0.06 : 0), o = f.ai * 6;

@@ -45,7 +45,7 @@ export function createDoors(ctx) {
   function update(dt) {
     const p = ctx.player && ctx.player.pos; if (!p || !list.length) return;
     for (const d of list) {
-      d.root.getWorldPosition(_v); const dx = p.x - _v.x, dz = p.z - _v.z, dist = Math.hypot(dx, dz);
+      d.root.getWorldPosition(_v); if (ctx.renderToWorld) ctx.renderToWorld(_v, _v); const dx = p.x - _v.x, dz = p.z - _v.z, dist = Math.hypot(dx, dz);
       if (d.forced == null) {
         if (dist > NEAR_R && d.t === 0) continue;
         if (dist < OPEN_R && Math.abs(p.y - _v.y) < 3) {

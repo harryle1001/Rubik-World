@@ -94,9 +94,9 @@ export function createLighthouse(ctx) {
   let beta = 0, aim = null, flash = null, lit = 0, camDist = 1e9;
   let seeT = 0, see = 1;   // đồi/nhà cao che đường nhìn từ camera tới đèn → ẩn "đèn xa" (vật ở xa được kéo về 233 m nên không tự bị đồi che)
   const sightClear = cam => { const n = 13; for (let i = 1; i < n; i++) { const t = i / n * Math.min(1, 377 / camDist), x = cam.x + d3.x * t, z = cam.z + d3.z * t; if (base(x, z) > cam.y + d3.y * t + 0.5) return false; } return true; };
-  const d3 = new THREE.Vector3(), WHITE = new THREE.Color('#ffffff');
+  const d3 = new THREE.Vector3(), _cw = new THREE.Vector3(), WHITE = new THREE.Color('#ffffff');
   function lightUpdate(dt) {
-    const cam = camera.position, night = sky.state.night || 0, fog = ctx.weather && ctx.weather.cur ? ctx.weather.cur.f || 0 : 0;
+    const cam = ctx.renderToWorld ? ctx.renderToWorld(camera.position, _cw) : camera.position, night = sky.state.night || 0, fog = ctx.weather && ctx.weather.cur ? ctx.weather.cur.f || 0 : 0;
     d3.subVectors(LW, cam); const dist = camDist = d3.length(), s = Math.min(1, PULL / dist);
     rig.position.copy(cam).addScaledVector(d3, s); rig.scale.setScalar(s);
     if ((seeT -= dt) < 0) { seeT = 0.25; see = s >= 1 || sightClear(cam) ? 1 : 0; } rig.visible = see > 0; if (!rig.visible) return;
@@ -128,7 +128,7 @@ export function createLighthouse(ctx) {
     if (ride || player.vehicle || (ctx.aircraft && ctx.aircraft.flying)) return;
     ride = { dir, t: 0, fact: 0 }; idle = null;
     player.vehicle = { speed: 0, turn: 0, accel: 4, fly: true, lift: 0, maxAlt: 999, anim: 'sit', seat: 0, seatZ: 0, camAdd: 0, ferry: true };
-    camPos.copy(camera.position); camV.set(0, 0, 0); lookV.set(0, 0, 0); camLook.copy(boat.position); ctx.sfx && ctx.sfx('splash');
+    camPos.copy(camera.position); if (ctx.renderToWorld) ctx.renderToWorld(camPos, camPos); camV.set(0, 0, 0); lookV.set(0, 0, 0); camLook.copy(boat.position); ctx.sfx && ctx.sfx('splash');
     ctx.toast(dir > 0 ? '⛵ Thuyền rời bến… ra <b>Hải đăng Mũi Sóng</b> (233 m ngoài khơi)' : '⛵ Thuyền đưa bạn về <b>đảo Rubik</b>', 3500);
   }
   function rideEnd() {
@@ -143,8 +143,8 @@ export function createLighthouse(ctx) {
     seat.set(0, 0.45, -0.5).applyMatrix4(boat.matrixWorld.compose(boat.position, boat.quaternion, boat.scale));
     player.pos.copy(seat); player.root.position.copy(seat); player.root.quaternion.copy(boat.quaternion);
     const fx = Math.sin(boat.rotation.y), fz = Math.cos(boat.rotation.y);
-    tmp.set(boat.position.x - fx * 8, boat.position.y + 3.4, boat.position.z - fz * 8); dampV3(camPos, tmp, camV, TM.soft, dt); camera.position.copy(camPos);
-    dampV3(camLook, tmp.set(boat.position.x + fx * 34, boat.position.y + (ride.dir > 0 ? 13 : 5), boat.position.z + fz * 34), lookV, TM.slow, dt); camera.lookAt(camLook);
+    tmp.set(boat.position.x - fx * 8, boat.position.y + 3.4, boat.position.z - fz * 8); dampV3(camPos, tmp, camV, TM.soft, dt); if (ctx.worldToRender) ctx.worldToRender(camPos, camera.position); else camera.position.copy(camPos);
+    dampV3(camLook, tmp.set(boat.position.x + fx * 34, boat.position.y + (ride.dir > 0 ? 13 : 5), boat.position.z + fz * 34), lookV, TM.slow, dt); if (ctx.worldToRender) camera.lookAt(ctx.worldToRender(camLook, tmp)); else camera.lookAt(camLook);
     const fi = Math.floor(ride.t / 8); if (fi >= 1 && fi <= FACTS.length && ride.fact < fi) { ride.fact = fi; ctx.toast(FACTS[fi - 1], 6000); }
     ctx.offer(`⏭ Tới nơi (còn ${Math.ceil(DUR - ride.t)} s)`, () => { if (ride) ride.t = DUR; }, 9);
     if (ride.t >= DUR) rideEnd();
@@ -200,7 +200,7 @@ export function createLighthouse(ctx) {
   function update(dt) {
     const t = performance.now() / 1000, night = sky.state.night || 0;
     rideUpdate(dt);
-    const sp = ride || (ctx.aircraft && ctx.aircraft.flying) ? camera.position : player.pos, dl = Math.hypot(sp.x - C[0], sp.z - C[1]);
+    const sp = ride || (ctx.aircraft && ctx.aircraft.flying) ? (ctx.renderToWorld ? ctx.renderToWorld(camera.position, _cw) : camera.position) : player.pos, dl = Math.hypot(sp.x - C[0], sp.z - C[1]);
     if (!isle && dl < LOAD) build(); else if (isle && dl > UNLOAD) unbuild();
     lightUpdate(dt);
     const pp = player.pos, [pe, pn] = toLocal(pp.x, pp.z), busy = ride || player.vehicle;
@@ -235,7 +235,7 @@ export function createLighthouse(ctx) {
     inside = inShaft || top;
     if (inShaft) ctx.indoor = ctx.indoor || { name: LIGHTHOUSE.name, lh: true }; else if (ctx.indoor && ctx.indoor.lh) ctx.indoor = null;
     // người trong thân tháp mà camera ở ngoài lớp trát → ẩn vỏ ngoài: nhìn "cắt lớp" vào trong tháp (thấy cầu thang xoắn, các tầng), không bị tường che
-    { const [ce, cn] = toLocal(camera.position.x, camera.position.z); isle.shell.visible = !inShaft || Math.hypot(ce, cn) < rIn(Math.max(0, camera.position.y - Y0)) - 0.02; }
+    { const cw = ctx.renderToWorld ? ctx.renderToWorld(camera.position, _cw) : camera.position, [ce, cn] = toLocal(cw.x, cw.z); isle.shell.visible = !inShaft || Math.hypot(ce, cn) < rIn(Math.max(0, cw.y - Y0)) - 0.02; }
     if (inShaft) {
       once('enter', () => ctx.toast('🗼 Trong tháp có <b>144 bậc</b> xoắn ốc, mỗi vòng 34 bậc. Bậc <b>màu đồng</b> là bậc mang số <b>Fibonacci</b>: 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144.', 7000));
       const k = FLOORS.findIndex(f => Math.abs(yr - f) < 0.12 && r < rOut(f) - T.WALL - T.SW), sn = stepNo(pe, pn, yr);

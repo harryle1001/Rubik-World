@@ -16,7 +16,7 @@ export function createCabin(ctx, consist, interior) {
   const floorOf = car => car === 0 ? CAB.floor : FLOOR;
   const st = { mode: 'off', car: 2, x: 0, z: 0, seat: null, yawL: 0, lastYaw: 0, speed: 0, back: null, taken: () => false };
   const P = new THREE.Vector3(), cp = new THREE.Vector3(), cl = new THREE.Vector3(), Q = new THREE.Quaternion(), dl = new THREE.Vector3(), E = new THREE.Euler();
-  const worldOf = (car, x, y, z, out) => out.set(x, y, z).applyMatrix4(cars[car].o.matrixWorld);
+  const worldOf = (car, x, y, z, out) => { out.set(x, y, z).applyMatrix4(cars[car].o.matrixWorld); if (ctx.renderToWorld) ctx.renderToWorld(out, out); return out; };
   const carYaw = car => cars[car].o.rotation.y;
   // khe nối: đổi sang toa kế bên theo khoảng cách tới đầu tàu
   function hop() {
@@ -83,7 +83,7 @@ export function createCabin(ctx, consist, interior) {
     const ox = seated ? st.seat.x : st.x, oz = seated ? st.seat.z : st.z;
     const len = boom(cx, cz, seated ? 1.5 : BOOM), hy = Math.min(2.3, (seated ? 0.95 : HEAD) + Math.sin(pitch) * len * 0.6 + 0.25);
     worldOf(car, ox + cx * len, f + hy, oz + cz * len, cp); worldOf(car, ox - cx * 0.6, f + (seated ? 0.82 : HEAD), oz - cz * 0.6, cl);
-    camera.position.copy(cp); camera.lookAt(cl);
+    if (ctx.worldToRender) { ctx.worldToRender(cp, camera.position); camera.lookAt(ctx.worldToRender(cl, P)); } else { camera.position.copy(cp); camera.lookAt(cl); }
     player.cam.yaw = st.lastYaw = carYaw(car) + st.yawL;
     if (player.hero) player.hero.model.visible = len > 0.55;   // camera sát đầu → ẩn thân mình (không thấy trong đầu)
   }

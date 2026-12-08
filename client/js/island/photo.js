@@ -51,14 +51,14 @@ export function createPhoto(ctx) {
   function enter() {
     if (on || document.body.classList.contains('rs-modal')) return;
     on = ctx.photoMode = true; document.body.classList.add('fxPhoto'); ui.classList.remove('bare');
-    savedCam.p.copy(camera.position); savedCam.q.copy(camera.quaternion);
-    const p = ctx.player.pos; pivot.set(p.x, p.y + 1.2, p.z); const d = camera.position.clone().sub(pivot); dist = Math.max(2, d.length()); yaw = Math.atan2(d.x, d.z); pitch = Math.asin(Math.max(-1, Math.min(1, d.y / dist)));
+    savedCam.p.copy(camera.position); if (ctx.renderToWorld) ctx.renderToWorld(savedCam.p, savedCam.p); savedCam.q.copy(camera.quaternion);
+    const p = ctx.player.pos; pivot.set(p.x, p.y + 1.2, p.z); const d = savedCam.p.clone().sub(pivot); dist = Math.max(2, d.length()); yaw = Math.atan2(d.x, d.z); pitch = Math.asin(Math.max(-1, Math.min(1, d.y / dist)));
     const g = G(); if (g) base = { sat: g.uSat.value, con: g.uCon.value, warm: g.uWarm.value, vig: g.uAmt.value, lift: g.uLift.value.clone(), gain: g.uGain.value.clone() };
     applyFilter(0); ctx.sfx && ctx.sfx('ui');
   }
   function exit() {
     if (!on) return; const g = G(); if (g && base) { applyFilter(0); }
-    on = ctx.photoMode = false; document.body.classList.remove('fxPhoto'); camera.position.copy(savedCam.p); camera.quaternion.copy(savedCam.q); keys.clear();
+    on = ctx.photoMode = false; document.body.classList.remove('fxPhoto'); if (ctx.worldToRender) ctx.worldToRender(savedCam.p, camera.position); else camera.position.copy(savedCam.p); camera.quaternion.copy(savedCam.q); keys.clear();
   }
   ctx.photo = { enter, exit, get on() { return on; } };
   btn.onclick = enter;
@@ -110,9 +110,10 @@ export function createPhoto(ctx) {
     if (keys.has('KeyW') || keys.has('ArrowUp')) pivot.addScaledVector(fwd, sp); if (keys.has('KeyS') || keys.has('ArrowDown')) pivot.addScaledVector(fwd, -sp);
     if (keys.has('KeyD') || keys.has('ArrowRight')) pivot.addScaledVector(right, sp); if (keys.has('KeyA') || keys.has('ArrowLeft')) pivot.addScaledVector(right, -sp);
     if (keys.has('KeyE')) pivot.y += sp; if (keys.has('KeyQ')) pivot.y -= sp;
-    const cp = Math.cos(pitch); camera.position.set(pivot.x + Math.sin(yaw) * cp * dist, pivot.y + Math.sin(pitch) * dist, pivot.z + Math.cos(yaw) * cp * dist);
-    const gh = ctx.terrain.heightAt(camera.position.x, camera.position.z) + 0.3; if (camera.position.y < gh) camera.position.y = gh;
-    camera.lookAt(pivot);
+    const cp = Math.cos(pitch), wx = pivot.x + Math.sin(yaw) * cp * dist, wz = pivot.z + Math.cos(yaw) * cp * dist;
+    let wy = pivot.y + Math.sin(pitch) * dist; const gh = ctx.terrain.heightAt(wx, wz) + 0.3; if (wy < gh) wy = gh;
+    const ox = ctx.origin ? ctx.origin.x : 0, oy = ctx.origin ? ctx.origin.y : 0, oz = ctx.origin ? ctx.origin.z : 0;
+    camera.position.set(wx - ox, wy - oy, wz - oz); camera.lookAt(pivot.x - ox, pivot.y - oy, pivot.z - oz);
   }
   return { update, enter, exit, shoot, FILTERS };
 }

@@ -125,7 +125,7 @@ export function createLake(ctx, forest) {
   function startRide() {
     if (ride || player.vehicle) return;
     ride = { t: 0, said: 0 }; player.vehicle = { speed: 0, turn: 0, accel: 4, fly: true, lift: 0, maxAlt: 999, anim: 'sit', seat: 0, seatZ: 0, camAdd: 0, ferry: true };
-    camPos.copy(camera.position); ctx.toast('🛶 Thuyền nhỏ chở em một vòng quanh hồ — nhìn xuống nước tìm <b>cá phát sáng</b> và <b>Rùa Thần</b> nhé!', 4500);
+    camPos.copy(camera.position); if (ctx.renderToWorld) ctx.renderToWorld(camPos, camPos); ctx.toast('🛶 Thuyền nhỏ chở em một vòng quanh hồ — nhìn xuống nước tìm <b>cá phát sáng</b> và <b>Rùa Thần</b> nhé!', 4500);
   }
   function endRide() { ride = null; player.vehicle = null; const [u, v] = lakeAt(PI, FL.ring); const [x, z] = toWorld(u, v); player.teleport(x, z, 1.8); }
   const FACTS = ['🪷 <b>Sen</b> mọc từ bùn mà hoa vẫn sạch: mặt lá có lớp sáp và gai siêu nhỏ làm nước lăn tròn, cuốn bụi đi — gọi là <b>hiệu ứng lá sen</b>.',
@@ -162,11 +162,12 @@ export function createLake(ctx, forest) {
     // mặt hồ đêm: sao lấp lánh + vệt trăng (điểm phản xạ theo hướng trăng nhìn từ camera)
     const sm2 = G.starPts.material; sm2.opacity = n * (0.75 + 0.25 * Math.sin(t * 3));
     const mu = ctx.sky && ctx.sky.U && ctx.sky.U.uMoon && ctx.sky.U.uMoon.value, mr = G.moonRef;
-    if (mu && n > 0.3 && mu.y > 0.05 && camera.position.y > 0.3) {
-      const hz = Math.hypot(mu.x, mu.z) || 1, dist = camera.position.y / Math.max(0.12, mu.y / hz);
-      let x = camera.position.x + mu.x / hz * dist, z = camera.position.z + mu.z / hz * dist; const dx = x - lx, dz = z - lz, dd = Math.hypot(dx, dz);
+    const camW = ctx.renderToWorld ? ctx.renderToWorld(camera.position, o.position) : camera.position;
+    if (mu && n > 0.3 && mu.y > 0.05 && camW.y > 0.3) {
+      const hz = Math.hypot(mu.x, mu.z) || 1, dist = camW.y / Math.max(0.12, mu.y / hz);
+      let x = camW.x + mu.x / hz * dist, z = camW.z + mu.z / hz * dist; const dx = x - lx, dz = z - lz, dd = Math.hypot(dx, dz);
       if (dd > FL.r - 6) { x = lx + dx / dd * (FL.r - 6); z = lz + dz / dd * (FL.r - 6); }
-      mr.position.set(x, 0.1, z); mr.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z); mr.scale.set(3.4, 1, 8 + 5 * Math.sin(t * 1.7) * 0.2); mr.material.opacity = (n - 0.3) * 1.2 * (0.8 + 0.2 * Math.sin(t * 4));
+      mr.position.set(x, 0.1, z); mr.rotation.y = Math.atan2(camW.x - x, camW.z - z); mr.scale.set(3.4, 1, 8 + 5 * Math.sin(t * 1.7) * 0.2); mr.material.opacity = (n - 0.3) * 1.2 * (0.8 + 0.2 * Math.sin(t * 4));
     } else mr.material.opacity = 0;
     // thuyền + thuỷ cung
     if (ride) {
@@ -174,7 +175,10 @@ export function createLake(ctx, forest) {
       const bp = G.boat ? G.boat.position : null;
       if (bp) {
         player.pos.set(bp.x, bp.y + 0.45, bp.z); player.root.position.copy(player.pos); player.root.rotation.set(0, -a + PI / 2, 0);
-        const fx = Math.cos(a + PI / 2), fz = -Math.sin(a + PI / 2); camPos.lerp(new THREE.Vector3(bp.x - fx * 8 + (lx - bp.x) * -0.2, 4.2, bp.z - fz * 8 + (lz - bp.z) * -0.2), Math.min(1, dt * 2)); camera.position.copy(camPos); camLook.set(bp.x + fx * 13, 0.6, bp.z + fz * 13); camera.lookAt(camLook);
+        const fx = Math.cos(a + PI / 2), fz = -Math.sin(a + PI / 2); camPos.lerp(o.position.set(bp.x - fx * 8 + (lx - bp.x) * -0.2, 4.2, bp.z - fz * 8 + (lz - bp.z) * -0.2), Math.min(1, dt * 2));
+        if (ctx.worldToRender) ctx.worldToRender(camPos, camera.position); else camera.position.copy(camPos);
+        camLook.set(bp.x + fx * 13, 0.6, bp.z + fz * 13);
+        if (ctx.worldToRender) camera.lookAt(ctx.worldToRender(camLook, o.position)); else camera.lookAt(camLook);
       }
       const k = Math.floor(ride.t / 9); if (k >= 1 && k <= FACTS.length && ride.said < k) { ride.said = k; ctx.toast(FACTS[k - 1], 6500); }
       if (ride.t >= SPOTS.boatLap) { endRide(); ctx.forestEvent && ctx.forestEvent('boat'); ctx.toast('🛶 Đã về bến. Hồ có cả một <b>thuỷ cung</b> dưới đáy đấy — xuống nước, bấm <b>Q</b> / 🤿 để lặn!', 5000); }

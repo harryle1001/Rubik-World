@@ -124,8 +124,9 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
     if (J.toy) { if (!top) { top = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.4, 8).rotateX(Math.PI), new THREE.MeshToonMaterial({ color: '#e0484a' })); built.g.add(top); } top.position.copy(k.p).addScaledVector(new THREE.Vector3(Math.sin(k.face), 0, Math.cos(k.face)), 1.2); top.position.y = Y + 0.2; topT = 6; return ctx.toast(`🧸 Con quay đỏ xoay tít trên mặt đường đá! 🔬 ${k.sh.fact}`, 5500); }
     ctx.toast(`${k.sh.name}: “Chào cháu! 🔬 ${k.sh.fact}”`, 5000);
   }
+  const _cw = new THREE.Vector3();
   function update(dt) {
-    if (!built) return; const cam = ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z), vis = Math.hypot(cu + 141, cv - 50) < 110 && cam.y < 600 && (cu < -108 || cam.y > Y + 21); built.g.visible = vis; if (!vis) return;   // khuất sau lâu đài → không vẽ
+    if (!built) return; const cam = ctx.camWorld ? ctx.camWorld(_cw) : ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z), vis = Math.hypot(cu + 141, cv - 50) < 110 && cam.y < 600 && (cu < -108 || cam.y > Y + 21); built.g.visible = vis; if (!vis) return;   // khuất sau lâu đài → không vẽ
     cool -= dt; const p = ctx.player.pos, t = performance.now() / 1000;
     if (top) { topT -= dt; top.visible = topT > 0; top.rotation.y += dt * 21; top.rotation.z = Math.sin(t * 3) * 0.08 * Math.max(0, 3 - topT); }
     for (const k of built.keepers) {

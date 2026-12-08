@@ -88,12 +88,14 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
     });
   }
   const _v = new THREE.Vector3();
-  const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+  const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
   function camCut(dt) {   // camera điện ảnh: từ góc nhìn hiện tại cẩu dần lên cao 21 m (trên mái nhà), vòng π/φ², cuối cùng nhìn về hướng mục tiêu
     if (!cut) return; cut.t += dt; const k = Math.min(1, cut.t / cut.T), e = k * k * (3 - 2 * k), p = cut.p0;
-    if (!cut.c0) { cut.c0 = camera.position.distanceTo(p) < 21 ? camera.position.clone() : p.clone().add(_a.set(-Math.sin(player.cam.yaw) * 6, 3.4, -Math.cos(player.cam.yaw) * 6)); const [tx, tz] = cut.target, a = Math.atan2(tx - p.x, tz - p.z) + Math.PI + Math.PI / (PHI * PHI); cut.c1 = new THREE.Vector3(p.x + Math.sin(a) * 13, p.y + 21, p.z + Math.cos(a) * 13); }
-    _a.lerpVectors(cut.c0, cut.c1, e); _a.y += Math.sin(e * Math.PI) * 3; camera.position.copy(_a);
-    const [tx, tz] = cut.target; _b.set(p.x + (tx - p.x) * e * 0.38, p.y + 1.4, p.z + (tz - p.z) * e * 0.38); camera.lookAt(_b);
+    if (!cut.c0) { const cw = ctx.renderToWorld ? ctx.renderToWorld(camera.position, _c) : camera.position; cut.c0 = cw.distanceTo(p) < 21 ? cw.clone() : p.clone().add(_a.set(-Math.sin(player.cam.yaw) * 6, 3.4, -Math.cos(player.cam.yaw) * 6)); const [tx, tz] = cut.target, a = Math.atan2(tx - p.x, tz - p.z) + Math.PI + Math.PI / (PHI * PHI); cut.c1 = new THREE.Vector3(p.x + Math.sin(a) * 13, p.y + 21, p.z + Math.cos(a) * 13); }
+    _a.lerpVectors(cut.c0, cut.c1, e); _a.y += Math.sin(e * Math.PI) * 3;
+    if (ctx.worldToRender) ctx.worldToRender(_a, camera.position); else camera.position.copy(_a);
+    const [tx, tz] = cut.target; _b.set(p.x + (tx - p.x) * e * 0.38, p.y + 1.4, p.z + (tz - p.z) * e * 0.38);
+    if (ctx.worldToRender) camera.lookAt(ctx.worldToRender(_b, _c)); else camera.lookAt(_b);
   }
   // nhân vật dẫn chuyện tại chỗ nhiệm vụ nói chuyện / câu đố: biển hình tròn (chân dung + tên), 1 sprite, vẽ lại khi đổi nhiệm vụ
   const npcCv = document.createElement('canvas'); npcCv.width = 256; npcCv.height = 320; const npcTex = new THREE.CanvasTexture(npcCv); npcTex.colorSpace = THREE.SRGBColorSpace;

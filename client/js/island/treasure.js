@@ -168,10 +168,10 @@ export function createTreasure(ctx) {
   sea.onDiscover = () => label();
 
   // ---------- Cập nhật ----------
-  let T = 0, lT = 0;
+  let T = 0, lT = 0; const _cw = new THREE.Vector3();
   function update(dt) {
     T += dt; pU.uTime.value = T; pU.uScale.value = ctx.renderer.domElement.height / (2 * Math.tan(camera.fov * PI / 360));   // = innerHeight·pixelRatio; đọc innerHeight mỗi khung ép trình duyệt tính lại bố cục
-    const cam = camera.position, p = ctx.player.pos, under = !!ctx.underwater || cam.y < W - 0.1;
+    const cam = ctx.renderToWorld ? ctx.renderToWorld(camera.position, _cw) : camera.position, p = ctx.player.pos, under = !!ctx.underwater || cam.y < W - 0.1;
     // rương chỉ vẽ khi ở dưới nước / nhìn gần mặt nước (2 draw call + 1 Points)
     let near = 1e9; for (const c of C) near = Math.min(near, Math.hypot(c.s.x - cam.x, c.s.z - cam.z));
     const show = (under && near < 89) || (cam.y < 13 && near < 34); body.visible = lid.visible = show;

@@ -59,9 +59,10 @@ export function createGdWorld(ctx) {
     const q = ctx.learn && ctx.learn.ask ? ctx.learn.ask({ s: st.s, title: '🗿 ' + st.n }) : Promise.resolve(false);
     setTimeout(() => q.then(ok => { busy = false; if (ok && first) { seen[st.n] = Date.now(); keep(); const c = [3, 5, 8][Object.keys(seen).length % 3]; ctx.reward && ctx.reward({ coins: c, xp: 5 }); ctx.toast && ctx.toast(`🗿 Đã khám phá ${Object.keys(seen).length}/${S.length} trạm · 🪙 +${c}`, 3000); } else if (!ok) ctx.toast && ctx.toast('🗿 Lần sau đọc lại bia nhé — câu hỏi sẽ quay lại để em nhớ lâu!', 2600); }), 1800);
   }
+  const _cw = new THREE.Vector3();
   const gd = ctx.gd = { stations: S, lamps: LAMP, pois: () => S.map(st => ({ x: st.x, z: st.z, n: st.n })),
     update(dt) {
-      if ((visT -= dt) <= 0) { visT = 0.5; const p = ctx.player.pos, cam = ctx.camera.position; let v = false; for (const st of S) if (Math.hypot(st.x - p.x, st.z - p.z) < FAR || Math.hypot(st.x - cam.x, st.z - cam.z) < FAR) { v = true; break; } if (v !== vis) { vis = v; for (const im of ALL) im.visible = v; } }
+      if ((visT -= dt) <= 0) { visT = 0.5; const p = ctx.player.pos, cam = ctx.renderToWorld ? ctx.renderToWorld(ctx.camera.position, _cw) : ctx.camera.position; let v = false; for (const st of S) if (Math.hypot(st.x - p.x, st.z - p.z) < FAR || Math.hypot(st.x - cam.x, st.z - cam.z) < FAR) { v = true; break; } if (v !== vis) { vis = v; for (const im of ALL) im.visible = v; } }
       if ((chk -= dt) <= 0) { chk = 0.25; near = null; const p = ctx.player.pos; for (const st of S) if (Math.abs(st.x - p.x) < 3.4 && Math.abs(st.z - p.z) < 3.4) { near = st; break; } }
       if (near && !busy && ctx.offer && !ctx.mgActive) ctx.offer(`📜 Đọc bia · ${near.n}${seen[near.n] ? ' ✔' : ''}`, () => read(near), 3);   // offer gọi mỗi khung
     } };

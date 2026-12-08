@@ -161,10 +161,11 @@ export function createLife(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
   const seatSpot = i => { const v = [-7.5, -5.5, -3.2, -1.2, 1.2, 3.2, 5.5, 7.5][i % 8]; return [H.u0 + 11 + (i % 5) * 4.2, v]; };
   const doorSpot = i => i % 2 ? [H.u1 - 1.5, -5.3] : [L.box.u1 - L.T - 0.5, -14];
   function play(kid, c) { if (!kid.hero || kid.clip === c) return; const set = kid.hero.set, clip = set[c] || set.idle; kid.hero.anim.play(clip, 0.25); kid.clip = c; }
+  const _cw = new THREE.Vector3();
   function update(dt, t) {
     cookUpdate(dt, t);
     if (!G) return;
-    const cam = ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z), near = Math.hypot(cu + 20, cv) < 144 && cam.y < 600; G.visible = near; if (!near) return;
+    const cam = ctx.camWorld ? ctx.camWorld(_cw) : ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z), near = Math.hypot(cu + 20, cv) < 144 && cam.y < 600; G.visible = near; if (!near) return;
     const h = hour(), ph = phase(h);
     if (ph !== lastPh) {
       const [pu, pv] = toLocal(player.pos.x, player.pos.z), here = Math.hypot(pu + 20, pv) < 89 && !interior.inside;

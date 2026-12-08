@@ -211,7 +211,7 @@ body.sb-on #sbHud{display:block}body.mg-on #sbHud{display:none!important}body.mg
     on = true; yaw = player.rot || 0; spd = 0; roll = pitch = 0; tk = null; landing = false; appear = 0; ySt.v = 0; kickT = 0; rideT = 0; bT = false;
     P.copy(player.pos); P.y = Math.max(P.y, floorAt(P.x, P.z)) + HOV; ty = P.y;
     player.vehicle = { speed: 0, turn: 0, accel: 4, fly: true, lift: 0, maxAlt: 9999, anim: 'idle', seat: 0, seatZ: 0, camAdd: 0, plane: true, board: true };
-    camPos.copy(camera.position); camLook.copy(P); camV.set(0, 0, 0); lookV.set(0, 0, 0); baseFov = ctx.mgActive ? baseFov : camera.fov - (player.fovK || 0); fovAdd = 0;
+    camPos.copy(camera.position); if (ctx.renderToWorld) ctx.renderToWorld(camPos, camPos); camLook.copy(P); camV.set(0, 0, 0); lookV.set(0, 0, 0); baseFov = ctx.mgActive ? baseFov : camera.fov - (player.fovK || 0); fovAdd = 0;
     rig.visible = trail.mesh.visible = spray.visible = true; trail.clear(); document.body.classList.add('sb-on'); refreshEnv(); if (!snd) initSound(); ping();
     say(mobile ? '🏄 <b>Ván bạc bay!</b> Cần gạt: ⬆ lướt tới · ⬅➡ cua · ⬇ hãm · nút <b>⬆⬇</b> lên/xuống · <b>🚀</b> tăng tốc · <b>🔄 🌀</b> nhào lộn'
       : '🏄 <b>Ván bạc bay!</b> <b>W/S</b> lướt tới/hãm · <b>A/D</b> cua · <b>Space/C</b> lên/xuống · <b>Shift</b> tăng tốc · <b>Q</b> lộn vòng · <b>Z</b> xoay 360° · <b>U</b> xuống ván', 8000);
@@ -290,8 +290,8 @@ body.sb-on #sbHud{display:block}body.mg-on #sbHud{display:none!important}body.mg
     // camera thứ 3 bám đuôi: lò xo giảm chấn, lùi xa + FOV rộng dần theo tốc độ
     const s34 = Math.min(1, spd / V_BOOST), D = (6.2 + s34 * 4.2) * S.camBack, H = 2.4 + s34 * 0.8 + Math.max(0, -pitch) * 3;
     tmp.set(P.x - fx * D, P.y + H, P.z - fz * D); tmp.y = Math.max(tmp.y, ground(tmp.x, tmp.z) + 1.2, roofAt(tmp.x, tmp.z, 1) + 1.2, W + 0.6);
-    dampV3(camPos, tmp, camV, T.soft, dt); if (!cut) camera.position.copy(camPos);
-    dampV3(camLook, tmp.set(P.x + fx * (4 + s34 * 6), P.y + 1 + pitch * 3, P.z + fz * (4 + s34 * 6)), lookV, T.quick, dt); if (!cut) camera.lookAt(camLook);
+    dampV3(camPos, tmp, camV, T.soft, dt); if (!cut) { if (ctx.worldToRender) ctx.worldToRender(camPos, camera.position); else camera.position.copy(camPos); }
+    dampV3(camLook, tmp.set(P.x + fx * (4 + s34 * 6), P.y + 1 + pitch * 3, P.z + fz * (4 + s34 * 6)), lookV, T.quick, dt); if (!cut) { if (ctx.worldToRender) camera.lookAt(ctx.worldToRender(camLook, tmp)); else camera.lookAt(camLook); }
     fovAdd += (s34 * 13 + (kickT > 0 ? 5 : 0) - fovAdd) * ease(2, dt); if (!cut) { camera.fov = baseFov + fovAdd; camera.updateProjectionMatrix(); }
     player.cam.yaw = yaw + Math.PI;
     // âm thanh

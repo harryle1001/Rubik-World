@@ -500,7 +500,8 @@ export function createUseItems(ctx, magicArg) {
       const g = new THREE.Group();
       g.position.set(rx, ry, rz);
       if (ctx.camera) {
-        const dx = ctx.camera.position.x - rx, dz = ctx.camera.position.z - rz;
+        const ox = ctx.origin ? ctx.origin.x : 0, oz = ctx.origin ? ctx.origin.z : 0;
+        const dx = ctx.camera.position.x + ox - rx, dz = ctx.camera.position.z + oz - rz;
         g.rotation.y = dx * dx + dz * dz > 1e-4 ? Math.atan2(dx, dz) : Math.atan2(-fw.x, -fw.z);
       } else {
         g.rotation.y = Math.atan2(-fw.x, -fw.z);
@@ -586,6 +587,7 @@ export function createUseItems(ctx, magicArg) {
               const pi = ORDER[ni];
               note(FREQS[pi], 0.06, 1.11);
               pivots[pi].pm.getWorldPosition(wp);
+              if (ctx.renderToWorld) ctx.renderToWorld(wp, wp);
               burst(wp, UP, PAL.lampGlow.hex, 3, 1, 1);
               ni++;
             }

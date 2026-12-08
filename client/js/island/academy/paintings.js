@@ -439,9 +439,10 @@ export function create(ctx, magic, { toWorld, toLocal, L, Y }) {
     ctx.sfx && ctx.sfx('magic');
   }
 
+  const _cw = new THREE.Vector3();
   function update(dt, t) {
     if (!B) return;
-    const cam = ctx.camera.position, vis = Math.hypot(cam.x - CC[0], cam.z - CC[1]) < 233;
+    const cam = ctx.camWorld ? ctx.camWorld(_cw) : ctx.camera.position, vis = Math.hypot(cam.x - CC[0], cam.z - CC[1]) < 233;
     B.g.visible = vis; if (!vis) return;
     const pp = ctx.player.pos, night = ctx.sky && ctx.sky.state ? ctx.sky.state.night || 0 : 0;
     let best = null, bd = 5, dirty = false;

@@ -140,8 +140,8 @@ export function createNaturalist(ctx) {
   addEventListener('keydown', e => { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.code === 'Comma' && !ctx.mapOpen && !ctx.photoMode && book.hidden) setBino(binoOn ? 0 : 5); else if (e.code === 'Period' && (!pl.frozen || !book.hidden)) book.hidden ? open() : close(); else if (e.code === 'Escape') { if (!book.hidden) close(); else if (binoOn) setBino(0); } });
   // tìm con vật gần tâm màn hình nhất (trong nón ngắm) — cả thú của wild lẫn thú cũ
   function pickAim(maxNdc, maxDist) {
-    let best = null, bs = 1e9; const cp = camera.position;
-    const test = (S, x, y, z, r, G, A) => { _v.set(x, y, z); const dist = _v.distanceTo(cp); if (dist > maxDist) return; _v.project(camera); if (_v.z > 1 || _v.z < -1) return; const m = Math.hypot(_v.x, _v.y * (innerHeight / innerWidth)); const tol = maxNdc + Math.min(0.55, r * 0.4 / dist / Math.tan(camera.fov * Math.PI / 360) / Math.max(1, camera.aspect)); if (m < tol && m < bs) { bs = m; best = { S, G, A, dist, x, y, z }; } };
+    let best = null, bs = 1e9; const cp = ctx.renderToWorld ? ctx.renderToWorld(camera.position, _cp) : camera.position;
+    const test = (S, x, y, z, r, G, A) => { _v.set(x, y, z); const dist = _v.distanceTo(cp); if (dist > maxDist) return; if (ctx.worldToRender) ctx.worldToRender(_v, _v); _v.project(camera); if (_v.z > 1 || _v.z < -1) return; const m = Math.hypot(_v.x, _v.y * (innerHeight / innerWidth)); const tol = maxNdc + Math.min(0.55, r * 0.4 / dist / Math.tan(camera.fov * Math.PI / 360) / Math.max(1, camera.aspect)); if (m < tol && m < bs) { bs = m; best = { S, G, A, dist, x, y, z }; } };
     wild.each(test);
     if (ctx.animals) for (const A of ctx.animals.list.concat(ctx.animals.flocks || [])) { const q = A.root.position; if (A.root.visible === false) continue; const S = BY.get(A.S.id); if (S) test(S, q.x, q.y + 0.4, q.z, 1, null, null); }
     return best;
@@ -195,8 +195,10 @@ export function createNaturalist(ctx) {
     if (binoOn) {
       if (pl.frozen || ctx.underwater || ctx.mapOpen) { setBino(0); return; }
       const yaw = pl.cam.yaw, pitch = Math.max(-0.5, Math.min(1.1, (0.62 - pl.cam.pitch) * 1.1 + 0.02));
-      _h.set(pl.pos.x - Math.sin(yaw) * 0.5, pl.pos.y + 1.75, pl.pos.z - Math.cos(yaw) * 0.5); camera.position.copy(_h);
-      camera.lookAt(_h.x - Math.sin(yaw) * Math.cos(pitch) * 10, _h.y + Math.sin(pitch) * 10, _h.z - Math.cos(yaw) * Math.cos(pitch) * 10);
+      _h.set(pl.pos.x - Math.sin(yaw) * 0.5, pl.pos.y + 1.75, pl.pos.z - Math.cos(yaw) * 0.5);
+      if (ctx.worldToRender) ctx.worldToRender(_h, camera.position); else camera.position.copy(_h);
+      _tg.set(_h.x - Math.sin(yaw) * Math.cos(pitch) * 10, _h.y + Math.sin(pitch) * 10, _h.z - Math.cos(yaw) * Math.cos(pitch) * 10);
+      if (ctx.worldToRender) camera.lookAt(ctx.worldToRender(_tg, _v)); else camera.lookAt(_tg);
       const fov = baseFov / binoOn * (innerWidth < innerHeight ? 1.2 : 1); if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 8); camera.updateProjectionMatrix(); }
       camera.updateMatrixWorld(); if (pl.root) pl.root.visible = false;
       const a = pickAim(0.1, 233), lb = bino.firstChild;
@@ -236,8 +238,8 @@ export function createNaturalist(ctx) {
 #natCam .x{position:absolute;right:max(13px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 42px);pointer-events:auto;width:42px;height:42px;border-radius:50%;border:2px solid #fff8;background:#1b1626cc;color:#fff;font-size:18px;cursor:pointer}`; document.head.appendChild(camCss);
   let camOn = null; const _look = new THREE.Vector3(), _tg = new THREE.Vector3(), _cp = new THREE.Vector3();
   function pickNear() {   // con vật gần nhất đang ở trong khung nhìn (≤ 55 m)
-    let best = null, bs = 1e9; const cp = camera.position;
-    const test = (S, x, y, z, r, G, A) => { _v.set(x, y, z); const dist = _v.distanceTo(cp); if (dist > 55) return; _v.project(camera); if (_v.z > 1 || Math.abs(_v.x) > 1 || Math.abs(_v.y) > 1) return; const sc = dist * (1 + Math.hypot(_v.x, _v.y)); if (sc < bs) { bs = sc; best = { S, G, A, r: r || 1, x, y, z }; } };
+    let best = null, bs = 1e9; const cp = ctx.renderToWorld ? ctx.renderToWorld(camera.position, _cp) : camera.position;
+    const test = (S, x, y, z, r, G, A) => { _v.set(x, y, z); const dist = _v.distanceTo(cp); if (dist > 55) return; if (ctx.worldToRender) ctx.worldToRender(_v, _v); _v.project(camera); if (_v.z > 1 || Math.abs(_v.x) > 1 || Math.abs(_v.y) > 1) return; const sc = dist * (1 + Math.hypot(_v.x, _v.y)); if (sc < bs) { bs = sc; best = { S, G, A, r: r || 1, x, y, z }; } };
     wild.each(test);
     if (ctx.animals) for (const A of ctx.animals.list.concat(ctx.animals.flocks || [])) { if (A.root.visible === false) continue; const S = BY.get(A.S.id), q = A.root.position; if (S) test(S, q.x, q.y + 0.4, q.z, 1, null, A); }
     return best;
@@ -248,7 +250,7 @@ export function createNaturalist(ctx) {
   }
   function setCam(on) {
     if (on) { const a = !pl.frozen && !ctx.underwater && !binoOn && pickNear(); if (!a) { if (ctx.photo) ctx.photo.enter(); return; }
-      camOn = a; baseFov = camera.fov; _cp.copy(camera.position); camera.getWorldDirection(_look).multiplyScalar(10).add(camera.position); camUI.hidden = false; camBtn && camBtn.classList.add('on'); found(a.S); ctx.sfx && ctx.sfx('ui'); return; }
+      camOn = a; baseFov = camera.fov; _cp.copy(camera.position); if (ctx.renderToWorld) ctx.renderToWorld(_cp, _cp); camera.getWorldDirection(_look).multiplyScalar(10).add(_cp); camUI.hidden = false; camBtn && camBtn.classList.add('on'); found(a.S); ctx.sfx && ctx.sfx('ui'); return; }
     if (!camOn) return; camOn = null; camUI.hidden = true; camBtn && camBtn.classList.remove('on'); camera.fov = baseFov; camera.updateProjectionMatrix(); if (pl.root) pl.root.visible = true;
   }
   function stepCam(dt) {
@@ -259,7 +261,8 @@ export function createNaturalist(ctx) {
     const ex = _tg.x - _h.x, ez = _tg.z - _h.z, L2 = ex * ex + ez * ez; let tb = 0;
     for (const o of ctx.colliders) { const ox = o.x - _h.x, oz = o.z - _h.z, t = (ox * ex + oz * ez) / L2; if (t <= 0 || t >= 1) continue; const px = ex * t - ox, pz = ez * t - oz, rr = o.r + 0.4; if (px * px + pz * pz < rr * rr) tb = Math.max(tb, t + (o.r + 0.8) / dist); }
     _h.lerp(_tg, Math.min(tb, Math.max(0, 1 - Math.max(3, c.r * 2.5) / dist))); _h.y = Math.max(_h.y, _tg.y + 0.5);
-    camera.position.copy(_cp.lerp(_h, k)); _look.lerp(_tg, k); camera.lookAt(_look);   // lia mượt về con vật
+    _cp.lerp(_h, k); if (ctx.worldToRender) ctx.worldToRender(_cp, camera.position); else camera.position.copy(_cp);
+    _look.lerp(_tg, k); if (ctx.worldToRender) camera.lookAt(ctx.worldToRender(_look, _v)); else camera.lookAt(_look);   // lia mượt về con vật
     const fov = Math.max(8, Math.min(baseFov, 2 * Math.atan(Math.max(1.2, c.r * 1.6) / _h.distanceTo(_tg)) * 180 / Math.PI)); camera.fov += (fov - camera.fov) * Math.min(1, dt * 2.6); camera.updateProjectionMatrix();
     camera.updateMatrixWorld(); if (pl.root) pl.root.visible = false;
     const txt = `${c.S.ic} ${c.S.name} · ${Math.round(dist)} m<small>${c.S.sci} · chạm 📷 để chụp</small>`; const lb = camUI.firstChild; if (lb._t !== txt) lb.innerHTML = lb._t = txt;

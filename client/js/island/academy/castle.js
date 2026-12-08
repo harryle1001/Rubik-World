@@ -10,6 +10,7 @@ import { mat, matV } from '../sample/palette.js';
 import { CFG } from '../config.js';
 import { toon } from '../style.js';
 import { buildDetail as buildCastleDetail } from '../detail/acad-castle.js';
+import { ORIGIN_U } from '../floating-origin.js';
 
 const Y = PLAT.y, PHI = 1.618;
 export const L = CASTLE_L;   // mặt bằng (m): plan.js
@@ -214,11 +215,11 @@ let _tex = null;
 export function stoneMaterial(look) {
   const m = toon('#ffffff', { vertexColors: true, unique: true });
   if (look !== 'b') return m;
-  const U = { uStone: { value: _tex || (_tex = stoneTexture()) } };
+  const U = { uStone: { value: _tex || (_tex = stoneTexture()) }, uOrigin: ORIGIN_U.uOrigin };
   m.onBeforeCompile = sh => {
-    sh.uniforms.uStone = U.uStone;
-    sh.vertexShader = 'varying vec3 vSW; varying vec3 vSN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSW = (modelMatrix * vec4(transformed, 1.0)).xyz; vSN = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = 'uniform sampler2D uStone; varying vec3 vSW; varying vec3 vSN;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    sh.uniforms.uStone = U.uStone; sh.uniforms.uOrigin = U.uOrigin;
+    sh.vertexShader = 'uniform highp vec3 uOrigin; varying highp vec3 vSW; varying vec3 vSN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSW = (modelMatrix * vec4(transformed, 1.0)).xyz + uOrigin; vSN = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = 'uniform sampler2D uStone; varying highp vec3 vSW; varying vec3 vSN;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       { vec3 n = abs(vSN); n /= (n.x + n.y + n.z); float k = 0.19;   // 1 viên đá ~ 0,33 m cao
         vec3 t = texture2D(uStone, vSW.zy * k).rgb * n.x + texture2D(uStone, vSW.xz * k).rgb * n.y + texture2D(uStone, vSW.xy * k).rgb * n.z;
         vec3 c = diffuseColor.rgb; float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
@@ -246,11 +247,11 @@ export function* buildCastleSteps(ctx) {
   const winMat = new THREE.MeshBasicMaterial({ color: '#3a4250', vertexColors: true, toneMapped: false }), DAY = new THREE.Color('#3a4250'), NIGHT = new THREE.Color('#ffffff');   // kính màu: ngày sẫm, đêm sáng rực
   // G7a: kính đố chì hình thoi (lưới theo toạ độ thế giới, ô 0,34 m) + ban đêm chỉ ~1/2 ô cửa sáng ấm #ffc35a (băm theo ô 4,2 m — đổi theo giờ),
   // ô tắt còn ánh trăng mờ → hết "mảng màu sáng đều". 0 draw call mới.
-  const WU = { uNight: { value: 0 }, uHour: { value: 0 } };
+  const WU = { uNight: { value: 0 }, uHour: { value: 0 }, uOrigin: ORIGIN_U.uOrigin };
   winMat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, WU);
-    sh.vertexShader = 'varying vec3 vWW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = 'uniform float uNight; uniform float uHour; varying vec3 vWW;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    sh.vertexShader = 'uniform highp vec3 uOrigin; varying highp vec3 vWW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWW = (modelMatrix * vec4(transformed, 1.0)).xyz + uOrigin;');
+    sh.fragmentShader = 'uniform float uNight; uniform float uHour; varying highp vec3 vWW;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       { float s = vWW.x + vWW.z; vec2 q = vec2(s + vWW.y, s - vWW.y) * 2.94; vec2 g = abs(fract(q) - 0.5);
         float lead = smoothstep(0.42, 0.47, max(g.x, g.y));
         vec2 cell = floor(vec2(s, vWW.y) / 4.2); float h = fract(sin(dot(cell, vec2(12.9898, 78.233)) + floor(uHour)) * 43758.5453);
@@ -290,10 +291,11 @@ export function* buildCastleSteps(ctx) {
     const d = Math.hypot(u - A.u, v - A.v); if (d < A.deck - 0.2 && d > A.r2) return Y + A.h1;         // ban công tháp thiên văn
     return deckAt(decks, u, v);                                                                        // cầu cạn nhiều nhịp vòm
   };
-  const hc = toWorld((Hh.u0 + Hh.u1) / 2, 0), [bx0, bz0] = toWorld(L.box.u0, -L.box.hv), [bx1, bz1] = toWorld(L.box.u1, L.box.hv), cam = ctx.camera.position;
+  const hc = toWorld((Hh.u0 + Hh.u1) / 2, 0), [bx0, bz0] = toWorld(L.box.u0, -L.box.hv), [bx1, bz1] = toWorld(L.box.u1, L.box.hv), _cw = new THREE.Vector3();
   return {
     group: g, boxes, deckY, L, look, hallRoof,
     update(dt, t, p) {
+      const cam = ctx.renderToWorld ? ctx.renderToWorld(ctx.camera.position, _cw) : ctx.camera.position;
       const near = Math.hypot(p.x - hc[0], p.z - hc[1]) < 55; wax.visible = flame.visible = near; if (near) placeCandles(t);
       const dBox = Math.hypot(Math.max(bx0 - cam.x, 0, cam.x - bx1), Math.max(bz0 - cam.z, 0, cam.z - bz1));
       detail.visible = flags.visible = merl.visible = dBox < 144;                                                         // LOD: chi tiết chỉ trong 144 m

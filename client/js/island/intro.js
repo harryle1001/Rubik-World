@@ -180,7 +180,8 @@ export async function playIntro(ctx, { first = false } = {}) {
       const k = (t - 16.6) / (END - 16.6), hd = P.pos.clone(); hd.y += lerp(0.6, 1.3, ease((t - 19.8) / 1.5));
       if (t > 19.8) play('idle', 0.5); if (t > 21.4 && t < 21.6) { play('cheer', 0.25, true); sfx('open'); }
       const a = save.rot + Math.PI * (0.25 + 0.95 * ease(k)), r = lerp(2.6, 7, ease(k)), y = lerp(0.9, 5.5, ease(k));
-      camera.up.set(0, 1, 0); camera.position.set(hd.x + Math.sin(a) * r, hd.y + y, hd.z + Math.cos(a) * r); camera.lookAt(hd);
+      const ox = ctx.origin ? ctx.origin.x : 0, oy = ctx.origin ? ctx.origin.y : 0, oz = ctx.origin ? ctx.origin.z : 0;
+      camera.up.set(0, 1, 0); camera.position.set(hd.x - ox + Math.sin(a) * r, hd.y - oy + y, hd.z - oz + Math.cos(a) * r); camera.lookAt(hd.x - ox, hd.y - oy, hd.z - oz);
     }
     drawSwirl();
     if (t >= END) finish(false);

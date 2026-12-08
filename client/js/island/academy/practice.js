@@ -58,9 +58,9 @@ export function createPractice(ctx, magic, { Y, toWorld, toLocal }) {
     for (const n of npcs) { const [x, z] = W(n.u, n.v); ctx.colliders.push({ x, z, r: 0.35, practice: 1 }); }
   }
   function unbuild() { if (!G) return; ctx.scene.remove(G); freeAll(G); G = null; npcs = []; books = sparks = bubbles = brew = null; for (let i = ctx.colliders.length - 1; i >= 0; i--) if (ctx.colliders[i].practice) ctx.colliders.splice(i, 1); }
-  const o = new THREE.Object3D(), col = new THREE.Color();
+  const o = new THREE.Object3D(), col = new THREE.Color(), _cw = new THREE.Vector3();
   function update(dt, t) {
-    if (!G) return; const cam = ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z), near = Math.hypot(cu - A.u, cv - A.v) < 144 && cam.y < 600 && (cu < -100 || cam.y > Y + 21); G.visible = near; if (!near) return;
+    if (!G) return; const cam = ctx.camWorld ? ctx.camWorld(_cw) : ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z), near = Math.hypot(cu - A.u, cv - A.v) < 144 && cam.y < 600 && (cu < -100 || cam.y > Y + 21); G.visible = near; if (!near) return;
     const live = Math.hypot(cu - A.u, cv - A.v) < 55;
     for (const n of npcs) if (n.hero && live) n.hero.anim.update(dt);
     if (!live) return;

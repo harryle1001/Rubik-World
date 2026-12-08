@@ -112,7 +112,7 @@ export function create(ctx, magic, { toWorld, toLocal }) {
   function plotAt(x, z) { for (let i = 0; i < NP; i++) { const [px, pz] = origin(i); if (x >= px && x < px + W && z >= pz && z < pz + W) return [i, Math.floor(x - px), Math.floor(z - pz)]; } return null; }
   const occ = (X, Y, Z) => { const p = plotAt(X + 0.5, Z + 0.5); if (!p) return 0; const k = Y - Y0; if (k < 0 || k >= H) return 0; return plots[p[0]].blocks.get(idxOf(p[1], p[2], k)) || 0; };
   function aim() {
-    const o = ctx.camera.position, d = new THREE.Vector3(); ctx.camera.getWorldDirection(d);
+    const o = ctx.renderToWorld ? ctx.renderToWorld(ctx.camera.position, new THREE.Vector3()) : ctx.camera.position, d = new THREE.Vector3(); ctx.camera.getWorldDirection(d);
     const pp = ctx.player.pos, skip = o.distanceTo(pp) * 0.7;              // ngắm từ camera, bỏ đoạn sau lưng nhân vật
     let X = Math.floor(o.x), Y = Math.floor(o.y), Z = Math.floor(o.z), last = null;
     const st = [Math.sign(d.x), Math.sign(d.y), Math.sign(d.z)], tD = [Math.abs(1 / d.x), Math.abs(1 / d.y), Math.abs(1 / d.z)];

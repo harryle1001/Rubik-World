@@ -13,6 +13,7 @@ import { WOODS, CORES } from './magic.js';
 import { CAPES, HATS, BROOMS, PETS } from './wear.js';
 import { SHOP_TALK } from './alley-shops.js';
 import { createBag, FIREWORKS, INSTRUMENTS, GADGETS } from './alley-bag.js';
+import { ORIGIN } from '../floating-origin.js';
 import { mergeModels } from './alley-merge.js';
 import { buildNight } from './alley-night.js';
 import { createLife } from './alley-life.js';
@@ -439,16 +440,17 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     built = null;
   }
 
-  const center = () => W((U0 + U1) / 2, vc(-30), Y);
+  const center = () => W((U0 + U1) / 2, vc(-30), Y), _cw = new THREE.Vector3();
   const shop = createShop(ctx, magic), bag = (ctx.bag = createBag(ctx, magic));
   (ctx.shopDoors = ctx.shopDoors || {}).alley = () => (built ? built.shopDoors : []);
   function update(dt) {
     bag.update(dt);
     if (!built) return;
-    const vis = ctx.camera.position.distanceTo(center()) < 233; built.g.visible = vis; if (!vis) return;
+    const camW = ctx.renderToWorld ? ctx.renderToWorld(ctx.camera.position, _cw) : ctx.camera.position;
+    const vis = camW.distanceTo(center()) < 233; built.g.visible = vis; if (!vis) return;
     NIGHT.value = ctx.sky && ctx.sky.state ? Math.min(1, ctx.sky.state.night * 1.4) : 0;
     built.fx.update(dt, NIGHT.value); TIME.value += dt;
-    if (NIGHT.value > 0.01) { const cp = ctx.camera.position, L = built.lamps.map(p => [p.distanceToSquared(cp), p]).sort((a, b) => a[0] - b[0]); for (let i = 0; i < 8; i++) WET.value[i].copy(L[i] ? L[i][1] : WET.value[i].set(0, -999, 0)); }
+    if (NIGHT.value > 0.01) { const L = built.lamps.map(p => [p.distanceToSquared(camW), p]).sort((a, b) => a[0] - b[0]); for (let i = 0; i < 8; i++) { if (L[i]) WET.value[i].copy(L[i][1]).sub(ORIGIN); else WET.value[i].set(0, -999, 0); } }
     if (glowWin) glowWin.material.color.setRGB(0.16 + NIGHT.value * 0.84, 0.11 + NIGHT.value * 0.69, 0.08 + NIGHT.value * 0.37);
     const pp = ctx.player.pos;
     built.night.update(dt, pp);

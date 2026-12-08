@@ -67,7 +67,7 @@ export function createFacade(ctx, { Y }) {
     for (const b of boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); }
     G = null; boxes = [];
   }
-  const hc = [C[0], C[1] - 34];
-  function update() { if (!G) return; const cam = ctx.camera.position; G.visible = Math.hypot(cam.x - hc[0], cam.z - hc[1]) < 233 + 89 && cam.y < 600; }
+  const hc = [C[0], C[1] - 34], _cw = new THREE.Vector3();
+  function update() { if (!G) return; const cam = ctx.camWorld ? ctx.camWorld(_cw) : ctx.camera.position; G.visible = Math.hypot(cam.x - hc[0], cam.z - hc[1]) < 233 + 89 && cam.y < 600; }
   return { build, unbuild, update };
 }

@@ -193,7 +193,7 @@ export function createAcademy(ctx) {
     isle = I; if (ctx.prewarm) return ctx.prewarm();   // biên dịch shader/tải texture phần mới (chia khung) trước khi tới gần
   }
   function stream() {
-    const p = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? ctx.camera.position : player.pos;
+    const p = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? (ctx.renderToWorld ? ctx.renderToWorld(ctx.camera.position, P) : ctx.camera.position) : player.pos;
     const [u, v] = toLocal(p.x, p.z), d = Math.max(0, isleDist(u, v));
     if (!isle && !building && d < LOAD) { building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; (ctx.slice ? ctx.slice(buildSteps()).then(ctx.settle) : Promise.resolve([...buildSteps()])).finally(() => { building = false; ctx.zoneBusy--; }); }   // dựng dần (smooth.js): mỗi khung ≤ ngân sách, không khựng 1,8 s
     else if (isle && d > UNLOAD) { spells.unbuild(); content.unbuild(); for (const x of extras) x.unbuild(); guide.unbuild(); ext.unbuild(); broom.unbuild(); life.unbuild(); for (const x of v3) x.unbuild(); for (const b of isle.castle.boxes) { const k = boxes.indexOf(b); if (k >= 0) boxes.splice(k, 1); } isle.dispose(); isle = null; }
@@ -208,7 +208,7 @@ export function createAcademy(ctx) {
   const OCC = { 'academy-alley': 0, 'alley-detail': 0, 'academy-forest': 0, 'acad-forest-detail': 0, 'academy-village': 0, 'acad-village-detail': 0, 'academy-pho2': -72, 'academy-pho-life': -72, 'academy-facade': 0, 'train-track': 0, 'train-stations': 0, 'train-consist': 0 };   // facade = chỉ mặt tường NGOÀI; tàu Pha Lê chạy ngoài tường thành   // số = u nhỏ nhất của camera để che (gần cổng sau u −106 thì thấy phố Sân Bắc qua cổng → giữ)
   const occ = { in: false, u: 0, scanT: 0 };
   function occlude(dt) {
-    const cp = ctx.camera.position, [u, v] = toLocal(cp.x, cp.z), B = CASTLE_BOX;
+    const cp = ctx.renderToWorld ? ctx.renderToWorld(ctx.camera.position, P) : ctx.camera.position, [u, v] = toLocal(cp.x, cp.z), B = CASTLE_BOX;
     occ.in = u > B.u0 + 2 && u < B.u1 - 2 && Math.abs(v) < B.hv - 2 && cp.y < BASE + 21 + 2.6; occ.u = u;
     if ((occ.scanT -= dt) > 0) return; occ.scanT = 1.618;
     for (const g of scene.children) if (g.name in OCC && !g.userData.occ) {

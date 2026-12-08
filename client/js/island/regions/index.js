@@ -158,8 +158,9 @@ export function createRegions(ctx) {
   // ---------- tải / dỡ theo chunk ----------
   const live = REGIONS.map(R => ({ R, B: BUILDERS[R.id](R), t1: null, t2: null, t2p: null }));
   function dropKit(arr) { arr.then(lists => lists.flat().forEach(im => { im.parent && im.parent.remove(im); im.dispose && im.dispose(); })); }
+  const _cw = new THREE.Vector3();
   function stream() {
-    const fly = (ctx.aircraft && ctx.aircraft.flying) || ctx.chute?.active || ride, p = fly ? ctx.camera.position : player.pos;
+    const fly = (ctx.aircraft && ctx.aircraft.flying) || ctx.chute?.active || ride, p = fly ? (ctx.renderToWorld ? ctx.renderToWorld(ctx.camera.position, _cw) : ctx.camera.position) : player.pos;
     for (const L of live) {
       const d = Math.max(0, Math.hypot(p.x - L.R.c[0], p.z - L.R.c[1]) - L.R.R);
       if (!L.t1 && d < T1_IN) { L.t1 = L.B.t1(); L.t1.group.position.set(L.R.c[0], 0, L.R.c[1]); const zoneName = 'region-' + L.R.id; L.t1.group.name = zoneName; const br = L.t1.group.userData.bakeRoot || L.t1.group; if (br !== L.t1.group) br.name = 'region-arch-' + L.R.id; scene.add(L.t1.group); if (L.R.id === 'coral') buildCoralDetail(ctx, L.t1.group, L.R); applyBaked(zoneName, br); (ctx.boxes = ctx.boxes || []).push(...L.t1.boxes); }

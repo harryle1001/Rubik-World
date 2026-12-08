@@ -94,7 +94,7 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
   }
 
   // ---------- cập nhật ----------
-  let vyPrev = 0, shake = 0, t = 0, veilT = 0, hold = 0, mgPrev = null, inPrev = null; let mv = 0; const lastP = new THREE.Vector3().copy(player.pos), lastCam = new THREE.Vector3().copy(camera.position), q = new THREE.Quaternion(), e3 = new THREE.Euler();
+  let vyPrev = 0, shake = 0, t = 0, veilT = 0, hold = 0, mgPrev = null, inPrev = null; let mv = 0; const lastP = new THREE.Vector3().copy(player.pos), lastCam = new THREE.Vector3().copy(camera.position).add(ctx.origin || new THREE.Vector3()), _camW = new THREE.Vector3(), q = new THREE.Quaternion(), e3 = new THREE.Euler();
   ctx.camShake = a => { shake = Math.max(shake, a); };   // juice.js: rung camera (rad, xoay nhẹ)
   const transition = () => { veil.style.transition = 'none'; veil.style.opacity = 1; veilT = 0.146; };
   // biên dịch shader/tải texture phần chưa vẽ lần nào quanh chỗ mới (smooth.js) trong lúc màn còn che
@@ -105,8 +105,9 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
     t += dt;
     // màn chuyển: camera nhảy xa (vào nhà, lên tầng, dịch chuyển) hoặc vào/ra mini game, toà nhà → che tối rồi mở dần (~0,4 s)
     const mgk = ctx.mgActive || null, ink = ctx.indoor ? ctx.indoor.floor : null;
-    if (camera.position.distanceToSquared(lastCam) > 21 * 21 || mgk !== mgPrev || ink !== inPrev) transition();
-    mgPrev = mgk; inPrev = ink; lastCam.copy(camera.position);
+    if (ctx.renderToWorld) ctx.renderToWorld(camera.position, _camW); else _camW.copy(camera.position);
+    if (_camW.distanceToSquared(lastCam) > 21 * 21 || mgk !== mgPrev || ink !== inPrev) transition();
+    mgPrev = mgk; inPrev = ink; lastCam.copy(_camW);
     // khu đang dựng/biên dịch shader (ctx.zoneBusy, smooth.js) ngay sau dịch chuyển: giữ màn tối (≤ φ³ ≈ 4,2 s) → không thấy khựng/hiện dở
     if (veilT > 0 && (veilT -= dt) <= 0) { if (ctx.zoneBusy > 0 && (hold += dt) < 4.236) veilT = 1e-3; else { hold = 0; veil.style.transition = 'opacity .382s ease-out'; veil.style.opacity = 0; } }
     ctx.veiled = veilT > 0;

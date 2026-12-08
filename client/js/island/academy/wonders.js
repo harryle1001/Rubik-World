@@ -277,13 +277,15 @@ export function create(ctx, magic, { toWorld, L, Y }) {
 
   const _v = new THREE.Vector3(), _w = new THREE.Vector3(), o2 = new THREE.Object3D(); o2.rotation.order = 'YXZ';
   let ghostTold = -99;
+  const _cw = new THREE.Vector3();
   function update(dt, t) {
     if (!W) return;
     U_T.value = t;
     const pp = ctx.player.pos, lu = pp.z - C0[1], lv = pp.x - C0[0], inCastle = Math.abs(pp.y - Y) < 6;
     const dHall = Math.hypot(lu - (Hh.u0 + Hh.u1) / 2, lv), dLib = Math.hypot(lu - (Lb.u0 + Lb.u1) / 2, lv - (Lb.v0 + Lb.v1) / 2), dCourt = Math.hypot(lu - FT.u, lv - FT.v);
     W.hall.visible = dHall < 55; W.lib.visible = dLib < 55; W.court.visible = dCourt < 89;
-    W.G.visible = Math.hypot(ctx.camera.position.x - C0[0], ctx.camera.position.z - C0[1]) < 377;
+    const camW = ctx.camWorld ? ctx.camWorld(_cw) : ctx.camera.position;
+    W.G.visible = Math.hypot(camW.x - C0[0], camW.z - C0[1]) < 377;
     if (!W.G.visible) return;
     // trần trời
     const wc = ctx.weather ? ctx.weather.cur : { c: 0, r: 0, bow: 0 }; W.CU.uCloud.value = wc.c; W.CU.uRain.value = wc.r; W.CU.uBow.value = wc.bow || 0;

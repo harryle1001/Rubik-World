@@ -87,9 +87,9 @@ export function createExterior(ctx, { Y, toLocal }) {
     for (const arr of [[ctx.boxes, boxes], [ctx.colliders, cols]]) for (const x of arr[1]) { const i = arr[0].indexOf(x); if (i >= 0) arr[0].splice(i, 1); }
     G = null; boxes = []; cols = []; kitMs = [];
   }
-  const hc = [C[0], C[1] - 30];
+  const hc = [C[0], C[1] - 30], _cw = new THREE.Vector3();
   function update(dt, t) {
-    if (!G) return; const cam = ctx.camera.position, near = Math.hypot(cam.x - hc[0], cam.z - hc[1]) < 144 + 89 && cam.y < 600;
+    if (!G) return; const cam = ctx.camWorld ? ctx.camWorld(_cw) : ctx.camera.position, near = Math.hypot(cam.x - hc[0], cam.z - hc[1]) < 144 + 89 && cam.y < 600;
     G.visible = near; if (!near) return;
     const sky = ctx.sky && ctx.sky.state, hr = sky ? sky.hour : 12, night = sky ? sky.night || 0 : 0;
     glow.visible = night > 0.25;

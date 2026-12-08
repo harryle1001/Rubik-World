@@ -36,11 +36,12 @@ export function createValley(ctx, C) {
   // 💤 khi ngủ
   const zc = document.createElement('canvas'); zc.width = zc.height = 64; const zg = zc.getContext('2d'); zg.font = '48px system-ui'; zg.textAlign = 'center'; zg.fillText('💤', 32, 48);
   const zz = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(zc), depthWrite: false })); zz.scale.set(1.3, 1.3, 1); dragon.add(zz);
-  let t = 0, lift = 0;
+  let t = 0, lift = 0; const _cw = new THREE.Vector3();
   return {
     root, dragon,
     update(dt, awake) {
-      const p = ctx.player.pos, near = Math.hypot(p.x - C[0], p.z - C[1]) < 233 || (ctx.camera.position.distanceTo(root.position) < 233);
+      const cp = ctx.renderToWorld ? ctx.renderToWorld(ctx.camera.position, _cw) : ctx.camera.position;
+      const p = ctx.player.pos, near = Math.hypot(p.x - C[0], p.z - C[1]) < 233 || (cp.distanceTo(root.position) < 233);
       root.visible = near; if (!near) return; t += dt;
       lift += ((awake ? 1 : 0) - lift) * Math.min(1, dt * 1.618);
       bodyM.scale.y = 1 + Math.sin(t * 1.3) * 0.04 * (1 - lift);
