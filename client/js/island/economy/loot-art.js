@@ -92,7 +92,28 @@ export function lootModel(id) {
 }
 
 // ---------- biểu tượng 2D chụp từ model (cùng ánh sáng toon, nền trong) ----------
-const icons = new Map(); let rig = null, snapLock = Promise.resolve();
+const icons = new Map(), rigMats = new WeakMap(); let rig = null, snapLock = Promise.resolve();
+// Bản vật liệu fog=false riêng cho rig chụp icon: tránh làm sai thuộc tính fog của vật liệu dùng chung trong cảnh chính (vd outlineMat)
+function rigMat(m) {
+  if (!m || !m.fog) return m;
+  let c = rigMats.get(m);
+  if (!c) {
+    c = m.clone();
+    c.fog = false;
+    c.userData = { ...(m.userData || {}), shared: true };
+    if (m.onBeforeCompile && m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) c.onBeforeCompile = m.onBeforeCompile;
+    if (m.customProgramCacheKey && m.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey) c.customProgramCacheKey = m.customProgramCacheKey;
+    rigMats.set(m, c);
+  }
+  return c;
+}
+function isolateRigMats(root) {
+  root.traverse(o => {
+    if (!o.material) return;
+    if (Array.isArray(o.material)) o.material = o.material.map(rigMat);
+    else o.material = rigMat(o.material);
+  });
+}
 function ensureRig() {
   const S = 96;
   if (!rig) {
@@ -104,6 +125,7 @@ function ensureRig() {
 }
 function renderRig(o, bs, renderer) {
   const r = ensureRig();
+  isolateRigMats(o);
   r.scene.add(o);
   const dist = bs.radius * 1.08 / Math.sin(15 * Math.PI / 180), v = bs.view || [0.62, 0.52, 0.58];
   r.cam.position.set(bs.center.x + dist * v[0], bs.center.y + dist * v[1], bs.center.z + dist * v[2]); r.cam.lookAt(bs.center); r.cam.updateMatrixWorld();
@@ -135,6 +157,7 @@ export function snapIcon(id, o, bs, renderer) {
 export function snapIconAsync(id, o, bs, renderer) {
   const run = async () => {
     const r = ensureRig();
+    isolateRigMats(o);
     r.scene.add(o);
     const dist = bs.radius * 1.08 / Math.sin(15 * Math.PI / 180), v = bs.view || [0.62, 0.52, 0.58];
     r.cam.position.set(bs.center.x + dist * v[0], bs.center.y + dist * v[1], bs.center.z + dist * v[2]); r.cam.lookAt(bs.center); r.cam.updateMatrixWorld();
@@ -143,12 +166,13 @@ export function snapIconAsync(id, o, bs, renderer) {
       let mats;
       try { renderer.setRenderTarget(r.rt); mats = renderer.compile(r.scene, r.cam); }
       finally { renderer.setRenderTarget(prev0); }
+      if (mats.size) await new Promise(res => setTimeout(res, 55));
       while (mats.size) {
         for (const m of mats) {
           const pg = renderer.properties.get(m).currentProgram;
           if (!pg || pg.isReady()) { if (pg) pg.getUniforms(); mats.delete(m); }
         }
-        if (mats.size) await new Promise(res => setTimeout(res, 16));
+        if (mats.size) await new Promise(res => setTimeout(res, 34));
       }
       const prev = renderer.getRenderTarget(), pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
       let read;

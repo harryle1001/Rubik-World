@@ -38,8 +38,9 @@ export function createPerf(ctx) {
   const { scene, camera } = ctx, list = [], ins = [], pts = [];
   // mục giữ theo vật (WeakMap): vật rời cảnh → bỏ khỏi danh sách (không giữ cả khu đã dỡ trong bộ nhớ); gắn lại → lần quét sau đưa vào lại
   const back = new WeakMap(), keep = (arr, e) => { let a = back.get(e.o); if (!a) back.set(e.o, a = []); a.push([arr, e]); arr.push(e); };
+  let regCount = 0;
   function register(o) {
-    const ud = o.userData; if (ud._pf) return; ud._pf = 1;
+    const ud = o.userData; if (ud._pf) return; ud._pf = 1; regCount++;
     if (o.isPoints && o.geometry && o.geometry.attributes.position) { keep(pts, { o, ver: -1, h: false }); return; }
     if (!(o.isMesh)) return;
     const g = o.geometry; if (!g || !g.attributes.position) return;
@@ -119,7 +120,7 @@ export function createPerf(ctx) {
   }
   let half = 0;
   function thaw() {   // vật đã đóng băng bị dời/xoay/đổi cỡ (hoặc gỡ khỏi cảnh) → trả về tự cập nhật; mỗi khung xét 1 phần danh sách
-    const n = frozen.length, step = (ctx.qualityLevel || 0) >= 2 ? Math.max(4, Math.ceil(n / 150)) : 4;
+    const n = frozen.length, step = Math.max(8, Math.ceil(n / 100));
     half = (half + 1) % step;
     for (let i = n - 1 - half; i >= 0; i -= step) {
       const e = frozen[i], o = e.o;
@@ -216,5 +217,5 @@ export function createPerf(ctx) {
       else hide(o, d > Math.max(FAR_MIN, FAR_K * e.r) * k);
     }
   }
-  return { update, scan, list, frozen, splitQ };
+  return { update, scan, list, frozen, splitQ, get regCount() { return regCount; } };
 }

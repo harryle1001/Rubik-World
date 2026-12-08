@@ -308,13 +308,10 @@ window.__trailerStepScene = (sceneId, localT, dt = 1 / 60) => {
 };
 }
 function warm() {
-  const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer); let pw; try { const mats = renderer.compile(scene, camera); pw = new Promise(res => { const chk = () => { const t0 = performance.now(); for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) { if (pg) pg.getUniforms(); mats.delete(m); if (performance.now() - t0 > 12) break; } } if (mats.size) setTimeout(chk, 10); else res(); }; chk(); }); } catch (e) { pw = Promise.resolve(); }   // như compileAsync nhưng bỏ qua vật liệu bị huỷ giữa chừng (three: currentProgram undefined → lỗi isReady)
-  renderer.setRenderTarget(rt);
-  // biên dịch với render target hậu kỳ (đúng biến thể shader); tải sẵn texture lên GPU (biển chữ canvas, model): lần đầu vật vào khung hình không phải chờ tải ảnh
   const T = new Set(); scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) T.add(v); } });
   for (const t of T) renderer.initTexture(t);
-  // biên dịch luôn shadow depth + các uniform còn lại qua prewarm dưới màn che
-  return Promise.all([pw, ctx.prewarm ? ctx.prewarm(scene, false) : null]);
+  // biên dịch toàn bộ biến thể shader + bóng đổ + uniform qua smooth.prewarm(scene, true) (chạy chia khung dưới màn che, tránh hỏi isReady() quá sớm gây kẹt IPC)
+  return ctx.prewarm ? ctx.prewarm(scene, true) : Promise.resolve();
 }
 const detail = ctx.detailLayer = createDetailLayer(ctx); // lớp chi tiết đợt 2 theo mức chất lượng (detail-layer.js)
 createDetailN1(ctx, school); // dựng '<khu>-detail' cho B, C, D, K khi thị trấn sẵn sàng (detail/n1.js)
@@ -388,8 +385,8 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   // làm ngay sau khi trường dựng xong + nhân vật đã nạp, khi màn che còn phủ (người chơi không thấy khựng), rồi mới mở màn che
   // biên dịch ĐÚNG biến thể: cảnh vẽ vào render target hậu kỳ (warm()). Sau đó: mỗi 1,6 s, nếu cảnh có vật mới (khu/model nạp thêm,
   // đèn đêm bật…) → biên dịch trước phần mới.
-  if (!ctx.warmed && school.ready && (player.hero || player.heroFailed) && (ctx.warmT = (ctx.warmT || 0) + dt) > 0.382) { ctx.warmed = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob); warm().finally(() => { loading.end(wj); requestAnimationFrame(() => requestAnimationFrame(() => loading.lift())); }); setTimeout(() => loading.lift(), 8000); }   // máy chậm: tối đa 8 s rồi mở màn che
-  else if (ctx.warmed && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + Math.floor(perf.list.length / 32) + ':' + (sky.state.night > 0.5) + ':' + (post.direct ? 1 : 0) + ':' + (renderer.shadowMap.enabled ? 1 : 0); if (sig !== ctx.warmSig && !ctx.mgActive) { const p0 = ctx.warmSig ? ctx.warmSig.split(':') : null, ns = sig.split(':'), full = !!(p0 && (p0[2] !== ns[2] || p0[3] !== ns[3] || p0[4] !== ns[4])); ctx.warmSig = sig; ctx.prewarm(scene, full); } }   // chỉ phần CHƯA biên dịch, chia nhiều khung (smooth.js); đổi đêm/ngày/render-target/bóng: xét lại hết (biến thể mới)   // đang chơi mini game: không biên dịch đồ của game (thoát game dispose vật liệu giữa lúc compileAsync → lỗi isReady)
+  if (!ctx.warmed && school.ready && (player.hero || player.heroFailed) && (ctx.warmT = (ctx.warmT || 0) + dt) > 0.382) { ctx.warmed = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob); warm().finally(() => { loading.end(wj); requestAnimationFrame(() => requestAnimationFrame(() => loading.lift())); }); setTimeout(() => loading.lift(), 15000); }   // máy chậm: tối đa 15 s rồi mở màn che
+  else if (ctx.warmed && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + (perf.regCount || 0) + ':' + (sky.state.night > 0.5) + ':' + (post.direct ? 1 : 0) + ':' + (renderer.shadowMap.enabled ? 1 : 0); if (sig !== ctx.warmSig && !ctx.mgActive) { const p0 = ctx.warmSig ? ctx.warmSig.split(':') : null, ns = sig.split(':'), full = !!(p0 && (p0[2] !== ns[2] || p0[3] !== ns[3] || p0[4] !== ns[4])); ctx.warmSig = sig; ctx.prewarm(scene, full); } }   // chỉ phần CHƯA biên dịch, chia nhiều khung (smooth.js); đổi đêm/ngày/render-target/bóng: xét lại hết (biến thể mới)   // đang chơi mini game: không biên dịch đồ của game (thoát game dispose vật liệu giữa lúc compileAsync → lỗi isReady)
   // bóng đổ thưa (điện thoại): vẽ lại bản đồ bóng mỗi 2 khung (cây/nhà đứng yên; người/xe ở 30 Hz vẫn mượt) → pass bóng tốn ½
   if (ctx.shadowHold || ctx.shadowsOff) { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false; }   // trong không gian kín hoặc L>=3: bỏ qua pass bóng, giữ shader không biên dịch lại
   else if (CFG.isMobile) { renderer.shadowMap.autoUpdate = false; if ((ctx.shF = (ctx.shF || 0) + 1) % 2 === 1) renderer.shadowMap.needsUpdate = true; }
