@@ -117,3 +117,12 @@ export const TITLES_EXTRA = [
   { id: 'rev', n: 'Chăm ôn bài', d: 'Ôn lại đúng 5 câu từng sai', test: (L, P) => (P.revOk | 0) >= 5 },
   { id: 'all', n: 'Ham học 5 môn', d: 'Trả lời đúng ít nhất 1 câu mỗi môn', test: L => ['toan', 'tv', 'kh', 'lsdl', 'ta'].every(s => L[s].ok > 0) },
 ];
+
+// Điều kiện mở khoá mềm 4 vùng ngoài khơi: Lv theo Fibonacci (2 · 3 · 5 · 8) hoặc xong Chương cốt truyện tương ứng.
+// Rừng Thiên Định giữ cơ chế tự tìm; ?unlockAll mở toàn bộ cho bot/QA kiểm thử.
+export const REGION_UNLOCKS = {
+  snow:    { id: 'snow',    lv: 2, ch: 1, label: 'Cấp 2 hoặc xong Chương 1', how: 'Nhặt giọt màu và giải đố cùng Coach Ru ở Trường Rubik (Chương 1) để lên Cấp 2 (63 XP).' },
+  coral:   { id: 'coral',   lv: 3, ch: 2, label: 'Cấp 3 hoặc xong Chương 2', how: 'Hoàn thành Chương 2 ở Thị trấn hoặc giải câu đố & chơi mini game để lên Cấp 3.' },
+  village: { id: 'village', lv: 5, ch: 4, label: 'Cấp 5 hoặc xong Chương 4', how: 'Hoàn thành Chương 4 tại Học viện Pha Lê hoặc tích lũy XP lên Cấp 5.' },
+  future:  { id: 'future',  lv: 8, ch: 6, label: 'Cấp 8 hoặc xong Chương 6', how: 'Hoàn thành Chương 6 ở Thung lũng Rồng hoặc tích lũy XP lên Cấp 8.' },
+};

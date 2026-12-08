@@ -146,12 +146,12 @@ body.rs-modal #bMap{display:none}`;
     for (const e of EXTRA) L.push({ n: e.name.toUpperCase(), x: (e.r[0] + e.r[2]) / 2, z: (e.r[1] + e.r[3]) / 2, big: 2 });
     for (const t of TEMPLES) L.push({ n: t.name, x: t.x, z: t.z, ic: '⛩️' });
     if (ctx.destiny) L.push(...ctx.destiny.places());
-    if (ctx.eggs && ctx.eggs.spots) for (const q of ctx.eggs.spots()) if (!q.hide) L.push({ n: q.n, x: q.x, z: q.z, ic: q.ic, spot: true });
+    if (ctx.eggs && ctx.eggs.spots) for (const q of ctx.eggs.spots()) if (!q.hide && !(ctx.regionLockedAt && ctx.regionLockedAt(q.x, q.z))) L.push({ n: q.n, x: q.x, z: q.z, ic: q.ic, spot: true });
     { const t = ctx.story && ctx.story.state().started && ctx.story.target(); if (t) L.push({ n: '🧩 Nhiệm vụ cốt truyện', x: t[0], z: t[1], ic: '🧩' }); }   // story/: điểm cần tới tiếp theo
-    if (ctx.glider) for (const q of ctx.glider.spots()) L.push({ n: q.n, x: q.x, z: q.z, ic: q.ic });   // bệ lượn 🪁 (glider.js)
+    if (ctx.glider) for (const q of ctx.glider.spots()) if (!(ctx.regionLockedAt && ctx.regionLockedAt(q.x, q.z))) L.push({ n: q.n, x: q.x, z: q.z, ic: q.ic });   // bệ lượn 🪁 (glider.js)
     // mốc do phần khác đăng ký (ctx.mapPlaces: hải đăng…); mốc ngoài khung bản đồ → ghim ở mép gần nhất kèm ghi chú q.far
     const V = ctx.mapBounds || B;
-    for (const q of ctx.mapPlaces || []) { const x = Math.max(V.x0 + 13, Math.min(V.x1 - 13, q.x)), z = Math.max(V.z0 + 13, Math.min(V.z1 - 13, q.z)), out = x !== q.x || z !== q.z; L.push({ n: out && q.far ? `${q.n} (${q.far})` : q.n, x, z, ic: q.ic }); }
+    for (const q of ctx.mapPlaces || []) { if (ctx.regionLockedAt && ctx.regionLockedAt(q.x, q.z)) continue; const x = Math.max(V.x0 + 13, Math.min(V.x1 - 13, q.x)), z = Math.max(V.z0 + 13, Math.min(V.z1 - 13, q.z)), out = x !== q.x || z !== q.z; L.push({ n: out && q.far ? `${q.n} (${q.far})` : q.n, x, z, ic: q.ic }); }
     const sc = ctx.school; if (!sc) return L;
     if (sc.gate) L.push({ n: 'Cổng trường', x: sc.gate[0], z: sc.gate[1], ic: '🏫' });
     const RS = sc.RS;
@@ -215,11 +215,13 @@ body.rs-modal #bMap{display:none}`;
 
   function toggle(v = !open) {
     if (v && !open && ctx.mapHook && ctx.mapHook()) return;   // nơi khác (vd. nội thất Học viện) tự mở bản đồ riêng
-    if (v === open) return; open = v; ctx.mapOpen = v; root.hidden = !v; tip = null;
+    if (v === open) return; open = v; ctx.mapOpen = v; root.hidden = !v; tip = null; document.body.classList.toggle('fxMap', open);
     if (v) {
       ctx.sfx && ctx.sfx('ui');
+      ctx.regionUnlock && ctx.regionUnlock.check && ctx.regionUnlock.check();
       if (!baseDone || (!baseTown && ctx.school && ctx.school.RS)) buildBase();
-      placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
+      placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né
+      focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
     } else ctx.player.frozen = frozenBefore;
   }
 
@@ -233,6 +235,40 @@ body.rs-modal #bMap{display:none}`;
   function text(t, x, y, size, fill = '#fff', stroke = '#3a2a16') {
     g.font = `900 ${size}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     g.lineWidth = Math.max(3, size / 4); g.strokeStyle = stroke; g.strokeText(t, x, y); g.fillStyle = fill; g.fillText(t, x, y);
+  }
+  function drawMist(id, wx, wz, worldR, label, sub, unlocked, unlockedAt, tipText, free) {
+    const age = unlocked && unlockedAt ? (Date.now() - unlockedAt) / 1000 : 99;
+    if (unlocked && age > 1.618) return;
+    const alpha = unlocked ? Math.max(0, 1 - age / 1.618) : 1;
+    const X = sx(wx), Y = sy(wz), Rpx = Math.max(26, worldR * zoom * (1 + (1 - alpha) * 0.45));
+    const t = performance.now() * 0.0004;
+    g.save();
+    g.globalAlpha = alpha;
+    const gr = g.createRadialGradient(X, Y, Rpx * 0.15, X, Y, Rpx * 1.25);
+    gr.addColorStop(0, 'rgba(232, 243, 249, 0.92)');
+    gr.addColorStop(0.618, 'rgba(205, 224, 236, 0.78)');
+    gr.addColorStop(1, 'rgba(186, 210, 224, 0)');
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(X, Y, Rpx * 1.25, 0, Math.PI * 2); g.fill();
+    for (let k = 0; k < 5; k++) {
+      const a = k * 2.39996 + t * (k % 2 ? 0.35 : -0.25);
+      const px = X + Math.cos(a) * Rpx * 0.38, py = Y + Math.sin(a) * Rpx * 0.32;
+      g.fillStyle = 'rgba(245, 250, 255, 0.52)';
+      g.beginPath(); g.arc(px, py, Rpx * (0.34 + (k % 3) * 0.06), 0, Math.PI * 2); g.fill();
+    }
+    if (!unlocked) {
+      bubble(X, Y, '🔒', 15, '#c9a24a');
+      const fs = Math.round(Math.max(12, Math.min(20, zoom * 8.5)));
+      if (free) {
+        g.font = `900 ${fs}px system-ui`;
+        const hw = Math.max(g.measureText(label).width, sub ? g.measureText(sub).width : 0) / 2 + 6;
+        free(X, Y + 14, hw, 34);
+      }
+      text(label, X, Y + 26, fs, '#fff3d6');
+      if (sub) text(sub, X, Y + 26 + fs * 1.05, Math.max(11, Math.min(15, fs - 3)), '#ffe08a');
+      icons.push({ x: X, y: Y, t: tipText || `${label} · ${sub || 'Chưa mở khoá'}`, regionId: id });
+    }
+    g.restore();
   }
   // ---------- Câu chào riêng khi bước vào từng khu (thay câu "Chào mừng đến Trường Rubik" lặp lại) ----------
   const GREET = {
@@ -273,9 +309,10 @@ body.rs-modal #bMap{display:none}`;
     icons = []; const taken = [];
     for (const el of root.querySelectorAll('.bar button, .x, .zoom, .hint')) { const r = el.getBoundingClientRect(), o = cv.getBoundingClientRect(); if (r.width) taken.push([r.left - o.left + r.width / 2, r.top - o.top + r.height / 2, r.width / 2 + 3, r.height / 2 + 3]); }
     taken.push([58, h - 110, 52, 52]);   // la bàn
+    taken.push([w / 2, h - 18, w / 2, 22]);   // viền khung dưới
     const topSafe = Math.max(30, ...taken.filter(q => q[1] < h / 3).map(q => q[1] + q[3]));
     const free = (x, y, r, rh = r) => { for (const q of taken) if (Math.abs(q[0] - x) < q[2] + r && Math.abs(q[1] - y) < q[3] + rh) return false; taken.push([x, y, r, rh]); return true; }; // chống chồng chữ/biểu tượng
-    for (const f of ctx.mapLayers || []) f({ g, sx, sy, zoom, text, bubble, icons, free });   // lớp thêm: vùng ngoài khơi (regions/index.js)
+    for (const f of ctx.mapLayers || []) f({ g, sx, sy, zoom, text, bubble, icons, free, drawMist: (...a) => drawMist(...a, free) });   // lớp thêm: vùng ngoài khơi (regions/index.js)
     // địa danh
     if (opts.places) for (const L of placeList) {
       if (!inView(L.x, L.z, 200) || !near(L.x, L.z)) continue; const X = sx(L.x), Y = sy(L.z);
@@ -321,7 +358,14 @@ body.rs-modal #bMap{display:none}`;
     }
   }
   function wrap(t, maxW) { const out = []; let cur = ''; for (const wd of t.split(' ')) { const s = cur ? cur + ' ' + wd : wd; if (g.measureText(s).width > maxW && cur) { out.push(cur); cur = wd; } else cur = s; } if (cur) out.push(cur); return out; }
-  function pick(x, y) { let best = null, bd = 22; for (const q of icons) { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q; } } tip = best; best && ctx.sfx && ctx.sfx('ui'); }
+  function pick(x, y) {
+    let best = null, bd = 22;
+    for (const q of icons) { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q; } }
+    if (best && best.regionId && tip && tip.regionId === best.regionId && ctx.regionUnlock && ctx.regionUnlock.openGuide) {
+      tip = null; ctx.regionUnlock.openGuide(best.regionId); return;
+    }
+    tip = best; best && ctx.sfx && ctx.sfx('ui');
+  }
   // khung giấy viền nét đứt + la bàn
   function frame(w, h) {
     const m = 10; g.lineWidth = 14; g.strokeStyle = '#f3dfa6'; g.strokeRect(m - 3, m - 3, w - 2 * m + 6, h - 2 * m + 6);

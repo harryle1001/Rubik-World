@@ -15,12 +15,72 @@ import { ISLAND_R, MEADOWS, ACADEMY } from '../layout.js';
 import { TOWERS, CASTLE_L, BASE_Y, toWorld as acadW, R_BOUND } from '../academy/plan.js';
 import { applyBaked } from '../baked.js';
 import { freeAll } from '../free.js';
+import { REGION_UNLOCKS } from '../story/data.js';
 
 const T1_IN = 377, T1_OUT = 610, T2_IN = 144, T2_OUT = 233, SEEN_KEY = 'rs.regions.seen';
+const UNLOCK_KEY = 'island.regions.unlocked';
+const UNLOCK_ALL = /(?:^|[?&])unlockAll(?:=|&|$)/.test(location.search);
 
 export function createRegions(ctx) {
   const { terrain, scene, player } = ctx, W = 0;
   const base = terrain.heightAt;
+  // ---------- mở khoá vùng theo tiến trình (Lv Fibonacci 2·3·5·8 hoặc xong Chương) ----------
+  let unlocked = {}, owner = null, gates = [], hookedAcc = false;
+  const getLv = () => (ctx.account && ctx.account.profile && ctx.account.profile.level) || 1;
+  const getCh = () => { const st = ctx.story && ctx.story.state && ctx.story.state(); return st ? (st.ch | 0) : ((ctx.account && ctx.account.profile && ctx.account.profile.story && ctx.account.profile.story.ch) | 0); };
+  const reqOf = id => REGION_UNLOCKS[id] || null;
+  const meetsReq = id => { const q = reqOf(id); return !q || getLv() >= q.lv || getCh() >= q.ch; };
+  const isUnlocked = id => UNLOCK_ALL || !!unlocked[id] || meetsReq(id);
+  const saveUnlocks = () => {
+    try { localStorage.setItem(UNLOCK_KEY, JSON.stringify({ owner, items: unlocked })); } catch (e) {}
+    const p = ctx.account && ctx.account.profile;
+    if (p) { p.unlockedRegions = Object.assign({}, unlocked); ctx.account.save && ctx.account.save(); }
+  };
+  const syncGates = () => { for (const gt of gates) gt.group.visible = !isUnlocked(gt.R.id); };
+  function checkUnlocks(silent = false) {
+    if (!ctx.account || !ctx.account.profile) return;
+    const newly = [];
+    for (const R of REGIONS) {
+      if (!unlocked[R.id] && meetsReq(R.id)) { unlocked[R.id] = Date.now(); newly.push(R); }
+    }
+    if (!newly.length) return;
+    saveUnlocks(); syncGates();
+    if (silent || !ctx.warmed) return;
+    const one = newly.length === 1, R0 = newly[0], q0 = reqOf(R0.id);
+    ctx.juice && ctx.juice('unlock', { text: one ? `🔓 Mở khoá ${R0.name}!` : `🔓 Mở khoá ${newly.length} vùng mới!` });
+    ctx.feel && ctx.feel.unlockBanner && ctx.feel.unlockBanner(
+      one ? `${R0.icon} ${R0.name}` : `${newly.length} vùng mới`,
+      one ? `Đạt ${q0.label}` : newly.map(r => `${r.icon} ${r.name}`).join(' · ')
+    );
+    ctx.toast && ctx.toast(
+      one
+        ? `🔓 <b>Đã mở khoá ${R0.icon} ${R0.name}!</b> Em có thể qua ${R0.link === 'bridge' ? 'cầu' : 'bến thuyền'} để khám phá ngay.`
+        : `🔓 <b>Đã mở khoá ${newly.length} vùng mới:</b> ${newly.map(r => `${r.icon} ${r.name}`).join(', ')}!`,
+      7000
+    );
+  }
+  function loadUnlocks() {
+    const p = ctx.account && ctx.account.profile, name = (ctx.account && ctx.account.name) || 'Khách';
+    let ls = {}; try { ls = JSON.parse(localStorage.getItem(UNLOCK_KEY) || '{}'); } catch (e) {}
+    const localItems = ls && (!ls.owner || ls.owner === name) && ls.items ? ls.items : {};
+    const profItems = (p && p.unlockedRegions) || {};
+    owner = name;
+    unlocked = Object.assign({}, localItems, profItems);
+    const needSave = p && (!p.unlockedRegions || Object.keys(localItems).some(k => !profItems[k]));
+    checkUnlocks(true);
+    if (needSave) saveUnlocks();
+    syncGates();
+  }
+  const hookAcc = () => {
+    if (hookedAcc || !ctx.account) return;
+    hookedAcc = true;
+    ctx.account.onChange(acc => {
+      if (!acc || !acc.profile) { owner = null; unlocked = {}; syncGates(); return; }
+      if (acc.name !== owner) loadUnlocks(); else checkUnlocks(false);
+    });
+    if (ctx.account.profile) loadUnlocks();
+  };
+  hookAcc();
   // ---------- độ cao ----------
   terrain.heightAt = (x, z) => { for (const R of REGIONS) { const dx = x - R.c[0], dz = z - R.c[1]; if (dx * dx + dz * dz < (R.span + 21) ** 2) return Math.max(base(x, z), R.h(dx, dz)); } return base(x, z); };
   const H = terrain.heightAt;
@@ -36,6 +96,23 @@ export function createRegions(ctx) {
   }
   // CẦU: mặt cầu cong nhẹ (vồng 5 m giữa nhịp), rộng 5 m, lan can, trụ mỗi 13 m, đèn mỗi 21 m
   const BR_W = 2.5;
+  const makeGate = (R, w, yBase, zPos) => {
+    const req = reqOf(R.id), gate = new THREE.Group(); gate.name = 'nature-gate-' + R.id;
+    const gb = new Batch();
+    for (const sd of [-1, 1]) gb.cyl(sd * (w - 0.14), yBase, zPos, 0.12, 1.9, '#6e4a30', 6);
+    gb.box(-w + 0.08, w - 0.08, yBase + 0.95, yBase + 1.22, zPos - 0.08, zPos + 0.08, '#f0a23a');
+    for (let k = -2; k <= 2; k += 2) gb.box(k * (w * 0.34) - 0.18, k * (w * 0.34) + 0.18, yBase + 0.94, yBase + 1.23, zPos - 0.09, zPos + 0.09, '#fff3d6');
+    const barM = new THREE.Mesh(gb.build(), matV()); barM.name = 'nature-gate-bar-' + R.id; gate.add(barM);
+    const mist = new THREE.Mesh(
+      new THREE.PlaneGeometry(w * 2, 2.6),
+      new THREE.MeshBasicMaterial({ color: '#c8e8ff', transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false })
+    );
+    mist.name = 'nature-gate-mist-' + R.id; mist.position.set(0, yBase + 1.35, zPos + 0.12); gate.add(mist);
+    const sp = sign(`🔒 ${R.icon} Mở ở ${req ? req.label : 'cấp cao hơn'}`, 5.8);
+    sp.position.set(0, yBase + 2.35, zPos); gate.add(sp);
+    gate.visible = !isUnlocked(R.id);
+    return gate;
+  };
   for (const k of links.filter(q => q.type === 'bridge')) {
     const a0 = Math.hypot(...k.A) - 8, a1 = Math.hypot(...k.B) + 8, y0 = H(k.D[0] * a0, k.D[1] * a0) + 0.1, y1 = H(k.D[0] * a1, k.D[1] * a1) + 0.1;
     const deckY = a => { const t = (a - a0) / (a1 - a0); return y0 + (y1 - y0) * t + 5 * Math.sin(Math.PI * t); };
@@ -50,7 +127,10 @@ export function createRegions(ctx) {
     for (let s = 8; s <= len; s += 21) { const y = deckY(a0 + s); b.cyl(BR_W + 0.3, y, s, 0.07, 2.6, '#3a3344', 5); glow.box(BR_W + 0.1, BR_W + 0.5, y + 2.6, y + 3, s - 0.2, s + 0.2, '#ffe3a0'); }
     const g = new THREE.Group(); g.position.set(k.D[0] * a0, 0, k.D[1] * a0); g.rotation.y = Math.atan2(k.D[0], k.D[1]); g.name = 'region-bridge-' + k.R.id;
     const m = new THREE.Mesh(b.build(), matV()); m.castShadow = m.receiveShadow = true; g.add(m, new THREE.Mesh(glow.build(), mat('lampGlow')));
-    const sp = sign(`🌉 Cầu ra ${k.R.name}`); sp.position.set(0, deckY(a0) + 4.2, 3); g.add(sp); scene.add(g);
+    const sp = sign(`🌉 Cầu ra ${k.R.name}`, 7.0); sp.position.set(0, deckY(a0) + 5.2, 2); g.add(sp);
+    const gateZ = 6, gate = makeGate(k.R, BR_W, deckY(a0 + gateZ), gateZ); g.add(gate);
+    gates.push({ R: k.R, type: 'bridge', group: gate, D: k.D, N: k.N, w: BR_W, aBlock: a0 + gateZ - 0.7, aPush: a0 + gateZ - 1.5, aEnd: a1, pos: [k.D[0] * (a0 + gateZ), k.D[1] * (a0 + gateZ)] });
+    scene.add(g);
   }
   // BẾN THUYỀN: cầu tàu ở đảo chính (từ bờ ra 21 m quá chỗ nước sâu) + cầu tàu ở vùng; thuyền CC0 (Kenney) chở khách qua lại
   const PIER_Y = 1.6, PW = 1.5, boats = [];
@@ -64,7 +144,12 @@ export function createRegions(ctx) {
       for (const sd of [-1, 1]) b.box(sd * PW - 0.06, sd * PW + 0.06, PIER_Y + 0.8, PIER_Y + 0.9, 0, len, '#6e4a30');
       const g = new THREE.Group(); g.position.set(k.D[0] * s0, 0, k.D[1] * s0); g.rotation.y = Math.atan2(k.D[0], k.D[1]); g.name = 'region-pier-' + k.R.id;
       const m = new THREE.Mesh(b.build(), matV()); m.castShadow = m.receiveShadow = true; g.add(m);
-      const sp = sign(lbl, 6.5); sp.position.set(0, PIER_Y + 3.4, s1 === pa1 ? 3 : len - 3); g.add(sp); scene.add(g);
+      const sp = sign(lbl, 6.5); sp.position.set(0, PIER_Y + 3.4, s1 === pa1 ? 3 : len - 3); g.add(sp);
+      if (s1 === pa1) {
+        const gateZ = Math.max(4, len - 5), gate = makeGate(k.R, PW, PIER_Y, gateZ); g.add(gate);
+        gates.push({ R: k.R, type: 'boat', group: gate, D: k.D, N: k.N, w: PW, aBlock: s0 + gateZ - 0.7, aPush: s0 + gateZ - 1.5, aEnd: s1, pos: [k.D[0] * (s0 + gateZ), k.D[1] * (s0 + gateZ)] });
+      }
+      scene.add(g);
     }
     const ends = [[k.D[0] * (pa1 + 4), k.D[1] * (pa1 + 4)], [k.D[0] * (pb1 - 4), k.D[1] * (pb1 - 4)]];
     const bt = { k, ends, at: 0, t: 0, dir: 0, mesh: null, yaw: Math.atan2(k.D[0], k.D[1]), land: [[k.D[0] * (pa1 - 2), k.D[1] * (pa1 - 2)], [k.D[0] * (pb1 + 2), k.D[1] * (pb1 + 2)]], len: Math.hypot(ends[1][0] - ends[0][0], ends[1][1] - ends[0][1]) };
@@ -85,11 +170,13 @@ export function createRegions(ctx) {
     inside: (x, z) => { const [u, v] = FR.toLocal(x, z); return Math.abs(v - FUT_RW.v) < FUT_RW.hw + 21 && Math.abs(u) < FUT_RW.hl + 13; } });
   // vùng bay, vùng bơi, tên vùng
   (ctx.flyZones = ctx.flyZones || []).push((x, z) => {
-    for (const R of REGIONS) { if (Math.hypot(x - R.c[0], z - R.c[1]) < R.R + 233) return true; const t = Math.max(0, Math.min(Math.hypot(...R.c), (x * R.c[0] + z * R.c[1]) / Math.hypot(...R.c))), L = Math.hypot(...R.c); if (Math.hypot(x - R.c[0] / L * t, z - R.c[1] / L * t) < 144) return true; }   // + hành lang bay 288 m
+    for (const R of REGIONS) { if (!isUnlocked(R.id)) continue; if (Math.hypot(x - R.c[0], z - R.c[1]) < R.R + 233) return true; const L = Math.hypot(...R.c), t = Math.max(0, Math.min(L, (x * R.c[0] + z * R.c[1]) / L)); if (Math.hypot(x - R.c[0] / L * t, z - R.c[1] / L * t) < 144) return true; }   // + hành lang bay 288 m
     return false;
   });
-  const prevSwim = ctx.swimZone; ctx.swimZone = (x, z) => !!regionAt(x, z, 89) || (prevSwim ? prevSwim(x, z) : false);
+  const prevSwim = ctx.swimZone; ctx.swimZone = (x, z) => regionAt(x, z, 89) ? true : prevSwim ? prevSwim(x, z) : false;
   const prevZone = ctx.zoneAt; ctx.zoneAt = (x, z) => { const R = regionAt(x, z, 8); return R ? R.name : prevZone ? prevZone(x, z) : null; };
+  ctx.regionUnlocked = id => isUnlocked(id);
+  ctx.regionLockedAt = (x, z) => { const R = regionAt(x, z, 8); return R && !isUnlocked(R.id) ? R : null; };
   // vật cản cao cho máy bay: tháp lâu đài Học viện (không nằm trong ctx.boxes) — aircraft.js nâng trần bay khi bay qua
   { const TW = [...TOWERS.map(([u, v, r, h, roof]) => [...acadW(u, v), r + 3, BASE_Y + h + roof]), [...acadW(CASTLE_L.astro.u, CASTLE_L.astro.v), CASTLE_L.astro.r + 3, BASE_Y + CASTLE_L.astro.h + CASTLE_L.astro.roof]];
     const prevTop = ctx.skyTop, AC = ACADEMY.c, RB = R_BOUND;
@@ -109,10 +196,38 @@ export function createRegions(ctx) {
 #regCard .cd{width:min(100%,520px);max-height:calc(100% - 26px);overflow:auto;box-sizing:border-box;background:#fff8ec;color:#3a2a1a;border-radius:21px;padding:21px;border-top:8px solid #3f8a73;font-family:system-ui}
 #regCard .tg{margin:0;font:700 13px system-ui;opacity:.62}#regCard h3{margin:5px 0 8px;font-size:21px}#regCard p{font-size:16px;line-height:1.5;margin:8px 0 13px}
 #regCard .ch{display:grid;gap:8px}#regCard button{padding:13px;border-radius:13px;border:2px solid transparent;background:#efe3cc;font:700 16px system-ui;color:#3a2a1a;cursor:pointer;text-align:left}
-#regCard button.ok{background:#c9efc9;border-color:#3fa36b}#regCard button.bad{background:#ffd0c8;border-color:#d2553f}#regCard .x{margin-top:13px;width:100%;text-align:center;background:#f0a23a}`;
+#regCard button.ok{background:#c9efc9;border-color:#3fa36b}#regCard button.bad{background:#ffd0c8;border-color:#d2553f}#regCard .x{margin-top:13px;width:100%;text-align:center;background:#f0a23a}
+#regGuide{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:#0a1a2acc;padding:13px}#regGuide[hidden]{display:none}
+#regGuide .cd{width:min(100%,377px);max-height:calc(100% - 26px);overflow:auto;box-sizing:border-box;background:#fff8ec;color:#3a2a1a;border-radius:21px;padding:21px;border-top:8px solid #f0a23a;box-shadow:0 13px 34px #0008;font:16px/1.5 system-ui}
+#regGuide .tg{margin:0;font:700 13px system-ui;opacity:.7}#regGuide h3{margin:5px 0 8px;font-size:21px}#regGuide p{margin:8px 0;font-size:15px}
+#regGuide .prg{background:#f3e3c3;border-radius:13px;padding:10px 13px;margin:10px 0;font-size:14px}#regGuide .bar{height:8px;border-radius:5px;background:#e2cfa6;overflow:hidden;margin:6px 0 8px}#regGuide .bar u{display:block;height:100%;background:linear-gradient(90deg,#f0a23a,#3fa36b)}
+#regGuide .row{display:grid;gap:8px;margin-top:13px}#regGuide button{min-height:44px;padding:10px 16px;border-radius:13px;border:0;background:#efe3cc;font:800 15px system-ui;color:#3a2a1a;cursor:pointer}#regGuide button.pri{background:#f0a23a;color:#2a1a0a}`;
   document.head.appendChild(css);
   const card = document.createElement('div'); card.id = 'regCard'; card.hidden = true; document.body.appendChild(card);
+  const guideBox = document.createElement('div'); guideBox.id = 'regGuide'; guideBox.hidden = true; document.body.appendChild(guideBox);
   const close = () => { card.hidden = true; document.body.classList.remove('rs-modal'); player.frozen = false; };
+  const closeGuide = () => { if (guideBox.hidden) return; guideBox.hidden = true; document.body.classList.remove('rs-modal'); player.frozen = !!ctx.mapOpen; };
+  addEventListener('keydown', e => {
+    if (guideBox.hidden) return;
+    if (e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeGuide(); }
+    else if (e.code === 'KeyM') { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  guideBox.addEventListener('click', e => { if (e.target === guideBox) closeGuide(); });
+  function openGuide(regionOrId) {
+    const R = typeof regionOrId === 'string' ? REGIONS.find(r => r.id === regionOrId) : regionOrId;
+    if (!R) return;
+    const req = reqOf(R.id) || { lv: 1, ch: 0, label: 'Đã mở khoá', how: '' };
+    const lv = getLv(), ch = getCh(), open = isUnlocked(R.id);
+    const pct = Math.max(Math.min(1, lv / req.lv), req.ch ? Math.min(1, ch / req.ch) : 1) * 100;
+    guideBox.innerHTML = `<div class="cd"><p class="tg">${R.icon} ${R.theme} · ${open ? '🔓 Đã mở khoá' : '🔒 Chưa mở khoá'}</p><h3>${R.icon} ${R.name}</h3>
+      <div class="prg"><div><b>Yêu cầu:</b> ${req.label}</div><div class="bar"><u style="width:${pct.toFixed(0)}%"></u></div>
+      <div>⭐ Cấp hiện tại: <b>Cấp ${lv}/${req.lv}</b> · 📖 Cốt truyện: <b>${ch}/${req.ch} chương</b></div></div>
+      <p>💡 ${req.how}</p>
+      <div class="row">${ctx.story && ctx.story.journal ? '<button class="pri" data-j>📔 Mở Sổ tay nhiệm vụ</button>' : ''}<button data-c>Đóng</button></div></div>`;
+    guideBox.hidden = false; document.body.classList.add('rs-modal'); player.frozen = true; ctx.sfx && ctx.sfx('ui');
+    const jb = guideBox.querySelector('[data-j]'); if (jb) jb.onclick = () => { closeGuide(); ctx.story.journal.open('quest'); };
+    guideBox.querySelector('[data-c]').onclick = closeGuide;
+  }
   function openSpot(q) {
     const { R, s } = q, done = R.spots.filter((_, i) => seen[R.id + i]).length;
     const order = s.a.map((t, i) => i).sort(() => Math.random() - 0.5);
@@ -137,6 +252,7 @@ export function createRegions(ctx) {
   let ride = null; const bv = new THREE.Vector3();
   function startBoat(bt, dir) {   // dir 1: đảo chính → vùng, -1: vùng → đảo chính
     if (ride || player.vehicle) return;
+    if (dir > 0 && !isUnlocked(bt.k.R.id)) { openGuide(bt.k.R); return; }
     const from = dir > 0 ? 0 : 1; bt.at = from; ride = { bt, dir, t: 0, dur: Math.max(13, bt.len / 21) };
     player.vehicle = { speed: 0, turn: 0, accel: 4, water: true, waterY: () => bv.y + 0.9, anim: 'sit', seat: 0, seatZ: 0, camAdd: 0, boat: true };
     ctx.toast(`⛵ Thuyền khởi hành ${dir > 0 ? 'tới ' + bt.k.R.icon + ' <b>' + bt.k.R.name + '</b>' : 'về <b>đảo Rubik</b>'} · khoảng ${Math.round(ride.dur)} giây`, 4000);
@@ -175,14 +291,48 @@ export function createRegions(ctx) {
   let greeted = null;
   function greetRegion(R, force) { if (greeted === R.id && !force) return; greeted = R.id; const n = R.spots.filter((_, i) => seen[R.id + i]).length; ctx.toast(R.greet + `<br>🧭 Khám phá: <b>${n}/3</b> điểm 📖 · ${R.theme}`, 7000); }
   const wind = () => (ctx.weather && ctx.weather.cur ? ctx.weather.cur.w || 0 : 0.3);
-  let tick = 0, chipTxt = '';
+  let tick = 0, chipTxt = '', prevPx = player.pos.x, prevPz = player.pos.z, lastWarnAt = 0;
+  function warnLocked(R) {
+    const now = performance.now();
+    if (now - lastWarnAt < 3500) return;
+    lastWarnAt = now;
+    const req = reqOf(R.id);
+    ctx.sfx && ctx.sfx('oops');
+    ctx.toast && ctx.toast(`🔒 ${R.icon} <b>${R.name}</b> mở khoá ở <b>${req ? req.label : 'cấp cao hơn'}</b> — bấm <b>E</b> tại thanh chắn để xem cách mở!`, 4500);
+  }
   function update(dt) {
+    hookAcc();
     const t = performance.now() / 1000;
-    if (t - tick > 0.5) { tick = t; stream(); }   // theo đồng hồ thật (máy chậm vẫn tải kịp)
+    if (t - tick > 0.5) { tick = t; checkUnlocks(false); stream(); }   // theo đồng hồ thật (máy chậm vẫn tải kịp)
     for (const L of live) if (L.t1) L.t1.update(dt, t, wind());
     updBoats(dt, t);
-    const pp = player.pos, inR = regionAt(pp.x, pp.z, 0);
-    if (inR && !ctx.aircraft?.flying && !ctx.chute?.active && !ride && pp.y < H(pp.x, pp.z) + 21) greetRegion(inR); else if (!regionAt(pp.x, pp.z, 55)) greeted = null;
+    const pp = player.pos, jumpDist = Math.hypot(pp.x - prevPx, pp.z - prevPz);
+    // Rào chắn mềm (không chặn dịch chuyển xa của QA/bot): giữ người chơi trước thanh chắn cầu/bến thuyền và ngoài viền vùng đang khoá
+    if (jumpDist < 55 && !ctx.freeCam && !(ctx.trailer && ctx.trailer.ready) && !ride) {
+      for (const gt of gates) {
+        if (isUnlocked(gt.R.id)) continue;
+        const a = pp.x * gt.D[0] + pp.z * gt.D[1], prevA = prevPx * gt.D[0] + prevPz * gt.D[1], n = pp.x * gt.N[0] + pp.z * gt.N[1];
+        if (Math.abs(n) < gt.w + 1.5 && prevA <= gt.aBlock + 1 && a > gt.aBlock && a < gt.aEnd + 8 && pp.y > -0.5) {
+          const back = a - gt.aPush;
+          pp.x -= gt.D[0] * back; pp.z -= gt.D[1] * back;
+          if (player.vel) { const vn = player.vel.x * gt.D[0] + player.vel.z * gt.D[1]; if (vn > 0) { player.vel.x -= gt.D[0] * vn; player.vel.z -= gt.D[1] * vn; } }
+          player.root.position.copy(pp); warnLocked(gt.R);
+        }
+      }
+      for (const L of live) {
+        if (isUnlocked(L.R.id)) continue;
+        const dx = pp.x - L.R.c[0], dz = pp.z - L.R.c[1], d = Math.hypot(dx, dz), prevD = Math.hypot(prevPx - L.R.c[0], prevPz - L.R.c[1]);
+        if (prevD >= L.R.R + 23 && d < L.R.R + 24) {
+          const ux = d ? dx / d : 1, uz = d ? dz / d : 0;
+          pp.x = L.R.c[0] + ux * (L.R.R + 25); pp.z = L.R.c[1] + uz * (L.R.R + 25);
+          if (player.vel) { const vn = player.vel.x * ux + player.vel.z * uz; if (vn < 0) { player.vel.x -= ux * vn; player.vel.z -= uz * vn; } }
+          player.root.position.copy(pp); warnLocked(L.R);
+        }
+      }
+    }
+    prevPx = pp.x; prevPz = pp.z;
+    const inR = regionAt(pp.x, pp.z, 0);
+    if (inR && isUnlocked(inR.id) && !ctx.aircraft?.flying && !ctx.chute?.active && !ride && pp.y < H(pp.x, pp.z) + 21) greetRegion(inR); else if (!regionAt(pp.x, pp.z, 55)) greeted = null;
     // chip chỉ số
     let txt = '';
     if (inR && inR.id === 'snow') { const m = Math.max(0, pp.y), tC = 25 - m * 0.65; txt = `🌡️ ${tC.toFixed(0)} °C · ⛰ ${Math.round(m * 100).toLocaleString('vi')} m (núi thu nhỏ 1:100) · cứ lên 100 m lạnh đi 0,65 °C`; }
@@ -190,8 +340,18 @@ export function createRegions(ctx) {
     if (txt !== chipTxt) { chipTxt = txt; chip.textContent = txt; } const showChip = !!chipTxt && !document.body.classList.contains('rs-modal') && !ctx.aircraft?.flying && !ctx.chute?.active; if ((chip.style.display === 'block') !== showChip) chip.style.display = showChip ? 'block' : 'none';
     // nút hành động
     if (player.vehicle || ride || ctx.chute?.active) return;
+    for (const gt of gates) {
+      if (isUnlocked(gt.R.id)) continue;
+      if (Math.hypot(gt.pos[0] - pp.x, gt.pos[1] - pp.z) < 8) {
+        const req = reqOf(gt.R.id);
+        ctx.offer(`🔒 Cách mở ${gt.R.icon} ${gt.R.name} (${req ? req.label : ''})`, () => openGuide(gt.R), 9);
+      }
+    }
     for (const q of SP) { if (Math.abs(q.x - pp.x) > 5 || Math.abs(q.z - pp.z) > 5) continue; if (Math.hypot(q.x - pp.x, q.z - pp.z) < 4.2) { ctx.offer(`${q.s.icon} ${seen[q.key] ? '✔ ' : '📖 '}${q.s.t}`, () => openSpot(q), 8); break; } }
-    for (const bt of boats) for (let e = 0; e < 2; e++) { const [lx, lz] = bt.land[e]; if (Math.hypot(lx - pp.x, lz - pp.z) < 8 && Math.abs(pp.y - PIER_Y) < 2.5) ctx.offer(e === 0 ? `⛵ Đi thuyền tới ${bt.k.R.icon} ${bt.k.R.name}` : '⛵ Đi thuyền về đảo Rubik', () => startBoat(bt, e === 0 ? 1 : -1), 8); }
+    for (const bt of boats) for (let e = 0; e < 2; e++) { const [lx, lz] = bt.land[e]; if (Math.hypot(lx - pp.x, lz - pp.z) < 8 && Math.abs(pp.y - PIER_Y) < 2.5) {
+      if (e === 0 && !isUnlocked(bt.k.R.id)) { const req = reqOf(bt.k.R.id); ctx.offer(`🔒 Cách mở ${bt.k.R.icon} ${bt.k.R.name} (${req ? req.label : ''})`, () => openGuide(bt.k.R), 9); }
+      else ctx.offer(e === 0 ? `⛵ Đi thuyền tới ${bt.k.R.icon} ${bt.k.R.name}` : '⛵ Đi thuyền về đảo Rubik', () => startBoat(bt, e === 0 ? 1 : -1), 8);
+    } }
     const S = live[0].t1 && live[0].t1.cable; if (S) { const [ax, az] = REGIONS[0].toWorld(...S.A), [tx, tz] = REGIONS[0].toWorld(...S.top);
       if (Math.hypot(ax - pp.x, az - pp.z) < 6) ctx.offer('🚡 Cáp treo lên đỉnh núi (đài khí tượng)', () => { player.teleport(tx, tz, PEAK); ctx.toast('🚡 Lên tới đỉnh <b>5 500 m</b> (thu nhỏ 1:100)! Lạnh quá: −11 °C, tuyết phủ trắng. Ghé 📡 đài khí tượng nhé!', 5000); }, 8);
       else if (Math.hypot(tx - pp.x, tz - pp.z) < 6 && pp.y > PEAK - 2) ctx.offer('🚡 Cáp treo xuống chân núi', () => player.teleport(ax + 4, az + 4), 8); }
@@ -208,23 +368,56 @@ export function createRegions(ctx) {
   const gens = new Map(), thumb = R => { if (thumbs.has(R.id)) return thumbs.get(R.id); const it = gens.get(R.id) || thumbGen(R); gens.set(R.id, it); let r; while (!(r = it.next()).done); return r.value; };
   { const iv = setInterval(() => { if (!ctx.warmed || !ctx.slice) return; clearInterval(iv); for (const R of REGIONS) { const it = thumbGen(R); gens.set(R.id, it); ctx.slice(it); } }, 1000); }
   (ctx.mapLayers = ctx.mapLayers || []).push(M => {
-    const { g, sx, sy, zoom, text, bubble, icons } = M;
+    const { g, sx, sy, zoom, text, bubble, icons, free, drawMist } = M;
     g.lineWidth = Math.max(2, zoom * 2.5); g.lineCap = 'round';
     for (const k of links) {
-      if (k.type === 'bridge') { g.strokeStyle = '#b07f4e'; g.setLineDash([]); g.beginPath(); g.moveTo(sx(k.A[0]), sy(k.A[1])); g.lineTo(sx(k.B[0]), sy(k.B[1])); g.stroke(); }
-      else { g.strokeStyle = 'rgba(255,248,224,.85)'; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(sx(k.A[0]), sy(k.A[1])); g.lineTo(sx(k.B[0]), sy(k.B[1])); g.stroke(); g.setLineDash([]); const X = sx((k.A[0] + k.B[0]) / 2), Y = sy((k.A[1] + k.B[1]) / 2); bubble(X, Y, '⛵', 12); icons.push({ x: X, y: Y, t: `⛵ Thuyền: đảo Rubik ⇄ ${k.R.name}` }); }
+      const open = isUnlocked(k.R.id), req = reqOf(k.R.id);
+      if (k.type === 'bridge') {
+        g.strokeStyle = open ? '#b07f4e' : 'rgba(148,163,184,.65)'; g.setLineDash(open ? [] : [6, 6]);
+        g.beginPath(); g.moveTo(sx(k.A[0]), sy(k.A[1])); g.lineTo(sx(k.B[0]), sy(k.B[1])); g.stroke(); g.setLineDash([]);
+      } else {
+        g.strokeStyle = open ? 'rgba(255,248,224,.85)' : 'rgba(180,200,215,.55)'; g.setLineDash([8, 8]);
+        g.beginPath(); g.moveTo(sx(k.A[0]), sy(k.A[1])); g.lineTo(sx(k.B[0]), sy(k.B[1])); g.stroke(); g.setLineDash([]);
+        const X = sx((k.A[0] + k.B[0]) / 2), Y = sy((k.A[1] + k.B[1]) / 2);
+        free && free(X, Y, 15, 15);
+        bubble(X, Y, open ? '⛵' : '🔒', 12, open ? '#7fb8d8' : '#c9a24a');
+        icons.push({ x: X, y: Y, t: open ? `⛵ Thuyền: đảo Rubik ⇄ ${k.R.name}` : `🔒 Bến thuyền ${k.R.name} · Mở ở ${req ? req.label : 'cấp cao hơn'}` });
+      }
     }
     for (const R of REGIONS) {
-      const tb = thumb(R), S = R.span * 2; g.imageSmoothingEnabled = true; g.drawImage(tb, sx(R.c[0] - R.span), sy(R.c[1] - R.span), S * zoom, S * zoom);
-      const X = sx(R.c[0]), Y = sy(R.c[1] - R.R - 8), fs = Math.round(Math.max(13, Math.min(24, zoom * 9))), n = R.spots.filter((_, i) => seen[R.id + i]).length;
-      text(`${R.icon} ${R.name.toUpperCase()}`, X, Y, fs, '#fff3d6'); text(`${R.theme} · ${n}/3 ${n === 3 ? '🏅' : ''}`, X, Y + fs, Math.max(11, fs - 6));
-      for (const q of SP.filter(q => q.R === R)) { const qx = sx(q.x), qy = sy(q.z); bubble(qx, qy, seen[q.key] ? '✔️' : q.s.icon, 12, seen[q.key] ? '#3bb54a' : '#e0a030'); icons.push({ x: qx, y: qy, t: `${q.s.icon} ${q.s.t} — ${R.name}${seen[q.key] ? ' ✔ đã khám phá' : ' · chưa khám phá'}` }); }
+      const open = isUnlocked(R.id), req = reqOf(R.id);
+      const tb = thumb(R), S = R.span * 2;
+      g.save(); if (!open) g.globalAlpha = 0.25;
+      g.imageSmoothingEnabled = true; g.drawImage(tb, sx(R.c[0] - R.span), sy(R.c[1] - R.span), S * zoom, S * zoom);
+      g.restore();
+      if (open) {
+        const X = sx(R.c[0]), fs = Math.round(Math.max(13, Math.min(24, zoom * 9))), n = R.spots.filter((_, i) => seen[R.id + i]).length;
+        const title = `${R.icon} ${R.name.toUpperCase()}`, sub = `${R.theme} · ${n}/3 ${n === 3 ? '🏅' : ''}`;
+        g.font = `900 ${fs}px system-ui`;
+        const hw = g.measureText(title).width / 2 + 6;
+        const cands = R.id === 'coral' ? [sy(R.c[1] + R.R + 4), sy(R.c[1] - R.R - 14), sy(R.c[1])] : [sy(R.c[1] - R.R - 8), sy(R.c[1] + R.R + 4), sy(R.c[1])];
+        let Y = cands[0];
+        if (free) { for (const cy of cands) if (free(X, cy + fs * 0.45, hw, fs * 1.15)) { Y = cy; break; } }
+        text(title, X, Y, fs, '#fff3d6'); text(sub, X, Y + fs, Math.max(11, fs - 6));
+        for (const q of SP.filter(q => q.R === R)) { const qx = sx(q.x), qy = sy(q.z); free && free(qx, qy, 13, 13); bubble(qx, qy, seen[q.key] ? '✔️' : q.s.icon, 12, seen[q.key] ? '#3bb54a' : '#e0a030'); icons.push({ x: qx, y: qy, t: `${q.s.icon} ${q.s.t} — ${R.name}${seen[q.key] ? ' ✔ đã khám phá' : ' · chưa khám phá'}` }); }
+      }
+      if (drawMist) drawMist(R.id, R.c[0], R.c[1], R.R + 21, `${R.icon} ${R.name.toUpperCase()}`, req ? `Mở ở ${req.label}` : '', open, unlocked[R.id], `🔒 ${R.name} — Yêu cầu: ${req ? req.label : ''}. ${req ? req.how : ''} (Bấm lần nữa để mở bảng hướng dẫn)`);
     }
     const r = ctx.runways ? ctx.runways.find(q => q.name.includes('Tương lai')) : null;
-    if (r) { const X = sx(r.start[0] + 108), Y = sy(r.start[1]); bubble(X, Y, '✈️', 12); icons.push({ x: X, y: Y, t: '✈️ Đường băng Thành phố Tương lai' }); }
+    if (r) { const openF = isUnlocked('future'), X = sx(r.start[0] + 108), Y = sy(r.start[1]); bubble(X, Y, openF ? '✈️' : '🔒', 12); icons.push({ x: X, y: Y, t: openF ? '✈️ Đường băng Thành phố Tương lai' : '🔒 Đường băng Thành phố Tương lai (chưa mở khoá)' }); }
     { const X = sx(ACADEMY.c[0]), Y = sy(ACADEMY.c[1]); bubble(X, Y, '🏰', 16, '#8a6ad8'); text('HỌC VIỆN PHA LÊ', X, Y + 28, Math.round(Math.max(13, Math.min(24, zoom * 9))), '#fff3d6'); icons.push({ x: X, y: Y, t: '🏰 Học viện Pha Lê — đi thuyền đèn lồng, tàu Pha Lê hoặc máy bay' }); }
   });
   ctx.mapBounds = ctx.mapBounds || { x0: -900, x1: 900, z0: -900, z1: 900 };   // world-map.js đã đặt khung rộng hơn (cả Học viện) → giữ
 
-  return { update, regions: REGIONS, links, boats, live, get riding() { return !!ride; }, open: openSpot, spots: SP, seen: () => seen };
+  ctx.regionUnlock = {
+    isUnlocked,
+    unlockAll: UNLOCK_ALL,
+    req: reqOf,
+    check: () => checkUnlocks(false),
+    openGuide,
+    unlock: id => { const R = REGIONS.find(r => r.id === id); if (!R) return false; if (!unlocked[id]) { unlocked[id] = Date.now(); saveUnlocks(); syncGates(); } return true; },
+    list: () => REGIONS.map(R => ({ id: R.id, name: R.name, icon: R.icon, link: R.link, unlocked: isUnlocked(R.id), unlockedAt: unlocked[R.id] || 0, req: reqOf(R.id) })),
+  };
+
+  return { update, regions: REGIONS, links, boats, live, gates, get riding() { return !!ride; }, open: openSpot, openGuide, isUnlocked, spots: SP, seen: () => seen };
 }

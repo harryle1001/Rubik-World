@@ -28,7 +28,8 @@ export function createFeel(ctx) {
 #fxRegion{position:fixed;left:0;right:0;top:32%;text-align:center;z-index:31;pointer-events:none;color:#fff;opacity:0;transition:opacity .618s}
 #fxRegion small{display:block;font:600 13px/1 system-ui;letter-spacing:.38em;text-transform:uppercase;color:#ffe2a8;margin-bottom:10px}
 #fxRegion b{display:inline-block;font:700 clamp(26px,6.18vw,47px)/1.15 Georgia,'Times New Roman',serif;letter-spacing:.03em;text-shadow:0 3px 13px #000a;padding:0 21px 10px;border-bottom:1px solid #ffe2a8aa}
-body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,body.fxPhoto .fxBar{display:none}`;
+#fxRegion .sub{display:block;font:600 15px/1.4 system-ui;color:#ffe9b8;margin-top:8px;text-shadow:0 2px 8px #000c}
+body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxMap #fxRegion,body.st-cut #fxRegion,body.st-cut .fxBar,body.fxPhoto #fxRegion,body.fxPhoto .fxBar{display:none}`;
   document.head.appendChild(css);
   const layer = document.createElement('div'); layer.id = 'fxLayer'; document.body.appendChild(layer);
   const veil = document.createElement('div'); veil.id = 'fxVeil'; document.body.appendChild(veil);
@@ -92,6 +93,13 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
     document.body.classList.add('fxCine'); cineT = first ? 4.236 : 2.618;
     if (first && ctx.note) [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => ctx.note(f, 0.07, 1.3), i * 144));   // hợp âm rải chào vùng mới
   }
+  function unlockBanner(name, sub = 'Đã mở khoá — có thể khám phá ngay!') {
+    reg.innerHTML = `<small>✦ Mở khoá vùng mới ✦</small><b></b>${sub ? '<span class="sub"></span>' : ''}`;
+    reg.querySelector('b').textContent = name;
+    if (sub) reg.querySelector('.sub').textContent = sub;
+    document.body.classList.add('fxCine'); cineT = 4.236;
+    if (ctx.note) [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => ctx.note(f, 0.07, 1.3), i * 144));
+  }
 
   // ---------- cập nhật ----------
   let vyPrev = 0, shake = 0, t = 0, veilT = 0, hold = 0, mgPrev = null, inPrev = null; let mv = 0; const lastP = new THREE.Vector3().copy(player.pos), lastCam = new THREE.Vector3().copy(camera.position), q = new THREE.Quaternion(), e3 = new THREE.Euler();
@@ -124,11 +132,14 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
     SU.uOp.value += (want * 0.55 - SU.uOp.value) * Math.min(1, dt * 3); streak.visible = SU.uOp.value > 0.01;
     if (streak.visible) { SU.uT.value += dt * (13 + sp * 0.618); SU.uLen.value = 0.8 + Math.min(3, sp / 21); }
     // vùng mới: giữ ổn định 1 s rồi mới hiện (không nháy khi đi dọc mép)
-    if (cineT > 0 && (cineT -= dt) <= 0) document.body.classList.remove('fxCine');
+    const cineHold = document.body.classList.contains('rs-modal') || document.body.classList.contains('fxMap') || document.body.classList.contains('st-cut');
+    if (cineT > 0 && !cineHold && (cineT -= dt) <= 0) document.body.classList.remove('fxCine');
     if ((candT -= dt) <= 0) {
-      candT = 0.5; const r = ctx.indoor || ctx.mgActive ? curReg : regionAt(p.x, p.z);
+      candT = 0.5;
+      const locked = ctx.regionLockedAt && ctx.regionLockedAt(p.x, p.z);
+      const r = ctx.indoor || ctx.mgActive ? curReg : locked ? null : regionAt(p.x, p.z);
       if (r !== curReg) { if (r === candReg) { if (curReg !== undefined && r && !document.querySelector('#tut:not([hidden])') && !document.body.classList.contains('rs-modal')) cinema(r); curReg = r; } candReg = r; } else candReg = r;
     }
   }
-  return { update, pop, coins, transition, cinema, regionAt, streak };
+  return { update, pop, coins, transition, cinema, unlockBanner, regionAt, streak };
 }
