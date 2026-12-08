@@ -163,16 +163,23 @@ export function snapIconAsync(id, o, bs, renderer) {
     r.cam.position.set(bs.center.x + dist * v[0], bs.center.y + dist * v[1], bs.center.z + dist * v[2]); r.cam.lookAt(bs.center); r.cam.updateMatrixWorld();
     const prev0 = renderer.getRenderTarget();
     try {
-      let mats;
-      try { renderer.setRenderTarget(r.rt); mats = renderer.compile(r.scene, r.cam); }
-      finally { renderer.setRenderTarget(prev0); }
-      if (mats.size) await new Promise(res => setTimeout(res, 55));
-      while (mats.size) {
-        for (const m of mats) {
-          const pg = renderer.properties.get(m).currentProgram;
-          if (!pg || pg.isReady()) { if (pg) pg.getUniforms(); mats.delete(m); }
+      const progs = new Set();
+      try {
+        renderer.setRenderTarget(r.rt);
+        for (const m of renderer.compile(r.scene, r.cam)) {
+          const mp = renderer.properties.get(m);
+          if (mp && mp.programs) { for (const pg of mp.programs.values()) if (pg) progs.add(pg); }
+          else if (mp && mp.currentProgram) progs.add(mp.currentProgram);
         }
-        if (mats.size) await new Promise(res => setTimeout(res, 34));
+      }
+      finally { renderer.setRenderTarget(prev0); }
+      if (progs.size) await new Promise(res => setTimeout(res, 120));
+      while (progs.size) {
+        const t0 = performance.now();
+        for (const pg of progs) {
+          if (pg.isReady()) { pg.getUniforms(); progs.delete(pg); if (performance.now() - t0 > 4) break; }
+        }
+        if (progs.size) await new Promise(res => setTimeout(res, 34));
       }
       const prev = renderer.getRenderTarget(), pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
       let read;

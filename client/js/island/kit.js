@@ -14,10 +14,10 @@ export async function kitSize(name) {
 // Model lá/lưới dạng tấm cắt alpha (toonify bỏ alphaTest) → bật lại alphaTest + 2 mặt
 const CUTOUT = /^(plant_qt_|sport_goal$)/;
 export async function placeKit(scene, name, transforms, { shadow = true } = {}) {
-  const list = await scatterModel(scene, KIT + name, transforms);
-  for (const im of list) {
-    im.castShadow = shadow; im.name = 'kit-' + name;
-    if (CUTOUT.test(name) && im.material.map && !im.material.alphaTest) { im.material.alphaTest = 0.3; im.material.side = THREE.DoubleSide; im.material.needsUpdate = true; }
-  }
-  return list;
+  return scatterModel(scene, KIT + name, transforms, 0, list => {
+    for (const im of list) {
+      im.castShadow = shadow; im.name = 'kit-' + name;
+      if (CUTOUT.test(name) && im.material.map && !im.material.alphaTest) { im.material.alphaTest = 0.3; im.material.side = THREE.DoubleSide; im.material.needsUpdate = true; }
+    }
+  });
 }

@@ -25,7 +25,7 @@ export function loadModel(name) {
 // cell > 0: chia theo ô cell×cell m (vd. 55, Fibonacci) → camera cắt bỏ ô ngoài khung hình, perf.js ẩn ô xa (chỉ số instance
 // khi đó tính trong từng ô — đừng dùng khi cần setColorAt/getMatrixAt theo chỉ số của cả danh sách).
 // userData.itemR = bán kính 1 vật lớn nhất trong mesh (perf.js dùng để ẩn vật nhỏ ở xa, tắt bóng vật < 1 m).
-export async function scatterModel(scene, name, transforms, cell = 0) {
+export async function scatterModel(scene, name, transforms, cell = 0, prep = null) {
   const src = await loadModel(name); if (!src || !transforms.length) return [];
   src.updateMatrixWorld(true);
   const groups = new Map();
@@ -43,6 +43,7 @@ export async function scatterModel(scene, name, transforms, cell = 0) {
       im.castShadow = im.receiveShadow = true; im.userData.itemR = r0 * sMax; im.computeBoundingSphere(); im.name = 'scatter-' + name; created.push(im); out.push(im);
     }
   }
+  if (typeof prep === 'function') prep(created);
   const isl = typeof window !== 'undefined' && window.__island;
   if (created.length && isl && isl.warmed && isl.prewarm) {
     const tmp = new THREE.Group(); for (const im of created) tmp.add(im);

@@ -308,6 +308,7 @@ window.__trailerStepScene = (sceneId, localT, dt = 1 / 60) => {
 };
 }
 function warm() {
+  if (perf && perf.registerTree) perf.registerTree(scene);   // thu nhỏ canvas texture (mobile) + gán instancedTwin/customDepthMaterial trước khi nạp/biên dịch
   const T = new Set(); scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) T.add(v); } });
   for (const t of T) renderer.initTexture(t);
   // biên dịch toàn bộ biến thể shader + bóng đổ + uniform qua smooth.prewarm(scene, true) (chạy chia khung dưới màn che, tránh hỏi isReady() quá sớm gây kẹt IPC)

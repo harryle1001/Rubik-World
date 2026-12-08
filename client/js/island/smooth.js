@@ -15,7 +15,8 @@ export function createSmooth(ctx) {
   // vẽ 2 khung dưới màn chuyển (shader bóng đổ/biến thể còn lại biên dịch lúc vẽ) rồi mới cho mở màn
   ctx.settle = () => ctx.yieldFrame().then(ctx.yieldFrame);
   ctx.slice = gen => new Promise((res, rej) => { const step = () => { try { const r = gen.next(); if (r.done) res(r.value); else q.unshift(step); } catch (e) { rej(e); } }; q.push(step); });
-  const seenTex = new WeakMap(), texKeys = new WeakMap(), shWarmed = new WeakSet(), shVars = new Set(), warmedVars = new Set(), one = [null], isDraw = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
+  const seenTex = new WeakMap(), texKeys = new WeakMap(), shWarmed = new WeakSet(), shVars = new Set(), warmedVars = new Set(), warmedProgs = new WeakSet(), one = [null], isDraw = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
+  let linking = 0;
   const emptySc = new THREE.Scene(), shDepthCache = new Map(); let shFallback = null, varState = '';
   const SH_SIDE = [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide];
   const shadowMatFor = (o, mt) => {
@@ -42,7 +43,13 @@ export function createSmooth(ctx) {
   // tải 1 texture lên GPU ngay (lượt rảnh) nếu ảnh đổi mà GPU còn bản cũ (biển chữ canvas thu nhỏ, ảnh model mới nạp) → lần vẽ đầu không phải chờ
   ctx.upload = t => { const R = ctx.renderer; if (t && t.version > 0 && R.properties.get(t).__version !== t.version) R.initTexture(t); };
   ctx.prewarm = (root = ctx.scene, full = false) => {
-    const R = ctx.renderer, P = R.properties, objs = [], shCand = [], mats = new Set(), texs = [], fullSeen = full ? new Set() : null;
+    if (ctx.perf && ctx.perf.registerTree) ctx.perf.registerTree(root);   // gán instancedTwin + customDepthMaterial trước khi biên dịch shader
+    const R = ctx.renderer, P = R.properties, objs = [], shCand = [], progs = new Set(), texs = [], fullSeen = full ? new Set() : null;
+    const collectProgs = m => {
+      const mp = P.get(m); if (!mp) return;
+      if (mp.programs) { for (const pg of mp.programs.values()) if (pg && !warmedProgs.has(pg)) progs.add(pg); }
+      else if (mp.currentProgram && !warmedProgs.has(mp.currentProgram)) progs.add(mp.currentProgram);
+    };
     const stateSig = `${ctx.post && ctx.post.direct ? 1 : 0}:${R.shadowMap && R.shadowMap.enabled ? 1 : 0}:${ctx.sky && ctx.sky.state && ctx.sky.state.night > 0.5 ? 1 : 0}`;
     if (full || stateSig !== varState) { warmedVars.clear(); varState = stateSig; }
     root.traverse(o => { if (!isDraw(o) || !o.material) return; let need = false;
@@ -69,7 +76,7 @@ export function createSmooth(ctx) {
     return new Promise(res => {
       for (let i = 0; i < objs.length; i += 21) { const part = objs.slice(i, i + 21), it = f => part.forEach(f);
         q.push(() => { const post = ctx.post, rt = R.getRenderTarget(); if (post) R.setRenderTarget(post.direct ? null : post.composer.readBuffer);   // đúng biến thể (render target đang vẽ: trực tiếp hoặc hậu kỳ)
-          try { for (const m of R.compile({ traverse: it, traverseVisible: it }, ctx.camera, ctx.scene)) mats.add(m); } catch (e) {} R.setRenderTarget(rt); }); }
+          try { for (const m of R.compile({ traverse: it, traverseVisible: it }, ctx.camera, ctx.scene)) collectProgs(m); } catch (e) {} R.setRenderTarget(rt); }); }
       const sun = ctx.sky && ctx.sky.sun, shOn = R.shadowMap && R.shadowMap.enabled && sun && sun.castShadow;
       const shMap = shOn ? (sun.shadow && sun.shadow.map || (shFallback ||= new THREE.WebGLRenderTarget(1, 1))) : null;
       if (shMap && shCand.length) {
@@ -86,6 +93,8 @@ export function createSmooth(ctx) {
             if (!full && shVars.has(sk)) continue;
             shVars.add(sk);
             const dm = dm0.clone(); dm.map = dm0.map; dm.alphaMap = dm0.alphaMap; dm.displacementMap = dm0.displacementMap;
+            if (dm0.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) dm.onBeforeCompile = dm0.onBeforeCompile;
+            if (dm0.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey) dm.customProgramCacheKey = dm0.customProgramCacheKey;
             const pm = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, dm) : o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, dm, o.count) : new THREE.Mesh(o.geometry, dm);
             if (o.isInstancedMesh && o.instanceColor) pm.instanceColor = o.instanceColor;   // giữ USE_INSTANCING_COLOR cho pass bóng đổ
             if (o.isSkinnedMesh && o.skeleton) { pm.skeleton = o.skeleton; pm.bindMatrix.copy(o.bindMatrix); pm.bindMatrixInverse.copy(o.bindMatrixInverse); }
@@ -95,21 +104,23 @@ export function createSmooth(ctx) {
         }
         if (shProxies.length) q.push(() => {
           const rt = R.getRenderTarget(), it = f => shProxies.forEach(f); R.setRenderTarget(shMap);
-          try { for (const m of R.compile({ traverse: it, traverseVisible: it }, sun.shadow.camera, emptySc)) mats.add(m); } catch (e) {} R.setRenderTarget(rt);
+          try { for (const m of R.compile({ traverse: it, traverseVisible: it }, sun.shadow.camera, emptySc)) collectProgs(m); } catch (e) {} R.setRenderTarget(rt);
         });
       }
       for (const t of texs) { if (t.image && typeof t.image.decode === 'function') t.image.decode().catch(() => {}); q.push(() => ctx.upload(t)); }   // giải mã ảnh nền + 1 texture/lượt
-      // ép liên kết TỪNG shader một mỗi lượt (getUniforms → three kiểm tra trạng thái liên kết): chờ ~120 ms sau compile để driver biên dịch nền trước khi hỏi isReady()
+      // ép liên kết TỪNG WebGLProgram một mỗi lượt (một Material có thể có nhiều biến thể trong P.get(m).programs): chờ ~120 ms sau compile để driver biên dịch nền trước khi hỏi isReady()
       q.push(() => {
-        if (!mats.size) { res(); return; }
+        if (!progs.size) { res(); return; }
+        linking++;
+        const done = () => { linking = Math.max(0, linking - 1); res(); };
         const readyAt = performance.now() + 120;
         const scheduleLinks = () => {
-          for (const m of mats) {
+          if (!progs.size) { done(); return; }
+          for (const pg of progs) {
             const link = () => {
-              const pg = P.get(m).currentProgram;
-              if (!pg) { mats.delete(m); if (!mats.size) res(); return; }
+              if (!progs.has(pg)) return;
               if (!pg.isReady()) { setTimeout(() => q.push(link), 34); return; }
-              pg.getUniforms(); mats.delete(m); if (!mats.size) res();
+              pg.getUniforms(); warmedProgs.add(pg); progs.delete(pg); if (!progs.size) done();
             };
             q.push(link);
           }
@@ -126,6 +137,6 @@ export function createSmooth(ctx) {
       const t0 = performance.now(), B = ctx.veiled || (ctx.loading && ctx.loading.veil) ? 25 : BUDGET;   // màn chuyển/màn tải đang che: làm nhanh nhưng không vượt ngưỡng 50ms
       while (q.length && performance.now() - t0 < B) { const fn = q.shift(); try { fn(); } catch (e) { console.error('smooth', e); } }
     },
-    get pending() { return q.length; },   // ocean.js: còn việc → chưa vẽ dưới màn chuyển
+    get pending() { return q.length + linking; },   // ocean.js: còn việc → chưa vẽ dưới màn chuyển
   };
 }
