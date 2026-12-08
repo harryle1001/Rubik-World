@@ -59,7 +59,7 @@ export function createBestiary(ctx) {
 #bestiary .x{float:right;border:0;background:#2a2233;color:#fff;border-radius:13px;padding:5px 13px;font:inherit;cursor:pointer}`;
   document.head.appendChild(css);
   const el = document.createElement('div'); el.id = 'bestiary'; el.hidden = true; document.body.appendChild(el);
-  const close = () => { el.hidden = true; document.body.classList.remove('rs-modal'); };
+  const close = () => { el.hidden = true; if (ctx.syncModal) ctx.syncModal(); else document.body.classList.remove('rs-modal'); };
   function grid() {
     el.innerHTML = `<div class="bx"><button class="x" data-x>Đóng</button><h3>📖 Bách khoa sinh vật · ${seen.size}/${ORDER.length}</h3><div class="gr">${ORDER.map(id => { const C = CARDS[id], s = seen.has(id);
       return `<button class="c${s ? '' : ' lk'}" data-id="${id}"><i>${s ? C.icon : '❓'}</i><b>${s ? C.name : 'Chưa gặp'}</b><small>${s ? C.group : '📍 ' + C.where}</small></button>`; }).join('')}</div></div>`;

@@ -404,13 +404,20 @@ renderer.setAnimationLoop(now => {
 });
 
 // ---------- Lưới an toàn: nhân vật bị khoá (player.frozen) mà không còn bảng nào mở → mở khoá ----------
-// Cờ frozen dùng chung (bảng trường, bản đồ, câu đố đền, sổ bí mật, bảng φ & π); bên này đóng/mở chồng lên bên kia
+// Cờ frozen dùng chung (bảng trường, bản đồ, câu đố đền, sổ bí mật, bảng φ & π, gói phụ huynh…); bên này đóng/mở chồng lên bên kia
 // (vd. mở bản đồ khi bảng trường đang mở → đóng bản đồ khôi phục frozen = true) làm nhân vật đứng yên mãi.
+const MODAL_SEL = '#pmBox:not([hidden]), #soBox:not([hidden]), #soLock, #rsCard, #natBook:not([hidden]), #lnCard, #stSay, #luScr, #trBox, #dstWish, #dstBreath, #quiz:not([hidden]), #eggBook:not([hidden]), #townInfo:not([hidden]), #accBox:not([hidden]), #schoolMenu:not([hidden]), #ecoBag, #ecoShop, #stBook:not([hidden]), #regCard:not([hidden]), #bestiary:not([hidden]), #vcr, #intro:not([hidden])';
+const RS_MODAL_SEL = '#ecoBag, #ecoShop, #stBook:not([hidden]), #regCard:not([hidden]), #trBox, #luScr, #pmBox:not([hidden]), #bestiary:not([hidden]), #vcr';
+ctx.hasModal = () => !!(worldMap.open || ctx.mgActive || (ctx.trailer && ctx.trailer.ready) || (ctx.opening && ctx.opening.active) || document.body.classList.contains('st-cut') || document.querySelector(MODAL_SEL));
+ctx.syncModal = () => {
+  if (!document.querySelector(RS_MODAL_SEL) && !ctx.mgActive) document.body.classList.remove('rs-modal');
+  if (!ctx.hasModal()) player.frozen = false;
+};
 let frzT = 0;
 function unfreezeGuard(dt) {
   if (!player.frozen) { frzT = 0; return; }
   if ((frzT += dt) < 1) return; frzT = 0;
-  if (!worldMap.open && !(ctx.trailer && ctx.trailer.ready) && !document.body.classList.contains('rs-modal') && !document.querySelector('#dstWish, #dstBreath, #quiz:not([hidden]), #eggBook:not([hidden]), #townInfo:not([hidden]), #accBox:not([hidden]), #schoolMenu:not([hidden])')) player.frozen = false;
+  if (!ctx.hasModal() && !document.body.classList.contains('rs-modal')) player.frozen = false;
 }
 
 // ---------- Chất lượng tự động: mức (0..3) + độ phân giải động (logic trong autoq.js) ----------

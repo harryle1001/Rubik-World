@@ -22,7 +22,7 @@ export function createRest(ctx) {
   });
   const busy = () => card || document.body.classList.contains('rs-modal') || document.body.classList.contains('mg-on') || document.body.classList.contains('st-cut')
     || (ctx.intro && ctx.intro.open) || ctx.mgActive || document.getElementById('lnCard');
-  function close() { if (!card) return; card.remove(); card = null; ctx.player.frozen = false; }
+  function close() { if (!card) return; card.remove(); card = null; if (ctx.syncModal) ctx.syncModal(); else ctx.player.frozen = false; }
   function show(html, btns) {
     card = document.createElement('div'); card.id = 'rsCard'; card.setAttribute('role', 'dialog');
     card.innerHTML = html + `<div class="row">${btns.map((b, i) => `<button type="button" class="${i ? '' : 'pri'}" data-i="${i}">${b[0]}</button>`).join('')}</div>`;

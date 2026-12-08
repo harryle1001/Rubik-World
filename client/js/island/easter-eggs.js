@@ -223,7 +223,7 @@ export function createEasterEggs(ctx) {
     + (unlocked().length ? `<div class="wear">${pickCol('hat') ? `<button data-w="hat">${S.wear.hat ? '✅' : '⬜'} Đội mũ</button>` : ''}${pickCol('cape') ? `<button data-w="cape">${S.wear.cape ? '✅' : '⬜'} Áo choàng</button>` : ''}</div>` : '')
     + `<small class="nx">${(T => T ? `Còn ${T.n - count()} bí mật nữa để nhận ${T.icon} ${T.name} + ${T.gift}` : 'Bạn đã nhận đủ huy hiệu!')(TIERS.find(T => count() < T.n))}</small>`;
   let code = '';
-  const close = () => { book.hidden = true; player.frozen = false; };
+  const close = () => { book.hidden = true; if (ctx.syncModal) ctx.syncModal(); else player.frozen = false; };
   function openBook() {
     const n = count(), cubes = S.cubes.filter(Boolean).length;
     book.innerHTML = `<div class="card"><h3>📖 Sổ bí mật · ${n}/${EGGS.length}</h3><div class="bar"><i style="width:${n / EGGS.length * 100}%"></i></div>${badgesHTML()}<ul>${EGGS.map(e => S.found[e.id]

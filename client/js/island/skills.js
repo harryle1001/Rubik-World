@@ -147,7 +147,7 @@ export function createSkills(ctx, { S, save, addXP, prof }) {
     ctx.vibrate && ctx.vibrate([34, 55, 34, 55, 89]); ctx.player && ctx.player.emote && ctx.player.emote('cheer'); sparkle(); ctx.juice && ctx.juice('levelup');   // + hạt quanh người, rung camera, dừng khung
     waitT = 8.5;
   }
-  function closeScr() { if (!scr) return; scr.remove(); scr = null; if (!document.querySelector('#stBook:not([hidden])')) document.body.classList.remove('rs-modal'); }
+  function closeScr() { if (!scr) return; scr.remove(); scr = null; if (ctx.syncModal) ctx.syncModal(); else if (!document.querySelector('#stBook:not([hidden])')) document.body.classList.remove('rs-modal'); }
   addEventListener('keydown', e => { if (scr && (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space')) { e.stopImmediatePropagation(); e.preventDefault(); closeScr(); } }, true);
 
   // ---------- giao diện trong 📔 Sổ tay › 🌟 Kỹ năng ----------

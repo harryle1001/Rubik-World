@@ -112,7 +112,7 @@ export function createRegions(ctx) {
 #regCard button.ok{background:#c9efc9;border-color:#3fa36b}#regCard button.bad{background:#ffd0c8;border-color:#d2553f}#regCard .x{margin-top:13px;width:100%;text-align:center;background:#f0a23a}`;
   document.head.appendChild(css);
   const card = document.createElement('div'); card.id = 'regCard'; card.hidden = true; document.body.appendChild(card);
-  const close = () => { card.hidden = true; document.body.classList.remove('rs-modal'); player.frozen = false; };
+  const close = () => { card.hidden = true; if (ctx.syncModal) ctx.syncModal(); else { document.body.classList.remove('rs-modal'); player.frozen = false; } };
   function openSpot(q) {
     const { R, s } = q, done = R.spots.filter((_, i) => seen[R.id + i]).length;
     const order = s.a.map((t, i) => i).sort(() => Math.random() - 0.5);

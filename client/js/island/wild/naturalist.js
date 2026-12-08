@@ -89,7 +89,7 @@ export function createNaturalist(ctx) {
   // ───────── Sổ tay ─────────
   let tab = 'all', cur = null;
   const open = () => { book.hidden = false; pl.frozen = true; ctx.sfx && ctx.sfx('ui'); if (binoOn) setBino(0); render(); };
-  const close = () => { book.hidden = true; pl.frozen = false; };
+  const close = () => { book.hidden = true; if (ctx.syncModal) ctx.syncModal(); else pl.frozen = false; };
   const hint = S => `Chưa gặp. Hãy tìm ở <b>${HAB[S.hab][0]} ${HAB[S.hab][1]}</b>${S.act === 'n' ? ' vào <b>ban đêm</b>' : ''}${S.mig ? ' (mùa ' + S.mig.map(m => SEASONS[m][1]).join(', ') + ')' : ''}.`;
   function render() {
     const se = SEASONS[wild.season || 0], tabs = [['all', '📔 Tất cả'], ...Object.entries(HAB).map(([k, v]) => [k, v[0] + ' ' + v[1]]), ['quest', '🧭 Nhiệm vụ']];

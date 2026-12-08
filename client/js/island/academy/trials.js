@@ -41,8 +41,9 @@ export function createTrials(ctx, magic, { Y, toWorld }) {
   const ui = (html, mid) => { if (!box) { box = document.createElement('div'); box.id = 'trBox'; document.body.appendChild(box); box.onclick = onClick; } box.className = mid ? 'mid' : ''; box.innerHTML = `<div class="cd">${html}</div>`; document.body.classList.add('rs-modal'); return box; };
   function close() {
     if (run) stop();
-    if (box) { box.remove(); box = null; } if (!document.querySelector('#stBook:not([hidden])') && !document.getElementById('luScr')) document.body.classList.remove('rs-modal');
-    ctx.player.frozen = false;
+    if (box) { box.remove(); box = null; }
+    if (ctx.syncModal) ctx.syncModal();
+    else { if (!document.querySelector('#stBook:not([hidden])') && !document.getElementById('luScr')) document.body.classList.remove('rs-modal'); ctx.player.frozen = false; }
   }
   function menu() {
     if (run) return; ctx.player.frozen = true; const B = (ctx.story && ctx.story.state().badges) || {};

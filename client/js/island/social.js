@@ -38,7 +38,7 @@ body.rs-modal .soChip,body.mg-on .soChip{display:none}`;
   const inv = document.createElement('div'); inv.id = 'soInv'; inv.hidden = true; document.body.appendChild(inv);
   for (const el of [box, say, inv]) { el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { el.hidden = true; unfreeze(); } }); el.addEventListener('keyup', e => e.stopPropagation()); }
   const toast = t => ctx.toast && ctx.toast(t);
-  const unfreeze = () => { if (box.hidden) ctx.player.frozen = false; };
+  const unfreeze = () => { if (box.hidden) { if (ctx.syncModal) ctx.syncModal(); else ctx.player.frozen = false; } };
   let tab = 'f', friends = { list: [], reqs: [] }, party = null, reports = [], info = null;
   const lists = () => (net.info || { phrases: [], emotes: [], reasons: [] });
 
@@ -89,7 +89,7 @@ body.rs-modal .soChip,body.mg-on .soChip{display:none}`;
   // ---------- bảng 👥 ----------
   const open = () => { box.hidden = false; say.hidden = true; ctx.player.frozen = true; render(); if (tab === 'e') loadEvents(); if (tab === 'c') loadTasks(); };
   chipF.onclick = open; chipF.onkeydown = chipS.onkeydown = e => { if (e.key === 'Enter') e.target.click(); };
-  const close = () => { box.hidden = true; ctx.player.frozen = false; };
+  const close = () => { box.hidden = true; if (ctx.syncModal) ctx.syncModal(); else ctx.player.frozen = false; };
   let evData = null, taskData = null;
   async function loadEvents() { const r = await acc.api('/events'); evData = r.status === 200 ? r : null; if (!box.hidden && tab === 'e') render(); }
   async function loadTasks() { if (!acc.cloud) return; const r = await acc.api('/tasks'); taskData = r.tasks || []; if (!box.hidden && tab === 'c') render(); }

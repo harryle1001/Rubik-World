@@ -81,7 +81,7 @@ export function createCreator(ctx) {
     r.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 0.05); if (drag == null) yaw += dt * 0.1; if (hero) hero.anim.update(dt); frame(); r.render(scene, cam); });
     function close() {
       alive = false; r.setAnimationLoop(null); removeEventListener('resize', size); if (hero) hero.dispose(); r.dispose(); r.forceContextLoss();
-      el.remove(); document.body.classList.remove('rs-modal'); ui = null; if (ctx.player) ctx.player.frozen = false;
+      el.remove(); ui = null; if (ctx.syncModal) ctx.syncModal(); else { document.body.classList.remove('rs-modal'); if (ctx.player) ctx.player.frozen = false; }
     }
     ui = { close, get hero() { return hero; }, step(n, dt = 1 / 30) { for (let i = 0; i < n; i++) if (hero) hero.anim.update(dt); frame(); r.render(scene, cam); } };
   }

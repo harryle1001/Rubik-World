@@ -73,7 +73,7 @@ export function createShop(ctx) {
     }
     render();
   }
-  function close() { if (!el) return; el.remove(); el = null; document.body.classList.remove('rs-modal', 'eco-open'); pl.frozen = false; }
+  function close() { if (!el) return; el.remove(); el = null; document.body.classList.remove('eco-open'); if (ctx.syncModal) ctx.syncModal(); else { document.body.classList.remove('rs-modal'); pl.frozen = false; } }
   // cổng phụ huynh: phép nhân 2 chữ số (người lớn tính nhẩm được, trẻ nhỏ khó đoán)
   function gate() {
     const a = 12 + Math.floor(Math.random() * 13), b = 13 + Math.floor(Math.random() * 8), bd = el.querySelector('.bd');

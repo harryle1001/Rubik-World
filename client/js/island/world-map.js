@@ -173,7 +173,7 @@ body.rs-modal #bMap{display:none}`;
   // Phím M mở/đóng bản đồ 3D (pha capture)
   const typing = el => el && (/INPUT|TEXTAREA|SELECT/.test(el.tagName) || el.isContentEditable);
   const onKey = w => e => {
-    if (e.code === 'KeyM') { if (typing(e.target) || typing(w.document.activeElement)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; toggle(); }
+    if (e.code === 'KeyM') { if (typing(e.target) || typing(w.document.activeElement)) return; if (!open && (document.body.classList.contains('rs-modal') || (ctx.hasModal && ctx.hasModal()))) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; toggle(); }
     else if (e.code === 'Escape' && open) { e.preventDefault(); e.stopImmediatePropagation(); toggle(false); }
   };
   addEventListener('keydown', onKey(window), true);
@@ -215,12 +215,14 @@ body.rs-modal #bMap{display:none}`;
 
   function toggle(v = !open) {
     if (v && !open && ctx.mapHook && ctx.mapHook()) return;   // nơi khác (vd. nội thất Học viện) tự mở bản đồ riêng
+    if (v && !open && ctx.hasModal && ctx.hasModal()) return;   // đang có bảng chặn toàn màn hình (vd. #pmBox, #accBox)
     if (v === open) return; open = v; ctx.mapOpen = v; root.hidden = !v; tip = null;
     if (v) {
       ctx.sfx && ctx.sfx('ui');
       if (!baseDone || (!baseTown && ctx.school && ctx.school.RS)) buildBase();
-      placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
-    } else ctx.player.frozen = frozenBefore;
+      placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né
+      focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
+    } else ctx.player.frozen = frozenBefore || (ctx.hasModal ? ctx.hasModal() : false);
   }
 
   // ---------- Vẽ mỗi khung hình khi đang mở ----------

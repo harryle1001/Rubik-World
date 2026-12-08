@@ -162,7 +162,8 @@ export function createBackpack(ctx) {
   }
   function close() {
     if (!el) return; el.remove(); el = null; dressCam(false);
-    document.body.classList.remove('rs-modal', 'eco-open'); pl.frozen = false;
+    if (ctx.syncModal) ctx.syncModal(); else { document.body.classList.remove('rs-modal', 'eco-open'); pl.frozen = false; }
+    document.body.classList.remove('eco-open');
   }
   const toggle = t => (el ? close() : open(t));
   async function act(a) {

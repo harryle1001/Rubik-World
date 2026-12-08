@@ -40,7 +40,7 @@ body.rs-modal #accChip,body.mg-on #accChip{display:none}`;
     if (p && !acc.guest) { ctx.playerName = acc.name; try { localStorage.setItem('island.name', acc.name); } catch (e) {} }
   };
   acc.onChange(render);
-  const close = () => { box.hidden = true; ctx.player && (ctx.player.frozen = false); };
+  const close = () => { box.hidden = true; if (ctx.syncModal) ctx.syncModal(); else ctx.player && (ctx.player.frozen = false); };
   const open = () => {
     const p = acc.profile;
     if (p && !acc.guest) {
