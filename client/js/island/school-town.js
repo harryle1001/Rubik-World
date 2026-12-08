@@ -63,7 +63,7 @@ export function createSchoolTown(ctx) {
     const c = new THREE.Color(), gmat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap });
     town.blockGrounds = [];
     for (const b of BLOCKS) {
-      const [x0, z0, x1, z1] = b.r, W = Math.round((x1 - x0) / 1.5), D = Math.round((z1 - z0) / 1.5), geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, W, D); geo.rotateX(-Math.PI / 2);
+      const [x0, z0, x1, z1] = b.r, W = Math.max(2, Math.round((x1 - x0) / 3)), D = Math.max(2, Math.round((z1 - z0) / 3)), geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, W, D); geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i) + (x0 + x1) / 2, z = pos.getZ(i) + (z0 + z1) / 2, q = to2(Math.min(x, x1 - 0.01), Math.min(z, z1 - 0.01)) || [0, 0]; let reg = 'north'; try { reg = q[0] < 0 ? 'plaza' : RS.regionAt(q[0], q[1]); } catch (e) {}
@@ -183,7 +183,7 @@ export function createSchoolTown(ctx) {
 
   // ---------- Học sinh, thầy cô, khách: lấy vị trí từ mô phỏng của trường ----------
   // (trang phục theo vai trò, pool, hoạt ảnh, tên trên đầu → town-people.js)
-  const people = createTownPeople(ctx, { P, Y_MIN, Y_MAX, TOWN_Y, POOL: CFG.isMobile || ctx.lowEnd ? 8 : 13 });
+  const people = createTownPeople(ctx, { P, Y_MIN, Y_MAX, TOWN_Y, POOL: CFG.isMobile || ctx.lowEnd ? 6 : 13 });
   function updatePeople(dt) { data.update(dt); if (town.ready) people(dt, town.RS); }
 
   // ---------- Bảng thông tin tỷ lệ vàng & số π (quảng trường trước cổng) ----------
@@ -201,7 +201,7 @@ export function createSchoolTown(ctx) {
     if (town.arch) town.arch.update(ctx.player.pos, t, dt);
     if (town.labels) { const p = ctx.player.pos, lr = CFG.isMobile ? 34 : 55; for (const sp of town.labels) if (sp !== nameTag) sp.visible = !ctx.mgActive && Math.abs(sp.position.x - p.x) + Math.abs(sp.position.z - p.z) < lr; }   // nhãn chữ chỉ hiện khi ở gần
     if (town.blockGrounds && (bgT -= dt) <= 0) {
-      bgT = 0.35; const p = ctx.camera.position, lim = CFG.isMobile ? 160 : 250;
+      bgT = 0.35; const p = ctx.camera.position, lim = CFG.isMobile ? 144 : 250;
       for (const b of town.blockGrounds) b.m.visible = Math.hypot(b.cx - p.x, b.cz - p.z) - b.r < lim;
     }
     // giờ trong ngày theo đồng hồ trường (giờ thật → state.real; nút ☀️ khoá giờ → sky tự giữ) — giờ học, ngày/đêm khớp nhau

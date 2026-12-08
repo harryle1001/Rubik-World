@@ -139,8 +139,8 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
         put('overhang', L(x, k * S - 0.3 * S, 0.5 * S - h.jet * k - 0.9, Math.PI / 2, S * 0.92, S * 0.9, S * 0.92), wood);
         for (const dx of [-0.9, 0.9]) { prop('kit/prop_pot_small', 0.34, L(x + dx, k * S, z0 - 0.8, rnd() * 6)); prop(pick(FLOW), 0.42, L(x + dx, k * S + 0.26, z0 - 0.8, rnd() * 6)); }
       }
-      // bậu cửa sổ trồng hoa (giàn hoa) ở các tầng trên
-      if (h.box) for (let k = 1; k < h.fl; k++) for (let i = 0; i < h.w; i++) {
+      // bậu cửa sổ trồng hoa (giàn hoa) ở các tầng trên (mobile: giữ tầng 1 để nhẹ tam giác)
+      if (h.box) for (let k = 1; k < (CFG.isMobile ? Math.min(2, h.fl) : h.fl); k++) for (let i = 0; i < h.w; i++) {
         if (h.balc === k && i === h.bi) continue;
         const z = -h.jet * k - 0.2; prop('kit/prop_planter', 0.28, L(cx(i), k * S + 0.17 * S, z, 0, 1.25, 1, 0.55));
         for (const dx of [-0.36, 0.36]) prop(pick(FLOW), 0.42, L(cx(i) + dx, k * S + 0.17 * S + 0.12, z, rnd() * 6));
@@ -416,7 +416,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       pushBoxGeo(arr, hw0, hh0, hd0, h.base.clone().multiply(T.makeTranslation(0, hh0 / 2, hd0 / 2)), h.tint);
       pushPrismGeo(arr, hd0, h.rh || S, hw0, h.base.clone().multiply(T.makeTranslation(0, hh0, hd0 / 2 - h.jet * (h.fl - 1))).multiply(R.makeRotationY(Math.PI / 2)), h.roof);
     }
-    const hlodRefs = [], blockCenters = [W(8, vc(8), Y + 5), W(-40, vc(-40), Y + 5), W(-88, vc(-88), Y + 5)];
+    const hlodRefs = [], blockCenters = [W(7, vc(7), Y + 5), W(-40, vc(-40), Y + 5), W(-79, vc(-79), Y + 5)], blockRadii = [22, 25, 15];
     const hlodMat = toon('#ffffff', { vertexColors: true });
     [0, 1, 2].forEach(b => {
       if (!hlodGeos[b].length) return;
@@ -424,8 +424,8 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       hm.name = 'alley-hlod-' + b; hm.castShadow = false; hm.receiveShadow = true; hm.matrixAutoUpdate = false;
       hm.visible = false; g.add(hm);
       if (ctx.hlod) {
-        hlodRefs.push(ctx.hlod.add({ center: blockCenters[b], radius: 27, near: [blockGroups[b]], far: [hm], distM: 55, distPC: 89 }));
-        hlodRefs.push(ctx.hlod.add({ center: blockCenters[b], radius: 27, near: [nearGroups[b]], far: [], distM: 34, distPC: 55 }));
+        hlodRefs.push(ctx.hlod.add({ center: blockCenters[b], radius: blockRadii[b], near: [blockGroups[b]], far: [hm], distM: 55, distPC: 89, maxDist: CFG.isMobile ? 144 : 260 }));
+        hlodRefs.push(ctx.hlod.add({ center: blockCenters[b], radius: blockRadii[b], near: [nearGroups[b]], far: [], distM: 21, distPC: 34 }));
       }
     });
 
@@ -458,7 +458,6 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       cellRoot: ck => blockGroups[+ck],
       nearRoot: ck => nearGroups[+ck],
       tierOf: n => /^(kit\/|alley\/(owl|banner)|geo:cage)/.test(n) ? 'near' : 'main',
-      instanced: (n, L) => L.length >= 6 && /^kit\/(prop_planter|plant_qt_flowers_|plant_qt_bush_flowers|apple|prop_pot_small)/.test(n),
       shadow: n => /^alley\/(wall|roof|chimney$)/.test(n),
       flatMat: () => toon('#ffffff', { unique: true }),
     }).then(ms => {

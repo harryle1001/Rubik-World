@@ -269,32 +269,66 @@ export function buildTownArchitecture(ctx, RS, env) {
     const w = h.w * S, d = h.h * S, st = DSTYLE[h.style % 4], hh = 1.9 * st.floors;
     return { x: X3(h.x) + w / 2, z: Z3(h.y) + d / 2, w, d, hh, steep: st.steep, hip: !!st.hip, wall: h.wall, roof: DROOF[h.idx % DROOF.length] };
   });
+  const schoolRooms = Object.values(R).filter(r => r.walls && r.w && r.y + r.h > env.Y_MIN && r.y < env.Y_MAX).map(r => {
+    const ax = X3(r.x), az = Z3(r.y), bx = X3(r.x + r.w), bz = Z3(r.y + r.h);
+    return { cx: (ax + bx) / 2, cz: (az + bz) / 2, w: bx - ax, d: bz - az };
+  });
+  const homeHouses = HOUSE_LOTS.filter(L => L.house).map(L => {
+    const [x, z] = lotToWorld(L, 0, HOUSE_V1 - HOUSE_D / 2);
+    return { x, z, ry: L.ry };
+  });
+  function buildHLODMesh(k, part, tgt) {
+    if (!ctx.hlod) return false;
+    const g0 = part.geometry; if (!g0.boundingBox) g0.computeBoundingBox();
+    const bb = g0.boundingBox, bc = bb.getCenter(new THREE.Vector3()), br = bb.getSize(new THREE.Vector3()).length() * 0.5;
+    let hb = null;
+    if (k === 'dalat' && dalatHouses.length) {
+      hb = new Batch('dalat-hlod');
+      for (const h of dalatHouses) {
+        if (h.x < bb.min.x - 2 || h.x > bb.max.x + 2 || h.z < bb.min.z - 2 || h.z > bb.max.z + 2) continue;
+        hb.box(h.w, h.hh, h.d, h.x, Y, h.z, h.wall);
+        if (h.hip) hb.hip(h.w + 0.8, h.steep, h.d + 0.8, h.x, Y + h.hh, h.z, h.roof);
+        else hb.prism(h.w + 0.8, h.steep, h.d + 0.8, h.x, Y + h.hh, h.z, h.roof);
+      }
+    } else if (k === 'school' && schoolRooms.length) {
+      hb = new Batch('school-hlod');
+      for (const r of schoolRooms) {
+        if (r.cx < bb.min.x - 2 || r.cx > bb.max.x + 2 || r.cz < bb.min.z - 2 || r.cz > bb.max.z + 2) continue;
+        hb.box(r.w, H + 0.6, r.d, r.cx, Y, r.cz, '#f3e6cc');
+        hb.prism(r.w + 1.0, 2.2, r.d + 1.0, r.cx, Y + H + 0.6, r.cz, '#c4452f', r.w < r.d ? Math.PI / 2 : 0);
+      }
+    } else if (k === 'homes' && homeHouses.length) {
+      hb = new Batch('homes-hlod');
+      for (const h of homeHouses) {
+        if (h.x < bb.min.x - 2 || h.x > bb.max.x + 2 || h.z < bb.min.z - 2 || h.z > bb.max.z + 2) continue;
+        hb.group(h.x, Y, h.z, h.ry, () => {
+          hb.box(HOUSE_W, 3.6, HOUSE_D, 0, 0, 0, '#f3e6cc');
+          hb.prism(HOUSE_W + 0.6, 2.1, HOUSE_D + 0.6, 0, 3.6, 0, '#c45a3a');
+        });
+      }
+    }
+    const hm = hb && hb.mesh(mat, false);
+    if (!hm) return false;
+    hm.name = k + '-hlod-' + part.name; hm.castShadow = false; hm.receiveShadow = true; hm.matrixAutoUpdate = false; hm.visible = false;
+    tgt.add(hm);
+    ctx.hlod.add({ center: bc, radius: br, near: [part], far: [hm], distM: k === 'school' ? 42 : 55, distPC: k === 'school' ? 75 : 89, maxDist: CFG.isMobile ? 165 : 290 });
+    return true;
+  }
   function finalizeBatch(m, k, isShadow, tgt) {
-    const cellSz = k === 'dalat' ? 55 : (k === 'homes' || k === 'parks' || k === 'eastC' || k === 'eastD') ? 55 : 89;
-    const parts = splitCells(m, cellSz, k === 'dalat' ? 10 : 34);
+    if (k !== 'dalat' && k !== 'school' && k !== 'homes') {
+      if (k !== 'ground' && k !== 'parks') addOutline(m);
+      if (isShadow) shadowCells(m, 55);
+      return;
+    }
+    const cellSz = (k === 'dalat' || k === 'school') ? 55 : 89;
+    const minR = k === 'dalat' ? 10 : k === 'school' ? 25 : 34;
+    const parts = splitCells(m, cellSz, minR);
     const addPart = (part, replace) => {
       part.userData.noSplit = true;
-      if (k !== 'ground' && k !== 'parks') addOutline(part);
+      addOutline(part);
       if (isShadow) shadowCells(part, 55);
       if (replace) { part.visible = m.visible; tgt.add(part); out.push(part); }
-      let isHlod = false;
-      if (k === 'dalat' && ctx.hlod && dalatHouses.length) {
-        const g0 = part.geometry; if (!g0.boundingBox) g0.computeBoundingBox();
-        const bb = g0.boundingBox, bc = bb.getCenter(new THREE.Vector3()), br = bb.getSize(new THREE.Vector3()).length() * 0.5;
-        const hb = new Batch('dalat-hlod');
-        for (const h of dalatHouses) {
-          if (h.x < bb.min.x - 2 || h.x > bb.max.x + 2 || h.z < bb.min.z - 2 || h.z > bb.max.z + 2) continue;
-          hb.box(h.w, h.hh, h.d, h.x, Y, h.z, h.wall);
-          if (h.hip) hb.hip(h.w + 0.8, h.steep, h.d + 0.8, h.x, Y + h.hh, h.z, h.roof);
-          else hb.prism(h.w + 0.8, h.steep, h.d + 0.8, h.x, Y + h.hh, h.z, h.roof);
-        }
-        const hm = hb.mesh(mat, false);
-        if (hm) {
-          hm.name = 'dalat-hlod-' + part.name; hm.castShadow = false; hm.receiveShadow = true; hm.matrixAutoUpdate = false; hm.visible = false;
-          gB.add(hm); isHlod = true;
-          ctx.hlod.add({ center: bc, radius: br, near: [part], far: [hm], distM: 55, distPC: 89, maxDist: CFG.isMobile ? 210 : 310 });
-        }
-      }
+      const isHlod = buildHLODMesh(k, part, tgt);
       if (!isHlod && replace) pushFar(part);
       else if (isHlod && !replace) dropFar(part);
     };
@@ -318,6 +352,26 @@ export function buildTownArchitecture(ctx, RS, env) {
   }
   applyBaked('zone-B', gB).then(() => { for (const args of bkPending) finalizeBatch(...args); });
   out.push(...SZ.meshes);
+  if (ctx.plaza && ctx.plaza.meshes) for (const m of ctx.plaza.meshes) if (!out.includes(m)) out.push(m);
+  setTimeout(() => {
+    for (const m of SZ.meshes) {
+      if (m.name === 'town-school' && m.parent) {
+        const p = m.parent;
+        for (let i = m.children.length - 1; i >= 0; i--) {
+          const ch = m.children[i];
+          if ((ch.material && ch.material.side === THREE.BackSide) || (ch.userData && ch.userData.shadowOnly)) m.remove(ch);
+        }
+        m.castShadow = true;
+        finalizeBatch(m, 'school', true, p);
+      } else if (m.name === 'town-school-ground' && m.parent) {
+        const p = m.parent, parts = splitCells(m, 55, 25);
+        if (parts.length > 1) {
+          p.remove(m); dropFar(m);
+          for (const pt of parts) { pt.userData.noSplit = true; p.add(pt); out.push(pt); pushFar(pt); }
+        }
+      }
+    }
+  }, 1500);
   try { out.push(...buildSiteExtras(ctx)); } catch (e) { console.warn('site-extras', e); }
   { const [mb, mg] = detailMats(); DG.build(scene, mb, mg); }
   const sm = atlas.mesh(); if (sm) { sm.position.y = 0; scene.add(sm); out.push(sm); }
@@ -374,7 +428,7 @@ export function buildTownArchitecture(ctx, RS, env) {
     SZ.update(p, dt);
     boats.update(t); zen.update(p, t, dt);
     if ((upT -= dt) > 0) return; upT = 0.3; DG.update(p, CFG.isMobile ? 34 : 55);
-    const fogFar = CFG.isMobile ? Math.min((scene.fog && scene.fog.far) || 233, 165) : ((scene.fog && scene.fog.far) || 300) + 10;
+    const fogFar = CFG.isMobile ? Math.min((scene.fog && scene.fog.far) || 233, 144) : ((scene.fog && scene.fog.far) || 300) + 10;
     for (const q of far) if (!q.m.isInstancedMesh) q.m.visible = q.c.distanceTo(p) - q.r < fogFar;
   }
   if (env.debug !== false) console.info('[town-buildings] tam giác mỗi công trình:', budget, '— draw call kiến trúc:', out.length);

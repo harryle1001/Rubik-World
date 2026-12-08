@@ -130,7 +130,7 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
       if (!hlodGeos[bi].length) return;
       const hm = new THREE.Mesh(mergeGeometries(hlodGeos[bi]), hlodMat);
       hm.name = 'pho2-hlod-' + bi; hm.castShadow = false; hm.receiveShadow = true; hm.matrixAutoUpdate = false; hm.visible = false; g.add(hm);
-      if (ctx.hlod) hlodRefs.push(ctx.hlod.add({ center: blockCenters[bi], radius: 24, near: [blockGroups[bi]], far: [hm], distM: 55, distPC: 89 }));
+      if (ctx.hlod) hlodRefs.push(ctx.hlod.add({ center: blockCenters[bi], radius: 24, near: [blockGroups[bi]], far: [hm], distM: 55, distPC: 89, maxDist: CFG.isMobile ? 144 : 260 }));
     });
     // module → gộp/InstancedMesh theo ô 55 m (tắt castShadow cho sạp & đèn lồng)
     const merged = new Map();

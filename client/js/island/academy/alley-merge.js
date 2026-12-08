@@ -128,7 +128,7 @@ export async function mergeModels(list, root, opts = {}) {
     mesh.castShadow = G.parts[0].sh; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
     if (!G.parts[0].sh) mesh.userData.noShadow = true;
     if (opts.onMesh) opts.onMesh(mesh, G);
-    const parent = G.tier === 'near' && opts.nearRoot ? opts.nearRoot(G.cell) : opts.cellRoot ? opts.cellRoot(G.cell) : root;
+    const parent = (G.tier === 'near' && opts.nearRoot ? opts.nearRoot(G.cell) : opts.cellRoot ? opts.cellRoot(G.cell) : root) || root;
     parent.add(mesh); out.push(mesh);
   }
   return out;
