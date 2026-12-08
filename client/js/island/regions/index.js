@@ -89,7 +89,7 @@ export function createRegions(ctx) {
     return false;
   });
   const prevSwim = ctx.swimZone; ctx.swimZone = (x, z) => !!regionAt(x, z, 89) || (prevSwim ? prevSwim(x, z) : false);
-  const prevZone = ctx.zoneAt; ctx.zoneAt = (x, z) => { const R = regionAt(x, z, 8); return R ? R.name : prevZone ? prevZone(x, z) : null; };
+  const prevZone = ctx.zoneAt; ctx.zoneAt = (x, z) => { const R = regionAt(x, z, 21); return R ? R.name : prevZone ? prevZone(x, z) : null; };
   // vật cản cao cho máy bay: tháp lâu đài Học viện (không nằm trong ctx.boxes) — aircraft.js nâng trần bay khi bay qua
   { const TW = [...TOWERS.map(([u, v, r, h, roof]) => [...acadW(u, v), r + 3, BASE_Y + h + roof]), [...acadW(CASTLE_L.astro.u, CASTLE_L.astro.v), CASTLE_L.astro.r + 3, BASE_Y + CASTLE_L.astro.h + CASTLE_L.astro.roof]];
     const prevTop = ctx.skyTop, AC = ACADEMY.c, RB = R_BOUND;
@@ -150,7 +150,7 @@ export function createRegions(ctx) {
       bv.set(x, W + Math.sin(t * 1.7 + x) * 0.12, z); bt.mesh.position.copy(bv); bt.mesh.rotation.set(Math.sin(t * 1.3) * 0.03, yaw, Math.sin(t * 1.1) * 0.04);
       if (ride && ride.bt === bt) {
         player.pos.x = x; player.pos.z = z; player.pos.y = bv.y + 0.9; player.root.position.copy(player.pos); player.setRot && player.setRot(yaw);
-        if (ride.t >= ride.dur) { bt.at = ride.dir > 0 ? 1 : 0; const [lx, lz] = bt.land[bt.at]; player.vehicle = null; player.teleport(lx, lz, PIER_Y); ride = null; if (bt.at) greetRegion(bt.k.R, true); else ctx.toast('🏝️ Đã về <b>đảo Rubik</b>!', 3000); }
+        if (ride.t >= ride.dur) { bt.at = ride.dir > 0 ? 1 : 0; const [lx, lz] = bt.land[bt.at]; player.vehicle = null; player.teleport(lx, lz, PIER_Y); ride = null; if (bt.at) { const R = bt.k.R; if (ctx.feel && ctx.feel.arrive) ctx.feel.arrive(R.name, () => greetRegion(R, true)); else greetRegion(R, true); } else ctx.toast('🏝️ Đã về <b>đảo Rubik</b>!', 3000); }
       }
     }
   }
@@ -181,13 +181,13 @@ export function createRegions(ctx) {
     if (t - tick > 0.5) { tick = t; stream(); }   // theo đồng hồ thật (máy chậm vẫn tải kịp)
     for (const L of live) if (L.t1) L.t1.update(dt, t, wind());
     updBoats(dt, t);
-    const pp = player.pos, inR = regionAt(pp.x, pp.z, 0);
-    if (inR && !ctx.aircraft?.flying && !ctx.chute?.active && !ride && pp.y < H(pp.x, pp.z) + 21) greetRegion(inR); else if (!regionAt(pp.x, pp.z, 55)) greeted = null;
+    const pp = player.pos, inR = regionAt(pp.x, pp.z, 0), flyBusy = !!(ctx.feel && (ctx.feel.flying || ctx.feel.pending));
+    if (inR && !ctx.aircraft?.flying && !ctx.chute?.active && !ride && !flyBusy && pp.y < H(pp.x, pp.z) + 21) greetRegion(inR); else if (!regionAt(pp.x, pp.z, 55)) greeted = null;
     // chip chỉ số
     let txt = '';
     if (inR && inR.id === 'snow') { const m = Math.max(0, pp.y), tC = 25 - m * 0.65; txt = `🌡️ ${tC.toFixed(0)} °C · ⛰ ${Math.round(m * 100).toLocaleString('vi')} m (núi thu nhỏ 1:100) · cứ lên 100 m lạnh đi 0,65 °C`; }
     else if (inR && inR.id === 'future') { const sun = Math.max(0, 1 - (ctx.sky?.state?.night || 0)), w = wind(); txt = `⚡ Gió: ${Math.round(6 * 1.5 * (0.2 + w * 0.8) * 10) / 10} MW · ☀️ Nắng: ${(40 * 0.4 * sun).toFixed(1)} kW${sun < 0.2 ? ' (đêm: dùng pin lưu trữ 🔋)' : ''}`; }
-    if (txt !== chipTxt) { chipTxt = txt; chip.textContent = txt; } const showChip = !!chipTxt && !document.body.classList.contains('rs-modal') && !ctx.aircraft?.flying && !ctx.chute?.active; if ((chip.style.display === 'block') !== showChip) chip.style.display = showChip ? 'block' : 'none';
+    if (txt !== chipTxt) { chipTxt = txt; chip.textContent = txt; } const showChip = !!chipTxt && !document.body.classList.contains('rs-modal') && !ctx.aircraft?.flying && !ctx.chute?.active && !flyBusy; if ((chip.style.display === 'block') !== showChip) chip.style.display = showChip ? 'block' : 'none';
     // nút hành động
     if (player.vehicle || ride || ctx.chute?.active) return;
     for (const q of SP) { if (Math.abs(q.x - pp.x) > 5 || Math.abs(q.z - pp.z) > 5) continue; if (Math.hypot(q.x - pp.x, q.z - pp.z) < 4.2) { ctx.offer(`${q.s.icon} ${seen[q.key] ? '✔ ' : '📖 '}${q.s.t}`, () => openSpot(q), 8); break; } }
@@ -225,6 +225,26 @@ export function createRegions(ctx) {
     { const X = sx(ACADEMY.c[0]), Y = sy(ACADEMY.c[1]); bubble(X, Y, '🏰', 16, '#8a6ad8'); text('HỌC VIỆN PHA LÊ', X, Y + 28, Math.round(Math.max(13, Math.min(24, zoom * 9))), '#fff3d6'); icons.push({ x: X, y: Y, t: '🏰 Học viện Pha Lê — đi thuyền đèn lồng, tàu Pha Lê hoặc máy bay' }); }
   });
   ctx.mapBounds = ctx.mapBounds || { x0: -900, x1: 900, z0: -900, z1: 900 };   // world-map.js đã đặt khung rộng hơn (cả Học viện) → giữ
+
+  // ---------- góc quay flyover giới thiệu 4 vùng mới (từ toàn cảnh xuống cổng cầu/bến) ----------
+  {
+    const fly = (ctx.zoneFlyTargets = ctx.zoneFlyTargets || {});
+    for (const k of links) {
+      const R = k.R, bt = boats.find(b => b.k === k), gate = bt ? bt.land[1] : k.B;
+      const dx = k.D[0], dz = k.D[1], sx = k.N[0], sz = k.N[1];
+      const gy = bt ? PIER_Y : H(gate[0], gate[1]);
+      const cy = R.id === 'snow' ? PEAK * 0.45 : R.id === 'village' ? 8 : R.id === 'future' ? FUT_Y + 8 : 3.4;
+      const dist = R.id === 'snow' ? 68 : 55, startY = R.id === 'snow' ? gy + 38 : Math.max(gy, cy) + 34;
+      fly[R.name] = {
+        gate: [gate[0], gy, gate[1]],
+        center: [R.c[0], cy, R.c[1]],
+        camStart: [gate[0] - dx * dist + sx * (dist * 0.618), startY, gate[1] - dz * dist + sz * (dist * 0.618)],
+        lookStart: [R.c[0], cy, R.c[1]],
+        camEnd: [gate[0] - dx * 13 + sx * 1.618, gy + 6.854, gate[1] - dz * 13 + sz * 1.618],
+        lookEnd: [gate[0] + dx * 16, gy + 2.618, gate[1] + dz * 16],
+      };
+    }
+  }
 
   return { update, regions: REGIONS, links, boats, live, get riding() { return !!ride; }, open: openSpot, spots: SP, seen: () => seen };
 }
