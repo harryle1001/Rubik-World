@@ -5,7 +5,7 @@
 //   --stills   : chụp 6 ảnh tĩnh 4K gốc (3840x2160, deviceScaleFactor=2) vào E:/CLAUDE CODE/san-pham-ngay/2026-12-08/rubik-3d/
 //   --video    : quay đủ 6 cảnh @ 60 fps (1920x1080) rồi ghép NVENC (hevc_nvenc -cq 19 -b:v 0 -preset p6)
 import { createRequire } from 'module';
-import { spawn } from 'child_process';
+import { execFileSync, spawn } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -23,7 +23,7 @@ const getArg = (k, def) => {
   return a ? a.slice(k.length + 1) : def;
 };
 
-const MODE = hasFlag('--video') ? 'video' : hasFlag('--stills') ? 'stills' : 'preview';
+const MODE = hasFlag('--all') ? 'all' : hasFlag('--video') ? 'video' : hasFlag('--stills') ? 'stills' : 'preview';
 const PORT = +(getArg('--port', '3188'));
 const ONLY = getArg('--only', '').split(',').filter(Boolean);
 const OUT_DIR = getArg('--out', 'E:/CLAUDE CODE/san-pham-ngay/2026-12-08/rubik-3d');
@@ -62,8 +62,8 @@ const SCENES = [
     hour: 6.42,
     tStart: 37.0,
     warm: 210,
-    cap: 'Đảo Đồi Thông · Leo dốc xuyên rừng hướng tới cửa hầm',
-    stillName: '03-doi-thong-cua-ham-4k.png',
+    cap: 'Đảo Đồi Thông · Leo dốc xuyên rừng hướng tới cổng gỗ',
+    stillName: '03-doi-thong-cong-go-4k.png',
     stillT: 2.6,
   },
   {
@@ -305,6 +305,37 @@ async function setupPage(browser, { dpr = 1, hideText = false } = {}) {
       });
     };
 
+    const hiddenDecor = new Set();
+    const scanDecor = () => {
+      ctx.scene.traverse(o => {
+        if (o.isSprite) {
+          hiddenDecor.add(o);
+          return;
+        }
+        if (o.geometry && o.geometry.type === 'TorusGeometry') {
+          const rad = o.geometry.parameters && o.geometry.parameters.radius;
+          if (rad >= 2.2) hiddenDecor.add(o);
+        }
+      });
+    };
+    const hideDecor = (rescan = false) => {
+      if (rescan) scanDecor();
+      for (const o of hiddenDecor) {
+        o.visible = false;
+        o.layers.set(31);
+      }
+    };
+    window.__hideWorldDecor = hideDecor;
+
+    // Đọc thông tin GPU thực tế từ WebGL context
+    let gpuRenderer = 'unknown';
+    try {
+      const gl = ctx.renderer.getContext();
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      gpuRenderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    } catch {}
+    window.__gpuRenderer = gpuRenderer;
+
     window.__trainRender = {
       sceneCfg: null,
       enter(cfg) {
@@ -334,6 +365,7 @@ async function setupPage(browser, { dpr = 1, hideText = false } = {}) {
         ctx.train.consist.place(sWarm, 1);
         ctx.train.consist.setHideGlow(-1);
         if (cfg.cheer) ctx.train.stations.cheer();
+        window.__hideWorldDecor(true);
 
         const tr0 = camTrack(cfg.id, 0);
         const pp = route.at(tr0.playerS);
@@ -375,6 +407,7 @@ async function setupPage(browser, { dpr = 1, hideText = false } = {}) {
         ctx.camera.lookAt(...tr.look);
         ctx.camera.updateMatrixWorld(true);
         unfreezeConsist();
+        window.__hideWorldDecor(false);
 
         const card = document.getElementById('trCard');
         const ttl = document.getElementById('trTitle');
@@ -443,11 +476,79 @@ async function warmupScene(page, cfg, steps = 210) {
     const ctx = window.__island;
     const st = ctx.train.ride.state;
     st.t = tStart;
+    window.__hideWorldDecor(true);
     window.__trainRender.applyPose(0, false);
     ctx.scene.fog.near = 240;
     ctx.scene.fog.far = 520;
     ctx.post.render();
   }, cfg.tStart);
+}
+
+async function renderStills(browser) {
+  const t0 = Date.now();
+  const oldTunnelStill = path.join(OUT_DIR, '03-doi-thong-cua-ham-4k.png');
+  if (fs.existsSync(oldTunnelStill)) fs.rmSync(oldTunnelStill, { force: true });
+  const { page, errors } = await setupPage(browser, { dpr: 2, hideText: true });
+  const gpu = await page.evaluate(() => window.__gpuRenderer);
+  console.log(`[gpu] stills WebGL=${gpu} C3D_GPU=${process.env.C3D_GPU || 'none'} CUDA=${process.env.CUDA_VISIBLE_DEVICES || 'none'}`);
+  for (const cfg of SCENES.filter(s => !ONLY.length || ONLY.includes(s.id))) {
+    const s0 = Date.now();
+    await warmupScene(page, cfg, cfg.warm);
+    const fTarget = Math.round(cfg.stillT * FPS);
+    for (let f = 0; f <= fTarget; f++) {
+      const t = f / FPS;
+      await page.evaluate(t => {
+        window.__vClock.now += 1000 / 60;
+        window.__trainRender.applyPose(t, false);
+        window.__trailerStep(1 / 60);
+        window.__hideWorldDecor(false);
+        window.__island.scene.fog.near = 240;
+        window.__island.scene.fog.far = 520;
+      }, t);
+    }
+    await page.evaluate(() => { window.__hideWorldDecor(false); window.__island.post.render(); });
+    const outPath = path.join(OUT_DIR, cfg.stillName);
+    await page.screenshot({ path: outPath, animations: 'disabled' });
+    console.log(`[4K still] ${cfg.stillName} (${((Date.now() - s0) / 1000).toFixed(1)}s)`);
+  }
+  if (errors.length) console.log('[console errors]', [...new Set(errors)].slice(0, 10));
+  await page.close();
+  console.log(`[stills done] ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+}
+
+async function renderVideoFrames(browser) {
+  const t0 = Date.now();
+  if (!ONLY.length && fs.existsSync(FRAMES_DIR)) fs.rmSync(FRAMES_DIR, { recursive: true, force: true });
+  fs.mkdirSync(FRAMES_DIR, { recursive: true });
+  const { page, errors } = await setupPage(browser, { dpr: 1, hideText: false });
+  const gpu = await page.evaluate(() => window.__gpuRenderer);
+  console.log(`[gpu] video WebGL=${gpu} C3D_GPU=${process.env.C3D_GPU || 'none'} CUDA=${process.env.CUDA_VISIBLE_DEVICES || 'none'}`);
+  for (let si = 0; si < SCENES.length; si++) {
+    const cfg = SCENES[si];
+    if (ONLY.length && !ONLY.includes(cfg.id)) continue;
+    const sDir = path.join(FRAMES_DIR, `${String(si + 1).padStart(2, '0')}-${cfg.id}`);
+    fs.mkdirSync(sDir, { recursive: true });
+    const s0 = Date.now();
+    await warmupScene(page, cfg, cfg.warm);
+    for (let f = 0; f < SCENE_FRAMES; f++) {
+      const t = f / FPS;
+      await page.evaluate(t => {
+        window.__vClock.now += 1000 / 60;
+        window.__trainRender.applyPose(t, false);
+        window.__trailerStep(1 / 60);
+        window.__hideWorldDecor(false);
+        window.__island.scene.fog.near = 240;
+        window.__island.scene.fog.far = 520;
+        window.__island.post.render();
+      }, t);
+      const fPath = path.join(sDir, `f_${String(f).padStart(4, '0')}.png`);
+      await page.screenshot({ path: fPath, animations: 'disabled' });
+    }
+    console.log(`[video frames] ${cfg.id}: ${SCENE_FRAMES} frames in ${((Date.now() - s0) / 1000).toFixed(1)}s`);
+  }
+  if (errors.length) console.log('[console errors]', [...new Set(errors)].slice(0, 10));
+  await page.close();
+  console.log(`[video frames done] ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 }
 
 async function run() {
@@ -499,59 +600,21 @@ async function run() {
       if (errors.length) console.log('[console errors]', [...new Set(errors)].slice(0, 10));
       await page.close();
     } else if (MODE === 'stills') {
-      const { page, errors } = await setupPage(browser, { dpr: 2, hideText: true });
-      for (const cfg of SCENES.filter(s => !ONLY.length || ONLY.includes(s.id))) {
-        const s0 = Date.now();
-        await warmupScene(page, cfg, cfg.warm);
-        const fTarget = Math.round(cfg.stillT * FPS);
-        for (let f = 0; f <= fTarget; f++) {
-          const t = f / FPS;
-          await page.evaluate(t => {
-            window.__vClock.now += 1000 / 60;
-            window.__trainRender.applyPose(t, false);
-            window.__trailerStep(1 / 60);
-            window.__island.scene.fog.near = 240;
-            window.__island.scene.fog.far = 520;
-          }, t);
-        }
-        await page.evaluate(() => window.__island.post.render());
-        const outPath = path.join(OUT_DIR, cfg.stillName);
-        await page.screenshot({ path: outPath, animations: 'disabled' });
-        console.log(`[4K still] ${cfg.stillName} (${((Date.now() - s0) / 1000).toFixed(1)}s)`);
-      }
-      if (errors.length) console.log('[console errors]', [...new Set(errors)].slice(0, 10));
-      await page.close();
+      await renderStills(browser);
     } else if (MODE === 'video') {
-      const { page, errors } = await setupPage(browser, { dpr: 1, hideText: false });
-      for (let si = 0; si < SCENES.length; si++) {
-        const cfg = SCENES[si];
-        if (ONLY.length && !ONLY.includes(cfg.id)) continue;
-        const sDir = path.join(FRAMES_DIR, `${String(si + 1).padStart(2, '0')}-${cfg.id}`);
-        fs.mkdirSync(sDir, { recursive: true });
-        const s0 = Date.now();
-        await warmupScene(page, cfg, cfg.warm);
-        for (let f = 0; f < SCENE_FRAMES; f++) {
-          const t = f / FPS;
-          await page.evaluate(t => {
-            window.__vClock.now += 1000 / 60;
-            window.__trainRender.applyPose(t, false);
-            window.__trailerStep(1 / 60);
-            window.__island.scene.fog.near = 240;
-            window.__island.scene.fog.far = 520;
-            window.__island.post.render();
-          }, t);
-          const fPath = path.join(sDir, `f_${String(f).padStart(4, '0')}.png`);
-          await page.screenshot({ path: fPath, animations: 'disabled' });
-        }
-        console.log(`[video frames] ${cfg.id}: ${SCENE_FRAMES} frames in ${((Date.now() - s0) / 1000).toFixed(1)}s`);
-      }
-      if (errors.length) console.log('[console errors]', [...new Set(errors)].slice(0, 10));
-      await page.close();
+      await renderVideoFrames(browser);
+    } else if (MODE === 'all') {
+      await renderStills(browser);
+      await renderVideoFrames(browser);
     }
   } finally {
     if (browser) await browser.close();
     try { serverProc.kill(); } catch {}
     console.log(`[done] mode=${MODE} total=${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  }
+  if (MODE === 'all') {
+    const outMp4 = path.join(OUT_DIR, 'rubik-3d-tau-pha-le-binh-minh-1080p60.mp4');
+    execFileSync(process.execPath, [path.join(ROOT, 'tools/encode-train-20261208.mjs'), FRAMES_DIR, outMp4], { stdio: 'inherit' });
   }
 }
 
