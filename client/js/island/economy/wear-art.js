@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toon, addOutline } from '../style.js';
 import { PHI } from '../sample/palette.js';
-import { C, part, M, warp, snapIcon, lootImg } from './loot-art.js';
+import { C, part, M, warp, snapIcon, snapIconAsync, lootImg } from './loot-art.js';
 
 const PI = Math.PI;
 const sh = (k, f) => C(k).multiplyScalar(f);                 // tối/sáng hơn 1 màu PAL
@@ -980,4 +980,16 @@ export function wearIcon(id, renderer) {
   snapIcon('w:' + id, o, bs, renderer); o.traverse(m => { if (m.isMesh && !m.userData.outline && !m.geometry.userData.shared) m.geometry.dispose(); });
 }
 export const wearImg = (id, px = 38) => lootImg('w:' + id, px);
-export function warmWearIcons(renderer, idle) { const L = ICON_IDS.filter(id => !done.has(id)); const step = () => { const id = L.shift(); if (!id) return; if (renderer.getContext().isContextLost && renderer.getContext().isContextLost()) return; /* mất ngữ cảnh WebGL: dừng */ try { wearIcon(id, renderer); } catch (e) { console.warn('wear icon', id, e); } if (L.length) (idle || setTimeout)(step); }; step(); }
+export function warmWearIcons(renderer, idle) {
+  const L = ICON_IDS.filter(id => !done.has(id));
+  const step = () => {
+    const id = L.shift(); if (!id || (renderer.getContext().isContextLost && renderer.getContext().isContextLost())) return;
+    done.add(id);
+    const o = iconObj(id); o.updateMatrixWorld(true); const bs = new THREE.Box3().setFromObject(o).getBoundingSphere(new THREE.Sphere());
+    bs.radius *= BROOM[id] ? 0.8 : 0.72; bs.view = BROOM[id] ? [0.62, 0.52, 0.58] : [0.94, 0.24, 0.24];
+    snapIconAsync('w:' + id, o, bs, renderer)
+      .catch(e => console.warn('wear icon', id, e))
+      .finally(() => { o.traverse(m => { if (m.isMesh && !m.userData.outline && !m.geometry.userData.shared) m.geometry.dispose(); }); if (L.length) setTimeout(step, 120); });
+  };
+  if (L.length) setTimeout(step, 120);
+}

@@ -42,7 +42,7 @@ export const SHEET_CSS = `.ecoSheet{position:fixed;z-index:41;left:0;right:0;bot
 const CSS = `#bBag{font-size:21px}`;
 
 export function createBackpack(ctx) {
-  setTimeout(() => ctx.renderer && (warmLootIcons(ctx.renderer, ctx.idle), warmWearIcons(ctx.renderer, ctx.idle)), 3000);   // chụp biểu tượng vật phẩm lúc rảnh (17 món, ~1 ms/món)
+  setTimeout(() => ctx.renderer && (warmLootIcons(ctx.renderer, ctx.idle), warmWearIcons(ctx.renderer, ctx.idle)), 12000);   // chụp biểu tượng lúc thật rảnh (PBO bất đồng bộ)
   const eco = ctx.eco, acc = ctx.account, pl = ctx.player;
   const st0 = document.createElement('style'); st0.textContent = SHEET_CSS + CSS; document.head.appendChild(st0);
   // nút 🎒 đầu cột phương tiện (bên phải, ngón cái với tới)
