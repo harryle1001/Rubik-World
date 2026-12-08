@@ -397,7 +397,11 @@ export function buildSchoolZone(a) {
     const rim = mk(red, toon(C.W), i => REDS[i % 3]);
     const ol = new THREE.InstancedMesh(red, softOutline, phuong.length); ol.instanceMatrix = rim.instanceMatrix; ol.frustumCulled = false; ol.raycast = () => {}; scene.add(ol); meshes.push(ol);
   }
-  for (const [name, list] of Object.entries(kits)) placeKit(scene, name, list, { shadow: false }).then(l => l.forEach(m => { m.name = 'school-kit-' + name; }));
+  let kitsLoaded = false;
+  function loadKits() {
+    if (kitsLoaded) return; kitsLoaded = true;
+    for (const [name, list] of Object.entries(kits)) placeKit(scene, name, list, { shadow: false }).then(l => l.forEach(m => { m.name = 'school-kit-' + name; }));
+  }
 
   // mái mờ dần khi người chơi ở trong lớp/hành lang (để camera luôn thấy nhân vật)
   function update(p, dt = 0.016) {
@@ -408,5 +412,5 @@ export function buildSchoolZone(a) {
       r.mat.opacity = r.op; r.mat.depthWrite = r.op > 0.98; r.mat.visible = r.op > 0.01;   // material.visible: không đụng m.visible (town-buildings dùng để ẩn vật ở xa) r.m.castShadow = r.op > 0.5;
     }
   }
-  return { meshes, flagAt, update };
+  return { meshes, flagAt, loadKits, update };
 }

@@ -21,7 +21,8 @@ export function placeSites(ctx, T) {
     }
     if (sites.some(s => !s.done) && tries < 300) setTimeout(tick, 2000);
   };
-  setTimeout(tick, 1500);
+  const startAfterBoot = () => ctx.warmed ? setTimeout(tick, 800) : setTimeout(startAfterBoot, 500);
+  startAfterBoot();
   treehouse(ctx, T);
 }
 

@@ -11,7 +11,7 @@ import { toon, gradientMap } from './style.js';
 import { createTownPeople } from './town-people.js';
 import { S, TOWN_Y, BLOCKS, LAND, to3, to2, GATE3, SPAWN, rectDist, setHouses, onFlat, roadDist, ROAD_W, HOUSE_LOTS, lotToWorld, HOUSE_W, HOUSE_D, HOUSE_V1 } from './layout.js';
 import { buildTownArchitecture } from './town-buildings.js';
-import { doorKey } from './mg/host.js';
+import { doorKey } from './mg/door-keys.js';
 import { createSchoolData } from './data/index.js';
 export { S, TOWN_Y };
 export const Y_MIN = -600, Y_MAX = 1010;                    // phần đất liền của bản đồ 2D (đã cắt thành các khối trong layout.js)
@@ -33,7 +33,7 @@ export function createSchoolTown(ctx) {
   // dựng sau khi nhân vật người chơi nạp xong (dựng chặn luồng chính vài giây → nạp nhân vật trước để không bị kẹt sau),
   // tối đa chờ 8 s; rồi chờ thêm 2 khung hình để đảo hiện trước
   const heroReady = Promise.race([ctx.player && ctx.player.ready, new Promise(r => setTimeout(r, 8000))]).catch(() => {});
-  heroReady.then(() => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { try { build(); } finally { ctx.loading && ctx.loading.end(buildJob); } }, 0))));   // dựng sau 2 khung hình đầu: đảo hiện ngay, ocean.js đã tạo xong mọi module
+  heroReady.then(() => requestAnimationFrame(() => { try { build(); } finally { ctx.loading && ctx.loading.end(buildJob); } }));
 
   // ---------- Mặt đất các khu: cao TOWN_Y (địa hình đã được làm phẳng bên dưới, xem terrain.js) ----------
   ctx.decks = ctx.decks || [];   // sàn gỗ/bến nổi: {x0,x1,z0,z1,y}
@@ -55,25 +55,26 @@ export function createSchoolTown(ctx) {
     if (reuse) { reuse.material.map.needsUpdate = true; reuse.scale.set(5.3 * scale, 1 * scale, 1); reuse.position.set(x, y, z); reuse.visible = true; return reuse; }   // vẽ lại trên canvas cũ: không tạo texture/vật liệu mới
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false })); sp.scale.set(5.3 * scale, 1 * scale, 1); sp.position.set(x, y, z); scene.add(sp); (town.labels = town.labels || []).push(sp); return sp;
   };
+  function buildGroundBlock(b, RS, c, gmat) {
+    const [x0, z0, x1, z1] = b.r, W = Math.round((x1 - x0) / 1.5), D = Math.round((z1 - z0) / 1.5), geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, W, D); geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i) + (x0 + x1) / 2, z = pos.getZ(i) + (z0 + z1) / 2, q = to2(Math.min(x, x1 - 0.01), Math.min(z, z1 - 0.01)) || [0, 0]; let reg = 'north'; try { reg = q[0] < 0 ? 'plaza' : RS.regionAt(q[0], q[1]); } catch (e) {}
+      c.set(REGION_COL[reg] || '#d8cdb5'); if (q[1] > 690 && q[1] < 740 && q[0] > 1572) c.set(REGION_COL.road);
+      c.offsetHSL(0, 0, (Math.random() - 0.5) * 0.03);
+      { const e = Math.min(x - x0, x1 - x, z - z0, z1 - z) + 2.2 * Math.sin(x * 0.21 + z * 0.07) + 1.6 * Math.sin(z * 0.29 - x * 0.11), t = Math.max(0, Math.min(1, e / 8)); c.lerp(EDGE_GRASS, (1 - t * t * (3 - 2 * t)) * 0.85); }
+      col.set([c.r, c.g, c.b], i * 3);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+    const ground = new THREE.Mesh(geo, gmat); ground.position.set((x0 + x1) / 2, TOWN_Y, (z0 + z1) / 2); ground.receiveShadow = true; scene.add(ground);
+  }
+  let gmatRef = null, colRef = null, restPromise = null;
   function build() {
     const RS = town.RS, R = RS.R;
     setHouses(RS.HOUSES);   // nhà ở 2D → lô đất có sân vườn trên vòng quanh trường (layout.js)
-    // nền có màu theo vùng, mỗi khối 1 tấm
-    const c = new THREE.Color(), gmat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap });
-    for (const b of BLOCKS) {
-      const [x0, z0, x1, z1] = b.r, W = Math.round((x1 - x0) / 1.5), D = Math.round((z1 - z0) / 1.5), geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, W, D); geo.rotateX(-Math.PI / 2);
-      const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i) + (x0 + x1) / 2, z = pos.getZ(i) + (z0 + z1) / 2, q = to2(Math.min(x, x1 - 0.01), Math.min(z, z1 - 0.01)) || [0, 0]; let reg = 'north'; try { reg = q[0] < 0 ? 'plaza' : RS.regionAt(q[0], q[1]); } catch (e) {}
-        c.set(REGION_COL[reg] || '#d8cdb5'); if (q[1] > 690 && q[1] < 740 && q[0] > 1572) c.set(REGION_COL.road);
-        c.offsetHSL(0, 0, (Math.random() - 0.5) * 0.03);
-        // mép khu: hoà dần vào cỏ địa hình trong dải 8 m gợn theo sóng (world-standard.md §3 — không ranh giới cắt thẳng)
-        { const e = Math.min(x - x0, x1 - x, z - z0, z1 - z) + 2.2 * Math.sin(x * 0.21 + z * 0.07) + 1.6 * Math.sin(z * 0.29 - x * 0.11), t = Math.max(0, Math.min(1, e / 8)); c.lerp(EDGE_GRASS, (1 - t * t * (3 - 2 * t)) * 0.85); }
-        col.set([c.r, c.g, c.b], i * 3);
-      }
-      geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
-      const ground = new THREE.Mesh(geo, gmat); ground.position.set((x0 + x1) / 2, TOWN_Y, (z0 + z1) / 2); ground.receiveShadow = true; scene.add(ground);
-    }
+    // Giai đoạn 1: chỉ dựng mặt đất khối A (vùng A r ≤ 144 m) lúc boot để mở màn che sớm
+    colRef = new THREE.Color(); gmatRef = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap });
+    buildGroundBlock(BLOCKS[0], RS, colRef, gmatRef);
 
     // va chạm tường các lớp (chừa cửa ở cạnh có dw) — phần nhìn thấy dựng ở town-buildings.js
     const H = 3.4, T = 0.3, gap = 1.8;
@@ -90,7 +91,7 @@ export function createSchoolTown(ctx) {
           else { wall(px, pz, qx, dz - gap); wall(px, dz + gap, qx, qz); }
         }
       }
-      else if (r.name && r.w * S > 6 && r.w * S < 140) label(r.name, (ax + bx) / 2, TOWN_Y + 3, (az + bz) / 2, 0.8);
+      else if (r.x < BLOCKS[0].x2[1] && r.name && r.w * S > 6 && r.w * S < 140) label(r.name, (ax + bx) / 2, TOWN_Y + 3, (az + bz) / 2, 0.8);
     }
     // va chạm nhà ở
     // (nhà xoay theo vòng tròn → dùng 2 vòng tròn va chạm phủ nền nhà HOUSE_W × HOUSE_D)
@@ -134,7 +135,26 @@ export function createSchoolTown(ctx) {
       return prevSurf(x, z, y);
     };
     town.ready = true; if (ctx.toast && (!ctx.zoneId || ctx.zoneId === 'A')) { ctx.zoneGreeted = 'A'; }
+    if (town._onReady) { const cbs = town._onReady.splice(0); for (const fn of cbs) try { fn(); } catch {} }
   }
+  function streamRest() {
+    if (restPromise) return restPromise;
+    const gen = function* () {
+      const RS = town.RS, R = RS.R;
+      for (const b of BLOCKS.slice(1)) { buildGroundBlock(b, RS, colRef, gmatRef); yield; }
+      for (const r of Object.values(R)) {
+        if (!r.w || r.y + r.h < Y_MIN || r.y > Y_MAX || r.walls || r.x < BLOCKS[0].x2[1]) continue;
+        if (r.name && r.w * S > 6 && r.w * S < 140) { const hx = r.x + r.w / 2, [ax, az] = P(r.x, r.y, hx), [bx, bz] = P(r.x + r.w, r.y + r.h, hx); label(r.name, (ax + bx) / 2, TOWN_Y + 3, (az + bz) / 2, 0.8); }
+      }
+      yield;
+      if (town.arch && town.arch.streamRestGen) yield* town.arch.streamRestGen();
+      town.restReady = true;
+    };
+    const p = ctx.slice ? ctx.slice(gen()) : Promise.resolve([...gen()]);
+    restPromise = p.then(() => import('./detail/n1.js').then(m => m.createDetailN1(ctx, town)).catch(e => console.warn('[detail n1]', e)));
+    return restPromise;
+  }
+  town.streamRest = streamRest;
 
   // ---------- Mở cửa → mini game 3D chơi tại chỗ (mg/host.js); mọi cửa trong data/map.js đều có game ----------
   let nearDoor = null, nameTag = null;
@@ -147,9 +167,10 @@ export function createSchoolTown(ctx) {
   };
   // 🎮 Mini game (menu ☰): danh sách mini game 3D → bấm để dịch chuyển tới cửa & chơi tại chỗ
   let menuEl = null;
-  town.menu = () => {
+  town.menu = async () => {
     if (!town.ready) { ctx.toast('Trường Rubik đang dựng…'); return; }
     if (menuEl && !menuEl.hidden) { menuEl.hidden = true; ctx.player.frozen = false; return; }
+    if (ctx.ensureMiniGames) await ctx.ensureMiniGames();
     if (!menuEl) {
       menuEl = document.createElement('div'); menuEl.id = 'schoolMenu'; document.body.appendChild(menuEl);
       const st = document.createElement('style'); st.textContent = `#schoolMenu{position:fixed;inset:0;z-index:39;display:grid;place-items:center;background:#0a1222b3;padding:13px}

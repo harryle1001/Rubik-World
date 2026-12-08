@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mathQ, pick } from './sport/kit.js';
 import { qcard, esc } from '../quiz-ui.js';
+import { loadQuizBank } from '../data/quiz-bank-loader.js';
 
 const T = (q, a, w1, w2, why = '') => ({ q, a, wrong: [w1, w2], why });
 export const BANK = {
@@ -43,9 +44,10 @@ export const setQuizProvider = f => { provider = f; };
 // Cấp độ + lớp của phiên chơi (mg/meta.js đặt khi vào game): lv 1–3, grade 1–9 ('island.grade', 0 = chưa chọn).
 // Câu theo lớp lấy từ data/quiz-bank.json (GDPT 2018) — nạp 1 lần, chưa nạp xong thì dùng ngân hàng ngắn ở trên.
 export const QZ = { lv: 1, grade: 0, bank: null };
-fetch(new URL('../data/quiz-bank.json', import.meta.url)).then(r => r.json()).then(b => { QZ.bank = b; }).catch(() => {});
+export function ensureQuizBank() { return loadQuizBank().then(b => (QZ.bank = b)); }
 const TOPIC_SUBJ = { math: 'toan', science: 'kh', geo: 'lsdl', viet: 'tv' };
 export function gradeQ(subj) {   // → { q, a, wrong: [..], why } hoặc null; lớp = lớp em chọn (mặc định theo cấp độ) ± cấp độ
+  if (!QZ.bank) ensureQuizBank();
   const B = QZ.bank && QZ.bank.grades; if (!B) return null;
   const g = Math.max(1, Math.min(9, (QZ.grade || [2, 4, 6][QZ.lv - 1] || 3) + (QZ.grade ? QZ.lv - 2 : 0))), list = B[g] && B[g][subj];
   if (!list || !list.length) return null; const t = pick(list);

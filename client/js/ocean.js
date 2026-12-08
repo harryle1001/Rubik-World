@@ -1,4 +1,6 @@
 // ocean.js — Điểm khởi động Đảo Rubik 3D (kiểu Zelda low-poly). Các phần nằm trong client/js/island/.
+// Level streaming & lazy-load: lúc boot chỉ nạp vùng A (cổng trường + quảng trường r ≤ 144 m) để mở màn che sớm;
+// các khu B–K, academy/, regions/, lighthouse/, sea/, mini-game, phương tiện, VRM nạp nền qua ctx.slice / import() động sau khi vào chơi.
 import * as THREE from 'three';
 import { CFG } from './island/config.js';
 import { createSky } from './island/sky.js';
@@ -6,101 +8,35 @@ import { createPost } from './island/post.js';
 import { createBrightness } from './island/brightness.js';
 import { createTerrain } from './island/terrain.js';
 import { createPlayer } from './island/player.js';
-import { scatterModel } from './island/models.js';
-import { createTemples } from './island/temple.js';
+import { scatterModel, loadModel } from './island/models.js';
 import { createAudio } from './island/audio.js';
 import { createNet } from './island/net.js';
-import { createAnimals } from './island/animals.js';
 import { createSchoolTown } from './island/school-town.js';
 import { createSchoolCampus } from './island/school-campus.js';
 import { createDoors } from './island/doors.js';
-import { createWorldMap } from './island/world-map.js';
-import { createTutorial } from './island/tutorial.js';
-import { SPAWN, landDist, blocked, ISLAND_R, TEMPLE_C } from './island/layout.js';
-import { createVehicles } from './island/vehicles.js';
-import { createAircraft } from './island/aircraft.js';
-import { createGlider } from './island/glider.js';
-import { createMounts } from './island/mounts.js';
-import { createBrooms } from './island/brooms.js';
-import { createSilverBoard } from './island/silver-board.js';
+import { SPAWN, landDist, blocked, ISLAND_R, TEMPLE_C, LIGHTHOUSE, ACADEMY } from './island/layout.js';
 import { KINDS } from './island/characters.js';
-import { loadModel } from './island/models.js';
 import { createPhysics } from './island/physics.js';
 import { createCollide } from './island/collide.js';
-import { createWeather } from './island/weather.js';
-import { createEasterEggs } from './island/easter-eggs.js';
-import { zenNoPlant } from './island/zone-zen.js';
 import { createDt } from './island/motion.js';
-import { createAmbience } from './island/ambience.js';
-import { createSealife } from './island/sealife.js';
-import { createWildlife } from './island/wild/wildlife.js';
-import { createNaturalist } from './island/wild/naturalist.js';
-import { createTreasure } from './island/treasure.js';
-import { createLiving } from './island/living.js';
-import { createSkyshow } from './island/skyshow.js';
-import { createDive } from './island/dive.js';
-import { createMeadow } from './island/paint/meadow.js';
-import { createShore } from './island/paint/shore.js';
-import { createBamboo } from './island/paint/bamboo.js';
-import { createNoel } from './island/paint/noel.js';
 import { createTraverse } from './island/traverse/index.js';
 import { createPerf } from './island/perf.js';
 import { createDetailLayer } from './island/detail-layer.js';
-import { createDetailN1 } from './island/detail/n1.js';   // lớp chi tiết đợt 2 nhóm N1: khu B, C, D, K
 import { createDetailN6 } from './island/detail/n6.js';   // lớp chi tiết đợt 2 nhóm N6: spawn Cổng trường, plaza Quảng trường
 import { createSmooth } from './island/smooth.js';
 import { createFeel } from './island/feel.js';
 import { createJuice } from './island/juice.js';
-import { createPhoto } from './island/photo.js';
 import { createAutoQ, SK } from './island/autoq.js';
-import { createMiniGameHost } from './island/mg/host.js';
 import { createAccountHud } from './island/account-hud.js';
-import { createPremium } from './island/premium.js';
-import { createSocial } from './island/social.js';
 import { createEvents } from './island/events.js';
 import { createLoader } from './island/loader.js';
 import { createStats } from './island/stats.js';
-import { createTeacherQuiz } from './island/teacher-quiz.js';
-import { createQuests } from './island/quests.js';
-import { createLearn } from './island/learn.js';
-import { createStory } from './island/story/index.js';
-import { createLessons } from './island/lessons.js';
-import { createSchoolInterior } from './island/school-interior.js';
-import { createPockets } from './island/interiors/pockets.js';
-import { createShopInteriors } from './island/interiors/shops.js';
-import { createHomeInteriors } from './island/interiors/homes.js';
-import { createStationHall } from './island/interiors/station-hall.js';
-import { createAirportHall } from './island/interiors/airport.js';
-import { createSchoolYard } from './island/school-yard.js';
-import { createAcademy } from './island/academy/index.js';
-import { createSpellbook } from './island/spellbook.js';
-import { createTrain } from './island/train/index.js';
-import { createRegions } from './island/regions/index.js';
-import { createDestiny } from './island/zone-destiny.js';
-import { buildDetail as detailDestiny } from './island/detail/destiny.js';
 import { createUnify } from './island/unify.js';
 import { createGdWorld } from './island/gd-world.js';
-import { createSea } from './island/sea/index.js';
-import { createLighthouse } from './island/lighthouse/index.js';
-import { createArch } from './island/rooms/index.js';
-// mini game 3D: mỗi nhóm 1 dòng import register (xem mg/host.js)
-import { createVrmNpc } from './island/vrm/vrm-npc.js';
-import { createPlayerVrm } from './island/vrm/player-vrm.js';
-import { createCreator } from './island/vrm/creator.js';
-import { register as regBoard } from './island/mg/board/index.js';
-import { register as registerArts } from './island/mg/arts/index.js';
-import { register as registerSport } from './island/mg/sport/index.js';
-import { register as registerVisit } from './island/mg/visit/index.js';
-import { createWallet } from './island/economy/wallet.js';
 import { createHudBar } from './island/hud-bar.js';
-import { createGoals } from './island/goals.js';
-import { createSight } from './island/sight.js';
-import { createRest } from './island/rest.js';
-import { createEmotes } from './island/emotes.js';
-import { createBackpack } from './island/economy/backpack.js';
-import { createShop } from './island/economy/shop.js';
-import { createPickups } from './island/economy/pickups.js';
-import { createShops5 } from './island/shops5.js';
+import { REGIONS, regionAt } from './island/regions/plan.js';
+import { C as LH_C, R_BOUND as LH_R, heightAt as lhHeightAt } from './island/lighthouse/plan.js';
+import { C as AC_C, R_BOUND as AC_R, heightAt as acadHeightAt, toLocal as acadToLocal, isleDist as acadIsleDist } from './island/academy/plan.js';
 
 // chỉ báo tải (Rubik xoay góc trái dưới) + màn che lúc vào game: tạo đầu tiên để bắt mọi lượt tải model/âm thanh
 const loading = createLoader();
@@ -143,10 +79,7 @@ const terrain = createTerrain(scene);
 terrain.state.camera = camera;   // cây/đá chỉ dựng trong hình nón nhìn (terrain.js)
 const ctx = { scene, camera, renderer, terrain, colliders: terrain.colliders, loading };
 const smooth = createSmooth(ctx); // ctx.idle / ctx.yieldFrame / ctx.slice: chia việc nặng qua nhiều khung (smooth.js)
-const meadow = ctx.meadow = createMeadow(ctx);   // thảm cỏ & hoa dại vẽ tay quanh người chơi + vân đất chi tiết (paint/meadow.js)
-const shore = ctx.shore = createShore(ctx);   // bờ hồ bán nguyệt: cuội, lau sậy, hoa súng, chuồn chuồn (paint/shore.js)
-const bamboo = ctx.bamboo = createBamboo(ctx);   // bụi tre bìa rừng Đền và Đồi thông (paint/bamboo.js)
-const noel = ctx.noel = createNoel(ctx);   // khung cảnh Giáng sinh quanh cổng trường (paint/noel.js · tự bật 1/12 → 6/1)
+let meadow = null, shore = null, bamboo = null, noel = null;
 // Nút hành động dùng chung (E hoặc nút giữa màn hình): mỗi khung hình các phần gọi ctx.offer(nhãn, hàm, độ ưu tiên)
 {
   // 2 đối tượng dùng luân phiên (không cấp phát mỗi khung: mỗi phần gọi offer mỗi khung)
@@ -168,53 +101,48 @@ ctx.heroKind = KINDS[Math.floor(ctx.hue / 30) % KINDS.length]; // học sinh (12
 const player = ctx.player = createPlayer(ctx);
 createTraverse(ctx); // leo mép, nhảy rào, lội/bơi, rón rén, trượt dốc, thang, đứng trên phà/thuyền + nút theo ngữ cảnh (traverse/)
 
-// Model Blender (.glb): đá (Draco) và rùa (Meshopt) rải trên bãi cát
+// Độ cao & tên vùng giải tích cho đảo xa (regions, academy, lighthouse) sẵn sàng ngay từ khung đầu
 {
-  const beach = [], rocks = [];
-  for (let i = 0; i < 1200 && (beach.length < 6 || rocks.length < 24); i++) {
-    const a = Math.random() * 6.283, r = ISLAND_R * (0.7 + Math.random() * 0.35), x = Math.cos(a) * r, z = Math.sin(a) * r, h = terrain.heightAt(x, z);
-    if (h > 0.25 && h < 1.2 && !blocked(x, z, 4)) (beach.length < 6 && i % 3 === 0 ? beach : rocks).push([x, h, z, 0.6 + Math.random() * 0.9, Math.random() * 6.28]);
-  }
-  scatterModel(scene, 'rua', beach, 55); scatterModel(scene, 'da', rocks, 55);
-  for (const [x, , z, s] of rocks) ctx.colliders.push({ x, z, r: 0.6 * s });
+  const baseH = terrain.heightAt, lhR2 = LH_R * LH_R, acR2 = AC_R * AC_R;
+  terrain.heightAt = (x, z) => {
+    let h = baseH(x, z);
+    const ldx = x - LH_C[0], ldz = z - LH_C[1];
+    if (ldx * ldx + ldz * ldz < lhR2) h = Math.max(h, lhHeightAt(x, z));
+    const adx = x - AC_C[0], adz = z - AC_C[1];
+    if (adx * adx + adz * adz < acR2) h = Math.max(h, acadHeightAt(x, z));
+    for (const R of REGIONS) { const dx = x - R.c[0], dz = z - R.c[1]; if (dx * dx + dz * dz < (R.span + 21) ** 2) h = Math.max(h, R.h(dx, dz)); }
+    return h;
+  };
+  ctx.zoneAt = (x, z) => {
+    if (Math.hypot(x - LH_C[0], z - LH_C[1]) < 55) return LIGHTHOUSE.name;
+    const [au, av] = acadToLocal(x, z); if (acadIsleDist(au, av) < 13) return ACADEMY.name;
+    const R = regionAt(x, z, 8); if (R) return R.name;
+    return null;
+  };
 }
 
 const audio = ctx.audio = createAudio(ctx);
-const temples = createTemples(ctx);
+let temples = null, animals = null;
 const net = ctx.net = createNet(ctx);
-const animals = ctx.animals = createAnimals(ctx);
 ctx.sky = sky;
 const doors = ctx.doors = createDoors(ctx);   // cửa mở được dùng chung (luật kiến trúc mở 05/12) — tạo trước mọi khu dựng nhà
 const school = createSchoolTown(ctx);
 const schoolCampus = ctx.schoolCampus = createSchoolCampus(ctx);
-const mg = ctx.mg = createMiniGameHost(ctx); // khung mini game 3D (mg/host.js); mỗi nhóm đăng ký game của mình:
-regBoard(ctx);
-const worldMap = ctx.worldMap = createWorldMap(ctx); // bản đồ: phím M / nút 🗺️
-const vehicles = createVehicles(ctx);
-const aircraft = ctx.aircraft = createAircraft(ctx); // sân bay, máy bay cổ điển, đàn chim
-const academy = ctx.academy = createAcademy(ctx); // Học viện Pha Lê: đảo riêng, bến thuyền đèn lồng, đường băng, bóng lâu đài trong sương
-const spells = ctx.spells = createSpellbook(ctx, academy.magic); // đũa phép dùng khắp thế giới: hô thần chú, phép mới, đồng bộ mạng, áo choàng chủ game
-const train = ctx.train = createTrain(ctx); // Tàu Pha Lê: tàu hơi nước từ ga bờ tây bắc qua đảo Đồi Thông, hầm, cầu cạn vòm đá tới cao nguyên Học viện
-const regions = ctx.regions = createRegions(ctx); // 4 vùng mới: Núi Tuyết (cầu), Làng Cổ (cầu), Quần đảo San Hô (thuyền), Thành phố Tương lai (thuyền + đường băng) — tải theo chunk
-const lighthouse = ctx.lighthouse = createLighthouse(ctx); // Hải đăng Mũi Sóng: đảo đá tây nam 233 m ngoài khơi, tháp 34 m đi vào được (144 bậc), chùm sáng quét đêm, ông Bảy gác đèn
+let mg = null, worldMap = null;
+let vehicles = null, aircraft = null, glider = null, mounts = null, brooms = null, silverBoard = null;
+let academy = null, spells = null, train = null, regions = null, lighthouse = null, sea = null, destiny = null;
 ctx.collide = createCollide(ctx); // lưới va chạm chung mọi vật tĩnh (collide.js)
 const physics = ctx.physics = createPhysics(ctx); // va chạm + đồ vật lăn/đẩy được (bóng, thùng, đá)
-const weather = ctx.weather = createWeather(ctx); // nắng, mây, mưa, giông, sương, gió, cầu vồng
-const eggs = ctx.eggs = createEasterEggs(ctx); // 21 bí mật: khối Rubik vàng, pháo hoa π, cá voi, Tháp Hà Nội… (📖 Sổ bí mật)
+let weather = null, eggs = null;
 const accountHud = createAccountHud(ctx);
-const social = ctx.social = createSocial(ctx);
-ctx.premium = createPremium(ctx); // Gói Phụ huynh: khoá nhẹ nhàng + cổng phụ huynh (premium.js; quyền do server/billing.js)
+let social = null, tutorial = null, learn = null, quests = null, teacherQuiz = null, lessons = null, story = null;
+let wallet = null, backpack = null, shop = null, pickups = null, emotes = null, sight = null, rest = null, goals = null;
 const events = ctx.events = createEvents(ctx); if (/[?&]test\b/.test(location.search)) window.__ctx = ctx;   // kiểm thử tự động
- // 🧰 săn kho báu thứ Bảy, 🧹 giải bay chổi Chủ nhật (events.js, lịch do server)
-// ↑ social.js: 👥 bạn bè mã 6 ký tự, 😊 biểu cảm + câu mẫu (không chat tự do), nhóm, lời mời, chặn/báo cáo, sự kiện, lớp (social.js)
 const unify = createUnify(ctx); // đồng bộ thế giới: biển chỉ đường + cột mốc chung, điểm đến cho bản đồ (unify.js, docs/world-unify.md)
 const gdWorld = createGdWorld(ctx); // 🗿 trạm khám phá + 🏮 đèn lồng dẫn lối ở vùng trống (gd-world.js, docs/gd-audit-world.md)
 schoolCampus.bindWaymarks();
-const destiny = createDestiny(ctx); // Rừng Thiên Định: khu rừng ẩn ngoài vịnh bắc, lối mòn bí mật, cây ước nguyện (zone-destiny.js)
-try { detailDestiny(ctx, destiny.root); } catch (e) { console.warn('[detail destiny]', e); }   // lớp chi tiết đợt 2 (detail/destiny.js), nằm trong root khu → hiện/ẩn cùng khu
 const stats = ctx.stats = createStats(ctx); // nút 📊 FPS (phím P): FPS, ms, draw call, tam giác, bộ nhớ… // 👤 đăng nhập / khách / Lưu đăng nhập, đồng vàng & vật phẩm (data/account.js)
 const brightness = ctx.brightness = createBrightness(ctx); // nút ☀️ chỉnh độ sáng (phím [ ])
-const tutorial = ctx.tutorial = createTutorial(ctx); // ❓ hướng dẫn chơi: chỉ mở khi bấm (menu ☰), không tự bật (tutorial.js)
 // 🎬 clip mở đầu (lần đầu vào game, sau đăng nhập): tải lười intro.js; xem lại ở menu ☰. ?test bỏ qua (thêm &intro để thử)
 ctx.opening = { active: false, play: o => { ctx.intro.pending = true; return import('./island/opening/index.js').then(m => m.playOpening(ctx, o)).catch(e => { console.warn('opening', e); ctx.opening.active = false; }).finally(() => { ctx.intro.pending = false; }); } };   // 🧘 màn mở đầu: thiền dưới cây bồ đề
 ctx.intro = { open: false, pending: false, decided: false, tick: null, play: (o = {}) => ctx.intro.open ? null : document.body.classList.contains('st-cut') || ctx.mgActive ? ctx.toast('🎬 Xem lại clip sau khi xong đoạn hội thoại / trò chơi nhé!') : (ctx.intro.pending = true, import('./island/intro.js').then(m => { const r = m.playIntro(ctx, o); ctx.intro.pending = false; return r; }).catch(e => { console.warn('intro', e); ctx.intro.open = ctx.intro.pending = false; })) };   // pending/decided: cốt truyện chờ clip tải xong (gd-loop: thoại không bị clip che)
@@ -222,45 +150,302 @@ ctx.intro = { open: false, pending: false, decided: false, tick: null, play: (o 
   if (/[?&]trailer\b/.test(Q)) { import('./island/trailer.js').then(m => m.initTrailer(ctx)); return; }
   let seen = !!a.profile.introSeen; try { seen = seen || localStorage.getItem('island.intro') === '1'; } catch (e) {} if ((!seen && !/[?&]test\b/.test(Q)) || /[?&]intro\b/.test(Q)) ctx.intro.play({ first: true });
   else { let off = /[?&]test\b/.test(Q) || navigator.webdriver; /* công cụ tự động (Playwright) bỏ qua, trừ ?opening */ try { off = off || localStorage.getItem('island.opening') === '0'; } catch (e) {} if (!off || /[?&]opening\b/.test(Q)) ctx.opening.play(); } }, 300); }   // 🧘 mỗi lần vào game: thiền dưới cây bồ đề (opening/index.js)
-const dive = createDive(ctx); // bơi & lặn biển, dưỡng khí, góc nhìn dưới nước (ctx.dive, ctx.underwater)
-const ambience = ctx.ambience = createAmbience(ctx); // đèn đêm, đom đóm, khói bếp, sương thấp, cá, xe rao, âm thanh theo giờ, chỉnh màu
-const sealife = ctx.sealife = createSealife(ctx); // thế giới biển: san hô, đàn cá, sứa, rùa, cá đuối, cá heo, Bách khoa biển
-const wild = ctx.wild = createWildlife(ctx); // ~70 loài động vật thật theo sinh cảnh: hành vi theo giờ/mùa/thời tiết (wild/wildlife.js)
-const naturalist = ctx.naturalist = createNaturalist(ctx); // 📔 Sổ tay thiên nhiên, 🔭 ống nhòm, 📷 chụp ảnh, nhiệm vụ nhà sinh vật học nhí (wild/naturalist.js)
-const treasure = ctx.treasure = createTreasure(ctx); // 13 rương kho báu dưới đáy biển + câu đố biển + mảnh bản đồ (HUD 🧰)
-const skyshow = ctx.skyshow = createSkyshow(ctx); // chòm sao thật, mưa sao băng, mây ti, chế độ ngắm trời ⭐ (skyshow.js)
-const living = ctx.living = createLiving(ctx); // gió giật, cỏ rẽ, cây rung + lá rơi, nước bắn, dấu chân, côn trùng, nhặt rác (living.js)
-const learn = createLearn(ctx); // ngân hàng câu hỏi chung + học thích ứng (lớp, tỉ lệ đúng, ôn câu sai) — dùng cho mọi nơi (learn.js)
-const quests = ctx.questsMod = createQuests(ctx); // bảng nhiệm vụ hằng ngày 📋: 3 khu · 3 câu đố · 5 pha lê → thưởng (quests.js)
-const teacherQuiz = createTeacherQuiz(ctx); // nói chuyện với 21 bạn & thầy cô, nhiệm vụ nhỏ, chủ trò mini game — bong bóng 3D (teacher-quiz.js, data/talk.js)
-const schoolInterior = ctx.schoolInterior = createSchoolInterior(ctx); // Toà học tập 3 tầng: vào qua cửa Văn phòng, lớp học/phòng chức năng, tiết học có thầy cô & bạn (school-interior.js)
-const pockets = createPockets(ctx), shopIn = createShopInteriors(ctx), homeIn = createHomeInteriors(ctx); createStationHall(ctx); createAirportHall(ctx); // nội thất vào được: tiệm thị trấn, nhà ga, sảnh sân bay (interiors/, docs/arch-school.md)
-const schoolYard = createSchoolYard(ctx); // sân trường: vườn rau học sinh trồng (tưới → thu hoạch ⭐), nhà xe đạp (school-yard.js)
-const lessons = ctx.lessons = createLessons(ctx); // thời khoá biểu 3D + tiết học ngay trong lớp + chip giờ học góc HUD (lessons.js)
-const story = createStory(ctx); // cốt truyện 8 chương "Khối Rubik Pha Lê": nhiệm vụ, dẫn đường, đoạn dẫn chuyện, sổ tay, cấp độ, kỹ năng (story/)
-registerArts(ctx); // mini game 3D nhóm Mỹ thuật · Thư viện · Thiên văn (mg/arts/)
-registerSport(ctx); // mini game 3D nhóm Thể thao: Olympics, Arcade, Câu cá (mg/sport/)
-registerVisit(ctx); // mini game 3D ghé thăm: Tham quan nhà, BBQ, Trung tâm thương mại, Coach Ru (mg/visit/) — sau registerArts (gắn cửa Nông trại vào garden)
-const mounts = ctx.mounts = createMounts(ctx);
-const vrmNpc = ctx.vrmNpc = createVrmNpc(ctx); ctx.playerVrm = createPlayerVrm(ctx); ctx.creator = createCreator(ctx); // nhân vật anime VRM: NPC gần (LOD), người chơi (nạp sau), 🎨 trình tạo nhân vật (vrm/)
-const brooms = ctx.brooms = createBrooms(ctx); // 🧹 chổi bay cưỡi khắp đảo (nút 🧹 / phím J), giá chổi ở Sân Đại Sảnh Học viện
-const photo = createPhoto(ctx); // 📷 chế độ chụp ảnh: dừng thời gian, camera tự do, bộ lọc, lưu ảnh có khung logo (photo.js)
-const sea = ctx.sea = createSea(ctx); // thế giới đại dương: đội tàu thuyền theo tuyến, làng chài, ngư dân, lái thuyền buồm/ca nô, phà, cá heo/cá voi (sea/)
-const arch = ctx.arch = createArch(ctx); // nâng cấp kiến trúc biển – rừng – đền – vùng mới: nội thất vào được (phòng trong túi) + phần ngoài mới (rooms/)
-const shops5 = ctx.shops5 = createShops5(ctx); // phố 5 tiệm mới (PA1-A: khe Lô 10–11, vỉa hè 2,6 m, phòng trong túi + nạp GLB)
+let dive = null, ambience = null, sealife = null, wild = null, naturalist = null, treasure = null, skyshow = null, living = null;
+let schoolInterior = null, pockets = null, shopIn = null, homeIn = null, schoolYard = null;
+let vrmNpc = null, photo = null, arch = null, shops5 = null;
 const feel = ctx.feel = createFeel(ctx);
 const juice = createJuice(ctx); // phản hồi thống nhất ctx.juice(kind): hạt + rung camera + dừng khung + âm + chữ bay + rung máy (juice.js)
-// feel: vệt gió, rung camera tiếp đất, đồng vàng bay vào ví HUD, màn chuyển, tên vùng điện ảnh (feel.js)
-const glider = createGlider(ctx); // Diều Lượn Rubik: rơi từ cao tự bung, cột khí nóng, 3·5·8 vòng, nút đỏ nhảy khỏi máy bay (glider.js)
-const silverBoard = ctx.silverBoard = createSilverBoard(ctx); // 🏄 Ván bạc bay (phím U) + đua ván (mg/sport/board-race.js)
-// 🪙 đồng vàng · 💎 kim cương hồng (ví HUD) · 🎒 cặp sách 4 ngăn (B/I) · 🛒 cửa hàng (quầy trước cổng trường, Phố Phép Thuật) · ✨ nhặt đồ (economy/)
-const wallet = createWallet(ctx), backpack = createBackpack(ctx), shop = createShop(ctx), pickups = ctx.pickups = createPickups(ctx);
 document.getElementById('bSchool').onclick = () => school.goSchool();
-const emotes = ctx.emotes = createEmotes(ctx); // 😊 vòng cử chỉ (G), ngồi ghế, cho thú ăn, tưới cây, idle sống động, đồng bộ online (emotes.js)
-const sight = createSight(ctx); // 🔍 Mắt Tri Thức: câu đúng → 21 s nhặt đồ từ xa ×φ³ + vòng sáng (sight.js, gd-loop)
-const rest = createRest(ctx); // 🌿 nhắc nghỉ 34 phút + điểm dừng sau mỗi chương (rest.js, gd-loop)
-const goals = createGoals(ctx); // 📜 mục tiêu tiếp theo khi hết việc cốt truyện: ôn câu đến hạn · nơi chưa tới · bí mật (goals.js, gd-loop)
 createHudBar(ctx); // dải HUD gọn 1 hàng trên cùng + viên nhiệm vụ + menu ☰ (hud-bar.js)
+
+// ---------- Nạp lười (import() động) các khu vực, phương tiện, mini-game, hiệu ứng sau khi mở màn che ----------
+let pVehicles = null, pAcademy = null, pRegions = null, pLighthouse = null, pSea = null, pTrain = null, pDestiny = null, pMg = null, pMgHost = null, pWorldMap = null, pPhoto = null, pGameplay = null, pPaint = null, pNature = null, pInteriors = null, pVrm = null, pProps = null;
+function ensureWorldMap() {
+  return pWorldMap || (pWorldMap = import('./island/world-map.js').then(m => {
+    worldMap = ctx.worldMap = m.createWorldMap(ctx);
+    return worldMap;
+  }).catch(e => console.warn('[lazy world-map]', e)));
+}
+function ensurePhoto() {
+  return pPhoto || (pPhoto = import('./island/photo.js').then(m => {
+    photo = ctx.photo = m.createPhoto(ctx);
+    return photo;
+  }).catch(e => console.warn('[lazy photo]', e)));
+}
+function ensureMgHost() {
+  return pMgHost || (pMgHost = import('./island/mg/host.js').then(m => {
+    mg = ctx.mg = m.createMiniGameHost(ctx);
+    const origStart = mg.start.bind(mg);
+    mg.start = (k, q) => {
+      if (ctx.miniGames && ctx.miniGames[k]) return origStart(k, q);
+      ensureMiniGames().then(() => origStart(k, q));
+      return true;
+    };
+    return mg;
+  }).catch(e => console.warn('[lazy mg-host]', e)));
+}
+async function ensureGameplay() {
+  if (pGameplay) return pGameplay;
+  pGameplay = (async () => {
+    try {
+      const [mTut, mPrm, mSoc, mLrn, mQst, mTq, mLes, mSty, mWal, mBpk, mShp, mPck, mEmo, mSgt, mRst, mGls] = await Promise.all([
+        import('./island/tutorial.js'), import('./island/premium.js'), import('./island/social.js'),
+        import('./island/learn.js'), import('./island/quests.js'), import('./island/teacher-quiz.js'),
+        import('./island/lessons.js'), import('./island/story/index.js'),
+        import('./island/economy/wallet.js'), import('./island/economy/backpack.js'),
+        import('./island/economy/shop.js'), import('./island/economy/pickups.js'),
+        import('./island/emotes.js'), import('./island/sight.js'), import('./island/rest.js'), import('./island/goals.js'),
+      ]);
+      tutorial = ctx.tutorial = mTut.createTutorial(ctx);
+      ctx.premium = mPrm.createPremium(ctx);
+      social = ctx.social = mSoc.createSocial(ctx);
+      await ctx.yieldFrame();
+      learn = mLrn.createLearn(ctx);
+      quests = ctx.questsMod = mQst.createQuests(ctx);
+      teacherQuiz = mTq.createTeacherQuiz(ctx);
+      await ctx.yieldFrame();
+      lessons = ctx.lessons = mLes.createLessons(ctx);
+      story = mSty.createStory(ctx);
+      wallet = mWal.createWallet(ctx);
+      await ctx.yieldFrame();
+      backpack = mBpk.createBackpack(ctx);
+      shop = mShp.createShop(ctx);
+      pickups = ctx.pickups = mPck.createPickups(ctx);
+      emotes = ctx.emotes = mEmo.createEmotes(ctx);
+      sight = mSgt.createSight(ctx);
+      rest = mRst.createRest(ctx);
+      goals = mGls.createGoals(ctx);
+      if (ctx.account && ctx.account.profile) ctx.account.changed();
+    } catch (e) { console.warn('[lazy gameplay]', e); }
+  })();
+  return pGameplay;
+}
+async function ensurePaint() {
+  if (pPaint) return pPaint;
+  pPaint = (async () => {
+    try {
+      const [mM, mS, mB, mN, mW, mA, mL, mD] = await Promise.all([
+        import('./island/paint/meadow.js'), import('./island/paint/shore.js'),
+        import('./island/paint/bamboo.js'), import('./island/paint/noel.js'),
+        import('./island/weather.js'), import('./island/ambience.js'),
+        import('./island/living.js'), import('./island/dive.js'),
+      ]);
+      meadow = ctx.meadow = mM.createMeadow(ctx); await ctx.yieldFrame();
+      shore = ctx.shore = mS.createShore(ctx); await ctx.yieldFrame();
+      bamboo = ctx.bamboo = mB.createBamboo(ctx); await ctx.yieldFrame();
+      noel = ctx.noel = mN.createNoel(ctx); await ctx.yieldFrame();
+      dive = ctx.dive = mD.createDive(ctx); await ctx.yieldFrame();
+      weather = ctx.weather = mW.createWeather(ctx); await ctx.yieldFrame();
+      ambience = ctx.ambience = mA.createAmbience(ctx); await ctx.yieldFrame();
+      living = ctx.living = mL.createLiving(ctx);
+    } catch (e) { console.warn('[lazy paint/env]', e); }
+  })();
+  return pPaint;
+}
+async function ensureVehicles() {
+  if (pVehicles) return pVehicles;
+  pVehicles = (async () => {
+    try {
+      const [mV, mA, mG, mM, mB, mS] = await Promise.all([
+        import('./island/vehicles.js'), import('./island/aircraft.js'), import('./island/glider.js'),
+        import('./island/mounts.js'), import('./island/brooms.js'), import('./island/silver-board.js'),
+      ]);
+      vehicles = ctx.vehicles = mV.createVehicles(ctx); await ctx.yieldFrame();
+      aircraft = ctx.aircraft = mA.createAircraft(ctx); await ctx.yieldFrame();
+      glider = ctx.glider = mG.createGlider(ctx); await ctx.yieldFrame();
+      mounts = ctx.mounts = mM.createMounts(ctx); await ctx.yieldFrame();
+      brooms = ctx.brooms = mB.createBrooms(ctx); await ctx.yieldFrame();
+      silverBoard = ctx.silverBoard = mS.createSilverBoard(ctx);
+    } catch (e) { console.warn('[lazy vehicles]', e); }
+  })();
+  return pVehicles;
+}
+function ensureMiniGames() {
+  return pMg || (pMg = Promise.all([
+    import('./island/mg/board/index.js'), import('./island/mg/arts/index.js'),
+    import('./island/mg/sport/index.js'), import('./island/mg/visit/index.js'),
+  ]).then(([mB, mA, mS, mV]) => {
+    mB.register(ctx); mA.register(ctx); mS.register(ctx); mV.register(ctx);
+  }).catch(e => console.warn('[lazy mg]', e)));
+}
+ctx.ensureMiniGames = () => ensureMgHost().then(() => ensureMiniGames());
+async function ensureInteriors() {
+  if (pInteriors) return pInteriors;
+  pInteriors = (async () => {
+    try {
+      const [mSI, mP, mS, mH, mSt, mAp, mSY, mAr, mS5] = await Promise.all([
+        import('./island/school-interior.js'), import('./island/interiors/pockets.js'),
+        import('./island/interiors/shops.js'), import('./island/interiors/homes.js'),
+        import('./island/interiors/station-hall.js'), import('./island/interiors/airport.js'),
+        import('./island/school-yard.js'), import('./island/rooms/index.js'), import('./island/shops5.js'),
+      ]);
+      schoolInterior = ctx.schoolInterior = mSI.createSchoolInterior(ctx); await ctx.yieldFrame();
+      pockets = mP.createPockets(ctx); await ctx.yieldFrame();
+      shopIn = mS.createShopInteriors(ctx); await ctx.yieldFrame();
+      homeIn = mH.createHomeInteriors(ctx); await ctx.yieldFrame();
+      mSt.createStationHall(ctx); mAp.createAirportHall(ctx); await ctx.yieldFrame();
+      schoolYard = ctx.schoolYard = mSY.createSchoolYard(ctx); await ctx.yieldFrame();
+      arch = ctx.arch = mAr.createArch(ctx); await ctx.yieldFrame();
+      shops5 = ctx.shops5 = mS5.createShops5(ctx);
+    } catch (e) { console.warn('[lazy interiors]', e); }
+  })();
+  return pInteriors;
+}
+function ensureRegions() {
+  return pRegions || (pRegions = import('./island/regions/index.js').then(m => (regions = ctx.regions = m.createRegions(ctx))).catch(e => console.warn('[lazy regions]', e)));
+}
+function ensureLighthouse() {
+  return pLighthouse || (pLighthouse = import('./island/lighthouse/index.js').then(m => (lighthouse = ctx.lighthouse = m.createLighthouse(ctx))).catch(e => console.warn('[lazy lighthouse]', e)));
+}
+function ensureSea() {
+  return pSea || (pSea = import('./island/sea/index.js').then(m => (sea = ctx.sea = m.createSea(ctx))).catch(e => console.warn('[lazy sea]', e)));
+}
+function ensureAcademy() {
+  return pAcademy || (pAcademy = Promise.all([
+    import('./island/academy/index.js'), import('./island/spellbook.js'),
+  ]).then(([mA, mS]) => {
+    academy = ctx.academy = mA.createAcademy(ctx);
+    spells = ctx.spells = mS.createSpellbook(ctx, academy.magic);
+    return academy;
+  }).catch(e => console.warn('[lazy academy]', e)));
+}
+function ensureTrain() {
+  return pTrain || (pTrain = import('./island/train/index.js').then(m => (train = ctx.train = m.createTrain(ctx))).catch(e => console.warn('[lazy train]', e)));
+}
+function ensureDestiny() {
+  return pDestiny || (pDestiny = Promise.all([
+    import('./island/zone-destiny.js'), import('./island/detail/destiny.js'),
+  ]).then(([mD, mDD]) => {
+    destiny = ctx.destiny = mD.createDestiny(ctx);
+    try { mDD.buildDetail(ctx, destiny.root); } catch (e) { console.warn('[detail destiny]', e); }
+    return destiny;
+  }).catch(e => console.warn('[lazy destiny]', e)));
+}
+async function ensureNatureLife() {
+  if (pNature) return pNature;
+  pNature = (async () => {
+    try {
+      const [mT, mAn, mE, mSl, mW, mN, mTr, mSk] = await Promise.all([
+        import('./island/temple.js'), import('./island/animals.js'), import('./island/easter-eggs.js'),
+        import('./island/sealife.js'), import('./island/wild/wildlife.js'), import('./island/wild/naturalist.js'),
+        import('./island/treasure.js'), import('./island/skyshow.js'),
+      ]);
+      temples = mT.createTemples(ctx); await ctx.yieldFrame();
+      animals = ctx.animals = mAn.createAnimals(ctx); await ctx.yieldFrame();
+      eggs = ctx.eggs = mE.createEasterEggs(ctx); await ctx.yieldFrame();
+      sealife = ctx.sealife = mSl.createSealife(ctx); await ctx.yieldFrame();
+      wild = ctx.wild = mW.createWildlife(ctx); await ctx.yieldFrame();
+      naturalist = ctx.naturalist = mN.createNaturalist(ctx); await ctx.yieldFrame();
+      treasure = ctx.treasure = mTr.createTreasure(ctx); await ctx.yieldFrame();
+      skyshow = ctx.skyshow = mSk.createSkyshow(ctx);
+    } catch (e) { console.warn('[lazy nature]', e); }
+  })();
+  return pNature;
+}
+async function ensureVrm() {
+  if (pVrm) return pVrm;
+  pVrm = (async () => {
+    try {
+      const [mN, mP, mC] = await Promise.all([
+        import('./island/vrm/vrm-npc.js'), import('./island/vrm/player-vrm.js'), import('./island/vrm/creator.js'),
+      ]);
+      vrmNpc = ctx.vrmNpc = mN.createVrmNpc(ctx); await ctx.yieldFrame();
+      ctx.playerVrm = mP.createPlayerVrm(ctx); await ctx.yieldFrame();
+      ctx.creator = mC.createCreator(ctx);
+    } catch (e) { console.warn('[lazy vrm]', e); }
+  })();
+  return pVrm;
+}
+function ensureProps() {
+  if (pProps) return pProps;
+  pProps = import('./island/zone-zen.js').then(({ zenNoPlant }) => {
+    const beach = [], rocks = [];
+    for (let i = 0; i < 1200 && (beach.length < 6 || rocks.length < 24); i++) {
+      const a = Math.random() * 6.283, r = ISLAND_R * (0.7 + Math.random() * 0.35), x = Math.cos(a) * r, z = Math.sin(a) * r, h = terrain.heightAt(x, z);
+      if (h > 0.25 && h < 1.2 && !blocked(x, z, 4)) (beach.length < 6 && i % 3 === 0 ? beach : rocks).push([x, h, z, 0.6 + Math.random() * 0.9, Math.random() * 6.28]);
+    }
+    scatterModel(scene, 'rua', beach, 55); scatterModel(scene, 'da', rocks, 55);
+    for (const [x, , z, s] of rocks) ctx.colliders.push({ x, z, r: 0.6 * s });
+    const [TX, TZ] = TEMPLE_C, ux = Math.SQRT1_2, uz = Math.SQRT1_2, T = (u, v) => [TX + u * uz + v * ux, TZ - u * ux + v * uz];
+    const put = (name, x, z, s = 1, ry = 0) => loadModel(name).then(m => { if (!m) return; m.position.set(x, terrain.heightAt(x, z), z); m.scale.setScalar(s); m.rotation.y = ry; scene.add(m); });
+    const [cfx, cfz] = T(11, 15), [tnx, tnz] = T(15, 18); put('prop-campfire', cfx, cfz, 1.2); put('prop-tent', tnx, tnz, 2.2, -2.3); put('prop-log', ...T(9.2, 17), 1.2, 0.4); put('prop-log', ...T(12.8, 12.6), 1.2, 1.9);
+    ctx.colliders.push({ x: cfx, z: cfz, r: 0.8 }, { x: tnx, z: tnz, r: 1.6 });
+    for (const [u, v] of [[-6, 5], [6, 5], [-4.5, -6], [4.5, -6]]) put('prop-crystal', ...T(u, v), 1.4, u);
+    const rnd = () => { for (let k = 0; k < 30; k++) { const a = Math.random() * 6.283, r = 18 + Math.random() * 55, x = TX + Math.cos(a) * r, z = TZ + Math.sin(a) * r; if (terrain.heightAt(x, z) > 1.5 && terrain.slopeAt(x, z) < 0.6 && !blocked(x, z, 1) && !zenNoPlant(x, z, 1)) return [x, z]; } return null; };
+    const tf = (n, sMin, sMax) => Array.from({ length: n }, rnd).filter(Boolean).map(([x, z]) => [x, terrain.heightAt(x, z), z, sMin + Math.random() * (sMax - sMin), Math.random() * 6.28]);
+    scatterModel(scene, 'prop-flower-red', tf(60, 0.6, 1.1), 55); scatterModel(scene, 'prop-mushroom-red', tf(30, 0.5, 0.9), 55);
+    const stumps = tf(12, 0.9, 1.3); scatterModel(scene, 'prop-stump', stumps, 55); for (const [x, , z] of stumps) ctx.colliders.push({ x, z, r: 0.5 });
+  }).catch(e => console.warn('[lazy props]', e));
+  return pProps;
+}
+
+// Proxy gọn cho test/UI gọi trước khi nạp nền xong
+ctx.mg = { active: false, start: (k, q) => { ensureMgHost().then(m => m && m.start(k, q)); return true; }, doorOf: () => null, update() {} };
+ctx.worldMap = { open: false, update() {}, toggle: a => { ensureRegions(); ensureLighthouse(); ensureSea(); ensureAcademy(); return ensureWorldMap().then(w => w && w.toggle(a)); } };
+ctx.photo = { on: false, enter: () => ensurePhoto().then(p => p && p.enter()), update() {} };
+ctx.premium = { allow: () => false, on: () => false, parentGate: () => ensureGameplay().then(() => ctx.premium && ctx.premium.parentGate && ctx.premium.parentGate()) };
+ctx.emotes = { update() {}, open: () => ensureGameplay().then(() => ctx.emotes && ctx.emotes.open && ctx.emotes.open()) };
+ctx.tutorial = { show: () => ensureGameplay().then(() => ctx.tutorial && ctx.tutorial.show && ctx.tutorial.show()), update() {} };
+addEventListener('keydown', e => {
+  if (e.code === 'KeyM' && !worldMap && !e.repeat) { ensureRegions(); ensureLighthouse(); ensureSea(); ensureAcademy(); ensureWorldMap().then(w => w && w.toggle()); }
+  else if (e.code === 'KeyO' && !photo && !e.repeat) ensurePhoto().then(p => p && p.enter());
+  else if (e.code === 'KeyG' && !emotes && !e.repeat) ensureGameplay().then(() => emotes && emotes.open && emotes.open());
+});
+ctx.academy = { far: { dist: 1e9 }, ferry: { start: d => ensureAcademy().then(a => a && a.ferry.start(d)) }, interior: { inside: false, enter: id => ensureAcademy().then(a => a && a.interior.enter(id)), leave: id => ensureAcademy().then(a => a && a.interior.leave(id)) }, ensureModules: () => ensureAcademy().then(a => a && a.ensureModules && a.ensureModules()) };
+ctx.aircraft = { get flying() { return false; }, board: () => ensureVehicles().then(() => ctx.aircraft.board && ctx.aircraft.board()) };
+ctx.brooms = { summon: () => ensureVehicles().then(() => ctx.brooms.summon && ctx.brooms.summon()), park: () => {} };
+ctx.silverBoard = { summon: v => ensureVehicles().then(() => ctx.silverBoard.summon && ctx.silverBoard.summon(v)), leave: () => {} };
+ctx.regions = { get riding() { return false; }, regions: REGIONS, live: [] };
+for (const id of ['bBike', 'bBalloon', 'bBroom', 'bBoard', 'bWhistle']) {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', () => ensureVehicles(), { once: true });
+}
+{
+  const origTp = player.teleport;
+  player.teleport = (x, z, y) => {
+    origTp(x, z, y);
+    if (Math.hypot(x, z) > 130 && ctx.warmed) {
+      school.streamRest && school.streamRest();
+      const jobs = [];
+      if (Math.hypot(x - AC_C[0], z - AC_C[1]) < 650 || Math.hypot(x, z) > 170) jobs.push(ensureAcademy().then(a => Math.hypot(x - AC_C[0], z - AC_C[1]) < 450 && a && a.ensureModules ? a.ensureModules() : a));
+      if (Math.hypot(x - LH_C[0], z - LH_C[1]) < 420 || Math.hypot(x, z) > 165) jobs.push(ensureLighthouse());
+      if (regionAt(x, z, 450) || Math.hypot(x, z) > 170) jobs.push(ensureRegions());
+      if (Math.hypot(x, z) > 150) jobs.push(ensureSea(), ensureDestiny(), ensureTrain());
+      if (jobs.length) Promise.all(jobs).then(() => { if (y == null) player.pos.y = Math.max(player.pos.y, terrain.heightAt(x, z), ctx.groundExtra ? ctx.groundExtra(x, z) : -99); });
+    }
+  };
+}
+let bgStarted = false, coreReadyStarted = false;
+function startCoreUI() {
+  if (coreReadyStarted) return; coreReadyStarted = true;
+  ensureGameplay();
+  ensureWorldMap();
+}
+async function startBackgroundStream() {
+  if (bgStarted) return; bgStarted = true;
+  startCoreUI();
+  await ensureGameplay();
+  await ctx.yieldFrame();
+  terrain.startDeferredNature && terrain.startDeferredNature();
+  schoolCampus.loadDeferred && schoolCampus.loadDeferred();
+  await ctx.yieldFrame();
+  if (school.streamRest) await school.streamRest();
+  await ctx.yieldFrame();
+  await ensurePaint();
+  await ctx.yieldFrame();
+  await ensureVehicles();
+  await ctx.yieldFrame();
+  await ensureMgHost().then(() => ensureMiniGames());
+  await ctx.yieldFrame();
+  await ensureInteriors();
+  await ctx.yieldFrame();
+  await ensureNatureLife();
+  await ctx.yieldFrame();
+  await ensureVrm();
+  await ctx.yieldFrame();
+  await ensureProps();
+  ensurePhoto();
+}
 // Vào game: đứng trước cổng trường (giữa thế giới), camera nhìn về phía cổng
 player.teleport(SPAWN[0], SPAWN[1]); player.pos.y = Math.max(player.pos.y, 1.2); player.cam.yaw = -Math.PI / 2 + 0.75; player.cam.pitch = 0.3; player.cam.dist = 11; // nhìn chéo φ: tượng Rubik lệch sang bên, cổng + biển tên trọn khung
 // menu ☰ (góc phải trên, cạnh 🗺️): 🎮 Mini game + ☀️ Ánh sáng; chọn xong hoặc chạm ra ngoài thì tự đóng
@@ -273,21 +458,7 @@ player.teleport(SPAWN[0], SPAWN[1]); player.pos.y = Math.max(player.pos.y, 1.2);
 }
 document.getElementById('bMenu').onclick = () => school.menu();
 { const m = document.getElementById('moreMenu'), add = (id, t, fn) => { const b = document.createElement('button'); b.id = id; b.textContent = t; b.onclick = fn; m.appendChild(b); };
-  add('bHelp', '❓ Hướng dẫn', () => tutorial.show()); add('bIntro', '🎬 Xem lại clip mở đầu', () => ctx.intro.play()); }
-
-// Đồ trang trí (Quaternius/Kenney CC0): khu cắm trại, hoa, nấm, gốc cây, pha lê quanh đền (khu I rừng & đền, layout.js)
-{
-  const [TX, TZ] = TEMPLE_C, ux = Math.SQRT1_2, uz = Math.SQRT1_2, T = (u, v) => [TX + u * uz + v * ux, TZ - u * ux + v * uz];   // u ngang, v hướng về trường
-  const put = (name, x, z, s = 1, ry = 0) => loadModel(name).then(m => { if (!m) return; m.position.set(x, terrain.heightAt(x, z), z); m.scale.setScalar(s); m.rotation.y = ry; scene.add(m); });
-  const [cfx, cfz] = T(11, 15), [tnx, tnz] = T(15, 18); put('prop-campfire', cfx, cfz, 1.2); put('prop-tent', tnx, tnz, 2.2, -2.3); put('prop-log', ...T(9.2, 17), 1.2, 0.4); put('prop-log', ...T(12.8, 12.6), 1.2, 1.9);
-  ctx.colliders.push({ x: cfx, z: cfz, r: 0.8 }, { x: tnx, z: tnz, r: 1.6 });
-  for (const [u, v] of [[-6, 5], [6, 5], [-4.5, -6], [4.5, -6]]) put('prop-crystal', ...T(u, v), 1.4, u);
-  const rnd = () => { for (let k = 0; k < 30; k++) { const a = Math.random() * 6.283, r = 18 + Math.random() * 55, x = TX + Math.cos(a) * r, z = TZ + Math.sin(a) * r; if (terrain.heightAt(x, z) > 1.5 && terrain.slopeAt(x, z) < 0.6 && !blocked(x, z, 1) && !zenNoPlant(x, z, 1)) return [x, z]; } return null; };
-  const tf = (n, sMin, sMax) => Array.from({ length: n }, rnd).filter(Boolean).map(([x, z]) => [x, terrain.heightAt(x, z), z, sMin + Math.random() * (sMax - sMin), Math.random() * 6.28]);
-  scatterModel(scene, 'prop-flower-red', tf(60, 0.6, 1.1), 55); scatterModel(scene, 'prop-mushroom-red', tf(30, 0.5, 0.9), 55);
-  const stumps = tf(12, 0.9, 1.3); scatterModel(scene, 'prop-stump', stumps, 55); for (const [x, , z] of stumps) ctx.colliders.push({ x, z, r: 0.5 });
-}
-
+  add('bHelp', '❓ Hướng dẫn', () => ctx.tutorial.show()); add('bIntro', '🎬 Xem lại clip mở đầu', () => ctx.intro.play()); }
 
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); post.setSize(innerWidth, innerHeight); });
 const clock = new THREE.Clock(), stepDt = createDt();
@@ -307,92 +478,102 @@ window.__trailerStepScene = (sceneId, localT, dt = 1 / 60) => {
 };
 }
 function warm() {
-  const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer); let pw; try { const mats = renderer.compile(scene, camera); pw = new Promise(res => { const chk = () => { for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); } if (mats.size) setTimeout(chk, 10); else res(); }; chk(); }); } catch (e) { pw = Promise.resolve(); }   // như compileAsync nhưng bỏ qua vật liệu bị huỷ giữa chừng (three: currentProgram undefined → lỗi isReady) renderer.setRenderTarget(rt);
-  // biên dịch với render target hậu kỳ (đúng biến thể shader); tải sẵn texture lên GPU (biển chữ canvas, model): lần đầu vật vào khung hình không phải chờ tải ảnh
+  const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer); let pw; try { const mats = renderer.compile(scene, camera); pw = new Promise(res => { const chk = () => { for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); } if (mats.size) setTimeout(chk, 10); else res(); }; chk(); }); } catch (e) { pw = Promise.resolve(); }
+  renderer.setRenderTarget(rt);
   const T = new Set(); scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) T.add(v); } });
   for (const t of T) renderer.initTexture(t);
   return pw;
 }
 const detail = ctx.detailLayer = createDetailLayer(ctx); // lớp chi tiết đợt 2 theo mức chất lượng (detail-layer.js)
-createDetailN1(ctx, school); // dựng '<khu>-detail' cho B, C, D, K khi thị trấn sẵn sàng (detail/n1.js)
 createDetailN6(ctx, school); // dựng 'spawn-detail' + 'plaza-detail' khi thị trấn sẵn sàng (detail/n6.js)
 const perf = ctx.perf = createPerf(ctx); // cắt vật nhỏ ở xa, viền, người/thú ngoài khung hình (perf.js)
 window.__island = ctx; Object.assign(ctx, { sky, post });
 let lastF = 0;
 function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay trailer (__trailerStep) dùng chung
   const dt = ctx.hitStop > 0 ? (ctx.hitStop -= dt0, dt0 * 0.1) : dt0; // dừng khung (hit-stop 30–60 ms, juice.js) · dt ổn định (motion.js): làm mượt khi FPS dao động, giới hạn bước
-  if (ctx.photoMode) { photo.update(dt); post.render(); stats.frame(); return; }   // 📷 chụp ảnh: thế giới đứng yên, chỉ camera tự do
+  if (ctx.photoMode) { if (photo) photo.update(dt); post.render(); stats.frame(); return; }   // 📷 chụp ảnh: thế giới đứng yên, chỉ camera tự do
   if (!ctx.freeCam) player.update(dt); // freeCam: camera tự do để gỡ lỗi
-  if (!(ctx.trailer && ctx.trailer.ready)) emotes.update(dt);
+  if (emotes && !(ctx.trailer && ctx.trailer.ready)) emotes.update(dt);
   physics.update(dt);
   ctx.collide.update(dt);
   terrain.update(dt, clock.elapsedTime, player.pos);
-  meadow.update(); shore.update(); bamboo.update(); noel.update(dt);
-  temples.update(dt, clock.elapsedTime);
+  if (meadow) meadow.update(); if (shore) shore.update(); if (bamboo) bamboo.update(); if (noel) noel.update(dt);
+  if (temples) temples.update(dt, clock.elapsedTime);
   audio.update(dt, { night: sky.state.night, school: !!ctx.schoolHours });
   net.update(dt); events.update(dt);
-  animals.update(dt);
+  if (animals) animals.update(dt);
   school.update(dt, clock.elapsedTime);
   schoolCampus.update(dt, clock.elapsedTime);
   doors.update(dt);
-  vehicles.update(dt);
-  aircraft.update(dt, clock.elapsedTime);
-  mounts.update(dt);
-  vrmNpc.update(dt);
-  brooms.update(dt);
-  glider.update(dt);
-  silverBoard.update(dt);
-  backpack.update(dt); shop.update(dt); pickups.update(dt);
-  academy.update(dt);
-  spells.update(dt); // sau thị trấn/học viện: Bay Lên cộng độ cao lên người đã đặt vị trí
-  train.update(dt);
-  regions.update(dt);
-  lighthouse.update(dt);
+  if (vehicles) vehicles.update(dt);
+  if (aircraft) aircraft.update(dt, clock.elapsedTime);
+  if (mounts) mounts.update(dt);
+  if (vrmNpc) vrmNpc.update(dt);
+  if (brooms) brooms.update(dt);
+  if (glider) glider.update(dt);
+  if (silverBoard) silverBoard.update(dt);
+  if (backpack) backpack.update(dt); if (shop) shop.update(dt); if (pickups) pickups.update(dt);
+  if (academy) academy.update(dt);
+  if (spells) spells.update(dt); // sau thị trấn/học viện: Bay Lên cộng độ cao lên người đã đặt vị trí
+  if (train) train.update(dt);
+  if (regions) regions.update(dt);
+  if (lighthouse) lighthouse.update(dt);
   sky.update(dt, camera, player.pos);
-  weather.update(dt, clock.elapsedTime);
-  eggs.update(dt, clock.elapsedTime);
-  ambience.update(dt);
-  living.update(dt);
-  skyshow.update(dt); // sau player/sky: chế độ ngắm trời đặt lại camera
-  dive.update(dt); // sau ambience: ghi đè sương/màu khi dưới nước
+  if (weather) weather.update(dt, clock.elapsedTime);
+  if (eggs) eggs.update(dt, clock.elapsedTime);
+  if (ambience) ambience.update(dt);
+  if (living) living.update(dt);
+  if (skyshow) skyshow.update(dt); // sau player/sky: chế độ ngắm trời đặt lại camera
+  if (dive) dive.update(dt); // sau ambience: ghi đè sương/màu khi dưới nước
   unify.update(dt); gdWorld.update(dt);
-  destiny.update(dt, clock.elapsedTime); // sau weather/ambience: sương đặc trong bãi sương
-  mg.update(dt, clock.elapsedTime);
-  sealife.update(dt);
-  wild.update(dt);
-  treasure.update(dt);
-  sea.update(dt, clock.elapsedTime);
+  if (destiny) destiny.update(dt, clock.elapsedTime); // sau weather/ambience: sương đặc trong bãi sương
+  if (mg) mg.update(dt, clock.elapsedTime);
+  if (sealife) sealife.update(dt);
+  if (wild) wild.update(dt);
+  if (treasure) treasure.update(dt);
+  if (sea) sea.update(dt, clock.elapsedTime);
   ctx.traverse.late(dt); // sau khi tàu thuyền di chuyển: người đứng trên boong đi theo
-  teacherQuiz.update(dt);
-  schoolInterior.update(dt); shopIn.update(); homeIn.update(); pockets.update(dt);
-  arch.update(dt);
-  schoolYard.update(dt);
-  lessons.update(dt);
-  quests.update(dt);
-  naturalist.update(dt); // sau player/skyshow: ống nhòm đặt lại camera
+  if (teacherQuiz) teacherQuiz.update(dt);
+  if (schoolInterior) schoolInterior.update(dt); if (shopIn) shopIn.update(); if (homeIn) homeIn.update(); if (pockets) pockets.update(dt);
+  if (arch) arch.update(dt);
+  if (schoolYard) schoolYard.update(dt);
+  if (lessons) lessons.update(dt);
+  if (quests) quests.update(dt);
+  if (naturalist) naturalist.update(dt); // sau player/skyshow: ống nhòm đặt lại camera
   feel.update(dt); juice.update(dt0);
-  learn.update();
-  story.update(dt); goals.update(dt); sight.update(dt); rest.update(dt);
+  if (learn) learn.update();
+  if (story) story.update(dt); if (goals) goals.update(dt); if (sight) sight.update(dt); if (rest) rest.update(dt);
   ctx.flushOffer();
   brightness.update();
-  tutorial.update(dt);
+  if (tutorial) tutorial.update(dt);
   if (ctx.intro.tick) ctx.intro.tick();   // 🎬 clip mở đầu: camera điện ảnh (sau mọi cập nhật, trước khi vẽ)
   if (ctx.trailer && ctx.trailer.ready && ctx.trailer._sceneMode) ctx.trailer.tickScene(dt);
   perf.update(dt); detail.update(dt);
   unfreezeGuard(dt);
-  // biên dịch trước mọi shader của thế giới (song song nếu GPU hỗ trợ KHR_parallel_shader_compile) khi trường dựng xong
-  // → không khựng lần đầu khi quay camera/đi tới khu mới (three chỉ biên dịch lúc vật thể lần đầu vào khung hình)
-  // làm ngay sau khi trường dựng xong + nhân vật đã nạp, khi màn che còn phủ (người chơi không thấy khựng), rồi mới mở màn che
-  // biên dịch ĐÚNG biến thể: cảnh vẽ vào render target hậu kỳ (warm()). Sau đó: mỗi 1,6 s, nếu cảnh có vật mới (khu/model nạp thêm,
-  // đèn đêm bật…) → biên dịch trước phần mới.
-  if (!ctx.warmed && school.ready && (player.hero || player.heroFailed) && (ctx.warmT = (ctx.warmT || 0) + dt) > 0.382) { ctx.warmed = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob); warm().finally(() => { loading.end(wj); requestAnimationFrame(() => requestAnimationFrame(() => loading.lift())); }); setTimeout(() => loading.lift(), 8000); }   // máy chậm: tối đa 8 s rồi mở màn che
-  else if (ctx.warmed && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + perf.list.length + ':' + (sky.state.night > 0.5); if (sig !== ctx.warmSig && !ctx.mgActive) { const full = ctx.warmSig && ctx.warmSig.split(':')[2] !== sig.split(':')[2]; ctx.warmSig = sig; ctx.prewarm(scene, full); } }   // chỉ phần CHƯA biên dịch, chia nhiều khung (smooth.js); đổi đêm/ngày: xét lại hết (đèn → biến thể mới)   // đang chơi mini game: không biên dịch đồ của game (thoát game dispose vật liệu giữa lúc compileAsync → lỗi isReady)
+  if (!ctx.warmed && school.ready && (player.hero || player.heroFailed) && (ctx.warmT = (ctx.warmT || 0) + dt) > 0.05) {
+    ctx.warmed = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob);
+    warm().finally(() => { loading.end(wj); requestAnimationFrame(() => { loading.lift(); startCoreUI(); setTimeout(startBackgroundStream, 300); }); });
+    setTimeout(() => { loading.lift(); startCoreUI(); setTimeout(startBackgroundStream, 300); }, 8000);
+  }
+  else if (ctx.warmed && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + perf.list.length + ':' + (sky.state.night > 0.5); if (sig !== ctx.warmSig && !ctx.mgActive) { const full = ctx.warmSig && ctx.warmSig.split(':')[2] !== sig.split(':')[2]; ctx.warmSig = sig; ctx.prewarm(scene, full); } }
+  if (ctx.warmed && (ctx.proxT = (ctx.proxT || 0) + dt) > 0.4) {
+    ctx.proxT = 0;
+    const p = player.pos, r = Math.hypot(p.x, p.z);
+    if (!pSea && r > 150) ensureSea();
+    if (!pLighthouse && (r > 165 || Math.hypot(p.x - LH_C[0], p.z - LH_C[1]) < 420)) ensureLighthouse();
+    if (!pRegions && (r > 170 || regionAt(p.x, p.z, 450))) ensureRegions();
+    const da = Math.hypot(p.x - AC_C[0], p.z - AC_C[1]);
+    if (!pAcademy && (r > 170 || da < 650)) ensureAcademy().then(a => da < 450 && a && a.ensureModules && a.ensureModules());
+    else if (pAcademy && da < 450 && academy && academy.ensureModules) academy.ensureModules();
+    if (!pDestiny && (r > 144 || p.z < -110)) ensureDestiny();
+    if (!pTrain && r > 144) ensureTrain();
+  }
   // bóng đổ thưa (điện thoại): vẽ lại bản đồ bóng mỗi 2 khung (cây/nhà đứng yên; người/xe ở 30 Hz vẫn mượt) → pass bóng tốn ½
   if (ctx.shadowHold) renderer.shadowMap.autoUpdate = false;   // trong không gian kín (Đại sảnh phép): giữ nguyên bóng, không vẽ lại cả thế giới
   else if (CFG.isMobile) { renderer.shadowMap.autoUpdate = false; if ((ctx.shF = (ctx.shF || 0) + 1) % 2 === 1) renderer.shadowMap.needsUpdate = true; }
   else renderer.shadowMap.autoUpdate = true;
-  if (!worldMap.open && !loading.veil && !(ctx.veiled && ctx.zoneBusy > 0 && smooth.pending)) post.render(); // màn chuyển đang che khu dựng dở (feel.js): không vẽ, dồn CPU dựng khu // bản đồ / màn che lúc vào game phủ kín → không vẽ 3D (dồn CPU cho nạp nhân vật, dựng thị trấn)
-  worldMap.update();
+  if (!(worldMap && worldMap.open) && !loading.veil && !(ctx.veiled && ctx.zoneBusy > 0 && smooth.pending)) post.render(); // màn chuyển đang che khu dựng dở (feel.js): không vẽ, dồn CPU dựng khu // bản đồ / màn che lúc vào game phủ kín → không vẽ 3D (dồn CPU cho nạp nhân vật, dựng thị trấn)
+  if (worldMap) worldMap.update();
   if (!(ctx.trailer && ctx.trailer.ready)) quality(dt);
   smooth.update();
   stats.frame();
@@ -410,7 +591,7 @@ let frzT = 0;
 function unfreezeGuard(dt) {
   if (!player.frozen) { frzT = 0; return; }
   if ((frzT += dt) < 1) return; frzT = 0;
-  if (!worldMap.open && !(ctx.trailer && ctx.trailer.ready) && !document.body.classList.contains('rs-modal') && !document.querySelector('#dstWish, #dstBreath, #quiz:not([hidden]), #eggBook:not([hidden]), #townInfo:not([hidden]), #accBox:not([hidden]), #schoolMenu:not([hidden])')) player.frozen = false;
+  if (!(worldMap && worldMap.open) && !(ctx.trailer && ctx.trailer.ready) && !document.body.classList.contains('rs-modal') && !document.querySelector('#dstWish, #dstBreath, #quiz:not([hidden]), #eggBook:not([hidden]), #townInfo:not([hidden]), #accBox:not([hidden]), #schoolMenu:not([hidden])')) player.frozen = false;
 }
 
 // ---------- Chất lượng tự động: mức (0..3) + độ phân giải động (logic trong autoq.js) ----------
@@ -440,7 +621,7 @@ function quality(dt) {
   const now = performance.now(); if (tPrev) dts.push(now - tPrev); tPrev = now;
   if ((tq += dt) < 0.5) return; tq = 0;
   dts.sort((a, b) => a - b); const fps = 1000 / (dts[dts.length >> 1] || 16.7); dts.length = 0; ctx.fps = Math.round(fps);
-  if (qLock || worldMap.open || document.hidden) return;
+  if (qLock || (worldMap && worldMap.open) || document.hidden) return;
   if (AQ.feed(fps, now / 1000)) applyQuality();
 }
 // gỡ lỗi/đo: __island.setQuality(L, khoá, k) — khoá = không tự đổi nữa

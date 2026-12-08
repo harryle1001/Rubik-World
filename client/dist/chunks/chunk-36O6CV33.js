@@ -1,0 +1,1 @@
+var n=null;function s(){return n||(n=typeof window<"u"&&typeof fetch=="function"?fetch("/api/optional-assets").then(t=>t.ok&&/json/.test(t.headers.get("content-type")||"")?t.json():null).catch(()=>null):Promise.resolve(null)),n}async function i(t,o){let e=await s();return!!(e&&Array.isArray(e[t])&&e[t].includes(o))}export{i as a};

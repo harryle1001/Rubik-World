@@ -4,10 +4,11 @@ import { buildDetail as SPAWN } from './spawn.js';
 import { buildDetail as PLAZA } from './plaza.js';
 
 export function createDetailN6(ctx, school) {
-  const iv = setInterval(() => {
-    if (!school.ready) return; clearInterval(iv);
+  const run = () => {
     for (const [id, f] of [['spawn', SPAWN], ['plaza', PLAZA]]) {
       try { const g = f(ctx, ctx.scene); if (g && ctx.detailLayer) ctx.detailLayer.add(g); } catch (e) { console.warn('detail', id, e); }
     }
-  }, 400);
+  };
+  if (school.ready) run();
+  else (school._onReady = school._onReady || []).push(run);
 }

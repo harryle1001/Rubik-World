@@ -11,6 +11,7 @@ import { SUBJECTS, setProvider } from './quiz-data.js';
 import { qcard } from './quiz-ui.js';
 import { BANK, setQuizProvider } from './mg/quiz.js';
 import { COAST_Q } from './rooms/learn-coast.js';   // câu hỏi nội thất biển – rừng – đền (arch-coast)
+import { loadQuizBank } from './data/quiz-bank-loader.js';
 
 export const SUBJ = {
   toan: { n: 'Toán', i: '➗' }, tv: { n: 'Tiếng Việt', i: '📖' }, kh: { n: 'Khoa học', i: '🔬' }, lsdl: { n: 'Sử – Địa', i: '🌏' }, ta: { n: 'Tiếng Anh', i: '🔤' },
@@ -118,10 +119,15 @@ SUBJECTS.bien.questions.forEach((q, i) => add({ s: 'kh', g: 4, tag: 'bien', q: q
 BANK.vocab.forEach((t, i) => add({ s: 'ta', g: i < 9 ? 1 : 2, q: t.q, c: [t.a, ...t.wrong], e: t.why || `Đáp án: ${t.a}` }, 'mv' + i));
 BANK.science.forEach((t, i) => add({ s: 'kh', g: 4, q: t.q, c: [t.a, ...t.wrong], e: t.why || `Đáp án: ${t.a}` }, 'ms' + i));
 BANK.geo.forEach((t, i) => add({ s: 'lsdl', g: 4, q: t.q, c: [t.a, ...t.wrong], e: t.why || `Đáp án: ${t.a}` }, 'mg' + i));
-const ready = fetch(new URL('./data/quiz-bank.json', import.meta.url)).then(r => r.json()).then(b => {
-  for (const [g, subs] of Object.entries(b.grades)) for (const [s, list] of Object.entries(subs))
-    list.forEach((q, i) => add({ s, g: +g, q: q.q, c: [q.c[q.a], ...q.c.filter((_, k) => k !== q.a)], e: q.e }, `b${g}${s}${i}`));
-}).catch(() => {});
+let readyP = null;
+function ensureBank() {
+  return readyP || (readyP = loadQuizBank().then(b => {
+    if (!b || !b.grades) return;
+    for (const [g, subs] of Object.entries(b.grades)) for (const [s, list] of Object.entries(subs))
+      list.forEach((q, i) => add({ s, g: +g, q: q.q, c: [q.c[q.a], ...q.c.filter((_, k) => k !== q.a)], e: q.e }, `b${g}${s}${i}`));
+  }).catch(() => {}));
+}
+const ready = { then: (fn, rej) => ensureBank().then(fn, rej) };
 
 const BOX = [1, 5, 34, 233, 1597].map(m => m * 60000);   // khoảng ôn (ms), Fibonacci phút
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

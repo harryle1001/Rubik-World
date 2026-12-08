@@ -75,6 +75,7 @@ body:has(#bDown:not([hidden])) #bAct .cap{display:none}
 @media (max-height:500px) and (orientation:landscape){#info{right:auto;left:calc(38.2% + 42px);transform:none;top:calc(max(8px,env(safe-area-inset-top)) + 76px);bottom:auto;max-width:min(calc(61.8% - 130px),320px)}}   /* ngang: đáy màn là nút 💬/📷/Chạy/Nhảy → lời nhắc lên giữa trên (trước: đè nút hành động) */
 @media (pointer:fine){#info{right:max(12px,env(safe-area-inset-right));bottom:max(13px,env(safe-area-inset-bottom))}}</style>
 <link rel="preload" href="/assets/models/hero-rogue.glb" as="fetch" crossorigin="anonymous"><!-- xương + animation nhân vật: tải trước tiên -->
+<link rel="modulepreload" href="/lib/three/build/three.module.js">
 <script type="importmap">{"imports":{"three":"/lib/three/build/three.module.js","three/addons/":"/lib/three/examples/jsm/"}}</script>
 </head><body>
 <div class="topbtns"><button id="bSchool" title="Dịch chuyển tới cổng Trường Rubik"><i>🏫</i><span class="lb">Đến trường</span></button></div><button id="bMore" aria-expanded="false" aria-controls="moreMenu" title="Thêm: Mini game, Ánh sáng">☰</button><div id="moreMenu" hidden><button id="bMenu">🎮 Mini game</button></div><div id="info"></div>
@@ -84,5 +85,5 @@ body:has(#bDown:not([hidden])) #bAct .cap{display:none}
 <div class="vbtns"><button id="bStyle" title="Đổi kiểu xe (V)" hidden>🔄</button><button id="bBell" title="Chuông (R)" hidden>🔔</button><button id="bBike" title="Xe đạp (X)">🚲</button><button id="bBalloon" title="Khinh khí cầu (T)"></button><button id="bBroom" title="Chổi bay (J)">🧹</button><button id="bBoard" title="Ván bạc bay (U)">🏄</button><button id="bWhistle" title="Huýt sáo gọi thú cưỡi (H)">🎶</button></div>
 <div id="whistle" hidden></div><div id="tame" hidden></div>
 <div class="btns"><button id="bRun">Chạy</button><button id="bJump">Nhảy</button><button id="bBrake" title="Phanh (Space)" hidden>🛑 Phanh</button><button id="bDive" hidden>🤿 Lặn</button><button id="bSurf" hidden>⬆ Nổi</button><button id="bDown" hidden>⬇ Xuống</button><button id="bUp" hidden>⬆ Lên</button></div>
-<script type="module" src="/js/ocean.js"></script>
+<script type="module" src="/dist/ocean.js"></script>
 </body></html>

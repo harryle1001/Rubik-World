@@ -604,17 +604,28 @@ export function createSchoolCampus(ctx) {
   addInst(group, makeUrnGeo(), urns, 'school-campus-urns', false, 0.7);
   addInst(group, makeLampGeo(), lamps, 'school-campus-lamps', false, 2.2);
 
-  // Nạp kit props (ẩn đồ trong phòng khi người chơi > 55 m)
+  // Nạp kit props & baked AO sau khi vào chơi (hoặc khi lại gần < 89 m) để giảm request/transfer lúc khởi động
   const IN_SET = new Set(['school_desk', 'school_chair', 'school_chalkboard', 'sport_pingpong', 'sport_hoop', 'sport_bench', 'sport_ball_basket', 'sport_ball_soccer', 'furn_bookshelf_full', 'furn_table_round', 'furn_armchair']);
-  for (const [name, list] of Object.entries(kits)) {
-    const target = IN_SET.has(name) ? interiorGroup : outdoorGroup;
-    scatterModel(target, 'kit/' + name, list, 0).then(ms => ms.forEach(m => {
-      m.name = 'school-campus-kit-' + name;
-      if (/flower|bush/.test(name)) m.castShadow = false;
-    }));
+  let outLoaded = false, inLoaded = false, bakedLoaded = false;
+  function loadOutdoor() {
+    if (outLoaded) return; outLoaded = true;
+    for (const [name, list] of Object.entries(kits)) if (!IN_SET.has(name)) {
+      scatterModel(outdoorGroup, 'kit/' + name, list, 0).then(ms => ms.forEach(m => {
+        m.name = 'school-campus-kit-' + name;
+        if (/flower|bush/.test(name)) m.castShadow = false;
+      }));
+    }
+    if (!bakedLoaded) { bakedLoaded = true; applyBaked('school-campus', group); }
   }
-
-  applyBaked('school-campus', group);
+  function loadInterior() {
+    if (inLoaded) return; inLoaded = true;
+    for (const [name, list] of Object.entries(kits)) if (IN_SET.has(name)) {
+      scatterModel(interiorGroup, 'kit/' + name, list, 0).then(ms => ms.forEach(m => {
+        m.name = 'school-campus-kit-' + name;
+      }));
+    }
+  }
+  function loadDeferred() { loadOutdoor(); loadInterior(); }
 
   // ---------- 4. Bản đồ M + Biển chỉ đường ----------
   (ctx.mapPlaces = ctx.mapPlaces || []).push(
@@ -645,6 +656,7 @@ export function createSchoolCampus(ctx) {
     const p = ctx.player && ctx.player.pos;
     if (p) {
       const dist = Math.hypot(p.x, p.z + 65);
+      if (ctx.warmed && dist < 89) loadDeferred();
       interiorGroup.visible = dist < 55;
       outdoorGroup.visible = dist < 340;   // kiến trúc luôn hiện (bóng dáng xa), chỉ ẩn đồ ngoài trời
     }
@@ -659,5 +671,5 @@ export function createSchoolCampus(ctx) {
   }
 
   let metrics = null;   // tính lười (≈ 113 000 vòng lặp) — chỉ khi kiểm thử/báo cáo đọc tới
-  return { group, interiorGroup, outdoorGroup, doors, bindWaymarks, update, get metrics() { return metrics || (metrics = measureCampusAreas()); } };
+  return { group, interiorGroup, outdoorGroup, doors, bindWaymarks, loadDeferred, update, get metrics() { return metrics || (metrics = measureCampusAreas()); } };
 }

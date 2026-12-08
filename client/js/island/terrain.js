@@ -222,7 +222,8 @@ export function createTerrain(scene) {
   // Mỗi loại = 1 InstancedMesh "gần" (model đủ chi tiết, đổ bóng nếu là cây) + 1 InstancedMesh "xa" (bản LOD ít tam giác, không đổ bóng).
   // Chia lại gần/xa/ẩn khi người chơi đi > 3 m hoặc camera quay > 0,21 rad: chỉ giữ vật trong hình nón nhìn của camera
   // (+ vòng 13 m quanh người chơi cho bóng đổ) → không vẽ cây sau lưng, kể cả ở pass bóng; số draw call không đổi.
-  const lodSets = [], KS = {};
+  const lodSets = [], KS = {}, BOOT_NAT = new Set(['oak', 'fat', 'round', 'phuong', 'rockL', 'bush', 'flowers', 'tuft']), deferredNat = [];
+  let natureReady = false;
   const NAT = { add: (k, l) => addNature(k, l), skip: null, relayout: () => { for (const S of lodSets) S.relayout(S.last); } };
   const pick = a => a[Math.floor(rand() * a.length)];
   const view = { x: 0, z: 0, dx: 0, dz: -1, cos: -2, yaw: 0, on: false };   // hình nón nhìn (mặt phẳng XZ), cos < -1 → tắt lọc
@@ -256,7 +257,8 @@ export function createTerrain(scene) {
     set.build = () => {
       if (!set.geo || !items.length) return;
       trunkCols(set, def, kind);
-      if (set.cap >= items.length) return set.relayout(set.last);
+      if (set.cap >= items.length && !set.needRebuild) return set.relayout(set.last);
+      set.needRebuild = false;
       for (const m of [set.near, set.far, set.lod]) if (m) { scene.remove(m); m.dispose(); }
       set.cap = Math.ceil(items.length * 1.1); set.near = mk(set.geo, !!def.shadow); set.far = def.far ? mk(set.lodGeo || set.geo, false) : null;
       set.lod = lodOK ? mk(set.low || (set.low = lowGeo(set.geo, def.type)), false, natureMat(0, 0)) : null; set.relayout(set.last);
@@ -281,7 +283,19 @@ export function createTerrain(scene) {
       }
       fill(set.near, a); if (set.far) fill(set.far, b); if (set.lod) fill(set.lod, c);
     };
-    Promise.all([kitGeo(kind), def.lod ? kitGeo(kind, true) : null]).then(([g, l]) => { set.geo = g; set.lodGeo = l; set.build(); });
+    const loadFull = () => Promise.all([set.geo ? set.geo : kitGeo(kind), def.lod ? kitGeo(kind, true) : null]).then(([g, l]) => {
+      const hadFar = set.lodGeo;
+      set.geo = g; set.lodGeo = l;
+      if (l && l !== hadFar) set.needRebuild = true;
+      set.build();
+    });
+    if (natureReady || BOOT_NAT.has(kind)) {
+      kitGeo(kind).then(g => { set.geo = g; set.build(); });
+      if (natureReady && def.lod) kitGeo(kind, true).then(l => { set.lodGeo = l; set.needRebuild = true; set.build(); });
+      else if (def.lod) deferredNat.push(() => kitGeo(kind, true).then(l => { set.lodGeo = l; set.needRebuild = true; set.build(); }));
+    } else {
+      deferredNat.push(loadFull);
+    }
     lodSets.push(set); KS[kind] = set; return set;
   }
   // thêm vật: [x, y, z, tỷ lệ, xoay, màu (tô lên phần lá/hoa/đá)] — dùng được từ file khác qua terrain.nature.add()
@@ -363,7 +377,17 @@ export function createTerrain(scene) {
     for (let i = 0; i < 3 && lodQ.length && player; i++) { const L = lodQ.shift(); L.queued = false; L.at.copy(player); L.relayout(player); }
   }
   state.relayoutAll = p => { for (const L of lodSets) L.relayout(p, state.treeDist); };
-  return { heightAt, slopeAt, update, colliders, ground, waterMat, waveHeight: ocean.waveHeight, waveNormal: ocean.waveNormal, water: ocean, state, plants, trunks, nature: NAT };
+  const startDeferredNature = () => {
+    if (natureReady) return;
+    natureReady = true;
+    const list = deferredNat.splice(0);
+    const pump = () => {
+      for (let i = 0; i < 2 && list.length; i++) list.shift()();
+      if (list.length) setTimeout(pump, 100);
+    };
+    pump();
+  };
+  return { heightAt, slopeAt, update, colliders, ground, waterMat, waveHeight: ocean.waveHeight, waveNormal: ocean.waveNormal, water: ocean, state, plants, trunks, nature: NAT, startDeferredNature };
 }
 
 // LOD cây xa (> 89 m, Fibonacci; style-guide §5 "55–144 m: hình khối + màu"): tán = khối 20 mặt (cây tròn) / chóp 6 cạnh (thông),

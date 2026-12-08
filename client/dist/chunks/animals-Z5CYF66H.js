@@ -1,0 +1,1 @@
+import{a,b}from"./chunk-K2YKFEGX.js";import"./chunk-YLG3S7NI.js";import"./chunk-FXDUWY36.js";import"./chunk-XKX5H6W5.js";import"./chunk-7PLA2B5L.js";import"./chunk-UFVNWMH7.js";import"./chunk-DSMOVT6A.js";import"./chunk-Y2EWPUZB.js";import"./chunk-QROWQRZZ.js";import"./chunk-6UW75IXT.js";export{a as SPECIES,b as createAnimals};

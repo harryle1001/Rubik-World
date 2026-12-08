@@ -5,7 +5,6 @@
 //         cây, hoa, lá sen dùng InstancedMesh; chữ bảng tên gom vào 1 tấm atlas.
 import * as THREE from 'three';
 import { archMat, archNight } from './arch-tex.js';
-import { buildSiteExtras } from './site-extras.js';   // tam quan + lư hương đền, đài kiểm soát sân bay (3h kien-truc đợt 2)
 const ARCH_K = new Set(['gate', 'school', 'homes', 'dalat', 'eastC', 'eastD', 'farm', 'E', 'G', 'H']);   // Batch kiến trúc: vân vật liệu nhìn gần (arch-tex.js)
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toon, addOutline, outlineInstMat, gradientMap } from './style.js';
@@ -13,18 +12,7 @@ import { BLOCKS, EXTRA, blockOf2D, SPAWN, WORLD, PHI, ISLAND_R, ZONES_N, zoneAng
   RING_ROAD_R, ROAD_W, RADIALS, LAGOON, MEADOWS, lotAt, landDist, pathDist, PATH_W, blocked, houseAt, roadDist, lagoonDist, shops5At } from './layout.js';
 import { Batch, DetailGrid, createLife, detailMats, shadowCells } from './decor.js';
 import { buildSchoolZone, rubikCube as rubikCubeReal } from './zone-school.js';
-import { buildZoneEast } from './zone-east.js';
-import { buildExtraZones, buildBoats, placePalms, placeKitCells } from './zone-extra.js';
-import { buildNorth, house } from './zone-north.js';
-import { buildZen } from './zone-zen.js';
-import { buildDetail as detailF } from './detail/F.js';
-import { buildDetail as detailG } from './detail/G.js';
-import { buildDetail as detailH } from './detail/H.js';
-import { buildDetail as detailI } from './detail/I.js';
-import { buildDetail as detailZen } from './detail/zen.js';
 import * as MAP from './data/map.js';
-import { buildWorldDetail } from './world-detail.js';
-import { buildDetail as buildDetailE } from './detail/lang-noi.js';   // lớp chi tiết đợt 2 · E Làng nổi
 import { applyBaked } from './baked.js';
 
 const _o = new THREE.Object3D(), _c = new THREE.Color();
@@ -102,17 +90,9 @@ export function buildTownArchitecture(ctx, RS, env) {
     if (kind === 'k') { b.box(0.14 * s, 0.6 * s, 0.14 * s, x, y0 + (0.5 + tall) * s, z, '#f2c14e'); b.box(0.42 * s, 0.14 * s, 0.14 * s, x, y0 + (0.72 + tall) * s, z, '#f2c14e'); return (1.1 + tall) * s; }
     b.ball(0.24 * s, x, y0 + (0.65 + tall) * s, z, '#f2c14e'); return (0.9 + tall) * s;
   }
-  // ================= DỰNG =================
-  // KHU TRƯỜNG (lớp học, cổng, quảng trường, cột cờ, sân trường, sân chơi, sân bóng): zone-school.js
+  // ================= GIAI ĐOẠN 1 (LÚC BOOT — CHỈ VÙNG A r ≤ 144 m + ĐƯỜNG VÒNG) =================
   const SZ = buildSchoolZone({ ctx, RS, env, D, atlas, signAt, measure, budget, X3, Z3, DG, nearDoor, inRoom, rnd, chessPiece, addFoot }); flagAt = SZ.flagAt;
 
-  // Khu phía bắc (nhà ở trên lô, phố Đà Lạt, bàn cờ khổng lồ, tượng đài, hồ, cánh đồng hoa, rừng thông, nông trại): zone-north.js
-  const pads = [], flowers = [], waters = [], fl = [], north = buildNorth({ ctx, RS, R, D, B, DG, atlas, signAt, measure, chessPiece, rubikCube, X3, Z3, Y, S, nearDoor, reg, rnd, low, pads, flowers, waters, isBuilt });
-
-  // ================= 4 KHU MỚI QUANH ĐẢO (layout.js: EXTRA) =================
-  const palms = [], boatsDeco = [];
-  const ZR = Object.fromEntries(EXTRA.map(e => [e.id, e.r])), ALL = [...BLOCKS.map(b => b.r), ...EXTRA.map(e => e.r)];
-  const hgt = (x, z) => ctx.terrain.heightAt(x, z);
   const deck = (b, x0, z0, x1, z1, y, posts = true, col = '#b07a48') => {   // sàn gỗ đi được (bến, cầu tàu)
     const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, along = w < d;
     b.box(w, 0.16, d, cx, y - 0.16, cz, col);
@@ -120,212 +100,259 @@ export function buildTownArchitecture(ctx, RS, env) {
     if (posts) for (let u = -L / 2 + 0.2; u <= L / 2; u += 2.4) for (const s of [-1, 1]) { const px = along ? cx + s * (w / 2 - 0.1) : cx + u, pz = along ? cz + u : cz + s * (d / 2 - 0.1); b.cyl(0.13, 0.13, y + 2.2, px, -2.2, pz, '#6b4a2b', 6); }
     ctx.decks.push({ x0, x1, z0, z1, y });
   };
-  // không trồng cây chắn tầm nhìn lúc vừa vào game (điểm xuất phát + đoạn camera phía sau)
-  const clearView = (x, z) => Math.hypot(x - SPAWN[0], z - SPAWN[1]) > 9 && !(x > SPAWN[0] - 16 && x < SPAWN[0] + 3 && Math.abs(z - SPAWN[1]) < 5);
-  const palmAt = (x, z, y, s = 1) => clearView(x, z) && palms.push({ x, z, y, s: s * (0.85 + rnd() * 0.4), ry: rnd() * 6.28, lean: 0.15 + rnd() * 0.25 });
 
-  // E Làng nổi · F Safari · G Học viện Hoa Phượng · H Resort + cầu gỗ/đá/cỏ bờ biển: xem zone-extra.js
-  const extra = buildExtraZones(ctx, { B, ZR, ALL, Y, DG, atlas, signAt, measure, trees, rnd, low, palmAt, addFoot, addFootC });
-  buildDetailE(ctx, ctx.scene);   // đợt 2: chi tiết thêm cho Làng nổi (group 'lang-noi-detail', userData.detail)
-
-  // ================= VÒNG NHÀ Ở QUANH TRƯỜNG: đường vòng (π), 8 đường hướng tâm (2π/8), lô đất có sân vườn (φ) =================
+  // đường vòng + 8 đường hướng tâm + mặt bằng lô đất (thuần Batch hình học, không tải GLB lúc boot)
   measure(B.ground, 'ring-roads', () => {
     const G = B.ground, rIn = RING_ROAD_R - ROAD_W / 2, rOut = RING_ROAD_R + ROAD_W / 2;
     G.push(new THREE.RingGeometry(rIn, rOut, 128, 1).rotateX(-Math.PI / 2), '#cbbd9f', 0, Y + 0.022, 0);
-    for (const r of [rIn, rOut - 0.3]) G.push(new THREE.RingGeometry(r, r + 0.3, 128, 1).rotateX(-Math.PI / 2), '#a9a297', 0, Y + 0.03, 0);   // bó vỉa
+    for (const r of [rIn, rOut - 0.3]) G.push(new THREE.RingGeometry(r, r + 0.3, 128, 1).rotateX(-Math.PI / 2), '#a9a297', 0, Y + 0.03, 0);
     for (const R of RADIALS) {
       let r0 = R.r0, r1 = R.r1; const ry = Math.atan2(R.c, R.s), seg = (a, b, col, w = ROAD_W, y = 0.015) => { const m = (a + b) / 2; G.box(w, 0.04, b - a, R.c * m, Y + y - 0.02, R.s * m, col, ry); };
-      // đoạn qua hồ bán nguyệt: cầu gỗ (đi được nhờ ctx.decks)
       const wet = []; for (let t = r0; t < r1; t += 0.5) if (lagoonDist(R.c * t, R.s * t) < 1.5) wet.push(t);
       if (wet.length) { const a = wet[0], b = wet[wet.length - 1]; seg(r0, a, '#cbbd9f'); seg(b, r1, '#cbbd9f'); const [x0, z0, x1, z1] = [R.c * a, R.s * a, R.c * b, R.s * b]; deck(G, Math.min(x0, x1) - 2, Math.min(z0, z1), Math.max(x0, x1) + 2, Math.max(z0, z1), Y, true, '#c08a52'); for (const sd of [-1, 1]) G.box(0.12, 0.9, b - a, R.c * (a + b) / 2 + sd * 2 * Math.abs(R.s), Y, R.s * (a + b) / 2 + sd * 2 * Math.abs(R.c), '#8a5a34', ry); }
       else seg(r0, r1, '#cbbd9f');
       for (const sd of [-1, 1]) { const ox = -R.s * sd * (ROAD_W / 2 - 0.15), oz = R.c * sd * (ROAD_W / 2 - 0.15); G.box(0.3, 0.06, r1 - r0, R.c * (r0 + r1) / 2 + ox, Y + 0.01, R.s * (r0 + r1) / 2 + oz, '#a9a297', ry); }
-      // 2 đèn đường ở chỗ đường hướng tâm gặp đường vòng
       for (const sd of [-1, 1]) { const a = R.a + sd * (ROAD_W / 2 + 1.2) / RING_ROAD_R, rr = RING_ROAD_R + ROAD_W / 2 + 0.8; lamp(B.parks, Math.cos(a) * rr, Math.sin(a) * rr); }
     }
   });
-  // một lô đất: thảm cỏ, bờ giậu thấp chừa cổng, lối đi lát đá từ cổng tới cửa nhà, bồn hoa trước nhà, 2 cây ăn quả, ghế
   const FRUIT = ['#ff8a1f', '#e8392f', '#f5c518'];
   const lotGarden = (L, withHouse) => {
     const b = B.parks, g = B.ground, hw = LOT_W / 2, hl = LOT_L / 2, gate = 1.1;
     g.group(L.cx, Y, L.cz, L.ry, () => {
       g.plane(LOT_W, LOT_L, 0, 0.012, 0, withHouse ? '#8fcf6a' : '#9bd67a', 0, -Math.PI / 2);
-      if (withHouse) for (let v = HOUSE_V1 + 0.5, k = 0; v < hl - 0.3; v += 0.85, k++) g.box(1.15, 0.05, 0.6, (k % 2 - 0.5) * 0.18, 0.012, v, k % 2 ? '#d8cdb5' : '#cfc2a6');   // đá lát
+      if (withHouse) for (let v = HOUSE_V1 + 0.5, k = 0; v < hl - 0.3; v += 0.85, k++) g.box(1.15, 0.05, 0.6, (k % 2 - 0.5) * 0.18, 0.012, v, k % 2 ? '#d8cdb5' : '#cfc2a6');
       else { g.push(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), '#d8cdb5', 0, 0.02, 1.5, 0, 0, 0, 5.4, 1, 5.4); for (let v = 1.5 + 5.4, k = 0; v < hl - 0.3; v += 0.85, k++) g.box(1.15, 0.05, 0.6, 0, 0.012, v, k % 2 ? '#d8cdb5' : '#cfc2a6'); }
     });
     b.group(L.cx, Y, L.cz, L.ry, () => {
-      // lô mở (thế giới mở, không rào chắn): chỉ viền đá thấp sát đất + bụi tròn ở 4 góc, đi vào từ mọi phía
       for (const sd of [-1, 1]) { b.box(0.25, 0.1, LOT_L, sd * (hw - 0.12), 0, 0, '#cfc6b4'); b.ball(0.7, sd * (hw - 0.7), 0.45, -hl + 0.7, '#4f9a3a', 1, 0.75, 1); b.ball(0.7, sd * (hw - 0.7), 0.45, hl - 0.7, '#4f9a3a', 1, 0.75, 1); }
       b.box(LOT_W, 0.1, 0.25, 0, 0, -hl + 0.12, '#cfc6b4');
       if (withHouse) {
         for (const sd of [-1, 1]) { b.box(3.2, 0.3, 0.9, sd * 3.6, 0, HOUSE_V1 + 0.8, '#a9744a'); const d = DG.follow(b); for (let i = 0; i < 6; i++) d.ball(0.24, sd * (2.35 + i * 0.5), 0.45, HOUSE_V1 + 0.8, ['#e8392f', '#f5c518', '#e85d8a', '#ffffff'][(i + L.j) % 4], 1, 0.8, 1); }
-        b.group(-hw + 1.6, 0, HOUSE_V1 + 7, Math.PI / 2, () => { b.box(1.8, 0.14, 0.55, 0, 0.42, 0, '#bdb8ae'); for (const sd of [-1, 1]) b.box(0.18, 0.42, 0.5, sd * 0.7, 0, 0, '#a19c93'); });   // ghế đá
-        b.box(0.3, 1.1, 0.3, gate + 0.6, 0, hl - 0.9, '#6b4a2b'); b.box(0.5, 0.35, 0.35, gate + 0.6, 1.1, hl - 0.9, '#e8392f');   // hòm thư
+        b.group(-hw + 1.6, 0, HOUSE_V1 + 7, Math.PI / 2, () => { b.box(1.8, 0.14, 0.55, 0, 0.42, 0, '#bdb8ae'); for (const sd of [-1, 1]) b.box(0.18, 0.42, 0.5, sd * 0.7, 0, 0, '#a19c93'); });
+        b.box(0.3, 1.1, 0.3, gate + 0.6, 0, hl - 0.9, '#6b4a2b'); b.box(0.5, 0.35, 0.35, gate + 0.6, 1.1, hl - 0.9, '#e8392f');
       } else {
         const d = DG.follow(b); for (let i = 0; i < 21; i++) { const a = i / 21 * Math.PI * 2; d.ball(0.3, Math.cos(a) * 4.2, 0.3, 1.5 + Math.sin(a) * 4.2, ['#e8392f', '#f5c518', '#e85d8a', '#9b59d0', '#ffffff'][i % 5], 1, 0.8, 1); }
         b.cyl(0.5, 0.6, 0.6, 0, 0, 1.5, '#e2dccc', 8); b.ball(0.45, 0, 0.9, 1.5, '#bfe9f6');
         for (const sd of [-1, 1]) b.group(sd * 6.6, 0, 1.5, sd * Math.PI / 2, () => { b.box(1.8, 0.14, 0.55, 0, 0.42, 0, '#bdb8ae'); for (const k of [-1, 1]) b.box(0.18, 0.42, 0.5, k * 0.7, 0, 0, '#a19c93'); });
       }
     });
-    // cây ăn quả trong sân (cách nhà, lối đi và bờ giậu)
-    for (const [u, v] of withHouse ? [[LOT_W * 0.3, HOUSE_V1 + 5], [-LOT_W * 0.27, HOUSE_V1 + 13], [LOT_W * 0.28, HOUSE_V1 + 15]] : [[-LOT_W * 0.3, -LOT_L * 0.3], [LOT_W * 0.3, -LOT_L * 0.3], [0, -LOT_L * 0.36]]) {
-      const [x, z] = lotToWorld(L, u, v); trees.push([x, z, 'fruit', 0.7]);
-      const d = DG.follow(null); for (let i = 0; i < 5; i++) { const a = i * 1.26 + L.j; d.ball(0.12, x + Math.cos(a) * 0.65, Y + 1.25 + (i % 2) * 0.35, z + Math.sin(a) * 0.65, FRUIT[(L.j + i) % 3]); }
-    }
   };
   measure(B.parks, 'lots', () => { for (const L of HOUSE_LOTS) lotGarden(L, !!L.house); for (const L of GARDEN_LOTS) lotGarden(L, false); });
-  // LÔ ĐẤT: hàng rào gỗ thanh ngang thấp phía đường (chừa cổng), đèn cổng, bụi ôm góc nhà, luống hoa dọc rào, cỏ cụm — model CC0 (Kenney kit + Quaternius qua terrain.nature)
-  { const fence = [], lampK = [], nat = { bush: [], flowers: [], tuft: [], fern: [] }, hw = LOT_W / 2, hl = LOT_L / 2;
-    const at = (L, u, v) => lotToWorld(L, u, v);
-    for (const L of [...HOUSE_LOTS, ...GARDEN_LOTS]) {
-      for (let u = -hw + 0.85; u < hw - 0.6; u += 1.3) { if (Math.abs(u) < 2.4) continue; const [x, z] = at(L, u, hl - 0.25); fence.push([x, Y, z, 1.32, L.ry]); }
-      { const [x, z] = at(L, -2.9, hl - 0.6); lampK.push([x, Y, z, 1.7, L.ry]); }
-      for (let u = -hw + 1.3; u < hw - 1; u += 2.6) { if (Math.abs(u) < 3.2) continue; const [x, z] = at(L, u, hl - 1.1); nat.flowers.push([x, Y - 0.03, z, 1.9 + rnd() * 0.5]); }
-      if (L.house) for (const su of [-1, 1]) for (const v of [HOUSE_V1 - 0.6, HOUSE_V1 - HOUSE_D + 0.6]) { const [x, z] = at(L, su * (HOUSE_W / 2 + 1.0), v); nat.bush.push([x, Y - 0.05, z, 3.0 + rnd() * 0.8]); }
-      for (let i = 0; i < 6; i++) { const u = (rnd() < 0.5 ? -1 : 1) * (2 + rnd() * (hw - 3)), v = (L.house ? HOUSE_V1 + 2 : -hl + 2) + rnd() * (hl - 3 - (L.house ? HOUSE_V1 + 2 : -hl + 2)); const [x, z] = at(L, u, v); (i % 3 ? nat.tuft : nat.fern).push([x, Y - 0.04, z, 2.0 + rnd() * 0.8]); }
-    }
-    placeKitCells(scene, 'fence_simple', fence, 70, { shadow: false }); placeKitCells(scene, 'prop_lantern', lampK, 70, { shadow: false });
-    for (const k of Object.keys(nat)) ctx.terrain.nature.add(k, nat[k]);
-  }
-  // HÀNG CÂY & ĐÈN dọc đường vòng và 8 đường hướng tâm (cách nhau ≈ 13 m — Fibonacci), tránh lô, khu, hồ, nút giao
-  {
-    const okTree = (x, z) => !lotAt(x, z, 1.5) && landDist(x, z) > 2 && lagoonDist(x, z) > 3 && roadDist(x, z) > ROAD_W / 2 + 1.2 && pathDist(x, z) > PATH_W / 2 + 1.5;
-    const nRing = 42;   // 2π·R / 42 ≈ 13 m
-    for (const [rr, kind] of [[RING_ROAD_R - ROAD_W / 2 - 2.2, 'phuong'], [RING_ROAD_R + ROAD_W / 2 + 2.2, 'leaf']]) for (let i = 0; i < nRing; i++) {   // phượng đỏ chỉ là điểm nhấn: 1/3 cây hàng trong
-      const a = (i + 0.5) / nRing * Math.PI * 2, x = Math.cos(a) * rr, z = Math.sin(a) * rr;
-      if (RADIALS.some(R => Math.abs(Math.atan2(Math.sin(a - R.a), Math.cos(a - R.a))) * rr < 7)) continue;
-      if (okTree(x, z)) trees.push([x, z, kind === 'phuong' && i % 3 ? 'leaf' : kind, 0.95 + rnd() * 0.15]);
-    }
-    for (const R of RADIALS) {
-      const px = -R.s, pz = R.c, off = ROAD_W / 2 + 2.2;
-      for (let t = R.r0 + 6, k = 0; t < R.r1 - 6; t += 13, k++) {
-        if (Math.abs(t - RING_ROAD_R) < 9) continue;
-        for (const sd of [-1, 1]) { const x = R.c * t + px * sd * off, z = R.s * t + pz * sd * off; if (okTree(x, z)) trees.push([x, z, k % 5 ? 'leaf' : 'phuong', 0.95 + rnd() * 0.15]); }
-        if (k % 2 === 0 && t > RING_ROAD_R + 12) { const sd = k % 4 ? 1 : -1, x = R.c * (t + 6.5) + px * sd * (ROAD_W / 2 + 0.8), z = R.s * (t + 6.5) + pz * sd * (ROAD_W / 2 + 0.8); if (lagoonDist(x, z) > 2 && landDist(x, z) > 2) lamp(B.parks, x, z); }
-      }
-    }
-  }
-  // VƯỜN TRÒN (π) ở bãi cỏ trống giữa thị trấn và các khu: lối sỏi tròn, vòng hoa, cây phượng ở tâm, 3 ghế cách nhau 2π/3
-  measure(B.parks, 'meadows', () => { for (const M of MEADOWS) {
-    const g = B.ground, b = B.parks, d = DG.follow(null);
-    g.push(new THREE.CircleGeometry(M.r, 32).rotateX(-Math.PI / 2), '#a6d97f', M.x, Y + 0.012, M.z);
-    g.push(new THREE.RingGeometry(M.r * 0.62, M.r * 0.62 + 1.3, 40, 1).rotateX(-Math.PI / 2), '#d8cdb5', M.x, Y + 0.02, M.z);
-    // lối nối vào đường gần nhất (hướng về tâm thế giới)
-    { const P = M.path, L = Math.hypot(P.bx - P.ax, P.bz - P.az), ux = (P.bx - P.ax) / L, uz = (P.bz - P.az) / L, t0 = M.r * 0.62 + 1.3 - M.r * 0.7; for (let t = t0, k = 0; t < L + 0.3; t += 0.85, k++) g.box(1.2, 0.05, 0.6, P.ax + ux * t, Y + 0.012, P.az + uz * t, k % 2 ? '#d8cdb5' : '#cfc2a6', P.ry); }
-    for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2, r = M.r * 0.88; d.ball(0.26, M.x + Math.cos(a) * r, Y + 0.28, M.z + Math.sin(a) * r, ['#e8392f', '#f5c518', '#e85d8a', '#9b59d0', '#ffffff'][(i + M.k) % 5], 1, 0.8, 1); }
-    trees.push([M.x, M.z, M.k % 2 ? 'phuong' : 'leaf', 1.25]);
-    for (let i = 0; i < 3; i++) { const a = M.a + Math.PI / 3 + i * 2 * Math.PI / 3, r = M.r * 0.62 - 1.1; b.group(M.x + Math.cos(a) * r, Y, M.z + Math.sin(a) * r, Math.atan2(-Math.cos(a), -Math.sin(a)), () => { b.box(1.8, 0.14, 0.55, 0, 0.42, 0, '#bdb8ae'); for (const s2 of [-1, 1]) b.box(0.18, 0.42, 0.5, s2 * 0.7, 0, 0, '#a19c93'); }); addFoot(M.x + Math.cos(a) * r - 1, M.z + Math.sin(a) * r - 1, M.x + Math.cos(a) * r + 1, M.z + Math.sin(a) * r + 1); }
-  } });
 
-  // BẢNG THÔNG TIN φ & π: dời vào quảng trường mẫu (sample/plaza.js)
-
-  // Cây dừa dọc bờ biển quanh đảo
-  for (let i = 0; i < (low ? 60 : 120); i++) { const a = rnd() * 6.28, r = ISLAND_R * (0.72 + rnd() * 0.33), x = Math.cos(a) * r, z = Math.sin(a) * r, h = hgt(x, z); if (h > 0.5 && h < 1.6 && !blocked(x, z, 2)) palmAt(x, z, h - 0.05); }
-  // dừa quanh hồ bán nguyệt
-  for (let i = 0; i < (low ? 8 : 14); i++) { const a = Math.PI * (0.08 + 0.84 * i / ((low ? 8 : 14) - 1)), x = LAGOON.x + Math.cos(a) * (LAGOON.r + 3.5), z = LAGOON.z + Math.sin(a) * (LAGOON.r + 3.5), h = hgt(x, z); if (h > 0.4 && !blocked(x, z, 1.5)) palmAt(x, z, h - 0.05); }
-  { const A = BLOCKS[0].r; for (let x = A[0] + 6; x < A[2]; x += low ? 14 : 9) { const z = A[3] - 3 - rnd() * 4; if (!nearDoor(x, z, 3)) palmAt(x, z, Y); } }
-
-  // ================= CHI TIẾT SÂN TRƯỜNG & MÔI TRƯỜNG (lưới chi tiết, chỉ hiện gần người chơi) =================
-  {
-    const G = B.ground, d = DG.follow(null);
-    const at = (x2, y2) => P(x2, y2);
-    // thiên nhiên quanh đảo và giữa các khu: bụi cây, cụm hoa, nấm, đá ven bờ — model kit CC0, instancing theo khoảng cách (terrain.nature)
-    const H_ = (x, z) => ctx.terrain.heightAt(x, z), SL = (x, z) => ctx.terrain.slopeAt(x, z);
-    const N = low ? 2200 : 4200, L = { bush: [], flowers: [], mushrooms: [], rockL: [], pebbles: [] };
-    for (let i = 0; i < N; i++) {
-      const a = rnd() * 6.283, rr = Math.sqrt(rnd()) * ISLAND_R * 1.08, x = Math.cos(a) * rr, z = Math.sin(a) * rr, h = H_(x, z); if (h < 0.15) continue;
-      let inside = false; for (const r of ALL) if (x > r[0] - 1 && x < r[2] + 1 && z > r[1] - 1 && z < r[3] + 1) { inside = true; break; } if (inside || blocked(x, z, 1.5) || isBuilt(x, z, 1.5)) continue;
-      if (h < 0.9) { if (rnd() < 0.5) (rnd() < 0.3 ? L.rockL : L.pebbles).push([x, h - 0.1, z, 1.2 + rnd() * 1.6]); continue; }   // đá ven bờ
-      if (SL(x, z) > 0.8) continue;
-      const k = rnd();
-      if (k < 0.4) L.bush.push([x, h - 0.05, z, 2.6 + rnd() * 1.8]);
-      else if (k < 0.85) L.flowers.push([x, h - 0.03, z, 1.8 + rnd() * 0.9]);
-      else L.mushrooms.push([x, h - 0.03, z, 2.2 + rnd() * 1.0]);
-    }
-    for (const k of Object.keys(L)) ctx.terrain.nature.add(k, L[k]);
-  }
-  // sự sống: bướm ở vườn hoa/safari/học viện, hải âu trên biển, cờ bay
-  const flies = [];
-  for (const k of ['flowerfield', 'garden']) { const r = R[k]; if (!r) continue; for (let i = 0; i < (low ? 6 : 12); i++) { const [x, z] = P(r.x + rnd() * r.w, r.y + rnd() * r.h); flies.push({ x, y: Y, z }); } }
-  for (const id of ['F', 'G', 'H']) { const r = ZR[id]; if (r) for (let i = 0; i < 5; i++) flies.push({ x: r[0] + rnd() * (r[2] - r[0]), y: Y, z: r[1] + rnd() * (r[3] - r[1]) }); }
   const gulls = []; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; gulls.push({ x: Math.cos(a) * (ISLAND_R + 15), y: 16 + rnd() * 10, z: Math.sin(a) * (ISLAND_R + 15), r: 10 + rnd() * 16, v: 0.25 + rnd() * 0.25, ph: rnd() * 6 }); }
   let flagTex = null; if (flagAt) { const c = document.createElement('canvas'); c.width = 96; c.height = 64; const k = c.getContext('2d'); k.fillStyle = '#da251d'; k.fillRect(0, 0, 96, 64); k.fillStyle = '#ffde00'; k.beginPath(); for (let i = 0; i < 10; i++) { const r2 = i % 2 ? 9 : 22, a = -Math.PI / 2 + i * Math.PI / 5; k.lineTo(48 + Math.cos(a) * r2, 34 + Math.sin(a) * r2); } k.fill(); flagTex = new THREE.CanvasTexture(c); flagTex.colorSpace = THREE.SRGBColorSpace; }
-  const life = createLife(scene, { butterflies: flies, gulls, flag: flagAt && Object.assign({ tex: flagTex }, flagAt) });
+  const life = createLife(scene, { butterflies: [], gulls, flag: flagAt && Object.assign({ tex: flagTex }, flagAt) });
 
-  const east = buildZoneEast({ ctx, RS, env, B, DG, trees, lamp, measure, rnd, nearDoor, rubikCube });   // khối C & D (zone-east.js)
-  const zen = buildZen({ ctx, low });   // rừng thiền quanh Đền Tri Thức (zone-zen.js)
-  for (const [id, f] of [['I', detailI], ['zen', detailZen]]) { try { f(ctx, scene, { Y }); } catch (e) { console.warn('[detail ' + id + ']', e); } }   // lớp chi tiết đợt 2 của khu I + Rừng Thiền (sau khi zen đã đăng ký collider)
-  // ================= XUẤT RA SCENE =================
   const mat = toon('#ffffff', { vertexColors: true }), out = [...extraMeshes];
-  const gB = new THREE.Group(); gB.name = 'zone-B'; scene.add(gB);
-  const BK = new Set(['dalat', 'lakes', 'hills', 'farm']);
   const B_ZONES = { homes: 'town-homes', parks: 'town-parks', npark: 'town-npark', eastC: 'zone-C', eastD: 'zone-D', E: 'zone-E', F: 'zone-F', G: 'zone-G', H: 'zone-H' };
-  for (const k of Object.keys(B)) {
+  for (const k of ['parks', 'ground']) {
     const m = B[k].mesh(ARCH_K.has(k) ? archMat({ ground: Y, stone: !'EGH'.includes(k) || k.length > 1 }) : mat, k !== 'ground');
     if (!m) continue;
-    if (k !== 'ground') addOutline(m); shadowCells(m); (BK.has(k) ? gB : scene).add(m); out.push(m);
+    if (k !== 'ground') addOutline(m); shadowCells(m); scene.add(m); out.push(m);
     if (B_ZONES[k]) applyBaked(B_ZONES[k], m);
   }
-  applyBaked('zone-B', gB);
   out.push(...SZ.meshes);
-  try { out.push(...buildSiteExtras(ctx)); } catch (e) { console.warn('site-extras', e); }
   { const [mb, mg] = detailMats(); DG.build(scene, mb, mg); }
   const sm = atlas.mesh(); if (sm) { sm.position.y = 0; scene.add(sm); out.push(sm); }
-  // nước
-  if (waters.length) {
-    const wb = new Batch('water'); for (const [x, z, rx, rz] of waters) wb.push(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), '#ffffff', x, Y + 0.04, z, 0, 0, 0, rx, 1, rz);
-    const wm = wb.mesh(toon('#3fa2d4', { transparent: true, opacity: 0.88, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, vertexColors: true }), false); wm.castShadow = false; scene.add(wm); out.push(wm);
-  }
-  // instanced: cây, hoa, lá sen
-  const inst = (geo, material, list, setM, outline = false, shadow = true) => {
-    if (!list.length) return null; const im = new THREE.InstancedMesh(geo, material, list.length);
-    list.forEach((q, i) => { const f = setM(q, _o); if (typeof f === 'function') f(q, _o); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); if (q.col) im.setColorAt(i, _c.set(q.col)); });
-    im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.castShadow = shadow; im.receiveShadow = true; scene.add(im); out.push(im);
-    if (outline) { const ol = new THREE.InstancedMesh(geo, outlineInstMat, list.length); ol.instanceMatrix = im.instanceMatrix; ol.frustumCulled = false; ol.raycast = () => {}; scene.add(ol); out.push(ol); }
-    return im;
-  };
-  const set = (x, y, z, s, ry = 0) => (q, o) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.set(s, s, s); };
-  const LEAF = ['#6aae55', '#5a9f4c', '#7cb860', '#86c066'], PHUONG = ['#e0503e', '#e8653f', '#d8463a'], PINE = ['#3f8a55', '#4a9a5a', '#357a4c'];   // palette.js leaf/flowerRed
-  // lọc lần cuối: cây/hoa không bao giờ mọc trong nhà, tường, nền công trình, mặt đường (bán kính tán/thân)
-  const plantR = k => k === 'pine' ? 1.0 : k === 'fruit' ? 0.7 : 1.1;
-  const nT = trees.length; for (let i = trees.length - 1; i >= 0; i--) { const [x, z, k, s] = trees[i]; if (isBuilt(x, z, plantR(k) * s)) trees.splice(i, 1); }
-  const nP = palms.length; for (let i = palms.length - 1; i >= 0; i--) if (isBuilt(palms[i].x, palms[i].z, 0.5)) palms.splice(i, 1);
-  const nF = fl.length; for (let i = fl.length - 1; i >= 0; i--) if (isBuilt(fl[i][0], fl[i][1], 0.2)) fl.splice(i, 1);
-  if (env.debug !== false) console.info('[town-buildings] bỏ cây/dừa/hoa trùng công trình:', nT - trees.length, nP - palms.length, nF - fl.length);
-  const T2 = trees.map(([x, z, k, s]) => ({ x, z, k, s, ry: rnd() * 6.28, col: (k === 'pine' ? PINE : k === 'phuong' ? PHUONG : LEAF)[Math.floor(rnd() * 3)] }));
-  // cây của thị trấn: model kit CC0 (tán tròn / phượng đỏ / thông) qua terrain.nature — instancing + LOD gần/xa dùng chung với cây đảo
-  { const T = { oak: [], fat: [], round: [], birch: [], phuong: [], pine: [], pineTall: [] };
-    for (const q of T2) {
-      const it = [q.x, Y - 0.05, q.z, 0, q.ry, q.col];
-      if (q.k === 'pine') { it[3] = q.s * 3.2; (rnd() < 0.5 ? T.pine : T.pineTall).push(it); }
-      else if (q.k === 'phuong') { it[3] = q.s * 3.0; T.phuong.push(it); }   // phượng tán xoè ~3,7 m
-      else { const u = rnd(); it[3] = q.s * (u < 0.85 ? 3.1 : 2.6); (u < 0.42 ? T.oak : u < 0.68 ? T.fat : u < 0.85 ? T.round : T.birch).push(it); }   // 4 loài tán xanh, 3 sắc mỗi loài (NATURE.tints)
-    }
-    for (const k of Object.keys(T)) if (T[k].length) ctx.terrain.nature.add(k, T[k]);
-  }
-  inst(new THREE.CylinderGeometry(1, 1, 0.04, 7), toon('#4f9a3a'), pads, ([x, z, s]) => set(x, Y + 0.07, z, s, x * 3), false, false);
-  inst(new THREE.ConeGeometry(0.22, 0.4, 5), toon('#ff9ec4'), flowers, ([x, z]) => set(x + 0.1, Y + 0.12, z, 1, 0), false, false);
-  inst(new THREE.ConeGeometry(0.16, 0.42, 4).translate(0, 0.21, 0), toon('#ffffff'), fl.map(([x, z, col]) => ({ x, z, col })), q => set(q.x, Y, q.z, 1, q.x), false, false);
-
-  // cây dừa (model kit, chia ô 70 m) + model kit của 4 khu ven biển; thuyền neo (model kit, nhấp nhô)
-  placePalms(ctx.terrain, palms); extra.place(scene);
-  // lớp chi tiết đợt 2 (detail-layer.js): '<khu>-detail', gọi ngay sau khi khu dựng xong
-  for (const [id, f] of [['F', detailF], ['G', detailG], ['H', detailH]]) { try { f(ctx, scene, { isBuilt, Y }); } catch (e) { console.warn('[detail ' + id + ']', e); } }
-  const boats = buildBoats(scene, [...boatsDeco.map(([x, z, ry]) => [x, z, ry, 'boat_sail_a', 1.3]), ...extra.boats]);
-  // ẩn công trình ở quá xa (sau sương mù) để giữ FPS
   const far = out.filter(m => m.isMesh && m.geometry && !m.isInstancedMesh).map(m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const c = m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); return { m, c, r: m.geometry.boundingSphere.radius }; });
+  const pushFar = m => { if (m && m.isMesh && m.geometry && !m.isInstancedMesh) { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const c = m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); far.push({ m, c, r: m.geometry.boundingSphere.radius }); } };
+
+  // ================= GIAI ĐOẠN 2 (SAU KHI VÀO CHƠI — KHU B–K NẠP NỀN QUA ctx.slice) =================
+  let north = null, zen = null, boats = null, DG2 = null, restDone = false;
+  const plants = [];
+  function* streamRestGen() {
+    if (restDone) return; restDone = true;
+    SZ.loadKits && SZ.loadKits();
+    const [mNorth, mEast, mExtra, mZen, mDetF, mDetG, mDetH, mDetI, mDetZen, mDetE, mSite, mWorld] = yield* (function* () {
+      let loaded = null;
+      const p = Promise.all([
+        import('./zone-north.js'), import('./zone-east.js'), import('./zone-extra.js'), import('./zone-zen.js'),
+        import('./detail/F.js'), import('./detail/G.js'), import('./detail/H.js'), import('./detail/I.js'),
+        import('./detail/zen.js'), import('./detail/lang-noi.js'), import('./site-extras.js'), import('./world-detail.js'),
+      ]).then(r => { loaded = r; });
+      while (!loaded) { yield; }
+      return loaded;
+    })();
+    yield;
+    const B2 = { homes: new Batch('homes'), dalat: new Batch('dalat'), parks: new Batch('parks2'), farm: new Batch('farm'), ground: new Batch('ground2') };
+    const atlas2 = makeAtlas(), DG_ = DG2 = new DetailGrid('detail2', 40);
+    const signAt2 = (b, uv, w, h, x, y, z, ry = 0) => { _o.position.set(x, y, z); _o.rotation.set(0, ry, 0); _o.scale.set(1, 1, 1); _o.updateMatrix(); const m = _o.matrix.clone(); if (b.pre) m.premultiply(b.pre); atlas2.add(uv, w, h, m); };
+    const trees = [], palms = [], boatsDeco = [], pads = [], flowers = [], waters = [], fl = [];
+    const ZR = Object.fromEntries(EXTRA.map(e => [e.id, e.r])), ALL = [...BLOCKS.map(b => b.r), ...EXTRA.map(e => e.r)];
+    const hgt = (x, z) => ctx.terrain.heightAt(x, z);
+    const clearView = (x, z) => Math.hypot(x - SPAWN[0], z - SPAWN[1]) > 9 && !(x > SPAWN[0] - 16 && x < SPAWN[0] + 3 && Math.abs(z - SPAWN[1]) < 5);
+    const palmAt = (x, z, y, s = 1) => clearView(x, z) && palms.push({ x, z, y, s: s * (0.85 + rnd() * 0.4), ry: rnd() * 6.28, lean: 0.15 + rnd() * 0.25 });
+
+    // Cây ăn quả trong lô đất + hàng rào/đèn/cây bụi quanh lô
+    for (const L of HOUSE_LOTS) {
+      for (const [u, v] of (L.house ? [[LOT_W * 0.3, HOUSE_V1 + 5], [-LOT_W * 0.27, HOUSE_V1 + 13], [LOT_W * 0.28, HOUSE_V1 + 15]] : [[-LOT_W * 0.3, -LOT_L * 0.3], [LOT_W * 0.3, -LOT_L * 0.3], [0, -LOT_L * 0.36]])) {
+        const [x, z] = lotToWorld(L, u, v); trees.push([x, z, 'fruit', 0.7]);
+        const d = DG_.follow(null); for (let i = 0; i < 5; i++) { const a = i * 1.26 + L.j; d.ball(0.12, x + Math.cos(a) * 0.65, Y + 1.25 + (i % 2) * 0.35, z + Math.sin(a) * 0.65, FRUIT[(L.j + i) % 3]); }
+      }
+    }
+    for (const L of GARDEN_LOTS) {
+      for (const [u, v] of [[-LOT_W * 0.3, -LOT_L * 0.3], [LOT_W * 0.3, -LOT_L * 0.3], [0, -LOT_L * 0.36]]) {
+        const [x, z] = lotToWorld(L, u, v); trees.push([x, z, 'fruit', 0.7]);
+        const d = DG_.follow(null); for (let i = 0; i < 5; i++) { const a = i * 1.26 + L.j; d.ball(0.12, x + Math.cos(a) * 0.65, Y + 1.25 + (i % 2) * 0.35, z + Math.sin(a) * 0.65, FRUIT[(L.j + i) % 3]); }
+      }
+    }
+    { const fence = [], lampK = [], nat = { bush: [], flowers: [], tuft: [], fern: [] }, hw = LOT_W / 2, hl = LOT_L / 2;
+      const at = (L, u, v) => lotToWorld(L, u, v);
+      for (const L of [...HOUSE_LOTS, ...GARDEN_LOTS]) {
+        for (let u = -hw + 0.85; u < hw - 0.6; u += 1.3) { if (Math.abs(u) < 2.4) continue; const [x, z] = at(L, u, hl - 0.25); fence.push([x, Y, z, 1.32, L.ry]); }
+        { const [x, z] = at(L, -2.9, hl - 0.6); lampK.push([x, Y, z, 1.7, L.ry]); }
+        for (let u = -hw + 1.3; u < hw - 1; u += 2.6) { if (Math.abs(u) < 3.2) continue; const [x, z] = at(L, u, hl - 1.1); nat.flowers.push([x, Y - 0.03, z, 1.9 + rnd() * 0.5]); }
+        if (L.house) for (const su of [-1, 1]) for (const v of [HOUSE_V1 - 0.6, HOUSE_V1 - HOUSE_D + 0.6]) { const [x, z] = at(L, su * (HOUSE_W / 2 + 1.0), v); nat.bush.push([x, Y - 0.05, z, 3.0 + rnd() * 0.8]); }
+        for (let i = 0; i < 6; i++) { const u = (rnd() < 0.5 ? -1 : 1) * (2 + rnd() * (hw - 3)), v = (L.house ? HOUSE_V1 + 2 : -hl + 2) + rnd() * (hl - 3 - (L.house ? HOUSE_V1 + 2 : -hl + 2)); const [x, z] = at(L, u, v); (i % 3 ? nat.tuft : nat.fern).push([x, Y - 0.04, z, 2.0 + rnd() * 0.8]); }
+      }
+      mExtra.placeKitCells(scene, 'fence_simple', fence, 70, { shadow: false }); mExtra.placeKitCells(scene, 'prop_lantern', lampK, 70, { shadow: false });
+      for (const k of Object.keys(nat)) ctx.terrain.nature.add(k, nat[k]);
+    }
+    yield;
+
+    // Khu B + nhà ở + nông trại + phố Đà Lạt (zone-north.js)
+    north = mNorth.buildNorth({ ctx, RS, R, D, B: B2, DG: DG_, atlas: atlas2, signAt: signAt2, measure, chessPiece, rubikCube, X3, Z3, Y, S, nearDoor, reg, rnd, low, pads, flowers, waters, isBuilt });
+    yield;
+
+    // Khu C & D (zone-east.js)
+    mEast.buildZoneEast({ ctx, RS, env, B: B2, DG: DG_, trees, lamp, measure, rnd, nearDoor, rubikCube });
+    yield;
+
+    // Khu E, F, G, H, K (zone-extra.js + detail)
+    const extra = mExtra.buildExtraZones(ctx, { B: B2, ZR, ALL, Y, DG: DG_, atlas: atlas2, signAt: signAt2, measure, trees, rnd, low, palmAt, addFoot, addFootC });
+    mDetE.buildDetail(ctx, scene);
+    yield;
+
+    // Cây dọc đường vòng + đường hướng tâm + vườn tròn
+    {
+      const okTree = (x, z) => !lotAt(x, z, 1.5) && landDist(x, z) > 2 && lagoonDist(x, z) > 3 && roadDist(x, z) > ROAD_W / 2 + 1.2 && pathDist(x, z) > PATH_W / 2 + 1.5;
+      const nRing = 42;
+      for (const [rr, kind] of [[RING_ROAD_R - ROAD_W / 2 - 2.2, 'phuong'], [RING_ROAD_R + ROAD_W / 2 + 2.2, 'leaf']]) for (let i = 0; i < nRing; i++) {
+        const a = (i + 0.5) / nRing * Math.PI * 2, x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+        if (RADIALS.some(R => Math.abs(Math.atan2(Math.sin(a - R.a), Math.cos(a - R.a))) * rr < 7)) continue;
+        if (okTree(x, z)) trees.push([x, z, kind === 'phuong' && i % 3 ? 'leaf' : kind, 0.95 + rnd() * 0.15]);
+      }
+      for (const R of RADIALS) {
+        const px = -R.s, pz = R.c, off = ROAD_W / 2 + 2.2;
+        for (let t = R.r0 + 6, k = 0; t < R.r1 - 6; t += 13, k++) {
+          if (Math.abs(t - RING_ROAD_R) < 9) continue;
+          for (const sd of [-1, 1]) { const x = R.c * t + px * sd * off, z = R.s * t + pz * sd * off; if (okTree(x, z)) trees.push([x, z, k % 5 ? 'leaf' : 'phuong', 0.95 + rnd() * 0.15]); }
+          if (k % 2 === 0 && t > RING_ROAD_R + 12) { const sd = k % 4 ? 1 : -1, x = R.c * (t + 6.5) + px * sd * (ROAD_W / 2 + 0.8), z = R.s * (t + 6.5) + pz * sd * (ROAD_W / 2 + 0.8); if (lagoonDist(x, z) > 2 && landDist(x, z) > 2) lamp(B2.parks, x, z); }
+        }
+      }
+    }
+    measure(B2.parks, 'meadows', () => { for (const M of MEADOWS) {
+      const g = B2.ground, b = B2.parks, d = DG_.follow(null);
+      g.push(new THREE.CircleGeometry(M.r, 32).rotateX(-Math.PI / 2), '#a6d97f', M.x, Y + 0.012, M.z);
+      g.push(new THREE.RingGeometry(M.r * 0.62, M.r * 0.62 + 1.3, 40, 1).rotateX(-Math.PI / 2), '#d8cdb5', M.x, Y + 0.02, M.z);
+      { const P = M.path, L = Math.hypot(P.bx - P.ax, P.bz - P.az), ux = (P.bx - P.ax) / L, uz = (P.bz - P.az) / L, t0 = M.r * 0.62 + 1.3 - M.r * 0.7; for (let t = t0, k = 0; t < L + 0.3; t += 0.85, k++) g.box(1.2, 0.05, 0.6, P.ax + ux * t, Y + 0.012, P.az + uz * t, k % 2 ? '#d8cdb5' : '#cfc2a6', P.ry); }
+      for (let i = 0; i < 34; i++) { const a = i / 34 * Math.PI * 2, r = M.r * 0.88; d.ball(0.26, M.x + Math.cos(a) * r, Y + 0.28, M.z + Math.sin(a) * r, ['#e8392f', '#f5c518', '#e85d8a', '#9b59d0', '#ffffff'][(i + M.k) % 5], 1, 0.8, 1); }
+      trees.push([M.x, M.z, M.k % 2 ? 'phuong' : 'leaf', 1.25]);
+      for (let i = 0; i < 3; i++) { const a = M.a + Math.PI / 3 + i * 2 * Math.PI / 3, r = M.r * 0.62 - 1.1; b.group(M.x + Math.cos(a) * r, Y, M.z + Math.sin(a) * r, Math.atan2(-Math.cos(a), -Math.sin(a)), () => { b.box(1.8, 0.14, 0.55, 0, 0.42, 0, '#bdb8ae'); for (const s2 of [-1, 1]) b.box(0.18, 0.42, 0.5, s2 * 0.7, 0, 0, '#a19c93'); }); addFoot(M.x + Math.cos(a) * r - 1, M.z + Math.sin(a) * r - 1, M.x + Math.cos(a) * r + 1, M.z + Math.sin(a) * r + 1); }
+    } });
+    for (let i = 0; i < (low ? 60 : 120); i++) { const a = rnd() * 6.28, r = ISLAND_R * (0.72 + rnd() * 0.33), x = Math.cos(a) * r, z = Math.sin(a) * r, h = hgt(x, z); if (h > 0.5 && h < 1.6 && !blocked(x, z, 2)) palmAt(x, z, h - 0.05); }
+    for (let i = 0; i < (low ? 8 : 14); i++) { const a = Math.PI * (0.08 + 0.84 * i / ((low ? 8 : 14) - 1)), x = LAGOON.x + Math.cos(a) * (LAGOON.r + 3.5), z = LAGOON.z + Math.sin(a) * (LAGOON.r + 3.5), h = hgt(x, z); if (h > 0.4 && !blocked(x, z, 1.5)) palmAt(x, z, h - 0.05); }
+    { const A = BLOCKS[0].r; for (let x = A[0] + 6; x < A[2]; x += low ? 14 : 9) { const z = A[3] - 3 - rnd() * 4; if (!nearDoor(x, z, 3)) palmAt(x, z, Y); } }
+    yield;
+
+    // Thiên nhiên quanh đảo & ngoài khu (chia 450 mẫu/khung tránh khựng)
+    {
+      const H_ = (x, z) => ctx.terrain.heightAt(x, z), SL = (x, z) => ctx.terrain.slopeAt(x, z);
+      const N = low ? 2200 : 4200, L = { bush: [], flowers: [], mushrooms: [], rockL: [], pebbles: [] };
+      for (let i = 0; i < N; i++) {
+        const a = rnd() * 6.283, rr = Math.sqrt(rnd()) * ISLAND_R * 1.08, x = Math.cos(a) * rr, z = Math.sin(a) * rr, h = H_(x, z);
+        if (h >= 0.15) {
+          let inside = false; for (const r of ALL) if (x > r[0] - 1 && x < r[2] + 1 && z > r[1] - 1 && z < r[3] + 1) { inside = true; break; }
+          if (!inside && !blocked(x, z, 1.5) && !isBuilt(x, z, 1.5)) {
+            if (h < 0.9) { if (rnd() < 0.5) (rnd() < 0.3 ? L.rockL : L.pebbles).push([x, h - 0.1, z, 1.2 + rnd() * 1.6]); }
+            else if (SL(x, z) <= 0.8) {
+              const kk = rnd();
+              if (kk < 0.4) L.bush.push([x, h - 0.05, z, 2.6 + rnd() * 1.8]);
+              else if (kk < 0.85) L.flowers.push([x, h - 0.03, z, 1.8 + rnd() * 0.9]);
+              else L.mushrooms.push([x, h - 0.03, z, 2.2 + rnd() * 1.0]);
+            }
+          }
+        }
+        if ((i + 1) % 450 === 0) yield;
+      }
+      for (const kk of Object.keys(L)) { ctx.terrain.nature.add(kk, L[kk]); yield; }
+    }
+
+    // Khu I Rừng Thiền + chi tiết đợt 2
+    zen = mZen.buildZen({ ctx, low }); yield;
+    for (const [id, f] of [['I', mDetI.buildDetail], ['zen', mDetZen.buildDetail]]) { try { f(ctx, scene, { Y }); } catch (e) { console.warn('[detail ' + id + ']', e); } yield; }
+
+    // Xuất lưới B2 ra scene (mỗi nhóm 1 khung tránh khựng)
+    const gB = new THREE.Group(); gB.name = 'zone-B'; scene.add(gB);
+    const BK = new Set(['dalat', 'lakes', 'hills', 'farm']);
+    const B2_ZONES = { homes: 'town-homes', parks: 'town-parks', npark: 'town-npark', eastC: 'zone-C', eastD: 'zone-D', E: 'zone-E', F: 'zone-F', G: 'zone-G', H: 'zone-H' };
+    for (const kk of Object.keys(B2)) {
+      const m = B2[kk].mesh(ARCH_K.has(kk) ? archMat({ ground: Y, stone: !'EGH'.includes(kk) || kk.length > 1 }) : mat, kk !== 'ground');
+      if (!m) continue;
+      if (kk !== 'ground') addOutline(m); shadowCells(m); (BK.has(kk) ? gB : scene).add(m); out.push(m); pushFar(m);
+      if (B2_ZONES[kk]) applyBaked(B2_ZONES[kk], m);
+      yield;
+    }
+    applyBaked('zone-B', gB); yield;
+    try { for (const m of mSite.buildSiteExtras(ctx)) { out.push(m); pushFar(m); } } catch (e) { console.warn('site-extras', e); }
+    yield;
+    { const [mb, mg] = detailMats(); DG_.build(scene, mb, mg); }
+    yield;
+    const sm2 = atlas2.mesh(); if (sm2) { sm2.position.y = 0; scene.add(sm2); out.push(sm2); pushFar(sm2); }
+    if (waters.length) {
+      const wb = new Batch('water'); for (const [x, z, rx, rz] of waters) wb.push(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), '#ffffff', x, Y + 0.04, z, 0, 0, 0, rx, 1, rz);
+      const wm = wb.mesh(toon('#3fa2d4', { transparent: true, opacity: 0.88, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, vertexColors: true }), false); wm.castShadow = false; scene.add(wm); out.push(wm); pushFar(wm);
+    }
+    yield;
+
+    const inst = (geo, material, list, setM, outline = false, shadow = true) => {
+      if (!list.length) return null; const im = new THREE.InstancedMesh(geo, material, list.length);
+      list.forEach((q, i) => { const f = setM(q, _o); if (typeof f === 'function') f(q, _o); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); if (q.col) im.setColorAt(i, _c.set(q.col)); });
+      im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.castShadow = shadow; im.receiveShadow = true; scene.add(im); out.push(im);
+      if (outline) { const ol = new THREE.InstancedMesh(geo, outlineInstMat, list.length); ol.instanceMatrix = im.instanceMatrix; ol.frustumCulled = false; ol.raycast = () => {}; scene.add(ol); out.push(ol); }
+      return im;
+    };
+    const set = (x, y, z, s, ry = 0) => (q, o) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.set(s, s, s); };
+    const LEAF = ['#6aae55', '#5a9f4c', '#7cb860', '#86c066'], PHUONG = ['#e0503e', '#e8653f', '#d8463a'], PINE = ['#3f8a55', '#4a9a5a', '#357a4c'];
+    const plantR = kk => kk === 'pine' ? 1.0 : kk === 'fruit' ? 0.7 : 1.1;
+    for (let i = trees.length - 1; i >= 0; i--) { const [x, z, kk, s] = trees[i]; if (isBuilt(x, z, plantR(kk) * s)) trees.splice(i, 1); }
+    for (let i = palms.length - 1; i >= 0; i--) if (isBuilt(palms[i].x, palms[i].z, 0.5)) palms.splice(i, 1);
+    for (let i = fl.length - 1; i >= 0; i--) if (isBuilt(fl[i][0], fl[i][1], 0.2)) fl.splice(i, 1);
+    yield;
+    const T2 = trees.map(([x, z, kk, s]) => ({ x, z, k: kk, s, ry: rnd() * 6.28, col: (kk === 'pine' ? PINE : kk === 'phuong' ? PHUONG : LEAF)[Math.floor(rnd() * 3)] }));
+    { const T = { oak: [], fat: [], round: [], birch: [], phuong: [], pine: [], pineTall: [] };
+      for (const q of T2) {
+        const it = [q.x, Y - 0.05, q.z, 0, q.ry, q.col];
+        if (q.k === 'pine') { it[3] = q.s * 3.2; (rnd() < 0.5 ? T.pine : T.pineTall).push(it); }
+        else if (q.k === 'phuong') { it[3] = q.s * 3.0; T.phuong.push(it); }
+        else { const u = rnd(); it[3] = q.s * (u < 0.85 ? 3.1 : 2.6); (u < 0.42 ? T.oak : u < 0.68 ? T.fat : u < 0.85 ? T.round : T.birch).push(it); }
+      }
+      for (const kk of Object.keys(T)) if (T[kk].length) ctx.terrain.nature.add(kk, T[kk]);
+    }
+    yield;
+    inst(new THREE.CylinderGeometry(1, 1, 0.04, 7), toon('#4f9a3a'), pads, ([x, z, s]) => set(x, Y + 0.07, z, s, x * 3), false, false);
+    inst(new THREE.ConeGeometry(0.22, 0.4, 5), toon('#ff9ec4'), flowers, ([x, z]) => set(x + 0.1, Y + 0.12, z, 1, 0), false, false);
+    inst(new THREE.ConeGeometry(0.16, 0.42, 4).translate(0, 0.21, 0), toon('#ffffff'), fl.map(([x, z, col]) => ({ x, z, col })), q => set(q.x, Y, q.z, 1, q.x), false, false);
+    yield;
+
+    mExtra.placePalms(ctx.terrain, palms); yield;
+    extra.place(scene); yield;
+    for (const [id, f] of [['F', mDetF.buildDetail], ['G', mDetG.buildDetail], ['H', mDetH.buildDetail]]) { try { f(ctx, scene, { isBuilt, Y }); } catch (e) { console.warn('[detail ' + id + ']', e); } yield; }
+    boats = mExtra.buildBoats(scene, [...boatsDeco.map(([x, z, ry]) => [x, z, ry, 'boat_sail_a', 1.3]), ...extra.boats]); yield;
+    if (!/[?&]nodetail/.test(location.search)) try { mWorld.buildWorldDetail(ctx, { isBuilt, rnd }); } catch (e) { console.warn('[world-detail]', e); }
+    plants.push(...T2.map(q => [q.x, q.z, plantR(q.k) * q.s, q.k]), ...palms.map(q => [q.x, q.z, 0.5, 'palm']), ...fl.map(([x, z]) => [x, z, 0.2, 'flower']), ...north.plants);
+    if (ctx.prewarm) yield ctx.prewarm(scene, false);
+  }
+
   let upT = 0;
   function update(p, t, dt = 0.016) {
-    if (ctx.sky) archNight.value = ctx.sky.state.night;   // kính cửa sổ kiến trúc sáng ấm khi đêm (arch-tex.js)
-    life.update(t, p); north.update(p, t);
+    if (ctx.sky) archNight.value = ctx.sky.state.night;
+    life.update(t, p); if (north) north.update(p, t);
     SZ.update(p, dt);
-    boats.update(t); zen.update(p, t, dt);
-    if ((upT -= dt) > 0) return; upT = 0.3; DG.update(p, 60);
+    if (boats) boats.update(t); if (zen) zen.update(p, t, dt);
+    if ((upT -= dt) > 0) return; upT = 0.3; DG.update(p, 60); if (DG2) DG2.update(p, 60);
     const fogFar = (scene.fog && scene.fog.far) || 300;
     for (const q of far) if (!q.m.isInstancedMesh) q.m.visible = q.c.distanceTo(p) - q.r < fogFar + 10;
   }
-  if (env.debug !== false) console.info('[town-buildings] tam giác mỗi công trình:', budget, '— draw call kiến trúc:', out.length);
-  if (!/[?&]nodetail/.test(location.search)) try { buildWorldDetail(ctx, { isBuilt, rnd }); } catch (e) { console.warn('[world-detail]', e); }   // đồ vật đời sống, tiểu cảnh vườn, viền cỏ–cát (world-detail.js)
-  const plants = [...T2.map(q => [q.x, q.z, plantR(q.k) * q.s, q.k]), ...palms.map(q => [q.x, q.z, 0.5, 'palm']), ...fl.map(([x, z]) => [x, z, 0.2, 'flower']), ...north.plants];
-  return { meshes: out, budget, update, plants, foot, footC, isBuilt };
+  return { meshes: out, budget, update, plants, foot, footC, isBuilt, streamRestGen };
 }

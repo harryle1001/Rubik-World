@@ -8,53 +8,12 @@ import { ACADEMY } from '../layout.js';
 import { Batch } from './geo.js';
 import { matV, mat } from '../sample/palette.js';
 import { BASE_Y as BASE, C, F, S, R_BOUND, heightAt as acadH, toWorld, toLocal, quayY, RUNWAY, QUAY, DOCK, ISLE, isleDist, CASTLE as CASTLE_BOX } from './plan.js';
-import { buildIslandSteps, plantIsland } from './island.js';
 import { applyBaked } from '../baked.js';
 import { createFar } from './far.js';
 import { createFerry } from './ferry.js';
 import { createMagic, WOODS, CORES } from './magic.js';
-import { createSpells } from './spells.js';
-import { createAtmos } from './atmos.js';
-import { createContent } from './content.js';
-import { create as createPaintings } from './paintings.js';   // tranh biết cử động
-import { create as createCreatures } from './creatures.js';   // sinh vật kỳ ảo
-import { create as createTree } from './tree.js';             // cây cổ thụ biết nói
-import { create as createHouses } from './houses.js';         // 4 nhà Tứ Linh: lễ chọn nhà, khăn áo màu nhà, điểm nhà
-import { create as createCommons } from './commons.js';       // 4 lối vào bí mật + phòng sinh hoạt chung
-import { create as createClasses } from './classes/index.js'; // lớp học phép thuật (mini game) + nhà kính
-import { create as createWonders } from './wonders.js';       // phép thuật khắp nơi: trần trời, giáp, sách bay, ma, cú, tượng, cửa, nhạc nước
-import { create as createAlley } from './alley.js';           // Phố Phép Thuật (hẻm mua sắm)
-import { create as createVillage } from './village.js';       // Làng Phù Thuỷ Nhỏ: lô đất xây nhà bằng phép "Dựng Lên!"
-import { create as createPitch } from './pitch.js';           // Sân Bay Chổi trên hồ phía đông + môn Săn Cầu Vàng + luyện bay vòng
-import { create as createBuild } from './build.js';           // Đồng Pha Lê (xếp khối pha lê)
-import { createWear } from './wear.js';                        // đồ mua ở Phố Phép Thuật: áo choàng, mũ, chổi, thú cưng
+import { createWear } from './wear.js';
 import { L as CL } from './castle.js';
-import { createInterior } from './interior/index.js';   // nội thất 7 tầng (không gian phép trên cao)
-import { createInteriorV3 } from './interior/v3.js';
-import { createShopRooms } from './shop-rooms.js';
-import { createBonus } from '../detail/bonus.js';   // lớp chi tiết bổ sung N4 (học sinh nhỏ)
-import { createFacade } from './facade.js';             // v3: trụ chống + tháp nhọn + gờ đá mặt tường ngoài       // v3: cửa hiệu Phố Phép Thuật vào được (phòng đầy hàng)     // v3: nến bay Nhà Ăn, cú Phòng Thư Cú, bục bài giảng 7 phòng học (learn.js)
-import { createForest } from './forest.js';                // rừng phép thuật (thuỳ tây)
-import { createLake } from './forest-lake.js';             // hồ trong rừng
-import { createLife } from './forest-life.js';             // sinh vật phép thuật
-import { createSecrets } from './forest-secrets.js';       // 13 bí mật, Bà Gạo kể cổ tích, nguyên liệu Pha Chế, bản đồ rừng
-import { createDragons } from './dragons.js';              // Thung Lũng Rồng: rồng hiền, trứng rồng, rồng con thú cưng
-import { createBestiary } from './bestiary.js';            // 📖 Bách khoa sinh vật (thần thoại + động vật thật)
-import { createFlyers } from './flyers.js';                // thú bay cưỡi được: Ngựa có cánh, Chim Lạc, Phượng Hoàng, Rồng Lửa lớn
-import { createGuide } from './guide.js';                 // biển chỉ đường + bản đồ nội thất (phím M)
-import { createExterior } from './exterior.js';           // ngoại thất v2: máng xối rồng, đuốc, cờ, cầu kéo, cổng sắt, lối đi tường thành, vườn tượng, đồng hồ mặt trời
-import { createBroom } from './broom.js';                 // Sân Bay Chổi + mini game bay qua vòng (câu hỏi)
-import { createLife as createAcademyLife } from './life.js';// sự kiện theo giờ, lễ hội theo mùa, Thần Bếp
-import { createNorth } from './north.js';                 // v3: Sân Bắc nổi sau lâu đài — Cánh Bắc, Tháp Cú, đàn cú
-import { createStairs } from './stairs.js';               // v3: Tháp Cầu Thang Phép — 4 nhịp thang tự xoay
-import { createPractice } from './practice.js';           // v3: lớp thực hành phép ngoài trời ở Sân Bắc
-import { createPho2 } from './pho2.js';                   // v3: Phố Phép Thuật Mới (nửa đông Sân Bắc)
-import { createTrials } from './trials.js';               // 🏆 Bia Thử Thách: 3 thử thách ≤ 2 phút, huy hiệu (skills.js)
-import { createSeats } from './seats.js';                 // v4: ngồi mọi ghế (đọc, ăn, viết bài, thư cú) + bàn giáo viên
-import { createPhoLife } from './pho-life.js';            // v4: khách dạo phố ở cả 2 Phố Phép Thuật
-import { createHallMagic } from './hall-magic.js';        // v4: Đại sảnh phép cao 210 m, kính màu, nắng màu
-import { createGrandHall } from './grand-hall.js';        // lâu đài phép G1–G3: Hội Trường Vạn Đăng 110 × 68 (Tầng Mây 2584 m) + cầu thang di chuyển
-import { createCourtDress } from './court-dress.js';      // lâu đài phép G6+G7c (Antigravity): lát đá, bồn cỏ, tượng, đèn lồng, vòng rune 3 sân
 
 const LOAD = 351, UNLOAD = 610, PIER_Y = 1.6;
 const CLASS_AT = [['class0', 'cls-light'], ['class1', 'cls-shape'], ['class1b', 'cls-creature'], ['potion', 'cls-brew'], ['herbcls', 'cls-herb'], ['astrocls', 'cls-astro']];   // điểm neo lớp (interior/plan.js) → lớp phép thuật (classes/index.js)
@@ -124,10 +83,9 @@ export function createAcademy(ctx) {
   // ---------- đũa phép: Tiệm Đũa Pha Lê cạnh cầu tàu đảo chính ----------
   const magic = ctx.magic = createMagic(ctx);
   const wear = ctx.wear = createWear(ctx);
-  const spells = createSpells(ctx, magic, { toWorld, L: CL, Y: BASE }), content = createContent(ctx, magic, { toWorld, L: CL, Y: BASE });
-  const extras = [createPaintings, createCreatures, createTree, createHouses, createCommons, createClasses, createWonders, createAlley, createVillage, createPitch, createBuild].map(f => f(ctx, magic, { toWorld, toLocal, L: CL, Y: BASE }));   // mỗi mô-đun 1 file riêng
-  extras.push(createFacade(ctx, { Y: BASE }));
-  extras.push(createBonus(ctx));
+  let spells = null, content = null, extras = [], interiorV3 = null, shopRooms = null, guide = null, ext = null, broom = null, life = null, north = null, v3 = [];
+  let forest = null, dragons = null, flyers = null, modsLoaded = false, modsPromise = null;
+  let realInterior = null, buildIslandStepsFn = null, plantIslandFn = null, createAtmosFn = null;
   const shop = pw(pr0 - 5, -7), shopY = base(shop[0], shop[1]);
   {
     const b = new Batch(), wood = '#a8744a', woodD = '#6e4a30';
@@ -150,10 +108,67 @@ export function createAcademy(ctx) {
     hall: [Hh0.u1 - 1.65, -5.3, BASE, -1, 0],   // sau ghép: dời từ tường sau (u0+1,7; v −7,2) ra mặt trong tường trước — chỗ cũ bị đồng hồ cát nhà (HALL_HOUSE.glass) che
     gate: [CL.box.u1 - CL.T - 0.05, -14, BASE, -1, 0], balcony: [A0.u + A0.r2 + 0.05, A0.v, BASE + A0.h1, 1, 0],
   };
-  const interior = createInterior(ctx, { OX: C[0] - 44.5, OZ: C[1] - 27.5, exitTo: id => { const d = DOORS[id]; if (!d) return null; const [x, z] = toWorld(d[0] + d[3] * 2.4, d[1] + d[4] * 2.4); return [x, z, d[2], face(d[3], d[4]) + Math.PI]; } });
-  const interiorV3 = createInteriorV3(ctx, interior), shopRooms = createShopRooms(ctx);
-  const guide = createGuide(ctx, { toWorld, Y: BASE, interior }), ext = createExterior(ctx, { Y: BASE, toLocal }), broom = ctx.broomPitch = createBroom(ctx, magic, { Y: BASE, toWorld, toLocal }), life = ctx.academyLife = createAcademyLife(ctx, magic, { Y: BASE, toWorld, toLocal, interior, L: CL });
-  const north = ctx.academyNorth = createNorth(ctx, magic, { Y: BASE, toWorld, toLocal }), v3 = [createGrandHall(ctx, { toWorld, toLocal }), north, createStairs(ctx, { Y: BASE, toWorld, toLocal }), createPractice(ctx, magic, { Y: BASE, toWorld, toLocal }), createPho2(ctx, magic, { Y: BASE, toWorld, toLocal }), createTrials(ctx, magic, { Y: BASE, toWorld }), createSeats(ctx, magic, { Y: BASE, toWorld, toLocal, interior, L: CL }), createPhoLife(ctx, { Y: BASE, toWorld }), createHallMagic(ctx, { Y: BASE, toWorld, toLocal, L: CL, getCastle: () => isle && isle.castle }), createCourtDress(ctx, magic, { Y: BASE, toWorld, toLocal })];   // mô-đun mở rộng v3: build / unbuild / update
+  const interior = {
+    get inside() { return !!(realInterior && realInterior.inside); },
+    enter(id) { return ensureModules().then(() => realInterior && realInterior.enter(id)); },
+    leave(id) { return realInterior && realInterior.leave(id); },
+    anchor(id) { return realInterior ? realInterior.anchor(id) : null; },
+    get anchors() { return realInterior ? realInterior.anchors : {}; },
+    update(dt) { if (realInterior) realInterior.update(dt); },
+  };
+  function ensureModules() {
+    if (modsLoaded) return Promise.resolve();
+    if (modsPromise) return modsPromise;
+    modsPromise = Promise.all([
+      import('./island.js'), import('./atmos.js'), import('./spells.js'), import('./content.js'),
+      import('./paintings.js'), import('./creatures.js'), import('./tree.js'), import('./houses.js'),
+      import('./commons.js'), import('./classes/index.js'), import('./wonders.js'), import('./alley.js'),
+      import('./village.js'), import('./pitch.js'), import('./build.js'), import('./facade.js'),
+      import('../detail/bonus.js'), import('./interior/index.js'), import('./interior/v3.js'),
+      import('./shop-rooms.js'), import('./guide.js'), import('./exterior.js'), import('./broom.js'),
+      import('./life.js'), import('./north.js'), import('./stairs.js'), import('./practice.js'),
+      import('./pho2.js'), import('./trials.js'), import('./seats.js'), import('./pho-life.js'),
+      import('./hall-magic.js'), import('./grand-hall.js'), import('./court-dress.js'),
+      import('./forest.js'), import('./forest-lake.js'), import('./forest-life.js'),
+      import('./forest-secrets.js'), import('./dragons.js'), import('./bestiary.js'), import('./flyers.js'),
+    ]).then(([
+      mIsl, mAtm, mSpl, mCnt, mPnt, mCrt, mTre, mHou, mCom, mCls, mWnd, mAly, mVil, mPit, mBld, mFac, mBon,
+      mInt, mInt3, mShp, mGui, mExt, mBrm, mLif, mNrt, mStr, mPrc, mPh2, mTrl, mSet, mPhL, mHlM, mGrH, mCrtD,
+      mFor, mForL, mForLf, mForS, mDrg, mBst, mFly
+    ]) => {
+      buildIslandStepsFn = mIsl.buildIslandSteps; plantIslandFn = mIsl.plantIsland; createAtmosFn = mAtm.createAtmos;
+      spells = mSpl.createSpells(ctx, magic, { toWorld, L: CL, Y: BASE });
+      content = mCnt.createContent(ctx, magic, { toWorld, L: CL, Y: BASE });
+      extras = [mPnt.create, mCrt.create, mTre.create, mHou.create, mCom.create, mCls.create, mWnd.create, mAly.create, mVil.create, mPit.create, mBld.create].map(f => f(ctx, magic, { toWorld, toLocal, L: CL, Y: BASE }));
+      extras.push(mFac.createFacade(ctx, { Y: BASE }));
+      extras.push(mBon.createBonus(ctx));
+      realInterior = mInt.createInterior(ctx, { OX: C[0] - 44.5, OZ: C[1] - 27.5, exitTo: id => { const d = DOORS[id]; if (!d) return null; const [x, z] = toWorld(d[0] + d[3] * 2.4, d[1] + d[4] * 2.4); return [x, z, d[2], face(d[3], d[4]) + Math.PI]; } });
+      interiorV3 = mInt3.createInteriorV3(ctx, realInterior);
+      shopRooms = mShp.createShopRooms(ctx);
+      guide = mGui.createGuide(ctx, { toWorld, Y: BASE, interior: realInterior });
+      ext = mExt.createExterior(ctx, { Y: BASE, toLocal });
+      broom = ctx.broomPitch = mBrm.createBroom(ctx, magic, { Y: BASE, toWorld, toLocal });
+      life = ctx.academyLife = mLif.createLife(ctx, magic, { Y: BASE, toWorld, toLocal, interior: realInterior, L: CL });
+      north = ctx.academyNorth = mNrt.createNorth(ctx, magic, { Y: BASE, toWorld, toLocal });
+      v3 = [
+        mGrH.createGrandHall(ctx, { toWorld, toLocal }), north,
+        mStr.createStairs(ctx, { Y: BASE, toWorld, toLocal }), mPrc.createPractice(ctx, magic, { Y: BASE, toWorld, toLocal }),
+        mPh2.createPho2(ctx, magic, { Y: BASE, toWorld, toLocal }), mTrl.createTrials(ctx, magic, { Y: BASE, toWorld }),
+        mSet.createSeats(ctx, magic, { Y: BASE, toWorld, toLocal, interior: realInterior, L: CL }),
+        mPhL.createPhoLife(ctx, { Y: BASE, toWorld }), mHlM.createHallMagic(ctx, { Y: BASE, toWorld, toLocal, L: CL, getCastle: () => isle && isle.castle }),
+        mCrtD.createCourtDress(ctx, magic, { Y: BASE, toWorld, toLocal }),
+      ];
+      forest = ctx.forest = mFor.createForest(ctx);
+      forest.plug(ctx.forestLake = mForL.createLake(ctx, forest));
+      forest.plug(ctx.forestLife = mForLf.createLife(ctx, forest, magic));
+      forest.plug(ctx.forestSecrets = mForS.createSecrets(ctx, forest, magic));
+      ctx.bestiary = mBst.createBestiary(ctx);
+      dragons = ctx.dragons = mDrg.createDragons(ctx, magic);
+      flyers = ctx.flyers = mFly.createFlyers(ctx, magic);
+      modsLoaded = true;
+    });
+    return modsPromise;
+  }
   let doorG = null;
   const buildDoors = () => {
     const b = new Batch(), gl = new Batch();
@@ -169,33 +184,26 @@ export function createAcademy(ctx) {
     scene.add(g); return g;
   };
 
-  const forest = ctx.forest = createForest(ctx);
-  forest.plug(ctx.forestLake = createLake(ctx, forest));
-  forest.plug(ctx.forestLife = createLife(ctx, forest, magic));
-  forest.plug(ctx.forestSecrets = createSecrets(ctx, forest, magic));
-  ctx.bestiary = createBestiary(ctx);
-  const dragons = ctx.dragons = createDragons(ctx, magic);
-  const flyers = ctx.flyers = createFlyers(ctx, magic);
-
   // ---------- tải / dỡ theo khoảng cách ----------
   const far = createFar(ctx);
   let isle = null, planted = false; const boxes = ctx.boxes = ctx.boxes || [];
   const P = new THREE.Vector3(); let hallHi = false;
   let building = false;
   function* buildSteps() {   // mỗi bước 1 phần (yield = nhường khung); isle chỉ gán khi xong hết → update() không chạy với khu dở dang
-    const I = yield* buildIslandSteps(ctx); boxes.push(...I.castle.boxes); yield; I.atmos = createAtmos(ctx, I.group); yield;
+    while (!modsLoaded) yield;
+    const I = yield* buildIslandStepsFn(ctx); boxes.push(...I.castle.boxes); yield; I.atmos = createAtmosFn(ctx, I.group); yield;
     spells.build(I.group); yield; content.build(); yield;
     for (const x of extras) { x.build(); yield; }
     guide.build(); yield; ext.build(); yield; broom.build(); yield; life.build(); yield;
     for (const x of v3) { x.build(); yield; }
-    if (!planted) { plantIsland(ctx); planted = true; }
+    if (!planted) { plantIslandFn(ctx); planted = true; }
     applyBaked('academy', I.group);
     isle = I; if (ctx.prewarm) return ctx.prewarm();   // biên dịch shader/tải texture phần mới (chia khung) trước khi tới gần
   }
   function stream() {
     const p = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? ctx.camera.position : player.pos;
     const [u, v] = toLocal(p.x, p.z), d = Math.max(0, isleDist(u, v));
-    if (!isle && !building && d < LOAD) { building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; (ctx.slice ? ctx.slice(buildSteps()).then(ctx.settle) : Promise.resolve([...buildSteps()])).finally(() => { building = false; ctx.zoneBusy--; }); }   // dựng dần (smooth.js): mỗi khung ≤ ngân sách, không khựng 1,8 s
+    if (!isle && !building && d < LOAD) { building = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; ensureModules().then(() => (ctx.slice ? ctx.slice(buildSteps()).then(ctx.settle) : Promise.resolve([...buildSteps()]))).finally(() => { building = false; ctx.zoneBusy--; }); }   // dựng dần (smooth.js): mỗi khung ≤ ngân sách, không khựng 1,8 s
     else if (isle && d > UNLOAD) { spells.unbuild(); content.unbuild(); for (const x of extras) x.unbuild(); guide.unbuild(); ext.unbuild(); broom.unbuild(); life.unbuild(); for (const x of v3) x.unbuild(); for (const b of isle.castle.boxes) { const k = boxes.indexOf(b); if (k >= 0) boxes.splice(k, 1); } isle.dispose(); isle = null; }
     far.moundOn = !isle;
     if (isle) isle.castle.group.visible = far.dist < 296 + 89;
@@ -221,10 +229,14 @@ export function createAcademy(ctx) {
     ferry.update(dt);
     stream(); far.update();
     if (isle) { const t = performance.now() / 1000; isle.castle.update(dt, t, player.pos); isle.atmos.update(dt, t); for (const x of extras) x.update(dt, t); ext.update(dt, t); broom.update(dt, t); for (const x of v3) x.update(dt, t); }
-    life.update(dt, performance.now() / 1000);
-    forest.update(dt, performance.now() / 1000);
-    dragons.update(dt, performance.now() / 1000); flyers.update(dt);
-    magic.update(dt); wear.update(dt); spells.update(dt); content.update(dt, performance.now() / 1000); interior.update(dt); interiorV3.update(dt); shopRooms.update(dt); guide.update();
+    const nowT = performance.now() / 1000;
+    if (life) life.update(dt, nowT);
+    if (forest) forest.update(dt, nowT);
+    if (dragons) dragons.update(dt, nowT); if (flyers) flyers.update(dt);
+    magic.update(dt); wear.update(dt);
+    if (spells) spells.update(dt); if (content) content.update(dt, nowT);
+    if (realInterior) realInterior.update(dt); if (interiorV3) interiorV3.update(dt);
+    if (shopRooms) shopRooms.update(dt); if (guide) guide.update();
     if (ferry.riding || player.vehicle) return;
     const pp = player.pos;
     if (Math.hypot(pp.x - shop[0], pp.z - shop[1]) < 4.2) ctx.offer(magic.hasWand ? '🪄 Đổi đũa phép' : '🪄 Chọn đũa phép (miễn phí)', () => magic.chooseWand(!magic.hasWand), 9);
@@ -249,5 +261,5 @@ export function createAcademy(ctx) {
     if (isle && !interior.inside) for (const [id, [u, v, y]] of Object.entries(DOORS)) if (Math.hypot(qu - u, qv - v) < 3.2 && Math.abs(pp.y - y) < 2.5) ctx.offer(id === 'balcony' ? '🚪 Vào Tháp Chính (cầu thang xoắn xuống các tầng)' : '🚪 Vào trong lâu đài (7 tầng)', () => interior.enter(id), 8.5);
     if (qu > QUAY.u0 - 2 && qu < QUAY.u0 + QUAY.w + 4 && qv > -3 && qv < QUAY.v1 + 3 && Math.abs(pp.y - QUAY.y) < 2) ctx.offer('⛵ Đi thuyền về đảo Rubik', () => ferry.start(-1), 8);
   }
-  return { update, far, ferry, magic, interior, toWorld, toLocal, L: CL, Y: BASE, anchors: interior.anchors, forest, get loaded() { return !!isle; }, pier: { end: pierEnd, start: pw(pr0, 0) }, shop };
+  return { update, far, ferry, magic, interior, ensureModules, toWorld, toLocal, L: CL, Y: BASE, get anchors() { return interior.anchors; }, get forest() { return forest; }, get loaded() { return !!isle; }, pier: { end: pierEnd, start: pw(pr0, 0) }, shop };
 }
