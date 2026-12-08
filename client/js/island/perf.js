@@ -22,7 +22,7 @@ import { shrinkCanvas } from './gltf-tex.js';
 import { updateGlass } from './standard.js';
 
 const HIGH = 21, FOG_HIGH = 1 / Math.sqrt(PHI);   // độ cao coi là "trên cao" (m) · hệ số sương khi bay cao (điện thoại)
-const FAR_K = 68, FAR_MIN = 26, OUTLINE_D = CFG.isMobile ? 16 : 20, SMALL_R = 1.6;   // ngưỡng Fibonacci; SMALL_R ≈ φ m · viền ở xa mỏng < 1 điểm ảnh nên ẩn > 16/20 m
+const FAR_K = 68, FAR_MIN = 26, OUTLINE_D = CFG.isMobile ? 16 : 20, SMALL_R = 1.6, SHADOW_D = 55;   // ngưỡng Fibonacci; SMALL_R ≈ φ m · viền ẩn > 16/20 m · bóng đổ chỉ vẽ ≤ 55 m (34 m × φ)
 const NOSHADOW_R = CFG.isMobile ? 1 / PHI : 0.5;                  // vật nhỏ hơn: không đổ bóng
 const _m = new THREE.Matrix4(), _sc = new THREE.Vector3();
 const _s = new THREE.Sphere(), _v = new THREE.Vector3();
@@ -57,7 +57,7 @@ export function createPerf(ctx) {
         try { o.computeBoundingSphere();   // tư thế gốc × φ (vá ở trên; trước: biến đổi xương từng đỉnh ~650 ms CPU 4× khi nạp VRM → khựng)
           o.frustumCulled = true; } catch (e) { return; }
       }
-      keep(list, { o, kind: ud.outline ? 'outline' : 'skin' }); return;
+      keep(list, { o, kind: ud.outline ? 'outline' : 'skin', sh: !ud.outline && o.castShadow }); return;
     }
     if (ud.outline) { o.frustumCulled = true; if (o.isInstancedMesh && !o.boundingSphere) o.computeBoundingSphere(); keep(list, { o, kind: 'outline' }); return; }
     // viền "vỏ ngược" tự làm ở file khu (zone-school, cổng…: MeshBasic mặt sau, dày cố định 2,2 cm, cùng lưới với vật cha) không gắn cờ outline
@@ -67,23 +67,25 @@ export function createPerf(ctx) {
     // InstancedMesh đang 0 bản sao (đồ tạm ẩn, hiệu ứng chưa chạy…): three vẫn gọi 1 lần vẽ rỗng mỗi khung (+ pass bóng) → ẩn mỗi khung (update)
     const ie = o.isInstancedMesh ? { o, far: false } : null; if (ie) keep(ins, ie);
     if (!o.frustumCulled) {   // vật cố ý luôn vẽ (bầu trời, nước, hiệu ứng) — giữ nguyên; bộ bản sao di chuyển (chim, thuyền, người LOD…): ẩn khi bản sao gần nhất > 89 m
-      if (ie && o.count <= 4096) keep(list, Object.assign(ie, { kind: 'iset', ver: -1, n: -1, P: null, r: 0, min: 89 }));
+      if (ie && o.count <= 4096) keep(list, Object.assign(ie, { kind: 'iset', ver: -1, n: -1, P: null, r: 0, min: 89, sh: o.castShadow }));
       return;
     }
     if (o.isInstancedMesh) {
       if (ud.itemR === undefined) {   // InstancedMesh phủ rộng không rõ cỡ từng vật → xét bóng đổ (điện thoại) + ẩn cả bộ khi mọi bản sao đều xa
         if (CFG.isMobile && o.castShadow && o.count > 0) { if (!g.boundingSphere) g.computeBoundingSphere(); o.getMatrixAt(0, _m); _sc.setFromMatrixScale(_m); if (g.boundingSphere.radius * Math.max(_sc.x, _sc.y, _sc.z) * o.matrixWorld.getMaxScaleOnAxis() < NOSHADOW_R) o.castShadow = false; }
-        if (o.count <= 4096) keep(list, Object.assign(ie, { kind: 'iset', ver: -1, n: -1, P: null, r: 0, min: FAR_MIN }));   // bộ rải khắp đảo (vòng mốc, pha lê, đèn…): khung hình luôn chạm hình cầu bao lớn → 1 lần vẽ mỗi khung dù bản sao gần nhất ở rất xa
+        if (o.count <= 4096) keep(list, Object.assign(ie, { kind: 'iset', ver: -1, n: -1, P: null, r: 0, min: FAR_MIN, sh: o.castShadow }));   // bộ rải khắp đảo (vòng mốc, pha lê, đèn…): khung hình luôn chạm hình cầu bao lớn → 1 lần vẽ mỗi khung dù bản sao gần nhất ở rất xa
         return;
       }
       if (ud.itemR < NOSHADOW_R) o.castShadow = false;
-      if (ud.itemR < SMALL_R) keep(list, Object.assign(ie, { kind: 'inst', r: ud.itemR }));
+      if (ud.itemR < SMALL_R) keep(list, Object.assign(ie, { kind: 'inst', r: ud.itemR, sh: o.castShadow }));
+      else if (o.castShadow) keep(list, Object.assign(ie, { kind: 'shinst', sh: true }));
       return;
     }
     if (!g.boundingSphere) g.computeBoundingSphere();
     const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis(), ir = ud.itemR ?? r;
     if (r < NOSHADOW_R || (ud.itemR !== undefined && ud.itemR < NOSHADOW_R)) o.castShadow = false;
-    if (ir < SMALL_R && !o.isSprite) keep(list, { o, kind: 'small', r: ir });
+    if (ir < SMALL_R && !o.isSprite) keep(list, { o, kind: 'small', r: ir, sh: o.castShadow });
+    else if (o.castShadow && !o.isSprite) keep(list, { o, kind: 'shadow', sh: true });
   }
   // quét: chỉ gom vật CHƯA đăng ký (rẻ); đăng ký (tính hình cầu bao…) tối đa 1,5 ms/khung → không dồn vài chục ms vào 1 khung
   const pending = [];
@@ -202,9 +204,11 @@ export function createPerf(ctx) {
     while (n-- > 0 && list.length) {
       if (cur >= list.length) cur = 0;
       const i = cur++, e = list[i], o = e.o;
-      if (!o.parent || o.userData._sc !== scanId) { hide(o, false); o.userData._pfOut = 1; list.splice(i, 1); cur--; continue; }   // vật đã bị gỡ khỏi cảnh (cả khi cả nhóm cha bị gỡ: lần quét gần nhất không thấy)
-      if (e.kind === 'iset') { if (o.count) e.far = nearInst(e) > Math.max(e.min, FAR_K * e.r) * k; continue; }
+      if (!o.parent || o.userData._sc !== scanId) { hide(o, false); if (e.sh) o.castShadow = true; o.userData._pfOut = 1; list.splice(i, 1); cur--; continue; }   // vật đã bị gỡ khỏi cảnh (cả khi cả nhóm cha bị gỡ: lần quét gần nhất không thấy)
+      if (e.kind === 'iset') { if (o.count) { const di = nearInst(e); e.far = di > Math.max(e.min, FAR_K * e.r) * k; if (e.sh) o.castShadow = di <= SHADOW_D * k; } continue; }
       const d = near(o);
+      if (e.sh) o.castShadow = d <= SHADOW_D * k;
+      if (e.kind === 'shadow' || e.kind === 'shinst') continue;
       if (e.kind === 'inst') { e.far = d > Math.max(FAR_MIN, FAR_K * e.r) * k; continue; }
       if (e.kind === 'outline') hide(o, d > OUTLINE_D * k);
       else if (e.kind === 'skin') hide(o, d > FAR_K * k);
@@ -212,6 +216,7 @@ export function createPerf(ctx) {
     }
   }
   function warm(ms = 80) {
+    scene.updateMatrixWorld();
     scan(); scan();
     while (pending.length) { const o = pending.pop(); delete o.userData._pq; register(o); }
     first = false;
@@ -220,6 +225,7 @@ export function createPerf(ctx) {
       scan();
       while (pending.length) { const o = pending.pop(); delete o.userData._pq; register(o); }
     }
+    update(0.25); update(0.01);   // xét toàn bộ danh sách + áp cờ e.far ngay dưới màn che → khung vẽ đầu tiên đã cắt xong viền/vật nhỏ/bóng đổ ở xa
     tScan = 0;
   }
   return { update, scan, warm, list, frozen, splitQ };

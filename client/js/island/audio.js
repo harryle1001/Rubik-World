@@ -78,7 +78,10 @@ export function createAudio(ctx) {
   async function init() {
     if (ready) return; ready = true;
     const night = await load('music-night'); if (night) { nightMusic.setBuffer(night); nightMusic.setLoop(true); nightMusic.setVolume(0); nightMusic.play(); }
-    Object.values(STEPS).flat().concat(Object.values(SFX).flat()).forEach(load); // tải trước
+    // tải rải từng tiếng cách 262 ms (φ) sau 686 ms để không giải mã dồn 23 file MP3 ngay khung đầu bấm phím đi bộ (ctx.sfx vẫn tự nạp tức thì khi cần)
+    const pre = Object.values(STEPS).flat().concat(Object.values(SFX).flat());
+    let pi = 0; const tickPre = () => { if (pi < pre.length) { load(pre[pi++]); setTimeout(tickPre, 262); } };
+    setTimeout(tickPre, 686);
   }
   const start = () => { if (!on) return; if (listener.context.state !== 'running') listener.context.resume(); init(); };
   document.addEventListener('visibilitychange', () => { const ac = listener.context; if (document.hidden) { if (ac.state === 'running') ac.suspend(); } else if (on && ac.state === 'suspended') ac.resume(); });   // ẩn tab/khoá máy: dừng cả bộ trộn âm (đỡ tốn pin), quay lại thì phát tiếp
@@ -183,12 +186,12 @@ export function createAudio(ctx) {
     if (wind) { wind.gain.setTargetAtTime(fw * 0.32, AC.currentTime, 0.25); wind.f.frequency.setTargetAtTime(500 + fw * 900, AC.currentTime, 0.3); }
     // chuông trường: vào giờ ra chơi và hết giờ ra chơi (đồng hồ trường data/clock.js)
     if ((bellT -= dt) <= 0) { bellT = 1; const ck = ctx.school && ctx.school.clock, pd = ck && ck.period(); if (pd && lastPd && pd !== lastPd && (pd === 'rachoi' || lastPd === 'rachoi')) schoolBell(); lastPd = pd; }
-    // vùng âm thanh lặp: chỉ bật khi ở gần và đúng thời điểm (ngày/đêm/giờ học)
+    // vùng âm thanh lặp: chỉ bật khi ở gần và đúng thời điểm (ngày/đêm/giờ học); mỗi nhịp 0,5 s nạp mới tối đa 1 vùng để tránh dồn decodeAudioData
     if ((zoneT -= dt) <= 0) {
-      zoneT = 0.5;
+      zoneT = 0.5; let startedLoad = false;
       for (const z of zones) {
         const near = Math.hypot(z.x - p.x, z.z - p.z) < ACTIVE && isOn(z.when, st);
-        if (near && !z.a && !z.loading) { z.loading = true; load(z.file).then(b => { z.loading = false; if (!b) return; z.a = make(b, z.x, z.y, z.z, z.ref, 0, true, z.file); z.a.offset = Math.random() * b.duration * 0.8; z.a.play(); }); }
+        if (near && !z.a && !z.loading && !startedLoad) { startedLoad = true; z.loading = true; load(z.file).then(b => { z.loading = false; if (!b) return; z.a = make(b, z.x, z.y, z.z, z.ref, 0, true, z.file); z.a.offset = Math.random() * b.duration * 0.8; z.a.play(); }); }
         if (z.a) { const want = near ? z.vol : 0; const v = z.a.getVolume(); z.a.setVolume(v + (want - v) * 0.5); if (!near && v < 0.02 && z.a.isPlaying) { z.a.stop(); z.a.parent.removeFromParent(); z.a = null; } }
       }
     }

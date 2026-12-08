@@ -7,7 +7,7 @@
 import { CFG } from './config.js';
 
 export function createSmooth(ctx) {
-  const BUDGET = CFG.isMobile ? 5 : 8;
+  const BUDGET = CFG.isMobile ? 3.5 : 4.5;
   const q = [], waiters = [];
   ctx.yieldFrame = () => new Promise(r => waiters.push(r));
   ctx.idle = fn => { q.push(fn); };
@@ -16,15 +16,22 @@ export function createSmooth(ctx) {
   ctx.slice = gen => new Promise((res, rej) => { const step = () => { try { const r = gen.next(); if (r.done) res(r.value); else q.unshift(step); } catch (e) { rej(e); } }; q.push(step); });
   const seenTex = new WeakMap(), texKeys = new WeakMap(), one = [null], isDraw = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
   // tải 1 texture lên GPU ngay (lượt rảnh) nếu ảnh đổi mà GPU còn bản cũ (biển chữ canvas thu nhỏ, ảnh model mới nạp) → lần vẽ đầu không phải chờ
-  ctx.upload = t => { const R = ctx.renderer; if (t && t.version > 0 && R.properties.get(t).__version !== t.version) R.initTexture(t); };
+  ctx.upload = t => { const R = ctx.renderer; if (!t || !(t.version > 0)) return; if (ctx.post && ctx.post.aniso) ctx.post.aniso(t); if (R.properties.get(t).__version !== t.version) R.initTexture(t); };
   ctx.prewarm = (root = ctx.scene, full = false) => {
     const R = ctx.renderer, P = R.properties, objs = [], mats = new Set(), texs = [];
-    root.traverse(o => { if (!isDraw(o) || !o.material) return; let need = full;
-      const ms = Array.isArray(o.material) ? o.material : (one[0] = o.material, one);
-      for (const m of ms) { if (!P.get(m).currentProgram) need = true;
-        let ks = texKeys.get(m); if (!ks) { ks = []; for (const k in m) { const v = m[k]; if (v && v.isTexture) ks.push(k); } texKeys.set(m, ks); }   // khoá texture của vật liệu: tìm 1 lần
-        for (const k of ks) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture && v.version > 0 && seenTex.get(v) !== v.version && P.get(v).__version !== v.version) { seenTex.set(v, v.version); texs.push(v); } } }
-      if (need) objs.push(o); });
+    const walk = node => {
+      if (node !== root && node.parent === ctx.scene && !node.visible) return;   // nhóm cấp 1 đang ẩn (vùng xa, phòng trong túi): bỏ qua tới khi hiện
+      if (isDraw(node) && node.material) {
+        let need = full;
+        const ms = Array.isArray(node.material) ? node.material : (one[0] = node.material, one);
+        for (const m of ms) { if (!P.get(m).currentProgram) need = true;
+          let ks = texKeys.get(m); if (!ks) { ks = []; for (const k in m) { const v = m[k]; if (v && v.isTexture) ks.push(k); } texKeys.set(m, ks); }   // khoá texture của vật liệu: tìm 1 lần
+          for (const k of ks) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture && v.version > 0 && seenTex.get(v) !== v.version && P.get(v).__version !== v.version) { seenTex.set(v, v.version); texs.push(v); } } }
+        if (need) objs.push(node);
+      }
+      const ch = node.children; for (let i = 0, n = ch.length; i < n; i++) walk(ch[i]);
+    };
+    walk(root);
     return new Promise(res => {
       for (let i = 0; i < objs.length; i += 21) { const part = objs.slice(i, i + 21), it = f => part.forEach(f);
         q.push(() => { const post = ctx.post, rt = R.getRenderTarget(); if (post) R.setRenderTarget(post.composer.readBuffer);   // đúng biến thể (vẽ vào render target hậu kỳ)
@@ -40,7 +47,8 @@ export function createSmooth(ctx) {
     update() {
       if (waiters.length) { const w = waiters.splice(0); for (const r of w) r(); }
       if (!q.length) return;
-      const t0 = performance.now(), B = ctx.veiled || (ctx.loading && ctx.loading.veil) ? 55 : BUDGET;   // màn chuyển/màn tải đang che: không ai thấy khựng → làm nhanh
+      const t0 = performance.now(), spent = ctx._frameT0 ? t0 - ctx._frameT0 : 0;
+      const B = ctx.veiled || (ctx.loading && ctx.loading.veil) ? 55 : Math.max(1.2, Math.min(BUDGET, 13.5 - spent));   // chừa ngân sách khớp nhịp 16,6 ms (60 Hz), màn che thì làm nhanh
       while (q.length && performance.now() - t0 < B) { const fn = q.shift(); try { fn(); } catch (e) { console.error('smooth', e); } }
     },
     get pending() { return q.length; },   // ocean.js: còn việc → chưa vẽ dưới màn chuyển

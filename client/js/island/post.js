@@ -120,18 +120,19 @@ export function createPost(renderer, scene, camera) {
   bloom.enabled = Q.bloom;
   vignette.uniforms.uTexel.value.set(1 / (innerWidth * pr), 1 / (innerHeight * pr));
   composer.setSize(innerWidth, innerHeight);   // đúng kích thước theo pixelRatio khi tự tạo render target
-  let frame = 0; const seen = new WeakSet();
+  const aniso = t => { if (t && t.anisotropy < ANISO && t.minFilter !== THREE.NearestFilter) t.anisotropy = ANISO; };
   function sweepAniso() {
-    scene.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) { if (seen.has(m)) continue; seen.add(m);
-      for (const k of ['map', 'emissiveMap', 'alphaMap']) { const t = m[k]; if (t && t.anisotropy < ANISO && t.minFilter !== THREE.NearestFilter) { t.anisotropy = ANISO; t.needsUpdate = true; } } } });
+    scene.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) {
+      for (const k of ['map', 'emissiveMap', 'alphaMap']) aniso(m[k]); } });
   }
+  sweepAniso();   // quét 1 lần lúc khởi tạo; texture về sau nhận ở warm() / ctx.upload() (không duyệt toàn cảnh + tải lại texture giữa lúc đi bộ)
   return {
-    composer, bloom, grade: vignette.uniforms,   // grade: ambience.js chỉnh theo giờ/thời tiết
+    composer, bloom, grade: vignette.uniforms, aniso,   // grade: ambience.js chỉnh theo giờ/thời tiết
     // composer giữ pixelRatio riêng (lấy lúc tạo) → phải đồng bộ, nếu không hạ chất lượng không giảm độ phân giải thật
     setSize(w, h) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); bloom.resolution.set(w / BD, h / BD); const pr = renderer.getPixelRatio(); vignette.uniforms.uTexel.value.set(1 / (w * pr), 1 / (h * pr)); },
     // đổi số mẫu MSAA (0 = tắt) khi máy yếu: cấp phát lại 2 render target ở lần vẽ sau
     // (độ phân giải đã hạ vì máy chậm → MSAA giảm còn 2x trước khi tắt hẳn)
     setMSAA(n) { if (n && renderer.getPixelRatio() < basePR) n = Math.min(n, 2); vignette.uniforms.uAA.value = n ? 0 : 1; for (const t of [composer.renderTarget1, composer.renderTarget2]) if (t.samples !== n) { t.samples = n; t.dispose(); } },
-    render() { if (frame++ % 144 === 0 && frame < 144 * 21) sweepAniso(); composer.render(); },   // quét texture mới nạp trong ~1 phút đầu (Fibonacci 144 khung × 21)
+    render() { composer.render(); },
   };
 }

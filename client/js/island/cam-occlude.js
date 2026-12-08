@@ -8,35 +8,46 @@ import * as THREE from 'three';
 
 const R = 55, MOVE = 13, MIN_R = 1, LEAF = 8, SKIP_NAME = /ground|ocean|water|sky/i;
 
-// BVH nhỏ (tam giác toạ độ cục bộ của lưới, chia đôi theo trục dài nhất tại trung bình tâm) — lập 1 lần cho mỗi lưới (đổi geometry → lập lại)
-function buildIndex(o) {
-  const g = o.geometry, pos = g.attributes.position, idx = g.index, n = ((idx ? idx.count : pos.count) / 3) | 0;
+// BVH nhỏ (tam giác toạ độ cục bộ của lưới, chia đôi theo trục dài nhất tại trung bình tâm) — lập 1 lần cho mỗi geometry.
+// Bản generator chia nhỏ mỗi ~2048 tam giác / ~256 nút để chạy qua ctx.slice (< 2 ms/lượt, không chặn khung 60–300 ms trên lưới gộp 96k tam giác).
+function* buildIndexGen(g) {
+  const pos = g.attributes.position, idx = g.index, n = ((idx ? idx.count : pos.count) / 3) | 0;
   const P = new Float32Array(n * 9), Cn = new Float32Array(n * 3), ids = new Uint32Array(n), v = new THREE.Vector3();
   for (let t = 0; t < n; t++) {
+    if ((t & 2047) === 2047) yield;
     ids[t] = t;
     for (let k = 0; k < 3; k++) {
       v.fromBufferAttribute(pos, idx ? idx.getX(t * 3 + k) : t * 3 + k);
       const b = t * 9 + k * 3; P[b] = v.x; P[b + 1] = v.y; P[b + 2] = v.z; Cn[t * 3] += v.x / 3; Cn[t * 3 + 1] += v.y / 3; Cn[t * 3 + 2] += v.z / 3;
     }
   }
-  const M = 2 * n + 1, box = new Float32Array(M * 6), L = new Int32Array(M), S0 = new Int32Array(M), N = new Int32Array(M); let nn = 0;
-  const build = (s, e) => {
-    const id = nn++; let a0 = Infinity, a1 = Infinity, a2 = Infinity, b0 = -Infinity, b1 = -Infinity, b2 = -Infinity, c0 = Infinity, c1 = Infinity, c2 = Infinity, d0 = -Infinity, d1 = -Infinity, d2 = -Infinity;
+  const M = Math.max(2, 2 * n + 1), box = new Float32Array(M * 6), L = new Int32Array(M), S0 = new Int32Array(M), N = new Int32Array(M);
+  let nn = 0, steps = 0;
+  // Ngăn xếp lặp [s, e, parentId, isRight]: con trái luôn nằm tại parentId + 1 (duyệt tiền thứ tự), con phải ghi vào L[parentId]
+  const work = [[0, n, -1, 0]];
+  while (work.length) {
+    if ((++steps & 255) === 0) yield;
+    const [s, e, pid, right] = work.pop();
+    const id = nn++;
+    if (right) L[pid] = id;
+    let a0 = Infinity, a1 = Infinity, a2 = Infinity, b0 = -Infinity, b1 = -Infinity, b2 = -Infinity, c0 = Infinity, c1 = Infinity, c2 = Infinity, d0 = -Infinity, d1 = -Infinity, d2 = -Infinity;
     for (let i = s; i < e; i++) {
-      const t = ids[i];
-      for (let k = 0; k < 9; k += 3) { const x = P[t * 9 + k], y = P[t * 9 + k + 1], z = P[t * 9 + k + 2]; if (x < a0) a0 = x; if (x > b0) b0 = x; if (y < a1) a1 = y; if (y > b1) b1 = y; if (z < a2) a2 = z; if (z > b2) b2 = z; }
-      const x = Cn[t * 3], y = Cn[t * 3 + 1], z = Cn[t * 3 + 2]; if (x < c0) c0 = x; if (x > d0) d0 = x; if (y < c1) c1 = y; if (y > d1) d1 = y; if (z < c2) c2 = z; if (z > d2) d2 = z;
+      const t = ids[i], tb = t * 9, tc = t * 3;
+      for (let k = 0; k < 9; k += 3) { const x = P[tb + k], y = P[tb + k + 1], z = P[tb + k + 2]; if (x < a0) a0 = x; if (x > b0) b0 = x; if (y < a1) a1 = y; if (y > b1) b1 = y; if (z < a2) a2 = z; if (z > b2) b2 = z; }
+      const x = Cn[tc], y = Cn[tc + 1], z = Cn[tc + 2]; if (x < c0) c0 = x; if (x > d0) d0 = x; if (y < c1) c1 = y; if (y > d1) d1 = y; if (z < c2) c2 = z; if (z > d2) d2 = z;
     }
-    box.set([a0, a1, a2, b0, b1, b2], id * 6);
-    if (e - s <= LEAF) { L[id] = -1; S0[id] = s; N[id] = e - s; return id; }
+    const q = id * 6; box[q] = a0; box[q + 1] = a1; box[q + 2] = a2; box[q + 3] = b0; box[q + 4] = b1; box[q + 5] = b2;
+    if (e - s <= LEAF) { L[id] = -1; S0[id] = s; N[id] = e - s; continue; }
     const ax = d0 - c0 >= d1 - c1 && d0 - c0 >= d2 - c2 ? 0 : d1 - c1 >= d2 - c2 ? 1 : 2;
     let sum = 0; for (let i = s; i < e; i++) sum += Cn[ids[i] * 3 + ax]; const mid = sum / (e - s);
     let i = s, j = e - 1; while (i <= j) { if (Cn[ids[i] * 3 + ax] < mid) i++; else { const t = ids[i]; ids[i] = ids[j]; ids[j--] = t; } }
     if (i === s || i === e) i = (s + e) >> 1;   // mọi tâm trùng nhau → chia đôi theo số lượng
-    build(s, i); L[id] = build(i, e); return id;   // con trái = id + 1, con phải = L[id]
-  };
-  build(0, n);
-  return { P, ids, box, L, S0, N, stack: new Int32Array(128), g };
+    work.push([i, e, id, 1], [s, i, id, 0]);   // đẩy phải trước để trái lấy ra trước → id con trái = id + 1
+  }
+  return { P, ids, box, L, S0, N, stack: new Int32Array(128) };
+}
+function buildIndexSync(g) {
+  const it = buildIndexGen(g); let r = it.next(); while (!r.done) r = it.next(); return r.value;
 }
 
 export function createCamOcclude(ctx) {
@@ -75,9 +86,14 @@ export function createCamOcclude(ctx) {
     if (!list.length || !ctx.slice || at.x > 1e8) { const it = rebuildGen(c); while (!it.next().done); return; }   // lần đầu / đổi nhóm bỏ qua: cần ngay
     if (busy) return; busy = rebuildGen(c); ctx.slice(busy).finally(() => { busy = null; });
   }
-  // cây BVH cho lưới lớn: lập lúc rảnh (1 lưới/lượt); chưa có thì tạm bỏ qua vật đó vài khung (trước: lập ngay trong khung → 50–320 ms)
+  // cây BVH cho lưới lớn: chia lát qua ctx.slice (< 2 ms/khung); dùng chung theo geometry cho cả Mesh thường và từng bản sao InstancedMesh
   const indexQ = new Set();
-  const indexSoon = o => { if (indexQ.has(o)) return; indexQ.add(o); ctx.idle(() => { indexQ.delete(o); if (!idxOf.get(o) || idxOf.get(o).g !== o.geometry) idxOf.set(o, buildIndex(o)); }); };
+  const indexSoon = g => {
+    if (indexQ.has(g)) return;
+    indexQ.add(g);
+    if (ctx.slice) ctx.slice(buildIndexGen(g)).then(I => { idxOf.set(g, I); }).finally(() => indexQ.delete(g));
+    else if (ctx.idle) ctx.idle(() => { indexQ.delete(g); if (!idxOf.get(g)) idxOf.set(g, buildIndexSync(g)); });
+  };
   // tia qua BVH: bỏ nhánh có hộp bao không chạm tia hoặc xa hơn điểm chạm tốt nhất
   //   lray.direction = phần tuyến tính của M⁻¹ nhân hướng thế giới (không chuẩn hoá) → tham số t dọc tia cục bộ = khoảng cách thế giới
   function bvhHit(I, far) {
@@ -112,15 +128,16 @@ export function createCamOcclude(ctx) {
         // đoạn thẳng có chạm hình cầu bao? (chiếu tâm lên tia, kẹp trong [0, best])
         const cx = it.x - ox, cy = it.y - oy, cz = it.z - oz, t = Math.max(0, Math.min(best, cx * dir.x + cy * dir.y + cz * dir.z));
         const ex = cx - dir.x * t, ey = cy - dir.y * t, ez = cz - dir.z * t; if (ex * ex + ey * ey + ez * ez > it.r * it.r) continue;
-        const o = it.o; if (!o.visible || !solid(Array.isArray(o.material) ? o.material[0] : o.material)) continue;   // mái đang mờ (người chơi trong nhà)
-        if (it.k === 1) {
-          let I = idxOf.get(o); if (I && I.g !== o.geometry) I = null;   // đổi lưới → lập lại cây
-          if (!I) { const nt = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (ctx.idle && nt > 2048) { indexSoon(o); continue; } idxOf.set(o, I = buildIndex(o)); }   // lưới nhỏ: lập ngay (rẻ)
-          inv.copy(o.matrixWorld).invert(); lray.origin.copy(from).applyMatrix4(inv); lray.direction.copy(_e.copy(from).add(dir)).applyMatrix4(inv).sub(lray.origin);
-          best = bvhHit(I, best); continue;
+        const o = it.o, g = o.geometry; if (!o.visible || !g || !solid(Array.isArray(o.material) ? o.material[0] : o.material)) continue;   // mái đang mờ (người chơi trong nhà)
+        let I = idxOf.get(g);
+        if (!I) {
+          const nt = (g.index ? g.index.count : g.attributes.position.count) / 3;
+          if ((ctx.slice || ctx.idle) && nt > 1024) { indexSoon(g); continue; }
+          idxOf.set(g, I = buildIndexSync(g));   // lưới nhỏ: lập ngay (rẻ)
         }
-        let m = o; if (it.k === 2) { tmp.geometry = o.geometry; tmp.material = o.material; tmp.matrixWorld.copy(it.m); m = tmp; }
-        hits.length = 0; rc.far = best; m.raycast(rc, hits); for (const h of hits) if (h.distance < best && h.distance > rc.near) best = h.distance;
+        inv.copy(it.k === 2 ? it.m : o.matrixWorld).invert();
+        lray.origin.copy(from).applyMatrix4(inv); lray.direction.copy(_e.copy(from).add(dir)).applyMatrix4(inv).sub(lray.origin);
+        best = bvhHit(I, best);
       }
       return best;
     },

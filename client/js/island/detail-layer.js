@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { PHI } from './layout.js';
 import { CFG } from './config.js';
 
-const NEAR = PHI ** 5, SHOW = CFG.isMobile ? 45 : 55, HIDE = SHOW * Math.sqrt(PHI), SCAN = 3, TRAILER = /[?&]trailer\b/.test(location.search);
+const NEAR = PHI ** 5, SHOW = CFG.isMobile ? 26 : 34, HIDE = SHOW * Math.sqrt(PHI), SCAN = 3, TRAILER = /[?&]trailer\b/.test(location.search);
 const _s = new THREE.Sphere(), _b = new THREE.Box3();
 
 export function createDetailLayer(ctx) {

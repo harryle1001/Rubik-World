@@ -8,7 +8,7 @@ import { applyBaked } from '../baked.js';
 import { matV } from '../sample/palette.js';
 import { NS, STEP, LEN, X, Z, TX, TZ, Y, at, TUNNEL, RAIL_Y, GAUGE, ISLET, ISLET_BOUND, isletHeight, isletNatural } from './route.js';
 
-export const CHUNK = 144, DETAIL_D = 144;
+export const CHUNK = 144, DETAIL_D = 68;
 const COL = {
   ballast: '#8a857d', rail: '#5a5266', sleeper: '#6e4a30', stone: '#bdb2a0', stoneD: '#948a7b', stoneL: '#d6ccbb',
   tunnel: '#4a4450', portal: '#9a958c', sand: '#d9c8a6', grass: '#7fbf5e', grassD: '#5a9a48', rock: '#8a857d', bed: '#b8a98a',
