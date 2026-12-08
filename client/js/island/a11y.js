@@ -62,7 +62,7 @@ body.a11y-motion #o2{transition-duration:.618s!important}
 
 /* 2. Cỡ chữ lớn: tăng font HUD & thoại ×1.25 */
 body.a11y-large #hud{font-size:17.5px}
-body.a11y-large #hudBar{height:42px;border-radius:21px;max-width:calc(100vw - 63px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+body.a11y-large #hudBar{height:42px;border-radius:21px;max-width:calc(100vw - 58px - env(safe-area-inset-left) - env(safe-area-inset-right))}
 body.a11y-large #hudBar>*{height:42px;font-size:16.25px!important}
 body.a11y-large #hudBar i{font-size:20px!important}
 body.a11y-large #hudBar b{font-size:16.25px!important}
@@ -120,9 +120,9 @@ body.a11y-large #a11yBox .a11y-txt small,
 body.a11y-large #a11yBox .a11y-pill{font-size:15px}
 body.a11y-large #tMode button,
 body.a11y-large #qMode button{font-size:16.25px}
-@media (max-width:480px){body.a11y-large #hudBar>*{padding:0 4px!important;gap:2px!important;font-size:15.5px!important}body.a11y-large #hudBar i{font-size:17px!important}body.a11y-large #hudBar b{font-size:15.5px!important}body.a11y-large #hudBar .ecoIc{width:14px!important;height:14px!important}body.a11y-large #hudBar #ecoWallet{gap:3px!important}body.a11y-large #hudBar #ecoWallet span{gap:2px!important}body.a11y-large #hudBar #ecoWallet span+span{padding-left:3px!important}}
+@media (max-width:480px){body.a11y-large #hudBar>*{padding:0 3px!important;gap:2px!important;font-size:14.5px!important}body.a11y-large #hudBar i{font-size:15px!important}body.a11y-large #hudBar b{font-size:14.5px!important}body.a11y-large #hudBar .ecoIc{width:13px!important;height:13px!important}body.a11y-large #hudBar #ecoWallet{gap:2px!important}body.a11y-large #hudBar #ecoWallet span{gap:1px!important}body.a11y-large #hudBar #ecoWallet span+span{padding-left:2px!important}}
 @media (max-height:500px) and (orientation:landscape){body.a11y-large #hudBar>*{padding:0 6px!important}}
-@media (max-width:379px){body.a11y-large #hudBar>*{padding:0 3px!important;font-size:14.5px!important}body.a11y-large #hudBar i{font-size:16px!important}body.a11y-large #hudBar b{font-size:14.5px!important}}
+@media (max-width:379px){body.a11y-large #hudBar>*{padding:0 2px!important;gap:1px!important;font-size:13.5px!important}body.a11y-large #hudBar i{font-size:14px!important}body.a11y-large #hudBar b{font-size:13.5px!important}}
 `;
 
 export function createA11y(ctx) {
