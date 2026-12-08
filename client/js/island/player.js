@@ -365,6 +365,7 @@ export function createPlayer(ctx) {
   };
   self.snapCamera = () => { snapCam = true; };
   function getVehicleId() {
+    if (self.vehicle && self.vehicle.board) return 'silver-board';
     const cur = ctx.vehicles && ctx.vehicles.current;
     if (!cur) return null;
     if (cur.type === 'bike') return 'bike-' + (cur.style | 0);
@@ -372,14 +373,16 @@ export function createPlayer(ctx) {
     if (cur.type === 'mount') return 'mount-' + (cur.kind || '');
     return cur.type || null;
   }
+  const isFlyVehicleId = id => typeof id === 'string' && (id === 'balloon' || id === 'phoenix' || id === 'silver-board' || id === 'broom' || id.startsWith('broom-'));
   self.getSavePos = () => {
     if (ctx.mgActive || ctx.indoor || ctx.freeCam) return null;
     if ((ctx.intro && ctx.intro.open) || (ctx.opening && ctx.opening.active)) return null;
     if (ctx.dive && (ctx.dive.swimming || ctx.dive.diving)) return null;
-    if (self.vehicle && (self.vehicle.plane || self.vehicle.train || self.vehicle.ferry || self.vehicle.water || self.vehicle.fly)) return null;
+    if (self.vehicle && ((self.vehicle.plane && !self.vehicle.board) || self.vehicle.train || self.vehicle.ferry || self.vehicle.water)) return null;
     if (!Number.isFinite(pos.x + pos.y + pos.z) || Math.abs(pos.x) > 2800 || Math.abs(pos.z) > 2800 || pos.y > 500) return null;
     const g = sup(pos.x, pos.z, pos.y + 0.5);
-    if (g <= CFG.island.waterLevel + 0.2 || pos.y < g - 1 || pos.y > g + 15) return null;
+    const maxAlt = self.vehicle && self.vehicle.fly ? 95 : 15;
+    if (g <= CFG.island.waterLevel + 0.2 || pos.y < g - 1 || pos.y > g + maxAlt) return null;
     return {
       x: +pos.x.toFixed(2),
       y: +pos.y.toFixed(2),
@@ -410,17 +413,18 @@ export function createPlayer(ctx) {
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return false;
     if (Math.abs(x) > 2800 || Math.abs(z) > 2800 || y > 500) return false;
     if (ctx.mgActive || ctx.indoor || ctx.freeCam) return false;
+    const flyVeh = isFlyVehicleId(vehicleId);
     const trySpot = (px, pz) => {
       if (px > 1400 && pz > 1400 && terrain.heightAt(px, pz) < CFG.island.waterLevel) return null;
       const g = sup(px, pz, y + 0.5);
-      if (g <= CFG.island.waterLevel + 0.2 || y < g - 1.5 || y > g + 21) return null;
+      if (g <= CFG.island.waterLevel + 0.2 || y < g - 1.5 || y > g + (flyVeh ? 95 : 21)) return null;
       const N = near(px, pz);
       let boxY = -99;
       for (const b of N.boxes) {
         if (px > b.x0 - 0.15 && px < b.x1 + 0.15 && pz > b.z0 - 0.15 && pz < b.z1 + 0.15 && b.top <= y + 0.6 && b.top > boxY) boxY = b.top;
       }
       const floorY = Math.max(g, boxY);
-      const ry = Math.max(floorY, Math.min(y, floorY + 0.8));
+      const ry = flyVeh ? Math.max(floorY, Math.min(y, floorY + 89)) : Math.max(floorY, Math.min(y, floorY + 0.8));
       for (const b of N.boxes) {
         if (b.top > ry + 0.6 && px > b.x0 + 0.05 && px < b.x1 - 0.05 && pz > b.z0 + 0.05 && pz < b.z1 - 0.05) return null;
       }
@@ -447,14 +451,32 @@ export function createPlayer(ctx) {
       self.setRot(yaw + Math.PI);
     }
     self.snapCamera();
-    if (typeof vehicleId === 'string' && vehicleId.startsWith('bike-') && ctx.vehicles && ctx.vehicles.toggleBike && !ctx.vehicles.current) {
-      const style = parseInt(vehicleId.slice(5), 10);
-      if (Number.isInteger(style) && style >= 0 && (!ctx.eco || ctx.eco.owns('bike-' + style))) {
-        const wasFrozen = self.frozen;
-        grounded = true;
-        self.frozen = false;
-        try { ctx.vehicles.toggleBike(style); } catch (e) {} finally { self.frozen = wasFrozen; }
-      }
+    if (typeof vehicleId === 'string' && ctx.vehicles && !ctx.vehicles.current && !self.vehicle) {
+      const wasFrozen = self.frozen;
+      grounded = true;
+      self.frozen = false;
+      try {
+        if (vehicleId.startsWith('bike-') && ctx.vehicles.toggleBike) {
+          const style = parseInt(vehicleId.slice(5), 10);
+          if (Number.isInteger(style) && style >= 0 && (!ctx.eco || ctx.eco.owns('bike-' + style))) {
+            ctx.vehicles.toggleBike(style);
+          }
+        } else if ((vehicleId === 'broom' || vehicleId.startsWith('broom-')) && ctx.brooms && ctx.brooms.summon) {
+          if (!ctx.brooms.own || ctx.brooms.own(vehicleId)) ctx.brooms.summon(vehicleId);
+        } else if (vehicleId === 'balloon' && ctx.vehicles.toggleBalloon) {
+          if (!ctx.eco || ctx.eco.owns('ride-balloon')) ctx.vehicles.toggleBalloon();
+        } else if (vehicleId === 'silver-board' && ctx.silverBoard && ctx.silverBoard.summon) {
+          if (!ctx.eco || ctx.eco.owns('board-bac')) ctx.silverBoard.summon(false);
+        } else if (vehicleId === 'phoenix' && ctx.mounts && ctx.mounts.tamed && ctx.mounts.tamed.has('phoenix')) {
+          const ph = ctx.vehicles.all && ctx.vehicles.all.find(v => v.type === 'phoenix');
+          if (ph) { ph.call = null; ph.group.position.copy(pos); ph.group.rotation.set(0, rot, 0); ctx.vehicles.mount(ph); }
+        } else if (vehicleId.startsWith('mount-') && ctx.mounts && ctx.mounts.tamed) {
+          const kind = vehicleId.slice(6);
+          const m = ctx.vehicles.all && ctx.vehicles.all.find(v => v.type === 'mount' && v.kind === kind && ctx.mounts.tamed.has(v.id));
+          if (m) { m.call = null; m.group.position.copy(pos); m.group.rotation.set(0, rot, 0); ctx.vehicles.mount(m); }
+        }
+      } catch (e) {} finally { self.frozen = wasFrozen; }
+      if (flyVeh && self.vehicle) self.teleport(spot.x, spot.z, spot.y);
     }
     return true;
   };

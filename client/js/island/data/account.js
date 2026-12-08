@@ -29,7 +29,9 @@ const SYNC = k => /^(island|academy|mg|rs)\./.test(k) && !NOSYNC.test(k);
 const EXTRA_EXACT = new Set(['sea.sail', 'sea.talk', 'skills.nudged', 'build.local', 'build.seen', 'sk.ring.best', 'eco.use.seen', 'lighthouse.v1', 'spells.liftOk', 'spells.voice']);
 const EXTRA_PREFIX = /^(village\.(crystals|done|gift|house\.|seed)|sb\.(best|cards|cups|style))/;
 const TRACKED = k => SYNC(k) || EXTRA_EXACT.has(k) || EXTRA_PREFIX.test(k);
-const AUTOSAVE_MS = 34000;
+const EXTRA = k => !SYNC(k) && TRACKED(k);
+const AUTOSAVE_MS = 34000, KEEPALIVE_MAX = 60000;
+const byteLen = s => { try { return new TextEncoder().encode(s).length; } catch (e) { return String(s || '').length * 2; } };
 export const getToken = () => { try { return sessionStorage.getItem(TOK) || localStorage.getItem(TOK) || ''; } catch (e) { return ''; } };
 function setToken(t, name, remember) { try { for (const S of [localStorage, sessionStorage]) { S.removeItem(TOK); S.removeItem(TOKN); } if (t) { const S = remember ? localStorage : sessionStorage; S.setItem(TOK, t); S.setItem(TOKN, name); } } catch (e) {} }
 const tokenName = () => { try { return sessionStorage.getItem(TOKN) || localStorage.getItem(TOKN) || ''; } catch (e) { return ''; } };
@@ -50,18 +52,22 @@ const snapshotCloud = () => {
       if (SYNC(k)) ls[k] = localStorage.getItem(k);
       else if (TRACKED(k)) extra[k] = localStorage.getItem(k);
     }
-    if (Object.keys(extra).length) ls['island.extra'] = JSON.stringify(extra);
+    ls['island.extra'] = JSON.stringify(extra);
   } catch (e) {}
   return ls;
 };
 function restore(ls) {   // tiến độ trên server → máy này; trả về true nếu có thay đổi (cần tải lại trang để các phần đọc lại)
   let changed = false; try {
     const flat = Object.assign({}, ls || {});
+    const hasExtra = typeof flat['island.extra'] === 'string' || Object.keys(flat).some(EXTRA);
     if (typeof flat['island.extra'] === 'string') {
       try { const ex = JSON.parse(flat['island.extra']); if (ex && typeof ex === 'object') Object.assign(flat, ex); } catch (e) {}
       delete flat['island.extra'];
     }
-    for (const k of Object.keys(snapshot())) if (!(k in flat)) { localStorage.removeItem(k); changed = true; }
+    for (const k of Object.keys(snapshot())) {
+      if (EXTRA(k) && !hasExtra) continue;   // tiến độ cũ trên server chưa có island.extra → giữ key EXTRA trên máy để gộp lên
+      if (!(k in flat)) { localStorage.removeItem(k); changed = true; }
+    }
     for (const [k, v] of Object.entries(flat)) if (TRACKED(k) && typeof v === 'string' && localStorage.getItem(k) !== v) { localStorage.setItem(k, v); changed = true; }
   } catch (e) {}
   return changed;
@@ -103,34 +109,58 @@ export function createAccount() {
   const subs = new Set();
   const acc = { name: null, guest: false, profile: null, migrated, cloud: false, online: null, user: null };
   acc.ready = call('/health').then(r => (acc.online = r.status === 200 && !!r.ok)).catch(() => (acc.online = false));
-  const cacheK = n => 'island.cloud.' + n;
-  let pushT = 0, lastAt = 0, dirty = false, cloudDirty = false, lastSnapSig = '';
-  const snapSig = () => {
-    try {
-      const s = snapshot();
-      let out = '';
-      for (const k of Object.keys(s).sort()) out += k + '=' + s[k] + '\n';
-      return out;
-    } catch (e) { return ''; }
-  };
+  const cacheK = n => 'island.cloud.' + n, pendK = n => cacheK(n) + '.pending';
+  const clearPending = n => { try { localStorage.removeItem(pendK(n)); } catch (e) {} };
+  let pushT = 0, lastAt = 0, dirty = false, cloudDirty = false, lastSnap = null;
+  const syncSnap = () => { lastSnap = snapshot(); return lastSnap; };
   const checkSnapDirty = () => {
-    const sig = snapSig();
-    if (sig !== lastSnapSig) { dirty = true; cloudDirty = true; lastSnapSig = sig; return true; }
+    const cur = snapshot();
+    if (!lastSnap) { lastSnap = cur; return false; }
+    const keys = Object.keys(cur);
+    if (keys.length !== Object.keys(lastSnap).length || keys.some(k => cur[k] !== lastSnap[k])) {
+      lastSnap = cur;
+      cloudDirty = true;
+      if (!acc.guest) dirty = true;
+      return true;
+    }
     return false;
   };
   acc.markDirty = (syncCloud = false) => { dirty = true; cloudDirty = true; if (syncCloud && acc.cloud) acc.sync(); };
-  const push = keep => {
+  const push = (keep, viaHide = false) => {
     if (!acc.cloud || !getToken()) return false;
     clearTimeout(pushT); pushT = 0;
-    const body = { profile: acc.profile, ls: snapshotCloud(), at: lastAt = Date.now() };
-    store(cacheK(acc.name) + '.at', lastAt);
-    cloudDirty = false;
-    lastSnapSig = snapSig();
+    const name = acc.name, at = lastAt = Date.now();
+    const body = { profile: acc.profile, ls: snapshotCloud(), at };
+    const payload = JSON.stringify(body);
+    store(cacheK(name), acc.profile);
     if (keep) {
-      try { fetch(API + '/progress', { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() }, body: JSON.stringify(body) }).catch(() => {}); } catch (e) {}
+      if (byteLen(payload) > KEEPALIVE_MAX) {
+        // Vượt giới hạn ~64 KB của keepalive → giữ trên localStorage + đánh dấu pending để đẩy ở lần mở sau
+        store(pendK(name), at);
+        cloudDirty = true;
+        if (viaHide) {
+          call('/progress', body, 'PUT').then(r => {
+            if (r.status === 401) acc.expired();
+            else if (r.status === 200) { clearPending(name); store(cacheK(name) + '.at', at); cloudDirty = false; }
+          });
+        }
+        return false;
+      }
+      store(cacheK(name) + '.at', at);
+      clearPending(name);
+      cloudDirty = false;
+      syncSnap();
+      try { fetch(API + '/progress', { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() }, body: payload }).catch(() => {}); } catch (e) {}
       return true;
     }
-    call('/progress', body, 'PUT').then(r => { if (r.status === 401) acc.expired(); });
+    cloudDirty = false;
+    syncSnap();
+    store(pendK(name), at);
+    call('/progress', body, 'PUT').then(r => {
+      if (r.status === 401) acc.expired();
+      else if (r.status === 200) { clearPending(name); store(cacheK(name) + '.at', at); }
+      else { store(pendK(name), at); cloudDirty = true; }
+    });
     return true;
   };
   acc.sync = () => { cloudDirty = true; clearTimeout(pushT); pushT = setTimeout(() => push(false), 8000); };
@@ -139,10 +169,14 @@ export function createAccount() {
   function enterCloud(u, remember, token) {
     if (token) setToken(token, u.name, remember);
     acc.user = u; acc.cloud = true; const pr = u.progress;
+    const prHasExtra = !!(pr && pr.ls && (typeof pr.ls['island.extra'] === 'string' || Object.keys(pr.ls).some(EXTRA)));
+    const hadLocalExtra = Object.keys(snapshot()).some(EXTRA);
     let reload = false; if (pr && pr.ls) reload = restore(pr.ls); if (pr) store(cacheK(u.name) + '.at', pr.at);
     if (pr && pr.ls && pr.ls['island.hue']) { try { localStorage.setItem('island.hue', pr.ls['island.hue']); } catch (e) {} }
     const prof = Object.assign(newProfile(u.name), (pr && pr.profile) || load(cacheK(u.name)) || {}, { name: u.name });
-    enter(u.name, prof); if (!pr) push(false);
+    delete prof.storage;
+    enter(u.name, prof);
+    if (!pr || (!prHasExtra && hadLocalExtra)) push(false);
     if (reload && !sessionStorage.getItem('island.restored')) { try { sessionStorage.setItem('island.restored', '1'); } catch (e) {} setTimeout(() => location.reload(), 900); return 'reload'; }
     return null;
   }
@@ -150,32 +184,46 @@ export function createAccount() {
   const emit = () => { for (const f of subs) try { f(acc); } catch (e) {} };
   acc.onChange = f => { subs.add(f); return () => subs.delete(f); };
   acc.changed = () => emit();   // economy/wallet.js: báo các phần HUD vẽ lại sau khi ví/cặp đổi
-  acc.save = () => {
+  const storeLocalWithStorage = (a, u, snap) => {
+    u.storage = snap;
+    if (store(KEY, a)) return true;
+    const compact = Object.assign({}, snap);
+    if (compact['island.nature']) {
+      try { const nat = JSON.parse(compact['island.nature']); delete nat.photo; compact['island.nature'] = JSON.stringify(nat); } catch (e) { delete compact['island.nature']; }
+      u.storage = compact;
+      if (store(KEY, a)) return true;
+    }
+    delete compact['island.nature'];
+    u.storage = compact;
+    if (store(KEY, a)) return true;
+    delete u.storage;
+    return store(KEY, a);
+  };
+  acc.save = (withStorage = false) => {
     if (!acc.profile) return false;
     if (acc.beforeSave) try { acc.beforeSave(false); } catch (e) {}
     dirty = false;
     if (!acc.cloud) cloudDirty = false;
-    lastSnapSig = snapSig();
     if (acc.guest) { store(GUEST, acc.profile); return true; }
     if (acc.cloud) { store(cacheK(acc.name), acc.profile); acc.sync(); return true; }
     const a = all();
     if (a.users[acc.name]) {
-      const snap = snapshot();
-      acc.profile.storage = snap;
+      if (acc.profile.storage) delete acc.profile.storage;
       a.users[acc.name].profile = acc.profile;
       a.last = acc.name;
-      if (!store(KEY, a) && snap['island.nature']) {
-        const compact = Object.assign({}, snap);
-        try { const nat = JSON.parse(compact['island.nature']); delete nat.photo; compact['island.nature'] = JSON.stringify(nat); } catch (e) { delete compact['island.nature']; }
-        acc.profile.storage = compact;
-        store(KEY, a);
-      }
+      if (withStorage) storeLocalWithStorage(a, a.users[acc.name], snapshot());
+      else store(KEY, a);
     }
     return true;
   };
-  const enter = (name, profile, guest = false) => { acc.name = name; acc.guest = guest; acc.profile = profile; acc.save(); emit(); };
+  const enter = (name, profile, guest = false) => {
+    if (profile && profile.storage) delete profile.storage;
+    acc.name = name; acc.guest = guest; acc.profile = profile;
+    acc.save(false); syncSnap(); emit();
+  };
   acc.register = async (name, pass, remember = true) => {
     name = String(name || '').trim();
+    if (acc.name && !acc.guest && !acc.cloud && acc.name !== name) acc.save(true);
     if (acc.beforeSave) try { acc.beforeSave(false); } catch (e) {}
     if (await acc.ready) {
       const g = acc.guest ? acc.profile : null, prog = { profile: g ? copyGuestProfile(newProfile(name), g) : null, ls: snapshotCloud() };
@@ -186,39 +234,68 @@ export function createAccount() {
     if (String(pass || '').length < 4) return 'Mật khẩu cần ít nhất 4 ký tự.';
     const a = all(); if (a.users[name]) return 'Tên này đã có người dùng trên máy này. Hãy chọn tên khác hoặc đăng nhập.';
     const salt = newSalt(), g = acc.guest ? acc.profile : load(GUEST), prof = newProfile(name);
-    if (g && acc.guest) { copyGuestProfile(prof, g); prof.storage = snapshot(); }   // đang chơi khách → giữ đồng vàng, đồ, cặp, vị trí & các key rời
-    a.users[name] = { salt, hash: await passHash(pass, salt), profile: prof }; a.last = name; a.remember = remember ? name : null; store(KEY, a);
+    if (g && acc.guest) copyGuestProfile(prof, g);   // đang chơi khách → giữ đồng vàng, đồ, cặp, vị trí & các key rời
+    a.users[name] = { salt, hash: await passHash(pass, salt), profile: prof, storage: snapshot() }; a.last = name; a.remember = remember ? name : null; store(KEY, a);
     if (acc.guest) try { localStorage.removeItem(GUEST); } catch (e) {}
     enter(name, prof); return null;
   };
   acc.login = async (name, pass, remember = true) => {
     name = String(name || '').trim(); const a = all(), u = a.users[name];
+    if (acc.name && !acc.guest && !acc.cloud && acc.name !== name) acc.save(true);
     if (await acc.ready) {
       const r = await call('/auth/login', { name, pass });
       if (r.status === 404 && u && await passHash(String(pass || ''), u.salt) === u.hash) {   // tài khoản cũ chỉ có trên máy này → chuyển lên server, giữ nguyên tiến độ
         if (String(pass).length < 6) return 'Tài khoản cũ cần đổi mật khẩu dài hơn: hãy "Tạo tài khoản" mới với mật khẩu ≥ 6 ký tự.';
-        if (u.profile && u.profile.storage) restore(u.profile.storage);
-        const g = await call('/auth/register', { name, pass, progress: { profile: u.profile, ls: snapshotCloud() } }); if (g.error) return g.error;
+        const st = u.storage || (u.profile && u.profile.storage);
+        if (st) restore(st);
+        const prof = Object.assign(newProfile(name), u.profile || {}); delete prof.storage;
+        const g = await call('/auth/register', { name, pass, progress: { profile: prof, ls: snapshotCloud() } }); if (g.error) return g.error;
         enterCloud(g.user, remember, g.token); return null;
       }
       if (r.error) return r.error; return enterCloud(r.user, remember, r.token);
     }
     if (!u) return 'Không tìm thấy tài khoản này. Hãy bấm "Tạo tài khoản".';
     if (await passHash(String(pass || ''), u.salt) !== u.hash) return 'Sai mật khẩu.';
+    const prevLast = a.last;
     a.last = name; a.remember = remember ? name : null; store(KEY, a);
-    if (u.profile && u.profile.storage) restore(u.profile.storage);
-    enter(name, Object.assign(newProfile(name), u.profile || {})); return null;
+    const st = u.storage || (u.profile && u.profile.storage);
+    if (st && (prevLast !== name || !Object.keys(snapshot()).length)) restore(st);
+    const prof = Object.assign(newProfile(name), u.profile || {}); delete prof.storage;
+    enter(name, prof); return null;
   };
-  acc.playGuest = () => enter('Khách', Object.assign(newProfile('Khách'), load(GUEST) || {}, { name: 'Khách' }), true);
-  acc.logout = () => { if (acc.cloud) { if (acc.beforeSave) try { acc.beforeSave(false); } catch (e) {} push(true); call('/auth/logout', {}); setToken(null); acc.cloud = false; acc.user = null; acc.name = null; acc.profile = null; dirty = cloudDirty = false; emit(); return; } const a = all(); if (a.remember) { a.remember = null; store(KEY, a); } acc.save(); acc.name = null; acc.guest = false; acc.profile = null; dirty = cloudDirty = false; emit(); };
+  acc.playGuest = () => {
+    if (acc.name && !acc.guest && !acc.cloud) acc.save(true);
+    return enter('Khách', Object.assign(newProfile('Khách'), load(GUEST) || {}, { name: 'Khách' }), true);
+  };
+  acc.logout = () => {
+    if (acc.cloud) { if (acc.beforeSave) try { acc.beforeSave(false); } catch (e) {} push(true); call('/auth/logout', {}); setToken(null); acc.cloud = false; acc.user = null; acc.name = null; acc.profile = null; dirty = cloudDirty = false; emit(); return; }
+    const a = all(); if (a.remember) { a.remember = null; store(KEY, a); }
+    acc.save(!acc.guest);
+    acc.name = null; acc.guest = false; acc.profile = null; dirty = cloudDirty = false; emit();
+  };
   acc.resume = () => {
     const tn = getToken() && tokenName();
     if (tn) {   // đã lưu đăng nhập server: vào ngay bằng bản lưu trên máy, kiểm tra token & lấy tiến độ mới ở nền
       acc.cloud = true; enter(tn, Object.assign(newProfile(tn), load(cacheK(tn)) || {}, { name: tn }));
-      call('/me').then(r => { if (r.status === 401) { acc.expired(); acc.onExpired && acc.onExpired(); } else if (r.user) { acc.user = r.user; const pr = r.user.progress; if (pr && pr.at > (load(cacheK(tn) + '.at') || 0) && pr.at > lastAt) { enterCloud(r.user, true); } emit(); } });
+      const pendAt = load(pendK(tn)) || 0;
+      if (pendAt) { lastAt = Math.max(lastAt, pendAt); push(false); }
+      call('/me').then(r => {
+        if (r.status === 401) { acc.expired(); acc.onExpired && acc.onExpired(); }
+        else if (r.user) {
+          acc.user = r.user; const pr = r.user.progress;
+          const localAt = Math.max(load(cacheK(tn) + '.at') || 0, load(pendK(tn)) || 0, lastAt);
+          if (pr && pr.at > localAt) { clearPending(tn); enterCloud(r.user, true); }
+          else if (load(pendK(tn))) { push(false); }
+          emit();
+        }
+      });
       return true;
     }
-    const a = all(), u = a.remember && a.users[a.remember]; if (!u) return false; if (u.profile && u.profile.storage) restore(u.profile.storage); enter(a.remember, Object.assign(newProfile(a.remember), u.profile || {})); return true; };   // "Lưu đăng nhập": vào thẳng
+    const a = all(), u = a.remember && a.users[a.remember]; if (!u) return false;
+    const st = u.storage || (u.profile && u.profile.storage);
+    if (st && (a.last !== a.remember || !Object.keys(snapshot()).length)) restore(st);
+    const prof = Object.assign(newProfile(a.remember), u.profile || {}); delete prof.storage;
+    enter(a.remember, prof); return true; };   // "Lưu đăng nhập": vào thẳng
   // "Nhớ tên đăng nhập": lưu riêng tên (không lưu mật khẩu) → lần sau ô tên đã điền sẵn
   const NK = 'island.rememberName';
   acc.lastName = () => { try { const v = localStorage.getItem(NK); return v != null ? v : (all().last || ''); } catch (e) { return ''; } };
@@ -243,22 +320,24 @@ export function createAccount() {
   Object.defineProperty(acc, 'avatar', { get: () => acc.profile && acc.profile.avatar || null });
   acc.setAvatar = a => { if (!acc.profile) return false; acc.profile.avatar = { ...a, at: Date.now() }; acc.save(); emit(); return true; };
   // Chuẩn hoá helper ctx.storage gom mọi key tiến độ rời (island.eggs, island.dex, island.quests…) + autosave 34 s (chỉ ghi khi dirty) + lưu ngay khi đóng/ẩn tab
-  const flush = (keep = true) => {
+  const flush = (keep = true, viaHide = false) => {
     if (!acc.profile) return false;
     if (acc.beforeSave) try { if (acc.beforeSave(false)) { dirty = true; cloudDirty = true; } } catch (e) {}
     checkSnapDirty();
-    const saved = dirty ? acc.save() : false;
-    const pushed = acc.cloud && (cloudDirty || pushT) ? push(keep) : false;
+    const needLocalStorage = !acc.guest && !acc.cloud;
+    const saved = (dirty || needLocalStorage) ? acc.save(needLocalStorage) : false;
+    const pushed = acc.cloud && (cloudDirty || pushT || load(pendK(acc.name))) ? push(keep, viaHide) : false;
     return saved || pushed;
   };
   acc.autosaveTick = () => {
     if (!acc.profile) return false;
     if (acc.beforeSave) try { if (acc.beforeSave(false)) { dirty = true; cloudDirty = true; } } catch (e) {}
-    checkSnapDirty();
-    if (!dirty) return false;
-    const saved = acc.save();
-    if (saved && acc.cloud && cloudDirty) push(false);
-    return saved;
+    const snapChanged = checkSnapDirty();
+    if (!dirty && !(acc.cloud && (cloudDirty || snapChanged))) return false;
+    const saved = dirty ? acc.save(false) : false;
+    syncSnap();
+    const pushed = acc.cloud && cloudDirty ? push(false) : false;
+    return saved || pushed;
   };
   acc.storage = {
     get(k, fallback = null) {
@@ -270,12 +349,18 @@ export function createAccount() {
     },
     set(k, val) {
       try { localStorage.setItem(k, typeof val === 'string' ? val : JSON.stringify(val)); } catch (e) { return false; }
-      if (TRACKED(k)) acc.markDirty(true);
+      if (TRACKED(k)) {
+        if (lastSnap) { try { lastSnap[k] = localStorage.getItem(k); } catch (e) {} }
+        acc.markDirty(true);
+      }
       return true;
     },
     remove(k) {
       try { localStorage.removeItem(k); } catch (e) {}
-      if (TRACKED(k)) acc.markDirty(true);
+      if (TRACKED(k)) {
+        if (lastSnap) delete lastSnap[k];
+        acc.markDirty(true);
+      }
     },
     has(k) { try { return localStorage.getItem(k) !== null; } catch (e) { return false; } },
     keys: () => Object.keys(snapshot()),
@@ -283,13 +368,13 @@ export function createAccount() {
     snapshotCloud,
     restore,
     flush,
-    isDirty: () => { checkSnapDirty(); return dirty || cloudDirty; },
+    isDirty: () => { if (!acc.guest) checkSnapDirty(); return dirty || (acc.cloud && cloudDirty); },
     markDirty: (syncCloud = true) => acc.markDirty(syncCloud),
   };
   setInterval(() => acc.autosaveTick(), AUTOSAVE_MS);
-  addEventListener('pagehide', () => flush(true));
-  addEventListener('beforeunload', () => flush(true));
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(true); });
+  addEventListener('pagehide', () => flush(true, false));
+  addEventListener('beforeunload', () => flush(true, false));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(true, true); });
   // hằng ngày từ server (sự kiện): thưởng xu + điểm nhà Tứ Linh (cùng cách tính tuần với academy/houses.js)
   acc.addHousePts = n => { const h = acc.profile && acc.profile.house; if (!h || !h.id) return; const w = Math.floor((Date.now() + 4 * 864e5) / (7 * 864e5)); if (h.week !== w) { h.week = w; h.pts = 0; } h.pts = (h.pts | 0) + n; h.total = (h.total | 0) + n; acc.save(); emit(); };
   return acc;
