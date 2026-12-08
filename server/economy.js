@@ -57,11 +57,13 @@ module.exports = function setupEconomy(api, o) {
     }
     const it = ITEM[id]; if (!it || !it.price) return res.status(404).json({ error: 'Không có món này.' });
     if (w.own.includes(id)) return res.json({ wallet: out(w), already: true });
-    const cur = b.cur === 'gem' ? 'gem' : 'gold', price = it.price[cur];
-    if (!(price >= 0) || it.price[cur] == null) return res.status(400).json({ error: cur === 'gem' ? 'Món này mua bằng đồng vàng.' : 'Món đặc biệt này chỉ đổi bằng kim cương hồng.' });
+    const cur = b.cur === 'gem' ? 'gem' : 'gold', basePrice = it.price[cur];
+    if (!(basePrice >= 0) || it.price[cur] == null) return res.status(400).json({ error: cur === 'gem' ? 'Món này mua bằng đồng vàng.' : 'Món đặc biệt này chỉ đổi bằng kim cương hồng.' });
+    const promo = b.promo === 'cart' && cur === 'gold' && it.tab !== 'use' && basePrice > 5 && id !== 'bike-0';
+    const price = promo ? Math.max(3, Math.round(basePrice / 1.618033988749895)) : basePrice;
     const bal = cur === 'gem' ? w.gems : w.gold; if (bal < price) return res.status(400).json({ error: cur === 'gem' ? 'Chưa đủ kim cương hồng.' : 'Chưa đủ đồng vàng.', wallet: out(w) });
     if (cur === 'gem') w.gems -= price; else w.gold -= price;
-    w.own.push(id); log(w, { k: 'buy', id, [cur]: price }); save(u); res.json({ wallet: out(w) });
+    w.own.push(id); log(w, { k: promo ? 'buy-promo' : 'buy', id, [cur]: price }); save(u); res.json({ wallet: out(w) });
   });
   // gọi từ billing.js khi đơn kim cương đã thanh toán (IPN có chữ ký) hoặc chủ game tặng
   function grantGems(uid, n, why) {

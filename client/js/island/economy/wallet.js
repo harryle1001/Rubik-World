@@ -114,23 +114,25 @@ export function createWallet(ctx) {
 
   // ---------- mua ----------
   // id trong catalog, cur 'gold' | 'gem' → { ok, error }
-  async function buy(id, cur) {
+  async function buy(id, cur, opts = {}) {
     const p = P(); if (!p) return { error: 'Hãy đăng nhập hoặc chơi khách để có ví.' };
     const it = ITEM[id]; if (!it || !it.price) return { error: 'Không có món này.' };
     if (owns(id)) return { ok: true, already: true };
-    cur = cur || (it.price.gem != null ? 'gem' : 'gold'); const price = it.price[cur];
-    if (price == null) return { error: cur === 'gem' ? 'Món này mua bằng đồng vàng.' : 'Món đặc biệt này chỉ đổi bằng kim cương hồng.' };
+    cur = cur || (it.price.gem != null ? 'gem' : 'gold'); const basePrice = it.price[cur];
+    if (basePrice == null) return { error: cur === 'gem' ? 'Món này mua bằng đồng vàng.' : 'Món đặc biệt này chỉ đổi bằng kim cương hồng.' };
+    const promo = !!(opts && opts.promo === 'cart' && cur === 'gold' && it.tab !== 'use' && basePrice > 5 && id !== 'bike-0');
+    const price = promo ? Math.max(3, Math.round(basePrice / 1.618033988749895)) : basePrice;
     if ((cur === 'gem' ? gems() : gold()) < price) return { error: cur === 'gem' ? 'Chưa đủ kim cương hồng — nhờ bố mẹ nạp qua cổng phụ huynh nhé.' : `Chưa đủ đồng vàng (cần ${price}, em có ${gold()}). Học, làm nhiệm vụ, chơi mini game, khám phá để kiếm thêm!` };
     if (online()) {
       if (pend) { clearTimeout(syncT); await sync(); }
-      const r = await acc.api('/wallet/buy', { id, cur }); if (r.error) { if (r.wallet) fromServer(r.wallet); return { error: r.error }; }
+      const r = await acc.api('/wallet/buy', promo ? { id, cur, promo: 'cart' } : { id, cur }); if (r.error) { if (r.wallet) fromServer(r.wallet); return { error: r.error }; }
       fromServer(r.wallet);
     } else {
       if (cur === 'gem') return { error: 'Kim cương hồng cần tài khoản và kết nối máy chủ.' }; p.money -= price;
       p.own.push(id); acc.save();
     }
     grant(it); render(); acc.changed();
-    ctx.sfx && ctx.sfx('ok'); return { ok: true };
+    ctx.sfx && ctx.sfx('ok'); return { ok: true, price };
   }
   // đồ mặc / thú cưng / chổi dùng chung kho của academy/wear.js (Phố Phép Thuật) → đồng bộ để cả hai nơi đều thấy
   function grant(it) {

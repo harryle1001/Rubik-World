@@ -12,7 +12,8 @@ import { pickQuestions } from './quiz-data.js';
 
 const N_RING = 8, RACE_R = 55;
 const FIRST_WAIT_MIN = 89, FIRST_WAIT_MAX = 144;   // sự kiện đầu tiên sau 1,5–2,4 phút vào chơi
-const WAIT_MIN = 480, WAIT_MAX = 600;              // chu kỳ lặp lại 8–10 phút (≤ 10 phút luôn có ≥ 1 sự kiện)
+const CYCLE_MIN = 450, CYCLE_MAX = 560;            // chu kỳ giữa 2 lần bắt đầu 7,5–9,3 phút (bảo đảm ≤ 600s luôn có ≥ 1 sự kiện)
+const MIN_GAP_AFTER_STOP = 34;                     // tối thiểu giữa lúc kết thúc sự kiện trước và bắt đầu sự kiện sau
 const N_SHARDS = 5, N_UPDRAFTS = 3, RING_PER_UP = 3;
 const LOCAL_META = {
   meteor:  { ic: '🌠', title: 'Mưa sao băng rơi mảnh sao', dur: 233 },
@@ -30,7 +31,7 @@ export function createEvents(ctx) {
   // ---------- hình khối dùng chung cho sự kiện cuối tuần ----------
   const chestM = new THREE.InstancedMesh(new THREE.BoxGeometry(1.3, 0.8, 0.8), new THREE.MeshStandardMaterial({ color: '#d9a43a', emissive: '#7a4a0a', emissiveIntensity: 0.8 }), 13);
   const beamM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.34, 0.55, 21, 8, 1, true), new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: 0.38, depthWrite: false, side: THREE.DoubleSide }), 13);
-  chestM.count = beamM.count = 0; chestM.frustumCulled = beamM.frustumCulled = false; scene.add(chestM, beamM);
+  chestM.count = beamM.count = 0; chestM.visible = beamM.visible = false; chestM.frustumCulled = beamM.frustumCulled = false; scene.add(chestM, beamM);
   const ringG = new THREE.TorusGeometry(3, 0.21, 8, 34), ringOn = new THREE.MeshBasicMaterial({ color: '#ffd36e' }), ringOff = new THREE.MeshBasicMaterial({ color: '#7fd3ff', transparent: true, opacity: 0.55 }), ringDone = new THREE.MeshBasicMaterial({ color: '#3fb8a8', transparent: true, opacity: 0.3 });
   const broom = new THREE.Group(); { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 6), new THREE.MeshStandardMaterial({ color: '#8a5a2b' })); st.rotation.z = Math.PI / 2; const br = new THREE.Mesh(new THREE.ConeGeometry(0.21, 0.55, 8), new THREE.MeshStandardMaterial({ color: '#d9b45a' })); br.rotation.z = -Math.PI / 2; br.position.x = -0.95; broom.add(st, br); broom.position.set(0, 0.55, 0); broom.rotation.y = Math.PI / 2; }
   const o = new THREE.Object3D();
@@ -46,7 +47,8 @@ export function createEvents(ctx) {
   }
   function drawChests() {
     let n = 0; for (const c of chests) if (!c.got) { o.position.set(c.x, c.y + 0.4, c.z); o.rotation.set(0, c.id * 2.4, 0); o.scale.setScalar(1); o.updateMatrix(); chestM.setMatrixAt(n, o.matrix); o.position.y = c.y + 10.5; o.rotation.set(0, 0, 0); o.updateMatrix(); beamM.setMatrixAt(n, o.matrix); n++; }
-    chestM.count = beamM.count = n; chestM.instanceMatrix.needsUpdate = beamM.instanceMatrix.needsUpdate = true;
+    chestM.count = beamM.count = n; chestM.visible = beamM.visible = n > 0;
+    if (n > 0) chestM.instanceMatrix.needsUpdate = beamM.instanceMatrix.needsUpdate = true;
   }
   let asking = false;
   function ask(c) {   // học lồng vào chơi: đúng 1 câu mới mở được rương
@@ -69,7 +71,7 @@ export function createEvents(ctx) {
   function raceHud(t) { let el = document.getElementById('evRace'); if (!t) { el && el.remove(); return; } if (!el) { el = document.createElement('div'); el.id = 'evRace'; el.style.cssText = 'position:fixed;z-index:27;left:50%;transform:translateX(-50%);top:calc(max(13px,env(safe-area-inset-top)) + 55px);padding:5px 21px;border-radius:13px;background:#1b1626cc;color:#ffd36e;font:800 21px system-ui;pointer-events:none'; document.body.appendChild(el); } el.textContent = t; }
 
   function apply(d) {
-    ev = d; for (const r of rings) scene.remove(r.m); rings = []; chestM.count = beamM.count = 0; chests = [];
+    ev = d; for (const r of rings) scene.remove(r.m); rings = []; chestM.count = beamM.count = 0; chestM.visible = beamM.visible = false; chests = [];
     if (race) { ctx.player.root.remove(broom); race = null; raceHud(null); }
     if (!d || !d.kind) return;
     if (d.kind === 'treasure') { buildChests(); ctx.toast(`🧰 <b>Săn kho báu</b> bắt đầu! Tìm ${d.n - d.claimed.length} rương có cột sáng vàng trên đảo.`, 6000); }
@@ -144,12 +146,14 @@ export function createEvents(ctx) {
 
   // ---------- trạng thái sự kiện động cục bộ ----------
   const localEv = {
-    active: false, kind: null, title: '', icon: '', startedAt: 0, elapsed: 0, duration: 0,
+    active: false, kind: null, title: '', icon: '', startedAt: 0, startedPlayAt: 0, elapsed: 0, duration: 0,
     x: 0, z: 0, progress: 0, total: 1, claimed: false,
     shards: [], updrafts: [], cartDeals: [], giftClaimed: false,
   };
+  let playSec = 0;
   let waitT = FIRST_WAIT_MIN + Math.random() * (FIRST_WAIT_MAX - FIRST_WAIT_MIN);
-  let lastKind = null, history = [], tempThermals = [], cartModal = null, frozenBefore = false;
+  let nextTriggerAt = waitT;
+  let lastKind = null, history = [], tempThermals = [], cartModal = null, frozenBefore = false, rsModalBefore = false;
   let mapMarker = null, chipT = 0, glideAskAt = 0, meteorShowerT = 0;
 
   // Lớp vẽ vòng sáng nhấp nháy + đếm ngược sự kiện trên world-map.js / minimap (phối hợp với mapPlaces)
@@ -221,13 +225,13 @@ export function createEvents(ctx) {
     if (!shards.length) return false;
     localEv.shards = shards; localEv.total = shards.length; localEv.progress = 0;
     localEv.x = shards[0].x; localEv.z = shards[0].z;
-    drawShards(0);
+    drawShards(0, true);
     meteorShowerT = 13;
     if (ctx.skyshow && ctx.skyshow.spawn) { ctx.skyshow.spawn(true); ctx.skyshow.spawn(false); }
     ctx.toast && ctx.toast(`🌠 <b>Mưa sao băng cục bộ!</b> ${shards.length} <b>Mảnh sao lấp lánh</b> vừa rơi trên đảo — lại gần để nhặt & nhận 🪙/XP!`, 6500);
     return true;
   }
-  function drawShards(t) {
+  function drawShards(t, updateBounds = false) {
     let n = 0;
     for (const s of localEv.shards) if (!s.got) {
       o.position.set(s.x, s.y + 0.9 + Math.sin(t * 2.6 + s.id) * 0.21, s.z);
@@ -240,7 +244,11 @@ export function createEvents(ctx) {
     shardM.visible = shardBeam.visible = n > 0;
     if (n > 0) {
       shardM.instanceMatrix.needsUpdate = shardBeam.instanceMatrix.needsUpdate = true;
-      shardM.computeBoundingSphere(); shardBeam.computeBoundingSphere();
+      if (updateBounds) {
+        shardM.computeBoundingSphere(); shardBeam.computeBoundingSphere();
+        if (shardM.boundingSphere) shardM.boundingSphere.radius += 1;
+        if (shardBeam.boundingSphere) shardBeam.boundingSphere.radius += 1;
+      }
     }
   }
   function collectShard(s) {
@@ -248,7 +256,7 @@ export function createEvents(ctx) {
     s.got = true; localEv.progress++;
     const pos = new THREE.Vector3(s.x, s.y + 1, s.z);
     grantReward(5, 8, pos, 'pickup');
-    drawShards(localEv.elapsed);
+    drawShards(localEv.elapsed, true);
     const left = localEv.shards.find(q => !q.got);
     if (left) {
       localEv.x = left.x; localEv.z = left.z; syncMapMarker();
@@ -303,17 +311,27 @@ export function createEvents(ctx) {
     ctx.toast && ctx.toast('🛒 <b>Xe hàng khuyến mãi (-38%)</b> vừa ghé Quảng trường Trường Rubik! Lại gần bấm <b>E</b> để nhận quà & mua đồ giảm giá.', 6500);
     return true;
   }
+  function hasOtherModal() {
+    return !!(
+      (ctx.shop && ctx.shop.isOpen) ||
+      (ctx.backpack && ctx.backpack.isOpen) ||
+      (ctx.worldMap && ctx.worldMap.open) ||
+      document.querySelector('#luScr, #stBook:not([hidden]), #ecoShop, .ecoSheet, #dstWish, #dstBreath, #rwQ, #schoolMenu, #accBox:not([hidden])')
+    );
+  }
   function closeCartModal() {
     if (!cartModal) return;
     cartModal.remove(); cartModal = null;
-    document.body.classList.remove('rs-modal');
-    ctx.player.frozen = frozenBefore;
+    if (!rsModalBefore && !hasOtherModal()) {
+      document.body.classList.remove('rs-modal');
+      ctx.player.frozen = frozenBefore;
+    }
+    rsModalBefore = false;
   }
-  function buyCartDeal(d) {
-    if (d.bought) return;
+  async function buyCartDeal(d) {
+    if (d.bought || d.buying) return;
     const eco = ctx.eco, acc = ctx.account, it = d.it;
     if (!acc || !acc.profile) { ctx.toast && ctx.toast('🛒 Hãy vào chơi (Khách hoặc Tài khoản) để mua hàng nhé!', 3500); return; }
-    const online = eco && eco.online;
     if (it.tab === 'use') {
       if ((acc.coins | 0) < d.sale || !acc.addCoins(-d.sale)) { ctx.toast && ctx.toast(`🪙 Cần <b>${d.sale}</b> đồng vàng.`, 3000); return; }
       ctx.wear && ctx.wear.addItem && ctx.wear.addItem(it.id, it.pack || 1);
@@ -321,15 +339,24 @@ export function createEvents(ctx) {
       ctx.toast && ctx.toast(`🎁 Đã mua giảm giá <b>${it.icon} ${it.name} ×${it.pack || 1}</b> chỉ ${d.sale} 🪙!`, 4000);
       return;
     }
-    if (online) {
-      if ((acc.coins | 0) < d.orig) { ctx.toast && ctx.toast(`🪙 Chế độ online cần đủ ${d.orig} 🪙 để máy chủ xác nhận trước khi hoàn ${d.orig - d.sale} 🪙.`, 4500); return; }
-      eco.buy(it.id).then(r => {
-        if (r && r.ok) { acc.addCoins(d.orig - d.sale); d.bought = true; renderCartModal(); ctx.toast && ctx.toast(`🎉 Mua <b>${it.icon} ${it.name}</b> giá ưu đãi ${d.sale} 🪙!`, 4000); }
-        else ctx.toast && ctx.toast(r && r.error ? r.error : 'Không mua được.', 3500);
-      });
+    if ((acc.coins | 0) < d.sale) { ctx.toast && ctx.toast(`🪙 Cần <b>${d.sale}</b> đồng vàng.`, 3000); return; }
+    if (eco && eco.buy) {
+      d.buying = true;
+      try {
+        const r = await eco.buy(it.id, 'gold', { promo: 'cart' });
+        if (r && r.ok) {
+          d.bought = true;
+          ctx.juice && ctx.juice('unlock', { text: it.icon });
+          ctx.toast && ctx.toast(`🎉 Đã mở khoá <b>${it.icon} ${it.name}</b> giá ưu đãi <b>${d.sale} 🪙</b> (tiết kiệm ${d.orig - d.sale} 🪙)!`, 4500);
+        } else {
+          ctx.toast && ctx.toast(r && r.error ? r.error : 'Không mua được.', 3500);
+        }
+      } finally {
+        d.buying = false;
+      }
       return;
     }
-    if ((acc.coins | 0) < d.sale || !acc.addCoins(-d.sale)) { ctx.toast && ctx.toast(`🪙 Cần <b>${d.sale}</b> đồng vàng.`, 3000); return; }
+    if (!acc.addCoins(-d.sale)) { ctx.toast && ctx.toast(`🪙 Cần <b>${d.sale}</b> đồng vàng.`, 3000); return; }
     if (!Array.isArray(acc.profile.own)) acc.profile.own = [];
     if (!acc.profile.own.includes(it.id)) acc.profile.own.push(it.id);
     const W = ctx.wear;
@@ -354,13 +381,14 @@ export function createEvents(ctx) {
   }
   function openCartModal() {
     if (cartModal) return;
+    rsModalBefore = document.body.classList.contains('rs-modal');
     frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
     document.body.classList.add('rs-modal');
     cartModal = document.createElement('div'); cartModal.id = 'evCartModal';
     cartModal.innerHTML = '<div class="card"></div>';
     document.body.appendChild(cartModal);
     renderCartModal();
-    cartModal.addEventListener('click', e => {
+    cartModal.addEventListener('click', async e => {
       if (e.target === cartModal) return closeCartModal();
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.a === 'close') return closeCartModal();
@@ -372,7 +400,7 @@ export function createEvents(ctx) {
       }
       if (b.dataset.deal != null) {
         const d = localEv.cartDeals[+b.dataset.deal];
-        if (d) { buyCartDeal(d); renderCartModal(); }
+        if (d) { await buyCartDeal(d); renderCartModal(); }
       }
     });
   }
@@ -393,11 +421,11 @@ export function createEvents(ctx) {
     tempThermals = list.map(u => ({ x: u.x, z: u.z, y0: u.y, top: u.y + 55, r: 8, pow: 8, kind: 'ridge', _ev: true }));
     if (ctx.glider && Array.isArray(ctx.glider.thermals)) ctx.glider.thermals.push(...tempThermals);
     if (ctx.weather && ctx.weather.setEventWind) ctx.weather.setEventWind(0.786, LOCAL_META.updraft.dur);
-    drawUpdrafts(0);
+    drawUpdrafts(0, true);
     ctx.toast && ctx.toast(`🪁 <b>Cột gió lốc diều lượn!</b> ${list.length} cột gió xoáy đang bốc lên trên đảo — bước vào hoặc bung diều lượn để nhận 🪙/XP!`, 6500);
     return true;
   }
-  function drawUpdrafts(t) {
+  function drawUpdrafts(t, updateBounds = false) {
     let n = 0;
     for (const u of localEv.updrafts) {
       for (let k = 0; k < RING_PER_UP; k++) {
@@ -410,7 +438,13 @@ export function createEvents(ctx) {
       }
     }
     updraftM.count = n; updraftM.visible = n > 0;
-    if (n > 0) { updraftM.instanceMatrix.needsUpdate = true; updraftM.computeBoundingSphere(); }
+    if (n > 0) {
+      updraftM.instanceMatrix.needsUpdate = true;
+      if (updateBounds) {
+        updraftM.computeBoundingSphere();
+        if (updraftM.boundingSphere) updraftM.boundingSphere.radius += 2;
+      }
+    }
   }
   function rideUpdraft(u) {
     if (!localEv.active || localEv.kind !== 'updraft') return;
@@ -437,6 +471,7 @@ export function createEvents(ctx) {
       } else {
         grantReward(8, 13, pos, 'unlock');
         ctx.toast && ctx.toast('🏆 Đã chinh phục tất cả <b>Cột gió lốc</b>! Thưởng thêm +8 🪙 +13 XP.', 5500);
+        stopLocal('completed');
       }
     }
   }
@@ -457,7 +492,7 @@ export function createEvents(ctx) {
     chip.hidden = true;
     syncMapMarker();
     if (reason === 'timeout') ctx.toast && ctx.toast(`${localEv.icon} Sự kiện <b>${localEv.title}</b> đã kết thúc.`, 4000);
-    waitT = WAIT_MIN + Math.random() * (WAIT_MAX - WAIT_MIN);
+    waitT = Math.max(MIN_GAP_AFTER_STOP, nextTriggerAt - playSec);
   }
 
   function pickLocalKind() {
@@ -476,18 +511,20 @@ export function createEvents(ctx) {
     const meta = LOCAL_META[k];
     Object.assign(localEv, {
       active: true, kind: k, title: meta.title, icon: meta.ic,
-      startedAt: Date.now(), elapsed: 0, duration: meta.dur,
+      startedAt: Date.now(), startedPlayAt: playSec, elapsed: 0, duration: meta.dur,
       progress: 0, total: 1, claimed: false,
       shards: [], updrafts: [], cartDeals: [], giftClaimed: false,
     });
+    const cycleSpan = CYCLE_MIN + Math.random() * (CYCLE_MAX - CYCLE_MIN);
+    nextTriggerAt = playSec + cycleSpan;
     let ok = false;
     if (k === 'meteor') ok = startMeteor();
     else if (k === 'pod') ok = startPod();
     else if (k === 'cart') ok = startCart();
     else if (k === 'updraft') ok = startUpdraft();
-    if (!ok) { localEv.active = false; waitT = 34; return false; }
+    if (!ok) { localEv.active = false; waitT = 34; nextTriggerAt = playSec + waitT; return false; }
     lastKind = k;
-    history.push({ kind: k, at: Date.now(), day: new Date().getDay() });
+    history.push({ kind: k, at: Date.now(), playAt: +playSec.toFixed(2), day: new Date().getDay() });
     syncMapMarker();
     chip.textContent = `${localEv.icon} ${localEv.title} · ${Math.ceil(localEv.duration)}s`;
     chip.hidden = false;
@@ -497,7 +534,7 @@ export function createEvents(ctx) {
   // Hỗ trợ kiểm thử tự động qua URL ?localevent=meteor|pod|cart|updraft
   const urlEv = new URLSearchParams(location.search).get('localevent');
   let pendingUrlEv = LOCAL_META[urlEv] ? urlEv : null;
-  if (pendingUrlEv) waitT = 1.5;
+  if (pendingUrlEv) { waitT = 1.5; nextTriggerAt = playSec + waitT; }
 
   let t = 0;
   function update(dt) {
@@ -523,9 +560,11 @@ export function createEvents(ctx) {
 
     // 2) Bộ sinh & cập nhật sự kiện động cục bộ (chạy cả ngày thường & offline)
     const busyUi = document.body.classList.contains('st-cut') || document.body.classList.contains('rs-modal') || !!(ctx.mg && ctx.mg.active) || !!(ctx.intro && ctx.intro.open) || !!(ctx.opening && ctx.opening.active);
-    const ready = ctx.school && ctx.school.ready && (!ctx.loading || !ctx.loading.veil) && ctx.account && ctx.account.profile && !busyUi;
+    const baseReady = !!(ctx.school && ctx.school.ready && (!ctx.loading || !ctx.loading.veil) && ctx.account && ctx.account.profile);
+    if (baseReady) playSec += dt;
     if (!localEv.active) {
-      if (ready && (waitT -= dt) <= 0) { const k = pendingUrlEv; pendingUrlEv = null; triggerLocal(k || undefined); }
+      if (baseReady) waitT = Math.max(0, waitT - dt);
+      if (baseReady && !busyUi && waitT <= 0) { const k = pendingUrlEv; pendingUrlEv = null; triggerLocal(k || undefined); }
       return;
     }
 
@@ -576,11 +615,13 @@ export function createEvents(ctx) {
     update,
     triggerLocal,
     stopLocal,
-    setWait: s => { waitT = Math.max(0, Number(s) || 0); },
+    setWait: s => { waitT = Math.max(0, Number(s) || 0); nextTriggerAt = playSec + waitT; },
     get waitLeft() { return Math.max(0, waitT); },
+    get playSec() { return playSec; },
     get local() {
       return {
         active: localEv.active, kind: localEv.kind, title: localEv.title, icon: localEv.icon,
+        startedAt: localEv.startedAt, startedPlayAt: localEv.startedPlayAt,
         x: localEv.x, z: localEv.z, elapsed: localEv.elapsed, duration: localEv.duration,
         remaining: Math.max(0, localEv.duration - localEv.elapsed),
         progress: localEv.progress, total: localEv.total, claimed: localEv.claimed,
