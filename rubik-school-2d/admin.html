@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Bảng Chủ Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Bảng điều khiển: danh sách người chơi 61.8% · khung gửi quà 38.2%. Thang φ: 6 10 16 26 42 */
+:root{
+  --phi:1.61803;--s1:6px;--s2:10px;--s3:16px;--s4:26px;--s5:42px;
+  --t1:10px;--t2:13px;--t3:16px;--t4:26px;
+  --f-disp:'Baloo 2',system-ui,sans-serif;--f-body:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;--f-mono:'JetBrains Mono',ui-monospace,monospace;
+  --bg:#f1f4f8;--panel:#fff;--fg:#141c2b;--muted:#5d6878;--line:#d9e0e8;--accent:#1e6fe0;--accent-fg:#fff;--gold:#e8a21c;--ok:#1f9d55;--bad:#d1342a;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#0e141c;--panel:#16202b;--fg:#e6edf4;--muted:#93a1b0;--line:#283646;--accent:#5a9bff;--accent-fg:#0e141c;--gold:#f0b54a;--ok:#4cc985;--bad:#ff6b60;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 var(--t2)/1.618 var(--f-body);padding:var(--s4) max(16px,env(safe-area-inset-right,0px)) var(--s4) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:var(--s3)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3)}
+h1{font:800 var(--t4)/1.1 var(--f-disp);margin:0}
+.sub{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:61.8fr 38.2fr;gap:var(--s3);align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--s3);padding:var(--s3);min-width:0}
+.btn{font:600 var(--t2)/1 var(--f-body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:var(--s2);padding:var(--s2) var(--s3);cursor:pointer;transition:transform 162ms ease,border-color 162ms}
+.btn:hover{border-color:var(--accent)}.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,textarea{font:500 var(--t2) var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:var(--s1);padding:var(--s2);width:100%}
+label{display:grid;gap:4px;font-size:var(--t1);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font:600 var(--t1)/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:var(--s2) var(--s1);border-bottom:1px solid var(--line)}
+td{padding:var(--s2) var(--s1);border-bottom:1px solid var(--line)}
+td.num{font-family:var(--f-mono);text-align:right}
+tr.sel td{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+tbody tr{cursor:pointer}
+.lv{display:inline-block;min-width:42px;text-align:center;font:700 var(--t1)/1.8 var(--f-mono);border-radius:99px;background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--fg)}
+.msg{min-height:1.6em;font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.who{font:700 var(--t3)/1.3 var(--f-disp)}
+.gate{max-width:420px;margin:var(--s5) auto;text-align:center;display:grid;gap:var(--s3)}
+.stack{display:grid;gap:var(--s3)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.chips button{font:600 var(--t1) var(--f-mono);padding:var(--s1) var(--s2);border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Bảng chủ game</h1><p class="sub">HA QUAN RUBIK SCHOOL 2D · tặng tiền, chỉnh level cho người chơi</p></div>
+    <div class="row"><span class="sub" id="me"></span><button class="btn" id="out" hidden>Đăng xuất</button></div>
+  </header>
+
+  <div class="card gate" id="gate">
+    <p class="who">Đăng nhập bằng Google của chủ game</p>
+    <p class="sub">Chỉ tài khoản chủ game mới gửi được quà. Người khác đăng nhập sẽ chỉ thấy thông báo không có quyền.</p>
+    <button class="btn primary" id="login">Đăng nhập với Google</button>
+    <p class="msg" id="gateMsg"></p>
+  </div>
+
+  <div class="grid" id="main" hidden>
+    <section class="card stack">
+      <div class="row">
+        <input id="q" type="search" placeholder="Tìm tên nhân vật…" aria-label="Tìm người chơi" style="flex:1;min-width:160px">
+        <button class="btn" id="reload">Tải lại</button>
+      </div>
+      <p class="sub" id="count">Đang tải danh sách…</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Nhân vật</th><th>Level</th><th style="text-align:right">Tiền</th><th>Chơi gần nhất</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </section>
+
+    <aside class="card stack">
+      <div><span class="sub">Gửi cho</span><div class="who" id="target">Chọn một người chơi trong danh sách</div></div>
+      <label>Cộng tiền ($), số âm để trừ<input id="money" type="number" step="10" placeholder="ví dụ 500"></label>
+      <div class="chips" id="quick"><button data-v="50">+50</button><button data-v="100">+100</button><button data-v="500">+500</button><button data-v="1000">+1000</button><button data-v="-100">−100</button></div>
+      <label>Đặt level (bỏ trống nếu không đổi)<input id="level" type="number" min="1" max="99" placeholder="1–99"></label>
+      <label>Lời nhắn hiện trong game<input id="note" maxlength="80" placeholder="Thưởng vì đọc xong 3 cuốn sách!"></label>
+      <div class="row"><button class="btn primary" id="send" disabled>Gửi quà</button><button class="btn" id="sendAll">Gửi cho tất cả</button></div>
+      <div class="row" id="confirmAll" hidden><span>Gửi cho <b id="allN"></b> người chơi?</span><button class="btn primary" id="allYes">Gửi</button><button class="btn" id="allNo">Thôi</button></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <p class="sub" style="font-size:var(--t1)">Người chơi nhận quà khi đang online (trong khoảng 20 giây) hoặc ở lần đăng nhập sau. Số tiền và level trong bảng cập nhật sau khi họ nhận.</p>
+    </aside>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(() => {
+firebase.initializeApp({
+  apiKey: 'AIzaSyCyISNCJJq6P8KzgE67NXUjx4OB8UQMhcw', authDomain: 'haquan-rubikschool-2d.firebaseapp.com', projectId: 'haquan-rubikschool-2d',
+  storageBucket: 'haquan-rubikschool-2d.firebasestorage.app', messagingSenderId: '774928850844', appId: '1:774928850844:web:b55269be5de3d0bb42b259'
+});
+const auth = firebase.auth(), fs = firebase.firestore();
+fs.settings({ experimentalForceLongPolling: true });
+const $ = id => document.getElementById(id);
+let players = [], sel = null;
+
+$('login').onclick = async () => {
+  $('gateMsg').className = 'msg'; $('gateMsg').textContent = 'Đang mở cửa sổ Google…';
+  try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+  catch(e){
+    if(e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') return auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+    $('gateMsg').className = 'msg bad';
+    $('gateMsg').textContent = e.code === 'auth/operation-not-allowed' ? 'Chưa bật đăng nhập Google trong Firebase (Authentication → Sign-in method → Google).'
+      : e.code === 'auth/unauthorized-domain' ? 'Tên miền này chưa được thêm vào Firebase (Authentication → Settings → Authorized domains).'
+      : e.code === 'auth/popup-closed-by-user' ? 'Bạn đã đóng cửa sổ đăng nhập.' : 'Chưa đăng nhập được: ' + (e.code || e.message);
+  }
+};
+$('out').onclick = () => auth.signOut();
+auth.onAuthStateChanged(u => {
+  const google = u && !u.isAnonymous && u.providerData.some(p => p.providerId === 'google.com');
+  $('me').textContent = google ? u.email : ''; $('out').hidden = !google;
+  $('gate').hidden = !!google; $('main').hidden = !google;
+  if(google) load();
+});
+
+async function load(){
+  $('count').textContent = 'Đang tải danh sách…';
+  try {
+    const q = await fs.collection('board').orderBy('tot', 'desc').limit(500).get();
+    players = q.docs.map(d => ({uid: d.id, ...d.data()}));
+    render();
+  } catch(e){ $('count').textContent = 'Không tải được danh sách: ' + (e.code || e.message); }
+}
+$('reload').onclick = load;
+$('q').oninput = render;
+function ago(t){ if(!t) return '—'; const m = Math.round((Date.now() - t)/60000); return m < 1 ? 'vừa xong' : m < 60 ? m + ' phút trước' : m < 1440 ? Math.round(m/60) + ' giờ trước' : Math.round(m/1440) + ' ngày trước'; }
+function render(){
+  const k = $('q').value.trim().toLowerCase(), list = players.filter(p => !k || String(p.u || '').toLowerCase().includes(k));
+  $('count').textContent = `${list.length} / ${players.length} người chơi`;
+  const tb = $('rows'); tb.textContent = '';
+  list.forEach(p => {
+    const tr = document.createElement('tr'); if(sel && sel.uid === p.uid) tr.className = 'sel';
+    const td = (t, c) => { const x = document.createElement('td'); if(c) x.className = c; x.textContent = t; return x; };
+    const lv = document.createElement('td'), s = document.createElement('span'); s.className = 'lv'; s.textContent = p.lvl || 1; lv.append(s);
+    tr.append(td(p.u || '?'), lv, td('$' + (p.money || 0), 'num'), td(ago(p.at)));
+    tr.tabIndex = 0; tr.onclick = tr.onkeydown = e => { if(e.type === 'keydown' && e.key !== 'Enter') return; sel = p; $('target').textContent = `${p.u} · Level ${p.lvl || 1} · $${p.money || 0}`; $('send').disabled = false; render(); };
+    tb.append(tr);
+  });
+}
+document.querySelectorAll('#quick button').forEach(b => b.onclick = () => { $('money').value = (parseInt($('money').value, 10) || 0) + parseInt(b.dataset.v, 10); });
+function grant(){
+  const money = parseInt($('money').value, 10), level = parseInt($('level').value, 10), g = {at: Date.now()};
+  if(money) g.money = money; if(level >= 1 && level <= 99) g.level = level; if($('note').value.trim()) g.note = $('note').value.trim().slice(0, 80);
+  return (g.money || g.level) ? g : null;
+}
+function say(t, ok){ $('msg').className = 'msg ' + (ok ? 'ok' : 'bad'); $('msg').textContent = t; }
+async function sendTo(list){
+  const g = grant(); if(!g){ say('Nhập số tiền hoặc level trước đã.'); return 0; }
+  let n = 0;
+  for(const p of list){ try { await fs.collection(`grants/${p.uid}/g`).add(g); n++; } catch(e){ if(e.code === 'permission-denied'){ say('Tài khoản này không phải chủ game, hoặc luật Firestore chưa có email chủ game.'); return n; } } }
+  return n;
+}
+$('send').onclick = async () => { if(!sel) return; $('send').disabled = true; const n = await sendTo([sel]); if(n) say(`Đã gửi cho ${sel.u}. Bạn ấy nhận khi đang chơi hoặc lần đăng nhập sau.`, true); $('send').disabled = false; };
+$('sendAll').onclick = () => { if(!grant()){ say('Nhập số tiền hoặc level trước đã.'); return; } $('allN').textContent = players.length; $('confirmAll').hidden = false; };
+$('allNo').onclick = () => { $('confirmAll').hidden = true; };
+$('allYes').onclick = async () => { $('confirmAll').hidden = true; const n = await sendTo(players); if(n) say(`Đã gửi cho ${n} người chơi.`, true); };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+desktop GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Ti (0x00002803) Direct3D11 vs_5_0 ps_5_0, D3D11)
+desktop dem muot trước 108.8 → sau 97.6 {"ms":0.06,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":17,"lut":false,"mul":"rgb(228,240,255)","tier":"Mượt","gpu":false}
+desktop dem canbang trước 92.7 → sau 94.5 {"ms":0.16,"rain":0,"snow":0,"leaf":0,"ff":18,"lights":17,"lut":false,"mul":"rgb(228,240,255)","tier":"Cân bằng","gpu":false}
+desktop dem dep trước 151.4 → sau 160 {"ms":0.11,"rain":0,"snow":0,"leaf":0,"ff":36,"lights":17,"lut":false,"mul":"rgb(228,240,255)","tier":"Đẹp","gpu":false}
+node:internal/process/promises:324
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: Target crashed 
+    at measure (D:\CLAUDE CODE\rubikschool2d-v81l\tools\art\v81l-shots.js:22:30)
+    at D:\CLAUDE CODE\rubikschool2d-v81l\tools\art\v81l-shots.js:61:29 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v26.13.1
+EXIT 1

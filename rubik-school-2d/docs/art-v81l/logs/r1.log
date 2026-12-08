@@ -1,0 +1,10 @@
+desktop GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Ti (0x00002803) Direct3D11 vs_5_0 ps_5_0, D3D11)
+desktop trua muot trước 98.4 → sau 66 {"ms":0.15,"rain":0,"snow":0,"leaf":4,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Mượt"}
+desktop trua canbang trước 75.3 → sau 68.4 {"ms":0.06,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Cân bằng"}
+desktop trua dep trước 76.8 → sau 78.5 {"ms":0.05,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Đẹp"}
+desktop trua dep-gpu trước 94.4 → sau 108.2 {"ms":0.04,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":true,"mul":"","tier":"Đẹp + GPU"}
+desktop hoanghon muot trước 124.5 → sau 134 {"ms":0.11,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":true,"mul":"","tier":"Mượt"}
+desktop hoanghon canbang trước 95.3 → sau 94.5 {"ms":0.01,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":true,"mul":"rgb(255,221,213)","tier":"Cân bằng"}
+desktop hoanghon dep trước 127.2 → sau 119.9 {"ms":0.08,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":true,"mul":"rgb(255,221,213)","tier":"Đẹp"}
+desktop hoanghon dep-gpu trước 125.2 → sau 129.1 {"ms":0.01,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":true,"mul":"rgb(255,221,213)","tier":"Đẹp + GPU"}
+EXIT 127
