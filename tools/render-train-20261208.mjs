@@ -23,7 +23,7 @@ const getArg = (k, def) => {
   return a ? a.slice(k.length + 1) : def;
 };
 
-const MODE = hasFlag('--all') ? 'all' : hasFlag('--video') ? 'video' : hasFlag('--stills') ? 'stills' : 'preview';
+const MODE = hasFlag('--all') ? 'all' : hasFlag('--stills-encode') ? 'stills-encode' : hasFlag('--video') ? 'video' : hasFlag('--stills') ? 'stills' : 'preview';
 const PORT = +(getArg('--port', '3188'));
 const ONLY = getArg('--only', '').split(',').filter(Boolean);
 const OUT_DIR = getArg('--out', 'E:/CLAUDE CODE/san-pham-ngay/2026-12-08/rubik-3d');
@@ -436,7 +436,7 @@ async function setupPage(browser, { dpr = 1, hideText = false } = {}) {
         }
       },
     };
-  }, { hideText: MODE === 'stills' });
+  }, { hideText });
 
   await page.evaluate(() => {
     window.__trailerPauseLoop();
@@ -599,7 +599,7 @@ async function run() {
       }
       if (errors.length) console.log('[console errors]', [...new Set(errors)].slice(0, 10));
       await page.close();
-    } else if (MODE === 'stills') {
+    } else if (MODE === 'stills' || MODE === 'stills-encode') {
       await renderStills(browser);
     } else if (MODE === 'video') {
       await renderVideoFrames(browser);
@@ -612,7 +612,7 @@ async function run() {
     try { serverProc.kill(); } catch {}
     console.log(`[done] mode=${MODE} total=${((Date.now() - t0) / 1000).toFixed(1)}s`);
   }
-  if (MODE === 'all') {
+  if (MODE === 'all' || MODE === 'stills-encode') {
     const outMp4 = path.join(OUT_DIR, 'rubik-3d-tau-pha-le-binh-minh-1080p60.mp4');
     execFileSync(process.execPath, [path.join(ROOT, 'tools/encode-train-20261208.mjs'), FRAMES_DIR, outMp4], { stdio: 'inherit' });
   }

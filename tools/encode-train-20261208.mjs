@@ -81,8 +81,8 @@ function ensureSteamWhistleWav(wavPath) {
 }
 
 fs.mkdirSync(path.dirname(OUT_MP4), { recursive: true });
-// gpu-chay.mjs đặt GPU_FFMPEG='0' cho RTX 4060 Ti và '1' cho GTX 1080 Ti
-const gpuIdx = process.env.GPU_FFMPEG ?? '0';
+// gpu-chay.mjs đặt CUDA_VISIBLE_DEVICES thành 1 GPU duy nhất (index 0 trong CUDA) và GPU_FFMPEG='0'/'1'
+const gpuIdx = process.env.CUDA_VISIBLE_DEVICES ? '0' : (process.env.GPU_FFMPEG ?? '0');
 const WHISTLE_WAV = process.argv[4] || ensureSteamWhistleWav(path.join(TMP_BASE, 'whistle-stereo.wav'));
 
 const inputs = [];
@@ -141,6 +141,6 @@ const ffArgs = [
 ];
 
 const t0 = Date.now();
-console.log(`[encode] ffmpeg -gpu ${gpuIdx} hevc_nvenc -> ${OUT_MP4}`);
+console.log(`[encode] card=${process.env.C3D_GPU || 'auto'} CUDA=${process.env.CUDA_VISIBLE_DEVICES ?? 'all'} ffmpeg -gpu ${gpuIdx} hevc_nvenc -> ${OUT_MP4}`);
 execFileSync('ffmpeg', ffArgs, { stdio: 'inherit' });
 console.log(`[encode] xong trong ${((Date.now() - t0) / 1000).toFixed(2)}s`);
