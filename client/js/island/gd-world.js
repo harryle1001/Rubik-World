@@ -47,22 +47,39 @@ export function createGdWorld(ctx) {
   S.forEach((st, i) => put(lampTop, i, st.x, st.y, st.z, i, SC));
   const ALL = [imS, imC, imP, imL, lampTop]; for (const im of ALL) { im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere && im.computeBoundingSphere(); }
   let vis = true, visT = 0; const FAR = 144;   // ngân sách: cả 5 lưới ẩn khi người chơi xa mọi trạm > 144 m (Fibonacci; cổng trường cách trạm gần nhất 161 m) → khu thị trấn không thêm draw call
-  // bản đồ: trạm là địa danh (mốc Lynch)
-  const MP = ctx.mapPlaces = ctx.mapPlaces || []; for (const st of S) MP.push({ n: '🗿 ' + st.n, x: st.x, z: st.z, ic: '🗿' });
-  // ký ức: trạm đã đọc
+  // bản đồ: trạm là địa danh (mốc Lynch) + điểm đáp an toàn cách cột đá 3,2 m về phía đèn dẫn lối
+  const landOf = st => {
+    if (st.to) { const dx = st.to[0] - st.x, dz = st.to[1] - st.z, L = Math.hypot(dx, dz) || 1; return [+(st.x + dx / L * 3.2).toFixed(1), +(st.z + dz / L * 3.2).toFixed(1)]; }
+    return [+(st.x + 3.2).toFixed(1), +st.z.toFixed(1)];
+  };
+  const MP = ctx.mapPlaces = ctx.mapPlaces || []; for (const st of S) MP.push({ id: 'gd:' + st.n, kind: 'station', n: '🗿 ' + st.n, x: st.x, z: st.z, ic: '🗿', land: landOf(st) });
+  // ký ức: trạm đã đọc (island.gdStations) + đã tới gần ít nhất 1 lần (island.gdVisited)
   let seen = {}; try { seen = JSON.parse(localStorage.getItem('island.gdStations')) || {}; } catch (e) {}
+  let visited = {}; try { visited = JSON.parse(localStorage.getItem('island.gdVisited')) || {}; } catch (e) {}
+  for (const k in seen) if (seen[k] && !visited[k]) visited[k] = seen[k];
   const keep = () => { try { localStorage.setItem('island.gdStations', JSON.stringify(seen)); } catch (e) {} };
+  const keepVisited = () => { try { localStorage.setItem('island.gdVisited', JSON.stringify(visited)); } catch (e) {} };
+  const normName = name => String(name || '').replace(/^🗿\s*/, '');
+  const isSeen = name => { const k = normName(name); return !!(visited[k] || seen[k]); };
+  const markSeen = name => { const k = normName(name); if (!k || visited[k]) return; visited[k] = Date.now(); keepVisited(); };
   let busy = false, near = null, chk = 0;
   function read(st) {
-    if (busy) return; busy = true; const first = !seen[st.n];
+    if (busy) return; busy = true; const first = !seen[st.n]; markSeen(st.n);
     ctx.toast && ctx.toast(`🗿 <b>${st.n}</b><br>${st.tale}`, 6800); ctx.sfx && ctx.sfx('ui');
     const q = ctx.learn && ctx.learn.ask ? ctx.learn.ask({ s: st.s, title: '🗿 ' + st.n }) : Promise.resolve(false);
     setTimeout(() => q.then(ok => { busy = false; if (ok && first) { seen[st.n] = Date.now(); keep(); const c = [3, 5, 8][Object.keys(seen).length % 3]; ctx.reward && ctx.reward({ coins: c, xp: 5 }); ctx.toast && ctx.toast(`🗿 Đã khám phá ${Object.keys(seen).length}/${S.length} trạm · 🪙 +${c}`, 3000); } else if (!ok) ctx.toast && ctx.toast('🗿 Lần sau đọc lại bia nhé — câu hỏi sẽ quay lại để em nhớ lâu!', 2600); }), 1800);
   }
-  const gd = ctx.gd = { stations: S, lamps: LAMP, pois: () => S.map(st => ({ x: st.x, z: st.z, n: st.n })),
+  const gd = ctx.gd = { stations: S, lamps: LAMP, seen, visited, isSeen, markSeen, landing: landOf, pois: () => S.map(st => ({ x: st.x, z: st.z, n: st.n })),
     update(dt) {
       if ((visT -= dt) <= 0) { visT = 0.5; const p = ctx.player.pos, cam = ctx.camera.position; let v = false; for (const st of S) if (Math.hypot(st.x - p.x, st.z - p.z) < FAR || Math.hypot(st.x - cam.x, st.z - cam.z) < FAR) { v = true; break; } if (v !== vis) { vis = v; for (const im of ALL) im.visible = v; } }
-      if ((chk -= dt) <= 0) { chk = 0.25; near = null; const p = ctx.player.pos; for (const st of S) if (Math.abs(st.x - p.x) < 3.4 && Math.abs(st.z - p.z) < 3.4) { near = st; break; } }
+      if ((chk -= dt) <= 0) {
+        chk = 0.25; near = null; const p = ctx.player.pos;
+        for (const st of S) {
+          const dx = Math.abs(st.x - p.x), dz = Math.abs(st.z - p.z);
+          if (dx < 13 && dz < 13 && Math.hypot(dx, dz) < 13) markSeen(st.n);
+          if (!near && dx < 3.4 && dz < 3.4) near = st;
+        }
+      }
       if (near && !busy && ctx.offer && !ctx.mgActive) ctx.offer(`📜 Đọc bia · ${near.n}${seen[near.n] ? ' ✔' : ''}`, () => read(near), 3);   // offer gọi mỗi khung
     } };
   return gd;

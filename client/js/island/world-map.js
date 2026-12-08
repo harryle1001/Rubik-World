@@ -16,11 +16,46 @@ const PPM = 2, NEAR = 60;                       // ảnh nền: 2 điểm ảnh 
 const ANIMAL_ICON = { duck: '🦆', dragonfly: '🪰', firefly: '✨', gull: '🕊️', sparrow: '🐦', butterfly: '🦋', fish: '🐟', 'animal-deer': '🦌', 'animal-fox': '🦊', 'animal-shiba': '🐕', 'animal-cat': '🐈', 'animal-frog': '🐸', 'animal-crab': '🦀' };
 const NPC_ICON = { swim: '🏊', surf: '🏄', sun: '😎', bike: '🚲', camp: '⛺', picnic: '🧺', fishing: '🎣', walk: '🚶', kite: '🪁' };
 const NPC_NAME = { swim: 'Người tắm biển', surf: 'Bạn lướt sóng', sun: 'Khách du lịch', bike: 'Người đạp xe', camp: 'Bạn cắm trại', picnic: 'Dã ngoại', fishing: 'Bác câu cá', walk: 'Người đi dạo', kite: 'Bạn thả diều' };
-const OPT_KEY = 'island.mapOpts';
+const OPT_KEY = 'island.mapOpts', SEEN_KEY = 'island.mapSeen';
+const normSeen = s => String(s || '').replace(/\s*\([^)]*\)\s*$/g, '').replace(/^[^\p{L}\p{N}]+/gu, '').trim().toLowerCase();
 
 export function createWorldMap(ctx) {
   let opts = { places: true, animals: true, people: true, eggs: true, near: false };
   try { Object.assign(opts, JSON.parse(localStorage.getItem(OPT_KEY) || '{}')); } catch (e) {}
+  let mapSeen = {};
+  try { mapSeen = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}; } catch (e) {}
+  const saveSeen = () => { try { localStorage.setItem(SEEN_KEY, JSON.stringify(mapSeen)); } catch (e) {} };
+  const markSeen = name => {
+    const k = normSeen(name); if (!k || mapSeen[k]) return false;
+    mapSeen[k] = Date.now(); saveSeen(); return true;
+  };
+  let extSeen = {};
+  const syncExtSeen = () => {
+    extSeen = {};
+    for (const lsKey of ['island.regions', 'island.gdStations', 'island.gdVisited']) {
+      try {
+        const o = JSON.parse(localStorage.getItem(lsKey) || '{}') || {};
+        for (const k in o) if (o[k]) extSeen[normSeen(k)] = 1;
+      } catch (e) {}
+    }
+  };
+  syncExtSeen();
+  // Điểm xuất phát trước cổng Trường Rubik luôn mở khoá từ đầu
+  markSeen('Trường Rubik'); markSeen('Cổng trường');
+  const unlockAll = typeof location !== 'undefined' && /[?&]unlockAll\b/.test(location.search);
+  const isSeen = place => {
+    if (!place) return false;
+    if (unlockAll) return true;
+    const k = normSeen(place.n || place);
+    if (!k) return false;
+    if (mapSeen[k] || extSeen[k]) return true;
+    if (place.id && mapSeen[String(place.id).toLowerCase()]) return true;
+    if (place.kind === 'station' && ctx.gd && ctx.gd.isSeen && ctx.gd.isSeen(place.n)) return true;
+    if (k === 'rừng thiên định' || k === 'cây thiên định' || k === 'cổng đá') {
+      if (ctx.destiny && ctx.destiny.st && ctx.destiny.st.S && ctx.destiny.st.S.found) return true;
+    }
+    return false;
+  };
 
   // ---------- Giao diện ----------
   const css = document.createElement('style');
@@ -36,6 +71,11 @@ export function createWorldMap(ctx) {
 #wmap .hint{position:absolute;left:34px;bottom:max(34px,calc(env(safe-area-inset-bottom) + 21px));max-width:calc(100% - 130px);background:rgba(58,42,22,.72);color:#fff3d6;font:700 12px/1.35 system-ui;padding:5px 11px;border-radius:13px;pointer-events:none}
 @media (max-width:700px){#wmap .hint .pc{display:none}}@media (min-width:701px){#wmap .hint .ph{display:none}}
 #wmap .dex{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(92vw,460px);max-height:calc(100% - 140px);overflow:auto;background:#fff3d6;border:3px solid #7a5a2e;border-radius:16px;padding:10px 14px;color:#4a3218;font:14px system-ui;box-shadow:0 6px 0 #7a5a2e}#wmap .dex h3{margin:4px 0 8px;font-size:16px}#wmap .dex .it{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-top:1px dashed #c9a86a}#wmap .dex .it.no{opacity:.55}#wmap .dex b{font-size:15px}
+#wmap .tip{position:absolute;z-index:32;max-width:min(280px,calc(100vw - 24px));background:#fff3d6;border:2.5px solid #7a5a2e;border-radius:13px;padding:8px 13px;color:#4a3218;font:700 14px/1.4 system-ui;box-shadow:0 4px 0 #7a5a2e;pointer-events:auto}
+#wmap .tip .tn{font-weight:900}
+#wmap .tip .ft{display:block;width:100%;margin-top:6px;min-height:44px;padding:8px 13px;border:2px solid #7a5a2e;border-radius:13px;background:#ffd36e;color:#4a3218;font:800 14px system-ui;cursor:pointer;box-shadow:0 2px 0 #7a5a2e}
+#wmap .tip .ft:active{transform:translateY(2px);box-shadow:none}
+#wmap .tip .fl{margin-top:4px;font:600 12px/1.35 system-ui;color:#7a5a2e}
 #bMap{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:42px;padding:0;font-size:20px;z-index:26}
 body.rs-modal #bMap{display:none}`;
   document.head.appendChild(css);
@@ -43,13 +83,15 @@ body.rs-modal #bMap{display:none}`;
   root.innerHTML = `<canvas></canvas><div class="bar">
 <button data-k="places">📍 Địa danh</button><button data-k="animals">🐾 Con vật</button><button data-k="people">🧑 Mọi người</button><button data-d="1">📗 Sổ sinh vật</button><button data-k="eggs">🔎 Bí mật đã tìm</button><button data-k="near">⭕ Gần tôi</button></div>
 <button class="x" title="Đóng (M)">✕</button><div class="zoom"><button data-z="1.4">＋</button><button data-z="0.7">－</button><button data-z="me" title="Về chỗ tôi">🎯</button></div>
-<div class="hint"><span class="pc">M: đóng bản đồ · kéo để xem · bấm biểu tượng để xem tên</span><span class="ph">Kéo để xem · chạm biểu tượng để xem tên</span></div>`;
+<div class="hint"><span class="pc">M: đóng bản đồ · kéo để xem · bấm biểu tượng để xem tên & dịch chuyển</span><span class="ph">Kéo để xem · chạm biểu tượng để xem tên & dịch chuyển</span></div>
+<div class="tip" hidden></div>`;
   document.body.appendChild(root);
   const btn = document.createElement('button'); btn.id = 'bMap'; btn.textContent = '🗺️'; btn.title = 'Bản đồ (M)'; document.body.appendChild(btn);
-  const cv = root.querySelector('canvas'), g = cv.getContext('2d');
+  const cv = root.querySelector('canvas'), g = cv.getContext('2d'), tipEl = root.querySelector('.tip');
+  for (const ev of ['pointerdown', 'pointerup', 'wheel']) tipEl.addEventListener(ev, e => e.stopPropagation(), { passive: true });
   const chips = [...root.querySelectorAll('.bar [data-k]')];
   const syncChips = () => chips.forEach(b => b.classList.toggle('off', !opts[b.dataset.k]));
-  chips.forEach(b => b.onclick = () => { opts[b.dataset.k] = !opts[b.dataset.k]; if (b.dataset.k === 'near' && opts.near) focusMe(4); try { localStorage.setItem(OPT_KEY, JSON.stringify(opts)); } catch (e) {} syncChips(); tip = null; });
+  chips.forEach(b => b.onclick = () => { opts[b.dataset.k] = !opts[b.dataset.k]; if (b.dataset.k === 'near' && opts.near) focusMe(4); try { localStorage.setItem(OPT_KEY, JSON.stringify(opts)); } catch (e) {} syncChips(); setTip(null); });
   syncChips();
 
   // ---------- Ảnh nền (vẽ khi mở lần đầu; vẽ lại phần thị trấn khi trường tải xong) ----------
@@ -142,18 +184,21 @@ body.rs-modal #bMap{display:none}`;
   // ---------- Địa danh ----------
   function places() {
     const L = [];
-    for (const b of BLOCKS) L.push({ n: b.name.toUpperCase(), x: (b.r[0] + b.r[2]) / 2, z: b.r[1] + 6, big: 2 });
-    for (const e of EXTRA) L.push({ n: e.name.toUpperCase(), x: (e.r[0] + e.r[2]) / 2, z: (e.r[1] + e.r[3]) / 2, big: 2 });
-    for (const t of TEMPLES) L.push({ n: t.name, x: t.x, z: t.z, ic: '⛩️' });
-    if (ctx.destiny) L.push(...ctx.destiny.places());
+    for (const b of BLOCKS) L.push({ id: b.id, n: b.name.toUpperCase(), x: (b.r[0] + b.r[2]) / 2, z: b.r[1] + 6, big: 2, fast: true, r: 55, wx: (b.r[0] + b.r[2]) / 2, wz: (b.r[1] + b.r[3]) / 2 });
+    for (const e of EXTRA) L.push({ id: e.id, n: e.name.toUpperCase(), x: (e.r[0] + e.r[2]) / 2, z: (e.r[1] + e.r[3]) / 2, big: 2, fast: true, r: 55 });
+    for (const t of TEMPLES) L.push({ n: t.name, x: t.x, z: t.z, ic: '⛩️', fast: true, r: 21 });
+    if (ctx.destiny) for (const d of ctx.destiny.places()) L.push({ ...d, fast: true, r: d.big ? 55 : 21 });
     if (ctx.eggs && ctx.eggs.spots) for (const q of ctx.eggs.spots()) if (!q.hide) L.push({ n: q.n, x: q.x, z: q.z, ic: q.ic, spot: true });
     { const t = ctx.story && ctx.story.state().started && ctx.story.target(); if (t) L.push({ n: '🧩 Nhiệm vụ cốt truyện', x: t[0], z: t[1], ic: '🧩' }); }   // story/: điểm cần tới tiếp theo
     if (ctx.glider) for (const q of ctx.glider.spots()) L.push({ n: q.n, x: q.x, z: q.z, ic: q.ic });   // bệ lượn 🪁 (glider.js)
     // mốc do phần khác đăng ký (ctx.mapPlaces: hải đăng…); mốc ngoài khung bản đồ → ghim ở mép gần nhất kèm ghi chú q.far
     const V = ctx.mapBounds || B;
-    for (const q of ctx.mapPlaces || []) { const x = Math.max(V.x0 + 13, Math.min(V.x1 - 13, q.x)), z = Math.max(V.z0 + 13, Math.min(V.z1 - 13, q.z)), out = x !== q.x || z !== q.z; L.push({ n: out && q.far ? `${q.n} (${q.far})` : q.n, x, z, ic: q.ic }); }
+    for (const q of ctx.mapPlaces || []) {
+      const x = Math.max(V.x0 + 13, Math.min(V.x1 - 13, q.x)), z = Math.max(V.z0 + 13, Math.min(V.z1 - 13, q.z)), out = x !== q.x || z !== q.z;
+      L.push({ ...q, n: out && q.far ? `${q.n} (${q.far})` : q.n, x, z, wx: q.x, wz: q.z, fast: q.fast !== false, r: q.zone || q.far ? 55 : 21 });
+    }
     const sc = ctx.school; if (!sc) return L;
-    if (sc.gate) L.push({ n: 'Cổng trường', x: sc.gate[0], z: sc.gate[1], ic: '🏫' });
+    if (sc.gate) L.push({ id: 'school', n: 'Cổng trường', x: sc.gate[0], z: sc.gate[1], ic: '🏫', fast: true, r: 21 });
     const RS = sc.RS;
     if (RS && RS.R) for (const k in RS.R) { const r = RS.R[k]; if (!r || !r.name || r.w == null || r.y + r.h / 2 < Y_MIN || r.y + r.h / 2 > Y_MAX) continue; const [cx, cz] = to3(r.x + r.w / 2, r.y + r.h / 2); L.push({ n: r.name, x: cx, z: cz, ext: Math.min(r.w, r.h, 2400) * 0.05 }); }
     for (const q of sc.doors || []) L.push({ n: q.d.n.split('·')[0].trim(), x: q.x, z: q.z, door: true });
@@ -161,13 +206,51 @@ body.rs-modal #bMap{display:none}`;
     return L;
   }
 
-  // ---------- Xem / phóng to ----------
+  // ---------- Xem / phóng to & tooltip dịch chuyển nhanh ----------
   let open = false, cx = 0, cz = 0, zoom = 3, tip = null, frozenBefore = false, placeList = [];
   const W = () => cv.clientWidth, H = () => cv.clientHeight;
   const sx = x => (x - cx) * zoom + W() / 2, sy = z => (z - cz) * zoom + H() / 2;
   const clampView = () => { const V = ctx.mapBounds || B; cx = Math.max(V.x0, Math.min(V.x1, cx)); cz = Math.max(V.z0, Math.min(V.z1, cz)); zoom = Math.max(ctx.mapBounds ? 0.3 : 0.8, Math.min(14, zoom)); };   // ctx.mapBounds: vùng ngoài khơi (regions/index.js)
   const focusMe = z => { const p = ctx.player.pos; cx = p.x; cz = p.z; if (z) zoom = z; clampView(); };
-  root.querySelector('.zoom').onclick = e => { const z = e.target.dataset.z; if (!z) return; if (z === 'me') focusMe(); else { zoom *= +z; clampView(); } };
+  function fastTravel(place) {
+    if (!place || !isSeen(place)) return false;
+    const ok = ctx.unify && ctx.unify.warp ? ctx.unify.warp(place) : false;
+    if (ok) { toggle(false); ctx.player.frozen = false; }
+    else syncTip();
+    return ok;
+  }
+  function positionTip() {
+    if (!tip || tipEl.hidden) return;
+    const w = W(), h = H(), bw = tipEl.offsetWidth || 200, bh = tipEl.offsetHeight || 48;
+    const bx = Math.max(12, Math.min(w - bw - 12, tip.x - bw / 2));
+    const by = Math.max(58, Math.min(h - bh - 16, tip.y - bh - 18));
+    tipEl.style.left = bx + 'px'; tipEl.style.top = by + 'px';
+  }
+  function syncTip() {
+    if (!tip) { tipEl.hidden = true; tipEl.innerHTML = ''; return; }
+    tipEl.innerHTML = '';
+    const title = document.createElement('div'); title.className = 'tn'; title.textContent = tip.t;
+    tipEl.appendChild(title);
+    const P = tip.place;
+    if (P && P.fast) {
+      const lock = ctx.unify && ctx.unify.lockReason ? ctx.unify.lockReason() : null;
+      if (lock) {
+        const msg = document.createElement('div'); msg.className = 'fl'; msg.textContent = '🔒 ' + lock.replace(/^[^\p{L}\p{N}]+/u, '');
+        tipEl.appendChild(msg);
+      } else if (isSeen(P)) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'ft'; b.textContent = '⚡ Dịch chuyển tới đây';
+        b.onclick = () => fastTravel(P);
+        tipEl.appendChild(b);
+      } else {
+        const msg = document.createElement('div'); msg.className = 'fl'; msg.textContent = '🔒 Chưa tới nơi này — hãy tới ít nhất 1 lần để mở khoá dịch chuyển nhanh';
+        tipEl.appendChild(msg);
+      }
+    }
+    tipEl.hidden = false;
+    positionTip();
+  }
+  function setTip(next) { tip = next; syncTip(); }
+  root.querySelector('.zoom').onclick = e => { const z = e.target.dataset.z; if (!z) return; setTip(null); if (z === 'me') focusMe(); else { zoom *= +z; clampView(); } };
   root.querySelector('.x').onclick = () => toggle(false);
   btn.onclick = () => toggle(true);
   // Phím M mở/đóng bản đồ 3D (pha capture)
@@ -182,14 +265,14 @@ body.rs-modal #bMap{display:none}`;
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; pinch = 0; });
   cv.addEventListener('pointermove', e => {
     const o = pts.get(e.pointerId); if (!o) return;
-    if (pts.size === 1) { cx -= (e.clientX - o[0]) / zoom; cz -= (e.clientY - o[1]) / zoom; moved += Math.abs(e.clientX - o[0]) + Math.abs(e.clientY - o[1]); }
+    if (pts.size === 1) { cx -= (e.clientX - o[0]) / zoom; cz -= (e.clientY - o[1]) / zoom; moved += Math.abs(e.clientX - o[0]) + Math.abs(e.clientY - o[1]); if (moved > 8 && tip) setTip(null); }
     pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom *= d / pinch; pinch = d; moved = 99; }
+    if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom *= d / pinch; pinch = d; moved = 99; if (tip) setTip(null); }
     clampView();
   });
   const up = e => { const was = pts.has(e.pointerId); pts.delete(e.pointerId); pinch = 0; if (was && moved < 6 && e.type === 'pointerup') pick(e.offsetX, e.offsetY); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { e.preventDefault(); const k = Math.exp(-e.deltaY * 0.0015), wx = (e.offsetX - W() / 2) / zoom + cx, wz = (e.offsetY - H() / 2) / zoom + cz; zoom *= k; clampView(); cx = wx - (e.offsetX - W() / 2) / zoom; cz = wz - (e.offsetY - H() / 2) / zoom; clampView(); }, { passive: false });
+  cv.addEventListener('wheel', e => { e.preventDefault(); if (tip) setTip(null); const k = Math.exp(-e.deltaY * 0.0015), wx = (e.offsetX - W() / 2) / zoom + cx, wz = (e.offsetY - H() / 2) / zoom + cz; zoom *= k; clampView(); cx = wx - (e.offsetX - W() / 2) / zoom; cz = wz - (e.offsetY - H() / 2) / zoom; clampView(); }, { passive: false });
 
   // ---------- Sổ sinh vật: lại gần (≤ 7 m) hoặc bấm vào con vật → ghi vào sổ (lưu trên máy) ----------
   const DEX_KEY = 'island.dex', ALL = [...SPECIES.map(S => ({ id: S.id, name: S.name, fact: S.fact })), ...Object.values(FAUNA_INFO)];
@@ -215,11 +298,12 @@ body.rs-modal #bMap{display:none}`;
 
   function toggle(v = !open) {
     if (v && !open && ctx.mapHook && ctx.mapHook()) return;   // nơi khác (vd. nội thất Học viện) tự mở bản đồ riêng
-    if (v === open) return; open = v; ctx.mapOpen = v; root.hidden = !v; tip = null;
+    if (v === open) return; open = v; ctx.mapOpen = v; root.hidden = !v; setTip(null);
     if (v) {
-      ctx.sfx && ctx.sfx('ui');
+      ctx.sfx && ctx.sfx('ui'); syncExtSeen();
       if (!baseDone || (!baseTown && ctx.school && ctx.school.RS)) buildBase();
-      placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
+      placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né
+      focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
     } else ctx.player.frozen = frozenBefore;
   }
 
@@ -249,8 +333,21 @@ body.rs-modal #bMap{display:none}`;
   };
   const ZONES = [...BLOCKS, ...EXTRA].filter(z => z.r && GREET[z.id]);
   let zoneT = 0;
-  function scanZone(dt) { // 2 lần/giây; ra khỏi khu phải cách mép 8 m mới tính là rời (khỏi chào lại khi đi dọc mép)
-    if ((zoneT -= dt) > 0) return; zoneT = 0.5; const p = ctx.player.pos, cur = ZONES.find(z => z.id === ctx.zoneId);
+  function scanZone(dt) { // 2 lần/giây; ghi nhận khu vực & địa danh đã tới ít nhất 1 lần (seen); ra khỏi khu phải cách mép 8 m mới tính là rời
+    if ((zoneT -= dt) > 0) return; zoneT = 0.5; const p = ctx.player.pos;
+    // Ghi nhận seen cho mọi mốc địa danh / khu / bến thuyền khi tới gần
+    for (const z of ZONES) {
+      if (p.x >= z.r[0] && p.x <= z.r[2] && p.z >= z.r[1] && p.z <= z.r[3]) { markSeen(z.name); markSeen(z.id); }
+    }
+    for (const q of ctx.mapPlaces || []) {
+      const r = q.zone || q.far ? 55 : 21;
+      if (Math.abs(q.x - p.x) < r && Math.abs(q.z - p.z) < r && Math.hypot(q.x - p.x, q.z - p.z) < r) markSeen(q.n);
+    }
+    for (const t of TEMPLES) {
+      if (Math.abs(t.x - p.x) < 21 && Math.abs(t.z - p.z) < 21 && Math.hypot(t.x - p.x, t.z - p.z) < 21) markSeen(t.name);
+    }
+    if (ctx.zoneAt) { const zn = ctx.zoneAt(p.x, p.z); if (zn) markSeen(zn); }
+    const cur = ZONES.find(z => z.id === ctx.zoneId);
     const inZ = (z, m) => p.x >= z.r[0] - m && p.x <= z.r[2] + m && p.z >= z.r[1] - m && p.z <= z.r[3] + m;
     if (cur && inZ(cur, 8)) return; const z = ZONES.find(q => inZ(q, 0)); ctx.zoneId = z ? z.id : null;
     if (!z || !ctx.school || !ctx.school.ready || ctx.zoneGreeted === z.id || p.y > ctx.terrain.heightAt(p.x, p.z) + 21) return;   // đang bay: aircraft.js tự báo tên khu
@@ -279,10 +376,11 @@ body.rs-modal #bMap{display:none}`;
     // địa danh
     if (opts.places) for (const L of placeList) {
       if (!inView(L.x, L.z, 200) || !near(L.x, L.z)) continue; const X = sx(L.x), Y = sy(L.z);
+      const ringCol = L.spot ? '#c77dd8' : L.fast && !isSeen(L) ? '#8f9aa4' : '#e0a030';
       if (L.big) { const fs = Math.round(Math.max(13, Math.min(26, zoom * 9))); g.font = `900 ${fs}px system-ui`; const hw = g.measureText(L.n).width / 2 + 4, Y0 = Math.max(Y, topSafe + fs);   // tên khu sát mép trên → hạ xuống dưới hàng nút
-        for (const k of [0, -1.6, 1.6, -3.2, 3.2, 4.8, 6.4]) { const yy = Y0 + k * fs; if (free(X, yy, hw, fs * 0.7)) { text(L.n, X, yy, fs, '#fff3d6'); break; } } if (L.ic) { bubble(X, Y, L.ic, 15, '#e0a030'); icons.push({ x: X, y: Y, t: L.n }); } continue; }
-      if (L.door) { if (zoom < 5) continue; g.beginPath(); g.arc(X, Y, 4, 0, 7); g.fillStyle = '#f0a23a'; g.fill(); if (zoom > 8) { g.font = '900 11px system-ui'; if (free(X, Y - 12, g.measureText(L.n).width / 2 + 3, 8)) text(L.n, X, Y - 12, 11); } icons.push({ x: X, y: Y, t: '🚪 ' + L.n }); continue; }
-      if (L.ic) { if (!free(X, Y, 15) && L.spot) continue; bubble(X, Y, L.ic, 14, L.spot ? '#c77dd8' : '#e0a030'); icons.push({ x: X, y: Y, t: L.n }); if (zoom > 1.6) { g.font = '900 13px system-ui'; const hw = g.measureText(L.n).width / 2 + 3; for (const yy of [Y + 24, Y - 24]) if (free(X, yy, hw, 9)) { text(L.n, X, yy, 13); break; } } continue; }
+        for (const k of [0, -1.6, 1.6, -3.2, 3.2, 4.8, 6.4]) { const yy = Y0 + k * fs; if (free(X, yy, hw, fs * 0.7)) { text(L.n, X, yy, fs, '#fff3d6'); icons.push({ x: X, y: yy, rx: hw + 8, ry: Math.max(18, fs * 0.8), t: L.n, place: L }); break; } } if (L.ic) { bubble(X, Y, L.ic, 15, ringCol); icons.push({ x: X, y: Y, t: L.n, place: L }); } continue; }
+      if (L.door) { if (zoom < 5) continue; g.beginPath(); g.arc(X, Y, 4, 0, 7); g.fillStyle = '#f0a23a'; g.fill(); if (zoom > 8) { g.font = '900 11px system-ui'; if (free(X, Y - 12, g.measureText(L.n).width / 2 + 3, 8)) text(L.n, X, Y - 12, 11); } icons.push({ x: X, y: Y, t: '🚪 ' + L.n, place: L }); continue; }
+      if (L.ic) { if (!free(X, Y, 15) && L.spot) continue; bubble(X, Y, L.ic, 14, ringCol); icons.push({ x: X, y: Y, t: L.n, place: L }); if (zoom > 1.6) { g.font = '900 13px system-ui'; const hw = g.measureText(L.n).width / 2 + 3; for (const yy of [Y + 24, Y - 24]) if (free(X, yy, hw, 9)) { text(L.n, X, yy, 13); break; } } continue; }
       const ext = (L.ext || 10) * zoom; if (ext < 34) continue;
       const fs = Math.max(11, Math.min(18, ext / 6)), T = L.n.toUpperCase(); g.font = `900 ${fs}px system-ui`; if (free(X, Y, g.measureText(T).width / 2 + 4, fs * 0.7)) text(T, X, Y, fs);
     }
@@ -313,15 +411,16 @@ body.rs-modal #bMap{display:none}`;
     { const X = sx(p.x), Y = sy(p.z), r = ctx.player.rot; g.save(); g.translate(X, Y); g.rotate(Math.PI - r);
       g.beginPath(); g.moveTo(0, -15); g.lineTo(11, 11); g.lineTo(0, 5); g.lineTo(-11, 11); g.closePath(); g.fillStyle = '#ff5a3c'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); g.restore(); text('BẠN', X, Y + 22, 12, '#ffe08a'); }
     frame(w, h);
-    if (tip) { // ô tên khi bấm vào biểu tượng
-      g.font = '700 14px system-ui'; const lines = wrap(tip.t, Math.min(300, w - 40)), bw = Math.max(...lines.map(l => g.measureText(l).width)) + 24, bh = lines.length * 19 + 14;
-      const bx = Math.max(10, Math.min(w - bw - 10, tip.x - bw / 2)), by = Math.max(60, tip.y - bh - 22);
-      g.fillStyle = '#fff3d6'; g.strokeStyle = '#7a5a2e'; g.lineWidth = 2.5; g.beginPath(); g.roundRect(bx, by, bw, bh, 12); g.fill(); g.stroke();
-      g.fillStyle = '#4a3218'; g.textAlign = 'left'; g.textBaseline = 'top'; lines.forEach((l, i) => g.fillText(l, bx + 12, by + 8 + i * 19));
-    }
+    if (tip) positionTip();
   }
-  function wrap(t, maxW) { const out = []; let cur = ''; for (const wd of t.split(' ')) { const s = cur ? cur + ' ' + wd : wd; if (g.measureText(s).width > maxW && cur) { out.push(cur); cur = wd; } else cur = s; } if (cur) out.push(cur); return out; }
-  function pick(x, y) { let best = null, bd = 22; for (const q of icons) { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q; } } tip = best; best && ctx.sfx && ctx.sfx('ui'); }
+  function pick(x, y) {
+    let best = null, bd = 22;
+    for (const q of icons) {
+      if (q.rx) { if (Math.abs(q.x - x) <= q.rx && Math.abs(q.y - y) <= q.ry && !best) best = q; continue; }
+      const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q; }
+    }
+    setTip(best); best && ctx.sfx && ctx.sfx('ui');
+  }
   // khung giấy viền nét đứt + la bàn
   function frame(w, h) {
     const m = 10; g.lineWidth = 14; g.strokeStyle = '#f3dfa6'; g.strokeRect(m - 3, m - 3, w - 2 * m + 6, h - 2 * m + 6);
@@ -332,5 +431,6 @@ body.rs-modal #bMap{display:none}`;
     g.restore(); text('B', X, Y - 40, 13, '#fff3d6'); text('Đ', X + 40, Y, 12); text('N', X, Y + 40, 12); text('T', X - 40, Y, 12);
   }
 
-  return { update, toggle, get open() { return open; }, redraw() { baseDone = false; } };
+  ctx.fastTravel = { isSeen, markSeen, warp: p => fastTravel(p) };
+  return { update, toggle, get open() { return open; }, redraw() { baseDone = false; }, isSeen, markSeen, fastTravel, get icons() { return icons; }, setTip };
 }
