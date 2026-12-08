@@ -51,7 +51,7 @@ export function createShop(ctx) {
       return r.n;
     } catch (e) { return delta; }
   }
-  function goFast(destKey) {
+  function goFast(destKey, checkOnly = false) {
     const wm = ctx.unify && ctx.unify.wm && ctx.unify.wm.places;
     let pt = null, label = '';
     if (destKey === 'train') {
@@ -66,6 +66,7 @@ export function createShop(ctx) {
       else if (P) { pt = [P.x, P.z]; label = P.name; }
     }
     if (!pt || !pl.teleport) return false;
+    if (checkOnly) return true;
     close();
     const y = Math.max(ctx.terrain ? ctx.terrain.heightAt(pt[0], pt[1]) : 0, ctx.groundExtra ? ctx.groundExtra(pt[0], pt[1], 200) : -99);
     pl.teleport(pt[0], pt[1], y);
@@ -214,6 +215,9 @@ export function createShop(ctx) {
     }
     if (a === 'buysink') {
       const sk = SINK_MAP[sel]; if (!sk) return;
+      if (sk.kind === 'ticket' && sk.dest !== 'pass' && !goFast(sk.dest, true)) {
+        ctx.toast('Ch?a t?m th?y ?i?m ??n, em th? l?i sau nh?!', 3500); return render();
+      }
       const pr = sinkPrice(sk);
       if (pr > 0 && (eco.gold() < pr || !acc.addCoins(-pr))) { ctx.toast(`${ic('gold', 14)} Cần <b>${pr} đồng vàng</b> — chơi mini game hoặc làm nhiệm vụ để kiếm thêm nhé!`, 3500); return render(); }
       acc.profile.sinks = Object.assign({}, acc.profile.sinks || {}, { [sk.id]: sinkCount(sk.id) + (sk.pack || 1) });
