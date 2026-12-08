@@ -9,7 +9,10 @@
     "models:compress": "for f in client/assets/models/*.glb; do npx -y @gltf-transform/cli@4 meshopt \"$f\" \"$f\"; done",
     "app:build": "node scripts/build-app.js && npx cap sync",
     "app:android": "npm run app:build && npx cap open android",
-    "app:ios": "npm run app:build && npx cap open ios"
+    "app:ios": "npm run app:build && npx cap open ios",
+    "db:migrate": "node server/migrate.js",
+    "db:status": "node server/migrate.js --status",
+    "db:import-sqlite": "node scripts/migrate-to-postgres.js"
   },
   "license": "MIT",
   "engines": {

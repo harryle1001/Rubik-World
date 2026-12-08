@@ -11,6 +11,16 @@ www/
 data/houses.json
 data/mg-top.json
 data/*.db*
+.env
+*.env
+android/local.properties
+android/app/keystore/
+*.keystore
+*.jks
+*.aab
+*.apk
+deploy/certs/
+
 
 # cache lưới đi bộ của tools/walk-bot.mjs (nhị phân, lớn)
 docs/shots/unify/walk-grid*/

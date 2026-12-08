@@ -10,15 +10,16 @@ async function openStore() {
   let backend;
   if (process.env.DATABASE_URL) {
     const { Pool } = require('pg');
+    const { runMigrations } = require('./migrate');
     const ssl = /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL) || process.env.PGSSL === '0' ? false : { rejectUnauthorized: false };
     const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl, max: 4 });
-    await pool.query('CREATE TABLE IF NOT EXISTS docs (col TEXT NOT NULL, id TEXT NOT NULL, v TEXT NOT NULL, PRIMARY KEY (col, id))');
+    await runMigrations(pool);
     const { rows } = await pool.query('SELECT col, id, v FROM docs');
     backend = {
       name: 'postgres', rows,
       async write(ops) {
         const c = await pool.connect();
-        try { await c.query('BEGIN'); for (const [col, id, v] of ops) v == null ? await c.query('DELETE FROM docs WHERE col=$1 AND id=$2', [col, id]) : await c.query('INSERT INTO docs (col,id,v) VALUES ($1,$2,$3) ON CONFLICT (col,id) DO UPDATE SET v=EXCLUDED.v', [col, id, v]); await c.query('COMMIT'); }
+        try { await c.query('BEGIN'); for (const [col, id, v] of ops) v == null ? await c.query('DELETE FROM docs WHERE col=$1 AND id=$2', [col, id]) : await c.query('INSERT INTO docs (col,id,v,updated_at) VALUES ($1,$2,$3,NOW()) ON CONFLICT (col,id) DO UPDATE SET v=EXCLUDED.v, updated_at=NOW()', [col, id, v]); await c.query('COMMIT'); }
         catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; } finally { c.release(); }
       },
     };
