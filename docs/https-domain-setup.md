@@ -30,8 +30,10 @@ Server Express đã bật `app.set('trust proxy', 1)`, nên khi đứng sau Cadd
    ```
 2. Khởi động Postgres và máy chủ Node (cổng `3210`), rồi bật Caddy proxy với `deploy/Caddyfile.local`:
    ```powershell
+   powershell -File scripts/start-server.ps1 -ForceHttps
    powershell -File scripts/https/start-https-proxy.ps1
    ```
+   *(Mặc định `scripts/start-server.ps1` chạy HTTP thuần `FORCE_HTTPS=0` để mở trực tiếp `http://localhost:3210`; chỉ truyền `-ForceHttps` khi đứng sau Caddy.)*
 3. Mở `https://localhost:8443/api/health` hoặc `https://localhost:8443/ocean.html`.
    *(Vì là chứng chỉ tự ký thử cục bộ, trình duyệt sẽ cảnh báo bảo mật khi chưa cài chứng chỉ vào Trusted Root; dùng `curl.exe -k` hoặc chấp nhận tạm khi test nội bộ).*
 
@@ -77,8 +79,7 @@ Khi muốn cho cả trường truy cập qua tên miền thật (ví dụ `game.
 3. Kiểm tra `https://game.truongrubik.vn/api/health` trả về `{"ok":true,"db":"postgres",...}` và ổ khoá HTTPS hợp lệ.
 
 ### Bước D — Cập nhật địa chỉ server khi build app Android
-Khi đã có tên miền thật, build lại app để trỏ multiplayer về domain mới:
+Khi đã có tên miền thật, build lại app (bắt buộc truyền `-IslandServer` HTTPS công cộng cho bản release):
 ```powershell
-$env:ISLAND_SERVER = "https://game.truongrubik.vn"
-npm run app:build
+powershell -File scripts/android/build-aab.ps1 -IslandServer "https://game.truongrubik.vn" -OutDir "E:\apps\rubik-server-data\android-builds"
 ```

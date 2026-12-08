@@ -1,4 +1,4 @@
-# Sinh chung chi TLS tu ky (SAN: localhost, 127.0.0.1, ::1) bang OpenSSL vao E:\apps\rubik-server-data\certs
+# Sinh chung chi TLS tu ky (SAN: localhost, 127.0.0.1, ::1, 10.0.2.2) bang OpenSSL vao E:\apps\rubik-server-data\certs
 param(
   [string]$OutDir = $(if ($env:RUBIK_CERT_DIR) { $env:RUBIK_CERT_DIR } else { "E:\apps\rubik-server-data\certs" }),
   [string]$OpenSsl = "C:\Program Files\Git\ucrt64\bin\openssl.exe"
@@ -37,6 +37,7 @@ extendedKeyUsage = serverAuth
 DNS.1 = localhost
 IP.1 = 127.0.0.1
 IP.2 = ::1
+IP.3 = 10.0.2.2
 "@ | Set-Content -Path $cnf -Encoding Ascii
 
 & $OpenSsl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout $key -out $crt -config $cnf

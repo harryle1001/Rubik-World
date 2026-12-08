@@ -38,6 +38,20 @@ android {
     }
 }
 
+gradle.taskGraph.whenReady { graph ->
+    def needsReleaseSign = graph.allTasks.any { t ->
+        t.project == project &&
+        (t.name.contains("Release")) &&
+        (t.name.startsWith("bundle") || t.name.startsWith("assemble") || t.name.startsWith("package") || t.name.startsWith("sign"))
+    }
+    if (needsReleaseSign) {
+        def sf = android.signingConfigs.release.storeFile
+        if (sf == null || !sf.exists()) {
+            throw new GradleException("Thieu keystore release hop le (dat RUBIK_KEYSTORE_PATH/PASSWORD/ALIAS qua keystore.env). Khong cho phep xuat release chua ky.")
+        }
+    }
+}
+
 repositories {
     flatDir{
         dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
