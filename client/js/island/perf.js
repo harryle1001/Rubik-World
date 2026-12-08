@@ -16,13 +16,13 @@
 import * as THREE from 'three';
 import { PHI } from './layout.js';
 import { CFG } from './config.js';
-import { instancedTwin } from './style.js';
+import { instancedTwin, isOutlineMat } from './style.js';
 import { canSplit, split, check as splitCheck } from './split.js';
 import { shrinkCanvas } from './gltf-tex.js';
 import { updateGlass } from './standard.js';
 
 const HIGH = 21, FOG_HIGH = 1 / Math.sqrt(PHI);   // độ cao coi là "trên cao" (m) · hệ số sương khi bay cao (điện thoại)
-const FAR_K = 89, FAR_MIN = 34, OUTLINE_D = CFG.isMobile ? 21 : 34, SMALL_R = 1.6;   // ngưỡng Fibonacci; SMALL_R ≈ φ m · điện thoại: viền ẩn từ 21 m (màn 390 px: viền ở 21–34 m < 1 điểm ảnh, mỗi viền 1 lần vẽ)
+const FAR_K = 68, FAR_MIN = 26, OUTLINE_D = CFG.isMobile ? 16 : 20, SMALL_R = 1.6;   // ngưỡng Fibonacci; SMALL_R ≈ φ m · viền ở xa mỏng < 1 điểm ảnh nên ẩn > 16/20 m
 const NOSHADOW_R = CFG.isMobile ? 1 / PHI : 0.5;                  // vật nhỏ hơn: không đổ bóng
 const _m = new THREE.Matrix4(), _sc = new THREE.Vector3();
 const _s = new THREE.Sphere(), _v = new THREE.Vector3();
@@ -59,11 +59,11 @@ export function createPerf(ctx) {
       }
       keep(list, { o, kind: ud.outline ? 'outline' : 'skin' }); return;
     }
-    if (ud.outline) { o.frustumCulled = true; keep(list, { o, kind: 'outline' }); return; }
+    if (ud.outline) { o.frustumCulled = true; if (o.isInstancedMesh && !o.boundingSphere) o.computeBoundingSphere(); keep(list, { o, kind: 'outline' }); return; }
     // viền "vỏ ngược" tự làm ở file khu (zone-school, cổng…: MeshBasic mặt sau, dày cố định 2,2 cm, cùng lưới với vật cha) không gắn cờ outline
     //   → ở xa mỏng dưới 1 điểm ảnh, nhấp nháy "rằn rằn" theo mép mái/tường: coi như viền thường (ẩn > 34 m)
-    if (!o.isInstancedMesh && o.parent && o.parent.isMesh && o.geometry === o.parent.geometry && mt && mt.isMeshBasicMaterial && mt.side === THREE.BackSide && !mt.transparent) {
-      ud.outline = true; keep(list, { o, kind: 'outline' }); return; }
+    if (mt && !Array.isArray(mt) && mt.isMeshBasicMaterial && mt.side === THREE.BackSide && !mt.transparent && !o.castShadow && (isOutlineMat(mt) || /outline/i.test(o.name) || (!o.isInstancedMesh && o.parent && o.parent.isMesh && o.geometry === o.parent.geometry))) {
+      ud.outline = true; o.frustumCulled = true; if (o.isInstancedMesh && !o.boundingSphere) o.computeBoundingSphere(); keep(list, { o, kind: 'outline' }); return; }
     // InstancedMesh đang 0 bản sao (đồ tạm ẩn, hiệu ứng chưa chạy…): three vẫn gọi 1 lần vẽ rỗng mỗi khung (+ pass bóng) → ẩn mỗi khung (update)
     const ie = o.isInstancedMesh ? { o, far: false } : null; if (ie) keep(ins, ie);
     if (!o.frustumCulled) {   // vật cố ý luôn vẽ (bầu trời, nước, hiệu ứng) — giữ nguyên; bộ bản sao di chuyển (chim, thuyền, người LOD…): ẩn khi bản sao gần nhất > 89 m
@@ -81,19 +81,23 @@ export function createPerf(ctx) {
       return;
     }
     if (!g.boundingSphere) g.computeBoundingSphere();
-    const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis();
-    if (r < NOSHADOW_R) o.castShadow = false;
-    if (r < SMALL_R && !o.isSprite) keep(list, { o, kind: 'small', r });
+    const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis(), ir = ud.itemR ?? r;
+    if (r < NOSHADOW_R || (ud.itemR !== undefined && ud.itemR < NOSHADOW_R)) o.castShadow = false;
+    if (ir < SMALL_R && !o.isSprite) keep(list, { o, kind: 'small', r: ir });
   }
   // quét: chỉ gom vật CHƯA đăng ký (rẻ); đăng ký (tính hình cầu bao…) tối đa 1,5 ms/khung → không dồn vài chục ms vào 1 khung
   const pending = [];
   // ---- chia khối gộp lớn thành ô (split.js): chạy dần, ≤ 2 ms/khung (lúc màn che vào game: không giới hạn) ----
   const splitQ = []; let job = null, jobO = null, lastDt = 1 / 60;
-  function splitStep() {
-    const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 50 : Math.max(2, lastDt * 100);   // ≤ 1/10 thời gian khung (máy chậm vẫn chia xong trong vài giây)
+  function splitStep(budget) {
+    const t0 = performance.now(), B = budget ?? (ctx.loading && ctx.loading.veil ? 45 : 2);   // sau màn che: cố định ≤ 2 ms/khung (không nhân theo lastDt kẻo kéo dài khung giật)
     while (performance.now() - t0 < B) {
-      if (!job) { jobO = splitQ.shift(); if (!jobO) return; if (!jobO.parent || !jobO.userData._fz || !canSplit(jobO)) { jobO.userData._spq = 0; job = null; continue; } job = split(jobO); }
-      if (job.next().done) { if (jobO.userData._sp && jobO.userData._sp.g) jobO.userData._sp.g.dispose(); else jobO.userData._spq = 0; job = null; }   // GPU: bỏ bộ đệm của hình học gốc (giữ bản CPU để hoàn lại nếu cần)
+      if (!job) { jobO = splitQ.shift(); if (!jobO) return; if (!jobO.parent || !canSplit(jobO)) { jobO.userData._spq = 0; job = null; continue; } job = split(jobO); }
+      if (job.next().done) {
+        if (jobO.userData._sp && jobO.userData._sp.g) { jobO.userData._sp.g.dispose(); for (const kid of jobO.children) if (kid.userData._spKid && !kid.userData._pf) register(kid); }
+        else jobO.userData._spq = 0;
+        job = null;
+      }   // GPU: bỏ bộ đệm của hình học gốc (giữ bản CPU để hoàn lại nếu cần) + đăng ký ô con ngay để cắt viền/vật nhỏ tức thì
     }
   }
   // ---- đóng băng ma trận ----
@@ -122,7 +126,7 @@ export function createPerf(ctx) {
   let scanId = 0;
   const scan = () => {
     const id = ++scanId; scene.traverse(o => { const u = o.userData; u._sc = id; if (!u._pf && !u._pq) { u._pq = 1; pending.push(o); } else if (u._pfOut) { u._pfOut = 0; const a = back.get(o); if (a) for (const [arr, e] of a) if (!arr.includes(e)) arr.push(e); } freezeScan(o);
-      if (u._sp) { if (u._sp.g) splitCheck(o); } else if (u._fz && !u._spq && o.isMesh && !NOSPLIT && canSplit(o)) { u._spq = 1; splitQ.push(o); } });
+      if (u._sp) { if (u._sp.g) splitCheck(o); } else if (!u._spq && o.isMesh && !NOSPLIT && canSplit(o)) { u._spq = 1; splitQ.push(o); } });
     for (let i = frozen.length - 1; i >= 0; i--) if (frozen[i].o.userData._sc !== id) unfreeze(i);   // cả nhánh đã gỡ khỏi cảnh: thả ra, không giữ tham chiếu
     for (const o of cand.keys()) if (o.userData._sc !== id) cand.delete(o);
   };
@@ -154,7 +158,7 @@ export function createPerf(ctx) {
     else { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); _s.copy(g.boundingSphere); }
     _s.applyMatrix4(o.matrixWorld); return Math.max(0, _s.center.distanceTo(cam) - _s.radius);
   }
-  let tScan = 1.5, cur = 0, first = true, tCheck = 0.2, fogK = 1;
+  let tScan = 2.9, cur = 0, first = true, tCheck = 0.2, fogK = 1;
   function fogByAlt(dt) {   // sau weather/dive (ocean.js): weather đặt lại sương mỗi khung → nhân hệ số không bị cộng dồn
     const F = scene.fog; if (!CFG.isMobile || !F || ctx.underwater || document.body.classList.contains('mg-on')) return;
     fogK += ((ctx.high ? FOG_HIGH : 1) - fogK) * Math.min(1, dt * 0.618);   // đổi dần ~1,6 s, không thấy "bật" sương
@@ -175,7 +179,7 @@ export function createPerf(ctx) {
   function update(dt) {
     snapShadow(); if (ctx.sky) updateGlass(ctx.sky.state.night);   // kính cửa sổ chung ngày → đêm (standard.js)
     thaw();
-    if ((tScan += dt) > 3) { tScan = 0; scan(); }
+    if ((tScan += dt) > 3) { tScan = scanId < 2 ? 2.5 : 0; scan(); }
     const t0 = performance.now(), budget = first ? 1e9 : 1.5; if (pending.length) first = false;   // lần quét đầu (đang vào game): đăng ký hết ngay
     while (pending.length && performance.now() - t0 < budget) { const o = pending.pop(); delete o.userData._pq; register(o); }   // ≤ 1,5 ms/khung
     lastDt = dt; if (job || splitQ.length) splitStep();
@@ -207,5 +211,16 @@ export function createPerf(ctx) {
       else hide(o, d > Math.max(FAR_MIN, FAR_K * e.r) * k);
     }
   }
-  return { update, scan, list, frozen, splitQ };
+  function warm(ms = 80) {
+    scan(); scan();
+    while (pending.length) { const o = pending.pop(); delete o.userData._pq; register(o); }
+    first = false;
+    if (splitQ.length || job) {
+      splitStep(ms);
+      scan();
+      while (pending.length) { const o = pending.pop(); delete o.userData._pq; register(o); }
+    }
+    tScan = 0;
+  }
+  return { update, scan, warm, list, frozen, splitQ };
 }

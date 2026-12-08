@@ -281,7 +281,7 @@ export function buildTownArchitecture(ctx, RS, env) {
     if (!list.length) return null; const im = new THREE.InstancedMesh(geo, material, list.length);
     list.forEach((q, i) => { const f = setM(q, _o); if (typeof f === 'function') f(q, _o); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); if (q.col) im.setColorAt(i, _c.set(q.col)); });
     im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.castShadow = shadow; im.receiveShadow = true; scene.add(im); out.push(im);
-    if (outline) { const ol = new THREE.InstancedMesh(geo, outlineInstMat, list.length); ol.instanceMatrix = im.instanceMatrix; ol.frustumCulled = false; ol.raycast = () => {}; scene.add(ol); out.push(ol); }
+    if (outline) { const ol = new THREE.InstancedMesh(geo, outlineInstMat, list.length); ol.instanceMatrix = im.instanceMatrix; ol.userData.outline = true; ol.computeBoundingSphere(); ol.raycast = () => {}; scene.add(ol); out.push(ol); }
     return im;
   };
   const set = (x, y, z, s, ry = 0) => (q, o) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.set(s, s, s); };

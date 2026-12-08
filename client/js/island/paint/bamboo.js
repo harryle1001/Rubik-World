@@ -64,12 +64,12 @@ export function createBamboo(ctx) {
   }
   const o = new THREE.Object3D(), mk = (geo, mat, name) => { const m = new THREE.InstancedMesh(geo, mat, spots.length); m.name = name;
     spots.forEach((p, i) => { o.position.set(...p); o.rotation.set(0, (i * 2.399) % TAU, 0); o.scale.setScalar(0.85 + ((i * 0.618) % 1) * 0.3); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
-    m.castShadow = !MOB; m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); return m; };
+    m.castShadow = false; m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); return m; };   // không đổ bóng: 34 bụi tre trải khắp đảo làm pass bóng tốn ~21k tam giác + alphaTest thừa
   const culms = mk(culm, cMat, 'nature-bamboo'), leaves = mk(leaf, lMat, 'nature-bamboo-leaf'); leaves.raycast = () => {};
   function update() {
     const c = camera.position, far = !spots.length || ctx.underwater && ctx.underwater.on || ctx.mgActive;
     let near = 1e9; if (!far) for (const ce of centers) near = Math.min(near, Math.hypot(c.x - ce[0], c.z - ce[1]) - 89);
-    const v = !far && near < 233; if (culms.visible !== v) culms.visible = leaves.visible = v;
+    const v = !far && near < 144; if (culms.visible !== v) culms.visible = leaves.visible = v;
   }
   return { update, n: spots.length };
 }

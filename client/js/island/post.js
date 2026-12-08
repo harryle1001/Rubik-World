@@ -22,9 +22,38 @@ export function createPost(renderer, scene, camera) {
   const pr = renderer.getPixelRatio(), rt = new THREE.WebGLRenderTarget(innerWidth * pr, innerHeight * pr, { type: THREE.HalfFloatType, samples: Q.msaa });
   const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
-  // bloom tính ở nửa độ phân giải (điện thoại 1/4: 5 tầng mờ × 2 lượt rất tốn băng thông)
-  const BD = CFG.isMobile ? 4 : 2;
+  // bloom tính ở 1/4 độ phân giải, 3 tầng mip thay vì 5 (giảm 4 fullscreen render-target pass mỗi khung)
+  const BD = 4;
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / BD, innerHeight / BD), Q.bloomStrength, Q.bloomRadius, Q.bloomThreshold);
+  {
+    bloom.nMips = 3;
+    for (let i = 3; i < 5; i++) { bloom.renderTargetsHorizontal[i]?.dispose(); bloom.renderTargetsVertical[i]?.dispose(); bloom.separableBlurMaterials[i]?.dispose(); }
+    bloom.renderTargetsHorizontal.length = 3; bloom.renderTargetsVertical.length = 3; bloom.separableBlurMaterials.length = 3;
+    bloom.compositeMaterial.dispose();
+    bloom.compositeMaterial = new THREE.ShaderMaterial({
+      defines: { NUM_MIPS: 3 },
+      uniforms: {
+        blurTexture1: { value: bloom.renderTargetsVertical[0].texture },
+        blurTexture2: { value: bloom.renderTargetsVertical[1].texture },
+        blurTexture3: { value: bloom.renderTargetsVertical[2].texture },
+        bloomStrength: { value: Q.bloomStrength },
+        bloomFactors: { value: [1.0, 0.72, 0.45] },
+        bloomTintColors: { value: [new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1)] },
+        bloomRadius: { value: Q.bloomRadius },
+      },
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `varying vec2 vUv; uniform sampler2D blurTexture1, blurTexture2, blurTexture3;
+        uniform float bloomStrength, bloomRadius; uniform float bloomFactors[3]; uniform vec3 bloomTintColors[3];
+        float lerpBloomFactor(const in float factor) { return mix(factor, 1.2 - factor, bloomRadius); }
+        void main() {
+          gl_FragColor = bloomStrength * (
+            lerpBloomFactor(bloomFactors[0]) * vec4(bloomTintColors[0], 1.0) * texture2D(blurTexture1, vUv) +
+            lerpBloomFactor(bloomFactors[1]) * vec4(bloomTintColors[1], 1.0) * texture2D(blurTexture2, vUv) +
+            lerpBloomFactor(bloomFactors[2]) * vec4(bloomTintColors[2], 1.0) * texture2D(blurTexture3, vUv));
+        }`,
+    });
+    bloom.bloomTintColors = bloom.compositeMaterial.uniforms.bloomTintColors.value;
+  }
   composer.addPass(bloom);
   // bloom lấy điểm sáng → làm mờ rộng: 1 điểm NaN thành cả vùng đen → lọc NaN ngay ở bước lấy điểm sáng
   { const m = bloom.materialHighPassFilter; m.fragmentShader = m.fragmentShader.replace('void main() {', FIN + '\n void main() {').replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = texture2D( tDiffuse, vUv ); texel.rgb = fin( texel.rgb );'); m.needsUpdate = true;

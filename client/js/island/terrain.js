@@ -130,15 +130,17 @@ export function createTerrain(scene) {
     sh.vertexShader = 'varying highp vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
     sh.fragmentShader = 'uniform highp float uTime; varying highp vec3 vWp;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       float sd = ${W.toFixed(2)} - vWp.y;
-      if (sd < -0.3) {   // đất liền: nét cọ dài theo 2 hướng + mảng màu lớn ngả vàng ấm/lam mát (pN của style.js, toạ độ highp)
-        highp vec2 q = vPaintW.xz;
-        float st1 = pN(vec3(dot(q, vec2(0.83, 0.55)) * 0.32, dot(q, vec2(-0.55, 0.83)) * 1.9, 3.1));
-        float st2 = pN(vec3(dot(q, vec2(0.26, -0.97)) * 0.5, dot(q, vec2(0.97, 0.26)) * 2.6, 8.7));
+      if (sd < -0.3) {   // đất liền: nét cọ dài theo 2 hướng + mảng màu lớn ngả vàng ấm/lam mát (tối ưu lượng tử trig thay 4 lần pN 3D)
         float gm = smoothstep(0.015, 0.08, diffuseColor.g - max(diffuseColor.r, diffuseColor.b));   // chỉ vùng cỏ
-        float pat = pN(vec3(q * 0.045, 1.7)) * 0.7 + pN(vec3(q * 0.13, 5.3)) * 0.3;
-        diffuseColor.rgb *= 1. + gm * (0.16 * (st1 - 0.5) + 0.1 * (st2 - 0.5));
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.1, 1.02, 0.78), gm * smoothstep(0.5, 0.8, pat) * 0.6);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.95, 1.08), gm * (1. - smoothstep(0.2, 0.48, pat)) * 0.5);
+        if (gm > 0.002) {
+          highp vec2 q = vPaintW.xz;
+          float st1 = 0.5 + 0.35 * sin(dot(q, vec2(0.83, 0.55)) * 1.1 + sin(dot(q, vec2(-0.55, 0.83)) * 2.9) * 0.9);
+          float st2 = 0.5 + 0.35 * sin(dot(q, vec2(0.26, -0.97)) * 1.6 + cos(dot(q, vec2(0.97, 0.26)) * 3.4) * 0.7);
+          float pat = 0.5 + 0.35 * sin(q.x * 0.14 + sin(q.y * 0.11) * 1.4) * cos(q.y * 0.13 - q.x * 0.07) + 0.15 * sin(q.x * 0.41 + q.y * 0.37);
+          diffuseColor.rgb *= 1. + gm * (0.16 * (st1 - 0.5) + 0.1 * (st2 - 0.5));
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.1, 1.02, 0.78), gm * smoothstep(0.5, 0.8, pat) * 0.6);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.95, 1.08), gm * (1. - smoothstep(0.2, 0.48, pat)) * 0.5);
+        }
       }
       if (sd > 0.03) {
         vec2 q = vWp.xz;
@@ -156,7 +158,7 @@ export function createTerrain(scene) {
   // trước đây 1 mesh ~190k tam giác luôn được vẽ toàn bộ
   const ground = new THREE.Group(); ground.name = 'ground'; scene.add(ground);
   // LOD mặt đất: ô xa (điểm gần nhất > 55 m; điện thoại ô 55 mắt lưới ≈ 154 m, > 21 m) vẽ lưới thưa 2× (¼ tam giác); mép ô giữ đủ đỉnh (tam giác quạt) → khớp ô bên cạnh dù ô đó mịn hay thưa, không hở
-  const groundLod = [], LOD_G = CFG.isMobile ? 21 : 55;   // m: ô có điểm gần nhất xa hơn → lưới thưa
+  const groundLod = [], LOD_G = 21;   // m: ô có điểm gần nhất xa hơn → lưới thưa
   function coarseIdx(tx, tz, ex, ez, n) {
     const I = [], bx = (ex - tx) >> 1, bz = (ez - tz) >> 1, X = tx + bx * 2, Z = tz + bz * 2, v = (ix, iz) => iz * n + ix;
     for (let j = 0; j < bz; j++) for (let i = 0; i < bx; i++) {
@@ -335,7 +337,7 @@ export function createTerrain(scene) {
     m.computeBoundingSphere(); m.receiveShadow = true; scene.add(m); grass.push({ m, x: cx / list.length, z: cz / list.length });
   }
 
-  let lodT = 0, viewT = 0; const lodQ = []; const state = { grassDist: CFG.isMobile ? 45 : 65, treeDist: CFG.isMobile ? 34 : 44, shadows: true, high: false, camera: null };
+  let lodT = 0, viewT = 0; const lodQ = []; const state = { grassDist: CFG.isMobile ? 42 : 48, treeDist: CFG.isMobile ? 34 : 44, shadows: true, high: false, camera: null };
   const _d = new THREE.Vector3();
   // hình nón nhìn từ camera (ocean.js gán state.camera); nhìn gần thẳng đứng / bay cao → tắt lọc
   function aim(player) {

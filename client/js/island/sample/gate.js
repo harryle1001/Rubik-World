@@ -39,26 +39,26 @@ const G = {
   red: H_('flowerRed'), glow: H_('lampGlow'), glowR: H_('rubikO'), iron: H_('iron'),
 };
 const _w = new THREE.Vector3();
-// trụ có rãnh (12 rãnh lõm hình sin, bóng toon tách từng rãnh)
-function fluted(r, h, n = 12) {
-  const g = new THREE.CylinderGeometry(r, r, h, n * 4, 1, true), p = g.attributes.position;
+// trụ có rãnh (10 rãnh lõm hình sin, bóng toon tách từng rãnh)
+function fluted(r, h, n = 10) {
+  const g = new THREE.CylinderGeometry(r, r, h, n * 3, 1, true), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), f = ((Math.atan2(x, z) / (2 * Math.PI)) * n % 1 + 1) % 1, k = 1 - 0.11 * Math.sin(Math.PI * f); p.setX(i, x * k); p.setZ(i, z * k); }
   return g;
 }
-const rbox = (b, w, h, d, x, y0, z, col, rad = 0.08) => b.push(new RoundedBoxGeometry(w, h, d, 2, Math.min(rad, w / 2, h / 2, d / 2) * 0.99), col, x, y0 + h / 2, z);
+const rbox = (b, w, h, d, x, y0, z, col, rad = 0.08) => b.push(new RoundedBoxGeometry(w, h, d, 1, Math.min(rad, w / 2, h / 2, d / 2) * 0.99), col, x, y0 + h / 2, z);
 // cột: đế vuông bo + gờ tròn, thân rãnh, cổ cột, đầu cột loe + bàn đá bo
 function column(b, x, y0, z, r, h) {
   rbox(b, r * 2.9, r * 0.9, r * 2.9, x, y0, z, G.stone2, r * 0.25);
-  b.push(new THREE.TorusGeometry(r * 1.12, r * 0.22, 6, 20).rotateX(Math.PI / 2), G.light, x, y0 + r * 1.05, z);
+  b.push(new THREE.TorusGeometry(r * 1.12, r * 0.22, 5, 14).rotateX(Math.PI / 2), G.light, x, y0 + r * 1.05, z);
   b.push(fluted(r, h - r * 2.7), G.light, x, y0 + r * 1.05 + (h - r * 2.7) / 2, z);
-  b.push(new THREE.TorusGeometry(r * 1.02, r * 0.12, 5, 20).rotateX(Math.PI / 2), G.stone2, x, y0 + h - r * 1.6, z);
-  b.cyl(r * 1.45, r, r * 0.8, x, y0 + h - r * 1.6, z, G.light, 20);
+  b.push(new THREE.TorusGeometry(r * 1.02, r * 0.12, 4, 14).rotateX(Math.PI / 2), G.stone2, x, y0 + h - r * 1.6, z);
+  b.cyl(r * 1.45, r, r * 0.8, x, y0 + h - r * 1.6, z, G.light, 12);
   rbox(b, r * 3.1, r * 0.55, r * 3.1, x, y0 + h - r * 0.8, z, G.stone2, r * 0.2);
 }
 // mái cong ngói: 4 mái lõm (cao dần ^φ), góc đầu đao vểnh, mặt dưới gỗ; bờ nóc + bờ góc ống cong cuộn đầu
 function curvedRoof(b, x0, y0, z0, a, d, h, lift, skip = -1) {
   const rr = Math.max(0, a - d), R0 = [x0 - rr, z0], R1 = [x0 + rr, z0], C4 = [[x0 - a, z0 - d], [x0 + a, z0 - d], [x0 + a, z0 + d], [x0 - a, z0 + d]];
-  const top = c => (c[0] < x0 ? R0 : R1), N = 7, M = 12, pt = (A_, B_, LA, LB, t, s) => {
+  const top = c => (c[0] < x0 ? R0 : R1), N = 5, M = 8, pt = (A_, B_, LA, LB, t, s) => {
     const TA = top(A_), TB = top(B_), ex = A_[0] + (B_[0] - A_[0]) * s, ez = A_[1] + (B_[1] - A_[1]) * s, rx = TA[0] + (TB[0] - TA[0]) * s, rz = TA[1] + (TB[1] - TA[1]) * s;
     return [ex + (rx - ex) * t, y0 + h * t ** PHI + (LA * (1 - s) ** 4 + LB * s ** 4) * (1 - t) ** 2, ez + (rz - ez) * t];
   };
@@ -79,7 +79,7 @@ function curvedRoof(b, x0, y0, z0, a, d, h, lift, skip = -1) {
       b.push(geo(up), i % 2 ? G.roof2 : G.roof); b.push(geo(dn), G.soffit);
     }
   }
-  const tube = (pts, r) => b.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), pts.length * 3, r, 6), G.ridge);
+  const tube = (pts, r) => b.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), pts.length * 2, r, 5), G.ridge);
   for (let e = 0; e < 4; e++) {
     if (!lift[e]) continue;
     const c = C4[e], h0 = hips[e][0], ox = Math.sign(c[0] - x0) * 0.3, oz = Math.sign(c[1] - z0) * 0.3;

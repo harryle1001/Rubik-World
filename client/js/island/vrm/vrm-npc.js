@@ -15,9 +15,8 @@ import { ACADEMY } from '../layout.js';
 
 const HOUSE_IDS = ['long', 'phung', 'lan', 'quy'];
 export function createVrmNpc(ctx) {
-  // điện thoại: mỗi VRM ≈ 12–16 lưới có xương (≈ 16 draw call + pass bóng) → 5 bạn VRM ≈ 80 call, đẩy quảng trường/bay chổi lên 236–266 call
-  // → tối đa 2 bạn trong 13 m (Fibonacci); kho VRM giữ 2×MAX bản đã parse (đi qua lại không parse lại → không khựng); nạp thưa ≥ 3 s/lần
-  const M = CFG.isMobile, MAX = +(new URLSearchParams(location.search).get('vrmMax') || (M ? 2 : 8)), NEAR = 5, FAR = M ? 13 : 21, HY = 2, POOL = M ? MAX * 2 + 1 : MAX, GAP = M ? 3 : 0;
+  // điện thoại: mỗi VRM ≈ 12–16 lưới có xương (≈ 16 draw call + pass bóng) → tối đa 2 bạn trong 13 m; PC: tối đa 4 bạn trong 16 m + co theo draw call
+  const M = CFG.isMobile, MAX = +(new URLSearchParams(location.search).get('vrmMax') || (M ? 2 : 4)), NEAR = 5, FAR = M ? 13 : 16, HY = 2, POOL = M ? MAX * 2 + 1 : MAX + 2, GAP = M ? 3 : 0;
   let lastLoad = -1e9;
   const st = { on: !weakDevice(), attached: 0, loads: 0, loadMs: 0, n: 0 };
   const reg = []; let seq = 0, loading = false, t = 0;
@@ -76,12 +75,13 @@ export function createVrmNpc(ctx) {
     loading = false;
   }
   const P = new THREE.Vector3(), Q = new THREE.Vector3(), E = new THREE.Vector3();
-  // Điện thoại: số NPC anime tự co theo draw call thật của khung (≤ 233): đo 1 khung mỗi giây, vượt → bớt 1 VRM (về chibi), dư nhiều → thêm lại
+  // Số NPC anime tự co theo draw call thật của khung (mobile ≤ 233, PC ≤ 280): đo 1 khung mỗi giây, vượt → bớt 1 VRM (về chibi), dư nhiều → thêm lại
   let cap = MAX, capT = 0;
   function budget(dt) {
-    if (!M || !ctx.post || (capT += dt) < 1) return; capT = 0;
+    if (!ctx.post || (capT += dt) < 1) return; capT = 0;
+    const hi = M ? 233 : 280, lo = M ? 178 : 220;
     const I = ctx.renderer.info, ar = I.autoReset, post = ctx.post, r = post.render;
-    post.render = function () { post.render = r; I.autoReset = false; I.reset(); r.call(this); const c = I.render.calls; I.autoReset = ar; if (c > 233 && cap > 0) cap--; else if (c < 178 && cap < MAX) cap++; };
+    post.render = function () { post.render = r; I.autoReset = false; I.reset(); r.call(this); const c = I.render.calls; I.autoReset = ar; if (c > hi && cap > 0) cap--; else if (c < lo && cap < MAX) cap++; };
   }
   function update(dt) {
     budget(dt);

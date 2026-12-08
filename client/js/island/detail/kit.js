@@ -52,7 +52,7 @@ export class Acc {
     const sg = this.merge(this.s);
     if (sg) {
       const m = new THREE.Mesh(sg, matV()); m.name = name + '-static'; m.castShadow = m.receiveShadow = true; m.userData.noSplit = true; root.add(m);   // noSplit: perf.js không chia ô (giữ ≤ 6 lần vẽ/khu)
-      const o = new THREE.Mesh(sg, outlineMat); o.name = name + '-outline'; o.userData.outline = true; o.userData.noSplit = true; o.castShadow = false; o.frustumCulled = false; o.raycast = () => {}; root.add(o);
+      const o = new THREE.Mesh(sg, outlineMat); o.name = name + '-outline'; o.userData.outline = true; o.userData.noSplit = true; o.castShadow = false; o.raycast = () => {}; root.add(o);
     }
     const gg = this.merge(this.g);
     if (gg) { const m = new THREE.Mesh(gg, mat('lampGlow')); m.name = name + '-glow'; m.castShadow = false; m.userData.noSplit = true; root.add(m); }

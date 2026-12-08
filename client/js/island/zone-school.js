@@ -44,7 +44,7 @@ const _v = new THREE.Vector3(), _o = new THREE.Object3D();
 // viền mảnh màu nâu tím (thay viền đen dày) — chỉ cho khối kiến trúc
 const softOutline = new THREE.MeshBasicMaterial({ color: '#4a3548', side: THREE.BackSide });
 softOutline.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.022;'); };
-const outline = m => { const e = new THREE.Mesh(m.geometry, softOutline); e.raycast = () => {}; e.castShadow = false; m.add(e); return m; };
+const outline = m => { const e = new THREE.Mesh(m.geometry, softOutline); e.userData.outline = true; e.raycast = () => {}; e.castShadow = false; m.add(e); return m; };
 
 // "AO giả": tối dần về chân tường theo độ cao (tô màu đỉnh, không tốn gì lúc chạy)
 function fakeAO(b, y0) {
@@ -395,7 +395,7 @@ export function buildSchoolZone(a) {
     mk(trunk, toon(C.woodD));
     mk(green, toon(C.W), i => [C.leaf, C.leafD, PH('grassD')][i % 3]);
     const rim = mk(red, toon(C.W), i => REDS[i % 3]);
-    const ol = new THREE.InstancedMesh(red, softOutline, phuong.length); ol.instanceMatrix = rim.instanceMatrix; ol.frustumCulled = false; ol.raycast = () => {}; scene.add(ol); meshes.push(ol);
+    const ol = new THREE.InstancedMesh(red, softOutline, phuong.length); ol.instanceMatrix = rim.instanceMatrix; ol.userData.outline = true; ol.computeBoundingSphere(); ol.raycast = () => {}; scene.add(ol); meshes.push(ol);
   }
   for (const [name, list] of Object.entries(kits)) placeKit(scene, name, list, { shadow: false }).then(l => l.forEach(m => { m.name = 'school-kit-' + name; }));
 

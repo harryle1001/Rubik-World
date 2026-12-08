@@ -168,7 +168,7 @@ export function createNoel(ctx) {
       // cây thông tuyết nhỏ làm nền
       for (const [n, ox, oz, h] of [['tree-snow-a', -3.2, 3.4, 3.4], ['tree-snow-b', 1.8, 5.2, 2.6], ['tree-snow-a', -5.6, -1.2, 4.2], ['tree-snow-b', -2.4, -4.6, 2.9]]) { put(near, n, sx + ox, sz + oz, h, ox); ctx.colliders.push({ x: sx + ox, z: sz + oz, r: 0.4 }); }
     }
-    kitMesh = mk(near, 'noel-kit', true);
+    kitMesh = mk(near, 'noel-kit', false);
     // tàu hoả đồ chơi: các toa xếp sẵn trên vòng tròn, quay cả lưới quanh gốc cây
     { const cars = [], R = T.rail, list = ['train-locomotive', 'train-tender', 'train-wagon', 'train-wagon-logs', 'train-wagon'], lb = geo['train-locomotive'] && geo['train-locomotive'].boundingBox; let a = 0;
       if (lb) for (const n of list) { const g0 = geo[n]; if (!g0) continue; const b = g0.boundingBox, s = 1.0 / (lb.max.y - lb.min.y), len = (b.max.z - b.min.z) * s, g = g0.clone();
@@ -222,7 +222,7 @@ export function createNoel(ctx) {
     star.rotation.y = t * 0.618; const pulse = 1 + 0.08 * Math.sin(t * 2.618); halo.scale.setScalar((3.4 + 1.6 * night) * pulse); halo.material.opacity = 0.5 + 0.3 * night;
     pool.material.opacity = night * 0.55 * (0.92 + 0.08 * Math.sin(t * 1.618)); pool.visible = night > 0.02;
     if (train) train.rotation.y += dt * 0.236;
-    if (yard) yard.visible = L < 2;
+    if (yard) yard.visible = L < 2 && (!P || Math.hypot(P.x, P.z) > 78);
     if (!kicked && ctx.weather && ctx.warmed) { kicked = true; clearPalms(); if (!/[?&]weather=/.test(location.search) && ctx.weather.season === 'dong') ctx.weather.set('snow', true); }   // vào game mùa Noel: tuyết rơi
     if (!P) return;
     const d = Math.hypot(P.x - T.x, P.z - T.z);

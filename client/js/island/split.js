@@ -6,8 +6,9 @@
 // hình học của nó nhường cho các lưới con (mỗi ô 1 con, cùng vật liệu) gắn làm con của nó. Nếu file khác sửa hình học gốc
 // (đổi màu đỉnh, uv…) hoặc thay hình học → tự hoàn lại như cũ. Chia dần (nhiều khung, ≤ ngân sách ms/khung) → không khựng.
 import * as THREE from 'three';
+import { CFG } from './config.js';
 
-const MIN_R = 89, MIN_TRI = 5000, MIN_CELL = 1500;   // chỉ chia lưới bán kính ≥ 89 m, ≥ 5 000 tam giác, trung bình ≥ 1 500 tam giác/ô (đo: chia nhỏ hơn thì thêm lần vẽ nhiều hơn số tam giác bớt được)
+const MIN_R = CFG.isMobile ? 89 : 110, MIN_TRI = 5000, MIN_CELL = 1500;   // chỉ chia lưới bán kính ≥ 89/110 m (Fibonacci), ≥ 5 000 tam giác, trung bình ≥ 1 500 tam giác/ô (đo: chia nhỏ hơn thì thêm lần vẽ nhiều hơn số tam giác bớt được)
 const SKIP = /^(ground|seafloor|ocean|sky)|water/i;
 const EMPTY = new THREE.BufferGeometry(); EMPTY.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3)); EMPTY.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0); EMPTY.boundingBox = new THREE.Box3();
 const ver = g => { let s = g.index ? g.index.version : 0; for (const k in g.attributes) s += g.attributes[k].version; return s; };
@@ -29,9 +30,9 @@ export function* split(o) {
     X[t] = x / 3 + M[12]; Z[t] = z / 3 + M[14];
     if ((t & 4095) === 4095) yield;
   }
-  // cỡ ô nhỏ nhất (89 → 144 → 233 m) cho ≤ 6 ô: lưới thưa trải rộng (cột đèn khắp đảo…) không bị băm thành hàng chục lần vẽ vụn
+  // cỡ ô nhỏ nhất (89 → 144 → 233 m trên điện thoại; 110 → 178 → 288 m trên PC) cho ≤ 6 ô: lưới thưa trải rộng không bị băm thành hàng chục lần vẽ vụn
   let C = 0, keys = null;
-  for (const c of [89, 144, 233]) { const set = new Set(); for (let t = 0; t < n; t++) set.add(Math.floor(X[t] / c) * 4096 + Math.floor(Z[t] / c)); C = c; keys = set; if (set.size <= 6) break; yield; }
+  for (const c of (CFG.isMobile ? [89, 144, 233] : [110, 178, 288])) { const set = new Set(); for (let t = 0; t < n; t++) set.add(Math.floor(X[t] / c) * 4096 + Math.floor(Z[t] / c)); C = c; keys = set; if (set.size <= 6) break; yield; }
   if (keys.size < 2 || n / keys.size < MIN_CELL) { o.userData._sp = 'one'; return; }   // ít tam giác mỗi ô: chia không lợi (thêm lần vẽ)
   const cells = new Map();
   for (let t = 0; t < n; t++) { const key = Math.floor(X[t] / C) * 4096 + Math.floor(Z[t] / C); let a = cells.get(key); if (!a) cells.set(key, a = []); a.push(t); }

@@ -73,7 +73,7 @@ async function bakeKit(scene, name, list, out, shadow = true, skip = null) {   /
       const key = o.material.uuid; if (!byMat.has(key)) byMat.set(key, { mat: o.material, geos: [] }); byMat.get(key).geos.push(g);
     }
   });
-  for (const { mat, geos } of byMat.values()) { const m = new THREE.Mesh(mergeGeometries(geos), mat); m.castShadow = shadow; m.receiveShadow = true; m.name = 'east-kit-' + name; scene.add(m); out.push(m); }
+  for (const { mat, geos } of byMat.values()) { const m = new THREE.Mesh(mergeGeometries(geos), mat); m.castShadow = shadow; m.receiveShadow = true; m.name = 'east-kit-' + name; m.userData.itemR = 0.8; scene.add(m); out.push(m); }
 }
 
 export function buildZoneEast({ ctx, RS, env, B, DG, trees, lamp, measure, rnd, nearDoor, rubikCube }) {

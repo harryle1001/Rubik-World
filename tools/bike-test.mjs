@@ -56,25 +56,37 @@ const L = await ev(async () => { const l = await import('/js/island/layout.js');
 // tìm chỗ thử trên bản đồ (trong trang): mặt bằng trống, dốc, cầu, cây, tường, mép nước
 const SPOTS = await ev(W0 => {
   const c = __island, W = W0 ?? 0, gy = (x, z, y = 400) => Math.max(c.terrain.heightAt(x, z), c.groundExtra ? c.groundExtra(x, z, y) : -99);
-  const B = c.boxes || [], inBox = (x, z, m = 1) => B.some(b => b && x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m && b.top > gy(x, z) + 0.6);
-  const free = (x, z) => gy(x, z) > W + 0.4 && !inBox(x, z) && !(c.collide && [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, b]) => (c.collide.blocked(x + a, z + b, gy(x, z) + 0.1) || c.collide.blocked(x + a, z + b, gy(x, z) + 1.0)))) && !c.colliders.some(q => Math.hypot(q.x - x, q.z - z) < q.r + 0.8);
-  const lane = (x, z, ux, uz, len, ok = free) => { for (let s = 0; s <= len; s += 1) if (!ok(x + ux * s, z + uz * s)) return false;   // làn rộng 0,9 m, dò mỗi 0,5 m ở 2 độ cao (chân biển báo, cột mảnh)
-    for (let s = 0; s <= len; s += 0.5) for (const o of [-0.45, 0, 0.45]) { const qx = x + ux * s - uz * o, qz = z + uz * s + ux * o, h = gy(qx, qz); if (h < W - 0.25) return false; if (s % 1 === 0 && o === 0 && c.grid && c.grid.near(qx, qz).cols.some(q => Math.hypot(q.x - qx, q.z - qz) < q.r + 1.3)) return false; if (c.collide && (c.collide.blocked(qx, qz, h + 0.1) || c.collide.blocked(qx, qz, h + 0.8) || c.collide.blocked(qx, qz, h + 1.5))) return false; } return true; };
+  const planes = (c.aircraft && c.aircraft.planes ? c.aircraft.planes : []).filter(p => p.parked).map(p => ({ x: p.group.position.x, z: p.group.position.z, r: 8.5 }));
+  const B = c.boxes || [], inBox = (x, z, m = 1.2) => B.some(b => b && x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m && b.top > gy(x, z) + 0.45);
+  const colHit = (x, z, pad = 1.0) => c.colliders.some(q => Math.hypot(q.x - x, q.z - z) < q.r + pad) || planes.some(q => Math.hypot(q.x - x, q.z - z) < q.r + pad);
+  const gridHit = (x, z, h) => c.collide && (c.collide.blocked(x, z, h - 0.15, h - 0.15) || c.collide.blocked(x, z, h + 0.1) || c.collide.blocked(x, z, h + 0.8) || c.collide.blocked(x, z, h + 1.5));
+  const free = (x, z) => { const h = gy(x, z); return h > W + 0.4 && !inBox(x, z) && !colHit(x, z, 1.0) && ![[0, 0], [0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]].some(([a, b]) => gridHit(x + a, z + b, h)); };
+  const lane = (x, z, ux, uz, len, ok = free) => { for (let s = 0; s <= len; s += 1) if (!ok(x + ux * s, z + uz * s)) return false;   // làn rộng 1,6 m, dò mỗi 0,5 m ở nhiều độ cao
+    for (let s = 0; s <= len; s += 0.5) for (const o of [-0.8, -0.4, 0, 0.4, 0.8]) { const qx = x + ux * s - uz * o, qz = z + uz * s + ux * o, h = gy(qx, qz); if (h < W - 0.25 || inBox(qx, qz, 0.6) || colHit(qx, qz, 0.8) || gridHit(qx, qz, h)) return false;
+      if (s % 1 === 0 && o === 0 && c.grid && c.grid.near(qx, qz).cols.some(q => Math.hypot(q.x - qx, q.z - qz) < q.r + 1.3)) return false; } return true; };
+  // collide.js chỉ dựng chunk trong 40 m quanh người chơi → trước khi chốt điểm xa, làm nóng tạm để chắc chắn không vướng ghế/cây/máy bay
+  const P0 = c.player.pos.clone();
+  const warmLane = (x, z, ux, uz, len) => {
+    if (c.collide && c.collide.warm) {
+      for (let d = 0; d <= len; d += 35) { const wx = x + ux * d, wz = z + uz * d; c.player.pos.set(wx, gy(wx, wz), wz); c.collide.warm(220); }
+    }
+    return lane(x, z, ux, uz, len);
+  };
   const out = {}, A = [];
   for (let k = 0; k < 16; k++) A.push(k * Math.PI / 8);
-  // mặt bằng ≥ 30 m gần điểm xuất phát
-  for (let r = 4; r < 700 && !out.flat; r += 5) for (let k = 0; k < 36 && !out.flat; k++) { const x = c.player.pos.x + Math.cos(k * 0.1745) * r, z = c.player.pos.z + Math.sin(k * 0.1745) * r;
-    for (const a of A) { const ux = Math.sin(a), uz = Math.cos(a); if (lane(x, z, ux, uz, 70) && Math.abs(gy(x + ux * 35, z + uz * 35) - gy(x, z)) < 0.8 && Math.abs(gy(x + ux * 70, z + uz * 70) - gy(x, z)) < 1.2) { out.flat = { x, z, a }; break; } } }
+  // mặt bằng ≥ 70 m: tránh khu trường/quảng trường chật hẹp, xác minh lại bằng warmLane
+  for (let r = 45; r < 700 && !out.flat; r += 6) for (let k = 0; k < 36 && !out.flat; k++) { const x = P0.x + Math.cos(k * 0.1745) * r, z = P0.z + Math.sin(k * 0.1745) * r;
+    for (const a of A) { const ux = Math.sin(a), uz = Math.cos(a); if (lane(x, z, ux, uz, 70) && Math.abs(gy(x + ux * 35, z + uz * 35) - gy(x, z)) < 0.8 && Math.abs(gy(x + ux * 70, z + uz * 70) - gy(x, z)) < 1.2 && warmLane(x, z, ux, uz, 70)) { out.flat = { x, z, a }; break; } } }
   // bãi trống (chụp cận cảnh, cua, lên/xuống): mặt bằng, không vật cản trong bán kính 7 m quanh điểm đầu + làn 25 m
   const clear = (x, z, R) => { for (let r = 1; r <= R; r += 1.5) for (let k = 0; k < 12; k++) if (!free(x + Math.cos(k * 0.5236) * r, z + Math.sin(k * 0.5236) * r)) return false; return Math.abs(gy(x + R, z) - gy(x - R, z)) < 0.4 && Math.abs(gy(x, z + R) - gy(x, z - R)) < 0.4; };
-  for (let r = 20; r < 500 && !out.open; r += 6) for (let k = 0; k < 40 && !out.open; k++) { const x = c.player.pos.x + Math.cos(k * 0.157) * r, z = c.player.pos.z + Math.sin(k * 0.157) * r;
-    if (!clear(x, z, 7)) continue; for (const a of A) { const ux = Math.sin(a), uz = Math.cos(a); if (lane(x, z, ux, uz, 25) && Math.abs(gy(x + ux * 25, z + uz * 25) - gy(x, z)) < 0.8) { out.open = { x, z, a }; break; } } }
+  for (let r = 20; r < 500 && !out.open; r += 6) for (let k = 0; k < 40 && !out.open; k++) { const x = P0.x + Math.cos(k * 0.157) * r, z = P0.z + Math.sin(k * 0.157) * r;
+    if (!clear(x, z, 7)) continue; for (const a of A) { const ux = Math.sin(a), uz = Math.cos(a); if (lane(x, z, ux, uz, 25) && Math.abs(gy(x + ux * 25, z + uz * 25) - gy(x, z)) < 0.8 && warmLane(x, z, ux, uz, 25) && clear(x, z, 7)) { out.open = { x, z, a }; break; } } }
   out.open ??= out.flat;
   // dốc địa hình: lên ≥ 3 m trong 30 m (độ dốc 10–35 %), mặt đất là địa hình (không phải sàn)
   for (let r = 10; r < 600 && !out.slope; r += 6) for (let k = 0; k < 36 && !out.slope; k++) { const x = Math.cos(k * 0.1745) * r, z = Math.sin(k * 0.1745) * r;
     for (const a of A) { const ux = Math.sin(a), uz = Math.cos(a); const h0 = gy(x, z), h1 = gy(x + ux * 30, z + uz * 30), g = (h1 - h0) / 30; let mono = true;
       for (let s = 3; s <= 30; s += 3) { const gs = (gy(x + ux * s, z + uz * s) - gy(x + ux * (s - 3), z + uz * (s - 3))) / 3; if (gs < 0.06 || gs > 0.5) mono = false; }
-      if (g > 0.1 && g < 0.35 && mono && lane(x - ux * 8, z - uz * 8, ux, uz, 40)) { out.slope = { x: x - ux * 8, z: z - uz * 8, a, g: +g.toFixed(3), top: [x + ux * 30, z + uz * 30] }; break; } } }
+      if (g > 0.1 && g < 0.35 && mono && lane(x - ux * 8, z - uz * 8, ux, uz, 40) && warmLane(x - ux * 8, z - uz * 8, ux, uz, 40)) { out.slope = { x: x - ux * 8, z: z - uz * 8, a, g: +g.toFixed(3), top: [x + ux * 30, z + uz * 30] }; break; } } }
   // cầu: sàn cầu (ctx.decks) cao hơn mặt đất/nước bên dưới — chọn nhịp dài nhất, chạy dọc trục dài từ đầu cầu
   for (const d of c.decks || []) { const lx = d.x1 - d.x0, lz = d.z1 - d.z0, len = Math.max(lx, lz), cx = (d.x0 + d.x1) / 2, cz = (d.z0 + d.z1) / 2;
     if (len < 6 || Math.min(lx, lz) < 1.2 || d.y - c.terrain.heightAt(cx, cz) < 0.4 || (out.bridge && out.bridge.len >= len)) continue;
@@ -82,13 +94,15 @@ const SPOTS = await ev(W0 => {
   out.decks = (c.decks || []).length;
   // cây: vật cản tròn (colliders) có làn trống 12 m phía trước
   for (const q of c.colliders) { if (out.tree) break; if (q.r < 0.25 || q.r > 1.2) continue; for (const a of A) { const ux = Math.sin(a), uz = Math.cos(a), x = q.x - ux * (q.r + 12), z = q.z - uz * (q.r + 12);
-    if (lane(x, z, ux, uz, 10) && Math.hypot(q.x - c.player.pos.x, q.z - c.player.pos.z) < 400) { out.tree = { x, z, a, tx: q.x, tz: q.z, r: q.r }; break; } } }
-  // tường: hộp nhà cao ≥ 2 m, làn trống 12 m vuông góc mặt tường
+    if (Math.hypot(q.x - P0.x, q.z - P0.z) < 400 && lane(x, z, ux, uz, 10) && warmLane(x, z, ux, uz, 10)) { out.tree = { x, z, a, tx: q.x, tz: q.z, r: q.r }; break; } } }
+  // tường: hộp nhà cao ≥ 2 m, làn trống 12 m vuông góc mặt tường (tránh máy bay/xe/chóp trước Hangar)
   for (const b of B) { if (out.wall || !b || b.top - gy((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, 0) < 2 || b.x1 - b.x0 < 3) continue; const mx = (b.x0 + b.x1) / 2;
-    for (const [z, uz] of [[b.z0 - 12.5, 1], [b.z1 + 12.5, -1]]) if (lane(mx, z, 0, uz, 11)) { out.wall = { x: mx, z, a: Math.atan2(0, uz), face: uz > 0 ? b.z0 : b.z1 }; break; } }
+    for (const [z, uz] of [[b.z0 - 12.5, 1], [b.z1 + 12.5, -1]]) if (lane(mx, z, 0, uz, 11) && warmLane(mx, z, 0, uz, 11)) { out.wall = { x: mx, z, a: Math.atan2(0, uz), face: uz > 0 ? b.z0 : b.z1 }; break; } }
   // mép nước: đất bằng 10 m rồi tới nước sâu
   for (let r = 20; r < 500 && !out.water; r += 5) for (let k = 0; k < 48 && !out.water; k++) { const x = Math.cos(k * 0.131) * r, z = Math.sin(k * 0.131) * r;
-    for (const a of A) { const ux = Math.sin(a), uz = Math.cos(a); if (lane(x, z, ux, uz, 9) && gy(x + ux * 16, z + uz * 16) < W - 1 && gy(x + ux * 13, z + uz * 13) < W - 0.5) { out.water = { x, z, a }; break; } } }
+    for (const a of A) { const ux = Math.sin(a), uz = Math.cos(a); if (lane(x, z, ux, uz, 9) && gy(x + ux * 16, z + uz * 16) < W - 1 && gy(x + ux * 13, z + uz * 13) < W - 0.5 && warmLane(x, z, ux, uz, 9)) { out.water = { x, z, a }; break; } } }
+  c.player.pos.copy(P0);
+  if (c.collide && c.collide.warm) c.collide.warm(150);
   return out;
 }, L.W);
 console.log('Chỗ thử:', JSON.stringify(SPOTS));

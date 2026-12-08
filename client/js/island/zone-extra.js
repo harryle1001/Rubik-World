@@ -22,8 +22,12 @@ export function placeKitCells(scene, name, list, cell = 70, opts) {
   const m = new Map();
   for (const t of list) { const k = Math.floor(t[0] / cell) + ',' + Math.floor(t[2] / cell); if (!m.has(k)) m.set(k, []); m.get(k).push(t); }
   const map = KIT_COL[name];
+  const smallCut = !opts?.shadow && /rock_shore|beach_grass|fence_simple|prop_lantern|rock_small|bush/.test(name);
   return Promise.all([...m.values()].map(l => placeKit(scene, name, l, opts).then(ims => {
-    if (map) for (const im of ims) { const hex = im.material.color.getHexString(), key = name + hex; if (!map[hex]) continue; if (!recolored.has(key)) { const mt = im.material.clone(); mt.color.set(map[hex]); recolored.set(key, mt); } im.material = recolored.get(key); }
+    for (const im of ims) {
+      if (smallCut) im.userData.itemR = Math.min(im.userData.itemR || 0.9, 1.0);
+      if (map) { const hex = im.material.color.getHexString(), key = name + hex; if (!map[hex]) continue; if (!recolored.has(key)) { const mt = im.material.clone(); mt.color.set(map[hex]); recolored.set(key, mt); } im.material = recolored.get(key); }
+    }
     return ims;
   }))).then(a => a.flat());
 }

@@ -646,7 +646,7 @@ export function createSchoolCampus(ctx) {
     if (p) {
       const dist = Math.hypot(p.x, p.z + 65);
       interiorGroup.visible = dist < 55;
-      outdoorGroup.visible = dist < 340;   // kiến trúc luôn hiện (bóng dáng xa), chỉ ẩn đồ ngoài trời
+      outdoorGroup.visible = dist < 160;   // kiến trúc luôn hiện (bóng dáng xa), chỉ ẩn đồ ngoài trời khi ở xa
     }
     if (fPos && outdoorGroup.visible && t - lastT > 0.04) {   // cờ chỉ lắc khi khu đang hiện
       lastT = t;
