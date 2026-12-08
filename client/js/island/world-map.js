@@ -333,9 +333,9 @@ body.rs-modal #bMap,body.st-cut #bMap,body.op-on #bMap{display:none}`;
     I: '⛩️ <b>Rừng & Đền Tri Thức</b> — nói khẽ thôi nhé. Gợi ý: trong rừng có cây đa nghìn năm tuổi.',
   };
   const ZONES = [...BLOCKS, ...EXTRA].filter(z => z.r && GREET[z.id]);
-  let zoneT = 0;
-  function scanZone(dt) { // 2 lần/giây; ghi nhận khu vực & địa danh đã tới ít nhất 1 lần (seen); ra khỏi khu phải cách mép 8 m mới tính là rời
-    if ((zoneT -= dt) > 0) return; zoneT = 0.5; const p = ctx.player.pos;
+  let zoneAt = 0;
+  function scanZone() { // ~2 lần/giây theo đồng hồ thật; ghi nhận khu vực & địa danh đã tới ít nhất 1 lần (seen); ra khỏi khu phải cách mép 8 m mới tính là rời
+    const now = performance.now(); if (now - zoneAt < 400) return; zoneAt = now; const p = ctx.player.pos;
     // Ghi nhận seen cho mọi mốc địa danh / khu / bến thuyền khi tới gần
     for (const z of ZONES) {
       if (p.x >= z.r[0] && p.x <= z.r[2] && p.z >= z.r[1] && p.z <= z.r[3]) { markSeen(z.name); markSeen(z.id); }
@@ -356,7 +356,7 @@ body.rs-modal #bMap,body.st-cut #bMap,body.op-on #bMap{display:none}`;
   }
   let lastT = performance.now();
   function update() {
-    const now = performance.now(); scanDex(Math.min(0.1, (now - lastT) / 1000)); scanZone(Math.min(0.1, (now - lastT) / 1000)); lastT = now;
+    const now = performance.now(); scanDex(Math.min(0.1, (now - lastT) / 1000)); scanZone(); lastT = now;
     if (!open) return;
     const dpr = Math.min(devicePixelRatio, 2), w = W(), h = H();
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
