@@ -97,7 +97,20 @@ async function scenario(name, config) {
       return { pos: p.pos.toArray(), deck: DECK_Y, huong: Math.atan2(-BAY.D[0], -BAY.D[1]) };
     });
     if (!baseline) requireCheck(entry.dichChuyen.pos[1] === entry.dichChuyen.deck, 'Đặt chân lên mặt cầu tàu');
-    await page.waitForTimeout(warmupMs);
+    // Chờ đoạn dẫn chuyện Chương 1 (nếu tự bật sau 3s đứng yên) rồi bỏ qua; ở bản sửa, st-cut cũng phải giữ player.frozen = true.
+    await page.locator('#stSay button[data-s], #stSay button.nx').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    if (await page.locator('#stSay').isVisible().catch(() => false)) {
+      if (!baseline) requireCheck((await state()).frozen, 'Giữ khóa khi đang dẫn chuyện (st-cut)');
+      for (let i = 0; i < 12; i++) {
+        const busy = await page.evaluate(() => {
+          const btn = document.querySelector('#stSay button[data-s], #stSay button.nx');
+          if (btn) { btn.click(); return true; }
+          return document.body.classList.contains('st-cut') || __island.player.frozen;
+        });
+        if (!busy) break;
+        await page.waitForTimeout(Math.round(phi * 100));
+      }
+    }
     await page.evaluate(() => __island.mg.start('cls-creature', __island.mg.doorOf('cls-creature')));
     await page.locator('#pmBox:not([hidden]) [data-a="no"]').waitFor({ timeout: 30000 });
     entry.khiMo = await state();
