@@ -27,12 +27,12 @@ export function createArch(ctx) {
   ctx.groundExtra = (x, z, y) => { let h = prevG ? prevG(x, z, y) : -99; for (const E of exts) if (E.S && E.S.ground) { const g = E.S.ground(x, z, y); if (g != null && g > h && (y === undefined || y > g - 1.2)) h = g; } return h; };
   const ready = Promise.all(AREAS.map(n => import(`./${n}.js`).then(m => m.default(ctx, api)).catch(e => console.warn('[arch]', n, e))));
 
-  const OFF = /[?&]noarch\b/.test(location.search);   // ?noarch: tắt cả gói (chụp ảnh "trước" để so sánh)
+  const OFF = /[?&]noarch\b/.test(location.search), _cw = new THREE.Vector3();   // ?noarch: tắt cả gói (chụp ảnh "trước" để so sánh)
   function update(dt) {
     if (OFF) return;
     rooms.update(dt);
     if (rooms.cur) return;   // trong phòng: thế giới bị cắt khỏi khung hình, không cần dựng/dỡ ngoài trời
-    const fly = ctx.aircraft && ctx.aircraft.flying, p = fly ? ctx.camera.position : ctx.player.pos;
+    const fly = ctx.aircraft && ctx.aircraft.flying, p = fly ? (ctx.renderToWorld ? ctx.renderToWorld(ctx.camera.position, _cw) : ctx.camera.position) : ctx.player.pos;
     for (const E of exts) {
       const d = Math.hypot(p.x - E.c[0], p.z - E.c[1]);
       if (!E.S && d < E.load && (!E.when || E.when())) {

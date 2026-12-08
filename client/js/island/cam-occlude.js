@@ -71,6 +71,7 @@ export function createCamOcclude(ctx) {
     list.length = 0; for (const e of out) list.push(e);
   }
   let busy = null;
+  if (ctx.onOriginShift) ctx.onOriginShift(() => { at.x = 1e9; list.length = 0; busy = null; });
   function rebuild(c) {
     if (!list.length || !ctx.slice || at.x > 1e8) { const it = rebuildGen(c); while (!it.next().done); return; }   // lần đầu / đổi nhóm bỏ qua: cần ngay
     if (busy) return; busy = rebuildGen(c); ctx.slice(busy).finally(() => { busy = null; });

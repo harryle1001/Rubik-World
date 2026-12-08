@@ -94,7 +94,7 @@ export function createNet(ctx) {
     if (sock && sock.connected && (sendT += dt) > 0.1) {
       sendT = 0;
       const tp = ctx.train && ctx.train.netPose && ctx.train.netPose();   // trên tàu: gửi kèm toa + toạ độ cục bộ + ghế
-      const w = ctx.mgActive && p.root.parent !== ctx.scene ? p.root.getWorldPosition(_w) : p.pos;   // đang chơi mini game: nhân vật nằm trong khu chơi (mg/host.js), gửi vị trí thật
+      const w = ctx.mgActive && p.root.parent !== ctx.scene ? (ctx.renderToWorld ? ctx.renderToWorld(p.root.getWorldPosition(_w), _w) : p.root.getWorldPosition(_w)) : p.pos;   // đang chơi mini game: nhân vật nằm trong khu chơi (mg/host.js), gửi vị trí thật (renderToWorld)
       if (tp || lastSent.distanceToSquared(w) > 0.0004 || p.speed > 0.05) { sock.emit('m', tp ? { x: w.x, y: w.y, z: w.z, r: tp.r, s: p.speed, c: tp.c, lx: tp.x, lz: tp.z, st: tp.st } : { x: w.x, y: w.y, z: w.z, r: p.rot, s: p.speed }); lastSent.copy(w); }
     }
     for (let i = bubbles.length - 1; i >= 0; i--) {   // bong bóng: nổi lên nhẹ, 3,4 s rồi mờ trong 0,6 s

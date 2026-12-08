@@ -179,7 +179,8 @@ export function createRooms(ctx) {
     if (cur) {
       const R = cur;
       if (!inPocket(R, p)) { cur = null; R.S.g.visible = false; if (ctx.indoor && ctx.indoor.room === R.id) ctx.indoor = null; return; }   // bị dịch chuyển đi nơi khác (bản đồ, nút về trường…)
-      U.uP.value.set(p.x, p.y + 1.0, p.z); U.uC.value.copy(ctx.camera.position);
+      if (ctx.worldToRender) { ctx.worldToRender(p, U.uP.value); U.uP.value.y += 1.0; } else U.uP.value.set(p.x, p.y + 1.0, p.z);
+      U.uC.value.copy(ctx.camera.position);
       const lx = p.x - R.O[0], lz = p.z - R.O[2], ly = p.y - R.O[1];
       if (lz < 0.75 && Math.abs(lx - (R.exitX ?? R.W / 2)) < 1.0 && ly < 1) { exit(); return; }
       if (lz < 2.6 && Math.abs(lx - (R.exitX ?? R.W / 2)) < 1.6 && ly < 1) ctx.offer('🚪 Ra ngoài', exit, 6);

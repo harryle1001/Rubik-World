@@ -1,6 +1,7 @@
 // ocean.js — Điểm khởi động Đảo Rubik 3D (kiểu Zelda low-poly). Các phần nằm trong client/js/island/.
 import * as THREE from 'three';
 import { CFG } from './island/config.js';
+import { createFloatingOrigin } from './island/floating-origin.js';
 import { createSky } from './island/sky.js';
 import { createPost } from './island/post.js';
 import { createBrightness } from './island/brightness.js';
@@ -142,6 +143,7 @@ const post = createPost(renderer, scene, camera);
 const terrain = createTerrain(scene);
 terrain.state.camera = camera;   // cây/đá chỉ dựng trong hình nón nhìn (terrain.js)
 const ctx = { scene, camera, renderer, terrain, colliders: terrain.colliders, loading };
+createFloatingOrigin(ctx);
 const smooth = createSmooth(ctx); // ctx.idle / ctx.yieldFrame / ctx.slice: chia việc nặng qua nhiều khung (smooth.js)
 const meadow = ctx.meadow = createMeadow(ctx);   // thảm cỏ & hoa dại vẽ tay quanh người chơi + vân đất chi tiết (paint/meadow.js)
 const shore = ctx.shore = createShore(ctx);   // bờ hồ bán nguyệt: cuội, lau sậy, hoa súng, chuồn chuồn (paint/shore.js)
@@ -322,6 +324,7 @@ let lastF = 0;
 function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay trailer (__trailerStep) dùng chung
   const dt = ctx.hitStop > 0 ? (ctx.hitStop -= dt0, dt0 * 0.1) : dt0; // dừng khung (hit-stop 30–60 ms, juice.js) · dt ổn định (motion.js): làm mượt khi FPS dao động, giới hạn bước
   if (ctx.photoMode) { photo.update(dt); post.render(); stats.frame(); return; }   // 📷 chụp ảnh: thế giới đứng yên, chỉ camera tự do
+  ctx.updateOrigin();
   if (!ctx.freeCam) player.update(dt); // freeCam: camera tự do để gỡ lỗi
   if (!(ctx.trailer && ctx.trailer.ready)) emotes.update(dt);
   physics.update(dt);

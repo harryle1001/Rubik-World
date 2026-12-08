@@ -270,7 +270,7 @@ export function roomKit(ctx, g, name) {
   return K;
 }
 // cập nhật đồng phục: tường cắt quanh nhân vật + nút ở chỗ học (gọi mỗi khung khi đang ở trong)
-export function tickCut(ctx) { const p = ctx.player.pos; CUT.uP.value.set(p.x, p.y + 1.0, p.z); CUT.uC.value.copy(ctx.camera.position); }
+export function tickCut(ctx) { const p = ctx.player.pos; if (ctx.worldToRender) { ctx.worldToRender(p, CUT.uP.value); CUT.uP.value.y += 1.0; } else CUT.uP.value.set(p.x, p.y + 1.0, p.z); CUT.uC.value.copy(ctx.camera.position); }
 export function offerSpots(ctx, spots) {
   const p = ctx.player.pos; let best = null, bd = 1e9;
   for (const s of spots) { const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < s.r && Math.abs(p.y - s.y) < 1.6 && d < bd) { bd = d; best = s; } }

@@ -465,7 +465,7 @@ export function createSchoolInterior(ctx) {
   let tick = 0, wantN = 0;
   function update(dt) {
     const p = ctx.player.pos;
-    if (staged) { U.uP.value.set(p.x, p.y + 1.0, p.z); U.uC.value.copy(ctx.camera.position); updateCrew(dt); return; }
+    if (staged) { if (ctx.worldToRender) { ctx.worldToRender(p, U.uP.value); U.uP.value.y += 1.0; } else U.uP.value.set(p.x, p.y + 1.0, p.z); U.uC.value.copy(ctx.camera.position); updateCrew(dt); return; }
     if (cur < 0) {   // ngoài trời: bước qua cửa Văn phòng (mặt bắc) → vào toà
       const d = doorOut(); if (!d) return;
       const dxp = p.x - d[0], dzp = p.z - d[1];
@@ -487,7 +487,8 @@ export function createSchoolInterior(ctx) {
     if (f === 0 && floors[0]) { tickCut(ctx); offerSpots(ctx, floors[0].spots); }
     if (floors[f] && floors[f].tick) floors[f].tick();   // vệt nắng, quầng đèn theo giờ
     // tường cắt quanh nhân vật
-    U.uP.value.set(p.x, p.y + 1.0, p.z); U.uC.value.copy(ctx.camera.position);
+    if (ctx.worldToRender) { ctx.worldToRender(p, U.uP.value); U.uP.value.y += 1.0; } else U.uP.value.set(p.x, p.y + 1.0, p.z);
+    U.uC.value.copy(ctx.camera.position);
     // người trong toà: theo tiết học
     if ((tick -= dt) <= 0) {
       tick = 0.5;

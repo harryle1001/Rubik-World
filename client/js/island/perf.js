@@ -103,7 +103,7 @@ export function createPerf(ctx) {
   // bản cho vòng lặp mỗi khung: giữ sẵn Vector3/Quaternion (một kiểu → JIT nội tuyến được, không tra o.position trên hàng chục kiểu Object3D)
   const still = e => { const p = e.v, q = e.q, s = e.s, a = e.a; return p.x === a[0] && p.y === a[1] && p.z === a[2] && q._x === a[3] && q._y === a[4] && q._z === a[5] && q._w === a[6] && s.x === a[7] && s.y === a[8] && s.z === a[9]; };
   function freezeScan(o) {
-    const ud = o.userData; if (ud._fz || !o.matrixAutoUpdate || o.isCamera || o.isBone) return;   // xương: hoạt ảnh đổi liên tục
+    const ud = o.userData; if (o === scene || ud._fz || !o.matrixAutoUpdate || o.isCamera || o.isBone) return;   // xương: hoạt ảnh đổi liên tục; giữ scene tự cập nhật cho Floating Origin
     const a = cand.get(o);
     if (!a) { cand.set(o, snap(o, new Float64Array(10))); return; }
     if (!same(o, a)) { snap(o, a); return; }
@@ -126,7 +126,9 @@ export function createPerf(ctx) {
     for (let i = frozen.length - 1; i >= 0; i--) if (frozen[i].o.userData._sc !== id) unfreeze(i);   // cả nhánh đã gỡ khỏi cảnh: thả ra, không giữ tham chiếu
     for (const o of cand.keys()) if (o.userData._sc !== id) cand.delete(o);
   };
-  const cam = new THREE.Vector3();
+  const cam = new THREE.Vector3(), _camW = new THREE.Vector3();
+  let originVer = 0;
+  if (ctx.onOriginShift) ctx.onOriginShift(() => { originVer++; });
   function hide(o, h) {
     const L = o.layers;
     if (h) { if (L.mask !== 0) { o.userData._pm = L.mask; L.mask = 0; } }
@@ -135,7 +137,7 @@ export function createPerf(ctx) {
   // bộ InstancedMesh: khoảng cách tới bản sao gần nhất (tâm bản sao lưu sẵn, tính lại khi instanceMatrix đổi); e.r = bán kính bản sao lớn nhất
   function nearInst(e) {
     const o = e.o, n = o.count, im = o.instanceMatrix;
-    if (im.version !== e.ver || n !== e.n) {
+    if (im.version !== e.ver || n !== e.n || e.ov !== originVer) {
       const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const gs = g.boundingSphere, a = im.array, W = o.matrixWorld.elements, ws = o.matrixWorld.getMaxScaleOnAxis();
       if (!e.P || e.P.length < n * 4) e.P = new Float32Array(Math.max(4, n * 4)); let rm = 0;
       for (let i = 0; i < n; i++) { const b = i * 16, cx = gs.center.x, cy = gs.center.y, cz = gs.center.z;
@@ -143,7 +145,7 @@ export function createPerf(ctx) {
         e.P[i * 4] = W[0] * x + W[4] * y + W[8] * z + W[12]; e.P[i * 4 + 1] = W[1] * x + W[5] * y + W[9] * z + W[13]; e.P[i * 4 + 2] = W[2] * x + W[6] * y + W[10] * z + W[14];
         const r = gs.radius * ws * Math.sqrt(Math.max(a[b] * a[b] + a[b + 1] * a[b + 1] + a[b + 2] * a[b + 2], a[b + 4] * a[b + 4] + a[b + 5] * a[b + 5] + a[b + 6] * a[b + 6], a[b + 8] * a[b + 8] + a[b + 9] * a[b + 9] + a[b + 10] * a[b + 10]));
         e.P[i * 4 + 3] = r; if (r > rm) rm = r; }
-      e.ver = im.version; e.n = n; e.r = rm;
+      e.ver = im.version; e.n = n; e.r = rm; e.ov = originVer;
     }
     let d = 1e9; for (let i = 0; i < n; i++) { const P = e.P, j = i * 4, dx = P[j] - cam.x, dy = P[j + 1] - cam.y, dz = P[j + 2] - cam.z, q = Math.sqrt(dx * dx + dy * dy + dz * dz) - P[j + 3]; if (q < d) d = q; }
     return Math.max(0, d);
@@ -181,15 +183,17 @@ export function createPerf(ctx) {
     lastDt = dt; if (job || splitQ.length) splitStep();
     camera.getWorldPosition(cam);
     if ((tCheck += dt) >= 0.2) {   // độ cao camera: 0,2 s/lần
-      tCheck = 0; const g = ctx.terrain ? Math.max(ctx.terrain.heightAt(cam.x, cam.z), CFG.island.waterLevel) : 0;
-      ctx.camAlt = cam.y - g; ctx.high = ctx.camAlt > HIGH && !ctx.underwater;   // terrain.js/vehicles: LOD theo độ cao
+      tCheck = 0; const cw = ctx.camWorld ? ctx.camWorld(_camW) : cam;
+      const g = ctx.terrain ? Math.max(ctx.terrain.heightAt(cw.x, cw.z), CFG.island.waterLevel) : 0;
+      ctx.camAlt = cw.y - g; ctx.high = ctx.camAlt > HIGH && !ctx.underwater;   // terrain.js/vehicles: LOD theo độ cao
     }
     fogByAlt(dt);
     // hạt (Points) đang "cất" dưới đất (mọi điểm y < −50: bụi chân, bọt nước, tia lửa… lúc không dùng) → không vẽ; tính lại khi vị trí đổi
+    const oy = ctx.origin ? ctx.origin.y : 0;
     for (let i = pts.length - 1; i >= 0; i--) { const e = pts[i], o = e.o; if (!o.parent || o.userData._sc !== scanId) { o.userData._pfOut = 1; pts[i] = pts[pts.length - 1]; pts.pop(); continue; }
       const A = o.geometry.attributes.position; if (!A || A.version === e.ver && !e.dirty) continue; e.ver = A.version;
       const W = o.matrixWorld.elements, n = Math.min(A.count, o.geometry.drawRange.count); let low = n > 0;
-      for (let j = 0; j < n && low; j++) if (W[1] * A.getX(j) + W[5] * A.getY(j) + W[9] * A.getZ(j) + W[13] > -50) low = false;
+      for (let j = 0; j < n && low; j++) if (W[1] * A.getX(j) + W[5] * A.getY(j) + W[9] * A.getZ(j) + W[13] + oy > -50) low = false;
       if (low !== e.h) { e.h = low; hide(o, low); } }
     for (let i = ins.length - 1; i >= 0; i--) { const e = ins[i], o = e.o; if (!o.parent || o.userData._sc !== scanId) { o.userData._pfOut = 1; ins[i] = ins[ins.length - 1]; ins.pop(); continue; } const h = e.far || o.count === 0; if (h !== e.h) { e.h = h; hide(o, h); } }
     if (!list.length) return;

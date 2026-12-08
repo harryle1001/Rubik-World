@@ -96,7 +96,7 @@ export function createPlayer(ctx) {
     fragmentShader: 'varying float vL; void main(){ float d = length(gl_PointCoord-.5); gl_FragColor = vec4(0.92,0.86,0.72, smoothstep(.5,.2,d)*vL*0.7); }' }));
   dust.frustumCulled = false; if (/[?&]trailer\b/.test(location.search)) dust.visible = false; scene.add(dust); const dv = []; let di = 0, dustT = 0;
   for (let i = 0; i < NDust; i++) dv.push(new THREE.Vector3());
-  const puff = (n, spread) => { for (let k = 0; k < n; k++) { const i = di++ % NDust; dp.set([pos.x + (Math.random() - .5) * 0.4, pos.y + 0.1, pos.z + (Math.random() - .5) * 0.4], i * 3); dl[i] = 1; dv[i].set((Math.random() - .5) * spread, 0.6 + Math.random() * 0.8, (Math.random() - .5) * spread); } };
+  const puff = (n, spread) => { const ox = ctx.origin ? ctx.origin.x : 0, oy = ctx.origin ? ctx.origin.y : 0, oz = ctx.origin ? ctx.origin.z : 0; for (let k = 0; k < n; k++) { const i = di++ % NDust; dp.set([pos.x - ox + (Math.random() - .5) * 0.4, pos.y - oy + 0.1, pos.z - oz + (Math.random() - .5) * 0.4], i * 3); dl[i] = 1; dv[i].set((Math.random() - .5) * spread, 0.6 + Math.random() * 0.8, (Math.random() - .5) * spread); } };
 
   const self = { pos, cam, input, get rot() { return rot; }, frozen: false, speed: 0, root: h.root, get grounded() { return grounded; } };
   // Nhân vật KayKit có animation: nạp xong thì thay cho nhân vật dựng bằng khối
@@ -115,7 +115,12 @@ export function createPlayer(ctx) {
   let yawF = 0; const slide = new THREE.Vector3(), slideSt = { x: { v: 0 }, z: { v: 0 } };
   let camDist = CAM.dist, colDist = CAM.dist, camLift = 0, lean = 0, tilt = 0, dip = 0, dipV = 0, ext = 0, snapCam = true, idleT = 0, lookT = 0, prevSpeed = 0, prevY = pos.y, prevDy = 0, stepY = 0, camStep = 0, rotOff = 0, prevDt = 0, prevOnT = true, wasGrounded = true;
   const hs = {}, lookSt = {}, lookPt = { x: 0, y: 0, z: 0, on: false }, turnPt = { x: 0, y: 0, z: 0 };
-  const occ = ctx.camOcc = ctx.camOcc || createCamOcclude(ctx), camTo = new THREE.Vector3();
+  const occ = ctx.camOcc = ctx.camOcc || createCamOcclude(ctx), camTo = new THREE.Vector3(), rPivot = new THREE.Vector3(), rCamTo = new THREE.Vector3();
+  if (ctx.onOriginShift) ctx.onOriginShift(delta => {
+    lastCam.sub(delta); extPos.sub(delta); dust.position.copy(ctx.origin);
+    for (let i = 0; i < NDust; i++) if (dl[i] > 0) { dp[i * 3] -= delta.x; dp[i * 3 + 1] -= delta.y; dp[i * 3 + 2] -= delta.z; }
+    dg.attributes.position.needsUpdate = true;
+  });
   // Phương tiện (vehicles.js gán): self.vehicle = { speed, turn, accel, water, fly, lift, anim, seat, camAdd, maxAlt } hoặc null
   self.glide = null; self.airJump = false;   // diều lượn (glider.js gán): { on, steer, sink, camAdd } · airJump: bấm Nhảy giữa không trung
   self.vehicle = null; self.vel = vel; self.setRot = r => { rotOff = wrapAngle(rot + rotOff - r); if (Math.abs(rotOff) > 2.4) rotOff = 0; rot = r; rotSt.v = 0; };   // lên xe/thuyền: hướng mới có hiệu lực ngay, hình xoay dần (≈ 1/φ³ s)
@@ -230,11 +235,12 @@ export function createPlayer(ctx) {
     else if (grounded && vy <= 0) { pos.y = g; vy = 0; } // xuống dốc/bậc: bám mặt đất, không "bay" lơ lửng
     }
     if (ACT) { ACT.step(dt * TR.ts); if (TR.act === ACT) vy = 0; grounded = ACT.ground !== false; }
-    // LƯỚI AN TOÀN vị trí: NaN/vô cực, ra ngoài thế giới (±3 km), lọt dưới mặt đất > 3 m (không phải đang lặn/đi xe)
+    // LƯỚI AN TOÀN vị trí: NaN/vô cực, ra ngoài thế giới (±100 km nhờ Floating Origin), lọt dưới mặt đất > 3 m (không phải đang lặn/đi xe)
     // → đặt về điểm an toàn gần nhất trên đất liền (vị trí đứng vững gần nhất); không bao giờ ra biển
-    if (!Number.isFinite(pos.x + pos.y + pos.z) || Math.abs(pos.x) > 2900 || Math.abs(pos.z) > 2900 || pos.y < -50 || (!V && !(D && (D.swimming || D.diving)) && self.hover == null && pos.y < g - 3)) {
+    if (!Number.isFinite(pos.x + pos.y + pos.z) || Math.abs(pos.x) > 1e5 || Math.abs(pos.z) > 1e5 || pos.y < -50 || (!V && !(D && (D.swimming || D.diving)) && self.hover == null && pos.y < g - 3)) {
       pos.copy(safe); pos.y = Math.max(safe.y, sup(safe.x, safe.z, safe.y + 1)); vel.set(0, 0, 0); vy = 0; grounded = true; slide.set(0, 0, 0); prevY = pos.y; snapCam = true; self.rescued = (self.rescued || 0) + 1;
     } else if (grounded && !V && !self.frozen && !(D && D.swimming) && g > CFG.island.waterLevel + 0.3) safe.copy(pos);
+    ctx.updateOrigin && ctx.updateOrigin();
     // trượt dốc: đứng trên địa hình dốc hơn SLOPE → trượt xuống theo hướng dốc (tốc độ tăng dần theo độ dốc, mượt)
     { let tx = 0, tz = 0;
       if (grounded && !fly && !(V && V.water) && !(D && D.swimming) && onTerrain(pos.x, pos.z, pos.y) && pos.y <= hT(pos.x, pos.z) + 0.05) {
@@ -323,14 +329,16 @@ export function createPlayer(ctx) {
     }
     // dò tia điểm nhìn → camera (tường, mái hiên, vòm cổng, thân cây…): kéo camera vào trước vật cản, chừa đệm 1/φ² m
     camTo.set(pivot.x + dx * camDist * fit, pivot.y + dy * camDist * fit, pivot.z + dz * camDist * fit);
-    const wc = fly ? camDist * fit : Math.max(Math.min(camDist * fit, occ.clear(pivot, camTo, h.root) - 1 / PHI ** 2, ctx.collide ? ctx.collide.camClear(pivot.x, pivot.y, pivot.z, dx, dy, dz, camDist * fit) : 1e9), 1); colDist = snapCam ? wc : damp(colDist, wc, colSt, wc < colDist ? T.fast : T.slow, dt); if (colDist > camDist) colDist = camDist;
+    if (ctx.worldToRender) { ctx.worldToRender(pivot, rPivot); ctx.worldToRender(camTo, rCamTo); } else { rPivot.copy(pivot); rCamTo.copy(camTo); }
+    const wc = fly ? camDist * fit : Math.max(Math.min(camDist * fit, occ.clear(rPivot, rCamTo, h.root) - 1 / PHI ** 2, ctx.collide ? ctx.collide.camClear(pivot.x, pivot.y, pivot.z, dx, dy, dz, camDist * fit) : 1e9), 1); colDist = snapCam ? wc : damp(colDist, wc, colSt, wc < colDist ? T.fast : T.slow, dt); if (colDist > camDist) colDist = camDist;
     let cx = pivot.x + dx * colDist, cy = pivot.y + dy * colDist, cz = pivot.z + dz * colDist;
     const need = Math.max(terrain.heightAt(cx, cz) + 0.8, (ctx.groundExtra ? ctx.groundExtra(cx, cz, 99) : -99) + 0.8, D && D.diving ? -99 : CFG.island.waterLevel + 0.5);
     camLift = damp(camLift, Math.max(0, need - cy), liftSt, need - cy > camLift ? T.fast : T.soft, dt); cy = Math.max(cy + camLift, need - 0.3);
     if (D && D.diving) cy = Math.max(Math.min(cy, D.ceil), need - 0.3);   // lặn: camera ở dưới mặt nước, không xuyên đáy
+    const ox = ctx.origin ? ctx.origin.x : 0, oy = ctx.origin ? ctx.origin.y : 0, oz = ctx.origin ? ctx.origin.z : 0;
     // camera vừa do phần khác điều khiển (máy bay) → hoà dần từ vị trí cũ về quỹ đạo (≈ 1/φ s)
     if (!snapCam && camera.position.distanceToSquared(lastCam) > 1e-4) { ext = 1; extSt.v = 0; extPos.copy(camera.position); extQ.copy(camera.quaternion); }
-    camera.position.set(cx, cy, cz); camera.lookAt(pivot);
+    camera.position.set(cx - ox, cy - oy, cz - oz); camera.lookAt(rPivot);
     // cảm giác tốc độ: FOV tăng mượt theo tốc độ (chạy +3°, xe đạp +5°, chổi +7°); máy bay/ván bạc/mini game tự lo FOV → không cộng
     if ((V && V.plane) || ctx.mgActive) { if (!fovOwn) { fovOwn = true; fovK = 0; } }   // phần khác giữ FOV: thôi cộng, không đụng camera
     else { if (fovOwn) { fovOwn = false; fitFov(); }   // trả quyền: về FOV gốc đúng tỉ lệ màn → không trôi dần qua nhiều lần vào/ra mini game
@@ -360,6 +368,7 @@ export function createPlayer(ctx) {
     const ny = y ?? terrain.heightAt(x, z); tmp2.set(x - pos.x, ny - pos.y, z - pos.z);
     if (tmp2.lengthSq() < 36) visOff.sub(tmp2); else { visOff.set(0, 0, 0); visV.set(0, 0, 0); snapCam = true; }
     pos.set(x, ny, z); vel.set(0, 0, 0); vy = 0; prevY = ny; prevDy = 0;
+    ctx.updateOrigin && ctx.updateOrigin(true);
   };
   self.snapCamera = () => { snapCam = true; };
   return self;
