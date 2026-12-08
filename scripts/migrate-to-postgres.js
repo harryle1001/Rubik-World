@@ -18,6 +18,8 @@ async function main() {
   if (!fs.existsSync(sqlitePath)) throw new Error(`Khong tim thay file SQLite: ${sqlitePath}`);
 
   const jsonDir = path.resolve(argVal('--json-dir', path.dirname(sqlitePath)));
+  const targetDataDir = argVal('--target-data-dir', process.env.DATA_DIR || '');
+  const overwriteJson = process.argv.includes('--overwrite-json');
   const pool = makePoolFromEnv();
 
   try {
@@ -34,30 +36,16 @@ async function main() {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      // Don ban ghi __legacy_json cu (server khong doc cot nay)
+      await client.query("DELETE FROM docs WHERE col = '__legacy_json'");
       for (const r of rows) {
         await client.query(
           'INSERT INTO docs (col, id, v, updated_at) VALUES ($1, $2, $3, NOW()) ON CONFLICT (col, id) DO UPDATE SET v = EXCLUDED.v, updated_at = NOW()',
           [String(r.col), String(r.id), String(r.v)]
         );
       }
-
-      // Neu co cac file JSON trang thai (admin.json, world.json, players.json, houses.json, builds.json, mg-top.json), sao luu them vao col '__legacy_json'
-      const jsonFiles = ['admin.json', 'world.json', 'players.json', 'houses.json', 'builds.json', 'mg-top.json'];
-      let jsonCount = 0;
-      for (const jf of jsonFiles) {
-        const fp = path.join(jsonDir, jf);
-        if (!fs.existsSync(fp)) continue;
-        const raw = fs.readFileSync(fp, 'utf8').trim();
-        if (!raw) continue;
-        JSON.parse(raw); // dam bao JSON hop le
-        await client.query(
-          'INSERT INTO docs (col, id, v, updated_at) VALUES ($1, $2, $3, NOW()) ON CONFLICT (col, id) DO UPDATE SET v = EXCLUDED.v, updated_at = NOW()',
-          ['__legacy_json', jf, raw]
-        );
-        jsonCount++;
-      }
       await client.query('COMMIT');
-      console.log(`[import] Da ghi ${rows.length} ban ghi docs + ${jsonCount} file JSON vao Postgres`);
+      console.log(`[import] Da ghi ${rows.length} ban ghi docs vao Postgres`);
     } catch (e) {
       await client.query('ROLLBACK').catch(() => {});
       throw e;
@@ -65,8 +53,32 @@ async function main() {
       client.release();
     }
 
+    // Chep cac file JSON trang thai (admin.json, world.json, players.json...) sang DATA_DIR dich de server doc truc tiep
+    const jsonFiles = ['admin.json', 'world.json', 'players.json', 'houses.json', 'builds.json', 'mg-top.json'];
+    let copiedJson = 0;
+    if (targetDataDir) {
+      const destDir = path.resolve(targetDataDir);
+      fs.mkdirSync(destDir, { recursive: true });
+      for (const jf of jsonFiles) {
+        const src = path.join(jsonDir, jf);
+        const dst = path.join(destDir, jf);
+        if (!fs.existsSync(src)) continue;
+        const raw = fs.readFileSync(src, 'utf8').trim();
+        if (!raw) continue;
+        JSON.parse(raw); // dam bao JSON hop le
+        if (overwriteJson || !fs.existsSync(dst)) {
+          fs.copyFileSync(src, dst);
+          copiedJson++;
+          console.log(`[import] Da chep ${jf} -> ${dst}`);
+        } else {
+          console.log(`[import] Giu nguyen ${dst} da ton tai`);
+        }
+      }
+    }
+    console.log(`[import] Tong file JSON chep sang DATA_DIR: ${copiedJson}`);
+
     // Doi chieu tung ban ghi giua SQLite va Postgres
-    const { rows: pgRows } = await pool.query("SELECT col, id, v FROM docs WHERE col <> '__legacy_json' ORDER BY col, id");
+    const { rows: pgRows } = await pool.query('SELECT col, id, v FROM docs ORDER BY col, id');
     const pgMap = new Map(pgRows.map(r => [`${r.col}\u0000${r.id}`, r.v]));
     let mismatches = 0;
     const colCounts = {};

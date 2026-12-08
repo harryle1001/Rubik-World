@@ -35,6 +35,37 @@ $dbUser = if ($env:PGUSER) { $env:PGUSER } else { "rubik" }
 $dbName = if ($env:PGDATABASE) { $env:PGDATABASE } else { "rubik" }
 
 $started = Get-Date
+$rowCountSql = "NULL"
+
+function Write-BackupRun {
+  param(
+    [string]$Status,
+    [string]$FilePath,
+    [long]$SizeBytes,
+    [string]$RowCountExpr,
+    [string]$Notes
+  )
+  $safePath = if ($FilePath) { "'" + $FilePath.Replace("'", "''") + "'" } else { "NULL" }
+  $safeNotes = if ($Notes) { "'" + $Notes.Replace("'", "''") + "'" } else { "NULL" }
+  $sizeExpr = if ($SizeBytes -ge 0) { "$SizeBytes" } else { "NULL" }
+  $sql = "INSERT INTO backup_runs (started_at, finished_at, status, file_path, size_bytes, row_count, notes) VALUES ('$($started.ToString('o'))', NOW(), '$Status', $safePath, $sizeExpr, $RowCountExpr, $safeNotes);"
+  $prevEap = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try {
+    $out = & $psql -h $dbHost -p $dbPort -U $dbUser -d $dbName -v ON_ERROR_STOP=1 -c $sql 2>&1
+    $exitCode = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $prevEap
+  }
+  if ($exitCode -ne 0) {
+    $warn = "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] WARN ghi backup_runs ($Status) that bai: $($out -join ' ')"
+    Add-Content -Path $logFile -Value $warn
+    Write-Warning $warn
+    return $false
+  }
+  return $true
+}
+
 try {
   & $pgDump -h $dbHost -p $dbPort -U $dbUser -d $dbName -Fc -f $dumpFile
   if ($LASTEXITCODE -ne 0 -or -not (Test-Path $dumpFile)) { throw "pg_dump -Fc that bai (exit $LASTEXITCODE)" }
@@ -48,12 +79,14 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "pg_dump plain SQL that bai (exit $LASTEXITCODE)" }
 
   $size = (Get-Item $dumpFile).Length
-  $rowCount = (& $psql -h $dbHost -p $dbPort -U $dbUser -d $dbName -t -A -c "SELECT COUNT(*) FROM docs;").Trim()
+  $rowCount = (& $psql -h $dbHost -p $dbPort -U $dbUser -d $dbName -t -A -v ON_ERROR_STOP=1 -c "SELECT COUNT(*) FROM docs;").Trim()
+  if ($LASTEXITCODE -ne 0 -or $rowCount -notmatch '^\d+$') { throw "Doc so dong docs that bai: $rowCount" }
+  $rowCountSql = "$rowCount"
 
-  # Ghi nhat ky vao bang backup_runs neu bang ton tai
-  $safePath = $dumpFile.Replace("'", "''")
+  # Ghi nhat ky vao bang backup_runs (khong nuot loi)
   $note = "dump=$size bytes, toc_lines=$($toc.Count)"
-  & $psql -h $dbHost -p $dbPort -U $dbUser -d $dbName -c "INSERT INTO backup_runs (started_at, finished_at, status, file_path, size_bytes, row_count, notes) VALUES ('$($started.ToString('o'))', NOW(), 'ok', '$safePath', $size, $([int]$rowCount), '$note');" 2>&1 | Out-Null
+  $logged = Write-BackupRun -Status "ok" -FilePath $dumpFile -SizeBytes $size -RowCountExpr $rowCountSql -Notes $note
+  if (-not $logged) { throw "Khong ghi duoc dong ok vao bang backup_runs" }
 
   # Xoay vong ban cu qua $KeepDays ngay
   $cutoff = (Get-Date).AddDays(-$KeepDays)
@@ -63,7 +96,13 @@ try {
   Add-Content -Path $logFile -Value $msg
   Write-Host $msg
 } catch {
-  $errMsg = "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] FAIL $($_.Exception.Message)"
+  $errText = $_.Exception.Message
+  $errMsg = "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] FAIL $errText"
   Add-Content -Path $logFile -Value $errMsg
+  try {
+    Write-BackupRun -Status "fail" -FilePath $dumpFile -SizeBytes -1 -RowCountExpr $rowCountSql -Notes $errText | Out-Null
+  } catch {
+    Add-Content -Path $logFile -Value "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] WARN khong ghi duoc status=fail vao backup_runs: $($_.Exception.Message)"
+  }
   throw
 }
