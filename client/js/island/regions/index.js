@@ -391,20 +391,22 @@ export function createRegions(ctx) {
       g.imageSmoothingEnabled = true; g.drawImage(tb, sx(R.c[0] - R.span), sy(R.c[1] - R.span), S * zoom, S * zoom);
       g.restore();
       if (open) {
+        for (const q of SP.filter(q => q.R === R)) { const qx = sx(q.x), qy = sy(q.z); free && free(qx, qy, 13, 13); bubble(qx, qy, seen[q.key] ? '✔️' : q.s.icon, 12, seen[q.key] ? '#3bb54a' : '#e0a030'); icons.push({ x: qx, y: qy, t: `${q.s.icon} ${q.s.t} — ${R.name}${seen[q.key] ? ' ✔ đã khám phá' : ' · chưa khám phá'}` }); }
         const X = sx(R.c[0]), fs = Math.round(Math.max(13, Math.min(24, zoom * 9))), n = R.spots.filter((_, i) => seen[R.id + i]).length;
         const title = `${R.icon} ${R.name.toUpperCase()}`, sub = `${R.theme} · ${n}/3 ${n === 3 ? '🏅' : ''}`;
         g.font = `900 ${fs}px system-ui`;
         const hw = g.measureText(title).width / 2 + 6;
-        const cands = R.id === 'coral' ? [sy(R.c[1] + R.R + 4), sy(R.c[1] - R.R - 14), sy(R.c[1])] : [sy(R.c[1] - R.R - 8), sy(R.c[1] + R.R + 4), sy(R.c[1])];
+        const cands = R.id === 'coral'
+          ? [sy(R.c[1] + R.R + 12), sy(R.c[1] - R.R - 22), sy(R.c[1] + R.R + 28), sy(R.c[1])]
+          : [sy(R.c[1] - R.R - 18), sy(R.c[1] + R.R + 12), sy(R.c[1] - R.R - 36), sy(R.c[1])];
         let Y = cands[0];
         if (free) { for (const cy of cands) if (free(X, cy + fs * 0.45, hw, fs * 1.15)) { Y = cy; break; } }
         text(title, X, Y, fs, '#fff3d6'); text(sub, X, Y + fs, Math.max(11, fs - 6));
-        for (const q of SP.filter(q => q.R === R)) { const qx = sx(q.x), qy = sy(q.z); free && free(qx, qy, 13, 13); bubble(qx, qy, seen[q.key] ? '✔️' : q.s.icon, 12, seen[q.key] ? '#3bb54a' : '#e0a030'); icons.push({ x: qx, y: qy, t: `${q.s.icon} ${q.s.t} — ${R.name}${seen[q.key] ? ' ✔ đã khám phá' : ' · chưa khám phá'}` }); }
       }
       if (drawMist) drawMist(R.id, R.c[0], R.c[1], R.R + 21, `${R.icon} ${R.name.toUpperCase()}`, req ? `Mở ở ${req.label}` : '', open, unlocked[R.id], `🔒 ${R.name} — Yêu cầu: ${req ? req.label : ''}. ${req ? req.how : ''} (Bấm lần nữa để mở bảng hướng dẫn)`);
     }
     const r = ctx.runways ? ctx.runways.find(q => q.name.includes('Tương lai')) : null;
-    if (r) { const openF = isUnlocked('future'), X = sx(r.start[0] + 108), Y = sy(r.start[1]); bubble(X, Y, openF ? '✈️' : '🔒', 12); icons.push({ x: X, y: Y, t: openF ? '✈️ Đường băng Thành phố Tương lai' : '🔒 Đường băng Thành phố Tương lai (chưa mở khoá)' }); }
+    if (r && isUnlocked('future')) { const X = sx(r.start[0] + 108), Y = sy(r.start[1]); bubble(X, Y, '✈️', 12); icons.push({ x: X, y: Y, t: '✈️ Đường băng Thành phố Tương lai' }); }
     { const X = sx(ACADEMY.c[0]), Y = sy(ACADEMY.c[1]); bubble(X, Y, '🏰', 16, '#8a6ad8'); text('HỌC VIỆN PHA LÊ', X, Y + 28, Math.round(Math.max(13, Math.min(24, zoom * 9))), '#fff3d6'); icons.push({ x: X, y: Y, t: '🏰 Học viện Pha Lê — đi thuyền đèn lồng, tàu Pha Lê hoặc máy bay' }); }
   });
   ctx.mapBounds = ctx.mapBounds || { x0: -900, x1: 900, z0: -900, z1: 900 };   // world-map.js đã đặt khung rộng hơn (cả Học viện) → giữ
