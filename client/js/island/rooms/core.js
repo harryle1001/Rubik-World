@@ -161,7 +161,7 @@ export function createRooms(ctx) {
     R.idle = 0; cur = R; R.S.g.visible = true; entry = R.door;
     const p = ctx.player, sx = R.spawn ? R.spawn[0] : R.exitX ?? R.W / 2, sz = R.spawn ? R.spawn[1] : 2.2;
     p.teleport(R.O[0] + sx, R.O[2] + sz, R.O[1] + 0.05); p.cam.yaw = Math.PI + (R.yaw0 || 0); p.cam.pitch = Math.max(p.cam.pitch, 0.42); p.snapCamera && p.snapCamera();
-    ctx.indoor = { name: R.name, room: R.id };
+    ctx.indoor = { name: R.name, room: R.id, group: R.S.g, sealed: true };
     ctx.sfx && ctx.sfx('open'); ctx.toast && ctx.toast(`${R.icon} <b>${R.name}</b>${R.greet ? '<br><small>' + R.greet + '</small>' : ''}`, 5200);
     R.onEnter && R.onEnter();
   }
@@ -207,7 +207,7 @@ export function createRooms(ctx) {
       R.slot = list.length; R.O = [PX + R.slot * SLOT, PY, PZ]; R.S = null; R.idle = 0; list.push(R);
       return { enter: () => enter(R), exit, get inside() { return cur === R; }, R };
     },
-    update, exit, get cur() { return cur; }, list, GREY,
+    update, exit, get cur() { return cur; }, get group() { return cur && cur.S && cur.S.g; }, list, GREY,
     // kiểm thử: ?test → window.__ctx.rooms.go('id') vào thẳng phòng
     go(id) { const R = list.find(q => q.id === id); if (R) { if (cur) exit(); enter(R); } return !!R; },
   };
