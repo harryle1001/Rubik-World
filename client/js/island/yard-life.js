@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadHero, STUDENTS, setOutline, stepAnim, emote, lookAtTarget } from './characters.js';
 import { PHI, SPAWN, roadDist, houseAt } from './layout.js';
+import { CFG } from './config.js';
 
 const NEAR = 55, KID_H = 1.45;
 const ROPE_W = 2 * Math.PI / (PHI * 0.55);   // dây quay ~1,1 vòng/giây
