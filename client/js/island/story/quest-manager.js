@@ -765,6 +765,7 @@ export function createQuestManager(ctx) {
 #nvBars::before,#nvBars::after{content:'';position:fixed;left:0;right:0;height:8vh;background:#000;z-index:39;transition:transform .424s ease;pointer-events:none}
 #nvBars::before{top:0;transform:translateY(-100%)}#nvBars::after{bottom:0;transform:translateY(100%)}
 #nvBars.on::before,#nvBars.on::after{transform:none}
+body.nv-cut .btns,body.nv-cut .topbtns,body.nv-cut #joy,body.nv-cut .vbtns,body.nv-cut #bAct,body.nv-cut #bCam{display:none!important}
 #nvCutBox{position:fixed;left:50%;bottom:calc(8vh + 16px);transform:translateX(-50%);z-index:42;box-sizing:border-box;width:min(610px,calc(100vw - 26px));background:#fffaf0f5;color:#2e2418;border:2px solid #f0a23a;border-radius:16px;padding:16px;font:16px/1.618 system-ui;box-shadow:0 10px 34px #0007}
 #nvCutBox .tag{font-size:12px;font-weight:800;color:#8a5610;text-transform:uppercase;letter-spacing:.04em}#nvCutBox .tag small{text-transform:none;opacity:.8}
 #nvCutBox .who{font-size:16px;margin-top:4px;color:#1a140d}#nvCutBox p{margin:6px 0 10px;font-weight:600}
@@ -849,11 +850,13 @@ body.rs-modal #nvMinimap,body.mg-on #nvMinimap,body.st-cut #nvMinimap{display:no
     if (player) player.frozen = false;
   }
 
+  let lastHudHtml = '';
   function renderHud() {
     const q = activeQuest();
     const doneAll = DATA.nhiem_vu.filter(x => isDone(x.id)).length;
+    let html = '';
     if (!q) {
-      hudEl.innerHTML = `<div class="hd"><span>🏆 Đã hoàn thành nhiệm vụ!</span><span class="badge" style="background:#134224;color:#6ee787">${doneAll}/${DATA.nhiem_vu.length}</span></div>
+      html = `<div class="hd"><span>🏆 Đã hoàn thành nhiệm vụ!</span><span class="badge" style="background:#134224;color:#6ee787">${doneAll}/${DATA.nhiem_vu.length}</span></div>
         <div class="meta"><span>Chương ${S.chuong}/5</span><span>Tâm khối: ${S.suuTam.length}/6</span></div>
         <div class="acts"><button class="pri" data-open="chinh">📜 Bảng nhiệm vụ</button></div>`;
     } else {
@@ -861,12 +864,15 @@ body.rs-modal #nvMinimap,body.mg-on #nvMinimap,body.st-cut #nvMinimap{display:no
       const rw = calcReward(q);
       const tgt = resolveStepTarget(q, step), p = player.pos, d = tgt ? Math.round(Math.hypot(tgt[0] - p.x, tgt[1] - p.z)) : 0;
       const pct = Math.round(((st.idx + (step ? Math.min(1, (st.prog || 0) / Math.max(1, step.so_luong || 1)) : 0)) / Math.max(1, q.buoc.length)) * 100);
-      hudEl.innerHTML = `<div class="hd"><span title="${esc(q.tieu_de)}">${m.icon} ${esc(q.tieu_de)}</span><span class="badge" style="background:${m.bg};color:${m.color}">${m.label}</span></div>
+      html = `<div class="hd"><span title="${esc(q.tieu_de)}">${m.icon} ${esc(q.tieu_de)}</span><span class="badge" style="background:${m.bg};color:${m.color}">${m.label}</span></div>
         <div class="step">▸ ${esc(step ? step.mota : '')} (${st.prog || 0}/${step ? step.so_luong || 1 : 1})</div>
         <div class="bar"><u style="width:${pct}%"></u></div>
         <div class="meta"><span>📍 Khu ${esc(q.khu)}${d > 4 ? ` · ${d} m` : ''}</span><span>+${rw.xp} XP · +${rw.tien} 🪙</span></div>
         <div class="acts"><button class="pri" data-open="${q.loai}">📜 Tất cả (${doneAll}/${DATA.nhiem_vu.length})</button><button data-cut="${esc(q.khu)}">🎬</button></div>`;
     }
+    if (html === lastHudHtml) return;
+    lastHudHtml = html;
+    hudEl.innerHTML = html;
     hudEl.querySelector('[data-open]')?.addEventListener('click', e => openModal(e.currentTarget.dataset.open));
     hudEl.querySelector('[data-cut]')?.addEventListener('click', e => playCutscene(e.currentTarget.dataset.cut.split(',')[0].trim()));
   }
@@ -952,6 +958,7 @@ body.rs-modal #nvMinimap,body.mg-on #nvMinimap,body.st-cut #nvMinimap{display:no
 
   // ---------- Vẽ Minimap góc phải ----------
   let miniT = 0;
+  const MINI_DASH = [4, 4];
   function drawMinimap() {
     const g = miniG, Wc = 160, Hc = 160, cx = Wc / 2, cy = Hc / 2, SPAN = 180;
     const p = player.pos, scale = (Wc / 2) / SPAN;
@@ -991,7 +998,7 @@ body.rs-modal #nvMinimap,body.mg-on #nvMinimap,body.st-cut #nvMinimap{display:no
       const dx = activeTgt[0] - p.x, dz = activeTgt[1] - p.z, dd = Math.hypot(dx, dz);
       const tx = cx + dx * scale, ty = cy + dz * scale;
       g.save();
-      g.beginPath(); g.setLineDash([4, 4]); g.moveTo(cx, cy); g.lineTo(tx, ty);
+      g.beginPath(); g.setLineDash(MINI_DASH); g.moveTo(cx, cy); g.lineTo(tx, ty);
       g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.stroke();
       g.restore();
       if (dd * scale <= Wc / 2 - 10) {
