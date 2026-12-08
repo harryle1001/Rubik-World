@@ -397,8 +397,8 @@ export function createRegions(ctx) {
         g.font = `900 ${fs}px system-ui`;
         const hw = g.measureText(title).width / 2 + 6;
         const cands = R.id === 'coral'
-          ? [sy(R.c[1] + R.R + 12), sy(R.c[1] - R.R - 22), sy(R.c[1] + R.R + 28), sy(R.c[1])]
-          : [sy(R.c[1] - R.R - 18), sy(R.c[1] + R.R + 12), sy(R.c[1] - R.R - 36), sy(R.c[1])];
+          ? [sy(R.c[1] + R.R) + fs * 1.4, sy(R.c[1] - R.R) - fs * 2.2, sy(R.c[1] + R.R) + fs * 3.0, sy(R.c[1])]
+          : [sy(R.c[1] - R.R) - fs * 2.2, sy(R.c[1] + R.R) + fs * 1.4, sy(R.c[1] - R.R) - fs * 3.8, sy(R.c[1])];
         let Y = cands[0];
         if (free) { for (const cy of cands) if (free(X, cy + fs * 0.45, hw, fs * 1.15)) { Y = cy; break; } }
         text(title, X, Y, fs, '#fff3d6'); text(sub, X, Y + fs, Math.max(11, fs - 6));
