@@ -139,7 +139,7 @@ export function createUnify(ctx) {
     if (!target) return null;
     if (Array.isArray(target.land)) return target.land;
     const byId = target.id && LANDING.get(target.id); if (byId) return byId;
-    const raw = String(target.n || '');
+    const raw = String(target.n || '').replace(/\s*\([^)]*\)\s*$/g, '').trim();
     const byName = LANDING.get(raw) || LANDING.get(raw.replace(/^[^\p{L}\p{N}]+/u, '').trim());
     if (byName) return byName;
     for (const [k, v] of LANDING) if (k.length > 2 && raw.toUpperCase() === k.toUpperCase()) return v;
@@ -149,7 +149,7 @@ export function createUnify(ctx) {
     if (ctx.mgActive || (ctx.mg && ctx.mg.active)) return '🎮 Không thể dịch chuyển nhanh khi đang chơi mini game!';
     if (ctx.trials && ctx.trials.running) return '🏆 Không thể dịch chuyển nhanh khi đang làm thử thách!';
     if ((ctx.teacherQuiz && ctx.teacherQuiz.open && ctx.teacherQuiz.open())
-      || (typeof document !== 'undefined' && document.querySelector('#rwQ:not([hidden]), #quiz:not([hidden]), #seaQuiz:not([hidden]), #regCard:not([hidden]), #dstWish:not([hidden]), #dstBreath:not([hidden])'))) {
+      || (typeof document !== 'undefined' && document.querySelector('#rwQ:not([hidden]), #lnCard:not([hidden]), #stSay:not([hidden]), #quiz:not([hidden]), #seaQuiz:not([hidden]), #regCard:not([hidden]), #dstWish:not([hidden]), #dstBreath:not([hidden])'))) {
       return '📝 Không thể dịch chuyển nhanh khi đang làm bài thi / câu hỏi!';
     }
     const busy = ctx.ferry && ctx.ferry.riding ? '⛵ thuyền'
@@ -173,6 +173,7 @@ export function createUnify(ctx) {
     if (ctx.silverBoard && ctx.silverBoard.riding && ctx.silverBoard.finish) ctx.silverBoard.finish();
     if (ctx.vehicles && ctx.vehicles.riding && ctx.vehicles.forceOff) ctx.vehicles.forceOff();
     if (ctx.player.glide && ctx.player.glide.on) ctx.player.glide.on = false;
+    if (ctx.dive) ctx.dive.swimming = ctx.dive.diving = false;
     const [tx, tz, ty] = safeSpot(pt[0], pt[1], pt[2]);
     const p0 = ctx.player.pos, dist = Math.hypot(tx - p0.x, tz - p0.z);
     if (ctx.feel && ctx.feel.transition) ctx.feel.transition();
@@ -184,14 +185,21 @@ export function createUnify(ctx) {
     // Dời thú cưng đi theo ngay dưới màn chuyển
     if (ctx.wear && ctx.wear.update) ctx.wear.update(0.016);
     if (dist <= 21 && ctx.prewarm && ctx.warmed) ctx.prewarm(ctx.scene);
-    // Sau khi collide.warm / stream hoàn tất ở chỗ mới, kiểm tra lại lần cuối để chắc chắn không kẹt vật cản
-    setTimeout(() => {
+    // Sau khi collide.warm / stream hoàn tất ở chỗ mới, kiểm tra lại để chắc chắn không kẹt vật cản
+    const recheckSafe = () => {
       const pp = ctx.player && ctx.player.pos; if (!pp || !ctx.collide || !ctx.collide.blocked) return;
       if (ctx.collide.blocked(pp.x, pp.z, pp.y, pp.y)) {
         const [fx, fz, fy] = safeSpot(pp.x, pp.z, pp.y);
         if (fx !== pp.x || fz !== pp.z) { ctx.player.teleport(fx, fz, fy); ctx.player.snapCamera && ctx.player.snapCamera(); }
       }
-    }, 280);
+    };
+    let tries = 0;
+    const waitSafe = () => {
+      recheckSafe();
+      if (ctx.zoneBusy > 0 && ++tries < 15) setTimeout(waitSafe, 200);
+    };
+    setTimeout(recheckSafe, 280);
+    setTimeout(waitSafe, 850);
     const label = (target && (target.n || target.name)) || 'điểm đến';
     ctx.toast && ctx.toast(`⚡ Đã dịch chuyển tới <b>${label}</b>!`, 3200);
     ctx.sfx && ctx.sfx('magic');

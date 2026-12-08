@@ -69,7 +69,7 @@ export function createWorldMap(ctx) {
 #wmap .zoom{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 #wmap .zoom button{width:44px;height:44px;padding:0;font-size:20px}
 #wmap .hint{position:absolute;left:34px;bottom:max(34px,calc(env(safe-area-inset-bottom) + 21px));max-width:calc(100% - 130px);background:rgba(58,42,22,.72);color:#fff3d6;font:700 12px/1.35 system-ui;padding:5px 11px;border-radius:13px;pointer-events:none}
-@media (max-width:700px){#wmap .hint .pc{display:none}}@media (min-width:701px){#wmap .hint .ph{display:none}}
+@media (max-width:700px){#wmap .hint{left:110px;bottom:max(26px,calc(env(safe-area-inset-bottom) + 21px));max-width:calc(100% - 176px)}#wmap .hint .pc{display:none}}@media (min-width:701px){#wmap .hint .ph{display:none}}
 #wmap .dex{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(92vw,460px);max-height:calc(100% - 140px);overflow:auto;background:#fff3d6;border:3px solid #7a5a2e;border-radius:16px;padding:10px 14px;color:#4a3218;font:14px system-ui;box-shadow:0 6px 0 #7a5a2e}#wmap .dex h3{margin:4px 0 8px;font-size:16px}#wmap .dex .it{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-top:1px dashed #c9a86a}#wmap .dex .it.no{opacity:.55}#wmap .dex b{font-size:15px}
 #wmap .tip{position:absolute;z-index:32;max-width:min(280px,calc(100vw - 24px));background:#fff3d6;border:2.5px solid #7a5a2e;border-radius:13px;padding:8px 13px;color:#4a3218;font:700 14px/1.4 system-ui;box-shadow:0 4px 0 #7a5a2e;pointer-events:auto}
 #wmap .tip .tn{font-weight:900}
@@ -77,7 +77,7 @@ export function createWorldMap(ctx) {
 #wmap .tip .ft:active{transform:translateY(2px);box-shadow:none}
 #wmap .tip .fl{margin-top:4px;font:600 12px/1.35 system-ui;color:#7a5a2e}
 #bMap{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:42px;padding:0;font-size:20px;z-index:26}
-body.rs-modal #bMap{display:none}`;
+body.rs-modal #bMap,body.st-cut #bMap,body.op-on #bMap{display:none}`;
   document.head.appendChild(css);
   const root = document.createElement('div'); root.id = 'wmap'; root.hidden = true;
   root.innerHTML = `<canvas></canvas><div class="bar">
@@ -297,6 +297,7 @@ body.rs-modal #bMap{display:none}`;
   }
 
   function toggle(v = !open) {
+    if (v && !open && (document.body.classList.contains('st-cut') || document.body.classList.contains('op-on') || document.body.classList.contains('rs-modal') || document.getElementById('intro') || document.getElementById('opening') || document.getElementById('stSay'))) return;
     if (v && !open && ctx.mapHook && ctx.mapHook()) return;   // nơi khác (vd. nội thất Học viện) tự mở bản đồ riêng
     if (v === open) return; open = v; ctx.mapOpen = v; root.hidden = !v; setTip(null);
     if (v) {
@@ -372,7 +373,15 @@ body.rs-modal #bMap{display:none}`;
     taken.push([58, h - 110, 52, 52]);   // la bàn
     const topSafe = Math.max(30, ...taken.filter(q => q[1] < h / 3).map(q => q[1] + q[3]));
     const free = (x, y, r, rh = r) => { for (const q of taken) if (Math.abs(q[0] - x) < q[2] + r && Math.abs(q[1] - y) < q[3] + rh) return false; taken.push([x, y, r, rh]); return true; }; // chống chồng chữ/biểu tượng
-    for (const f of ctx.mapLayers || []) f({ g, sx, sy, zoom, text, bubble, icons, free });   // lớp thêm: vùng ngoài khơi (regions/index.js)
+    const hasAcad = placeList.some(q => q.id === 'academy');
+    const layerArg = hasAcad ? {
+      g, sx, sy, zoom, free,
+      text: (t, ...a) => { if (t === 'HỌC VIỆN PHA LÊ') return; text(t, ...a); },
+      bubble: (x, y, em, r, ring) => { if (em === '🏰' && ring === '#8a6ad8') return; bubble(x, y, em, r, ring); },
+      icons,
+    } : { g, sx, sy, zoom, text, bubble, icons, free };
+    for (const f of ctx.mapLayers || []) f(layerArg);   // lớp thêm: vùng ngoài khơi (regions/index.js)
+    if (hasAcad) for (let i = icons.length - 1; i >= 0; i--) if (!icons[i].place && /^🏰\s*Học viện Pha Lê\b/i.test(icons[i].t || '')) icons.splice(i, 1);
     // địa danh
     if (opts.places) for (const L of placeList) {
       if (!inView(L.x, L.z, 200) || !near(L.x, L.z)) continue; const X = sx(L.x), Y = sy(L.z);
