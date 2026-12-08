@@ -299,7 +299,7 @@ export function createWildlife(ctx) {
     const now = performance.now(); if (now < (A.navAt || 0)) return; A.navAt = now + 700;
     if (A.navReq) A.navReq.cancel();
     A.navReqX = x; A.navReqZ = z;
-    A.navReq = C.requestPath(P.x, P.z, x, z, path => { A.navReq = null; if (path && path.length && A.go && A.tx === x && A.tz === z) { A.navPath = path; A.navPi = 0; } });
+    A.navReq = C.requestPath(P.x, P.z, x, z, path => { A.navReq = null; if (path && path.length && A.go && Math.hypot((A.tx ?? 1e9) - x, (A.tz ?? 1e9) - z) < 2.5) { A.navPath = path; A.navPi = 0; } });
   };
   const setGo = (A, x, z, st, spK = 1) => { A.tx = x; A.tz = z; A.go = true; A.st = st; A.spK = spK; A.navPath = null; A.navPi = 0; A.stuckT = 0; planAnimNav(A, x, z); };
   function wander(A, G, r0 = 2, r1 = 7) {
