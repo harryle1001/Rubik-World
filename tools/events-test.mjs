@@ -96,15 +96,32 @@ async function bootGame(page, urlQuery = '/?test=1') {
     }
     if (__ctx.opening && __ctx.opening.active && __ctx.opening.skip) __ctx.opening.skip();
   });
-  await page.waitForTimeout(1500);
-  await page.evaluate(() => {
-    for (let i = 0; i < 16; i++) {
-      document.querySelector('#stSay button.nx')?.click();
-      document.querySelector('[data-s]')?.click();
+  await page.waitForTimeout(1000);
+  for (let k = 0, calm = 0; k < 30 && calm < 5; k++) {
+    await page.waitForTimeout(500);
+    const busy = await page.evaluate(() => {
+      const sk = document.querySelector('#intro .sk');
+      if (sk && sk.offsetParent) { sk.click(); return true; }
+      const nx = document.querySelector('#stSay button.nx');
+      if (nx && nx.offsetParent) { nx.click(); return true; }
+      const ds = document.querySelector('[data-s]');
+      if (ds && ds.offsetParent) { ds.click(); return true; }
+      if (__ctx.opening && __ctx.opening.active && __ctx.opening.skip) { __ctx.opening.skip(); return true; }
+      return document.body.classList.contains('st-cut') ||
+        document.body.classList.contains('rs-modal') ||
+        (__ctx.mg && __ctx.mg.active) ||
+        (__ctx.intro && __ctx.intro.open) ||
+        (__ctx.opening && __ctx.opening.active) ||
+        !!(__ctx.player && __ctx.player.frozen);
+    });
+    calm = busy ? 0 : calm + 1;
+    if (busy && k > 8) {
+      await page.evaluate(() => {
+        document.body.classList.remove('st-cut', 'rs-modal');
+        if (__ctx.player) __ctx.player.frozen = false;
+      });
     }
-    document.body.classList.remove('st-cut', 'rs-modal');
-    if (__ctx.player) __ctx.player.frozen = false;
-  });
+  }
   await page.waitForFunction(() => {
     const busy = document.body.classList.contains('st-cut') || document.body.classList.contains('rs-modal') ||
       (__ctx.mg && __ctx.mg.active) || (__ctx.intro && __ctx.intro.open) || (__ctx.opening && __ctx.opening.active);
@@ -166,13 +183,18 @@ try {
   // =========================================================================
   const ctxPc = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const page = await ctxPc.newPage();
+  let offlineForced = false;
   page.on('console', m => {
     const t = m.text();
-    if (m.type() === 'error' && !/favicon|ERR_INTERNET|net::ERR_ABORTED|Failed to fetch/.test(t)) errors.push('pc-console: ' + t);
+    if (m.type() !== 'error') return;
+    if (/favicon|ERR_INTERNET|net::ERR_ABORTED|Failed to fetch/.test(t)) return;
+    if (offlineForced && /net::ERR_FAILED/.test(t)) return;
+    errors.push('pc-console: ' + t);
   });
   page.on('pageerror', e => errors.push('pc-pageerror: ' + e.message));
 
   await bootGame(page, '/?test=1');
+  offlineForced = true;
   await ctxPc.setOffline(true);
   await page.waitForTimeout(300);
 
@@ -187,7 +209,12 @@ try {
   record('Offline & initial wait timer', !offInit.online && offInit.waitLeft > 60 && offInit.waitLeft <= 145, offInit);
 
   // 2) Auto-spawn timer & chip
-  await page.evaluate(() => __ctx.events.setWait(0.3));
+  await page.evaluate(() => {
+    document.body.classList.remove('st-cut', 'rs-modal');
+    if (__ctx.intro) __ctx.intro.open = false;
+    if (__ctx.opening) __ctx.opening.active = false;
+    __ctx.events.setWait(0.3);
+  });
   await page.waitForFunction(() => __ctx.events.local.active, null, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(200);
   const autoSpawn = await page.evaluate(() => {
@@ -205,6 +232,9 @@ try {
   // 3) Mô phỏng 30 phút (1800s) bảo đảm mỗi 10 phút (600s) có >= 1 sự kiện kể cả có modal xen kẽ
   await page.evaluate(() => __ctx.events.stopLocal('reset'));
   const sim30 = await page.evaluate(() => {
+    document.body.classList.remove('st-cut', 'rs-modal');
+    if (__ctx.intro) __ctx.intro.open = false;
+    if (__ctx.opening) __ctx.opening.active = false;
     const ev = __ctx.events;
     const baseLen = ev.history.length;
     const t0 = ev.playSec;
@@ -453,17 +483,16 @@ try {
     __ctx.player.pos.set(u1.x, u1.y + 18, u1.z);
     __ctx.events.update(0.05);
   }, upStart.u1);
-  const updraftFps = await measureActiveFps(page, 600);
-  const sh6 = path.join(SHOTS_DIR, '06-su-kien-cot-gio-loc-dieu.png');
-  await page.screenshot({ path: sh6 });
-  screenshots.push(sh6);
-
   const upMid = await page.evaluate(() => ({
     progress: __ctx.events.local.progress,
     gliderOn: !!(__ctx.glider && __ctx.glider.on),
     coinsMid: __ctx.account.coins | 0,
     py: Math.round(__ctx.player.pos.y),
   }));
+  const updraftFps = await measureActiveFps(page, 600);
+  const sh6 = path.join(SHOTS_DIR, '06-su-kien-cot-gio-loc-dieu.png');
+  await page.screenshot({ path: sh6 });
+  screenshots.push(sh6);
 
   // Catch 3rd updraft -> must auto-call stopLocal('completed') and clean up!
   await page.evaluate(u2 => {
