@@ -22,7 +22,7 @@ import { shrinkCanvas } from './gltf-tex.js';
 import { updateGlass } from './standard.js';
 
 const HIGH = 21, FOG_HIGH = 1 / Math.sqrt(PHI);   // độ cao coi là "trên cao" (m) · hệ số sương khi bay cao (điện thoại)
-const FAR_K = 89, FAR_MIN = 34, OUTLINE_D = CFG.isMobile ? 21 : 34, SMALL_R = 1.6;   // ngưỡng Fibonacci; SMALL_R ≈ φ m · điện thoại: viền ẩn từ 21 m (màn 390 px: viền ở 21–34 m < 1 điểm ảnh, mỗi viền 1 lần vẽ)
+const FAR_K = 89, FAR_MIN = 34, OUTLINE_D = CFG.isMobile ? 21 : 26, SMALL_R = 1.6;   // ngưỡng Fibonacci; SMALL_R ≈ φ m · ẩn viền xa (> 26 m PC, > 21 m ĐT) để tránh tốn tam giác cho lưới tĩnh lớn
 const NOSHADOW_R = CFG.isMobile ? 1 / PHI : 0.5;                  // vật nhỏ hơn: không đổ bóng
 const _m = new THREE.Matrix4(), _sc = new THREE.Vector3();
 const _s = new THREE.Sphere(), _v = new THREE.Vector3();
@@ -154,7 +154,7 @@ export function createPerf(ctx) {
     else { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); _s.copy(g.boundingSphere); }
     _s.applyMatrix4(o.matrixWorld); return Math.max(0, _s.center.distanceTo(cam) - _s.radius);
   }
-  let tScan = 1.5, cur = 0, first = true, tCheck = 0.2, fogK = 1;
+  let tScan = 3, cur = 0, first = true, tCheck = 0.2, fogK = 1;
   function fogByAlt(dt) {   // sau weather/dive (ocean.js): weather đặt lại sương mỗi khung → nhân hệ số không bị cộng dồn
     const F = scene.fog; if (!CFG.isMobile || !F || ctx.underwater || document.body.classList.contains('mg-on')) return;
     fogK += ((ctx.high ? FOG_HIGH : 1) - fogK) * Math.min(1, dt * 0.618);   // đổi dần ~1,6 s, không thấy "bật" sương

@@ -291,7 +291,7 @@ export function createSkyshow(ctx) {
       camera.lookAt(head.x - Math.sin(yaw) * Math.cos(pitch) * 10, head.y + Math.sin(pitch) * 10, head.z - Math.cos(yaw) * Math.cos(pitch) * 10);
       SU.uGaze.value = Math.min(1, SU.uGaze.value + dt);
     } else SU.uGaze.value = Math.max(0, SU.uGaze.value - dt);
-    if (st.wishT > 0) { st.wishT -= dt; if (!st.gaze && S.night > 0.7 && st.lastDir && camera.getWorldDirection(tmp).dot(st.lastDir) > 0.55) ctx.offer('🌠 Ước điều!', wish, 9); }
+    if (st.wishT > 0) { st.wishT -= dt; if (!st.gaze && S.night > 0.7 && st.lastDir && camera.getWorldDirection(tmp).dot(st.lastDir) > 0.55) ctx.offer('🌠 Ước điều!', wish, 1.5); }
   }
   return { update, gaze, spawn, stars, state: st, shower: on => { st.force = on; st.announced = -1; st.showerDay = -1; }, meteor: b => spawn(!!b), get on() { return st.gaze; } };
 }
