@@ -98,7 +98,7 @@ export function createPlayer(ctx) {
   for (let i = 0; i < NDust; i++) dv.push(new THREE.Vector3());
   const puff = (n, spread) => { for (let k = 0; k < n; k++) { const i = di++ % NDust; dp.set([pos.x + (Math.random() - .5) * 0.4, pos.y + 0.1, pos.z + (Math.random() - .5) * 0.4], i * 3); dl[i] = 1; dv[i].set((Math.random() - .5) * spread, 0.6 + Math.random() * 0.8, (Math.random() - .5) * spread); } };
 
-  const self = { pos, cam, input, get rot() { return rot; }, frozen: false, speed: 0, root: h.root, get grounded() { return grounded; } };
+  const self = { pos, cam, input, get rot() { return rot; }, frozen: false, speed: 0, walkDist: 0, root: h.root, get grounded() { return grounded; }, get camDragged() { return cam.drag > 0; } };
   // Nhân vật KayKit có animation: nạp xong thì thay cho nhân vật dựng bằng khối
   let hero = null; const animState = {};
   self.animState = animState; self.emoOff = new THREE.Vector3();   // emotes.js: khoá hoạt ảnh cử chỉ + lệch hình khi ngồi ghế (khung nhân vật: x phải, y lên, z trước)
@@ -203,6 +203,7 @@ export function createPlayer(ctx) {
       else if (!fly && !D && sup(nx, nz) < CFG.island.waterLevel - 0.7) { nx = ox; nz = oz; vel.set(0, 0, 0); } // đi bộ: có dive.js thì được xuống nước bơi
       pos.x = nx; pos.z = nz;
     }
+    if (!self.frozen) { const dWalk = Math.hypot(pos.x - sx0, pos.z - sz0); if (dWalk > 0 && dWalk < 10) self.walkDist += dWalk; }
     // vướng tường/vật cản: vận tốc = phần thật sự đi được (trượt dọc tường) → không "chạy tại chỗ", camera không nhìn xuyên tường
     if (!fly && dt > 0) { const ax = (pos.x - sx0) / dt, az = (pos.z - sz0) / dt; if (ax * ax + az * az < (vel.x * vel.x + vel.z * vel.z) * 0.9) { vel.x = ax; vel.z = az; self.speed = Math.hypot(ax, az); } }
     // mặt đỡ: địa hình, sàn thị trấn, nóc hộp thấp đang đứng trên (chổi/khinh khí cầu đậu trên nóc/lan can cũng tính là chạm đất → xuống được)
