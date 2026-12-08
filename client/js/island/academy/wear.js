@@ -165,10 +165,11 @@ export function createWear(ctx) {
     if (!pet) return;
     const pp = ctx.player.pos, R = pet.root, yaw = ctx.player.cam ? ctx.player.cam.yaw : 0;
     pet.root.visible = !ctx.player.vehicle && !(ctx.ferry && ctx.ferry.riding);
-    // điểm đi theo: sau-bên trái người chơi 1,3 m; xa quá 21 m (khi không đi vòng A*) → dịch chuyển tới gần
+    // điểm đi theo: sau-bên trái người chơi 1,3 m (nếu kẹt vật cản/nước thì hướng về vị trí chủ); xa quá 21 m (khi không đi vòng A*) → dịch chuyển tới gần
     v.set(pp.x - Math.sin(yaw) * 1.3 + Math.cos(yaw) * 0.8, 0, pp.z - Math.cos(yaw) * 1.3 - Math.sin(yaw) * 0.8);
+    if (!pet.P.fly && ctx.collide && ctx.collide.navBlocked && ctx.collide.navBlocked(v.x, v.z, 0.28)) v.set(pp.x, 0, pp.z);
     const dx = v.x - R.position.x, dz = v.z - R.position.z, d = Math.hypot(dx, dz);
-    if (d > 26 || (d > 21 && (!pet.nav || !pet.nav.path || !pet.nav.path.length))) { R.position.set(v.x, pp.y, v.z); if (pet.nav) { pet.nav.x = v.x; pet.nav.z = v.z; pet.nav.path = null; pet.nav.stuckT = 0; } return; }
+    if (d > 26 || (d > 21 && (!pet.nav || ((!pet.nav.path || !pet.nav.path.length) && !pet.nav.req)))) { R.position.set(v.x, pp.y, v.z); if (pet.nav) { if (pet.nav.req) { pet.nav.req.cancel(); pet.nav.req = null; } pet.nav.x = v.x; pet.nav.z = v.z; pet.nav.path = null; pet.nav.stuckT = 0; } return; }
     if (!pet.P.fly && ctx.collide && ctx.collide.stepNavAgent) {
       if (!pet.nav) pet.nav = { x: R.position.x, z: R.position.z, rot: pet.rot };
       else { pet.nav.x = R.position.x; pet.nav.z = R.position.z; }

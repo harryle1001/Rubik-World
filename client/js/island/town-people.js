@@ -102,9 +102,10 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
   ctx.townPeopleGuide = {
     start(x0, z0, x1, z1, opts = {}) {
       const e = guideState.e && guideState.e.a ? guideState.e : pool.find(q => q.a && !q.seat && !q.a.boat);
+      if (guideState.nav && guideState.nav.req) guideState.nav.req.cancel();
       guideState.active = true; guideState.e = e || null; guideState.tx = x1; guideState.tz = z1;
       guideState.sp = opts.sp || 3.6; guideState.arriveR = opts.arriveR || 0.75; guideState.arrived = false; guideState.stuckT = 0;
-      guideState.nav = { x: x0, z: z0, rot: Math.atan2(x1 - x0, z1 - z0), sp: 0, path: ctx.collide && ctx.collide.findPath ? ctx.collide.findPath(x0, z0, x1, z1, { budgetMs: 0.45 }) : null };
+      guideState.nav = { x: x0, z: z0, rot: Math.atan2(x1 - x0, z1 - z0), sp: 0, path: null };
       if (e) { e.px = x0; e.pz = z0; e.kx.v = e.kz.v = 0; e.hero.model.visible = true; }
       return guideState;
     },
@@ -172,7 +173,7 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
       } else {
         const d2D = Math.hypot(x - e.px, z - e.pz);
         if (d2D > 28) { e.kx.v = e.kz.v = 0; if (e.nav) { if (e.nav.req) e.nav.req.cancel(); e.nav = null; } }
-        else if (nav && !a.boat && !a._floor && d2D > 0.25 && ((e.nav && e.nav.path && e.nav.path.length) || (d2D > 1.2 && (((e.tick = (e.tick + 1) | 0) & 3) === 0) && !nav.navLineClear(e.px, e.pz, x, z, 0.28)))) {
+        else if (nav && !a.boat && !a._floor && d2D > 0.25 && ((e.nav && ((e.nav.path && e.nav.path.length) || e.nav.req)) || (d2D > 1.2 && (((e.tick = (e.tick + 1) | 0) & 3) === 0) && !nav.navLineClear(e.px, e.pz, x, z, 0.28)))) {
           if (!e.nav) e.nav = { x: e.px, z: e.pz, rot: e.yaw }; else { e.nav.x = e.px; e.nav.z = e.pz; }
           const st = nav.stepNavAgent(e.nav, x, z, groundY(e.px, e.pz), a.cycling ? 5.2 : 2.8, dt, { radius: 0.3, arriveR: 0.35 });
           x = st.x; z = st.z; dx = (x - e.px) / Math.max(dt, 1e-3); dz = (z - e.pz) / Math.max(dt, 1e-3); e.kx.v = dx; e.kz.v = dz;
