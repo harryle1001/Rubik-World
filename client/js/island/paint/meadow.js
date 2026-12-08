@@ -151,7 +151,9 @@ export function createMeadow(ctx) {
   geo.setIndex([0, 1, 2, 0, 2, 3]);
   const seed = new Float32Array(N * 4); let sd = 233; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < N; i++) seed.set([rnd() * S, rnd() * S, rnd(), rnd()], i * 4);
-  geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seed, 4));
+  const activeSeeds = new THREE.InstancedBufferAttribute(new Float32Array(seed.length), 4);
+  activeSeeds.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aSeed', activeSeeds);
   geo.instanceCount = N;
 
   const U = { uMeadow: { value: new THREE.Vector4(0, 0, S, R) }, uHeightTex: { value: maps.hTex }, uMaskTex: { value: maps.mTex }, uZoneTex: { value: maps.zTex }, uWorldH: { value: maps.uH }, uWorldM: { value: maps.uM },
@@ -210,7 +212,44 @@ export function createMeadow(ctx) {
   const mesh = new THREE.Mesh(geo, mat); mesh.name = 'meadow'; mesh.frustumCulled = false; mesh.receiveShadow = !MOB; mesh.castShadow = false; mesh.raycast = () => {};
   mesh.matrixAutoUpdate = false; scene.add(mesh);
 
-  const dir = new THREE.Vector3(); let lastQ = -1;
+  // Ranh ô trùng với nửa chu kỳ cuộn. Trong một ô tâm, mỗi hạt chỉ có
+  // một hoặc hai vị trí trên mỗi trục. Giữ hạt nếu bất kỳ vị trí nào
+  // có thể mọc; lấy max bốn texel để bao cả phép lọc tuyến tính của GPU.
+  const mask = maps.mTex.image;
+  const texelX = maps.uM.z * mask.width, texelZ = maps.uM.w * mask.height;
+  const threshold = 0.3 * 255; // cùng mép dưới smoothstep của mk.r trong shader
+  function canGrow(x, z) {
+    const ix = Math.floor((x - maps.uM.x) * texelX), iz = Math.floor((z - maps.uM.y) * texelZ);
+    if (ix < 0 || iz < 0 || ix + 1 >= mask.width || iz + 1 >= mask.height) return true;
+    const i = (iz * mask.width + ix) * 4, j = i + mask.width * 4, d = mask.data;
+    return d[i] > threshold || d[i + 4] > threshold || d[j] > threshold || d[j + 4] > threshold;
+  }
+  let lastX, lastZ, lastQ;
+  function selectSeeds(cx, cz, q) {
+    const tx = Math.floor(cx / R), tz = Math.floor(cz / R);
+    if (tx === lastX && tz === lastZ && q === lastQ) return;
+    lastX = tx; lastZ = tz; lastQ = q;
+    const left = tx * R - R, top = tz * R - R;
+    const limit = Math.round(N * [1, 0.786, 0.5, 0.236][q]);
+    let out = 0;
+    for (let i = 0; i < limit * 4; i += 4) {
+      const sx = seed[i], sz = seed[i + 1];
+      const x = sx + Math.ceil((left - sx) / S) * S;
+      const z = sz + Math.ceil((top - sz) / S) * S;
+      const wrapX = x <= left + R, wrapZ = z <= top + R;
+      if (!(canGrow(x, z) || (wrapX && canGrow(x + S, z)) ||
+            (wrapZ && canGrow(x, z + S)) || (wrapX && wrapZ && canGrow(x + S, z + S)))) continue;
+      activeSeeds.array[out++] = sx;
+      activeSeeds.array[out++] = sz;
+      activeSeeds.array[out++] = seed[i + 2];
+      activeSeeds.array[out++] = seed[i + 3];
+    }
+    geo.instanceCount = out / 4;
+    activeSeeds.clearUpdateRanges();
+    if (out) activeSeeds.addUpdateRange(0, out);
+    activeSeeds.needsUpdate = true;
+  }
+  const dir = new THREE.Vector3();
   function update() {
     const p = ctx.player && ctx.player.pos; if (!p) return;
     const high = terrain.state.high || camera.position.y - p.y > 34 || (ctx.underwater && ctx.underwater.on) || ctx.mgActive;
@@ -218,7 +257,7 @@ export function createMeadow(ctx) {
     if (high) return;
     camera.getWorldDirection(dir); const L = Math.hypot(dir.x, dir.z) || 1, f = R / (PHI * PHI * PHI);   // tâm lệch về phía trước R/φ³: phủ xa hơn ở hướng nhìn
     U.uMeadow.value.x = p.x + dir.x / L * f; U.uMeadow.value.y = p.z + dir.z / L * f;
-    const q = ctx.qualityLevel | 0; if (q !== lastQ) { lastQ = q; geo.instanceCount = Math.round(N * [1, 0.786, 0.5, 0.236][Math.min(3, q)]); }
+    selectSeeds(U.uMeadow.value.x, U.uMeadow.value.y, Math.min(3, ctx.qualityLevel | 0));
   }
   return { mesh, update, maps, atlas };
 }
