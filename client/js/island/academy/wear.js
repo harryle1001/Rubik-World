@@ -165,13 +165,21 @@ export function createWear(ctx) {
     if (!pet) return;
     const pp = ctx.player.pos, R = pet.root, yaw = ctx.player.cam ? ctx.player.cam.yaw : 0;
     pet.root.visible = !ctx.player.vehicle && !(ctx.ferry && ctx.ferry.riding);
-    // điểm đi theo: sau-bên trái người chơi 1,3 m; xa quá 21 m → dịch chuyển tới gần
+    // điểm đi theo: sau-bên trái người chơi 1,3 m; xa quá 21 m (khi không đi vòng A*) → dịch chuyển tới gần
     v.set(pp.x - Math.sin(yaw) * 1.3 + Math.cos(yaw) * 0.8, 0, pp.z - Math.cos(yaw) * 1.3 - Math.sin(yaw) * 0.8);
     const dx = v.x - R.position.x, dz = v.z - R.position.z, d = Math.hypot(dx, dz);
-    if (d > 21) { R.position.set(v.x, pp.y, v.z); return; }
-    const want = d > 0.6 ? Math.min(pet.P.sp || 6, d * 2.2) : 0; pet.sp += (want - pet.sp) * Math.min(1, dt * 5);
-    if (pet.sp > 0.05) { pet.rot = Math.atan2(dx, dz); R.position.x += Math.sin(pet.rot) * pet.sp * dt; R.position.z += Math.cos(pet.rot) * pet.sp * dt; pet.anim.play(pet.sp > 3 ? pet.P.run : pet.P.walk, 0.25); }
-    else pet.anim.play(pet.P.idle, 0.4);
+    if (d > 26 || (d > 21 && (!pet.nav || !pet.nav.path || !pet.nav.path.length))) { R.position.set(v.x, pp.y, v.z); if (pet.nav) { pet.nav.x = v.x; pet.nav.z = v.z; pet.nav.path = null; pet.nav.stuckT = 0; } return; }
+    if (!pet.P.fly && ctx.collide && ctx.collide.stepNavAgent) {
+      if (!pet.nav) pet.nav = { x: R.position.x, z: R.position.z, rot: pet.rot };
+      else { pet.nav.x = R.position.x; pet.nav.z = R.position.z; }
+      const stN = ctx.collide.stepNavAgent(pet.nav, v.x, v.z, R.position.y, pet.P.sp || 6, dt, { radius: Math.max(0.24, pet.P.size * 0.45), arriveR: 0.6 });
+      R.position.x = stN.x; R.position.z = stN.z; pet.sp = stN.sp; pet.rot = stN.rot;
+      if (pet.sp > 0.05) pet.anim.play(pet.sp > 3 ? pet.P.run : pet.P.walk, 0.25); else pet.anim.play(pet.P.idle, 0.4);
+    } else {
+      const want = d > 0.6 ? Math.min(pet.P.sp || 6, d * 2.2) : 0; pet.sp += (want - pet.sp) * Math.min(1, dt * 5);
+      if (pet.sp > 0.05) { pet.rot = Math.atan2(dx, dz); R.position.x += Math.sin(pet.rot) * pet.sp * dt; R.position.z += Math.cos(pet.rot) * pet.sp * dt; pet.anim.play(pet.sp > 3 ? pet.P.run : pet.P.walk, 0.25); }
+      else pet.anim.play(pet.P.idle, 0.4);
+    }
     R.rotation.y += (((pet.rot - R.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 8);
     if (pet.P.fly) {                       // cú: lượn trên vai, nhấp nhô, nghiêng theo hướng bay
       pet.hop += dt; pet.anim.update(dt); const want = pp.y + (pet.P.flyH || 1.75) + Math.sin(pet.hop * 2.4) * (pet.P.flyA || 0.12);
@@ -184,5 +192,5 @@ export function createWear(ctx) {
   }
   const count = id => st.bag[id] || 0;
   const addItem = (id, n = 1) => { st.bag[id] = Math.max(0, count(id) + n); if (!st.bag[id]) delete st.bag[id]; save(); };
-  return { update, give, equip, own, count, addItem, refreshArt, lookIds, get artKey() { return art.key; }, get eq() { return st.eq; }, get owned() { return st.own.slice(); }, get bag() { return { ...st.bag }; } };
+  return { update, give, equip, own, count, addItem, refreshArt, lookIds, spawnPet, get pet() { return pet; }, get artKey() { return art.key; }, get eq() { return st.eq; }, get owned() { return st.own.slice(); }, get bag() { return { ...st.bag }; } };
 }

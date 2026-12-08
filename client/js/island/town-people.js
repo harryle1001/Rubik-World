@@ -97,6 +97,29 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
     imp.count = i + 4;
   }
 
+  // ---------- NPC dẫn đường theo A* (ctx.townPeopleGuide) ----------
+  const guideState = { active: false, e: null, tx: 0, tz: 0, sp: 3.4, arriveR: 0.75, arrived: false, stuckT: 0, nav: null };
+  ctx.townPeopleGuide = {
+    start(x0, z0, x1, z1, opts = {}) {
+      const e = guideState.e && guideState.e.a ? guideState.e : pool.find(q => q.a && !q.seat && !q.a.boat);
+      guideState.active = true; guideState.e = e || null; guideState.tx = x1; guideState.tz = z1;
+      guideState.sp = opts.sp || 3.6; guideState.arriveR = opts.arriveR || 0.75; guideState.arrived = false; guideState.stuckT = 0;
+      guideState.nav = { x: x0, z: z0, rot: Math.atan2(x1 - x0, z1 - z0), sp: 0, path: ctx.collide && ctx.collide.findPath ? ctx.collide.findPath(x0, z0, x1, z1, { budgetMs: 0.45 }) : null };
+      if (e) { e.px = x0; e.pz = z0; e.kx.v = e.kz.v = 0; e.hero.model.visible = true; }
+      return guideState;
+    },
+    step(dt) {
+      if (!guideState.active) return guideState;
+      if (!guideState.e && ctx.collide && ctx.collide.stepNavAgent) {
+        const y = groundY(guideState.nav.x, guideState.nav.z);
+        const st = ctx.collide.stepNavAgent(guideState.nav, guideState.tx, guideState.tz, y, guideState.sp, dt, { radius: 0.32, arriveR: guideState.arriveR });
+        guideState.arrived = !!st.arrived; guideState.stuckT = st.stuckT || 0;
+      }
+      return guideState;
+    },
+    stop() { guideState.active = false; if (guideState.nav && guideState.nav.req) guideState.nav.req.cancel(); guideState.e = null; },
+    get state() { return guideState; },
+  };
   // bỏ 1 người khỏi pool: giải phóng texture xương trên GPU (mỗi SkinnedMesh/Skeleton 1 DataTexture) + hoạt ảnh
   // (trước: chỉ gỡ khỏi cảnh → mỗi lần đổi người rò 1–2 texture, đi vòng đảo vài lần tăng hàng chục texture)
   const dropHero = h => { scene.remove(h.model); const sk = new Set(); h.model.traverse(o => { if (o.isSkinnedMesh) sk.add(o.skeleton); }); for (const k of sk) k.dispose(); const mx = h.anim && h.anim.mixer; if (mx) { mx.stopAllAction(); mx.uncacheRoot(h.model); } };
@@ -106,8 +129,8 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
       selT = 0.25;
       const list = []; for (const a of RS.agents) if (a.visible && !a.inSub) list.push(a); for (const n of RS.npcs) if (RS.npcShown(n)) list.push(n);
       near = list.filter(a => a.y > Y_MIN && a.y < Y_MAX).map(a => { const [x, z] = P(a.x, a.y); return [a, Math.hypot(x - p.x, z - p.z)]; }).filter(q => q[1] < 70).sort((a, b) => a[1] - b[1]).slice(0, POOL).map(q => q[0]);
-      const want = new Set(near); if (ctx.talkHold && ctx.talkHold.a) want.add(ctx.talkHold.a);   // đang nói chuyện: không đổi người trong pool
-      for (const e of pool) if (e.a && !want.has(e.a)) { e.a = null; e.hero.model.visible = false; if (e.seat) { e.seat.by = null; e.seat = null; } }
+      const want = new Set(near); if (ctx.talkHold && ctx.talkHold.a) want.add(ctx.talkHold.a); if (guideState && guideState.e && guideState.e.a) want.add(guideState.e.a);   // đang nói chuyện / dẫn đường: không đổi người trong pool
+      for (const e of pool) if (e.a && !want.has(e.a)) { if (e.nav && e.nav.req) e.nav.req.cancel(); e.nav = null; e.a = null; e.hero.model.visible = false; if (e.seat) { e.seat.by = null; e.seat = null; } }
       for (const a of near) {
         if (pool.some(e => e.a === a)) continue;
         const L = a._look3d || (a._look3d = lookOf(a));
@@ -122,7 +145,7 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
           loadHero(L.kind, L.h, L.look).then(h => { loading.delete(id); if (!h) return; h.npc = true; h.model.visible = false; scene.add(h.model); pool.push({ hero: h, key: L.key, a: null, st: {}, an: {}, d: 99, full: false, px: 0, pz: 0, yaw: 0, greet: 0, tick: 0, spd: 0, kx: { v: 0 }, kz: { v: 0 }, ky: { v: 0 }, ox: 0, oz: 0, kox: { v: 0 }, koz: { v: 0 } }); });
           continue;
         }
-        if (e) { e.a = a; [e.px, e.pz] = P(a.x, a.y); e.d = Math.hypot(e.px - p.x, e.pz - p.z); e.kx.v = e.kz.v = e.ky.v = e.ox = e.oz = e.kox.v = e.koz.v = 0; e.yaw = a.dir < 0 ? -Math.PI / 2 : Math.PI / 2; e.hero.model.visible = true; }
+        if (e) { e.a = a; e.nav = null; [e.px, e.pz] = P(a.x, a.y); e.d = Math.hypot(e.px - p.x, e.pz - p.z); e.kx.v = e.kz.v = e.ky.v = e.ox = e.oz = e.kox.v = e.koz.v = 0; e.yaw = a.dir < 0 ? -Math.PI / 2 : Math.PI / 2; e.hero.model.visible = true; }
       }
       rank.length = 0; for (const e of pool) if (e.a) rank.push(e); rank.sort(byD); for (let i = 0; i < rank.length; i++) rank[i].full = i < MAX_FULL;
     }
@@ -138,13 +161,31 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
     for (const e of pool) {
       if (!e.a) continue; const a = e.a;
       // toạ độ 3D đệm theo vị trí 2D (người đứng yên/ngồi không đổi → không gọi to3, không tạo mảng mới mỗi khung)
-      if (a._px !== a.x || a._py !== a.y) { a._p3 = P(a.x, a.y); a._px = a.x; a._py = a.y; } let x = a._p3[0], z = a._p3[1];
-      // vị trí hiển thị: lò xo giảm chấn bám theo mô phỏng 2D (đi theo đường cong mượt, tăng/giảm tốc mềm); lệch xa > 4 m thì đặt lại
+      if (a._px !== a.x || a._py !== a.y) { a._p3 = P(a.x, a.y); a._px = a.x; a._py = a.y; } let x = a._p3[0], z = a._p3[1], dx = 0, dz = 0;
+      // vị trí hiển thị: đi theo đường A* (collide.js) khi có tường/hồ/cây chắn giữa vị trí 3D và đích 2D, còn đường thoáng thì damp mượt
       const hold = ctx.talkHold === e;   // đang nói chuyện với người chơi (teacher-quiz.js): đứng lại, quay mặt về phía người chơi
-      if (hold) { x = e.px; z = e.pz; e.kx.v = e.kz.v = 0; } else if (Math.hypot(x - e.px, z - e.pz) > 4) { e.kx.v = e.kz.v = 0; } else { x = damp(e.px, x, e.kx, T.soft, dt); z = damp(e.pz, z, e.kz, T.soft, dt); }
-      const dx = e.kx.v, dz = e.kz.v; e.spd = Math.min(9, Math.hypot(dx, dz));
+      const nav = ctx.collide && ctx.collide.stepNavAgent ? ctx.collide : null;
+      if (hold) { x = e.px; z = e.pz; e.kx.v = e.kz.v = 0; }
+      else if (guideState && guideState.active && guideState.e === e) {
+        const g = guideState, st = nav ? nav.stepNavAgent(g.nav, g.tx, g.tz, groundY(e.px, e.pz), g.sp, dt, { radius: 0.32, arriveR: g.arriveR }) : null;
+        if (st) { x = st.x; z = st.z; dx = (x - e.px) / Math.max(dt, 1e-3); dz = (z - e.pz) / Math.max(dt, 1e-3); e.kx.v = dx; e.kz.v = dz; g.arrived = !!st.arrived; g.stuckT = st.stuckT || 0; }
+      } else {
+        const d2D = Math.hypot(x - e.px, z - e.pz);
+        if (d2D > 28) { e.kx.v = e.kz.v = 0; if (e.nav) { if (e.nav.req) e.nav.req.cancel(); e.nav = null; } }
+        else if (nav && !a.boat && !a._floor && d2D > 0.25 && ((e.nav && e.nav.path && e.nav.path.length) || (d2D > 1.2 && (((e.tick = (e.tick + 1) | 0) & 3) === 0) && !nav.navLineClear(e.px, e.pz, x, z, 0.28)))) {
+          if (!e.nav) e.nav = { x: e.px, z: e.pz, rot: e.yaw }; else { e.nav.x = e.px; e.nav.z = e.pz; }
+          const st = nav.stepNavAgent(e.nav, x, z, groundY(e.px, e.pz), a.cycling ? 5.2 : 2.8, dt, { radius: 0.3, arriveR: 0.35 });
+          x = st.x; z = st.z; dx = (x - e.px) / Math.max(dt, 1e-3); dz = (z - e.pz) / Math.max(dt, 1e-3); e.kx.v = dx; e.kz.v = dz;
+          if (Math.hypot(a._p3[0] - x, a._p3[1] - z) < 0.45) e.nav.path = null;
+        } else {
+          if (d2D > 4) { e.kx.v = e.kz.v = 0; } else { x = damp(e.px, x, e.kx, T.soft, dt); z = damp(e.pz, z, e.kz, T.soft, dt); }
+          if (nav && !a.boat && !a._floor && d2D <= 4) { const r = nav.resolve(e.px, e.pz, x, z, groundY(x, z), 0.28, groundY); x = r.x; z = r.z; }
+          dx = e.kx.v; dz = e.kz.v;
+        }
+      }
+      e.spd = Math.min(9, Math.hypot(dx, dz));
       e.ox = damp(e.ox, Math.max(-0.618, Math.min(0.618, e.sx)), e.kox, T.slow, dt); e.oz = damp(e.oz, Math.max(-0.618, Math.min(0.618, e.sz)), e.koz, T.slow, dt);
-      const dist = e.d = Math.hypot(x - p.x, z - p.z), moving = !hold && a.moving && e.spd > 0.2;
+      const dist = e.d = Math.hypot(x - p.x, z - p.z), moving = !hold && (a.moving || (guideState && guideState.active && guideState.e === e && !guideState.arrived)) && e.spd > 0.2;
       if (a._kc !== a.kind) { a._kc = a.kind; a._floor = /sun|picnic|camp|fishing/.test(a.kind || ''); }
       let sit = a.cycling || a.boat || a.kind === 'bike' ? 'drive' : a._floor ? 'floor' : false; // floor: ngồi bệt trên cát/cỏ
       // ghế đá: đứng yên gần ghế trống → ngồi; đi tiếp → đứng dậy
@@ -194,5 +235,6 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
       tag.position.set(best.px, best.hero.model.position.y + best.a._look3d.h + 0.45, best.pz); tag.visible = true;
     } else { tag.visible = false; tagFor = null; }
     perfMs += performance.now() - t0; perfN++; if (perfN > 600) { perfMs /= 2; perfN /= 2; }
+    if (guideState.active && (!guideState.e || !guideState.e.a)) ctx.townPeopleGuide.step(dt);
   };
 }

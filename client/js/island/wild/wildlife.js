@@ -50,11 +50,19 @@ export function createWildlife(ctx) {
   if (/[?&]nowild/.test(location.search)) { W.update = () => {}; W.each = () => {}; W.off = true; return W; }   // ?nowild: tắt để đo hiệu năng trước/sau
 
   // ───────── địa hình: chỗ đứng được ─────────
-  const freeAt = (x, z, m = 0.5) => { const c = ctx.grid && ctx.grid.near(x, z); if (!c) return true; for (const b of c.boxes) if (x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m) return false; for (const q of c.cols) if ((x - q.x) ** 2 + (z - q.z) ** 2 < (q.r + m) ** 2) return false; return true; };
+  const freeAt = (x, z, m = 0.5) => {
+    const c = ctx.grid && ctx.grid.near(x, z);
+    if (c) {
+      for (const b of c.boxes) if (x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m) return false;
+      for (const q of c.cols) if ((x - q.x) ** 2 + (z - q.z) ** 2 < (q.r + m) ** 2) return false;
+    }
+    if (ctx.collide && ctx.collide.navBlocked && ctx.collide.navBlocked(x, z, m * 0.7)) return false;
+    return true;
+  };
   const walkable = (G, x, z) => {
     if (G.floe) { const f = G.floe; return Math.abs(x - f.x) < f.w / 2 - 0.8 && Math.abs(z - f.z) < f.d / 2 - 0.8; }
     const h = terrain.heightAt(x, z), S = G.S;
-    if (S.water) return h > -0.7 && freeAt(x, z);
+    if (S.water) return h > -0.7 && (!ctx.grid || freeAt(x, z));
     if (S.hab === 'beach') return h > 0.15 && h < 2.4 && freeAt(x, z);
     return h > 0.45 && terrain.slopeAt(x, z) < 0.95 && freeAt(x, z);
   };
@@ -282,7 +290,15 @@ export function createWildlife(ctx) {
 
   // ───────── hành vi thú đi bộ ─────────
   const say = (S, d, pitch) => { if (S.call && d < 40) calls.play(S.call, d, pitch || (S.s < 0.5 ? 1.25 : S.s > 2.5 ? 0.8 : 1)); };
-  const setGo = (A, x, z, st, spK = 1) => { A.tx = x; A.tz = z; A.go = true; A.st = st; A.spK = spK; };
+  const planAnimNav = (A, x, z) => {
+    const G = A.G, C = ctx.collide; if (!C || !C.requestPath || !G || G.floe || G.S.water || G.S.k !== 'w') return;
+    const P = A.root.position;
+    if (C.navLineClear(P.x, P.z, x, z, 0.35)) { A.navPath = null; A.navPi = 0; return; }
+    const now = performance.now(); if (now < (A.navAt || 0)) return; A.navAt = now + 700;
+    if (A.navReq) A.navReq.cancel();
+    A.navReq = C.requestPath(P.x, P.z, x, z, path => { A.navReq = null; if (path && path.length && A.go && A.tx === x && A.tz === z) { A.navPath = path; A.navPi = 0; } });
+  };
+  const setGo = (A, x, z, st, spK = 1) => { A.tx = x; A.tz = z; A.go = true; A.st = st; A.spK = spK; A.navPath = null; A.navPi = 0; A.stuckT = 0; planAnimNav(A, x, z); };
   function wander(A, G, r0 = 2, r1 = 7) {
     const L = G.lead, herd = G.S.herd && L && L !== A && L.go, cx = herd ? L.tx : G.hx, cz = herd ? L.tz : G.hz;
     for (let k = 0; k < 6; k++) { const a = rnd(0, 6.28), r = herd ? rnd(0.8, 3) : rnd(r0, r1 + G.S.s), x = (herd ? cx : A.root.position.x * 0.5 + cx * 0.5) + Math.cos(a) * r, z = (herd ? cz : A.root.position.z * 0.5 + cz * 0.5) + Math.sin(a) * r;
@@ -315,7 +331,7 @@ export function createWildlife(ctx) {
     if (A.mom) {
       if (G.nestPh === 0) { A.root.visible = false; return; }   // trứng chưa nở: chưa có con non
       const Mo = A.mom, back = 0.5 + A.kid * Math.max(0.35, A.size * 1.1), tx = Mo.root.position.x - Math.sin(Mo.rot) * back + Math.sin(A.kid * 2.4) * 0.3, tz = Mo.root.position.z - Math.cos(Mo.rot) * back + Math.cos(A.kid * 2.4) * 0.3, L = Math.hypot(tx - P.x, tz - P.z);
-      if (Mo.st === 'sleep' || Mo.st === 'brood') { A.st = 'sleep'; A.go = false; } else if (L > 0.35) { A.st = 'follow'; A.tx = tx; A.tz = tz; A.go = true; A.spK = Math.min(2.6, 0.7 + L * 0.8); } else { A.go = false; A.st = Mo.st === 'eat' || Mo.st === 'fed' ? 'eat' : 'idle'; }
+      if (Mo.st === 'sleep' || Mo.st === 'brood') { A.st = 'sleep'; A.go = false; } else if (L > 0.35) { A.st = 'follow'; A.tx = tx; A.tz = tz; A.go = true; A.spK = Math.min(2.6, 0.7 + L * 0.8); if (L > 2.2 && (!A.navPath || Math.hypot((A.navGoalX || 0) - tx, (A.navGoalZ || 0) - tz) > 2)) { A.navGoalX = tx; A.navGoalZ = tz; planAnimNav(A, tx, tz); } } else { A.go = false; A.st = Mo.st === 'eat' || Mo.st === 'fed' ? 'eat' : 'idle'; }
       if (L > 9) { P.x = tx; P.z = tz; }
     } else {
       // phản ứng với người chơi
@@ -333,15 +349,28 @@ export function createWildlife(ctx) {
       if (S.herd && G.lead && G.lead !== A && !A.go && Math.hypot(P.x - G.lead.root.position.x, P.z - G.lead.root.position.z) > 11 && A.st !== 'sleep') { setGo(A, G.lead.root.position.x + rnd(-2, 2), G.lead.root.position.z + rnd(-2, 2), 'walk', 1.8); say(S, d, 1.15); }
       if (G.howl > 0 && A.st !== 'howl' && A.st !== 'sleep' && (G.howl -= dt) <= 0) { A.st = 'howl'; A.t = 2.8; A.go = false; say(S, d, 1.1); }
     }
-    if (A.go) {   // đi tới đích: quay đầu bằng lò xo, chậm lại khi rẽ gắt / sắp tới
-      const dx = A.tx - P.x, dz = A.tz - P.z, L = Math.hypot(dx, dz), fast = (A.spK || 1) > 1.6, want = Math.atan2(dx, dz), dr = Math.atan2(Math.sin(want - A.rot), Math.cos(want - A.rot));
+    if (A.go) {   // đi tới đích (theo waypoint A* nếu có vật cản): quay đầu bằng lò xo, chậm lại khi rẽ gắt / sắp tới
+      let wx = A.tx, wz = A.tz;
+      if (A.navPath && A.navPi < A.navPath.length) {
+        while (A.navPi < A.navPath.length - 1 && Math.hypot(A.navPath[A.navPi][0] - P.x, A.navPath[A.navPi][1] - P.z) < 0.85) A.navPi++;
+        wx = A.navPath[A.navPi][0]; wz = A.navPath[A.navPi][1];
+      }
+      const dx = wx - P.x, dz = wz - P.z, L = Math.hypot(dx, dz), Lg = Math.hypot(A.tx - P.x, A.tz - P.z), fast = (A.spK || 1) > 1.6, want = Math.atan2(dx, dz), dr = Math.atan2(Math.sin(want - A.rot), Math.cos(want - A.rot));
       A.rot = dampAngle(A.rot, want, A.kr, fast ? T.quick : T.soft, dt, fast ? 7 : 3.2);
-      const base = S.sp * (A.spK || 1) * (A.mom ? 1 : 1), spT = base * Math.max(0.2, Math.cos(dr)) * Math.min(1, 0.3 + L / 1.5);
-      A.sp = damp(A.sp, spT, A.ks, T.slow, dt); const nx = P.x + Math.sin(A.rot) * A.sp * dt, nz = P.z + Math.cos(A.rot) * A.sp * dt;
-      if (A.mom || A.st === 'flee' || A.st === 'escape' || ((A.fc = (A.fc || 0) + 1) & 3) || walkable(G, nx, nz)) { P.x = nx; P.z = nz; }   // kiểm tra chỗ đứng 1/4 số khung (đỡ tốn heightAt) else { A.go = false; A.st = 'idle'; A.t = 1; }
+      const base = S.sp * (A.spK || 1), spT = base * Math.max(0.2, Math.cos(dr)) * Math.min(1, 0.3 + L / 1.5);
+      A.sp = damp(A.sp, spT, A.ks, T.slow, dt); const ox = P.x, oz = P.z; let nx = ox + Math.sin(A.rot) * A.sp * dt, nz = oz + Math.cos(A.rot) * A.sp * dt;
+      if (!G.floe && !G.S.water && ctx.collide) { const r = ctx.collide.resolve(ox, oz, nx, nz, P.y, Math.min(0.45, A.size * 0.35), (xx, zz) => groundY(G, xx, zz)); nx = r.x; nz = r.z; }
+      const moved = Math.hypot(nx - ox, nz - oz);
+      if ((A.mom || A.st === 'flee' || A.st === 'escape' || walkable(G, nx, nz)) && (moved >= A.sp * dt * 0.18 || A.sp < 0.15)) { P.x = nx; P.z = nz; A.stuckT = Math.max(0, (A.stuckT || 0) - dt * 2); }
+      else {
+        if (walkable(G, nx, nz)) { P.x = nx; P.z = nz; }
+        A.stuckT = (A.stuckT || 0) + dt;
+        if (A.stuckT > 0.6) planAnimNav(A, A.tx, A.tz);
+        if (A.stuckT > 2.4) { A.go = false; A.st = 'idle'; A.t = 0.8; A.stuckT = 0; }
+      }
       speed = A.sp; play = fast && A.a.run ? A.a.run : A.a.walk || A.a.idle; ts = Math.max(0.5, Math.min(2, A.sp / Math.max(0.3, S.sp)));
       if ((A.t2 = (A.t2 || 0) + dt) > 14) { A.t2 = 0; A.go = false; A.st = 'idle'; A.t = 1; }   // kẹt đường: bỏ đích
-      if (L < 0.45 + A.size * 0.12) { A.go = false; A.t2 = 0; arrive(A, G, env); }
+      if (Lg < 0.45 + A.size * 0.12) { A.go = false; A.t2 = 0; A.navPath = null; arrive(A, G, env); }
     } else {
       A.sp = damp(A.sp, 0, A.ks, T.soft, dt); A.t -= dt; A.t2 = 0;
       switch (A.st) {
