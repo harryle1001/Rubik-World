@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { PHI } from './layout.js';
 import { LIGHTS } from './decor.js';
+import { ORIGIN } from './floating-origin.js';
 
 const LAT = 16 * Math.PI / 180, R = 370, NM = 34;
 // [tên sao, xích kinh (giờ), xích vĩ (độ), cấp sáng, màu]
@@ -154,7 +155,7 @@ export function createSkyshow(ctx) {
     const p = e, h = _a.copy(big.s).addScaledVector(big.m, p).normalize(), tl = _b.copy(big.s).addScaledVector(big.m, Math.max(0, p - 0.35)).normalize();
     h.multiplyScalar(R - 6).add(cam); tl.multiplyScalar(R - 6).add(cam);
     _x.subVectors(h, tl); const len = _x.length(); _x.divideScalar(len || 1); _z.subVectors(cam, h).normalize(); _y.crossVectors(_z, _x).normalize(); _z.crossVectors(_x, _y);
-    _m.makeBasis(_x, _y, _z); fire.quaternion.setFromRotationMatrix(_m); fire.position.addVectors(h, tl).multiplyScalar(0.5); fire.scale.set(Math.max(len, 1), 3.4, 1);
+    _m.makeBasis(_x, _y, _z); fire.quaternion.setFromRotationMatrix(_m); fire.position.addVectors(h, tl).multiplyScalar(0.5).add(ORIGIN); fire.scale.set(Math.max(len, 1), 3.4, 1);
     FB.uA.value = Math.sin(Math.min(1, e * 1.2) * Math.PI) * (e > 0.82 && e < 0.88 ? 1.8 : 1) * Math.max(0.3, sky.state.night); fire.visible = true;   // lóe sáng trước khi tắt
   }
 
@@ -272,7 +273,7 @@ export function createSkyshow(ctx) {
 
     // mây ti
     const wa = ctx.living ? ctx.living.wind.ang : 0.38; CU.uOff.value.x += Math.cos(wa) * (2 + W.w * 6) * dt; CU.uOff.value.y += Math.sin(wa) * (2 + W.w * 6) * dt;
-    cirrus.visible = q < 2; cirrus.position.set(cam.x, cam.y + 140, cam.z);
+    cirrus.visible = q < 2; cirrus.position.set(cam.x + ORIGIN.x, cam.y + ORIGIN.y + 140, cam.z + ORIGIN.z);
     CU.uA.value = (0.32 + W.c * 0.3) * (1 - W.r * 0.8) * (0.25 + 0.75 * (1 - S.night * 0.7));
     CU.uCol.value.copy(S.cloudTint).lerp(WHITE, 0.2 * (1 - S.low))   // Color.lerp cần Color (Vector3 → NaN → bloom đen màn hình)
      .multiplyScalar(0.6 + 0.4 * (1 - S.night));
@@ -286,7 +287,7 @@ export function createSkyshow(ctx) {
       fadeIn = Math.min(1, fadeIn + dt * 1.2); const k = fadeIn * fadeIn * (3 - 2 * fadeIn);
       const r = pl.root; r.rotation.x = -Math.PI / 2 * k; r.position.y += 0.12 * k;
       const yaw = pl.cam.yaw, pitch = 0.2 + (st.look.pitch - 0.2) * k;
-      const head = tmp.set(pl.pos.x - Math.sin(yaw) * 0.2, pl.pos.y + 0.55, pl.pos.z - Math.cos(yaw) * 0.2);
+      const head = tmp.set(pl.pos.x - ORIGIN.x - Math.sin(yaw) * 0.2, pl.pos.y - ORIGIN.y + 0.55, pl.pos.z - ORIGIN.z - Math.cos(yaw) * 0.2);
       camera.position.lerp(head, k); camera.fov += (70 - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix();
       camera.lookAt(head.x - Math.sin(yaw) * Math.cos(pitch) * 10, head.y + Math.sin(pitch) * 10, head.z - Math.cos(yaw) * Math.cos(pitch) * 10);
       SU.uGaze.value = Math.min(1, SU.uGaze.value + dt);

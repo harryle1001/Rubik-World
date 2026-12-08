@@ -66,8 +66,9 @@ export function createBamboo(ctx) {
     spots.forEach((p, i) => { o.position.set(...p); o.rotation.set(0, (i * 2.399) % TAU, 0); o.scale.setScalar(0.85 + ((i * 0.618) % 1) * 0.3); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
     m.castShadow = !MOB; m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m); return m; };
   const culms = mk(culm, cMat, 'nature-bamboo'), leaves = mk(leaf, lMat, 'nature-bamboo-leaf'); leaves.raycast = () => {};
+  const _cw = new THREE.Vector3();
   function update() {
-    const c = camera.position, far = !spots.length || ctx.underwater && ctx.underwater.on || ctx.mgActive;
+    const c = ctx.renderToWorld ? ctx.renderToWorld(camera.position, _cw) : camera.position, far = !spots.length || ctx.underwater && ctx.underwater.on || ctx.mgActive;
     let near = 1e9; if (!far) for (const ce of centers) near = Math.min(near, Math.hypot(c.x - ce[0], c.z - ce[1]) - 89);
     const v = !far && near < 233; if (culms.visible !== v) culms.visible = leaves.visible = v;
   }

@@ -214,9 +214,11 @@ export function createNoel(ctx) {
       if (hit) o.instanceMatrix.needsUpdate = true;
     });
   }
+  const _cw = new THREE.Vector3();
   function update(dt) {
     t += dt; const P = ctx.player && ctx.player.pos, night = ctx.sky ? ctx.sky.state.night : 0, L = ctx.qualityLevel || 0;
-    const far = Math.hypot(ctx.camera.position.x, ctx.camera.position.z) > 233 || !!ctx.mgActive;
+    const camW = ctx.renderToWorld ? ctx.renderToWorld(ctx.camera.position, _cw) : ctx.camera.position;
+    const far = Math.hypot(camW.x, camW.z) > 233 || !!ctx.mgActive;
     root.visible = !far; if (far) return;
     BU.uTime.value = t; BU.uNight.value = night; ctx.renderer.getDrawingBufferSize(size); BU.uPx.value = size.y * ctx.camera.projectionMatrix.elements[5] * 0.5;
     star.rotation.y = t * 0.618; const pulse = 1 + 0.08 * Math.sin(t * 2.618); halo.scale.setScalar((3.4 + 1.6 * night) * pulse); halo.material.opacity = 0.5 + 0.3 * night;

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CFG } from './config.js';
 import { toon } from './style.js';
+import { ORIGIN } from './floating-origin.js';
 
 const PHI = (1 + Math.sqrt(5)) / 2, CLOUD_R = 200;
 
@@ -246,13 +247,14 @@ export function createSky(scene) {
       state.hour = ((tw.from + gap(goal - tw.from) * e) % 24 + 24) % 24; if (x >= 1) tw = null;
     } else state.hour = goal;
     if (state.hour < prevH - 12) state.day++; prevH = state.hour; U.uTime.value += dt; apply();   // qua nửa đêm (kể cả khi trường đặt giờ) → sang ngày mới
-    dome.position.copy(cam.position);
+    dome.position.copy(cam.position).add(ORIGIN);
     U.uMtn.value = Math.min(1, Math.max(0, (scene.fog.far - 150) / 130)) * (1 - 0.5 * state.night);   // sương mù/mưa (weather.js kéo sương gần) → núi xa khuất
     sun.target.position.copy(target); sun.position.copy(target).addScaledVector(state.sunDir, 80);
     // mây trôi theo gió, quấn quanh người chơi trong ô ±200 m → luôn nằm trong tầm nhìn (≤ CFG.view.far), không bị cắt
+    const cx = cam.position.x + ORIGIN.x, cz = cam.position.z + ORIGIN.z;
     for (const c of clouds.children) {
       c.position.x += c.userData.v * dt;
-      const dx = c.position.x - cam.position.x, dz = c.position.z - cam.position.z;
+      const dx = c.position.x - cx, dz = c.position.z - cz;
       if (dx > CLOUD_R) c.position.x -= 2 * CLOUD_R; else if (dx < -CLOUD_R) c.position.x += 2 * CLOUD_R;
       if (dz > CLOUD_R) c.position.z -= 2 * CLOUD_R; else if (dz < -CLOUD_R) c.position.z += 2 * CLOUD_R;
     }

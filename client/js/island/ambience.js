@@ -11,6 +11,7 @@ import { WIND } from './terrain.js';
 import { gradientMap } from './style.js';
 import { createYardLife } from './yard-life.js';
 import { CFG } from './config.js';
+import { ORIGIN, ORIGIN_U } from './floating-origin.js';
 
 const MOTES = [610, 377, 233, 0];            // số hạt theo mức chất lượng (Fibonacci)
 const BOX = 34;                              // hạt quấn quanh người chơi trong ô 34 m (Fibonacci)
@@ -75,17 +76,17 @@ export function createAmbience(ctx) {
 
   // ---------- Hạt sống: đom đóm (đêm) · bồ công anh, lá rơi, bụi nắng (ngày) — 1 Points, chuyển động hoàn toàn trên GPU ----------
   const MU = { uP: { value: new THREE.Vector3() }, uT: { value: 0 }, uNight: { value: 0 }, uDay: { value: 1 }, uSunny: { value: 1 }, uWind: { value: 0 }, uScale: scaleU,
-    uH: wU.uH, uMin: wU.uMin, uSize: wU.uSize };
+    uH: wU.uH, uMin: wU.uMin, uSize: wU.uSize, uOrigin: ORIGIN_U.uOrigin };
   const NM = MOTES[0], ma = new Float32Array(NM * 4);
   for (let i = 0; i < NM; i++) ma.set([Math.random(), Math.random(), Math.random(), i % 4], i * 4);   // 4 loại xen kẽ → giảm số hạt vẫn đủ loại
   const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NM * 3), 3)); mg.setAttribute('a', new THREE.BufferAttribute(ma, 4));
   const motes = new THREE.Points(mg, new THREE.ShaderMaterial({
     uniforms: MU, transparent: true, depthWrite: false, fog: false,
-    vertexShader: `uniform vec3 uP; uniform float uT, uNight, uDay, uSunny, uWind, uScale; uniform sampler2D uH; uniform vec2 uMin, uSize; attribute vec4 a;
+    vertexShader: `uniform vec3 uP; uniform highp vec3 uOrigin; uniform float uT, uNight, uDay, uSunny, uWind, uScale; uniform sampler2D uH; uniform vec2 uMin, uSize; attribute vec4 a;
       varying vec4 vC; varying float vK, vR;
       void main(){ const float S = ${BOX}.; float k = a.w, ph = a.z * 6.2832;
         vec2 xz = uP.xz + (fract(a.xy - uP.xz / S + .5) - .5) * S;
-        float g = texture2D(uH, (xz - uMin) / uSize).r * 255. / 12. - 8., y, sz, al; vec3 col; vR = 0.;
+        float g = texture2D(uH, (xz + uOrigin.xz - uMin) / uSize).r * 255. / 12. - 8., y, sz, al; vec3 col; vR = 0.;
         vec2 wd = vec2(1., .4) * (.3 + uWind);
         if (k < .5) {        // đom đóm: lượn thấp, nhấp nháy
           xz += vec2(sin(uT * .7 + ph * 3.), cos(uT * .53 + ph * 5.)) * 1.3; y = g + .4 + 1.6 * fract(a.z * 7.) + sin(uT * 1.1 + ph) * .3;
@@ -182,14 +183,14 @@ export function createAmbience(ctx) {
   }
 
   // ---------- Sương thấp: 3 lớp mặt phẳng ở độ cao cố định → đồi nhô lên, thung lũng & mặt hồ chìm trong sương ----------
-  const mistU = { uA: { value: 0 }, uT: MU.uT, uP: MU.uP, uCol: { value: new THREE.Color() } };
+  const mistU = { uA: { value: 0 }, uT: MU.uT, uP: MU.uP, uCol: { value: new THREE.Color() }, uOrigin: ORIGIN_U.uOrigin };
   const mistG = []; for (const h of [0.5, 1.3, 2.4]) mistG.push(new THREE.PlaneGeometry(144, 144).rotateX(-Math.PI / 2).translate(0, h, 0));
   const mistGeo = new THREE.BufferGeometry(); { const pos = []; for (const g of mistG) { const nn = g.index ? g.toNonIndexed() : g; pos.push(...nn.attributes.position.array); } mistGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); }
   const mist = new THREE.Mesh(mistGeo, new THREE.ShaderMaterial({
     uniforms: mistU, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: 'varying highp vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform float uA; uniform highp float uT; uniform vec3 uP, uCol; varying highp vec3 vW;
-      void main(){ vec2 q = vW.xz * .06 + vec2(uT * .02, uT * .013) + vW.y * 3.;
+    fragmentShader: `uniform float uA; uniform highp float uT; uniform vec3 uP, uCol; uniform highp vec3 uOrigin; varying highp vec3 vW;
+      void main(){ highp vec2 q = (vW.xz + uOrigin.xz) * .06 + vec2(uT * .02, uT * .013) + vW.y * 3.;
         float n = .55 + .45 * sin(q.x + sin(q.y * 1.3) * 1.7) * sin(q.y * .9 + sin(q.x * .8) * 2.);
         float edge = 1. - smoothstep(34., 72., length(vW.xz - uP.xz));
         float nearCam = smoothstep(1.5, 8., length(vW - cameraPosition));
@@ -226,7 +227,7 @@ export function createAmbience(ctx) {
   function snd() {
     const Lst = ctx.audio && ctx.audio.listener; if (!Lst || Lst.context.state !== 'running' || !ctx.audio.on) return null; if (A) return A;
     const ac = Lst.context, out = (ctx.audio.bus || {}).sfx || Lst.getInput();
-    const pan = (x, y, z, ref = 8) => { const p = ac.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = 1.4; p.maxDistance = 400; p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; p.connect(out); return p; };
+    const pan = (x, y, z, ref = 8) => { const p = ac.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = 1.4; p.maxDistance = 400; p.positionX.value = x - ORIGIN.x; p.positionY.value = y - ORIGIN.y; p.positionZ.value = z - ORIGIN.z; p.connect(out); return p; };
     const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     // ve sầu: nhiễu lọc dải cao, rung biên độ ~45 Hz, lặp — to nhỏ theo giờ trưa
     const cs = ac.createBufferSource(); cs.buffer = nb; cs.loop = true; const cf = ac.createBiquadFilter(); cf.type = 'bandpass'; cf.frequency.value = 5200; cf.Q.value = 6;
@@ -268,7 +269,7 @@ export function createAmbience(ctx) {
   function update(dt) {
     t += dt; factT -= dt;
     const p = ctx.player.pos, q = Q(), S = sky.state, h = S.hour, night = S.night, day = 1 - night, W = ctx.weather ? ctx.weather.cur : { c: 0, r: 0, w: 0, f: 0 };
-    updScale(); MU.uT.value = t; MU.uP.value.copy(p); MU.uWind.value = W.w;
+    updScale(); MU.uT.value = t; MU.uP.value.copy(p).sub(ORIGIN); MU.uWind.value = W.w;
     const dusk = h >= 12 ? smooth(17.4, 19.2, h) : 1 - smooth(5.4, 6.8, h);   // 0 ngày … 1 tối (đèn bật từ chạng vạng, tắt khi sáng hẳn)
     const lit = Math.max(night, Math.min(1, dusk));
 
@@ -322,7 +323,7 @@ export function createAmbience(ctx) {
       const x = Math.cos(c.a) * CR, z = Math.sin(c.a) * CR, dir = c.a + Math.sign(c.v) * Math.PI / 2;
       _o.position.set(x, TOWN_Y, z); _o.rotation.set(0, -dir + Math.PI, 0); _o.scale.setScalar(1); _o.updateMatrix(); carts.setMatrixAt(i, _o.matrix);
       const d = Math.hypot(x - p.x, z - p.z);
-      if (A2) { const pn = A2.cartPan[i]; pn.positionX.value = x; pn.positionZ.value = z; pn.positionY.value = TOWN_Y + 1.5; if ((st.jingleT[i] -= dt) <= 0) { st.jingleT[i] = 7 + Math.random() * 5; if (d < 55 && day > 0.3) SND.jingle(i); } }
+      if (A2) { const pn = A2.cartPan[i]; pn.positionX.value = x - ORIGIN.x; pn.positionZ.value = z - ORIGIN.z; pn.positionY.value = TOWN_Y + 1.5 - ORIGIN.y; if ((st.jingleT[i] -= dt) <= 0) { st.jingleT[i] = 7 + Math.random() * 5; if (d < 55 && day > 0.3) SND.jingle(i); } }
       if (d < 8 && day > 0.3) fact('cart' + i, FACT.cart[i]);
     });
     carts.instanceMatrix.needsUpdate = true; carts.visible = day > 0.15 || dusk < 0.8;

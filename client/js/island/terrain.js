@@ -6,6 +6,7 @@ import { gradientMap, toon } from './style.js';
 import { LAND, WORLD, FLAT, rectDist, landDist, SPAWN, ISLAND_R, TEMPLE_C, blocked, flatDist, lagoonDist, roadDist, houseAt, ROAD_W, shops5At } from './layout.js';
 import { loadModel } from './models.js';
 import { createOceanWater } from './ocean-water.js';
+import { ORIGIN, ORIGIN_U } from './floating-origin.js';
 import { PLAZA } from './sample/plaza.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { destinyHeight } from './destiny-plan.js';
@@ -22,7 +23,7 @@ export const WIND = { uTime: { value: 0 }, uPlayer: { value: new THREE.Vector3(0
   uGust: { value: new THREE.Vector4(0.93, 0.37, 0, 0) },   // living.js: xy hướng gió · z cơn giật 0..1 · w pha dải gió
   uMov: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -99, 0, 0)) },   // living.js: người chơi/xe/thú làm cỏ rẽ (xyz, bán kính)
   uShk: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, -99)) },   // living.js: cây bị va/rung (x, z, biên độ, lúc bắt đầu)
-  uSeason: { value: new THREE.Vector3() } };   // weather.js: x thu (lá vàng cam) · y đông (lá nhạt sương giá) · z xuân (xanh non)
+  uSeason: { value: new THREE.Vector3() }, uOrigin: ORIGIN_U.uOrigin };   // weather.js: x thu · y đông · z xuân · uOrigin: Floating Origin
 // GLSL dùng chung: gió có hướng + cơn giật trôi qua đồng cỏ, rẽ cỏ quanh vật di chuyển, cây rung khi bị va (đổi thế giới → hệ bản sao)
 // màu theo mùa: chỉ đổi phần xanh lá (độ "xanh" = g vượt r, b) → thân gỗ, hoa, đá giữ nguyên (dùng chung cho mặt đất ở weather.js)
 export const SEASON_GLSL = `uniform vec3 uSeason;
@@ -30,7 +31,7 @@ export const SEASON_GLSL = `uniform vec3 uSeason;
     c = mix(c, vec3(c.g * 1.35, c.g * .8, c.b * .4), g * uSeason.x * k);
     c = mix(c, mix(vec3(dot(c, vec3(.3, .59, .11))), vec3(.84, .9, .94), .4), g * uSeason.y * k);
     return mix(c, c * vec3(1.03, 1.08, .94), g * uSeason.z); }`;
-const WIND_GLSL = `uniform float uTime, uWind; uniform vec3 uPlayer; uniform vec4 uGust; uniform vec4 uMov[6]; uniform vec4 uShk[4];
+const WIND_GLSL = `uniform float uTime, uWind; uniform vec3 uPlayer; uniform highp vec3 uOrigin; uniform vec4 uGust; uniform vec4 uMov[6]; uniform vec4 uShk[4];
   ${SEASON_GLSL}
   vec3 toL(vec3 w){ vec3 c0 = instanceMatrix[0].xyz; return vec3(dot(w, c0), dot(w, instanceMatrix[1].xyz), dot(w, instanceMatrix[2].xyz)) / max(dot(c0, c0), 1e-6); }   // instance ẩn (tỉ lệ 0) → không chia cho 0 (NaN)
   vec2 windOff(vec3 ip){ vec2 d = uGust.xy;
@@ -125,13 +126,14 @@ export function createTerrain(scene) {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
   const groundMat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap });
   // đáy biển: gợn cát (sóng cát song song bờ) + vân sáng khúc xạ (caustics) lay động dưới nước nông — chỉ vài phép sin/điểm ảnh
-  groundMat.onBeforeCompile = sh => {   // highp: toạ độ thế giới tới ±335 m × 4,2 — mediump mất chính xác
+  groundMat.onBeforeCompile = sh => {   // highp: toạ độ thế giới tới ±5000+ m qua uOrigin — mediump không mất chính xác
     sh.uniforms.uTime = WIND.uTime;
-    sh.vertexShader = 'varying highp vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
+    sh.uniforms.uOrigin = ORIGIN_U.uOrigin;
+    sh.vertexShader = 'uniform highp vec3 uOrigin; varying highp vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.)).xyz + uOrigin;');
     sh.fragmentShader = 'uniform highp float uTime; varying highp vec3 vWp;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       float sd = ${W.toFixed(2)} - vWp.y;
       if (sd < -0.3) {   // đất liền: nét cọ dài theo 2 hướng + mảng màu lớn ngả vàng ấm/lam mát (pN của style.js, toạ độ highp)
-        highp vec2 q = vPaintW.xz;
+        highp vec2 q = vWp.xz;
         float st1 = pN(vec3(dot(q, vec2(0.83, 0.55)) * 0.32, dot(q, vec2(-0.55, 0.83)) * 1.9, 3.1));
         float st2 = pN(vec3(dot(q, vec2(0.26, -0.97)) * 0.5, dot(q, vec2(0.97, 0.26)) * 2.6, 8.7));
         float gm = smoothstep(0.015, 0.08, diffuseColor.g - max(diffuseColor.r, diffuseColor.b));   // chỉ vùng cỏ
@@ -198,7 +200,7 @@ export function createTerrain(scene) {
     mat.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, WIND);
       sh.vertexShader = WIND_GLSL + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_COLOR\n vColor = seasonCol(vColor, .618);\n#endif').replace('#include <begin_vertex>', `#include <begin_vertex>
-        vec3 ip = (modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.)).xyz, c0 = instanceMatrix[0].xyz;
+        vec3 ip = (modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.)).xyz + uOrigin, c0 = instanceMatrix[0].xyz;
         float hh = max(position.y, 0.);
         vec2 wo = windOff(ip); transformed += toL(vec3(wo.x, 0., wo.y)) * length(c0) * ${amp.toFixed(3)} * hh;
         ${push ? `vec3 mp = movPush(ip); transformed += toL(vec3(mp.x, 0., mp.z)) * hh * 0.9; transformed.y -= mp.y * hh * 0.35;` : ''}`);
@@ -336,21 +338,22 @@ export function createTerrain(scene) {
   }
 
   let lodT = 0, viewT = 0; const lodQ = []; const state = { grassDist: CFG.isMobile ? 45 : 65, treeDist: CFG.isMobile ? 34 : 44, shadows: true, high: false, camera: null };
-  const _d = new THREE.Vector3();
+  const _d = new THREE.Vector3(), _cp = new THREE.Vector3();
   // hình nón nhìn từ camera (ocean.js gán state.camera); nhìn gần thẳng đứng / bay cao → tắt lọc
   function aim(player) {
     const cam = state.camera; if (!cam) return false;
     cam.getWorldDirection(_d); const L = Math.hypot(_d.x, _d.z), was = view.cos;
-    if (Math.abs(_d.y) > 0.8 || L < 0.3 || cam.position.y - player.y > 34) { view.cos = -2; return was > -1; }
+    const camX = cam.position.x + ORIGIN.x, camY = cam.position.y + ORIGIN.y, camZ = cam.position.z + ORIGIN.z;
+    if (Math.abs(_d.y) > 0.8 || L < 0.3 || camY - player.y > 34) { view.cos = -2; return was > -1; }
     const half = Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + 0.55, yaw = Math.atan2(_d.x, _d.z);
     const turned = was < -1 || Math.abs(Math.atan2(Math.sin(yaw - view.yaw), Math.cos(yaw - view.yaw))) > 0.21;
     if (!turned) return false;
-    view.dx = _d.x / L; view.dz = _d.z / L; view.x = cam.position.x - view.dx * 5; view.z = cam.position.z - view.dz * 5; view.yaw = yaw; view.cos = Math.cos(Math.min(half, Math.PI)); return true;
+    view.dx = _d.x / L; view.dz = _d.z / L; view.x = camX - view.dx * 5; view.z = camZ - view.dz * 5; view.yaw = yaw; view.cos = Math.cos(Math.min(half, Math.PI)); return true;
   }
   let gT = 0;
   function update(dt, t, player) {
     WIND.uTime.value = t; ocean.update();
-    if (state.camera && (gT += dt) > 0.25) { gT = 0; const cp = state.camera.position; for (const T of groundLod) { const b = T.b, want = Math.hypot(Math.max(b.min.x - cp.x, 0, cp.x - b.max.x), Math.max(b.min.z - cp.z, 0, cp.z - b.max.z)) > LOD_G ? T.coarse : T.fine; if (T.m.geometry.index !== want) T.m.geometry.setIndex(want); } }   // ô xa: lưới thưa
+    if (state.camera && (gT += dt) > 0.25) { gT = 0; const cp = _cp.copy(state.camera.position).add(ORIGIN); for (const T of groundLod) { const b = T.b, want = Math.hypot(Math.max(b.min.x - cp.x, 0, cp.x - b.max.x), Math.max(b.min.z - cp.z, 0, cp.z - b.max.z)) > LOD_G ? T.coarse : T.fine; if (T.m.geometry.index !== want) T.m.geometry.setIndex(want); } if (floor.visible) floor.position.set(cp.x, -6.3, cp.z); }   // ô xa: lưới thưa
     if (player) WIND.uPlayer.value.copy(player);
     if (player && (viewT += dt) > 0.1) { viewT = 0; if (aim(player)) for (const L of lodSets) if (!L.queued) { L.queued = true; lodQ.push(L); } }   // quay camera → xếp hàng chia lại (mỗi khung 1 loại)
     if ((lodT += dt) > 0.4 && player) {
@@ -521,7 +524,7 @@ export function natureMat(wind = 0, push = 0) {
         #endif
         vColor = mix(vColor, seasonCol(vColor, 1.), tint);`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vec3 ip = (modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.)).xyz;
+        vec3 ip = (modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.)).xyz + uOrigin;
         ${wind ? `float hh = max(position.y, 0.); hh *= hh;
         vec2 wo = windOff(ip) * ${wind.toFixed(3)} + shake(ip) * ${(wind * 1.618).toFixed(3)}; transformed += toL(vec3(wo.x, 0., wo.y)) * length(instanceMatrix[0].xyz) * hh;` : ''}
         ${push ? `vec3 mp = movPush(ip); transformed += toL(vec3(mp.x, 0., mp.z)) * max(position.y, 0.) * ${(0.7 * push).toFixed(3)}; transformed.y -= mp.y * max(position.y, 0.) * 0.4;` : ''}`);

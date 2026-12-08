@@ -13,6 +13,7 @@ import { WIND, SEASON_GLSL, fbm } from '../terrain.js';
 import { LAND, WORLD, rectDist, roadDist, houseAt, lagoonDist, flatDist, TEMPLE_C, ROAD_W, PHI, RING, zoneAngle, shops5At } from '../layout.js';
 import { PLAZA } from '../sample/plaza.js';
 import { nearFore } from '../layout.js';
+import { ORIGIN, ORIGIN_U } from '../floating-origin.js';
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const CELL = 128, COLS = 4, ROWS = 2;
@@ -158,10 +159,10 @@ export function createMeadow(ctx) {
     uHalfH: { value: maps.hHalf }, uHalfM: { value: maps.mHalf } };
   const mat = new THREE.MeshToonMaterial({ map: atlas, gradientMap, vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide });
   mat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, U, { uTime: WIND.uTime, uWind: WIND.uWind, uGust: WIND.uGust, uMov: WIND.uMov, uSeason: WIND.uSeason });
+    Object.assign(sh.uniforms, U, { uTime: WIND.uTime, uWind: WIND.uWind, uGust: WIND.uGust, uMov: WIND.uMov, uSeason: WIND.uSeason, uOrigin: ORIGIN_U.uOrigin });
     sh.vertexShader = `attribute vec4 aSeed;
       uniform vec4 uMeadow, uWorldH, uWorldM, uGust; uniform vec2 uHalfH, uHalfM; uniform sampler2D uHeightTex, uMaskTex, uZoneTex;
-      uniform float uTime, uWind; uniform vec4 uMov[6]; uniform vec3 uSeason;
+      uniform float uTime, uWind; uniform vec4 uMov[6]; uniform vec3 uSeason; uniform highp vec3 uOrigin;
       vec3 mdPos, mdCol; vec2 mdUv;
       void meadow() {
         float S = uMeadow.z, R = uMeadow.w; vec2 c = uMeadow.xy;
@@ -180,7 +181,7 @@ export function createMeadow(ctx) {
         ht *= (1. + 0.382 * zk.r * (1. - flower)) * (1. - 0.382 * zk.g) * (1. - 0.382 * zk.b);   // savan cỏ cao · rêu sát đất · ven sỏi thấp
         float wd = ht * (flower > 0.5 ? 1. : 1.45);
         vec3 base = vec3(w.x, h - 0.035, w.y);
-        vec2 tc = cameraPosition.xz - w; tc /= max(length(tc), 1e-3);
+        vec2 tc = cameraPosition.xz + uOrigin.xz - w; tc /= max(length(tc), 1e-3);
         float ja = (r2 - 0.5) * 1.1, cs = cos(ja), sn = sin(ja); vec2 rt = vec2(tc.y * cs + tc.x * sn, -tc.x * cs + tc.y * sn);
         float y = position.y, y2 = y * y;
         vec2 dir = uGust.xy;
@@ -213,7 +214,7 @@ export function createMeadow(ctx) {
   const dir = new THREE.Vector3(); let lastQ = -1;
   function update() {
     const p = ctx.player && ctx.player.pos; if (!p) return;
-    const high = terrain.state.high || camera.position.y - p.y > 34 || (ctx.underwater && ctx.underwater.on) || ctx.mgActive;
+    const high = terrain.state.high || camera.position.y + ORIGIN.y - p.y > 34 || (ctx.underwater && ctx.underwater.on) || ctx.mgActive;
     if (mesh.visible === !!high) mesh.visible = !high;
     if (high) return;
     camera.getWorldDirection(dir); const L = Math.hypot(dir.x, dir.z) || 1, f = R / (PHI * PHI * PHI);   // tâm lệch về phía trước R/φ³: phủ xa hơn ở hướng nhìn

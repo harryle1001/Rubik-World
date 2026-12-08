@@ -7,6 +7,7 @@ import { CFG } from './config.js';
 import { PHI } from './layout.js';
 import { WIND } from './terrain.js';
 import { T, damp } from './motion.js';
+import { ORIGIN, ORIGIN_U } from './floating-origin.js';
 
 const W = CFG.island.waterLevel, P = CFG.player;
 const SWIM_IN = 0.9, SWIM_OUT = 0.75;            // vào/ra trạng thái bơi theo độ sâu (trễ để không chập chờn)
@@ -84,17 +85,18 @@ export function createDive(ctx) {
     fragmentShader: 'varying float vL, vK; void main(){ float d = length(gl_PointCoord - .5); float ring = smoothstep(.5, .4, d) * (.3 + .7 * smoothstep(.22, .42, d)) + smoothstep(.2, .05, length(gl_PointCoord - vec2(.36, .34))) * .8; float foam = smoothstep(.5, .12, d); vec3 c = mix(vec3(.82, .97, 1.), vec3(1.), vK); gl_FragColor = vec4(c, mix(ring * .85, foam * .75 * vL, vK) * min(1., vL * 3.)); }',
   }));
   bubbles.frustumCulled = false; scene.add(bubbles); let bi = 0, bubT = 0, foamT = 0;
-  const emit = (x, y, z, kind, vx, vy, vz) => { const i = bi++ % NB; bp.set([x, y, z], i * 3); bv.set([vx, vy, vz], i * 3); bl[i] = 1; bk[i] = kind; };
+  const emit = (x, y, z, kind, vx, vy, vz) => { const i = bi++ % NB; bp.set([x - ORIGIN.x, y - ORIGIN.y, z - ORIGIN.z], i * 3); bv.set([vx, vy, vz], i * 3); bl[i] = 1; bk[i] = kind; };
   const splash = (n, x, z, up) => { const y = surf(x, z) + 0.05; for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, r = Math.random(); emit(x, y, z, 1, Math.cos(a) * (1 + r * 2), up * (0.5 + Math.random()), Math.sin(a) * (1 + r * 2)); } };
 
   // ---------- Mặt nước nhìn từ dưới lên (cửa sổ Snell: nhìn gần thẳng đứng thấy trời sáng, xiên thì phản xạ toàn phần) ----------
-  const UU = { uFog: { value: new THREE.Color() }, uSky: { value: new THREE.Color() }, uSun: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uTime: WIND.uTime, uFar: { value: 34 } };
+  const UU = { uFog: { value: new THREE.Color() }, uSky: { value: new THREE.Color() }, uSun: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uTime: WIND.uTime, uFar: { value: 34 }, uOrigin: ORIGIN_U.uOrigin };
   const under = new THREE.Mesh(new THREE.PlaneGeometry(220, 220, 1, 1).rotateX(Math.PI / 2), new THREE.ShaderMaterial({
     uniforms: UU, fog: false,
     vertexShader: 'varying highp vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
-    fragmentShader: `uniform vec3 uFog, uSky, uSun, uSunDir; uniform float uFar; uniform highp float uTime; varying highp vec3 vW;
+    fragmentShader: `uniform vec3 uFog, uSky, uSun, uSunDir; uniform float uFar; uniform highp float uTime; uniform highp vec3 uOrigin; varying highp vec3 vW;
       void main(){ vec3 V = normalize(vW - cameraPosition);
-        float rip = sin(vW.x * 1.3 + uTime * 1.1) * sin(vW.z * 1.1 - uTime * 0.9) + 0.5 * sin((vW.x - vW.z) * 2.3 + uTime * 1.7);
+        highp vec2 wq = vW.xz + uOrigin.xz;
+        float rip = sin(wq.x * 1.3 + uTime * 1.1) * sin(wq.y * 1.1 - uTime * 0.9) + 0.5 * sin((wq.x - wq.y) * 2.3 + uTime * 1.7);
         float win = smoothstep(0.6, 0.74, V.y + rip * 0.025);                       // góc tới hạn ≈ 48,6° (cos ≈ 0,66)
         vec3 c = mix(uFog * 1.25, uSky * (1.05 + rip * 0.06), win);
         c += uSun * pow(max(dot(V, uSunDir), 0.), 18.) * win * 1.4;
@@ -106,12 +108,12 @@ export function createDive(ctx) {
   // ---------- Caustics: lưới 34×34 (Fibonacci) ôm theo đáy biển quanh người chơi, cộng sáng (additive) ----------
   const CN = 34, CS = PHI, cGeo = new THREE.PlaneGeometry(CN * CS, CN * CS, CN - 1, CN - 1).rotateX(-Math.PI / 2), cPos = cGeo.attributes.position;
   const cDep = new Float32Array(cPos.count); cGeo.setAttribute('dep', new THREE.BufferAttribute(cDep, 1));
-  const CU = { uTex: { value: causticTex() }, uTime: WIND.uTime, uA: { value: 1 }, uFar: { value: 34 } };
+  const CU = { uTex: { value: causticTex() }, uTime: WIND.uTime, uA: { value: 1 }, uFar: { value: 34 }, uOrigin: ORIGIN_U.uOrigin };
   const caustic = new THREE.Mesh(cGeo, new THREE.ShaderMaterial({
     uniforms: CU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     vertexShader: 'attribute float dep; varying highp vec3 vW; varying float vD; void main(){ vD = dep; vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
-    fragmentShader: `uniform sampler2D uTex; uniform float uA, uFar; uniform highp float uTime; varying highp vec3 vW; varying float vD;
-      void main(){ vec2 p = vW.xz;
+    fragmentShader: `uniform sampler2D uTex; uniform float uA, uFar; uniform highp float uTime; uniform highp vec3 uOrigin; varying highp vec3 vW; varying float vD;
+      void main(){ highp vec2 p = vW.xz + uOrigin.xz;
         float a = texture2D(uTex, p * 0.21 + vec2(uTime * 0.03, uTime * 0.019)).r, b = texture2D(uTex, p * 0.16 - vec2(uTime * 0.024, -uTime * 0.027)).r;
         float k = min(a, b) * 0.6 + a * b * 0.25;
         float fade = smoothstep(0.25, 1.2, vD) * (1. - smoothstep(4., 24., vD)) * (1. - smoothstep(uFar * 0.35, uFar * 0.9, length(vW - cameraPosition)));
@@ -142,7 +144,13 @@ export function createDive(ctx) {
         gl_FragColor = vec4(uCol * a, 1.); }`,
   }), NR);
   rays.visible = false; rays.frustumCulled = false; rays.renderOrder = 2; scene.add(rays);
-  const rayPos = Array.from({ length: NR }, () => new THREE.Vector3(1e9, 0, 0)), _m = new THREE.Matrix4();
+  const rayPos = Array.from({ length: NR }, () => new THREE.Vector3(1e9, 0, 0)), _m = new THREE.Matrix4(), _camW = new THREE.Vector3();
+  if (ctx.onOriginShift) ctx.onOriginShift(delta => {
+    bubbles.position.copy(ORIGIN);
+    for (let i = 0; i < NB; i++) if (bl[i] > 0) { bp[i * 3] -= delta.x; bp[i * 3 + 1] -= delta.y; bp[i * 3 + 2] -= delta.z; }
+    bg.attributes.position.needsUpdate = true;
+    for (const r of rayPos) r.x = 1e9;
+  });
   function placeRays(px, pz) {
     for (let i = 0; i < NR; i++) {
       const r = rayPos[i]; if (Math.hypot(r.x - px, r.z - pz) < 26) continue;
@@ -181,7 +189,7 @@ export function createDive(ctx) {
       if (!tipShown) { tipShown = true; ctx.toast && ctx.toast(`🏊 Đang bơi! ${CFG.isMobile ? 'Giữ 🤿 để lặn, ⬆ để nổi' : 'Giữ Q để lặn, Space để nổi'}.<br>🦺 Ngoài đời, chỉ bơi khi có người lớn và áo phao nhé!`, 5500); }
     } else if (depth < SWIM_OUT && !S.diving) { S.swimming = false; return false; }   // lên bờ: đi bộ lại
     // giới hạn trong phạm vi bản đồ
-    if (!(ctx.swimZone && ctx.swimZone(p.x, p.z))) { p.x = clamp(p.x, -550, 550); p.z = clamp(p.z, -550, 550); }   // biển mở tới 550 m (đáy biển nối dài: terrain.js, mặt sóng: ocean-water.js); vùng bơi thêm (hồ Học viện Pha Lê): ctx.swimZone
+    if (!(ctx.swimZone && ctx.swimZone(p.x, p.z))) { p.x = clamp(p.x, -50000, 50000); p.z = clamp(p.z, -50000, 50000); }   // mở rộng cùng Floating Origin
     if (!downRaw()) downArmed = true;
     const low = g + 0.35;   // không xuyên đáy
     if (!S.diving) {
@@ -218,7 +226,7 @@ export function createDive(ctx) {
 
     // camera: lặn → gần (8 m), bơi → 13 m; trần camera dưới mặt nước khi lặn (không ló lên trên)
     const cd = pl.cam.dist; S.camAdd = S.diving ? CAM_DIVE - cd : S.swimming ? Math.min(cd, CAM_SWIM) - cd : 0;
-    if (S.diving) { if (S.ceil > 50) { S.ceil = camera.position.y; ceilSt.v = 0; } S.ceil = damp(S.ceil, W - 0.45, ceilSt, T.slow, dt); } else S.ceil = 99;
+    if (S.diving) { if (S.ceil > 50) { S.ceil = camera.position.y + ORIGIN.y; ceilSt.v = 0; } S.ceil = damp(S.ceil, W - 0.45, ceilSt, T.slow, dt); } else S.ceil = 99;
 
     // tư thế: nằm ngang khi bơi, chúc đầu khi lặn xuống, ngửa lên khi nổi; nhấp nhô nhẹ
     const sw = clamp(pl.speed / (SPEED * 0.6), 0, 1);
@@ -237,14 +245,15 @@ export function createDive(ctx) {
     if (S.swimming && !S.diving && pl.speed > 0.6 && (foamT -= dt) <= 0) { foamT = 0.07; const bx = p.x - Math.sin(pl.rot) * 0.6, bz = p.z - Math.cos(pl.rot) * 0.6; emit(bx + (Math.random() - .5) * 0.6, surf(bx, bz) + 0.04, bz + (Math.random() - .5) * 0.6, 1, (Math.random() - .5) * 0.8, 0, (Math.random() - .5) * 0.8); }
     for (let i = 0; i < NB; i++) if (bl[i] > 0) {
       const j = i * 3; bp[j] += bv[j] * dt; bp[j + 1] += bv[j + 1] * dt; bp[j + 2] += bv[j + 2] * dt;
-      if (bk[i] === 0) { bp[j] += Math.sin(t * 7 + i) * 0.004; bl[i] -= dt * 0.12; if (bp[j + 1] > surf(bp[j], bp[j + 2]) - 0.05) bl[i] = 0; }
-      else { bv[j + 1] -= 9 * dt; const sy = surf(bp[j], bp[j + 2]) + 0.04; if (bp[j + 1] < sy) { bp[j + 1] = sy; bv[j + 1] = 0; bv[j] *= 0.96; bv[j + 2] *= 0.96; } bl[i] -= dt * 0.8; }
+      if (bk[i] === 0) { bp[j] += Math.sin(t * 7 + i) * 0.004; bl[i] -= dt * 0.12; if (bp[j + 1] + ORIGIN.y > surf(bp[j] + ORIGIN.x, bp[j + 2] + ORIGIN.z) - 0.05) bl[i] = 0; }
+      else { bv[j + 1] -= 9 * dt; const sy = surf(bp[j] + ORIGIN.x, bp[j + 2] + ORIGIN.z) - ORIGIN.y + 0.04; if (bp[j + 1] < sy) { bp[j + 1] = sy; bv[j + 1] = 0; bv[j] *= 0.96; bv[j + 2] *= 0.96; } bl[i] -= dt * 0.8; }
       if (bl[i] < 0) bl[i] = 0;
     }
     bg.attributes.position.needsUpdate = bg.attributes.life.needsUpdate = bg.attributes.kind.needsUpdate = true;
 
     // ---------- Góc nhìn dưới nước ----------
-    const cs = surf(camera.position.x, camera.position.z), uw = camera.position.y < cs - 0.05;
+    const camW = _camW.copy(camera.position).add(ORIGIN);
+    const cs = surf(camW.x, camW.z), uw = camW.y < cs - 0.05;
     if (uw !== ctx.underwater) {
       ctx.underwater = uw; dispatchEvent(new CustomEvent('island:underwater', { detail: uw }));
       under.visible = caustic.visible = rays.visible = uw; audioUnder(uw);
@@ -255,7 +264,7 @@ export function createDive(ctx) {
     }
     if (!uw) return;
     const sky = ctx.sky, nt = sky ? sky.state.night : 0, day = 1 - nt;
-    const d = Math.max(0, cs - camera.position.y), k = clamp(d / FOG_DEEP, 0, 1);
+    const d = Math.max(0, cs - camW.y), k = clamp(d / FOG_DEEP, 0, 1);
     fogC.copy(shallow).lerp(deep, Math.pow(k, 0.7)).lerp(night, nt * 0.85);
     const F = scene.fog; F.color.copy(fogC); F.near = 0; F.far = lerp(34, 21, k) * (1 - nt * 0.3);   // nhìn xa 34 → 21 m (Fibonacci)
     if (sky) { sky.U.uTop.value.copy(fogC); sky.U.uHor.value.copy(fogC); sky.U.uSunCol.value.setRGB(0, 0, 0); sky.U.uNight.value = 0; }
@@ -263,7 +272,7 @@ export function createDive(ctx) {
     const far = Math.ceil(F.far + 8); if (camera.far !== far) { camera.far = far; camera.updateProjectionMatrix(); }   // cắt xa theo sương → bớt draw call
     UU.uSky.value.copy(shallow).lerp(FOAM, 0.55 * (1 - k)).multiplyScalar(lerp(1, 0.35, nt)).lerp(fogC, k * 0.6);
     if (sky) { UU.uSunDir.value.copy(sky.state.sunDir); UU.uSun.value.copy(sky.sun.color).multiplyScalar(day * (1 - k)); }
-    under.position.set(camera.position.x, cs - 0.02, camera.position.z);
+    under.position.set(camW.x, cs - 0.02, camW.z);
     if (Math.abs(p.x - cAt.x) > 8 || Math.abs(p.z - cAt.y) > 8) relayCaustic(p.x, p.z);
     CU.uA.value = day * (0.55 + 0.45 * (1 - k)); CU.uFar.value = F.far;
     placeRays(p.x, p.z); RU.uA.value = 0.22 * day * (1 - k * 0.7);

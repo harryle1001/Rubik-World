@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { gradientMap } from './style.js';
 import { PHI } from './layout.js';
+import { ORIGIN_U } from './floating-origin.js';
 
 const N = 256;   // 256² × 4 kênh (R vữa · G đá khối · B ngói · A gỗ), 1 ô vân = TILE m
 const TILE = 2.0;
@@ -71,11 +72,11 @@ export function archMat(o = {}) {
   if (wash) m.defines = { ARCH_WASH: '' };
   m.customProgramCacheKey = () => 'arch-tex' + (wash ? '-wash' : '');
   m.onBeforeCompile = sh => {
-    sh.uniforms.uArchTex = { value: tex }; sh.uniforms.uArchGround = { value: ground }; sh.uniforms.uArchK = { value: k }; sh.uniforms.uArchNight = archNight; sh.uniforms.uArchStone = { value: stone };
+    sh.uniforms.uArchTex = { value: tex }; sh.uniforms.uArchGround = { value: ground }; sh.uniforms.uArchK = { value: k }; sh.uniforms.uArchNight = archNight; sh.uniforms.uArchStone = { value: stone }; sh.uniforms.uOrigin = ORIGIN_U.uOrigin;
     if (wash) { sh.uniforms.uWashL = archWash.lights; sh.uniforms.uWashN = archWash.n; }
     sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vArchN;\nvoid main() {')
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n  vArchN = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying vec3 vArchN; uniform sampler2D uArchTex; uniform float uArchGround, uArchK, uArchNight, uArchStone; float archGlass;
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying vec3 vArchN; uniform sampler2D uArchTex; uniform float uArchGround, uArchK, uArchNight, uArchStone; uniform highp vec3 uOrigin; float archGlass;
 #ifdef ARCH_WASH
 uniform vec4 uWashL[${WASH_MAX}]; uniform int uWashN;
 #endif
@@ -92,28 +93,29 @@ void main() {`)
     float isPale = (1.0 - isRoof) * (1.0 - isWood) * step(rg, 1.32) * step(0.5, br);
     float isPlaster = isPale * step(0.5, lum), isStone = isPale * (1.0 - step(0.5, lum)) * step(0.12, lum) * uArchStone;
     float gb = c.b / (c.r + 0.002); archGlass = step(1.6, gb) * step(gb, 3.6) * step(c.g, c.b) * step(0.6, c.g / (c.b + 0.002)) * step(c.r, 0.45);
+    highp vec3 wp = vPaintW + uOrigin;
     if (fade > 0.0 && isRoof + isWood + isPlaster + isStone > 0.0) {
-      vec4 a = archTri(vPaintW, w, ${(1 / TILE).toFixed(4)}), b = archTri(vPaintW + 17.0, w, ${(1 / (TILE * PHI ** 3)).toFixed(4)});
+      vec4 a = archTri(wp, w, ${(1 / TILE).toFixed(4)}), b = archTri(wp + 17.0, w, ${(1 / (TILE * PHI ** 3)).toFixed(4)});
       float det = isPlaster * (a.r * 0.6 + b.r * 0.4) + isStone * a.g + isRoof * a.b + isWood * a.a;
       float amp = (isPlaster * 0.55 + isStone * 0.62 + isRoof * 0.78 + isWood * 0.55) * uArchK;
       diffuseColor.rgb *= 1.0 + (det - 0.5) * amp * fade;
       // dấu thời gian trên mặt đứng tường/đá: rêu + ố chân tường (≤ 0,7 m trên nền), vệt mưa dọc mờ
-      float vert = 1.0 - smoothstep(0.35, 0.7, abs(n.y)), h = vPaintW.y - uArchGround;
+      float vert = 1.0 - smoothstep(0.35, 0.7, abs(n.y)), h = wp.y - uArchGround;
       float moss = (isPlaster + isStone) * vert * (1.0 - smoothstep(0.0, 0.7, h)) * step(-0.3, h) * smoothstep(0.35, 0.65, b.r);
       diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.8, 0.6), moss * 0.55 * fade);
-      float rain = isPlaster * vert * smoothstep(0.55, 0.8, texture2D(uArchTex, vec2(vPaintW.x + vPaintW.z, vPaintW.y * 0.08) * 0.9).r) * step(0.8, h);
+      float rain = isPlaster * vert * smoothstep(0.55, 0.8, texture2D(uArchTex, vec2(wp.x + wp.z, wp.y * 0.08) * 0.9).r) * step(0.8, h);
       diffuseColor.rgb *= 1.0 - rain * 0.07 * fade;
     } }`)
       .replace('#include <opaque_fragment>', `if (archGlass > 0.5) {   // kính: phản chiếu trời theo góc nhìn (ngày), sáng vàng ấm lệch từng ô (đêm)
     vec3 V = normalize(vPaintW - cameraPosition), Nw = normalize(vArchN), Rf = reflect(V, Nw);
     float fr = pow(1.0 - abs(dot(V, Nw)), 2.0), sky = smoothstep(-0.2, 0.8, Rf.y);
     outgoingLight = mix(outgoingLight, mix(vec3(0.55, 0.62, 0.66), vec3(0.78, 0.9, 1.0), sky), (0.25 + 0.45 * fr) * (1.0 - uArchNight));
-    vec3 cell = floor(vPaintW * vec3(0.7, 0.45, 0.7)); float on = step(0.382, fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453));
+    highp vec3 cell = floor((vPaintW + uOrigin) * vec3(0.7, 0.45, 0.7)); float on = step(0.382, fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453));
     outgoingLight = mix(outgoingLight, vec3(0.92, 0.66, 0.34) * (0.55 + 0.2 * on), uArchNight * (0.3 + 0.55 * on)); }
 #ifdef ARCH_WASH
   else if (uArchNight > 0.02) {   // đèn hắt chân tường + đèn treo hành lang + ánh phố hắt nhẹ lên mọi mặt đứng
     vec3 Nw = normalize(vArchN); float acc = 0.0;
-    for (int i = 0; i < ${WASH_MAX}; i++) { if (i >= uWashN) break; vec4 L = uWashL[i]; vec3 d = vPaintW - L.xyz;
+    for (int i = 0; i < ${WASH_MAX}; i++) { if (i >= uWashN) break; vec4 L = uWashL[i]; vec3 d = (vPaintW + uOrigin) - L.xyz;
       if (L.w < 0.5) { float h = d.y, r = length(d.xz), wd = 0.3 + 0.42 * max(h, 0.0);
         acc += (1.0 - smoothstep(0.45 * wd, wd, r)) * step(-0.05, h) * (1.0 - smoothstep(0.8, 5.0, h)) * step(0.0, 0.02 - dot(Nw.xz, d.xz)) * (1.0 - abs(Nw.y)); }
       else { float r = length(d); acc += (1.0 - smoothstep(0.2, 2.4, r)) * 0.8 * (0.4 + 0.6 * max(0.0, -dot(Nw, d) / max(r, 0.01))); } }

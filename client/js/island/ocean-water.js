@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { CFG } from './config.js';
 import { PHI } from './layout.js';
+import { ORIGIN, ORIGIN_U } from './floating-origin.js';
 
 const G = 9.81, N_MAX = 5, GOLD = Math.PI * (3 - Math.sqrt(5));   // góc vàng 137,5°
 const L0 = 21, A0 = 0.3, TH0 = 0.62;                                // sóng lừng chính: 21 m (Fibonacci), cao 0,3 m
@@ -25,11 +26,12 @@ export function createOceanWater(scene, { heightAt, hTex, WORLD, SX, SZ, W, WIND
     uShallow: { value: new THREE.Color('#46e3c6') }, uDeep: { value: new THREE.Color('#1688b0') }, uLight: { value: 1 },
     uSunW: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color('#fff') }, uSkyH: { value: new THREE.Color('#bfe6f6') },   // ambience.js nối với bầu trời
     uSkyT: { value: new THREE.Color('#5a9fe6') }, uSeaTint: { value: new THREE.Color('#1f7fa8') }, uMoon: { value: new THREE.Vector3(0, -1, 0) }, uNight: { value: 0 },
-    uPlayer: { value: null }, uCloudR: { value: 0 }, uWaveN: { value: state.waveN }, uAmp: { value: 1 },
+    uPlayer: { value: null }, uCloudR: { value: 0 }, uWaveN: { value: state.waveN }, uAmp: { value: 1 }, uOrigin: ORIGIN_U.uOrigin,
     uWA: { value: wa }, uWB: { value: wb },
   }]);
-  const DEPTH = `uniform sampler2D uH; uniform vec2 uMin, uSize;
-    float depthAt(vec2 p){ vec2 uv = (p - uMin) / uSize; if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) return 8.; return max(0., 8. - texture2D(uH, uv).r * 255. / 12.); }`;
+  U.uOrigin = ORIGIN_U.uOrigin;   // UniformsUtils.merge nhân bản Vector3 → giữ tham chiếu sống tới ORIGIN
+  const DEPTH = `uniform sampler2D uH; uniform vec2 uMin, uSize; uniform highp vec3 uOrigin;
+    float depthAt(highp vec2 p){ highp vec2 uv = (p - uMin) / uSize; if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) return 8.; return max(0., 8. - texture2D(uH, uv).r * 255. / 12.); }`;
   const mat = new THREE.ShaderMaterial({
     defines: {}, transparent: true, fog: true, depthWrite: false,   // không ghi độ sâu: cá dưới nước (ambience.js) vẫn vẽ lên được
     uniforms: U,
@@ -38,8 +40,8 @@ export function createOceanWater(scene, { heightAt, hTex, WORLD, SX, SZ, W, WIND
       varying highp vec3 vW; varying vec3 vN; varying float vCrest;
 #include <fog_pars_vertex>
       void main(){
-        vec4 w = modelMatrix * vec4(position, 1.); vec2 p = w.xz;
-        float att = (0.12 + 0.88 * smoothstep(0.3, 13., depthAt(p))) * uAmp, dist = length(p - cameraPosition.xz);
+        vec4 w = modelMatrix * vec4(position, 1.); highp vec2 p = w.xz + uOrigin.xz;
+        float att = (0.12 + 0.88 * smoothstep(0.3, 13., depthAt(p))) * uAmp, dist = length(w.xz - cameraPosition.xz);
         vec3 d = vec3(0.), n = vec3(0., 1., 0.); float amp = 0.;
         for (int i = 0; i < ${N_MAX}; i++) {
           if (float(i) >= uWaveN) break;
@@ -59,8 +61,9 @@ export function createOceanWater(scene, { heightAt, hTex, WORLD, SX, SZ, W, WIND
       varying highp vec3 vW; varying vec3 vN; varying float vCrest;
 #include <fog_pars_fragment>
       void main(){
-        float depth = depthAt(vW.xz), dist = length(cameraPosition - vW), t = uTime;
-        vec2 q = vW.xz; vec3 V = normalize(cameraPosition - vW);
+        highp vec2 q = vW.xz + uOrigin.xz;
+        float depth = depthAt(q), dist = length(cameraPosition - vW), t = uTime;
+        vec3 V = normalize(cameraPosition - vW);
         float det = 1. - smoothstep(21., 89., dist);                       // gợn nhỏ chỉ vẽ ở gần (21–89 m, Fibonacci)
         // gợn nhỏ: 3 sóng lăn tăn theo các hướng lệch góc vàng (không trùng trục x/z)
         vec2 g1 = vec2(0.81, 0.59), g2 = vec2(-0.43, 0.9), g3 = vec2(0.99, -0.13);
@@ -170,8 +173,9 @@ export function createOceanWater(scene, { heightAt, hTex, WORLD, SX, SZ, W, WIND
   const mesh = new THREE.Mesh(geo, mat); mesh.position.y = W; mesh.frustumCulled = false; mesh.name = 'ocean';
   // đi theo camera; trong/dưới nước: đổi mặt vẽ (chỉ mặt trên khi ở trên, chỉ mặt dưới khi lặn)
   mesh.onBeforeRender = (r, s, cam) => {
-    mesh.position.x = cam.position.x; mesh.position.z = cam.position.z; mesh.updateMatrixWorld();
-    const under = cam.position.y < waveHeight(cam.position.x, cam.position.z);
+    mesh.position.x = cam.position.x + ORIGIN.x; mesh.position.z = cam.position.z + ORIGIN.z; mesh.position.y = W;
+    mesh.updateMatrix(); mesh.matrixWorld.multiplyMatrices(scene.matrixWorld, mesh.matrix);
+    const under = (cam.position.y + ORIGIN.y) < waveHeight(cam.position.x + ORIGIN.x, cam.position.z + ORIGIN.z);
     mat.side = under ? THREE.BackSide : THREE.FrontSide;
     if (!!mat.defines.UNDER !== under) { if (under) mat.defines.UNDER = 1; else delete mat.defines.UNDER; mat.needsUpdate = true; }   // 2 chương trình riêng: shader trên mặt nước không phải gánh nhánh dưới nước
   };

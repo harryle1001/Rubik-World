@@ -113,8 +113,9 @@ export function createShore(ctx) {
 
   for (const m of [peb, reeds, pads]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); m.castShadow = false; m.raycast = () => {}; }
   flies.raycast = () => {};
+  const _cw = new THREE.Vector3();
   function update() {
-    const c = camera.position, d = Math.hypot(c.x - L.x, c.z - (L.z + L.r * 0.5)), want = d < 144 && !(ctx.underwater && ctx.underwater.on) && !ctx.mgActive;
+    const c = ctx.renderToWorld ? ctx.renderToWorld(camera.position, _cw) : camera.position, d = Math.hypot(c.x - L.x, c.z - (L.z + L.r * 0.5)), want = d < 144 && !(ctx.underwater && ctx.underwater.on) && !ctx.mgActive;
     if (group.visible !== want) group.visible = want;
     if (want) flies.visible = (ctx.sky ? ctx.sky.state.night : 0) < 0.5 && d < 89;   // chuồn chuồn chỉ bay ban ngày, gần hồ
   }
