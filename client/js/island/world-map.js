@@ -535,5 +535,5 @@ body.minimap-off #minimapToggle{width:34px;height:34px;font-size:17px}
     g.restore(); text('B', X, Y - 40, 13, '#fff3d6'); text('Đ', X + 40, Y, 12); text('N', X, Y + 40, 12); text('T', X - 40, Y, 12);
   }
 
-  return { update, toggle, get open() { return open; }, redraw() { if (!base.width) baseDone = false; else baseDirty = true; baseSt = null; baseTown = false; lastMini.w = 0; } };
+  return { update, toggle, get open() { return open; }, get baseReady() { return baseDone && !baseDirty && baseTown; }, redraw() { if (!base.width) baseDone = false; else baseDirty = true; baseSt = null; baseTown = false; lastMini.w = 0; } };
 }
