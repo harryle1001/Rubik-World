@@ -114,8 +114,8 @@ function normalizeRec(r) {
   return {
     n,
     p,
-    t: r.t | 0,
-    tt: r.tt | 0,
+    t: Number.isFinite(r.t) ? r.t : 0,
+    tt: Number.isFinite(r.tt) ? r.tt : 0,
     g: r.g ? (typeof r.g === 'number' ? r.g : 1) : 0,
     clue: r.clue ? 1 : 0,
     ...(r.name ? { name: r.name } : {}),
