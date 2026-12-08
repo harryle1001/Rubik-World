@@ -39,6 +39,7 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
   const popPool = Array.from({ length: POOL_N }, () => {
     const el = document.createElement('div');
     el.className = 'fxPop';
+    el.appendChild(document.createTextNode(''));
     layer.appendChild(el);
     return { el, active: false, t: 0, dur: 1.618, text: '', cls: '', onShow: null };
   });
@@ -68,7 +69,7 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
     }
     if (!s) s = oldest;
     s.active = true; s.t = -delay; s.dur = 1.618; s.onShow = onShow;
-    if (s.text !== text) { s.text = text; s.el.textContent = text; }
+    if (s.text !== text) { s.text = text; s.el.firstChild.nodeValue = text; }
     if (s.cls !== cls) { s.cls = cls; s.el.className = cls ? 'fxPop ' + cls : 'fxPop'; }
     if (delay <= 0) {
       if (s.onShow) { const fn = s.onShow; s.onShow = null; fn(); }

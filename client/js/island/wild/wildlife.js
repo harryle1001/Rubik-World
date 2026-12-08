@@ -252,9 +252,9 @@ export function createWildlife(ctx) {
     }
     W.stats.pooled = idleCount;
   }
-  // biểu tượng nổi trên đầu (💤 ngủ · ❤ được cho ăn · ❗ giật mình): 1 texture/biểu tượng dùng chung + pool 13 Sprite
+  // biểu tượng nổi trên đầu (💤 ngủ · ❤ được cho ăn · ❗ giật mình): 1 texture/biểu tượng dùng chung + pool CAP Sprite
   const iconTex = {}, iconOf = ch => { if (!iconTex[ch]) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.font = '48px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, 32, 36); iconTex[ch] = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, transparent: true }); } return iconTex[ch]; };
-  const badgePool = Array.from({ length: 13 }, () => { const sp = new THREE.Sprite(); sp.scale.setScalar(0.55); sp.visible = false; return sp; });
+  const badgePool = Array.from({ length: CAP }, () => { const sp = new THREE.Sprite(); sp.scale.setScalar(0.55); sp.visible = false; return sp; });
   function badge(A, ch) {
     if (!ch) { if (A.badge) { A.badge.visible = false; A.root.remove(A.badge); badgePool.push(A.badge); A.badge = null; } A.badgeCh = null; return; }
     if (A.badgeCh === ch) { if (A.badge) A.badge.visible = true; return; }

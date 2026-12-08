@@ -54,6 +54,7 @@ export function createJuice(ctx) {
   const tagSlots = Array.from({ length: TAG_N }, () => {
     const el = document.createElement('div');
     el.className = 'jxT';
+    el.appendChild(document.createTextNode(''));
     document.body.appendChild(el);
     return { el, t: 0, active: false, text: '', color: '' };
   });
@@ -67,7 +68,7 @@ export function createJuice(ctx) {
     if (!slot) { slot = tagSlots[tagI]; tagI = (tagI + 1) % TAG_N; }
     const e = slot.el, hadGo = e.classList.contains('go');
     if (hadGo) e.className = 'jxT';
-    if (slot.text !== s) { slot.text = s; e.textContent = s; }
+    if (slot.text !== s) { slot.text = s; e.firstChild.nodeValue = s; }
     e.style.setProperty('--x', x.toFixed(1) + 'px');
     e.style.setProperty('--y', y.toFixed(1) + 'px');
     if (slot.color !== color) { slot.color = color; e.style.setProperty('--c', color); }
