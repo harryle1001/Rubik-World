@@ -115,6 +115,8 @@ export default function (ctx, { rooms, ext, quiz, fact }) {
       for (let k = 0; k < 3; k++) Y.cyl(-0.1 + k * 0.1, 0.74, 8.8, 0.01, 0.4, '#c9a36a', 3);
       for (const s of [-1, 1]) { Y.cyl(s * 4.2, 0.07, 6.2, 0.32, 0.9, VN.stone, 6); Y.box(s * 4.2 - 0.38, s * 4.2 + 0.38, 0.97, 1.5, 5.82, 6.58, '#d9cfb6'); Y.add(new THREE.ConeGeometry(0.55, 0.45, 4), VN.stone, s * 4.2, 1.72, 6.2, Math.PI / 4); }
       const ym = new THREE.Mesh(Y.build(), matV()); ym.receiveShadow = ym.castShadow = true; ym.name = 'zen-yard'; yard.add(ym);
+      const [ix, iz] = TW(0, 8.8); ctx.colliders.push({ x: ix, z: iz, r: 0.65 });
+      for (const s of [-1, 1]) { const [lx, lz] = TW(s * 4.2, 6.2); ctx.colliders.push({ x: lx, z: lz, r: 0.45 }); }
       // đình lục giác → Nhà trà: bàn trà thấp, nệm, biển, mành tre
       const pav = new THREE.Group(); const [px, pz] = ZW(PAV.u, PAV.v); pav.position.set(px, py, pz); pav.rotation.y = ROT; g.add(pav);
       const P = new Batch(); P.box(-0.6, 0.6, 0, 0.32, -0.4, 0.4, VN.wood); P.add(new THREE.SphereGeometry(0.1, 8, 6), '#7a3a2a', 0, 0.42, 0); for (let k = 0; k < 3; k++) P.cyl(Math.cos(k * 2.1) * 0.28, 0.32, Math.sin(k * 2.1) * 0.22, 0.04, 0.05, '#f4efe2', 6);

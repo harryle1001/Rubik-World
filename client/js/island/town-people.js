@@ -99,7 +99,7 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
 
   // bỏ 1 người khỏi pool: giải phóng texture xương trên GPU (mỗi SkinnedMesh/Skeleton 1 DataTexture) + hoạt ảnh
   // (trước: chỉ gỡ khỏi cảnh → mỗi lần đổi người rò 1–2 texture, đi vòng đảo vài lần tăng hàng chục texture)
-  const dropHero = h => { scene.remove(h.model); const sk = new Set(); h.model.traverse(o => { if (o.isSkinnedMesh) sk.add(o.skeleton); }); for (const k of sk) k.dispose(); const mx = h.anim && h.anim.mixer; if (mx) { mx.stopAllAction(); mx.uncacheRoot(h.model); } };
+  const dropHero = h => { h.onDrop && h.onDrop(); scene.remove(h.model); const sk = new Set(); h.model.traverse(o => { if (o.isSkinnedMesh && o.skeleton && !o.skeleton.__gone) { o.skeleton.__gone = true; sk.add(o.skeleton); } }); for (const k of sk) k.dispose(); const mx = h.anim && h.anim.mixer; if (mx) { mx.stopAllAction(); mx.uncacheRoot(h.model); } };
   return function updatePeople(dt, RS) {
     const t0 = performance.now(), p = ctx.player.pos;
     if ((selT -= dt) <= 0) {   // chọn POOL người gần nhất: tính thưa 0,25 s/lần (người đi chậm, không cần mỗi khung)
@@ -124,7 +124,8 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
         }
         if (e) { e.a = a; [e.px, e.pz] = P(a.x, a.y); e.d = Math.hypot(e.px - p.x, e.pz - p.z); e.kx.v = e.kz.v = e.ky.v = e.ox = e.oz = e.kox.v = e.koz.v = 0; e.yaw = a.dir < 0 ? -Math.PI / 2 : Math.PI / 2; e.hero.model.visible = true; }
       }
-      rank.length = 0; for (const e of pool) if (e.a) rank.push(e); rank.sort(byD); for (let i = 0; i < rank.length; i++) rank[i].full = i < MAX_FULL;
+      const maxF = (ctx.qualityLevel || 0) >= 2 ? (CFG.isMobile ? 6 : 10) : MAX_FULL;
+      rank.length = 0; for (const e of pool) if (e.a) rank.push(e); rank.sort(byD); for (let i = 0; i < rank.length; i++) rank[i].full = i < maxF;
     }
     let best = null, bd = 4.5; const now = performance.now(); talkT -= dt; imp.count = 0;
     const doTalk = talkT <= 0; if (doTalk) talkT = 0.6;

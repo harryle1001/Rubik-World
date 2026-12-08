@@ -6,6 +6,7 @@
 //  • Bản đồ: nút "🌲 Rừng Phép Thuật" trên bản đồ M → bản đồ khu rừng (hồ, đường mòn, bí mật đã tìm, vị trí em).
 import * as THREE from 'three';
 import { placeKit } from '../kit.js';
+import { freeAll } from '../free.js';
 import { matV } from '../sample/palette.js';
 import { Batch } from './geo.js';
 import { create as createTree } from './tree.js';
@@ -119,7 +120,7 @@ export function createSecrets(ctx, forest, magic) {
     for (const sc of SECRETS) { const p = secretPos(sc); if (!p || found[sc.id]) continue; const [u, v] = toLocal(p[0], p[1]); S.hp.set([p[0], H(u, v) + 1.6, p[1]], k * 3); k++; }
     S.hg.setDrawRange(0, k); S.hg.attributes.position.needsUpdate = true;
   }
-  function unbuild() { tree.unbuild(); if (!S) return; S.g.parent && S.g.parent.remove(S.g); S = null; }
+  function unbuild() { tree.unbuild(); if (!S) return; S.g.parent && S.g.parent.remove(S.g); freeAll(S.g); S = null; }
 
   let scanT = 0, ingrT = 0;
   function update(dt, t, F, d) {

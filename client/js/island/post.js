@@ -96,13 +96,19 @@ export function createPost(renderer, scene, camera) {
     scene.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) { if (seen.has(m)) continue; seen.add(m);
       for (const k of ['map', 'emissiveMap', 'alphaMap']) { const t = m[k]; if (t && t.anisotropy < ANISO && t.minFilter !== THREE.NearestFilter) { t.anisotropy = ANISO; t.needsUpdate = true; } } } });
   }
-  return {
-    composer, bloom, grade: vignette.uniforms,   // grade: ambience.js chỉnh theo giờ/thời tiết
+  const api = {
+    composer, bloom, grade: vignette.uniforms, bypass: false,   // grade: ambience.js chỉnh theo giờ/thời tiết
     // composer giữ pixelRatio riêng (lấy lúc tạo) → phải đồng bộ, nếu không hạ chất lượng không giảm độ phân giải thật
     setSize(w, h) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); bloom.resolution.set(w / BD, h / BD); const pr = renderer.getPixelRatio(); vignette.uniforms.uTexel.value.set(1 / (w * pr), 1 / (h * pr)); },
     // đổi số mẫu MSAA (0 = tắt) khi máy yếu: cấp phát lại 2 render target ở lần vẽ sau
     // (độ phân giải đã hạ vì máy chậm → MSAA giảm còn 2x trước khi tắt hẳn)
     setMSAA(n) { if (n && renderer.getPixelRatio() < basePR) n = Math.min(n, 2); vignette.uniforms.uAA.value = n ? 0 : 1; for (const t of [composer.renderTarget1, composer.renderTarget2]) if (t.samples !== n) { t.samples = n; t.dispose(); } },
-    render() { if (frame++ % 144 === 0 && frame < 144 * 21) sweepAniso(); composer.render(); },   // quét texture mới nạp trong ~1 phút đầu (Fibonacci 144 khung × 21)
+    render() {
+      if (frame++ % 144 === 0 && frame < 144 * 21) sweepAniso();
+      camera.updateMatrixWorld();
+      if (api.bypass && !bloom.enabled) { renderer.render(scene, camera); return; }
+      composer.render();
+    },   // quét texture mới nạp trong ~1 phút đầu (Fibonacci 144 khung × 21)
   };
+  return api;
 }

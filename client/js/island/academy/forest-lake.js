@@ -4,6 +4,7 @@
 // Góc θ quanh tâm hồ (plan.js lakeAt): 0 nam (cầu treo) · π/2 đông (đường mòn) · −π/2 tây (thác) · π bắc (bến) · 2,4 (thuỷ cung).
 import * as THREE from 'three';
 import { CFG } from '../config.js';
+import { freeAll } from '../free.js';
 import { matV } from '../sample/palette.js';
 import { scatterModel, loadModel } from '../models.js';
 import { Batch } from './geo.js';
@@ -113,7 +114,7 @@ export function createLake(ctx, forest) {
     loadModel('rua').then(m => { if (!G || !m) return; m.scale.setScalar(2.6); m.traverse(q => { if (q.isMesh) q.castShadow = true; }); G.turtle = m; group.add(m); });
     loadModel('kit/boat_row_small').then(m => { if (!G || !m) return; m.scale.setScalar(1.8); G.boat = m; group.add(m); placeBoat(0, PI); });
   }
-  function unbuild() { if (!G) return; if (ride) endRide(); G.group.parent && G.group.parent.remove(G.group); G = null; }
+  function unbuild() { if (!G) return; if (ride) endRide(); G.group.parent && G.group.parent.remove(G.group); freeAll(G.group); G = null; }
 
   // ---------- thuyền dạo quanh hồ ----------
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();

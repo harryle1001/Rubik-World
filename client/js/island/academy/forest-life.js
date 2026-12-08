@@ -8,6 +8,7 @@
 // Hiệu năng: ≈ 9 draw call; chỉ cập nhật khi cách hồ < 144 m.
 import * as THREE from 'three';
 import { loadAnimated, animator } from '../models.js';
+import { freeAll } from '../free.js';
 import { matV } from '../sample/palette.js';
 import { Batch } from './geo.js';
 import { dragonSeg, dragonHead } from './creatures.js';
@@ -84,7 +85,7 @@ export function createLife(ctx, forest, magic) {
     const gi = forest.giants.length ? forest.giants : [[lx + 55, 0, lz, 34]]; A.dTree = gi[1 % gi.length];
     A.dragonPos = new THREE.Vector3();
   }
-  function unbuild() { if (!A) return; A.g.parent && A.g.parent.remove(A.g); A = null; }
+  function unbuild() { if (!A) return; A.g.parent && A.g.parent.remove(A.g); freeAll(A.g); A = null; }
 
   // ---------- cho ăn / kết bạn ----------
   function feed(key, pos) {

@@ -143,7 +143,7 @@ export async function loadVrmHero(look = {}, opt = {}) {
           // mắt: đích làm mượt; không nhìn gì → điểm trước mặt 3 m
           if (vrm.lookAt) { hero.head.getWorldPosition(_hp); if (!hero.eyeOn) { _fw.set(0, 0, 3).applyQuaternion(outer.getWorldQuaternion(_q)); eyeWant.copy(_hp).add(_fw); } eyeObj.position.lerp(eyeWant, 1 - Math.exp(-dt * 8)); }
         }
-        if (CFG.isMobile && vrm.springBoneManager) {   // điện thoại: tóc/áo (lò xo) 30 Hz với bước 2·dt — khung bỏ qua tóc vẫn bám đầu; thân, mặt, mắt vẫn mỗi khung
+        if ((CFG.isMobile || hero.npc) && vrm.springBoneManager) {   // điện thoại & NPC: tóc/áo (lò xo) 30 Hz với bước 2·dt — khung bỏ qua tóc vẫn bám đầu; thân, mặt, mắt vẫn mỗi khung
           vrm.humanoid.update(); if (vrm.lookAt) vrm.lookAt.update(dt); if (vrm.expressionManager) vrm.expressionManager.update(); if (vrm.nodeConstraintManager) vrm.nodeConstraintManager.update();
           sbT += dt; if ((sbF ^= 1) === 0) { vrm.springBoneManager.update(sbT); sbT = 0; }
           if (vrm.materials) for (const m of vrm.materials) if (m.update) m.update(dt);

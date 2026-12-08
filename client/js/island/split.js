@@ -6,8 +6,9 @@
 // hình học của nó nhường cho các lưới con (mỗi ô 1 con, cùng vật liệu) gắn làm con của nó. Nếu file khác sửa hình học gốc
 // (đổi màu đỉnh, uv…) hoặc thay hình học → tự hoàn lại như cũ. Chia dần (nhiều khung, ≤ ngân sách ms/khung) → không khựng.
 import * as THREE from 'three';
+import { CFG } from './config.js';
 
-const MIN_R = 89, MIN_TRI = 5000, MIN_CELL = 1500;   // chỉ chia lưới bán kính ≥ 89 m, ≥ 5 000 tam giác, trung bình ≥ 1 500 tam giác/ô (đo: chia nhỏ hơn thì thêm lần vẽ nhiều hơn số tam giác bớt được)
+const MIN_R = CFG.isMobile ? 89 : 130, MIN_TRI = CFG.isMobile ? 5000 : 15000, MIN_CELL = 1500;   // chỉ chia lưới bán kính/tam giác lớn (PC giữ ít draw call hơn)
 const SKIP = /^(ground|seafloor|ocean|sky)|water/i;
 const EMPTY = new THREE.BufferGeometry(); EMPTY.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3)); EMPTY.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0); EMPTY.boundingBox = new THREE.Box3();
 const ver = g => { let s = g.index ? g.index.version : 0; for (const k in g.attributes) s += g.attributes[k].version; return s; };

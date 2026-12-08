@@ -5,6 +5,7 @@
 //  🧑‍🏫 Bàn giáo viên trên bục: 7 thầy cô (điện thoại 5) ngồi hàng dài nhìn xuống sảnh, đội mũ màu; học sinh ngồi bàn dưới (life.js).
 import * as THREE from 'three';
 import { loadHero, STUDENTS } from '../characters.js';
+import { freeAll } from '../free.js';
 import { loadModel } from '../models.js';
 import { placeKit } from '../kit.js';
 import { dressWizard } from './practice.js';
@@ -41,7 +42,7 @@ export function createSeats(ctx, magic, { Y, toWorld, toLocal, interior, L }) {
     }
     placeKit(G, 'furn_chair', chairs, { shadow: false });
   }
-  function unbuild() { if (!G) return; stand(); ctx.scene.remove(G); G = null; teachers = []; }
+  function unbuild() { if (!G) return; stand(); ctx.scene.remove(G); for (const h of teachers) if (h && h.dispose) h.dispose(); freeAll(G); G = null; teachers = []; }
 
   // ---------- chỗ ngồi gần nhất ----------
   function nearSeat() {

@@ -3,6 +3,7 @@
 // Máy tính 5 + 5 người, điện thoại 2 + 2. Chỉ cập nhật / vẽ khi phố tương ứng đang hiện.
 import * as THREE from 'three';
 import { loadHero, STUDENTS } from '../characters.js';
+import { freeAll } from '../free.js';
 import { heightLocal } from './plan.js';
 import { vc, hw } from './alley.js';
 import { PHO2 } from './pho2.js';
@@ -30,7 +31,7 @@ export function createPhoLife(ctx, { Y, toWorld }) {
       });
     }
   }
-  function unbuild() { if (!G) return; ctx.scene.remove(G); G = null; people = []; }
+  function unbuild() { if (!G) return; ctx.scene.remove(G); for (const m of people) if (m.hero && m.hero.dispose) m.hero.dispose(); freeAll(G); G = null; people = []; }
   const play = (m, c) => { if (m.clip !== c) { m.clip = c; m.hero.anim.play(m.hero.set[c] || m.hero.set.idle, 0.3); } };
   let newG = null, findT = 0;   // nhóm phố mới: tìm theo tên 1 lần/s khi chưa có (getObjectByName duyệt cả cảnh — mỗi khung tốn ~2 ms trên điện thoại)
   function update(dt) {

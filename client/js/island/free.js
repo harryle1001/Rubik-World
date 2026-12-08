@@ -16,9 +16,16 @@ export function freeTex(root) {
   });
 }
 
-// dỡ cả nhóm: lưới (trừ lưới dùng chung: userData.shared — bộ đệm model, người) + texture xương + texture như trên
+// dỡ cả nhóm: lưới (trừ lưới dùng chung: userData.shared — bộ đệm model, người) + texture xương + texture + InstancedMesh + split gốc
 export function freeAll(root) {
   if (!root) return;
-  root.traverse(o => { const g = o.geometry; if (g && g.isBufferGeometry && !g.userData.shared) g.dispose(); if (o.isSkinnedMesh && o.skeleton && o.skeleton.boneTexture) o.skeleton.dispose(); });   // + texture xương (máy có texture xương)
+  root.traverse(o => {
+    const sp = o.userData && o.userData._sp;
+    if (sp && sp.g && sp.g.isBufferGeometry && !(sp.g.userData && sp.g.userData.shared)) sp.g.dispose();
+    const g = o.geometry;
+    if (g && g.isBufferGeometry && !(g.userData && g.userData.shared)) g.dispose();
+    if (o.isInstancedMesh) o.dispose();
+    if (o.isSkinnedMesh && o.skeleton && !o.skeleton.__gone) { o.skeleton.__gone = true; o.skeleton.dispose(); }
+  });   // + texture xương (máy có texture xương)
   freeTex(root);
 }

@@ -17,7 +17,7 @@ const HOUSE_IDS = ['long', 'phung', 'lan', 'quy'];
 export function createVrmNpc(ctx) {
   // điện thoại: mỗi VRM ≈ 12–16 lưới có xương (≈ 16 draw call + pass bóng) → 5 bạn VRM ≈ 80 call, đẩy quảng trường/bay chổi lên 236–266 call
   // → tối đa 2 bạn trong 13 m (Fibonacci); kho VRM giữ 2×MAX bản đã parse (đi qua lại không parse lại → không khựng); nạp thưa ≥ 3 s/lần
-  const M = CFG.isMobile, MAX = +(new URLSearchParams(location.search).get('vrmMax') || (M ? 2 : 8)), NEAR = 5, FAR = M ? 13 : 21, HY = 2, POOL = M ? MAX * 2 + 1 : MAX, GAP = M ? 3 : 0;
+  const M = CFG.isMobile, MAX = +(new URLSearchParams(location.search).get('vrmMax') || (M ? 1 : 3)), NEAR = 5, FAR = M ? 13 : 18, HY = 2, POOL = M ? 2 : 3, GAP = M ? 3 : 0;
   let lastLoad = -1e9;
   const st = { on: !weakDevice(), attached: 0, loads: 0, loadMs: 0, n: 0 };
   const reg = []; let seq = 0, loading = false, t = 0;
@@ -25,6 +25,7 @@ export function createVrmNpc(ctx) {
   setNpcHook((hero, kind, look, height) => {
     const role = (look && look.role) || 'student'; if (role !== 'student' && role !== 'teacher') return;
     const e = { hero, kind, role, height, seed: seq++, vrm: null, key: null, d: 1e9, hidden: [], saved: null, lk: {}, solo: 0 };
+    hero.onDrop = () => { if (e.vrm) detach(e); e.parked = true; };
     const A = hero.anim, play = A.play.bind(A), upd = A.update;
     // clip chỉ VRM có (vẫy tay, nhảy vui… vrm-emotes.js): chạy riêng trên VRM tới hết clip, chibi (đang ẩn) giữ dáng cũ
     A.play = (n, fade, once) => { const a = play(n, fade, once); if (e.vrm) { const va = e.vrm.anim.play(n, fade, once); if (!a && va) { e.solo = performance.now() + va.getClip().duration * 1000 / (va.timeScale || 1) - 100; return va; } } if (a) e.solo = 0; return a; };
@@ -55,7 +56,7 @@ export function createVrmNpc(ctx) {
     e.saved = e.hero.outlines; e.hero.outlines = v.outlines; for (const o of v.outlines) o.visible = e.hero.outlineOn !== false; v._ol = undefined;
     v.model.updateMatrixWorld(true); if (v.vrm.springBoneManager) v.vrm.springBoneManager.reset();
     const ca = e.hero.anim.current; if (ca) v.anim.play(ca.getClip().name, 0);
-    e.vrm = v; e.hero.vrmOn = true; e.lk = {}; st.attached++;
+    e.vrm = v; v.npc = true; e.hero.vrmOn = true; e.lk = {}; st.attached++;
   }
   function detach(e) {
     const v = e.vrm; if (!v) return; e.vrm = null; e.hero.vrmOn = false; e.solo = 0; st.attached--;
@@ -79,9 +80,10 @@ export function createVrmNpc(ctx) {
   // Điện thoại: số NPC anime tự co theo draw call thật của khung (≤ 233): đo 1 khung mỗi giây, vượt → bớt 1 VRM (về chibi), dư nhiều → thêm lại
   let cap = MAX, capT = 0;
   function budget(dt) {
+    if ((ctx.qualityLevel || 0) >= 3 || (M && (ctx.qualityLevel || 0) >= 2)) { cap = 0; return; }
     if (!M || !ctx.post || (capT += dt) < 1) return; capT = 0;
     const I = ctx.renderer.info, ar = I.autoReset, post = ctx.post, r = post.render;
-    post.render = function () { post.render = r; I.autoReset = false; I.reset(); r.call(this); const c = I.render.calls; I.autoReset = ar; if (c > 233 && cap > 0) cap--; else if (c < 178 && cap < MAX) cap++; };
+    post.render = function () { post.render = r; I.autoReset = false; I.reset(); r.call(this); const c = I.render.calls; I.autoReset = ar; if (c > 210 && cap > 0) cap--; else if (c < 150 && cap < MAX) cap++; };
   }
   function update(dt) {
     budget(dt);

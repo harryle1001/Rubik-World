@@ -91,7 +91,7 @@ export function createYardLife(ctx, fact) {
   let vis = false;
   function update(dt, t, day, W) {
     const p = ctx.player.pos, h = ctx.sky.state.hour, d = Math.min(Math.hypot(R[0] - p.x, R[1] - p.z), Math.hypot(C[0] - p.x, C[1] - p.z)), dAll = Math.min(d, ...[GC, CH, LB].filter(Boolean).map(q => Math.hypot(q[0] - p.x, q[1] - p.z)));
-    const want = day > 0.6 && h > 6.5 && h < 18 && W.r < 0.25 && dAll < NEAR * 1.6 && (ctx.qualityLevel || 0) < 3;
+    const want = day > 0.6 && h > 6.5 && h < 18 && W.r < 0.25 && dAll < NEAR * 1.6 && (ctx.qualityLevel || 0) < (CFG.isMobile ? 2 : 3);
     if (want !== vis) { vis = want; root.visible = want; }
     if (!vis) return;
     const animate = dAll < NEAR;

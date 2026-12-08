@@ -109,20 +109,27 @@ export function createPerf(ctx) {
     if (!same(o, a)) { snap(o, a); return; }
     cand.delete(o); o.updateMatrix(); o.matrixAutoUpdate = false; ud._fz = 1; frozen.push({ o, a, p: o.parent, v: o.position, q: o.quaternion, s: o.scale });
   }
-  const unfreeze = (i) => { const o = frozen[i].o; o.matrixAutoUpdate = true; o.matrixWorldNeedsUpdate = true; o.userData._fz = 0; frozen[i] = frozen[frozen.length - 1]; frozen.pop(); };
-  let half = 0;
-  function thaw() {   // vật đã đóng băng bị dời/xoay/đổi cỡ (hoặc gỡ khỏi cảnh) → trả về tự cập nhật; mỗi khung xét 1 nửa (chẵn/lẻ) → trễ ≤ 1 khung lúc vật bắt đầu chuyển động
-    half ^= 1;
-    for (let i = frozen.length - 1 - half; i >= 0; i -= 2) {
+  const unfreeze = (i) => { const o = frozen[i].o; o.matrixAutoUpdate = true; o.matrixWorldNeedsUpdate = true; o.userData._fz = 0; for (let p = o; p; p = p.parent) if (p.userData.freezeSubtree) p.userData.freezeSubtree = false; frozen[i] = frozen[frozen.length - 1]; frozen.pop(); };
+  let step8 = 0;
+  function thaw() {   // vật đã đóng băng bị dời/xoay/đổi cỡ → trả về tự cập nhật; mỗi khung xét 1/8 danh sách (bớt CPU gấp 4×)
+    step8 = (step8 + 1) & 7;
+    for (let i = frozen.length - 1 - step8; i >= 0; i -= 8) {
       const e = frozen[i], o = e.o;
       if (o.parent === e.p && still(e)) continue;   // gắn sang cha khác → tính lại
       unfreeze(i);
     }
   }
+  const ANIM_N = /flag|rotor|fan|wheel|clock|sail|wing|bird|fish/i;
+  const staticOk = o => {
+    if (o.matrixAutoUpdate || o.isSkinnedMesh || o.isPoints || o.isLine || ANIM_N.test(o.name)) return false;
+    for (let i = 0; i < o.children.length; i++) if (!staticOk(o.children[i])) return false;
+    return true;
+  };
   let scanId = 0;
   const scan = () => {
     const id = ++scanId; scene.traverse(o => { const u = o.userData; u._sc = id; if (!u._pf && !u._pq) { u._pq = 1; pending.push(o); } else if (u._pfOut) { u._pfOut = 0; const a = back.get(o); if (a) for (const [arr, e] of a) if (!arr.includes(e)) arr.push(e); } freezeScan(o);
       if (u._sp) { if (u._sp.g) splitCheck(o); } else if (u._fz && !u._spq && o.isMesh && !NOSPLIT && canSplit(o)) { u._spq = 1; splitQ.push(o); } });
+    for (const c of scene.children) { if (c.visible && staticOk(c)) { c.userData.freezeSubtree = true; c.userData._fCnt = c.children.length; } else if (c.userData.freezeSubtree) c.userData.freezeSubtree = false; }
     for (let i = frozen.length - 1; i >= 0; i--) if (frozen[i].o.userData._sc !== id) unfreeze(i);   // cả nhánh đã gỡ khỏi cảnh: thả ra, không giữ tham chiếu
     for (const o of cand.keys()) if (o.userData._sc !== id) cand.delete(o);
   };
@@ -175,7 +182,7 @@ export function createPerf(ctx) {
   function update(dt) {
     snapShadow(); if (ctx.sky) updateGlass(ctx.sky.state.night);   // kính cửa sổ chung ngày → đêm (standard.js)
     thaw();
-    if ((tScan += dt) > 3) { tScan = 0; scan(); }
+    if ((tScan += dt) > 5) { tScan = 0; scan(); }
     const t0 = performance.now(), budget = first ? 1e9 : 1.5; if (pending.length) first = false;   // lần quét đầu (đang vào game): đăng ký hết ngay
     while (pending.length && performance.now() - t0 < budget) { const o = pending.pop(); delete o.userData._pq; register(o); }   // ≤ 1,5 ms/khung
     lastDt = dt; if (job || splitQ.length) splitStep();
@@ -194,7 +201,7 @@ export function createPerf(ctx) {
     for (let i = ins.length - 1; i >= 0; i--) { const e = ins[i], o = e.o; if (!o.parent || o.userData._sc !== scanId) { o.userData._pfOut = 1; ins[i] = ins[ins.length - 1]; ins.pop(); continue; } const h = e.far || o.count === 0; if (h !== e.h) { e.h = h; hide(o, h); } }
     if (!list.length) return;
     const k = (ctx.underwater ? 0.5 : ctx.high ? 1 / PHI : 1) * (ctx.perfScale || 1);   // dưới nước nhìn gần hơn; bay cao/chất lượng thấp: ẩn sớm hơn
-    let n = Math.ceil(list.length * Math.min(1, dt / 0.2));   // phần danh sách tỉ lệ thời gian: mỗi vật ~0,2 s xét 1 lần dù FPS cao/thấp
+    let n = Math.ceil(list.length * Math.min(1, dt / 0.35));   // phần danh sách tỉ lệ thời gian: mỗi vật ~0,35 s xét 1 lần dù FPS cao/thấp
     while (n-- > 0 && list.length) {
       if (cur >= list.length) cur = 0;
       const i = cur++, e = list[i], o = e.o;
