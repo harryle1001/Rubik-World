@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { PHI, BLOCKS, EXTRA, SPAWN, PLAZA_C, TEMPLE_C, ACADEMY, LIGHTHOUSE, to3, blocked } from '../layout.js';
 import { REGIONS } from '../regions/plan.js';
 import { QUAY, CASTLE_L, FOREST, toWorld as acadWorld, toLocal as acadLocal } from '../academy/plan.js';
-import { destinyAt } from '../destiny-plan.js';
+import { destinyAt, TREE as DESTINY_TREE } from '../destiny-plan.js';
 import { VALLEY } from './data.js';
 import { ITEM } from '../economy/catalog.js';
 import { CFG } from '../config.js';
@@ -160,7 +160,7 @@ export function createQuestManager(ctx) {
   });
 
   // ---------- Lưu tự động (localStorage + profile.missions) ----------
-  let S = blank(), lastAccKey = null;
+  let S = blank(), lastAccKey = null, dailyResetPending = false;
   function loadState() {
     let raw = null;
     try { raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
@@ -170,12 +170,14 @@ export function createQuestManager(ctx) {
     S = Object.assign(blank(), raw || {});
     if (!Array.isArray(S.completed)) S.completed = [];
     if (!Array.isArray(S.dailyDone)) S.dailyDone = [];
+    if (!Array.isArray(S.dailyIds)) S.dailyIds = [];
     if (!Array.isArray(S.cutscenes)) S.cutscenes = [];
     if (!Array.isArray(S.suuTam)) S.suuTam = [];
     if (!Array.isArray(S.discovered)) S.discovered = [];
     if (!S.steps || typeof S.steps !== 'object') S.steps = {};
     if (!S.totals || typeof S.totals !== 'object') S.totals = { xp: 0, tien: 0 };
     if (S.dailyDate !== todayStr()) resetDaily(false);
+    if (sourceKind === 'json') migrateLegacy((prof && prof.story) || (ctx.story && ctx.story.state && ctx.story.state()));
     if ((S.chuong >= 5 || S.completed.includes('ch4-c2')) && ctx.story && ctx.story.addRainbow) ctx.story.addRainbow();
   }
   function saveState() {
@@ -185,8 +187,11 @@ export function createQuestManager(ctx) {
   }
   function resetDaily(notify = true) {
     S.dailyDate = todayStr();
-    for (const q of (DATA.nhiem_vu || [])) if (q.loai === 'hang-ngay') delete S.steps[q.id];
+    const dailySet = new Set((DATA.nhiem_vu || []).filter(q => q.loai === 'hang-ngay').map(q => q.id));
+    for (const id of (S.dailyIds || [])) dailySet.add(id);
+    for (const k of Object.keys(S.steps)) if (dailySet.has(k) || /^hn-/i.test(k)) delete S.steps[k];
     S.dailyDone = [];
+    dailyResetPending = true;
     saveState();
     if (notify) ctx.toast && ctx.toast('📅 Ngày mới! Nhiệm vụ hằng ngày đã được làm mới.', 4000);
   }
@@ -200,6 +205,37 @@ export function createQuestManager(ctx) {
   let poiMap = new Map();
   let chMap = new Map();
 
+  function migrateLegacy(oldStory) {
+    if (sourceKind !== 'json' || S.migratedStory) return false;
+    const prof = ctx.account && ctx.account.profile;
+    const old = oldStory || (prof && prof.story);
+    if (!old || !(old.ch > 0)) return false;
+    S.migratedStory = true;
+    if (S.chuong > 1 || S.completed.length > 0) { saveState(); return true; }
+    const oldCh = old.ch | 0;
+    const mainDoneUpToCh = oldCh >= 8 ? 5 : oldCh >= 5 ? 4 : Math.min(3, oldCh);
+    const addDone = id => { if (byId.has(id) && !S.completed.includes(id)) S.completed.push(id); };
+    for (const q of DATA.nhiem_vu) if (q.loai === 'chinh' && q.chuong <= mainDoneUpToCh) addDone(q.id);
+    if (oldCh === 4) { addDone('ch4-c1'); addDone('ch4-c2'); }
+    if (oldCh === 6) addDone('ch5-c1');
+    if (oldCh === 7) { addDone('ch5-c1'); addDone('ch5-c2'); }
+    const newCh = oldCh >= 5 ? 5 : oldCh === 4 ? 4 : Math.min(5, oldCh + 1);
+    S.chuong = Math.max(S.chuong, newCh);
+    const tamKhoiOrder = ['tam-khoi-trang', 'tam-khoi-vang', 'tam-khoi-lam', 'tam-khoi-luc', 'tam-khoi-do', 'tam-khoi-cau-vong'];
+    const tkCount = oldCh >= 8 ? 6 : oldCh >= 6 ? 5 : oldCh >= 5 ? 4 : Math.min(3, oldCh);
+    for (let i = 0; i < tkCount; i++) {
+      const tk = tamKhoiOrder[i];
+      if (collectMap.has(tk) && !S.suuTam.includes(tk)) S.suuTam.push(tk);
+    }
+    if ((S.chuong >= 5 || isDone('ch4-c2')) && ctx.story && ctx.story.addRainbow) ctx.story.addRainbow();
+    ensureActiveQuest();
+    saveState();
+    buildStepVisuals();
+    renderHud();
+    if (modalOpen) renderModal();
+    return true;
+  }
+
   function applyData(json, kind = 'json') {
     if (!json || !Array.isArray(json.nhiem_vu) || !json.nhiem_vu.length) return false;
     DATA = json;
@@ -209,7 +245,18 @@ export function createQuestManager(ctx) {
     collectMap = new Map((DATA.suu_tam || []).map(s => [s.id, s]));
     poiMap = new Map((DATA.diem_kham_pha || []).map(p => [p.id, p]));
     chMap = new Map((DATA.chuong_info || []).map(c => [c.chuong, c]));
+    const dailyIds = DATA.nhiem_vu.filter(q => q.loai === 'hang-ngay').map(q => q.id);
+    S.dailyIds = [...new Set([...(S.dailyIds || []), ...dailyIds])];
     if (S.dailyDate !== todayStr()) resetDaily(false);
+    if (dailyResetPending) {
+      for (const id of dailyIds) delete S.steps[id];
+      dailyResetPending = false;
+      saveState();
+    }
+    if (kind === 'json') {
+      const prof = ctx.account && ctx.account.profile;
+      migrateLegacy((prof && prof.story) || (ctx.story && ctx.story.state && ctx.story.state()));
+    }
     ensureActiveQuest();
     if ((S.chuong >= 5 || isDone('ch4-c2')) && ctx.story && ctx.story.addRainbow) ctx.story.addRainbow();
     buildStepVisuals();
@@ -274,7 +321,7 @@ export function createQuestManager(ctx) {
     if (reg) return [...reg.c];
     if (id === 'lighthouse') return [...LIGHTHOUSE.c];
     if (id === 'academy' || id === 'astro-top') return [...ACADEMY.c];
-    if (id === 'destiny' || id === 'destiny_tree') return [TEMPLE_C[0] - 12, TEMPLE_C[1] - 42];
+    if (id === 'destiny' || id === 'destiny_tree') return [...DESTINY_TREE];
     return null;
   };
   const roomCenter = name => {
@@ -320,6 +367,12 @@ export function createQuestManager(ctx) {
     return preset[id] || [...SPAWN];
   };
 
+  function zonePool(q, step) {
+    if (!step) return [];
+    if (step.muc_tieu === 'waymark_bike') return ['B', 'C', 'D', 'F', 'G', 'H'];
+    return (q && q.khu ? q.khu : 'B,C,D,F,G,H,I,K').split(',').map(x => x.trim()).filter(Boolean);
+  }
+
   function resolveStepTarget(q, step) {
     if (!step) return null;
     const mt = step.muc_tieu || '';
@@ -334,16 +387,10 @@ export function createQuestManager(ctx) {
       if (mt === 'pstreet') return roomCenter('pstreet') || [190, -40];
       if (mt === 'academy_quay') return acadWorld(QUAY.u0 + 2.5, 10);
       if (mt === 'vinh_en_cages') return zoneCenter('E');
-      if (mt === 'daily_zones') {
+      if (mt === 'daily_zones' || mt === 'waymark_bike') {
         const st = stepState(q.id);
-        const pool = (q.khu || 'B,C,D,F,G,H,I,K').split(',').map(x => x.trim());
+        const pool = zonePool(q, step);
         const nextZ = pool.find(z => !st.zones.includes(z)) || pool[0];
-        return zoneCenter(nextZ);
-      }
-      if (mt === 'waymark_bike') {
-        const st = stepState(q.id);
-        const pool = ['B', 'C', 'D', 'F', 'G', 'H'];
-        const nextZ = pool.find(z => !st.zones.includes(z)) || 'B';
         return zoneCenter(nextZ);
       }
       if (mt.startsWith('egg:')) return eggPos(mt.slice(4));
@@ -657,9 +704,11 @@ export function createQuestManager(ctx) {
     const center = zoneCenter(regionId) || [player.pos.x, player.pos.z];
     const lines = info.lines || [['coach-ru', info.sub || info.title]];
     let idx = 0;
+    const wasFrozen = !!(player && player.frozen);
     document.body.classList.add('st-cut', 'nv-cut');
     bars.classList.add('on');
     ctx.freeCam = true;
+    if (player) player.frozen = true;
     const p = player.pos;
     cut = { t: 0, T: Math.max(6.8, lines.length * 4.2), target: center, p0: new THREE.Vector3(p.x, p.y, p.z) };
     if (!S.cutscenes.includes(regionId)) { S.cutscenes.push(regionId); saveState(); }
@@ -671,6 +720,7 @@ export function createQuestManager(ctx) {
         document.body.classList.remove('st-cut', 'nv-cut');
         bars.classList.remove('on');
         ctx.freeCam = false;
+        if (player) player.frozen = wasFrozen;
         cut = null;
         res(true);
       };
@@ -1050,7 +1100,17 @@ body.rs-modal #nvMinimap,body.mg-on #nvMinimap,body.st-cut #nvMinimap{display:no
   addEventListener('learn:answer', e => {
     if (inQuestQuiz || !e.detail || !e.detail.ok) return;
     const q = activeQuest(), step = currentStep(q);
-    if (q && step && step.kieu === 'quiz') advanceStep(q, 1);
+    if (!q || !step || step.kieu !== 'quiz') return;
+    const mt = step.muc_tieu || '';
+    if (mt === 'shop_till' || mt === 'temple:den-tri-thuc' || /_spots$/.test(mt)) return;
+    const tgt = resolveStepTarget(q, step);
+    const d = tgt ? Math.hypot(player.pos.x - tgt[0], player.pos.z - tgt[1]) : Infinity;
+    if (d > Math.max(8, step.ban_kinh_m || 8)) return;
+    if (mt !== 'daily_quiz' && mt !== 'spaced_review') {
+      const subs = SUBJECT_MAP[mt];
+      if (subs && e.detail.item && e.detail.item.s && !subs.includes(e.detail.item.s)) return;
+    }
+    advanceStep(q, 1);
   });
   addEventListener('academy:ingredient', () => {
     const q = activeQuest(), step = currentStep(q);
@@ -1067,7 +1127,7 @@ body.rs-modal #nvMinimap,body.mg-on #nvMinimap,body.st-cut #nvMinimap{display:no
   };
 
   // ---------- Vòng lặp cập nhật ----------
-  let t = 0, slowT = 0, prevZone = null, prevMg = null, prevBroom = false, lastHudCheck = 0;
+  let t = 0, slowT = 0, condT = 0, prevZone = null, prevMg = null, prevBroom = false, lastHudCheck = 0, picksCleared = false;
 
   function update(dt) {
     t += dt;
@@ -1155,31 +1215,39 @@ body.rs-modal #nvMinimap,body.mg-on #nvMinimap,body.st-cut #nvMinimap{display:no
 
       // Vật nhặt 3D cho bước collect
       const st = stepState(q.id), got = st.got || [];
-      for (let i = 0; i < MAXP; i++) {
-        const live = step.kieu === 'collect' && i < pickPts.length && !got.includes(i);
-        if (pickLabels[i]) pickLabels[i].visible = !!live;
-        if (!live) { m4.makeScale(0, 0, 0); picks.setMatrixAt(i, m4); pbeams.setMatrixAt(i, m4); continue; }
-        const [x, y, z] = pickPts[i], yy = y + 1 + Math.sin(t * 2 + i) * 0.13;
-        m4.compose(p4.set(x, yy, z), q4.setFromAxisAngle(_v.set(0, 1, 0), t * 2 * Math.PI / PHI + i), s4.set(1, 1, 1)); picks.setMatrixAt(i, m4);
-        m4.compose(p4.set(x, y, z), q4.identity(), s4); pbeams.setMatrixAt(i, m4);
-        if (pickLabels[i]) pickLabels[i].position.set(x, yy + 1.1, z);
-        if (Math.hypot(p.x - x, p.z - z) < (ctx.sightR ? ctx.sightR(2.2) : 2.2) && Math.abs(p.y - y) < 3.5) {
-          got.push(i); st.got = got;
-          ctx.sfx && ctx.sfx('ok');
-          const sty = COLLECT_STYLE[step.muc_tieu] || { icon: '✨' };
-          ctx.toast && ctx.toast(`${sty.icon} Đã nhặt (${got.length}/${step.so_luong || pickPts.length})`, 2200);
-          advanceStep(q, 1);
-          break;
+      if (step.kieu === 'collect') {
+        picksCleared = false;
+        for (let i = 0; i < MAXP; i++) {
+          const live = i < pickPts.length && !got.includes(i);
+          if (pickLabels[i]) pickLabels[i].visible = !!live;
+          if (!live) { m4.makeScale(0, 0, 0); picks.setMatrixAt(i, m4); pbeams.setMatrixAt(i, m4); continue; }
+          const [x, y, z] = pickPts[i], yy = y + 1 + Math.sin(t * 2 + i) * 0.13;
+          m4.compose(p4.set(x, yy, z), q4.setFromAxisAngle(_v.set(0, 1, 0), t * 2 * Math.PI / PHI + i), s4.set(1, 1, 1)); picks.setMatrixAt(i, m4);
+          m4.compose(p4.set(x, y, z), q4.identity(), s4); pbeams.setMatrixAt(i, m4);
+          if (pickLabels[i]) pickLabels[i].position.set(x, yy + 1.1, z);
+          if (Math.hypot(p.x - x, p.z - z) < (ctx.sightR ? ctx.sightR(2.2) : 2.2) && Math.abs(p.y - y) < 3.5) {
+            got.push(i); st.got = got;
+            ctx.sfx && ctx.sfx('ok');
+            const sty = COLLECT_STYLE[step.muc_tieu] || { icon: '✨' };
+            ctx.toast && ctx.toast(`${sty.icon} Đã nhặt (${got.length}/${step.so_luong || pickPts.length})`, 2200);
+            advanceStep(q, 1);
+            break;
+          }
         }
+        picks.instanceMatrix.needsUpdate = pbeams.instanceMatrix.needsUpdate = true;
+      } else if (!picksCleared) {
+        picksCleared = true;
+        for (let i = 0; i < MAXP; i++) { m4.makeScale(0, 0, 0); picks.setMatrixAt(i, m4); pbeams.setMatrixAt(i, m4); if (pickLabels[i]) pickLabels[i].visible = false; }
+        picks.instanceMatrix.needsUpdate = pbeams.instanceMatrix.needsUpdate = true;
       }
-      picks.instanceMatrix.needsUpdate = pbeams.instanceMatrix.needsUpdate = true;
 
       // Xử lý theo kiểu bước
       const dTgt = tgt ? Math.hypot(p.x - tgt[0], p.z - tgt[1]) : 999;
       if (step.kieu === 'goto') {
         if (step.muc_tieu === 'daily_zones' || step.muc_tieu === 'waymark_bike') {
           const r = currentRegionId();
-          if (r && r !== 'A' && !st.zones.includes(r)) { st.zones.push(r); advanceStep(q, 1); }
+          const pool = zonePool(q, step);
+          if (r && pool.includes(r) && !st.zones.includes(r)) { st.zones.push(r); advanceStep(q, 1); }
         } else if (dTgt < (step.ban_kinh_m || 13) || (currentRegionId() === step.muc_tieu)) {
           advanceStep(q, 1);
         }
@@ -1211,7 +1279,9 @@ body.rs-modal #nvMinimap,body.mg-on #nvMinimap,body.st-cut #nvMinimap{display:no
           ctx.offer && ctx.offer(`📚 ${step.mota.slice(0, 34)}`, async () => {
             if (!ctx.learn) return advanceStep(q, step.so_luong || 1);
             const s = SUBJECT_MAP[step.muc_tieu] || ['toan', 'tv', 'kh', 'lsdl'];
-            const n = step.so_luong || 2, need = Math.max(1, Math.ceil(n / PHI));
+            const n = step.so_luong || 2;
+            const mNeed = step.mota && step.mota.match(/đạt(?:\s+ít\s+nhất)?\s+(\d+)/i);
+            const need = step.can_dung ? Math.min(n, step.can_dung) : mNeed ? Math.max(1, Math.min(n, +mNeed[1])) : n;
             inQuestQuiz = true;
             try {
               const r = await ctx.learn.askSet({ s, n, need, title: q.tieu_de, ava: '📚' });
@@ -1220,12 +1290,18 @@ body.rs-modal #nvMinimap,body.mg-on #nvMinimap,body.st-cut #nvMinimap{display:no
           }, 10);
         }
       } else if (step.kieu === 'cond') {
-        if (evalCond(q, step)) advanceStep(q, step.so_luong || 1);
+        if ((condT -= dt) <= 0) {
+          condT = 0.2;
+          if (evalCond(q, step)) advanceStep(q, step.so_luong || 1);
+        }
       }
     } else {
       arrow.visible = dots.visible = beam.visible = false;
-      for (let i = 0; i < MAXP; i++) { m4.makeScale(0, 0, 0); picks.setMatrixAt(i, m4); pbeams.setMatrixAt(i, m4); if (LBL[i]) LBL[i].visible = false; }
-      picks.instanceMatrix.needsUpdate = pbeams.instanceMatrix.needsUpdate = true;
+      if (!picksCleared) {
+        picksCleared = true;
+        for (let i = 0; i < MAXP; i++) { m4.makeScale(0, 0, 0); picks.setMatrixAt(i, m4); pbeams.setMatrixAt(i, m4); if (LBL[i]) LBL[i].visible = false; }
+        picks.instanceMatrix.needsUpdate = pbeams.instanceMatrix.needsUpdate = true;
+      }
     }
 
     if ((lastHudCheck -= dt) <= 0) { lastHudCheck = 0.5; renderHud(); }
@@ -1288,6 +1364,9 @@ body.rs-modal #nvMinimap,body.mg-on #nvMinimap,body.st-cut #nvMinimap{display:no
     },
     resetDaily: () => resetDaily(true),
     resetAll: () => { S = blank(); saveState(); ensureActiveQuest(); buildStepVisuals(); renderHud(); },
+    migrateLegacy,
+    currentRegionId,
+    evalCond: (id) => { const q = byId.get(id) || activeQuest(); return q ? evalCond(q, currentStep(q) || {}) : false; },
   });
   return api;
 }

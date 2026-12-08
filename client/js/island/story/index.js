@@ -260,7 +260,7 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
   hud.onclick = () => journal.open();
 
   // ---------- vòng lặp ----------
-  let t = 0, slow = 0, idle = 0, sat = 1, satMine = -1, satBase = 1;
+  let t = 0, slow = 0, idle = 0, sat = 1, satMine = -1, satBase = 1, migratedLegacy = false;
   addEventListener('learn:answer', e => journal.onAnswer(e.detail));
   let mana0 = null;
   function update(dt) {
@@ -268,6 +268,9 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
     const s = S(), C = chap(), T = task(), p = player.pos, logged = !!(ctx.account && ctx.account.profile);
     journal.update(dt);
     if (ctx.missions) {
+      if (!migratedLegacy && s.ch > 0 && ctx.missions.migrateLegacy) {
+        if (ctx.missions.migrateLegacy(s)) migratedLegacy = true;
+      }
       const mCh = ctx.missions.state().chuong || 1;
       const G = ctx.post && ctx.post.grade; if (G) { const want = 0.618 + 0.382 * Math.min(5, mCh) / 5; sat += (want - sat) * Math.min(1, dt * 0.618); if (G.uSat.value !== satMine) satBase = G.uSat.value; satMine = G.uSat.value = satBase * sat; }
       valley.update(dt, mCh >= 5);
@@ -340,7 +343,7 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
     if ((idleHud -= dt) <= 0) { idleHud = 0.5; const q = document.getElementById('questHud'); if (q && q.offsetHeight) { const b = Math.round(q.getBoundingClientRect().bottom + 8) + 'px'; if (hud.style.top !== b) hud.style.top = b; } render(); }
   }
   let idleHud = 0, npcT = 0;
-  if (ctx.account) ctx.account.onChange(() => { picks.userData.ok = false; boss.placed = false; lastHud = ''; render(); });
+  if (ctx.account) ctx.account.onChange(() => { picks.userData.ok = false; boss.placed = false; migratedLegacy = false; lastHud = ''; render(); });
 
   const api = ctx.story = {
     update, say, journal, state: S, start: startChapter, addRainbow,
