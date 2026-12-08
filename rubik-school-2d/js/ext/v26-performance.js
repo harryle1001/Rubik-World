@@ -37,7 +37,7 @@ function v26Groups(){
   if(rest.length){ const g = document.createElement('div'); g.className = 'qgrp'; g.innerHTML = '<h4>✨ Khác</h4><div class="qrow"></div>'; rest.forEach(e => g.lastChild.appendChild(e)); q.insertBefore(g, more || null); }
 }
 function v26Init(){
-  V26ON = true; V26.native = Math.min(2, window.devicePixelRatio || 1); V26.dpr = V26.native;
+  V26ON = true; V26.real = window.devicePixelRatio || 1; V26.native = Math.min(2, V26.real); V26.dpr = V26.native;   // v78h: giữ DPR thật trước khi ghi đè
   try { Object.defineProperty(window, 'devicePixelRatio', {configurable:true, get(){ return V26.dpr || 1; }}); } catch(e){}
   const a = document.createElement('div'); a.id = 'v26Area'; a.setAttribute('role', 'status'); a.innerHTML = '<small>Bạn đã đến</small><b></b>'; stage.appendChild(a);
   v26Groups();

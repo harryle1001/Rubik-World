@@ -1768,3 +1768,6 @@ body.v60tTps #v34Swipe{opacity:.55}
 #v64sPick .v64sCh{width:56px;height:56px;min-width:44px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:#2a2f4a;display:grid;place-items:center;font:700 22px Nunito,sans-serif;cursor:pointer;padding:0}
 #v64sPick .v64sCh canvas{width:48px;height:48px;image-rendering:pixelated}
 #v64sPick .v64sCh.on{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f inset}
+/* v78g · lớp hiệu ứng GPU (PixiJS) phủ trên bản đồ, không nhận chạm */
+#v78gCv{position:absolute;left:0;top:0;width:100%!important;height:100%!important;display:block;pointer-events:none}
+#v78gCv.off{visibility:hidden}
