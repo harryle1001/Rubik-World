@@ -148,7 +148,7 @@ export function createNoel(ctx) {
     if (!tex) return;
     const mat = new THREE.MeshToonMaterial({ map: tex, gradientMap });
     const put = (list, name, x, z, h, ry = 0, dy = 0) => { const g0 = geo[name]; if (!g0) return; const b = g0.boundingBox, s = h / (b.max.y - b.min.y), g = g0.clone(); g.applyMatrix4(_m.compose(_v.set(x, hgt(x, z) + dy - b.min.y * s, z), _q.setFromEuler(_e.set(0, ry, 0)), _s.set(s, s, s))); list.push(g); };
-    const mk = (list, name, shadow) => { const m = new THREE.Mesh(mergeGeometries(list), mat); for (const g of list) g.dispose(); m.name = name; m.castShadow = shadow; m.receiveShadow = true; root.add(m); return m; };
+    const mk = (list, name, shadow) => { const m = new THREE.Mesh(mergeGeometries(list), mat); for (const g of list) g.dispose(); m.name = name; m.castShadow = shadow; m.receiveShadow = true; m.visible = false; root.add(m); return m; };
     const near = [], PRES = ['present-a-cube', 'present-b-round', 'present-a-rectangle', 'present-b-cube', 'present-a-round', 'present-b-rectangle'];
     // quà quanh gốc: 21 hộp theo góc vàng, 2 vòng
     for (let i = 0; i < FIB[7]; i++) { const a = i * GA, r = 1.75 + (i % 3) * 0.62 + rand() * 0.2; put(near, PRES[i % 6], T.x + Math.cos(a) * r, T.z + Math.sin(a) * r, 0.5 + rand() * 0.5, rand() * 6.28, 0.12); }
@@ -177,6 +177,15 @@ export function createNoel(ctx) {
     // sân trước 13 ngôi nhà: cây thông trang trí + người tuyết (máy yếu: chỉ cây)
     { const far = []; yardSpots.forEach((sp, i) => { put(far, 'tree-decorated-snow', sp.t[0], sp.t[1], 3.1, sp.ry + i); ctx.colliders.push({ x: sp.t[0], z: sp.t[1], r: 0.5 }); if (!mobile) put(far, i % 2 ? 'snowman' : 'snowman-hat', sp.s[0], sp.s[1], 1.3, sp.ry + Math.PI * 0.9); });
       if (far.length) yard = mk(far, 'noel-yard', false); }
+    const showKit = () => {
+      if (kitMesh) kitMesh.visible = true;
+      if (train) train.visible = true;
+      if (yard) yard.visible = (ctx.qualityLevel || 0) < 2;
+    };
+    if (ctx.warmed && ctx.prewarm) {
+      const grp = { traverse: f => { for (const m of [kitMesh, train, yard]) if (m) f(m); } };
+      ctx.prewarm(grp).then(showKit);
+    } else showKit();
   });
 
   // ================= ĐÈN NHÁY: 1 Points =================

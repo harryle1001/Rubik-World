@@ -294,7 +294,14 @@ body.rs-modal #bMap{display:none}`;
     const now = performance.now(); scanDex(Math.min(0.1, (now - lastT) / 1000)); scanZone(Math.min(0.1, (now - lastT) / 1000)); lastT = now;
     if (!baseStarted && ctx.warmed && ctx.school && ctx.school.ready) {
       baseStarted = true;
-      const pump = () => { if (baseDone) return; if (!open) stepBase(2.5); if (!baseDone) (ctx.idle ? ctx.idle(pump) : setTimeout(pump, 16)); };
+      const pump = () => {
+        if (baseDone) return;
+        if (!open) stepBase(2);
+        if (!baseDone) {
+          if (ctx.yieldFrame) ctx.yieldFrame().then(() => (ctx.idle ? ctx.idle(pump) : pump()));
+          else setTimeout(pump, 16);
+        }
+      };
       ctx.idle ? ctx.idle(pump) : setTimeout(pump, 34);
     }
     if (!open) return;

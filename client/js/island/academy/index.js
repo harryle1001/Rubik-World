@@ -183,18 +183,25 @@ export function createAcademy(ctx) {
   const P = new THREE.Vector3(); let hallHi = false;
   let building = false;
   function* buildSteps() {   // mỗi bước 1 phần (yield = nhường khung); isle chỉ gán khi xong hết → update() không chạy với khu dở dang
-    const I = yield* buildIslandSteps(ctx); boxes.push(...I.castle.boxes); yield; I.atmos = createAtmos(ctx, I.group); yield;
-    spells.build(I.group); yield; content.build(); yield;
-    for (const x of extras) { x.build(); yield; }
-    guide.build(); yield; ext.build(); yield; broom.build(); yield; life.build(); yield;
-    for (const x of v3) { x.build(); yield; }
+    const prevN = scene.children.length, seenNew = new WeakSet(), hidden = [];
+    const hideNew = () => {
+      for (let i = prevN; i < scene.children.length; i++) {
+        const c = scene.children[i];
+        if (!seenNew.has(c)) { seenNew.add(c); hidden.push([c, c.visible]); c.visible = false; }
+      }
+    };
+    const I = yield* buildIslandSteps(ctx); boxes.push(...I.castle.boxes); hideNew(); yield; I.atmos = createAtmos(ctx, I.group); hideNew(); yield;
+    spells.build(I.group); hideNew(); yield; content.build(); hideNew(); yield;
+    for (const x of extras) { x.build(); hideNew(); yield; }
+    guide.build(); hideNew(); yield; ext.build(); hideNew(); yield; broom.build(); hideNew(); yield; life.build(); hideNew(); yield;
+    for (const x of v3) { x.build(); hideNew(); yield; }
     if (!planted) { plantIsland(ctx); planted = true; }
-    I.group.visible = false;
+    I.group.visible = false; hideNew();
     ctx.weather && ctx.weather.patchGrounds && ctx.weather.patchGrounds(I.group);
     isle = I;   // đặt ngay để collide/groundExtra thấy isle; chỉ giấu hình tới khi nướng sáng & prewarm xong
     return applyBaked('academy', I.group)
       .then(() => ctx.prewarm ? ctx.prewarm() : null)
-      .then(() => { I.group.visible = true; });   // biên dịch shader/tải texture phần mới (chia khung) trước khi hiện
+      .then(() => { I.group.visible = true; for (const [c, v] of hidden) if (c !== I.group) c.visible = v; });   // biên dịch shader/tải texture phần mới (chia khung) trước khi hiện
   }
   function stream() {
     const p = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? ctx.camera.position : player.pos;
@@ -203,7 +210,10 @@ export function createAcademy(ctx) {
     else if (isle && d > UNLOAD) { spells.unbuild(); content.unbuild(); for (const x of extras) x.unbuild(); guide.unbuild(); ext.unbuild(); broom.unbuild(); life.unbuild(); for (const x of v3) x.unbuild(); for (const b of isle.castle.boxes) { const k = boxes.indexOf(b); if (k >= 0) boxes.splice(k, 1); } isle.dispose(); isle = null; }
     far.moundOn = !isle;
     if (isle) isle.castle.group.visible = far.dist < 296 + 89;
-    if (isle && !doorG) doorG = buildDoors(); if (doorG) doorG.visible = !!isle;
+    if (isle && !doorG) {
+      doorG = buildDoors();
+      if (ctx.warmed && ctx.prewarm) { doorG.visible = false; doorG.userData._warming = 1; ctx.prewarm(doorG).then(() => { if (doorG) { delete doorG.userData._warming; doorG.visible = !!isle; } }); }
+    } else if (doorG && !doorG.userData._warming) doorG.visible = !!isle;
   }
 
   // CHE KHUẤT TRONG SÂN: camera ở trong khung lâu đài, dưới đỉnh dãy nhà 21 m → tường che hết các khu phía sau tường

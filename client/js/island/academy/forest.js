@@ -124,7 +124,10 @@ export function createForest(ctx) {
       const [x, z] = toWorld(u, v); mush[k % 2].push([x, H(u, v) - 0.05, z, 4 + rnd() * 4.5, rnd() * 6.28]);
     }
     const glowMush = [];
-    mush.forEach((list, i) => placeKit(group, 'mushroom_red', list, { shadow: false }).then(ims => ims.forEach(im => { const m = im.material.clone(); m.color.set(i ? '#d9a8ff' : '#a8f0ff'); m.emissive = new THREE.Color(i ? '#b35cff' : '#2fd6ff'); m.emissiveIntensity = 0; im.material = m; glowMush.push(m); })));
+    mush.forEach((list, i) => placeKit(group, 'mushroom_red', list, { shadow: false }).then(ims => {
+      for (const im of ims) { const m = im.material.clone(); m.color.set(i ? '#d9a8ff' : '#a8f0ff'); m.emissive = new THREE.Color(i ? '#b35cff' : '#2fd6ff'); m.emissiveIntensity = 0; im.material = m; glowMush.push(m); }
+      if (ims.length && ctx.warmed && ctx.prewarm) { for (const im of ims) im.visible = false; ctx.prewarm({ traverse: f => ims.forEach(im => im.traverse(f)) }).then(() => { for (const im of ims) im.visible = true; }); }
+    }));
     // hoa đổi màu khi lại gần (Kenney CC0 plant_flower_purple): màu từng bông = instanceColor
     const fl = [];
     for (let k = 0; k < (M ? 55 : 89); k++) {
@@ -134,7 +137,10 @@ export function createForest(ctx) {
       const [x, z] = toWorld(u, v); fl.push([x, H(u, v) - 0.03, z, 3.4 + rnd() * 1.6, rnd() * 6.28]);
     }
     let flowers = null; const fcol = fl.map(() => ({ h: 0, on: 0 }));
-    placeKit(group, 'plant_flower_purple', fl, { shadow: false }).then(ims => { flowers = ims; const c = new THREE.Color(1, 1, 1); for (const im of ims) { for (let i = 0; i < fl.length; i++) im.setColorAt(i, c); im.instanceColor.needsUpdate = true; } });
+    placeKit(group, 'plant_flower_purple', fl, { shadow: false }).then(ims => {
+      flowers = ims; const c = new THREE.Color(1, 1, 1); for (const im of ims) { for (let i = 0; i < fl.length; i++) im.setColorAt(i, c); im.instanceColor.needsUpdate = true; }
+      if (ims.length && ctx.warmed && ctx.prewarm) { for (const im of ims) im.visible = false; ctx.prewarm({ traverse: f => ims.forEach(im => im.traverse(f)) }).then(() => { for (const im of ims) im.visible = true; }); }
+    });
     // dây leo rủ từ tán cổ thụ (1 InstancedMesh, đung đưa nhẹ khi ở gần)
     const vb = new Batch(); vb.box(-0.05, 0.05, -1, 0, -0.05, 0.05, '#3f7a45'); for (let k = 0; k < 5; k++) vb.add(new THREE.OctahedronGeometry(0.14, 0), k % 2 ? '#6fbf6a' : '#8fd1a8', (k % 2 ? 0.1 : -0.1), -0.15 - k * 0.19, 0, 0, 0, 0, 1, 1.6, 0.5);
     const vines = [], NV = M ? 34 : 55;
@@ -152,10 +158,13 @@ export function createForest(ctx) {
     const fmat = new THREE.PointsMaterial({ size: 0.34, map: glowTex, color: '#d8ff9a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     const flies = new THREE.Points(fg, fmat); flies.frustumCulled = false; group.add(flies);
     buildForestDetail(ctx, group);
+    group.visible = false;
     scene.add(group);
     F = { group, glowMat, glowMush, runeMat, mist, ms, fp, fg, fmat, seed, setVines, fl, fcol, get flowers() { return flowers; }, lampPts: glowP };
     for (const p of plugs) p.build && p.build(F);
-    applyBaked('academy-forest', group);
+    const doneBake = applyBaked('academy-forest', group);
+    if (ctx.warmed && ctx.prewarm) { doneBake.then(() => ctx.prewarm(group)).then(() => { if (F && F.group === group) group.visible = true; }); }
+    else group.visible = true;
   }
   function unbuild() {
     if (!F) return; for (const p of plugs) p.unbuild && p.unbuild();

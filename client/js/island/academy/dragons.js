@@ -145,7 +145,7 @@ export function createDragons(ctx, magic) {
 
   // ---------- dựng / dỡ ----------
   function build() {
-    const g = new THREE.Group(); g.name = 'dragon-valley'; scene.add(g);
+    const g = new THREE.Group(); g.name = 'dragon-valley'; g.visible = false; scene.add(g);
     // nền: lưới địa hình phần thung lũng nằm ngoài lưới đảo + lưới rừng (u < mép tây lưới rừng)
     const st0 = GRID.st, vMin = VALLEY.v - VALLEY.rim - 34, nv = Math.ceil((-GRID.V - vMin) / st0), j0 = Math.floor((VALLEY.u - VALLEY.rim - 34 - GRID.U0) / st0), j1 = Math.floor((FOREST.u - FOREST.r - 34 - GRID.U0) / st0);
     const land = new THREE.Mesh(terrainGeo(-GRID.V - nv * st0, nv, GRID.U0 + j0 * st0, j1 - j0 + 1), matV()); land.receiveShadow = true; land.matrixAutoUpdate = false;
@@ -192,6 +192,8 @@ export function createDragons(ctx, magic) {
     g.add(eggs);
     D = { g, dr, seg, head, NS, trail: [], eggs, nests, beds, perches, wob: [0, 0, 0, 0], tmp: new THREE.Object3D() };
     layEggs();
+    if (ctx.warmed && ctx.prewarm) ctx.prewarm(g).then(() => { if (D && D.g === g) g.visible = true; });
+    else g.visible = true;
   }
   function unbuild() {
     if (!D) return; scene.remove(D.g);
