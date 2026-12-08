@@ -42,8 +42,9 @@ export function createSmooth(ctx) {
   };
   // tải 1 texture lên GPU ngay (lượt rảnh) nếu ảnh đổi mà GPU còn bản cũ (biển chữ canvas thu nhỏ, ảnh model mới nạp) → lần vẽ đầu không phải chờ
   ctx.upload = t => { const R = ctx.renderer; if (t && t.version > 0 && R.properties.get(t).__version !== t.version) R.initTexture(t); };
+  const inScene = o => { while (o) { if (o === ctx.scene) return true; o = o.parent; } return false; };
   ctx.prewarm = (root = ctx.scene, full = false) => {
-    if (ctx.perf && ctx.perf.registerTree) ctx.perf.registerTree(root);   // gán instancedTwin + customDepthMaterial trước khi biên dịch shader
+    if (ctx.perf && ctx.perf.registerTree && (root === ctx.scene || (root && root.isObject3D && inScene(root)))) ctx.perf.registerTree(root);   // gán instancedTwin + customDepthMaterial cho vật trong cảnh trước khi biên dịch shader
     const R = ctx.renderer, P = R.properties, objs = [], shCand = [], progs = new Set(), texs = [], fullSeen = full ? new Set() : null;
     const collectProgs = m => {
       const mp = P.get(m); if (!mp) return;
