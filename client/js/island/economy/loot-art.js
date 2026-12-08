@@ -167,12 +167,21 @@ export function snapIconAsync(id, o, bs, renderer) {
 }
 /** <img> cho HTML (cặp, cửa hàng, thông báo); '' khi chưa chụp → nơi gọi giữ emoji dự phòng */
 export const lootImg = (id, px = 34) => { const u = icons.get(id); return u ? `<img class="lootIc" src="${u}" width="${px}" height="${px}" alt="" draggable="false">` : ''; };
-/** chụp sẵn mọi biểu tượng (PBO bất đồng bộ, không chặn GPU bằng readPixels đồng bộ) */
-export function warmLootIcons(renderer, idle) {
+/** chụp sẵn mọi biểu tượng khi mở cặp/cửa hàng (PBO bất đồng bộ, tạm dừng khi đóng bảng) */
+let lootWarming = false;
+export function warmLootIcons(renderer, idle, opt) {
+  if (!renderer || lootWarming) return;
+  const { onReady, shouldRun } = typeof opt === 'object' && opt ? opt : {};
   const L = LOOT_IDS.filter(id => !icons.has(id));
+  if (!L.length) return;
+  lootWarming = true;
   const step = () => {
-    const id = L.shift(); if (!id || (renderer.getContext().isContextLost && renderer.getContext().isContextLost())) return;
-    snapIconAsync(id, lootModel(id), geoOf(id).boundingSphere, renderer).catch(() => icons.set(id, null)).finally(() => { if (L.length) setTimeout(step, 120); });
+    if ((shouldRun && !shouldRun()) || (renderer.getContext().isContextLost && renderer.getContext().isContextLost())) { lootWarming = false; return; }
+    const id = L.shift(); if (!id) { lootWarming = false; return; }
+    snapIconAsync(id, lootModel(id), geoOf(id).boundingSphere, renderer)
+      .then(() => { if (onReady) onReady(id); })
+      .catch(() => icons.set(id, null))
+      .finally(() => { if (L.length) setTimeout(step, 89); else lootWarming = false; });
   };
-  if (L.length) setTimeout(step, 120);
+  setTimeout(step, 89);
 }

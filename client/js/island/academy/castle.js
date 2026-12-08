@@ -238,11 +238,12 @@ export function* buildCastleSteps(ctx) {
   const add = (geo, m, shadow) => { const o = new THREE.Mesh(geo, m); o.castShadow = shadow; o.receiveShadow = true; o.matrixAutoUpdate = false; g.add(o); return o; };
   add(B.wall.build(), stone, true);
   yield;
-  const detail = add(B.det.build(), stone, true), hallRoof = add(B.hallRoof.build(), stone, true);
-  add(B.fr.build(), stone, false).name = 'academy-cloister';   // không đổ bóng: thêm 0 lần vẽ ở pass bóng
+  const detail = add(B.det.build(), stone, true); yield;
+  const hallRoof = add(B.hallRoof.build(), stone, true); yield;
+  add(B.fr.build(), stone, false).name = 'academy-cloister'; yield;   // không đổ bóng: thêm 0 lần vẽ ở pass bóng
   const merl = instMesh(MERLON, C_WALL_D, inst.merlon, stone), arch = instMesh(ARCH_GEO, C_WALL, inst.arch, stone);   // răng cưa · nhịp vòm (instancing)
   g.add(merl, arch);
-  add(B.glow.build(), mat('lampGlow'), false);
+  add(B.glow.build(), mat('lampGlow'), false); yield;
   const winMat = new THREE.MeshBasicMaterial({ color: '#3a4250', vertexColors: true, toneMapped: false }), DAY = new THREE.Color('#3a4250'), NIGHT = new THREE.Color('#ffffff');   // kính màu: ngày sẫm, đêm sáng rực
   // G7a: kính đố chì hình thoi (lưới theo toạ độ thế giới, ô 0,34 m) + ban đêm chỉ ~1/2 ô cửa sáng ấm #ffc35a (băm theo ô 4,2 m — đổi theo giờ),
   // ô tắt còn ánh trăng mờ → hết "mảng màu sáng đều". 0 draw call mới.

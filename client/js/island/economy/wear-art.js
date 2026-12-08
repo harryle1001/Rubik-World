@@ -980,16 +980,23 @@ export function wearIcon(id, renderer) {
   snapIcon('w:' + id, o, bs, renderer); o.traverse(m => { if (m.isMesh && !m.userData.outline && !m.geometry.userData.shared) m.geometry.dispose(); });
 }
 export const wearImg = (id, px = 38) => lootImg('w:' + id, px);
-export function warmWearIcons(renderer, idle) {
+let wearWarming = false;
+export function warmWearIcons(renderer, idle, opt) {
+  if (!renderer || wearWarming) return;
+  const { onReady, shouldRun } = typeof opt === 'object' && opt ? opt : {};
   const L = ICON_IDS.filter(id => !done.has(id));
+  if (!L.length) return;
+  wearWarming = true;
   const step = () => {
-    const id = L.shift(); if (!id || (renderer.getContext().isContextLost && renderer.getContext().isContextLost())) return;
+    if ((shouldRun && !shouldRun()) || (renderer.getContext().isContextLost && renderer.getContext().isContextLost())) { wearWarming = false; return; }
+    const id = L.shift(); if (!id) { wearWarming = false; return; }
     done.add(id);
     const o = iconObj(id); o.updateMatrixWorld(true); const bs = new THREE.Box3().setFromObject(o).getBoundingSphere(new THREE.Sphere());
     bs.radius *= BROOM[id] ? 0.8 : 0.72; bs.view = BROOM[id] ? [0.62, 0.52, 0.58] : [0.94, 0.24, 0.24];
     snapIconAsync('w:' + id, o, bs, renderer)
+      .then(() => { if (onReady) onReady(id); })
       .catch(e => console.warn('wear icon', id, e))
-      .finally(() => { o.traverse(m => { if (m.isMesh && !m.userData.outline && !m.geometry.userData.shared) m.geometry.dispose(); }); if (L.length) setTimeout(step, 120); });
+      .finally(() => { o.traverse(m => { if (m.isMesh && !m.userData.outline && !m.geometry.userData.shared) m.geometry.dispose(); }); if (L.length) setTimeout(step, 89); else wearWarming = false; });
   };
-  if (L.length) setTimeout(step, 120);
+  setTimeout(step, 89);
 }

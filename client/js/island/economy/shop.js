@@ -4,7 +4,7 @@
 // tính nhẩm được), gói hiện GIÁ TIỀN THẬT (đồng) trước khi trả; người lớn trả trên trang của cổng MoMo/ZaloPay/VNPay (server/billing.js).
 import * as THREE from 'three';
 import { ITEM, ITEMS } from './catalog.js';
-import { wearImg } from './wear-art.js';   // đồ mặc/chổi: hình chụp từ model (mỗi món một kiểu)
+import { wearImg, warmWearIcons } from './wear-art.js';   // đồ mặc/chổi: hình chụp từ model (mỗi món một kiểu)
 import { ic, priceHtml, vnd } from './wallet.js';
 import { SPAWN } from '../layout.js';
 
@@ -72,6 +72,7 @@ export function createShop(ctx) {
       ctx.sfx && ctx.sfx('ui');
     }
     render();
+    if (ctx.renderer) warmWearIcons(ctx.renderer, ctx.idle, { shouldRun: () => !!el, onReady: id => { const sp = el && el.querySelector(`.cd[data-id="${id}"] .e`); const h = wearImg(id, 38); if (sp && h) sp.innerHTML = h; } });
   }
   function close() { if (!el) return; el.remove(); el = null; document.body.classList.remove('rs-modal', 'eco-open'); pl.frozen = false; }
   // cổng phụ huynh: phép nhân 2 chữ số (người lớn tính nhẩm được, trẻ nhỏ khó đoán)

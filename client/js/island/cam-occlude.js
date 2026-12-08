@@ -18,7 +18,7 @@ function* buildIndexGen(o) {
       v.fromBufferAttribute(pos, idx ? idx.getX(t * 3 + k) : t * 3 + k);
       const b = t * 9 + k * 3; P[b] = v.x; P[b + 1] = v.y; P[b + 2] = v.z; Cn[t * 3] += v.x / 3; Cn[t * 3 + 1] += v.y / 3; Cn[t * 3 + 2] += v.z / 3;
     }
-    if ((t & 2047) === 2047) yield;
+    if ((t & 511) === 511) yield;
   }
   const M = 2 * n + 1, box = new Float32Array(M * 6), L = new Int32Array(M), S0 = new Int32Array(M), N = new Int32Array(M); let nn = 0;
   const todo = [[0, n, -1]];
@@ -39,7 +39,7 @@ function* buildIndexGen(o) {
     let i = s, j = e - 1; while (i <= j) { if (Cn[ids[i] * 3 + ax] < mid) i++; else { const t = ids[i]; ids[i] = ids[j]; ids[j--] = t; } }
     if (i === s || i === e) i = (s + e) >> 1;   // mọi tâm trùng nhau → chia đôi theo số lượng
     todo.push([i, e, id], [s, i, -1]);          // LIFO: trái (id+1) trước, phải (L[id]) sau
-    if ((nn & 255) === 255) yield;
+    if ((nn & 63) === 63 || (e - s) > 2048) yield;
   }
   return { P, ids, box, L, S0, N, stack: new Int32Array(128), g };
 }

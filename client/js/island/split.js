@@ -27,7 +27,7 @@ export function* split(o) {
   for (let t = 0; t < n; t++) {
     let x = 0, z = 0; for (let k = 0; k < 3; k++) { const i = vi(t * 3 + k), px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i); x += M[0] * px + M[4] * py + M[8] * pz; z += M[2] * px + M[6] * py + M[10] * pz; }
     X[t] = x / 3 + M[12]; Z[t] = z / 3 + M[14];
-    if ((t & 4095) === 4095) yield;
+    if ((t & 2047) === 2047) yield;
   }
   // cỡ ô nhỏ nhất (89 → 144 → 233 m) cho ≤ 6 ô: lưới thưa trải rộng (cột đèn khắp đảo…) không bị băm thành hàng chục lần vẽ vụn
   let C = 0, keys = null;
@@ -43,7 +43,7 @@ export function* split(o) {
     const cg = new THREE.BufferGeometry();
     for (const name in g.attributes) {
       const A = g.attributes[name], IL = A.isInterleavedBufferAttribute, src = IL ? A.data.array : A.array, st = IL ? A.data.stride : A.itemSize, off = IL ? A.offset : 0, s = A.itemSize, arr = new src.constructor(order.length * s);
-      for (let j = 0; j < order.length; j++) { const b = order[j] * st + off; for (let c = 0; c < s; c++) arr[j * s + c] = src[b + c]; }   // chép giá trị THÔ (getComponent giải chuẩn hoá → hỏng thuộc tính nén Int16/Uint8)
+      for (let j = 0; j < order.length; j++) { const b = order[j] * st + off; for (let c = 0; c < s; c++) arr[j * s + c] = src[b + c]; if ((j & 4095) === 4095) yield; }   // chép giá trị THÔ + nhường khung nếu ô lớn
       cg.setAttribute(name, new THREE.BufferAttribute(arr, s, A.normalized));
     }
     cg.setIndex(order.length > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1));
