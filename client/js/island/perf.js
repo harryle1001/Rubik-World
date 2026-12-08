@@ -127,6 +127,7 @@ export function createPerf(ctx) {
   }
   let scanId = 0, occList = [], occScLen = -1;
   const occStats = { calls: 0, totalMs: 0, lastMs: 0, get avgMs() { return this.calls ? this.totalMs / this.calls : 0; } };
+  const _occTmpB = new THREE.Box3();
   const scan = () => {
     const id = ++scanId, pRoot = ctx.player && ctx.player.root;
     const nextOcc = [];
@@ -134,7 +135,17 @@ export function createPerf(ctx) {
       if (u._sp) { if (u._sp.g) splitCheck(o); } else if ((u._fz || !o.matrixAutoUpdate) && !o.isCamera && !o.isBone && !u._spq && o.isMesh && !NOSPLIT && canSplit(o)) { u._spq = 1; splitQ.push(o); }
       if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && !(u._sp && u._sp.kids)) {
         let top = o, isP = o === pRoot; while (top.parent && top.parent !== scene) { top = top.parent; if (top === pRoot) isP = true; }
-        if (!isP && !o.isLight && !(u.keepIndoor)) nextOcc.push(o);
+        if (!isP && !o.isLight && !(u.keepIndoor)) {
+          if ((u._fz || !o.matrixAutoUpdate) && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry && !o.userData.aroundPlayer) {
+            const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+            if (g.boundingBox && !g.boundingBox.isEmpty()) {
+              _occTmpB.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
+              const mn = _occTmpB.min, mx = _occTmpB.max;
+              u._occBox = { cx: (mn.x + mx.x) * 0.5, cy: (mn.y + mx.y) * 0.5, cz: (mn.z + mx.z) * 0.5, hx: (mx.x - mn.x) * 0.5, hy: (mx.y - mn.y) * 0.5, hz: (mx.z - mn.z) * 0.5 };
+            }
+          }
+          nextOcc.push(o);
+        }
       }
     });
     occList = nextOcc; occScLen = scene.children.length;
@@ -278,16 +289,18 @@ export function createPerf(ctx) {
         const side = r.side || 'b';
         const x0 = Math.min(ax, bx) + (side === 'l' ? 2.0 : 0.3), x1 = Math.max(ax, bx) - (side === 'r' ? 2.0 : 0.3);
         const z0 = Math.min(az, bz) + (side === 't' ? 2.0 : 0.3), z1 = Math.max(az, bz) - (side === 'b' ? 2.0 : 0.3);
-        if (x1 - x0 >= 3.5 && z1 - z0 >= 3.5) addOcc('town', x0, TOWN_Y + 0.1, z0, x1, TOWN_Y + 3.3, z1);
         if (id === 'office') {
+          if (x1 - x0 >= 3.5 && z1 - z0 >= 3.5) addOcc('town', x0, TOWN_Y + 0.1, z0, x1, TOWN_Y + 10.1, z1);
           const fx0 = Math.min(ax, bx) + 0.3, fx1 = Math.max(ax, bx) - 0.3, fz0 = Math.min(az, bz) + 0.3, fz1 = Math.max(az, bz) - 0.3;
-          addOcc('town', fx0, TOWN_Y + 3.6, fz0, fx1, TOWN_Y + 10.1, fz1);
+          addOcc('town', fx0, TOWN_Y + 3.2, fz0, fx1, TOWN_Y + 10.1, fz1);
+        } else if (x1 - x0 >= 3.5 && z1 - z0 >= 3.5) {
+          addOcc('town', x0, TOWN_Y + 0.1, z0, x1, TOWN_Y + 3.3, z1);
         }
       }
       // Hai cánh 2 tầng (tường sau + tầng 2 dày 4,2 m, cao 6,8 m) và hai tháp đồng hồ 3 tầng (10,2 m) ở mặt tiền trường
       for (const w of FRONT.wings) {
         addOcc('town', FRONT.xf + FRONT.D - 0.45, TOWN_Y + 0.1, w.z - FRONT.L * 0.48, FRONT.xf + FRONT.D, TOWN_Y + 6.7, w.z + FRONT.L * 0.48);
-        addOcc('town', FRONT.xf + 0.3, TOWN_Y + 3.4, w.z - FRONT.L * 0.48, FRONT.xf + FRONT.D - 0.3, TOWN_Y + 6.7, w.z + FRONT.L * 0.48);
+        addOcc('town', FRONT.xf + 0.3, TOWN_Y + 3.1, w.z - FRONT.L * 0.48, FRONT.xf + FRONT.D - 0.25, TOWN_Y + 6.7, w.z + FRONT.L * 0.48);
         addOcc('town', FRONT.xf + 0.3, TOWN_Y + 0.1, w.tz - FRONT.A * 0.46, FRONT.xf + FRONT.A - 0.3, TOWN_Y + 10.1, w.tz + FRONT.A * 0.46);
       }
       // Dãy Phố 5 Tiệm mới (cao 6,8 m)
@@ -418,6 +431,26 @@ export function createPerf(ctx) {
       } else if (o.name === 'ocean') {
         if (oceanHidden) hideIt = true;
       } else if (!/^(rain|bolt|bow|streak)/i.test(o.name || '') && !o.userData.noOcc) {
+        const ob = (o.userData._fz || !o.matrixAutoUpdate) ? o.userData._occBox : null;
+        if (ob) {
+          _u1.set(ob.cx - cam.x, ob.cy - cam.y, ob.cz - cam.z);
+          for (let j = 0; j < uLen; j++) {
+            const u = umbras[j];
+            const r4 = Math.abs(u.n4.x) * ob.hx + Math.abs(u.n4.y) * ob.hy + Math.abs(u.n4.z) * ob.hz;
+            if ((ob.cx - u.V0.x) * u.n4.x + (ob.cy - u.V0.y) * u.n4.y + (ob.cz - u.V0.z) * u.n4.z > r4) {
+              if (u.full) { hideIt = true; break; }
+              if (u.n0.dot(_u1) > Math.abs(u.n0.x) * ob.hx + Math.abs(u.n0.y) * ob.hy + Math.abs(u.n0.z) * ob.hz + 0.35
+                && u.n1.dot(_u1) > Math.abs(u.n1.x) * ob.hx + Math.abs(u.n1.y) * ob.hy + Math.abs(u.n1.z) * ob.hz + 0.35
+                && u.n2.dot(_u1) > Math.abs(u.n2.x) * ob.hx + Math.abs(u.n2.y) * ob.hy + Math.abs(u.n2.z) * ob.hz + 0.35
+                && u.n3.dot(_u1) > Math.abs(u.n3.x) * ob.hx + Math.abs(u.n3.y) * ob.hy + Math.abs(u.n3.z) * ob.hz + 0.35) { hideIt = true; break; }
+            }
+          }
+          if (!hideIt && !o.frustumCulled && fullU) {
+            _s.center.set(ob.cx, ob.cy, ob.cz); _s.radius = Math.hypot(ob.hx, ob.hy, ob.hz);
+            const sr = 8 + _s.radius;
+            if (_u1.lengthSq() > sr * sr && !_frustum.intersectsSphere(_s)) hideIt = true;
+          }
+        } else {
         let ok = true, worldReady = false;
         if (o.userData.aroundPlayer && pPos) {
           _s.center.copy(pPos); _s.radius = o.userData.aroundPlayer; worldReady = true;
@@ -453,9 +486,10 @@ export function createPerf(ctx) {
             }
           }
           if (!hideIt && !o.frustumCulled && fullU) {
-            const sr = 40 + R;
+            const sr = (o.isInstancedMesh && !o.userData._fixedBS ? 20 : 8) + R;
             if (_s.center.distanceToSquared(cam) > sr * sr && !_frustum.intersectsSphere(_s)) hideIt = true;
           }
+        }
         }
       }
       if (hideIt) { setOccHide(o, true); o.userData._occMark = mark; next.push(o); }
@@ -519,7 +553,7 @@ export function createPerf(ctx) {
     const acLoaded = !!(ctx.academy && ctx.academy.loaded);
     if (acLoaded !== lastAcLoaded) { lastAcLoaded = acLoaded; scan(); }
     const ind = indoorState(), ik = ind ? ind.key : null;
-    if (ind && ik === indoorKey && (indoorCheckT += dt) > 0.5) {
+    if (ind && ik === indoorKey && (indoorCheckT += dt) > 0.25) {
       indoorCheckT = 0; applyIndoor(ind);
     }
     if (ik !== indoorKey || (ind && scene.children.length !== indoorScLen)) {
