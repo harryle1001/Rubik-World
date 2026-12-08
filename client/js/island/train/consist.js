@@ -165,7 +165,7 @@ export function createConsist(ctx) {
 
   // ---------- khói hơi nước: 55 cụm (pool), bay lên, nở to, nhạt dần ----------
   const SM = 55, smoke = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), toon('#f2efe8', { transparent: true, opacity: 0.82, depthWrite: false }), SM);
-  smoke.frustumCulled = false; smoke.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(smoke);
+  smoke.frustumCulled = false; smoke.renderOrder = 4; smoke.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(smoke);
   const puffs = Array.from({ length: SM }, () => ({ life: 0, max: 1, p: new THREE.Vector3(), v: new THREE.Vector3(), r0: 0.5, r1: 3, spin: 0 }));
   let pi = 0;
   const emit = (pos, vel, r0, r1, life) => { const q = puffs[pi = (pi + 1) % SM]; q.p.copy(pos); q.v.copy(vel); q.r0 = r0; q.r1 = r1; q.max = q.life = life; q.spin = Math.random() * 6; };

@@ -142,7 +142,7 @@ async function setupPage(browser, { dpr = 1, hideText = false } = {}) {
     performance.now = () => (window.__vClock.active ? window.__vClock.now : origNow());
   });
 
-  await page.goto(`http://localhost:${PORT}/ocean.html?trailer&weather=clear&season=ha`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://localhost:${PORT}/ocean.html?trailer&weather=clear&season=ha`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.waitForFunction(() => window.__island && __island.school && __island.school.ready && __island.train, null, { timeout: 240000 });
   await page.waitForFunction(() => !__island.loading.veil, null, { timeout: 120000 }).catch(() => {});
 
