@@ -15,9 +15,11 @@ const CSS = `#hudBar{position:fixed;z-index:26;left:max(8px,env(safe-area-inset-
 #moreMenu{top:calc(max(8px,env(safe-area-inset-top)) + 42px)!important;right:max(8px,env(safe-area-inset-right))!important;max-height:calc(100dvh - 63px);overflow-y:auto;flex-direction:column!important;flex-wrap:nowrap!important;padding:8px!important;background:#101a2ee6!important}
 #moreMenu>*{position:static!important;display:flex!important;align-items:center;gap:5px;width:auto!important;min-height:42px;height:auto!important;box-sizing:border-box;padding:0 21px!important;border-radius:21px!important;border:2px solid #fff6!important;background:#ffffff14!important;color:#fff!important;font:700 15px system-ui!important;text-align:left;white-space:nowrap;cursor:pointer}#moreMenu>[hidden]{display:none!important}
 #moreMenu>*{justify-content:flex-start!important}#moreMenu i{font-style:normal}#moreMenu .lb{display:inline!important}#moreMenu .lbl{display:none!important}#moreMenu small{display:none}#moreMenu [data-lbl]::after{content:attr(data-lbl);font-weight:700}
-@media (max-height:500px) and (orientation:landscape){#moreMenu{flex-direction:row!important;flex-wrap:wrap!important;width:min(610px,calc(100vw - 89px));align-content:flex-start}}
+@media (max-height:500px) and (orientation:landscape){#moreMenu{flex-direction:row!important;flex-wrap:wrap!important;width:min(610px,calc(100vw - 89px));align-content:flex-start}body:not(.minimap-off) #hudBar{max-width:calc(100vw - 164px - env(safe-area-inset-left) - env(safe-area-inset-right))}body.minimap-off #hudBar{max-width:calc(100vw - 94px - env(safe-area-inset-left) - env(safe-area-inset-right))}}
+@media (min-width:701px) and (min-height:501px){body:not(.minimap-off) #hudBar{max-width:calc(100vw - 216px - env(safe-area-inset-left) - env(safe-area-inset-right))}body.minimap-off #hudBar{max-width:calc(100vw - 126px - env(safe-area-inset-left) - env(safe-area-inset-right))}}
 .topbtns:empty{display:none}#chipRow{display:none!important}
 #hudPill{position:fixed;z-index:26;left:max(8px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 39px);display:flex;align-items:center;gap:5px;height:26px;max-width:min(calc(100vw - 89px),377px);box-sizing:border-box;padding:0 8px 0 5px;border-radius:13px;background:#2a1d3cc4;border:1px solid #ffd23f80;color:#fff;font:700 12px/1 system-ui;text-shadow:0 1px 2px #0008;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+@media (max-width:700px) and (orientation:portrait){body:not(.minimap-off) #hudPill{max-width:min(calc(100vw - 97px),377px)}}
 #hudPill .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#hudPill .ds{color:#ffe9a8;white-space:nowrap}#hudPill .q{white-space:nowrap;opacity:.9;padding-left:5px;border-left:1px solid #fff3}
 #hudPill .ar{display:inline-flex;width:16px;height:16px;flex:none;transition:transform .382s}#hudPill .ar svg{width:16px;height:16px}
 #hudPill.ready{border-color:#ffd23f;animation:qPulse 1.618s ease-in-out infinite}
@@ -64,6 +66,7 @@ export function createHudBar(ctx) {
     if (openT > 0 && (openT -= 0.2) <= 0) setOpen(false);
     const G = !ctx.storyNav && ctx.goals ? ctx.goals.next : null;   // gd-loop: không có việc cốt truyện → mục tiêu tiếp theo (goals.js), 📋 nhiệm vụ ngày vẫn ở bên phải
     const N = ctx.storyNav || G, p = ctx.player && ctx.player.pos, q = $('questHud'), qs = q && q.querySelector('.hd span');
+    ctx._navTarget = N && N.tgt ? N.tgt : null;
     const qt = qs ? qs.textContent.replace(/^\S+\s*/u, '').replace(/Nhiệm vụ · /, '').replace('Xong hôm nay ', '') : '';
     let t = N ? (N === G ? '' : '📜 ') + N.text : '📋 Nhiệm vụ hằng ngày', d = '';
     if (N && N.tgt && p) {

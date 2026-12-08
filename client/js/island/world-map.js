@@ -37,7 +37,15 @@ export function createWorldMap(ctx) {
 @media (max-width:700px){#wmap .hint .pc{display:none}}@media (min-width:701px){#wmap .hint .ph{display:none}}
 #wmap .dex{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(92vw,460px);max-height:calc(100% - 140px);overflow:auto;background:#fff3d6;border:3px solid #7a5a2e;border-radius:16px;padding:10px 14px;color:#4a3218;font:14px system-ui;box-shadow:0 6px 0 #7a5a2e}#wmap .dex h3{margin:4px 0 8px;font-size:16px}#wmap .dex .it{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-top:1px dashed #c9a86a}#wmap .dex .it.no{opacity:.55}#wmap .dex b{font-size:15px}
 #bMap{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:42px;padding:0;font-size:20px;z-index:26}
-body.rs-modal #bMap{display:none}`;
+body.rs-modal #bMap{display:none}
+#minimapBox{position:fixed;z-index:26;top:max(8px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 68px);display:flex;flex-direction:row-reverse;align-items:flex-start;gap:5px;pointer-events:none}
+#minimapBtn{pointer-events:auto;width:89px;height:89px;padding:0;margin:0;border:0;border-radius:50%;background:#140f22c8;box-shadow:0 3px 13px #0006;cursor:pointer;overflow:hidden;flex:none}
+#minimapCv{display:block;width:100%;height:100%;border-radius:50%}
+#minimapToggle{pointer-events:auto;width:30px;height:30px;padding:0;margin:0;border-radius:50%;border:1px solid #ffffff48;background:#140f22b8;color:#fff3d6;font:800 15px/1 system-ui;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px #0005;flex:none}
+body.minimap-off #minimapToggle{width:34px;height:34px;font-size:17px}
+@media (max-width:700px) and (orientation:portrait){#minimapBox{top:calc(max(8px,env(safe-area-inset-top)) + 42px);right:max(8px,env(safe-area-inset-right));flex-direction:column;align-items:flex-end;gap:4px}#minimapBtn{width:68px;height:68px}#minimapToggle{width:34px;height:34px;font-size:16px}}
+@media (max-height:500px) and (orientation:landscape){#minimapBox{top:max(8px,env(safe-area-inset-top));right:calc(max(8px,env(safe-area-inset-right)) + 42px);flex-direction:row-reverse;align-items:flex-start;gap:4px}#minimapBtn{width:68px;height:68px}#minimapToggle{width:32px;height:32px;font-size:15px}}
+@media (pointer:coarse) and (min-width:701px) and (min-height:501px){#minimapBtn{width:68px;height:68px}#minimapToggle{width:34px;height:34px}}`;
   document.head.appendChild(css);
   const root = document.createElement('div'); root.id = 'wmap'; root.hidden = true;
   root.innerHTML = `<canvas></canvas><div class="bar">
@@ -47,32 +55,61 @@ body.rs-modal #bMap{display:none}`;
   document.body.appendChild(root);
   const btn = document.createElement('button'); btn.id = 'bMap'; btn.textContent = '🗺️'; btn.title = 'Bản đồ (M)'; document.body.appendChild(btn);
   const cv = root.querySelector('canvas'), g = cv.getContext('2d');
+  // Minimap góc màn hình + la bàn mặc định trên HUD (tái sử dụng base + outer)
+  const MINI_KEY = 'island.minimap';
+  let miniHidden = false; try { miniHidden = localStorage.getItem(MINI_KEY) === '0'; } catch (e) {}
+  const miniBox = document.createElement('div'); miniBox.id = 'minimapBox';
+  miniBox.innerHTML = '<button id="minimapBtn" type="button" title="Bản đồ nhỏ & la bàn — chạm để mở bản đồ (M)" aria-label="Mở bản đồ"><canvas id="minimapCv"></canvas></button><button id="minimapToggle" type="button" title="Ẩn bản đồ nhỏ" aria-label="Ẩn/hiện bản đồ nhỏ" aria-pressed="true">−</button>';
+  document.body.appendChild(miniBox);
+  const miniBtn = miniBox.querySelector('#minimapBtn'), miniCv = miniBox.querySelector('#minimapCv'), mg = miniCv.getContext('2d'), miniToggle = miniBox.querySelector('#minimapToggle');
+  const syncMiniUI = () => {
+    miniBtn.hidden = miniHidden;
+    document.body.classList.toggle('minimap-off', miniHidden);
+    miniToggle.textContent = miniHidden ? '🧭' : '−';
+    miniToggle.title = miniHidden ? 'Hiện bản đồ nhỏ & la bàn' : 'Ẩn bản đồ nhỏ';
+    miniToggle.setAttribute('aria-pressed', miniHidden ? 'false' : 'true');
+  };
+  miniBtn.onclick = () => toggle(true);
+  miniToggle.onclick = () => {
+    miniHidden = !miniHidden;
+    try { localStorage.setItem(MINI_KEY, miniHidden ? '0' : '1'); } catch (e) {}
+    syncMiniUI(); ctx.sfx && ctx.sfx('ui'); lastMini.w = 0;
+  };
+  syncMiniUI();
   const chips = [...root.querySelectorAll('.bar [data-k]')];
   const syncChips = () => chips.forEach(b => b.classList.toggle('off', !opts[b.dataset.k]));
   chips.forEach(b => b.onclick = () => { opts[b.dataset.k] = !opts[b.dataset.k]; if (b.dataset.k === 'near' && opts.near) focusMe(4); try { localStorage.setItem(OPT_KEY, JSON.stringify(opts)); } catch (e) {} syncChips(); tip = null; });
   syncChips();
 
-  // ---------- Ảnh nền (vẽ khi mở lần đầu; vẽ lại phần thị trấn khi trường tải xong) ----------
-  const base = document.createElement('canvas'); let baseTown = false, baseDone = false;
-  function buildBase() {
-    const W = Math.round((B.x1 - B.x0) * PPM), H = Math.round((B.z1 - B.z0) * PPM); base.width = W; base.height = H;
-    const b = base.getContext('2d'), img = b.createImageData(W, H), d = img.data, land = new Uint8Array(W * H);
-    const RS = ctx.school && ctx.school.RS, rgb = {}, hex = h => rgb[h] || (rgb[h] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
-    const lerp = (a, c, t) => a.map((v, i) => v + (c[i] - v) * t);
-    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+  // ---------- Ảnh nền (vẽ dần qua ctx.idle khi trường sẵn sàng; vẽ ngay nếu người chơi mở bản đồ M trước) ----------
+  const base = document.createElement('canvas'); let baseTown = false, baseDone = false, baseSt = null, baseIdleQueued = false;
+  function startBase() {
+    const W = Math.round((B.x1 - B.x0) * PPM), H = Math.round((B.z1 - B.z0) * PPM);
+    base.width = W; base.height = H;
+    const b = base.getContext('2d'), img = b.createImageData(W, H), land = new Uint8Array(W * H);
+    baseSt = { W, H, b, img, d: img.data, land, py: 0, RS: ctx.school && ctx.school.RS, rgb: {} };
+  }
+  function stepBase(rows) {
+    if (!baseSt) startBase();
+    const s = baseSt, { W, H, b, img, d, land, RS, rgb } = s;
+    const hex = h => rgb[h] || (rgb[h] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+    const end = Math.min(H, s.py + rows);
+    for (let py = s.py; py < end; py++) for (let px = 0; px < W; px++) {
       const x = B.x0 + px / PPM, z = B.z0 + py / PPM, i = py * W + px; let c;
       const p2 = RS && to2(x, z), ex = !p2 && EXTRA.find(e => !e.sea && !e.wild && x >= e.r[0] && x <= e.r[2] && z >= e.r[1] && z <= e.r[3]);
       if (p2) { let reg = 'north'; try { reg = RS.regionAt(p2[0], p2[1]); } catch (e) {} c = hex(REGION_COL[reg] || '#d8cdb5'); land[i] = 1; }
       else if (ex) { c = hex(EXTRA_COL[ex.id] || '#e6d6a8'); land[i] = 1; }
       else {
         const h = ctx.destiny && ctx.destiny.mapHide(x, z) ? -6 : ctx.terrain.heightAt(x, z);   // Rừng Thiên Định: chưa tìm ra thì chỉ là biển
-        if (h < 0.15) { const t = Math.min(1, Math.max(0, -h / 6)); c = lerp([116, 214, 205], [52, 160, 168], t); }
+        if (h < 0.15) { const t = Math.min(1, Math.max(0, -h / 6)); c = [116 + (52 - 116) * t, 214 + (160 - 214) * t, 205 + (168 - 205) * t]; }
         else if (h < 1.1 && !(flatDist(x, z) < 3 && lagoonDist(x, z) > 4)) { c = [244, 221, 156]; land[i] = 1; }
-        else { const t = Math.min(1, (h - 1.1) / 12); c = h > 13 ? [205, 186, 140] : lerp([166, 216, 115], [96, 158, 72], t); land[i] = 1; }
+        else { const t = Math.min(1, (h - 1.1) / 12); c = h > 13 ? [205, 186, 140] : [166 + (96 - 166) * t, 216 + (158 - 216) * t, 115 + (72 - 115) * t]; land[i] = 1; }
       }
       const n = ((px * 7 + py * 13) % 11) / 11 * 6 - 3; // hạt giấy nhẹ
       d[i * 4] = c[0] + n; d[i * 4 + 1] = c[1] + n; d[i * 4 + 2] = c[2] + n; d[i * 4 + 3] = 255;
     }
+    s.py = end;
+    if (s.py < H) return false;
     // viền bờ biển đậm (giống nét vẽ tay)
     for (let py = 1; py < H - 1; py++) for (let px = 1; px < W - 1; px++) {
       const i = py * W + px; if (!land[i]) continue;
@@ -91,7 +128,7 @@ body.rs-modal #bMap{display:none}`;
       const cx0 = -B.x0 * PPM, cz0 = -B.z0 * PPM, { r0, r1, rCourt, zEdge, a0, a1, tholos, tholosR } = CAMPUS_N;
       b.save(); b.beginPath(); b.moveTo(cx0 + zEdge * PPM, cz0 + zEdge * PPM); b.arc(cx0, cz0, rCourt * PPM, -Math.PI * 0.75, -Math.PI * 0.25); b.lineTo(cx0 - zEdge * PPM, cz0 + zEdge * PPM); b.closePath();
       b.fillStyle = PAL.stoneWarmL.hex; b.fill();
-      b.fillStyle = PAL.stoneCreamL.hex; b.fillRect(( -2.5 - B.x0) * PPM, (-r1 - B.z0) * PPM, 5 * PPM, (r1 + zEdge) * PPM);
+      b.fillStyle = PAL.stoneCreamL.hex; b.fillRect((-2.5 - B.x0) * PPM, (-r1 - B.z0) * PPM, 5 * PPM, (r1 + zEdge) * PPM);
       b.beginPath(); b.arc(cx0, cz0, r1 * PPM, a0, a1); b.arc(cx0, cz0, r0 * PPM, a1, a0, true); b.closePath();
       b.fillStyle = PAL.stoneCream.hex; b.fill(); b.lineWidth = 2; b.strokeStyle = PAL.roof.hex; b.stroke();
       const rm = (r0 + r1) / 2;
@@ -112,7 +149,22 @@ body.rs-modal #bMap{display:none}`;
     // sàn gỗ, bến nổi (làng nổi trên biển)
     b.fillStyle = '#b07f4e'; b.strokeStyle = '#6b4a2b'; b.lineWidth = 1;
     for (const k of ctx.decks || []) { if (ctx.destiny && ctx.destiny.mapHide(k.x0, k.z0, 1)) continue; const r = [(k.x0 - B.x0) * PPM, (k.z0 - B.z0) * PPM, (k.x1 - k.x0) * PPM, (k.z1 - k.z0) * PPM]; b.fillRect(...r); b.strokeRect(...r); }
-    baseTown = !!RS; baseDone = true;
+    baseTown = !!RS; baseDone = true; baseSt = null;
+    return true;
+  }
+  function buildBase() { if (baseSt && !baseSt.RS && ctx.school && ctx.school.RS) baseSt = null; while (!stepBase(9999)) {} }
+  function pumpBg() {
+    baseIdleQueued = false;
+    if (open) return;
+    if (!baseDone || (!baseTown && ctx.school && ctx.school.RS)) {
+      if (!baseSt) startBase();
+      stepBase(34);
+    } else if (outRow < outer.height) {
+      buildOuter(13);
+    }
+    if ((!baseDone || (!baseTown && ctx.school && ctx.school.RS) || outRow < outer.height) && ctx.idle) {
+      baseIdleQueued = true; ctx.idle(pumpBg);
+    }
   }
 
   // ---------- Nền NGOÀI KHƠI (Học viện, hải đăng, 4 vùng mới, đảo Đồi Thông): vẽ dần từ ĐÚNG độ cao thế giới (terrain.heightAt) ----------
@@ -216,10 +268,12 @@ body.rs-modal #bMap{display:none}`;
   function toggle(v = !open) {
     if (v && !open && ctx.mapHook && ctx.mapHook()) return;   // nơi khác (vd. nội thất Học viện) tự mở bản đồ riêng
     if (v === open) return; open = v; ctx.mapOpen = v; root.hidden = !v; tip = null;
+    document.body.classList.toggle('map-on', v);
     if (v) {
       ctx.sfx && ctx.sfx('ui');
       if (!baseDone || (!baseTown && ctx.school && ctx.school.RS)) buildBase();
-      placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
+      placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né
+      focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
     } else ctx.player.frozen = frozenBefore;
   }
 
@@ -256,9 +310,153 @@ body.rs-modal #bMap{display:none}`;
     if (!z || !ctx.school || !ctx.school.ready || ctx.zoneGreeted === z.id || p.y > ctx.terrain.heightAt(p.x, p.z) + 21) return;   // đang bay: aircraft.js tự báo tên khu
     ctx.zoneGreeted = z.id; ctx.toast && ctx.toast(GREET[z.id], 5500);
   }
+  // ---------- Minimap HUD + la bàn mặc định (0 cấp phát/khung, < 0,3 ms/khung) ----------
+  const MINI_POI_MAX = 5;
+  const nearPois = Array.from({ length: MINI_POI_MAX }, () => ({ x: 0, z: 0, d: 1e9, col: '#ffb84d' }));
+  let nearPoiN = 0, poiT = 0, poiLastX = 1e9, poiLastZ = 1e9;
+  let miniW = 89, miniDpr = 1;
+  const syncMiniSize = () => {
+    const mob = matchMedia('(max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape),(pointer:coarse)').matches;
+    miniW = mob ? 68 : 89;
+    miniDpr = Math.min(devicePixelRatio || 1, 2);
+    const pw = Math.round(miniW * miniDpr);
+    if (miniCv.width !== pw || miniCv.height !== pw) { miniCv.width = pw; miniCv.height = pw; }
+    lastMini.w = 0;
+  };
+  const lastMini = { x: 1e9, z: 1e9, yaw: 1e9, rot: 1e9, tx: 1e9, tz: 1e9, base: false, town: false, outRow: -1, w: 0, poiH: -1 };
+  syncMiniSize();
+  addEventListener('resize', syncMiniSize);
+
+  function scanNearPois(px, pz) {
+    nearPoiN = 0;
+    const wm = ctx.waymarks && ctx.waymarks.places;
+    const addPoi = (x, z, col) => {
+      if (ctx.destiny && ctx.destiny.mapHide(x, z, 1)) return;
+      const dx = x - px, dz = z - pz, d2 = dx * dx + dz * dz;
+      if (d2 > 233 * 233 || d2 < 9) return;
+      if (nearPoiN < MINI_POI_MAX) {
+        const s = nearPois[nearPoiN++]; s.x = x; s.z = z; s.d = d2; s.col = col;
+      } else {
+        let wi = 0; for (let i = 1; i < MINI_POI_MAX; i++) if (nearPois[i].d > nearPois[wi].d) wi = i;
+        if (d2 < nearPois[wi].d) { const s = nearPois[wi]; s.x = x; s.z = z; s.d = d2; s.col = col; }
+      }
+    };
+    if (wm) for (const v of wm.values()) addPoi(v.x, v.z, v.id && v.id.startsWith('reg-') ? '#7ee0ff' : '#ffb84d');
+    for (let i = 0; i < TEMPLES.length; i++) addPoi(TEMPLES[i].x, TEMPLES[i].z, '#ff9de2');
+  }
+
+  function drawCrop(src, x0, z0, ppm, px, pz, worldR, half, mZoom) {
+    const sw = src.width, sh = src.height;
+    const cx = (px - x0) * ppm, cz = (pz - z0) * ppm, hr = worldR * ppm;
+    const sx0 = Math.max(0, Math.floor(cx - hr)), sz0 = Math.max(0, Math.floor(cz - hr));
+    const sx1 = Math.min(sw, Math.ceil(cx + hr)), sz1 = Math.min(sh, Math.ceil(cz + hr));
+    const cw = sx1 - sx0, ch = sz1 - sz0;
+    if (cw <= 0 || ch <= 0) return;
+    const dx = ((x0 + sx0 / ppm) - px) * mZoom, dy = ((z0 + sz0 / ppm) - pz) * mZoom;
+    mg.drawImage(src, sx0, sz0, cw, ch, dx, dy, (cw / ppm) * mZoom, (ch / ppm) * mZoom);
+  }
+
+  function updateMinimap(dt) {
+    const hideMini = !!(open || ctx.photoMode || (ctx.loading && ctx.loading.veil) || (ctx.opening && ctx.opening.active) || (ctx.intro && ctx.intro.open));
+    if (miniBox.hidden !== hideMini) miniBox.hidden = hideMini;
+    if (hideMini || miniHidden) return;
+    const cl = document.body.classList;
+    if (cl.contains('rs-modal') || cl.contains('mg-on') || cl.contains('st-cut')) return;
+    const p = ctx.player && ctx.player.pos; if (!p) return;
+    if (ctx.warmed && ctx.school && ctx.school.ready && !baseIdleQueued && (!baseDone || (!baseTown && ctx.school.RS) || outRow < outer.height)) {
+      baseIdleQueued = true; ctx.idle ? ctx.idle(pumpBg) : pumpBg();
+    }
+    if ((poiT -= dt) <= 0 || Math.abs(p.x - poiLastX) > 8 || Math.abs(p.z - poiLastZ) > 8) {
+      poiT = 0.618; poiLastX = p.x; poiLastZ = p.z; scanNearPois(p.x, p.z);
+    }
+    const yaw = ctx.player.cam ? ctx.player.cam.yaw : 0, rot = ctx.player.rot || 0;
+    const tgt = ctx._navTarget || (ctx.storyNav && ctx.storyNav.tgt) || (ctx.goals && ctx.goals.next && ctx.goals.next.tgt) || null;
+    const tx = tgt ? tgt[0] : 1e9, tz = tgt ? tgt[1] : 1e9;
+    let poiH = nearPoiN;
+    for (let i = 0; i < nearPoiN; i++) poiH = (poiH * 31 + Math.round(nearPois[i].x) + Math.round(nearPois[i].z) * 7) | 0;
+    if (lastMini.w === miniW && Math.abs(p.x - lastMini.x) < 0.35 && Math.abs(p.z - lastMini.z) < 0.35 &&
+        Math.abs(yaw - lastMini.yaw) < 0.015 && Math.abs(rot - lastMini.rot) < 0.02 &&
+        tx === lastMini.tx && tz === lastMini.tz && baseDone === lastMini.base && baseTown === lastMini.town &&
+        poiH === lastMini.poiH &&
+        (outRow === lastMini.outRow || (outRow < outer.height && outRow - lastMini.outRow < 52))) return;
+    lastMini.x = p.x; lastMini.z = p.z; lastMini.yaw = yaw; lastMini.rot = rot;
+    lastMini.tx = tx; lastMini.tz = tz; lastMini.base = baseDone; lastMini.town = baseTown; lastMini.outRow = outRow; lastMini.w = miniW; lastMini.poiH = poiH;
+
+    const S = miniW, half = S * 0.5, ringW = S > 75 ? 11 : 9, mapR = half - ringW, mZoom = S > 75 ? 0.38 : 0.32;
+    const worldR = (mapR / mZoom) * 1.45, cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    mg.setTransform(miniDpr, 0, 0, miniDpr, 0, 0);
+    mg.clearRect(0, 0, S, S);
+
+    // vành la bàn nền tối trong suốt (đồng bộ #hudBar)
+    mg.beginPath(); mg.arc(half, half, half - 0.8, 0, Math.PI * 2);
+    mg.fillStyle = 'rgba(20,15,34,0.82)'; mg.fill();
+    mg.lineWidth = 1.4; mg.strokeStyle = 'rgba(255,210,63,0.55)'; mg.stroke();
+
+    // phần bản đồ tròn bên trong xoay theo camera (trên = hướng nhìn)
+    mg.save();
+    mg.beginPath(); mg.arc(half, half, mapR, 0, Math.PI * 2); mg.clip();
+    mg.fillStyle = '#3aa3a9'; mg.fillRect(half - mapR, half - mapR, mapR * 2, mapR * 2);
+    mg.translate(half, half);
+    mg.rotate(yaw);
+    mg.imageSmoothingEnabled = true;
+    if (outRow > 0) drawCrop(outer, OB.x0, OB.z0, OPPM, p.x, p.z, worldR, half, mZoom);
+    if (baseDone) drawCrop(base, B.x0, B.z0, PPM, p.x, p.z, worldR, half, mZoom);
+    const maxR2 = (mapR - 2.5) * (mapR - 2.5);
+    for (let i = 0; i < nearPoiN; i++) {
+      const q = nearPois[i], mx = (q.x - p.x) * mZoom, mz = (q.z - p.z) * mZoom;
+      if (mx * mx + mz * mz > maxR2) continue;
+      mg.beginPath(); mg.arc(mx, mz, 2.5, 0, Math.PI * 2);
+      mg.fillStyle = q.col; mg.fill();
+      mg.lineWidth = 1; mg.strokeStyle = '#140f22'; mg.stroke();
+    }
+    mg.restore();
+
+    // viền trong bản đồ + nón góc nhìn camera phía trên
+    mg.beginPath(); mg.arc(half, half, mapR, 0, Math.PI * 2);
+    mg.lineWidth = 1.1; mg.strokeStyle = 'rgba(255,243,214,0.5)'; mg.stroke();
+    mg.beginPath(); mg.moveTo(half, half);
+    mg.arc(half, half, mapR * 0.56, -Math.PI * 0.5 - 0.42, -Math.PI * 0.5 + 0.42);
+    mg.closePath(); mg.fillStyle = 'rgba(255,248,224,0.2)'; mg.fill();
+
+    // chấm đích nhiệm vụ / mục tiêu gần nhất (ghim vào mép nếu ở xa)
+    if (tx < 1e8 && tz < 1e8) {
+      const dx = tx - p.x, dz = tz - p.z;
+      let mx = (dx * cosY - dz * sinY) * mZoom, my = (dx * sinY + dz * cosY) * mZoom;
+      const md = Math.hypot(mx, my), edgeR = mapR - 2.5;
+      if (md > edgeR && md > 0) { mx = mx / md * edgeR; my = my / md * edgeR; }
+      const qx = half + mx, qy = half + my;
+      mg.beginPath(); mg.arc(qx, qy, S > 75 ? 4.4 : 3.8, 0, Math.PI * 2);
+      mg.fillStyle = '#ffd23f'; mg.fill();
+      mg.lineWidth = 1.4; mg.strokeStyle = '#3a2200'; mg.stroke();
+      mg.beginPath(); mg.arc(qx, qy, 1.3, 0, Math.PI * 2);
+      mg.fillStyle = '#fffbe6'; mg.fill();
+    }
+
+    // mũi tên người chơi ở tâm
+    mg.save(); mg.translate(half, half); mg.rotate(yaw + Math.PI - rot);
+    const ar = S > 75 ? 5.5 : 4.5;
+    mg.beginPath(); mg.moveTo(0, -ar); mg.lineTo(ar * 0.72, ar * 0.78); mg.lineTo(0, ar * 0.32); mg.lineTo(-ar * 0.72, ar * 0.78); mg.closePath();
+    mg.fillStyle = '#ff5a3c'; mg.fill(); mg.lineWidth = 1.4; mg.strokeStyle = '#fff'; mg.stroke();
+    mg.restore();
+
+    // vành la bàn B-Đ-N-T quanh minimap
+    const ringR = half - ringW * 0.52, fs = S > 75 ? 9 : 8;
+    mg.font = `900 ${fs}px system-ui`; mg.textAlign = 'center'; mg.textBaseline = 'middle';
+    const nx = half + sinY * ringR, ny = half - cosY * ringR;
+    mg.beginPath(); mg.arc(nx, ny, S > 75 ? 5.6 : 4.8, 0, Math.PI * 2);
+    mg.fillStyle = '#e04836'; mg.fill();
+    mg.fillStyle = '#fff'; mg.fillText('B', nx, ny + 0.5);
+    mg.fillStyle = '#f5e4bc';
+    mg.fillText('Đ', half + cosY * ringR, half + sinY * ringR + 0.5);
+    mg.fillText('N', half - sinY * ringR, half + cosY * ringR + 0.5);
+    mg.fillText('T', half - cosY * ringR, half - sinY * ringR + 0.5);
+  }
+
   let lastT = performance.now();
   function update() {
-    const now = performance.now(); scanDex(Math.min(0.1, (now - lastT) / 1000)); scanZone(Math.min(0.1, (now - lastT) / 1000)); lastT = now;
+    const now = performance.now(), dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+    scanDex(dt); scanZone(dt);
+    updateMinimap(dt);
     if (!open) return;
     const dpr = Math.min(devicePixelRatio, 2), w = W(), h = H();
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
@@ -332,5 +530,5 @@ body.rs-modal #bMap{display:none}`;
     g.restore(); text('B', X, Y - 40, 13, '#fff3d6'); text('Đ', X + 40, Y, 12); text('N', X, Y + 40, 12); text('T', X - 40, Y, 12);
   }
 
-  return { update, toggle, get open() { return open; }, redraw() { baseDone = false; } };
+  return { update, toggle, get open() { return open; }, redraw() { baseDone = false; baseSt = null; baseTown = false; lastMini.w = 0; } };
 }
