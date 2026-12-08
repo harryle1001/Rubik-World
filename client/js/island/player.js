@@ -232,7 +232,8 @@ export function createPlayer(ctx) {
     if (ACT) { ACT.step(dt * TR.ts); if (TR.act === ACT) vy = 0; grounded = ACT.ground !== false; }
     // LƯỚI AN TOÀN vị trí: NaN/vô cực, ra ngoài thế giới (±3 km), lọt dưới mặt đất > 3 m (không phải đang lặn/đi xe)
     // → đặt về điểm an toàn gần nhất trên đất liền (vị trí đứng vững gần nhất); không bao giờ ra biển
-    if (!Number.isFinite(pos.x + pos.y + pos.z) || Math.abs(pos.x) > 2900 || Math.abs(pos.z) > 2900 || pos.y < -50 || (!V && !(D && (D.swimming || D.diving)) && self.hover == null && pos.y < g - 3)) {
+    const maxExt = (CFG.world && CFG.world.maxExtent) || 29000;
+    if (!Number.isFinite(pos.x + pos.y + pos.z) || Math.abs(pos.x) > maxExt || Math.abs(pos.z) > maxExt || pos.y < -50 || (!V && !(D && (D.swimming || D.diving)) && self.hover == null && pos.y < g - 3)) {
       pos.copy(safe); pos.y = Math.max(safe.y, sup(safe.x, safe.z, safe.y + 1)); vel.set(0, 0, 0); vy = 0; grounded = true; slide.set(0, 0, 0); prevY = pos.y; snapCam = true; self.rescued = (self.rescued || 0) + 1;
     } else if (grounded && !V && !self.frozen && !(D && D.swimming) && g > CFG.island.waterLevel + 0.3) safe.copy(pos);
     // trượt dốc: đứng trên địa hình dốc hơn SLOPE → trượt xuống theo hướng dốc (tốc độ tăng dần theo độ dốc, mượt)

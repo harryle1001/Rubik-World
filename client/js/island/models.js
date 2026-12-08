@@ -1,32 +1,77 @@
-// models.js — Nạp model Blender (.glb) từ client/assets/models/ bằng GLTFLoader (+ Draco, Meshopt).
+// models.js — Nạp model Blender (.glb) từ client/assets/models/ qua Web Worker (+ Draco, Meshopt, KTX2) và quản lý LRU cache.
 // Quy trình làm model: xem docs/blender-glb.md
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toonify, gradientMap } from './style.js';
-import { texPlugin } from './gltf-tex.js';
+import { createWorkerPool } from './streaming/worker-pool.js';
 
-const draco = new DRACOLoader().setDecoderPath('/lib/three/examples/jsm/libs/draco/gltf/');
-const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder).register(texPlugin);   // texture trùng nội dung dùng chung · điện thoại ≤ 512 px (gltf-tex.js)
+const workerPool = createWorkerPool();
 const cache = new Map();
+const lru = new Map(); // name -> lastUsedMs
+const PINNED_RE = /^(hero-|student-|kit\/)/;
+
+export function initModelLoaders(renderer) { workerPool.init(renderer); }
+export function getWorkerPool() { return workerPool; }
+export function loadKTX2(url, opts) { return workerPool.loadKTX2(url, opts); }
+
 // lưới trong bộ đệm model dùng chung mọi bản sao → đánh dấu: dỡ khu / thoát mini game không dispose (free.js, mg/host.js)
 const share = r => { if (r) r.traverse(o => { if (o.geometry) o.geometry.userData.shared = true; for (const m of [].concat(o.material || [])) if (m) for (const k in m) { const t = m[k]; if (t && t.isTexture) t.userData.shared = true; } }); return r; };
 
-// Nạp 1 model (có cache). Trả về scene của model đã chuyển sang vật liệu toon, hoặc null nếu thiếu file.
-export function loadModel(name) {
-  if (!cache.has(name)) cache.set(name, new Promise(res => loader.load(`/assets/models/${name}.glb`, g => res(share(toonify(g.scene))), undefined, e => { console.warn('Thiếu model', name, e?.message); res(null); })));
-  return cache.get(name).then(m => m && m.clone());
+// Nạp 1 model (có cache + Web Worker). Trả về scene của model đã chuyển sang vật liệu toon, hoặc null nếu thiếu file.
+export function loadModel(name, opts = {}) {
+  lru.set(name, performance.now());
+  if (!cache.has(name)) {
+    const url = `/assets/models/${name}.glb`;
+    const p = workerPool.loadGLB(url, opts)
+      .then(({ gltf }) => share(toonify(gltf.scene)))
+      .catch(e => {
+        if (e && e.name === 'AbortError') { cache.delete(name); throw e; }
+        console.warn('Thiếu model', name, e?.message);
+        return null;
+      });
+    cache.set(name, p);
+  }
+  return cache.get(name).then(m => { lru.set(name, performance.now()); return m && m.clone(); });
+}
+
+// Dọn bớt model LRU khỏi bộ đệm khi RAM gần ngưỡng giới hạn (giữ nguyên hero/student/kit đang dùng)
+export function evictModels(keepMax = 24, inUse = null) {
+  let evicted = 0;
+  if (cache.size <= keepMax) return 0;
+  const entries = [...lru.entries()].filter(([n]) => !PINNED_RE.test(n) && !(inUse && inUse.has(n))).sort((a, b) => a[1] - b[1]);
+  for (const [name] of entries) {
+    if (cache.size <= keepMax) break;
+    const p = cache.get(name);
+    cache.delete(name);
+    lru.delete(name);
+    if (baked.has(name)) {
+      const bList = baked.get(name);
+      baked.delete(name);
+      for (const bm of bList) { if (bm.geometry && bm.geometry.dispose) bm.geometry.dispose(); }
+    }
+    if (p) p.then(r => {
+      if (!r) return;
+      r.traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+        for (const m of [].concat(o.material || [])) {
+          if (!m) continue;
+          for (const k in m) { const t = m[k]; if (t && t.isTexture && t !== gradientMap && !t.isRenderTargetTexture) t.dispose(); }
+          m.dispose && m.dispose();
+        }
+      });
+    }).catch(() => {});
+    evicted++;
+  }
+  return evicted;
 }
 
 // Rải nhiều bản sao 1 model bằng InstancedMesh (mỗi phần/vật liệu của model = 1 InstancedMesh).
 // cell > 0: chia theo ô cell×cell m (vd. 55, Fibonacci) → camera cắt bỏ ô ngoài khung hình, perf.js ẩn ô xa (chỉ số instance
 // khi đó tính trong từng ô — đừng dùng khi cần setColorAt/getMatrixAt theo chỉ số của cả danh sách).
 // userData.itemR = bán kính 1 vật lớn nhất trong mesh (perf.js dùng để ẩn vật nhỏ ở xa, tắt bóng vật < 1 m).
-export async function scatterModel(scene, name, transforms, cell = 0) {
-  const src = await loadModel(name); if (!src || !transforms.length) return [];
+export async function scatterModel(scene, name, transforms, cell = 0, opts = {}) {
+  const src = await loadModel(name, opts); if (!src || !transforms.length) return [];
   src.updateMatrixWorld(true);
   const groups = new Map();
   for (const t of transforms) { const k = cell ? Math.floor(t[0] / cell) + ',' + Math.floor(t[2] / cell) : 0; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
@@ -38,7 +83,7 @@ export async function scatterModel(scene, name, transforms, cell = 0) {
     for (const list of groups.values()) {
       const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, list.length); let sMax = 0;
       list.forEach(([x, y, z, s, ry], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix.clone().multiply(mesh.matrixWorld)); sMax = Math.max(sMax, s); });
-      im.castShadow = im.receiveShadow = true; im.userData.itemR = r0 * sMax; im.computeBoundingSphere(); im.name = 'scatter-' + name; scene.add(im); out.push(im);
+      im.castShadow = im.receiveShadow = true; im.userData.itemR = r0 * sMax; im.computeBoundingBox(); im.computeBoundingSphere(); im.name = 'scatter-' + name; if (scene) scene.add(im); out.push(im);
     }
   }
   return out;
@@ -98,8 +143,18 @@ function mergeSkinned(root) {
 // Nạp model có xương + animation (nhân vật, thú). Mỗi lần gọi trả về 1 bản sao riêng và danh sách animation.
 // merge: gộp các lưới có xương thành 1 (mergeSkinned) — chỉ cho model không cần ẩn/hiện từng phần (thú).
 const animCache = new Map();
-export function loadAnimated(name, merge = false) {
-  if (!animCache.has(name)) animCache.set(name, new Promise(res => loader.load(`/assets/models/${name}.glb`, g => { toonify(g.scene); if (merge) mergeSkinned(g.scene); share(g.scene); res(g); }, undefined, e => { console.warn('Thiếu model', name, e?.message); res(null); })));
+export function loadAnimated(name, merge = false, opts = {}) {
+  if (!animCache.has(name)) {
+    const url = `/assets/models/${name}.glb`;
+    const p = workerPool.loadGLB(url, opts)
+      .then(({ gltf }) => { toonify(gltf.scene); if (merge) mergeSkinned(gltf.scene); share(gltf.scene); return gltf; })
+      .catch(e => {
+        if (e && e.name === 'AbortError') { animCache.delete(name); throw e; }
+        console.warn('Thiếu model', name, e?.message);
+        return null;
+      });
+    animCache.set(name, p);
+  }
   return animCache.get(name).then(g => {
     if (!g) return null;
     const scene = cloneSkinned(g.scene); scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; });

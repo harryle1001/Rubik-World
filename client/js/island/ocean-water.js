@@ -25,11 +25,11 @@ export function createOceanWater(scene, { heightAt, hTex, WORLD, SX, SZ, W, WIND
     uShallow: { value: new THREE.Color('#46e3c6') }, uDeep: { value: new THREE.Color('#1688b0') }, uLight: { value: 1 },
     uSunW: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color('#fff') }, uSkyH: { value: new THREE.Color('#bfe6f6') },   // ambience.js nối với bầu trời
     uSkyT: { value: new THREE.Color('#5a9fe6') }, uSeaTint: { value: new THREE.Color('#1f7fa8') }, uMoon: { value: new THREE.Vector3(0, -1, 0) }, uNight: { value: 0 },
-    uPlayer: { value: null }, uCloudR: { value: 0 }, uWaveN: { value: state.waveN }, uAmp: { value: 1 },
+    uPlayer: { value: null }, uOrigin: { value: WIND.uOrigin.value }, uCloudR: { value: 0 }, uWaveN: { value: state.waveN }, uAmp: { value: 1 },
     uWA: { value: wa }, uWB: { value: wb },
   }]);
-  const DEPTH = `uniform sampler2D uH; uniform vec2 uMin, uSize;
-    float depthAt(vec2 p){ vec2 uv = (p - uMin) / uSize; if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) return 8.; return max(0., 8. - texture2D(uH, uv).r * 255. / 12.); }`;
+  const DEPTH = `uniform sampler2D uH; uniform vec2 uMin, uSize; uniform vec3 uOrigin;
+    float depthAt(vec2 p){ vec2 uv = (p + uOrigin.xz - uMin) / uSize; if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) return 8.; return max(0., 8. - texture2D(uH, uv).r * 255. / 12.); }`;
   const mat = new THREE.ShaderMaterial({
     defines: {}, transparent: true, fog: true, depthWrite: false,   // không ghi độ sâu: cá dưới nước (ambience.js) vẫn vẽ lên được
     uniforms: U,
@@ -109,7 +109,7 @@ export function createOceanWater(scene, { heightAt, hTex, WORLD, SX, SZ, W, WIND
           foam += smoothstep(0.8, 0.95, run) * (1. - smoothstep(0.95, 1., run)) * (1. - smoothstep(0.6, 2.6, depth)) * smoothstep(-0.4, 0.4, br + 0.2);
           float surge = 0.5 + 0.5 * sin(t * 0.9 + q.x * 0.045 + q.y * 0.035);   // đợt sóng dâng rồi rút, để lại viền bọt
           foam += smoothstep(0.14, 0., abs(depth - 0.25 - surge * 0.9)) * (1. - smoothstep(1.1, 1.5, depth)) * (0.4 + 0.6 * step(0.5, fract(q.x * 0.7 + q.y * 0.5 + t * 0.2)));
-          float pd = length(q - uPlayer.xz);
+          float pd = length(q + uOrigin.xz - uPlayer.xz);
           if (pd < 2.6 && uPlayer.y < 0.55 && uPlayer.y > -1.6) foam += smoothstep(0.7, 1., sin(pd * 5.5 - t * 4.5)) * (1. - smoothstep(0.4, 2.6, pd)) * 0.8;
         }
 #ifndef LOW
@@ -169,9 +169,11 @@ export function createOceanWater(scene, { heightAt, hTex, WORLD, SX, SZ, W, WIND
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
   const mesh = new THREE.Mesh(geo, mat); mesh.position.y = W; mesh.frustumCulled = false; mesh.name = 'ocean';
   // đi theo camera; trong/dưới nước: đổi mặt vẽ (chỉ mặt trên khi ở trên, chỉ mặt dưới khi lặn)
+  const _origin = new THREE.Vector3();
   mesh.onBeforeRender = (r, s, cam) => {
-    mesh.position.x = cam.position.x; mesh.position.z = cam.position.z; mesh.updateMatrixWorld();
-    const under = cam.position.y < waveHeight(cam.position.x, cam.position.z);
+    const wx = cam.position.x + _origin.x, wz = cam.position.z + _origin.z, wy = cam.position.y + _origin.y;
+    mesh.position.x = wx; mesh.position.z = wz; mesh.updateMatrixWorld();
+    const under = wy < waveHeight(wx, wz);
     mat.side = under ? THREE.BackSide : THREE.FrontSide;
     if (!!mat.defines.UNDER !== under) { if (under) mat.defines.UNDER = 1; else delete mat.defines.UNDER; mat.needsUpdate = true; }   // 2 chương trình riêng: shader trên mặt nước không phải gánh nhánh dưới nước
   };
@@ -207,6 +209,13 @@ export function createOceanWater(scene, { heightAt, hTex, WORLD, SX, SZ, W, WIND
     if (!!mat.defines.LOW !== low) { if (low) mat.defines.LOW = 1; else delete mat.defines.LOW; mat.needsUpdate = true; }
   }
   setQuality(0);
+  function setOrigin(o) {
+    _origin.copy(o);
+    for (let i = 0; i < N_MAX; i++) {
+      const v = WAVES[i];
+      wb[i].z = v.ph + ((v.k * (v.dx * o.x + v.dz * o.z)) % (Math.PI * 2));
+    }
+  }
   function update() { U.uAmp.value = state.amp * (1 + (PHI - 1) * WIND.uWind.value); }
-  return { mat, mesh, waveHeight, waveNormal, setQuality, update, state };
+  return { mat, mesh, waveHeight, waveNormal, setQuality, setOrigin, update, state };
 }

@@ -6,7 +6,8 @@ import { createPost } from './island/post.js';
 import { createBrightness } from './island/brightness.js';
 import { createTerrain } from './island/terrain.js';
 import { createPlayer } from './island/player.js';
-import { scatterModel } from './island/models.js';
+import { scatterModel, loadModel, initModelLoaders, getWorkerPool, evictModels } from './island/models.js';
+import { createStreaming } from './island/streaming/index.js';
 import { createTemples } from './island/temple.js';
 import { createAudio } from './island/audio.js';
 import { createNet } from './island/net.js';
@@ -24,7 +25,6 @@ import { createMounts } from './island/mounts.js';
 import { createBrooms } from './island/brooms.js';
 import { createSilverBoard } from './island/silver-board.js';
 import { KINDS } from './island/characters.js';
-import { loadModel } from './island/models.js';
 import { createPhysics } from './island/physics.js';
 import { createCollide } from './island/collide.js';
 import { createWeather } from './island/weather.js';
@@ -107,6 +107,7 @@ const loading = createLoader();
 const bootJob = loading.begin('Dựng thế giới');
 const isTrailerMode = /[?&]trailer\b/.test(location.search);
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: isTrailerMode });
+initModelLoaders(renderer);
 // MẤT NGỮ CẢNH GPU (máy quá tải bộ nhớ / driver reset): trước đây game đứng hình hoặc văng ra. Giờ: giữ ngữ cảnh (preventDefault),
 // hiện thông báo, chờ trình duyệt trả lại 4,2 s; không được thì lưu tiến độ rồi tải lại trang.
 { let lostT = 0, el = null;
@@ -131,9 +132,11 @@ const scene = new THREE.Scene();
   if (this.matrixAutoUpdate) this.updateMatrix();
   if (this.matrixWorldNeedsUpdate || force) { this.matrixWorld.copy(this.matrix); this.matrixWorldNeedsUpdate = false; force = true; }
   const ch = this.children, n = ch.length; let turn = -1;
-  for (let k = 0; k < n; k++) { const i = (rr + k) % n; if (!ch[i].visible) { turn = i; break; } }
-  if (turn >= 0) rr = turn + 1;
-  for (let i = 0; i < n; i++) { const c = ch[i]; if (c.visible || i === turn || force) c.updateMatrixWorld(force); }
+  if (!ctx._foShift) {
+    for (let k = 0; k < n; k++) { const i = (rr + k) % n; if (!ch[i].visible) { turn = i; break; } }
+    if (turn >= 0) rr = turn + 1;
+  }
+  for (let i = 0; i < n; i++) { const c = ch[i]; if (ctx._foShift ? c.visible : (c.visible || i === turn || force)) c.updateMatrixWorld(force); }
 }; }
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.2, 500);
 const sky = createSky(scene);
@@ -166,16 +169,19 @@ ctx.playerName = localStorage.getItem('island.name') || ('Bạn nhỏ ' + Math.f
 ctx.hue = +(localStorage.getItem('island.hue') || Math.floor(Math.random() * 360)); localStorage.setItem('island.hue', ctx.hue);
 ctx.heroKind = KINDS[Math.floor(ctx.hue / 30) % KINDS.length]; // học sinh (12 kiểu) theo màu đã chọn
 const player = ctx.player = createPlayer(ctx);
+const streaming = ctx.streaming = createStreaming(ctx, { workerPool: getWorkerPool(), loadModel, evictModels, buildScatter: scatterModel });
+ctx.chunkStream = streaming.chunkStream; ctx.floatingOrigin = streaming.floatingOrigin;
 createTraverse(ctx); // leo mép, nhảy rào, lội/bơi, rón rén, trượt dốc, thang, đứng trên phà/thuyền + nút theo ngữ cảnh (traverse/)
 
-// Model Blender (.glb): đá (Draco) và rùa (Meshopt) rải trên bãi cát
+// Model Blender (.glb): đá (Draco) và rùa (Meshopt) rải trên bãi cát — nạp theo chunk 110/178 m qua Web Worker
 {
   const beach = [], rocks = [];
   for (let i = 0; i < 1200 && (beach.length < 6 || rocks.length < 24); i++) {
     const a = Math.random() * 6.283, r = ISLAND_R * (0.7 + Math.random() * 0.35), x = Math.cos(a) * r, z = Math.sin(a) * r, h = terrain.heightAt(x, z);
     if (h > 0.25 && h < 1.2 && !blocked(x, z, 4)) (beach.length < 6 && i % 3 === 0 ? beach : rocks).push([x, h, z, 0.6 + Math.random() * 0.9, Math.random() * 6.28]);
   }
-  scatterModel(scene, 'rua', beach, 55); scatterModel(scene, 'da', rocks, 55);
+  streaming.chunkStream.registerScatter('rua', beach);
+  streaming.chunkStream.registerScatter('da', rocks);
   for (const [x, , z, s] of rocks) ctx.colliders.push({ x, z, r: 0.6 * s });
 }
 
@@ -284,8 +290,9 @@ document.getElementById('bMenu').onclick = () => school.menu();
   for (const [u, v] of [[-6, 5], [6, 5], [-4.5, -6], [4.5, -6]]) put('prop-crystal', ...T(u, v), 1.4, u);
   const rnd = () => { for (let k = 0; k < 30; k++) { const a = Math.random() * 6.283, r = 18 + Math.random() * 55, x = TX + Math.cos(a) * r, z = TZ + Math.sin(a) * r; if (terrain.heightAt(x, z) > 1.5 && terrain.slopeAt(x, z) < 0.6 && !blocked(x, z, 1) && !zenNoPlant(x, z, 1)) return [x, z]; } return null; };
   const tf = (n, sMin, sMax) => Array.from({ length: n }, rnd).filter(Boolean).map(([x, z]) => [x, terrain.heightAt(x, z), z, sMin + Math.random() * (sMax - sMin), Math.random() * 6.28]);
-  scatterModel(scene, 'prop-flower-red', tf(60, 0.6, 1.1), 55); scatterModel(scene, 'prop-mushroom-red', tf(30, 0.5, 0.9), 55);
-  const stumps = tf(12, 0.9, 1.3); scatterModel(scene, 'prop-stump', stumps, 55); for (const [x, , z] of stumps) ctx.colliders.push({ x, z, r: 0.5 });
+  streaming.chunkStream.registerScatter('prop-flower-red', tf(60, 0.6, 1.1));
+  streaming.chunkStream.registerScatter('prop-mushroom-red', tf(30, 0.5, 0.9));
+  const stumps = tf(12, 0.9, 1.3); streaming.chunkStream.registerScatter('prop-stump', stumps); for (const [x, , z] of stumps) ctx.colliders.push({ x, z, r: 0.5 });
 }
 
 
@@ -321,7 +328,7 @@ window.__island = ctx; Object.assign(ctx, { sky, post });
 let lastF = 0;
 function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay trailer (__trailerStep) dùng chung
   const dt = ctx.hitStop > 0 ? (ctx.hitStop -= dt0, dt0 * 0.1) : dt0; // dừng khung (hit-stop 30–60 ms, juice.js) · dt ổn định (motion.js): làm mượt khi FPS dao động, giới hạn bước
-  if (ctx.photoMode) { photo.update(dt); post.render(); stats.frame(); return; }   // 📷 chụp ảnh: thế giới đứng yên, chỉ camera tự do
+  if (ctx.photoMode) { photo.update(dt); streaming.floatingOrigin.beginRender(); try { post.render(); } finally { streaming.floatingOrigin.endRender(); } stats.frame(); return; }   // 📷 chụp ảnh: thế giới đứng yên, chỉ camera tự do
   if (!ctx.freeCam) player.update(dt); // freeCam: camera tự do để gỡ lỗi
   if (!(ctx.trailer && ctx.trailer.ready)) emotes.update(dt);
   physics.update(dt);
@@ -378,6 +385,7 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   tutorial.update(dt);
   if (ctx.intro.tick) ctx.intro.tick();   // 🎬 clip mở đầu: camera điện ảnh (sau mọi cập nhật, trước khi vẽ)
   if (ctx.trailer && ctx.trailer.ready && ctx.trailer._sceneMode) ctx.trailer.tickScene(dt);
+  streaming.update(dt);
   perf.update(dt); detail.update(dt);
   unfreezeGuard(dt);
   // biên dịch trước mọi shader của thế giới (song song nếu GPU hỗ trợ KHR_parallel_shader_compile) khi trường dựng xong
@@ -391,7 +399,10 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   if (ctx.shadowHold) renderer.shadowMap.autoUpdate = false;   // trong không gian kín (Đại sảnh phép): giữ nguyên bóng, không vẽ lại cả thế giới
   else if (CFG.isMobile) { renderer.shadowMap.autoUpdate = false; if ((ctx.shF = (ctx.shF || 0) + 1) % 2 === 1) renderer.shadowMap.needsUpdate = true; }
   else renderer.shadowMap.autoUpdate = true;
-  if (!worldMap.open && !loading.veil && !(ctx.veiled && ctx.zoneBusy > 0 && smooth.pending)) post.render(); // màn chuyển đang che khu dựng dở (feel.js): không vẽ, dồn CPU dựng khu // bản đồ / màn che lúc vào game phủ kín → không vẽ 3D (dồn CPU cho nạp nhân vật, dựng thị trấn)
+  if (!worldMap.open && !loading.veil && !(ctx.veiled && ctx.zoneBusy > 0 && smooth.pending)) {
+    streaming.floatingOrigin.beginRender();
+    try { post.render(); } finally { streaming.floatingOrigin.endRender(); }
+  } // màn chuyển đang che khu dựng dở (feel.js): không vẽ, dồn CPU dựng khu // bản đồ / màn che lúc vào game phủ kín → không vẽ 3D (dồn CPU cho nạp nhân vật, dựng thị trấn)
   worldMap.update();
   if (!(ctx.trailer && ctx.trailer.ready)) quality(dt);
   smooth.update();

@@ -26,4 +26,18 @@ export const CFG = {
   camera: { distance: 15, height: 2.6, pitch: 0.62, follow: 7 },   // camera xa + cao: nhân vật nhỏ, thấy toàn cảnh
   toon: { steps: [0.42, 0.62, 0.82, 1.0] },   // 4 bậc sáng mềm của MeshToonMaterial (bóng không quá tối)
   outline: { thickness: 0.022, ref: 13, color: '#3d2b3f' },   // viền mảnh nâu tím; dày theo khoảng cách (chuẩn ở 13 m) → đều nét trên màn hình
+  streaming: {
+    cellSize: 110,                     // ô cơ bản theo φ: round(68·φ) = 110 m
+    outerSize: 178,                    // ô/vòng ngoài theo φ: round(110·φ) = 178 m
+    loadRadius: 178,                   // bán kính nạp đủ 360° quanh camera (178 m)
+    frontRadius: 288,                  // bán kính ưu tiên phía trước camera: round(178·φ) = 288 m
+    unloadRadius: isMobile ? 398 : 466,// ngưỡng dỡ có độ trễ (hysteresis): 288+110=398 m / round(288·φ)=466 m
+    prefetchRadius: 178,               // vùng đệm nạp trước khi dịch chuyển nhanh
+    originThreshold: 2000,             // floating origin kích hoạt khi xa gốc > 2 km (2000 m)
+    maxWorkers: isMobile ? 2 : 3,      // số Web Worker nạp nền GLB/KTX2
+    mountBudgetMs: isMobile ? 2.5 : 4, // ngân sách gắn chunk mỗi khung (ms) → không giật > 50 ms
+    ramSoftMB: isMobile ? 450 : 600,   // ngưỡng bắt đầu dọn LRU cache
+    ramHardMB: isMobile ? 550 : 760,   // trần cứng giữ RAM trình duyệt điện thoại < 600 MB
+  },
+  world: { maxExtent: 29000 },         // cho phép mở rộng thế giới > 2 km với floating origin
 };

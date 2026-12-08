@@ -44,9 +44,11 @@ export function createStats(ctx) {
     const mem = performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(0) + ' MB' : '—';
     const people = (ctx.townPeople || []).filter(e => e.a).length;
     hd.innerHTML = `<b class="${cl}">${fps.toFixed(0)}</b> FPS <span class="k">· ${avg.toFixed(1)} ms (chậm nhất ${worst.toFixed(0)})</span>`;
+    const stInfo = ctx.streaming ? ctx.streaming.stats() : null;
+    const stLine = stInfo ? `<br><span class="k">Chunk / Origin</span> ${stInfo.chunk.loaded}/${stInfo.chunk.totalChunks} · (${stInfo.origin.origin[0]},${stInfo.origin.origin[2]})` : '';
     bd.innerHTML = `<span class="k">Draw call</span> ${calls}<br><span class="k">Tam giác</span> ${(tris / 1000).toFixed(0)}k<br>` +
       `<span class="k">Geometry / Texture</span> ${inf.memory.geometries} / ${inf.memory.textures}<br><span class="k">Shader</span> ${inf.programs ? inf.programs.length : '—'}<br>` +
-      `<span class="k">Bộ nhớ JS</span> ${mem}<br><span class="k">Chất lượng</span> mức ${ctx.qualityLevel || 0} · ${renderer.getPixelRatio().toFixed(2)}×<br><span class="k">Người đang vẽ</span> ${people}`;
+      `<span class="k">Bộ nhớ JS</span> ${mem}<br><span class="k">Chất lượng</span> mức ${ctx.qualityLevel || 0} · ${renderer.getPixelRatio().toFixed(2)}×<br><span class="k">Người đang vẽ</span> ${people}${stLine}`;
     // biểu đồ thời gian khung: vạch 16,7 ms (60 FPS) và 33,3 ms (30 FPS)
     const W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
     g.fillStyle = '#ffffff22'; g.fillRect(0, H - H * 16.7 / 50, W, 1); g.fillRect(0, H - H * 33.3 / 50, W, 1);
