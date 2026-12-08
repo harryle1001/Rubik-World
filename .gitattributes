@@ -1,0 +1,19 @@
+# Git LFS chỉ cho hai thư mục Unity (file mới). Game web không dùng LFS.
+phao-ham/**/*.fbx filter=lfs diff=lfs merge=lfs -text
+phao-ham/**/*.exr filter=lfs diff=lfs merge=lfs -text
+phao-ham/**/*.psd filter=lfs diff=lfs merge=lfs -text
+phao-ham/**/*.tga filter=lfs diff=lfs merge=lfs -text
+phao-ham/**/*.tif filter=lfs diff=lfs merge=lfs -text
+phao-ham/**/*.blend filter=lfs diff=lfs merge=lfs -text
+phao-ham/**/*.hdr filter=lfs diff=lfs merge=lfs -text
+phao-ham/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+phao-ham/**/*.mov filter=lfs diff=lfs merge=lfs -text
+phao-ham/**/*.wav filter=lfs diff=lfs merge=lfs -text
+phao-ham/Assets/**/nuong/**/*.png filter=lfs diff=lfs merge=lfs -text
+rubik-world-unity/**/*.fbx filter=lfs diff=lfs merge=lfs -text
+rubik-world-unity/**/*.exr filter=lfs diff=lfs merge=lfs -text
+rubik-world-unity/**/*.psd filter=lfs diff=lfs merge=lfs -text
+rubik-world-unity/**/*.tga filter=lfs diff=lfs merge=lfs -text
+rubik-world-unity/**/*.blend filter=lfs diff=lfs merge=lfs -text
+rubik-world-unity/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+rubik-world-unity/**/*.wav filter=lfs diff=lfs merge=lfs -text
