@@ -7,6 +7,7 @@
 import { createRequire } from 'module';
 import { spawn } from 'child_process';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import http from 'http';
 import { launchArgs } from './lib/launch-args.mjs';
@@ -26,8 +27,9 @@ const MODE = hasFlag('--video') ? 'video' : hasFlag('--stills') ? 'stills' : 'pr
 const PORT = +(getArg('--port', '3188'));
 const ONLY = getArg('--only', '').split(',').filter(Boolean);
 const OUT_DIR = getArg('--out', 'E:/CLAUDE CODE/san-pham-ngay/2026-12-08/rubik-3d');
-const FRAMES_DIR = getArg('--frames', 'C:/Users/Admin/.gemini/antigravity/brain/c5be449a-7451-4416-b385-c8ea9abf1740/scratch/frames');
-const PREVIEW_DIR = getArg('--preview-dir', 'C:/Users/Admin/.gemini/antigravity/brain/c5be449a-7451-4416-b385-c8ea9abf1740/scratch/preview');
+const TMP_BASE = path.join(os.tmpdir(), 'rubik3d-train-20261208');
+const FRAMES_DIR = getArg('--frames', path.join(TMP_BASE, 'frames'));
+const PREVIEW_DIR = getArg('--preview-dir', path.join(TMP_BASE, 'preview'));
 
 // 6 cảnh: mỗi cảnh 5.4 s @ 60 fps (324 khung), 5 chuyển cảnh xfade=fade 0.48 s -> tổng đúng 30.00 s (1800 khung)
 const FPS = 60;
@@ -264,8 +266,8 @@ async function setupPage(browser, { dpr = 1, hideText = false } = {}) {
 
     const camTrack = (id, u) => {
       if (id === 'station-depart') {
-        const camPts = [[130, 29, 8.2], [136, 27, 8.6], [142, 25, 9.0]].map(p => onTrack(p));
-        const lookPts = [[96, -2.5, 2.6], [102, -2.0, 2.6], [108, -1.5, 2.7]].map(p => onTrack(p));
+        const camPts = [[134, 29, 8.2], [140, 27, 8.6], [146, 25, 9.0]].map(p => onTrack(p));
+        const lookPts = [[102, -2.0, 2.6], [108, -1.8, 2.6], [114, -1.5, 2.7]].map(p => onTrack(p));
         return { cam: catmull(camPts, u), look: catmull(lookPts, u), fov: 52, playerS: 115 };
       }
       if (id === 'coastal-arch') {
@@ -506,7 +508,7 @@ async function run() {
           const t = f / FPS;
           await page.evaluate(t => {
             window.__vClock.now += 1000 / 60;
-            window.__trainRender.applyPose(t, true);
+            window.__trainRender.applyPose(t, false);
             window.__trailerStep(1 / 60);
             window.__island.scene.fog.near = 240;
             window.__island.scene.fog.far = 520;
