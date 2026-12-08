@@ -14,7 +14,7 @@ import { BLOCKS, EXTRA, blockOf2D, SPAWN, WORLD, PHI, ISLAND_R, ZONES_N, zoneAng
 import { Batch, DetailGrid, createLife, detailMats, shadowCells } from './decor.js';
 import { buildSchoolZone, rubikCube as rubikCubeReal } from './zone-school.js';
 import { buildZoneEast } from './zone-east.js';
-import { buildExtraZones, buildBoats, placePalms, placeKitCells } from './zone-extra.js';
+import { buildExtraZones, buildBoats, placePalms, placeKitCells, setKitStream } from './zone-extra.js';
 import { buildNorth, house } from './zone-north.js';
 import { buildZen } from './zone-zen.js';
 import { buildDetail as detailF } from './detail/F.js';

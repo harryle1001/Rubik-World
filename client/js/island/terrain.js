@@ -171,7 +171,7 @@ export function createTerrain(scene) {
     for (let iz = tz; iz < ez; iz++) for (let ix = tx; ix < ex; ix++) if (ix >= X || iz >= Z) { const a = iz * n + ix, b = a + n, c = b + 1, d = a + 1; I.push(a, b, d, b, c, d); }   // dải lẻ cuối ô: lưới mịn
     return I;
   }
-  { const gm = groundMat, TS = CFG.isMobile ? 55 : 89, n = NX + 1, bb = new THREE.Box3(), v = new THREE.Vector3();
+  { const gm = groundMat, TS = Math.max(20, Math.round(110 / step)), n = NX + 1, bb = new THREE.Box3(), v = new THREE.Vector3();
     for (let tz = 0; tz < NZ; tz += TS) for (let tx = 0; tx < NX; tx += TS) {
       const ex = Math.min(NX, tx + TS), ez = Math.min(NZ, tz + TS), idx = []; bb.makeEmpty();
       for (let iz = tz; iz < ez; iz++) for (let ix = tx; ix < ex; ix++) { const a = iz * n + ix, b = a + n, c = b + 1, d = a + 1; idx.push(a, b, d, b, c, d); }
@@ -365,7 +365,13 @@ export function createTerrain(scene) {
   }
   state.relayoutAll = p => { for (const L of lodSets) L.relayout(p, state.treeDist); };
   const setOrigin = v => { WIND.uOrigin.value.copy(v); };
-  return { heightAt, slopeAt, update, setOrigin, colliders, ground, waterMat, waveHeight: ocean.waveHeight, waveNormal: ocean.waveNormal, water: ocean, state, plants, trunks, nature: NAT };
+  const registerChunks = cs => {
+    if (!cs) return;
+    for (const T of groundLod) cs.registerObject(T.m);
+    for (const c of grass) cs.registerObject(c.m, Math.floor(c.x / 110), Math.floor(c.z / 110));
+    cs.evaluateChunks(true);
+  };
+  return { heightAt, slopeAt, update, setOrigin, registerChunks, colliders, ground, waterMat, waveHeight: ocean.waveHeight, waveNormal: ocean.waveNormal, water: ocean, state, plants, trunks, nature: NAT };
 }
 
 // LOD cây xa (> 89 m, Fibonacci; style-guide §5 "55–144 m: hình khối + màu"): tán = khối 20 mặt (cây tròn) / chóp 6 cạnh (thông),

@@ -20,7 +20,9 @@ import {
   chunkKey,
 } from './constants.js';
 
-const SKIP_AUTO = /^(sky|ground|seafloor|ocean|player|hero|lighthouse-light|academy-far|streak|dust|region-|academy|lighthouse|destiny)/i;
+const SKIP_AUTO = /^(sky|ground|seafloor|ocean|player|hero|lighthouse-light|academy-far|streak|dust|meadow|shore|bamboo|noel|region-snow|region-old|region-coral|region-future)/i;
+const STREAM_NAME = /^(scatter-|kit-|town-|school-|zone-|detail$|.*-detail$|site-extras|region-bridge-|region-pier-|academy-pier|academy-wand-shop|destiny-out)/i;
+const CUTOUT_KIT = /^(plant_qt_|sport_goal$)/;
 
 export function createChunkStream(ctx, opts = {}) {
   const { scene, camera, player } = ctx;
@@ -136,11 +138,20 @@ export function createChunkStream(ctx, opts = {}) {
   // Gắn object sẵn có vào ô 110 m (chỉ quản lý ẩn/hiện theo tầm + áp lực bộ nhớ, không tự ý dispose object của hệ khác)
   function registerObject(obj, cx, cz) {
     if (!obj || indexedObjs.has(obj)) return null;
-    if (cx == null || cz == null) {
-      obj.updateWorldMatrix(true, false);
+    obj.updateWorldMatrix(true, false);
+    if (obj.isMesh && obj.geometry && obj.geometry.boundingBox && obj.children.length === 0) {
+      _box.copy(obj.geometry.boundingBox).applyMatrix4(obj.matrixWorld);
+    } else {
       _box.setFromObject(obj);
-      if (_box.isEmpty()) _cen.copy(obj.position);
-      else _box.getCenter(_cen);
+    }
+    if (_box.isEmpty()) {
+      _cen.copy(obj.position);
+      obj.userData._csBounds = [_cen.x, _cen.x, _cen.z, _cen.z];
+    } else {
+      _box.getCenter(_cen);
+      obj.userData._csBounds = [_box.min.x, _box.max.x, _box.min.z, _box.max.z];
+    }
+    if (cx == null || cz == null) {
       cx = chunkCoord(_cen.x);
       cz = chunkCoord(_cen.z);
     }
@@ -152,13 +163,19 @@ export function createChunkStream(ctx, opts = {}) {
 
   function scanScene() {
     for (const obj of scene.children) {
-      if (indexedObjs.has(obj)) continue;
       const ud = obj.userData;
-      if (ud && (ud.noStream || ud.global || ud.detail)) continue;
+      if (ud && (ud.noStream || ud.global || ud.occ)) continue;
       if (obj.isLight || obj.isCamera) continue;
       if (SKIP_AUTO.test(obj.name || '')) continue;
-      // Chỉ quản lý scatter/props tĩnh hoặc node đánh dấu streamable; không động vào nhân vật/thú/xe/công trình chính
-      if (!ud?.streamable && !/^scatter-/.test(obj.name || '')) continue;
+      // Nếu mesh lớn đã được split.js tách thành _sp.kids → đăng ký từng ô con thay cho mesh cha
+      if (ud && ud._sp && Array.isArray(ud._sp.kids)) {
+        for (const kid of ud._sp.kids) {
+          if (!indexedObjs.has(kid)) registerObject(kid);
+        }
+        continue;
+      }
+      if (indexedObjs.has(obj)) continue;
+      if (!ud?.streamable && !STREAM_NAME.test(obj.name || '')) continue;
       registerObject(obj);
     }
   }
@@ -191,10 +208,18 @@ export function createChunkStream(ctx, opts = {}) {
     telemetry.ramMB = Math.round(heapMB || gpuEstMB);
     telemetry.gpuEstMB = Math.round(gpuEstMB);
 
-    const totalEst = heapMB ? Math.max(heapMB, heapMB + gpuEstMB * 0.5) : gpuEstMB;
-    if (totalEst > RAM_HARD_MB || info.geometries > 950 || info.textures > 380) memPressure = 2;
-    else if (totalEst > RAM_SOFT_MB || info.geometries > 700 || info.textures > 280) memPressure = 1;
-    else memPressure = 0;
+    const gpuSoft = CFG.isMobile ? 320 : 480, gpuHard = CFG.isMobile ? 420 : 620;
+    const gSoft = 1050, gSoftExit = 900, gHard = 1400, gHardExit = 1220;
+    const tSoft = 420, tSoftExit = 360, tHard = 520, tHardExit = 460;
+    const isHard = heapMB > RAM_HARD_MB || gpuEstMB > gpuHard || info.geometries > gHard || info.textures > tHard;
+    const isSoft = heapMB > RAM_SOFT_MB || gpuEstMB > gpuSoft || info.geometries > gSoft || info.textures > tSoft;
+    const keepHard = heapMB > RAM_HARD_MB - 40 || gpuEstMB > gpuHard - 40 || info.geometries > gHardExit || info.textures > tHardExit;
+    const keepSoft = heapMB > RAM_SOFT_MB - 40 || gpuEstMB > gpuSoft - 40 || info.geometries > gSoftExit || info.textures > tSoftExit;
+
+    if (isHard) memPressure = 2;
+    else if (memPressure === 2) { if (!keepHard) memPressure = keepSoft ? 1 : 0; }
+    else if (memPressure === 1) { if (!keepSoft) memPressure = 0; }
+    else if (isSoft) memPressure = 1;
     return { heapMB, gpuEstMB, memPressure };
   }
 
@@ -220,6 +245,21 @@ export function createChunkStream(ctx, opts = {}) {
           }
           for (const m of meshes) {
             m.userData._chunkOwned = true;
+            if (spec.shadow === false) m.castShadow = false;
+            if (spec.recolorMap && m.material && m.material.color) {
+              const hex = m.material.color.getHexString();
+              if (spec.recolorMap[hex]) {
+                m.material = m.material.clone();
+                m.material.color.set(spec.recolorMap[hex]);
+              }
+            }
+            if (spec.cutout && m.material && m.material.map && !m.material.alphaTest) {
+              m.material = m.material.clone();
+              m.material.alphaTest = 0.3;
+              m.material.side = THREE.DoubleSide;
+              m.material.needsUpdate = true;
+            }
+            if (spec.kitName) m.name = 'kit-' + spec.kitName;
             built.push(m);
           }
         } else if (spec.type === 'glb' && workerPool) {
@@ -336,7 +376,13 @@ export function createChunkStream(ctx, opts = {}) {
     telemetry.unloadsTotal++;
   }
 
-  function setChunkObjectsVisible(ch, vis) {
+  function objDist(obj, px, pz) {
+    const b = obj.userData && obj.userData._csBounds;
+    if (!b) return 1e9;
+    return Math.hypot(Math.max(b[0] - px, 0, px - b[1]), Math.max(b[2] - pz, 0, pz - b[3]));
+  }
+
+  function setChunkObjectsVisible(ch, vis, refX = 0, refZ = 0, unloadR = 0) {
     for (const obj of ch.sceneObjs) {
       if (vis) {
         if (obj.userData._csHid) {
@@ -344,6 +390,7 @@ export function createChunkStream(ctx, opts = {}) {
           delete obj.userData._csHid;
         }
       } else if (obj.visible) {
+        if (unloadR > 0 && obj.userData._csBounds && objDist(obj, refX, refZ) <= unloadR) continue;
         obj.userData._csHid = true;
         obj.visible = false;
       }
@@ -400,7 +447,7 @@ export function createChunkStream(ctx, opts = {}) {
           }
         } else {
           ch.lastSeen = t0;
-          setChunkObjectsVisible(ch, true);
+          setChunkObjectsVisible(ch, true, refX, refZ, unloadR);
           loadedCount++;
         }
       } else if (ch.state === 'loading') {
@@ -416,8 +463,8 @@ export function createChunkStream(ctx, opts = {}) {
           wantLoad.push(ch);
         } else {
           if (ch.sceneObjs.length) {
-            if (shouldLoad) setChunkObjectsVisible(ch, true);
-            else if (shouldUnload) setChunkObjectsVisible(ch, false);
+            if (shouldLoad) setChunkObjectsVisible(ch, true, refX, refZ, unloadR);
+            else if (shouldUnload) setChunkObjectsVisible(ch, false, refX, refZ, unloadR);
           }
           unloadedCount++;
         }
@@ -468,10 +515,12 @@ export function createChunkStream(ctx, opts = {}) {
     const { memPressure: mp } = estimateMemoryMB();
     if (mp === 0) return;
 
-    // Dọn bớt các chunk đã tải ở xa / ít dùng nhất (LRU) ngoài bán kính LOAD_RADIUS
+    // Dọn bớt các chunk đã tải ở xa / ít dùng nhất (LRU) ngoài bán kính giữ (không dỡ ô đang nằm trước mặt hay mới xem < 4,5 s)
+    const now = performance.now();
+    const minKeepR = mp === 2 ? LOAD_RADIUS : FRONT_RADIUS;
     const candidates = [];
     for (const ch of chunks.values()) {
-      if (ch.state === 'loaded' && ch.dist > LOAD_RADIUS) candidates.push(ch);
+      if (ch.state === 'loaded' && ch.dist > minKeepR && (now - ch.lastSeen > 4500)) candidates.push(ch);
     }
     candidates.sort((a, b) => (b.dist - a.dist) || (a.lastSeen - b.lastSeen));
     const dropN = mp === 2 ? Math.min(candidates.length, 6) : Math.min(candidates.length, 2);
@@ -488,7 +537,7 @@ export function createChunkStream(ctx, opts = {}) {
           if (spec.modelName) inUse.add(spec.modelName);
         }
       }
-      const evicted = evictModelsFn(mp === 2 ? 12 : 24, inUse);
+      const evicted = evictModelsFn(mp === 2 ? 28 : 48, inUse);
       telemetry.evictions += evicted;
     }
   }

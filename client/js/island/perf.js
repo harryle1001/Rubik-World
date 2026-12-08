@@ -90,7 +90,7 @@ export function createPerf(ctx) {
   // ---- chia khối gộp lớn thành ô (split.js): chạy dần, ≤ 2 ms/khung (lúc màn che vào game: không giới hạn) ----
   const splitQ = []; let job = null, jobO = null, lastDt = 1 / 60;
   function splitStep() {
-    const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 50 : Math.max(2, lastDt * 100);   // ≤ 1/10 thời gian khung (máy chậm vẫn chia xong trong vài giây)
+    const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 50 : 2;   // giới hạn cứng ≤ 2 ms/khung khi đang chơi → không gây khựng > 50 ms sau teleport
     while (performance.now() - t0 < B) {
       if (!job) { jobO = splitQ.shift(); if (!jobO) return; if (!jobO.parent || !jobO.userData._fz || !canSplit(jobO)) { jobO.userData._spq = 0; job = null; continue; } job = split(jobO); }
       if (job.next().done) { if (jobO.userData._sp && jobO.userData._sp.g) jobO.userData._sp.g.dispose(); else jobO.userData._spq = 0; job = null; }   // GPU: bỏ bộ đệm của hình học gốc (giữ bản CPU để hoàn lại nếu cần)

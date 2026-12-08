@@ -62,21 +62,44 @@ export function createFloatingOrigin(ctx) {
     return true;
   }
 
+  const shiftStack = [];
+  const shiftedObjs = [];
+
   function beginRender() {
     if (!syncedOrigin) syncTerrainOrigin();
     if (origin.x === 0 && origin.y === 0 && origin.z === 0) {
       shiftedNow = false;
       return;
     }
+    // Cập nhật ma trận thế giới bình thường 1 lần trước khi dịch chuyển tạm (bỏ qua vật đã đóng băng)
+    scene.updateMatrixWorld(false);
+    scene.matrixWorldAutoUpdate = false;
+
     shiftedNow = true;
     ctx._foShift = true;
     savedCam.copy(camera.position);
     camera.position.sub(origin);
     camera.updateMatrixWorld(true);
 
-    scene.position.set(-origin.x, -origin.y, -origin.z);
-    scene.updateMatrix();
-    scene.matrixWorldNeedsUpdate = true;
+    const ox = origin.x, oy = origin.y, oz = origin.z;
+    scene.position.set(-ox, -oy, -oz);
+    scene.matrix.makeTranslation(-ox, -oy, -oz);
+    scene.matrixWorld.copy(scene.matrix);
+    scene.matrixWorldNeedsUpdate = false;
+
+    // Dịch trực tiếp cột tịnh tiến matrixWorld của các node đang hiển thị — tránh duyệt updateMatrixWorld(true) 2 lần/khung
+    shiftedObjs.length = 0;
+    shiftStack.length = 0;
+    const top = scene.children;
+    for (let i = 0; i < top.length; i++) if (top[i].visible) shiftStack.push(top[i]);
+    while (shiftStack.length) {
+      const o = shiftStack.pop();
+      const e = o.matrixWorld.elements;
+      e[12] -= ox; e[13] -= oy; e[14] -= oz;
+      shiftedObjs.push(o);
+      const ch = o.children;
+      for (let i = 0; i < ch.length; i++) if (ch[i].visible) shiftStack.push(ch[i]);
+    }
 
     syncTerrainOrigin();
   }
@@ -88,10 +111,18 @@ export function createFloatingOrigin(ctx) {
     camera.position.copy(savedCam);
     camera.updateMatrixWorld(true);
 
+    const ox = origin.x, oy = origin.y, oz = origin.z;
+    for (let i = 0; i < shiftedObjs.length; i++) {
+      const e = shiftedObjs[i].matrixWorld.elements;
+      e[12] += ox; e[13] += oy; e[14] += oz;
+    }
+    shiftedObjs.length = 0;
+
     scene.position.set(0, 0, 0);
-    scene.updateMatrix();
-    scene.matrixWorldNeedsUpdate = true;
-    scene.updateMatrixWorld();
+    scene.matrix.identity();
+    scene.matrixWorld.identity();
+    scene.matrixWorldNeedsUpdate = false;
+    scene.matrixWorldAutoUpdate = true;
   }
 
   return {

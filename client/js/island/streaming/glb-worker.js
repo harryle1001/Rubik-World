@@ -58,12 +58,14 @@ async function unpackMeshoptGLB(json, binBytes) {
   const bvs = json.bufferViews || [];
   const decodedViews = new Array(bvs.length);
   let totalBin = 0;
+  let anyDecoded = false;
 
   for (let i = 0; i < bvs.length; i++) {
     const bv = bvs[i];
     const ext = bv.extensions && bv.extensions.EXT_meshopt_compression;
     let out;
     if (ext) {
+      anyDecoded = true;
       const byteOffset = ext.byteOffset || 0;
       const byteLength = ext.byteLength || 0;
       const count = ext.count;
@@ -84,6 +86,13 @@ async function unpackMeshoptGLB(json, binBytes) {
     totalBin += pad4(out.byteLength);
   }
 
+  if (!anyDecoded) {
+    if (json.extensionsUsed) {
+      json.extensionsUsed = json.extensionsUsed.filter(e => e !== 'EXT_meshopt_compression');
+      if (!json.extensionsUsed.length) delete json.extensionsUsed;
+    }
+    return { json, binBytes, meshoptDecoded: false };
+  }
   const newBin = new Uint8Array(totalBin);
   let cursor = 0;
   for (let i = 0; i < bvs.length; i++) {

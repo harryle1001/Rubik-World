@@ -72,7 +72,7 @@ export function createSchoolTown(ctx) {
         col.set([c.r, c.g, c.b], i * 3);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
-      const ground = new THREE.Mesh(geo, gmat); ground.position.set((x0 + x1) / 2, TOWN_Y, (z0 + z1) / 2); ground.receiveShadow = true; scene.add(ground);
+      const ground = new THREE.Mesh(geo, gmat); ground.name = 'town-block-' + b.id; ground.position.set((x0 + x1) / 2, TOWN_Y, (z0 + z1) / 2); ground.receiveShadow = true; scene.add(ground);
     }
 
     // va chạm tường các lớp (chừa cửa ở cạnh có dw) — phần nhìn thấy dựng ở town-buildings.js

@@ -18,7 +18,20 @@ const KIT_COL = {
   rock_large: { f2be9e: '#bdb6aa', '73eddd': '#7cc45a' }, rock_small: { f2be9e: '#c9c2b4', '73eddd': '#7cc45a' }, rock_tall: { f2be9e: '#b3ab9e', '73eddd': '#6fb85a' },
 };
 const recolored = new Map();
+const CUTOUT_KIT = /^(plant_qt_|sport_goal$)/;
+let kitStream = null;
+export function setKitStream(cs) { kitStream = cs; }
 export function placeKitCells(scene, name, list, cell = 70, opts) {
+  if (kitStream && list && list.length) {
+    kitStream.registerScatter('kit/' + name, list, {
+      shadow: opts?.shadow ?? true,
+      recolorMap: KIT_COL[name] || null,
+      cutout: CUTOUT_KIT.test(name),
+      kitName: name,
+    });
+    kitStream.evaluateChunks(true);
+    return Promise.resolve([]);
+  }
   const m = new Map();
   for (const t of list) { const k = Math.floor(t[0] / cell) + ',' + Math.floor(t[2] / cell); if (!m.has(k)) m.set(k, []); m.get(k).push(t); }
   const map = KIT_COL[name];
