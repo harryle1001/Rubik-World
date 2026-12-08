@@ -337,3 +337,9 @@ models/kit/ld_statue_horse.glb
 models/kit/ld_crystal_a.glb, ld_crystal_b.glb
   Quaternius – Ultimate RPG Pack, CC0 1.0 — https://quaternius.com/packs/ultimaterpg.html
   (Crystal1, Crystal5; căn giữa và nén Meshopt).
+
+== Màu chi tiết thú nông trại — dê & gà mái (08/12/2026) ==
+models/wild/goat.glb, models/wild/hen.glb
+  Lưới + xương/animation gốc CC0 1.0 từ OpenGameArt (đã ghi ở mục models/wild/*.glb phía trên: goat, chicken-3).
+  Ảnh concept màu chi tiết 4 góc (front, right, top, 3/4) tạo bằng Google Flow (Nano Banana Pro, bảng màu sample/palette.js, dự án bc460f3a-2567-4d1c-aa48-07a7a720c2a6) — thuộc dự án.
+  Trải UV và chiếu/nướng texture 2048×2048 WebP trên Blender 5.3 Cycles GPU qua concept3d (giữ nguyên bộ xương, hệ nút và toàn bộ clip hoạt ảnh gốc).
