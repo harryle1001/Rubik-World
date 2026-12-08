@@ -1,14 +1,28 @@
 // hlod.js — HLOD (Hierarchical Level of Detail) gộp cụm nhà / công trình xa thành 1 mesh proxy nhẹ (~15% tam giác, 1 draw call)
+// Ưu tiên nạp file .hlod.glb đã nướng sẵn bằng Blender GPU (không dựng trên CPU khi tải trang); fallback CPU chỉ khi thiếu file.
 // Chuyển mức ở ngưỡng ~110 m (68·φ) × lodScale với crossfade 262 ms (không nháy), ẩn hẳn sau sương mù (fogFar + 20 m).
 import * as THREE from 'three';
-import { gradientMap, isOutlineMat, borrowFadeMat, releaseFadeMat } from './style.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { gradientMap, isOutlineMat, borrowFadeMat, releaseFadeMat, toonify } from './style.js';
 import { getLodScale, CROSSFADE_S } from './models.js';
 
 const HLOD_DIST_DEFAULT = 110;   // ≈ 68 * φ
 const clusters = [];
-const _v = new THREE.Vector3(), _m4 = new THREE.Matrix4(), _nm = new THREE.Matrix3(), _c = new THREE.Color();
+const _m4 = new THREE.Matrix4(), _nm = new THREE.Matrix3(), _c = new THREE.Color();
 const _box = new THREE.Box3(), _sph = new THREE.Sphere();
 const _managed = new WeakSet();
+
+const draco = new DRACOLoader().setDecoderPath('/lib/three/examples/jsm/libs/draco/gltf/');
+const hlodLoader = new GLTFLoader().setDRACOLoader(draco);
+let hlodIdx = null;
+const hlodIdxPromise = (typeof window !== 'undefined' && typeof fetch === 'function')
+  ? fetch('/assets/models/hlod/hlod-index.json').then(r => (r.ok && /json/.test(r.headers.get('content-type') || '') ? r.json() : {})).catch(() => ({}))
+  : Promise.resolve({});
+hlodIdxPromise.then(j => { hlodIdx = j || {}; });
+export const hlodReady = hlodIdxPromise;
+const pendingHlodLoads = new Set();
+export function waitHlodLoads() { return Promise.all([...pendingHlodLoads]); }
 
 export function isHlodManaged(o) { return _managed.has(o); }
 
@@ -108,15 +122,64 @@ function buildProxyGeometry(meshes, cellStep) {
   return geo;
 }
 
+function removeClusterAt(idx) {
+  const c = clusters[idx];
+  finishClusterFade(c);
+  if (c.proxy && c.proxy.parent) c.proxy.parent.remove(c.proxy);
+  if (c.proxy && c.proxy.geometry) c.proxy.geometry.dispose();
+  if (c.proxyMat) c.proxyMat.dispose();
+  clusters.splice(idx, 1);
+}
+
+export function unregisterHlodCluster(name) {
+  for (let i = clusters.length - 1; i >= 0; i--) {
+    if (clusters[i].name === name) removeClusterAt(i);
+  }
+}
+
+function attachProxyObj(entry, proxyObj, scene, source, initMs) {
+  let proxyMesh = null;
+  proxyObj.traverse(o => { if (!proxyMesh && o.isMesh) proxyMesh = o; });
+  if (!proxyMesh) return;
+  if (proxyObj !== proxyMesh) {
+    proxyMesh.geometry.applyMatrix4(proxyMesh.matrixWorld);
+  }
+  const baseMat = new THREE.MeshToonMaterial({
+    name: 'hlod-' + entry.name,
+    color: 0xffffff,
+    vertexColors: !!proxyMesh.geometry.attributes.color,
+    map: proxyMesh.material?.map || null,
+    gradientMap,
+  });
+  const proxy = new THREE.Mesh(proxyMesh.geometry, baseMat);
+  proxy.name = 'hlod-' + entry.name;
+  proxy.castShadow = false;
+  proxy.receiveShadow = false;
+  proxy.visible = entry.state === 1;
+  proxy.matrixAutoUpdate = false;
+  proxy.userData.noCollide = true;
+  proxy.userData.noSplit = true;
+  proxy.userData.isHlod = true;
+  scene.add(proxy);
+  entry.proxy = proxy;
+  entry.proxyMat = baseMat;
+  entry.proxyTris = ((proxy.geometry.index ? proxy.geometry.index.count : proxy.geometry.attributes.position.count) / 3) | 0;
+  entry.source = source;
+  entry.initMs = +initMs.toFixed(2);
+}
+
 /**
  * Đăng ký 1 cụm công trình vào hệ thống HLOD.
- * @param {string} name Tên cụm (vd. 'town-eastC', 'zone-zen', 'alley')
+ * @param {string} name Tên cụm (vd. 'town-eastC', 'zone-zen', 'alley-buildings')
  * @param {THREE.Object3D|THREE.Object3D[]} target Root hoặc mảng mesh thuộc cụm
  * @param {{ scene: THREE.Scene, dist?: number, maxRadius?: number, minTris?: number }} opts
  */
 export function registerHlodCluster(name, target, opts = {}) {
+  const tStart = performance.now();
   const scene = opts.scene;
   if (!scene || !target) return null;
+  unregisterHlodCluster(name);
+
   const list = Array.isArray(target) ? target : [target];
   const meshes = [];
   for (const root of list) {
@@ -132,54 +195,98 @@ export function registerHlodCluster(name, target, opts = {}) {
   }
   if (!meshes.length) return null;
 
-  _box.makeEmpty();
-  let origTris = 0;
-  for (const m of meshes) {
-    m.updateWorldMatrix(true, false);
-    const g = sourceGeo(m);
-    if (!g.boundingBox) g.computeBoundingBox();
-    _box.union(g.boundingBox.clone().applyMatrix4(m.matrixWorld));
-    origTris += ((g.index ? g.index.count : g.attributes.position.count) / 3) | 0;
-  }
-  if (_box.isEmpty() || origTris < (opts.minTris || 250)) return null;
-
-  _box.getBoundingSphere(_sph);
-  const maxR = opts.maxRadius || 125;
-  if (_sph.radius > maxR) return null;   // lưới phủ toàn đảo: để split.js xử lý từng ô thay vì gộp cả đảo
-
-  const step = opts.cellStep || Math.max(0.85, Math.min(2.618, _sph.radius / 21));
-  const geo = buildProxyGeometry(meshes, step);
-  if (!geo) return null;
-
-  const baseMat = new THREE.MeshToonMaterial({ name: 'hlod-' + name, color: 0xffffff, vertexColors: true, gradientMap });
-  const proxy = new THREE.Mesh(geo, baseMat);
-  proxy.name = 'hlod-' + name;
-  proxy.castShadow = false;
-  proxy.receiveShadow = false;
-  proxy.visible = false;
-  proxy.matrixAutoUpdate = false;
-  proxy.userData.noCollide = true;
-  proxy.userData.noSplit = true;
-  proxy.userData.isHlod = true;
-  scene.add(proxy);
-
   for (const m of meshes) _managed.add(m);
-  const proxyTris = ((geo.index ? geo.index.count : geo.attributes.position.count) / 3) | 0;
   const entry = {
     name,
     meshes,
     origMats: meshes.map(m => m.material),
-    proxy,
-    proxyMat: baseMat,
-    center: _sph.center.clone(),
-    radius: _sph.radius,
+    origVis: meshes.map(m => m.visible),
+    proxy: null,
+    proxyMat: null,
+    center: new THREE.Vector3(),
+    radius: 0,
     dist: opts.dist || HLOD_DIST_DEFAULT,
-    origTris,
-    proxyTris,
+    origTris: 0,
+    proxyTris: 0,
     state: 0, // 0: chi tiết, 1: HLOD proxy, 2: ẩn sau sương
     fade: null,
+    source: 'pending',
+    initMs: +(performance.now() - tStart).toFixed(2),
   };
+
+  const setupCpuFallback = () => {
+    const t0 = performance.now();
+    _box.makeEmpty();
+    let origTris = 0;
+    for (const m of meshes) {
+      m.updateWorldMatrix(true, false);
+      const g = sourceGeo(m);
+      if (!g.boundingBox) g.computeBoundingBox();
+      _box.union(g.boundingBox.clone().applyMatrix4(m.matrixWorld));
+      origTris += ((g.index ? g.index.count : g.attributes.position.count) / 3) | 0;
+    }
+    if (_box.isEmpty() || origTris < (opts.minTris || 250)) { unregisterHlodCluster(name); return; }
+    _box.getBoundingSphere(_sph);
+    const maxR = opts.maxRadius || 125;
+    if (_sph.radius > maxR) { unregisterHlodCluster(name); return; }
+    const step = opts.cellStep || Math.max(0.85, Math.min(2.618, _sph.radius / 21));
+    const geo = buildProxyGeometry(meshes, step);
+    if (!geo) { unregisterHlodCluster(name); return; }
+    entry.center.copy(_sph.center);
+    entry.radius = _sph.radius;
+    entry.origTris = origTris;
+    const baseMat = new THREE.MeshToonMaterial({ name: 'hlod-' + name, color: 0xffffff, vertexColors: true, gradientMap });
+    const proxy = new THREE.Mesh(geo, baseMat);
+    proxy.name = 'hlod-' + name;
+    proxy.castShadow = false;
+    proxy.receiveShadow = false;
+    proxy.visible = entry.state === 1;
+    proxy.matrixAutoUpdate = false;
+    proxy.userData.noCollide = true;
+    proxy.userData.noSplit = true;
+    proxy.userData.isHlod = true;
+    scene.add(proxy);
+    entry.proxy = proxy;
+    entry.proxyMat = baseMat;
+    entry.proxyTris = ((geo.index ? geo.index.count : geo.attributes.position.count) / 3) | 0;
+    entry.source = 'cpu-fallback';
+    entry.initMs = +(performance.now() - t0).toFixed(2);
+  };
+
+  const initFromIndex = (idx) => {
+    const meta = idx && idx[name];
+    if (!meta || !meta.file) { setupCpuFallback(); return; }
+    entry.center.set(meta.center[0], meta.center[1], meta.center[2]);
+    entry.radius = meta.radius;
+    entry.origTris = meta.origTris || 0;
+    entry.proxyTris = meta.proxyTris || 0;
+    entry.source = 'glb-blender';
+    const p = new Promise(resolve => {
+      const tL = performance.now();
+      hlodLoader.load(`/assets/models/hlod/${meta.file}`, gltf => {
+        if (!clusters.includes(entry)) { resolve(); return; }
+        toonify(gltf.scene);
+        gltf.scene.updateMatrixWorld(true);
+        attachProxyObj(entry, gltf.scene, scene, 'glb-blender', performance.now() - tL);
+        resolve();
+      }, undefined, () => {
+        if (clusters.includes(entry)) setupCpuFallback();
+        resolve();
+      });
+    });
+    pendingHlodLoads.add(p);
+    p.finally(() => pendingHlodLoads.delete(p));
+  };
+
   clusters.push(entry);
+  if (hlodIdx) initFromIndex(hlodIdx);
+  else {
+    const p = hlodIdxPromise.then(idx => {
+      if (clusters.includes(entry)) initFromIndex(idx);
+    });
+    pendingHlodLoads.add(p);
+    p.finally(() => pendingHlodLoads.delete(p));
+  }
   return entry;
 }
 
@@ -194,12 +301,12 @@ function finishClusterFade(c) {
   if (!c.fade) return;
   const f = c.fade;
   for (let i = 0; i < c.meshes.length; i++) setMeshMat(c.meshes[i], c.origMats[i]);
-  c.proxy.material = c.proxyMat;
+  if (c.proxy) c.proxy.material = c.proxyMat;
   for (const e of f.entries) releaseFadeMat(e);
   const showDetail = c.state === 0;
   const showProxy = c.state === 1;
-  for (const m of c.meshes) m.visible = showDetail;
-  c.proxy.visible = showProxy;
+  for (let i = 0; i < c.meshes.length; i++) c.meshes[i].visible = showDetail ? c.origVis[i] : false;
+  if (c.proxy) c.proxy.visible = showProxy;
   c.fade = null;
 }
 
@@ -207,8 +314,10 @@ export function updateHlod(camPos, dt = 0.016, fogFar = 300) {
   if (!clusters.length) return;
   const s = getLodScale();
   const cullFar = fogFar + 20;
-  for (let i = 0; i < clusters.length; i++) {
+  for (let i = clusters.length - 1; i >= 0; i--) {
     const c = clusters[i];
+    if (!c.meshes.some(m => m.parent)) { removeClusterAt(i); continue; }
+    if (!c.proxy) continue;
     if (c.fade) {
       c.fade.t = Math.min(1, c.fade.t + dt / CROSSFADE_S);
       const t = c.fade.t;
@@ -233,7 +342,7 @@ export function updateHlod(camPos, dt = 0.016, fogFar = 300) {
     if ((prev === 0 && target === 1) || (prev === 1 && target === 0)) {
       const entries = [], inE = [], outE = [];
       const toProxy = target === 1;
-      for (const m of c.meshes) m.visible = true;
+      for (let k = 0; k < c.meshes.length; k++) c.meshes[k].visible = c.origVis[k];
       c.proxy.visible = true;
 
       const pEntry = borrowFadeMat(c.proxyMat, toProxy ? 1 : -1);
@@ -243,6 +352,7 @@ export function updateHlod(camPos, dt = 0.016, fogFar = 300) {
         (toProxy ? inE : outE).push(pEntry);
       }
       for (let k = 0; k < c.meshes.length; k++) {
+        if (!c.origVis[k]) continue;
         const bm = c.origMats[k];
         if (!bm || Array.isArray(bm)) continue;
         const me = borrowFadeMat(bm, toProxy ? -1 : 1);
@@ -254,16 +364,20 @@ export function updateHlod(camPos, dt = 0.016, fogFar = 300) {
       }
       c.fade = { t: 0, entries, inE, outE };
     } else {
-      for (const m of c.meshes) m.visible = (target === 0);
+      for (let k = 0; k < c.meshes.length; k++) c.meshes[k].visible = (target === 0) ? c.origVis[k] : false;
       c.proxy.visible = (target === 1);
     }
   }
 }
 
+export function _getHlodClusters() { return clusters; }
+
 export function hlodStats() {
   return clusters.map(c => ({
     name: c.name,
     state: c.state,
+    source: c.source,
+    initMs: c.initMs,
     meshes: c.meshes.length,
     origTris: c.origTris,
     proxyTris: c.proxyTris,

@@ -60,4 +60,5 @@ for (const [name, [x, z], yaw, pitch, dist] of spots) {
 }
 console.table(rows);
 console.log(errors.length ? 'LỖI CONSOLE:\n' + errors.join('\n') : 'Không lỗi console');
+if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify({ rows, net, tFirst, tLoad, errors }, null, 2));
 await browser.close();

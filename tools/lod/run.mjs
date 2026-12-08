@@ -19,6 +19,7 @@ const arg = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('
 const ONLY = arg('only') ? new Set(arg('only').split(',')) : null;
 const WORKERS = Math.max(1, Math.min(12, +(arg('workers') || 6)));
 const VRAM = +(arg('vram') || 1);
+const CARD = arg('card') || '1080';
 const FORCE = process.argv.includes('--force');
 const NO_BAKE = process.argv.includes('--no-bake');
 const NO_GPU_CHAY = process.argv.includes('--no-gpu-chay');
@@ -69,7 +70,7 @@ function runOneJob(jb) {
     const blenderArgs = ['-b', '--factory-startup', '--python', PY, '--', jb.src, jb.lod1, jb.lod2, ...(NO_BAKE ? ['--no-bake'] : [])];
     const cmd = (!NO_GPU_CHAY && fs.existsSync(GPU_CHAY)) ? process.execPath : BLENDER;
     const args = (!NO_GPU_CHAY && fs.existsSync(GPU_CHAY))
-      ? [GPU_CHAY, '--vram', String(VRAM), '--ten', `r3-lod:${jb.rel}`, '--', BLENDER, ...blenderArgs]
+      ? [GPU_CHAY, '--card', CARD, '--vram', String(VRAM), '--ten', `r3-lod:${jb.rel}`, '--', BLENDER, ...blenderArgs]
       : blenderArgs;
     const p = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     let buf = '', err = '';

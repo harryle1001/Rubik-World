@@ -6,7 +6,9 @@ import { createPost } from './island/post.js';
 import { createBrightness } from './island/brightness.js';
 import { createTerrain } from './island/terrain.js';
 import { createPlayer } from './island/player.js';
-import { scatterModel, setLodScale } from './island/models.js';
+import { scatterModel, setLodScale, lodReady } from './island/models.js';
+import { warmFadeShaders } from './island/style.js';
+import { hlodReady, waitHlodLoads } from './island/hlod.js';
 import { createTemples } from './island/temple.js';
 import { createAudio } from './island/audio.js';
 import { createNet } from './island/net.js';
@@ -306,8 +308,18 @@ window.__trailerStepScene = (sceneId, localT, dt = 1 / 60) => {
   stepOneFrame(dt);
 };
 }
-function warm() {
-  const rt = renderer.getRenderTarget(); renderer.setRenderTarget(post.composer.readBuffer); let pw; try { const mats = renderer.compile(scene, camera); pw = new Promise(res => { const chk = () => { for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); } if (mats.size) setTimeout(chk, 10); else res(); }; chk(); }); } catch (e) { pw = Promise.resolve(); }   // như compileAsync nhưng bỏ qua vật liệu bị huỷ giữa chừng (three: currentProgram undefined → lỗi isReady) renderer.setRenderTarget(rt);
+async function warm() {
+  await Promise.all([lodReady, hlodReady]);
+  await waitHlodLoads().catch(() => {});
+  const rt = renderer.getRenderTarget();
+  renderer.setRenderTarget(post.composer.readBuffer);
+  let pw;
+  try {
+    const mats = renderer.compile(scene, camera);
+    warmFadeShaders(renderer, camera, scene);   // biên dịch trước biến thể |lodfade và |lodinstfade → không giật khung lần đầu đổi LOD
+    pw = new Promise(res => { const chk = () => { for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); } if (mats.size) setTimeout(chk, 10); else res(); }; chk(); });
+  } catch (e) { pw = Promise.resolve(); }
+  renderer.setRenderTarget(rt);
   // biên dịch với render target hậu kỳ (đúng biến thể shader); tải sẵn texture lên GPU (biển chữ canvas, model): lần đầu vật vào khung hình không phải chờ tải ảnh
   const T = new Set(); scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) T.add(v); } });
   for (const t of T) renderer.initTexture(t);
@@ -426,12 +438,13 @@ function applyQuality() {
   // MSAA: điện thoại mức 1 chỉ bật khi GPU có WEBGL_multisampled_render_to_texture (khử răng cưa ngay trong ô nhớ của GPU, gần như miễn phí);
   // không có (iPhone…) thì mẫu phụ ghi ra bộ nhớ + bước gộp → đo: chiếm ~48 % thời gian khung → bỏ, làm nét bù (ambience.js)
   post.setMSAA(L >= 2 || (L === 1 && CFG.isMobile && !cheapMSAA) ? 0 : CFG.quality.msaa);
-  terrain.state.grassDist = base.grass * (L >= 2 ? 0.6 : 1); terrain.state.treeDist = base.tree * (L >= 2 ? 0.7 : 1); terrain.state.shadows = L < 3; terrain.state.relayoutAll(player.pos);
+  terrain.state.grassDist = base.grass * (L >= 2 ? 0.6 : 1); terrain.state.treeDist = base.tree * (L >= 2 ? 0.7 : 1); terrain.state.shadows = L < 3;
   const ss = L >= 2 ? 512 : CFG.quality.shadowSize; if (sky.sun.shadow.mapSize.x !== ss) { sky.sun.shadow.mapSize.set(ss, ss); sky.sun.shadow.map?.dispose(); sky.sun.shadow.map = null; }
   if (renderer.shadowMap.enabled !== (L < 3)) { renderer.shadowMap.enabled = L < 3; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }
   ctx.qualityLevel = L; terrain.water.setQuality(L);   // máy yếu: ít lớp sóng hơn
   ctx.perfScale = [1, 1, 0.786, 0.618][L];   // perf.js: vật nhỏ ẩn sớm hơn ở mức thấp (1/√φ, 1/φ)
   setLodScale([1, 0.786, 0.618, 0.382][L]);   // models.js: nhân khoảng cách LOD (26 / 68 / 178 m) theo mức chất lượng
+  terrain.state.relayoutAll(player.pos);
 }
 // mỗi 0,5 s: FPS = 1000 / trung vị thời gian khung (khung khựng lẻ không làm hạ chất lượng)
 let tq = 0, tPrev = 0; const dts = [];

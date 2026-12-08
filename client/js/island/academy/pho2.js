@@ -4,7 +4,7 @@
 // 8 tiệm mới (thiết kế nguyên bản) có chủ tiệm + câu đố nhỏ, đèn lồng, mặt đường đá cuội ambientCG (CC0), biển tiệm gộp atlas.
 import * as THREE from 'three';
 import { loadModel } from '../models.js';
-import { registerHlodCluster } from '../hlod.js';
+import { registerHlodCluster, unregisterHlodCluster } from '../hlod.js';
 import { loadHero, STUDENTS } from '../characters.js';
 import { toon } from '../style.js';
 import { signBoard } from './guide.js';
@@ -114,7 +114,7 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
     built = { g, boxes, keepers, doors };
     registerHlodCluster('pho2-buildings', g, { scene: ctx.scene, dist: 110, maxRadius: 160 });
   }
-  function unbuild() { if (!built) return; ctx.scene.remove(built.g); built.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); freeAll(built.g); for (const b of built.boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); } built = null; }
+  function unbuild() { if (!built) return; unregisterHlodCluster('pho2-buildings'); ctx.scene.remove(built.g); built.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); freeAll(built.g); for (const b of built.boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); } built = null; }
   let cool = 0, top = null, topT = 0;
   (ctx.shopDoors = ctx.shopDoors || {}).pho2 = () => (built ? built.doors : []);   // cửa vào trong tiệm (shop-rooms.js)
   function doJob(k) {

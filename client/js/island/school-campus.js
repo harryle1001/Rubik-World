@@ -8,6 +8,7 @@ import { PHI, PI, TOWN_Y, CAMPUS_N, campusDist, BLOCKS } from './layout.js';
 import { MOD, floorY, roofRise, PAL, matV, glassMatV, shade } from './standard.js';
 import { Batch } from './academy/geo.js';
 import { scatterModel } from './models.js';
+import { registerHlodCluster } from './hlod.js';
 import { applyBaked } from './baked.js';
 import { toon } from './style.js';
 
@@ -593,11 +594,12 @@ export function createSchoolCampus(ctx) {
     mesh.name = name; mesh.castShadow = shadow; mesh.receiveShadow = true;
     group.add(mesh); return mesh;
   };
-  addMesh(bEx, 'school-campus-exedra', true);
-  addMesh(bArch, 'school-campus-arch', true);
-  addMesh(bTho, 'school-campus-tholos', true);
+  const mEx = addMesh(bEx, 'school-campus-exedra', true);
+  const mArch = addMesh(bArch, 'school-campus-arch', true);
+  const mTho = addMesh(bTho, 'school-campus-tholos', true);
   addMesh(bCrt, 'school-campus-court', false);
   const gm = addMesh(bGlass, 'school-campus-glass', false, glassMatV()); if (gm) gm.userData.noCollide = true;
+  registerHlodCluster('school-campus', [mEx, mArch, mTho].filter(Boolean), { scene });
 
   addInst(group, makeColumnGeo(H1, 0.34, false), colsIonic, 'school-campus-cols-ionic', true, 2.8);
   addInst(group, makeBalusterGeo(), balusters, 'school-campus-balusters', false, 0.45);

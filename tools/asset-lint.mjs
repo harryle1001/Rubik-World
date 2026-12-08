@@ -65,12 +65,22 @@ function analyse(file) {
 }
 
 // ---- chạy ----
-const files = []; (function scan(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) scan(p); else if (e.name.endsWith('.glb') && !/\.(lod[12]|hlod)\.glb$/i.test(e.name)) files.push(p); } })(MODELS);
+const files = [], derived = [];
+(function scan(d) {
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) scan(p);
+    else if (e.name.endsWith('.glb')) {
+      if (/\.(lod[12]|hlod)\.glb$/i.test(e.name)) derived.push(p);
+      else files.push(p);
+    }
+  }
+})(MODELS);
 const rel = f => path.relative(path.join(ROOT, 'client/assets'), f).split(path.sep).join('/');
 const first = !fs.existsSync(MANIFEST);   // lập lần đầu: mọi model hiện có = model cũ (cu:true)
 const man = first ? { _ghi_chu: '', models: {} } : JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
 const baseline = process.argv.includes('--baseline'), asJson = process.argv.includes('--json');
-const errs = [], warns = [], rows = {};
+const errs = [], warns = [], rows = {}, derivedRows = {};
 for (const f of files) { const k = rel(f); let a; try { a = analyse(f); } catch (e) { errs.push(`${k}: đọc lỗi (${e.message})`); continue; } rows[k] = a;
   const old = man.models[k], isOld = old && old.cu;
   if (first) { man.models[k] = { ...a, cu: true }; continue; }
@@ -85,15 +95,32 @@ for (const f of files) { const k = rel(f); let a; try { a = analyse(f); } catch 
     if (baseline && errs.length === e0) man.models[k] = { ...old, ...a, cu: false };
   } else if (old.sz !== a.sz) { if (baseline) man.models[k] = { ...old, ...a }; else warns.push(`${k}: file cũ đã đổi (${old.kb} → ${a.kb} KB) — chạy --baseline nếu cố ý`); }
 }
+// Kiểm tra mọi file dẫn xuất .lod1.glb, .lod2.glb, .hlod.glb (hợp lệ, dung lượng, số tam giác không vượt gốc/ngân sách)
+for (const f of derived) {
+  const k = rel(f);
+  let a; try { a = analyse(f); } catch (e) { errs.push(`${k}: đọc lỗi (${e.message})`); continue; }
+  derivedRows[k] = a;
+  if (a.kb > BUDGET.kb) errs.push(`${k}: ${a.kb} KB > ${BUDGET.kb}`);
+  if (/\.hlod\.glb$/i.test(k)) {
+    if (a.tris > BUDGET.trisHouse) errs.push(`${k}: ${a.tris} tam giác > ${BUDGET.trisHouse}`);
+    if (a.mats > BUDGET.mats) errs.push(`${k}: ${a.mats} vật liệu > ${BUDGET.mats}`);
+  } else {
+    const parent = rows[k.replace(/\.lod[12]\.glb$/i, '.glb')];
+    const maxMats = parent ? Math.max(BUDGET.mats, parent.mats) : BUDGET.mats;
+    if (a.mats > maxMats) errs.push(`${k}: ${a.mats} vật liệu > ${maxMats}`);
+    if (parent && a.tris > parent.tris) errs.push(`${k}: ${a.tris} tam giác > gốc ${parent.tris}`);
+    if (!parent && a.tris > BUDGET.trisHouse) errs.push(`${k}: ${a.tris} tam giác > ${BUDGET.trisHouse}`);
+  }
+}
 if (first) man._ghi_chu = 'Sinh bởi tools/asset-lint.mjs. cu:true = model có trước nâng cấp đồ hoạ (giữ nguyên, không bắt sửa). Model mới: thêm "nguon" + "giay_phep": "CC0" rồi chạy --baseline.';
 for (const k of Object.keys(man.models)) if (!rows[k] && !errs.some(e => e.startsWith(k))) warns.push(`${k}: có trong manifest nhưng không còn file`);
 if (baseline || first) fs.writeFileSync(MANIFEST, JSON.stringify(man, null, 1) + '\n');
 
-const all = Object.values(rows), sum = (f) => all.reduce((s, a) => s + f(a), 0);
+const all = Object.values(rows), derAll = Object.values(derivedRows), sum = (arr, fn) => arr.reduce((s, a) => s + fn(a), 0);
 const over = all.filter(a => a.tris > BUDGET.trisHouse).length, tex = all.filter(a => a.tex).length, offPal = all.filter(a => !a.tex && a.dPal > BUDGET.dPal).length;
-if (asJson) console.log(JSON.stringify({ files: all.length, errs, warns }, null, 1));
+if (asJson) console.log(JSON.stringify({ files: all.length, derived: derAll.length, errs, warns }, null, 1));
 else {
-  console.log(`asset-lint: ${all.length} model · ${Math.round(sum(a => a.kb) / 1024)} MB · ${sum(a => a.tris).toLocaleString('vi')} tam giác · ${tex} có texture · ${offPal} lệch màu PAL > ${BUDGET.dPal} · ${over} > ${BUDGET.trisHouse} tam giác`);
+  console.log(`asset-lint: ${all.length} model gốc (${Math.round(sum(all, a => a.kb) / 1024)} MB · ${sum(all, a => a.tris).toLocaleString('vi')} tam giác) + ${derAll.length} LOD/HLOD (${Math.round(sum(derAll, a => a.kb) / 1024)} MB · ${sum(derAll, a => a.tris).toLocaleString('vi')} tam giác) · ${tex} có texture · ${offPal} lệch màu PAL > ${BUDGET.dPal} · ${over} > ${BUDGET.trisHouse} tam giác`);
   if (baseline) console.log(`đã ghi ${path.relative(ROOT, MANIFEST)} (${Object.keys(man.models).length} mục)`);
   for (const w of warns.slice(0, 20)) console.log('  ! ' + w);
   for (const e of errs) console.log('  ✗ ' + e);

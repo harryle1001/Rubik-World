@@ -1,0 +1,194 @@
+{
+  "airport": {
+    "file": "airport.hlod.glb",
+    "center": [
+      157.685,
+      9.195,
+      156.672
+    ],
+    "radius": 63.483,
+    "origTris": 2912,
+    "proxyTris": 446,
+    "kb": 8
+  },
+  "airport-tower": {
+    "file": "airport-tower.hlod.glb",
+    "center": [
+      103.985,
+      13.272,
+      144.985
+    ],
+    "radius": 12.677,
+    "origTris": 1276,
+    "proxyTris": 204,
+    "kb": 6
+  },
+  "destiny-out": {
+    "file": "destiny-out.hlod.glb",
+    "center": [
+      -150.226,
+      5.546,
+      -163.685
+    ],
+    "radius": 26.193,
+    "origTris": 299,
+    "proxyTris": 120,
+    "kb": 5
+  },
+  "school-campus": {
+    "file": "school-campus.hlod.glb",
+    "center": [
+      0,
+      14.049,
+      -67.204
+    ],
+    "radius": 54.086,
+    "origTris": 27856,
+    "proxyTris": 4648,
+    "kb": 71
+  },
+  "shops5-shells": {
+    "file": "shops5-shells.hlod.glb",
+    "center": [
+      -106.291,
+      4.525,
+      41.999
+    ],
+    "radius": 23.897,
+    "origTris": 1162,
+    "proxyTris": 706,
+    "kb": 9
+  },
+  "station-marquise": {
+    "file": "station-marquise.hlod.glb",
+    "center": [
+      -215.63,
+      5.57,
+      -100.248
+    ],
+    "radius": 4.09,
+    "origTris": 660,
+    "proxyTris": 120,
+    "kb": 4
+  },
+  "temple-extra": {
+    "file": "temple-extra.hlod.glb",
+    "center": [
+      -159.021,
+      6.553,
+      -159.021
+    ],
+    "radius": 13.704,
+    "origTris": 2736,
+    "proxyTris": 399,
+    "kb": 13
+  },
+  "temple-extra-glow": {
+    "file": "temple-extra-glow.hlod.glb",
+    "center": [
+      -153.598,
+      5.575,
+      -153.598
+    ],
+    "radius": 5.263,
+    "origTris": 256,
+    "proxyTris": 120,
+    "kb": 2
+  },
+  "town-E": {
+    "file": "town-E.hlod.glb",
+    "center": [
+      296.778,
+      1.931,
+      281.346
+    ],
+    "radius": 77.739,
+    "origTris": 16034,
+    "proxyTris": 2341,
+    "kb": 54
+  },
+  "town-eastC": {
+    "file": "town-eastC.hlod.glb",
+    "center": [
+      161.137,
+      9.374,
+      -158.96
+    ],
+    "radius": 68.664,
+    "origTris": 26359,
+    "proxyTris": 5953,
+    "kb": 58
+  },
+  "town-eastD": {
+    "file": "town-eastD.hlod.glb",
+    "center": [
+      222.669,
+      6.51,
+      -0.555
+    ],
+    "radius": 70.436,
+    "origTris": 19690,
+    "proxyTris": 3074,
+    "kb": 60
+  },
+  "town-F": {
+    "file": "town-F.hlod.glb",
+    "center": [
+      -0.706,
+      4.975,
+      221.744
+    ],
+    "radius": 70.085,
+    "origTris": 5650,
+    "proxyTris": 825,
+    "kb": 18
+  },
+  "town-G": {
+    "file": "town-G.hlod.glb",
+    "center": [
+      -160.122,
+      7.08,
+      163.749
+    ],
+    "radius": 61.785,
+    "origTris": 6572,
+    "proxyTris": 960,
+    "kb": 22
+  },
+  "town-H": {
+    "file": "town-H.hlod.glb",
+    "center": [
+      -242.139,
+      7.71,
+      1.492
+    ],
+    "radius": 86.662,
+    "origTris": 5474,
+    "proxyTris": 798,
+    "kb": 19
+  },
+  "zone-school": {
+    "file": "zone-school.hlod.glb",
+    "center": [
+      2.511,
+      12.196,
+      9
+    ],
+    "radius": 79.662,
+    "origTris": 224081,
+    "proxyTris": 3777,
+    "kb": 101
+  },
+  "zone-zen": {
+    "file": "zone-zen.hlod.glb",
+    "center": [
+      -157.27,
+      8.94,
+      -150.435
+    ],
+    "radius": 35.434,
+    "origTris": 2320,
+    "proxyTris": 780,
+    "kb": 19
+  }
+}

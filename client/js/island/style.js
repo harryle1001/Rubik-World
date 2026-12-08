@@ -118,6 +118,17 @@ export function toonify(root) {
 }
 
 // Tạo bản sao vật liệu hỗ trợ crossfade LOD 262 ms bằng Bayer 4×4 screen-door dither (không nháy, không lỗi thứ tự alpha)
+const BAYER_FRAG = `{ float _lf = clamp(_FADE_VAL, 0.0, 1.0);
+          if (_lf < 0.999) {
+            int _bx = int(mod(gl_FragCoord.x, 4.0));
+            int _by = int(mod(gl_FragCoord.y, 4.0));
+            int _bi = _bx + _by * 4;
+            float _th = (_bi==0?0.5:_bi==1?8.5:_bi==2?2.5:_bi==3?10.5:_bi==4?12.5:_bi==5?4.5:_bi==6?14.5:_bi==7?6.5:_bi==8?3.5:_bi==9?11.5:_bi==10?1.5:_bi==11?9.5:_bi==12?15.5:_bi==13?7.5:_bi==14?13.5:5.5) / 16.0;
+            if (_FADE_SIGN > 0.0) { if (_lf < _th) discard; }
+            else { if ((1.0 - _lf) >= _th) discard; }
+          }
+        }`;
+
 const fadePool = new WeakMap();
 export function borrowFadeMat(baseMat, sign = 1) {
   if (!baseMat || Array.isArray(baseMat)) return null;
@@ -137,19 +148,10 @@ export function borrowFadeMat(baseMat, sign = 1) {
       sh.uniforms.uLodSign = u.uLodSign;
       sh.fragmentShader = 'uniform float uLodFade;\nuniform float uLodSign;\n' + sh.fragmentShader.replace(
         '#include <opaque_fragment>',
-        `{ float _lf = clamp(uLodFade, 0.0, 1.0);
-          if (_lf < 0.999) {
-            int _bx = int(mod(gl_FragCoord.x, 4.0));
-            int _by = int(mod(gl_FragCoord.y, 4.0));
-            int _bi = _bx + _by * 4;
-            float _th = (_bi==0?0.5:_bi==1?8.5:_bi==2?2.5:_bi==3?10.5:_bi==4?12.5:_bi==5?4.5:_bi==6?14.5:_bi==7?6.5:_bi==8?3.5:_bi==9?11.5:_bi==10?1.5:_bi==11?9.5:_bi==12?15.5:_bi==13?7.5:_bi==14?13.5:5.5) / 16.0;
-            if (uLodSign > 0.0) { if (_lf < _th) discard; }
-            else { if ((1.0 - _lf) >= _th) discard; }
-          }
-        }\n#include <opaque_fragment>`
+        BAYER_FRAG.replace('_FADE_VAL', 'uLodFade').replace('_FADE_SIGN', 'uLodSign') + '\n#include <opaque_fragment>'
       );
     };
-    m.userData = Object.assign({}, baseMat.userData, { _lodFadeBase: baseMat });
+    m.userData = Object.assign({}, baseMat.userData, { _lodFadeBase: baseMat, shared: false });
     entry = { mat: m, u, busy: false };
     list.push(entry);
   }
@@ -160,4 +162,96 @@ export function borrowFadeMat(baseMat, sign = 1) {
 }
 export function releaseFadeMat(entry) {
   if (entry) entry.busy = false;
+}
+
+// Vật liệu crossfade theo từng bản sao (InstancedBufferAttribute aLodFade = vec2(fade, sign)) → ô straddling ngưỡng cũng crossfade 262 ms không nháy
+const instFadePool = new WeakMap();
+export function getInstFadeMat(baseMat) {
+  if (!baseMat || Array.isArray(baseMat)) return baseMat;
+  if (baseMat.userData && baseMat.userData._lodInstBase) return baseMat;
+  let m = instFadePool.get(baseMat);
+  if (!m) {
+    m = baseMat.clone();
+    const prevCompile = baseMat.onBeforeCompile;
+    const prevKey = baseMat.customProgramCacheKey ? baseMat.customProgramCacheKey() : '';
+    m.customProgramCacheKey = () => prevKey + '|lodinstfade';
+    m.onBeforeCompile = (sh, r) => {
+      if (prevCompile) prevCompile.call(m, sh, r);
+      sh.vertexShader = 'attribute vec2 aLodFade;\nvarying vec2 vLodFade;\n' + sh.vertexShader.replace(
+        '#include <begin_vertex>',
+        'vLodFade = aLodFade;\n#include <begin_vertex>'
+      );
+      sh.fragmentShader = 'varying vec2 vLodFade;\n' + sh.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        BAYER_FRAG.replace('_FADE_VAL', 'vLodFade.x').replace('_FADE_SIGN', 'vLodFade.y') + '\n#include <opaque_fragment>'
+      );
+    };
+    m.userData = Object.assign({}, baseMat.userData, { _lodInstBase: baseMat, shared: false });
+    instFadePool.set(baseMat, m);
+  }
+  return m;
+}
+
+// Làm nóng trước các biến thể shader |lodfade và |lodinstfade khi màn che đang phủ → không giật khung lần đầu đổi mức LOD
+export function warmFadeShaders(renderer, camera, scene) {
+  if (!renderer || !camera || !scene) return;
+  const g1 = new THREE.BufferGeometry();
+  g1.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
+  g1.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+  g1.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2));
+  g1.setAttribute('uv1', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2));
+  g1.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3));
+  const gi = g1.clone();
+  gi.setAttribute('aLodFade', new THREE.InstancedBufferAttribute(new Float32Array([1, 1]), 2));
+
+  const seenFade = new Set(), seenInst = new Set();
+  const dummies = [], borrowed = [];
+  const sig = (m, isInst, hasInstCol) => [
+    m.type, !!m.map, !!m.normalMap, !!m.vertexColors, m.side, m.alphaTest > 0,
+    m.customProgramCacheKey ? m.customProgramCacheKey() : '', isInst ? 1 : 0, hasInstCol ? 1 : 0,
+  ].join(':');
+
+  const consider = (o, m) => {
+    if (!m || Array.isArray(m) || !m.isMeshToonMaterial) return;
+    if (m.userData?._lodInstBase) {
+      const k = sig(m, true, !!o.instanceColor);
+      if (seenInst.has(k)) return;
+      seenInst.add(k);
+      const im = new THREE.InstancedMesh(gi, m, 1);
+      if (o.instanceColor) im.setColorAt(0, new THREE.Color(1, 1, 1));
+      dummies.push(im);
+      return;
+    }
+    if (o.isInstancedMesh) {
+      const fm = getInstFadeMat(m);
+      const k = sig(fm, true, !!o.instanceColor);
+      if (!seenInst.has(k)) {
+        seenInst.add(k);
+        const im = new THREE.InstancedMesh(gi, fm, 1);
+        if (o.instanceColor) im.setColorAt(0, new THREE.Color(1, 1, 1));
+        dummies.push(im);
+      }
+    } else {
+      const k = sig(m, false, false);
+      if (!seenFade.has(k)) {
+        seenFade.add(k);
+        const entry = borrowFadeMat(m, 1);
+        if (entry) { borrowed.push(entry); dummies.push(new THREE.Mesh(g1, entry.mat)); }
+      }
+    }
+  };
+
+  scene.traverse(o => {
+    if (!o.isMesh) return;
+    if (o.material) consider(o, o.material);
+  });
+
+  if (dummies.length) {
+    const grp = new THREE.Group();
+    for (const d of dummies) { d.frustumCulled = false; grp.add(d); }
+    try { renderer.compile(grp, camera, scene); } catch (e) {}
+  }
+  for (const e of borrowed) releaseFadeMat(e);
+  g1.dispose();
+  gi.dispose();
 }

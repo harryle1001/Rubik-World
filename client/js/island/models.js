@@ -1,4 +1,5 @@
 // models.js — Nạp model Blender (.glb) từ client/assets/models/ bằng GLTFLoader (+ Draco, Meshopt).
+// Quy trình làm model: xem docs/blender-glb.md
 // LOD 3 mức theo φ (26 / 68 / 178 m) + crossfade 262 ms không nháy (Bayer 4×4 dither) + normalMap từ LOD0.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -6,12 +7,13 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { toonify, gradientMap, borrowFadeMat, releaseFadeMat } from './style.js';
+import { toonify, gradientMap, borrowFadeMat, releaseFadeMat, getInstFadeMat } from './style.js';
 import { texPlugin } from './gltf-tex.js';
 
 const draco = new DRACOLoader().setDecoderPath('/lib/three/examples/jsm/libs/draco/gltf/');
-const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder).register(texPlugin);
+const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder).register(texPlugin);   // texture trùng nội dung dùng chung · điện thoại ≤ 512 px (gltf-tex.js)
 const cache = new Map();
+// lưới trong bộ đệm model dùng chung mọi bản sao → đánh dấu: dỡ khu / thoát mini game không dispose (free.js, mg/host.js)
 const share = r => { if (r) r.traverse(o => { if (o.geometry) o.geometry.userData.shared = true; for (const m of [].concat(o.material || [])) if (m) for (const k in m) { const t = m[k]; if (t && t.isTexture) t.userData.shared = true; } }); return r; };
 
 // Khoảng cách LOD theo φ: 26 / 68 / 178 m (10·φ², 10·φ⁴, 10·φ⁶) · thời gian crossfade 262 ms (1000/φ³)
@@ -32,6 +34,7 @@ const instLodList = [];
 let instLodCur = 0, instLodDirty = false;
 const _lodV = new THREE.Vector3(), _lodB = new THREE.Box3(), _lodS = new THREE.Sphere(), _lodC = new THREE.Color();
 const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
+const _localCam = new THREE.Vector3(), _invParent = new THREE.Matrix4();
 
 export function setLodScale(s) {
   const next = Math.max(0.25, Number(s) || 1);
@@ -191,7 +194,22 @@ export async function loadModel(name, opts) {
   return lod;
 }
 
-function fillInstLod(im, indices, origArr, origCols) {
+function withInstFadeGeo(srcGeo, maxCount) {
+  const g = new THREE.BufferGeometry();
+  for (const k in srcGeo.attributes) g.setAttribute(k, srcGeo.attributes[k]);
+  if (srcGeo.index) g.setIndex(srcGeo.index);
+  if (srcGeo.boundingBox) g.boundingBox = srcGeo.boundingBox.clone();
+  if (srcGeo.boundingSphere) g.boundingSphere = srcGeo.boundingSphere.clone();
+  const arr = new Float32Array(maxCount * 2);
+  for (let i = 0; i < maxCount; i++) { arr[i * 2] = 1; arr[i * 2 + 1] = 1; }
+  const attr = new THREE.InstancedBufferAttribute(arr, 2);
+  attr.setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('aLodFade', attr);
+  g.userData.shared = true;
+  return { geo: g, attr };
+}
+
+function fillInstLod(im, indices, fades, signs, origArr, origCols) {
   const n = indices.length;
   im.count = n;
   if (!n) return;
@@ -201,6 +219,15 @@ function fillInstLod(im, indices, origArr, origCols) {
     for (let k = 0; k < 16; k++) dst[d + k] = origArr[s + k];
   }
   im.instanceMatrix.needsUpdate = true;
+  const fa = im.userData._fadeAttr;
+  if (fa && fades) {
+    const arr = fa.array;
+    for (let i = 0; i < n; i++) {
+      arr[i * 2] = fades[i];
+      arr[i * 2 + 1] = signs[i];
+    }
+    fa.needsUpdate = true;
+  }
   if (origCols) {
     for (let i = 0; i < n; i++) {
       const s = indices[i] * 3;
@@ -212,130 +239,157 @@ function fillInstLod(im, indices, origArr, origCols) {
   im.computeBoundingSphere();
 }
 
-function finishInstFade(e) {
-  if (!e.fade) return;
-  const f = e.fade;
-  if (f.outIm) { f.outIm.count = 0; f.outIm.material = f.outBase; }
-  if (f.inIm) { f.inIm.material = f.inBase; }
-  releaseFadeMat(f.outEntry);
-  releaseFadeMat(f.inEntry);
-  e.fade = null;
-}
-
-function stepInstFade(e, dt) {
-  if (!e.fade) return false;
-  const f = e.fade;
-  f.t = Math.min(1, f.t + dt / CROSSFADE_S);
-  if (f.outEntry) f.outEntry.u.uLodFade.value = 1 - f.t;
-  if (f.inEntry) f.inEntry.u.uLodFade.value = f.t;
-  if (f.t >= 1) { finishInstFade(e); return false; }
-  return true;
+function syncFadeMats(e) {
+  const { im0, im1, im2 } = e;
+  const cur0 = im0.material;
+  const wantFade = e.fadingCount > 0;
+  if (cur0 !== e.cleanMat0 && cur0 !== e.fadeMat0) {
+    // Phát hiện nơi gọi đổi màu/cutout trên im0 (zone-extra KIT_COL, kit.js CUTOUT, exterior stoneDragon, perf.js instancedTwin)
+    e.cleanMat0 = cur0;
+    e.fadeMat0 = getInstFadeMat(e.cleanMat0);
+    const syncSub = (origBase) => {
+      if (!origBase) return [null, null];
+      if (origBase.normalMap && origBase !== e.cleanMat0) {
+        const cloned = origBase.clone();
+        cloned.color.copy(e.cleanMat0.color);
+        cloned.alphaTest = e.cleanMat0.alphaTest;
+        cloned.side = e.cleanMat0.side;
+        cloned.transparent = e.cleanMat0.transparent;
+        cloned.userData = Object.assign({}, origBase.userData, { shared: false });
+        return [cloned, getInstFadeMat(cloned)];
+      }
+      return [e.cleanMat0, e.fadeMat0];
+    };
+    [e.cleanMat1, e.fadeMat1] = syncSub(e.origMat1);
+    [e.cleanMat2, e.fadeMat2] = syncSub(e.origMat2);
+  }
+  // Chỉ gắn shader có discard khi đang crossfade (tránh mất Early-Z lúc đứng yên)
+  const m0 = wantFade ? e.fadeMat0 : e.cleanMat0;
+  const m1 = wantFade ? e.fadeMat1 : e.cleanMat1;
+  const m2 = wantFade ? e.fadeMat2 : e.cleanMat2;
+  if (m0 && im0.material !== m0) im0.material = m0;
+  if (im1 && m1 && im1.material !== m1) im1.material = m1;
+  if (im2 && m2 && im2.material !== m2) im2.material = m2;
 }
 
 function updateInstLodItem(e, camPos, force, dt) {
-  const { im0, im1, im2, mats, pos, count, maxR, cx, cy, cz, groupR } = e;
-  if (!im0.parent) { finishInstFade(e); return false; }
+  const { im0, im1, im2, mats, pos, count, maxR, curL, prevL, fadeT } = e;
+  if (!im0.parent) return false;
   if (im0.instanceMatrix.usage === THREE.DynamicDrawUsage) {
-    finishInstFade(e);
-    if (im0.count !== count) { fillInstLod(im0, Array.from({ length: count }, (_, i) => i), mats, e.colors); }
+    if (im0.count !== count) {
+      const all = Array.from({ length: count }, (_, i) => i);
+      const ones = new Float32Array(count).fill(1);
+      fillInstLod(im0, all, ones, ones, mats, e.colors);
+    }
     if (im1) im1.count = 0;
     if (im2) im2.count = 0;
+    e.fadingCount = 0;
     return false;
   }
   if (!e.init) {
     e.init = true;
-    e.baseMat = im0.material.userData?.twinOf || im0.material;
     if (im0.instanceColor) e.colors = im0.instanceColor.array.slice();
-    const syncM = m => { if (!m) return; m.material = im0.material; m.receiveShadow = im0.receiveShadow; };
-    syncM(im1); syncM(im2);
-    if (im1) im1.castShadow = im0.castShadow;
-  } else if (!e.fade) {
-    const curBase = im0.material.userData?.twinOf || im0.material;
-    if (curBase !== e.baseMat) {
-      e.baseMat = curBase;
-      if (im1) im1.material = curBase;
-      if (im2) im2.material = curBase;
-    }
+    if (im1) { im1.receiveShadow = im0.receiveShadow; im1.castShadow = im0.castShadow; }
+    if (im2) { im2.receiveShadow = im0.receiveShadow; im2.castShadow = false; }
+    syncFadeMats(e);
+  } else {
+    syncFadeMats(e);
     if (im1 && im1.castShadow !== im0.castShadow) im1.castShadow = im0.castShadow;
   }
 
-  if (e.fade) stepInstFade(e, dt);
-
-  const s = lodScale, d1 = LOD_DISTS[1] * s, d2 = LOD_DISTS[2] * s, d3 = maxR < 4 ? LOD_DISTS[3] * s : 1e9;
-  const d1_2 = d1 * d1, d2_2 = d2 * d2, d3_2 = d3 * d3;
-  const dCenter = Math.hypot(cx - camPos.x, cy - camPos.y, cz - camPos.z);
-
-  let single = -1;
-  if (dCenter + groupR < d1) single = 0;
-  else if (dCenter - groupR >= d1 && dCenter + groupR < d2) single = im1 ? 1 : 0;
-  else if (dCenter - groupR >= d2 && dCenter + groupR < d3) single = im2 ? 2 : (im1 ? 1 : 0);
-  else if (dCenter - groupR >= d3) single = 3;
-
-  const b0 = [], b1 = [], b2 = [];
-  let changed = force || e.lastS !== s;
-  if (single >= 0) {
-    if (e.lastSingle !== single || changed) {
-      const prevSingle = e.lastSingle;
-      changed = true;
-      e.lastSingle = single;
-      const all = single === 3 ? [] : Array.from({ length: count }, (_, i) => i);
-      if (single === 0) b0.push(...all);
-      else if (single === 1) b1.push(...all);
-      else if (single === 2) b2.push(...all);
-      for (let i = 0; i < count; i++) e.lastB[i] = single;
-
-      // Crossfade 262 ms khi cả ô chuyển giữa 2 mức LOD
-      if (!force && prevSingle >= 0 && prevSingle !== single && prevSingle < 3) {
-        finishInstFade(e);
-        const byLvl = [im0, im1, im2];
-        const outIm = byLvl[prevSingle], inIm = single < 3 ? byLvl[single] : null;
-        if (outIm && outIm.count > 0 && inIm !== outIm) {
-          const outBase = outIm.material, inBase = inIm ? inIm.material : null;
-          const outEntry = borrowFadeMat(outBase, -1), inEntry = inIm ? borrowFadeMat(inBase, 1) : null;
-          if (outEntry) outIm.material = outEntry.mat;
-          if (inIm) {
-            fillInstLod(inIm, all, mats, e.colors);
-            if (inEntry) inIm.material = inEntry.mat;
-          }
-          e.lastS = s;
-          e.fade = { t: 0, outIm, outBase, outEntry, inIm, inBase, inEntry };
-          return true;
-        }
-      }
-    }
-  } else {
-    finishInstFade(e);
-    e.lastSingle = -1;
-    for (let i = 0; i < count; i++) {
-      const dx = pos[i * 3] - camPos.x, dy = pos[i * 3 + 1] - camPos.y, dz = pos[i * 3 + 2] - camPos.z;
-      const dq = dx * dx + dy * dy + dz * dz;
-      let b = dq < d1_2 ? 0 : dq < d2_2 ? (im1 ? 1 : 0) : dq < d3_2 ? (im2 ? 2 : (im1 ? 1 : 0)) : 3;
-      if (e.lastB[i] !== b) { changed = true; e.lastB[i] = b; }
-      if (b === 0) b0.push(i);
-      else if (b === 1) b1.push(i);
-      else if (b === 2) b2.push(i);
+  let cPos = camPos;
+  const par = im0.parent;
+  if (par && par.parent) {
+    par.updateWorldMatrix(true, false);
+    const me = par.matrixWorld.elements;
+    if (me[12] !== 0 || me[13] !== 0 || me[14] !== 0 || me[0] !== 1 || me[5] !== 1 || me[10] !== 1) {
+      cPos = _localCam.copy(camPos).applyMatrix4(_invParent.copy(par.matrixWorld).invert());
     }
   }
-  if (!changed) return true;
-  finishInstFade(e);
+
+  const s = lodScale, d1 = LOD_DISTS[1] * s, d2 = LOD_DISTS[2] * s, d3 = maxR < 4 ? LOD_DISTS[3] * s : 1e9;
+  const hys = 0.9; // 10% trễ để bản sao đứng sát ngưỡng không nhấp nháy qua lại
+  const max1 = im1 ? 1 : 0, max2 = im2 ? 2 : max1;
+
+  const hadFading = e.fadingCount > 0;
+  let changed = force || e.lastS !== s;
+  let fading = 0;
+
+  for (let i = 0; i < count; i++) {
+    const dx = pos[i * 3] - cPos.x, dy = pos[i * 3 + 1] - cPos.y, dz = pos[i * 3 + 2] - cPos.z;
+    const dist = Math.hypot(dx, dy, dz);
+    const cur = curL[i];
+    const t1 = cur >= 1 ? d1 * hys : d1;
+    const t2 = cur >= 2 ? d2 * hys : d2;
+    const t3 = cur >= 3 ? d3 * hys : d3;
+    const b = dist < t1 ? 0 : dist < t2 ? max1 : dist < t3 ? max2 : 3;
+
+    if (force) {
+      if (cur !== b || prevL[i] !== 255) { changed = true; curL[i] = b; prevL[i] = 255; fadeT[i] = 1; }
+    } else {
+      if (b !== cur) {
+        changed = true;
+        if (prevL[i] === 255) { prevL[i] = cur; fadeT[i] = 0; }
+        else if (prevL[i] === b) { fadeT[i] = 1 - fadeT[i]; prevL[i] = cur; }
+        else { prevL[i] = cur; fadeT[i] = 0; }
+        curL[i] = b;
+      }
+      if (prevL[i] !== 255) {
+        fadeT[i] = Math.min(1, fadeT[i] + dt / CROSSFADE_S);
+        if (fadeT[i] >= 1) { prevL[i] = 255; changed = true; }
+        else fading++;
+      }
+    }
+  }
+  e.fadingCount = fading;
+  if (hadFading !== (fading > 0)) syncFadeMats(e);
+  if (!changed && !hadFading && !fading) return true;
+
   e.lastS = s;
-  fillInstLod(im0, b0, mats, e.colors);
-  if (im1) fillInstLod(im1, b1, mats, e.colors);
-  if (im2) fillInstLod(im2, b2, mats, e.colors);
+  const b0 = [], f0 = [], s0 = [];
+  const b1 = [], f1 = [], s1 = [];
+  const b2 = [], f2 = [], s2 = [];
+  const pushTo = (lvl, idx, fv, sv) => {
+    if (lvl === 0) { b0.push(idx); f0.push(fv); s0.push(sv); }
+    else if (lvl === 1 && im1) { b1.push(idx); f1.push(fv); s1.push(sv); }
+    else if (lvl === 2 && im2) { b2.push(idx); f2.push(fv); s2.push(sv); }
+  };
+
+  for (let i = 0; i < count; i++) {
+    const c = curL[i], p = prevL[i];
+    if (p === 255) {
+      if (c < 3) pushTo(c, i, 1, 1);
+    } else {
+      const t = fadeT[i];
+      if (c < 3) pushTo(c, i, t, 1);
+      if (p < 3) pushTo(p, i, 1 - t, -1);
+    }
+  }
+
+  fillInstLod(im0, b0, f0, s0, mats, e.colors);
+  if (im1) fillInstLod(im1, b1, f1, s1, mats, e.colors);
+  if (im2) fillInstLod(im2, b2, f2, s2, mats, e.colors);
   return true;
 }
 
 export function updateLods(camPos, force = false, dt = 0.05) {
   if (!instLodList.length) return;
   if (instLodDirty) { force = true; instLodDirty = false; }
-  // Bước crossfade 262 ms mỗi khung cho các ô đang chuyển
-  for (let i = 0; i < instLodList.length; i++) {
-    if (instLodList[i].fade) stepInstFade(instLodList[i], dt);
+  // Cập nhật mỗi khung cho các ô đang có crossfade 262 ms, các ô tĩnh xoay vòng 25%/khung
+  for (let i = instLodList.length - 1; i >= 0; i--) {
+    const e = instLodList[i];
+    if (e.fadingCount > 0 && !force) {
+      if (!updateInstLodItem(e, camPos, false, dt)) {
+        instLodList[i] = instLodList[instLodList.length - 1];
+        instLodList.pop();
+      }
+    }
   }
   const n = force ? instLodList.length : Math.min(instLodList.length, Math.max(4, Math.ceil(instLodList.length / 4)));
   for (let k = 0; k < n && instLodList.length; k++) {
     if (instLodCur >= instLodList.length) instLodCur = 0;
     const e = instLodList[instLodCur];
+    if (!force && e.fadingCount > 0) { instLodCur++; continue; }
     if (!updateInstLodItem(e, camPos, force, dt)) {
       instLodList[instLodCur] = instLodList[instLodList.length - 1];
       instLodList.pop();
@@ -345,6 +399,10 @@ export function updateLods(camPos, force = false, dt = 0.05) {
   }
 }
 
+// Rải nhiều bản sao 1 model bằng InstancedMesh (mỗi phần/vật liệu của model = 1 InstancedMesh).
+// cell > 0: chia theo ô cell×cell m (vd. 55, Fibonacci) → camera cắt bỏ ô ngoài khung hình, perf.js ẩn ô xa (chỉ số instance
+// khi đó tính trong từng ô — đừng dùng khi cần setColorAt/getMatrixAt theo chỉ số của cả danh sách).
+// userData.itemR = bán kính 1 vật lớn nhất trong mesh (perf.js dùng để ẩn vật nhỏ ở xa, tắt bóng vật < 1 m).
 export async function scatterModel(scene, name, transforms, cell = 0, opts = {}) {
   if (!transforms.length) return [];
   await lodIdxPromise;
@@ -370,38 +428,45 @@ export async function scatterModel(scene, name, transforms, cell = 0, opts = {})
     const mesh0 = parts0[pi], mesh1 = parts1?.[pi] || null, mesh2 = parts2?.[pi] || null;
     if (!mesh0.geometry.boundingSphere) mesh0.geometry.computeBoundingSphere();
     const r0 = mesh0.geometry.boundingSphere.radius * mesh0.matrixWorld.getMaxScaleOnAxis();
+    const tris0 = ((mesh0.geometry.index ? mesh0.geometry.index.count : mesh0.geometry.attributes.position.count) / 3) | 0;
     for (const list of groups.values()) {
-      const im0 = new THREE.InstancedMesh(mesh0.geometry, mesh0.material, list.length);
-      let sMax = 0, cx = 0, cy = 0, cz = 0;
-      const pos = (mesh1 || mesh2) ? new Float32Array(list.length * 3) : null;
+      // Không tách 3 InstancedMesh cho vật nhỏ ít bản sao (tránh nhân 3× draw call khi đổi khoảng cách)
+      const enableLod = !!(mesh1 || mesh2) && (tris0 >= 250 || tris0 * list.length >= 1500);
+      const gWrap0 = enableLod ? withInstFadeGeo(mesh0.geometry, list.length) : null;
+      const im0 = new THREE.InstancedMesh(gWrap0 ? gWrap0.geo : mesh0.geometry, mesh0.material, list.length);
+      if (gWrap0) im0.userData._fadeAttr = gWrap0.attr;
+      let sMax = 0;
+      const pos = enableLod ? new Float32Array(list.length * 3) : null;
       list.forEach(([x, y, z, s, ry], i) => {
         o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); o.updateMatrix();
         im0.setMatrixAt(i, o.matrix.clone().multiply(mesh0.matrixWorld));
         sMax = Math.max(sMax, s);
-        if (pos) { pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; cx += x; cy += y; cz += z; }
+        if (pos) { pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; }
       });
       const maxR = r0 * sMax;
       im0.castShadow = im0.receiveShadow = true; im0.userData.itemR = maxR; im0.computeBoundingSphere(); im0.name = 'scatter-' + name;
       scene.add(im0); out.push(im0);
 
-      if (mesh1 || mesh2) {
-        cx /= list.length; cy /= list.length; cz /= list.length;
-        let groupR = 0;
-        for (let i = 0; i < list.length; i++) groupR = Math.max(groupR, Math.hypot(pos[i * 3] - cx, pos[i * 3 + 1] - cy, pos[i * 3 + 2] - cz) + maxR);
+      if (enableLod) {
         im0.userData._lodAll = { count: list.length, matrix: im0.instanceMatrix.clone() };
-        const mkSub = (mesh, suf, sh) => {
+        const mkSub = (mesh, suf) => {
           if (!mesh) return null;
-          const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, list.length);
-          im.count = 0; im.castShadow = sh; im.receiveShadow = true;
+          const gw = withInstFadeGeo(mesh.geometry, list.length);
+          const im = new THREE.InstancedMesh(gw.geo, mesh.material, list.length);
+          im.userData._fadeAttr = gw.attr;
+          im.count = 0; im.castShadow = false; im.receiveShadow = true;
           im.userData.itemR = maxR; im.userData.noCollide = true; im.name = 'scatter-' + name + suf;
           im0.add(im); return im;
         };
-        const im1 = mkSub(mesh1, '-lod1', true);
-        const im2 = mkSub(mesh2, '-lod2', false);
+        const im1 = mkSub(mesh1, '-lod1');
+        const im2 = mkSub(mesh2, '-lod2');
         instLodList.push({
           im0, im1, im2, mats: im0.instanceMatrix.array.slice(), pos, count: list.length, maxR,
-          cx, cy, cz, groupR, init: false, baseMat: im0.material, colors: null,
-          lastB: new Uint8Array(list.length), lastSingle: 0, lastS: lodScale, fade: null,
+          init: false, cleanMat0: null, cleanMat1: null, cleanMat2: null,
+          origMat1: mesh1?.material || null, origMat2: mesh2?.material || null,
+          fadeMat0: null, fadeMat1: null, fadeMat2: null, colors: null,
+          curL: new Uint8Array(list.length), prevL: new Uint8Array(list.length).fill(255),
+          fadeT: new Float32Array(list.length).fill(1), fadingCount: 0, lastS: lodScale,
         });
       }
     }
@@ -409,15 +474,18 @@ export async function scatterModel(scene, name, transforms, cell = 0, opts = {})
   return out;
 }
 
-// Gộp mọi phần của model không texture thành 1 lưới màu đỉnh (giữ normalMap dùng chung nếu có)
+// Gộp mọi phần của model (thân + tán, bánh + thùng xe…) thành 1 lưới, màu vật liệu nướng vào màu đỉnh → 1 InstancedMesh
+// = 1 draw call / ô (trước: 1 draw call cho MỖI vật liệu, cả ở pass bóng). Chỉ gộp khi các phần không có texture,
+// không trong suốt, không phát sáng, cùng mặt vẽ → hình ảnh y hệt (toon nhân màu vật liệu × màu đỉnh như nhau).
 const baked = new Map();
 function bakeParts(name, parts) {
   if (parts.length < 2) return parts;
   if (baked.has(name)) return baked.get(name);
   const m0 = parts[0].material;
+  const sameNrm = (a, b) => a === b || (!!a && !!b && a.image === b.image && a.channel === b.channel);
   const ok = parts.every(p => {
     const m = p.material;
-    return !Array.isArray(m) && m.isMeshToonMaterial && !m.map && m.normalMap === m0.normalMap && !m.transparent && !m.alphaTest && m.side === m0.side && (!m.emissive || m.emissive.getHex() === 0) && p.geometry.attributes.position;
+    return !Array.isArray(m) && m.isMeshToonMaterial && !m.map && sameNrm(m.normalMap, m0.normalMap) && !m.transparent && !m.alphaTest && m.side === m0.side && (!m.emissive || m.emissive.getHex() === 0) && p.geometry.attributes.position;
   });
   if (!ok) { baked.set(name, parts); return parts; }
   const nrm = m0.normalMap || null;
@@ -452,6 +520,8 @@ function bakeParts(name, parts) {
   mesh.geometry.userData.shared = true; const out = [mesh]; baked.set(name, out); return out;
 }
 
+// Gộp các SkinnedMesh cùng bộ xương, cùng biến đổi, không texture (thú Quaternius: mỗi vật liệu 1 lưới, 4–7 lưới/con)
+// thành 1 lưới màu theo đỉnh (màu vật liệu × màu đỉnh gốc) → 1 lần vẽ + 1 viền + 1 bóng mỗi con thay vì 4–7 mỗi loại.
 function mergeSkinned(root) {
   const groups = new Map();
   root.traverse(o => { if (o.isSkinnedMesh && !o.material.map && !Object.keys(o.geometry.morphAttributes).length) { const k = o.parent.uuid + o.skeleton.bones.map(b => b.uuid).join(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); } });
@@ -472,6 +542,8 @@ function mergeSkinned(root) {
   }
 }
 
+// Nạp model có xương + animation (nhân vật, thú). Mỗi lần gọi trả về 1 bản sao riêng và danh sách animation.
+// merge: gộp các lưới có xương thành 1 (mergeSkinned) — chỉ cho model không cần ẩn/hiện từng phần (thú).
 const animCache = new Map();
 export function loadAnimated(name, merge = false) {
   if (!animCache.has(name)) animCache.set(name, new Promise(res => loader.load(`/assets/models/${name}.glb`, g => { toonify(g.scene); if (merge) mergeSkinned(g.scene); share(g.scene); res(g); }, undefined, e => { console.warn('Thiếu model', name, e?.message); res(null); })));
@@ -482,19 +554,22 @@ export function loadAnimated(name, merge = false) {
   });
 }
 
+// Bộ điều khiển animation dùng chung (KayKit + VRM): play(n) chuyển mượt (crossfade) · blend(list) trộn nhiều clip theo trọng số
+// (blend space đứng/đi/chạy): trọng số đổi tuyến tính trong `fade` giây, luôn chuẩn hoá tổng = 1 → không lộ tư thế nghỉ (T-pose).
 export function animCtl(mixer, actions) {
   let cur = null, mixing = false; const tg = new Map(), live = [];
   return {
     get current() { return cur; },
     play(n, fade = 0.2, once = false) {
       const a = actions[n]; if (!a || (a === cur && !mixing)) return a;
-      if (mixing) {
+      if (mixing) {   // đang trộn → mọi clip khác mờ dần từ trọng số hiện tại (fadeOut nhân với weight) — tổng vẫn = 1
         mixing = false; for (const b of mixer._actions.slice(0, mixer._nActiveActions)) if (b !== a && b !== cur) b.fadeOut(fade);
         if (a === cur) { const w = a.getEffectiveWeight(); a.setEffectiveWeight(1)._scheduleFading(fade, w, 1); return a; }
       }
       a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once; a.enabled = true; a.setEffectiveWeight(1);
       if (cur) a.crossFadeFrom(cur, fade, false); a.play(); cur = a; return a;
     },
+    // list: [[tên, trọng số, timeScale?], …] (tổng trọng số = 1) · gọi mỗi khung hình với dt
     blend(list, fade, dt) {
       tg.clear(); let best = null, bw = -1;
       for (const [n, w, ts] of list) { const a = actions[n]; if (!a) continue; tg.set(a, w); if (ts != null) a.timeScale = ts; if (w > bw) { bw = w; best = a; }

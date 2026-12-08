@@ -6,7 +6,7 @@
 // Tỷ lệ φ/Fibonacci: ô module 3,4 m · lối rộng 4,2 m, quảng trường giữa hẻm rộng ~9,4 m · hẻm dài 118 m (u 29 → −89) · uốn chu kỳ 2π·13 m.
 import * as THREE from 'three';
 import { loadModel } from '../models.js';
-import { registerHlodCluster } from '../hlod.js';
+import { registerHlodCluster, unregisterHlodCluster } from '../hlod.js';
 import { toon } from '../style.js';
 import { heightLocal } from './plan.js';
 import { loadHero } from '../characters.js';
@@ -433,6 +433,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
 
   function unbuild() {
     if (!built) return;
+    unregisterHlodCluster('alley-buildings');
     for (const b of built.boxes) { const k = ctx.boxes.indexOf(b); if (k >= 0) ctx.boxes.splice(k, 1); }
     for (let i = ctx.colliders.length - 1; i >= 0; i--) if (ctx.colliders[i].alley) ctx.colliders.splice(i, 1);
     shop.close();
