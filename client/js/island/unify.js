@@ -81,8 +81,8 @@ export function createUnify(ctx) {
     ['I', [TEMPLE_C[0], TEMPLE_C[1] + 13]],
     ['Rừng & Đền Tri Thức', [TEMPLE_C[0], TEMPLE_C[1] + 13]],
     ['Đền Tri Thức', [TEMPLE_C[0], TEMPLE_C[1] + 13]],
-    ['academy', [...acadW(48, 0), PLAT.y]],
-    ['Học viện Pha Lê', [...acadW(48, 0), PLAT.y]],
+    ['academy', [...acadW(PLAT.u, 0), PLAT.y]],
+    ['Học viện Pha Lê', [...acadW(PLAT.u, 0), PLAT.y]],
     ['quay', [...acadW(QUAY.u0 + 2.5, 10), QUAY.y]],
     ['Bến thuyền Học viện', [...acadW(QUAY.u0 + 2.5, 10), QUAY.y]],
     ['alley', [...acadW(-14, 127), PLAT.y]],
@@ -117,21 +117,21 @@ export function createUnify(ctx) {
     if (!has(R.name)) { const p = REG_LAND[R.id] || R.c; MP.push({ id: 'reg-' + R.id, n: R.name, x: p[0], z: p[1], ic: R.icon, land: p, zone: true }); }
   }
 
+  const groundAt = (x, z, yHint) => Math.max(ctx.terrain.heightAt(x, z), ctx.groundExtra ? ctx.groundExtra(x, z, yHint ?? 999) : -99);
+  function isSpotClear(x, z, g) {
+    if (!Number.isFinite(x + z + g) || g <= WL + 0.15) return false;
+    const near = ctx.grid ? ctx.grid.near(x, z) : { cols: ctx.colliders || [], boxes: ctx.boxes || [] };
+    for (const b of near.boxes) if (x > b.x0 - 0.55 && x < b.x1 + 0.55 && z > b.z0 - 0.55 && z < b.z1 + 0.55 && (b.top == null || b.top > g + 0.45) && (b.y0 == null || b.y0 < g + 1.8)) return false;
+    for (const c of near.cols) if (Math.hypot(c.x - x, c.z - z) < c.r + 0.55) return false;
+    if (ctx.collide && ctx.collide.blocked && ctx.collide.blocked(x, z, g, g)) return false;
+    return true;
+  }
   function safeSpot(x0, z0, yHint) {
-    const ground = (x, z) => Math.max(ctx.terrain.heightAt(x, z), ctx.groundExtra ? ctx.groundExtra(x, z, yHint ?? 999) : -99);
-    const clear = (x, z, g) => {
-      if (!Number.isFinite(x + z + g) || g <= WL + 0.15) return false;
-      const near = ctx.grid ? ctx.grid.near(x, z) : { cols: ctx.colliders || [], boxes: ctx.boxes || [] };
-      for (const b of near.boxes) if (x > b.x0 - 0.55 && x < b.x1 + 0.55 && z > b.z0 - 0.55 && z < b.z1 + 0.55 && (b.top == null || b.top > g + 0.45) && (b.y0 == null || b.y0 < g + 1.8)) return false;
-      for (const c of near.cols) if (Math.hypot(c.x - x, c.z - z) < c.r + 0.55) return false;
-      if (ctx.collide && ctx.collide.blocked && ctx.collide.blocked(x, z, g, g)) return false;
-      return true;
-    };
-    const g0 = ground(x0, z0);
-    if (clear(x0, z0, g0)) return [x0, z0, yHint != null ? Math.max(yHint, g0) : g0];
+    const g0 = groundAt(x0, z0, yHint);
+    if (isSpotClear(x0, z0, g0)) return [x0, z0, yHint != null ? Math.max(yHint, g0) : g0];
     for (const r of [2.5, 4.5, 7, 10, 14]) for (let k = 0; k < 8; k++) {
-      const a = k * Math.PI / 4, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r, g = ground(x, z);
-      if (clear(x, z, g) && Math.abs(g - g0) < 6) return [x, z, g];
+      const a = k * Math.PI / 4, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r, g = groundAt(x, z, yHint);
+      if (isSpotClear(x, z, g) && Math.abs(g - g0) < 6) return [x, z, g];
     }
     return [x0, z0, Math.max(yHint ?? -99, g0, WL + 0.5)];
   }
@@ -159,6 +159,8 @@ export function createUnify(ctx) {
       : ctx.train && ctx.train.ride && ctx.train.ride.riding ? '🚂 tàu'
       : ctx.sea && ctx.sea.pilot && ctx.sea.pilot.aboard ? '⛴️ phà'
       : ctx.lighthouse && ctx.lighthouse.ride && ctx.lighthouse.ride.active ? '⛵ thuyền'
+      : ctx.player.vehicle && (ctx.player.vehicle.ferry || ctx.player.vehicle.boat) ? '⛵ thuyền'
+      : ctx.player.vehicle && ctx.player.vehicle.plane && !ctx.player.vehicle.board ? '✈️ máy bay'
       : null;
     if (busy) return `⏳ Em đang đi ${busy} — tới nơi rồi dịch chuyển nhé!`;
     return null;
@@ -173,6 +175,7 @@ export function createUnify(ctx) {
     if (ctx.silverBoard && ctx.silverBoard.riding && ctx.silverBoard.finish) ctx.silverBoard.finish();
     if (ctx.vehicles && ctx.vehicles.riding && ctx.vehicles.forceOff) ctx.vehicles.forceOff();
     if (ctx.player.glide && ctx.player.glide.on) ctx.player.glide.on = false;
+    if (ctx.player.vehicle) { ctx.player.vehicle = null; if (ctx.player.root) { ctx.player.root.rotation.x = 0; ctx.player.root.rotation.z = 0; } }
     if (ctx.dive) ctx.dive.swimming = ctx.dive.diving = false;
     const [tx, tz, ty] = safeSpot(pt[0], pt[1], pt[2]);
     const p0 = ctx.player.pos, dist = Math.hypot(tx - p0.x, tz - p0.z);
@@ -187,8 +190,8 @@ export function createUnify(ctx) {
     if (dist <= 21 && ctx.prewarm && ctx.warmed) ctx.prewarm(ctx.scene);
     // Sau khi collide.warm / stream hoàn tất ở chỗ mới, kiểm tra lại để chắc chắn không kẹt vật cản
     const recheckSafe = () => {
-      const pp = ctx.player && ctx.player.pos; if (!pp || !ctx.collide || !ctx.collide.blocked) return;
-      if (ctx.collide.blocked(pp.x, pp.z, pp.y, pp.y)) {
+      const pp = ctx.player && ctx.player.pos; if (!pp) return;
+      if (!isSpotClear(pp.x, pp.z, pp.y)) {
         const [fx, fz, fy] = safeSpot(pp.x, pp.z, pp.y);
         if (fx !== pp.x || fz !== pp.z) { ctx.player.teleport(fx, fz, fy); ctx.player.snapCamera && ctx.player.snapCamera(); }
       }
