@@ -16,10 +16,24 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            def ksPath = System.getenv("RUBIK_KEYSTORE_PATH") ?: project.findProperty("RUBIK_KEYSTORE_PATH")
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv("RUBIK_KEYSTORE_PASSWORD") ?: project.findProperty("RUBIK_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("RUBIK_KEY_ALIAS") ?: project.findProperty("RUBIK_KEY_ALIAS")
+                keyPassword System.getenv("RUBIK_KEY_PASSWORD") ?: project.findProperty("RUBIK_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }
