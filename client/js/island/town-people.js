@@ -119,7 +119,7 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
         }
         if (!e && pool.length + loading.size < POOL) {
           const id = Symbol(); loading.add(id);
-          loadHero(L.kind, L.h, L.look).then(h => { loading.delete(id); if (!h) return; h.npc = true; h.model.visible = false; scene.add(h.model); pool.push({ hero: h, key: L.key, a: null, st: {}, an: {}, d: 99, full: false, px: 0, pz: 0, yaw: 0, greet: 0, tick: 0, spd: 0, kx: { v: 0 }, kz: { v: 0 }, ky: { v: 0 }, ox: 0, oz: 0, kox: { v: 0 }, koz: { v: 0 } }); });
+          loadHero(L.kind, L.h, L.look).then(async h => { if (!h) return; h.npc = true; h.model.visible = false; scene.add(h.model); if (ctx.prewarm) await ctx.prewarm(h.model); pool.push({ hero: h, key: L.key, a: null, st: {}, an: {}, d: 99, full: false, px: 0, pz: 0, yaw: 0, greet: 0, tick: 0, spd: 0, kx: { v: 0 }, kz: { v: 0 }, ky: { v: 0 }, ox: 0, oz: 0, kox: { v: 0 }, koz: { v: 0 } }); }).catch(() => {}).finally(() => loading.delete(id));
           continue;
         }
         if (e) { e.a = a; [e.px, e.pz] = P(a.x, a.y); e.d = Math.hypot(e.px - p.x, e.pz - p.z); e.kx.v = e.kz.v = e.ky.v = e.ox = e.oz = e.kox.v = e.koz.v = 0; e.yaw = a.dir < 0 ? -Math.PI / 2 : Math.PI / 2; e.hero.model.visible = true; }

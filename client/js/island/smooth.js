@@ -17,7 +17,7 @@ export function createSmooth(ctx) {
   ctx.slice = gen => new Promise((res, rej) => { const step = () => { try { const r = gen.next(); if (r.done) res(r.value); else q.unshift(step); } catch (e) { rej(e); } }; q.push(step); });
   const seenTex = new WeakMap(), texKeys = new WeakMap(), shWarmed = new WeakSet(), shVars = new Set(), warmedVars = new Set(), warmedProgs = new WeakSet(), one = [null], isDraw = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
   let linking = 0;
-  const shDepthCache = new Map(); let shFallback = null, varState = '';
+  const shDepthCache = new Map(); let shFallback = null, shScene = null, varState = '';
   const SH_SIDE = [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide];
   const shadowSideOf = mt => (mt.shadowSide !== null && mt.shadowSide !== undefined ? mt.shadowSide : SH_SIDE[mt.side ?? 0]);
   const shadowMatFor = (o, mt) => {
@@ -76,6 +76,7 @@ export function createSmooth(ctx) {
       if (o.castShadow && !shWarmed.has(o)) { shWarmed.add(o); shCand.push(o); }
       if (o.isSkinnedMesh && o.skeleton && !o.skeleton.boneTexture && o.skeleton.computeBoneTexture) o.skeleton.computeBoneTexture(); });
     return new Promise(res => {
+      if (!objs.length && !shCand.length && !texs.length) { res(); return; }
       for (let i = 0; i < objs.length; i += 21) { const part = objs.slice(i, i + 21), it = f => part.forEach(f);
         q.push(() => { const post = ctx.post, rt = R.getRenderTarget(); if (post) R.setRenderTarget(post.direct ? null : post.composer.readBuffer);   // đúng biến thể (render target đang vẽ: trực tiếp hoặc hậu kỳ)
           try { for (const m of R.compile({ traverse: it, traverseVisible: it }, ctx.camera, ctx.scene)) collectProgs(m); } catch (e) {} R.setRenderTarget(rt); }); }
@@ -105,30 +106,42 @@ export function createSmooth(ctx) {
           }
         }
         if (shProxies.length) q.push(() => {
+          // WebGLShadowMap.render gọi renderBufferDirect(shadowCamera, null, ...): scene = _emptyScene (fog = null, environment = null).
+          // Truyền ctx.scene làm targetScene khiến parameters.fog = true nên programCacheKey lệch bit 0 với pass bóng đổ thật!
+          if (!shScene) {
+            shScene = new THREE.Scene();
+            shScene.traverseVisible = cb => ctx.scene.traverseVisible(cb);
+            shScene.traverse = cb => ctx.scene.traverse(cb);
+          }
           const rt = R.getRenderTarget(), it = f => shProxies.forEach(f); R.setRenderTarget(shMap);
-          try { for (const m of R.compile({ traverse: it, traverseVisible: it }, sun.shadow.camera, ctx.scene)) collectProgs(m); } catch (e) {} R.setRenderTarget(rt);
+          try { for (const m of R.compile({ traverse: it, traverseVisible: it }, sun.shadow.camera, shScene)) collectProgs(m); } catch (e) {} R.setRenderTarget(rt);
         });
       }
-      for (const t of texs) { if (t.image && typeof t.image.decode === 'function') t.image.decode().catch(() => {}); q.push(() => ctx.upload(t)); }   // giải mã ảnh nền + 1 texture/lượt
-      // ép liên kết TỪNG WebGLProgram một mỗi lượt (một Material có thể có nhiều biến thể trong P.get(m).programs): chờ ~120 ms sau compile để driver biên dịch nền trước khi hỏi isReady()
+      let waitLinks = 1, waitTex = texs.length;
+      const checkDone = () => { if (!waitLinks && !waitTex) res(); };
+      // ép liên kết TỪNG WebGLProgram ngay sau biên dịch (chờ ~120 ms để driver biên dịch nền, ưu tiên q.unshift trước hàng upload texture)
       q.push(() => {
-        if (!progs.size) { res(); return; }
+        if (!progs.size) { waitLinks = 0; checkDone(); return; }
         linking++;
-        const done = () => { linking = Math.max(0, linking - 1); res(); };
+        const done = () => { linking = Math.max(0, linking - 1); waitLinks = 0; checkDone(); };
         const readyAt = performance.now() + 120;
         const scheduleLinks = () => {
           if (!progs.size) { done(); return; }
           for (const pg of progs) {
             const link = () => {
               if (!progs.has(pg)) return;
-              if (!pg.isReady()) { setTimeout(() => q.push(link), 34); return; }
+              if (!pg.isReady()) { setTimeout(() => q.unshift(link), 34); return; }
               pg.getUniforms(); warmedProgs.add(pg); progs.delete(pg); if (!progs.size) done();
             };
-            q.push(link);
+            q.unshift(link);
           }
         };
-        setTimeout(() => q.push(scheduleLinks), Math.max(16, readyAt - performance.now()));
+        setTimeout(() => q.unshift(scheduleLinks), Math.max(16, readyAt - performance.now()));
       });
+      for (const t of texs) {
+        if (t.image && typeof t.image.decode === 'function') t.image.decode().catch(() => {});
+        q.push(() => { try { ctx.upload(t); } finally { waitTex--; checkDone(); } });   // giải mã ảnh nền + 1 texture/lượt
+      }
     });
   };
   return {

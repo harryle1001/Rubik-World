@@ -34,10 +34,11 @@ export function createAnimals(ctx) {
       model.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(model); const h = box.max.y - box.min.y || 1; model.scale.setScalar(S.size / h); model.position.y = -box.min.y * S.size / h;
       model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.userData.animal = S; } });
       addOutline(model); const outlines = []; model.traverse(o => { if (o.userData.outline && isOutlineMat(o.material)) outlines.push(o); });
-      const [x, z] = land(S.beach); root.position.set(x, terrain.heightAt(x, z), z); scene.add(root);
+      const [x, z] = land(S.beach); root.position.set(x, terrain.heightAt(x, z), z); root.visible = false; scene.add(root);
       const anim = animator(model, g.animations, clean);
       const A = { S, root, anim, target: null, tgt: new THREE.Vector3(), wait: Math.random() * 4, rot: Math.random() * 6.28, fleeing: false, outlines, outlineOn: true, an: { tick: i }, sp: 0, kr: { v: 0 }, ks: { v: 0 }, idle: S.idle[0] };
-      anim.play(S.idle[0], 0); list.push(A);
+      anim.play(S.idle[0], 0);
+      (ctx.prewarm ? ctx.prewarm(root) : Promise.resolve()).then(() => { list.push(A); });
     });
   }); };
 
