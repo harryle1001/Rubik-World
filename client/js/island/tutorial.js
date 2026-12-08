@@ -32,6 +32,7 @@ body:has(#ldr.on) #tutTip:not(.shop){bottom:calc(max(13px,env(safe-area-inset-bo
 #tutTip .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#e6d7bd}
 #tutTip .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0a23a,#3fa36b);transition:width .18s}
 @media (pointer:coarse){#tutTip{left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));max-width:min(220px,calc(100vw - 204px))}#tutTip .bd{font-size:12px;line-height:1.35}#tutTip .x{width:44px;height:44px;font-size:15px}}
+@media (pointer:coarse) and (orientation:portrait){#tutTip:not(.shop),body:has(#ldr.on) #tutTip:not(.shop){top:calc(max(8px,env(safe-area-inset-top)) + 78px);bottom:auto;max-width:min(320px,calc(100vw - 76px));transform:translateY(-13px)}#tutTip:not(.shop).on,body:has(#ldr.on) #tutTip:not(.shop).on{transform:none}body.hudOpen #tutTip:not(.shop){display:none!important}}
 @media (max-height:500px) and (orientation:landscape){#tutTip{bottom:max(12px,env(safe-area-inset-bottom));max-width:min(377px,calc(100vw - 320px))}}
 @media (max-width:899px){#tutTip.shop{top:calc(max(8px,env(safe-area-inset-top)) + 48px);bottom:auto;max-width:min(377px,calc(100vw - 24px))}}
 #tutTip.hide,body.intro-on #tutTip,body.op-on #tutTip,body.st-cut #tutTip,body.mg-on #tutTip,body.rs-modal #tutTip:not(.shop),body.rs-modal:not(.eco-open) #tutTip{display:none!important}`;
@@ -216,8 +217,8 @@ export function createTutorial(ctx) {
       }
 
       const shopOpen = document.body.classList.contains('eco-open') && !!document.getElementById('ecoShop');
-      if (shopOpen && !isTipSeen('shop') && activeTip !== 'shop' && !tipCompleting) {
-        if (activeTip) hideTip(false);
+      if (shopOpen && !isTipSeen('shop') && activeTip !== 'shop') {
+        if (activeTip) hideTip(tipCompleting);
         showTip('shop');
         return;
       }
