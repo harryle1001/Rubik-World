@@ -143,7 +143,7 @@ export function createUnify(ctx) {
     const byName = LANDING.get(raw) || LANDING.get(raw.replace(/^[^\p{L}\p{N}]+/u, '').trim());
     if (byName) return byName;
     for (const [k, v] of LANDING) if (k.length > 2 && raw.toUpperCase() === k.toUpperCase()) return v;
-    return [target.x, target.z, target.y];
+    return [target.wx ?? target.x, target.wz ?? target.z, target.y];
   }
   function lockReason() {
     if (ctx.mgActive || (ctx.mg && ctx.mg.active)) return '🎮 Không thể dịch chuyển nhanh khi đang chơi mini game!';
