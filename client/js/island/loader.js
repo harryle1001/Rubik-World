@@ -108,7 +108,7 @@ export function createLoader(ctx) {
   // ---- đếm việc đang tải ----
   let veilUp = true;
   const jobs = new Map(); let seq = 0, done = 0, total = 0, hideT = 0, lastLabel = 'Đang tải…';
-  const NAME = u => { const f = String(u).split('?')[0].split('/').pop() || ''; return /\.glb$/.test(f) ? 'Mô hình 3D' : /\.(mp3|ogg|wav|m4a)$/.test(f) ? 'Âm thanh' : /\.(png|jpe?g|webp|ktx2)$/.test(f) ? 'Hình ảnh' : /\.js$/.test(f) ? 'Dữ liệu' : 'Dữ liệu'; };
+  const NAME = u => { const f = String(u).split('?')[0].split('/').pop() || ''; return /\.glb$/.test(f) ? 'Mô hình 3D' : /\.(mp3|ogg|wav|m4a)$/.test(f) ? 'Âm thanh' : /\.(png|jpe?g|webp|avif|ktx2)$/.test(f) ? 'Hình ảnh' : /\.js$/.test(f) ? 'Dữ liệu' : 'Dữ liệu'; };
   const render = () => {
     const n = jobs.size; if (veilUp) setPct(Math.min(0.99, total ? done / total : 0));
     if (n) {

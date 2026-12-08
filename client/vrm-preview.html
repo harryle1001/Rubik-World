@@ -11,6 +11,7 @@
 // /vrm-preview.html?set=full|mobile&anim=idle|walk&only=<id>&view=front|face&compare=1&light=game|soft
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
@@ -43,7 +44,8 @@ box(26, 0.4, 0.3, '#8fbf6a', 0, 0.2, -5.4);                                     
 for (const x of [-10.5, 10.5]) { box(0.3, 2.2, 0.3, '#7a5a3a', x, 1.1, -3.5); const t = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4, 0), toon('#6aae4a')); t.position.set(x, 3, -3.5); t.castShadow = true; scene.add(t); }
 
 // --- Nạp VRM ---
-const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); loader.register(p => new VRMLoaderPlugin(p));
+const ktx2 = new KTX2Loader().setTranscoderPath('/lib/three/examples/jsm/libs/basis/').detectSupport(r);
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx2); loader.register(p => new VRMLoaderPlugin(p));
 const list = ONLY ? MODELS.filter(m => m[0] === ONLY) : MODELS, compare = Q.get('compare') === '1';
 const slots = list.length + (compare ? 1 : 0), gap = 0.7 * PHI;   // khoảng cách 1,13 m
 const actors = [], stats = [];

@@ -5,6 +5,7 @@ import { CFG } from './config.js';
 import { gradientMap, toon } from './style.js';
 import { LAND, WORLD, FLAT, rectDist, landDist, SPAWN, ISLAND_R, TEMPLE_C, blocked, flatDist, lagoonDist, roadDist, houseAt, ROAD_W, shops5At } from './layout.js';
 import { loadModel } from './models.js';
+import { readTexPixels } from './ktx2.js';
 import { createOceanWater } from './ocean-water.js';
 import { PLAZA } from './sample/plaza.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -448,12 +449,10 @@ export const NATURE = {
   beachGrass:{ type: 'plant', r: 0.4, model: 'plant_beach_grass', h: 0.7, bake: true, tints: ['#ffffff'], copies: 3, spread: 0.6, wind: 0.12, push: 1, dist: 'grass' },
   drift:    { type: 'plant', r: 0.6, model: 'qn_log', w: 1.6, sy: 0.6, tints: ['#c9b394'], dist: 45 },
 };
-const geoCache = new Map(), texPix = new WeakMap(), _hsl = {};
+const geoCache = new Map(), _hsl = {};
 // lấy màu texture tại uv từng đỉnh (bảng màu low-poly: mỗi mặt 1 ô màu) → Float32 rgb tuyến tính (khớp vertexColors)
 function bakeTex(tex, uv) {
-  const n = uv ? uv.count : 0, out = new Float32Array(n * 3).fill(1), img = tex.image; if (!img || !n) return out;
-  let P = texPix.get(img);
-  if (!P) { const w = img.width, h = img.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const k = cv.getContext('2d', { willReadFrequently: true }); k.drawImage(img, 0, 0); P = { w, h, d: k.getImageData(0, 0, w, h).data }; texPix.set(img, P); }
+  const n = uv ? uv.count : 0, out = new Float32Array(n * 3).fill(1), P = readTexPixels(tex); if (!P || !n) return out;
   const c = new THREE.Color();
   for (let j = 0; j < n; j++) {
     let u = uv.getX(j), v = uv.getY(j); u -= Math.floor(u); v -= Math.floor(v); if (tex.flipY) v = 1 - v;

@@ -13,6 +13,7 @@ import { toon } from '../style.js';
 import { CFG } from '../config.js';
 import { applyBaked } from '../baked.js';
 import { freeAll } from '../free.js';
+import { bindTexKTX2 } from '../ktx2.js';
 
 const PHI = 1.618;
 const TILE = 2.6;
@@ -419,24 +420,15 @@ export function createCourtDress(ctx, magic, { Y, toWorld, toLocal }) {
 
     const boxes = [], cols = [], cloisterSpots = cloisterLanternSpots();
 
-    // E5: lưới đá lát + texture ambientCG PavingStones150
-    const loader = new THREE.TextureLoader();
-    const tex = loader.load(`/assets/tex/${CFG.isMobile ? 'ld_paving.jpg' : 'ld_paving_1k.jpg'}`);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-
-    const nTex = loader.load('/assets/tex/ld_paving_n.jpg');
-    nTex.wrapS = nTex.wrapT = THREE.RepeatWrapping;
-    nTex.colorSpace = THREE.NoColorSpace;
-
+    // E5: lưới đá lát + texture ambientCG PavingStones150 (KTX2 ETC1S + UASTC normal)
+    const paveBase = CFG.isMobile ? 'ld_paving' : 'ld_paving_1k';
     const paveMat = toon('#ffffff', {
       vertexColors: true,
-      map: tex,
-      normalMap: nTex,
       normalScale: new THREE.Vector2(0.65, 0.65),
       unique: true,
     });
+    bindTexKTX2(paveMat, 'map', `/assets/tex/${paveBase}.ktx2`, `/assets/tex/${paveBase}.jpg`, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
+    bindTexKTX2(paveMat, 'normalMap', '/assets/tex/ld_paving_n.ktx2', '/assets/tex/ld_paving_n.jpg', { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, colorSpace: THREE.NoColorSpace });
     const paveMesh = new THREE.Mesh(buildPavingGeo(), paveMat);
     paveMesh.name = 'court-ground-paving';
     paveMesh.userData.noCollide = true;

@@ -8,6 +8,7 @@
 // Số theo φ / Fibonacci: bán kính 34 m (điện thoại 21 m), số cụm 46.368 / 10.946, mờ dần từ R/φ tới R.
 import * as THREE from 'three';
 import { CFG } from '../config.js';
+import { loadTexKTX2 } from '../ktx2.js';
 import { gradientMap } from '../style.js';
 import { WIND, SEASON_GLSL, fbm } from '../terrain.js';
 import { LAND, WORLD, rectDist, roadDist, houseAt, lagoonDist, flatDist, TEMPLE_C, ROAD_W, PHI, RING, zoneAngle, shops5At } from '../layout.js';
@@ -108,7 +109,10 @@ function paintGround(terrain, renderer, maps) {
   const mat = mesh.material, prev = mat.onBeforeCompile;
   const grey = new THREE.DataTexture(new Uint8Array([120, 120, 120, 255]), 1, 1); grey.needsUpdate = true;
   const uDetail = { value: grey }, uZone = { value: maps.zTex }, uZW = { value: maps.uM }, uZH = { value: maps.mHalf };
-  new THREE.TextureLoader().load('assets/tex/ground-detail.jpg', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = Math.min(CFG.quality.anisotropy, renderer.capabilities.getMaxAnisotropy()); t.userData.shared = true; uDetail.value = t; }, undefined, () => {});
+  loadTexKTX2('/assets/tex/ground-detail.ktx2', '/assets/tex/ground-detail.jpg', {
+    wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, colorSpace: THREE.NoColorSpace,
+    anisotropy: Math.min(CFG.quality.anisotropy, renderer.capabilities.getMaxAnisotropy()),
+  }).then(t => { if (t) uDetail.value = t; });
   mat.onBeforeCompile = (sh, rr) => {
     prev.call(mat, sh, rr); Object.assign(sh.uniforms, { uDetail, uZone, uZW, uZH });
     sh.fragmentShader = 'uniform sampler2D uDetail, uZone; uniform vec4 uZW; uniform vec2 uZH;\n' + sh.fragmentShader.replace('if (sd > 0.03) {', `if (sd < -0.05) {   // vân đất nhìn gần: 2 tỷ lệ (φ³ lần) để không thấy ô lặp, mờ dần 13 → 55 m

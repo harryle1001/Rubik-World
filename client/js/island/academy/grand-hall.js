@@ -20,6 +20,7 @@ import { toon } from '../style.js';
 import { CFG } from '../config.js';
 import { freeAll } from '../free.js';
 import { createSkyGarden } from './sky-garden.js';
+import { bindTexKTX2 } from '../ktx2.js';
 
 const PI = Math.PI, OY = 2584, LEN = 110, HW = 34, WALL = 42, APEX = 68, T = 1.6;
 const ENTRY_A = 13.6;   // chỗ đáp khi vào hội trường: ≥ 13 m cách tường nam để camera quỹ đạo (lùi ~10 m) không chui ra ngoài tường
@@ -264,8 +265,8 @@ export function createGrandHall(ctx, { toWorld, toLocal }) {
         bx(S, a0 - f, a1 + f, y1, y1 + f, xs, xi, GOLD); bx(S, a0 - f, a1 + f, y0 - f, y0, xs, xi, GOLD); bx(S, a0 - f, a0, y0, y1, xs, xi, GOLD); bx(S, a1, a1 + f, y0, y1, xs, xi, GOLD);
       }
       const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); pg.setAttribute('aId', new THREE.Float32BufferAttribute(id, 1)); pg.setIndex(idx); pg.computeBoundingSphere();
-      const tex = new THREE.TextureLoader().load('/assets/tex/lau-dai-tranh.jpg'); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-      const pm = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, toneMapped: false, color: '#e6e2da' });
+      const pm = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, color: '#e6e2da' });
+      bindTexKTX2(pm, 'map', '/assets/tex/lau-dai-tranh.ktx2', '/assets/tex/lau-dai-tranh.jpg', { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
       pm.onBeforeCompile = sh => {   // "thức dậy": tranh đang được ngắm sáng lên + gợn nhẹ như mặt nước
         Object.assign(sh.uniforms, M.U0, { uFocus: PF.uFocus, uWake: PF.uWake });
         sh.vertexShader = 'attribute float aId; varying float vId;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vId = aId;');

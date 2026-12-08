@@ -9,6 +9,7 @@ import { toon } from '../style.js';
 import { signBoard } from './guide.js';
 import { CFG } from '../config.js';
 import { freeTex, freeAll } from '../free.js';
+import { bindTexKTX2 } from '../ktx2.js';
 
 const S = 3.4, PI = Math.PI;
 const STYLE = {
@@ -94,11 +95,11 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
     for (const [u, nm] of [[-128.5, 'stall-red'], [-153.5, 'stall-green']]) put(nm, new THREE.Matrix4().compose(W(u, 90), new THREE.Quaternion().setFromAxisAngle(up, u > -141 ? PI : 0), new THREE.Vector3(2.4, 2.4, 2.4)), new THREE.Color(1, 1, 1));
     // mặt đường đá cuội: 2 phố + quảng trường (1 lưới)
     {
-      const tex = new THREE.TextureLoader().load('/assets/tex/cobble.jpg'); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
       const pos = [], uv = [], idx = [], quad = (u0, u1, v0, v1) => { const b = pos.length / 3; for (const [u, v] of [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) { const p = W(u, v, Y + 0.05); pos.push(p.x, p.y, p.z); uv.push(v / 2.6, u / 2.6); } idx.push(b, b + 2, b + 1, b, b + 3, b + 2); };
       for (const su of PHO2.streets) quad(su - PHO2.hw, su + PHO2.hw, PHO2.v0 - 3, PHO2.v1); quad(-158, -124, PHO2.plaza[0], PHO2.plaza[1]);
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-      const m = new THREE.Mesh(geo, toon('#d8d0c4', { map: tex, unique: true })); m.receiveShadow = true; g.add(m);
+      const m = new THREE.Mesh(geo, toon('#d8d0c4', { unique: true })); m.receiveShadow = true; g.add(m);
+      bindTexKTX2(m.material, 'map', '/assets/tex/cobble.ktx2', '/assets/tex/cobble.jpg', { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, colorSpace: THREE.SRGBColorSpace });
     }
     signs.push({ ...(() => { const p = W(-124, 7.4); return { x: p.x, y: Y, z: p.z }; })(), ry: 0, t: '✨ PHỐ PHÉP THUẬT MỚI ✨\n8 tiệm · quảng trường đài phun nước' });
     g.add(signBoard(signs));

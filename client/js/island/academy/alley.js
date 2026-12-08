@@ -18,6 +18,7 @@ import { buildNight } from './alley-night.js';
 import { createLife } from './alley-life.js';
 import { GATE_RIDDLES } from './alley-shops.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { bindTexKTX2 } from '../ktx2.js';
 import { freeTex, freeAll } from '../free.js';
 import { buildDetail as buildAlleyDetail } from '../detail/alley.js';
 
@@ -263,7 +264,6 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     }
     // ---------- mặt đường đá cuội: dải lưới theo lối (vá cả dưới chân mặt tiền) ----------
     {
-      const tex = new THREE.TextureLoader().load('/assets/tex/cobble.jpg'); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       const pos = [], uv = [], idx = [], N = 6; let rows = 0;
       for (let u = U0 + 5; u >= U1 - 4; u -= 1, rows++) for (let i = 0; i <= N; i++) {
         const v = vc(u) + (i / N * 2 - 1) * (hw(u) + 1.4), [x, z] = toWorld(u, v);
@@ -271,7 +271,8 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       }
       for (let r = 0; r < rows - 1; r++) for (let i = 0; i < N; i++) { const a = r * (N + 1) + i, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-      const m = new THREE.Mesh(geo, toon('#d8d0c4', { map: tex, unique: true })); m.receiveShadow = true; m.name = 'alley-cobble'; g.add(m);
+      const m = new THREE.Mesh(geo, toon('#d8d0c4', { unique: true })); m.receiveShadow = true; m.name = 'alley-cobble'; g.add(m);
+      bindTexKTX2(m.material, 'map', '/assets/tex/cobble.ktx2', '/assets/tex/cobble.jpg', { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
       // đá ẩm ban đêm: vệt phản chiếu đèn kéo dài về phía camera (như phố mưa), mặt đá sẫm lại — 8 đèn gần nhất (CPU chọn mỗi khung)
       m.material.onBeforeCompile = sh => {
         sh.uniforms.uNight = NIGHT; sh.uniforms.uLamp = WET;

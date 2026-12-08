@@ -59,6 +59,7 @@ import { createPremium } from './island/premium.js';
 import { createSocial } from './island/social.js';
 import { createEvents } from './island/events.js';
 import { createLoader } from './island/loader.js';
+import { initKTX2 } from './island/ktx2.js';
 import { createStats } from './island/stats.js';
 import { createTeacherQuiz } from './island/teacher-quiz.js';
 import { createQuests } from './island/quests.js';
@@ -107,6 +108,7 @@ const loading = createLoader();
 const bootJob = loading.begin('Dựng thế giới');
 const isTrailerMode = /[?&]trailer\b/.test(location.search);
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: isTrailerMode });
+initKTX2(renderer);
 renderer.debug.checkShaderErrors = /[?&]debugShader/.test(location.search);   // tắt đồng bộ getProgramInfoLog chặn 1-2s trên ANGLE D3D11
 // MẤT NGỮ CẢNH GPU (máy quá tải bộ nhớ / driver reset): trước đây game đứng hình hoặc văng ra. Giờ: giữ ngữ cảnh (preventDefault),
 // hiện thông báo, chờ trình duyệt trả lại 4,2 s; không được thì lưu tiến độ rồi tải lại trang.

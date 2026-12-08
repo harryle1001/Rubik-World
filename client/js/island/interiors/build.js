@@ -10,6 +10,7 @@ import { toon, gradientMap } from '../style.js';
 import { placeKit } from '../kit.js';
 import { PHI } from '../layout.js';
 import { PAL, shade } from '../sample/palette.js';
+import { bindTexKTX2, loadTexKTX2, placeholderTex } from '../ktx2.js';
 
 export const PH = n => PAL[n].hex, SH = (n, k) => '#' + shade(n, k).getHexString();
 export const C = {
@@ -19,11 +20,10 @@ export const C = {
   sky: SH('glass', 1.382), skyL: SH('glass', 1.618), paper: PH('flowerWhite'), teal: PH('shutterD'), greenLamp: PH('grass'),
 };
 // ---------- texture sàn CC0 (dùng chung toàn game, không dispose) ----------
-const TEX = {}, loader = new THREE.TextureLoader();
-export function floorTex(name) {
-  if (TEX[name]) return TEX[name];
-  const t = loader.load('assets/tex/' + name + '-512.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.shared = true;
-  return (TEX[name] = t);
+export function floorTex(name, mat) {
+  const opts = { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, colorSpace: THREE.SRGBColorSpace, anisotropy: 4 };
+  if (mat) return bindTexKTX2(mat, 'map', `/assets/tex/${name}-512.ktx2`, `/assets/tex/${name}-512.jpg`, opts);
+  return loadTexKTX2(`/assets/tex/${name}-512.ktx2`, `/assets/tex/${name}-512.jpg`, opts);
 }
 // ---------- vật liệu tường "cắt" quanh nhân vật (bỏ phần tường giữa camera và người chơi) ----------
 export const CUT = { uP: { value: new THREE.Vector3(0, -999, 0) }, uC: { value: new THREE.Vector3() } };
@@ -257,7 +257,7 @@ export function roomKit(ctx, g, name) {
       ticks.push(() => { const S = ctx.sky && ctx.sky.state; mat.opacity = 0.32 + 0.5 * ((S && S.night) || 0); });
     }
     for (const [x, y, z, col, I, dist] of lights) { const L = new THREE.PointLight(col, I * 0.7, dist, 1.6); L.position.set(x, y, z); L.castShadow = false; g.add(L); }   // ×0,7: toon 4 bậc dễ cháy sáng
-    for (const [t, list] of Object.entries(floors)) { const m = new THREE.Mesh(merge(list, ['position', 'normal', 'uv']), new THREE.MeshToonMaterial({ map: floorTex(t), gradientMap })); add(m, 'floor-' + t, true); m.userData.noCollide = true; }
+    for (const [t, list] of Object.entries(floors)) { const fm = new THREE.MeshToonMaterial({ map: placeholderTex(), gradientMap }); floorTex(t, fm); const m = new THREE.Mesh(merge(list, ['position', 'normal', 'uv']), fm); add(m, 'floor-' + t, true); m.userData.noCollide = true; }
     return Promise.all(Object.entries(kits).map(([n, l]) => placeKit(g, n, l, { shadow: false }).then(ms => ms.forEach(m => { m.userData.noCamOcc = true; m.receiveShadow = true; })))).catch(() => {});
   };
   K.tick = () => { for (const f of ticks) f(); };

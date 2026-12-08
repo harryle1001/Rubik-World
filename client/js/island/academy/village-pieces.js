@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadModel } from '../models.js';
+import { readTexPixels } from '../ktx2.js';
 import { VILLAGE } from './plan.js';
 
 export const S = VILLAGE.S;                                    // 1 ô = 3,4 m (cao 1 tầng cũng 3,4 m)
@@ -39,15 +40,9 @@ export const BY_ID = Object.fromEntries(PIECES.map(p => [p.id, p]));
 export const CATS = [['nha', '🏠 Nhà'], ['vuon', '🌳 Vườn'], ['noi', '🛋️ Nội thất'], ['rubik', '🧊 Rubik']];
 
 // ---------- nướng model → lưới màu đỉnh ----------
-const imgData = new WeakMap();
 function sampler(tex) {
-  const img = tex && tex.image; if (!img || !img.width) return null;
-  if (!imgData.has(img)) {
-    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
-    imgData.set(img, { d: g.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height });
-  }
-  const { d, w, h } = imgData.get(img), fy = tex.flipY;
+  const P = readTexPixels(tex); if (!P) return null;
+  const { d, w, h } = P, fy = tex.flipY;
   return (u, v, out) => {
     u -= Math.floor(u); v -= Math.floor(v); if (fy) v = 1 - v;
     const k = (Math.min(h - 1, Math.floor(v * h)) * w + Math.min(w - 1, Math.floor(u * w))) * 4;

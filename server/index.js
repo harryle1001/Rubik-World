@@ -79,7 +79,7 @@ function compressed(dir, prefix = '') {
   };
 }
 app.use(compressed(path.join(ROOT, 'client')));
-const LONG = /\.(glb|gltf|png|jpe?g|webp|ktx2|mp3|ogg|wav|m4a|hdr|woff2?)$/i;
+const LONG = /\.(glb|gltf|png|jpe?g|webp|avif|ktx2|mp3|ogg|wav|m4a|hdr|woff2?)$/i;
 const setCache = (res, f) => res.setHeader('Cache-Control', LONG.test(f) ? 'public, max-age=604800' : 'public, max-age=0, must-revalidate');
 app.use(express.static(path.join(ROOT, 'client'), { setHeaders: setCache }));
 app.use('/assets', express.static(path.join(ROOT, 'public', 'assets')));

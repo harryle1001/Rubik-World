@@ -20,12 +20,36 @@ export const texPlugin = parser => ({
   name: 'EXT_texture_webp',   // thay chỗ plugin WebP gốc của GLTFLoader (plugin gốc đứng trước sẽ nhận ảnh WebP của VRM trước plugin này)
   loadTexture(ti) {
     const J = parser.json, td = J.textures[ti], ex = td && td.extensions ? Object.keys(td.extensions) : [];
-    if (!td || ex.some(k => k !== 'EXT_texture_webp')) return null;   // KTX2/basis…: để plugin gốc xử lý
+    if (!td || ex.some(k => k !== 'EXT_texture_webp')) return null;   // KTX2/basis…: để ktx2Plugin xử lý
     const si = ex.length ? td.extensions.EXT_texture_webp.source : td.source; if (si == null) return null;   // VRM (tools/vrm-slim.mjs): ảnh WebP
     const img = J.images[si]; if (!img || img.bufferView == null) return null;
     return parser.getDependency('bufferView', img.bufferView).then(buf => {
       const key = hash(new Uint8Array(buf)) + '|' + JSON.stringify(td.sampler != null ? J.samplers[td.sampler] : 0);
       if (!cache.has(key)) cache.set(key, parser.loadTextureImage(ti, si, parser.textureLoader).then(t => t && shrink(t)));
+      return cache.get(key);
+    });
+  },
+});
+
+// Gộp trùng texture KTX2 (KHR_texture_basisu) giữa các model .glb (180+ model dùng chung atlas → 1 texture GPU).
+// Không gọi shrink() vì CompressedTexture dùng mipmap GPU, không vẽ qua 2D canvas được.
+export const ktx2Plugin = parser => ({
+  name: 'KHR_texture_basisu',
+  loadTexture(ti) {
+    const J = parser.json, td = J.textures[ti], ext = td && td.extensions && td.extensions.KHR_texture_basisu;
+    if (!ext) return null;
+    const loader = parser.options.ktx2Loader;
+    if (!loader) {
+      if (J.extensionsRequired && J.extensionsRequired.includes('KHR_texture_basisu')) {
+        throw new Error('THREE.GLTFLoader: setKTX2Loader must be called before loading KTX2 textures');
+      }
+      return null;
+    }
+    const si = ext.source, img = J.images[si];
+    if (!img || img.bufferView == null) return parser.loadTextureImage(ti, si, loader);
+    return parser.getDependency('bufferView', img.bufferView).then(buf => {
+      const key = 'ktx2:' + hash(new Uint8Array(buf)) + '|' + JSON.stringify(td.sampler != null ? J.samplers[td.sampler] : 0);
+      if (!cache.has(key)) cache.set(key, parser.loadTextureImage(ti, si, loader).then(t => { if (t) t.userData.ktxKey = key; return t; }));
       return cache.get(key);
     });
   },

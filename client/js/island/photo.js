@@ -37,7 +37,7 @@ export function createPhoto(ctx) {
   const flash = document.createElement('div'); flash.id = 'photoFlash'; document.body.appendChild(flash);
   const btn = document.createElement('button'); btn.id = 'bPhoto'; btn.textContent = '📷 Chụp ảnh'; btn.title = 'Chế độ chụp ảnh (phím O)';
   (document.getElementById('moreMenu') || document.body).appendChild(btn);
-  const logo = new Image(); logo.src = '/icons/icon-192.png';
+  const logo = new Image(); logo.onerror = () => { if (/\.avif$/.test(logo.src)) logo.src = '/icons/icon-192.webp'; else if (/\.webp$/.test(logo.src)) logo.src = '/icons/icon-192.png'; }; logo.src = '/icons/icon-192.avif';
 
   const G = () => ctx.post && ctx.post.grade;
   let on = false, base = null, fi = 0, yaw = 0, pitch = 0.3, dist = 8, pivot = new THREE.Vector3(), keys = new Set();

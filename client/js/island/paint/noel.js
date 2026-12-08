@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { loadTexKTX2 } from '../ktx2.js';
 import { CFG } from '../config.js';
 import { gradientMap } from '../style.js';
 import { PHI, FIB, GATE3, HOUSE_LOTS, lotToWorld, HOUSE_V1 } from '../layout.js';
@@ -65,8 +66,13 @@ function radialTex(stops, rays = 0) {
 
 // ---------- model Kenney: gói assets/noel/pack.wasm → hình học đã nướng UV (dùng chung 1 texture bảng màu) ----------
 async function loadKit() {
-  const [idx, buf] = await Promise.all([fetch('assets/noel/pack.json').then(r => r.json()), fetch('assets/noel/pack.wasm').then(r => r.arrayBuffer())]);
-  const loader = new GLTFLoader(), geo = {}, uv = new THREE.Vector2(); let tex = null;
+  const [idx, buf, ktxTex] = await Promise.all([
+    fetch('assets/noel/pack.json').then(r => r.json()),
+    fetch('assets/noel/pack.wasm').then(r => r.arrayBuffer()),
+    loadTexKTX2('/assets/noel/Textures/colormap.ktx2', '/assets/noel/Textures/colormap.png', { colorSpace: THREE.SRGBColorSpace }),
+  ]);
+  const loader = new GLTFLoader(), geo = {}, uv = new THREE.Vector2(); let tex = ktxTex;
+  if (ktxTex) loader.register(() => ({ name: 'noel-ktx2', loadTexture: () => Promise.resolve(ktxTex) }));
   await Promise.all(Object.keys(idx).map(n => new Promise(res => loader.parse(buf.slice(idx[n][0], idx[n][0] + idx[n][1]), 'assets/noel/', g => {
     g.scene.updateMatrixWorld(true); const parts = [];
     g.scene.traverse(o => {
@@ -77,7 +83,7 @@ async function loadKit() {
     });
     const m = mergeGeometries(parts); if (m) { m.computeBoundingBox(); geo[n] = m; } res();
   }, e => { console.warn('noel: thiếu model', n, e && e.message); res(); }))));
-  if (tex) { tex = tex.clone(); tex.offset.set(0, 0); tex.repeat.set(1, 1); tex.rotation = 0; tex.center.set(0, 0); tex.needsUpdate = true; }
+  if (tex) { tex.offset.set(0, 0); tex.repeat.set(1, 1); tex.rotation = 0; tex.center.set(0, 0); tex.needsUpdate = true; }
   return { geo, tex };
 }
 
