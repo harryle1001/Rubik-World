@@ -39,13 +39,14 @@ const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchP
 async function rectOf(sel) { return ev(s => { const e = document.querySelector(s); if (!e) return null; e.scrollIntoView({ block: 'center' }); for (let a = e; a; a = a.parentElement) { const c = getComputedStyle(a); if (c.display === 'none' || c.visibility === 'hidden') return null; } const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return null; return [r.x + r.width / 2, r.y + r.height / 2, r.width, r.height]; }, sel); }
 // chạm/bấm 1 nút THẬT (toạ độ màn hình) — kiểm tra nút có bị phần tử khác che không
 let tapWhy = '';
-async function tap(sel, { must = true } = {}) {
+async function tap(sel, { must = true, check = null } = {}) {
   if (!/stSay|intro|data-s/.test(sel) && await ev(() => document.body.classList.contains('st-cut'))) await clearUi(20);   // đoạn dẫn chuyện tự bật (chương 1) → xem/bỏ qua trước như người chơi
   let r = await rectOf(sel);
   for (let k = 0; r && k < 4; k++) { await T(150); const r2 = await rectOf(sel); if (r2 && Math.abs(r2[0] - r[0]) < 3 && Math.abs(r2[1] - r[1]) < 3) break; r = r2; await T(350); }   /* nút còn đang trượt (HUD vừa hiện thêm ô) → chờ đứng yên mới bấm */
   if (!r) { if (must) throw new Error(`không thấy nút ${sel}`); return false; }
   const top = await ev(([x, y, s]) => { const e = document.elementFromPoint(x, y), t = document.querySelector(s); return !e ? 'không có' : (t === e || t.contains(e) || e.contains(t)) ? null : (e.id || e.className || e.tagName) + ''; }, [r[0], r[1], sel]);
   if (top) { tapWhy = `nút ${sel} bị che bởi ${String(top).slice(0, 40)}`; if (must) throw new Error(tapWhy); return false; }
+  if (check && !(await check())) return false;
   if (TOUCH) { await touch('touchStart', [{ x: r[0], y: r[1], id: 9 }]); await T(60); await touch('touchEnd', []); }
   else await page.mouse.click(r[0], r[1]);
   return true;
@@ -123,7 +124,8 @@ async function menu(item) { await storyDone(); for (let k = 0; k < 4; k++) { if 
 // chờ nút hành động #bAct có nhãn khớp rồi bấm (như người chơi bấm nút/E)
 async function act(re, { sec = 8, must = true } = {}) {
   const t0 = Date.now(); let lab = null;
-  while (Date.now() - t0 < sec * 1000) { lab = await ev(() => { const b = document.getElementById('bAct'); return b && !b.hidden && b.getClientRects().length ? b.textContent.trim() : null; }); if (lab && re.test(lab) && await tap('#bAct', { must: false })) { await ev(() => { window.__pt.actT = performance.now(); }); return lab; } if (lab && /🌠/.test(lab) && !re.test(lab)) await tap('#bAct', { must: false });   /* sự kiện sao băng chiếm nút: ước xong rồi chờ tiếp */ await T(300); }
+  const still = () => ev(s => { const b = document.getElementById('bAct'); return !!(b && !b.hidden && new RegExp(s).test(b.textContent.trim())); }, re.source);
+  while (Date.now() - t0 < sec * 1000) { lab = await ev(() => { const b = document.getElementById('bAct'); return b && !b.hidden && b.getClientRects().length ? b.textContent.trim() : null; }); if (lab && re.test(lab) && await tap('#bAct', { must: false, check: still })) { await ev(() => { window.__pt.actT = performance.now(); }); return lab; } if (lab && /🌠/.test(lab) && !re.test(lab)) await tap('#bAct', { must: false });   /* sự kiện sao băng chiếm nút: ước xong rồi chờ tiếp */ await T(300); }
   if (must) throw new Error(`không có nút hành động /${re.source}/ (đang: ${lab})`); return null;
 }
 const hold = async (k, ms) => { await page.keyboard.down(k); await T(ms); await page.keyboard.up(k); };
@@ -533,8 +535,8 @@ await run('destiny', 'Rừng Thiên Định (đảo chính): đi bộ vào thung
 });
 await run('lighthouse', 'Hải đăng: thuyền ra đảo đá → vào tháp → leo 144 bậc lên đỉnh', async row => {
   const LH = await ev(() => { const l = __island.lighthouse; return { main: l.pier.main, door: l.door, C: l.C, Y0: l.Y0 }; });
-  await goNear(LH.main[0], LH.main[1]); const lab0 = await act(/⛵.*Hải đăng/, { sec: 8, must: false });   /* chỉ thuyền hải đăng: gần bến còn thuyền buồm làng chài cũng ⛵ */ await T(1000); if (!(await ev(() => __island.lighthouse.ride.active || __island.lighthouse.ride.idle === 'B'))) throw new Error(`thuyền không chạy (nút: ${lab0}) ` + (await ev(() => JSON.stringify({ veh: !!__island.player.vehicle, fly: !!(__island.aircraft && __island.aircraft.flying), idle: __island.lighthouse.ride.idle })))); await T(1000);   /* bấm xong nút đổi ngay sang ⏭ → coi thuyền đã chạy là lên được */
-  await tapText(/Tới nơi|⏭/, 'body', { must: false }); for (let i = 0; i < 100 && (await ev(() => __island.lighthouse.ride.active)); i++) { await act(/⏭/, { sec: 1, must: false }); await T(1500); }   /* máy chậm: chờ thuyền cập bến thật */
+  await goNear(LH.main[0], LH.main[1]); const lab0 = await act(/⛵.*Hải đăng/, { sec: 8 });   /* chỉ thuyền hải đăng: gần bến còn thuyền buồm làng chài cũng ⛵ */ await T(1000); if (!(await ev(() => __island.lighthouse.ride.active || __island.lighthouse.ride.idle === 'B'))) throw new Error(`thuyền không chạy (nút: ${lab0}) ` + (await ev(() => JSON.stringify({ veh: !!__island.player.vehicle, fly: !!(__island.aircraft && __island.aircraft.flying), idle: __island.lighthouse.ride.idle })))); await T(1000);   /* bấm xong nút đổi ngay sang ⏭ → coi thuyền đã chạy là lên được */
+  await act(/Tới nơi|⏭/, { sec: 2, must: false }); for (let i = 0; i < 100 && (await ev(() => __island.lighthouse.ride.active)); i++) { await act(/⏭/, { sec: 1, must: false }); await T(1500); }   /* máy chậm: chờ thuyền cập bến thật */
   if (await ev(() => __island.lighthouse.ride.active)) throw new Error('thuyền chưa cập bến sau 4 phút');
   await T(1500); const pi = await P(); row.note = `xuống bến ${[pi.x, pi.z].map(Math.round)}`;
   const pier = await ev(() => __island.lighthouse.pier.isle);
