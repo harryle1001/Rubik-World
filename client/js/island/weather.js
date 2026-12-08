@@ -56,7 +56,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 export function createWeather(ctx) {
   let sndT = 0;
   const { scene, camera, sky } = ctx;
-  const cur = { c: 0, r: 0, w: 0, f: 0, wet: 0, bow: 0, snow: 0, hail: 0, hot: 0, cov: 0 }, fallSp = { v: 0.85 }, PART = { fall: 0 }, st = { type: 'clear', t: 120, flash: 0, boltT: 6, bowT: 0, told: new Set() };
+  const cur = { c: 0, r: 0, w: 0, f: 0, wet: 0, bow: 0, snow: 0, hail: 0, hot: 0, cov: 0 }, fallSp = { v: 0.85 }, PART = { fall: 0 }, st = { type: 'clear', t: 120, flash: 0, boltT: 6, bowT: 0, told: new Set(), evWind: 0, evWindT: 0 };
   const hotCol = new THREE.Color('#ffd9a0'), fogBase = { near: scene.fog.near, far: scene.fog.far }, grey = new THREE.Color('#8a94a3'), fogGrey = new THREE.Color('#c9d1d8'), white = new THREE.Color('#ffffff');
 
   // ---------- Mưa: hạt mưa quấn quanh camera, rơi trên GPU ----------
@@ -163,12 +163,16 @@ export function createWeather(ctx) {
   let lastSeason = null;
   const q = new URLSearchParams(location.search).get('weather'); if (TYPES[q]) { set(q, true); Object.assign(cur, TYPES[q]); }
 
+  function setEventWind(wind = 0.786, dur = 144) { st.evWind = Math.max(0, Math.min(1, wind)); st.evWindT = dur; }
+  function clearEventWind() { st.evWind = 0; st.evWindT = 0; }
   // ---------- Mỗi khung hình (gọi SAU sky.update) ----------
   const tmp = new THREE.Vector3(), anti = new THREE.Vector3();
   function update(dt, t) {
     if ((st.t -= dt) <= 0) set(pick());
+    if (st.evWindT > 0) { st.evWindT -= dt; if (st.evWindT <= 0) st.evWind = 0; }
     const T = TYPES[st.type], k = Math.min(1, dt / 8), kr = Math.min(1, dt / 5);
-    cur.c = lerp(cur.c, T.c, k); cur.r = lerp(cur.r, T.r, kr); cur.w = lerp(cur.w, T.w, k); cur.f = lerp(cur.f, T.f, Math.min(1, dt / 12));
+    const wantW = Math.max(T.w, st.evWindT > 0 ? st.evWind : 0);
+    cur.c = lerp(cur.c, T.c, k); cur.r = lerp(cur.r, T.r, kr); cur.w = lerp(cur.w, wantW, k); cur.f = lerp(cur.f, T.f, Math.min(1, dt / 12));
     cur.snow = lerp(cur.snow, T.snow ? 1 : 0, kr); cur.hail = lerp(cur.hail, T.hail ? 1 : 0, kr); cur.hot = lerp(cur.hot, T.hot ? 1 : 0, k);
     const rainy = cur.r * (1 - cur.snow);   // tuyết không làm ướt nền mà phủ trắng (tan dần ~2 phút)
     cur.wet = rainy > 0.15 ? Math.min(1, cur.wet + dt / 25 * rainy) : Math.max(0, cur.wet - dt / 90);
@@ -238,5 +242,5 @@ export function createWeather(ctx) {
       A.wind.g.gain.setTargetAtTime(cur.w * cur.w * 0.18 * (0.7 + 0.3 * Math.sin(t * 0.7)), now, 0.5); A.wind.fl.frequency.setTargetAtTime(260 + 260 * cur.w + 120 * Math.sin(t * 0.43), now, 0.5);
     }
   }
-  return { update, set, cur, st, get type() { return st.type; }, get season() { return season(); }, setSeason: s => { seasonLock = SEASON_W[s] ? s : null; } };
+  return { update, set, setEventWind, clearEventWind, cur, st, get type() { return st.type; }, get season() { return season(); }, setSeason: s => { seasonLock = SEASON_W[s] ? s : null; } };
 }

@@ -79,28 +79,61 @@ export function createWild(ctx, { fleet, pilot, village }) {
   mist.frustumCulled = false; mist.visible = false; mist.renderOrder = 3; mist.name = 'sea-mist'; scene.add(mist);
 
   const water = terrain.water; let amp = 1, stormTold = false;
+  // ---------- sự kiện động cục bộ: đàn cá heo & cá voi ghé vịnh (events.js gọi startBayVisit/stopBayVisit) ----------
+  const bayLookout = toW(37, -16), podCenter = toW(60, -2), whaleSpot = toW(105, -8);
+  const bayEv = { active: false, t: 0, dur: 144, whaleCd: 21 };
+  function spawnBayWhale() {
+    if (stormyRef()) return;
+    Object.assign(W, { on: true, t: 0, x: whaleSpot[0], z: whaleSpot[1], h: BAY.ry + Math.PI / 2, blow: 0 });
+    whale.visible = spout.visible = true;
+  }
+  const stormyRef = () => fleet.stormy;
+  function startBayVisit(dur = 144) {
+    bayEv.active = true; bayEv.t = 0; bayEv.dur = dur; bayEv.whaleCd = 15; podT = 0;
+    spawnBayWhale();
+  }
+  function stopBayVisit() { bayEv.active = false; }
+
   function update(dt, t) {
     const p = pl.pos, S = ctx.sky.state, hr = S.hour, cur = ctx.vehicles && ctx.vehicles.current, onBoat = cur && pilot.boats.includes(cur), aboard = pilot.aboard;
     const depth = -terrain.heightAt(p.x, p.z), far = scene.fog ? scene.fog.far : 300;
     // ----- giông: sóng to dần -----
     const stormy = fleet.stormy; amp += ((stormy ? 1.38 : 1) - amp) * Math.min(1, dt * 0.2); water.state.amp = amp;
     if (stormy && !stormTold && Math.hypot(p.x, p.z) > 200) { stormTold = true; ctx.toast(FACT.storm, 6000); } if (!stormy) stormTold = false;
+    if (bayEv.active) {
+      bayEv.t += dt;
+      if (bayEv.t >= bayEv.dur) bayEv.active = false;
+      else if ((bayEv.whaleCd -= dt) <= 0) { bayEv.whaleCd = 15; if (!W.on) spawnBayWhale(); }
+    }
 
     // ----- cá heo -----
     const bsp = aboard ? fleet.ferry.sp : pl.speed, hx = aboard ? Math.sin(fleet.ferry.h) : Math.sin(pl.rot), hz = aboard ? Math.cos(fleet.ferry.h) : Math.cos(pl.rot);
-    const can = (onBoat || aboard) && depth > 4 && bsp > 3 && !stormy && S.night < 0.7;
-    sailT = can ? sailT + dt : Math.max(0, sailT - dt * 2);
-    if (can && sailT > podT) podK = Math.min(1, podK + dt * 0.5); else if (!can || sailT < 1) podK = Math.max(0, podK - dt * 0.4);
+    const canSail = (onBoat || aboard) && depth > 4 && bsp > 3 && !stormy && S.night < 0.7;
+    const canBay = bayEv.active && !stormy && !ctx.underwater;
+    const can = canSail || canBay;
+    sailT = canSail ? sailT + dt : Math.max(0, sailT - dt * 2);
+    if (canBay) podK = Math.min(1, podK + dt * 0.7);
+    else if (canSail && sailT > podT) podK = Math.min(1, podK + dt * 0.5);
+    else if (!can || (!canBay && sailT < 1)) podK = Math.max(0, podK - dt * 0.4);
     if (podK <= 0 && dol.visible) { dol.visible = false; podT = 8 + Math.random() * 21; }
     if (podK > 0) {
-      if (!dol.visible) { dol.visible = true; once('dolphin'); ctx.dexAdd && void 0; }
+      if (!dol.visible) { dol.visible = true; if (canSail) once('dolphin'); ctx.dexAdd && void 0; }
       const lead = aboard ? 9 : 0;
       pod.forEach((d, i) => {
         const cyc = ((t * 0.42 + d.ph) % 1), jump = cyc < 0.36, tau = cyc / 0.36;                    // 0,36 chu kỳ trên không
-        const f = d.fwd + lead + Math.sin(t * 0.7 + d.ph) * 1.5, x = p.x + hx * f + hz * d.side * d.lat, z = p.z + hz * f - hx * d.side * d.lat;
+        let x, z, yaw;
+        if (canBay && !canSail) {
+          const ang = t * 0.45 + i * 2.094, rad = 9 + i * 2.1;
+          x = podCenter[0] + Math.cos(ang) * rad; z = podCenter[1] + Math.sin(ang) * rad;
+          yaw = Math.atan2(-Math.sin(ang), Math.cos(ang));
+        } else {
+          const f = d.fwd + lead + Math.sin(t * 0.7 + d.ph) * 1.5;
+          x = p.x + hx * f + hz * d.side * d.lat; z = p.z + hz * f - hx * d.side * d.lat;
+          yaw = Math.atan2(hx, hz);
+        }
         const y = waveY(x, z) + (jump ? Math.sin(tau * Math.PI) * 1.7 : -0.45) - (1 - podK) * 2.5, pitch = jump ? -Math.cos(tau * Math.PI) * 0.9 : 0;
-        _o.position.set(x, y, z); _o.rotation.set(pitch, Math.atan2(hx, hz), 0, 'YXZ'); _o.scale.setScalar(1.25); _o.updateMatrix(); dol.setMatrixAt(i, _o.matrix);
-        if (jump !== !d.wet) { d.wet = !jump; fleet.puff(x + hx * (jump ? -0.5 : 1.4), z + hz * (jump ? -0.5 : 1.4), 0, 0, 0.9, 0.9, 1.6); if (!jump && i === 0) ctx.sfx && ctx.sfx('splash'); }
+        _o.position.set(x, y, z); _o.rotation.set(pitch, yaw, 0, 'YXZ'); _o.scale.setScalar(1.25); _o.updateMatrix(); dol.setMatrixAt(i, _o.matrix);
+        if (jump !== !d.wet) { d.wet = !jump; fleet.puff(x + Math.sin(yaw) * (jump ? -0.5 : 1.4), z + Math.cos(yaw) * (jump ? -0.5 : 1.4), 0, 0, 0.9, 0.9, 1.6); if (!jump && i === 0 && Math.hypot(x - p.x, z - p.z) < 89) ctx.sfx && ctx.sfx('splash'); }
       });
       dol.instanceMatrix.needsUpdate = true;
     }
@@ -127,12 +160,13 @@ export function createWild(ctx, { fleet, pilot, village }) {
       if (W.t > T) { W.on = false; whale.visible = spout.visible = false; }
     }
 
-    // ----- hải âu: theo ghe đang kéo lưới / đang về bến gần người chơi nhất; sáng sớm lượn trên chợ cá -----
+    // ----- hải âu: theo ghe đang kéo lưới / đang về bến gần người chơi nhất; sáng sớm lượn trên chợ cá; hoặc theo đàn cá heo sự kiện -----
     if ((gT -= dt) <= 0) {
       gT = 2; gTarget = null; let bd = 233;
       for (const v of fleet.byKind.ghe || []) if ((v.working || v.sp > 1) && v.d < bd) { bd = v.d; gTarget = v; }
+      if (!gTarget && bayEv.active) gTarget = { x: podCenter[0], z: podCenter[1], d: Math.hypot(podCenter[0] - p.x, podCenter[1] - p.z) };
       if (!gTarget && village.market && Math.hypot(p.x - BAY.O[0], p.z - BAY.O[1]) < 144) gTarget = 'market';
-      const show = !!gTarget && S.night < 0.5 && !stormy; if (gulls.visible !== show) gulls.visible = show;
+      const show = !!gTarget && (bayEv.active || S.night < 0.5) && !stormy; if (gulls.visible !== show) gulls.visible = show;
     }
     if (gulls.visible) {
       const tx = gTarget === 'market' ? BAY.O[0] - BAY.D[0] * 4 - BAY.T[0] * 8 : gTarget.x, tz = gTarget === 'market' ? BAY.O[1] - BAY.D[1] * 4 - BAY.T[1] * 8 : gTarget.z;
@@ -163,6 +197,6 @@ export function createWild(ctx, { fleet, pilot, village }) {
     if (hr > 17.3 && hr < 18.4 && vd < 60 && !stormy) once('sunset');
   }
   const _v2 = new THREE.Vector2(), _c = new THREE.Color();
-  return { update, dol, whale, gulls, mist, turtles, debug: { W, whale: () => { W.wait = 0; }, pod: () => { podT = 0; sailT = 99; } } };
+  return { update, dol, whale, gulls, mist, turtles, startBayVisit, stopBayVisit, bayEvent: bayEv, bayAnchor: { x: bayLookout[0], z: bayLookout[1] }, podCenter: { x: podCenter[0], z: podCenter[1] }, debug: { W, whale: () => { W.wait = 0; }, pod: () => { podT = 0; sailT = 99; }, bay: startBayVisit } };
 }
 export { PHI, ZERO };
