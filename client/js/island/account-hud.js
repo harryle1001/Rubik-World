@@ -61,7 +61,7 @@ body.rs-modal #accChip,body.mg-on #accChip{display:none}`;
         <div class="msg" aria-live="polite"></div></details></div>${CREDIT}`;
       if (known) setTimeout(() => box.querySelector('#accPass').focus(), 50); else setTimeout(() => box.querySelector('.go').focus(), 50);
     }
-    box.hidden = false; ctx.player && (ctx.player.frozen = true);
+    box.hidden = false; ctx.player && (ctx.player.frozen = true, ctx.player.resetInput && ctx.player.resetInput());
   };
   box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && e.target.tagName === 'INPUT' && box.querySelector('#accPass')) box.querySelector('[data-a=in]').click(); if (e.key === 'Escape') close(); });
   box.addEventListener('keyup', e => e.stopPropagation());

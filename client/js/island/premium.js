@@ -47,7 +47,7 @@ export function createPremium(ctx) {
     box.innerHTML = `<div class="card">${html}</div>`;
     box.hidden = false;
     document.body.classList.add('rs-modal');
-    ctx.player && (ctx.player.frozen = true);
+    ctx.player && (ctx.player.frozen = true, ctx.player.resetInput && ctx.player.resetInput());
   };
   box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); }); box.addEventListener('keyup', e => e.stopPropagation());
   addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { e.stopPropagation(); close(); } });

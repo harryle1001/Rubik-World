@@ -28,15 +28,15 @@ export function createVillage(ctx) {
   const seabed = (u, v) => Math.min(-0.3, H(...toW(u, v)));
   const collide = (u, v, r) => { const [x, z] = toW(u, v); ctx.colliders.push({ x, z, r }); };
   // sàn ván + cọc + gờ mép
-  function deck(u0, u1, v0, v1, y, { rail = true, step = 4 } = {}) {
+  function deck(u0, u1, v0, v1, y, { rail = true, step = 4, railPosts = rail } = {}) {
     bx(u0, u1, v0, v1, y - 0.16, y, WOOD);
     for (let u = u0 + 0.05; u < u1 - 0.3; u += 1.1) bx(u, u + 0.06, v0, v1, y, y + 0.006, WOOD_D);                // khe ván
     if (rail) { bx(u0, u1, v0, v0 + 0.14, y, y + 0.12, WOOD_D); bx(u0, u1, v1 - 0.14, v1, y, y + 0.12, WOOD_D); }
-    for (let u = u0 + 0.5; u <= u1 - 0.3; u += step) for (const v of [v0 + 0.25, v1 - 0.25]) post(u, v, seabed(u, v) - 0.4, y + (rail ? 0.5 : 0));
+    for (let u = u0 + 0.5; u <= u1 - 0.3; u += step) for (const v of [v0 + 0.14, v1 - 0.14]) post(u, v, seabed(u, v) - 0.4, y + (railPosts ? 0.5 : 0));
   }
 
   // ---------- cầu tàu chính + đầu chữ T (bến phà / bến cá) ----------
-  deck(PIER_U0, PIER_U1 - HEAD_D, PIER_V - PIER_W / 2, PIER_V + PIER_W / 2, DECK_Y, { step: 5 });
+  deck(PIER_U0, PIER_U1 - HEAD_D, PIER_V - PIER_W / 2, PIER_V + PIER_W / 2, DECK_Y, { step: 5, railPosts: false });
   deck(PIER_U1 - HEAD_D, PIER_U1, PIER_V - HEAD_W / 2, PIER_V + HEAD_W / 2, DECK_Y, { step: 3.5 });
   for (let v = PIER_V - HEAD_W / 2 + 1.5; v < PIER_V + HEAD_W / 2; v += 3) b.add(new THREE.TorusGeometry(0.32, 0.12, 5, 10), '#22262b', -v, DECK_Y - 0.45, PIER_U1 + 0.1);   // lốp chống va
   for (const v of [PIER_V - 8, PIER_V + 8]) { b.cyl(-v, DECK_Y, PIER_U1 - 0.7, 0.2, 0.5, '#2b2f36', 8, 0.26); }                                                           // cọc bích buộc tàu

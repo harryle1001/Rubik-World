@@ -62,10 +62,11 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
     return new Promise(res => {
       let i = 0; const cine = !!o.cine;
       if (cine) { document.body.classList.add('st-cut'); bars.classList.add('on'); ctx.freeCam = true; const p = player.pos; cut = { t: 0, T: Math.max(8, lines.length * 4.2), target: o.target || [p.x + 10, p.z], yaw: player.cam.yaw, p0: new THREE.Vector3(p.x, p.y, p.z) }; }
-      const fz = player.frozen; if (!cine) player.frozen = true;
+      const fz = player.frozen; player.frozen = true; player.resetInput && player.resetInput();
       const end = () => {
         if (!sayEl) return; sayEl.remove(); sayEl = null; removeEventListener('keydown', key, true); try { speechSynthesis.cancel(); } catch (e) {}
-        if (cine) { document.body.classList.remove('st-cut'); bars.classList.remove('on'); ctx.freeCam = false; cut = null; } else player.frozen = fz;
+        if (cine) { document.body.classList.remove('st-cut'); bars.classList.remove('on'); ctx.freeCam = false; cut = null; }
+        if (ctx.syncModal && !fz) ctx.syncModal(); else player.frozen = fz;
         res();
       };
       const show = () => {
@@ -272,7 +273,7 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
     boss.group.visible = s.ch === 7 && s.ti >= 1;
     if (s.ch === 7 && !boss.placed) { const [x, z] = P(CHAPTERS[7].tasks[1].at); boss.group.position.set(x + 2, gy(x + 2, z), z - 2); boss.placed = true; }
     // tự mở chương 1 lần đầu: đã vào tài khoản, hướng dẫn chơi xong, không bảng nào mở, đứng 3 s
-    if (logged && !s.started && !busy) { const now = performance.now(); if (player.frozen || (ctx.tutorial && ctx.tutorial.open) || (ctx.intro && (ctx.intro.open || ctx.intro.pending || ctx.intro.decided === false)) || document.body.classList.contains('rs-modal') || ctx.mgActive || !idle) idle = now; else if (now - idle > 3000) { idle = 0; startChapter(); } }   // đồng hồ thật (máy chậm: dt bị chặn)
+    if (logged && !s.started && !busy) { const now = performance.now(); if (player.frozen || player.speed > 0.2 || player.mag > 0.05 || (ctx.tutorial && ctx.tutorial.open) || (ctx.intro && (ctx.intro.open || ctx.intro.pending || ctx.intro.decided === false)) || document.body.classList.contains('rs-modal') || (ctx.hasModal && ctx.hasModal()) || ctx.mgActive || !idle) idle = now; else if (now - idle > 3000) { idle = 0; startChapter(); } }   // đồng hồ thật (máy chậm: dt bị chặn)
     if (logged && s.started && C && !picks.userData.ok) { picks.userData.ok = true; enterTask(); }
     // mũi tên + chấm + cột sáng
     const tgt = s.started && C && !cut && !busy ? target() : null, guide = !!tgt && !player.frozen && !ctx.mgActive;
