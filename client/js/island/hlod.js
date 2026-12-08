@@ -265,9 +265,11 @@ export function registerHlodCluster(name, target, opts = {}) {
       const tL = performance.now();
       hlodLoader.load(`/assets/models/hlod/${meta.file}`, gltf => {
         if (!clusters.includes(entry)) { resolve(); return; }
+        const tCpu = performance.now();
         toonify(gltf.scene);
         gltf.scene.updateMatrixWorld(true);
-        attachProxyObj(entry, gltf.scene, scene, 'glb-blender', performance.now() - tL);
+        entry.fetchMs = +(tCpu - tL).toFixed(1);
+        attachProxyObj(entry, gltf.scene, scene, 'glb-blender', performance.now() - tCpu);
         resolve();
       }, undefined, () => {
         if (clusters.includes(entry)) setupCpuFallback();

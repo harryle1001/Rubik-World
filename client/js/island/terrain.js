@@ -301,7 +301,7 @@ export function createTerrain(scene) {
       (def.far || (typeof def.dist === 'number' && def.dist >= 55)) ? kitGeo(kind, 2) : null,
     ]).then(([g, l1, l2]) => {
       set.geo = g;
-      const keepLod = !!def.far || (g && geoTris(g) >= 140);
+      const keepLod = !!def.far || (g && geoTris(g) >= 300);
       set.lodGeo = keepLod ? l1 : null;
       set.lod2Geo = keepLod ? l2 : null;
       set.build();

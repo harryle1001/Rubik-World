@@ -435,7 +435,7 @@ export async function scatterModel(scene, name, transforms, cell = 0, opts = {})
     const tris0 = ((mesh0.geometry.index ? mesh0.geometry.index.count : mesh0.geometry.attributes.position.count) / 3) | 0;
     for (const list of groups.values()) {
       // Không tách 3 InstancedMesh cho vật nhỏ ít bản sao (tránh nhân 3× draw call khi đổi khoảng cách)
-      const enableLod = !!(mesh1 || mesh2) && (tris0 >= 250 || tris0 * list.length >= 1500);
+      const enableLod = !!(mesh1 || mesh2) && (tris0 >= 400 || tris0 * list.length >= 3000);
       const gWrap0 = enableLod ? withInstFadeGeo(mesh0.geometry, list.length) : null;
       const im0 = new THREE.InstancedMesh(gWrap0 ? gWrap0.geo : mesh0.geometry, mesh0.material, list.length);
       if (gWrap0) im0.userData._fadeAttr = gWrap0.attr;

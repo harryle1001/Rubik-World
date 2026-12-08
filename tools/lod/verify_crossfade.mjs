@@ -90,11 +90,18 @@ const lodStart = await page.evaluate(() => ({
 await page.screenshot({ path: path.join(OUT, 'cf-lod-start.png') });
 
 await snapCam(0, 263, 70, 0, 262, 0); // dist = 70 / 2 = 35 m (26..68 m → LOD1)
-await page.waitForFunction(() => (__cfTest.lod.userData._cf?.t ?? 0) >= 0.35, null, { timeout: 1000 }).catch(() => {});
-await flushFrame();
-const lodMid = await page.evaluate(() => ({
-  vis: __cfTest.lod.levels.map(l => l.object.visible),
-  cfT: +(__cfTest.lod.userData._cf?.t ?? -1).toFixed(3),
+const lodMid = await page.evaluate(() => new Promise(res => {
+  setTimeout(() => {
+    const c = __island;
+    c.veiled = false;
+    c.loading.veil = false;
+    c.post.render();
+    const lod = __cfTest.lod;
+    res({
+      vis: lod.levels.map(l => l.object.visible),
+      cfT: +(lod.userData._cf?.t ?? -1).toFixed(3),
+    });
+  }, 110);
 }));
 await page.screenshot({ path: path.join(OUT, 'cf-lod-mid.png') });
 
@@ -118,18 +125,30 @@ await page.screenshot({ path: path.join(OUT, 'cf-inst-start.png') });
 
 // Dịch lùi sang z=-17 → bản sao z=10 (24m -> 30m) vượt ngưỡng!
 await snapCam(50, 263, -17, 50, 261, 20);
-await page.waitForTimeout(110);
-await flushFrame();
-const instMid = await page.evaluate(() => {
-  const im0 = __cfTest.im0, im1 = im0.children.find(x => x.name.endsWith('-lod1'));
-  const readFades = im => {
-    if (!im || !im.userData._fadeAttr) return [];
-    const a = im.userData._fadeAttr.array, res = [];
-    for (let i = 0; i < im.count; i++) res.push([+a[i * 2].toFixed(3), a[i * 2 + 1]]);
-    return res;
+const instMid = await page.evaluate(() => new Promise(res => {
+  const t0 = performance.now();
+  const step = () => {
+    const c = __island;
+    c.veiled = false;
+    c.loading.veil = false;
+    c.post.render();
+    const im0 = __cfTest.im0, im1 = im0.children.find(x => x.name.endsWith('-lod1'));
+    const readFades = im => {
+      if (!im || !im.userData._fadeAttr) return [];
+      const a = im.userData._fadeAttr.array, r = [];
+      for (let i = 0; i < im.count; i++) r.push([+a[i * 2].toFixed(3), a[i * 2 + 1]]);
+      return r;
+    };
+    const f0 = readFades(im0), f1 = readFades(im1);
+    const hasMid = f0.some(x => x[0] < 0.99) || f1.some(x => x[0] < 0.99);
+    if (hasMid || performance.now() - t0 > 600) {
+      res({ c0: im0.count, c1: im1 ? im1.count : -1, f0, f1 });
+    } else {
+      requestAnimationFrame(step);
+    }
   };
-  return { c0: im0.count, c1: im1 ? im1.count : -1, f0: readFades(im0), f1: readFades(im1) };
-});
+  requestAnimationFrame(step);
+}));
 await page.screenshot({ path: path.join(OUT, 'cf-inst-mid.png') });
 
 await page.waitForTimeout(280);
@@ -159,12 +178,17 @@ if (targetCluster) {
   await page.screenshot({ path: path.join(OUT, 'cf-hlod-start.png') });
 
   await snapCam(cMeta.cx, cMeta.cy + 20, cMeta.cz + cMeta.r + cMeta.dist + 25, cMeta.cx, cMeta.cy + 4, cMeta.cz);
-  await page.waitForFunction(n => import('/js/island/hlod.js').then(h => {
-    const c = h._getHlodClusters().find(x => x.name === n);
-    return !c.fade || c.fade.t >= 0.35;
-  }), targetCluster.name, { timeout: 1000 }).catch(() => {});
-  await flushFrame();
-  const hMid = await page.evaluate(n => import('/js/island/hlod.js').then(h => { const c = h._getHlodClusters().find(x => x.name === n); return { state: c.state, fadeT: +(c.fade?.t ?? -1).toFixed(3), proxyVis: c.proxy?.visible, meshVis: c.meshes[0]?.visible }; }), targetCluster.name);
+  const hMid = await page.evaluate(n => new Promise(res => {
+    setTimeout(async () => {
+      const c = __island;
+      c.veiled = false;
+      c.loading.veil = false;
+      c.post.render();
+      const h = await import('/js/island/hlod.js');
+      const cl = h._getHlodClusters().find(x => x.name === n);
+      res({ state: cl.state, fadeT: +(cl.fade?.t ?? -1).toFixed(3), proxyVis: cl.proxy?.visible, meshVis: cl.meshes[0]?.visible });
+    }, 90);
+  }), targetCluster.name);
   await page.screenshot({ path: path.join(OUT, 'cf-hlod-mid.png') });
 
   await page.waitForTimeout(280);
