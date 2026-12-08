@@ -19,9 +19,9 @@ const CSS = `
 body.rs-modal #tut,body.mg-on #tut{display:none}
 .tutGlow{animation:tutG 1.236s ease-in-out infinite!important;border-radius:21px}
 @keyframes tutG{0%,100%{box-shadow:0 0 0 0 #ffd36e00}50%{box-shadow:0 0 0 8px #ffd36ecc}}
-#tutTip{position:fixed;z-index:42;left:max(13px,env(safe-area-inset-left));bottom:max(13px,env(safe-area-inset-bottom));max-width:min(377px,max(180px,calc(50vw - 210px)));opacity:0;transform:translateY(13px);transition:opacity .382s,transform .382s;pointer-events:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#tutTip{position:fixed;z-index:42;left:max(13px,env(safe-area-inset-left));bottom:max(13px,env(safe-area-inset-bottom));max-width:min(377px,max(180px,calc(50vw - 210px)));opacity:0;transform:translateY(13px);transition:opacity .382s,transform .382s,bottom .382s .62s;pointer-events:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 #tutTip.on{opacity:1;transform:none}
-body:has(#ldr.on) #tutTip:not(.shop){bottom:calc(max(13px,env(safe-area-inset-bottom)) + 62px)}#tutTip{transition:opacity .382s,transform .382s,bottom .382s}
+body:has(#ldr.on) #tutTip{bottom:calc(max(13px,env(safe-area-inset-bottom)) + 76px);transition-delay:0s}
 #tutTip .card{position:relative;display:flex;align-items:center;gap:8px;background:#fff8ecf2;color:#3a2a1a;border-radius:16px;padding:8px 10px 8px 12px;border-left:5px solid #f0a23a;box-shadow:0 5px 21px #0004;overflow:hidden;pointer-events:none}
 #tutTip.ok .card{border-left-color:#3fa36b;background:#effbf2f5}
 #tutTip .ic{font-size:21px;line-height:1;flex:none}

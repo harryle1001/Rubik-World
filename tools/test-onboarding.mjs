@@ -128,6 +128,7 @@ async function enterAsGuest(page) {
 }
 
 async function checkTipOverlaps(page) {
+  await page.waitForTimeout(420);
   return page.evaluate(() => {
     const tip = document.querySelector('#tutTip.on');
     if (!tip) return { visible: false, overlaps: ['tutTip-not-visible'], tipRect: null };
@@ -137,7 +138,7 @@ async function checkTipOverlaps(page) {
     for (const sel of selectors) {
       for (const el of document.querySelectorAll(sel)) {
         const st = getComputedStyle(el);
-        if (st.display === 'none' || st.visibility === 'hidden' || el.hidden) continue;
+        if (st.display === 'none' || st.visibility === 'hidden' || el.hidden || parseFloat(st.opacity) < 0.05) continue;
         const r = el.getBoundingClientRect();
         if (r.width <= 0 || r.height <= 0) continue;
         const ox = Math.max(0, Math.min(tr.right, r.right) - Math.max(tr.left, r.left));
