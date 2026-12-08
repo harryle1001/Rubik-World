@@ -349,7 +349,8 @@ export function createBonus(ctx) {
         const { d, gp } = f(), g = d.finish();
         if (gp.list.length) { const m = new THREE.Mesh(gp.build(), patchMat()); m.name = name + '-pave'; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); g.add(m); }
         g.userData.draws = g.children.length; g.name = name + '-2'; pending.push({ name, g });
-        ctx.scene.add(g); groups.push(g);
+        if (ctx.prewarm) { g.visible = false; ctx.scene.add(g); groups.push(g); ctx.prewarm(g).then(() => { if (id === genId) g.visible = true; }); }
+        else { ctx.scene.add(g); groups.push(g); }
       } catch (e) { console.error('[detail+]', name, e); }
     };
     if (ctx.idle) { for (const [name, f] of entries) ctx.idle(() => buildOne(name, f)); }

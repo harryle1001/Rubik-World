@@ -131,15 +131,35 @@ export function snapIcon(id, o, bs, renderer) {
   renderer.setRenderTarget(prev); renderer.setClearColor(pc, pa); r.scene.remove(o);
   return finishRig(id, r.buf, r.S);
 }
-/** chụp bất đồng bộ bằng PBO (readRenderTargetPixelsAsync) để không chặn GPU giữa khung */
+/** chụp bất đồng bộ bằng PBO (readRenderTargetPixelsAsync) và chờ biên dịch shader rig xong trước khi vẽ */
 export function snapIconAsync(id, o, bs, renderer) {
   const run = async () => {
-    const { r, prev, pc, pa } = renderRig(o, bs, renderer);
+    const r = ensureRig();
+    r.scene.add(o);
+    const dist = bs.radius * 1.08 / Math.sin(15 * Math.PI / 180), v = bs.view || [0.62, 0.52, 0.58];
+    r.cam.position.set(bs.center.x + dist * v[0], bs.center.y + dist * v[1], bs.center.z + dist * v[2]); r.cam.lookAt(bs.center); r.cam.updateMatrixWorld();
+    const prev0 = renderer.getRenderTarget();
     try {
-      if (typeof renderer.readRenderTargetPixelsAsync === 'function') await renderer.readRenderTargetPixelsAsync(r.rt, 0, 0, r.S, r.S, r.buf);
-      else renderer.readRenderTargetPixels(r.rt, 0, 0, r.S, r.S, r.buf);
+      renderer.setRenderTarget(r.rt);
+      const mats = renderer.compile(r.scene, r.cam);
+      renderer.setRenderTarget(prev0);
+      while (mats.size) {
+        for (const m of mats) {
+          const pg = renderer.properties.get(m).currentProgram;
+          if (!pg || pg.isReady()) { if (pg) pg.getUniforms(); mats.delete(m); }
+        }
+        if (mats.size) await new Promise(res => setTimeout(res, 16));
+      }
+      const prev = renderer.getRenderTarget(), pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
+      renderer.setRenderTarget(r.rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(r.scene, r.cam);
+      try {
+        if (typeof renderer.readRenderTargetPixelsAsync === 'function') await renderer.readRenderTargetPixelsAsync(r.rt, 0, 0, r.S, r.S, r.buf);
+        else renderer.readRenderTargetPixels(r.rt, 0, 0, r.S, r.S, r.buf);
+      } finally {
+        renderer.setRenderTarget(prev); renderer.setClearColor(pc, pa);
+      }
     } finally {
-      renderer.setRenderTarget(prev); renderer.setClearColor(pc, pa); r.scene.remove(o);
+      r.scene.remove(o);
     }
     return finishRig(id, r.buf, r.S);
   };
