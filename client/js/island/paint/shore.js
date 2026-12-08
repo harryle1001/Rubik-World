@@ -109,7 +109,9 @@ export function createShore(ctx) {
       transformed += vec3(uC.x + p.x, uC.y + 0.55 + 0.25 * sin(t * 1.7 + id), uC.z + p.y);`)
       .replace('#include <project_vertex>', 'vec4 mvPosition = viewMatrix * vec4(transformed, 1.); gl_Position = projectionMatrix * mvPosition;'); };
   flyMat.customProgramCacheKey = () => 'shore-dragonfly';
-  const flies = new THREE.InstancedMesh(flyGeo, flyMat, nFly); flies.name = 'water-dragonflies'; flies.frustumCulled = false; group.add(flies);
+  const flies = new THREE.InstancedMesh(flyGeo, flyMat, nFly); flies.name = 'water-dragonflies'; flies.frustumCulled = false;
+  flies.boundingSphere = new THREE.Sphere(new THREE.Vector3(L.x, W0 + 0.5, L.z + L.r * 0.5), L.r * 0.75 + 8);
+  flies.userData._fixedBS = 1; group.add(flies);
 
   for (const m of [peb, reeds, pads]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); m.castShadow = false; m.raycast = () => {}; }
   flies.raycast = () => {};

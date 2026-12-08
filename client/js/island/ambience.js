@@ -107,7 +107,7 @@ export function createAmbience(ctx) {
         if (vK > 1.5 && vK < 2.5) { float c = cos(vR), s = sin(vR); p = mat2(c, -s, s, c) * p; if (abs(p.x) * 1.7 + abs(p.y) > .45) discard; gl_FragColor = vC; return; }
         float d = dot(p, p) * 4.; if (d > 1.) discard; gl_FragColor = vec4(vC.rgb, vC.a * (1. - d)); }`,
   }));
-  motes.frustumCulled = false; motes.renderOrder = 3; scene.add(motes);
+  motes.frustumCulled = false; motes.userData.aroundPlayer = BOX * 0.78; motes.renderOrder = 3; scene.add(motes);
 
   // ---------- Khói bếp: ống khói gần người chơi, giờ nấu cơm (sáng, trưa, chiều tối) ----------
   const SU = { uT: MU.uT, uScale: scaleU, uWind: MU.uWind, uA: { value: 0 }, uLight: { value: new THREE.Color() } };

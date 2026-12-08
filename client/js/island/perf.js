@@ -14,8 +14,9 @@
 //    chậm 4×). Vật không đổi vị trí/góc/tỉ lệ qua 2 lần quét (≥ 2 s) → matrixAutoUpdate = false; mỗi khung so 10 số với ảnh chụp (mỗi khung 1 nửa danh sách),
 //    lệch → bật lại (trễ ≤ 1 khung) (file khác vẫn đặt position/rotation như cũ, không cần biết gì về việc này).
 import * as THREE from 'three';
-import { PHI, BLOCKS, TOWN_Y, to3 } from './layout.js';
-import { C as AC_C, PLAT, CASTLE_L, VALLEY } from './academy/plan.js';
+import { PHI, BLOCKS, TOWN_Y, WORLD, SHOPS5, to3, blockOf2D } from './layout.js';
+import { C as AC_C, PLAT, CASTLE_L, TOWERS, VALLEY } from './academy/plan.js';
+import { FRONT } from './school-front.js';
 import { CFG } from './config.js';
 import { instancedTwin } from './style.js';
 import { canSplit, split, check as splitCheck } from './split.js';
@@ -75,16 +76,20 @@ export function createPerf(ctx) {
       if (ud.itemR === undefined) {   // InstancedMesh phủ rộng không rõ cỡ từng vật → xét bóng đổ (điện thoại) + ẩn cả bộ khi mọi bản sao đều xa
         if (CFG.isMobile && o.castShadow && o.count > 0) { if (!g.boundingSphere) g.computeBoundingSphere(); o.getMatrixAt(0, _m); _sc.setFromMatrixScale(_m); if (g.boundingSphere.radius * Math.max(_sc.x, _sc.y, _sc.z) * o.matrixWorld.getMaxScaleOnAxis() < NOSHADOW_R) o.castShadow = false; }
         if (o.count <= 4096) keep(list, Object.assign(ie, { kind: 'iset', ver: -1, n: -1, P: null, r: 0, min: ud.farMin || FAR_MIN }));   // bộ rải khắp đảo (vòng mốc, pha lê, đèn…): khung hình luôn chạm hình cầu bao lớn → 1 lần vẽ mỗi khung dù bản sao gần nhất ở rất xa
-        return;
+      } else {
+        if (ud.itemR < NOSHADOW_R) o.castShadow = false;
+        if (ud.itemR < SMALL_R) keep(list, Object.assign(ie, { kind: 'inst', r: ud.itemR }));
       }
-      if (ud.itemR < NOSHADOW_R) o.castShadow = false;
-      if (ud.itemR < SMALL_R) keep(list, Object.assign(ie, { kind: 'inst', r: ud.itemR }));
-      return;
+    } else {
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis();
+      if (r < NOSHADOW_R) o.castShadow = false;
+      if (r < SMALL_R && !o.isSprite) keep(list, { o, kind: 'small', r });
     }
-    if (!g.boundingSphere) g.computeBoundingSphere();
-    const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis();
-    if (r < NOSHADOW_R) o.castShadow = false;
-    if (r < SMALL_R && !o.isSprite) keep(list, { o, kind: 'small', r });
+    if (curIndoor && (o.isMesh || o.isPoints || o.isLine || o.isSprite)) {
+      let top = o; while (top.parent && top.parent !== scene) top = top.parent;
+      if (!keepTopChild(top, curIndoor)) { setOccHide(o, true); indoorHidden.push(o); }
+    }
   }
   // quét: chỉ gom vật CHƯA đăng ký (rẻ); đăng ký (tính hình cầu bao…) tối đa 1,5 ms/khung → không dồn vài chục ms vào 1 khung
   const pending = [];
@@ -93,7 +98,7 @@ export function createPerf(ctx) {
   function splitStep() {
     const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 50 : Math.max(2, lastDt * 100);   // ≤ 1/10 thời gian khung (máy chậm vẫn chia xong trong vài giây)
     while (performance.now() - t0 < B) {
-      if (!job) { jobO = splitQ.shift(); if (!jobO) return; if (!jobO.parent || !jobO.userData._fz || !canSplit(jobO)) { jobO.userData._spq = 0; job = null; continue; } job = split(jobO); }
+      if (!job) { jobO = splitQ.shift(); if (!jobO) return; if (!jobO.parent || !(jobO.userData._fz || !jobO.matrixAutoUpdate) || !canSplit(jobO)) { jobO.userData._spq = 0; job = null; continue; } job = split(jobO); }
       if (job.next().done) { if (jobO.userData._sp && jobO.userData._sp.g) jobO.userData._sp.g.dispose(); else jobO.userData._spq = 0; job = null; }   // GPU: bỏ bộ đệm của hình học gốc (giữ bản CPU để hoàn lại nếu cần)
     }
   }
@@ -120,10 +125,19 @@ export function createPerf(ctx) {
       unfreeze(i);
     }
   }
-  let scanId = 0;
+  let scanId = 0, occList = [], occScLen = -1;
+  const occStats = { calls: 0, totalMs: 0, lastMs: 0, get avgMs() { return this.calls ? this.totalMs / this.calls : 0; } };
   const scan = () => {
-    const id = ++scanId; scene.traverse(o => { const u = o.userData; u._sc = id; if (!u._pf && !u._pq) { u._pq = 1; pending.push(o); } else if (u._pfOut) { u._pfOut = 0; const a = back.get(o); if (a) for (const [arr, e] of a) if (!arr.includes(e)) arr.push(e); } freezeScan(o);
-      if (u._sp) { if (u._sp.g) splitCheck(o); } else if (u._fz && !u._spq && o.isMesh && !NOSPLIT && canSplit(o)) { u._spq = 1; splitQ.push(o); } });
+    const id = ++scanId, pRoot = ctx.player && ctx.player.root;
+    const nextOcc = [];
+    scene.traverse(o => { const u = o.userData; u._sc = id; if (!u._pf && !u._pq) { u._pq = 1; pending.push(o); } else if (u._pfOut) { u._pfOut = 0; const a = back.get(o); if (a) for (const [arr, e] of a) if (!arr.includes(e)) arr.push(e); } freezeScan(o);
+      if (u._sp) { if (u._sp.g) splitCheck(o); } else if ((u._fz || !o.matrixAutoUpdate) && !o.isCamera && !o.isBone && !u._spq && o.isMesh && !NOSPLIT && canSplit(o)) { u._spq = 1; splitQ.push(o); }
+      if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && !(u._sp && u._sp.kids)) {
+        let top = o, isP = o === pRoot; while (top.parent && top.parent !== scene) { top = top.parent; if (top === pRoot) isP = true; }
+        if (!isP && !o.isLight && !(u.keepIndoor)) nextOcc.push(o);
+      }
+    });
+    occList = nextOcc; occScLen = scene.children.length;
     for (let i = frozen.length - 1; i >= 0; i--) if (frozen[i].o.userData._sc !== id) unfreeze(i);   // cả nhánh đã gỡ khỏi cảnh: thả ra, không giữ tham chiếu
     for (const o of cand.keys()) if (o.userData._sc !== id) cand.delete(o);
     if (curIndoor) applyIndoor(curIndoor);
@@ -145,6 +159,8 @@ export function createPerf(ctx) {
 
   // ---- Portal / Zone Occlusion Culling (nội thất kín + vật cản lớn ngoài trời) ----
   let curIndoor = null, indoorKey = null, indoorScLen = -1, indoorCheckT = 0, indoorHidden = [];
+  const _indBox = new THREE.Box3();
+  let indBoxKey = null, indBoxValid = false;
   function indoorState() {
     const si = ctx.schoolInterior;
     if (si && si.floor >= 0) { const F = si.floors && si.floors[si.floor]; return { key: 'si:' + si.floor, group: F && F.g, name: 'school-interior-' + si.floor, schoolFloor: si.floor }; }
@@ -160,21 +176,36 @@ export function createPerf(ctx) {
     if (ci && ci.sealed && ci.group) return { key: 'in:' + (ci.room || ci.name || ci.group.uuid), group: ci.group };
     return null;
   }
+  function updateIndBox(ind) {
+    if (indBoxKey === ind.key && indBoxValid) return;
+    indBoxKey = ind.key; indBoxValid = false;
+    if (ind.group) {
+      ind.group.updateWorldMatrix(true, true);
+      _indBox.setFromObject(ind.group);
+      if (!_indBox.isEmpty()) { _indBox.expandByScalar(4); indBoxValid = true; }
+    }
+  }
+  function hasSkinned(c) {
+    if (c.isSkinnedMesh) return true;
+    const ch = c.children;
+    for (let i = 0; i < ch.length; i++) if (hasSkinned(ch[i])) return true;
+    return false;
+  }
   function keepTopChild(c, ind) {
     if (!c) return false;
     if (c === ind.group || (ind.name && c.name === ind.name)) return true;
     if (ctx.player && c === ctx.player.root) return true;
     if (ctx.intro && ctx.intro.open && c.name === 'intro') return true;
     if (c.isLight || (c.userData && c.userData.keepIndoor)) return true;
-    if (ind.schoolFloor !== undefined && c.position.x > 660 && c.position.x < 1080 && c.position.z > 670 && c.position.z < 750) return true;
-    if (!c.name && c.isGroup && ctx.player && c.position.distanceToSquared(ctx.player.pos) < 64) return true;
+    if (indBoxValid && (c.userData.npc || c.userData.vrm || hasSkinned(c)) && _indBox.containsPoint(c.position)) return true;
     return false;
   }
   function clearIndoor() {
     for (const o of indoorHidden) setOccHide(o, false);
-    indoorHidden = []; _lastCam.x = 1e9;
+    indoorHidden = []; _lastCam.x = 1e9; indBoxKey = null; indBoxValid = false;
   }
   function applyIndoor(ind) {
+    updateIndBox(ind);
     const next = [];
     for (const c of scene.children) {
       if (keepTopChild(c, ind)) { c.traverse(o => { if (o.userData._occH) setOccHide(o, false); }); continue; }
@@ -189,44 +220,82 @@ export function createPerf(ctx) {
   // ---- Vật cản ngoài trời (núi/đồi địa hình, cao nguyên & thành Học viện, toà nhà kín lớn) ----
   const occluders = []; let occInitTerrain = false, occInitSchool = false;
   function addOcc(kind, x0, y0, z0, x1, y1, z1) {
-    if (x1 - x0 < 2 || y1 - y0 < 2 || z1 - z0 < 2) return;
-    occluders.push({ kind, x0, y0, z0, x1, y1, z1, cx: (x0 + x1) * 0.5, cy: (y0 + y1) * 0.5, cz: (z0 + z1) * 0.5 });
+    if (x1 - x0 < 0.25 || y1 - y0 < 1.5 || z1 - z0 < 1.5) return;
+    occluders.push({ kind, x0, y0, z0, x1, y1, z1, box: new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)) });
   }
   function ensureOccluders() {
     if (!occInitTerrain && ctx.terrain) {
       occInitTerrain = true;
-      // Học viện Pha Lê: cao nguyên 55 m + tường thành lâu đài + vách Thung lũng Rồng
+      // Học viện Pha Lê: cao nguyên 55 m + 4 dãy bao + 2 dãy ngăn + Đại sảnh + Thư viện + tháp + vách Thung lũng Rồng
       const cx = AC_C[0], cz = AC_C[1], CL = CASTLE_L;
-      addOcc('academy', cx - 122, 0, cz - 105, cx + 122, PLAT.y - 3, cz + 38);
-      const y0 = PLAT.y, y1 = PLAT.y + CL.H - 1;
-      addOcc('academy', cx - 115, y0, cz + 30, cx - 8, y1, cz + 38);
-      addOcc('academy', cx + 8, y0, cz + 30, cx + 115, y1, cz + 38);
-      addOcc('academy', cx - 115, y0, cz - 106, cx - 6, y1, cz - 98);
-      addOcc('academy', cx + 6, y0, cz - 106, cx + 115, y1, cz - 98);
+      addOcc('academy', cx - 122, 0, cz - 122, cx + 122, PLAT.y - 2, cz + 54);
+      addOcc('academy', cx - 142, 0, cz - 102, cx + 142, PLAT.y - 2, cz + 34);
+      const y0 = PLAT.y, y1 = PLAT.y + CL.H - 0.5;
+      // 4 dãy bao (chừa khe cổng chính, cổng sau, cầu tây)
+      addOcc('academy', cx - 116, y0, cz + 30, cx - 8, y1, cz + 38);
+      addOcc('academy', cx + 8, y0, cz + 30, cx + 116, y1, cz + 38);
+      addOcc('academy', cx - 116, y0, cz - 106, cx - 6, y1, cz - 98);
+      addOcc('academy', cx + 6, y0, cz - 106, cx + 116, y1, cz - 98);
       addOcc('academy', cx + 108, y0, cz - 98, cx + 116, y1, cz + 30);
       addOcc('academy', cx - 116, y0, cz - 98, cx - 108, y1, cz - 60);
       addOcc('academy', cx - 116, y0, cz - 50, cx - 108, y1, cz + 30);
-      addOcc('academy', cx - 10.5, y0, cz - 89, cx - 9, y1, cz - 55);
-      addOcc('academy', cx + 9, y0, cz - 89, cx + 10.5, y1, cz - 55);
+      // 2 dãy ngăn 3 sân (cao 13 m, chừa lối qua giữa)
+      addOcc('academy', cx - 40, y0, cz - 98, cx - 32, y0 + 12.5, cz - 6);
+      addOcc('academy', cx - 40, y0, cz + 6, cx - 32, y0 + 12.5, cz + 30);
+      addOcc('academy', cx + 32, y0, cz - 98, cx + 40, y0 + 12.5, cz - 6);
+      addOcc('academy', cx + 32, y0, cz + 6, cx + 40, y0 + 12.5, cz + 30);
+      // Đại sảnh & Thư viện & khối tầng nóc & 8 tháp phụ + Tháp Thiên Văn
+      const Hh = CL.hall, Lb = CL.library, As = CL.astro;
+      addOcc('academy', cx + Hh.v0, y0, cz + Hh.u0, cx + Hh.v1, y1, cz + Hh.u0 + 2);
+      addOcc('academy', cx + Hh.v0, y0, cz + Hh.u0, cx + Hh.v0 + 2, y1, cz + Hh.u1);
+      addOcc('academy', cx + Hh.v1 - 2, y0, cz + Hh.u0, cx + Hh.v1, y1, cz + Hh.u1);
+      addOcc('academy', cx + Lb.v0, y0, cz + Lb.u0, cx + Lb.v1, y1, cz + Lb.u1);
+      for (const [u0, u1, v0, v1, top] of CL.masses) addOcc('academy', cx + v0, y0 + 19, cz + u0, cx + v1, y0 + top - 0.5, cz + u1);
+      for (const [tu, tv, tr, th] of TOWERS) { const hr = tr * 0.68; addOcc('academy', cx + tv - hr, y0, cz + tu - hr, cx + tv + hr, y0 + th - 0.5, cz + tu + hr); }
+      { const hr = As.r2 * 0.68; addOcc('academy', cx + As.v - hr, y0, cz + As.u - hr, cx + As.v + hr, y0 + As.h - 0.5, cz + As.u + hr); }
+      // Tường thành mép vách + Thung lũng Rồng
+      const Cw = CL.curtain;
+      addOcc('academy', cx - Cw.hv, y0 - 2, cz + Cw.u1 - Cw.t, cx - 8, y0 + Cw.h - 0.3, cz + Cw.u1);
+      addOcc('academy', cx + 8, y0 - 2, cz + Cw.u1 - Cw.t, cx + Cw.hv, y0 + Cw.h - 0.3, cz + Cw.u1);
       const vx = cx + VALLEY.v, vz = cz + VALLEY.u, vr = VALLEY.r + 3, vm = VALLEY.rim - 3, vy = VALLEY.top - 2;
       addOcc('academy', vx - vm, 0, vz - vm, vx - vr, vy, vz + vm);
       addOcc('academy', vx + vr, 0, vz - vm, vx + vm, vy, vz + vm);
       addOcc('academy', vx - vr, 0, vz - vm, vx + vr, vy, vz - vr);
-      // Đồi núi địa hình: lấy mẫu ô 16×16 m bảo toàn (chỉ lấy khối có đáy đỉnh tối thiểu ≥ 7,5 m)
+      // Đồi núi địa hình: phủ toàn bộ WORLD (bao gồm cả khối núi Rừng Thiên Định)
       const H = ctx.terrain.heightAt, S = 16;
-      for (let x = -320; x < 320; x += S) for (let z = -320; z < 320; z += S) {
+      for (let x = WORLD.x0; x < WORLD.x1; x += S) for (let z = WORLD.z0; z < WORLD.z1; z += S) {
         const mh = Math.min(H(x, z), H(x + S, z), H(x, z + S), H(x + S, z + S), H(x + S * 0.5, z + S * 0.5));
         if (mh >= 7.5) addOcc('terrain', x + 1, 0, z + 1, x + S - 1, mh - 0.8, z + S - 1);
       }
     }
     if (!occInitSchool && ctx.school && ctx.school.ready && ctx.school.RS && ctx.school.RS.R) {
       occInitSchool = true;
-      const b0 = BLOCKS[0];
-      for (const r of Object.values(ctx.school.RS.R)) {
-        if (!r || !r.walls || !r.w || r.x + r.w > b0.x2[1]) continue;
-        const hx = r.x + r.w * 0.5, [ax, az] = to3(r.x, r.y, hx), [bx, bz] = to3(r.x + r.w, r.y + r.h, hx);
-        const x0 = Math.min(ax, bx) + 1.0, x1 = Math.max(ax, bx) - 1.0, z0 = Math.min(az, bz) + 1.0, z1 = Math.max(az, bz) - 1.0;
-        if (x1 - x0 >= 6 && z1 - z0 >= 6) addOcc('town', x0, TOWN_Y + 0.1, z0, x1, TOWN_Y + 3.3, z1);
+      for (const [id, r] of Object.entries(ctx.school.RS.R)) {
+        if (!r || !r.walls || !r.w || r.y + r.h < -600 || r.y > 1010) continue;
+        const hx = r.x + r.w * 0.5, b = blockOf2D(hx);
+        if (r.x + r.w > b.x2[1] + 20) continue;
+        const [ax, az] = to3(r.x, r.y, hx), [bx, bz] = to3(r.x + r.w, r.y + r.h, hx);
+        const side = r.side || 'b';
+        const x0 = Math.min(ax, bx) + (side === 'l' ? 2.0 : 0.3), x1 = Math.max(ax, bx) - (side === 'r' ? 2.0 : 0.3);
+        const z0 = Math.min(az, bz) + (side === 't' ? 2.0 : 0.3), z1 = Math.max(az, bz) - (side === 'b' ? 2.0 : 0.3);
+        if (x1 - x0 >= 3.5 && z1 - z0 >= 3.5) addOcc('town', x0, TOWN_Y + 0.1, z0, x1, TOWN_Y + 3.3, z1);
+        if (id === 'office') {
+          const fx0 = Math.min(ax, bx) + 0.3, fx1 = Math.max(ax, bx) - 0.3, fz0 = Math.min(az, bz) + 0.3, fz1 = Math.max(az, bz) - 0.3;
+          addOcc('town', fx0, TOWN_Y + 3.6, fz0, fx1, TOWN_Y + 10.1, fz1);
+        }
+      }
+      // Hai cánh 2 tầng (tường sau + tầng 2 dày 4,2 m, cao 6,8 m) và hai tháp đồng hồ 3 tầng (10,2 m) ở mặt tiền trường
+      for (const w of FRONT.wings) {
+        addOcc('town', FRONT.xf + FRONT.D - 0.45, TOWN_Y + 0.1, w.z - FRONT.L * 0.48, FRONT.xf + FRONT.D, TOWN_Y + 6.7, w.z + FRONT.L * 0.48);
+        addOcc('town', FRONT.xf + 0.3, TOWN_Y + 3.4, w.z - FRONT.L * 0.48, FRONT.xf + FRONT.D - 0.3, TOWN_Y + 6.7, w.z + FRONT.L * 0.48);
+        addOcc('town', FRONT.xf + 0.3, TOWN_Y + 0.1, w.tz - FRONT.A * 0.46, FRONT.xf + FRONT.A - 0.3, TOWN_Y + 10.1, w.tz + FRONT.A * 0.46);
+      }
+      // Dãy Phố 5 Tiệm mới (cao 6,8 m)
+      {
+        const S5 = SHOPS5, tc = (S5.t0 + S5.t1) * 0.5, cx5 = tc * S5.ux, cz5 = tc * S5.uz;
+        const hw = Math.abs(S5.ux) * (S5.t1 - S5.t0) * 0.42 + Math.abs(S5.vx) * S5.d * 0.4;
+        const hd = Math.abs(S5.uz) * (S5.t1 - S5.t0) * 0.42 + Math.abs(S5.vz) * S5.d * 0.4;
+        addOcc('town', cx5 - hw, TOWN_Y + 0.1, cz5 - hd, cx5 + hw, TOWN_Y + S5.h - 0.2, cz5 + hd);
       }
     }
   }
@@ -235,110 +304,168 @@ export function createPerf(ctx) {
   const _qv = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   const _rays = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   const _lastCam = new THREE.Vector3(1e9, 0, 0), _lastFwd = new THREE.Vector3();
-  let occOutdoor = [], hadOutdoorOcc = false, occT = 0;
-  function makeUmbra(verts, B) {
+  const _frustum = new THREE.Frustum(), _pm = new THREE.Matrix4();
+  const UMBRA_POOL = Array.from({ length: 32 }, () => ({
+    V0: new THREE.Vector3(), n0: new THREE.Vector3(), n1: new THREE.Vector3(),
+    n2: new THREE.Vector3(), n3: new THREE.Vector3(), n4: new THREE.Vector3(),
+    kind: '', full: false,
+  }));
+  const umbras = [];
+  let occOutdoor = [], hadOutdoorOcc = false, occT = 0, occMark = 0, lastAcLoaded = false;
+  function makeUmbra(verts, B, dst) {
     let V0 = verts[0], V1 = verts[1], V2 = verts[2], V3 = verts[3];
     _ea.subVectors(V1, V0); _eb.subVectors(V2, V0); _fn.crossVectors(_ea, _eb);
     _u0.subVectors(cam, V0);
     if (_fn.dot(_u0) < 0) { const t = V1; V1 = V3; V3 = t; _fn.negate(); }
-    const area = _fn.length(); if (area < 1e-3) return null;
-    const n4x = -_fn.x / area, n4y = -_fn.y / area, n4z = -_fn.z / area;
-    if (n4x * _u0.x + n4y * _u0.y + n4z * _u0.z > -(camera.near + 0.05)) return null;   // mặt cắt gần chạm mặt tường
-    _fc.addVectors(V0, V2).multiplyScalar(0.5);
-    _toF.subVectors(_fc, cam); const d2 = _toF.lengthSq(); if (d2 < 1e-4) return null;
-    if (area * Math.max(0, (n4x * _toF.x + n4y * _toF.y + n4z * _toF.z) / Math.sqrt(d2)) / d2 < 0.35) return null;   // góc khối nhỏ hơn ~10% khung hình
-    const vs = [V0, V1, V2, V3], ns = [];
+    const area = _fn.length(); if (area < 1e-3) return false;
+    const invA = 1 / area;
+    const n4x = -_fn.x * invA, n4y = -_fn.y * invA, n4z = -_fn.z * invA;
+    if (n4x * _u0.x + n4y * _u0.y + n4z * _u0.z > -0.05) return false;   // camera nằm phía sau hoặc sát mặt tường
+    const vs = [V0, V1, V2, V3], ns = [dst.n0, dst.n1, dst.n2, dst.n3];
+    let anyFwd = false;
+    for (let i = 0; i < 4; i++) if (_u1.subVectors(vs[i], cam).dot(_fwd) > 0.1) { anyFwd = true; break; }
+    if (!anyFwd) return false;
     for (let i = 0; i < 4; i++) {
       _ea.subVectors(vs[(i + 1) & 3], cam); _eb.subVectors(vs[i], cam);
-      const n = new THREE.Vector3().crossVectors(_ea, _eb);
-      const L = n.length(); if (L < 1e-6) return null;
-      ns.push(n.divideScalar(L));
+      ns[i].crossVectors(_ea, _eb);
+      const L = ns[i].length(); if (L < 1e-6) return false;
+      ns[i].divideScalar(L);
     }
-    const n4 = new THREE.Vector3(n4x, n4y, n4z);
+    dst.n4.set(n4x, n4y, n4z);
     let full = true;
     for (let k = 0; k < 4 && full; k++) {
       const rk = _rays[k];
-      if (n4.dot(rk) <= 0) { full = false; break; }
+      if (dst.n4.dot(rk) <= 0) { full = false; break; }
       for (let i = 0; i < 4; i++) if (ns[i].dot(rk) < 0) { full = false; break; }
     }
-    return { V0: V0.clone(), n0: ns[0], n1: ns[1], n2: ns[2], n3: ns[3], n4, kind: B.kind, full };
+    if (!full) {
+      // Điểm gần camera nhất trên hộp bao của mặt chắn (tránh loại nhầm tường dài khi camera đứng lệch đầu tường)
+      const cx = Math.max(B.x0, Math.min(B.x1, cam.x)), cy = Math.max(B.y0, Math.min(B.y1, cam.y)), cz = Math.max(B.z0, Math.min(B.z1, cam.z));
+      _toF.set(cx - cam.x, cy - cam.y, cz - cam.z);
+      let d2 = _toF.lengthSq();
+      if (d2 < 1e-4) { _fc.addVectors(V0, V2).multiplyScalar(0.5); _toF.subVectors(_fc, cam); d2 = _toF.lengthSq(); }
+      const cos = Math.max(0, dst.n4.dot(_toF) / Math.sqrt(d2));
+      if (area * cos / Math.max(1, d2) < 0.25) return false;
+    }
+    dst.V0.copy(V0); dst.kind = B.kind; dst.full = full;
+    return true;
   }
   const _fcPts = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  function pushUmbra(verts, B) {
+    if (umbras.length >= UMBRA_POOL.length) return;
+    const dst = UMBRA_POOL[umbras.length];
+    if (makeUmbra(verts, B, dst)) umbras.push(dst);
+  }
   function updateOutdoorOcc(dt) {
-    ensureOccluders();
+    const tOcc0 = performance.now();
+    if (!occInitTerrain || !occInitSchool) ensureOccluders();
     camera.updateMatrixWorld();
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
     camera.getWorldDirection(_fwd);
     const dCam = cam.distanceToSquared(_lastCam), dFwd = _fwd.distanceToSquared(_lastFwd);
     occT += dt;
-    if (dCam <= 1 && occT < (dCam < 0.04 && dFwd < 1e-4 ? 0.25 : 0.08)) return;
+    if (dCam <= 0.25 && dFwd <= 0.0025 && occT < (dCam < 0.01 && dFwd < 1e-4 ? 0.25 : 0.06)) return;
     occT = 0; _lastCam.copy(cam); _lastFwd.copy(_fwd);
     for (let k = 0; k < 4; k++) _rays[k].set(_fcPts[k][0], _fcPts[k][1], 1).unproject(camera).sub(cam).normalize();
-    const umbras = [];
+    _pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    _frustum.setFromProjectionMatrix(_pm);
+    umbras.length = 0;
     const quad = (x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3) => { _qv[0].set(x0, y0, z0); _qv[1].set(x1, y1, z1); _qv[2].set(x2, y2, z2); _qv[3].set(x3, y3, z3); return _qv; };
     for (let i = 0; i < occluders.length; i++) {
       const B = occluders[i];
-      if (cam.x > B.x0 - 0.3 && cam.x < B.x1 + 0.3 && cam.y > B.y0 - 0.3 && cam.y < B.y1 + 0.3 && cam.z > B.z0 - 0.3 && cam.z < B.z1 + 0.3) continue;
+      if (cam.x > B.x0 + 0.05 && cam.x < B.x1 - 0.05 && cam.y > B.y0 + 0.05 && cam.y < B.y1 - 0.05 && cam.z > B.z0 + 0.05 && cam.z < B.z1 - 0.05) continue;
       const dx = Math.max(B.x0 - cam.x, 0, cam.x - B.x1), dy = Math.max(B.y0 - cam.y, 0, cam.y - B.y1), dz = Math.max(B.z0 - cam.z, 0, cam.z - B.z1);
       if (dx * dx + dy * dy + dz * dz > 144 * 144) continue;
-      if (cam.z < B.z0) { const u = makeUmbra(quad(B.x0, B.y0, B.z0, B.x1, B.y0, B.z0, B.x1, B.y1, B.z0, B.x0, B.y1, B.z0), B); if (u) umbras.push(u); }
-      else if (cam.z > B.z1) { const u = makeUmbra(quad(B.x0, B.y0, B.z1, B.x1, B.y0, B.z1, B.x1, B.y1, B.z1, B.x0, B.y1, B.z1), B); if (u) umbras.push(u); }
-      if (cam.x < B.x0) { const u = makeUmbra(quad(B.x0, B.y0, B.z0, B.x0, B.y0, B.z1, B.x0, B.y1, B.z1, B.x0, B.y1, B.z0), B); if (u) umbras.push(u); }
-      else if (cam.x > B.x1) { const u = makeUmbra(quad(B.x1, B.y0, B.z0, B.x1, B.y0, B.z1, B.x1, B.y1, B.z1, B.x1, B.y1, B.z0), B); if (u) umbras.push(u); }
-      if (cam.y > B.y1) { const u = makeUmbra(quad(B.x0, B.y1, B.z0, B.x1, B.y1, B.z0, B.x1, B.y1, B.z1, B.x0, B.y1, B.z1), B); if (u) umbras.push(u); }
+      if (!_frustum.intersectsBox(B.box)) continue;
+      if (cam.z < B.z0) pushUmbra(quad(B.x0, B.y0, B.z0, B.x1, B.y0, B.z0, B.x1, B.y1, B.z0, B.x0, B.y1, B.z0), B);
+      else if (cam.z > B.z1) pushUmbra(quad(B.x0, B.y0, B.z1, B.x1, B.y0, B.z1, B.x1, B.y1, B.z1, B.x0, B.y1, B.z1), B);
+      if (cam.x < B.x0) pushUmbra(quad(B.x0, B.y0, B.z0, B.x0, B.y0, B.z1, B.x0, B.y1, B.z1, B.x0, B.y1, B.z0), B);
+      else if (cam.x > B.x1) pushUmbra(quad(B.x1, B.y0, B.z0, B.x1, B.y0, B.z1, B.x1, B.y1, B.z1, B.x1, B.y1, B.z0), B);
+      if (cam.y > B.y1) pushUmbra(quad(B.x0, B.y1, B.z0, B.x1, B.y1, B.z0, B.x1, B.y1, B.z1, B.x0, B.y1, B.z1), B);
     }
-    if (!umbras.length) {
-      if (hadOutdoorOcc) { for (const o of occOutdoor) setOccHide(o, false); occOutdoor = []; hadOutdoorOcc = false; }
+    const uLen = umbras.length;
+    if (!uLen) {
+      if (hadOutdoorOcc) { for (let i = 0; i < occOutdoor.length; i++) setOccHide(occOutdoor[i], false); occOutdoor.length = 0; hadOutdoorOcc = false; }
+      const dMs = performance.now() - tOcc0; occStats.calls++; occStats.totalMs += dMs; occStats.lastMs = dMs;
       return;
     }
-    let fullU = null; for (const u of umbras) if (u.full) { fullU = u; break; }
-    const next = [], nextSet = new Set(), pRoot = ctx.player && ctx.player.root;
-    const visit = (o, top) => {
-      if (!o.visible || o === pRoot || o.isLight) return;
-      const isRend = o.isMesh || o.isPoints || o.isLine || o.isSprite;
-      const spSplit = o.userData._sp && o.userData._sp.kids;
-      if (isRend && !spSplit) {
-        let hideIt = false;
-        if (!o.frustumCulled) {
-          if (fullU) {
-            if (!(fullU.kind === 'terrain' && o.name === 'ground') && !(fullU.kind === 'academy' && /^academy/i.test(top.name || ''))) hideIt = true;
-          } else if (o.geometry && !/^(ocean|meadow|sky|rain|bolt|bow)/i.test(o.name || '') && o !== (ctx.sky && ctx.sky.dome)) {
-            if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-            if (o.geometry.boundingSphere) {
-              _s.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
-              const R = _s.radius;
-              for (let i = 0; i < umbras.length; i++) {
-                const u = umbras[i];
-                if (_u0.subVectors(_s.center, u.V0).dot(u.n4) > R && _u1.subVectors(_s.center, cam).dot(u.n0) > R && u.n1.dot(_u1) > R && u.n2.dot(_u1) > R && u.n3.dot(_u1) > R) { hideIt = true; break; }
+    let fullU = null; for (let i = 0; i < uLen; i++) if (umbras[i].full) { fullU = umbras[i]; break; }
+    let visMinY = cam.y, visMaxY = cam.y;
+    if (fullU) {
+      const denom0 = _u0.subVectors(fullU.V0, cam).dot(fullU.n4);
+      for (let k = 0; k < 4; k++) {
+        const rk = _rays[k], tk = denom0 / rk.dot(fullU.n4);
+        const hy = cam.y + rk.y * tk;
+        if (hy < visMinY) visMinY = hy;
+        if (hy > visMaxY) visMaxY = hy;
+      }
+    }
+    if (scene.children.length !== occScLen) scan();
+    const mark = ++occMark, next = [], skyDome = ctx.sky && ctx.sky.dome, skyFarClouds = ctx.sky && ctx.sky.farClouds, pPos = ctx.player && ctx.player.pos;
+    const wl = CFG.island.waterLevel, oceanHidden = !!(fullU && (visMinY > wl + 0.65 || visMaxY < wl - 0.65));
+    const fullUDist = fullU ? Math.abs(_u0.subVectors(fullU.V0, cam).dot(fullU.n4)) : 1e9;
+    for (let i = 0, L = occList.length; i < L; i++) {
+      const o = occList[i];
+      if (!o.parent || o.userData._sc !== scanId) continue;
+      let vis = o.visible, pr = o.parent;
+      while (vis && pr && pr !== scene) { vis = pr.visible; pr = pr.parent; }
+      if (!vis) continue;
+      let hideIt = false;
+      if (o === skyDome) {
+        if (fullU) hideIt = true;
+      } else if (o === skyFarClouds) {
+        if (fullU && fullUDist < 140) hideIt = true;
+      } else if (o.name === 'ocean') {
+        if (oceanHidden) hideIt = true;
+      } else if (!/^(rain|bolt|bow|streak)/i.test(o.name || '') && !o.userData.noOcc) {
+        let ok = true, worldReady = false;
+        if (o.userData.aroundPlayer && pPos) {
+          _s.center.copy(pPos); _s.radius = o.userData.aroundPlayer; worldReady = true;
+        } else if (o.isInstancedMesh) {
+          if (o.count === 0) ok = false;
+          else {
+            if (!o.userData._fixedBS) {
+              const imVer = o.instanceMatrix ? o.instanceMatrix.version : -1;
+              if (!o.boundingSphere || o.userData._occImVer !== imVer || o.userData._occImCnt !== o.count) {
+                o.computeBoundingSphere(); o.userData._occImVer = imVer; o.userData._occImCnt = o.count;
               }
             }
+            if (o.boundingSphere) _s.copy(o.boundingSphere); else ok = false;
           }
-        } else {
-          let ok = true;
-          if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); if (o.boundingSphere) _s.copy(o.boundingSphere); else ok = false; }
-          else if (o.isSkinnedMesh && o.boundingSphere) _s.copy(o.boundingSphere);
-          else if (o.geometry) { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); _s.copy(g.boundingSphere); }
-          else if (o.isSprite) { _s.center.set(0, 0, 0); _s.radius = 1; }
-          else ok = false;
-          if (ok) {
-            _s.applyMatrix4(o.matrixWorld);
-            const R = _s.radius;
-            for (let i = 0; i < umbras.length; i++) {
-              const u = umbras[i];
-              if (u.full && u.kind === 'terrain' && o.name === 'ground') continue;
-              if (_u0.subVectors(_s.center, u.V0).dot(u.n4) > R && _u1.subVectors(_s.center, cam).dot(u.n0) > R && u.n1.dot(_u1) > R && u.n2.dot(_u1) > R && u.n3.dot(_u1) > R) { hideIt = true; break; }
+        } else if (o.isSkinnedMesh) {
+          if (!o.boundingSphere) o.computeBoundingSphere();
+          if (o.boundingSphere) _s.copy(o.boundingSphere); else ok = false;
+        } else if (o.geometry) {
+          const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+          if (g.boundingSphere) _s.copy(g.boundingSphere); else ok = false;
+        } else if (o.isSprite) {
+          _s.center.set(0, 0, 0); _s.radius = 1;
+        } else ok = false;
+        if (ok) {
+          if (!worldReady) _s.applyMatrix4(o.matrixWorld);
+          const R = _s.radius;
+          for (let j = 0; j < uLen; j++) {
+            const u = umbras[j];
+            if (_u0.subVectors(_s.center, u.V0).dot(u.n4) > R) {
+              if (u.full) { hideIt = true; break; }
+              const Rm = R + 0.35;
+              if (_u1.subVectors(_s.center, cam).dot(u.n0) > Rm && u.n1.dot(_u1) > Rm && u.n2.dot(_u1) > Rm && u.n3.dot(_u1) > Rm) { hideIt = true; break; }
             }
           }
+          if (!hideIt && !o.frustumCulled && fullU) {
+            const sr = 40 + R;
+            if (_s.center.distanceToSquared(cam) > sr * sr && !_frustum.intersectsSphere(_s)) hideIt = true;
+          }
         }
-        setOccHide(o, hideIt);
-        if (hideIt) { next.push(o); nextSet.add(o); }
       }
-      const ch = o.children;
-      for (let i = 0; i < ch.length; i++) visit(ch[i], top);
-    };
-    for (const c of scene.children) visit(c, c);
-    for (const o of occOutdoor) if (!nextSet.has(o)) setOccHide(o, false);
+      if (hideIt) { setOccHide(o, true); o.userData._occMark = mark; next.push(o); }
+    }
+    for (let i = 0; i < occOutdoor.length; i++) {
+      const o = occOutdoor[i];
+      if (o.userData._occMark !== mark) setOccHide(o, false);
+    }
     occOutdoor = next; hadOutdoorOcc = next.length > 0;
+    const dMs = performance.now() - tOcc0; occStats.calls++; occStats.totalMs += dMs; occStats.lastMs = dMs;
   }
   // bộ InstancedMesh: khoảng cách tới bản sao gần nhất (tâm bản sao lưu sẵn, tính lại khi instanceMatrix đổi); e.r = bán kính bản sao lớn nhất
   function nearInst(e) {
@@ -389,8 +516,13 @@ export function createPerf(ctx) {
     lastDt = dt; if (job || splitQ.length) splitStep();
     camera.getWorldPosition(cam);
     // Portal / Zone Occlusion Culling (nội thất kín → ẩn 100% ngoại cảnh qua layers; ngoài trời → ẩn vùng sau vật cản lớn)
+    const acLoaded = !!(ctx.academy && ctx.academy.loaded);
+    if (acLoaded !== lastAcLoaded) { lastAcLoaded = acLoaded; scan(); }
     const ind = indoorState(), ik = ind ? ind.key : null;
-    if (ik !== indoorKey || (ind && (scene.children.length !== indoorScLen || (ind.schoolFloor !== undefined && (indoorCheckT += dt) > 0.5)))) {
+    if (ind && ik === indoorKey && (indoorCheckT += dt) > 0.5) {
+      indoorCheckT = 0; applyIndoor(ind);
+    }
+    if (ik !== indoorKey || (ind && scene.children.length !== indoorScLen)) {
       indoorCheckT = 0; indoorKey = ik; curIndoor = ind;
       if (hadOutdoorOcc) { for (const o of occOutdoor) setOccHide(o, false); occOutdoor = []; hadOutdoorOcc = false; }
       if (ind) applyIndoor(ind); else clearIndoor();
@@ -423,5 +555,5 @@ export function createPerf(ctx) {
       else hide(o, d > Math.max(FAR_MIN, FAR_K * e.r) * k);
     }
   }
-  return { update, scan, list, frozen, splitQ, occluders, get occCount() { return curIndoor ? indoorHidden.length : occOutdoor.length; } };
+  return { update, scan, list, frozen, splitQ, occluders, occStats, get occCount() { return curIndoor ? indoorHidden.length : occOutdoor.length; } };
 }

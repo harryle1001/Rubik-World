@@ -112,6 +112,7 @@ export function createSky(scene) {
         gl_FragColor = vec4(c, 1.); }`,
   }));
   dome.scale.setScalar(Math.min(1, CFG.view.far * 0.92 / 400));   // bán kính ≈ 0,92·mặt cắt xa (347 m máy tính · 296 m điện thoại): vòm luôn nằm trong camera.far
+  dome.name = 'sky-dome';
   dome.renderOrder = -1; dome.frustumCulled = false; scene.add(dome);
 
   const hemi = new THREE.HemisphereLight('#d6ecff', '#c2ad7e', 0.56);   // ánh trời (lam) + đất hắt ấm (cát/cỏ): làm mềm bóng đổ
@@ -185,6 +186,7 @@ export function createSky(scene) {
         c = mix(uHor, c, 0.38 + 0.62 * smoothstep(0.03, 0.3, vEl));                // sát chân trời tan vào sương
         gl_FragColor = vec4(c, a); }`,
   }));
+  farClouds.name = 'sky-far-clouds';
   farClouds.frustumCulled = false; farClouds.renderOrder = -0.55; farClouds.userData.n = NB; scene.add(farClouds);
 
   const state = { hour: CFG.time.startHour, night: 0, sunDir: new THREE.Vector3(), day: 4, moonPhase: 0.5, low: 0, cloudTint: new THREE.Color('#fff') }; // day: ngày thứ mấy (đổi pha trăng)
@@ -257,5 +259,5 @@ export function createSky(scene) {
       if (dz > CLOUD_R) c.position.z -= 2 * CLOUD_R; else if (dz < -CLOUD_R) c.position.z += 2 * CLOUD_R;
     }
   }
-  return { update, state, sun, hemi, U, clouds, cloudMat: cm, farClouds, farU: FU }; // U/clouds/cloudMat: weather.js chỉnh theo thời tiết
+  return { update, state, sun, hemi, U, dome, clouds, cloudMat: cm, farClouds, farU: FU }; // U/clouds/cloudMat: weather.js chỉnh theo thời tiết
 }

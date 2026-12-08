@@ -57,6 +57,7 @@ export function* split(o) {
     yield;
   }
   if (o.geometry !== g || ver(g) !== v0) return;   // file khác vừa đổi hình học trong lúc chia → bỏ, thử lại sau
+  o.updateMatrixWorld(true);
   for (const m of kids) { o.add(m); m.updateMatrixWorld(true); }   // cha thường đã đóng băng ma trận (perf.js) → three không tự tính ma trận thế giới cho con mới
   o.userData._sp = { g, v: v0, kids }; o.geometry = EMPTY;
 }

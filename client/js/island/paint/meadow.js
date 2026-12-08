@@ -208,6 +208,7 @@ export function createMeadow(ctx) {
   };
   mat.customProgramCacheKey = () => 'meadow-painted';
   const mesh = new THREE.Mesh(geo, mat); mesh.name = 'meadow'; mesh.frustumCulled = false; mesh.receiveShadow = !MOB; mesh.castShadow = false; mesh.raycast = () => {};
+  mesh.userData.aroundPlayer = R * 1.15;
   mesh.matrixAutoUpdate = false; scene.add(mesh);
 
   const dir = new THREE.Vector3(); let lastQ = -1;
