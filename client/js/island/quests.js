@@ -45,12 +45,30 @@ export function createQuests(ctx) {
   // ---------- Pha lê: InstancedMesh bát diện (cao = φ × rộng) + cột sáng mờ để nhìn thấy từ xa ----------
   const gemGeo = new THREE.OctahedronGeometry(0.34, 0); gemGeo.scale(1, PHI, 1);
   const gemMat = new THREE.MeshBasicMaterial({ color: '#8fe8ff', fog: true });
-  const gems = new THREE.InstancedMesh(gemGeo, gemMat, GEMS_N); gems.frustumCulled = false; scene.add(gems);
+  const gems = new THREE.InstancedMesh(gemGeo, gemMat, GEMS_N); gems.frustumCulled = true; scene.add(gems);
   const beamGeo = new THREE.CylinderGeometry(0.08, 0.21, 8, 6, 1, true); beamGeo.translate(0, 4, 0);
   const beamMat = new THREE.MeshBasicMaterial({ color: '#a8f0ff', transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-  const beams = new THREE.InstancedMesh(beamGeo, beamMat, GEMS_N); beams.frustumCulled = false; scene.add(beams);
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), hid = new THREE.Vector3(0, 0, 0);
+  const beams = new THREE.InstancedMesh(beamGeo, beamMat, GEMS_N); beams.frustumCulled = true; scene.add(beams);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   const gemLeft = i => i < gemPos.length && !S.gems.includes(i) && S.gems.length < NEED.gems;
+  let liveGems = [];
+  function syncGems() {
+    liveGems = [];
+    for (let i = 0; i < gemPos.length; i++) if (gemLeft(i)) liveGems.push(i);
+    const n = liveGems.length;
+    gems.count = beams.count = n;
+    gems.visible = beams.visible = n > 0 && !ctx.mgActive;
+    if (!n) return;
+    for (let k = 0; k < n; k++) {
+      const [x, z, h] = gemPos[liveGems[k]];
+      m4.compose(v.set(x, h + 1, z), q.identity(), one); gems.setMatrixAt(k, m4);
+      m4.compose(v.set(x, h, z), q.identity(), one); beams.setMatrixAt(k, m4);
+    }
+    gems.instanceMatrix.needsUpdate = beams.instanceMatrix.needsUpdate = true;
+    gems.computeBoundingSphere(); beams.computeBoundingSphere();
+    if (gems.boundingSphere) gems.boundingSphere.radius += 0.2;   // dư biên độ nhấp nhô ±0,13 m
+  }
+  syncGems();
 
   // ---------- Giao diện: ô HUD nhỏ góc trái (không che cảnh, không khoá nhân vật). Chạm/phím L: mở rộng xem chi tiết ----------
   const css = document.createElement('style'); css.textContent = `
@@ -126,22 +144,24 @@ body.rs-modal #questHud,body.mg-on #questHud{display:none}`;
       t += dt; const p = ctx.player.pos;
       // ô nhiệm vụ nằm ngay dưới hàng chip (đồng hồ · tài khoản · FPS — account-hud.js), hàng chip có thể xuống dòng trên điện thoại
       if ((zT2 -= dt) <= 0) { zT2 = 0.5; const r = document.getElementById('chipRow'); if (r && r.offsetHeight) { const b = Math.round(r.getBoundingClientRect().bottom + 8) + 'px'; if (el.style.top !== b) el.style.top = b; } }   // hàng chip ẩn (mini game, bảng) → giữ chỗ cũ
-      gems.visible = beams.visible = !ctx.mgActive; if (ctx.mgActive) return;   // đang chơi mini game: cột sáng không lọt vào khung chơi
-      // pha lê: xoay 1/φ vòng/s, nhấp nhô; tới gần (≤ 1,6 m) là nhặt
-      for (let i = 0; i < GEMS_N; i++) {
-        const live = gemLeft(i);
-        if (!live) { m4.compose(v.set(0, -999, 0), q.identity(), hid); gems.setMatrixAt(i, m4); beams.setMatrixAt(i, m4); continue; }
-        const [x, z, h] = gemPos[i], y = h + 1 + Math.sin(t * 2 + i) * 0.13;
-        m4.compose(v.set(x, y, z), q.setFromEuler(e.set(0, t * 2 * Math.PI / PHI + i, 0)), one); gems.setMatrixAt(i, m4);
-        m4.compose(v.set(x, h, z), q.identity(), one); beams.setMatrixAt(i, m4);
-        if (Math.hypot(p.x - x, p.z - z) < (ctx.sightR ? ctx.sightR(1.6) : 1.6) && Math.abs(p.y - h) < 2.5) {   // 🔍 Mắt Tri Thức (sight.js)
-          S.gems.push(i); ctx.sfx && ctx.sfx('ok'); ctx.toast(`💎 Pha lê ${Math.min(NEED.gems, S.gems.length)}/${NEED.gems}${S.gems.length >= NEED.gems ? ' — đủ rồi!' : ''}`, 2000); step();
+      const show = !ctx.mgActive && liveGems.length > 0;
+      gems.visible = beams.visible = show;
+      if (show) {
+        // pha lê: xoay 1/φ vòng/s, nhấp nhô; tới gần (≤ 1,6 m) là nhặt
+        let picked = false;
+        for (let k = 0; k < liveGems.length; k++) {
+          const i = liveGems[k], [x, z, h] = gemPos[i], y = h + 1 + Math.sin(t * 2 + i) * 0.13;
+          m4.compose(v.set(x, y, z), q.setFromEuler(e.set(0, t * 2 * Math.PI / PHI + i, 0)), one); gems.setMatrixAt(k, m4);
+          if (Math.hypot(p.x - x, p.z - z) < (ctx.sightR ? ctx.sightR(1.6) : 1.6) && Math.abs(p.y - h) < 2.5) {   // 🔍 Mắt Tri Thức (sight.js)
+            S.gems.push(i); ctx.sfx && ctx.sfx('ok'); ctx.toast(`💎 Pha lê ${Math.min(NEED.gems, S.gems.length)}/${NEED.gems}${S.gems.length >= NEED.gems ? ' — đủ rồi!' : ''}`, 2000); step(); picked = true;
+          }
         }
+        gems.instanceMatrix.needsUpdate = true;
+        if (picked) syncGems();
+        gemMat.color.setHSL(0.53 + Math.sin(t * 1.618) * 0.04, 0.9, 0.72);
       }
-      gems.instanceMatrix.needsUpdate = beams.instanceMatrix.needsUpdate = true;
-      gemMat.color.setHSL(0.53 + Math.sin(t * 1.618) * 0.04, 0.9, 0.72);
       if ((zT -= dt) > 0) return; zT = 0.5; if (open) render();   // chi tiết đang mở: cập nhật khoảng cách pha lê
-      if (today() !== S.day) { fresh(); render(); ctx.toast('🌅 Ngày mới — nhiệm vụ mới đã sẵn sàng!', 5000); return; }
+      if (today() !== S.day) { fresh(); syncGems(); render(); ctx.toast('🌅 Ngày mới — nhiệm vụ mới đã sẵn sàng!', 5000); return; }
       for (const id of zonesToday) if (!S.zones.includes(id) && inRect(zoneById(id).r, p.x, p.z)) { S.zones.push(id); ctx.toast(`🗺️ Đã tới <b>${zoneById(id).name}</b> (${S.zones.length}/${NEED.zones})`, 3000); step(); }
     },
   };

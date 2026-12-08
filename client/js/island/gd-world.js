@@ -28,7 +28,7 @@ export function createGdWorld(ctx) {
   const S = STATIONS.map(([n, x, z, s, tale, to]) => ({ n, x, z, s, tale, to, done: false }));
   const LAMP = []; for (const st of S) { if (!st.to) continue; const dx = st.to[0] - st.x, dz = st.to[1] - st.z, L = Math.hypot(dx, dz), k = Math.floor(L / 13);
     for (let i = 1; i <= k; i++) { const t = i * 13 / L, side = (i % 2 ? 1 : -1) * 1.6, x = st.x + dx * t - dz / L * side, z = st.z + dz * t + dx / L * side; if (gY(x, z) > WL + 0.3) LAMP.push([x, z]); } }
-  const o = new THREE.Object3D(), inst = (geo, m, n) => { const im = new THREE.InstancedMesh(geo, m, Math.max(1, n)); im.count = n; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false; scene.add(im); return im; };
+  const o = new THREE.Object3D(), inst = (geo, m, n) => { const im = new THREE.InstancedMesh(geo, m, Math.max(1, n)); im.count = n; im.frustumCulled = true; im.castShadow = false; im.receiveShadow = false; scene.add(im); return im; };
   const put = (im, i, x, y, z, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); };
   // cột đá: chân 1,3 m vuông + thân thon 4,2 m (tỉ lệ 1/φ) — 1 hình gộp
   const stone = new THREE.CylinderGeometry(0.42, 0.68, 4.2, 4, 1).rotateY(Math.PI / 4).translate(0, 0.55 + 2.1, 0);
@@ -43,10 +43,12 @@ export function createGdWorld(ctx) {
   S.forEach((st, i) => { st.y = gY(st.x, st.z); put(imS, i, st.x, st.y, st.z, i * 0.7, SC); put(imC, i, st.x, st.y, st.z, i * 0.7 + Math.PI / 4, SC); });
   LAMP.forEach(([x, z], i) => { const y = gY(x, z); put(imP, i, x, y, z); put(imL, i, x, y, z, i); });
   // đỉnh trạm: đèn bát diện
-  const lampTop = new THREE.InstancedMesh(glowS, mat('lampGlow'), Math.max(1, S.length)); lampTop.count = S.length; lampTop.frustumCulled = false; lampTop.userData.noCollide = true; scene.add(lampTop);
+  const lampTop = new THREE.InstancedMesh(glowS, mat('lampGlow'), Math.max(1, S.length)); lampTop.count = S.length; lampTop.frustumCulled = true; lampTop.userData.noCollide = true; scene.add(lampTop);
   S.forEach((st, i) => put(lampTop, i, st.x, st.y, st.z, i, SC));
+  const FAR = 144;   // ngân sách: cả 5 lưới ẩn khi người chơi xa mọi trạm > 144 m (Fibonacci; cổng trường cách trạm gần nhất 161 m) → khu thị trấn không thêm draw call
+  imL.userData.farMin = lampTop.userData.farMin = FAR;
   const ALL = [imS, imC, imP, imL, lampTop]; for (const im of ALL) { im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere && im.computeBoundingSphere(); }
-  let vis = true, visT = 0; const FAR = 144;   // ngân sách: cả 5 lưới ẩn khi người chơi xa mọi trạm > 144 m (Fibonacci; cổng trường cách trạm gần nhất 161 m) → khu thị trấn không thêm draw call
+  let vis = true, visT = 0;
   // bản đồ: trạm là địa danh (mốc Lynch)
   const MP = ctx.mapPlaces = ctx.mapPlaces || []; for (const st of S) MP.push({ n: '🗿 ' + st.n, x: st.x, z: st.z, ic: '🗿' });
   // ký ức: trạm đã đọc

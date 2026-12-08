@@ -17,7 +17,7 @@ export function createEvents(ctx) {
   // ---------- hình khối dùng chung ----------
   const chestM = new THREE.InstancedMesh(new THREE.BoxGeometry(1.3, 0.8, 0.8), new THREE.MeshStandardMaterial({ color: '#d9a43a', emissive: '#7a4a0a', emissiveIntensity: 0.8 }), 13);
   const beamM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.34, 0.55, 21, 8, 1, true), new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: 0.38, depthWrite: false, side: THREE.DoubleSide }), 13);
-  chestM.count = beamM.count = 0; chestM.frustumCulled = beamM.frustumCulled = false; scene.add(chestM, beamM);
+  chestM.count = beamM.count = 0; chestM.frustumCulled = beamM.frustumCulled = true; chestM.visible = beamM.visible = false; scene.add(chestM, beamM);
   const ringG = new THREE.TorusGeometry(3, 0.21, 8, 34), ringOn = new THREE.MeshBasicMaterial({ color: '#ffd36e' }), ringOff = new THREE.MeshBasicMaterial({ color: '#7fd3ff', transparent: true, opacity: 0.55 }), ringDone = new THREE.MeshBasicMaterial({ color: '#3fb8a8', transparent: true, opacity: 0.3 });
   const broom = new THREE.Group(); { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 6), new THREE.MeshStandardMaterial({ color: '#8a5a2b' })); st.rotation.z = Math.PI / 2; const br = new THREE.Mesh(new THREE.ConeGeometry(0.21, 0.55, 8), new THREE.MeshStandardMaterial({ color: '#d9b45a' })); br.rotation.z = -Math.PI / 2; br.position.x = -0.95; broom.add(st, br); broom.position.set(0, 0.55, 0); broom.rotation.y = Math.PI / 2; }
   const o = new THREE.Object3D();
@@ -33,7 +33,8 @@ export function createEvents(ctx) {
   }
   function drawChests() {
     let n = 0; for (const c of chests) if (!c.got) { o.position.set(c.x, c.y + 0.4, c.z); o.rotation.set(0, c.id * 2.4, 0); o.scale.setScalar(1); o.updateMatrix(); chestM.setMatrixAt(n, o.matrix); o.position.y = c.y + 10.5; o.rotation.set(0, 0, 0); o.updateMatrix(); beamM.setMatrixAt(n, o.matrix); n++; }
-    chestM.count = beamM.count = n; chestM.instanceMatrix.needsUpdate = beamM.instanceMatrix.needsUpdate = true;
+    chestM.count = beamM.count = n; chestM.visible = beamM.visible = n > 0; chestM.instanceMatrix.needsUpdate = beamM.instanceMatrix.needsUpdate = true;
+    if (n > 0) { chestM.computeBoundingSphere(); beamM.computeBoundingSphere(); }
   }
   let asking = false;
   function ask(c) {   // học lồng vào chơi: đúng 1 câu mới mở được rương
@@ -56,7 +57,7 @@ export function createEvents(ctx) {
   function raceHud(t) { let el = document.getElementById('evRace'); if (!t) { el && el.remove(); return; } if (!el) { el = document.createElement('div'); el.id = 'evRace'; el.style.cssText = 'position:fixed;z-index:27;left:50%;transform:translateX(-50%);top:calc(max(13px,env(safe-area-inset-top)) + 55px);padding:5px 21px;border-radius:13px;background:#1b1626cc;color:#ffd36e;font:800 21px system-ui;pointer-events:none'; document.body.appendChild(el); } el.textContent = t; }
 
   function apply(d) {
-    ev = d; for (const r of rings) scene.remove(r.m); rings = []; chestM.count = beamM.count = 0; chests = [];
+    ev = d; for (const r of rings) scene.remove(r.m); rings = []; chestM.count = beamM.count = 0; chestM.visible = beamM.visible = false; chests = [];
     if (race) { ctx.player.root.remove(broom); race = null; raceHud(null); }
     if (!d || !d.kind) return;
     if (d.kind === 'treasure') { buildChests(); ctx.toast(`🧰 <b>Săn kho báu</b> bắt đầu! Tìm ${d.n - d.claimed.length} rương có cột sáng vàng trên đảo.`, 6000); }

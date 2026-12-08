@@ -104,7 +104,7 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
   const arrowGeo = new THREE.ExtrudeGeometry(arrowShape, { depth: 0.08, bevelEnabled: false }); arrowGeo.rotateX(-Math.PI / 2); arrowGeo.translate(0, 0, 0);
   const arrow = new THREE.Mesh(arrowGeo, new THREE.MeshBasicMaterial({ color: '#ffd23f', fog: false, depthTest: false, transparent: true, opacity: 0.92 })); arrow.renderOrder = 9; arrow.visible = false; scene.add(arrow);
   const DOTS = 13, dotGeo = new THREE.SphereGeometry(0.13, 6, 4), dotMat = new THREE.MeshBasicMaterial({ color: '#fff3b0', transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
-  const dots = new THREE.InstancedMesh(dotGeo, dotMat, DOTS); dots.frustumCulled = false; dots.visible = false; scene.add(dots);
+  const dots = new THREE.InstancedMesh(dotGeo, dotMat, DOTS); dots.frustumCulled = true; dots.visible = false; dots.count = 0; scene.add(dots);
   const beamGeo = new THREE.CylinderGeometry(0.34, 0.89, 34, 8, 1, true); beamGeo.translate(0, 17, 0);
   const beamMat = new THREE.MeshBasicMaterial({ color: '#ffe48a', transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
   const beam = new THREE.Mesh(beamGeo, beamMat); beam.visible = false; scene.add(beam);
@@ -112,9 +112,9 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
 
   // ---------- vật nhặt (giọt màu, chữ cái, vảy rồng…): InstancedMesh bát diện cao φ + cột sáng nhỏ ----------
   const MAXP = 5, pickGeo = new THREE.OctahedronGeometry(0.34, 0); pickGeo.scale(1, PHI, 1);
-  const pickMat = new THREE.MeshBasicMaterial({ color: '#fff' }), picks = new THREE.InstancedMesh(pickGeo, pickMat, MAXP); picks.frustumCulled = false; scene.add(picks);
+  const pickMat = new THREE.MeshBasicMaterial({ color: '#fff' }), picks = new THREE.InstancedMesh(pickGeo, pickMat, MAXP); picks.frustumCulled = true; picks.visible = false; picks.count = 0; scene.add(picks);
   const pbGeo = new THREE.CylinderGeometry(0.06, 0.21, 5, 6, 1, true); pbGeo.translate(0, 2.5, 0);
-  const pbeams = new THREE.InstancedMesh(pbGeo, beamMat, MAXP); pbeams.frustumCulled = false; scene.add(pbeams);
+  const pbeams = new THREE.InstancedMesh(pbGeo, beamMat, MAXP); pbeams.frustumCulled = true; pbeams.visible = false; pbeams.count = 0; scene.add(pbeams);
   let pts = [], labels = [];   // [x, y, z] vị trí vật nhặt của nhiệm vụ hiện tại
   // chữ nổi trên vật nhặt: 5 sprite dựng sẵn, vẽ lại canvas khi đổi nhiệm vụ (không huỷ vật liệu → không lỗi khi biên dịch trước shader)
   const LBL = Array.from({ length: MAXP }, () => { const c = document.createElement('canvas'); c.width = c.height = 128; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false })); sp.scale.set(1.2, 1.2, 1); sp.visible = false; scene.add(sp); return sp; });
@@ -279,28 +279,31 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
     let d = 0;
     if (guide) {
       const dx = tgt[0] - p.x, dz = tgt[1] - p.z; d = Math.hypot(dx, dz); const ux = dx / (d || 1), uz = dz / (d || 1), show = d > 4;
-      arrow.visible = dots.visible = show;
+      const n = show ? Math.min(DOTS, Math.max(0, Math.floor((d - 3) / 2.6))) : 0;
+      arrow.visible = show; dots.count = n; dots.visible = show && n > 0;
       if (show) {
         arrow.position.set(p.x + ux * 1.6, p.y + 0.35 + Math.sin(t * PHI * 2) * 0.08, p.z + uz * 1.6); arrow.rotation.y = Math.atan2(ux, uz);
-        const n = Math.min(DOTS, Math.floor((d - 3) / 2.6)), ph = (t * 1.618) % 1;
-        for (let i = 0; i < DOTS; i++) {
-          if (i >= n) { m4.makeScale(0, 0, 0); dots.setMatrixAt(i, m4); continue; }
-          const k = 3 + (i + ph) * 2.6, x = p.x + ux * k, z = p.z + uz * k, y = Math.max(gy(x, z), W) + 0.3;
-          const sc = 1 - i / DOTS * 0.618; m4.compose(p4.set(x, y, z), q4, s4.set(sc, sc, sc)); dots.setMatrixAt(i, m4);
+        if (n > 0) {
+          const ph = (t * 1.618) % 1;
+          for (let i = 0; i < n; i++) {
+            const k = 3 + (i + ph) * 2.6, x = p.x + ux * k, z = p.z + uz * k, y = Math.max(gy(x, z), W) + 0.3;
+            const sc = 1 - i / DOTS * 0.618; m4.compose(p4.set(x, y, z), q4, s4.set(sc, sc, sc)); dots.setMatrixAt(i, m4);
+          }
+          dots.instanceMatrix.needsUpdate = true; dots.computeBoundingSphere();
         }
-        dots.instanceMatrix.needsUpdate = true;
       }
       beam.visible = d > 8; if (beam.visible) { beam.position.set(tgt[0], gy(tgt[0], tgt[1]), tgt[1]); beam.scale.y = Math.min(1, Math.max(0.1, (d - 13) / 42)); }   // lại gần (≤ 13 m) cột chỉ còn 3,4 m: không cắt chữ cổng/biển, không xuyên cây thông; xa ≥ 55 m đủ 34 m
     } else arrow.visible = dots.visible = beam.visible = false;
     // vật nhặt
     const got = s.got || [];
+    let pk = 0;
     for (let i = 0; i < MAXP; i++) {
       const live = T && T.type === 'collect' && i < pts.length && !got.includes(i);
       if (labels[i]) labels[i].visible = !!live;
-      if (!live) { m4.makeScale(0, 0, 0); picks.setMatrixAt(i, m4); pbeams.setMatrixAt(i, m4); continue; }
+      if (!live) continue;
       const [x, y, z] = pts[i], yy = y + 1 + Math.sin(t * 2 + i) * 0.13;
-      m4.compose(p4.set(x, yy, z), q4.setFromAxisAngle(_v.set(0, 1, 0), t * 2 * Math.PI / PHI + i), s4.set(1, 1, 1)); picks.setMatrixAt(i, m4);
-      m4.compose(p4.set(x, y, z), q4.identity(), s4); pbeams.setMatrixAt(i, m4);
+      m4.compose(p4.set(x, yy, z), q4.setFromAxisAngle(_v.set(0, 1, 0), t * 2 * Math.PI / PHI + i), s4.set(1, 1, 1)); picks.setMatrixAt(pk, m4);
+      m4.compose(p4.set(x, y, z), q4.identity(), s4); pbeams.setMatrixAt(pk, m4); pk++;
       if (labels[i]) labels[i].position.set(x, yy + 1.1, z);
       if (Math.hypot(p.x - x, p.z - z) < (ctx.sightR ? ctx.sightR(1.8) : 1.8) && Math.abs(p.y - y) < 3) {   // 🔍 Mắt Tri Thức (sight.js): câu đúng → nhặt từ xa
         got.push(i); s.got = got; ctx.sfx && ctx.sfx('ok'); save();
@@ -308,7 +311,8 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
         if (got.length >= T.n) advance();
       }
     }
-    picks.instanceMatrix.needsUpdate = pbeams.instanceMatrix.needsUpdate = true;
+    picks.count = pbeams.count = pk; picks.visible = pbeams.visible = pk > 0;
+    if (pk > 0) { picks.instanceMatrix.needsUpdate = pbeams.instanceMatrix.needsUpdate = true; picks.computeBoundingSphere(); pbeams.computeBoundingSphere(); }
     // mảnh pha lê
     if (shard.visible && shardPos) {
       shard.position.set(shardPos[0], shardPos[1] + Math.sin(t * 2) * 0.15, shardPos[2]); shard.rotation.set(t * 0.618, t * 2 * Math.PI / PHI / 2, 0);
