@@ -117,7 +117,7 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
   const pbeams = new THREE.InstancedMesh(pbGeo, beamMat, MAXP); pbeams.frustumCulled = false; scene.add(pbeams);
   let pts = [], labels = [];   // [x, y, z] vị trí vật nhặt của nhiệm vụ hiện tại
   // chữ nổi trên vật nhặt: 5 sprite dựng sẵn, vẽ lại canvas khi đổi nhiệm vụ (không huỷ vật liệu → không lỗi khi biên dịch trước shader)
-  const LBL = Array.from({ length: MAXP }, () => { const c = document.createElement('canvas'); c.width = c.height = 128; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false })); sp.scale.set(1.2, 1.2, 1); sp.visible = false; scene.add(sp); return sp; });
+  const LBL = Array.from({ length: MAXP }, () => { const c = document.createElement('canvas'); c.width = c.height = 128; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false })); sp.scale.set(1.2, 1.2, 1); sp.renderOrder = 6; sp.visible = false; scene.add(sp); return sp; });
   const labelSprite = (t, i) => { const sp = LBL[i], c = sp.material.map.image, g = c.getContext('2d'); g.clearRect(0, 0, 128, 128); g.font = 'bold 96px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 13; g.strokeStyle = '#2a1d3c'; g.strokeText(t, 64, 70); g.fillStyle = '#ffd23f'; g.fillText(t, 64, 70); sp.material.map.needsUpdate = true; return sp; };
   function spread(at, n, r, water = false) {   // vị trí theo xoắn ốc hướng dương (góc vàng), bỏ chỗ vướng nhà / dưới nước
     const out = [];
