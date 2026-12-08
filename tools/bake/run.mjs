@@ -1,7 +1,8 @@
-// node tools/bake/run.mjs --zone=<khu> [--url=http://localhost:3621] [--mau=1024] [--co=4096] [--lm] [--mode=both|day|night] [--chi-nuong]
+// node tools/bake/run.mjs --zone=<khu> [--url=http://localhost:3621] [--mau=1024] [--co=4096] [--lm] [--mode=both|day|night] [--chi-nuong] [--log-dir=...]
 // node tools/bake/run.mjs --changed [--url=http://localhost:3621] [--mau=1024] [--co=4096] [--lm] [--chi-nuong] [--gpus=1080,4060] [--dry-run]
+import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { ZONES, ZONE_VRAM } from './zones.mjs';
@@ -42,16 +43,25 @@ function runBlenderViaQueue(zone, pyArgs) {
   const inQueue = !!process.env.C3D_GPU;
   const blenderArgs = ['-b', '--factory-startup', '--python-exit-code', '1', '--python', path.join(ROOT, pyArgs[0]), '--', ...pyArgs.slice(1)];
   if (inQueue) {
-    return execFileSync(BLENDER, blenderArgs, { encoding: 'utf8', maxBuffer: 64 << 20 });
+    const r = spawnSync(BLENDER, blenderArgs, { encoding: 'utf8', maxBuffer: 64 << 20 });
+    return { status: r.status ?? 1, out: (r.stdout || '') + '\n' + (r.stderr || '') };
   }
   const vram = String(ZONE_VRAM[zone] || 2);
   const gpus = opt('gpus') || '1080';
   const cardFlag = gpus.includes(',') ? [] : ['--card', gpus];
-  return execFileSync(
+  const r = spawnSync(
     process.execPath,
     [GPU_CHAY, ...cardFlag, '--vram', vram, '--ten', `bake:${zone}`, '--', BLENDER, ...blenderArgs],
     { encoding: 'utf8', maxBuffer: 64 << 20 }
   );
+  return { status: r.status ?? 1, out: (r.stdout || '') + '\n' + (r.stderr || '') };
+}
+
+function saveBakeLog(zone, text, extra = '') {
+  const logDir = opt('log-dir') || path.join(ROOT, 'tools/bake/logs');
+  fs.mkdirSync(logDir, { recursive: true });
+  const header = `=== BAKE LOG: ${zone} | ${new Date().toISOString()} | C3D_GPU=${process.env.C3D_GPU || 'queue'} | CUDA_VISIBLE_DEVICES=${process.env.CUDA_VISIBLE_DEVICES ?? 'auto'} ===\n${extra ? extra + '\n' : ''}`;
+  fs.writeFileSync(path.join(logDir, `${zone}.log`), header + text, 'utf8');
 }
 
 function bakeOne(zone) {
@@ -68,11 +78,8 @@ function bakeOne(zone) {
 
   let out = '', line = null;
   for (let lan = 1; lan <= 3 && !line; lan++) {
-    try {
-      out = runBlenderViaQueue(zone, py);
-    } catch (e) {
-      out = String(e.stdout || '') + String(e.stderr || '');
-    }
+    const res = runBlenderViaQueue(zone, py);
+    out = res.out;
     line = out.split('\n').find(l => l.startsWith('BAKE_JSON ') || l.startsWith('LM_JSON '));
     if (!line && lan < 3) {
       const reason = /out of (GPU )?memory/i.test(out) ? 'hết bộ nhớ card' : 'lỗi khác';
@@ -80,6 +87,7 @@ function bakeOne(zone) {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 13000);
     }
   }
+  saveBakeLog(zone, out);
   if (!line) { console.error(out.slice(-3000)); console.error('✗ nướng hỏng sau 3 lần'); process.exit(1); }
   if (line.startsWith('LM_JSON ')) {
     const r = JSON.parse(line.slice(8));

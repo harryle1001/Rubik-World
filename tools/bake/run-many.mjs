@@ -3,7 +3,7 @@
 // Mỗi khu 1 job riêng biệt = 1 card NVIDIA (c3d.gpu()). Không bao giờ gộp 2 card 1 render.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ZONES, ZONE_VRAM } from './zones.mjs';
 
@@ -35,31 +35,48 @@ if (has('skip-done')) {
 if (!zones.length) { console.log('✓ tất cả khu đã nướng đủ bản ngày + đêm KTX2'); process.exit(0); }
 
 const gpus = opt('gpus') || '1080,4060';
-const pinCard = !gpus.includes(',') ? ['--card', gpus] : [];   // bỏ --card để gpu-chay ưu tiên 1080 Ti trước rồi tràn sang 4060 Ti
-const concurrency = Math.max(1, Number(opt('concurrency') || 8));
-const pass = process.argv.slice(2).filter(a => !/^--(zones|all|gpus|skip-done|concurrency)=?/.test(a) && a !== '--all' && a !== '--skip-done');
+const allowOverflow4060 = gpus.includes('4060') && gpus.includes('1080');
+const logDir = opt('log-dir') || path.join(ROOT, 'tools/bake/logs');
+fs.mkdirSync(logDir, { recursive: true });
+const concurrency = Math.max(1, Number(opt('concurrency') || 5));
+const pass = process.argv.slice(2).filter(a => !/^--(zones|all|gpus|skip-done|concurrency|log-dir)=?/.test(a) && a !== '--all' && a !== '--skip-done');
 if (!pass.includes('--lm') && !has('ao-only')) pass.push('--lm');
 if (pass.includes('--lm') && !pass.some(a => a.startsWith('--mau='))) pass.push('--mau=1024');
 if (pass.includes('--lm') && !pass.some(a => a.startsWith('--co='))) pass.push('--co=4096');
+if (!pass.some(a => a.startsWith('--log-dir='))) pass.push(`--log-dir=${logDir}`);
 
-console.log(`→ Xếp ${zones.length} khu vào hàng đợi gpu-chay (1080 trước, gpus=${gpus}, đồng thời=${concurrency}): ${zones.join(', ')}`);
+const smiSnap = () => { try { return execFileSync('nvidia-smi', ['--query-gpu=index,name,utilization.gpu,memory.used,memory.total', '--format=csv,noheader'], { encoding: 'utf8' }).trim(); } catch { return ''; } };
+console.log(`→ Xếp ${zones.length} khu vào hàng đợi gpu-chay (1080 ưu tiên chính, 4060 chỉ tràn <= 4 GB, gpus=${gpus}, đồng thời=${concurrency}): ${zones.join(', ')}`);
 
-const queue = [...zones], bad = [], ok = [];
-function runZone(zone) {
+const queue = [...zones], bad = [], ok = [], records = [];
+let overflow4060Vram = 0;
+
+function runZone(zone, workerIdx) {
   return new Promise(res => {
-    const vram = String(ZONE_VRAM[zone] || 2);
+    const vram = Number(ZONE_VRAM[zone] || 2);
+    // Luôn ưu tiên 1080 Ti; chỉ 1 luồng tràn được phép mượn 4060 Ti nếu tổng VRAM tràn <= 4 GB
+    const canOverflow = allowOverflow4060 && workerIdx === 0 && (overflow4060Vram + vram <= 4);
+    const pinCard = canOverflow ? [] : ['--card', gpus.includes('1080') ? '1080' : gpus];
+    if (canOverflow) overflow4060Vram += vram;
     const args = [
-      GC, ...pinCard, '--vram', vram, '--ten', `lm4096:${zone}`, '--',
+      GC, ...pinCard, '--vram', String(vram), '--ten', `lm4096:${zone}`, '--',
       process.execPath, path.join(ROOT, 'tools/bake/run.mjs'), `--zone=${zone}`, ...pass,
     ];
     const p = spawn(process.execPath, args, { cwd: ROOT });
     let tail = '';
-    for (const s of [p.stdout, p.stderr]) s.on('data', d => { tail = (tail + d).slice(-3000); });
+    const gpuLines = [];
+    for (const s of [p.stdout, p.stderr]) s.on('data', d => {
+      const txt = String(d);
+      tail = (tail + txt).slice(-4000);
+      for (const ln of txt.split(/\r?\n/)) if (/\[gpu-chay\]/.test(ln)) gpuLines.push(ln.trim());
+    });
     p.on('close', c => {
+      if (canOverflow) overflow4060Vram = Math.max(0, overflow4060Vram - vram);
       const line = tail.split('\n').reverse().find(l => /^[✓✗]/.test(l.trim())) || '';
       const card = (tail.match(/\[gpu-chay\] ▶ .*?\(nvidia-smi (\d+)/) || [])[1];
-      const tag = card === '0' ? '1080' : card === '1' ? '4060' : 'gpu';
+      const tag = card === '0' ? '1080' : card === '1' ? '4060' : (pinCard[1] || 'gpu');
       console.log(`[${tag}] ${zone}: ${c === 0 ? line : '✗ hỏng — ' + tail.slice(-300).replace(/\s+/g, ' ')}`);
+      records.push({ zone, card: tag, vram, code: c, summary: line, gpuChay: gpuLines });
       if (c === 0) ok.push(zone); else bad.push(zone);
       res();
     });
@@ -68,10 +85,12 @@ function runZone(zone) {
 
 async function worker(idx) {
   await new Promise(r => setTimeout(r, idx * 400));
-  for (let z; (z = queue.shift());) await runZone(z);
+  for (let z; (z = queue.shift());) await runZone(z, idx);
 }
 
-const t0 = Date.now();
+const t0 = Date.now(), smiBefore = smiSnap();
 await Promise.all(Array.from({ length: Math.min(concurrency, zones.length) }, (_, i) => worker(i)));
-console.log(`xong ${ok.length}/${zones.length} khu trong ${((Date.now() - t0) / 1000).toFixed(0)} s${bad.length ? ' · hỏng: ' + bad.join(', ') : ''}`);
+const smiAfter = smiSnap(), elapsedS = +((Date.now() - t0) / 1000).toFixed(1);
+fs.writeFileSync(path.join(logDir, 'run-many-summary.json'), JSON.stringify({ elapsedS, gpus, smiBefore, smiAfter, ok, bad, records }, null, 2));
+console.log(`xong ${ok.length}/${zones.length} khu trong ${elapsedS} s${bad.length ? ' · hỏng: ' + bad.join(', ') : ''}`);
 process.exit(bad.length ? 1 : 0);

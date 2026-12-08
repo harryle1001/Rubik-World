@@ -267,6 +267,22 @@ def denoise_and_export(suffix, scale_val):
         print(f'STAGE_TOKTX_START {suffix}', flush=True)
         if os.path.exists(TOKTX):
             subprocess.run([TOKTX, '--t2', '--encode', 'uastc', '--uastc_quality', '1', '--uastc_rdo_l', '2.5', '--zcmp', '12', '--genmipmap', '--assign_oetf', 'srgb', '--threads', '8', ktx_path, tmp_png], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+            if size >= 2048 and size % 1024 == 0:
+                f_blk = size // 1024
+                m1024 = o4.reshape(1024, f_blk, 1024, f_blk, 4).mean(axis=(1, 3))
+                im1024 = bpy.data.images.new('lm_1024_' + suffix, 1024, 1024, alpha=False, float_buffer=False)
+                im1024.colorspace_settings.name = 'Non-Color'
+                im1024.pixels.foreach_set(m1024.ravel())
+                tmp_png_1024 = os.path.join(tempfile.gettempdir(), f'lm_png1024_{zone}_{suffix}_{os.getpid()}.png')
+                ktx_1024_path = os.path.join(out_dir, f'{zone}{suffix}-1024.ktx2')
+                try:
+                    im1024.filepath_raw = tmp_png_1024
+                    im1024.file_format = 'PNG'
+                    im1024.save()
+                    subprocess.run([TOKTX, '--t2', '--encode', 'uastc', '--uastc_quality', '1', '--uastc_rdo_l', '2.5', '--zcmp', '12', '--genmipmap', '--assign_oetf', 'srgb', '--threads', '8', ktx_1024_path, tmp_png_1024], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                finally:
+                    if os.path.exists(tmp_png_1024): os.remove(tmp_png_1024)
+                    bpy.data.images.remove(im1024)
         else:
             raise RuntimeError('Thiếu toktx.exe: ' + TOKTX)
         print(f'STAGE_DONE {suffix} kb={os.path.getsize(ktx_path)/1024:.1f}', flush=True)
@@ -317,19 +333,6 @@ if mode in ('both', 'night'):
         lo.location = (float(L['x']), -float(L['z']), float(L['y']))
         sc.collection.objects.link(lo)
         night_lights.append(lo)
-    # Nếu khu có công trình lớn mà thiếu nguồn sáng nội thất/trần gần đó, thêm đèn lấp nhẹ tránh tối om
-    if len(night_lights) < 4:
-        pts = [Vector((0, 0, 0))]
-        for _, o in targets:
-            bb = [o.matrix_world @ Vector(b) for b in o.bound_box]
-            ctr_w = sum(bb, Vector()) / 8.0
-            if not any((lo.location - ctr_w).length < 18.0 for lo in night_lights):
-                ld = bpy.data.lights.new(f'fill_{len(night_lights)}', type='POINT')
-                ld.color = (0.95, 0.88, 0.78); ld.energy = 140.0; ld.shadow_soft_size = 2.0
-                lo = bpy.data.objects.new(f'fill_{len(night_lights)}', ld)
-                lo.location = (ctr_w.x, ctr_w.y, ctr_w.z + 2.5)
-                sc.collection.objects.link(lo)
-                night_lights.append(lo)
     run_bake()
     night_mean, night_bytes = denoise_and_export('-lm-night', LM_SCALE_NIGHT)
     for lo in night_lights:

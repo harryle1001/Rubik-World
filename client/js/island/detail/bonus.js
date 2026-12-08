@@ -343,8 +343,11 @@ export function createBonus(ctx) {
     if (groups.length || pending.length) return;
     for (const [name, f] of Object.entries(zones)) {
       try {
+        const existing = ctx.scene.getObjectByName(name);
+        if (existing && existing.userData?._bonusAttached) continue;
         const { d, gp } = f(), g = d.finish();
         if (gp.list.length) { const m = new THREE.Mesh(gp.build(), patchMat()); m.name = name + '-pave'; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); g.add(m); }
+        if (name === 'acad-forest-detail') for (const c of g.children) c.userData.noBake = true;
         g.userData.draws = g.children.length; g.name = name + '-2'; pending.push({ name, g });
         ctx.scene.add(g); groups.push(g);
       } catch (e) { console.error('[detail+]', name, e); }
@@ -354,7 +357,18 @@ export function createBonus(ctx) {
     if (!pending.length || (tAttach -= dt) > 0) return; tWait += 1; tAttach = tWait > 25 ? 5 : 1;
     const want = new Map(pending.map(p => [p.name, p])), found = new Map();
     ctx.scene.traverse(o => { if (o.userData && o.userData.detail && want.has(o.name) && o !== want.get(o.name).g && !found.has(o.name)) found.set(o.name, o); });
-    for (const [name, tgt] of found) { const p = want.get(name); for (const c of [...p.g.children]) tgt.attach(c); ctx.scene.remove(p.g); groups.splice(groups.indexOf(p.g), 1); pending.splice(pending.indexOf(p), 1); }
+    for (const [name, tgt] of found) {
+      const p = want.get(name);
+      if (tgt.userData._bonusAttached) {
+        ctx.scene.remove(p.g);
+        p.g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      } else {
+        tgt.userData._bonusAttached = true;
+        for (const c of [...p.g.children]) tgt.attach(c);
+        ctx.scene.remove(p.g);
+      }
+      groups.splice(groups.indexOf(p.g), 1); pending.splice(pending.indexOf(p), 1);
+    }
   }
   function unbuild() { for (const g of groups) { ctx.scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } groups = []; pending = []; tWait = 0; }
   return { build, unbuild, update };

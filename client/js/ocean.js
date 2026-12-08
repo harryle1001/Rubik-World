@@ -43,7 +43,7 @@ import { createMeadow } from './island/paint/meadow.js';
 import { createShore } from './island/paint/shore.js';
 import { createBamboo } from './island/paint/bamboo.js';
 import { createNoel } from './island/paint/noel.js';
-import { initBaked } from './island/baked.js';
+import { initBaked, updateBaked } from './island/baked.js';
 import { createTraverse } from './island/traverse/index.js';
 import { createPerf } from './island/perf.js';
 import { createDetailLayer } from './island/detail-layer.js';
@@ -354,6 +354,7 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   weather.update(dt, clock.elapsedTime);
   eggs.update(dt, clock.elapsedTime);
   ambience.update(dt);
+  updateBaked(dt, player.pos);
   living.update(dt);
   skyshow.update(dt); // sau player/sky: chế độ ngắm trời đặt lại camera
   dive.update(dt); // sau ambience: ghi đè sương/màu khi dưới nước
