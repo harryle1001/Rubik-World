@@ -34,6 +34,8 @@ export function camWorld(ctx, out = new THREE.Vector3()) {
 export function createFloatingOrigin(ctx) {
   ORIGIN.set(0, 0, 0);
   const listeners = [];
+  const enabled = !(typeof location !== 'undefined' && /[?&]nofo=1\b/.test(location.search));
+  ctx.foEnabled = enabled;
   ctx.origin = ORIGIN;
   ctx.originU = ORIGIN_U;
   ctx.worldToRender = worldToRender;
@@ -46,6 +48,7 @@ export function createFloatingOrigin(ctx) {
 
   /** Kiểm tra khoảng cách tới tâm render; nếu > 610 m thì dịch origin theo bội số 233 m. */
   ctx.updateOrigin = (isTeleport = false) => {
+    if (!ctx.foEnabled) return false;
     const p = ctx.player && ctx.player.pos;
     if (!p) return false;
     const dx = p.x - ORIGIN.x, dy = p.y - ORIGIN.y, dz = p.z - ORIGIN.z;

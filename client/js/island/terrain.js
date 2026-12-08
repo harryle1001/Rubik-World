@@ -143,10 +143,10 @@ export function createTerrain(scene) {
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.95, 1.08), gm * (1. - smoothstep(0.2, 0.48, pat)) * 0.5);
       }
       if (sd > 0.03) {
-        vec2 q = vWp.xz;
+        highp vec2 q = vWp.xz;
         float rip = sin(dot(q, vec2(0.62, 0.79)) * 4.2 + sin(dot(q, vec2(-0.79, 0.62)) * 0.7) * 1.8);
         diffuseColor.rgb *= 1. - 0.06 * rip * smoothstep(0.03, 0.4, sd) * (1. - smoothstep(3., 6., sd));
-        vec2 p = q * 0.55;
+        highp vec2 p = q * 0.55;
         float c1 = abs(sin(p.x + sin(p.y * 1.3 + uTime * 0.9) * 1.4 + uTime * 0.6) + sin(p.y * 1.1 + sin(p.x * 0.8 - uTime * 0.7) * 1.3 - uTime * 0.5));
         float c2 = abs(sin(p.x * 1.618 - p.y * 0.9 + sin(p.y * 1.7 - uTime) * 1.1 + uTime * 0.8));
         float cs = (1. - smoothstep(0., 0.35, c1)) + (1. - smoothstep(0., 0.25, c2)) * 0.6;
@@ -200,7 +200,7 @@ export function createTerrain(scene) {
     mat.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, WIND);
       sh.vertexShader = WIND_GLSL + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_COLOR\n vColor = seasonCol(vColor, .618);\n#endif').replace('#include <begin_vertex>', `#include <begin_vertex>
-        vec3 ip = (modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.)).xyz + uOrigin, c0 = instanceMatrix[0].xyz;
+        highp vec3 ip = (modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.)).xyz + uOrigin, c0 = instanceMatrix[0].xyz;
         float hh = max(position.y, 0.);
         vec2 wo = windOff(ip); transformed += toL(vec3(wo.x, 0., wo.y)) * length(c0) * ${amp.toFixed(3)} * hh;
         ${push ? `vec3 mp = movPush(ip); transformed += toL(vec3(mp.x, 0., mp.z)) * hh * 0.9; transformed.y -= mp.y * hh * 0.35;` : ''}`);
@@ -524,7 +524,7 @@ export function natureMat(wind = 0, push = 0) {
         #endif
         vColor = mix(vColor, seasonCol(vColor, 1.), tint);`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vec3 ip = (modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.)).xyz + uOrigin;
+        highp vec3 ip = (modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.)).xyz + uOrigin;
         ${wind ? `float hh = max(position.y, 0.); hh *= hh;
         vec2 wo = windOff(ip) * ${wind.toFixed(3)} + shake(ip) * ${(wind * 1.618).toFixed(3)}; transformed += toL(vec3(wo.x, 0., wo.y)) * length(instanceMatrix[0].xyz) * hh;` : ''}
         ${push ? `vec3 mp = movPush(ip); transformed += toL(vec3(mp.x, 0., mp.z)) * max(position.y, 0.) * ${(0.7 * push).toFixed(3)}; transformed.y -= mp.y * max(position.y, 0.) * 0.4;` : ''}`);

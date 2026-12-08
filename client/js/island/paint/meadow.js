@@ -112,8 +112,8 @@ function paintGround(terrain, renderer, maps) {
   new THREE.TextureLoader().load('assets/tex/ground-detail.jpg', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = Math.min(CFG.quality.anisotropy, renderer.capabilities.getMaxAnisotropy()); t.userData.shared = true; uDetail.value = t; }, undefined, () => {});
   mat.onBeforeCompile = (sh, rr) => {
     prev.call(mat, sh, rr); Object.assign(sh.uniforms, { uDetail, uZone, uZW, uZH });
-    sh.fragmentShader = 'uniform sampler2D uDetail, uZone; uniform vec4 uZW; uniform vec2 uZH;\n' + sh.fragmentShader.replace('if (sd > 0.03) {', `if (sd < -0.05) {   // vân đất nhìn gần: 2 tỷ lệ (φ³ lần) để không thấy ô lặp, mờ dần 13 → 55 m
-        float cd = distance(cameraPosition, vWp), dn = 1. - smoothstep(13., 55., cd);
+    sh.fragmentShader = 'uniform sampler2D uDetail, uZone; uniform vec4 uZW; uniform vec2 uZH; uniform highp vec3 uOrigin;\n' + sh.fragmentShader.replace('if (sd > 0.03) {', `if (sd < -0.05) {   // vân đất nhìn gần: 2 tỷ lệ (φ³ lần) để không thấy ô lặp, mờ dần 13 → 55 m
+        float cd = distance(cameraPosition + uOrigin, vWp), dn = 1. - smoothstep(13., 55., cd);
         if (dn > 0.) { highp vec2 dq = vWp.xz; float dd = texture2D(uDetail, dq * 0.31).r * 0.62 + texture2D(uDetail, dq * 0.073 + 0.37).r * 0.38 - 0.47;
           diffuseColor.rgb *= 1. + dd * 0.85 * dn; }
         // kiểu nền theo vùng: cỏ khô vàng rơm (Safari) · rêu mát (rừng, đồi thông) · cát ven bờ · dải sỏi mép đường (viên sỏi chỉ vẽ < 34 m, xa hơn thành màu trung bình → không moiré)

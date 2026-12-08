@@ -115,7 +115,7 @@ void main() {`)
 #ifdef ARCH_WASH
   else if (uArchNight > 0.02) {   // đèn hắt chân tường + đèn treo hành lang + ánh phố hắt nhẹ lên mọi mặt đứng
     vec3 Nw = normalize(vArchN); float acc = 0.0;
-    for (int i = 0; i < ${WASH_MAX}; i++) { if (i >= uWashN) break; vec4 L = uWashL[i]; vec3 d = (vPaintW + uOrigin) - L.xyz;
+    for (int i = 0; i < ${WASH_MAX}; i++) { if (i >= uWashN) break; vec4 L = uWashL[i]; highp vec3 d = (vPaintW + uOrigin) - L.xyz;
       if (L.w < 0.5) { float h = d.y, r = length(d.xz), wd = 0.3 + 0.42 * max(h, 0.0);
         acc += (1.0 - smoothstep(0.45 * wd, wd, r)) * step(-0.05, h) * (1.0 - smoothstep(0.8, 5.0, h)) * step(0.0, 0.02 - dot(Nw.xz, d.xz)) * (1.0 - abs(Nw.y)); }
       else { float r = length(d); acc += (1.0 - smoothstep(0.2, 2.4, r)) * 0.8 * (0.4 + 0.6 * max(0.0, -dot(Nw, d) / max(r, 0.01))); } }

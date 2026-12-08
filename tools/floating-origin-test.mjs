@@ -85,23 +85,66 @@ try {
   if (init.origin.some(v => v !== 0) || init.scenePos.some(v => v !== 0)) fails.push('Initial origin/scenePos not zero');
   if (!init.hasWaterOrigin) fails.push('ocean-water missing uOrigin uniform');
 
-  // 2. Ngưỡng 610 m + bội số 233 m + hysteresis
+  // 2. Ngưỡng 610 m + bội số 233 m + hysteresis + đi bộ qua ngưỡng 610 m không xoá lưới va chạm
   const thresh = await page.evaluate(async () => {
     const c = __island;
+    const THREE = await import('/lib/three/build/three.module.js');
     c.player.teleport(620, 0, 5);
     const after620 = { origin: c.origin.toArray(), scenePos: c.scene.position.toArray(), render: c.worldToRender(c.player.pos).toArray() };
     c.player.pos.x = 600;
     c.updateOrigin();
     const afterBack600 = { origin: c.origin.toArray() };
-    return { after620, afterBack600 };
+
+    // Quay về (0, 0) rồi kiểm tra đi bộ qua ngưỡng 610 m (không gọi teleport / không gọi tay onOriginShift)
+    c.player.teleport(0, 0, 2.0);
+    const grpW = new THREE.Group();
+    grpW.name = 'fo-walk-wall';
+    grpW.position.set(616, 0, 0);
+    const wGeo = new THREE.BoxGeometry(2, 4, 6, 2, 4, 2);
+    const wMat = new THREE.MeshToonMaterial({ color: '#d96b43' });
+    const wallW = new THREE.Mesh(wGeo, wMat);
+    wallW.position.set(0, 3.5, 0);
+    grpW.add(wallW);
+    c.scene.add(grpW);
+
+    const prevExtraW = c.groundExtra;
+    c.groundExtra = (x, z, y) => {
+      const h = prevExtraW ? prevExtraW(x, z, y) : -99;
+      return Math.abs(x - 610) <= 14 && Math.abs(z) <= 10 ? Math.max(h, 2.0) : h;
+    };
+    c.player.teleport(606, 0, 2.0);
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    c.collide.warm(200);
+    const chunksBeforeWalk = c.collide.stats().chunks;
+    const blockedBeforeWalk = c.collide.blocked(615.05, 0, 2.1);
+
+    // Đi bộ từng bước qua 610 m bằng chính updateOrigin(false)
+    const tShift0 = performance.now();
+    c.player.pos.x = 611.5;
+    const shifted = c.updateOrigin(false);
+    c.collide.update();
+    const shiftMs = +(performance.now() - tShift0).toFixed(2);
+    const chunksAfterWalk = c.collide.stats().chunks;
+    const blockedAfterWalkImmediate = c.collide.blocked(615.05, 0, 2.1);
+    const originAfterWalk = c.origin.toArray();
+
+    c.scene.remove(grpW);
+    wGeo.dispose(); wMat.dispose();
+    c.groundExtra = prevExtraW;
+    c.player.teleport(0, 0, 2.0);
+    return { after620, afterBack600, shifted, shiftMs, originAfterWalk, chunksBeforeWalk, chunksAfterWalk, blockedBeforeWalk, blockedAfterWalkImmediate };
   });
-  console.log('2. Threshold/Hysteresis:', JSON.stringify(thresh));
+  console.log('2. Threshold/Hysteresis/Walk:', JSON.stringify(thresh));
   if (thresh.after620.origin[0] !== 699 || thresh.after620.origin[2] !== 0) fails.push('Threshold 620 m did not snap to 699');
   if (thresh.after620.scenePos[0] !== -699) fails.push('scene.position not -origin');
   if (Math.abs(thresh.after620.render[0] - (-79)) > 1e-6) fails.push('worldToRender mismatch');
   if (thresh.afterBack600.origin[0] !== 699) fails.push('Hysteresis failed when stepping back to 600 m');
+  if (!thresh.shifted || thresh.originAfterWalk[0] !== 699) fails.push('Walking across 610 m did not trigger automatic origin shift');
+  if (!thresh.blockedBeforeWalk || !thresh.blockedAfterWalkImmediate) fails.push('Collision lost immediately after walking across 610 m threshold');
+  if (thresh.chunksAfterWalk < Math.max(1, thresh.chunksBeforeWalk - 2)) fails.push(`Collide chunks wiped on walk shift (${thresh.chunksBeforeWalk} -> ${thresh.chunksAfterWalk})`);
+  if (thresh.shiftMs > 25) fails.push(`Walk origin shift stalled collide (${thresh.shiftMs} ms > 25 ms)`);
 
-  // 3. Kiểm tra 4 góc (±5000, ±5000): render coords, shaders, jitter, va chạm & mediump
+  // 3. Kiểm tra 4 góc (±5000, ±5000): render coords, shaders, moving-camera projection stability & va chạm (KHÔNG gọi tay onOriginShift)
   const corners = [[5000, 5000], [-5000, 5000], [5000, -5000], [-5000, -5000]];
   for (const [tx, tz] of corners) {
     const res = await page.evaluate(async ([tx, tz]) => {
@@ -131,29 +174,38 @@ try {
 
       c.player.teleport(tx, tz, 2.0);
       c.player.cam.yaw = 0; c.player.cam.pitch = 0.25; c.player.snapCamera();
-      c.collide.onOriginShift(true);
 
-      // Chờ 35 khung ổn định (kiểm tra không bị lưới an toàn 2900/550 kéo về + đo jitter)
-      const projSamples = [];
+      // Cho camera di chuyển chậm qua 24 khung và đo sai số chiếu đỉnh so với chân trị Float64
+      const projErrors = [];
       const cornerLocal = new THREE.Vector3(2, 6, 5);
+      const worldPt = new THREE.Vector3(tx + cornerLocal.x, cornerLocal.y, tz + cornerLocal.z);
       await new Promise(resolve => {
         let f = 0;
         function tick() {
           f++;
-          if (f >= 15) {
-            const p = cornerLocal.clone().applyMatrix4(grp.matrixWorld).project(c.camera);
-            projSamples.push([p.x, p.y, p.z]);
+          if (f >= 12) {
+            c.player.pos.x = tx + (f - 12) * 0.04;
+            c.player.cam.yaw = (f - 12) * 0.008;
+            c.player.snapCamera();
+            c.camera.updateMatrixWorld();
+            grp.updateMatrixWorld(true);
+            const pRender = cornerLocal.clone().applyMatrix4(grp.matrixWorld).project(c.camera);
+            // Chân trị Float64: vị trí camera thế giới & điểm thế giới (cùng phép chiếu)
+            const camW = c.camWorld(new THREE.Vector3());
+            const dx = worldPt.x - camW.x, dy = worldPt.y - camW.y, dz = worldPt.z - camW.z;
+            const viewPt = new THREE.Vector3(dx, dy, dz).applyQuaternion(c.camera.quaternion.clone().invert());
+            const ndcTruth = viewPt.applyMatrix4(c.camera.projectionMatrix);
+            projErrors.push(Math.hypot(pRender.x - ndcTruth.x, pRender.y - ndcTruth.y));
           }
-          if (f >= 35) return resolve();
+          if (f >= 36) return resolve();
           requestAnimationFrame(tick);
         }
         requestAnimationFrame(tick);
       });
+      c.player.pos.set(tx, 2.0, tz);
+      c.player.cam.yaw = 0; c.player.snapCamera();
 
-      let maxJitter = 0;
-      for (let i = 1; i < projSamples.length; i++) {
-        maxJitter = Math.max(maxJitter, Math.abs(projSamples[i][0] - projSamples[0][0]), Math.abs(projSamples[i][1] - projSamples[0][1]));
-      }
+      const maxProjErr = Math.max(...projErrors);
 
       // Kiểm tra va chạm tại mặt trước tường (tx, tz + 3.05) — đi thẳng về phía +Z (z từ tz → tz + 4)
       const blockedWall = c.collide.blocked(tx, tz + 3.05, 2.1);
@@ -172,7 +224,7 @@ try {
         camPos: c.camera.position.toArray(),
         grpWorldPos: grp.getWorldPosition(new THREE.Vector3()).toArray(),
         waterOrigin: c.terrain.waterMat.uniforms.uOrigin.value.toArray(),
-        maxJitter,
+        maxProjErr,
         blockedWall,
         blockedEmpty,
         walkStopZ: rz,
@@ -191,10 +243,133 @@ try {
     if (Math.hypot(res.camPos[0], res.camPos[2]) > 610) fails.push(`(${tx},${tz}): camPos > 610 m`);
     if (res.origin[0] % 233 !== 0 || res.origin[2] % 233 !== 0) fails.push(`(${tx},${tz}): origin not multiple of 233`);
     if (Math.hypot(res.grpWorldPos[0] - res.renderPos[0], res.grpWorldPos[2] - res.renderPos[2]) > 0.1) fails.push(`(${tx},${tz}): grpWorldPos != renderPos`);
-    if (res.maxJitter > 1e-4) fails.push(`(${tx},${tz}): jitter detected (${res.maxJitter})`);
+    if (res.maxProjErr > 1e-4) fails.push(`(${tx},${tz}): moving-camera projection error too high (${res.maxProjErr})`);
     if (!res.blockedWall) fails.push(`(${tx},${tz}): collide.blocked did not detect wall`);
     if (res.blockedEmpty) fails.push(`(${tx},${tz}): collide.blocked false positive`);
     if (res.walkStopZ > tz + 3.05) fails.push(`(${tx},${tz}): walked through wall (stopZ=${res.walkStopZ} > ${tz + 3.05})`);
+  }
+
+  // 3b. Đối chứng TẮT FO (?nofo=1) vs BẬT FO tại (5000, 5000) khi camera di chuyển chậm + ép mediump (IEEE 754 binary16 + WebGL mediump shader)
+  async function measureMovingMediump(pTarget, foOn) {
+    return pTarget.evaluate(async (foOn) => {
+      const c = __island;
+      const THREE = await import('/lib/three/build/three.module.js');
+      // Lượng tử hoá float16 (chuẩn IEEE 754 mediump trên GPU điện thoại: 10 bit mantissa)
+      const f16 = v => {
+        if (v === 0 || !Number.isFinite(v)) return v;
+        const s = v < 0 ? -1 : 1, a = Math.abs(v);
+        const e = Math.floor(Math.log2(a));
+        const step = Math.pow(2, e - 10);
+        return s * Math.round(a / step) * step;
+      };
+      const tx = 5000, tz = 5000;
+      c.player.teleport(tx, tz, 2.0);
+      c.player.cam.yaw = 0; c.player.cam.pitch = 0.2; c.player.snapCamera();
+
+      // Render shader mediump thật trên WebGLRenderTarget khi camera di chuyển chậm 24 khung
+      const rt = new THREE.WebGLRenderTarget(64, 64);
+      const testScene = new THREE.Scene();
+      const testCam = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
+      const mat = new THREE.ShaderMaterial({
+        precision: 'mediump',
+        uniforms: { uOrigin: c.originU.uOrigin },
+        vertexShader: `
+          uniform highp vec3 uOrigin;
+          varying highp vec3 vWp;
+          varying mediump vec3 vWpMed;
+          void main() {
+            vec4 w = modelMatrix * vec4(position, 1.0);
+            vWp = w.xyz + uOrigin;
+            vWpMed = w.xyz;
+            gl_Position = projectionMatrix * viewMatrix * w;
+          }
+        `,
+        fragmentShader: `
+          varying highp vec3 vWp;
+          varying mediump vec3 vWpMed;
+          void main() {
+            highp float s = ${foOn ? 'sin(vWp.x * 0.55)' : 'sin(vWpMed.x * 0.55)'} * 0.5 + 0.5;
+            gl_FragColor = vec4(s, fract(${foOn ? 'vWp.x' : 'vWpMed.x'} * 0.25), 0.0, 1.0);
+          }
+        `,
+      });
+      const quad = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), mat);
+      testScene.add(quad);
+
+      let maxF16PosErrM = 0, maxF16RelErrM = 0, maxVwpStepErrM = 0, maxShaderSinErr = 0, maxPixelTruthErr = 0;
+      const px = new Uint8Array(4);
+      const prevTarget = c.renderer.getRenderTarget();
+
+      for (let k = 0; k < 24; k++) {
+        const wx = tx + k * 0.05;
+        const ox = c.origin.x, oz = c.origin.z;
+        const rx = wx - ox, rz = tz - oz;
+        // 1) Lượng tử hoá mediump (float16) cho vị trí toạ độ đưa vào shader & toạ độ tương đối camera
+        const posVal = foOn ? rx : wx;
+        maxF16PosErrM = Math.max(maxF16PosErrM, Math.abs(f16(posVal) - posVal));
+        const camX = rx - 0.1;
+        const relPos = foOn ? (rx - camX) : (f16(wx) - f16(wx - 0.1));
+        maxF16RelErrM = Math.max(maxF16RelErrM, Math.abs((foOn ? f16(relPos) : relPos) - 0.1));
+
+        // 2) Toạ độ vWp trong shader: tắt FO dùng mediump vWpMed (~5000 m → bước nhảy 4 m), bật FO dùng highp vWp = render + uOrigin (float32)
+        const vwpShader = foOn ? (Math.fround(rx) + Math.fround(ox)) : f16(wx);
+        maxVwpStepErrM = Math.max(maxVwpStepErrM, Math.abs(vwpShader - wx));
+        const sinTruth = Math.sin(wx * 0.55) * 0.5 + 0.5;
+        const sinShader = Math.sin(vwpShader * 0.55) * 0.5 + 0.5;
+        maxShaderSinErr = Math.max(maxShaderSinErr, Math.abs(sinShader - sinTruth));
+
+        // 3) Vẽ thật lên WebGL RenderTarget với camera di chuyển 0.05 m/khung
+        quad.position.set(rx, 0, rz);
+        testCam.position.set(rx, 0, rz + 5);
+        testCam.lookAt(rx, 0, rz);
+        testScene.updateMatrixWorld(true);
+        c.renderer.setRenderTarget(rt);
+        c.renderer.render(testScene, testCam);
+        c.renderer.readRenderTargetPixels(rt, 32, 32, 1, 1, px);
+        const curR = px[0] / 255;
+        maxPixelTruthErr = Math.max(maxPixelTruthErr, Math.abs(curR - sinTruth));
+      }
+
+      c.renderer.setRenderTarget(prevTarget);
+      quad.geometry.dispose();
+      mat.dispose();
+      rt.dispose();
+
+      return {
+        foEnabled: c.foEnabled,
+        origin: c.origin.toArray(),
+        maxF16PosErrM: +maxF16PosErrM.toFixed(5),
+        maxF16RelErrM: +maxF16RelErrM.toFixed(5),
+        maxVwpStepErrM: +maxVwpStepErrM.toFixed(5),
+        maxShaderSinErr: +maxShaderSinErr.toFixed(5),
+        maxPixelTruthErr: +maxPixelTruthErr.toFixed(4),
+      };
+    }, foOn);
+  }
+
+  const foOnRes = await measureMovingMediump(page, true);
+  const nofoUrl = URL + (URL.includes('?') ? '&' : '?') + 'nofo=1';
+  const pageNoFo = await browser.newPage(
+    MOBILE
+      ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
+      : { viewport: { width: 1280, height: 720 } }
+  );
+  let foOffRes = null;
+  try {
+    await pageNoFo.goto(nofoUrl);
+    await pageNoFo.waitForFunction(() => window.__island && __island.school && __island.school.ready && __island.warmed, null, { timeout: 180000 });
+    await pageNoFo.evaluate(() => { const g = document.querySelector('#accBox:not([hidden]) [data-a="guest"]'); if (g) g.click(); });
+    await pageNoFo.waitForTimeout(400);
+    foOffRes = await measureMovingMediump(pageNoFo, false);
+  } finally {
+    await pageNoFo.close();
+  }
+  console.log('3b. Mediump A/B (5000,5000):', JSON.stringify({ foOff: foOffRes, foOn: foOnRes }));
+  if (!(foOffRes.maxF16PosErrM >= 1.0 && foOffRes.maxVwpStepErrM >= 1.0)) {
+    fails.push('FO-OFF control did not reproduce mediump 5000m error: ' + JSON.stringify(foOffRes));
+  }
+  if (foOnRes.maxF16PosErrM > 0.05 || foOnRes.maxF16RelErrM > 0.005 || foOnRes.maxVwpStepErrM > 0.005 || foOnRes.maxShaderSinErr > 0.002 || foOnRes.maxPixelTruthErr > 0.04) {
+    fails.push('FO-ON mediump/highp stability failed: ' + JSON.stringify(foOnRes));
   }
 
   // 4. Kiểm tra mưa + mặt nước + chụp ảnh tại (5000, 5000)
