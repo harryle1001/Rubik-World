@@ -139,11 +139,11 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
         put('overhang', L(x, k * S - 0.3 * S, 0.5 * S - h.jet * k - 0.9, Math.PI / 2, S * 0.92, S * 0.9, S * 0.92), wood);
         for (const dx of [-0.9, 0.9]) { prop('kit/prop_pot_small', 0.34, L(x + dx, k * S, z0 - 0.8, rnd() * 6)); prop(pick(FLOW), 0.42, L(x + dx, k * S + 0.26, z0 - 0.8, rnd() * 6)); }
       }
-      // bậu cửa sổ trồng hoa (giàn hoa) ở các tầng trên (mobile: giữ tầng 1 để nhẹ tam giác)
-      if (h.box) for (let k = 1; k < (CFG.isMobile ? Math.min(2, h.fl) : h.fl); k++) for (let i = 0; i < h.w; i++) {
+      // bậu cửa sổ trồng hoa (giàn hoa) ở các tầng trên (mobile: giữ tầng 1, 1 bồn hoa/nhà để nhẹ tam giác)
+      if (h.box) for (let k = 1; k < (CFG.isMobile ? Math.min(2, h.fl) : h.fl); k++) for (let i = 0; i < (CFG.isMobile ? 1 : h.w); i++) {
         if (h.balc === k && i === h.bi) continue;
         const z = -h.jet * k - 0.2; prop('kit/prop_planter', 0.28, L(cx(i), k * S + 0.17 * S, z, 0, 1.25, 1, 0.55));
-        for (const dx of [-0.36, 0.36]) prop(pick(FLOW), 0.42, L(cx(i) + dx, k * S + 0.17 * S + 0.12, z, rnd() * 6));
+        for (const dx of (CFG.isMobile ? [0] : [-0.36, 0.36])) prop(pick(FLOW), 0.42, L(cx(i) + dx, k * S + 0.17 * S + 0.12, z, rnd() * 6));
       }
       // cầu thang đá ngoài nhà lên cửa tầng 2 (ô bên cạnh cửa chính)
       if (h.stair) {
@@ -155,7 +155,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       // mái chồng: mái đầu hồi thứ 2 vuông góc trên nửa sau nhà
       if (h.cross) put('roof-high-gable', L(0, h.fl * S - 0.1, h.d * S * 0.66 - h.jet * (h.fl - 1), 0, h.w * S * 0.64, rh * 0.82 / 1.15, Math.max(S * 0.8, h.d * S * 0.46)), rc);
       // thùng gỗ, chum, két chai trước cửa nhà thường
-      if (!h.shop && rnd() < 0.55) for (let n = 0, N = 1 + Math.floor(rnd() * 3); n < N; n++) {
+      if (!h.shop && rnd() < 0.55) for (let n = 0, N = CFG.isMobile ? 1 : 1 + Math.floor(rnd() * 3); n < N; n++) {
         const [nm, ft] = pick(CLUTTER), x = (rnd() < 0.5 ? -1 : 1) * (h.w * S / 2 - 0.45 - n * 0.55), m = L(x, 0, -0.42, rnd() * 6);
         prop(nm, ft * (0.85 + rnd() * 0.3), m); const p = new THREE.Vector3().setFromMatrixPosition(m); ctx.colliders.push({ x: p.x, z: p.z, r: 0.3, alley: true });
       }
@@ -232,7 +232,8 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       const S0 = new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromAxisAngle(up, -Math.PI / 2), new THREE.Vector3(1, 1, 1));
       const on = (x, z, a = 0) => S0.clone().multiply(T.makeTranslation(x, 0.9, z)).multiply(R.makeRotationY(a));
       const GOODS = [['kit/prop_crate_tomatoes', 0.3], ['kit/prop_crate_carrots', 0.3], ['kit/apple', 0.16], ['kit/pumpkin', 0.3], ['kit/watermelon', 0.3], ['kit/prop_pot_small', 0.3], ['kit/prop_crate_bottles', 0.36]];
-      for (let a = -0.85; a <= 0.86; a += 0.42) for (const b of [-0.2, 0.22]) { const [nm, ft] = pick(GOODS); prop(nm, ft, on(b, a, rnd() * 6)); if (nm === 'kit/apple') for (let n = 0; n < 4; n++) prop(nm, ft, on(b + (rnd() - 0.5) * 0.25, a + (rnd() - 0.5) * 0.25, rnd() * 6)); }
+      const stepA = CFG.isMobile ? 0.78 : 0.42;
+      for (let a = -0.85; a <= 0.86; a += stepA) for (const b of (CFG.isMobile ? [0] : [-0.2, 0.22])) { const [nm, ft] = pick(GOODS); prop(nm, ft, on(b, a, rnd() * 6)); if (!CFG.isMobile && nm === 'kit/apple') for (let n = 0; n < 4; n++) prop(nm, ft, on(b + (rnd() - 0.5) * 0.25, a + (rnd() - 0.5) * 0.25, rnd() * 6)); }
       prop('kit/barrel', 0.8, S0.clone().multiply(T.makeTranslation(0.55, 0, 1.45)));
       prop('kit/prop_crate_carrots', 0.32, S0.clone().multiply(T.makeTranslation(-0.95, 0, -0.9)));
       boards.push({ m: S0.clone().multiply(T.makeTranslation(-1.05, 0, 0.9)).multiply(R.makeRotationY(-0.35)), txt: pick(PRICE) });
@@ -425,7 +426,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       hm.visible = false; g.add(hm);
       if (ctx.hlod) {
         hlodRefs.push(ctx.hlod.add({ center: blockCenters[b], radius: blockRadii[b], near: [blockGroups[b]], far: [hm], distM: 55, distPC: 89, maxDist: CFG.isMobile ? 144 : 260 }));
-        hlodRefs.push(ctx.hlod.add({ center: blockCenters[b], radius: blockRadii[b], near: [nearGroups[b]], far: [], distM: 21, distPC: 34 }));
+        hlodRefs.push(ctx.hlod.add({ center: blockCenters[b], radius: blockRadii[b], near: [nearGroups[b]], far: [], distM: 8, distPC: 10 }));
       }
     });
 
@@ -457,7 +458,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       cellOf: it => { const [u] = toLocal(it.m.elements[12], it.m.elements[14]); return String(blockOf(u)); },
       cellRoot: ck => blockGroups[+ck],
       nearRoot: ck => nearGroups[+ck],
-      tierOf: n => /^(kit\/|alley\/(owl|banner)|geo:cage)/.test(n) ? 'near' : 'main',
+      tierOf: n => /^(kit\/|alley\/owl|geo:cage)/.test(n) ? 'near' : 'main',
       shadow: n => /^alley\/(wall|roof|chimney$)/.test(n),
       flatMat: () => toon('#ffffff', { unique: true }),
     }).then(ms => {
@@ -524,7 +525,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     if (shop.isOpen && shop.cur && Math.hypot(pp.x - shop.cur.p.x, pp.z - shop.cur.p.z) > 6.5) shop.close();   // đi xa thì cất bảng hàng
     if (built.clock && ctx.sky && ctx.sky.state) built.clock(ctx.sky.state.hour);
     { const [u, v] = toLocal(pp.x, pp.z); built.life.update(dt, pp, u < U0 + 21 && u > U1 - 34 && Math.abs(v - vc(u)) < 21); }
-    const keepR = CFG.isMobile ? 13 : 21;
+    const keepR = CFG.isMobile ? 10 : 13;
     for (const k of built.keepers) {
       if (!k.hero) continue;
       const d = Math.hypot(pp.x - k.p.x, pp.z - k.p.z);
@@ -557,7 +558,7 @@ function makeFx(smokes, lamps, W, gy, steams) {
   const lg = pts(Math.max(1, lamps.length), new THREE.PointsMaterial({ map: tex, size: 3.4, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffc070, opacity: 0 }));
   lamps.forEach((p, i) => lg.geometry.attributes.position.setXYZ(i, p.x, p.y + 0.15, p.z));
   // hơi nước: ấm trà, nồi thuốc — cụm trắng bay lên nhanh, tan sớm
-  const NV = 8, sv = pts(Math.max(1, steams.length * NV), new THREE.PointsMaterial({ map: tex, size: 0.55, transparent: true, depthWrite: false, color: 0xffffff, opacity: 0.32 }));
+  const NV = 8, sv = CFG.isMobile ? null : pts(Math.max(1, steams.length * NV), new THREE.PointsMaterial({ map: tex, size: 0.55, transparent: true, depthWrite: false, color: 0xffffff, opacity: 0.32 }));
   // lá bay: 34 chiếc vàng cam rơi chậm, đảo theo gió dọc hẻm
   const NL = 34, lv = pts(NL, new THREE.PointsMaterial({ size: 0.16, vertexColors: true, transparent: true, opacity: 0.9 }));
   { const c = new Float32Array(NL * 3), col = new THREE.Color(); for (let i = 0; i < NL; i++) { col.setHSL(0.05 + Math.random() * 0.08, 0.75, 0.42 + Math.random() * 0.15); c.set([col.r, col.g, col.b], i * 3); } lv.geometry.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
@@ -570,7 +571,7 @@ function makeFx(smokes, lamps, W, gy, steams) {
     t += dt;
     fv.visible = night > 0.05;
     if (fv.visible) { const a = fv.geometry.attributes.position; flies.forEach((f, i) => { const u = f.u + Math.sin(t * 0.21 + f.r) * 3, v = vc(u) + f.s * hw(u) * (0.55 + 0.35 * Math.sin(t * 0.4 + f.r * 2)), p = W(u, v, gy(u, vc(u)) + f.h + Math.sin(t * 1.1 + f.r * 3) * 0.35); a.setXYZ(i, p.x, p.y, p.z); }); a.needsUpdate = true; fv.material.opacity = night * (0.6 + 0.4 * Math.sin(t * 2.7)); }
-    { const a = sv.geometry.attributes.position; steams.forEach((p, j) => { for (let k = 0; k < NV; k++) { const f = (t * 0.45 + k / NV) % 1; a.setXYZ(j * NV + k, p.x + Math.sin(f * 7 + k) * 0.12 * f, p.y + f * 1.6, p.z + Math.cos(f * 5 + k) * 0.12 * f); } }); a.needsUpdate = true; }
+    if (sv) { const a = sv.geometry.attributes.position; steams.forEach((p, j) => { for (let k = 0; k < NV; k++) { const f = (t * 0.45 + k / NV) % 1; a.setXYZ(j * NV + k, p.x + Math.sin(f * 7 + k) * 0.12 * f, p.y + f * 1.6, p.z + Math.cos(f * 5 + k) * 0.12 * f); } }); a.needsUpdate = true; }
     { const a = lv.geometry.attributes.position; leaves.forEach((l, i) => { l.f += dt * l.sp; if (l.f > 1) { l.f = 0; l.u = U0 - Math.random() * (U0 - U1); } const u = l.u - l.f * 4 + Math.sin(t * 0.7 + l.r) * 0.6, v = vc(u) + Math.sin(t * 1.3 + l.r * 2) * hw(u) * 0.9, p = W(u, v, gy(u, vc(u)) + 11 * (1 - l.f) + Math.sin(t * 3 + l.r) * 0.15); a.setXYZ(i, p.x, p.y, p.z); }); a.needsUpdate = true; }
     const a = sp.geometry.attributes.position;
     seeds.forEach((s, i) => { const u = s.u + Math.sin(t * 0.13 + i) * 2, v = vc(u) + Math.sin(t * s.w + s.r) * hw(u) * 0.8, y = gy(u, vc(u)) + s.h + Math.sin(t * 0.7 + s.r * 3) * 0.5, p = W(u, v, y); a.setXYZ(i, p.x, p.y, p.z); });
@@ -578,7 +579,7 @@ function makeFx(smokes, lamps, W, gy, steams) {
     const b = sm.geometry.attributes.position;
     smokes.forEach((p, j) => { for (let k = 0; k < NK; k++) { const f = ((t * 0.18 + k / NK) % 1); b.setXYZ(j * NK + k, p.x + Math.sin(f * 5 + j) * 0.5 * f + f * 1.6, p.y + f * 5.5, p.z + Math.cos(f * 4 + j) * 0.4 * f); } });
     b.needsUpdate = true; sm.material.opacity = 0.2 * (1 - night * 0.6);
-    lg.material.opacity = night;
+    lg.visible = night > 0.02; lg.material.opacity = night;
   }
   return { group, update };
 }

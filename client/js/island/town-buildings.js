@@ -315,8 +315,39 @@ export function buildTownArchitecture(ctx, RS, env) {
     return true;
   }
   function finalizeBatch(m, k, isShadow, tgt) {
-    if (k !== 'dalat' && k !== 'school' && k !== 'homes') {
-      if (k !== 'ground' && k !== 'parks') addOutline(m);
+    if (k === 'ground') {
+      if (CFG.isMobile) {
+        const parts = splitCells(m, 144, 55);
+        if (parts.length > 1) {
+          tgt.remove(m); dropFar(m);
+          const oi = out.indexOf(m); if (oi >= 0) out.splice(oi, 1);
+          for (const pt of parts) {
+            pt.userData.noSplit = true; pt.castShadow = false; pt.receiveShadow = true; pt.matrixAutoUpdate = false;
+            pt.visible = m.visible; tgt.add(pt); out.push(pt); pushFar(pt);
+          }
+          return;
+        }
+      }
+      m.userData.noSplit = true;
+      return;
+    }
+    if (k !== 'dalat' && k !== 'school' && (CFG.isMobile ? k !== 'homes' : true)) {
+      if (CFG.isMobile && k === 'eastC') {
+        const parts = splitCells(m, 89, 45);
+        if (parts.length > 1) {
+          tgt.remove(m); dropFar(m);
+          const oi = out.indexOf(m); if (oi >= 0) out.splice(oi, 1);
+          for (const pt of parts) {
+            pt.userData.noSplit = true; pt.matrixAutoUpdate = false; pt.visible = m.visible;
+            addOutline(pt);
+            if (isShadow) shadowCells(pt, 55);
+            tgt.add(pt); out.push(pt); pushFar(pt);
+          }
+          return;
+        }
+      }
+      m.userData.noSplit = true;
+      if (k !== 'parks') addOutline(m);
       if (isShadow) shadowCells(m, 55);
       return;
     }
@@ -335,6 +366,7 @@ export function buildTownArchitecture(ctx, RS, env) {
     if (parts.length === 1 && parts[0] === m) addPart(m, false);
     else {
       tgt.remove(m); dropFar(m);
+      const oi = out.indexOf(m); if (oi >= 0) out.splice(oi, 1);
       for (const part of parts) addPart(part, true);
     }
   }
@@ -353,8 +385,28 @@ export function buildTownArchitecture(ctx, RS, env) {
   applyBaked('zone-B', gB).then(() => { for (const args of bkPending) finalizeBatch(...args); });
   out.push(...SZ.meshes);
   if (ctx.plaza && ctx.plaza.meshes) for (const m of ctx.plaza.meshes) if (!out.includes(m)) out.push(m);
+  let phuongIdx = 0;
+  for (const m of SZ.meshes) {
+    if (m.name && m.name.startsWith('school-roof-') && ctx.hlod) {
+      const g0 = m.geometry; if (!g0.boundingBox) g0.computeBoundingBox();
+      const bc = g0.boundingBox.getCenter(new THREE.Vector3()), br = g0.boundingBox.getSize(new THREE.Vector3()).length() * 0.5;
+      dropFar(m);
+      ctx.hlod.add({ center: bc, radius: br, near: [m], far: [], distM: 28, distPC: 75 });
+    } else if (m.name === 'school-campus-exedra') {
+      m.userData.maxDist = CFG.isMobile ? 21 : 89; m.castShadow = false; m.userData.noShadow = true;
+    } else if (m.name === 'gate-detail') {
+      m.userData.maxDist = CFG.isMobile ? 16 : 89; m.castShadow = false; m.userData.noShadow = true;
+    } else if (m.name === 'school-campus-door-leaf') {
+      m.userData.maxDist = CFG.isMobile ? 25 : 89; m.castShadow = false; m.userData.noShadow = true;
+    } else if (m.name && m.name.startsWith('school-campus-kit-')) {
+      m.userData.maxDist = CFG.isMobile ? 28 : 89; m.castShadow = false; m.userData.noShadow = true;
+    } else if (m.name === 'school-phuong' && m.isInstancedMesh) {
+      if (CFG.isMobile && phuongIdx !== 1) { m.castShadow = false; m.userData.noShadow = true; }
+      phuongIdx++;
+    }
+  }
   setTimeout(() => {
-    for (const m of SZ.meshes) {
+    for (const m of [...SZ.meshes]) {
       if (m.name === 'town-school' && m.parent) {
         const p = m.parent;
         for (let i = m.children.length - 1; i >= 0; i--) {

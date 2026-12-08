@@ -124,7 +124,7 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
       const m = new THREE.Mesh(geo, toon('#d8d0c4', { map: tex, unique: true })); m.receiveShadow = true; g.add(m);
     }
     signs.push({ ...(() => { const p = W(-124, 7.4); return { x: p.x, y: Y, z: p.z }; })(), ry: 0, t: '✨ PHỐ PHÉP THUẬT MỚI ✨\n8 tiệm · quảng trường đài phun nước' });
-    g.add(signBoard(signs));
+    const sb = signBoard(signs); sb.traverse(o => { if (o.isMesh) { o.castShadow = false; o.userData.noShadow = true; } }); g.add(sb);
     const hlodRefs = [], blockCenters = [W(-141, 30, Y + 5), W(-141, 73, Y + 5)], hlodMat = toon('#ffffff', { vertexColors: true });
     [0, 1].forEach(bi => {
       if (!hlodGeos[bi].length) return;
