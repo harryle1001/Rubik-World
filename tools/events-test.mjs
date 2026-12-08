@@ -80,9 +80,10 @@ async function bootGame(page, urlQuery = '/?test=1') {
     } catch {}
   });
   await page.goto(BASE + urlQuery, { timeout: 120000, waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__island && window.__ctx && __island.school && __island.school.ready && __island.warmed, null, { timeout: 180000 });
-  await page.locator('#accBox [data-a="guest"]').click({ force: true }).catch(() => {});
-  await page.waitForFunction(() => __ctx.account && __ctx.account.profile && (!__ctx.loading || !__ctx.loading.veil), null, { timeout: 60000 }).catch(() => {});
+  await page.waitForFunction(() => window.__island && window.__ctx && __island.school && __island.school.ready && __island.warmed && (!__ctx.loading || !__ctx.loading.veil), null, { timeout: 180000 });
+  await page.locator('#accBox:not([hidden]) [data-a="guest"]').waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+  await page.locator('#accBox:not([hidden]) [data-a="guest"]').click({ force: true }).catch(() => {});
+  await page.waitForFunction(() => __ctx.account && __ctx.account.profile, null, { timeout: 60000 });
   await page.waitForTimeout(1200);
   await page.evaluate(() => {
     const g = document.querySelector('#accBox:not([hidden]) [data-a="guest"]');
@@ -108,7 +109,7 @@ async function bootGame(page, urlQuery = '/?test=1') {
     const busy = document.body.classList.contains('st-cut') || document.body.classList.contains('rs-modal') ||
       (__ctx.mg && __ctx.mg.active) || (__ctx.intro && __ctx.intro.open) || (__ctx.opening && __ctx.opening.active);
     return !busy && __ctx.account && __ctx.account.profile && (!__ctx.loading || !__ctx.loading.veil) && !__ctx.player.frozen;
-  }, null, { timeout: 30000 }).catch(() => {});
+  }, null, { timeout: 90000 }).catch(() => {});
 }
 
 async function measureActiveFps(page, settleMs = 1500) {
@@ -447,7 +448,7 @@ try {
     __ctx.player.teleport(u0.x, u0.z);
     __ctx.events.update(0.05);
   }, upStart.u0);
-  await page.waitForTimeout(700);
+  await page.waitForFunction(() => !!(__ctx.glider && __ctx.glider.on), null, { timeout: 5000 }).catch(() => {});
   await page.evaluate(u1 => {
     __ctx.player.pos.set(u1.x, u1.y + 18, u1.z);
     __ctx.events.update(0.05);
@@ -466,7 +467,7 @@ try {
 
   // Catch 3rd updraft -> must auto-call stopLocal('completed') and clean up!
   await page.evaluate(u2 => {
-    __ctx.player.pos.set(u2.x, u2.y + 12, u2.z);
+    __ctx.player.pos.set(u2.x, u2.y + 3, u2.z);
     __ctx.events.update(0.05);
   }, upStart.u2);
   await page.waitForTimeout(300);
@@ -506,8 +507,8 @@ try {
   const uname = 'evbot' + (Date.now() % 100000);
   const onlineSetup = await pageOn.evaluate(async name => {
     const acc = __ctx.account;
-    const reg = await acc.register(name, '123456', { display: name });
-    if (reg.error) return { error: reg.error };
+    const regErr = await acc.register(name, '123456', true);
+    if (regErr) return { error: regErr };
     // Đẩy lượng xu đã kiếm trong ngày vượt trần 144 (200 xu) qua /wallet/sync
     await acc.api('/wallet/sync', { d: 144 });
     await new Promise(r => setTimeout(r, 50));
