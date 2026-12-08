@@ -12,6 +12,7 @@ import { emote } from './characters.js';
 import { to3, TOWN_Y } from './layout.js';
 import { qcard, closeQ } from './quiz-ui.js';
 import { personaOf, PERSONA, PLACES, GAME_INTRO, schoolSource } from './data/talk.js';
+import { bindNpcMemory, npcIdOf, addAffinity, getRelation, listRelations, reputationSummary, secretOf, markClueSeen, claimGift, shopDiscountFor, TIERS } from './npc-memory.js';
 
 const SUBJ = ['toan', 'tv', 'kh', 'lsdl'], GRADE = 'island.grade', SEEN = 'island.tq.seen', INV = 'island.inventory', BOOK = 'island.book', DONE = 'island.talk.done';
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -23,6 +24,7 @@ const dir4 = (dx, dz) => DIR4[((Math.round(Math.atan2(dz, dx) / (Math.PI / 2)) %
 const shuffle = q => { const o = [0, 1, 2, 3].sort(() => Math.random() - 0.5); return { q: q.q, c: o.map(k => q.c[k]), a: o.indexOf(q.a), e: q.e }; };
 
 export function createTeacherQuiz(ctx) {
+  bindNpcMemory(ctx);
   let bank = null; const ready = fetch(new URL('./data/quiz-bank.json', import.meta.url)).then(r => r.json()).then(b => (bank = b)).catch(() => null);
   const css = document.createElement('style'); css.textContent = `
 #tQuiz{position:fixed;left:0;top:0;z-index:27;box-sizing:border-box;width:min(377px,calc(100vw - 26px));background:#fffaf0f2;color:#3a2a1a;border-radius:21px;padding:8px 13px 13px;font:14px/1.45 system-ui;text-align:center;box-shadow:0 8px 21px #0005;border:2px solid #f0a23a;will-change:transform}
@@ -32,6 +34,13 @@ export function createTeacherQuiz(ctx) {
 #tQuiz button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-family:system-ui}
 #tQuiz .chip{padding:3px 8px;border-radius:13px;border:0;background:#f3e3c3;font-weight:700;font-size:12px;color:#5a3a12;min-height:30px}
 #tQuiz .x{width:30px;height:30px;border-radius:50%;border:0;background:#e8dcc6;font-weight:800;color:#5a4a3a}
+#tQuiz .rep{display:flex;align-items:center;gap:6px;margin:6px 0 3px;padding:4px 8px;border-radius:10px;background:#f5ead3;font-size:12px;text-align:left;color:#4a3518;cursor:pointer}
+#tQuiz .rep .rt{font-weight:800;white-space:nowrap}#tQuiz .rep .rbar{flex:1;height:6px;border-radius:4px;background:#e2cfa6;overflow:hidden;min-width:42px}
+#tQuiz .rep .rbar u{display:block;height:100%;border-radius:4px;transition:width .262s}#tQuiz .rep .rpts{font-weight:700;opacity:.85;white-space:nowrap}
+#tQuiz .rep .rbtn{padding:3px 8px;border-radius:10px;border:1px solid #d9b677;background:#fff4dc;font-weight:800;font-size:11px;color:#6e4308;min-height:30px;white-space:nowrap}
+#tQuiz .lore{margin:6px 0 3px;padding:6px 10px;border-radius:13px;background:#fff1d0;border:1px solid #e6b86a;text-align:left;font-size:12.5px;line-height:1.4;color:#4a3210}
+#tQuiz .lore b{display:block;margin-bottom:2px;color:#7a4400}
+@media (max-height:500px){#tQuiz{max-height:calc(100dvh - 89px);overflow-y:auto;padding:6px 10px 10px}#tQuiz::after{display:none}}
 #tQuiz h3{font-size:16px;line-height:1.35;margin:5px 0 8px}#tQuiz .say{font-size:15px;font-weight:600;margin:8px 0 5px;min-height:21px}
 #tQuiz .dots{font-size:10px;letter-spacing:3px;opacity:.5}
 #tQuiz .ch{display:grid;grid-template-columns:1fr 1fr;gap:5px}
@@ -43,12 +52,103 @@ export function createTeacherQuiz(ctx) {
 #tQuiz .row button{min-height:44px;border-radius:21px;border:0;font-weight:800;font-size:14px;background:#f0a23a;color:#2a1a0a}#tQuiz .row .bye{background:#e8dcc6;color:#5a4a3a}
 #tQuiz .grades{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:5px 0 0}#tQuiz .grades button{min-height:44px;border-radius:8px;border:2px solid #e2cfa6;background:#fff;font-weight:800;font-size:16px;color:#5a3a12;padding:0}
 #tQuiz .grades button.on{background:#f0a23a;border-color:#c97c18}
-body.rs-modal #tQuiz,body.mg-on #tQuiz{display:none}`;
+body.rs-modal #tQuiz,body.mg-on #tQuiz{display:none}
+#npcRepBox{position:fixed;inset:0;z-index:44;display:flex;align-items:center;justify-content:center;background:#0007;font:14px/1.45 system-ui}
+#npcRepBox .card{box-sizing:border-box;width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 34px);display:flex;flex-direction:column;background:#fff8ec;color:#2e2418;border:3px solid #f0a23a;border-radius:21px;box-shadow:0 13px 34px #0008;overflow:hidden}
+#npcRepBox .hd{display:flex;align-items:center;gap:8px;padding:10px 16px;background:#f3e3c3}#npcRepBox .hd h3{margin:0;font:800 16px system-ui;flex:1}
+#npcRepBox .hd .bk{height:42px;padding:0 13px;border-radius:21px;border:1.5px solid #d5b47a;background:#fff8ec;color:#5a3a12;font:800 13px system-ui;cursor:pointer;white-space:nowrap}
+#npcRepBox .hd .x{width:42px;height:42px;border-radius:50%;border:0;background:#e8dcc6;font:800 16px system-ui;cursor:pointer}
+#npcRepBox .bd{overflow:auto;padding:10px 16px 16px}#npcRepBox .sum{background:#fff;border:2px solid #eadbbd;border-radius:13px;padding:10px 13px;margin-bottom:10px;font-size:13px}
+#npcRepBox .disc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#npcRepBox .disc span{background:#e6f6f1;color:#1d6f55;border:1px solid #8fd1ba;border-radius:10px;padding:3px 8px;font-weight:700;font-size:12px}
+#npcRepBox .it{background:#fff;border:1.5px solid #eadbbd;border-radius:13px;padding:10px 13px;margin-bottom:8px}
+#npcRepBox .itTop{display:flex;align-items:center;gap:6px}#npcRepBox .itTop b{flex:1}#npcRepBox .itBar{height:6px;border-radius:4px;background:#efe3cc;overflow:hidden;margin:6px 0}#npcRepBox .itBar u{display:block;height:100%;border-radius:4px}
+#npcRepBox .itLore{font-size:12.5px;color:#5a4322;background:#fff6dc;border-radius:10px;padding:6px 10px;margin-top:6px}
+#npcRepBox .gbtn{margin-top:6px;min-height:34px;padding:4px 10px;border-radius:10px;border:1.5px solid #ff5fa8;background:#fff0f7;color:#a3195b;font:800 12px system-ui;cursor:pointer}`;
   document.head.appendChild(css);
   const el = document.createElement('div'); el.id = 'tQuiz'; el.hidden = true; document.body.appendChild(el);
-  let who = null, next = null;   // next: hành động của nút E / Enter ở bước hiện tại
+  let who = null, next = null, showLore = false;   // next: hành động của nút E / Enter ở bước hiện tại
   let asking = false;
-  const close = () => { if (asking) { asking = false; closeQ(); } ctx.talkHold = null; if (who && who.onClose) { const f = who.onClose; who.onClose = null; f(); } el.hidden = true; who = null; next = null; };
+  const close = () => { if (asking) { asking = false; closeQ(); } ctx.talkHold = null; if (who && who.onClose) { const f = who.onClose; who.onClose = null; f(); } el.hidden = true; who = null; next = null; showLore = false; };
+
+  // ---------- Quan hệ NPC & Danh tiếng ----------
+  function claimSouvenir(id, npcName) {
+    const g = claimGift(id, ctx);
+    if (g.ok && g.souvenir) {
+      ctx.sfx && ctx.sfx('win');
+      ctx.juice && ctx.juice('unlock', { text: g.souvenir.icon });
+      ctx.toast && ctx.toast(`🎁 <b>Tri kỷ với ${esc(npcName)}!</b> Nhận kỷ vật: ${g.souvenir.icon} <b>${esc(g.souvenir.title)}</b> (+${g.souvenir.bonusGold} 🪙)!`, 5500);
+    }
+    return g;
+  }
+  function gainAffinity(idOrNpc, pts, reason, meta) {
+    if (!idOrNpc) return null;
+    const res = addAffinity(idOrNpc, pts, reason, meta);
+    const nm = (meta && meta.name) || (who && who.title) || res.id;
+    if (res.leveledUp) {
+      ctx.sfx && ctx.sfx('win');
+      ctx.toast && ctx.toast(`${res.tier.icon} Quan hệ với <b>${esc(nm)}</b> đạt bậc <b>${res.tier.name}</b> (${res.pts} điểm)!${res.unlockedClue ? '<br>🤫 Đã mở khoá <b>câu chuyện bí mật</b>!' : ''}${res.unlockedBest ? '<br>💖 Mở khoá <b>quà Tri kỷ & giảm giá cửa hàng</b>!' : ''}`, 5000);
+    }
+    if (res.tier.level >= 3) claimSouvenir(res.id, nm);
+    return res;
+  }
+  let repModal = null, repWasFrozen = false, repFromShop = null;
+  function closeRelations(toShop = false) {
+    if (!repModal) return;
+    const backTab = toShop ? repFromShop : null;
+    repModal.remove(); repModal = null; repFromShop = null;
+    document.body.classList.remove('rs-modal');
+    ctx.player.frozen = repWasFrozen;
+    if (backTab && ctx.shop) ctx.shop.open(backTab);
+  }
+  function renderRelationsBody() {
+    if (!repModal) return;
+    const prof = ctx.account && ctx.account.profile;
+    const sum = reputationSummary(prof);
+    const tabs = [['wear', '👕 Đồ mặc'], ['use', '🎁 Vật phẩm'], ['ride', '🚲 Phương tiện'], ['pet', '🐾 Thú cưng']];
+    const discs = tabs.map(([t, lb]) => { const d = shopDiscountFor(t, prof); return `<span>${lb}: ${d.pct ? `−${d.pct}%` : '0%'}</span>`; }).join('');
+    const listHtml = sum.list.length ? sum.list.map(r => {
+      const lore = r.hasClue ? secretOf({ id: r.id, name: r.name, kind: r.kind }) : null;
+      const sov = prof?.souvenirs?.[r.id];
+      const giftUi = sov
+        ? `<div style="margin-top:6px;font-size:12px;color:#8c285e"><b>🎁 Kỷ vật Tri kỷ:</b> ${sov.icon} ${esc(sov.title)}</div>`
+        : (r.hasBest ? `<button class="gbtn" data-claim="${esc(r.id)}" data-nm="${esc(r.name)}">🎁 Nhận kỷ vật Tri kỷ</button>` : '');
+      return `<div class="it"><div class="itTop"><span>${r.tier.icon}</span><b>${esc(r.name)}</b><span>${esc(r.tier.name)} · ${r.pts}${r.nextTier ? '/' + r.nextMin : '+'} điểm</span></div>
+        <div class="itBar"><u style="width:${r.pct}%;background:${r.tier.color}"></u></div>
+        ${lore ? `<div class="itLore">🤫 <b>${esc(lore.title)}:</b> ${esc(lore.text)}</div>` : `<small style="opacity:.7">Đạt bậc Thân (8 điểm) để mở manh mối bí mật · Tri kỷ (21 điểm) để nhận quà & giảm giá 10–15%.</small>`}
+        ${giftUi}</div>`;
+    }).join('') : '<p style="text-align:center;opacity:.75">Hãy lại gần và bấm nói chuyện hoặc giúp đỡ bạn bè, thầy cô quanh đảo để xây dựng danh tiếng!</p>';
+    repModal.querySelector('.bd').innerHTML = `<div class="sum"><b>🌟 ${esc(sum.renownTitle)}</b> · Tổng điểm: <b>${sum.totalPts}</b> · Tri kỷ: <b>${sum.bestFriends.length}</b> · Thân: <b>${sum.closeFriends.length}</b>
+      <div class="disc">${discs}</div></div>${listHtml}`;
+  }
+  function openRelations(opts = {}) {
+    if (repModal) return closeRelations();
+    repFromShop = opts && opts.fromShop ? opts.fromShop : null;
+    repWasFrozen = !!ctx.player.frozen;
+    ctx.player.frozen = true;
+    document.body.classList.add('rs-modal');
+    repModal = document.createElement('div');
+    repModal.id = 'npcRepBox';
+    repModal.innerHTML = `<div class="card"><div class="hd"><h3>🤝 Danh tiếng & Quan hệ NPC</h3>${repFromShop ? '<button class="bk" data-back>🛒 Cửa hàng</button>' : ''}<button class="x" aria-label="Đóng">✕</button></div><div class="bd"></div></div>`;
+    renderRelationsBody();
+    repModal.onclick = e => {
+      if (e.target === repModal || e.target.closest('.x')) return closeRelations(false);
+      if (e.target.closest('[data-back]')) return closeRelations(true);
+      const cb = e.target.closest('[data-claim]');
+      if (cb) { claimSouvenir(cb.dataset.claim, cb.dataset.nm || cb.dataset.claim); renderRelationsBody(); }
+    };
+    document.body.appendChild(repModal);
+    ctx.sfx && ctx.sfx('ui');
+  }
+  {
+    const menu = document.getElementById('moreMenu');
+    if (menu && !document.getElementById('bNpcRep')) {
+      const b = document.createElement('button');
+      b.id = 'bNpcRep';
+      b.textContent = '🤝 Danh tiếng & Quan hệ';
+      b.onclick = () => { const more = document.getElementById('bMore'); if (more && more.getAttribute('aria-expanded') === 'true') more.click(); openRelations(); };
+      menu.appendChild(b);
+    }
+  }
 
   // ---------- Thưởng ⭐ + Sổ học tập ----------
   ctx.reward = (n, note) => {
@@ -61,6 +161,7 @@ body.rs-modal #tQuiz,body.mg-on #tQuiz{display:none}`;
   const logQ = (subj, ok) => { dispatchEvent(new CustomEvent('rw-learn', { detail: { s: (bank?.subjects?.[subj]?.name || subj), ok } })); const b = load(BOOK, []), d = today(), last = b[b.length - 1]; if (last && last.d === d && last.s === subj) { last.k++; last.ok += ok ? 1 : 0; } else b.push({ t: Date.now(), d, s: subj, k: 1, ok: ok ? 1 : 0, note: (bank?.subjects[subj]?.name || subj) }); while (b.length > 89) b.shift(); save(BOOK, b); };
 
   addEventListener('keydown', e => {
+    if (repModal && e.code === 'Escape') { closeRelations(); return; }
     if (el.hidden || e.repeat) return;
     if (e.code === 'Escape') return close();
     const n = '1234'.indexOf(e.key), k = el.querySelector(`[data-k="${n}"]`); if (n >= 0 && k && !k.disabled) { k.click(); return; }
@@ -78,10 +179,28 @@ body.rs-modal #tQuiz,body.mg-on #tQuiz{display:none}`;
     return shuffle(list[i]);
   }
   // ---------- Khung bong bóng ----------
-  function head(chip) {
-    return `<div class="who">${who.ava || '💬'}<span><b>${esc(who.title)}</b>${chip ? ' · ' + chip : ''}</span>${who.grade ? `<button class="chip" data-grade>Lớp ${load(GRADE, 0) || '?'} ✎</button>` : ''}<button class="x" aria-label="Đóng">✕</button></div>`;
+  function repBar() {
+    if (!who || !who.repId) return '';
+    const r = getRelation(who.repId, ctx.account && ctx.account.profile);
+    const ptsLabel = r.nextTier ? `${r.pts}/${r.nextMin}` : `${r.pts} · Tối đa`;
+    const giftBtn = r.hasBest && !r.giftClaimed ? `<button class="rbtn" data-gift>🎁 Nhận quà</button>` : '';
+    const loreBtn = r.hasClue ? `<button class="rbtn" data-lore>${showLore ? 'Ẩn bí mật' : '🤫 Bí mật'}</button>` : '';
+    const loreBox = r.hasClue && showLore ? (() => { const L = secretOf({ id: who.repId, name: who.title, kind: who.kind }); return `<div class="lore"><b>🤫 ${esc(L.title)}</b>${esc(L.text)}</div>`; })() : '';
+    return `<div class="rep" title="Chạm để mở Sổ Danh tiếng & Quan hệ"><span class="rt">${r.tier.icon} ${esc(r.tier.name)}</span><div class="rbar"><u style="width:${r.pct}%;background:${r.tier.color}"></u></div><span class="rpts">${ptsLabel}</span>${giftBtn}${loreBtn}</div>${loreBox}`;
   }
-  const bindHead = () => { el.querySelector('.x').onclick = close; const c = el.querySelector('[data-grade]'); if (c) c.onclick = () => chooseGrade(who.redo || close); };
+  function head(chip) {
+    return `<div class="who">${who.ava || '💬'}<span><b>${esc(who.title)}</b>${chip ? ' · ' + chip : ''}</span>${who.grade ? `<button class="chip" data-grade>Lớp ${load(GRADE, 0) || '?'} ✎</button>` : ''}<button class="x" aria-label="Đóng">✕</button></div>${repBar()}`;
+  }
+  const bindHead = rerender => {
+    el.querySelector('.x').onclick = close;
+    const c = el.querySelector('[data-grade]'); if (c) c.onclick = () => chooseGrade(who.redo || close);
+    const lb = el.querySelector('[data-lore]');
+    if (lb) lb.onclick = e => { e.stopPropagation(); showLore = !showLore; if (showLore && who?.repId) markClueSeen(who.repId); ctx.sfx && ctx.sfx('ui'); if (rerender) rerender(); };
+    const gb = el.querySelector('[data-gift]');
+    if (gb) gb.onclick = e => { e.stopPropagation(); if (who?.repId) claimSouvenir(who.repId, who.title); if (rerender) rerender(); };
+    const rb = el.querySelector('.rep');
+    if (rb) rb.onclick = e => { if (!e.target.closest('button')) openRelations(); };
+  };
   const row = (a, b) => `<div class="row${b ? '' : ' one'}"><button class="go">${a}</button>${b ? `<button class="bye">${b}</button>` : ''}</div>`;
   const bindRow = (fa, fb = close) => { const a = el.querySelector('.go'), b = el.querySelector('.bye'), A = () => who && fa(), B = () => who && fb(); if (a) a.onclick = A; if (b) b.onclick = B; next = A; };
   function chooseGrade(then) {
@@ -95,7 +214,7 @@ body.rs-modal #tQuiz,body.mg-on #tQuiz{display:none}`;
     const show = () => {
       if (!who) return; if (i >= lines.length) return then();
       el.innerHTML = `${head(who.chip || '')}<p class="say">${esc(lines[i])}</p><div class="dots">${lines.map((_, j) => j === i ? '●' : '○').join('')}</div>${row(i < lines.length - 1 ? 'Tiếp ▶' : (who.lastLabel || 'Tiếp ▶'), skip || '👋 Tạm biệt')}`;
-      bindHead(); bindRow(() => { i++; ctx.sfx && ctx.sfx('ui'); show(); }, skip ? () => then(true) : close);
+      bindHead(show); bindRow(() => { i++; ctx.sfx && ctx.sfx('ui'); show(); }, skip ? () => then(true) : close);
       if (who.e?.hero && i === 0) emote(who.e.hero, who.e.st, 'cheer');
     };
     show();
@@ -123,7 +242,7 @@ body.rs-modal #tQuiz,body.mg-on #tQuiz{display:none}`;
     who.grade = true; who.redo = () => quiz(subj);
     const g = load(GRADE, 0); if (!g) return chooseGrade(() => quiz(subj));
     const S = bank.subjects[subj], chip = `${S.icon} ${subjName(subj, g)}`;
-    askQ(pick(g, subj), chip, ok => { logQ(subj, ok); if (lq && ctx.learn) { ctx.learn.record(lq, ok); lq = null; } streak = ok ? streak + 1 : 0; if (!ok) return; const bonus = streak % 3 === 0; ctx.reward(bonus ? 2 : 1, bonus ? `Chuỗi ${streak} câu đúng` : undefined); ctx.questEvent && ctx.questEvent('quiz'); return { prize: bonus ? `+2 ⭐ 🔥 Chuỗi ${streak} câu đúng liền!` : `+1 ⭐${streak > 1 ? ` · chuỗi ${streak}` : ''}` }; },
+    askQ(pick(g, subj), chip, ok => { logQ(subj, ok); if (lq && ctx.learn) { ctx.learn.record(lq, ok); lq = null; } streak = ok ? streak + 1 : 0; if (!ok) return; const bonus = streak % 3 === 0; ctx.reward(bonus ? 2 : 1, bonus ? `Chuỗi ${streak} câu đúng` : undefined); ctx.questEvent && ctx.questEvent('quiz'); const rep = who?.repId ? gainAffinity(who.repId, 2, 'quiz', { name: who.title, role: who.role, kind: who.kind }) : null; const repTxt = rep && rep.delta ? ` · +${rep.delta} ${rep.tier.icon}` : ''; return { prize: (bonus ? `+2 ⭐ 🔥 Chuỗi ${streak} câu đúng liền!` : `+1 ⭐${streak > 1 ? ` · chuỗi ${streak}` : ''}`) + repTxt }; },
       ['❓ Câu khác', '👋 Tạm biệt', () => quiz(subj)]);
   }
   const markDone = id => { const d = load(DONE, {}); if (d.day !== today()) { d.day = today(); d.ids = []; } if (!d.ids.includes(id)) d.ids.push(id); save(DONE, d); };
@@ -169,9 +288,11 @@ body.rs-modal #tQuiz,body.mg-on #tQuiz{display:none}`;
   function finishTask(n) {   // trả đồ / đưa thư xong
     const t = task; task = null; marker.visible = false;
     open(n, t.type === 'letter' ? '✉️ Nhận thư' : '🎁 Nhận lại đồ');
+    gainAffinity(t.giver, 5, 'help', { name: t.giverName });
+    if (t.type === 'letter' && t.to && t.to !== t.giver) gainAffinity(t.to, 3, 'help', { name: t.toName });
     sayLines([t.thanks || 'Cảm ơn em nhiều nhé!'], () => {
       ctx.reward(2, t.type === 'letter' ? `Mang thư cho ${t.toName}` : `Tìm ${t.name} cho ${t.giverName}`); markDone(t.giver);
-      el.innerHTML = `${head('')}<p class="say">🎉 Nhiệm vụ xong! <b>+2 ⭐</b> · đã ghi vào 📒 Sổ học tập.</p>${row('👋 Tạm biệt')}`; bindHead(); bindRow(close);
+      el.innerHTML = `${head('')}<p class="say">🎉 Nhiệm vụ xong! <b>+2 ⭐ · +5 🤝</b> · đã ghi vào 📒 Sổ học tập.</p>${row('👋 Tạm biệt')}`; bindHead(); bindRow(close);
       ctx.sfx && ctx.sfx('win'); ctx.player.emote && ctx.player.emote('cheer');
     });
   }
@@ -181,19 +302,25 @@ body.rs-modal #tQuiz,body.mg-on #tQuiz{display:none}`;
     if (!r || r.x == null) return quiz(P.subj || 'lsdl');
     const [x, z] = to3(r.x + r.w / 2, r.y + r.h / 2), p = ctx.player.pos, d = dir4(x - p.x, z - p.z), nm = PLACES[place] || r.name;
     const q = { q: `${nm} ở hướng nào so với chỗ mình đang đứng?`, c: DIR4.map(s => 'Phía ' + s), a: DIR4.indexOf(d), e: `${nm} ở phía ${d}, cách khoảng ${Math.round(Math.hypot(x - p.x, z - p.z))} m. Trên bản đồ (🗺️ / phím M): trên là Bắc, dưới là Nam, phải là Đông, trái là Tây.` };
-    askQ(q, '🧭 Hỏi đường', ok => { logQ('lsdl', ok); if (!ok) return; ctx.reward(1, `Chỉ đường tới ${nm}`); markDone(n.id || n.name); return { prize: '+1 ⭐ Cảm ơn nhé!' }; },
+    askQ(q, '🧭 Hỏi đường', ok => { logQ('lsdl', ok); if (!ok) return; ctx.reward(1, `Chỉ đường tới ${nm}`); markDone(n.id || n.name); const rep = gainAffinity(npcIdOf(n), 3, 'guide', { name: shortName(n.name), role: n.role, kind: n.kind }); return { prize: `+1 ⭐ · +3 ${rep?.tier?.icon || '🤝'} Cảm ơn nhé!` }; },
       ['❓ Đố thêm', '👋 Tạm biệt', () => quiz('lsdl')]);
   }
   // ---------- Mở bong bóng ----------
   function open(n, chip) {
     const t = n.role === 'teacher', nm = shortName(n.name), title = t && !/^(Cô|Thầy|Chú|Bác|Anh|Chị) /.test(nm) ? (n.female ? 'Cô ' : 'Thầy ') + nm : nm;
     const ava = t ? (n.female ? '👩‍🏫' : '👨‍🏫') : n.role === 'student' ? (n.female ? '👧' : '👦') : (n.female ? '👩' : '👨');
-    who = { ...n, title, ava, chip, e: n.e, a: n.e && n.e.a }; ctx.talkHold = n.e || null; el.hidden = false; el.className = ''; ctx.sfx && ctx.sfx('ui'); ctx.player.emote && ctx.player.emote('interact');
+    const repId = npcIdOf(n);
+    who = { ...n, title, ava, chip, repId, e: n.e, a: n.e && n.e.a }; ctx.talkHold = n.e || null; el.hidden = false; el.className = ''; ctx.sfx && ctx.sfx('ui'); ctx.player.emote && ctx.player.emote('interact');
   }
   async function talk(n) {
     if (task && task.type === 'find' && task.got && n.id === task.giver) return finishTask(n);
     if (task && task.type === 'letter' && n.id === task.to) return finishTask(n);
     const P = personaOf(n); open(n, P.mood ? `<i>${esc(P.mood)}</i>` : '');
+    const rep = gainAffinity(who.repId, 1, 'talk', { name: who.title, role: n.role, kind: n.kind });
+    const rel = getRelation(who.repId, ctx.account && ctx.account.profile);
+    showLore = !!(rel.hasClue && !rel.clueSeen);
+    if (showLore) markClueSeen(who.repId);
+    if (rel.hasBest && !rel.giftClaimed) claimSouvenir(who.repId, who.title);
     if (!bank) { el.innerHTML = `${head('')}<p class="say">⏳ …</p>`; await ready; }
     if (!who) return;
     if (!bank) { el.innerHTML = `${head('')}<p class="say">Lát nữa quay lại nói chuyện nhé!</p>`; setTimeout(close, 2618); return; }
@@ -201,7 +328,15 @@ body.rs-modal #tQuiz,body.mg-on #tQuiz{display:none}`;
     const d = P.do || { type: 'quiz', subj: 'toan' }, busy = doneToday(n.id || n.name);
     const isTask = !busy && (d.type === 'find' || d.type === 'letter') && n.id && !task;
     who.lastLabel = isTask ? '🙋 Em giúp!' : d.type === 'guide' && !busy ? '🧭 Chỉ đường' : '❓ Đố em';
-    const lines = busy ? [P.lines[0], 'Cảm ơn em lúc nãy nhé! Đố em câu này.'] : P.lines;
+    const tierLv = rel.tier.level;
+    const greet = tierLv >= 3
+      ? `💖 ${who.title} rất quý người bạn Tri kỷ này! ${P.lines[0]}`
+      : tierLv === 2
+        ? `💛 Chào người bạn thân thiết! ${P.lines[0]}`
+        : tierLv === 1
+          ? `😊 Gặp lại bạn quen vui quá! ${P.lines[0]}`
+          : P.lines[0];
+    const lines = busy ? [greet, 'Cảm ơn em lúc nãy nhé! Đố em câu này.'] : [greet, ...P.lines.slice(1)];
     sayLines(lines, () => {
       if (isTask) return startTask(P, n);
       if (d.type === 'guide' && !busy) return guide(d.place, d, n);
@@ -222,6 +357,7 @@ body.rs-modal #tQuiz,body.mg-on #tQuiz{display:none}`;
     }, '▶ Vào chơi luôn');
   }
   // ---------- Tiết học trong phòng 3D: n câu liên tiếp, bảng nổi trên bục giảng ----------
+  const TEACHER_ID = { 'Cô Hà': 'ha', 'Cô Ngọc': 'ngoc', 'Cô Xuân': 'xuan' };
   function lesson({ subj, n = 5, at, title, teacher, late, onDone, onClose }) {
     who = { name: teacher, title: `${teacher} · ${title}`, ava: '🧑‍🏫', anchor: () => at, home: at, far: 21, grade: true, onClose }; el.hidden = false; el.className = 'board'; ctx.sfx && ctx.sfx('open');
     let i = 0, good = 0;
@@ -230,14 +366,15 @@ body.rs-modal #tQuiz,body.mg-on #tQuiz{display:none}`;
       if (!bank) { ready.then(() => who && step()); return; }
       if (i >= n) {   // tổng kết tiết
         const st = good + (late ? 0 : 1); if (st) ctx.reward(st, `Tiết ${bank.subjects[subj].name}: đúng ${good}/${n}${late ? '' : ' · đúng giờ'}`);
-        el.innerHTML = `${head('')}<h3>🔔 Hết tiết! Em đúng <b>${good}/${n}</b> câu.</h3><p class="say">${good === n ? '🌟 Xuất sắc!' : good >= n / 2 ? '👍 Khá lắm!' : '💪 Cố lên, ôn lại bài nhé!'} +${st} ⭐${late ? '' : ' (có 1 ⭐ vào lớp đúng giờ)'}</p>${row('👋 Ra chơi')}`;
+        const tid = TEACHER_ID[teacher], rep = tid && good > 0 ? gainAffinity(tid, good >= 3 ? 3 : 2, 'lesson', { name: teacher, role: 'teacher' }) : null;
+        el.innerHTML = `${head('')}<h3>🔔 Hết tiết! Em đúng <b>${good}/${n}</b> câu.</h3><p class="say">${good === n ? '🌟 Xuất sắc!' : good >= n / 2 ? '👍 Khá lắm!' : '💪 Cố lên, ôn lại bài nhé!'} +${st} ⭐${late ? '' : ' (có 1 ⭐ vào lớp đúng giờ)'}${rep && rep.delta ? ` · +${rep.delta} ${rep.tier.icon}` : ''}</p>${row('👋 Ra chơi')}`;
         bindHead(); bindRow(close); ctx.sfx && ctx.sfx('win'); onDone && onDone(good); if (who) who.onClose = null; return;
       }
       askQ(pick(g, subj), `${bank.subjects[subj].icon} Câu ${i + 1}/${n}`, ok => { logQ(subj, ok); if (ok) { good++; ctx.questEvent && ctx.questEvent('quiz'); } }, [i + 1 < n ? 'Câu tiếp ▶' : '📊 Xem kết quả', null, () => { i++; step(); }]);
     };
     sayLines([`Cả lớp ngồi ngay ngắn nhé! Tiết ${title} bắt đầu.`, `Hôm nay mình làm ${n} câu — trả lời trên bảng nha.`], step, '▶ Làm bài luôn');
   }
-  ctx.teacherQuiz = { talk, intro, lesson, open: () => !el.hidden || asking, close, task: () => task };
+  ctx.teacherQuiz = { talk, intro, lesson, open: () => !el.hidden || asking, close, task: () => task, openRelations, closeRelations };
 
   // ---------- Bám bong bóng theo đầu NPC / điểm 3D (chiếu toạ độ 3D → màn hình) ----------
   const v = new THREE.Vector3();
