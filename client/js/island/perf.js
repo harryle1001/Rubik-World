@@ -183,8 +183,8 @@ export function createPerf(ctx) {
     while (pending.length && performance.now() - t0 < budget) { const o = pending.pop(); delete o.userData._pq; register(o); }   // ≤ 1,5 ms/khung
     lastDt = dt; if (job || splitQ.length) splitStep();
     camera.getWorldPosition(cam);
-    if ((tLod += dt) >= 0.2 || cam.distanceToSquared(lastLodCam) > 225) { const jump = cam.distanceToSquared(lastLodCam) > 225; tLod = 0; lastLodCam.copy(cam); updateLods(cam, jump, dt); }
-    else { updateLods(cam, false, dt); }
+    if ((tLod += dt) >= 0.2 || cam.distanceToSquared(lastLodCam) > 225) { const jump = cam.distanceToSquared(lastLodCam) > 225; tLod = 0; lastLodCam.copy(cam); updateLods(cam, jump, dt, true); }
+    else { updateLods(cam, false, dt, false); }
     updateHlod(cam, dt, scene.fog ? scene.fog.far : 300);
     if ((tCheck += dt) >= 0.2) {   // độ cao camera: 0,2 s/lần
       tCheck = 0; const g = ctx.terrain ? Math.max(ctx.terrain.heightAt(cam.x, cam.z), CFG.island.waterLevel) : 0;

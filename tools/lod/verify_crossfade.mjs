@@ -26,7 +26,10 @@ await page.addInitScript(() => {
 });
 await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await page.waitForFunction(() => window.__island && __island.school && __island.school.ready, null, { timeout: 300000 });
+const fr = page.frames().find(f => f.url().includes('/school/'));
+if (fr) { const b = fr.getByText('Chỉ xem, chưa chơi'); if (await b.count().catch(() => 0)) await b.first().click({ force: true, timeout: 5000 }).catch(() => {}); }
 await page.waitForFunction(() => !__island.loading.veil, null, { timeout: 60000 }).catch(() => {});
+await page.addStyleTag({ content: '#accBox, #loading, .tut-card, .dlg-box { display: none !important; }' }).catch(() => {});
 
 // Dựng cảnh kiểm thử cô lập trên trời (y = 260 m) để chụp rõ ràng từng loại crossfade
 await page.evaluate(async () => {
@@ -54,16 +57,32 @@ await page.waitForTimeout(1000);
 
 const snapCam = async (x, y, z, lx, ly, lz) => {
   await page.evaluate(([x, y, z, lx, ly, lz]) => {
-    const cam = __island.camera;
+    const c = __island, cam = c.camera;
+    c.freeCam = true;
+    c.player.frozen = true;
+    c.loading.veil = false;
+    c.veiled = false;
     cam.position.set(x, y, z);
     cam.lookAt(lx, ly, lz);
     cam.updateMatrixWorld(true);
+    c.post.render();
   }, [x, y, z, lx, ly, lz]);
+};
+
+const flushFrame = async () => {
+  await page.evaluate(() => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const c = __island;
+    c.veiled = false;
+    c.loading.veil = false;
+    c.post.render();
+    res();
+  }))));
 };
 
 // --- Test 1: THREE.LOD crossfade ---
 await snapCam(0, 263, 20, 0, 262, 0); // dist = 20 / 2 = 10 m < 26 m (LOD0)
 await page.waitForTimeout(450);
+await flushFrame();
 const lodStart = await page.evaluate(() => ({
   vis: __cfTest.lod.levels.map(l => l.object.visible),
   nrmCount: __cfTest.lod.levels.filter((l, i) => i > 0 && l.object.children.some(o => o.material?.normalMap)).length,
@@ -71,14 +90,16 @@ const lodStart = await page.evaluate(() => ({
 await page.screenshot({ path: path.join(OUT, 'cf-lod-start.png') });
 
 await snapCam(0, 263, 70, 0, 262, 0); // dist = 70 / 2 = 35 m (26..68 m → LOD1)
-await page.waitForTimeout(110);
+await page.waitForFunction(() => (__cfTest.lod.userData._cf?.t ?? 0) >= 0.35, null, { timeout: 1000 }).catch(() => {});
+await flushFrame();
 const lodMid = await page.evaluate(() => ({
   vis: __cfTest.lod.levels.map(l => l.object.visible),
   cfT: +(__cfTest.lod.userData._cf?.t ?? -1).toFixed(3),
 }));
 await page.screenshot({ path: path.join(OUT, 'cf-lod-mid.png') });
 
-await page.waitForTimeout(260);
+await page.waitForTimeout(300);
+await flushFrame();
 const lodEnd = await page.evaluate(() => ({
   vis: __cfTest.lod.levels.map(l => l.object.visible),
   cfT: +(__cfTest.lod.userData._cf?.t ?? -1).toFixed(3),
@@ -88,15 +109,17 @@ await page.screenshot({ path: path.join(OUT, 'cf-lod-end.png') });
 // --- Test 2: scatterModel straddling cell (single === -1) per-instance crossfade ---
 await snapCam(50, 263, -8, 50, 261, 20); // bản sao ở z=20 cách 28m (>26m), z=10 cách 18m (<26m) → vắt ngang ngưỡng!
 await page.waitForTimeout(450);
+await flushFrame();
 const instStart = await page.evaluate(() => {
   const im0 = __cfTest.im0, im1 = im0.children.find(x => x.name.endsWith('-lod1'));
   return { c0: im0.count, c1: im1 ? im1.count : -1, hasFadeAttr: !!im0.geometry.attributes.aLodFade };
 });
 await page.screenshot({ path: path.join(OUT, 'cf-inst-start.png') });
 
-// Dịch camera tới z=-3 → bản sao z=20 chuyển thành 23m (<26m) hoặc dịch lùi sang z=-14 → bản sao z=10 (24m -> 30m) vượt ngưỡng!
+// Dịch lùi sang z=-17 → bản sao z=10 (24m -> 30m) vượt ngưỡng!
 await snapCam(50, 263, -17, 50, 261, 20);
 await page.waitForTimeout(110);
+await flushFrame();
 const instMid = await page.evaluate(() => {
   const im0 = __cfTest.im0, im1 = im0.children.find(x => x.name.endsWith('-lod1'));
   const readFades = im => {
@@ -110,6 +133,7 @@ const instMid = await page.evaluate(() => {
 await page.screenshot({ path: path.join(OUT, 'cf-inst-mid.png') });
 
 await page.waitForTimeout(280);
+await flushFrame();
 const instEnd = await page.evaluate(() => {
   const im0 = __cfTest.im0, im1 = im0.children.find(x => x.name.endsWith('-lod1'));
   return { c0: im0.count, c1: im1 ? im1.count : -1 };
@@ -130,15 +154,21 @@ if (targetCluster) {
   }, targetCluster.name);
   await snapCam(cMeta.cx, cMeta.cy + 14, cMeta.cz + cMeta.r + 40, cMeta.cx, cMeta.cy + 4, cMeta.cz);
   await page.waitForTimeout(400);
+  await flushFrame();
   const hStart = await page.evaluate(n => import('/js/island/hlod.js').then(h => { const c = h._getHlodClusters().find(x => x.name === n); return { state: c.state, proxyVis: c.proxy?.visible, meshVis: c.meshes[0]?.visible }; }), targetCluster.name);
   await page.screenshot({ path: path.join(OUT, 'cf-hlod-start.png') });
 
   await snapCam(cMeta.cx, cMeta.cy + 20, cMeta.cz + cMeta.r + cMeta.dist + 25, cMeta.cx, cMeta.cy + 4, cMeta.cz);
-  await page.waitForTimeout(110);
+  await page.waitForFunction(n => import('/js/island/hlod.js').then(h => {
+    const c = h._getHlodClusters().find(x => x.name === n);
+    return !c.fade || c.fade.t >= 0.35;
+  }), targetCluster.name, { timeout: 1000 }).catch(() => {});
+  await flushFrame();
   const hMid = await page.evaluate(n => import('/js/island/hlod.js').then(h => { const c = h._getHlodClusters().find(x => x.name === n); return { state: c.state, fadeT: +(c.fade?.t ?? -1).toFixed(3), proxyVis: c.proxy?.visible, meshVis: c.meshes[0]?.visible }; }), targetCluster.name);
   await page.screenshot({ path: path.join(OUT, 'cf-hlod-mid.png') });
 
   await page.waitForTimeout(280);
+  await flushFrame();
   const hEnd = await page.evaluate(n => import('/js/island/hlod.js').then(h => { const c = h._getHlodClusters().find(x => x.name === n); return { state: c.state, proxyVis: c.proxy?.visible, meshVis: c.meshes[0]?.visible }; }), targetCluster.name);
   await page.screenshot({ path: path.join(OUT, 'cf-hlod-end.png') });
   hlodResult = { cluster: targetCluster, hStart, hMid, hEnd };

@@ -286,6 +286,7 @@ function updateInstLodItem(e, camPos, force, dt) {
     e.fadingCount = 0;
     return false;
   }
+  const initSnap = !e.init;
   if (!e.init) {
     e.init = true;
     if (im0.instanceColor) e.colors = im0.instanceColor.array.slice();
@@ -293,14 +294,15 @@ function updateInstLodItem(e, camPos, force, dt) {
     if (im2) { im2.receiveShadow = im0.receiveShadow; im2.castShadow = false; }
     syncFadeMats(e);
   } else {
-    syncFadeMats(e);
+    const exp0 = e.fadingCount > 0 ? e.fadeMat0 : e.cleanMat0;
+    if (im0.material !== exp0) syncFadeMats(e);
     if (im1 && im1.castShadow !== im0.castShadow) im1.castShadow = im0.castShadow;
   }
 
   let cPos = camPos;
   const par = im0.parent;
   if (par && par.parent) {
-    par.updateWorldMatrix(true, false);
+    if (par.matrixWorldNeedsUpdate) par.updateWorldMatrix(true, false);
     const me = par.matrixWorld.elements;
     if (me[12] !== 0 || me[13] !== 0 || me[14] !== 0 || me[0] !== 1 || me[5] !== 1 || me[10] !== 1) {
       cPos = _localCam.copy(camPos).applyMatrix4(_invParent.copy(par.matrixWorld).invert());
@@ -311,8 +313,9 @@ function updateInstLodItem(e, camPos, force, dt) {
   const hys = 0.9; // 10% trễ để bản sao đứng sát ngưỡng không nhấp nháy qua lại
   const max1 = im1 ? 1 : 0, max2 = im2 ? 2 : max1;
 
+  const snap = force || initSnap;
   const hadFading = e.fadingCount > 0;
-  let changed = force || e.lastS !== s;
+  let changed = snap || e.lastS !== s;
   let fading = 0;
 
   for (let i = 0; i < count; i++) {
@@ -324,7 +327,7 @@ function updateInstLodItem(e, camPos, force, dt) {
     const t3 = cur >= 3 ? d3 * hys : d3;
     const b = dist < t1 ? 0 : dist < t2 ? max1 : dist < t3 ? max2 : 3;
 
-    if (force) {
+    if (snap) {
       if (cur !== b || prevL[i] !== 255) { changed = true; curL[i] = b; prevL[i] = 255; fadeT[i] = 1; }
     } else {
       if (b !== cur) {
@@ -372,10 +375,10 @@ function updateInstLodItem(e, camPos, force, dt) {
   return true;
 }
 
-export function updateLods(camPos, force = false, dt = 0.05) {
+export function updateLods(camPos, force = false, dt = 0.05, scanStatic = true) {
   if (!instLodList.length) return;
   if (instLodDirty) { force = true; instLodDirty = false; }
-  // Cập nhật mỗi khung cho các ô đang có crossfade 262 ms, các ô tĩnh xoay vòng 25%/khung
+  // Cập nhật mỗi khung cho các ô đang có crossfade 262 ms; ô tĩnh chỉ quét xoay vòng khi scanStatic=true (0,2 s/nhịp)
   for (let i = instLodList.length - 1; i >= 0; i--) {
     const e = instLodList[i];
     if (e.fadingCount > 0 && !force) {
@@ -385,6 +388,7 @@ export function updateLods(camPos, force = false, dt = 0.05) {
       }
     }
   }
+  if (!force && !scanStatic) return;
   const n = force ? instLodList.length : Math.min(instLodList.length, Math.max(4, Math.ceil(instLodList.length / 4)));
   for (let k = 0; k < n && instLodList.length; k++) {
     if (instLodCur >= instLodList.length) instLodCur = 0;
