@@ -4,6 +4,7 @@
 //   ctx.slice(gen)          → chạy generator (`function*` có `yield` giữa các bước) theo ngân sách khung; trả Promise khi xong.
 //   ctx.prewarm(obj, full)  → biên dịch shader + tải texture lên GPU cho vật CHƯA vẽ lần nào (dần dần, ~20 vật/lượt) TRƯỚC khi hiện
 //                             → không khựng lần đầu vật vào khung hình. full: xét lại mọi vật (đổi đèn đêm/bóng → biến thể shader mới).
+import * as THREE from 'three';
 import { CFG } from './config.js';
 
 export function createSmooth(ctx) {
@@ -14,22 +15,77 @@ export function createSmooth(ctx) {
   // vẽ 2 khung dưới màn chuyển (shader bóng đổ/biến thể còn lại biên dịch lúc vẽ) rồi mới cho mở màn
   ctx.settle = () => ctx.yieldFrame().then(ctx.yieldFrame);
   ctx.slice = gen => new Promise((res, rej) => { const step = () => { try { const r = gen.next(); if (r.done) res(r.value); else q.unshift(step); } catch (e) { rej(e); } }; q.push(step); });
-  const seenTex = new WeakMap(), texKeys = new WeakMap(), one = [null], isDraw = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
+  const seenTex = new WeakMap(), texKeys = new WeakMap(), shWarmed = new WeakSet(), one = [null], isDraw = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
+  const emptySc = new THREE.Scene(), shDepthCache = new Map(); let shFallback = null;
+  const SH_SIDE = [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide];
+  const shadowMatFor = (o, mt) => {
+    if (o.customDepthMaterial) return o.customDepthMaterial;
+    // khớp perf.js:52-55 (không array, không alphaTest/displacement → MeshDepthMaterial mặc định FrontSide)
+    if ((o.isInstancedMesh || o.isSkinnedMesh) && !Array.isArray(o.material) && !(mt.alphaTest > 0) && !mt.alphaMap && !mt.displacementMap) {
+      let dm = shDepthCache.get('perf');
+      if (!dm) { dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); shDepthCache.set('perf', dm); }
+      return dm;
+    }
+    const side = mt.shadowSide !== null && mt.shadowSide !== undefined ? mt.shadowSide : SH_SIDE[mt.side ?? 0];
+    const hasAlpha = !!(mt.alphaTest > 0 && (mt.map || mt.alphaMap));
+    const hasDisp = !!(mt.displacementMap && mt.displacementScale !== 0);
+    const k = `${side}|${hasAlpha ? mt.alphaTest : 0}|${hasAlpha && mt.map ? mt.map.id : 0}|${hasAlpha && mt.alphaMap ? mt.alphaMap.id : 0}|${hasDisp ? mt.displacementMap.id : 0}`;
+    let dm = shDepthCache.get(k);
+    if (!dm) {
+      dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side });
+      if (hasAlpha) { dm.alphaTest = mt.alphaTest; dm.map = mt.map || null; dm.alphaMap = mt.alphaMap || null; }
+      if (hasDisp) { dm.displacementMap = mt.displacementMap; dm.displacementScale = mt.displacementScale; dm.displacementBias = mt.displacementBias; }
+      shDepthCache.set(k, dm);
+    }
+    return dm;
+  };
   // tải 1 texture lên GPU ngay (lượt rảnh) nếu ảnh đổi mà GPU còn bản cũ (biển chữ canvas thu nhỏ, ảnh model mới nạp) → lần vẽ đầu không phải chờ
   ctx.upload = t => { const R = ctx.renderer; if (t && t.version > 0 && R.properties.get(t).__version !== t.version) R.initTexture(t); };
   ctx.prewarm = (root = ctx.scene, full = false) => {
-    const R = ctx.renderer, P = R.properties, objs = [], mats = new Set(), texs = [];
-    root.traverse(o => { if (!isDraw(o) || !o.material) return; let need = full;
+    const R = ctx.renderer, P = R.properties, objs = [], shCand = [], mats = new Set(), texs = [], fullSeen = full ? new Set() : null;
+    root.traverse(o => { if (!isDraw(o) || !o.material) return; let need = false;
       const ms = Array.isArray(o.material) ? o.material : (one[0] = o.material, one);
-      for (const m of ms) { if (!P.get(m).currentProgram) need = true;
-        let ks = texKeys.get(m); if (!ks) { ks = []; for (const k in m) { const v = m[k]; if (v && v.isTexture) ks.push(k); } texKeys.set(m, ks); }   // khoá texture của vật liệu: tìm 1 lần
-        for (const k of ks) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture && v.version > 0 && seenTex.get(v) !== v.version && P.get(v).__version !== v.version) { seenTex.set(v, v.version); texs.push(v); } } }
-      if (need) objs.push(o); });
+      for (const m of ms) {
+        if (!P.get(m).currentProgram) need = true;
+        else if (fullSeen) {
+          const g = o.geometry, a = g && g.attributes, vk = m.id + (o.isInstancedMesh ? 'i' : o.isSkinnedMesh ? 's' : 'm') + (o.receiveShadow ? 'r' : '') + (o.castShadow ? 'c' : '') + (a && a.uv ? 'u' : '') + (a && a.color ? a.color.itemSize : 0);
+          if (!fullSeen.has(vk)) { fullSeen.add(vk); need = true; }
+        }
+        let ks = texKeys.get(m); if (!ks) { ks = []; for (const k in m) { const v = m[k]; if (v && v.isTexture) ks.push(['p', k]); } if (m.uniforms) for (const k in m.uniforms) { const u = m.uniforms[k]; if (u && u.value && u.value.isTexture) ks.push(['u', k]); } texKeys.set(m, ks); }   // khoá texture của vật liệu + uniforms (MToon/ShaderMaterial)
+        for (const [kind, k] of ks) { const v = kind === 'u' ? (m.uniforms[k] && m.uniforms[k].value) : m[k]; if (v && v.isTexture && !v.isRenderTargetTexture && v.version > 0 && seenTex.get(v) !== v.version && P.get(v).__version !== v.version) { seenTex.set(v, v.version); texs.push(v); } } }
+      if (need) objs.push(o);
+      if (o.castShadow && !shWarmed.has(o)) { shWarmed.add(o); shCand.push(o); }
+      if (o.isSkinnedMesh && o.skeleton && !o.skeleton.boneTexture && o.skeleton.computeBoneTexture) o.skeleton.computeBoneTexture(); });
     return new Promise(res => {
       for (let i = 0; i < objs.length; i += 21) { const part = objs.slice(i, i + 21), it = f => part.forEach(f);
-        q.push(() => { const post = ctx.post, rt = R.getRenderTarget(); if (post) R.setRenderTarget(post.composer.readBuffer);   // đúng biến thể (vẽ vào render target hậu kỳ)
+        q.push(() => { const post = ctx.post, rt = R.getRenderTarget(); if (post) R.setRenderTarget(post.direct ? null : post.composer.readBuffer);   // đúng biến thể (render target đang vẽ: trực tiếp hoặc hậu kỳ)
           try { for (const m of R.compile({ traverse: it, traverseVisible: it }, ctx.camera, ctx.scene)) mats.add(m); } catch (e) {} R.setRenderTarget(rt); }); }
-      for (const t of texs) q.push(() => ctx.upload(t));   // 1 texture/lượt (ảnh lớn ~ vài ms)
+      const sun = ctx.sky && ctx.sky.sun, shOn = R.shadowMap && R.shadowMap.enabled && sun && sun.castShadow;
+      const shMap = shOn ? (sun.shadow && sun.shadow.map || (shFallback ||= new THREE.WebGLRenderTarget(1, 1))) : null;
+      if (shMap && shCand.length) {
+        const shSeen = new Set(), shProxies = [];
+        for (const o of shCand) {
+          const ms = Array.isArray(o.material) ? o.material : (one[0] = o.material, one);
+          const ma = o.geometry && o.geometry.morphAttributes;
+          const mSig = (ma && ma.position ? ma.position.length : 0) + (ma && ma.normal ? 'n' : '') + (ma && ma.color ? 'c' : '');
+          for (const mt of ms) {
+            if (!mt) continue;
+            const dm0 = shadowMatFor(o, mt);
+            const sk = dm0.id + '|' + (o.isSkinnedMesh ? 's' : o.isInstancedMesh ? 'i' : 'm') + '|' + mSig;
+            if (shSeen.has(sk)) continue; shSeen.add(sk);
+            const dm = dm0.clone(); dm.map = dm0.map; dm.alphaMap = dm0.alphaMap; dm.displacementMap = dm0.displacementMap;
+            const pm = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, dm) : o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, dm, o.count) : new THREE.Mesh(o.geometry, dm);
+            if (o.isSkinnedMesh && o.skeleton) { pm.skeleton = o.skeleton; pm.bindMatrix.copy(o.bindMatrix); pm.bindMatrixInverse.copy(o.bindMatrixInverse); }
+            if (o.morphTargetInfluences) { pm.morphTargetInfluences = o.morphTargetInfluences; pm.morphTargetDictionary = o.morphTargetDictionary; }
+            shProxies.push(pm);
+          }
+        }
+        if (shProxies.length) q.push(() => {
+          const rt = R.getRenderTarget(), it = f => shProxies.forEach(f); R.setRenderTarget(shMap);
+          try { for (const m of R.compile({ traverse: it, traverseVisible: it }, sun.shadow.camera, emptySc)) mats.add(m); } catch (e) {} R.setRenderTarget(rt);
+        });
+      }
+      for (const t of texs) { if (t.image && typeof t.image.decode === 'function') t.image.decode().catch(() => {}); q.push(() => ctx.upload(t)); }   // giải mã ảnh nền + 1 texture/lượt
       // ép liên kết TỪNG shader một mỗi lượt (getUniforms → three kiểm tra trạng thái liên kết): không có KHR_parallel_shader_compile thì việc chờ
       //   liên kết dồn hết vào khung vẽ đầu tiên (đo: 1,2 s khi vào Học viện); có thì chờ GPU xong (isReady) rồi mới lấy → không chặn
       q.push(() => { for (const m of mats) { const link = () => { const pg = P.get(m).currentProgram; if (!pg) { mats.delete(m); if (!mats.size) res(); return; } if (!pg.isReady()) { setTimeout(() => q.push(link), 16); return; } pg.getUniforms(); mats.delete(m); if (!mats.size) res(); }; q.push(link); } if (!mats.size) res(); });
@@ -40,7 +96,7 @@ export function createSmooth(ctx) {
     update() {
       if (waiters.length) { const w = waiters.splice(0); for (const r of w) r(); }
       if (!q.length) return;
-      const t0 = performance.now(), B = ctx.veiled || (ctx.loading && ctx.loading.veil) ? 55 : BUDGET;   // màn chuyển/màn tải đang che: không ai thấy khựng → làm nhanh
+      const t0 = performance.now(), B = ctx.veiled || (ctx.loading && ctx.loading.veil) ? 25 : BUDGET;   // màn chuyển/màn tải đang che: làm nhanh nhưng không vượt ngưỡng 50ms
       while (q.length && performance.now() - t0 < B) { const fn = q.shift(); try { fn(); } catch (e) { console.error('smooth', e); } }
     },
     get pending() { return q.length; },   // ocean.js: còn việc → chưa vẽ dưới màn chuyển

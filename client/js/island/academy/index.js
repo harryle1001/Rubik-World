@@ -189,8 +189,12 @@ export function createAcademy(ctx) {
     guide.build(); yield; ext.build(); yield; broom.build(); yield; life.build(); yield;
     for (const x of v3) { x.build(); yield; }
     if (!planted) { plantIsland(ctx); planted = true; }
-    applyBaked('academy', I.group);
-    isle = I; if (ctx.prewarm) return ctx.prewarm();   // biên dịch shader/tải texture phần mới (chia khung) trước khi tới gần
+    I.group.visible = false;
+    ctx.weather && ctx.weather.patchGrounds && ctx.weather.patchGrounds(I.group);
+    isle = I;   // đặt ngay để collide/groundExtra thấy isle; chỉ giấu hình tới khi nướng sáng & prewarm xong
+    return applyBaked('academy', I.group)
+      .then(() => ctx.prewarm ? ctx.prewarm() : null)
+      .then(() => { I.group.visible = true; });   // biên dịch shader/tải texture phần mới (chia khung) trước khi hiện
   }
   function stream() {
     const p = ferry.riding || (ctx.aircraft && ctx.aircraft.flying) ? ctx.camera.position : player.pos;

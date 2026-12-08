@@ -6,7 +6,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { toonify, gradientMap } from './style.js';
+import { toonify, gradientMap, instancedTwin } from './style.js';
 import { texPlugin } from './gltf-tex.js';
 
 const draco = new DRACOLoader().setDecoderPath('/lib/three/examples/jsm/libs/draco/gltf/');
@@ -32,15 +32,23 @@ export async function scatterModel(scene, name, transforms, cell = 0) {
   for (const t of transforms) { const k = cell ? Math.floor(t[0] / cell) + ',' + Math.floor(t[2] / cell) : 0; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
   const out = [], o = new THREE.Object3D(), parts = [];
   src.traverse(m => { if (m.isMesh) parts.push(m); });
+  const created = [];
   for (const mesh of bakeParts(name, parts)) {
     if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
     const r0 = mesh.geometry.boundingSphere.radius * mesh.matrixWorld.getMaxScaleOnAxis();
+    const mat = !Array.isArray(mesh.material) ? instancedTwin(mesh.material) : mesh.material;
     for (const list of groups.values()) {
-      const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, list.length); let sMax = 0;
+      const im = new THREE.InstancedMesh(mesh.geometry, mat, list.length); let sMax = 0;
       list.forEach(([x, y, z, s, ry], i) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix.clone().multiply(mesh.matrixWorld)); sMax = Math.max(sMax, s); });
-      im.castShadow = im.receiveShadow = true; im.userData.itemR = r0 * sMax; im.computeBoundingSphere(); im.name = 'scatter-' + name; scene.add(im); out.push(im);
+      im.castShadow = im.receiveShadow = true; im.userData.itemR = r0 * sMax; im.computeBoundingSphere(); im.name = 'scatter-' + name; created.push(im); out.push(im);
     }
   }
+  const isl = typeof window !== 'undefined' && window.__island;
+  if (created.length && isl && isl.warmed && isl.prewarm) {
+    const tmp = new THREE.Group(); for (const im of created) tmp.add(im);
+    await isl.prewarm(tmp);
+  }
+  for (const im of created) scene.add(im);
   return out;
 }
 
