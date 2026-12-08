@@ -39,13 +39,15 @@ export function createWorldMap(ctx) {
 #bMap{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:42px;padding:0;font-size:20px;z-index:26}
 body.rs-modal #bMap{display:none}
 #minimapBox{position:fixed;z-index:26;top:max(8px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 68px);display:flex;flex-direction:row-reverse;align-items:flex-start;gap:5px;pointer-events:none}
-#minimapBtn{pointer-events:auto;width:89px;height:89px;padding:0;margin:0;border:0;border-radius:50%;background:#140f22c8;box-shadow:0 3px 13px #0006;cursor:pointer;overflow:hidden;flex:none}
+#minimapBtn{pointer-events:auto;width:89px;height:89px;min-width:44px;min-height:44px;padding:0;margin:0;border:0;border-radius:50%;background:#140f22c8;box-shadow:0 3px 13px #0006;cursor:pointer;overflow:hidden;flex:none}
 #minimapCv{display:block;width:100%;height:100%;border-radius:50%}
 #minimapToggle{pointer-events:auto;width:30px;height:30px;padding:0;margin:0;border-radius:50%;border:1px solid #ffffff48;background:#140f22b8;color:#fff3d6;font:800 15px/1 system-ui;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px #0005;flex:none}
 body.minimap-off #minimapToggle{width:34px;height:34px;font-size:17px}
-@media (max-width:700px) and (orientation:portrait){#minimapBox{top:calc(max(8px,env(safe-area-inset-top)) + 42px);right:max(8px,env(safe-area-inset-right));flex-direction:column;align-items:flex-end;gap:4px}#minimapBtn{width:68px;height:68px}#minimapToggle{width:34px;height:34px;font-size:16px}}
-@media (max-height:500px) and (orientation:landscape){#minimapBox{top:max(8px,env(safe-area-inset-top));right:calc(max(8px,env(safe-area-inset-right)) + 42px);flex-direction:row-reverse;align-items:flex-start;gap:4px}#minimapBtn{width:68px;height:68px}#minimapToggle{width:32px;height:32px;font-size:15px}}
-@media (pointer:coarse) and (min-width:701px) and (min-height:501px){#minimapBtn{width:68px;height:68px}#minimapToggle{width:34px;height:34px}}`;
+@media (min-width:701px) and (min-height:501px){body.minimap-off #minimapBox{right:calc(max(8px,env(safe-area-inset-right)) + 44px)}}
+@media (max-width:700px) and (orientation:portrait){#minimapBox{top:calc(max(8px,env(safe-area-inset-top)) + 42px);right:max(8px,env(safe-area-inset-right));flex-direction:column;align-items:flex-end;gap:4px}#minimapBtn{width:68px;height:68px}#minimapToggle{min-width:44px;min-height:44px;width:44px;height:44px;font-size:18px}}
+@media (max-height:500px) and (orientation:landscape){#minimapBox{top:max(4px,env(safe-area-inset-top));right:calc(max(8px,env(safe-area-inset-right)) + 42px);flex-direction:row-reverse;align-items:flex-start;gap:4px}#minimapBtn{width:68px;height:68px}#minimapToggle{min-width:44px;min-height:44px;width:44px;height:44px;font-size:18px}}
+@media (pointer:coarse){#minimapToggle{min-width:44px;min-height:44px;width:44px;height:44px;font-size:18px}}
+@media (pointer:coarse) and (min-width:701px) and (min-height:501px){#minimapBtn{width:68px;height:68px}}`;
   document.head.appendChild(css);
   const root = document.createElement('div'); root.id = 'wmap'; root.hidden = true;
   root.innerHTML = `<canvas></canvas><div class="bar">
@@ -81,15 +83,17 @@ body.minimap-off #minimapToggle{width:34px;height:34px;font-size:17px}
   chips.forEach(b => b.onclick = () => { opts[b.dataset.k] = !opts[b.dataset.k]; if (b.dataset.k === 'near' && opts.near) focusMe(4); try { localStorage.setItem(OPT_KEY, JSON.stringify(opts)); } catch (e) {} syncChips(); tip = null; });
   syncChips();
 
-  // ---------- Ảnh nền (vẽ dần qua ctx.idle khi trường sẵn sàng; vẽ ngay nếu người chơi mở bản đồ M trước) ----------
-  const base = document.createElement('canvas'); let baseTown = false, baseDone = false, baseSt = null, baseIdleQueued = false;
+  // ---------- Ảnh nền (vẽ dần vào canvas tạm qua ctx.idle rồi mới đổi sang base, tránh xoá trắng minimap khi vẽ lại) ----------
+  const base = document.createElement('canvas'); let baseTown = false, baseDone = false, baseDirty = false, baseGen = 0, baseSt = null, baseIdleQueued = false;
+  const needsBase = () => !baseDone || baseDirty || (!baseTown && !!(ctx.school && ctx.school.RS));
   function startBase() {
     const W = Math.round((B.x1 - B.x0) * PPM), H = Math.round((B.z1 - B.z0) * PPM);
-    base.width = W; base.height = H;
-    const b = base.getContext('2d'), img = b.createImageData(W, H), land = new Uint8Array(W * H);
-    baseSt = { W, H, b, img, d: img.data, land, py: 0, RS: ctx.school && ctx.school.RS, rgb: {} };
+    const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+    const b = tmp.getContext('2d'), img = b.createImageData(W, H), land = new Uint8Array(W * H);
+    baseSt = { cv: tmp, W, H, b, img, d: img.data, land, py: 0, RS: ctx.school && ctx.school.RS, rgb: {} };
   }
   function stepBase(rows) {
+    if (baseSt && !baseSt.RS && ctx.school && ctx.school.RS) baseSt = null;
     if (!baseSt) startBase();
     const s = baseSt, { W, H, b, img, d, land, RS, rgb } = s;
     const hex = h => rgb[h] || (rgb[h] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
@@ -149,20 +153,21 @@ body.minimap-off #minimapToggle{width:34px;height:34px;font-size:17px}
     // sàn gỗ, bến nổi (làng nổi trên biển)
     b.fillStyle = '#b07f4e'; b.strokeStyle = '#6b4a2b'; b.lineWidth = 1;
     for (const k of ctx.decks || []) { if (ctx.destiny && ctx.destiny.mapHide(k.x0, k.z0, 1)) continue; const r = [(k.x0 - B.x0) * PPM, (k.z0 - B.z0) * PPM, (k.x1 - k.x0) * PPM, (k.z1 - k.z0) * PPM]; b.fillRect(...r); b.strokeRect(...r); }
-    baseTown = !!RS; baseDone = true; baseSt = null;
+    if (base.width !== W || base.height !== H) { base.width = W; base.height = H; }
+    base.getContext('2d').drawImage(s.cv, 0, 0);
+    baseTown = !!RS; baseDone = true; baseDirty = false; baseGen++; baseSt = null;
     return true;
   }
-  function buildBase() { if (baseSt && !baseSt.RS && ctx.school && ctx.school.RS) baseSt = null; while (!stepBase(9999)) {} }
+  function buildBase() { while (!stepBase(9999)) {} }
   function pumpBg() {
     baseIdleQueued = false;
     if (open) return;
-    if (!baseDone || (!baseTown && ctx.school && ctx.school.RS)) {
-      if (!baseSt) startBase();
+    if (needsBase()) {
       stepBase(34);
     } else if (outRow < outer.height) {
       buildOuter(13);
     }
-    if ((!baseDone || (!baseTown && ctx.school && ctx.school.RS) || outRow < outer.height) && ctx.idle) {
+    if ((needsBase() || outRow < outer.height) && ctx.idle) {
       baseIdleQueued = true; ctx.idle(pumpBg);
     }
   }
@@ -271,7 +276,7 @@ body.minimap-off #minimapToggle{width:34px;height:34px;font-size:17px}
     document.body.classList.toggle('map-on', v);
     if (v) {
       ctx.sfx && ctx.sfx('ui');
-      if (!baseDone || (!baseTown && ctx.school && ctx.school.RS)) buildBase();
+      if (needsBase()) buildBase();
       placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né
       focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
     } else ctx.player.frozen = frozenBefore;
@@ -323,7 +328,7 @@ body.minimap-off #minimapToggle{width:34px;height:34px;font-size:17px}
     if (miniCv.width !== pw || miniCv.height !== pw) { miniCv.width = pw; miniCv.height = pw; }
     lastMini.w = 0;
   };
-  const lastMini = { x: 1e9, z: 1e9, yaw: 1e9, rot: 1e9, tx: 1e9, tz: 1e9, base: false, town: false, outRow: -1, w: 0, poiH: -1 };
+  const lastMini = { x: 1e9, z: 1e9, yaw: 1e9, rot: 1e9, tx: 1e9, tz: 1e9, gen: -1, outRow: -1, w: 0, poiH: -1 };
   syncMiniSize();
   addEventListener('resize', syncMiniSize);
 
@@ -363,7 +368,7 @@ body.minimap-off #minimapToggle{width:34px;height:34px;font-size:17px}
     const cl = document.body.classList;
     if (cl.contains('rs-modal') || cl.contains('mg-on') || cl.contains('st-cut')) return;
     const p = ctx.player && ctx.player.pos; if (!p) return;
-    if (ctx.warmed && ctx.school && ctx.school.ready && !baseIdleQueued && (!baseDone || (!baseTown && ctx.school.RS) || outRow < outer.height)) {
+    if (ctx.warmed && ctx.school && ctx.school.ready && !baseIdleQueued && (needsBase() || outRow < outer.height)) {
       baseIdleQueued = true; ctx.idle ? ctx.idle(pumpBg) : pumpBg();
     }
     if ((poiT -= dt) <= 0 || Math.abs(p.x - poiLastX) > 8 || Math.abs(p.z - poiLastZ) > 8) {
@@ -376,11 +381,11 @@ body.minimap-off #minimapToggle{width:34px;height:34px;font-size:17px}
     for (let i = 0; i < nearPoiN; i++) poiH = (poiH * 31 + Math.round(nearPois[i].x) + Math.round(nearPois[i].z) * 7) | 0;
     if (lastMini.w === miniW && Math.abs(p.x - lastMini.x) < 0.35 && Math.abs(p.z - lastMini.z) < 0.35 &&
         Math.abs(yaw - lastMini.yaw) < 0.015 && Math.abs(rot - lastMini.rot) < 0.02 &&
-        tx === lastMini.tx && tz === lastMini.tz && baseDone === lastMini.base && baseTown === lastMini.town &&
+        tx === lastMini.tx && tz === lastMini.tz && baseGen === lastMini.gen &&
         poiH === lastMini.poiH &&
         (outRow === lastMini.outRow || (outRow < outer.height && outRow - lastMini.outRow < 52))) return;
     lastMini.x = p.x; lastMini.z = p.z; lastMini.yaw = yaw; lastMini.rot = rot;
-    lastMini.tx = tx; lastMini.tz = tz; lastMini.base = baseDone; lastMini.town = baseTown; lastMini.outRow = outRow; lastMini.w = miniW; lastMini.poiH = poiH;
+    lastMini.tx = tx; lastMini.tz = tz; lastMini.gen = baseGen; lastMini.outRow = outRow; lastMini.w = miniW; lastMini.poiH = poiH;
 
     const S = miniW, half = S * 0.5, ringW = S > 75 ? 11 : 9, mapR = half - ringW, mZoom = S > 75 ? 0.38 : 0.32;
     const worldR = (mapR / mZoom) * 1.45, cosY = Math.cos(yaw), sinY = Math.sin(yaw);
@@ -530,5 +535,5 @@ body.minimap-off #minimapToggle{width:34px;height:34px;font-size:17px}
     g.restore(); text('B', X, Y - 40, 13, '#fff3d6'); text('Đ', X + 40, Y, 12); text('N', X, Y + 40, 12); text('T', X - 40, Y, 12);
   }
 
-  return { update, toggle, get open() { return open; }, redraw() { baseDone = false; baseSt = null; baseTown = false; lastMini.w = 0; } };
+  return { update, toggle, get open() { return open; }, redraw() { if (!base.width) baseDone = false; else baseDirty = true; baseSt = null; baseTown = false; lastMini.w = 0; } };
 }
