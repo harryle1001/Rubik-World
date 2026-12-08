@@ -22,6 +22,8 @@ const sustainedMs = 65000; // Cùng thời lượng lượt đi dài của bot 2
 const configs = [
   ['pixel7-doc', devices['Pixel 7']],
   ['pixel7-ngang', { ...devices['Pixel 7'], viewport: { width: 915, height: 412 } }],
+  ['mobile-doc', { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } }],
+  ['mobile-ngang', { ...devices['Pixel 7'], viewport: { width: 844, height: 390 } }],
   ['may-tinh', { viewport: { width: 1366, height: 768 } }],
 ];
 const report = {};
