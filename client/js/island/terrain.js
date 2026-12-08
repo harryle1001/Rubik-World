@@ -222,7 +222,7 @@ export function createTerrain(scene) {
   // Mỗi loại = 1 InstancedMesh "gần" (model đủ chi tiết, đổ bóng nếu là cây) + 1 InstancedMesh "xa" (bản LOD ít tam giác, không đổ bóng).
   // Chia lại gần/xa/ẩn khi người chơi đi > 3 m hoặc camera quay > 0,21 rad: chỉ giữ vật trong hình nón nhìn của camera
   // (+ vòng 13 m quanh người chơi cho bóng đổ) → không vẽ cây sau lưng, kể cả ở pass bóng; số draw call không đổi.
-  const lodSets = [], KS = {}, BOOT_NAT = new Set(['oak', 'fat', 'round', 'phuong', 'rockL', 'bush', 'flowers', 'tuft']), deferredNat = [];
+  const lodSets = [], KS = {}, BOOT_NAT = new Set(['oak', 'fat', 'round', 'phuong']), deferredNat = [];
   let natureReady = false;
   const NAT = { add: (k, l) => addNature(k, l), skip: null, relayout: () => { for (const S of lodSets) S.relayout(S.last); } };
   const pick = a => a[Math.floor(rand() * a.length)];

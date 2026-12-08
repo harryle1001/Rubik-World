@@ -83,7 +83,10 @@ export function createNet(ctx) {
       o.to.set(x, y, z); o.r = r; o.s = sp; o.t = 0; o.age = 0; o.recv = now;
       o.tr = tc >= 0 && tc !== undefined ? { c: tc, x: tx, z: tz, st: tst } : null; });   // đang trên Tàu Pha Lê: toạ độ cục bộ toa
   };
-  s.onerror = setStatus; document.head.appendChild(s); setStatus();
+  s.onerror = setStatus; setStatus();
+  let connectedOnce = false;
+  net.connect = () => { if (connectedOnce) return; connectedOnce = true; document.head.appendChild(s); };
+  setTimeout(net.connect, 7000);
   net.reconnect = () => { if (!sock) return; sock.disconnect(); sock.connect(); };
   net.onHello = f => { (net._hello = net._hello || []).push(f); if (net.info) f(net.info); };
 

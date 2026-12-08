@@ -8,6 +8,7 @@ import { ACADEMY } from '../layout.js';
 import { Batch } from './geo.js';
 import { matV, mat } from '../sample/palette.js';
 import { BASE_Y as BASE, C, F, S, R_BOUND, heightAt as acadH, toWorld, toLocal, quayY, RUNWAY, QUAY, DOCK, ISLE, isleDist, CASTLE as CASTLE_BOX } from './plan.js';
+import { OY as INT_OY, FH as INT_FH } from './interior/plan.js';
 import { applyBaked } from '../baked.js';
 import { createFar } from './far.js';
 import { createFerry } from './ferry.js';
@@ -110,9 +111,19 @@ export function createAcademy(ctx) {
   };
   const interior = {
     get inside() { return !!(realInterior && realInterior.inside); },
+    get level() { return realInterior ? realInterior.level : null; },
+    get loaded() { return !!(realInterior && realInterior.loaded); },
     enter(id) { return ensureModules().then(() => realInterior && realInterior.enter(id)); },
     leave(id) { return realInterior && realInterior.leave(id); },
     anchor(id) { return realInterior ? realInterior.anchor(id) : null; },
+    byKind(kind, k) { return realInterior ? realInterior.byKind(kind, k) : []; },
+    attach(id, obj) { return realInterior ? realInterior.attach(id, obj) : obj; },
+    detach(id) { if (realInterior) realInterior.detach(id); },
+    onFloorBuilt(fn) { if (realInterior) realInterior.onFloorBuilt(fn); },
+    toWorld(x, z, k = 0) { return realInterior ? realInterior.toWorld(x, z, k) : [C[0] - 44.5 + x, INT_OY + k * INT_FH, C[1] - 27.5 + z]; },
+    floorsInfo() { return realInterior ? realInterior.floorsInfo() : []; },
+    secrets() { return realInterior ? realInterior.secrets() : []; },
+    get shaft() { return realInterior ? realInterior.shaft : null; },
     get anchors() { return realInterior ? realInterior.anchors : {}; },
     update(dt) { if (realInterior) realInterior.update(dt); },
   };
