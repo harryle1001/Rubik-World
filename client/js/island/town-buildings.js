@@ -11,7 +11,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toon, addOutline, outlineInstMat, gradientMap } from './style.js';
 import { BLOCKS, EXTRA, blockOf2D, SPAWN, WORLD, PHI, ISLAND_R, ZONES_N, zoneAngle, LOTS, LOTS_N, HOUSE_LOTS, GARDEN_LOTS, lotToWorld, HOUSE_W, HOUSE_D, HOUSE_V1, LOT_W, LOT_L, LOT_BACK,
   RING_ROAD_R, ROAD_W, RADIALS, LAGOON, MEADOWS, lotAt, landDist, pathDist, PATH_W, blocked, houseAt, roadDist, lagoonDist, shops5At } from './layout.js';
-import { Batch, DetailGrid, createLife, detailMats, shadowCells } from './decor.js';
+import { Batch, DetailGrid, createLife, detailMats, shadowCells, splitCells } from './decor.js';
+import { CFG } from './config.js';
 import { buildSchoolZone, rubikCube as rubikCubeReal } from './zone-school.js';
 import { buildZoneEast } from './zone-east.js';
 import { buildExtraZones, buildBoats, placePalms, placeKitCells } from './zone-extra.js';
@@ -256,17 +257,66 @@ export function buildTownArchitecture(ctx, RS, env) {
   const zen = buildZen({ ctx, low });   // rừng thiền quanh Đền Tri Thức (zone-zen.js)
   for (const [id, f] of [['I', detailI], ['zen', detailZen]]) { try { f(ctx, scene, { Y }); } catch (e) { console.warn('[detail ' + id + ']', e); } }   // lớp chi tiết đợt 2 của khu I + Rừng Thiền (sau khi zen đã đăng ký collider)
   // ================= XUẤT RA SCENE =================
-  const mat = toon('#ffffff', { vertexColors: true }), out = [...extraMeshes];
+  const mat = toon('#ffffff', { vertexColors: true }), out = [...extraMeshes], far = [];
+  const pushFar = m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const c = m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); far.push({ m, c, r: m.geometry.boundingSphere.radius }); };
+  const dropFar = m => { const i = far.findIndex(q => q.m === m); if (i >= 0) far.splice(i, 1); };
   const gB = new THREE.Group(); gB.name = 'zone-B'; scene.add(gB);
   const BK = new Set(['dalat', 'lakes', 'hills', 'farm']);
   const B_ZONES = { homes: 'town-homes', parks: 'town-parks', npark: 'town-npark', eastC: 'zone-C', eastD: 'zone-D', E: 'zone-E', F: 'zone-F', G: 'zone-G', H: 'zone-H' };
-  for (const k of Object.keys(B)) {
-    const m = B[k].mesh(ARCH_K.has(k) ? archMat({ ground: Y, stone: !'EGH'.includes(k) || k.length > 1 }) : mat, k !== 'ground');
-    if (!m) continue;
-    if (k !== 'ground') addOutline(m); shadowCells(m); (BK.has(k) ? gB : scene).add(m); out.push(m);
-    if (B_ZONES[k]) applyBaked(B_ZONES[k], m);
+  const DROOF = ['#b9502f', '#d9683f', '#4a6fa5', '#8a4a3a', '#5f8a5a', '#c4452f', '#6b5a8a'];
+  const DSTYLE = [{ floors: 2, steep: 2.0 }, { floors: 2, steep: 1.7, hip: true }, { floors: 1, steep: 2.4 }, { floors: 2, steep: 2.6 }];
+  const dalatHouses = (north && north.data && north.data.DALAT ? north.data.DALAT : []).map(h => {
+    const w = h.w * S, d = h.h * S, st = DSTYLE[h.style % 4], hh = 1.9 * st.floors;
+    return { x: X3(h.x) + w / 2, z: Z3(h.y) + d / 2, w, d, hh, steep: st.steep, hip: !!st.hip, wall: h.wall, roof: DROOF[h.idx % DROOF.length] };
+  });
+  function finalizeBatch(m, k, isShadow, tgt) {
+    const cellSz = k === 'dalat' ? 55 : (k === 'homes' || k === 'parks' || k === 'eastC' || k === 'eastD') ? 55 : 89;
+    const parts = splitCells(m, cellSz, k === 'dalat' ? 10 : 34);
+    const addPart = (part, replace) => {
+      part.userData.noSplit = true;
+      if (k !== 'ground' && k !== 'parks') addOutline(part);
+      if (isShadow) shadowCells(part, 55);
+      if (replace) { part.visible = m.visible; tgt.add(part); out.push(part); }
+      let isHlod = false;
+      if (k === 'dalat' && ctx.hlod && dalatHouses.length) {
+        const g0 = part.geometry; if (!g0.boundingBox) g0.computeBoundingBox();
+        const bb = g0.boundingBox, bc = bb.getCenter(new THREE.Vector3()), br = bb.getSize(new THREE.Vector3()).length() * 0.5;
+        const hb = new Batch('dalat-hlod');
+        for (const h of dalatHouses) {
+          if (h.x < bb.min.x - 2 || h.x > bb.max.x + 2 || h.z < bb.min.z - 2 || h.z > bb.max.z + 2) continue;
+          hb.box(h.w, h.hh, h.d, h.x, Y, h.z, h.wall);
+          if (h.hip) hb.hip(h.w + 0.8, h.steep, h.d + 0.8, h.x, Y + h.hh, h.z, h.roof);
+          else hb.prism(h.w + 0.8, h.steep, h.d + 0.8, h.x, Y + h.hh, h.z, h.roof);
+        }
+        const hm = hb.mesh(mat, false);
+        if (hm) {
+          hm.name = 'dalat-hlod-' + part.name; hm.castShadow = false; hm.receiveShadow = true; hm.matrixAutoUpdate = false; hm.visible = false;
+          gB.add(hm); isHlod = true;
+          ctx.hlod.add({ center: bc, radius: br, near: [part], far: [hm], distM: 55, distPC: 89, maxDist: CFG.isMobile ? 210 : 310 });
+        }
+      }
+      if (!isHlod && replace) pushFar(part);
+      else if (isHlod && !replace) dropFar(part);
+    };
+    if (parts.length === 1 && parts[0] === m) addPart(m, false);
+    else {
+      tgt.remove(m); dropFar(m);
+      for (const part of parts) addPart(part, true);
+    }
   }
-  applyBaked('zone-B', gB);
+  const bkPending = [];
+  for (const k of Object.keys(B)) {
+    const isShadow = k !== 'ground' && k !== 'parks';
+    const m = B[k].mesh(ARCH_K.has(k) ? archMat({ ground: Y, stone: !'EGH'.includes(k) || k.length > 1 }) : mat, isShadow);
+    if (!m) continue;
+    m.userData.noSplit = true;
+    const tgt = BK.has(k) ? gB : scene;
+    tgt.add(m); out.push(m); pushFar(m);
+    if (BK.has(k)) bkPending.push([m, k, isShadow, tgt]);
+    else if (B_ZONES[k]) applyBaked(B_ZONES[k], m).then(() => finalizeBatch(m, k, isShadow, tgt));
+    else finalizeBatch(m, k, isShadow, tgt);
+  }
+  applyBaked('zone-B', gB).then(() => { for (const args of bkPending) finalizeBatch(...args); });
   out.push(...SZ.meshes);
   try { out.push(...buildSiteExtras(ctx)); } catch (e) { console.warn('site-extras', e); }
   { const [mb, mg] = detailMats(); DG.build(scene, mb, mg); }
@@ -280,8 +330,8 @@ export function buildTownArchitecture(ctx, RS, env) {
   const inst = (geo, material, list, setM, outline = false, shadow = true) => {
     if (!list.length) return null; const im = new THREE.InstancedMesh(geo, material, list.length);
     list.forEach((q, i) => { const f = setM(q, _o); if (typeof f === 'function') f(q, _o); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); if (q.col) im.setColorAt(i, _c.set(q.col)); });
-    im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.castShadow = shadow; im.receiveShadow = true; scene.add(im); out.push(im);
-    if (outline) { const ol = new THREE.InstancedMesh(geo, outlineInstMat, list.length); ol.instanceMatrix = im.instanceMatrix; ol.frustumCulled = false; ol.raycast = () => {}; scene.add(ol); out.push(ol); }
+    im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.castShadow = shadow; im.receiveShadow = true; if (!shadow) im.userData.noShadow = true; scene.add(im); out.push(im);
+    if (outline) { const ol = new THREE.InstancedMesh(geo, outlineInstMat, list.length); ol.name = 'town-inst-outline'; ol.instanceMatrix = im.instanceMatrix; ol.frustumCulled = false; ol.raycast = () => {}; scene.add(ol); out.push(ol); }
     return im;
   };
   const set = (x, y, z, s, ry = 0) => (q, o) => { o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.set(s, s, s); };
@@ -303,9 +353,12 @@ export function buildTownArchitecture(ctx, RS, env) {
     }
     for (const k of Object.keys(T)) if (T[k].length) ctx.terrain.nature.add(k, T[k]);
   }
-  inst(new THREE.CylinderGeometry(1, 1, 0.04, 7), toon('#4f9a3a'), pads, ([x, z, s]) => set(x, Y + 0.07, z, s, x * 3), false, false);
-  inst(new THREE.ConeGeometry(0.22, 0.4, 5), toon('#ff9ec4'), flowers, ([x, z]) => set(x + 0.1, Y + 0.12, z, 1, 0), false, false);
-  inst(new THREE.ConeGeometry(0.16, 0.42, 4).translate(0, 0.21, 0), toon('#ffffff'), fl.map(([x, z, col]) => ({ x, z, col })), q => set(q.x, Y, q.z, 1, q.x), false, false);
+  const imPads = inst(new THREE.CylinderGeometry(1, 1, 0.04, 7), toon('#4f9a3a'), pads, ([x, z, s]) => set(x, Y + 0.07, z, s, x * 3), false, false);
+  if (imPads) { imPads.name = 'town-pads-inst'; imPads.userData.itemR = 0.8; }
+  const imFlw = inst(new THREE.ConeGeometry(0.22, 0.4, 5), toon('#ff9ec4'), flowers, ([x, z]) => set(x + 0.1, Y + 0.12, z, 1, 0), false, false);
+  if (imFlw) { imFlw.name = 'town-lotus-inst'; imFlw.userData.itemR = 0.35; }
+  const imFl = inst(new THREE.ConeGeometry(0.16, 0.42, 4).translate(0, 0.21, 0), toon('#ffffff'), fl.map(([x, z, col]) => ({ x, z, col })), q => set(q.x, Y, q.z, 1, q.x), false, false);
+  if (imFl) { imFl.name = 'town-flowers-inst'; imFl.userData.itemR = 0.35; }
 
   // cây dừa (model kit, chia ô 70 m) + model kit của 4 khu ven biển; thuyền neo (model kit, nhấp nhô)
   placePalms(ctx.terrain, palms); extra.place(scene);
@@ -313,16 +366,16 @@ export function buildTownArchitecture(ctx, RS, env) {
   for (const [id, f] of [['F', detailF], ['G', detailG], ['H', detailH]]) { try { f(ctx, scene, { isBuilt, Y }); } catch (e) { console.warn('[detail ' + id + ']', e); } }
   const boats = buildBoats(scene, [...boatsDeco.map(([x, z, ry]) => [x, z, ry, 'boat_sail_a', 1.3]), ...extra.boats]);
   // ẩn công trình ở quá xa (sau sương mù) để giữ FPS
-  const far = out.filter(m => m.isMesh && m.geometry && !m.isInstancedMesh).map(m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const c = m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); return { m, c, r: m.geometry.boundingSphere.radius }; });
+  for (const m of out) if (m.isMesh && m.geometry && !m.isInstancedMesh && !far.some(q => q.m === m)) pushFar(m);
   let upT = 0;
   function update(p, t, dt = 0.016) {
     if (ctx.sky) archNight.value = ctx.sky.state.night;   // kính cửa sổ kiến trúc sáng ấm khi đêm (arch-tex.js)
     life.update(t, p); north.update(p, t);
     SZ.update(p, dt);
     boats.update(t); zen.update(p, t, dt);
-    if ((upT -= dt) > 0) return; upT = 0.3; DG.update(p, 60);
-    const fogFar = (scene.fog && scene.fog.far) || 300;
-    for (const q of far) if (!q.m.isInstancedMesh) q.m.visible = q.c.distanceTo(p) - q.r < fogFar + 10;
+    if ((upT -= dt) > 0) return; upT = 0.3; DG.update(p, CFG.isMobile ? 34 : 55);
+    const fogFar = CFG.isMobile ? Math.min((scene.fog && scene.fog.far) || 233, 165) : ((scene.fog && scene.fog.far) || 300) + 10;
+    for (const q of far) if (!q.m.isInstancedMesh) q.m.visible = q.c.distanceTo(p) - q.r < fogFar;
   }
   if (env.debug !== false) console.info('[town-buildings] tam giác mỗi công trình:', budget, '— draw call kiến trúc:', out.length);
   if (!/[?&]nodetail/.test(location.search)) try { buildWorldDetail(ctx, { isBuilt, rnd }); } catch (e) { console.warn('[world-detail]', e); }   // đồ vật đời sống, tiểu cảnh vườn, viền cỏ–cát (world-detail.js)

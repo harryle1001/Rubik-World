@@ -16,25 +16,82 @@ function texKey(map) {                       // nhận dạng ảnh texture bằ
 
 export async function mergeModels(list, root, opts = {}) {
   const names = [...list.keys()], srcs = await Promise.all(names.map(n => (list.get(n).geo ? null : loadModel(n))));
-  const groups = new Map();                   // khoá → { mat, parts: [{ geo, mw, items, base, uvm }] }
-  const add = (key, mat, part) => { if (!groups.has(key)) groups.set(key, { mat, parts: [] }); groups.get(key).parts.push(part); };
+  const groups = new Map();                   // khoá → { mat, cell, tier, parts: [{ geo, mw, items, base, uvm }] }
+  const add = (key, mat, cell, tier, part) => {
+    if (!groups.has(key)) groups.set(key, { mat, cell, tier, parts: [] });
+    groups.get(key).parts.push(part);
+  };
+  const cellOf = opts.cellOf || (opts.cellSize ? (it => `${Math.floor(it.m.elements[12] / opts.cellSize)},${Math.floor(it.m.elements[14] / opts.cellSize)}`) : () => '0');
+  const tierOf = opts.tierOf || (() => 'main');
+  const out = [], M = new THREE.Matrix4(), N = new THREE.Matrix3(), v = new THREE.Vector3(), n = new THREE.Vector3(), uv = new THREE.Vector3(), col = new THREE.Color();
+  const matCache = new Map();
+  const getMat = (gMat, tk, sh) => {
+    const mk = tk + '|' + sh;
+    if (matCache.has(mk)) return matCache.get(mk);
+    let mat;
+    if (gMat) {
+      mat = gMat.clone(); mat.color.set(0xffffff);
+      const t = gMat.map.clone(); t.userData.shared = true; t.offset.set(0, 0); t.repeat.set(1, 1); t.rotation = 0; t.center.set(0, 0); t.updateMatrix(); t.needsUpdate = true; mat.map = t;
+    } else mat = opts.flatMat ? opts.flatMat() : new THREE.MeshLambertMaterial();
+    mat.vertexColors = true;
+    matCache.set(mk, mat);
+    return mat;
+  };
   names.forEach((name, i) => {
-    const L = list.get(name), sh = opts.shadow ? !!opts.shadow(name) : false;
-    if (L.geo) { add('flat' + sh, null, { geo: L.geo, mw: new THREE.Matrix4(), items: L.items, base: new THREE.Color(L.col || '#fff'), sh }); return; }
+    const L = list.get(name), itemsAll = L.geo ? L.items : L, sh = opts.shadow ? !!opts.shadow(name) : false, tier = tierOf(name);
+    const byCell = new Map();
+    for (const it of itemsAll) { const ck = cellOf(it, name); let a = byCell.get(ck); if (!a) byCell.set(ck, a = []); a.push(it); }
+    if (L.geo) {
+      for (const [ck, items] of byCell) add('flat|' + sh + '|' + ck + '|' + tier, null, ck, tier, { name, geo: L.geo, mw: new THREE.Matrix4(), items, base: new THREE.Color(L.col || '#fff'), sh });
+      return;
+    }
     const src = srcs[i]; if (!src) return;
     src.updateMatrixWorld(true);
+    let fitScale = 1;
     if (L.fit) {                              // L.fit = chiều cao mong muốn (m): chuẩn hoá cỡ, đặt đáy model ở gốc, tâm giữa
       const b = new THREE.Box3().setFromObject(src), k = L.fit / Math.max(1e-4, b.max.y - b.min.y), c = b.getCenter(new THREE.Vector3());
       src.position.set(-c.x * k, -b.min.y * k, -c.z * k); src.scale.setScalar(k); src.updateMatrixWorld(true);
+      fitScale = k;
+    }
+    const useInst = opts.instanced && opts.instanced(name, L);
+    if (useInst) {
+      const parentFor = ck => (tier === 'near' && opts.nearRoot ? opts.nearRoot(ck) : opts.cellRoot ? opts.cellRoot(ck) : root);
+      src.traverse(o => {
+        if (!o.isMesh) return;
+        const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+        const baseR = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis();
+        for (const [ck, items] of byCell) {
+          const im = new THREE.InstancedMesh(g, o.material, items.length);
+          let maxS = 0;
+          items.forEach((it, idx) => {
+            M.multiplyMatrices(it.m, o.matrixWorld);
+            im.setMatrixAt(idx, M);
+            if (it.c) im.setColorAt(idx, it.c);
+            const sx = Math.hypot(M.elements[0], M.elements[1], M.elements[2]);
+            const sy = Math.hypot(M.elements[4], M.elements[5], M.elements[6]);
+            const sz = Math.hypot(M.elements[8], M.elements[9], M.elements[10]);
+            maxS = Math.max(maxS, sx, sy, sz);
+          });
+          if (im.instanceColor) im.instanceColor.needsUpdate = true;
+          im.castShadow = sh; im.receiveShadow = true; im.matrixAutoUpdate = false;
+          im.userData.itemR = Math.max(0.15, baseR * (maxS || fitScale));
+          if (!sh) im.userData.noShadow = true;
+          im.name = 'alley-inst-' + name.split('/').pop() + '-' + ck;
+          im.computeBoundingSphere();
+          parentFor(ck).add(im); out.push(im);
+        }
+      });
+      return;
     }
     src.traverse(o => {
       if (!o.isMesh) return;
-      const mat = o.material, map = mat.map;
+      const mat = o.material, map = mat.map, tk = map ? 'tex' + texKey(map) : 'flat';
       let uvm = null; if (map) { map.updateMatrix(); uvm = map.matrix.clone(); }
-      add((map ? 'tex' + texKey(map) : 'flat') + sh, map ? mat : null, { name, geo: o.geometry, mw: o.matrixWorld.clone(), items: L, base: mat.color.clone(), uvm, sh });
+      for (const [ck, items] of byCell) {
+        add(tk + '|' + sh + '|' + ck + '|' + tier, map ? mat : null, ck, tier, { name, tk, geo: o.geometry, mw: o.matrixWorld.clone(), items, base: mat.color.clone(), uvm, sh });
+      }
     });
   });
-  const out = [], M = new THREE.Matrix4(), N = new THREE.Matrix3(), v = new THREE.Vector3(), n = new THREE.Vector3(), uv = new THREE.Vector3(), col = new THREE.Color();
   let t0 = performance.now(); const pause = async () => { if (performance.now() - t0 > 6) { await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); } };   // nhường luồng chính ~6 ms/lượt → gộp hàng nghìn đỉnh không khựng
   for (const [key, G] of groups) {
     await pause();
@@ -64,13 +121,15 @@ export async function mergeModels(list, root, opts = {}) {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(clr, 3));
     if (uvs) geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     geo.setIndex(new THREE.BufferAttribute(idx, 1)); geo.computeBoundingSphere();
-    let mat;
-    if (G.mat) { mat = G.mat.clone(); mat.color.set(0xffffff); const t = G.mat.map.clone(); t.userData.own = 1; t.offset.set(0, 0); t.repeat.set(1, 1); t.rotation = 0; t.center.set(0, 0); t.updateMatrix(); t.needsUpdate = true; mat.map = t; }
-    else mat = opts.flatMat ? opts.flatMat() : new THREE.MeshLambertMaterial();
-    mat.vertexColors = true;
-    const mesh = new THREE.Mesh(geo, mat); mesh.name = 'alley-merged-' + (G.mat ? 'tex' : 'flat') + (G.parts[0].sh ? '-sh' : ''); mesh.userData.models = [...new Set(G.parts.map(p => p.name))];
+    const mat = getMat(G.mat, G.parts[0].tk || 'flat', G.parts[0].sh);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.name = 'alley-merged-' + (G.mat ? 'tex' : 'flat') + (G.parts[0].sh ? '-sh' : '') + (G.tier === 'near' ? '-near' : '') + '-' + G.cell;
+    mesh.userData.models = [...new Set(G.parts.map(p => p.name))];
     mesh.castShadow = G.parts[0].sh; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
-    root.add(mesh); out.push(mesh);
+    if (!G.parts[0].sh) mesh.userData.noShadow = true;
+    if (opts.onMesh) opts.onMesh(mesh, G);
+    const parent = G.tier === 'near' && opts.nearRoot ? opts.nearRoot(G.cell) : opts.cellRoot ? opts.cellRoot(G.cell) : root;
+    parent.add(mesh); out.push(mesh);
   }
   return out;
 }

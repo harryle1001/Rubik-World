@@ -22,8 +22,11 @@ import { shrinkCanvas } from './gltf-tex.js';
 import { updateGlass } from './standard.js';
 
 const HIGH = 21, FOG_HIGH = 1 / Math.sqrt(PHI);   // độ cao coi là "trên cao" (m) · hệ số sương khi bay cao (điện thoại)
-const FAR_K = 89, FAR_MIN = 34, OUTLINE_D = CFG.isMobile ? 21 : 34, SMALL_R = 1.6;   // ngưỡng Fibonacci; SMALL_R ≈ φ m · điện thoại: viền ẩn từ 21 m (màn 390 px: viền ở 21–34 m < 1 điểm ảnh, mỗi viền 1 lần vẽ)
+const FAR_K = CFG.isMobile ? 55 : 89, FAR_MIN = 34, OUTLINE_D = CFG.isMobile ? 21 : 34, SMALL_R = 1.6;   // ngưỡng Fibonacci; SMALL_R ≈ φ m · điện thoại: viền ẩn từ 21 m
+const SKIN_D = CFG.isMobile ? 34 : 55, DETAIL_D = CFG.isMobile ? 55 : 89;
 const NOSHADOW_R = CFG.isMobile ? 1 / PHI : 0.5;                  // vật nhỏ hơn: không đổ bóng
+const NOSHADOW_RE = /stall|banner|flag|garland|clutter|decor|lantern|flower|planter|pot|crate|barrel|bottle|table|food|apple|moss|vine|potion|chalkboard|sign|tuft|fern|bush|grass|foliage/i;
+const DETAIL_RE = /(^|-)detail|foliage|tuft|beach_grass|rock_shore|grass-soft/i;
 const _m = new THREE.Matrix4(), _sc = new THREE.Vector3();
 const _s = new THREE.Sphere(), _v = new THREE.Vector3();
 const DEPTH = new Map(), NOSPLIT = /[?&]nosplit/.test(location.search);   // ?nosplit: so sánh khi đo
@@ -59,31 +62,44 @@ export function createPerf(ctx) {
       }
       keep(list, { o, kind: ud.outline ? 'outline' : 'skin' }); return;
     }
-    if (ud.outline) { o.frustumCulled = true; keep(list, { o, kind: 'outline' }); return; }
+    if (ud.outline) { o.frustumCulled = true; o.castShadow = false; keep(list, { o, kind: 'outline' }); return; }
     // viền "vỏ ngược" tự làm ở file khu (zone-school, cổng…: MeshBasic mặt sau, dày cố định 2,2 cm, cùng lưới với vật cha) không gắn cờ outline
     //   → ở xa mỏng dưới 1 điểm ảnh, nhấp nháy "rằn rằn" theo mép mái/tường: coi như viền thường (ẩn > 34 m)
-    if (!o.isInstancedMesh && o.parent && o.parent.isMesh && o.geometry === o.parent.geometry && mt && mt.isMeshBasicMaterial && mt.side === THREE.BackSide && !mt.transparent) {
-      ud.outline = true; keep(list, { o, kind: 'outline' }); return; }
+    if (o.parent && o.parent.isMesh && o.geometry === o.parent.geometry && mt && mt.isMeshBasicMaterial && mt.side === THREE.BackSide && !mt.transparent) {
+      ud.outline = true; o.frustumCulled = true; o.castShadow = false; keep(list, { o, kind: 'outline' }); return; }
+    if (o.isInstancedMesh && mt && mt.isMeshBasicMaterial && mt.side === THREE.BackSide && !mt.transparent) {
+      ud.outline = true; o.frustumCulled = true; o.castShadow = false; if (!g.boundingSphere) g.computeBoundingSphere();
+      keep(list, { o, kind: 'instOutline', ver: -1, n: -1, P: null, r: 0 }); return;
+    }
     // InstancedMesh đang 0 bản sao (đồ tạm ẩn, hiệu ứng chưa chạy…): three vẫn gọi 1 lần vẽ rỗng mỗi khung (+ pass bóng) → ẩn mỗi khung (update)
     const ie = o.isInstancedMesh ? { o, far: false } : null; if (ie) keep(ins, ie);
     if (!o.frustumCulled) {   // vật cố ý luôn vẽ (bầu trời, nước, hiệu ứng) — giữ nguyên; bộ bản sao di chuyển (chim, thuyền, người LOD…): ẩn khi bản sao gần nhất > 89 m
       if (ie && o.count <= 4096) keep(list, Object.assign(ie, { kind: 'iset', ver: -1, n: -1, P: null, r: 0, min: 89 }));
       return;
     }
+    if (ud.noShadow) o.castShadow = false;
     if (o.isInstancedMesh) {
       if (ud.itemR === undefined) {   // InstancedMesh phủ rộng không rõ cỡ từng vật → xét bóng đổ (điện thoại) + ẩn cả bộ khi mọi bản sao đều xa
-        if (CFG.isMobile && o.castShadow && o.count > 0) { if (!g.boundingSphere) g.computeBoundingSphere(); o.getMatrixAt(0, _m); _sc.setFromMatrixScale(_m); if (g.boundingSphere.radius * Math.max(_sc.x, _sc.y, _sc.z) * o.matrixWorld.getMaxScaleOnAxis() < NOSHADOW_R) o.castShadow = false; }
-        if (o.count <= 4096) keep(list, Object.assign(ie, { kind: 'iset', ver: -1, n: -1, P: null, r: 0, min: FAR_MIN }));   // bộ rải khắp đảo (vòng mốc, pha lê, đèn…): khung hình luôn chạm hình cầu bao lớn → 1 lần vẽ mỗi khung dù bản sao gần nhất ở rất xa
+        if (o.castShadow && o.count > 0) {
+          if (!g.boundingSphere) g.computeBoundingSphere();
+          o.getMatrixAt(0, _m); _sc.setFromMatrixScale(_m);
+          const ir = g.boundingSphere.radius * Math.max(_sc.x, _sc.y, _sc.z) * o.matrixWorld.getMaxScaleOnAxis();
+          if (ir < NOSHADOW_R || (NOSHADOW_RE.test(o.name) && ir < 1.2)) o.castShadow = false;
+        }
+        if (o.count <= 4096) keep(list, Object.assign(ie, { kind: 'iset', ver: -1, n: -1, P: null, r: 0, min: DETAIL_RE.test(o.name) ? DETAIL_D : FAR_MIN }));
         return;
       }
-      if (ud.itemR < NOSHADOW_R) o.castShadow = false;
+      if (ud.itemR < NOSHADOW_R || (NOSHADOW_RE.test(o.name) && ud.itemR < 1.2)) o.castShadow = false;
       if (ud.itemR < SMALL_R) keep(list, Object.assign(ie, { kind: 'inst', r: ud.itemR }));
+      else if (DETAIL_RE.test(o.name)) { o.castShadow = false; keep(list, Object.assign(ie, { kind: 'detail' })); }
       return;
     }
     if (!g.boundingSphere) g.computeBoundingSphere();
     const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis();
-    if (r < NOSHADOW_R) o.castShadow = false;
-    if (r < SMALL_R && !o.isSprite) keep(list, { o, kind: 'small', r });
+    if (r < NOSHADOW_R || (NOSHADOW_RE.test(o.name) && r < 2.2)) o.castShadow = false;
+    if (ud.maxDist > 0) keep(list, { o, kind: 'maxd', maxDist: ud.maxDist });
+    else if (DETAIL_RE.test(o.name) && !/hlod/i.test(o.name)) { o.castShadow = false; keep(list, { o, kind: 'detail', maxDist: r > 15 ? DETAIL_D * PHI : DETAIL_D }); }
+    else if (r < SMALL_R && !o.isSprite) keep(list, { o, kind: 'small', r });
   }
   // quét: chỉ gom vật CHƯA đăng ký (rẻ); đăng ký (tính hình cầu bao…) tối đa 1,5 ms/khung → không dồn vài chục ms vào 1 khung
   const pending = [];
@@ -93,7 +109,17 @@ export function createPerf(ctx) {
     const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 50 : Math.max(2, lastDt * 100);   // ≤ 1/10 thời gian khung (máy chậm vẫn chia xong trong vài giây)
     while (performance.now() - t0 < B) {
       if (!job) { jobO = splitQ.shift(); if (!jobO) return; if (!jobO.parent || !jobO.userData._fz || !canSplit(jobO)) { jobO.userData._spq = 0; job = null; continue; } job = split(jobO); }
-      if (job.next().done) { if (jobO.userData._sp && jobO.userData._sp.g) jobO.userData._sp.g.dispose(); else jobO.userData._spq = 0; job = null; }   // GPU: bỏ bộ đệm của hình học gốc (giữ bản CPU để hoàn lại nếu cần)
+      if (job.next().done) {
+        if (jobO.userData._sp && jobO.userData._sp.g) {
+          const og = jobO.userData._sp.g;
+          for (let ci = jobO.children.length - 1; ci >= 0; ci--) {
+            const ch = jobO.children[ci];
+            if (ch.userData && ch.userData.outline && ch.geometry === og) jobO.remove(ch);
+          }
+          og.dispose();
+        } else jobO.userData._spq = 0;
+        job = null;
+      }   // GPU: bỏ bộ đệm của hình học gốc (giữ bản CPU để hoàn lại nếu cần)
     }
   }
   // ---- đóng băng ma trận ----
@@ -172,6 +198,48 @@ export function createPerf(ctx) {
     T.addScaledVector(_lx, Math.round(u / tx) * tx - u).addScaledVector(_ly, Math.round(v / tx) * tx - v);
     S.position.copy(T).addScaledVector(_lz, dist);
   }
+  // ---- HLOD theo khối (phố, dãy nhà): gần → hiện near, xa > 55 m (mobile) / 89 m (PC) → chuyển sang mesh HLOD gộp ----
+  const hlodList = [];
+  function applyHLODState(e, st) {
+    e.state = st;
+    for (const o of e.near) if (o) o.visible = st === 0;
+    for (const o of e.far) if (o) o.visible = st === 1;
+  }
+  const hlodApi = ctx.hlod = {
+    list: hlodList,
+    add(entry) {
+      const e = {
+        center: entry.center.clone(),
+        radius: entry.radius || 0,
+        near: entry.near || [],
+        far: entry.far || [],
+        distM: entry.distM || 55,
+        distPC: entry.distPC || 89,
+        maxDist: entry.maxDist || 0,
+        state: -1,
+      };
+      hlodList.push(e);
+      return e;
+    },
+    remove(e) { const i = hlodList.indexOf(e); if (i >= 0) hlodList.splice(i, 1); },
+    sync() { for (const e of hlodList) if (e.state >= 0) applyHLODState(e, e.state); },
+  };
+  function updateHLOD(kScale) {
+    for (let i = hlodList.length - 1; i >= 0; i--) {
+      const e = hlodList[i];
+      const alive = (e.near[0] && e.near[0].parent) || (e.far[0] && e.far[0].parent);
+      if (!alive) continue;
+      const d = Math.max(0, cam.distanceTo(e.center) - e.radius);
+      const thr = (CFG.isMobile ? e.distM : e.distPC) * kScale;
+      let next = e.state;
+      if (e.maxDist > 0 && d > e.maxDist) next = 2;
+      else if (e.state < 0) next = d > thr ? 1 : 0;
+      else if (e.state === 0) { if (d > thr + 3) next = 1; }
+      else if (e.state === 1) { if (d < thr - 3) next = 0; }
+      else if (e.state === 2) { next = d > thr ? 1 : 0; }
+      if (next !== e.state) applyHLODState(e, next);
+    }
+  }
   function update(dt) {
     snapShadow(); if (ctx.sky) updateGlass(ctx.sky.state.night);   // kính cửa sổ chung ngày → đêm (standard.js)
     thaw();
@@ -192,20 +260,24 @@ export function createPerf(ctx) {
       for (let j = 0; j < n && low; j++) if (W[1] * A.getX(j) + W[5] * A.getY(j) + W[9] * A.getZ(j) + W[13] > -50) low = false;
       if (low !== e.h) { e.h = low; hide(o, low); } }
     for (let i = ins.length - 1; i >= 0; i--) { const e = ins[i], o = e.o; if (!o.parent || o.userData._sc !== scanId) { o.userData._pfOut = 1; ins[i] = ins[ins.length - 1]; ins.pop(); continue; } const h = e.far || o.count === 0; if (h !== e.h) { e.h = h; hide(o, h); } }
-    if (!list.length) return;
     const k = (ctx.underwater ? 0.5 : ctx.high ? 1 / PHI : 1) * (ctx.perfScale || 1);   // dưới nước nhìn gần hơn; bay cao/chất lượng thấp: ẩn sớm hơn
+    updateHLOD(k);
+    if (!list.length) return;
     let n = Math.ceil(list.length * Math.min(1, dt / 0.2));   // phần danh sách tỉ lệ thời gian: mỗi vật ~0,2 s xét 1 lần dù FPS cao/thấp
     while (n-- > 0 && list.length) {
       if (cur >= list.length) cur = 0;
       const i = cur++, e = list[i], o = e.o;
       if (!o.parent || o.userData._sc !== scanId) { hide(o, false); o.userData._pfOut = 1; list.splice(i, 1); cur--; continue; }   // vật đã bị gỡ khỏi cảnh (cả khi cả nhóm cha bị gỡ: lần quét gần nhất không thấy)
       if (e.kind === 'iset') { if (o.count) e.far = nearInst(e) > Math.max(e.min, FAR_K * e.r) * k; continue; }
+      if (e.kind === 'instOutline') { hide(o, o.count === 0 || nearInst(e) > OUTLINE_D * k); continue; }
       const d = near(o);
       if (e.kind === 'inst') { e.far = d > Math.max(FAR_MIN, FAR_K * e.r) * k; continue; }
       if (e.kind === 'outline') hide(o, d > OUTLINE_D * k);
-      else if (e.kind === 'skin') hide(o, d > FAR_K * k);
+      else if (e.kind === 'skin') hide(o, d > SKIN_D * k);
+      else if (e.kind === 'detail') { const f = d > (e.maxDist || DETAIL_D) * k; if (o.isInstancedMesh) e.far = f; else hide(o, f); }
+      else if (e.kind === 'maxd') { const f = d > e.maxDist * k; if (o.isInstancedMesh) e.far = f; else hide(o, f); }
       else hide(o, d > Math.max(FAR_MIN, FAR_K * e.r) * k);
     }
   }
-  return { update, scan, list, frozen, splitQ };
+  return { update, scan, list, frozen, splitQ, hlod: hlodApi };
 }

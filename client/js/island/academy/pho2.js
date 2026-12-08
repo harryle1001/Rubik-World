@@ -9,6 +9,9 @@ import { toon } from '../style.js';
 import { signBoard } from './guide.js';
 import { CFG } from '../config.js';
 import { freeTex, freeAll } from '../free.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { prismGeo } from '../decor.js';
+import { mergeModels } from './alley-merge.js';
 
 const S = 3.4, PI = Math.PI;
 const STYLE = {
@@ -68,7 +71,24 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
     const g = new THREE.Group(); g.name = 'academy-pho2'; ctx.scene.add(g);
     const inst = new Map(), boxes = [], keepers = [], doors = [], signs = [], put = (n, m, c) => { if (!inst.has(n)) inst.set(n, []); inst.get(n).push({ m, c }); };
     const T = new THREE.Matrix4(), Rm = new THREE.Matrix4(), Sc = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
-    for (const h of layout()) {
+    const houses = layout();
+    const blockOfV = v => (v < 52 ? 0 : 1);
+    const blockGroups = [0, 1].map(b => { const bg = new THREE.Group(); bg.name = 'pho2-block-' + b; g.add(bg); return bg; });
+    const hlodGeos = [[], []];
+    const pushBoxGeo = (arr, w, h0, d, mat4, colArr) => {
+      const bg = new THREE.BoxGeometry(w, h0, d).toNonIndexed();
+      bg.deleteAttribute('uv'); bg.applyMatrix4(mat4);
+      const c = new Float32Array(bg.attributes.position.count * 3);
+      for (let i = 0; i < bg.attributes.position.count; i++) { c[i * 3] = colArr[0]; c[i * 3 + 1] = colArr[1]; c[i * 3 + 2] = colArr[2]; }
+      bg.setAttribute('color', new THREE.BufferAttribute(c, 3)); arr.push(bg);
+    };
+    const pushPrismGeo = (arr, w, h0, d, mat4, colArr) => {
+      const pg = prismGeo(w, h0, d); pg.applyMatrix4(mat4);
+      const c = new Float32Array(pg.attributes.position.count * 3);
+      for (let i = 0; i < pg.attributes.position.count; i++) { c[i * 3] = colArr[0]; c[i * 3 + 1] = colArr[1]; c[i * 3 + 2] = colArr[2]; }
+      pg.setAttribute('color', new THREE.BufferAttribute(c, 3)); arr.push(pg);
+    };
+    for (const h of houses) {
       const n = new THREE.Vector3(0, 0, h.R.n), X = new THREE.Vector3().crossVectors(up, n).normalize(), fx = W(h.R.f, h.v, Y - 0.05);   // thế giới: z = u → n dọc ∓z
       const base = new THREE.Matrix4().makeBasis(X, up, n).setPosition(fx.x, fx.y, fx.z), col = new THREE.Color(...h.tint), rc = new THREE.Color(...h.roof);
       const cell = (i, k, j, a, name, c = col) => put(name, base.clone().multiply(T.makeTranslation((i + 0.5 - h.w / 2) * S, k * S, (j + 0.5) * S)).multiply(Rm.makeRotationY(a)).multiply(Sc.makeScale(S, S, S)), c);
@@ -80,6 +100,9 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
       const rh = S * (0.85 + 0.3 * h.w);
       put('roof-high-gable', base.clone().multiply(T.makeTranslation(0, h.fl * S, h.d * S / 2)).multiply(Rm.makeRotationY(PI / 2)).multiply(Sc.makeScale(h.d * S, rh / 1.15, h.w * S)), rc);
       if (rnd() < 0.6) { const cx = (rnd() < 0.5 ? -1 : 1) * (h.w * S / 2 - 0.9); put('chimney', base.clone().multiply(T.makeTranslation(cx - 0.3 * S, h.fl * S - 0.2, h.d * S * 0.6)).multiply(Sc.makeScale(S, rh * 0.75, S)), col); }
+      const bi = blockOfV(h.v), hw0 = h.w * S, hh0 = h.fl * S, hd0 = h.d * S;
+      pushBoxGeo(hlodGeos[bi], hw0, hh0, hd0, base.clone().multiply(T.makeTranslation(0, hh0 / 2, hd0 / 2)), h.tint);
+      pushPrismGeo(hlodGeos[bi], hd0, rh, hw0, base.clone().multiply(T.makeTranslation(0, hh0, hd0 / 2)).multiply(Rm.makeRotationY(PI / 2)), h.roof);
       const cs = [[-0.5, 0], [0.5, 0], [-0.5, 1], [0.5, 1]].map(([a, b]) => fx.clone().addScaledVector(X, a * h.w * S).addScaledVector(n, b * h.d * S));
       boxes.push({ x0: Math.min(...cs.map(p => p.x)) + 0.25, x1: Math.max(...cs.map(p => p.x)) - 0.25, z0: Math.min(...cs.map(p => p.z)) + 0.25, z1: Math.max(...cs.map(p => p.z)) - 0.25, top: Y + h.fl * S + rh });
       if (h.shop) {   // biển tiệm treo trên cửa (mặt quay ra phố) + chủ tiệm
@@ -102,17 +125,29 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
     }
     signs.push({ ...(() => { const p = W(-124, 7.4); return { x: p.x, y: Y, z: p.z }; })(), ry: 0, t: '✨ PHỐ PHÉP THUẬT MỚI ✨\n8 tiệm · quảng trường đài phun nước' });
     g.add(signBoard(signs));
-    // module → InstancedMesh
-    for (const [name, list] of inst) loadModel('alley/' + name).then(src => {
-      if (!src || !built || built.g !== g) return; src.updateMatrixWorld(true);
-      src.traverse(o => { if (!o.isMesh) return; const im = new THREE.InstancedMesh(o.geometry, o.material, list.length); list.forEach((it, i) => { im.setMatrixAt(i, it.m.clone().multiply(o.matrixWorld)); im.setColorAt(i, it.c); }); im.castShadow = /^(wall|roof)/.test(name); im.receiveShadow = true; im.computeBoundingSphere(); g.add(im); });
+    const hlodRefs = [], blockCenters = [W(-141, 30, Y + 5), W(-141, 73, Y + 5)], hlodMat = toon('#ffffff', { vertexColors: true });
+    [0, 1].forEach(bi => {
+      if (!hlodGeos[bi].length) return;
+      const hm = new THREE.Mesh(mergeGeometries(hlodGeos[bi]), hlodMat);
+      hm.name = 'pho2-hlod-' + bi; hm.castShadow = false; hm.receiveShadow = true; hm.matrixAutoUpdate = false; hm.visible = false; g.add(hm);
+      if (ctx.hlod) hlodRefs.push(ctx.hlod.add({ center: blockCenters[bi], radius: 24, near: [blockGroups[bi]], far: [hm], distM: 55, distPC: 89 }));
     });
+    // module → gộp/InstancedMesh theo ô 55 m (tắt castShadow cho sạp & đèn lồng)
+    const merged = new Map();
+    for (const [name, list] of inst) merged.set('alley/' + name, list);
+    mergeModels(merged, g, {
+      cellOf: it => { const [, v] = toLocal(it.m.elements[12], it.m.elements[14]); return String(blockOfV(v)); },
+      cellRoot: ck => blockGroups[+ck],
+      instanced: n => /lantern|stall-/.test(n),
+      shadow: n => /^alley\/(wall|roof|chimney$)/.test(n),
+      flatMat: () => toon('#ffffff', { unique: true }),
+    }).then(() => { if (built && built.g === g) ctx.hlod && ctx.hlod.sync(); }).catch(e => console.error('pho2 merge', e));
     const nk = CFG.isMobile ? 4 : keepers.length;
     keepers.slice(0, nk).forEach((k, i) => loadHero(STUDENTS[(i * 5 + 3) % STUDENTS.length], 1.62, { role: 'shop', shirt: ['#7a3b2e', '#2e5a4a', '#3d4f7a', '#8a6a2e'][i % 4], pants: '#2a2a30' }).then(h => { if (!h || !built || built.g !== g) return; h.npc = true; h.model.position.copy(k.p); h.model.rotation.y = k.face; g.add(h.model); h.anim.play(h.set.idle, 0); k.hero = h; }));
     ctx.boxes.push(...boxes);
-    built = { g, boxes, keepers, doors };
+    built = { g, boxes, keepers, doors, hlodRefs };
   }
-  function unbuild() { if (!built) return; ctx.scene.remove(built.g); built.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); freeAll(built.g); for (const b of built.boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); } built = null; }
+  function unbuild() { if (!built) return; if (ctx.hlod && built.hlodRefs) for (const r of built.hlodRefs) ctx.hlod.remove(r); ctx.scene.remove(built.g); built.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh && /merged|hlod/.test(o.name)) o.geometry.dispose(); }); freeAll(built.g); for (const b of built.boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); } built = null; }
   let cool = 0, top = null, topT = 0;
   (ctx.shopDoors = ctx.shopDoors || {}).pho2 = () => (built ? built.doors : []);   // cửa vào trong tiệm (shop-rooms.js)
   function doJob(k) {
@@ -128,12 +163,17 @@ export function createPho2(ctx, magic, { Y, toWorld, toLocal }) {
     if (!built) return; const cam = ctx.camera.position, [cu, cv] = toLocal(cam.x, cam.z), vis = Math.hypot(cu + 141, cv - 50) < 110 && cam.y < 600 && (cu < -108 || cam.y > Y + 21); built.g.visible = vis; if (!vis) return;   // khuất sau lâu đài → không vẽ
     cool -= dt; const p = ctx.player.pos, t = performance.now() / 1000;
     if (top) { topT -= dt; top.visible = topT > 0; top.rotation.y += dt * 21; top.rotation.z = Math.sin(t * 3) * 0.08 * Math.max(0, 3 - topT); }
+    const keepR = CFG.isMobile ? 13 : 21;
     for (const k of built.keepers) {
       const d = Math.hypot(p.x - k.p.x, p.z - k.p.z);
-      if (k.hero && cam.distanceTo(k.p) < 34) {   // chủ tiệm làm việc: lau quầy / xếp hàng; khách lại gần thì quay sang chào
-        k.work = (k.work || 0) - dt; const busy = Math.floor(t / 4 + k.line) % 2, clip = d < 4 ? 'interact' : busy ? 'use' : 'idle';
-        if (k.clip !== clip) { k.clip = clip; k.hero.anim.play(k.hero.set[clip] || k.hero.set.idle, 0.3); }
-        k.hero.model.rotation.y = d < 5 ? Math.atan2(p.x - k.p.x, p.z - k.p.z) : k.face; k.hero.anim.update(dt);
+      if (k.hero) {
+        const near = d < keepR && cam.distanceTo(k.p) < 34;
+        if (k.hero.model.visible !== near) k.hero.model.visible = near;
+        if (near) {
+          k.work = (k.work || 0) - dt; const busy = Math.floor(t / 4 + k.line) % 2, clip = d < 4 ? 'interact' : busy ? 'use' : 'idle';
+          if (k.clip !== clip) { k.clip = clip; k.hero.anim.play(k.hero.set[clip] || k.hero.set.idle, 0.3); }
+          k.hero.model.rotation.y = d < 5 ? Math.atan2(p.x - k.p.x, p.z - k.p.z) : k.face; k.hero.anim.update(dt);
+        }
       }
       if (d < 2.8 && Math.abs(p.y - Y) < 2 && cool <= 0) ctx.offer((JOB[k.sh.name] || {}).act || `🛍️ Vào ${k.sh.name}`, () => doJob(k), 8);
     }

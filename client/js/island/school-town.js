@@ -13,6 +13,7 @@ import { S, TOWN_Y, BLOCKS, LAND, to3, to2, GATE3, SPAWN, rectDist, setHouses, o
 import { buildTownArchitecture } from './town-buildings.js';
 import { doorKey } from './mg/host.js';
 import { createSchoolData } from './data/index.js';
+import { CFG } from './config.js';
 export { S, TOWN_Y };
 export const Y_MIN = -600, Y_MAX = 1010;                    // phần đất liền của bản đồ 2D (đã cắt thành các khối trong layout.js)
 const P = (x, y, hx) => to3(x, y, hx);               // 2D → 3D theo bố cục mới
@@ -60,6 +61,7 @@ export function createSchoolTown(ctx) {
     setHouses(RS.HOUSES);   // nhà ở 2D → lô đất có sân vườn trên vòng quanh trường (layout.js)
     // nền có màu theo vùng, mỗi khối 1 tấm
     const c = new THREE.Color(), gmat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap });
+    town.blockGrounds = [];
     for (const b of BLOCKS) {
       const [x0, z0, x1, z1] = b.r, W = Math.round((x1 - x0) / 1.5), D = Math.round((z1 - z0) / 1.5), geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, W, D); geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
@@ -72,7 +74,9 @@ export function createSchoolTown(ctx) {
         col.set([c.r, c.g, c.b], i * 3);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
-      const ground = new THREE.Mesh(geo, gmat); ground.position.set((x0 + x1) / 2, TOWN_Y, (z0 + z1) / 2); ground.receiveShadow = true; scene.add(ground);
+      const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+      const ground = new THREE.Mesh(geo, gmat); ground.name = 'town-block-ground'; ground.position.set(cx, TOWN_Y, cz); ground.receiveShadow = true; ground.matrixAutoUpdate = false; ground.updateMatrix(); scene.add(ground);
+      town.blockGrounds.push({ m: ground, cx, cz, r: Math.hypot(x1 - x0, z1 - z0) * 0.5 });
     }
 
     // va chạm tường các lớp (chừa cửa ở cạnh có dw) — phần nhìn thấy dựng ở town-buildings.js
@@ -103,7 +107,7 @@ export function createSchoolTown(ctx) {
     // cửa vào: vòng sáng nhỏ (InstancedMesh)
     town.doors = RS.doors().filter(d => d.y > Y_MIN && d.y < Y_MAX && d.x >= -200 && d.x <= 10400).map(d => { const [x, z] = P(d.x, d.y); return { d, x, z }; });
     const ring = new THREE.InstancedMesh(new THREE.RingGeometry(0.7, 0.95, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: 0.85, depthWrite: false }), town.doors.length);
-    const o = new THREE.Object3D(); town.doors.forEach((q, i) => { o.position.set(q.x, TOWN_Y + 0.05, q.z); o.updateMatrix(); ring.setMatrixAt(i, o.matrix); }); scene.add(ring); town.ring = ring;
+    const o = new THREE.Object3D(); town.doors.forEach((q, i) => { o.position.set(q.x, TOWN_Y + 0.05, q.z); o.updateMatrix(); ring.setMatrixAt(i, o.matrix); }); ring.name = 'town-door-rings'; ring.castShadow = false; ring.computeBoundingSphere(); scene.add(ring); town.ring = ring;
     // âm thanh từng khu (chỉ phát khi đến gần)
     const C = r => P(r.x + r.w / 2, r.y + r.h / 2), Z = (file, r, o = {}) => { if (!r || !r.w) return; const [x, z] = C(r); ctx.addSoundZone(Object.assign({ file, x, y: TOWN_Y + 1.5, z, ref: Math.max(4, Math.min(12, r.w * S / 3)), vol: 0.7 }, o)); };
     const Sp = (files, r, o = {}) => { if (!r || !r.w) return; const [x, z] = C(r); ctx.addSoundSpot(Object.assign({ files, x, y: TOWN_Y + 2, z, ref: 8, vol: 0.6 }, o)); };
@@ -179,7 +183,7 @@ export function createSchoolTown(ctx) {
 
   // ---------- Học sinh, thầy cô, khách: lấy vị trí từ mô phỏng của trường ----------
   // (trang phục theo vai trò, pool, hoạt ảnh, tên trên đầu → town-people.js)
-  const people = createTownPeople(ctx, { P, Y_MIN, Y_MAX, TOWN_Y, POOL: ctx.lowEnd ? 14 : 24 });
+  const people = createTownPeople(ctx, { P, Y_MIN, Y_MAX, TOWN_Y, POOL: CFG.isMobile || ctx.lowEnd ? 8 : 13 });
   function updatePeople(dt) { data.update(dt); if (town.ready) people(dt, town.RS); }
 
   // ---------- Bảng thông tin tỷ lệ vàng & số π (quảng trường trước cổng) ----------
@@ -191,10 +195,15 @@ export function createSchoolTown(ctx) {
   }
 
   // ---------- Mỗi khung hình ----------
+  let bgT = 0;
   function update(dt, t) {
     if (town.ring) town.ring.material.opacity = 0.55 + 0.35 * Math.sin(t * 3);
     if (town.arch) town.arch.update(ctx.player.pos, t, dt);
-    if (town.labels) { const p = ctx.player.pos; for (const sp of town.labels) if (sp !== nameTag) sp.visible = !ctx.mgActive && Math.abs(sp.position.x - p.x) + Math.abs(sp.position.z - p.z) < 70; }   // nhãn chữ chỉ hiện khi ở gần
+    if (town.labels) { const p = ctx.player.pos, lr = CFG.isMobile ? 34 : 55; for (const sp of town.labels) if (sp !== nameTag) sp.visible = !ctx.mgActive && Math.abs(sp.position.x - p.x) + Math.abs(sp.position.z - p.z) < lr; }   // nhãn chữ chỉ hiện khi ở gần
+    if (town.blockGrounds && (bgT -= dt) <= 0) {
+      bgT = 0.35; const p = ctx.camera.position, lim = CFG.isMobile ? 160 : 250;
+      for (const b of town.blockGrounds) b.m.visible = Math.hypot(b.cx - p.x, b.cz - p.z) - b.r < lim;
+    }
     // giờ trong ngày theo đồng hồ trường (giờ thật → state.real; nút ☀️ khoá giờ → sky tự giữ) — giờ học, ngày/đêm khớp nhau
     if (ctx.sky) ctx.sky.state.real = ((town.clock.minutes / 60) % 24 + 24) % 24;   // sky.js tua mượt tới giờ này (hoặc giờ khoá)
     if (!town.ready) { data.update(dt); return; }
