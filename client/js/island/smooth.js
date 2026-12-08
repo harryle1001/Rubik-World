@@ -27,7 +27,7 @@ export function createSmooth(ctx) {
       if (need) objs.push(o); });
     return new Promise(res => {
       for (let i = 0; i < objs.length; i += 21) { const part = objs.slice(i, i + 21), it = f => part.forEach(f);
-        q.push(() => { const post = ctx.post, rt = R.getRenderTarget(); if (post) R.setRenderTarget(post.composer.readBuffer);   // đúng biến thể (vẽ vào render target hậu kỳ)
+        q.push(() => { const post = ctx.post, rt = R.getRenderTarget(); if (post) R.setRenderTarget(post.bypass ? null : post.composer.readBuffer);   // đúng biến thể (chỉ vẽ vào render target hậu kỳ khi không bypass)
           try { for (const m of R.compile({ traverse: it, traverseVisible: it }, ctx.camera, ctx.scene)) mats.add(m); } catch (e) {} R.setRenderTarget(rt); }); }
       for (const t of texs) q.push(() => ctx.upload(t));   // 1 texture/lượt (ảnh lớn ~ vài ms)
       // ép liên kết TỪNG shader một mỗi lượt (getUniforms → three kiểm tra trạng thái liên kết): không có KHR_parallel_shader_compile thì việc chờ

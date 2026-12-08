@@ -268,6 +268,7 @@ export function buildTownArchitecture(ctx, RS, env) {
   }
   applyBaked('zone-B', gB);
   out.push(...SZ.meshes);
+  if (east && east.meshes) out.push(...east.meshes);
   try { out.push(...buildSiteExtras(ctx)); } catch (e) { console.warn('site-extras', e); }
   { const [mb, mg] = detailMats(); DG.build(scene, mb, mg); }
   const sm = atlas.mesh(); if (sm) { sm.position.y = 0; scene.add(sm); out.push(sm); }
@@ -313,16 +314,18 @@ export function buildTownArchitecture(ctx, RS, env) {
   for (const [id, f] of [['F', detailF], ['G', detailG], ['H', detailH]]) { try { f(ctx, scene, { isBuilt, Y }); } catch (e) { console.warn('[detail ' + id + ']', e); } }
   const boats = buildBoats(scene, [...boatsDeco.map(([x, z, ry]) => [x, z, ry, 'boat_sail_a', 1.3]), ...extra.boats]);
   // ẩn công trình ở quá xa (sau sương mù) để giữ FPS
-  const far = out.filter(m => m.isMesh && m.geometry && !m.isInstancedMesh).map(m => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const c = m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); return { m, c, r: m.geometry.boundingSphere.radius }; });
-  let upT = 0;
+  const far = [], addFar = m => { if (!m || !m.isMesh || !m.geometry || m.isInstancedMesh) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); m.updateMatrixWorld(); const c = m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); far.push({ m, c, r: m.geometry.boundingSphere.radius }); };
+  for (const m of out) addFar(m);
+  let eastN = east && east.meshes ? east.meshes.length : 0, upT = 0;
   function update(p, t, dt = 0.016) {
     if (ctx.sky) archNight.value = ctx.sky.state.night;   // kính cửa sổ kiến trúc sáng ấm khi đêm (arch-tex.js)
     life.update(t, p); north.update(p, t);
     SZ.update(p, dt);
     boats.update(t); zen.update(p, t, dt);
     if ((upT -= dt) > 0) return; upT = 0.3; DG.update(p, 60);
+    if (east && east.meshes && east.meshes.length > eastN) { while (eastN < east.meshes.length) addFar(east.meshes[eastN++]); }
     const fogFar = (scene.fog && scene.fog.far) || 300;
-    for (const q of far) if (!q.m.isInstancedMesh) q.m.visible = q.c.distanceTo(p) - q.r < fogFar + 10;
+    for (const q of far) if (!q.m.isInstancedMesh) { const lim = q.r < 10 ? Math.min(fogFar + 10, 180) : fogFar + 10; q.m.visible = q.c.distanceTo(p) - q.r < lim; }
   }
   if (env.debug !== false) console.info('[town-buildings] tam giác mỗi công trình:', budget, '— draw call kiến trúc:', out.length);
   if (!/[?&]nodetail/.test(location.search)) try { buildWorldDetail(ctx, { isBuilt, rnd }); } catch (e) { console.warn('[world-detail]', e); }   // đồ vật đời sống, tiểu cảnh vườn, viền cỏ–cát (world-detail.js)

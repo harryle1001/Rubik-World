@@ -469,7 +469,7 @@ export function createSchoolInterior(ctx) {
     if (cur < 0) {   // ngoài trời: bước qua cửa Văn phòng (mặt bắc) → vào toà
       const d = doorOut(); if (!d) return;
       const dxp = p.x - d[0], dzp = p.z - d[1];
-      if (!floors[0] && dxp * dxp + dzp * dzp < 34 * 34) preFloor0();
+      if (!floors[0] && dxp * dxp + dzp * dzp < 8 * 8) preFloor0();
       if (ctx.player.vehicle) return;
       if (Math.abs(dxp) < 1.2 && dzp > 0.1 && dzp < 1.6 && Math.abs(p.y - TOWN_Y) < 1.5) enter();
       else if (Math.abs(dxp) < 3 && dzp > -4 && dzp < 0.1) ctx.offer && ctx.offer('🏫 Vào Toà học tập (3 tầng)', enter, 1);

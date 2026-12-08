@@ -333,7 +333,7 @@ export function createSealife(ctx) {
     const cam = camera.position, p = ctx.player.pos, under = !!ctx.underwater || cam.y < W - 0.1, q = ctx.qualityLevel || 0;
     // bật vùng gần camera: dưới nước (55 m) hoặc nhìn gần mặt nước (vịnh/từ thuyền)
     active = [];
-    for (const Z of ZONES) { const d = Math.hypot(cam.x - Z.x, cam.z - Z.z) - Z.r; const on = under ? d < ACT : cam.y < 13 && d < 34; Z.group.visible = on; if (on) active.push(Z); }
+    for (const Z of ZONES) { const d = Math.hypot(cam.x - Z.x, cam.z - Z.z) - Z.r; const on = under ? d < ACT : (p.y < W + 2.2 && cam.y < 8 && d < 8); Z.group.visible = on; if (on) active.push(Z); }
     const any = active.length > 0;
     fishM.visible = clownM.visible = jellyM.visible = turtleM.visible = rayM.visible = crabM.visible = any;
     if (any) {

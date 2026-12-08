@@ -4,7 +4,7 @@
 // tính nhẩm được), gói hiện GIÁ TIỀN THẬT (đồng) trước khi trả; người lớn trả trên trang của cổng MoMo/ZaloPay/VNPay (server/billing.js).
 import * as THREE from 'three';
 import { ITEM, ITEMS } from './catalog.js';
-import { wearImg } from './wear-art.js';   // đồ mặc/chổi: hình chụp từ model (mỗi món một kiểu)
+import { wearImg, warmWearIcons } from './wear-art.js';   // đồ mặc/chổi: hình chụp từ model (mỗi món một kiểu)
 import { ic, priceHtml, vnd } from './wallet.js';
 import { SPAWN } from '../layout.js';
 
@@ -19,7 +19,7 @@ const CSS = `#ecoShop .cd.lock{opacity:.92}#ecoShop .gemc{background:linear-grad
 export function createShop(ctx) {
   const eco = ctx.eco, acc = ctx.account, pl = ctx.player;
   const st0 = document.createElement('style'); st0.textContent = CSS; document.head.appendChild(st0);
-  let el = null, tab = 'wear', sel = null, gateOk = 0, pack = null, gw = null, msg = '';
+  let el = null, tab = 'wear', sel = null, gateOk = 0, pack = null, gw = null, msg = '', warmed = false;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const forSale = t => ITEMS.filter(it => it.tab === t && it.price && !(it.id === 'bike-0'));
 
@@ -65,6 +65,7 @@ export function createShop(ctx) {
     if (ctx.backpack && ctx.backpack.isOpen) ctx.backpack.close();
     if (!el) {
       el = document.createElement('div'); el.className = 'ecoSheet'; el.id = 'ecoShop';
+      if (!warmed && ctx.renderer) { warmed = true; warmWearIcons(ctx.renderer, ctx.idle); }
       el.innerHTML = `<div class="hd"><h3>🛒 Cửa hàng</h3><div class="wl"></div><button class="x" data-a="bag" title="Cặp sách">🎒</button><button class="x" data-a="x" title="Đóng (Esc)">✕</button></div>
         <div class="tb">${TABS.map(([k, i, n]) => `<button data-t="${k}"><i>${i}</i>${n}</button>`).join('')}</div><div class="bd"></div><div class="dt"></div>`;
       document.body.appendChild(el); document.body.classList.add('rs-modal', 'eco-open'); pl.frozen = true;

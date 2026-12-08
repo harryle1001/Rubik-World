@@ -42,7 +42,7 @@ export const SHEET_CSS = `.ecoSheet{position:fixed;z-index:41;left:0;right:0;bot
 const CSS = `#bBag{font-size:21px}`;
 
 export function createBackpack(ctx) {
-  setTimeout(() => ctx.renderer && (warmLootIcons(ctx.renderer, ctx.idle), warmWearIcons(ctx.renderer, ctx.idle)), 3000);   // chụp biểu tượng vật phẩm lúc rảnh (17 món, ~1 ms/món)
+  let warmed = false;   // chỉ chụp biểu tượng 3D khi người chơi mở cặp/cửa hàng (tránh gl.readPixels gây khựng khi đang chạy khám phá)
   const eco = ctx.eco, acc = ctx.account, pl = ctx.player;
   const st0 = document.createElement('style'); st0.textContent = SHEET_CSS + CSS; document.head.appendChild(st0);
   // nút 🎒 đầu cột phương tiện (bên phải, ngón cái với tới)
@@ -153,6 +153,7 @@ export function createBackpack(ctx) {
     if (t) tab = t; if (el) return render();
     if (pl.vehicle) ctx.vehicles && ctx.vehicles.current && !ctx.vehicles.current.mode.fly && ctx.vehicles.dismount();
     el = document.createElement('div'); el.className = 'ecoSheet'; el.id = 'ecoBag';
+    if (!warmed && ctx.renderer) { warmed = true; warmLootIcons(ctx.renderer, ctx.idle); warmWearIcons(ctx.renderer, ctx.idle); }
     el.innerHTML = `<div class="hd"><h3>🎒 Cặp sách</h3><div class="wl"></div><button class="x" data-a="shop" title="Cửa hàng">🛒</button><button class="x" data-a="x" title="Đóng (Esc)">✕</button></div>
       <div class="tb">${TABS.map(([k, i, n]) => `<button data-t="${k}"><i>${i}</i>${n}</button>`).join('')}</div><div class="bd"></div><div class="dt"></div>`;
     document.body.appendChild(el); document.body.classList.add('rs-modal', 'eco-open'); pl.frozen = true; sel = null;

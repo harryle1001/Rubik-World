@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toon, addOutline } from '../style.js';
 import { PAL, PHI } from '../sample/palette.js';
+import { CFG } from '../config.js';
 
 export const C = k => (PAL[k] ? PAL[k].color : new THREE.Color(k)).clone();
 const col = c => (c instanceof THREE.Color ? c : new THREE.Color(c));
@@ -104,7 +105,7 @@ export function snapIcon(id, o, bs, renderer) {
   if (!rig) {
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.05, 10);
     scene.add(new THREE.HemisphereLight('#fff6e8', '#b9a4c8', 1.15)); const d = new THREE.DirectionalLight('#fff0d2', 2.1); d.position.set(1.6, 2.6, 2); scene.add(d);
-    rig = { scene, cam, rt: new THREE.WebGLRenderTarget(S, S, { samples: 4 }), buf: new Uint8Array(S * S * 4) };
+    rig = { scene, cam, rt: new THREE.WebGLRenderTarget(S, S, { samples: CFG.isMobile ? 0 : 2 }), buf: new Uint8Array(S * S * 4) };
   }
   rig.scene.add(o);
   const dist = bs.radius * 1.08 / Math.sin(15 * Math.PI / 180), v = bs.view || [0.62, 0.52, 0.58];
