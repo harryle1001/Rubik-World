@@ -407,10 +407,11 @@ renderer.setAnimationLoop(now => {
 // Cờ frozen dùng chung (bảng trường, bản đồ, câu đố đền, sổ bí mật, bảng φ & π); bên này đóng/mở chồng lên bên kia
 // (vd. mở bản đồ khi bảng trường đang mở → đóng bản đồ khôi phục frozen = true) làm nhân vật đứng yên mãi.
 let frzT = 0;
+const MODAL_GUARD_SEL = '#pmBox:not([hidden]), #soBox:not([hidden]), #soLock, #rsCard, #natBook:not([hidden]), #lnCard, #stSay, #seatBar:not([hidden]), #dstWish, #dstBreath, #quiz:not([hidden]), #eggBook:not([hidden]), #townInfo:not([hidden]), #accBox:not([hidden]), #schoolMenu:not([hidden])';
 function unfreezeGuard(dt) {
   if (!player.frozen) { frzT = 0; return; }
   if ((frzT += dt) < 1) return; frzT = 0;
-  if (!worldMap.open && !(ctx.trailer && ctx.trailer.ready) && !document.body.classList.contains('rs-modal') && !document.querySelector('#dstWish, #dstBreath, #quiz:not([hidden]), #eggBook:not([hidden]), #townInfo:not([hidden]), #accBox:not([hidden]), #schoolMenu:not([hidden])')) player.frozen = false;
+  if (!worldMap.open && !(ctx.trailer && ctx.trailer.ready) && !ctx.mgActive && !(ctx.intro && ctx.intro.open) && !(ctx.opening && ctx.opening.active) && !(player.vehicle && player.vehicle.chair) && !document.body.classList.contains('rs-modal') && !document.querySelector(MODAL_GUARD_SEL)) player.frozen = false;
 }
 
 // ---------- Chất lượng tự động: mức (0..3) + độ phân giải động (logic trong autoq.js) ----------
