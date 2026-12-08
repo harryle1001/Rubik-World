@@ -203,15 +203,21 @@ export function createWeather(ctx) {
     WET.uCloudSh.value = (ctx.qualityLevel || 0) >= 2 ? 0 : day * (1 - S.state.low * 0.6) * (0.1 + cur.c * 0.22) * (1 - cur.r * 0.8);
     if ((scanT -= dt) <= 0 && scans < 25) { scanT = 3; scans++; patchGrounds(); } // nền thị trấn dựng sau → quét vài lần
 
-    // giông: chớp lóe + sấm đến muộn theo khoảng cách (ánh sáng nhanh hơn âm thanh)
+    // giông: chớp lóe + sấm đến muộn theo khoảng cách (ánh sáng nhanh hơn âm thanh); tắt chớp khi bật Giảm chuyển động/nhấp nháy
+    const noFlash = !!(ctx.a11y && ctx.a11y.reducedMotion);
+    if (noFlash) { st.flash = 0; bolt.visible = false; }
     if (T.bolt && cur.c > 0.8 && (st.boltT -= dt) <= 0) {
-      st.boltT = 4 + Math.random() * 9; st.flash = 1;
-      const ang = Math.random() * 6.283, dist = 120 + Math.random() * 220, bx = camera.position.x + Math.cos(ang) * dist, bz = camera.position.z + Math.sin(ang) * dist;
-      for (let i = 0; i < 16; i++) { const y = 90 - i * 6; bp.set([bx + (Math.random() - 0.5) * 10 + i * 0.6, y, bz + (Math.random() - 0.5) * 10], i * 3); }
-      boltG.attributes.position.needsUpdate = true; bolt.visible = true;
+      st.boltT = 4 + Math.random() * 9;
+      const dist = 120 + Math.random() * 220;
+      if (!noFlash) {
+        st.flash = 1;
+        const ang = Math.random() * 6.283, bx = camera.position.x + Math.cos(ang) * dist, bz = camera.position.z + Math.sin(ang) * dist;
+        for (let i = 0; i < 16; i++) { const y = 90 - i * 6; bp.set([bx + (Math.random() - 0.5) * 10 + i * 0.6, y, bz + (Math.random() - 0.5) * 10], i * 3); }
+        boltG.attributes.position.needsUpdate = true; bolt.visible = true;
+      }
       thunder(dist / 340, dist);
     }
-    if (st.flash > 0) {
+    if (st.flash > 0 && !noFlash) {
       const f = st.flash * (0.6 + 0.4 * Math.sin(st.flash * 40)); S.hemi.intensity += f * 2.2; S.U.uTop.value.lerp(white, f * 0.5); S.U.uHor.value.lerp(white, f * 0.6);
       st.flash = Math.max(0, st.flash - dt * 4); if (st.flash < 0.6) bolt.visible = false;
     }

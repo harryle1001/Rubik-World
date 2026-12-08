@@ -89,11 +89,12 @@ export function createJuice(ctx) {
     if (o.pos) at.copy(o.pos); else { at.copy(player.pos); at.y += 1.2; }
     if (kind === 'land') { at.y -= 1.1; if (power > 6 && !ctx.photoMode) burst(at, Math.min(13, power | 0), color, 0.5); }   // bụi chân (player.js thêm bụi lớn khi rơi cao)
     else if (n && !ctx.photoMode) burst(at, n, color, kind === 'levelup' || kind === 'unlock' ? PHI : 1);
-    if (o.el) pulse(o.el, kind === 'wrong' ? 'jxNo' : 'jxOk');
+    const rm = !!(ctx.a11y && ctx.a11y.reducedMotion);
+    if (o.el && !rm) pulse(o.el, kind === 'wrong' ? 'jxNo' : 'jxOk');
     // chuyển động
     const sh = kind === 'land' ? (power > 6 && power <= 10 ? 0.003 + (power - 6) * 0.0012 : 0) : shake;   // rơi cao > 10 m/s: feel.js rung mạnh hơn
-    if (sh && ctx.camShake) ctx.camShake(sh);
-    if (stop) ctx.hitStop = Math.max(ctx.hitStop || 0, stop);
+    if (sh && ctx.camShake && !rm) ctx.camShake(sh);
+    if (stop && !rm) ctx.hitStop = Math.max(ctx.hitStop || 0, stop);
     // âm
     if (snd) sound(snd, power);
     // chữ bay

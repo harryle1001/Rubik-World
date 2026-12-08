@@ -4,6 +4,7 @@ import { CFG } from './island/config.js';
 import { createSky } from './island/sky.js';
 import { createPost } from './island/post.js';
 import { createBrightness } from './island/brightness.js';
+import { createA11y } from './island/a11y.js';
 import { createTerrain } from './island/terrain.js';
 import { createPlayer } from './island/player.js';
 import { scatterModel } from './island/models.js';
@@ -214,6 +215,7 @@ const destiny = createDestiny(ctx); // Rừng Thiên Định: khu rừng ẩn ng
 try { detailDestiny(ctx, destiny.root); } catch (e) { console.warn('[detail destiny]', e); }   // lớp chi tiết đợt 2 (detail/destiny.js), nằm trong root khu → hiện/ẩn cùng khu
 const stats = ctx.stats = createStats(ctx); // nút 📊 FPS (phím P): FPS, ms, draw call, tam giác, bộ nhớ… // 👤 đăng nhập / khách / Lưu đăng nhập, đồng vàng & vật phẩm (data/account.js)
 const brightness = ctx.brightness = createBrightness(ctx); // nút ☀️ chỉnh độ sáng (phím [ ])
+const a11y = ctx.a11y = createA11y(ctx); // bảng ♿ Trợ năng trong menu ☰
 const tutorial = ctx.tutorial = createTutorial(ctx); // ❓ hướng dẫn chơi: chỉ mở khi bấm (menu ☰), không tự bật (tutorial.js)
 // 🎬 clip mở đầu (lần đầu vào game, sau đăng nhập): tải lười intro.js; xem lại ở menu ☰. ?test bỏ qua (thêm &intro để thử)
 ctx.opening = { active: false, play: o => { ctx.intro.pending = true; return import('./island/opening/index.js').then(m => m.playOpening(ctx, o)).catch(e => { console.warn('opening', e); ctx.opening.active = false; }).finally(() => { ctx.intro.pending = false; }); } };   // 🧘 màn mở đầu: thiền dưới cây bồ đề

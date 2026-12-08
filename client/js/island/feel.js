@@ -40,6 +40,7 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
   const playerScreen = () => { v3.copy(player.pos); v3.y += 1.6; v3.project(camera); return [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight]; };
   function pop(text, cls = '') { const e = document.createElement('div'); e.className = 'fxPop ' + cls; e.textContent = text; layer.appendChild(e); setTimeout(() => e.remove(), 1700); }
   function coins(n) {
+    if (ctx.a11y && ctx.a11y.reducedMotion) return;
     if (ctx.eco) return ctx.eco.fly('gold', n, null, true);   // ví 🪙/💎 (economy/wallet.js)
     const t = document.getElementById('accChip'), r = t && t.getBoundingClientRect(); if (!r || !r.width) return;
     const [sx, sy] = playerScreen(), tx = r.right - 21, ty = r.top + r.height / 2, k = Math.min(13, Math.max(3, n));
@@ -95,7 +96,7 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
 
   // ---------- cập nhật ----------
   let vyPrev = 0, shake = 0, t = 0, veilT = 0, hold = 0, mgPrev = null, inPrev = null; let mv = 0; const lastP = new THREE.Vector3().copy(player.pos), lastCam = new THREE.Vector3().copy(camera.position), q = new THREE.Quaternion(), e3 = new THREE.Euler();
-  ctx.camShake = a => { shake = Math.max(shake, a); };   // juice.js: rung camera (rad, xoay nhẹ)
+  ctx.camShake = a => { if (ctx.a11y && ctx.a11y.reducedMotion) return; shake = Math.max(shake, a); };   // juice.js: rung camera (rad, xoay nhẹ)
   const transition = () => { veil.style.transition = 'none'; veil.style.opacity = 1; veilT = 0.146; };
   // biên dịch shader/tải texture phần chưa vẽ lần nào quanh chỗ mới (smooth.js) trong lúc màn còn che
   const warmHere = () => { if (!ctx.prewarm || !ctx.warmed) return; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; setTimeout(() => ctx.prewarm().then(ctx.settle).finally(() => { ctx.zoneBusy--; }), 0); };
@@ -112,15 +113,17 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
     ctx.veiled = veilT > 0;
     // rung camera khi tiếp đất từ trên cao (xoay nhẹ, không dời vị trí → không lẫn với camera bám nhân vật)
     const vy = player.vy, p = player.pos;
-    if (vyPrev < -10 && vy > -0.5 && !player.vehicle && ctx.terrain.heightAt(p.x, p.z) > 0.2) { const k = Math.min(1, (-vyPrev - 10) / 13); shake = Math.max(shake, 0.009 + k * 0.022); ctx.vibrate(Math.round(21 + k * 34)); }
+    const rm = !!(ctx.a11y && ctx.a11y.reducedMotion);
+    if (vyPrev < -10 && vy > -0.5 && !player.vehicle && ctx.terrain.heightAt(p.x, p.z) > 0.2) { const k = Math.min(1, (-vyPrev - 10) / 13); if (!rm) shake = Math.max(shake, 0.009 + k * 0.022); ctx.vibrate(Math.round(21 + k * 34)); }
     vyPrev = vy;
-    if (shake > 1e-4 && !ctx.photoMode) {
+    if (rm) shake = 0;
+    else if (shake > 1e-4 && !ctx.photoMode) {
       e3.set(Math.sin(t * 61) * shake, Math.sin(t * 47 + 1.3) * shake * 0.618, Math.sin(t * 73 + 2.1) * shake * 0.382); camera.quaternion.multiply(q.setFromEuler(e3)); shake *= Math.exp(-dt * 13);
     }
     // vệt gió: bay nhanh (máy bay, khinh khí cầu, chổi…) ≥ 21 m/s
     // tốc độ thật theo vị trí (máy bay tự dời nhân vật, player.speed = 0) → ctx.moveSpeed dùng chung (audio.js: gió, lớp nhịp)
     if (dt > 0) { const d = Math.hypot(p.x - lastP.x, p.y - lastP.y, p.z - lastP.z) / dt; mv += ((d > 200 ? mv : d) - mv) * Math.min(1, dt * 5); } lastP.copy(p); if (!Number.isFinite(mv)) mv = 0; ctx.moveSpeed = mv;
-    const V = player.vehicle, sp = mv, want = V && V.fly && !ctx.photoMode ? Math.min(1, Math.max(0, (sp - 21) / 21)) : 0;
+    const V = player.vehicle, sp = mv, want = V && V.fly && !ctx.photoMode && !rm ? Math.min(1, Math.max(0, (sp - 21) / 21)) : 0;
     SU.uOp.value += (want * 0.55 - SU.uOp.value) * Math.min(1, dt * 3); streak.visible = SU.uOp.value > 0.01;
     if (streak.visible) { SU.uT.value += dt * (13 + sp * 0.618); SU.uLen.value = 0.8 + Math.min(3, sp / 21); }
     // vùng mới: giữ ổn định 1 s rồi mới hiện (không nháy khi đi dọc mép)

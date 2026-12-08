@@ -8,7 +8,56 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { PHI } from '../../layout.js';
 
 const COL = { U: '#f7f7f2', D: '#ffd23f', F: '#3fae4a', B: '#2f6fd6', R: '#d8322a', L: '#ff8a1f' };
+const FACE_IDX = { U: 0, D: 1, F: 2, B: 3, R: 4, L: 5 };
+const FACE_SYM = { U: '●', D: '▲', F: '■', B: '★', R: '◆', L: '✚' };
 const FACE_N = { U: [0, 1, 0], D: [0, -1, 0], F: [0, 0, 1], B: [0, 0, -1], R: [1, 0, 0], L: [-1, 0, 0] };
+
+// Tạo atlas 6 ký hiệu hình học (● ▲ ■ ★ ◆ ✚) tương phản cao để phân biệt trong thang xám / mù màu
+function makeSymbolAtlas() {
+  const S = 256, cv = document.createElement('canvas');
+  cv.width = S * 6; cv.height = S;
+  const g = cv.getContext('2d');
+  const drawShape = (idx, cx, cy) => {
+    g.beginPath();
+    if (idx === 0) { // ● U (trắng)
+      g.arc(cx, cy, 62, 0, Math.PI * 2);
+    } else if (idx === 1) { // ▲ D (vàng)
+      g.moveTo(cx, cy - 68); g.lineTo(cx + 68, cy + 54); g.lineTo(cx - 68, cy + 54); g.closePath();
+    } else if (idx === 2) { // ■ F (xanh lá)
+      g.rect(cx - 56, cy - 56, 112, 112);
+    } else if (idx === 3) { // ★ B (lam)
+      for (let k = 0; k < 10; k++) {
+        const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 32 : 74;
+        const px = cx + Math.cos(a) * rr, py = cy + 6 + Math.sin(a) * rr;
+        if (k === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath();
+    } else if (idx === 4) { // ◆ R (đỏ)
+      g.moveTo(cx, cy - 72); g.lineTo(cx + 60, cy); g.lineTo(cx, cy + 72); g.lineTo(cx - 60, cy); g.closePath();
+    } else { // ✚ L (cam)
+      const a = 22, b = 66;
+      g.moveTo(cx - a, cy - b); g.lineTo(cx + a, cy - b); g.lineTo(cx + a, cy - a); g.lineTo(cx + b, cy - a);
+      g.lineTo(cx + b, cy + a); g.lineTo(cx + a, cy + a); g.lineTo(cx + a, cy + b); g.lineTo(cx - a, cy + b);
+      g.lineTo(cx - a, cy + a); g.lineTo(cx - b, cy + a); g.lineTo(cx - b, cy - a); g.lineTo(cx - a, cy - a);
+      g.closePath();
+    }
+  };
+  for (let i = 0; i < 6; i++) {
+    const cx = i * S + S / 2, cy = S / 2, lightBg = i < 2;
+    drawShape(i, cx, cy);
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    g.lineWidth = 22;
+    g.strokeStyle = lightBg ? '#fff8e0' : '#1d1b22';
+    g.stroke();
+    g.fillStyle = lightBg ? '#1d1b22' : '#ffffff';
+    g.fill();
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  return tex;
+}
 // nước xoay: trục, lớp, số phần tư vòng (+ = ngược chiều kim đồng hồ quanh trục dương)
 const BASE = { R: ['x', 1, -1], L: ['x', -1, 1], M: ['x', 0, 1], U: ['y', 1, -1], D: ['y', -1, 1], E: ['y', 0, 1], F: ['z', 1, -1], B: ['z', -1, 1], S: ['z', 0, -1] };
 const NAME_VI = { R: 'mặt phải', L: 'mặt trái', U: 'mặt trên', D: 'mặt dưới', F: 'mặt trước', B: 'mặt sau', M: 'lớp giữa dọc', E: 'lớp giữa ngang', S: 'lớp giữa trước' };
@@ -43,7 +92,26 @@ export function startRubik(ctx, { api, door }) {
   // ---------- 26 viên: body (InstancedMesh) + 54 miếng dán (InstancedMesh, màu theo bản sao) ----------
   const body = new THREE.InstancedMesh(new RoundedBoxGeometry(0.97, 0.97, 0.97, 2, 0.13), M('#1d1b22'), 26); body.castShadow = true;
   const sh = new THREE.Shape(), r = 0.13, w = 0.4; sh.moveTo(-w + r, -w); sh.lineTo(w - r, -w); sh.quadraticCurveTo(w, -w, w, -w + r); sh.lineTo(w, w - r); sh.quadraticCurveTo(w, w, w - r, w); sh.lineTo(-w + r, w); sh.quadraticCurveTo(-w, w, -w, w - r); sh.lineTo(-w, -w + r); sh.quadraticCurveTo(-w, -w, -w + r, -w);
-  const stick = new THREE.InstancedMesh(new THREE.ShapeGeometry(sh, 3), new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: M('#fff').gradientMap }), 54);
+  const stickGeo = new THREE.ShapeGeometry(sh, 3);
+  const symArr = new Float32Array(54), symAttr = new THREE.InstancedBufferAttribute(symArr, 1);
+  stickGeo.setAttribute('aSym', symAttr);
+  const symTex = makeSymbolAtlas();
+  const symUni = { uCb: { value: ctx.a11y && ctx.a11y.colorblind ? 1 : 0 }, uSymMap: { value: symTex } };
+  const stickMat = new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: M('#fff').gradientMap });
+  stickMat.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, symUni);
+    shader.vertexShader = 'attribute float aSym;\nvarying float vSym;\nvarying vec2 vSymUv;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSym = aSym;\nvSymUv = (position.xy + 0.4) / 0.8;');
+    shader.fragmentShader = 'uniform float uCb;\nuniform sampler2D uSymMap;\nvarying float vSym;\nvarying vec2 vSymUv;\n' +
+      shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        if (uCb > 0.5) {
+          vec2 suv = vec2((floor(vSym + 0.5) + clamp(vSymUv.x, 0.0, 1.0)) / 6.0, clamp(vSymUv.y, 0.0, 1.0));
+          vec4 sym = texture2D(uSymMap, suv);
+          diffuseColor.rgb = mix(diffuseColor.rgb, sym.rgb, sym.a);
+        }`);
+  };
+  stickMat.customProgramCacheKey = () => 'rubik-cb';
+  const stick = new THREE.InstancedMesh(stickGeo, stickMat, 54);
   cube.add(body, stick);
   const cubies = [], stickers = [];
   const reset = () => {
@@ -53,10 +121,10 @@ export function startRubik(ctx, { api, door }) {
       const c = { pos: new THREE.Vector3(x, y, z), q: new THREE.Quaternion(), st: [] }; cubies.push(c);
       for (const [f, n] of Object.entries(FACE_N)) if ((n[0] && n[0] === x) || (n[1] && n[1] === y) || (n[2] && n[2] === z)) {
         const nv = new THREE.Vector3(...n), m = new THREE.Matrix4().lookAt(new THREE.Vector3(), nv.clone().negate(), Math.abs(n[1]) ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0));
-        m.setPosition(nv.clone().multiplyScalar(0.488)); const s = { i: si++, c, n: nv, color: f, local: m }; c.st.push(s); stickers.push(s); stick.setColorAt(s.i, new THREE.Color(COL[f]));
+        m.setPosition(nv.clone().multiplyScalar(0.488)); const s = { i: si++, c, n: nv, color: f, local: m }; c.st.push(s); stickers.push(s); stick.setColorAt(s.i, new THREE.Color(COL[f])); symArr[s.i] = FACE_IDX[f];
       }
     }
-    stick.instanceColor.needsUpdate = true; hist.length = 0; draw(); body.computeBoundingSphere(); stick.computeBoundingSphere();
+    symAttr.needsUpdate = true; stick.instanceColor.needsUpdate = true; hist.length = 0; draw(); body.computeBoundingSphere(); stick.computeBoundingSphere();
   };
   const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _s = new THREE.Vector3(1, 1, 1), _q = new THREE.Quaternion(), AX = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
   let anim = null;   // { m, t, dur, list }
@@ -152,9 +220,22 @@ export function startRubik(ctx, { api, door }) {
   // ---------- HUD: chế độ + nút xoay ----------
   const modeBtns = [['race', '⏱ Đua giờ'], ['formula', '📘 Công thức'], ['free', '🧩 Tự do']].map(([m, t]) => { const b = hud.button(t, () => setMode(m)); b.dataset.m = m; return b; });
   let prime = false; const faceBtns = [];
+  const syncFaceBtns = () => {
+    const cb = !!(ctx.a11y && ctx.a11y.colorblind);
+    faceBtns.forEach((x, i) => {
+      const f = 'URFLDB'[i];
+      x.textContent = f + (prime ? "'" : '') + (cb ? FACE_SYM[f] : '');
+    });
+  };
   for (const f of 'URFLDB') faceBtns.push(hud.button(f, () => { if (queue.length < 3) doMove(toMove(f + (prime ? "'" : '')), { user: true }); }, 'sm'));
-  const pb = hud.button("′", b => { prime = !prime; b.classList.toggle('on', prime); faceBtns.forEach((x, i) => x.textContent = 'URFLDB'[i] + (prime ? "'" : '')); }, 'sm');
+  const pb = hud.button("′", b => { prime = !prime; b.classList.toggle('on', prime); syncFaceBtns(); }, 'sm');
   pb.title = 'Ngược chiều kim đồng hồ';
+  syncFaceBtns();
+  const onA11y = () => {
+    symUni.uCb.value = ctx.a11y && ctx.a11y.colorblind ? 1 : 0;
+    syncFaceBtns();
+  };
+  addEventListener('a11y:change', onA11y);
   hud.button('💡', () => {
     if (mode === 'formula' && F) { if (F.pos < F.expect.length) hud.msg(`Nước tiếp theo: <b>${F.expect[F.pos]}</b> — ${explain(F.expect[F.pos])}`, 3000); return; }
     const t = hist[hist.length - 1]; if (!t) { hud.msg('Khối đang hoàn chỉnh rồi!', 2000); return; }
@@ -193,9 +274,9 @@ export function startRubik(ctx, { api, door }) {
         anim.t += dt; if (anim.t >= anim.dur) { const a = anim; anim = null; bake(a.m); push(a.m); draw(); if (a.user) onUserMove(a.m); if (!a.silent) finishCheck(); }
         else draw();
       }
-      cube.rotation.y = Math.sin(performance.now() / 4000) * 0.04;   // khẽ lắc lư cho sống động
+      cube.rotation.y = (ctx.a11y && ctx.a11y.reducedMotion) ? 0 : Math.sin(performance.now() / 4000) * 0.04;   // khẽ lắc lư cho sống động (tắt khi giảm chuyển động)
     },
-    dispose() { panel.remove(); showPanel(false); },
+    dispose() { removeEventListener('a11y:change', onA11y); symTex.dispose(); stickMat.dispose(); stickGeo.dispose(); panel.remove(); showPanel(false); },
   };
   // ---------- Người chơi & bạn bè ----------
   me.place(0, 3.4, Math.PI); me.face(0, 0);
