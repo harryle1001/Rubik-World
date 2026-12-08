@@ -1,54 +1,75 @@
 [
   {
     "file": "01-ga-dao-rubik-khoi-hanh-4k.png",
+    "bytes": 4153059,
+    "mtime": "2026-12-08T22:38:26.776Z",
+    "sha256": "f489a78a8be92661741f3d85e7be5d8523f5697550b1b3389d6cfc91bc4a6a62",
+    "md5": "c0f9ad81d111d963345683fa1ce5b962",
     "size": [
       3840,
       2160
-    ],
-    "sha256": "0089f31155280431b0ed48d1851caaed80491705a4b457c86faa82ab88aa9d97"
+    ]
   },
   {
     "file": "02-cau-vom-ven-bien-4k.png",
+    "bytes": 2496988,
+    "mtime": "2026-12-08T22:38:31.868Z",
+    "sha256": "dcfa68599e9e3aec40eb2d90a3017440598ed4bddd96760dca67f91ca35e379f",
+    "md5": "de01a60de95a75a968052acb9f962dcc",
     "size": [
       3840,
       2160
-    ],
-    "sha256": "94c0e41e9b0bc7d055fe2255bbe2aa37c9e468f26e099c47fcea8d8a086c8327"
+    ]
   },
   {
-    "file": "03-doi-thong-cua-ham-4k.png",
+    "file": "03-doi-thong-cong-go-4k.png",
+    "bytes": 2540071,
+    "mtime": "2026-12-08T22:38:35.878Z",
+    "sha256": "14e7d726caf800feefbfb315d3ae394d4fd6c85a18c05413d5381f82f28278ff",
+    "md5": "de69038f36133f09425a70e225959f58",
     "size": [
       3840,
       2160
-    ],
-    "sha256": "fcec69a9bbf949325ab176b4a7f5bb04cd2b0b3671c5c19d0ebede009d57e993"
+    ]
   },
   {
     "file": "04-ra-ham-cau-can-4k.png",
+    "bytes": 4164535,
+    "mtime": "2026-12-08T22:38:40.896Z",
+    "sha256": "9f9a0dfa7506c87f8f2b13513d4c8ed5016a8ba322674be800627bf7767aa2c0",
+    "md5": "ff794065bca741ffe4dee7c84821f30c",
     "size": [
       3840,
       2160
-    ],
-    "sha256": "971c6d2f30b8a18564dde46dc633c219d7e49b0f3b90df97359415b3165f22e1"
+    ]
   },
   {
     "file": "05-cau-can-vuot-bien-4k.png",
+    "bytes": 2260712,
+    "mtime": "2026-12-08T22:38:49.587Z",
+    "sha256": "695cebe9750ae027d91ffa474eb35a0744d0157ee8c763ed385f1c219cd72492",
+    "md5": "32eab81c211f00f4a9b333469fa8af36",
     "size": [
       3840,
       2160
-    ],
-    "sha256": "c3476c486bf4c9ceae76e2a2c8d490e575300aa549f88c3b239ca377d41551b3"
+    ]
   },
   {
     "file": "06-tien-vao-hoc-vien-4k.png",
+    "bytes": 3171710,
+    "mtime": "2026-12-08T22:38:55.876Z",
+    "sha256": "f4981b9a306ef12cd6d7d646c39208d7ff2bcdad8c9d45e9fbe5a1767c51b432",
+    "md5": "68cb294611d7a2c9aa32d9962a921577",
     "size": [
       3840,
       2160
-    ],
-    "sha256": "2a87a0507cf53e1fcfd563865a4c53011a9160c6b57d30099925377e0b5ef4ac"
+    ]
   },
   {
     "file": "rubik-3d-tau-pha-le-binh-minh-1080p60.mp4",
-    "sha256": "f3a0d14553f6bcc6ce82d3a708be27c14300bc7e6302c98a59e8d762160a2526"
+    "bytes": 59439681,
+    "mtime": "2026-12-08T22:39:17.894Z",
+    "sha256": "ba059957361550b7cb1167adc86eeb279147d65f9f500db543e4bfb31f88ffb8",
+    "md5": "5eb12d6d975e8cadb33c9a2e1d14e971"
   }
 ]
