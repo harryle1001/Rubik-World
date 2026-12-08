@@ -40,8 +40,8 @@ export function createVillage(ctx) {
   deck(PIER_U1 - HEAD_D, PIER_U1, PIER_V - HEAD_W / 2, PIER_V + HEAD_W / 2, DECK_Y, { step: 3.5 });
   for (let v = PIER_V - HEAD_W / 2 + 1.5; v < PIER_V + HEAD_W / 2; v += 3) b.add(new THREE.TorusGeometry(0.32, 0.12, 5, 10), '#22262b', -v, DECK_Y - 0.45, PIER_U1 + 0.1);   // lốp chống va
   for (const v of [PIER_V - 8, PIER_V + 8]) { b.cyl(-v, DECK_Y, PIER_U1 - 0.7, 0.2, 0.5, '#2b2f36', 8, 0.26); }                                                           // cọc bích buộc tàu
-  // cột đèn cầu tàu (lồng đèn phát sáng)
-  const lamps = [[2, -1.25], [13, 1.25], [24, -1.25], [PIER_U1 - HEAD_D + 0.6, -HEAD_W / 2 + 0.6], [PIER_U1 - HEAD_D + 0.6, HEAD_W / 2 - 0.6]];
+  // cột đèn cầu tàu (lồng đèn phát sáng ở 2 góc đầu chữ T; dọc thân cầu đã có 10 cột đèn gỗ + cọc dây thừng của detail.js ngoài mép ±1,4 m)
+  const lamps = [[PIER_U1 - HEAD_D + 0.6, -HEAD_W / 2 + 0.6], [PIER_U1 - HEAD_D + 0.6, HEAD_W / 2 - 0.6]];
   for (const [u, dv] of lamps) { const v = PIER_V + dv; post(u, v, DECK_Y, DECK_Y + 2.9, 0.07, '#3a3344'); bx(u - 0.3, u + 0.3, v - 0.04, v + 0.04, DECK_Y + 2.84, DECK_Y + 2.9, '#3a3344'); glow.add(new THREE.CylinderGeometry(0.15, 0.15, 0.34, 6), '#ffe3a0', -v, DECK_Y + 2.6, u + 0.24); }
   // cổng chào đầu cầu + mái che bến phà (khung gỗ, mái lá)
   for (const dv of [-1.6, 1.6]) post(PIER_U0 + 1.5, PIER_V + dv, H(...toW(PIER_U0 + 1.5, PIER_V + dv)) - 0.2, DECK_Y + 3.6, 0.13, WOOD_D);

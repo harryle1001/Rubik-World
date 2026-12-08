@@ -357,7 +357,8 @@ export function createPlayer(ctx) {
   self.teleport = (x, z, y) => {
     if (!Number.isFinite(x) || !Number.isFinite(z)) { console.warn('[player] bỏ qua dịch chuyển lỗi', x, z, y); return; }   // toạ độ lỗi (dữ liệu chưa nạp): không dịch chuyển
     if (y != null && !Number.isFinite(y)) y = undefined;
-    const ny = y ?? terrain.heightAt(x, z); tmp2.set(x - pos.x, ny - pos.y, z - pos.z);
+    const hT0 = terrain.heightAt(x, z), hE = ctx.groundExtra ? ctx.groundExtra(x, z, 9) : -99;
+    const ny = y ?? (hT0 < CFG.island.waterLevel && hE > CFG.island.waterLevel ? hE : hT0); tmp2.set(x - pos.x, ny - pos.y, z - pos.z);
     if (tmp2.lengthSq() < 36) visOff.sub(tmp2); else { visOff.set(0, 0, 0); visV.set(0, 0, 0); snapCam = true; }
     pos.set(x, ny, z); vel.set(0, 0, 0); vy = 0; prevY = ny; prevDy = 0;
   };
