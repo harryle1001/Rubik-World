@@ -3,13 +3,19 @@
 // An toàn trẻ em: không hộp quà may rủi; món nào cũng thấy rõ giá và hình. Nạp 💎 CHỈ sau cổng phụ huynh (phép nhân người lớn
 // tính nhẩm được), gói hiện GIÁ TIỀN THẬT (đồng) trước khi trả; người lớn trả trên trang của cổng MoMo/ZaloPay/VNPay (server/billing.js).
 import * as THREE from 'three';
-import { ITEM, ITEMS } from './catalog.js';
+import { ITEM, ITEMS, CAP_UP, UPGRADES, UPGRADE_MAP, SINKS, SINK_MAP, phiPrice } from './catalog.js';
 import { wearImg } from './wear-art.js';   // đồ mặc/chổi: hình chụp từ model (mỗi món một kiểu)
 import { ic, priceHtml, vnd } from './wallet.js';
 import { SPAWN } from '../layout.js';
 
-const TABS = [['wear', '👕', 'Đồ mặc'], ['use', '🎁', 'Vật phẩm'], ['ride', '🚲', 'Phương tiện'], ['pet', '🐾', 'Thú cưng'], ['gem', '💎', 'Kim cương']];
-const CSS = `#ecoShop .cd.lock{opacity:.92}#ecoShop .gemc{background:linear-gradient(135deg,#fff0f7,#ffe1ef);border-color:#ffb3d6}
+const TABS = [['wear', '👕', 'Đồ mặc'], ['use', '🎁', 'Vật phẩm'], ['ride', '🚲', 'Phương tiện'], ['pet', '🐾', 'Thú cưng'], ['up', '⬆️', 'Nâng cấp'], ['sink', '🌿', 'Quà & Vé'], ['gem', '💎', 'Kim cương']];
+const GIFT_NPCS = [{ id: 'coach-ru', name: 'Coach Ru' }, { id: 'co-lan', name: 'Cô Lan' }, { id: 'thay-minh', name: 'Thầy Minh' }, { id: 'bac-vuon', name: 'Bác làm vườn' }, { id: 'ba-tra', name: 'Bà bán trà' }];
+const CSS = `#ecoShop .tb{grid-template-columns:repeat(4,1fr)}#ecoShop .tb button{min-height:44px}
+#ecoShop .cd.lock{opacity:.92}#ecoShop .gemc{background:linear-gradient(135deg,#fff0f7,#ffe1ef);border-color:#ffb3d6}
+#ecoShop .cd.haslv{padding-top:22px}#ecoShop .cd .lv{position:absolute;right:5px;top:4px;background:#f0a23a;color:#2a1a0a;border-radius:8px;padding:1px 6px;font:800 10px/1.3 system-ui}
+#ecoShop .phi{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font:700 11px system-ui}
+#ecoShop .phi span{padding:2px 6px;border-radius:8px;background:#efe3cc;color:#7a6a58}
+#ecoShop .phi span.done{background:#d4f0e4;color:#1e7a56}#ecoShop .phi span.cur{background:#ffd23f;color:#2a1a0a;font-weight:900}
 #ecoShop .pk{display:flex;align-items:center;gap:13px;background:#fff;border:2px solid #ffc7e0;border-radius:13px;padding:13px;margin-bottom:8px;cursor:pointer}#ecoShop .pk.sel{border-color:#ff5fa8;box-shadow:0 0 0 3px #ff5fa833}
 #ecoShop .pk b{font:900 21px system-ui;display:flex;align-items:center;gap:5px;flex:1}#ecoShop .pk .vnd{font:900 16px system-ui;color:#c8166b}
 #ecoShop .gw{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}#ecoShop .gw button{flex:1 1 40%;border:2px solid #eadbbd;background:#fff;border-radius:13px;padding:8px;font:700 13px system-ui;cursor:pointer}#ecoShop .gw button.sel{border-color:#ff5fa8;background:#fff0f7}
@@ -19,12 +25,76 @@ const CSS = `#ecoShop .cd.lock{opacity:.92}#ecoShop .gemc{background:linear-grad
 export function createShop(ctx) {
   const eco = ctx.eco, acc = ctx.account, pl = ctx.player;
   const st0 = document.createElement('style'); st0.textContent = CSS; document.head.appendChild(st0);
-  let el = null, tab = 'wear', sel = null, gateOk = 0, pack = null, gw = null, msg = '';
+  let el = null, tab = 'wear', sel = null, gateOk = 0, pack = null, gw = null, msg = '', giftIdx = 0, travelSide = 0;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const forSale = t => ITEMS.filter(it => it.tab === t && it.price && !(it.id === 'bike-0'));
+  const todayKey = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+  const upTier = key => {
+    if (key === 'cap') { const k = CAP_UP.findIndex(x => x.cap > eco.cap()); return k < 0 ? CAP_UP.length : k; }
+    return (acc.profile && acc.profile.up && acc.profile.up[key]) | 0;
+  };
+  const upPrice = u => {
+    const t = upTier(u.key); if (t >= u.maxTier) return null;
+    if (u.key === 'cap') { const nx = eco.nextCap(); return nx ? nx.gold : null; }
+    return phiPrice(u.base, t);
+  };
+  const sinkCount = id => (acc.profile && acc.profile.sinks && acc.profile.sinks[id]) | 0;
+  const hasDayPass = () => !!(acc.profile && acc.profile.passDay === todayKey());
+  const sinkPrice = sk => (sk.kind === 'ticket' && sk.dest !== 'pass' && hasDayPass()) ? 0 : sk.price.gold;
+  const giftTarget = () => (ctx.nearNpc ? { id: ctx.nearNpc.id || ctx.nearNpc.name, name: ctx.nearNpc.name } : GIFT_NPCS[giftIdx % GIFT_NPCS.length]);
+  function bumpNpcMemory(npcId, delta) {
+    try {
+      const m = JSON.parse(localStorage.getItem('island.npcMem') || '{}');
+      const r = m[npcId] || { n: 0, t: 0 };
+      r.n = (r.n | 0) + (delta | 0); r.t = Date.now(); m[npcId] = r;
+      localStorage.setItem('island.npcMem', JSON.stringify(m));
+      return r.n;
+    } catch (e) { return delta; }
+  }
+  function goFast(destKey) {
+    const wm = ctx.unify && ctx.unify.wm && ctx.unify.wm.places;
+    let pt = null, label = '';
+    if (destKey === 'train') {
+      const id = travelSide % 2 ? 'trainA' : 'trainB';
+      const P = wm && wm.get(id);
+      if (P) { pt = [P.x, P.z]; label = P.name; }
+    } else if (destKey === 'ferry') {
+      const ends = ctx.ferry && ctx.ferry.ends;
+      const P = wm && wm.get(travelSide % 2 ? 'bay' : 'quay');
+      if (travelSide % 2 && ends && ends.main) { pt = ends.main; label = 'Bến thuyền Đảo Rubik'; }
+      else if (!(travelSide % 2) && ends && ends.academy) { pt = ends.academy; label = 'Bến thuyền Học viện Pha Lê'; }
+      else if (P) { pt = [P.x, P.z]; label = P.name; }
+    }
+    if (!pt || !pl.teleport) return false;
+    close();
+    const y = Math.max(ctx.terrain ? ctx.terrain.heightAt(pt[0], pt[1]) : 0, ctx.groundExtra ? ctx.groundExtra(pt[0], pt[1], 200) : -99);
+    pl.teleport(pt[0], pt[1], y);
+    ctx.toast(`⚡ Chuyến tốc hành đã đưa em tới <b>${esc(label)}</b>!`, 3500);
+    return true;
+  }
 
   function bodyHtml() {
     if (tab === 'gem') return gemHtml();
+    if (tab === 'up') {
+      return `<div class="hint">Bảng giá nâng cấp theo tỷ lệ vàng <b>φ ≈ 1,618</b> (dãy Fibonacci): bậc sau bằng bậc trước × φ.</div>
+        <div class="sec">5 hệ nâng cấp lặp theo φ</div><div class="gr">` + UPGRADES.map(u => {
+        const t = upTier(u.key), pr = upPrice(u), max = pr == null;
+        const sub = u.key === 'cap' ? `${eco.cap()} ô` : `Bậc ${t}/${u.maxTier}`;
+        return `<div class="cd haslv ${max ? 'own' : 'lock'}${sel === u.id ? ' sel' : ''}" data-id="${u.id}"><span class="lv">${sub}</span><span class="e">${u.icon}</span><span class="n">${esc(u.name)}</span><span class="pr">${max ? '✓ Tối đa' : priceHtml({ gold: pr }, 14)}</span></div>`;
+      }).join('') + `</div>`;
+    }
+    if (tab === 'sink') {
+      const groups = [['gift', '🎁 Tặng quà NPC (tăng thân thiết)'], ['garden', '🌱 Hạt giống & Trang trí vườn / nhà'], ['ticket', '🎫 Vé tàu & phà nhanh']];
+      let h = `<div class="hint">Tiêu đồng vàng ${ic('gold', 14)} nhẹ nhàng: tặng quà bạn bè, làm đẹp vườn/nhà, hoặc đi tàu/phà nhanh quanh đảo.${hasDayPass() ? ' <b>🎫 Vé ngày đang bật!</b>' : ''}</div>`;
+      for (const [k, name] of groups) {
+        const G = SINKS.filter(s => k === 'garden' ? (s.kind === 'garden' || s.kind === 'decor') : s.kind === k);
+        h += `<div class="sec">${name}</div><div class="gr">` + G.map(sk => {
+          const pr = sinkPrice(sk), cnt = sinkCount(sk.id);
+          return `<div class="cd lock${cnt ? ' haslv' : ''}${sel === sk.id ? ' sel' : ''}" data-id="${sk.id}">${cnt ? `<span class="lv">×${cnt}</span>` : ''}<span class="e">${sk.icon}</span><span class="n">${esc(sk.name)}</span><span class="pr">${pr === 0 ? '✓ Miễn phí' : priceHtml({ gold: pr }, 14)}</span></div>`;
+        }).join('') + `</div>`;
+      }
+      return h;
+    }
     const L = forSale(tab), groups = tab === 'wear' ? [['cape', 'Áo choàng'], ['hat', 'Mũ'], ['glasses', 'Kính'], ['scarf', 'Khăn'], ['shoes', 'Giày'], ['pack', 'Ba lô'], ['acc', 'Phụ kiện'], ['hand', 'Cầm tay']] : tab === 'use' ? [[null, 'Vật phẩm dùng được — mua theo gói, dùng trong 🎒 Cặp sách']] : tab === 'ride' ? [['bike', 'Xe đạp khắp thế giới'], ['broom', 'Chổi bay & ván bay'], ['balloon', 'Khinh khí cầu'], ['plane', 'Máy bay']] : [[null, 'Thú cưng']];
     let h = `<div class="hint">Giá bằng ${ic('gold', 14)} đồng vàng — kiếm khi học, làm nhiệm vụ, chơi mini game, khám phá. Món ${ic('gem', 14)} là đồ trang trí đặc biệt.</div>`;
     for (const [k, name] of groups) {
@@ -45,6 +115,20 @@ export function createShop(ctx) {
   }
   function detailHtml() {
     if (tab === 'gem') { const p = eco.packs.find(x => x.id === pack); return Date.now() - gateOk <= 600e3 && eco.online ? `<div class="t"><b>${p ? `${p.gems} kim cương hồng` : 'Chọn một gói'}</b>${p ? `Số tiền thật: <b>${vnd(p.price)}</b>` : ''}</div><button class="gem" data-a="pay"${p && gw ? '' : ' disabled style="opacity:.5"'}>💳 Thanh toán ${p ? vnd(p.price) : ''}</button>` : ''; }
+    if (tab === 'up') {
+      const u = UPGRADE_MAP[String(sel || '').replace(/^up-/, '')]; if (!u) return '';
+      const t = upTier(u.key), pr = upPrice(u), max = pr == null, short = !max && eco.gold() < pr;
+      const strip = u.prices.map((p, i) => `<span class="${i < t ? 'done' : i === t ? 'cur' : ''}">${i < t ? '✓' : ''}${p}</span>`).join('');
+      return `<div class="t"><b>${u.icon} ${esc(u.name)} (Bậc ${t}/${u.maxTier})</b>${esc(u.bonus)}<div class="phi">${strip}</div></div>` + (max ? `<button disabled style="opacity:.7">✓ Đã tối đa</button>` : `<button class="pri" data-a="upgrade"${short ? ' style="opacity:.62"' : ''}>Nâng bậc ${t + 1} · ${priceHtml({ gold: pr }, 16)}</button>`);
+    }
+    if (tab === 'sink') {
+      const sk = SINK_MAP[sel]; if (!sk) return '';
+      const pr = sinkPrice(sk), short = eco.gold() < pr;
+      const extra = sk.kind === 'gift' ? ` <button class="btn" data-a="nextnpc" style="min-height:34px;padding:4px 8px">👤 ${esc(giftTarget().name)} ↻</button>`
+        : sk.kind === 'ticket' && sk.dest !== 'pass' ? ` <button class="btn" data-a="nextdest" style="min-height:34px;padding:4px 8px">📍 ${sk.dest === 'train' ? (travelSide % 2 ? 'Ga Đảo Rubik' : 'Ga Học viện') : (travelSide % 2 ? 'Bến Vịnh Én' : 'Bến Học viện')} ↻</button>` : '';
+      const actLabel = sk.kind === 'gift' ? 'Tặng quà' : sk.kind === 'ticket' && sk.dest !== 'pass' ? 'Đi ngay' : 'Mua';
+      return `<div class="t"><b>${sk.icon} ${esc(sk.name)}</b>${esc(sk.desc)}${extra}</div><button class="pri" data-a="buysink"${short ? ' style="opacity:.62"' : ''}>${actLabel} ${pr === 0 ? '· Miễn phí' : priceHtml({ gold: pr }, 16)}</button>`;
+    }
     const it = ITEM[sel]; if (!it) return '';
     if (it.tab === 'use') return `<div class="t"><b>${it.icon} ${esc(it.name)} ×${it.pack}</b>${esc(it.desc)}</div><button class="pri" data-a="buyuse">Mua ${priceHtml(it.price, 16)}</button>`;
     const own = eco.owns(it.id), cur = it.price.gem != null ? 'gem' : 'gold', bal = cur === 'gem' ? eco.gems() : eco.gold(), short = bal < it.price[cur];
@@ -106,6 +190,47 @@ export function createShop(ctx) {
       const it = ITEM[sel]; if (!it || !ctx.wear || it.tab !== 'use' || !(it.price && it.price.gold > 0) || !(it.pack > 0)) return;
       if (eco.gold() < it.price.gold || !acc.addCoins(-it.price.gold)) { ctx.toast(`${ic('gold', 14)} Cần <b>${it.price.gold} đồng vàng</b> — học, làm nhiệm vụ, chơi mini game để kiếm thêm nhé!`, 3500); return render(); }
       ctx.wear.addItem(it.id, it.pack); ctx.sfx && ctx.sfx('coin'); ctx.toast(`🎁 Đã mua <b>${it.icon} ${it.name} ×${it.pack}</b> — dùng trong 🎒 Cặp sách › Vật phẩm.`, 3500); return render();
+    }
+    if (a === 'nextnpc') { giftIdx++; return render(); }
+    if (a === 'nextdest') { travelSide++; return render(); }
+    if (a === 'upgrade') {
+      const u = UPGRADE_MAP[String(sel || '').replace(/^up-/, '')]; if (!u) return;
+      if (u.key === 'cap') {
+        const r = await eco.upgradeCap();
+        if (r.error) { ctx.toast('🎒 ' + r.error, 3500); return render(); }
+        ctx.toast(`🎒 Đã mở rộng cặp sách lên <b>${r.cap} ô</b>!`, 3500); pl.emote && pl.emote('cheer'); ctx.juice && ctx.juice('unlock', { text: u.icon });
+        const s = el.querySelector(`[data-id="${sel}"]`), r2 = s && s.getBoundingClientRect(); if (r2) burst(r2.left + r2.width / 2, r2.top + r2.height / 2, u.icon);
+        return render();
+      }
+      const t = upTier(u.key), pr = upPrice(u);
+      if (pr == null) return render();
+      if (eco.gold() < pr || !acc.addCoins(-pr)) { ctx.toast(`${ic('gold', 14)} Cần <b>${pr} đồng vàng</b> để nâng cấp ${u.name}!`, 3500); return render(); }
+      acc.profile.up = Object.assign({}, acc.profile.up || {}, { [u.key]: t + 1 });
+      acc.save(); acc.changed();
+      ctx.sfx && ctx.sfx('ok'); pl.emote && pl.emote('cheer'); ctx.juice && ctx.juice('unlock', { text: u.icon });
+      ctx.toast(`⬆️ Đã nâng cấp <b>${u.icon} ${u.name}</b> lên <b>Bậc ${t + 1}/${u.maxTier}</b>!`, 3500);
+      const s = el.querySelector(`[data-id="${sel}"]`), r2 = s && s.getBoundingClientRect(); if (r2) burst(r2.left + r2.width / 2, r2.top + r2.height / 2, u.icon);
+      return render();
+    }
+    if (a === 'buysink') {
+      const sk = SINK_MAP[sel]; if (!sk) return;
+      const pr = sinkPrice(sk);
+      if (pr > 0 && (eco.gold() < pr || !acc.addCoins(-pr))) { ctx.toast(`${ic('gold', 14)} Cần <b>${pr} đồng vàng</b> — chơi mini game hoặc làm nhiệm vụ để kiếm thêm nhé!`, 3500); return render(); }
+      acc.profile.sinks = Object.assign({}, acc.profile.sinks || {}, { [sk.id]: sinkCount(sk.id) + (sk.pack || 1) });
+      if (sk.dest === 'pass') acc.profile.passDay = todayKey();
+      if (sk.xp && acc.addExp) acc.addExp(sk.xp);
+      acc.save(); acc.changed();
+      ctx.sfx && ctx.sfx(pr > 0 ? 'coin' : 'ok'); pl.emote && pl.emote('cheer');
+      const s = el.querySelector(`[data-id="${sel}"]`), r2 = s && s.getBoundingClientRect(); if (r2) burst(r2.left + r2.width / 2, r2.top + r2.height / 2, sk.icon);
+      if (sk.kind === 'gift') {
+        const tgt = giftTarget(), n = bumpNpcMemory(tgt.id, sk.affection || 1);
+        ctx.toast(`${sk.icon} Đã gửi tặng <b>${esc(tgt.name)}</b>! Thân thiết: <b>${n}</b>${sk.xp ? ` · +${sk.xp} XP` : ''}`, 3500);
+        return render();
+      }
+      if (sk.useItemId && ctx.wear && ctx.wear.addItem) ctx.wear.addItem(sk.useItemId, sk.pack || 1);
+      if (sk.kind === 'ticket' && sk.dest !== 'pass' && goFast(sk.dest)) return;
+      ctx.toast(`${sk.icon} Đã nhận <b>${esc(sk.name)}</b>!${sk.xp ? ` +${sk.xp} XP` : ''}`, 3500);
+      return render();
     }
     if (a === 'buy') {
       const it = ITEM[sel]; const r = await eco.buy(sel);

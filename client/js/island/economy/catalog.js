@@ -1,12 +1,28 @@
 // economy/catalog.js — DANH MỤC HÀNG HOÁ dùng chung client + server (server/economy.js đọc file này để kiểm giá — chỉ dữ liệu, không import).
 // Tiền tệ: 🪙 ĐỒNG VÀNG (kiếm khi chơi) · 💎 KIM CƯƠNG HỒNG (chỉ có khi bố mẹ nạp qua cổng phụ huynh hoặc chủ game tặng).
-// Giá theo dãy Fibonacci; chơi đủ là mua được đa số đồ bằng đồng vàng — món 💎 chỉ là đồ trang trí đặc biệt, không mạnh hơn.
+// Giá theo tỷ lệ vàng φ ≈ 1,618 và dãy Fibonacci; chơi đủ là mua được đa số đồ bằng đồng vàng — món 💎 chỉ là đồ trang trí đặc biệt, không mạnh hơn.
 // Không có hộp quà may rủi: mọi món đều thấy rõ giá và biết chắc mình nhận được gì.
 // tab: wear (đồ mặc) · ride (phương tiện) · pet (thú cưng) · loot (vật phẩm nhặt được: sell = giá bán lại) · use (vật phẩm dùng được: pack = số cái/gói)
+export const PHI = (1 + Math.sqrt(5)) / 2;   // ≈ 1.6180339887
+export const FIB = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584];
+export function nearestFib(n) {
+  const v = Math.max(1, Number(n) || 1);
+  let best = FIB[0], bd = Math.abs(v - best);
+  for (let i = 1; i < FIB.length; i++) {
+    const d = Math.abs(v - FIB[i]);
+    if (d <= bd) { bd = d; best = FIB[i]; }
+  }
+  return best;
+}
+export function phiPrice(base, tier = 0) {
+  return nearestFib(Math.round(base * (PHI ** Math.max(0, tier | 0))));
+}
+
 export const START_GOLD = 34;           // tài khoản mới
 export const FREE = ['bike-0'];          // tặng sẵn: Xe đạp đi học
-export const CAP0 = 21;                  // sức chứa cặp ban đầu (ô), nâng bằng đồng vàng
-export const CAP_UP = [{ cap: 34, gold: 55 }, { cap: 55, gold: 144 }, { cap: 89, gold: 377 }];
+export const CAP0 = 21;                  // sức chứa cặp ban đầu (ô), nâng bằng đồng vàng theo φ
+export const CAP_STEPS = [34, 55, 89, 144];
+export const CAP_UP = CAP_STEPS.map((cap, tier) => ({ cap, gold: phiPrice(55, tier) }));   // 55 · 89 · 144 · 233
 const W = (id, slot, icon, name, gold, desc, x = {}) => ({ id, tab: 'wear', slot, icon, name, price: { gold }, desc, ...x });
 const R = (id, kind, icon, name, price, desc, x = {}) => ({ id, tab: 'ride', kind, icon, name, price, desc, ...x });
 const L = (id, icon, name, sell, desc, kind = 'nl') => ({ id, tab: 'loot', icon, name, sell, desc, kind });
@@ -80,11 +96,11 @@ export const ITEMS = [
   ...BIKE_NAMES.map((n, i) => R('bike-' + i, 'bike', i === 19 ? '🛞' : '🚲', n, { gold: BIKE_GOLD[i] }, i ? 'Xe đạp khắp thế giới — mỗi kiểu kèm một điều thú vị.' : 'Quà tặng khi vào đảo: chiếc xe đạp đầu tiên của em!', { style: i })),
   R('ride-balloon', 'balloon', '🎈', 'Khinh khí cầu', { gold: 89 }, 'Bay lên ngắm toàn cảnh đảo. Phím T.'),
   R('ride-plane', 'plane', '✈️', 'Bằng lái máy bay', { gold: 144 }, 'Lái máy bay cổ điển ở Sân bay Cánh Diều.'),
-  R('broom-tap', 'broom', '🧹', 'Chổi Tập Bay', { gold: 21 }, 'Ngắn mập, có yên đệm và 2 bánh phụ thăng bằng — chậm, êm, dễ lái. Phím J.'),
-  R('broom', 'broom', '🧹', 'Chổi bay gỗ sồi', { gold: 34 }, 'Chổi cổ điển gỗ sồi chắc, bay 13 m/s.'),
-  R('broom-tre', 'broom', '🎋', 'Chổi Tre Gió Lộng', { gold: 55 }, 'Chổi tre quét sân: cán 5 đốt, đuôi 13 que xoè hình quạt. Tre rỗng ruột nên nhẹ, bay 17 m/s.'),
-  R('broom-vang', 'broom', '🧹', 'Chổi Đuôi Én cán vàng', { gold: 89 }, 'Cán đồng tay nắm xoắn, lông tách đôi như đuôi chim én — lướt gió 21 m/s.'),
-  R('broom-sao', 'broom', '🌠', 'Chổi Sao Băng', { gold: 144 }, 'Mũi gắn ngôi sao sáng, đuôi như sao chổi — tăng tốc gấp đôi.'),
+  R('broom-tap', 'broom', '🧹', 'Chổi Tập Bay', { gold: phiPrice(21, 0) }, 'Ngắn mập, có yên đệm và 2 bánh phụ thăng bằng — chậm, êm, dễ lái. Phím J.'),
+  R('broom', 'broom', '🧹', 'Chổi bay gỗ sồi', { gold: phiPrice(21, 1) }, 'Chổi cổ điển gỗ sồi chắc, bay 13 m/s.'),
+  R('broom-tre', 'broom', '🎋', 'Chổi Tre Gió Lộng', { gold: phiPrice(21, 2) }, 'Chổi tre quét sân: cán 5 đốt, đuôi 13 que xoè hình quạt. Tre rỗng ruột nên nhẹ, bay 17 m/s.'),
+  R('broom-vang', 'broom', '🧹', 'Chổi Đuôi Én cán vàng', { gold: phiPrice(21, 3) }, 'Cán đồng tay nắm xoắn, lông tách đôi như đuôi chim én — lướt gió 21 m/s.'),
+  R('broom-sao', 'broom', '🌠', 'Chổi Sao Băng', { gold: phiPrice(21, 4) }, 'Mũi gắn ngôi sao sáng, đuôi như sao chổi — tăng tốc gấp đôi.'),
   R('board-bac', 'board', '🏄', 'Ván bạc bay', { gold: 233 }, 'Lướt là là mặt biển, nhào lộn trên không (phím U). Bạc phản xạ ánh sáng tốt nhất trong mọi kim loại.'),
   // ---------- (d) THÚ CƯNG ----------
   { id: 'pet-meo', tab: 'pet', icon: '🐱', name: 'Mèo mướp', price: { gold: 21 }, desc: 'Mèo ngủ tới 13–16 giờ mỗi ngày!' },
@@ -136,5 +152,40 @@ export const ITEMS = [
   U('use-chuong-gio', '🎐', 'Chuông gió', 5, 3, 'Ống ngắn kêu cao, ống dài kêu trầm. Người làm chuông cắt 5 ống dài ngắn khác nhau để ra 5 nốt Đô, Rê, Mi, Son, La.'),
 ];
 export const ITEM = Object.fromEntries(ITEMS.map(x => [x.id, x]));
+
+// ---------- BẢNG GIÁ NÂNG CẤP LẶP THEO φ (phiPrice(base, tier)) ----------
+const UP = (key, icon, name, base, maxTier, desc, bonus) => ({
+  id: 'up-' + key, key, icon, name, base, maxTier, desc, bonus,
+  prices: Array.from({ length: maxTier }, (_, tier) => phiPrice(base, tier)),
+});
+export const UPGRADES = [
+  UP('cap', '🎒', 'Mở rộng cặp sách', 55, CAP_UP.length, 'Tăng sức chứa cặp từ 21 → 34 → 55 → 89 → 144 ô theo dãy Fibonacci.', 'Mỗi bậc tăng sức chứa ×φ để mang thêm nhiều vật phẩm nhặt được.'),
+  UP('broom', '🧹', 'Nâng cấp chổi bay', 34, 5, 'Cân chỉnh cán gỗ & đuôi lông theo khí động học — chổi bay êm, leo cao nhẹ nhàng.', 'Mỗi bậc tăng lực nâng & độ ổn định (+8% êm ái khi bay).'),
+  UP('pet', '🐾', 'Huấn luyện thú cưng', 21, 5, 'Rèn sự nhanh nhẹn và khứu giác cho bạn nhỏ đi cùng em khắp đảo.', 'Mỗi bậc tăng tốc độ chạy theo & thêm cơ hội nhặt quà nhỏ.'),
+  UP('farm', '🌱', 'Nâng cấp trang trại & vườn', 34, 5, 'Bồi đắp đất phù sa, hệ thống tưới nhỏ giọt và giống cây khoẻ mạnh.', 'Mỗi bậc giúp vườn xanh tốt hơn, tăng sản lượng thu hoạch.'),
+  UP('home', '🏡', 'Nâng cấp & mở rộng nhà', 55, 5, 'Trang trí góc học tập ấm cúng, đèn sao, kệ sách và ban công thoáng mát.', 'Mỗi bậc mở thêm chi tiết trang trí ấm áp cho ngôi nhà.'),
+];
+export const UPGRADE_MAP = Object.fromEntries(UPGRADES.map(u => [u.key, u]));
+
+// ---------- NGUỒN TIÊU ĐỒNG VÀNG NHẸ NHÀNG (SINKS) CHO TRẺ EM ----------
+const SK = (id, kind, icon, name, gold, desc, extra = {}) => ({ id, kind, icon, name, price: { gold }, pack: extra.pack || 1, desc, ...extra });
+export const SINKS = [
+  // Tặng quà NPC (tăng thiện cảm trong island.npcMem + nhận XP nhẹ)
+  SK('sink-gift-tea', 'gift', '🍵', 'Trà sen ấm tặng bạn', 5, 'Tách trà sen thơm dịu gửi tặng thầy cô hoặc bạn bè trên đảo (+1 thân thiết, +2 XP).', { affection: 1, xp: 2 }),
+  SK('sink-gift-flower', 'gift', '💐', 'Bó hoa Đà Lạt tươi', 8, 'Bó hoa tươi hái từ vườn Đà Lạt tặng thầy cô & người dân (+2 thân thiết, +3 XP).', { affection: 2, xp: 3 }),
+  SK('sink-gift-cake', 'gift', '🥮', 'Hộp bánh đặc sản đảo', 13, 'Hộp bánh thơm ngon chia sẻ niềm vui với bạn thân trên đảo (+3 thân thiết, +5 XP).', { affection: 3, xp: 5 }),
+  // Mua hạt giống & nguyên liệu trang trí vườn/nhà
+  SK('sink-seed-carrot', 'garden', '🥕', 'Hạt giống Cà rốt ×3', 5, 'Gieo hạt cà rốt giàu vitamin A cho luống rau xanh tốt (+3 hạt giống, +2 XP).', { pack: 3, xp: 2 }),
+  SK('sink-seed-sunflower', 'garden', '🌻', 'Hạt giống Hướng dương ×3', 8, 'Gieo hoa hướng dương xếp hạt theo xoắn ốc Fibonacci 34/55 (+3 hạt dùng ngay trong cặp, +3 XP).', { pack: 3, xp: 3, useItemId: 'use-hat-giong-hoa' }),
+  SK('sink-decor-lantern', 'decor', '🏮', 'Đèn lồng trang trí hiên', 8, 'Đèn lồng giấy ấm áp treo trước hiên nhà hoặc lối vào vườn (+1 món trang trí, +3 XP).', { xp: 3 }),
+  SK('sink-decor-pot', 'decor', '🪴', 'Chậu cây & sỏi vườn', 13, 'Chậu cây xanh kèm đá cuội trang trí lối đi sân vườn (+1 món trang trí, +5 XP).', { xp: 5 }),
+  SK('sink-decor-frame', 'decor', '🖼️', 'Khung tranh & đèn sao', 21, 'Trang trí góc học tập trong nhà bằng khung tranh và dải đèn sao (+1 món trang trí, +8 XP).', { xp: 8 }),
+  // Vé tàu / phà nhanh
+  SK('sink-ticket-train', 'ticket', '🚂', 'Vé tàu nhanh Pha Lê', 5, 'Lên chuyến tàu tốc hành tới Ga Tàu Pha Lê hoặc Ga Học viện ngay lập tức.', { dest: 'train', xp: 1 }),
+  SK('sink-ticket-ferry', 'ticket', '⛴️', 'Vé phà nhanh Vịnh Én – Học viện', 8, 'Đi phà nhanh qua vịnh tới Học viện Pha Lê hoặc Vịnh Én không cần chờ đợi.', { dest: 'ferry', xp: 2 }),
+  SK('sink-ticket-pass', 'ticket', '🎫', 'Vé thông hành ngày (Tàu + Phà)', 21, 'Đi tàu & phà nhanh miễn phí suốt hôm nay — tiện lợi khi khám phá toàn đảo!', { dest: 'pass', xp: 5 }),
+];
+export const SINK_MAP = Object.fromEntries(SINKS.map(s => [s.id, s]));
+
 // gói kim cương: cấu hình thật ở server (biến môi trường GEM_PACKS); đây chỉ là mặc định để hiển thị khi chưa hỏi được server
 export const GEM_PACKS = [{ id: 'gem-21', gems: 21, price: 10000 }, { id: 'gem-55', gems: 55, price: 22000 }, { id: 'gem-144', gems: 144, price: 49000 }];

@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = path.join(__dirname, '..', 'client', 'js', 'island', 'economy', 'catalog.js');
 function loadCatalog() {   // file ES module chỉ có dữ liệu: bỏ chữ export rồi chạy trong vm cô lập
-  const code = fs.readFileSync(SRC, 'utf8').replace(/^export\s+/gm, '') + '\n;({ ITEMS, FREE, START_GOLD, CAP0, CAP_UP })';
+  const code = fs.readFileSync(SRC, 'utf8').replace(/^export\s+/gm, '') + '\n;({ ITEMS, FREE, START_GOLD, CAP0, CAP_UP, PHI, FIB, phiPrice, UPGRADES, UPGRADE_MAP, SINKS, SINK_MAP })';
   return vm.runInNewContext(code, {}, { timeout: 500 });
 }
 const C = loadCatalog(), ITEM = Object.fromEntries(C.ITEMS.map(x => [x.id, x]));
@@ -19,18 +19,32 @@ module.exports = function setupEconomy(api, o) {
   function wallet(u) {
     if (!u.wallet) {   // lần đầu: chuyển "xu" cũ trong hồ sơ thành đồng vàng (1 xu = 1 đồng vàng), giữ đồ đã có
       const p = (u.progress && u.progress.profile) || {};
-      u.wallet = { gold: Number.isFinite(+p.money) ? Math.max(0, Math.min(99999, p.money | 0)) : C.START_GOLD, gems: 0, own: [...new Set([...(Array.isArray(p.own) ? p.own.filter(id => ITEM[id] && !(ITEM[id].price || {}).gem) : []), ...C.FREE])], cap: C.CAP0, earn: [], log: [] };
+      u.wallet = {
+        gold: Number.isFinite(+p.money) ? Math.max(0, Math.min(99999, p.money | 0)) : C.START_GOLD,
+        gems: 0,
+        own: [...new Set([...(Array.isArray(p.own) ? p.own.filter(id => ITEM[id] && !(ITEM[id].price || {}).gem) : []), ...C.FREE])],
+        cap: C.CAP0,
+        up: p.up && typeof p.up === 'object' ? Object.assign({}, p.up) : {},
+        sinks: p.sinks && typeof p.sinks === 'object' ? Object.assign({}, p.sinks) : {},
+        passDay: typeof p.passDay === 'string' ? p.passDay : '',
+        earn: [],
+        log: [],
+      };
       save(u);
     }
     const w = u.wallet; w.own = w.own || []; w.cap = w.cap || C.CAP0; w.gems = w.gems | 0;
+    w.up = w.up || {}; w.sinks = w.sinks || {}; w.passDay = w.passDay || '';
     return w;
   }
-  const out = w => ({ gold: w.gold | 0, gems: w.gems | 0, own: w.own.slice(), cap: w.cap });
+  const out = w => ({ gold: w.gold | 0, gems: w.gems | 0, own: w.own.slice(), cap: w.cap, up: Object.assign({}, w.up || {}), sinks: Object.assign({}, w.sinks || {}), passDay: w.passDay || '' });
   const log = (w, e) => { w.log = (w.log || []).concat([{ t: Date.now(), ...e }]).slice(-89); };
   // áp ví lên hồ sơ (sau PUT /progress) — số dư & đồ trả tiền do máy chủ quyết
   function apply(u) {
     const w = wallet(u), p = u.progress && u.progress.profile; if (!p) return;
     p.money = w.gold; p.gems = w.gems; p.cap = w.cap; p.own = w.own.slice();
+    if (w.up && Object.keys(w.up).length) p.up = Object.assign({}, p.up || {}, w.up);
+    if (w.sinks && Object.keys(w.sinks).length) p.sinks = Object.assign({}, p.sinks || {}, w.sinks);
+    if (w.passDay) p.passDay = w.passDay;
   }
 
   api.get('/wallet', auth, (req, res) => res.json({ wallet: out(wallet(req.user)) }));
@@ -46,14 +60,37 @@ module.exports = function setupEconomy(api, o) {
     } else if (d < 0) { w.gold = Math.max(0, w.gold + d); log(w, { k: 'spend', n: d }); }
     save(u); res.json({ wallet: out(w), capped });
   });
+  function buyCap(u, w, res) {
+    const k = C.CAP_UP.findIndex(x => x.cap > w.cap), up = C.CAP_UP[k];
+    if (!up) return res.status(400).json({ error: 'Cặp đã to nhất rồi!', wallet: out(w) });
+    if (w.gold < up.gold) return res.status(400).json({ error: `Cần ${up.gold} đồng vàng.`, wallet: out(w) });
+    w.gold -= up.gold; w.cap = up.cap; log(w, { k: 'cap-up', cap: up.cap, gold: up.gold }); save(u);
+    return res.json({ wallet: out(w), tier: k + 1, price: up.gold });
+  }
+
   // mua theo danh mục: máy chủ kiểm giá, trừ tiền, ghi đồ đã có
   api.post('/wallet/buy', auth, (req, res) => {
     const u = req.user, w = wallet(u), b = req.body || {}, id = String(b.id || '');
-    if (id.startsWith('cap-')) {   // nâng sức chứa cặp
-      const k = C.CAP_UP.findIndex(x => x.cap > w.cap); const up = C.CAP_UP[k];
-      if (!up) return res.status(400).json({ error: 'Cặp đã to nhất rồi!' });
-      if (w.gold < up.gold) return res.status(400).json({ error: `Cần ${up.gold} đồng vàng.`, wallet: out(w) });
-      w.gold -= up.gold; w.cap = up.cap; log(w, { k: 'cap-up', cap: up.cap, gold: up.gold }); save(u); return res.json({ wallet: out(w) });
+    if (id.startsWith('cap-')) return buyCap(u, w, res);   // nâng sức chứa cặp
+    if (id.startsWith('up-')) {   // nâng cấp lặp theo công thức φ: Math.round(base * PHI ** tier) làm tròn Fibonacci
+      const key = id.slice(3), spec = C.UPGRADE_MAP && C.UPGRADE_MAP[key];
+      if (!spec) return res.status(404).json({ error: 'Không có mục nâng cấp này.' });
+      if (key === 'cap') return buyCap(u, w, res);
+      w.up = w.up || {}; const tier = w.up[key] | 0;
+      if (tier >= spec.maxTier) return res.status(400).json({ error: `${spec.name} đã đạt bậc tối đa!`, wallet: out(w) });
+      const price = C.phiPrice(spec.base, tier);
+      if (w.gold < price) return res.status(400).json({ error: `Cần ${price} đồng vàng.`, wallet: out(w) });
+      w.gold -= price; w.up[key] = tier + 1; log(w, { k: 'up', key, tier: tier + 1, gold: price }); save(u); return res.json({ wallet: out(w), tier: tier + 1, price });
+    }
+    if (id.startsWith('sink-')) {   // nguồn tiêu đồng vàng nhẹ nhàng (tặng quà NPC, hạt giống/trang trí, vé tàu/phà)
+      const sk = C.SINK_MAP && C.SINK_MAP[id];
+      if (!sk) return res.status(404).json({ error: 'Không có mục này.' });
+      const freeByPass = sk.kind === 'ticket' && sk.dest !== 'pass' && w.passDay === day();
+      const price = freeByPass ? 0 : (sk.price && sk.price.gold) | 0;
+      if (w.gold < price) return res.status(400).json({ error: `Cần ${price} đồng vàng.`, wallet: out(w) });
+      w.gold -= price; w.sinks = w.sinks || {}; w.sinks[id] = (w.sinks[id] | 0) + (sk.pack || 1);
+      if (sk.dest === 'pass') w.passDay = day();
+      log(w, { k: 'sink', id, gold: price }); save(u); return res.json({ wallet: out(w), price });
     }
     const it = ITEM[id]; if (!it || !it.price) return res.status(404).json({ error: 'Không có món này.' });
     if (w.own.includes(id)) return res.json({ wallet: out(w), already: true });
@@ -70,5 +107,5 @@ module.exports = function setupEconomy(api, o) {
     if (push) push(uid, 'wallet', Object.assign(out(w), { got: { gems: n, why } }));
     return true;
   }
-  return { wallet, apply, grantGems, out, ITEM };
+  return { wallet, apply, grantGems, out, ITEM, UPGRADE_MAP: C.UPGRADE_MAP, SINK_MAP: C.SINK_MAP, phiPrice: C.phiPrice };
 };
