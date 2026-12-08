@@ -1,0 +1,35 @@
+# Caddyfile.prod — Reverse proxy HTTPS tu dong cap chung chi Let's Encrypt cho may chu chung
+# Chay voi bien moi truong:
+#   RUBIK_DOMAIN=game.tentruong.vn
+#   RUBIK_ACME_EMAIL=admin@tentruong.vn
+#   RUBIK_UPSTREAM=127.0.0.1:3210
+{
+	email {$RUBIK_ACME_EMAIL:admin@truongrubik.vn}
+}
+
+{$RUBIK_DOMAIN:game.truongrubik.vn} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy {$RUBIK_UPSTREAM:127.0.0.1:3210} {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+		transport http {
+			keepalive 60s
+		}
+	}
+
+	log {
+		output file {$RUBIK_PROXY_LOG:E:/apps/rubik-server-data/logs/caddy-access.log} {
+			roll_size 20mb
+			roll_keep 7
+		}
+	}
+}

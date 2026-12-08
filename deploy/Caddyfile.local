@@ -1,0 +1,22 @@
+# Caddyfile.local — Reverse proxy HTTPS cuc bo cho Truong Rubik 3D
+# Mac dinh lang nghe https://localhost:8443 -> http://127.0.0.1:3210
+{
+	admin off
+	auto_https disable_redirects
+}
+
+https://localhost:8443, https://127.0.0.1:8443 {
+	tls {$RUBIK_CERT_FILE:E:/apps/rubik-server-data/certs/localhost.crt} {$RUBIK_KEY_FILE:E:/apps/rubik-server-data/certs/localhost.key}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy {$RUBIK_UPSTREAM:127.0.0.1:3210} {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
+}
