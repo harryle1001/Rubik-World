@@ -121,6 +121,9 @@ export function createPlayer(ctx) {
   self.vehicle = null; self.vel = vel; self.setRot = r => { rotOff = wrapAngle(rot + rotOff - r); if (Math.abs(rotOff) > 2.4) rotOff = 0; rot = r; rotSt.v = 0; };   // lên xe/thuyền: hướng mới có hiệu lực ngay, hình xoay dần (≈ 1/φ³ s)
   Object.defineProperty(self, 'hero', { get: () => hero });
   Object.defineProperty(self, 'vy', { get: () => vy, set: v => { vy = v; } });
+  const sup = (x, z, y) => Math.max(terrain.heightAt(x, z), ctx.groundExtra ? ctx.groundExtra(x, z, y) : -99);
+  const near = (x, z) => ctx.grid ? ctx.grid.near(x, z) : { cols: ctx.colliders, boxes: ctx.boxes || [] };
+  let posTrackT = 0;
   self.update = (dt) => {
     const V = self.vehicle;
     let ix = input.x, iz = input.z;
@@ -155,8 +158,6 @@ export function createPlayer(ctx) {
     // di chuyển + va chạm (phần vật lý — physics.js dựng lưới ctx.grid để tra nhanh vật cản gần)
     // chia nhỏ bước (≤ 0.25 m) để chạy nhanh/đi xe không xuyên tường mỏng; leo bậc ≤ STEP, vách cao hơn thì chặn
     const fly = V && V.fly, STEP = 1.1, BSTEP = 0.6, R0 = 0.35, SLOPE = Math.tan(48 * Math.PI / 180);
-    const sup = (x, z, y) => Math.max(terrain.heightAt(x, z), ctx.groundExtra ? ctx.groundExtra(x, z, y) : -99);
-    const near = (x, z) => ctx.grid ? ctx.grid.near(x, z) : { cols: ctx.colliders, boxes: ctx.boxes || [] };
     // giới hạn độ dốc địa hình (SLOPE ≈ 48°): dốc hơn thì không leo được, đứng trên đó thì trượt xuống; bậc thềm/sàn (groundExtra, hộp) không tính
     const hT = (x, z) => terrain.heightAt(x, z), onTerrain = (x, z, y) => !ctx.groundExtra || hT(x, z) >= ctx.groundExtra(x, z, y) - 0.01;
     const steep = (ox, oz, nx, nz) => { if (!onTerrain(nx, nz, pos.y)) return false; const d = Math.hypot(nx - ox, nz - oz); return hT(nx, nz) - sup(ox, oz, pos.y) > SLOPE * d + 0.02; };
@@ -341,6 +342,7 @@ export function createPlayer(ctx) {
     lastCam.copy(camera.position); snapCam = false;
     shiftView();
     if (ctx.traverse) ctx.traverse.post(dt);   // cả khi đi xe: ẩn nút ngữ cảnh
+    if ((posTrackT += dt) >= 1) { posTrackT = 0; self.syncSavePos(true); }
   };
   // NHÂN VẬT LỆCH TRÁI (chủ dự án 05/12): dời khung hình sang phải (0,5 − 1/φ²)·rộng ≈ 11,8 % → nhân vật nằm trên đường vàng
   // 0,382 bên trái thay vì chính giữa. Chỉ dời ống kính (setViewOffset), không dời camera → không ảnh hưởng né tường/va chạm.
@@ -362,5 +364,99 @@ export function createPlayer(ctx) {
     pos.set(x, ny, z); vel.set(0, 0, 0); vy = 0; prevY = ny; prevDy = 0;
   };
   self.snapCamera = () => { snapCam = true; };
+  function getVehicleId() {
+    const cur = ctx.vehicles && ctx.vehicles.current;
+    if (!cur) return null;
+    if (cur.type === 'bike') return 'bike-' + (cur.style | 0);
+    if (cur.type === 'broom') return cur.kind || 'broom';
+    if (cur.type === 'mount') return 'mount-' + (cur.kind || '');
+    return cur.type || null;
+  }
+  self.getSavePos = () => {
+    if (ctx.mgActive || ctx.indoor || ctx.freeCam) return null;
+    if ((ctx.intro && ctx.intro.open) || (ctx.opening && ctx.opening.active)) return null;
+    if (ctx.dive && (ctx.dive.swimming || ctx.dive.diving)) return null;
+    if (self.vehicle && (self.vehicle.plane || self.vehicle.train || self.vehicle.ferry || self.vehicle.water || self.vehicle.fly)) return null;
+    if (!Number.isFinite(pos.x + pos.y + pos.z) || Math.abs(pos.x) > 2800 || Math.abs(pos.z) > 2800 || pos.y > 500) return null;
+    const g = sup(pos.x, pos.z, pos.y + 0.5);
+    if (g <= CFG.island.waterLevel + 0.2 || pos.y < g - 1 || pos.y > g + 15) return null;
+    return {
+      x: +pos.x.toFixed(2),
+      y: +pos.y.toFixed(2),
+      z: +pos.z.toFixed(2),
+      yaw: +(Number.isFinite(cam.yaw) ? cam.yaw : 0).toFixed(3),
+      vehicleId: getVehicleId(),
+    };
+  };
+  self.syncSavePos = (mark = true) => {
+    const acc = ctx.account;
+    if (!acc || !acc.profile || !ctx.posRestored) return false;
+    const sp = self.getSavePos();
+    if (!sp) return false;
+    const prev = acc.profile.lastPos;
+    const changed = !prev
+      || Math.hypot(sp.x - prev.x, sp.z - prev.z) >= 0.5
+      || Math.abs(sp.y - prev.y) >= 0.5
+      || Math.abs(wrapAngle(sp.yaw - (prev.yaw || 0))) >= 0.2
+      || sp.vehicleId !== (prev.vehicleId ?? null);
+    if (!changed) return false;
+    acc.profile.lastPos = sp;
+    if (mark && acc.markDirty) acc.markDirty(false);
+    return true;
+  };
+  self.restorePos = lp => {
+    if (!lp || typeof lp !== 'object') return false;
+    const { x, y, z, yaw, vehicleId } = lp;
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return false;
+    if (Math.abs(x) > 2800 || Math.abs(z) > 2800 || y > 500) return false;
+    if (ctx.mgActive || ctx.indoor || ctx.freeCam) return false;
+    const trySpot = (px, pz) => {
+      if (px > 1400 && pz > 1400 && terrain.heightAt(px, pz) < CFG.island.waterLevel) return null;
+      const g = sup(px, pz, y + 0.5);
+      if (g <= CFG.island.waterLevel + 0.2 || y < g - 1.5 || y > g + 21) return null;
+      const N = near(px, pz);
+      let boxY = -99;
+      for (const b of N.boxes) {
+        if (px > b.x0 - 0.15 && px < b.x1 + 0.15 && pz > b.z0 - 0.15 && pz < b.z1 + 0.15 && b.top <= y + 0.6 && b.top > boxY) boxY = b.top;
+      }
+      const floorY = Math.max(g, boxY);
+      const ry = Math.max(floorY, Math.min(y, floorY + 0.8));
+      for (const b of N.boxes) {
+        if (b.top > ry + 0.6 && px > b.x0 + 0.05 && px < b.x1 - 0.05 && pz > b.z0 + 0.05 && pz < b.z1 - 0.05) return null;
+      }
+      for (const c of N.cols) {
+        if (Math.hypot(px - c.x, pz - c.z) < c.r + 0.1) return null;
+      }
+      return { x: px, y: ry, z: pz };
+    };
+    let spot = trySpot(x, z);
+    if (!spot) {
+      outer: for (const r of [0.6, 1.2, 1.8]) {
+        for (let k = 0; k < 8; k++) {
+          const a = k * Math.PI / 4;
+          const cand = trySpot(x + Math.cos(a) * r, z + Math.sin(a) * r);
+          if (cand) { spot = cand; break outer; }
+        }
+      }
+    }
+    if (!spot) return false;
+    self.teleport(spot.x, spot.z, spot.y);
+    safe.set(spot.x, spot.y, spot.z);
+    if (Number.isFinite(yaw)) {
+      cam.yaw = yaw;
+      self.setRot(yaw + Math.PI);
+    }
+    self.snapCamera();
+    if (typeof vehicleId === 'string' && vehicleId.startsWith('bike-') && ctx.vehicles && ctx.vehicles.toggleBike && !ctx.vehicles.current) {
+      const style = parseInt(vehicleId.slice(5), 10);
+      if (Number.isInteger(style) && style >= 0 && (!ctx.eco || ctx.eco.owns('bike-' + style))) {
+        const wasFrozen = self.frozen;
+        grounded = true;
+        self.frozen = false;
+        try { ctx.vehicles.toggleBike(style); } catch (e) {} finally { self.frozen = wasFrozen; }
+      }
+    }
+    return true;
+  };
   return self;
 }
