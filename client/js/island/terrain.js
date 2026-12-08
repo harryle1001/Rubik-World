@@ -252,7 +252,7 @@ export function createTerrain(scene) {
     const def = NATURE[kind], mat = natureMat(def.wind || 0, def.push || 0);
     const lodOK = def.far && def.type !== 'rock';   // cây: tầng thứ 3 > 89 m dùng khối giản lược (lowGeo)
     const set = { kind, items, near: null, far: null, lod: null, lodGeo: null, cap: 0, at: new THREE.Vector3(1e9, 0, 0), last: new THREE.Vector3(0, 0, 10) };
-    const mk = (geo, shadow, mt = mat) => { const m = new THREE.InstancedMesh(geo, mt, set.cap); m.castShadow = shadow; m.receiveShadow = true; m.name = 'nature-' + kind; scene.add(m); return m; };
+    const mk = (geo, shadow, mt = mat) => { const m = new THREE.InstancedMesh(geo, mt, set.cap); m.castShadow = shadow; m.receiveShadow = true; m.name = 'nature-' + kind; m.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(m); return m; };
     set.build = () => {
       if (!set.geo || !items.length) return;
       trunkCols(set, def, kind);
@@ -260,6 +260,13 @@ export function createTerrain(scene) {
       for (const m of [set.near, set.far, set.lod]) if (m) { scene.remove(m); m.dispose(); }
       set.cap = Math.ceil(items.length * 1.1); set.near = mk(set.geo, !!def.shadow); set.far = def.far ? mk(set.lodGeo || set.geo, false) : null;
       set.lod = lodOK ? mk(set.low || (set.low = lowGeo(set.geo, def.type)), false, natureMat(0, 0)) : null; set.relayout(set.last);
+      const isl = typeof window !== 'undefined' && window.__island;
+      if (isl && isl.warmed && isl.prewarm) {
+        const ms = [set.near, set.far, set.lod].filter(Boolean);
+        if (isl.perf && isl.perf.registerTree) for (const m of ms) isl.perf.registerTree(m);
+        for (const m of ms) m.visible = false;
+        isl.prewarm({ traverse: f => ms.forEach(f) }).then(() => { for (const m of ms) m.visible = m.count > 0; });
+      }
     };
     const fill = (m, idx) => {
       for (let j = 0; j < idx.length; j++) { const q = items[idx[j]]; m.setMatrixAt(j, q.m); m.setColorAt(j, q.c); } m.count = idx.length; m.visible = idx.length > 0;

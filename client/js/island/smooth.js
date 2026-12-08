@@ -17,17 +17,18 @@ export function createSmooth(ctx) {
   ctx.slice = gen => new Promise((res, rej) => { const step = () => { try { const r = gen.next(); if (r.done) res(r.value); else q.unshift(step); } catch (e) { rej(e); } }; q.push(step); });
   const seenTex = new WeakMap(), texKeys = new WeakMap(), shWarmed = new WeakSet(), shVars = new Set(), warmedVars = new Set(), warmedProgs = new WeakSet(), one = [null], isDraw = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
   let linking = 0;
-  const emptySc = new THREE.Scene(), shDepthCache = new Map(); let shFallback = null, varState = '';
+  const shDepthCache = new Map(); let shFallback = null, varState = '';
   const SH_SIDE = [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide];
+  const shadowSideOf = mt => (mt.shadowSide !== null && mt.shadowSide !== undefined ? mt.shadowSide : SH_SIDE[mt.side ?? 0]);
   const shadowMatFor = (o, mt) => {
     if (o.customDepthMaterial) return o.customDepthMaterial;
-    // khớp perf.js:52-55 (không array, không alphaTest/displacement → MeshDepthMaterial mặc định FrontSide)
+    // khớp perf.js:52-55 (không array, không alphaTest/displacement → MeshDepthMaterial mặc định)
     if ((o.isInstancedMesh || o.isSkinnedMesh) && !Array.isArray(o.material) && !(mt.alphaTest > 0) && !mt.alphaMap && !mt.displacementMap) {
       let dm = shDepthCache.get('perf');
       if (!dm) { dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); shDepthCache.set('perf', dm); }
       return dm;
     }
-    const side = mt.shadowSide !== null && mt.shadowSide !== undefined ? mt.shadowSide : SH_SIDE[mt.side ?? 0];
+    const side = shadowSideOf(mt);
     const hasAlpha = !!(mt.alphaTest > 0 && (mt.map || mt.alphaMap));
     const hasDisp = !!(mt.displacementMap && mt.displacementScale !== 0);
     const k = `${side}|${hasAlpha ? mt.alphaTest : 0}|${hasAlpha && mt.map ? mt.map.id : 0}|${hasAlpha && mt.alphaMap ? mt.alphaMap.id : 0}|${hasDisp ? mt.displacementMap.id : 0}`;
@@ -62,7 +63,7 @@ export function createSmooth(ctx) {
         + (ma && ma.position ? ma.position.length : 0) + (ma && ma.normal ? 'n' : '') + (ma && ma.color ? 'k' : '');
       for (const m of ms) {
         if (!m) continue;
-        const vk = m.id + '|' + gSig;
+        const vk = m.id + '|' + m.version + '|' + m.side + '|' + (m.alphaTest > 0 ? 1 : 0) + '|' + (m.map ? 1 : 0) + '|' + gSig;
         if (!P.get(m).currentProgram) { need = true; warmedVars.add(vk); }
         else if (fullSeen) {
           if (!fullSeen.has(vk)) { fullSeen.add(vk); warmedVars.add(vk); need = true; }
@@ -88,12 +89,12 @@ export function createSmooth(ctx) {
           const mSig = (ma && ma.position ? ma.position.length : 0) + (ma && ma.normal ? 'n' : '') + (ma && ma.color ? 'c' : '');
           for (const mt of ms) {
             if (!mt) continue;
-            const dm0 = shadowMatFor(o, mt);
+            const dm0 = shadowMatFor(o, mt), side = shadowSideOf(mt);
             const hasAlpha = !!(mt.alphaTest > 0 && (mt.map || mt.alphaMap));
-            const sk = (o.customDepthMaterial ? 'cd:' + dm0.id : dm0.id) + '|' + (o.isSkinnedMesh ? 's' : o.isInstancedMesh ? (o.instanceColor ? 'ic' : 'i') : 'm') + (hasAlpha && o.geometry && o.geometry.attributes.uv ? 'u' : '') + '|' + mSig;
+            const sk = (o.customDepthMaterial ? 'cd:' + dm0.id : dm0.id) + '|' + side + '|' + (o.isSkinnedMesh ? 's' : o.isInstancedMesh ? (o.instanceColor ? 'ic' : 'i') : 'm') + (hasAlpha && o.geometry && o.geometry.attributes.uv ? 'u' : '') + '|' + mSig;
             if (!full && shVars.has(sk)) continue;
             shVars.add(sk);
-            const dm = dm0.clone(); dm.map = dm0.map; dm.alphaMap = dm0.alphaMap; dm.displacementMap = dm0.displacementMap;
+            const dm = dm0.clone(); dm.side = side; dm.map = dm0.map; dm.alphaMap = dm0.alphaMap; dm.displacementMap = dm0.displacementMap;
             if (dm0.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) dm.onBeforeCompile = dm0.onBeforeCompile;
             if (dm0.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey) dm.customProgramCacheKey = dm0.customProgramCacheKey;
             const pm = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, dm) : o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, dm, o.count) : new THREE.Mesh(o.geometry, dm);
@@ -105,7 +106,7 @@ export function createSmooth(ctx) {
         }
         if (shProxies.length) q.push(() => {
           const rt = R.getRenderTarget(), it = f => shProxies.forEach(f); R.setRenderTarget(shMap);
-          try { for (const m of R.compile({ traverse: it, traverseVisible: it }, sun.shadow.camera, emptySc)) collectProgs(m); } catch (e) {} R.setRenderTarget(rt);
+          try { for (const m of R.compile({ traverse: it, traverseVisible: it }, sun.shadow.camera, ctx.scene)) collectProgs(m); } catch (e) {} R.setRenderTarget(rt);
         });
       }
       for (const t of texs) { if (t.image && typeof t.image.decode === 'function') t.image.decode().catch(() => {}); q.push(() => ctx.upload(t)); }   // giải mã ảnh nền + 1 texture/lượt
