@@ -223,10 +223,87 @@ export function createTerrain(scene) {
   // Mỗi loại = 1 InstancedMesh "gần" (model đủ chi tiết, đổ bóng nếu là cây) + 1 InstancedMesh "xa" (bản LOD ít tam giác, không đổ bóng).
   // Chia lại gần/xa/ẩn khi người chơi đi > 3 m hoặc camera quay > 0,21 rad: chỉ giữ vật trong hình nón nhìn của camera
   // (+ vòng 13 m quanh người chơi cho bóng đổ) → không vẽ cây sau lưng, kể cả ở pass bóng; số draw call không đổi.
-  const lodSets = [], KS = {};
-  const NAT = { add: (k, l) => addNature(k, l), skip: null, relayout: () => { for (const S of lodSets) S.relayout(S.last); } };
+  const lodSets = [], impSets = [], KS = {};
+  const NAT = { add: (k, l) => addNature(k, l), skip: null, relayout: () => { for (const S of lodSets) S.relayout(S.last); if (impDirty) rebuildImp(); } };
   const pick = a => a[Math.floor(rand() * a.length)];
   const view = { x: 0, z: 0, dx: 0, dz: -1, cos: -2, yaw: 0, on: false };   // hình nón nhìn (mặt phẳng XZ), cos < -1 → tắt lọc
+  // ---------- Billboard Impostor cho tầng cây xa nhất (> 144 m): 1 InstancedMesh + 1 atlas 4 góc chụp sẵn (2 tam giác/cây thay ~30–40 tam giác lowGeo) ----------
+  const IMP_KINDS = Object.keys(NATURE).filter(k => NATURE[k].far && NATURE[k].type !== 'rock');
+  const IMP_TILE = CFG.isMobile ? 64 : 128, IMP_COLS = 8, IMP_ROWS = 8, IMP_W = IMP_TILE * IMP_COLS, IMP_H = IMP_TILE * IMP_ROWS;
+  const impRgba = new Uint8Array(IMP_W * IMP_H * 4), impTint = new Uint8Array(IMP_W * IMP_H);
+  const impAtlasTex = new THREE.DataTexture(impRgba, IMP_W, IMP_H, THREE.RGBAFormat);
+  impAtlasTex.colorSpace = THREE.SRGBColorSpace; impAtlasTex.minFilter = impAtlasTex.magFilter = THREE.LinearFilter; impAtlasTex.generateMipmaps = false;
+  const impTintTex = new THREE.DataTexture(impTint, IMP_W, IMP_H, THREE.RedFormat);
+  impTintTex.minFilter = impTintTex.magFilter = THREE.LinearFilter; impTintTex.generateMipmaps = false;
+  const impMat = new THREE.MeshToonMaterial({ gradientMap });
+  impMat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, WIND);
+    sh.uniforms.uImpMap = { value: impAtlasTex }; sh.uniforms.uImpTint = { value: impTintTex };
+    sh.vertexShader = `attribute vec4 aImp;\nvarying vec2 vImpUv;\nvarying vec3 vImpCol;\nvec3 toL(vec3 w){ vec3 c0 = instanceMatrix[0].xyz; return vec3(dot(w, c0), dot(w, instanceMatrix[1].xyz), dot(w, instanceMatrix[2].xyz)) / max(dot(c0, c0), 1e-6); }\n` + sh.vertexShader
+      .replace('#include <beginnormal_vertex>', `vec3 ipN = (modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.)).xyz;
+        vec2 dirN = normalize(cameraPosition.xz - ipN.xz + vec2(1e-5, 0.));
+        vec3 objectNormal = toL(normalize(vec3(dirN.x, 0.45, dirN.y)));`)
+      .replace('#include <color_vertex>', `#if defined(USE_COLOR) || defined(USE_INSTANCING_COLOR)
+          vColor = vec3(1.);
+        #endif
+        #ifdef USE_INSTANCING_COLOR
+          vImpCol = instanceColor.xyz;
+        #else
+          vImpCol = vec3(1.);
+        #endif`)
+      .replace('#include <begin_vertex>', `vec3 transformed = vec3(position);
+        vec3 ip = (modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.)).xyz;
+        float sc = length(instanceMatrix[0].xyz);
+        float yaw = atan(-instanceMatrix[0].z, instanceMatrix[0].x);
+        vec2 fwd2 = normalize(cameraPosition.xz - ip.xz + vec2(1e-5, 0.));
+        vec3 right = vec3(fwd2.y, 0., -fwd2.x);
+        vec3 wOff = right * (position.x * aImp.y * sc) + vec3(0., (aImp.w + position.y * aImp.z) * sc, 0.);
+        transformed = toL(wOff);
+        float ang = atan(fwd2.x, fwd2.y) - yaw;
+        float q = mod(floor(ang / 1.5707963268 + 0.5) + 40., 4.);
+        float slot = aImp.x + q;
+        vec2 cellUv = clamp(uv, vec2(${(0.5 / IMP_TILE).toFixed(5)}), vec2(${(1 - 0.5 / IMP_TILE).toFixed(5)}));
+        vImpUv = (vec2(mod(slot, ${IMP_COLS}.), floor(slot / ${IMP_COLS}.)) + cellUv) / vec2(${IMP_COLS}., ${IMP_ROWS}.);`);
+    sh.fragmentShader = 'uniform sampler2D uImpMap, uImpTint;\nvarying vec2 vImpUv;\nvarying vec3 vImpCol;\n' + SEASON_GLSL + '\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec4 impTex = texture2D(uImpMap, vImpUv);
+        if (impTex.a < 0.45) discard;
+        float impT = texture2D(uImpTint, vImpUv).r;
+        diffuseColor.rgb = impTex.rgb * mix(vec3(1.), vImpCol, impT);
+        diffuseColor.rgb = mix(diffuseColor.rgb, seasonCol(diffuseColor.rgb, 1.), impT);`);
+  };
+  impMat.customProgramCacheKey = () => 'tree-impostor-v1';
+  let impMesh = null, impCap = 0, impDirty = false;
+  function ensureImp(cap) {
+    if (impMesh && cap <= impCap) return;
+    const nextCap = Math.max(1024, Math.ceil(cap * 1.25)), old = impMesh;
+    const g = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+    g.setAttribute('aImp', new THREE.InstancedBufferAttribute(new Float32Array(nextCap * 4), 4));
+    const m = new THREE.InstancedMesh(g, impMat, nextCap);
+    m.castShadow = false; m.receiveShadow = false; m.name = 'far-trees-impostor'; m.userData.itemR = 4;
+    m.setColorAt(0, tint.setRGB(1, 1, 1)); m.count = 0; m.visible = false; scene.add(m);
+    if (old) { scene.remove(old); old.geometry.dispose(); old.dispose(); }
+    impMesh = m; impCap = nextCap;
+  }
+  function rebuildImp() {
+    impDirty = false; let total = 0;
+    for (const S of impSets) total += S._d ? S._d.length : 0;
+    if (!total) { if (impMesh) { impMesh.count = 0; impMesh.visible = false; } return; }
+    ensureImp(total);
+    const aImp = impMesh.geometry.attributes.aImp; let j = 0;
+    for (const S of impSets) {
+      const idx = S._d, meta = S.impMeta; if (!idx || !idx.length || !meta) continue;
+      for (let k = 0; k < idx.length; k++) {
+        const q = S.items[idx[k]];
+        impMesh.setMatrixAt(j, q.m); impMesh.setColorAt(j, q.c);
+        aImp.setXYZW(j, meta.slot0, meta.w, meta.h, meta.y0); j++;
+      }
+    }
+    impMesh.count = j; impMesh.visible = j > 0;
+    impMesh.instanceMatrix.needsUpdate = true; if (impMesh.instanceColor) impMesh.instanceColor.needsUpdate = true;
+    aImp.needsUpdate = true;
+    if (j > 0) { impMesh.computeBoundingSphere(); impMesh.boundingSphere.radius += 8; }
+  }
   // vòng va chạm thân cây/đá ĐO TỪ MODEL (bán kính lớn nhất trong dải 0,3–1,4 m trên gốc, theo tỷ lệ từng cây) — cho MỌI cây/đá/gốc/khúc gỗ,
   // kể cả cây do khu khác thêm (nature.add); vòng cũ (plant colR) nhỏ hơn thì nới ra. Bụi, hoa, cỏ: không.
   const colAt = new Map(); let colN = 0;
@@ -251,8 +328,8 @@ export function createTerrain(scene) {
   }
   function kitSet(kind, items = []) {
     const def = NATURE[kind], mat = natureMat(def.wind || 0, def.push || 0);
-    const lodOK = def.far && def.type !== 'rock';   // cây: tầng thứ 3 > 89 m dùng khối giản lược (lowGeo)
-    const set = { kind, items, near: null, far: null, lod: null, lodGeo: null, cap: 0, at: new THREE.Vector3(1e9, 0, 0), last: new THREE.Vector3(0, 0, 10) };
+    const lodOK = def.far && def.type !== 'rock', impSlot = lodOK ? IMP_KINDS.indexOf(kind) : -1;   // cây: 89–144 m dùng lowGeo, > 144 m dùng billboard impostor
+    const set = { kind, items, near: null, far: null, lod: null, lodGeo: null, impMeta: null, cap: 0, at: new THREE.Vector3(1e9, 0, 0), last: new THREE.Vector3(0, 0, 10) };
     const mk = (geo, shadow, mt = mat) => { const m = new THREE.InstancedMesh(geo, mt, set.cap); m.castShadow = shadow; m.receiveShadow = true; m.name = 'nature-' + kind; scene.add(m); return m; };
     set.build = () => {
       if (!set.geo || !items.length) return;
@@ -270,20 +347,31 @@ export function createTerrain(scene) {
     set.relayout = p => {
       set.last.copy(p); if (!set.near) return;
       // bay cao (> 21 m): bụi, hoa, nấm, sỏi, gốc cây chỉ còn vài điểm ảnh → ẩn hết (cây, đá lớn giữ nguyên)
-      const dNear = def.dist === 'tree' ? state.treeDist : state.high ? 0 : def.dist === 'grass' ? state.grassDist : def.dist === 'flower' ? state.grassDist * 0.75 : def.dist, dFar = scene.fog ? scene.fog.far + 20 : 400, a = set._a || (set._a = []), b = set._b || (set._b = []), c = set._c || (set._c = []);
-      a.length = b.length = c.length = 0; const n2 = dNear * dNear, f2 = dFar * dFar, l2 = set.lod ? LOD_D * LOD_D : 1e12;   // dùng lại mảng, so bình phương khoảng cách (không tạo rác mỗi lần)
+      const dNear = def.dist === 'tree' ? state.treeDist : state.high ? 0 : def.dist === 'grass' ? state.grassDist : def.dist === 'flower' ? state.grassDist * 0.75 : def.dist, dFar = scene.fog ? scene.fog.far + 20 : 400, a = set._a || (set._a = []), b = set._b || (set._b = []), c = set._c || (set._c = []), dArr = set._d || (set._d = []);
+      a.length = b.length = c.length = dArr.length = 0; const n2 = dNear * dNear, f2 = dFar * dFar, l2 = set.lod ? LOD_D * LOD_D : 1e12, i2 = set.impMeta ? IMP_D * IMP_D : 1e12;   // dùng lại mảng, so bình phương khoảng cách
       // tắt bóng đổ (chất lượng 3) → gần/xa như nhau: gộp hết vào 1 mesh, đỡ 1 draw call mỗi loại
       const one = !state.shadows, V = view, r0 = def.r * 8 + 13, r02 = r0 * r0;
       for (let k = 0; k < items.length; k++) {
         const e = items[k].m.elements, x = e[12], z = e[14], dx = x - p.x, dz = z - p.z, d = dx * dx + dz * dz;
         if (NAT.skip && NAT.skip(x, z, def.r * 6)) continue;   // khu mini game đang chơi (mg/host.js): không mọc cây/cỏ trong sân chơi
         if (d > r02 && V.cos > -1) { const ex = x - V.x, ez = z - V.z, L = Math.hypot(ex, ez) || 1; if ((ex * V.dx + ez * V.dz) / L < V.cos) continue; }   // ngoài hình nón nhìn
-        if (d < n2) a.push(k); else if (set.far && d < f2) (d > l2 ? c : one ? a : b).push(k);
+        if (d < n2) a.push(k); else if (set.far && d < f2) { if (d > i2) dArr.push(k); else (d > l2 ? c : one ? a : b).push(k); }
       }
       fill(set.near, a); if (set.far) fill(set.far, b); if (set.lod) fill(set.lod, c);
+      if (impSlot >= 0) impDirty = true;
     };
-    Promise.all([kitGeo(kind), def.lod ? kitGeo(kind, true) : null]).then(([g, l]) => { set.geo = g; set.lodGeo = l; set.build(); });
-    lodSets.push(set); KS[kind] = set; return set;
+    Promise.all([kitGeo(kind), def.lod ? kitGeo(kind, true) : null]).then(([g, l]) => {
+      set.geo = g; set.lodGeo = l;
+      if (impSlot >= 0 && g) {
+        g.computeBoundingBox(); const bb = g.boundingBox;
+        const bounds = { rx: Math.max(Math.abs(bb.min.x), Math.abs(bb.max.x), Math.abs(bb.min.z), Math.abs(bb.max.z)), yMin: bb.min.y, yMax: bb.max.y };
+        const meta = bakeOrthoAtlas([{ geo: l || g, mode: 'tree' }], { angles: 4, tileW: IMP_TILE, tileH: IMP_TILE, cols: IMP_COLS, atlasW: IMP_W, atlasH: IMP_H, slot0: impSlot * 4, rgba: impRgba, tint: impTint, bounds });
+        set.impMeta = { slot0: impSlot * 4, w: meta.w, h: meta.h, y0: meta.y0 };
+        impAtlasTex.needsUpdate = true; impTintTex.needsUpdate = true;
+      }
+      set.build();
+    });
+    lodSets.push(set); if (impSlot >= 0) impSets.push(set); KS[kind] = set; return set;
   }
   // thêm vật: [x, y, z, tỷ lệ, xoay, màu (tô lên phần lá/hoa/đá)] — dùng được từ file khác qua terrain.nature.add()
   function addNature(kind, list) {
@@ -362,15 +450,16 @@ export function createTerrain(scene) {
     }
     // chia lại gần/xa: mỗi khung 1 loại (trước: cả 14 loại × hàng nghìn vật trong 1 khung → khựng khi đi bộ)
     for (let i = 0; i < 3 && lodQ.length && player; i++) { const L = lodQ.shift(); L.queued = false; L.at.copy(player); L.relayout(player); }
+    if (impDirty) rebuildImp();
   }
-  state.relayoutAll = p => { for (const L of lodSets) L.relayout(p, state.treeDist); };
+  state.relayoutAll = p => { for (const L of lodSets) L.relayout(p, state.treeDist); if (impDirty) rebuildImp(); };
   const setOrigin = v => { WIND.uOrigin.value.copy(v); };
   return { heightAt, slopeAt, update, setOrigin, colliders, ground, waterMat, waveHeight: ocean.waveHeight, waveNormal: ocean.waveNormal, water: ocean, state, plants, trunks, nature: NAT };
 }
 
-// LOD cây xa (> 89 m, Fibonacci; style-guide §5 "55–144 m: hình khối + màu"): tán = khối 20 mặt (cây tròn) / chóp 6 cạnh (thông),
-// thân = trụ 5 cạnh, cỡ và màu lấy từ hộp bao + màu trung bình phần lá (tint = 1) / thân (tint = 0) của model gốc → ~40 tam giác thay 50–230
-const LOD_D = 89;
+// LOD cây xa (89–144 m, Fibonacci; style-guide §5 "55–144 m: hình khối + màu"): tán = khối 20 mặt / chóp 6 cạnh,
+// thân = trụ 5 cạnh → ~30–40 tam giác; tầng xa nhất (> 144 m) dùng quad billboard impostor (2 tam giác/cây).
+const LOD_D = 89, IMP_D = 144;
 function lowGeo(src, type) {
   const P = src.attributes.position, C = src.attributes.color, T = src.attributes.tint, parts = [];
   for (const t of [1, 0]) {
@@ -384,6 +473,107 @@ function lowGeo(src, type) {
     g.setAttribute('tint', new THREE.BufferAttribute(new Float32Array(k).fill(t), 1)); parts.push(g);
   }
   const g = mergeGeometries(parts); g.computeBoundingSphere(); return g;
+}
+
+const toSrgbByte = v => { const c = Math.max(0, Math.min(1, v)); return Math.round(Math.min(1, Math.max(0, c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055)) * 255); };
+/** Nướng atlas trực giao nhiều góc chụp (4 hoặc 8 góc) từ geometry vào bộ đệm RGBA (dùng chung cho cây & công trình xa). */
+export function bakeOrthoAtlas(layers, opts) {
+  const angles = opts.angles || 4, tw = opts.tileW || 64, th = opts.tileH || 64, cols = opts.cols || angles;
+  const aw = opts.atlasW || cols * tw, ah = opts.atlasH || Math.ceil(angles / cols) * th, slot0 = opts.slot0 || 0;
+  const rgba = opts.rgba || new Uint8Array(aw * ah * 4), tint = opts.tint || null;
+  let rx = 0, yMin = 1e9, yMax = -1e9;
+  if (opts.bounds) { ({ rx, yMin, yMax } = opts.bounds); }
+  else {
+    for (const { geo } of layers) {
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      const b = geo.boundingBox;
+      rx = Math.max(rx, Math.abs(b.min.x), Math.abs(b.max.x), Math.abs(b.min.z), Math.abs(b.max.z));
+      yMin = Math.min(yMin, b.min.y); yMax = Math.max(yMax, b.max.y);
+    }
+  }
+  rx = Math.max(1e-3, rx); const ySpan = Math.max(1e-3, yMax - yMin), pad = 2, uw = tw - pad * 2, uh = th - pad * 2;
+  const zBuf = new Float32Array(tw * th), cell = new Uint8Array(tw * th * 4), cTint = tint ? new Uint8Array(tw * th) : null;
+  for (let ai = 0; ai < angles; ai++) {
+    const a = ai * Math.PI * 2 / angles, ca = Math.cos(a), sa = Math.sin(a);
+    zBuf.fill(-1e9); cell.fill(0); if (cTint) cTint.fill(0);
+    for (const { geo, mode } of layers) {
+      const P = geo.attributes.position, N = geo.attributes.normal, C = geo.attributes.color, T = geo.attributes.tint, idx = geo.index;
+      if (!P) continue;
+      const triN = (idx ? idx.count : P.count) / 3;
+      for (let t = 0; t < triN; t++) {
+        const k = t * 3, i0 = idx ? idx.getX(k) : k, i1 = idx ? idx.getX(k + 1) : k + 1, i2 = idx ? idx.getX(k + 2) : k + 2;
+        const x0 = P.getX(i0), y0 = P.getY(i0), z0 = P.getZ(i0);
+        const x1 = P.getX(i1), y1 = P.getY(i1), z1 = P.getZ(i1);
+        const x2 = P.getX(i2), y2 = P.getY(i2), z2 = P.getZ(i2);
+        const rx0 = x0 * ca - z0 * sa, rz0 = x0 * sa + z0 * ca;
+        const rx1 = x1 * ca - z1 * sa, rz1 = x1 * sa + z1 * ca;
+        const rx2 = x2 * ca - z2 * sa, rz2 = x2 * sa + z2 * ca;
+        const sx0 = pad + (rx0 / (2 * rx) + 0.5) * uw, sy0 = pad + ((y0 - yMin) / ySpan) * uh;
+        const sx1 = pad + (rx1 / (2 * rx) + 0.5) * uw, sy1 = pad + ((y1 - yMin) / ySpan) * uh;
+        const sx2 = pad + (rx2 / (2 * rx) + 0.5) * uw, sy2 = pad + ((y2 - yMin) / ySpan) * uh;
+        const area = (sx1 - sx0) * (sy2 - sy0) - (sx2 - sx0) * (sy1 - sy0);
+        if (area <= 1e-4) continue;
+        const invA = 1 / area;
+        const px0 = Math.max(pad, Math.floor(Math.min(sx0, sx1, sx2))), px1 = Math.min(tw - pad - 1, Math.ceil(Math.max(sx0, sx1, sx2)));
+        const py0 = Math.max(pad, Math.floor(Math.min(sy0, sy1, sy2))), py1 = Math.min(th - pad - 1, Math.ceil(Math.max(sy0, sy1, sy2)));
+        for (let py = py0; py <= py1; py++) {
+          const cy = py + 0.5;
+          for (let px = px0; px <= px1; px++) {
+            const cx = px + 0.5;
+            const w0 = ((sx1 - cx) * (sy2 - cy) - (sx2 - cx) * (sy1 - cy)) * invA;
+            if (w0 < -1e-3) continue;
+            const w1 = ((sx2 - cx) * (sy0 - cy) - (sx0 - cx) * (sy2 - cy)) * invA;
+            if (w1 < -1e-3) continue;
+            const w2 = 1 - w0 - w1;
+            if (w2 < -1e-3) continue;
+            const pz = rz0 * w0 + rz1 * w1 + rz2 * w2, pi = py * tw + px;
+            if (mode === 'win' ? pz < zBuf[pi] - 0.6 : pz <= zBuf[pi]) continue;
+            zBuf[pi] = pz; const o4 = pi * 4;
+            if (mode === 'win') {
+              cell[o4] = 220; cell[o4 + 1] = 255; cell[o4 + 2] = 220; cell[o4 + 3] = 255;
+            } else if (mode === 'shade') {
+              const s = C ? C.getX(i0) * w0 + C.getX(i1) * w1 + C.getX(i2) * w2 : 0.85;
+              const b = Math.round(Math.min(1, Math.max(0, s)) * 255);
+              cell[o4] = b; cell[o4 + 1] = 0; cell[o4 + 2] = b; cell[o4 + 3] = 255;
+            } else {
+              const cr = C ? C.getX(i0) * w0 + C.getX(i1) * w1 + C.getX(i2) * w2 : 1;
+              const cg = C ? C.getY(i0) * w0 + C.getY(i1) * w1 + C.getY(i2) * w2 : 1;
+              const cb = C ? C.getZ(i0) * w0 + C.getZ(i1) * w1 + C.getZ(i2) * w2 : 1;
+              const ny = N ? N.getY(i0) * w0 + N.getY(i1) * w1 + N.getY(i2) * w2 : 0.5;
+              const tv = T ? T.getX(i0) * w0 + T.getX(i1) * w1 + T.getX(i2) * w2 : 1;
+              const shade = tv > 0.5 ? 0.84 + 0.23 * smooth(-0.5, 0.7, ny) : 0.86 + 0.14 * Math.max(0, ny);
+              cell[o4] = toSrgbByte(cr * shade); cell[o4 + 1] = toSrgbByte(cg * shade); cell[o4 + 2] = toSrgbByte(cb * shade); cell[o4 + 3] = 255;
+              if (cTint) cTint[pi] = tv > 0.5 ? 255 : 0;
+            }
+          }
+        }
+      }
+    }
+    // nới viền màu 2 vòng để lọc song tuyến không tạo viền đen ở mép alpha
+    for (let pass = 0; pass < 2; pass++) {
+      const srcA = pass === 0 ? 255 : 2, dstA = pass === 0 ? 2 : 1;
+      for (let py = 1; py < th - 1; py++) for (let px = 1; px < tw - 1; px++) {
+        const pi = py * tw + px, o4 = pi * 4;
+        if (cell[o4 + 3] !== 0) continue;
+        for (const np of [pi - 1, pi + 1, pi - tw, pi + tw]) {
+          const n4 = np * 4;
+          if (cell[n4 + 3] >= srcA) {
+            cell[o4] = cell[n4]; cell[o4 + 1] = cell[n4 + 1]; cell[o4 + 2] = cell[n4 + 2]; cell[o4 + 3] = dstA;
+            if (cTint) cTint[pi] = cTint[np];
+            break;
+          }
+        }
+      }
+    }
+    for (let i = 0; i < tw * th; i++) if (cell[i * 4 + 3] < 255) cell[i * 4 + 3] = 0;
+    const slot = slot0 + ai, ox = (slot % cols) * tw, oy = Math.floor(slot / cols) * th;
+    for (let py = 0; py < th; py++) {
+      const srcOff = py * tw * 4, dstOff = ((oy + py) * aw + ox) * 4;
+      rgba.set(cell.subarray(srcOff, srcOff + tw * 4), dstOff);
+      if (tint) tint.set(cTint.subarray(py * tw, (py + 1) * tw), (oy + py) * aw + ox);
+    }
+  }
+  return { rgba, tint, w: 2 * rx * (tw / uw), h: ySpan * (th / uh), y0: yMin - ySpan * (pad / uh) };
 }
 
 // Gộp nhiều geometry (cùng thuộc tính) thành 1
