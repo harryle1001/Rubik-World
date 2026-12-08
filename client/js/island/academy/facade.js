@@ -11,6 +11,7 @@ import { archMat } from '../arch-tex.js';
 import { C, CASTLE_L as L, TOWERS } from './plan.js';
 import { stoneMaterial, lookChoice } from './castle.js';
 import { applyBaked } from '../baked.js';
+import { freeAll } from '../free.js';
 
 const PI = Math.PI, BRASS = '#c9a24a', SLATE = '#3f4a56';
 
@@ -63,7 +64,7 @@ export function createFacade(ctx, { Y }) {
   }
   function unbuild() {
     if (!G) return; ctx.scene.remove(G);
-    G.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
+    freeAll(G);
     for (const b of boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); }
     G = null; boxes = [];
   }

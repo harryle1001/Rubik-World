@@ -12,7 +12,7 @@ export function setBakeNight(v) { BAKE_NIGHT.value = Math.max(0, Math.min(1, Num
 
 const LOAD_DIST = CFG.isMobile ? 95 : 120;
 const UNLOAD_DIST = CFG.isMobile ? 165 : 210;
-const MAX_CONCURRENT = 3;
+const MAX_CONCURRENT = 1;
 const NIGHT_UNLOAD_DELAY = 3.0;
 
 let ktx2 = null, ktx2Ready = false;
@@ -220,6 +220,7 @@ async function loadZoneLightmap(entry, wantNight) {
       const tex = await loadTex(dayUrl, useKtx2).catch(() => (mob ? loadTex(`/assets/baked/${entry.zone}-lm.ktx2`, true) : null));
       if (!tex || entry.gen !== gen || entry.disposed) { if (tex) tex.dispose(); return; }
       entry.tex = tex;
+      await nextFrame();
     }
 
     if (wantNight && lmMeta.night && useKtx2 && !entry.nightTex) {
@@ -228,6 +229,7 @@ async function loadZoneLightmap(entry, wantNight) {
       if (entry.gen !== gen || entry.disposed) { if (nTex) nTex.dispose(); return; }
       entry.nightTex = nTex;
       if (nTex) bakedDebug.nightLoads++;
+      await nextFrame();
     }
 
     if (!isInScene(entry.root)) {
@@ -279,7 +281,7 @@ export function updateBaked(dt, playerPos) {
 
   const nightOn = BAKE_NIGHT.value > 0.01;
   if (nightOn) dayDryTimer = 0;
-  else dayDryTimer += 0.25;
+  else dayDryTimer += Math.max(0.25, Math.min(dt, 4));
 
   const candidates = [];
   for (const [zone, entry] of zoneRegistry.entries()) {

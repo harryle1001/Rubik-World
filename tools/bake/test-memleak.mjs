@@ -56,6 +56,7 @@ const spots = await page.evaluate(async () => {
     { name: 'hoc-vien', x: A.toWorld(-8, -40)[0], z: A.toWorld(-8, -40)[1], hour: 13 },
     { name: 'lang-chai', x: S.toW(12, S.PIER_V)[0], z: S.toW(12, S.PIER_V)[1], y: S.DECK_Y + 0.1, hour: 22 },
     { name: 'thien-dinh', x: D.LAKE.x, z: D.LAKE.z + D.LAKE.r + 4, hour: 13 },
+    { name: 'cong-truong-dem', x: l.SPAWN[0], z: l.SPAWN[1], hour: 22 },
   ];
 });
 
@@ -132,6 +133,7 @@ for (let cycle = 1; cycle <= 3; cycle++) {
       B.updateBaked(4, __island.player.pos);
     }, sp);
     await page.waitForTimeout(1400);
+    await page.waitForFunction(() => !__island.zoneBusy, null, { timeout: 15000 }).catch(() => {});
     await page.evaluate(async () => {
       const B = await import('/js/island/baked.js');
       B.updateBaked(4, __island.player.pos);

@@ -33,19 +33,41 @@ async function runPass(label, query) {
   await page.goto(`${BASE}/${query}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
   await page.waitForFunction(() => window.__island && __island.school && __island.school.ready && __island.warmed, null, { timeout: 180000 });
   await page.locator('#accBox [data-a="guest"]').click({ force: true }).catch(() => {});
-  await page.waitForTimeout(2500);
-  for (let i = 0; i < 20; i++) {
-    await page.locator('#intro .sk').click({ timeout: 250 }).catch(() => {});
-    const skipBtn = page.locator('#stSay button', { hasText: /Bỏ qua|Tiếp/i }).first();
-    if (await skipBtn.isVisible().catch(() => false)) {
-      await skipBtn.click({ force: true }).catch(() => {});
-      await page.waitForTimeout(300);
-    } else {
-      const frozen = await page.evaluate(() => document.body.classList.contains('st-cut') || (__island.player && __island.player.frozen)).catch(() => false);
-      if (!frozen) break;
-      await page.waitForTimeout(300);
+  const clearCutscenes = async () => {
+    for (let i = 0; i < 30; i++) {
+      const busy = await page.evaluate(() => {
+        const sk = document.querySelector('#intro .sk');
+        if (sk && sk.getBoundingClientRect().width > 0) { sk.click(); return true; }
+        const ss = document.querySelector('#stSay button[data-s]') || document.querySelector('#stSay button.nx') || document.querySelector('[data-s]');
+        if (ss && ss.getBoundingClientRect().width > 0) { ss.click(); return true; }
+        if (document.getElementById('stSay')) {
+          dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true }));
+          return true;
+        }
+        return document.body.classList.contains('st-cut') || (__island.player && __island.player.frozen);
+      }).catch(() => false);
+      if (!busy) break;
+      await page.waitForTimeout(400);
     }
-  }
+  };
+  await page.waitForTimeout(3500);
+  await clearCutscenes();
+  await page.waitForTimeout(800);
+  await clearCutscenes();
+  await page.evaluate((mob) => {
+    if (__island.setQuality) __island.setQuality(mob ? 1 : 0, true, 0);
+  }, MOBILE);
+  await page.waitForTimeout(500);
+  const glInfo = await page.evaluate(() => {
+    const r = __island.renderer, gl = r.getContext();
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    return {
+      gpu: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'unknown',
+      pixelRatio: r.getPixelRatio(),
+      quality: __island.qualityLevel ?? null,
+      viewport: { width: innerWidth, height: innerHeight },
+    };
+  });
   await page.evaluate(async () => {
     const B = await import('/js/island/baked.js');
     await B.waitBakedIdle(15000);
@@ -72,7 +94,7 @@ async function runPass(label, query) {
     const e = l.EXTRA.find(x => x.id === 'K').r;
     const cLh = lh.toWorld(0, 0);
     const wLh = lh.toWorld(lh.T.R0 - 1.5, 0);
-    const yawLh = Math.atan2(wLh[0] - cLh[0], wLh[1] - cLh[1]) + Math.PI;
+    const yawLh = Math.atan2(wLh[0] - cLh[0], wLh[1] - cLh[1]);
     const yawPier = Math.atan2(-S.BAY.D[0], -S.BAY.D[1]) + 0.18;
     return [
       ['01-cong-truong', l.SPAWN, -Math.PI / 2 + 0.75, 0.3, 11, null],
@@ -81,7 +103,7 @@ async function runPass(label, query) {
       ['04-hoc-vien-san', A.toWorld(-8, -40), 0, 0.25, 12, null],
       ['05-lang-chai', S.toW(12, S.PIER_V), yawPier, 0.26, 9, S.DECK_Y + 0.1],
       ['06-rung-thien-dinh', [D.LAKE.x, D.LAKE.z + D.LAKE.r + 4], 0, 0.25, 11, null],
-      ['07-hai-dang-dinh', [wLh[0], wLh[1]], yawLh, 0.15, 7, lh.Y0 + lh.T.DECK + 0.1],
+      ['07-hai-dang-dinh', [wLh[0], wLh[1]], yawLh, 0.22, 8, lh.Y0 + lh.T.DECK + 0.1],
     ];
   });
 
@@ -100,6 +122,8 @@ async function runPass(label, query) {
         tris: Math.round(__bench.tris / Math.max(1, __bench.n)),
         renderMs: +(__bench.ms / Math.max(1, __bench.n)).toFixed(2),
         p99Ms,
+        quality: __island.qualityLevel ?? null,
+        pixelRatio: __island.renderer.getPixelRatio(),
         textures: __island.renderer.info.memory.textures,
         usedJSHeapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null,
       };
@@ -134,7 +158,8 @@ async function runPass(label, query) {
       const B = await import('/js/island/baked.js');
       B.updateBaked(1, p.pos);
     }, [x, z, yaw, pitch, dist, yOpt]);
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(1600);
+    await clearCutscenes();
     await page.evaluate(async () => {
       const B = await import('/js/island/baked.js');
       await B.waitBakedIdle(15000);
@@ -163,8 +188,8 @@ async function runPass(label, query) {
       return B.bakedDebug.activeZones;
     });
     rows.push({
-      spot: sname, dayFps: dayM.fps, dayP99Ms: dayM.p99Ms, dayCalls: dayM.calls, dayRgb, dayTextures: dayM.textures,
-      nightFps: nightM.fps, nightP99Ms: nightM.p99Ms, nightRgb, nightTextures: nightM.textures, activeLm,
+      spot: sname, dayFps: dayM.fps, dayRenderMs: dayM.renderMs, dayP99Ms: dayM.p99Ms, dayCalls: dayM.calls, dayQuality: dayM.quality, dayPr: dayM.pixelRatio, dayRgb, dayTextures: dayM.textures,
+      nightFps: nightM.fps, nightRenderMs: nightM.renderMs, nightP99Ms: nightM.p99Ms, nightQuality: nightM.quality, nightPr: nightM.pixelRatio, nightRgb, nightTextures: nightM.textures, activeLm,
     });
   }
 
@@ -189,7 +214,7 @@ async function runPass(label, query) {
   });
 
   await browser.close();
-  return { label: tag, mobile: MOBILE, errors, failedReqs, rows, endInfo };
+  return { label: tag, mobile: MOBILE, glInfo, errors, failedReqs, rows, endInfo };
 }
 
 const before = await runPass('truoc', '?nolm');

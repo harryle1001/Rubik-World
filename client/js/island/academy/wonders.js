@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { Batch } from './geo.js';
 import { toon } from '../style.js';
 import { CFG } from '../config.js';
+import { freeAll } from '../free.js';
 
 const PHI = 1.618, GOLD = Math.PI * (3 - Math.sqrt(5)), MOB = CFG.isMobile;
 const Q = (q, choices, explain) => ({ q, choices, a: 0, explain });
@@ -367,7 +368,8 @@ export function create(ctx, magic, { toWorld, L, Y }) {
 
   function unbuild() {
     if (!W) return; ctx.scene.remove(W.G); for (const x of W.T) magic.removeTarget(x);
-    W.G.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material && !x.material.userData.shared) x.material.dispose(); if (x.isInstancedMesh) x.dispose(); });
+    W.G.traverse(x => { if (x.isInstancedMesh) x.dispose(); });
+    freeAll(W.G);
     W = null;
   }
   // gỡ lỗi: __island.wonders.owl(gần?) · .doors(true)

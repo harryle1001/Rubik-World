@@ -4,7 +4,18 @@
 //   ctx.slice(gen)          → chạy generator (`function*` có `yield` giữa các bước) theo ngân sách khung; trả Promise khi xong.
 //   ctx.prewarm(obj, full)  → biên dịch shader + tải texture lên GPU cho vật CHƯA vẽ lần nào (dần dần, ~20 vật/lượt) TRƯỚC khi hiện
 //                             → không khựng lần đầu vật vào khung hình. full: xét lại mọi vật (đổi đèn đêm/bóng → biến thể shader mới).
+import * as THREE from 'three';
 import { CFG } from './config.js';
+
+const disposedVer = new WeakMap();
+if (!THREE.Texture.prototype._smoothDisposeWrapped) {
+  THREE.Texture.prototype._smoothDisposeWrapped = true;
+  const origDispose = THREE.Texture.prototype.dispose;
+  THREE.Texture.prototype.dispose = function () {
+    disposedVer.set(this, this.version);
+    return origDispose.call(this);
+  };
+}
 
 export function createSmooth(ctx) {
   const BUDGET = CFG.isMobile ? 5 : 8;
@@ -16,7 +27,12 @@ export function createSmooth(ctx) {
   ctx.slice = gen => new Promise((res, rej) => { const step = () => { try { const r = gen.next(); if (r.done) res(r.value); else q.unshift(step); } catch (e) { rej(e); } }; q.push(step); });
   const seenTex = new WeakMap(), texKeys = new WeakMap(), one = [null], isDraw = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
   // tải 1 texture lên GPU ngay (lượt rảnh) nếu ảnh đổi mà GPU còn bản cũ (biển chữ canvas thu nhỏ, ảnh model mới nạp) → lần vẽ đầu không phải chờ
-  ctx.upload = t => { const R = ctx.renderer; if (t && t.version > 0 && R.properties.get(t).__version !== t.version) R.initTexture(t); };
+  // bỏ qua nếu texture đã bị dispose ở đúng version hiện tại (tránh prewarm hàng chờ tải lại texture vừa dỡ ra GPU)
+  ctx.upload = t => {
+    const R = ctx.renderer;
+    if (!t || t.version <= 0 || disposedVer.get(t) === t.version) return;
+    if (R.properties.get(t).__version !== t.version) R.initTexture(t);
+  };
   ctx.prewarm = (root = ctx.scene, full = false) => {
     const R = ctx.renderer, P = R.properties, objs = [], mats = new Set(), texs = [];
     root.traverse(o => { if (!isDraw(o) || !o.material) return; let need = full;

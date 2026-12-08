@@ -102,6 +102,7 @@ for o in sc.objects:
         ca.data.foreach_set('color', [0.5, 0.5, 0.5, 1.0] * len(ca.data))
     if o.name.startswith('emit__'):
         emitters.append(o)
+        o.visible_shadow = False
     me.materials.clear(); me.materials.append(M_IMG if o.name in tset else M_OCC)
 
 # ---------- UV 'LM' chung một tấm ----------
@@ -213,7 +214,8 @@ bake_combined.name = 'bake_combined'
 bake_combined.data.materials.clear(); bake_combined.data.materials.append(M_IMG)
 all_meshes.append(bake_combined)
 t_uv = time.time() - t0
-print(f'STAGE_UV zone={zone} meshes={len(targets)} emitters={len(emitters)} lights={len(lights_data)} dev={dev} t={t_uv:.1f}s', flush=True)
+denoiser_name = getattr(cy, 'denoiser', 'OIDN') + '+CompositorOIDN'
+print(f'STAGE_UV zone={zone} meshes={len(targets)} emitters={len(emitters)} lights={len(lights_data)} samples={samples} size={size} denoiser={denoiser_name} dev={dev} t={t_uv:.1f}s', flush=True)
 
 # ---------- Chuẩn bị Compositor Denoise dùng lại cho cả 2 pass ----------
 cam_d = bpy.data.cameras.new('den_cam'); cam_o = bpy.data.objects.new('den_cam', cam_d)
@@ -358,7 +360,7 @@ lm_meta = {
     'v': 2, 'zone': zone, 'size': size, 'samples': samples,
     'scale': LM_SCALE, 'scaleNight': LM_SCALE_NIGHT,
     'fmt': 'ktx2', 'night': True if (mode in ('both', 'night') or old_lm.get('night')) else False,
-    'device': dev, 'meshes': meshes,
+    'denoiser': denoiser_name, 'device': dev, 'meshes': meshes,
 }
 with open(lm_meta_path, 'w', encoding='utf-8') as f:
     json.dump(lm_meta, f, ensure_ascii=False)
@@ -377,6 +379,6 @@ print('LM_JSON ' + json.dumps({
     'zone': zone, 'meshes': len(meshes), 'verts': len(buf) // 2, 'size': size, 'samples': samples,
     'mean': round(day_mean, 3), 'night_mean': round(night_mean, 3),
     'kb_day': round(day_bytes / 1024, 1), 'kb_night': round(night_bytes / 1024, 1),
-    'lights': len(lights_data), 'device': dev,
+    'lights': len(lights_data), 'denoiser': denoiser_name, 'device': dev,
     'giay_uv': round(t_uv, 1), 'giay_ngay': round(t_day, 1), 'giay_dem': round(t_night, 1), 'giay': round(time.time() - t0, 1)
 }, ensure_ascii=False))
