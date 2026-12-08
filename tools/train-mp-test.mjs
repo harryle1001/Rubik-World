@@ -8,9 +8,14 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const OUT = (process.argv.find(a => a.startsWith('--out=')) || '--out=docs/shots/train-v2').slice(6);
 const browser = await chromium.launch({ args: launchArgs() });
+try {
 const [A, B] = await Promise.all([open(browser, false), open(browser, true)]);
 await Promise.all([A, B].map(p => p.waitForFunction(() => __island.net.connected, null, { timeout: 60000 })));
-for (const p of [A, B]) { await p.evaluate(() => __island.train.ride.board()); await p.waitForTimeout(1500); }
+for (const p of [A, B]) {
+  // Đề bài kiểm đồng bộ, nên mở quyền thử nghiệm như full-playtest và chờ lên tàu thật.
+  await p.evaluate(() => { if (__island.premium) __island.premium.allow = () => true; __island.train.ride.board(); });
+  await p.waitForFunction(() => __island.train.ride.state.aboard && __island.player.vehicle, null, { timeout: 30000 });
+}
 const seat = await A.evaluate(() => __island.train.ride.debugSit());
 await A.waitForTimeout(1500);
 // B đi tới cạnh ghế A (cùng toa, lối đi), quay camera về phía A
@@ -18,6 +23,7 @@ const info = await B.evaluate(id => { const t = __island.train, s = t.interior.b
 await B.waitForTimeout(2500);
 const seen = await B.evaluate(() => [...__island.net.others.values()].map(o => ({ tr: o.tr, vis: o.h.root.visible })));
 console.log('A ngồi ghế', seat, '· B thấy ghế đã có người:', info.taken, '· B thấy A trên tàu:', JSON.stringify(seen));
+if (!seat || !info.taken || !seen.some(o => o.tr?.st === seat && o.vis)) throw new Error('Không đồng bộ ghế hoặc nhân vật trên tàu');
 await B.screenshot({ path: `${OUT}/mp-B-sees-A-mobile.png` });
 await A.screenshot({ path: `${OUT}/mp-A-seated-desktop.png` });
 // chờ khởi hành chung (21 s sau người lên đầu tiên)
@@ -28,4 +34,5 @@ await B.waitForTimeout(8000);
 await B.screenshot({ path: `${OUT}/mp-run-B-mobile.png` });
 const t2 = await Promise.all([A, B].map(p => p.evaluate(() => +__island.train.ride.state.sHead.toFixed(1))));
 console.log('Vị trí đầu tàu A/B sau 8 s:', t2.join(' / '));
-await browser.close();
+if (t.some(x => x.ph !== 'run') || Math.abs(t2[0] - t2[1]) > 1.61803) throw new Error('Tàu không đồng bộ giữa hai người chơi');
+} finally { await browser.close(); }
