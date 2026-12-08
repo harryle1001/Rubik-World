@@ -166,13 +166,13 @@ export function createAccount() {
   acc.sync = () => { cloudDirty = true; clearTimeout(pushT); pushT = setTimeout(() => push(false), 8000); };
   acc.api = call;
   // vào bằng tài khoản server: áp tiến độ của server (nếu có) rồi tải lại trang 1 lần để mọi phần đọc dữ liệu mới
-  function enterCloud(u, remember, token) {
+  function enterCloud(u, remember, token, noRestore = false) {
     if (token) setToken(token, u.name, remember);
     acc.user = u; acc.cloud = true; const pr = u.progress;
     const prHasExtra = !!(pr && pr.ls && (typeof pr.ls['island.extra'] === 'string' || Object.keys(pr.ls).some(EXTRA)));
     const hadLocalExtra = Object.keys(snapshot()).some(EXTRA);
-    let reload = false; if (pr && pr.ls) reload = restore(pr.ls); if (pr) store(cacheK(u.name) + '.at', pr.at);
-    if (pr && pr.ls && pr.ls['island.hue']) { try { localStorage.setItem('island.hue', pr.ls['island.hue']); } catch (e) {} }
+    let reload = false; if (!noRestore && pr && pr.ls) reload = restore(pr.ls); if (pr) store(cacheK(u.name) + '.at', pr.at);
+    if (!noRestore && pr && pr.ls && pr.ls['island.hue']) { try { localStorage.setItem('island.hue', pr.ls['island.hue']); } catch (e) {} }
     const prof = Object.assign(newProfile(u.name), (pr && pr.profile) || load(cacheK(u.name)) || {}, { name: u.name });
     delete prof.storage;
     enter(u.name, prof);
@@ -229,7 +229,7 @@ export function createAccount() {
       const g = acc.guest ? acc.profile : null, prog = { profile: g ? copyGuestProfile(newProfile(name), g) : null, ls: snapshotCloud() };
       const r = await call('/auth/register', { name, pass, progress: prog }); if (r.error || !r.user) return r.error || 'Máy chủ trả lời chậm — thử lại nhé.';
       if (acc.guest) try { localStorage.removeItem(GUEST); } catch (e) {}
-      enterCloud(r.user, remember, r.token); return null;
+      enterCloud(r.user, remember, r.token, true); return null;
     } if (!/^[\p{L}\p{N}_.\- ]{3,20}$/u.test(name)) return 'Tên đăng nhập cần 3–20 ký tự (chữ, số, dấu cách, _ . -).';
     if (String(pass || '').length < 4) return 'Mật khẩu cần ít nhất 4 ký tự.';
     const a = all(); if (a.users[name]) return 'Tên này đã có người dùng trên máy này. Hãy chọn tên khác hoặc đăng nhập.';
