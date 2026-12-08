@@ -1,0 +1,118 @@
+{
+ "gate": [
+  -804.9585848021568,
+  -895.7585848021565
+ ],
+ "steps": [
+  {
+   "n": "dựng sẵn khi tới gần Cổng Gương",
+   "ok": true
+  },
+  {
+   "n": "vào hội trường (y ≈ 2584)",
+   "ok": true,
+   "info": {
+    "inside": true,
+    "y": 2584,
+    "zone": "Học viện Pha Lê · Hội Trường Vạn Đăng"
+   }
+  },
+  {
+   "n": "đo khung hình",
+   "ok": true,
+   "info": [
+    {
+     "name": "01-loi-vao",
+     "calls": 59,
+     "tris": 148201
+    },
+    {
+     "name": "02-tu-ban-cong",
+     "calls": 48,
+     "tris": 116645
+    },
+    {
+     "name": "03-tran-sao",
+     "calls": 47,
+     "tris": 116347
+    },
+    {
+     "name": "04-buc-giao-vien",
+     "calls": 36,
+     "tris": 81595
+    },
+    {
+     "name": "05-cau-thang",
+     "calls": 44,
+     "tris": 116261
+    },
+    {
+     "name": "06-tuong-tranh",
+     "calls": 28,
+     "tris": 78219
+    },
+    {
+     "name": "07-tranh-ban-cong",
+     "calls": 28,
+     "tris": 78219
+    },
+    {
+     "name": "08-vuon-hanh-tinh",
+     "calls": 28,
+     "tris": 34601
+    },
+    {
+     "name": "09-lau-ngam-sao",
+     "calls": 28,
+     "tris": 34779
+    }
+   ]
+  },
+  {
+   "n": "cầu thang Trượt chở người (lệch người–thang ≤ 1 m)",
+   "ok": true,
+   "info": {
+    "start": {
+     "a": 40,
+     "pa": 43,
+     "y": 2586.6
+    },
+    "endMeshA": 76,
+    "endPlayerA": 78.9657180740146,
+    "endY": 2586.264730165611,
+    "b": -25.94849857958434
+   }
+  },
+  {
+   "n": "lan can ban công 1 giữ người (b ≤ −28,9, y ≈ 8,4)",
+   "ok": true,
+   "info": {
+    "b": -29.350000000000023,
+    "y": 8.400000000000091
+   }
+  },
+  {
+   "n": "vào Vườn Hành Tinh Bay qua tranh",
+   "ok": true,
+   "info": {
+    "inside": true,
+    "zone": "Học viện Pha Lê · Vườn Hành Tinh Bay",
+    "y": 2584
+   }
+  },
+  {
+   "n": "ra lại Đại sảnh",
+   "ok": true,
+   "info": {
+    "inside": false,
+    "y": 55.26457679737855
+   }
+  },
+  {
+   "n": "không lỗi trang",
+   "ok": true,
+   "info": []
+  }
+ ],
+ "errors": []
+}

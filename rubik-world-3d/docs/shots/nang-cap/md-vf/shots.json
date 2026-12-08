@@ -1,0 +1,30 @@
+{
+  "res": [
+    {
+      "id": "reg:village",
+      "ground": {
+        "calls": 139,
+        "tris": 508949,
+        "lvl": 0
+      },
+      "top": {
+        "calls": 70,
+        "tris": 223519,
+        "lvl": 0
+      }
+    },
+    {
+      "id": "reg:future",
+      "ground": {
+        "calls": 109,
+        "tris": 361239,
+        "lvl": 0
+      },
+      "top": {
+        "calls": 90,
+        "tris": 215916,
+        "lvl": 0
+      }
+    }
+  ]
+}

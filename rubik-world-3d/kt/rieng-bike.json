@@ -1,0 +1,47 @@
+{
+ "size": "desk",
+ "view": [
+  1280,
+  720
+ ],
+ "results": [
+  {
+   "id": "load",
+   "name": "Mở game (tới khi đảo sẵn sàng)",
+   "ok": true,
+   "note": "tải 11.5 s",
+   "errors": [],
+   "secs": 12
+  },
+  {
+   "id": "guest",
+   "name": "Bảng tài khoản → Chơi khách",
+   "ok": true,
+   "note": "",
+   "errors": [],
+   "secs": 12
+  },
+  {
+   "id": "intro",
+   "name": "Clip mở đầu → bấm Bỏ qua ⏭",
+   "ok": true,
+   "note": "",
+   "errors": [],
+   "secs": 4
+  },
+  {
+   "id": "bike",
+   "name": "Xe đạp 🚲: lên, đạp 4 s, xuống",
+   "ok": false,
+   "note": "đi 4.0 m / 4.0 s mô phỏng · xe không chạy · toast: [\"🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif\",\"🏫 Chương 1: Mảnh Trắng · Trường Rubik▸ Gặp Coach Ru ở cổng trường\",\"💥 Ối, đâm phải vật cản! Lái vòng qua nhé\"]",
+   "errors": [],
+   "secs": 11,
+   "shot": "kt/rieng-bike/desk-fail-bike.png",
+   "toasts": [
+    "🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif",
+    "🏫 Chương 1: Mảnh Trắng · Trường Rubik▸ Gặp Coach Ru ở cổng trường",
+    "💥 Ối, đâm phải vật cản! Lái vòng qua nhé"
+   ]
+  }
+ ]
+}

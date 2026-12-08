@@ -1,0 +1,47 @@
+[
+ {
+  "name": "cong-truong",
+  "calls": 203,
+  "sh": 23,
+  "ktris": 606,
+  "js": 14.7,
+  "gpu": 524.1,
+  "top": "Mesh:39 Bodybaked:11 Facebaked:11 Points:8 ground:8"
+ },
+ {
+  "name": "quang-truong",
+  "calls": 210,
+  "sh": 23,
+  "ktris": 443,
+  "js": 6.7,
+  "gpu": 355.2,
+  "top": "Mesh:43 Bodybaked:11 Facebaked:11 Points:9 train-consist:8"
+ },
+ {
+  "name": "thi-tran",
+  "calls": 207,
+  "sh": 21,
+  "ktris": 335,
+  "js": 13,
+  "gpu": 409,
+  "top": "Mesh:39 Bodybaked:11 Facebaked:11 Points:8 train-consist:7"
+ },
+ {
+  "name": "rung-doi",
+  "calls": 223,
+  "sh": 22,
+  "ktris": 295,
+  "js": 100.6,
+  "gpu": 602.5,
+  "top": "Mesh:45 Bodybaked:11 Facebaked:11 Points:8 train-consist:7"
+ },
+ {
+  "name": "bo-bien",
+  "calls": 138,
+  "sh": 14,
+  "ktris": 182,
+  "js": 40.5,
+  "gpu": 484.8,
+  "top": "Mesh:25 Bodybaked:11 Facebaked:11 Points:8 nature-oak:3"
+ }
+]

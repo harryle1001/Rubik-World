@@ -1,0 +1,105 @@
+{
+ "poi": 315,
+ "cats": {
+  "cửa": 68,
+  "mini game": 28,
+  "địa danh": 13,
+  "lửa trại": 11,
+  "cửa hàng": 3,
+  "cửa lớn": 2,
+  "bí mật": 26,
+  "khối Rubik ẩn": 8,
+  "rương": 13,
+  "đá quý nhiệm vụ": 8,
+  "vùng mới": 12,
+  "Học viện": 69,
+  "lô đất": 5,
+  "thiền": 5,
+  "điểm ngắm thú": 35,
+  "chòi ngắm": 4,
+  "bia đá": 5
+ },
+ "walkCells": 376624,
+ "pct30": 78.1,
+ "pct60": 99.1,
+ "gaps": [
+  {
+   "id": 9,
+   "cells": 35639,
+   "cx": -592,
+   "cz": 128,
+   "fx": -805,
+   "fz": 139,
+   "maxSec": 51,
+   "near": {
+    "n": "Làng Cổ Việt Nam",
+    "d": 145
+   }
+  },
+  {
+   "id": 0,
+   "cells": 31488,
+   "cx": 16,
+   "cz": -701,
+   "fx": -59,
+   "fz": -792,
+   "maxSec": 30,
+   "near": {
+    "n": "Núi Tuyết & Đài khí tượng",
+    "d": 154
+   }
+  },
+  {
+   "id": 8,
+   "cells": 13778,
+   "cx": -495,
+   "cz": -141,
+   "fx": -342,
+   "fz": -79,
+   "maxSec": 35,
+   "near": {
+    "n": "Ga tàu (đảo chính)",
+    "d": 112
+   }
+  },
+  {
+   "id": 10,
+   "cells": 706,
+   "cx": 129,
+   "cz": 217,
+   "fx": 138,
+   "fz": 229,
+   "maxSec": 18,
+   "near": {
+    "n": "Sân bay Cánh Diều",
+    "d": 74
+   }
+  },
+  {
+   "id": 4,
+   "cells": 564,
+   "cx": -1,
+   "cz": -391,
+   "fx": -2,
+   "fz": -391,
+   "maxSec": 28,
+   "near": {
+    "n": "Đồi thông & Phố Đà Lạt",
+    "d": 168
+   }
+  },
+  {
+   "id": 5,
+   "cells": 284,
+   "cx": -117,
+   "cz": -302,
+   "fx": -124,
+   "fz": -286,
+   "maxSec": 21,
+   "near": {
+    "n": "Rừng Thiên Định",
+    "d": 56
+   }
+  }
+ ]
+}

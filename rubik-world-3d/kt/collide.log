@@ -1,0 +1,53 @@
+[17s] đất liền: 301 điểm lưới 34 m · 223 điểm cạnh toà nhà
+[32s]   ~ lấn run kit-air_hangar [ 127.3, 143.07, 2.41 ]
+[34s]   ~ lấn run kit-air_hangar [ 127.3, 143.03, 2.41 ]
+[41s]   ~ lấn run kit-air_hangar [ 127.35, 138.98, 1.81 ]
+[66s] (127.3, 140.6) |  | vật 50 | lao 18 | xuyên 0 | lấn 3
+[231s] (2, 2) |  | vật 74 | lao 18 | xuyên 0 | lấn 0
+[285s] (5.3, -255) |  | vật 62 | lao 18 | xuyên 0 | lấn 0
+[331s] (-241.3, 24.6) |  | vật 38 | lao 18 | xuyên 0 | lấn 0
+[351s] (224.7, -131) |  | vật 31 | lao 6 | xuyên 0 | lấn 0
+[473s] (-14.7, -26) |  | vật 77 | lao 18 | xuyên 0 | lấn 0
+[522s] (-103.3, 186.2) |  | vật 26 | lao 18 | xuyên 0 | lấn 0
+[558s] (-168, -304) |  | vật 26 | lao 12 | xuyên 0 | lấn 0
+[627s] (252.9, 28.2) |  | vật 57 | lao 12 | xuyên 0 | lấn 0
+[663s] (48.2, 249) |  | vật 25 | lao 12 | xuyên 0 | lấn 0
+[749s] (113.7, -170) |  | vật 44 | lao 18 | xuyên 0 | lấn 0
+[788s] (-203.3, 186.2) |  | vật 18 | lao 18 | xuyên 0 | lấn 0
+[806s] Hải đăng Mũi Sóng | Hải đăng Mũi Sóng | vật 30 | lao 6 | xuyên 0 | lấn 0
+[924s] (76.9, -23.8) |  | vật 80 | lao 18 | xuyên 0 | lấn 0
+[1006s] (-56.5, -195.6) |  | vật 57 | lao 18 | xuyên 0 | lấn 0
+[1030s] Làng Cổ Việt Nam | Làng Cổ Việt Nam | vật 5 | lao 6 | xuyên 0 | lấn 0
+[1079s]   ~ lấn run town-eastD [ 165.99, 19.09, 1.47 ]
+[1135s] (171.7, 15.3) |  | vật 36 | lao 18 | xuyên 0 | lấn 1
+[1170s] (240, 70) |  | vật 45 | lao 12 | xuyên 0 | lấn 0
+[1209s] (206.3, 140.7) |  | vật 27 | lao 18 | xuyên 0 | lấn 0
+[1218s]   ~ lấn run nature-bamboo [ -197.49, -78.45, 6.43 ]
+[1232s]   ~ lấn bike nature-bamboo [ -197.49, -78.46, 6.43 ]
+[1244s]   ~ lấn broom nature-bamboo [ -197.47, -78.52, 6.43 ]
+[1246s]   ✗ XUYÊN broom thẳng aqua-out / arch-resort-aqua-out [ -209.11, -53.03, 5.21 ] → [ -209.39, -52.56, 5.21 ] v=12.4
+[1249s] (-202, -66) |  | vật 42 | lao 12 | xuyên 1 | lấn 3
+[1346s] (-52.1, 43) |  | vật 77 | lao 18 | xuyên 0 | lấn 0
+[1357s]   ~ lấn run town-farm [ 32.36, -237.3, 2.22 ]
+[1402s] (36, -236) |  | vật 62 | lao 18 | xuyên 0 | lấn 1
+[1447s] (-166.9, 0) |  | vật 31 | lao 18 | xuyên 0 | lấn 0
+[1500s] (-22.2, 228) |  | vật 32 | lao 18 | xuyên 0 | lấn 0
+[1567s] (50.4, -195.8) |  | vật 45 | lao 18 | xuyên 0 | lấn 0
+[1642s] (182.3, -183.7) |  | vật 41 | lao 18 | xuyên 0 | lấn 0
+[1662s] (-100, -168) |  | vật 63 | lao 6 | xuyên 0 | lấn 0
+[1711s] (285.8, -28.5) |  | vật 28 | lao 12 | xuyên 0 | lấn 0
+[1866s] (20.8, 22) |  | vật 63 | lao 18 | xuyên 0 | lấn 0
+[1933s] (216.8, -23) |  | vật 33 | lao 18 | xuyên 0 | lấn 0
+[2009s] Học viện tầng -1 | Học viện Pha Lê · Tầng hầm · Đáy giếng cầu thang | vật 111 | lao 18 | xuyên 0 | lấn 0
+[2066s] Học viện tầng 0 | Học viện Pha Lê · Tầng trệt · Lớp Học Tầng Trệt | vật 115 | lao 18 | xuyên 0 | lấn 0
+[2133s] Học viện tầng 1 | Học viện Pha Lê · Tầng 1 · Lớp Học Tầng 1 | vật 97 | lao 18 | xuyên 0 | lấn 0
+[2179s] Học viện tầng 2 | Học viện Pha Lê · Tầng 2 · Phòng Pha Chế | vật 118 | lao 18 | xuyên 0 | lấn 0
+[2230s] Học viện tầng 3 | Học viện Pha Lê · Tầng 3 · Phòng Thiên Văn | vật 77 | lao 18 | xuyên 0 | lấn 0
+[2243s]   ~ lấn run town-si-deco0 [ 704.36, 703.7, 1.9 ]
+[2248s]   ~ lấn run town-si-deco0 [ 708.66, 702.34, 1.8 ]
+[2274s] Toà học tập tầng 0 |  | vật 41 | lao 18 | xuyên 0 | lấn 2
+[2319s] Toà học tập tầng 1 |  | vật 15 | lao 18 | xuyên 0 | lấn 0
+[2363s] Toà học tập tầng 2 |  | vật 15 | lao 18 | xuyên 0 | lấn 0
+[2401s] Hải đăng (trong tháp) | Hải đăng Mũi Sóng | vật 37 | lao 12 | xuyên 0 | lấn 0
+[2678s] cửa: 86 / 86 đi qua được | bỏ 0
+TÓM TẮT {"mobile":false,"spots":39,"skipped":0,"dashes":612,"pen":1,"deep":10,"lowStep":13,"doors":86,"doorStuck":0,"modes":["run","bike","broom"],"minutes":44.6,"errors":[]}

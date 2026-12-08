@@ -1,0 +1,40 @@
+{
+ "res": [
+  {
+   "id": "G",
+   "n": "Học viện Hoa Phượng",
+   "ground": {
+    "calls": 267,
+    "tris": 908393
+   },
+   "top": {
+    "calls": 150,
+    "tris": 378556
+   }
+  },
+  {
+   "id": "I",
+   "n": "Rừng & Đền Tri Thức",
+   "ground": {
+    "calls": 369,
+    "tris": 731964
+   },
+   "top": {
+    "calls": 259,
+    "tris": 593478
+   }
+  }
+ ],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

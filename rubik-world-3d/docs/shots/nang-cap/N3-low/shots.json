@@ -1,0 +1,70 @@
+{
+ "res": [
+  {
+   "id": "E",
+   "n": "Làng nổi trên biển",
+   "ground": {
+    "calls": 102,
+    "tris": 178508
+   },
+   "top": {
+    "calls": 111,
+    "tris": 221011
+   }
+  },
+  {
+   "id": "reg:coral",
+   "n": "Quần đảo San Hô",
+   "ground": {
+    "calls": 50,
+    "tris": 123056
+   },
+   "top": {
+    "calls": 57,
+    "tris": 126186
+   }
+  },
+  {
+   "id": "mp:Hải đăng Mũi Sóng",
+   "n": "Hải đăng Mũi Sóng",
+   "ground": {
+    "calls": 114,
+    "tris": 182165
+   },
+   "top": {
+    "calls": 86,
+    "tris": 125012
+   }
+  },
+  {
+   "id": "mp:Làng chài Vịnh Én",
+   "n": "Làng chài Vịnh Én",
+   "ground": {
+    "calls": 105,
+    "tris": 185198
+   },
+   "top": {
+    "calls": 145,
+    "tris": 408213
+   }
+  },
+  {
+   "id": "islet",
+   "n": "Đảo Đồi Thông",
+   "ground": {
+    "calls": 65,
+    "tris": 151795
+   },
+   "top": {
+    "calls": 49,
+    "tris": 119887
+   }
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

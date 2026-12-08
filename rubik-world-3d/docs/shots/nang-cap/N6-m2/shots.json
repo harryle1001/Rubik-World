@@ -1,0 +1,174 @@
+{
+ "res": [
+  {
+   "id": "spawn-ground",
+   "calls": 294,
+   "tris": 917837,
+   "ql": 2
+  },
+  {
+   "id": "spawn-top",
+   "calls": 197,
+   "tris": 749418,
+   "ql": 2
+  },
+  {
+   "id": "plaza-ground",
+   "calls": 270,
+   "tris": 858459,
+   "ql": 2
+  },
+  {
+   "id": "plaza-top",
+   "calls": 192,
+   "tris": 744285,
+   "ql": 2
+  }
+ ],
+ "det": [
+  {
+   "n": "trainA-detail",
+   "vis": false
+  },
+  {
+   "n": "trainB-detail",
+   "vis": false
+  },
+  {
+   "n": "destiny-detail",
+   "vis": false
+  },
+  {
+   "n": "I-detail",
+   "vis": false
+  },
+  {
+   "n": "zen-detail",
+   "vis": false
+  },
+  {
+   "n": "F-detail",
+   "vis": false
+  },
+  {
+   "n": "G-detail",
+   "vis": false
+  },
+  {
+   "n": "H-detail",
+   "vis": false
+  },
+  {
+   "n": "B-detail",
+   "vis": false,
+   "tris": 13712,
+   "counts": {
+    "lamp": 10,
+    "stringLights": 4,
+    "balcony": 8,
+    "pot": 16,
+    "bench": 3,
+    "pine": 24,
+    "student": 6,
+    "tile": 154,
+    "umbrella": 2,
+    "grass": 4
+   }
+  },
+  {
+   "n": "C-detail",
+   "vis": false,
+   "tris": 14480,
+   "counts": {
+    "stall": 6,
+    "hangSign": 8,
+    "bookshelf": 3,
+    "planter": 4,
+    "pot": 11,
+    "student": 6,
+    "tile": 337,
+    "bed": 3,
+    "umbrella": 8,
+    "grass": 30
+   }
+  },
+  {
+   "n": "D-detail",
+   "vis": false,
+   "tris": 11426,
+   "counts": {
+    "bleacher": 2,
+    "scoreboard": 1,
+    "dugout": 2,
+    "pennant": 20,
+    "tires": 15,
+    "pot": 16,
+    "student": 6,
+    "umbrella": 5,
+    "grass": 40
+   }
+  },
+  {
+   "n": "K-detail",
+   "vis": false,
+   "tris": 7726,
+   "counts": {
+    "windsock": 2,
+    "kite": 5,
+    "tug": 3,
+    "pot": 7,
+    "student": 6,
+    "bed": 4,
+    "umbrella": 5,
+    "grass": 34
+   }
+  },
+  {
+   "n": "spawn-detail",
+   "vis": false,
+   "tris": 34494,
+   "counts": {
+    "lamp": 10,
+    "banner": 8,
+    "bunting": 16,
+    "bikeRack": 2,
+    "bike": 6,
+    "board": 2,
+    "bench": 8,
+    "bed": 12,
+    "hedge": 16,
+    "patch": 3,
+    "kid": 12,
+    "pot": 10,
+    "grass": 26,
+    "tree": 39,
+    "instTrees": 67
+   }
+  },
+  {
+   "n": "plaza-detail",
+   "vis": false,
+   "tris": 23246,
+   "counts": {
+    "kiosk": 2,
+    "stall": 7,
+    "umbrella": 1,
+    "bench": 7,
+    "planter": 10,
+    "lamp": 8,
+    "patch": 11,
+    "bunting": 12,
+    "kid": 16,
+    "grass": 26,
+    "tree": 48,
+    "instTrees": 76
+   }
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

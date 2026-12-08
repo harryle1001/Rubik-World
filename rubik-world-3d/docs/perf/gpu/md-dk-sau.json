@@ -1,0 +1,287 @@
+{
+ "load": {
+  "islandS": 3.8,
+  "readyS": 10.3,
+  "playableS": 16,
+  "atPlay": {
+   "files": 604,
+   "transferKB": 7638
+  },
+  "all": {
+   "files": 599,
+   "transferKB": 7139,
+   "decodedKB": 15731,
+   "by": {
+    "glb": 3235,
+    "js": 2471,
+    "json": 33,
+    "khác": 1298,
+    "jpg": 75,
+    "png": 27
+   }
+  }
+ },
+ "rows": [
+  {
+   "name": "thi-tran",
+   "callsMax": 243,
+   "callsAvg": 206,
+   "shMax": 21,
+   "trisMaxK": 520,
+   "trisAvgK": 408,
+   "tex": 217,
+   "geo": 468,
+   "gpuMB": 149.8,
+   "texMB": 70.4,
+   "ms": 173,
+   "p95": 391,
+   "pos": [
+    0,
+    1,
+    -223
+   ],
+   "dirs": [
+    {
+     "calls": 173,
+     "sh": 16,
+     "tris": 331519,
+     "tex": 209,
+     "geo": 387,
+     "gpuMB": 142.8,
+     "texMB": 70.4,
+     "ms": 165,
+     "p95": 370,
+     "pos": [
+      0,
+      1,
+      -223
+     ]
+    },
+    {
+     "calls": 243,
+     "sh": 20,
+     "tris": 423826,
+     "tex": 214,
+     "geo": 437,
+     "gpuMB": 145.8,
+     "texMB": 70.4,
+     "ms": 165,
+     "p95": 236,
+     "pos": [
+      0,
+      1,
+      -223
+     ]
+    },
+    {
+     "calls": 225,
+     "sh": 21,
+     "tris": 520155,
+     "tex": 215,
+     "geo": 466,
+     "gpuMB": 149.8,
+     "texMB": 70.4,
+     "ms": 256,
+     "p95": 391,
+     "pos": [
+      0,
+      1,
+      -223
+     ]
+    },
+    {
+     "calls": 182,
+     "sh": 21,
+     "tris": 357537,
+     "tex": 217,
+     "geo": 468,
+     "gpuMB": 149.8,
+     "texMB": 70.4,
+     "ms": 105,
+     "p95": 144,
+     "pos": [
+      0,
+      1,
+      -223
+     ]
+    }
+   ]
+  },
+  {
+   "name": "san-bay",
+   "callsMax": 187,
+   "callsAvg": 157,
+   "shMax": 17,
+   "trisMaxK": 413,
+   "trisAvgK": 273,
+   "tex": 223,
+   "geo": 552,
+   "gpuMB": 161.2,
+   "texMB": 75.3,
+   "ms": 94,
+   "p95": 359,
+   "pos": [
+    158,
+    1,
+    158
+   ],
+   "dirs": [
+    {
+     "calls": 187,
+     "sh": 16,
+     "tris": 412989,
+     "tex": 223,
+     "geo": 536,
+     "gpuMB": 158.9,
+     "texMB": 75.3,
+     "ms": 124,
+     "p95": 359,
+     "pos": [
+      158,
+      1,
+      158
+     ]
+    },
+    {
+     "calls": 160,
+     "sh": 16,
+     "tris": 238151,
+     "tex": 223,
+     "geo": 549,
+     "gpuMB": 159.4,
+     "texMB": 75.3,
+     "ms": 92,
+     "p95": 134,
+     "pos": [
+      158,
+      1,
+      158
+     ]
+    },
+    {
+     "calls": 134,
+     "sh": 17,
+     "tris": 222843,
+     "tex": 223,
+     "geo": 552,
+     "gpuMB": 161.2,
+     "texMB": 75.3,
+     "ms": 86,
+     "p95": 130,
+     "pos": [
+      158,
+      1,
+      158
+     ]
+    },
+    {
+     "calls": 146,
+     "sh": 16,
+     "tris": 218004,
+     "tex": 223,
+     "geo": 552,
+     "gpuMB": 161.2,
+     "texMB": 75.3,
+     "ms": 75,
+     "p95": 90,
+     "pos": [
+      158,
+      1,
+      158
+     ]
+    }
+   ]
+  },
+  {
+   "name": "may-bay",
+   "callsMax": 195,
+   "callsAvg": 172,
+   "shMax": 14,
+   "trisMaxK": 309,
+   "trisAvgK": 258,
+   "tex": 238,
+   "geo": 607,
+   "gpuMB": 166.7,
+   "texMB": 78.6,
+   "ms": 142,
+   "p95": 503,
+   "pos": [
+    70,
+    17,
+    166
+   ],
+   "dirs": [
+    {
+     "calls": 195,
+     "sh": 14,
+     "tris": 309426,
+     "tex": 232,
+     "geo": 590,
+     "gpuMB": 166.2,
+     "texMB": 78.6,
+     "ms": 176,
+     "p95": 503,
+     "pos": [
+      70,
+      17,
+      166
+     ]
+    },
+    {
+     "calls": 174,
+     "sh": 13,
+     "tris": 242786,
+     "tex": 235,
+     "geo": 597,
+     "gpuMB": 166.5,
+     "texMB": 78.6,
+     "ms": 125,
+     "p95": 275,
+     "pos": [
+      27,
+      17,
+      166
+     ]
+    },
+    {
+     "calls": 163,
+     "sh": 13,
+     "tris": 234043,
+     "tex": 238,
+     "geo": 602,
+     "gpuMB": 166.3,
+     "texMB": 78.1,
+     "ms": 162,
+     "p95": 312,
+     "pos": [
+      -14,
+      17,
+      166
+     ]
+    },
+    {
+     "calls": 156,
+     "sh": 12,
+     "tris": 244586,
+     "tex": 238,
+     "geo": 607,
+     "gpuMB": 166.7,
+     "texMB": 78.1,
+     "ms": 104,
+     "p95": 235,
+     "pos": [
+      -57,
+      17,
+      166
+     ]
+    }
+   ]
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

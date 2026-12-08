@@ -1,0 +1,84 @@
+{
+ "res": [
+  {
+   "id": "F",
+   "n": "Công viên Safari",
+   "ground": {
+    "calls": 262,
+    "tris": 550629
+   },
+   "top": {
+    "calls": 157,
+    "tris": 376706
+   }
+  },
+  {
+   "id": "G",
+   "n": "Học viện Hoa Phượng",
+   "ground": {
+    "calls": 275,
+    "tris": 779365
+   },
+   "top": {
+    "calls": 139,
+    "tris": 245271
+   }
+  },
+  {
+   "id": "H",
+   "n": "Resort Biển Xanh",
+   "ground": {
+    "calls": 305,
+    "tris": 808202
+   },
+   "top": {
+    "calls": 173,
+    "tris": 317553
+   }
+  },
+  {
+   "id": "I",
+   "n": "Rừng & Đền Tri Thức",
+   "ground": {
+    "calls": 358,
+    "tris": 714205
+   },
+   "top": {
+    "calls": 221,
+    "tris": 469177
+   }
+  },
+  {
+   "id": "zen",
+   "n": "Rừng Thiền (Đền Tri Thức)",
+   "ground": {
+    "calls": 360,
+    "tris": 681496
+   },
+   "top": {
+    "calls": 220,
+    "tris": 467037
+   }
+  },
+  {
+   "id": "destiny",
+   "n": "Rừng Thiên Định",
+   "ground": {
+    "calls": 185,
+    "tris": 449173
+   },
+   "top": {
+    "calls": 122,
+    "tris": 272941
+   }
+  }
+ ],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

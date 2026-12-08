@@ -1,0 +1,34 @@
+{
+ "res": [
+  {
+   "id": "F",
+   "n": "Công viên Safari",
+   "ground": {
+    "calls": 284,
+    "tris": 835093
+   },
+   "top": {
+    "calls": 198,
+    "tris": 680263
+   }
+  },
+  {
+   "id": "H",
+   "n": "Resort Biển Xanh",
+   "ground": {
+    "calls": 315,
+    "tris": 1026264
+   },
+   "top": {
+    "calls": 186,
+    "tris": 405315
+   }
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

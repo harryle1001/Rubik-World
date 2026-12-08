@@ -1,0 +1,81 @@
+{
+ "tPlay": 11.258,
+ "total": {
+  "frames": 154,
+  "p95": 338,
+  "p99": 903.6,
+  "max": 13253,
+  "over50": 154,
+  "over100": 37
+ },
+ "rows": [
+  {
+   "name": "spin0",
+   "frames": 16,
+   "jsAvg": 263.3,
+   "p95": 903.6,
+   "p99": 903.6,
+   "max": 904,
+   "over50": 16,
+   "over100": 11,
+   "hidden": 0,
+   "hidMax": 0,
+   "longTasks": 18,
+   "longMax": 996
+  },
+  {
+   "name": "vao-hoc-vien",
+   "frames": 1,
+   "jsAvg": 106.5,
+   "p95": 106.5,
+   "p99": 106.5,
+   "max": 107,
+   "over50": 1,
+   "over100": 1,
+   "hidden": 28,
+   "hidMax": 992,
+   "longTasks": 36,
+   "longMax": 1301
+  },
+  {
+   "name": "ve-thi-tran",
+   "frames": 23,
+   "jsAvg": 695.7,
+   "p95": 267.4,
+   "p99": 13252.6,
+   "max": 13253,
+   "over50": 23,
+   "over100": 17,
+   "hidden": 4,
+   "hidMax": 304,
+   "longTasks": 31,
+   "longMax": 13263
+  },
+  {
+   "name": "chay-xa",
+   "frames": 114,
+   "jsAvg": 78.3,
+   "p95": 105.3,
+   "p99": 350.2,
+   "max": 357,
+   "over50": 114,
+   "over100": 8,
+   "hidden": 0,
+   "hidMax": 0,
+   "longTasks": 116,
+   "longMax": 378
+  }
+ ],
+ "taps": {
+  "#bMore": [
+   137,
+   79.9
+  ]
+ },
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "sum": {
+  "mobile": false,
+  "spots": 1,
+  "skipped": 0,
+  "dashes": 6,
+  "pen": 1,
+  "deep": 1,
+  "lowStep": 0,
+  "doors": 0,
+  "doorStuck": 0,
+  "modes": [
+   "run"
+  ],
+  "minutes": 1.7,
+  "errors": [
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+ },
+ "spots": [
+  {
+   "name": "(156.1, -168)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    156.1,
+    -168,
+    1.2
+   ],
+   "cands": 48,
+   "dashes": 6,
+   "pen": 1,
+   "deep": 1
+  }
+ ],
+ "pens": [
+  {
+   "spot": "(156.1, -168)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0.61,
+   "target": "C-detail-static",
+   "d": 0.1639021204860188,
+   "x": 156.1352569625609,
+   "y": 3.2166362940837656,
+   "z": -161.71177673339844,
+   "name": "mg-signs",
+   "par": "",
+   "from": [
+    156.27301386221103,
+    -161.80058518850603,
+    2.2166362940837656
+   ],
+   "to": [
+    156.13273757670316,
+    -161.71015254784828,
+    2.4135373264134934
+   ],
+   "h": 1,
+   "t": 1.850000000000021,
+   "v": 3.3379933356564875,
+   "path": [
+    [
+     156.36,
+     -162.2
+    ],
+    [
+     156.45,
+     -162.12
+    ],
+    [
+     156.55,
+     -161.98
+    ],
+    [
+     156.41,
+     -161.89
+    ],
+    [
+     156.27,
+     -161.8
+    ],
+    [
+     156.13,
+     -161.71
+    ]
+   ],
+   "shot": "01-xuyen-run-mg-signs.png"
+  }
+ ],
+ "deeps": [
+  {
+   "spot": "(156.1, -168)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "d": 0.19837445764856093,
+   "x": 157.5687086727832,
+   "y": 2.773470595174425,
+   "z": -168.49750678438875,
+   "name": "C-detail-static",
+   "par": "C-detail",
+   "at": [
+    157.4284367485657,
+    -168.35723486017125,
+    2.173470595174425
+   ],
+   "t": 0.30000000000000027
+  }
+ ],
+ "doors": [],
+ "okShots": 0
+}

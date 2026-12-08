@@ -1,0 +1,191 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "zones": [
+    {
+      "id": "G",
+      "groundOn": {
+        "calls": 270,
+        "tris": 904590
+      },
+      "groundOff": {
+        "calls": 182,
+        "tris": 548675
+      },
+      "groundDeltaCalls": 88,
+      "groundDeltaTris": 355915,
+      "topOn": {
+        "calls": 125,
+        "tris": 271503
+      },
+      "topOff": {
+        "calls": 119,
+        "tris": 267631
+      },
+      "topDeltaCalls": 6,
+      "topDeltaTris": 3872,
+      "stats": {
+        "vis": true,
+        "children": [
+          {
+            "name": "G-detail-grass-ground",
+            "inst": false,
+            "count": 1,
+            "tris": 6560,
+            "vis": true,
+            "outline": false
+          },
+          {
+            "name": "G-detail-static",
+            "inst": false,
+            "count": 1,
+            "tris": 26880,
+            "vis": true,
+            "outline": false
+          },
+          {
+            "name": "",
+            "inst": false,
+            "count": 1,
+            "tris": 26880,
+            "vis": true,
+            "outline": true
+          },
+          {
+            "name": "G-detail-inst",
+            "inst": true,
+            "count": 40,
+            "tris": 1200,
+            "vis": true,
+            "outline": false
+          },
+          {
+            "name": "G-detail-flower-bush",
+            "inst": true,
+            "count": 103,
+            "tris": 9476,
+            "vis": true,
+            "outline": false
+          },
+          {
+            "name": "G-detail-grass-tuft",
+            "inst": true,
+            "count": 134,
+            "tris": 4020,
+            "vis": true,
+            "outline": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "I",
+      "groundOn": {
+        "calls": 276,
+        "tris": 526682
+      },
+      "groundOff": {
+        "calls": 166,
+        "tris": 356001
+      },
+      "groundDeltaCalls": 110,
+      "groundDeltaTris": 170681,
+      "topOn": {
+        "calls": 249,
+        "tris": 431000
+      },
+      "topOff": {
+        "calls": 191,
+        "tris": 399091
+      },
+      "topDeltaCalls": 58,
+      "topDeltaTris": 31909,
+      "stats": {
+        "vis": false,
+        "children": [
+          {
+            "name": "I-detail-grass-ground",
+            "inst": false,
+            "count": 1,
+            "tris": 2000,
+            "vis": true,
+            "outline": false
+          },
+          {
+            "name": "I-detail-static",
+            "inst": false,
+            "count": 1,
+            "tris": 8856,
+            "vis": true,
+            "outline": false
+          },
+          {
+            "name": "",
+            "inst": false,
+            "count": 1,
+            "tris": 8856,
+            "vis": true,
+            "outline": true
+          },
+          {
+            "name": "I-detail-inst",
+            "inst": true,
+            "count": 30,
+            "tris": 1080,
+            "vis": true,
+            "outline": false
+          },
+          {
+            "name": "I-detail-inst",
+            "inst": true,
+            "count": 90,
+            "tris": 3240,
+            "vis": true,
+            "outline": false
+          },
+          {
+            "name": "I-detail-inst",
+            "inst": true,
+            "count": 40,
+            "tris": 1200,
+            "vis": true,
+            "outline": false
+          },
+          {
+            "name": "I-detail-fern-inst",
+            "inst": true,
+            "count": 260,
+            "tris": 16120,
+            "vis": true,
+            "outline": false
+          },
+          {
+            "name": "I-detail-moss-flower",
+            "inst": true,
+            "count": 140,
+            "tris": 6720,
+            "vis": true,
+            "outline": false
+          }
+        ]
+      }
+    }
+  ],
+  "low": [
+    {
+      "id": "G",
+      "q": 3,
+      "grpVis": false
+    },
+    {
+      "id": "I",
+      "q": 3,
+      "grpVis": false
+    }
+  ],
+  "errors": [
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+}

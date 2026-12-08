@@ -1,0 +1,418 @@
+{
+ "size": "desk",
+ "view": [
+  1280,
+  720
+ ],
+ "results": [
+  {
+   "id": "load",
+   "name": "Mở game (tới khi đảo sẵn sàng)",
+   "ok": true,
+   "note": "tải 141.4 s",
+   "errors": [],
+   "secs": 142
+  },
+  {
+   "id": "guest",
+   "name": "Bảng tài khoản → Chơi khách",
+   "ok": true,
+   "note": "",
+   "errors": [],
+   "secs": 13
+  },
+  {
+   "id": "intro",
+   "name": "Clip mở đầu → bấm Bỏ qua ⏭",
+   "ok": true,
+   "note": "",
+   "errors": [],
+   "secs": 45
+  },
+  {
+   "id": "avatar",
+   "name": "Tạo nhân vật (☰ → 🎨 Nhân vật → chọn → 💾 Lưu)",
+   "ok": true,
+   "note": " lưu: {\"base\":\"hair-m\",\"hair\":\"#2a2230\",\"eye\":\"#8a5ac8\",\"skin\":0,\"glasses\":\"round\",\"ha",
+   "errors": [],
+   "secs": 53
+  },
+  {
+   "id": "walk",
+   "name": "Đi bộ từ cổng vào sân trường bằng joystick/phím (không rơi biển, không xuyên, không kẹt)",
+   "ok": false,
+   "note": " → (-52,9) {\"ok\":false,\"d\":11.6,\"stuck\":true,\"secs\":43.7,\"at\":[-64.2,8.6]} · không tới được sân trường {\"ok\":false,\"d\":11.6,\"stuck\":true,\"secs\":43.7,\"at\":[-64.2,8.6]} · toast: [\"📔 Loài mới trong Sổ tay: 🐦 Chim bách thanh (Lanius schach) · 2/93Bách thanh hay đậu dây \",\"🎨 Đã lưu nhân vật!\",\"🏫 Tới cổng Trường Rubik 3D!\"]",
+   "errors": [],
+   "secs": 60,
+   "shot": null,
+   "toasts": [
+    "📔 Loài mới trong Sổ tay: 🐦 Chim bách thanh (Lanius schach) · 2/93Bách thanh hay đậu dây ",
+    "🎨 Đã lưu nhân vật!",
+    "🏫 Tới cổng Trường Rubik 3D!"
+   ]
+  },
+  {
+   "id": "npc",
+   "name": "Nói chuyện NPC → trả lời câu hỏi → bấm ✕",
+   "ok": true,
+   "note": "💬Nói chuyện với Coach Ru · ✅ Chính xác! +1 ⭐ Cả",
+   "errors": [],
+   "secs": 48
+  },
+  {
+   "id": "mg",
+   "name": "Mọi mini game: vào (☰ → 🎮) → chơi 3 s → ✕ Thoát",
+   "ok": false,
+   "note": " cls-light(không có trong menu) cls-shape(không có trong menu) cls-brew(không có trong menu) cls-creature(không có trong menu) cls-astro(không có trong menu) cls-herb(không có trong menu) board-race(không có trong menu) 35 game, lỗi 0:  · jump+2 [[29,-45.5],[32.6,7.2]] · toast: [\"🏫 Trường Rubik — chào bạn! Bước vào cửa có chấm cam để chơi mini game học tập.\",\"💨 Gió giật: không khí dồn từng đợt, nhìn đồng cỏ rạp xuống thành sóng chạy theo hướng gió\",\"👋 Đã rời khu chơi\"]",
+   "errors": [],
+   "secs": 1034,
+   "shot": null,
+   "toasts": [
+    "🏫 Trường Rubik — chào bạn! Bước vào cửa có chấm cam để chơi mini game học tập.",
+    "💨 Gió giật: không khí dồn từng đợt, nhìn đồng cỏ rạp xuống thành sóng chạy theo hướng gió",
+    "👋 Đã rời khu chơi"
+   ]
+  },
+  {
+   "id": "shop",
+   "name": "Cặp sách 🎒 → 🛒 Cửa hàng → mua 1 món bằng vàng → ✕",
+   "ok": true,
+   "note": " mua ride-balloon: 734→645",
+   "errors": [],
+   "secs": 8
+  },
+  {
+   "id": "bike",
+   "name": "Xe đạp 🚲: lên, đạp 4 s, xuống",
+   "ok": false,
+   "note": "đi 22.3 m / 2.3 s mô phỏng · không xuống được xe · toast: [\"👋 Đã rời khu chơi\",\"🎉 Đã mở khoá 🎈 Khinh khí cầu! Xem trong 🎒 Cặp sách.\",\"🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif\"]",
+   "errors": [],
+   "secs": 17,
+   "shot": null,
+   "toasts": [
+    "👋 Đã rời khu chơi",
+    "🎉 Đã mở khoá 🎈 Khinh khí cầu! Xem trong 🎒 Cặp sách.",
+    "🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif"
+   ]
+  },
+  {
+   "id": "balloon",
+   "name": "Khinh khí cầu: lên, bay cao, bay tới, hạ, rời",
+   "ok": false,
+   "note": "cao 0 m · không bay lên · toast: [\"🎉 Đã mở khoá 🎈 Khinh khí cầu! Xem trong 🎒 Cặp sách.\",\"🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif\",\" Bay lên ngắm toàn cảnh! Space/⬆ lên · C/⬇ xuống · chạm đất bấm E để rời\"]",
+   "errors": [],
+   "secs": 26,
+   "shot": null,
+   "toasts": [
+    "🎉 Đã mở khoá 🎈 Khinh khí cầu! Xem trong 🎒 Cặp sách.",
+    "🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif",
+    " Bay lên ngắm toàn cảnh! Space/⬆ lên · C/⬇ xuống · chạm đất bấm E để rời"
+   ]
+  },
+  {
+   "id": "plane",
+   "name": "Máy bay: lên → cất cánh → bay qua Học viện → nút đỏ nhảy ra → diều lượn → chạm đất",
+   "ok": false,
+   "note": "gần Học viện nhất 574 m · không bay tới được Học viện (gần nhất 574 m) · toast: [\"🗺️ Đang bay qua: Bờ biển phía Tây Bắc\",\"🗺️ Đang bay qua: Biển khơi phía Tây Bắc\",\"🌼 Hạt bồ công anh có chùm lông như chiếc dù nhỏ: gió mang hạt đi thật xa để cây mọc ở chỗ\"]",
+   "errors": [],
+   "secs": 300,
+   "shot": null,
+   "toasts": [
+    "🗺️ Đang bay qua: Bờ biển phía Tây Bắc",
+    "🗺️ Đang bay qua: Biển khơi phía Tây Bắc",
+    "🌼 Hạt bồ công anh có chùm lông như chiếc dù nhỏ: gió mang hạt đi thật xa để cây mọc ở chỗ"
+   ]
+  },
+  {
+   "id": "broom",
+   "name": "Chổi 🧹: gọi, bay lên, bay tới, hạ, xuống",
+   "ok": false,
+   "note": "cao 1.6 m · không xuống chổi được · toast: [\"🧹 Chổi Tập Bay — Chổi dành cho người mới: chậm, êm, dễ lái.Bay: WASD/cần điều khiển · Spa\",\"🧹 Mua chổi nhanh hơn ở Xưởng Chổi Bay — Phố Phép Thuật (Học viện Pha Lê)\",\"Hạ xuống chạm đất rồi mới xuống nhé (C/⬇)\"]",
+   "errors": [],
+   "secs": 52,
+   "shot": null,
+   "toasts": [
+    "🧹 Chổi Tập Bay — Chổi dành cho người mới: chậm, êm, dễ lái.Bay: WASD/cần điều khiển · Spa",
+    "🧹 Mua chổi nhanh hơn ở Xưởng Chổi Bay — Phố Phép Thuật (Học viện Pha Lê)",
+    "Hạ xuống chạm đất rồi mới xuống nhé (C/⬇)"
+   ]
+  },
+  {
+   "id": "board",
+   "name": "Ván bạc 🏄: lên, lướt, xuống",
+   "ok": true,
+   "note": "lướt 1.2 m",
+   "errors": [],
+   "secs": 9
+  },
+  {
+   "id": "boat",
+   "name": "Thuyền: lên thuyền buồm/ca nô ở làng chài, lái, lên bờ",
+   "ok": true,
+   "note": "⛵Lái thuyền buồm",
+   "errors": [],
+   "secs": 9
+  },
+  {
+   "id": "train",
+   "name": "Tàu Pha Lê: lên tàu ở ga đảo Rubik → tới ga Học viện → xuống tàu",
+   "ok": true,
+   "note": "🚂Lên tàu (09:00 → Học viện Pha Lê) → cách ga Học viện 46 m, trên tàu false",
+   "errors": [],
+   "secs": 95
+  },
+  {
+   "id": "academy",
+   "name": "Học viện: đi bộ tới cổng lâu đài → sân → Đại sảnh → nhận đũa → vào trong (7 tầng) → lên cầu thang",
+   "ok": false,
+   "note": " cổng:ok qua cổng:ok sân:ok đại sảnh:ok (không nhận đũa được bằng nút) · không có nút hành động /🚪 ?Vào trong/ (đang: null) · toast: [\"⛵ Ngang gió là nhanh nhất: gió thổi qua cánh buồm cong tạo lực đẩy giống cánh máy bay.\",\"🚂 Chào mừng lên Tàu Pha Lê! Đi dọc toa, tới ghế trống bấm E để ngồi. Tàu khởi hành lúc và\",\"🏰 Ga Học viện Pha Lê. Đi tới cuối sân ga, rẽ phải vào cửa tây lâu đài (cầu có mái). Bến t\"]",
+   "errors": [],
+   "secs": 65,
+   "shot": null,
+   "toasts": [
+    "⛵ Ngang gió là nhanh nhất: gió thổi qua cánh buồm cong tạo lực đẩy giống cánh máy bay.",
+    "🚂 Chào mừng lên Tàu Pha Lê! Đi dọc toa, tới ghế trống bấm E để ngồi. Tàu khởi hành lúc và",
+    "🏰 Ga Học viện Pha Lê. Đi tới cuối sân ga, rẽ phải vào cửa tây lâu đài (cầu có mái). Bến t"
+   ]
+  },
+  {
+   "id": "house",
+   "name": "Lễ chọn Nhà (Quả cầu) → phòng sinh hoạt nhà",
+   "ok": false,
+   "note": "không thấy nút 🔮 Lễ chọn Nhà ở Đại sảnh · toast: [\"🚂 Chào mừng lên Tàu Pha Lê! Đi dọc toa, tới ghế trống bấm E để ngồi. Tàu khởi hành lúc và\",\"🏰 Ga Học viện Pha Lê. Đi tới cuối sân ga, rẽ phải vào cửa tây lâu đài (cầu có mái). Bến t\",\"❄️ Tuyết rơi❄️ Tuyết: hơi nước đóng băng thành tinh thể 6 cánh khi trời dưới 0 °C. Ở Việt \"]",
+   "errors": [],
+   "secs": 42,
+   "shot": null,
+   "toasts": [
+    "🚂 Chào mừng lên Tàu Pha Lê! Đi dọc toa, tới ghế trống bấm E để ngồi. Tàu khởi hành lúc và",
+    "🏰 Ga Học viện Pha Lê. Đi tới cuối sân ga, rẽ phải vào cửa tây lâu đài (cầu có mái). Bến t",
+    "❄️ Tuyết rơi❄️ Tuyết: hơi nước đóng băng thành tinh thể 6 cánh khi trời dưới 0 °C. Ở Việt "
+   ]
+  },
+  {
+   "id": "class",
+   "name": "Lớp học Học viện: tới cửa lớp → vào → ✕ Thoát",
+   "ok": false,
+   "note": "không có nút hành động /lớp|Lớp|Vào|📚|✨|🔆|💡/ (đang: null) · toast: [\"🚂 Chào mừng lên Tàu Pha Lê! Đi dọc toa, tới ghế trống bấm E để ngồi. Tàu khởi hành lúc và\",\"🏰 Ga Học viện Pha Lê. Đi tới cuối sân ga, rẽ phải vào cửa tây lâu đài (cầu có mái). Bến t\",\"❄️ Tuyết rơi❄️ Tuyết: hơi nước đóng băng thành tinh thể 6 cánh khi trời dưới 0 °C. Ở Việt \"]",
+   "errors": [],
+   "secs": 74,
+   "shot": null,
+   "toasts": [
+    "🚂 Chào mừng lên Tàu Pha Lê! Đi dọc toa, tới ghế trống bấm E để ngồi. Tàu khởi hành lúc và",
+    "🏰 Ga Học viện Pha Lê. Đi tới cuối sân ga, rẽ phải vào cửa tây lâu đài (cầu có mái). Bến t",
+    "❄️ Tuyết rơi❄️ Tuyết: hơi nước đóng băng thành tinh thể 6 cánh khi trời dưới 0 °C. Ở Việt "
+   ]
+  },
+  {
+   "id": "alley",
+   "name": "Phố Phép Thuật: đi bộ dạo phố",
+   "ok": true,
+   "note": " ok 10.9 22.1",
+   "errors": [],
+   "secs": 28
+  },
+  {
+   "id": "forest",
+   "name": "Rừng Học viện → hồ trong rừng",
+   "ok": false,
+   "note": "vào rừng {\"ok\":false,\"d\":95.2,\"stuck\":true,\"secs\":31.3,\"at\":[-1097.9,-834.1]} · kẹt trong rừng · toast: [\"🌲 Rừng Phép Thuật — cây cổ thụ, nấm phát sáng, hoa đổi màu… Đi theo đường đèn lồng tới hồ\",\"🗿 Bí mật 1/13: Chữ cổ trên cổng đáChữ khắc phát sáng: «Ai biết nhìn kỹ sẽ thấy rừng biết \",\"🌈 Bí mật 2/13: Hoa cầu vồngHoa đổi màu vì em! 🔬 Ngoài đời, cẩm tú cầu đổi màu xanh/hồng \"]",
+   "errors": [],
+   "secs": 33,
+   "shot": null,
+   "toasts": [
+    "🌲 Rừng Phép Thuật — cây cổ thụ, nấm phát sáng, hoa đổi màu… Đi theo đường đèn lồng tới hồ",
+    "🗿 Bí mật 1/13: Chữ cổ trên cổng đáChữ khắc phát sáng: «Ai biết nhìn kỹ sẽ thấy rừng biết ",
+    "🌈 Bí mật 2/13: Hoa cầu vồngHoa đổi màu vì em! 🔬 Ngoài đời, cẩm tú cầu đổi màu xanh/hồng "
+   ]
+  },
+  {
+   "id": "destiny",
+   "name": "Rừng Thiên Định (đảo chính): đi bộ vào thung lũng tới hồ",
+   "ok": false,
+   "note": "kẹt ở điểm 2/33 [-128,-220] {\"ok\":false,\"d\":18.2,\"stuck\":true,\"secs\":24.5,\"at\":[-139.4,-205.8]} tới hồ: false · không tới được hồ Rừng Thiên Định · toast: [\"📔 Loài mới trong Sổ tay: 🐦‍⬛ Quạ đen (Corvus macrorhynchos) · 13/93Quạ thông minh bậc nh\",\"🌳 Va vào thân cây làm cành rung, lá già rụng xuống — lá non bám chắc hơn nên ở lại.\",\"📗 Loài mới trong Sổ sinh vật: 🐕 Chó Shiba (3/17)Chó nhận ra chủ nhờ mũi: khứu giác của c\"]",
+   "errors": [],
+   "secs": 46,
+   "shot": null,
+   "toasts": [
+    "📔 Loài mới trong Sổ tay: 🐦‍⬛ Quạ đen (Corvus macrorhynchos) · 13/93Quạ thông minh bậc nh",
+    "🌳 Va vào thân cây làm cành rung, lá già rụng xuống — lá non bám chắc hơn nên ở lại.",
+    "📗 Loài mới trong Sổ sinh vật: 🐕 Chó Shiba (3/17)Chó nhận ra chủ nhờ mũi: khứu giác của c"
+   ]
+  },
+  {
+   "id": "lighthouse",
+   "name": "Hải đăng: thuyền ra đảo đá → vào tháp → leo 144 bậc lên đỉnh",
+   "ok": false,
+   "note": "không có nút hành động /⛵/ (đang: null) · toast: [\"📔 Loài mới trong Sổ tay: 🐦‍⬛ Quạ đen (Corvus macrorhynchos) · 13/93Quạ thông minh bậc nh\",\"🌳 Va vào thân cây làm cành rung, lá già rụng xuống — lá non bám chắc hơn nên ở lại.\",\"📗 Loài mới trong Sổ sinh vật: 🐕 Chó Shiba (3/17)Chó nhận ra chủ nhờ mũi: khứu giác của c\"]",
+   "errors": [],
+   "secs": 10,
+   "shot": null,
+   "toasts": [
+    "📔 Loài mới trong Sổ tay: 🐦‍⬛ Quạ đen (Corvus macrorhynchos) · 13/93Quạ thông minh bậc nh",
+    "🌳 Va vào thân cây làm cành rung, lá già rụng xuống — lá non bám chắc hơn nên ở lại.",
+    "📗 Loài mới trong Sổ sinh vật: 🐕 Chó Shiba (3/17)Chó nhận ra chủ nhờ mũi: khứu giác của c"
+   ]
+  },
+  {
+   "id": "village",
+   "name": "Làng chài Vịnh Én: đi bộ dọc cầu tàu",
+   "ok": false,
+   "note": "{\"ok\":false,\"d\":25.5,\"stuck\":false,\"secs\":30.2,\"at\":[247.6,90.2]} · không đi hết cầu tàu · toast: [\"📔 Loài mới trong Sổ tay: 🦅 Ó cá (Pandion haliaetus) · 15/93Ó cá lao thẳng xuống nước quắ\",\"👣 Cát ướt giữ dấu chân rõ hơn cát khô — nước làm hạt cát dính vào nhau.\",\"💦 Nước bắn tung: chân đẩy nước đi, nước có quán tính nên văng lên rồi rơi xuống vì trọng \"]",
+   "errors": [],
+   "secs": 32,
+   "shot": null,
+   "toasts": [
+    "📔 Loài mới trong Sổ tay: 🦅 Ó cá (Pandion haliaetus) · 15/93Ó cá lao thẳng xuống nước quắ",
+    "👣 Cát ướt giữ dấu chân rõ hơn cát khô — nước làm hạt cát dính vào nhau.",
+    "💦 Nước bắn tung: chân đẩy nước đi, nước có quán tính nên văng lên rồi rơi xuống vì trọng "
+   ]
+  },
+  {
+   "id": "slopes",
+   "name": "Leo 5 dốc chính (đi bộ/chạy lên tới đỉnh, không kẹt, không lơ lửng)",
+   "ok": false,
+   "note": " [-43,140 dốc 37%: lên 8.6/7.8 m 25.3s] [-140,47 dốc 31%: lên 6.6/6.5 m 34.6s] [29,-140 dốc 29%: lên 6.5/6.2 m 6.2s] [-140,-43 dốc 28%: lên 0.0/5.9 m 26s KẸT] [48,141 dốc 20%: lên 4.5/4.2 m 9.1s] · 1 dốc không leo được · toast: [\"💦 Nước bắn tung: chân đẩy nước đi, nước có quán tính nên văng lên rồi rơi xuống vì trọng \",\"🔔 Tiết 2: ➗ Toán ở Lớp 5A (Toà học tập, tầng 2).Vào lớp đúng giờ để học và nhận ⭐ nhé!\",\"📗 Loài mới trong Sổ sinh vật: 🐦 Chim sẻ (4/17)Chim sẻ \\\"tắm\\\" bằng cát bụi để làm sạch lôn\"]",
+   "errors": [],
+   "secs": 111,
+   "shot": null,
+   "toasts": [
+    "💦 Nước bắn tung: chân đẩy nước đi, nước có quán tính nên văng lên rồi rơi xuống vì trọng ",
+    "🔔 Tiết 2: ➗ Toán ở Lớp 5A (Toà học tập, tầng 2).Vào lớp đúng giờ để học và nhận ⭐ nhé!",
+    "📗 Loài mới trong Sổ sinh vật: 🐦 Chim sẻ (4/17)Chim sẻ \"tắm\" bằng cát bụi để làm sạch lôn"
+   ]
+  },
+  {
+   "id": "bike-slope",
+   "name": "Xe đạp lên dốc (đứng đạp) → quay xuống dốc thả ga vẫn lăn",
+   "ok": false,
+   "note": "lên 0.0 m (đứng đạp 0.00, dốc đo 0.00) · xuống 0.0 m {\"ok\":false,\"d\":26,\"stuck\":true,\"secs\":24.2,\"at\":[-43.5,140.3]} · xe không lên/xuống hết dốc · toast: [\"🔔 Tiết 2: ➗ Toán ở Lớp 5A (Toà học tập, tầng 2).Vào lớp đúng giờ để học và nhận ⭐ nhé!\",\"📗 Loài mới trong Sổ sinh vật: 🐦 Chim sẻ (4/17)Chim sẻ \\\"tắm\\\" bằng cát bụi để làm sạch lôn\",\"🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif\"]",
+   "errors": [],
+   "secs": 32,
+   "shot": null,
+   "toasts": [
+    "🔔 Tiết 2: ➗ Toán ở Lớp 5A (Toà học tập, tầng 2).Vào lớp đúng giờ để học và nhận ⭐ nhé!",
+    "📗 Loài mới trong Sổ sinh vật: 🐦 Chim sẻ (4/17)Chim sẻ \"tắm\" bằng cát bụi để làm sạch lôn",
+    "🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif"
+   ]
+  },
+  {
+   "id": "bike-curve",
+   "name": "Xe đạp vào cua: ghi đông bẻ, xe nghiêng vào cua",
+   "ok": true,
+   "note": "nghiêng tối đa 0.39 rad · ghi đông 0.06 rad · đi 24.0 m",
+   "errors": [],
+   "secs": 17
+  },
+  {
+   "id": "swim",
+   "name": "Bơi: xuống nước sâu → bơi vào bờ → lên bờ đi bộ tiếp",
+   "ok": false,
+   "note": "dưới nước bơi: false · vào bờ {\"ok\":true,\"d\":1.8,\"stuck\":false,\"secs\":24,\"at\":[-21.9,69.3]} · trên bờ còn bơi: false · chạm đất true · thả xuống nước sâu mà không bơi · toast: [\"🏫 Trường Rubik — chào bạn! Bước vào cửa có chấm cam để chơi mini game học tập.\",\"🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif\",\"🟨 Khối Rubik vàng 1/8 (bờ hồ bán nguyệt sau trường)💡 8 là số Fibonacci: 1, 1, 2, 3, 5, 8\"]",
+   "errors": [],
+   "secs": 28,
+   "shot": null,
+   "toasts": [
+    "🏫 Trường Rubik — chào bạn! Bước vào cửa có chấm cam để chơi mini game học tập.",
+    "🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif",
+    "🟨 Khối Rubik vàng 1/8 (bờ hồ bán nguyệt sau trường)💡 8 là số Fibonacci: 1, 1, 2, 3, 5, 8"
+   ]
+  },
+  {
+   "id": "ledge",
+   "name": "Trèo gờ: đi vào mép cao 0,6–1,6 m → bám, đu lên, đứng trên mặt",
+   "ok": false,
+   "note": "hành động: null · cao thêm 0.00 m · không trèo được gờ · toast: [\"🏫 Trường Rubik — chào bạn! Bước vào cửa có chấm cam để chơi mini game học tập.\",\"🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif\",\"🟨 Khối Rubik vàng 1/8 (bờ hồ bán nguyệt sau trường)💡 8 là số Fibonacci: 1, 1, 2, 3, 5, 8\"]",
+   "errors": [],
+   "secs": 28,
+   "shot": null,
+   "toasts": [
+    "🏫 Trường Rubik — chào bạn! Bước vào cửa có chấm cam để chơi mini game học tập.",
+    "🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif",
+    "🟨 Khối Rubik vàng 1/8 (bờ hồ bán nguyệt sau trường)💡 8 là số Fibonacci: 1, 1, 2, 3, 5, 8"
+   ]
+  },
+  {
+   "id": "emotes",
+   "name": "5 cử chỉ qua vòng 😊: vẫy tay, cúi chào, vỗ tay, ăn mừng, nhảy",
+   "ok": false,
+   "note": "wave:wave/Wave · bow:bow/Bow · clap:clap/E_clap · cheer:cheer/Celebrate · dance1:dance1/U_Dance_Loop · cử chỉ lỗi: đi-không-dừng · toast: [\"🏫 Trường Rubik — chào bạn! Bước vào cửa có chấm cam để chơi mini game học tập.\",\"🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif\",\"🟨 Khối Rubik vàng 1/8 (bờ hồ bán nguyệt sau trường)💡 8 là số Fibonacci: 1, 1, 2, 3, 5, 8\"]",
+   "bad": " đi-không-dừng",
+   "errors": [],
+   "secs": 34,
+   "shot": null,
+   "toasts": [
+    "🏫 Trường Rubik — chào bạn! Bước vào cửa có chấm cam để chơi mini game học tập.",
+    "🚲 Xe đạp đi học (Việt Nam)Ở Việt Nam, hàng triệu học sinh đạp xe đến trường mỗi ngày.Shif",
+    "🟨 Khối Rubik vàng 1/8 (bờ hồ bán nguyệt sau trường)💡 8 là số Fibonacci: 1, 1, 2, 3, 5, 8"
+   ]
+  },
+  {
+   "id": "ferry",
+   "name": "Phà: lên phà ở bến → phà chạy, đứng/đi trên boong → tới bến xuống",
+   "ok": false,
+   "note": " phà đi 0.4 m · người dưới nước 0 lần · rời boong 0 lần · còn trên phà true · phà không chạy trong 90 s · toast: [\"🐋 Xa xa có cá voi phun nước! Đó là hơi thở ấm từ phổi gặp không khí mát nên ngưng thành c\",\"⛴️ Lên phà! Bến kế: Làng nổi trên biển. Đi dạo trên boong ngắm biển nhé — tới bến bấm E để\",\"🕊️ Hải âu bay theo ghe đánh cá để chờ cá vụn. Ngư dân nhìn đàn chim là biết chỗ có cá.\"]",
+   "errors": [],
+   "secs": 233,
+   "shot": null,
+   "toasts": [
+    "🐋 Xa xa có cá voi phun nước! Đó là hơi thở ấm từ phổi gặp không khí mát nên ngưng thành c",
+    "⛴️ Lên phà! Bến kế: Làng nổi trên biển. Đi dạo trên boong ngắm biển nhé — tới bến bấm E để",
+    "🕊️ Hải âu bay theo ghe đánh cá để chờ cá vụn. Ngư dân nhìn đàn chim là biết chỗ có cá."
+   ]
+  },
+  {
+   "id": "spell",
+   "name": "Vòng phép: mở vòng ✨ → chọn 1 phép → phép được thi triển",
+   "ok": true,
+   "note": "vòng mở phép 1, năng lượng 55→55",
+   "errors": [],
+   "secs": 4
+  },
+  {
+   "id": "map",
+   "name": "Bản đồ M: mở → ✕ đóng",
+   "ok": true,
+   "note": "",
+   "errors": [],
+   "secs": 7
+  },
+  {
+   "id": "time",
+   "name": "Đổi giờ ☀️ (☰ → Ánh sáng & giờ → 🌙 Tối) + mưa",
+   "ok": false,
+   "note": "{\"night\":0,\"hour\":8.4} mưa: rain (không có nút mưa cho người chơi) · không chuyển sang đêm · toast: [\"🪶 Không có đồ vật nào gần để Bay Lên. Thử nhắm vào quả bóng, thùng gỗ, hòn đá hoặc một ng\",\"🌧️ Trời mưa🌧️ Giọt nước trong mây nhập lại lớn dần, nặng quá thì rơi xuống thành mưa.\",\"☀️ Nắng đẹp☀️ Trời quang: nắng làm nước ao hồ bốc hơi — vòng tuần hoàn của nước lại bắt đầ\"]",
+   "errors": [],
+   "secs": 17,
+   "shot": null,
+   "toasts": [
+    "🪶 Không có đồ vật nào gần để Bay Lên. Thử nhắm vào quả bóng, thùng gỗ, hòn đá hoặc một ng",
+    "🌧️ Trời mưa🌧️ Giọt nước trong mây nhập lại lớn dần, nặng quá thì rơi xuống thành mưa.",
+    "☀️ Nắng đẹp☀️ Trời quang: nắng làm nước ao hồ bốc hơi — vòng tuần hoàn của nước lại bắt đầ"
+   ]
+  },
+  {
+   "id": "photo",
+   "name": "📷 Chụp ảnh con vật (sổ tay thiên nhiên ghi nhận)",
+   "ok": true,
+   "note": " ảnh 0→1",
+   "errors": [],
+   "secs": 38
+  },
+  {
+   "id": "save",
+   "name": "Lưu → tải lại trang → Chơi khách → tiến độ còn nguyên",
+   "ok": true,
+   "note": "{\"s0\":{\"gold\":247,\"own\":5,\"house\":null,\"av\":true},\"s1\":{\"gold\":247,\"own\":5,\"house\":null,\"av\":true,\"intro\":false}}",
+   "errors": [],
+   "secs": 52
+  },
+  {
+   "id": "ui",
+   "name": "Rà giao diện lần cuối: nút chồng / tràn / chữ cắt / nút nhỏ",
+   "ok": true,
+   "note": "{\"n\":21,\"over\":[],\"off\":[],\"clip\":[],\"small\":[]}",
+   "errors": [],
+   "secs": 6
+  }
+ ]
+}

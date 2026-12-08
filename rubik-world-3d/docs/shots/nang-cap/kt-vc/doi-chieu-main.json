@@ -1,0 +1,350 @@
+{
+ "main_aqua": {
+  "sum": {
+   "mobile": false,
+   "spots": 1,
+   "skipped": 0,
+   "dashes": 12,
+   "pen": 1,
+   "deep": 3,
+   "lowStep": 3,
+   "doors": 0,
+   "doorStuck": 0,
+   "modes": [
+    "run",
+    "bike",
+    "broom"
+   ],
+   "minutes": 1.2,
+   "errors": []
+  },
+  "spots": [
+   {
+    "name": "(-202, -66)",
+    "kind": "outdoor",
+    "zone": "",
+    "at": [
+     -202,
+     -66,
+     5.2
+    ],
+    "cands": 48,
+    "dashes": 12,
+    "pen": 1,
+    "deep": 3
+   }
+  ],
+  "pens": [
+   {
+    "spot": "(-202, -66)",
+    "zone": "",
+    "mode": "broom",
+    "slant": 0,
+    "target": "aqua-out",
+    "d": 0.3279914630013903,
+    "x": -209.24120966630295,
+    "y": 5.660807886990632,
+    "z": -52.8204206926105,
+    "name": "aqua-out",
+    "par": "arch-resort-aqua-out",
+    "from": [
+     -209.07468839621225,
+     -53.10299646370415,
+     5.210807886990632
+    ],
+    "to": [
+     -209.30377726828948,
+     -52.71424753907166,
+     5.210807886990632
+    ],
+    "h": 0.45,
+    "t": 1.31692306792592,
+    "v": 12.429039327611402,
+    "path": [
+     [
+      -208.18,
+      -55.22
+     ],
+     [
+      -208.48,
+      -54.71
+     ],
+     [
+      -208.79,
+      -54.18
+     ],
+     [
+      -209.07,
+      -53.64
+     ],
+     [
+      -209.07,
+      -53.1
+     ],
+     [
+      -209.3,
+      -52.71
+     ]
+    ],
+    "shot": "01-xuyen-broom-aqua-out.png"
+   }
+  ],
+  "deeps": [
+   {
+    "spot": "(-202, -66)",
+    "zone": "",
+    "mode": "run",
+    "slant": 0.61,
+    "d": 0.05363544422414179,
+    "x": -197.4908753049286,
+    "y": 7.028708198723756,
+    "z": -78.30890707318774,
+    "name": "nature-bamboo",
+    "par": "",
+    "inst": 0,
+    "at": [
+     -197.54451074915275,
+     -78.30890707318774,
+     6.428708198723757
+    ],
+    "t": 1.472899153651663
+   },
+   {
+    "spot": "(-202, -66)",
+    "zone": "",
+    "mode": "bike",
+    "slant": 0.61,
+    "d": 0.052802784399318625,
+    "x": -197.48365787841811,
+    "y": 7.029336408144184,
+    "z": -78.33114655331072,
+    "name": "nature-bamboo",
+    "par": "",
+    "inst": 0,
+    "at": [
+     -197.53646066281743,
+     -78.33114655331072,
+     6.429336408144185
+    ],
+    "t": 1.936881212396937
+   },
+   {
+    "spot": "(-202, -66)",
+    "zone": "",
+    "mode": "broom",
+    "slant": 0.61,
+    "d": 0.12434014677194227,
+    "x": -197.4615337843549,
+    "y": 7.025480315258576,
+    "z": -78.19463554552702,
+    "name": "nature-bamboo",
+    "par": "",
+    "inst": 0,
+    "at": [
+     -197.58587393112686,
+     -78.19463554552702,
+     6.425480315258577
+    ],
+    "t": 1.1418562165137587
+   }
+  ],
+  "doors": [],
+  "okShots": 0,
+  "lows": [
+   {
+    "spot": "(-202, -66)",
+    "mode": "run",
+    "d": 0.22194191847977157,
+    "x": -197.4689703496868,
+    "y": 6.878708198723756,
+    "z": -78.51759790486706,
+    "name": "nature-bamboo",
+    "par": "",
+    "inst": 0,
+    "at": [
+     -197.4555915924128,
+     -78.55455857759436,
+     6.435647236343213
+    ]
+   },
+   {
+    "spot": "(-202, -66)",
+    "mode": "bike",
+    "d": 0.19831891801581214,
+    "x": -197.4689606141958,
+    "y": 6.879336408144185,
+    "z": -78.5176248005114,
+    "name": "nature-bamboo",
+    "par": "",
+    "inst": 0,
+    "at": [
+     -197.44328894273684,
+     -78.58854635381594,
+     6.436607305602194
+    ]
+   },
+   {
+    "spot": "(-202, -66)",
+    "mode": "broom",
+    "d": 0.3433222896042635,
+    "x": -197.469020372863,
+    "y": 6.875480315258576,
+    "z": -78.51745970890423,
+    "name": "nature-bamboo",
+    "par": "",
+    "inst": 0,
+    "at": [
+     -197.46087362997918,
+     -78.53996621614972,
+     6.435235038806438
+    ]
+   }
+  ]
+ },
+ "main_eastc": {
+  "sum": {
+   "mobile": false,
+   "spots": 1,
+   "skipped": 0,
+   "dashes": 18,
+   "pen": 0,
+   "deep": 0,
+   "lowStep": 0,
+   "doors": 0,
+   "doorStuck": 0,
+   "modes": [
+    "run",
+    "bike",
+    "broom"
+   ],
+   "minutes": 1.8,
+   "errors": []
+  },
+  "spots": [
+   {
+    "name": "(165.3, -131.5)",
+    "kind": "outdoor",
+    "zone": "",
+    "at": [
+     165.3,
+     -131.5,
+     1.2
+    ],
+    "cands": 48,
+    "dashes": 18,
+    "pen": 0,
+    "deep": 0
+   }
+  ],
+  "pens": [],
+  "deeps": [],
+  "doors": [],
+  "okShots": 0
+ },
+ "dot2_k_168_5": {
+  "sum": {
+   "mobile": false,
+   "spots": 1,
+   "skipped": 0,
+   "dashes": 6,
+   "pen": 0,
+   "deep": 1,
+   "lowStep": 0,
+   "doors": 0,
+   "doorStuck": 0,
+   "modes": [
+    "run"
+   ],
+   "minutes": 0.9,
+   "errors": [
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+   ]
+  },
+  "spots": [
+   {
+    "name": "(168.5, 149.8)",
+    "kind": "outdoor",
+    "zone": "",
+    "at": [
+     168.5,
+     149.8,
+     1.2
+    ],
+    "cands": 45,
+    "dashes": 6,
+    "pen": 0,
+    "deep": 1
+   }
+  ],
+  "pens": [],
+  "deeps": [
+   {
+    "spot": "(168.5, 149.8)",
+    "zone": "",
+    "mode": "run",
+    "slant": 0,
+    "d": 0.030089040613427764,
+    "x": 167.48981246209217,
+    "y": 2.3202134772886915,
+    "z": 157.38538554325845,
+    "name": "Mesh",
+    "par": "",
+    "at": [
+     167.5110886267493,
+     157.36410937860128,
+     1.7202134772886906
+    ],
+    "t": 1.7382372977697589
+   }
+  ],
+  "doors": [],
+  "okShots": 0
+ },
+ "dot2_k_172_8": {
+  "sum": {
+   "mobile": false,
+   "spots": 1,
+   "skipped": 0,
+   "dashes": 6,
+   "pen": 0,
+   "deep": 0,
+   "lowStep": 0,
+   "doors": 0,
+   "doorStuck": 0,
+   "modes": [
+    "run"
+   ],
+   "minutes": 0.9,
+   "errors": [
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+   ]
+  },
+  "spots": [
+   {
+    "name": "(172.8, 156.4)",
+    "kind": "outdoor",
+    "zone": "",
+    "at": [
+     172.8,
+     156.4,
+     1.2
+    ],
+    "cands": 42,
+    "dashes": 6,
+    "pen": 0,
+    "deep": 0
+   }
+  ],
+  "pens": [],
+  "deeps": [],
+  "doors": [],
+  "okShots": 0
+ },
+ "note": "diag2.mjs verified identical geometry/colliders on PORT=3660 (dot2) and PORT=3670 (main) for Mesh(167.5,157.2) = parked plane bacgio [155.81..167.56, 0.79..4.51, 152.26..160.58], aqua-out [-237.15..-206.85], and town-eastC (167.88,-133.51)."
+}

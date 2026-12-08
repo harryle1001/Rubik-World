@@ -1,0 +1,179 @@
+{
+  "pc_lv0": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "errors": [
+      "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+    ],
+    "out": {
+      "reg:village": {
+        "withD": {
+          "calls": 139,
+          "tris": 394650,
+          "ms": 17.03,
+          "fps": 58.7,
+          "p95": 25.7
+        },
+        "withoutD": {
+          "calls": 146,
+          "tris": 444917,
+          "ms": 17.33,
+          "fps": 57.7,
+          "p95": 25
+        },
+        "grpInfo": {
+          "was": true,
+          "children": 14,
+          "drawApprox": 14,
+          "trisApprox": 35970
+        },
+        "deltaCalls": -7,
+        "deltaTris": -50267
+      },
+      "reg:future": {
+        "withD": {
+          "calls": 124,
+          "tris": 361721,
+          "ms": 16.66,
+          "fps": 60,
+          "p95": 19
+        },
+        "withoutD": {
+          "calls": 124,
+          "tris": 361754,
+          "ms": 34.42,
+          "fps": 29.1,
+          "p95": 83.3
+        },
+        "grpInfo": {
+          "was": true,
+          "children": 10,
+          "drawApprox": 10,
+          "trisApprox": 22902
+        },
+        "deltaCalls": 0,
+        "deltaTris": -33
+      }
+    }
+  },
+  "pc_lv2": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "errors": [
+      "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+    ],
+    "out": {
+      "reg:village": {
+        "withD": {
+          "calls": 108,
+          "tris": 342140,
+          "ms": 16.73,
+          "fps": 59.8,
+          "p95": 23.6
+        },
+        "withoutD": {
+          "calls": 98,
+          "tris": 332650,
+          "ms": 17.99,
+          "fps": 55.6,
+          "p95": 21.1
+        },
+        "grpInfo": {
+          "was": true,
+          "children": 14,
+          "drawApprox": 14,
+          "trisApprox": 35970
+        },
+        "deltaCalls": 10,
+        "deltaTris": 9490
+      },
+      "reg:future": {
+        "withD": {
+          "calls": 95,
+          "tris": 315941,
+          "ms": 16.66,
+          "fps": 60,
+          "p95": 18.5
+        },
+        "withoutD": {
+          "calls": 95,
+          "tris": 315876,
+          "ms": 16.67,
+          "fps": 60,
+          "p95": 18.5
+        },
+        "grpInfo": {
+          "was": true,
+          "children": 10,
+          "drawApprox": 10,
+          "trisApprox": 22902
+        },
+        "deltaCalls": 0,
+        "deltaTris": 65
+      }
+    }
+  },
+  "mobile_lv1": {
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "errors": [
+      "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+      "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+    ],
+    "out": {
+      "reg:village": {
+        "withD": {
+          "calls": 112,
+          "tris": 228479,
+          "ms": 26.52,
+          "fps": 37.7,
+          "p95": 46.2
+        },
+        "withoutD": {
+          "calls": 117,
+          "tris": 220550,
+          "ms": 17.83,
+          "fps": 56.1,
+          "p95": 26.9
+        },
+        "grpInfo": {
+          "was": true,
+          "children": 14,
+          "drawApprox": 14,
+          "trisApprox": 35970
+        },
+        "deltaCalls": -5,
+        "deltaTris": 7929
+      },
+      "reg:future": {
+        "withD": {
+          "calls": 96,
+          "tris": 194327,
+          "ms": 17.2,
+          "fps": 58.1,
+          "p95": 23.3
+        },
+        "withoutD": {
+          "calls": 96,
+          "tris": 194298,
+          "ms": 16.66,
+          "fps": 60,
+          "p95": 18.8
+        },
+        "grpInfo": {
+          "was": false,
+          "children": 10,
+          "drawApprox": 10,
+          "trisApprox": 22902
+        },
+        "deltaCalls": 0,
+        "deltaTris": 29
+      }
+    }
+  }
+}

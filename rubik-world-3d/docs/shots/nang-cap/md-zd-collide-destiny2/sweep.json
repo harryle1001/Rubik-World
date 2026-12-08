@@ -1,0 +1,302 @@
+{
+ "sum": {
+  "mobile": false,
+  "spots": 1,
+  "skipped": 0,
+  "dashes": 18,
+  "pen": 3,
+  "deep": 3,
+  "lowStep": 2,
+  "doors": 0,
+  "doorStuck": 0,
+  "modes": [
+   "run",
+   "bike",
+   "broom"
+  ],
+  "minutes": 1.7,
+  "errors": [
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+ },
+ "spots": [
+  {
+   "name": "(-168, -270)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -168,
+    -270,
+    5
+   ],
+   "cands": 55,
+   "dashes": 18,
+   "pen": 3,
+   "deep": 3
+  }
+ ],
+ "pens": [
+  {
+   "spot": "(-168, -270)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "target": "nature-birch",
+   "d": 0.31839479322792863,
+   "x": -166.92418234074682,
+   "y": 5.44003531412966,
+   "z": -271.8672485155265,
+   "name": "nature-birch",
+   "par": "",
+   "inst": 0,
+   "from": [
+    -167.08313159318527,
+    -271.59136741884913,
+    4.999279429429208
+   ],
+   "to": [
+    -166.8675366272709,
+    -271.9655659427309,
+    4.99003531412966
+   ],
+   "h": 0.45,
+   "t": 0.3500000000000002,
+   "v": 8.637261709660393,
+   "path": [
+    [
+     -167.81,
+     -270.32
+    ],
+    [
+     -167.66,
+     -270.59
+    ],
+    [
+     -167.48,
+     -270.9
+    ],
+    [
+     -167.29,
+     -271.23
+    ],
+    [
+     -167.08,
+     -271.59
+    ],
+    [
+     -166.87,
+     -271.97
+    ]
+   ],
+   "shot": "01-xuyen-run-nature-birch.png"
+  },
+  {
+   "spot": "(-168, -270)",
+   "zone": "",
+   "mode": "bike",
+   "slant": 0,
+   "target": "nature-birch",
+   "d": 0.21607431442629887,
+   "x": -166.92427248283542,
+   "y": 5.4367196055274905,
+   "z": -271.86709205994134,
+   "name": "nature-birch",
+   "par": "",
+   "inst": 0,
+   "from": [
+    -167.03214124036444,
+    -271.6798690899191,
+    4.997093104258583
+   ],
+   "to": [
+    -166.79020634093152,
+    -272.0997846564043,
+    4.98671960552749
+   ],
+   "h": 0.45,
+   "t": 0.8500000000000121,
+   "v": 9.692503877537487,
+   "path": [
+    [
+     -167.76,
+     -270.41
+    ],
+    [
+     -167.62,
+     -270.66
+    ],
+    [
+     -167.45,
+     -270.96
+    ],
+    [
+     -167.25,
+     -271.3
+    ],
+    [
+     -167.03,
+     -271.68
+    ],
+    [
+     -166.79,
+     -272.1
+    ]
+   ],
+   "shot": "02-xuyen-bike-nature-birch.png"
+  },
+  {
+   "spot": "(-168, -270)",
+   "zone": "",
+   "mode": "broom",
+   "slant": 0,
+   "target": "nature-birch",
+   "d": 0.38079017233802925,
+   "x": -166.92370172581363,
+   "y": 5.4577138380045795,
+   "z": -271.86808269733507,
+   "name": "nature-birch",
+   "par": "",
+   "inst": 0,
+   "from": [
+    -167.11380003934255,
+    -271.53813757077205,
+    5.007713838004579
+   ],
+   "to": [
+    -166.8744163956623,
+    -271.9536250369413,
+    5.007713838004579
+   ],
+   "h": 0.45,
+   "t": 0.4000000000000057,
+   "v": 9.59029433136116,
+   "path": [
+    [
+     -167.81,
+     -270.32
+    ],
+    [
+     -167.68,
+     -270.55
+    ],
+    [
+     -167.52,
+     -270.83
+    ],
+    [
+     -167.33,
+     -271.16
+    ],
+    [
+     -167.11,
+     -271.54
+    ],
+    [
+     -166.87,
+     -271.95
+    ]
+   ],
+   "shot": "03-xuyen-broom-nature-birch.png"
+  }
+ ],
+ "deeps": [
+  {
+   "spot": "(-168, -270)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "d": 0.048056284220905354,
+   "x": -172.80593095075554,
+   "y": 5.570141525833323,
+   "z": -268.69469626383625,
+   "name": "nature-birch",
+   "par": "",
+   "inst": 10,
+   "at": [
+    -172.85398723497644,
+    -268.6946962638363,
+    4.970141525833323
+   ],
+   "t": 0.6499999999999977
+  },
+  {
+   "spot": "(-168, -270)",
+   "zone": "",
+   "mode": "bike",
+   "slant": 0.61,
+   "d": 0.19505110995109476,
+   "x": -166.68829314680318,
+   "y": 5.591785963387858,
+   "z": -271.9542743221021,
+   "name": "nature-birch",
+   "par": "",
+   "inst": 0,
+   "at": [
+    -166.49324203685208,
+    -271.9542743221021,
+    4.9917859633878585
+   ],
+   "t": 0.10000000000000142
+  },
+  {
+   "spot": "(-168, -270)",
+   "zone": "",
+   "mode": "broom",
+   "slant": 0,
+   "d": 0.18661309413406002,
+   "x": -172.881622541325,
+   "y": 5.572697980765388,
+   "z": -268.6370819306957,
+   "name": "nature-birch",
+   "par": "",
+   "inst": 10,
+   "at": [
+    -173.06823563545905,
+    -268.6370819306957,
+    4.972697980765387
+   ],
+   "t": 0.649999999999963
+  }
+ ],
+ "doors": [],
+ "okShots": 0,
+ "lows": [
+  {
+   "spot": "(-168, -270)",
+   "mode": "run",
+   "d": 0.24802289310370226,
+   "x": -172.64012652826395,
+   "y": 5.414731769390778,
+   "z": -268.75220634080534,
+   "name": "nature-birch",
+   "par": "",
+   "inst": 10,
+   "at": [
+    -172.85398723497644,
+    -268.6946962638363,
+    4.970141525833323
+   ]
+  },
+  {
+   "spot": "(-168, -270)",
+   "mode": "broom",
+   "d": 0.22491019470757811,
+   "x": -172.6401925711547,
+   "y": 5.414998881300919,
+   "z": -268.75218858096645,
+   "name": "nature-birch",
+   "par": "",
+   "inst": 10,
+   "at": [
+    -173.06823563545905,
+    -268.6370819306957,
+    4.972697980765387
+   ]
+  }
+ ]
+}

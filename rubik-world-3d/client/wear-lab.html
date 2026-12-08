@@ -1,0 +1,52 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Phòng thử đồ — đồ mặc mỗi món một kiểu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#f3ead6;overflow:hidden;font:14px system-ui}#info{position:fixed;left:8px;top:6px;color:#3d2b3f;background:#fffc;padding:5px 9px;border-radius:8px}</style>
+<script type="importmap">{"imports":{"three":"/lib/three/build/three.module.js","three/addons/":"/lib/three/examples/jsm/",
+"@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.5.5/lib/three-vrm.module.min.js"}}</script></head><body>
+<div id="info">Đang nạp…</div>
+<script type="module">
+// PHÒNG THỬ ĐỒ (chỉ để kiểm tra hình, không liên kết trong game): nhân vật VRM của game + đồ mặc dựng ở economy/wear-art.js
+// /wear-lab.html?ids=cape-do,hat-tim,shoe-do,bag-cam&glasses=round|square&base=victoria|hair-m&anim=idle|run
+// window.lab.view(yaw) xoay camera quanh nhân vật (0 = trước mặt, π = sau lưng) · window.lab.ready = true khi xong
+import * as THREE from 'three';
+import { loadVrmHero } from './js/island/vrm/vrm-hero.js';
+import { mountWear, swingWear } from './js/island/economy/wear-art.js';
+const Q = new URLSearchParams(location.search), ids = (Q.get('ids') || '').split(',').filter(Boolean);
+const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight); document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#f3ead6');
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 50);
+scene.add(new THREE.HemisphereLight('#fff6e8', '#b9a4c8', 1.4)); const sun = new THREE.DirectionalLight('#fff0d2', 2.2); sun.position.set(2, 4, 3); scene.add(sun);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(1.6, 32), new THREE.MeshToonMaterial({ color: '#d6ccbb' })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const root = new THREE.Group(); scene.add(root);
+const look = { base: Q.get('base') || 'victoria', robe: ids.includes('cape-ao-dai') ? 'aodai' : ids.some(i => i.startsWith('cape-')) ? false : undefined,   /* áo dài: dựng trong vrm-outfit (như game) */ glasses: Q.get('glasses') || 'none', hair: '#4a3226', eye: '#6a4630', skin: 1, house: 'long' };
+const npc = Q.get('npc');   // ?npc=<kiểu>: nhân vật người chơi khác qua mạng (characters.js loadHero) thay cho VRM
+const hero = npc ? await (await import('./js/island/characters.js')).loadHero(npc) : await loadVrmHero(look, { set: 'full', height: look.base === 'hair-m' ? 1.66 : 1.58 });
+if (npc) { const b = []; hero.model.traverse(o => (o.isBone || o.isMesh) && b.push((o.isMesh ? 'M:' : '') + o.name)); console.log('BONES', b.join(',')); }
+root.add(hero.model); hero.anim.play(Q.get('anim') === 'run' ? hero.set.run : hero.set.idle, 0);
+for (let i = 0; i < 30; i++) hero.anim.update(1 / 60);
+const GL = { round: 'glass-round', square: 'glass-square' }[look.glasses]; const wi = npc ? ids : ids.filter(i => i !== 'cape-ao-dai'); const w = mountWear(hero, root, GL && !wi.includes(GL) ? [...wi, GL] : wi);
+const mixers = [];
+if (Q.get('pets')) {   // ?pets=1: thú cưng mới xếp hàng, đi tại chỗ, mũi phải hướng về camera (+z) — kiểm trường ry trong academy/wear.js PETS
+  const { PETS } = await import('./js/island/academy/wear.js'), { loadAnimated, loadModel, animator } = await import('./js/island/models.js');
+  const want = Q.get('pets') === '1' ? null : Q.get('pets').split(','), L = want ? want.map(w => { const [id, r] = w.split('@'), P = PETS.find(p => p.id === 'pet-' + id); return r == null ? P : { ...P, ry: +r }; }) : PETS.filter(p => /vit|ga|heo|tho|soc|rua|cut|de|cua|ngua|buom/.test(p.id));   // id@ry: thử hướng root.visible = false;
+  for (const [i, P] of L.entries()) { const g = P.fly && !P.walk ? { scene: await loadModel(P.model), animations: [] } : await loadAnimated(P.model, true); const m = new THREE.Group(); m.add(g.scene); m.rotation.y = P.ry || 0;
+    m.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(m), h = bx.max.y - bx.min.y || 1, k = (want ? 0.55 : Math.max(P.size, 0.3) * 1.4) / h; m.scale.setScalar(k); m.position.set(want ? -2.4 + (i % 4) * 1.6 : -2.2 + (i % 6) * 0.88, -bx.min.y * k + (P.fly ? 0.6 : 0), want ? -Math.floor(i / 4) * 1.2 : i < 6 ? -0.4 : 0.8); scene.add(m);
+    if (g.animations.length) { const a = animator(g.scene, g.animations, n => n.split('|').pop()); a.play(P.walk, 0); mixers.push(a); } }
+}
+if (Q.get('brooms')) {   // ?brooms=1: 5 cây chổi bay (brooms.js makeBroomMesh) xếp hàng cạnh nhân vật
+  const { makeBroomMesh, BROOM_TYPES } = await import('./js/island/brooms.js');
+  BROOM_TYPES.forEach((b, i) => { const g = makeBroomMesh(b.id); g.position.set(-1.2 + i * 0.6, 0, i * 0.3); scene.add(g); });
+  root.visible = false;
+}
+let yaw = +(Q.get('yaw') || 0.5), t = 0, spd = Q.get('anim') === 'run' ? 6 : 0;
+const lab = window.lab = { view(y) { yaw = y; }, ready: false, info: () => ({ tris: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(0.05, clock.getDelta()); t += dt; hero.anim.update(dt); for (const a of mixers) a.update(dt); swingWear(w, spd, t);
+  const D = Q.get('brooms') ? 5.5 : Q.get('pets') ? 9 : 3.9, cy = Q.get('brooms') ? 0.6 : Q.get('pets') ? -1 : 0.82; cam.position.set(Math.sin(yaw) * D, cy + 0.45, Math.cos(yaw) * D); cam.lookAt(0, cy, 0);
+  renderer.render(scene, cam);
+});
+document.getElementById('info').textContent = (ids.join(' · ') || 'không mặc gì') + ' · kính ' + look.glasses;
+setTimeout(() => { lab.ready = true; }, 800);
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+</script></body></html>

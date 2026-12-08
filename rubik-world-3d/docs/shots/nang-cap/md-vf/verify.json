@@ -1,0 +1,392 @@
+{
+  "gpuInfo": {
+    "rendererName": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti (0x00001B06) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "vendorName": "Google Inc. (NVIDIA)"
+  },
+  "measL0": [
+    {
+      "id": "reg:village",
+      "vis": [
+        true
+      ],
+      "lvl": 0,
+      "before": {
+        "calls": 131,
+        "tris": 376179
+      },
+      "after": {
+        "calls": 141,
+        "tris": 496581
+      },
+      "addedCalls": 10,
+      "addedTris": 120402,
+      "meshes": 13,
+      "detailTris": 86970,
+      "items": [
+        {
+          "name": "person-detail",
+          "inst": 0,
+          "shadow": true,
+          "tris": 2154
+        },
+        {
+          "name": "",
+          "inst": 0,
+          "shadow": true,
+          "tris": 8464
+        },
+        {
+          "name": "detail-grass",
+          "inst": 0,
+          "shadow": false,
+          "tris": 3976
+        },
+        {
+          "name": "",
+          "inst": 0,
+          "shadow": false,
+          "tris": 216
+        },
+        {
+          "name": "detail-foliage",
+          "inst": 17,
+          "shadow": true,
+          "tris": 7684
+        },
+        {
+          "name": "detail-bush",
+          "inst": 56,
+          "shadow": false,
+          "tris": 5376
+        },
+        {
+          "name": "detail-foliage",
+          "inst": 28,
+          "shadow": true,
+          "tris": 1456
+        },
+        {
+          "name": "detail-foliage",
+          "inst": 9,
+          "shadow": true,
+          "tris": 1134
+        },
+        {
+          "name": "detail-foliage",
+          "inst": 16,
+          "shadow": true,
+          "tris": 1344
+        },
+        {
+          "name": "",
+          "inst": 9,
+          "shadow": false,
+          "tris": 1026
+        },
+        {
+          "name": "",
+          "inst": 12,
+          "shadow": false,
+          "tris": 1152
+        },
+        {
+          "name": "detail-grass",
+          "inst": 260,
+          "shadow": false,
+          "tris": 37700
+        },
+        {
+          "name": "detail-grass",
+          "inst": 312,
+          "shadow": false,
+          "tris": 15288
+        }
+      ]
+    },
+    {
+      "id": "reg:future",
+      "vis": [
+        true
+      ],
+      "lvl": 0,
+      "before": {
+        "calls": 92,
+        "tris": 264205
+      },
+      "after": {
+        "calls": 109,
+        "tris": 361239
+      },
+      "addedCalls": 17,
+      "addedTris": 97034,
+      "meshes": 12,
+      "detailTris": 78844,
+      "items": [
+        {
+          "name": "person-detail",
+          "inst": 0,
+          "shadow": true,
+          "tris": 1014
+        },
+        {
+          "name": "",
+          "inst": 0,
+          "shadow": true,
+          "tris": 8016
+        },
+        {
+          "name": "detail-high",
+          "inst": 0,
+          "shadow": false,
+          "tris": 4100
+        },
+        {
+          "name": "detail-grass",
+          "inst": 0,
+          "shadow": false,
+          "tris": 524
+        },
+        {
+          "name": "",
+          "inst": 0,
+          "shadow": false,
+          "tris": 2640
+        },
+        {
+          "name": "detail-grass",
+          "inst": 1267,
+          "shadow": false,
+          "tris": 15204
+        },
+        {
+          "name": "detail-foliage",
+          "inst": 68,
+          "shadow": true,
+          "tris": 3536
+        },
+        {
+          "name": "detail-foliage",
+          "inst": 32,
+          "shadow": true,
+          "tris": 1664
+        },
+        {
+          "name": "detail-foliage",
+          "inst": 45,
+          "shadow": true,
+          "tris": 3960
+        },
+        {
+          "name": "detail-bush",
+          "inst": 178,
+          "shadow": false,
+          "tris": 17088
+        },
+        {
+          "name": "detail-grass",
+          "inst": 182,
+          "shadow": false,
+          "tris": 8918
+        },
+        {
+          "name": "detail-grass",
+          "inst": 84,
+          "shadow": false,
+          "tris": 12180
+        }
+      ]
+    }
+  ],
+  "measL2": [
+    {
+      "id": "reg:village",
+      "vis": [
+        false
+      ],
+      "lvl": 2,
+      "before": {
+        "calls": 113,
+        "tris": 289716
+      },
+      "after": {
+        "calls": 113,
+        "tris": 289716
+      },
+      "addedCalls": 0
+    },
+    {
+      "id": "reg:future",
+      "vis": [
+        false
+      ],
+      "lvl": 2,
+      "before": {
+        "calls": 83,
+        "tris": 214706
+      },
+      "after": {
+        "calls": 83,
+        "tris": 214706
+      },
+      "addedCalls": 0
+    }
+  ],
+  "reachL0": [
+    {
+      "id": "reg:village",
+      "withDetail": {
+        "startFree": true,
+        "nFree": 24174,
+        "reached": 24147,
+        "reach": [
+          true,
+          true,
+          false,
+          false,
+          true,
+          false
+        ],
+        "doorFree": [
+          {
+            "pt": [
+              55,
+              53
+            ],
+            "free": true
+          },
+          {
+            "pt": [
+              76,
+              61
+            ],
+            "free": true
+          },
+          {
+            "pt": [
+              21,
+              61
+            ],
+            "free": true
+          },
+          {
+            "pt": [
+              34,
+              22
+            ],
+            "free": true
+          }
+        ]
+      },
+      "withoutDetail": {
+        "startFree": true,
+        "nFree": 25762,
+        "reached": 25752,
+        "reach": [
+          true,
+          true,
+          false,
+          false,
+          true,
+          false
+        ],
+        "doorFree": [
+          {
+            "pt": [
+              55,
+              53
+            ],
+            "free": true
+          },
+          {
+            "pt": [
+              76,
+              61
+            ],
+            "free": true
+          },
+          {
+            "pt": [
+              21,
+              61
+            ],
+            "free": true
+          },
+          {
+            "pt": [
+              34,
+              22
+            ],
+            "free": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "reg:future",
+      "withDetail": {
+        "startFree": true,
+        "nFree": 23652,
+        "reached": 23438,
+        "reach": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "doorFree": [
+          {
+            "pt": [
+              55,
+              29
+            ],
+            "free": true
+          },
+          {
+            "pt": [
+              -21,
+              29
+            ],
+            "free": true
+          }
+        ]
+      },
+      "withoutDetail": {
+        "startFree": true,
+        "nFree": 25593,
+        "reached": 25575,
+        "reach": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "doorFree": [
+          {
+            "pt": [
+              55,
+              29
+            ],
+            "free": true
+          },
+          {
+            "pt": [
+              -21,
+              29
+            ],
+            "free": true
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+}

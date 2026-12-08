@@ -1,0 +1,39 @@
+{
+ "den-8h": {
+  "go": "async c => { const m = await import('/js/island/temple.js'); const T = m.TEMPLES[0]; return [T.x + Math.sin(T.rot) * 14, T.z + Math.cos(T.rot) * 14]; }",
+  "cam": "async c => { const m = await import('/js/island/temple.js'); const T = m.TEMPLES[0], y = c.terrain.heightAt(T.x, T.z); return [[T.x + Math.sin(T.rot) * 15 + Math.cos(T.rot) * 4, y + 3.2, T.z + Math.cos(T.rot) * 15 - Math.sin(T.rot) * 4], [T.x, y + 2.6, T.z]]; }",
+  "hour": 8
+ },
+ "den-21h": {
+  "go": "async c => { const m = await import('/js/island/temple.js'); const T = m.TEMPLES[0]; return [T.x + Math.sin(T.rot) * 14, T.z + Math.cos(T.rot) * 14]; }",
+  "cam": "async c => { const m = await import('/js/island/temple.js'); const T = m.TEMPLES[0], y = c.terrain.heightAt(T.x, T.z); return [[T.x + Math.sin(T.rot) * 15 + Math.cos(T.rot) * 4, y + 3.2, T.z + Math.cos(T.rot) * 15 - Math.sin(T.rot) * 4], [T.x, y + 2.6, T.z]]; }",
+  "hour": 21,
+  "wait": 9000
+ },
+ "san-bay-thap-8h": {
+  "go": "async c => { const m = await import('/js/island/layout.js'); const A = m.EXTRA.find(e => e.id === 'K').r; return [A[0] + 26, A[1] + 12]; }",
+  "cam": "async c => { const m = await import('/js/island/layout.js'); const A = m.EXTRA.find(e => e.id === 'K').r; return [[A[0] + 34, 5, A[1] + 24], [A[0] + 6.3, 11, A[1] + 8.3]]; }",
+  "hour": 8
+ },
+ "lang-noi-gan-8h": {
+  "go": "async c => { const m = await import('/js/island/layout.js'); const e = m.EXTRA.find(q => q.id === 'E'); const cx = (e.r[0] + e.r[2]) / 2, cz = (e.r[1] + e.r[3]) / 2, l = Math.hypot(cx, cz); return [cx - cx / l * 14, cz - cz / l * 14]; }",
+  "cam": "async c => { const m = await import('/js/island/layout.js'); const e = m.EXTRA.find(q => q.id === 'E'); const cx = (e.r[0] + e.r[2]) / 2, cz = (e.r[1] + e.r[3]) / 2, l = Math.hypot(cx, cz), ux = -cx / l, uz = -cz / l; return [[cx + ux * 24 + uz * 9, 3.2, cz + uz * 24 - ux * 9], [cx + ux * 15, 1.4, cz + uz * 15]]; }",
+  "hour": 8
+ },
+ "nha-the-chat-8h": {
+  "go": "async c => { const b = (c.townBigDoors || []).find(d => d.kind === 'gym'); return [b.x, b.z - 6]; }",
+  "cam": "async c => { const b = (c.townBigDoors || []).find(d => d.kind === 'gym'); return [[b.x + 9, 9, b.z - 17], [b.x, 2.5, b.z + 2]]; }",
+  "hour": 8
+ },
+ "ga-8h": {
+  "go": "async c => { const r = await import('/js/island/train/route.js'); const p = r.at(r.S_A), lat = -24; return [p.x - p.tz * lat, p.z + p.tx * lat]; }",
+  "cam": "async c => { const r = await import('/js/island/train/route.js'); const p = r.at(r.S_A), a = -27, b = -19.5, y = r.YA + r.PLAT_H; return [[p.x - p.tz * a + p.tx * 5, y + 3.0, p.z + p.tx * a + p.tz * 5], [p.x - p.tz * b, y + 2.4, p.z + p.tx * b]]; }",
+  "hour": 8
+ },
+ "ga-21h": {
+  "go": "async c => { const r = await import('/js/island/train/route.js'); const p = r.at(r.S_A), lat = -24; return [p.x - p.tz * lat, p.z + p.tx * lat]; }",
+  "cam": "async c => { const r = await import('/js/island/train/route.js'); const p = r.at(r.S_A), a = -27, b = -19.5, y = r.YA + r.PLAT_H; return [[p.x - p.tz * a + p.tx * 5, y + 3.0, p.z + p.tx * a + p.tz * 5], [p.x - p.tz * b, y + 2.4, p.z + p.tx * b]]; }",
+  "hour": 21,
+  "wait": 9000
+ }
+}
