@@ -221,7 +221,7 @@ body.rs-modal #bMap{display:none}`;
       ctx.sfx && ctx.sfx('ui');
       if (!baseDone || (!baseTown && ctx.school && ctx.school.RS)) buildBase();
       placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né
-      focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
+      focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true; ctx.player.resetInput && ctx.player.resetInput();
     } else ctx.player.frozen = frozenBefore || (ctx.hasModal ? ctx.hasModal() : false);
   }
 

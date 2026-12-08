@@ -169,13 +169,17 @@ export function createPlayer(ctx) {
         for (const c of N.cols) { if (GL && pos.y > terrain.heightAt(c.x, c.z) + (c.h || 8)) continue;   // lượn cao hơn ngọn cây/đá thì bay qua
           const dx = nx - c.x, dz = nz - c.z, rr = c.r + R0, d2 = dx * dx + dz * dz; if (d2 < rr * rr) { const d = Math.sqrt(d2) || 1e-3; nx = c.x + dx / d * rr; nz = c.z + dz / d * rr; } }
         // tường/nhà hình hộp (ctx.boxes: {x0,z0,x1,z1,top}) — đẩy ra về phía vừa đi tới; hộp thấp (≤ BSTEP) thì bước lên được
-        for (const b of N.boxes) {
-          if (nx < b.x0 - R0 || nx > b.x1 + R0 || nz < b.z0 - R0 || nz > b.z1 + R0 || b.top <= pos.y + BSTEP) continue;
-          const inX = ox > b.x0 - R0 && ox < b.x1 + R0, inZ = oz > b.z0 - R0 && oz < b.z1 + R0;
-          let side; if (!inX) side = ox < b.x0 ? 0 : 1; else if (!inZ) side = oz < b.z0 ? 2 : 3;
-          else { const a = [nx - (b.x0 - R0), (b.x1 + R0) - nx, nz - (b.z0 - R0), (b.z1 + R0) - nz]; side = a.indexOf(Math.min(...a)); }
-          if (side === 0) nx = b.x0 - R0; else if (side === 1) nx = b.x1 + R0; else if (side === 2) nz = b.z0 - R0; else nz = b.z1 + R0;
-        }
+        const clampBoxes = (x, z) => {
+          for (const b of N.boxes) {
+            if (x < b.x0 - R0 || x > b.x1 + R0 || z < b.z0 - R0 || z > b.z1 + R0 || b.top <= pos.y + BSTEP) continue;
+            const inX = ox > b.x0 - R0 && ox < b.x1 + R0, inZ = oz > b.z0 - R0 && oz < b.z1 + R0;
+            let side; if (!inX) side = ox < b.x0 ? 0 : 1; else if (!inZ) side = oz < b.z0 ? 2 : 3;
+            else { const a = [x - (b.x0 - R0), (b.x1 + R0) - x, z - (b.z0 - R0), (b.z1 + R0) - z]; side = a.indexOf(Math.min(...a)); }
+            if (side === 0) x = b.x0 - R0; else if (side === 1) x = b.x1 + R0; else if (side === 2) z = b.z0 - R0; else z = b.z1 + R0;
+          }
+          return [x, z];
+        };
+        [nx, nz] = clampBoxes(nx, nz);
         // thùng gỗ (physics.js): chặn người chơi, bị đẩy đi theo khối lượng; đứng trên nóc thùng được
         if (ctx.physics) for (const b of ctx.physics.solid) { // hộp vuông (không xoay) – điểm gần nhất trên hộp
           const H = b.K.half, qx = Math.max(b.pos.x - H, Math.min(b.pos.x + H, nx)), qz = Math.max(b.pos.z - H, Math.min(b.pos.z + H, nz));
@@ -193,9 +197,9 @@ export function createPlayer(ctx) {
             let bestDot = 0, bx = nx, bz = nz;
             for (const ang of [1 / PHI, -1 / PHI, 1 / PHI + 0.5, -(1 / PHI + 0.5)]) {
               const ca = Math.cos(ang), sa = Math.sin(ang);
-              const tx = ox + sx * ca - sz * sa, tz = oz + sx * sa + sz * ca;
-              if (!(V && V.water) && blocked(ox, oz, tx, tz)) continue;
-              const rr = ctx.collide.resolve(ox, oz, tx, tz, pos.y, R0, sup);
+              const [cx, cz] = clampBoxes(ox + sx * ca - sz * sa, oz + sx * sa + sz * ca);
+              if (!(V && V.water) && blocked(ox, oz, cx, cz)) continue;
+              const rr = ctx.collide.resolve(ox, oz, cx, cz, pos.y, R0, sup);
               const px = rr.x - ox, pz = rr.z - oz, dot = (px * sx + pz * sz) / sl;
               if (dot > bestDot && Math.hypot(px, pz) > sl * 0.15) { bestDot = dot; bx = rr.x; bz = rr.z; }
             }
