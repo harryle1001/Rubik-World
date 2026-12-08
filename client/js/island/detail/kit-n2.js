@@ -37,9 +37,11 @@ export function createDetail(ctx, name, seed, opt = {}) {
   const rnd = mulberry32(seed), b = new Batch(name + '-detail'), glow = new Batch(name + '-glow'), pads = new Batch(name + '-grass-pads'), occ = [], insts = [], group = new THREE.Group();
   group.name = name + '-detail'; group.userData.detail = true;
   const H = (x, z) => ctx.terrain.heightAt(x, z), Z = opt.zone;
+  const cols = Z ? ctx.colliders.filter(c => c && c.r !== undefined && c.x + c.r + 6 >= Z[0] && c.x - c.r - 6 <= Z[2] && c.z + c.r + 6 >= Z[1] && c.z - c.r - 6 <= Z[3]) : ctx.colliders;
+  const bxs = Z ? ctx.boxes.filter(q => q.x1 + 6 >= Z[0] && q.x0 - 6 <= Z[2] && q.z1 + 6 >= Z[1] && q.z0 - 6 <= Z[3]) : ctx.boxes;
   const blockedBy = (x, z, r) => {
-    for (const c of ctx.colliders) if (c && c.r !== undefined && Math.hypot(x - c.x, z - c.z) < c.r + r) return true;
-    for (const q of ctx.boxes) if (x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r) return true;
+    for (const c of cols) if (c && c.r !== undefined && Math.hypot(x - c.x, z - c.z) < c.r + r) return true;
+    for (const q of bxs) if (x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r) return true;
     return false;
   };
   const d = {

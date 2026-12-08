@@ -130,7 +130,7 @@ export function createMiniGameHost(ctx) {
 
   // ---------- Tìm chỗ đặt khu chơi: đất phẳng, không đè nhà/cây, xoắn ốc theo góc vàng (2π/φ²) quanh cửa ----------
   const groundAt = (x, z) => Math.max(ctx.terrain.heightAt(x, z), ctx.groundExtra ? ctx.groundExtra(x, z, 99) : -99);
-  function freeAt(x, z, R) {
+  function freeAt(x, z, R, cx0 = x, cz0 = z) {
     const y0 = groundAt(x, z); if (y0 < TOWN_Y - 0.6) return false;
     for (let k = 0; k < 13; k++) { const a = k * 2 * Math.PI / 13, y = groundAt(x + Math.cos(a) * R, z + Math.sin(a) * R); if (Math.abs(y - y0) > 0.45) return false; }
     for (const b of ctx.boxes || []) { if (b.top < y0 + 0.4) continue; const dx = Math.max(b.x0 - x, 0, x - b.x1), dz = Math.max(b.z0 - z, 0, z - b.z1); if (dx * dx + dz * dz < R * R) return false; }
@@ -141,13 +141,14 @@ export function createMiniGameHost(ctx) {
       scene.traverse(o => { if (!(o.isMesh || o.isInstancedMesh) || o.isSkinnedMesh || !o.visible || !o.geometry) return;
         if (o.material && o.material.isShaderMaterial) return;   // lớp cỏ (shader phủ cả vùng, bán kính ~100 m) không phải vật cản
         if (o.isInstancedMesh && o.count > 377) {   /* nhiều bản sao: chỉ lấy bản cao (cây) làm vòng tròn chắn, bỏ cỏ thấp */ if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox; if (bb.max.y - bb.min.y < 1.2) return;
-          for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); m4.premultiply(o.matrixWorld); v3.setFromMatrixPosition(m4); if (Math.hypot(v3.x - x, v3.z - z) < 89 + R) tallInst.push([v3.x, v3.z, Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * 0.5 * m4.getMaxScaleOnAxis()]); } return; }   /* cỏ (rất nhiều bản sao, thấp): bỏ qua */ if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); sp.copy(o.boundingSphere); } else { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); sp.copy(o.geometry.boundingSphere); } sp.applyMatrix4(o.matrixWorld); if (Math.hypot(sp.center.x - x, sp.center.z - z) < sp.radius + 89) rayObjs.push(o); });
+          for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); m4.premultiply(o.matrixWorld); v3.setFromMatrixPosition(m4); if (Math.hypot(v3.x - cx0, v3.z - cz0) < 89 + R) tallInst.push([v3.x, v3.z, Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * 0.5 * m4.getMaxScaleOnAxis()]); } return; }   /* cỏ (rất nhiều bản sao, thấp): bỏ qua */ if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); sp.copy(o.boundingSphere); } else { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); sp.copy(o.geometry.boundingSphere); } sp.applyMatrix4(o.matrixWorld); if (Math.hypot(sp.center.x - cx0, sp.center.z - cz0) < sp.radius + 89) rayObjs.push(o); });
     }
     for (const c of tallInst) { const dx = c[0] - x, dz = c[1] - z, r = R + c[2]; if (dx * dx + dz * dz < r * r) return false; }   // cây trồng bằng instancing (cọ, thông…)
     // vật mảnh trong khối gộp của thị trấn (cột đèn, khung thành… tia dễ lọt): lưới 4 m các đỉnh hình → có đỉnh cao 0,35–8 m trong vòng chơi là loại
-    if (!tallPts) { tallPts = new Map(); const v = new THREE.Vector3();
-      for (const o of rayObjs) { const p = !o.isInstancedMesh && o.geometry.attributes.position; if (!p || p.count > 300000) continue;
-        for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (v.y < TOWN_Y + 0.3 || v.y > 89) continue; const k = Math.floor(v.x / 4) * 4096 + Math.floor(v.z / 4); let a = tallPts.get(k); if (!a) tallPts.set(k, a = []); a.push(v.x, v.y, v.z); } } }
+    if (!tallPts) { tallPts = new Map(); const v = new THREE.Vector3(), rMax = 89 + R;
+      for (const o of rayObjs) { const p = !o.isInstancedMesh && o.geometry.attributes.position; if (!p || p.count > 120000) continue;
+        const step = p.count > 30000 ? 3 : 1;
+        for (let i = 0; i < p.count; i += step) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (v.y < TOWN_Y + 0.3 || v.y > 89 || Math.abs(v.x - cx0) > rMax || Math.abs(v.z - cz0) > rMax) continue; const k = Math.floor(v.x / 4) * 4096 + Math.floor(v.z / 4); let a = tallPts.get(k); if (!a) tallPts.set(k, a = []); a.push(v.x, v.y, v.z); } } }
     const RV = R * 1.3, R2 = RV * RV;   // khu chơi vuông: góc bàn vượt bán kính
     for (let gx = Math.floor((x - RV) / 4); gx <= Math.floor((x + RV) / 4); gx++) for (let gz = Math.floor((z - RV) / 4); gz <= Math.floor((z + RV) / 4); gz++) {
       const a = tallPts.get(gx * 4096 + gz); if (!a) continue;
@@ -163,8 +164,8 @@ export function createMiniGameHost(ctx) {
   function findSpot(x0, z0, R) {
     rayObjs = null; tallPts = null;
     const GA = 2 * Math.PI / (PHI * PHI);
-    for (let i = 0; i < 610; i++) { const r = R * 0.6 + Math.sqrt(i) * 2.2, a = i * GA, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r; if (freeAt(x, z, R)) return [x, z]; }
-    for (let i = 0; i < 377; i++) { const r = Math.sqrt(i) * 1.6, a = i * GA, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r; if (freeAt(x, z, R * 0.618)) return [x, z]; }
+    for (let i = 0; i < 610; i++) { const r = R * 0.6 + Math.sqrt(i) * 2.2, a = i * GA, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r; if (freeAt(x, z, R, x0, z0)) return [x, z]; }
+    for (let i = 0; i < 377; i++) { const r = Math.sqrt(i) * 1.6, a = i * GA, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r; if (freeAt(x, z, R * 0.618, x0, z0)) return [x, z]; }
     return [x0, z0];
   }
   const spotCache = new Map();
@@ -312,19 +313,24 @@ export function createMiniGameHost(ctx) {
     try { const ex = () => host.exit(); S.game = G.start(ctx, { ...opts, key, door, api, onExit: ex, exit: ex }) || {}; }   // mọi nút Thoát của game (stage.js, kit.js) gọi về host.exit
     catch (e) { console.error('[mg] lỗi khởi động', key, e); S.game = {}; host.exit(); return false; }
     // biên dịch shader/tải texture khu chơi dưới màn chuyển (feel.js giữ tối khi ctx.zoneBusy) → không khựng khung đầu (đo: ~1,2 s CPU 4×)
-    if (ctx.prewarm) { ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; ctx.prewarm(api.root).then(ctx.settle).finally(() => { ctx.zoneBusy--; }); }
+    if (ctx.prewarm) { ctx.veiled = true; ctx.zoneBusy = (ctx.zoneBusy || 0) + 1; ctx.prewarm(api.root).then(ctx.settle).finally(() => { ctx.zoneBusy--; }); }
     S.camNow = null; S.occD = null; return true;
   }
   function hideWorld(api, anchor, R) { const sp = new THREE.Sphere(), c = new THREE.Vector3(anchor[0], anchor[3], anchor[1]), RR = R * 1.15;
-      scene.traverse(o => { if (!(o.isMesh || o.isSprite) || o.isInstancedMesh || o.isSkinnedMesh || !o.visible || !o.geometry) return; for (let q = o; q; q = q.parent) if (q === api.root || q === ctx.player.root) return;   // + nhãn chữ (Sprite) của thế giới
-        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); sp.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
-        if ((sp.radius < 5 ? inZone(sp.center.x, sp.center.z, sp.radius * 0.5, 1.15) : sp.radius < 13 && inZone(sp.center.x, sp.center.z, 0, S.zone ? 1 : 0.9)) && sp.center.y < c.y + 8 && sp.center.y > c.y - 3) { o.visible = false; S.hidden.push(o); } });   // vật lớn (cây to, cột đèn cao) có tâm trong khu chơi cũng ẩn
-      // cây, tre, bụi trồng bằng instancing trong khu chơi: thu nhỏ về 0 tạm thời, thoát thì trả lại ma trận cũ
       const m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), Z = new THREE.Matrix4().makeScale(0, 0, 0);
-      scene.traverse(o => { if (!o.isInstancedMesh || !o.visible) return; for (let q = o; q; q = q.parent) if (q === api.root || q === ctx.player.root) return;
-        if (o.boundingSphere && !S.zone) { sp.copy(o.boundingSphere).applyMatrix4(o.matrixWorld); if (Math.hypot(sp.center.x - c.x, sp.center.z - c.z) > sp.radius + RR + 2) return; }   // cả cụm ở ngoài khu chơi: khỏi duyệt từng bản sao
-        const saved = []; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); if (m4.elements[0] === 0 && m4.elements[5] === 0) continue; v3.setFromMatrixPosition(m4).applyMatrix4(o.matrixWorld); if (inZone(v3.x, v3.z, 1, 1.15) && v3.y < c.y + 8 && v3.y > c.y - 3) { saved.push([i, m4.clone()]); o.setMatrixAt(i, Z); } }
-        if (saved.length) { o.instanceMatrix.needsUpdate = true; S.hiddenInst.push([o, saved]); } }); }
+      scene.traverse(o => {
+        if (!o.visible) return;
+        for (let q = o; q; q = q.parent) if (q === api.root || q === ctx.player.root) return;
+        if (o.isInstancedMesh) {
+          if (o.boundingSphere && !S.zone) { sp.copy(o.boundingSphere).applyMatrix4(o.matrixWorld); if (Math.hypot(sp.center.x - c.x, sp.center.z - c.z) > sp.radius + RR + 2) return; }
+          const saved = []; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); if (m4.elements[0] === 0 && m4.elements[5] === 0) continue; v3.setFromMatrixPosition(m4).applyMatrix4(o.matrixWorld); if (inZone(v3.x, v3.z, 1, 1.15) && v3.y < c.y + 8 && v3.y > c.y - 3) { saved.push([i, m4.clone()]); o.setMatrixAt(i, Z); } }
+          if (saved.length) { o.instanceMatrix.needsUpdate = true; S.hiddenInst.push([o, saved]); }
+          return;
+        }
+        if (!(o.isMesh || o.isSprite) || o.isSkinnedMesh || !o.geometry) return;
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); sp.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
+        if ((sp.radius < 5 ? inZone(sp.center.x, sp.center.z, sp.radius * 0.5, 1.15) : sp.radius < 13 && inZone(sp.center.x, sp.center.z, 0, S.zone ? 1 : 0.9)) && sp.center.y < c.y + 8 && sp.center.y > c.y - 3) { o.visible = false; S.hidden.push(o); }
+      }); }
   function teardown() {
     if (!S || !S.api) return;
     closeQ();   // câu hỏi đang treo (khung chung) đóng theo game

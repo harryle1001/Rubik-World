@@ -94,33 +94,41 @@ export function createLoader(ctx) {
 @media (prefers-reduced-motion:reduce){#ldr .rk,#ldr .ly,#ldr .stage::after{animation-duration:30s}}`;
   document.head.appendChild(css);
   const el = document.createElement('div'); el.id = 'ldr'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-  el.innerHTML = `<div class="stage"><div class="rk">${cubeHTML()}</div></div><div class="tx"><div class="t1">Đang tải…</div><div class="bar"><u></u></div></div>`;
+  el.innerHTML = `<div class="stage"><div class="rk">${cubeHTML()}</div></div><div class="tx"><div class="t1"><span>Đang tải…</span><small></small></div><div class="bar"><u></u></div></div>`;
   document.body.appendChild(el);
   const veil = document.createElement('div'); veil.id = 'veil'; veil.innerHTML = spiralHTML() +
     '<div class="ttl"><img src="/icons/logo.svg" alt=""><div>Đảo Rubik<small>Học mà chơi · chơi mà học</small></div></div>' + CREDIT;
   document.body.appendChild(veil); document.body.classList.add('veil-on');
   const pg = veil.querySelector('#vpg'), pct = veil.querySelector('#vpc'), hd = veil.querySelector('#vhd'), sp = veil.querySelector('#vsp'), pgLen = sp.getTotalLength();
-  let pk = 0;
-  const setPct = p => { pk = Math.max(pk, p); pg.style.strokeDashoffset = 100 - pk * 100; pct.textContent = Math.round(pk * 100) + '%';
-    const q = sp.getPointAtLength(pgLen * pk); hd.setAttribute('transform', `translate(${q.x.toFixed(2)} ${q.y.toFixed(2)})`); };
-  const t1 = el.querySelector('.t1'), bar = el.querySelector('.bar u');
+  let pk = 0, pkBucket = -1;
+  const setPct = p => {
+    pk = Math.max(pk, p);
+    const b = Math.round(pk * 200);
+    if (b === pkBucket) return;
+    pkBucket = b;
+    pg.style.strokeDashoffset = 100 - pk * 100; pct.textContent = Math.round(pk * 100) + '%';
+    const q = sp.getPointAtLength(pgLen * pk); hd.setAttribute('transform', `translate(${q.x.toFixed(2)} ${q.y.toFixed(2)})`);
+  };
+  const t1Label = el.querySelector('.t1 span'), t1Count = el.querySelector('.t1 small'), bar = el.querySelector('.bar u');
 
-  // ---- đếm việc đang tải ----
-  let veilUp = true;
+  // ---- đếm việc đang tải (gom theo khung hình, tránh ép tính bố cục mỗi lượt fetch) ----
+  let veilUp = true, rafPending = false;
   const jobs = new Map(); let seq = 0, done = 0, total = 0, hideT = 0, lastLabel = 'Đang tải…';
   const NAME = u => { const f = String(u).split('?')[0].split('/').pop() || ''; return /\.glb$/.test(f) ? 'Mô hình 3D' : /\.(mp3|ogg|wav|m4a)$/.test(f) ? 'Âm thanh' : /\.(png|jpe?g|webp|ktx2)$/.test(f) ? 'Hình ảnh' : /\.js$/.test(f) ? 'Dữ liệu' : 'Dữ liệu'; };
-  const render = () => {
+  const flushRender = () => {
+    rafPending = false;
     const n = jobs.size; if (veilUp) setPct(Math.min(0.99, total ? done / total : 0));
     if (n) {
       clearTimeout(hideT); el.classList.add('on');
       const label = [...jobs.values()].pop() || lastLabel; lastLabel = label;
-      t1.innerHTML = `${label}<small>${Math.min(done, total)}/${total}</small>`;
+      t1Label.textContent = label; t1Count.textContent = `${Math.min(done, total)}/${total}`;
       bar.style.transform = `scaleX(${Math.max(0.05, total ? done / total : 0)})`;
     } else {
-      bar.style.transform = 'scaleX(1)'; t1.innerHTML = `Xong<small>${total}/${total}</small>`;
+      bar.style.transform = 'scaleX(1)'; t1Label.textContent = 'Xong'; t1Count.textContent = `${total}/${total}`;
       clearTimeout(hideT); hideT = setTimeout(() => { el.classList.remove('on'); setTimeout(() => { if (!jobs.size) { done = total = 0; } }, 700); }, 610);
     }
   };
+  const render = () => { if (!rafPending) { rafPending = true; requestAnimationFrame(flushRender); } };
   const begin = (label = 'Đang tải…') => { const id = ++seq; jobs.set(id, label); total++; render(); return id; };
   const end = id => { if (!jobs.has(id)) return; jobs.delete(id); done++; render(); };
   const track = (label, p) => { const id = begin(label); Promise.resolve(p).finally(() => end(id)); return p; };

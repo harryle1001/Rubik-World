@@ -18,7 +18,7 @@ function* buildIndexGen(o) {
       v.fromBufferAttribute(pos, idx ? idx.getX(t * 3 + k) : t * 3 + k);
       const b = t * 9 + k * 3; P[b] = v.x; P[b + 1] = v.y; P[b + 2] = v.z; Cn[t * 3] += v.x / 3; Cn[t * 3 + 1] += v.y / 3; Cn[t * 3 + 2] += v.z / 3;
     }
-    if ((t & 511) === 511) yield;
+    if ((t & 127) === 127) yield;
   }
   const M = 2 * n + 1, box = new Float32Array(M * 6), L = new Int32Array(M), S0 = new Int32Array(M), N = new Int32Array(M); let nn = 0;
   const todo = [[0, n, -1]];
@@ -39,7 +39,7 @@ function* buildIndexGen(o) {
     let i = s, j = e - 1; while (i <= j) { if (Cn[ids[i] * 3 + ax] < mid) i++; else { const t = ids[i]; ids[i] = ids[j]; ids[j--] = t; } }
     if (i === s || i === e) i = (s + e) >> 1;   // mọi tâm trùng nhau → chia đôi theo số lượng
     todo.push([i, e, id], [s, i, -1]);          // LIFO: trái (id+1) trước, phải (L[id]) sau
-    if ((nn & 63) === 63 || (e - s) > 2048) yield;
+    if ((nn & 15) === 15 || (e - s) > 1024) yield;
   }
   return { P, ids, box, L, S0, N, stack: new Int32Array(128), g };
 }
@@ -78,7 +78,7 @@ export function createCamOcclude(ctx) {
   }
   let busy = null;
   function rebuild(c) {
-    if (!list.length || !ctx.slice || at.x > 1e8) { const it = rebuildGen(c); while (!it.next().done); return; }   // lần đầu / đổi nhóm bỏ qua: cần ngay
+    if (!list.length || !ctx.slice) { const it = rebuildGen(c); while (!it.next().done); return; }   // lần đầu chưa có danh sách: cần ngay
     if (busy) return; busy = rebuildGen(c); ctx.slice(busy).finally(() => { busy = null; });
   }
   // cây BVH cho lưới lớn: lập lúc rảnh (1 lưới/lượt); chưa có thì tạm bỏ qua vật đó vài khung (trước: lập ngay trong khung → 50–320 ms)
@@ -125,10 +125,11 @@ export function createCamOcclude(ctx) {
         // đoạn thẳng có chạm hình cầu bao? (chiếu tâm lên tia, kẹp trong [0, best])
         const cx = it.x - ox, cy = it.y - oy, cz = it.z - oz, t = Math.max(0, Math.min(best, cx * dir.x + cy * dir.y + cz * dir.z));
         const ex = cx - dir.x * t, ey = cy - dir.y * t, ez = cz - dir.z * t; if (ex * ex + ey * ey + ez * ez > it.r * it.r) continue;
-        const o = it.o; if (!o.visible || !solid(Array.isArray(o.material) ? o.material[0] : o.material)) continue;   // mái đang mờ (người chơi trong nhà)
-        if (it.k === 1) {
-          let I = idxOf.get(o); if (I && I.g !== o.geometry) I = null;   // đổi lưới → lập lại cây
-          if (!I) { const nt = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (ctx.idle && nt > 2048) { indexSoon(o); continue; } idxOf.set(o, I = buildIndex(o)); }   // lưới nhỏ: lập ngay (rẻ)
+      const o = it.o; if (!o.visible || !solid(Array.isArray(o.material) ? o.material[0] : o.material)) continue;   // mái đang mờ (người chơi trong nhà)
+      if (skipRoot) { let sk = false; for (let p = o; p; p = p.parent) if (p === skipRoot) { sk = true; break; } if (sk) continue; }
+      if (it.k === 1) {
+        let I = idxOf.get(o); if (I && I.g !== o.geometry) I = null;   // đổi lưới → lập lại cây
+        if (!I) { const nt = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (ctx.idle && nt > 256) { indexSoon(o); continue; } idxOf.set(o, I = buildIndex(o)); }   // lưới rất nhỏ (<=256): lập ngay
           inv.copy(o.matrixWorld).invert(); lray.origin.copy(from).applyMatrix4(inv); lray.direction.copy(_e.copy(from).add(dir)).applyMatrix4(inv).sub(lray.origin);
           best = bvhHit(I, best); continue;
         }

@@ -52,33 +52,65 @@ body.rs-modal #bMap{display:none}`;
   chips.forEach(b => b.onclick = () => { opts[b.dataset.k] = !opts[b.dataset.k]; if (b.dataset.k === 'near' && opts.near) focusMe(4); try { localStorage.setItem(OPT_KEY, JSON.stringify(opts)); } catch (e) {} syncChips(); tip = null; });
   syncChips();
 
-  // ---------- Ảnh nền (vẽ khi mở lần đầu; vẽ lại phần thị trấn khi trường tải xong) ----------
-  const base = document.createElement('canvas'); let baseTown = false, baseDone = false;
-  function buildBase() {
-    const W = Math.round((B.x1 - B.x0) * PPM), H = Math.round((B.z1 - B.z0) * PPM); base.width = W; base.height = H;
-    const b = base.getContext('2d'), img = b.createImageData(W, H), d = img.data, land = new Uint8Array(W * H);
-    const RS = ctx.school && ctx.school.RS, rgb = {}, hex = h => rgb[h] || (rgb[h] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
-    const lerp = (a, c, t) => a.map((v, i) => v + (c[i] - v) * t);
-    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
-      const x = B.x0 + px / PPM, z = B.z0 + py / PPM, i = py * W + px; let c;
-      const p2 = RS && to2(x, z), ex = !p2 && EXTRA.find(e => !e.sea && !e.wild && x >= e.r[0] && x <= e.r[2] && z >= e.r[1] && z <= e.r[3]);
-      if (p2) { let reg = 'north'; try { reg = RS.regionAt(p2[0], p2[1]); } catch (e) {} c = hex(REGION_COL[reg] || '#d8cdb5'); land[i] = 1; }
-      else if (ex) { c = hex(EXTRA_COL[ex.id] || '#e6d6a8'); land[i] = 1; }
-      else {
-        const h = ctx.destiny && ctx.destiny.mapHide(x, z) ? -6 : ctx.terrain.heightAt(x, z);   // Rừng Thiên Định: chưa tìm ra thì chỉ là biển
-        if (h < 0.15) { const t = Math.min(1, Math.max(0, -h / 6)); c = lerp([116, 214, 205], [52, 160, 168], t); }
-        else if (h < 1.1 && !(flatDist(x, z) < 3 && lagoonDist(x, z) > 4)) { c = [244, 221, 156]; land[i] = 1; }
-        else { const t = Math.min(1, (h - 1.1) / 12); c = h > 13 ? [205, 186, 140] : lerp([166, 216, 115], [96, 158, 72], t); land[i] = 1; }
+  // ---------- Ảnh nền (vẽ chia khung theo ngân sách ms; tự vẽ dần sau khi vào game để mở bản đồ tức thì) ----------
+  const base = document.createElement('canvas'); let baseTown = false, baseDone = false, baseStarted = false;
+  let basePhase = 0, baseRow = 0, baseCoastRow = 1, baseW = 0, baseH = 0, baseImg = null, baseLand = null, baseCtx = null;
+  function resetBase() {
+    baseDone = false; basePhase = 0; baseRow = 0; baseCoastRow = 1; baseImg = null; baseLand = null;
+    baseTown = !!(ctx.school && ctx.school.RS);
+  }
+  function stepBase(maxMs = 3) {
+    if (baseDone) return;
+    const t0 = performance.now();
+    const RS = ctx.school && ctx.school.RS;
+    if (!baseImg) {
+      baseW = Math.round((B.x1 - B.x0) * PPM); baseH = Math.round((B.z1 - B.z0) * PPM);
+      base.width = baseW; base.height = baseH;
+      baseCtx = base.getContext('2d');
+      baseImg = baseCtx.createImageData(baseW, baseH);
+      baseLand = new Uint8Array(baseW * baseH);
+      baseTown = !!RS;
+    }
+    const W = baseW, H = baseH, d = baseImg.data, land = baseLand;
+    if (basePhase === 0) {
+      const rgb = {}, hex = h => rgb[h] || (rgb[h] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+      const lerp = (a, c, t) => a.map((v, i) => v + (c[i] - v) * t);
+      for (; baseRow < H; baseRow++) {
+        const py = baseRow, z = B.z0 + py / PPM;
+        for (let px = 0; px < W; px++) {
+          const x = B.x0 + px / PPM, i = py * W + px; let c;
+          const p2 = RS && to2(x, z), ex = !p2 && EXTRA.find(e => !e.sea && !e.wild && x >= e.r[0] && x <= e.r[2] && z >= e.r[1] && z <= e.r[3]);
+          if (p2) { let reg = 'north'; try { reg = RS.regionAt(p2[0], p2[1]); } catch (e) {} c = hex(REGION_COL[reg] || '#d8cdb5'); land[i] = 1; }
+          else if (ex) { c = hex(EXTRA_COL[ex.id] || '#e6d6a8'); land[i] = 1; }
+          else {
+            const h = ctx.destiny && ctx.destiny.mapHide(x, z) ? -6 : ctx.terrain.heightAt(x, z);   // Rừng Thiên Định: chưa tìm ra thì chỉ là biển
+            if (h < 0.15) { const t = Math.min(1, Math.max(0, -h / 6)); c = lerp([116, 214, 205], [52, 160, 168], t); }
+            else if (h < 1.1 && !(flatDist(x, z) < 3 && lagoonDist(x, z) > 4)) { c = [244, 221, 156]; land[i] = 1; }
+            else { const t = Math.min(1, (h - 1.1) / 12); c = h > 13 ? [205, 186, 140] : lerp([166, 216, 115], [96, 158, 72], t); land[i] = 1; }
+          }
+          const n = ((px * 7 + py * 13) % 11) / 11 * 6 - 3; // hạt giấy nhẹ
+          d[i * 4] = c[0] + n; d[i * 4 + 1] = c[1] + n; d[i * 4 + 2] = c[2] + n; d[i * 4 + 3] = 255;
+        }
+        if ((baseRow & 3) === 3 && performance.now() - t0 >= maxMs) { baseRow++; return; }
       }
-      const n = ((px * 7 + py * 13) % 11) / 11 * 6 - 3; // hạt giấy nhẹ
-      d[i * 4] = c[0] + n; d[i * 4 + 1] = c[1] + n; d[i * 4 + 2] = c[2] + n; d[i * 4 + 3] = 255;
+      basePhase = 1;
+      if (performance.now() - t0 >= maxMs) return;
     }
-    // viền bờ biển đậm (giống nét vẽ tay)
-    for (let py = 1; py < H - 1; py++) for (let px = 1; px < W - 1; px++) {
-      const i = py * W + px; if (!land[i]) continue;
-      if (!land[i - 1] || !land[i + 1] || !land[i - W] || !land[i + W]) { d[i * 4] = 150; d[i * 4 + 1] = 110; d[i * 4 + 2] = 60; }
+    if (basePhase === 1) {
+      // viền bờ biển đậm (giống nét vẽ tay)
+      for (; baseCoastRow < H - 1; baseCoastRow++) {
+        const py = baseCoastRow;
+        for (let px = 1; px < W - 1; px++) {
+          const i = py * W + px; if (!land[i]) continue;
+          if (!land[i - 1] || !land[i + 1] || !land[i - W] || !land[i + W]) { d[i * 4] = 150; d[i * 4 + 1] = 110; d[i * 4 + 2] = 60; }
+        }
+        if ((baseCoastRow & 31) === 31 && performance.now() - t0 >= maxMs) { baseCoastRow++; return; }
+      }
+      basePhase = 2;
+      if (performance.now() - t0 >= maxMs) return;
     }
-    b.putImageData(img, 0, 0);
+    const b = baseCtx;
+    b.putImageData(baseImg, 0, 0);
     // sóng nước nhỏ
     b.strokeStyle = 'rgba(255,255,255,.55)'; b.lineWidth = 2; b.lineCap = 'round';
     for (let k = 0; k < 260; k++) {
@@ -91,7 +123,7 @@ body.rs-modal #bMap{display:none}`;
       const cx0 = -B.x0 * PPM, cz0 = -B.z0 * PPM, { r0, r1, rCourt, zEdge, a0, a1, tholos, tholosR } = CAMPUS_N;
       b.save(); b.beginPath(); b.moveTo(cx0 + zEdge * PPM, cz0 + zEdge * PPM); b.arc(cx0, cz0, rCourt * PPM, -Math.PI * 0.75, -Math.PI * 0.25); b.lineTo(cx0 - zEdge * PPM, cz0 + zEdge * PPM); b.closePath();
       b.fillStyle = PAL.stoneWarmL.hex; b.fill();
-      b.fillStyle = PAL.stoneCreamL.hex; b.fillRect(( -2.5 - B.x0) * PPM, (-r1 - B.z0) * PPM, 5 * PPM, (r1 + zEdge) * PPM);
+      b.fillStyle = PAL.stoneCreamL.hex; b.fillRect((-2.5 - B.x0) * PPM, (-r1 - B.z0) * PPM, 5 * PPM, (r1 + zEdge) * PPM);
       b.beginPath(); b.arc(cx0, cz0, r1 * PPM, a0, a1); b.arc(cx0, cz0, r0 * PPM, a1, a0, true); b.closePath();
       b.fillStyle = PAL.stoneCream.hex; b.fill(); b.lineWidth = 2; b.strokeStyle = PAL.roof.hex; b.stroke();
       const rm = (r0 + r1) / 2;
@@ -112,7 +144,7 @@ body.rs-modal #bMap{display:none}`;
     // sàn gỗ, bến nổi (làng nổi trên biển)
     b.fillStyle = '#b07f4e'; b.strokeStyle = '#6b4a2b'; b.lineWidth = 1;
     for (const k of ctx.decks || []) { if (ctx.destiny && ctx.destiny.mapHide(k.x0, k.z0, 1)) continue; const r = [(k.x0 - B.x0) * PPM, (k.z0 - B.z0) * PPM, (k.x1 - k.x0) * PPM, (k.z1 - k.z0) * PPM]; b.fillRect(...r); b.strokeRect(...r); }
-    baseTown = !!RS; baseDone = true;
+    baseImg = null; baseLand = null; baseDone = true; basePhase = 3;
   }
 
   // ---------- Nền NGOÀI KHƠI (Học viện, hải đăng, 4 vùng mới, đảo Đồi Thông): vẽ dần từ ĐÚNG độ cao thế giới (terrain.heightAt) ----------
@@ -218,8 +250,9 @@ body.rs-modal #bMap{display:none}`;
     if (v === open) return; open = v; ctx.mapOpen = v; root.hidden = !v; tip = null;
     if (v) {
       ctx.sfx && ctx.sfx('ui');
-      if (!baseDone || (!baseTown && ctx.school && ctx.school.RS)) buildBase();
-      placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
+      if (!baseTown && ctx.school && ctx.school.RS) resetBase();
+      placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né
+      focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
     } else ctx.player.frozen = frozenBefore;
   }
 
@@ -256,23 +289,34 @@ body.rs-modal #bMap{display:none}`;
     if (!z || !ctx.school || !ctx.school.ready || ctx.zoneGreeted === z.id || p.y > ctx.terrain.heightAt(p.x, p.z) + 21) return;   // đang bay: aircraft.js tự báo tên khu
     ctx.zoneGreeted = z.id; ctx.toast && ctx.toast(GREET[z.id], 5500);
   }
-  let lastT = performance.now();
+  let lastT = performance.now(), uiRectW = -1, uiRectH = -1, uiTaken = [];
   function update() {
     const now = performance.now(); scanDex(Math.min(0.1, (now - lastT) / 1000)); scanZone(Math.min(0.1, (now - lastT) / 1000)); lastT = now;
+    if (!baseStarted && ctx.warmed && ctx.school && ctx.school.ready) {
+      baseStarted = true;
+      const pump = () => { if (baseDone) return; if (!open) stepBase(2.5); if (!baseDone) (ctx.idle ? ctx.idle(pump) : setTimeout(pump, 16)); };
+      ctx.idle ? ctx.idle(pump) : setTimeout(pump, 34);
+    }
     if (!open) return;
     const dpr = Math.min(devicePixelRatio, 2), w = W(), h = H();
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#3aa3a9'; g.fillRect(0, 0, w, h);
     g.imageSmoothingEnabled = zoom < PPM * 2;
+    if (!baseDone) stepBase(5);
     if (outRow < outer.height) buildOuter(21);
     g.drawImage(outer, sx(OB.x0), sy(OB.z0), (OB.x1 - OB.x0) * zoom, (OB.z1 - OB.z0) * zoom);
-    g.drawImage(base, sx(B.x0), sy(B.z0), (B.x1 - B.x0) * zoom, (B.z1 - B.z0) * zoom);
+    if (baseDone) g.drawImage(base, sx(B.x0), sy(B.z0), (B.x1 - B.x0) * zoom, (B.z1 - B.z0) * zoom);
     const p = ctx.player.pos, inView = (x, z, m = 30) => { const X = sx(x), Y = sy(z); return X > -m && X < w + m && Y > -m && Y < h + m; };
     const near = (x, z) => !opts.near || Math.hypot(x - p.x, z - p.z) < NEAR;
     if (opts.near) { g.beginPath(); g.arc(sx(p.x), sy(p.z), NEAR * zoom, 0, 7); g.setLineDash([10, 8]); g.lineWidth = 3; g.strokeStyle = 'rgba(255,243,214,.9)'; g.stroke(); g.setLineDash([]); }
-    icons = []; const taken = [];
-    for (const el of root.querySelectorAll('.bar button, .x, .zoom, .hint')) { const r = el.getBoundingClientRect(), o = cv.getBoundingClientRect(); if (r.width) taken.push([r.left - o.left + r.width / 2, r.top - o.top + r.height / 2, r.width / 2 + 3, r.height / 2 + 3]); }
-    taken.push([58, h - 110, 52, 52]);   // la bàn
+    icons = [];
+    if (uiRectW !== w || uiRectH !== h) {
+      uiRectW = w; uiRectH = h; uiTaken = [];
+      const o = cv.getBoundingClientRect();
+      for (const el of root.querySelectorAll('.bar button, .x, .zoom, .hint')) { const r = el.getBoundingClientRect(); if (r.width) uiTaken.push([r.left - o.left + r.width / 2, r.top - o.top + r.height / 2, r.width / 2 + 3, r.height / 2 + 3]); }
+      uiTaken.push([58, h - 110, 52, 52]);   // la bàn
+    }
+    const taken = uiTaken.slice();
     const topSafe = Math.max(30, ...taken.filter(q => q[1] < h / 3).map(q => q[1] + q[3]));
     const free = (x, y, r, rh = r) => { for (const q of taken) if (Math.abs(q[0] - x) < q[2] + r && Math.abs(q[1] - y) < q[3] + rh) return false; taken.push([x, y, r, rh]); return true; }; // chống chồng chữ/biểu tượng
     for (const f of ctx.mapLayers || []) f({ g, sx, sy, zoom, text, bubble, icons, free });   // lớp thêm: vùng ngoài khơi (regions/index.js)
@@ -332,5 +376,5 @@ body.rs-modal #bMap{display:none}`;
     g.restore(); text('B', X, Y - 40, 13, '#fff3d6'); text('Đ', X + 40, Y, 12); text('N', X, Y + 40, 12); text('T', X - 40, Y, 12);
   }
 
-  return { update, toggle, get open() { return open; }, redraw() { baseDone = false; } };
+  return { update, toggle, get open() { return open; }, redraw() { resetBase(); } };
 }

@@ -6,8 +6,19 @@ import { buildDetail as PLAZA } from './plaza.js';
 export function createDetailN6(ctx, school) {
   const iv = setInterval(() => {
     if (!school.ready) return; clearInterval(iv);
+    const buildOne = (id, f) => {
+      try {
+        const g = f(ctx, ctx.scene);
+        if (!g) return;
+        if (ctx.prewarm) {
+          g.visible = false;
+          ctx.prewarm(g).then(() => { g.visible = true; if (ctx.detailLayer) ctx.detailLayer.add(g); });
+        } else if (ctx.detailLayer) ctx.detailLayer.add(g);
+      } catch (e) { console.warn('detail', id, e); }
+    };
     for (const [id, f] of [['spawn', SPAWN], ['plaza', PLAZA]]) {
-      try { const g = f(ctx, ctx.scene); if (g && ctx.detailLayer) ctx.detailLayer.add(g); } catch (e) { console.warn('detail', id, e); }
+      if (ctx.idle) ctx.idle(() => buildOne(id, f));
+      else buildOne(id, f);
     }
   }, 400);
 }
