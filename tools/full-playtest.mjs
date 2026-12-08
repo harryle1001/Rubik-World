@@ -82,9 +82,9 @@ async function walkTo(tx, tz, { sec = 30, run = false, near = 2.5, label = '' } 
         if (!TOUCH) { await page.keyboard.down('KeyW'); if (run) await page.keyboard.down('ShiftLeft'); } continue; }
       let dx = tx - p.x, dz = tz - p.z; const d = Math.hypot(dx, dz); trace.push(`${p.x.toFixed(1)},${p.z.toFixed(1)}`); if (trace.length > 16) trace.shift();
       if (d < near) break;
-      if (d < best - 0.5) { best = d; lastBest = Date.now(); detourUntil = 0; } else if (Date.now() - lastBest > 2500 && !detourUntil) { if (++detours > 5) { stuck = true; break; } detourUntil = Date.now() + 1600; side = -side; }
+      if (d < best - 0.5) { best = d; lastBest = Date.now(); detourUntil = 0; } else if (Date.now() - lastBest > 2500 && !detourUntil) { if (++detours > 6) { stuck = true; break; } detourUntil = Date.now() + 1800; if (detours % 2 === 0) side = -side; }
       if (detourUntil && Date.now() > detourUntil) { detourUntil = 0; lastBest = Date.now(); }
-      if (detourUntil) { const ux = dx / d, uz = dz / d; dx = -uz * side - ux * 0.3; dz = ux * side - uz * 0.3; }   // né sang bên như người chơi
+      if (detourUntil) { const ux = dx / d, uz = dz / d; dx = -uz * side + ux * 0.25; dz = ux * side + uz * 0.25; }   // né vòng qua vật cản theo một phía trước khi đổi bên
       if (TOUCH) { const dl = Math.hypot(dx, dz), ux = dx / dl, uz = dz / dl, y = p.yaw, ix = ux * Math.cos(y) - uz * Math.sin(y), iz = -(ux * -Math.sin(y) + uz * -Math.cos(y)), R = run ? 50 : 34; await joyTo(ix * R, iz * R); }
       else await ev(([dx, dz]) => { const c = __island.player.cam; c.yaw = Math.atan2(-dx, -dz); }, [dx, dz]);
       await T(250);
@@ -143,6 +143,7 @@ async function closeAll() {
   await ev(() => { const v = __island.vehicles; if (v && v.riding) try { v.forceOff ? v.forceOff() : v.dismount(); } catch (e) {} const sb = __island.silverBoard; if (sb && sb.riding) try { sb.finish(); } catch (e) {} }).catch(() => {});
   await ev(() => { const c = __island; try { if (c.mg && c.mg.active) c.mg.exit(true); } catch (e) {}
     const x = document.querySelector('#vcr [data-a=x]'); if (x) x.click();
+    const mr = document.getElementById('mgRing'); if (mr) mr.remove();
     for (const b of document.querySelectorAll('button')) if (b.getClientRects().length && /^(✕|×|✖|Đóng)/.test(b.textContent.trim())) try { b.click(); } catch (e) {}
     if (document.getElementById('moreMenu') && !document.getElementById('moreMenu').hidden) document.getElementById('bMore').click(); }).catch(() => {});
   await page.keyboard.press('Escape').catch(() => {}); await T(600); await clearUi(10);
@@ -548,10 +549,10 @@ await run('lighthouse', 'Hải đăng: thuyền ra đảo đá → vào tháp �
   // leo cầu thang xoắn: đi vòng ngược chiều kim đồng hồ (theo hệ e,n của tháp), bám bán kính lối đi
   const t0 = Date.now(); let top = 0;
   while (Date.now() - t0 < 240000) {
-    const s = await ev(async () => { const pl = await import('/js/island/lighthouse/plan.js'), q = __island.player.pos, [e, n] = pl.toLocal(q.x, q.z), yr = q.y - pl.Y0, th = Math.atan2(n, e);
-      const r = pl.rIn(Math.max(0, yr)) - 0.5, th2 = th + 0.28, w = pl.toWorld(Math.cos(th2) * r, Math.sin(th2) * r); return { w, yr, deck: pl.T.DECK, r: Math.hypot(e, n) }; });
+    const s = await ev(async () => { const pl = await import('/js/island/lighthouse/plan.js'), p = __island.player, q = p.pos, [e, n] = pl.toLocal(q.x, q.z), yr = q.y - pl.Y0, th = Math.atan2(n, e);
+      const r = pl.rIn(Math.max(0, yr)) - 0.5, th2 = th + 0.28, w = pl.toWorld(Math.cos(th2) * r, Math.sin(th2) * r); return { w, yr, deck: pl.T.DECK, x: q.x, z: q.z, yaw: p.cam.yaw }; });
     top = Math.max(top, s.yr); if (s.yr >= s.deck - 0.5) break;
-    if (TOUCH) { const p = await P(), dx = s.w[0] - p.x, dz = s.w[1] - p.z, d = Math.hypot(dx, dz) || 1, y = p.yaw; await joyTo((dx / d * Math.cos(y) - dz / d * Math.sin(y)) * 40, (dx / d * Math.sin(y) + dz / d * Math.cos(y)) * 40); }
+    if (TOUCH) { const dx = s.w[0] - s.x, dz = s.w[1] - s.z, d = Math.hypot(dx, dz) || 1, y = s.yaw; await joyTo((dx / d * Math.cos(y) - dz / d * Math.sin(y)) * 48, (dx / d * Math.sin(y) + dz / d * Math.cos(y)) * 48); }
     else { await ev(w => { const p = __island.player, dx = w[0] - p.pos.x, dz = w[1] - p.pos.z; p.cam.yaw = Math.atan2(-dx, -dz); }, s.w); await page.keyboard.down('KeyW'); }
     await T(200);
   }
@@ -707,7 +708,7 @@ await run('spell', 'Vòng phép: mở vòng ✨ → chọn 1 phép → phép đ�
   await ev(() => { const m = __island.academy && __island.academy.magic; if (m && !localStorage.getItem('academy.wand') && m.setWand) m.setWand(); });
   await goNear(...AC.yard);
   const m0 = await ev(() => { const m = __island.academy.magic; window.__cast = 0; m.onCast && m.onCast(() => window.__cast++); return m.mana; });
-  if (TOUCH) { const r = await rectOf('#bSpell'); if (!r) throw new Error('không thấy nút ✨'); await touch('touchStart', [{ x: r[0], y: r[1], id: 4 }]); await T(700);
+  if (TOUCH) { const r = await rectOf('#bSpell'); if (!r) throw new Error('không thấy nút ✨'); await touch('touchStart', [{ x: r[0], y: r[1], id: 4 }]); await page.waitForSelector('#mgRing button', { timeout: 2500 }).catch(() => null);
     const ring = await ev(() => { const b = document.querySelector('#mgRing [data-id],#mgRing button,#mgRing .it'); if (!b) return null; const q = b.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; });
     if (ring) { await touch('touchMove', [{ x: ring[0], y: ring[1], id: 4 }]); await T(300); } await touch('touchEnd', []); row.note = ring ? 'chọn trong vòng' : 'không thấy vòng phép';
   } else { if (await rectOf('#mgkPick')) { await tap('#mgkPick'); await T(800); row.note = (await rectOf('#mgRing')) ? 'vòng mở' : 'vòng KHÔNG mở'; await key('Escape'); } await key('Digit1'); }
