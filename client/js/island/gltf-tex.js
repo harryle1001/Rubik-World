@@ -4,6 +4,7 @@
 //  · ĐIỆN THOẠI: ảnh > 512 px thu về ≤ 512 (1024² RGBA + mipmap ≈ 5,6 MB → 1,4 MB GPU); vật nhỏ trên màn 390 px không mất nét thấy được.
 import * as THREE from 'three';
 import { CFG } from './config.js';
+import { clampMobileKTX2, warmTexPixels } from './ktx2.js';
 
 const MAX = CFG.isMobile ? 512 : 4096;
 const cache = new Map();
@@ -32,7 +33,7 @@ export const texPlugin = parser => ({
 });
 
 // Gộp trùng texture KTX2 (KHR_texture_basisu) giữa các model .glb (180+ model dùng chung atlas → 1 texture GPU).
-// Không gọi shrink() vì CompressedTexture dùng mipmap GPU, không vẽ qua 2D canvas được.
+// Điện thoại: bỏ các mức mip > 512 px qua clampMobileKTX2(); đọc sẵn bảng màu nhỏ bất đồng bộ qua warmTexPixels().
 export const ktx2Plugin = parser => ({
   name: 'KHR_texture_basisu',
   loadTexture(ti) {
@@ -46,10 +47,18 @@ export const ktx2Plugin = parser => ({
       return null;
     }
     const si = ext.source, img = J.images[si];
-    if (!img || img.bufferView == null) return parser.loadTextureImage(ti, si, loader);
+    if (!img || img.bufferView == null) return parser.loadTextureImage(ti, si, loader).then(t => clampMobileKTX2(t));
     return parser.getDependency('bufferView', img.bufferView).then(buf => {
       const key = 'ktx2:' + hash(new Uint8Array(buf)) + '|' + JSON.stringify(td.sampler != null ? J.samplers[td.sampler] : 0);
-      if (!cache.has(key)) cache.set(key, parser.loadTextureImage(ti, si, loader).then(t => { if (t) t.userData.ktxKey = key; return t; }));
+      if (!cache.has(key)) cache.set(key, parser.loadTextureImage(ti, si, loader).then(async t => {
+        if (t) {
+          t.userData.ktxKey = key;
+          clampMobileKTX2(t);
+          const im = t.image;
+          if (im && im.width <= 512 && im.height <= 512) await warmTexPixels(t);
+        }
+        return t;
+      }));
       return cache.get(key);
     });
   },
