@@ -44,8 +44,9 @@ const ANIM = {
 
 export function createWildlife(ctx) {
   const { scene, terrain } = ctx, calls = createCalls(ctx), v3 = new THREE.Vector3();
-  const sites = [], groups = [], actors = [], hides = [], props = new THREE.Group(); props.name = 'wild-props'; scene.add(props);
-  const W = { sites, groups, actors, hides, calls, ready: false, season: 0, stats: { actors: 0, flocks: 0, groups: 0 } };
+  const sites = [], groups = [], actors = [], hides = [], props = new THREE.Group(), actorGroup = new THREE.Group();
+  props.name = 'wild-props'; actorGroup.name = 'wild-actors'; scene.add(props); scene.add(actorGroup);
+  const W = { sites, groups, actors, hides, calls, ready: false, season: 0, stats: { actors: 0, flocks: 0, groups: 0, pooled: 0, poolHits: 0, poolMisses: 0 } };
   let seedR = mulberry(20261119);
   if (/[?&]nowild/.test(location.search)) { W.update = () => {}; W.each = () => {}; W.off = true; return W; }   // ?nowild: tắt để đo hiệu năng trước/sau
 
@@ -145,7 +146,7 @@ export function createWildlife(ctx) {
   }
   function tint(S, model) {
     model.traverse(o => {
-      if (!o.isMesh) return; o.userData.wild = S;
+      if (!o.isMesh || o.userData.outline) return; o.userData.wild = S;
       if (S.stripe && o.geometry.attributes.position) {   // vằn hổ: tô màu đỉnh theo dải dọc thân, bụng sáng hơn
         let g = stripeGeo.get(o.geometry.uuid);
         if (!g) { g = o.geometry.clone(); g.computeBoundingBox(); const P = g.attributes.position, bb = g.boundingBox, sz = bb.getSize(new THREE.Vector3()), ax = sz.z >= sz.x && sz.z >= sz.y ? 'z' : sz.x >= sz.y ? 'x' : 'y', up = ax === 'y' ? 'z' : 'y';
@@ -172,10 +173,11 @@ export function createWildlife(ctx) {
   async function makeActor(G, modelName, size, tinted = true) {
     const S = G.S, g = await loadAnimated('wild/' + modelName, true); if (!g) return null;
     const root = new THREE.Group(), pivot = new THREE.Group(), model = g.scene, I = measure(modelName, model), k = size / I.max;
+    const baseScale = model.scale.clone(), basePos = model.position.clone();
     model.scale.multiplyScalar(k); model.position.multiplyScalar(k); model.position.x -= I.cx * k; model.position.z -= I.cz * k; model.position.y -= I.minY * k;
     pivot.rotation.y = RY[modelName] || 0; pivot.add(model); root.add(pivot);
+    model.traverse(o => { if (o.isMesh) { o.castShadow = !mob || size >= 1; o.receiveShadow = false; if (o.material.map && !o.material.alphaTest) { o.material.alphaTest = 0.5; o.material.needsUpdate = true; } o.userData._baseGeo = o.geometry; o.userData._baseMat = o.material; } });   // texture có vùng trong suốt (lưỡi rắn, màng chân ếch)
     if (tinted) tint(S, model); else model.traverse(o => { if (o.isMesh) o.userData.wild = S; });
-    model.traverse(o => { if (o.isMesh) { o.castShadow = !mob || size >= 1; o.receiveShadow = false; if (o.material.map && !o.material.alphaTest) { o.material.alphaTest = 0.5; o.material.needsUpdate = true; } } });   // texture có vùng trong suốt (lưỡi rắn, màng chân ếch)
     if (!mob) addOutline(model);   // điện thoại: thú wild không vẽ viền, thú nhỏ không đổ bóng (giữ ≤ 233 draw call)
     const outlines = []; model.traverse(o => { if (o.userData.outline && isOutlineMat(o.material)) outlines.push(o); });
     let clips = g.animations; const ov = ANIM[modelName] || {};
@@ -185,16 +187,78 @@ export function createWildlife(ctx) {
     const a = { idle: has(ov.idle) || find(/^idle|stand|default|guard|sit/i), walk: has(ov.walk) || find(/^walk|waddle|walking/i), run: has(ov.run) || find(/run|gallop/i), eat: has(ov.eat) || find(/eat|peck/i), fly: has(ov.fly) || names.find(n => /fly|flying|flap|hover/i.test(n)), swim: names.find(n => /swim/i.test(n)), call: has(ov.call) };
     if (!a.walk && !a.idle && good.length) a.walk = good[0];           // model chỉ có 1 clip (vỗ cánh / bước / quẫy đuôi)
     if (!a.idle) a.idle = a.walk || a.fly || a.swim; if (!a.run) a.run = a.walk;
-    const A = { S, G, root, pivot, model, anim, a, size, an: { tick: (Math.random() * 4) | 0 }, kr: { v: 0 }, ks: { v: 0 }, rot: rnd(0, 6.28), sp: 0, st: 'idle', t: rnd(0.5, 4), tx: 0, tz: 0, go: false, outlines, outlineOn: true, ph: Math.random() * 6.28, rigid: !names.length, lift: 0, pitch: 0, roll: 0, sc: 1 };
+    const A = { S, G, root, pivot, model, anim, a, size, modelName, baseScale, basePos, measureI: I, tintKey: tinted ? S.id : '', an: { tick: (Math.random() * 4) | 0, acc: 0 }, kr: { v: 0 }, ks: { v: 0 }, rot: rnd(0, 6.28), sp: 0, st: 'idle', t: rnd(0.5, 4), tx: 0, tz: 0, go: false, outlines, outlineOn: true, ph: Math.random() * 6.28, rigid: !names.length, lift: 0, pitch: 0, roll: 0, sc: 1 };
     if (a.idle) anim.play(a.idle, 0);
     return A;
   }
-  // biểu tượng nổi trên đầu (💤 ngủ · ❤ được cho ăn · ❗ giật mình): 1 texture/biểu tượng dùng chung
+  // ---------- pool slot cho thú & biểu tượng đầu (tái sử dụng khi đi qua ranh bán kính) ----------
+  const actorPool = new Map(), idleQueue = [], ACTOR_POOL_CAP = CAP * 2;
+  let idleCount = 0;
+  function reconfigActor(A, G, size, tinted) {
+    const S = G.S, I = A.measureI, k = size / I.max, nextTint = tinted ? S.id : '';
+    A.S = S; A.G = G; A.size = size;
+    A.model.scale.copy(A.baseScale).multiplyScalar(k);
+    A.model.position.copy(A.basePos).multiplyScalar(k);
+    A.model.position.x -= I.cx * k; A.model.position.z -= I.cz * k; A.model.position.y -= I.minY * k;
+    if (A.tintKey !== nextTint) {
+      A.model.traverse(o => {
+        if (!o.isMesh || o.userData.outline) return;
+        if (o.userData._baseGeo) o.geometry = o.userData._baseGeo;
+        if (o.userData._baseMat) o.material = o.userData._baseMat;
+      });
+      if (tinted) tint(S, A.model);
+      A.tintKey = nextTint;
+    }
+    A.model.traverse(o => {
+      if (!o.isMesh || o.userData.outline) return;
+      o.userData.wild = S;
+      o.castShadow = !mob || size >= 1;
+    });
+    A.shadowOn = undefined; A.casters = null;
+    A.outlineOn = true; for (const o of A.outlines) o.visible = true;
+    A.rot = rnd(0, 6.28); A.sp = 0; A.st = 'idle'; A.t = rnd(0.5, 4); A.tx = 0; A.tz = 0;
+    A.go = false; A.mom = null; A.kid = 0; A.hidden = false; A.lift = 0; A.pitch = 0; A.roll = 0;
+    A.sc = 1; A.t2 = 0; A.blown = false; A.fc = 0; A.an.acc = 0;
+    A.kr.v = 0; A.ks.v = 0; if (A.kp) A.kp.v = 0; if (A.kl) A.kl.v = 0; if (A.kb) A.kb.v = 0;
+    A.root.scale.setScalar(1);
+    badge(A, null);
+    if (A.a.idle) { A.anim.play(A.a.idle, 0); A.anim.update(0); }
+    return A;
+  }
+  function acquireActor(G, modelName, size, tinted = true) {
+    const bucket = actorPool.get(modelName);
+    if (bucket && bucket.length) {
+      const A = bucket.pop();
+      const qi = idleQueue.indexOf(A); if (qi >= 0) idleQueue.splice(qi, 1);
+      idleCount--; W.stats.pooled = idleCount; W.stats.poolHits++;
+      return reconfigActor(A, G, size, tinted);
+    }
+    W.stats.poolMisses++;
+    return makeActor(G, modelName, size, tinted);
+  }
+  function releaseActor(A) {
+    badge(A, null);
+    A.root.visible = false;
+    A.G = null; A.mom = null; A.prey = null;
+    let bucket = actorPool.get(A.modelName);
+    if (!bucket) { bucket = []; actorPool.set(A.modelName, bucket); }
+    bucket.push(A); idleQueue.push(A); idleCount++;
+    while (idleCount > ACTOR_POOL_CAP && idleQueue.length) {
+      const old = idleQueue.shift();
+      const ob = actorPool.get(old.modelName);
+      if (ob) { const idx = ob.indexOf(old); if (idx >= 0) ob.splice(idx, 1); }
+      if (old.root.parent) old.root.parent.remove(old.root);
+      idleCount--;
+    }
+    W.stats.pooled = idleCount;
+  }
+  // biểu tượng nổi trên đầu (💤 ngủ · ❤ được cho ăn · ❗ giật mình): 1 texture/biểu tượng dùng chung + pool 13 Sprite
   const iconTex = {}, iconOf = ch => { if (!iconTex[ch]) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.font = '48px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, 32, 36); iconTex[ch] = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, transparent: true }); } return iconTex[ch]; };
+  const badgePool = Array.from({ length: 13 }, () => { const sp = new THREE.Sprite(); sp.scale.setScalar(0.55); sp.visible = false; return sp; });
   function badge(A, ch) {
-    if (!ch) { if (A.badge) A.badge.visible = false; A.badgeCh = null; return; }
-    if (A.badgeCh === ch) { A.badge.visible = true; return; }
-    if (!A.badge) { A.badge = new THREE.Sprite(iconOf(ch)); A.badge.scale.setScalar(0.55); A.root.add(A.badge); }
+    if (!ch) { if (A.badge) { A.badge.visible = false; A.root.remove(A.badge); badgePool.push(A.badge); A.badge = null; } A.badgeCh = null; return; }
+    if (A.badgeCh === ch) { if (A.badge) A.badge.visible = true; return; }
+    if (!A.badge) { if (!badgePool.length) return; A.badge = badgePool.pop(); A.root.add(A.badge); }
     A.badge.material = iconOf(ch); A.badge.position.y = Math.max(0.6, A.size * 0.75) + 0.35; A.badge.visible = true; A.badgeCh = ch;
   }
 
@@ -223,51 +287,76 @@ export function createWildlife(ctx) {
     mergeStatic(P, G.eggs ? [G.eggs] : []); props.add(P);
   }
 
-  // ───────── bật / tắt nhóm ─────────
+  // ───────── bật / tắt nhóm (tái sử dụng slot thú từ actorPool khi qua ranh bán kính) ─────────
   const KIND_R = { s: 34, r: 21, v: 0, b: 8 };   // cộng thêm vào bán kính bật (thú biển, chim săn thấy từ xa)
   const isFlock = S => 'fvpi'.includes(S.k) || S.k === 'sc';
+  const _actList = [], _kidList = [], _want = [];
   async function activate(G) {
+    if (G.loading) { G.on = true; return; }
     G.on = true; G.loading = true; const S = G.S; groupProps(G);
     if (isFlock(S)) { if (!G.flock) G.flock = await makeFlock(ctx, G, RY[S.m]); else G.flock.show(true); G.loading = false; if (!G.on && G.flock) G.flock.show(false); return; }
     if (!G.members.length) {
-      const list = [];
-      for (let i = 0; i < G.n; i++) list.push(makeActor(G, S.mate && i === G.n - 1 && G.n > 1 ? S.mate : S.m, S.s * (i ? rnd(0.9, 1.05) : 1)));
-      if (S.mate && G.n === 1) list.push(makeActor(G, S.mate, S.s * 0.85, false));                    // gà trống + gà mái
-      const adults = (await Promise.all(list)).filter(Boolean); if (!adults.length) { G.loading = false; return; }
-      const mom = adults[adults.length - 1]; G.members = adults; G.lead = adults[0]; G.broody = mom;
-      if (S.baby) { const nb = Math.round(rnd(S.babyN[0], S.babyN[1])) - (mob && S.babyN[1] > 2 ? 1 : 0); const kids = (await Promise.all(Array.from({ length: Math.max(1, nb) }, () => makeActor(G, S.baby, S.babyS, S.baby === S.m)))).filter(Boolean);
-        kids.forEach((K, j) => { K.mom = mom; K.kid = j + 1; G.members.push(K); }); }
-      G.members.forEach((A, i) => { let x = G.hx, z = G.hz; for (let k = 0; k < 12; k++) { const a = rnd(0, 6.28), r = rnd(0.5, 2 + S.s * 1.6), tx = G.hx + Math.cos(a) * r, tz = G.hz + Math.sin(a) * r; if (S.k !== 'w' || walkable(G, tx, tz)) { x = tx; z = tz; break; } }
-        A.root.position.set(x, groundY(G, x, z), z); A.idx = i; A.ph = i * 2.4; });
+      _actList.length = 0;
+      for (let i = 0; i < G.n; i++) _actList.push(acquireActor(G, S.mate && i === G.n - 1 && G.n > 1 ? S.mate : S.m, S.s * (i ? rnd(0.9, 1.05) : 1)));
+      if (S.mate && G.n === 1) _actList.push(acquireActor(G, S.mate, S.s * 0.85, false));                    // gà trống + gà mái
+      const adults = await Promise.all(_actList);
+      for (let i = 0; i < adults.length; i++) if (adults[i]) G.members.push(adults[i]);
+      if (!G.members.length) { G.loading = false; return; }
+      const mom = G.members[G.members.length - 1]; G.lead = G.members[0]; G.broody = mom;
+      if (S.baby) {
+        const nb = Math.max(1, Math.round(rnd(S.babyN[0], S.babyN[1])) - (mob && S.babyN[1] > 2 ? 1 : 0));
+        _kidList.length = 0;
+        for (let j = 0; j < nb; j++) _kidList.push(acquireActor(G, S.baby, S.babyS, S.baby === S.m));
+        const kids = await Promise.all(_kidList);
+        let kIdx = 0;
+        for (let j = 0; j < kids.length; j++) { const K = kids[j]; if (!K) continue; K.mom = mom; K.kid = ++kIdx; G.members.push(K); }
+      }
+      for (let i = 0; i < G.members.length; i++) {
+        const A = G.members[i]; let x = G.hx, z = G.hz;
+        for (let k = 0; k < 12; k++) { const a = rnd(0, 6.28), r = rnd(0.5, 2 + S.s * 1.6), tx = G.hx + Math.cos(a) * r, tz = G.hz + Math.sin(a) * r; if (S.k !== 'w' || walkable(G, tx, tz)) { x = tx; z = tz; break; } }
+        A.root.position.set(x, groundY(G, x, z), z); A.idx = i; A.ph = i * 2.4;
+      }
     }
-    for (const A of G.members) { scene.add(A.root); actors.push(A); A.st = 'idle'; A.t = S.k === 'w' ? rnd(0.3, 3) : rnd(13, 34); A.go = false; A.hidden = false; }
-    G.loading = false; if (!G.on) deactivate(G);
+    for (let i = 0; i < G.members.length; i++) {
+      const A = G.members[i];
+      if (A.root.parent !== actorGroup) actorGroup.add(A.root);
+      A.root.visible = true;
+      actors.push(A); A.st = 'idle'; A.t = S.k === 'w' ? rnd(0.3, 3) : rnd(13, 34); A.go = false; A.hidden = false;
+    }
+    G.loading = false; W.stats.actors = actors.length; if (!G.on) deactivate(G);
   }
   function deactivate(G) {
     G.on = false; if (G.loading) return; if (G.props) props.remove(G.props);
     if (G.flock) G.flock.show(false);
-    for (const A of G.members) { scene.remove(A.root); const i = actors.indexOf(A); if (i >= 0) actors.splice(i, 1); }
+    for (let i = 0; i < G.members.length; i++) {
+      const A = G.members[i], idx = actors.indexOf(A);
+      if (idx >= 0) { const last = actors.pop(); if (idx < actors.length) actors[idx] = last; }
+      releaseActor(A);
+    }
+    G.members.length = 0; G.lead = null; G.broody = null;
+    W.stats.actors = actors.length;
   }
   const awakeNow = (S, night, rain) => S.act === 'a' || (S.rain && rain) || (S.act === 'n' ? night > 0.55 : night < 0.6);
   const inSeason = S => !S.mig || S.mig.includes(W.season);
   let scanT = 0, flyT = 21;
   function scan(p, night, rain) {
-    const old = ctx.animals ? ctx.animals.list.reduce((n, A) => n + (A.root.visible ? 1 : 0), 0) : 0; let used = 0; const want = [];
-    for (const G of groups) {
-      const S = G.S; if (S.k === 'v') continue;
+    const old = ctx.animals ? ctx.animals.list.reduce((n, A) => n + (A.root.visible ? 1 : 0), 0) : 0; let used = 0;
+    _want.length = 0;
+    for (let i = 0; i < groups.length; i++) {
+      const G = groups[i], S = G.S; if (S.k === 'v') continue;
       if (S.hab === 'sky') { G.hx += (p.x - G.hx) * 0.08; G.hz += (p.z - G.hz) * 0.08; }
       const d = Math.hypot(G.hx - p.x, G.hz - p.z), R = R_ON + (KIND_R[S.k] || 0) + (S.s > 3 ? 13 : 0);
       const hiddenKind = isFlock(S) || S.k === 'b' || S.k === 'r';   // loài bay/côn trùng: ngoài giờ hoạt động thì ẩn (về tổ); thú đi bộ thì nằm ngủ tại chỗ
       const ok = inSeason(S) && (!hiddenKind || awakeNow(S, night, rain) || S.k === 'r') && !(rain && S.k === 'i') && d < (G.on ? R + R_HYS : R);
-      G.d = d; if (ok) want.push(G); else if (G.on) deactivate(G);
+      G.d = d; if (ok) _want.push(G); else if (G.on) deactivate(G);
     }
-    want.sort((a, b) => a.d - b.d); let nf = 0;
-    for (const G of want) {
-      const cost = isFlock(G.S) ? 0 : (G.members.length || G.n + (G.S.baby ? G.S.babyN[1] : 0));
+    _want.sort((a, b) => a.d - b.d); let nf = 0;
+    for (let i = 0; i < _want.length; i++) {
+      const G = _want[i], cost = isFlock(G.S) ? 0 : (G.members.length || G.n + (G.S.baby ? G.S.babyN[1] : 0));
       if (isFlock(G.S) ? nf < (mob ? 5 : 8) : used + cost + old <= CAP) { if (isFlock(G.S)) nf++; else used += cost; if (!G.on) activate(G); }
       else if (G.on) deactivate(G);
     }
-    W.stats.actors = actors.length; W.stats.flocks = nf;
+    W.stats.actors = actors.length; W.stats.flocks = nf; W.stats.pooled = idleCount;
   }
   // đàn di cư bay chữ V ngang trời (ngỗng trời – mùa thu, đông): sáng sớm / chiều muộn bay nhiều hơn
   function flyover(dt, p, night) {
@@ -474,7 +563,7 @@ export function createWildlife(ctx) {
   // mọi con đang hiện: gọi fn(S, x, y, z, bán kính, nhóm, con)
   W.each = fn => { for (const A of actors) if (A.root.visible) fn(A.S, A.root.position.x, A.root.position.y + A.size * 0.4, A.root.position.z, A.size, A.G, A); for (const G of groups) if (G.on && G.flock && !G.loading && (G.S.k !== 'v' || G.fly)) { const F = G.flock; for (const m of F.members) if (m.wy > -50) fn(G.S, m.x, m.wy, m.z, G.S.s, G, null); } };
   W.feed = (G, A) => { const S = G.S; G.shyK = 0.3; G.fedT = 8; if (A) { A.st = 'fed'; A.go = false; A.t = 5; badge(A, '❤️'); } say(S, 2); };
-  W.groupCount = G => G.flock ? G.n : G.members.filter(A => !A.mom).length;
+  W.groupCount = G => G.flock ? G.n : (G.members.length ? G.members.filter(A => !A.mom).length : G.n + (G.S.mate && G.n === 1 ? 1 : 0));
   W.perf = () => perfN ? perfMs / perfN : 0;
   // gỡ lỗi / tài liệu: xếp hàng mọi model trước mặt người chơi (docs/animals/lineup.png) — wild.lineup()
   W.lineup = async (cols = 9, gap = 3.4) => { const p = ctx.player.pos, seen = new Set(), list = []; for (const S of SPECIES) if (S.m && !seen.has(S.id)) { seen.add(S.id); list.push(S); }

@@ -42,31 +42,52 @@ export function createJuice(ctx) {
     g.attributes.color.needsUpdate = g.attributes.size.needsUpdate = true; pts.visible = true;
   }
 
-  // ---------- chữ bay: 8 thẻ DOM dùng lại ----------
+  // ---------- chữ bay: 13 thẻ DOM dùng lại qua style.transform (--x/--y) ----------
+  const TAG_N = 13;
   const css = document.createElement('style');
   css.textContent = `.jxT{position:fixed;left:0;top:0;z-index:33;pointer-events:none;font:900 21px/1 system-ui;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #0008,0 0 13px var(--c,#ffe27a);opacity:0;display:none}
 .jxT.go{display:block;will-change:transform,opacity;animation:jxUp 1.236s cubic-bezier(.2,.8,.3,1) forwards}.jxT.big{font-size:34px}
-@keyframes jxUp{0%{opacity:0;transform:translate(-50%,8px) scale(.5)}16%{opacity:1;transform:translate(-50%,0) scale(1.2)}28%{transform:translate(-50%,0) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-55px)}}
+@keyframes jxUp{0%{opacity:0;transform:translate3d(var(--x,0px),var(--y,0px),0) translate(-50%,8px) scale(.5)}16%{opacity:1;transform:translate3d(var(--x,0px),var(--y,0px),0) translate(-50%,0) scale(1.2)}28%{transform:translate3d(var(--x,0px),var(--y,0px),0) translate(-50%,0) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate3d(var(--x,0px),var(--y,0px),0) translate(-50%,-55px)}}
 .jxOk{animation:jxOk .382s cubic-bezier(.3,1.6,.5,1)}@keyframes jxOk{0%{transform:scale(1)}40%{transform:scale(1.13)}100%{transform:scale(1)}}
 .jxNo{animation:jxNo .382s ease-out}@keyframes jxNo{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}`;
   document.head.appendChild(css);
-  const tags = []; for (let i = 0; i < 8; i++) { const e = document.createElement('div'); e.className = 'jxT'; document.body.appendChild(e); tags.push(e); }
+  const tagSlots = Array.from({ length: TAG_N }, () => {
+    const el = document.createElement('div');
+    el.className = 'jxT';
+    document.body.appendChild(el);
+    return { el, t: 0, active: false, text: '', color: '' };
+  });
   let tagI = 0;
   function text(s, x, y, color, big) {
-    const e = tags[tagI++ % tags.length]; e.className = 'jxT'; e.textContent = s; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.setProperty('--c', color);
-    void e.offsetWidth; e.className = 'jxT go' + (big ? ' big' : '');   // chạy lại hoạt ảnh
+    let slot = null;
+    for (let i = 0; i < TAG_N; i++) {
+      const q = tagSlots[(tagI + i) % TAG_N];
+      if (!q.active) { slot = q; tagI = (tagI + i + 1) % TAG_N; break; }
+    }
+    if (!slot) { slot = tagSlots[tagI]; tagI = (tagI + 1) % TAG_N; }
+    const e = slot.el, hadGo = e.classList.contains('go');
+    if (hadGo) e.className = 'jxT';
+    if (slot.text !== s) { slot.text = s; e.textContent = s; }
+    e.style.setProperty('--x', x.toFixed(1) + 'px');
+    e.style.setProperty('--y', y.toFixed(1) + 'px');
+    if (slot.color !== color) { slot.color = color; e.style.setProperty('--c', color); }
+    if (hadGo) void e.offsetWidth;
+    e.className = big ? 'jxT go big' : 'jxT go';
+    slot.active = true; slot.t = 1.25;
   }
-  const screenOf = p => { v3.copy(p).project(camera); return v3.z > 1 ? null : [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight]; };
+  const _xy = [0, 0];
+  const screenOf = p => { v3.copy(p).project(camera); if (v3.z > 1) return null; _xy[0] = (v3.x + 1) / 2 * innerWidth; _xy[1] = (1 - v3.y) / 2 * innerHeight; return _xy; };
   const pulse = (el, cls) => { if (!el || !el.classList) return; el.classList.remove('jxOk', 'jxNo'); void el.offsetWidth; el.classList.add(cls); };
 
   // ---------- âm tổng hợp thân thiện trẻ em (Web Audio, không cần file) ----------
+  const RIGHT_F = [523, 659, 784], QUEST_F = [523, 659, 784, 1047], UNLOCK_S = [0, 4, 7, 12, 16, 19];
   const bell = (ac, out, t, f, v, d = 0.7, type = 'sine') => { const o = ac.createOscillator(), gn = ac.createGain(); o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(v, t + 0.008); gn.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(gn).connect(out); o.start(t); o.stop(t + d + 0.05); };
   const SYN = {
     pop: (ac, out, r) => { const t = ac.currentTime; bell(ac, out, t, 1319 * r, 0.12, 0.18, 'triangle'); bell(ac, out, t + 0.05, 1760 * r, 0.09, 0.25); },   // lách cách đồng xu
-    right: (ac, out, r) => { const t = ac.currentTime; [523, 659, 784].forEach((f, i) => { bell(ac, out, t + i * 0.07, f * 2 * r, 0.11, 0.6); bell(ac, out, t + i * 0.07, f * 4 * r, 0.03, 0.4); }); },   // Đô–Mi–Son đi lên, sáng
+    right: (ac, out, r) => { const t = ac.currentTime; for (let i = 0; i < RIGHT_F.length; i++) { const f = RIGHT_F[i]; bell(ac, out, t + i * 0.07, f * 2 * r, 0.11, 0.6); bell(ac, out, t + i * 0.07, f * 4 * r, 0.03, 0.4); } },   // Đô–Mi–Son đi lên, sáng
     oops: (ac, out, r) => { const t = ac.currentTime; bell(ac, out, t, 440 * r, 0.07, 0.35, 'triangle'); bell(ac, out, t + 0.13, 392 * r, 0.06, 0.45, 'triangle'); },   // 2 nốt mềm đi xuống, nhỏ, không chói
-    quest: (ac, out, r) => { const t = ac.currentTime; [523, 659, 784, 1047].forEach((f, i) => bell(ac, out, t + i * 0.08, f * r, 0.1, 0.8, 'triangle')); },
-    unlock: (ac, out, r) => { const t = ac.currentTime; [0, 4, 7, 12, 16, 19].forEach((s, i) => bell(ac, out, t + i * 0.055, 784 * 2 ** (s / 12) * r, 0.08, 0.9)); bell(ac, out, t, 196 * r, 0.12, 1.1, 'triangle'); },
+    quest: (ac, out, r) => { const t = ac.currentTime; for (let i = 0; i < QUEST_F.length; i++) bell(ac, out, t + i * 0.08, QUEST_F[i] * r, 0.1, 0.8, 'triangle'); },
+    unlock: (ac, out, r) => { const t = ac.currentTime; for (let i = 0; i < UNLOCK_S.length; i++) bell(ac, out, t + i * 0.055, 784 * 2 ** (UNLOCK_S[i] / 12) * r, 0.08, 0.9); bell(ac, out, t, 196 * r, 0.12, 1.1, 'triangle'); },
     bump: (ac, out, r) => { const t = ac.currentTime, o = ac.createOscillator(), gn = ac.createGain(); o.frequency.setValueAtTime(150 * r, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.16); gn.gain.setValueAtTime(0.32, t); gn.gain.exponentialRampToValueAtTime(0.001, t + 0.22); o.connect(gn).connect(out); o.start(t); o.stop(t + 0.25); },
   };
   let lastAns = 0;
@@ -80,8 +101,8 @@ export function createJuice(ctx) {
   { const f = ctx.sfx; if (f) ctx.sfx = (k, ...a) => (k === 'ok' || k === 'bad') && performance.now() - lastAns < 250 ? undefined : f(k, ...a); }
 
   // ---------- API ----------
-  const last = {}, at = new THREE.Vector3();
-  function juice(kind, o = {}) {
+  const last = {}, at = new THREE.Vector3(), _emptyO = {}, _burstO = { pos: v3 };
+  function juice(kind, o = _emptyO) {
     const D = K[kind]; if (!D) return; const now = performance.now() / 1000;
     if (now - (last[kind] || -9) < D[7]) return; last[kind] = now;
     const [n, color0, shake, stop, snd, vib, txt0] = D, color = o.color || color0, power = o.power || 0;
@@ -98,15 +119,19 @@ export function createJuice(ctx) {
     if (snd) sound(snd, power);
     // chữ bay
     const s = o.text ?? txt0;
-    if (s) { let xy = null; if (o.el && o.el.getBoundingClientRect) { const r = o.el.getBoundingClientRect(); xy = [r.left + r.width / 2, r.top]; } else xy = screenOf(at); if (xy) text(s, xy[0], xy[1] - 13, color, kind === 'levelup' || kind === 'unlock'); }
+    if (s) { let xy = null; if (o.el && o.el.getBoundingClientRect) { const r = o.el.getBoundingClientRect(); _xy[0] = r.left + r.width / 2; _xy[1] = r.top; xy = _xy; } else xy = screenOf(at); if (xy) text(s, xy[0], xy[1] - 13, color, kind === 'levelup' || kind === 'unlock'); }
     // rung máy (tắt theo mặc định, bảng 🎚️)
     if (kind === 'land' ? power > 8 && power <= 10 : vib) ctx.vibrate && ctx.vibrate(kind === 'land' ? 13 : vib);   // rơi > 10 m/s: feel.js rung mạnh hơn
   }
   setQuizJuice((ok, el) => juice(ok ? 'correct' : 'wrong', { el }));
   ctx.juice = juice; ctx.juiceFx = { get alive() { return alive; } };
-  if (ctx.feel) ctx.feel.burst = p => juice('pickup', { pos: v3.copy(p).setY(p.y + 0.3) });   // economy/pickups.js gọi sẵn feel.burst
+  if (ctx.feel) ctx.feel.burst = p => { v3.copy(p); v3.y += 0.3; juice('pickup', _burstO); };   // economy/pickups.js gọi sẵn feel.burst
 
   function update(dt) {
+    for (let i = 0; i < TAG_N; i++) {
+      const s = tagSlots[i];
+      if (s.active && (s.t -= dt) <= 0) { s.active = false; s.el.className = 'jxT'; }
+    }
     if (!alive) { if (pts.visible && ctx.warmed) pts.visible = false; return; }
     const G = 6.5, drag = Math.exp(-dt * 2.2); let live = 0;
     for (let i = 0; i < N; i++) {

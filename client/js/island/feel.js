@@ -6,6 +6,8 @@ import { BLOCKS, EXTRA, PHI } from './layout.js';
 
 const VK = 'island.vibrate', SEEN = 'island.regions';
 const N_STREAK = 89;   // Fibonacci
+const POOL_N = 13;     // pool cố định 13 node DOM (.fxCoin / .fxPop)
+const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export function createFeel(ctx) {
   const { camera, scene, player } = ctx;
@@ -15,13 +17,12 @@ export function createFeel(ctx) {
   ctx.setVibrate = v => { vib = !!v; try { localStorage.setItem(VK, vib ? '1' : '0'); } catch (e) {} if (vib) ctx.vibrate(34); };
   ctx.vibrate = p => { if (vib && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
 
-  // ---------- DOM: lớp hiệu ứng HUD ----------
+  // ---------- DOM: lớp hiệu ứng HUD (pool 13 node cố định, tái sử dụng style.transform) ----------
   const css = document.createElement('style');
   css.textContent = `#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:28;overflow:hidden}
-.fxCoin{position:absolute;left:0;top:0;font-size:21px;will-change:transform,opacity;filter:drop-shadow(0 2px 3px #0008)}
-.fxPop{position:absolute;left:50%;top:50%;transform:translate(-50%,0);font:900 26px/1 system-ui;color:#ffe27a;text-shadow:0 2px 0 #7a4a00,0 0 13px #ffb30088;white-space:nowrap;animation:fxPop 1.618s cubic-bezier(.2,.8,.3,1) forwards}
+.fxCoin{position:absolute;left:0;top:0;width:21px;height:21px;font-size:21px;line-height:1;will-change:transform,opacity;filter:drop-shadow(0 2px 3px #0008);display:none}
+.fxPop{position:absolute;left:50%;top:50%;will-change:transform,opacity;font:900 26px/1 system-ui;color:#ffe27a;text-shadow:0 2px 0 #7a4a00,0 0 13px #ffb30088;white-space:nowrap;display:none}
 .fxPop.xp{color:#9ff0ff;text-shadow:0 2px 0 #134a66,0 0 13px #3cd0ff88}.fxPop.lv{font-size:34px;color:#fff;text-shadow:0 2px 0 #a8326a,0 0 21px #ff6fb5}
-@keyframes fxPop{0%{opacity:0;transform:translate(-50%,13px) scale(.6)}14%{opacity:1;transform:translate(-50%,0) scale(1.15)}24%{transform:translate(-50%,0) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-55px) scale(1)}}
 #fxVeil{position:fixed;inset:0;background:#0b0f1c;opacity:0;pointer-events:none;z-index:40;transition:opacity .236s ease-out}
 .fxBar{position:fixed;left:0;right:0;height:9vh;background:#000;z-index:25;pointer-events:none;transition:transform .618s cubic-bezier(.4,0,.2,1)}
 #fxBarT{top:0;transform:translateY(-100%)}#fxBarB{bottom:0;transform:translateY(100%)}body.fxCine #fxBarT,body.fxCine #fxBarB{transform:none}
@@ -35,25 +36,183 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
   for (const id of ['fxBarT', 'fxBarB']) { const b = document.createElement('div'); b.id = id; b.className = 'fxBar'; document.body.appendChild(b); }
   const reg = document.createElement('div'); reg.id = 'fxRegion'; document.body.appendChild(reg);
 
+  const popPool = Array.from({ length: POOL_N }, () => {
+    const el = document.createElement('div');
+    el.className = 'fxPop';
+    layer.appendChild(el);
+    return { el, active: false, t: 0, dur: 1.618, text: '', cls: '', onShow: null };
+  });
+  const coinPool = Array.from({ length: POOL_N }, () => {
+    const el = document.createElement('div');
+    el.className = 'fxCoin';
+    el.textContent = '🪙';
+    layer.appendChild(el);
+    return { el, useEl: null, kind: '', active: false, t: 0, dur: 0.618, sx: 0, sy: 0, mx: 0, my: 0, tx: 0, ty: 0, rot: 0, isLast: false, pulseEl: null };
+  });
+
   // ---------- đồng vàng bay vào ví HUD + chữ +XP ----------
-  const v3 = new THREE.Vector3();
-  const playerScreen = () => { v3.copy(player.pos); v3.y += 1.6; v3.project(camera); return [(v3.x + 1) / 2 * innerWidth, (1 - v3.y) / 2 * innerHeight]; };
-  function pop(text, cls = '') { const e = document.createElement('div'); e.className = 'fxPop ' + cls; e.textContent = text; layer.appendChild(e); setTimeout(() => e.remove(), 1700); }
-  function coins(n) {
-    if (ctx.eco) return ctx.eco.fly('gold', n, null, true);   // ví 🪙/💎 (economy/wallet.js)
-    const t = document.getElementById('accChip'), r = t && t.getBoundingClientRect(); if (!r || !r.width) return;
-    const [sx, sy] = playerScreen(), tx = r.right - 21, ty = r.top + r.height / 2, k = Math.min(13, Math.max(3, n));
-    for (let i = 0; i < k; i++) {
-      const e = document.createElement('div'); e.className = 'fxCoin'; e.textContent = '🪙'; layer.appendChild(e);
-      const a = i * 2.39996, d = 21 + (i % 3) * 13, mx = sx + Math.cos(a) * d, my = sy + Math.sin(a) * d - 21;   // tung ra theo góc vàng rồi hút vào chip xu
-      const an = e.animate([{ transform: `translate(${sx}px,${sy}px) scale(.4)`, opacity: 0 }, { transform: `translate(${mx}px,${my}px) scale(1.1)`, opacity: 1, offset: 0.3 }, { transform: `translate(${tx}px,${ty}px) scale(.7)`, opacity: 0.9 }],
-        { duration: 618 + i * 55, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
-      an.onfinish = () => { e.remove(); if (i === k - 1 && t.animate) t.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.13)' }, { transform: 'scale(1)' }], { duration: 236 }); };
+  const v3 = new THREE.Vector3(), _scr = [0, 0];
+  const playerScreen = () => {
+    v3.copy(player.pos); v3.y += 1.6; v3.project(camera);
+    _scr[0] = (v3.x + 1) / 2 * innerWidth;
+    _scr[1] = (1 - v3.y) / 2 * innerHeight;
+    return _scr;
+  };
+  let popCursor = 0, coinCursor = 0;
+  function pop(text, cls = '', delay = 0, onShow = null) {
+    let s = null, oldest = popPool[0];
+    for (let i = 0; i < POOL_N; i++) {
+      const q = popPool[(popCursor + i) % POOL_N];
+      if (!q.active) { s = q; popCursor = (popCursor + i + 1) % POOL_N; break; }
+      if (q.t > oldest.t) oldest = q;
+    }
+    if (!s) s = oldest;
+    s.active = true; s.t = -delay; s.dur = 1.618; s.onShow = onShow;
+    if (s.text !== text) { s.text = text; s.el.textContent = text; }
+    if (s.cls !== cls) { s.cls = cls; s.el.className = cls ? 'fxPop ' + cls : 'fxPop'; }
+    if (delay <= 0) {
+      if (s.onShow) { const fn = s.onShow; s.onShow = null; fn(); }
+      s.el.style.display = 'block';
+      s.el.style.opacity = '0';
+      s.el.style.transform = 'translate3d(-50%,13px,0) scale(.6)';
+    } else {
+      s.el.style.display = 'none';
     }
   }
+
+  let ecoHooked = false, walletChip = null;
+  function flyCoins(kind, n, from, silent, ecoMode) {
+    const t = ecoMode
+      ? (walletChip && walletChip.querySelector(kind === 'gem' ? '.gm' : '.gd'))
+      : document.getElementById('accChip');
+    const r = t && t.getBoundingClientRect();
+    if (!r || !r.width) return;
+    let sx, sy;
+    if (from) { sx = from[0]; sy = from[1]; }
+    else { const scr = playerScreen(); sx = scr[0]; sy = scr[1]; }
+    const tx = ecoMode ? r.left + 8 : r.right - 21;
+    const ty = ecoMode ? r.top + r.height / 2 - 10 : r.top + r.height / 2;
+    const k = Math.min(POOL_N, Math.max(3, n | 0));
+    const pulseEl = ecoMode ? walletChip : t;
+    for (let i = 0; i < k; i++) {
+      let s = null;
+      for (let j = 0; j < POOL_N; j++) {
+        const q = coinPool[(coinCursor + j) % POOL_N];
+        if (!q.active) { s = q; coinCursor = (coinCursor + j + 1) % POOL_N; break; }
+      }
+      if (!s) { s = coinPool[coinCursor]; coinCursor = (coinCursor + 1) % POOL_N; }
+      const a = i * 2.39996, d = 21 + (i % 3) * 13;   // tung ra theo góc vàng rồi hút vào chip xu
+      s.active = true; s.t = 0; s.dur = 0.618 + i * 0.055;
+      s.sx = sx; s.sy = sy; s.mx = sx + Math.cos(a) * d; s.my = sy + Math.sin(a) * d - 21;
+      s.tx = tx; s.ty = ty;
+      s.rot = ecoMode && kind !== 'gem' ? 180 : 0;
+      s.isLast = i === k - 1;
+      s.pulseEl = pulseEl;
+      if (s.useEl && s.kind !== kind) {
+        s.kind = kind;
+        s.useEl.setAttribute('href', kind === 'gem' ? '#ic-gem' : '#ic-gold');
+      }
+      s.el.style.display = 'block';
+      s.el.style.opacity = '0';
+      s.el.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(.4)`;
+    }
+    if (!silent) ctx.sfx && ctx.sfx(kind === 'gem' ? 'gem' : 'coin');
+  }
+
+  function hookEco() {
+    if (ecoHooked || !ctx.eco) return;
+    ecoHooked = true;
+    walletChip = document.getElementById('ecoWallet');
+    for (let i = 0; i < POOL_N; i++) {
+      const s = coinPool[i];
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('class', 'ecoIc');
+      svg.setAttribute('width', '21');
+      svg.setAttribute('height', '21');
+      svg.setAttribute('aria-hidden', 'true');
+      const use = document.createElementNS(SVG_NS, 'use');
+      use.setAttribute('href', '#ic-gold');
+      svg.appendChild(use);
+      s.el.textContent = '';
+      s.el.appendChild(svg);
+      s.useEl = use;
+      s.kind = 'gold';
+    }
+    ctx.eco.fly = (kind, n, from, silent) => flyCoins(kind, n, from, silent, true);
+  }
+  queueMicrotask(hookEco);
+
+  function coins(n) {
+    if (ctx.eco) {
+      if (!ecoHooked) hookEco();
+      return ctx.eco.fly('gold', n, null, true);   // ví 🪙/💎 (economy/wallet.js)
+    }
+    flyCoins('gold', n, null, true, false);
+  }
+
+  function stepPools(dt) {
+    if (!dt) return;
+    for (let i = 0; i < POOL_N; i++) {
+      const p = popPool[i];
+      if (p.active) {
+        p.t += dt;
+        if (p.t >= 0) {
+          if (p.onShow || p.el.style.display === 'none') {
+            p.el.style.display = 'block';
+            if (p.onShow) { const fn = p.onShow; p.onShow = null; fn(); }
+          }
+          const u = p.t / p.dur;
+          if (u >= 1) { p.active = false; p.el.style.display = 'none'; }
+          else {
+            const op = u < 0.14 ? u / 0.14 : u > 0.75 ? 1 - (u - 0.75) / 0.25 : 1;
+            const sc = u < 0.14 ? 0.6 + 0.55 * (u / 0.14) : u < 0.24 ? 1.15 - 0.15 * ((u - 0.14) / 0.1) : 1;
+            let y;
+            if (u < 0.14) y = 13 * (1 - u / 0.14);
+            else if (u < 0.24) y = 0;
+            else { const k = (u - 0.24) / 0.76; y = -55 * (1 - (1 - k) * (1 - k)); }
+            p.el.style.opacity = op.toFixed(3);
+            p.el.style.transform = `translate3d(-50%,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
+          }
+        }
+      }
+      const c = coinPool[i];
+      if (c.active) {
+        c.t += dt;
+        const u = c.t / c.dur;
+        if (u >= 1) {
+          c.active = false;
+          c.el.style.display = 'none';
+          if (c.isLast && c.pulseEl && c.pulseEl.animate) {
+            c.pulseEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.13)' }, { transform: 'scale(1)' }], { duration: 236 });
+          }
+        } else {
+          let x, y, sc, op, rot;
+          if (u < 0.3) {
+            const k = u / 0.3, e = 1 - (1 - k) * (1 - k);
+            x = c.sx + (c.mx - c.sx) * e; y = c.sy + (c.my - c.sy) * e;
+            sc = 0.4 + 0.7 * e; op = e; rot = c.rot * e;
+          } else {
+            const k = (u - 0.3) / 0.7, e = k * k * (1.8 - 0.8 * k);
+            x = c.mx + (c.tx - c.mx) * e; y = c.my + (c.ty - c.my) * e;
+            sc = 1.1 - 0.4 * e; op = 1 - 0.1 * e; rot = c.rot * (1 - e);
+          }
+          c.el.style.opacity = op.toFixed(3);
+          c.el.style.transform = rot
+            ? `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`
+            : `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
+        }
+      }
+    }
+  }
+
   // tự bắt mọi lần cộng đồng vàng / kinh nghiệm / lên cấp (data/account.js) → không phải sửa từng nơi thưởng
   const reward0 = ctx.reward;   // thưởng ⭐ kiểu cũ ctx.reward(số sao, ghi chú) của teacher-quiz.js: giữ nguyên, không ghi đè mất
-  ctx.reward = (o = {}, note) => { if (typeof o === 'number') { reward0 && reward0(o, note); return; } if (o.coins) { coins(o.coins); pop('+' + o.coins + ' 🪙'); } if (o.xp) setTimeout(() => pop('+' + o.xp + ' XP', 'xp'), o.coins ? 380 : 0); ctx.vibrate([21, 34, 21]); };
+  ctx.reward = (o = {}, note) => {
+    if (typeof o === 'number') { reward0 && reward0(o, note); return; }
+    if (o.coins) { coins(o.coins); pop('+' + o.coins + ' 🪙'); }
+    if (o.xp) pop('+' + o.xp + ' XP', 'xp', o.coins ? 0.38 : 0);
+    ctx.vibrate([21, 34, 21]);
+  };
   let last = null;
   const watch = acc => {
     const p = acc.profile; if (!p) { last = null; return; }
@@ -61,8 +220,8 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
     if (last && acc.name === last.n) {
       const dm = now.m - last.m, dl = now.l - last.l, de = dl > 0 ? now.e + 1 : now.e - last.e;
       if (dm > 0) { coins(dm); pop('+' + dm + ' 🪙'); ctx.sfx && ctx.sfx('coin'); }
-      if (de > 0) setTimeout(() => pop('+' + de + ' XP', 'xp'), dm > 0 ? 380 : 0);
-      if (dl > 0 && !ctx.skills) setTimeout(() => { pop('⭐ Lên cấp ' + now.l + '!', 'lv'); ctx.sfx && ctx.sfx('open'); }, 760);   // có skills.js: màn lên cấp riêng
+      if (de > 0) pop('+' + de + ' XP', 'xp', dm > 0 ? 0.38 : 0);
+      if (dl > 0 && !ctx.skills) pop('⭐ Lên cấp ' + now.l + '!', 'lv', 0.76, () => { ctx.sfx && ctx.sfx('open'); });   // có skills.js: màn lên cấp riêng
       if (dm > 0 || de > 0) ctx.vibrate(dl > 0 ? [34, 55, 34, 55, 89] : [21, 34, 21]);
     }
     last = Object.assign(now, { n: acc.name });
@@ -103,6 +262,8 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
   { const tp = player.teleport; player.teleport = function (...a) { const x = player.pos.x, z = player.pos.z, r = tp.apply(this, a); if ((player.pos.x - x) ** 2 + (player.pos.z - z) ** 2 > 21 * 21) { transition(); warmHere(); } return r; }; }
   function update(dt) {
     t += dt;
+    if (!ecoHooked && ctx.eco) hookEco();
+    stepPools(dt);
     // màn chuyển: camera nhảy xa (vào nhà, lên tầng, dịch chuyển) hoặc vào/ra mini game, toà nhà → che tối rồi mở dần (~0,4 s)
     const mgk = ctx.mgActive || null, ink = ctx.indoor ? ctx.indoor.floor : null;
     if (camera.position.distanceToSquared(lastCam) > 21 * 21 || mgk !== mgPrev || ink !== inPrev) transition();
