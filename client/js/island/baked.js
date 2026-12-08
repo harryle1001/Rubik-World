@@ -295,9 +295,10 @@ export function updateBaked(dt, playerPos) {
       continue;
     }
 
-    if (!entry.box || entry.box.isEmpty()) {
-      entry.root.updateMatrixWorld(true);
+    if (!entry.box || entry.box.isEmpty() || !entry._boxSettled) {
+      entry.root.updateWorldMatrix(true, true);
       entry.box = new THREE.Box3().setFromObject(entry.root);
+      if (inSc && !entry.box.isEmpty()) entry._boxSettled = true;
     }
     const dist = entry.box.isEmpty() ? Infinity : entry.box.distanceToPoint(playerPos);
 
@@ -400,11 +401,12 @@ export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
 
   const noLm = typeof location !== 'undefined' && /[?&]nolm\b/.test(location.search);
   if (meta.lm && !noLm && meshes.length) {
-    root.updateMatrixWorld(true);
+    root.updateWorldMatrix(true, true);
     const entry = {
       zone, root, meta, meshes,
       box: new THREE.Box3().setFromObject(root),
       wasInScene: isInScene(root),
+      _boxSettled: false,
       lmMeta: null, tex: null, nightTex: null,
       mats: new Map(), uvReady: false, loaded: false, loading: false, disposed: false, gen: 1,
     };
