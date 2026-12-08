@@ -50,22 +50,25 @@ async function runProfile(isMob) {
     const lotus = P(M.LOTUS.cx, M.LOTUS.cy);
     const h0 = L.HOUSE_LOTS[0] ? L.lotToWorld(L.HOUSE_LOTS[0], 0, -12) : [-70, -65];
     const h2 = L.HOUSE_LOTS[2] ? L.lotToWorld(L.HOUSE_LOTS[2], 0, L.HOUSE_V1 + 3) : [-25, -88];
+    const hm1 = L.HOUSE_LOTS[1] ? L.lotToWorld(L.HOUSE_LOTS[1], 0, L.HOUSE_V1 + 5) : [90, -55];
+    const a0 = Math.atan2(h0[1], h0[0]), a2 = Math.atan2(h2[1], h2[0]);
     const raw = [
       { id: 1, name: 'Lop Rubik -> San truong', a: P(220, 180), b: P(700, 420) },
       { id: 2, name: 'San truong -> Hoi truong', a: P(700, 420), b: P(1350, 350) },
       { id: 3, name: 'Van phong -> San truong', a: P(565, 580), b: P(700, 420) },
       { id: 4, name: 'San choi Rubik -> San truong', a: P(220, 590), b: P(700, 420) },
-      { id: 5, name: 'Vong qua Ho ban nguyet', a: [-36, 56], b: [36, 56] },
+      { id: 5, name: 'Vong qua Ho ban nguyet', a: [-36, 56], b: [36, 56], mids: [[-12, 74], [12, 74]] },
       { id: 6, name: 'Qua/vong Ho cau thu gian', a: [pond[0] - 13, pond[1]], b: [pond[0] + 13, pond[1]] },
-      { id: 7, name: 'Nha o 1 -> Nha o 2 (vong nha)', a: h0, b: h2 },
-      { id: 8, name: 'Bo de -> Bung binh -> Cong truong', a: [L.BODHI.seat[0] - 2, L.BODHI.seat[1]], b: [L.GATE3[0] - 5, L.GATE3[1]] },
-      { id: 9, name: 'Vong qua Ho ca Koi', a: [lake[0] - 18, lake[1]], b: [lake[0] + 18, lake[1]] },
-      { id: 10, name: 'Qua/vong Dam sen', a: [lotus[0] - 10, lotus[1]], b: [lotus[0] + 10, lotus[1]] },
+      { id: 7, name: 'Nha o 1 -> Nha o 2 (vong nha)', a: h0, b: h2, mids: [[95 * Math.cos(a0 + (a2 - a0) * 0.25), 95 * Math.sin(a0 + (a2 - a0) * 0.25)], hm1, [95 * Math.cos(a0 + (a2 - a0) * 0.75), 95 * Math.sin(a0 + (a2 - a0) * 0.75)]] },
+      { id: 8, name: 'Bo de -> Bung binh -> Cong truong', a: [L.BODHI.seat[0] - 2, L.BODHI.seat[1]], b: [L.GATE3[0] - 5, L.GATE3[1]], mids: [[L.PLAZA_C[0], L.PLAZA_C[1] - 18]] },
+      { id: 9, name: 'Vong qua Ho ca Koi', a: [lake[0] - 20, lake[1]], b: [lake[0] + 21, lake[1]] },
+      { id: 10, name: 'Qua/vong Dam sen', a: [lotus[0] - 10, lotus[1]], b: [lotus[0] + 12.5, lotus[1]] },
     ];
     return raw.map(q => ({
       id: q.id, name: q.name,
       ax: +q.a[0].toFixed(2), az: +q.a[1].toFixed(2),
       bx: +q.b[0].toFixed(2), bz: +q.b[1].toFixed(2),
+      mids: q.mids || [],
       distStraight: +Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]).toFixed(1),
     }));
   });
@@ -166,7 +169,7 @@ async function runProfile(isMob) {
         c.collide.warm(150);
       };
       // Nếu thẳng > 40 m (dễ vượt ngưỡng 45 m dịch chuyển thú): đi qua điểm trung gian hợp lệ trên bờ
-      const mids = pr.distStraight <= 40 ? [] : pr.id === 5 ? [[0, 75]] : [[80, -68], [95, -46]];
+      const mids = pr.mids || [];
       const targets = [...mids, [pr.bx, pr.bz]];
       let ti = 0;
       movePlayerTo(targets[0][0], targets[0][1]);

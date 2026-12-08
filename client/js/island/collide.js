@@ -411,7 +411,8 @@ export function createCollide(ctx) {
       if (sup < -998 && (arr || (!inWaterBody(cx, cz, TOWN_Y, false) && (!ctx.terrain || ctx.terrain.heightAt(cx, cz) >= WL + 0.1)))) {
         for (let k = 0; k < SUB_OFF.length; k++) {
           const tx = cx + SUB_OFF[k][0], tz = cz + SUB_OFF[k][1];
-          const s = walkableSup(tx, tz, 0.26);
+          if (walkableSup(tx, tz, 0.26, true) < -998) continue;
+          const s = walkableSup(tx, tz, 0.26, false);
           if (s > -998) { sup = s; px = tx; pz = tz; break; }
         }
       }
@@ -445,11 +446,12 @@ export function createCollide(ctx) {
     if (Math.abs(y1 - y0) > 1.35) return false;
     const [x0, z0] = cellPos(ni0, nj0, ver), [x1, z1] = cellPos(ni1, nj1, ver);
     const mx = (x0 + x1) * 0.5, mz = (z0 + z1) * 0.5, ym = (y0 + y1) * 0.5;
-    const onDk = deckAt(mx, mz, 0.25) >= TOWN_Y - 0.1;
+    const onDk = deckAt(mx, mz, 0.05) >= TOWN_Y - 0.1;
     if (ni1 !== ni0 && nj1 !== nj0 && !onDk && (evalCell(ni1, nj0, ver) !== 1 || evalCell(ni0, nj1, ver) !== 1)) return false;
     if (ctx.grid) {
-      const boxes = ctx.grid.near(mx, mz).boxes;
-      for (const b of boxes) { if ((b.top == null || b.top > ym + 0.55) && (b.y0 == null || b.y0 < ym + 1.4) && segHitsBox(x0, z0, x1, z1, b, 0.26)) return false; }
+      const N = ctx.grid.near(mx, mz);
+      for (const b of N.boxes) { if ((b.top == null || b.top > ym + 0.55) && (b.y0 == null || b.y0 < ym + 1.4) && segHitsBox(x0, z0, x1, z1, b, 0.26)) return false; }
+      for (const c of N.cols) { if (ym <= (ctx.terrain ? ctx.terrain.heightAt(c.x, c.z) : 0) + (c.h || 8) && (mx - c.x) ** 2 + (mz - c.z) ** 2 < (c.r + 0.18) ** 2) return false; }
     }
     if (blocked(mx, mz, ym, ym)) return false;
     if (!onDk && inWaterBody(mx, mz, TOWN_Y, false)) return false;
@@ -568,7 +570,7 @@ export function createCollide(ctx) {
     const hF = [], hK = [], gScore = new Map(), par = new Map(), closed = new Set();
     const h0 = heur(s[0], s[1], g[0], g[1]);
     heapPush(hF, hK, h0, startKey); gScore.set(startKey, 0);
-    return { x0, z0, x1, z1, gi: g[0], gj: g[1], startKey, goalKey, ver, hF, hK, gScore, par, closed, bestKey: startKey, bestH: h0, nodes: 0, maxNodes: opts.maxNodes || 4800, done: false };
+    return { x0, z0, x1, z1, gi: g[0], gj: g[1], startKey, goalKey, ver, hF, hK, gScore, par, closed, bestKey: startKey, bestH: h0, nodes: 0, maxNodes: opts.maxNodes || 2400, done: false };
   }
   function stepSearch(job, budgetMs = NAV_BUDGET) {
     const t0 = performance.now(), until = t0 + budgetMs; let it = 0;
@@ -638,9 +640,9 @@ export function createCollide(ctx) {
     if (st.tz == null) st.tz = tz;
     const arriveR = opts.arriveR ?? 0.55, rad = opts.radius ?? 0.32;
     const dxG = tx - st.x, dzG = tz - st.z, distG = Math.hypot(dxG, dzG);
-    const goalBlocked = st.path && st.pathFull !== false && st.pi === st.path.length - 1 && distG < 3.6 && (isPointBlocked(tx, tz, rad) || evalCell(Math.floor(tx / NAV_CS), Math.floor(tz / NAV_CS)) !== 1);
+    const goalBlocked = st.path && st.pathFull !== false && st.pi === st.path.length - 1 && distG < 4.5 && (isPointBlocked(tx, tz, rad) || evalCell(Math.floor(tx / NAV_CS), Math.floor(tz / NAV_CS)) !== 1);
     const endDist = st.path && st.pi < st.path.length ? Math.hypot(st.path[st.pi][0] - st.x, st.path[st.pi][1] - st.z) : distG;
-    if (distG <= arriveR || (goalBlocked && (endDist < Math.max(1.05, rad * 2.5) || (st.stuckT || 0) > 0.55))) {
+    if (distG <= arriveR || (goalBlocked && (endDist < Math.max(1.1, rad * 2.5) || (st.stuckT || 0) > 0.55))) {
       if (st.req) { st.req.cancel(); st.req = null; }
       st.sp = 0; st.arrived = true; st.stuckT = 0; st.path = null; return st;
     }
@@ -658,7 +660,7 @@ export function createCollide(ctx) {
       if ((!st.req || movedGoal) && st.replanT <= 0) {
         st.replanT = 0.45; st.tx = tx; st.tz = tz;
         if (st.req) { st.req.cancel(); st.req = null; }
-        const job = initSearch(st.x, st.z, tx, tz, { maxNodes: 4800 });
+        const job = initSearch(st.x, st.z, tx, tz, { maxNodes: 2400 });
         if (job.immediate) {
           st.path = job.immediate; st.pathFull = true; st.pi = 0;
         } else if (stepSearch(job, NAV_BUDGET)) {
@@ -676,7 +678,8 @@ export function createCollide(ctx) {
     }
     let wx = tx, wz = tz;
     if (st.path && st.pi < st.path.length) {
-      while (st.pi < st.path.length - 1 && Math.hypot(st.path[st.pi][0] - st.x, st.path[st.pi][1] - st.z) < Math.max(0.85, rad * 2.4)) st.pi++;
+      const wpReach = deckAt(st.x, st.z, 0.35) >= TOWN_Y - 0.1 ? 0.42 : Math.max(0.85, rad * 2.4);
+      while (st.pi < st.path.length - 1 && Math.hypot(st.path[st.pi][0] - st.x, st.path[st.pi][1] - st.z) < wpReach) st.pi++;
       wx = st.path[st.pi][0]; wz = st.path[st.pi][1];
     }
     const dx = wx - st.x, dz = wz - st.z, L = Math.hypot(dx, dz);
@@ -707,16 +710,15 @@ export function createCollide(ctx) {
       const r = resolve(ox, oz, nx, nz, y, rad, supFn); nx = r.x; nz = r.z;
       const gAfter = groundAt(nx, nz, y);
       if ((gAfter.sup < WL + 0.1 || inWaterBody(nx, nz, gAfter.gEx)) && bridgeSupport(nx, nz) < WL + 0.15) { nx = ox; nz = oz; }
-      const moved = Math.hypot(nx - ox, nz - oz);
-      if (st.progX == null) { st.progX = ox; st.progZ = oz; st.progT = 0; }
-      const progDist = Math.hypot(nx - st.progX, nz - st.progZ);
-      if (progDist > 0.65) {
-        st.progX = nx; st.progZ = nz; st.progT = 0; st.stuckT = 0; st.side = 0;
+      const moved = Math.hypot(nx - ox, nz - oz), wpKey = Math.round(wx * 100) * 100000 + Math.round(wz * 100), newL = Math.hypot(wx - nx, wz - nz);
+      if (st.wpKey !== wpKey) { st.wpKey = wpKey; st.bestWpD = L; st.wpT = 0; }
+      if (newL < st.bestWpD - 0.32) {
+        st.bestWpD = newL; st.wpT = 0; st.stuckT = 0; st.side = 0;
       } else {
-        st.progT += dt;
-        if ((moved < stepD * 0.25 || st.progT > 0.45) && dt > 0 && !st.req) st.stuckT = Math.max(st.stuckT || 0, st.progT);
+        st.wpT = (st.wpT || 0) + dt;
+        if ((moved < stepD * 0.2 || st.wpT > 0.55) && dt > 0 && !st.req) st.stuckT = Math.max(st.stuckT || 0, st.wpT);
         // lách mượt theo tiếp tuyến (dùng resolve + giữ hướng st.side để không đảo qua lại) khi chạm góc vật cản
-        if ((moved < stepD * 0.25 || st.progT > 0.35) && st.progT > 0.2) {
+        if ((moved < stepD * 0.25 || st.wpT > 0.35) && st.wpT > 0.2) {
           if (!st.side) st.side = 1;
           const trySlide = s => {
             const tx1 = ox + (-dz / L) * s * stepD * 0.9, tz1 = oz + (dx / L) * s * stepD * 0.9;
@@ -728,13 +730,19 @@ export function createCollide(ctx) {
           let sl = trySlide(st.side);
           if (!sl) { st.side = -st.side; sl = trySlide(st.side); }
           if (sl) { nx = sl[0]; nz = sl[1]; }
-          else if (st.stuckT > 0.85 && !st.req) { st.path = null; st.replanT = 0; }
         }
-        if (st.stuckT > 1.2 && st.path && st.pi < st.path.length - 1 && Math.hypot(st.path[st.pi][0] - ox, st.path[st.pi][1] - oz) < 2.2) {
-          st.pi++;
+        // kẹt ngay tại điểm xuất phát (đứng sát bệ cột / gốc cây): nhích mượt ra ô thoáng gần nhất
+        if (Math.hypot(nx - ox, nz - oz) < 0.01 && st.stuckT > 0.3 && !st.req) {
+          for (let a = 0; a < 8; a++) {
+            const ang = a * Math.PI / 4, ux = Math.cos(ang), uz = Math.sin(ang);
+            if (!isPointBlocked(ox + ux * 0.65, oz + uz * 0.65, rad * 0.9)) { nx = ox + ux * Math.min(0.4, maxSp * dt); nz = oz + uz * Math.min(0.4, maxSp * dt); break; }
+          }
         }
-        if (st.stuckT > 1.8 && !st.req) {
-          st.path = null; st.replanT = 0; st.stuckT = 0; st.progT = 0; st.progX = nx; st.progZ = nz;
+        if (st.stuckT > 1.0 && st.path && st.pi < st.path.length - 1 && Math.hypot(st.path[st.pi][0] - ox, st.path[st.pi][1] - oz) < 2.2) {
+          st.pi++; st.wpT = 0;
+        }
+        if (st.stuckT > 1.1 && !st.req) {
+          st.path = null; st.replanT = 0; st.stuckT = 0; st.wpT = 0;
         }
       }
       st.x = nx; st.z = nz;
