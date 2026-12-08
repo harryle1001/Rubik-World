@@ -2,7 +2,7 @@
 // 4 gợi ý ngữ cảnh 1 lần (không khoá điều khiển player.frozen = false, lưu riêng từng cờ vào localStorage):
 //   move (vào game, đi 5 m) · act (lại gần nút E / ✋ lần đầu) · swim (xuống nước lần đầu) · shop (mở cửa hàng lần đầu).
 // Tỷ lệ vàng: bo góc 13/21 px, chữ 13 → 21 px, chuyển cảnh 0,382 / 0,618 s, nút chạm tối thiểu 42/44 px.
-const KEY = 'island.tut';
+const GUIDE_KEY = 'island.tut.guide3';
 const TIP_PREFIX = 'island.tut.';
 const CSS = `
 #tut{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 89px);transform:translate(-50%,-13px);z-index:28;width:min(92vw,377px);opacity:0;transition:opacity .618s,transform .618s;pointer-events:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -115,9 +115,9 @@ export function createTutorial(ctx) {
     ctx.sfx && ctx.sfx('ui');
   }
   function go(k) { if (k >= STEPS.length) return done(); hideTip(false); i = k; start = null; moved = 0; render(); el.classList.add('on'); }
-  function done() { i = -1; el.classList.remove('on'); glowOff(); writeFlag(KEY); hideTip(true); }
+  function done() { i = -1; el.classList.remove('on'); glowOff(); writeFlag(GUIDE_KEY); }
 
-  function isTipSeen(id) { return readFlag(KEY) || readFlag(TIP_PREFIX + id); }
+  function isTipSeen(id) { return readFlag(TIP_PREFIX + id); }
   function hideTip(markSeen) {
     if (activeTip && markSeen) writeFlag(TIP_PREFIX + activeTip);
     activeTip = null; tipShownSec = 0; tipCompleting = false; tipFinishT = 0; barFill = null;
@@ -208,7 +208,6 @@ export function createTutorial(ctx) {
         }
         return;
       }
-      if (readFlag(KEY)) { if (activeTip) hideTip(false); return; }
       if (!worldReady()) { if (activeTip) tickActiveTip(dt); return; }
 
       if (ctx.dive && ctx.dive.diving && activeTip !== 'swim' && !isTipSeen('swim')) writeFlag(TIP_PREFIX + 'swim');

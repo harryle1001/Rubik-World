@@ -203,7 +203,7 @@ export function createPlayer(ctx) {
       else if (!fly && !D && sup(nx, nz) < CFG.island.waterLevel - 0.7) { nx = ox; nz = oz; vel.set(0, 0, 0); } // đi bộ: có dive.js thì được xuống nước bơi
       pos.x = nx; pos.z = nz;
     }
-    if (!self.frozen) { const dWalk = Math.hypot(pos.x - sx0, pos.z - sz0); if (dWalk > 0 && dWalk < 10) self.walkDist += dWalk; }
+    if (!self.frozen && !V && !GL && self.hover == null) { const dWalk = Math.hypot(pos.x - sx0, pos.z - sz0); if (dWalk > 0 && dWalk < 10) self.walkDist += dWalk; }
     // vướng tường/vật cản: vận tốc = phần thật sự đi được (trượt dọc tường) → không "chạy tại chỗ", camera không nhìn xuyên tường
     if (!fly && dt > 0) { const ax = (pos.x - sx0) / dt, az = (pos.z - sz0) / dt; if (ax * ax + az * az < (vel.x * vel.x + vel.z * vel.z) * 0.9) { vel.x = ax; vel.z = az; self.speed = Math.hypot(ax, az); } }
     // mặt đỡ: địa hình, sàn thị trấn, nóc hộp thấp đang đứng trên (chổi/khinh khí cầu đậu trên nóc/lan can cũng tính là chạm đất → xuống được)
