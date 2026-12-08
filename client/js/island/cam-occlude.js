@@ -9,7 +9,7 @@ import * as THREE from 'three';
 const R = 55, MOVE = 13, MIN_R = 1, LEAF = 8, SKIP_NAME = /ground|ocean|water|sky/i;
 
 // BVH nhỏ (tam giác toạ độ cục bộ của lưới, chia đôi theo trục dài nhất tại trung bình tâm) — lập 1 lần cho mỗi lưới (đổi geometry → lập lại)
-function buildIndex(o) {
+function* buildIndexGen(o) {
   const g = o.geometry, pos = g.attributes.position, idx = g.index, n = ((idx ? idx.count : pos.count) / 3) | 0;
   const P = new Float32Array(n * 9), Cn = new Float32Array(n * 3), ids = new Uint32Array(n), v = new THREE.Vector3();
   for (let t = 0; t < n; t++) {
@@ -18,26 +18,32 @@ function buildIndex(o) {
       v.fromBufferAttribute(pos, idx ? idx.getX(t * 3 + k) : t * 3 + k);
       const b = t * 9 + k * 3; P[b] = v.x; P[b + 1] = v.y; P[b + 2] = v.z; Cn[t * 3] += v.x / 3; Cn[t * 3 + 1] += v.y / 3; Cn[t * 3 + 2] += v.z / 3;
     }
+    if ((t & 2047) === 2047) yield;
   }
   const M = 2 * n + 1, box = new Float32Array(M * 6), L = new Int32Array(M), S0 = new Int32Array(M), N = new Int32Array(M); let nn = 0;
-  const build = (s, e) => {
-    const id = nn++; let a0 = Infinity, a1 = Infinity, a2 = Infinity, b0 = -Infinity, b1 = -Infinity, b2 = -Infinity, c0 = Infinity, c1 = Infinity, c2 = Infinity, d0 = -Infinity, d1 = -Infinity, d2 = -Infinity;
+  const todo = [[0, n, -1]];
+  while (todo.length) {
+    const [s, e, pRight] = todo.pop();
+    const id = nn++;
+    if (pRight >= 0) L[pRight] = id;
+    let a0 = Infinity, a1 = Infinity, a2 = Infinity, b0 = -Infinity, b1 = -Infinity, b2 = -Infinity, c0 = Infinity, c1 = Infinity, c2 = Infinity, d0 = -Infinity, d1 = -Infinity, d2 = -Infinity;
     for (let i = s; i < e; i++) {
       const t = ids[i];
       for (let k = 0; k < 9; k += 3) { const x = P[t * 9 + k], y = P[t * 9 + k + 1], z = P[t * 9 + k + 2]; if (x < a0) a0 = x; if (x > b0) b0 = x; if (y < a1) a1 = y; if (y > b1) b1 = y; if (z < a2) a2 = z; if (z > b2) b2 = z; }
       const x = Cn[t * 3], y = Cn[t * 3 + 1], z = Cn[t * 3 + 2]; if (x < c0) c0 = x; if (x > d0) d0 = x; if (y < c1) c1 = y; if (y > d1) d1 = y; if (z < c2) c2 = z; if (z > d2) d2 = z;
     }
     box.set([a0, a1, a2, b0, b1, b2], id * 6);
-    if (e - s <= LEAF) { L[id] = -1; S0[id] = s; N[id] = e - s; return id; }
+    if (e - s <= LEAF) { L[id] = -1; S0[id] = s; N[id] = e - s; continue; }
     const ax = d0 - c0 >= d1 - c1 && d0 - c0 >= d2 - c2 ? 0 : d1 - c1 >= d2 - c2 ? 1 : 2;
     let sum = 0; for (let i = s; i < e; i++) sum += Cn[ids[i] * 3 + ax]; const mid = sum / (e - s);
     let i = s, j = e - 1; while (i <= j) { if (Cn[ids[i] * 3 + ax] < mid) i++; else { const t = ids[i]; ids[i] = ids[j]; ids[j--] = t; } }
     if (i === s || i === e) i = (s + e) >> 1;   // mọi tâm trùng nhau → chia đôi theo số lượng
-    build(s, i); L[id] = build(i, e); return id;   // con trái = id + 1, con phải = L[id]
-  };
-  build(0, n);
+    todo.push([i, e, id], [s, i, -1]);          // LIFO: trái (id+1) trước, phải (L[id]) sau
+    if ((nn & 255) === 255) yield;
+  }
   return { P, ids, box, L, S0, N, stack: new Int32Array(128), g };
 }
+function buildIndex(o) { const it = buildIndexGen(o); while (true) { const r = it.next(); if (r.done) return r.value; } }
 
 export function createCamOcclude(ctx) {
   const rc = new THREE.Raycaster(), ray = rc.ray, list = [], at = new THREE.Vector3(1e9, 0, 0), sp = new THREE.Sphere(), dir = new THREE.Vector3(), hits = [];
@@ -77,7 +83,14 @@ export function createCamOcclude(ctx) {
   }
   // cây BVH cho lưới lớn: lập lúc rảnh (1 lưới/lượt); chưa có thì tạm bỏ qua vật đó vài khung (trước: lập ngay trong khung → 50–320 ms)
   const indexQ = new Set();
-  const indexSoon = o => { if (indexQ.has(o)) return; indexQ.add(o); ctx.idle(() => { indexQ.delete(o); if (!idxOf.get(o) || idxOf.get(o).g !== o.geometry) idxOf.set(o, buildIndex(o)); }); };
+  const indexSoon = o => {
+    if (indexQ.has(o)) return; indexQ.add(o);
+    if (ctx.slice) {
+      ctx.slice(buildIndexGen(o)).then(I => { indexQ.delete(o); if (I) idxOf.set(o, I); }).catch(() => indexQ.delete(o));
+    } else {
+      ctx.idle(() => { indexQ.delete(o); if (!idxOf.get(o) || idxOf.get(o).g !== o.geometry) idxOf.set(o, buildIndex(o)); });
+    }
+  };
   // tia qua BVH: bỏ nhánh có hộp bao không chạm tia hoặc xa hơn điểm chạm tốt nhất
   //   lray.direction = phần tuyến tính của M⁻¹ nhân hướng thế giới (không chuẩn hoá) → tham số t dọc tia cục bộ = khoảng cách thế giới
   function bvhHit(I, far) {

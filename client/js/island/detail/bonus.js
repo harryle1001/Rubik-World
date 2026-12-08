@@ -339,16 +339,21 @@ export function createBonus(ctx) {
     },
   };
 
+  let genId = 0;
   function build() {
     if (groups.length || pending.length) return;
-    for (const [name, f] of Object.entries(zones)) {
+    const id = ++genId, entries = Object.entries(zones);
+    const buildOne = (name, f) => {
+      if (id !== genId) return;
       try {
         const { d, gp } = f(), g = d.finish();
         if (gp.list.length) { const m = new THREE.Mesh(gp.build(), patchMat()); m.name = name + '-pave'; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); g.add(m); }
         g.userData.draws = g.children.length; g.name = name + '-2'; pending.push({ name, g });
         ctx.scene.add(g); groups.push(g);
       } catch (e) { console.error('[detail+]', name, e); }
-    }
+    };
+    if (ctx.idle) { for (const [name, f] of entries) ctx.idle(() => buildOne(name, f)); }
+    else { for (const [name, f] of entries) buildOne(name, f); }
   }
   function update(dt) {   // gắn vào group '<khu>-detail' của bản chính khi nó đã dựng xong (khu dựng muộn: thử lại mỗi 5 s)
     if (!pending.length || (tAttach -= dt) > 0) return; tWait += 1; tAttach = tWait > 25 ? 5 : 1;
@@ -356,6 +361,6 @@ export function createBonus(ctx) {
     ctx.scene.traverse(o => { if (o.userData && o.userData.detail && want.has(o.name) && o !== want.get(o.name).g && !found.has(o.name)) found.set(o.name, o); });
     for (const [name, tgt] of found) { const p = want.get(name); for (const c of [...p.g.children]) tgt.attach(c); ctx.scene.remove(p.g); groups.splice(groups.indexOf(p.g), 1); pending.splice(pending.indexOf(p), 1); }
   }
-  function unbuild() { for (const g of groups) { ctx.scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } groups = []; pending = []; tWait = 0; }
+  function unbuild() { ++genId; for (const g of groups) { ctx.scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } groups = []; pending = []; tWait = 0; }
   return { build, unbuild, update };
 }

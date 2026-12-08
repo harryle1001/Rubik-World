@@ -159,7 +159,7 @@ export function create(ctx, magic, { toWorld = tw } = {}) {
     if (!built) {   // chưa dựng: chỉ còn lối bay chổi từ bến
       return;
     }
-    for (const L of lots) if (L.dirty && (ready || !L.mesh)) rebuildLot(L);
+    for (const L of lots) if (L.dirty && (ready || !L.mesh)) { rebuildLot(L); break; }   // mỗi khung dựng tối đa 1 lô tránh khựng >50ms
     builder.update(dt);
     const p = ctx.player.pos; if (ctx.player.vehicle || builder.active) return;
     if (Math.hypot(p.x - qx, p.z - qz) < 5 && Math.abs(p.y - QUAY.y) < 3) ctx.offer('🧹 Bay chổi tới Làng Phù Thuỷ Nhỏ', () => goVillage(), 7);

@@ -79,7 +79,7 @@ export async function loadVrm(id, set = 'mobile') {
   VRMUtils.removeUnnecessaryVertices(g.scene); VRMUtils.combineSkeletons(g.scene); VRMUtils.rotateVRM0(vrm);
   const merged = mergeByMaterial(vrm.scene);
   const mats = matsOf(vrm.scene); shareTextures(id + set, mats);
-  for (const m of mats) for (const k of ['map', 'shadeMultiplyTexture']) if (m[k] && m[k].anisotropy < 8) { m[k].anisotropy = 8; m[k].needsUpdate = true; }   // nét khi nhìn xiên
+  for (const m of mats) for (const k of ['map', 'shadeMultiplyTexture']) if (m[k] && m[k].anisotropy < 4) { m[k].anisotropy = 4; m[k].needsUpdate = true; }   // nét khi nhìn xiên
   for (const m of mats) {   // tóc + mống mắt: texture xám → đổi màu bằng litFactor
     const k = kindOf(m.name); if ((k !== 'hair' && k !== 'iris' && k !== 'neck') || !m.map) continue;   // nơ cổ: đổi màu theo nhà
     const src = m.map, gt = grayTex(src, id + set + m.name);

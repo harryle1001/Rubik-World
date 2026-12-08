@@ -17,7 +17,7 @@ const HOUSE_IDS = ['long', 'phung', 'lan', 'quy'];
 export function createVrmNpc(ctx) {
   // điện thoại: mỗi VRM ≈ 12–16 lưới có xương (≈ 16 draw call + pass bóng) → 5 bạn VRM ≈ 80 call, đẩy quảng trường/bay chổi lên 236–266 call
   // → tối đa 2 bạn trong 13 m (Fibonacci); kho VRM giữ 2×MAX bản đã parse (đi qua lại không parse lại → không khựng); nạp thưa ≥ 3 s/lần
-  const M = CFG.isMobile, MAX = +(new URLSearchParams(location.search).get('vrmMax') || (M ? 2 : 8)), NEAR = 5, FAR = M ? 13 : 21, HY = 2, POOL = M ? MAX * 2 + 1 : MAX, GAP = M ? 3 : 0;
+  const M = CFG.isMobile, MAX = +(new URLSearchParams(location.search).get('vrmMax') || (M ? 2 : 8)), NEAR = 5, FAR = M ? 13 : 21, HY = 2, POOL = M ? MAX * 2 + 1 : MAX, GAP = M ? 3 : 0.8;
   let lastLoad = -1e9;
   const st = { on: !weakDevice(), attached: 0, loads: 0, loadMs: 0, n: 0 };
   const reg = []; let seq = 0, loading = false, t = 0;
@@ -52,7 +52,7 @@ export function createVrmNpc(ctx) {
   function attach(e, v) {
     const m = e.hero.model; e.hidden = []; m.traverse(o => { if (o.isMesh && o.visible) { e.hidden.push(o); o.visible = false; } });
     v.model.scale.setScalar(1 / (m.scale.x || 1)); v.model.position.set(0, 0, 0); v.model.rotation.set(0, 0, 0); m.add(v.model);
-    e.saved = e.hero.outlines; e.hero.outlines = v.outlines; for (const o of v.outlines) o.visible = e.hero.outlineOn !== false; v._ol = undefined;
+    e.saved = e.hero.outlines; e.hero.outlines = v.outlines; for (const o of v.outlines) o.visible = e.hero.outlineOn !== false; v._ol = undefined; v._sh = undefined;
     v.model.updateMatrixWorld(true); if (v.vrm.springBoneManager) v.vrm.springBoneManager.reset();
     const ca = e.hero.anim.current; if (ca) v.anim.play(ca.getClip().name, 0);
     e.vrm = v; e.hero.vrmOn = true; e.lk = {}; st.attached++;
@@ -91,16 +91,17 @@ export function createVrmNpc(ctx) {
     st.n = reg.length;
     const me = ctx.player && ctx.player.hero; P.copy(ctx.player ? ctx.player.pos : ctx.camera.position);
     for (const e of reg) { e.d = st.on && e.hero !== me && !e.fail && inScene(e.hero.model) ? e.hero.model.getWorldPosition(Q).distanceTo(P) : 1e9; }
-    const order = reg.filter(e => e.d < FAR + (e.vrm ? HY : 0)).sort((a, b) => a.d - b.d).slice(0, cap), want = new Set(order);
+    const ql = ctx.qualityLevel || 0, effCap = ql >= 3 ? 0 : ql >= 2 ? Math.min(cap, 1) : ql >= 1 ? Math.min(cap, 4) : cap;
+    const order = reg.filter(e => e.d < FAR + (e.vrm ? HY : 0)).sort((a, b) => a.d - b.d).slice(0, effCap), want = new Set(order);
     for (const e of reg) if (e.vrm && !want.has(e)) detach(e);
     if (!loading && performance.now() - lastLoad > GAP * 1000) { const next = order.find(e => !e.vrm); if (next) load(next); }
     for (const e of reg) if (e.vrm) lod(e);
   }
   function lod(e) {
-    const v = e.vrm, near = e.d < NEAR + (v.vrmMode === 'full' ? 1 : 0);
+    const v = e.vrm, q = ctx.qualityLevel || 0, near = e.d < (q >= 2 ? 6 : NEAR) + (v.vrmMode === 'full' ? 1 : 0);
     v.setLod(near ? 'full' : 'lite'); if (v.wandOn !== undefined) v.setWand(v.wandOn);
-    if (M) { const ol = near && e.hero.outlineOn !== false; if (v._ol !== ol) { v._ol = ol; for (const o of v.outlines) o.visible = ol; } }   // điện thoại: viền VRM (thêm 1 lưới có xương mỗi phần) chỉ khi ở gần
-    const sh = e.d < 13; if (v._sh !== sh) { v._sh = sh; v.model.traverse(o => { if (o.isMesh && o.userData.cast0 === undefined) o.userData.cast0 = o.castShadow; if (o.isMesh) o.castShadow = sh && o.userData.cast0; }); }
+    const ol = (!M && q === 0 ? true : near) && e.hero.outlineOn !== false; if (v._ol !== ol) { v._ol = ol; for (const o of v.outlines) o.visible = ol; }   // viền VRM theo khoảng cách
+    const sh = !e.hero.noShadow && e.d < 13; if (v._sh !== sh) { v._sh = sh; v.model.traverse(o => { if (o.isMesh && o.userData.cast0 === undefined) o.userData.cast0 = o.castShadow; if (o.isMesh) o.castShadow = sh && o.userData.cast0; }); }
   }
   // tải trước file VRM mobile (mạng) 5 s SAU khi màn che mở (trước: lúc còn màn che → 3,8 MB tranh băng thông với model khu đang nạp, 4G vào chơi chậm ~3 s); parse khi cần
   let lift = 0; const iv = setInterval(() => { if (!ctx.warmed || ctx.loading && ctx.loading.veil) { lift = 0; return; } if (++lift < 5) return; clearInterval(iv); const c = navigator.connection; if (st.on && !(c && (c.saveData || /2g|3g/.test(c.effectiveType || '')))) for (const id of ['victoria', 'vivi', 'hair-m']) prefetch(id, 'mobile'); }, 1000);   // mạng yếu / tiết kiệm dữ liệu: chỉ tải khi gặp

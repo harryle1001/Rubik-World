@@ -39,9 +39,11 @@ const _q = new THREE.Quaternion(), _qa = new THREE.Quaternion(), X = new THREE.V
  */
 export async function loadVrmHero(look = {}, opt = {}) {
   const base = BASES[look.base] ? look.base : 'victoria', set = opt.set || 'mobile';
+  const yieldTick = () => new Promise(r => setTimeout(r, 0));
   const t0 = performance.now();
   const { vrm, tris: bodyTris, prims } = await loadVrm(base, set);
-  if (look.hairStyle && look.hairStyle !== base && HAIRS[look.hairStyle]) await setHairStyle(vrm, look.hairStyle, set).catch(e => console.warn('Tóc', e));   // ghép kiểu tóc từ mẫu khác (vrm-hair.js)
+  await yieldTick();
+  if (look.hairStyle && look.hairStyle !== base && HAIRS[look.hairStyle]) { await setHairStyle(vrm, look.hairStyle, set).catch(e => console.warn('Tóc', e)); await yieldTick(); }   // ghép kiểu tóc từ mẫu khác (vrm-hair.js)
   const model = new THREE.Group(); model.name = 'vrm-' + base; model.add(vrm.scene);
   const out = outfitFor(look), neck = hasPart(vrm, 'neck');
   if ((neck && !out.scarf) || (BASES[base].gender === 'f' && look.tie !== true)) out.tie = false;   // nữ: giữ nơ/cà vạt in sẵn của đồng phục VRoid   // có nơ cổ gốc VRoid (sắc nét) → giữ nơ, đổi màu theo nhà thay cho cà vạt
@@ -51,6 +53,7 @@ export async function loadVrmHero(look = {}, opt = {}) {
     const hy = vrm.humanoid.getRawBoneNode('hips').getWorldPosition(new THREE.Vector3()).y; cutBelow(vrm, 'tops', hy + 0.05); out.closed = true;
   }
   const fit = dressVrm(vrm, model, out);
+  await yieldTick();
   if (out.scarf) hideParts(vrm, ['neck']);
   if (out.aodai) hideParts(vrm, ['bottoms', 'neck']);   // quần/váy gốc → quần ống rộng; nơ cổ gốc → cổ đứng áo dài
   // cỡ: chiều cao tự nhiên của mẫu (đỉnh tóc) → height mong muốn
