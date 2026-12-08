@@ -254,7 +254,7 @@ export function createWildlife(ctx) {
   function deactivate(G) {
     G.on = false; if (G.loading) return; if (G.props) props.remove(G.props);
     if (G.flock) G.flock.show(false);
-    for (const A of G.members) { scene.remove(A.root); const i = actors.indexOf(A); if (i >= 0) actors.splice(i, 1); }
+    for (const A of G.members) { if (A.navReq) { A.navReq.cancel(); A.navReq = null; } scene.remove(A.root); const i = actors.indexOf(A); if (i >= 0) actors.splice(i, 1); }
   }
   const awakeNow = (S, night, rain) => S.act === 'a' || (S.rain && rain) || (S.act === 'n' ? night > 0.55 : night < 0.6);
   const inSeason = S => !S.mig || S.mig.includes(W.season);
@@ -355,7 +355,8 @@ export function createWildlife(ctx) {
     if (A.go) {   // đi tới đích (theo waypoint A* nếu có vật cản): quay đầu bằng lò xo, chậm lại khi rẽ gắt / sắp tới
       let wx = A.tx, wz = A.tz;
       if (A.navPath && A.navPi < A.navPath.length) {
-        while (A.navPi < A.navPath.length - 1 && Math.hypot(A.navPath[A.navPi][0] - P.x, A.navPath[A.navPi][1] - P.z) < 0.85) A.navPi++;
+        const reach = Math.max(0.85, A.size * 0.55);
+        while (A.navPi < A.navPath.length - 1 && Math.hypot(A.navPath[A.navPi][0] - P.x, A.navPath[A.navPi][1] - P.z) < reach) A.navPi++;
         wx = A.navPath[A.navPi][0]; wz = A.navPath[A.navPi][1];
       }
       const dx = wx - P.x, dz = wz - P.z, L = Math.hypot(dx, dz), Lg = Math.hypot(A.tx - P.x, A.tz - P.z), fast = (A.spK || 1) > 1.6, want = Math.atan2(dx, dz), dr = Math.atan2(Math.sin(want - A.rot), Math.cos(want - A.rot));

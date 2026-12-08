@@ -171,16 +171,16 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
         const g = guideState, st = nav ? nav.stepNavAgent(g.nav, g.tx, g.tz, groundY(e.px, e.pz), g.sp, dt, { radius: 0.32, arriveR: g.arriveR }) : null;
         if (st) { x = st.x; z = st.z; dx = (x - e.px) / Math.max(dt, 1e-3); dz = (z - e.pz) / Math.max(dt, 1e-3); e.kx.v = dx; e.kz.v = dz; g.arrived = !!st.arrived; g.stuckT = st.stuckT || 0; }
       } else {
-        const d2D = Math.hypot(x - e.px, z - e.pz);
+        const d2D = Math.hypot(x - e.px, z - e.pz), aquatic = a.boat || a.kind === 'swim' || a.kind === 'surf';
         if (d2D > 28) { e.kx.v = e.kz.v = 0; if (e.nav) { if (e.nav.req) e.nav.req.cancel(); e.nav = null; } }
-        else if (nav && !a.boat && !a._floor && d2D > 0.25 && ((e.nav && ((e.nav.path && e.nav.path.length) || e.nav.req)) || (d2D > 1.2 && (((e.tick = (e.tick + 1) | 0) & 3) === 0) && !nav.navLineClear(e.px, e.pz, x, z, 0.28)))) {
+        else if (nav && !aquatic && !a._floor && d2D > 0.25 && ((e.nav && ((e.nav.path && e.nav.path.length) || e.nav.req)) || d2D > 4 || (d2D > 1.2 && (((e.tick = (e.tick + 1) | 0) & 3) === 0) && !nav.navLineClear(e.px, e.pz, x, z, 0.28)))) {
           if (!e.nav) e.nav = { x: e.px, z: e.pz, rot: e.yaw }; else { e.nav.x = e.px; e.nav.z = e.pz; }
-          const st = nav.stepNavAgent(e.nav, x, z, groundY(e.px, e.pz), a.cycling ? 5.2 : 2.8, dt, { radius: 0.3, arriveR: 0.35 });
+          const st = nav.stepNavAgent(e.nav, x, z, groundY(e.px, e.pz), a.cycling ? 6.2 : d2D > 4 ? 4.2 : 3.2, dt, { radius: 0.3, arriveR: 0.35 });
           x = st.x; z = st.z; dx = (x - e.px) / Math.max(dt, 1e-3); dz = (z - e.pz) / Math.max(dt, 1e-3); e.kx.v = dx; e.kz.v = dz;
           if (Math.hypot(a._p3[0] - x, a._p3[1] - z) < 0.45) e.nav.path = null;
         } else {
           if (d2D > 4) { e.kx.v = e.kz.v = 0; } else { x = damp(e.px, x, e.kx, T.soft, dt); z = damp(e.pz, z, e.kz, T.soft, dt); }
-          if (nav && !a.boat && !a._floor && d2D <= 4) { const r = nav.resolve(e.px, e.pz, x, z, groundY(x, z), 0.28, groundY); x = r.x; z = r.z; }
+          if (nav && !aquatic && !a._floor && d2D <= 4) { const r = nav.resolve(e.px, e.pz, x, z, groundY(x, z), 0.28, groundY); x = r.x; z = r.z; }
           dx = e.kx.v; dz = e.kz.v;
         }
       }
@@ -191,7 +191,7 @@ export function createTownPeople(ctx, { P, Y_MIN, Y_MAX = 1e9, TOWN_Y, POOL }) {
       let sit = a.cycling || a.boat || a.kind === 'bike' ? 'drive' : a._floor ? 'floor' : false; // floor: ngồi bệt trên cát/cỏ
       // ghế đá: đứng yên gần ghế trống → ngồi; đi tiếp → đứng dậy
       if (moving || sit) { if (e.seat) { e.seat.by = null; e.seat = null; } }
-      else if (!e.seat && doTalk && !a.kind) { const st = seats.find(q => !q.by && Math.hypot(q.x - x, q.z - z) < 2.2); if (st) { st.by = e; e.seat = st; } }
+      else if (!e.seat && doTalk && !a.kind && !(guideState.active && guideState.e === e)) { const st = seats.find(q => !q.by && Math.hypot(q.x - x, q.z - z) < 2.2); if (st) { st.by = e; e.seat = st; } }
       let gx = x + e.ox, gz = z + e.oz, face = null;
       if (e.seat) { sit = 'sit'; gx = e.seat.x; gz = e.seat.z; face = 0; }
       else if (e.spd > 0.25) face = Math.atan2(dx, dz);

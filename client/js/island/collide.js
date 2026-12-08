@@ -128,7 +128,7 @@ export function createCollide(ctx) {
   const solid = m => m && m.visible !== false && !isOutlineMat(m) && !(m.transparent && (m.depthWrite === false || m.opacity < 0.6));
   const sig = o => { const e = o.matrixWorld.elements; return e[0] * 3.1 + e[2] * 5.3 + e[5] * 7.7 + e[12] * 11.3 + e[13] * 13.1 + e[14] * 17.9 + (o.isInstancedMesh ? o.instanceMatrix.version * 19.7 + o.count * 23.3 : 0); };
   function unregister(s) {
-    for (const key of s.b.keys()) { const S = byKey.get(key); if (S) { S.delete(s); if (!S.size) byKey.delete(key); } if (chunks.has(key)) dirty.add(key); }
+    for (const key of s.b.keys()) { const S = byKey.get(key); if (S) { S.delete(s); if (!S.size) byKey.delete(key); } if (chunks.has(key)) { dirty.add(key); invalidateNavChunk(key); } }
     s.b.clear(); s.state = 0; s.ti = 0;
   }
   // InstancedMesh: khoảng cách tới bản sao gần nhất (mesh rải khắp đảo không còn chen trước vật ngay cạnh người chơi)
@@ -185,7 +185,7 @@ export function createCollide(ctx) {
     const until = performance.now() + budget;
     while (performance.now() < until) {
       if (bjob) {   // đang nạp 1 chunk: vẽ lần lượt các nguồn chạm chunk
-        if (bjob.i >= bjob.list.length) { bjob = null; navColVer++; continue; }
+        if (bjob.i >= bjob.list.length) { invalidateNavChunk(bjob.key); bjob = null; continue; }
         const jb = bjob.list[bjob.i]; if (jb.s.state !== 2 || rasterStep(jb, until)) bjob.i++;
         continue;
       }
@@ -198,7 +198,7 @@ export function createCollide(ctx) {
       let key = -1; while (want.length) { const w = want.shift(), k = w % 1e10; if (!chunks.has(k) || dirty.has(k)) { key = k; break; } }
       if (key < 0) return;
       dirty.delete(key); newChunk(key);
-      const S = byKey.get(key); bjob = { i: 0, list: S ? [...S].filter(s => s.state === 2).map(s => ({ s, key, p: 0 })) : [] };
+      const S = byKey.get(key); bjob = { key, i: 0, list: S ? [...S].filter(s => s.state === 2).map(s => ({ s, key, p: 0 })) : [] };
     }
   }
   // ---------- tra cứu ----------
@@ -275,11 +275,64 @@ export function createCollide(ctx) {
   const stats = () => { let n = 0, q = 0, idx = 0; for (const s of src.values()) { if (s.state === 2) n++; else if (s.state === 1) q++; for (const b of s.b.values()) idx += b.length; } return { chunks: chunks.size, sources: n, queued: q, idx, want: want.length, kb: chunks.size * CN * CN * 8 / 1024 | 0 }; };
   // ---------- Đồ thị đi bộ 2 m + A* giới hạn ngân sách (≤ 0,5 ms/lượt qua ctx.idle) ----------
   const NAV_CS = 2, NAV_TN = 16, NAV_K = 4096, NAV_OFF = 2048, NAV_BUDGET = CFG.isMobile ? 0.32 : 0.42;
-  const SUB_OFF = [[0, 0], [0.55, 0], [-0.55, 0], [0, 0.55], [0, -0.55]];
+  const SUB_OFF = [[0.55, 0], [-0.55, 0], [0, 0.55], [0, -0.55]];
   const WL = CFG.island.waterLevel || 0;
   const navTiles = new Map();
   let navLinks = { bridges: [], pads: [], links: [], roads: [] }, lakeBoxes = null, navPerfMs = 0, navPerfN = 0;
-  const setNavLinks = L => { if (L) navLinks = L; navColVer++; };
+  let deckMap = null, deckVer = -1;
+  const setNavLinks = L => { if (L) navLinks = L; deckVer = -1; navColVer++; };
+  function invalidateNavChunk(key) {
+    if (!navTiles.size || key == null || key < 0) return;
+    const ci = Math.floor(key / 65536) - 32768, cj = key % 65536 - 32768;
+    const x0 = ci * CM - 1, z0 = cj * CM - 1, x1 = (ci + 1) * CM + 1, z1 = (cj + 1) * CM + 1, tileM = NAV_CS * NAV_TN;
+    for (let ti = Math.floor(x0 / tileM); ti <= Math.floor(x1 / tileM); ti++) {
+      for (let tj = Math.floor(z0 / tileM); tj <= Math.floor(z1 / tileM); tj++) {
+        const t = navTiles.get((ti + 256) * 512 + (tj + 256));
+        if (t) { t.cells.fill(0); t.sub.fill(0); t.edge.fill(0); }
+      }
+    }
+  }
+  const DECK_CELL = 16;
+  const curDeckVer = () => ((ctx.decks && ctx.decks.length) || 0) * 131 + (((ctx.unify && ctx.unify.bridges && ctx.unify.bridges.decks) || []).length) * 17 + (navLinks.pads ? navLinks.pads.length : 0);
+  function ensureDeckMap() {
+    const dv = curDeckVer();
+    if (deckMap && deckVer === dv) return deckMap;
+    deckVer = dv;
+    deckMap = new Map();
+    const put = q => {
+      const i0 = Math.floor((q.x0 - 1) / DECK_CELL), i1 = Math.floor((q.x1 + 1) / DECK_CELL);
+      const j0 = Math.floor((q.z0 - 1) / DECK_CELL), j1 = Math.floor((q.z1 + 1) / DECK_CELL);
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+        const k = i * 73856 + j; let arr = deckMap.get(k); if (!arr) deckMap.set(k, arr = []); arr.push(q);
+      }
+    };
+    if (ctx.decks) for (const d of ctx.decks) if (d.y >= TOWN_Y - 0.1) put({ kind: 'box', x0: d.x0, x1: d.x1, z0: d.z0, z1: d.z1, y: d.y });
+    const bridges = (ctx.unify && ctx.unify.bridges && ctx.unify.bridges.decks) || [];
+    for (const d of bridges) {
+      const ex = d.A[0] + d.D[0] * d.L, ez = d.A[1] + d.D[1] * d.L;
+      put({ kind: 'bridge', d, x0: Math.min(d.A[0], ex) - d.w - 0.5, x1: Math.max(d.A[0], ex) + d.w + 0.5, z0: Math.min(d.A[1], ez) - d.w - 0.5, z1: Math.max(d.A[1], ez) + d.w + 0.5 });
+    }
+    if (navLinks.pads) for (const p of navLinks.pads) put({ kind: 'pad', x: p.x, z: p.z, y: p.y, x0: p.x - 1.35, x1: p.x + 1.35, z0: p.z - 1.35, z1: p.z + 1.35 });
+    return deckMap;
+  }
+  const decksNear = (x, z) => ensureDeckMap().get(Math.floor(x / DECK_CELL) * 73856 + Math.floor(z / DECK_CELL)) || null;
+  function deckAt(x, z, pad = 0.08) {
+    const arr = decksNear(x, z); if (!arr) return -99;
+    let best = -99;
+    for (const q of arr) {
+      if (q.kind === 'box') {
+        if (x >= q.x0 - pad && x <= q.x1 + pad && z >= q.z0 - pad && z <= q.z1 + pad && q.y > best) best = q.y;
+      } else if (q.kind === 'bridge') {
+        const d = q.d, dx = x - d.A[0], dz = z - d.A[1], t = dx * d.D[0] + dz * d.D[1];
+        if (t >= -0.35 && t <= d.L + 0.35 && Math.abs(dx * d.N[0] + dz * d.N[1]) <= d.w + pad) {
+          const y = d.y(Math.max(0, Math.min(d.L, t))); if (y > best) best = y;
+        }
+      } else if (q.kind === 'pad') {
+        if ((x - q.x) ** 2 + (z - q.z) ** 2 <= (1.35 + pad) ** 2 && q.y > best) best = q.y;
+      }
+    }
+    return best;
+  }
   const getLakes = () => {
     if (lakeBoxes) return lakeBoxes;
     lakeBoxes = [POND, LAKE, LOTUS].map(e => { const [cx, cz] = to3(e.cx, e.cy); return [cx, cz, e.rx * S, e.ry * S]; });
@@ -290,38 +343,29 @@ export function createCollide(ctx) {
     const gEx = ctx.groundExtra ? ctx.groundExtra(x, z, yRef) : -99;
     return { hT, gEx, sup: gEx > hT ? gEx : hT };
   };
-  const inWaterBody = (x, z, gEx) => {
-    if (gEx > TOWN_Y + 0.15) return false;   // cầu gỗ / cầu cao bắc qua hồ vẫn đi được
-    if (lagoonDist(x, z) < 0.6) return true;
+  const inWaterBody = (x, z, gEx, onDeck = false) => {
+    if (onDeck || gEx > TOWN_Y + 0.18 || deckAt(x, z, 0.05) >= TOWN_Y - 0.1) return false;   // cầu gỗ / cầu hồ / cầu cao bắc qua hồ vẫn đi được
+    if (lagoonDist(x, z) < 0.55) return true;
     for (const [cx, cz, rx, rz] of getLakes()) { const dx = (x - cx) / rx, dz = (z - cz) / rz; if (dx * dx + dz * dz < 1.04) return true; }
     return false;
   };
-  const navVer = () => (ctx.colliders ? ctx.colliders.length : 0) * 1000003 + (ctx.boxes ? ctx.boxes.length : 0) * 1009 + (ctx.decks ? ctx.decks.length : 0) * 31 + navColVer * 7;
+  const navVer = () => (ctx.colliders ? ctx.colliders.length : 0) * 1000003 + (ctx.boxes ? ctx.boxes.length : 0) * 1009 + curDeckVer() * 31 + navColVer * 7;
   const navKey = (ni, nj) => (ni + NAV_OFF) * NAV_K + (nj + NAV_OFF);
   const keyToCell = k => { const ni = Math.floor(k / NAV_K) - NAV_OFF, nj = k - (ni + NAV_OFF) * NAV_K - NAV_OFF; return [ni, nj]; };
   function getTile(ti, tj, ver) {
     const k = (ti + 256) * 512 + (tj + 256); let t = navTiles.get(k);
-    if (!t) { t = { cells: new Uint8Array(NAV_TN * NAV_TN), sub: new Uint8Array(NAV_TN * NAV_TN), y: new Float32Array(NAV_TN * NAV_TN), edge: new Uint16Array(NAV_TN * NAV_TN), ver }; navTiles.set(k, t); }
+    if (!t) { t = { cells: new Uint8Array(NAV_TN * NAV_TN), sub: new Uint8Array(NAV_TN * NAV_TN), y: new Float32Array(NAV_TN * NAV_TN), px: new Float32Array(NAV_TN * NAV_TN), pz: new Float32Array(NAV_TN * NAV_TN), edge: new Uint16Array(NAV_TN * NAV_TN), ver }; navTiles.set(k, t); }
     else if (t.ver !== ver) { t.cells.fill(0); t.sub.fill(0); t.edge.fill(0); t.ver = ver; }
     return t;
   }
-  function bridgeSupport(x, z) {
-    const decks = (ctx.unify && ctx.unify.bridges && ctx.unify.bridges.decks) || [];
-    for (const d of decks) {
-      const dx = x - d.A[0], dz = z - d.A[1], t = dx * d.D[0] + dz * d.D[1];
-      if (t < -0.5 || t > d.L + 0.5) continue;
-      if (Math.abs(dx * d.N[0] + dz * d.N[1]) <= d.w + 0.75) return d.y(Math.max(0, Math.min(d.L, t)));
-    }
-    if (ctx.decks) {
-      for (const d of ctx.decks) if (d.y > TOWN_Y + 0.15 && x >= d.x0 - 0.85 && x <= d.x1 + 0.85 && z >= d.z0 - 0.85 && z <= d.z1 + 0.85) return d.y;
-    }
-    return -99;
-  }
-  function walkableSup(x, z, pad = 0.34, light = false) {
+  const bridgeSupport = (x, z) => deckAt(x, z, 0.08);
+  function walkableSup(x, z, pad = 0.32, light = false) {
+    const dk = deckAt(x, z, 0.05);
     let { hT, gEx, sup } = groundAt(x, z, 99);
-    if (sup < WL + 0.15 || inWaterBody(x, z, gEx)) { const by = bridgeSupport(x, z); if (by > WL + 0.15) { gEx = sup = by; } }
-    if (sup < WL + 0.15 || inWaterBody(x, z, gEx)) return -999;
-    if (!light && hT >= gEx - 0.05 && ctx.terrain && ctx.terrain.slopeAt && ctx.terrain.slopeAt(x, z) > 0.95) return -999;
+    if (dk > sup) { gEx = sup = dk; }
+    const onDeck = dk >= TOWN_Y - 0.1;
+    if (sup < WL + 0.15 || inWaterBody(x, z, gEx, onDeck)) return -999;
+    if (!light && !onDeck && hT >= gEx - 0.05 && ctx.terrain && ctx.terrain.slopeAt && ctx.terrain.slopeAt(x, z) > 0.95) return -999;
     if (ctx.grid) {
       const N = ctx.grid.near(x, z);
       for (const c of N.cols) {
@@ -332,22 +376,47 @@ export function createCollide(ctx) {
         if (x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad && (b.top == null || b.top > sup + 0.55) && (b.y0 == null || b.y0 < sup + 1.4)) return -999;
       }
     }
-    if (light ? blocked(x, z, sup, sup) : blockedCircle(x, z, sup, Math.min(0.32, pad * 0.85))) return -999;
+    if (light ? blocked(x, z, sup, sup) : blockedCircle(x, z, sup, Math.min(0.3, pad * 0.85))) return -999;
     return sup;
   }
-  function isPointBlocked(x, z, pad = 0.38) { return walkableSup(x, z, pad) < -998; }
+  function isPointBlocked(x, z, pad = 0.34) { return walkableSup(x, z, pad) < -998; }
   function evalCell(ni, nj, ver = navVer()) {
     const ti = ni >> 4, tj = nj >> 4, t = getTile(ti, tj, ver), idx0 = ((nj & 15) << 4) | (ni & 15);
     const cur = t.cells[idx0]; if (cur) return cur;
-    const cx = (ni + 0.5) * NAV_CS, cz = (nj + 0.5) * NAV_CS;
-    let sup = walkableSup(cx, cz, 0.34), pick = 0;
+    const x0 = ni * NAV_CS, z0 = nj * NAV_CS, x1 = x0 + NAV_CS, z1 = z0 + NAV_CS;
+    const cx = x0 + NAV_CS * 0.5, cz = z0 + NAV_CS * 0.5;
+    let sup = walkableSup(cx, cz, 0.3), px = cx, pz = cz;
     if (sup < -998) {
-      for (let k = 1; k < SUB_OFF.length; k++) {
-        const s = walkableSup(cx + SUB_OFF[k][0], cz + SUB_OFF[k][1], 0.3);
-        if (s > -998) { sup = s; pick = k; break; }
+      // Ưu tiên lấy tâm cầu gỗ / sàn bến / bậc đá giao với ô 2 m (cầu hẹp 1,2–1,8 m vẫn đi xuyên chuẩn)
+      const arr = decksNear(cx, cz);
+      if (arr) {
+        for (const q of arr) {
+          if (q.x1 < x0 || q.x0 > x1 || q.z1 < z0 || q.z0 > z1) continue;
+          let kx = cx, kz = cz;
+          if (q.kind === 'box') {
+            kx = Math.max(x0 + 0.15, Math.min(x1 - 0.15, (Math.max(q.x0, x0) + Math.min(q.x1, x1)) * 0.5));
+            kz = Math.max(z0 + 0.15, Math.min(z1 - 0.15, (Math.max(q.z0, z0) + Math.min(q.z1, z1)) * 0.5));
+          } else if (q.kind === 'bridge') {
+            const d = q.d, tt = Math.max(0, Math.min(d.L, (cx - d.A[0]) * d.D[0] + (cz - d.A[1]) * d.D[1]));
+            kx = Math.max(x0 + 0.1, Math.min(x1 - 0.1, d.A[0] + d.D[0] * tt));
+            kz = Math.max(z0 + 0.1, Math.min(z1 - 0.1, d.A[1] + d.D[1] * tt));
+          } else if (q.kind === 'pad') {
+            kx = q.x; kz = q.z;
+          }
+          const s = walkableSup(kx, kz, 0.2);
+          if (s > -998) { sup = s; px = kx; pz = kz; break; }
+        }
+      }
+      // Không phải nước trống: thử lệch nhẹ ±0,55 m quanh tâm ô (lối cửa lớp, mép hàng rào/cây)
+      if (sup < -998 && (arr || (!inWaterBody(cx, cz, TOWN_Y, false) && (!ctx.terrain || ctx.terrain.heightAt(cx, cz) >= WL + 0.1)))) {
+        for (let k = 0; k < SUB_OFF.length; k++) {
+          const tx = cx + SUB_OFF[k][0], tz = cz + SUB_OFF[k][1];
+          const s = walkableSup(tx, tz, 0.26);
+          if (s > -998) { sup = s; px = tx; pz = tz; break; }
+        }
       }
     }
-    if (sup > -998) { t.y[idx0] = sup; t.sub[idx0] = pick; t.cells[idx0] = 1; }
+    if (sup > -998) { t.y[idx0] = sup; t.px[idx0] = px; t.pz[idx0] = pz; t.cells[idx0] = 1; }
     else t.cells[idx0] = 2;
     return t.cells[idx0];
   }
@@ -355,8 +424,9 @@ export function createCollide(ctx) {
     const t = getTile(ni >> 4, nj >> 4, ver); return t.y[((nj & 15) << 4) | (ni & 15)];
   }
   function cellPos(ni, nj, ver = navVer()) {
-    const t = getTile(ni >> 4, nj >> 4, ver), k = t.sub[((nj & 15) << 4) | (ni & 15)], off = SUB_OFF[k] || SUB_OFF[0];
-    return [(ni + 0.5) * NAV_CS + off[0], (nj + 0.5) * NAV_CS + off[1]];
+    evalCell(ni, nj, ver);
+    const t = getTile(ni >> 4, nj >> 4, ver), i = ((nj & 15) << 4) | (ni & 15);
+    return [t.px[i], t.pz[i]];
   }
   // kiểm tra đoạn thẳng cắt hộp (tránh tường mỏng nằm đúng ranh giới ô 2 m)
   function segHitsBox(x0, z0, x1, z1, b, pad) {
@@ -373,14 +443,16 @@ export function createCollide(ctx) {
     if (evalCell(ni1, nj1, ver) !== 1) return false;
     const y1 = cellY(ni1, nj1, ver);
     if (Math.abs(y1 - y0) > 1.35) return false;
-    if (ni1 !== ni0 && nj1 !== nj0 && evalCell(ni1, nj0, ver) !== 1 && evalCell(ni0, nj1, ver) !== 1) return false;
     const [x0, z0] = cellPos(ni0, nj0, ver), [x1, z1] = cellPos(ni1, nj1, ver);
     const mx = (x0 + x1) * 0.5, mz = (z0 + z1) * 0.5, ym = (y0 + y1) * 0.5;
+    const onDk = deckAt(mx, mz, 0.25) >= TOWN_Y - 0.1;
+    if (ni1 !== ni0 && nj1 !== nj0 && !onDk && (evalCell(ni1, nj0, ver) !== 1 || evalCell(ni0, nj1, ver) !== 1)) return false;
     if (ctx.grid) {
       const boxes = ctx.grid.near(mx, mz).boxes;
-      for (const b of boxes) { if ((b.top == null || b.top > ym + 0.55) && (b.y0 == null || b.y0 < ym + 1.4) && segHitsBox(x0, z0, x1, z1, b, 0.3)) return false; }
+      for (const b of boxes) { if ((b.top == null || b.top > ym + 0.55) && (b.y0 == null || b.y0 < ym + 1.4) && segHitsBox(x0, z0, x1, z1, b, 0.26)) return false; }
     }
-    if (walkableSup(mx, mz, 0.24, true) < -998) return false;
+    if (blocked(mx, mz, ym, ym)) return false;
+    if (!onDk && inWaterBody(mx, mz, TOWN_Y, false)) return false;
     return true;
   }
   function canStepCached(ni0, nj0, y0, d, ver) {
@@ -390,9 +462,9 @@ export function createCollide(ctx) {
     t0.edge[idx0] = m | bit | (ok ? (1 << d) : 0);
     return ok;
   }
-  function navLineClear(x0, z0, x1, z1, pad = 0.35) {
+  function navLineClear(x0, z0, x1, z1, pad = 0.34) {
     const L = Math.hypot(x1 - x0, z1 - z0); if (L > 140) return false;
-    const n = Math.max(2, Math.ceil(L / 0.45)); let prevY = null;
+    const n = Math.max(2, Math.ceil(L / 0.35)); let prevY = null;
     for (let i = 0; i <= n; i++) {
       const t = i / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
       const sup = walkableSup(x, z, pad);
@@ -401,10 +473,10 @@ export function createCollide(ctx) {
     }
     return true;
   }
-  // Kiểm tra ô không bị nhốt trong hốc kín nhỏ (< 18 ô) cạnh nhà/tường rào
+  // Kiểm tra ô không bị nhốt trong hốc kín nhỏ (< 10 ô) cạnh nhà/tường rào
   function pocketEscape(ni, nj, ver, avoidSet) {
     const seen = new Set([navKey(ni, nj)]), q = [[ni, nj]];
-    for (let qi = 0; qi < q.length && seen.size < 18; qi++) {
+    for (let qi = 0; qi < q.length && seen.size < 10; qi++) {
       const [ci, cj] = q[qi], y0 = cellY(ci, cj, ver);
       for (let d = 0; d < 8; d++) {
         const mi = ci + DIRS[d][0], mj = cj + DIRS[d][1], nk = navKey(mi, mj);
@@ -412,7 +484,7 @@ export function createCollide(ctx) {
         seen.add(nk); q.push([mi, mj]);
       }
     }
-    if (seen.size >= 18) return true;
+    if (seen.size >= 10) return true;
     if (avoidSet) for (const k of seen) avoidSet.add(k);
     return false;
   }
@@ -432,7 +504,7 @@ export function createCollide(ctx) {
       }
       if (best) return best;
     }
-    return null;
+    return checkConn ? snapCell(x, z, ver, false) : null;
   }
   function smoothPath(pts) {
     if (pts.length <= 2) return pts.slice(1);
@@ -537,7 +609,7 @@ export function createCollide(ctx) {
     const tok = { cancelled: false, cancel() { this.cancelled = true; } };
     const sched = fn => ctx.idle ? ctx.idle(fn) : setTimeout(fn, 0);
     const nextFrame = fn => typeof requestAnimationFrame === 'function'
-      ? setTimeout(() => { if (!tok.cancelled) sched(fn); }, 0)
+      ? requestAnimationFrame(() => { if (!tok.cancelled) sched(fn); })
       : ctx.yieldFrame ? ctx.yieldFrame().then(() => { if (!tok.cancelled) sched(fn); })
       : setTimeout(() => { if (!tok.cancelled) sched(fn); }, 0);
     const tick = () => {
@@ -556,36 +628,43 @@ export function createCollide(ctx) {
   }
   // Bộ điều khiển chung cho thú cưng / NPC đi theo đường A* + trượt vật cản + tự gỡ kẹt (< 3 s)
   function stepNavAgent(st, tx, tz, y, maxSp, dt, opts = {}) {
-    if (st.x == null) { st.x = opts.x ?? tx; st.z = opts.z ?? tz; st.rot = opts.rot ?? 0; st.sp = 0; st.replanT = 0; st.stuckT = 0; st.pi = 0; st.tx = tx; st.tz = tz; }
+    if (st.x == null) { st.x = opts.x ?? tx; st.z = opts.z ?? tz; }
+    if (st.rot == null) st.rot = opts.rot ?? 0;
+    if (!Number.isFinite(st.sp)) st.sp = 0;
+    if (!Number.isFinite(st.replanT)) st.replanT = 0;
+    if (!Number.isFinite(st.stuckT)) st.stuckT = 0;
+    if (st.pi == null) st.pi = 0;
+    if (st.tx == null) st.tx = tx;
+    if (st.tz == null) st.tz = tz;
     const arriveR = opts.arriveR ?? 0.55, rad = opts.radius ?? 0.32;
     const dxG = tx - st.x, dzG = tz - st.z, distG = Math.hypot(dxG, dzG);
     const goalBlocked = st.path && st.pathFull !== false && st.pi === st.path.length - 1 && distG < 3.6 && (isPointBlocked(tx, tz, rad) || evalCell(Math.floor(tx / NAV_CS), Math.floor(tz / NAV_CS)) !== 1);
     const endDist = st.path && st.pi < st.path.length ? Math.hypot(st.path[st.pi][0] - st.x, st.path[st.pi][1] - st.z) : distG;
-    if (distG <= arriveR || (goalBlocked && (endDist < Math.max(0.95, rad * 2.5) || (st.stuckT || 0) > 0.55))) {
+    if (distG <= arriveR || (goalBlocked && (endDist < Math.max(1.05, rad * 2.5) || (st.stuckT || 0) > 0.55))) {
       if (st.req) { st.req.cancel(); st.req = null; }
       st.sp = 0; st.arrived = true; st.stuckT = 0; st.path = null; return st;
     }
     st.arrived = false;
     st.replanT = Math.max(0, (st.replanT || 0) - dt);
-    const direct = !opts.forcePath && distG < 40 && navLineClear(st.x, st.z, tx, tz, rad);
+    st.directT = Math.max(0, (st.directT || 0) - dt);
+    const tryDirect = !opts.forcePath && distG < 40 && (st.stuckT || 0) < 0.25 && (!st.path || st.directT <= 0);
+    let direct = false;
+    if (tryDirect) { st.directT = 0.25; direct = navLineClear(st.x, st.z, tx, tz, rad); }
     if (direct) {
       if (st.req) { st.req.cancel(); st.req = null; }
       st.path = null; st.pathFull = true; st.pi = 0; st.tx = tx; st.tz = tz;
-    } else {
+    } else if (!st.path || st.pi >= st.path.length || (st.pathFull === false && !st.req) || Math.hypot(tx - (st.tx ?? tx), tz - (st.tz ?? tz)) > 2.5 || (!st.req && st.stuckT > 1.2) || (st.pathFull !== false && st.pi === st.path.length - 1 && endDist < 0.5 && distG > Math.max(3.7, arriveR * 2))) {
       const movedGoal = Math.hypot(tx - (st.tx ?? tx), tz - (st.tz ?? tz)) > 2.5;
-      const atEndNotArrived = st.path && st.pathFull !== false && st.pi === st.path.length - 1 && endDist < 0.5 && distG > Math.max(3.7, arriveR * 2);
-      const needPlan = !st.path || st.pi >= st.path.length || (st.pathFull === false && !st.req) || movedGoal || (!st.req && st.stuckT > 1.35) || atEndNotArrived;
-      if (needPlan && (!st.req || movedGoal) && st.replanT <= 0) {
-        st.replanT = 0.55; st.tx = tx; st.tz = tz;
+      if ((!st.req || movedGoal) && st.replanT <= 0) {
+        st.replanT = 0.45; st.tx = tx; st.tz = tz;
         if (st.req) { st.req.cancel(); st.req = null; }
         const job = initSearch(st.x, st.z, tx, tz, { maxNodes: 4800 });
         if (job.immediate) {
           st.path = job.immediate; st.pathFull = true; st.pi = 0;
-        } else if (stepSearch(job, 0.42)) {
+        } else if (stepSearch(job, NAV_BUDGET)) {
           st.path = buildOut(job, job.gScore.has(job.goalKey) ? job.goalKey : job.bestKey);
           st.pathFull = job.gScore.has(job.goalKey); st.pi = 0;
         } else {
-          // giữ đường hiện có nếu còn, chỉ đặt hint tạm khi chưa có đường; chờ req hoàn thành rồi cập nhật
           const hint = buildOut(job, job.bestKey);
           if (!st.path && hint.length) { st.path = hint; st.pathFull = false; st.pi = 0; }
           st.req = runSearchAsync(job, p => {
@@ -649,6 +728,7 @@ export function createCollide(ctx) {
           let sl = trySlide(st.side);
           if (!sl) { st.side = -st.side; sl = trySlide(st.side); }
           if (sl) { nx = sl[0]; nz = sl[1]; }
+          else if (st.stuckT > 0.85 && !st.req) { st.path = null; st.replanT = 0; }
         }
         if (st.stuckT > 1.2 && st.path && st.pi < st.path.length - 1 && Math.hypot(st.path[st.pi][0] - ox, st.path[st.pi][1] - oz) < 2.2) {
           st.pi++;
