@@ -72,6 +72,19 @@ export function createUnify(ctx) {
     if (ctx.ferry && ctx.ferry.ends) { const [a, b] = [ctx.ferry.ends.main, ctx.ferry.ends.academy]; g.strokeStyle = 'rgba(255,243,214,.85)'; g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(sx(a[0]), sy(a[1])); g.lineTo(sx(b[0]), sy(b[1])); g.stroke(); }
     g.restore();
   });
-  ctx.unify = { wm, links: linkList, bridges: links };
+  // ---------- đồ thị đi bộ (navmesh): cầu bộ hành + bậc đá + đường chính + bến phà/thuyền/tàu ----------
+  function navWaypoints() {
+    const bridges = links.decks.map(d => {
+      const pts = [], n = Math.max(2, Math.ceil(d.L / 13));
+      for (let i = 0; i <= n; i++) { const t = (i / n) * d.L; pts.push([+(d.A[0] + d.D[0] * t).toFixed(1), +(d.A[1] + d.D[1] * t).toFixed(1)]); }
+      return { a: pts[0], b: pts[pts.length - 1], w: d.w, pts };
+    });
+    const pads = links.pads.map(p => ({ x: +((p.x0 + p.x1) / 2).toFixed(1), z: +((p.z0 + p.z1) / 2).toFixed(1), y: p.y }));
+    const roads = RADIALS.map(R => ({ k: R.k, a: [+(R.c * R.r0).toFixed(1), +(R.s * R.r0).toFixed(1)], b: [+(R.c * R.r1).toFixed(1), +(R.s * R.r1).toFixed(1)] }));
+    return { bridges, pads, links: linkList(), roads };
+  }
+  const syncNav = () => ctx.collide && ctx.collide.setNavLinks && ctx.collide.setNavLinks(navWaypoints());
+  syncNav();
+  ctx.unify = { wm, links: linkList, bridges: links, navWaypoints, syncNav };
   return { update: dt => wm.update(dt), wm };
 }

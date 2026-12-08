@@ -7,6 +7,8 @@
 import * as THREE from 'three';
 import { CFG } from './config.js';
 import { isOutlineMat } from './style.js';
+import { S, TOWN_Y, to3, lagoonDist } from './layout.js';
+import { POND, LAKE, LOTUS } from './data/map.js';
 
 export const CS = 0.25;                 // cạnh ô (m)
 const CN = 64, CM = CS * CN, Q = 32;    // ô/chunk · cạnh chunk (16 m) · lượng tử độ cao 1/32 m (Int16)
@@ -177,13 +179,13 @@ export function createCollide(ctx) {
     }
     want.sort((a, b) => a - b);
   }
-  let bjob = null; const pending = [];
-  function newChunk(key) { const a = new Int16Array(CN * CN * 4); for (let i = 0; i < a.length; i += 2) { a[i] = EMPTY_LO; a[i + 1] = EMPTY_HI; } const y0 = Math.round((ctx.player && ctx.player.pos.y) || 0), ch = { a, n: 0, ov: false, y0, ry: (((ctx.player && ctx.player.pos.y) || 0) - y0) * Q }; chunks.set(key, ch); if (key === lastKey) lastCh = ch; return ch; }
+  let bjob = null, navColVer = 0; const pending = [];
+  function newChunk(key) { navColVer++; const a = new Int16Array(CN * CN * 4); for (let i = 0; i < a.length; i += 2) { a[i] = EMPTY_LO; a[i + 1] = EMPTY_HI; } const y0 = Math.round((ctx.player && ctx.player.pos.y) || 0), ch = { a, n: 0, ov: false, y0, ry: (((ctx.player && ctx.player.pos.y) || 0) - y0) * Q }; chunks.set(key, ch); if (key === lastKey) lastCh = ch; return ch; }
   function work(budget) {
     const until = performance.now() + budget;
     while (performance.now() < until) {
       if (bjob) {   // đang nạp 1 chunk: vẽ lần lượt các nguồn chạm chunk
-        if (bjob.i >= bjob.list.length) { bjob = null; continue; }
+        if (bjob.i >= bjob.list.length) { bjob = null; navColVer++; continue; }
         const jb = bjob.list[bjob.i]; if (jb.s.state !== 2 || rasterStep(jb, until)) bjob.i++;
         continue;
       }
@@ -266,8 +268,337 @@ export function createCollide(ctx) {
     work(BUDGET * Math.min(8, Math.max(1, el / 16.7)) * (hot ? 4 : pending.length > 55 ? 3 : 1));   // máy chậm (khung dài): giữ cùng tỉ lệ ≈ 1,5 % thời gian; hàng chờ dài (vừa vào game/vùng mới) ×3 → vật kịp chặn, không đi xuyên
   }
   const stats = () => { let n = 0, q = 0, idx = 0; for (const s of src.values()) { if (s.state === 2) n++; else if (s.state === 1) q++; for (const b of s.b.values()) idx += b.length; } return { chunks: chunks.size, sources: n, queued: q, idx, want: want.length, kb: chunks.size * CN * CN * 8 / 1024 | 0 }; };
+  // ---------- Đồ thị đi bộ 2 m + A* giới hạn ngân sách (≤ 0,5 ms/lượt qua ctx.idle) ----------
+  const NAV_CS = 2, NAV_TN = 16, NAV_K = 4096, NAV_OFF = 2048, NAV_BUDGET = 0.42;
+  const WL = CFG.island.waterLevel || 0;
+  const navTiles = new Map();
+  let navLinks = { bridges: [], pads: [], links: [], roads: [] }, lakeBoxes = null, navPerfMs = 0, navPerfN = 0;
+  const setNavLinks = L => { if (L) navLinks = L; navColVer++; };
+  const getLakes = () => {
+    if (lakeBoxes) return lakeBoxes;
+    lakeBoxes = [POND, LAKE, LOTUS].map(e => { const [cx, cz] = to3(e.cx, e.cy); return [cx, cz, e.rx * S, e.ry * S]; });
+    return lakeBoxes;
+  };
+  const groundAt = (x, z, yRef = 99) => {
+    const hT = ctx.terrain ? ctx.terrain.heightAt(x, z) : 0;
+    const gEx = ctx.groundExtra ? ctx.groundExtra(x, z, yRef) : -99;
+    return { hT, gEx, sup: gEx > hT ? gEx : hT };
+  };
+  const inWaterBody = (x, z, gEx) => {
+    if (gEx > TOWN_Y + 0.15) return false;   // cầu gỗ / cầu cao bắc qua hồ vẫn đi được
+    if (lagoonDist(x, z) < 0.6) return true;
+    for (const [cx, cz, rx, rz] of getLakes()) { const dx = (x - cx) / rx, dz = (z - cz) / rz; if (dx * dx + dz * dz < 1.04) return true; }
+    return false;
+  };
+  const navVer = () => (ctx.colliders ? ctx.colliders.length : 0) * 1000003 + (ctx.boxes ? ctx.boxes.length : 0) * 1009 + (ctx.decks ? ctx.decks.length : 0) * 31 + navColVer * 7;
+  const navKey = (ni, nj) => (ni + NAV_OFF) * NAV_K + (nj + NAV_OFF);
+  const keyToCell = k => { const ni = Math.floor(k / NAV_K) - NAV_OFF, nj = k - (ni + NAV_OFF) * NAV_K - NAV_OFF; return [ni, nj]; };
+  function getTile(ti, tj, ver) {
+    const k = (ti + 256) * 512 + (tj + 256); let t = navTiles.get(k);
+    if (!t) { t = { cells: new Uint8Array(NAV_TN * NAV_TN), y: new Float32Array(NAV_TN * NAV_TN), ver }; navTiles.set(k, t); }
+    else if (t.ver !== ver) { t.cells.fill(0); t.ver = ver; }
+    return t;
+  }
+  function bridgeSupport(x, z) {
+    const decks = (ctx.unify && ctx.unify.bridges && ctx.unify.bridges.decks) || [];
+    for (const d of decks) {
+      const dx = x - d.A[0], dz = z - d.A[1], t = dx * d.D[0] + dz * d.D[1];
+      if (t < -0.5 || t > d.L + 0.5) continue;
+      if (Math.abs(dx * d.N[0] + dz * d.N[1]) <= d.w + 0.75) return d.y(Math.max(0, Math.min(d.L, t)));
+    }
+    if (ctx.decks) {
+      for (const d of ctx.decks) if (d.y > TOWN_Y + 0.15 && x >= d.x0 - 0.85 && x <= d.x1 + 0.85 && z >= d.z0 - 0.85 && z <= d.z1 + 0.85) return d.y;
+    }
+    return -99;
+  }
+  function isPointBlocked(x, z, pad = 0.38) {
+    let { hT, gEx, sup } = groundAt(x, z, 99);
+    if (sup < WL + 0.15) { const by = bridgeSupport(x, z); if (by > WL + 0.15) { gEx = sup = by; } }
+    if (sup < WL + 0.15 || inWaterBody(x, z, gEx)) return true;
+    if (hT >= gEx - 0.05 && ctx.terrain && ctx.terrain.slopeAt && ctx.terrain.slopeAt(x, z) > 0.95) return true;
+    if (ctx.grid) {
+      const N = ctx.grid.near(x, z);
+      for (const c of N.cols) {
+        if (sup > (ctx.terrain ? ctx.terrain.heightAt(c.x, c.z) : 0) + (c.h || 8)) continue;
+        if ((x - c.x) ** 2 + (z - c.z) ** 2 < (c.r + pad) ** 2) return true;
+      }
+      for (const b of N.boxes) {
+        if (x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad && (b.top == null || b.top > sup + 0.55) && (b.y0 == null || b.y0 < sup + 1.4)) return true;
+      }
+    }
+    if (blocked(x, z, sup, sup)) return true;
+    return false;
+  }
+  function evalCell(ni, nj, ver = navVer()) {
+    const ti = ni >> 4, tj = nj >> 4, t = getTile(ti, tj, ver), idx0 = ((nj & 15) << 4) | (ni & 15);
+    const cur = t.cells[idx0]; if (cur) return cur;
+    const x = (ni + 0.5) * NAV_CS, z = (nj + 0.5) * NAV_CS;
+    let { hT, gEx, sup } = groundAt(x, z, 99);
+    if (sup < WL + 0.15) { const by = bridgeSupport(x, z); if (by > WL + 0.15) { gEx = sup = by; } }
+    let ok = sup >= WL + 0.15 && !inWaterBody(x, z, gEx);
+    if (ok && hT >= gEx - 0.05 && ctx.terrain && ctx.terrain.slopeAt && ctx.terrain.slopeAt(x, z) > 0.95) ok = false;
+    if (ok && ctx.grid) {
+      const N = ctx.grid.near(x, z);
+      for (const c of N.cols) {
+        if (sup > (ctx.terrain ? ctx.terrain.heightAt(c.x, c.z) : 0) + (c.h || 8)) continue;
+        if ((x - c.x) ** 2 + (z - c.z) ** 2 < (c.r + 0.45) ** 2) { ok = false; break; }
+      }
+      if (ok) for (const b of N.boxes) {
+        if (x > b.x0 - 0.35 && x < b.x1 + 0.35 && z > b.z0 - 0.35 && z < b.z1 + 0.35 && (b.top == null || b.top > sup + 0.55) && (b.y0 == null || b.y0 < sup + 1.4)) { ok = false; break; }
+      }
+    }
+    if (ok) {
+      let hits = blocked(x, z, sup, sup) ? 2 : 0;
+      if (hits < 2) { if (blocked(x + 0.45, z, sup, sup)) hits++; if (blocked(x - 0.45, z, sup, sup)) hits++; if (blocked(x, z + 0.45, sup, sup)) hits++; if (blocked(x, z - 0.45, sup, sup)) hits++; }
+      if (hits >= 2) ok = false;
+    }
+    t.y[idx0] = sup; t.cells[idx0] = ok ? 1 : 2;
+    return t.cells[idx0];
+  }
+  function cellY(ni, nj, ver = navVer()) {
+    const t = getTile(ni >> 4, nj >> 4, ver); return t.y[((nj & 15) << 4) | (ni & 15)];
+  }
+  // kiểm tra đoạn thẳng cắt hộp (tránh tường mỏng nằm đúng ranh giới ô 2 m)
+  function segHitsBox(x0, z0, x1, z1, b, pad) {
+    const bx0 = b.x0 - pad, bx1 = b.x1 + pad, bz0 = b.z0 - pad, bz1 = b.z1 + pad;
+    const dx = x1 - x0, dz = z1 - z0;
+    let t0 = 0, t1 = 1;
+    if (Math.abs(dx) < 1e-8) { if (x0 < bx0 || x0 > bx1) return false; }
+    else { const inv = 1 / dx; let a = (bx0 - x0) * inv, c = (bx1 - x0) * inv; if (a > c) { const q = a; a = c; c = q; } t0 = Math.max(t0, a); t1 = Math.min(t1, c); if (t0 > t1) return false; }
+    if (Math.abs(dz) < 1e-8) { if (z0 < bz0 || z0 > bz1) return false; }
+    else { const inv = 1 / dz; let a = (bz0 - z0) * inv, c = (bz1 - z0) * inv; if (a > c) { const q = a; a = c; c = q; } t0 = Math.max(t0, a); t1 = Math.min(t1, c); if (t0 > t1) return false; }
+    return t0 <= t1;
+  }
+  function canStep(ni0, nj0, y0, ni1, nj1, ver) {
+    if (evalCell(ni1, nj1, ver) !== 1) return false;
+    const y1 = cellY(ni1, nj1, ver);
+    if (Math.abs(y1 - y0) > 1.35) return false;
+    if (ni1 !== ni0 && nj1 !== nj0 && (evalCell(ni1, nj0, ver) !== 1 || evalCell(ni0, nj1, ver) !== 1)) return false;
+    const x0 = (ni0 + 0.5) * NAV_CS, z0 = (nj0 + 0.5) * NAV_CS, x1 = (ni1 + 0.5) * NAV_CS, z1 = (nj1 + 0.5) * NAV_CS;
+    const mx = (x0 + x1) * 0.5, mz = (z0 + z1) * 0.5, ym = (y0 + y1) * 0.5;
+    if (ctx.grid) {
+      const boxes = ctx.grid.near(mx, mz).boxes;
+      for (const b of boxes) { if ((b.top == null || b.top > ym + 0.55) && (b.y0 == null || b.y0 < ym + 1.4) && segHitsBox(x0, z0, x1, z1, b, 0.35)) return false; }
+    }
+    if (blocked(mx, mz, ym, ym)) return false;
+    return true;
+  }
+  function navLineClear(x0, z0, x1, z1, pad = 0.35) {
+    const L = Math.hypot(x1 - x0, z1 - z0); if (L > 140) return false;
+    const n = Math.max(2, Math.ceil(L / 0.75)); let prevY = null;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
+      let { hT, gEx, sup } = groundAt(x, z, 99);
+      if (sup < WL + 0.15) { const by = bridgeSupport(x, z); if (by > WL + 0.15) { gEx = sup = by; } }
+      if (sup < WL + 0.15 || inWaterBody(x, z, gEx)) return false;
+      if (prevY !== null && Math.abs(sup - prevY) > 1.15) return false; prevY = sup;
+      if (hT >= gEx - 0.05 && ctx.terrain && ctx.terrain.slopeAt && ctx.terrain.slopeAt(x, z) > 0.95) return false;
+      if (ctx.grid) {
+        const N = ctx.grid.near(x, z);
+        for (const c of N.cols) if (sup <= (ctx.terrain ? ctx.terrain.heightAt(c.x, c.z) : 0) + (c.h || 8) && (x - c.x) ** 2 + (z - c.z) ** 2 < (c.r + pad) ** 2) return false;
+        for (const b of N.boxes) if (x > b.x0 - pad && x < b.x1 + pad && z > b.z0 - pad && z < b.z1 + pad && (b.top == null || b.top > sup + 0.55) && (b.y0 == null || b.y0 < sup + 1.4)) return false;
+      }
+      if (blocked(x, z, sup, sup)) return false;
+    }
+    return true;
+  }
+  function snapCell(x, z, ver) {
+    const i0 = Math.floor(x / NAV_CS), j0 = Math.floor(z / NAV_CS);
+    if (evalCell(i0, j0, ver) === 1) return [i0, j0];
+    let best = null, bd = 1e9;
+    for (let r = 1; r <= 5; r++) {
+      for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+        if (Math.abs(di) !== r && Math.abs(dj) !== r) continue;
+        if (evalCell(i0 + di, j0 + dj, ver) !== 1) continue;
+        const d = (i0 + di + 0.5) * NAV_CS - x, e = (j0 + dj + 0.5) * NAV_CS - z, dd = d * d + e * e;
+        if (dd < bd) { bd = dd; best = [i0 + di, j0 + dj]; }
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+  function smoothPath(pts) {
+    if (pts.length <= 2) return pts.slice(1);
+    const out = []; let i = 0;
+    while (i < pts.length - 1) {
+      let pick = i + 1;
+      for (let j = Math.min(pts.length - 1, i + 12); j > i + 1; j--) {
+        if (navLineClear(pts[i][0], pts[i][1], pts[j][0], pts[j][1], 0.38)) { pick = j; break; }
+      }
+      out.push(pts[pick]); i = pick;
+    }
+    return out;
+  }
+  function heapPush(hF, hK, f, k) {
+    let i = hF.length; hF.push(f); hK.push(k);
+    while (i > 0) { const p = (i - 1) >> 1; if (hF[p] <= f) break; hF[i] = hF[p]; hK[i] = hK[p]; i = p; hF[i] = f; hK[i] = k; }
+  }
+  function heapPop(hF, hK) {
+    const top = hK[0], f = hF.pop(), k = hK.pop(), n = hF.length;
+    if (n > 0) {
+      let i = 0;
+      while (true) {
+        let l = (i << 1) + 1, r = l + 1, m = i;
+        if (l < n && hF[l] < f) m = l;
+        if (r < n && hF[r] < (m === i ? f : hF[m])) m = r;
+        if (m === i) break; hF[i] = hF[m]; hK[i] = hK[m]; i = m;
+      }
+      hF[i] = f; hK[i] = k;
+    }
+    return top;
+  }
+  const DIRS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.4142], [1, -1, 1.4142], [-1, 1, 1.4142], [-1, -1, 1.4142]];
+  function heur(ni, nj, gi, gj) {
+    const dx = Math.abs(ni - gi), dz = Math.abs(nj - gj);
+    return (dx + dz + (Math.SQRT2 - 2) * Math.min(dx, dz)) * 1.001;
+  }
+  function buildOut(job, endKey) {
+    const raw = []; let k = endKey;
+    while (k != null) { const [ni, nj] = keyToCell(k); raw.push([(ni + 0.5) * NAV_CS, (nj + 0.5) * NAV_CS]); k = job.par.get(k); }
+    raw.reverse();
+    raw[0] = [job.x0, job.z0];
+    if (endKey === job.goalKey && !isPointBlocked(job.x1, job.z1, 0.35)) raw[raw.length - 1] = [job.x1, job.z1];
+    return smoothPath(raw);
+  }
+  function initSearch(x0, z0, x1, z1, opts = {}) {
+    const ver = navVer(), s = snapCell(x0, z0, ver), g = snapCell(x1, z1, ver);
+    if (!s || !g) return { immediate: [] };
+    if (s[0] === g[0] && s[1] === g[1]) return { immediate: [[x1, z1]] };
+    if (navLineClear(x0, z0, x1, z1, 0.36)) return { immediate: [[x1, z1]] };
+    const startKey = navKey(s[0], s[1]), goalKey = navKey(g[0], g[1]);
+    const hF = [], hK = [], gScore = new Map(), par = new Map(), closed = new Set();
+    const h0 = heur(s[0], s[1], g[0], g[1]);
+    heapPush(hF, hK, h0, startKey); gScore.set(startKey, 0);
+    return { x0, z0, x1, z1, gi: g[0], gj: g[1], startKey, goalKey, ver, hF, hK, gScore, par, closed, bestKey: startKey, bestH: h0, nodes: 0, maxNodes: opts.maxNodes || 4800, done: false };
+  }
+  function stepSearch(job, budgetMs = NAV_BUDGET) {
+    const t0 = performance.now(), until = t0 + budgetMs; let it = 0;
+    while (job.hK.length && job.nodes < job.maxNodes) {
+      if ((it++ & 7) === 7 && performance.now() >= until) {
+        const dt = performance.now() - t0; navPerfMs += dt; navPerfN++; if (navPerfN > 200) { navPerfMs /= 2; navPerfN /= 2; }
+        return false;
+      }
+      const cur = heapPop(job.hF, job.hK);
+      if (job.closed.has(cur)) continue;
+      if (cur === job.goalKey) { job.done = true; const dt = performance.now() - t0; navPerfMs += dt; navPerfN++; return true; }
+      job.closed.add(cur); job.nodes++;
+      const [ni, nj] = keyToCell(cur), y0 = cellY(ni, nj, job.ver), gCur = job.gScore.get(cur);
+      for (let d = 0; d < 8; d++) {
+        const mi = ni + DIRS[d][0], mj = nj + DIRS[d][1], nk = navKey(mi, mj);
+        if (job.closed.has(nk) || !canStep(ni, nj, y0, mi, mj, job.ver)) continue;
+        const ng = gCur + DIRS[d][2], og = job.gScore.get(nk);
+        if (og === undefined || ng < og) {
+          job.gScore.set(nk, ng); job.par.set(nk, cur);
+          const h = heur(mi, mj, job.gi, job.gj);
+          if (h < job.bestH) { job.bestH = h; job.bestKey = nk; }
+          heapPush(job.hF, job.hK, ng + h, nk);
+        }
+      }
+    }
+    job.done = true; const dt = performance.now() - t0; navPerfMs += dt; navPerfN++;
+    return true;
+  }
+  function findPath(x0, z0, x1, z1, opts = {}) {
+    const job = initSearch(x0, z0, x1, z1, opts);
+    if (job.immediate) return opts.onDone ? (opts.onDone(job.immediate), { cancelled: false, cancel() {} }) : job.immediate;
+    if (opts.onDone) return runSearchAsync(job, opts.onDone, opts.budgetMs ?? NAV_BUDGET);
+    stepSearch(job, opts.budgetMs ?? NAV_BUDGET);
+    return buildOut(job, job.done && job.gScore.has(job.goalKey) ? job.goalKey : job.bestKey);
+  }
+  function runSearchAsync(job, onDone, budgetMs = NAV_BUDGET) {
+    const tok = { cancelled: false, cancel() { this.cancelled = true; } };
+    const sched = fn => ctx.idle ? ctx.idle(fn) : setTimeout(fn, 0);
+    const tick = () => {
+      if (tok.cancelled) return;
+      if (stepSearch(job, budgetMs)) {
+        if (!tok.cancelled) onDone(buildOut(job, job.gScore.has(job.goalKey) ? job.goalKey : job.bestKey));
+      } else sched(tick);
+    };
+    sched(tick);
+    return tok;
+  }
+  function requestPath(x0, z0, x1, z1, onDone, opts = {}) {
+    const job = initSearch(x0, z0, x1, z1, opts);
+    if (job.immediate) { onDone(job.immediate); return { cancelled: false, cancel() {} }; }
+    return runSearchAsync(job, onDone, Math.min(NAV_BUDGET, opts.budgetMs ?? NAV_BUDGET));
+  }
+  // Bộ điều khiển chung cho thú cưng / NPC đi theo đường A* + trượt vật cản + tự gỡ kẹt (< 3 s)
+  function stepNavAgent(st, tx, tz, y, maxSp, dt, opts = {}) {
+    if (st.x == null) { st.x = opts.x ?? tx; st.z = opts.z ?? tz; st.rot = opts.rot ?? 0; st.sp = 0; st.replanT = 0; st.stuckT = 0; st.pi = 0; st.tx = tx; st.tz = tz; }
+    const arriveR = opts.arriveR ?? 0.55, rad = opts.radius ?? 0.32;
+    const dxG = tx - st.x, dzG = tz - st.z, distG = Math.hypot(dxG, dzG);
+    if (distG <= arriveR || (st.path && st.pi === st.path.length - 1 && distG < 2.2 && isPointBlocked(tx, tz, rad) && Math.hypot(st.path[st.pi][0] - st.x, st.path[st.pi][1] - st.z) < 0.45)) {
+      st.sp = 0; st.arrived = true; st.stuckT = 0; st.path = null; return st;
+    }
+    st.arrived = false;
+    st.replanT = Math.max(0, (st.replanT || 0) - dt);
+    const direct = !opts.forcePath && distG < 40 && navLineClear(st.x, st.z, tx, tz, rad);
+    if (direct) {
+      if (st.req) { st.req.cancel(); st.req = null; }
+      st.path = null; st.pi = 0; st.tx = tx; st.tz = tz;
+    } else {
+      const movedGoal = Math.hypot(tx - (st.tx ?? tx), tz - (st.tz ?? tz)) > 2.0;
+      if ((!st.path || st.pi >= st.path.length || movedGoal || st.stuckT > 0.6) && st.replanT <= 0) {
+        st.replanT = 0.55; st.tx = tx; st.tz = tz;
+        if (st.req) st.req.cancel();
+        if (!st.path) { const quick = findPath(st.x, st.z, tx, tz, { budgetMs: 0.35, maxNodes: 1600 }); if (quick.length) { st.path = quick; st.pi = 0; } }
+        st.req = requestPath(st.x, st.z, tx, tz, p => { st.req = null; if (p && p.length) { st.path = p; st.pi = 0; } });
+      }
+    }
+    let wx = tx, wz = tz;
+    if (st.path && st.pi < st.path.length) {
+      while (st.pi < st.path.length - 1 && Math.hypot(st.path[st.pi][0] - st.x, st.path[st.pi][1] - st.z) < Math.max(0.75, rad * 2.2)) st.pi++;
+      wx = st.path[st.pi][0]; wz = st.path[st.pi][1];
+    }
+    const dx = wx - st.x, dz = wz - st.z, L = Math.hypot(dx, dz);
+    const want = L > 0.05 ? Math.min(maxSp, Math.max(1.2, L * 2.2)) : 0;
+    st.sp += (want - st.sp) * Math.min(1, dt * 6);
+    if (L > 1e-4 && st.sp > 0.02) {
+      const wantRot = Math.atan2(dx, dz), dr = ((wantRot - st.rot + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      st.rot += dr * Math.min(1, dt * 9);
+      const stepD = Math.min(L, st.sp * dt), ox = st.x, oz = st.z;
+      let nx = ox + (dx / L) * stepD, nz = oz + (dz / L) * stepD;
+      const supFn = (xx, zz) => groundAt(xx, zz, y).sup;
+      if (ctx.grid) {
+        const N = ctx.grid.near(nx, nz);
+        for (const c of N.cols) {
+          if (y > (ctx.terrain ? ctx.terrain.heightAt(c.x, c.z) : 0) + (c.h || 8)) continue;
+          const cx = nx - c.x, cz = nz - c.z, rr = c.r + rad, d2 = cx * cx + cz * cz;
+          if (d2 < rr * rr) { const d = Math.sqrt(d2) || 1e-3; nx = c.x + (cx / d) * rr; nz = c.z + (cz / d) * rr; }
+        }
+        for (const b of N.boxes) {
+          if (nx < b.x0 - rad || nx > b.x1 + rad || nz < b.z0 - rad || nz > b.z1 + rad || (b.top != null && b.top <= y + 0.55)) continue;
+          const inX = ox > b.x0 - rad && ox < b.x1 + rad, inZ = oz > b.z0 - rad && oz < b.z1 + rad;
+          if (!inX) nx = ox < b.x0 ? b.x0 - rad : b.x1 + rad;
+          else if (!inZ) nz = oz < b.z0 ? b.z0 - rad : b.z1 + rad;
+          else { const a = [nx - (b.x0 - rad), (b.x1 + rad) - nx, nz - (b.z0 - rad), (b.z1 + rad) - nz]; const s = a.indexOf(Math.min(...a)); if (s === 0) nx = b.x0 - rad; else if (s === 1) nx = b.x1 + rad; else if (s === 2) nz = b.z0 - rad; else nz = b.z1 + rad; }
+        }
+      }
+      const r = resolve(ox, oz, nx, nz, y, rad, supFn); nx = r.x; nz = r.z;
+      const gAfter = groundAt(nx, nz, y);
+      if (gAfter.sup < WL + 0.1 || inWaterBody(nx, nz, gAfter.gEx)) { nx = ox; nz = oz; }
+      const moved = Math.hypot(nx - ox, nz - oz);
+      if (moved < stepD * 0.18 && dt > 0) {
+        st.stuckT = (st.stuckT || 0) + dt;
+        // lách nhẹ theo tiếp tuyến khi vừa chạm góc vật cản
+        if (st.stuckT > 0.25 && st.stuckT < 1.8) {
+          const tx1 = ox + (-dz / L) * stepD * 0.7, tz1 = oz + (dx / L) * stepD * 0.7;
+          if (!isPointBlocked(tx1, tz1, rad)) { nx = tx1; nz = tz1; }
+          else { const tx2 = ox + (dz / L) * stepD * 0.7, tz2 = oz + (-dx / L) * stepD * 0.7; if (!isPointBlocked(tx2, tz2, rad)) { nx = tx2; nz = tz2; } }
+        }
+        // kẹt > 1,8 s (< 3 s): nhích sang ô đi được tiếp theo trên đường A*
+        if (st.stuckT > 1.8 && st.path && st.pi < st.path.length) {
+          nx = st.path[st.pi][0]; nz = st.path[st.pi][1]; st.pi++; st.stuckT = 0;
+        }
+      } else st.stuckT = Math.max(0, (st.stuckT || 0) - dt * 2);
+      st.x = nx; st.z = nz;
+    }
+    return st;
+  }
+  const navStats = () => ({ tiles: navTiles.size, avgMs: navPerfN ? +(navPerfMs / navPerfN).toFixed(3) : 0, links: navLinks });
+  const nav = ctx.nav = { findPath, requestPath, navLineClear, navWalkable: (x, z) => !isPointBlocked(x, z, 0.35), navBlocked: isPointBlocked, stepNavAgent, setNavLinks, stats: navStats };
   // gỡ lỗi: nguồn nào đang chiếm chunk chứa (x, z) (tên, cha, số lần đổi)
   const srcAt = (x, z) => [...(byKey.get(ck(Math.floor(x / CM), Math.floor(z / CM))) || [])].map(s => { const e = s.o.matrixWorld.elements, bs = s.o.geometry.boundingSphere; return [s.o.name || s.o.type, s.o.parent && s.o.parent.name, s.o.isInstancedMesh ? s.o.count : 'm', bs ? +(Math.hypot(e[12] + bs.center.x - x, e[14] + bs.center.z - z) - bs.radius).toFixed(1) : null]; }).filter(r => r[3] === null || r[3] < 3);
   const debugSrc = o => { const s = src.get(o); return s ? { state: s.state, moves: s.moves, keys: s.b.size, dead: dead.has(o) } : { none: true, dead: dead.has(o) }; };
-  return { srcAt, debugSrc, update, warm, resolve, blocked, camClear, stats, scan, work, plan, cellAt, idx, CS, LOW, HEAD, get cb() { return CB; } };   // cb: gốc độ cao chunk của lần cellAt gần nhất (ô lưu độ cao tương đối)
+  return { srcAt, debugSrc, update, warm, resolve, blocked, camClear, stats, scan, work, plan, cellAt, idx, CS, LOW, HEAD, get cb() { return CB; }, findPath, requestPath, navLineClear, navBlocked: isPointBlocked, navWalkable: nav.navWalkable, stepNavAgent, setNavLinks, navStats };   // cb: gốc độ cao chunk của lần cellAt gần nhất (ô lưu độ cao tương đối)
 }
