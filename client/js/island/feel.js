@@ -123,9 +123,14 @@ body.fxFly #hudBar,body.fxFly #hudPill,body.fxFly #hudPanel,body.fxFly #bAct,bod
     if (ctx.freeCam || ctx.photoMode || ctx.mgActive || ctx.indoor || ctx.mapOpen || ctx.intro?.open || ctx.opening?.active || ctx.story?.cut || (ctx.trailer && ctx.trailer.ready) || ctx.aircraft?.flying || ctx.chute?.active || document.body.classList.contains('rs-modal') || document.body.classList.contains('st-cut')) return null;
     return flyTarget(name);
   };
+  const swallowNextClick = () => {
+    const eat = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+    addEventListener('click', eat, { capture: true, once: true });
+    setTimeout(() => removeEventListener('click', eat, true), 400);
+  };
   const onSkipKey = e => { if (!fly || e.repeat) return; e.preventDefault(); e.stopImmediatePropagation(); stopFly(true); };
-  const onSkipPtr = e => { if (!fly) return; e.preventDefault(); e.stopPropagation(); stopFly(true); };
-  const onSkipTouch = e => { if (!fly) return; if (e.cancelable) e.preventDefault(); e.stopPropagation(); stopFly(true); };
+  const onSkipPtr = e => { if (!fly) return; e.preventDefault(); e.stopPropagation(); swallowNextClick(); stopFly(true); };
+  const onSkipTouch = e => { if (!fly) return; if (e.cancelable) e.preventDefault(); e.stopPropagation(); swallowNextClick(); stopFly(true); };
   skipBtn.onclick = e => { e.stopPropagation(); stopFly(true); };
   function stopFly(skipped) {
     if (!fly) return;
