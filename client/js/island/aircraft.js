@@ -232,9 +232,15 @@ export function createAircraft(ctx) {
   const planes = [];
   // 3 máy bay đỗ ở sân đỗ: người chơi chọn để bay
   // 3 máy bay bánh xe + 1 thủy phi cơ Hải Âu (phao: đáp được cả trên mặt biển)
+  const syncPlaneCol = (pl, on) => {
+    if (!ctx.colliders) return;
+    if (pl._col) { const i = ctx.colliders.indexOf(pl._col); if (i >= 0) ctx.colliders.splice(i, 1); }
+    if (on) { pl._col = { x: pl.group.position.x, z: pl.group.position.z, r: 4.2 }; ctx.colliders.push(pl._col); }
+  };
   [['chimlua', AIR[0] + 20], ['hoanggia', AIR[0] + 42], ['bacgio', AIR[0] + 64], ['hailau', AIR[0] + 86]].forEach(([k, x], i) => {
     const pl = makePlane(STYLES[k]); pl.group.position.set(x, GY, AIR[1] + 20); pl.yaw = 0; pl.pitch = 0.1; pl.roll = 0;
-    pl.group.rotation.set(-0.1, 0, 0); scene.add(pl.group); pl.parked = true; pl.spin = 0; planes.push(pl);
+    pl.group.rotation.set(-0.1, 0, 0); pl.group.traverse(o => { if (o.isMesh) o.userData.noCollide = true; });
+    scene.add(pl.group); pl.parked = true; pl.spin = 0; planes.push(pl); syncPlaneCol(pl, true);
   });
   // máy bay tự bay vòng quanh bầu trời (có phi công)
   const routes = [   // ghi vào mảng o có sẵn (không tạo mảng mới mỗi khung)
@@ -386,7 +392,7 @@ export function createAircraft(ctx) {
   const inAir = (x, z) => x > AIR[0] && x < AIR[2] && z > AIR[1] && z < AIR[3];
   function board(pl) {
     if (me || player.vehicle) return;
-    if (!fovBack) baseFov = camera.fov - (player.fovK || 0); me = pl; pl.parked = false; yaw = pl.yaw; pitch = 0.1; roll = 0; spd = 0; phase = 'takeoff'; pl._touched = false;
+    if (!fovBack) baseFov = camera.fov - (player.fovK || 0); me = pl; pl.parked = false; syncPlaneCol(pl, false); yaw = pl.yaw; pitch = 0.1; roll = 0; spd = 0; phase = 'takeoff'; pl._touched = false;
     // cất cánh từ đầu Đông đường băng, mũi hướng Tây (vào đảo) → không lao ra mép bản đồ
     if (inAir(pl.group.position.x, pl.group.position.z)) { pl.group.position.set(RWY.x1 - 4, GY, RWY.z); yaw = -Math.PI / 2; ctx.toast('🛫 Ra đường băng... cất cánh về phía đảo!', 2500); }
     else if ((ctx.runways || []).some(r => r.inside(pl.group.position.x, pl.group.position.z))) { const rw = ctx.runways.find(r => r.inside(pl.group.position.x, pl.group.position.z)); pl.group.position.set(rw.start[0], rw.y, rw.start[1]); yaw = rw.yaw; ctx.toast('🛫 Ra ' + rw.name + '... cất cánh!', 2500); }   // đường băng ở đảo khác (academy/index.js)
@@ -400,7 +406,7 @@ export function createAircraft(ctx) {
     setTimeout(() => ctx.toast(ctl + `<br>⭕ Bay xuyên <b>${NR} vòng vàng</b> · 🛬 đáp đúng đường băng để nhận ⭐` + (pl.style.kind === 'sea' ? '<br>🌊 Thủy phi cơ: đáp được cả trên mặt biển!' : ''), 6500), 2600);
   }
   function leave() {
-    const pl = me; if (!pl) return; me = null; phase = 'none'; pl.parked = true; pl.yaw = yaw; pl.pitch = 0.1;
+    const pl = me; if (!pl) return; me = null; phase = 'none'; pl.parked = true; syncPlaneCol(pl, true); pl.yaw = yaw; pl.pitch = 0.1;
     const p = pl.group.position, onWater = ground(p.x, p.z) < W + 0.3;
     if (onWater) pl.group.rotation.set(0, yaw, 0); else { groundTilt(p.x, p.z, yaw); pl.group.rotation.set(-0.1 - GT.p, yaw, GT.r); }
     const rx = -Math.cos(yaw), rz = Math.sin(yaw), x = p.x - rx * 4, z = p.z - rz * 4;
@@ -511,7 +517,7 @@ export function createAircraft(ctx) {
       let tx = ap[0], tz = ap[1], ty = rw.y + 34, ws = 24;
       if (a.stage === 'final') { tx = rw.start[0] + dx * 21; tz = rw.start[1] + dz * 21; const along = (P.x - rw.start[0]) * dx + (P.z - rw.start[1]) * dz; ty = rw.y + Math.max(0, -along) * 0.236; ws = 18; if (along > -2) { a.stage = 'roll'; ctx.sfx && ctx.sfx('land'); } }
       if (a.stage === 'roll') { a.yaw = rw.yaw; a.spd = Math.max(0, a.spd - dt * 6); P.x += dx * a.spd * dt; P.z += dz * a.spd * dt; P.y = rw.y; g.rotation.set(-0.1, a.yaw, 0); a.pl.spin = 20 + a.spd;
-        if (a.spd < 0.5) { a.pl.parked = true; a.pl.yaw = a.yaw; auto.splice(i, 1); } continue; }
+        if (a.spd < 0.5) { a.pl.parked = true; syncPlaneCol(a.pl, true); a.pl.yaw = a.yaw; auto.splice(i, 1); } continue; }
       let d = Math.atan2(tx - P.x, tz - P.z) - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
       const turn = Math.max(-0.9, Math.min(0.9, d * 1.4)); a.yaw += turn * dt; a.roll += (-turn * 0.9 - a.roll) * Math.min(1, dt * 2);
       const floor = Math.max(ground(P.x, P.z), W + 0.2, roofAt(P.x, P.z, 4), ctx.skyTop ? ctx.skyTop(P.x, P.z, 4) : -99);

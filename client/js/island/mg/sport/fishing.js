@@ -298,7 +298,20 @@ function start(ctx, opts = {}) {
 
   const self = {
     update,
-    dispose() { unhook(); inp.dispose(); H.dispose(); unlock(); scene.remove(group); group.traverse(o => { if (o.geometry && !o.geometry.userData.keep) { /* hình cá dùng chung cache */ } if (o.material && o.material !== undefined && o.isLine) o.material.dispose(); }); lineGeo.dispose(); },
+    dispose() {
+      unhook(); inp.dispose(); H.dispose(); unlock(); scene.remove(group);
+      const seen = new Set();
+      group.traverse(o => {
+        if (o.geometry && !o.geometry.userData.keep && !o.geometry.userData.shared) o.geometry.dispose();
+        for (const m of [].concat(o.material || [])) {
+          if (!m || seen.has(m) || (m.userData && m.userData.shared)) continue;
+          seen.add(m);
+          if (m.map && !(m.map.userData && m.map.userData.shared)) m.map.dispose();
+          m.dispose();
+        }
+      });
+      lineGeo.dispose();
+    },
     get state() { return st; }, get zone() { return zone; }, // gỡ lỗi
     _dbg: { water: waterAt, force: id => force = id, cast: p => { power = p; cast(); }, bite: () => { waitT = 0; nibbles = 0; }, fight: () => startFight(), land: () => { dist = 1; }, book: openBook },
   };

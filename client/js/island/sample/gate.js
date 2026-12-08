@@ -41,11 +41,11 @@ const G = {
 const _w = new THREE.Vector3();
 // trụ có rãnh (12 rãnh lõm hình sin, bóng toon tách từng rãnh)
 function fluted(r, h, n = 12) {
-  const g = new THREE.CylinderGeometry(r, r, h, n * 4, 1, true), p = g.attributes.position;
+  const g = new THREE.CylinderGeometry(r, r, h, n * 2, 1, true), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), f = ((Math.atan2(x, z) / (2 * Math.PI)) * n % 1 + 1) % 1, k = 1 - 0.11 * Math.sin(Math.PI * f); p.setX(i, x * k); p.setZ(i, z * k); }
   return g;
 }
-const rbox = (b, w, h, d, x, y0, z, col, rad = 0.08) => b.push(new RoundedBoxGeometry(w, h, d, 2, Math.min(rad, w / 2, h / 2, d / 2) * 0.99), col, x, y0 + h / 2, z);
+const rbox = (b, w, h, d, x, y0, z, col, rad = 0.08) => b.push(new RoundedBoxGeometry(w, h, d, 1, Math.min(rad, w / 2, h / 2, d / 2) * 0.99), col, x, y0 + h / 2, z);
 // cột: đế vuông bo + gờ tròn, thân rãnh, cổ cột, đầu cột loe + bàn đá bo
 function column(b, x, y0, z, r, h) {
   rbox(b, r * 2.9, r * 0.9, r * 2.9, x, y0, z, G.stone2, r * 0.25);
@@ -120,7 +120,7 @@ function archGate({ ctx, scene, meshes, gx, gz, Y, rubikCube }) {
   const bev = 0.14, sh = new THREE.Shape(), r0 = R - bev, xa = A / 2 - bev;
   sh.moveTo(-W / 2 + bev, 0); sh.lineTo(-xa, 0); sh.lineTo(-xa, HS); sh.absarc(0, HS, r0, Math.PI, 0, true); sh.lineTo(xa, 0); sh.lineTo(W / 2 - bev, 0);
   sh.lineTo(W / 2 - bev, HW - bev); sh.lineTo(XC - bev, HW - bev); sh.lineTo(XC - bev, HB - bev); sh.lineTo(-XC + bev, HB - bev); sh.lineTo(-XC + bev, HW - bev); sh.lineTo(-W / 2 + bev, HW - bev); sh.closePath();
-  B.push(new THREE.ExtrudeGeometry(sh, { depth: DEP - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 28 }).translate(0, 0, -(DEP - 2 * bev) / 2), G.stone);
+  B.push(new THREE.ExtrudeGeometry(sh, { depth: DEP - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 1, curveSegments: 16 }).translate(0, 0, -(DEP - 2 * bev) / 2), G.stone);
 
   for (const sz of [1, -1]) {   // mặt trước (sz=1) & sau (sz=-1)
     const fz = sz * F, out = sz > 0 ? 0 : Math.PI;
@@ -190,8 +190,8 @@ function archGate({ ctx, scene, meshes, gx, gz, Y, rubikCube }) {
   Dt.ball(0.16, 0, HB + HU + 0.2, 0, G.gold);
   // bậc thềm thoải hình quạt mở ra quảng trường (3 bậc thấp, bán kính theo φ); nền lòng vòm
   const ST = 0.1, RS3 = [A / 2 * PHI ** 2, A / 2 * PHI, A / 2 + 0.4];
-  RS3.forEach((r, i) => { B.push(new THREE.CylinderGeometry(r, r + 0.06, ST, 48, 1, false, -Math.PI / 2, Math.PI), i % 2 ? G.stone2 : G.light, 0, ST * (i + 0.5), F - 0.02); });
-  [A / 2 + 0.8, A / 2 + 0.4].forEach((r, i) => B.push(new THREE.CylinderGeometry(r, r + 0.06, ST, 40, 1, false, Math.PI / 2, Math.PI), i % 2 ? G.light : G.stone2, 0, ST * (i + 0.5), -F + 0.02));
+  RS3.forEach((r, i) => { B.push(new THREE.CylinderGeometry(r, r + 0.06, ST, 24, 1, false, -Math.PI / 2, Math.PI), i % 2 ? G.stone2 : G.light, 0, ST * (i + 0.5), F - 0.02); });
+  [A / 2 + 0.8, A / 2 + 0.4].forEach((r, i) => B.push(new THREE.CylinderGeometry(r, r + 0.06, ST, 20, 1, false, Math.PI / 2, Math.PI), i % 2 ? G.light : G.stone2, 0, ST * (i + 0.5), -F + 0.02));
   rbox(B, A + 0.1, ST * 3, DEP + 0.1, 0, 0, 0, G.light, 0.04);
 
   // đèn hắt chân 2 trụ chính mặt trước (quay ra sân đón): hộp sắt + mắt sáng trong 2 batch có sẵn; ánh sáng tính trong shader archMat({ wash }) → 0 draw call.
@@ -204,7 +204,6 @@ function archGate({ ctx, scene, meshes, gx, gz, Y, rubikCube }) {
   const mat = toon('#ffffff', { vertexColors: true });
   for (const g of B.geos) { const p = g.attributes.position, c = g.attributes.color; for (let i = 0; i < p.count; i++) { _w.fromBufferAttribute(p, i); const k = 0.78 + 0.22 * Math.min(1, Math.max(0, (_w.y - Y) / (HU * PHI))); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); } }   // AO giả chân tường
   const body = B.mesh(archMat({ ground: Y, wash: true }), true); body.name = 'gate-body';
-  const ol = new THREE.Mesh(body.geometry, softOutline); ol.raycast = () => {}; ol.castShadow = false; body.add(ol);
   const det = Dt.mesh(mat, false); det.name = 'gate-detail';
   const gm = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); GLOW_MATS.push(gm);
   const glow = L.mesh(gm, false); glow.name = 'gate-glow'; glow.receiveShadow = false;

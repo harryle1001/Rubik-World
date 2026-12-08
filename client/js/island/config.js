@@ -5,10 +5,10 @@ export const CFG = {
   isMobile,
   seed: 7,
   quality: {
-    maxPixelRatio: isMobile ? 1.5 : 2,  // điện thoại tối đa 1,5 (màn 2–3x mà vẽ đủ điểm ảnh rất nặng); máy tính 2
-    shadowSize: isMobile ? 1024 : 2048,
+    maxPixelRatio: isMobile ? 1.25 : 1.5, // điện thoại tối đa 1,25; máy tính tối đa 1,5
+    shadowSize: isMobile ? 512 : 1024,
     shadowRange: isMobile ? 34 : 40,   // điện thoại 34 m (Fibonacci): ít vật đổ bóng hơn, bóng nét hơn
-    msaa: isMobile ? 2 : 4,             // khử răng cưa MSAA (điện thoại 2x, máy tính 4x) trong render target hậu kỳ (máy yếu: tự giảm 2 → 0)
+    msaa: isMobile ? 0 : 2,             // máy tính 2x MSAA, điện thoại dùng FXAA trong post.js
     bloom: !isMobile, bloomStrength: 0.18, bloomRadius: 0.382, bloomThreshold: 0.92,  // bloom tinh tế: chỉ đèn/mặt trời toả, bán kính 1/φ² (điện thoại tắt cho mượt)
     vignette: 0.146,                    // 1/φ⁴: viền tối rất nhẹ, không làm mờ
     exposure: 0.86, saturation: 1.618, contrast: 1.146, warmth: 0.015,   // chỉnh màu hậu kỳ (ấm, tươi nhẹ)

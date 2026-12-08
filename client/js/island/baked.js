@@ -46,16 +46,24 @@ function lmMaterial(cache, m, tex, scale) {
   c.customProgramCacheKey = () => 'lm-mul';
   cache.set(m, c); return c;
 }
+const lmCache = new Map();
 async function loadLightmap(zone, meta) {
   if (!meta || !meta.lm || CFG.isMobile || (typeof location !== 'undefined' && /[?&]nolm\b/.test(location.search))) return null;
-  try {
-    const [rj, rb] = await Promise.all([fetch(`/assets/baked/${zone}.lm.json`), fetch(`/assets/baked/${zone}.lm.bin`)]);
-    if (!rj.ok || !rb.ok) return null;
-    const lmMeta = await rj.json(), uv = new Uint16Array(await rb.arrayBuffer());
-    const tex = await new THREE.TextureLoader().loadAsync(`/assets/baked/${zone}-lm.webp`);
-    tex.channel = 1; tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = true; tex.anisotropy = 4;   // UV Blender gốc dưới-trái (không lật v như glTF)
-    return { meta: lmMeta, uv, tex, mats: new Map() };
-  } catch { return null; }
+  if (!lmCache.has(zone)) {
+    lmCache.set(zone, (async () => {
+      try {
+        const [rj, rb] = await Promise.all([fetch(`/assets/baked/${zone}.lm.json`), fetch(`/assets/baked/${zone}.lm.bin`)]);
+        if (!rj.ok || !rb.ok) return null;
+        const lmMeta = await rj.json(), uv = new Uint16Array(await rb.arrayBuffer());
+        const tex = await new THREE.TextureLoader().loadAsync(`/assets/baked/${zone}-lm.webp`);
+        tex.channel = 1; tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = true; tex.anisotropy = 4;   // UV Blender gốc dưới-trái (không lật v như glTF)
+        tex.userData.shared = true;
+        return { meta: lmMeta, uv, tex };
+      } catch { return null; }
+    })());
+  }
+  const base = await lmCache.get(zone);
+  return base ? { meta: base.meta, uv: base.uv, tex: base.tex, mats: new Map() } : null;
 }
 function applyLm(L, key, mesh) {
   const e = L.meta.meshes[key], g = mesh.geometry;

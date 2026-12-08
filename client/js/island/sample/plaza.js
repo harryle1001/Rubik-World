@@ -105,8 +105,8 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
   G.push(annulus(R2, R2 + 0.32, 0, 2 * PI, 0, 96), C.bronze, cx, yP + 0.002, cz);
   G.push(annulus(R1 - 0.2, R1 + 0.2, 0, 2 * PI, 0, 96), C.border, cx, yP + 0.002, cz);
   // khảm hướng dương trong vòng R/φ²: hạt thứ i ở r = c√i, góc i·137,5° — tô đậm 2 họ vòng xoắn 13 và 21 (Fibonacci)
-  { const c = 0.29, i0 = Math.ceil((2.5 / c) ** 2), i1 = Math.floor(((R2 - 0.08) / c) ** 2);
-    G.push(new THREE.CircleGeometry(R2, 64).rotateX(-PI / 2), C.grout, cx, yP - 0.002, cz);
+  { const c = 0.44, i0 = Math.ceil((2.5 / c) ** 2), i1 = Math.floor(((R2 - 0.08) / c) ** 2);
+    G.push(new THREE.CircleGeometry(R2, 40).rotateX(-PI / 2), C.grout, cx, yP - 0.002, cz);
     for (let i = i0; i <= i1; i++) { const r = c * Math.sqrt(i), a = i * GA, col = i % 21 === 0 ? C.gold : i % 13 === 0 ? C.bronze : (i % 2 ? C.mosaic : C.pave2);
       G.push(new THREE.CircleGeometry(c * 0.46, 6).rotateX(-PI / 2), col, cx + r * Math.cos(a), yP + 0.001, cz + r * Math.sin(a), a); } }
 
@@ -134,16 +134,16 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
   // ================= TƯỢNG RUBIK: bệ đá + khối 3×3 =================
   const s = PHI ** 3, q = s / 3, KS = PHI;                 // cạnh khối φ³ ≈ 4,24 m; bệ phóng ×φ
   const pedH = 1.02 * KS, cubeY = yP + pedH + s / 2 + 0.03, PL = pts => pts.map(([r, y]) => [r * KS, yP + y * KS]);
-  S.push(lathe(PL([[2.6 + 0.4, -0.05], [2.6 + 0.4, 0.2], [2.6 + 0.36, 0.24], [2.6, 0.24]]), 72), C.stone2, cx, 0, cz);   // bậc đế
-  S.push(lathe(PL([[2.6, 0.23], [2.56, 0.32], [2.3, 0.38], [2.0, 0.46], [2.0, 0.82], [2.1, 0.88], [2.2, 0.96], [2.2, 1.02], [0, 1.02]]), 64), C.stone, cx, 0, cz);
-  S.push(new THREE.TorusGeometry(2.02 * KS, 0.05, 4, 64).rotateX(PI / 2), C.gold, cx, yP + 0.74 * KS, cz);
-  L.push(new THREE.TorusGeometry(3.0 * KS - 0.1, 0.04, 3, 72).rotateX(PI / 2), C.lantern, cx, yP + 0.25 * KS, cz);      // vòng sáng chân bệ (đêm)
+  S.push(lathe(PL([[2.6 + 0.4, -0.05], [2.6 + 0.4, 0.2], [2.6 + 0.36, 0.24], [2.6, 0.24]]), 40), C.stone2, cx, 0, cz);   // bậc đế
+  S.push(lathe(PL([[2.6, 0.23], [2.56, 0.32], [2.3, 0.38], [2.0, 0.46], [2.0, 0.82], [2.1, 0.88], [2.2, 0.96], [2.2, 1.02], [0, 1.02]]), 36), C.stone, cx, 0, cz);
+  S.push(new THREE.TorusGeometry(2.02 * KS, 0.05, 4, 40).rotateX(PI / 2), C.gold, cx, yP + 0.74 * KS, cz);
+  L.push(new THREE.TorusGeometry(3.0 * KS - 0.1, 0.04, 3, 40).rotateX(PI / 2), C.lantern, cx, yP + 0.25 * KS, cz);      // vòng sáng chân bệ (đêm)
   { const a = PI, [px, pz] = at(2.04 * KS, a); S.box(1.5 * KS, 0.24 * KS, 0.1, px, yP + 0.5 * KS, pz, C.bronze, -a - PI / 2 + PI); }   // bảng đồng nhìn về cây bồ đề
   ctx.colliders.push({ x: cx, z: cz, r: 3.0 * KS });
 
   // khối con bo góc (InstancedMesh, 1 draw call) + miếng dán lõm nhẹ (1 draw call, màu theo instance)
   const cubeGroup = new THREE.Object3D(); cubeGroup.position.set(cx, cubeY, cz); cubeGroup.rotation.y = PI / 4; cubeGroup.updateMatrix();
-  const cubieGeo = new RoundedBoxGeometry(q * 0.97, q * 0.97, q * 0.97, low ? 1 : 2, q * 0.12);
+  const cubieGeo = new RoundedBoxGeometry(q * 0.97, q * 0.97, q * 0.97, 1, q * 0.12);
   const body = new THREE.InstancedMesh(cubieGeo, new THREE.MeshPhongMaterial({ color: '#141218', specular: '#4a4a55', shininess: 70 }), 27);
   // miếng dán: vuông bo góc, tâm lõm vào trong (pháp tuyến nghiêng về tâm để bóng đổ nhẹ trong lòng)
   const stickerGeo = (() => { const sz = q * 0.82, rc = sz * 0.2, N = 4, ring = [];
@@ -282,7 +282,6 @@ export function buildPlaza({ ctx, env, addFoot = () => {} }) {
   const add = (b, m, shadow) => { const me = b.mesh(m, shadow); if (!me) return null; me.name = b.name; plazaRoot.add(me); meshes.push(me); return me; };
   add(G, mat, false); const st = add(S, mat, true); add(F, mat, false); add(L, glow, false);
   applyBaked('plaza', plazaRoot);
-  if (st && !low) { const ol = new THREE.MeshBasicMaterial({ color: '#4a3548', side: THREE.BackSide }); ol.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.022;'); }; const e = new THREE.Mesh(st.geometry, ol); e.raycast = () => {}; e.castShadow = false; e.name = 'plaza-outline'; st.add(e); meshes.push(e); }
   addFoot(cx - PLAZA.R - 1, cz - PLAZA.R - 1, cx + PLAZA.R + 1, cz + PLAZA.R + 1);
   const bodhi = buildBodhi({ ctx, env, hgt }); if (bodhi) meshes.push(...bodhi.meshes);
   ctx.plaza = { meshes, PLAZA, drawCalls: meshes.length };

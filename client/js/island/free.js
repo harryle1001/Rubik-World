@@ -11,6 +11,7 @@ export function freeTex(root) {
       const drop = t => { if (t && t.isTexture && !seen.has(t) && !t.userData.shared && !t.isRenderTargetTexture) { seen.add(t); t.dispose(); } };
       for (const k in m) drop(m[k]);
       if (m.uniforms) for (const k in m.uniforms) drop(m.uniforms[k] && m.uniforms[k].value);
+      if (!m.userData || !m.userData.shared) m.dispose();
     }
   });
 }

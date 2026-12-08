@@ -35,7 +35,7 @@ export function createStory(ctx) {
 #stHud .k{margin-top:3px;font-weight:700;color:#ffe9a8}#stHud .d{font-size:12px;opacity:.85}#stHud .bar{height:5px;border-radius:3px;background:#ffffff33;margin-top:5px;overflow:hidden}#stHud .bar u{display:block;height:100%;background:linear-gradient(90deg,#ff5a4e,#ffd23f,#4cd964,#3aa0ff,#a78bfa)}
 #stHud.go{animation:stP 1.618s ease-in-out infinite}@keyframes stP{50%{box-shadow:0 0 21px #ffd23f}}
 body.rs-modal #stHud,body.mg-on #stHud,body.st-cut #stHud{display:none}
-body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{visibility:hidden}
+body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info,body.st-cut .btns,body.st-cut #joy,body.st-cut #bSpell,body.st-cut #bEmo,body.st-say .btns,body.st-say #bAct,body.st-say #bSpell,body.st-say #bEmo{visibility:hidden;pointer-events:none}
 #stBars::before,#stBars::after{content:'';position:fixed;left:0;right:0;height:8vh;background:#000;z-index:39;transition:transform .618s}#stBars::before{top:0;transform:translateY(-100%)}#stBars::after{bottom:0;transform:translateY(100%)}
 #stBars.on::before,#stBars.on::after{transform:none}
 #stSay{position:fixed;left:50%;bottom:calc(8vh + 13px);transform:translateX(-50%);z-index:40;box-sizing:border-box;width:min(610px,calc(100vw - 26px));background:#fffaf0f5;color:#3a2a1a;border-radius:21px;border:2px solid #f0a23a;padding:13px 13px 8px;font:15px/1.5 system-ui;box-shadow:0 8px 34px #0006;cursor:pointer}
@@ -61,10 +61,12 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
   function say(lines, o = {}) {
     return new Promise(res => {
       let i = 0; const cine = !!o.cine;
+      document.body.classList.add('st-say');
       if (cine) { document.body.classList.add('st-cut'); bars.classList.add('on'); ctx.freeCam = true; const p = player.pos; cut = { t: 0, T: Math.max(8, lines.length * 4.2), target: o.target || [p.x + 10, p.z], yaw: player.cam.yaw, p0: new THREE.Vector3(p.x, p.y, p.z) }; }
       const fz = player.frozen; if (!cine) player.frozen = true;
       const end = () => {
         if (!sayEl) return; sayEl.remove(); sayEl = null; removeEventListener('keydown', key, true); try { speechSynthesis.cancel(); } catch (e) {}
+        document.body.classList.remove('st-say');
         if (cine) { document.body.classList.remove('st-cut'); bars.classList.remove('on'); ctx.freeCam = false; cut = null; } else player.frozen = fz;
         res();
       };

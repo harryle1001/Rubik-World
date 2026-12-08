@@ -83,6 +83,7 @@ import * as THREE from 'three';
 import { PHI, TOWN_Y } from '../layout.js';
 import { gradientMap } from '../style.js';
 import { DetailGrid } from '../decor.js';
+import { freeAll } from '../free.js';
 import { createMeta } from './meta.js';
 import { closeQ } from '../quiz-ui.js';
 import { loadHero, driveHero, emote as emoteHero } from '../characters.js';
@@ -278,7 +279,9 @@ export function createMiniGameHost(ctx) {
     if (!inPlace) root.add(pr);
     api.me = makeActor(pr, () => ctx.player.hero, true); api.actors.push(api.me);
     api.actor = async (kind, o = {}) => {
-      const h = await loadHero(kind, o.height || 1.25, o.look || null); if (!h || !S || S.api !== api) return null;   // thoát trước khi NPC nạp xong
+      const h = await loadHero(kind, o.height || 1.25, o.look || null);
+      if (!h) return null;
+      if (!S || S.api !== api) { h.dispose ? h.dispose() : freeAll(h.model); return null; }   // thoát trước khi NPC nạp xong
       h.npc = true; const g = new THREE.Group(); g.add(h.model); root.add(g); const A = makeActor(g, () => h, false); A.name = o.name; api.actors.push(A); return A;
     };
     return api;
@@ -333,12 +336,18 @@ export function createMiniGameHost(ctx) {
     for (const [t, type, fn, o] of api.listeners) t.removeEventListener(type, fn, o);
     const pr = ctx.player.root; pr.visible = true; if (S.prRoot) { (S.prRoot.parent || scene).add(pr); pr.position.copy(S.prRoot.pos); pr.rotation.y = S.prRoot.rot; }
     scene.remove(api.root);
+    const seenMat = new Set();
     api.root.traverse(o => {
       if (o.isSkinnedMesh) {   // nhân vật dùng chung geometry (cache) → không dispose; nhưng xương (bone texture) + vật liệu chi tiết là riêng từng NPC
         if (o.skeleton && !o.skeleton.__gone) { o.skeleton.__gone = true; o.skeleton.dispose(); }
-        for (const m of [].concat(o.material || [])) if (m && !o.userData.outline && !(m.userData && m.userData.shared) && m.userData && m.userData.blink) m.dispose(); return; }   // VRM: material là mảng
+      }
       if (o.geometry && !(o.geometry.userData && o.geometry.userData.shared)) o.geometry.dispose();
-      for (const m of [].concat(o.material || [])) { if (!m || (m.userData && m.userData.shared)) continue; if (m.map && !(m.map.userData && m.map.userData.shared)) m.map.dispose(); m.dispose(); }
+      for (const m of [].concat(o.material || [])) {
+        if (!m || seenMat.has(m) || (m.userData && m.userData.shared)) continue;
+        seenMat.add(m);
+        for (const k in m) { const t = m[k]; if (t && t.isTexture && !(t.userData && t.userData.shared) && !t.isRenderTargetTexture) t.dispose(); }
+        m.dispose();
+      }
     });
     S.lastCam = { ...api.cam }; S.api = null; S.game = null;
   }

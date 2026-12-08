@@ -115,8 +115,6 @@ export function buildBodhi({ ctx, env, hgt }) {
   const wood = W.mesh(mat, true), can = T.mesh(mat, true), far = F.mesh(mat, false);
   wood.name = 'bodhi-wood'; can.name = 'bodhi-canopy'; far.name = 'bodhi-far';
   const near = new THREE.Group(); near.add(wood, can, leaves);
-  if (!low) { const ol = new THREE.MeshBasicMaterial({ color: '#4a3548', side: THREE.BackSide }); ol.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.025;'); };
-    const e = new THREE.Mesh(wood.geometry, ol); e.raycast = () => {}; e.castShadow = false; e.name = 'bodhi-outline'; near.add(e); }
   const lod = new THREE.LOD(); lod.name = 'bodhi'; lod.addLevel(near, 0); lod.addLevel(far, FIB[9]); scene.add(lod);
   applyBaked('bodhi', lod);
   ctx.colliders.push({ x: X, z: Z, r: 1.25 });   // chỉ thân chặn; rễ nổi thấp đi qua được, lá/tán không chặn

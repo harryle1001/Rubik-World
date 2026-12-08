@@ -150,7 +150,7 @@ export function buildSchoolZone(a) {
       const span = xs[xs.length - 1] - xs[0] + 0.44;
       cbox(b, span + 0.16, 0.1, 0.5, (xs[0] + xs[xs.length - 1]) / 2, HV - 0.24, VD, FC.trim, 0.03); cbox(b, span + 0.36, 0.14, 0.62, (xs[0] + xs[xs.length - 1]) / 2, HV - 0.14, VD, FC.trim, 0.04);
       xs.forEach((u, i) => {
-        column(b, u, VD, ARCH_YS); _v.set(u, 0, VD).applyMatrix4(b.pre); col(_v.x, _v.z, 0.22);
+        column(b, u, VD, ARCH_YS); _v.set(u, 0, VD).applyMatrix4(b.pre); ctx.colliders.push({ x: _v.x, z: _v.z, r: 0.28 });
         if ((i + id.length) % 3 === 0 && Math.abs(u - du) > DOORBAY / 2 + 0.1) vine(d, u, VD + 0.24, ARCH_YS - 0.2, i);
       });
       for (const e of [-1, 1]) b.group(xs[e < 0 ? 0 : xs.length - 1], 0, VD / 2, Math.PI / 2, () => { GR.pre = b.pre; arcadeFront(b, GR, [-VD / 2 + 0.2, VD / 2], ARCH_YS, HV - 0.24, ARCH_R, 0.22, 0.3, 0); });   // vòm đầu hồi hành lang
@@ -371,7 +371,7 @@ export function buildSchoolZone(a) {
   const mat = toon(C.W, { vertexColors: true });
   fakeAO(SB, Y); fakeAO(GB, Y);
   const sg = new THREE.Group(); sg.name = 'zone-school'; scene.add(sg);
-  for (const [bt, shadow, ol] of [[SB, true, true], [GB, true, true], [GR, false, false]]) { const m = bt.mesh(archMat({ ground: Y }), shadow); if (!m) continue; if (ol) outline(m); shadowCells(m); sg.add(m); meshes.push(m); }
+  for (const [bt, shadow] of [[SB, true], [GB, true], [GR, false]]) { const m = bt.mesh(archMat({ ground: Y }), shadow); if (!m) continue; shadowCells(m); sg.add(m); meshes.push(m); }
   applyBaked('zone-school', sg);
   for (const r of roofs) {
     fakeAO(r.b, Y + H - 2);
@@ -395,7 +395,7 @@ export function buildSchoolZone(a) {
     mk(trunk, toon(C.woodD));
     mk(green, toon(C.W), i => [C.leaf, C.leafD, PH('grassD')][i % 3]);
     const rim = mk(red, toon(C.W), i => REDS[i % 3]);
-    const ol = new THREE.InstancedMesh(red, softOutline, phuong.length); ol.instanceMatrix = rim.instanceMatrix; ol.frustumCulled = false; ol.raycast = () => {}; scene.add(ol); meshes.push(ol);
+    void rim;
   }
   for (const [name, list] of Object.entries(kits)) placeKit(scene, name, list, { shadow: false }).then(l => l.forEach(m => { m.name = 'school-kit-' + name; }));
 

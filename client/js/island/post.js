@@ -23,7 +23,7 @@ export function createPost(renderer, scene, camera) {
   const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
   // bloom tính ở nửa độ phân giải (điện thoại 1/4: 5 tầng mờ × 2 lượt rất tốn băng thông)
-  const BD = CFG.isMobile ? 4 : 2;
+  const BD = CFG.isMobile ? 4 : 3;
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / BD, innerHeight / BD), Q.bloomStrength, Q.bloomRadius, Q.bloomThreshold);
   composer.addPass(bloom);
   // bloom lấy điểm sáng → làm mờ rộng: 1 điểm NaN thành cả vùng đen → lọc NaN ngay ở bước lấy điểm sáng

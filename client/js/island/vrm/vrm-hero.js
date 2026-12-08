@@ -91,7 +91,20 @@ export async function loadVrmHero(look = {}, opt = {}) {
     tris: bodyTris + fit.tris, prims, happyUntil: 0, vrmMode: 'full', look: { ...look, base }, fit, isVrm: true, loadMs: 0,
     setHouse: id => { fit.setHouse(id); tint(vrm, { bow: bowOf(id) }); },
     setLook(L) { tint(vrm, { hair: L.hair, eye: L.eye, skin: SKINS[L.skin | 0], bow: L.house ? bowOf(L.house) : null }); if (L.house) fit.setHouse(L.house); Object.assign(hero.look, L); },
-    dispose() { outer.removeFromParent(); mixer.stopAllAction(); vrm.scene.traverse(o => { if (o.isMesh && !o.geometry.userData.shared) { o.geometry.dispose(); } }); for (const me of fit.group) me.geometry.dispose(); },
+    dispose() {
+      outer.removeFromParent(); mixer.stopAllAction();
+      const seen = new Set();
+      outer.traverse(o => {
+        if (o.isSkinnedMesh && o.skeleton && !o.skeleton.__gone) { o.skeleton.__gone = true; o.skeleton.dispose(); }
+        if (o.geometry && o.geometry.isBufferGeometry && !o.geometry.userData.shared) o.geometry.dispose();
+        for (const m of [].concat(o.material || [])) {
+          if (!m || seen.has(m) || (m.userData && m.userData.shared)) continue;
+          seen.add(m);
+          for (const k in m) { const t = m[k]; if (t && t.isTexture && !t.userData.shared && !t.isRenderTargetTexture) t.dispose(); }
+          m.dispose();
+        }
+      });
+    },
     // biểu cảm trong sec giây: 'happy' | 'surprised' | 'sad' | 'angry' | 'calm' (trả lời đúng/sai, chào…)
     feel(name, sec = 1.618) { hero.feelName = FEEL[name] ? name : null; hero.feelUntil = performance.now() + sec * 1000; },
     // mắt nhìn theo điểm (thế giới) — đầu do lookAtTarget (characters.js) xoay; null = nhìn thẳng

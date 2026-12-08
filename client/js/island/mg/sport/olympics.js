@@ -79,9 +79,10 @@ function start(ctx, opts = {}) {
 
   // ---------- Học sinh: đội Đỏ (bạn) + 3 đội bạn ----------
   // R[đội][k]: wrapper (vị trí, hướng) chứa model; người chơi = R[0][0]
-  const R = [[], [], [], []], all = [];
+  const R = [[], [], [], []], all = []; let disposed = false;
   const mk = async (team, k, kind) => {
     const h = await kid(kind, sportLook(team), 1.25);
+    if (disposed) { if (h && h.dispose) h.dispose(); return null; }
     const w = new THREE.Group(); w.add(h.model); scene.add(w); w.visible = false;
     const r = { h, w, team, k, x: 0, z: 0, v: 0, y: 0, ts: 1 }; R[team][k] = r; all.push(r); return r;
   };
@@ -345,7 +346,7 @@ function start(ctx, opts = {}) {
   }
   const self = {
     update,
-    dispose() { ev = null; A.dispose(); H.dispose(); inp.dispose(); unlock(); },
+    dispose() { disposed = true; ev = null; for (const r of all) if (r.h && r.h.dispose) r.h.dispose(); A.dispose(); H.dispose(); inp.dispose(); unlock(); },
     _dbg: { go, menu, get ev() { return evKey; }, R },
   };
   return self;

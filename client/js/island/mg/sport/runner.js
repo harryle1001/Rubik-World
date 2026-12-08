@@ -51,17 +51,17 @@ export function runner(ctx, api, C) {
   const laneX = i => (i - 1) * LANE;
   me.place(0, 0, Math.PI); me.faceTo = Math.PI; if (C.sit) me.sit('sit');
   let ride = null, rideA = null;
-  if (C.ride && /^animal-/.test(C.ride)) anim(world, C.ride, C.rideSize).then(r => { if (!r || !S.live) return; ride = r.obj; rideA = r.anim; rideA.play('Gallop'); });
+  if (C.ride && /^animal-/.test(C.ride)) anim(world, C.ride, C.rideSize).then(r => { if (!r) return; if (!S.live) { r.obj.removeFromParent(); return; } ride = r.obj; rideA = r.anim; rideA.play('Gallop'); });
   else if (C.ride === 'ski') { const b = batch(); for (const x of [-0.16, 0.16]) b.box(0.1, 0.05, 1.7, x, 0, 0, '#e8453c'); ride = b.mesh(); world.add(ride); }
-  else if (C.ride) prop(world, C.ride, { size: C.rideSize, skip: C.skip }).then(r => { if (r && S.live) ride = r; });
+  else if (C.ride) prop(world, C.ride, { size: C.rideSize, skip: C.skip }).then(r => { if (!r) return; if (!S.live) { r.removeFromParent(); return; } ride = r; });
   const rivals = [];
   for (let i = 0; i < C.rivals; i++) {
     const R = { lane: i === 0 ? 0 : 2, d: 0, v: 0, base: C.speed * [0.97, 1.03][i % 2], a: null, ride: null, rideA: null, name: ['Nam', 'Lan', 'Minh'][i] }, rr = C.rivalRides ? C.rivalRides[i] : C.ride;
     rivals.push(R);
     api.actor(KIDS[i], { name: R.name, look: { role: 'student', shirt: ['#e8453c', '#3fa36b'][i], pants: '#2a2f4a' } }).then(a => { if (!a || !S.live) return; R.a = a; a.place(laneX(R.lane), 0, Math.PI); a.pos.y = H; if (C.sit) a.sit('sit'); a.say(pick(['Đua nào!', 'Cố lên!', 'Tớ sẽ thắng!']), 2000); });
-    if (rr && /^animal-/.test(rr)) anim(world, rr, C.rideSize).then(r => { if (!r || !S.live) return; R.ride = r.obj; R.rideA = r.anim; r.anim.play('Gallop'); });
+    if (rr && /^animal-/.test(rr)) anim(world, rr, C.rideSize).then(r => { if (!r) return; if (!S.live) { r.obj.removeFromParent(); return; } R.ride = r.obj; R.rideA = r.anim; r.anim.play('Gallop'); });
     else if (rr === 'ski') { const b = batch(); for (const x of [-0.16, 0.16]) b.box(0.1, 0.05, 1.7, x, 0, 0, '#3d8fd9'); R.ride = b.mesh(); world.add(R.ride); }
-    else if (rr) prop(world, rr, { size: C.rideSize, skip: C.skip }).then(r => { if (r && S.live) R.ride = r; });
+    else if (rr) prop(world, rr, { size: C.rideSize, skip: C.skip }).then(r => { if (!r) return; if (!S.live) { r.removeFromParent(); return; } R.ride = r; });
   }
   api.cam.x = 0; api.cam.y = H + 1.6; api.cam.z = -3.4; api.cam.yaw = 0; api.cam.pitch = 0.48; api.cam.dist = 11;
 
