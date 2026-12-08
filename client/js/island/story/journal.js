@@ -71,13 +71,26 @@ export function createJournal(ctx, { S, save, CHAPTERS, say }) {
   const TABS = [['quest', '📜 Nhiệm vụ'], ['egg', '🔎 Bí mật'], ['bio', '🐾 Sinh vật'], ['know', '🧠 Kiến thức'], ['skill', '🌟 Kỹ năng'], ['title', '🏅 Danh hiệu']];
   function page() {
     const s = S();
-    if (tab === 'quest') return `<h4>🧩 Khối Rubik Pha Lê · ${Math.min(8, s.ch)}/8 mảnh</h4>` + CHAPTERS.map((C, k) => {
+    if (tab === 'quest') {
+      if (ctx.missions) {
+        const ms = ctx.missions.state(), md = ctx.missions.data(), list = ctx.missions.list('chinh');
+        return `<h4>🌈 ${esc(md.ten_cot_truyen || 'Hành trình 5 Chương')} · Chương ${ms.chuong}/5 · Tâm Khối ${ms.suuTam.length}/6</h4>
+          <button class="pri" data-nvopen style="margin-bottom:8px">📜 Mở Bảng Nhiệm Vụ (${ctx.missions.list().filter(x => x.done).length}/${md.nhiem_vu.length})</button>`
+          + (md.chuong_info || []).map(C => {
+            const st = C.chuong < ms.chuong ? 'done' : C.chuong === ms.chuong ? 'cur' : 'lock';
+            const qs = list.filter(x => x.chuong === C.chuong);
+            return `<div class="ch ${st}">${st === 'done' ? '✅' : '⭐'} <b>Chương ${C.chuong}: ${esc(C.ten)}</b>
+              ${st !== 'lock' ? `<ol>${qs.map(q => `<li class="${q.done ? 'ok' : q.id === ms.activeId ? 'now' : ''}">${q.done ? '✓ ' : ''}${esc(q.tieu_de)}</li>`).join('')}</ol>` : ''}</div>`;
+          }).join('');
+      }
+      return `<h4>🧩 Khối Rubik Pha Lê · ${Math.min(8, s.ch)}/8 mảnh</h4>` + CHAPTERS.map((C, k) => {
       const st = k < s.ch ? 'done' : k === s.ch ? 'cur' : 'lock';
       if (st === 'lock') return `<div class="ch lock">🔒 <b>Chương ${C.id}</b> · ???</div>`;
       return `<div class="ch ${st}">${st === 'done' ? '✅' : C.icon} <b>Chương ${C.id}: ${esc(C.name)}</b> · ${esc(C.region)} · <small>${esc(C.subj)}</small>
         ${st === 'cur' ? `<ol>${C.tasks.map((T, i) => `<li class="${i < s.ti ? 'ok' : i === s.ti ? 'now' : ''}">${i < s.ti ? '✓ ' : ''}${esc(T.text)}</li>`).join('')}<li class="${s.ti >= C.tasks.length ? 'now' : ''}">✨ Nhặt ${esc(C.name)}</li></ol>
         <button class="pri" data-replay style="margin-top:5px">🎬 Xem lại đoạn mở đầu</button>` : ''}</div>`;
     }).join('');
+    }
     if (tab === 'egg') { const f = ctx.eggs ? Object.keys(ctx.eggs.found || {}).length : 0, tr = ctx.treasure ? ctx.treasure.opened : 0; return `<h4>🔎 Bí mật đã tìm: ${f}/21</h4><p>21 bí mật giấu khắp đảo: khối Rubik vàng, số π, hoa Fibonacci, cá voi… Sổ bí mật có gợi ý cho từng cái.</p><button class="pri" data-eggs>📖 Mở Sổ bí mật</button><h4>🧰 Kho báu đáy biển: ${tr}/13 rương</h4>`; }
     if (tab === 'bio') { const sea = ls('island.sealife', {}), dex = ls('island.dex', {}), land = Object.values(FAUNA_INFO); const all = [...SPECIES.map(x => ({ id: x.id, n: x.name, i: x.icon, ok: sea[x.id] || dex[x.id] })), ...land.map(x => ({ id: x.id, n: x.name, i: '🐾', ok: dex[x.id] }))]; const k = all.filter(x => x.ok).length;
       return `<h4>🐾 Sinh vật đã gặp: ${k}/${all.length}</h4><div class="grid">${all.map(x => `<div class="${x.ok ? '' : 'no'}"><i>${x.ok ? x.i : '❓'}</i>${x.ok ? esc(x.n) : '???'}</div>`).join('')}</div><p><small>Lặn biển bấm E cạnh sinh vật để ghi Bách khoa biển; trên bờ lại gần con vật (bản đồ 🗺️ › Sổ sinh vật).</small></p>`; }
@@ -108,6 +121,7 @@ export function createJournal(ctx, { S, save, CHAPTERS, say }) {
     if (b.dataset.eggs !== undefined) { close(); ctx.eggs && ctx.eggs.openBook && ctx.eggs.openBook(); return; }
     if (b.dataset.grade !== undefined) { close(); ctx.learn.chooseGrade(() => open('know')); return; }
     if (b.dataset.review !== undefined) { close(); ctx.learn.askSet({ s: ['toan', 'tv', 'kh', 'lsdl', 'ta'], n: 5, need: 3, title: '📔 Ôn tập', ava: '🧠' }).then(r => r.closed || ctx.toast(`🧠 Ôn tập xong: đúng ${r.n}/5 câu!`, 4000)); return; }
+    if (b.dataset.nvopen !== undefined) { close(); ctx.missions && ctx.missions.open(); return; }
     if (b.dataset.replay !== undefined) { close(); const C = CHAPTERS[S().ch]; if (C) say(C.intro, { cine: true }); }
   }
   addEventListener('keydown', e => { if (e.code === 'KeyY' && !e.repeat && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName)) { if (el && !el.hidden) close(); else if (!ctx.player.frozen) open(); } else if (e.code === 'Escape' && el && !el.hidden) close(); });

@@ -64,6 +64,7 @@ import { createTeacherQuiz } from './island/teacher-quiz.js';
 import { createQuests } from './island/quests.js';
 import { createLearn } from './island/learn.js';
 import { createStory } from './island/story/index.js';
+import { createQuestManager } from './island/story/quest-manager.js';
 import { createLessons } from './island/lessons.js';
 import { createSchoolInterior } from './island/school-interior.js';
 import { createPockets } from './island/interiors/pockets.js';
@@ -237,7 +238,8 @@ const schoolInterior = ctx.schoolInterior = createSchoolInterior(ctx); // Toà h
 const pockets = createPockets(ctx), shopIn = createShopInteriors(ctx), homeIn = createHomeInteriors(ctx); createStationHall(ctx); createAirportHall(ctx); // nội thất vào được: tiệm thị trấn, nhà ga, sảnh sân bay (interiors/, docs/arch-school.md)
 const schoolYard = createSchoolYard(ctx); // sân trường: vườn rau học sinh trồng (tưới → thu hoạch ⭐), nhà xe đạp (school-yard.js)
 const lessons = ctx.lessons = createLessons(ctx); // thời khoá biểu 3D + tiết học ngay trong lớp + chip giờ học góc HUD (lessons.js)
-const story = createStory(ctx); // cốt truyện 8 chương "Khối Rubik Pha Lê": nhiệm vụ, dẫn đường, đoạn dẫn chuyện, sổ tay, cấp độ, kỹ năng (story/)
+const story = createStory(ctx); // cốt truyện & sổ tay (story/)
+const missions = createQuestManager(ctx); // hệ nhiệm vụ R3 đọc nhiem-vu.json (chính/phụ/hằng ngày, minimap, cutscene theo vùng)
 registerArts(ctx); // mini game 3D nhóm Mỹ thuật · Thư viện · Thiên văn (mg/arts/)
 registerSport(ctx); // mini game 3D nhóm Thể thao: Olympics, Arcade, Câu cá (mg/sport/)
 registerVisit(ctx); // mini game 3D ghé thăm: Tham quan nhà, BBQ, Trung tâm thương mại, Coach Ru (mg/visit/) — sau registerArts (gắn cửa Nông trại vào garden)
@@ -273,7 +275,7 @@ player.teleport(SPAWN[0], SPAWN[1]); player.pos.y = Math.max(player.pos.y, 1.2);
 }
 document.getElementById('bMenu').onclick = () => school.menu();
 { const m = document.getElementById('moreMenu'), add = (id, t, fn) => { const b = document.createElement('button'); b.id = id; b.textContent = t; b.onclick = fn; m.appendChild(b); };
-  add('bHelp', '❓ Hướng dẫn', () => tutorial.show()); add('bIntro', '🎬 Xem lại clip mở đầu', () => ctx.intro.play()); }
+  add('bQuests', '📜 Nhiệm vụ (N)', () => missions.open()); add('bHelp', '❓ Hướng dẫn', () => tutorial.show()); add('bIntro', '🎬 Xem lại clip mở đầu', () => ctx.intro.play()); }
 
 // Đồ trang trí (Quaternius/Kenney CC0): khu cắm trại, hoa, nấm, gốc cây, pha lê quanh đền (khu I rừng & đền, layout.js)
 {
@@ -372,7 +374,7 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   naturalist.update(dt); // sau player/skyshow: ống nhòm đặt lại camera
   feel.update(dt); juice.update(dt0);
   learn.update();
-  story.update(dt); goals.update(dt); sight.update(dt); rest.update(dt);
+  story.update(dt); missions.update(dt); goals.update(dt); sight.update(dt); rest.update(dt);
   ctx.flushOffer();
   brightness.update();
   tutorial.update(dt);
@@ -410,7 +412,7 @@ let frzT = 0;
 function unfreezeGuard(dt) {
   if (!player.frozen) { frzT = 0; return; }
   if ((frzT += dt) < 1) return; frzT = 0;
-  if (!worldMap.open && !(ctx.trailer && ctx.trailer.ready) && !document.body.classList.contains('rs-modal') && !document.querySelector('#dstWish, #dstBreath, #quiz:not([hidden]), #eggBook:not([hidden]), #townInfo:not([hidden]), #accBox:not([hidden]), #schoolMenu:not([hidden])')) player.frozen = false;
+  if (!worldMap.open && !(ctx.trailer && ctx.trailer.ready) && !document.body.classList.contains('rs-modal') && !document.querySelector('#dstWish, #dstBreath, #quiz:not([hidden]), #eggBook:not([hidden]), #townInfo:not([hidden]), #accBox:not([hidden]), #schoolMenu:not([hidden]), #nvModal:not([hidden]), #nvCutBox')) player.frozen = false;
 }
 
 // ---------- Chất lượng tự động: mức (0..3) + độ phân giải động (logic trong autoq.js) ----------

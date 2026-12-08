@@ -160,7 +160,7 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
   function addRainbow() {
     if (rainbowAdded || !ctx.magic) return; rainbowAdded = true;
     ctx.magic.addSpell({ id: 'rainbow', name: 'Cầu Vồng', icon: '🌈', subjects: ['khoahoc'], learn: 'tách ánh sáng trắng thành 7 màu (đỏ, cam, vàng, lục, lam, chàm, tím).', hint: 'Niệm vào vật bị mất màu.',
-      unlocked: () => S().ch > 4 || (S().ch === 4 && S().ti >= 2),
+      unlocked: () => ctx.missions ? (ctx.missions.state().chuong > 4 || (ctx.missions.isDone && ctx.missions.isDone('ch4-c2'))) : (S().ch > 4 || (S().ch === 4 && S().ti >= 2)),
       cast: api => { api.burst(api.from, api.dir, '#ff6fae', 34, 8, 0.4); api.toast('🌈 <b>Cầu Vồng!</b> Ánh sáng trắng tách thành 7 màu: đỏ, cam, vàng, lục, lam, chàm, tím.', 4000); } });
   }
 
@@ -241,6 +241,7 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
   // ---------- HUD ----------
   let lastHud = '';
   function render() {
+    if (ctx.missions) { hud.hidden = true; return; }
     const s = S(), C = chap(), on = !!(ctx.account && ctx.account.profile) && s.started;
     hud.hidden = !on; ctx.storyNav = null; if (!on) return;   // ctx.storyNav: viên nhiệm vụ gọn + mũi tên (hud-bar.js)
     let h;
@@ -266,6 +267,14 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
     t += dt; camCut(dt);
     const s = S(), C = chap(), T = task(), p = player.pos, logged = !!(ctx.account && ctx.account.profile);
     journal.update(dt);
+    if (ctx.missions) {
+      const mCh = ctx.missions.state().chuong || 1;
+      const G = ctx.post && ctx.post.grade; if (G) { const want = 0.618 + 0.382 * Math.min(5, mCh) / 5; sat += (want - sat) * Math.min(1, dt * 0.618); if (G.uSat.value !== satMine) satBase = G.uSat.value; satMine = G.uSat.value = satBase * sat; }
+      valley.update(dt, mCh >= 5);
+      hud.hidden = true;
+      arrow.visible = dots.visible = beam.visible = shard.visible = npc.visible = boss.group.visible = false;
+      return;
+    }
     // thế giới mất màu: bão hoà = 0,618 + 0,382 × số mảnh / 8 (nhân vào giá trị ambience.js đặt mỗi khung)
     const G = ctx.post && ctx.post.grade; if (G) { const want = !logged || !s.started ? 1 : 0.618 + 0.382 * Math.min(8, s.ch) / 8; sat += (want - sat) * Math.min(1, dt * 0.618); if (G.uSat.value !== satMine) satBase = G.uSat.value; satMine = G.uSat.value = satBase * sat; }
     valley.update(dt, s.ch > 5 || (s.ch === 5 && s.ti >= 1));
@@ -334,7 +343,8 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
   if (ctx.account) ctx.account.onChange(() => { picks.userData.ok = false; boss.placed = false; lastHud = ''; render(); });
 
   const api = ctx.story = {
-    update, say, journal, state: S, start: startChapter, target,
+    update, say, journal, state: S, start: startChapter, addRainbow,
+    target: () => (ctx.missions ? ctx.missions.target() : target()),
     jump(ch, ti = 0) { const s = S(); s.ch = ch; s.ti = ti; s.started = true; boss.placed = false; enterTask(); },   // gỡ lỗi / chụp ảnh
     get busy() { return busy; }, get cut() { return !!cut; },
   };

@@ -1,0 +1,904 @@
+{
+  "phien_ban": "1.0.0",
+  "ten_cot_truyen": "Hành trình Năm Tâm Khối Cầu Vồng",
+  "phi": 1.61803,
+  "fibonacci": [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144],
+  "quy_tac_thiet_ke": {
+    "thoi_gian_chuyen_ms": [162, 262, 424, 686],
+    "co_chu_px": [10, 16, 26, 42, 68],
+    "khoang_cach_px": [6, 10, 16, 26, 42, 68],
+    "phan_bo_thoi_luong": {
+      "mo_phan_tram": 38.2,
+      "than_phan_tram": 61.8,
+      "tong_phut": 144
+    },
+    "duong_cong_thuong": {
+      "he_so_phi": 1.61803,
+      "chinh_xp": [21, 34, 55, 89, 144],
+      "chinh_tien": [13, 21, 34, 55, 89],
+      "phu_xp": [13, 21, 34, 55, 89],
+      "phu_tien": [8, 13, 21, 34, 55],
+      "hang_ngay_goc": { "xp": 21, "tien": 13, "nhan_theo_chuong_phi": true }
+    }
+  },
+  "chuong_info": [
+    {
+      "chuong": 1,
+      "ten": "Bình minh dưới gốc Bồ Đề",
+      "tam_khoi": "tam-khoi-trang",
+      "mau": "#f4f6ff",
+      "phan": "mo",
+      "thoi_luong_phut": 21,
+      "khu_mo_khoa": ["A"],
+      "muc_tieu": "Làm quen thế giới 3D, sửa bảng điện lớp học, giải đố cùng Coach Ru, Cô Hà, Cô Xuân, Minh và ghép Tâm Khối Trắng."
+    },
+    {
+      "chuong": 2,
+      "ten": "Nhịp cầu Sắc màu",
+      "tam_khoi": "tam-khoi-vang",
+      "mau": "#ffd23f",
+      "phan": "mo",
+      "thoi_luong_phut": 34,
+      "khu_mo_khoa": ["B", "C", "D", "snow"],
+      "muc_tieu": "Thu hồi 3 chữ cái M·À·U tại Phố Đà Lạt, đọc hiểu & tính tiền ở Thư viện Tri Thức – Phố mua sắm, ghé Đài thiên văn Khu D và ghép Tâm Khối Vàng."
+    },
+    {
+      "chuong": 3,
+      "ten": "Tiếng gọi Đại dương",
+      "tam_khoi": "tam-khoi-lam",
+      "mau": "#3aa0ff",
+      "phan": "than",
+      "thoi_luong_phut": 21,
+      "khu_mo_khoa": ["H", "E", "K", "lighthouse", "coral"],
+      "muc_tieu": "Học nghề biển tại Làng chài Vịnh Én, mở kho báu đáy biển, thắp sáng Hải đăng Mũi Sóng, lặn ngắm Quần đảo San Hô và ghép Tâm Khối Lam."
+    },
+    {
+      "chuong": 4,
+      "ten": "Khu rừng Biết nói & Tháp Pha Lê",
+      "tam_khoi": "tam-khoi-luc",
+      "mau": "#4cd964",
+      "phan": "than",
+      "thoi_luong_phut": 34,
+      "khu_mo_khoa": ["I", "destiny", "academy", "village"],
+      "muc_tieu": "Giải mật mã Đền Tri Thức, vượt Rừng Thiên Định, đi Tàu Pha Lê tới Học viện Pha Lê học phép Cầu Vồng, đánh thức Rừng Phép Thuật & thăm Làng Cổ Việt Nam để ghép Tâm Khối Lục."
+    },
+    {
+      "chuong": 5,
+      "ten": "Lăng kính Cầu Vồng & Tương lai Xanh",
+      "tam_khoi": "tam-khoi-do",
+      "mau": "#ff5a4e",
+      "phan": "than",
+      "thoi_luong_phut": 34,
+      "khu_mo_khoa": ["F", "future", "astro-top"],
+      "muc_tieu": "Đánh thức Rồng Mây ở Thung lũng Rồng, vận hành năng lượng sạch Thành phố Tương lai, hội tụ Tháp Thiên Văn giúp Bà Mù Màu nhận ra sắc màu tình bạn và hợp nhất Khối Tâm Cầu Vồng."
+    }
+  ],
+  "npc_chinh": [
+    { "id": "coach-ru", "ten": "Coach Ru", "khu": "A", "vai_tro": "Huấn luyện viên Rubik & Dẫn đường" },
+    { "id": "ha", "ten": "Cô Hà", "khu": "A", "vai_tro": "Giáo viên Rubik & Toán" },
+    { "id": "xuan", "ten": "Cô Xuân", "khu": "A", "vai_tro": "Giáo viên Lắp ráp điện & Khoa học" },
+    { "id": "ngoc", "ten": "Cô Ngọc", "khu": "A", "vai_tro": "Ban giám hiệu, dạy Tiếng Việt & Sử–Địa" },
+    { "id": "uyen", "ten": "Mỹ Uyên", "khu": "A", "vai_tro": "Lớp trưởng, Sao đỏ đội trưởng" },
+    { "id": "minh", "ten": "Minh", "khu": "A", "vai_tro": "Bạn học giỏi Toán & Rubik 3D" },
+    { "id": "khang", "ten": "Khang", "khu": "A", "vai_tro": "Đội trưởng bóng đá lớp" },
+    { "id": "co-thu", "ten": "Cô Thư", "khu": "C", "vai_tro": "Thủ thư Thư viện Tri Thức" },
+    { "id": "bac-nam", "ten": "Bác Năm", "khu": "B", "vai_tro": "Chủ Nông trại Đồi thông & Đà Lạt" },
+    { "id": "bac-tu", "ten": "Bác Tư", "khu": "E", "vai_tro": "Ngư dân kỳ cựu Làng chài Vịnh Én" },
+    { "id": "ong-bay", "ten": "Ông Bảy", "khu": "lighthouse", "vai_tro": "Người gác đèn Hải đăng Mũi Sóng" },
+    { "id": "cu-than", "ten": "Cú Thần Pha Lê", "khu": "academy", "vai_tro": "Người giữ Tri thức & Phép thuật" },
+    { "id": "ba-mu-mau", "ten": "Bà Mù Màu", "khu": "academy", "vai_tro": "Hoạ sĩ xám → Hướng dẫn viên Cầu Vồng" }
+  ],
+  "suu_tam": [
+    { "id": "tam-khoi-trang", "ten": "Tâm Khối Trắng", "nhom": "tam-khoi", "chuong": 1, "icon": "⬜" },
+    { "id": "tam-khoi-vang", "ten": "Tâm Khối Vàng", "nhom": "tam-khoi", "chuong": 2, "icon": "🟨" },
+    { "id": "tam-khoi-lam", "ten": "Tâm Khối Lam", "nhom": "tam-khoi", "chuong": 3, "icon": "🟦" },
+    { "id": "tam-khoi-luc", "ten": "Tâm Khối Lục", "nhom": "tam-khoi", "chuong": 4, "icon": "🟩" },
+    { "id": "tam-khoi-do", "ten": "Tâm Khối Đỏ", "nhom": "tam-khoi", "chuong": 5, "icon": "🟥" },
+    { "id": "khoi-tam-cau-vong", "ten": "Khối Tâm Cầu Vồng", "nhom": "hau-truyen", "chuong": 5, "icon": "🌈" }
+  ],
+  "diem_kham_pha": [
+    { "id": "poi-bodhi", "ten": "Cây Bồ Đề Cổ Thụ", "khu": "A", "chuong": 1, "icon": "🌳" },
+    { "id": "poi-rubik-plaza", "ten": "Tượng đài Bùng binh Rubik", "khu": "A", "chuong": 1, "icon": "🧊" },
+    { "id": "poi-school-hall", "ten": "Toà học tập 3 tầng", "khu": "A", "chuong": 1, "icon": "🏫" },
+    { "id": "poi-dalat", "ten": "Phố Đà Lạt & Vườn hoa", "khu": "B", "chuong": 2, "icon": "🌸" },
+    { "id": "poi-snow", "ten": "Đỉnh Núi Tuyết & Đài khí tượng", "khu": "snow", "chuong": 2, "icon": "🏔️" },
+    { "id": "poi-library", "ten": "Thư viện Tri Thức & Phố Mua Sắm", "khu": "C", "chuong": 2, "icon": "📚" },
+    { "id": "poi-observatory-d", "ten": "Vườn Bách Thảo & Đài Thiên Văn Khu D", "khu": "D", "chuong": 2, "icon": "🔭" },
+    { "id": "poi-vinh-en", "ten": "Làng chài Vịnh Én", "khu": "E", "chuong": 3, "icon": "⚓" },
+    { "id": "poi-lighthouse", "ten": "Hải đăng Mũi Sóng", "khu": "lighthouse", "chuong": 3, "icon": "🗼" },
+    { "id": "poi-coral", "ten": "Quần đảo San Hô", "khu": "coral", "chuong": 3, "icon": "🪸" },
+    { "id": "poi-destiny", "ten": "Đền Tri Thức & Cây Thiên Định", "khu": "destiny", "chuong": 4, "icon": "⛩️" },
+    { "id": "poi-academy", "ten": "Lâu đài Pha Lê & Rừng Phép Thuật", "khu": "academy", "chuong": 4, "icon": "🏰" },
+    { "id": "poi-future", "ten": "Thành phố Tương lai", "khu": "future", "chuong": 5, "icon": "🌆" }
+  ],
+  "nhiem_vu": [
+    {
+      "id": "ch1-c1",
+      "chuong": 1,
+      "loai": "chinh",
+      "tieu_de": "Bước chân đầu tiên trên Đảo Rubik",
+      "mo_ta": "Thức giấc dưới gốc Bồ Đề, gặp Coach Ru ở cổng trường và nhặt 3 giọt sáng trắng quanh Bùng binh Rubik.",
+      "khu": "A",
+      "npc": "coach-ru",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": [], "khu_mo_khoa": "A" },
+      "buoc": [
+        { "id": "b1", "kieu": "talk", "mota": "Trò chuyện cùng Coach Ru trước Cổng Trường Rubik", "muc_tieu": "coach-ru", "so_luong": 1, "ban_kinh_m": 8 },
+        { "id": "b2", "kieu": "collect", "mota": "Nhặt 3 giọt sáng trắng quanh Bùng binh Rubik", "muc_tieu": "giot-sang-trang", "so_luong": 3, "ban_kinh_m": 21 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": [] }
+    },
+    {
+      "id": "ch1-c2",
+      "chuong": 1,
+      "loai": "chinh",
+      "tieu_de": "Tiết học hồi sinh",
+      "mo_ta": "Giải đố Toán–Rubik cùng Cô Hà và tìm hộp pin giúp Cô Xuân bật sáng bảng điện Lớp lắp ráp điện.",
+      "khu": "A",
+      "npc": "ha",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": ["ch1-c1"], "khu_mo_khoa": "A" },
+      "buoc": [
+        { "id": "b1", "kieu": "quiz", "mota": "Trả lời đúng 2 câu đố Toán–Rubik của Cô Hà tại Lớp Rubik / Lớp 5A", "muc_tieu": "toan", "so_luong": 2, "ban_kinh_m": 8 },
+        { "id": "b2", "kieu": "collect", "mota": "Tìm hộp pin thất lạc quanh sân trường cho Cô Xuân", "muc_tieu": "hop-pin", "so_luong": 1, "ban_kinh_m": 21 },
+        { "id": "b3", "kieu": "deliver", "mota": "Mang hộp pin về Lớp lắp ráp điện cho Cô Xuân", "muc_tieu": "xuan", "so_luong": 1, "ban_kinh_m": 8 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": ["book"] }
+    },
+    {
+      "id": "ch1-c3",
+      "chuong": 1,
+      "loai": "chinh",
+      "tieu_de": "Đánh thức Tâm Khối Trắng",
+      "mo_ta": "Tới Tượng đài Rubik ở Công viên trí tuệ gặp Minh, giải thử thách lập phương và ghép Tâm Khối Trắng.",
+      "khu": "A",
+      "npc": "minh",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": ["ch1-c2"], "khu_mo_khoa": "A" },
+      "buoc": [
+        { "id": "b1", "kieu": "goto", "mota": "Đi tới Tượng đài Rubik ở Công viên trí tuệ phía Bắc trường", "muc_tieu": "rubikpark", "so_luong": 1, "ban_kinh_m": 13 },
+        { "id": "b2", "kieu": "quiz", "mota": "Giải 2 câu hỏi tư duy Rubik & hình học cùng Minh", "muc_tieu": "toan", "so_luong": 2, "ban_kinh_m": 8 },
+        { "id": "b3", "kieu": "collect", "mota": "Chạm thu hồi Tâm Khối Trắng trên bệ tượng", "muc_tieu": "tam-khoi-trang", "so_luong": 1, "ban_kinh_m": 5 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": ["tam-khoi-trang"] }
+    },
+    {
+      "id": "ch1-p1",
+      "chuong": 1,
+      "loai": "phu",
+      "tieu_de": "Sổ điểm danh của Sao đỏ",
+      "mo_ta": "Giúp Mic mang sổ điểm danh buổi sáng tới Cô Ngọc ở Văn phòng.",
+      "khu": "A",
+      "npc": "mic",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": ["ch1-c1"], "khu_mo_khoa": "A" },
+      "buoc": [
+        { "id": "b1", "kieu": "talk", "mota": "Nhận sổ điểm danh từ Mic ở Khu điểm danh", "muc_tieu": "mic", "so_luong": 1, "ban_kinh_m": 8 },
+        { "id": "b2", "kieu": "deliver", "mota": "Đưa sổ tới Cô Ngọc ở Văn phòng", "muc_tieu": "ngoc", "so_luong": 1, "ban_kinh_m": 8 }
+      ],
+      "thuong": { "xp": 13, "tien": 8, "do": [] }
+    },
+    {
+      "id": "ch1-p2",
+      "chuong": 1,
+      "loai": "phu",
+      "tieu_de": "Cú sút Sân bóng đá",
+      "mo_ta": "Tìm quả bóng thất lạc giúp Khang quanh Sân bóng đá và thử sút bóng.",
+      "khu": "A",
+      "npc": "khang",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": ["ch1-c1"], "khu_mo_khoa": "A" },
+      "buoc": [
+        { "id": "b1", "kieu": "collect", "mota": "Tìm quả bóng quanh Sân bóng đá", "muc_tieu": "qua-bong", "so_luong": 1, "ban_kinh_m": 21 },
+        { "id": "b2", "kieu": "minigame", "mota": "Chơi 1 lượt Bóng đá mini cùng Khang / Anh Tùng", "muc_tieu": "football", "so_luong": 1, "ban_kinh_m": 13 }
+      ],
+      "thuong": { "xp": 13, "tien": 8, "do": [] }
+    },
+    {
+      "id": "ch1-p3",
+      "chuong": 1,
+      "loai": "phu",
+      "tieu_de": "Ngọn gió Vườn cộng đồng",
+      "mo_ta": "Tìm lại chiếc mũ bị gió thổi bay giúp Bách Minh ở Vườn cộng đồng phía Nam.",
+      "khu": "A",
+      "npc": "bminh",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": ["ch1-c1"], "khu_mo_khoa": "A" },
+      "buoc": [
+        { "id": "b1", "kieu": "collect", "mota": "Nhặt lại chiếc mũ ở Vườn cộng đồng phía Nam", "muc_tieu": "cai-mu", "so_luong": 1, "ban_kinh_m": 21 },
+        { "id": "b2", "kieu": "deliver", "mota": "Trả mũ cho bạn Bách Minh", "muc_tieu": "bminh", "so_luong": 1, "ban_kinh_m": 8 }
+      ],
+      "thuong": { "xp": 13, "tien": 8, "do": ["flower"] }
+    },
+    {
+      "id": "ch1-p4",
+      "chuong": 1,
+      "loai": "phu",
+      "tieu_de": "Hành trang tới trường",
+      "mo_ta": "Ghé quầy Cửa hàng trước cổng trường, thử Xe đạp đi học và mua 1 Chong chóng giấy.",
+      "khu": "A",
+      "npc": "coach-ru",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": ["ch1-c1"], "khu_mo_khoa": "A" },
+      "buoc": [
+        { "id": "b1", "kieu": "cond", "mota": "Mở quầy Cửa hàng trước cổng trường và mua Chong chóng giấy", "muc_tieu": "buy:use-chong-chong", "so_luong": 1, "ban_kinh_m": 8 },
+        { "id": "b2", "kieu": "cond", "mota": "Gọi Xe đạp đi học ra chạy thử một đoạn", "muc_tieu": "ride:bike-0", "so_luong": 1, "ban_kinh_m": 13 }
+      ],
+      "thuong": { "xp": 13, "tien": 8, "do": ["use-chong-chong"] }
+    },
+    {
+      "id": "ch1-p5",
+      "chuong": 1,
+      "loai": "phu",
+      "tieu_de": "Bí mật Đồng hồ Mặt Trời",
+      "mo_ta": "Kiểm tra chiếc Đồng hồ Mặt Trời gần cổng trường để khám phá quy luật quay của bóng nắng.",
+      "khu": "A",
+      "npc": "coach-ru",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": ["ch1-c1"], "khu_mo_khoa": "A" },
+      "buoc": [
+        { "id": "b1", "kieu": "goto", "mota": "Tới Đồng hồ Mặt Trời gần cổng Trường Rubik", "muc_tieu": "egg:sundial", "so_luong": 1, "ban_kinh_m": 5 },
+        { "id": "b2", "kieu": "cond", "mota": "Kích hoạt đọc giải thích khoa học về 15° mỗi giờ", "muc_tieu": "egg_found:sundial", "so_luong": 1, "ban_kinh_m": 5 }
+      ],
+      "thuong": { "xp": 13, "tien": 8, "do": [] }
+    },
+
+    {
+      "id": "ch2-c1",
+      "chuong": 2,
+      "loai": "chinh",
+      "tieu_de": "Ba chữ cái trên Phố Đà Lạt",
+      "mo_ta": "Đạp xe lên Khu B gặp Bác Năm ở Nông trại, rồi tìm 3 chữ cái M·À·U bị rơi dọc Phố Đà Lạt.",
+      "khu": "B",
+      "npc": "bac-nam",
+      "dieu_kien": { "chuong_toi_thieu": 2, "truoc_do": ["ch1-c3"], "khu_mo_khoa": "B" },
+      "buoc": [
+        { "id": "b1", "kieu": "talk", "mota": "Gặp Bác Năm tại Nông trại Đồi thông để hỏi tung tích chữ cái", "muc_tieu": "bac-nam", "so_luong": 1, "ban_kinh_m": 8 },
+        { "id": "b2", "kieu": "collect", "mota": "Tìm đủ 3 chữ cái M, À, U dọc Phố nhà Đà Lạt", "muc_tieu": "chu-cai-mau", "so_luong": 3, "ban_kinh_m": 34 }
+      ],
+      "thuong": { "xp": 34, "tien": 21, "do": [] }
+    },
+    {
+      "id": "ch2-c2",
+      "chuong": 2,
+      "loai": "chinh",
+      "tieu_de": "Kho tàng Sách & Phố Mua Sắm",
+      "mo_ta": "Vào Thư viện Tri Thức gặp Cô Thư giải đố Tiếng Việt & Sử–Địa, rồi ghé các tiệm ở Phố mua sắm tập tính tiền.",
+      "khu": "C",
+      "npc": "co-thu",
+      "dieu_kien": { "chuong_toi_thieu": 2, "truoc_do": ["ch2-c1"], "khu_mo_khoa": "C" },
+      "buoc": [
+        { "id": "b1", "kieu": "quiz", "mota": "Trả lời 2 câu Tiếng Việt hoặc Sử–Địa trong Thư viện Tri Thức cùng Cô Thư", "muc_tieu": "tv", "so_luong": 2, "ban_kinh_m": 13 },
+        { "id": "b2", "kieu": "cond", "mota": "Hoàn thành 2 lượt tính tiền ở quầy thu ngân (Sách & Bút, Bánh Ngọt hoặc Siêu Thị Mini)", "muc_tieu": "shop_till", "so_luong": 2, "ban_kinh_m": 13 }
+      ],
+      "thuong": { "xp": 34, "tien": 21, "do": ["scroll"] }
+    },
+    {
+      "id": "ch2-c3",
+      "chuong": 2,
+      "loai": "chinh",
+      "tieu_de": "Tốc độ & Ngôi sao Khu D",
+      "mo_ta": "Thử sức tại Đường đua Rubik Kart hoặc Nhà thi đấu Khu D, rồi tới Đài thiên văn gặp Mỹ Uyên nhận Tâm Khối Vàng.",
+      "khu": "D",
+      "npc": "uyen",
+      "dieu_kien": { "chuong_toi_thieu": 2, "truoc_do": ["ch2-c2"], "khu_mo_khoa": "D" },
+      "buoc": [
+        { "id": "b1", "kieu": "minigame", "mota": "Chơi 1 mini game tại Khu D (Rubik Kart, Bóng rổ hoặc Nhà thi đấu)", "muc_tieu": "kart", "so_luong": 1, "ban_kinh_m": 21 },
+        { "id": "b2", "kieu": "goto", "mota": "Tới Vườn bách thảo & Đài thiên văn Khu D gặp Mỹ Uyên", "muc_tieu": "botanic", "so_luong": 1, "ban_kinh_m": 13 },
+        { "id": "b3", "kieu": "collect", "mota": "Kích hoạt thu hồi Tâm Khối Vàng", "muc_tieu": "tam-khoi-vang", "so_luong": 1, "ban_kinh_m": 5 }
+      ],
+      "thuong": { "xp": 34, "tien": 21, "do": ["tam-khoi-vang"] }
+    },
+    {
+      "id": "ch2-p1",
+      "chuong": 2,
+      "loai": "phu",
+      "tieu_de": "Tấm thiệp của Quân",
+      "mo_ta": "Nhận thiệp chúc mừng từ Quân và mang trao tận tay bạn Minh.",
+      "khu": "C",
+      "npc": "quan",
+      "dieu_kien": { "chuong_toi_thieu": 2, "truoc_do": ["ch2-c1"], "khu_mo_khoa": "C" },
+      "buoc": [
+        { "id": "b1", "kieu": "talk", "mota": "Nhận thiệp sinh nhật từ Quân", "muc_tieu": "quan", "so_luong": 1, "ban_kinh_m": 8 },
+        { "id": "b2", "kieu": "deliver", "mota": "Chuyển thiệp cho Minh", "muc_tieu": "minh", "so_luong": 1, "ban_kinh_m": 8 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": [] }
+    },
+    {
+      "id": "ch2-p2",
+      "chuong": 2,
+      "loai": "phu",
+      "tieu_de": "Bảng màu Hoạ sĩ Nam",
+      "mo_ta": "Giúp Hoạ sĩ Nam ở Góc hoạ sĩ (Khu B) trả lời câu đố pha màu và hái 3 hoa dại.",
+      "khu": "B",
+      "npc": "hoa-si-nam",
+      "dieu_kien": { "chuong_toi_thieu": 2, "truoc_do": ["ch2-c1"], "khu_mo_khoa": "B" },
+      "buoc": [
+        { "id": "b1", "kieu": "quiz", "mota": "Trả lời câu đố pha màu cùng Hoạ sĩ Nam", "muc_tieu": "art", "so_luong": 1, "ban_kinh_m": 8 },
+        { "id": "b2", "kieu": "collect", "mota": "Nhặt 3 bông hoa dại ở Cánh đồng hoa / Vườn Đà Lạt", "muc_tieu": "flower", "so_luong": 3, "ban_kinh_m": 34 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": ["use-but-cau-vong"] }
+    },
+    {
+      "id": "ch2-p3",
+      "chuong": 2,
+      "loai": "phu",
+      "tieu_de": "Bàn cờ Ikigai & Cờ vây",
+      "mo_ta": "Thử sức một ván cờ caro hoặc cờ vây trước Nhà game 2 người Khu C.",
+      "khu": "C",
+      "npc": "ong-sau",
+      "dieu_kien": { "chuong_toi_thieu": 2, "truoc_do": ["ch2-c1"], "khu_mo_khoa": "C" },
+      "buoc": [
+        { "id": "b1", "kieu": "minigame", "mota": "Chơi 1 ván Cờ caro với Bạn Nhi hoặc Cờ vây với Ông Sáu", "muc_tieu": "go", "so_luong": 1, "ban_kinh_m": 13 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": [] }
+    },
+    {
+      "id": "ch2-p4",
+      "chuong": 2,
+      "loai": "phu",
+      "tieu_de": "Trạm khí tượng Đỉnh Tuyết",
+      "mo_ta": "Qua cầu dài phía Bắc tới Núi Tuyết & Đài khí tượng, hoàn thành 3 điểm đo thời tiết.",
+      "khu": "snow",
+      "npc": "co-thu",
+      "dieu_kien": { "chuong_toi_thieu": 2, "truoc_do": ["ch2-c1"], "khu_mo_khoa": "snow" },
+      "buoc": [
+        { "id": "b1", "kieu": "goto", "mota": "Băng qua cầu dài phía Bắc tới Núi Tuyết", "muc_tieu": "snow", "so_luong": 1, "ban_kinh_m": 21 },
+        { "id": "b2", "kieu": "quiz", "mota": "Khám phá & trả lời 3 bảng đo thời tiết (gió, nhiệt độ, tuần hoàn nước)", "muc_tieu": "snow_spots", "so_luong": 3, "ban_kinh_m": 55 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": ["crystal"] }
+    },
+    {
+      "id": "ch2-p5",
+      "chuong": 2,
+      "loai": "phu",
+      "tieu_de": "Tình bạn Phố Học Sinh",
+      "mo_ta": "Ghé Phố nhà người chơi tại Khu D, giúp lớp trưởng Mỹ Uyên thu 3 tập bài nộp Cô Xuân.",
+      "khu": "D",
+      "npc": "uyen",
+      "dieu_kien": { "chuong_toi_thieu": 2, "truoc_do": ["ch2-c1"], "khu_mo_khoa": "D" },
+      "buoc": [
+        { "id": "b1", "kieu": "goto", "mota": "Ghé Phố nhà bạn học tại Khu D", "muc_tieu": "pstreet", "so_luong": 1, "ban_kinh_m": 21 },
+        { "id": "b2", "kieu": "deliver", "mota": "Mang tập bài của lớp về nộp Cô Xuân", "muc_tieu": "xuan", "so_luong": 1, "ban_kinh_m": 8 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": [] }
+    },
+
+    {
+      "id": "ch3-c1",
+      "chuong": 3,
+      "loai": "chinh",
+      "tieu_de": "Mảnh bản đồ Vịnh Én",
+      "mo_ta": "Gặp Bác Tư tại Làng chài Vịnh Én, tìm mảnh bản đồ trên bãi cát và mở 3 rương kho báu đáy biển đầu tiên.",
+      "khu": "E",
+      "npc": "bac-tu",
+      "dieu_kien": { "chuong_toi_thieu": 3, "truoc_do": ["ch2-c3"], "khu_mo_khoa": "E" },
+      "buoc": [
+        { "id": "b1", "kieu": "talk", "mota": "Trò chuyện với Bác Tư tại cầu tàu Làng chài Vịnh Én", "muc_tieu": "bac-tu", "so_luong": 1, "ban_kinh_m": 8 },
+        { "id": "b2", "kieu": "collect", "mota": "Nhặt Mảnh bản đồ kho báu trên bãi cát Vịnh Nông", "muc_tieu": "treasure_map", "so_luong": 1, "ban_kinh_m": 13 },
+        { "id": "b3", "kieu": "cond", "mota": "Lặn xuống biển giải đố mở 3 rương kho báu đầu tiên", "muc_tieu": "treasure_opened>=3", "so_luong": 3, "ban_kinh_m": 34 }
+      ],
+      "thuong": { "xp": 55, "tien": 34, "do": ["map-piece"] }
+    },
+    {
+      "id": "ch3-c2",
+      "chuong": 3,
+      "loai": "chinh",
+      "tieu_de": "Ánh sáng Hải đăng Mũi Sóng",
+      "mo_ta": "Đi thuyền ra Hải đăng Mũi Sóng gặp Ông Bảy, xoay chùm đèn 8 hướng dẫn tàu về bến và gửi tín hiệu Morse.",
+      "khu": "lighthouse",
+      "npc": "ong-bay",
+      "dieu_kien": { "chuong_toi_thieu": 3, "truoc_do": ["ch3-c1"], "khu_mo_khoa": "lighthouse" },
+      "buoc": [
+        { "id": "b1", "kieu": "goto", "mota": "Đi thuyền từ bến Tây Nam tới đảo Hải đăng Mũi Sóng", "muc_tieu": "lighthouse", "so_luong": 1, "ban_kinh_m": 21 },
+        { "id": "b2", "kieu": "cond", "mota": "Xoay chùm đèn dẫn tàu về bến và gửi tín hiệu Morse cùng Ông Bảy", "muc_tieu": "lighthouse_task:ship,morse", "so_luong": 2, "ban_kinh_m": 13 }
+      ],
+      "thuong": { "xp": 55, "tien": 34, "do": ["glass-lan"] }
+    },
+    {
+      "id": "ch3-c3",
+      "chuong": 3,
+      "loai": "chinh",
+      "tieu_de": "Trạm San Hô & Tâm Khối Lam",
+      "mo_ta": "Tới Quần đảo San Hô phía Nam, lặn sâu > 2 m ghi nhận 5 loài sinh vật biển và giải câu đố cộng sinh nhận Tâm Khối Lam.",
+      "khu": "coral",
+      "npc": "bac-tu",
+      "dieu_kien": { "chuong_toi_thieu": 3, "truoc_do": ["ch3-c2"], "khu_mo_khoa": "coral" },
+      "buoc": [
+        { "id": "b1", "kieu": "goto", "mota": "Đi thuyền tới Quần đảo San Hô", "muc_tieu": "coral", "so_luong": 1, "ban_kinh_m": 34 },
+        { "id": "b2", "kieu": "cond", "mota": "Lặn sâu hơn 2 m và ghi nhận 5 loài vào Bách khoa biển", "muc_tieu": "sealife_found>=5", "so_luong": 5, "ban_kinh_m": 55 },
+        { "id": "b3", "kieu": "quiz", "mota": "Hoàn thành câu đố cộng sinh tại Trạm nghiên cứu biển & chạm Tâm Khối Lam", "muc_tieu": "coral_spots", "so_luong": 2, "ban_kinh_m": 21 }
+      ],
+      "thuong": { "xp": 55, "tien": 34, "do": ["tam-khoi-lam"] }
+    },
+    {
+      "id": "ch3-p1",
+      "chuong": 3,
+      "loai": "phu",
+      "tieu_de": "Bờ biển không rác nhựa",
+      "mo_ta": "Nhặt 5 chai hoặc lon nhựa trôi dạt ven bãi biển Resort Biển Xanh (Khu H) để bảo vệ rùa biển.",
+      "khu": "H",
+      "npc": "bac-tu",
+      "dieu_kien": { "chuong_toi_thieu": 3, "truoc_do": ["ch3-c1"], "khu_mo_khoa": "H" },
+      "buoc": [
+        { "id": "b1", "kieu": "collect", "mota": "Nhặt 5 món rác nhựa/lon trên bãi biển Khu H", "muc_tieu": "litter", "so_luong": 5, "ban_kinh_m": 55 }
+      ],
+      "thuong": { "xp": 34, "tien": 21, "do": ["shell"] }
+    },
+    {
+      "id": "ch3-p2",
+      "chuong": 3,
+      "loai": "phu",
+      "tieu_de": "Chuyện xưa của Cụ Rùa",
+      "mo_ta": "Gặp Cụ Rùa Biển ở bãi biển phía Tây Bắc để nghe chuyện lịch sử và gợi ý dòng lạch bí mật.",
+      "khu": "H",
+      "npc": "cu-rua",
+      "dieu_kien": { "chuong_toi_thieu": 3, "truoc_do": ["ch3-c1"], "khu_mo_khoa": "H" },
+      "buoc": [
+        { "id": "b1", "kieu": "talk", "mota": "Nói chuyện với Cụ Rùa Biển ở bãi Tây Bắc", "muc_tieu": "egg:turtle", "so_luong": 1, "ban_kinh_m": 8 }
+      ],
+      "thuong": { "xp": 34, "tien": 21, "do": ["conch"] }
+    },
+    {
+      "id": "ch3-p3",
+      "chuong": 3,
+      "loai": "phu",
+      "tieu_de": "Cần câu kiên nhẫn",
+      "mo_ta": "Ngồi câu trên cầu tàu Làng chài Vịnh Én cùng Chú Bảy và thả cá nhỏ về biển.",
+      "khu": "E",
+      "npc": "chu-bay",
+      "dieu_kien": { "chuong_toi_thieu": 3, "truoc_do": ["ch3-c1"], "khu_mo_khoa": "E" },
+      "buoc": [
+        { "id": "b1", "kieu": "minigame", "mota": "Hoàn thành 1 lượt mini game Câu cá trên cầu tàu Vịnh Én", "muc_tieu": "fishing", "so_luong": 1, "ban_kinh_m": 13 }
+      ],
+      "thuong": { "xp": 34, "tien": 21, "do": [] }
+    },
+    {
+      "id": "ch3-p4",
+      "chuong": 3,
+      "loai": "phu",
+      "tieu_de": "Vườn rong sụn Vịnh Én",
+      "mo_ta": "Gặp Chị Hoa kiểm tra giàn rong sụn & lồng bè cá mú, trả lời câu hỏi về độ mặn và thuỷ triều.",
+      "khu": "E",
+      "npc": "hoa",
+      "dieu_kien": { "chuong_toi_thieu": 3, "truoc_do": ["ch3-c1"], "khu_mo_khoa": "E" },
+      "buoc": [
+        { "id": "b1", "kieu": "goto", "mota": "Bơi/chèo thuyền tới Lồng bè nuôi cá Vịnh Én", "muc_tieu": "vinh_en_cages", "so_luong": 1, "ban_kinh_m": 21 },
+        { "id": "b2", "kieu": "quiz", "mota": "Trả lời 2 câu đố về rong biển và thuỷ triều", "muc_tieu": "bien", "so_luong": 2, "ban_kinh_m": 13 }
+      ],
+      "thuong": { "xp": 34, "tien": 21, "do": ["pearl"] }
+    },
+    {
+      "id": "ch3-p5",
+      "chuong": 3,
+      "loai": "phu",
+      "tieu_de": "Chuyến bay qua Ba vòng mây",
+      "mo_ta": "Cất cánh từ Sân bay Cánh Diều (Khu K) bằng máy bay hoặc khinh khí cầu, xuyên qua 3 vòng mây.",
+      "khu": "K",
+      "npc": "coach-ru",
+      "dieu_kien": { "chuong_toi_thieu": 3, "truoc_do": ["ch3-c1"], "khu_mo_khoa": "K" },
+      "buoc": [
+        { "id": "b1", "kieu": "goto", "mota": "Tới đường băng Sân bay Cánh Diều (Khu K)", "muc_tieu": "K", "so_luong": 1, "ban_kinh_m": 21 },
+        { "id": "b2", "kieu": "cond", "mota": "Bay xuyên qua 3 vòng mây trên trời", "muc_tieu": "egg_found:rings", "so_luong": 3, "ban_kinh_m": 89 }
+      ],
+      "thuong": { "xp": 34, "tien": 21, "do": ["use-bong-bay"] }
+    },
+
+    {
+      "id": "ch4-c1",
+      "chuong": 4,
+      "loai": "chinh",
+      "tieu_de": "Cánh cửa Đền & Lối mòn Thiên Định",
+      "mo_ta": "Giải đố mở màn phép Đền Tri Thức Khu I, theo đom đóm qua 13 đá bước & 2 ngã ba tới Cây Thiên Định.",
+      "khu": "I",
+      "npc": "ngoc",
+      "dieu_kien": { "chuong_toi_thieu": 4, "truoc_do": ["ch3-c3"], "khu_mo_khoa": "I" },
+      "buoc": [
+        { "id": "b1", "kieu": "quiz", "mota": "Giải đúng 3 câu đố trên bia đá Đền Tri Thức và mở rương Ngọc", "muc_tieu": "temple:den-tri-thuc", "so_luong": 3, "ban_kinh_m": 13 },
+        { "id": "b2", "kieu": "goto", "mota": "Theo 13 viên đá bước qua lạch và vượt Ngã ba Mặt Trời – Ngã ba Rêu tới Cây Thiên Định", "muc_tieu": "destiny_tree", "so_luong": 1, "ban_kinh_m": 13 },
+        { "id": "b3", "kieu": "cond", "mota": "Gửi lời ước tốt lành lên Cây Thiên Định", "muc_tieu": "destiny_wish", "so_luong": 1, "ban_kinh_m": 8 }
+      ],
+      "thuong": { "xp": 89, "tien": 55, "do": ["key-old"] }
+    },
+    {
+      "id": "ch4-c2",
+      "chuong": 4,
+      "loai": "chinh",
+      "tieu_de": "Chuyến tàu tới Học viện Pha Lê",
+      "mo_ta": "Đi Tàu Pha Lê hoặc thuyền đèn lồng tới Học viện Pha Lê, dự Lễ chọn nhà Tứ Linh, nhận đũa phép và học phép Cầu Vồng.",
+      "khu": "academy",
+      "npc": "cu-than",
+      "dieu_kien": { "chuong_toi_thieu": 4, "truoc_do": ["ch4-c1"], "khu_mo_khoa": "academy" },
+      "buoc": [
+        { "id": "b1", "kieu": "goto", "mota": "Tới bến Học viện Pha Lê bằng Tàu Pha Lê hoặc thuyền đèn lồng", "muc_tieu": "academy_quay", "so_luong": 1, "ban_kinh_m": 21 },
+        { "id": "b2", "kieu": "cond", "mota": "Nhận đũa phép tại Đại sảnh Lâu đài Pha Lê và chọn nhà Long/Lân/Quy/Phụng", "muc_tieu": "magic.hasWand", "so_luong": 1, "ban_kinh_m": 13 },
+        { "id": "b3", "kieu": "talk", "mota": "Gặp Cú Thần Pha Lê học phép Cầu Vồng (🌈)", "muc_tieu": "cu-than", "so_luong": 1, "ban_kinh_m": 8 }
+      ],
+      "thuong": { "xp": 89, "tien": 55, "do": ["spell:rainbow"] }
+    },
+    {
+      "id": "ch4-c3",
+      "chuong": 4,
+      "loai": "chinh",
+      "tieu_de": "Đánh thức Rừng Phép Thuật & Làng Cổ",
+      "mo_ta": "Niệm phép Cầu Vồng trả màu cho 3 cây pha lê xám ở Rừng Phép Thuật, rồi thăm Đình làng – Trống đồng ở Làng Cổ Việt Nam nhận Tâm Khối Lục.",
+      "khu": "village",
+      "npc": "cu-than",
+      "dieu_kien": { "chuong_toi_thieu": 4, "truoc_do": ["ch4-c2"], "khu_mo_khoa": "village" },
+      "buoc": [
+        { "id": "b1", "kieu": "cast", "mota": "Niệm phép Cầu Vồng 🌈 lên 3 cây pha lê xám trong Rừng Phép Thuật", "muc_tieu": "rainbow", "so_luong": 3, "ban_kinh_m": 13 },
+        { "id": "b2", "kieu": "goto", "mota": "Đi cầu đá hoặc phà tới Làng Cổ Việt Nam (phía Tây)", "muc_tieu": "village", "so_luong": 1, "ban_kinh_m": 21 },
+        { "id": "b3", "kieu": "quiz", "mota": "Hoàn thành câu đố Đình làng, Trống đồng Đông Sơn, Ruộng bậc thang và chạm Tâm Khối Lục", "muc_tieu": "village_spots", "so_luong": 3, "ban_kinh_m": 55 }
+      ],
+      "thuong": { "xp": 89, "tien": 55, "do": ["tam-khoi-luc"] }
+    },
+    {
+      "id": "ch4-p1",
+      "chuong": 4,
+      "loai": "phu",
+      "tieu_de": "Một vòng Phố Phép Thuật",
+      "mo_ta": "Dạo Phố Phép Thuật trong Học viện, thăm Tiệm Đũa, Hiệu Sách Bay, Quán Trà Cú Mèo và Ngân Hàng Kho Báu.",
+      "khu": "academy",
+      "npc": "cu-than",
+      "dieu_kien": { "chuong_toi_thieu": 4, "truoc_do": ["ch4-c2"], "khu_mo_khoa": "academy" },
+      "buoc": [
+        { "id": "b1", "kieu": "quiz", "mota": "Trò chuyện và trả lời đúng 3 câu đố tại các cửa hiệu Phố Phép Thuật", "muc_tieu": "alley_shops", "so_luong": 3, "ban_kinh_m": 21 }
+      ],
+      "thuong": { "xp": 55, "tien": 34, "do": ["amber"] }
+    },
+    {
+      "id": "ch4-p2",
+      "chuong": 4,
+      "loai": "phu",
+      "tieu_de": "Giỏ Thảo Dược của Rừng",
+      "mo_ta": "Thu thập 5 nguyên liệu quý quanh Rừng Phép Thuật (Nấm Lân Quang, Hạt sen, Sương thác, Phấn hoa cầu vồng, Lông Chim Lửa).",
+      "khu": "academy",
+      "npc": "cu-si",
+      "dieu_kien": { "chuong_toi_thieu": 4, "truoc_do": ["ch4-c2"], "khu_mo_khoa": "academy" },
+      "buoc": [
+        { "id": "b1", "kieu": "collect", "mota": "Thu thập đủ 5 nguyên liệu rừng vào giỏ Thảo Dược", "muc_tieu": "academy.ingredients", "so_luong": 5, "ban_kinh_m": 55 }
+      ],
+      "thuong": { "xp": 55, "tien": 34, "do": ["herb", "mushroom"] }
+    },
+    {
+      "id": "ch4-p3",
+      "chuong": 4,
+      "loai": "phu",
+      "tieu_de": "Xe đẩy trên Tàu Pha Lê",
+      "mo_ta": "Đi 1 chuyến Tàu Pha Lê và bấm chuông gọi đồ ăn phép từ cô nhân viên xe đẩy.",
+      "khu": "academy",
+      "npc": "cu-than",
+      "dieu_kien": { "chuong_toi_thieu": 4, "truoc_do": ["ch4-c1"], "khu_mo_khoa": "academy" },
+      "buoc": [
+        { "id": "b1", "kieu": "cond", "mota": "Lên Tàu Pha Lê và giải 1 câu đố gọi đồ từ xe đẩy phục vụ", "muc_tieu": "train_order", "so_luong": 1, "ban_kinh_m": 13 }
+      ],
+      "thuong": { "xp": 55, "tien": 34, "do": [] }
+    },
+    {
+      "id": "ch4-p4",
+      "chuong": 4,
+      "loai": "phu",
+      "tieu_de": "Tĩnh tâm Rừng Thiền & Ông Bụt",
+      "mo_ta": "Rung chuông đồng, ngồi thiền tại bệ đá Rừng Thiền Khu I và trò chuyện với Ông Bụt dưới gốc đa.",
+      "khu": "I",
+      "npc": "ngoc",
+      "dieu_kien": { "chuong_toi_thieu": 4, "truoc_do": ["ch4-c1"], "khu_mo_khoa": "I" },
+      "buoc": [
+        { "id": "b1", "kieu": "cond", "mota": "Rung chuông đồng và ngồi thiền 1 lượt trong Rừng Thiền", "muc_tieu": "zen_meditate", "so_luong": 1, "ban_kinh_m": 13 },
+        { "id": "b2", "kieu": "talk", "mota": "Gặp Ông Bụt dưới gốc đa nghìn năm trong rừng Đền", "muc_tieu": "egg:but", "so_luong": 1, "ban_kinh_m": 8 }
+      ],
+      "thuong": { "xp": 55, "tien": 34, "do": ["use-chuong-gio"] }
+    },
+    {
+      "id": "ch4-p5",
+      "chuong": 4,
+      "loai": "phu",
+      "tieu_de": "Trứng Rồng kỳ diệu",
+      "mo_ta": "Ghé Thung lũng Rồng cạnh Rừng Phép Thuật chăm sóc 1 quả trứng rồng nở thành rồng con.",
+      "khu": "academy",
+      "npc": "cu-than",
+      "dieu_kien": { "chuong_toi_thieu": 4, "truoc_do": ["ch4-c2"], "khu_mo_khoa": "academy" },
+      "buoc": [
+        { "id": "b1", "kieu": "cond", "mota": "Cho ăn 2 lần, sưởi ấm 2 lần và trả lời 1 câu hỏi sinh học để trứng rồng nở", "muc_tieu": "dragon_egg_hatch", "so_luong": 5, "ban_kinh_m": 21 }
+      ],
+      "thuong": { "xp": 55, "tien": 34, "do": ["feather"] }
+    },
+
+    {
+      "id": "ch5-c1",
+      "chuong": 5,
+      "loai": "chinh",
+      "tieu_de": "Tiếng gọi Safari & Rồng Mây",
+      "mo_ta": "Thăm Công viên Safari (Khu F), rồi bay qua Thung lũng Rồng trên đảo chính để đánh thức Rồng Mây và nhặt 3 vảy rồng đỏ.",
+      "khu": "F",
+      "npc": "rong-may",
+      "dieu_kien": { "chuong_toi_thieu": 5, "truoc_do": ["ch4-c3"], "khu_mo_khoa": "F" },
+      "buoc": [
+        { "id": "b1", "kieu": "cond", "mota": "Bay (máy bay hoặc khinh khí cầu) ngang qua Thung lũng Rồng", "muc_tieu": "fly_over_valley", "so_luong": 1, "ban_kinh_m": 89 },
+        { "id": "b2", "kieu": "quiz", "mota": "Nói chuyện và trả lời 3 câu Sử–Địa Con Rồng cháu Tiên cùng Rồng Mây", "muc_tieu": "lsdl", "so_luong": 3, "ban_kinh_m": 13 },
+        { "id": "b3", "kieu": "collect", "mota": "Nhặt 3 vảy rồng đỏ quanh Thung lũng Rồng", "muc_tieu": "vay-rong-do", "so_luong": 3, "ban_kinh_m": 21 }
+      ],
+      "thuong": { "xp": 144, "tien": 89, "do": ["ruby"] }
+    },
+    {
+      "id": "ch5-c2",
+      "chuong": 5,
+      "loai": "chinh",
+      "tieu_de": "Thành phố Tương lai Xanh",
+      "mo_ta": "Tới Thành phố Tương lai phía Đông, khởi động trạm năng lượng sạch, đi tàu đệm từ và phân loại rác tái chế nạp Tâm Khối Đỏ.",
+      "khu": "future",
+      "npc": "xuan",
+      "dieu_kien": { "chuong_toi_thieu": 5, "truoc_do": ["ch5-c1"], "khu_mo_khoa": "future" },
+      "buoc": [
+        { "id": "b1", "kieu": "goto", "mota": "Đi thuyền hoặc máy bay tới Thành phố Tương lai", "muc_tieu": "future", "so_luong": 1, "ban_kinh_m": 34 },
+        { "id": "b2", "kieu": "quiz", "mota": "Hoàn thành 3 trạm kiến thức: Năng lượng tái tạo, Tàu đệm từ, Nhà máy tái chế", "muc_tieu": "future_spots", "so_luong": 3, "ban_kinh_m": 55 },
+        { "id": "b3", "kieu": "collect", "mota": "Thu hồi Tâm Khối Đỏ tại Trạm điều khiển năng lượng", "muc_tieu": "tam-khoi-do", "so_luong": 1, "ban_kinh_m": 8 }
+      ],
+      "thuong": { "xp": 144, "tien": 89, "do": ["tam-khoi-do"] }
+    },
+    {
+      "id": "ch5-c3",
+      "chuong": 5,
+      "loai": "chinh",
+      "tieu_de": "Đỉnh Tháp Thiên Văn — Phép màu Cầu Vồng",
+      "mo_ta": "Hội tụ bạn bè & thầy cô trên Học viện Pha Lê gặp Bà Mù Màu, vượt thử thách tổng hợp 8 câu 5 môn và niệm phép Cầu Vồng hợp nhất Khối Tâm.",
+      "khu": "academy",
+      "npc": "ba-mu-mau",
+      "dieu_kien": { "chuong_toi_thieu": 5, "truoc_do": ["ch5-c2"], "khu_mo_khoa": "astro-top" },
+      "buoc": [
+        { "id": "b1", "kieu": "talk", "mota": "Lắng nghe tâm sự của Bà Mù Màu tại Tháp Thiên Văn", "muc_tieu": "ba-mu-mau", "so_luong": 1, "ban_kinh_m": 8 },
+        { "id": "b2", "kieu": "quiz", "mota": "Hoàn thành thử thách tổng hợp 8 câu 5 môn (đạt ít nhất 5 câu)", "muc_tieu": "tong-hop", "so_luong": 8, "ban_kinh_m": 13 },
+        { "id": "b3", "kieu": "cast", "mota": "Niệm phép Cầu Vồng 🌈 tặng Bà Mù Màu để hợp nhất Khối Tâm Cầu Vồng", "muc_tieu": "rainbow:boss", "so_luong": 1, "ban_kinh_m": 13 }
+      ],
+      "thuong": { "xp": 144, "tien": 89, "do": ["khoi-tam-cau-vong", "glass-sao"] }
+    },
+    {
+      "id": "ch5-p1",
+      "chuong": 5,
+      "loai": "phu",
+      "tieu_de": "Nhà tự nhiên học Safari",
+      "mo_ta": "Quan sát và ghi nhận 5 loài thú tại Công viên Safari vào Sổ tay Thiên nhiên.",
+      "khu": "F",
+      "npc": "ha",
+      "dieu_kien": { "chuong_toi_thieu": 5, "truoc_do": ["ch5-c1"], "khu_mo_khoa": "F" },
+      "buoc": [
+        { "id": "b1", "kieu": "cond", "mota": "Ghi sổ tay 5 loài thú Safari (Voi, Ngựa vằn, Tê giác, Hà mã, Vượn cáo)", "muc_tieu": "wildlife_safari>=5", "so_luong": 5, "ban_kinh_m": 55 }
+      ],
+      "thuong": { "xp": 89, "tien": 55, "do": [] }
+    },
+    {
+      "id": "ch5-p2",
+      "chuong": 5,
+      "loai": "phu",
+      "tieu_de": "Thử thách Tháp Hà Nội & Hoá thạch",
+      "mo_ta": "Giải bài toán Tháp Hà Nội trên đồi gần Thư viện và tìm Hoá thạch cúc đá trên đồi Đông Nam.",
+      "khu": "C",
+      "npc": "minh",
+      "dieu_kien": { "chuong_toi_thieu": 5, "truoc_do": ["ch5-c1"], "khu_mo_khoa": "C" },
+      "buoc": [
+        { "id": "b1", "kieu": "cond", "mota": "Hoàn thành trò xếp đĩa Tháp Hà Nội trong 7 bước", "muc_tieu": "egg_found:hanoi", "so_luong": 1, "ban_kinh_m": 8 },
+        { "id": "b2", "kieu": "goto", "mota": "Tìm Hoá thạch cúc đá trên đồi phía Đông Nam", "muc_tieu": "egg:fossil", "so_luong": 1, "ban_kinh_m": 8 }
+      ],
+      "thuong": { "xp": 89, "tien": 55, "do": ["stone"] }
+    },
+    {
+      "id": "ch5-p3",
+      "chuong": 5,
+      "loai": "phu",
+      "tieu_de": "Bắc Đẩu trên Đồi Hoàng Hôn",
+      "mo_ta": "Ban đêm ghé kính thiên văn trên Đồi Hoàng Hôn (Khu G) ngắm chòm sao Bắc Đẩu và đom đóm.",
+      "khu": "G",
+      "npc": "ong-bay",
+      "dieu_kien": { "chuong_toi_thieu": 5, "truoc_do": ["ch5-c1"], "khu_mo_khoa": "G" },
+      "buoc": [
+        { "id": "b1", "kieu": "goto", "mota": "Lên Đồi Hoàng Hôn (Khu G) vào buổi tối", "muc_tieu": "egg:stars", "so_luong": 1, "ban_kinh_m": 13 },
+        { "id": "b2", "kieu": "cond", "mota": "Quan sát chòm sao Bắc Đẩu & Sao Bắc Cực qua kính thiên văn", "muc_tieu": "egg_found:stars", "so_luong": 1, "ban_kinh_m": 8 }
+      ],
+      "thuong": { "xp": 89, "tien": 55, "do": ["use-den-troi"] }
+    },
+    {
+      "id": "ch5-p4",
+      "chuong": 5,
+      "loai": "phu",
+      "tieu_de": "Giải bay Sân Bay Chổi",
+      "mo_ta": "Bay qua 8 vòng sáng tại Sân Bay Chổi trên hồ phía đông Học viện Pha Lê.",
+      "khu": "academy",
+      "npc": "cu-than",
+      "dieu_kien": { "chuong_toi_thieu": 5, "truoc_do": ["ch5-c1"], "khu_mo_khoa": "academy" },
+      "buoc": [
+        { "id": "b1", "kieu": "minigame", "mota": "Hoàn thành đường bay 8 vòng sáng bằng chổi bay", "muc_tieu": "broom_rings", "so_luong": 8, "ban_kinh_m": 55 }
+      ],
+      "thuong": { "xp": 89, "tien": 55, "do": [] }
+    },
+    {
+      "id": "ch5-p5",
+      "chuong": 5,
+      "loai": "phu",
+      "tieu_de": "Đêm Hoa Đăng Hồ Bán Nguyệt",
+      "mo_ta": "Sau khi hợp nhất Khối Tâm, cùng Bà Mù Màu và các bạn thả đèn hoa đăng ở Hồ bán nguyệt sau Trường Rubik.",
+      "khu": "A",
+      "npc": "ba-mu-mau",
+      "dieu_kien": { "chuong_toi_thieu": 5, "truoc_do": ["ch5-c3"], "khu_mo_khoa": "A" },
+      "buoc": [
+        { "id": "b1", "kieu": "goto", "mota": "Tới bờ Hồ bán nguyệt phía Nam Trường Rubik vào buổi tối", "muc_tieu": "egg:lantern", "so_luong": 1, "ban_kinh_m": 13 },
+        { "id": "b2", "kieu": "talk", "mota": "Thả đèn hoa đăng và trò chuyện cùng Bà Mù Màu, Coach Ru", "muc_tieu": "ba-mu-mau", "so_luong": 1, "ban_kinh_m": 8 }
+      ],
+      "thuong": { "xp": 89, "tien": 55, "do": ["hand-den-keo-quan"] }
+    },
+
+    {
+      "id": "hn-01",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "tieu_de": "Tuần tra 3 miền đảo",
+      "mo_ta": "Đi thăm 3 khu bất kỳ được chọn ngẫu nhiên trên Đảo Rubik trong ngày.",
+      "khu": "B,C,D,F,G,H,I,K",
+      "npc": "coach-ru",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": [], "lam_moi": "hang-ngay" },
+      "buoc": [
+        { "id": "b1", "kieu": "goto", "mota": "Đặt chân tới đủ 3 khu mục tiêu của hôm nay", "muc_tieu": "daily_zones", "so_luong": 3, "ban_kinh_m": 34 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": [] }
+    },
+    {
+      "id": "hn-02",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "tieu_de": "Thu 5 Pha lê Tri Thức",
+      "mo_ta": "Nhặt 5 viên pha lê phát sáng rải quanh trường và đường vòng.",
+      "khu": "A",
+      "npc": "ha",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": [], "lam_moi": "hang-ngay" },
+      "buoc": [
+        { "id": "b1", "kieu": "collect", "mota": "Thu thập 5 viên pha lê có cột sáng xanh", "muc_tieu": "daily_gems", "so_luong": 5, "ban_kinh_m": 89 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": [] }
+    },
+    {
+      "id": "hn-03",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "tieu_de": "Ba câu đố cùng thầy cô",
+      "mo_ta": "Trả lời đúng 3 câu đố kiến thức từ thầy cô hoặc người dân trên đảo.",
+      "khu": "A",
+      "npc": "ngoc",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": [], "lam_moi": "hang-ngay" },
+      "buoc": [
+        { "id": "b1", "kieu": "quiz", "mota": "Trả lời đúng 3 câu hỏi khi trò chuyện (phím E)", "muc_tieu": "daily_quiz", "so_luong": 3, "ban_kinh_m": 13 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": [] }
+    },
+    {
+      "id": "hn-04",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "tieu_de": "Ôn tập giãn cách",
+      "mo_ta": "Hoàn thành 1 lượt ôn 3 câu đến hạn trong hệ thống lặp lại giãn cách Fibonacci.",
+      "khu": "A",
+      "npc": "minh",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": [], "lam_moi": "hang-ngay" },
+      "buoc": [
+        { "id": "b1", "kieu": "quiz", "mota": "Ôn tập 3 câu đến hạn trong Sổ học tập (đạt 2/3)", "muc_tieu": "spaced_review", "so_luong": 3, "ban_kinh_m": 8 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": [] }
+    },
+    {
+      "id": "hn-05",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "tieu_de": "Chiến binh Bãi biển Xanh",
+      "mo_ta": "Nhặt 5 món rác chai/lon nhựa bỏ đúng chỗ quanh bãi biển để bảo vệ sinh vật biển.",
+      "khu": "H",
+      "npc": "bac-tu",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": [], "lam_moi": "hang-ngay" },
+      "buoc": [
+        { "id": "b1", "kieu": "collect", "mota": "Nhặt 5 chai hoặc lon nhựa trên bãi cát", "muc_tieu": "litter", "so_luong": 5, "ban_kinh_m": 55 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": ["shell"] }
+    },
+    {
+      "id": "hn-06",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "tieu_de": "Ghi chép Sinh vật học",
+      "mo_ta": "Quan sát và ghi nhận 2 sinh vật trên bờ hoặc dưới biển vào Sổ tay Thiên nhiên / Bách khoa biển.",
+      "khu": "F",
+      "npc": "bac-nam",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": [], "lam_moi": "hang-ngay" },
+      "buoc": [
+        { "id": "b1", "kieu": "cond", "mota": "Tương tác ghi sổ 2 loài sinh vật bất kỳ", "muc_tieu": "bio_scan", "so_luong": 2, "ban_kinh_m": 21 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": ["feather"] }
+    },
+    {
+      "id": "hn-07",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "tieu_de": "Người đưa thư tin cậy",
+      "mo_ta": "Nhận 1 nhiệm vụ chuyển thư hoặc sổ từ thầy cô / bạn học và giao tới người nhận.",
+      "khu": "A",
+      "npc": "uyen",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": [], "lam_moi": "hang-ngay" },
+      "buoc": [
+        { "id": "b1", "kieu": "deliver", "mota": "Hoàn thành 1 nhiệm vụ chuyển thư ngẫu nhiên trong trường", "muc_tieu": "npc_letter", "so_luong": 1, "ban_kinh_m": 21 }
+      ],
+      "thuong": { "xp": 13, "tien": 8, "do": [] }
+    },
+    {
+      "id": "hn-08",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "tieu_de": "Mắt tinh tìm đồ thất lạc",
+      "mo_ta": "Tìm lại món đồ rơi trong vòng 21 m giúp NPC trong trường.",
+      "khu": "A",
+      "npc": "xuan",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": [], "lam_moi": "hang-ngay" },
+      "buoc": [
+        { "id": "b1", "kieu": "collect", "mota": "Tìm 1 đồ vật thất lạc quanh NPC yêu cầu", "muc_tieu": "npc_find", "so_luong": 1, "ban_kinh_m": 21 }
+      ],
+      "thuong": { "xp": 13, "tien": 8, "do": [] }
+    },
+    {
+      "id": "hn-09",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "tieu_de": "Đạp xe xanh quanh đường vòng",
+      "mo_ta": "Đạp xe qua 3 biển chỉ đường quanh đường vòng Trường Rubik để rèn sức khoẻ.",
+      "khu": "A",
+      "npc": "khang",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": [], "lam_moi": "hang-ngay" },
+      "buoc": [
+        { "id": "b1", "kieu": "goto", "mota": "Đạp xe đi qua 3 cột mốc chỉ đường", "muc_tieu": "waymark_bike", "so_luong": 3, "ban_kinh_m": 89 }
+      ],
+      "thuong": { "xp": 13, "tien": 8, "do": [] }
+    },
+    {
+      "id": "hn-10",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "tieu_de": "Thu ngân Phố mua sắm",
+      "mo_ta": "Thực hành 2 bài toán tính tiền tại Phố mua sắm Khu C hoặc Ngân Hàng Kho Báu Học viện.",
+      "khu": "C",
+      "npc": "co-thu",
+      "dieu_kien": { "chuong_toi_thieu": 2, "truoc_do": [], "lam_moi": "hang-ngay" },
+      "buoc": [
+        { "id": "b1", "kieu": "quiz", "mota": "Giải đúng 2 lượt tính tiền ở quầy thu ngân", "muc_tieu": "shop_till", "so_luong": 2, "ban_kinh_m": 13 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": [] }
+    },
+    {
+      "id": "hn-11",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "tieu_de": "Vận động & Trí tuệ",
+      "mo_ta": "Hoàn thành 1 lượt mini game bất kỳ trên đảo (Rubik 3D, Cờ vua, Caro, Bóng đá, Bắn cung, Kart…).",
+      "khu": "D",
+      "npc": "khang",
+      "dieu_kien": { "chuong_toi_thieu": 1, "truoc_do": [], "lam_moi": "hang-ngay" },
+      "buoc": [
+        { "id": "b1", "kieu": "minigame", "mota": "Chơi xong 1 ván mini game bất kỳ", "muc_tieu": "any_mg", "so_luong": 1, "ban_kinh_m": 13 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": [] }
+    },
+    {
+      "id": "hn-12",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "tieu_de": "Trang sách & Hơi thở",
+      "mo_ta": "Đọc thử 1 trang sách tại Thư viện Tri Thức hoặc ngồi thiền 1 phút tại Rừng Thiền.",
+      "khu": "C",
+      "npc": "co-thu",
+      "dieu_kien": { "chuong_toi_thieu": 2, "truoc_do": [], "lam_moi": "hang-ngay" },
+      "buoc": [
+        { "id": "b1", "kieu": "cond", "mota": "Đọc thử sách hoặc ngồi thiền thư giãn 1 lượt", "muc_tieu": "read_or_zen", "so_luong": 1, "ban_kinh_m": 13 }
+      ],
+      "thuong": { "xp": 13, "tien": 8, "do": [] }
+    },
+    {
+      "id": "hn-13",
+      "chuong": 0,
+      "loai": "hang-ngay",
+      "tieu_de": "Người gác Đèn & Năng lượng",
+      "mo_ta": "Hoàn thành 1 nhiệm vụ dẫn tàu tại Hải đăng Mũi Sóng hoặc kiểm tra trạm tái chế Thành phố Tương lai.",
+      "khu": "lighthouse",
+      "npc": "ong-bay",
+      "dieu_kien": { "chuong_toi_thieu": 3, "truoc_do": [], "lam_moi": "hang-ngay" },
+      "buoc": [
+        { "id": "b1", "kieu": "cond", "mota": "Hoàn thành 1 ca Hải đăng hoặc Trạm năng lượng xanh", "muc_tieu": "lighthouse_or_future", "so_luong": 1, "ban_kinh_m": 21 }
+      ],
+      "thuong": { "xp": 21, "tien": 13, "do": ["amber"] }
+    }
+  ]
+}

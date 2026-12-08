@@ -147,7 +147,15 @@ body.rs-modal #bMap{display:none}`;
     for (const t of TEMPLES) L.push({ n: t.name, x: t.x, z: t.z, ic: '⛩️' });
     if (ctx.destiny) L.push(...ctx.destiny.places());
     if (ctx.eggs && ctx.eggs.spots) for (const q of ctx.eggs.spots()) if (!q.hide) L.push({ n: q.n, x: q.x, z: q.z, ic: q.ic, spot: true });
-    { const t = ctx.story && ctx.story.state().started && ctx.story.target(); if (t) L.push({ n: '🧩 Nhiệm vụ cốt truyện', x: t[0], z: t[1], ic: '🧩' }); }   // story/: điểm cần tới tiếp theo
+    if (ctx.missions) {
+      const aq = ctx.missions.active(), t = ctx.missions.target();
+      if (aq && t) L.push({ n: `🎯 ${aq.tieu_de}`, x: t[0], z: t[1], ic: '🎯' });
+      for (const q of ctx.missions.list()) {
+        if (q.done || !q.unlocked || (aq && q.id === aq.id)) continue;
+        const pt = ctx.missions.zoneCenter(q.khu.split(',')[0].trim());
+        if (pt) L.push({ n: `${q.loai === 'phu' ? '📌' : q.loai === 'hang-ngay' ? '📅' : '⭐'} ${q.tieu_de}`, x: pt[0], z: pt[1], ic: q.loai === 'phu' ? '📌' : q.loai === 'hang-ngay' ? '📅' : '⭐' });
+      }
+    } else { const t = ctx.story && ctx.story.state().started && ctx.story.target(); if (t) L.push({ n: '🧩 Nhiệm vụ cốt truyện', x: t[0], z: t[1], ic: '🧩' }); }   // story/: điểm cần tới tiếp theo
     if (ctx.glider) for (const q of ctx.glider.spots()) L.push({ n: q.n, x: q.x, z: q.z, ic: q.ic });   // bệ lượn 🪁 (glider.js)
     // mốc do phần khác đăng ký (ctx.mapPlaces: hải đăng…); mốc ngoài khung bản đồ → ghim ở mép gần nhất kèm ghi chú q.far
     const V = ctx.mapBounds || B;
@@ -308,6 +316,11 @@ body.rs-modal #bMap{display:none}`;
       if (q.hide) { bubble(X, Y, q.ic, 11, '#3bb54a'); icons.push({ x: X, y: Y, t: '✔ ' + q.n }); }
       g.beginPath(); g.arc(X + (q.hide ? 9 : 0), Y - (q.hide ? 9 : 0), 8, 0, 7); g.fillStyle = '#3bb54a'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
       g.font = '900 11px system-ui'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('✔', X + (q.hide ? 9 : 0), Y - (q.hide ? 9 : 0) + 1);
+    }
+    // đường dẫn nhiệm vụ đang theo dõi (nét đứt vàng)
+    if (ctx.missions) {
+      const t = ctx.missions.target();
+      if (t) { g.save(); g.beginPath(); g.setLineDash([8, 6]); g.moveTo(sx(p.x), sy(p.z)); g.lineTo(sx(t[0]), sy(t[1])); g.strokeStyle = '#ffd23f'; g.lineWidth = 3; g.stroke(); g.restore(); }
     }
     // bạn: mũi tên theo hướng đi
     { const X = sx(p.x), Y = sy(p.z), r = ctx.player.rot; g.save(); g.translate(X, Y); g.rotate(Math.PI - r);

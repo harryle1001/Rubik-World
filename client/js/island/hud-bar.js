@@ -42,7 +42,7 @@ export function createHudBar(ctx) {
     const row = $('chipRow'); if (row) for (const e of [...row.children]) toMenu(e, e.classList.contains('soChip') ? (/Bạn bè/.test(e.title) ? 'Bạn bè' : 'Biểu cảm') : '');
     const tb = document.querySelector('.topbtns'); if (tb) for (const e of [...tb.children].reverse()) toMenu(e);
     toMenu($('bMap'));
-    for (const id of ['stHud', 'questHud']) { const e = $(id); if (e && e.parentNode !== panel) id === 'stHud' ? panel.prepend(e) : panel.appendChild(e); }
+    for (const id of ['nvHud', 'stHud', 'questHud']) { const e = $(id); if (e && e.parentNode !== panel) id === 'nvHud' ? panel.prepend(e) : panel.appendChild(e); }
   };
   fill();
   // module tạo nút muộn (sau khi dải đã dựng): chuyển tiếp
@@ -62,10 +62,11 @@ export function createHudBar(ctx) {
   let last = '', lastA = 1e9;
   const tick = () => {
     if (openT > 0 && (openT -= 0.2) <= 0) setOpen(false);
-    const G = !ctx.storyNav && ctx.goals ? ctx.goals.next : null;   // gd-loop: không có việc cốt truyện → mục tiêu tiếp theo (goals.js), 📋 nhiệm vụ ngày vẫn ở bên phải
-    const N = ctx.storyNav || G, p = ctx.player && ctx.player.pos, q = $('questHud'), qs = q && q.querySelector('.hd span');
+    const mNav = ctx.missions ? ctx.missions.getNav() : null;
+    const G = !mNav && !ctx.storyNav && ctx.goals ? ctx.goals.next : null;   // gd-loop: không có việc cốt truyện → mục tiêu tiếp theo (goals.js), 📋 nhiệm vụ ngày vẫn ở bên phải
+    const N = mNav || ctx.storyNav || G, p = ctx.player && ctx.player.pos, q = $('questHud'), qs = q && q.querySelector('.hd span');
     const qt = qs ? qs.textContent.replace(/^\S+\s*/u, '').replace(/Nhiệm vụ · /, '').replace('Xong hôm nay ', '') : '';
-    let t = N ? (N === G ? '' : '📜 ') + N.text : '📋 Nhiệm vụ hằng ngày', d = '';
+    let t = N ? (N === G || mNav ? '' : '📜 ') + N.text : '📋 Nhiệm vụ hằng ngày', d = '';
     if (N && N.tgt && p) {
       const dx = N.tgt[0] - p.x, dz = N.tgt[1] - p.z, m = Math.hypot(dx, dz), yaw = ctx.player.cam ? ctx.player.cam.yaw : 0;
       d = m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
