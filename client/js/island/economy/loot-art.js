@@ -140,9 +140,9 @@ export function snapIconAsync(id, o, bs, renderer) {
     r.cam.position.set(bs.center.x + dist * v[0], bs.center.y + dist * v[1], bs.center.z + dist * v[2]); r.cam.lookAt(bs.center); r.cam.updateMatrixWorld();
     const prev0 = renderer.getRenderTarget();
     try {
-      renderer.setRenderTarget(r.rt);
-      const mats = renderer.compile(r.scene, r.cam);
-      renderer.setRenderTarget(prev0);
+      let mats;
+      try { renderer.setRenderTarget(r.rt); mats = renderer.compile(r.scene, r.cam); }
+      finally { renderer.setRenderTarget(prev0); }
       while (mats.size) {
         for (const m of mats) {
           const pg = renderer.properties.get(m).currentProgram;
@@ -151,13 +151,15 @@ export function snapIconAsync(id, o, bs, renderer) {
         if (mats.size) await new Promise(res => setTimeout(res, 16));
       }
       const prev = renderer.getRenderTarget(), pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
-      renderer.setRenderTarget(r.rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(r.scene, r.cam);
+      let read;
       try {
-        if (typeof renderer.readRenderTargetPixelsAsync === 'function') await renderer.readRenderTargetPixelsAsync(r.rt, 0, 0, r.S, r.S, r.buf);
+        renderer.setRenderTarget(r.rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(r.scene, r.cam);
+        if (typeof renderer.readRenderTargetPixelsAsync === 'function') read = renderer.readRenderTargetPixelsAsync(r.rt, 0, 0, r.S, r.S, r.buf);
         else renderer.readRenderTargetPixels(r.rt, 0, 0, r.S, r.S, r.buf);
       } finally {
         renderer.setRenderTarget(prev); renderer.setClearColor(pc, pa);
       }
+      if (read) await read;
     } finally {
       r.scene.remove(o);
     }
