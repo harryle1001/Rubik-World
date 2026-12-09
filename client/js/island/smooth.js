@@ -15,7 +15,7 @@ export function createSmooth(ctx) {
   // vẽ 2 khung dưới màn chuyển (shader bóng đổ/biến thể còn lại biên dịch lúc vẽ) rồi mới cho mở màn
   ctx.settle = () => ctx.yieldFrame().then(ctx.yieldFrame);
   ctx.slice = gen => new Promise((res, rej) => { const step = () => { try { const r = gen.next(); if (r.done) res(r.value); else q.unshift(step); } catch (e) { rej(e); } }; q.push(step); });
-  const seenTex = new WeakMap(), texKeys = new WeakMap(), shWarmed = new WeakSet(), shVars = new Set(), warmedVars = new Set(), warmedProgs = new WeakSet(), one = [null], isDraw = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
+  const seenTex = new WeakMap(), texKeys = new WeakMap(), shWarmed = new WeakSet(), shVars = new Set(), warmedVars = new Set(), matVersions = new WeakMap(), warmedProgs = new WeakSet(), one = [null], isDraw = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
   let linking = 0;
   const shDepthCache = new Map(); let shFallback = null, shScene = null, varState = '';
   const SH_SIDE = [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide];
@@ -46,11 +46,12 @@ export function createSmooth(ctx) {
   const inScene = o => { while (o) { if (o === ctx.scene) return true; o = o.parent; } return false; };
   ctx.prewarm = (root = ctx.scene, full = false) => {
     if (ctx.perf && ctx.perf.registerTree && (root === ctx.scene || (root && root.isObject3D && inScene(root)))) ctx.perf.registerTree(root);   // gán instancedTwin + customDepthMaterial cho vật trong cảnh trước khi biên dịch shader
-    const R = ctx.renderer, P = R.properties, objs = [], shCand = [], progs = new Set(), texs = [], fullSeen = full ? new Set() : null;
+    const R = ctx.renderer, P = R.properties, objs = [], shCand = [], progs = new Set(), owners = new Map(), texs = [], fullSeen = full ? new Set() : null;
     const collectProgs = m => {
       const mp = P.get(m); if (!mp) return;
-      if (mp.programs) { for (const pg of mp.programs.values()) if (pg && !warmedProgs.has(pg)) progs.add(pg); }
-      else if (mp.currentProgram && !warmedProgs.has(mp.currentProgram)) progs.add(mp.currentProgram);
+      const add = pg => { if (pg && !warmedProgs.has(pg)) { progs.add(pg); let ms = owners.get(pg); if (!ms) owners.set(pg, ms = new Set()); ms.add(m); } };
+      if (mp.programs) { for (const pg of mp.programs.values()) add(pg); }
+      else add(mp.currentProgram);
     };
     const stateSig = `${ctx.post && ctx.post.direct ? 1 : 0}:${R.shadowMap && R.shadowMap.enabled ? 1 : 0}:${ctx.sky && ctx.sky.state && ctx.sky.state.night > 0.5 ? 1 : 0}`;
     if (full || stateSig !== varState) { warmedVars.clear(); varState = stateSig; }
@@ -63,7 +64,11 @@ export function createSmooth(ctx) {
         + (ma && ma.position ? ma.position.length : 0) + (ma && ma.normal ? 'n' : '') + (ma && ma.color ? 'k' : '');
       for (const m of ms) {
         if (!m) continue;
+        const prev = matVersions.get(m);
+        if (prev && prev.version !== m.version) { for (const key of prev.keys) warmedVars.delete(key); matVersions.delete(m); }
+        let entry = matVersions.get(m); if (!entry) matVersions.set(m, entry = { version: m.version, keys: new Set() });
         const vk = m.id + '|' + m.version + '|' + m.side + '|' + (m.alphaTest > 0 ? 1 : 0) + '|' + (m.map ? 1 : 0) + '|' + gSig;
+        entry.keys.add(vk);
         if (!P.get(m).currentProgram) { need = true; warmedVars.add(vk); }
         else if (fullSeen) {
           if (!fullSeen.has(vk)) { fullSeen.add(vk); warmedVars.add(vk); need = true; }
@@ -125,13 +130,19 @@ export function createSmooth(ctx) {
         linking++;
         const done = () => { linking = Math.max(0, linking - 1); waitLinks = 0; checkDone(); };
         const readyAt = performance.now() + 120;
+        const deadline = readyAt + 1000 * 1.61803 * 1.61803;
         const scheduleLinks = () => {
           if (!progs.size) { done(); return; }
           for (const pg of progs) {
             const link = () => {
               if (!progs.has(pg)) return;
-              if (!pg.isReady()) { setTimeout(() => q.unshift(link), 34); return; }
-              pg.getUniforms(); warmedProgs.add(pg); progs.delete(pg); if (!progs.size) done();
+              const alive = [...owners.get(pg)].some(m => { const p = P.get(m); return p.currentProgram === pg || (p.programs && [...p.programs.values()].includes(pg)); });
+              if (!alive || performance.now() >= deadline) { progs.delete(pg); if (!progs.size) done(); return; }
+              try {
+                if (!pg.isReady()) { setTimeout(() => q.unshift(link), 34); return; }
+                pg.getUniforms(); warmedProgs.add(pg);
+              } catch (e) { console.error('smooth shader', e); }
+              progs.delete(pg); if (!progs.size) done();
             };
             q.unshift(link);
           }
