@@ -1,0 +1,24 @@
+[mcp_servers.chrome-devtools-game]
+command = "cmd"
+args = [
+    "/c",
+    "npx",
+    "-y",
+    "chrome-devtools-mcp@1.15.0",
+    "--isolated",
+    "--headless",
+    "--chromeArg=--use-angle=d3d11",
+    "--chromeArg=--enable-gpu",
+    "--chromeArg=--ignore-gpu-blocklist",
+]
+
+[mcp_servers.playwright]
+command = "cmd"
+args = [
+    "/c",
+    "npx",
+    "-y",
+    "@playwright/mcp@0.0.86",
+    "--config",
+    "E:/CLAUDE CODE/scripts/mcp/playwright-game.json",
+]
