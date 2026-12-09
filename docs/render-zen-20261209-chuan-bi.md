@@ -10,3 +10,8 @@
 - `client/js/island/weather.js:7` h? tr? `ctx.weather.set('drizzle')` cho m?a ph?n; ph?i ki?m tra th?c t? khi quay.
 - `client/js/island/zone-zen.js:368`: `root.add(im)` n?m sau `//` n?n c?c c?m tre kh?ng ???c th?m v?o c?nh; c?n s?a v? x?c nh?n h?nh ?nh tr??c khi ch?n b? c?c.
 - H?ng ??i GPU l?c ki?m tra ?ang ??y, ch?a ch?y preview v? ch?a x?c minh WebGL NVIDIA. C?ng ki?m tr??t do thi?u s?n ph?m, ?nh gh?p v? s? ?o; xem b?o c?o vi?c.
+
+## Kiểm tra tiếp ngày 09/12
+- Kiểm tra cú pháp zone-zen.js đạt; chưa kiểm thử trình duyệt hoặc render.
+- Dòng 368: root.add(im) bị chú thích; cần sửa và kiểm chứng trực quan trước khi quay.
+- Cổng còn trượt vì chưa có sản phẩm và số đo; xem báo cáo việc.
