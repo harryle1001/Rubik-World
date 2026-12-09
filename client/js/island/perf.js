@@ -213,7 +213,7 @@ export function createPerf(ctx) {
   }
   function clearIndoor() {
     for (const o of indoorHidden) setOccHide(o, false);
-    indoorHidden = []; _lastCam.x = 1e9; indBoxKey = null; indBoxValid = false;
+    indoorHidden = []; _hasView = false; indBoxKey = null; indBoxValid = false;
   }
   function applyIndoor(ind) {
     updateIndBox(ind);
@@ -316,7 +316,7 @@ export function createPerf(ctx) {
   const _ea = new THREE.Vector3(), _eb = new THREE.Vector3(), _fn = new THREE.Vector3(), _fwd = new THREE.Vector3();
   const _qv = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   const _rays = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-  const _lastCam = new THREE.Vector3(1e9, 0, 0), _lastFwd = new THREE.Vector3();
+  const _lastView = new Float64Array(16), _lastProjection = new Float64Array(16); let _hasView = false;
   const _frustum = new THREE.Frustum(), _pm = new THREE.Matrix4();
   const UMBRA_POOL = Array.from({ length: 32 }, () => ({
     V0: new THREE.Vector3(), n0: new THREE.Vector3(), n1: new THREE.Vector3(),
@@ -375,10 +375,14 @@ export function createPerf(ctx) {
     camera.updateMatrixWorld();
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
     camera.getWorldDirection(_fwd);
-    const dCam = cam.distanceToSquared(_lastCam), dFwd = _fwd.distanceToSquared(_lastFwd);
+    const view = camera.matrixWorld.elements, projection = camera.projectionMatrix.elements;
+    let changed = !_hasView;
+    for (let i = 0; i < 16 && !changed; i++) changed = view[i] !== _lastView[i] || projection[i] !== _lastProjection[i];
     occT += dt;
-    if (dCam <= 0.25 && dFwd <= 0.0025 && occT < (dCam < 0.01 && dFwd < 1e-4 ? 0.25 : 0.06)) return;
-    occT = 0; _lastCam.copy(cam); _lastFwd.copy(_fwd);
+    // Camera đổi vị trí, góc (kể cả roll) hoặc góc nhìn: cập nhật ngay để không giữ vật vừa lộ ra ở mép tường.
+    if (!changed && occT < 1 / (PHI * PHI * PHI)) return;
+    _lastView.set(view); _lastProjection.set(projection); _hasView = true;
+    occT = 0;
     for (let k = 0; k < 4; k++) _rays[k].set(_fcPts[k][0], _fcPts[k][1], 1).unproject(camera).sub(cam).normalize();
     _pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     _frustum.setFromProjectionMatrix(_pm);
