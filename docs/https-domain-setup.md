@@ -84,8 +84,8 @@ Khi đã có tên miền thật, build lại app (bắt buộc truyền `-Island
 powershell -File scripts/android/build-aab.ps1 -IslandServer "https://game.truongrubik.vn" -OutDir "E:\apps\rubik-server-data\android-builds"
 ```
 
-## 4. Ki?m th? b?n Android debug
+## 4. Kiểm thử bản Android debug
 
-- AAB kh?ng c?i tr?c ti?p. D?ng bundletool `build-apks --bundle=app-debug.aab --output=debug.apks` v?i kh?a debug, r?i `install-apks --apks=debug.apks` tr?n thi?t b? k?t n?i.
-- `10.0.2.2` ch? d?nh cho Android Emulator. ?? th? TLS c?n CA th? trong kho ch?ng ch? ng??i d?ng v? ch?ng ch? m?y ch? c? SAN `10.0.2.2` do CA ?? k?; c?u h?nh debug cho ph?p tin CA ng??i d?ng. Kh?ng c?i kh?a ri?ng.
-- Script `generate-local-cert.ps1` hi?n t?o ch?ng ch? t? k? `CA:FALSE`, ch?a ch?ng minh Android tin ch?ng ch? n?y. C?n t?o CA th? ri?ng v? ki?m tra tr?n emulator tr??c khi coi lu?ng debug ??t. B?n release ph?i d?ng ch?ng ch? c?ng c?ng h?p l?.
+- AAB không cài trực tiếp. Dùng bundletool `build-apks --bundle=app-debug.aab --output=debug.apks` với khóa debug, rồi `install-apks --apks=debug.apks` trên thiết bị kết nối.
+- `10.0.2.2` chỉ dành cho Android Emulator. Để thử TLS cần CA thử trong kho chứng chỉ người dùng và chứng chỉ máy chủ có SAN `10.0.2.2` do CA đó ký; cấu hình debug cho phép tin CA người dùng. Không cài khóa riêng.
+- `generate-local-cert.ps1` hiện tạo chứng chỉ tự ký `CA:FALSE`, chưa chứng minh Android tin chứng chỉ này. Cần tạo CA thử riêng và kiểm tra trên emulator trước khi coi luồng debug đạt. Bản release phải dùng chứng chỉ công cộng hợp lệ.
