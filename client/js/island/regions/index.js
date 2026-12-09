@@ -18,6 +18,9 @@ import { freeAll } from '../free.js';
 import { REGION_UNLOCKS } from '../story/data.js';
 
 const T1_IN = 377, T1_OUT = 610, T2_IN = 144, T2_OUT = 233, SEEN_KEY = 'rs.regions.seen';
+const PHI = 1.61803;
+const UNLOCK_NOTICE_MS = Math.round(1000 * PHI ** 4);
+const LOCK_WARNING_MS = Math.round(1000 * PHI ** 3);
 const UNLOCK_KEY = 'island.regions.unlocked';
 const UNLOCK_ALL = /(?:^|[?&])unlockAll(?:=|&|$)/.test(location.search);
 
@@ -56,7 +59,7 @@ export function createRegions(ctx) {
       one
         ? `🔓 <b>Đã mở khoá ${R0.icon} ${R0.name}!</b> Em có thể qua ${R0.link === 'bridge' ? 'cầu' : 'bến thuyền'} để khám phá ngay.`
         : `🔓 <b>Đã mở khoá ${newly.length} vùng mới:</b> ${newly.map(r => `${r.icon} ${r.name}`).join(', ')}!`,
-      7000
+      UNLOCK_NOTICE_MS
     );
   }
   function loadUnlocks() {
@@ -294,7 +297,7 @@ export function createRegions(ctx) {
   let tick = 0, chipTxt = '', prevPx = player.pos.x, prevPz = player.pos.z, lastWarnAt = 0;
   function warnLocked(R) {
     const now = performance.now();
-    if (now - lastWarnAt < 3500) return;
+    if (now - lastWarnAt < LOCK_WARNING_MS) return;
     lastWarnAt = now;
     const req = reqOf(R.id);
     ctx.sfx && ctx.sfx('oops');
@@ -306,7 +309,7 @@ export function createRegions(ctx) {
     if (t - tick > 0.5) { tick = t; checkUnlocks(false); stream(); }   // theo đồng hồ thật (máy chậm vẫn tải kịp)
     for (const L of live) if (L.t1) L.t1.update(dt, t, wind());
     updBoats(dt, t);
-    const pp = player.pos, jumpDist = Math.hypot(pp.x - prevPx, pp.z - prevPz);
+    const pp = player.pos;
     // Rào chắn mềm (không chặn dịch chuyển xa của QA/bot): giữ người chơi trước thanh chắn cầu/bến thuyền và ngoài viền vùng đang khoá
     if (jumpDist < 55 && !ctx.freeCam && !(ctx.trailer && ctx.trailer.ready) && !ride) {
       for (const gt of gates) {
@@ -321,10 +324,11 @@ export function createRegions(ctx) {
       }
       for (const L of live) {
         if (isUnlocked(L.R.id)) continue;
-        const dx = pp.x - L.R.c[0], dz = pp.z - L.R.c[1], d = Math.hypot(dx, dz), prevD = Math.hypot(prevPx - L.R.c[0], prevPz - L.R.c[1]);
-        if (prevD >= L.R.R + 23 && d < L.R.R + 24) {
+        const dx = pp.x - L.R.c[0], dz = pp.z - L.R.c[1], d = Math.hypot(dx, dz);
+        if (d < L.R.R + 24) {
           const ux = d ? dx / d : 1, uz = d ? dz / d : 0;
           pp.x = L.R.c[0] + ux * (L.R.R + 25); pp.z = L.R.c[1] + uz * (L.R.R + 25);
+          pp.y = Math.max(pp.y, H(pp.x, pp.z));
           if (player.vel) { const vn = player.vel.x * ux + player.vel.z * uz; if (vn < 0) { player.vel.x -= ux * vn; player.vel.z -= uz * vn; } }
           player.root.position.copy(pp); warnLocked(L.R);
         }
