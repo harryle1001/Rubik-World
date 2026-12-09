@@ -131,12 +131,13 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
     }
     return out;
   }
-  const CB_SYMS = ['●', '▲', '■', '★', '◆', '✚'];
+  const CB_BY_COLOR = { '#9ad8ff': '★', '#ffd23f': '▲', '#ff6b5a': '◆', '#ffb020': '✚' };
+  const pickSymbol = T => CB_BY_COLOR[(T.col || '#9ad8ff').toLowerCase()] || '?';
   function syncPickLabels() {
     LBL.forEach(sp => sp.visible = false); labels = [];
     const T = task(); if (!T || T.type !== 'collect' || !pts.length) return;
     if (T.labels) labels = T.labels.slice(0, MAXP).map(labelSprite);
-    else if (ctx.a11y && ctx.a11y.colorblind) labels = pts.slice(0, MAXP).map((_, i) => labelSprite(CB_SYMS[i % CB_SYMS.length], i));
+    else if (ctx.a11y && ctx.a11y.colorblind) labels = pts.slice(0, MAXP).map((_, i) => labelSprite(pickSymbol(T), i));
   }
   function buildPicks() {
     LBL.forEach(sp => sp.visible = false); labels = []; pts = [];
@@ -311,7 +312,7 @@ body.st-cut #questHud,body.st-cut #chipRow,body.st-cut #bAct,body.st-cut #info{v
       if (labels[i]) labels[i].position.set(x, yy + 1.1, z);
       if (Math.hypot(p.x - x, p.z - z) < (ctx.sightR ? ctx.sightR(1.8) : 1.8) && Math.abs(p.y - y) < 3) {   // 🔍 Mắt Tri Thức (sight.js): câu đúng → nhặt từ xa
         got.push(i); s.got = got; ctx.sfx && ctx.sfx('ok'); save();
-        ctx.toast(`${T.icon} ${T.labels ? `Chữ <b>${T.labels[i]}</b> · ` : (ctx.a11y && ctx.a11y.colorblind ? `<b>${CB_SYMS[i % CB_SYMS.length]}</b> · ` : '')}${got.length}/${T.n}${got.length >= T.n ? ' — đủ rồi!' : ''}`, 2200);
+        ctx.toast(`${T.icon} ${T.labels ? `Chữ <b>${T.labels[i]}</b> · ` : (ctx.a11y && ctx.a11y.colorblind ? `<b>${pickSymbol(T)}</b> · ` : '')}${got.length}/${T.n}${got.length >= T.n ? ' — đủ rồi!' : ''}`, 2200);
         if (got.length >= T.n) advance();
       }
     }

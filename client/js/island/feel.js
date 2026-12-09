@@ -114,7 +114,7 @@ body.fxCine #fxRegion{opacity:1}body.rs-modal #fxRegion,body.fxPhoto #fxRegion,b
     // rung camera khi tiếp đất từ trên cao (xoay nhẹ, không dời vị trí → không lẫn với camera bám nhân vật)
     const vy = player.vy, p = player.pos;
     const rm = !!(ctx.a11y && ctx.a11y.reducedMotion);
-    if (vyPrev < -10 && vy > -0.5 && !player.vehicle && ctx.terrain.heightAt(p.x, p.z) > 0.2) { const k = Math.min(1, (-vyPrev - 10) / 13); if (!rm) shake = Math.max(shake, 0.009 + k * 0.022); ctx.vibrate(Math.round(21 + k * 34)); }
+    if (vyPrev < -10 && vy > -0.5 && !player.vehicle && ctx.terrain.heightAt(p.x, p.z) > 0.2) { const k = Math.min(1, (-vyPrev - 10) / 13); if (!rm) { shake = Math.max(shake, 0.009 + k * 0.022); ctx.vibrate(Math.round(21 + k * 34)); } }
     vyPrev = vy;
     if (rm) shake = 0;
     else if (shake > 1e-4 && !ctx.photoMode) {

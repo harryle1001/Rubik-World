@@ -57,6 +57,7 @@ export function createLoader(ctx) {
  padding:8px 16px 8px 10px;border-radius:21px;background:linear-gradient(135deg,#1b1626e6,#241c38d9);border:1px solid #ffffff2a;box-shadow:0 8px 21px #0007,inset 0 1px 0 #ffffff1c;
  color:#f2f0ff;font:600 13px/1.3 system-ui;pointer-events:none;opacity:0;transform:translateY(8px) scale(.96);transition:opacity .62s ease,transform .62s cubic-bezier(.2,.9,.3,1.2)}
 #ldr.on{opacity:1;transform:none}
+body.mg-on #ldr{visibility:hidden}
 #ldr .stage{width:34px;height:34px;perspective:210px;flex:none;position:relative}
 #ldr .stage::after{content:'';position:absolute;inset:-8px;border-radius:50%;background:radial-gradient(#ffd36e55,transparent 62%);animation:ldrGlow 1.618s ease-in-out infinite alternate;z-index:-1}
 #ldr .rk{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;animation:ldrSpin 13s linear infinite}

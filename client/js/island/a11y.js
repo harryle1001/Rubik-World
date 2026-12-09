@@ -8,6 +8,7 @@ const KEY = 'island.a11y';
 const CSS = `
 #bA11y{font-size:15px}
 #a11yBox{position:fixed;z-index:45;right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 55px);box-sizing:border-box;width:min(calc(100vw - 24px),377px);max-height:calc(100dvh - 76px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:13px;border-radius:21px;background:#101a2ef2;border:2px solid #ffffff38;color:#f2f4ff;font:600 14px/1.4 system-ui;box-shadow:0 8px 26px #0008}
+#a11yBox[hidden]{display:none}
 #a11yBox .a11y-hd{display:flex;align-items:center;gap:8px}
 #a11yBox .a11y-hd b{flex:1;font-size:16px}
 #a11yBox .a11y-x{min-width:44px;min-height:44px;border-radius:21px;border:1px solid #fff4;background:#ffffff14;color:#fff;font:700 16px system-ui;cursor:pointer}
@@ -161,6 +162,7 @@ export function createA11y(ctx) {
       <span class="a11y-txt"><span>🎞️ Giảm chuyển động / nhấp nháy</span><small data-sub="motion">Tắt rung camera, chớp sét &amp; làm dịu hiệu ứng HUD</small></span>
       <span class="a11y-pill">TẮT</span>
     </button>
+    <button type="button" class="a11y-row" data-auto-motion>↺ Theo cài đặt chuyển động của máy</button>
     <button type="button" class="a11y-row" role="switch" data-k="colorblind" aria-checked="false">
       <span class="a11y-txt"><span>🎨 Hỗ trợ mù màu</span><small>Thêm ký hiệu ● ▲ ■ ★ ◆ ✚ lên khối Rubik &amp; giọt màu</small></span>
       <span class="a11y-pill">TẮT</span>
@@ -177,7 +179,7 @@ export function createA11y(ctx) {
 
   function renderUI() {
     const vals = { motion: isReducedMotion(), colorblind: state.colorblind, largeText: state.largeText };
-    for (const row of box.querySelectorAll('.a11y-row')) {
+    for (const row of box.querySelectorAll('.a11y-row[role=switch]')) {
       const k = row.dataset.k, on = !!vals[k];
       row.setAttribute('aria-checked', String(on));
       row.querySelector('.a11y-pill').textContent = on ? 'BẬT' : 'TẮT';
@@ -216,6 +218,7 @@ export function createA11y(ctx) {
 
   box.addEventListener('click', e => {
     if (e.target.closest('.a11y-x')) { box.hidden = true; return; }
+    if (e.target.closest('[data-auto-motion]')) { set({ motion: null }); return; }
     const row = e.target.closest('.a11y-row');
     if (row) toggle(row.dataset.k);
   });
