@@ -496,6 +496,16 @@ try {
   const summary = { bootStats, chunkCheck, foCheck, tourResults, memTrend, perfSummary, errors };
   fs.writeFileSync(path.join(OUT, 'metrics.json'), JSON.stringify(summary, null, 2));
 
+  // Không coi phép đo ngắn hay chỉ đo heap JS là đạt yêu cầu RAM/30 phút.
+  // Ghi metrics trước khi báo lỗi để giữ lại bằng chứng khi trượt.
+  const processSamples = [bootProcessRam, ...soakSamples.map(s => s.procRam), finalProcRam];
+  if (SOAK_SEC < 1800) throw new Error('Chưa kiểm tra đủ 30 phút: ' + SOAK_SEC + ' giây');
+  if (processSamples.some(s => !s || !Number.isFinite(s.privMB))) {
+    throw new Error('Thiếu số đo bộ nhớ tiến trình Chromium');
+  }
+  const maxProcessRam = Math.max(...processSamples.map(s => s.privMB));
+  if (maxProcessRam >= 600) throw new Error('RAM Chromium vượt 600 MB: ' + maxProcessRam);
+
   // Assertions
   if (errors.length) throw new Error('Console/page errors: ' + errors.join('; '));
   if (!bootStats.hasDraco || !bootStats.hasMeshopt || !bootStats.hasKtx2Glb) throw new Error('Real GLB Draco/Meshopt/KTX2 check failed');
