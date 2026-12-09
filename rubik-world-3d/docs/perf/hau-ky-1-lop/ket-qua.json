@@ -1,0 +1,78 @@
+{
+ "rows": [
+  {
+   "diem": "cong-truong-13h",
+   "glow": 0,
+   "gpuMs": 5.2,
+   "fps": 57.6,
+   "low1": 59.5,
+   "bloomUnreal": false
+  },
+  {
+   "diem": "cong-truong-13h",
+   "glow": 0.382,
+   "gpuMs": 5.1,
+   "fps": 57.6,
+   "low1": 59.5,
+   "bloomUnreal": false
+  },
+  {
+   "diem": "cong-truong-18h",
+   "glow": 0,
+   "gpuMs": 4.8,
+   "fps": 57.6,
+   "low1": 59.5,
+   "bloomUnreal": false
+  },
+  {
+   "diem": "cong-truong-18h",
+   "glow": 0.382,
+   "gpuMs": 5.6,
+   "fps": 57.2,
+   "low1": 59.5,
+   "bloomUnreal": false
+  },
+  {
+   "diem": "cong-truong-21h",
+   "glow": 0,
+   "gpuMs": 4.6,
+   "fps": 57.6,
+   "low1": 29.9,
+   "bloomUnreal": false
+  },
+  {
+   "diem": "cong-truong-21h",
+   "glow": 0.382,
+   "gpuMs": 4.8,
+   "fps": 57.6,
+   "low1": 59.5,
+   "bloomUnreal": false
+  },
+  {
+   "diem": "quang-truong-13h",
+   "glow": 0,
+   "gpuMs": 4.7,
+   "fps": 57.6,
+   "low1": 59.5,
+   "bloomUnreal": false
+  },
+  {
+   "diem": "quang-truong-13h",
+   "glow": 0.382,
+   "gpuMs": 4.8,
+   "fps": 57.2,
+   "low1": 30,
+   "bloomUnreal": false
+  },
+  {
+   "diem": "pass-rieng",
+   "truocMs": 0.363,
+   "sauMs": 0.403,
+   "px": [
+    448,
+    970
+   ]
+  }
+ ],
+ "errors": []
+}

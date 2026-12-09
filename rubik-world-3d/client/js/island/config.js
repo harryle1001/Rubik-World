@@ -12,6 +12,7 @@ export const CFG = {
     bloom: !isMobile, bloomStrength: 0.18, bloomRadius: 0.382, bloomThreshold: 0.92,  // bloom tinh tế: chỉ đèn/mặt trời toả, bán kính 1/φ² (điện thoại tắt cho mượt)
     vignette: 0.146,                    // 1/φ⁴: viền tối rất nhẹ, không làm mờ
     exposure: 0.86, saturation: 1.618, contrast: 1.146, warmth: 0.015,   // chỉnh màu hậu kỳ (ấm, tươi nhẹ)
+    split: 0.382,                       // ấm vùng sáng / lạnh vùng tối (1/φ² công thức grade v3.7) — post.js uSplit, 0 = tắt
     anisotropy: isMobile ? 8 : 16,      // lọc dị hướng cho texture (chữ biển, nền) nét khi nhìn xiên
     lowFps: 50, highFps: 57,            // tự giảm (độ phân giải động trước, rồi mới hạ mức) / tăng chất lượng theo FPS; giữa 2 ngưỡng: giữ nguyên
   },
