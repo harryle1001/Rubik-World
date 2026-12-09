@@ -41,7 +41,8 @@ export function createNet(ctx) {
     const s = bubble(text, big); root.add(s); bubbles.push({ s, root, t: 0 });
   };
   const status = document.getElementById('online');
-  const setStatus = () => { if (status) status.textContent = sock && sock.connected ? `👥 ${[...others.values()].filter(o => !o.cloak).length + 1} người trên đảo` : '⚪ Chơi một mình'; };
+  let connecting = true;
+  const setStatus = () => { if (status) status.textContent = sock && sock.connected ? `👥 ${[...others.values()].filter(o => !o.cloak).length + 1} người trên đảo` : connecting ? 'Đang kết nối…' : '⚪ Chơi một mình'; };
 
   function add(p) {
     if (others.has(p.id)) return;
@@ -66,8 +67,9 @@ export function createNet(ctx) {
   const s = document.createElement('script'); s.src = server ? (window.ISLAND_SOCKET_LIB || '/lib/socket.io.min.js') : '/socket.io/socket.io.js';   // bản Artifact: thư viện từ CDN (build-artifact.sh)
   s.onload = () => {
     sock = window.io(server + '/island', { transports: ['websocket', 'polling'], auth: cb => cb({ token: getToken() }) });
-    sock.on('connect', () => { for (const id of [...others.keys()]) remove(id); sock.emit('join', { name: ctx.playerName, hue: ctx.hue, adminKey: net.adminKey || undefined }); sendLook(); if (lastMg) sock.emit('mg', lastMg); setStatus(); fire('connect'); });   // nối lại: báo lại game đang chơi
-    sock.on('disconnect', () => { setStatus(); fire('disconnect'); });
+    sock.on('connect', () => { connecting = false; for (const id of [...others.keys()]) remove(id); sock.emit('join', { name: ctx.playerName, hue: ctx.hue, adminKey: net.adminKey || undefined }); sendLook(); if (lastMg) sock.emit('mg', lastMg); setStatus(); fire('connect'); });   // nối lại: báo lại game đang chơi
+    sock.on('connect_error', () => { connecting = false; setStatus(); });
+    sock.on('disconnect', () => { connecting = false; setStatus(); fire('disconnect'); });
     for (const ev in subs) if (!['connect', 'disconnect'].includes(ev)) sock.on(ev, d => fire(ev, d));
     sock.on('pstate', d => { const o = d && others.get(d.id); if (!o) return; if ('cloak' in d) o.cloak = !!d.cloak; if ('liftOk' in d) o.liftOk = !!d.liftOk; setStatus(); });   // áo choàng tàng hình / cho bạn nâng
     sock.on('hello', d => { net.info = d; d.players.forEach(add); for (const f of net._hello || []) f(d); });
@@ -83,7 +85,7 @@ export function createNet(ctx) {
       o.to.set(x, y, z); o.r = r; o.s = sp; o.t = 0; o.age = 0; o.recv = now;
       o.tr = tc >= 0 && tc !== undefined ? { c: tc, x: tx, z: tz, st: tst } : null; });   // đang trên Tàu Pha Lê: toạ độ cục bộ toa
   };
-  s.onerror = setStatus; setStatus();
+  s.onerror = () => { connecting = false; setStatus(); }; setStatus();
   let connectedOnce = false;
   net.connect = () => { if (connectedOnce) return; connectedOnce = true; document.head.appendChild(s); };
   setTimeout(net.connect, 7000);

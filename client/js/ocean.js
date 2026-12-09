@@ -37,7 +37,7 @@ import { createHudBar } from './island/hud-bar.js';
 import { REGIONS, regionAt } from './island/regions/plan.js';
 import { C as LH_C, R_BOUND as LH_R, heightAt as lhHeightAt } from './island/lighthouse/plan.js';
 import { C as AC_C, R_BOUND as AC_R, heightAt as acadHeightAt, toLocal as acadToLocal, toWorld as acadToWorld, isleDist as acadIsleDist } from './island/academy/plan.js';
-import { OY as AC_OY, FH as AC_FH } from './island/academy/interior/plan.js';
+import { OY as AC_OY, FH as AC_FH, ZERO as AC_ZERO } from './island/academy/interior/plan.js';
 
 // chỉ báo tải (Rubik xoay góc trái dưới) + màn che lúc vào game: tạo đầu tiên để bắt mọi lượt tải model/âm thanh
 const loading = createLoader();
@@ -397,7 +397,7 @@ ctx.academy = {
   ferry: { start: d => ensureAcademy().then(a => a && a.ferry.start(d)) },
   interior: {
     inside: false, level: null, loaded: false,
-    toWorld: (x, z, k = 0) => [AC_C[0] - 44.5 + x, AC_OY + k * AC_FH, AC_C[1] - 27.5 + z],
+    toWorld: (x, z, k = 0) => [AC_C[0] - AC_ZERO[0] + x, AC_OY + k * AC_FH, AC_C[1] - AC_ZERO[1] + z],
     enter: id => ensureAcademy().then(a => a && a.interior.enter(id)),
     leave: id => ensureAcademy().then(a => a && a.interior.leave(id)),
   },
@@ -414,7 +414,8 @@ ctx.aircraft = { get flying() { return false; }, board: () => ensureVehicles().t
 ctx.brooms = { summon: () => ensureVehicles().then(() => ctx.brooms.summon && ctx.brooms.summon()), park: () => {} };
 ctx.silverBoard = { summon: v => ensureVehicles().then(() => ctx.silverBoard.summon && ctx.silverBoard.summon(v)), leave: () => {} };
 ctx.regions = { get riding() { return false; }, regions: REGIONS, live: [] };
-ctx.train = { ride: { state: { at: 'A', aboard: false, phase: 'idle' }, seek() {}, alight() {} }, consist: { cars: [] }, update() {} };
+const trainCall = method => (...args) => ensureTrain().then(t => t && t.ride[method](...args));
+ctx.train = { ride: { state: { at: 'A', aboard: false, phase: 'idle' }, board: trainCall('board'), depart: trainCall('depart'), seek: trainCall('seek'), alight: trainCall('alight'), relocate: trainCall('relocate') }, consist: { cars: [] }, update() {} };
 for (const id of ['bBike', 'bBalloon', 'bBroom', 'bBoard', 'bWhistle']) {
   const el = document.getElementById(id);
   if (el) el.addEventListener('click', () => ensureVehicles(), { once: true });
@@ -503,7 +504,7 @@ function warm() {
     const mats = renderer.compile(scene, camera);
     renderer.getContext().flush();
     const waitReady = new Promise(res => { const chk = () => { for (const m of mats) { const pg = renderer.properties.get(m).currentProgram; if (!pg || pg.isReady()) mats.delete(m); } if (mats.size) setTimeout(chk, 10); else res(); }; chk(); });
-    pw = Promise.race([waitReady, new Promise(res => setTimeout(res, 900))]);
+    pw = waitReady;
   } catch (e) { pw = Promise.resolve(); }
   renderer.setRenderTarget(rt);
   const T = new Set(); scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) T.add(v); } });
@@ -579,7 +580,6 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   if (!ctx.warmed && school.ready && (player.hero || player.heroFailed)) {
     ctx.warmed = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob);
     warm().finally(() => { loading.end(wj); requestAnimationFrame(() => { loading.lift(); startCoreUI(); setTimeout(startBackgroundStream, 300); }); });
-    setTimeout(() => { loading.lift(); startCoreUI(); setTimeout(startBackgroundStream, 300); }, 4000);
   }
   else if (ctx.warmed && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + perf.list.length + ':' + (sky.state.night > 0.5); if (sig !== ctx.warmSig && !ctx.mgActive) { const full = ctx.warmSig && ctx.warmSig.split(':')[2] !== sig.split(':')[2]; ctx.warmSig = sig; ctx.prewarm(scene, full); } }
   if (ctx.warmed && (ctx.proxT = (ctx.proxT || 0) + dt) > 0.4) {
