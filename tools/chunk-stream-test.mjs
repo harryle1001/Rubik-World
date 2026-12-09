@@ -345,6 +345,11 @@ try {
 
   const tourResults = [];
   for (const [name, x, z, yaw] of tourPoints) {
+    const z0 = await page.evaluate(name => {
+      window.__curZone = name;
+      window.__perfRec = true;
+      return { f: window.__perfLog.frames, s50: window.__perfLog.spikes50 };
+    }, name);
     await page.evaluate(([x, z, yaw]) => {
       const p = __island.player;
       p.teleport(x, z);
@@ -354,11 +359,6 @@ try {
     }, [x, z, yaw]);
     await page.waitForFunction(() => !__island.veiled && !__island.zoneBusy && (!__island.smooth || !__island.smooth.pending) && !__island._prewarming, null, { timeout: 20000 });
     await page.waitForTimeout(1800);
-    const z0 = await page.evaluate(name => {
-      window.__curZone = name;
-      window.__perfRec = true;
-      return { f: window.__perfLog.frames, s50: window.__perfLog.spikes50 };
-    }, name);
     await page.keyboard.down('KeyW');
     await page.waitForTimeout(2200);
     await page.keyboard.up('KeyW');
@@ -396,7 +396,7 @@ try {
 
   // 5) Kiểm tra ổn định bộ nhớ thực tế theo thời gian (SOAK_SEC giây liên tục, KHÔNG ép gc())
   // Di chuyển/dịch chuyển qua các vùng & floating origin liên tục trong rAF thật, đo JS Heap + DOM + GPU + OS Process RAM
-  const SOAK_SEC = Number(process.env.SOAK_SEC || 180);
+  const SOAK_SEC = Number(process.env.SOAK_SEC || 1800);
   const SAMPLE_EVERY_SEC = 15;
   const soakSamples = [];
   const soakSpots = [
