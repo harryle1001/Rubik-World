@@ -33,6 +33,8 @@ export function geoHash(g) {
   for (let i = 0; i < n; i += step) for (let k = 0; k < 3 && i + k < n; k++) { h ^= Math.round(p[i + k] * 100) | 0; h = Math.imul(h, 16777619) >>> 0; }
   return h.toString(36) + ':' + n / 3;
 }
+// Trên điện thoại terrain.segments = 110 (máy tính 150) nên cao độ đỉnh đặt qua terrain.heightAt lệch vài cm, trong khi số đỉnh & thứ tự giống hệt.
+const matchMesh = (g, e, maxLen) => !!(e && g.attributes.position && e.n === g.attributes.position.count && (CFG.isMobile || e.hash === geoHash(g)) && e.off + e.n <= maxLen);
 export function bakeKeys(root) {
   const out = [], seen = new Map();
   root.traverse(o => { if (!bakeable(o)) return; const nm = o.name || 'mesh', i = seen.get(nm) || 0; seen.set(nm, i + 1); out.push({ key: `${nm}#${i}`, mesh: o }); });
@@ -243,7 +245,7 @@ async function loadZoneLightmap(entry, wantNight) {
       if (!entry.uvReady) {
         ensureUnsplitForUv(mesh);
         const g = mesh.geometry, e = lmMeta.meshes[key];
-        if (!e || !g.attributes.position || e.n !== g.attributes.position.count || e.hash !== geoHash(g) || (e.off + e.n) * 2 > uv.length) continue;
+        if (!matchMesh(g, e, uv.length >> 1)) continue;
         const a = new Float32Array(e.n * 2), s = 1 / 65535;
         for (let i = 0, o = e.off * 2; i < e.n * 2; i++) a[i] = uv[o + i] * s;
         g.setAttribute('uv1', new THREE.BufferAttribute(a, 2));
@@ -389,7 +391,7 @@ export async function applyBaked(zone, root, { k = BAKE_K } = {}) {
     meshes.push({ key, mesh, origMat, hasUv: !!g.attributes.uv1 });
     if (done.has(g)) continue;
     const e = meta && meta.meshes[key];
-    const aoOk = !!(e && bin && e.n === g.attributes.position.count && e.hash === geoHash(g) && e.off + e.n <= bin.length);
+    const aoOk = !!(bin && matchMesh(g, e, bin.length));
     if (!aoOk) { if (e) skipped++; continue; }
     const kk = meta.lm ? k * 0.382 : k;
     const c = col.array, isz = col.itemSize;
