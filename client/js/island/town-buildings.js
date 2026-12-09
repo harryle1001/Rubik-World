@@ -311,41 +311,15 @@ export function buildTownArchitecture(ctx, RS, env) {
     if (!hm) return false;
     hm.name = k + '-hlod-' + part.name; hm.castShadow = false; hm.receiveShadow = true; hm.matrixAutoUpdate = false; hm.visible = false;
     tgt.add(hm);
-    ctx.hlod.add({ center: bc, radius: br, near: [part], far: [hm], distM: k === 'school' ? 42 : 55, distPC: k === 'school' ? 75 : 89, maxDist: CFG.isMobile ? 165 : 290 });
+    ctx.hlod.add({ center: bc, radius: br, near: [part], far: [hm], distM: k === 'school' ? 10 : 55, distPC: k === 'school' ? 45 : 89, maxDist: CFG.isMobile ? 165 : 290 });
     return true;
   }
   function finalizeBatch(m, k, isShadow, tgt) {
     if (k === 'ground') {
-      if (CFG.isMobile) {
-        const parts = splitCells(m, 144, 55);
-        if (parts.length > 1) {
-          tgt.remove(m); dropFar(m);
-          const oi = out.indexOf(m); if (oi >= 0) out.splice(oi, 1);
-          for (const pt of parts) {
-            pt.userData.noSplit = true; pt.castShadow = false; pt.receiveShadow = true; pt.matrixAutoUpdate = false;
-            pt.visible = m.visible; tgt.add(pt); out.push(pt); pushFar(pt);
-          }
-          return;
-        }
-      }
       m.userData.noSplit = true;
       return;
     }
-    if (k !== 'dalat' && k !== 'school' && (CFG.isMobile ? k !== 'homes' : true)) {
-      if (CFG.isMobile && k === 'eastC') {
-        const parts = splitCells(m, 89, 45);
-        if (parts.length > 1) {
-          tgt.remove(m); dropFar(m);
-          const oi = out.indexOf(m); if (oi >= 0) out.splice(oi, 1);
-          for (const pt of parts) {
-            pt.userData.noSplit = true; pt.matrixAutoUpdate = false; pt.visible = m.visible;
-            addOutline(pt);
-            if (isShadow) shadowCells(pt, 55);
-            tgt.add(pt); out.push(pt); pushFar(pt);
-          }
-          return;
-        }
-      }
+    if (k !== 'dalat' && (CFG.isMobile ? k !== 'school' : true)) {
       m.userData.noSplit = true;
       if (k !== 'parks') addOutline(m);
       if (isShadow) shadowCells(m, 55);
@@ -357,7 +331,7 @@ export function buildTownArchitecture(ctx, RS, env) {
     const addPart = (part, replace) => {
       part.userData.noSplit = true;
       addOutline(part);
-      if (isShadow) shadowCells(part, 55);
+      if (isShadow && !replace) shadowCells(part, 55);
       if (replace) { part.visible = m.visible; tgt.add(part); out.push(part); }
       const isHlod = buildHLODMesh(k, part, tgt);
       if (!isHlod && replace) pushFar(part);
@@ -372,7 +346,7 @@ export function buildTownArchitecture(ctx, RS, env) {
   }
   const bkPending = [];
   for (const k of Object.keys(B)) {
-    const isShadow = k !== 'ground' && k !== 'parks';
+    const isShadow = k !== 'ground' && k !== 'parks' && !(CFG.isMobile && k === 'gate');
     const m = B[k].mesh(ARCH_K.has(k) ? archMat({ ground: Y, stone: !'EGH'.includes(k) || k.length > 1 }) : mat, isShadow);
     if (!m) continue;
     m.userData.noSplit = true;
@@ -389,19 +363,28 @@ export function buildTownArchitecture(ctx, RS, env) {
   for (const m of SZ.meshes) {
     if (m.name && m.name.startsWith('school-roof-') && ctx.hlod) {
       const g0 = m.geometry; if (!g0.boundingBox) g0.computeBoundingBox();
-      const bc = g0.boundingBox.getCenter(new THREE.Vector3()), br = g0.boundingBox.getSize(new THREE.Vector3()).length() * 0.5;
+      const bb = g0.boundingBox, bc = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()), br = sz.length() * 0.5;
+      const hb = new Batch('school-roof-hlod'), rot = sz.x < sz.z ? Math.PI / 2 : 0;
+      hb.prism(rot ? sz.z : sz.x, Math.max(0.8, sz.y), rot ? sz.x : sz.z, bc.x, bb.min.y, bc.z, '#c4452f', rot);
+      const rm = hb.mesh(mat, false);
+      if (rm) {
+        rm.name = m.name + '-hlod'; rm.castShadow = false; rm.receiveShadow = true; rm.matrixAutoUpdate = false; rm.visible = false;
+        (m.parent || scene).add(rm);
+      }
       dropFar(m);
-      ctx.hlod.add({ center: bc, radius: br, near: [m], far: [], distM: 28, distPC: 75 });
+      ctx.hlod.add({ center: bc, radius: br * 0.4, near: [m], far: rm ? [rm] : [], distM: 10, distPC: 38 });
     } else if (m.name === 'school-campus-exedra') {
-      m.userData.maxDist = CFG.isMobile ? 21 : 89; m.castShadow = false; m.userData.noShadow = true;
+      m.userData.maxDist = CFG.isMobile ? 10 : 28; m.castShadow = false; m.userData.noShadow = true;
     } else if (m.name === 'gate-detail') {
-      m.userData.maxDist = CFG.isMobile ? 16 : 89; m.castShadow = false; m.userData.noShadow = true;
+      m.userData.maxDist = CFG.isMobile ? 8 : 28; m.castShadow = false; m.userData.noShadow = true;
+    } else if (m.name === 'gate-body' || m.name === 'school-front') {
+      if (CFG.isMobile) { m.castShadow = false; m.userData.noShadow = true; }
     } else if (m.name === 'school-campus-door-leaf') {
-      m.userData.maxDist = CFG.isMobile ? 25 : 89; m.castShadow = false; m.userData.noShadow = true;
+      m.userData.maxDist = CFG.isMobile ? 10 : 16; m.castShadow = false; m.userData.noShadow = true;
     } else if (m.name && m.name.startsWith('school-campus-kit-')) {
-      m.userData.maxDist = CFG.isMobile ? 28 : 89; m.castShadow = false; m.userData.noShadow = true;
+      m.userData.maxDist = CFG.isMobile ? 14 : 24; m.castShadow = false; m.userData.noShadow = true;
     } else if (m.name === 'school-phuong' && m.isInstancedMesh) {
-      if (CFG.isMobile && phuongIdx !== 1) { m.castShadow = false; m.userData.noShadow = true; }
+      if (phuongIdx !== 1) { m.castShadow = false; m.userData.noShadow = true; }
       phuongIdx++;
     }
   }
@@ -415,11 +398,16 @@ export function buildTownArchitecture(ctx, RS, env) {
         }
         m.castShadow = true;
         finalizeBatch(m, 'school', true, p);
-      } else if (m.name === 'town-school-ground' && m.parent) {
-        const p = m.parent, parts = splitCells(m, 55, 25);
+      } else if (m.name === 'school-campus-exedra' && m.parent) {
+        const p = m.parent, parts = splitCells(m, 34, 15);
         if (parts.length > 1) {
           p.remove(m); dropFar(m);
-          for (const pt of parts) { pt.userData.noSplit = true; p.add(pt); out.push(pt); pushFar(pt); }
+          const oi = out.indexOf(m); if (oi >= 0) out.splice(oi, 1);
+          for (const pt of parts) {
+            pt.userData.noSplit = true; pt.userData.maxDist = CFG.isMobile ? 12 : 34;
+            pt.castShadow = false; pt.userData.noShadow = true; pt.matrixAutoUpdate = false;
+            pt.visible = m.visible; p.add(pt); out.push(pt); pushFar(pt);
+          }
         }
       }
     }
@@ -479,8 +467,8 @@ export function buildTownArchitecture(ctx, RS, env) {
     life.update(t, p); north.update(p, t);
     SZ.update(p, dt);
     boats.update(t); zen.update(p, t, dt);
-    if ((upT -= dt) > 0) return; upT = 0.3; DG.update(p, CFG.isMobile ? 34 : 55);
-    const fogFar = CFG.isMobile ? Math.min((scene.fog && scene.fog.far) || 233, 144) : ((scene.fog && scene.fog.far) || 300) + 10;
+    if ((upT -= dt) > 0) return; upT = 0.3; DG.update(p, CFG.isMobile ? 14 : 21);
+    const fogFar = CFG.isMobile ? Math.min((scene.fog && scene.fog.far) || 233, 110) : ((scene.fog && scene.fog.far) || 300) + 10;
     for (const q of far) if (!q.m.isInstancedMesh) q.m.visible = q.c.distanceTo(p) - q.r < fogFar;
   }
   if (env.debug !== false) console.info('[town-buildings] tam giác mỗi công trình:', budget, '— draw call kiến trúc:', out.length);

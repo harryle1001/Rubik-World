@@ -23,14 +23,14 @@ import { shrinkCanvas } from './gltf-tex.js';
 import { updateGlass } from './standard.js';
 
 const HIGH = 21, FOG_HIGH = 1 / Math.sqrt(PHI);   // độ cao coi là "trên cao" (m) · hệ số sương khi bay cao (điện thoại)
-const FAR_K = CFG.isMobile ? 55 : 89, FAR_MIN = 34, OUTLINE_D = CFG.isMobile ? 8 : 34, SMALL_R = 1.6;
-const SKIN_D = CFG.isMobile ? 21 : 42, DETAIL_D = CFG.isMobile ? 18 : 55, DET_TIGHT = CFG.isMobile ? 16 : 42, FAR_SCENE = CFG.isMobile ? 89 : 185;
+const FAR_K = CFG.isMobile ? 32 : 48, FAR_MIN = CFG.isMobile ? 16 : 21, OUTLINE_D = CFG.isMobile ? 6 : 9, SMALL_R = 1.6;
+const SKIN_D = CFG.isMobile ? 13 : 16, DETAIL_D = CFG.isMobile ? 10 : 16, DET_TIGHT = CFG.isMobile ? 8 : 12, FAR_SCENE = CFG.isMobile ? 60 : 72;
 const NOSHADOW_R = CFG.isMobile ? 1 / PHI : 0.5;                  // vật nhỏ hơn: không đổ bóng
 const NOSHADOW_RE = /stall|banner|flag|garland|clutter|decor|lantern|flower|planter|pot|crate|barrel|bottle|table|food|apple|moss|vine|potion|chalkboard|sign|tuft|fern|bush|grass|foliage|track-st|tent|ladder|tractor|dragon|bench|chair|fence|lamp|post|board|rubik|sticker|curb|step|rock|pebble|mushroom|shrub|noel-kit|noel-yard|detail|exedra|torch|wear-|door-leaf/i;
 const DETAIL_RE = /(^|-)detail|foliage|tuft|beach_grass|rock_shore|grass-soft|noel-/i;
 const KEEP_FAR_RE = /^(sky|ocean|sea|sun|moon|cloud|star|rainbow|horizon|academy-far)|hlod/i;
-const ALLEY_OCC_RE = /^(academy-cloister|kit-qn_dragon|court-|acad-castle-detail|acad-castle-plus|academy-pitch|academy-wonders|academy-facade|academy-exterior|academy-classes|academy-pier|academy-wand-shop|academy-spell-props|academy-creatures|academy-interior-doors|academy-pho-life|ferry|village-|acad-village|kit-kk_torch_mounted|kit-ld_statue_horse|kit-plant_hedge)/i;
-const SKIN_NOSH_RE = /face|hair|eye|brow|lash|mouth|teeth|tongue|glass|hat|cap|ribbon|scarf|tie|collar|shoe|boot|sock|glove|bag|ear|tail|wing|robe|cape|cloak|cat|owl/i;
+const ALLEY_OCC_RE = /^(academy-cloister|kit-qn_dragon|court-|acad-castle-detail|acad-castle-plus|academy-pitch|academy-wonders|academy-facade|academy-exterior|academy-classes|academy-pier|academy-wand-shop|academy-spell-props|academy-creatures|academy-interior-doors|academy-pho-life|academy-forest|acad-forest-detail|academy-broom|academy-build|academy-commons|academy-content|academy-grand-hall|academy-houses|academy-life|academy-north|academy-paintings|academy-practice|academy-seats|academy-sky-garden|academy-stairs|academy-tree|academy-trials|academy-guide|academy-interior|academy-atmos|train-|track-st|ferry|village-|acad-village|kit-kk_torch_mounted|kit-ld_statue_horse|kit-plant_hedge)/i;
+const SKIN_NOSH_RE = /face|hair|eye|brow|lash|mouth|teeth|tongue|glass|hat|cap|ribbon|scarf|tie|collar|shoe|boot|sock|glove|bag|ear|tail|wing|robe|cape|cloak|cat|owl|wear-|trim/i;
 const _m = new THREE.Matrix4(), _sc = new THREE.Vector3();
 const _s = new THREE.Sphere(), _v = new THREE.Vector3();
 const DEPTH = new Map(), NOSPLIT = /[?&]nosplit/.test(location.search);   // ?nosplit: so sánh khi đo
@@ -42,28 +42,58 @@ THREE.SkinnedMesh.prototype.computeBoundingSphere = function () {
 };
 
 export function createPerf(ctx) {
-  const { scene, camera } = ctx, list = [], ins = [], pts = [], occList = [];
+  const { scene, camera } = ctx, list = [], ins = [], pts = [], occList = [], npcAlley = [];
   let inAlleyCam = false, prevAlleyCam = false;
+  const lockNoShadow = o => {
+    o.castShadow = false; o.userData.noShadow = true; o.userData._origSh = false;
+    if (!o.userData._lockSh) { o.userData._lockSh = 1; Object.defineProperty(o, 'castShadow', { configurable: true, get: () => false, set() {} }); }
+  };
   // mục giữ theo vật (WeakMap): vật rời cảnh → bỏ khỏi danh sách (không giữ cả khu đã dỡ trong bộ nhớ); gắn lại → lần quét sau đưa vào lại
   const back = new WeakMap(), keep = (arr, e) => { let a = back.get(e.o); if (!a) back.set(e.o, a = []); a.push([arr, e]); arr.push(e); };
+  const isWestPt = (x, z) => x < -695.5 && z > -1100 && z < -650;
   function register(o) {
     const ud = o.userData; if (ud._pf) return; ud._pf = 1;
-    const names = [];
-    for (let cur = o; cur && cur !== scene; cur = cur.parent) if (cur.name) names.push(cur.name);
+    const names = []; let isPlayer = false;
+    for (let cur = o; cur && cur !== scene; cur = cur.parent) {
+      if (cur.name) names.push(cur.name);
+      if (ctx.player && cur === ctx.player.model) isPlayer = true;
+    }
     const fullName = names[0] || '', anyName = names.join(' ');
     const hasName = re => names.some(nm => re.test(nm));
-    const occAlley = hasName(ALLEY_OCC_RE);
+    let occAlley = hasName(ALLEY_OCC_RE);
     const castleMain = /^academy(-castle)?$/i.test(fullName) || (names.length > 1 && /^academy(-castle)?$/i.test(names[names.length - 1]) && !occAlley);
+    if (!occAlley && !isPlayer && !castleMain && !hasName(/^(alley|pho2|ocean|sky|sun|moon|cloud|star|horizon|academy-far|ground)/i)) {
+      if (o.isSprite) {
+        o.getWorldPosition(_v);
+        if (isWestPt(_v.x, _v.z)) occAlley = true;
+      } else if (o.isMesh && o.geometry) {
+        const gg = o.geometry; if (!gg.boundingSphere) gg.computeBoundingSphere();
+        _s.copy(gg.boundingSphere).applyMatrix4(o.matrixWorld);
+        if (isWestPt(_s.center.x, _s.center.z) && _s.radius < 250) occAlley = true;
+      }
+    }
+    if (o.isSprite) {
+      const se = { o, kind: 'sprite', occAlley, global: /player|sky|sun|moon|star|ui/i.test(anyName) };
+      keep(list, se);
+      if (occAlley) { keep(occList, se); if (inAlleyCam) hide(o, true); }
+      return;
+    }
     if (o.isPoints && o.geometry && o.geometry.attributes.position) {
-      const pe = { o, ver: -1, h: false, occAlley, global: /rain|snow|weather|motes|smoke|player|halo|sky|star/i.test(anyName), cx: 0, cy: 0, cz: 0, cr: -1 };
+      const pe = { o, ver: -1, h: false, occAlley, global: /rain|snow|weather|star/i.test(anyName), cx: 0, cy: 0, cz: 0, cr: -1 };
       keep(pts, pe);
-      if (occAlley) { keep(occList, pe); if (inAlleyCam) { pe.h = true; hide(o, true); } }
+      if (occAlley && inAlleyCam) { pe.h = true; hide(o, true); }
       return;
     }
     if (!(o.isMesh)) return;
     const g = o.geometry; if (!g || !g.attributes.position) return;
-    if (ud.shadowOnly) { keep(list, { o, kind: 'shonly' }); return; }
-    if (CFG.isMobile && /detail.*outline|outline.*detail/i.test(anyName)) { hide(o, true); return; }
+    if (ud.shadowOnly) { const shE = { o, kind: 'shonly', occAlley }; keep(list, shE); if (occAlley) { keep(occList, shE); if (inAlleyCam) hide(o, true); } return; }
+    if (/detail.*outline|outline.*detail/i.test(anyName)) {
+      if (CFG.isMobile) { hide(o, true); return; }
+      o.frustumCulled = true; lockNoShadow(o);
+      const oe = { o, kind: 'outline', occAlley }; keep(list, oe);
+      if (occAlley) { keep(occList, oe); if (inAlleyCam) hide(o, true); }
+      return;
+    }
     if (CFG.isMobile && o.material) for (const m of [].concat(o.material)) if (m.map && m.map.isCanvasTexture) { shrinkCanvas(m.map); const t = m.map; if (ctx.idle) ctx.idle(() => ctx.upload(t)); }   // biển chữ canvas lớn: ½ trên điện thoại (gltf-tex.js)
     if (o.isInstancedMesh && !Array.isArray(o.material)) o.material = instancedTwin(o.material);   // vật liệu dùng chung với Mesh thường → bản riêng (style.js)
     // pass bóng đổ: three dùng 1 vật liệu chiều sâu cho mọi vật → đổi chương trình mỗi lần xen kẽ lưới thường/instanced/có xương; mỗi kiểu 1 bản riêng
@@ -73,46 +103,56 @@ export function createPerf(ctx) {
       const k = (o.isSkinnedMesh ? 's' : o.instanceColor ? 'c' : 'i') + (mt.map ? 'm' : '');
       o.customDepthMaterial = DEPTH.get(k) || DEPTH.set(k, new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })).get(k);   // giống vật liệu mặc định của WebGLShadowMap
     }
+    if (castleMain) ud._alleyNoSh = 1;
     if (o.isSkinnedMesh) {
       if (!o.frustumCulled) {   // hình cầu bao theo tư thế hiện tại, nới rộng φ lần (tay chân vung, chạy nhảy); tính 1 lần cho mỗi lưới dùng chung
         try { o.computeBoundingSphere();   // tư thế gốc × φ (vá ở trên; trước: biến đổi xương từng đỉnh ~650 ms CPU 4× khi nạp VRM → khựng)
           o.frustumCulled = true; } catch (e) { return; }
       }
-      if (SKIN_NOSH_RE.test(anyName)) o.castShadow = false;
-      ud._origSh = o.castShadow;
-      keep(list, { o, kind: ud.outline ? 'outline' : 'skin' }); return;
+      const isLife = hasName(/^alley-life$/i);
+      if (SKIN_NOSH_RE.test(anyName) || (!isPlayer && (CFG.isMobile || isLife || /bodybaked_[1-9]|facebaked/i.test(fullName)))) lockNoShadow(o);
+      ud._origSh = o.castShadow; ud._isPl = isPlayer; ud._isLife = isLife;
+      const se = { o, kind: ud.outline ? 'outline' : 'skin', occAlley };
+      keep(list, se);
+      if (!isPlayer) npcAlley.push(se);
+      if (occAlley) { keep(occList, se); if (inAlleyCam) hide(o, true); }
+      return;
     }
-    if (ud.outline) { o.frustumCulled = true; o.castShadow = false; if (CFG.isMobile && o.parent && o.parent.geometry && o.parent.geometry.boundingSphere && o.parent.geometry.boundingSphere.radius > 8) { hide(o, true); return; } keep(list, { o, kind: 'outline' }); return; }
+    if (ud.outline) { o.frustumCulled = true; lockNoShadow(o); if (o.parent && o.parent.geometry && o.parent.geometry.boundingSphere && o.parent.geometry.boundingSphere.radius > OUTLINE_D) { hide(o, true); return; } const oe = { o, kind: 'outline', occAlley }; keep(list, oe); if (occAlley) { keep(occList, oe); if (inAlleyCam) hide(o, true); } return; }
     // viền "vỏ ngược" tự làm ở file khu (zone-school, cổng…: MeshBasic mặt sau, dày cố định 2,2 cm, cùng lưới với vật cha) không gắn cờ outline
     //   → ở xa mỏng dưới 1 điểm ảnh, nhấp nháy "rằn rằn" theo mép mái/tường: coi như viền thường (ẩn > 34 m)
     if (o.parent && o.parent.isMesh && o.geometry === o.parent.geometry && mt && mt.isMeshBasicMaterial && mt.side === THREE.BackSide && !mt.transparent) {
-      ud.outline = true; o.frustumCulled = true; o.castShadow = false;
-      if (CFG.isMobile && (!g.boundingSphere && g.computeBoundingSphere(), g.boundingSphere.radius > 8)) { hide(o, true); return; }
-      keep(list, { o, kind: 'outline' }); return;
+      ud.outline = true; o.frustumCulled = true; lockNoShadow(o);
+      if ((!g.boundingSphere && g.computeBoundingSphere(), g.boundingSphere.radius > OUTLINE_D)) { hide(o, true); return; }
+      const oe = { o, kind: 'outline', occAlley }; keep(list, oe); if (occAlley) { keep(occList, oe); if (inAlleyCam) hide(o, true); } return;
     }
     if (o.isInstancedMesh && mt && mt.isMeshBasicMaterial && mt.side === THREE.BackSide && !mt.transparent) {
-      ud.outline = true; o.frustumCulled = true; o.castShadow = false; if (!g.boundingSphere) g.computeBoundingSphere();
-      keep(list, { o, kind: 'instOutline', ver: -1, n: -1, P: null, r: 0 }); return;
+      ud.outline = true; o.frustumCulled = true; lockNoShadow(o); if (!g.boundingSphere) g.computeBoundingSphere();
+      const oe = { o, kind: 'instOutline', ver: -1, n: -1, P: null, r: 0, occAlley }; keep(list, oe); if (occAlley) { keep(occList, oe); if (inAlleyCam) hide(o, true); } return;
     }
     // InstancedMesh đang 0 bản sao (đồ tạm ẩn, hiệu ứng chưa chạy…): three vẫn gọi 1 lần vẽ rỗng mỗi khung (+ pass bóng) → ẩn mỗi khung (update)
     const ie = o.isInstancedMesh ? { o, far: false } : null; if (ie) keep(ins, ie);
-    if (!o.frustumCulled) {   // vật cố ý luôn vẽ (bầu trời, nước, hiệu ứng) — giữ nguyên; bộ bản sao di chuyển (chim, thuyền, người LOD…): ẩn khi bản sao gần nhất > 55/89 m
+    if (!o.frustumCulled) {   // vật cố ý luôn vẽ (bầu trời, nước, hiệu ứng) — giữ nguyên; bộ bản sao di chuyển (chim, thuyền, người LOD…): ẩn khi bản sao gần nhất > 34/65 m
       if (ie && o.count <= 4096) {
-        if (ud.noShadow || hasName(NOSHADOW_RE)) o.castShadow = false;
+        if (ud.noShadow || hasName(NOSHADOW_RE)) lockNoShadow(o);
         ud._origSh = o.castShadow;
-        const ent = Object.assign(ie, { kind: 'iset', ver: -1, n: -1, P: null, r: 0, min: CFG.isMobile ? 55 : 89, occAlley });
+        const ent = Object.assign(ie, { kind: 'iset', ver: -1, n: -1, P: null, r: 0, min: CFG.isMobile ? 28 : 48, occAlley });
         keep(list, ent);
         if (occAlley) { keep(occList, ent); if (inAlleyCam) ie.far = true; }
+      } else if (occAlley) {
+        const ent = ie ? Object.assign(ie, { kind: 'maxd', maxDist: 1e9, occAlley }) : { o, kind: 'maxd', maxDist: 1e9, occAlley };
+        keep(list, ent); keep(occList, ent);
+        if (inAlleyCam) { if (ie) ie.far = true; else hide(o, true); }
       }
       return;
     }
-    if (ud.noShadow || hasName(NOSHADOW_RE)) o.castShadow = false;
+    if (ud.noShadow || hasName(NOSHADOW_RE)) lockNoShadow(o);
     if (o.isInstancedMesh) {
       if (!g.boundingSphere) g.computeBoundingSphere();
       if (o.castShadow && o.count > 0) {
         o.getMatrixAt(0, _m); _sc.setFromMatrixScale(_m);
         const ir = ud.itemR !== undefined ? ud.itemR : g.boundingSphere.radius * Math.max(_sc.x, _sc.y, _sc.z) * o.matrixWorld.getMaxScaleOnAxis();
-        if (ir < NOSHADOW_R) o.castShadow = false;
+        if (ir < NOSHADOW_R) lockNoShadow(o);
       }
       ud._origSh = o.castShadow;
       if (!o.boundingSphere) o.computeBoundingSphere();
@@ -135,22 +175,32 @@ export function createPerf(ctx) {
     }
     if (!g.boundingSphere) g.computeBoundingSphere();
     const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis();
-    if (r < NOSHADOW_R) o.castShadow = false;
+    if (r < NOSHADOW_R) lockNoShadow(o);
+    if (CFG.isMobile && /^(gate-body|school-front)$/i.test(fullName)) lockNoShadow(o);
     ud._origSh = o.castShadow;
-    if (castleMain) ud._alleyNoSh = 1;
-    if (CFG.isMobile && castleMain && !ud._spCastle && o.parent) {
+    if (/^wear-/i.test(fullName) || hasName(/^wear-/i)) { lockNoShadow(o); ud.maxDist = Math.min(ud.maxDist || 999, CFG.isMobile ? 10 : 14); }
+    if (castleMain && !ud._spCastle && o.parent) {
       const triCnt = (g.index ? g.index.count : g.attributes.position.count) / 3;
       if (triCnt > 8000 && r > 35) {
-        const parts = splitCells(o, 55, 35);
-        if (parts.length > 1) {
-          const p = o.parent; p.remove(o);
-          for (const pt of parts) {
-            pt.userData.noSplit = true; pt.userData._spCastle = 1; pt.userData._pf = 1; pt.userData._sc = scanId;
-            pt.userData._origSh = o.castShadow; pt.userData._alleyNoSh = 1; pt.matrixAutoUpdate = false;
-            if (inAlleyCam && o.castShadow) pt.castShadow = false;
-            p.add(pt); keep(list, { o: pt, kind: 'maxd', maxDist: 165, occAlley: false });
+        if (ctx.zoneBusy) { ud._needCastleSp = 1; }
+        else {
+          const parts = splitCells(o, 55, 35);
+          if (parts.length > 1) {
+            const p = o.parent; p.remove(o);
+            for (const pt of parts) {
+              pt.userData.noSplit = true; pt.userData._spCastle = 1; pt.userData._pf = 1; pt.userData._sc = scanId;
+              pt.userData._origSh = o.castShadow; pt.userData._alleyNoSh = 1; pt.matrixAutoUpdate = false;
+              if (inAlleyCam && o.castShadow) pt.castShadow = false;
+              if (!pt.geometry.boundingSphere) pt.geometry.computeBoundingSphere();
+              _s.copy(pt.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
+              const occW = _s.center.x < -712 && _s.center.z > -1040 && _s.center.z < -700;
+              p.add(pt);
+              const ent = { o: pt, kind: 'maxd', maxDist: CFG.isMobile ? 144 : 230, occAlley: occW };
+              keep(list, ent);
+              if (occW) { keep(occList, ent); if (inAlleyCam) hide(pt, true); }
+            }
+            return;
           }
-          return;
         }
       }
     }
@@ -162,7 +212,7 @@ export function createPerf(ctx) {
       o.castShadow = false; ud._origSh = false;
       const triCnt = (g.index ? g.index.count : g.attributes.position.count) / 3;
       const canDetailSplit = CFG.isMobile ? (!ud._spDetail && triCnt > 4000 && r > 16) : (!ud.noSplit && r > 16);
-      const dMax = /foliage|tuft|grass-soft|noel-/i.test(anyName) ? DET_TIGHT : (r > 15 ? DETAIL_D * 1.25 : DETAIL_D);
+      const dMax = /foliage|tuft|grass-soft|noel-/i.test(anyName) ? DET_TIGHT : DETAIL_D;
       if (canDetailSplit && o.parent) {
         const parts = splitCells(o, CFG.isMobile ? 24 : 28, 16);
         if (parts.length > 1) {
@@ -190,9 +240,9 @@ export function createPerf(ctx) {
       let occWest = occAlley;
       if (!occWest && !/^(alley|pho2|academy-castle)/i.test(fullName) && !/academy-castle/i.test(anyName)) {
         _s.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
-        if (_s.center.x < -698 && _s.center.z > -980 && _s.center.z < -740) occWest = true;
+        if (isWestPt(_s.center.x, _s.center.z)) occWest = true;
       }
-      const ent = { o, kind: 'maxd', maxDist: r > 45 ? Math.max(FAR_SCENE, CFG.isMobile ? 144 : 230) : FAR_SCENE, occAlley: occWest };
+      const ent = { o, kind: 'maxd', maxDist: r > 45 ? Math.max(FAR_SCENE, CFG.isMobile ? 115 : 160) : (r < 14 ? Math.min(FAR_SCENE, CFG.isMobile ? 42 : 48) : FAR_SCENE), occAlley: occWest };
       keep(list, ent);
       if (occWest) { keep(occList, ent); if (inAlleyCam) hide(o, true); }
     }
@@ -243,7 +293,7 @@ export function createPerf(ctx) {
   }
   let scanId = 0;
   const scan = () => {
-    const id = ++scanId; scene.traverse(o => { const u = o.userData; u._sc = id; if (!u._pf && !u._pq) { u._pq = 1; pending.push(o); } else if (u._pfOut) { u._pfOut = 0; const a = back.get(o); if (a) for (const [arr, e] of a) if (!arr.includes(e)) arr.push(e); } freezeScan(o);
+    const id = ++scanId; scene.traverse(o => { const u = o.userData; u._sc = id; if (u._needCastleSp && !ctx.zoneBusy && !u._spCastle) { delete u._needCastleSp; delete u._pf; if (!u._pq) { u._pq = 1; pending.push(o); } } else if (!u._pf && !u._pq) { u._pq = 1; pending.push(o); } else if (u._pfOut) { u._pfOut = 0; const a = back.get(o); if (a) for (const [arr, e] of a) if (!arr.includes(e)) arr.push(e); } freezeScan(o);
       if (u._sp) { if (u._sp.g) splitCheck(o); } else if (u._fz && !u._spq && o.isMesh && !NOSPLIT && canSplit(o)) { u._spq = 1; splitQ.push(o); } });
     for (let i = frozen.length - 1; i >= 0; i--) if (frozen[i].o.userData._sc !== id) unfreeze(i);   // cả nhánh đã gỡ khỏi cảnh: thả ra, không giữ tham chiếu
     for (const o of cand.keys()) if (o.userData._sc !== id) cand.delete(o);
@@ -276,7 +326,7 @@ export function createPerf(ctx) {
     else { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); _s.copy(g.boundingSphere); }
     _s.applyMatrix4(o.matrixWorld); return Math.max(0, _s.center.distanceTo(cam) - _s.radius);
   }
-  let tScan = 1.5, cur = 0, first = true, tCheck = 0.2, fogK = 1;
+  let tScan = 1.5, cur = 0, first = true, tCheck = 0.2, fogK = 1, prevSceneLen = -1;
   function fogByAlt(dt) {   // sau weather/dive (ocean.js): weather đặt lại sương mỗi khung → nhân hệ số không bị cộng dồn
     const F = scene.fog; if (!CFG.isMobile || !F || ctx.underwater || document.body.classList.contains('mg-on')) return;
     fogK += ((ctx.high ? FOG_HIGH : 1) - fogK) * Math.min(1, dt * 0.618);   // đổi dần ~1,6 s, không thấy "bật" sương
@@ -341,8 +391,9 @@ export function createPerf(ctx) {
     thaw();
     camera.getWorldPosition(cam);
     inAlleyCam = cam.x > -694.5 && cam.x < -670 && cam.z > -922 && cam.z < -795 && cam.y < 76;
-    if ((tScan += dt) > 3) { tScan = 0; scan(); }
-    const t0 = performance.now(), budget = first ? 1e9 : 1.5; if (pending.length) first = false;   // lần quét đầu (đang vào game): đăng ký hết ngay
+    if (scene.children.length !== prevSceneLen || (inAlleyCam && !prevAlleyCam)) { prevSceneLen = scene.children.length; tScan = 3; }
+    if ((tScan += dt) >= (inAlleyCam || ctx.zoneBusy ? 0.5 : 3)) { tScan = 0; scan(); }
+    const t0 = performance.now(), budget = (first || (inAlleyCam && pending.length)) ? 1e9 : 1.5; if (pending.length) first = false;   // lần quét đầu (hoặc trong hẻm): đăng ký hết ngay
     while (pending.length && performance.now() - t0 < budget) { const o = pending.pop(); delete o.userData._pq; register(o); }   // ≤ 1,5 ms/khung
     lastDt = dt; if (job || splitQ.length) splitStep();
     if ((tCheck += dt) >= 0.2) {   // độ cao camera: 0,2 s/lần
@@ -366,7 +417,7 @@ export function createPerf(ctx) {
         } else e.cr = -1;
       }
       let h = !!e.low;
-      if (!h && !e.global && e.cr >= 0 && e.cr < 80) h = Math.hypot(e.cx - cam.x, e.cy - cam.y, e.cz - cam.z) - e.cr > FAR_SCENE;
+      if (!h && !e.global && e.cr >= 0 && e.cr < 160) h = Math.hypot(e.cx - cam.x, e.cy - cam.y, e.cz - cam.z) - e.cr > FAR_SCENE;
       if (h !== e.h) { e.h = h; hide(o, h); } }
     if (inAlleyCam || prevAlleyCam) {
       for (let i = occList.length - 1; i >= 0; i--) {
@@ -375,26 +426,32 @@ export function createPerf(ctx) {
         if (inAlleyCam) { if (o.isInstancedMesh) e.far = true; else hide(o, true); }
         else if (prevAlleyCam && !o.isInstancedMesh) hide(o, false);
       }
+      for (let i = npcAlley.length - 1; i >= 0; i--) {
+        const o = npcAlley[i].o;
+        if (!o.parent || o.userData._sc !== scanId) { npcAlley[i] = npcAlley[npcAlley.length - 1]; npcAlley.pop(); continue; }
+        if (inAlleyCam && o.userData._origSh) o.castShadow = false;
+      }
     }
     prevAlleyCam = inAlleyCam;
     for (let i = ins.length - 1; i >= 0; i--) { const e = ins[i], o = e.o; if (!o.parent || o.userData._sc !== scanId) { o.userData._pfOut = 1; ins[i] = ins[ins.length - 1]; ins.pop(); continue; } const h = e.far || o.count === 0; if (h !== e.h) { e.h = h; hide(o, h); } }
     const k = (ctx.underwater ? 0.5 : ctx.high ? 1 / PHI : 1) * (ctx.perfScale || 1);   // dưới nước nhìn gần hơn; bay cao/chất lượng thấp: ẩn sớm hơn
     updateHLOD(k);
     if (!list.length) return;
-    const shLim = CFG.isMobile ? 38 : 44, skinShLim = CFG.isMobile ? 8 : 13;
+    const shLim = CFG.isMobile ? 20 : 28, skinShLim = CFG.isMobile ? 6 : 12, npcShLim = CFG.isMobile ? 0 : 6.5;
     let n = Math.ceil(list.length * Math.min(1, dt / 0.2));   // phần danh sách tỉ lệ thời gian: mỗi vật ~0,2 s xét 1 lần dù FPS cao/thấp
     while (n-- > 0 && list.length) {
       if (cur >= list.length) cur = 0;
       const i = cur++, e = list[i], o = e.o;
       if (!o.parent || o.userData._sc !== scanId) { hide(o, false); o.userData._pfOut = 1; list.splice(i, 1); cur--; continue; }   // vật đã bị gỡ khỏi cảnh (cả khi cả nhóm cha bị gỡ: lần quét gần nhất không thấy)
       if (inAlleyCam && e.occAlley) { if (o.isInstancedMesh) e.far = true; else hide(o, true); continue; }
-      if (e.kind === 'iset') { if (o.count) { const nd = nearInst(e); const lim = e.max ? Math.min(e.max, Math.max(e.min, FAR_K * e.r)) : Math.max(e.min, FAR_K * e.r); e.far = nd > lim * k; if (o.userData._origSh) o.castShadow = !e.far && nd < shLim; } continue; }
+      if (e.kind === 'iset') { if (o.count) { const nd = nearInst(e); const lim = e.max ? Math.min(e.max, Math.max(e.min, FAR_K * e.r)) : Math.max(e.min, FAR_K * e.r); e.far = nd > lim * k; if (o.userData._origSh) o.castShadow = !e.far && nd < shLim && !(inAlleyCam && o.userData._alleyNoSh); } continue; }
       if (e.kind === 'instOutline') { hide(o, o.count === 0 || nearInst(e) > OUTLINE_D * k); continue; }
-      const d = near(o);
-      if (e.kind === 'shonly') { hide(o, (o.parent && o.parent.layers.mask === 0) || d > (CFG.isMobile ? 34 : 42) * k); continue; }
+      const d = e.kind === 'sprite' ? (o.getWorldPosition(_v), _v.distanceTo(cam)) : near(o);
+      if (e.kind === 'sprite') { if (!e.global) hide(o, d > (CFG.isMobile ? 16 : 21) * k); continue; }
+      if (e.kind === 'shonly') { hide(o, (o.parent && o.parent.layers.mask === 0) || d > (CFG.isMobile ? 20 : 28) * k); continue; }
       if (e.kind === 'inst') { e.far = d > Math.max(FAR_MIN, FAR_K * e.r) * k; if (o.userData._origSh) o.castShadow = !e.far && d < shLim; continue; }
       if (e.kind === 'outline') hide(o, d > OUTLINE_D * k);
-      else if (e.kind === 'skin') { if (inAlleyCam) { o.getWorldPosition(_v); if (_v.x < -696.5) { hide(o, true); continue; } } if (o.userData._origSh) o.castShadow = d < skinShLim; hide(o, d > SKIN_D * k); }
+      else if (e.kind === 'skin') { const npc = !o.userData._isPl; if (inAlleyCam && npc) { o.getWorldPosition(_v); if (_v.x < -695.5 || d > (o.userData._isLife ? (CFG.isMobile ? 5.5 : 7.5) : (CFG.isMobile ? 7.5 : 9)) * k) { hide(o, true); continue; } } if (o.userData._origSh) o.castShadow = !(inAlleyCam && npc) && d < (npc ? npcShLim : skinShLim); hide(o, d > SKIN_D * k); }
       else if (e.kind === 'detail') { const f = d > (e.maxDist || DETAIL_D) * k; if (o.isInstancedMesh) e.far = f; else hide(o, f); }
       else if (e.kind === 'maxd') { const f = d > e.maxDist * k; if (o.userData._origSh) o.castShadow = !f && d < shLim && !(inAlleyCam && o.userData._alleyNoSh); if (o.isInstancedMesh) e.far = f; else hide(o, f); }
       else { if (o.userData._origSh) o.castShadow = d < shLim && !(inAlleyCam && o.userData._alleyNoSh); hide(o, d > Math.max(FAR_MIN, FAR_K * e.r) * k); }

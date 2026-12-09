@@ -155,7 +155,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       // mái chồng: mái đầu hồi thứ 2 vuông góc trên nửa sau nhà
       if (h.cross) put('roof-high-gable', L(0, h.fl * S - 0.1, h.d * S * 0.66 - h.jet * (h.fl - 1), 0, h.w * S * 0.64, rh * 0.82 / 1.15, Math.max(S * 0.8, h.d * S * 0.46)), rc);
       // thùng gỗ, chum, két chai trước cửa nhà thường
-      if (!h.shop && rnd() < 0.55) for (let n = 0, N = CFG.isMobile ? 1 : 1 + Math.floor(rnd() * 3); n < N; n++) {
+      if (!h.shop && rnd() < 0.55) for (let n = 0, N = CFG.isMobile ? 1 : 1 + Math.floor(rnd() * 2); n < N; n++) {
         const [nm, ft] = pick(CLUTTER), x = (rnd() < 0.5 ? -1 : 1) * (h.w * S / 2 - 0.45 - n * 0.55), m = L(x, 0, -0.42, rnd() * 6);
         prop(nm, ft * (0.85 + rnd() * 0.3), m); const p = new THREE.Vector3().setFromMatrixPosition(m); ctx.colliders.push({ x: p.x, z: p.z, r: 0.3, alley: true });
       }
@@ -232,7 +232,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       const S0 = new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromAxisAngle(up, -Math.PI / 2), new THREE.Vector3(1, 1, 1));
       const on = (x, z, a = 0) => S0.clone().multiply(T.makeTranslation(x, 0.9, z)).multiply(R.makeRotationY(a));
       const GOODS = [['kit/prop_crate_tomatoes', 0.3], ['kit/prop_crate_carrots', 0.3], ['kit/apple', 0.16], ['kit/pumpkin', 0.3], ['kit/watermelon', 0.3], ['kit/prop_pot_small', 0.3], ['kit/prop_crate_bottles', 0.36]];
-      const stepA = CFG.isMobile ? 0.78 : 0.42;
+      const stepA = CFG.isMobile ? 0.78 : 0.6;
       for (let a = -0.85; a <= 0.86; a += stepA) for (const b of (CFG.isMobile ? [0] : [-0.2, 0.22])) { const [nm, ft] = pick(GOODS); prop(nm, ft, on(b, a, rnd() * 6)); if (!CFG.isMobile && nm === 'kit/apple') for (let n = 0; n < 4; n++) prop(nm, ft, on(b + (rnd() - 0.5) * 0.25, a + (rnd() - 0.5) * 0.25, rnd() * 6)); }
       prop('kit/barrel', 0.8, S0.clone().multiply(T.makeTranslation(0.55, 0, 1.45)));
       prop('kit/prop_crate_carrots', 0.32, S0.clone().multiply(T.makeTranslation(-0.95, 0, -0.9)));
@@ -394,10 +394,14 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     // ---------- Hẻm Đêm (ngõ nhánh sau ngân hàng) ----------
     const night = buildNight({ ctx, magic, put, prop, boxes, W, gy, g, S, T, R }); lamps.push(...night.lights);
     // ---------- chia khối phố theo ô 55 m + HLOD (giảm >95% tam giác khi cách > 55 m mobile / 89 m PC) ----------
-    const blockOf = u => (u >= -15 ? 0 : u >= -65 ? 1 : 2);
-    const blockGroups = [0, 1, 2].map(b => { const bg = new THREE.Group(); bg.name = 'alley-block-' + b; g.add(bg); return bg; });
-    const nearGroups = [0, 1, 2].map(b => { const ng = new THREE.Group(); ng.name = 'alley-near-' + b; blockGroups[b].add(ng); return ng; });
-    const hlodGeos = [[], [], []];
+    const blockOf = u => (u >= 0 ? 0 : u >= -30 ? 1 : u >= -60 ? 2 : 3);
+    const nearOf = u => Math.max(0, Math.min(6, Math.floor((28 - u) / 16)));
+    const blockGroups = [0, 1, 2, 3].map(b => { const bg = new THREE.Group(); bg.name = 'alley-block-' + b; g.add(bg); return bg; });
+    const nearGroups = [0, 1, 2, 3, 4, 5, 6].map(nb => {
+      const u = 28 - nb * 16 - 8;
+      const ng = new THREE.Group(); ng.name = 'alley-near-' + nb; blockGroups[blockOf(u)].add(ng); return ng;
+    });
+    const hlodGeos = [[], [], [], []];
     const pushBoxGeo = (arr, w, h0, d, mat4, colArr) => {
       const bg = new THREE.BoxGeometry(w, h0, d).toNonIndexed();
       bg.deleteAttribute('uv'); bg.applyMatrix4(mat4);
@@ -417,17 +421,20 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       pushBoxGeo(arr, hw0, hh0, hd0, h.base.clone().multiply(T.makeTranslation(0, hh0 / 2, hd0 / 2)), h.tint);
       pushPrismGeo(arr, hd0, h.rh || S, hw0, h.base.clone().multiply(T.makeTranslation(0, hh0, hd0 / 2 - h.jet * (h.fl - 1))).multiply(R.makeRotationY(Math.PI / 2)), h.roof);
     }
-    const hlodRefs = [], blockCenters = [W(7, vc(7), Y + 5), W(-40, vc(-40), Y + 5), W(-79, vc(-79), Y + 5)], blockRadii = [22, 25, 15];
+    const hlodRefs = [], blockCenters = [W(14, vc(14), Y + 5), W(-15, vc(-15), Y + 5), W(-45, vc(-45), Y + 5), W(-76, vc(-76), Y + 5)], blockRadii = [14, 15, 15, 16];
     const hlodMat = toon('#ffffff', { vertexColors: true });
-    [0, 1, 2].forEach(b => {
+    [0, 1, 2, 3].forEach(b => {
       if (!hlodGeos[b].length) return;
       const hm = new THREE.Mesh(mergeGeometries(hlodGeos[b]), hlodMat);
       hm.name = 'alley-hlod-' + b; hm.castShadow = false; hm.receiveShadow = true; hm.matrixAutoUpdate = false;
       hm.visible = false; g.add(hm);
       if (ctx.hlod) {
         hlodRefs.push(ctx.hlod.add({ center: blockCenters[b], radius: blockRadii[b], near: [blockGroups[b]], far: [hm], distM: 55, distPC: 89, maxDist: CFG.isMobile ? 144 : 260 }));
-        hlodRefs.push(ctx.hlod.add({ center: blockCenters[b], radius: blockRadii[b], near: [nearGroups[b]], far: [], distM: 8, distPC: 10 }));
       }
+    });
+    if (ctx.hlod) nearGroups.forEach((ng, nb) => {
+      const u = 28 - nb * 16 - 8;
+      hlodRefs.push(ctx.hlod.add({ center: W(u, vc(u), Y + 4), radius: 7, near: [ng], far: [], distM: 3.5, distPC: 4.5 }));
     });
 
     // ---------- nạp model: đèn lồng → InstancedMesh theo ô 55 m; mọi thứ khác gộp theo ô 55 m + tách đồ nhỏ ----------
@@ -436,7 +443,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       if (name === 'lantern') loadModel('alley/lantern').then(src => {
         if (!src || !built || built.g !== g) return;
         src.updateMatrixWorld(true);
-        const byB = [[], [], []];
+        const byB = [[], [], [], []];
         list.forEach(it => { const [u] = toLocal(it.m.elements[12], it.m.elements[14]); byB[blockOf(u)].push(it); });
         src.traverse(o => {
           if (!o.isMesh) return;
@@ -455,10 +462,10 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       else merged.set(name.includes('/') ? name : 'alley/' + name, list);
     }
     mergeModels(merged, g, {
-      cellOf: it => { const [u] = toLocal(it.m.elements[12], it.m.elements[14]); return String(blockOf(u)); },
+      cellOf: (it, name) => { const [u] = toLocal(it.m.elements[12], it.m.elements[14]); return String(/^(kit\/(?!prop_lamppost)|alley\/owl|geo:cage)/.test(name) ? nearOf(u) : blockOf(u)); },
       cellRoot: ck => blockGroups[+ck],
       nearRoot: ck => nearGroups[+ck],
-      tierOf: n => /^(kit\/|alley\/owl|geo:cage)/.test(n) ? 'near' : 'main',
+      tierOf: n => /^(kit\/(?!prop_lamppost)|alley\/owl|geo:cage)/.test(n) ? 'near' : 'main',
       shadow: n => /^alley\/(wall|roof|chimney$)/.test(n),
       flatMat: () => toon('#ffffff', { unique: true }),
     }).then(ms => {
@@ -525,7 +532,7 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     if (shop.isOpen && shop.cur && Math.hypot(pp.x - shop.cur.p.x, pp.z - shop.cur.p.z) > 6.5) shop.close();   // đi xa thì cất bảng hàng
     if (built.clock && ctx.sky && ctx.sky.state) built.clock(ctx.sky.state.hour);
     { const [u, v] = toLocal(pp.x, pp.z); built.life.update(dt, pp, u < U0 + 21 && u > U1 - 34 && Math.abs(v - vc(u)) < 21); }
-    const keepR = CFG.isMobile ? 10 : 13;
+    const keepR = CFG.isMobile ? 4.5 : 5.5;
     for (const k of built.keepers) {
       if (!k.hero) continue;
       const d = Math.hypot(pp.x - k.p.x, pp.z - k.p.z);
