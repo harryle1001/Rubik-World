@@ -12,6 +12,11 @@
 - `tools/astra-gpu-check.mjs:30`: mẫu rAF chỉ ở điểm xuất phát trong headless, chưa đủ đại diện toàn hành trình; đo lại sau khi GPU rảnh, lưu tải GPU, mẫu và trạng thái cảnh, rồi chạy ba lượt đầy đủ trên đúng commit.
 - Kết quả MP dùng debug/override quyền (`tools/train-mp-test.mjs:16`, `:23`), còn thiếu kiểm chứng hành trình người chơi bình thường.
 
+## KIỂM TRA TIẾP NGÀY 09/12
+- `npm.cmd run app:build` đóng gói web nhưng thất bại ở `npx cap sync`: thiếu Capacitor CLI trong node_modules dùng chung; xem `app-build-astra.log`. Cài phụ thuộc vào worktree riêng rồi chạy lại.
+- Xếp đo FPS qua GPU 1080 Ti, không được cấp vì tải 99–100%; đã hủy hàng chờ và dừng server riêng. Không có phép đo hay tab mới. Ảnh ghép và hai ảnh từ lượt cũ, không chứng minh commit cuối.
+- Cổng tự kiểm sau bổ sung ảnh: còn trượt 8 mục, thiếu dữ liệu đo đáng tin cậy; chưa tạo DO-DAC.json.
+
 ## TIẾP TỤC
 - Đã thử xếp `astra-215801-fps` qua `gpu-chay.mjs --card 1080 --vram 1.618`; GPU 1080 Ti 98–100% với các công việc khác, hàng đợi chưa cấp card. Đã hủy lượt chờ và dừng server riêng; không mở trình duyệt mới, không đo giả CPU.
 - Khi card rảnh: chạy lại FPS, 36 ca từng cỡ và 2 người trên commit cuối; sửa nguyên nhân xác định được, kiểm lại tối đa hai vòng. Còn chờ Flow nếu phát sinh yêu cầu hình/video; đề này không yêu cầu tạo hình.
