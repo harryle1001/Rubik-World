@@ -239,4 +239,21 @@ if (BOTH) {
 fs.writeFileSync(path.join(OUT, 'navmesh-test.json'), JSON.stringify(out, null, 2));
 console.log(JSON.stringify(out, null, 2));
 if (srv) srv.kill();
-process.exit(0);
+// Không coi việc chạy xong là đạt: lưu từng tiêu chí thất bại để cổng kiểm có thể kiểm chứng.
+const failures = [];
+for (const [profile, result] of Object.entries(out)) {
+  if (result.errors.length) failures.push(`${profile}: ${result.errors.length} lỗi console`);
+  for (const item of result.pathResults) {
+    if (item.timeout || item.asyncLen <= 0 || item.endDist > 1.5)
+      failures.push(`${profile}: đường ${item.id} không tới đích (${item.endDist} m)`);
+  }
+  for (const [kind, items] of [['dẫn đường', result.guideResults], ['thú cưng', result.petResults]]) {
+    for (const item of items) {
+      if (!item.arrived || item.maxStuckSec >= 3)
+        failures.push(`${profile}: ${kind} ${item.id} chưa đạt (đến=${item.arrived}, kẹt=${item.maxStuckSec} s)`);
+    }
+  }
+}
+fs.writeFileSync(path.join(OUT, 'ket-luan-test.json'), JSON.stringify({ failures, passed: failures.length === 0 }, null, 2));
+if (failures.length) console.error(failures.join('\n'));
+process.exitCode = failures.length ? 1 : 0;
