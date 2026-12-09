@@ -397,10 +397,12 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
     const blockOf = u => (u >= 0 ? 0 : u >= -30 ? 1 : u >= -60 ? 2 : 3);
     const nearOf = u => Math.max(0, Math.min(6, Math.floor((28 - u) / 16)));
     const blockGroups = [0, 1, 2, 3].map(b => { const bg = new THREE.Group(); bg.name = 'alley-block-' + b; g.add(bg); return bg; });
-    const nearGroups = [0, 1, 2, 3, 4, 5, 6].map(nb => {
-      const u = 28 - nb * 16 - 8;
-      const ng = new THREE.Group(); ng.name = 'alley-near-' + nb; blockGroups[blockOf(u)].add(ng); return ng;
-    });
+    // M?t ? chi ti?t c? th? c?t ranh kh?i; m?i c?p kh?i/? ph?i c? cha ri?ng.
+    const nearGroups = new Map();
+    for (let bi = 0; bi < blockGroups.length; bi++) for (let nb = 0; nb < 7; nb++) {
+      const key = `${bi}:${nb}`, ng = new THREE.Group();
+      ng.name = 'alley-near-' + key; blockGroups[bi].add(ng); nearGroups.set(key, ng);
+    }
     const hlodGeos = [[], [], [], []];
     const pushBoxGeo = (arr, w, h0, d, mat4, colArr) => {
       const bg = new THREE.BoxGeometry(w, h0, d).toNonIndexed();
@@ -432,9 +434,9 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
         hlodRefs.push(ctx.hlod.add({ center: blockCenters[b], radius: blockRadii[b], near: [blockGroups[b]], far: [hm], distM: 55, distPC: 89, maxDist: CFG.isMobile ? 144 : 260 }));
       }
     });
-    if (ctx.hlod) nearGroups.forEach((ng, nb) => {
-      const u = 28 - nb * 16 - 8;
-      hlodRefs.push(ctx.hlod.add({ center: W(u, vc(u), Y + 4), radius: 7, near: [ng], far: [], distM: 3.5, distPC: 4.5 }));
+    if (ctx.hlod) nearGroups.forEach((ng, key) => {
+      const nb = Number(key.split(':')[1]), u = 28 - nb * 16 - 8;
+      hlodRefs.push(ctx.hlod.add({ center: W(u, vc(u), Y + 4), radius: 16, near: [ng], far: [], distM: 3.5, distPC: 4.5 }));
     });
 
     // ---------- nạp model: đèn lồng → InstancedMesh theo ô 55 m; mọi thứ khác gộp theo ô 55 m + tách đồ nhỏ ----------
@@ -462,9 +464,9 @@ export function create(ctx, magic, { toWorld, toLocal, Y }) {
       else merged.set(name.includes('/') ? name : 'alley/' + name, list);
     }
     mergeModels(merged, g, {
-      cellOf: (it, name) => { const [u] = toLocal(it.m.elements[12], it.m.elements[14]); return String(/^(kit\/(?!prop_lamppost)|alley\/owl|geo:cage)/.test(name) ? nearOf(u) : blockOf(u)); },
+      cellOf: (it, name) => { const [u] = toLocal(it.m.elements[12], it.m.elements[14]); return /^(kit\/(?!prop_lamppost)|alley\/owl|geo:cage)/.test(name) ? `${blockOf(u)}:${nearOf(u)}` : String(blockOf(u)); },
       cellRoot: ck => blockGroups[+ck],
-      nearRoot: ck => nearGroups[+ck],
+      nearRoot: ck => nearGroups.get(ck),
       tierOf: n => /^(kit\/(?!prop_lamppost)|alley\/owl|geo:cage)/.test(n) ? 'near' : 'main',
       shadow: n => /^alley\/(wall|roof|chimney$)/.test(n),
       flatMat: () => toon('#ffffff', { unique: true }),
