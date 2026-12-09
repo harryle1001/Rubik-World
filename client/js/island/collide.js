@@ -692,22 +692,23 @@ export function createCollide(ctx) {
       const stepD = Math.min(L, st.sp * dt), ox = st.x, oz = st.z;
       let nx = ox + (dx / L) * stepD, nz = oz + (dz / L) * stepD;
       const supFn = (xx, zz) => { const g = groundAt(xx, zz, y).sup; return g < WL + 0.15 ? Math.max(g, bridgeSupport(xx, zz)) : g; };
+      const effRad = deckAt(ox, oz, 0.25) >= TOWN_Y - 0.1 ? Math.min(rad, 0.24) : rad;
       if (ctx.grid) {
         const N = ctx.grid.near(nx, nz);
         for (const c of N.cols) {
           if (y > (ctx.terrain ? ctx.terrain.heightAt(c.x, c.z) : 0) + (c.h || 8)) continue;
-          const cx = nx - c.x, cz = nz - c.z, rr = c.r + rad, d2 = cx * cx + cz * cz;
+          const cx = nx - c.x, cz = nz - c.z, rr = c.r + effRad, d2 = cx * cx + cz * cz;
           if (d2 < rr * rr) { const d = Math.sqrt(d2) || 1e-3; nx = c.x + (cx / d) * rr; nz = c.z + (cz / d) * rr; }
         }
         for (const b of N.boxes) {
-          if (nx < b.x0 - rad || nx > b.x1 + rad || nz < b.z0 - rad || nz > b.z1 + rad || (b.top != null && b.top <= y + 0.55)) continue;
-          const inX = ox > b.x0 - rad && ox < b.x1 + rad, inZ = oz > b.z0 - rad && oz < b.z1 + rad;
-          if (!inX) nx = ox < b.x0 ? b.x0 - rad : b.x1 + rad;
-          else if (!inZ) nz = oz < b.z0 ? b.z0 - rad : b.z1 + rad;
-          else { const a = [nx - (b.x0 - rad), (b.x1 + rad) - nx, nz - (b.z0 - rad), (b.z1 + rad) - nz]; const s = a.indexOf(Math.min(...a)); if (s === 0) nx = b.x0 - rad; else if (s === 1) nx = b.x1 + rad; else if (s === 2) nz = b.z0 - rad; else nz = b.z1 + rad; }
+          if (nx < b.x0 - effRad || nx > b.x1 + effRad || nz < b.z0 - effRad || nz > b.z1 + effRad || (b.top != null && b.top <= y + 0.55)) continue;
+          const inX = ox > b.x0 - effRad && ox < b.x1 + effRad, inZ = oz > b.z0 - effRad && oz < b.z1 + effRad;
+          if (!inX) nx = ox < b.x0 ? b.x0 - effRad : b.x1 + effRad;
+          else if (!inZ) nz = oz < b.z0 ? b.z0 - effRad : b.z1 + effRad;
+          else { const a = [nx - (b.x0 - effRad), (b.x1 + effRad) - nx, nz - (b.z0 - effRad), (b.z1 + effRad) - nz]; const s = a.indexOf(Math.min(...a)); if (s === 0) nx = b.x0 - effRad; else if (s === 1) nx = b.x1 + effRad; else if (s === 2) nz = b.z0 - effRad; else nz = b.z1 + effRad; }
         }
       }
-      const r = resolve(ox, oz, nx, nz, y, rad, supFn); nx = r.x; nz = r.z;
+      const r = resolve(ox, oz, nx, nz, y, effRad, supFn); nx = r.x; nz = r.z;
       const gAfter = groundAt(nx, nz, y);
       if ((gAfter.sup < WL + 0.1 || inWaterBody(nx, nz, gAfter.gEx)) && bridgeSupport(nx, nz) < WL + 0.15) { nx = ox; nz = oz; }
       const moved = Math.hypot(nx - ox, nz - oz), wpKey = Math.round(wx * 100) * 100000 + Math.round(wz * 100), newL = Math.hypot(wx - nx, wz - nz);
@@ -733,9 +734,13 @@ export function createCollide(ctx) {
         }
         // kẹt ngay tại điểm xuất phát (đứng sát bệ cột / gốc cây): nhích mượt ra ô thoáng gần nhất
         if (Math.hypot(nx - ox, nz - oz) < 0.01 && st.stuckT > 0.3 && !st.req) {
-          for (let a = 0; a < 8; a++) {
-            const ang = a * Math.PI / 4, ux = Math.cos(ang), uz = Math.sin(ang);
-            if (!isPointBlocked(ox + ux * 0.65, oz + uz * 0.65, rad * 0.9)) { nx = ox + ux * Math.min(0.4, maxSp * dt); nz = oz + uz * Math.min(0.4, maxSp * dt); break; }
+          let esc = false;
+          for (const dEsc of [0.65, 1.3, 2.0]) {
+            for (let a = 0; a < 8; a++) {
+              const ang = a * Math.PI / 4, ux = Math.cos(ang), uz = Math.sin(ang);
+              if (!isPointBlocked(ox + ux * dEsc, oz + uz * dEsc, rad * 0.9)) { nx = ox + ux * Math.min(0.4, maxSp * dt); nz = oz + uz * Math.min(0.4, maxSp * dt); esc = true; break; }
+            }
+            if (esc) break;
           }
         }
         if (st.stuckT > 1.0 && st.path && st.pi < st.path.length - 1 && Math.hypot(st.path[st.pi][0] - ox, st.path[st.pi][1] - oz) < 2.2) {

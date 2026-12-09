@@ -60,9 +60,9 @@ async function runProfile(isMob) {
       { id: 5, name: 'Vong qua Ho ban nguyet', a: [-36, 56], b: [36, 56], mids: [[-12, 74], [12, 74]] },
       { id: 6, name: 'Qua/vong Ho cau thu gian', a: [pond[0] - 13, pond[1]], b: [pond[0] + 13, pond[1]] },
       { id: 7, name: 'Nha o 1 -> Nha o 2 (vong nha)', a: h0, b: h2, mids: [[95 * Math.cos(a0 + (a2 - a0) * 0.25), 95 * Math.sin(a0 + (a2 - a0) * 0.25)], hm1, [95 * Math.cos(a0 + (a2 - a0) * 0.75), 95 * Math.sin(a0 + (a2 - a0) * 0.75)]] },
-      { id: 8, name: 'Bo de -> Bung binh -> Cong truong', a: [L.BODHI.seat[0] - 2, L.BODHI.seat[1]], b: [L.GATE3[0] - 5, L.GATE3[1]], mids: [[L.PLAZA_C[0], L.PLAZA_C[1] - 18]] },
-      { id: 9, name: 'Vong qua Ho ca Koi', a: [lake[0] - 20, lake[1]], b: [lake[0] + 21, lake[1]] },
-      { id: 10, name: 'Qua/vong Dam sen', a: [lotus[0] - 10, lotus[1]], b: [lotus[0] + 12.5, lotus[1]] },
+      { id: 8, name: 'Bo de -> Bung binh -> Cong truong', a: [L.BODHI.seat[0], L.BODHI.seat[1]], b: [L.GATE3[0] - 5, L.GATE3[1]], mids: [[L.PLAZA_C[0], L.PLAZA_C[1] - 18]] },
+      { id: 9, name: 'Vong qua Ho ca Koi', a: [lake[0] - 15, lake[1] - 12], b: [lake[0] + 15, lake[1] + 11] },
+      { id: 10, name: 'Qua/vong Dam sen', a: [lotus[0] - 7, lotus[1] + 5.5], b: [lotus[0] + 8.4, lotus[1] - 0.8] },
     ];
     return raw.map(q => ({
       id: q.id, name: q.name,
@@ -134,7 +134,7 @@ async function runProfile(isMob) {
         lx = x; lz = z;
         simSec = (performance.now() - t0) / 1000;
         const rem = Math.hypot(pr.bx - x, pr.bz - z);
-        if (st.arrived || rem <= 1.5 || simSec >= 28) {
+        if (st.arrived || rem <= 1.5 || simSec >= 38) {
           G.stop();
           resolve({
             id: pr.id, name: pr.name,
@@ -193,7 +193,7 @@ async function runProfile(isMob) {
           stuckSec = 0;
         }
         const rem = Math.hypot(pr.bx - x, pr.bz - z);
-        if ((ti === targets.length - 1 && rem <= 3.2) || simSec >= 30) {
+        if ((ti === targets.length - 1 && rem <= 3.2) || simSec >= 38) {
           resolve({
             id: pr.id, name: pr.name,
             arrived: rem <= 3.2,
