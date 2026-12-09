@@ -1,1 +1,1 @@
-{"v": 2, "zone": "zone-G", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"town-G#0": {"hash": "spg39w:19716", "n": 19716, "off": 0}}}
+{"v": 2, "zone": "zone-G", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "denoiser": "OPTIX+CompositorOIDN", "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"town-G#0": {"hash": "spg39w:19716", "n": 19716, "off": 0}}}
