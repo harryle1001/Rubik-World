@@ -404,7 +404,10 @@ body.minimap-off #minimapToggle{width:34px;height:34px;font-size:17px}
     mg.translate(half, half);
     mg.rotate(yaw);
     mg.imageSmoothingEnabled = true;
-    if (outRow > 0) drawCrop(outer, OB.x0, OB.z0, OPPM, p.x, p.z, worldR, half, mZoom);
+    // Nền base đục hoàn toàn; chỉ cần nền ngoài khi vùng lấy mẫu vượt mép base.
+    const baseCovers = baseDone && p.x - worldR >= B.x0 && p.x + worldR <= B.x1 &&
+      p.z - worldR >= B.z0 && p.z + worldR <= B.z1;
+    if (!baseCovers && outRow > 0) drawCrop(outer, OB.x0, OB.z0, OPPM, p.x, p.z, worldR, half, mZoom);
     if (baseDone) drawCrop(base, B.x0, B.z0, PPM, p.x, p.z, worldR, half, mZoom);
     const maxR2 = (mapR - 2.5) * (mapR - 2.5);
     for (let i = 0; i < nearPoiN; i++) {
