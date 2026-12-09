@@ -200,7 +200,12 @@ async function loadZoneLightmap(entry, wantNight) {
   inFlight++;
   const gen = entry.gen;
   try {
-    const lmMeta = entry.lmMeta || await fetch(`/assets/baked/${entry.zone}.lm.json`).then(r => (r.ok ? r.json() : null));
+    const lmMeta = entry.lmMeta || await fetch(`/assets/baked/${entry.zone}.lm.json`).then(r => {
+      // Một khu không có metadata sẽ không tự xuất hiện trong phiên này.
+      // Ngừng yêu cầu lặp lại khi máy chủ trả 404; lỗi mạng vẫn được thử lại.
+      if (r.status === 404) entry.missingLm = true;
+      return r.ok ? r.json() : null;
+    });
     if (!lmMeta || entry.gen !== gen || entry.disposed) return;
     entry.lmMeta = lmMeta;
 
@@ -310,7 +315,7 @@ export function updateBaked(dt, playerPos) {
     if (entry.loaded && entry.nightTex && !nightOn && dayDryTimer > NIGHT_UNLOAD_DELAY) {
       unloadNight(entry);
     }
-    if (!entry.loading && dist <= LOAD_DIST) {
+    if (!entry.loading && !entry.missingLm && dist <= LOAD_DIST) {
       const needDay = !entry.loaded;
       const needNight = entry.loaded && nightOn && entry.lmMeta?.night && !entry.nightTex;
       if (needDay || needNight) candidates.push({ entry, dist, wantNight: nightOn });
@@ -338,7 +343,7 @@ export async function waitBakedIdle(timeoutMs = 15000) {
       let hasMore = false;
       if (p) {
         for (const entry of zoneRegistry.values()) {
-          if (entry.disposed || entry.loading || !isInScene(entry.root)) continue;
+          if (entry.disposed || entry.loading || entry.missingLm || !isInScene(entry.root)) continue;
           if (!entry.box || entry.box.isEmpty()) {
             entry.root.updateMatrixWorld(true);
             entry.box = new THREE.Box3().setFromObject(entry.root);
