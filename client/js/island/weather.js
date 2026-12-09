@@ -224,7 +224,7 @@ export function createWeather(ctx) {
     cur.bow = lerp(cur.bow, wantBow, Math.min(1, dt / 4));
     bow.visible = cur.bow > 0.01;
     if (bow.visible) {
-      anti.copy(S.U.uSun.value).negate(); anti.y = Math.max(anti.y, -0.3); anti.normalize(); bow.position.copy(camera.position).add(ORIGIN).addScaledVector(anti, BOW_D); bow.lookAt(camera.position.x + ORIGIN.x, camera.position.y + ORIGIN.y, camera.position.z + ORIGIN.z); bowMat.uniforms.uA.value = cur.bow * day;
+      anti.copy(S.U.uSun.value).negate(); anti.y = Math.max(anti.y, -0.3); anti.normalize(); bow.position.copy(camera.position).add(ORIGIN).addScaledVector(anti, BOW_D); bow.lookAt(camera.position); bowMat.uniforms.uA.value = cur.bow * day;
       if (cur.bow > 0.6 && !st.told.has('bow')) { st.told.add('bow'); ctx.toast && ctx.toast(FACT.rainbow, 7000); }
     }
     if (st.bowT <= 0) st.told.delete('bow');

@@ -349,11 +349,7 @@ try {
 
   const foOnRes = await measureMovingMediump(page, true);
   const nofoUrl = URL + (URL.includes('?') ? '&' : '?') + 'nofo=1';
-  const pageNoFo = await browser.newPage(
-    MOBILE
-      ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
-      : { viewport: { width: 1280, height: 720 } }
-  );
+  const pageNoFo = page;
   let foOffRes = null;
   try {
     await pageNoFo.goto(nofoUrl);
@@ -362,9 +358,11 @@ try {
     await pageNoFo.waitForTimeout(400);
     foOffRes = await measureMovingMediump(pageNoFo, false);
   } finally {
-    await pageNoFo.close();
+    await page.goto(URL);
+    await page.waitForFunction(() => window.__island && __island.school && __island.school.ready && __island.warmed, null, { timeout: 180000 });
   }
   console.log('3b. Mediump A/B (5000,5000):', JSON.stringify({ foOff: foOffRes, foOn: foOnRes }));
+  if (foOffRes.foEnabled !== false || foOnRes.foEnabled !== true) fails.push('FO A/B control state mismatch');
   if (!(foOffRes.maxF16PosErrM >= 1.0 && foOffRes.maxVwpStepErrM >= 1.0)) {
     fails.push('FO-OFF control did not reproduce mediump 5000m error: ' + JSON.stringify(foOffRes));
   }
