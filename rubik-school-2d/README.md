@@ -14,3 +14,8 @@ Trang chạy trên GitHub Pages: https://harryle1001.github.io/rubik/ (Settings 
 ## Bảng chủ game
 `/admin.html`: đăng nhập Google bằng email chủ game để tặng tiền, đặt level cho từng người hoặc cả trường.
 `firestore.rules` đã có email chủ game, dán nguyên file vào Firebase Console → Firestore → Rules.
+
+## v78h · Nét 2K trên điện thoại
+
+- `js/ext/v78h-hd.js`: trần độ nét bản đồ Cao = "2K" (≤ 2560×1440 điểm ảnh, tối đa 3×), Vừa = 2×. v26 vẫn tự hạ 3 → 2.5 → 2 → 1.5 → 1.25 → 1 khi FPS < 50 và nâng lại khi mượt.
+- Khi lớp GPU v78w đang bật (máy tính), giữ tối đa 2× vì v78w chép canvas sang GPU mỗi khung.
