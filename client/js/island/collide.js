@@ -582,7 +582,7 @@ export function createCollide(ctx) {
       }
       const cur = heapPop(job.hF, job.hK);
       if (job.closed.has(cur)) continue;
-      if (cur === job.goalKey) { job.done = true; const dt = performance.now() - t0; navPerfMs += dt; navPerfN++; return true; }
+      if (cur === job.goalKey) { job.done = true; job.reached = true; const dt = performance.now() - t0; navPerfMs += dt; navPerfN++; return true; }
       job.closed.add(cur); job.nodes++;
       const [ni, nj] = keyToCell(cur), y0 = cellY(ni, nj, job.ver), gCur = job.gScore.get(cur);
       for (let d = 0; d < 8; d++) {
@@ -605,7 +605,7 @@ export function createCollide(ctx) {
     if (job.immediate) return opts.onDone ? (opts.onDone(job.immediate), { cancelled: false, cancel() {} }) : job.immediate;
     if (opts.onDone) return runSearchAsync(job, opts.onDone, opts.budgetMs ?? NAV_BUDGET);
     stepSearch(job, opts.budgetMs ?? NAV_BUDGET);
-    return buildOut(job, job.done && job.gScore.has(job.goalKey) ? job.goalKey : job.bestKey);
+    return buildOut(job, job.reached ? job.goalKey : job.bestKey);
   }
   function runSearchAsync(job, onDone, budgetMs = NAV_BUDGET) {
     const tok = { cancelled: false, cancel() { this.cancelled = true; } };
@@ -617,7 +617,7 @@ export function createCollide(ctx) {
     const tick = () => {
       if (tok.cancelled) return;
       if (stepSearch(job, budgetMs)) {
-        if (!tok.cancelled) onDone(buildOut(job, job.gScore.has(job.goalKey) ? job.goalKey : job.bestKey));
+        if (!tok.cancelled) onDone(buildOut(job, job.reached ? job.goalKey : job.bestKey), !!job.reached);
       } else nextFrame(tick);
     };
     sched(tick);
@@ -664,14 +664,14 @@ export function createCollide(ctx) {
         if (job.immediate) {
           st.path = job.immediate; st.pathFull = true; st.pi = 0;
         } else if (stepSearch(job, NAV_BUDGET)) {
-          st.path = buildOut(job, job.gScore.has(job.goalKey) ? job.goalKey : job.bestKey);
-          st.pathFull = job.gScore.has(job.goalKey); st.pi = 0;
+          st.path = buildOut(job, job.reached ? job.goalKey : job.bestKey);
+          st.pathFull = !!job.reached; st.pi = 0;
         } else {
           const hint = buildOut(job, job.bestKey);
           if (!st.path && hint.length) { st.path = hint; st.pathFull = false; st.pi = 0; }
-          st.req = runSearchAsync(job, p => {
+          st.req = runSearchAsync(job, (p, reached) => {
             st.req = null;
-            if (p && p.length) { st.path = p; st.pathFull = true; st.pi = 0; st.stuckT = 0; st.progT = 0; st.progX = st.x; st.progZ = st.z; }
+            if (p && p.length) { st.path = p; st.pathFull = reached; st.pi = 0; st.stuckT = 0; st.progT = 0; st.progX = st.x; st.progZ = st.z; }
           }, NAV_BUDGET);
         }
       }
