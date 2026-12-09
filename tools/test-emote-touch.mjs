@@ -25,6 +25,7 @@ try {
  await T('touchStart',[point]); await T('touchMove',[moved]); await page.waitForTimeout(3000);
  const state=await page.evaluate(()=>({wheel:!!document.querySelector('#emoWheel'), input:{...__island.player.input},pos:{x:__island.player.pos.x,z:__island.player.pos.z}}));
  out.checks.touch = !state.wheel && Math.hypot(state.input.x,state.input.z)>0.12; out.touch=state; out.distance=Math.hypot(state.pos.x-start.x,state.pos.z-start.z);
+ const PHI = 1.61803; out.checks.displacement = out.distance > 1 / PHI ** 5;
  for(let i=0;i<30;i++){ const busy=await page.evaluate(() => { document.querySelector('#intro .sk')?.click(); document.querySelector('#stSay button[data-s]')?.click(); document.querySelector('#stSay button.nx')?.click(); document.querySelector('[data-s]')?.click(); return document.body.classList.contains('st-cut') || __island.player.frozen; }); if(!busy) break; await page.waitForTimeout(350); }
  out.beforeMovingOpen = await page.evaluate(() => ({mag: __island.player.mag, frozen: __island.player.frozen, input: {...__island.player.input}, modal: document.body.className}));
  await page.evaluate(() => document.querySelector('#bEmo').click());
@@ -38,6 +39,6 @@ try {
  await T('touchEnd',[]);
  await page.screenshot({path:process.env.TEST_SHOT || 'emote-regression.png'});
  await context.close();
- if(Object.values(out.checks).some(v=>!v)) throw Error('Kiểm tra hồi quy không đạt');
+ if(out.errors.length || Object.values(out.checks).some(v=>!v)) throw Error('Kiểm tra hồi quy không đạt');
 } catch(e) { out.failure=e.stack; process.exitCode=1; }
 finally { await browser.close(); console.log(JSON.stringify(out,null,2)); }
