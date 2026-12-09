@@ -513,9 +513,9 @@ try {
   if (perfSummary.spikePct >= 1) {
     throw new Error('Frame spike > 50 ms exceeded 1%: ' + perfSummary.spikePct + '%');
   }
-  const maxHeap = Math.max(...soakSamples.map(s => s.usedHeapMB || 0));
-  if (maxHeap >= 600) {
-    throw new Error('Mobile JS Heap exceeded 600 MB: ' + maxHeap);
+  const maxCdpHeap = Math.max(...soakSamples.map(s => s.cdpHeapMB || 0));
+  if (maxCdpHeap >= 600 || (memTrend.finalHeapMB && memTrend.finalHeapMB >= 600)) {
+    throw new Error('Mobile JS Heap exceeded 600 MB: cdpMax=' + maxCdpHeap + ', final=' + memTrend.finalHeapMB);
   }
 } finally {
   if (browser) await browser.close();
