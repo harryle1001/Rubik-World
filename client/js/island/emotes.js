@@ -90,7 +90,7 @@ export const emoteByIndex = i => EMOTES[i] || null;
 
 export function createEmotes(ctx) {
   const pl = ctx.player, st = pl.animState, E0 = { st, hero: null };
-  let held = null, cur = null, ready = false, idleT = 0, idleNext = 8, wheel = null, seatsAt = 0, seatList = [], lastSend = 0;
+  let held = null, cur = null, ready = false, idleT = 0, idleNext = 8, wheel = null, wheelWasMoving = false, seatsAt = 0, seatList = [], lastSend = 0;
   const net = ctx.net;
   // nhân vật đổi (VRM nạp xong / đổi mẫu) → gắn clip cử chỉ + đạo cụ
   function prep() {
@@ -232,7 +232,7 @@ export function createEmotes(ctx) {
       <div class="tip">${matchMedia('(pointer:coarse)').matches ? 'Chạm 1 cử chỉ · đi để dừng' : 'Bấm 1 cử chỉ (hoặc phím 1–9) · đi để dừng · G/Esc đóng'}</div>`;
     el.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) e.stopPropagation(); });
     el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; closeWheel(); play(b.dataset.e); });
-    document.body.appendChild(el); wheel = el; btn.classList.add('on');
+    document.body.appendChild(el); wheel = el; wheelWasMoving = pl.mag > 0.12; btn.classList.add('on');
     addEventListener('pointerdown', onWheelOut, true);
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
     ctx.sfx && ctx.sfx('ui');
@@ -248,7 +248,11 @@ export function createEmotes(ctx) {
 
   // ---------- mỗi khung hình ----------
   function update(dt) {
-    if (wheel && (pl.mag > 0.12 || pl.frozen || ctx.mgActive || document.body.classList.contains('rs-modal') || document.body.classList.contains('st-cut'))) closeWheel();
+    if (wheel) {
+      const moving = pl.mag > 0.12;
+      if ((moving && !wheelWasMoving) || pl.frozen || ctx.mgActive || document.body.classList.contains('rs-modal') || document.body.classList.contains('st-cut')) closeWheel();
+      wheelWasMoving = moving;
+    }
     prep(); const h = pl.hero; if (!h) return;
     if (cur) {
       const moving = pl.mag > 0.12 || pl.speed > 0.6 || !pl.grounded || pl.vehicle || ctx.mgActive;
