@@ -341,7 +341,7 @@ body.rs-modal #bMap,body.st-cut #bMap,body.op-on #bMap{display:none}`;
       if (p.x >= z.r[0] && p.x <= z.r[2] && p.z >= z.r[1] && p.z <= z.r[3]) { markSeen(z.name); markSeen(z.id); }
     }
     for (const q of ctx.mapPlaces || []) {
-      const r = q.zone || q.far ? 55 : 21;
+      const r = q.zone || q.far || q.id === 'academy' || q.id === 'alley' || q.id === 'avillage' || q.id === 'islet' || /^(Làng chài Vịnh Én|Phố Cửa Hàng|Học viện vòng cung|Sân danh dự)$/.test(q.n) ? 55 : 21;
       if (Math.abs(q.x - p.x) < r && Math.abs(q.z - p.z) < r && Math.hypot(q.x - p.x, q.z - p.z) < r) markSeen(q.n);
     }
     for (const t of TEMPLES) {
