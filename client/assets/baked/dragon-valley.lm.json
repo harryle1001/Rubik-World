@@ -1,1 +1,1 @@
-{"v": 2, "zone": "dragon-valley", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"dragon-valley-static#0": {"hash": "duox62:4836", "n": 4836, "off": 0}}}
+{"v": 2, "zone": "dragon-valley", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "denoiser": "OPTIX+CompositorOIDN", "device": "OPTIX:NVIDIA GeForce GTX 1080 Ti", "meshes": {"dragon-valley-static#0": {"hash": "duox62:4836", "n": 4836, "off": 0}}}

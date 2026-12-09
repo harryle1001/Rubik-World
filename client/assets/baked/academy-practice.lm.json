@@ -1,1 +1,1 @@
-{"v": 2, "zone": "academy-practice", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "device": "OPTIX:NVIDIA GeForce RTX 4060 Ti", "meshes": {"academy-practice-static#0": {"hash": "1lj1s3t:1263", "n": 1263, "off": 0}}}
+{"v": 2, "zone": "academy-practice", "size": 4096, "samples": 1024, "scale": 1.25, "scaleNight": 1.5, "fmt": "ktx2", "night": true, "denoiser": "OPTIX+CompositorOIDN", "device": "OPTIX:NVIDIA GeForce GTX 1080 Ti", "meshes": {"academy-practice-static#0": {"hash": "1lj1s3t:1263", "n": 1263, "off": 0}}}
