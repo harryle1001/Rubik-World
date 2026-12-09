@@ -257,9 +257,9 @@ export function createCollide(ctx) {
     if (wasUp) { wasUp = false; nextScan = Math.min(nextScan, now); }   // hạ thấp: quét ngay
     // vừa vào game / dịch chuyển > 12 m trong 1 khung: làm nóng ngay (≤ 150 ms điện thoại, 250 ms máy tính — 1 lần lúc dịch chuyển, thường có màn mờ che), rồi 3 s quét dày + ngân sách ×4 (khu vừa dựng xong cũng kịp chặn)
     const P = pl && pl.pos; if (P) { if (Math.abs(P.x - lx) + Math.abs(P.z - lz) > 12) { warm(lastU && lx < 1e8 ? (CFG.isMobile ? 150 : 250) : (CFG.isMobile ? 400 : 600)); boost = now + 3000; nextScan = now + 200; } lx = P.x; lz = P.z; }
-    // KHẨN: ô lưới quanh chân (± 2 m) chưa dựng/đang chờ dựng lại, hoặc vật trong 6 m chưa lập chỉ mục → làm ngay trong khung này (không đợi việc nền)
-    if (P) { let urgent = pending.length > 0 && pending[0].state === 1 && pending[0].d < 6; for (let dx = -2; dx <= 2 && !urgent; dx += 2) for (let dz = -2; dz <= 2 && !urgent; dz += 2) { const k = ck(Math.floor((P.x + dx) / CM), Math.floor((P.z + dz) / CM)); if (!chunks.has(k) || dirty.has(k)) urgent = true; }
-      if (urgent) { plan(); nextPlan = now + 100; work(CFG.isMobile ? 20 : 30); return; } }
+    // KHẨN: ô lưới quanh chân (± 2 m) chưa dựng lần nào → dựng ngay; chỉ dirty hoặc vật mới < 6 m → chia ngân sách nhỏ (≤ 3 ms) tránh khựng khung hình
+    if (P) { let missing = false, dirtyNear = pending.length > 0 && pending[0].state === 1 && pending[0].d < 6; for (let dx = -2; dx <= 2 && !missing; dx += 2) for (let dz = -2; dz <= 2 && !missing; dz += 2) { const k = ck(Math.floor((P.x + dx) / CM), Math.floor((P.z + dz) / CM)); if (!chunks.has(k)) missing = true; else if (dirty.has(k)) dirtyNear = true; }
+      if (missing || dirtyNear) { plan(); nextPlan = now + 100; work(missing ? (CFG.isMobile ? 20 : 30) : (CFG.isMobile ? 2 : 3)); return; } }
     const hot = now < boost;
     if (now >= nextScan) { nextScan = now + (hot ? 200 : nextScan ? SCAN * 1000 : 500); scan(); return; }
     if (now >= nextPlan) { nextPlan = now + (hot ? 100 : 250); plan(); }

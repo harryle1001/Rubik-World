@@ -23,7 +23,7 @@ import { updateGlass } from './standard.js';
 
 const HIGH = 21, FOG_HIGH = 1 / Math.sqrt(PHI);   // độ cao coi là "trên cao" (m) · hệ số sương khi bay cao (điện thoại)
 const FAR_K = 89, FAR_MIN = 34, OUTLINE_D = CFG.isMobile ? 21 : 26, SMALL_R = 1.6;   // ngưỡng Fibonacci; SMALL_R ≈ φ m · ẩn viền xa (> 26 m PC, > 21 m ĐT) để tránh tốn tam giác cho lưới tĩnh lớn
-const NOSHADOW_R = CFG.isMobile ? 1 / PHI : 0.5;                  // vật nhỏ hơn: không đổ bóng
+const NOSHADOW_R = CFG.isMobile ? 1 / PHI : 0.85;                  // vật nhỏ hơn: không đổ bóng
 const _m = new THREE.Matrix4(), _sc = new THREE.Vector3();
 const _s = new THREE.Sphere(), _v = new THREE.Vector3();
 const DEPTH = new Map(), NOSPLIT = /[?&]nosplit/.test(location.search);   // ?nosplit: so sánh khi đo
@@ -90,7 +90,7 @@ export function createPerf(ctx) {
   // ---- chia khối gộp lớn thành ô (split.js): chạy dần, ≤ 2 ms/khung (lúc màn che vào game: không giới hạn) ----
   const splitQ = []; let job = null, jobO = null, lastDt = 1 / 60;
   function splitStep() {
-    const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 50 : Math.max(2, lastDt * 100);   // ≤ 1/10 thời gian khung (máy chậm vẫn chia xong trong vài giây)
+    const t0 = performance.now(), B = ctx.loading && ctx.loading.veil ? 50 : Math.min(2.5, Math.max(1.5, lastDt * 50));   // giới hạn ≤ 2,5 ms ngoài màn tải tránh giật khung hình
     while (performance.now() - t0 < B) {
       if (!job) { jobO = splitQ.shift(); if (!jobO) return; if (!jobO.parent || !jobO.userData._fz || !canSplit(jobO)) { jobO.userData._spq = 0; job = null; continue; } job = split(jobO); }
       if (job.next().done) { if (jobO.userData._sp && jobO.userData._sp.g) jobO.userData._sp.g.dispose(); else jobO.userData._spq = 0; job = null; }   // GPU: bỏ bộ đệm của hình học gốc (giữ bản CPU để hoàn lại nếu cần)
@@ -175,10 +175,11 @@ export function createPerf(ctx) {
   function update(dt) {
     snapShadow(); if (ctx.sky) updateGlass(ctx.sky.state.night);   // kính cửa sổ chung ngày → đêm (standard.js)
     thaw();
-    if ((tScan += dt) > 3) { tScan = 0; scan(); }
+    let didScan = false;
+    if ((tScan += dt) > 3) { tScan = 0; scan(); didScan = true; }
     const t0 = performance.now(), budget = first ? 1e9 : 1.5; if (pending.length) first = false;   // lần quét đầu (đang vào game): đăng ký hết ngay
     while (pending.length && performance.now() - t0 < budget) { const o = pending.pop(); delete o.userData._pq; register(o); }   // ≤ 1,5 ms/khung
-    lastDt = dt; if (job || splitQ.length) splitStep();
+    lastDt = dt; if (!didScan && (job || splitQ.length)) splitStep();
     camera.getWorldPosition(cam);
     if ((tCheck += dt) >= 0.2) {   // độ cao camera: 0,2 s/lần
       tCheck = 0; const g = ctx.terrain ? Math.max(ctx.terrain.heightAt(cam.x, cam.z), CFG.island.waterLevel) : 0;
