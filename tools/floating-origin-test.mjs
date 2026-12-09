@@ -17,7 +17,11 @@ const freePort = () => new Promise((res, rej) => {
   s.on('error', rej);
 });
 
-const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
+const arg = k => {
+  const prefix = '--' + k + '=';
+  const value = process.argv.find(a => a.startsWith(prefix));
+  return value === undefined ? undefined : value.slice(prefix.length);
+};
 const MOBILE = process.argv.includes('--mobile');
 const PORT = +(arg('port') || await freePort());
 const OUT = arg('out') || '';
@@ -348,11 +352,12 @@ try {
   }
 
   const foOnRes = await measureMovingMediump(page, true);
-  const nofoUrl = URL + (URL.includes('?') ? '&' : '?') + 'nofo=1';
+  const nofoUrl = new globalThis.URL(URL);
+  nofoUrl.searchParams.set('nofo', '1');
   const pageNoFo = page;
   let foOffRes = null;
   try {
-    await pageNoFo.goto(nofoUrl);
+    await pageNoFo.goto(nofoUrl.href);
     await pageNoFo.waitForFunction(() => window.__island && __island.school && __island.school.ready && __island.warmed, null, { timeout: 180000 });
     await pageNoFo.evaluate(() => { const g = document.querySelector('#accBox:not([hidden]) [data-a="guest"]'); if (g) g.click(); });
     await pageNoFo.waitForTimeout(400);
