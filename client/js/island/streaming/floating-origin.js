@@ -96,6 +96,11 @@ export function createFloatingOrigin(ctx) {
       const o = shiftStack.pop();
       const e = o.matrixWorld.elements;
       e[12] -= ox; e[13] -= oy; e[14] -= oz;
+      // SkinnedMesh ở chế độ attached cần inverse tương ứng với matrixWorld
+      // đã dịch; renderer không gọi updateMatrixWorld khi auto-update bị tắt.
+      if (o.isSkinnedMesh && o.bindMode === THREE.AttachedBindMode) {
+        o.bindMatrixInverse.copy(o.matrixWorld).invert();
+      }
       shiftedObjs.push(o);
       const ch = o.children;
       for (let i = 0; i < ch.length; i++) if (ch[i].visible) shiftStack.push(ch[i]);
@@ -115,6 +120,10 @@ export function createFloatingOrigin(ctx) {
     for (let i = 0; i < shiftedObjs.length; i++) {
       const e = shiftedObjs[i].matrixWorld.elements;
       e[12] += ox; e[13] += oy; e[14] += oz;
+      const o = shiftedObjs[i];
+      if (o.isSkinnedMesh && o.bindMode === THREE.AttachedBindMode) {
+        o.bindMatrixInverse.copy(o.matrixWorld).invert();
+      }
     }
     shiftedObjs.length = 0;
 
