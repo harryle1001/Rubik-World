@@ -153,7 +153,7 @@ export function createAcademy(ctx) {
       extras = [mPnt.create, mCrt.create, mTre.create, mHou.create, mCom.create, mCls.create, mWnd.create, mAly.create, mVil.create, mPit.create, mBld.create].map(f => f(ctx, magic, { toWorld, toLocal, L: CL, Y: BASE }));
       extras.push(mFac.createFacade(ctx, { Y: BASE }));
       extras.push(mBon.createBonus(ctx));
-      realInterior = mInt.createInterior(ctx, { OX: C[0] - 44.5, OZ: C[1] - 27.5, exitTo: id => { const d = DOORS[id]; if (!d) return null; const [x, z] = toWorld(d[0] + d[3] * 2.4, d[1] + d[4] * 2.4); return [x, z, d[2], face(d[3], d[4]) + Math.PI]; } });
+      realInterior = mInt.createInterior(ctx, { OX: C[0] - INT_ZERO[0], OZ: C[1] - INT_ZERO[1], exitTo: id => { const d = DOORS[id]; if (!d) return null; const [x, z] = toWorld(d[0] + d[3] * 2.4, d[1] + d[4] * 2.4); return [x, z, d[2], face(d[3], d[4]) + Math.PI]; } });
       interiorV3 = mInt3.createInteriorV3(ctx, realInterior);
       shopRooms = mShp.createShopRooms(ctx);
       guide = mGui.createGuide(ctx, { toWorld, Y: BASE, interior: realInterior });
