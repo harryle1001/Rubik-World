@@ -111,6 +111,8 @@ export function createAccount() {
   acc.ready = call('/health').then(r => (acc.online = r.status === 200 && !!r.ok)).catch(() => (acc.online = false));
   const cacheK = n => 'island.cloud.' + n, pendK = n => cacheK(n) + '.pending';
   const clearPending = n => { try { localStorage.removeItem(pendK(n)); } catch (e) {} };
+  // chỉ xoá cờ pending nếu nó không mới hơn lần gửi vừa được server xác nhận (phản hồi cũ không xoá pending mới)
+  const clearPendingIf = (n, at) => { const p = load(pendK(n)); if (!p || p <= at) clearPending(n); };
   let pushT = 0, lastAt = 0, dirty = false, cloudDirty = false, lastSnap = null;
   const syncSnap = () => { lastSnap = snapshot(); return lastSnap; };
   const checkSnapDirty = () => {
@@ -141,16 +143,20 @@ export function createAccount() {
         if (viaHide) {
           call('/progress', body, 'PUT').then(r => {
             if (r.status === 401) acc.expired();
-            else if (r.status === 200) { clearPending(name); store(cacheK(name) + '.at', at); cloudDirty = false; }
+            else if (r.status === 200) { clearPendingIf(name, at); store(cacheK(name) + '.at', at); cloudDirty = false; }
           });
         }
         return false;
       }
-      store(cacheK(name) + '.at', at);
-      clearPending(name);
+      // keepalive: giữ pending cho tới khi server xác nhận 200; mất mạng / lỗi HTTP / trang đóng trước khi có phản hồi → lần mở sau resume() đẩy lại
+      store(pendK(name), at);
       cloudDirty = false;
       syncSnap();
-      try { fetch(API + '/progress', { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() }, body: payload }).catch(() => {}); } catch (e) {}
+      try {
+        fetch(API + '/progress', { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() }, body: payload })
+          .then(r => { if (r.status === 200) { clearPendingIf(name, at); store(cacheK(name) + '.at', at); } else if (r.status === 401) acc.expired(); else cloudDirty = true; })
+          .catch(() => { cloudDirty = true; });
+      } catch (e) { cloudDirty = true; }
       return true;
     }
     cloudDirty = false;
@@ -158,8 +164,8 @@ export function createAccount() {
     store(pendK(name), at);
     call('/progress', body, 'PUT').then(r => {
       if (r.status === 401) acc.expired();
-      else if (r.status === 200) { clearPending(name); store(cacheK(name) + '.at', at); }
-      else { store(pendK(name), at); cloudDirty = true; }
+      else if (r.status === 200) { clearPendingIf(name, at); store(cacheK(name) + '.at', at); }
+      else { cloudDirty = true; }
     });
     return true;
   };
