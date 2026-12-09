@@ -26,3 +26,10 @@
 - **Sửa code xong, trước khi đưa lên web: chạy build** (xem `tools/build/README.md`):
   `cd school/tools/build && npm i && node build.js`
 - Sách lớn và mẫu âm piano nằm ở `dist/books.*.json`, `dist/piano.*.json`, chỉ tải khi mở thư viện / đàn. three.js (Rubik 3D) tải lúc rảnh hoặc khi mở Rubik 3D.
+
+## v78 · Nét 2K + lớp hiệu ứng GPU (PixiJS)
+
+- `js/ext/v78h-hd.js`: trần độ nét bản đồ Cao = "2K" (≤ 2560×1440 điểm ảnh, tối đa 3×), Vừa = 2×. v26 vẫn tự hạ 3 → 2.5 → 2 → 1.5 → 1.25 → 1 khi FPS < 50 và nâng lại khi mượt.
+- `js/ext/v78g-gpu.js`: canvas WebGL trong suốt trên `#world`, vẽ bằng PixiJS 8: mưa/tuyết/lá/gió, lấp lánh mặt biển, tia nắng sớm, nắng vàng chiều, đom đóm ban đêm.
+  PixiJS (`js/vendor/pixi-8.23.0.min.js`, MIT, dự phòng jsDelivr) chỉ tải lúc rảnh khi đồ hoạ ≥ Vừa. Không có WebGL hoặc lỗi → tự tắt, quay về Canvas 2D.
+  Bật/tắt: Cài đặt › Đồ hoạ › "Hiệu ứng GPU (PixiJS)".
