@@ -25,7 +25,11 @@ function v58tGround(wx, wy){ try { return canMove(wx, wy, wx, wy) && !v58tWaterP
 // nước nhìn thấy trên màn hình (hồ, biển, băng mùa đông): xanh dương rõ hơn đỏ/xanh lá
 function v58tWaterPx(){
   const s = V58T.sp; if(!s) return false;
-  try { const k = cvs.width/cvs.clientWidth, g = mainCtx.getImageData(Math.round(s[0]*k), Math.round(s[1]*k), 1, 1).data; return g[2] > g[0] + 40 && g[2] >= g[1] - 6; } catch(e){ return false; }
+  // v78p: không getImageData trên canvas chính (đọc nhiều lần → Chrome chuyển canvas game sang vẽ bằng CPU, chậm cả game).
+  // Chép đúng 1 điểm ảnh sang canvas 1×1 rồi đọc ở đó.
+  try { const k = cvs.width/cvs.clientWidth, c = V58T.px1 || (V58T.px1 = document.createElement('canvas')); c.width = c.height = 1;
+    const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(cvs, Math.round(s[0]*k), Math.round(s[1]*k), 1, 1, 0, 0, 1, 1);
+    const g = x.getImageData(0, 0, 1, 1).data; return g[2] > g[0] + 40 && g[2] >= g[1] - 6; } catch(e){ return false; }
 }
 function v58tTapFn(prev){
   return function(wx, wy){

@@ -1,0 +1,17 @@
+{
+  "commit": "40ebda42",
+  "branch": "gop/antigravity",
+  "port": 3988,
+  "gpu": "d3d11",
+  "smoke": [
+    { "run": "pc-1", "movedM": 22.89, "maxM": 24.0, "fps": 40.1, "maxFrameMs": 317, "draw": 367, "tri": 1008101, "errors": 0, "ok": true },
+    { "run": "pc-2", "movedM": 20.51, "maxM": 21.7, "fps": 37.3, "maxFrameMs": 444, "draw": 358, "tri": 998389, "errors": 0, "ok": true },
+    { "run": "pc-3", "movedM": 23.86, "maxM": 25.1, "fps": 45.5, "maxFrameMs": 265, "draw": 373, "tri": 1022461, "errors": 0, "ok": true },
+    { "run": "mobile-1", "movedM": 30.31, "maxM": 28.2, "fps": 40.4, "maxFrameMs": 304, "draw": 322, "tri": 913815, "errors": 0, "ok": true }
+  ],
+  "opening": [
+    { "run": 1, "movedM": 17.24, "seatDist": 0.63, "escSkip": true, "errors": 0, "ok": true },
+    { "run": 2, "movedM": 17.40, "seatDist": 0.63, "escSkip": true, "errors": 0, "ok": false, "note": "polling 50ms bo qua moc t=12.8 -> t=13.03 (done) khi __openDt=1/6" },
+    { "run": 3, "movedM": 17.30, "seatDist": 0.63, "escSkip": true, "errors": 0, "ok": true }
+  ]
+}

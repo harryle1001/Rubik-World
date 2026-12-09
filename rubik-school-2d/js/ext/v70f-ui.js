@@ -26,9 +26,9 @@ const V70F_CSS = `
 .v70fgfx{margin:10px 0 16px;padding:16px;border-radius:16px;background:rgba(255,255,255,.06);font-family:Nunito,'Be Vietnam Pro',system-ui,sans-serif}
 .v70fgfx h3{margin:0 0 10px;font-size:18px}
 .v70fseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:14px;background:rgba(0,0,0,.25)}
-.v70fseg button{min-height:42px;border:0;border-radius:10px;background:transparent;color:inherit;font:700 16px Nunito,system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.v70fseg button{min-height:44px;border:0;border-radius:10px;background:transparent;color:inherit;font:700 16px Nunito,system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s}
 .v70fseg button[aria-checked="true"]{background:#ffd23f;color:#1b1400;box-shadow:0 2px 0 #9c7a00}
-.v70fauto{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:16px;min-height:42px}
+.v70fauto{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:16px;min-height:44px}
 .v70fauto input{width:22px;height:22px}
 .v70fnote{margin:6px 0 0;font-size:16px;opacity:.78;line-height:1.4}
 @media (prefers-reduced-motion:reduce){.v70fpress,.v70fsp,#stage #toast.toast.v70fin,.v70fbump,.lvlup.v70f:before,.lvlup.v70f:after{animation:none!important}}

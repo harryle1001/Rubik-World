@@ -1,0 +1,46 @@
+{
+ "res": [
+  {
+   "id": "acad-quay",
+   "n": "Học viện Pha Lê — bến",
+   "ground": {
+    "calls": 192,
+    "tris": 703231
+   },
+   "top": {
+    "calls": 205,
+    "tris": 649377
+   }
+  },
+  {
+   "id": "acad-castle",
+   "n": "Học viện Pha Lê — lâu đài",
+   "ground": {
+    "calls": 214,
+    "tris": 543744
+   },
+   "top": {
+    "calls": 191,
+    "tris": 512374
+   }
+  },
+  {
+   "id": "alley",
+   "n": "Phố Phép Thuật",
+   "ground": {
+    "calls": 281,
+    "tris": 1015553
+   },
+   "top": {
+    "calls": 193,
+    "tris": 699709
+   }
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

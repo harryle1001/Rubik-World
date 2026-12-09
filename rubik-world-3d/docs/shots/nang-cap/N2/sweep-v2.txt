@@ -1,0 +1,31 @@
+[19s] đất liền: 301 điểm lưới 34 m · 223 điểm cạnh toà nhà
+[28s]   ~ lấn run kit-air_hangar [ 127.3, 143.05, 2.41 ]
+[44s]   ~ lấn run kit-air_hangar [ 127.37, 137.9, 1.68 ]
+[69s] (127.3, 140.6) |  | vật 50 | lao 18 | xuyên 0 | lấn 2
+[238s] (2, 2) |  | vật 81 | lao 18 | xuyên 0 | lấn 0
+[291s] (5.3, -255) |  | vật 62 | lao 18 | xuyên 0 | lấn 0
+[340s] (-241.3, 24.6) |  | vật 37 | lao 18 | xuyên 0 | lấn 0
+[363s] (224.7, -131) |  | vật 29 | lao 6 | xuyên 0 | lấn 0
+[484s] (-14.7, -26) |  | vật 88 | lao 18 | xuyên 0 | lấn 0
+[533s] (-103.3, 186.2) |  | vật 32 | lao 18 | xuyên 0 | lấn 0
+[569s] (-168, -304) |  | vật 23 | lao 12 | xuyên 0 | lấn 0
+[643s] (252.9, 28.2) |  | vật 56 | lao 12 | xuyên 0 | lấn 0
+[680s] (48.2, 249) |  | vật 25 | lao 12 | xuyên 0 | lấn 0
+[764s] (113.7, -170) |  | vật 39 | lao 18 | xuyên 0 | lấn 0
+[804s] (-203.3, 186.2) |  | vật 18 | lao 18 | xuyên 0 | lấn 0
+[822s] Hải đăng Mũi Sóng | Hải đăng Mũi Sóng | vật 31 | lao 6 | xuyên 0 | lấn 0
+[924s] (76.9, -23.8) |  | vật 82 | lao 18 | xuyên 0 | lấn 0
+[948s] Làng Cổ Việt Nam | Làng Cổ Việt Nam | vật 5 | lao 6 | xuyên 0 | lấn 0
+[985s]   ~ lấn run town-eastD [ 165.99, 19.09, 1.47 ]
+[1039s] (171.7, 15.3) |  | vật 43 | lao 18 | xuyên 0 | lấn 1
+[1075s] (240, 70) |  | vật 45 | lao 12 | xuyên 0 | lấn 0
+[1114s] (206.3, 140.7) |  | vật 27 | lao 18 | xuyên 0 | lấn 0
+[1123s]   ~ lấn run nature-bamboo [ -197.53, -78.34, 6.43 ]
+[1138s]   ~ lấn bike nature-bamboo [ -197.6, -78.16, 6.42 ]
+[1149s]   ~ lấn broom nature-bamboo [ -197.5, -78.43, 6.43 ]
+[1151s]   ✗ XUYÊN broom thẳng aqua-out / arch-resort-aqua-out [ -209.06, -53.17, 5.21 ] → [ -209.36, -52.61, 5.21 ] v=13.7
+[1154s] (-202, -66) |  | vật 49 | lao 12 | xuyên 1 | lấn 3
+[1251s] (-52.1, 43) |  | vật 88 | lao 18 | xuyên 0 | lấn 0
+[1262s]   ~ lấn run town-farm [ 32.47, -237.21, 2.41 ]
+[1276s]   ~ lấn run town-farm [ 32.35, -236.53, 2.46 ]
+[1314s] (36, -236) |  | vật 64 | lao 18 | xuyên 0 | lấn 2

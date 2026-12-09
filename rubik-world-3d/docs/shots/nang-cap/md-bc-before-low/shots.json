@@ -1,0 +1,134 @@
+{
+  "url": "http://127.0.0.1:3650/ocean.html?low",
+  "res": [
+    {
+      "id": "B",
+      "n": "Đồi thông & Phố Đà Lạt",
+      "ground": {
+        "calls": 193,
+        "tris": 510126
+      },
+      "top": {
+        "calls": 166,
+        "tris": 428228
+      },
+      "detail": {
+        "visible": false,
+        "qualityLevel": 2,
+        "drawCalls": 0,
+        "tris": 26496,
+        "counts": {
+          "lamp": 10,
+          "stringLights": 4,
+          "balcony": 8,
+          "pot": 16,
+          "bench": 3,
+          "pine": 24,
+          "student": 6,
+          "tile": 154,
+          "umbrella": 2,
+          "grass": 4
+        },
+        "tufts": 40,
+        "solids": 59,
+        "items": [
+          {
+            "name": "B-detail-static",
+            "inst": 0,
+            "tris": 11184,
+            "vis": true
+          },
+          {
+            "name": "B-detail-outline",
+            "inst": 0,
+            "tris": 11184,
+            "vis": true
+          },
+          {
+            "name": "B-detail-glow",
+            "inst": 0,
+            "tris": 552,
+            "vis": true
+          },
+          {
+            "name": "B-detail-grass-pads",
+            "inst": 0,
+            "tris": 1976,
+            "vis": true
+          },
+          {
+            "name": "B-detail-grass-tufts",
+            "inst": 40,
+            "tris": 1600,
+            "vis": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "C",
+      "n": "Thư viện & Phố mua sắm",
+      "ground": {
+        "calls": 116,
+        "tris": 344383
+      },
+      "top": {
+        "calls": 119,
+        "tris": 354921
+      },
+      "detail": {
+        "visible": false,
+        "qualityLevel": 2,
+        "drawCalls": 0,
+        "tris": 25364,
+        "counts": {
+          "stall": 6,
+          "hangSign": 8,
+          "bookshelf": 3,
+          "planter": 4,
+          "pot": 11,
+          "student": 6,
+          "tile": 337,
+          "bed": 3,
+          "umbrella": 8,
+          "grass": 30
+        },
+        "tufts": 40,
+        "solids": 30,
+        "items": [
+          {
+            "name": "C-detail-static",
+            "inst": 0,
+            "tris": 9284,
+            "vis": true
+          },
+          {
+            "name": "C-detail-outline",
+            "inst": 0,
+            "tris": 9284,
+            "vis": true
+          },
+          {
+            "name": "C-detail-grass-pads",
+            "inst": 0,
+            "tris": 5196,
+            "vis": true
+          },
+          {
+            "name": "C-detail-grass-tufts",
+            "inst": 40,
+            "tris": 1600,
+            "vis": true
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+    "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ],
+  "warnCount": 16
+}

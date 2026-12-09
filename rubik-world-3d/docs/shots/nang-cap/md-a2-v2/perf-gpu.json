@@ -1,0 +1,117 @@
+{
+ "load": {
+  "islandS": 3.5,
+  "readyS": 9.3,
+  "playableS": 14,
+  "atPlay": {
+   "files": 600,
+   "transferKB": 7144
+  },
+  "all": {
+   "files": 600,
+   "transferKB": 7144,
+   "decodedKB": 15756,
+   "by": {
+    "glb": 3235,
+    "js": 2477,
+    "json": 33,
+    "khác": 1298,
+    "jpg": 75,
+    "png": 27
+   }
+  }
+ },
+ "rows": [
+  {
+   "name": "rung-phep-thuat",
+   "callsMax": 179,
+   "callsAvg": 143,
+   "shMax": 13,
+   "trisMaxK": 334,
+   "trisAvgK": 223,
+   "tex": 270,
+   "geo": 448,
+   "gpuMB": 186.2,
+   "texMB": 103.9,
+   "ms": 153,
+   "p95": 821,
+   "pos": [
+    -1168,
+    2,
+    -825
+   ],
+   "dirs": [
+    {
+     "calls": 156,
+     "sh": 13,
+     "tris": 198878,
+     "tex": 258,
+     "geo": 393,
+     "gpuMB": 177.2,
+     "texMB": 103.9,
+     "ms": 228,
+     "p95": 821,
+     "pos": [
+      -1168,
+      2,
+      -825
+     ]
+    },
+    {
+     "calls": 117,
+     "sh": 8,
+     "tris": 179365,
+     "tex": 269,
+     "geo": 397,
+     "gpuMB": 173.4,
+     "texMB": 102.5,
+     "ms": 115,
+     "p95": 144,
+     "pos": [
+      -1168,
+      2,
+      -825
+     ]
+    },
+    {
+     "calls": 119,
+     "sh": 10,
+     "tris": 180313,
+     "tex": 269,
+     "geo": 403,
+     "gpuMB": 173.5,
+     "texMB": 102.5,
+     "ms": 118,
+     "p95": 426,
+     "pos": [
+      -1168,
+      2,
+      -825
+     ]
+    },
+    {
+     "calls": 179,
+     "sh": 11,
+     "tris": 333887,
+     "tex": 270,
+     "geo": 448,
+     "gpuMB": 186.2,
+     "texMB": 103.8,
+     "ms": 150,
+     "p95": 547,
+     "pos": [
+      -1168,
+      2,
+      -825
+     ]
+    }
+   ]
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

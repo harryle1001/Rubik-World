@@ -1,0 +1,248 @@
+using System.Collections.Generic;
+using Unity.Collections;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace PhaoHam
+{
+    public struct DauVao : INetworkSerializable
+    {
+        public sbyte ga, lai;        // ga: −1 lùi, 0 dừng, 1..4 = 1/4..hết máy · lai: −1 trái, 0, 1 phải (bot)
+        public sbyte laiTho;         // bánh lái analog −100..100 của người chơi (≠ 0 thì dùng thay lai)
+        public ushort so;            // số thứ tự gói (dự đoán + hòa giải phía khách)
+        public Vector3 ngam;
+        public bool ban, suaChua;
+        public byte dan;
+        public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
+        {
+            s.SerializeValue(ref ga); s.SerializeValue(ref lai); s.SerializeValue(ref laiTho); s.SerializeValue(ref so);
+            s.SerializeValue(ref ngam);
+            s.SerializeValue(ref ban); s.SerializeValue(ref suaChua); s.SerializeValue(ref dan);
+        }
+    }
+
+    public class Thap
+    {
+        public Transform thap, nong, mieng;
+        public Quaternion q0, n0;      // tư thế nghỉ (so với thân tàu / so với tháp)
+        public Vector3 trucNgang;      // trục ngóc nòng, trong không gian tháp
+        public float yawNghi, yaw, ngoc, lech = 999, nap, cung = 150;
+        public bool trongCung;
+    }
+
+    /// <summary>Một con tàu. Máy chủ mô phỏng và quyết định mọi thứ (chống gian lận);
+    /// máy khách chỉ gửi phím bấm + điểm ngắm và vẽ lại.</summary>
+    public partial class ShipNet : NetworkBehaviour
+    {
+        public static readonly List<ShipNet> TatCa = new();
+        public static ShipNet CuaToi;
+        const float SaiSoBan = 1.6f;
+
+        public NetworkVariable<byte> lop = new(), doi = new(), danNV = new();
+        public NetworkVariable<FixedString64Bytes> ten = new();
+        public NetworkVariable<int> goiCap = new();
+        public NetworkVariable<float> hp = new(), tocDoNV = new();
+        public NetworkVariable<Vector3> ngam = new();
+        public NetworkVariable<bool> chay = new(), chim = new(), laBotNV = new();
+        public NetworkVariable<sbyte> gaNV = new();
+        public NetworkVariable<double> mocSuaChua = new();   // giờ máy chủ khi sửa chữa sẵn sàng
+
+        public ThongSo S;
+        public readonly List<Thap> thaps = new();
+        public Transform model;
+        public BoxCollider than;
+        public bool tuLai;                 // máy chủ lái (bot, hoặc người chơi bật tự lái để thử)
+        public float thoiDiemChim = -1;
+
+        // phía máy chủ
+        DauVao vao;
+        float thoiGianChay, nhipBot;
+        ShipNet nguoiDot;
+        NaoBot nao;
+
+        TrailRenderer vet; ParticleSystem lua; Transform hinhLua;
+
+        public bool LaCuaToi => IsOwner && !laBotNV.Value;
+        public float TiLeMau => S == null ? 0 : Mathf.Clamp01(hp.Value / S.hp);
+
+        public override void OnNetworkSpawn()
+        {
+            TatCa.Add(this);
+            S = BangTau.ApDung(lop.Value, goiCap.Value);
+            DungModel();
+            if (IsServer)
+            {
+                hp.Value = S.hp;
+                vao.ga = 0; vao.ngam = transform.position + transform.forward * S.tamBan * 0.618f;
+                ngam.Value = vao.ngam;
+                if (tuLai) nao = new NaoBot(this);
+            }
+            KhoiTaoDiChuyen();   // ShipNet.DiChuyen.cs
+            KhoiTaoChienDau();   // ShipNet.ChienDau.cs: bộ phận, kỹ năng, tản đạn
+            if (LaCuaToi) { CuaToi = this; DieuKhien.I?.KhiCoTau(this); }
+            chim.OnValueChanged += (a, b) => { if (b) KhiChim(); };
+            Debug.Log($"[PH] spawn {ten.Value} lớp {S.ten} đội {doi.Value} chủ {OwnerClientId}{(LaCuaToi ? " (của tôi)" : "")}");
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            TatCa.Remove(this);
+            if (CuaToi == this) CuaToi = null;
+        }
+
+        static Transform Tim(Transform t, string ten)
+        {
+            if (t.name == ten) return t;
+            foreach (Transform c in t) { var r = Tim(c, ten); if (r != null) return r; }
+            return null;
+        }
+
+        public static readonly Color[] MauDoi = { new Color(0.20f, 0.62f, 0.98f), new Color(0.98f, 0.32f, 0.26f) };
+
+        /// <summary>Sọc buồm và cờ mang màu đội: nhìn là biết bạn hay thù.</summary>
+        public static void ToMauDoi(Transform goc, int doi)
+        {
+            foreach (var r in goc.GetComponentsInChildren<Renderer>())
+            {
+                var ms = r.materials;
+                foreach (var mm in ms)
+                    if (mm.name.Contains("Team_Stripe") || mm.name.Contains("Team_Flag"))
+                    {
+                        var c = doi >= 0 && doi < 2 ? MauDoi[doi] : new Color(0.98f, 0.76f, 0.22f);
+                        var mc = mm.name.Contains("Stripe") ? Color.Lerp(c, Color.white, 0.236f) : c;
+                        mm.SetColor("_BaseColor", mc); mm.SetColor("_EmissionColor", mc * 0.382f);
+                    }
+                r.materials = ms;
+            }
+        }
+
+        void DungModel()
+        {
+            var pf = Resources.Load<GameObject>("Tau/" + S.model);
+            var m = Instantiate(pf, transform);
+            m.name = "Model";
+            m.transform.localPosition = Vector3.zero;
+            m.transform.localRotation = Quaternion.identity;
+            model = m.transform;
+            if (!Application.isBatchMode) ToMauDoi(model, doi.Value);
+            Quaternion trongTau = Quaternion.Inverse(transform.rotation);
+            for (int i = 0; ; i++)
+            {
+                var t = Tim(model, "Cannon_" + i);
+                if (t == null) break;
+                var n = Tim(t, "Cannon_" + i + "_Barrel"); var mi = n != null ? Tim(n, "Cannon_" + i + "_Muzzle") : null;
+                if (n == null || mi == null) { Debug.LogError("[PH] model thiếu nòng/đầu nòng pháo " + i); break; }
+                var th = new Thap { thap = t, nong = n, mieng = mi };
+                th.q0 = trongTau * t.rotation;
+                th.n0 = Quaternion.Inverse(t.rotation) * n.rotation;
+                Vector3 nongTau = trongTau * (mi.position - n.position);
+                th.yawNghi = Mathf.Atan2(nongTau.x, nongTau.z) * Mathf.Rad2Deg;
+                float lechMan = Mathf.Abs(Mathf.DeltaAngle(th.yawNghi, 0));
+                th.cung = lechMan > 45 && lechMan < 135 ? 62 : 150;   // pháo mạn: phải quay mạn về phía địch
+                Vector3 b = Quaternion.Inverse(t.rotation) * (mi.position - n.position).normalized;
+                Vector3 u = Quaternion.Inverse(t.rotation) * transform.up;
+                th.trucNgang = Vector3.Cross(u, b).normalized;
+                thaps.Add(th);
+            }
+            than = gameObject.AddComponent<BoxCollider>();
+            than.size = new Vector3(S.B, S.fb * 2.6f, S.L * 0.96f);
+            than.center = new Vector3(0, S.fb * 0.3f, 0);
+
+            if (!Application.isBatchMode)
+            {
+                var g = new GameObject("Vet");
+                g.transform.SetParent(transform, false);
+                var sv = Tim(model, "socket_wake_particles");
+                g.transform.position = sv != null ? sv.position + Vector3.up * 0.1f : transform.position - transform.forward * S.L * 0.5f;
+                vet = g.AddComponent<TrailRenderer>();
+                vet.time = 6.8f; vet.minVertexDistance = 2.6f;
+                vet.widthCurve = new AnimationCurve(new Keyframe(0, S.B * 0.618f), new Keyframe(1, S.B * 2.6f));
+                vet.colorGradient = HieuUng.DoiMau(new Color(1, 1, 1, 0.55f), new Color(1, 1, 1, 0));
+                vet.material = HieuUng.VatLieu("Vet");
+                vet.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                vet.alignment = LineAlignment.TransformZ;
+                g.transform.localRotation = Quaternion.Euler(90, 0, 0);
+            }
+        }
+
+        // ───────────────────────── mỗi khung hình (mọi máy)
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            CapNhatChuyenDong(dt);   // thân tàu + nhấp nhô/nghiêng (ShipNet.DiChuyen.cs)
+            Vector3 diemNgam = LaCuaToi && DieuKhien.I != null ? DieuKhien.I.diemNgam : ngam.Value;
+            if (!chim.Value) CapNhatThap(diemNgam, dt);
+            foreach (var th in thaps) th.nap = Mathf.Max(0, th.nap - dt);
+
+            if (vet != null) vet.emitting = !chim.Value && tocDoNV.Value > 1.6f;
+            HieuUngLua();
+        }
+
+        void HieuUngLua()
+        {
+            if (Application.isBatchMode) return;
+            if (chay.Value && !chim.Value && lua == null)
+            {
+                lua = HieuUng.TaoLua(transform, new Vector3(0, S.fb * 1.6f, S.L * 0.1f), S.B);
+            }
+            else if ((!chay.Value || chim.Value) && lua != null)
+            {
+                lua.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                Destroy(lua.gameObject, 4); lua = null;
+            }
+        }
+
+        void CapNhatThap(Vector3 diem, float dt)
+        {
+            foreach (var th in thaps)
+            {
+                Vector3 d = transform.InverseTransformPoint(diem) - transform.InverseTransformPoint(th.thap.position);
+                float yawCan = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                float rel = Mathf.DeltaAngle(th.yawNghi, yawCan);
+                th.trongCung = Mathf.Abs(rel) <= th.cung;
+                th.yaw = Mathf.MoveTowards(th.yaw, th.trongCung ? rel : 0, S.xoayThap * dt);   // ngoài cung bắn: về tư thế nghỉ
+                th.lech = th.trongCung ? Mathf.Abs(rel - th.yaw) : 999;
+                th.thap.rotation = transform.rotation * Quaternion.AngleAxis(th.yaw, Vector3.up) * th.q0;
+
+                Vector3 dich = KepTam(th.mieng.position, diem);
+                DanDao.Goc(th.mieng.position, dich, S.vDan, out float goc);
+                th.ngoc = Mathf.MoveTowards(th.ngoc, Mathf.Clamp(goc, -5, 32), 26 * dt);
+                th.nong.rotation = th.thap.rotation * Quaternion.AngleAxis(-th.ngoc, th.trucNgang) * th.n0;
+            }
+        }
+
+        public Vector3 KepTam(Vector3 tu, Vector3 diem)
+        {
+            Vector3 d = diem - tu; d.y = 0;
+            if (d.magnitude > S.tamBan) { d = d.normalized * S.tamBan; return new Vector3(tu.x + d.x, 0, tu.z + d.z); }
+            return diem;
+        }
+
+        // ───────────────────────── mô phỏng máy chủ
+        void FixedUpdate()
+        {
+            if (!IsSpawned) return;
+            float dt = Time.fixedDeltaTime;
+            if (!IsServer) { BuocKhach(dt); return; }   // khách: dự đoán tàu của mình
+            var td = TranDau.I;
+            bool danh = td != null && td.trangThai.Value == 1;
+
+            if (nao != null && !chim.Value && danh && (nhipBot -= dt) <= 0) { nhipBot = 0.26f; vao = nao.NghiRa(); }
+            if (LaCuaToi && !tuLai) LayVaoChuPhong();
+            if (chim.Value) { BuocDiChuyenMayChu(false, dt); return; }
+
+            ngam.Value = vao.ngam;
+            gaNV.Value = vao.ga;
+            HanCheDiChuyen(dt);                    // bộ phận hỏng, kỹ năng chỉnh S.tocDo/quay (ShipNet.ChienDau.cs)
+            BuocDiChuyenMayChu(danh, dt);          // vật lý tàu + gửi trạng thái (ShipNet.DiChuyen.cs)
+            ChienDauMayChu(dt, danh);              // bắn, đổi đạn, sửa chữa, cháy/thủng (ShipNet.ChienDau.cs)
+        }
+
+        void KhiChim()
+        {
+            thoiDiemChim = Time.time;
+            if (than != null) than.enabled = false;
+            if (!Application.isBatchMode) { HieuUng.NoTo(transform.position + Vector3.up * S.fb, S.L); AmThanh.Phat("no", transform.position, 1.6f); }
+        }
+    }
+}

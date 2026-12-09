@@ -1,0 +1,104 @@
+{
+ "res": [
+  {
+   "id": "spawn",
+   "n": "Cổng trường (xuất phát)",
+   "ground": {
+    "calls": 324,
+    "tris": 844428
+   },
+   "top": {
+    "calls": 209,
+    "tris": 662353
+   }
+  },
+  {
+   "id": "B",
+   "n": "Đồi thông & Phố Đà Lạt",
+   "ground": {
+    "calls": 178,
+    "tris": 317984
+   },
+   "top": {
+    "calls": 171,
+    "tris": 348027
+   }
+  },
+  {
+   "id": "C",
+   "n": "Thư viện & Phố mua sắm",
+   "ground": {
+    "calls": 118,
+    "tris": 214611
+   },
+   "top": {
+    "calls": 122,
+    "tris": 245965
+   }
+  },
+  {
+   "id": "I",
+   "n": "Rừng & Đền Tri Thức",
+   "ground": {
+    "calls": 325,
+    "tris": 398337
+   },
+   "top": {
+    "calls": 164,
+    "tris": 237033
+   }
+  },
+  {
+   "id": "plaza",
+   "n": "Quảng trường",
+   "ground": {
+    "calls": 301,
+    "tris": 716295
+   },
+   "top": {
+    "calls": 203,
+    "tris": 610467
+   }
+  },
+  {
+   "id": "mp:Học viện vòng cung",
+   "n": "Học viện vòng cung",
+   "ground": {
+    "calls": 188,
+    "tris": 364911
+   },
+   "top": {
+    "calls": 197,
+    "tris": 502803
+   }
+  },
+  {
+   "id": "mp:Nhà thể chất mở",
+   "n": "Nhà thể chất mở",
+   "ground": {
+    "calls": 282,
+    "tris": 528453
+   },
+   "top": {
+    "calls": 199,
+    "tris": 524962
+   }
+  },
+  {
+   "id": "mp:Thư viện mở",
+   "n": "Thư viện mở",
+   "ground": {
+    "calls": 186,
+    "tris": 332883
+   },
+   "top": {
+    "calls": 171,
+    "tris": 445455
+   }
+  }
+ ],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

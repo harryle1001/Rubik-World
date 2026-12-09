@@ -1,0 +1,47 @@
+desktop GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Ti (0x00002803) Direct3D11 vs_5_0 ps_5_0, D3D11)
+desktop trua muot trước 228.6 → sau 243.7 {"ms":0.02,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Mượt","gpu":false}
+desktop trua canbang trước 229.9 → sau 214.9 {"ms":0.03,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Cân bằng","gpu":false}
+desktop trua dep trước 199.6 → sau 198.3 {"ms":0.02,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Đẹp","gpu":false}
+desktop trua dep-gpu trước 192.6 → sau 174.5 {"ms":0.02,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":true,"mul":"","tier":"Đẹp","gpu":true}
+desktop hoanghon muot trước 216.8 → sau 234.2 {"ms":0.01,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(255,221,213)","tier":"Mượt","gpu":false}
+desktop hoanghon canbang trước 191.9 → sau 181 {"ms":0.02,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(255,221,213)","tier":"Cân bằng","gpu":false}
+desktop hoanghon dep trước 158.4 → sau 159.7 {"ms":0.04,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(255,221,213)","tier":"Đẹp","gpu":false}
+desktop hoanghon dep-gpu trước 156.4 → sau 149.6 {"ms":0.02,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":true,"mul":"rgb(255,221,213)","tier":"Đẹp","gpu":true}
+desktop dem muot trước 193 → sau 204.8 {"ms":0.04,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":17,"lut":false,"mul":"rgb(228,240,255)","tier":"Mượt","gpu":false}
+desktop dem canbang trước 183.5 → sau 174.1 {"ms":0.11,"rain":0,"snow":0,"leaf":0,"ff":18,"lights":17,"lut":false,"mul":"rgb(228,240,255)","tier":"Cân bằng","gpu":false}
+desktop dem dep trước 166.8 → sau 174.4 {"ms":0.19,"rain":0,"snow":0,"leaf":0,"ff":36,"lights":17,"lut":false,"mul":"rgb(228,240,255)","tier":"Đẹp","gpu":false}
+desktop dem dep-gpu trước 155.3 → sau 173.3 {"ms":0.02,"rain":0,"snow":0,"leaf":0,"ff":36,"lights":17,"lut":true,"mul":"rgb(228,240,255)","tier":"Đẹp","gpu":true}
+desktop mua muot trước 202.8 → sau 175 {"ms":0.02,"rain":58,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(246,244,246)","tier":"Mượt","gpu":false}
+desktop mua canbang trước 187 → sau 181.6 {"ms":0.07,"rain":123,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(246,244,246)","tier":"Cân bằng","gpu":false}
+desktop mua dep trước 176.4 → sau 169.8 {"ms":0.11,"rain":212,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(246,244,246)","tier":"Đẹp","gpu":false}
+desktop mua dep-gpu trước 184.2 → sau 184.6 {"ms":0.08,"rain":214,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":true,"mul":"rgb(246,244,246)","tier":"Đẹp","gpu":true}
+desktop thu muot trước 183.3 → sau 189.1 {"ms":0.08,"rain":0,"snow":0,"leaf":35,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Mượt","gpu":false}
+desktop thu canbang trước 191.7 → sau 188.1 {"ms":0.12,"rain":0,"snow":0,"leaf":47,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Cân bằng","gpu":false}
+desktop thu dep trước 184.1 → sau 173.3 {"ms":0.17,"rain":0,"snow":0,"leaf":87,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Đẹp","gpu":false}
+desktop thu dep-gpu trước 202.1 → sau 180.1 {"ms":0.11,"rain":0,"snow":0,"leaf":84,"ff":0,"lights":0,"lut":true,"mul":"","tier":"Đẹp","gpu":true}
+desktop tuyet muot trước 196.7 → sau 194.4 {"ms":0.09,"rain":0,"snow":109,"leaf":0,"ff":0,"lights":0,"lut":true,"mul":"rgb(249,251,255)","tier":"Mượt","gpu":false}
+desktop tuyet canbang trước 179 → sau 172.8 {"ms":0.12,"rain":0,"snow":248,"leaf":0,"ff":0,"lights":0,"lut":true,"mul":"rgb(249,251,255)","tier":"Cân bằng","gpu":false}
+desktop tuyet dep trước 203.1 → sau 206.7 {"ms":0.15,"rain":0,"snow":424,"leaf":0,"ff":0,"lights":0,"lut":true,"mul":"rgb(249,251,255)","tier":"Đẹp","gpu":false}
+desktop tuyet dep-gpu trước 164.7 → sau 143.7 {"ms":0.17,"rain":0,"snow":424,"leaf":0,"ff":0,"lights":0,"lut":true,"mul":"rgb(249,251,255)","tier":"Đẹp","gpu":true}
+desktop lỗi console: 0 []
+phone GPU: ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Ti (0x00002803) Direct3D11 vs_5_0 ps_5_0, D3D11)
+phone trua muot trước 14.2 → sau 15.6 {"ms":0.17,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Mượt","gpu":false}
+phone trua canbang trước 24.3 → sau 34.2 {"ms":0.16,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Cân bằng","gpu":false}
+phone trua dep trước 40.2 → sau 37.9 {"ms":0.07,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Đẹp","gpu":false}
+phone hoanghon muot trước 21.8 → sau 18.4 {"ms":0.19,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(255,221,213)","tier":"Mượt","gpu":false}
+phone hoanghon canbang trước 26.6 → sau 33 {"ms":0.24,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(255,221,213)","tier":"Cân bằng","gpu":false}
+phone hoanghon dep trước 25.3 → sau 26.8 {"ms":0.18,"rain":0,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(255,221,213)","tier":"Đẹp","gpu":false}
+phone dem muot trước 4.6 → sau 6.7 {"ms":1.32,"rain":0,"snow":1,"leaf":0,"ff":0,"lights":17,"lut":false,"mul":"rgb(228,240,255)","tier":"Mượt","gpu":false}
+phone dem canbang trước 22.4 → sau 22.5 {"ms":0.42,"rain":0,"snow":0,"leaf":0,"ff":10,"lights":17,"lut":false,"mul":"rgb(228,240,255)","tier":"Cân bằng","gpu":false}
+phone dem dep trước 13.9 → sau 11.8 {"ms":2.31,"rain":0,"snow":0,"leaf":0,"ff":20,"lights":17,"lut":false,"mul":"rgb(228,240,255)","tier":"Đẹp","gpu":false}
+phone mua muot trước 8.8 → sau 8.9 {"ms":0.63,"rain":18,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(246,244,246)","tier":"Mượt","gpu":false}
+phone mua canbang trước 6.1 → sau 8.9 {"ms":0.89,"rain":44,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(246,244,246)","tier":"Cân bằng","gpu":false}
+phone mua dep trước 9.6 → sau 9.7 {"ms":1.32,"rain":71,"snow":0,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(246,244,246)","tier":"Đẹp","gpu":false}
+phone thu muot trước 8 → sau 7.8 {"ms":0.91,"rain":0,"snow":1,"leaf":13,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Mượt","gpu":false}
+phone thu canbang trước 7.4 → sau 7.6 {"ms":0.96,"rain":0,"snow":0,"leaf":21,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Cân bằng","gpu":false}
+phone thu dep trước 32.8 → sau 37.1 {"ms":0.52,"rain":0,"snow":0,"leaf":68,"ff":0,"lights":0,"lut":false,"mul":"","tier":"Đẹp","gpu":false}
+phone tuyet muot trước 35.6 → sau 36.5 {"ms":0.22,"rain":0,"snow":89,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(249,251,255)","tier":"Mượt","gpu":false}
+phone tuyet canbang trước 35.8 → sau 28.7 {"ms":0.46,"rain":0,"snow":126,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(249,251,255)","tier":"Cân bằng","gpu":false}
+phone tuyet dep trước 29 → sau 32.1 {"ms":0.52,"rain":0,"snow":235,"leaf":0,"ff":0,"lights":0,"lut":false,"mul":"rgb(249,251,255)","tier":"Đẹp","gpu":false}
+phone lỗi console: 0 []
+EXIT 0

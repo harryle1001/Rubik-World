@@ -1,0 +1,64 @@
+{
+ "sum": {
+  "mobile": false,
+  "spots": 1,
+  "skipped": 0,
+  "dashes": 6,
+  "pen": 0,
+  "deep": 1,
+  "lowStep": 0,
+  "doors": 0,
+  "doorStuck": 0,
+  "modes": [
+   "run"
+  ],
+  "minutes": 1.1,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+ },
+ "spots": [
+  {
+   "name": "(3.6, -223.2)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    3.6,
+    -223.2,
+    1.2
+   ],
+   "cands": 64,
+   "dashes": 6,
+   "pen": 0,
+   "deep": 1
+  }
+ ],
+ "pens": [],
+ "deeps": [
+  {
+   "spot": "(3.6, -223.2)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "d": 0.19565333273578744,
+   "x": 4.761380634967458,
+   "y": 1.7999999999999998,
+   "z": -224.6856982024816,
+   "name": "B-detail-static",
+   "par": "B-detail",
+   "at": [
+    4.565727302231671,
+    -224.6856982024816,
+    1.2
+   ],
+   "t": 1.7499999999999996
+  }
+ ],
+ "doors": [],
+ "okShots": 0
+}

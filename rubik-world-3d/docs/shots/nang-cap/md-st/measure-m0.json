@@ -1,0 +1,51 @@
+{
+ "low": false,
+ "res": [
+  {
+   "id": "reg:snow",
+   "groups": [
+    "reg_snow-detail"
+   ],
+   "vis": [
+    true
+   ],
+   "lvl": 0,
+   "before": {
+    "calls": 93,
+    "tris": 175799
+   },
+   "after": {
+    "calls": 110,
+    "tris": 296717
+   },
+   "meshes": 12,
+   "detailTris": 67082
+  },
+  {
+   "id": "trainA",
+   "groups": [
+    "trainA-detail"
+   ],
+   "vis": [
+    true
+   ],
+   "lvl": 0,
+   "before": {
+    "calls": 322,
+    "tris": 717184
+   },
+   "after": {
+    "calls": 386,
+    "tris": 829643
+   },
+   "meshes": 10,
+   "detailTris": 44807
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

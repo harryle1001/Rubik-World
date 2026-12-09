@@ -1,0 +1,345 @@
+Đảo Rubik 3D — nguồn tài nguyên (đều là CC0 1.0: dùng tự do, kể cả thương mại, không bắt buộc ghi công; vẫn ghi để minh bạch)
+
+models/hero-*.glb (Knight, Rogue, Mage, Barbarian + 14 animation)
+  KayKit – Character Pack: Adventurers, Kay Lousberg — https://kaylousberg.itch.io/kaykit-adventurers
+  Nguồn tải: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 (LICENSE: CC0 1.0)
+  Đã lược bớt animation và nén Meshopt bằng gltf-transform.
+
+Nhân vật học sinh/thầy cô/người dân hiện tại (client/js/island/people-model.js): khối low-poly tự dựng bằng code, gắn lên bộ xương + animation của models/hero-rogue.glb (KayKit Adventurers, CC0) ở trên.
+  models/hero-rogue-rig.glb = bộ xương + 12 animation rút từ hero-rogue.glb (bỏ mesh/ảnh, giải nén meshopt, không mất mát) bằng tools/strip-rig.mjs — cùng giấy phép CC0.
+
+models/ual-emotes.glb (cử chỉ nhân vật: nhảy, ngồi ghế, nằm, tựa lan can, khoanh tay, gật đầu, mở cửa, cho thú ăn, tưới cây…)
+  Quaternius – Universal Animation Library 1 & 2 [Standard], CC0 1.0 — https://quaternius.com/packs/universalanimationlibrary.html
+  Rút 19 clip + bộ xương (bỏ mesh, ngón tay; góc xoay int16) bằng tools/ual-strip.mjs; retarget sang VRM ở client/js/island/vrm/vrm-emote.js.
+
+models/student-*.glb (KHÔNG còn dùng trong game — bản cũ: 12 học sinh chibi; code tô lại áo trắng, quần xanh, thêm khăn quàng đỏ, cặp sách): Kenney Mini Characters 1.0, CC0 — https://kenney.nl/assets/mini-characters (qua "@netforge/asset-library-files")
+
+models/animal-*.glb (hươu, cáo, ếch, mèo, cua, chó shiba – có animation), models/prop-*.glb (lửa trại, hoa, nấm, khúc gỗ, gốc cây, lều, pha lê, ngọc)
+  Quaternius (https://quaternius.com) và Kenney (https://kenney.nl), CC0 1.0
+  Lấy từ gói npm "@netforge/asset-library-files" 0.2.0 (bản đã tối ưu, có file NOTICE kiểm chứng giấy phép).
+
+models/den.glb, rua.glb, da.glb, ca*.glb, cay-*.glb, san-ho.glb: tự tạo bằng tools/blender/make_assets.py.
+
+audio/music-night.mp3 "First Light Particles" — yoiyami — https://opengameart.org/content/first-light-particles-%E2%80%93-cc0-atmospheric-pianoambient-track (CC0)
+audio/amb-wave*.mp3   "Beach Ocean Waves" — jasinski / qubodup — https://opengameart.org/content/beach-ocean-waves (CC0)
+audio/step-*.mp3      "Fantozzi's Footsteps (Grass/Sand & Stone)" — Fantozzi / qubodup — https://opengameart.org/content/fantozzis-footsteps-grasssand-stone (CC0)
+audio/sfx-*.mp3       Kenney sound packs (Interface, Impact, RPG Audio), CC0 — qua "@netforge/asset-library-files" 0.2.0
+
+Tất cả được chuyển sang MP3 mono/stereo bitrate thấp để tải nhanh trên điện thoại.
+
+Âm thanh theo vị trí (OpenGameArt, CC0):
+audio/amb-birds.mp3, amb-river.mp3   "Park Ambiences" — https://opengameart.org/content/park-ambiences
+audio/amb-birds2.mp3                 "Ambient Bird Sounds" — isaiah658 — https://opengameart.org/content/ambient-bird-sounds
+audio/sfx-chirp.mp3                  "Bird chirping sounds" — https://opengameart.org/content/bird-chirping-sounds
+audio/amb-crickets.mp3               "Crickets ambient noise (loopable)" — https://opengameart.org/content/crickets-ambient-noise-loopable
+audio/amb-fire.mp3                   "Fireplace sound loop" — https://opengameart.org/content/fireplace-sound-loop
+audio/amb-children.mp3               "Children voices" — https://opengameart.org/content/children-voices
+audio/amb-crowd.mp3                  "Crowd shouting/speaking ambience" — https://opengameart.org/content/crowd-shoutingspeaking-ambience
+audio/sfx-gull*.mp3                  "Solo seagull sound effects" — https://opengameart.org/content/solo-seagull-sound-effects
+audio/sfx-dog.mp3                    "Dog barking mono" — https://opengameart.org/content/dog-barking-mono
+audio/sfx-sheep.mp3                  "Sheep baa" — https://opengameart.org/content/sheep-baa
+audio/sfx-bee.mp3                    "Insect sounds" — https://opengameart.org/content/insect-sounds
+audio/sfx-bell*.mp3                  "Bell dings/chimes" — https://opengameart.org/content/bell-dingschimes
+audio/step-wood*, leaves*, stone01, gravel, mud02  "Different steps on wood, stone, leaves, gravel and mud" — https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud
+
+Nhạc nền theo khu (OpenGameArt, CC0):
+audio/bgm-home, bgm-school, bgm-garden, bgm-beach  "JRPG Pack 4: Calm" — SubspaceAudio — https://opengameart.org/content/jrpg-pack-4-calm
+audio/bgm-meadow     "Lost in the Meadows" — haeldb — https://opengameart.org/content/lost-in-the-meadows (CC0)
+audio/bgm-town       "Town Theme RPG" — cynicmusic — https://opengameart.org/content/town-theme-rpg
+audio/bgm-market     "Medieval: Market Day" — RandomMind — https://opengameart.org/content/medieval-market-day
+audio/bgm-explore    "Medieval: Exploration" — RandomMind — https://opengameart.org/content/medieval-exploration
+audio/bgm-farm       "Summers" — symphony — https://opengameart.org/content/summers
+audio/bgm-temple     "Oriental" — shadowfire452 — https://opengameart.org/content/oriental
+
+Thời tiết (weather.js): tiếng mưa, gió, sấm tự tổng hợp bằng Web Audio (nhiễu lọc) — không dùng file âm thanh.
+
+Âm thanh môi trường của ambience.js (chuông chùa, trống trường, gà gáy, ve sầu, tiếng rao xe bánh mì/kem, cá quẫy nước, lội nước): tự tổng hợp bằng Web Audio trong code, không dùng file — không có bản quyền.
+
+models/kit/*.glb (cây, bụi, đá, hoa, hàng rào, thùng, nhà building_a–h, xe, thú nhỏ…)
+  Quaternius (https://quaternius.com) và Kenney (https://kenney.nl), CC0 1.0
+  Lấy từ gói npm "@netforge/asset-library-files" 0.2.0, thư mục library/lowpoly (NOTICE trong gói ghi rõ giấy phép CC0).
+
+models/kit/ đợt 2 (house_*, prop_*, boat_*, dock_*, bridge_*, plant_*, rock_*, fence_*, sport_*, farm_*, camp_*, vehicle_*) — danh sách & kích thước: docs/kit-catalog.md
+  Kenney (https://kenney.nl), CC0 1.0 — tải từ trang OpenGameArt chính thức của Kenney (mỗi trang ghi "CC0", kèm License.txt trong gói):
+    Fantasy Town Kit 2.0  https://opengameart.org/content/fantasy-town-kit
+    City Kit Suburban 2.0 https://opengameart.org/content/city-kit-suburban
+    City Kit Commercial 2.1 https://opengameart.org/content/city-kit-commercial
+    Watercraft Kit        https://opengameart.org/content/watercraft-kit
+    Pirate Kit 2.1        https://opengameart.org/content/pirate-kit
+    Survival Kit          https://opengameart.org/content/survival-kit
+    Holiday Kit           https://opengameart.org/content/holiday-kit
+    Graveyard Kit 5.0     https://opengameart.org/content/graveyard-kit
+    Mini Arena            https://opengameart.org/content/mini-arena
+    Minigolf Kit          https://opengameart.org/content/minigolf-kit
+    Mini Skate 2.0        https://opengameart.org/content/mini-skate
+    Nature Kit 2.1        https://opengameart.org/content/nature-kit
+    Platformer Kit        https://opengameart.org/content/platformer-kit
+    Car Kit 3.1           https://opengameart.org/content/car-kit
+  Đã chuẩn hoá bằng tools/kit/process.mjs (gltf-transform: gộp mesh, texture bảng màu 128 px, nén Meshopt).
+
+models/kit/ đợt 3 (furn_*, school_*, chess_*, music_*, play_*, house_city_*, prop_streetlight/trashcan/hydrant/…, plant_qt_*, rock_qt_*)
+  KayKit (Kay Lousberg), CC0 1.0 — Furniture Bits, City Builder Bits, Restaurant Bits; LICENSE.txt trong repo ghi "Creative Commons Zero, CC0"
+    https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0 (tải qua cdn.jsdelivr.net/gh), …/KayKit-City-Builder-Bits-1.0, …/KayKit-Restaurant-Bits-1.0
+  Quaternius Stylized Nature MegaKit, CC0 — https://opengameart.org/content/stylized-nature-megakit
+  OpenGameArt, đều CC0:
+    play_slide, play_swing, prop_bench_playground, plant_tree_play_*, plant_spruce_a, plant_bush_play_*, plant_flower_blue/white  "Playground" https://opengameart.org/content/playground
+    play_swing_b "Swing" https://opengameart.org/content/swing
+    sport_goal "Soccer goal" https://opengameart.org/content/soccergoal · sport_bench "Bench soccer" https://opengameart.org/content/bench-soccer
+    sport_ball_* "Sport bundle" https://opengameart.org/content/sport-bundle · sport_pingpong "Table tennis set" https://opengameart.org/content/table-tennis-set
+    chess_* "Stylized chess pieces" https://opengameart.org/content/stylized-chess-pieces (đã giản lược lưới)
+    music_guitar_classic "Classical guitar" https://opengameart.org/content/classical-guitar · music_trumpet "Low poly trumpet" https://opengameart.org/content/low-poly-trumpet
+    music_drums, music_guitar, music_guitar_electric, vehicle_bicycle "32 low poly models" https://opengameart.org/content/32-low-poly-models
+    school_chalkboard "Chalkboard pizarrón" https://opengameart.org/content/chalkboard-pizarrron · school_desk, school_chair "Banco escuela" https://opengameart.org/content/banco-escuela-school-table
+    prop_umbrella_cute "Cute umbrella" https://opengameart.org/content/cute-umbrella · prop_inner_tube "Inner tube" https://opengameart.org/content/inner-tube
+  Tự dựng bằng tools/kit/make_props.py (CC0 của dự án): sport_hoop, sport_net, sport_goal_mini, play_seesaw, prop_beach_umbrella, prop_swim_ring
+  house_suburb_*_warm: bản đổi màu mái (ngói cam) của Kenney City Kit Suburban.
+
+Học viện Pha Lê (client/js/island/academy/): không thêm file tài nguyên mới. Lâu đài, thuyền, đũa phép, đèn lồng,
+vân đá + rêu (canvas 512 px) và hiệu ứng (sương, đom đóm, cú, cờ) đều dựng bằng code trong game.
+Cây thông/đá trên đảo dùng lại bộ kit CC0 đã ghi ở trên.
+
+Tàu Pha Lê (client/js/island/train/): không dùng tệp ngoài — đầu máy, toa, ga, cầu cạn, đảo Đồi Thông dựng bằng khối trong code;
+  âm thanh xình xịch / lạch cạch ray / còi hơi / xả hơi tổng hợp bằng Web Audio (train/sound.js); nhân vật dùng bộ người có sẵn (characters.js).
+
+models/kit/qn_*.glb (cây tán, bạch dương, thông, dừa, bụi, bụi quả, hoa, dương xỉ, cỏ cụm, đá, gốc cây, khúc gỗ + bản LOD *_lod) — đợt đồ hoạ CC0 1
+  Quaternius — Ultimate Nature Pack (Jun 2019), CC0 1.0 — https://opengameart.org/content/low-poly-nature-pack-1
+  (License.txt trong gói: "CC0 1.0 Universal (CC0 1.0) Public Domain Dedication"). Tải từ OpenGameArt (quaternius.com chỉ dẫn link Google Drive).
+  Đã chuyển OBJ → GLB bằng tools/kit/obj2glb.mjs: giản lược meshopt (cây ≤ 260 tam giác, LOD ≤ 140, bụi/hoa/cỏ ≤ 90), pháp tuyến phẳng, nén Meshopt.
+  Không tải được (bị chặn mạng trong môi trường làm việc): kenney.nl, poly.pizza, github.com (trang web/API) — KayKit lấy qua cdn.jsdelivr.net/gh.
+
+models/kit/ đợt đồ hoạ CC0 3 — Sân bay (air_hangar, air_hangar_b, air_fuel_tank, air_container_a/c, vehicle_tractor, vehicle_truck_flat, vehicle_van, vehicle_delivery, prop_light_apron)
+  Kenney (https://kenney.nl), CC0 1.0 — License.txt trong từng gói: "Creative Commons Zero, CC0":
+    City Kit (Industrial) 2.0  https://opengameart.org/content/city-kit-industrial  (building-j, building-i, detail-tank, shipping-container-a/c)
+    Car Kit 3.1                https://opengameart.org/content/car-kit               (tractor, truck-flat, van, delivery)
+    City Kit (Roads) 2.2       https://opengameart.org/content/city-kit-roads        (light-square-double)
+  Chuẩn hoá bằng tools/kit/process.mjs (gộp mesh, texture 128 px, nén Meshopt).
+
+models/kit/prop_bin.glb (thùng rác) — đợt đồ hoạ CC0 4
+  Kenney Furniture Kit, CC0 1.0 (License.txt: "Creative Commons Zero, CC0") — https://opengameart.org/content/furniture-kit
+  Chuyển OBJ → GLB bằng tools/kit/obj2glb.mjs. Đợt 4 dùng thêm model đã có: prop_bench, prop_planter, prop_stall_red/green, prop_crate_*, prop_signpost (Kenney, CC0).
+
+Toà học tập 3 tầng & sân trường (client/js/island/school-interior.js, school-yard.js) — chỉ dùng lại model CC0 đã có ở trên, không tải thêm:
+  furn_* (KayKit Furniture Bits), school_desk/school_chair/school_chalkboard, music_*, vehicle_bicycle (OpenGameArt CC0),
+  sport_hoop/sport_bench/sport_ball_basket, farm_carrot/farm_corn, prop_crate_tomatoes, prop_bucket/prop_shovel/prop_bench, fence_picket_low (Kenney/Quaternius CC0).
+  Bản đồ Việt Nam, bảng phấn, tranh học sinh, biển tên: vẽ bằng canvas trong code.
+
+4 Nhà Tứ Linh của Học viện (academy/houses*.js, commons.js): không thêm tệp mới.
+  Nội thất phòng sinh hoạt chung dùng lại kit/furn_* (Kenney Furniture Kit, CC0) + qn_bush_berry (Quaternius, CC0) đã ghi ở trên, tô màu nhà bằng shader;
+  rùa thần = models/rua.glb (tự tạo); linh vật/cờ vẽ bằng canvas với emoji của phông hệ thống; lối vào, giường, lò sưởi, đồng hồ cát dựng khối trong code.
+
+Lớp học phép thuật (client/js/island/academy/classes/): chỉ dùng lại model CC0 đã có trong assets/models/kit (KayKit Furniture/City/Restaurant Bits;
+  Kenney City/Furniture/Nature Kit; Quaternius) — school_desk, prop_workbench, prop_crate_bottles, furn_shelf_big, rock_small, fence_wood,
+  farm_hay_bale, prop_bucket, deer, fox — và models/animal-frog.glb (Quaternius, CC0). Không tải thêm tài nguyên mới.
+Phố Phép Thuật (đảo Học viện Pha Lê, client/js/island/academy/alley.js):
+models/alley/*.glb (tường, cửa, cửa sổ, mái, ống khói, cờ, đèn lồng, sạp, xe đẩy, đài phun nước, cột…)
+  Kenney – Fantasy Town Kit 2.0, CC0 1.0 — https://opengameart.org/content/fantasy-town-kit (License.txt trong gói: "Creative Commons Zero, CC0")
+  Đã nén Meshopt, texture bảng màu 128 px (tools/kit/process.mjs); đổi màu vữa → kem, mái → đá xám, gỗ → gỗ sẫm bằng tools/kit/recolor.mjs.
+tex/cobble.jpg  "Paving Stones 070" — ambientCG (Lennart Demes), CC0 1.0 — https://ambientcg.com/view?id=PavingStones070 (thu 512 px, giảm bão hoà)
+models/alley/wiz-hat.glb, wiz-cape.glb  mũ + áo choàng tách từ models/hero-mage.glb (KayKit Adventurers, CC0 — xem trên), tô màu bằng code
+models/alley/broom.glb  "Medieval Tools Pack" — System G6, OpenGameArt, CC0 — https://opengameart.org/content/medieval-tools-pack (chuyển .blend → .glb bằng bpy)
+models/alley/owl.glb  cú — tách mesh "Owl" (84 mặt) từ "Animal Figurines" — OpenGameArt, cấp phép kép CC0 / CC-BY-SA 3.0 (dùng theo CC0)
+  https://opengameart.org/content/animal-figurines (chuyển .blend → .glb bằng bpy, bỏ texture, tô màu bằng code)
+Phố Phép Thuật v2 (alley-merge.js gộp draw call): dùng thêm models/kit/* sẵn có (Kenney / Quaternius CC0 — xem mục kit ở trên):
+  két rau quả, táo, bí ngô, dưa hấu, thùng, chum, chậu, bồn hoa, hoa, cột đèn khí, đèn lồng treo, bảng phấn, bàn ghế trà, giá sách, sách, nhạc cụ, nấm
+Thú cưng đi theo dùng lại animal-*.glb (Quaternius, CC0) ở trên.
+
+models/wild/*.glb — ĐỘNG VẬT THẬT của đảo (wild/wildlife.js): 51 model (4,7 MB), TẤT CẢ CC0 1.0, có animation (trừ ghi chú "tĩnh").
+  Đã xử lý lại: xuất GLB bằng Blender/FBX2glTF, gán lại màu vật liệu bị mất khi chuyển từ file .blend cũ, giảm tam giác,
+  texture ≤ 128 px, nén meshopt (gltf-transform). Tải lười theo loài.
+  Quaternius (https://quaternius.com), CC0 — tải từ trang OpenGameArt chính thức của Quaternius:
+    Farm Animals Pack      https://opengameart.org/content/lowpoly-animated-farm-animal-pack   → cow, horse, zebra, llama, pig, sheep
+    Animated Fish Pack     https://opengameart.org/content/animated-fish                       → tuna (Fish1), tang (Fish2), shark, humpback (Whale)
+    Animals Pack           https://opengameart.org/content/5-low-poly-animals                  → bird, chick, bluewhale
+    Animal Pack Vol.2      https://opengameart.org/content/animated-animales-low-poly          → eagle
+    qua gói npm "@netforge/asset-library-files" 0.2.0 (library/lowpoly, NOTICE ghi CC0)        → bat, husky, pug, wolf
+  OpenGameArt — từng trang ghi giấy phép DUY NHẤT là CC0 (đã kiểm ngày 2026-11-19):
+    goat        https://opengameart.org/content/3d-goat-animation-for-game
+    boar        https://opengameart.org/content/boar
+    bear (tĩnh) https://opengameart.org/content/white-bear-low-poly
+    camel (tĩnh) https://opengameart.org/content/camel-basemesh
+    raven       https://opengameart.org/content/raven-0
+    tortoise    https://opengameart.org/content/turtle-0
+    spermwhale  https://opengameart.org/content/whale-lowpoly
+    butterfly   https://opengameart.org/content/butterfly-animated
+    hen         https://opengameart.org/content/chicken-3
+    rooster     https://opengameart.org/content/rooster-animated
+    crocodile   https://opengameart.org/content/crocodile-0
+    reddeer     https://opengameart.org/content/old-deer-male
+    hippo (tĩnh) https://opengameart.org/content/hippo
+    lemur       https://opengameart.org/content/lemur
+    seal (tĩnh) https://opengameart.org/content/seal-low-poly
+    bigcat (tĩnh; hổ, sư tử, báo) https://opengameart.org/content/tiger
+    rhino (tĩnh) https://opengameart.org/content/white-rhinoceros
+    spider      https://opengameart.org/content/spider-2
+    hornet      https://opengameart.org/content/3d-hornetwasp
+    shrike (tĩnh) https://opengameart.org/content/bird-yellow-billed-shrike
+    elephant    https://opengameart.org/content/low-poly-elephant-model
+    rabbit      https://opengameart.org/content/rabbit-0
+    snake       https://opengameart.org/content/snake-low-poly-animated-3d-model
+    treefrog    https://opengameart.org/content/frog-low-poly-animated-3d-model
+    redcrab     https://opengameart.org/content/crab-low-poly-animated-3d-model
+    penguin, squirrel  https://opengameart.org/content/retro-world-64
+    dugong (tĩnh) https://opengameart.org/content/low-poly-manatee-with-hand-painted-textures
+    octopus (tĩnh) https://opengameart.org/content/ocean-trio
+    mallard     https://opengameart.org/content/rigged-duck
+    duckling    https://opengameart.org/content/rigged-duckling
+    bee         https://opengameart.org/content/bee-0
+    hammerhead (tĩnh) https://opengameart.org/content/shark-low-poly
+  Tiếng kêu các loài: tự tổng hợp bằng WebAudio (wild/calls.js, không dùng file) + sfx-dog / sfx-sheep / sfx-chirp (CC0, đã ghi ở trên).
+Nhân vật anime xem thử (client/assets/vrm/, trang client/vrm-preview.html — CHƯA dùng trong game; chi tiết docs/vrm-preview/LICENSES.md):
+  pixiv Inc. / VRoid Studio sample models, CC0 (meta VRM: licenseName "CC0"): Sendagaya Shino, Sendagaya Shibu, Sakurada Fumiriya,
+    HairSample_Female, HairSample_Male, Vita, Vivi — tải qua bản sao github.com/madjin/vrm-samples.
+  AvatarSample_A — pixiv Inc. / VRoid, điều khoản riêng "VRoid Studio sample model" (cho thương mại, chỉnh sửa; meta: commercial Allow).
+  Seed-san — VirtualCast, Inc., VRM Public License 1.0 (thương mại doanh nghiệp, sửa + phân phối lại; BẮT BUỘC ghi tên) — github.com/vrm-c/vrm-specification.
+  Olivia (100Avatars R1) — Polygonal Mind, CC0 — qua github.com/ToxSam/open-source-avatars (tệp trên arweave.net).
+  Thư viện @pixiv/three-vrm 3.5.5 (MIT). Đã thu nhỏ texture + nén meshopt bằng tools/vrm-slim.mjs.
+
+Nhân vật anime TRONG GAME (đảo 3D, client/js/island/vrm/): mẫu CC0 — Victoria Rubin, Vivi, Sendagaya Shino (học sinh nữ),
+  HairSample_Male (học sinh nam), Sakurada Fumiriya (thầy cô); pixiv Inc. / VRoid, CC0 (meta VRM licenseName "CC0").
+  Kiểu tóc ghép thêm từ Sendagaya Shibu, Darkness Shibu, Vita (CC0, cùng nguồn madjin/vrm-samples vroid/beta/).
+  Bản trong client/assets/vrm/{full,mobile}/ làm lại từ file gốc bằng tools/vrm-slim.mjs --hq --meshopt (texture WebP).
+  @pixiv/three-vrm 3.5.5 (MIT, © pixiv Inc.) chép vào client/js/vendor/three-vrm.module.min.js (+ three-vrm.LICENSE.txt), không dùng CDN.
+  Đồng phục phù thuỷ Tứ Linh (áo choàng, mũ trùm, khăn sọc, cà vạt, mũ chóp, kính, đũa): dựng bằng code trong vrm-outfit.js
+  (không có phụ kiện CC0 khớp xương VRoid để lấy sẵn) — thiết kế nguyên bản của dự án.
+  Animation: 14 clip KayKit Adventurers (CC0, Kay Lousberg) chuyển sang xương humanoid VRM (vrm-anim.js).
+Làng Phù Thuỷ Nhỏ — xây nhà bằng phép "Dựng Lên!" (client/js/island/academy/village*.js): không tải thêm tệp mới.
+  Mảnh xây dùng lại model CC0 đã có ở trên: models/alley/* (Kenney Fantasy Town Kit 2.0: planks, wall, wall-wood, wall-door,
+  wall-window-glass, roof-high, roof-point, stairs-stone, wall-block, lantern) và models/kit/* (Kenney Fence/Nature/Furniture Kit:
+  fence_picket, plant_tree_town, plant_bush_round, furn_table, furn_chair, furn_bookshelf_full, furn_couch). Màu texture bảng màu
+  được nướng sang màu đỉnh để gộp cả lô thành 1 lưới. Khối Rubik (6 màu chuẩn), nền lô, biển tên: dựng/vẽ bằng code.
+Thung Lũng Rồng + thú bay cưỡi được (đảo Học viện, client/js/island/academy/dragons.js, flyers.js, bestiary.js): không thêm tệp mới.
+  Rồng cánh (Lửa, Nước, Mây, Rubik), rồng con, trứng, Chim Lạc khổng lồ, Ngựa có cánh: dựng bằng khối trong code (low poly, xoay khớp, không xương).
+  Lý do: model rồng/thú bay CC0 có hoạt ảnh (Quaternius Ultimate Monsters/Animals, Poly Pizza) chỉ tải qua Google Drive / poly.pizza — bị chặn mạng
+  trong môi trường làm việc. Dùng lại khối đã có: rồng Việt (academy/creatures.js), ngựa + phượng hoàng (mounts.js).
+Tàu Pha Lê v2 — nội thất toa, đồ ăn, âm thanh (đều CC0 1.0):
+models/kit/kk_stool, kk_counter, kk_counter_deco, kk_table_round, kk_plate, kk_jar_a/b/c, kk_menu, kk_cabinet_half
+  KayKit – Restaurant Bits 1.0, Kay Lousberg — https://kaylousberg.itch.io (LICENSE.txt: CC0) · tải qua jsDelivr từ github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0
+models/kit/kk_lamp_table, kk_table_small, kk_couch, kk_chair, kk_armchair, kk_books, kk_pillow, kk_shelf
+  KayKit – Furniture Bits 1.0, Kay Lousberg (CC0) · github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0
+models/kit/food_cake, food_cupcake, food_cookie, food_donut, food_icecream
+  Quaternius / Kenney (CC0) qua gói npm "@netforge/asset-library-files" 0.2.0, thư mục library/lowpoly
+  (chuẩn hoá bằng tools/kit/process.mjs, texture 128 px). Ly sứ, xe đẩy, băng ghế, vách khoang: khối tự dựng trong code (không có model CC0 phù hợp).
+audio/amb-train-engine.mp3  "Steamboat engine sound" — https://opengameart.org/content/steamboat-engine-sound (CC0)
+audio/sfx-cup.mp3, sfx-dish.mp3  "Cutlery sounds" (cup_on_table_01, fork_on_dish_01) — https://opengameart.org/content/cutlery-sounds (CC0)
+Chuông thông báo ga: audio/sfx-bell1.mp3 (đã ghi ở trên); giọng đọc thông báo: Web Speech API của máy (nếu có giọng tiếng Việt).
+Học viện Pha Lê v2 (academy/exterior.js, broom.js, life.js, commons.js, interior/furnish.js):
+models/kit/kk_*.glb (đuốc gắn tường, cờ 4 màu, rương vàng, thùng, kệ nến, kiếm khiên, cột hoa văn, đĩa thức ăn, bàn tiệc…)
+  KayKit – Dungeon Remastered 1.0 (Kay Lousberg, www.kaylousberg.com), CC0 1.0 — LICENSE.txt trong gói: "Creative Commons Zero, CC0"
+  Lấy qua cdn.jsdelivr.net/gh/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0; nén Meshopt (gltf-transform).
+models/kit/qn_dragon.glb  Quaternius – LowPoly Animated Monsters (Dragon), CC0 — https://opengameart.org/content/lowpoly-animated-monsters
+  (bản OBJ tĩnh → GLB bằng obj2gltf, giản lược meshopt, cao 1,6 m) — máng xối đầu rồng (tô màu đá) + linh vật Nhà Long
+models/kit/qn_eagle.glb   Quaternius – Animal Pack Vol.2 (Eagle), CC0 — https://opengameart.org/content/animated-animales-low-poly — linh vật Nhà Phụng (tô màu nhà)
+models/kit/qn_stag_statue.glb  bản tĩnh (bỏ xương/animation) của kit/stag.glb (Quaternius, CC0 — xem trên) — linh vật Nhà Lân (kỳ lân Việt có gạc)
+Còn lại dựng khối trong code: cầu kéo, xích, khung cổng sắt, bậc tường thành, đồng hồ mặt trời, sân bay chổi, vòng bay, cột cờ, đèn ông sao, đèn lồng.
+Vùng mới ngoài khơi (client/js/island/regions/, 2026-11): dùng lại model CC0 đã có trong models/kit/ (qn_pine_a, tree_pine_tall, rock_large,
+tree_fat, farm_hay_round, plant_lily, qn_tree_c, fence_wood, plant_palm_tall/bend, prop_beach_umbrella, fish, plant_tree_town,
+prop_streetlight, sedan, prop_bench_park, boat_sail_a, boat_speed_a) + models/san-ho.glb, rua.glb. Công trình (đình, giếng, đài khí tượng,
+hải đăng, tuabin gió…) và dù lượn: khối greybox dựng bằng code (CC0 của dự án).
+Nhạc thích ứng theo vùng (OpenGameArt, CC0 1.0 — đã cắt ≤ 96 s, MP3 64 kbps):
+audio/bgm-academy.mp3        "Magic Mush" — https://opengameart.org/content/magic-mush (Học viện Pha Lê, ban ngày / khi dùng phép)
+audio/bgm-magic-night.mp3    "Fantasy: Rising Moon" — https://opengameart.org/content/fantasy-rising-moon (Học viện Pha Lê, ban đêm)
+audio/bgm-village.mp3        "Orient: Peace Valley" — https://opengameart.org/content/orient-peace-valley (Làng nổi trên biển)
+audio/bgm-temple-ethnic.mp3  "Asian/Oriental 1" — https://opengameart.org/content/asianoriental1 (Rừng & Đền Tri Thức)
+Lớp nhịp, gió khi bay, chuông trường: tổng hợp bằng Web Audio trong js/island/audio.js (không dùng file).
+Rừng Thiên Định (client/js/island/zone-destiny.js, destiny-plan.js, destiny-ui.js): không tải thêm tài nguyên mới.
+  Cây, bụi, đá, dương xỉ, nấm, hoa, khúc gỗ: model Quaternius (qn_*, CC0) đã có — đi chung InstancedMesh của terrain.js (NATURE).
+  Hươu trắng: models/animal-deer.glb (Quaternius – Ultimate Animated Animals, CC0) nhuộm trắng bằng code.
+  Âm thanh: amb-river, amb-birds, amb-birds2, amb-crickets (đã ghi nguồn ở trên); chuông gió tổng hợp bằng WebAudio (ctx.note).
+  Vách đá, cây Thiên Định, đền đá, cầu khỉ, công, cổng đá, dây leo, thác, sương, tia nắng: dựng bằng khối cơ bản + shader tự viết.
+Thế giới đại dương (client/js/island/sea/): đội tàu thuyền, làng chài, phà, cá heo/cá voi
+models/kit/boat_cargo.glb (tàu chở hàng container), models/kit/boat_ferry.glb (phà sàn phẳng)
+  Kenney – Watercraft Kit 2.0 (ship-cargo-a, ship-cargo-c), CC0 1.0 — https://opengameart.org/content/watercraft-kit
+  (License.txt trong gói: "Creative Commons Zero, CC0"). Chuẩn hoá bằng tools/kit/process.mjs (gộp mesh, texture bảng màu 128 px, nén Meshopt).
+  Dùng lại model đã có: boat_liner, boat_sail_a/b, boat_speed_a/e, prop_buoy, prop_buoy_flag, dock_hut, prop_stall_red/green, barrel, barrels, fish (Kenney, CC0), rua.glb (tự tạo).
+  Thuyền thúng, ghe đánh cá có mắt thuyền, cá heo, cá voi, hải âu, cầu tàu, nhà sàn, lưới, giàn phơi, lồng bè: dựng khối trong code (không có model CC0 phù hợp);
+  còi tàu tổng hợp bằng Web Audio; ngư dân dùng bộ người có sẵn (characters.js).
+
+🎒 Cặp sách · 🛒 Cửa hàng · 🪙/💎 ví (js/island/economy/) — dùng lại model CC0 đã có, không tải thêm:
+  models/alley/stall-red.glb → quầy 🛒 trước cổng Trường Rubik
+  audio/sfx-coin.mp3, sfx-gem.mp3 → âm thanh đồng vàng / kim cương bay vào ví
+  Biểu tượng 🪙 đồng vàng & 💎 kim cương hồng: SVG vẽ riêng cho dự án (js/island/economy/wallet.js), CC0.
+  Ba lô đeo lưng: khối đơn giản dựng bằng code (chưa có model CC0 ba lô phù hợp) — thay khi có.
+Hải đăng Mũi Sóng (client/js/island/lighthouse/): chỉ dùng lại model CC0 đã có — kit/rock_shore_a·b·c, rock_wide, house_suburb_a_warm,
+  boat_row, boat_row_small, boat_fishing, barrels, crate, chest, prop_buoy, prop_lantern, prop_lantern_hanging, prop_crate_carrots,
+  prop_crate_tomatoes, plant_bush_small, plant_beach_grass, furn_table_small, furn_chair_wood, furn_cabinet, furn_table_round,
+  furn_bookshelf_full (Kenney / KayKit / Quaternius, CC0 — xem trên) và models/rua.glb (rùa biển). Tháp, cầu thang, thấu kính, bọt sóng,
+  hải âu, chùm sáng dựng bằng code (không có model CC0 đi vào được); còi sương mù tổng hợp bằng WebAudio. Không tải thêm tài nguyên mới.
+Chi tiết thế giới (client/js/island/world-detail.js, 12/2026): chỉ dùng lại model CC0 đã có — không tải thêm tài nguyên mới.
+  Kenney (CC0): kit/prop_stall_red, prop_stall_green, prop_cart, prop_crate_tomatoes, prop_crate_carrots, prop_bench_park, prop_planter,
+  prop_lamppost, prop_signpost, plant_hedge, path_stones, plant_beach_grass (màu texture bảng màu nướng vào màu đỉnh lúc nạp — terrain.js NATURE.bake).
+  Quaternius Ultimate Nature (CC0): qn_tree_*, qn_birch_a, qn_pine_*, qn_bush_a, qn_flowers, qn_grass_b, qn_plant_a, qn_log (lùm cây, đồng hoa, gỗ trôi dạt).
+
+Nội thất kiến trúc khu Trường/Thị trấn/Ga/Sân bay (client/js/island/interiors/, docs/arch-school.md):
+  Texture sàn CC0 1.0 từ Poly Haven (https://polyhaven.com/license — "CC0"), bản 1k thu nhỏ còn 512 px:
+    tex/herringbone_parquet-512.jpg  https://polyhaven.com/a/herringbone_parquet
+    tex/marble_tiles-512.jpg         https://polyhaven.com/a/marble_tiles (pha sáng 50 % màu kem cho hợp tông toon)
+    tex/wood_floor-512.jpg           https://polyhaven.com/a/wood_floor
+    tex/interior_tiles-512.jpg       https://polyhaven.com/a/interior_tiles
+  Đồ đạc dùng lại models/kit/* đã có (KayKit Furniture/Restaurant Bits, Kenney Furniture/City Kit — CC0, xem trên).
+Hoạt ảnh biểu cảm nhân vật anime (client/js/island/vrm/vrm-emotes.js: Wave, Joy_Jump, Read, Cast, Celebrate, Bow):
+  tự soạn khung hình bằng code trên xương chuẩn hoá VRM — KHÔNG dùng tài nguyên ngoài (0 byte tải thêm), thuộc dự án.
+  Ngồi ghế (Sit_Chair) dựng từ KayKit Adventurers (CC0, đã ghi ở trên). Quaternius Universal Animation Library (CC0,
+  https://quaternius.itch.io/universal-animation-library) chưa tải được trong môi trường build tự động — có thể thêm sau qua vrm-anim.js.
+
+models/kit/pk_*.glb (thuyền buồm nhỏ/vừa/lớn, xác tàu, thuyền chèo, cột buồm, chai lớn, mái chèo, bến gỗ, mái lều, khung chòi, cờ hiệu) — nâng cấp kiến trúc biển (arch-coast, 12/2026)
+  Kenney – Pirate Kit 2.1, CC0 1.0 — https://opengameart.org/content/pirate-kit (License.txt trong gói: "Creative Commons Zero, CC0")
+  Bản GLB gốc + Textures/colormap.png → tools/kit/process.mjs (gộp mesh, texture 128 px nhúng, nén Meshopt). Chỉ lấy model tàu buôn/đồ hàng hải, không dùng cờ đầu lâu.
+tex/ground-detail.jpg  "Leafy Grass" — Poly Haven (Rob Tuytel), CC0 1.0 — https://polyhaven.com/a/leafy_grass (bản diffuse 1k → 512 px, đen trắng, tăng tương phản; vân đất nhìn gần trong js/island/paint/meadow.js)
+Thảm cỏ & hoa dại (js/island/paint/meadow.js): tranh 8 ô cỏ/hoa vẽ bằng canvas 2D trong code — không dùng ảnh ngoài.
+== Giáng sinh (js/island/paint/noel.js) ==
+assets/noel/pack.wasm, pack.json, Textures/colormap.png — "Holiday Kit" 2.0 của Kenney (www.kenney.nl), giấy phép CC0 1.0. 24 model: cây thông, quà, người tuyết, tuần lộc, xe trượt, kẹo gậy, lính gỗ, vòng nguyệt quế, tàu hoả đồ chơi, bánh gừng, đèn lồng. (colormap.png 512² lấy từ bản sao CC0 github.com/shorepine/kenney 3d/holiday/Textures — trước bị thiếu → 404, model trắng).
+Cây thông lớn, ngôi sao, bóng đèn nháy, đường ray: tự vẽ bằng code. Nhạc chuông "Jingle Bells" (J. Pierpont, 1857 — phạm vi công cộng), tổng hợp bằng Web Audio.
+
+== Nâng cấp 3h kien-truc ==
+docs/gemini/kien-truc/truong-concept.jpg — ảnh tham khảo tạo bằng Gemini cho dự án.
+client/js/island/arch-tex.js — vân vữa/đá/ngói/gỗ tự vẽ bằng mã (không dùng ảnh ngoài).
+
+== gd-feel (cảm giác chơi) ==
+client/js/island/juice.js — âm phản hồi (đúng câu Đô–Mi–Son, sai câu 2 nốt mềm, nhặt đồ, xong nhiệm vụ, mở khoá, va chạm): tổng hợp bằng Web Audio trong mã, không dùng file ngoài.
+Hạt lấp lánh, chữ bay, rung camera: tự viết bằng mã. Tiếng bước chân dùng lại các file step-*.mp3 đã ghi nguồn ở trên.
+
+# Lâu đài phép — tranh Hội Trường Vạn Đăng (05/12/2026): tex/lau-dai-tranh.jpg (atlas 24 tranh, cắt khung + thu nhỏ)
+# Chỉ dùng ảnh có nhãn Public domain / CC0 trên trang nguồn (do Antigravity gom, Claude đối chiếu nhãn trong du-lieu.json).
+  01. Chân dung Sir Isaac Newton (1689) — Godfrey Kneller, 1689 — Public domain — https://commons.wikimedia.org/wiki/File:Portrait_of_Sir_Isaac_Newton,_1689.jpg
+  02. Chân dung Galileo Galilei (1636) — Justus Sustermans, 1636 and 1640 — Public domain — https://commons.wikimedia.org/wiki/File:Justus_Sustermans_-_Portrait_of_Galileo_Galilei,_1636.jpg
+  03. Chân dung Marie Curie (Nobel 1911) — Generalstabens Litografiska Anstalt, 1911 — Public domain — https://commons.wikimedia.org/wiki/File:Curie-nobel-portrait-2-600.jpg
+  04. Chân dung Charles Darwin (1869) — Julia Margaret Cameron, 1869 — Public domain — https://commons.wikimedia.org/wiki/File:Charles_Darwin_01.jpg
+  05. Chân dung Ada Lovelace (c.1840) — Alfred Edward Chalon, circa 1840 — Public domain — https://commons.wikimedia.org/wiki/File:Ada_Lovelace_portrait.jpg
+  06. Chân dung cổ Nguyễn Trãi — Khuyết danh, Tranh cổ (ghi 1400s/đời sau) — Public domain — https://commons.wikimedia.org/wiki/File:Nguyen_Trai.jpg
+  07. Chân dung Johannes Kepler (1620) — Khuyết danh, 1620 — Public domain — https://commons.wikimedia.org/wiki/File:Portrait_of_Johannes_Kepler.jpg
+  08. Chân dung Michael Faraday (1842) — National Portrait Gallery, 1842 — Public domain — https://commons.wikimedia.org/wiki/File:Michael_Faraday_001.jpg
+  09. Chân dung Louis Pasteur (1885) — Albert Edelfelt, 1885 — Public domain — https://commons.wikimedia.org/wiki/File:Albert_Edelfelt_-_Louis_Pasteur_-_1885.jpg
+  10. Chân dung Leonhard Euler (1753) — Jakob Emanuel Handmann, 1753 — Public domain — https://commons.wikimedia.org/wiki/File:Leonhard_Euler.jpg
+  11. Tự hoạ Leonardo da Vinci (c.1512) — Leonardo da Vinci, 1512 — Public domain — https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_-_presumed_self-portrait_-_WGA12798.jpg
+  12. Chân dung Dmitri Mendeleev (1878) — Ivan Kramskoi, 1878 — Public domain — https://commons.wikimedia.org/wiki/File:0444Hb._Portrait_of_Dmitri_Ivanovich_Mendeleev,_1878_(Kramskoy_I.N.).jpg
+  13. Tranh Đông Hồ: Gà trống và gà mái (Đại cát) — Nghệ nhân Đông Hồ (ảnh CC0: Daderot), Cổ truyền (chụp 2014) — CC0 — https://commons.wikimedia.org/wiki/File:Rooster_and_hen,_Dong_Ho_picture,_paper_-_Vietnam_National_Museum_of_Fine_Arts_-_Hanoi,_Vietnam_-_DSC05287.JPG
+  14. Tranh Đông Hồ: Đám cưới chuột — Nghệ nhân Đông Hồ (ảnh CC0: Daderot), Thế kỷ 16–19 (chụp 2014) — CC0 — https://commons.wikimedia.org/wiki/File:Mice%27s_wedding,_Dong_Ho_picture,_paper_-_Vietnam_National_Museum_of_Fine_Arts_-_Hanoi,_Vietnam_-_DSC05290.JPG
+  15. Tranh Đông Hồ: Thầy đồ cóc — Khuyết danh, 19-20th century — Public domain — https://commons.wikimedia.org/wiki/File:Grenouilles2.jpg
+  16. Tranh Đông Hồ: Bà Triệu cưỡi voi — Nghệ nhân tranh Đông Hồ, Cổ truyền (tải lên 2017) — Public domain — https://commons.wikimedia.org/wiki/File:Ba_trieu_cuoi_voi.jpg
+  17. Đêm đầy sao (The Starry Night) — Vincent van Gogh, 1889 — Public domain — https://commons.wikimedia.org/wiki/File:VanGogh-starry_night.jpg
+  18. Sóng lừng ngoài khơi Kanagawa — Katsushika Hokusai, c. 1831 — Public domain — https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg
+  19. Ấn tượng mặt trời mọc (Impression, Sunrise) — Claude Monet, 1872 — Public domain — https://commons.wikimedia.org/wiki/File:Monet_-_Impression,_Sunrise.jpg
+  20. Những người thợ săn trong tuyết — Pieter Bruegel the Elder, 1565 — Public domain — https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_d._%C3%84._106.jpg
+  21. Xe chở cỏ khô (The Hay Wain) — John Constable, 1821 — Public domain — https://commons.wikimedia.org/wiki/File:John_Constable_-_The_Hay-Wain_-_WGA5191.jpg
+  22. Cực quang (Aurora Borealis) — Frederic Edwin Church, 1865 — Public domain — https://commons.wikimedia.org/wiki/File:Frederic_Edwin_Church_-_Aurora_Borealis_-_Google_Art_Project.jpg
+  23. Giữa dãy Sierra Nevada — Albert Bierstadt, 1868 — Public domain — https://commons.wikimedia.org/wiki/File:Albert_Bierstadt,_Among_the_Sierra_Nevada_Mountains.jpg
+  24. Kẻ lữ hành trên biển sương mù — Caspar David Friedrich, circa 1817 — Public domain — https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg
+== Lâu đài phép (05/12) ==
+tex/ld_paving.jpg, tex/ld_paving_1k.jpg, tex/ld_paving_n.jpg
+  "PavingStones150" — ambientCG (Lennart Demes), CC0 1.0 — https://ambientcg.com/view?id=PavingStones150
+  (bản 512×512 Color + NormalGL cho điện thoại và bản 1024×1024 Color).
+models/kit/ld_lightpost.glb, ld_lantern.glb, ld_urn.glb, ld_bench.glb, ld_obelisk.glb, ld_fence_iron.glb
+  Kenney – Graveyard Kit, CC0 1.0 — https://kenney.nl/assets/graveyard-kit (https://opengameart.org/content/graveyard-kit)
+  (lightpost-single, lantern-candle, urn-round, bench, pillar-obelisk, iron-fence-border; nén Meshopt, texture WebP ≤ 512 px).
+models/kit/ld_pillar.glb
+  KayKit – Dungeon Remastered 1.0 (Kay Lousberg), CC0 1.0 — https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
+  (pillar_decorated; nén Meshopt, texture WebP ≤ 512 px).
+models/kit/ld_statue_horse.glb
+  Quaternius – Modular Dungeons Pack, CC0 1.0 — https://quaternius.com/packs/modulardungeon.html
+  (Statue_Horse; căn giữa và nén Meshopt).
+models/kit/ld_crystal_a.glb, ld_crystal_b.glb
+  Quaternius – Ultimate RPG Pack, CC0 1.0 — https://quaternius.com/packs/ultimaterpg.html
+  (Crystal1, Crystal5; căn giữa và nén Meshopt).
+models/pets/*.glb — Gobkit Free Animal/Bird/Insect Packs, CC0 1.0, gobkit.com/freebies, Alsomind Tech
+  Giấy phép kèm theo: client/assets/models/pets/LICENSE-gobkit.txt (CC0 1.0 Universal).
+  18 thú cưng nén Meshopt bằng @gltf-transform/cli@4 (giữ animation): corgi, cao, ech, cu, heo, vit, ga, tho, soc, cut, de, ngua, buom, gau-do, koala, nhim, cuu, ong.

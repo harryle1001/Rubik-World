@@ -1,0 +1,62 @@
+[
+ {
+  "id": "reg:village",
+  "withDetail": {
+   "startFree": true,
+   "nFree": 24907,
+   "reached": 24894,
+   "reach": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    false
+   ]
+  },
+  "withoutDetail": {
+   "startFree": true,
+   "nFree": 25775,
+   "reached": 25765,
+   "reach": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    false
+   ]
+  },
+  "removedGroups": 1
+ },
+ {
+  "id": "reg:future",
+  "withDetail": {
+   "startFree": true,
+   "nFree": 25593,
+   "reached": 25575,
+   "reach": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    true
+   ]
+  },
+  "withoutDetail": {
+   "startFree": true,
+   "nFree": 25593,
+   "reached": 25575,
+   "reach": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    true
+   ]
+  },
+  "removedGroups": 1
+ }
+]

@@ -1,0 +1,1179 @@
+{
+ "thi-tran": {
+  "res": {
+   "name": "thi-tran",
+   "frames": 230,
+   "fps": 7.7,
+   "jsAvg": 76.6,
+   "jsP95": 147.2,
+   "jsP99": 171.2,
+   "jsMax": 210,
+   "logicAvg": 31.4,
+   "logicP99": 100.8,
+   "renderAvg": 45.2,
+   "over33": 229,
+   "over50": 196,
+   "over100": 37,
+   "gcMinor": 46,
+   "gcMajor": 6,
+   "gcMs": 356,
+   "heapMB": [
+    270.8,
+    284.7,
+    232.5
+   ],
+   "heapSlopeMBmin": -76.6,
+   "mods": "perf 8.24 · school 3.62 · collide 3.35 · wild 0.66 · ambience 0.61 · academy 0.60 · questsMod 0.47 · train 0.46",
+   "ivLive": 2,
+   "toPerS": 0.4,
+   "rafPerF": 1,
+   "listeners": 214,
+   "geo": 322,
+   "tex": 199,
+   "prog": 179
+  },
+  "top": [
+   {
+    "fn": "updateMatrixWorld three/build/three.module.js:7772",
+    "msF": 10.1,
+    "pct": 6.9
+   },
+   {
+    "fn": "projectObject three/build/three.module.js:30038",
+    "msF": 4.65,
+    "pct": 3.2
+   },
+   {
+    "fn": "multiplyMatrices three/build/three.module.js:6262",
+    "msF": 3.76,
+    "pct": 2.6
+   },
+   {
+    "fn": "renderObject three/build/three.module.js:22551",
+    "msF": 1.83,
+    "pct": 1.3
+   },
+   {
+    "fn": "still island/perf.js:93",
+    "msF": 1.43,
+    "pct": 1
+   },
+   {
+    "fn": "applyMatrix4 three/build/three.module.js:4168",
+    "msF": 1.4,
+    "pct": 1
+   },
+   {
+    "fn": "o.update :5",
+    "msF": 1.26,
+    "pct": 0.9
+   },
+   {
+    "fn": "WebGLRenderer.renderBufferDirect three/build/three.module.js:29463",
+    "msF": 1.17,
+    "pct": 0.8
+   },
+   {
+    "fn": "update island/perf.js:152",
+    "msF": 1.08,
+    "pct": 0.7
+   },
+   {
+    "fn": "bindVertexArray :0",
+    "msF": 1.06,
+    "pct": 0.7
+   },
+   {
+    "fn": "setProgram three/build/three.module.js:30501",
+    "msF": 1.05,
+    "pct": 0.7
+   },
+   {
+    "fn": "traverse three/build/three.module.js:7720",
+    "msF": 0.84,
+    "pct": 0.6
+   },
+   {
+    "fn": "upload three/build/three.module.js:19283",
+    "msF": 0.81,
+    "pct": 0.6
+   },
+   {
+    "fn": "dispatchEvent :0",
+    "msF": 0.8,
+    "pct": 0.6
+   },
+   {
+    "fn": "split island/split.js:24",
+    "msF": 0.76,
+    "pct": 0.5
+   }
+  ],
+  "heap": [
+   270.8,
+   279.3,
+   283.2,
+   269.9,
+   283,
+   284.7,
+   243.3,
+   233.3,
+   222.9,
+   214.1,
+   213.6,
+   234.5,
+   223.3,
+   210.3,
+   231.5,
+   222.3,
+   212.7,
+   233.3,
+   222.1,
+   211.8,
+   226.8,
+   211.9,
+   226.2,
+   213.4,
+   227.5,
+   210.7,
+   231.2,
+   215.2,
+   242.9,
+   232.5
+  ],
+  "ivSrc": [
+   "30000ms island/data/account.js:158:3",
+   "200ms island/hud-bar.js:81:3"
+  ]
+ },
+ "quang-truong": {
+  "res": {
+   "name": "quang-truong",
+   "frames": 268,
+   "fps": 8.9,
+   "jsAvg": 58.6,
+   "jsP95": 87.4,
+   "jsP99": 122,
+   "jsMax": 137,
+   "logicAvg": 17.6,
+   "logicP99": 58.2,
+   "renderAvg": 41,
+   "over33": 267,
+   "over50": 172,
+   "over100": 8,
+   "gcMinor": 32,
+   "gcMajor": 2,
+   "gcMs": 180,
+   "heapMB": [
+    280.9,
+    290.5,
+    258.9
+   ],
+   "heapSlopeMBmin": -44,
+   "mods": "perf 3.53 · school 1.66 · ambience 1.65 · collide 0.65 · academy 0.54 · train 0.42 · wild 0.38 · weather 0.36",
+   "ivLive": 2,
+   "toPerS": 0,
+   "rafPerF": 1,
+   "listeners": 214,
+   "geo": 376,
+   "tex": 257,
+   "prog": 181
+  },
+  "top": [
+   {
+    "fn": "updateMatrixWorld three/build/three.module.js:7772",
+    "msF": 9.94,
+    "pct": 8.3
+   },
+   {
+    "fn": "projectObject three/build/three.module.js:30038",
+    "msF": 3.76,
+    "pct": 3.2
+   },
+   {
+    "fn": "multiplyMatrices three/build/three.module.js:6262",
+    "msF": 3.37,
+    "pct": 2.8
+   },
+   {
+    "fn": "renderObject three/build/three.module.js:22551",
+    "msF": 1.32,
+    "pct": 1.1
+   },
+   {
+    "fn": "bindVertexArray :0",
+    "msF": 1.03,
+    "pct": 0.9
+   },
+   {
+    "fn": "WebGLRenderer.renderBufferDirect three/build/three.module.js:29463",
+    "msF": 1.01,
+    "pct": 0.8
+   },
+   {
+    "fn": "still island/perf.js:93",
+    "msF": 0.99,
+    "pct": 0.8
+   },
+   {
+    "fn": "setProgram three/build/three.module.js:30501",
+    "msF": 0.97,
+    "pct": 0.8
+   },
+   {
+    "fn": "update island/perf.js:152",
+    "msF": 0.92,
+    "pct": 0.8
+   },
+   {
+    "fn": "o.update :5",
+    "msF": 0.77,
+    "pct": 0.6
+   },
+   {
+    "fn": "upload three/build/three.module.js:19283",
+    "msF": 0.75,
+    "pct": 0.6
+   },
+   {
+    "fn": "update three/build/three.module.js:33064",
+    "msF": 0.69,
+    "pct": 0.6
+   },
+   {
+    "fn": "applyMatrix4 three/build/three.module.js:4168",
+    "msF": 0.65,
+    "pct": 0.5
+   },
+   {
+    "fn": "update three/build/three.module.js:18021",
+    "msF": 0.61,
+    "pct": 0.5
+   },
+   {
+    "fn": "arraysEqual three/build/three.module.js:18261",
+    "msF": 0.58,
+    "pct": 0.5
+   }
+  ],
+  "heap": [
+   280.9,
+   267.7,
+   285.2,
+   271.3,
+   286.8,
+   272,
+   259.5,
+   276.9,
+   262.3,
+   279.6,
+   265,
+   282.5,
+   266,
+   284.9,
+   271.9,
+   288.4,
+   274.2,
+   290.2,
+   274.1,
+   290.5,
+   275.9,
+   289.7,
+   271.8,
+   287.8,
+   269.7,
+   257.8,
+   273.6,
+   232.8,
+   245,
+   258.9
+  ],
+  "ivSrc": [
+   "30000ms island/data/account.js:158:3",
+   "200ms island/hud-bar.js:81:3"
+  ]
+ },
+ "hoc-vien": {
+  "res": {
+   "name": "hoc-vien",
+   "frames": 195,
+   "fps": 6.5,
+   "jsAvg": 92.6,
+   "jsP95": 157.2,
+   "jsP99": 290.9,
+   "jsMax": 297,
+   "logicAvg": 31.1,
+   "logicP99": 217.1,
+   "renderAvg": 61.6,
+   "over33": 195,
+   "over50": 192,
+   "over100": 55,
+   "gcMinor": 66,
+   "gcMajor": 0,
+   "gcMs": 353,
+   "heapMB": [
+    330.6,
+    381.8,
+    353
+   ],
+   "heapSlopeMBmin": 44.8,
+   "mods": "perf 8.20 · academy 6.83 · collide 2.67 · academyLife 1.98 · forest 1.09 · academyCreatures 1.06 · school 0.82 · alley 0.65",
+   "ivLive": 2,
+   "toPerS": 0.3,
+   "rafPerF": 1,
+   "listeners": 214,
+   "geo": 608,
+   "tex": 378,
+   "prog": 224
+  },
+  "top": [
+   {
+    "fn": "updateMatrixWorld three/build/three.module.js:7772",
+    "msF": 19.73,
+    "pct": 11.4
+   },
+   {
+    "fn": "multiplyMatrices three/build/three.module.js:6262",
+    "msF": 6.07,
+    "pct": 3.5
+   },
+   {
+    "fn": "projectObject three/build/three.module.js:30038",
+    "msF": 4.78,
+    "pct": 2.8
+   },
+   {
+    "fn": "applyMatrix4 three/build/three.module.js:4168",
+    "msF": 1.92,
+    "pct": 1.1
+   },
+   {
+    "fn": "renderObject three/build/three.module.js:22551",
+    "msF": 1.82,
+    "pct": 1
+   },
+   {
+    "fn": "texSubImage2D :0",
+    "msF": 1.7,
+    "pct": 1
+   },
+   {
+    "fn": "applyBoneTransform three/build/three.module.js:32881",
+    "msF": 1.67,
+    "pct": 1
+   },
+   {
+    "fn": "update island/perf.js:152",
+    "msF": 1.64,
+    "pct": 0.9
+   },
+   {
+    "fn": "setProgram three/build/three.module.js:30501",
+    "msF": 1.43,
+    "pct": 0.8
+   },
+   {
+    "fn": "traverse three/build/three.module.js:7720",
+    "msF": 1.41,
+    "pct": 0.8
+   },
+   {
+    "fn": "still island/perf.js:93",
+    "msF": 1.27,
+    "pct": 0.7
+   },
+   {
+    "fn": "bindVertexArray :0",
+    "msF": 1.19,
+    "pct": 0.7
+   },
+   {
+    "fn": "o.update :5",
+    "msF": 1.18,
+    "pct": 0.7
+   },
+   {
+    "fn": "WebGLRenderer.renderBufferDirect three/build/three.module.js:29463",
+    "msF": 1.12,
+    "pct": 0.6
+   },
+   {
+    "fn": "denormalize three/build/three.module.js:537",
+    "msF": 1,
+    "pct": 0.6
+   }
+  ],
+  "heap": [
+   330.6,
+   318.8,
+   310.4,
+   323.5,
+   323.6,
+   327.8,
+   367,
+   362.4,
+   370.9,
+   378.2,
+   364,
+   359.6,
+   358.6,
+   355.1,
+   349.7,
+   369.2,
+   360,
+   351.9,
+   370.6,
+   357.5,
+   351.9,
+   375.1,
+   368.4,
+   356.4,
+   381.8,
+   380.6,
+   371.4,
+   366.9,
+   360,
+   353
+  ],
+  "ivSrc": [
+   "30000ms island/data/account.js:158:3",
+   "200ms island/hud-bar.js:81:3"
+  ]
+ },
+ "lang-chai": {
+  "res": {
+   "name": "lang-chai",
+   "frames": 328,
+   "fps": 10.9,
+   "jsAvg": 52.5,
+   "jsP95": 83,
+   "jsP99": 101.2,
+   "jsMax": 145,
+   "logicAvg": 17.5,
+   "logicP99": 41,
+   "renderAvg": 35,
+   "over33": 320,
+   "over50": 155,
+   "over100": 5,
+   "gcMinor": 36,
+   "gcMajor": 0,
+   "gcMs": 137,
+   "heapMB": [
+    392,
+    403.2,
+    394.4
+   ],
+   "heapSlopeMBmin": 4.8,
+   "mods": "perf 3.35 · sea 1.75 · school 0.84 · collide 0.76 · wild 0.68 · story 0.50 · academy 0.46 · train 0.37",
+   "ivLive": 2,
+   "toPerS": 0.3,
+   "rafPerF": 1,
+   "listeners": 214,
+   "geo": 531,
+   "tex": 327,
+   "prog": 211
+  },
+  "top": [
+   {
+    "fn": "updateMatrixWorld three/build/three.module.js:7772",
+    "msF": 9.87,
+    "pct": 10.2
+   },
+   {
+    "fn": "projectObject three/build/three.module.js:30038",
+    "msF": 3.24,
+    "pct": 3.3
+   },
+   {
+    "fn": "multiplyMatrices three/build/three.module.js:6262",
+    "msF": 2.7,
+    "pct": 2.8
+   },
+   {
+    "fn": "renderObject three/build/three.module.js:22551",
+    "msF": 1.06,
+    "pct": 1.1
+   },
+   {
+    "fn": "update island/perf.js:152",
+    "msF": 1.04,
+    "pct": 1.1
+   },
+   {
+    "fn": "still island/perf.js:93",
+    "msF": 0.98,
+    "pct": 1
+   },
+   {
+    "fn": "update three/build/three.module.js:18021",
+    "msF": 0.85,
+    "pct": 0.9
+   },
+   {
+    "fn": "WebGLRenderer.renderBufferDirect three/build/three.module.js:29463",
+    "msF": 0.83,
+    "pct": 0.9
+   },
+   {
+    "fn": "bindVertexArray :0",
+    "msF": 0.75,
+    "pct": 0.8
+   },
+   {
+    "fn": "setProgram three/build/three.module.js:30501",
+    "msF": 0.73,
+    "pct": 0.8
+   },
+   {
+    "fn": "o.update :5",
+    "msF": 0.71,
+    "pct": 0.7
+   },
+   {
+    "fn": "upload three/build/three.module.js:19283",
+    "msF": 0.67,
+    "pct": 0.7
+   },
+   {
+    "fn": "applyMatrix4 three/build/three.module.js:4168",
+    "msF": 0.55,
+    "pct": 0.6
+   },
+   {
+    "fn": "copy three/build/three.module.js:4027",
+    "msF": 0.53,
+    "pct": 0.5
+   },
+   {
+    "fn": "traverse three/build/three.module.js:7720",
+    "msF": 0.51,
+    "pct": 0.5
+   }
+  ],
+  "heap": [
+   392,
+   375.2,
+   390.6,
+   376.6,
+   393,
+   383.3,
+   374.2,
+   397.6,
+   387.9,
+   376,
+   396.4,
+   381,
+   371.4,
+   394,
+   383.7,
+   402,
+   391.1,
+   377.3,
+   396.6,
+   383.2,
+   400.4,
+   384.9,
+   403.2,
+   388.7,
+   375.7,
+   395.1,
+   380.7,
+   397.5,
+   379.3,
+   394.4
+  ],
+  "ivSrc": [
+   "30000ms island/data/account.js:158:3",
+   "200ms island/hud-bar.js:81:3"
+  ]
+ },
+ "may-bay": {
+  "res": {
+   "name": "may-bay",
+   "frames": 257,
+   "fps": 8.6,
+   "jsAvg": 58.1,
+   "jsP95": 86.6,
+   "jsP99": 126.9,
+   "jsMax": 261,
+   "logicAvg": 17.3,
+   "logicP99": 55,
+   "renderAvg": 40.7,
+   "over33": 255,
+   "over50": 157,
+   "over100": 10,
+   "gcMinor": 142,
+   "gcMajor": 1,
+   "gcMs": 662,
+   "heapMB": [
+    383.9,
+    413.8,
+    268.8
+   ],
+   "heapSlopeMBmin": -230.2,
+   "mods": "perf 3.70 · school 2.49 · aircraft 0.80 · wild 0.57 · sea 0.50 · academy 0.48 · terrain 0.46 · train 0.39",
+   "ivLive": 2,
+   "toPerS": 0.4,
+   "rafPerF": 1,
+   "listeners": 214,
+   "geo": 610,
+   "tex": 345,
+   "prog": 211
+  },
+  "top": [
+   {
+    "fn": "updateMatrixWorld three/build/three.module.js:7772",
+    "msF": 9.8,
+    "pct": 7.8
+   },
+   {
+    "fn": "projectObject three/build/three.module.js:30038",
+    "msF": 3.45,
+    "pct": 2.8
+   },
+   {
+    "fn": "multiplyMatrices three/build/three.module.js:6262",
+    "msF": 3.07,
+    "pct": 2.5
+   },
+   {
+    "fn": "WebGLRenderer.renderBufferDirect three/build/three.module.js:29463",
+    "msF": 1.18,
+    "pct": 0.9
+   },
+   {
+    "fn": "renderObject three/build/three.module.js:22551",
+    "msF": 1.16,
+    "pct": 0.9
+   },
+   {
+    "fn": "bindVertexArray :0",
+    "msF": 1.15,
+    "pct": 0.9
+   },
+   {
+    "fn": "update three/build/three.module.js:18021",
+    "msF": 1.05,
+    "pct": 0.8
+   },
+   {
+    "fn": "update island/perf.js:152",
+    "msF": 1.04,
+    "pct": 0.8
+   },
+   {
+    "fn": "setProgram three/build/three.module.js:30501",
+    "msF": 0.97,
+    "pct": 0.8
+   },
+   {
+    "fn": "o.update :5",
+    "msF": 0.91,
+    "pct": 0.7
+   },
+   {
+    "fn": "intersectsObject three/build/three.module.js:13401",
+    "msF": 0.9,
+    "pct": 0.7
+   },
+   {
+    "fn": "still island/perf.js:93",
+    "msF": 0.89,
+    "pct": 0.7
+   },
+   {
+    "fn": "applyMatrix4 three/build/three.module.js:4168",
+    "msF": 0.74,
+    "pct": 0.6
+   },
+   {
+    "fn": "upload three/build/three.module.js:19283",
+    "msF": 0.61,
+    "pct": 0.5
+   },
+   {
+    "fn": "renderObject three/build/three.module.js:30323",
+    "msF": 0.57,
+    "pct": 0.5
+   }
+  ],
+  "heap": [
+   383.9,
+   399.8,
+   383.4,
+   397.6,
+   383.2,
+   399.1,
+   413.3,
+   397.2,
+   384.8,
+   403.6,
+   388.5,
+   401.4,
+   383.1,
+   400,
+   413.8,
+   394.3,
+   385.6,
+   264,
+   265.9,
+   264.7,
+   265,
+   268.3,
+   265.2,
+   265.9,
+   269,
+   267.2,
+   268.6,
+   266.1,
+   269.5,
+   268.8
+  ],
+  "ivSrc": [
+   "30000ms island/data/account.js:158:3",
+   "200ms island/hud-bar.js:81:3"
+  ]
+ },
+ "tau": {
+  "res": {
+   "name": "tau",
+   "frames": 346,
+   "fps": 11.5,
+   "jsAvg": 54.5,
+   "jsP95": 84,
+   "jsP99": 120.6,
+   "jsMax": 386,
+   "logicAvg": 19,
+   "logicP99": 67.7,
+   "renderAvg": 35.4,
+   "over33": 341,
+   "over50": 169,
+   "over100": 6,
+   "gcMinor": 150,
+   "gcMajor": 0,
+   "gcMs": 520,
+   "heapMB": [
+    269.9,
+    284.6,
+    284.6
+   ],
+   "heapSlopeMBmin": 29.4,
+   "mods": "perf 4.04 · sea 1.38 · collide 1.07 · lighthouse 1.04 · school 0.93 · story 0.55 · wild 0.48 · academy 0.47",
+   "ivLive": 2,
+   "toPerS": 0.3,
+   "rafPerF": 1,
+   "listeners": 214,
+   "geo": 656,
+   "tex": 353,
+   "prog": 216
+  },
+  "top": [
+   {
+    "fn": "updateMatrixWorld three/build/three.module.js:7772",
+    "msF": 10.45,
+    "pct": 11.3
+   },
+   {
+    "fn": "projectObject three/build/three.module.js:30038",
+    "msF": 2.91,
+    "pct": 3.1
+   },
+   {
+    "fn": "multiplyMatrices three/build/three.module.js:6262",
+    "msF": 2.91,
+    "pct": 3.1
+   },
+   {
+    "fn": "update island/perf.js:152",
+    "msF": 1.19,
+    "pct": 1.3
+   },
+   {
+    "fn": "still island/perf.js:93",
+    "msF": 1.05,
+    "pct": 1.1
+   },
+   {
+    "fn": "renderObject three/build/three.module.js:22551",
+    "msF": 1,
+    "pct": 1.1
+   },
+   {
+    "fn": "intersectsObject three/build/three.module.js:13401",
+    "msF": 0.83,
+    "pct": 0.9
+   },
+   {
+    "fn": "update three/build/three.module.js:18021",
+    "msF": 0.77,
+    "pct": 0.8
+   },
+   {
+    "fn": "o.update :5",
+    "msF": 0.73,
+    "pct": 0.8
+   },
+   {
+    "fn": "update island/sea/pilot.js:145",
+    "msF": 0.7,
+    "pct": 0.8
+   },
+   {
+    "fn": "applyMatrix4 three/build/three.module.js:4168",
+    "msF": 0.66,
+    "pct": 0.7
+   },
+   {
+    "fn": "WebGLRenderer.renderBufferDirect three/build/three.module.js:29463",
+    "msF": 0.66,
+    "pct": 0.7
+   },
+   {
+    "fn": "setProgram three/build/three.module.js:30501",
+    "msF": 0.58,
+    "pct": 0.6
+   },
+   {
+    "fn": "thaw island/perf.js:103",
+    "msF": 0.57,
+    "pct": 0.6
+   },
+   {
+    "fn": "bindVertexArray :0",
+    "msF": 0.55,
+    "pct": 0.6
+   }
+  ],
+  "heap": [
+   269.9,
+   268.3,
+   272.9,
+   268.3,
+   268.4,
+   268.6,
+   272.4,
+   266.6,
+   271.3,
+   274.7,
+   275,
+   268.7,
+   271.9,
+   275.3,
+   268.6,
+   276.3,
+   270.2,
+   275.4,
+   276.1,
+   276.5,
+   272.1,
+   274.3,
+   273.3,
+   279.4,
+   276,
+   280.7,
+   278.9,
+   277.7,
+   284.1,
+   284.6
+  ],
+  "ivSrc": [
+   "30000ms island/data/account.js:158:3",
+   "200ms island/hud-bar.js:81:3"
+  ]
+ },
+ "mini-game": {
+  "res": {
+   "name": "mini-game",
+   "frames": 299,
+   "fps": 10,
+   "jsAvg": 59.2,
+   "jsP95": 92.2,
+   "jsP99": 119.7,
+   "jsMax": 131,
+   "logicAvg": 16,
+   "logicP99": 44.7,
+   "renderAvg": 43.1,
+   "over33": 296,
+   "over50": 197,
+   "over100": 10,
+   "gcMinor": 32,
+   "gcMajor": 0,
+   "gcMs": 115,
+   "heapMB": [
+    323.4,
+    346.5,
+    344.5
+   ],
+   "heapSlopeMBmin": 42.2,
+   "mods": "perf 4.16 · mg 3.81 · school 0.91 · collide 0.71 · sea 0.61 · academy 0.49 · train 0.44 · aircraft 0.36",
+   "ivLive": 2,
+   "toPerS": 0.2,
+   "rafPerF": 1,
+   "listeners": 214,
+   "geo": 662,
+   "tex": 363,
+   "prog": 212
+  },
+  "top": [
+   {
+    "fn": "updateMatrixWorld three/build/three.module.js:7772",
+    "msF": 11.44,
+    "pct": 10.7
+   },
+   {
+    "fn": "projectObject three/build/three.module.js:30038",
+    "msF": 3.76,
+    "pct": 3.5
+   },
+   {
+    "fn": "multiplyMatrices three/build/three.module.js:6262",
+    "msF": 3.66,
+    "pct": 3.4
+   },
+   {
+    "fn": "renderObject three/build/three.module.js:22551",
+    "msF": 1.36,
+    "pct": 1.3
+   },
+   {
+    "fn": "update island/perf.js:152",
+    "msF": 1.26,
+    "pct": 1.2
+   },
+   {
+    "fn": "still island/perf.js:93",
+    "msF": 1.18,
+    "pct": 1.1
+   },
+   {
+    "fn": "update three/build/three.module.js:18021",
+    "msF": 1.18,
+    "pct": 1.1
+   },
+   {
+    "fn": "WebGLRenderer.renderBufferDirect three/build/three.module.js:29463",
+    "msF": 1.11,
+    "pct": 1
+   },
+   {
+    "fn": "update three/build/three.module.js:33064",
+    "msF": 1.01,
+    "pct": 0.9
+   },
+   {
+    "fn": "intersectsObject three/build/three.module.js:13401",
+    "msF": 0.98,
+    "pct": 0.9
+   },
+   {
+    "fn": "bindVertexArray :0",
+    "msF": 0.94,
+    "pct": 0.9
+   },
+   {
+    "fn": "upload three/build/three.module.js:19283",
+    "msF": 0.81,
+    "pct": 0.8
+   },
+   {
+    "fn": "setProgram three/build/three.module.js:30501",
+    "msF": 0.79,
+    "pct": 0.7
+   },
+   {
+    "fn": "arraysEqual three/build/three.module.js:18261",
+    "msF": 0.7,
+    "pct": 0.7
+   },
+   {
+    "fn": "setValue three/build/three.module.js:19267",
+    "msF": 0.7,
+    "pct": 0.7
+   }
+  ],
+  "heap": [
+   323.4,
+   342.6,
+   326.5,
+   342.3,
+   326.1,
+   341.8,
+   325.5,
+   341.2,
+   326.7,
+   344.1,
+   329.8,
+   317,
+   334.6,
+   321.9,
+   339.3,
+   324.8,
+   340.4,
+   327.5,
+   346.5,
+   331.8,
+   317.2,
+   334.4,
+   319.6,
+   340.4,
+   325.7,
+   342.9,
+   326.7,
+   343.9,
+   330.8,
+   344.5
+  ],
+  "ivSrc": [
+   "30000ms island/data/account.js:158:3",
+   "200ms island/hud-bar.js:81:3"
+  ]
+ },
+ "giao-dien": {
+  "res": {
+   "name": "giao-dien",
+   "frames": 345,
+   "fps": 11.5,
+   "jsAvg": 49.3,
+   "jsP95": 80.7,
+   "jsP99": 104.8,
+   "jsMax": 219,
+   "logicAvg": 17.7,
+   "logicP99": 46.3,
+   "renderAvg": 31.6,
+   "over33": 297,
+   "over50": 133,
+   "over100": 6,
+   "gcMinor": 58,
+   "gcMajor": 0,
+   "gcMs": 188,
+   "heapMB": [
+    336.3,
+    364.8,
+    363.9
+   ],
+   "heapSlopeMBmin": 55.2,
+   "mods": "perf 3.71 · worldMap 2.06 · sea 1.13 · school 0.84 · wild 0.77 · collide 0.55 · academy 0.49 · train 0.37",
+   "ivLive": 3,
+   "toPerS": 0,
+   "rafPerF": 1,
+   "listeners": 227,
+   "geo": 661,
+   "tex": 352,
+   "prog": 212
+  },
+  "top": [
+   {
+    "fn": "updateMatrixWorld three/build/three.module.js:7772",
+    "msF": 8.98,
+    "pct": 9.3
+   },
+   {
+    "fn": "projectObject three/build/three.module.js:30038",
+    "msF": 2.97,
+    "pct": 3.1
+   },
+   {
+    "fn": "multiplyMatrices three/build/three.module.js:6262",
+    "msF": 2.35,
+    "pct": 2.4
+   },
+   {
+    "fn": "buildBase island/world-map.js:56",
+    "msF": 1.68,
+    "pct": 1.7
+   },
+   {
+    "fn": "flatDist island/layout.js:118",
+    "msF": 1.36,
+    "pct": 1.4
+   },
+   {
+    "fn": "update island/perf.js:152",
+    "msF": 1.18,
+    "pct": 1.2
+   },
+   {
+    "fn": "still island/perf.js:93",
+    "msF": 0.99,
+    "pct": 1
+   },
+   {
+    "fn": "renderObject three/build/three.module.js:22551",
+    "msF": 0.96,
+    "pct": 1
+   },
+   {
+    "fn": "terrain.heightAt island/academy/index.js:59",
+    "msF": 0.78,
+    "pct": 0.8
+   },
+   {
+    "fn": "intersectsObject three/build/three.module.js:13401",
+    "msF": 0.75,
+    "pct": 0.8
+   },
+   {
+    "fn": "WebGLRenderer.renderBufferDirect three/build/three.module.js:29463",
+    "msF": 0.75,
+    "pct": 0.8
+   },
+   {
+    "fn": "o.update :5",
+    "msF": 0.74,
+    "pct": 0.8
+   },
+   {
+    "fn": "update three/build/three.module.js:18021",
+    "msF": 0.72,
+    "pct": 0.7
+   },
+   {
+    "fn": "bindVertexArray :0",
+    "msF": 0.69,
+    "pct": 0.7
+   },
+   {
+    "fn": "regionAt island/data/map.js:56",
+    "msF": 0.61,
+    "pct": 0.6
+   }
+  ],
+  "heap": [
+   336.3,
+   324.1,
+   339.2,
+   322.9,
+   341.7,
+   325.7,
+   341.5,
+   327.1,
+   341.2,
+   357.9,
+   342,
+   359.3,
+   345.4,
+   333.7,
+   354,
+   342.8,
+   362.6,
+   346.1,
+   362.6,
+   349.4,
+   336.1,
+   355.2,
+   341,
+   354.9,
+   360.1,
+   364.8,
+   341.6,
+   359,
+   342.9,
+   363.9
+  ],
+  "ivSrc": [
+   "30000ms island/data/account.js:158:3",
+   "200ms island/hud-bar.js:81:3",
+   "3000ms at eval (eval at <anonymous> (eval at evaluate (:311:30)), <anonymous>:2:19"
+  ]
+ }
+}

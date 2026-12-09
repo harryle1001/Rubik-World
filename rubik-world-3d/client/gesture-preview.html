@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Xem thử cử chỉ NPC</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#bfe3f5;overflow:hidden;font:14px system-ui}#info{position:fixed;left:8px;top:6px;background:#fffb;padding:4px 9px;border-radius:8px}</style>
+<script type="importmap">{"imports":{"three":"/lib/three/build/three.module.js","three/addons/":"/lib/three/examples/jsm/"}}</script></head><body>
+<div id="info">Đang nạp…</div>
+<script type="module">
+// Trang kiểm tra cử chỉ NPC (dev): /gesture-preview.html?g=wave&t=0.5 — chibi học sinh, chibi thầy, VRM học sinh, VRM thầy làm cùng 1 cử chỉ.
+// tools/npc-gesture-test.mjs chụp ảnh từng cử chỉ ở docs/shots/npc-qa/.
+import * as THREE from 'three';
+import { loadHero, emote } from './js/island/characters.js';
+import { loadVrmHero } from './js/island/vrm/vrm-hero.js';
+const Q = new URLSearchParams(location.search), G = Q.get('g') || 'wave', TT = +(Q.get('t') || 0.5);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#bfe3f5');
+scene.add(new THREE.HemisphereLight('#ffffff', '#b9a780', 2.2)); const sun = new THREE.DirectionalLight('#fff', 1.6); sun.position.set(2, 6, 8); scene.add(sun);
+const cam = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 100); cam.position.set(0, 1.3, 7.2); cam.lookAt(0, 1.0, 0);
+const list = [];
+const add = async (x, mk) => { const h = await mk(); if (!h) return; h.model.position.x = x; scene.add(h.model); list.push(h); };
+await add(-2.4, () => loadHero('student-male-a', 1.5, { role: 'student' }));
+await add(-0.8, () => loadHero('student-female-b', 1.78, { role: 'teacher', shirt: '#7fa7d9', pants: '#3a3f55', prop: 'book' }));
+try { await add(0.8, () => loadVrmHero({ base: 'vivi', outfit: 'school' }, { set: 'mobile', height: 1.55 })); await add(2.4, () => loadVrmHero({ base: 'fumiriya', role: 'teacher' }, { set: 'mobile', height: 1.8 })); } catch (e) { console.warn(e); }
+list.forEach((h, i) => { const st = {}; h.anim.play('Idle', 0); h.anim.update(0.3); if (i < 2) emote(h, st, G); else h.anim.play({ nod: 'Head_Yes', wave: 'Wave', talk: 'Talk', laugh: 'Laugh', lecture: 'Lecture', no: 'Head_No' }[G] || G, 0.15, true); });
+for (let i = 0; i < 12; i++) for (const h of list) h.anim.update((TT + 0.15) / 12);
+r.render(scene, cam); document.getElementById('info').textContent = `${G} @${TT}s · ${list.length} nhân vật`; window.ready = true;
+</script></body></html>

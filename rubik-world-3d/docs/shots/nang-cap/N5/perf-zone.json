@@ -1,0 +1,46 @@
+{
+ "build": {
+  "reg_snow": 21,
+  "reg_village": 22,
+  "reg_future": 25.3,
+  "trainA": 21.8
+ },
+ "res": [
+  {
+   "id": "reg:snow",
+   "n": 468,
+   "max": 98,
+   "p95": 19,
+   "over100": 0
+  },
+  {
+   "id": "reg:village",
+   "n": 945,
+   "max": 151,
+   "p95": 19,
+   "over100": 2
+  },
+  {
+   "id": "reg:future",
+   "n": 1423,
+   "max": 100,
+   "p95": 19,
+   "over100": 0
+  },
+  {
+   "id": "trainA",
+   "n": 1181,
+   "max": 605,
+   "p95": 47,
+   "over100": 40
+  }
+ ],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

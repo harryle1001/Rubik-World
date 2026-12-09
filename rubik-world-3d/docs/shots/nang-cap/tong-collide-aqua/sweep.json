@@ -1,0 +1,152 @@
+{
+ "sum": {
+  "mobile": false,
+  "spots": 1,
+  "skipped": 0,
+  "dashes": 6,
+  "pen": 2,
+  "deep": 0,
+  "lowStep": 0,
+  "doors": 0,
+  "doorStuck": 0,
+  "modes": [
+   "run",
+   "bike",
+   "broom"
+  ],
+  "minutes": 1.5,
+  "errors": [
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+   "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+  ]
+ },
+ "spots": [
+  {
+   "name": "(-202, -66)",
+   "kind": "outdoor",
+   "zone": "",
+   "at": [
+    -202,
+    -66,
+    5.2
+   ],
+   "cands": 30,
+   "dashes": 6,
+   "pen": 2,
+   "deep": 0
+  }
+ ],
+ "pens": [
+  {
+   "spot": "(-202, -66)",
+   "zone": "",
+   "mode": "run",
+   "slant": 0,
+   "target": "aqua-out",
+   "d": 0.020461885735784707,
+   "x": -209.0125093123509,
+   "y": 5.54828310444437,
+   "z": -52.591719731968254,
+   "name": "aqua-out",
+   "par": "arch-resort-aqua-out",
+   "from": [
+    -208.99960493505375,
+    -52.60759946163968,
+    4.587826363946455
+   ],
+   "to": [
+    -209.0945417205099,
+    -52.49077317438805,
+    4.54828310444437
+   ],
+   "h": 1,
+   "t": 2.1499980841881055,
+   "v": 3.010739087062186,
+   "path": [
+    [
+     -208.62,
+     -53.07
+    ],
+    [
+     -208.71,
+     -52.96
+    ],
+    [
+     -208.81,
+     -52.84
+    ],
+    [
+     -208.9,
+     -52.72
+    ],
+    [
+     -209,
+     -52.61
+    ],
+    [
+     -209.09,
+     -52.49
+    ]
+   ],
+   "shot": "01-xuyen-run-aqua-out.png"
+  },
+  {
+   "spot": "(-202, -66)",
+   "zone": "",
+   "mode": "broom",
+   "slant": 0,
+   "target": "aqua-out",
+   "d": 0.10052298178481363,
+   "x": -209.23633554777956,
+   "y": 5.660807886990632,
+   "z": -52.81554656115716,
+   "name": "aqua-out",
+   "par": "arch-resort-aqua-out",
+   "from": [
+    -209.18528226047698,
+    -52.90214004660792,
+    5.210807886990632
+   ],
+   "to": [
+    -209.38195526482252,
+    -52.56855524061066,
+    5.210807886990632
+   ],
+   "h": 0.45,
+   "t": 1.3211199803086906,
+   "v": 12.411715412657596,
+   "path": [
+    [
+     -207.96,
+     -55.61
+    ],
+    [
+     -208.33,
+     -54.97
+    ],
+    [
+     -208.7,
+     -54.34
+    ],
+    [
+     -209.06,
+     -53.6
+    ],
+    [
+     -209.19,
+     -52.9
+    ],
+    [
+     -209.38,
+     -52.57
+    ]
+   ],
+   "shot": "02-xuyen-broom-aqua-out.png"
+  }
+ ],
+ "deeps": [],
+ "doors": [],
+ "okShots": 0
+}

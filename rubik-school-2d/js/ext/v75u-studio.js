@@ -337,7 +337,7 @@ function v75uPanelFill(){
     h += row('🔠 Cỡ chữ & nút', 'Phóng các khối giao diện (chữ luôn ≥ 16px)', v75uSeg('ui', [[1, 'Vừa'], [1.12, 'Lớn'], [1.25, 'Rất lớn']], P.ui));
     h += row('🪟 Độ rõ của bảng', Math.round((P.alpha || 1)*100) + '% · bảng chữ trên màn chơi', `<input type="range" min="0.5" max="1" step="0.05" value="${P.alpha || 1}" data-rg="alpha" aria-label="Độ rõ của bảng">`);
     if(vol >= 0) h += row('🔊 Âm lượng nhanh', Math.round(vol*100) + '% · tiếng nền + hiệu ứng', `<input type="range" min="0" max="1" step="0.05" value="${vol}" data-rg="vol" aria-label="Âm lượng">`);
-    if(g >= 0) h += row('✨ Đồ hoạ', 'Thấp mượt nhất cho máy yếu', v75uSeg('gfx', [[0, 'Thấp'], [1, 'Vừa'], [2, 'Cao']], g));
+    if(g >= 0) h += row('✨ Đồ hoạ', 'Mượt: ít hiệu ứng, cho máy yếu · Đẹp: đầy đủ', v75uSeg('gfx', [[0, 'Mượt'], [1, 'Cân bằng'], [2, 'Đẹp']], g));
     if(pace) h += row('🌿 Nhịp game', 'Chill: thời gian trôi chậm, thong thả', v75uSeg('pace', [['chill', '🌿 Chill'], ['normal', '⚡ Bình thường']], pace));
     h += '<div class="v75uFoot"><button type="button" data-rp>↩️ Về mặc định cách chơi</button></div>';
   }

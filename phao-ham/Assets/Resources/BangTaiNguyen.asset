@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abfcb41b907fe304c9d8c6509aff62f5, type: 3}
+  m_Name: BangTaiNguyen
+  m_EditorClassIdentifier: Assembly-CSharp::PhaoHam.BangTaiNguyen
+  doBo:
+  - {fileID: 6773917594616347294, guid: 7e1f1e1f41d8330449256e35711f55e0, type: 3}
+  - {fileID: 4484235579610080085, guid: 49ced588d640ea64388070f1ffe451f6, type: 3}
+  - {fileID: 3170146494192403343, guid: 511900c94e1a57a46bb2e914fd7cb2e7, type: 3}
+  - {fileID: 1019818325731069556, guid: 556b33c44958f1e4287f375c31a4816b, type: 3}
+  - {fileID: 859965857712918589, guid: 1c979a0b3c0420a44b2b322db93f34ba, type: 3}
+  - {fileID: 5462753053225801273, guid: c049094943318f748a67edbde42d95d0, type: 3}
+  - {fileID: 1732034838217254383, guid: 74a011571b7eabe4c9f8f199063e72da, type: 3}
+  - {fileID: 8774720851275108006, guid: c30aaf8c216335747a034c653a403d13, type: 3}
+  - {fileID: 3609407761283190997, guid: b5c1413245acb9a4caaa28d8994e4dcf, type: 3}
+  - {fileID: 1534066118601383972, guid: 36f0b95c8afb6ca49b8e112cc8fba58d, type: 3}
+  - {fileID: 3044378540069972261, guid: 45e45ed8c71b6c4419edba35acf17251, type: 3}
+  - {fileID: 5398427048411419272, guid: a588c2631eeb5fe41be265f532241fd2, type: 3}
+  - {fileID: 506071826177668735, guid: 1a73e617021ab914390d2ed4f32568a0, type: 3}
+  - {fileID: 2428689251856817626, guid: 08d69449d9fd5044c970a28f79827b81, type: 3}
+  - {fileID: 5869127616575697312, guid: bf6eb5f24d2dee54da20425ae87bab82, type: 3}
+  diemNhan:
+  - {fileID: 7044474731478439902, guid: 87958f2095a13cd4193fabb40fc325bd, type: 3}
+  - {fileID: 2840454277159728784, guid: 712b5af07d49c4448b1b00a713d71c7c, type: 3}
+  - {fileID: 7714787507933892921, guid: c421ed5ca6b0d5247a8c7c62bb7d68bc, type: 3}
+  - {fileID: 6641485114125855132, guid: 577ee649b40f1fb43ae8c64eef739e70, type: 3}
+  - {fileID: 5807991880210843260, guid: 0c0402d7eb5d5844e84fa5728b0f97c3, type: 3}
+  - {fileID: 236442675495929793, guid: ee45838f83c6aac4497f2f74523cb4c4, type: 3}
+  thuyThu:
+  - {fileID: 100010, guid: e16ebd76d5ceffd4ea77091388330041, type: 3}
+  - {fileID: 100104, guid: de5eab967c5239c45b75177c02c52b8a, type: 3}
+  - {fileID: 100008, guid: a9a1333964c1bd94d855c53081841cb1, type: 3}

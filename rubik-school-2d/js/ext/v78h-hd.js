@@ -12,6 +12,7 @@ function v78hReal(){
 // trần theo màn hình: không vượt DPR thật, không vượt 3×; trên 2× thì chỉ khi còn trong ngân sách 2K
 function v78hCap(){
   const a = Math.max(1, (cw || innerWidth)*(ch || innerHeight));
+  if(typeof v78wGpuOn === 'function' && v78wGpuOn()) return Math.max(1, Math.min(2, V78H.real));   // v78w chép canvas sang GPU mỗi khung → giữ ≤ 2×
   return Math.max(1, Math.min(3, V78H.real, Math.max(2, Math.sqrt(V78H_BUDGET/a))));
 }
 // resize() gốc chặn DPR ở 2 → nới ra theo V26.dpr (đã gồm trần 2K và mức v26 tự hạ)
@@ -43,6 +44,5 @@ function v78hInit(){
   if(typeof v70fApply === 'function'){ const a0 = v70fApply; v70fApply = function(){ const r = a0.apply(this, arguments); v78hApply(); return r; }; }
   if(typeof v70fSetUi === 'function'){ const u0 = v70fSetUi; v70fSetUi = function(){ const r = u0.apply(this, arguments); try { v78hNote(); } catch(e){} return r; }; }
   v78hApply();
-  try { v78gInit(); } catch(e){ console.warn('v78g', e); }
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v78h = {V78H, V26, dpr:() => DPR};
 }

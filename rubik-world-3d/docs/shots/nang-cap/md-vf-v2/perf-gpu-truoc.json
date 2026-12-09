@@ -1,0 +1,202 @@
+{
+ "load": {
+  "islandS": 3.3,
+  "readyS": 8.2,
+  "playableS": 11.8,
+  "atPlay": {
+   "files": 599,
+   "transferKB": 7130
+  },
+  "all": {
+   "files": 599,
+   "transferKB": 7130,
+   "decodedKB": 15704,
+   "by": {
+    "glb": 3235,
+    "js": 2463,
+    "json": 33,
+    "khác": 1298,
+    "jpg": 75,
+    "png": 27
+   }
+  }
+ },
+ "rows": [
+  {
+   "name": "vung-tuong-lai",
+   "callsMax": 103,
+   "callsAvg": 96,
+   "shMax": 11,
+   "trisMaxK": 214,
+   "trisAvgK": 202,
+   "tex": 179,
+   "geo": 353,
+   "gpuMB": 142,
+   "texMB": 74.1,
+   "ms": 50,
+   "p95": 62,
+   "pos": [
+    660,
+    3,
+    -30
+   ],
+   "dirs": [
+    {
+     "calls": 92,
+     "sh": 11,
+     "tris": 196577,
+     "tex": 179,
+     "geo": 346,
+     "gpuMB": 141.8,
+     "texMB": 74.1,
+     "ms": 53,
+     "p95": 62,
+     "pos": [
+      660,
+      3,
+      -30
+     ]
+    },
+    {
+     "calls": 103,
+     "sh": 11,
+     "tris": 213766,
+     "tex": 179,
+     "geo": 351,
+     "gpuMB": 141.9,
+     "texMB": 74.1,
+     "ms": 47,
+     "p95": 50,
+     "pos": [
+      660,
+      3,
+      -30
+     ]
+    },
+    {
+     "calls": 95,
+     "sh": 11,
+     "tris": 197931,
+     "tex": 179,
+     "geo": 353,
+     "gpuMB": 142,
+     "texMB": 74.1,
+     "ms": 48,
+     "p95": 58,
+     "pos": [
+      660,
+      3,
+      -30
+     ]
+    },
+    {
+     "calls": 92,
+     "sh": 11,
+     "tris": 197855,
+     "tex": 179,
+     "geo": 353,
+     "gpuMB": 142,
+     "texMB": 74.1,
+     "ms": 51,
+     "p95": 59,
+     "pos": [
+      660,
+      3,
+      -30
+     ]
+    }
+   ]
+  },
+  {
+   "name": "vung-lang-co",
+   "callsMax": 101,
+   "callsAvg": 95,
+   "shMax": 13,
+   "trisMaxK": 241,
+   "trisAvgK": 226,
+   "tex": 181,
+   "geo": 368,
+   "gpuMB": 144.9,
+   "texMB": 75.1,
+   "ms": 69,
+   "p95": 153,
+   "pos": [
+    -626,
+    2,
+    119
+   ],
+   "dirs": [
+    {
+     "calls": 94,
+     "sh": 13,
+     "tris": 225533,
+     "tex": 181,
+     "geo": 364,
+     "gpuMB": 144.7,
+     "texMB": 75.1,
+     "ms": 86,
+     "p95": 126,
+     "pos": [
+      -626,
+      2,
+      119
+     ]
+    },
+    {
+     "calls": 90,
+     "sh": 13,
+     "tris": 216258,
+     "tex": 181,
+     "geo": 365,
+     "gpuMB": 144.7,
+     "texMB": 75.1,
+     "ms": 76,
+     "p95": 153,
+     "pos": [
+      -626,
+      2,
+      119
+     ]
+    },
+    {
+     "calls": 93,
+     "sh": 13,
+     "tris": 222756,
+     "tex": 181,
+     "geo": 368,
+     "gpuMB": 144.9,
+     "texMB": 75.1,
+     "ms": 56,
+     "p95": 80,
+     "pos": [
+      -626,
+      2,
+      119
+     ]
+    },
+    {
+     "calls": 101,
+     "sh": 13,
+     "tris": 241051,
+     "tex": 181,
+     "geo": 368,
+     "gpuMB": 144.9,
+     "texMB": 75.1,
+     "ms": 58,
+     "p95": 102,
+     "pos": [
+      -626,
+      2,
+      119
+     ]
+    }
+   ]
+  }
+ ],
+ "errors": [
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry",
+  "THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values. BufferGeometry"
+ ]
+}

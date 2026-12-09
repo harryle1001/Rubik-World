@@ -1,9 +1,5 @@
 node_modules/
-rubik-school-2d/ban-online-phaser-cu/data/players.json
-rubik-school-2d/ban-online-phaser-cu/data/admin.json
-rubik-school-2d/ban-online-phaser-cu/data/world.json
-*.png
-!rubik-school-2d/ban-online-phaser-cu/public/assets/**/*.png
-!rubik-school-2d/ban-online-phaser-cu/client/icons/*.png
-rubik-school-2d/tools/qa/out/
-rubik-school-2d/tools/qa/v74q/out/
+# Bản 2D online đời đầu (lưu trữ)
+luu-tru/rubik-school-2d-cu/ban-online-phaser-cu/data/players.json
+luu-tru/rubik-school-2d-cu/ban-online-phaser-cu/data/admin.json
+luu-tru/rubik-school-2d-cu/ban-online-phaser-cu/data/world.json

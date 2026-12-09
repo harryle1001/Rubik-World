@@ -1,4 +1,4 @@
-# Đề xuất header cache cho repo web (harryle1001/RubikSchool2D) — v61l
+# Đề xuất header cache cho repo web (harryle1001/rubik) — v61l
 
 Thêm vào `netlify.toml` của repo web (đường dẫn tính từ thư mục được publish; nếu game nằm trong thư mục con thì thêm tiền tố):
 
