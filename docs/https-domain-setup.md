@@ -88,4 +88,5 @@ powershell -File scripts/android/build-aab.ps1 -IslandServer "https://game.truon
 
 - AAB không cài trực tiếp. Dùng bundletool `build-apks --bundle=app-debug.aab --output=debug.apks` với khóa debug, rồi `install-apks --apks=debug.apks` trên thiết bị kết nối.
 - `10.0.2.2` chỉ dành cho Android Emulator. Để thử TLS cần CA thử trong kho chứng chỉ người dùng và chứng chỉ máy chủ có SAN `10.0.2.2` do CA đó ký; cấu hình debug cho phép tin CA người dùng. Không cài khóa riêng.
-- `generate-local-cert.ps1` hiện tạo chứng chỉ tự ký `CA:FALSE`, chưa chứng minh Android tin chứng chỉ này. Cần tạo CA thử riêng và kiểm tra trên emulator trước khi coi luồng debug đạt. Bản release phải dùng chứng chỉ công cộng hợp lệ.
+- Để tạo CA thử và chứng chỉ máy chủ riêng, chạy `powershell -File scripts/https/generate-debug-ca.ps1 -OutDir <thư-mục-trống>`. Cấu hình Caddy dùng `localhost.crt` và `localhost.key` trong thư mục đó; cài **chỉ** `debug-ca.crt` vào kho CA người dùng của emulator. Giữ kín các file `.key`; không dùng CA thử cho bản release.
+- `generate-local-cert.ps1` vẫn tạo chứng chỉ tự ký `CA:FALSE`. Việc tạo CA thử chưa thay thế kiểm tra TLS/WSS thực tế trên emulator. Bản release phải dùng chứng chỉ công cộng hợp lệ.
