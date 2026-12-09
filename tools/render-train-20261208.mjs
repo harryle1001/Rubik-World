@@ -162,6 +162,13 @@ async function setupPage(browser, { dpr = 1, hideText = false } = {}) {
 
   await page.evaluate(async ({ hideText }) => {
     const ctx = window.__island;
+    // Chỉ thay hình khói trong phiên quay, giữ nguyên đồ họa và chi phí lúc chơi.
+    const THREE = await import('three');
+    const smoke = ctx.train.consist.smoke;
+    smoke.geometry.dispose();
+    smoke.geometry = new THREE.SphereGeometry(1, 16, 12);
+    smoke.material = smoke.material.clone();
+    smoke.material.opacity = 0.72;
     if (ctx.trailer && ctx.trailer.destroy) ctx.trailer.destroy();
     ctx.trailer = { ready: true, _sceneMode: false };
 
