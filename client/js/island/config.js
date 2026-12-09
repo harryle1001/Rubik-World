@@ -36,8 +36,8 @@ export const CFG = {
     originThreshold: 2000,             // floating origin kích hoạt khi xa gốc > 2 km (2000 m)
     maxWorkers: isMobile ? 2 : 3,      // số Web Worker nạp nền GLB/KTX2
     mountBudgetMs: isMobile ? 2.5 : 4, // ngân sách gắn chunk mỗi khung (ms) → không giật > 50 ms
-    ramSoftMB: isMobile ? 540 : 720,   // ngưỡng bắt đầu dọn LRU cache (có hysteresis)
-    ramHardMB: isMobile ? 620 : 840,   // trần cứng giữ RAM ổn định, tránh dỡ/nạp lặp lại
+    ramSoftMB: isMobile ? 480 : 680,   // ngưỡng bắt đầu dọn LRU cache (có hysteresis)
+    ramHardMB: isMobile ? 560 : 800,   // trần cứng giữ RAM trình duyệt điện thoại < 600 MB
   },
   world: { maxExtent: 2900, swimExtent: 550 }, // giữ lưới an toàn ±2,9 km và giới hạn bơi ±550 m mặc định
 };
