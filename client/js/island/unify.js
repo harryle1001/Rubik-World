@@ -133,7 +133,7 @@ export function createUnify(ctx) {
       const a = k * Math.PI / 4, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r, g = groundAt(x, z, yHint);
       if (isSpotClear(x, z, g) && Math.abs(g - g0) < 6) return [x, z, g];
     }
-    return [x0, z0, Math.max(yHint ?? -99, g0, WL + 0.5)];
+    return null;
   }
   function resolveLanding(target) {
     if (!target) return null;
@@ -170,6 +170,8 @@ export function createUnify(ctx) {
     if (why) { ctx.toast && ctx.toast(why, 3200); return false; }
     const pt = resolveLanding(target);
     if (!pt || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) return false;
+    const landing = safeSpot(pt[0], pt[1], pt[2]);
+    if (!landing) { ctx.toast && ctx.toast('Không tìm thấy bãi đáp an toàn!', 3200); return false; }
     // Thoát phòng kín / phương tiện / ván bạc / diều lượn an toàn trước khi dịch chuyển
     if (ctx.indoorExit) ctx.indoorExit();
     if (ctx.silverBoard && ctx.silverBoard.riding && ctx.silverBoard.finish) ctx.silverBoard.finish();
@@ -177,7 +179,7 @@ export function createUnify(ctx) {
     if (ctx.player.glide && ctx.player.glide.on) ctx.player.glide.on = false;
     if (ctx.player.vehicle) { ctx.player.vehicle = null; if (ctx.player.root) { ctx.player.root.rotation.x = 0; ctx.player.root.rotation.z = 0; } }
     if (ctx.dive) ctx.dive.swimming = ctx.dive.diving = false;
-    const [tx, tz, ty] = safeSpot(pt[0], pt[1], pt[2]);
+    const [tx, tz, ty] = landing;
     const p0 = ctx.player.pos, dist = Math.hypot(tx - p0.x, tz - p0.z);
     if (ctx.feel && ctx.feel.transition) ctx.feel.transition();
     ctx.player.teleport(tx, tz, ty);
@@ -192,8 +194,8 @@ export function createUnify(ctx) {
     const recheckSafe = () => {
       const pp = ctx.player && ctx.player.pos; if (!pp) return;
       if (!isSpotClear(pp.x, pp.z, pp.y)) {
-        const [fx, fz, fy] = safeSpot(pp.x, pp.z, pp.y);
-        if (fx !== pp.x || fz !== pp.z) { ctx.player.teleport(fx, fz, fy); ctx.player.snapCamera && ctx.player.snapCamera(); }
+        const safe = safeSpot(pp.x, pp.z, pp.y);
+        if (safe) { const [fx, fz, fy] = safe; if (fx !== pp.x || fz !== pp.z) { ctx.player.teleport(fx, fz, fy); ctx.player.snapCamera && ctx.player.snapCamera(); } }
       }
     };
     let tries = 0;
