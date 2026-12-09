@@ -645,8 +645,8 @@ export function createSchoolCampus(ctx) {
     const p = ctx.player && ctx.player.pos;
     if (p) {
       const dist = Math.hypot(p.x, p.z + 65);
-      interiorGroup.visible = dist < 55;
-      outdoorGroup.visible = dist < ((ctx.qualityLevel || 0) >= 2 ? 68 : 75);   // kiến trúc chính luôn hiện; ẩn đồ trang trí nhỏ khi đứng ngoài sân đón/cổng trường
+      interiorGroup.visible = dist < 48;
+      outdoorGroup.visible = dist < ((ctx.qualityLevel || 0) >= 2 ? 50 : 56);   // kiến trúc chính luôn hiện; ẩn đồ trang trí nhỏ khi đứng ngoài sân đón/cổng trường
     }
     if (fPos && outdoorGroup.visible && t - lastT > 0.04) {   // cờ chỉ lắc khi khu đang hiện
       lastT = t;

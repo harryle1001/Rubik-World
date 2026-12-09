@@ -428,7 +428,7 @@ const base = { grass: terrain.state.grassDist, tree: terrain.state.treeDist };
 function applyQuality() {
   const L = Q.level;
   pr = AQ.pr(); renderer.setPixelRatio(pr); post.setSize(innerWidth, innerHeight); ctx.resScale = SK[Q.k];
-  post.bloom.enabled = L === 0 && (CFG.quality.bloom || (CFG.isMobile && Q.mode === 'pretty'));   // điện thoại: bloom 1/4 độ phân giải, chỉ ở ✨ Đẹp
+  post.bloom.enabled = L === 0 && Q.k < 2 && (CFG.quality.bloom || (CFG.isMobile && Q.mode === 'pretty'));   // máy tính tắt bloom sớm khi hạ phân giải; điện thoại chỉ ở ✨ Đẹp
   post.bypass = CFG.isMobile ? (L >= 1 || Q.mode !== 'pretty') : false;   // giữ cố định loại renderTarget trên mỗi thiết bị → không biên dịch lại toàn bộ shader khi đổi mức chất lượng
   if (L === appliedL) return; appliedL = L;   // dưới đây là phần nặng (dựng lại cỏ/cây, bóng, shader): chỉ khi đổi mức
   // MSAA: điện thoại mức 1 chỉ bật khi GPU có WEBGL_multisampled_render_to_texture (khử răng cưa ngay trong ô nhớ của GPU, gần như miễn phí);

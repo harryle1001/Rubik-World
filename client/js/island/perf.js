@@ -110,10 +110,11 @@ export function createPerf(ctx) {
     cand.delete(o); o.updateMatrix(); o.matrixAutoUpdate = false; ud._fz = 1; frozen.push({ o, a, p: o.parent, v: o.position, q: o.quaternion, s: o.scale });
   }
   const unfreeze = (i) => { const o = frozen[i].o; o.matrixAutoUpdate = true; o.matrixWorldNeedsUpdate = true; o.userData._fz = 0; for (let p = o; p; p = p.parent) if (p.userData.freezeSubtree) p.userData.freezeSubtree = false; frozen[i] = frozen[frozen.length - 1]; frozen.pop(); };
-  let step8 = 0;
-  function thaw() {   // vật đã đóng băng bị dời/xoay/đổi cỡ → trả về tự cập nhật; mỗi khung xét 1/8 danh sách (bớt CPU gấp 4×)
-    step8 = (step8 + 1) & 7;
-    for (let i = frozen.length - 1 - step8; i >= 0; i -= 8) {
+  let step16 = 0;
+  function thaw() {   // vật đã đóng băng bị dời/xoay/đổi cỡ → trả về tự cập nhật; máy tính 1/8, điện thoại 1/16 danh sách/khung
+    const mod = CFG.isMobile ? 16 : 8;
+    step16 = (step16 + 1) % mod;
+    for (let i = frozen.length - 1 - step16; i >= 0; i -= mod) {
       const e = frozen[i], o = e.o;
       if (o.parent === e.p && still(e)) continue;   // gắn sang cha khác → tính lại
       unfreeze(i);
@@ -155,11 +156,11 @@ export function createPerf(ctx) {
     let d = 1e9; for (let i = 0; i < n; i++) { const P = e.P, j = i * 4, dx = P[j] - cam.x, dy = P[j + 1] - cam.y, dz = P[j + 2] - cam.z, q = Math.sqrt(dx * dx + dy * dy + dz * dz) - P[j + 3]; if (q < d) d = q; }
     return Math.max(0, d);
   }
-  function near(o) {   // khoảng cách từ camera tới điểm gần nhất của hình cầu bao
+  function near(o, capR = 0) {   // khoảng cách từ camera tới điểm gần nhất của hình cầu bao (viền: giới hạn bán kính để khối lớn không giữ viền từ quá xa)
     if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); _s.copy(o.boundingSphere); }
     else if (o.isSkinnedMesh && o.boundingSphere) _s.copy(o.boundingSphere);
     else { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); _s.copy(g.boundingSphere); }
-    _s.applyMatrix4(o.matrixWorld); return Math.max(0, _s.center.distanceTo(cam) - _s.radius);
+    _s.applyMatrix4(o.matrixWorld); return Math.max(0, _s.center.distanceTo(cam) - (capR ? Math.min(_s.radius, capR) : _s.radius));
   }
   let tScan = 1.5, cur = 0, first = true, tCheck = 0.2, fogK = 1;
   function fogByAlt(dt) {   // sau weather/dive (ocean.js): weather đặt lại sương mỗi khung → nhân hệ số không bị cộng dồn
@@ -200,17 +201,17 @@ export function createPerf(ctx) {
       if (low !== e.h) { e.h = low; hide(o, low); } }
     for (let i = ins.length - 1; i >= 0; i--) { const e = ins[i], o = e.o; if (!o.parent || o.userData._sc !== scanId) { o.userData._pfOut = 1; ins[i] = ins[ins.length - 1]; ins.pop(); continue; } const h = e.far || o.count === 0; if (h !== e.h) { e.h = h; hide(o, h); } }
     if (!list.length) return;
-    const k = (ctx.underwater ? 0.5 : ctx.high ? 1 / PHI : 1) * (ctx.perfScale || 1);   // dưới nước nhìn gần hơn; bay cao/chất lượng thấp: ẩn sớm hơn
-    let n = Math.ceil(list.length * Math.min(1, dt / 0.35));   // phần danh sách tỉ lệ thời gian: mỗi vật ~0,35 s xét 1 lần dù FPS cao/thấp
+    const k = (ctx.underwater ? 0.5 : ctx.high ? 1 / PHI : 1) * (ctx.perfScale || 1), qL = ctx.qualityLevel || 0;   // dưới nước nhìn gần hơn; bay cao/chất lượng thấp: ẩn sớm hơn
+    let n = Math.ceil(list.length * Math.min(1, Math.min(0.05, dt) / (CFG.isMobile ? 0.6 : 0.35)));   // chia đều theo thời gian, tránh dồn đột biến khi CPU chậm
     while (n-- > 0 && list.length) {
       if (cur >= list.length) cur = 0;
       const i = cur++, e = list[i], o = e.o;
       if (!o.parent || o.userData._sc !== scanId) { hide(o, false); o.userData._pfOut = 1; list.splice(i, 1); cur--; continue; }   // vật đã bị gỡ khỏi cảnh (cả khi cả nhóm cha bị gỡ: lần quét gần nhất không thấy)
       if (e.kind === 'iset') { if (o.count) e.far = nearInst(e) > Math.max(e.min, FAR_K * e.r) * k; continue; }
+      if (e.kind === 'outline') { hide(o, qL >= 2 || near(o, 18) > OUTLINE_D * k); continue; }
       const d = near(o);
       if (e.kind === 'inst') { e.far = d > Math.max(FAR_MIN, FAR_K * e.r) * k; continue; }
-      if (e.kind === 'outline') hide(o, d > OUTLINE_D * k);
-      else if (e.kind === 'skin') hide(o, d > FAR_K * k);
+      if (e.kind === 'skin') hide(o, d > FAR_K * k);
       else hide(o, d > Math.max(FAR_MIN, FAR_K * e.r) * k);
     }
   }
