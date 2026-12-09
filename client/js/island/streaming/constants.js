@@ -14,8 +14,8 @@ export const ORIGIN_THRESHOLD = S.originThreshold || 2000; // 2 km = 2000 m
 export const ORIGIN_HYSTERESIS = CELL_SIZE;          // bước nhảy làm tròn bội số 110 m (chống giật ở ranh 2 km)
 export const MAX_WORKERS = S.maxWorkers || (CFG.isMobile ? 2 : 3);
 export const MOUNT_BUDGET_MS = S.mountBudgetMs || (CFG.isMobile ? 2.5 : 4);
-export const RAM_SOFT_MB = S.ramSoftMB || (CFG.isMobile ? 540 : 720);
-export const RAM_HARD_MB = S.ramHardMB || (CFG.isMobile ? 620 : 840);
+export const RAM_SOFT_MB = S.ramSoftMB || (CFG.isMobile ? 480 : 680);
+export const RAM_HARD_MB = S.ramHardMB || (CFG.isMobile ? 560 : 800);
 export const GOLDEN = PHI;
 
 export const chunkCoord = v => Math.floor(v / CELL_SIZE);
