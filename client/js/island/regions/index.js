@@ -301,7 +301,7 @@ export function createRegions(ctx) {
     lastWarnAt = now;
     const req = reqOf(R.id);
     ctx.sfx && ctx.sfx('oops');
-    ctx.toast && ctx.toast(`🔒 ${R.icon} <b>${R.name}</b> mở khoá ở <b>${req ? req.label : 'cấp cao hơn'}</b> — bấm <b>E</b> tại thanh chắn để xem cách mở!`, 4500);
+    ctx.toast && ctx.toast(`🔒 ${R.icon} <b>${R.name}</b> mở khoá ở <b>${req ? req.label : 'cấp cao hơn'}</b> — bấm <b>E</b> tại thanh chắn để xem cách mở!`, LOCK_WARNING_MS);
   }
   function update(dt) {
     hookAcc();
@@ -310,8 +310,8 @@ export function createRegions(ctx) {
     for (const L of live) if (L.t1) L.t1.update(dt, t, wind());
     updBoats(dt, t);
     const pp = player.pos;
-    // Rào chắn mềm (không chặn dịch chuyển xa của QA/bot): giữ người chơi trước thanh chắn cầu/bến thuyền và ngoài viền vùng đang khoá
-    if (jumpDist < 55 && !ctx.freeCam && !(ctx.trailer && ctx.trailer.ready) && !ride) {
+    // Rào mặt đất kể cả sau dịch chuyển; để máy bay và dù đi qua cho đến khi hạ xuống.
+    if (!ctx.freeCam && !(ctx.trailer && ctx.trailer.ready) && !ride && !ctx.aircraft?.flying && !ctx.chute?.active && pp.y < H(pp.x, pp.z) + 21) {
       for (const gt of gates) {
         if (isUnlocked(gt.R.id)) continue;
         const a = pp.x * gt.D[0] + pp.z * gt.D[1], prevA = prevPx * gt.D[0] + prevPz * gt.D[1], n = pp.x * gt.N[0] + pp.z * gt.N[1];
@@ -322,15 +322,15 @@ export function createRegions(ctx) {
           player.root.position.copy(pp); warnLocked(gt.R);
         }
       }
-      for (const L of live) {
-        if (isUnlocked(L.R.id)) continue;
-        const dx = pp.x - L.R.c[0], dz = pp.z - L.R.c[1], d = Math.hypot(dx, dz);
-        if (d < L.R.R + 24) {
+      for (const R of REGIONS) {
+        if (isUnlocked(R.id)) continue;
+        const dx = pp.x - R.c[0], dz = pp.z - R.c[1], d = Math.hypot(dx, dz);
+        if (d < R.R + 24) {
           const ux = d ? dx / d : 1, uz = d ? dz / d : 0;
-          pp.x = L.R.c[0] + ux * (L.R.R + 25); pp.z = L.R.c[1] + uz * (L.R.R + 25);
+          pp.x = R.c[0] + ux * (R.R + 25); pp.z = R.c[1] + uz * (R.R + 25);
           pp.y = Math.max(pp.y, H(pp.x, pp.z));
           if (player.vel) { const vn = player.vel.x * ux + player.vel.z * uz; if (vn < 0) { player.vel.x -= ux * vn; player.vel.z -= uz * vn; } }
-          player.root.position.copy(pp); warnLocked(L.R);
+          player.root.position.copy(pp); warnLocked(R);
         }
       }
     }
