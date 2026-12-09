@@ -1,17 +1,18 @@
-# B?O C?O V?NG 3 ? T?U HO?
+# BÁO CÁO VÒNG 3 — TÀU HỎA
 
-## T?M T?T
-Ch?a ??t; c?n ti?p t?c s?a h?nh v? render l?i. ?? s?a b?o c?o s?n ph?m ?? b? hai kh?ng ??nh sai v? v? tr? ??u m?y, ghi r? c?c v? tr? kh?c ch?a ?o, kh?i c?n th?nh c?m v? t?c ??ng t?i game ch?a ?o FPS.
+## TÓM TẮT
+Chưa đạt: video và sáu ảnh vòng 2 còn lỗi hình; không khai đã sửa hoặc đã qua cổng. Ảnh ghép và thông số được kiểm tra lại trên sản phẩm hiện có. Chưa có sản phẩm Flow trong đề quay game; còn chờ Flow nếu cần bổ sung ảnh hoặc video từ Flow.
 
-## Ki?m tra th?c t?
-- Nh?nh ???c giao ? `E:/CLAUDE CODE/Rubik-World-render-08`, b?t ??u t? `a8e90399`; gi? nguy?n s?n ph?m v?ng 2.
-- Ch?y Playwright c?nh `station-depart` qua `gpu-chay.mjs --card 1080 --vram 2`; h?ng ??i ghi GTX 1080 Ti; ch?y xong 32,9 s, ???ng ray s?n s?ng, zoneBusy=0, 514 draw calls, 1.601.640 tam gi?c. ?nh: `preview-vong3/station-depart.png`. Script ??ng tr?nh duy?t v? server. Ch?a ?o FPS, ch?a ??i chi?u renderer WebGL th?c t? c?a l?n n?y.
-- V? tr? kho?ng (0,73; 0,54) v? (0,52; 0,50) l? ??c l??ng t? Claude v?ng 2, ch?a ph?i ph?p ?o m?i; kh?ng kh?ng ??nh ??t ???ng v?ng.
+## Đã kiểm tra
+- Nhánh giao tại E:/CLAUDE CODE/Rubik-World-render-08; báo cáo chấm vòng 2 và tập lệnh dựng đã được đọc.
+- ffprobe: HEVC, 1920×1080, 60 fps, 1800 khung, 30 giây; sáu ảnh 3840×2160. Ảnh ghép ANH-GHEP.jpg tạo từ sản phẩm hiện có; ffprobe-vong3.json chứa kết quả đo.
+- Log vòng 2 gpu-render-frames-v2.log ghi ANGLE NVIDIA GTX 1080 Ti và 1082.7 giây dựng khung video. Đây là log cũ, không phải lượt dựng mới.
 
-## C?n d?
-- Qu? c?u m? trong c?nh 1 v? video: ch?a x?c ??nh ngu?n, ch?a lo?i b?; `tools/render-train-20261208.mjs` t?i `scanDecor` ch? ?n Sprite v? Torus l?n.
-- Kh?i v?n r?i nh? chu?i h?t; `client/js/island/train/consist.js:167` thay geometry/opacity cho game th?c, ch?a c? so s?nh FPS. C?n gi?i h?n thay ??i cho b?n render ho?c ?o ?nh h??ng.
-- Ch?a render l?i video/?nh, ch?a ?o ?? b? c?c, ch?a t?o b?ng ch?ng t??ng ?ng. Kh?ng c? y?u c?u Flow trong ?? quay game.
+## Còn dở
+- tools/render-train-20261208.mjs:309: scanDecor chỉ ẩn Sprite và Torus; quả cầu trong mờ ở cảnh ga chưa xác định nguồn và vẫn hiện trong ảnh/video. Cần truy vết đối tượng rồi render lại.
+- client/js/island/train/consist.js:167: khói SphereGeometry và opacity thay đổi trong game, chưa có số đo FPS; cần giới hạn thay đổi vào bản render hoặc đo ảnh hưởng. Khói còn tách cụm; cần sửa và render kiểm tra lại.
+- Bố cục hai cảnh không đúng tọa độ vàng đã công bố; chưa đo lại đầy đủ, cần căn camera và ghi tọa độ thực có bằng chứng.
+- Chưa chạy lại render, chưa kiểm thử hình sau sửa, chưa đạt cổng. Báo cáo sản phẩm được bỏ các khẳng định tọa độ chưa đo.
 
-L? do ?i?m: l?i h?nh v? b? c?c c?n t?n t?i, c?c ki?m tra quan tr?ng ch?a ho?n t?t; kh?ng ??t y?u c?u g?c (?3, ?i?m t?i ?a 6).
+Lý do điểm: lỗi hình và bố cục chưa sửa, kiểm tra quan trọng sau sửa chưa thực hiện; tối đa 6 điểm.
 DIEM: 6/10
