@@ -1044,6 +1044,8 @@ body.v44fs #mChess .cboardwrap{width:min(calc(100vw*.618), calc(100dvh - 80px));
 /* ===== v47 golden ===== */
 /* scale φ: 8 · 13 · 21 · 34 · 55 (khoảng cách) — 16 · 21 · 26 (chữ, 16×φ = 26) — line-height 1.618 */
 :root{--g1:8px;--g2:13px;--g3:21px;--g4:34px;--g5:55px;--gf:16px;--gf2:21px;--gf3:26px}
+/* v82a φ chung: xem js/ext/v82a-phi.js */
+:root{--phi:1.61803;--sp1:6px;--sp2:10px;--sp3:16px;--sp4:26px;--sp5:42px;--sp6:68px;--sp7:110px;--fs1:10px;--fs2:16px;--fs3:26px;--fs4:42px;--fs5:68px;--t1:162ms;--t2:262ms;--t3:424ms;--lh:1.618}
 #v44Bar{gap:var(--g2);padding:max(var(--g2),env(safe-area-inset-top)) max(var(--g2),env(safe-area-inset-right)) var(--g2) max(var(--g2),env(safe-area-inset-left))}
 #v44Bar>*{gap:var(--g2)}
 .v44b{width:var(--g5);height:var(--g5);font:900 var(--gf2) Nunito,sans-serif;border-width:2px}
