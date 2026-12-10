@@ -1,4 +1,6 @@
 :root{--ink:#0d1230;--panel:#161c3f;--line:#33407a;--text:#eef1ff;--muted:#9aa6d8;--y:#ffd23f;--g:#2fbf71;--r:#ef4b4b}
+/* φ chung: spacing 6·10·16·26·42·68 · chữ 10·16·26·42 · nhịp 162·262·424ms */
+:root{--phi:1.61803;--sp1:6px;--sp2:10px;--sp3:16px;--sp4:26px;--sp5:42px;--sp6:68px;--fs1:10px;--fs2:16px;--fs3:26px;--fs4:42px;--t1:162ms;--t2:262ms;--t3:424ms;--lh:1.618}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#0a0f22;color:var(--text);font-family:"Segoe UI",system-ui,Arial,sans-serif;overflow:hidden}
