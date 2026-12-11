@@ -118,12 +118,15 @@ function v84tSyncMedia(force){
       vd.playsInline = true;
       vd.onplaying = () => { if(!V84T.el || V84T.imgOnly) return; V84T.vidReady = true; d.classList.add('v84t-vready'); };
       vd.onerror = () => { d.classList.remove('v84t-vready'); V84T.vidReady = false; };
-      if(vd.getAttribute('src') !== m.vid){
-        vd.src = m.vid;
-        vd.load();
-      }
-      const p = vd.play();
-      if(p && typeof p.catch === 'function') p.catch(() => {});
+      // video tiêu đề chỉ nạp sau khi trang tải xong + 1618 ms (φ), để ảnh tĩnh hiện trước và không giành băng thông lúc vào game
+      const v84tGo = () => {
+        if(!V84T.el || V84T.imgOnly) return;
+        if(vd.getAttribute('src') !== m.vid){ vd.src = m.vid; vd.load(); }
+        const p = vd.play();
+        if(p && typeof p.catch === 'function') p.catch(() => {});
+      };
+      if(document.readyState === 'complete' && V84T.vidOk) v84tGo();
+      else addEventListener('load', () => setTimeout(() => { V84T.vidOk = true; v84tGo(); }, 1618), { once: true });
     }
   }
 }
@@ -156,7 +159,7 @@ function v84tUpgradeTitle(){
   vd.loop = true;
   vd.playsInline = true;
   vd.autoplay = true;
-  vd.preload = 'auto';
+  vd.preload = 'none';
   vd.setAttribute('muted', '');
   vd.setAttribute('playsinline', '');
   bg.append(im, vd);
