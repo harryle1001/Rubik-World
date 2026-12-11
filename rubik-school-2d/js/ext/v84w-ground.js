@@ -216,12 +216,12 @@ function v84wInit(){
   }
   let left = V84W_KEYS.length;
   const done = () => { if(--left === 0 && Object.keys(V84W.img).length === V84W_KEYS.length){ V84W.ok = true; v84wRebake(); } };
-  for(const k of V84W_KEYS){
+  (fn => { if(document.readyState === 'complete') setTimeout(fn, 1618); else addEventListener('load', () => setTimeout(fn, 1618), { once: true }); })(() => { for(const k of V84W_KEYS){ // tải dần: gạch nền nạp sau khi trang tải xong
     const im = new Image();
     im.onload = () => { V84W.img[k] = im; V84W.avg[k] = v84wAvgColor(im); done(); };
     im.onerror = () => { console.warn('v84w: thiếu gạch ' + k); done(); };
     im.src = V84W.dir + k + '.png';
-  }
+  } });
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '127.0.0.2') window.__v84w = V84W;
 }
 

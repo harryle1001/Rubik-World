@@ -30,7 +30,7 @@ function v64pPix(img, n){ const c = document.createElement('canvas'); c.width = 
 function v64pPlanetLoad(done){
   const L = [['moon', 'Solid/Airless_01-256x256.png', 40], ['far1', 'Gaseous/OrgangeGiant_02-256x256.png', 72], ['far2', 'Solid/Icy_02-256x256.png', 30]];
   let n = L.length; const one = () => { if(--n === 0) done(); };
-  L.forEach(([k, s, px]) => { const i = new Image(); i.onload = () => { V64P_SKY[k] = v64pPix(i, px); one(); }; i.onerror = () => { console.warn('v64p: thiếu ảnh', s); one(); }; i.src = V64P_PL + s; });
+  (fn => { if(document.readyState === 'complete') setTimeout(fn, 1618); else addEventListener('load', () => setTimeout(fn, 1618), { once: true }); })(() => L.forEach(([k, s, px]) => { const i = new Image(); i.onload = () => { V64P_SKY[k] = v64pPix(i, px); one(); }; i.onerror = () => { console.warn('v64p: thiếu ảnh', s); one(); }; i.src = V64P_PL + s; })); // tải dần: ảnh hành tinh nạp sau khi trang tải xong
 }
 // nền sao: thêm 2 hành tinh xa (vẽ 1 lần vào ảnh nền sao của v56p)
 function v64pFarPlanets(c){

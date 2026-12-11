@@ -242,7 +242,7 @@ function v84nBoot() {
         V84N.on = true;
       }
     };
-    A.sheets.forEach(id => {
+    (fn => { if(document.readyState === 'complete') setTimeout(fn, 1618); else addEventListener('load', () => setTimeout(fn, 1618), { once: true }); })(() => A.sheets.forEach(id => { // tải dần: tờ NPC nạp sau khi trang tải xong
       const im = new Image();
       im.onload = () => {
         V84N.img[id] = im;
@@ -251,7 +251,7 @@ function v84nBoot() {
       };
       im.onerror = done;
       im.src = V84N.dir + id + '.png';
-    });
+    }));
   }).catch(e => {
     V84N.why = 'không tải được atlas: ' + e.message;
   });
