@@ -14,7 +14,7 @@ async function onlineInit(){
 function onlineHello(){ onlineInit().then(() => onlinePresence()); }
 function onlinePresence(){ if(!ONLINE.room) return; ONLINE.room.presence({n:PROF ? PROF.name : 'Khách', l:PROF ? PROF.level : 0, st:ONLINE.game ? 'busy' : ONLINE.seeking ? 'seek' : 'lobby', g:ONLINE.seeking || ONLINE.game || ''}).catch(() => {}); }
 const GAME_NAMES = {caro:'Cờ caro', c4:'Cờ thả 4', math:'Đấu toán nhanh', chess:'Cờ vua'};
-function openLobby(){ showModal('mLobby'); $('#lbMsg').textContent = 'Đang kết nối đấu trường…'; onlineInit().then(r => { $('#lbMsg').textContent = r ? 'Mời một người đang online, hoặc bấm Tìm trận nhanh để hệ thống tự ghép đối thủ.' : 'Đấu trường online cần mở trang trên claude.ai (và người chơi cùng được chia sẻ trang). Bạn vẫn có thể chơi 2 người trên cùng một máy ở Nhà game 2 người.'; renderLobby(); }); }
+function openLobby(){ showModal('mLobby'); $('#lbMsg').textContent = 'Đang kết nối đấu trường…'; onlineInit().then(r => { $('#lbMsg').textContent = r ? 'Mời một người đang online, hoặc bấm Tìm trận nhanh để hệ thống tự ghép đối thủ.' : 'Đấu trường online hiện chưa kết nối được máy chủ. Bạn vẫn có thể chơi 2 người trên cùng một máy ở Nhà game 2 người.'; renderLobby(); }); }
 function renderLobby(){
   const box = $('#lbList'); if(!box) return; box.innerHTML = '';
   const inv = $('#lbInv'); inv.innerHTML = '';

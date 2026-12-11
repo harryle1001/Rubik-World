@@ -34,6 +34,7 @@ function v78wdBuild(){
   try { if(typeof v53cIds === 'function') v53cIds().forEach(i => box(v53cGeo(i), 110)); } catch(e){}
   try { if(typeof V64S === 'object' && V64S.block) V64S.block.forEach(b => box(b, 60)); } catch(e){}
   try { if(typeof v70eGeo === 'function'){ const g = v70eGeo(); box({x0:g.cx - g.R, y0:g.cy - g.R, x1:g.cx + g.R, y1:g.cy + g.R}, 80); } } catch(e){}
+  try { if(typeof V83F === 'object' && V83F.khu && typeof v83fRect === 'function') for(const id in V83F.khu){ if(V46.ZI && V46.ZI[id]) continue; box(v83fRect(id), 26); } } catch(e){}
   const hitOB = (x, y, r) => OB.some(b => x + r > b.x0 && x - r < b.x1 && y + r > b.y0 && y - r*2 < b.y1);
   const ok = (x, y, r, road) => (x - L.CX)**2 + (y - L.CY)**2 < R2 && !hitOB(x, y, r) && !v46ZoneNew(x, y) && !v46ZoneNew(x - r, y - r*2) && !v46ZoneNew(x + r, y) && !v78wdRoad(x, y, road) && free(x, y, r);
   const put = (t) => { out.push(t); add({x:t.x, y:t.y, r:t.r}); };

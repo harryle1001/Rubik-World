@@ -159,7 +159,7 @@ function v55sSeaPaint(g, x0, y0, w, h, lod){
 }
 // ảnh toàn cảnh biển (phủ cả vùng toạ độ âm), mịn, nằm DƯỚI ảnh toàn cảnh đảo + đất liền cũ
 function v55sFar(){
-  const k = season; if(V55S.far && V55S.farKey === k) return V55S.far; const X = V55S, N = 1536, WW = X.X1 - X.X0, s = N/WW;
+  const k = season; if(V55S.far && V55S.farKey === k) return V55S.far; const X = V55S, N = (typeof innerWidth === 'number' && Math.min(innerWidth, innerHeight) < 700) ? 1024 : 1536, WW = X.X1 - X.X0, s = N/WW;
   const c = V55S.far || document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), se = S();
   g.setTransform(s, 0, 0, s, -X.X0*s, -X.Y0*s); g.fillStyle = v55sHex(se.sea2, '#1d5f99'); g.fillRect(X.X0, X.Y0, WW, WW);
   try { v55sSeaPaint(g, X.X0, X.Y0, WW, WW, 2); } catch(e){ console.warn('v55s far', e); }

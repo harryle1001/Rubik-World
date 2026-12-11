@@ -78,7 +78,7 @@ function v78sScene(steps, done){
   };
   step();
 }
-function v78sUndefer(){ if(!V78S.defer || V78S.deferT) return; V78S.deferT = setInterval(() => { const a = V78S.defer; if(!a){ clearInterval(V78S.deferT); V78S.deferT = 0; return; } if(V70S.busy || (V78S.ui.card && !V78S.ui.card.hidden)) return; clearInterval(V78S.deferT); V78S.deferT = 0; V78S.defer = null; try { v70eOpen.apply(null, a); } catch(e){} }, 1000); }
+function v78sUndefer(){ if(!V78S.defer || V78S.deferT) return; V78S.deferT = setInterval(() => { const a = V78S.defer; if(!a){ clearInterval(V78S.deferT); V78S.deferT = 0; return; } if(V70S.busy || (V78S.ui.card && !V78S.ui.card.hidden) || (V78S.ui.map && !V78S.ui.map.hidden)) return; clearInterval(V78S.deferT); V78S.deferT = 0; V78S.defer = null; try { v70eOpen.apply(null, a); } catch(e){} }, 1000); }
 function v78sSkipAll(fin){
   const d = V70S.ui.dlg; if(!d) return; const sk = d.querySelector('.v70sFt .v70sSk'), box = d.querySelector('.v70sBox'); if(!sk) return;
   sk.textContent = '⏭ Bỏ qua';
@@ -111,10 +111,10 @@ function v78sPlay(id){
   const x = v78sLevel(id); if(!x) return; const s = v78sSt();
   if(typeof PROF === 'undefined' || !PROF){ v78sToast('⭐ Đăng nhập để bắt đầu cốt truyện nhé!'); return; }
   if(!v78sLvOpen(id)){ v78sToast('🔒 Hoàn thành màn trước để mở màn này nhé!'); return; }
-  if(V70S.busy){ v78sToast('⏳ Đợi xong đoạn hội thoại đã nhé!'); return; }
-  v78sMapClose(); s.last = id; if(!s.on || !s.intro){ s.on = 1; s.intro = 1; } v78sSave(); v78sClearGuide();
+  if(V70S.busy || (V78S.ui.card && !V78S.ui.card.hidden)){ v78sToast('⏳ Đợi xong đoạn hội thoại đã nhé!'); return; }
+  v78sMapClose(); if(V78S.afterFree) V78S.afterFree.length = 0; try { if(typeof v70eClose === 'function') v70eClose(); } catch(e){} s.last = id; if(!s.on || !s.intro){ s.on = 1; s.intro = 1; } v78sSave(); v78sClearGuide();
   v78sMusic(x.C.id);
-  if(!s.seen.includes('o' + x.C.id)){ v78sChapterCard(x.C, false, () => v78sScene(x.C.open, () => { if(!s.seen.includes('o' + x.C.id)) s.seen.push('o' + x.C.id); v78sSave(); v78sPlay(id); })); return; }
+  if(!s.seen.includes('o' + x.C.id)){ v78sChapterCard(x.C, false, () => v78sRunWhenFree(() => v78sScene(x.C.open, () => { if(!s.seen.includes('o' + x.C.id)) s.seen.push('o' + x.C.id); v78sSave(); v78sPlay(id); }))); return; }
   v78sScene(V78S.skip ? [] : (x.L.pre || []), () => v78sTrans(x.L.boss ? 'boss' : 'level', () => v78sRunLevel(x)));
 }
 function v78sRunLevel(x){
@@ -147,7 +147,7 @@ function v78sChapterDone(C){
     v78sMusic(null); try { cheerSfx(); } catch(e){}
     v78sToast(`${C.ic} Mặt ${C.face} đã về! Vùng ${C.name} có lại màu · ${v78sChStars(C)}/12 ⭐`);
     const i = V78S_CH.indexOf(C), N = V78S_CH[i + 1];
-    setTimeout(() => { if(N) v78sChapterCard(N, true, () => { v78sUiSync(); v78sGuide(true); }); else v78sChapterCard({fin:1, ic:'🌈', name:'Khối Rubik Ánh Sáng rực rỡ!', col:'#ffd23f'}, false, () => v78sUiSync()); }, 700);
+    setTimeout(() => v78sRunWhenFree(() => { if(N) v78sChapterCard(N, true, () => { v78sUiSync(); v78sGuide(true); }); else v78sChapterCard({fin:1, ic:'🌈', name:'Khối Rubik Ánh Sáng rực rỡ!', col:'#ffd23f'}, false, () => v78sUiSync()); }), 700);
   });
 }
 
@@ -155,12 +155,26 @@ function v78sChapterDone(C){
 function v78sPrologue(){
   const s = v78sSt(); s.intro = 1; v78sSave();
   const steps = V78S_PRO.map(st => st.ask ? Object.assign({key:'join'}, st) : st);
-  v78sChapterCard({pro:1, ic:'🧊', name:'Sáu Mặt Màu', col:'#ffd23f'}, false, () => v78sScene(steps, () => {
+  v78sChapterCard({pro:1, ic:'🧊', name:'Sáu Mặt Màu', col:'#ffd23f'}, false, () => v78sRunWhenFree(() => v78sScene(steps, () => {
     const yes = V78S.pick.join !== 1 && !V78S.skip; s.on = yes || V78S.skip ? 1 : 0; v78sSave(); v78sUiSync();
     if(s.on){ v78sToast('⭐ Nhiệm vụ chính: ' + v78sLabel(v78sNext()) + ' · ' + v78sNext().L.n); setTimeout(() => v78sGuide(false), 600); }
-  }));
+  })));
 }
 
+function v78sUiBlocked(allowStoryMap){
+  if(typeof openModal !== 'undefined' && openModal) return true;
+  if(!allowStoryMap && V78S.ui.map && !V78S.ui.map.hidden) return true;
+  if(typeof V32 !== 'undefined' && (V32.mapOpen || V32.menuOpen)) return true;
+  try {
+    if(document.querySelector('.modal:not([hidden]), #v32Map:not([hidden]), #v32Menu:not([hidden]), #v78lOv:not([hidden]), #v78fTitle, #v75uPanel:not([hidden]), #v75uLay:not([hidden]), #v40Coach:not([hidden]), #v70ePanel:not([hidden]), #v67lPanel:not([hidden]), #v66tPanel:not([hidden]), #v48mEd:not([hidden]), #v51aPan:not([hidden]), #v51tPan:not([hidden]), #v52wdev:not([hidden]), #v52wsPan:not([hidden])')) return true;
+  } catch(e){}
+  return false;
+}
+function v78sRunWhenFree(fn){
+  if(typeof fn !== 'function') return;
+  if(!v78sUiBlocked(false) && !V70S.busy && !(V78S.ui.card && !V78S.ui.card.hidden)){ fn(); return; }
+  (V78S.afterFree = V78S.afterFree || []).push(fn);
+}
 function v78sFree(){
   if(!v70sFree() || (V78S.ui.map && !V78S.ui.map.hidden) || (V78S.ui.card && !V78S.ui.card.hidden)) return false;
   try { if(typeof V70E !== 'undefined' && V70E.panel && !V70E.panel.hidden) return false; } catch(e){}
@@ -170,8 +184,10 @@ function v78sFree(){
 function v78sTick(){
   if(typeof PROF === 'undefined' || !PROF){ v78sAct(null); return; }
   if(V78S.lastName !== PROF.name){ V78S.lastName = PROF.name; V78S.t0 = performance.now(); V78S.gems = null; v78sUiSync(); }
+  if(V78S.ui.card && !V78S.ui.card.hidden && v78sUiBlocked(false) && typeof V78S.cardDismiss === 'function') V78S.cardDismiss();
   const s = v78sSt(), me = v70sMe(); if(!me){ v78sAct(null); return; }
   const free = v78sFree();
+  if(free && V78S.afterFree && V78S.afterFree.length){ const fn = V78S.afterFree.shift(); try { fn(); } catch(e){ console.warn('v78s defer', e); } return; }
   if(!s.intro){ if(free && performance.now() - V78S.t0 > 6000) v78sPrologue(); return; }
   if(!free){ v78sAct(null); return; }
   const acts = [], x = s.on ? v78sNext() : null;
@@ -195,13 +211,12 @@ function v78sDrawGray(VBn){
       const z = V46.ZI[id]; if(!z || !z.n) continue; const n = z.n, pad = 70, x0 = n.x0 - pad, y0 = n.y0 - pad, x1 = n.x1 + pad, y1 = n.y1 + pad;
       if(x1 < VBn.x0 || x0 > VBn.x1 || y1 < VBn.y0 || y0 > VBn.y1) continue;
       if(a > 0){
-        ctx.save();                                                         // 3 lớp lồng nhau → mép vùng mềm, không thành khung cứng
-        for(let L = 0; L < 3; L++){ const q = pad*(1 - L*.5), qx0 = n.x0 - q, qy0 = n.y0 - q, qw = n.x1 - n.x0 + 2*q, qh = n.y1 - n.y0 + 2*q; ctx.globalAlpha = a*(L ? .38 : .3);
-          if(!phone){ ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(qx0, qy0, qw, qh); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha *= .12; ctx.fillStyle = '#464c5c'; }
-          else ctx.fillStyle = 'rgba(120,126,140,.36)';
-          ctx.fillRect(qx0, qy0, qw, qh); }
-        const fog = v78sFogSpr(), w = Math.min(520, (x1 - x0)*.7); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a*.8;          // 2 làn sương trôi chậm
-        for(let k = 0; k < 2; k++){ const fx = x0 + (x1 - x0)*(.25 + .5*k) + Math.sin(t*.21 + k*2.4 + n.x0)*60, fy = y0 + (y1 - y0)*(.35 + .3*k) + Math.cos(t*.17 + k)*30; ctx.drawImage(fog, fx - w/2, fy - w*.31, w, w*.62); }
+        ctx.save();
+        const q = pad*.5, qx0 = n.x0 - q, qy0 = n.y0 - q, qw = n.x1 - n.x0 + 2*q, qh = n.y1 - n.y0 + 2*q;
+        ctx.globalAlpha = a*.68; ctx.fillStyle = phone ? 'rgba(120,126,140,.46)' : 'rgba(116,122,138,.44)'; ctx.fillRect(qx0, qy0, qw, qh);
+        const fog = v78sFogSpr(), w = Math.min(520, (x1 - x0)*.7); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a*.75;
+        const fx = x0 + (x1 - x0)*.5 + Math.sin(t*.21 + n.x0)*60, fy = y0 + (y1 - y0)*.5 + Math.cos(t*.17)*30;
+        ctx.drawImage(fog, fx - w/2, fy - w*.31, w, w*.62);
         ctx.restore();
       }
     }
@@ -243,7 +258,7 @@ function v78sWrap(){
   if(typeof v70sTick === 'function'){ const t0 = v70sTick; v70sTick = function(){ if(!v78sV70Ok()) return; return t0.apply(this, arguments); }; }
   if(typeof v70sUi === 'function'){ const u0 = v70sUi; v70sUi = function(){ if(!v78sV70Ok()){ v78sPill(); return; } return u0.apply(this, arguments); }; }
   // bảng Lễ hội/Điểm danh tự bật giữa cảnh phim → hoãn tới khi cảnh xong
-  if(typeof v70eOpen === 'function'){ const o0 = v70eOpen; v70eOpen = function(){ if(V70S.busy || (V78S.ui.card && !V78S.ui.card.hidden)){ V78S.defer = [...arguments]; return; } return o0.apply(this, arguments); }; }
+  if(typeof v70eOpen === 'function'){ const o0 = v70eOpen; v70eOpen = function(){ if(V70S.busy || (V78S.ui.card && !V78S.ui.card.hidden) || (V78S.ui.map && !V78S.ui.map.hidden)){ V78S.defer = [...arguments]; return; } return o0.apply(this, arguments); }; }
   if(typeof trackRender === 'function'){ const r0 = trackRender; trackRender = function(){ const r = r0.apply(this, arguments); try { v78sTrack(); } catch(e){} return r; }; }
   if(typeof v32Items === 'function'){ const mi = v32Items; v32Items = function(){ const L = mi(); L.push({ic:'map', en:'Story chapters', vi:'🗺️ Bản đồ chương', grp:'world', f:() => v78sMap()}); return L; }; }
 }

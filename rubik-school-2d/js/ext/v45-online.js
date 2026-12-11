@@ -14,7 +14,7 @@ const V45_GAMES = [
   {g:'caro4', n:'Cờ caro bàn lớn', i:'⭕', max:4, t:'native', d:'2 người: 5 ô liền. 3–4 người: 4 ô liền.'},
   {g:'caro', n:'Cờ caro 15×15', i:'❌', max:2, t:'legacy', d:'Cờ caro cổ điển, 5 ô liền thắng.'},
   {g:'c4', n:'Cờ thả 4', i:'🔴', max:2, t:'legacy', d:'Thả quân, 4 quân liền thắng.'},
-  {g:'chess', n:'Cờ vua', i:'♟️', max:2, t:'legacy', d:'Đấu 2 người cần mở trên claude.ai.'},
+  {g:'chess', n:'Cờ vua', i:'♟️', max:2, t:'legacy', d:'Đấu 2 người online khi kết nối máy chủ.'},
   {g:'oaq', n:'Ô ăn quan', i:'🪨', max:1, t:'legacy', d:'Trò dân gian, đấu với máy.'}
 ];
 const v45G = g => V45_GAMES.find(x => x.g === g) || V45_GAMES[0];

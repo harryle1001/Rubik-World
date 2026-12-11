@@ -104,7 +104,10 @@ function v71dLabels(){
 
 // ---------- 5 · vị trí thông báo: ngay dưới HUD (đo thật mỗi giây, đổi khi xoay máy) ----------
 function v71dToastPos(){
-  const st = document.getElementById('stage'); if(!st) return; const sr = st.getBoundingClientRect(); let b = 0;
+  const st = document.getElementById('stage'); if(!st) return;
+  const lk = innerWidth + '|' + innerHeight + '|' + document.body.className + '|' + (typeof V75U === 'object' && V75U.S ? V75U.S.t : 0);
+  if(V71D.tt && V71D._lk === lk) return; V71D._lk = lk;
+  const sr = st.getBoundingClientRect(); let b = 0;
   const phone = document.body.classList.contains('v32phone');
   (phone ? ['#prof'] : ['#prof', '#quick', '.hud']).forEach(q => { const e = document.querySelector(q); if(!e || !e.offsetParent) return; const r = e.getBoundingClientRect(); if(r.height > 0 && r.top - sr.top < 260) b = Math.max(b, r.bottom - sr.top); });
   const v = Math.round((b || 56) + 6) + 'px'; if(V71D.tt !== v){ V71D.tt = v; st.style.setProperty('--v71dTT', v); }

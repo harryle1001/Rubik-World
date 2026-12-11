@@ -71,6 +71,7 @@ function v64sInCampus(x, y, m){ return Math.hypot(x - V46L.CX, y - V46L.CY) < V6
 function v64sZoneIn(z){ const cx = (z.n.x0 + z.n.x1)/2, cy = (z.n.y0 + z.n.y1)/2; return V46SCHOOL[z.id] || v64sInCampus(cx, cy, -60); }
 function v64sFree(r, m, skipFac){   // chỗ trống: không đè khu, hào, tháp, đường, công trình khác
   for(const z of V46.Z){ if(!z.flip && v64sOv(r, z.n, m)) return false; }
+  if(typeof V83F === 'object' && V83F.khu && typeof v83fRect === 'function') for(const id in V83F.khu){ if(V46.ZI && V46.ZI[id]) continue; const kr = v83fRect(id); if(kr && v64sOv(r, kr, m)) return false; }
   for(const o of V64S.hard) if(v64sOv(r, o, m)) return false;
   if(!skipFac) for(const f of V64S.fac) if(v64sOv(r, f.r, m)) return false;
   for(const l of V46R.lines){ const mm = l.w/2 + m; for(let i = 1; i < l.P.length; i++){ const a = l.P[i - 1], b = l.P[i];
@@ -127,8 +128,9 @@ function v64sLayout(){
   P.sort((a, b) => a.y - b.y); V64S.props = P; V64S.lamps = lamps;
   // hàng rào: điểm trên vòng tròn R, bỏ chỗ có đường / khu / tháp
   const F = [], N = Math.round(2*Math.PI*V64S.R/32);
+  const inKhu = (x, y) => { if(typeof V83F !== 'object' || !V83F.khu || typeof v83fRect !== 'function') return false; for(const id in V83F.khu){ if(V46.ZI && V46.ZI[id]) continue; const kr = v83fRect(id); if(kr && v64sHit(kr, x, y, 26)) return true; } return false; };
   for(let i = 0; i < N; i++){ const a = i/N*Math.PI*2, x = CX + Math.cos(a)*V64S.R, y = CY + Math.sin(a)*V64S.R;
-    const ok = v64sRoadD(x, y) > 26 && !V46.Z.some(z => !z.flip && v64sHit(z.n, x, y, 26)) && !V64S.hard.some(o => v64sHit(o, x, y, 10)); F.push(ok ? [x, y, a] : null); }
+    const ok = v64sRoadD(x, y) > 26 && !V46.Z.some(z => !z.flip && v64sHit(z.n, x, y, 26)) && !V64S.hard.some(o => v64sHit(o, x, y, 10)) && !inKhu(x, y); F.push(ok ? [x, y, a] : null); }
   V64S.fence = F;
   // khối chặn (toạ độ đảo): toà nhà, ao, cột cổng, gốc cây cổ thụ
   const B = []; V64S.fac.forEach(it => { const r = it.r; if(it.f.b) B.push(it.f.b.shed ? {x0:r.x0, y0:r.y0 + 30, x1:r.x1, y1:r.y0 + 52} : {x0:r.x0 + 4, y0:r.y0 + 26, x1:r.x1 - 4, y1:r.y1}); if(it.k === 'pond') B.push({x0:r.x0 + 14, y0:r.y0 + 14, x1:r.x1 - 14, y1:r.y1 - 12}); });

@@ -184,13 +184,16 @@ function v66tLampsW(){ if(!V66T.lw) V66T.lw = v66tLampsPx().map(([x, y]) => [(x 
 
 // ---------- 4. bộ lớp theo mùa (cache) ----------
 function v66tLayers(){
-  const se = v66tSe(); if(V66T.spr.se === se) return V66T.spr;
-  const t0 = performance.now(); V66T.spr = {se, back:v66tBack(se), body:v66tBody(se), front:v66tFront(se)};
-  const [f, g] = v66tCv(620, 680); for(const k of ['back', 'body', 'front']) g.drawImage(V66T.spr[k], 0, 0); V66T.spr.full = f;
-  V66T.spr.halo = null; V66T.bakeMs = Math.round(performance.now() - t0); return V66T.spr;
+  const se = v66tSe(); if(V66T.spr.se === se && V66T.spr.full) return V66T.spr;
+  const t0 = performance.now();
+  if(V66T.spr.full){ V66T.spr.full.width = V66T.spr.full.height = 1; }
+  const b0 = v66tBack(se), b1 = v66tBody(se), b2 = v66tFront(se);
+  const [f, g] = v66tCv(620, 680); for(const k of [b0, b1, b2]){ g.drawImage(k, 0, 0); k.width = k.height = 1; }
+  V66T.spr = {se, full:f, halo:null};
+  V66T.bakeMs = Math.round(performance.now() - t0); return V66T.spr;
 }
 function v66tThumb(){ const G = v66tGeo(), L = v66tLayers(), s = .25, [c, g] = v66tCv(Math.round(G.CW*s + 20), Math.round((1250 + G.RP + 40)*s)); g.scale(s, s); g.translate(-(G.bx - G.CW/2 - 40), -(G.by - 1250));
-  g.fillStyle = '#d8c8a0'; g.beginPath(); g.arc(G.bx, G.by, G.RP, 0, 7); g.fill(); for(const k of ['back', 'body', 'front']) g.drawImage(L[k], G.sx, G.sy, G.SW*2, G.SH*2); return c; }
+  g.fillStyle = '#d8c8a0'; g.beginPath(); g.arc(G.bx, G.by, G.RP, 0, 7); g.fill(); if(L.full) g.drawImage(L.full, G.sx, G.sy, G.SW*2, G.SH*2); return c; }
 
 // ---------- 5. NỀN: quảng trường tròn tỷ lệ vàng, xoắn ốc vàng lát đá, rễ trồi, ghế, đèn, biển gỗ ----------
 function v66tGround(g, x0, y0, w, h, lod){

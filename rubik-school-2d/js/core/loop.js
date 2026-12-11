@@ -5,7 +5,7 @@ function frame(now){
   SKYST = skyState(); if(!paused) updateSky(dtR);
   const p = period(clock);
   const ff = (p === 'dem' || p === 'nghi') && clock < 1080 && !students.some(s => s.visible) && !agents.some(a => a.controlled) && !concert && !festival;
-  hudFF.hidden = !ff || paused || REALT.on;
+  const wantFF = !ff || paused || REALT.on; if(hudFF.hidden !== wantFF) hudFF.hidden = wantFF;
   if(!paused){ simulate(rtStep(dtR, ff)); v25AfterSim(); updateHazards(dtR); updateShips(dtR); updateNpcs(dtR); updateCars(dtR); updateSea(dtR); extUpdate(dtR); }
   if(pirate){ const ta = Math.atan2((pirate.y - (LIGHTHOUSE[1]-206))/.55, pirate.x - LIGHTHOUSE[0]); lhAng += (ta - lhAng)*Math.min(1, dtR*2); }
   else lhAng += dtR * (RM.matches ? .2 : .6);

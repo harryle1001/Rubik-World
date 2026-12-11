@@ -315,7 +315,7 @@ function v45ChessTableDraw(i, x, y){
 const v45Key_v45rubikches = r => season + r.x + ',' + r.y + ',' + r.w + ',' + r.h;
 function v45ParkImg(r){ const k = v45Key_v45rubikches(r); if(V45RC.parkKey !== k){ V45RC.park = v45BuildPark(r); V45RC.parkKey = k; } return V45RC.park; }
 function v45BoardImg(r){ const k = v45Key_v45rubikches(r); if(V45RC.boardKey !== k){ V45RC.board = v45BuildBoard(r); V45RC.boardKey = k; } return V45RC.board; }
-const v45Baked = r => { const b = V45RC.baked.get(r); return !!(b && northCache && b.c === northCache && b.k === v45Key_v45rubikches(r) && northSeason === season); };
+const v45Baked = r => { const b = V45RC.baked.get(r); return !!(b && b.k === v45Key_v45rubikches(r) && northSeason === season && (northCache || (typeof V47W === 'object' && V47W.bakedSeason === season))); };
 
 // chess from the map: open the board at once; a fresh board starts against the computer
 function v45PlayChess(){ openChess(); try { if(chessGame && !chessGame.history().length && (typeof cMode === 'undefined' || cMode === 'local')) $('#cmodes [data-mode=ai]').click(); } catch(e){} }
@@ -331,13 +331,13 @@ function v45World(){
     r = R.giantchess; if(vis(r)){ v45BoardImg(r); if(!v45Baked(r)) ctx.drawImage(V45RC.board, r.x, r.y); v45BoardPieces(r); } };
   // zones lying in the northern park are baked once into its static picture (no extra full-zone draw each frame)
   const bn = buildNorth; buildNorth = function(){ const res = bn.apply(this, arguments); try { if(northCache){ const x = northCache.getContext('2d'); x.save(); x.setTransform(1, 0, 0, 1, 0, -NY);
-      [[R.rubikpark, v45ParkImg], [R.giantchess, v45BoardImg]].forEach(([r, mk]) => { if(r && r.y >= NY && r.y + r.h <= 0){ x.drawImage(mk(r), r.x, r.y); V45RC.baked.set(r, {c:northCache, k:v45Key_v45rubikches(r)}); } }); x.restore(); } } catch(e){} return res; };
-  northCache = null;
+      [[R.rubikpark, v45ParkImg], [R.giantchess, v45BoardImg]].forEach(([r, mk]) => { if(r && r.y >= NY && r.y + r.h <= 0){ x.drawImage(mk(r), r.x, r.y); V45RC.baked.set(r, {k:v45Key_v45rubikches(r)}); } }); x.restore(); } } catch(e){} return res; };
+  if(northCache){ northCache.width = northCache.height = 1; northCache = null; }
   // the old animated monument cube and the old giant-board pieces sit under the new drawings: skip them
   const nd = drawNorthDyn; drawNorthDyn = function(){ const cg = chessGame, rx = RMON.x; try { chessGame = null; RMON.x = -1e5; return nd.apply(this, arguments); } finally { chessGame = cg; RMON.x = rx; } };
   // statue + court cube as y-sorted sprites (people walk in front / behind them)
-  const es = extSprites; extSprites = function(sp){ es(sp); const rp = R.rubikpark, ry = R.rubikyard; if(vis(rp)) sp.push({y:v45ParkGeo(rp).base, f:() => v45Statue(rp)});
-    if(vis(ry)) sp.push({y:ry.y + ry.h/RC_PHI + 12, f:() => v45MiniCube(ry.x + ry.w/2, ry.y + ry.h/RC_PHI + 4, 16)}); };
+  const es = extSprites; extSprites = function(sp){ es(sp); const flw = id => typeof V83F === 'object' && V83F.on && V83F.dat && !!V83F.dat[id]; const rp = R.rubikpark, ry = R.rubikyard; if(vis(rp) && !flw('rubikpark')) sp.push({y:v45ParkGeo(rp).base, f:() => v45Statue(rp)});
+    if(vis(ry) && !flw('rubikyard')) sp.push({y:ry.y + ry.h/RC_PHI + 12, f:() => v45MiniCube(ry.x + ry.w/2, ry.y + ry.h/RC_PHI + 4, 16)}); };
   // small tables
   drawChessTable = v45ChessTable;
   const sg = sign; sign = function(r, text){ if(r === R.rubikyard) return; return sg.apply(this, arguments); };

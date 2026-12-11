@@ -203,7 +203,7 @@ function v45DrawCyclist(a){
   const A = v45DrawBike(0, 0, bk, accs, a.walk*1.3);
   if(accs.includes('carrier') && PET && PET.ride){ ctx.save(); ctx.translate(A.rear[0] + 2.4, A.rear[1]); ctx.scale(.8, .8); drawPet(PET.kind, 0, 0, 1, realT*4, false); ctx.restore(); }
   ctx.translate(Math.round(Math.max(-5, Math.min(3, A.seat[0] + .5))), Math.round(Math.max(-15, Math.min(-6, A.seat[1] + 7))));
-  const was = a.moving, wd = a.dir; a.moving = false; a.dir = 1; drawBody(a, false); a.moving = was; a.dir = wd;
+  const was = a.moving, wd = a.dir, wf = a._v81f; a.moving = false; a.dir = 1; a._v81f = 'r'; drawBody(a, false); a.moving = was; a.dir = wd; a._v81f = wf;
   ctx.restore();
   if(accs.includes('speaker') && a.moving && Math.floor(realT*3) % 2){ ctx.fillStyle = '#ffd23f'; ctx.font = '10px monospace'; ctx.fillText('♪', x - 6, y - 40 - (realT*20 % 10)); }
 }

@@ -1,5 +1,6 @@
 // ocean.js — Điểm khởi động Đảo Rubik 3D (kiểu Zelda low-poly). Các phần nằm trong client/js/island/.
 import * as THREE from 'three';
+import './ui-icons.js';
 import { CFG } from './island/config.js';
 import { createSky } from './island/sky.js';
 import { createPost } from './island/post.js';

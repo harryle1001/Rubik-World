@@ -85,7 +85,7 @@ function v25Dark(d){
   // Phủ 2 lần độ tối a = 1 lần độ tối a + kb·a·(1 − a) (cùng kết quả, sai số < 1/255) → dựng sẵn lớp tối đậm hơn, vẽ 1 lần.
   const kb = V25.boost || 0, dk = dk1 + kb*dk1*(1 - dk1);
   v25Collect(dk1);
-  const k = V25.low ? .5 : 1, DW = Math.max(1, Math.round(cvs.width*k)), DH = Math.max(1, Math.round(cvs.height*k));
+  const k = (V25.low || (typeof V70F === 'object' && V70F.q <= 1)) ? .5 : 1, DW = Math.max(1, Math.round(cvs.width*k)), DH = Math.max(1, Math.round(cvs.height*k));
   const dc = SPR.dc, x = SPR.dcx; if(dc.width !== DW || dc.height !== DH){ dc.width = DW; dc.height = DH; }
   const s = DPR*k*cam.z, ox = DPR*k*(cw/2 - cam.x*cam.z), oy = DPR*k*(ch/2 - cam.y*cam.z), nyS = Math.max(0, NY*s + oy);
   // v78p: 'copy' ghi đè thẳng (không cần xoá cả lớp trước rồi tô lại = bớt 1 lượt tô cả lớp); chỉ xoá dải trên mốc NY

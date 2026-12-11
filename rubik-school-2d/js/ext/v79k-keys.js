@@ -48,10 +48,10 @@ function v79kJump(){
 // ---------- Cây Thần Kỳ: thang + xích đu ----------
 function v79kTree(){ return typeof v66tReady === 'function' && v66tReady() && typeof v66tGeo === 'function' ? v66tGeo() : null; }
 function v79kNear(){
-  const G = v79kTree(); if(!G || !v79kWorld()) return '';
+  const G = v79kTree(); if(!G || typeof PLAYER === 'undefined' || !PLAYER || !PLAYER.visible) return '';
   const p = v46Pos(PLAYER);
-  if(Math.hypot(p[0] - G.ladder[0], p[1] - G.ladder[1]) < 90) return 'ladder';
-  if(Math.abs(p[0] - G.swing[0]) < 120 && Math.abs(p[1] - (G.swing[1] + 239)) < 80) return 'swing';   // dưới ghế xích đu (tính theo điểm treo, không theo lúc ghế đang đu)
+  if(Math.hypot(p[0] - G.ladder[0], p[1] - G.ladder[1]) < 90) return v79kWorld() ? 'ladder' : '';
+  if(Math.abs(p[0] - G.swing[0]) < 120 && Math.abs(p[1] - (G.swing[1] + 239)) < 80) return v79kWorld() ? 'swing' : '';   // dưới ghế xích đu (tính theo điểm treo, không theo lúc ghế đang đu)
   return '';
 }
 function v79kSeat(G){ const a = Math.sin((typeof realT === 'number' ? realT : 0)*1.25)*V79K.swAmp, Ls = 225; return [G.swing[0] + Math.sin(a)*Ls, G.swing[1] + Math.cos(a)*Ls]; }

@@ -95,7 +95,7 @@ function v75uFit(k, el, d){
   else if(t === 'line'){ set('width', fw + 'px'); set('height', 'auto'); set('max-height', fh + 'px'); set('overflow', 'hidden'); set('white-space', 'nowrap'); set('text-overflow', 'ellipsis'); }
   else if(t === 'toast'){ set('max-width', fw + 'px'); }
   else if(t === 'prof'){ el.classList.toggle('v75uLow', fh < 70); set('width', fw + 'px'); set('height', 'auto'); set('max-height', Math.max(fh, 44) + 'px'); set('min-height', '44px'); set('overflow', 'hidden'); } // v77b: vùng bấm ≥ 44px
-  else if(t === 'mentor'){ set('width', fw + 'px'); const op = el.classList.contains('v75uOpen'); set('max-height', op ? 'none' : fh + 'px'); set('overflow', 'hidden');
+  else if(t === 'mentor'){ const mini = el.classList.contains('mini'); if(mini){ st.removeProperty('width'); st.removeProperty('height'); st.removeProperty('min-width'); st.removeProperty('min-height'); st.removeProperty('max-width'); } else set('width', fw + 'px'); const op = el.classList.contains('v75uOpen'); set('max-height', op || mini ? 'none' : fh + 'px'); set('overflow', 'hidden');
     if(!el.__v75uM){ el.__v75uM = 1; el.addEventListener('click', e => { if(!el.classList.contains('v75uFit') || el.classList.contains('mini') || (e.target.closest && e.target.closest('.v39x'))) return; el.classList.toggle('v75uOpen'); const D = v75uD('mentor'); if(D) v75uPlace('mentor', true); }); } }
   else if(t === 'hud'){ set('width', fw + 'px'); set('overflow', 'hidden'); set('flex-wrap', 'nowrap'); el.querySelectorAll('.v75uCut').forEach(c => c.classList.remove('v75uCut'));
     for(const q of ['#v27Brand', '#hudPeriod', '#hudWeather']){ if(el.scrollWidth <= el.clientWidth + 1) break; const c = el.querySelector(q); if(c) c.classList.add('v75uCut'); } }
@@ -103,7 +103,7 @@ function v75uFit(k, el, d){
     set('align-content', 'flex-start'); set('align-items', row ? 'center' : 'stretch'); set('overflow', 'auto'); }
   else if(t === 'col'){ const row = fw > fh, B = [...el.children].filter(c => c.getClientRects().length), n = Math.max(1, B.length), gap = 4;
     let cross = row ? fh : fw, main = row ? fw : fh; const lbl = row ? (cross >= 64 && main >= n*64) : (cross >= 76 && main >= n*62);
-    const bs = Math.round(Math.max(40, Math.min(56, cross, (main - (n - 1)*gap)/n))); cross = Math.max(cross, lbl ? cross : bs + 4); main = Math.max(main, n*(lbl ? (row ? 64 : 62) : bs) + (n - 1)*gap);
+    const bs = Math.round(Math.max(44, Math.min(56, cross, (main - (n - 1)*gap)/n))); cross = Math.max(cross, lbl ? cross : bs + 4); main = Math.max(main, n*(lbl ? (row ? 64 : 62) : bs) + (n - 1)*gap);
     main = Math.min(main, row ? W - 2*g : H - 2*g); el.classList.toggle('v75uRow', row); el.classList.toggle('v75uNL', !lbl); set('--v75uBs', bs + 'px');
     set('flex-direction', row ? 'row' : 'column'); set('flex-wrap', 'nowrap'); set('gap', gap + 'px'); set('align-items', 'center'); set('justify-content', 'flex-start');
     set('width', (row ? main : cross) + 'px'); set('height', (row ? cross : main) + 'px'); set('overflow', 'auto'); }
@@ -548,14 +548,18 @@ function v75uExportLayout(){
 // ---------- 8. khởi động ----------
 function v75uFabPos(){
   const b = document.getElementById('v75uFab'), st = document.getElementById('stage'); if(!b || !st) return; let y = 0, x = 0; const sr = st.getBoundingClientRect();
-  ['#v32MisBtn', '#v32LogBtn', '#v70sIc'].forEach(q => { const e = document.querySelector(q); if(!e || !e.getClientRects().length) return; const r = e.getBoundingClientRect(); if(r.left > sr.left + sr.width/2 && r.bottom > y){ y = r.bottom; x = sr.right - r.right; } });
-  if(y){ // chỗ mặc định: dưới cột nút phải; đè khối khác (vd. cột nút tròn đã dời sang phải) → thử sang trái từng 54px
-    const others = v75uBoxes().filter(o => o.k !== 'studio'), W = 46; let bx = sr.right - x - W, by = y + 8;
+  ['#v32MisBtn', '#v32LogBtn', '#v70sIc', '#v41Col'].forEach(q => { const e = document.querySelector(q); if(!e || !e.getClientRects().length) return; const r = e.getBoundingClientRect();
+    if(r.left > sr.left + sr.width/2 && (q !== '#v41Col' || (sr.height > 500 && r.bottom + 8 + 46 <= sr.bottom - 86)) && r.bottom > y){ y = r.bottom; x = sr.right - r.right; } });
+  if(y){ // chỗ mặc định: dưới cột nút phải; đè khối khác → thử sang trái từng 54px
+    const others = v75uBoxes().filter(o => o.k !== 'studio');
+    ['#v41Col', '#v56pBtn'].forEach(q => { const el = document.querySelector(q); if(el && el.getClientRects().length){ const r = el.getBoundingClientRect(); others.push({x:r.left, y:r.top, w:r.width, h:r.height}); } });
+    const W = 46; let bx = sr.right - x - W, by = y + 8;
     for(let i = 0; i < 6 && others.some(o => v75uHit({x:bx, y:by, w:W, h:W}, o, 2)); i++) bx -= 54;
     const v = Math.round(by - sr.top) + 'px', h = Math.round(sr.right - bx - W) + 'px'; if(b.style.top !== v) b.style.top = v; if(b.style.right !== h) b.style.right = h; }
   else if(b.style.top){ b.style.top = ''; b.style.right = ''; }
 }
 function v75uOnResize(){
+  V75U._lk = '';
   const k = v75uKindNow(); if(k !== V75U.kind){ V75U.kind = k; for(const key in V75U.B){ const el = v75uEl(key); if(el){ v75uFitOff(el); el.style.removeProperty('translate'); el.style.removeProperty('scale'); el.style.removeProperty('transform-origin'); } } }
   v75uAll(); if(V75U.arr){ v75uSelect(null); v75uFrames(); } v75uPanelFill();
 }
@@ -570,7 +574,8 @@ function v75uInit(){
     if(e.code !== 'KeyU' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target;
     if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     if(typeof openModal !== 'undefined' && openModal) return; e.preventDefault(); if(V75U.arr) v75uArr(false, true); else if(V75U.panel.hidden) v75uOpen(); else v75uClose(); }, true);
-  setInterval(() => { try { v75uFabPos(); v75uProf(); v75uZoom(); if(!V75U.arr) v75uCheck(); } catch(e){ console.warn('v75u', e); } }, 1000);
+  let chkN = 0;
+  setInterval(() => { try { v75uProf(); v75uZoom(); if(V75U.arr){ v75uFabPos(); v75uCheck(); } else if(++chkN % 4 === 0){ const lk = innerWidth + '|' + innerHeight + '|' + document.body.className + '|' + (V75U.S ? V75U.S.t : 0); if(V75U._lk !== lk){ V75U._lk = lk; v75uFabPos(); v75uCheck(); } } } catch(e){ console.warn('v75u', e); } }, 1000);
   v75uFabPos(); v75uAll();
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v75u = {V75U, v75uOpen, v75uArr, v75uAll, v75uKindNow, v75uApplyLayout, v75uExportLayout, v75uPairs, v75uResolve};
 }

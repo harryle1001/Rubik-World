@@ -1,5 +1,5 @@
 // Service worker: chỉ cache Đảo Rubik 3D (game duy nhất; game 2D lưu trữ không được cache) → mở nhanh, offline có trang thân thiện.
-const CACHE = 'dao-rubik-v5';
+const CACHE = 'dao-rubik-v6';
 // Đảo 3D: file nạp sẵn; model .glb, three.js, bộ giải nén Draco được cache khi dùng lần đầu
 const ISLAND = ['/ocean.html', '/js/ocean.js', ...['config', 'style', 'sky', 'post', 'terrain', 'player', 'models', 'quiz-data', 'temple', 'audio', 'net', 'characters', 'animals', 'school-town', 'layout', 'data/index', 'data/map', 'data/people', 'data/clock', 'data/account', 'mg/host'].map(n => `/js/island/${n}.js`),
   '/lib/three/build/three.module.js', ...['den', 'rua', 'da'].map(n => `/assets/models/${n}.glb`),

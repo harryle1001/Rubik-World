@@ -129,7 +129,7 @@ function updateOnlineUI(){
   const ok = !!(cOnline.db && cOnline.me), waiting = cOnline.tried && !cOnline.db && !cOnline.me && !cOnline.done;
   $('#cjoin').disabled = $('#cnew').disabled = !ok;
   $('#cseatW').disabled = $('#cseatB').disabled = !ok || !cOnline.ref;
-  if(!ok) $('#conlineMsg').textContent = 'Chơi online cần mở trang trên claude.ai khi đã đăng nhập. Bạn bè cần được chia sẻ trang với quyền Contributor trở lên để đi cờ; người có quyền xem chỉ xem được. Bạn vẫn chơi được 2 người 1 máy hoặc đấu với máy.';
+  if(!ok) $('#conlineMsg').textContent = 'Chơi online cần kết nối mạng và đăng nhập tài khoản. Bạn vẫn chơi được 2 người 1 máy hoặc đấu với máy.';
   else if(!cOnline.ref) $('#conlineMsg').textContent = 'Bấm Tạo phòng để lấy mã, gửi mã cho bạn bè. Bạn bè mở trang này, chọn Online với bạn bè, nhập mã rồi bấm Vào phòng.';
 }
 function joinRoom(code){

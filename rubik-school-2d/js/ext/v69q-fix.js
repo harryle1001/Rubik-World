@@ -16,9 +16,8 @@ html body.v67lFull #v67lGoStage, html body.v67lFull #v66tGo,
 html body:has(#v52wsPan:not([hidden])) #v67lGoStage, html body:has(#v52wsPan:not([hidden])) #v66tGo{display:none !important}
 /* L6 · nhãn "MỚI" trên thẻ hàng TTTM tầng 3 đủ 16px */
 .v68new{font-size:16px !important}
-/* L7 · nút ✕ của thẻ lời dạy: chữ 16px, vùng chạm 44px */
-#mentor .v39x{font-size:16px !important}
-body.touchdev #mentor .v39x::before{content:'';position:absolute;inset:-11px}
+/* L7 · nút ✕ của thẻ lời dạy: chữ 16px, vùng chạm thật 44x44 */
+#mentor .v39x{font-size:16px !important;width:44px !important;height:44px !important;min-width:44px !important;min-height:44px !important}
 /* L8 · chip "−$ chi tiêu" không đè lên tiêu đề bảng quầy TTTM */
 html body:has(#v52wsPan:not([hidden])) .v62fChip{display:none}
 `;

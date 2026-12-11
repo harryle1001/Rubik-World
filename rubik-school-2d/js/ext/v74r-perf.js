@@ -29,7 +29,7 @@ v46DrawGround = function(VBn){
     const ax = Math.max(0, VBn.x0), ay = Math.max(0, VBn.y0), bx = Math.min(V46L.W, VBn.x1), by = Math.min(V46L.H, VBn.y1);
     if(bx > ax && by > ay) ctx.drawImage(ov, ax*s, ay*s, (bx - ax)*s, (by - ay)*s, ax, ay, bx - ax, by - ay);
   } else V74R.stat.skip++;
-  for(let k = 0; k < L.length; k += 3) ctx.drawImage(L[k], L[k + 1], L[k + 2], span, span);
+  for(let k = 0; k < L.length; k += 3) ctx.drawImage(L[k], L[k + 1], L[k + 2], span + 1, span + 1);
   L.length = 0;
 };
 

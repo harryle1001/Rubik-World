@@ -139,8 +139,9 @@ function v39Hooks(){
 // ---------- mentor: a small card on the left that folds into an avatar bubble ----------
 function v39Mentor(){
   const m = $('#mentor'); if(!m) return; m.classList.add('v39m'); if(!m.querySelector('.v39x')){ const x = document.createElement('button'); x.type = 'button'; x.className = 'v39x'; x.setAttribute('aria-label', 'Đóng lời dạy'); x.textContent = '✕'; m.appendChild(x); x.addEventListener('click', e => { e.stopPropagation(); m.hidden = true; m.classList.remove('mini'); }); }
-  m.addEventListener('click', e => { if(m.classList.contains('mini')){ e.stopImmediatePropagation(); e.preventDefault(); m.classList.remove('mini'); clearTimeout(V39.mT); V39.mT = setTimeout(() => m.classList.add('mini'), 6000); } }, true);
-  new MutationObserver(() => { if(!m.hidden){ m.classList.remove('mini'); clearTimeout(V39.mT); V39.mT = setTimeout(() => m.classList.add('mini'), 6000); } }).observe(m, {attributes:true, attributeFilter:['hidden']});
+  const setMini = on => { m.classList.toggle('mini', on); if(!m.hidden && typeof v75uPlace === 'function') v75uPlace('mentor', true); };
+  m.addEventListener('click', e => { if(m.classList.contains('mini')){ e.stopImmediatePropagation(); e.preventDefault(); setMini(false); clearTimeout(V39.mT); V39.mT = setTimeout(() => setMini(true), 6000); } }, true);
+  new MutationObserver(() => { if(!m.hidden){ setMini(false); clearTimeout(V39.mT); V39.mT = setTimeout(() => setMini(true), 6000); } }).observe(m, {attributes:true, attributeFilter:['hidden']});
   const sayOld = mentorSay; mentorSay = function(){ const r = sayOld.apply(this, arguments); clearTimeout(MENT.hideT); MENT.hideT = setTimeout(() => { m.hidden = true; }, 40000); return r; };
 }
 
