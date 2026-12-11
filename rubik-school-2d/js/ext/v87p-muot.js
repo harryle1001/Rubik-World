@@ -3,11 +3,10 @@
 //     :has cho cả trang → tính lại style toàn trang ~3 lần mỗi khung (≈ 10 ms/khung trên máy yếu).
 //     Đổi lúc chạy: `CHỦ:has(ĐỐI)` → `CHỦ.v87hN`, `CHỦ:not(:has(ĐỐI))` → `CHỦ:not(.v87hN)`; lớp v87hN do JS bật/tắt
 //     mỗi khung bằng querySelector (không ép tính style). Kết quả hiển thị y như cũ, trễ tối đa 1 khung.
-//  2) v79kWorld() và v70sUiBusy() hỏi trạng thái DOM (elementFromPoint, getBoundingClientRect, offsetParent,
-//     querySelector dài) hàng chục lần mỗi giây từ ~10 bộ hẹn giờ HUD + mỗi khung → nhớ kết quả 100 ms (162/φ),
-//     xoá nhớ ngay khi người chơi chạm/bấm phím hoặc khi openModal / PLAYER đổi trạng thái.
+//  2) Máy rất yếu (đã ở chất lượng thấp nhất mà khung vẫn > 42 ms): ban đêm thay mặt nạ đèn dựng lại mỗi khung bằng một lớp
+//     tối phẳng cùng độ đậm (mất quầng đèn, đổi lại ≈ 5 ms/khung); máy khoẻ lại thì tự trả đèn đủ.
 // Tắt thử: ?nov87p
-const V87P = {on: !/[?&]nov87p/.test(location.search), TTL: 100, w: null, b: null, has: [], map: new Map(), seen: new WeakMap(), n: 0, hit: 0, miss: 0, fr: 0};
+const V87P = {on: !/[?&]nov87p/.test(location.search), has: [], map: new Map(), seen: new WeakMap(), n: 0, fr: 0, lite: false, ema: 0, t0: 0, bad: 0, good: 0};
 
 // ---------- 1) :has → lớp do JS giữ ----------
 function v87pClose(s, i){ let d = 0; for(; i < s.length; i++){ const c = s[i]; if(c === '(') d++; else if(c === ')'){ if(--d === 0) return i; } } return -1; }   // i trỏ vào '(' mở
@@ -67,40 +66,30 @@ function v87pPoll(all){
     } catch(e){ }
   }
 }
-function v87pBeat(){
-  requestAnimationFrame(v87pBeat);
+function v87pBeat(now){
+  requestAnimationFrame(v87pBeat); v87pPace(now);
   if((++V87P.fr & 63) === 0) v87pScan();          // style chèn muộn (phần tải dần) → quét lại ~1 lần/giây, chỉ tờ mới/đổi
   v87pPoll((V87P.fr & 3) === 0);       // chủ thể không phải body (ít đổi) → 1 lần mỗi 4 khung
 }
 
-// ---------- 2) nhớ kết quả các câu hỏi trạng thái DOM ----------
-function v87pKey(){
-  let k = 0;
-  try { if(typeof openModal !== 'undefined' && openModal) k |= 1; } catch(e){}
-  try { if(typeof PLAYER !== 'undefined' && PLAYER){ if(PLAYER.visible) k |= 2; if(PLAYER.controlled) k |= 4; } } catch(e){}
-  return k;
+// ---------- 2) đêm nhẹ cho máy rất yếu ----------
+// Đo xen kẽ cùng phiên: mặt nạ đèn đêm (v25Dark dựng lại mỗi khung) tốn ≈ 5 ms/khung trên máy yếu (29 → 35 FPS khi thay bằng lớp tối phẳng).
+// Chỉ bật khi game đã ở chất lượng thấp nhất mà khung vẫn > 42 ms suốt 2,6 s; tự trả lại đèn đủ khi khung < 26 ms suốt 4,2 s.
+function v87pPace(now){
+  const dt = V87P.t0 ? now - V87P.t0 : 16; V87P.t0 = now; if(dt > 500 || document.hidden) return;
+  V87P.ema = V87P.ema ? V87P.ema*.95 + dt*.05 : dt;
+  const low = (typeof V70F !== 'undefined' && V70F.q === 0) || (typeof V25 !== 'undefined' && V25.low);
+  if(!V87P.lite){ V87P.bad = (low && V87P.ema > 42) ? V87P.bad + dt : 0; if(V87P.bad > 2618){ V87P.lite = true; V87P.good = 0; } }
+  else { V87P.good = V87P.ema < 26 ? V87P.good + dt : 0; if(V87P.good > 4236){ V87P.lite = false; V87P.bad = 0; } }
 }
-function v87pMemo(fn){
-  const m = {t: -1e9, k: -1, v: undefined};
-  const f = function(){
-    if(arguments.length) return fn.apply(this, arguments);
-    const now = performance.now(), k = v87pKey();
-    if(now - m.t < V87P.TTL && k === m.k){ V87P.hit++; return m.v; }
-    V87P.miss++; m.v = fn.apply(this, arguments); m.t = now; m.k = k; return m.v;
-  };
-  f.v87p = m; return f;
-}
-function v87pDrop(){ if(V87P.w && V87P.w.v87p) V87P.w.v87p.t = -1e9; if(V87P.b && V87P.b.v87p) V87P.b.v87p.t = -1e9; setTimeout(v87pPoll, 0); }
-function v87pWrap(){
-  if(typeof v79kWorld === 'function' && v79kWorld !== V87P.w){ V87P.w = v87pMemo(v79kWorld); v79kWorld = V87P.w; }
-  if(typeof v70sUiBusy === 'function' && v70sUiBusy !== V87P.b){ V87P.b = v87pMemo(v70sUiBusy); v70sUiBusy = V87P.b; }
-}
+function v87pDrop(){ setTimeout(v87pPoll, 0); }
 function v87pInit(){
   if(!V87P.on) return;
-  v87pWrap();
-  // file khác có thể bọc lại sau (init trễ) → bọc lại lớp ngoài cùng trong 16 giây đầu
-  let n = 0; const id = setInterval(() => { try { v87pWrap(); } catch(e){} if(++n > 16) clearInterval(id); }, 1000);
   for(const ev of ['pointerdown', 'pointerup', 'keydown', 'keyup', 'click', 'touchstart', 'touchend']) window.addEventListener(ev, v87pDrop, {capture: true, passive: true});
+  if(typeof v25Dark === 'function'){ const d0 = v25Dark; v25Dark = function(d){
+    if(!V87P.lite || (typeof FEED !== 'undefined' && FEED)) return d0.apply(this, arguments);
+    const a = Math.min(.42, d*.66); if(a > .01){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(12,18,48,' + a.toFixed(3) + ')'; ctx.fillRect(0, 0, cvs.width, cvs.height); ctx.restore(); }
+    return true; }; }
   try { v87pScan(); } catch(e){ console.warn('v87p scan', e); }
   requestAnimationFrame(v87pBeat);
 }
