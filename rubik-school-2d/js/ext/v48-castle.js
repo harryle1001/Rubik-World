@@ -109,14 +109,14 @@ function v48cPaintRoom(g, id, n, night){
 }
 function v48cRoomImg(id, night){
   const n = v48cNR(id); if(!n) return null; const key = [n.x0, n.y0, n.x1, n.y1, night, season].join(',');
-  let c = V48C.cache[id]; if(c && c.key === key) return c;
+  let c = V48C.cache[id]; if(c && c.key === key){ c.seenT = typeof realT === 'number' ? realT : 0; return c; }
   const pad = 70, up = id === 'hall' ? 330 : 190, x0 = n.x0 - (id === 'hall' ? 240 : pad), y0 = n.y0 - up, w = n.x1 - x0 + pad, h = n.y1 - n.y0 + up + 60;
   const k = Math.min(2, Math.max(1, (window.devicePixelRatio || 1))), cv = c && c.cv ? c.cv : document.createElement('canvas');
   cv.width = Math.ceil(w*k); cv.height = Math.ceil(h*k); const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, -x0*k, -y0*k);
   let flags = []; V48C.bb = []; try { flags = v48cPaintRoom(g, id, n, night); } catch(e){ console.warn('v48c room', id, e); }
   // chỉ vẽ lại các mảnh có hình (tháp, châu mai, cổng): đỡ tốn tô màu so với cả ảnh lớn trong suốt
   const bbs = V48C.bb.map(b => [Math.max(x0, Math.floor(b[0])), Math.max(y0, Math.floor(b[1])), Math.min(x0 + w, Math.ceil(b[2])), Math.min(y0 + h, Math.ceil(b[3]))]).filter(b => b[2] > b[0] && b[3] > b[1]); V48C.bb = [];
-  c = V48C.cache[id] = {cv, key, x0, y0, w, h, k, flags, bbs}; return c;
+  c = V48C.cache[id] = {cv, key, x0, y0, w, h, k, flags, bbs, seenT:typeof realT === 'number' ? realT : 0}; return c;
 }
 function v48cFlag(x, y, s, i){
   const t = realT*2.2 + i*1.7, L = 22*s, Hh = 13*s; ctx.fillStyle = V48C_RUBIK[i % 6]; ctx.beginPath(); ctx.moveTo(x, y);

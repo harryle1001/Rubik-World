@@ -23,17 +23,21 @@ const V = S1b.map(blackHair);
 const CELLS = [], MAP = {};
 const add = (name, px) => { MAP[name] = CELLS.length; CELLS.push(px); };
 const flip = px => px.map((_, i) => { const x = i % CW, y = Math.floor(i/CW); return px[y*CW + (CW - 1 - x)]; });
+const center = px => { let sx = 0, n = 0; for(let y = 10; y < 20; y++) for(let x = 0; x < CW; x++) if(px[y*CW + x]){ sx += x; n++; }
+  const dx = n ? Math.round(12 - sx/n) : 0; if(!dx) return px;
+  return px.map((_, i) => { const x = i % CW - dx, y = Math.floor(i/CW); return x >= 0 && x < CW ? px[y*CW + x] : null; }); };
+const faceLeft = px => { let ls = 0, rs = 0; for(let y = 15; y <= 23; y++) for(let x = 0; x < CW; x++){ const p = px[y*CW + x]; if(p && p[0] > 160 && p[1] > 100 && p[2] < 180){ if(x < 12) ls++; else rs++; } } return ls >= rs; };
 const DIRROW = { d: 0, u: 1, l: 2 };
 for(const [o, src] of [['trang', S1], ['vest', V]]){
   for(const d of ['d', 'u', 'l', 'r']){ const row = DIRROW[d === 'r' ? 'l' : d];
-    for(let f = 0; f < 5; f++){ const px = src[row*5 + f]; add(`${o}.${d}.${f}`, d === 'r' ? flip(px) : px); } }
+    for(let f = 0; f < 5; f++){ let px = src[row*5 + f]; if((d === 'l' || d === 'r') && !faceLeft(px)) px = center(flip(px)); add(`${o}.${d}.${f}`, d === 'r' ? center(flip(px)) : px); } }
 }
 // biểu cảm mặt trước (đứng): n h s z b; nhảy
-// hàng 1 của S2: thường · cười · ngạc nhiên · buồn ngủ (thân đang bước) · nhảy. Buồn ngủ/chớp mắt: đầu S2[3] ghép lên thân đứng S2[0].
-const HEAD = 21;   // hàng < 21 = đầu (chân ở hàng 38, cao ~29)
+// hàng 1 của S2: thường · cười · ngạc nhiên · buồn ngủ · nhảy. Ghép đầu biểu cảm (y < 24 gồm cả miệng/cằm) lên thân đứng S2[0] để đứng yên không co chân.
+const HEAD = 24;   // hàng < 24 = đầu (chân ở hàng 38, cao ~29, cổ bắt đầu từ hàng 24)
 const headOn = (body, face) => body.map((p, i) => Math.floor(i/CW) < HEAD ? face[i] : p);
 const sleepy = headOn(S2[0], S2[3]);
-for(const [e, px] of [['n', S2[0]], ['h', S2[1]], ['s', S2[2]], ['z', sleepy], ['b', sleepy]]) add(`trang.d.e${e}`, px);   // vest: chưa có ảnh biểu cảm → dùng khung đứng
+for(const [e, px] of [['n', S2[0]], ['h', headOn(S2[0], S2[1])], ['s', headOn(S2[0], S2[2])], ['z', sleepy], ['b', sleepy]]) add(`trang.d.e${e}`, px);   // vest: chưa có ảnh biểu cảm → dùng khung đứng
 const up = (px, n) => px.map((_, i) => { const y = Math.floor(i/CW) + n; return y < CH ? px[y*CW + i % CW] : null; });
 add('trang.d.jump', up(S2[4], 3)); add('vest.d.jump', up(V[0], 3));
 

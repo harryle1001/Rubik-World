@@ -170,9 +170,10 @@ function zoneSprites(sp){
     sp.push({y, f:() => { bodyAt(f); rect('#e53935', x - 6, y - 1, 5, 2); rect('#e53935', x + 1, y - 1, 5, 2); }});
   }
   r = R.basket;
+  const flw = id => typeof V83F === 'object' && V83F.on && V83F.dat && !!V83F.dat[id];
   if(day && VB.x0 < r.x + r.w && VB.x1 > r.x){
     const hoop = [r.x + r.w/2, r.y + 26];
-    rect('#eee', hoop[0] - 14, hoop[1] - 18, 28, 14); rect('#e65100', hoop[0] - 7, hoop[1] - 4, 14, 2);
+    if(!flw('basket')){ rect('#eee', hoop[0] - 14, hoop[1] - 18, 28, 14); rect('#e65100', hoop[0] - 7, hoop[1] - 4, 14, 2); }
     for(let i=0;i<4;i++){
       const x = r.x + 40 + i*40 + Math.sin(t*.7 + i)*10, y = r.y + 120 + (i%2)*40, f = fakeAt(40 + i, x, y, 1, {moving:i%2 === 1, walk:t*5});
       sp.push({y, f:() => bodyAt(f)});
@@ -189,7 +190,7 @@ function zoneSprites(sp){
     }
   }
   r = R.bpad;
-  if(VB.x0 < r.x + r.w && VB.x1 > r.x) for(let i=0;i<3;i++){
+  if(!flw('bpad') && VB.x0 < r.x + r.w && VB.x1 > r.x) for(let i=0;i<3;i++){
     const cx = r.x + 90 + i*150, cy = r.y + 100, bob = Math.sin(t*1.3 + i)*3, inf = i === 2 ? .6 + .4*Math.abs(Math.sin(t*.3)) : 1;
     const cols = [['#ef4b4b','#ffd23f'],['#3d7bff','#f4f4f4'],['#2fbf71','#ff8a2b']][i];
     sp.push({y:cy + 10, f:() => {
@@ -201,7 +202,7 @@ function zoneSprites(sp){
     }});
   }
   r = R.art;
-  if(VB.x0 < r.x + r.w && VB.x1 > r.x) for(let i=0;i<4;i++){
+  if(!flw('art') && VB.x0 < r.x + r.w && VB.x1 > r.x) for(let i=0;i<4;i++){
     const ex = r.x + 32 + i*64, ey = r.y + 230, E = EASELS[i];
     sp.push({y:ey, f:() => {
       rect('#6d4c2e', ex - 2, ey - 44, 3, 44); rect('#6d4c2e', ex - 14, ey - 4, 3, 6); rect('#6d4c2e', ex + 12, ey - 4, 3, 6); ctx.strokeStyle = '#6d4c2e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex, ey - 40); ctx.lineTo(ex - 13, ey); ctx.moveTo(ex, ey - 40); ctx.lineTo(ex + 13, ey); ctx.stroke();

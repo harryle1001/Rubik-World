@@ -269,7 +269,7 @@ function drawCyclist(a){
   ctx.save(); ctx.translate(x, y); if(a.dir < 0) ctx.scale(-1, 1);
   drawFancyBike(0, 0, bk, accs, a.walk*1.3);
   if(accs.includes('carrier') && PET && PET.ride){ ctx.save(); ctx.translate(-9, -13); ctx.scale(.8, .8); drawPet(PET.kind, 0, 0, 1, realT*4, false); ctx.restore(); }
-  ctx.translate(-1, -8); const was = a.moving, wd = a.dir; a.moving = false; a.dir = 1; drawBody(a, false); a.moving = was; a.dir = wd;
+  ctx.translate(-1, -8); const was = a.moving, wd = a.dir, wf = a._v81f; a.moving = false; a.dir = 1; a._v81f = 'r'; drawBody(a, false); a.moving = was; a.dir = wd; a._v81f = wf;
   ctx.restore();
   if(accs.includes('speaker') && a.moving && Math.floor(realT*3) % 2){ ctx.fillStyle = '#ffd23f'; ctx.font = '10px monospace'; ctx.fillText('♪', x - 6, y - 40 - (realT*20 % 10)); }
 }
@@ -410,7 +410,7 @@ function openProfile(){
 }
 async function loadBoard(){
   const box = $('#pfBoard'); box.textContent = 'Đang tải bảng xếp hạng…';
-  const db = await cloudInit(); if(!db){ box.textContent = 'Bảng xếp hạng online cần mở trang trên claude.ai.'; return; }
+  const db = await cloudInit(); if(!db){ box.textContent = 'Bảng xếp hạng online cần kết nối mạng để tải dữ liệu.'; return; }
   try { const q = await db.collection('board').orderBy('tot', 'desc').limit(20).get(); box.innerHTML = ''; const ol = el('ol', {className:'board'}); q.docs.forEach(d => { const v = d.data() || {}; const li = el('li'); li.textContent = `${v.u || '?'} · Level ${v.lvl || 1} · ${v.tot || 0} EXP`; ol.appendChild(li); }); box.appendChild(ol); if(!q.docs.length) box.textContent = 'Chưa có ai trên bảng xếp hạng.'; }
   catch(e){ box.textContent = 'Chưa tải được bảng xếp hạng.'; }
 }

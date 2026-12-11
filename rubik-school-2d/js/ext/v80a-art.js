@@ -9,7 +9,24 @@
 // Không tốn thêm gì mỗi khung khi ô đã có cache. Ô mới: đổi màu từng dải 64 hàng, tối đa ~5 ms/khung (ảnh toàn cảnh lót bên dưới trong lúc chờ).
 // Atlas không tải được → giữ nguyên cách vẽ cũ. Tắt thử: ?nov80a · thống kê: V80A.ms/V80A.n = ms đổi màu trung bình mỗi ô.
 const V80A_MAP = /*ATLAS*/{"T":32,"ground":{"grass":[[0,0],[32,0],[64,0],[96,0]],"grassThu":[[128,0],[160,0],[192,0],[224,0]],"dirt":[[256,0],[288,0],[320,0],[352,0]],"sand":[[384,0],[416,0],[448,0],[480,0]],"stone":[[0,32],[32,32],[64,32],[96,32]],"wood":[[128,32],[160,32],[192,32],[224,32]],"snow":[[256,32],[288,32],[320,32],[352,32]],"water0":[[384,32],[416,32],[448,32],[480,32]],"water1":[[0,64],[32,64],[64,64],[96,64]],"water2":[[128,64],[160,64],[192,64],[224,64]],"water3":[[256,64],[288,64],[320,64],[352,64]]},"trans":{"grass-dirt":{"N":[0,96],"E":[32,96],"S":[64,96],"W":[96,96],"NE":[128,96],"NW":[160,96],"SE":[192,96],"SW":[224,96],"iNE":[256,96],"iNW":[288,96],"iSE":[320,96],"iSW":[352,96]},"grass-sand":{"N":[384,96],"E":[416,96],"S":[448,96],"W":[480,96],"NE":[0,128],"NW":[32,128],"SE":[64,128],"SW":[96,128],"iNE":[128,128],"iNW":[160,128],"iSE":[192,128],"iSW":[224,128]},"grass-water":{"N":[256,128],"E":[288,128],"S":[320,128],"W":[352,128],"NE":[384,128],"NW":[416,128],"SE":[448,128],"SW":[480,128],"iNE":[0,160],"iNW":[32,160],"iSE":[64,160],"iSW":[96,160]},"grass-stone":{"N":[128,160],"E":[160,160],"S":[192,160],"W":[224,160],"NE":[256,160],"NW":[288,160],"SE":[320,160],"SW":[352,160],"iNE":[384,160],"iNW":[416,160],"iSE":[448,160],"iSW":[480,160]}},"spr":{"tree_xuan_0":[0,192,48,64],"tree_xuan_1":[48,192,48,64],"pine_xuan":[96,192,40,64],"fruit_xuan":[144,192,48,64],"tree_ha_0":[192,192,48,64],"tree_ha_1":[240,192,48,64],"pine_ha":[288,192,40,64],"fruit_ha":[336,192,48,64],"tree_thu_0":[384,192,48,64],"tree_thu_1":[432,192,48,64],"pine_thu":[0,256,40,64],"fruit_thu":[48,256,48,64],"tree_dong_0":[96,256,48,64],"tree_dong_1":[144,256,48,64],"pine_dong":[192,256,40,64],"fruit_dong":[240,256,48,64],"bush_xuan":[288,256,32,32],"berry_xuan":[320,256,32,32],"tuft_xuan_0":[352,256,16,16],"tuft_xuan_1":[368,256,16,16],"tuft_xuan_2":[384,256,16,16],"bush_ha":[400,256,32,32],"berry_ha":[432,256,32,32],"tuft_ha_0":[464,256,16,16],"tuft_ha_1":[480,256,16,16],"tuft_ha_2":[496,256,16,16],"bush_thu":[0,320,32,32],"berry_thu":[32,320,32,32],"tuft_thu_0":[64,320,16,16],"tuft_thu_1":[80,320,16,16],"tuft_thu_2":[96,320,16,16],"bush_dong":[112,320,32,32],"berry_dong":[144,320,32,32],"tuft_dong_0":[176,320,16,16],"tuft_dong_1":[192,320,16,16],"tuft_dong_2":[208,320,16,16],"flower_0":[224,320,16,16],"flower_1":[240,320,16,16],"flower_2":[256,320,16,16],"flower_3":[272,320,16,16],"flower_4":[288,320,16,16],"flower_5":[304,320,16,16],"flower_6":[320,320,16,16],"flower_7":[336,320,16,16],"rock_0":[352,320,32,32],"rock_1":[384,320,32,32],"pebble_0":[416,320,16,16],"pebble_1":[432,320,16,16],"pebble_2":[448,320,16,16],"pebble_3":[464,320,16,16],"stump":[480,320,32,32],"mush_0":[0,352,16,16],"mush_1":[16,352,16,16],"mush_2":[32,352,16,16],"house_red":[48,352,98,104],"house_red_1":[160,352,98,104],"house_red_2":[272,352,98,104],"house_blue":[384,352,98,104],"house_blue_1":[0,464,98,104],"house_blue_2":[112,464,98,104],"house_green":[224,464,98,104],"house_green_1":[336,464,98,104],"house_green_2":[0,576,98,104],"house_orange":[112,576,98,104],"house_orange_1":[224,576,98,104],"house_orange_2":[336,576,98,104],"house_purple":[0,688,98,104],"house_purple_1":[112,688,98,104],"house_purple_2":[224,688,98,104],"shop_red":[336,688,98,104],"shop_blue":[0,800,98,104],"planter_xuan":[112,800,24,40],"planter_ha":[144,800,24,40],"planter_thu":[176,800,24,40],"planter_dong":[208,800,24,40],"shell_0":[240,800,16,16],"shell_1":[256,800,16,16],"reed_0":[272,800,16,24],"reed_1":[288,800,16,24],"fence_h":[304,800,32,32],"fence_post":[336,800,16,32],"bench":[352,800,48,32],"lamp":[400,800,16,56]},"RAMP":{"grass":["#2c5e3b","#3e8045","#5aa24d","#7fc25c","#b4e07a"],"grassThu":["#2c5e3b","#7d8a3a","#a8a64a","#f4c04e","#f2dfac"],"dirt":["#5a3b2e","#84553a","#b07a4c","#d3a46a"],"sand":["#b07a4c","#e6c98a","#f2dfac","#fbf1d3"],"stone":["#84553a","#b07a4c","#e6c98a","#f2dfac"],"wood":["#5a3b2e","#84553a","#b07a4c","#d3a46a"],"snow":["#9aa2b8","#c8cedd","#e4ecf4","#ffffff"],"water":["#1f4f8f","#2f74c0","#4aa3e0","#8fd3f4"]},"BASE":{"grass":2,"grassThu":2,"dirt":2,"sand":2,"stone":2,"wood":2,"snow":2,"water":2},"PAL":["#1f2433","#2c5e3b","#3e8045","#5aa24d","#7fc25c","#b4e07a","#7d8a3a","#a8a64a","#5a3b2e","#84553a","#b07a4c","#d3a46a","#e6c98a","#f2dfac","#fbf1d3","#4a5066","#6e7690","#9aa2b8","#c8cedd","#e4ecf4","#ffffff","#1f4f8f","#2f74c0","#4aa3e0","#8fd3f4","#c75b2c","#e8913a","#f4c04e","#d8483e","#ff9fc0","#8b5fc0","#6b2f4a"]}/*ATLAS*/;
-const V80A = {ok:false, img:null, lut:null, near:null, tex:{}, pal:null, palU:null, rampU:null, lv:null, n:0, ms:0, hold:false, defer:false, newJob:null, jobs:new Map(), spent:0, budget:3, why:''};
+const V80A = {ok:false, img:null, lut:null, near:null, tex:{}, pal:null, palU:null, rampU:null, lv:null, n:0, ms:0, hold:false, defer:false, newJob:null, jobs:new Map(), rwPool:[], spent:0, budget:3, why:''};
+function v80aGetRw(S){
+  if(S.rg) return S.rg;
+  const W = S.W, H = S.H; let c = null;
+  if(W <= 512 && H <= 512 && V80A.rwPool.length) c = V80A.rwPool.pop();
+  if(!c){ c = document.createElement('canvas'); c.width = Math.max(512, W); c.height = Math.max(512, H); }
+  else if(c.width < W || c.height < H){ c.width = Math.max(c.width, W); c.height = Math.max(c.height, H); }
+  const rg = c.getContext('2d', {willReadFrequently:true});
+  rg.setTransform(1, 0, 0, 1, 0, 0); rg.clearRect(0, 0, W, H);
+  rg.drawImage(S.g.canvas, S.px0, S.py0, W, H, 0, 0, W, H);
+  S.rw = c; return (S.rg = rg);
+}
+function v80aDropRw(S, commit){
+  if(!S || !S.rw) return;
+  if(commit){ const M = S.g.getTransform(); S.g.setTransform(1, 0, 0, 1, 0, 0); S.g.clearRect(S.px0, S.py0, S.W, S.H); S.g.drawImage(S.rw, 0, 0, S.W, S.H, S.px0, S.py0, S.W, S.H); S.g.setTransform(M); }
+  if(S.rw.width <= 512 && S.rw.height <= 512 && V80A.rwPool.length < 12) V80A.rwPool.push(S.rw);
+  S.rw = null; S.rg = null;
+}
 const V80A_ROADC = ['#e6d5ab', '#efe2be', '#c3a874', '#c9c4b8', '#ece8e0', '#f4f2ec'];
 // chất liệu: số lớn hơn = "nằm trên" (được viền khi giáp chất liệu nhỏ hơn)
 const V80A_OTHER = 0, V80A_WATER = 1, V80A_STONE = 2, V80A_SAND = 3, V80A_DIRT = 4, V80A_SNOW = 5, V80A_GRASS = 6;
@@ -52,6 +69,7 @@ function v80aBuildTex(){
         const k = ramp.indexOf(hx); t[y*32 + x] = k < 0 ? 0 : k - base; }
       return t; }); });
   v80aBuildProf(D, c.width);
+  c.width = c.height = 1;
 }
 // độ rủ (0–3px) của mép cỏ theo từng cột, đọc từ ô chuyển tiếp "N" của atlas (cỏ↔đất/cát/nước/đá)
 function v80aBuildProf(D, cw){
@@ -90,8 +108,8 @@ function v80aRefs(){ const se = S(), key = season; if(V80A.refK === key) return 
   V80A.ref = [0, L(se.sea), 160, L(se.sand), 128, 214, L(se.grass)]; V80A.refK = key; return V80A.ref; }
 // xử lý hàng [S.y, S.y + rows): đọc thêm 1 hàng trên/dưới để vẽ viền đúng ở mép dải
 function v80aStrip(S, rows){
-  const t0 = performance.now(), g = S.g, W = S.W, y0 = S.y, y1 = Math.min(S.H, y0 + rows), ra = Math.max(0, y0 - 12), rb = Math.min(S.H, y1 + 12), RH = rb - ra, N = W*RH;
-  const im = g.getImageData(S.px0, S.py0 + ra, W, RH), u = new Uint32Array(im.data.buffer);
+  const t0 = performance.now(), W = S.W, y0 = S.y, y1 = Math.min(S.H, y0 + rows), ra = Math.max(0, y0 - 12), rb = Math.min(S.H, y1 + 12), RH = rb - ra, N = W*RH;
+  const rg = v80aGetRw(S), im = rg.getImageData(0, ra, W, RH), u = new Uint32Array(im.data.buffer);
   if(!V80A.lv || V80A.lv.length < N) V80A.lv = new Uint16Array(Math.max(N, 512*72));
   const lv = V80A.lv, lut = V80A.lut; for(let i = 0; i < N; i++){ const p = u[i]; lv[i] = lut[((p & 0xf8) << 7) | ((p >> 6) & 0x3e0) | ((p >> 19) & 31)]; }
   let lvx = lv; if(S.a >= .4 && S.WZ){   // chỉ uốn ở ô có nước (biển, hồ); đường mòn hẹp giữa đảo giữ nguyên
@@ -142,10 +160,10 @@ function v80aStrip(S, rows){
       const n = ns[m]; k = k < 1 ? (dl < -z*2 ? 0 : 1) : k > n - 1 ? n - 1 : k; u[i] = ramps[m][k]; }
   }
   // ghi lại đúng các hàng của dải (không ghi đè hàng đệm)
-  g.putImageData(im, S.px0, S.py0 + ra, 0, y0 - ra, W, y1 - y0);
+  rg.putImageData(im, 0, ra, 0, y0 - ra, W, y1 - y0);
   S.y = y1; V80A.ms += performance.now() - t0; return S.y >= S.H;
 }
-function v80aRemap(g, x0, y0, w, h, lod){ const S = v80aPrep(g, x0, y0, w, h, lod); if(!S) return; while(!v80aStrip(S, 128)); V80A.n++; }
+function v80aRemap(g, x0, y0, w, h, lod){ const S = v80aPrep(g, x0, y0, w, h, lod); if(!S) return; try { while(!v80aStrip(S, 128)); V80A.n++; v80aDropRw(S, true); } finally { v80aDropRw(S, false); } }
 
 // ---------- v81: ranh giới cỏ/cát/nước lượn tự nhiên (uốn nền) ----------
 // Mép thẳng như kẻ thước (bờ biển, bãi cát, mép cỏ) → mỗi điểm cỏ/cát/nước lấy chất liệu ở vị trí lệch theo sóng nhiễu của toạ độ thế giới
@@ -226,7 +244,7 @@ function v80aPaintWrap(p0){
     let S = null, it = null;
     try { S = v80aPrep(g, x0, y0, w, h, lod); it = v80aItems(held, ks, x0, y0, w, h, lod, season); } catch(e){ if(!V80A.warned){ V80A.warned = 1; console.warn('v80a prep', e); } }
     if(V80A.defer && S){ S.it = it; V80A.newJob = S; return; }
-    try { if(S){ while(!v80aStrip(S, 128)); V80A.n++; } } catch(e){ if(!V80A.warned2){ V80A.warned2 = 1; console.warn('v80a remap', e); } }
+    try { if(S){ while(!v80aStrip(S, 128)); V80A.n++; v80aDropRw(S, true); } } catch(e){ v80aDropRw(S, false); if(!V80A.warned2){ V80A.warned2 = 1; console.warn('v80a remap', e); } }
     try { v80aProps(g, S ? it.concat(S.extra).sort((p, q) => p[0] - q[0]) : it); } catch(e){}
   };
 }
@@ -239,20 +257,20 @@ function v80aRun(J){
   } catch(e){ J.done = true; if(!V80A.warned3){ V80A.warned3 = 1; console.warn('v80a run', e); } }
 }
 // mọi chỗ xoá cache ô nền (đổi mùa, nạp ảnh, dựng lại đường…) cũng bỏ các ô đang làm dở
-function v80aHookMaps(){ [V46T.L0, V46T.L1].forEach(m => { if(!m || m._v80a) return; m._v80a = 1; m.clear = function(){ V80A.jobs.clear(); return Map.prototype.clear.call(this); }; }); }
+function v80aHookMaps(){ [V46T.L0, V46T.L1].forEach(m => { if(!m || m._v80a) return; m._v80a = 1; m.clear = function(){ for(const J of V80A.jobs.values()) v80aDropRw(J, false); V80A.jobs.clear(); return Map.prototype.clear.call(this); }; }); }
 function v80aTileWrap(t0){
   return function(lod, i, j){
     if(!V80A.ok) return t0.apply(this, arguments);
     v80aHookMaps(); const key = lod + '|' + i + ',' + j, M = lod ? V46T.L1 : V46T.L0;
     let J = V80A.jobs.get(key);
-    if(J && (J.map !== M || J.se !== season)){ V80A.jobs.delete(key); J = null; }
+    if(J && (J.map !== M || J.se !== season)){ v80aDropRw(J, false); V80A.jobs.delete(key); J = null; }
     if(J){ v80aRun(J); if(!J.done) return null; V80A.jobs.delete(key); M.set(i + ',' + j, J.c); return J.c; }
     V80A.defer = true; V80A.newJob = null; let c;
     try { c = t0.apply(this, arguments); } finally { V80A.defer = false; }
     const N = V80A.newJob; V80A.newJob = null; if(!c || !N || N.g.canvas !== c) return c;   // ô có sẵn trong cache
     N.c = c; N.map = M; N.ij = i + ',' + j; N.se = season; M.delete(i + ',' + j); v80aRun(N);
     if(N.done){ M.set(i + ',' + j, c); return c; }
-    V80A.jobs.set(key, N); while(V80A.jobs.size > 10) V80A.jobs.delete(V80A.jobs.keys().next().value);
+    V80A.jobs.set(key, N); while(V80A.jobs.size > 10){ const fk = V80A.jobs.keys().next().value; v80aDropRw(V80A.jobs.get(fk), false); V80A.jobs.delete(fk); }
     return null;
   };
 }
@@ -260,7 +278,7 @@ function v80aTileWrap(t0){
 function v80aIdle(dl){
   try {
     if(V80A.ok && V80A.jobs.size){ for(const [key, J] of V80A.jobs){ const M = J.lod ? V46T.L1 : V46T.L0;
-        if(J.map !== M || J.se !== season){ V80A.jobs.delete(key); continue; }
+        if(J.map !== M || J.se !== season){ v80aDropRw(J, false); V80A.jobs.delete(key); continue; }
         while(!J.done && dl.timeRemaining() > 3){ if(v80aStrip(J, 64)) v80aFinish(J); }
         if(J.done){ V80A.jobs.delete(key); M.set(J.ij, J.c); }
         if(dl.timeRemaining() <= 3) break; } }
@@ -268,7 +286,7 @@ function v80aIdle(dl){
   v80aIdleArm();
 }
 function v80aIdleArm(){ if(typeof requestIdleCallback === 'function') requestIdleCallback(v80aIdle, {timeout:400}); else setTimeout(() => v80aIdle({timeRemaining:() => 6}), 60); }
-function v80aFinish(J){ const M = J.g.getTransform(); J.g.setTransform(J.M[0], J.M[1], J.M[2], J.M[3], J.M[4], J.M[5]); v80aProps(J.g, (J.it || []).concat(J.extra).sort((p, q) => p[0] - q[0])); J.g.setTransform(M); J.done = true; V80A.n++; }
+function v80aFinish(J){ v80aDropRw(J, true); const M = J.g.getTransform(); J.g.setTransform(J.M[0], J.M[1], J.M[2], J.M[3], J.M[4], J.M[5]); v80aProps(J.g, (J.it || []).concat(J.extra).sort((p, q) => p[0] - q[0])); J.g.setTransform(M); J.done = true; V80A.n++; }
 // cây cũ trong các khu (drawTree / drawPine của map.js, ảnh CC0 của v64s/v65c) → cây atlas cùng nét
 function v80aTreeHook(){
   if(typeof drawTree === 'function'){ const t0 = drawTree; drawTree = function(t, i){ if(!V80A.ok) return t0.apply(this, arguments);

@@ -12,6 +12,7 @@ function v46ZoneStatic(z){
   if(V46SCHOOL[id]){ try { drawBuildings(); } catch(e){} }
   try { v20Soft(); } catch(e){} try { v20Rooms(); } catch(e){}
   if(V46SCHOOL[id]){ try { drawCameras(); } catch(e){} }
+  if(typeof v83fZoneStatic === 'function'){ try { v83fZoneStatic(z); } catch(e){} }
 }
 const V46ZC = {};
 function v46ZoneCache(z, force){
@@ -26,8 +27,8 @@ function v46ZoneCache(z, force){
 // draw the content of one zone in OLD coordinates (caller has set the transform and VB)
 function v46ZoneContent(z, dt, withLife){
   const id = z.id;
-  if(withLife){ const c = V46ZC[z.id]; if(c){ ctx.drawImage(c.cv, z.e.x0, z.e.y0); V46.seen.push(z); } else v46ZoneStatic(z); }
-  else v46ZoneStatic(z);
+  if(withLife){ const c = V46ZC[z.id]; if(c){ c.seenT = realT; ctx.drawImage(c.cv, z.e.x0, z.e.y0); V46.seen.push(z); } else v46ZoneStatic(z); }
+  else { const c = V46ZC[z.id]; if(c) ctx.drawImage(c.cv, z.e.x0, z.e.y0); else v46ZoneStatic(z); }
   if(cracks.length){ ctx.strokeStyle = '#2a1e14'; ctx.lineWidth = 3; cracks.forEach(c => { ctx.beginPath(); c.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }); }
   if(z.o.y < 0){ try { drawNorthDyn(); } catch(e){} }
   if(z.o.x >= 2636 && z.o.y >= 0){ try { drawForestDyn(); } catch(e){} }
@@ -43,9 +44,9 @@ function v46ZoneContent(z, dt, withLife){
   if(!far){ try { extSprites(sp); } catch(e){ console.warn('v46 sprites', e); } }
   sp.sort((p, q) => p.y - q.y); sp.forEach(s => { try { s.f(); } catch(e){} });
 }
-// refresh the cached zones in turns: close up ~8×/s, far away ~1×/s
+// refresh the cached zones in turns: slow cadence when static, faster during concerts
 function v46ZoneCaches(){
-  const list = V46.seen, near = cam.z >= .8, age = near ? .12 : .9; let n = near ? 2 : 1;
+  const list = V46.seen, near = cam.z >= .8, age = near ? (typeof concert !== 'undefined' && concert ? .382 : 4.236) : 6.854; let n = 1;
   list.sort((a, b) => V46ZC[a.id].t - V46ZC[b.id].t).forEach(z => { if(n > 0 && realT - V46ZC[z.id].t > age){ n--; v46ZoneCache(z, true); } });
 }
 function v46ZonePass(z, VBn, dt){
@@ -124,7 +125,6 @@ function v46OverviewBuildings(g){
 }
 function v46View(){ return {x0:cam.x - cw/cam.z/2 - 140, x1:cam.x + cw/cam.z/2 + 140, y0:cam.y - ch/cam.z/2 - 160, y1:cam.y + ch/cam.z/2 + 180}; }
 function v46Render(dt){
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#0a0f22'; ctx.fillRect(0, 0, cw, ch);
   const sh = (shake > 0 && !RM.matches) ? shake*7 : 0, ox = rnd(-sh, sh), oy = rnd(-sh, sh);
   ctx.setTransform(DPR*cam.z, 0, 0, DPR*cam.z, Math.round(DPR*(cw/2 - cam.x*cam.z + ox)), Math.round(DPR*(ch/2 - cam.y*cam.z + oy)));
   ctx.imageSmoothingEnabled = false;

@@ -1,0 +1,18 @@
+{
+  "cw": 24,
+  "ch": 40,
+  "cols": 5,
+  "rows": 4,
+  "sheets": [
+    "hs-nam",
+    "hs-nu",
+    "thay",
+    "co",
+    "bao-ve",
+    "ban-hang",
+    "nong-dan",
+    "ngu-dan",
+    "hlv",
+    "nghe-si"
+  ]
+}

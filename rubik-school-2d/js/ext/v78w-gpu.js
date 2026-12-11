@@ -253,12 +253,12 @@ function v78wSize(){
 function v78wMask(){
   const S5 = typeof V55S === 'object' && V55S.on, X0 = S5 ? V55S.X0 : 0, Y0 = S5 ? V55S.Y0 : 0, SZ = S5 ? Math.max(V55S.X1 - X0, V55S.Y1 - Y0) : V46L.W;
   const key = season + '|' + (V46.Z ? V46.Z.length : 0) + '|' + X0 + '|' + SZ + '|' + V46L.CX; if(key === V78W.maskKey) return; V78W.maskKey = key; V78W.mk = [X0, Y0, 1/SZ];
-  const N = 2048, k = N/SZ, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+  const N = 1024, k = N/SZ, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
   g.setTransform(k, 0, 0, k, -X0*k, -Y0*k);
   g.fillStyle = '#fff'; g.fillRect(X0, Y0, SZ, SZ); g.fillStyle = '#000'; g.beginPath(); g.arc(V46L.CX, V46L.CY, V46L.ISLAND - 60, 0, Math.PI*2); g.fill();
   g.fillStyle = '#fff'; ['harbor', 'pond', 'lake', 'lotus', 'pool', 'zen', 'botanic', 'garden', 'picnic'].forEach(id => { const z = V46.ZI[id]; if(!z) return; const r = z.n; g.fillRect(r.x0 - 20, r.y0 - 20, r.x1 - r.x0 + 40, r.y1 - r.y0 + 40); });
-  const d = g.getImageData(0, 0, N, N).data, r8 = new Uint8Array(N*N); for(let i = 0; i < N*N; i++) r8[i] = d[i*4];
-  const gl = V78W.gl; gl.bindTexture(gl.TEXTURE_2D, V78W.T.mask); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, N, N, 0, gl.RED, gl.UNSIGNED_BYTE, r8);
+  const gl = V78W.gl; gl.bindTexture(gl.TEXTURE_2D, V78W.T.mask); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  c.width = c.height = 1;
 }
 // lưới tán cây (cây/bụi/hoa đã nướng sẵn trong nền đảo — V46T.deco), ô 512
 function v78wTreeGrid(){
@@ -353,8 +353,11 @@ function v78wDraw(dt){
   const lf = V78W.rm ? E.life.map((v, i) => i === 0 ? v*.6 : 0) : E.life; gl.uniform4f(u.uLife, lf[0], lf[1], lf[2], lf[3]);
   const wa = (realT*.013) % 6.283; gl.uniform2f(u.uWind, 6 + E.wind*14, 3 + Math.sin(wa)*2);
   v78wBirds(dt, V, !V78W.rm && E.day > .6 && !E.rain && !E.fog && cam.z > .35);
-  const bz = new Float32Array(24); V78W.birds.forEach((b, i) => { if(i < 6){ bz[i*4] = b.x; bz[i*4 + 1] = b.y; bz[i*4 + 3] = b.s; } }); gl.uniform4fv(u.uBird, bz);
-  const zz = new Float32Array(24), za = new Float32Array(24); V78W.zoneOrder.forEach((id, i) => { const q = V78W.zones[id]; if(i > 5) return;
+  const bz = V78W._bz || (V78W._bz = new Float32Array(24)); bz.fill(0);
+  V78W.birds.forEach((b, i) => { if(i < 6){ bz[i*4] = b.x; bz[i*4 + 1] = b.y; bz[i*4 + 3] = b.s; } }); gl.uniform4fv(u.uBird, bz);
+  const zz = V78W._zz || (V78W._zz = new Float32Array(24)), za = V78W._za || (V78W._za = new Float32Array(24));
+  zz.fill(0); za.fill(0);
+  V78W.zoneOrder.forEach((id, i) => { const q = V78W.zones[id]; if(i > 5) return;
     zz.set([q.cx, q.cy, q.r0, q.r1], i*4); za.set([q.am, q.ah, 1 - q.k, 0], i*4); }); gl.uniform4fv(u.uZ, zz); gl.uniform4fv(u.uZa, za);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   // 4. đèn đêm toả sáng mềm

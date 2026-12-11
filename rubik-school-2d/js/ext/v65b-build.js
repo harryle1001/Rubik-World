@@ -91,35 +91,37 @@ const V65B_SPR = {
     L.push(v65bLampS(r.x - 16, r.y + r.h + 10), v65bLampS(r.x + r.w + 16, r.y + r.h + 10));
     return L; },
   basket:r => [
-    // cột rổ + bảng + vành (khớp vị trí rổ cũ, bóng bay vào đúng vành)
-    v65bS('hoop', r.x + r.w/2 - 22, r.y - 14, 44, 52, (g, w, h) => { const cx = w/2; g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(cx - 10, 26, 20, 4);
-      g.fillStyle = V65B_O; g.fillRect(cx - 3, 0, 6, 28); g.fillStyle = '#9aa3ab'; g.fillRect(cx - 1, 1, 2, 26);
-      g.fillStyle = V65B_O; g.fillRect(cx - 18, 14, 36, 22); g.fillStyle = '#f4f6f6'; g.fillRect(cx - 16, 16, 32, 18); g.strokeStyle = '#ef4b4b'; g.lineWidth = 2; g.strokeRect(cx - 7, 24, 14, 9);
-      g.fillStyle = V65B_O; g.fillRect(cx - 10, 37, 20, 5); g.fillStyle = '#ff7a1a'; g.fillRect(cx - 9, 38, 18, 3);
-      g.strokeStyle = '#ffffff'; g.lineWidth = 1; for(let k = 0; k < 4; k++){ g.beginPath(); g.moveTo(cx - 8 + k*5, 41); g.lineTo(cx - 6 + k*4, 50); g.stroke(); } }, {base:r.y + 12}),
+    ...((typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.basket) ? [] : [
+      v65bS('hoop', r.x + r.w/2 - 22, r.y - 14, 44, 52, (g, w, h) => { const cx = w/2; g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(cx - 10, 26, 20, 4);
+        g.fillStyle = V65B_O; g.fillRect(cx - 3, 0, 6, 28); g.fillStyle = '#9aa3ab'; g.fillRect(cx - 1, 1, 2, 26);
+        g.fillStyle = V65B_O; g.fillRect(cx - 18, 14, 36, 22); g.fillStyle = '#f4f6f6'; g.fillRect(cx - 16, 16, 32, 18); g.strokeStyle = '#ef4b4b'; g.lineWidth = 2; g.strokeRect(cx - 7, 24, 14, 9);
+        g.fillStyle = V65B_O; g.fillRect(cx - 10, 37, 20, 5); g.fillStyle = '#ff7a1a'; g.fillRect(cx - 9, 38, 18, 3);
+        g.strokeStyle = '#ffffff'; g.lineWidth = 1; for(let k = 0; k < 4; k++){ g.beginPath(); g.moveTo(cx - 8 + k*5, 41); g.lineTo(cx - 6 + k*4, 50); g.stroke(); } }, {base:r.y + 12})
+    ]),
     v65bLampS(r.x - 8, r.y + 40), v65bLampS(r.x + r.w + 8, r.y + 40)
   ],
   skate:r => [
-    // thanh trượt (rail) thấp
-    v65bS('rail', r.x + 116, r.y + 186, 68, 26, (g, w, h) => { g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(4, h - 4, w - 8, 4); [6, w - 12].forEach(x => { g.fillStyle = V65B_O; g.fillRect(x, 8, 6, h - 10); g.fillStyle = '#c9ced3'; g.fillRect(x + 2, 9, 2, h - 14); }); g.fillStyle = V65B_O; g.fillRect(0, 4, w, 7); g.fillStyle = '#ffd23f'; g.fillRect(1, 5, w - 2, 4); g.fillStyle = '#fff3a8'; g.fillRect(1, 5, w - 2, 1); }),
+    ...((typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.skate) ? [] : [
+      v65bS('rail', r.x + 116, r.y + 186, 68, 26, (g, w, h) => { g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(4, h - 4, w - 8, 4); [6, w - 12].forEach(x => { g.fillStyle = V65B_O; g.fillRect(x, 8, 6, h - 10); g.fillStyle = '#c9ced3'; g.fillRect(x + 2, 9, 2, h - 14); }); g.fillStyle = V65B_O; g.fillRect(0, 4, w, 7); g.fillStyle = '#ffd23f'; g.fillRect(1, 5, w - 2, 4); g.fillStyle = '#fff3a8'; g.fillRect(1, 5, w - 2, 1); })
+    ]),
     v65bLampS(r.x - 8, r.y + 130), v65bLampS(r.x + r.w + 8, r.y + 130)
   ],
   patin:r => [v65bLampS(r.x + 10, r.y + 64), v65bLampS(r.x + r.w - 10, r.y + 64)],
   ski:r => {
-    const L = [];
-    // thông phủ tuyết dọc hai mép (đúng chỗ thông cũ)
-    for(let k = 0; k < 9; k++){ const x = r.x + 30 + (k % 2)*(r.w - 60), y = r.y + 50 + k*50; L.push(v65bS('pine' + k, x - 22, y - 58, 44, 62, (g, w, h) => { g.fillStyle = 'rgba(60,90,120,.2)'; g.beginPath(); g.ellipse(w/2, h - 3, 16, 4, 0, 0, 7); g.fill();
-      if(V64S.img.TS){ g.drawImage(V64S.img.TS, (k % 2)*192 + 36, 0, 120, 182, 2, 0, 40, 60); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0, 0, w, 44); g.globalCompositeOperation = 'source-over'; } else v64sT(g, 'N', 8, 0, 6, 0, 2, 2, 1); })); }
-    // ga cáp treo dưới + trên
+    const L = [], flw = typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.ski;
     const hut = (k, x, y, roofC) => v65bS(k, x - 20, y - 40, 40, 42, (g, w, h) => { g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(2, h - 4, w - 4, 4); v65bBox(g, 4, 16, w - 8, h - 20, '#b97a45', V65B_WO); g.fillStyle = '#9fd4ee'; g.fillRect(10, 22, 10, 8); g.fillStyle = V65B_WO; g.fillRect(24, 22, 8, h - 26);
       g.fillStyle = V65B_O; g.beginPath(); g.moveTo(-1, 18); g.lineTo(w/2, 0); g.lineTo(w + 1, 18); g.fill(); g.fillStyle = roofC; g.beginPath(); g.moveTo(3, 16); g.lineTo(w/2, 3); g.lineTo(w - 3, 16); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(8, 12); g.lineTo(w/2, 3); g.lineTo(w - 8, 12); g.fill(); });
-    L.push(hut('hutB', r.x + 70, r.y + r.h - 6, '#c9433c'), hut('hutT', r.x + 90, r.y + 34, '#3d7bff'));
-    // nhà gỗ nghỉ chân (mái NA phủ tuyết) + người tuyết + lều tuyết
-    L.push(v65bS('lodge', r.x + r.w - 166, r.y + r.h - 110, 132, 108, (g, w, h) => { g.fillStyle = 'rgba(60,90,120,.22)'; g.fillRect(6, h - 8, w - 12, 8); const H = v64sHouse(g, 0, 2, 4, 4, 2, 1, [2]);
-      g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(0, 4, w, (H.wallY - 4)*.5); g.globalCompositeOperation = 'source-over'; v64sBoard(g, w/2, H.wallY - 30, '☕ Nhà gỗ'); }, {light:[[r.x + r.w - 100, r.y + r.h - 20, 90]]}));
-    L.push(v65bS('snowman', r.x + 104, r.y + r.h - 44, 30, 42, (g, w, h) => { const cx = w/2; g.fillStyle = 'rgba(60,90,120,.2)'; g.fillRect(4, h - 4, w - 8, 4); v65bEll(g, cx, h - 12, 12, 10, V65B_O); v65bEll(g, cx, h - 12, 10, 8, '#ffffff'); v65bEll(g, cx, h - 28, 8, 7, V65B_O); v65bEll(g, cx, h - 28, 6.5, 5.5, '#ffffff');
-      g.fillStyle = V65B_O; g.fillRect(cx - 3, h - 31, 2, 2); g.fillRect(cx + 2, h - 31, 2, 2); g.fillStyle = '#ff8a2b'; g.fillRect(cx, h - 28, 5, 2); g.fillStyle = '#ef4b4b'; g.fillRect(cx - 7, h - 22, 14, 3); g.fillStyle = V65B_O; g.fillRect(cx - 6, h - 40, 12, 3); g.fillRect(cx - 4, h - 46, 8, 7); }));
-    L.push(v65bS('igloo', r.x + r.w - 230, r.y + r.h - 52, 56, 50, (g, w, h) => { g.fillStyle = 'rgba(60,90,120,.2)'; g.fillRect(2, h - 4, w - 4, 4); v64sP(g, 'H', 0, 11*16, 48, 48, 4, 0, 1, 48, 48); }));
+    L.push(hut('hutB', r.x + 70, r.y + r.h - 6, '#c9433c'));
+    if(!flw){
+      for(let k = 0; k < 9; k++){ const x = r.x + 30 + (k % 2)*(r.w - 60), y = r.y + 50 + k*50; L.push(v65bS('pine' + k, x - 22, y - 58, 44, 62, (g, w, h) => { g.fillStyle = 'rgba(60,90,120,.2)'; g.beginPath(); g.ellipse(w/2, h - 3, 16, 4, 0, 0, 7); g.fill();
+        if(V64S.img.TS){ g.drawImage(V64S.img.TS, (k % 2)*192 + 36, 0, 120, 182, 2, 0, 40, 60); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0, 0, w, 44); g.globalCompositeOperation = 'source-over'; } else v64sT(g, 'N', 8, 0, 6, 0, 2, 2, 1); })); }
+      L.push(hut('hutT', r.x + 90, r.y + 34, '#3d7bff'));
+      L.push(v65bS('lodge', r.x + r.w - 166, r.y + r.h - 110, 132, 108, (g, w, h) => { g.fillStyle = 'rgba(60,90,120,.22)'; g.fillRect(6, h - 8, w - 12, 8); const H = v64sHouse(g, 0, 2, 4, 4, 2, 1, [2]);
+        g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(0, 4, w, (H.wallY - 4)*.5); g.globalCompositeOperation = 'source-over'; v64sBoard(g, w/2, H.wallY - 30, '☕ Nhà gỗ'); }, {light:[[r.x + r.w - 100, r.y + r.h - 20, 90]]}));
+      L.push(v65bS('snowman', r.x + 104, r.y + r.h - 44, 30, 42, (g, w, h) => { const cx = w/2; g.fillStyle = 'rgba(60,90,120,.2)'; g.fillRect(4, h - 4, w - 8, 4); v65bEll(g, cx, h - 12, 12, 10, V65B_O); v65bEll(g, cx, h - 12, 10, 8, '#ffffff'); v65bEll(g, cx, h - 28, 8, 7, V65B_O); v65bEll(g, cx, h - 28, 6.5, 5.5, '#ffffff');
+        g.fillStyle = V65B_O; g.fillRect(cx - 3, h - 31, 2, 2); g.fillRect(cx + 2, h - 31, 2, 2); g.fillStyle = '#ff8a2b'; g.fillRect(cx, h - 28, 5, 2); g.fillStyle = '#ef4b4b'; g.fillRect(cx - 7, h - 22, 14, 3); g.fillStyle = V65B_O; g.fillRect(cx - 6, h - 40, 12, 3); g.fillRect(cx - 4, h - 46, 8, 7); }));
+      L.push(v65bS('igloo', r.x + r.w - 230, r.y + r.h - 52, 56, 50, (g, w, h) => { g.fillStyle = 'rgba(60,90,120,.2)'; g.fillRect(2, h - 4, w - 4, 4); v64sP(g, 'H', 0, 11*16, 48, 48, 4, 0, 1, 48, 48); }));
+    }
     return L; },
   kart:r => {
     const L = [], cx = r.x + 640, s0 = KART_WORLD[0];

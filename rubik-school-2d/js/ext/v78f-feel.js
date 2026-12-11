@@ -238,7 +238,7 @@ function v78fTitleShow(){
         <button type="button" class="v78ft-b" data-v="story">Cốt truyện</button>
         <button type="button" class="v78ft-b" data-v="free">Thế giới tự do</button>
         <button type="button" class="v78ft-b ghost" data-v="set">Cài đặt</button></nav></div>
-    <button type="button" class="v78ft-skip" data-v="go" aria-label="Bỏ qua màn hình tiêu đề">Bỏ qua ›</button>
+    <button type="button" class="v78ft-skip" data-v="skip" aria-label="Bỏ qua màn hình tiêu đề">Bỏ qua ›</button>
     <section class="v78ft-set" hidden aria-label="Cài đặt nhanh"><h2>Cài đặt</h2>${v78fSetHtml('t')}<button type="button" class="v78ft-b go" data-v="setdone">Xong</button></section>`;
   document.body.appendChild(d);
   const T = V78F.title = {el:d, cv:d.querySelector('canvas'), on:true, rm:v78fRM()}; T.g = T.cv.getContext('2d'); T.g.imageSmoothingEnabled = false;
@@ -262,7 +262,7 @@ function v78fTitlePick(v){
   const d = V78F.title && V78F.title.el; if(!d) return;
   if(v === 'set'){ v78fSfx('open'); d.classList.add('setting'); d.querySelector('.v78ft-set').hidden = false; v78fSetSync(); const b = d.querySelector('.v78ft-set button'); try { b && b.focus({preventScroll:true}); } catch(e){} return; }
   if(v === 'setdone'){ v78fSfx('close'); d.classList.remove('setting'); d.querySelector('.v78ft-set').hidden = true; return; }
-  v78fSfx('ok'); v78fVibrate('ok'); V78F.want = v === 'go' ? null : v;
+  v78fSfx('ok'); v78fVibrate('ok'); V78F.want = (v === 'go' || v === 'skip') ? null : v;
   try { window.dispatchEvent(new CustomEvent('v78:title', {detail:{choice:v}})); } catch(e){}
   v78fTitleHide(); if(typeof PROF !== 'undefined' && PROF) v78fAfterEnter();
 }

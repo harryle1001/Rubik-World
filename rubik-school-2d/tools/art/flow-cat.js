@@ -15,12 +15,20 @@ function snap(img, P, ox, oy){
   }
   return { w: nw, h: nh, px };
 }
-// nền = màu hay gặp nhất; điểm gần nền → trống
+// nền = màu hay gặp nhất; chỉ xóa nền nối thông từ viền ngoài ảnh (không đục thủng lòng trắng mắt/cổ áo)
 function clearBg(s){
   const cnt = new Map(); for(const p of s.px){ const k = (p[0] >> 3) << 10 | (p[1] >> 3) << 5 | p[2] >> 3; cnt.set(k, (cnt.get(k) || 0) + 1); }
   const top = [...cnt].sort((a, b) => b[1] - a[1])[0][0], bg = [(top >> 10 & 31)*8 + 4, (top >> 5 & 31)*8 + 4, (top & 31)*8 + 4];
   const dist = p => Math.hypot(p[0] - bg[0], p[1] - bg[1], p[2] - bg[2]);
-  s.px = s.px.map(p => dist(p) < 40 ? null : p); s.bg = bg; s.dist = dist; return s;
+  const w = s.w, h = s.h, vis = new Uint8Array(w*h), q = [];
+  const push = i => { if(!vis[i] && dist(s.px[i]) < 40){ vis[i] = 1; q.push(i); } };
+  for(let x = 0; x < w; x++){ push(x); push((h - 1)*w + x); }
+  for(let y = 1; y < h - 1; y++){ push(y*w); push(y*w + w - 1); }
+  for(let k = 0; k < q.length; k++){
+    const i = q[k], x = i % w, y = (i / w) | 0;
+    if(x > 0) push(i - 1); if(x + 1 < w) push(i + 1); if(y > 0) push(i - w); if(y + 1 < h) push(i + w);
+  }
+  s.px = s.px.map((p, i) => vis[i] ? null : p); s.bg = bg; s.dist = dist; return s;
 }
 // tách người theo lưới rows × cols (cụm điểm), trả bbox từng người
 function figures(s, rows, cols){

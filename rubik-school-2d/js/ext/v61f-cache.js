@@ -3,12 +3,12 @@
 // NGAY TRONG MỘT KHUNG: nền cũ buildGround + buildNorth, ~40 miếng nền khu v47wPatch (getImageData), ảnh toàn cảnh 2048²
 // và 6 ô nền 1024² → một khung 1–2 giây. Giờ: vẫn vẽ cache cũ, dựng cache mới từng phần trong nền (≤ ~8 ms mỗi khung),
 // xong thì đổi một lần. Ảnh toàn cảnh bị xoá vì lý do khác (đổi mẫu nhà, sân bay…) cũng dựng lại từng dải như vậy.
-const V61F = {job:null, ovJob:null, bg:[], slack:22, skip:0, lastOv:null, budget:8, stat:{steps:0, jobs:0, ovJobs:0}};
+const V61F = {job:null, ovJob:null, bg:[], slack:22, skip:0, lastOv:null, budget:5, stat:{steps:0, jobs:0, ovJobs:0}};
 const V61F_STRIP = 700;    // 700 đơn vị thế giới = đúng 128 px ảnh toàn cảnh → ghép dải không lộ mép
 
 // ---------- các bước dựng ảnh toàn cảnh theo dải (dùng chung) ----------
 function* v61fOvSteps(out){
-  const N = 2048, s = V46T.OVS, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+  const N = V46T.OVN || 2048, s = V46T.OVS, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
   for(let y0 = 0; y0 < V46L.H; y0 += V61F_STRIP){ const h = Math.min(V61F_STRIP, V46L.H - y0), prev = ctx; ctx = g;
     try { g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.beginPath(); g.rect(0, y0, V46L.W, h); g.clip(); v46Paint(g, 0, y0, V46L.W, h, 2); } catch(e){ console.warn('v61f ov', e); } finally { g.restore(); ctx = prev; }
     yield; }
@@ -46,7 +46,7 @@ function* v61fWarm(list){ for(const c of list){ if(!c) continue; try { mainCtx.s
 // ---------- bọc hàm v46 ----------
 let v61fCC0 = null, v61fTile0 = null, v61fOv0 = null;
 function v61fCheckCaches(){
-  const ready = groundCache && northCache && (V46T.ov || V61F.lastOv);
+  const ready = (groundCache && northCache || (typeof V47W === 'object' && V47W.bakedSeason === season)) && (V46T.ov || V61F.lastOv);
   if(!ready || season === groundSeason && season === northSeason){ if(V61F.job && V61F.job.s !== season) V61F.job = null; return v61fCC0(); }
   if(!V61F.job || V61F.job.s !== season){ V61F.job = {s:season, it:null, done:false}; V61F.job.it = v61fSeasonJob(V61F.job); V61F.stat.jobs++; }
   // còn đang dựng: giữ nguyên cache mùa cũ (không gọi bản gốc để khỏi dựng hết trong một khung)
@@ -58,7 +58,7 @@ function v61fTile(lod, i, j){
 }
 function v61fOverview(){
   if(V46T.ov){ const c = v61fOv0(); V61F.lastOv = c; return c; }
-  if(!V61F.lastOv) return (V61F.lastOv = v61fOv0());   // lần đầu: dựng ngay
+  if(!V61F.lastOv || V61F.lastOv.width <= 1) return (V61F.lastOv = v61fOv0());   // lần đầu: dựng ngay
   if(!V61F.ovJob && !V61F.job){ const J = V61F.ovJob = {r:{}, it:null}; J.it = v61fOvSteps(J.r); V61F.stat.ovJobs++; }
   return V61F.lastOv;
 }

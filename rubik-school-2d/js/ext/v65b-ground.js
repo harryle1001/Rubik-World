@@ -192,20 +192,20 @@ function v65bSkate(g, r, z, lod){
   v65bBox(g, r.x, r.y, r.w, r.h, lod < 2 ? v65bConc(g) : '#bcc2c8');
   if(dong){ g.beginPath(); g.rect(r.x, r.y, r.w, r.h); v65bSnowOver(g, .3); }
   if(lod === 2) return;
-  // máng trượt (halfpipe): dốc đậm ở trên, sáng dần xuống đáy
-  const hx = r.x + 10, hy = r.y + 10, hw = r.w - 20; v65bBox(g, hx, hy, hw, 90, '#8d949c');
-  ['#6d737a', '#7f868d', '#939aa1', '#a6adb4', '#b6bcc2', '#c2c8cd'].forEach((c, i) => { g.fillStyle = c; g.fillRect(hx, hy + 8 + i*13, hw, 14); });
-  g.fillStyle = '#b97a45'; g.fillRect(hx, hy - 8, hw, 8); g.fillStyle = V65B_WO; g.fillRect(hx, hy - 1, hw, 2);   // sàn gỗ trên cùng
-  g.fillStyle = '#e8ecef'; g.fillRect(hx, hy + 2, hw, 4); g.fillStyle = V65B_O; g.fillRect(hx, hy + 6, hw, 1);    // thanh kim loại mép
-  // vẽ trang trí vui: ngôi sao + ô Rubik
-  const st = (sx, sy, c) => { g.fillStyle = c; g.fillRect(sx - 1, sy - 6, 3, 13); g.fillRect(sx - 6, sy - 1, 13, 3); g.fillRect(sx - 3, sy - 3, 7, 7); };
-  st(hx + 30, hy + 58, '#ff6f91'); st(hx + hw - 30, hy + 50, '#ffd23f');
-  for(let i = 0; i < 9; i++){ g.fillStyle = ['#ef4b4b', '#ffd23f', '#3d7bff', '#2fbf71', '#ff8a2b', '#ffffff'][i % 6]; g.fillRect(hx + hw/2 - 13 + (i % 3)*9, hy + 46 + Math.floor(i/3)*9, 8, 8); }
-  // hộp nhảy (funbox) + hai dốc
-  const fx = r.x + 20, fy = r.y + 150; v65bBox(g, fx, fy, 50, 30, '#c58a52', V65B_WO); g.fillStyle = '#d99a5c'; g.fillRect(fx, fy, 50, 5); g.fillStyle = '#e8ecef'; g.fillRect(fx, fy + 26, 50, 2);
-  [[fx - 22, 1], [fx + 50, -1]].forEach(([x0, s]) => { g.fillStyle = V65B_O; g.beginPath(); g.moveTo(s > 0 ? x0 + 22 : x0, fy - 1); g.lineTo(s > 0 ? x0 - 1 : x0 + 23, fy + 31); g.lineTo(s > 0 ? x0 + 22 : x0, fy + 31); g.fill();
-    g.fillStyle = '#a6adb4'; g.beginPath(); g.moveTo(s > 0 ? x0 + 21 : x0 + 1, fy + 2); g.lineTo(s > 0 ? x0 + 2 : x0 + 20, fy + 29); g.lineTo(s > 0 ? x0 + 21 : x0 + 1, fy + 29); g.fill(); });
-  g.font = "900 18px Nunito, 'Be Vietnam Pro', sans-serif"; g.fillStyle = 'rgba(255,111,145,.9)'; g.fillText('SKATE', r.x + 112, r.y + 166);
+  if(!(typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.skate)){
+    // máng trượt (halfpipe): dốc đậm ở trên, sáng dần xuống đáy
+    const hx = r.x + 10, hy = r.y + 10, hw = r.w - 20; v65bBox(g, hx, hy, hw, 90, '#8d949c');
+    ['#6d737a', '#7f868d', '#939aa1', '#a6adb4', '#b6bcc2', '#c2c8cd'].forEach((c, i) => { g.fillStyle = c; g.fillRect(hx, hy + 8 + i*13, hw, 14); });
+    g.fillStyle = '#b97a45'; g.fillRect(hx, hy - 8, hw, 8); g.fillStyle = V65B_WO; g.fillRect(hx, hy - 1, hw, 2);   // sàn gỗ trên cùng
+    g.fillStyle = '#e8ecef'; g.fillRect(hx, hy + 2, hw, 4); g.fillStyle = V65B_O; g.fillRect(hx, hy + 6, hw, 1);    // thanh kim loại mép
+    const st = (sx, sy, c) => { g.fillStyle = c; g.fillRect(sx - 1, sy - 6, 3, 13); g.fillRect(sx - 6, sy - 1, 13, 3); g.fillRect(sx - 3, sy - 3, 7, 7); };
+    st(hx + 30, hy + 58, '#ff6f91'); st(hx + hw - 30, hy + 50, '#ffd23f');
+    for(let i = 0; i < 9; i++){ g.fillStyle = ['#ef4b4b', '#ffd23f', '#3d7bff', '#2fbf71', '#ff8a2b', '#ffffff'][i % 6]; g.fillRect(hx + hw/2 - 13 + (i % 3)*9, hy + 46 + Math.floor(i/3)*9, 8, 8); }
+    const fx = r.x + 20, fy = r.y + 150; v65bBox(g, fx, fy, 50, 30, '#c58a52', V65B_WO); g.fillStyle = '#d99a5c'; g.fillRect(fx, fy, 50, 5); g.fillStyle = '#e8ecef'; g.fillRect(fx, fy + 26, 50, 2);
+    [[fx - 22, 1], [fx + 50, -1]].forEach(([x0, s]) => { g.fillStyle = V65B_O; g.beginPath(); g.moveTo(s > 0 ? x0 + 22 : x0, fy - 1); g.lineTo(s > 0 ? x0 - 1 : x0 + 23, fy + 31); g.lineTo(s > 0 ? x0 + 22 : x0, fy + 31); g.fill();
+      g.fillStyle = '#a6adb4'; g.beginPath(); g.moveTo(s > 0 ? x0 + 21 : x0 + 1, fy + 2); g.lineTo(s > 0 ? x0 + 2 : x0 + 20, fy + 29); g.lineTo(s > 0 ? x0 + 21 : x0 + 1, fy + 29); g.fill(); });
+    g.font = "900 18px Nunito, 'Be Vietnam Pro', sans-serif"; g.fillStyle = 'rgba(255,111,145,.9)'; g.fillText('SKATE', r.x + 112, r.y + 166);
+  }
   v65bSignAt(g, lod, r.x + r.w/2, r.y + r.h - 12, '🛹 Trượt ván');
 }
 

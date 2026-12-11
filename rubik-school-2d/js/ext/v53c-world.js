@@ -60,7 +60,7 @@ function v53cTowerCols(){
   for(let i = 0; i < 7; i++){ const k = Math.abs(i - 3); A.push({i, k, x:i*cw - G.tw/2, w:cw, h:Math.round(G.th*Math.pow(V53C_PHI, -k/2))}); } return A;   // x so với tâm
 }
 function v53cTowerSpr(se){
-  const key = 'tw' + se; if(V53C.spr[key]) return V53C.spr[key]; const G = v53cGeo('tower81'), P = V53C_PHI, W = G.W, bh = G.bh, pod = Math.round(bh/P), spire = Math.round(G.th/P**4);
+  const key = se === 'dong' ? 'twdong' : 'twha'; if(V53C.spr[key]) return V53C.spr[key]; const G = v53cGeo('tower81'), P = V53C_PHI, W = G.W, bh = G.bh, pod = Math.round(bh/P), spire = Math.round(G.th/P**4);
   const ox = 12, oy = G.th + spire + 30, [c, g] = v53cCv(W + 24, oy + bh + 8), cx = ox + W/2, base = oy + bh - pod;   // chân tháp = mái bục
   const snow = se === 'dong';
   // bóng tháp đổ xuống bục

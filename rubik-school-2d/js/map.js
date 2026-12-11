@@ -160,8 +160,8 @@ function drawPine(x, y, i){
 }
 let groundCache = null, groundSeason = null;
 function buildGround(){
-  const c = document.createElement('canvas'); c.width = W; c.height = 790;
-  const prev = ctx; ctx = c.getContext('2d');
+  const c = groundCache || document.createElement('canvas'); if(c.width !== W || c.height !== 790){ c.width = W; c.height = 790; }
+  const prev = ctx; ctx = c.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0);
   const se = S();
   rect(se.grass, 0, 0, W, 790);
   ctx.fillStyle = se.grass2;
@@ -364,34 +364,39 @@ function drawBike(x, y, col, parked){
   if(!parked){ rect('#222', x+5, y-16, 2, 4); rect('#222', x+3, y-17, 6, 2); }
 }
 function drawBuildings(){
+  const flw = id => typeof V83F === 'object' && V83F.on && V83F.dat && !!V83F.dat[id];
   ctx.textBaseline = 'alphabetic';
   let r = R.rubik; floor(r, '#d7b98a', '#cdae7d', 20);
   rect('#2e5b3a', r.x+40, r.y+18, 240, 34); rect('#6b4a2a', r.x+36, r.y+14, 248, 4);
   ctx.font = '20px VT323, monospace'; ctx.fillStyle = '#e9f5e9'; ctx.fillText("R U R' U'  ·  Tầng 1 → 2 → 3", r.x+60, r.y+38);
   miniCube(r.x+250, r.y+22, 8);
-  desk(196, 116, 48, 14);
+  if(!flw('rubik')) desk(196, 116, 48, 14);
   for(let i=0;i<6;i++){ const [x,y] = SEAT_RUBIK(i); desk(x-24, y-32, 48, 16); miniCube(x-6, y-30, 4); }
   walls(r, '#8c5a3c'); sign(r, 'LỚP RUBIK · CÔ HÀ', '#ffd23f');
   r = R.chess; floor(r, '#e8dcc6', '#d9cbb1', 20);
   CHESS_T.forEach(([x,y], i) => drawChessTable(i, x, y));
   walls(r, '#6d5a4a'); sign(r, 'KHU CỜ VUA · 5 BÀN', '#f4f4f4');
   r = R.music; floor(r, '#3f3a63', '#38345a', 20);
-  rect('#111', 780, 96, 96, 56); rect('#222', 784, 100, 88, 30);
-  for(let i=0;i<14;i++) rect('#fafafa', 784 + i*6.2, 130, 5.4, 18);
-  for(let i=0;i<13;i++) if(i%7!==2 && i%7!==6) rect('#111', 788 + i*6.2, 130, 3.4, 10);
-  rect('#2a2a2a', 812, 156, 30, 6);
-  const gtr = (x,y,c) => { rect(c, x-8, y, 16, 18); rect(c, x-6, y-6, 12, 8); rect('#3a2410', x-2, y-30, 4, 26); rect('#222', x-3, y+6, 6, 5); };
-  gtr(1000, 110, '#c9741f'); gtr(1030, 110, '#a03030');
-  rect('#555', 1061, 120, 3, 40); rect('#333', 1056, 116, 13, 8); rect('#222', 1052, 158, 20, 4);
-  rect('#2a2a2a', 930, 92, 40, 26); rect('#c33', 936, 98, 28, 14);
-  rect('#151515', 1084, 92, 16, 36); rect('#444', 1088, 98, 8, 8); rect('#444', 1088, 112, 8, 8);
+  if(!flw('music')){
+    rect('#111', 780, 96, 96, 56); rect('#222', 784, 100, 88, 30);
+    for(let i=0;i<14;i++) rect('#fafafa', 784 + i*6.2, 130, 5.4, 18);
+    for(let i=0;i<13;i++) if(i%7!==2 && i%7!==6) rect('#111', 788 + i*6.2, 130, 3.4, 10);
+    rect('#2a2a2a', 812, 156, 30, 6);
+    const gtr = (x,y,c) => { rect(c, x-8, y, 16, 18); rect(c, x-6, y-6, 12, 8); rect('#3a2410', x-2, y-30, 4, 26); rect('#222', x-3, y+6, 6, 5); };
+    gtr(1000, 110, '#c9741f'); gtr(1030, 110, '#a03030');
+    rect('#555', 1061, 120, 3, 40); rect('#333', 1056, 116, 13, 8); rect('#222', 1052, 158, 20, 4);
+    rect('#2a2a2a', 930, 92, 40, 26); rect('#c33', 936, 98, 28, 14);
+    rect('#151515', 1084, 92, 16, 36); rect('#444', 1088, 98, 8, 8); rect('#444', 1088, 112, 8, 8);
+  }
   walls(r, '#2a2650'); sign(r, 'ÂM NHẠC · PIANO · ĐÀN HÁT', '#b06bff');
   r = R.hall; floor(r, '#c99a62', '#be8f58', 24);
-  rect('#7a2a2a', r.x+20, r.y+14, r.w-40, 96); rect('#9c3434', r.x+20, r.y+14, r.w-40, 12);
-  for(let x=r.x+24; x<r.x+r.w-24; x+=14) rect('#8a2e2e', x, r.y+26, 6, 84);
-  rect('#d9b36a', r.x+20, r.y+108, r.w-40, 8);
-  rect('#5a3418', 1362, 122, 26, 22);
-  for(let row=0; row<5; row++) for(let c=0; c<4; c++){ const x = 1262 + c*84 - 26, y = 270 + row*68; rect('#6b4226', x, y, 52, 10); rect('#4a2c16', x+3, y+10, 4, 6); rect('#4a2c16', x+45, y+10, 4, 6); }
+  if(!flw('hall')){
+    rect('#7a2a2a', r.x+20, r.y+14, r.w-40, 96); rect('#9c3434', r.x+20, r.y+14, r.w-40, 12);
+    for(let x=r.x+24; x<r.x+r.w-24; x+=14) rect('#8a2e2e', x, r.y+26, 6, 84);
+    rect('#d9b36a', r.x+20, r.y+108, r.w-40, 8);
+    rect('#5a3418', 1362, 122, 26, 22);
+    for(let row=0; row<5; row++) for(let c=0; c<4; c++){ const x = 1262 + c*84 - 26, y = 270 + row*68; rect('#6b4226', x, y, 52, 10); rect('#4a2c16', x+3, y+10, 4, 6); rect('#4a2c16', x+45, y+10, 4, 6); }
+  }
   for(let y=r.y+150; y<r.y+r.h-20; y+=80){ rect('#bfe3ff', r.x+r.w-6, y, 8, 40); }
   if(concert){
     const lc = ['#ef4b4b','#ffd23f','#3d7bff','#2fbf71','#b06bff'];
@@ -403,17 +408,21 @@ function drawBuildings(){
   walls(r, '#7a4a2e'); sign(r, 'HỘI TRƯỜNG LỚN', '#ff8a2b');
   if(!(typeof V46 !== 'undefined' && V46.on)){ ctx.font = '18px VT323, monospace'; ctx.fillStyle = '#f7e0b0'; ctx.fillText('Lớp học lớn nhất trường', r.x+30, r.y+r.h-18); } // v62f: trên đảo, chỗ này là căn tin → bỏ dòng chữ sàn bị cây/hàng rào che
   r = R.rubikyard; floor(r, season==='dong' ? '#d5e0e4' : '#8fc27a', season==='dong' ? '#cad6db' : '#86b971', 20);
-  const cx = 220, cy = 610; rect('#555', cx-34, cy-30, 68, 62);
-  const cols = ['#ef4b4b','#ffd23f','#3d7bff','#2fbf71','#f4f4f4','#ff8a2b','#2fbf71','#ef4b4b','#ffd23f'];
-  for(let i=0;i<9;i++) rect(cols[(i + Math.floor(realT*.35))%9], cx-30+(i%3)*20, cy-26+Math.floor(i/3)*18, 18, 16);
-  RY_SPOTS.forEach(([x,y]) => { rect('#7a4b2a', x-16, y-24, 32, 10); });
+  if(!flw('rubikyard')){
+    const cx = 220, cy = 610; rect('#555', cx-34, cy-30, 68, 62);
+    const cols = ['#ef4b4b','#ffd23f','#3d7bff','#2fbf71','#f4f4f4','#ff8a2b','#2fbf71','#ef4b4b','#ffd23f'];
+    for(let i=0;i<9;i++) rect(cols[(i + Math.floor(realT*.35))%9], cx-30+(i%3)*20, cy-26+Math.floor(i/3)*18, 18, 16);
+    RY_SPOTS.forEach(([x,y]) => { rect('#7a4b2a', x-16, y-24, 32, 10); });
+  }
   walls(r); sign(r, 'KHU CHƠI RUBIK', '#2fbf71');
   r = R.office; floor(r, '#d9d4c7', '#cfc9ba', 16);
   desk(460, 586, 60, 22); desk(612, 586, 60, 22);
-  const stack = Math.min(14, reports.length*2 + 2);
-  for(let i=0;i<stack;i++) rect(i%2 ? '#ffffff' : '#ece6d6', 650, 590 - i*2, 18, 2);
-  rect('#6b7a8a', 680, 500, 24, 60); for(let i=0;i<3;i++) rect('#4b5a6a', 683, 506+i*18, 18, 3);
-  rect('#2fbf71', 432, 500, 14, 14); rect('#7a4b2a', 436, 514, 6, 10);
+  if(!flw('office')){
+    const stack = Math.min(14, reports.length*2 + 2);
+    for(let i=0;i<stack;i++) rect(i%2 ? '#ffffff' : '#ece6d6', 650, 590 - i*2, 18, 2);
+    rect('#6b7a8a', 680, 500, 24, 60); for(let i=0;i<3;i++) rect('#4b5a6a', 683, 506+i*18, 18, 3);
+    rect('#2fbf71', 432, 500, 14, 14); rect('#7a4b2a', 436, 514, 6, 10);
+  }
   walls(r, '#5c6475'); sign(r, 'VĂN PHÒNG BGH', '#3d7bff');
   ctx.font = '16px VT323, monospace'; ctx.fillStyle = '#333'; ctx.fillText('Cô Ngọc', 470, 584); ctx.fillText('Cô Lai', 624, 584);
   r = R.elec; floor(r, '#cfd8e3', '#c3cdd9', 20);
@@ -429,7 +438,7 @@ function drawBuildings(){
     for(let k=0;k<3;k++){ const on = busy && ((Math.floor(realT*3) + j + k) % 3 === 0); rect(on ? ['#ff4b4b','#ffd23f','#4bff7a'][k] : '#556', x-12 + k*10, y-30, 4, 4); }
     rect('#c62828', x-16, y-24, 10, 1); rect('#222', x+4, y-24, 10, 1);
   }
-  const rx = 1960 + Math.sin(realT*1.2)*28; rect('#7a4b2a', 1925, 98, 80, 16); rect('#3d7bff', rx-8, 92, 16, 9); rect('#111', rx-7, 100, 4, 4); rect('#111', rx+3, 100, 4, 4); rect('#ffd23f', rx+(Math.cos(realT*1.2) > 0 ? 7 : -9), 94, 2, 2);
+  if(!flw('elec')){ const rx = 1960 + Math.sin(realT*1.2)*28; rect('#7a4b2a', 1925, 98, 80, 16); rect('#3d7bff', rx-8, 92, 16, 9); rect('#111', rx-7, 100, 4, 4); rect('#111', rx+3, 100, 4, 4); rect('#ffd23f', rx+(Math.cos(realT*1.2) > 0 ? 7 : -9), 94, 2, 2); }
   walls(r, '#3d4f66'); sign(r, 'LỚP LẮP RÁP ĐIỆN · CÔ XUÂN', '#26c6da');
   rect('#1a1a1a', 1866, 352, 108, 24); ctx.font = '18px VT323, monospace'; ctx.fillStyle = '#ffd23f'; ctx.textAlign = 'center'; ctx.fillText(`ĐỎ ${score.L} – ${score.R} XANH`, 1920, 370); ctx.textAlign = 'left';
   r = R.attend;
@@ -447,12 +456,14 @@ function drawBuildings(){
     ctx.textAlign = 'left';
   });
   ctx.textBaseline = 'alphabetic';
-  const [fx, fy] = FLAG; rect('#ddd', fx, fy-100, 4, 100); rect('#888', fx-6, fy-4, 16, 6);
-  const wv = WEATHERS[weather].wind, top = fy - 98 + (1 - flagRaise)*64;
-  ctx.fillStyle = '#da251d'; ctx.beginPath();
-  for(let i=0;i<=10;i++){ const x = fx+4+i*5, y = top + Math.sin(i*.6 + realT*(3+wv*4))*(1+wv*2); i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); }
-  for(let i=10;i>=0;i--){ const x = fx+4+i*5, y = top + 32 + Math.sin(i*.6 + realT*(3+wv*4))*(1+wv*2); ctx.lineTo(x,y); }
-  ctx.fill(); rect('#ffde00', fx+25, top+13, 7, 7);
+  if(!flw('attend')){
+    const [fx, fy] = FLAG; rect('#ddd', fx, fy-100, 4, 100); rect('#888', fx-6, fy-4, 16, 6);
+    const wv = WEATHERS[weather].wind, top = fy - 98 + (1 - flagRaise)*64;
+    ctx.fillStyle = '#da251d'; ctx.beginPath();
+    for(let i=0;i<=10;i++){ const x = fx+4+i*5, y = top + Math.sin(i*.6 + realT*(3+wv*4))*(1+wv*2); i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); }
+    for(let i=10;i>=0;i--){ const x = fx+4+i*5, y = top + 32 + Math.sin(i*.6 + realT*(3+wv*4))*(1+wv*2); ctx.lineTo(x,y); }
+    ctx.fill(); rect('#ffde00', fx+25, top+13, 7, 7);
+  }
   LAMPS.forEach(([x,y]) => { rect('#333', x-2, y-34, 4, 34); rect('#ffe9a8', x-5, y-40, 10, 7); });
   const bikers = students.filter(s => s.bike && s.visible && side(s.x) === 'W');
   bikers.slice(0,7).forEach((s,i) => drawBike(1440 + i*19, 752, s.bag, true));
@@ -720,11 +731,19 @@ function drawBolts(){
     rect('rgba(255,240,150,.6)', b.x-14, b.y-4, 28, 8);
   });
 }
+const _lblW = new Map();
 function drawLabels(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
   const small = cam.z < .5;
-  const pill = (sx, sy, text, bg, fg) => { ctx.font = (small ? '14px' : '16px') + ' VT323, monospace'; const w = ctx.measureText(text).width + 10; ctx.fillStyle = bg; ctx.fillRect(sx - w/2, sy - 8, w, 16); ctx.fillStyle = fg; ctx.fillText(text, sx, sy); };
+  const fnt = (small ? '14px' : '16px') + ' VT323, monospace';
+  const pill = (sx, sy, text, bg, fg) => {
+    ctx.font = fnt;
+    const k = (small ? 's:' : 'b:') + text;
+    let w = _lblW.get(k);
+    if(w === undefined){ w = ctx.measureText(text).width + 10; if(_lblW.size > 600) _lblW.clear(); _lblW.set(k, w); }
+    ctx.fillStyle = bg; ctx.fillRect(sx - w/2, sy - 8, w, 16); ctx.fillStyle = fg; ctx.fillText(text, sx, sy);
+  };
   for(const a of agents){
     if(!a.visible || a.inSub) continue;
     const [sx, sy] = toScreen(a.x, a.y - (a.y > 880 ? 44 : 50) - (typeof v72Lift === 'function' ? v72Lift(a) : 0) - (a.flying ? a.lift : 0));
@@ -732,7 +751,10 @@ function drawLabels(){
     if(v35Name(a) && (!small || a === selected || !a.student)) pill(sx, sy, a.name + (a.saoDo && !small ? ' ★' : ''), a === PLAYER ? 'rgba(20,90,60,.9)' : a.student ? 'rgba(15,21,48,.85)' : 'rgba(60,20,70,.88)', '#fff');
     if(a.bubble && realT < a.bubbleT){
       ctx.font = '16px VT323, monospace';
-      const w = Math.min(230, ctx.measureText(a.bubble).width + 14), by = sy - 24;
+      const bk = 'u:' + a.bubble;
+      let bw = _lblW.get(bk);
+      if(bw === undefined){ bw = Math.min(230, ctx.measureText(a.bubble).width + 14); if(_lblW.size > 600) _lblW.clear(); _lblW.set(bk, bw); }
+      const w = bw, by = sy - 24;
       ctx.fillStyle = '#ffffff'; ctx.fillRect(sx - w/2, by - 10, w, 20);
       ctx.beginPath(); ctx.moveTo(sx-5, by+10); ctx.lineTo(sx+5, by+10); ctx.lineTo(sx, by+16); ctx.fill();
       ctx.strokeStyle = '#0f1530'; ctx.lineWidth = 2; ctx.strokeRect(sx - w/2, by - 10, w, 20);
@@ -1064,8 +1086,8 @@ function drawCloudSea(st, x0, x1){
 let northCache = null, northSeason = null;
 const BALLOONS = Array.from({length:5}, (_, i) => ({x:i*1100 + 200, y:-480 + (i%3)*120, v:8 + i*2, c:[['#ef4b4b','#ffd23f'],['#3d7bff','#f4f4f4'],['#2fbf71','#ff8a2b'],['#b06bff','#ffd23f'],['#ff6f91','#26c6da']][i]}));
 function buildNorth(){
-  const c = document.createElement('canvas'); c.width = W; c.height = -NY;
-  const prev = ctx; ctx = c.getContext('2d'); ctx.translate(0, -NY);
+  const c = northCache || document.createElement('canvas'); if(c.width !== W || c.height !== -NY){ c.width = W; c.height = -NY; }
+  const prev = ctx; ctx = c.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, -NY);
   const se = S(), dong = season === 'dong';
   rect(se.grass, 0, NY, W, -NY); ctx.fillStyle = se.grass2; for(let y=NY; y<0; y+=20) for(let x=((y - NY)/20)%2*20; x<2636; x+=40) ctx.fillRect(x, y, 20, 20);
   rect('#b9b2a3', 40, -64, 1540, 40); for(let x=40; x<1580; x+=32) rect('#aaa294', x, -64 + ((x/32)%2)*20, 16, 20);

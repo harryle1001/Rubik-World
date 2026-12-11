@@ -1,10 +1,12 @@
 // ================= v46 · 4/9 BAKE: nền tĩnh của đảo theo ô (tile) + ảnh toàn cảnh nhỏ =================
-const V46T = {L0:new Map(), L1:new Map(), ov:null, key:'', deco:[], TS:1024, OVS:2048/11200, budget:0};
+const V46_OVN = (typeof innerWidth === 'number' && Math.min(innerWidth, innerHeight) < 700) ? 1024 : 2048;
+const V46T = {L0:new Map(), L1:new Map(), ov:null, key:'', deco:[], TS:1024, OVN:V46_OVN, OVS:V46_OVN/11200, budget:0};
 const v46Rnd = (s => () => (s = (s*16807) % 2147483647) / 2147483647)(4601);
 function v46Mix(a, b, k){ const h = c => [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)], A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v)*k).toString(16).padStart(2, '0')).join(''); }
 // trees, bushes and flowers between the zones (never on a road, never inside a zone)
 function v46Deco(){
   const L = V46L, out = [], obs = v46Obst(26), rnd = v46Rnd;
+  if(typeof V83F === 'object' && V83F.khu && typeof v83fRect === 'function') for(const id in V83F.khu){ if(V46.ZI && V46.ZI[id]) continue; const kr = v83fRect(id); if(kr) obs.push({x0:kr.x0 - 26, y0:kr.y0 - 26, x1:kr.x1 + 26, y1:kr.y1 + 26}); }
   const nearRoad = (x, y, m) => { const cx = Math.floor(x/100), cy = Math.floor(y/100); for(let gx = cx - 1; gx <= cx + 1; gx++) for(let gy = cy - 1; gy <= cy + 1; gy++){ const c = V46R.cell[gx + ',' + gy]; if(c) for(const j of c){ const p = V46R.nodes[j]; if((p[0] - x)**2 + (p[1] - y)**2 < m*m) return true; } } return false; };
   const ok = (x, y, m) => { const r = Math.hypot(x - L.CX, y - L.CY); if(r > L.GRASS - 70 || r < 330) return false; for(const o of obs) if(x > o.x0 && x < o.x1 && y > o.y0 - 30 && y < o.y1) return false; return !nearRoad(x, y, m); };
   for(let i = 0; i < 5200 && out.length < 1500; i++){ const a = rnd()*Math.PI*2, r = Math.sqrt(rnd())*L.GRASS, x = L.CX + Math.cos(a)*r, y = L.CY + Math.sin(a)*r;
@@ -15,7 +17,7 @@ function v46Deco(){
   V46R.lines.forEach(l => { if(l.k !== 'spoke') return; const p = l.P[l.P.length - 1], q = l.P[Math.max(0, l.P.length - 3)]; out.push({x:p[0] + (q[1] - p[1] > 0 ? 34 : -34), y:p[1] + 6, k:9, z:l.z}); });
   // street lamps along the rings and radials, one every 1.618 × 260 px
   V46T.lamps = []; V46R.lines.forEach(l => { if(l.k === 'spoke') return; let acc = 0; for(let i = 1; i < l.P.length; i++){ const a = l.P[i - 1], b = l.P[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); acc += d;
-    if(acc > 260*PHI){ acc = 0; const nx = -(b[1] - a[1])/d, ny = (b[0] - a[0])/d, s = (i % 2 ? 1 : -1)*(l.w/2 + 16); const x = b[0] + nx*s, y = b[1] + ny*s; if(!v46ZoneNew(x, y)){ out.push({x, y, k:8}); V46T.lamps.push([x, y]); } } } });
+    if(acc > 260*PHI){ acc = 0; const nx = -(b[1] - a[1])/d, ny = (b[0] - a[0])/d, s = (i % 2 ? 1 : -1)*(l.w/2 + 16); const x = b[0] + nx*s, y = b[1] + ny*s; if(!v46ZoneNew(x, y) && !obs.some(o => x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1)){ out.push({x, y, k:8}); V46T.lamps.push([x, y]); } } } });
   out.sort((a, b) => a.y - b.y); V46T.deco = out;
 }
 function v46Tree(g, t, se){
@@ -94,9 +96,17 @@ function v46PaintHarbor(g, z, se){
 }
 function v46TileKey(){ return season + '|' + (groundCache ? 1 : 0) + (northCache ? 1 : 0); }
 function v46CheckCaches(){
-  if(!groundCache || groundSeason !== season) buildGround(); if(!northCache || northSeason !== season) buildNorth();
-  const k = season, gc = groundCache;
-  if(V46T.key !== k || V46T.gc !== gc || V46T.nc !== northCache){ V46T.key = k; V46T.gc = gc; V46T.nc = northCache; V46T.L0.clear(); V46T.L1.clear(); V46T.ov = null; }
+  const baked = typeof V47W === 'object' && V47W.bakedSeason === season;
+  if(!baked){
+    if(!groundCache || groundSeason !== season) buildGround();
+    if(!northCache || northSeason !== season) buildNorth();
+  }
+  const k = season, gc = baked ? 1 : groundCache, nc = baked ? 1 : northCache;
+  if(V46T.key !== k || V46T.gc !== gc || V46T.nc !== nc){
+    V46T.key = k; V46T.gc = gc; V46T.nc = nc;
+    if(typeof v78pClearTiles === 'function') v78pClearTiles(); else { V46T.L0.clear(); V46T.L1.clear(); }
+    if(V46T.ov){ if(typeof V61F !== 'object' || V61F.lastOv !== V46T.ov){ V46T.ov.width = V46T.ov.height = 1; } V46T.ov = null; }
+  }
 }
 function v46Tile(lod, i, j){
   const M = lod ? V46T.L1 : V46T.L0, k = i + ',' + j; let c = M.get(k);
@@ -109,7 +119,7 @@ function v46Tile(lod, i, j){
   return c;
 }
 function v46Overview(){
-  if(V46T.ov) return V46T.ov; const c = document.createElement('canvas'), N = 2048; c.width = c.height = N; const g = c.getContext('2d'), s = V46T.OVS;
+  if(V46T.ov) return V46T.ov; const c = document.createElement('canvas'), N = V46T.OVN || 2048; c.width = c.height = N; V46T.OVS = N/V46L.W; const g = c.getContext('2d'), s = V46T.OVS;
   g.setTransform(s, 0, 0, s, 0, 0); const prev = ctx; ctx = g;
   try { v46Paint(g, 0, 0, V46L.W, V46L.H, 2); v46OverviewBuildings(g); } catch(e){ console.warn('v46 overview', e); }
   ctx = prev; V46T.ov = c; return c;
@@ -123,5 +133,5 @@ function v46DrawGround(VBn){
   if(bx > ax && by > ay) ctx.drawImage(ov, ax*s, ay*s, (bx - ax)*s, (by - ay)*s, ax, ay, bx - ax, by - ay);
   if(z < .2) return;
   const lod = z >= .55 ? 0 : 1, span = V46T.TS*(lod ? 2 : 1);
-  for(let j = Math.floor(ay/span); j*span < by; j++) for(let i = Math.floor(ax/span); i*span < bx; i++){ const t = v46Tile(lod, i, j); if(t) ctx.drawImage(t, i*span, j*span, span, span); }
+  for(let j = Math.floor(ay/span); j*span < by; j++) for(let i = Math.floor(ax/span); i*span < bx; i++){ const t = v46Tile(lod, i, j); if(t) ctx.drawImage(t, i*span, j*span, span + 1, span + 1); }
 }

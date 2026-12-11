@@ -56,12 +56,14 @@ function v65aBuildBoard(r){
   for(let i = 0; i < 8; i++){ g.fillText('abcdefgh'[i], G.x + i*G.s + G.s/2, G.y + G.bw + m/2 + 1); g.fillText(String(8 - i), G.x - m/2, G.y + i*G.s + G.s/2); }
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   v64sBoard(g, G.x + G.bw/2, G.y + G.bw + m + 4, '♟️ Cờ vua khổng lồ · chạm để chơi');
-  // góc trái (rộng ≈ 92px): cây, đèn, bụi hoa, ghế khán giả — chia cao theo tỷ lệ vàng
-  const lx = r.x + 30, lw = tx - r.x - 34, y1 = r.y + Math.round(r.h/V65A_PHI/V65A_PHI);
-  g.drawImage(v64sTreeSpr('tree', 1), lx + lw/2 - 32, r.y + 14); g.drawImage(v64sLampSpr(), lx + lw/2 - 12, y1 + 10);
-  for(let k = 0; k < 4; k++) v65aFlowerBush(g, lx + (k % 2)*30 - 2, y1 + 84 + Math.floor(k/2)*30, k);
-  g.drawImage(v64sBenchSpr(), lx + lw/2 - 36, r.y + Math.round(r.h/V65A_PHI) + 20);
-  g.drawImage(v64sTreeSpr('pine', 0), lx + lw/2 - 33, r.y + r.h - 112);
+  // góc trái (rộng ≈ 92px): cây, đèn, bụi hoa, ghế khán giả — chia cao theo tỷ lệ vàng (ẩn nếu đã có vật Flow giantchess)
+  if(!(typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.giantchess)){
+    const lx = r.x + 30, lw = tx - r.x - 34, y1 = r.y + Math.round(r.h/V65A_PHI/V65A_PHI);
+    g.drawImage(v64sTreeSpr('tree', 1), lx + lw/2 - 32, r.y + 14); g.drawImage(v64sLampSpr(), lx + lw/2 - 12, y1 + 10);
+    for(let k = 0; k < 4; k++) v65aFlowerBush(g, lx + (k % 2)*30 - 2, y1 + 84 + Math.floor(k/2)*30, k);
+    g.drawImage(v64sBenchSpr(), lx + lw/2 - 36, r.y + Math.round(r.h/V65A_PHI) + 20);
+    g.drawImage(v64sTreeSpr('pine', 0), lx + lw/2 - 33, r.y + r.h - 112);
+  }
   return c;
 }
 // ---------- Sân Rubik mở (320×220): lát đá NA, khảm mặt Rubik giữa sân, bụi góc, ghế tập ----------
@@ -75,8 +77,8 @@ function v65aBuildYard(r){
   for(let i = 0; i < 9; i++){ const x = cx - 1.5*t + (i % 3)*t + 2, y = cy - 1.5*t + Math.floor(i/3)*t + 2; g.fillStyle = cols[i]; g.fillRect(x, y, t - 4, t - 4); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y, t - 4, 3); }
   // bụi NA ở 4 góc (mở mọi phía, không có tường)
   [[r.x + 6, r.y + 2], [r.x + r.w - 70, r.y + 2], [r.x + 6, r.y + r.h - 30], [r.x + r.w - 70, r.y + r.h - 30]].forEach(([hx, hy], k) => { for(let i = 0; i < 2; i++){ if(dong) v64sT(g, 'N', 5, 12, hx + i*32, hy, 1, 1, 2); else v64sT(g, 'N', (i + k) % 2, 10, hx + i*32, hy - 2, 1, 1, 2); } });
-  // ghế tập Rubik (đúng chỗ RY_SPOTS), mỗi ghế 1 khối Rubik nhỏ
-  RY_SPOTS.forEach(([bx, by], k) => { const lx = bx - 60 + r.x, ly = by - 480 + r.y - 22;
+  // ghế tập Rubik (đúng chỗ RY_SPOTS), mỗi ghế 1 khối Rubik nhỏ (ẩn nếu đã có vật Flow rubikyard)
+  if(!(typeof V83F === 'object' && V83F.on && V83F.dat && V83F.dat.rubikyard)) RY_SPOTS.forEach(([bx, by], k) => { const lx = bx - 60 + r.x, ly = by - 480 + r.y - 22;
     g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(lx - 17, ly + 13, 36, 4); g.fillStyle = '#2b2430'; g.fillRect(lx - 19, ly - 2, 38, 14); g.fillRect(lx - 16, ly + 10, 5, 6); g.fillRect(lx + 11, ly + 10, 5, 6);
     g.fillStyle = '#c9c2b4'; g.fillRect(lx - 17, ly, 34, 10); g.fillStyle = '#e4ded2'; g.fillRect(lx - 17, ly, 34, 3); if(dong){ g.fillStyle = '#fff'; g.fillRect(lx - 17, ly - 1, 34, 3); }
     for(let i = 0; i < 4; i++){ g.fillStyle = cols[(i + k) % 9]; g.fillRect(lx + 4 + (i % 2)*5, ly + 1 + Math.floor(i/2)*4, 4, 3); } });

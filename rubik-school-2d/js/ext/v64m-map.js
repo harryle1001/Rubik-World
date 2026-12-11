@@ -1,7 +1,7 @@
 // ================= v64m · BẢN ĐỒ PUNY WORLD: bản đồ lớn + minimap vẽ bằng tileset Puny World (CC0, Shade) =================
 // Lấy mẫu địa hình thật (đất/biển/sông/đường/rừng/đồi/khu) theo lưới ô V64M.CELL px thế giới → đặt ô 16×16 Puny World
 // (ghép 4 góc 8×8 cho bờ biển, bờ sông, đường đất, rừng, đồi). Dựng dần theo khung hình vào 1 canvas, chỉ dựng lại khi thế giới/mùa đông đổi.
-const V64M = {on:false, ts:null, tsOk:false, img:null, key:'', want:'', job:null, CELL:256, N:0, M:0, X0:0, Y0:0, T:null, F:null, D:null, O:null, deep:'#0b8fae',
+const V64M = {on:false, ts:null, tsOk:false, img:null, key:'', want:'', job:null, CELL:(typeof innerWidth === 'number' && Math.min(innerWidth, innerHeight) < 700) ? 512 : 256, N:0, M:0, X0:0, Y0:0, T:null, F:null, D:null, O:null, deep:'#0b8fae',
   bg0:null, md0:null, rm0:null, hd:0, hp:null, lab:[], labP:null, labS:null, dbg:{}};
 const V64M_SRC = 'assets/cc0/puny-world/punyworld-overworld-tileset.png';
 // khối 3×3 (góc trái trên) + ô "góc trong" của từng loại địa hình trong tileset (cột, hàng)
@@ -125,7 +125,7 @@ function v64mBuild(){
       if(key[0] === 'W'){ gl.globalCompositeOperation = 'source-atop'; gl.fillStyle = 'rgba(236,244,250,.62)'; gl.fillRect(0, 0, cl.width, cl.height); gl.globalCompositeOperation = 'source-over'; }
       gw.drawImage(cl, 0, 0); v64mTop(gw);
     } catch(e){ console.warn('v64m top', e); }
-    V64M.img = cw2; V64M.key = key; V64M.job = null; V64M.dbg.build = Math.round(performance.now() - t0); V64M.dbg.size = cw2.width;
+    const prevImg = V64M.img; V64M.img = cw2; if(prevImg && prevImg !== cw2){ prevImg.width = prevImg.height = 1; } V64M.key = key; V64M.job = null; V64M.dbg.build = Math.round(performance.now() - t0); V64M.dbg.size = cw2.width;
     cl.width = cl.height = 1; };
   requestAnimationFrame(step);
 }

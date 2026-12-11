@@ -19,24 +19,24 @@ const V78R_AB = [
 // dx, dy so với cổng trường. Mỗi chỗ cho 1 "Ô Rubik bí mật".
 const V78R_SEC = {
   mist:   {ab:0, n:'Thung Lũng Sương',  ic:'🌫️', dx:-1650, dy:-2858, r:230},
-  wind:   {ab:1, n:'Đường Chuông Gió',  ic:'🔔', dx:0,    dy:1800, b:[0, 1800, 0, 2400]},
+  wind:   {ab:1, n:'Đường Chuông Gió',  ic:'🔔', dx:0,    dy:1800, b:[0, 1800, 0, 2220]},
   fence:  {ab:2, n:'Vườn Rào Thấp',     ic:'🌼', dx:1299, dy:-750, w:200, h:140},
-  red:    {ab:3, n:'Vườn Cửa Đỏ',       ic:'🚪', dx:2100, dy:0,    w:220, h:150},
+  red:    {ab:3, n:'Vườn Cửa Đỏ',       ic:'🚪', dx:2140, dy:200,  w:220, h:150},
   wild:   {ab:4, n:'Bạn Muông Thú',     ic:'🐿️', dx:-869, dy:233},
-  lagoon: {ab:5, n:'Cồn Cát Giữa Hồ',   ic:'🏝️', dx:1200, dy:-2078, r:130, ri:46}
+  lagoon: {ab:5, n:'Cồn Cát Giữa Hồ',   ic:'🏝️', dx:1160, dy:-1958, r:130, ri:46}
 };
 // muông thú (vẽ trên đảo, gặp là ghi vào sổ; có năng lực Xanh lá thì nói chuyện được)
 const V78R_ANI = [
   {id:'soc', ic:'🐿️', n:'Bạn Sóc', dx:-869, dy:233,
     hi:'Tớ đánh rơi 3 hạt dẻ quanh đây, em tìm giúp tớ nhé! Hạt dẻ nằm trong bãi cỏ gần gốc cây.',
     tip:'Sóc nhớ chỗ giấu hàng trăm hạt để ăn trong mùa đông. Hạt quên lấy có thể mọc thành cây mới!'},
-  {id:'tho', ic:'🐇', n:'Bạn Thỏ', dx:600, dy:1039,
+  {id:'tho', ic:'🐇', n:'Bạn Thỏ', dx:560, dy:759,
     hi:'Ở phía nam có hai chiếc chuông gió. Chạm chuông thứ nhất rồi chạy thật nhanh tới chuông thứ hai nhé!',
     tip:'Thỏ có đôi tai dài giúp nghe rất xa, và răng cửa mọc dài suốt đời nên phải gặm cỏ, rau để mài răng.'},
-  {id:'cu', ic:'🦉', n:'Bác Cú Mèo', dx:2028, dy:-544,
+  {id:'cu', ic:'🦉', n:'Bác Cú Mèo', dx:1900, dy:200,
     hi:'Phía đông có khu vườn tường cây, cửa màu đỏ khóa chặt. Ai có Chìa Khóa Đỏ mới vào được.',
     tip:'Cú mèo xoay đầu được khoảng 270 độ và săn mồi ban đêm nhờ đôi mắt to, tai rất thính.'},
-  {id:'rua', ic:'🐢', n:'Cụ Rùa', dx:1370, dy:-2020,
+  {id:'rua', ic:'🐢', n:'Cụ Rùa', dx:1340, dy:-1958,
     hi:'Giữa hồ kia có cồn cát nhỏ giấu một ô Rubik. Muốn tới phải bước được trên mặt nước.',
     tip:'Rùa thở bằng phổi. Rùa biển đi rất xa nhưng thường quay về đúng bãi biển nơi mình nở ra để đẻ trứng.'}
 ];

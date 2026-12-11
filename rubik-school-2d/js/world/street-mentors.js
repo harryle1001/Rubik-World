@@ -67,11 +67,12 @@ function drawBoatRider(a, b){
   if(kayak){ const ang = Math.sin(t*(2.2 + sp/50))*.9; ctx.save(); ctx.translate(-6, -16); ctx.rotate(ang); rect('#8d6e4a', -20, -1, 40, 2.5); rect('#ffd23f', -24, -3, 6, 7); rect('#ffd23f', 18, -3, 6, 7); ctx.restore();
     if(sp > 20 && Math.sin(t*(2.2 + sp/50)) > .85){ ctx.fillStyle = 'rgba(255,255,255,.8)'; for(let k=0;k<4;k++) ctx.fillRect(-26 + Math.random()*8, -2 - Math.random()*6, 2, 2); } }
   else { ctx.save(); ctx.translate(6, -16); ctx.rotate(turn*.8 + Math.sin(t*1.5)*.05); ctx.strokeStyle = '#5d4037'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI*2); for(let k=0;k<4;k++){ ctx.moveTo(0, 0); ctx.lineTo(Math.cos(k*Math.PI/2)*6, Math.sin(k*Math.PI/2)*6); } ctx.stroke(); ctx.restore(); }
-  ctx.save(); ctx.translate(-6, -6 + Math.sin(t*3)*.6); const was = a.dir; a.dir = 1; drawBody(a, true); a.dir = was;
-  const hairL = 3 + Math.min(6, sp/40); rect(a.hair, -6 - hairL, -32 - 6, hairL, 2 + Math.sin(t*12)*1);
-  if(kayak){ const ang = Math.sin(t*(2.2 + sp/50))*.9; rect(a.skin, -9 + Math.cos(ang)*3, -22 + Math.sin(ang)*4, 3, 6); rect(a.skin, 7 - Math.cos(ang)*3, -22 - Math.sin(ang)*4, 3, 6); }
-  else if(sp < 15){ const wv = Math.sin(t*8)*3; rect(a.skin, 7, -30 + wv*.3, 3, 9); rect(a.skin, 8 + wv*.4, -33, 3, 3); }
-  else { rect(a.skin, 8, -20, 6, 2); rect(a.skin, 8, -17, 6, 2); }
+  ctx.save(); ctx.translate(-6, -6 + Math.sin(t*3)*.6); const was = a.dir, wf = a._v81f; a.dir = 1; a._v81f = 'r'; drawBody(a, true); a.dir = was; a._v81f = wf;
+  const dy = (typeof v81pOutfit === 'function' && v81pOutfit(a)) ? 12 : 0;
+  const hairL = 3 + Math.min(6, sp/40); rect(a.hair, -6 - hairL, -32 - 6 + (dy ? 18 : 0), hairL, 2 + Math.sin(t*12)*1);
+  if(kayak){ const ang = Math.sin(t*(2.2 + sp/50))*.9; rect(a.skin, -9 + Math.cos(ang)*3, -22 + dy + Math.sin(ang)*4, 3, dy ? 4 : 6); rect(a.skin, 7 - Math.cos(ang)*3, -22 + dy - Math.sin(ang)*4, 3, dy ? 4 : 6); }
+  else if(sp < 15){ const wv = Math.sin(t*8)*3; rect(a.skin, 7, -30 + dy + wv*.3, 3, 9); rect(a.skin, 8 + wv*.4, -33 + dy, 3, 3); }
+  else { rect(a.skin, 8, -20 + dy, 6, 2); rect(a.skin, 8, -17 + dy, 6, 2); }
   ctx.restore();
   if(sp > 50){ ctx.fillStyle = 'rgba(255,255,255,.75)'; const L = b.item ? [26, 30, 36, 42, 54][b.item.zone - 1] : 30; for(let k=0;k<5;k++){ const ph = (t*6 + k) % 1; ctx.beginPath(); ctx.arc(L + 4 + ph*10, -2 - Math.sin(ph*Math.PI)*8, 1.6 + (1 - ph)*1.5, 0, Math.PI*2); ctx.fill(); } }
   if(PET && a === PLAYER){ ctx.save(); ctx.translate(-20, -6); ctx.scale(.8, .8); drawPet(PET.kind, 0, 0, 1, t*3, false); ctx.restore(); }

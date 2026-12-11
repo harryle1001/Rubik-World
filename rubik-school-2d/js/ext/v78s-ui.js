@@ -31,11 +31,13 @@ function v78sCss(){ return `
 #v78sMap .v78sBar{display:grid;grid-template-columns:1.618fr 1fr;gap:10px;margin-top:16px}
 #v78sMap .v78sBar button{min-height:52px;border-radius:14px;border:3px solid #000;font:900 17px Nunito,sans-serif;cursor:pointer;background:#fff;color:#1b1b1b}
 #v78sMap .v78sBar .go{background:#ffd23f;box-shadow:0 4px 0 #000}
-#v78sCard{position:fixed;inset:0;z-index:121;display:grid;place-items:center;cursor:pointer;text-align:center;color:#fff;padding:26px;background:radial-gradient(circle,rgba(8,12,30,.35),rgba(8,12,30,.86));animation:v78sCardA 2.8s ease-in-out forwards}
+#v78sCard{position:fixed;inset:0;z-index:121;display:grid;place-items:center;cursor:pointer;text-align:center;color:#fff;padding:26px;background:radial-gradient(circle,rgba(8,12,30,.68),rgba(8,12,30,.92));animation:v78sCardA 2.8s ease-in-out forwards}
 #v78sCard .k{font:900 16px Nunito,sans-serif;letter-spacing:4px;color:var(--c);text-shadow:0 2px 0 #000}
 #v78sCard .t{font:900 clamp(26px,7vw,42px)/1.15 Nunito,sans-serif;margin:10px 0 16px;text-shadow:0 4px 0 #0b1028;animation:v78sZ 2.8s ease-out}
 #v78sCard .f{display:inline-flex;gap:6px}#v78sCard .f i{width:26px;height:26px;border:3px solid #0b1028;border-radius:5px;background:#3a4060}
 #v78sCard .g{margin-top:16px;font-size:16px;font-weight:800;opacity:.85}
+@media (max-height:480px){#v78sCard{align-items:start;padding:max(68px,calc(env(safe-area-inset-top) + 64px)) 26px 86px}#v78sCard .t{font-size:clamp(24px,6vw,34px);margin:6px 0 10px}#v78sCard .g{margin-top:10px}}
+body:has(#v78sCard:not([hidden]),#v70sCard:not([hidden]),#v70sDlg:not([hidden])) :is(#v70eGo,#v53cEnter,#v78rGo,#v66tGo,#v67lGoStage,#v78sAct){opacity:0!important;pointer-events:none!important}
 @keyframes v78sCardA{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}@keyframes v78sZ{0%{transform:scale(.85)}22%{transform:scale(1)}}
 #v78sAct{position:fixed;left:50%;transform:translateX(-50%);bottom:max(26px,calc(env(safe-area-inset-bottom) + 16px));z-index:60;display:grid;gap:10px;width:min(420px,calc(100% - 32px));font-family:Nunito,sans-serif}
 body.v32phone #v78sAct{bottom:calc(env(safe-area-inset-bottom) + 112px);width:min(320px,calc(100% - 120px))}
@@ -70,7 +72,8 @@ function v78sCast(){
 // ---------- thẻ tiêu đề chương (chạm để bỏ qua) ----------
 function v78sChapterCard(C, unlock, cb){
   let c = V78S.ui.card; if(!c){ c = document.createElement('div'); c.id = 'v78sCard'; c.hidden = true; document.body.appendChild(c); V78S.ui.card = c; }
-  const s = v78sSt(), i = V78S_CH.indexOf(C); let done = false; const fin = () => { if(done) return; done = true; clearTimeout(V78S.cardT); c.hidden = true; cb && cb(); };
+  const s = v78sSt(), i = V78S_CH.indexOf(C); let done = false; const fin = () => { if(done) return; done = true; clearTimeout(V78S.cardT); c.hidden = true; V78S.cardDismiss = null; cb && cb(); };
+  V78S.cardDismiss = fin;
   const kick = C.pro ? 'MỞ ĐẦU' : C.fin ? 'KẾT THÚC · CẢ ĐẢO RỰC RỠ' : `${unlock ? 'MỞ KHOÁ · ' : ''}CHƯƠNG ${i + 1} / 6 · MẶT ${C.face.toUpperCase()}`;
   const sub = C.pro ? 'Khối Rubik Ánh Sáng · Bóng Xám · 6 mặt màu' : C.fin ? 'Bóng Xám đã thành Mây Bạc — người bạn mới của cả trường' : `Điều hay của chương: ${C.gift}`;
   c.style.setProperty('--c', C.col);
@@ -106,6 +109,7 @@ function v78sMap(sel){
     else if(a === 'end'){ v78sMapClose(); const L = V78S_CH[5]; v78sScene(L.end, () => v78sChapterCard({fin:1, ic:'🌈', name:'Khối Rubik Ánh Sáng rực rỡ!', col:'#ffd23f'}, false, () => {})); }
     else v78sMapClose(); });
   if(m.hidden){ m.hidden = false; v78sMusic('map'); try { m.querySelector('.go').focus({preventScroll:true}); } catch(e){} }
+  if(V78S.ui.card && !V78S.ui.card.hidden && typeof V78S.cardDismiss === 'function') V78S.cardDismiss();
 }
 function v78sMapClose(){ const m = V78S.ui.map; if(m && !m.hidden){ m.hidden = true; v78sMusic(null); } }
 

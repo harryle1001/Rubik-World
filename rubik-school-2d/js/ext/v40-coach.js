@@ -201,7 +201,7 @@ async function v40Report(){
   let w = $('#v40Rep'); if(!w){ w = document.createElement('div'); w.id = 'v40Rep'; w.className = 'v40qwrap'; document.body.appendChild(w); }
   w.hidden = false; w.innerHTML = '<div class="v40qbox"><div class="v40qh"><b>Learning Report · Báo cáo học tập</b><span></span><button type="button" class="v40b" aria-label="Đóng">✕</button></div><div class="v40rep">Đang tải…</div></div>';
   w.querySelector('.v40qh button').onclick = () => { w.hidden = true; }; const box = w.querySelector('.v40rep');
-  if(!V40.db){ box.textContent = 'Chưa kết nối được dữ liệu dùng chung. Báo cáo chỉ có khi mở game trong claude.ai.'; return; }
+  if(!V40.db){ box.textContent = 'Chưa kết nối được dữ liệu dùng chung. Báo cáo chỉ tải được khi có kết nối máy chủ.'; return; }
   const timer = setTimeout(() => { box.textContent = 'Tải dữ liệu quá lâu. Hãy mở lại báo cáo sau.'; }, 10000);
   try { const s = await V40.db.collection('learn').get(); clearTimeout(timer); const rows = s.docs.map(d => ({id:d.id, ...(d.data() || {})})); if(!rows.length){ box.textContent = 'Chưa có học sinh nào học với Coach.'; return; }
     let names = {}; try { if(V40.user && V40.user.profiles) names = await V40.user.profiles(rows.map(r => r.id)); } catch(e){}

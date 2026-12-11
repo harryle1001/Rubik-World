@@ -6,8 +6,14 @@ const V47W_BIG = {sail:1, navy:1, pirate2:1, cargo:1, tour:1, fish:1};   // tàu
 
 // ---------- 1. nền khu: bỏ màu cỏ cũ (để cỏ mới của đảo lộ ra) + bỏ dải đường cũ ở lề khu ----------
 function v47wPatch(z){
-  const k = season + '|' + (groundCache ? 1 : 0) + (northCache ? 1 : 0); if(V47W.key !== k){ V47W.key = k; V47W.pc = {}; }
+  const k = season + '|' + ((groundCache || V47W.bakedSeason === season) ? 1 : 0) + ((northCache || V47W.bakedSeason === season) ? 1 : 0);
+  if(V47W.key !== k){
+    for(const id in V47W.pc){ const oc = V47W.pc[id]; if(oc){ oc.width = oc.height = 1; } }
+    V47W.key = k; V47W.pc = {}; V47W.bakedSeason = '';
+  }
   let c = V47W.pc[z.id]; if(c) return c;
+  if(!groundCache || groundSeason !== season) buildGround();
+  if(!northCache || northSeason !== season) buildNorth();
   const e = z.e, w = Math.ceil(e.x1 - e.x0), h = Math.ceil(e.y1 - e.y0); c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d', {willReadFrequently:true});
   const src = (cv, sy0, sy1, oy) => { if(!cv) return; const ya = Math.max(e.y0, sy0), yb = Math.min(e.y1, sy1), xa = Math.max(0, e.x0), xb = Math.min(W, e.x1); if(yb <= ya || xb <= xa) return; g.drawImage(cv, xa, ya - oy, xb - xa, yb - ya, xa - e.x0, ya - e.y0, xb - xa, yb - ya); };

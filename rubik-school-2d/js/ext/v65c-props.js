@@ -207,8 +207,9 @@ function v65cWindsockSpr(){
 function v65cLayout(id){
   if(V65C.P[id]) return V65C.P[id]; const r = R[id]; if(!r) return null; const P = [];
   const T = (x, y, i, pine) => P.push({k:pine ? 'pine' : 'tree', x, y, i}), Lp = (x, y) => P.push({k:'lamp', x, y}), B = (x, y) => P.push({k:'bench', x, y});
-  if(id === 'pond'){ T(1052, -432, 3); T(1548, -436, 5, 1); T(1050, -96, 1, 1); T(1552, -92, 2); Lp(1110, -70); Lp(1490, -70); B(1220, -66); B(1380, -66); P.push({k:'bush', x:1090, y:-116, i:1}, {k:'bush', x:1514, y:-122, i:2}, {k:'bed', x:1300, y:-58, i:0}); }
-  if(id === 'flowerfield'){ for(let k = 0; k < 7; k++){ const y = -540 + k*74 + 64; if(k % 2 === 0) Lp(2150, y + 6); } P.push({k:'scare', x:1850, y:-380}, {k:'scare', x:2380, y:-160}); }
+  const flw = typeof V83F === 'object' && V83F.on && V83F.dat;
+  if(id === 'pond' && !(flw && V83F.dat.pond)){ T(1052, -432, 3); T(1548, -436, 5, 1); T(1050, -96, 1, 1); T(1552, -92, 2); Lp(1110, -70); Lp(1490, -70); B(1220, -66); B(1380, -66); P.push({k:'bush', x:1090, y:-116, i:1}, {k:'bush', x:1514, y:-122, i:2}, {k:'bed', x:1300, y:-58, i:0}); }
+  if(id === 'flowerfield'){ for(let k = 0; k < 7; k++){ const y = -540 + k*74 + 64; if(k % 2 === 0) Lp(2150, y + 6); } if(!(flw && V83F.dat.flowerfield)) P.push({k:'scare', x:1850, y:-380}, {k:'scare', x:2380, y:-160}); }
   if(id === 'garden'){ Lp(r.x - 12, r.y + r.h + 22); Lp(r.x + r.w + 12, r.y + r.h + 22); B(r.x + 120, r.y + r.h + 24); B(r.x + r.w - 120, r.y + r.h + 24); }
   if(id === 'picnic'){ Lp(r.x + r.w + 14, r.y + 50); Lp(r.x - 14, r.y + r.h - 10); P.push({k:'bush', x:r.x + r.w/2, y:r.y + r.h + 22, i:0}); }
   if(id === 'lotus'){ const C = LOTUS; Lp(C.cx - 40, C.cy + C.ry + 30); Lp(C.cx + 40, C.cy + C.ry + 30); B(C.cx - 110, C.cy + C.ry + 26); B(C.cx + 110, C.cy + C.ry + 26); }

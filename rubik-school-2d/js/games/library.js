@@ -144,7 +144,7 @@ Câu hỏi phải kiểm tra người đã thực sự đọc sách, không hỏ
       if(!res || res.unknown || !Array.isArray(res.questions) || res.questions.length < 10) throw {code:'unknown'};
       data = {pages:+res.pages || 0, questions:res.questions.slice(0, 10).filter(x => x && Array.isArray(x.options) && x.options.length === 4)};
       if(data.questions.length < 10) throw {code:'unknown'};
-    } catch(e){ $('#bqMsg').textContent = e && e.code === 'unknown' ? 'Claude chưa nắm chắc nội dung cuốn này nên không soạn câu hỏi. Hãy chọn sách khác hoặc sách trong mục "Thử thách đọc".' : 'Bài kiểm tra tự động cần mở trang trên claude.ai và cho phép hỏi Claude. Các sách trong mục "Thử thách đọc" luôn có sẵn bài kiểm tra.'; return; }
+    } catch(e){ $('#bqMsg').textContent = e && e.code === 'unknown' ? 'Trợ lý chưa nắm chắc nội dung cuốn này nên không soạn câu hỏi. Hãy chọn sách khác hoặc sách trong mục "Thử thách đọc".' : 'Bài kiểm tra tự động chỉ khả dụng khi có kết nối trợ lý AI. Các sách trong mục "Thử thách đọc" luôn có sẵn bài kiểm tra.'; return; }
   }
   BQ = {id, t, pages:data.pages, i:0, right:0, qs:data.questions.map(x => { const order = [0,1,2,3].sort(() => Math.random() - .5); return {q:x.q, options:order.map(k => x.options[k]), answer:order.indexOf(x.answer)}; })};
   $('#bqMsg').textContent = `Sách khoảng ${BQ.pages || '?'} trang · thưởng ${BQ.pages >= 100 ? '$100' : '$10'} nếu đúng cả 10 câu.`;
