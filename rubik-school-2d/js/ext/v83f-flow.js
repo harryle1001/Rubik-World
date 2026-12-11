@@ -127,7 +127,7 @@ function v83fPaint(g, x0, y0, w, h, lod){
 // vẽ đè lên nền + đồ cũ, dưới mọi vật và người. Khai trong atlas.json: "_nen": {"<khu>": 1} (hoặc [lề trái, trên, phải, dưới] px nếu tấm rộng hơn khu).
 function v83fNenGet(id, k){
   let im = V83F.nimg[k];
-  if(im === undefined){
+  if(im === undefined){ if(document.readyState !== 'complete') return null; // tải dần: tấm nền khu nạp sau khi trang tải xong
     V83F.nimg[k] = null;
     const i2 = new Image();
     i2.onload = () => {
@@ -240,7 +240,9 @@ function v83fInit(){
     // chỉ nạp ảnh của khu có dùng; nạp xong hết mới nướng lại nền 1 lần
     const need = new Set(); for(const id in V83F.dat) for(const it of V83F.dat[id]) need.add((it[3] && it[3].tu) || id);
     let left = need.size; if(!left) return; const done = () => { if(--left === 0) v83fNap(); };
-    need.forEach(id => { if(!A[id]){ done(); return; } const im = new Image(); im.onload = () => { V83F.img[id] = im; done(); }; im.onerror = done; im.src = V83F.dir + id + '.png'; });
+    // tải dần: chỉ nạp ảnh vật Flow sau khi trang đã tải xong (giảm gói tải đầu cho điện thoại)
+    const go = () => need.forEach(id => { if(!A[id]){ done(); return; } const im = new Image(); im.onload = () => { V83F.img[id] = im; done(); }; im.onerror = done; im.src = V83F.dir + id + '.png'; });
+    if(document.readyState === 'complete') setTimeout(go, 1618); else addEventListener('load', () => setTimeout(go, 1618), { once: true });
   }).catch(e => console.warn('v83f: không nạp được atlas', e));
   setInterval(v83fTick, 424);
 }

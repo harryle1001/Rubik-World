@@ -365,7 +365,7 @@ function v83nInit(){
     if(!V83F.at) return;
     if(!V83F.at.nature){ clearInterval(t); return; }
     if(!V83F.img.nature){
-      if(!V83N.req){
+      if(!V83N.req && document.readyState === 'complete'){ // tải dần: chờ trang tải xong
         V83N.req = 1;
         const im = new Image();
         im.onload = () => { if(im.naturalWidth > 0){ V83F.img.nature = im; clearInterval(t); v83nLai(); } };

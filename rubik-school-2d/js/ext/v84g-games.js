@@ -96,12 +96,12 @@ function v84gSfx(kind){
 }
 
 // ---------- nạp ảnh nền + bảng vật ----------
-function v84gPreload(){
+function v84gPreload(full){
   if(!V84G.vat){
     const im = new Image(); im.onload = () => { V84G.vat = im; }; im.src = V84G_DIR + 'vat.png';
   }
   for(const g of V84G_LIST){
-    if(V84G.imgs[g.id]) continue;
+    if(!full || V84G.imgs[g.id]) continue; // ảnh nền trò chơi chỉ nạp khi mở trò (giảm tải đầu cho điện thoại)
     const im = new Image(); im.src = V84G_DIR + g.bg; V84G.imgs[g.id] = im;
   }
 }
@@ -564,7 +564,7 @@ function v84gMode(){ return V84G_MODES[V84G.id] || V84G_MODES.g5; }
 // ---------- mở / chơi / kết thúc ----------
 function v84gOpen(id){
   const g = V84G_LIST.find(x => x.id === id) || V84G_LIST[0];
-  v84gPreload();
+  v84gPreload(true);
   const d = v84gDom();
   V84G.open = true; V84G.id = g.id; V84G.g = g; V84G.st = 'intro';
   V84G.best = v84gGetBest(g.id);
