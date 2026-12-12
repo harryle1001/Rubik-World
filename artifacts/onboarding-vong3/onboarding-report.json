@@ -1,0 +1,128 @@
+{
+  "ranAt": "2026-12-12T09:05:58.126Z",
+  "commit": "e02a54b1",
+  "passed": true,
+  "failures": [],
+  "results": {
+    "pc": {
+      "viewport": "1280x720",
+      "noModalBlocking": true,
+      "totalOnboardingSec": 12.37,
+      "tips": {
+        "move": {
+          "shownAtSec": 0.38,
+          "doneAtSec": 5.38,
+          "frozen": false,
+          "modalOpen": false,
+          "overlaps": []
+        },
+        "act": {
+          "shownAtSec": 5.57,
+          "doneAtSec": 6.56,
+          "frozen": false,
+          "modalOpen": false,
+          "overlaps": []
+        },
+        "shop": {
+          "shownAtSec": 6.56,
+          "doneAtSec": 9.33,
+          "overlaps": []
+        },
+        "swim": {
+          "shownAtSec": 11.5,
+          "doneAtSec": 12.37,
+          "frozen": false,
+          "modalOpen": false,
+          "overlaps": []
+        }
+      },
+      "help3StepsFixCheck": {
+        "opened3Steps": true,
+        "stepsCount": 3,
+        "swimStillUnseenBeforeSwim": true
+      },
+      "reloadCheck": {
+        "activeTipAfterReload": null,
+        "seenAfterReload": {
+          "move": true,
+          "act": true,
+          "swim": true,
+          "shop": true
+        }
+      },
+      "returningPlayerOldKeyCheck": {
+        "moveShownForReturningPlayer": true
+      },
+      "walkDistVehicleCheck": {
+        "onBike": true,
+        "bikeMoved": 6.13,
+        "walkDeltaOnFoot": 2.01,
+        "walkDeltaOnBike": 0
+      },
+      "consoleErrors": [],
+      "failures": []
+    },
+    "mobile": {
+      "viewport": "390x844",
+      "noModalBlocking": true,
+      "totalOnboardingSec": 9.06,
+      "tips": {
+        "move": {
+          "shownAtSec": 0.08,
+          "doneAtSec": 2.83,
+          "frozen": false,
+          "modalOpen": false,
+          "overlaps": []
+        },
+        "act": {
+          "shownAtSec": 3.06,
+          "doneAtSec": 4.6,
+          "frozen": false,
+          "modalOpen": false,
+          "overlaps": []
+        },
+        "shop": {
+          "shownAtSec": 4.6,
+          "doneAtSec": 6.97,
+          "overlaps": []
+        },
+        "swim": {
+          "shownAtSec": 8.41,
+          "doneAtSec": 9.06,
+          "frozen": false,
+          "modalOpen": false,
+          "overlaps": []
+        }
+      },
+      "mobileCloseBtn": {
+        "w": 44,
+        "h": 44
+      },
+      "help3StepsFixCheck": {
+        "opened3Steps": true,
+        "stepsCount": 3,
+        "swimStillUnseenBeforeSwim": true
+      },
+      "reloadCheck": {
+        "activeTipAfterReload": null,
+        "seenAfterReload": {
+          "move": true,
+          "act": true,
+          "swim": true,
+          "shop": true
+        }
+      },
+      "returningPlayerOldKeyCheck": {
+        "moveShownForReturningPlayer": true
+      },
+      "walkDistVehicleCheck": {
+        "onBike": true,
+        "bikeMoved": 4.58,
+        "walkDeltaOnFoot": 2.98,
+        "walkDeltaOnBike": 0
+      },
+      "consoleErrors": [],
+      "failures": []
+    }
+  }
+}
