@@ -278,6 +278,7 @@ export function createQuestManager(ctx) {
     const dk = q.dieu_kien || {};
     if ((dk.chuong_toi_thieu || 1) > S.chuong) return false;
     for (const req of (dk.truoc_do || [])) if (!isDone(req)) return false;
+    if (dk.khu_mo_khoa && !unlockedZones().has(dk.khu_mo_khoa)) return false;
     return true;
   }
   function unlockedZones() {
