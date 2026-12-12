@@ -1149,12 +1149,6 @@ body.rs-modal #nvMinimap,body.mg-on #nvMinimap,body.st-cut #nvMinimap{display:no
       const rid = currentRegionId();
       if (rid && rid !== prevZone) {
         prevZone = rid;
-        if (!S.cutscenes.includes(rid) && unlockedZones().has(rid) && REGION_CUTSCENES[rid]
-          && !(ctx.loading && ctx.loading.veil)
-          && !(ctx.intro && ctx.intro.open) && !(ctx.opening && ctx.opening.active)
-          && !ctx.mgActive && !modalOpen && !document.body.classList.contains('rs-modal')) {
-          playCutscene(rid);
-        }
         // Đánh dấu điểm khám phá (diem_kham_pha)
         for (const poi of (DATA.diem_kham_pha || [])) {
           if (poi.khu === rid && !S.discovered.includes(poi.id)) {
@@ -1163,6 +1157,12 @@ body.rs-modal #nvMinimap,body.mg-on #nvMinimap,body.st-cut #nvMinimap{display:no
             ctx.toast && ctx.toast(`${poi.icon || '📍'} Khám phá mới: <b>${esc(poi.ten)}</b>`, 4000);
           }
         }
+      }
+      if (rid && !S.cutscenes.includes(rid) && unlockedZones().has(rid) && REGION_CUTSCENES[rid]
+        && !(ctx.loading && ctx.loading.veil)
+        && !(ctx.intro && ctx.intro.open) && !(ctx.opening && ctx.opening.active)
+        && !ctx.mgActive && !modalOpen && !document.body.classList.contains('rs-modal')) {
+        playCutscene(rid);
       }
       if (!rid) prevZone = null;
 
@@ -1284,7 +1284,10 @@ body.rs-modal #nvMinimap,body.mg-on #nvMinimap,body.st-cut #nvMinimap{display:no
           advanceStep(q, step.so_luong || 2);
         } else if (dTgt < Math.max(8, step.ban_kinh_m || 8)) {
           ctx.offer && ctx.offer(`📚 ${step.mota.slice(0, 34)}`, async () => {
-            if (!ctx.learn) return advanceStep(q, step.so_luong || 1);
+            if (!ctx.learn || typeof ctx.learn.askSet !== 'function') {
+              ctx.toast && ctx.toast('Bài học chưa sẵn sàng, hãy thử lại sau.');
+              return;
+            }
             const s = SUBJECT_MAP[step.muc_tieu] || ['toan', 'tv', 'kh', 'lsdl'];
             const n = step.so_luong || 2;
             const mNeed = step.mota && step.mota.match(/đạt(?:\s+ít\s+nhất)?\s+(\d+)/i);
