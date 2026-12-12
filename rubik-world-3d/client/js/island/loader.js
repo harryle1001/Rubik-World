@@ -101,8 +101,10 @@ export function createLoader(ctx) {
   document.body.appendChild(veil); document.body.classList.add('veil-on');
   const pg = veil.querySelector('#vpg'), pct = veil.querySelector('#vpc'), hd = veil.querySelector('#vhd'), sp = veil.querySelector('#vsp'), pgLen = sp.getTotalLength();
   let pk = 0;
-  const setPct = p => { pk = Math.max(pk, p); pg.style.strokeDashoffset = 100 - pk * 100; pct.textContent = Math.round(pk * 100) + '%';
+  let pkRaf = 0, pkShown = -1;   // vẽ thanh tiến độ tối đa 1 lần/khung và chỉ khi đổi ≥ 1% (trước: mỗi file tải xong đều đo đường xoắn + đổi DOM → 0,45 s lúc tải)
+  const drawPct = () => { pkRaf = 0; const v = Math.round(pk * 100); if (v === pkShown) return; pkShown = v; pg.style.strokeDashoffset = 100 - pk * 100; pct.textContent = v + '%';
     const q = sp.getPointAtLength(pgLen * pk); hd.setAttribute('transform', `translate(${q.x.toFixed(2)} ${q.y.toFixed(2)})`); };
+  const setPct = p => { pk = Math.max(pk, p); if (pk >= 1) { if (pkRaf) cancelAnimationFrame(pkRaf); drawPct(); } else if (!pkRaf) pkRaf = requestAnimationFrame(drawPct); };
   const t1 = el.querySelector('.t1'), bar = el.querySelector('.bar u');
 
   // ---- đếm việc đang tải ----
