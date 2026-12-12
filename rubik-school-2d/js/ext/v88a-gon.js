@@ -15,8 +15,8 @@ body.v32phone.v88 #v78sCard,body.v32phone.v88 #v70sCard{inset:auto!important;lef
 body.v32phone.v88 #v78sCard .t{font-size:${S[3]}px!important;margin:${S[0]}px 0!important}
 body.v32phone.v88 #v78sCard .g{display:none}
 @media (max-height:500px){
-  body.v32phone.v88 #v85bBar{zoom:${(1/φ*1.3).toFixed(3)}}
-  body.v32phone.v88 #v70eGo,body.v32phone.v88 #toast{zoom:${(1/φ*1.2).toFixed(3)}}
+  body.v32phone.v88 #toast{zoom:${(1/φ*1.2).toFixed(3)}}
+  body.v32phone.v88 #v70eGo{min-height:44px}
   body.v32phone.v88 #v70sDlg .v70sBox{width:min(61.8vw,560px);grid-template-columns:${S[5]-6}px 1fr;gap:${S[1]}px;padding:${S[1]}px ${S[1]}px ${S[0]}px}
   body.v32phone.v88 #v70sDlg .v70sPor{width:${S[5]-6}px;height:${S[5]-6}px}
   body.v32phone.v88 #v70sDlg .v70sTx{font-size:16px;line-height:1.3;min-height:0;max-height:38.2vh;overflow:auto}
