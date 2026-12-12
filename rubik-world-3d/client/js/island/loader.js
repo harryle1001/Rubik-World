@@ -107,6 +107,7 @@ export function createLoader(ctx) {
 
   // ---- đếm việc đang tải ----
   let veilUp = true;
+  let lastAct = performance.now();   // lần cuối có việc tải bắt đầu/xong (lưới an toàn của màn che)
   const jobs = new Map(); let seq = 0, done = 0, total = 0, hideT = 0, lastLabel = 'Đang tải…';
   const NAME = u => { const f = String(u).split('?')[0].split('/').pop() || ''; return /\.glb$/.test(f) ? 'Mô hình 3D' : /\.(mp3|ogg|wav|m4a)$/.test(f) ? 'Âm thanh' : /\.(png|jpe?g|webp|ktx2)$/.test(f) ? 'Hình ảnh' : /\.js$/.test(f) ? 'Dữ liệu' : 'Dữ liệu'; };
   const render = () => {
@@ -121,8 +122,8 @@ export function createLoader(ctx) {
       clearTimeout(hideT); hideT = setTimeout(() => { el.classList.remove('on'); setTimeout(() => { if (!jobs.size) { done = total = 0; } }, 700); }, 610);
     }
   };
-  const begin = (label = 'Đang tải…') => { const id = ++seq; jobs.set(id, label); total++; render(); return id; };
-  const end = id => { if (!jobs.has(id)) return; jobs.delete(id); done++; render(); };
+  const begin = (label = 'Đang tải…') => { const id = ++seq; jobs.set(id, label); total++; lastAct = performance.now(); render(); return id; };
+  const end = id => { if (!jobs.has(id)) return; jobs.delete(id); done++; lastAct = performance.now(); render(); };
   const track = (label, p) => { const id = begin(label); Promise.resolve(p).finally(() => end(id)); return p; };
 
   // model / texture / file của three (GLTFLoader, TextureLoader… dùng DefaultLoadingManager)
@@ -136,7 +137,9 @@ export function createLoader(ctx) {
 
   // ---- màn che lúc vào game ----
   const lift = () => { if (!veilUp) return; setPct(1); veilUp = false; veil.classList.add('off'); document.body.classList.remove('veil-on'); setTimeout(() => veil.remove(), 1400); };
-  setTimeout(lift, 34000);   // lưới an toàn: máy rất chậm vẫn vào được
+  // lưới an toàn: CHỈ mở khi việc tải đứng im 34 s (kẹt thật) hoặc quá 233 s. Trước đây mở cứng sau 34 s kể từ lúc mở trang → điện thoại tầm trung
+  // (đo CPU chậm 4×: 85 s mới dựng xong) bị mở màn lúc thế giới còn đang dựng + biên dịch shader: ~50 s đầu chỉ 1–5 khung/s, tưởng game hỏng.
+  const t00 = performance.now(), safeIv = setInterval(() => { const t = performance.now(); if (!veilUp) return clearInterval(safeIv); if (t - lastAct > 34000 || t - t00 > 233000) { clearInterval(safeIv); lift(); } }, 1000);
 
   return { begin, end, track, lift, get busy() { return jobs.size > 0; }, get veil() { return veilUp; } };
 }

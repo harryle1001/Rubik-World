@@ -47,14 +47,14 @@ await page.addInitScript(() => {
   const G = window.__gl = { programs: 0, shPre: 0, shPost: 0, rdPre: 0, rdPost: 0, rdN: 0, worst: 0, who: {} }, post = () => !!(window.__island && __island.loading && !__island.loading.veil);
   const wrap = (name, pre, pst) => { const f = WebGL2RenderingContext.prototype[name]; WebGL2RenderingContext.prototype[name] = function () { const t = performance.now(), r = f.apply(this, arguments), d = performance.now() - t; if (d > 0.3) { G[post() ? pst : pre] += d; if (post()) G.worst = Math.max(G.worst, d); if (d > 8) { const st = (new Error().stack || '').split('\n').slice(2).map(l => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^/]+\//, '(')).filter(l => !/three\.module|three-vrm/.test(l)).slice(0, 3).join(' < ') || '(three)'; let sn = ''; try { if (arguments[0] instanceof WebGLProgram) { const src = this.getShaderSource(this.getAttachedShaders(arguments[0])[1]) || ''; sn = ' [' + ((/#define SHADER_TYPE (\w+)/.exec(src) || [])[1] || '') + ' ' + ((/#define SHADER_NAME (.+)/.exec(src) || [])[1] || '') + (/USE_SKINNING/.test(src) ? ' skin' : '') + (/USE_INSTANCING/.test(src) ? ' inst' : '') + (/#define USE_SHADOWMAP/.test(src) ? ' shadow' : '') + ' L' + src.length + ']'; } } catch (e) {} const k = (post() ? 'SAU ' : 'trước ') + name + sn + ' ' + st; G.who[k] = (G.who[k] || 0) + d; } } return r; }; };
   for (const n of ['getProgramParameter', 'getProgramInfoLog', 'getShaderParameter', 'getUniformLocation', 'getActiveUniform', 'getActiveAttrib', 'getAttribLocation', 'useProgram']) wrap(n, 'shPre', 'shPost');
-  wrap('readPixels', 'rdPre', 'rdPost'); const lp = WebGL2RenderingContext.prototype.linkProgram; WebGL2RenderingContext.prototype.linkProgram = function (p) { G.programs++; try { const sh = this.getAttachedShaders(p); (G.srcs ||= []).push({ post: post(), v: this.getShaderSource(sh[0]), f: this.getShaderSource(sh[1]) }); } catch (e) {} return lp.call(this, p); };
+  wrap('readPixels', 'rdPre', 'rdPost'); const lp = WebGL2RenderingContext.prototype.linkProgram; WebGL2RenderingContext.prototype.linkProgram = function (p) { G.programs++; try { const sh = this.getAttachedShaders(p); (G.srcs ||= []).push({ post: post(), st: post() ? (new Error().stack || '').split('\n').slice(2).map(l => (/at (\S+)/.exec(l) || [])[1] || '').filter(n => n && !/^(http|new$|WebGL|getProgram|setProgram|acquire)/.test(n)).slice(0, 7).join('<') : '', v: this.getShaderSource(sh[0]), f: this.getShaderSource(sh[1]) }); } catch (e) {} return lp.call(this, p); };
   const F = window.__fr = { on: false, d: [], last: 0 };
   const loop = t => { if (F.on) { if (F.last) F.d.push(t - F.last); F.last = t; } else F.last = 0; requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   try { localStorage.setItem('island.tut', '1'); localStorage.setItem('island.intro', '1'); localStorage.setItem('island.grade', '3'); } catch (e) {}
 });
 const PROF = process.argv.includes('--prof-load'); if (PROF) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
 const t0 = Date.now();
-await page.goto(URL0);
+await page.goto(URL0, { waitUntil: 'commit', timeout: 120000 });
 await page.waitForFunction(() => window.__island, null, { timeout: TMO }).catch(e => die('khung đầu', e)); const tFirst = (Date.now() - t0) / 1000;
 await page.waitForFunction(() => __island.school && __island.school.ready, null, { timeout: TMO }).catch(e => die('trường', e)); const tSchool = (Date.now() - t0) / 1000;
 await page.locator('#accBox button[data-a="guest"]').first().click({ timeout: 20000 }).catch(() => {});
@@ -97,10 +97,12 @@ async function stage(name, secs) {
 const pk = () => page.evaluate(() => __island.renderer.info.programs.map(p => p.id + '|' + p.name + '|' + p.cacheKey.replace(/\s+/g, ' ').slice(0, 150)));
 const pg0 = process.argv.includes('--stacks') ? await pk() : null;
 await stage('vua-vao', 8);
+// --boot-list=<file>: ghi tên model được gọi từ lúc mở trang tới hết 8 s đầu trong game → scripts/build-artifact.sh xếp chúng vào gói tải đầu
+if (arg('boot-list')) { const L = await page.evaluate(() => [...new Set(globalThis.__packLog || [])]); if (L.length) { fs.writeFileSync(arg('boot-list'), '# Model cần ngay lúc vào game (tự sinh: node tools/do-lag.mjs --dir=<gói> --boot-list=<file này>). Mỗi dòng một tên trong assets/models, không đuôi .glb\n' + L.join('\n') + '\n'); console.log('BOOT LIST', L.length, 'model →', arg('boot-list')); } }
 if (pg0) console.log('SHADER SAU KHI VÀO KHÁC GÌ BẢN TRƯỚC\n' + (await page.evaluate(() => { const S = __gl.srcs || [], pre = S.filter(x => !x.post), out = [];
   for (const x of S.filter(x => x.post)) { const nm = ((/#define SHADER_TYPE (\w+)/.exec(x.f) || [])[1] || '?') + ' ' + ((/#define SHADER_NAME (.+)/.exec(x.f) || [])[1] || ''); let best = null, bd = 1e9;
     const A = x.v.split('\n').concat(x.f.split('\n')); for (const y of pre) { if (Math.abs(y.f.length - x.f.length) + Math.abs(y.v.length - x.v.length) > 400) continue; const Bs = new Set(y.v.split('\n').concat(y.f.split('\n'))); const d = A.filter(l => !Bs.has(l)); if (d.length < bd) { bd = d.length; best = d; } }
-    out.push('   ' + nm + ' L' + x.f.length + ': ' + (best ? (best.length ? best.slice(0, 5).map(l => l.trim().slice(0, 110)).join(' ¦ ') : 'GIỐNG HỆT (chỉ khác thứ tự/khoá cache)') : 'không có bản gần giống')); }
+    out.push('   ' + nm + ' L' + x.f.length + ' [' + x.st + ']: ' + (best ? (best.length ? best.slice(0, 5).map(l => l.trim().slice(0, 110)).join(' ¦ ') : 'GIỐNG HỆT (chỉ khác thứ tự/khoá cache)') : 'không có bản gần giống')); }
   return out.join('\n'); })));
 if (pg0) { const had = new Set(pg0.map(l => l.split('|')[0])), now = await pk(); console.log('SHADER MỚI SAU KHI VÀO GAME (' + pg0.length + ' → ' + now.length + ')\n' + now.filter(l => !had.has(l.split('|')[0])).map(l => '   ' + l).join('\n')); }
 if (PROF) {   // hồ sơ CPU từ lúc mở trang tới 8 s sau khi vào game: theo hàm (tự thân) và theo file

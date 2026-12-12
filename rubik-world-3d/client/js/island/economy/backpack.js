@@ -43,7 +43,9 @@ const CSS = `#bBag{font-size:21px}`;
 
 export function createBackpack(ctx) {
   // chụp biểu tượng vật phẩm: bắt đầu 8 s SAU khi màn che mở (không tranh lúc vừa vào game), từng món theo nhịp, chỉ khi đang mượt; mở cặp → chụp gấp (iconRush)
-  const icW = setInterval(() => { if (!ctx.renderer || (ctx.loading && ctx.loading.veil)) return; clearInterval(icW); setTimeout(() => { warmLootIcons(ctx.renderer, ctx); warmWearIcons(ctx.renderer, ctx); }, 8000); }, 1000);
+  let icOn = false; ctx.iconWarm = () => { if (icOn || !ctx.renderer) return; icOn = true; warmLootIcons(ctx.renderer, ctx); warmWearIcons(ctx.renderer, ctx); };   // mở cặp/cửa hàng sớm hơn 8 s → bắt đầu ngay
+  let icT = 0; addEventListener('eco:icon', () => { if (!el || icT) return; icT = setTimeout(() => { icT = 0; if (el) render(); }, 686); });   // hình vừa chụp xong → vẽ lại cặp đang mở
+  const icW = setInterval(() => { if (!ctx.renderer || (ctx.loading && ctx.loading.veil)) return; clearInterval(icW); setTimeout(ctx.iconWarm, 8000); }, 1000);
   const eco = ctx.eco, acc = ctx.account, pl = ctx.player;
   const st0 = document.createElement('style'); st0.textContent = SHEET_CSS + CSS; document.head.appendChild(st0);
   // nút 🎒 đầu cột phương tiện (bên phải, ngón cái với tới)
@@ -152,7 +154,7 @@ export function createBackpack(ctx) {
   function open(t) {
     if (!P()) { ctx.toast('🎒 Hãy đăng nhập hoặc chơi khách để có cặp sách nhé!', 3000); return; }
     if (t) tab = t; if (el) return render();
-    iconRush(); setTimeout(() => el && render(), 1618);   // hình món chưa chụp kịp: chụp gấp rồi vẽ lại
+    ctx.iconWarm(); iconRush();   // hình món chưa chụp kịp: chụp gấp, xong món nào vẽ lại ('eco:icon')
     if (pl.vehicle) ctx.vehicles && ctx.vehicles.current && !ctx.vehicles.current.mode.fly && ctx.vehicles.dismount();
     el = document.createElement('div'); el.className = 'ecoSheet'; el.id = 'ecoBag';
     el.innerHTML = `<div class="hd"><h3>🎒 Cặp sách</h3><div class="wl"></div><button class="x" data-a="shop" title="Cửa hàng">🛒</button><button class="x" data-a="x" title="Đóng (Esc)">✕</button></div>

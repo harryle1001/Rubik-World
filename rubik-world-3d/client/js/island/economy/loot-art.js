@@ -104,7 +104,7 @@ export function lootIcon(id, renderer) {
  *  (máy mạnh) đúng lúc người chơi vừa vào. Trả Promise (xong khi ảnh đã vào cache); các lần chụp nối đuôi nhau (dùng chung 1 cảnh chụp). */
 let snapQ = Promise.resolve();
 export function snapIcon(id, o, bs, renderer) {
-  return (snapQ = snapQ.then(() => snapOne(id, o, bs, renderer)).catch(() => { icons.set(id, null); }));
+  return (snapQ = snapQ.then(() => snapOne(id, o, bs, renderer)).catch(() => { icons.set(id, null); }).then(r => { try { dispatchEvent(new Event('eco:icon')); } catch (e) {} return r; }));
 }
 async function snapOne(id, o, bs, renderer) {
   const S = 96;
