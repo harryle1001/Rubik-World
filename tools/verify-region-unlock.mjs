@@ -18,13 +18,16 @@ try {
     const original = {x:p.x,y:p.y,z:p.z};
     const place = () => {p.set(R.c[0], c.terrain.heightAt(...R.c), R.c[1]); c.player.root.position.copy(p);};
     const delta = () => Math.hypot(p.x - R.c[0], p.z - R.c[1]);
-    const oldAircraft = c.aircraft?.flying, oldChute = c.chute?.active;
+    const oldAircraft = c.aircraft, oldChute = c.chute;
     if (!c.aircraft || !c.chute) throw new Error('Thiếu trạng thái máy bay hoặc dù');
-    c.aircraft.flying = true; place(); c.regions.update(0); const flying = delta();
-    c.aircraft.flying = false; c.chute.active = true; place(); c.regions.update(0); const chute = delta();
-    c.chute.active = false; place(); c.regions.update(0); const ground = delta();
-    c.aircraft.flying = oldAircraft; c.chute.active = oldChute; p.set(original.x,original.y,original.z); c.player.root.position.copy(p);
-    return {region:R.id, radius:R.R, flying, chute, ground};
+    try {
+      c.aircraft = { flying: true }; c.chute = { active: false }; place(); c.regions.update(0); const flying = delta();
+      c.aircraft = { flying: false }; c.chute = { active: true }; place(); c.regions.update(0); const chute = delta();
+      c.chute = { active: false }; place(); c.regions.update(0); const ground = delta();
+      return {region:R.id, radius:R.R, flying, chute, ground};
+    } finally {
+      c.aircraft = oldAircraft; c.chute = oldChute; p.set(original.x,original.y,original.z); c.player.root.position.copy(p);
+    }
   });
   assert.equal(result.flying, 0); assert.equal(result.chute, 0); assert.ok(result.ground > result.radius);
   assert.deepEqual(errors, []);
