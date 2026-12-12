@@ -78,7 +78,9 @@ await page.evaluate(() => {
 });
 async function stage(name, secs) {
   await page.evaluate(() => { Object.assign(__pm, { n: 0, calls: 0, tris: 0, ms: 0, gpu: 0, gn: 0 }); __fr.d.length = 0; __fr.on = true; });
+  const pm = async () => { try { await cdp.send('Performance.enable'); return Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value])); } catch (e) { return null; } }, pm0 = await pm();
   await page.waitForTimeout(secs * 1000);
+  const pm1 = await pm();
   const m = await page.evaluate(() => {
     __fr.on = false; const d = __fr.d.slice().sort((a, b) => a - b), n = d.length || 1, sum = d.reduce((s, v) => s + v, 0), c = __island, P = __pm, pn = P.n || 1;
     const seen = new Set(); let texMB = 0, texN = 0, big = [];
@@ -91,6 +93,7 @@ async function stage(name, secs) {
       geo: c.renderer.info.memory.geometries, tex: c.renderer.info.memory.textures, programs: c.renderer.info.programs.length, texMB: Math.round(texMB), texN, texTop: big.slice(0, 8),
       heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, objs: (() => { let n = 0, v = 0; c.scene.traverse(o => { n++; if (o.visible && o.isMesh) v++; }); return n + '/' + v; })() };
   });
+  if (pm0 && pm1) { const fN = Math.max(1, m.fps * secs), d = k => +(1000 * (pm1[k] - pm0[k]) / fN).toFixed(1); m.main = { task: d('TaskDuration'), script: d('ScriptDuration'), layout: d('LayoutDuration'), style: d('RecalcStyleDuration'), layouts: +((pm1.LayoutCount - pm0.LayoutCount) / fN).toFixed(2), styles: +((pm1.RecalcStyleCount - pm0.RecalcStyleCount) / fN).toFixed(2) }; }   // ms luồng chính mỗi khung
   m.name = name; out.stages.push(m); m.gl = await page.evaluate(() => { const g = __gl, r = { programs: g.programs, shaderWaitPreMs: Math.round(g.shPre), shaderWaitPostMs: Math.round(g.shPost), readPixPreMs: Math.round(g.rdPre), readPixPostMs: Math.round(g.rdPost), worstMs: Math.round(g.worst) }; return r; });
   const { texTop, ...row } = m; console.log(name, JSON.stringify(row)); if (out.stages.length === 1) console.log('TEXTURE TO NHẤT (MB)', JSON.stringify(texTop));
 }
@@ -131,9 +134,14 @@ if (process.argv.includes('--diag')) {
   const { profile } = await cdp.send('Profiler.stop'); const self = {}; const dtv = profile.timeDeltas, idn = new Map(profile.nodes.map(n => [n.id, n]));
   profile.samples.forEach((id, i) => { const n = idn.get(id), f = n.callFrame, k = (f.functionName || '(anon)') + ' ' + f.url.split('/').slice(-2).join('/') + ':' + f.lineNumber; self[k] = (self[k] || 0) + (dtv[i] || 0) / 1000; });
   const tot = Object.values(self).reduce((a, b) => a + b, 0);
+  { const par = new Map(); for (const n of profile.nodes) for (const c of n.children || []) par.set(c, n.id); const inc = {}, fil = {};   // gộp cả hàm con: ai (hàm của game) gánh bao nhiêu
+    profile.samples.forEach((id, i) => { const v = (dtv[i] || 0) / 1000, seen = new Set(); const f0 = idn.get(id).callFrame, u0 = f0.url.split('/').slice(-2).join('/') || '(gốc)'; fil[u0] = (fil[u0] || 0) + v;
+      for (let x = id; x; x = par.get(x)) { const f = idn.get(x).callFrame; if (!/\/js\//.test(f.url)) continue; const k = (f.functionName || '(anon)') + ' ' + f.url.split('/').slice(-2).join('/') + ':' + f.lineNumber; if (seen.has(k)) continue; seen.add(k); inc[k] = (inc[k] || 0) + v; } });
+    console.log('CPU 6 s theo file (tự thân)'); for (const [k, v] of Object.entries(fil).sort((a, b) => b[1] - a[1]).slice(0, 22)) console.log('  ', Math.round(v), k);
+    console.log('CPU 6 s GỘP hàm con (hàm của game)'); for (const [k, v] of Object.entries(inc).sort((a, b) => b[1] - a[1]).slice(0, 70)) console.log('  ', Math.round(v), k); }
   console.log('CPU 6 s (ms tự thân, tổng ' + Math.round(tot) + ')'); for (const [k, v] of Object.entries(self).sort((a, b) => b[1] - a[1]).slice(0, 32)) console.log('  ', Math.round(v), k);
 }
-if (arg('eval')) { console.log('EVAL', JSON.stringify(await page.evaluate(fs.readFileSync(arg('eval'), 'utf8')), null, 1)); await browser.close(); if (srv) srv.close(); process.exit(0); }   // thí nghiệm: chạy 1 file JS trong trang rồi thoát
+if (arg('eval')) { console.log('EVAL', JSON.stringify(await page.evaluate(fs.readFileSync(arg('eval'), 'utf8')), null, 1)); if (arg('shot')) await page.screenshot({ path: arg('shot') }); await browser.close(); if (srv) srv.close(); process.exit(0); }   // thí nghiệm: chạy 1 file JS trong trang rồi thoát
 // đi bộ: giữ phím W + xoay camera nhẹ
 await page.evaluate(() => { window.__wk = setInterval(() => { const p = __island.player; if (p.cam) p.cam.yaw += 0.01; }, 50); });
 await page.keyboard.down('KeyW'); await stage('di-bo', 21); await page.keyboard.up('KeyW'); await page.evaluate(() => clearInterval(__wk));

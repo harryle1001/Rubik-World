@@ -38,7 +38,7 @@ export function createDetail(ctx, name, seed, opt = {}) {
   group.name = name + '-detail'; group.userData.detail = true;
   const H = (x, z) => ctx.terrain.heightAt(x, z), Z = opt.zone;
   const blockedBy = (x, z, r) => {
-    for (const c of ctx.colliders) if (c && c.r !== undefined && Math.hypot(x - c.x, z - c.z) < c.r + r) return true;
+    for (const c of ctx.colliders) if (c && c.r !== undefined) { const dx = x - c.x, dz = z - c.z, R = c.r + r; if (R > 0 && dx * dx + dz * dz < R * R) return true; }   // không dùng Math.hypot (chậm gấp nhiều lần; hàm này chiếm 0,6 s lúc tải)
     for (const q of ctx.boxes) if (x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r) return true;
     return false;
   };
