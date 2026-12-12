@@ -11,9 +11,10 @@ body.v32phone.v88 #stage .mjoy.on{opacity:.95}
 body.v32phone.v88 #stage .mjoyk{width:${S[4]}px!important;height:${S[4]}px!important;margin:-${S[4]/2}px 0 0 -${S[4]/2}px!important}
 body.v88 #v85bBar,body.v88 #v70eGo,body.v88 #v41Col,body.v88 #v75uFab,body.v88 #v70sIc,body.v88 #v32MisBtn,body.v88 #v32LogBtn,body.v88 #toast,body.v88 #mentor,body.v88 #v85ePill,body.v88 #v76gChip{transition:opacity 262ms ease}
 body.v88.v88mv #v85bBar,body.v88.v88mv #v70eGo,body.v88.v88mv #v41Col,body.v88.v88mv #v75uFab,body.v88.v88mv #v70sIc,body.v88.v88mv #v32MisBtn,body.v88.v88mv #v32LogBtn,body.v88.v88mv #toast,body.v88.v88mv #mentor,body.v88.v88mv #v85ePill,body.v88.v88mv #v76gChip{opacity:.236!important}
-body.v32phone.v88 #v78sCard,body.v32phone.v88 #v70sCard{inset:auto!important;left:50%!important;top:max(${S[4]}px,calc(env(safe-area-inset-top) + ${S[3]}px))!important;transform:translateX(-50%);width:min(61.8vw,420px);max-height:23.6vh;overflow:hidden;padding:${S[2]}px!important;border-radius:${S[2]}px;pointer-events:none!important;background:rgba(8,12,30,.78)!important;place-items:center}
+body.v32phone.v88 #v78sCard,body.v32phone.v88 #v70sCard{inset:auto!important;left:50%!important;top:38.2vh!important;transform:translateX(-50%);width:min(61.8vw,420px);max-height:23.6vh;overflow:hidden;padding:${S[2]}px!important;border-radius:${S[2]}px;pointer-events:none!important;background:rgba(8,12,30,.78)!important;place-items:center}
 body.v32phone.v88 #v78sCard .t{font-size:${S[3]}px!important;margin:${S[0]}px 0!important}
 body.v32phone.v88 #v78sCard .g{display:none}
+body.v32phone.v88 #toast{left:${S[6]+S[3]}px!important;right:${S[5]}px!important;width:auto!important;max-width:none!important;pointer-events:none!important;z-index:40!important}
 @media (max-height:500px){
   body.v32phone.v88 #toast{zoom:${(1/φ*1.2).toFixed(3)}}
   body.v32phone.v88 #v70eGo{min-height:44px}
@@ -38,5 +39,12 @@ body.v32phone.v88 #v78sCard .g{display:none}
     else if(V88.mv && (V88.idle += 162) >= 1618){ V88.mv = false; document.body.classList.remove('v88mv'); }
   }, 162);
   // vuốt: lắng nghe cả lớp phủ HUD trong sân khấu (không chỉ canvas) khi ngón bắt đầu ở vùng trống
+  // lời NPC/thầy: tự mở rộng 7 giây để đọc được (trước đây chỉ thấy 1 dòng cụt), rồi tự thu lại
+  if(typeof mentorSay === 'function'){ const ms = mentorSay;
+    mentorSay = function(){ const r = ms.apply(this, arguments);
+      if(document.body.classList.contains('v32phone')){ const b = document.getElementById('mentor');
+        setTimeout(() => { if(b && !b.hidden && !b.classList.contains('v75uOpen') && b.classList.contains('v75uFit')) b.click(); }, 240);
+        clearTimeout(V88.mt); V88.mt = setTimeout(() => { if(b && b.classList.contains('v75uOpen')) b.click(); }, 7000); }
+      return r; }; }
   window.V88 = V88;
 })();
