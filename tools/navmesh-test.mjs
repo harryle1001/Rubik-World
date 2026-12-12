@@ -87,6 +87,7 @@ async function runProfile(isMob) {
   const petResults = [];
 
   for (const pr of pairs) {
+    console.log(`[${isMob ? 'mobile' : 'desk'}] b?t ??u c?p ${pr.id}: ${pr.name}`);
     // Đưa người chơi tới điểm giữa cặp test để collide.js làm nóng lưới tĩnh 0.25m quanh vùng
     await page.evaluate(async pr => {
       const c = __island, mx = (pr.ax + pr.bx) / 2, mz = (pr.az + pr.bz) / 2;
@@ -209,6 +210,9 @@ async function runProfile(isMob) {
       setTimeout(tick, 50);
     }), pr);
     petResults.push(petRes);
+    const progress = { viewport: isMob ? 'mobile' : 'desk', pathResults, guideResults, petResults };
+    fs.writeFileSync(path.join(OUT, isMob ? 'tien-do-mobile.json' : 'tien-do-desk.json'), JSON.stringify(progress, null, 2));
+    console.log(`[${progress.viewport}] xong c?p ${pr.id}: ???ng=${pRes.endDist}m, d?n=${gRes.arrived}, th?=${petRes.arrived}`);
 
     // Chụp ảnh minh hoạ ở cặp 9 (Hồ cá Koi, đóng hộp thoại nếu có)
     if (pr.id === 9) {
