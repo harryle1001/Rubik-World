@@ -131,6 +131,11 @@ if (process.argv.includes('--diag')) {
   const { profile } = await cdp.send('Profiler.stop'); const self = {}; const dtv = profile.timeDeltas, idn = new Map(profile.nodes.map(n => [n.id, n]));
   profile.samples.forEach((id, i) => { const n = idn.get(id), f = n.callFrame, k = (f.functionName || '(anon)') + ' ' + f.url.split('/').slice(-2).join('/') + ':' + f.lineNumber; self[k] = (self[k] || 0) + (dtv[i] || 0) / 1000; });
   const tot = Object.values(self).reduce((a, b) => a + b, 0);
+  { const par = new Map(); for (const n of profile.nodes) for (const c of n.children || []) par.set(c, n.id); const inc = {}, fil = {};   // gộp cả hàm con: ai (hàm của game) gánh bao nhiêu
+    profile.samples.forEach((id, i) => { const v = (dtv[i] || 0) / 1000, seen = new Set(); const f0 = idn.get(id).callFrame, u0 = f0.url.split('/').slice(-2).join('/') || '(gốc)'; fil[u0] = (fil[u0] || 0) + v;
+      for (let x = id; x; x = par.get(x)) { const f = idn.get(x).callFrame; if (!/\/js\//.test(f.url)) continue; const k = (f.functionName || '(anon)') + ' ' + f.url.split('/').slice(-2).join('/') + ':' + f.lineNumber; if (seen.has(k)) continue; seen.add(k); inc[k] = (inc[k] || 0) + v; } });
+    console.log('CPU 6 s theo file (tự thân)'); for (const [k, v] of Object.entries(fil).sort((a, b) => b[1] - a[1]).slice(0, 22)) console.log('  ', Math.round(v), k);
+    console.log('CPU 6 s GỘP hàm con (hàm của game)'); for (const [k, v] of Object.entries(inc).sort((a, b) => b[1] - a[1]).slice(0, 70)) console.log('  ', Math.round(v), k); }
   console.log('CPU 6 s (ms tự thân, tổng ' + Math.round(tot) + ')'); for (const [k, v] of Object.entries(self).sort((a, b) => b[1] - a[1]).slice(0, 32)) console.log('  ', Math.round(v), k);
 }
 if (arg('eval')) { console.log('EVAL', JSON.stringify(await page.evaluate(fs.readFileSync(arg('eval'), 'utf8')), null, 1)); await browser.close(); if (srv) srv.close(); process.exit(0); }   // thí nghiệm: chạy 1 file JS trong trang rồi thoát
