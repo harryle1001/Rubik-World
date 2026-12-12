@@ -303,8 +303,9 @@ function ensureSea() {
 }
 function ensureAcademy() {
   return pAcademy || (pAcademy = Promise.all([
-    import('./island/academy/index.js'), import('./island/spellbook.js'),
+    import('./island/academy/index.js'), import('./island/spellbook.js'), ensureVehicles(),
   ]).then(([mA, mS]) => {
+    if (!ctx.vehicles) throw new Error('Không thể tải phương tiện cho Học viện');
     academy = ctx.academy = mA.createAcademy(ctx);
     spells = ctx.spells = mS.createSpellbook(ctx, academy.magic);
     return academy;
