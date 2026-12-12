@@ -98,29 +98,53 @@ export function lootIcon(id, renderer) {
   if (!renderer) return null;
   return snapIcon(id, lootModel(id), geoOf(id).boundingSphere, renderer);
 }
-/** chụp 1 vật bất kỳ thành biểu tượng 96 px (dùng chung cho đồ mặc/chổi — economy/wear-art.js); key = khoá cache lootImg */
+/** chụp 1 vật bất kỳ thành biểu tượng 96 px (dùng chung cho đồ mặc/chổi — economy/wear-art.js); key = khoá cache lootImg.
+ *  KHÔNG chặn luồng chính: shader biên dịch nền (compileAsync) rồi mới vẽ, điểm ảnh đọc qua PBO (readRenderTargetPixelsAsync).
+ *  Trước đây vẽ + readPixels đồng bộ cho ~150 món ngay lúc vào game: mỗi lần đọc buộc GPU vẽ xong hết hàng chờ → đo đứng hình tổng 4 s
+ *  (máy mạnh) đúng lúc người chơi vừa vào. Trả Promise (xong khi ảnh đã vào cache); các lần chụp nối đuôi nhau (dùng chung 1 cảnh chụp). */
+let snapQ = Promise.resolve();
 export function snapIcon(id, o, bs, renderer) {
+  return (snapQ = snapQ.then(() => snapOne(id, o, bs, renderer)).catch(() => { icons.set(id, null); }));
+}
+async function snapOne(id, o, bs, renderer) {
   const S = 96;
   if (!rig) {
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.05, 10);
     scene.add(new THREE.HemisphereLight('#fff6e8', '#b9a4c8', 1.15)); const d = new THREE.DirectionalLight('#fff0d2', 2.1); d.position.set(1.6, 2.6, 2); scene.add(d);
-    rig = { scene, cam, rt: new THREE.WebGLRenderTarget(S, S, { samples: 4 }), buf: new Uint8Array(S * S * 4) };
+    rig = { scene, cam, rt: new THREE.WebGLRenderTarget(S, S, { samples: 4 }) };
   }
   rig.scene.add(o);
   const dist = bs.radius * 1.08 / Math.sin(15 * Math.PI / 180), v = bs.view || [0.62, 0.52, 0.58];
   rig.cam.position.set(bs.center.x + dist * v[0], bs.center.y + dist * v[1], bs.center.z + dist * v[2]); rig.cam.lookAt(bs.center); rig.cam.updateMatrixWorld();
-  const prev = renderer.getRenderTarget(), pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
-  renderer.setRenderTarget(rig.rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(rig.scene, rig.cam);
-  renderer.readRenderTargetPixels(rig.rt, 0, 0, S, S, rig.buf);
-  renderer.setRenderTarget(prev); renderer.setClearColor(pc, pa); rig.scene.remove(o);
-  const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'), im = g.createImageData(S, S), B = rig.buf;
+  let B;
+  try {
+    const rt0 = renderer.getRenderTarget(); renderer.setRenderTarget(rig.rt);   // biên dịch đúng biến thể (vẽ vào render target), không chờ trong khung vẽ
+    try { await renderer.compileAsync(rig.scene, rig.cam); } catch (e) {} finally { renderer.setRenderTarget(rt0); }
+    const prev = renderer.getRenderTarget(), pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
+    renderer.setRenderTarget(rig.rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(rig.scene, rig.cam);
+    const buf = new Uint8Array(S * S * 4);
+    const rd = renderer.readRenderTargetPixelsAsync ? renderer.readRenderTargetPixelsAsync(rig.rt, 0, 0, S, S, buf) : (renderer.readRenderTargetPixels(rig.rt, 0, 0, S, S, buf), null);
+    renderer.setRenderTarget(prev); renderer.setClearColor(pc, pa);
+    if (rd) await rd; B = buf;
+  } finally { rig.scene.remove(o); }
+  const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'), im = g.createImageData(S, S);
   const enc = x => Math.round(255 * Math.min(1, x <= 0.0031308 ? x * 12.92 : 1.055 * Math.pow(x, 1 / 2.4) - 0.055));   // tuyến tính → sRGB (render target không tự đổi)
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = ((S - 1 - y) * S + x) * 4, j = (y * S + x) * 4, a = Math.max(B[i + 3] / 255, 1e-3);
     im.data[j] = enc(B[i] / 255 / a); im.data[j + 1] = enc(B[i + 1] / 255 / a); im.data[j + 2] = enc(B[i + 2] / 255 / a); im.data[j + 3] = B[i + 3]; }
   g.putImageData(im, 0, 0);
   const url = cv.toDataURL('image/png'); icons.set(id, url); return url;
 }
+/** nhịp chụp nền dùng chung (loot + đồ mặc): mỗi lần 1 món, cách nhau GAP ms, chỉ khi game đang mượt (FPS ≥ 45) và không bị màn che;
+ *  iconRush() (mở cặp/cửa hàng) → chụp liên tục cho kịp hiện. next() trả false khi hết việc. */
+let rush = false; export const iconRush = () => { rush = true; };
+export function iconPump(next, ctx, GAP = 162) {
+  const tick = async () => { const busy = ctx && !rush && ((ctx.loading && ctx.loading.veil) || ctx.veiled || (ctx.fps && ctx.fps < 45) || document.hidden);
+    if (busy) return void setTimeout(tick, 686);
+    let more; try { more = await next(); } catch (e) { more = true; }
+    if (more !== false) setTimeout(tick, rush ? 0 : GAP); };
+  tick();
+}
 /** <img> cho HTML (cặp, cửa hàng, thông báo); '' khi chưa chụp → nơi gọi giữ emoji dự phòng */
 export const lootImg = (id, px = 34) => { const u = icons.get(id); return u ? `<img class="lootIc" src="${u}" width="${px}" height="${px}" alt="" draggable="false">` : ''; };
-/** chụp sẵn mọi biểu tượng (gọi lúc rảnh: ~1 ms/món) */
-export function warmLootIcons(renderer, idle) { const L = LOOT_IDS.filter(id => !icons.has(id)); const step = () => { const id = L.shift(); if (!id) return; try { lootIcon(id, renderer); } catch (e) { icons.set(id, null); } if (L.length) (idle || setTimeout)(step); }; step(); }
+/** chụp sẵn mọi biểu tượng, từng món một theo nhịp iconPump (không chặn khung hình) */
+export function warmLootIcons(renderer, ctx) { const L = LOOT_IDS.filter(id => !icons.has(id)); iconPump(() => { const id = L.shift(); if (!id) return false; return Promise.resolve(lootIcon(id, renderer)).catch(() => { icons.set(id, null); }); }, ctx); }

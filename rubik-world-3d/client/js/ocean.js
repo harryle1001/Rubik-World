@@ -314,6 +314,12 @@ function warm() {
   for (const t of T) renderer.initTexture(t);
   return pw;
 }
+// vẽ THẬT n khung khi màn che còn phủ (mỗi khung 1 lượt rAF) rồi mới mở màn: renderer.compile() không tạo shader của pass bóng đổ (MeshDepthMaterial),
+// pass hậu kỳ và vài biến thể toon chỉ sinh khi vẽ thật → trước đây chúng biên dịch ngay 1–2 khung đầu người chơi nhìn thấy (đo: đứng hình 1,5–2 s lúc vừa vào)
+function underVeil(n, done) {
+  const step = () => { try { renderer.shadowMap.needsUpdate = true; post.render(); } catch (e) {} if (--n > 0) requestAnimationFrame(step); else requestAnimationFrame(done); };
+  requestAnimationFrame(step);
+}
 const detail = ctx.detailLayer = createDetailLayer(ctx); // lớp chi tiết đợt 2 theo mức chất lượng (detail-layer.js)
 createDetailN1(ctx, school); // dựng '<khu>-detail' cho B, C, D, K khi thị trấn sẵn sàng (detail/n1.js)
 createDetailN6(ctx, school); // dựng 'spawn-detail' + 'plaza-detail' khi thị trấn sẵn sàng (detail/n6.js)
@@ -386,7 +392,7 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   // làm ngay sau khi trường dựng xong + nhân vật đã nạp, khi màn che còn phủ (người chơi không thấy khựng), rồi mới mở màn che
   // biên dịch ĐÚNG biến thể: cảnh vẽ vào render target hậu kỳ (warm()). Sau đó: mỗi 1,6 s, nếu cảnh có vật mới (khu/model nạp thêm,
   // đèn đêm bật…) → biên dịch trước phần mới.
-  if (!ctx.warmed && school.ready && (player.hero || player.heroFailed) && (ctx.warmT = (ctx.warmT || 0) + dt) > 0.382) { ctx.warmed = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob); warm().finally(() => { loading.end(wj); requestAnimationFrame(() => requestAnimationFrame(() => loading.lift())); }); setTimeout(() => loading.lift(), 8000); }   // máy chậm: tối đa 8 s rồi mở màn che
+  if (!ctx.warmed && school.ready && (player.hero || player.heroFailed) && (ctx.warmT = (ctx.warmT || 0) + dt) > 0.382) { ctx.warmed = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob); warm().finally(() => { loading.end(wj); underVeil(3, () => loading.lift()); }); setTimeout(() => loading.lift(), CFG.isMobile ? 21000 : 8000); }   // máy chậm: tối đa 8 s rồi mở màn che
   else if (ctx.warmed && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + perf.list.length + ':' + (sky.state.night > 0.5); if (sig !== ctx.warmSig && !ctx.mgActive) { const full = ctx.warmSig && ctx.warmSig.split(':')[2] !== sig.split(':')[2]; ctx.warmSig = sig; ctx.prewarm(scene, full); } }   // chỉ phần CHƯA biên dịch, chia nhiều khung (smooth.js); đổi đêm/ngày: xét lại hết (đèn → biến thể mới)   // đang chơi mini game: không biên dịch đồ của game (thoát game dispose vật liệu giữa lúc compileAsync → lỗi isReady)
   // bóng đổ thưa (điện thoại): vẽ lại bản đồ bóng mỗi 2 khung (cây/nhà đứng yên; người/xe ở 30 Hz vẫn mượt) → pass bóng tốn ½
   if (ctx.shadowHold) renderer.shadowMap.autoUpdate = false;   // trong không gian kín (Đại sảnh phép): giữ nguyên bóng, không vẽ lại cả thế giới

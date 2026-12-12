@@ -43,10 +43,16 @@ await page.addInitScript(() => {
   try { performance.setResourceTimingBufferSize(4000); } catch (e) {}
   const L = window.__lt = { n: 0, sum: 0, max: 0 };
   try { new PerformanceObserver(l => { for (const e of l.getEntries()) { L.n++; L.sum += e.duration; L.max = Math.max(L.max, e.duration); } }).observe({ entryTypes: ['longtask'] }); } catch (e) {}
+  // thời gian luồng chính bị chặn bởi GPU: chờ liên kết shader (getProgramParameter/getUniformLocation…) và readPixels; tách trước/sau khi mở màn che
+  const G = window.__gl = { programs: 0, shPre: 0, shPost: 0, rdPre: 0, rdPost: 0, rdN: 0, worst: 0, who: {} }, post = () => !!(window.__island && __island.loading && !__island.loading.veil);
+  const wrap = (name, pre, pst) => { const f = WebGL2RenderingContext.prototype[name]; WebGL2RenderingContext.prototype[name] = function () { const t = performance.now(), r = f.apply(this, arguments), d = performance.now() - t; if (d > 0.3) { G[post() ? pst : pre] += d; if (post()) G.worst = Math.max(G.worst, d); if (d > 8) { const st = (new Error().stack || '').split('\n').slice(2).map(l => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^/]+\//, '(')).filter(l => !/three\.module|three-vrm/.test(l)).slice(0, 3).join(' < ') || '(three)'; let sn = ''; try { if (arguments[0] instanceof WebGLProgram) { const src = this.getShaderSource(this.getAttachedShaders(arguments[0])[1]) || ''; sn = ' [' + ((/#define SHADER_TYPE (\w+)/.exec(src) || [])[1] || '') + ' ' + ((/#define SHADER_NAME (.+)/.exec(src) || [])[1] || '') + (/USE_SKINNING/.test(src) ? ' skin' : '') + (/USE_INSTANCING/.test(src) ? ' inst' : '') + (/#define USE_SHADOWMAP/.test(src) ? ' shadow' : '') + ' L' + src.length + ']'; } } catch (e) {} const k = (post() ? 'SAU ' : 'trước ') + name + sn + ' ' + st; G.who[k] = (G.who[k] || 0) + d; } } return r; }; };
+  for (const n of ['getProgramParameter', 'getProgramInfoLog', 'getShaderParameter', 'getUniformLocation', 'getActiveUniform', 'getActiveAttrib', 'getAttribLocation', 'useProgram']) wrap(n, 'shPre', 'shPost');
+  wrap('readPixels', 'rdPre', 'rdPost'); const lp = WebGL2RenderingContext.prototype.linkProgram; WebGL2RenderingContext.prototype.linkProgram = function (p) { G.programs++; try { const sh = this.getAttachedShaders(p); (G.srcs ||= []).push({ post: post(), v: this.getShaderSource(sh[0]), f: this.getShaderSource(sh[1]) }); } catch (e) {} return lp.call(this, p); };
   const F = window.__fr = { on: false, d: [], last: 0 };
   const loop = t => { if (F.on) { if (F.last) F.d.push(t - F.last); F.last = t; } else F.last = 0; requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   try { localStorage.setItem('island.tut', '1'); localStorage.setItem('island.intro', '1'); localStorage.setItem('island.grade', '3'); } catch (e) {}
 });
+const PROF = process.argv.includes('--prof-load'); if (PROF) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
 const t0 = Date.now();
 await page.goto(URL0);
 await page.waitForFunction(() => window.__island, null, { timeout: TMO }).catch(e => die('khung đầu', e)); const tFirst = (Date.now() - t0) / 1000;
@@ -85,10 +91,26 @@ async function stage(name, secs) {
       geo: c.renderer.info.memory.geometries, tex: c.renderer.info.memory.textures, programs: c.renderer.info.programs.length, texMB: Math.round(texMB), texN, texTop: big.slice(0, 8),
       heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, objs: (() => { let n = 0, v = 0; c.scene.traverse(o => { n++; if (o.visible && o.isMesh) v++; }); return n + '/' + v; })() };
   });
-  m.name = name; out.stages.push(m); const { texTop, ...row } = m; console.log(name, JSON.stringify(row)); if (out.stages.length === 1) console.log('TEXTURE TO NHẤT (MB)', JSON.stringify(texTop));
+  m.name = name; out.stages.push(m); m.gl = await page.evaluate(() => { const g = __gl, r = { programs: g.programs, shaderWaitPreMs: Math.round(g.shPre), shaderWaitPostMs: Math.round(g.shPost), readPixPreMs: Math.round(g.rdPre), readPixPostMs: Math.round(g.rdPost), worstMs: Math.round(g.worst) }; return r; });
+  const { texTop, ...row } = m; console.log(name, JSON.stringify(row)); if (out.stages.length === 1) console.log('TEXTURE TO NHẤT (MB)', JSON.stringify(texTop));
 }
+const pk = () => page.evaluate(() => __island.renderer.info.programs.map(p => p.id + '|' + p.name + '|' + p.cacheKey.replace(/\s+/g, ' ').slice(0, 150)));
+const pg0 = process.argv.includes('--stacks') ? await pk() : null;
 await stage('vua-vao', 8);
+if (pg0) console.log('SHADER SAU KHI VÀO KHÁC GÌ BẢN TRƯỚC\n' + (await page.evaluate(() => { const S = __gl.srcs || [], pre = S.filter(x => !x.post), out = [];
+  for (const x of S.filter(x => x.post)) { const nm = ((/#define SHADER_TYPE (\w+)/.exec(x.f) || [])[1] || '?') + ' ' + ((/#define SHADER_NAME (.+)/.exec(x.f) || [])[1] || ''); let best = null, bd = 1e9;
+    const A = x.v.split('\n').concat(x.f.split('\n')); for (const y of pre) { if (Math.abs(y.f.length - x.f.length) + Math.abs(y.v.length - x.v.length) > 400) continue; const Bs = new Set(y.v.split('\n').concat(y.f.split('\n'))); const d = A.filter(l => !Bs.has(l)); if (d.length < bd) { bd = d.length; best = d; } }
+    out.push('   ' + nm + ' L' + x.f.length + ': ' + (best ? (best.length ? best.slice(0, 5).map(l => l.trim().slice(0, 110)).join(' ¦ ') : 'GIỐNG HỆT (chỉ khác thứ tự/khoá cache)') : 'không có bản gần giống')); }
+  return out.join('\n'); })));
+if (pg0) { const had = new Set(pg0.map(l => l.split('|')[0])), now = await pk(); console.log('SHADER MỚI SAU KHI VÀO GAME (' + pg0.length + ' → ' + now.length + ')\n' + now.filter(l => !had.has(l.split('|')[0])).map(l => '   ' + l).join('\n')); }
+if (PROF) {   // hồ sơ CPU từ lúc mở trang tới 8 s sau khi vào game: theo hàm (tự thân) và theo file
+  const { profile } = await cdp.send('Profiler.stop'); const self = {}, file = {}, dtv = profile.timeDeltas, idn = new Map(profile.nodes.map(n => [n.id, n]));
+  profile.samples.forEach((id, i) => { const f = idn.get(id).callFrame, u = f.url.split('/').slice(-2).join('/') || '(gốc)', k = (f.functionName || '(anon)') + ' ' + u + ':' + f.lineNumber, v = (dtv[i] || 0) / 1000; self[k] = (self[k] || 0) + v; file[u] = (file[u] || 0) + v; });
+  const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => '   ' + Math.round(v) + ' ' + k).join('\n');
+  console.log('CPU LÚC TẢI theo hàm (ms)\n' + top(self, 45)); console.log('CPU LÚC TẢI theo file (ms)\n' + top(file, 40));
+}
 await stage('dung-yen', SECS);
+if (process.argv.includes('--stacks')) console.log('AI CHẶN LUỒNG CHÍNH (ms)\n' + (await page.evaluate(() => Object.entries(__gl.who).sort((a, b) => b[1] - a[1]).slice(0, 28).map(([k, v]) => '   ' + Math.round(v) + ' ' + k.slice(0, 330)))).join('\n'));
 
 if (process.argv.includes('--diag')) {
   // tam giác theo nhóm (vật đang hiện, chưa tính cắt khung nhìn) + phần của pass bóng + hồ sơ CPU 6 s
@@ -109,6 +131,7 @@ if (process.argv.includes('--diag')) {
   const tot = Object.values(self).reduce((a, b) => a + b, 0);
   console.log('CPU 6 s (ms tự thân, tổng ' + Math.round(tot) + ')'); for (const [k, v] of Object.entries(self).sort((a, b) => b[1] - a[1]).slice(0, 32)) console.log('  ', Math.round(v), k);
 }
+if (arg('eval')) { console.log('EVAL', JSON.stringify(await page.evaluate(fs.readFileSync(arg('eval'), 'utf8')), null, 1)); await browser.close(); if (srv) srv.close(); process.exit(0); }   // thí nghiệm: chạy 1 file JS trong trang rồi thoát
 // đi bộ: giữ phím W + xoay camera nhẹ
 await page.evaluate(() => { window.__wk = setInterval(() => { const p = __island.player; if (p.cam) p.cam.yaw += 0.01; }, 50); });
 await page.keyboard.down('KeyW'); await stage('di-bo', 21); await page.keyboard.up('KeyW'); await page.evaluate(() => clearInterval(__wk));

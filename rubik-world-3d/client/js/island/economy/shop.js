@@ -4,7 +4,8 @@
 // tính nhẩm được), gói hiện GIÁ TIỀN THẬT (đồng) trước khi trả; người lớn trả trên trang của cổng MoMo/ZaloPay/VNPay (server/billing.js).
 import * as THREE from 'three';
 import { ITEM, ITEMS } from './catalog.js';
-import { wearImg } from './wear-art.js';   // đồ mặc/chổi: hình chụp từ model (mỗi món một kiểu)
+import { wearImg } from './wear-art.js';
+import { iconRush } from './loot-art.js';   // đồ mặc/chổi: hình chụp từ model (mỗi món một kiểu)
 import { ic, priceHtml, vnd } from './wallet.js';
 import { SPAWN } from '../layout.js';
 
@@ -61,6 +62,7 @@ export function createShop(ctx) {
   }
   function open(t, id) {
     if (!acc.profile) { ctx.toast('🛒 Hãy đăng nhập hoặc chơi khách để mua sắm nhé!', 3000); return; }
+    iconRush();   // hình món chưa chụp kịp: chụp gấp
     if (t === 'loot') t = 'wear'; if (t) tab = t; sel = id || null; open.scroll = !!id; msg = '';
     if (ctx.backpack && ctx.backpack.isOpen) ctx.backpack.close();
     if (!el) {
