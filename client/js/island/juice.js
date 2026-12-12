@@ -101,7 +101,7 @@ export function createJuice(ctx) {
     const s = o.text ?? txt0;
     if (s) { let xy = null; if (o.el && o.el.getBoundingClientRect) { const r = o.el.getBoundingClientRect(); xy = [r.left + r.width / 2, r.top]; } else xy = screenOf(at); if (xy) text(s, xy[0], xy[1] - 13, color, kind === 'levelup' || kind === 'unlock'); }
     // rung máy (tắt theo mặc định, bảng 🎚️)
-    if (kind === 'land' ? power > 8 && power <= 10 : vib) ctx.vibrate && ctx.vibrate(kind === 'land' ? 13 : vib);   // rơi > 10 m/s: feel.js rung mạnh hơn
+    if (kind === 'land' ? !rm && power > 8 && power <= 10 : vib) ctx.vibrate && ctx.vibrate(kind === 'land' ? 13 : vib);   // rơi > 10 m/s: feel.js rung mạnh hơn
   }
   setQuizJuice((ok, el) => juice(ok ? 'correct' : 'wrong', { el }));
   ctx.juice = juice; ctx.juiceFx = { get alive() { return alive; } };
