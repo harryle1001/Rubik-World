@@ -3,8 +3,10 @@
 # Dùng: bash scripts/build-artifact.sh <thư-mục-ra>. Model .glb đổi đuôi .wasm (artifact không phục vụ .glb), three.js lấy từ jsdelivr.
 set -e
 R=$(cd "$(dirname "$0")/.." && pwd); B=$1; CDN=https://cdn.jsdelivr.net/npm/three@0.169.0
-rm -rf $B; mkdir -p $B/js && cp -r $R/client/js/island $R/client/js/vendor $R/client/js/ocean.js $B/js/ && cp -r $R/client/icons $B/icons && cp -r $R/client/assets $B/ && cp $R/client/ocean.html $B/index.html
-cd $B
+rm -rf "$B"; mkdir -p "$B/js" && cp -r "$R/client/js/island" "$R/client/js/vendor" "$R/client/js/ocean.js" "$R/client/js/ui-icons.js" "$B/js/" && cp -r "$R/client/icons" "$B/icons" && cp -r "$R/client/assets" "$B/" && cp "$R/client/ocean.html" "$B/index.html"
+cd "$B"
+# mọi file ocean.js nhập trực tiếp phải có trong gói (thiếu 1 file = trang trắng, không vào được game)
+for f in $(grep -oE "^import [^;]*'\./[^']+'" js/ocean.js | grep -oE "\./[^']+"); do [ -e "js/$f" ] || { echo "LỖI: thiếu js/$f trong gói"; exit 1; }; done
 sed -i "/rel=\"preload\" href=\"\/assets\/models\//d" index.html
 sed -i "s#\"/lib/three/build/three.module.js\"#\"$CDN/build/three.module.js\"#; s#\"/lib/three/examples/jsm/\"#\"$CDN/examples/jsm/\"#; s#src=\"/js/ocean.js\"#src=\"js/ocean.js\"#" index.html
 sed -i "s#'/lib/three/examples/jsm/libs/draco/gltf/'#'$CDN/examples/jsm/libs/draco/gltf/'#" js/island/models.js
