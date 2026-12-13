@@ -61,6 +61,14 @@ const THU = `(async () => {
   await thu('Không thêm gì nổi trên màn chơi (luật v89a): mọi phần tử v91 ẩn khi chưa mở', () => {
     const hien = [...document.querySelectorAll('[id^="v91"]')].filter(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && +s.opacity > 0; });
     return [hien.length === 0, hien.map(e => e.id).join(', ') || 'sạch']; });
+  await thu('Câu hỏi hiện ngay trên cảnh: lớp phủ ≤ 38,2% màn hình, trong màn hình, không nền che, nút ≥ 44px, đóng được', async () => {
+    const t = V91_THE.find(t => t.hoi); v91Hoi(t.id); await cho(700); const el = document.getElementById('v91Hoi'); if (!el) return [false, 'không có #v91Hoi'];
+    const r = el.getBoundingClientRect(), dt = r.width * r.height / (innerWidth * innerHeight);
+    const goc = [[4, 4], [innerWidth - 5, 4], [4, innerHeight - 5], [innerWidth / 2, 4]].filter(p => { const e = document.elementFromPoint(p[0], p[1]); return e && e.closest('[id^="v91"]'); }).length;
+    const nut = [...el.querySelectorAll('button')], nho = nut.filter(b => { const q = b.getBoundingClientRect(); return q.width < 44 || q.height < 44; }).length;
+    const trong = r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+    v91Dong(); await cho(500); const e2 = document.getElementById('v91Hoi'), dong = !e2 || e2.getBoundingClientRect().width === 0 || getComputedStyle(e2).visibility === 'hidden' || +getComputedStyle(e2).opacity === 0;
+    return [r.width > 0 && dt <= .382 && !goc && nut.length >= 2 && !nho && trong && dong, 'diện tích ' + (dt * 100).toFixed(1) + '%, góc bị che ' + goc + ', nút ' + nut.length + ' (nhỏ ' + nho + '), trong màn ' + trong + ', đóng ' + dong]; });
   await thu('Sổ Khám Phá mở được: chữ ≥ 16px, nút ≥ 44px, không tràn ngang, đếm đúng số thẻ đã mở', async () => {
     v91So(); await cho(700); const el = document.getElementById('v91So'); if (!el) return [false, 'không có #v91So'];
     const r = el.getBoundingClientRect(), nho = [...el.querySelectorAll('*')].filter(e => e.childElementCount === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 16).length;

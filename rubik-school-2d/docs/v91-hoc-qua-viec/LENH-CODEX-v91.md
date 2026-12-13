@@ -10,6 +10,7 @@ Còn thiếu đúng phần làm nên game học tập: **kiến thức chưa g�
 
 ## Nguyên tắc thiết kế (khoá)
 - Học lồng trong việc đang làm, không bật bài giảng. Một thẻ kiến thức tối đa 110 ký tự, đọc trong 3 giây, không chặn thao tác quá 1 lần chạm.
+- **Mọi thứ diễn ra ngay trên cảnh** (người dùng chốt 14/12): câu hỏi, thẻ, lời thầy cô là lớp phủ nhỏ neo cạnh nhân vật hoặc vật đang dùng, giống thanh câu cá; thế giới vẫn thấy và vẫn chạy phía sau; làm xong là chơi tiếp. Không chuyển màn, không phủ kín màn hình, không nền tối che cảnh. Lớp phủ chiếm tối đa 38,2% diện tích màn hình.
 - Không thua, không phạt. Trả lời sai câu hỏi vẫn được thẻ, chỉ không có thưởng thêm; hiện lời giải thích 1 dòng.
 - Biết thì có lợi trong game: kiến thức đúng cho lợi thật (cây lớn nhanh, bán được giá, cá to hơn) để học sinh muốn nhớ.
 - Một buổi chơi 10–15 phút có đầu có cuối: 3 việc hôm nay.
@@ -36,6 +37,7 @@ function v91SuKien(nguon, khoa)  // việc vừa làm → mở thẻ gắn với
 function v91Gop(boId, itemId)    // góp 1 món từ túi; false nếu bộ đã xong, không cần món đó, hoặc túi không có
 function v91HomNay()             // 3 việc hôm nay: [{id, ten, su_kien, can, co, xong, mau}]
 function v91So(tab)              // mở Sổ Khám Phá (#v91So) trong túi; tab: 'the' | 'bo' | 'ngay'
+function v91Hoi(id)              // hiện ngay câu hỏi của thẻ đó trên cảnh (#v91Hoi), neo cạnh nhân vật; v91Dong() đóng
 ```
 - `mon`: `toan` · `khoa-hoc` · `sinh-hoc` · `dia-li` · `moi-truong` · `tieng-viet` · `lich-su` (ít nhất 5 môn có thẻ).
 - `nguon`: `farm` · `cau` · `nau` · `ban` · `che` · `hang` · `ngam` · `le` · `ban-be` (ít nhất 6 nguồn, mỗi nguồn ≥ 5 thẻ).
@@ -80,18 +82,26 @@ Nghe sự kiện có sẵn rồi gọi `v91SuKien`:
 - Phát khi người chơi đạt mức tim đó: nối sau cảnh truyện có sẵn của v86b (bọc `v86bMoCanh`), dùng khung thoại v70s. Bỏ qua được.
 - Cảnh là chuyện đời thường có tình huống (thầy nhờ đếm giúp số ghế xếp hàng, bác kể vì sao phải luân canh), không phải bài giảng.
 
+## Việc 5 — Đưa việc đang "nhảy màn" về ngay trên cảnh
+- Câu hỏi của thẻ (`#v91Hoi`): bong bóng neo cạnh nhân vật (theo toạ độ thế giới → màn hình), 2–3 nút đáp án ≥ 44px, không nền tối, ≤ 38,2% màn hình, không ra ngoài mép. Đi chỗ khác hoặc sau 10 giây thì tự đóng, coi như chưa hỏi.
+- Bài học thầy cô (Việc 4): bong bóng thoại trên đầu NPC ngay trên bản đồ, chạm để sang câu; không dùng khung thoại phủ nửa màn.
+- Nấu ăn (v85k, mini game 5 bước của `v52l-cook.js`): khi `V91.on`, nấu ngay tại bếp trên bản đồ bằng một thanh thao tác nhỏ cạnh nhân vật (giữ đúng 5 bước và kết quả cũ), không mở màn riêng.
+- Chế tạo (v86c), chợ (v85k), thùng bán (v86d): bảng gọn neo cạnh vật, ≤ 38,2% màn hình trên điện thoại ngang, cảnh vẫn thấy.
+- Ngắm cảnh (v85c) và hang (v86k) giữ nguyên: đó là đổi góc nhìn và đổi khu, không phải mini game. Màn chơi cốt truyện v78l không đụng trong việc này (ghi vào báo cáo danh sách màn nào còn màn riêng để làm đợt sau).
+- Không viết lại luật chơi của các hoạt động cũ, chỉ đổi nơi hiển thị. Chỗ nào không bọc được từ ngoài thì ghi vào báo cáo, không sửa bừa lõi cũ.
+
 ## Tự kiểm
 ```
 node tools/build/build.js
 node tools/build/serve.js . 8761        (chạy nền)
-node tools/build/kiem-v91.mjs            → "KẾT QUẢ: ĐẠT" (16/16), mã thoát 0
+node tools/build/kiem-v91.mjs            → "KẾT QUẢ: ĐẠT" (17/17), mã thoát 0
 node tools/build/kiem-v90.mjs            → không tụt so với trước khi làm
 node tools/build/phonecheck.js           → không lỗi console, không nút < 44px, không chữ < 14px mới
 ```
-Chạy cổng trước khi sửa để thấy số gốc (bản main trượt 13/16).
+Chạy cổng trước khi sửa để thấy số gốc (bản main trượt 14/17).
 
 ## Tiêu chí đạt
-1. `kiem-v91.mjs` đạt 16/16, không sửa file cổng.
+1. `kiem-v91.mjs` đạt 17/17, không sửa file cổng.
 2. `?nov91` thì game y như trước. Hồ sơ cũ không có `PROF.v91` vẫn vào game bình thường.
 3. Không thêm nút nổi, không thêm vòng vẽ; FPS bầy bot không tụt.
 4. Kiến thức đúng, chữ đúng chính tả tiếng Việt. Tự soát lại toàn bộ thẻ một lượt, ghi số thẻ đã soát trong báo cáo.
@@ -100,4 +110,4 @@ Chạy cổng trước khi sửa để thấy số gốc (bản main trượt 13
 Mục nào không làm được một cách trung thực thì không lách: ghi số đo và lý do vào báo cáo.
 
 ## Nộp
-Commit trên nhánh, `BAO-CAO.md` ≤ 40 dòng (tóm tắt; bảng 16 mục cổng; số thẻ theo môn và theo nguồn; danh sách bộ góp; việc chưa làm và lý do; dòng cuối `DIEM: X/10`), kèm `tools/build/v91-out/so.png` và `ket-qua.json`.
+Commit trên nhánh, `BAO-CAO.md` ≤ 40 dòng (tóm tắt; bảng 17 mục cổng; số thẻ theo môn và theo nguồn; danh sách bộ góp; việc chưa làm và lý do; dòng cuối `DIEM: X/10`), kèm `tools/build/v91-out/so.png` và `ket-qua.json`.
