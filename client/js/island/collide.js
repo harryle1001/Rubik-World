@@ -563,8 +563,12 @@ export function createCollide(ctx) {
   }
   function initSearch(x0, z0, x1, z1, opts = {}) {
     const ver = navVer(), s = snapCell(x0, z0, ver, true), g = snapCell(x1, z1, ver, true);
-    if (!s || !g) return { immediate: [] };
-    if (s[0] === g[0] && s[1] === g[1]) return { immediate: [[x1, z1]] };
+    if (!s || !g) return { immediate: [], reached: false };
+    // Hai điểm cùng ô vẫn có thể bị một bức tường mỏng ngăn cách.
+    if (s[0] === g[0] && s[1] === g[1]) {
+      const clear = navLineClear(x0, z0, x1, z1, 0.36);
+      return { immediate: clear ? [[x1, z1]] : [], reached: clear };
+    }
     if (navLineClear(x0, z0, x1, z1, 0.36)) return { immediate: [[x1, z1]] };
     const startKey = navKey(s[0], s[1]), goalKey = navKey(g[0], g[1]);
     const hF = [], hK = [], gScore = new Map(), par = new Map(), closed = new Set();
@@ -602,7 +606,7 @@ export function createCollide(ctx) {
   }
   function findPath(x0, z0, x1, z1, opts = {}) {
     const job = initSearch(x0, z0, x1, z1, opts);
-    if (job.immediate) return opts.onDone ? (opts.onDone(job.immediate), { cancelled: false, cancel() {} }) : job.immediate;
+    if (job.immediate) return opts.onDone ? (opts.onDone(job.immediate, job.reached !== false), { cancelled: false, cancel() {} }) : job.immediate;
     if (opts.onDone) return runSearchAsync(job, opts.onDone, opts.budgetMs ?? NAV_BUDGET);
     stepSearch(job, opts.budgetMs ?? NAV_BUDGET);
     return buildOut(job, job.reached ? job.goalKey : job.bestKey);
@@ -625,7 +629,7 @@ export function createCollide(ctx) {
   }
   function requestPath(x0, z0, x1, z1, onDone, opts = {}) {
     const job = initSearch(x0, z0, x1, z1, opts);
-    if (job.immediate) { onDone(job.immediate); return { cancelled: false, cancel() {} }; }
+    if (job.immediate) { onDone(job.immediate, job.reached !== false); return { cancelled: false, cancel() {} }; }
     return runSearchAsync(job, onDone, Math.min(NAV_BUDGET, opts.budgetMs ?? NAV_BUDGET));
   }
   // Bộ điều khiển chung cho thú cưng / NPC đi theo đường A* + trượt vật cản + tự gỡ kẹt (< 3 s)
@@ -662,7 +666,7 @@ export function createCollide(ctx) {
         if (st.req) { st.req.cancel(); st.req = null; }
         const job = initSearch(st.x, st.z, tx, tz, { maxNodes: 2400 });
         if (job.immediate) {
-          st.path = job.immediate; st.pathFull = true; st.pi = 0;
+          st.path = job.immediate; st.pathFull = job.reached !== false; st.pi = 0;
         } else if (stepSearch(job, NAV_BUDGET)) {
           st.path = buildOut(job, job.reached ? job.goalKey : job.bestKey);
           st.pathFull = !!job.reached; st.pi = 0;
