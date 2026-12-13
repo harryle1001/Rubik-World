@@ -172,6 +172,11 @@ function v81lPatchGpu(){
   V81L.lut = {t, k:0, T:0}; if(V81L.grade) V81L.grade.sig = ''; V81L.stat.lut = true;
 }
 function v81lGpuFrame(){
+  if(typeof V90 === 'object' && V90.on){
+    const gl = V78W.gl, p = V78W.P.comp;
+    if(gl && p && p.v81l){ gl.useProgram(p.p); gl.uniform1f(p.u.uLk, 0); gl.uniform1f(p.u.uVg, 0); }
+    return;
+  }
   const gl = V78W.gl, p = V78W.P.comp, Lt = V81L.lut; if(!gl || !p || !p.v81l || !Lt) return;
   const now = performance.now(), W = v81lTimeW(typeof clock === 'number' ? clock : 720), rk = v81lRainK();
   if(now - Lt.T > V81L_MS[0]){ Lt.T = now; const u8 = v81lLutBlend(W, rk);
@@ -319,6 +324,7 @@ function v81lRgb(m){ const r = Math.round(Math.min(1, m[0])*255), g = Math.round
   if(V81L.mulK !== k){ V81L.mulK = k; V81L.mulS = `rgb(${r},${g},${b})`; } return V81L.mulS; }
 // góc nắng: chiều (nắng vàng mạnh nhất), hoàng hôn, mùa thu buổi chiều; mưa/sương che mất
 function v81lSun(W, rk){
+  if(typeof V90 === 'object' && V90.on) return;
   const se = typeof season === 'string' ? season : 'ha', t = typeof clock === 'number' ? clock : 720;
   const k = (W.gold*.62 + W.dusk*.38 + (se === 'thu' ? .24*v81lSm(780, 900, t)*(1 - W.night) : 0))*(1 - rk)*(1 - W.night);
   if(k < .02) return; const S = V81L.spr, g = ctx; g.save(); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false;
@@ -366,12 +372,12 @@ function v81lInit(){
     return r; };
   // (c) màu giờ bậc Mượt: gộp vào lớp phủ mùa của v46Lighting (cùng 1 lượt tô)
   if(typeof v78pTint === 'function'){ const t0 = v78pTint; v78pTint = function(a, b){ const r = t0.apply(this, arguments);
-    if(!V81L.on || V81L.q !== 0 || V81L.gpu) return r; const c = v81lTint0(v81lTimeW(clock)); return c ? t0(r, c) : r; }; }
+    if(!V81L.on || V81L.q !== 0 || V81L.gpu || (typeof V90 === 'object' && V90.on)) return r; const c = v81lTint0(v81lTimeW(clock)); return c ? t0(r, c) : r; }; }
   // (d) sau toàn bộ ánh sáng: màu giờ (multiply) + quầng đèn + đom đóm
   const L0 = v46Lighting; v46Lighting = function(VBn){ const r = L0.apply(this, arguments);
     if(!V81L.on || (typeof FEED !== 'undefined' && FEED)) return r; const t0 = performance.now();
     try { const W = v81lTimeW(clock), rk = v81lRainK();
-      if(V81L.q > 0 && !V81L.gpu){ const m = v81lMul2D(W, rk); if(Math.abs(m[0] - 1) + Math.abs(m[1] - 1) + Math.abs(m[2] - 1) > .015){
+      if(V81L.q > 0 && !V81L.gpu && !(typeof V90 === 'object' && V90.on)){ const m = v81lMul2D(W, rk); if(Math.abs(m[0] - 1) + Math.abs(m[1] - 1) + Math.abs(m[2] - 1) > .015){
         const col = v81lRgb(m); V81L.stat.mul = col;
         ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = col; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0); ctx.restore(); } else V81L.stat.mul = ''; }
       v81lSun(W, rk);
