@@ -6,10 +6,10 @@
 //  • ảnh trong assets/: bảng băm nội dung dist/assets.<hash>.json (build.js tạo) → ảnh không đổi thì không bao giờ hỏi lại máy chủ,
 //    ảnh đổi nội dung thì khoá cache đổi theo → tải bản mới. Ảnh lạ (không có trong bảng): dùng cache, hỏi lại ở nền.
 //  • cài bản mới: nạp sẵn bản gói + trang + css; ảnh đã có trong cache HTTP thì chép sang (không tải lại).
-const VER = 'v61l-e8acc06c0e';
-const PRE = ["dist/game.34af3a51a3.js","assets/fonts/VT323.woff2","dist/lazy.cc9ac356e8.json","dist/cat.3e417e9e52.json"];                 // bản gói hiện tại + dữ liệu nhỏ: nạp sẵn khi cài
+const VER = 'v61l-1b59b76ca7';
+const PRE = ["dist/game.5dc5808f7b.js","assets/fonts/VT323.woff2","dist/lazy.cc9ac356e8.json","dist/cat.3e417e9e52.json"];                 // bản gói hiện tại + dữ liệu nhỏ: nạp sẵn khi cài
 const MAN = 'dist/assets.930918a157.json';               // bảng băm ảnh/css (rỗng nếu thư mục không có assets/)
-const DIST = ["dist/game.34af3a51a3.js","dist/piano.666dfec6ba.json","dist/cat.3e417e9e52.json","dist/books.ac53496e42.json","dist/lazy.cc9ac356e8.json"];               // mọi file dist/ của phiên bản này (bản gói + dữ liệu tải lười)
+const DIST = ["dist/game.5dc5808f7b.js","dist/piano.666dfec6ba.json","dist/cat.3e417e9e52.json","dist/books.ac53496e42.json","dist/lazy.cc9ac356e8.json"];               // mọi file dist/ của phiên bản này (bản gói + dữ liệu tải lười)
 const IMM = 'v74l-imm', RT = 'v74l-rt', META = 'v74l-meta';
 const IMMUTABLE = [/\/dist\/[\w-]+\.[0-9a-f]{8,}\.(js|json)$/, /\/js\/vendor\//, /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\//, /^https:\/\/fonts\.gstatic\.com\//];
 const SWR = [/^https:\/\/fonts\.googleapis\.com\/css2?\?/];

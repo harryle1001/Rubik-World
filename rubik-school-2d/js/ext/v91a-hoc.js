@@ -15,6 +15,34 @@ const V91_DU_LIEU = [
  ['co-lan','Lời chào lễ phép thể hiện sự tôn trọng người đối diện.'],['thay-duc','Khi chưa hiểu, em có thể lịch sự đặt câu hỏi.'],['bac-nam','Từ láy có các tiếng giống nhau về âm hoặc vần.'],['co-tu','Lời cảm ơn thể hiện sự biết ơn.'],['ban-minh','Một câu kể thường dùng để kể hoặc giới thiệu sự việc.'],['ban-vy','Khi bạn nói, lắng nghe giúp em hiểu bạn hơn.'],['ban-long','Dấu hỏi đặt ở cuối câu hỏi.'],['ban-nhi','Từ đồng nghĩa là những từ có nghĩa giống hoặc gần giống nhau.'],['ban-han','Chia sẻ và nói lời xin lỗi giúp bạn bè hiểu nhau hơn.'],['chi-mai','Khi kể chuyện, em có thể nói rõ sự việc theo thứ tự.']]]
 ];
 const V91_THE = V91_DU_LIEU.flatMap(([nguon, mon, ds]) => ds.map(([khoa, chu], i) => ({id:nguon+'-'+i, mon, nguon, khoa, chu})));
+// Câu hỏi gắn với kiến thức của từng thẻ, không phạt khi trả lời sai.
+const V91_CAU_HOI = [
+ ['farm-0','Cà rốt là bộ phận nào của cây?','Rễ củ','Hoa'],
+ ['farm-1','Lá cải dùng ánh sáng để làm gì?','Tạo chất dinh dưỡng','Hút muối khoáng'],
+ ['farm-2','Bộ phận nào hút nước từ đất?','Rễ','Hoa'],
+ ['farm-3','Chất nào giúp lá hành có màu xanh?','Diệp lục','Tinh bột'],
+ ['farm-4','Bên trong quả cà chua có gì giúp cây sinh sản?','Hạt','Rễ'],
+ ['farm-5','Hoa dưa leo cần gì để tạo quả?','Thụ phấn','Đóng băng'],
+ ['farm-6','Hạt ớt cần gì để nảy mầm?','Nước, không khí và nhiệt độ phù hợp','Chỉ cần bóng tối'],
+ ['farm-7','Củ khoai tây là phần nào biến đổi?','Thân','Hoa'],
+ ['farm-8','Hạt ngô nằm ở đâu?','Trên bắp','Trong rễ'],
+ ['farm-9','Cây lúa cần gì để sinh trưởng?','Nước và ánh sáng','Chỉ cần đá'],
+ ['cau-1','Râu gần miệng giúp cá chép làm gì?','Tìm thức ăn','Bay'],
+ ['cau-2','Cá vàng lấy ôxy hòa tan bằng gì?','Mang','Lông vũ'],
+ ['cau-3','Cá trắm cỏ ăn gì?','Thực vật','Đá'],
+ ['cau-4','Cá trê thường tìm thức ăn ở đâu?','Gần đáy nước','Trên cây'],
+ ['cau-8','Cá koi là giống cá nào?','Cá chép','Cá mập'],
+ ['cau-9','Rùa cần ngoi lên mặt nước để làm gì?','Lấy không khí','Hút nước bằng mang'],
+ ['nau-0','Rau cung cấp những gì?','Chất xơ và vitamin','Chỉ có nước'],
+ ['nau-1','Trứng là nguồn cung cấp chất gì?','Chất đạm','Muối khoáng duy nhất'],
+ ['nau-4','Trước khi nấu nên làm gì?','Rửa tay','Bỏ qua rửa tay'],
+ ['nau-5','Gạo cung cấp nhiều chất gì?','Chất bột đường','Chỉ chất béo'],
+ ['nau-6','Trước khi ăn, rau quả cần được làm gì?','Rửa sạch','Để nguyên đất']
+];
+V91_CAU_HOI.forEach(([id,q,dung,sai]) => {
+  const the = V91_THE.find(t => t.id === id);
+  if(the) the.hoi = {q, a:[dung,sai], dung:0, vi:the.chu};
+});
 // Các dự án dùng sản phẩm đã có trong danh mục túi v85b.
 const V91_BO = [
   ['bua-trua','Bữa trưa đủ chất',['lua-sp','trung-ga','cai-xanh-sp','cam-sp'],'Bữa ăn đa dạng giúp cung cấp nhiều chất dinh dưỡng.'],
