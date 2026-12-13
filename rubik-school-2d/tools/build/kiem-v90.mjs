@@ -47,7 +47,11 @@ const DO = `(() => {
 })()`;
 
 async function chup(browser, ten, q, dat) {
-  const page = await browser.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  // v76t khoá giờ game theo giờ thật (v25SetTime bị thay bằng thông báo), nên cổng dời MÚI GIỜ trình duyệt
+  // để giờ máy luôn rơi vào 12 giờ trưa: đo ban ngày, không đổi luật giờ thật của game.
+  const gioUTC = new Date().getUTCHours(); let lech = 12 - gioUTC; if (lech > 14) lech -= 24; if (lech < -12) lech += 24;
+  const mui = lech === 0 ? 'UTC' : 'Etc/GMT' + (lech > 0 ? '-' : '+') + Math.abs(lech);
+  const page = await browser.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: mui });
   const loi = [], anh = [];
   page.on('pageerror', e => loi.push(String(e.message).slice(0, 200)));
   page.on('console', m => { if (m.type() === 'error' && !/net::ERR|Failed to load resource/.test(m.text())) loi.push(m.text().slice(0, 200)); });
