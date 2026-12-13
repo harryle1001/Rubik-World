@@ -6,7 +6,7 @@
 //  • ảnh trong assets/: bảng băm nội dung dist/assets.<hash>.json (build.js tạo) → ảnh không đổi thì không bao giờ hỏi lại máy chủ,
 //    ảnh đổi nội dung thì khoá cache đổi theo → tải bản mới. Ảnh lạ (không có trong bảng): dùng cache, hỏi lại ở nền.
 //  • cài bản mới: nạp sẵn bản gói + trang + css; ảnh đã có trong cache HTTP thì chép sang (không tải lại).
-const VER = 'v61l-1451b2e1dd';
+const VER = 'v61l-1a71b3e080';
 const PRE = ["dist/game.ecb5c4a4ca.js","dist/lazy.cc9ac356e8.json","dist/cat.3e417e9e52.json"];                 // bản gói hiện tại + dữ liệu nhỏ: nạp sẵn khi cài
 const MAN = 'dist/assets.b366e01d40.json';               // bảng băm ảnh/css (rỗng nếu thư mục không có assets/)
 const DIST = ["dist/game.ecb5c4a4ca.js","dist/piano.666dfec6ba.json","dist/cat.3e417e9e52.json","dist/books.ac53496e42.json","dist/lazy.cc9ac356e8.json"];               // mọi file dist/ của phiên bản này (bản gói + dữ liệu tải lười)
