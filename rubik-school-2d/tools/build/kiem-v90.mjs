@@ -35,7 +35,10 @@ const DO = `(() => {
   for (let y = 0; y < H; y += 3) for (let x = 1; x < W; x++) { const i = (y * W + x) * 4, dd = Math.abs(d[i] - d[i - 4]) + Math.abs(d[i + 1] - d[i - 3]) + Math.abs(d[i + 2] - d[i - 2]); if (dd > 0) { n++; if (dd < 24) mem++; } }
   const sang = (x0, y0, w, h) => { let t = 0, c = 0; for (let y = y0; y < y0 + h; y += 2) for (let x = x0; x < x0 + w; x += 2) { const i = (y * W + x) * 4; t += .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]; c++; } return t / c; };
   const gw = Math.round(W * .1), gh = Math.round(H * .1);
-  const goc = (sang(0, 0, gw, gh) + sang(W - gw, 0, gw, gh) + sang(0, H - gh, gw, gh) + sang(W - gw, H - gh, gw, gh)) / 4;
+  // Viền tối kiểu vignette làm tối CẢ BỐN góc; cảnh vật (ruộng, cây đậm) chỉ làm tối vài góc.
+  // Nên lấy trung bình HAI góc sáng nhất: vignette vẫn trượt, cảnh tối ở một hai góc thì không bị phạt oan.
+  const g4 = [sang(0, 0, gw, gh), sang(W - gw, 0, gw, gh), sang(0, H - gh, gw, gh), sang(W - gw, H - gh, gw, gh)].sort((a, b) => b - a);
+  const goc = (g4[0] + g4[1]) / 2;
   const giua = sang(Math.round(W * .3), Math.round(H * .3), Math.round(W * .4), Math.round(H * .4));
   const dpr = typeof DPR === 'number' ? DPR : 1, z = typeof cam === 'object' ? cam.z : 1;
   return { W, H, mau: s.size, chuyenMem: +(mem / n).toFixed(3), goc: +goc.toFixed(1), giua: +giua.toFixed(1), dpr, z,
