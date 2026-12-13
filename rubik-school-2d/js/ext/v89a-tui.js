@@ -1,9 +1,10 @@
 // v89a — GIAO DIỆN GỌN: (1) ẩn hết nút nổi khi chơi, chỉ còn cần điều khiển, nút nhảy, bản đồ tròn và MỘT nút túi;
 //  (2) TÚI NHÂN VẬT: trái 38,2% = nhân vật + ô trang bị, phải 61,8% = Vật phẩm · Phương tiện · Thời gian · Thêm (gom các nút cũ, bấm hộ nút gốc);
+//  v89a2: nút túi ở góc dưới phải; bỏ hình cần điều khiển + nút nhảy (vuốt ở đâu cũng đi, chạm 2 lần để nhảy); bỏ nhãn bạn online; bản đồ chỉ để hình.
 //  (3) khoá zoom khi đang điều khiển nhân vật (xem toàn cảnh thì mở bản đồ); (4) điện thoại cầm dọc → nhắc xoay ngang.
 // Tắt thử: ?nov89 · Thử: __dbg("v89Mo('xe')") / __dbg("v89Dong()")
 const V89 = {on: !/[?&]nov89/.test(location.search), PHI: 1.61803, el: null, mo: false, tab: 'do', doc: false, t: 0};
-const V89_AN = ['#prof', '#v32MenuBtn', '#v32MisBtn', '#v32LogBtn', '#v41Col', '#v70sPill', '#v70sIc', '#v75uFab', '#v70eGo', '#v85bBar', '#v86dBar', '#v86lChip', '#zin', '#zout', '#quick'];
+const V89_AN = ['#prof', '#v32MenuBtn', '#v32MisBtn', '#v32LogBtn', '#v41Col', '#v70sPill', '#v70sIc', '#v75uFab', '#v70eGo', '#v85bBar', '#v86dBar', '#v86lChip', '#zin', '#zout', '#quick', '#v76gChip', '#mBtnJump'];
 const V89_TAB = [['do', '🎒', 'Vật phẩm'], ['xe', '🚲', 'Phương tiện'], ['gio', '🕐', 'Thời gian'], ['them', '☰', 'Thêm']];
 function v89Choi(){ return V89.on && typeof PLAYER !== 'undefined' && !!PLAYER && !!PLAYER.controlled; }
 function v89Esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -15,9 +16,9 @@ function v89Css(){
   const st = document.createElement('style'); st.id = 'v89Css';
   st.textContent = `
 ${an}{display:none!important}
-body.v89g #stage .mjoy{opacity:.382}body.v89g #stage .mjoy.on{opacity:.9}
-body.v89g .mbtns{opacity:.618}
-#v89Btn{position:fixed;left:max(${S[1]}px,env(safe-area-inset-left));top:max(${S[1]}px,env(safe-area-inset-top));width:44px;height:44px;border-radius:${S[2]}px;border:2px solid #6b4a2a;background:#fff8e6;box-shadow:0 0 0 2px #f5e2ba,0 4px 10px rgba(24,14,6,.38);font-size:${S[3]}px;line-height:1;padding:0;z-index:60;opacity:.8;cursor:pointer;display:none;transition:opacity 262ms ease,transform 162ms ease}
+body.v89g #stage .mjoy,body.v32phone.v88.v89g #stage .mjoy{display:none!important}
+#v32Map.v89on #v32MapListBtn{display:none!important}
+#v89Btn{position:fixed;right:max(${S[2]}px,env(safe-area-inset-right));bottom:max(${S[2]}px,env(safe-area-inset-bottom));width:${S[4] + S[1]}px;height:${S[4] + S[1]}px;border-radius:${S[2]}px;border:2px solid #6b4a2a;background:#fff8e6;box-shadow:0 0 0 2px #f5e2ba,0 4px 10px rgba(24,14,6,.38);font-size:${S[3]}px;line-height:1;padding:0;z-index:60;opacity:.8;cursor:pointer;display:none;transition:opacity 262ms ease,transform 162ms ease}
 #v89Btn:active{transform:scale(.92)}
 body.v89g #v89Btn{display:block}body.v89g.v88mv #v89Btn{opacity:.382}
 #v89Tui{position:fixed;inset:0;z-index:300;display:none;place-items:center;background:rgba(8,12,30,.618);font-family:Nunito,'Be Vietnam Pro',system-ui,sans-serif;color:#4a2f17}
@@ -56,6 +57,9 @@ body.v89g #v89Btn{display:block}body.v89g.v88mv #v89Btn{opacity:.382}
 #v89Tui .cot{display:flex;flex-direction:column;gap:${S[0]}px}
 #v89Tui .trong{font-size:${S[2]}px;line-height:1.618;font-weight:700;opacity:.7;text-align:center;padding:${S[3]}px ${S[1]}px}
 @media (orientation:portrait){#v89Tui .hop{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:min(94vh,760px)}#v89Tui .tabs{margin-right:0}#v89Tui .nv{padding-right:${S[4] + S[2]}px;max-height:38.2vh}}
+#v89MapTab{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:6;writing-mode:vertical-rl;min-width:44px;min-height:${S[6]}px;padding:${S[1]}px ${S[0]}px;border:2px solid #6b4a2a;border-right:0;border-radius:${S[2]}px 0 0 ${S[2]}px;background:#fff8e6;color:#4a2f17;font:800 ${S[2]}px/1.2 Nunito,'Be Vietnam Pro',system-ui,sans-serif;cursor:pointer;transition:right 262ms ease}
+#v32Map.v89ds #v89MapTab{right:min(38.2%,320px)}
+#v32Map.v89on #v32MapList{position:absolute!important;left:auto!important;right:0!important;top:68px!important;bottom:0!important;width:min(38.2%,320px)!important;max-width:none!important;max-height:none!important;height:auto!important;margin:0!important;border-radius:0!important;overflow:auto;z-index:5;transform:none!important}
 #v89Xoay{position:fixed;inset:0;z-index:400;display:none;place-items:center;background:rgba(8,12,30,.92);color:#fff8e6;font-family:Nunito,'Be Vietnam Pro',system-ui,sans-serif;text-align:center;padding:${S[3]}px}
 @media (orientation:portrait){body.v32phone.v89g:not(.v89doc) #v89Xoay{display:grid}}
 #v89Xoay .q{font-size:${S[5]}px;line-height:1;animation:v89Q 1618ms ease-in-out infinite}
@@ -106,7 +110,9 @@ function v89VeGio(){
 }
 function v89VeThem(){
   const n = v89Chu('#v32MisN'), ch = v89Chu('#v70sPill').replace(/^\W+/, '');
+  const bb = v89Goc('#v76gChip');
   const L = [['#mini', '🗺️', 'Bản đồ', 'Xem toàn cảnh đảo'], ['#v70sIc', '⭐', 'Hành trình', ch], ['#v32MisBtn', '📜', 'Nhiệm vụ', n ? n + ' việc' : ''], ['#v32LogBtn', '📖', 'Nhật ký', ''], ['#v32MenuBtn', '☰', 'Menu', 'Trò chơi, cửa hàng, cài đặt']];
+  if(bb) L.splice(1, 0, ['#v76gChip', '👥', 'Bạn bè', bb.textContent.replace(/^\W+/, '')]);
   return '<div class="cot">' + L.filter(x => document.querySelector(x[0])).map(x => `<button type="button" class="dong" data-goc="${x[0]}"><i>${x[1]}</i><span>${x[2]}${x[3] ? '<small>' + v89Esc(x[3]) + '</small>' : ''}</span></button>`).join('') + '</div>';
 }
 function v89Ve(){
@@ -141,6 +147,31 @@ function v89Ngang(){
   const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
   try { const p = f && f.call(d); const k = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch(e){} }; if(p && p.then) p.then(k, k); else k(); } catch(e){}
 }
+// chạm 2 lần vào màn chơi = nhảy (vuốt để đi đã có ở v34; cần điều khiển + nút nhảy đã ẩn)
+function v89Cham(){
+  if(typeof cvs === 'undefined' || !cvs) return; let t0 = 0, x0 = 0, y0 = 0, lt = 0, lx = 0, ly = 0;
+  cvs.addEventListener('pointerdown', e => { if(e.pointerType === 'mouse') return; t0 = performance.now(); x0 = e.clientX; y0 = e.clientY; }, true);
+  cvs.addEventListener('pointerup', e => { if(e.pointerType === 'mouse' || !v89Choi()) return; const n = performance.now();
+    if(n - t0 > 262 || Math.hypot(e.clientX - x0, e.clientY - y0) > 16){ lt = 0; return; }
+    if(n - lt < 424 && Math.hypot(e.clientX - lx, e.clientY - ly) < 68){ lt = 0; try { if(typeof v79kJump === 'function') v79kJump(); } catch(err){} }
+    else { lt = n; lx = e.clientX; ly = e.clientY; } }, true);
+}
+// bản đồ chỉ để hình: bỏ chữ 'B' ở bản đồ tròn, bỏ nhãn tên trên bản đồ lớn (còn chấm + biểu tượng); tên địa điểm nằm ở cột dọc bên phải, bấm thẻ dọc để ẩn/hiện
+function v89BanDo(){
+  if(typeof miniCtx !== 'undefined' && miniCtx){ const f = miniCtx.fillText; miniCtx.fillText = function(t){ if(t === 'B') return; return f.apply(this, arguments); }; }
+  if(typeof v64mLabels === 'function'){ const l0 = v64mLabels;
+    v64mLabels = function(g, P, ox, oy, z, Wc, Hc){
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '16px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      for(const p of P){ if(p.small && z < .16) continue; const x = ox + p.x*z, y = oy + p.y*z; if(x < -20 || x > Wc + 20 || y < -20 || y > Hc + 20) continue; const sel = MAP.sel === p;
+        g.fillStyle = sel ? '#ffd23f' : 'rgba(10,15,34,.78)'; g.beginPath(); g.arc(x, y, sel ? 16 : 13, 0, 6.2832); g.fill(); if(p.ic){ g.fillStyle = '#fff'; g.fillText(p.ic, x, y + 1); } }
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    }; }
+  const gan = () => { const m = document.getElementById('v32Map'), box = document.getElementById('v32MapList'); if(!m || !box || document.getElementById('v89MapTab')) return !!m;
+    m.classList.add('v89on'); const b = document.createElement('button'); b.type = 'button'; b.id = 'v89MapTab'; b.textContent = '☰ Địa điểm'; b.setAttribute('aria-label', 'Ẩn hoặc hiện danh sách địa điểm');
+    b.onclick = e => { e.stopPropagation(); if(box.hidden){ try { mapList(''); } catch(err){} box.hidden = false; } else box.hidden = true; };
+    m.appendChild(b); new MutationObserver(() => m.classList.toggle('v89ds', !box.hidden)).observe(box, {attributes: true, attributeFilter: ['hidden']}); return true; };
+  if(!gan()){ let n = 0; const iv = setInterval(() => { if(gan() || ++n > 60) clearInterval(iv); }, 1000); }
+}
 (function v89Init(){
   if(!V89.on) return;
   v89Css();
@@ -154,6 +185,7 @@ function v89Ngang(){
   setInterval(() => { const g = v89Choi(); if(g !== document.body.classList.contains('v89g')){ document.body.classList.toggle('v89g', g); if(!g) v89Dong(); } }, 262);
   // khoá zoom: lăn chuột, chụm 2 ngón, phím +/- đều đi qua zoomAt
   if(typeof zoomAt === 'function'){ const z0 = zoomAt; zoomAt = function(){ if(v89Choi()) return; return z0.apply(this, arguments); }; }
+  v89Cham(); v89BanDo();
   window.addEventListener('keydown', e => { if(V89.mo && e.code === 'Escape'){ e.stopImmediatePropagation(); v89Dong(); } }, true);
   window.V89 = V89;
 })();
