@@ -84,7 +84,7 @@ const sig = list => { let h = 5381; const s = list.join('|'); for(let i = 0; i <
   html = html.replace(/<!--v61l-build-->[\s\S]*?<!--\/v61l-build-->/, block); fs.writeFileSync(HTML, html);
   // 5. service worker: phiên bản = hash bundle → bản mới tự thay cache cũ
   // v74l: phiên bản đổi khi bản gói, dữ liệu, trang chính hoặc bất kỳ ảnh/css nào đổi
-  const pre = ['dist/' + fn].concat(lazy.code ? [lazy.code] : [], lazy.cat ? [lazy.cat] : []);
+  const pre = ['dist/' + fn, 'assets/fonts/VT323.woff2'].concat(lazy.code ? [lazy.code] : [], lazy.cat ? [lazy.cat] : []);
   const sw = fs.readFileSync(path.join(__dirname, 'sw.template.js'), 'utf8').replace('__V61L_VER__', hash(out + JSON.stringify(lazy) + html + manFn))
     .replace('__V61L_PRE__', JSON.stringify(pre)).replace('__V74L_MAN__', manFn ? 'dist/' + manFn : '').replace('__V74L_DIST__', JSON.stringify(['dist/' + fn].concat(Object.values(lazy))));
   fs.writeFileSync(path.join(ROOT, 'sw.js'), sw);

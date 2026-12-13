@@ -1,3 +1,4 @@
+@font-face { font-family: 'VT323'; src: url('../assets/fonts/VT323.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
 /* Layout: one-screen game — live pixel map on the left, a control console on the right; stacks map-over-console on phones */
 :root{
   --ink:#0f1530; --panel:#171f3f; --panel-2:#1f2952; --line:#34427a; --text:#eef1ff; --muted:#9ea9d6;

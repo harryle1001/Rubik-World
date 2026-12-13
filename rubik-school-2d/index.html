@@ -22,9 +22,7 @@ done:function(){ok=true;if(bar){bar.style.animation="none";bar.style.transform="
 fail:function(m){ok=true;if(hint)hint.textContent=m}};})();</script>
 <title>Trường Rubik Của Hà Quân</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800&family=VT323&display=swap">
+<script>if (/[?&]nov90(&|$)/.test(location.search)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800&family=VT323&display=swap'; document.head.appendChild(l); }</script>
 
 <link rel="stylesheet" href="css/style.css">
 
@@ -1027,6 +1025,8 @@ function files(){
 }
 // v61l: tải font ngay (song song với code) — game chờ document.fonts.ready rồi mới vẽ khung đầu
 try { ['700 16px Nunito', '800 16px Nunito', '16px Bungee', '16px VT323'].forEach(f => document.fonts.load(f).catch(() => {})); } catch(e){}
+const v90FontReady = /[?&]nov90(&|$)/.test(Q) ? Promise.resolve() : document.fonts.load('16px VT323', 'Ti?ng Vi?t').catch(() => []);
+v90FontReady.then(() => {
 if(B && B.sig === sig && !/[?&]nobundle/.test(Q) && (!dev || /[?&]bundle/.test(Q))){
   const s = document.createElement('script'); s.src = B.js; s.async = false;
   s.onload = () => { if(window.__RS_RAN) ready(); else files(); };
@@ -1036,6 +1036,7 @@ if(B && B.sig === sig && !/[?&]nobundle/.test(Q) && (!dev || /[?&]bundle/.test(Q
   if(B && B.sig !== sig) console.warn('v61l: danh sách FILES đã đổi mà chưa chạy lại tools/build/build.js → tải từng file');
   files();
 }
+});
 })();
 </script>
 
