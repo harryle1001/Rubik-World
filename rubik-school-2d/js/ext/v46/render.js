@@ -125,6 +125,7 @@ function v46OverviewBuildings(g){
 }
 function v46View(){ return {x0:cam.x - cw/cam.z/2 - 140, x1:cam.x + cw/cam.z/2 + 140, y0:cam.y - ch/cam.z/2 - 160, y1:cam.y + ch/cam.z/2 + 180}; }
 function v46Render(dt){
+  if(typeof V90 !== "undefined" && V90.on){ cam.z = Math.max(1, Math.min(3, Math.round(DPR * cam.z))) / DPR; ctx.imageSmoothingEnabled = false; }
   const sh = (shake > 0 && !RM.matches) ? shake*7 : 0, ox = rnd(-sh, sh), oy = rnd(-sh, sh);
   ctx.setTransform(DPR*cam.z, 0, 0, DPR*cam.z, Math.round(DPR*(cw/2 - cam.x*cam.z + ox)), Math.round(DPR*(ch/2 - cam.y*cam.z + oy)));
   ctx.imageSmoothingEnabled = false;
