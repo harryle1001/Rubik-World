@@ -85,6 +85,15 @@ function v82bFog(g, W, H, n, a, rm){
   g.globalAlpha = 1;
 }
 function v82bScreen(){
+  if(V90.on){
+    V82B.stat.tilt = false; V82B.stat.rays = 0; V82B.stat.fog = 0;
+    if(!V82B.nofx && weather === 'suongmu' && cvs.width && cvs.height){
+      const g = ctx; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      try { v82bFog(g, cvs.width, cvs.height, 1, .16, v82bRM()); V82B.stat.fog = 1; }
+      finally { g.restore(); }
+    }
+    return;
+  }
   if(V82B.nofx) return; const q = v82bQ(), rm = v82bRM(), W = cvs.width, H = cvs.height; if(!W || !H) return;
   const Wt = v82bTimeW(), rk = v82bRain(), clk = typeof clock === 'number' ? clock : 720, w = typeof weather === 'string' ? weather : '';
   const g = ctx; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over';

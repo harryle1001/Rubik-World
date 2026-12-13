@@ -98,7 +98,7 @@ function v84gSfx(kind){
 // ---------- nạp ảnh nền + bảng vật ----------
 function v84gPreload(full){
   if(!V84G.vat){
-    const im = new Image(); im.onload = () => { V84G.vat = im; }; im.src = V84G_DIR + 'vat.png';
+    const im = new Image(); im.onload = () => { V84G.vat = im; }; v90Anh(im, 'assets/art-v90/games/vat.png', V84G_DIR + 'vat.png');
   }
   for(const g of V84G_LIST){
     if(!full || V84G.imgs[g.id]) continue; // ảnh nền trò chơi chỉ nạp khi mở trò (giảm tải đầu cho điện thoại)

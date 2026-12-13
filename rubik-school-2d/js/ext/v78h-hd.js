@@ -26,6 +26,7 @@ function v78hApply(){
   if(typeof V26 !== 'object' || !V26ON) return;
   const q = typeof V70F === 'object' ? V70F.q : 1; V78H.cap = v78hCap();
   V26.native = Math.min(V78H.cap, V78H_Q[q] || 2);
+  if(typeof V90 !== "undefined" && V90.on) V26.native = Math.max(1, Math.floor(V26.native));
   if(V26.native <= 1) V26.li = V26.levels.length - 1; else if(V26.levels[V26.li] > V26.native) V26.li = V26.levels.findIndex(l => l <= V26.native);
   V26.dpr = Math.min(V26.native, V26.levels[V26.li] || V26.native);
   try { resize(); } catch(e){}
@@ -36,7 +37,7 @@ function v78hNote(){ const n = document.getElementById('v70fNote'); if(!n || !V7
 function v78hInit(){
   if(typeof V26 !== 'object' || !V26ON) return;
   V78H.real = v78hReal(); V78H.on = true;
-  V26.levels = [3, 2.5, 2, 1.5, 1.25, 1]; V26.li = 0;
+  V26.levels = (typeof V90 !== "undefined" && V90.on) ? [3, 2, 1] : [3, 2.5, 2, 1.5, 1.25, 1]; V26.li = 0;
   if(typeof V70F === 'object') V70F.realDpr = Math.min(3, V78H.real);
   const r0 = resize; resize = function(){ const r = r0.apply(this, arguments); v78hFix(); return r; };
   new ResizeObserver(() => v78hFix()).observe(stage);          // ResizeObserver gốc gọi thẳng resize cũ → sửa lại ngay sau nó

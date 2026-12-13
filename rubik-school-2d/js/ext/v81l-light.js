@@ -172,6 +172,11 @@ function v81lPatchGpu(){
   V81L.lut = {t, k:0, T:0}; if(V81L.grade) V81L.grade.sig = ''; V81L.stat.lut = true;
 }
 function v81lGpuFrame(){
+  if(typeof V90 === 'object' && V90.on){
+    const gl = V78W.gl, p = V78W.P.comp;
+    if(gl && p && p.v81l){ gl.useProgram(p.p); gl.uniform1f(p.u.uLk, 0); gl.uniform1f(p.u.uVg, 0); }
+    return;
+  }
   const gl = V78W.gl, p = V78W.P.comp, Lt = V81L.lut; if(!gl || !p || !p.v81l || !Lt) return;
   const now = performance.now(), W = v81lTimeW(typeof clock === 'number' ? clock : 720), rk = v81lRainK();
   if(now - Lt.T > V81L_MS[0]){ Lt.T = now; const u8 = v81lLutBlend(W, rk);
@@ -205,6 +210,22 @@ function v81lSpr(){
     if(v > th){ x.fillStyle = v > th + .35 ? V81L_HEX[27] : V81L_HEX[26]; x.fillRect(X, y, 1, 1); } } });
   S.snowT = [.05, .09, .14, .2].map(lv => v81lMk(256, 256, x => { for(let y = 0; y < 64; y += 2) for(let X = 0; X < 64; X += 2){ const h = v81lHash(X*1.3 + 7, y*2.1 + 3), th = (BY[((y >> 1) & 3)*4 + ((X >> 1) & 3)] + .5)/16;
     if(h*.7 + th*.3 < lv){ x.fillStyle = h < lv*.5 ? V81L_HEX[20] : V81L_HEX[19]; for(let oy = 0; oy < 256; oy += 64) for(let ox = 0; ox < 256; ox += 64) x.fillRect(ox + X, oy + y, 2, 2); } } }));
+  // Cached Bayer halos for v90; legacy gradients remain available.
+  S.v90Halo = [];
+  S.v90HaloOf = i => S.v90Halo[i] || (S.v90Halo[i] = v81lMk(64, 64, x => {
+    x.fillStyle = V81L_HEX[i];
+    for(let y = 0; y < 64; y++) for(let X = 0; X < 64; X++){
+      const k = Math.max(0, 1 - Math.hypot(X - 31.5, y - 31.5)/32);
+      if(k > (BY[(y & 3)*4 + (X & 3)] + .5)/16) x.fillRect(X, y, 1, 1);
+    }
+  }));
+  S.v90Pool = v81lMk(96, 32, x => {
+    x.fillStyle = V81L_HEX[27];
+    for(let y = 0; y < 32; y++) for(let X = 0; X < 96; X++){
+      const k = Math.max(0, 1 - Math.hypot((X - 47.5)/48, (y - 15.5)/16));
+      if(k > (BY[(y & 3)*4 + (X & 3)] + .5)/16) x.fillRect(X, y, 1, 1);
+    }
+  });
   return S;
 }
 
@@ -311,7 +332,7 @@ function v81lDrawP(V){
 // ================= 4. sau lớp tối: đèn, vũng sáng, đom đóm =================
 // gọi lại cho v81lEachLight (hàm cố định, không tạo closure mỗi khung)
 function v81lNoop(){}
-function v81lHalo(L, k){ const r = L.r*(L.kind === 'cuaso' ? .72 : 1); ctx.globalAlpha = Math.min(1, k*V81L.nk*(L.kind === 'cuaso' ? .24 : .4)); ctx.drawImage(V81L.spr.haloOf(L.ci), L.x - r, L.y - r, r*2, r*2); }
+function v81lHalo(L, k){ const r = L.r*(L.kind === 'cuaso' ? .72 : 1); ctx.globalAlpha = Math.min(1, k*V81L.nk*(L.kind === 'cuaso' ? .24 : .4)); ctx.drawImage(typeof V90 === 'object' && V90.on ? V81L.spr.v90HaloOf(L.ci) : V81L.spr.haloOf(L.ci), L.x - r, L.y - r, r*2, r*2); }
 function v81lPushV25(L, k){ v25Push(L.x, L.y, L.r*(L.kind === 'cuaso' ? .7 : 1), k, 20 + L.ci); }
 const V81L_TN = ['Mượt', 'Cân bằng', 'Đẹp'];
 // chuỗi màu "rgb(…)" chỉ dựng lại khi màu đổi
@@ -319,6 +340,7 @@ function v81lRgb(m){ const r = Math.round(Math.min(1, m[0])*255), g = Math.round
   if(V81L.mulK !== k){ V81L.mulK = k; V81L.mulS = `rgb(${r},${g},${b})`; } return V81L.mulS; }
 // góc nắng: chiều (nắng vàng mạnh nhất), hoàng hôn, mùa thu buổi chiều; mưa/sương che mất
 function v81lSun(W, rk){
+  if(typeof V90 === 'object' && V90.on) return;
   const se = typeof season === 'string' ? season : 'ha', t = typeof clock === 'number' ? clock : 720;
   const k = (W.gold*.62 + W.dusk*.38 + (se === 'thu' ? .24*v81lSm(780, 900, t)*(1 - W.night) : 0))*(1 - rk)*(1 - W.night);
   if(k < .02) return; const S = V81L.spr, g = ctx; g.save(); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false;
@@ -335,7 +357,7 @@ function v81lNight(V){
   if(typeof V46T === 'object' && V46T.lamps){ const on = typeof v25Ramp === 'function' ? v25Ramp(t, 1080, 330) : W.night, A = V46T.lamps; let n = 0;
     if(on > 0) for(let j = 0; j < A.length; j++){ const x = A[j][0], y = A[j][1]; if(x < V.x0 - 60 || x > V.x1 + 60 || y < V.y0 - 40 || y > V.y1 + 40) continue;
       const h = v81lHash(x, y), fl = h < .06 && !rm ? (Math.sin(rt*17 + h*90) > .2 ? 1 : .45) : 1;
-      g.globalAlpha = .46*on*nk*fl; g.drawImage(S.pool, x - 72, y - 16, 144, 48); if(++n >= (q === 2 ? 64 : q === 1 ? 32 : 16)) break; } }
+      g.globalAlpha = .46*on*nk*fl; g.drawImage(typeof V90 === 'object' && V90.on ? S.v90Pool : S.pool, x - 72, y - 16, 144, 48); if(++n >= (q === 2 ? 64 : q === 1 ? 32 : 16)) break; } }
   // đom đóm (canvas; GPU có đom đóm riêng trong shader)
   const F = V81L.FF; if(F && F.n && !V81L.gpu){
     for(let i = 0; i < F.n; i++){ const b = .5 + .5*Math.sin(F.p[i]*2.6 + i*1.7); if(b < .15) continue; g.globalAlpha = b*nk; g.drawImage(S.ff, Math.round(F.x[i]) - 6, Math.round(F.y[i]) - 6); } }
@@ -366,12 +388,12 @@ function v81lInit(){
     return r; };
   // (c) màu giờ bậc Mượt: gộp vào lớp phủ mùa của v46Lighting (cùng 1 lượt tô)
   if(typeof v78pTint === 'function'){ const t0 = v78pTint; v78pTint = function(a, b){ const r = t0.apply(this, arguments);
-    if(!V81L.on || V81L.q !== 0 || V81L.gpu) return r; const c = v81lTint0(v81lTimeW(clock)); return c ? t0(r, c) : r; }; }
+    if(!V81L.on || V81L.q !== 0 || V81L.gpu || (typeof V90 === 'object' && V90.on)) return r; const c = v81lTint0(v81lTimeW(clock)); return c ? t0(r, c) : r; }; }
   // (d) sau toàn bộ ánh sáng: màu giờ (multiply) + quầng đèn + đom đóm
   const L0 = v46Lighting; v46Lighting = function(VBn){ const r = L0.apply(this, arguments);
     if(!V81L.on || (typeof FEED !== 'undefined' && FEED)) return r; const t0 = performance.now();
     try { const W = v81lTimeW(clock), rk = v81lRainK();
-      if(V81L.q > 0 && !V81L.gpu){ const m = v81lMul2D(W, rk); if(Math.abs(m[0] - 1) + Math.abs(m[1] - 1) + Math.abs(m[2] - 1) > .015){
+      if(V81L.q > 0 && !V81L.gpu && !(typeof V90 === 'object' && V90.on)){ const m = v81lMul2D(W, rk); if(Math.abs(m[0] - 1) + Math.abs(m[1] - 1) + Math.abs(m[2] - 1) > .015){
         const col = v81lRgb(m); V81L.stat.mul = col;
         ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = col; ctx.fillRect(VBn.x0, VBn.y0, VBn.x1 - VBn.x0, VBn.y1 - VBn.y0); ctx.restore(); } else V81L.stat.mul = ''; }
       v81lSun(W, rk);

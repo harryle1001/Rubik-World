@@ -4,7 +4,7 @@
 // bằng globalCompositeOperation='destination-over' sau khi khu/vật/v80a/v83f/v83n đã vẽ xong → không mất vật trang trí,
 // không làm sai màu Flow bởi bảng 32 màu v80a. lod 2 (toàn cảnh) dùng màu trung bình của gạch.
 const V84W_KEYS = ['co-xuan', 'co-ha', 'co-thu', 'co-dong', 'duong-dat', 'duong-da', 'cat', 'nuoc-nong', 'nuoc-sau'];
-const V84W = {dir:'assets/art-v84/ground/', img:{}, pat:{}, avg:{}, on:true, ok:false, _skip:null, _alpha:1, bakeMs:0, bakeN:0};
+const V84W = {dir:V90.on ? 'assets/art-v90/ground/' : 'assets/art-v84/ground/', img:{}, pat:{}, avg:{}, on:true, ok:false, _skip:null, _alpha:1, bakeMs:0, bakeN:0};
 
 function v84wAvgColor(im){
   const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;

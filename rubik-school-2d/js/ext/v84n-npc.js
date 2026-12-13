@@ -3,7 +3,7 @@
 // Bọc drawPerson, drawNpc, v81cSprite, v66cSprite: nhân vật có sheet vẽ theo sheet Flow (giữ tên, biểu tượng, hành vi, va chạm);
 // chưa có sheet giữ nét cũ. Tắt thử bằng ?nov84n.
 const V84N = {
-  dir: 'assets/art-v84/npc/',
+  dir: V90.on ? 'assets/art-v90/npc/' : 'assets/art-v84/npc/',
   on: false,
   ready: false,
   K: 4,
@@ -249,8 +249,7 @@ function v84nBoot() {
         V84N.sheets.add(id);
         done();
       };
-      im.onerror = done;
-      im.src = V84N.dir + id + '.png';
+      v90Anh(im, 'assets/art-v90/npc/' + id + '.png', 'assets/art-v84/npc/' + id + '.png', done);
     }));
   }).catch(e => {
     V84N.why = 'không tải được atlas: ' + e.message;

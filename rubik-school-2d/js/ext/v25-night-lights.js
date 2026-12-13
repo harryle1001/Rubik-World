@@ -79,6 +79,13 @@ function v25Collect(dk){
   if(PLAYER && PLAYER.boat) v25Push(PLAYER.x, PLAYER.y - 10, 120, 1, 5);
 }
 function v25Dark(d){
+  if(typeof V90 !== 'undefined' && V90.on){
+    if(d > 0.01){
+      const alpha = d < 0.1 ? 0.1 : d < 0.16 ? 0.16 : d < 0.26 ? 0.26 : 0.42;
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(31,79,143,${alpha})`; ctx.fillRect(0, 0, cvs.width, cvs.height); ctx.restore();
+    }
+    return true;
+  }
   if(typeof FEED !== 'undefined' && FEED) return false; v25Spr();
   const dk1 = Math.min(.42, d*.66); if(dk1 <= .01) return true;
   // v78p: v70f từng phủ lớp tối này lên màn hình LẦN 2 (alpha kb) — tốn thêm 1 lượt tô cả màn hình mỗi khung.

@@ -1,5 +1,5 @@
 <!doctype html><html lang="vi"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<!--v61l-build--><script>window.V61L_BUILD={"js":"dist/game.1e0265b280.js","sig":"47ca3624","kb":794,"lazy":{"piano":"dist/piano.666dfec6ba.json","cat":"dist/cat.3e417e9e52.json","books":"dist/books.ac53496e42.json","code":"dist/lazy.cc9ac356e8.json"}};</script><!--/v61l-build-->
+<!--v61l-build--><script>window.V61L_BUILD={"js":"dist/game.7dd98f79f2.js","sig":"81bd928","kb":795,"lazy":{"piano":"dist/piano.666dfec6ba.json","cat":"dist/cat.3e417e9e52.json","books":"dist/books.ac53496e42.json","code":"dist/lazy.cc9ac356e8.json"}};</script><!--/v61l-build-->
 
 <script>(function(){var B=window.V61L_BUILD;if(!B)return;var q=location.search,d=location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);if(/nobundle/.test(q)||(d&&!/[?&]bundle/.test(q)))return;var l=document.createElement('link');l.rel='preload';l.as='script';l.href=B.js;document.head.appendChild(l);})();</script>
 <meta name="description" content="HA QUAN RUBIK SCHOOL 2D – thế giới trường học Rubik cho học sinh: vừa học vừa chơi. Giải Rubik 3D, cờ vua, cờ vây, thư viện sách, toán nhanh, piano, câu cá, nông trại, đấu online với bạn bè. Miễn phí, chơi ngay trên điện thoại và máy tính.">
@@ -22,9 +22,7 @@ done:function(){ok=true;if(bar){bar.style.animation="none";bar.style.transform="
 fail:function(m){ok=true;if(hint)hint.textContent=m}};})();</script>
 <title>Trường Rubik Của Hà Quân</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800&family=VT323&display=swap">
+<script>if (/[?&]nov90(&|$)/.test(location.search)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800&family=VT323&display=swap'; document.head.appendChild(l); }</script>
 
 <link rel="stylesheet" href="css/style.css">
 
@@ -954,6 +952,8 @@ const FILES = [
   'js/ext/v82a-phi.js',
   'js/ext/v81c-char.js',
   'js/ext/v82b-rung.js',
+  'js/ext/v90a-chuan.js',
+  'js/ext/v90b-chu.js',
   'js/ext/v83f-flow.js',
   'js/ext/v83n-nature.js',
   'js/ext/v83f-d-truong.js',
@@ -1026,6 +1026,8 @@ function files(){
 }
 // v61l: tải font ngay (song song với code) — game chờ document.fonts.ready rồi mới vẽ khung đầu
 try { ['700 16px Nunito', '800 16px Nunito', '16px Bungee', '16px VT323'].forEach(f => document.fonts.load(f).catch(() => {})); } catch(e){}
+const v90FontReady = /[?&]nov90(&|$)/.test(Q) ? Promise.resolve() : document.fonts.load('16px VT323', 'Ti?ng Vi?t').catch(() => []);
+v90FontReady.then(() => {
 if(B && B.sig === sig && !/[?&]nobundle/.test(Q) && (!dev || /[?&]bundle/.test(Q))){
   const s = document.createElement('script'); s.src = B.js; s.async = false;
   s.onload = () => { if(window.__RS_RAN) ready(); else files(); };
@@ -1035,6 +1037,7 @@ if(B && B.sig === sig && !/[?&]nobundle/.test(Q) && (!dev || /[?&]bundle/.test(Q
   if(B && B.sig !== sig) console.warn('v61l: danh sách FILES đã đổi mà chưa chạy lại tools/build/build.js → tải từng file');
   files();
 }
+});
 })();
 </script>
 

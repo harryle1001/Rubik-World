@@ -13,7 +13,7 @@
 // Thử trên localhost: __dbg("v83fDi('rubik')") đưa nhân vật tới khu · __dbg("v83fNap()") nướng lại nền sau khi sửa dữ liệu
 // · __dbg("v83fTen('rubik')") liệt kê tên vật + cỡ · __dbg("v83fTrong(dx, dy, w, h)") đất đó có trống không · thêm ?nov83f vào địa chỉ để tắt cả lớp (so trước/sau).
 const V83F_PHI = 1.61803;
-const V83F = {dir:'assets/art-v83/', at:null, img:{}, timg:{}, timgT:{}, winSpr:{}, winItems:null, lampItems:null, scanCv:null, dat:{}, khu:{}, list:null, on:true, cur:'', seen:{}, cardT:0, nen:null, nimg:{}, _baked:{}};
+const V83F = {dir:V90.on ? 'assets/art-v90/' : 'assets/art-v83/', at:null, img:{}, timg:{}, timgT:{}, winSpr:{}, winItems:null, lampItems:null, scanCv:null, dat:{}, khu:{}, list:null, on:true, cur:'', seen:{}, cardT:0, nen:null, nimg:{}, _baked:{}};
 const V83F_TINT = {thu:'rgba(220,136,40,.15)', dong:'rgba(202,226,252,.22)'};
 const V83F_BLD = /^(nha-|choi-|gian-hang-|leu-|chuong-|tram-cap-treo|cong-tam-quan|nha-kinh)/;
 const V83F_LAMP = /^(cot-den|den-|day-den-long|lua-trai|bep-bbq)/;
@@ -134,7 +134,7 @@ function v83fNenGet(id, k){
       V83F.nimg[k] = i2;
       try { if(typeof V46ZC === 'object' && V46ZC[id]){ V46ZC[id].cv.width = V46ZC[id].cv.height = 1; delete V46ZC[id]; delete V83F._baked[id]; } } catch(e){}
     };
-    i2.src = 'assets/art-v84/nen/' + k + '.png';
+    v90Anh(i2, 'assets/art-v90/nen/' + k + '.png', 'assets/art-v84/nen/' + k + '.png');
   }
   return im || null;
 }
@@ -209,7 +209,7 @@ function v83fCard(id){
     el = document.createElement('div'); el.id = 'v83fCard'; el.innerHTML = '<img alt=""><b></b>'; document.body.appendChild(el);
   }
   const im = el.firstChild; im.onload = () => { el.classList.add('on'); clearTimeout(V83F.cardT); V83F.cardT = setTimeout(() => el.classList.remove('on'), 2618); };
-  el.lastChild.textContent = v83fName(id); im.src = V83F.dir + 'canh/' + id + '.jpg';
+  el.lastChild.textContent = v83fName(id); im.src = 'assets/art-v83/canh/' + id + '.jpg';
 }
 function v83fTick(){
   try { if(typeof PLAYER !== 'object' || !PLAYER || !V46.on || !V83F.on) return; const id = v83fHere(); if(id === V83F.cur) return; V83F.cur = id; if(id) v83fCard(id); } catch(e){}
@@ -241,7 +241,7 @@ function v83fInit(){
     const need = new Set(); for(const id in V83F.dat) for(const it of V83F.dat[id]) need.add((it[3] && it[3].tu) || id);
     let left = need.size; if(!left) return; const done = () => { if(--left === 0) v83fNap(); };
     // tải dần: chỉ nạp ảnh vật Flow sau khi trang đã tải xong (giảm gói tải đầu cho điện thoại)
-    const go = () => need.forEach(id => { if(!A[id]){ done(); return; } const im = new Image(); im.onload = () => { V83F.img[id] = im; done(); }; im.onerror = done; im.src = V83F.dir + id + '.png'; });
+    const go = () => need.forEach(id => { if(!A[id]){ done(); return; } const im = new Image(); im.onload = () => { V83F.img[id] = im; done(); }; v90Anh(im, 'assets/art-v90/' + id + '.png', 'assets/art-v83/' + id + '.png', done); });
     if(document.readyState === 'complete') setTimeout(go, 1618); else addEventListener('load', () => setTimeout(go, 1618), { once: true });
   }).catch(e => console.warn('v83f: không nạp được atlas', e));
   setInterval(v83fTick, 424);
