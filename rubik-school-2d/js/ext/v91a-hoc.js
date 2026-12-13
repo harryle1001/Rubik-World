@@ -15,6 +15,31 @@ const V91_DU_LIEU = [
  ['co-lan','Lời chào lễ phép thể hiện sự tôn trọng người đối diện.'],['thay-duc','Khi chưa hiểu, em có thể lịch sự đặt câu hỏi.'],['bac-nam','Từ láy có các tiếng giống nhau về âm hoặc vần.'],['co-tu','Lời cảm ơn thể hiện sự biết ơn.'],['ban-minh','Một câu kể thường dùng để kể hoặc giới thiệu sự việc.'],['ban-vy','Khi bạn nói, lắng nghe giúp em hiểu bạn hơn.'],['ban-long','Dấu hỏi đặt ở cuối câu hỏi.'],['ban-nhi','Từ đồng nghĩa là những từ có nghĩa giống hoặc gần giống nhau.'],['ban-han','Chia sẻ và nói lời xin lỗi giúp bạn bè hiểu nhau hơn.'],['chi-mai','Khi kể chuyện, em có thể nói rõ sự việc theo thứ tự.']]]
 ];
 const V91_THE = V91_DU_LIEU.flatMap(([nguon, mon, ds]) => ds.map(([khoa, chu], i) => ({id:nguon+'-'+i, mon, nguon, khoa, chu})));
+// Các dự án dùng sản phẩm đã có trong danh mục túi v85b.
+const V91_BO = [
+  ['bua-trua','Bữa trưa đủ chất',['lua-sp','trung-ga','cai-xanh-sp','cam-sp'],'Bữa ăn đa dạng giúp cung cấp nhiều chất dinh dưỡng.'],
+  ['vuon-rau','Vườn rau xanh',['cai-xanh-sp','xa-lach-sp','hanh-la-sp'],'Các loại rau cung cấp chất xơ và vitamin.'],
+  ['cu-qua','Giỏ củ quả',['ca-rot-sp','ca-chua-sp','dua-leo-sp'],'Củ và quả là những bộ phận khác nhau của cây.'],
+  ['ngu-coc','Hạt và củ',['lua-sp','ngo-sp','khoai-lang-sp'],'Ngũ cốc và củ cung cấp chất bột đường.'],
+  ['vuon-qua','Vườn quả',['xoai-sp','tao-sp','cam-sp'],'Quả giúp bảo vệ hạt và hỗ trợ phát tán hạt.'],
+  ['trai-he','Trái hè',['xoai-sp','vai-sp','nhan-sp'],'Mỗi loại cây có mùa ra quả phù hợp.'],
+  ['nong-trai','Nông trại nhỏ',['trung-ga','sua-bo','hu-mat'],'Vật nuôi cung cấp nhiều sản phẩm khác nhau.'],
+  ['hoa-vuon','Vườn hoa',['hoa-hong-sp','hoa-cuc-sp','hoa-huong-duong-sp'],'Hoa giúp cây có hoa sinh sản.']
+].map(([id,ten,vat,mo_ta]) => ({id,ten,mon:'sinh-hoc',can:vat.map(id => ({id,n:1})),thuong:{tien:42},mo_ta}));
+function v91Gop(boId, itemId){
+  const s = v91TrangThai(), b = V91_BO.find(x => x.id === boId);
+  if(!s || !b || !b.can.some(x => x.id === itemId)) return false;
+  const st = s.bo[boId] || {gop:{}, xong:false}, can = b.can.find(x => x.id === itemId);
+  if(st.xong || (st.gop[itemId] || 0) >= can.n || !PROF.bag || !(PROF.bag[itemId] > 0)) return false;
+  bagAdd(itemId, -1); s.bo[boId] = st; st.gop[itemId] = (st.gop[itemId] || 0) + 1;
+  if(b.can.every(x => (st.gop[x.id] || 0) >= x.n)){
+    st.xong = true; PROF.money = (PROF.money || 0) + b.thuong.tien;
+    try { toast(b.ten + ': ' + b.mo_ta); } catch(e){}
+    window.dispatchEvent(new CustomEvent('v91:bo', {detail:{id:boId}}));
+  }
+  if(typeof saveProfile === 'function') saveProfile();
+  return true;
+}
 function v91TrangThai(){
   if(!V91.on || typeof PROF === 'undefined' || !PROF) return null;
   const s = PROF.v91 || (PROF.v91 = {the:{}, bo:{}, ngay:{n:0, ds:[], du3:false}, dung:{}});
