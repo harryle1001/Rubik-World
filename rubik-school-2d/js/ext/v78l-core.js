@@ -264,8 +264,10 @@ function v78lFrame(now){
   const sub = V78L.sub; if(!sub) return;
   if(V78L.st === 'play'){ V78L.tPlay += dt; sub.S.t += dt; sub.M.tick(sub.S, dt); }
   const d = V78L.dom, c = d.ctx, w = V78L.cw, h = V78L.chh;
+  if(!(typeof V93 === 'object' && V93.on)){   // v93: màn vẽ ngay trong lượt vẽ thế giới (v93a-san.js), không vẽ vào canvas riêng
   c.setTransform(V78L.dpr, 0, 0, V78L.dpr, 0, 0); c.clearRect(0, 0, w, h);
   try { sub.M.draw(sub.S, c, w, h, now/1000); } catch(e){ if(!V78L.errd){ V78L.errd = 1; console.warn('v78l draw', e); } }
+  }
   const L = V78L.L, stat = (L.type === 'boss' ? `Câu đố ${V78L.si + 1}/${L.stages.length} · ` : '') + sub.M.stat(sub.S);
   if(stat !== V78L.statTxt){ V78L.statTxt = stat; d.stat.textContent = stat; }
 }
@@ -324,7 +326,7 @@ function v78lPicker(){
 function v78lInit(){
   window.addEventListener('keydown', v78lKey, true); window.addEventListener('keyup', v78lKey, true);
   // khi màn chơi phủ kín màn hình thì không vẽ thế giới phía sau (đỡ tốn pin, giữ FPS)
-  try { if(typeof render === 'function' && !render.v78l){ const r0 = render; render = function(){ if(V78L.on) return; return r0.apply(this, arguments); }; render.v78l = 1; } } catch(e){ console.warn('v78l render', e); }
+  try { if(typeof render === 'function' && !render.v78l){ const r0 = render; render = function(){ if(V78L.on && !(typeof V93 === 'object' && V93.on)) return; return r0.apply(this, arguments); }; render.v78l = 1; } } catch(e){ console.warn('v78l render', e); }
   Object.assign(window, {v78lStart, v78lLevels, v78lBest, v78lChapterStars, v78lPicker});
   try { const q = new URLSearchParams(location.search).get('v78l'); if(q && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) setTimeout(() => q === 'pick' ? v78lPicker() : v78lStart(q), 1500); } catch(e){}
 }
