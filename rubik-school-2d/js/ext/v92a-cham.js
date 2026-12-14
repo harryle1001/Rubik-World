@@ -18,6 +18,16 @@ const V92 = {on: !/[?&]nov92(&|$)/.test(location.search), PHI: 1.61803};
  const gio=document.createElement('div');gio.id='v92Gio';gio.setAttribute('aria-label','Giờ và sức');
  const so=document.createElement('button');so.id='v92So';so.type='button';so.textContent='📔';so.setAttribute('aria-label','Sổ Khám Phá');so.onclick=()=>{if(typeof v91So==='function') v91So();else v89Mo('do')};
  document.body.append(thanh,gio,so);
+ // Bắt phím trước lớp túi cũ, chỉ khi đang chơi và không nhập chữ.
+ window.addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||!['KeyI','Tab','KeyJ'].includes(e.code))return;
+  const t=e.target;if(t&&( /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
+  if(!v89Choi())return;
+  if(!V89.mo&&typeof v70sUiBusy==='function'&&v70sUiBusy())return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(e.code==='KeyJ'){if(typeof v91So==='function')v91So();else v89Mo('do');}
+  else if(V89.mo)v89Dong();else v89Mo();
+ },true);
  function ve(){try{const s=v85bS();if(!s)return;thanh.querySelectorAll('button').forEach((b,i)=>{const id=s.thanh[i];b.innerHTML=id?v85bHinh(id,26):'';b.classList.toggle('on',i===s.cam)});const suc=Math.round(v86dSuc());gio.dataset.suc=String(suc);gio.innerHTML='<b>'+fmt(clock)+'</b><small>'+v89Esc(v89Chu('#v86lChip'))+'</small><progress max="100" value="'+suc+'"></progress>'}catch(e){}}
  setInterval(ve,1000);ve();
  if(typeof v91So==='function'){const cu=v91So;v91So=function(){const k=cu.apply(this,arguments);const mon={'sinh-hoc':'Sinh học','moi-truong':'Môi trường','khoa-hoc':'Khoa học',toan:'Toán','dia-li':'Địa lí','tieng-viet':'Tiếng Việt'},goi={farm:'trồng cây',cau:'câu cá',nau:'nấu ăn',ban:'bán hàng',ngam:'ngắm cảnh','ban-be':'kết bạn'};const nd=document.querySelector('#v89Tui .nd');if(nd)nd.querySelectorAll('p').forEach(p=>{p.textContent=p.textContent.replace(/^🔒 ([\w-]+) · Thử hoạt động ([\w-]+)$/,(_,m,g)=>'🔒 '+(mon[m]||m)+' · Hãy thử '+(goi[g]||g))});return k}}
