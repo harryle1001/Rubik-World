@@ -175,3 +175,32 @@ if(V91.on && typeof V89_TAB !== 'undefined'){
  const v91VeTuiCu=v89Ve;
  v89Ve=function(){v91VeTuiCu();if(V89.tab==='so'){V91.dangVeSo=true;try{v91So(V91.soTab)}finally{V91.dangVeSo=false}}};
 }
+
+// Nh?ng t?nh hu?ng nh? n?i ti?p c?nh k?t b?n c?a ng??i l?n.
+const V91_BAI = [
+ {npc:'co-lan',tim:1,the:'ban-be-0',loi:['C? Lan ?ang ??n c? l?p v?o s?n.','Em ch?o c? v? gi?p b?n x?p h?ng nh?!','M?t l?i ch?o l?m bu?i s?ng th?m vui.']},
+ {npc:'thay-duc',tim:1,the:'ban-0',loi:['Th?y ??c x?p hai h?ng gh?, m?i h?ng s?u chi?c.','Em ??m gi?p th?y nh?!','Hai nh?m s?u l? m??i hai chi?c.']},
+ {npc:'co-thu',tim:1,the:'ban-be-7',loi:['C? Th? t?m t? th?ch h?p cho m?t c?u chuy?n.','Em t?m th?m m?t t? g?n ngh?a nh?!','Nh?ng t? g?n ngh?a gi?p c?u v?n phong ph?.']},
+ {npc:'bac-nam',tim:1,the:'farm-2',loi:['B?c Nam th?y lu?ng rau h?i kh?.','Em gi?p b?c t??i quanh g?c nh?!','R? h?t n??c t? ??t ?? nu?i c?y.']},
+ {npc:'co-tu',tim:1,the:'ban-1',loi:['C? T? c?n t?nh gi? ba b? rau.','M?i b? n?m ??ng, em nh?m gi?p c? nh?!','Ba l?n n?m l? m??i l?m ??ng.']},
+ {npc:'bac-ba',tim:1,the:'cau-1',loi:['B?c Ba quan s?t c? ch?p d??i h?.','Em th?y hai chi?c r?u g?n mi?ng c? kh?ng?','Ch?ng gi?p c? t?m th?c ?n.']},
+ {npc:'chu-hai',tim:1,the:'cau-3',loi:['Ch? H?i k? v? c? tr?m c?.','Em nh?n xem trong ao c? nh?ng c?y g??','C? tr?m c? ?n c?c lo?i th?c v?t.']},
+ {npc:'hoa-si-nam',tim:1,the:'ngam-3',loi:['Sau c?n m?a, h?a s? Nam th?y c?u v?ng.','Em c?ng b?c t?m c?c m?u tr?n tr?i nh?!','Gi?t n??c t?ch ?nh s?ng th?nh nhi?u m?u.']}
+];
+function v91Canh(b){
+ if(!V91.on || document.getElementById('v91Canh')) return;
+ const el=document.createElement('div');el.id='v91Canh';el.setAttribute('role','dialog');
+ el.style.cssText='position:fixed;z-index:90;left:50%;top:38.2%;transform:translateX(-50%);width:min(38.2vw,262px);max-height:38.2vh;overflow:auto;box-sizing:border-box;background:#fff8e6;border:2px solid #6b4a2a;border-radius:10px;padding:6px;color:#352515;font:16px/1.3 sans-serif';
+ let i=0;const p=document.createElement('p'),next=document.createElement('button'),skip=document.createElement('button');
+ next.textContent='Ti?p';skip.textContent='B? qua';[next,skip].forEach(x=>{x.style.cssText='min-width:44px;min-height:44px;font:16px sans-serif';el.appendChild(x)});el.prepend(p);p.textContent=b.loi[i];
+ const dong=()=>{el.remove();v91Mo(b.the)};next.onclick=()=>{i++;if(i>=b.loi.length) dong();else p.textContent=b.loi[i]};skip.onclick=dong;document.body.appendChild(el);
+}
+if(V91.on && typeof v86bMoCanh==='function'){
+ const v91CanhCu=v86bMoCanh;
+ v86bMoCanh=function(id,tim){
+  const b=V91_BAI.find(x=>x.npc===id && x.tim===tim), result=v91CanhCu(id,tim);
+  const modal=document.getElementById('v86bCanhModal');
+  if(result && b && modal){const observer=new MutationObserver(()=>{if(!modal.isConnected){observer.disconnect();v91Canh(b)}});observer.observe(document.body,{childList:true})}
+  return result;
+ };
+}
