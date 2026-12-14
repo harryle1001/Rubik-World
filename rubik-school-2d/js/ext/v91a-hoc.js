@@ -86,6 +86,7 @@ function v91SuKien(nguon, khoa){
   const t = V91_THE.find(x => x.nguon === nguon && x.khoa === khoa); if(!t) return false;
   s.dung[t.id] = (s.dung[t.id] || 0) + 1;
   const moi = v91Mo(t.id);
+  if(!moi && t.hoi && s.dung[t.id] >= 3 && s.dung[t.id] % 3 === 0) v91Hoi(t.id);
   if(!moi && typeof saveProfile === 'function') saveProfile();
   if(moi && Date.now() - V91.thongBaoLuc >= 26000 && typeof toast === 'function'){
     V91.thongBaoLuc = Date.now(); toast(t.chu);
@@ -96,4 +97,60 @@ if(V91.on){
   [['v85:thu','farm','id'],['v85:cau','cau','sp'],['v85:cook','nau','id'],['v85:ban','ban','id'],['v85:khoanh-khac','ngam','id'],['v86:ban-chao','ban-be','id'],['v86:ban-qua','ban-be','id']].forEach(([event, nguon, key]) => {
     window.addEventListener(event, e => v91SuKien(nguon, e.detail && e.detail[key]));
   });
+}
+
+// C?u h?i nh? tr?n c?nh, t? ??ng khi ng??i ch?i di chuy?n ho?c h?t gi?.
+function v91Dong(){
+  clearTimeout(V91.hoiGio); clearInterval(V91.hoiTheo);
+  const el = document.getElementById('v91Hoi'); if(el) el.remove();
+}
+function v91Hoi(id){
+  if(!V91.on || document.getElementById('v91Hoi')) return false;
+  const t = V91_THE.find(x => x.id === id), s = v91TrangThai();
+  if(!t || !t.hoi || !s) return false;
+  const ngay = (s.ngay && s.ngay.n) || 1;
+  s.daHoi = s.daHoi || {}; if(s.daHoi[id] === ngay) return false;
+  const el = document.createElement('div'); el.id = 'v91Hoi';
+  el.setAttribute('role','dialog'); el.setAttribute('aria-label','C?u h?i kh?m ph?');
+  el.style.cssText = 'position:fixed;z-index:90;left:50%;top:50%;transform:translate(-50%,-100%);width:min(38.2vw,262px);max-height:38.2vh;overflow:auto;box-sizing:border-box;background:#fff8e6;border:2px solid #6b4a2a;border-radius:10px;padding:6px;color:#352515;font:16px/1.3 sans-serif';
+  const q = document.createElement('div'); q.textContent = t.hoi.q; el.appendChild(q);
+  t.hoi.a.forEach((a,i) => { const b = document.createElement('button'); b.type='button'; b.textContent=a; b.style.cssText='min-height:44px;min-width:44px;font:16px sans-serif;margin:2px'; b.onclick=()=>{
+    s.daHoi[id]=ngay;
+    if(i===t.hoi.dung){ PROF.money=(PROF.money||0)+26; s.vang=s.vang||{}; s.vang[id]=true; if(typeof toast==='function') toast('Ch?nh x?c! +26'); }
+    else if(typeof toast==='function') toast(t.hoi.vi);
+    if(typeof saveProfile==='function') saveProfile(); v91Dong();
+  }; el.appendChild(b); });
+  document.body.appendChild(el);
+  const p = typeof PLAYER !== 'undefined' && PLAYER ? [PLAYER.x,PLAYER.y] : null;
+  V91.hoiTheo=setInterval(()=>{ if(p && (PLAYER.x!==p[0] || PLAYER.y!==p[1])) v91Dong(); },262);
+  V91.hoiGio=setTimeout(v91Dong,10000); return true;
+}
+
+// Ba vi?c ???c ch?n ?n ??nh theo ng?y, m?i vi?c thu?c m?t nh?m ho?t ??ng.
+const V91_VIEC = [
+ [{id:'thu-hoach',ten:'Thu ho?ch n?ng s?n',su_kien:'v85:thu',can:2,mau:{loai:'cay',id:'ca-rot'}}, {id:'cham-vuon',ten:'Ch?m s?c v??n',su_kien:'v85:farm',can:2,mau:{}}],
+ [{id:'cau-ca',ten:'C?u c?',su_kien:'v85:cau',can:2,mau:{sp:'C? ch?p'}}, {id:'nau-an',ten:'N?u m?t m?n',su_kien:'v85:cook',can:1,mau:{id:'vk-canhrau'}}],
+ [{id:'chao-ban',ten:'Ch?o m?t ng??i b?n',su_kien:'v86:ban-chao',can:1,mau:{id:'co-lan'}}, {id:'ngam-canh',ten:'Ng?m m?t kho?nh kh?c',su_kien:'v85:khoanh-khac',can:1,mau:{id:'binh-minh'}}]
+];
+function v91TaoNgay(n){
+ const s=v91TrangThai(); if(!s) return;
+ if(s.ngay && s.ngay.n===n && Array.isArray(s.ngay.ds) && s.ngay.ds.length===3) return;
+ s.ngay={n,ds:V91_VIEC.map((nhom,i)=>({...nhom[Math.abs(n+i)%nhom.length],co:0,xong:false})),du3:false};
+ if(typeof saveProfile==='function') saveProfile();
+}
+function v91HomNay(){
+ const s=v91TrangThai(); if(!s) return [];
+ if(!s.ngay || !Array.isArray(s.ngay.ds) || s.ngay.ds.length!==3) v91TaoNgay((typeof PROF.v86==='object' && PROF.v86.ngay)||1);
+ return s.ngay.ds;
+}
+if(V91.on){
+ window.addEventListener('v86:sang',e=>v91TaoNgay(Number(e.detail && e.detail.ngay)||1));
+ [...new Set(V91_VIEC.flat().map(v=>v.su_kien))].forEach(ten=>window.addEventListener(ten,()=>{
+  const s=v91TrangThai(); if(!s) return; const ds=v91HomNay(); let doi=false;
+  ds.forEach(v=>{if(v.su_kien!==ten || v.xong) return; v.co=Math.min(v.can,v.co+1); doi=true;
+   if(v.co>=v.can){v.xong=true; PROF.money=(PROF.money||0)+42; if(typeof toast==='function') toast('Ho?n th?nh: '+v.ten+' ? +42');}
+  });
+  if(!s.ngay.du3 && ds.every(v=>v.xong)){s.ngay.du3=true; PROF.money=(PROF.money||0)+110; if(typeof toast==='function') toast('H?m nay th? l? ?? r?i, mai ch?i ti?p nh?!');}
+  if(doi && typeof saveProfile==='function') saveProfile();
+ }));
 }
