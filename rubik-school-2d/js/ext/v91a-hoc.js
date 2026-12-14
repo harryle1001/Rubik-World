@@ -86,7 +86,8 @@ function v91SuKien(nguon, khoa){
   const t = V91_THE.find(x => x.nguon === nguon && x.khoa === khoa); if(!t) return false;
   s.dung[t.id] = (s.dung[t.id] || 0) + 1;
   const moi = v91Mo(t.id);
-  if(!moi && t.hoi && s.dung[t.id] >= 3 && s.dung[t.id] % 3 === 0) v91Hoi(t.id);
+  // Lần mở đầu tiên không tính là một lần làm lại; nếu bỏ qua thì có thể hỏi lại.
+  if(!moi && t.hoi && s.dung[t.id] >= 4) v91Hoi(t.id);
   if(!moi && typeof saveProfile === 'function') saveProfile();
   if(moi && Date.now() - V91.thongBaoLuc >= 26000 && typeof toast === 'function'){
     V91.thongBaoLuc = Date.now(); toast(t.chu);
