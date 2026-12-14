@@ -1,4 +1,4 @@
-﻿// v92 · giao diện chạm; các giá trị kích thước theo thang φ.
+// v92 · giao diện chạm; các giá trị kích thước theo thang φ.
 const V92 = {on: !/[?&]nov92(&|$)/.test(location.search), PHI: 1.61803};
 (function v92Init(){
  if(!V92.on) return;
@@ -9,7 +9,7 @@ const V92 = {on: !/[?&]nov92(&|$)/.test(location.search), PHI: 1.61803};
  #v92Thanh button.on{border-color:#f4c04e}
  body.v89g #v92So{display:block;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);font-size:26px}
  body.v89g #v92Gio{display:block;right:calc(max(10px,env(safe-area-inset-right)) + 84px);top:max(6px,env(safe-area-inset-top));width:110px;height:68px;background:#fbf1d3;border:2px solid #5a3b2e;border-radius:6px;padding:2px;color:#352515;pointer-events:none}
- #v92Gio small{display:block;font-size:10px} #v92Gio progress{display:block;width:100%;height:6px}
+ #v92Gio small{display:block;font-size:16px} #v92Gio progress{display:block;width:100%;height:6px}
  body.v89g #v89Btn{border:2px solid #5a3b2e;border-radius:6px;background:#fbf1d3;box-shadow:none}
  body.v88mv #v92Thanh,body.v88mv #v92Gio,body.v88mv #v92So{opacity:.382}
  `;document.head.appendChild(css);
