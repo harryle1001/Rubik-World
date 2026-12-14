@@ -99,7 +99,7 @@ if(V91.on){
   });
 }
 
-// C?u h?i nh? tr?n c?nh, t? ??ng khi ng??i ch?i di chuy?n ho?c h?t gi?.
+// Câu hỏi nhỏ trên cảnh, tự đóng khi người chơi di chuyển hoặc hết giờ.
 function v91Dong(){
   clearTimeout(V91.hoiGio); clearInterval(V91.hoiTheo);
   const el = document.getElementById('v91Hoi'); if(el) el.remove();
@@ -111,12 +111,12 @@ function v91Hoi(id){
   const ngay = (s.ngay && s.ngay.n) || 1;
   s.daHoi = s.daHoi || {}; if(s.daHoi[id] === ngay) return false;
   const el = document.createElement('div'); el.id = 'v91Hoi';
-  el.setAttribute('role','dialog'); el.setAttribute('aria-label','C?u h?i kh?m ph?');
+  el.setAttribute('role','dialog'); el.setAttribute('aria-label','Câu hỏi khám phá');
   el.style.cssText = 'position:fixed;z-index:90;left:50%;top:50%;transform:translate(-50%,-100%);width:min(38.2vw,262px);max-height:38.2vh;overflow:auto;box-sizing:border-box;background:#fff8e6;border:2px solid #6b4a2a;border-radius:10px;padding:6px;color:#352515;font:16px/1.3 sans-serif';
   const q = document.createElement('div'); q.textContent = t.hoi.q; el.appendChild(q);
   t.hoi.a.forEach((a,i) => { const b = document.createElement('button'); b.type='button'; b.textContent=a; b.style.cssText='min-height:44px;min-width:44px;font:16px sans-serif;margin:2px'; b.onclick=()=>{
     s.daHoi[id]=ngay;
-    if(i===t.hoi.dung){ PROF.money=(PROF.money||0)+26; s.vang=s.vang||{}; s.vang[id]=true; if(typeof toast==='function') toast('Ch?nh x?c! +26'); }
+    if(i===t.hoi.dung){ PROF.money=(PROF.money||0)+26; s.vang=s.vang||{}; s.vang[id]=true; if(typeof toast==='function') toast('Chính xác! +26'); }
     else if(typeof toast==='function') toast(t.hoi.vi);
     if(typeof saveProfile==='function') saveProfile(); v91Dong();
   }; el.appendChild(b); });
@@ -126,11 +126,11 @@ function v91Hoi(id){
   V91.hoiGio=setTimeout(v91Dong,10000); return true;
 }
 
-// Ba vi?c ???c ch?n ?n ??nh theo ng?y, m?i vi?c thu?c m?t nh?m ho?t ??ng.
+// Ba việc được chọn ổn định theo ngày, mỗi việc thuộc một nhóm hoạt động.
 const V91_VIEC = [
- [{id:'thu-hoach',ten:'Thu ho?ch n?ng s?n',su_kien:'v85:thu',can:2,mau:{loai:'cay',id:'ca-rot'}}, {id:'cham-vuon',ten:'Ch?m s?c v??n',su_kien:'v85:farm',can:2,mau:{}}],
- [{id:'cau-ca',ten:'C?u c?',su_kien:'v85:cau',can:2,mau:{sp:'C? ch?p'}}, {id:'nau-an',ten:'N?u m?t m?n',su_kien:'v85:cook',can:1,mau:{id:'vk-canhrau'}}],
- [{id:'chao-ban',ten:'Ch?o m?t ng??i b?n',su_kien:'v86:ban-chao',can:1,mau:{id:'co-lan'}}, {id:'ngam-canh',ten:'Ng?m m?t kho?nh kh?c',su_kien:'v85:khoanh-khac',can:1,mau:{id:'binh-minh'}}]
+ [{id:'thu-hoach',ten:'Thu hoạch nông sản',su_kien:'v85:thu',can:2,mau:{loai:'cay',id:'ca-rot'}}, {id:'cham-vuon',ten:'Chăm sóc vườn',su_kien:'v85:farm',can:2,mau:{}}],
+ [{id:'cau-ca',ten:'Câu cá',su_kien:'v85:cau',can:2,mau:{sp:'Cá chép'}}, {id:'nau-an',ten:'Nấu một món',su_kien:'v85:cook',can:1,mau:{id:'vk-canhrau'}}],
+ [{id:'chao-ban',ten:'Chào một người bạn',su_kien:'v86:ban-chao',can:1,mau:{id:'co-lan'}}, {id:'ngam-canh',ten:'Ngắm một khoảnh khắc',su_kien:'v85:khoanh-khac',can:1,mau:{id:'binh-minh'}}]
 ];
 function v91TaoNgay(n){
  const s=v91TrangThai(); if(!s) return;
@@ -148,51 +148,51 @@ if(V91.on){
  [...new Set(V91_VIEC.flat().map(v=>v.su_kien))].forEach(ten=>window.addEventListener(ten,()=>{
   const s=v91TrangThai(); if(!s) return; const ds=v91HomNay(); let doi=false;
   ds.forEach(v=>{if(v.su_kien!==ten || v.xong) return; v.co=Math.min(v.can,v.co+1); doi=true;
-   if(v.co>=v.can){v.xong=true; PROF.money=(PROF.money||0)+42; if(typeof toast==='function') toast('Ho?n th?nh: '+v.ten+' ? +42');}
+   if(v.co>=v.can){v.xong=true; PROF.money=(PROF.money||0)+42; if(typeof toast==='function') toast('Hoàn thành: '+v.ten+' · +42');}
   });
-  if(!s.ngay.du3 && ds.every(v=>v.xong)){s.ngay.du3=true; PROF.money=(PROF.money||0)+110; if(typeof toast==='function') toast('H?m nay th? l? ?? r?i, mai ch?i ti?p nh?!');}
+  if(!s.ngay.du3 && ds.every(v=>v.xong)){s.ngay.du3=true; PROF.money=(PROF.money||0)+110; if(typeof toast==='function') toast('Hôm nay thế là đủ rồi, mai chơi tiếp nhé!');}
   if(doi && typeof saveProfile==='function') saveProfile();
  }));
 }
 
-// S? n?m trong t?i, kh?ng t?o n?t n?i tr?n c?nh.
+// Sổ nằm trong túi, không tạo nút nổi trên cảnh.
 function v91So(tab){
  if(!V91.on) return;
  V91.soTab=tab || V91.soTab || 'the';
  if(!V91.dangVeSo) { v89Mo('so'); return; }
  const nd=V89.el.querySelector('.nd'), s=v91TrangThai(); if(!nd || !s) return;
  const el=document.createElement('div'); el.id='v91So'; el.style.cssText='font:16px/1.618 sans-serif;overflow-wrap:anywhere;color:#352515';
- const tieu=document.createElement('strong'); tieu.textContent='S? Kh?m Ph? ? '+Object.keys(s.the).length+'/'+V91_THE.length; el.appendChild(tieu);
+ const tieu=document.createElement('strong'); tieu.textContent='Sổ Khám Phá · '+Object.keys(s.the).length+'/'+V91_THE.length; el.appendChild(tieu);
  const tabs=document.createElement('div');
- [['the','Th?'],['bo','B? g?p'],['ngay','H?m nay']].forEach(([id,ten])=>{const b=document.createElement('button'); b.type='button';b.textContent=ten;b.style.cssText='min-width:44px;min-height:44px;font:16px sans-serif';b.onclick=()=>v91So(id);tabs.appendChild(b)});el.appendChild(tabs);
- if(V91.soTab==='the') V91_THE.forEach(t=>{const p=document.createElement('p');p.textContent=s.the[t.id] ? t.chu : '?? '+t.mon+' ? Th? ho?t ??ng '+t.nguon;p.style.opacity=s.the[t.id]?'1':'.618';el.appendChild(p)});
- if(V91.soTab==='ngay') v91HomNay().forEach(v=>{const p=document.createElement('p');p.textContent=(v.xong?'? ':'')+v.ten+' ? '+v.co+'/'+v.can;el.appendChild(p)});
- if(V91.soTab==='bo') V91_BO.forEach(bo=>{const section=document.createElement('section');const h=document.createElement('strong');h.textContent=bo.ten;section.appendChild(h);const state=s.bo[bo.id]||{gop:{}};bo.can.forEach(c=>{const b=document.createElement('button');b.type='button';b.style.cssText='display:block;min-height:44px;min-width:44px;font:16px sans-serif';b.textContent=c.id+' ? '+(state.gop[c.id]||0)+'/'+c.n;b.onclick=()=>{v91Gop(bo.id,c.id);v91So('bo')};section.appendChild(b)});el.appendChild(section)});
+ [['the','Thẻ'],['bo','Bộ góp'],['ngay','Hôm nay']].forEach(([id,ten])=>{const b=document.createElement('button'); b.type='button';b.textContent=ten;b.style.cssText='min-width:44px;min-height:44px;font:16px sans-serif';b.onclick=()=>v91So(id);tabs.appendChild(b)});el.appendChild(tabs);
+ if(V91.soTab==='the') V91_THE.forEach(t=>{const p=document.createElement('p');p.textContent=s.the[t.id] ? t.chu : '🔒 '+t.mon+' · Thử hoạt động '+t.nguon;p.style.opacity=s.the[t.id]?'1':'.618';el.appendChild(p)});
+ if(V91.soTab==='ngay') v91HomNay().forEach(v=>{const p=document.createElement('p');p.textContent=(v.xong?'✓ ':'')+v.ten+' · '+v.co+'/'+v.can;el.appendChild(p)});
+ if(V91.soTab==='bo') V91_BO.forEach(bo=>{const section=document.createElement('section');const h=document.createElement('strong');h.textContent=bo.ten;section.appendChild(h);const state=s.bo[bo.id]||{gop:{}};bo.can.forEach(c=>{const b=document.createElement('button');b.type='button';b.style.cssText='display:block;min-height:44px;min-width:44px;font:16px sans-serif';b.textContent=c.id+' · '+(state.gop[c.id]||0)+'/'+c.n;b.onclick=()=>{v91Gop(bo.id,c.id);v91So('bo')};section.appendChild(b)});el.appendChild(section)});
  nd.replaceChildren(el);
 }
 if(V91.on && typeof V89_TAB !== 'undefined'){
- V89_TAB.push(['so','??','S?']);
+ V89_TAB.push(['so','📔','Sổ']);
  const v91VeTuiCu=v89Ve;
  v89Ve=function(){v91VeTuiCu();if(V89.tab==='so'){V91.dangVeSo=true;try{v91So(V91.soTab)}finally{V91.dangVeSo=false}}};
 }
 
-// Nh?ng t?nh hu?ng nh? n?i ti?p c?nh k?t b?n c?a ng??i l?n.
+// Những tình huống nhỏ nối tiếp cảnh kết bạn của người lớn.
 const V91_BAI = [
- {npc:'co-lan',tim:1,the:'ban-be-0',loi:['C? Lan ?ang ??n c? l?p v?o s?n.','Em ch?o c? v? gi?p b?n x?p h?ng nh?!','M?t l?i ch?o l?m bu?i s?ng th?m vui.']},
- {npc:'thay-duc',tim:1,the:'ban-0',loi:['Th?y ??c x?p hai h?ng gh?, m?i h?ng s?u chi?c.','Em ??m gi?p th?y nh?!','Hai nh?m s?u l? m??i hai chi?c.']},
- {npc:'co-thu',tim:1,the:'ban-be-7',loi:['C? Th? t?m t? th?ch h?p cho m?t c?u chuy?n.','Em t?m th?m m?t t? g?n ngh?a nh?!','Nh?ng t? g?n ngh?a gi?p c?u v?n phong ph?.']},
- {npc:'bac-nam',tim:1,the:'farm-2',loi:['B?c Nam th?y lu?ng rau h?i kh?.','Em gi?p b?c t??i quanh g?c nh?!','R? h?t n??c t? ??t ?? nu?i c?y.']},
- {npc:'co-tu',tim:1,the:'ban-1',loi:['C? T? c?n t?nh gi? ba b? rau.','M?i b? n?m ??ng, em nh?m gi?p c? nh?!','Ba l?n n?m l? m??i l?m ??ng.']},
- {npc:'bac-ba',tim:1,the:'cau-1',loi:['B?c Ba quan s?t c? ch?p d??i h?.','Em th?y hai chi?c r?u g?n mi?ng c? kh?ng?','Ch?ng gi?p c? t?m th?c ?n.']},
- {npc:'chu-hai',tim:1,the:'cau-3',loi:['Ch? H?i k? v? c? tr?m c?.','Em nh?n xem trong ao c? nh?ng c?y g??','C? tr?m c? ?n c?c lo?i th?c v?t.']},
- {npc:'hoa-si-nam',tim:1,the:'ngam-3',loi:['Sau c?n m?a, h?a s? Nam th?y c?u v?ng.','Em c?ng b?c t?m c?c m?u tr?n tr?i nh?!','Gi?t n??c t?ch ?nh s?ng th?nh nhi?u m?u.']}
+ {npc:'co-lan',tim:1,the:'ban-be-0',loi:['Cô Lan đang đón cả lớp vào sân.','Em chào cô và giúp bạn xếp hàng nhé!','Một lời chào làm buổi sáng thêm vui.']},
+ {npc:'thay-duc',tim:1,the:'ban-0',loi:['Thầy Đức xếp hai hàng ghế, mỗi hàng sáu chiếc.','Em đếm giúp thầy nhé!','Hai nhóm sáu là mười hai chiếc.']},
+ {npc:'co-thu',tim:1,the:'ban-be-7',loi:['Cô Thư tìm từ thích hợp cho một câu chuyện.','Em tìm thêm một từ gần nghĩa nhé!','Những từ gần nghĩa giúp câu văn phong phú.']},
+ {npc:'bac-nam',tim:1,the:'farm-2',loi:['Bác Nam thấy luống rau hơi khô.','Em giúp bác tưới quanh gốc nhé!','Rễ hút nước từ đất để nuôi cây.']},
+ {npc:'co-tu',tim:1,the:'ban-1',loi:['Cô Tư cần tính giá ba bó rau.','Mỗi bó năm đồng, em nhẩm giúp cô nhé!','Ba lần năm là mười lăm đồng.']},
+ {npc:'bac-ba',tim:1,the:'cau-1',loi:['Bác Ba quan sát cá chép dưới hồ.','Em thấy hai chiếc râu gần miệng cá không?','Chúng giúp cá tìm thức ăn.']},
+ {npc:'chu-hai',tim:1,the:'cau-3',loi:['Chú Hải kể về cá trắm cỏ.','Em nhìn xem trong ao có những cây gì?','Cá trắm cỏ ăn các loại thực vật.']},
+ {npc:'hoa-si-nam',tim:1,the:'ngam-3',loi:['Sau cơn mưa, họa sĩ Nam thấy cầu vồng.','Em cùng bác tìm các màu trên trời nhé!','Giọt nước tách ánh sáng thành nhiều màu.']}
 ];
 function v91Canh(b){
  if(!V91.on || document.getElementById('v91Canh')) return;
  const el=document.createElement('div');el.id='v91Canh';el.setAttribute('role','dialog');
  el.style.cssText='position:fixed;z-index:90;left:50%;top:38.2%;transform:translateX(-50%);width:min(38.2vw,262px);max-height:38.2vh;overflow:auto;box-sizing:border-box;background:#fff8e6;border:2px solid #6b4a2a;border-radius:10px;padding:6px;color:#352515;font:16px/1.3 sans-serif';
  let i=0;const p=document.createElement('p'),next=document.createElement('button'),skip=document.createElement('button');
- next.textContent='Ti?p';skip.textContent='B? qua';[next,skip].forEach(x=>{x.style.cssText='min-width:44px;min-height:44px;font:16px sans-serif';el.appendChild(x)});el.prepend(p);p.textContent=b.loi[i];
+ next.textContent='Tiếp';skip.textContent='Bỏ qua';[next,skip].forEach(x=>{x.style.cssText='min-width:44px;min-height:44px;font:16px sans-serif';el.appendChild(x)});el.prepend(p);p.textContent=b.loi[i];
  const dong=()=>{el.remove();v91Mo(b.the)};next.onclick=()=>{i++;if(i>=b.loi.length) dong();else p.textContent=b.loi[i]};skip.onclick=dong;document.body.appendChild(el);
 }
 if(V91.on && typeof v86bMoCanh==='function'){
