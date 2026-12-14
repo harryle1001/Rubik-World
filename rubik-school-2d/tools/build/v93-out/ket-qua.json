@@ -1,0 +1,76 @@
+{
+ "luc": "2026-12-14T13:47:24.815Z",
+ "dat": false,
+ "muc": [
+  {
+   "ten": "Không lỗi trang (bật và tắt v93)",
+   "dat": true,
+   "so": "0 lỗi"
+  },
+  {
+   "ten": "?nov93 trả màn chơi về kiểu toàn màn hình cũ",
+   "dat": true,
+   "so": "true"
+  },
+  {
+   "ten": "Có công tắc V93.on",
+   "dat": true,
+   "so": "object"
+  },
+  {
+   "ten": "Vẫn đủ 24 màn",
+   "dat": true,
+   "so": "24"
+  },
+  {
+   "ten": "Cả 24 màn chạy ngay trên cảnh: lớp phủ ≤ 38,2% màn hình, không tràn mép",
+   "dat": false,
+   "so": "24 màn: c1-1:78% · c1-2:78% · c1-3:61% · c1-boss:62% · c2-1:78% · c2-2:94%"
+  },
+  {
+   "ten": "Không che cảnh: 3 góc và giữa màn hình vẫn là thế giới",
+   "dat": false,
+   "so": "24 màn: c1-1:4 · c1-2:4 · c1-3:4 · c1-boss:4 · c2-1:4 · c2-2:4"
+  },
+  {
+   "ten": "Mỗi màn có sân trên bản đồ (V93.san: x, y, w, h, ô T là bội của 16)",
+   "dat": false,
+   "so": "24 màn: c1-1:null · c1-2:null · c1-3:null · c1-boss:null · c2-1:null · c2-2:null"
+  },
+  {
+   "ten": "Màn mê cung, đẩy khối, vượt chướng ngại: nhân vật thật đứng trong sân",
+   "dat": false,
+   "so": "12 màn: c1-1 · c1-2 · c2-1 · c2-3 · c3-1 · c3-3"
+  },
+  {
+   "ten": "Nút trong màn ≥ 44px",
+   "dat": true,
+   "so": "24/24"
+  },
+  {
+   "ten": "Thắng màn: thẻ kết quả nhỏ trên cảnh, trả {ok, stars}",
+   "dat": false,
+   "so": "24 màn: c1-1: thẻ kết quả 96%, che 4 · c1-2: thẻ kết quả 98%, che 4 · c1-3: thẻ kết quả 81%, che 4 · c1-boss: thẻ kết quả 100%, che 4 · c2-1: thẻ kết quả 97%, che 4 · c2-2: thẻ kết quả 113%, che 4"
+  },
+  {
+   "ten": "Lưu kỷ lục PROF.v78l như cũ",
+   "dat": true,
+   "so": "24/24"
+  },
+  {
+   "ten": "Vuốt trên cảnh điều khiển được màn mê cung (không cần bàn phím ảo)",
+   "dat": true,
+   "so": "[[1,1,0],[1,1,2]]"
+  },
+  {
+   "ten": "Không còn bàn phím mũi tên ảo trên màn",
+   "dat": false,
+   "so": "1"
+  },
+  {
+   "ten": "Rời màn: trả điều khiển cho người chơi, sân biến mất",
+   "dat": true,
+   "so": "[true,false,false]"
+  }
+ ]
+}
