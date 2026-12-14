@@ -1,0 +1,86 @@
+{
+ "luc": "2026-12-14T10:44:23.776Z",
+ "dat": false,
+ "muc": [
+  {
+   "ten": "Không lỗi trang (bật và tắt v92)",
+   "dat": true,
+   "so": "0 lỗi"
+  },
+  {
+   "ten": "?nov92 trả giao diện về như trước",
+   "dat": true,
+   "so": "true"
+  },
+  {
+   "ten": "Có công tắc V92.on",
+   "dat": true,
+   "so": "object"
+  },
+  {
+   "ten": "Trên màn có đủ: thanh dụng cụ dọc, đồng hồ + sức, nút túi, nút sổ",
+   "dat": true,
+   "so": "{\"thanh\":true,\"gio\":true,\"tui\":true,\"so\":true}"
+  },
+  {
+   "ten": "Giao diện gọn: trong màn hình, không đè nhau, tổng diện tích ≤ 14.6%",
+   "dat": true,
+   "so": "trong màn true, đè 0, diện tích 7.3%"
+  },
+  {
+   "ten": "Thanh dụng cụ dọc sát mép: cao hơn rộng, 5 ô, mỗi ô ≥ 44px",
+   "dat": true,
+   "so": "{\"khung\":[46,254],\"o\":[[46,46],[46,46],[46,46],[46,46],[46,46]]}"
+  },
+  {
+   "ten": "Nút túi và nút sổ ≥ 44px",
+   "dat": true,
+   "so": "[[52,52],[46,46]]"
+  },
+  {
+   "ten": "Đồng hồ + sức nhỏ ở góc trên, đúng giờ game và đúng sức",
+   "dat": true,
+   "so": "{\"chu\":\"17:43🌸 Xuân 1 🧧\",\"gio\":\"17:43\",\"suc_hud\":\"178\",\"suc\":178}"
+  },
+  {
+   "ten": "Không còn nút nổi cũ (cần điều khiển, nút nhảy, thanh ngang, nút zoom…)",
+   "dat": true,
+   "so": "sạch"
+  },
+  {
+   "ten": "Chạm ô dụng cụ là đổi dụng cụ đang cầm",
+   "dat": true,
+   "so": "[3,1]"
+  },
+  {
+   "ten": "Chạm 1 lần vào chỗ trống: nhân vật tự đi tới đúng chỗ (≥ 2 trong 3 hướng)",
+   "dat": false,
+   "so": "(-68,110) đi 0/129 cos 0.00 · (110,68) đi 0/129 cos 0.00 · (178,-42) đi 0/183 cos 0.00"
+  },
+  {
+   "ten": "Chạm vào người/vật: v92ChamToi nhận ra vật và đặt đích cạnh vật để tự tương tác",
+   "dat": false,
+   "so": "ERR v92ChamToi is not defined"
+  },
+  {
+   "ten": "Vuốt giữ vẫn đi theo hướng vuốt",
+   "dat": true,
+   "so": "[174,0]"
+  },
+  {
+   "ten": "Chạm 2 lần nhanh vẫn nhảy, và không biến thành lệnh đi",
+   "dat": true,
+   "so": "{\"nhay\":true,\"troi\":0}"
+  },
+  {
+   "ten": "Nút sổ mở Sổ Khám Phá (hoặc túi nếu chưa có v91)",
+   "dat": true,
+   "so": "true"
+  },
+  {
+   "ten": "Máy tính: phím 1–5 chọn ô dụng cụ",
+   "dat": true,
+   "so": "2"
+  }
+ ]
+}
