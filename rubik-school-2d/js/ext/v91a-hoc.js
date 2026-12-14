@@ -154,3 +154,24 @@ if(V91.on){
   if(doi && typeof saveProfile==='function') saveProfile();
  }));
 }
+
+// S? n?m trong t?i, kh?ng t?o n?t n?i tr?n c?nh.
+function v91So(tab){
+ if(!V91.on) return;
+ V91.soTab=tab || V91.soTab || 'the';
+ if(!V91.dangVeSo) { v89Mo('so'); return; }
+ const nd=V89.el.querySelector('.nd'), s=v91TrangThai(); if(!nd || !s) return;
+ const el=document.createElement('div'); el.id='v91So'; el.style.cssText='font:16px/1.618 sans-serif;overflow-wrap:anywhere;color:#352515';
+ const tieu=document.createElement('strong'); tieu.textContent='S? Kh?m Ph? ? '+Object.keys(s.the).length+'/'+V91_THE.length; el.appendChild(tieu);
+ const tabs=document.createElement('div');
+ [['the','Th?'],['bo','B? g?p'],['ngay','H?m nay']].forEach(([id,ten])=>{const b=document.createElement('button'); b.type='button';b.textContent=ten;b.style.cssText='min-width:44px;min-height:44px;font:16px sans-serif';b.onclick=()=>v91So(id);tabs.appendChild(b)});el.appendChild(tabs);
+ if(V91.soTab==='the') V91_THE.forEach(t=>{const p=document.createElement('p');p.textContent=s.the[t.id] ? t.chu : '?? '+t.mon+' ? Th? ho?t ??ng '+t.nguon;p.style.opacity=s.the[t.id]?'1':'.618';el.appendChild(p)});
+ if(V91.soTab==='ngay') v91HomNay().forEach(v=>{const p=document.createElement('p');p.textContent=(v.xong?'? ':'')+v.ten+' ? '+v.co+'/'+v.can;el.appendChild(p)});
+ if(V91.soTab==='bo') V91_BO.forEach(bo=>{const section=document.createElement('section');const h=document.createElement('strong');h.textContent=bo.ten;section.appendChild(h);const state=s.bo[bo.id]||{gop:{}};bo.can.forEach(c=>{const b=document.createElement('button');b.type='button';b.style.cssText='display:block;min-height:44px;min-width:44px;font:16px sans-serif';b.textContent=c.id+' ? '+(state.gop[c.id]||0)+'/'+c.n;b.onclick=()=>{v91Gop(bo.id,c.id);v91So('bo')};section.appendChild(b)});el.appendChild(section)});
+ nd.replaceChildren(el);
+}
+if(V91.on && typeof V89_TAB !== 'undefined'){
+ V89_TAB.push(['so','??','S?']);
+ const v91VeTuiCu=v89Ve;
+ v89Ve=function(){v91VeTuiCu();if(V89.tab==='so'){V91.dangVeSo=true;try{v91So(V91.soTab)}finally{V91.dangVeSo=false}}};
+}
