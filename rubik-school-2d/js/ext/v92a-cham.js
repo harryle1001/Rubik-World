@@ -63,7 +63,7 @@ if(V92.on){
  extUpdate = function(dt){
   const d = V92.dang;
   if(d){
-   if(!PLAYER || !PLAYER.visible || !PLAYER.controlled || performance.now() > d.den || (typeof v79kWorld === 'function' && !v79kWorld())) v92Huy();
+   if(!PLAYER || !PLAYER.visible || !PLAYER.controlled || performance.now() > d.den || (typeof v79kWorld === 'function' && !v79kWorld()) || V89.mo || document.getElementById('v91Hoi') || (typeof v70sUiBusy === 'function' && v70sUiBusy())) v92Huy();
    else { const p = v46Pos(PLAYER), dx = d.dich[0] - p[0], dy = d.dich[1] - p[1];
     if(Math.hypot(dx, dy) < 10){ const a = d.vat; v92Huy(); if(a && typeof V78R_FR !== 'undefined' && V78R_FR.some(f => f.id === a.id)) v78rTalk(a.id); }
     else { keys.left = dx < -6; keys.right = dx > 6; keys.up = dy < -6; keys.down = dy > 6; }
@@ -78,7 +78,7 @@ if(V92.on){
  cvs.addEventListener('pointerup', e => {
   if(!bam || e.pointerId !== bam.id) return;
   const b = bam; bam = null;
-  if(Math.hypot(e.clientX-b.x,e.clientY-b.y) > 16 || !v89Choi() || (typeof v79kWorld === 'function' && !v79kWorld()) || V89.mo) return;
+  if(Math.hypot(e.clientX-b.x,e.clientY-b.y) > 16 || !v89Choi() || (typeof v79kWorld === 'function' && !v79kWorld()) || V89.mo || document.getElementById('v91Hoi') || (typeof v70sUiBusy === 'function' && v70sUiBusy())) return;
   const now = performance.now();
   if(e.pointerType !== 'mouse' && now-truoc < 262){ truoc = 0; v92Huy(); v79kJump(); return; }
   truoc = now;
