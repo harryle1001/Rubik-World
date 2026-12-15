@@ -32,3 +32,59 @@ const V92 = {on: !/[?&]nov92(&|$)/.test(location.search), PHI: 1.61803};
  setInterval(ve,1000);ve();
  if(typeof v91So==='function'){const cu=v91So;v91So=function(){const k=cu.apply(this,arguments);const mon={'sinh-hoc':'Sinh học','moi-truong':'Môi trường','khoa-hoc':'Khoa học',toan:'Toán','dia-li':'Địa lí','tieng-viet':'Tiếng Việt'},goi={farm:'trồng cây',cau:'câu cá',nau:'nấu ăn',ban:'bán hàng',ngam:'ngắm cảnh','ban-be':'kết bạn'};const nd=document.querySelector('#v89Tui .nd');if(nd)nd.querySelectorAll('p').forEach(p=>{p.textContent=p.textContent.replace(/^🔒 ([\w-]+) · Thử hoạt động ([\w-]+)$/,(_,m,g)=>'🔒 '+(mon[m]||m)+' · Hãy thử '+(goi[g]||g))});return k}}
 })();
+
+// Di chuyển bằng cùng các phím và va chạm của người chơi; không dịch chuyển nhân vật.
+function v92Huy(){
+ if(!V92.dang) return;
+ V92.dang = null;
+ keys.left = keys.right = keys.up = keys.down = false;
+}
+function v92ChamToi(wx, wy){
+ if(!V92.on || !PLAYER || !PLAYER.visible || !Number.isFinite(wx) || !Number.isFinite(wy)) return null;
+ v92Huy();
+ const p = v46Pos(PLAYER); let vat = null, best = 22 / Math.max(cam.z, .382);
+ for(const a of agents){
+  if(!a || a === PLAYER || a.isPlayer || a.hidden || !a.visible || a.inSub) continue;
+  const q = v46Pos(a), d = Math.hypot(q[0] - wx, q[1] - wy);
+  if(d < best){ best = d; vat = a; }
+ }
+ let dich = [wx, wy];
+ if(vat){ const q = v46Pos(vat), d = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1, cach = 26;
+  dich = [q[0] + (p[0] - q[0])*cach/d, q[1] + (p[1] - q[1])*cach/d]; }
+ const o = v46ToOld(dich[0], dich[1]);
+ if(typeof LOCKS !== 'undefined' && PROF && LOCKS.some(z => inside(z.r, o[0], o[1]) && PROF.level < z.lvl)) return {dich, vat: vat && (vat.id || vat.name || 'người')};
+ V92.dang = {dich, vat, den: performance.now() + 6000};
+ return {dich, vat: vat && (vat.id || vat.name || 'người')};
+}
+if(V92.on){
+ const v92HuyTuDongCu = cancelAuto;
+ cancelAuto = function(){ v92Huy(); return v92HuyTuDongCu.apply(this, arguments); };
+ const v92CapNhatCu = extUpdate;
+ extUpdate = function(dt){
+  const d = V92.dang;
+  if(d){
+   if(!PLAYER || !PLAYER.visible || !PLAYER.controlled || performance.now() > d.den || (typeof v79kWorld === 'function' && !v79kWorld())) v92Huy();
+   else { const p = v46Pos(PLAYER), dx = d.dich[0] - p[0], dy = d.dich[1] - p[1];
+    if(Math.hypot(dx, dy) < 10){ const a = d.vat; v92Huy(); if(a && typeof V78R_FR !== 'undefined' && V78R_FR.some(f => f.id === a.id)) v78rTalk(a.id); }
+    else { keys.left = dx < -6; keys.right = dx > 6; keys.up = dy < -6; keys.down = dy > 6; }
+   }
+  }
+  return v92CapNhatCu.apply(this, arguments);
+ };
+ let bam = null, truoc = 0;
+ cvs.addEventListener('pointerdown', e => { if(e.button !== 0 || !v89Choi()) return; bam = {id:e.pointerId, x:e.clientX, y:e.clientY}; }, true);
+ cvs.addEventListener('pointermove', e => { if(bam && e.pointerId === bam.id && Math.hypot(e.clientX-bam.x,e.clientY-bam.y) > 16){ bam = null; v92Huy(); } }, true);
+ cvs.addEventListener('pointercancel', () => { bam = null; v92Huy(); }, true);
+ cvs.addEventListener('pointerup', e => {
+  if(!bam || e.pointerId !== bam.id) return;
+  const b = bam; bam = null;
+  if(Math.hypot(e.clientX-b.x,e.clientY-b.y) > 16 || !v89Choi() || (typeof v79kWorld === 'function' && !v79kWorld()) || V89.mo) return;
+  const now = performance.now();
+  if(e.pointerType !== 'mouse' && now-truoc < 262){ truoc = 0; v92Huy(); v79kJump(); return; }
+  truoc = now;
+  const r = cvs.getBoundingClientRect(), q = toWorldRaw(e.clientX-r.left,e.clientY-r.top);
+  v92ChamToi(q[0],q[1]);
+ }, true);
+ window.addEventListener('keydown', e => { if(/^(Arrow(Up|Down|Left|Right)|Key[WASD])$/.test(e.code)) v92Huy(); }, true);
+ window.addEventListener('blur', v92Huy);
+}

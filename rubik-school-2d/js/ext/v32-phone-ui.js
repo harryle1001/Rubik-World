@@ -90,7 +90,7 @@ function v32Tap(wx, wy){
   else { V32.door = null; v32Nav(wx, wy, 'Điểm đã chọn', true); }
 }
 function v32TapInit(){
-  let st = null; cvs.addEventListener('pointerdown', e => { if(!V32.phone || e.pointerType === 'mouse') return; st = {x:e.clientX, y:e.clientY, t:performance.now(), id:e.pointerId}; v32Wake(); }, true);
+  let st = null; cvs.addEventListener('pointerdown', e => { if((typeof V92 !== 'undefined' && V92.on) || !V32.phone || e.pointerType === 'mouse') return; st = {x:e.clientX, y:e.clientY, t:performance.now(), id:e.pointerId}; v32Wake(); }, true);
   cvs.addEventListener('pointermove', e => { if(st && e.pointerId === st.id && Math.hypot(e.clientX - st.x, e.clientY - st.y) > 10) st = null; }, true);
   cvs.addEventListener('pointerup', e => { if(!st || e.pointerId !== st.id) return; const ok = performance.now() - st.t < 250; st = null; if(!ok || MOB.pins.size > 1) return; const r = cvs.getBoundingClientRect(), [wx, wy] = toWorld(e.clientX - r.left, e.clientY - r.top);
     const hot = HOTSPOTS.concat(XHOT).find(h => inside(h.r, wx, wy)); if(hot){ if(!PLAYER || !PLAYER.visible){ hot.f(wx, wy); return; } V32.door = {x:wx, y:wy, n:placeName(wx, wy)}; v32Nav(wx, wy, V32.door.n, true, () => { V32.door = null; hot.f(wx, wy); }); return; } v32Tap(wx, wy); }, true);

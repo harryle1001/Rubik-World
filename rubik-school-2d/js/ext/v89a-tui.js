@@ -150,8 +150,8 @@ function v89Ngang(){
 // chạm 2 lần vào màn chơi = nhảy (vuốt để đi đã có ở v34; cần điều khiển + nút nhảy đã ẩn)
 function v89Cham(){
   if(typeof cvs === 'undefined' || !cvs) return; let t0 = 0, x0 = 0, y0 = 0, lt = 0, lx = 0, ly = 0;
-  cvs.addEventListener('pointerdown', e => { if(e.pointerType === 'mouse') return; t0 = performance.now(); x0 = e.clientX; y0 = e.clientY; }, true);
-  cvs.addEventListener('pointerup', e => { if(e.pointerType === 'mouse' || !v89Choi()) return; const n = performance.now();
+  cvs.addEventListener('pointerdown', e => { if((typeof V92 !== 'undefined' && V92.on) || e.pointerType === 'mouse') return; t0 = performance.now(); x0 = e.clientX; y0 = e.clientY; }, true);
+  cvs.addEventListener('pointerup', e => { if((typeof V92 !== 'undefined' && V92.on) || e.pointerType === 'mouse' || !v89Choi()) return; const n = performance.now();
     if(n - t0 > 262 || Math.hypot(e.clientX - x0, e.clientY - y0) > 16){ lt = 0; return; }
     if(n - lt < 424 && Math.hypot(e.clientX - lx, e.clientY - ly) < 68){ lt = 0; try { if(typeof v79kJump === 'function') v79kJump(); } catch(err){} }
     else { lt = n; lx = e.clientX; ly = e.clientY; } }, true);

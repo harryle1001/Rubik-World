@@ -1,5 +1,5 @@
 {
- "luc": "2026-12-14T10:44:23.776Z",
+ "luc": "2026-12-15T07:52:02.373Z",
  "dat": false,
  "muc": [
   {
@@ -40,7 +40,7 @@
   {
    "ten": "Đồng hồ + sức nhỏ ở góc trên, đúng giờ game và đúng sức",
    "dat": true,
-   "so": "{\"chu\":\"17:43🌸 Xuân 1 🧧\",\"gio\":\"17:43\",\"suc_hud\":\"178\",\"suc\":178}"
+   "so": "{\"chu\":\"14:51🌸 Xuân 1 🧧\",\"gio\":\"14:51\",\"suc_hud\":\"178\",\"suc\":178}"
   },
   {
    "ten": "Không còn nút nổi cũ (cần điều khiển, nút nhảy, thanh ngang, nút zoom…)",
@@ -54,18 +54,18 @@
   },
   {
    "ten": "Chạm 1 lần vào chỗ trống: nhân vật tự đi tới đúng chỗ (≥ 2 trong 3 hướng)",
-   "dat": false,
-   "so": "(-68,110) đi 0/129 cos 0.00 · (110,68) đi 0/129 cos 0.00 · (178,-42) đi 0/183 cos 0.00"
+   "dat": true,
+   "so": "(-68,110) đi 120/129 cos 1.00 · (110,68) đi 487/129 cos 0.67 · (178,-42) đi 196/183 cos 1.00"
   },
   {
    "ten": "Chạm vào người/vật: v92ChamToi nhận ra vật và đặt đích cạnh vật để tự tương tác",
    "dat": false,
-   "so": "ERR v92ChamToi is not defined"
+   "so": "{\"d\":614,\"vat\":null,\"dich\":[12200,12350]}"
   },
   {
    "ten": "Vuốt giữ vẫn đi theo hướng vuốt",
    "dat": true,
-   "so": "[174,0]"
+   "so": "[242,-26]"
   },
   {
    "ten": "Chạm 2 lần nhanh vẫn nhảy, và không biến thành lệnh đi",
