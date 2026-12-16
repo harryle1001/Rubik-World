@@ -53,13 +53,14 @@ body.rs-modal #bMap{display:none}`;
   syncChips();
 
   // ---------- Ảnh nền (vẽ khi mở lần đầu; vẽ lại phần thị trấn khi trường tải xong) ----------
-  const base = document.createElement('canvas'); let baseTown = false, baseDone = false;
-  function buildBase() {
-    const W = Math.round((B.x1 - B.x0) * PPM), H = Math.round((B.z1 - B.z0) * PPM); base.width = W; base.height = H;
-    const b = base.getContext('2d'), img = b.createImageData(W, H), d = img.data, land = new Uint8Array(W * H);
+  const base = document.createElement('canvas'); let baseTown = false, baseDone = false, baseBuilding = false, baseVersion = 0;
+  function* buildBase(version) {
+    const target = document.createElement('canvas');
+    const W = Math.round((B.x1 - B.x0) * PPM), H = Math.round((B.z1 - B.z0) * PPM); target.width = W; target.height = H;
+    const b = target.getContext('2d'), img = b.createImageData(W, H), d = img.data, land = new Uint8Array(W * H);
     const RS = ctx.school && ctx.school.RS, rgb = {}, hex = h => rgb[h] || (rgb[h] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
     const lerp = (a, c, t) => a.map((v, i) => v + (c[i] - v) * t);
-    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    for (let py = 0; py < H; py++) { for (let px = 0; px < W; px++) {
       const x = B.x0 + px / PPM, z = B.z0 + py / PPM, i = py * W + px; let c;
       const p2 = RS && to2(x, z), ex = !p2 && EXTRA.find(e => !e.sea && !e.wild && x >= e.r[0] && x <= e.r[2] && z >= e.r[1] && z <= e.r[3]);
       if (p2) { let reg = 'north'; try { reg = RS.regionAt(p2[0], p2[1]); } catch (e) {} c = hex(REGION_COL[reg] || '#d8cdb5'); land[i] = 1; }
@@ -74,10 +75,12 @@ body.rs-modal #bMap{display:none}`;
       d[i * 4] = c[0] + n; d[i * 4 + 1] = c[1] + n; d[i * 4 + 2] = c[2] + n; d[i * 4 + 3] = 255;
     }
     // viền bờ biển đậm (giống nét vẽ tay)
-    for (let py = 1; py < H - 1; py++) for (let px = 1; px < W - 1; px++) {
+    yield; }
+    for (let py = 1; py < H - 1; py++) { for (let px = 1; px < W - 1; px++) {
       const i = py * W + px; if (!land[i]) continue;
       if (!land[i - 1] || !land[i + 1] || !land[i - W] || !land[i + W]) { d[i * 4] = 150; d[i * 4 + 1] = 110; d[i * 4 + 2] = 60; }
     }
+    yield; }
     b.putImageData(img, 0, 0);
     // sóng nước nhỏ
     b.strokeStyle = 'rgba(255,255,255,.55)'; b.lineWidth = 2; b.lineCap = 'round';
@@ -112,7 +115,13 @@ body.rs-modal #bMap{display:none}`;
     // sàn gỗ, bến nổi (làng nổi trên biển)
     b.fillStyle = '#b07f4e'; b.strokeStyle = '#6b4a2b'; b.lineWidth = 1;
     for (const k of ctx.decks || []) { if (ctx.destiny && ctx.destiny.mapHide(k.x0, k.z0, 1)) continue; const r = [(k.x0 - B.x0) * PPM, (k.z0 - B.z0) * PPM, (k.x1 - k.x0) * PPM, (k.z1 - k.z0) * PPM]; b.fillRect(...r); b.strokeRect(...r); }
-    baseTown = !!RS; baseDone = true;
+    if (version === baseVersion) { base.width = W; base.height = H; base.getContext('2d').drawImage(target, 0, 0); baseTown = !!RS; baseDone = true; }
+  }
+  function scheduleBase() {
+    if (baseBuilding) return; baseBuilding = true; const job = buildBase(baseVersion);
+    const step = () => { const end = performance.now() + 4; let r; do { r = job.next(); } while (!r.done && performance.now() < end);
+      if (r.done) { baseBuilding = false; if (!baseDone) scheduleBase(); } else setTimeout(step, 0); };
+    setTimeout(step, 0);
   }
 
   // ---------- Nền NGOÀI KHƠI (Học viện, hải đăng, 4 vùng mới, đảo Đồi Thông): vẽ dần từ ĐÚNG độ cao thế giới (terrain.heightAt) ----------
@@ -218,7 +227,7 @@ body.rs-modal #bMap{display:none}`;
     if (v === open) return; open = v; ctx.mapOpen = v; root.hidden = !v; tip = null;
     if (v) {
       ctx.sfx && ctx.sfx('ui');
-      if (!baseDone || (!baseTown && ctx.school && ctx.school.RS)) buildBase();
+      if (!baseDone || (!baseTown && ctx.school && ctx.school.RS)) scheduleBase();
       placeList = places().sort((a, b) => (b.ic ? 1 : 0) - (a.ic ? 1 : 0));   // biểu tượng giữ chỗ trước, chữ to tự né focusMe(opts.near ? 4 : zoom); frozenBefore = ctx.player.frozen; ctx.player.frozen = true;
     } else ctx.player.frozen = frozenBefore;
   }
@@ -259,6 +268,7 @@ body.rs-modal #bMap{display:none}`;
   let lastT = performance.now();
   function update() {
     const now = performance.now(); scanDex(Math.min(0.1, (now - lastT) / 1000)); scanZone(Math.min(0.1, (now - lastT) / 1000)); lastT = now;
+    if ((!baseDone || (!baseTown && ctx.school && ctx.school.RS)) && ctx.school && ctx.school.RS) scheduleBase();
     if (!open) return;
     const dpr = Math.min(devicePixelRatio, 2), w = W(), h = H();
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
@@ -332,5 +342,5 @@ body.rs-modal #bMap{display:none}`;
     g.restore(); text('B', X, Y - 40, 13, '#fff3d6'); text('Đ', X + 40, Y, 12); text('N', X, Y + 40, 12); text('T', X - 40, Y, 12);
   }
 
-  return { update, toggle, get open() { return open; }, redraw() { baseDone = false; } };
+  return { update, toggle, get open() { return open; }, redraw() { baseVersion++; baseDone = false; scheduleBase(); } };
 }
