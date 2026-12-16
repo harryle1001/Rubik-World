@@ -278,7 +278,7 @@ export function createDestiny(ctx) {
     moss(b, x, y + 4.65, z, 0.9); sign(sg, 10, x + Math.cos(ry) * 2.9 + Math.sin(ry) * 0.5, y + 0.9, z - Math.sin(ry) * 2.9 + Math.cos(ry) * 0.5, 1.0, 1.0, ry, -0.25);
     for (const s of [-1, 1]) col(x + Math.cos(ry) * s * 2.05, z - Math.sin(ry) * s * 2.05, 0.7); return y + 2.45; };
   const PIN = { x: P.PORTAL_IN[0], z: P.PORTAL_IN[1], ry: Math.atan2(OX - P.PORTAL_IN[0], OZ - P.PORTAL_IN[1]) }, POUT = { x: P.PORTAL_OUT[0], z: P.PORTAL_OUT[1], ry: Math.atan2(TEMPLE_C[0] - P.PORTAL_OUT[0], TEMPLE_C[1] - P.PORTAL_OUT[1]) };
-  PIN.y = gate(B, signs, PIN.x, PIN.z, PIN.ry); const BG = new Batch('dest-gate-out'), signsGate = []; POUT.y = gate(BG, signsGate, POUT.x, POUT.z, POUT.ry);
+  const BI = new Batch('dest-gate-in'); PIN.y = gate(BI, signs, PIN.x, PIN.z, PIN.ry); const BG = new Batch('dest-gate-out'), signsGate = []; POUT.y = gate(BG, signsGate, POUT.x, POUT.z, POUT.ry);
   const swirlMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: { value: 0 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: `uniform float uTime; varying vec2 vUv; void main(){ vec2 p = vUv * 2. - 1.; float r = length(p), a = atan(p.y, p.x); float s = sin(a * 3. + r * 8.09 - uTime * 1.618) * 0.5 + 0.5; float k = smoothstep(1., 0.55, r) * (0.3 + 0.7 * s) + smoothstep(0.35, 0., r) * 0.6; gl_FragColor = vec4(vec3(0.5, 1., 0.82) * k, k); }` });
@@ -400,8 +400,9 @@ export function createDestiny(ctx) {
     const s1 = new THREE.Mesh(mergeGeometries(signs), sm); s1.name = 'dest-signs'; root.add(s1);
     const mo = BO.mesh(mat, true); mo.name = 'dest-carving'; out.add(mo); const s2 = new THREE.Mesh(mergeGeometries(signsOut), sm); s2.name = 'dest-signs-out'; out.add(s2);
     budget.tris = Math.round(B.tris + G.tris + DG.tris); }
+  { const m = BI.mesh(mat, true); m.name = 'dest-gate-in'; m.userData.noCollide = true; addOutline(m); root.add(m); } // Va ch?m c?ng d?ng hai h?nh tr?n col() t?i ch?n tr?.
   const gateOut = new THREE.Group(); gateOut.name = 'dest-gate-out'; out.add(gateOut);
-  { const m = BG.mesh(mat, true); m.name = 'dest-gate-body'; addOutline(m); gateOut.add(m); gateOut.add(new THREE.Mesh(mergeGeometries(signsGate), new THREE.MeshToonMaterial({ map: atlas, gradientMap: mat.gradientMap }))); gateOut.add(swirlOut); }
+  { const m = BG.mesh(mat, true); m.name = 'dest-gate-body'; m.userData.noCollide = true; addOutline(m); gateOut.add(m); gateOut.add(new THREE.Mesh(mergeGeometries(signsGate), new THREE.MeshToonMaterial({ map: atlas, gradientMap: mat.gradientMap }))); gateOut.add(swirlOut); }
   applyBaked('destiny', root); applyBaked('destiny-out', out);
 
   // ----- sinh vật hiếm: hươu trắng (model CC0 có sẵn, nhuộm trắng) + công (khối cơ bản, đuôi xoè theo góc vàng) -----
