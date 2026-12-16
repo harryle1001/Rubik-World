@@ -163,7 +163,7 @@ export function createRegions(ctx) {
     for (const L of live) {
       const d = Math.max(0, Math.hypot(p.x - L.R.c[0], p.z - L.R.c[1]) - L.R.R);
       if (!L.t1 && d < T1_IN) { L.t1 = L.B.t1(); L.t1.group.position.set(L.R.c[0], 0, L.R.c[1]); const zoneName = 'region-' + L.R.id; L.t1.group.name = zoneName; const br = L.t1.group.userData.bakeRoot || L.t1.group; if (br !== L.t1.group) br.name = 'region-arch-' + L.R.id; scene.add(L.t1.group); if (L.R.id === 'coral') buildCoralDetail(ctx, L.t1.group, L.R); applyBaked(zoneName, br); (ctx.boxes = ctx.boxes || []).push(...L.t1.boxes); }
-      else if (L.t1 && d > T1_OUT) { scene.remove(L.t1.group); for (const b of L.t1.boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); } L.t1.group.traverse(o => { if (o.isMesh && !o.isInstancedMesh) o.geometry.dispose(); if (o.isSprite) o.material.map.dispose(); }); freeAll(L.t1.group); L.t1 = null; if (L.t2p) { dropKit(L.t2p); L.t2p = null; } }
+      else if (L.t1 && d > T1_OUT) { scene.remove(L.t1.group); for (const b of L.t1.boxes) { const i = ctx.boxes.indexOf(b); if (i >= 0) ctx.boxes.splice(i, 1); } L.t1.group.traverse(o => { if (o.isMesh && !o.isInstancedMesh) o.geometry.dispose(); if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); } }); freeAll(L.t1.group); L.t1 = null; if (L.t2p) { dropKit(L.t2p); L.t2p = null; } }
       if (L.t1 && !L.t2p && d < T2_IN) L.t2p = Promise.all(L.B.t2(L.t1.group));
       else if (L.t2p && d > T2_OUT) { dropKit(L.t2p); L.t2p = null; }
     }
@@ -205,7 +205,7 @@ export function createRegions(ctx) {
       const col = h < -0.3 ? null : h < 1.3 ? [234, 217, 166] : R.id === 'snow' && h > 30 ? [244, 247, 250] : R.id === 'future' ? [205, 210, 216] : h > 13 ? [154, 146, 134] : [134, 194, 92];
       if (col) { img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255; } else if (h > -3) { img.data[o] = 92; img.data[o + 1] = 190; img.data[o + 2] = 190; img.data[o + 3] = 200; } } }
     g.putImageData(img, 0, 0); thumbs.set(R.id, c); return c; };
-  const gens = new Map(), thumb = R => { if (thumbs.has(R.id)) return thumbs.get(R.id); const it = gens.get(R.id) || thumbGen(R); gens.set(R.id, it); let r; while (!(r = it.next()).done); return r.value; };
+  const gens = new Map(), thumb = R => thumbs.get(R.id) || null;
   { const iv = setInterval(() => { if (!ctx.warmed || !ctx.slice) return; clearInterval(iv); for (const R of REGIONS) { const it = thumbGen(R); gens.set(R.id, it); ctx.slice(it); } }, 1000); }
   (ctx.mapLayers = ctx.mapLayers || []).push(M => {
     const { g, sx, sy, zoom, text, bubble, icons } = M;
@@ -215,7 +215,7 @@ export function createRegions(ctx) {
       else { g.strokeStyle = 'rgba(255,248,224,.85)'; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(sx(k.A[0]), sy(k.A[1])); g.lineTo(sx(k.B[0]), sy(k.B[1])); g.stroke(); g.setLineDash([]); const X = sx((k.A[0] + k.B[0]) / 2), Y = sy((k.A[1] + k.B[1]) / 2); bubble(X, Y, '⛵', 12); icons.push({ x: X, y: Y, t: `⛵ Thuyền: đảo Rubik ⇄ ${k.R.name}` }); }
     }
     for (const R of REGIONS) {
-      const tb = thumb(R), S = R.span * 2; g.imageSmoothingEnabled = true; g.drawImage(tb, sx(R.c[0] - R.span), sy(R.c[1] - R.span), S * zoom, S * zoom);
+      const tb = thumb(R), S = R.span * 2; g.imageSmoothingEnabled = true; if (tb) g.drawImage(tb, sx(R.c[0] - R.span), sy(R.c[1] - R.span), S * zoom, S * zoom);
       const X = sx(R.c[0]), Y = sy(R.c[1] - R.R - 8), fs = Math.round(Math.max(13, Math.min(24, zoom * 9))), n = R.spots.filter((_, i) => seen[R.id + i]).length;
       text(`${R.icon} ${R.name.toUpperCase()}`, X, Y, fs, '#fff3d6'); text(`${R.theme} · ${n}/3 ${n === 3 ? '🏅' : ''}`, X, Y + fs, Math.max(11, fs - 6));
       for (const q of SP.filter(q => q.R === R)) { const qx = sx(q.x), qy = sy(q.z); bubble(qx, qy, seen[q.key] ? '✔️' : q.s.icon, 12, seen[q.key] ? '#3bb54a' : '#e0a030'); icons.push({ x: qx, y: qy, t: `${q.s.icon} ${q.s.t} — ${R.name}${seen[q.key] ? ' ✔ đã khám phá' : ' · chưa khám phá'}` }); }

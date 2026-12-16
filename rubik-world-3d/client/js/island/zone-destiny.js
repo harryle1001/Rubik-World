@@ -208,6 +208,7 @@ export function createDestiny(ctx) {
         float tr = smoothstep(13., 3., length(p - vec2(${OX.toFixed(1)}, ${(OZ - 9).toFixed(1)})));                                   // bóng tán cây Thiên Định in trên mặt hồ
         vec3 c = mix(uDeep, uSky, clamp(fr + rp * 0.06, 0., 1.)); c = mix(c, c * vec3(0.55, 0.95, 0.78) + uGlow * vec3(0.1, 0.35, 0.25), tr * 0.55);
         c += rp * 0.05; gl_FragColor = vec4(c, 0.9); }` });
+  const fallPass = new Batch('dest-fall-pass');
   { const parts = [], F = P.FALL, add = (g, fall) => { g = g.toNonIndexed(); g.setAttribute('aFall', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(fall), 1)); g.deleteAttribute('normal'); parts.push(g); };
     add(new THREE.CircleGeometry(P.LAKE.r + 0.6, 34).rotateX(-Math.PI / 2).translate(P.LAKE.x, P.LAKE.y, P.LAKE.z), 0);
     add(new THREE.CircleGeometry(3.7, 13).rotateX(-Math.PI / 2).translate(F.x, P.LAKE.y, F.z + 2.2), 0);
@@ -218,7 +219,7 @@ export function createDestiny(ctx) {
     // bậc đá 3 tầng + đá suối nguồn + đá quanh vực
     rock(B, F.x, 15.2, F.z - 3.2, 3.2, 1.3, 2.0, 0.3, '#958e80'); rock(B, F.x - 2.6, 15.6, F.z - 2.6, 1.6, 1.6, 1.5, 1.2, '#a39c8d'); rock(B, F.x + 2.7, 15.4, F.z - 2.7, 1.7, 1.5, 1.6, 2.2, '#9c9586');
     rock(B, F.x, 11.3, F.z - 1.5, 3.4, 0.9, 1.5, 0.1, '#8f887a'); rock(B, F.x - 3, 11.6, F.z - 1.2, 1.5, 1.6, 1.4, 2, '#a39c8d'); rock(B, F.x + 3.1, 11.4, F.z - 1.3, 1.6, 1.5, 1.4, 4, '#9c9586');
-    rock(B, F.x, 7.7, F.z - 0.2, 3.9, 0.8, 1.4, 0.2, '#8f887a'); rock(B, F.x - 3.6, 7.6, F.z + 0.1, 1.7, 2.2, 1.5, 3, '#a39c8d'); rock(B, F.x + 3.7, 7.4, F.z + 0.2, 1.8, 2.1, 1.6, 5, '#9c9586');
+    rock(fallPass, F.x, 7.7, F.z - 0.2, 3.9, 0.8, 1.4, 0.2, '#8f887a'); rock(B, F.x - 3.6, 7.6, F.z + 0.1, 1.7, 2.2, 1.5, 3, '#a39c8d'); rock(B, F.x + 3.7, 7.4, F.z + 0.2, 1.8, 2.1, 1.6, 5, '#9c9586');
     for (const [dx, y] of [[-2.8, 16.6], [2.9, 16.5], [-3.2, 12.6], [3.3, 12.4], [-3.8, 9.2], [3.9, 9]]) moss(B, F.x + dx, y, F.z - 1.4, 1.1);
     for (const s of [-1, 1]) { rock(B, F.x + s * 4.6, 5.2, F.z + 2.4, 1.2, 1.1, 1.3, s, '#aaa393'); col(F.x + s * 4.6, F.z + 2.4, 1.2); N('fern', F.x + s * 5.6, F.z + 3.4, 1.4); }
     for (let i = 0; i < 8; i++) { const s = i % 2 ? 1 : -1, k = i >> 1; rock(B, F.x + s * (5.6 + k * 1.7), 6.4 + k * 2.2 + (i % 3) * 0.4, F.z - 0.9 - k * 0.55, 1.5 + (i % 3) * 0.35, 1.2 + (k % 2) * 0.5, 1.2, i * 1.3, i % 3 ? '#9c9586' : '#8f887a'); moss(B, F.x + s * (5.6 + k * 1.7), 7.7 + k * 2.2, F.z - 0.7 - k * 0.55, 1.0); }
@@ -278,7 +279,7 @@ export function createDestiny(ctx) {
     moss(b, x, y + 4.65, z, 0.9); sign(sg, 10, x + Math.cos(ry) * 2.9 + Math.sin(ry) * 0.5, y + 0.9, z - Math.sin(ry) * 2.9 + Math.cos(ry) * 0.5, 1.0, 1.0, ry, -0.25);
     for (const s of [-1, 1]) col(x + Math.cos(ry) * s * 2.05, z - Math.sin(ry) * s * 2.05, 0.7); return y + 2.45; };
   const PIN = { x: P.PORTAL_IN[0], z: P.PORTAL_IN[1], ry: Math.atan2(OX - P.PORTAL_IN[0], OZ - P.PORTAL_IN[1]) }, POUT = { x: P.PORTAL_OUT[0], z: P.PORTAL_OUT[1], ry: Math.atan2(TEMPLE_C[0] - P.PORTAL_OUT[0], TEMPLE_C[1] - P.PORTAL_OUT[1]) };
-  PIN.y = gate(B, signs, PIN.x, PIN.z, PIN.ry); const BG = new Batch('dest-gate-out'), signsGate = []; POUT.y = gate(BG, signsGate, POUT.x, POUT.z, POUT.ry);
+  const BI = new Batch('dest-gate-in'); PIN.y = gate(BI, signs, PIN.x, PIN.z, PIN.ry); const BG = new Batch('dest-gate-out'), signsGate = []; POUT.y = gate(BG, signsGate, POUT.x, POUT.z, POUT.ry);
   const swirlMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: { value: 0 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: `uniform float uTime; varying vec2 vUv; void main(){ vec2 p = vUv * 2. - 1.; float r = length(p), a = atan(p.y, p.x); float s = sin(a * 3. + r * 8.09 - uTime * 1.618) * 0.5 + 0.5; float k = smoothstep(1., 0.55, r) * (0.3 + 0.7 * s) + smoothstep(0.35, 0., r) * 0.6; gl_FragColor = vec4(vec3(0.5, 1., 0.82) * k, k); }` });
@@ -400,8 +401,10 @@ export function createDestiny(ctx) {
     const s1 = new THREE.Mesh(mergeGeometries(signs), sm); s1.name = 'dest-signs'; root.add(s1);
     const mo = BO.mesh(mat, true); mo.name = 'dest-carving'; out.add(mo); const s2 = new THREE.Mesh(mergeGeometries(signsOut), sm); s2.name = 'dest-signs-out'; out.add(s2);
     budget.tris = Math.round(B.tris + G.tris + DG.tris); }
+  { const m = fallPass.mesh(mat, true); m.name = 'dest-fall-pass'; m.userData.noCollide = true; addOutline(m); root.add(m); }
+  { const m = BI.mesh(mat, true); m.name = 'dest-gate-in'; m.userData.noCollide = true; addOutline(m); root.add(m); } // Collision uses the two pillar circles.
   const gateOut = new THREE.Group(); gateOut.name = 'dest-gate-out'; out.add(gateOut);
-  { const m = BG.mesh(mat, true); m.name = 'dest-gate-body'; addOutline(m); gateOut.add(m); gateOut.add(new THREE.Mesh(mergeGeometries(signsGate), new THREE.MeshToonMaterial({ map: atlas, gradientMap: mat.gradientMap }))); gateOut.add(swirlOut); }
+  { const m = BG.mesh(mat, true); m.name = 'dest-gate-body'; m.userData.noCollide = true; addOutline(m); gateOut.add(m); gateOut.add(new THREE.Mesh(mergeGeometries(signsGate), new THREE.MeshToonMaterial({ map: atlas, gradientMap: mat.gradientMap }))); gateOut.add(swirlOut); }
   applyBaked('destiny', root); applyBaked('destiny-out', out);
 
   // ----- sinh vật hiếm: hươu trắng (model CC0 có sẵn, nhuộm trắng) + công (khối cơ bản, đuôi xoè theo góc vàng) -----
