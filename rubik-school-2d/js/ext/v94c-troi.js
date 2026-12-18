@@ -1,7 +1,7 @@
-﻿// v94c Â· TRá»œI CÃ“ CHIá»€U SÃ‚U: mÃ¢y pixel nhiá»u táº§ng (dáº£i tá»‘i giáº£n, viá»n 1px cÃ¹ng tÃ´ng, dither Bayer 4Ã—4),
-// vÃ i khá»‘i Ä‘Ã¡ ná»•i nhá» á»Ÿ xa (báº£ng mÃ u nháº¡t, khÃ´ng blur, khÃ´ng Ä‘i Ä‘Æ°á»£c â€” chá»‰ lÃ  cáº£nh ná»n), chim & diá»u nhá».
-// Äá»: E:/CLAUDE CODE/antigravity-viec/viec/20261218-2330-thi-cong-v94c-troi.md Â· Táº¯t theo V94.on (?nov94)
-// NÆ°á»›ng sáºµn qua V94.hook.truoc (khÃ´ng thÃªm lá»‡nh váº½ má»—i khung hÃ¬nh). LOD 2 (toÃ n cáº£nh) chá»‰ máº£ng lá»›n, pháº³ng 2 tÃ´ng.
+// v94c · TRỜI CÓ CHIỀU SÂU: mây pixel nhiều tầng (dải tối giản, viền 1px cùng tông, dither Bayer 4×4),
+// vài khối đá nổi nhỏ ở xa (bảng màu nhạt, không blur, không đi được — chỉ là cảnh nền), chim & diều nhỏ.
+// Đề: E:/CLAUDE CODE/antigravity-viec/viec/20261218-2330-thi-cong-v94c-troi.md · Tắt theo V94.on (?nov94)
+// Nướng sẵn qua V94.hook.truoc (không thêm lệnh vẽ mỗi khung hình). LOD 2 (toàn cảnh) chỉ mảng lớn, phẳng 2 tông.
 (function(){
   if(typeof V94 !== 'object' || !V94.on || !V94.hook || !Array.isArray(V94.hook.truoc)) return;
   const G = V94.GRID || 4;
@@ -17,7 +17,7 @@
   const V94C = { clouds: 0, rocks: 0, birds: 0, kites: 0, tiles: 0, ms: 0 };
   try { window.V94C = V94C; } catch (e) {}
 
-  // ---- bÄƒm táº¥t Ä‘á»‹nh theo Ã´ tháº¿ giá»›i + dither Bayer 4Ã—4 (Ã´ 2Ã— lÆ°á»›i = 8 px, cÄƒn toáº¡ Ä‘á»™ tháº¿ giá»›i nÃªn má»i Ã´ nÆ°á»›ng khá»›p nhau) ----
+  // ---- băm tất định theo ô thế giới + dither Bayer 4×4 (ô 2× lưới = 8 px, căn toạ độ thế giới nên mọi ô nướng khớp nhau) ----
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   function hash(a, b, c){
     let n = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 1442695041)) | 0;
@@ -39,22 +39,22 @@
       }
     }
   }
-  // thang Ï†: 110 Â· 178 Â· 262 Â· 424 Â· 688 Â· 1112 Â· 1792 Â· 2904 (bá»™i 8 cho khá»›p Ã´ dither/lÆ°á»›i)
+  // thang φ: 110 · 178 · 262 · 424 · 688 · 1112 · 1792 · 2904 (bội 8 cho khớp ô dither/lưới)
   const TIERS = [
     { id: 1, C: 424,  pct: 618, wMin: 110, wMax: 262, hMin: 16, hMax: 26, rows: 3, pal: 0 },
     { id: 2, C: 688,  pct: 618, wMin: 178, wMax: 424, hMin: 26, hMax: 42, rows: 4, pal: 1 },
     { id: 3, C: 1112, pct: 382, wMin: 424, wMax: 686, hMin: 42, hMax: 68, rows: 4, pal: 2 }
   ];
   const PALS = [
-    { body: COL.snow,  hi: COL.white, sh: COL.pale, deep: COL.pale, line: COL.pale },  // xa: nháº¡t, chÃ¬m vÃ o trá»i
-    { body: COL.white, hi: COL.white, sh: COL.snow, deep: COL.pale, line: COL.line },  // vá»«a
-    { body: COL.white, hi: COL.white, sh: COL.snow, deep: COL.pale, line: COL.line }   // gáº§n: dáº£i lá»›n
+    { body: COL.snow,  hi: COL.white, sh: COL.pale, deep: COL.pale, line: COL.pale },  // xa: nhạt, chìm vào trời
+    { body: COL.white, hi: COL.white, sh: COL.snow, deep: COL.pale, line: COL.line },  // vừa
+    { body: COL.white, hi: COL.white, sh: COL.snow, deep: COL.pale, line: COL.line }   // gần: dải lớn
   ];
-  // ---- mÃ¢y: cÃ¡c táº¥m ngang xáº¿p báº­c (dáº£i tá»‘i giáº£n), viá»n 1px cÃ¹ng tÃ´ng, Ä‘Ã¡y tá»‘i 3 báº­c + dither Bayer ----
+  // ---- mây: các tấm ngang xếp bậc (dải tối giản), viền 1px cùng tông, đáy tối 3 bậc + dither Bayer ----
   function cloudShape(hh, t, lod){
     const rnd = rndOf(hh ^ 0x51ed270b);
     let sw, sh;
-    if(lod === 2){   // toÃ n cáº£nh: chá»‰ máº£ng lá»›n, dÃ¡ng 2 táº¥m
+    if(lod === 2){   // toàn cảnh: chỉ mảng lớn, dáng 2 tấm
       sw = q4(t.wMax * (0.618 + rnd() * 0.382));
       sh = q4(t.hMax * (0.618 + rnd() * 0.382));
     } else {
@@ -85,7 +85,7 @@
       slabs.push([off, y, w2, hs[i]]);
       w = w2;
     }
-    // bÆ°á»›u vai nhá» (dáº£i mÃ¢y báº¥t Ä‘á»‘i xá»©ng)
+    // bướu vai nhỏ (dải mây bất đối xứng)
     if(lod !== 2 && sw >= 178 && rnd() < 0.62){
       const bw = Math.max(G * 4, q4(sw * (0.262 + rnd() * 0.1)));
       const bh = Math.max(G, q4(sh * 0.262));
@@ -112,7 +112,7 @@
       g.fillStyle = pal.hi;
       for(let i = 1; i < S.length; i++){ const s = S[i]; g.fillRect(x + s[0], y + s[1], s[2], G); }
     }
-    // báº­c tá»‘i cá»§a nhá»¯ng táº¥m cháº¡m Ä‘Ã¡y mÃ¢y: Ä‘áº­m sÃ¡t Ä‘Ã¡y â†’ vá»«a â†’ dither 50% lÃªn trÃªn
+    // bậc tối của những tấm chạm đáy mây: đậm sát đáy → vừa → dither 50% lên trên
     for(let i = 0; i < S.length; i++){
       const s = S[i]; if(s[1] + s[3] !== sh) continue;
       const bx = x + s[0], by = y + s[1], bw = s[2], bhS = s[3];
@@ -140,7 +140,7 @@
       V94C.clouds++;
     }
   }
-  // ---- Ä‘Ã¡ ná»•i xa: 4 táº§ng thuÃ´n, báº£ng mÃ u nháº¡t (sÃ¡ng hÆ¡n vÃ¡ch Ä‘áº£o), khÃ´ng blur; chá»m cá» + sá»i bay ----
+  // ---- đá nổi xa: 4 tầng thuôn, bảng màu nhạt (sáng hơn vách đảo), không blur; chỏm cỏ + sỏi bay ----
   const ROCK = { C: 1112, pct: 382, pctOv: 262, sizes: [42, 68, 110, 178], seed: 913 };
   function rockShape(hh, lod){
     const rnd = rndOf(hh ^ 0x2f8b3c1d);
@@ -190,24 +190,24 @@
     g.fillStyle = COL.line;
     for(let i = 0; i < S.length; i++){ const s = S[i]; g.fillRect(x + s[0], y + s[1], s[2], s[3]); }
     for(let i = 0; i < c.pebbles.length; i++){ const p = c.pebbles[i]; g.fillRect(x + p[0], y + p[1], p[2], p[3]); }
-    // máº·t sÃ¡ng trÃªn-trÃ¡i (táº§ng Ä‘á»‰nh + gÃ³c trÃ¡i táº§ng giá»¯a)
+    // mặt sáng trên-trái (tầng đỉnh + góc trái tầng giữa)
     const t = S[0], m = S[1];
     g.fillStyle = COL.pale;
     g.fillRect(x + t[0], y + t[1], q4(t[2] * 0.618), t[3]);
     g.fillRect(x + m[0], y + m[1], q4(m[2] * 0.382), Math.max(G, q4(m[3] * 0.382)));
-    // bÃ³ng pháº£i-dÆ°á»›i: cá»™t pháº£i cÃ¡c táº§ng giá»¯a/dÆ°á»›i + Ä‘Ã¡y
+    // bóng phải-dưới: cột phải các tầng giữa/dưới + đáy
     g.fillStyle = COL.rockS;
     for(let i = 1; i < 4; i++){ const s = S[i]; const sw2 = Math.max(G, q4(s[2] * 0.196)); g.fillRect(x + s[0] + s[2] - sw2, y + s[1], sw2, s[3]); }
     const b = S[3]; g.fillStyle = COL.rockS; g.fillRect(x + b[0], y + b[1], b[2], b[3]);
-    // dither Bayer chuyá»ƒn bÃ³ng táº§ng giá»¯a-dÆ°á»›i
+    // dither Bayer chuyển bóng tầng giữa-dưới
     const l2 = S[2]; dither(g, x + l2[0], y + l2[1], l2[2], l2[3], COL.rockS, 6);
-    // chá»m cá» trÃªn Ä‘á»‰nh
+    // chỏm cỏ trên đỉnh
     if(c.cap){ const cp = c.cap;
       g.fillStyle = COL.grass; g.fillRect(x + cp[0], y, cp[1], G);
       g.fillStyle = COL.grassM; g.fillRect(x + cp[0] + G, y + G, Math.max(G, cp[1] - G * 2), G);
       g.fillStyle = COL.grassD; g.fillRect(x + cp[0], y + G * 2, G, G);
     }
-    // sá»i bay: máº·t sÃ¡ng trÃªn
+    // sỏi bay: mặt sáng trên
     g.fillStyle = COL.pale;
     for(let i = 0; i < c.pebbles.length; i++){ const p = c.pebbles[i]; g.fillRect(x + p[0], y + p[1], p[2], Math.max(2, q4(p[3] * 0.382))); }
   }
@@ -227,7 +227,7 @@
       V94C.rocks++;
     }
   }
-  // ---- chim nhá» (chá»¯ V pixel, Ä‘Ã n 1â€“3 con) vÃ  diá»u giáº¥y nhá» ----
+  // ---- chim nhỏ (chữ V pixel, đàn 1–3 con) và diều giấy nhỏ ----
   const BIRD = { C: 1112, pct: 382, seed: 577 };
   function bird(g, bx, by, col){
     g.fillStyle = col;
@@ -262,12 +262,12 @@
     [COL.orange, COL.gold, COL.plum]
   ];
   function kite(g, kx, ky, pal){
-    // Ä‘uÃ´i: dÃ¢y 2px gáº¥p khÃºc + nÆ¡
+    // đuôi: dây 2px gấp khúc + nơ
     g.fillStyle = pal[2];
     g.fillRect(kx + 3, ky + 10, 2, 10); g.fillRect(kx - 3, ky + 20, 2, 10); g.fillRect(kx + 2, ky + 30, 2, 10);
     g.fillStyle = pal[0]; g.fillRect(kx + 2, ky + 14, 8, 4); g.fillRect(kx - 8, ky + 24, 8, 4);
     g.fillStyle = pal[1]; g.fillRect(kx + 4, ky + 34, 8, 4);
-    // cÃ¡nh diá»u: 4 táº¥m Ãºp thÃ nh hÃ¬nh thoi, ná»­a trÃ¡i/sÃ¡ng-pháº£i, viá»n 1px cÃ¹ng tÃ´ng Ä‘áº­m
+    // cánh diều: 4 tấm úp thành hình thoi, nửa trái sáng, nửa phải tối; viền 1px cùng tông đậm
     const rows = [[4, 0], [12, 4], [12, 8], [4, 12]];
     g.fillStyle = pal[2];
     for(let i = 0; i < 4; i++){ const r = rows[i], wR = r[0]; g.fillRect(kx - wR / 2 - 1, ky - 8 + r[1] - 1, wR + 2, 6); }
@@ -291,8 +291,8 @@
       V94C.kites++;
     }
   }
-  // ---- mÃ³c vÃ o lÃµi: váº½ cáº£nh ná»n SAU vÃ¡ch Ä‘Ã¡, TRÆ¯á»šC khi lÃµi cáº¯t khá»‘i/cáº§u/quáº£ng trÆ°á»ng ----
-  // Cáº¯t bá» vÃ¹ng dÆ°á»›i khá»‘i (vÃ¡ch + bÃ³ng Ä‘á»•) vÃ  gá»‘c Ä‘Ã¡ quáº£ng trÆ°á»ng Ä‘á»ƒ mÃ¢y náº±m SAU vÃ¡ch, khÃ´ng phá»§ lÃªn Ä‘Ã¡.
+  // ---- móc vào lõi: vẽ cảnh nền SAU vách đá, TRƯỚC khi lõi cắt khối/cầu/quảng trường ----
+  // Cắt bỏ vùng dưới khối (vách + bóng đổ) và gốc đá quảng trường để mây nằm SAU vách, không phủ lên đá.
   function v94cVe(g, x0, y0, w, h, lod){
     if(!V94.on) return;
     const t0 = (typeof performance === 'object' && performance.now) ? performance.now() : 0;
