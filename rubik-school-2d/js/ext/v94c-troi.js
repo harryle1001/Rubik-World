@@ -292,26 +292,30 @@
     }
   }
   // ---- móc vào lõi: vẽ cảnh nền SAU vách đá, TRƯỚC khi lõi cắt khối/cầu/quảng trường ----
-  // Cắt bỏ vùng dưới khối (vách + bóng đổ) và gốc đá quảng trường để mây nằm SAU vách, không phủ lên đá.
+  // Vẽ mây/đá/chim/diều ra canvas nháp cùng cỡ ô, cắt (destination-out) vùng dưới khối (vách + bóng đổ) và gốc đá
+  // quảng trường rồi mới ghép lên lớp nền. Không dùng clip evenodd vì các khối v94a chồng lên nhau (53 khối, nhiều cặp
+  // giao nhau) — chồng 2 lần sẽ đảo chẵn lẻ và để mây lọt lên vách; destination-out từng hình chữ nhật thì cắt đúng hợp.
+  const v94cCv = [null];
+  function v94cNhap(w, h){ let c = v94cCv[0]; if(!c) c = v94cCv[0] = document.createElement('canvas'); if(c.width !== w || c.height !== h){ c.width = w; c.height = h; } return c; }
   function v94cVe(g, x0, y0, w, h, lod){
     if(!V94.on) return;
     const t0 = (typeof performance === 'object' && performance.now) ? performance.now() : 0;
-    const P = V94.pl, x1 = x0 + w, y1 = y0 + h;
-    g.save();
-    g.beginPath();
-    g.rect(x0, y0, w, h);
+    const P = V94.pl, x1 = x0 + w, y1 = y0 + h, cv = g.canvas, T = g.getTransform();
+    const sc = v94cNhap(cv.width, cv.height), sg = sc.getContext('2d');
+    sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'source-over'; sg.clearRect(0, 0, sc.width, sc.height);
+    sg.setTransform(T);
+    drawClouds(sg, x0, y0, w, h, lod, TIERS[0], 0x94c1);
+    drawRocks(sg, x0, y0, w, h, lod);
+    drawClouds(sg, x0, y0, w, h, lod, TIERS[1], 0x94c2);
+    drawClouds(sg, x0, y0, w, h, lod, TIERS[2], 0x94c3);
+    if(lod <= 1){ drawBirds(sg, x0, y0, w, h, BIRD.seed); drawKites(sg, x0, y0, w, h, KITE.seed); }
+    sg.globalCompositeOperation = 'destination-out';
     for(const b of V94.khoi){
-      if(b.x1 < x0 || b.x0 > x1 || b.y0 > y1 + 200 || b.y1 + V94.CAO + 80 < y0 - 20) continue;
-      g.rect(b.x0, b.y1 + 4, b.x1 - b.x0, V94.CAO + 72);
+      if(b.x1 < x0 || b.x0 > x1 || b.y1 + V94.CAO + 76 < y0 || b.y1 + 4 > y1) continue;
+      sg.fillRect(b.x0, b.y1 + 4, b.x1 - b.x0, V94.CAO + 72);
     }
-    if(P) g.rect(P.x - P.r, P.y, P.r * 2, V94.CAO + 72);
-    g.clip('evenodd');
-    drawClouds(g, x0, y0, w, h, lod, TIERS[0], 0x94c1);
-    drawRocks(g, x0, y0, w, h, lod);
-    drawClouds(g, x0, y0, w, h, lod, TIERS[1], 0x94c2);
-    drawClouds(g, x0, y0, w, h, lod, TIERS[2], 0x94c3);
-    if(lod <= 1){ drawBirds(g, x0, y0, w, h, BIRD.seed); drawKites(g, x0, y0, w, h, KITE.seed); }
-    g.restore();
+    if(P) sg.fillRect(P.x - P.r, P.y, P.r * 2, V94.CAO + 72);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.drawImage(sc, 0, 0); g.restore();
     V94C.tiles++;
     if(t0) V94C.ms += (performance.now() - t0);
   }
