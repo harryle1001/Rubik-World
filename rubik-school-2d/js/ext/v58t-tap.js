@@ -77,7 +77,7 @@ function v58tTapInit(){
   stage.addEventListener('pointerdown', e => { V58T.dn = [e.clientX, e.clientY, performance.now()]; }, true);
   stage.addEventListener('pointerup', e => { if(e.target !== cvs) return; V58T.upT = performance.now(); const r = cvs.getBoundingClientRect(); V58T.sp = [e.clientX - r.left, e.clientY - r.top]; }, true);
   // chạm trúng một điểm mini game nằm trong toà nhà (vd. bục Sudoku trong Học viện) → mở đúng game đó, không mở menu cả toà
-  stage.addEventListener('pointerup', e => { const d = V58T.dn; const ms = e.pointerType === 'mouse'; if(e.target !== cvs || (ms ? (V32.phone || e.button !== 0) : !V32.phone) || !d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > (ms ? 6 : 10) || performance.now() - d[2] > (ms ? 400 : 300)) return;
+  stage.addEventListener('pointerup', e => { if(typeof V92 !== 'undefined' && V92.on) return; const d = V58T.dn; const ms = e.pointerType === 'mouse'; if(e.target !== cvs || (ms ? (V32.phone || e.button !== 0) : !V32.phone) || !d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > (ms ? 6 : 10) || performance.now() - d[2] > (ms ? 400 : 300)) return;
     if(!PLAYER || !PLAYER.visible || down(PLAYER) || v58tBlocked() || (typeof MOB !== 'undefined' && MOB.pins && MOB.pins.size > 1)) return;
     const r = cvs.getBoundingClientRect(), [wx, wy] = toWorld(e.clientX - r.left, e.clientY - r.top); let best = null, bd = 44;
     DOORS().forEach(q => { const dd = Math.hypot(q.x - wx, q.y - wy); if(dd < bd){ bd = dd; best = q; } }); if(!best) return;
@@ -86,7 +86,7 @@ function v58tTapInit(){
     if(Math.hypot(best.x - PLAYER.x, best.y - PLAYER.y) < 46){ try { best.f(); } catch(er){} return; }
     V32.door = best; v58tGo(best.x, best.y, () => { V32.door = null; try { best.f(); } catch(er){} }); }, true);
   // máy tính: bấm chuột (không kéo) lên đất / cửa cũng đi tới như chạm trên điện thoại
-  cvs.addEventListener('pointerup', e => { const d = V58T.dn; if(e.pointerType !== 'mouse' || e.button !== 0 || V32.phone || !d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 6 || performance.now() - d[2] > 400) return;
+  cvs.addEventListener('pointerup', e => { if(typeof V92 !== 'undefined' && V92.on) return; const d = V58T.dn; if(e.pointerType !== 'mouse' || e.button !== 0 || V32.phone || !d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 6 || performance.now() - d[2] > 400) return;
     const r = cvs.getBoundingClientRect(), [wx, wy] = toWorld(e.clientX - r.left, e.clientY - r.top);
     if(HOTSPOTS.concat(XHOT).some(h => inside(h.r, wx, wy))) return;
     if(agents.some(a => a.visible && a !== PLAYER && dist(wx, wy, a.x, a.y - 16) < 30)) return;

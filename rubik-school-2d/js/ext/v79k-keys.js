@@ -95,7 +95,7 @@ if(typeof v66tDraw === 'function'){
 // ---------- vòng cập nhật (chỉ chạy khi đang nhảy / leo / đu) ----------
 function v79kLoop(){ if(V79K.raf) return; V79K.last = performance.now(); V79K.raf = requestAnimationFrame(v79kStep); }
 function v79kStep(now){
-  V79K.raf = 0; const dt = Math.min(.05, (now - V79K.last)/1000); V79K.last = now; let more = false;
+  V79K.raf = 0; const dt = Math.max(0, Math.min(.05, (now - V79K.last)/1000)); V79K.last = now; let more = false;
   if(V79K.jt >= 0){ V79K.jt += dt; const k = V79K.jt/V79K.JT; if(k >= 1){ V79K.jt = -1; V79K.z = 0; try { if(typeof v78fSfx === 'function') v78fSfx('drop'); } catch(e){} } else { V79K.z = Math.sin(Math.PI*k)*V79K.JH; more = true; } }
   if(V79K.mode === 'ladder'){
     const G = v79kTree(); more = true;
