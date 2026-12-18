@@ -12,7 +12,7 @@ const V73A_K = {
 };
 const V73A_PLANES = [
   {id:'tialua', vi:'Tia Lửa', en:'Jet', kind:'jet73', lv:14, cost:650, vmax:600, vr:200, acc:150, turn:1.35, climb:230, sink:45, boost:true, desc:'Phản lực siêu tốc: giữ 🔥 Tăng tốc để lao vút đi, phụt lửa sau đuôi.'},
-  {id:'bonong', vi:'Bồ Nông', en:'Flying Boat', kind:'flyboat73', lv:7, cost:350, vmax:250, vr:135, acc:34, turn:.85, climb:70, sink:24, water:true, big:true, desc:'Thủy phi cơ cỡ lớn 4 cánh quạt: cất, hạ cánh cả trên mặt nước.'},
+  {id:'bonong', vi:'Bồ Nông', en:'Flying Boat', kind:'flyboat73', lv:7, cost:350, vmax:250, vr:135, acc:34, turn:.85, climb:70, sink:24, water:true, big:true, desc:'Thuỷ phi cơ cỡ lớn 4 cánh quạt: cất, hạ cánh cả trên mặt nước.'},
   {id:'voisat', vi:'Voi Sắt', en:'Cargo', kind:'cargo73', lv:9, cost:450, vmax:290, vr:160, acc:30, turn:.7, climb:62, sink:26, big:true, desc:'Máy bay vận tải chở hàng to, nặng: cần đường băng dài để cất cánh.'},
   {id:'cavoi', vi:'Cá Voi Xanh', en:'Jumbo', kind:'jumbo73', lv:11, cost:550, vmax:340, vr:180, acc:32, turn:.65, climb:68, sink:30, big:true, desc:'Máy bay chở khách 2 tầng, 500 chỗ: to nhất sân bay, hạ cánh thật nhẹ nhé!'}
 ];
@@ -347,7 +347,7 @@ function v73aInit(){
   setInterval(() => { try { v73aNearTick(); } catch(e){} }, 300);
   // bản đồ: điểm đến khu máy bay lớn
   if(typeof mapPlaces === 'function'){ const mp0 = mapPlaces; mapPlaces = function(){ const L = mp0(); if(!V46.on || !Array.isArray(L) || L.some(p => p.k === 'v73aBig')) return L; const s = Z.stands[0];
-      L.push({k:'v73aBig', name:'Khu Máy bay cỡ lớn', x:(Z.x0 + Z.x1)/2, y:(Z.y0 + Z.y1)/2, ox:s.x + V46E, oy:s.y - 300, door:[s.x + V46E, s.y - 300], ic:'🛬', desc:'Cá Voi Xanh 2 tầng, Voi Sắt chở hàng, thủy phi cơ Bồ Nông', cat:'world', r:true}); return L; };
+      L.push({k:'v73aBig', name:'Khu Máy bay cỡ lớn', x:(Z.x0 + Z.x1)/2, y:(Z.y0 + Z.y1)/2, ox:s.x + V46E, oy:s.y - 300, door:[s.x + V46E, s.y - 300], ic:'🛬', desc:'Cá Voi Xanh 2 tầng, Voi Sắt chở hàng, thuỷ phi cơ Bồ Nông', cat:'world', r:true}); return L; };
     try { if(typeof MAP !== 'undefined'){ MAP.places = null; MAP.places46 = null; } } catch(e){} }
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v73a = {V73A, v73aCourse, v73aStand};
 }

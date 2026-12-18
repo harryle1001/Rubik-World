@@ -23,7 +23,7 @@ GAMES.football = {
   update(s, dt){
     if(s.over) return;
     if(s.freeze > 0){ s.freeze -= dt; if(s.freeze <= 0){ s.msg = ''; whistleSfx(); } return; }
-    s.time -= dt; if(s.time <= 0){ s.time = 0; s.over = s.sc[0] > s.sc[1] ? 'Đội Xanh thắng!' : s.sc[0] < s.sc[1] ? (s.two ? 'Đội Đỏ thắng!' : 'Máy thắng rồi!') : 'Hòa!'; whistleSfx(); if(s.sc[0] > s.sc[1]) mprog('football'); return; }
+    s.time -= dt; if(s.time <= 0){ s.time = 0; s.over = s.sc[0] > s.sc[1] ? 'Đội Xanh thắng!' : s.sc[0] < s.sc[1] ? (s.two ? 'Đội Đỏ thắng!' : 'Máy thắng rồi!') : 'Hoà!'; whistleSfx(); if(s.sc[0] > s.sc[1]) mprog('football'); return; }
     const b = s.b;
     s.p.forEach((p, i) => {
       let dx = 0, dy = 0, kick = false;

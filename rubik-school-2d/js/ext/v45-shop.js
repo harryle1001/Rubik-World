@@ -278,7 +278,7 @@ function v45RenderShop(){
     c.appendChild(info);
     const b = el('button', {type:'button'});
     if(own){ if(slot){ b.textContent = eq ? 'Đang dùng · Tháo ra' : 'Trang bị'; b.onclick = () => { PROF.equip[slot] = eq ? null : it.id; afterEquip(); renderShop(); }; } else { b.textContent = 'Đã có (tự gắn)'; b.disabled = true; } }
-    else if(lock){ b.textContent = `Mở khóa ở Level ${it.lvl}`; b.disabled = true; }
+    else if(lock){ b.textContent = `Mở khoá ở Level ${it.lvl}`; b.disabled = true; }
     else { b.textContent = `Mua $${it.price.toLocaleString('vi')}`; b.className = 'primary'; b.disabled = PROF.money < it.price; b.onclick = () => buy(it); }
     c.appendChild(b); g.appendChild(c); v16Card(c, cv, it); todo.push([cv, it]);
   });

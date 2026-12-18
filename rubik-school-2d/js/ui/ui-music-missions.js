@@ -287,7 +287,7 @@ IDB.get().then(v => { if(v && v.blob) setSong(v.name, v.blob, true); });
 const MISSIONS = [
   {id:'fish3', t:'Câu được 3 con cá', goal:3},
   {id:'squid', t:'Câu được một con mực vào ban đêm'},
-  {id:'chess', t:'Chơi xong một ván cờ vua (chiếu hết hoặc hòa)'},
+  {id:'chess', t:'Chơi xong một ván cờ vua (chiếu hết hoặc hoà)'},
   {id:'chessai', t:'Thắng máy một ván cờ'},
   {id:'rubik', t:'Giải xong khối Rubik sau khi xáo trộn'},
   {id:'whale', t:'Tìm thấy cá voi ngoài khơi (đưa camera lại gần)'},

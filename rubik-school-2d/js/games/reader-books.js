@@ -24,24 +24,24 @@ Khi ngựa sắt, roi sắt, áo giáp sắt được mang đến, Gióng vươn
 Roi sắt gãy, Gióng nhổ những cụm tre bên đường quật vào giặc. Giặc tan vỡ, chạy tán loạn. Đánh tan giặc, Gióng cưỡi ngựa lên đỉnh núi Sóc, cởi áo giáp để lại rồi cả người lẫn ngựa bay về trời.
 Vua nhớ công ơn, phong là Phù Đổng Thiên Vương. Đến nay vẫn còn làng Phù Đổng và lễ hội Gióng hằng năm.
 Bài học: Khi Tổ quốc cần, mỗi người đều có thể trở nên mạnh mẽ. Sức mạnh của Gióng là sức mạnh của cả làng góp gạo nuôi lớn.`],
-['Sơn Tinh, Thủy Tinh', `Vua Hùng Vương thứ mười tám có người con gái tên là Mị Nương, người đẹp như hoa, tính nết hiền dịu. Vua muốn kén cho con một người chồng thật xứng đáng.
-Một hôm, có hai chàng trai đến cầu hôn. Một người ở vùng núi Tản Viên, tên là Sơn Tinh, có tài vẫy tay về phía đông thì phía đông nổi cồn bãi, vẫy tay về phía tây thì phía tây mọc lên từng dãy núi đồi. Người kia ở miền biển, tên là Thủy Tinh, gọi gió gió đến, hô mưa mưa về.
+['Sơn Tinh, Thuỷ Tinh', `Vua Hùng Vương thứ mười tám có người con gái tên là Mị Nương, người đẹp như hoa, tính nết hiền dịu. Vua muốn kén cho con một người chồng thật xứng đáng.
+Một hôm, có hai chàng trai đến cầu hôn. Một người ở vùng núi Tản Viên, tên là Sơn Tinh, có tài vẫy tay về phía đông thì phía đông nổi cồn bãi, vẫy tay về phía tây thì phía tây mọc lên từng dãy núi đồi. Người kia ở miền biển, tên là Thuỷ Tinh, gọi gió gió đến, hô mưa mưa về.
 Vua băn khoăn không biết chọn ai, bèn ra điều kiện: "Ngày mai, ai đem sính lễ đến trước gồm một trăm ván cơm nếp, hai trăm nệp bánh chưng, voi chín ngà, gà chín cựa, ngựa chín hồng mao, thì ta gả con gái cho."
-Sáng hôm sau, Sơn Tinh đến trước, đem đủ lễ vật và rước Mị Nương về núi. Thủy Tinh đến sau, không lấy được vợ, nổi giận đùng đùng, hô mưa gọi gió, dâng nước sông cuồn cuộn đánh Sơn Tinh.
-Nước ngập ruộng đồng, nhà cửa. Sơn Tinh không hề nao núng, dùng phép bốc từng quả đồi, dời từng dãy núi chặn dòng nước lũ. Nước dâng cao bao nhiêu, đồi núi cao lên bấy nhiêu. Cuối cùng Thủy Tinh kiệt sức phải rút quân.
-Từ đó, năm nào Thủy Tinh cũng dâng nước đánh Sơn Tinh, gây ra lũ lụt, nhưng lần nào cũng thua.
+Sáng hôm sau, Sơn Tinh đến trước, đem đủ lễ vật và rước Mị Nương về núi. Thuỷ Tinh đến sau, không lấy được vợ, nổi giận đùng đùng, hô mưa gọi gió, dâng nước sông cuồn cuộn đánh Sơn Tinh.
+Nước ngập ruộng đồng, nhà cửa. Sơn Tinh không hề nao núng, dùng phép bốc từng quả đồi, dời từng dãy núi chặn dòng nước lũ. Nước dâng cao bao nhiêu, đồi núi cao lên bấy nhiêu. Cuối cùng Thuỷ Tinh kiệt sức phải rút quân.
+Từ đó, năm nào Thuỷ Tinh cũng dâng nước đánh Sơn Tinh, gây ra lũ lụt, nhưng lần nào cũng thua.
 Bài học: Truyện giải thích hiện tượng lũ lụt hằng năm và ca ngợi ý chí bền bỉ, đoàn kết của ông cha ta trong việc chống thiên tai.`],
 ['Sự tích Hồ Gươm', `Hồi giặc Minh đô hộ nước ta, chúng làm nhiều điều bạo ngược. Ở vùng Lam Sơn, nghĩa quân nổi dậy chống giặc nhưng còn yếu, thường bị thua.
-Ở Thanh Hóa có người đánh cá tên là Lê Thận. Một đêm, chàng thả lưới, kéo lên thấy một thanh sắt. Ba lần thả lưới, ba lần thanh sắt ấy đều vào lưới. Chàng mang về nhà, thắp đèn soi thì thấy đó là một lưỡi gươm, có khắc hai chữ "Thuận Thiên", nghĩa là thuận theo ý trời.
+Ở Thanh Hoá có người đánh cá tên là Lê Thận. Một đêm, chàng thả lưới, kéo lên thấy một thanh sắt. Ba lần thả lưới, ba lần thanh sắt ấy đều vào lưới. Chàng mang về nhà, thắp đèn soi thì thấy đó là một lưỡi gươm, có khắc hai chữ "Thuận Thiên", nghĩa là thuận theo ý trời.
 Về sau, Lê Thận gia nhập nghĩa quân. Một lần, chủ tướng Lê Lợi đến nhà Lê Thận, thấy lưỡi gươm tự nhiên sáng rực lên. Lại một lần khác, Lê Lợi bị giặc đuổi, chạy vào rừng thấy chuôi gươm nạm ngọc sáng lấp lánh trên ngọn cây đa. Đem lưỡi gươm tra vào chuôi thì vừa như in.
 Từ khi có gươm thần, nghĩa quân đánh đâu thắng đó, cuối cùng đuổi sạch giặc ra khỏi bờ cõi. Lê Lợi lên ngôi vua.
 Một năm sau, vua cưỡi thuyền rồng dạo quanh hồ Tả Vọng. Bỗng một con Rùa Vàng lớn nổi lên mặt nước, nói: "Xin bệ hạ hoàn gươm lại cho Long Quân!" Vua hiểu ý, nâng gươm trao lại. Rùa ngậm lấy gươm rồi lặn xuống đáy hồ.
 Từ đó, hồ Tả Vọng được gọi là hồ Hoàn Kiếm, tức Hồ Gươm, ở giữa lòng Hà Nội ngày nay.
-Bài học: Sức mạnh đến từ chính nghĩa và lòng dân. Khi đất nước đã yên bình, ta trân trọng hòa bình và không dùng vũ lực nữa.`],
+Bài học: Sức mạnh đến từ chính nghĩa và lòng dân. Khi đất nước đã yên bình, ta trân trọng hoà bình và không dùng vũ lực nữa.`],
 ['Tấm Cám', `Ngày xưa có hai chị em cùng cha khác mẹ, chị tên là Tấm, em tên là Cám. Mẹ Tấm mất sớm, ít lâu sau cha cũng qua đời. Tấm ở với dì ghẻ là mẹ Cám, phải làm lụng vất vả suốt ngày, còn Cám thì được nuông chiều.
 Một hôm, dì ghẻ cho hai chị em đi bắt tép, hứa ai bắt được nhiều sẽ thưởng yếm đỏ. Tấm chăm chỉ bắt được đầy giỏ, còn Cám mải chơi. Cám lừa chị: "Chị Tấm ơi, đầu chị lấm, chị hụp cho sâu kẻo về mẹ mắng." Tấm tin lời, lên bờ thì Cám đã trút hết tép vào giỏ mình. Tấm ngồi khóc. Bụt hiện lên, bảo Tấm nuôi con cá bống còn sót lại.
 Mẹ con Cám lén giết bống. Bụt lại bảo Tấm nhặt xương bống bỏ vào bốn cái lọ chôn ở bốn chân giường. Đến ngày hội, Tấm được Bụt giúp có quần áo đẹp, giày thêu, ngựa đi trẩy hội. Tấm đánh rơi một chiếc giày. Nhà vua nhặt được, cho thử, chỉ chân Tấm vừa. Tấm trở thành hoàng hậu.
-Mẹ con Cám ghen ghét, nhiều lần hãm hại Tấm. Tấm hóa thành chim vàng anh, thành cây xoan đào, thành khung cửi, rồi thành quả thị thơm. Một bà cụ hàng nước nhặt được quả thị. Từ quả thị, Tấm bước ra giúp bà dọn nhà, nấu cơm.
+Mẹ con Cám ghen ghét, nhiều lần hãm hại Tấm. Tấm hoá thành chim vàng anh, thành cây xoan đào, thành khung cửi, rồi thành quả thị thơm. Một bà cụ hàng nước nhặt được quả thị. Từ quả thị, Tấm bước ra giúp bà dọn nhà, nấu cơm.
 Một lần vua đi qua quán, ăn miếng trầu têm cánh phượng giống hệt của Tấm, nhận ra vợ mình. Tấm trở về cung, sống hạnh phúc.
 Bài học: Người hiền lành, chăm chỉ dù gặp nhiều gian nan cuối cùng sẽ được hạnh phúc. "Ở hiền gặp lành".`],
 ['Cây khế', `Ngày xưa có hai anh em mồ côi cha mẹ. Khi lớn lên, người anh tham lam lấy hết nhà cửa ruộng vườn, chỉ chia cho em một túp lều nhỏ và một cây khế.
@@ -59,9 +59,9 @@ Bài học: Đừng đánh giá người khác qua vẻ bề ngoài. Tấm lòng
 ['Thạch Sanh', `Thạch Sanh là con của một gia đình nghèo, cha mẹ mất sớm, sống một mình dưới gốc đa, chỉ có cái rìu để kiếm củi. Chàng được thiên thần dạy cho đủ các môn võ nghệ và phép thần thông.
 Một hôm, Lý Thông, một gã bán rượu gian xảo, thấy Thạch Sanh khỏe mạnh bèn kết nghĩa anh em để lợi dụng. Trong vùng có con chằn tinh ăn thịt người, mỗi năm dân làng phải nộp một người. Đến lượt Lý Thông, hắn lừa Thạch Sanh đi thế.
 Thạch Sanh dũng cảm giết được chằn tinh. Lý Thông cướp công, đem đầu chằn tinh dâng vua và được phong quan. Sau đó, Thạch Sanh còn bắn đại bàng, xuống hang cứu công chúa. Lý Thông lại lấp cửa hang để cướp công lần nữa.
-Thạch Sanh ở dưới hang cứu được thái tử con vua Thủy Tề, được tặng cây đàn thần. Về sau chàng bị vu oan, phải ngồi tù. Trong ngục, chàng gảy đàn, tiếng đàn nói lên nỗi oan khuất. Công chúa nghe tiếng đàn liền khỏi bệnh câm. Sự thật được làm sáng tỏ.
+Thạch Sanh ở dưới hang cứu được thái tử con vua Thuỷ Tề, được tặng cây đàn thần. Về sau chàng bị vu oan, phải ngồi tù. Trong ngục, chàng gảy đàn, tiếng đàn nói lên nỗi oan khuất. Công chúa nghe tiếng đàn liền khỏi bệnh câm. Sự thật được làm sáng tỏ.
 Thạch Sanh tha tội cho mẹ con Lý Thông, nhưng trên đường về chúng bị sét đánh chết. Khi quân mười tám nước kéo đến đánh, Thạch Sanh gảy đàn làm quân giặc bủn rủn, rồi mời chúng ăn niêu cơm thần ăn mãi không hết. Quân giặc cảm phục, kéo nhau về nước.
-Bài học: Người thật thà, dũng cảm, nhân hậu sẽ chiến thắng. Lòng bao dung và yêu hòa bình có sức mạnh hơn cả vũ khí.`],
+Bài học: Người thật thà, dũng cảm, nhân hậu sẽ chiến thắng. Lòng bao dung và yêu hoà bình có sức mạnh hơn cả vũ khí.`],
 ['Sự tích cây vú sữa', `Ngày xưa có một cậu bé ham chơi. Một lần bị mẹ mắng, cậu bỏ nhà ra đi. Mẹ cậu ở nhà cứ mòn mỏi đứng ở cổng chờ con.
 Cậu bé đi la cà khắp nơi, ham vui mà quên cả đường về. Một hôm, vừa đói vừa rét, lại bị trẻ lớn hơn đánh, cậu mới nhớ đến mẹ và vội tìm đường về nhà.
 Về đến nơi, ngôi nhà vẫn như cũ nhưng không thấy mẹ đâu. Cậu khản tiếng gọi mẹ rồi ôm lấy một cây xanh trong vườn mà khóc. Kỳ lạ thay, cây xanh bỗng run rẩy. Từ các cành lá, những đài hoa bé tí trổ ra, nở trắng như mây. Hoa rụng, quả xuất hiện, lớn nhanh, da căng mịn, xanh óng ánh.
@@ -99,7 +99,7 @@ Anh Khoai đọc "Khắc xuất!" giải thoát cho lão, rồi cưới cô con 
 Bài học: Người thật thà, chăm chỉ sẽ được giúp đỡ. Đã hứa thì phải giữ lời.`],
 ['Sự tích trầu cau', `Ngày xưa có hai anh em sinh đôi giống nhau như đúc, người anh tên Tân, người em tên Lang. Cha mẹ mất sớm, hai anh em thương yêu nhau, cùng theo học một thầy đồ.
 Thầy có người con gái xinh đẹp, nết na, đem lòng yêu người anh. Hai người nên vợ nên chồng. Người em vẫn sống chung nhà, nhưng từ khi anh có vợ, anh không còn quấn quýt với em như trước. Người em buồn, bỏ nhà ra đi.
-Đi mãi, đến bờ một con sông lớn, không có thuyền qua, người em ngồi khóc rồi hóa thành một tảng đá vôi. Người anh đi tìm em, đến bên tảng đá thì quá mệt, ngồi tựa vào đá rồi hóa thành một cây cau. Người vợ đi tìm chồng, đến đó cũng ôm cây cau mà khóc, hóa thành một cây trầu leo quấn quanh thân cau.
+Đi mãi, đến bờ một con sông lớn, không có thuyền qua, người em ngồi khóc rồi hoá thành một tảng đá vôi. Người anh đi tìm em, đến bên tảng đá thì quá mệt, ngồi tựa vào đá rồi hoá thành một cây cau. Người vợ đi tìm chồng, đến đó cũng ôm cây cau mà khóc, hoá thành một cây trầu leo quấn quanh thân cau.
 Vua Hùng đi qua, nghe chuyện cảm động, sai người lấy lá trầu, quả cau và vôi nhai thử thì thấy thơm cay, nhổ ra nước đỏ như máu. Vua truyền dân gian lấy trầu cau làm lễ vật trong cưới hỏi.
 Từ đó có câu "miếng trầu là đầu câu chuyện", tượng trưng cho tình nghĩa vợ chồng, anh em gắn bó.
 Bài học: Tình anh em, vợ chồng thắm thiết là điều quý giá. Hãy luôn quan tâm, sẻ chia với những người thân yêu.`]
@@ -117,7 +117,7 @@ Bài học: Đừng coi thường người nhỏ bé. Lòng tốt hôm nay có t
 Bài học: Người hay nói dối, khi nói thật cũng không ai tin. Hãy luôn trung thực.`],
 ['Con quạ thông minh', `Một con quạ khát nước, tìm mãi mới thấy một cái bình có chút nước dưới đáy. Cổ bình cao, quạ thò mỏ vào không tới. Quạ nghĩ một lúc rồi gắp từng viên sỏi nhỏ thả vào bình. Nước dâng lên dần, dâng lên dần, và quạ uống được nước.
 Bài học: Gặp khó khăn đừng nản lòng. Bình tĩnh suy nghĩ sẽ tìm ra cách giải quyết.`],
-['Gió và Mặt Trời', `Gió và Mặt Trời tranh cãi xem ai mạnh hơn. Thấy một người đi đường mặc áo khoác, hai bên thi xem ai làm người ấy cởi áo trước. Gió thổi thật mạnh, nhưng gió càng thổi, người ấy càng giữ chặt áo. Đến lượt Mặt Trời, Mặt Trời tỏa nắng ấm áp dịu dàng. Người đi đường thấy nóng, liền tự cởi áo ra.
+['Gió và Mặt Trời', `Gió và Mặt Trời tranh cãi xem ai mạnh hơn. Thấy một người đi đường mặc áo khoác, hai bên thi xem ai làm người ấy cởi áo trước. Gió thổi thật mạnh, nhưng gió càng thổi, người ấy càng giữ chặt áo. Đến lượt Mặt Trời, Mặt Trời toả nắng ấm áp dịu dàng. Người đi đường thấy nóng, liền tự cởi áo ra.
 Bài học: Sự dịu dàng, ấm áp có sức mạnh hơn sự ép buộc, giận dữ.`],
 ['Bó đũa', `Có một người cha có mấy người con hay cãi nhau. Ông gọi các con lại, đưa ra một bó đũa và bảo: "Đứa nào bẻ gãy được bó đũa này, cha thưởng." Lần lượt từng người dùng hết sức mà không bẻ được. Người cha tháo bó đũa ra, bẻ từng chiếc một cách dễ dàng. Ông nói: "Các con thấy chưa, chia lẻ ra thì yếu, hợp lại thì mạnh. Anh em phải biết thương yêu, đùm bọc nhau."
 Bài học: Đoàn kết tạo nên sức mạnh.`],
@@ -160,7 +160,7 @@ MƯỜI LỜI DẠY NHỎ (theo tinh thần Kinh Pháp Cú)
 2. Hận thù không thể dập tắt hận thù; chỉ có tình thương mới dập tắt được hận thù.
 3. Thắng ngàn quân không bằng tự thắng chính mình.
 4. Đừng làm điều ác, hãy làm điều lành, giữ tâm ý trong sạch.
-5. Lấy hiền hòa thắng giận dữ, lấy điều thiện thắng điều ác, lấy rộng lượng thắng keo kiệt, lấy chân thật thắng dối trá.
+5. Lấy hiền hoà thắng giận dữ, lấy điều thiện thắng điều ác, lấy rộng lượng thắng keo kiệt, lấy chân thật thắng dối trá.
 6. Nước nhỏ giọt mãi cũng đầy bình; mỗi ngày làm một việc tốt nhỏ, lòng ta sẽ tràn đầy an vui.
 7. Như tảng đá vững vàng trước gió, người trí không dao động trước lời khen chê.
 8. Sức khỏe là món lợi lớn nhất, biết đủ là tài sản lớn nhất.
@@ -196,7 +196,7 @@ Lời dạy: Việc tốt nhỏ bé hôm nay sẽ lớn lên thành điều tuy�
 MƯỜI LỜI DẠY NHỎ (trích ý Kinh Thánh)
 1. Hãy yêu người lân cận như chính mình. (Mc 12,31)
 2. Tất cả những gì anh em muốn người ta làm cho mình, thì chính anh em cũng hãy làm cho người ta. (Mt 7,12)
-3. Phúc cho ai xây dựng hòa bình. (Mt 5,9)
+3. Phúc cho ai xây dựng hoà bình. (Mt 5,9)
 4. Phúc cho những ai hiền lành. (Mt 5,5)
 5. Anh em là ánh sáng cho trần gian; hãy để ánh sáng ấy chiếu qua những việc tốt anh em làm. (Mt 5,14-16)
 6. Hãy xin thì sẽ được, hãy tìm thì sẽ thấy, hãy gõ cửa thì sẽ mở cho. (Mt 7,7)
@@ -261,7 +261,7 @@ BÀI 18. HIẾU THẢO
 "Công cha như núi Thái Sơn, nghĩa mẹ như nước trong nguồn chảy ra." Hôm nay hãy ôm cha mẹ và nói lời cảm ơn.
 
 BÀI 19. HÒA BÌNH
-Hòa bình bắt đầu từ một nụ cười. Khi bạn cãi nhau, hãy là người nói lời làm lành trước.
+Hoà bình bắt đầu từ một nụ cười. Khi bạn cãi nhau, hãy là người nói lời làm lành trước.
 
 BÀI 20. ÁNH SÁNG TRONG EM
 Mỗi em là một ngọn đèn nhỏ. Mỗi việc tốt em làm là một tia sáng. Hãy để ánh sáng ấy chiếu tới mọi người xung quanh.`]
@@ -276,13 +276,13 @@ const MENTORS = {
   fish:['Ông lão đánh cá', 'Biển cả cho ta cá, ta trả lại biển sự biết ơn. Câu vừa đủ, thả cá nhỏ về, kiên nhẫn chờ đợi.', 'Biết đủ là tài sản lớn nhất.', 'Kinh Pháp Cú, câu 204'],
   market:['Bác Thương Gia', 'Buôn bán thật thà, cân đủ giá đúng. Chữ tín quý hơn vàng.', 'Tất cả những gì anh em muốn người ta làm cho mình, thì chính anh em cũng hãy làm cho người ta.', 'Phúc Âm Mátthêu 7,12'],
   farm:['Bác Nông Dân', 'Chăm cây như chăm người thân, cho thú ăn như cho bạn ăn. Mùa gặt chỉ đến với người kiên trì.', 'Ăn quả nhớ kẻ trồng cây.', 'Tục ngữ Việt Nam'],
-  music:['Cô Âm Nhạc', 'Âm nhạc là khi những nốt khác nhau cùng hòa vào nhau. Con người cũng vậy.', 'Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.', 'Ca dao Việt Nam'],
-  play:['Trọng tài Hòa Bình', 'Chơi đẹp, bắt tay sau trận đấu, vui cho bạn khi bạn thắng.', 'Phúc cho ai xây dựng hòa bình.', 'Phúc Âm Mátthêu 5,9'],
+  music:['Cô Âm Nhạc', 'Âm nhạc là khi những nốt khác nhau cùng hoà vào nhau. Con người cũng vậy.', 'Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.', 'Ca dao Việt Nam'],
+  play:['Trọng tài Hoà Bình', 'Chơi đẹp, bắt tay sau trận đấu, vui cho bạn khi bạn thắng.', 'Phúc cho ai xây dựng hoà bình.', 'Phúc Âm Mátthêu 5,9'],
   light:['Người Thầy Ánh Sáng', 'Mỗi em là một ngọn đèn nhỏ. Hôm nay hãy làm một việc tốt để thắp sáng thế giới.', 'Anh em là ánh sáng cho trần gian.', 'Phúc Âm Mátthêu 5,14']
 };
 const WISDOM_DAILY = [
   ['Hận thù không thể dập tắt hận thù; chỉ có tình thương mới dập tắt được hận thù.', 'Kinh Pháp Cú, câu 5'], ['Hãy yêu người lân cận như chính mình.', 'Phúc Âm Máccô 12,31'],
-  ['Lấy hiền hòa thắng giận dữ, lấy điều thiện thắng điều ác, lấy chân thật thắng dối trá.', 'Kinh Pháp Cú, câu 223'], ['Hãy xin thì sẽ được, hãy tìm thì sẽ thấy, hãy gõ cửa thì sẽ mở cho.', 'Phúc Âm Mátthêu 7,7'],
+  ['Lấy hiền hoà thắng giận dữ, lấy điều thiện thắng điều ác, lấy chân thật thắng dối trá.', 'Kinh Pháp Cú, câu 223'], ['Hãy xin thì sẽ được, hãy tìm thì sẽ thấy, hãy gõ cửa thì sẽ mở cho.', 'Phúc Âm Mátthêu 7,7'],
   ['Đừng làm điều ác, hãy làm điều lành, giữ tâm ý trong sạch.', 'Kinh Pháp Cú, câu 183'], ['Hãy tha thứ, và anh em sẽ được tha thứ.', 'Phúc Âm Luca 6,37'],
   ['Uống nước nhớ nguồn.', 'Tục ngữ Việt Nam'], ['Thương người như thể thương thân.', 'Tục ngữ Việt Nam'], ['Thất bại là mẹ thành công.', 'Tục ngữ Việt Nam'],
   ['Nước nhỏ giọt mãi cũng đầy bình; mỗi ngày một việc tốt nhỏ, lòng ta sẽ tràn đầy an vui.', 'Theo Kinh Pháp Cú, câu 122'], ['Phúc cho những ai hiền lành.', 'Phúc Âm Mátthêu 5,5'],

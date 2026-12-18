@@ -1,5 +1,5 @@
 // ================= v70s · CỐT TRUYỆN 1/3: dữ liệu — "Bí mật Khối Rubik Ánh Sáng" (6 chương, 27 nhiệm vụ) =================
-// Truyện gốc, ấm áp, không vũ khí/bạo lực: Khối Rubik Ánh Sáng trên Tượng đài mất 6 màu sau đêm gió lớn.
+// Truyện gốc, ấm áp, không vũ khí/bạo lực: Khối Rubik Ánh Sáng trên Tượng đài mất 6 màu sau khi làn sương xám phủ xuống.
 // Rubi — khối lập phương tí hon biết nói — cùng em đi khắp đảo, giúp mọi người và học điều hay để tìm lại 6 Mảnh Sáng.
 // Nhiệm vụ: go = đi tới nơi (tự mở hội thoại, có thể kèm câu đố) · do = làm một hoạt động có sẵn (khớp sự kiện ev) · quiz = câu đố tại chỗ.
 // at = nơi dẫn đường (id khu V46 hoặc 'tree' / 'tech' / 'airport'); who = người nói (rubi, me, ha, id thầy cô v62k).
@@ -12,16 +12,16 @@ const V70S_PEOPLE = {
 const V70S_CH = [
   {id:'c1', col:'#f4f4f4', shard:'Trắng', gift:'Tri thức', ic:'⬜', name:'Ngày đầu đến trường', zone:'rubikpark',
     title:'🎒 Học trò Ánh Sáng', decor:'d|bookshelf|bacau|trang', cash:20, exp:120,
-    open:[['rubi', 'Đêm qua có một cơn gió lớn thổi qua đảo Rubik… Sáng nay Khối Rubik Ánh Sáng trên Tượng đài bỗng phai hết màu!'], ['rubi', 'Ra Tượng đài gặp mình nhé — mình là Rubi, mình sẽ kể em nghe mọi chuyện.']],
+    open:[['rubi', 'Một làn sương xám vừa ôm lấy Khối Rubik Ánh Sáng trên Tượng đài. Sáng nay Khối phai hết màu rồi!'], ['rubi', 'Ra Tượng đài gặp mình nhé — mình là Rubi, mình sẽ kể em nghe mọi chuyện.']],
     end:[['rubi', 'Mảnh Sáng Trắng đây rồi! Màu trắng là màu của trang vở mới — của tri thức.'], ['ha', 'Giỏi quá! Mình là Hà Quân, mình mở câu lạc bộ Rubik ở trường. Mình đi cùng các bạn tìm mảnh tiếp theo nhé!'], ['rubi', 'Mảnh kế tiếp màu Xanh lá… mình nghe thấy tiếng hát từ phía vườn hoa đấy!']],
     q:[
       {id:'c1a', type:'go', at:'rubikpark', who:'rubi', t:'Gặp Rubi ở Tượng đài Rubik', d:'Đi theo dấu chân tới Tượng đài Rubik.',
-        say:[['rubi', 'Xin chào! Mình là Rubi, một mẩu nhỏ của Khối Rubik Ánh Sáng.'], ['rubi', 'Khối Ánh Sáng giữ cho đảo mình luôn vui và ấm. Gió lớn đêm qua đã thổi 6 Mảnh Sáng bay khắp nơi.'], ['me', 'Vậy mình phải đi tìm lại sao?'], ['rubi', 'Đúng rồi! Mỗi mảnh trốn ở nơi có người cần giúp và có điều hay để học. Mình bắt đầu ở Lớp Rubik nhé!']]},
+        say:[['rubi', 'Xin chào! Mình là Rubi, một mẩu nhỏ của Khối Rubik Ánh Sáng.'], ['rubi', 'Khối Ánh Sáng giữ cho đảo mình luôn vui và ấm. Làn sương xám đã làm Khối vỡ, 6 Mảnh Sáng bay khắp nơi.'], ['me', 'Vậy mình phải đi tìm lại sao?'], ['rubi', 'Đúng rồi! Mỗi mảnh trốn ở nơi có người cần giúp và có điều hay để học. Mình bắt đầu ở Lớp Rubik nhé!']]},
       {id:'c1b', type:'go', at:'rubik', who:'toan', t:'Gặp Cô Phi Lam ở Lớp Rubik', d:'Cô Phi Lam có một câu hỏi về con số vàng.',
         say:[['toan', 'Chào em! Rubi kể cô nghe rồi. Mảnh Sáng thích những bạn biết quan sát.'], ['toan', 'Trong cánh hoa, vỏ ốc, cả Tháp Rubik đều có một con số đặc biệt. Em đoán thử nhé!']],
         quiz:[{q:'Tỷ lệ vàng φ (phi) xấp xỉ bằng bao nhiêu?', a:['1,618', '3,14', '2,5'], k:0, why:'φ ≈ 1,618 — chiều dài chia chiều rộng của hình chữ nhật vàng.'}]},
       {id:'c1c', type:'do', at:'library', who:'van', t:'Mở Thư viện Tri Thức', d:'Vào thư viện và mở kệ sách (hoặc chọn 📚 Thư viện trong Menu).', ev:/^m:library$/,
-        say:[['van', 'Thầy là Nghiên Văn. Sách là chiếc chìa khoá mở mọi cánh cửa đấy em!'], ['rubi', 'Ồ, trong thư viện có ánh sáng trắng le lói… Mảnh Sáng đang ở gần!']]},
+        say:[['van', 'Thầy là Nghiên Văn. Em cứ lấy sách xuống đọc thử, đọc chậm cũng được.'], ['rubi', 'Ồ, trong thư viện có ánh sáng trắng le lói… Mảnh Sáng đang ở gần!']]},
       {id:'c1d', type:'do', at:'academy', who:'rubi', t:'Chơi một trò chơi trí tuệ', d:'Lật thẻ nhớ, Sudoku, Toán nhanh, Rubik 3D hoặc cờ — trò nào cũng được.',
         ev:/^m:(memory|sudoku|math|rubik|rubiklab|rubikcoach|go|oaq|chess)$|^r:(Giải|Thắng cờ|Chơi xong một ván|Lật thẻ)/,
         say:[['rubi', 'Đầu óc em sáng quá! Mảnh Sáng vừa nháy một cái ở Khu điểm danh kìa!']]},

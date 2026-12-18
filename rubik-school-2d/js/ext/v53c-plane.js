@@ -1,5 +1,5 @@
 // ================= v53c · THÀNH PHỐ AN TOÀN 5/6: máy bay bay ra khắp biển + sự cố động cơ bốc khói (luôn an toàn, dạy kỹ năng xử lý) =================
-// Bọc v51pTick (không sửa file v51p). Bước xử lý: 😌 bình tĩnh → ⬇️ giảm ga → 🧯 bình chữa cháy → 🛬 hạ cánh khẩn cấp (đường băng gần nhất / mặt nước với thủy phi cơ).
+// Bọc v51pTick (không sửa file v51p). Bước xử lý: 😌 bình tĩnh → ⬇️ giảm ga → 🧯 bình chữa cháy → 🛬 hạ cánh khẩn cấp (đường băng gần nhất / mặt nước với thuỷ phi cơ).
 const V53C_EMSTEP = [
   {ic:'⬇️', vi:'Giảm ga', how:'Kéo cần GA xuống dưới một nửa (hoặc bấm nút).', btn:'⬇️ Giảm ga'},
   {ic:'🧯', vi:'Bật bình chữa cháy động cơ', how:'Bấm nút đỏ để phun bọt dập lửa trong động cơ.', btn:'🧯 Phun bình chữa cháy'},
@@ -21,9 +21,9 @@ function v53cEmStart(){
 function v53cEmEnd(ok){
   const E = V53C.em; if(!E) return; V53C.em = null; document.body.classList.remove('v53cEmOn'); const u = document.getElementById('v53cEm'); if(u) u.hidden = true;
   if(!ok) return; const P = V51P.P, r = v53cReward('em', .9, 'Xử lý sự cố bình tĩnh'); v53cSnd('win');
-  // xe cứu hỏa tới làm mát động cơ nếu đáp ở sân bay chính
+  // xe cứu hoả tới làm mát động cơ nếu đáp ở sân bay chính
   if(P && Math.hypot(P.x - V46L.CX, P.y - V46L.CY) < V46L.ISLAND){ const f = v53cFireAt('plane', P.x, P.y); f.hp = .5; v53cDispatch(f); }
-  v51pMsg('✅ An toàn rồi! Không ai bị thương. 🚒 Xe cứu hỏa tới kiểm tra động cơ.', 5);
+  v51pMsg('✅ An toàn rồi! Không ai bị thương. 🚒 Xe cứu hoả tới kiểm tra động cơ.', 5);
   v53cPanel('done', {ic:'🎖️', t:'Bạn đã hạ cánh an toàn!', r, lesson:'Khi gặp sự cố: 1) Bình tĩnh, hít thở sâu. 2) Làm theo hướng dẫn từng bước. 3) Báo cho đài kiểm soát ("Mayday!"). 4) Tới nơi an toàn gần nhất. Ở mặt đất cũng vậy: thấy khói hãy bình tĩnh, ra ngoài, gọi 114.'});
   setTimeout(() => v53cBadge('calm'), 400);
 }
@@ -61,7 +61,7 @@ function v53cEmUi(){
   if(!u){ u = document.createElement('div'); u.id = 'v53cEm'; u.innerHTML = '<div id="v53cEmV"></div><div class="v53cEmBox"><div class="v53cEmHd"><i id="v53cLamp"></i><b>Sự cố động cơ</b><span>😌 Bình tĩnh · làm từng bước</span></div><ol id="v53cEmL"></ol><button type="button" id="v53cEmB"></button></div>';
     st.appendChild(u); u.querySelector('#v53cEmB').onclick = () => v53cEmAct(); }
   const E = V53C.em; if(!E){ u.hidden = true; return; } u.hidden = false;
-  const steps = V53C_EMSTEP.map((s, i) => { let how = s.how; if(i === 2) how = E.water ? 'Thủy phi cơ: hạ cánh ngay trên mặt nước, giảm ga, kéo ↓ nhẹ.' : E.heli ? 'Trực thăng: đáp xuống bãi đất trống gần nhất.' : 'Theo mũi tên đỏ tới ' + (E.rwName || 'đường băng') + ', hạ nhẹ rồi dừng hẳn.';
+  const steps = V53C_EMSTEP.map((s, i) => { let how = s.how; if(i === 2) how = E.water ? 'Thuỷ phi cơ: hạ cánh ngay trên mặt nước, giảm ga, kéo ↓ nhẹ.' : E.heli ? 'Trực thăng: đáp xuống bãi đất trống gần nhất.' : 'Theo mũi tên đỏ tới ' + (E.rwName || 'đường băng') + ', hạ nhẹ rồi dừng hẳn.';
     return '<li class="' + (i < E.ph ? 'ok' : i === E.ph ? 'now' : '') + '"><b>' + (i < E.ph ? '✅' : s.ic) + ' ' + s.vi + '</b>' + (i === E.ph ? '<span>' + how + '</span>' : '') + '</li>'; }).join('');
   u.querySelector('#v53cEmL').innerHTML = steps; const b = u.querySelector('#v53cEmB'), t = (V53C_EMSTEP[E.ph] || {}).btn; b.textContent = t || ''; b.hidden = !t; b.className = E.ph === 1 ? 'red' : '';
 }

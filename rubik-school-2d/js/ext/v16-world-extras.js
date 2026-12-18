@@ -240,7 +240,7 @@ function msDraw(){
 }
 function v16DrawMissile(g, x, y, ang){ g.save(); g.translate(x, y); g.rotate(ang + Math.PI/2); g.fillStyle = '#eceff1'; g.fillRect(-9, -40, 18, 70); g.fillStyle = '#e53935'; g.beginPath(); g.moveTo(-9, -40); g.lineTo(9, -40); g.lineTo(0, -64); g.fill(); g.fillStyle = '#455a64'; g.beginPath(); g.moveTo(-9, 18); g.lineTo(-22, 34); g.lineTo(-9, 30); g.fill(); g.beginPath(); g.moveTo(9, 18); g.lineTo(22, 34); g.lineTo(9, 30); g.fill(); g.fillStyle = '#1565c0'; g.fillRect(-9, -18, 18, 6); g.restore(); }
 function msWin(){
-  $('#msFire').disabled = false; $('#msFire').textContent = 'Đợt hải tặc tiếp theo'; $('#msInfo').textContent = 'Tàu hải tặc đã chìm! Biển trường mình lại bình yên. Người lính giỏi nhất là người giữ hòa bình.';
+  $('#msFire').disabled = false; $('#msFire').textContent = 'Đợt hải tặc tiếp theo'; $('#msInfo').textContent = 'Tàu hải tặc đã chìm! Biển trường mình lại bình yên. Người lính giỏi nhất là người giữ hoà bình.';
   if(PROF) reward(20, 25, 'Bắn chìm tàu hải tặc'); try { mprog('pirate'); } catch(e){}
   if(typeof pirate !== 'undefined' && pirate){ ships = ships.filter(s => s !== pirate); pirate = null; log('sea', 'Tên lửa từ hầm ngầm đã bắn chìm tàu hải tặc. Biển yên bình trở lại!', 'hung'); }
 }
@@ -332,7 +332,7 @@ function gDraw(){ const c = $('#gCv'); if(!c || !PROF) return; const g = c.getCo
 
 // ---------- modal: telescope over the whole solar system ----------
 const SC = {run:false, focus:-1, seen:new Set(), t:0};
-const PLANETS = [['Sao Thủy', '#b0a89c', 3, 'Gần Mặt Trời nhất, một năm chỉ 88 ngày.'], ['Sao Kim', '#e8c27a', 5, 'Nóng nhất (~465°C) vì lớp khí CO₂ dày.'], ['Trái Đất', '#3d7bff', 5.4, 'Ngôi nhà xanh của chúng ta, có nước và sự sống.'], ['Sao Hỏa', '#d65a35', 4, 'Hành tinh đỏ, có núi lửa Olympus cao nhất hệ.'],
+const PLANETS = [['Sao Thuỷ', '#b0a89c', 3, 'Gần Mặt Trời nhất, một năm chỉ 88 ngày.'], ['Sao Kim', '#e8c27a', 5, 'Nóng nhất (~465°C) vì lớp khí CO₂ dày.'], ['Trái Đất', '#3d7bff', 5.4, 'Ngôi nhà xanh của chúng ta, có nước và sự sống.'], ['Sao Hoả', '#d65a35', 4, 'Hành tinh đỏ, có núi lửa Olympus cao nhất hệ.'],
   ['Sao Mộc', '#d9a066', 12, 'Lớn nhất, có Vết Đỏ Lớn là cơn bão khổng lồ.'], ['Sao Thổ', '#e6cf8f', 10, 'Vành đai băng đá tuyệt đẹp bao quanh.'], ['Sao Thiên Vương', '#8fd3e0', 7, 'Quay nghiêng gần 98°, như lăn trên quỹ đạo.'], ['Sao Hải Vương', '#3f5fd6', 7, 'Gió mạnh nhất hệ, tới 2.100 km/h.']];
 function openScope(){ showModal('mScope'); SC.focus = -1; if(!SC.run){ SC.run = true; requestAnimationFrame(scLoop); } }
 const scPos = i => { const r = 60 + i*48, a = SC.t*(.9/Math.sqrt(i + 1)) + i*1.3; return [450 + Math.cos(a)*r, 260 + Math.sin(a)*r*.42]; };

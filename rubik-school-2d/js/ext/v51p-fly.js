@@ -83,7 +83,7 @@ function v51pTick(dt){
   P.spin += dt*(6 + thr*40 + (pl.hover && !P.ground ? 30 : 0));
   const sky = V51P.mg && V51P.mg.id === 'sky', every = sky ? .03 : .06;
   if(P.alt > 12 && (P.spd > 40 || sky) && (P.emit -= dt) <= 0){ P.emit = every; v51pPuffAdd(P.x - Math.cos(P.hdg)*24, P.y - Math.sin(P.hdg)*24, P.alt, sky ? 26 : 2.2, sky); }
-  // bóng nước khi lướt nước (thủy phi cơ)
+  // bóng nước khi lướt nước (thuỷ phi cơ)
   if(P.ground && surf === 'water' && P.spd > 40 && Math.random() < dt*20) v51pPuffAdd(P.x - Math.cos(P.hdg)*20, P.y - Math.sin(P.hdg)*20, 0, .8, false);
   if(typeof v51pMgTick === 'function') v51pMgTick(dt);
   v51pSndTick();

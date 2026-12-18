@@ -136,7 +136,7 @@ function v51pPanel(kind){
     h += '❓ Cách lái máy bay</b><button type="button" class="v51pIb" data-a="x" aria-label="Đóng">✕</button></div><ul class="v51pHelp">' +
       '<li>📱 <b>Điện thoại:</b> chạm và kéo trên màn hình. Kéo ← → để rẽ, kéo ↑ để bay lên, kéo ↓ để hạ xuống.</li><li>⛽ Kéo <b>cần GA</b> bên phải lên để chạy nhanh, kéo xuống để chậm lại.</li>' +
       '<li>⌨️ <b>Máy tính:</b> ← → (A D) rẽ · ↑ ↓ (W S) lên/xuống · Space/E tăng ga · Q/X giảm ga · Esc thoát.</li><li>🛫 <b>Cất cánh:</b> đẩy ga hết, chạy trên đường băng, đủ nhanh thì kéo ↑.</li>' +
-      '<li>🛬 <b>Hạ cánh:</b> giảm ga, nhắm đường băng, hạ thật nhẹ. Hạ mềm được thưởng; hạ mạnh thì máy bay nảy lên an toàn.</li><li>🌊 Thủy phi cơ đậu được trên mặt nước. 🚁 Trực thăng lên thẳng và đậu mọi bãi đất.</li>' +
+      '<li>🛬 <b>Hạ cánh:</b> giảm ga, nhắm đường băng, hạ thật nhẹ. Hạ mềm được thưởng; hạ mạnh thì máy bay nảy lên an toàn.</li><li>🌊 Thuỷ phi cơ đậu được trên mặt nước. 🚁 Trực thăng lên thẳng và đậu mọi bãi đất.</li>' +
       '<li>🌀 Hạ cánh ở <b>Đảo Phép Thuật</b> để vào Học viện Phép thuật.</li></ul><div class="v51pFt"><button type="button" data-a="x">Đã hiểu</button></div>';
   } else if(kind === 'result'){
     const R = V51P.res; h += R.g.ic + ' ' + R.g.vi + '</b><button type="button" class="v51pIb" data-a="x" aria-label="Đóng">✕</button></div><div class="v51pRes"><div class="v51pStars">' + '★'.repeat(R.stars) + '<i>' + '★'.repeat(3 - R.stars) + '</i></div><p>' + R.line + '</p>' +

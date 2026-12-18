@@ -27,7 +27,7 @@ const V84A_ZONES = {
   basket:      {grp:'sport',  name:'Sân bóng rổ', desc:'Sân đấu năng động với cột rổ, bảng điểm và tiếng bóng nảy rộn ràng.'},
   patin:       {grp:'sport',  name:'Sân trượt patin', desc:'Vòng sân trượt tròn rực rỡ sắc màu để lướt nhẹ trên đôi giày patin.'},
   skate:       {grp:'sport',  name:'Sân trượt ván', desc:'Những con dốc, thanh ray và bức tường graffiti dành cho tín đồ trượt ván.'},
-  ski:         {grp:'sport',  name:'Đồi trượt tuyết', desc:'Dốc tuyết trắng xóa quanh năm cùng cáp treo, nhà gỗ ấm áp và lửa trại.'},
+  ski:         {grp:'sport',  name:'Đồi trượt tuyết', desc:'Dốc tuyết trắng xoá quanh năm cùng cáp treo, nhà gỗ ấm áp và lửa trại.'},
   bpad:        {grp:'sport',  name:'Khu khinh khí cầu', desc:'Bãi cất cánh rực rỡ sắc màu đưa bạn bay lên ngắm toàn cảnh hòn đảo từ trên cao.'},
   art:         {grp:'nature', name:'Góc họa sĩ', desc:'Giá vẽ giữa trời xanh, nơi lưu giữ những bức tranh và sắc màu sáng tạo.'},
   rubikpark:   {grp:'nature', name:'Tượng đài Rubik', desc:'Công viên trung tâm có đài phun nước, bồn hoa và tượng đài khối Rubik biểu tượng.'},
@@ -46,7 +46,7 @@ const V84A_ZONES = {
   playground:  {grp:'world',  name:'Sân chơi', desc:'Thiên đường tuổi thơ với cầu trượt, xích đu, bập bênh và hố cát.'},
   market:      {grp:'world',  name:'Chợ quê', desc:'Khu chợ nhộn nhịp sạp rau quả, bánh trái và đèn lồng thân thương.'},
   busstop:     {grp:'world',  name:'Trạm xe buýt', desc:'Điểm dừng chân gọn gàng với mái che, đồng hồ cột và bảng lịch trình.'},
-  culture:     {grp:'world',  name:'Khu văn hóa', desc:'Không gian mái ngói cổ truyền lưu giữ trống đại, cồng chiêng và lễ hội dân gian.'}
+  culture:     {grp:'world',  name:'Khu văn hoá', desc:'Không gian mái ngói cổ truyền lưu giữ trống đại, cồng chiêng và lễ hội dân gian.'}
 };
 
 const V84A = {filter:'all', modal:null, detailId:'', guest:null, hooked:false};
@@ -136,7 +136,7 @@ function v84aCollect(id){
     if(!hasProf){
       if(count === m){
         const msg = m === 32
-          ? `🏆 Đủ ${m}/${total} bưu thiếp! Mở khóa danh hiệu "Nhà thám hiểm". Đăng nhập để nhận thưởng $${coin}!`
+          ? `🏆 Đủ ${m}/${total} bưu thiếp! Mở khoá danh hiệu "Nhà thám hiểm". Đăng nhập để nhận thưởng $${coin}!`
           : `📮 Đạt mốc ${m} bưu thiếp (+$${coin})! Đăng nhập để nhận tiền thưởng.`;
         setTimeout(() => { try { if(typeof toast === 'function') toast(msg); } catch(e){} }, 424);
       }
@@ -382,7 +382,7 @@ function v84aRenderDetail(){
   }
   const ids = v84aZoneIds(), s = v84aState(), got = !!s.cards[id];
   const nm = v84aZoneName(id), idx = ids.indexOf(id) + 1;
-  const desc = got ? v84aZoneDesc(id) : 'Bạn chưa đặt chân tới khu vực này. Hãy khám phá trên đảo để mở khóa bưu thiếp!';
+  const desc = got ? v84aZoneDesc(id) : 'Bạn chưa đặt chân tới khu vực này. Hãy khám phá trên đảo để mở khoá bưu thiếp!';
   const dt = got ? 'Đã sưu tầm: ' + new Date(s.cards[id]).toLocaleString('vi-VN') : 'Chưa sưu tầm · Bưu thiếp #' + idx + '/' + ids.length;
   const pic = got ? `<img src="assets/art-v83/canh/${v84aEsc(id)}.jpg" alt="${v84aEsc(nm)}">` : v84aSilSvg();
   box.innerHTML = `

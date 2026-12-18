@@ -1,4 +1,4 @@
-// ================= v57p · MÁY BAY 1/2: SÂN BAY QUỐC TẾ RUBIK (4 đường băng, sân đỗ 12 ô, nhà ga, tháp, hangar, trực thăng, thủy phi cơ, máy bay NPC) =================
+// ================= v57p · MÁY BAY 1/2: SÂN BAY QUỐC TẾ RUBIK (4 đường băng, sân đỗ 12 ô, nhà ga, tháp, hangar, trực thăng, thuỷ phi cơ, máy bay NPC) =================
 // Đặt ở dải đất liền phía tây (giữa đường vành đai v52w và bờ biển) — vùng trống, kiểm tra không đè khu nào bằng v57pOverlap().
 // Mọi tên toàn cục có tiền tố v57p / V57P. Chỉ bọc (gán lại) hàm cũ.
 const V57P_PHI = 1.618033988749895;
@@ -37,7 +37,7 @@ function v57pBuild(){
   const ry = Y(10180), ringX = V46L.CX - Math.sqrt(Math.max(0, 7900*7900 - (ry - V46L.CY)**2)) - 52;   // dừng ngay mép đường vành đai
   A.road = [X(2880), ry, Math.max(X(3800), ringX), ry, 40];
   A.socks = [[X(1745), Y(11850)], [X(3705), Y(11850)]];
-  // cầu tàu thủy phi cơ: dò từ đường băng R1 sang tây tới mặt nước
+  // cầu tàu thuỷ phi cơ: dò từ đường băng R1 sang tây tới mặt nước
   const py = Y(11800); let cx = X(1750); for(let x = X(1750); x > X(-1200); x -= 20){ let s = 'land'; try { s = v51pSurface(x, py); } catch(e){} if(s === 'water'){ cx = x; break; } }
   A.dock = {x0:cx - 300, x1:X(1760), y:py, w:36, head:[cx - 300, py - 110, 60, 220], coast:cx};
   A.lane = cx - 650;
@@ -139,7 +139,7 @@ function v57pPaint(g, lo){
     if(!lo){ g.fillStyle = '#fff'; g.font = '900 62px Nunito, sans-serif'; g.fillText('H', p[0], p[1] + 3); } }
   // bồn nhiên liệu
   for(const p of A.tanks){ g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.arc(p[0] + 10, p[1] + 10, 46, 0, 7); g.fill(); g.fillStyle = '#eef0f3'; g.beginPath(); g.arc(p[0], p[1], 46, 0, 7); g.fill(); g.fillStyle = '#c9ced8'; g.beginPath(); g.arc(p[0] + 6, p[1] + 6, 30, 0, 7); g.fill(); }
-  // cầu tàu thủy phi cơ (ván gỗ)
+  // cầu tàu thuỷ phi cơ (ván gỗ)
   const D = A.dock; F('#8b5a2b', D.x0, D.y - D.w/2, D.x1 - D.x0, D.w); const hd = D.head; F('#8b5a2b', hd[0], hd[1], hd[2], hd[3]);
   if(!lo){ for(let x = D.x0; x < D.x1; x += 14) F('#6e4520', x, D.y - D.w/2, 2, D.w); for(let y = hd[1]; y < hd[1] + hd[3]; y += 14) F('#6e4520', hd[0], y, hd[2], 2); for(const y of [hd[1] + 30, hd[1] + hd[3] - 30]) F('#3b3b46', hd[0] - 6, y - 4, 8, 8); }
 }
@@ -198,7 +198,7 @@ function v57pNpcBuild(){
   const hp = A.heli[0], c3 = [[hp[0], hp[1], 0, 20, 22], [hp[0], hp[1], 220, 40, 0]];
   v57pArc(c3, X(2700), Y(11400), 1500, -Math.PI/2, Math.PI*1.5, 260, 260, 90, 14); c3.push([hp[0], hp[1], 220, 30, 2]);
   const p3 = v57pPath(c3);
-  // thủy phi cơ: cầu tàu → lướt nước → cất cánh → vòng ra biển → đáp nước → về cầu tàu
+  // thuỷ phi cơ: cầu tàu → lướt nước → cất cánh → vòng ra biển → đáp nước → về cầu tàu
   const dk = A.dock, lx = A.lane, c4 = [[dk.x0 - 40, dk.y, 0, 10, 18], [lx, dk.y - 300, 0, 40, 0], [lx, Y(10400), 0, 170, 0], [lx, Y(9500), 60, 220, 0]];
   v57pArc(c4, lx - 1300, Y(9500), 1300, 0, -Math.PI, 260, 380, 230, 7); c4.push([lx - 2600, Y(13200), 380, 230, 0]);
   v57pArc(c4, lx - 1300, Y(13200), 1300, Math.PI, 0, 360, 60, 210, 7); c4.push([lx, Y(12700), 0, 120, 0], [lx, dk.y + 200, 0, 30, 0]);

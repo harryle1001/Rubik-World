@@ -64,7 +64,7 @@
   v85Act({khu:'giantchess', vat:'ghe-bang', kieu:'ngoi', ray:[[.50, .58]], nhan:'Ngồi ghế xem đấu cờ'});
   v85Act({khu:'giantchess', vat:'vua-trang', kieu:'leo', ray:[[.50, .95], [.50, .42]], tuDinh:'ngoi', nhan:'Leo tượng Vua Trắng', loi:'Đứng trên quân Vua Trắng quan sát thế trận!'});
   v85Act({khu:'giantchess', vat:'vua-den', kieu:'leo', ray:[[.50, .95], [.50, .42]], tuDinh:'ngoi', nhan:'Leo tượng Vua Đen', loi:'Góc nhìn chiến lược từ phe Đen!'});
-  v85Act({khu:'giantchess', u:.58, v:.50, r:52, kieu:'ngam', nhan:'Đứng giữa bàn cờ khổng lồ', loi:'Cảm giác như đang hóa thân thành quân cờ thật!'});
+  v85Act({khu:'giantchess', u:.58, v:.50, r:52, kieu:'ngam', nhan:'Đứng giữa bàn cờ khổng lồ', loi:'Cảm giác như đang hoá thân thành quân cờ thật!'});
   v85Act({khu:'giantchess', u:.85, v:.88, r:40, kieu:'ngoi', nhan:'Ngồi nghỉ góc bàn cờ'});
 
   // --- 8. stadium (Sân vận động Olympic — tránh cửa HLV Hùng 0.50/1.03) ---

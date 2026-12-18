@@ -1,11 +1,11 @@
 // ================= v53c · THÀNH PHỐ AN TOÀN 1/6: lõi — vị trí khu, lưu, cài đặt, huy hiệu, âm thanh, sprite xe =================
-// Trạm cứu hỏa (114) · Đồn cảnh sát (113) · Tháp Rubik 81 (thiết kế gốc, tên riêng của game). Mọi tên toàn cục có tiền tố v53c / V53C.
+// Trạm cứu hoả (114) · Đồn cảnh sát (113) · Tháp Rubik 81 (thiết kế gốc, tên riêng của game). Mọi tên toàn cục có tiền tố v53c / V53C.
 // Khu vẽ thẳng trên đảo tròn v46 (toạ độ mới), lưu trong V46L.zones.* với cờ v53c để chế độ 🧩 Sắp xếp (v48) dời được; v46Build bỏ qua.
 const V53C_PHI = 1.618033988749895;
 const V53C_SEA = 11000;                       // máy bay bay được tới bán kính này (đảo 5200)
 // khung khu (tỷ lệ vàng): rộng W, sâu H = W/φ; toà nhà rộng W/φ, sâu (W/φ)/φ
 const V53C_Z = {
-  fire:    {x:3500,  y:-1900, W:620, H:383, ic:'🚒', vi:'Trạm cứu hỏa', en:'Fire Station'},
+  fire:    {x:3500,  y:-1900, W:620, H:383, ic:'🚒', vi:'Trạm cứu hoả', en:'Fire Station'},
   police:  {x:-3700, y:1300,  W:620, H:383, ic:'🚓', vi:'Đồn cảnh sát', en:'Police Station'},
   tower81: {x:-60,   y:1560,  W:486, H:300, ic:'🏙️', vi:'Tháp Rubik 81', en:'Rubik Tower 81'}
 };
@@ -62,7 +62,7 @@ function v53cReward(id, perf, why){
 }
 const V53C_BADGES = {
   calm:   {ic:'🎖️', vi:'Phi công bình tĩnh', en:'Calm Pilot', why:'Xử lý sự cố động cơ đúng các bước và hạ cánh an toàn.'},
-  fire:   {ic:'🧯', vi:'Lính cứu hỏa nhí', en:'Junior Firefighter', why:'Dập tắt đám cháy trong mini game.'},
+  fire:   {ic:'🧯', vi:'Lính cứu hoả nhí', en:'Junior Firefighter', why:'Dập tắt đám cháy trong mini game.'},
   police: {ic:'🛡️', vi:'Cảnh sát tốt bụng', en:'Kind Officer', why:'Hoàn thành nhiệm vụ giúp đỡ người dân.'},
   sky:    {ic:'🔭', vi:'Người ngắm đảo', en:'Sky Watcher', why:'Lên đài quan sát tầng 81 của Tháp Rubik.'},
   call:   {ic:'📞', vi:'Nhớ số khẩn cấp', en:'Emergency Numbers', why:'Trả lời đúng hết bài 113 · 114 · 115.'}
@@ -152,7 +152,7 @@ function v53cFlameSpr(f){
   V53C.spr[k] = c; return c;
 }
 
-// ---------- 5. người pixel đội mũ (lính cứu hỏa, cảnh sát) dựa trên v51tKid ----------
+// ---------- 5. người pixel đội mũ (lính cứu hoả, cảnh sát) dựa trên v51tKid ----------
 function v53cCrew(g, x, y, kind, dir, walk, moving, t){
   const P = kind === 'fire' ? {skin:'#f1c27d', hair:'#2a1a10', shirt:'#2b2f3a', pants:'#2b2f3a', badge:'#ffd23f'} : {skin:'#e0ac69', hair:'#1a1a1a', shirt:'#2f62c9', pants:'#1d2c55', badge:'#ffd23f'};
   P.dir = dir; P.walk = walk || 0; P.moving = !!moving; if(typeof v51tKid === 'function') v51tKid(g, x, y, P, t);

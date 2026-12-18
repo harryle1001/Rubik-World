@@ -66,7 +66,7 @@ function c4Draw(){
   const cv = $('#c4Cv'); if(!cv) return; const c = cv.getContext('2d'), S = 64; cv.width = 7*S; cv.height = 6*S + 10; c.fillStyle = '#1565c0'; c.fillRect(0, 0, cv.width, cv.height);
   for(let r=0;r<6;r++) for(let k=0;k<7;k++){ const p = C4.b[r][k], x = k*S + S/2, y = r*S + S/2 + 5; c.fillStyle = p === 1 ? '#ef4b4b' : p === 2 ? '#ffd23f' : '#0d1230'; c.beginPath(); c.arc(x, y, S*.4, 0, 7); c.fill(); if(C4.win && C4.win.some(([a, b2]) => a === r && b2 === k)){ c.strokeStyle = '#fff'; c.lineWidth = 4; c.stroke(); } if(r*7 + k === C4.last){ c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); } }
   const who = p => p === 1 ? 'Đỏ' : 'Vàng';
-  $('#c4St').textContent = C4.over ? (C4.win ? `${who(C4.turn)} thắng với 4 quân liên tiếp!` : 'Hòa!') : `Lượt ${who(C4.turn)}` + (C4.mode === 'ai' ? (C4.turn === 1 ? ' (bạn)' : ' (máy đang nghĩ)') : C4.mode === 'online' ? (C4.turn === C4.side ? ' · tới lượt bạn' : ' · chờ đối thủ') : '');
+  $('#c4St').textContent = C4.over ? (C4.win ? `${who(C4.turn)} thắng với 4 quân liên tiếp!` : 'Hoà!') : `Lượt ${who(C4.turn)}` + (C4.mode === 'ai' ? (C4.turn === 1 ? ' (bạn)' : ' (máy đang nghĩ)') : C4.mode === 'online' ? (C4.turn === C4.side ? ' · tới lượt bạn' : ' · chờ đối thủ') : '');
   document.querySelectorAll('#c4Modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === C4.mode));
 }
 // ---------- Ô ĂN QUAN ----------
@@ -90,7 +90,7 @@ function oqSim(st, start, dir){
 function oqMove(start, dir){
   if(OQ.over || oqSide(start) !== OQ.turn || !OQ.b[start]) return;
   const r = oqSim(OQ, start, dir); if(!r) return; OQ.b = r.b; OQ.score[OQ.turn] += r.got; OQ.msg = r.got ? `${OQ.turn ? 'Người 2' : 'Người 1'} ăn được ${r.got} điểm!` : 'Mất lượt.'; chessSfx(r.got ? 'capture' : 'move');
-  if(OQ.b[0] === 0 && OQ.b[6] === 0){ OQ.over = true; for(let k=1;k<=5;k++){ OQ.score[0] += OQ.b[k]; OQ.b[k] = 0; } for(let k=7;k<=11;k++){ OQ.score[1] += OQ.b[k]; OQ.b[k] = 0; } const w = OQ.score[0] > OQ.score[1] ? 0 : OQ.score[1] > OQ.score[0] ? 1 : -1; OQ.msg = w < 0 ? 'Hòa!' : `${w ? 'Người 2' : 'Người 1'} thắng ${Math.max(...OQ.score)} - ${Math.min(...OQ.score)}!`; if(w === 0 && OQ.mode === 'ai'){ reward(60, 10, 'Thắng Ô ăn quan'); mprog('oaq'); } chessSfx('end'); oqDraw(); return; }
+  if(OQ.b[0] === 0 && OQ.b[6] === 0){ OQ.over = true; for(let k=1;k<=5;k++){ OQ.score[0] += OQ.b[k]; OQ.b[k] = 0; } for(let k=7;k<=11;k++){ OQ.score[1] += OQ.b[k]; OQ.b[k] = 0; } const w = OQ.score[0] > OQ.score[1] ? 0 : OQ.score[1] > OQ.score[0] ? 1 : -1; OQ.msg = w < 0 ? 'Hoà!' : `${w ? 'Người 2' : 'Người 1'} thắng ${Math.max(...OQ.score)} - ${Math.min(...OQ.score)}!`; if(w === 0 && OQ.mode === 'ai'){ reward(60, 10, 'Thắng Ô ăn quan'); mprog('oaq'); } chessSfx('end'); oqDraw(); return; }
   OQ.turn = 1 - OQ.turn; OQ.sel = null; oqRefill(); oqDraw();
   if(OQ.mode === 'ai' && OQ.turn === 1 && !OQ.over) setTimeout(oqAI, 700);
 }
@@ -181,7 +181,7 @@ function ext13Init(){
   $('#oqL').onclick = () => { if(OQ.sel != null) oqMove(OQ.sel, OQ.sel <= 5 ? -1 : 1); }; $('#oqR').onclick = () => { if(OQ.sel != null) oqMove(OQ.sel, OQ.sel <= 5 ? 1 : -1); };
   document.querySelectorAll('#oqModes button').forEach(b => b.onclick = () => { document.querySelectorAll('#oqModes button').forEach(x => x.setAttribute('aria-pressed', x === b)); oqNew(b.dataset.m); });
   document.querySelectorAll('#sdkDiff button').forEach(b => b.onclick = () => { document.querySelectorAll('#sdkDiff button').forEach(x => x.setAttribute('aria-pressed', x === b)); sdkNew(+b.dataset.d); });
-  const pad = $('#sdkPad'); for(let v=0; v<=9; v++){ const b = el('button', {type:'button'}); b.textContent = v || 'Xóa'; b.onclick = () => sdkPut(v); pad.appendChild(b); }
+  const pad = $('#sdkPad'); for(let v=0; v<=9; v++){ const b = el('button', {type:'button'}); b.textContent = v || 'Xoá'; b.onclick = () => sdkPut(v); pad.appendChild(b); }
   $('#memNew').onclick = memNew; $('#mqNew').onclick = () => openMath('solo');
   document.querySelectorAll('#lbSeek button').forEach(b => b.onclick = () => { ONLINE.seeking = ONLINE.seeking === b.dataset.g ? null : b.dataset.g; onlinePresence(); renderLobby(); $('#lbMsg').textContent = ONLINE.seeking ? `Đang tìm đối thủ ${GAME_NAMES[ONLINE.seeking]}…` : 'Đã dừng tìm trận.'; autoMatch(); });
   $('#lbSend').onclick = () => { const t = $('#lbText').value.trim().slice(0, 140); if(!t || !ONLINE.room) return; ONLINE.room.emit('chat', {n:PROF ? PROF.name : 'Khách', t}).catch(() => {}); $('#lbText').value = ''; };

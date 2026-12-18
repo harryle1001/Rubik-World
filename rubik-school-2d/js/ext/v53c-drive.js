@@ -1,4 +1,4 @@
-// ================= v53c · THÀNH PHỐ AN TOÀN 4/6: người chơi lái xe cứu hỏa / xe cảnh sát, nhiệm vụ giúp đỡ (không bạo lực), mũi tên chỉ đường =================
+// ================= v53c · THÀNH PHỐ AN TOÀN 4/6: người chơi lái xe cứu hoả / xe cảnh sát, nhiệm vụ giúp đỡ (không bạo lực), mũi tên chỉ đường =================
 // Điện thoại: kéo ở đâu cũng được — kéo về hướng nào xe chạy hướng đó. Máy tính: phím mũi tên / WASD.
 const V53C_DK = {ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right'};
 // nhiệm vụ cảnh sát: điểm đến lấy theo khu có sẵn trên đảo (toạ độ mới)

@@ -77,7 +77,7 @@ const V70E_TR = [
   {k:'chess',   ic:'♟️', n:'Kỳ thủ nhí',           d:'Chơi cờ vua',                       t:[1, 10, 40]},
   {k:'fish',    ic:'🎣', n:'Cần thủ cừ khôi',      d:'Câu được cá',                       t:[1, 25, 100], v:() => PROF.stats.catches},
   {k:'bike',    ic:'🚲', n:'Tay đua xe đạp',       d:'Đạp xe, đua xe',                    t:[1, 10, 30]},
-  {k:'boat',    ic:'⛵', n:'Thủy thủ nhí',         d:'Đi thuyền, dạo vịnh',               t:[1, 5, 20]},
+  {k:'boat',    ic:'⛵', n:'Thuỷ thủ nhí',         d:'Đi thuyền, dạo vịnh',               t:[1, 5, 20]},
   {k:'plane',   ic:'✈️', n:'Phi công nhí',         d:'Bay máy bay',                       t:[1, 5, 20]},
   {k:'read',    ic:'📚', n:'Mọt sách thư viện',    d:'Đọc xong sách, truyện',             t:[1, 5, 15], v:() => Object.keys(PROF.books || {}).length},
   {k:'it',      ic:'💻', n:'Kỹ sư tin học',        d:'Sửa máy, học Tin học',              t:[1, 8, 25], v:() => (PROF.v67l && PROF.v67l.cnt && PROF.v67l.cnt.fix) || 0},

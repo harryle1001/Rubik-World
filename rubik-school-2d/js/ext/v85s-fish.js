@@ -45,7 +45,7 @@ const V85S2_FRESH_META = {
   'Cá rô đồng':  {noi:['ao','sen','suoi'], ic:'🐟', fx:'Cá rô đồng khỏe, trời mưa có thể trườn qua bờ cỏ.'},
   'Cá koi':      {noi:['ho','sen'], ic:'🎏', fx:'Cá koi có thể sống hơn 50 năm, là biểu tượng bình an!'},
   'Rùa nhỏ (thả lại hồ)': {noi:['ao','ho','sen','suoi'], ic:'🐢', rel:true, fx:'Rùa thở bằng phổi nên phải ngoi lên lấy hơi. Thả rùa về nước nhé!'},
-  'Cá chép vàng':{noi:['ao','ho','suoi'], c:{dusk_or_rainbow:true}, ic:'✨', fx:'Truyền thuyết kể cá chép vàng vượt Vũ Môn hóa rồng.'}
+  'Cá chép vàng':{noi:['ao','ho','suoi'], c:{dusk_or_rainbow:true}, ic:'✨', fx:'Truyền thuyết kể cá chép vàng vượt Vũ Môn hoá rồng.'}
 };
 
 const V85S2_STREAM_EXTRA = [

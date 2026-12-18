@@ -48,7 +48,7 @@ function caroDraw(){
 }
 function caroStatus(){
   const who = p => p === 1 ? 'X (đỏ)' : 'O (xanh)';
-  $('#caroSt').textContent = CARO.over ? (CARO.win ? `${who(CARO.turn)} thắng với 5 quân liên tiếp!` + (CARO.mode === 'ai' ? (CARO.turn === 1 ? ' Bạn thắng máy!' : ' Máy thắng rồi.') : '') : 'Hòa: bàn cờ đã kín.') : `Lượt ${who(CARO.turn)}` + (CARO.mode === 'ai' ? (CARO.turn === 1 ? ' · tới bạn' : ' · máy đang nghĩ…') : '');
+  $('#caroSt').textContent = CARO.over ? (CARO.win ? `${who(CARO.turn)} thắng với 5 quân liên tiếp!` + (CARO.mode === 'ai' ? (CARO.turn === 1 ? ' Bạn thắng máy!' : ' Máy thắng rồi.') : '') : 'Hoà: bàn cờ đã kín.') : `Lượt ${who(CARO.turn)}` + (CARO.mode === 'ai' ? (CARO.turn === 1 ? ' · tới bạn' : ' · máy đang nghĩ…') : '');
 }
 function caroUndo(){ if(CARO.busy || !CARO.hist.length) return; const k = CARO.mode === 'ai' ? Math.min(2, CARO.hist.length) : 1; for(let j=0;j<k;j++){ CARO.b[CARO.hist.pop()] = 0; } CARO.turn = CARO.mode === 'ai' ? 1 : (CARO.hist.length % 2 ? 2 : 1); CARO.over = false; CARO.win = null; CARO.last = CARO.hist.length ? CARO.hist[CARO.hist.length - 1] : -1; caroDraw(); caroStatus(); }
 

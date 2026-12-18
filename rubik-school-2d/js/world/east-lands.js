@@ -22,7 +22,7 @@ LOCKS = [
   {r:R.kart, lvl:3, name:'Trường đua Rubik Kart'}, {r:R.botanic, lvl:4, name:'Vườn bách thảo & đài thiên văn'}, {r:R.plaza, lvl:2, name:'Quảng trường lễ hội'}
 ];
 const GAME_LVL = {archery:2, swim:2, olympic:2, gym:3, kart:3, deepfish:2};
-function lvlOK(key, name){ const L = GAME_LVL[key]; if(!L) return true; if(!PROF){ toast(`Đăng nhập và đạt Level ${L} để chơi ${name}.`); openLogin(); return false; } if(PROF.level < L){ toast(`${name} mở khóa ở Level ${L}. Bạn đang Level ${PROF.level}, hãy chơi thêm mini game nhé!`); return false; } return true; }
+function lvlOK(key, name){ const L = GAME_LVL[key]; if(!L) return true; if(!PROF){ toast(`Đăng nhập và đạt Level ${L} để chơi ${name}.`); openLogin(); return false; } if(PROF.level < L){ toast(`${name} mở khoá ở Level ${L}. Bạn đang Level ${PROF.level}, hãy chơi thêm mini game nhé!`); return false; } return true; }
 // ocean zones (y bands)
 const OCEAN = [
   {y0:880,  y1:1800, n:'Vùng ven bờ',        z:1, c:null},
@@ -233,7 +233,7 @@ function makeQuestion(){
   if(r < .45){ const a = 5 + A(40), b = 2 + A(20), op = ['+','−','×'][A(3)], ans = op === '+' ? a + b : op === '−' ? a - b : a*(b % 10 + 2); const q = `${a} ${op} ${op === '×' ? b % 10 + 2 : b} = ?`; const opts = new Set([ans]); while(opts.size < 4) opts.add(ans + (A(11) - 5 || 7)); const arr = [...opts].sort(() => Math.random() - .5); return {q, opts:arr.map(String), a:arr.indexOf(ans)}; }
   const K = [
     ['Khối Rubik 3×3 có bao nhiêu mặt?', ['4','6','8','9'], 1], ['Quân cờ nào đi theo hình chữ L?', ['Tượng','Xe','Mã','Hậu'], 2], ['Thủ đô của Việt Nam là?', ['Huế','Đà Nẵng','Hà Nội','Cần Thơ'], 2],
-    ['Hành tinh lớn nhất Hệ Mặt Trời?', ['Sao Hỏa','Sao Mộc','Trái Đất','Sao Kim'], 1], ['Nước sôi ở bao nhiêu độ C (ngang mực nước biển)?', ['90','100','80','120'], 1], ['Con vật nào là động vật có vú?', ['Cá mập','Cá heo','Cá ngừ','Mực'], 1],
+    ['Hành tinh lớn nhất Hệ Mặt Trời?', ['Sao Hoả','Sao Mộc','Trái Đất','Sao Kim'], 1], ['Nước sôi ở bao nhiêu độ C (ngang mực nước biển)?', ['90','100','80','120'], 1], ['Con vật nào là động vật có vú?', ['Cá mập','Cá heo','Cá ngừ','Mực'], 1],
     ['Số tiếp theo: 2, 4, 8, 16, ...?', ['18','24','32','20'], 2], ['Đại dương lớn nhất Trái Đất?', ['Đại Tây Dương','Ấn Độ Dương','Bắc Băng Dương','Thái Bình Dương'], 3], ['Ai viết "Truyện Kiều"?', ['Nguyễn Du','Hồ Xuân Hương','Nguyễn Trãi','Tố Hữu'], 0],
     ['Một ngày có bao nhiêu phút?', ['1440','1200','3600','1000'], 0], ['Thế vận hội Olympic tổ chức mấy năm một lần?', ['2','3','4','5'], 2], ['Cờ vây gốc từ nước nào?', ['Nhật Bản','Trung Quốc','Hàn Quốc','Việt Nam'], 1],
     ['Tam giác đều có mỗi góc bao nhiêu độ?', ['45','60','90','30'], 1], ['Chất nào cây cần để quang hợp?', ['Oxy','CO₂','Nitơ','Heli'], 1], ['Sông dài nhất Việt Nam (đoạn chảy trong nước)?', ['Sông Hồng','Sông Đồng Nai','Sông Mê Kông','Sông Đà'], 1]
