@@ -67,6 +67,15 @@ function v94Vach(g, b, lod){
   g.fillStyle = '#9aa2b8'; g.fillRect(X0, Y0, w - 24, 4);
   if(lod < 2){ g.fillStyle = '#4a5066'; for(let k = 1; k < 4; k++){ const yy = Y0 + Math.round(H * 0.24 * k) + ((rnd() * 8) | 0), ins = Math.round(t * (yy - Y0) / (Y1 - Y0)); g.fillRect(X0 + ins + 6 + ((rnd() * 20) | 0), yy, 30 + ((rnd() * 60) | 0), 4); }
     g.fillStyle = '#9aa2b8'; for(let k = 0; k < 3; k++){ const yy = Y0 + 16 + ((rnd() * (H - 44)) | 0); g.fillRect(X0 + t / 2 + ((rnd() * (w - 70)) | 0), yy, 14, 4); } }
+  // khối đá to nhiều mặt (nguyên tắc ánh sáng-bóng sâu): bậc đá lồi ra, vết nứt dọc, đáy chìm dần vào bóng tối (dither 8px), viền ấm trên mép
+  const hb = Y1 - Math.round(H * 0.382);
+  g.fillStyle = '#3a4058'; g.beginPath(); g.moveTo(X0 + Math.round(t * (hb - Y0) / (Y1 - Y0)), hb); g.lineTo(X1 - Math.round(t * (hb - Y0) / (Y1 - Y0)), hb); g.lineTo(X1 - t, Y1); g.lineTo(X0 + t, Y1); g.closePath(); g.fill();
+  if(lod < 2){
+    g.fillStyle = '#6e7690'; for(let k = 0; k < 2; k++){ const bw = 40 + ((rnd() * 70) | 0), bx = X0 + t + ((rnd() * Math.max(8, w - 24 - 2 * t - bw)) | 0), by = Y0 + 14 + ((rnd() * 30) | 0); g.fillRect(bx, by, bw, 16); g.fillStyle = '#9aa2b8'; g.fillRect(bx, by, bw, 4); g.fillStyle = '#2b3042'; g.fillRect(bx, by + 16, bw, 6); g.fillStyle = '#6e7690'; }
+    g.fillStyle = '#2b3042'; for(let k = 0; k < 3; k++){ const cx = X0 + t + ((rnd() * Math.max(8, w - 24 - 2 * t)) | 0), cy = Y0 + 20 + ((rnd() * 20) | 0); g.fillRect(cx, cy, 4, 26 + ((rnd() * 40) | 0)); g.fillRect(cx + 4, cy + 20, 4, 14); }
+    for(let x = X0 + t; x < X1 - t; x += 16){ g.fillStyle = '#2b3042'; g.fillRect(x, hb - 8, 8, 8); g.fillRect(x + 8, hb, 8, 8); }
+  }
+  g.fillStyle = '#e8c08a'; g.fillRect(X0, Y0, w - 24, 2);                                   // ánh ấm trên mép đá
   // măng đá thả xuống đáy
   let x = X0 + t; const yb = Y1; g.fillStyle = '#4a5066';
   while(x < X1 - t - 20){ const bw = v94q(16 + rnd() * 26), bd = v94q(16 + rnd() * 44); g.beginPath(); g.moveTo(x, yb - 2); g.lineTo(x + bw, yb - 2); g.lineTo(x + bw / 2, yb + bd); g.closePath(); g.fill(); x += bw; }
