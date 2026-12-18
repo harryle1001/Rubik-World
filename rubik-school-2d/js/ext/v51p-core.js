@@ -13,7 +13,7 @@ const V51P_ISL = [
 ];
 const V51P_PLANES = [
   {id:'canhen',     vi:'Cánh Én',      en:'Trainer',   kind:'trainer',  lv:1,  cost:0,   vmax:250, vr:120, acc:70,  turn:1.5, climb:120, sink:30, desc:'Máy bay tập lái, dễ điều khiển.'},
-  {id:'haiau',      vi:'Hải Âu',       en:'Seaplane',  kind:'seaplane', lv:3,  cost:120, vmax:230, vr:115, acc:62,  turn:1.45, climb:105, sink:30, water:true, desc:'Thủy phi cơ: cất và hạ cánh trên mặt nước.'},
+  {id:'haiau',      vi:'Hải Âu',       en:'Seaplane',  kind:'seaplane', lv:3,  cost:120, vmax:230, vr:115, acc:62,  turn:1.45, climb:105, sink:30, water:true, desc:'Thuỷ phi cơ: cất và hạ cánh trên mặt nước.'},
   {id:'chuonchuon', vi:'Chuồn Chuồn',  en:'Biplane',   kind:'biplane',  lv:5,  cost:150, vmax:200, vr:95,  acc:60,  turn:2.1, climb:110, sink:16, desc:'Cánh kép cổ: chậm, lượn rất xa, rẽ gắt.'},
   {id:'bangron',    vi:'Băng Rôn',     en:'Banner',    kind:'banner',   lv:6,  cost:180, vmax:215, vr:110, acc:60,  turn:1.4, climb:100, sink:26, desc:'Kéo băng rôn chữ học tập bay khắp đảo.'},
   {id:'saobang',    vi:'Sao Băng',     en:'Sport',     kind:'sport',    lv:9,  cost:300, vmax:380, vr:150, acc:95,  turn:1.3, climb:170, sink:42, desc:'Máy bay nhỏ hiện đại: nhanh nhất.'},

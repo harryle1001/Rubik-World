@@ -103,7 +103,7 @@ function v62kBodyClick(e){
 
 // ---- Hỏi tự do: AI (chỉ khi game có window.claude sample — AI Coach v40), persona giáo sư + rào an toàn trẻ em
 const V62K_PII = /(\b\d{9,11}\b|@[a-z0-9-]+\.|số nhà|địa chỉ nhà|mật khẩu|password|số điện thoại|sđt|zalo|facebook)/i;
-const V62K_BAD = /(giết|tự tử|tự sát|ma tuý|ma túy|thuốc lá|rượu|súng|bom|sex|tình dục|khoả thân|khỏa thân|đánh bạc|cờ bạc)/i;
+const V62K_BAD = /(giết|tự tử|tự sát|ma tuý|ma túy|thuốc lá|rượu|súng|bom|sex|tình dục|khoả thân|khoả thân|đánh bạc|cờ bạc)/i;
 function v62kAiView(){
   const t = V62K.cur, s = v62kProf();
   if(!v62kAiOn()){ v62kBody('<p>💬 Hỏi tự do chỉ có khi mở game trong claude.ai.</p>'); return; }

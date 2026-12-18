@@ -20,7 +20,7 @@ const SKY_OBJ = {
   iss:{x:2600, y:-5950, n:'Trạm vũ trụ quốc tế ISS', f:'ISS bay quanh Trái Đất mỗi 90 phút, phi hành gia thấy 16 lần bình minh mỗi ngày!'},
   hubble:{x:7000, y:-5700, n:'Kính thiên văn Hubble', f:'Hubble chụp được những thiên hà cách xa hàng tỉ năm ánh sáng.'},
   moon:{x:5200, y:-7250, n:'Mặt Trăng', f:'Mặt Trăng cách Trái Đất khoảng 384.000 km và luôn quay một mặt về phía chúng ta.'},
-  mars:{x:8600, y:-7000, n:'Sao Hỏa', f:'Sao Hỏa đỏ vì đất chứa nhiều gỉ sắt. Một ngày ở đó dài 24 giờ 37 phút.'},
+  mars:{x:8600, y:-7000, n:'Sao Hoả', f:'Sao Hoả đỏ vì đất chứa nhiều gỉ sắt. Một ngày ở đó dài 24 giờ 37 phút.'},
   saturn:{x:1500, y:-7150, n:'Sao Thổ', f:'Vành đai Sao Thổ làm từ hàng tỉ mảnh băng và đá, rộng gần 280.000 km.'},
   jupiter:{x:9700, y:-7500, n:'Sao Mộc', f:'Sao Mộc lớn tới mức chứa vừa hơn 1.300 Trái Đất.'},
   aurora:{x:5000, y:-4650, n:'Cực quang', f:'Cực quang là ánh sáng khi gió Mặt Trời va vào bầu khí quyển gần hai cực.'},

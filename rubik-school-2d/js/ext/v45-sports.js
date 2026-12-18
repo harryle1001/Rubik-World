@@ -232,7 +232,7 @@ GAMES.football = {
   update(s, dt){
     if(s.over) return; s.t += dt; s.msgT -= dt; const B = s.b, L = s.L, Wd = s.Wd, GW = V45FB.GW, all = s.p.concat(s.k);
     if(s.freeze > 0){ s.freeze -= dt; if(s.freeze <= 0) whistleSfx(); this.cam(s, dt); return; }
-    s.time -= dt; if(s.time <= 0){ const [a, b] = s.sc; s.over = s.two ? (a === b ? 'Hòa!' : a > b ? 'Đội Xanh thắng! 🏆' : 'Đội Đỏ thắng! 🏆') : a > b ? 'Chiến thắng! 🏆' : a === b ? 'Hòa!' : 'Thua rồi, cố lên!'; s.sub = `Tỉ số ${a} – ${b}`;
+    s.time -= dt; if(s.time <= 0){ const [a, b] = s.sc; s.over = s.two ? (a === b ? 'Hoà!' : a > b ? 'Đội Xanh thắng! 🏆' : 'Đội Đỏ thắng! 🏆') : a > b ? 'Chiến thắng! 🏆' : a === b ? 'Hoà!' : 'Thua rồi, cố lên!'; s.sub = `Tỉ số ${a} – ${b}`;
       s.perf = s.two ? .5 : Math.min(1, (a > b ? .72 : a === b ? .45 : .18) + Math.min(.2, a*.05) + (a > b ? s.diff*.1 : 0)); cheerSfx(); if(!s.two && a > b) mprog('football'); return; }
     s.p.forEach(p => { if(p.team === 1 && !s.two) p.human = false; }); for(const team of s.two ? [0, 1] : [0]) this.human(s, team, dt);
     s.p.forEach(p => { if(!p.human) this.ai(s, p, dt); }); s.k.forEach(k => this.keeper(s, k, dt));
@@ -291,7 +291,7 @@ GAMES.football = {
 // ================= TANKS: 5 different tanks, big map with obstacles =================
 const V45TK = [
   {n:'🟩 Lục Báo', col:'#43a047', dark:'#1b5e20', acc:'#c5e1a5', sp:175, hp:4, rof:.42, bs:440, dmg:1, bounce:2, shape:'scout'},
-  {n:'🟥 Hỏa Long', col:'#e53935', dark:'#7f1d1d', acc:'#ffcc80', sp:108, hp:7, rof:.95, bs:360, dmg:1, bounce:1, shape:'heavy', twin:1},
+  {n:'🟥 Hoả Long', col:'#e53935', dark:'#7f1d1d', acc:'#ffcc80', sp:108, hp:7, rof:.95, bs:360, dmg:1, bounce:1, shape:'heavy', twin:1},
   {n:'🟦 Băng Hà', col:'#1e88e5', dark:'#0d3c78', acc:'#b3e5fc', sp:138, hp:5, rof:.85, bs:640, dmg:2, bounce:3, shape:'sniper'},
   {n:'🟨 Kim Ưng', col:'#fbc02d', dark:'#7a5c00', acc:'#fff59d', sp:150, hp:5, rof:.2, bs:430, dmg:1, bounce:0, shape:'gatling'},
   {n:'🟪 Tử Điện', col:'#8e24aa', dark:'#4a148c', acc:'#ea80fc', sp:142, hp:5, rof:.7, bs:400, dmg:1, bounce:4, shape:'tesla', spread:1}
@@ -312,7 +312,7 @@ function v45Turret(ty){ const T = V45TK[ty]; return v45Spr('tur' + ty, 90, 90, (
 function v45Ground(){ return v45Spr('ground', 256, 256, (g) => { g.fillStyle = '#6e9450'; g.fillRect(0, 0, 256, 256); const R = v45R(9); for(let i=0;i<220;i++){ g.fillStyle = R() < .5 ? 'rgba(40,80,30,.18)' : 'rgba(170,200,110,.16)'; const x = R()*256, y = R()*256, r = 2 + R()*7; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } g.strokeStyle = 'rgba(40,70,30,.35)'; g.lineWidth = 1; for(let i=0;i<70;i++){ const x = R()*256, y = R()*256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 1, y - 5); g.stroke(); } }); }
 GAMES.tanks = {
   title:'Đấu xe tăng', opts:V45TK.map(t => t.n), v45:1, v44top:0,
-  help:'👆 Vuốt về hướng nào, xe tăng chạy về hướng đó. 👉 Chạm để bắn — nòng tự ngắm xe gần nhất. ✊ Giữ ngón tay để bắn liên tục. 5 xe tăng đấu tự do: hạ 5 xe trước là thắng. 📦 Bắn vỡ hộp gỗ để nhặt 🔧 hồi máu hoặc ⚡ tăng tốc. Đạn nảy tường tùy loại xe. ⌨️ Mũi tên/WASD + Space · Người 2 bấm Enter để vào (mũi tên + Enter).',
+  help:'👆 Vuốt về hướng nào, xe tăng chạy về hướng đó. 👉 Chạm để bắn — nòng tự ngắm xe gần nhất. ✊ Giữ ngón tay để bắn liên tục. 5 xe tăng đấu tự do: hạ 5 xe trước là thắng. 📦 Bắn vỡ hộp gỗ để nhặt 🔧 hồi máu hoặc ⚡ tăng tốc. Đạn nảy tường tuỳ loại xe. ⌨️ Mũi tên/WASD + Space · Người 2 bấm Enter để vào (mũi tên + Enter).',
   init(o){ o = o || 0; const [vw, vh] = v45Canvas(); v45spStart(); const port = vh > vw, WW = port ? 1300 : 2103, WH = port ? 2103 : 1300, R = v45R(4242 + o), tr = a => port ? [a[1], a[0], a[3], a[2]] : a;
     const walls = [[0, 0, WW, 30], [0, WH - 30, WW, 30], [0, 0, 30, WH], [WW - 30, 0, 30, WH]];
     v47gTankWalls(2103, 1300).forEach(a => walls.push(tr(a)));

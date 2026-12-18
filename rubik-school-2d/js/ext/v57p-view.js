@@ -190,13 +190,13 @@ function v57pInit(){
   const na0 = v51pNearAirport; v51pNearAirport = function(){ if(na0()) return true; if(typeof PLAYER === 'undefined' || !PLAYER || !PLAYER.visible) return false; const p = v46Pos(PLAYER); return v57pNear(p[0], p[1]); };
   const ce0 = v51pCanExit; v51pCanExit = function(){ if(ce0()) return true; const P = V51P.P; return !!P && P.ground && P.spd <= 30 && v57pInAp(P.x, P.y, 300); };
   try { const nr0 = v53cNearRunway; v53cNearRunway = function(x, y){ const b = nr0(x, y); let best = b, bd = Math.hypot(b[0] - x, b[1] - y); for(const r of A.rw){ const d = Math.hypot(r.cx - x, r.cy - y); if(d < bd){ bd = d; best = [r.cx, r.cy, 'Sân bay Quốc tế Rubik']; } } return best; }; } catch(e){}
-  // lên máy bay ở sân bay mới: xuất phát ở ô đỗ số 1 (trực thăng: bãi H; thủy phi cơ: cầu tàu)
+  // lên máy bay ở sân bay mới: xuất phát ở ô đỗ số 1 (trực thăng: bãi H; thuỷ phi cơ: cầu tàu)
   const bd0 = v51pBoard; v51pBoard = function(id, air){
     const p = (!air && typeof PLAYER !== 'undefined' && PLAYER && PLAYER.visible) ? v46Pos(PLAYER) : null, atNew = !!p && v57pNear(p[0], p[1]);
     const r = bd0.apply(this, arguments); V57P_M.hdg = V51P.P ? V51P.P.hdg : 0;
     if(r && atNew && V51P.P){ const P = V51P.P, s = A.stands[0];
       if(P.pl.hover){ P.x = A.heli[1][0]; P.y = A.heli[1][1]; P.hdg = -Math.PI/2; v51pMsg('🚁 Bãi trực thăng H · đẩy GA rồi kéo ↑ để cất cánh thẳng đứng.', 4.5); }
-      else if(P.pl.water){ P.x = A.dock.x0 - 60; P.y = A.dock.y; P.hdg = Math.PI; v51pMsg('🛶 Cầu tàu thủy phi cơ · đẩy GA, lướt trên mặt nước rồi cất cánh!', 4.5); }
+      else if(P.pl.water){ P.x = A.dock.x0 - 60; P.y = A.dock.y; P.hdg = Math.PI; v51pMsg('🛶 Cầu tàu thuỷ phi cơ · đẩy GA, lướt trên mặt nước rồi cất cánh!', 4.5); }
       else { P.x = s.x; P.y = s.y; P.hdg = Math.PI; v51pMsg('🛫 Ô đỗ số 1 của bạn · lăn ra đường lăn, vào đường băng dài 36L rồi cất cánh!', 5); }
       cam.x = P.x; cam.y = P.y; V57P_M.hdg = P.hdg; }
     if(r) v57pSetView(V57P.view, true); return r; };
@@ -235,7 +235,7 @@ function v57pInit(){
   // bản đồ toàn cảnh + bản đồ lớn
   const ovf = v46Overview; v46Overview = function(){ const c = ovf(); if(c && !c.v57p){ c.v57p = 1; try { const g = c.getContext('2d'), s = V46T.OVS, lo = v57pLo(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(lo, A.bb[0]*s, A.bb[1]*s, lo.width/V57P.loS*s, lo.height/V57P.loS*s); g.restore(); } catch(e){} } return c; };
   if(typeof mapPlaces === 'function'){ const mp0 = mapPlaces; mapPlaces = function(){ const P = mp0(); if(!V46.on || !Array.isArray(P) || P.some(p => p.k === 'v57pAp')) return P; const s = A.stands[0], d = [s.x + 150, s.y + 40];
-      P.push({k:'v57pAp', name:'Sân bay Quốc tế Rubik', x:(A.term[0] + A.term[2])/2, y:(A.term[1] + A.term[3])/2, ox:d[0] + V46E, oy:d[1], door:[d[0] + V46E, d[1]], ic:'✈️', desc:'4 đường băng, 12 ô đỗ, tháp điều khiển, trực thăng, thủy phi cơ', cat:'world', r:true}); return P; };
+      P.push({k:'v57pAp', name:'Sân bay Quốc tế Rubik', x:(A.term[0] + A.term[2])/2, y:(A.term[1] + A.term[3])/2, ox:d[0] + V46E, oy:d[1], door:[d[0] + V46E, d[1]], ic:'✈️', desc:'4 đường băng, 12 ô đỗ, tháp điều khiển, trực thăng, thuỷ phi cơ', cat:'world', r:true}); return P; };
     try { if(typeof MAP !== 'undefined'){ MAP.places = null; MAP.places46 = null; } } catch(e){} }
   // không đi xuyên nhà ga, hangar, tháp, bồn
   const cm0 = canMove; canMove = function(ox, oy, nx, ny){ if(V57P.on && v46Raw(nx) && v57pSolid(nx - V46E, ny)) return false; return cm0(ox, oy, nx, ny); };

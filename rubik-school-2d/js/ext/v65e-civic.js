@@ -61,7 +61,7 @@ function v65eTechGround(g, thumb){
   v65eBench(g, f.x1 - 120, f.y1 - 20);
 }
 
-// ---------- 2. Trạm cứu hỏa (v53c): gara mái ngói đỏ, cánh văn phòng, tháp phơi vòi có đèn ----------
+// ---------- 2. Trạm cứu hoả (v53c): gara mái ngói đỏ, cánh văn phòng, tháp phơi vòi có đèn ----------
 function v65eFireSpr(se){
   const key = 'fs' + se; if(V53C.spr[key]) return V53C.spr[key]; const G = v53cGeo('fire'), P = V53C_PHI, bw = G.bw, bh = G.bh, ox = 12, oy = 214;
   const [c, g] = v65eCv(bw + 24, bh + oy + 8), R = v65eCR(g, ox, oy), X = x => ox + x, Y = y => oy + y;
@@ -79,7 +79,7 @@ function v65eFireSpr(se){
   for(let i = 0; i < 2; i++){ const x = 14 + i*(dw + Math.round(dw*.2) + 6), y = bh - 8 - dh;
     R(V65E_O, x - 8, y - 18, dw + 16, dh + 18); R('#f2ede4', x - 6, y - 16, dw + 12, dh + 16); R('#c8221b', x - 6, y - 16, dw + 12, 8); R('#fff', x + dw/2 - 10, y - 14, 20, 4);
     R(V65E_O, x - 2, y - 2, dw + 4, dh + 2); R('#e9e4da', x, y, dw, dh); for(let k = 0; k < dh; k += 8){ R('#c9c2b4', x, y + k + 6, dw, 2); } R('#7fc8e8', x + 8, y + 14, dw - 16, 14); R(V65E_O, x + 8, y + 20, dw - 16, 2); R('#ffd23f', x + 4, y + dh - 4, dw - 8, 4); }
-  v65ePlaque(g, X(main/2), Y(24), '🚒 Cứu hỏa 114', '#7a1f17', 18);
+  v65ePlaque(g, X(main/2), Y(24), '🚒 Cứu hoả 114', '#7a1f17', 18);
   R('#ffd23f', main + 8, bh - 56, 30, 4); v65eDoor(g, X(main + 10), Y(bh - 50), 30, 42, {col:'#c8221b', col2:'#e8453c'});
   c.ox = ox; c.oy = oy; c.tw = tw; c.th = th + 2; V53C.spr[key] = c; return c;
 }

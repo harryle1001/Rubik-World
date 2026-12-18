@@ -205,7 +205,7 @@ const V78L_SUBJ = {toan:'Toán', tv:'Tiếng Việt', kh:'Khoa học', ls:'Lịc
 const V78L_Q = {
   toan:[[], [
     ['Hình vuông có mấy cạnh bằng nhau?', '4', '3', '5', '6'],
-    ['1 giờ bằng bao nhiêu phút?', '60 phút', '100 phút', '30 phút', '24 phút'],
+    ['1 giờ bằng bao nhiêu phút?', '60 phút', '100 phút', '30 phút', '90 phút'],
     ['Một tuần có mấy ngày?', '7 ngày', '5 ngày', '6 ngày', '10 ngày'],
     ['Số chẵn nhỏ nhất có hai chữ số là?', '10', '12', '11', '20'],
     ['Hình tam giác có mấy góc?', '3', '4', '2', '5'],
@@ -222,7 +222,7 @@ const V78L_Q = {
   tv:[[], [
     ['Từ nào viết đúng chính tả?', 'sạch sẽ', 'xạch sẽ', 'sạch xẽ', 'xạch xẽ'],
     ['Từ trái nghĩa với "cao" là?', 'thấp', 'to', 'dài', 'xa'],
-    ['Từ cùng nghĩa với "chăm chỉ" là?', 'siêng năng', 'lười biếng', 'vui vẻ', 'buồn bã'],
+    ['Từ đồng nghĩa với "chăm chỉ" là?', 'siêng năng', 'lười biếng', 'vui vẻ', 'buồn bã'],
     ['Chữ cái đầu câu phải viết thế nào?', 'Viết hoa', 'Viết thường', 'Viết nghiêng', 'Viết thật nhỏ'],
     ['Cuối câu hỏi ta đặt dấu gì?', 'Dấu chấm hỏi', 'Dấu chấm', 'Dấu phẩy', 'Dấu hai chấm'],
     ['Từ nào chỉ màu sắc?', 'xanh lam', 'chạy nhảy', 'cái bàn', 'ca hát']

@@ -234,7 +234,7 @@ const V86B_DL = {
         tieuDe: 'Quyển sách thế cờ cổ',
         cau: [
           'Trong góc yên tĩnh của thư viện, thầy Đức lật mở một cuốn sách cờ dày cộp.',
-          'Thầy chỉ cho em một thế cờ hòa ngoạn mục dù chỉ còn Vua và một quân Tốt.',
+          'Thầy chỉ cho em một thế cờ hoà ngoạn mục dù chỉ còn Vua và một quân Tốt.',
           'Thầy dặn lúc tưởng như sắp thua, bình tĩnh quan sát vẫn có thể tìm thấy lối mở.',
           'Em ghi chép cẩn thận thế cờ hay ấy vào cuốn vở nhỏ mang theo.'
         ]
@@ -329,7 +329,7 @@ const V86B_DL = {
         tieuDe: 'Buổi kể chuyện trên thảm cỏ',
         cau: [
           'Cuối tuần, cô Thư trải khăn ca-rô ở khu picnic và mời em cùng nghe đọc truyện cổ tích.',
-          'Giọng cô kể trầm ấm hòa cùng tiếng lá thông reo làm câu chuyện sống động lạ thường.',
+          'Giọng cô kể trầm ấm hoà cùng tiếng lá thông reo làm câu chuyện sống động lạ thường.',
           'Đọc xong chương cuối, cô hỏi em nếu là nhân vật chính thì em sẽ làm gì.',
           'Em hào hứng kể một kết thúc mới khiến cô bật cười khen sáng tạo.'
         ]
@@ -339,7 +339,7 @@ const V86B_DL = {
         khu: 'culture',
         tieuDe: 'Tấm thẻ bạn đọc danh dự',
         cau: [
-          'Trong sân Nhà văn hóa trang trọng, cô Thư trao cho em tấm thẻ bạn đọc đặc biệt.',
+          'Trong sân Nhà văn hoá trang trọng, cô Thư trao cho em tấm thẻ bạn đọc đặc biệt.',
           'Trên tấm thẻ vẽ hình chiếc đèn lồng nhỏ và dòng chữ chúc em luôn giữ niềm say mê học hỏi.',
           'Cô cảm ơn em vì luôn phụ cô sắp xếp kệ sách gọn gàng sau mỗi giờ đọc.',
           'Em hứa sẽ cùng cô viết thêm thật nhiều câu chuyện đẹp cho các em nhỏ trên đảo.'
@@ -413,7 +413,7 @@ const V86B_DL = {
         tieuDe: 'Đàn guitar bên bờ hồ Koi',
         cau: [
           'Hoàng hôn xuống, chị Mai ôm cây đàn guitar ngồi bên cầu gỗ hồ cá Koi.',
-          'Tiếng đàn mộc mạc hòa vào tiếng cá quẫy nhẹ dưới mặt nước lấp lánh.',
+          'Tiếng đàn mộc mạc hoà vào tiếng cá quẫy nhẹ dưới mặt nước lấp lánh.',
           'Chị dạy em vỗ tay theo nhịp 3/4 êm đềm như sóng vỗ bờ.',
           'Khách đi dạo qua cầu đều dừng chân lắng nghe rồi mỉm cười vỗ tay.'
         ]
@@ -424,7 +424,7 @@ const V86B_DL = {
         tieuDe: 'Đêm nhạc nhỏ dưới ánh đèn lồng',
         cau: [
           'Tại góc chợ đêm lung linh ánh đèn, chị Mai cùng em biểu diễn bài hát vừa sáng tác chung.',
-          'Tiếng đàn tranh hòa cùng giọng hát trong trẻo vang khắp khu phố vui nhộn.',
+          'Tiếng đàn tranh hoà cùng giọng hát trong trẻo vang khắp khu phố vui nhộn.',
           'Biểu diễn xong, chị tặng em chiếc kẹp nốt nhạc nhỏ làm kỷ niệm tình chị em.',
           'Em cảm thấy âm nhạc đã giúp cả đảo Rubik thêm gắn kết và rộn ràng tiếng cười.'
         ]
@@ -510,7 +510,7 @@ const V86B_DL = {
           'Minh dẫn em leo lên nhà trên cây, nơi cậu ấy cất một bộ sưu tập Rubik gỗ tự sơn màu.',
           'Từ ban công gỗ nhìn xuống, cả trường học và công viên hiện ra nhỏ xinh như mô hình.',
           'Minh tặng em khối Rubik gỗ có chữ ký chung của hai đứa ở mặt màu vàng.',
-          'Cả hai hẹn sẽ cùng nhau hướng dẫn các em nhỏ khóa sau biết chơi Rubik thật vui.'
+          'Cả hai hẹn sẽ cùng nhau hướng dẫn các em nhỏ khoá sau biết chơi Rubik thật vui.'
         ]
       }
     ]
@@ -718,7 +718,7 @@ const V86B_DL = {
           'Dưới hàng cây sân trường, Nhi đang kẻ một bàn cờ caro thật thẳng bằng bút chì lên giấy nháp.',
           'Cậu ấy mời em cầm quân O đánh trước để thử sức một ván giao hữu.',
           'Hai đứa vừa suy nghĩ vừa trò chuyện rôm rả về các bài học trong tuần.',
-          'Kết thúc ván cờ hòa nhau, cả hai cùng bật cười vì nước đi cuối quá bất ngờ.'
+          'Kết thúc ván cờ hoà nhau, cả hai cùng bật cười vì nước đi cuối quá bất ngờ.'
         ]
       },
       {
@@ -801,7 +801,7 @@ const V86B_DL = {
         cau: [
           'Sáng sớm ở vườn hoa Đà Lạt, Hân đang cúi xuống quan sát cánh hoa hồng qua chiếc kính lúp.',
           'Cậu ấy gọi em lại xem giọt sương tròn vo đang long lanh trên mép lá xanh.',
-          'Hân kể mỗi loài hoa đều thức dậy vào một giờ riêng tùy theo ánh nắng.',
+          'Hân kể mỗi loài hoa đều thức dậy vào một giờ riêng tuỳ theo ánh nắng.',
           'Em thích thú lắng nghe như vừa khám phá ra một khu vườn bí mật.'
         ]
       },
@@ -867,7 +867,7 @@ const V86B_DL = {
       ],
       quaThich: [
         'Chà chà, đúng thứ bác ưng bụng nhất luôn! Bác cảm ơn cháu nhiều lắm nha!',
-        'Quý hóa quá cháu ơi! Có món này bồi bổ là bác làm việc khỏe re cả buổi chiều.'
+        'Quý hoá quá cháu ơi! Có món này bồi bổ là bác làm việc khỏe re cả buổi chiều.'
       ],
       quaGhet: [
         'Ồi, thứ này bác làm ruộng quanh năm không rành dùng đâu cháu ạ!',
@@ -927,7 +927,7 @@ const V86B_DL = {
         khu: 'culture',
         tieuDe: 'Hũ mật ong mùa thu hoạch',
         cau: [
-          'Dịp hội làng ở Nhà văn hóa, bác Năm mang tới một hũ mật ong vàng óng thơm lừng.',
+          'Dịp hội làng ở Nhà văn hoá, bác Năm mang tới một hũ mật ong vàng óng thơm lừng.',
           'Bác trao cho em làm quà kỷ niệm vì đã chăm chỉ phụ bác suốt bốn mùa qua.',
           'Bác bảo em có đôi tay khéo léo và tấm lòng yêu thiên nhiên thật đáng quý.',
           'Em ôm hũ mật ong ấm áp, tự hứa luôn giữ nông trại xanh tươi quanh năm.'
@@ -1011,7 +1011,7 @@ const V86B_DL = {
         khu: 'culture',
         tieuDe: 'Giải nhất hội chợ nông sản',
         cau: [
-          'Trong ngày hội mùa thu trước sân Nhà văn hóa, gian hàng chung của cô Tư và em được khen rầm rộ.',
+          'Trong ngày hội mùa thu trước sân Nhà văn hoá, gian hàng chung của cô Tư và em được khen rầm rộ.',
           'Quả bưởi tròn và những rổ rau sạch đạt điểm tuyệt đối từ ban giám khảo.',
           'Cô Tư buộc lên cổ tay em một sợi chỉ đỏ may mắn kèm lời chúc chăm ngoan.',
           'Cả hai cùng giữ kỷ niệm đẹp về những phiên chợ đầy ắp tiếng cười thân thương.'
@@ -1221,7 +1221,7 @@ const V86B_DL = {
         cau: [
           'Bên giá vẽ gỗ ở Góc họa sĩ, chú Nam đang trộn ba màu đỏ, vàng, xanh lam trên khay.',
           'Chú hướng dẫn em thử pha màu vàng với xanh lam để biến ra sắc xanh lá non mơn mởn.',
-          'Em thích thú vẽ ngay một tán cây nhỏ bên dòng suối hiền hòa.',
+          'Em thích thú vẽ ngay một tán cây nhỏ bên dòng suối hiền hoà.',
           'Chú Nam treo bức vẽ đầu tay của em lên góc tường tranh đầy trân trọng.'
         ]
       },
@@ -1281,12 +1281,12 @@ const V86B_DL = {
     binh: 'Ông cảm ơn cháu nhé! Cháu thật lễ phép và hiếu thảo.',
     loi: {
       chao: [
-        'Chào cháu nhỏ! Hôm nay ghé sân đình Nhà văn hóa chơi với ông nào.',
+        'Chào cháu nhỏ! Hôm nay ghé sân đình Nhà văn hoá chơi với ông nào.',
         'Nét chữ nết người — viết chậm một chút mà ngay ngắn thì lòng cũng thư thái theo cháu ạ.',
         'Tiếng trống hội và mái ngói đỏ nơi đây luôn lưu giữ bao nét đẹp quê hương.'
       ],
       quaThich: [
-        'Quý hóa quá! Đúng phong vị truyền thống mà ông thích nhất luôn, cảm ơn cháu!',
+        'Quý hoá quá! Đúng phong vị truyền thống mà ông thích nhất luôn, cảm ơn cháu!',
         'Nhận món quà thơm thảo này của cháu, ông thấy lòng vui phơi phới như ngày hội xuân!'
       ],
       quaGhet: [
@@ -1303,7 +1303,7 @@ const V86B_DL = {
         khu: 'culture',
         tieuDe: 'Mực tàu giấy đỏ trước sân đình',
         cau: [
-          'Dưới mái ngói đỏ Nhà văn hóa, ông Đồ đang mài mực đen bóng trên nghiên đá.',
+          'Dưới mái ngói đỏ Nhà văn hoá, ông Đồ đang mài mực đen bóng trên nghiên đá.',
           'Ông trải tờ giấy đỏ hoa văn vàng và cầm cây bút lông đưa nét chữ thật mềm mại.',
           'Ông viết tặng em hai chữ Học Vui với nét móc bay bổng đầy sức sống.',
           'Em nâng tờ giấy thơm mùi mực mới, ngắm mãi không chán.'
@@ -1328,7 +1328,7 @@ const V86B_DL = {
           'Chiều mát, ông Đồ ngồi thưởng trà trên ghế đá cạnh đầm sen nở hồng.',
           'Ông kể chuyện ngày xưa trẻ em trong làng thường hái lá sen làm nón che nắng.',
           'Ông dạy em cách ngâm một bài thơ bốn câu thật nhịp nhàng theo tiếng gió.',
-          'Giữa hương sen thanh khiết, những vần thơ vang lên nghe thật hiền hòa.'
+          'Giữa hương sen thanh khiết, những vần thơ vang lên nghe thật hiền hoà.'
         ]
       },
       {

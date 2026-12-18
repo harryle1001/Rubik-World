@@ -10,7 +10,7 @@ const V78R_AB = [
   {k:'lamp',  ic:'🔦', n:'Đèn Ánh Sáng',   d:'Soi tan sương xám quanh em, thấy được đồ ẩn trong sương.', sec:'mist'},
   {k:'dash',  ic:'⚡', n:'Bước Chân Nắng', d:'Đi bộ nhanh hơn (×1,27). Bật/tắt được trong sổ.',           sec:'wind'},
   {k:'hop',   ic:'🦘', n:'Nhảy Cam',       d:'Nhảy qua rào thấp và khe nhỏ.',                              sec:'fence'},
-  {k:'door',  ic:'🗝️', n:'Chìa Khóa Đỏ',   d:'Mở cửa màu đỏ dẫn tới khu vườn bí mật.',                    sec:'red'},
+  {k:'door',  ic:'🗝️', n:'Chìa Khoá Đỏ',   d:'Mở cửa màu đỏ dẫn tới khu vườn bí mật.',                    sec:'red'},
   {k:'talk',  ic:'🍃', n:'Lời Của Lá',     d:'Hiểu và nói chuyện được với muông thú, nhận nhiệm vụ phụ.',  sec:'wild'},
   {k:'water', ic:'🌊', n:'Bước Trên Sóng', d:'Đi trên mặt nước nông như đi trên cầu.',                      sec:'lagoon'}
 ];
@@ -34,7 +34,7 @@ const V78R_ANI = [
     hi:'Ở phía nam có hai chiếc chuông gió. Chạm chuông thứ nhất rồi chạy thật nhanh tới chuông thứ hai nhé!',
     tip:'Thỏ có đôi tai dài giúp nghe rất xa, và răng cửa mọc dài suốt đời nên phải gặm cỏ, rau để mài răng.'},
   {id:'cu', ic:'🦉', n:'Bác Cú Mèo', dx:1900, dy:200,
-    hi:'Phía đông có khu vườn tường cây, cửa màu đỏ khóa chặt. Ai có Chìa Khóa Đỏ mới vào được.',
+    hi:'Phía đông có khu vườn tường cây, cửa màu đỏ khoá chặt. Ai có Chìa Khoá Đỏ mới vào được.',
     tip:'Cú mèo xoay đầu được khoảng 270 độ và săn mồi ban đêm nhờ đôi mắt to, tai rất thính.'},
   {id:'rua', ic:'🐢', n:'Cụ Rùa', dx:1340, dy:-1958,
     hi:'Giữa hồ kia có cồn cát nhỏ giấu một ô Rubik. Muốn tới phải bước được trên mặt nước.',
@@ -58,7 +58,7 @@ const V78R_DEX = [
   {id:'chim', c:'ani', ic:'🕊️', n:'Chim bồ câu', w:'Bãi biển, quảng trường', t:'Bồ câu nhớ đường rất giỏi nên ngày xưa được dùng để đưa thư.'},
   {id:'buom', c:'ani', ic:'🦋', n:'Bướm', w:'Cánh đồng hoa, vườn', t:'Bướm nếm vị bằng chân và giúp hoa thụ phấn.'},
   {id:'ech', c:'ani', ic:'🐸', n:'Ếch', w:'Hồ sen, hồ nước', t:'Nòng nọc sống dưới nước, lớn lên mất đuôi, mọc chân thành ếch.'},
-  {id:'ca', c:'ani', ic:'🎣', n:'Cá câu được', w:'Câu cá ở bến, ở hồ', t:'Cá thở bằng mang, lấy oxy hòa tan trong nước.'},
+  {id:'ca', c:'ani', ic:'🎣', n:'Cá câu được', w:'Câu cá ở bến, ở hồ', t:'Cá thở bằng mang, lấy oxy hoà tan trong nước.'},
   // cây cỏ (10)
   {id:'sen', c:'pla', ic:'🪷', n:'Hoa sen', w:'Hồ sen', t:'Sen mọc từ bùn mà hoa vẫn thơm, sạch. Lá sen không thấm nước.'},
   {id:'lua', c:'pla', ic:'🌾', n:'Cây lúa', w:'Nông trại', t:'Lúa cho hạt gạo, lương thực chính của người Việt Nam.'},
@@ -69,7 +69,7 @@ const V78R_DEX = [
   {id:'dambut', c:'pla', ic:'🌺', n:'Hoa dâm bụt', w:'Khu dã ngoại', t:'Dâm bụt thường được trồng làm hàng rào, hoa có nhụy dài.'},
   {id:'nam', c:'pla', ic:'🍄', n:'Nấm sương', w:'Thung Lũng Sương (cần Đèn Ánh Sáng)', t:'Nấm không phải là cây: nấm không có lá xanh và không quang hợp. Không ăn nấm lạ nhé!'},
   {id:'co4', c:'pla', ic:'🍀', n:'Cỏ bốn lá', w:'Vườn Rào Thấp (cần Nhảy Cam)', t:'Cỏ ba lá đôi khi mọc ra lá thứ tư, rất hiếm gặp.'},
-  {id:'xuong', c:'pla', ic:'🌵', n:'Xương rồng', w:'Vườn Cửa Đỏ (cần Chìa Khóa Đỏ)', t:'Xương rồng trữ nước trong thân; gai chính là lá biến đổi để đỡ mất nước.'},
+  {id:'xuong', c:'pla', ic:'🌵', n:'Xương rồng', w:'Vườn Cửa Đỏ (cần Chìa Khoá Đỏ)', t:'Xương rồng trữ nước trong thân; gai chính là lá biến đổi để đỡ mất nước.'},
   // thẻ kiến thức (24 = 6 chương × 4 màn) — nhận khi qua màn lần đầu
   {id:'c1-1', c:'kno', ic:'🌈', n:'Ánh sáng trắng có 7 màu', t:'Ánh sáng Mặt Trời trông trắng nhưng gồm nhiều màu. Qua lăng kính hay giọt mưa, nó tách thành cầu vồng: đỏ, cam, vàng, lục, lam, chàm, tím.'},
   {id:'c1-2', c:'kno', ic:'⚡', n:'Ánh sáng đi rất nhanh', t:'Ánh sáng đi khoảng 300.000 km mỗi giây. Ánh sáng Mặt Trời tới Trái Đất mất khoảng 8 phút 20 giây.'},
@@ -96,10 +96,10 @@ const V78R_DEX = [
   {id:'c6-3', c:'kno', ic:'💧', n:'Vòng tuần hoàn của nước', t:'Nước bốc hơi thành mây, mây cho mưa, nước mưa chảy về sông rồi ra biển, cứ thế lặp lại.'},
   {id:'c6-boss', c:'kno', ic:'🌏', n:'Vì sao bầu trời xanh?', t:'Không khí làm ánh sáng xanh lam tán ra khắp nơi mạnh hơn các màu khác, nên bầu trời ban ngày có màu xanh.'},
   // kỷ vật cốt truyện (7)
-  {id:'k1', c:'kee', ic:'🕯️', n:'Ngọn Nến Trắng', w:'Hoàn thành Chương 1', t:'Người Thầy Ánh Sáng trao ngọn nến nhỏ: "Một đốm sáng nhỏ cũng đủ xua đi sương mù."'},
-  {id:'k2', c:'kee', ic:'🌞', n:'Huy Hiệu Nắng', w:'Hoàn thành Chương 2', t:'Huy hiệu ấm như nắng sớm, nhắc em rằng chăm chỉ mỗi ngày sẽ đi rất xa.'},
-  {id:'k3', c:'kee', ic:'🍁', n:'Chiếc Lá Cam', w:'Hoàn thành Chương 3', t:'Chiếc lá mùa thu bạn bè cùng nhặt. Dũng cảm là dám thử bước nhảy đầu tiên.'},
-  {id:'k4', c:'kee', ic:'🗝️', n:'Chìa Khóa Đỏ', w:'Hoàn thành Chương 4', t:'Chiếc chìa nhỏ màu đỏ. Có những cánh cửa chỉ mở khi ta biết quan tâm đến người khác.'},
+  {id:'k1', c:'kee', ic:'🕯️', n:'Ngọn Nến Trắng', w:'Hoàn thành Chương 1', t:'Người Thầy Ánh Sáng trao ngọn nến nhỏ: "Em đã nhặt mảnh đầu tiên, các bạn còn chờ em ở phía trước."'},
+  {id:'k2', c:'kee', ic:'🌞', n:'Huy Hiệu Nắng', w:'Hoàn thành Chương 2', t:'Huy hiệu ấm như nắng sớm, nhắc em hôm nay làm được một chút, mai làm thêm một chút.'},
+  {id:'k3', c:'kee', ic:'🍁', n:'Chiếc Lá Cam', w:'Hoàn thành Chương 3', t:'Chiếc lá rơi xuống sau lần em cùng bạn bè nhảy qua dòng sông. Lần đầu nào cũng hơi run.'},
+  {id:'k4', c:'kee', ic:'🗝️', n:'Chìa Khoá Đỏ', w:'Hoàn thành Chương 4', t:'Chiếc chìa nhỏ màu đỏ, mở cánh cửa em đã giúp bạn tìm thấy.'},
   {id:'k5', c:'kee', ic:'🌿', n:'Nhành Lá Biếc', w:'Hoàn thành Chương 5', t:'Nhành lá non xanh mướt. Lắng nghe muông thú, ta hiểu thiên nhiên hơn.'},
   {id:'k6', c:'kee', ic:'🐚', n:'Vỏ Ốc Biển Xanh', w:'Hoàn thành Chương 6', t:'Áp vỏ ốc vào tai, em nghe tiếng sóng thì thầm: "Cảm ơn bạn đã đưa màu trở lại."'},
   {id:'k7', c:'kee', ic:'💌', n:'Lá Thư Của Bóng Xám', w:'Kết bạn với Bóng Xám', t:'"Tớ từng xám vì cô đơn. Giờ tớ có bạn rồi, và tớ thấy mình có màu." — Bóng Xám'},

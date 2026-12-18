@@ -172,7 +172,7 @@ const SHOP = [
   {id:'h_phones', cat:'hat', n:'Tai nghe chụp tai', price:45, lvl:2, o:'phones', d:'Nghe nhạc mọi lúc.'},
   {id:'h_flower', cat:'hat', n:'Vòng hoa', price:50, lvl:2, o:'flower', d:'Hoa tươi Đà Lạt.'},
   {id:'h_tophat', cat:'hat', n:'Mũ chóp cao', price:160, lvl:4, o:'tophat', d:'Quý ông lịch lãm.'},
-  {id:'h_wizard', cat:'hat', n:'Mũ phù thủy', price:180, lvl:5, o:'wizard', d:'Đi kèm áo choàng pháp sư.'},
+  {id:'h_wizard', cat:'hat', n:'Mũ phù thuỷ', price:180, lvl:5, o:'wizard', d:'Đi kèm áo choàng pháp sư.'},
   {id:'h_helmet', cat:'hat', n:'Mũ phi hành gia', price:400, lvl:7, o:'helmet', d:'Kính trong suốt.'},
   {id:'h_crown', cat:'hat', n:'Vương miện đá quý', price:1200, lvl:8, o:'crown', d:'Đính hồng ngọc, lam ngọc, lục bảo.'},
   {id:'j_sun', cat:'face', n:'Kính râm', price:25, lvl:1, o:'sunglass', d:'Ngầu dưới nắng.'},
@@ -223,7 +223,7 @@ function renderShop(){
     const d = el('div', {className:'sdesc'}); d.textContent = it.d + (it.s ? ` Tốc độ ${it.s}.` : ''); c.appendChild(d);
     const b = el('button', {type:'button'});
     if(own){ if(slot){ b.textContent = eq ? 'Đang dùng · Tháo ra' : 'Trang bị'; b.onclick = () => { PROF.equip[slot] = eq ? null : it.id; afterEquip(); renderShop(); }; } else { b.textContent = 'Đã có (tự gắn)'; b.disabled = true; } }
-    else if(lock){ b.textContent = `Mở khóa ở Level ${it.lvl}`; b.disabled = true; }
+    else if(lock){ b.textContent = `Mở khoá ở Level ${it.lvl}`; b.disabled = true; }
     else { b.textContent = `Mua $${it.price}`; b.className = 'primary'; b.disabled = PROF.money < it.price; b.onclick = () => buy(it); }
     c.appendChild(b); g.appendChild(c);
   });
@@ -326,7 +326,7 @@ function activity(id, exp){ if(!PROF) return; const k = 'a_' + id, now = Date.no
 function levelUp(){
   const L = PROF.level, el2 = $('#lvlUp'); $('#lvlNum').textContent = L;
   const un = SHOP.filter(i => i.lvl === L).map(i => i.n).concat(LOCKS.filter(z => z.lvl === L).map(z => 'Khu ' + z.name));
-  $('#lvlUnlock').textContent = un.length ? 'Mở khóa: ' + un.slice(0, 6).join(', ') + (un.length > 6 ? '…' : '') : 'Tiếp tục cố gắng nhé!';
+  $('#lvlUnlock').textContent = un.length ? 'Mở khoá: ' + un.slice(0, 6).join(', ') + (un.length > 6 ? '…' : '') : 'Tiếp tục cố gắng nhé!';
   el2.hidden = false; el2.classList.remove('show'); void el2.offsetWidth; el2.classList.add('show');
   clearTimeout(el2._t); el2._t = setTimeout(() => { el2.hidden = true; }, 4200);
   try { sfx(); const t = AC.currentTime; [523, 659, 784, 1046, 1318].forEach((f, i) => tone(t + i*.09, f, .5, .14)); } catch(e){}

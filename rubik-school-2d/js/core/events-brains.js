@@ -73,7 +73,7 @@ function endFestival(silent){
   students.forEach(s => { s.lion = null; s.drum = false; s.fspot = null; });
   agents.forEach(a => { if(!a.controlled) a.planKey = null; });
   if(silent || !f) return;
-  if(f.kind === 'bongda'){ const w = score.L === score.R ? 'Hai đội hòa' : score.L > score.R ? 'Đội Đỏ (nhóm A) vô địch' : 'Đội Xanh (nhóm B) vô địch'; log('event', `Giải bóng đá kết thúc ${score.L} – ${score.R}. ${w}!`); dayStats.goals.push(`Chung cuộc ${score.L} – ${score.R}`); }
+  if(f.kind === 'bongda'){ const w = score.L === score.R ? 'Hai đội hoà' : score.L > score.R ? 'Đội Đỏ (nhóm A) vô địch' : 'Đội Xanh (nhóm B) vô địch'; log('event', `Giải bóng đá kết thúc ${score.L} – ${score.R}. ${w}!`); dayStats.goals.push(`Chung cuộc ${score.L} – ${score.R}`); }
   else if(f.kind === 'noel') log('event', `Lễ hội Giáng sinh kết thúc. Ông già Noel đã phát ${dayStats.gifts} phần quà.`);
   else log('event', `${FEST_NAME[f.kind]} kết thúc, các bạn rất vui.`);
 }
@@ -166,8 +166,8 @@ function resolveFight(by){
   [f.a, f.b].forEach(s => { s.violations++; s.fight = null; s.planKey = null; say(s, 'Mình xin lỗi'); });
   weekViol++;
   dayStats.fights.push(`${f.a.name} và ${f.b.name} (${f.reason})`);
-  log(by.log, `${by.name} tách ${f.a.name} và ${f.b.name}, nhắc nhở và ghi vào sổ đầu bài. Hai bạn xin lỗi, bắt tay làm hòa.`, by.id);
-  say(by, 'Các em bắt tay làm hòa nhé');
+  log(by.log, `${by.name} tách ${f.a.name} và ${f.b.name}, nhắc nhở và ghi vào sổ đầu bài. Hai bạn xin lỗi, bắt tay làm hoà.`, by.id);
+  say(by, 'Các em bắt tay làm hoà nhé');
   if(f.sao) f.sao.planKey = null;
   fight = null; by.planKey = null; attDirty = true;
 }
@@ -339,7 +339,7 @@ function studentBrain(s, p){
     setPlan(s, 'pad', [{r:'attend', p:PAD(i), task:'Đến ô điểm danh', thought:'Đứng đúng ô của mình để Mic điểm danh', onArrive: a => { a.atPad = true; }}]);
     return;
   }
-  if(isQuake()){ setPlan(s, 'quake', [{r:'field', p:QUAKE(agents.indexOf(s)), task:'Sơ tán ra sân bóng đá (động đất)', thought:'Tránh xa tòa nhà, ngồi thấp xuống'}]); return; }
+  if(isQuake()){ setPlan(s, 'quake', [{r:'field', p:QUAKE(agents.indexOf(s)), task:'Sơ tán ra sân bóng đá (động đất)', thought:'Tránh xa toà nhà, ngồi thấp xuống'}]); return; }
   if(s.fight){ const f = s.fight, o = f.a === s ? f.b : f.a; setPlan(s, 'fight', [{r:'yard', p:[f.x + (f.a === s ? -9 : 9), f.y], task:`Đánh lộn với ${o.name}`, thought:'Mình đang rất tức!', say: pick(['Trả đây!','Tại bạn trước!','Không phải của bạn!'])}]); return; }
   if(s.saoDo && fight && fight.sao === s && !fight.reported){
     setPlan(s, 'stopfight', [{r:'yard', p:[fight.x, fight.y + 22], task:'Sao đỏ: can ngăn đánh lộn', thought:'Phải báo cô Ngọc ngay', onArrive: () => {
@@ -491,7 +491,7 @@ function namBrain(a, p){
     return;
   }
   if(fight && fight.reported && (!A.ngoc.visible || down(A.ngoc) || A.ngoc.inSub)){ setPlan(a, 'resolve', [{r:'yard', p:[fight.x, fight.y - 22], task:'Can ngăn học sinh đánh lộn', onArrive: () => resolveFight(a)}]); return; }
-  if(p === 'dem' || p === 'nghi'){ setPlan(a, 'night', [{r:'yard', p:BOOTH, task: p === 'nghi' ? 'Trực trường ngày Chủ nhật' : 'Trực đêm ở chốt bảo vệ', thought:'Khóa cổng, đi một vòng rồi trực'}]); return; }
+  if(p === 'dem' || p === 'nghi'){ setPlan(a, 'night', [{r:'yard', p:BOOTH, task: p === 'nghi' ? 'Trực trường ngày Chủ nhật' : 'Trực đêm ở chốt bảo vệ', thought:'Khoá cổng, đi một vòng rồi trực'}]); return; }
   if(p === 'cnbong'){ setPlan(a, 'cn', [{r:'road', p:[1660,660], task:'Trông các bạn đá bóng Chủ nhật'}]); return; }
   if(isQuake()){ commonStaff(a); return; }
   if(isStorm()){ setPlan(a, 'storm-' + weather, [{r:'yard', p:[1150,428], task:'Hướng dẫn mọi người vào Hội trường', say: weather === 'sieubao' ? 'Siêu bão! Vào trong ngay!' : 'Vào Hội trường trú bão!', thought:'An toàn là trên hết'}]); return; }
@@ -573,7 +573,7 @@ function checkRegion(rid, p){
   });
 }
 function ngocBrain(a, p){
-  if(fight && fight.reported){ setPlan(a, 'resolve', [{r:'yard', p:[fight.x, fight.y - 22], task:'Xử lý vụ đánh lộn', thought:'Phải tìm hiểu nguyên nhân rồi hòa giải', onArrive: () => resolveFight(a)}]); return; }
+  if(fight && fight.reported){ setPlan(a, 'resolve', [{r:'yard', p:[fight.x, fight.y - 22], task:'Xử lý vụ đánh lộn', thought:'Phải tìm hiểu nguyên nhân rồi hoà giải', onArrive: () => resolveFight(a)}]); return; }
   if(p === 'dem' || p === 've' || p === 'nghi' || p === 'cnbong' || p === 'cnrung'){ goGate(a); return; }
   if(commonStaff(a)) return;
   if(p === 'chaoco'){
@@ -699,7 +699,7 @@ function runBrains(){
     const players = students.filter(s => s.club === 'chess' && s.visible && regionAt(s.x,s.y) === 'chess');
     if(players.length >= 2){
       const [x, y] = shuffle(players.slice()).slice(0,2);
-      const res = Math.random() < .2 ? `${x.name} và ${y.name} hòa cờ` : `${x.name} thắng ${y.name} ván cờ vua`;
+      const res = Math.random() < .2 ? `${x.name} và ${y.name} hoà cờ` : `${x.name} thắng ${y.name} ván cờ vua`;
       dayStats.chess.push(res); log('event', res + '.', x.id);
     }
   }

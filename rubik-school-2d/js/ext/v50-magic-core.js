@@ -20,7 +20,7 @@ const V50_WANDS = [
   {vi:'Đũa Lá Ngọc', en:'Jade Heart', fx:'leaf', c:'#3fd36a', c2:'#c8ffb0', lvl:4, $:120, pw:'Lốc lá xanh làm hoa nở'},
   {vi:'Đũa Sấm Tím', en:'Storm Eye', fx:'thunder', c:'#b26bff', c2:'#f0d8ff', lvl:5, $:160, pw:'Tia sét tím ngoằn ngoèo'},
   {vi:'Đũa Ánh Dương', en:'Sunlight Orb', fx:'sun', c:'#ffe066', c2:'#ffffff', lvl:6, $:200, pw:'Chùm sáng vàng xua bóng tối'},
-  {vi:'Đũa Thủy Triều', en:'Tide Orb', fx:'tide', c:'#3da5ff', c2:'#c9ecff', lvl:7, $:240, pw:'Bong bóng nước xanh biển'},
+  {vi:'Đũa Thuỷ Triều', en:'Tide Orb', fx:'tide', c:'#3da5ff', c2:'#c9ecff', lvl:7, $:240, pw:'Bong bóng nước xanh biển'},
   {vi:'Đũa Hoa Hồng', en:'Blossom Heart', fx:'petal', c:'#ff8fc4', c2:'#ffe0ef', lvl:8, $:300, pw:'Mưa cánh hoa hồng'},
   {vi:'Đũa Trái Tim', en:'Kindness Heart', fx:'heart', c:'#ff4d6d', c2:'#ffc2cf', lvl:9, $:360, pw:'Trái tim tử tế bay lên'},
   {vi:'Đũa Ánh Trăng', en:'Moonbeam', fx:'moon', c:'#e9ecff', c2:'#9fb2ff', lvl:10, $:420, pw:'Trăng khuyết bạc xoay vòng'},

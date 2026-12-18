@@ -7,9 +7,9 @@
 var V86_VAT = Object.assign((typeof V86_VAT === 'object' && V86_VAT) || {}, {
   'da':                 {id:'da',                 ten:'Đá cuội',            ic:'🪨', ngan:'suutam', gia:2,  mota:'Viên đá nhẵn nhặt trong hang đá vôi hoặc ven suối.'},
   'than-da':            {id:'than-da',            ten:'Than đá',            ic:'⬛', ngan:'suutam', gia:3,  mota:'Nhiên liệu nung lò luyện quặng và nướng bánh.'},
-  'thuy-tinh':          {id:'thuy-tinh',          ten:'Thủy tinh trong',    ic:'🫧', ngan:'suutam', gia:8,  mota:'Tấm kính trong suốt luyện từ cát thạch anh suối ngầm.'},
+  'thuy-tinh':          {id:'thuy-tinh',          ten:'Thuỷ tinh trong',    ic:'🫧', ngan:'suutam', gia:8,  mota:'Tấm kính trong suốt luyện từ cát thạch anh suối ngầm.'},
   'da-nui-lua':         {id:'da-nui-lua',         ten:'Đá núi lửa nguội',   ic:'🌋', ngan:'suutam', gia:13, mota:'Đá bazan giữ nhiệt cực tốt từ tầng sâu nhất của hang.'},
-  'tinh-the-sang':      {id:'tinh-the-sang',      ten:'Tinh thể phát sáng', ic:'✨', ngan:'suutam', gia:21, mota:'Mảnh tinh thể tự tỏa ánh sáng dịu mắt trong bóng tối.'},
+  'tinh-the-sang':      {id:'tinh-the-sang',      ten:'Tinh thể phát sáng', ic:'✨', ngan:'suutam', gia:21, mota:'Mảnh tinh thể tự toả ánh sáng dịu mắt trong bóng tối.'},
   'quang-dong':         {id:'quang-dong',         ten:'Quặng đồng',         ic:'🟠', ngan:'suutam', gia:5,  mota:'Quặng đồng thô ánh cam khai thác ở các tầng hang nông.'},
   'quang-sat':          {id:'quang-sat',          ten:'Quặng sắt',          ic:'⚙️', ngan:'suutam', gia:8,  mota:'Quặng sắt bền chắc tìm thấy từ tầng suối ngầm trở xuống.'},
   'quang-vang':         {id:'quang-vang',         ten:'Quặng vàng',         ic:'🟡', ngan:'suutam', gia:13, mota:'Quặng vàng lấp lánh ẩn trong các mạch quặng sâu.'},
@@ -108,7 +108,7 @@ const V86K = {
     },
     {
       so: 10,
-      ten: 'Động thủy tinh xanh',
+      ten: 'Động thuỷ tinh xanh',
       chu_de: 'suoi-ngam',
       quang: {'da':0.28, 'than-da':0.17, 'quang-dong':0.15, 'quang-sat':0.28, 'thuy-tinh':0.12},
       da_quy: ['da-quy-ngoc-bich', 'da-quy-lam-ngoc', 'da-quy-ho-phach'],

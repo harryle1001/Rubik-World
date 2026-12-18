@@ -1,19 +1,21 @@
-// v91 · dữ liệu học qua việc làm; khóa là giá trị sự kiện hiện có.
+// v91 · dữ liệu học qua việc làm; khoá là giá trị sự kiện hiện có.
 const V91 = {on: !/[?&]nov91(&|$)/.test(location.search), PHI: 1.61803, thongBaoLuc: 0};
 const V91_DU_LIEU = [
  ['farm','sinh-hoc',[
  ['ca-rot','Cà rốt là rễ củ, nơi cây dự trữ chất dinh dưỡng.'],['cai-xanh','Lá cải hấp thụ ánh sáng để giúp cây tạo chất dinh dưỡng.'],['xa-lach','Rễ cây hút nước và muối khoáng từ đất.'],['hanh-la','Lá hành có màu xanh nhờ chất diệp lục.'],['ca-chua','Quả cà chua chứa hạt, giúp cây sinh sản.'],['dua-leo','Hoa dưa leo cần được thụ phấn để tạo quả.'],['ot','Hạt ớt có thể nảy mầm khi đủ nước, không khí và nhiệt độ phù hợp.'],['khoai-tay','Củ khoai tây là phần thân biến đổi nằm dưới đất.'],['ngo','Ngô là cây có hoa; hạt ngô nằm trên bắp.'],['lua','Cây lúa cần nước và ánh sáng để sinh trưởng.']]],
  ['cau','moi-truong',[
- ['Cá rô phi','Cá rô phi sống được trong nhiều môi trường nước khác nhau.'],['Cá chép','Cá chép có râu gần miệng giúp tìm thức ăn.'],['Cá vàng','Cá vàng thở bằng mang, lấy ôxy hòa tan trong nước.'],['Cá trắm cỏ','Cá trắm cỏ ăn thực vật như cỏ và lá non.'],['Cá trê','Cá trê thường tìm thức ăn ở gần đáy nước.'],['Cá mè','Một số loài cá mè lọc sinh vật phù du làm thức ăn.'],['Cá lóc','Cá lóc ăn các động vật nhỏ trong môi trường nước.'],['Cá rô đồng','Cá rô đồng có cơ quan hô hấp phụ giúp lấy thêm ôxy từ không khí.'],['Cá koi','Cá koi là một giống cá chép được nuôi làm cảnh.'],['Rùa nhỏ (thả lại hồ)','Rùa thở bằng phổi nên cần ngoi lên mặt nước để lấy không khí.']]],
+ ['Cá rô phi','Cá rô phi sống được trong nhiều môi trường nước khác nhau.'],['Cá chép','Cá chép có râu gần miệng giúp tìm thức ăn.'],['Cá vàng','Cá vàng thở bằng mang, lấy ôxy hoà tan trong nước.'],['Cá trắm cỏ','Cá trắm cỏ ăn thực vật như cỏ và lá non.'],['Cá trê','Cá trê thường tìm thức ăn ở gần đáy nước.'],['Cá mè','Một số loài cá mè lọc sinh vật phù du làm thức ăn.'],['Cá lóc','Cá lóc ăn các động vật nhỏ trong môi trường nước.'],['Cá rô đồng','Cá rô đồng có cơ quan hô hấp phụ giúp lấy thêm ôxy từ không khí.'],['Cá koi','Cá koi là một giống cá chép được nuôi làm cảnh.'],['Rùa nhỏ (thả lại hồ)','Rùa thở bằng phổi nên cần ngoi lên mặt nước để lấy không khí.']]],
  ['nau','khoa-hoc',[
- ['vk-canhrau','Rau cung cấp chất xơ và nhiều vitamin cho cơ thể.'],['vk-trungchien','Trứng là nguồn cung cấp chất đạm.'],['vk-cakho','Cá cung cấp chất đạm cho cơ thể.'],['vk-sinhtoxoai','Xoài chín chứa vitamin và chất xơ.'],['vk-canhchua','Rửa tay trước khi nấu giúp hạn chế vi khuẩn vào thức ăn.'],['vk-comchien','Gạo là thực phẩm cung cấp nhiều chất bột đường.'],['vk-nomdualeo','Rau quả cần được rửa sạch trước khi ăn.'],['vk-chengo','Ngô cung cấp chất bột đường cho cơ thể.'],['vk-bapnuong','Nhiệt làm thức ăn nóng lên khi nướng.'],['vk-khoainuong','Khoai lang cung cấp chất bột đường và chất xơ.']]],
+ ['vk-canhrau','Rau cung cấp chất xơ và nhiều vitamin cho cơ thể.'],['vk-trungchien','Trứng là nguồn cung cấp chất đạm.'],['vk-cakho','Cá cung cấp chất đạm cho cơ thể.'],['vk-sinhtoxoai','Xoài chín chứa vitamin và chất xơ.'],['vk-canhchua','Rửa tay trước khi nấu giúp hạn chế vi khuẩn vào thức ăn.'],['vk-comchien','Gạo là thực phẩm cung cấp nhiều chất bột đường.'],['vk-nomdualeo','Rau quả cần được rửa sạch trước khi ăn.'],['vk-chengo','Ngô cung cấp chất bột đường cho cơ thể.'],['vk-bapnuong','Nướng làm thức ăn chín nhờ nhiệt.'],['vk-khoainuong','Khoai lang cung cấp chất bột đường và chất xơ.']]],
  ['ban','toan',[
  ['ca-rot-sp','Bán hai củ giá 6 đồng mỗi củ thì thu được 12 đồng.'],['cai-xanh-sp','Ba bó rau giá 5 đồng mỗi bó có giá 15 đồng.'],['xa-lach-sp','Hai bó giá 5 đồng mỗi bó có giá 10 đồng.'],['hanh-la-sp','Bốn bó hành giá 3 đồng mỗi bó có giá 12 đồng.'],['ca-chua-sp','Hai quả giá 8 đồng mỗi quả có giá 16 đồng.'],['dua-leo-sp','Hai quả giá 7 đồng mỗi quả có giá 14 đồng.'],['ot-sp','Ba quả giá 6 đồng mỗi quả có giá 18 đồng.'],['khoai-tay-sp','Ba củ giá 7 đồng mỗi củ có giá 21 đồng.'],['ngo-sp','Hai bắp giá 13 đồng mỗi bắp có giá 26 đồng.'],['lua-sp','Hai phần lúa giá 9 đồng mỗi phần có giá 18 đồng.']]],
  ['ngam','dia-li',[
  ['binh-minh','Mặt Trời mọc ở phía đông và lặn ở phía tây.'],['hoang-hon','Hoàng hôn là khoảng thời gian quanh lúc Mặt Trời lặn.'],['sao-bang','Sao băng là vệt sáng do vật thể nhỏ đi vào khí quyển.'],['cau-vong','Giọt nước làm ánh sáng Mặt Trời bị tách thành nhiều màu.'],['trang-tron','Trăng tròn xuất hiện khi ta thấy gần như toàn bộ mặt sáng của Mặt Trăng.'],['duoi-mua','Mưa hình thành khi các giọt nước trong mây đủ lớn để rơi xuống.'],['may-thu','Mây gồm những giọt nước rất nhỏ hoặc tinh thể băng.'],['dem-sao','Các vì sao là những thiên thể phát sáng.'],['bien-dem','Gió trên mặt nước có thể tạo ra sóng.'],['dan-chim','Chim có lông vũ và đẻ trứng.']]],
  ['ban-be','tieng-viet',[
- ['co-lan','Lời chào lễ phép thể hiện sự tôn trọng người đối diện.'],['thay-duc','Khi chưa hiểu, em có thể lịch sự đặt câu hỏi.'],['bac-nam','Từ láy có các tiếng giống nhau về âm hoặc vần.'],['co-tu','Lời cảm ơn thể hiện sự biết ơn.'],['ban-minh','Một câu kể thường dùng để kể hoặc giới thiệu sự việc.'],['ban-vy','Khi bạn nói, lắng nghe giúp em hiểu bạn hơn.'],['ban-long','Dấu hỏi đặt ở cuối câu hỏi.'],['ban-nhi','Từ đồng nghĩa là những từ có nghĩa giống hoặc gần giống nhau.'],['ban-han','Chia sẻ và nói lời xin lỗi giúp bạn bè hiểu nhau hơn.'],['chi-mai','Khi kể chuyện, em có thể nói rõ sự việc theo thứ tự.']]]
+ ['co-lan','Lời chào lễ phép thể hiện sự tôn trọng người đối diện.'],['thay-duc','Khi chưa hiểu, em có thể lịch sự đặt câu hỏi.'],['bac-nam','Từ láy có các tiếng giống nhau về âm hoặc vần.'],['co-tu','Lời cảm ơn thể hiện sự biết ơn.'],['ban-minh','Một câu kể thường dùng để kể hoặc giới thiệu sự việc.'],['ban-vy','Khi bạn nói, lắng nghe giúp em hiểu bạn hơn.'],['ban-long','Dấu chấm hỏi đặt ở cuối câu hỏi.'],['ban-nhi','Từ đồng nghĩa là những từ có nghĩa giống hoặc gần giống nhau.'],['ban-han','Chia sẻ và nói lời xin lỗi giúp bạn bè hiểu nhau hơn.'],['chi-mai','Khi kể chuyện, em có thể nói rõ sự việc theo thứ tự.']]]
 ];
+const V91_MON = {'sinh-hoc':'Sinh học','moi-truong':'Môi trường','khoa-hoc':'Khoa học','toan':'Toán','dia-li':'Địa lí','tieng-viet':'Tiếng Việt'};
+const V91_VIEC_MO = {farm:'Thu hoạch nông sản để mở thẻ này',cau:'Câu cá để mở thẻ này',nau:'Nấu một món để mở thẻ này',ban:'Bán nông sản để mở thẻ này',ngam:'Ngắm cảnh để mở thẻ này','ban-be':'Trò chuyện với bạn bè để mở thẻ này'};
 const V91_THE = V91_DU_LIEU.flatMap(([nguon, mon, ds]) => ds.map(([khoa, chu], i) => ({id:nguon+'-'+i, mon, nguon, khoa, chu})));
 // Câu hỏi gắn với kiến thức của từng thẻ, không phạt khi trả lời sai.
 const V91_CAU_HOI = [
@@ -23,21 +25,21 @@ const V91_CAU_HOI = [
  ['farm-3','Chất nào giúp lá hành có màu xanh?','Diệp lục','Tinh bột'],
  ['farm-4','Bên trong quả cà chua có gì giúp cây sinh sản?','Hạt','Rễ'],
  ['farm-5','Hoa dưa leo cần gì để tạo quả?','Thụ phấn','Đóng băng'],
- ['farm-6','Hạt ớt cần gì để nảy mầm?','Nước, không khí và nhiệt độ phù hợp','Chỉ cần bóng tối'],
+ ['farm-6','Hạt ớt cần gì để nảy mầm?','Nước, không khí và nhiệt độ phù hợp','Chỉ cần ánh sáng'],
  ['farm-7','Củ khoai tây là phần nào biến đổi?','Thân','Hoa'],
  ['farm-8','Hạt ngô nằm ở đâu?','Trên bắp','Trong rễ'],
- ['farm-9','Cây lúa cần gì để sinh trưởng?','Nước và ánh sáng','Chỉ cần đá'],
- ['cau-1','Râu gần miệng giúp cá chép làm gì?','Tìm thức ăn','Bay'],
- ['cau-2','Cá vàng lấy ôxy hòa tan bằng gì?','Mang','Lông vũ'],
+ ['farm-9','Cây lúa cần gì để sinh trưởng?','Nước và ánh sáng','Chỉ cần ánh sáng mặt trời'],
+ ['cau-1','Râu gần miệng giúp cá chép làm gì?','Tìm thức ăn','Bắt mồi trên không'],
+ ['cau-2','Cá vàng lấy ôxy hoà tan bằng gì?','Mang','Lông vũ'],
  ['cau-3','Cá trắm cỏ ăn gì?','Thực vật','Đá'],
  ['cau-4','Cá trê thường tìm thức ăn ở đâu?','Gần đáy nước','Trên cây'],
  ['cau-8','Cá koi là giống cá nào?','Cá chép','Cá mập'],
  ['cau-9','Rùa cần ngoi lên mặt nước để làm gì?','Lấy không khí','Hút nước bằng mang'],
  ['nau-0','Rau cung cấp những gì?','Chất xơ và vitamin','Chỉ có nước'],
- ['nau-1','Trứng là nguồn cung cấp chất gì?','Chất đạm','Muối khoáng duy nhất'],
- ['nau-4','Trước khi nấu nên làm gì?','Rửa tay','Bỏ qua rửa tay'],
+ ['nau-1','Trứng là nguồn cung cấp chất gì?','Chất đạm','Chỉ có nước'],
+ ['nau-4','Trước khi nấu nên làm gì?','Rửa tay','Lau tay vào áo'],
  ['nau-5','Gạo cung cấp nhiều chất gì?','Chất bột đường','Chỉ chất béo'],
- ['nau-6','Trước khi ăn, rau quả cần được làm gì?','Rửa sạch','Để nguyên đất']
+ ['nau-6','Trước khi ăn, rau quả cần được làm gì?','Rửa sạch','Chỉ lau qua bằng tay']
 ];
 V91_CAU_HOI.forEach(([id,q,dung,sai]) => {
   const the = V91_THE.find(t => t.id === id);
@@ -166,7 +168,7 @@ function v91So(tab){
  const tieu=document.createElement('strong'); tieu.textContent='Sổ Khám Phá · '+Object.keys(s.the).length+'/'+V91_THE.length; el.appendChild(tieu);
  const tabs=document.createElement('div');
  [['the','Thẻ'],['bo','Bộ góp'],['ngay','Hôm nay']].forEach(([id,ten])=>{const b=document.createElement('button'); b.type='button';b.textContent=ten;b.style.cssText='min-width:44px;min-height:44px;font:16px sans-serif';b.onclick=()=>v91So(id);tabs.appendChild(b)});el.appendChild(tabs);
- if(V91.soTab==='the') V91_THE.forEach(t=>{const p=document.createElement('p');p.textContent=s.the[t.id] ? t.chu : '🔒 '+t.mon+' · Thử hoạt động '+t.nguon;p.style.opacity=s.the[t.id]?'1':'.618';el.appendChild(p)});
+ if(V91.soTab==='the') V91_THE.forEach(t=>{const p=document.createElement('p');p.textContent=s.the[t.id] ? t.chu : '🔒 '+(V91_MON[t.mon]||t.mon)+' · '+(V91_VIEC_MO[t.nguon]||'Thử một hoạt động để mở thẻ');p.style.opacity=s.the[t.id]?'1':'.618';el.appendChild(p)});
  if(V91.soTab==='ngay') v91HomNay().forEach(v=>{const p=document.createElement('p');p.textContent=(v.xong?'✓ ':'')+v.ten+' · '+v.co+'/'+v.can;el.appendChild(p)});
  if(V91.soTab==='bo') V91_BO.forEach(bo=>{const section=document.createElement('section');const h=document.createElement('strong');h.textContent=bo.ten;section.appendChild(h);const state=s.bo[bo.id]||{gop:{}};bo.can.forEach(c=>{const b=document.createElement('button');b.type='button';b.style.cssText='display:block;min-height:44px;min-width:44px;font:16px sans-serif';b.textContent=c.id+' · '+(state.gop[c.id]||0)+'/'+c.n;b.onclick=()=>{v91Gop(bo.id,c.id);v91So('bo')};section.appendChild(b)});el.appendChild(section)});
  nd.replaceChildren(el);

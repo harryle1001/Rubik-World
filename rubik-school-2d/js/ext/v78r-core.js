@@ -272,7 +272,7 @@ function v78rWorldInit(){
       const n = performance.now(); if(n - V78R.hopT > 700){ V78R.hopT = n; try { floatText('🦘 Hop!', '#ff8a2b'); blipSfx(740); } catch(e){} } }
     const Rr = G.red, inO = v78rIn(Rr, x0, oy), inN = v78rIn(Rr, x1, ny);
     if(inO !== inN){ const atDoor = Math.abs(x1 - G.door) < 18 && Math.abs(ny - Rr.y1) < 26;
-      if(!atDoor) return false; if(!v78rHas(3)){ v78rHint('red', '🚪 Cửa đỏ khóa chặt. Cần 🗝️ Chìa Khóa Đỏ (Chương 4).'); return false; } }
+      if(!atDoor) return false; if(!v78rHas(3)){ v78rHint('red', '🚪 Cửa đỏ khoá chặt. Cần 🗝️ Chìa Khoá Đỏ (Chương 4).'); return false; } }
     if(v78rWater(x1, ny) && !v78rWater(x0, oy) && !v78rHas(5)){ v78rHint('lag', '🌊 Nước sâu, không lội được. Cần 🌊 Bước Trên Sóng (Chương 6).'); return false; }
     return r;
   };

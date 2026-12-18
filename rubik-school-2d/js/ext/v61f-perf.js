@@ -38,7 +38,7 @@ function v61fTableDone(T, i, m){
   if(T.g.game_over() || T.moves > 220){
     T.over = 1; T.next = 6;
     const w = T.g.in_checkmate() ? (T.g.turn() === 'w' ? pl[1].name : pl[0].name) : null;
-    T.result = w ? `${w} chiếu hết, thắng ván!` : 'Ván cờ hòa.';
+    T.result = w ? `${w} chiếu hết, thắng ván!` : 'Ván cờ hoà.';
     if(near || watchT === i) log('event', `Bàn cờ ${i+1}: ${T.result}`);
   }
   if(watchT === i) renderWatch();

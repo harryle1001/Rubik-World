@@ -1,6 +1,6 @@
-// ================= v53c · THÀNH PHỐ AN TOÀN 3/6: xe cứu hỏa & xe cảnh sát tự chạy theo đường, sự cố cháy nhỏ, lính cứu hỏa phun nước =================
-// Một xe cứu hỏa + một xe cảnh sát. Người chơi lái thì AI tắt (cùng một chiếc xe). Mọi đám cháy đều nhỏ, không lan, không ai bị thương.
-const V53C_VEH = {fire:{vi:'Xe cứu hỏa', ic:'🚒', vmax:270, go:420, back:220}, police:{vi:'Xe cảnh sát', ic:'🚓', vmax:300, go:380, back:150}};
+// ================= v53c · THÀNH PHỐ AN TOÀN 3/6: xe cứu hoả & xe cảnh sát tự chạy theo đường, sự cố cháy nhỏ, lính cứu hoả phun nước =================
+// Một xe cứu hoả + một xe cảnh sát. Người chơi lái thì AI tắt (cùng một chiếc xe). Mọi đám cháy đều nhỏ, không lan, không ai bị thương.
+const V53C_VEH = {fire:{vi:'Xe cứu hoả', ic:'🚒', vmax:270, go:420, back:220}, police:{vi:'Xe cảnh sát', ic:'🚓', vmax:300, go:380, back:150}};
 const V53C_HELP = [['🚸', 'Giúp các bạn qua đường'], ['🧒', 'Giúp bé lạc tìm mẹ'], ['🎒', 'Trả đồ rơi cho người mất'], ['🚦', 'Điều tiết giao thông'], ['👵', 'Giúp bà xách đồ'], ['🐶', 'Tìm cún đi lạc']];
 
 // ---------- 1. tạo xe ----------
@@ -32,7 +32,7 @@ function v53cVehTick(dt){
       else if(v.st === 'help'){ if((v.wait -= dt) <= 0){ v.help = null; v53cPatrol(v); } }
       else if(v.st === 'scene'){ const f = V53C.fires.find(q => !q.out); if(!f){ v.help = null; v.lights = false; v53cGoTo(v, v53cHome(v), 'back'); } }
     }
-    // xe cứu hỏa: gần đám cháy & dừng → đội phun nước
+    // xe cứu hoả: gần đám cháy & dừng → đội phun nước
     if(id === 'fire') v53cCrewTick(v, dt, me);
   }
   // còi: âm lượng theo khoảng cách tới camera
@@ -53,7 +53,7 @@ function v53cSpawnFire(kind){
   if(k === 'forest'){ const T = (V46T.deco || []).filter(t => { const r = Math.hypot(t.x - V46L.CX, t.y - V46L.CY); return r > 1200 && r < V46L.GRASS - 200; }); if(!T.length) return null; const t = T[Math.floor(Math.random()*T.length)]; x = t.x; y = t.y + 8; }
   const f = v53cFireAt(k, x, y); v53cDispatch(f);
   const where = k === 'kitchen' ? 'Một căn bếp bốc khói' : 'Một đám cỏ khô gần gốc cây bắt lửa nhỏ';
-  toast('🚨 ' + where + '! Xe cứu hỏa 🚒 đang tới. Nhớ: thấy cháy hãy tránh xa, báo người lớn và gọi 114.');
+  toast('🚨 ' + where + '! Xe cứu hoả 🚒 đang tới. Nhớ: thấy cháy hãy tránh xa, báo người lớn và gọi 114.');
   return f;
 }
 function v53cDispatch(f){
@@ -63,7 +63,7 @@ function v53cDispatch(f){
 }
 function v53cCrewTick(v, dt, me){
   const f = V53C.fires.find(q => !q.out), near = f && Math.hypot(v.x - f.x, v.y - f.y) < 190 && Math.abs(v.spd) < 25;
-  if(near){ if(v.crew.length < 2){ v.crew = [0, 1].map(i => ({x:v.x, y:v.y + 10, i})); v.st = me ? v.st : 'work'; if(me) v53cMsg('🧑‍🚒 Đội cứu hỏa xuống xe kéo vòi! Bấm 💦 để cùng dập lửa.', 4); }
+  if(near){ if(v.crew.length < 2){ v.crew = [0, 1].map(i => ({x:v.x, y:v.y + 10, i})); v.st = me ? v.st : 'work'; if(me) v53cMsg('🧑‍🚒 Đội cứu hoả xuống xe kéo vòi! Bấm 💦 để cùng dập lửa.', 4); }
     v.crew.forEach(c => { const a = Math.atan2(f.y - v.y, f.x - v.x), tx = f.x - Math.cos(a)*(70 + c.i*14) + (c.i ? 26 : -26)*Math.sin(a), ty = f.y - Math.sin(a)*(70 + c.i*14) - (c.i ? 26 : -26)*Math.cos(a) + 6;
       const dx = tx - c.x, dy = ty - c.y, d = Math.hypot(dx, dy); c.mv = d > 3; if(d > 3){ const s = Math.min(d, 70*dt); c.x += dx/d*s; c.y += dy/d*s; } c.dir = f.x < c.x ? -1 : 1; c.walk = (c.walk || 0) + dt*6;
       if(!c.mv){ c.sp = (c.sp || 0) - dt; if(c.sp <= 0){ c.sp = .045; v53cDrop(c.x + c.dir*10, c.y - 18, f.x + (Math.random() - .5)*30, f.y - 10 - Math.random()*14); } } });
@@ -75,7 +75,7 @@ function v53cCrewTick(v, dt, me){
 }
 function v53cFireOut(f, byPlayer){
   if(f.out) return; f.out = realT; f.hp = 0; const s = v53cState(); s.fires = (s.fires || 0) + 1; v53cSave();
-  const v = V53C.veh.fire; if(v){ v.siren = false; } toast(byPlayer ? '💦 Bạn đã cùng đội cứu hỏa dập tắt đám cháy! Không ai bị thương.' : '✅ Đội cứu hỏa đã dập tắt đám cháy nhỏ. Mọi người đều an toàn!');
+  const v = V53C.veh.fire; if(v){ v.siren = false; } toast(byPlayer ? '💦 Bạn đã cùng đội cứu hoả dập tắt đám cháy! Không ai bị thương.' : '✅ Đội cứu hoả đã dập tắt đám cháy nhỏ. Mọi người đều an toàn!');
 }
 // giọt nước (pool cố định)
 function v53cDrop(x, y, tx, ty){

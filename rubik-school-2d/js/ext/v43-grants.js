@@ -1,6 +1,6 @@
 // ================= EXT (v43): QUÀ TỪ CHỦ GAME =================
 // Chủ game tặng tiền / chỉnh level ở trang admin.html. Quà nằm ở grants/<uid>/g/<id>;
-// game nhận khi người chơi đang online hoặc lần đăng nhập sau, rồi xóa quà đã nhận.
+// game nhận khi người chơi đang online hoặc lần đăng nhập sau, rồi xoá quà đã nhận.
 var GRANT_BUSY = false;
 async function grantsPull(){
   if(GRANT_BUSY || !window.HQFB || !PROF || !ACC_NAME || !HQFB.uid()) return; GRANT_BUSY = true;

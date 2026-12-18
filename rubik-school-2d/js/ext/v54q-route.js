@@ -198,7 +198,7 @@ async function v54qSeasons(){
 
 // ---------- nút trên màn hình có phản hồi không ----------
 async function v54qButtons(){
-  const skip = /đăng xuất|xoá|xóa|reset|bán|thoát game|online|robo|chủ game/i;
+  const skip = /đăng xuất|xoá|xoá|reset|bán|thoát game|online|robo|chủ game/i;
   const L = [...document.querySelectorAll('#quick button, .mobctl, #hud button, .v37top button, .topHud button')].filter(b => v54qVis(b) && !b.closest('#v54qPanel') && !skip.test(b.textContent + ' ' + (b.title || '') + ' ' + (b.getAttribute('aria-label') || '')));
   const uniq = [...new Set(L)].slice(0, 40);
   for(const b of uniq){

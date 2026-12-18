@@ -1,5 +1,5 @@
 // ================= v65e · 1/4 CÔNG TRÌNH LỚN KIỂU NINJA ADVENTURE: lõi, bật/tắt, hàm vẽ dùng chung =================
-// Đổi hình 7 công trình lớn (Thư viện, Học viện trí tuệ, Trường Tin học, Trạm cứu hỏa, Đồn cảnh sát, Tháp Rubik 81, Sân bay)
+// Đổi hình 7 công trình lớn (Thư viện, Học viện trí tuệ, Trường Tin học, Trạm cứu hoả, Đồn cảnh sát, Tháp Rubik 81, Sân bay)
 // sang tile Ninja Adventure (CC0) — dùng lại ảnh + hàm v64s (v64sT, v64sP, v64sPat, v64sNine, v64sHouse, v64sBoard, v64sSign…).
 // CHỈ đổi hình: vị trí khu, cửa, va chạm, mini game, nút bấm giữ nguyên. Tắt bằng ?nov65e. Tên toàn cục tiền tố v65e / V65E.
 const V65E_PHI = 1.618033988749895;

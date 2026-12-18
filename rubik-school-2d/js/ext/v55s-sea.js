@@ -1,6 +1,6 @@
 // ================= v55s · BIỂN RỘNG: biển bao quanh đất liền, sâu dần ra khơi, tàu thuyền + sinh vật biển chạy vòng quanh =================
 // Thế giới nới ra 4 phía bằng toạ độ ÂM (KHÔNG dời tâm đảo): mọi khu trên đảo + đất liền giữ nguyên toạ độ cũ.
-// Một hàm "là nước?" dùng chung cho mọi thứ: v55sWater(x, y, m) (thuyền, độ sâu, câu cá, thủy phi cơ, kiểm tra kẹt).
+// Một hàm "là nước?" dùng chung cho mọi thứ: v55sWater(x, y, m) (thuyền, độ sâu, câu cá, thuỷ phi cơ, kiểm tra kẹt).
 // Mọi tên toàn cục có tiền tố v55s / V55S. Chỉ bọc (gán lại) hàm cũ, không sửa file cũ.
 const V55S_PHI = 1.618033988749895, V55S_E = Math.round(V46L.W/V55S_PHI**3);   // 24400/φ³ ≈ 5760: biển nới thêm mỗi phía
 const V55S_DEEP = 6000;                                                          // khoảng cách tới bờ để tới vùng sâu nhất
@@ -25,7 +25,7 @@ function v55sWater(x, y, m){
   if(v55sMain()){ const ri = v52wRin(a), ro = v52wRout(a); if(r > ri - 40 - m && r < ro + 40 + m) return m < 30 && v52wRiverD(x, y) < 40 - m; }
   return !v55sIsl(x, y, 30 + m);
 }
-// đất thật (không lề) — dùng đo diện tích + mặt đất dưới thủy phi cơ
+// đất thật (không lề) — dùng đo diện tích + mặt đất dưới thuỷ phi cơ
 function v55sLandAt(x, y, noIsl){ const [r, a] = v55sPol(x, y); if(r < V46L.ISLAND) return true;
   if(v55sMain() && r > v52wRin(a) && r < v52wRout(a) && v52wRiverD(x, y) > 52) return true; return !noIsl && !!v55sIsl(x, y, 0); }
 function v55sDepth(x, y){ const [r, a] = v55sPol(x, y), L = V46L; let d;
@@ -41,7 +41,7 @@ function v55sNearWalk(x, y, R, step){ step = step || 30; if(v46Walk(x, y)) retur
 // ---------- 2. đảo nhỏ, bãi đá, phao, tuyến chạy (dựng 1 lần, cố định theo seed) ----------
 function v55sBuildIsles(){
   const L = V46L, rnd = v55sRnd, isl = V55S.isl = [], X = V55S, tau = Math.PI*2;
-  // thủy phi cơ: 4 đảo học tập của sân bay v51p ra biển ngoài (cách bờ ngoài 1618 = φ × 1000)
+  // thuỷ phi cơ: 4 đảo học tập của sân bay v51p ra biển ngoài (cách bờ ngoài 1618 = φ × 1000)
   if(typeof V51P_ISL !== 'undefined' && v55sMain()) V51P_ISL.forEach(s => { s.r = Math.round(v52wRout(s.a) + 1618); const p = [L.CX + Math.cos(s.a)*s.r, L.CY + Math.sin(s.a)*s.r]; isl.push({x:p[0], y:p[1], r:300, k:'plane'}); });
   const ok = (x, y, r, gap) => x > X.X0 + r + 500 && y > X.Y0 + r + 500 && x < X.X1 - r - 500 && y < X.Y1 - r - 500 && !isl.some(s => Math.hypot(s.x - x, s.y - y) < s.r + r + gap);
   const ring = (off, n, r0, r1, k) => { for(let i = 0; i < n; i++){ const a = i/n*tau + (rnd() - .5)*.3 + off*.0003, r = Math.round(r0 + rnd()*(r1 - r0)), R = v55sRo(a) + off, x = L.CX + Math.cos(a)*R, y = L.CY + Math.sin(a)*R;
@@ -287,7 +287,7 @@ v47wDepthY = function(x, y){ if(!V55S.on) return v55sDepth0(x, y); const t = Mat
 const v55sDepth0 = (x, y) => { const L = V46L, t = Math.max(0, Math.min(1, (Math.hypot(x - L.CX, y - L.CY) - L.ISLAND - 50)/2500)); return 905 + t*(H - 940); };
 // drone: độ cao tính theo cả thế giới mới
 v52ldAlt = function(){ const WW = V55S.X1 - V55S.X0, zmin = Math.min(innerWidth/WW, innerHeight/WW)*.95, k = Math.max(0, Math.min(1, Math.log(3/cam.z)/Math.log(3/zmin))); return Math.round(12 + k*k*480); };
-// thủy phi cơ / trực thăng: đất liền + đảo nhỏ là "land", không phải "water"
+// thuỷ phi cơ / trực thăng: đất liền + đảo nhỏ là "land", không phải "water"
 const v55sSurf0 = v51pSurface;
 v51pSurface = function(x, y){ const s = v55sSurf0(x, y); return s === 'water' && V55S.on && v55sLandAt(x, y) ? 'land' : s; };
 // điểm câu đặc biệt (chim săn cá / nước sủi bọt): rải khắp eo biển + biển ngoài, luôn trên nước

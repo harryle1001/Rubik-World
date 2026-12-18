@@ -130,9 +130,9 @@ const V82B_PET = {
 };
 const V82B_FACTS = [
   'Bạch tuộc có 3 quả tim và máu màu xanh lam!', 'Cây xanh hút khí CO₂ và nhả ra khí O₂ cho chúng ta thở.', 'Ánh sáng Mặt Trời mất khoảng 8 phút để tới Trái Đất.',
-  'Việt Nam có 63 tỉnh thành… và hơn 3.000 km bờ biển!', 'Số φ ≈ 1,618 có trong vỏ ốc, hoa hướng dương và cả lá cây.', 'Nước sôi ở 100 °C, nhưng trên núi cao lại sôi sớm hơn.',
+  'Việt Nam có 34 tỉnh, thành và hơn 3.000 km bờ biển!', 'Số φ ≈ 1,618 có trong vỏ ốc, hoa hướng dương và cả lá cây.', 'Nước sôi ở 100 °C, nhưng trên núi cao lại sôi sớm hơn.',
   'Cú quay được đầu gần 270 độ đó!', 'Mèo ngủ khoảng 12–16 tiếng mỗi ngày.', 'Mũi cún nhạy mùi gấp hàng chục nghìn lần mũi người.',
-  'Sương mù là hơi nước ngưng tụ thành giọt li ti gần mặt đất.', 'Tia nắng xiên qua tán cây gọi là “tia Tyndall”.', '1 + 2 + 3 + … + 10 = 55. Thử cộng nhanh xem!',
+  'Sương mù là hơi nước ngưng tụ thành giọt li ti gần mặt đất.', 'Tia nắng xuyên qua tán cây thấy được là nhờ bụi và hơi nước li ti trong không khí.', '1 + 2 + 3 + … + 10 = 55. Thử cộng nhanh xem!',
   'Cây thông giữ lá xanh quanh năm nên gọi là cây thường xanh.', 'Lá súng nổi được vì có nhiều túi khí bên trong.', 'Ong cần hút mật khoảng 2 triệu bông hoa để làm 0,5 kg mật.',
   'Sông Mê Kông chảy qua 6 nước rồi đổ ra Biển Đông.', 'Một ngày trên Sao Kim dài hơn một năm của nó!', 'Cầu vồng có 7 màu: đỏ, cam, vàng, lục, lam, chàm, tím.',
   'Rùa biển có thể sống hơn 80 năm.', 'Tam giác có tổng ba góc bằng 180 độ.'];

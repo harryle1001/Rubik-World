@@ -1,9 +1,9 @@
-// ================= v53c · THÀNH PHỐ AN TOÀN 2/6: toà nhà trên đảo — trạm cứu hỏa, đồn cảnh sát, Tháp Rubik 81 (bó tre, tỷ lệ vàng) =================
+// ================= v53c · THÀNH PHỐ AN TOÀN 2/6: toà nhà trên đảo — trạm cứu hoả, đồn cảnh sát, Tháp Rubik 81 (bó tre, tỷ lệ vàng) =================
 // Mặt đứng pixel vẽ một lần rồi cache (đổi mùa vẽ lại). Tháp: 7 cột bó tre, cột thứ k tính từ giữa cao Ht·φ^(−k/2); chóp = Ht/φ⁴.
 const V53CW = {oz:{}, dn:null, msgT:{}};
 for(const id in V53C_Z) V53CW.oz[id] = {id};
 
-// ---------- 1. sprite trạm cứu hỏa ----------
+// ---------- 1. sprite trạm cứu hoả ----------
 function v53cFireSpr(se){
   const key = 'fs' + se; if(V53C.spr[key]) return V53C.spr[key]; const G = v53cGeo('fire'), P = V53C_PHI, bw = G.bw, bh = G.bh, ox = 12, oy = 168;
   const [c, g] = v53cCv(bw + 24, bh + oy + 8), R = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(ox + Math.round(x), oy + Math.round(y), Math.round(w), Math.round(h)); };
@@ -122,7 +122,7 @@ function v53cGround(g, id, thumb){
   if(fire){
     g.fillStyle = '#e8372c'; for(let i = 0; i < 2; i++){ const x = G.x0 + 14 + i*96; g.fillRect(x, G.gy + 2, 84, 4); }
     g.fillStyle = '#ffd23f'; for(let x = G.x0 + 10; x < G.x0 + G.bw - 10; x += 26) g.fillRect(x, G.y1 - 18, 14, 5);              // vạch cấm đỗ
-    // sân tập: trụ nước cứu hỏa, cọc tiêu, vòi cuộn
+    // sân tập: trụ nước cứu hoả, cọc tiêu, vòi cuộn
     const sx = G.side.x0 + 40, sy = G.gy + 50; g.fillStyle = '#c8221b'; g.fillRect(sx - 7, sy - 18, 14, 20); g.fillRect(sx - 11, sy - 12, 22, 5); g.fillStyle = '#ffd23f'; g.fillRect(sx - 4, sy - 22, 8, 4);
     for(let i = 0; i < 4; i++){ const x = G.side.x0 + 90 + i*28, y = G.gy + 96; g.fillStyle = '#ff8a1e'; g.beginPath(); g.moveTo(x, y - 18); g.lineTo(x - 7, y); g.lineTo(x + 7, y); g.fill(); g.fillStyle = '#fff'; g.fillRect(x - 4, y - 9, 8, 3); }
     g.strokeStyle = '#f4f4f4'; g.lineWidth = 3; g.beginPath(); g.arc(G.side.x1 - 50, G.gy + 46, 16, 0, 7); g.stroke(); g.beginPath(); g.arc(G.side.x1 - 50, G.gy + 46, 9, 0, 7); g.stroke();
@@ -187,7 +187,7 @@ function v53cTick(){
   const p = v46Pos(PLAYER); let near = '';
   for(const id of v53cIds()){ const G = v53cGeo(id), d = Math.hypot(p[0] - G.door[0], p[1] - (G.gy + 24)); if(d < (id === 'tower81' ? 110 : 120)) near = id;
     else if(Math.hypot(p[0] - G.cx, p[1] - G.cy) < 640 && performance.now() - (V53CW.msgT[id] || 0) > 150000){ V53CW.msgT[id] = performance.now(); const D = V53C_Z[id];
-      toast(D.ic + ' ' + D.vi + (id === 'fire' ? ' — số khẩn cấp 114. Tới cửa để lái xe cứu hỏa!' : id === 'police' ? ' — số khẩn cấp 113. Tới cửa để nhận nhiệm vụ giúp đỡ!' : ' — 81 tầng, đài quan sát trên đỉnh. Tới cửa để đi thang máy!')); } }
+      toast(D.ic + ' ' + D.vi + (id === 'fire' ? ' — số khẩn cấp 114. Tới cửa để lái xe cứu hoả!' : id === 'police' ? ' — số khẩn cấp 113. Tới cửa để nhận nhiệm vụ giúp đỡ!' : ' — 81 tầng, đài quan sát trên đỉnh. Tới cửa để đi thang máy!')); } }
   V53C.near = near; v53cEnterBtn(near || null);
 }
 function v53cEnterBtn(id){

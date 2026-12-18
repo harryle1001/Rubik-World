@@ -11,7 +11,7 @@ const V53C_QZ = {
          ['Đèn cho người đi bộ màu gì thì được đi?', ['Màu xanh', 'Màu đỏ', 'Màu tím'], 0]],
   traffic:[['Đèn giao thông màu đỏ nghĩa là gì?', ['Dừng lại', 'Đi thật nhanh', 'Quay đầu xe'], 0],
          ['Ngồi sau xe máy, em cần làm gì?', ['Đội mũ bảo hiểm, cài quai', 'Đứng lên cho mát', 'Bỏ mũ cho nhẹ đầu'], 0],
-         ['Xe cứu hỏa bật còi phía sau, các xe khác nên làm gì?', ['Tránh sang bên, nhường đường', 'Chạy đua với xe cứu hỏa', 'Dừng giữa đường'], 0]]
+         ['Xe cứu hoả bật còi phía sau, các xe khác nên làm gì?', ['Tránh sang bên, nhường đường', 'Chạy đua với xe cứu hoả', 'Dừng giữa đường'], 0]]
 };
 const v53cShuffle = A => { const B = A.slice(); for(let i = B.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i + 1)); [B[i], B[j]] = [B[j], B[i]]; } return B; };
 
@@ -23,8 +23,8 @@ function v53cPanel(k, o){
   const badges = () => '<div class="v53cBad">' + Object.keys(V53C_BADGES).map(b => { const B = V53C_BADGES[b], on = S.badges[b]; return '<span class="' + (on ? 'on' : '') + '" title="' + v53cEsc(B.why) + '">' + B.ic + ' ' + B.vi + '</span>'; }).join('') + '</div>';
   let h = '';
   if(k === 'fire'){ const f = V53C.fires.find(q => !q.out);
-    h = H('🚒 Trạm cứu hỏa', 'Fire Station · ☎️ 114') + '<div class="v53cGold"><div class="v53cBig"><canvas id="v53cPrev" width="160" height="99"></canvas><p><b>☎️ 114</b> — gọi khi có <b>cháy</b> hoặc cần <b>cứu nạn</b> (kẹt thang máy, đuối nước…).</p>' + (f ? '<p class="v53cHot">🔥 Đang có đám cháy nhỏ! Xe cứu hỏa đang xử lý.</p>' : '') + '</div>' +
-      '<div class="v53cAct"><button type="button" class="v51pGo" data-a="drive">🚒 Lái xe cứu hỏa</button><button type="button" data-a="mg">💦 Tập dập lửa</button><button type="button" data-a="call">☎️ Học số khẩn cấp</button><button type="button" data-a="drill">✈️ Bài tập sự cố máy bay</button></div></div>' +
+    h = H('🚒 Trạm cứu hoả', 'Fire Station · ☎️ 114') + '<div class="v53cGold"><div class="v53cBig"><canvas id="v53cPrev" width="160" height="99"></canvas><p><b>☎️ 114</b> — gọi khi có <b>cháy</b> hoặc cần <b>cứu nạn</b> (kẹt thang máy, đuối nước…).</p>' + (f ? '<p class="v53cHot">🔥 Đang có đám cháy nhỏ! Xe cứu hoả đang xử lý.</p>' : '') + '</div>' +
+      '<div class="v53cAct"><button type="button" class="v51pGo" data-a="drive">🚒 Lái xe cứu hoả</button><button type="button" data-a="mg">💦 Tập dập lửa</button><button type="button" data-a="call">☎️ Học số khẩn cấp</button><button type="button" data-a="drill">✈️ Bài tập sự cố máy bay</button></div></div>' +
       '<p class="v53cNote">🧒 Ngoài đời: các em <b>không tự dập lửa</b>. Hãy ra ngoài ngay, báo người lớn và gọi 114.</p>' + badges(); }
   else if(k === 'police'){
     h = H('🚓 Đồn cảnh sát', 'Police Station · ☎️ 113') + '<div class="v53cGold"><div class="v53cBig"><canvas id="v53cPrev" width="160" height="99"></canvas><p><b>☎️ 113</b> — gọi khi cần <b>công an giúp đỡ</b>: bị lạc, có người lạ đáng ngờ, nhặt được của rơi.</p><p>Cảnh sát nhí ở đây chỉ làm <b>việc tốt</b>: tìm bé lạc, trả đồ rơi, giúp qua đường, điều tiết giao thông.</p></div>' +
@@ -33,7 +33,7 @@ function v53cPanel(k, o){
     h = H('🏙️ Tháp Rubik 81', 'Rubik Tower 81 · 461 m') + '<div class="v53cGold"><div class="v53cBig"><canvas id="v53cPrev" width="99" height="160"></canvas><p>Toà tháp cao nhất đảo: <b>81 tầng</b>, kiểu <b>bó tre</b> nhiều khối, nhỏ dần lên đỉnh theo <b>tỷ lệ vàng 1 : 1,618</b>. Ban đêm đèn LED đổi màu, đỉnh có đèn chớp cho máy bay.</p></div>' +
       '<div class="v53cAct"><b class="v53cLiftT">🛗 Thang máy</b><button type="button" class="v51pGo" data-a="f81">🔭 Tầng 81 · Đài quan sát</button><button type="button" data-a="f61">🍽️ Tầng 61 · Nhà hàng Mây</button></div></div>' + badges(); }
   else if(k === 'help'){
-    h = H('❓ Cách lái xe', 'How to drive') + '<ol class="v51pHelp"><li>📱 Chạm và <b>kéo</b> ở bất kỳ đâu: kéo về hướng nào, xe chạy hướng đó. Thả tay là xe dừng.</li><li>⌨️ Máy tính: phím mũi tên hoặc W A S D, phím H bật/tắt còi.</li><li>🚨 Còi và đèn ưu tiên chỉ bật khi đi làm nhiệm vụ khẩn cấp.</li><li>🚒 Có cháy: theo mũi tên đỏ, dừng gần đám cháy, đội cứu hỏa sẽ kéo vòi. Bấm 💦 để cùng dập lửa.</li><li>🚓 Bấm 📋 để nhận nhiệm vụ, theo mũi tên xanh tới nơi và dừng xe.</li><li>☎️ Nhớ: <b>113</b> Công an · <b>114</b> Cứu hỏa · <b>115</b> Cấp cứu.</li></ol>'; }
+    h = H('❓ Cách lái xe', 'How to drive') + '<ol class="v51pHelp"><li>📱 Chạm và <b>kéo</b> ở bất kỳ đâu: kéo về hướng nào, xe chạy hướng đó. Thả tay là xe dừng.</li><li>⌨️ Máy tính: phím mũi tên hoặc W A S D, phím H bật/tắt còi.</li><li>🚨 Còi và đèn ưu tiên chỉ bật khi đi làm nhiệm vụ khẩn cấp.</li><li>🚒 Có cháy: theo mũi tên đỏ, dừng gần đám cháy, đội cứu hoả sẽ kéo vòi. Bấm 💦 để cùng dập lửa.</li><li>🚓 Bấm 📋 để nhận nhiệm vụ, theo mũi tên xanh tới nơi và dừng xe.</li><li>☎️ Nhớ: <b>113</b> Công an · <b>114</b> Cứu hoả · <b>115</b> Cấp cứu.</li></ol>'; }
   else if(k === 'done'){ const r = o.r;
     h = H(o.ic + ' Hoàn thành!') + '<div class="v51pRes"><div class="v53cBigIc">' + o.ic + '</div><p><b>' + v53cEsc(o.t) + '</b></p>' + (r ? '<p>+$' + r.money + ' · +' + r.exp + ' EXP</p>' : '') + (o.lesson ? '<p class="v53cLes">💡 ' + v53cEsc(o.lesson) + '</p>' : '') + '</div><div class="v51pFt">' + (o.again ? '<button type="button" class="v51pGo" data-a="again">Play again</button>' : '') + '<button type="button" data-x>OK</button></div>'; }
   else if(k === 'mis'){
@@ -41,7 +41,7 @@ function v53cPanel(k, o){
   else if(k === 'quiz'){ const Q = o.q[o.i];
     h = H(o.title, 'Câu ' + (o.i + 1) + '/' + o.q.length) + '<div class="v53cQ"><p class="v53cQt">' + (Q.ic ? '<span class="v53cBigIc">' + Q.ic + '</span>' : '') + v53cEsc(Q.t) + '</p><div class="v53cOpts">' + Q.o.map((s, i) => '<button type="button" data-q="' + i + '">' + v53cEsc(s) + '</button>').join('') + '</div><p id="v53cQf" class="v53cLes" hidden></p></div>'; }
   else if(k === 'call'){
-    h = H('☎️ Số điện thoại khẩn cấp', 'Emergency numbers') + '<div class="v53cNums"><div><b>113</b><span>👮 Công an</span></div><div><b>114</b><span>🚒 Cứu hỏa & cứu nạn</span></div><div><b>115</b><span>🚑 Cấp cứu</span></div></div>' +
+    h = H('☎️ Số điện thoại khẩn cấp', 'Emergency numbers') + '<div class="v53cNums"><div><b>113</b><span>👮 Công an</span></div><div><b>114</b><span>🚒 Cứu hoả & cứu nạn</span></div><div><b>115</b><span>🚑 Cấp cứu</span></div></div>' +
       '<ol class="v51pHelp"><li>📞 Gọi khi <b>thật sự khẩn cấp</b>. Không gọi đùa — người khác đang cần giúp!</li><li>🗣️ Nói rõ: <b>chuyện gì</b> xảy ra, <b>ở đâu</b>, <b>tên mình</b>.</li><li>🧑‍🤝‍🧑 Em nhỏ hãy nhờ <b>người lớn</b> gọi giúp và đứng ở nơi an toàn.</li></ol><div class="v51pFt"><button type="button" class="v51pGo" data-a="callq">🎯 Chơi: gọi đúng số</button></div>'; }
   else if(k === 'rest'){ const pick = V53C.plate || (V53C.plate = []);
     h = H('🍽️ Nhà hàng Mây · Tầng 61', 'Sky Restaurant') + '<p class="v53cNote">Ngắm đảo từ trên cao và chọn <b>3 món</b> cho một khay cơm <b>cân bằng</b>: có rau, có đạm, có tinh bột.</p><div class="v53cFood">' +
@@ -72,8 +72,8 @@ function v53cAsk(title, q, cb, need){
 function v53cQuiz(kind, cb){ const Q = v53cShuffle(V53C_QZ[kind]).map(x => { const o = v53cShuffle(x[1].map((s, j) => [s, j])); return {t:x[0], o:o.map(z => z[0]), a:o.findIndex(z => z[1] === x[2])}; });
   v53cAsk(kind === 'cross' ? '🚸 Giúp các bạn qua đường' : '🚦 Điều tiết giao thông', Q, ok => cb(ok), 2); }
 function v53cCallQuiz(){
-  const Q = v53cShuffle(V53C_CALLQ).slice(0, 5).map(x => ({ic:x[0], t:x[1] + ' — gọi số nào?', o:['113 👮 Công an', '114 🚒 Cứu hỏa', '115 🚑 Cấp cứu'], a:x[2] - 113, why:{113:'113: Công an giúp đỡ, giữ an toàn.', 114:'114: Cứu hỏa và cứu nạn, cứu hộ.', 115:'115: Cấp cứu y tế, có xe cứu thương.'}[x[2]]}));
-  v53cAsk('☎️ Gọi đúng số', Q, (ok, n) => { const r = v53cReward('call', n/5, 'Học số khẩn cấp'); v53cPanel('done', {ic:'☎️', t:'Đúng ' + n + '/5 câu!', r, lesson:'113 Công an · 114 Cứu hỏa & cứu nạn · 115 Cấp cứu. Gọi khi thật sự cần, nói rõ chuyện gì, ở đâu, tên mình.', again:v53cCallQuiz}); if(ok) setTimeout(() => v53cBadge('call'), 500); });
+  const Q = v53cShuffle(V53C_CALLQ).slice(0, 5).map(x => ({ic:x[0], t:x[1] + ' — gọi số nào?', o:['113 👮 Công an', '114 🚒 Cứu hoả', '115 🚑 Cấp cứu'], a:x[2] - 113, why:{113:'113: Công an giúp đỡ, giữ an toàn.', 114:'114: Cứu hoả và cứu nạn, cứu hộ.', 115:'115: Cấp cứu y tế, có xe cứu thương.'}[x[2]]}));
+  v53cAsk('☎️ Gọi đúng số', Q, (ok, n) => { const r = v53cReward('call', n/5, 'Học số khẩn cấp'); v53cPanel('done', {ic:'☎️', t:'Đúng ' + n + '/5 câu!', r, lesson:'113 Công an · 114 Cứu hoả & cứu nạn · 115 Cấp cứu. Gọi khi thật sự cần, nói rõ chuyện gì, ở đâu, tên mình.', again:v53cCallQuiz}); if(ok) setTimeout(() => v53cBadge('call'), 500); });
 }
 function v53cEat(){
   const P = V53C.plate || [], G = new Set(P.map(i => V53C_FOOD[i].g)), ok = G.has('rau') && G.has('dam') && G.has('bot'); V53C.plate = [];
@@ -130,7 +130,7 @@ function v53cMgFrame(now){
   for(const f of M.fl){ if(f.hp <= 0) continue; const img = v53cFlameSpr(Math.floor(M.t*10 + f.x) % 4), s = f.s*(.45 + f.hp*.65); g.drawImage(img, f.x - s*.38, f.y - s, s*.75, s); }
   M.puffs = M.puffs.filter(p => (p.t += dt) < p.life); for(const p of M.puffs){ const a = p.t/p.life, r = 14 + a*40; g.globalAlpha = (1 - a)*.6; g.drawImage(v53cPuffSpr(!p.w), p.x - r + a*20, p.y - r - a*70, r*2, r*2); } g.globalAlpha = 1;
   const [nx, ny] = M.nz; M.drops = M.drops.filter(d => (d.t += dt) < d.life); g.fillStyle = '#9fdcff'; for(const d of M.drops){ const a = d.t/d.life, x = nx + (d.tx - nx)*a, y = ny + (d.ty - ny)*a - Math.sin(a*Math.PI)*60; g.fillRect(x - 3, y - 3, 6, 6); }
-  // lính cứu hỏa cầm vòi (chính là mình) ở góc dưới trái
+  // lính cứu hoả cầm vòi (chính là mình) ở góc dưới trái
   g.save(); g.translate(nx - 30, ny + 40); g.scale(2.2, 2.2); v53cCrew(g, 0, 0, 'fire', 1, 0, false, M.t); g.restore(); g.strokeStyle = '#e8e8ee'; g.lineWidth = 6; g.beginPath(); g.moveTo(nx - 60, H); g.quadraticCurveTo(nx - 40, ny + 10, nx, ny); g.stroke();
   g.fillStyle = '#c8221b'; g.fillRect(nx - 6, ny - 6, 14, 12);
   if(M.aim && M.hold && !M.done){ g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 3; g.beginPath(); g.arc(M.aim[0], M.aim[1], 18, 0, 7); g.stroke(); }
@@ -168,7 +168,7 @@ function v53cInit(){
   // cài đặt (menu v39 gán lại showModal lúc khởi động nên bọc ở đây)
   const sm0 = showModal; showModal = function(id){ const r = sm0.apply(this, arguments); if(id === 'mSet') setTimeout(v53cSettingsUi, 30); return r; };
   // menu: thêm mục
-  if(typeof v32Items === 'function'){ const mi = v32Items; v32Items = function(){ const L = mi(); L.push({ic:'map', en:'Fire Station', vi:'🚒 Trạm cứu hỏa 114', grp:'world', f:() => v53cGuide('fire')}, {ic:'map', en:'Police', vi:'🚓 Đồn cảnh sát 113', grp:'world', f:() => v53cGuide('police')}, {ic:'map', en:'Tower 81', vi:'🏙️ Tháp Rubik 81', grp:'world', f:() => v53cGuide('tower81')}); return L; }; }
+  if(typeof v32Items === 'function'){ const mi = v32Items; v32Items = function(){ const L = mi(); L.push({ic:'map', en:'Fire Station', vi:'🚒 Trạm cứu hoả 114', grp:'world', f:() => v53cGuide('fire')}, {ic:'map', en:'Police', vi:'🚓 Đồn cảnh sát 113', grp:'world', f:() => v53cGuide('police')}, {ic:'map', en:'Tower 81', vi:'🏙️ Tháp Rubik 81', grp:'world', f:() => v53cGuide('tower81')}); return L; }; }
   setInterval(() => { try { v53cHud(); v53cIncTick(); } catch(e){} }, 250);
   setInterval(() => { try { v53cIncTick(); } catch(e){} }, 1000);
   if(location.hostname === 'localhost' || location.hostname === '127.0.0.1') window.__v53c = {V53C, v53cDrive, v53cExit, v53cSpawnFire, v53cEmStart, v53cTowerGo, v53cMgOpen, v53cGeo, v53cPanel, v53cMisStart};

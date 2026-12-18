@@ -9,10 +9,10 @@ function chessStatus(){
   if(!chessGame) return 'Không tải được thư viện cờ vua.';
   const turn = chessGame.turn();
   if(chessGame.in_checkmate()) return `Chiếu hết! ${turn === 'w' ? 'Đen' : 'Trắng'} thắng.`;
-  if(chessGame.in_stalemate()) return 'Hết nước đi hợp lệ: hòa.';
-  if(chessGame.in_threefold_repetition()) return 'Lặp lại thế cờ 3 lần: hòa.';
-  if(chessGame.insufficient_material()) return 'Không đủ quân để chiếu hết: hòa.';
-  if(chessGame.in_draw()) return 'Hòa theo luật 50 nước.';
+  if(chessGame.in_stalemate()) return 'Hết nước đi hợp lệ: hoà.';
+  if(chessGame.in_threefold_repetition()) return 'Lặp lại thế cờ 3 lần: hoà.';
+  if(chessGame.insufficient_material()) return 'Không đủ quân để chiếu hết: hoà.';
+  if(chessGame.in_draw()) return 'Hoà theo luật 50 nước.';
   return `Lượt ${turn === 'w' ? 'Trắng' : 'Đen'} đi${chessGame.in_check() ? ' · đang bị chiếu!' : ''}`;
 }
 function renderChess(){

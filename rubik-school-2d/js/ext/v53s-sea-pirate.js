@@ -3,16 +3,16 @@
 const V53S_ST = ['jump', 'trash', 'tug', 'rubik', 'quiz', 'end'];
 const V53S_SAY = {
   trash:'🏴‍☠️ Râu Cam: "Ta lỡ đổ rác xuống biển… Các cháu vớt sạch giúp ta nhé!"',
-  tug:'🏴‍☠️ Râu Cam: "Giỏi lắm! Giờ kéo co với thủy thủ Bông của ta xem nào!"',
+  tug:'🏴‍☠️ Râu Cam: "Giỏi lắm! Giờ kéo co với thuỷ thủ Bông của ta xem nào!"',
   rubik:'🏴‍☠️ Râu Cam: "Bản đồ kho báu bị xáo như khối Rubik. Xoay hàng, cột cho đúng hình mẫu!"',
   quiz:'🏴‍☠️ Râu Cam: "Câu đố cuối cùng của thuyền trưởng! Trả lời đúng 2 câu là thắng."',
   end:'🏴‍☠️ Râu Cam: "Ta chịu thua! Cảm ơn các cháu đã dạy ta giữ biển sạch. Giương buồm thôi!"'};
 const V53S_Q = [
   ['Nước biển mặn vì có nhiều chất gì?', ['Muối', 'Đường', 'Dầu', 'Cát']], ['Cá thở bằng bộ phận nào?', ['Mang', 'Phổi', 'Da', 'Vây']],
   ['Cá voi thuộc nhóm động vật nào?', ['Thú có vú', 'Cá', 'Bò sát', 'Lưỡng cư']], ['7 × 8 = ?', ['56', '54', '64', '48']],
-  ['Bạch tuộc có mấy xúc tu?', ['8', '6', '10', '4']], ['Thủy triều lên xuống chủ yếu do sức hút của…', ['Mặt Trăng', 'Sao Hỏa', 'Gió', 'Cá voi']],
+  ['Bạch tuộc có mấy xúc tu?', ['8', '6', '10', '4']], ['Thuỷ triều lên xuống chủ yếu do sức hút của…', ['Mặt Trăng', 'Sao Hoả', 'Gió', 'Cá voi']],
   ['Hải đăng dùng để làm gì?', ['Chỉ đường cho tàu', 'Bắt cá', 'Làm nhà ở', 'Đo mưa']], ['Mỗi mặt khối Rubik 3×3 có bao nhiêu ô?', ['9', '6', '12', '16']],
-  ['12 thủy thủ chia đều lên 3 thuyền nhỏ. Mỗi thuyền mấy người?', ['4', '3', '6', '9']], ['Rác nhựa ra biển gây hại gì?', ['Rùa, cá ăn nhầm bị bệnh', 'Nước ngọt hơn', 'Cá lớn nhanh', 'Không sao cả']],
+  ['12 thuỷ thủ chia đều lên 3 thuyền nhỏ. Mỗi thuyền mấy người?', ['4', '3', '6', '9']], ['Rác nhựa ra biển gây hại gì?', ['Rùa, cá ăn nhầm bị bệnh', 'Nước ngọt hơn', 'Cá lớn nhanh', 'Không sao cả']],
   ['Kim la bàn luôn chỉ về hướng nào?', ['Bắc', 'Đông', 'Tây', 'Lên trời']], ['Đại dương lớn nhất Trái Đất là…', ['Thái Bình Dương', 'Đại Tây Dương', 'Ấn Độ Dương', 'Bắc Băng Dương']],
   ['45 + 27 = ?', ['72', '62', '71', '82']], ['Khối Rubik có mấy mặt?', ['6', '4', '8', '9']], ['Biển Đông nằm ở phía nào của Việt Nam?', ['Phía đông', 'Phía tây', 'Phía bắc', 'Phía nam']]];
 function v53sPirOpen(){ if(!v53sPirHere()){ toast('🌊 Hải tặc đã đi xa rồi.'); return; } const c = v53sMe(); V53S.pirBoat = c && c.boat ? c.boat.item : null; openArcade('v53spir', 0); }

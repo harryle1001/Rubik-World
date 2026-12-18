@@ -1,15 +1,15 @@
 // ================= WEATHER / SEASON / HAZARDS =================
 const WEATHER_MSG = {
   bao:'Bão đến! Nam hướng dẫn mọi người vào Hội trường lớn.',
-  sieubao:'Siêu bão mạnh nhất từ trước tới nay! Tất cả vào Hội trường, Nam khóa cửa các phòng.',
+  sieubao:'Siêu bão mạnh nhất từ trước tới nay! Tất cả vào Hội trường, Nam khoá cửa các phòng.',
   loc:'Lốc xoáy xuất hiện! Mọi người vào Hội trường lớn ngay, lốc có thể cuốn người bay lên.',
   samset:'Sấm sét dữ dội! Vào trong nhà, không đứng dưới cây cao hay ngoài sân trống.',
   muada:'Mưa đá! Mọi người vào trong nhà ngay.',
   suongmu:'Sương mù dày đặc. Hải đăng bật đèn, tàu thuyền kéo còi.',
-  dongdat:'Động đất! Ngồi thấp, che đầu, rồi sơ tán ra sân bóng đá, tránh xa tòa nhà.',
+  dongdat:'Động đất! Ngồi thấp, che đầu, rồi sơ tán ra sân bóng đá, tránh xa toà nhà.',
   nangnong:'Nắng nóng gay gắt! Nhớ uống nước, đội mũ, ra biển thì bôi kem chống nắng.',
   cauvong:'Cầu vồng hiện ra trên biển, mọi người cùng ngắm!',
-  tuyet:'Tuyết rơi trắng xóa cả trường và rừng thông!',
+  tuyet:'Tuyết rơi trắng xoá cả trường và rừng thông!',
   baotuyet:'Bão tuyết! Tất cả vào trong nhà giữ ấm.',
   songthan:'Cảnh báo sóng thần! Mọi người rời bãi biển, vào Hội trường lớn ngay!',
   nhatthuc:'Nhật thực! Trời tối sầm giữa ban ngày. Không nhìn thẳng vào mặt trời.',
