@@ -286,6 +286,67 @@ function v92TuongTac(d){
   }
 }
 
+// đi thẳng được không (lấy mẫu 10px theo đúng luật canMove của game)
+function v92DiDuoc(ax, ay, bx, by){
+  try {
+    const L = Math.hypot(bx - ax, by - ay); if(L < 1) return true;
+    if(typeof canMove !== 'function' || typeof v46ToOld !== 'function') return true;
+    const n = Math.max(1, Math.ceil(L / 10));
+    let o0 = v46ToOld(ax, ay);
+    for(let i = 1; i <= n; i++){
+      const o1 = v46ToOld(ax + (bx - ax)*i/n, ay + (by - ay)*i/n);
+      if(!canMove(o0[0], o0[1], o1[0], o1[1])) return false;
+      o0 = o1;
+    }
+    return true;
+  } catch(e){ return false; }
+}
+function v92DuongThang(pts){
+  for(let i = 0; i < pts.length - 1; i++) if(!v92DiDuoc(pts[i][0], pts[i][1], pts[i+1][0], pts[i+1][1])) return false;
+  return true;
+}
+// A* cục bộ (lưới 16px, vùng bao quanh a–b nới 140px) khi đường thẳng bị chặn; null nếu không có lối
+function v92TimDuong(a, b, C){
+  try {
+    if(typeof canMove !== 'function' || typeof v46ToOld !== 'function') return null;
+    C = C || 16;
+    const x0 = Math.min(a[0], b[0]) - 140, y0 = Math.min(a[1], b[1]) - 140;
+    const cols = Math.ceil((Math.max(a[0], b[0]) + 140 - x0) / C) + 1, rows = Math.ceil((Math.max(a[1], b[1]) + 140 - y0) / C) + 1;
+    if(cols < 2 || rows < 2 || cols * rows > 6000) return null;
+    const N = cols * rows, cx = i => x0 + i*C, cy = j => y0 + j*C;
+    const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const si = cl(Math.round((a[0] - x0)/C), 0, cols - 1), sj = cl(Math.round((a[1] - y0)/C), 0, rows - 1);
+    const ti = cl(Math.round((b[0] - x0)/C), 0, cols - 1), tj = cl(Math.round((b[1] - y0)/C), 0, rows - 1);
+    const g = new Float64Array(N).fill(1e18), prev = new Int32Array(N).fill(-1), dong = new Uint8Array(N);
+    const okc = new Int8Array(N).fill(-1);
+    const ok = k => { if(okc[k] >= 0) return okc[k] === 1; const i = k % cols, j = (k - i)/cols; let v = 0; try { if(!v92KhoaToa(cx(i), cy(j)) && v92DatDuoc(cx(i), cy(j))) v = 1; } catch(e){} okc[k] = v; return v === 1; };
+    const s = sj*cols + si, t = tj*cols + ti; if(!ok(s) || !ok(t)) return null;
+    const heap = [[Math.hypot(ti - si, tj - sj), s]]; g[s] = 0; let tim = false;
+    const push = (f, k) => { heap.push([f, k]); let i = heap.length - 1; while(i > 0){ const p = (i - 1) >> 1; if(heap[p][0] <= heap[i][0]) break; const tmp = heap[p]; heap[p] = heap[i]; heap[i] = tmp; i = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if(heap.length){ heap[0] = last; let i = 0; for(;;){ const l = i*2 + 1, r = l + 1; let m = i; if(l < heap.length && heap[l][0] < heap[m][0]) m = l; if(r < heap.length && heap[r][0] < heap[m][0]) m = r; if(m === i) break; const tmp = heap[m]; heap[m] = heap[i]; heap[i] = tmp; i = m; } } return top; };
+    let it = 0;
+    while(heap.length && it++ < 30000){
+      const [, k] = pop(); if(dong[k]) continue; dong[k] = 1; if(k === t){ tim = true; break; }
+      const i = k % cols, j = (k - i)/cols;
+      for(let dj = -1; dj <= 1; dj++) for(let di = -1; di <= 1; di++){
+        if(!di && !dj) continue;
+        const ii = i + di, jj = j + dj; if(ii < 0 || jj < 0 || ii >= cols || jj >= rows) continue;
+        const k2 = jj*cols + ii; if(dong[k2] || !ok(k2)) continue;
+        if(di && dj && (!ok(j*cols + ii) || !ok(jj*cols + i))) continue;
+        const ng = g[k] + Math.hypot(di, dj) * C;
+        if(ng < g[k2] && v92DiDuoc(cx(i), cy(j), cx(ii), cy(jj))){ g[k2] = ng; prev[k2] = k; push(ng + Math.hypot(ti - ii, tj - jj) * C, k2); }
+      }
+    }
+    if(!tim) return null;
+    const raw = []; for(let k = t; k >= 0; k = prev[k]){ raw.push([cx(k % cols), cy((k - (k % cols))/cols)]); if(k === s) break; }
+    raw.reverse(); raw[0] = [a[0], a[1]]; raw[raw.length - 1] = [b[0], b[1]];
+    // kéo căng dây: bỏ điểm giữa thấy thẳng được
+    const out = [raw[0]]; let i = 0;
+    while(i < raw.length - 1){ let j = raw.length - 1; while(j > i + 1 && !v92DiDuoc(raw[i][0], raw[i][1], raw[j][0], raw[j][1])) j--; out.push(raw[j]); i = j; }
+    return out;
+  } catch(e){ return null; }
+}
+
 // dấu đích 16px nhấp nháy 2 lần (524ms = 4 × 131ms) rồi tắt — vẽ kèm v46DrawGuide
 function v92VeDauDich(){
   const m = V92.moc; if(!m) return;
@@ -315,8 +376,10 @@ function v92Buoc(dt){
   if(!d.pts){
     let pts = null;
     try { if(typeof v46Route === 'function') pts = v46Route(p.slice(), d.dich.slice()); } catch(e){}
-    if(Array.isArray(pts) && pts.length > 1) pts = pts.slice(1);
-    else pts = [d.dich.slice()];
+    if(Array.isArray(pts) && pts.length > 1){
+      if(!v92DuongThang(pts)){ const a2 = v92TimDuong(p, d.dich); if(a2 && a2.length > 1) pts = a2; }
+    } else pts = [p.slice(), d.dich.slice()];
+    pts = pts.slice(1);
     let i0 = 0; while(i0 < pts.length - 1 && Math.hypot(pts[i0][0] - p[0], pts[i0][1] - p[1]) < 12) i0++;
     d.pts = pts; d.i = i0; d.tiDo = now; d.ptCu = p.slice();
   }
