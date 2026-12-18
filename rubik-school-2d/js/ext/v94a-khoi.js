@@ -3,7 +3,7 @@
 // Cách làm (không đổi dữ liệu v46): khối = khung mỗi khu (z.n) nở thêm PAD + khu v83f + quảng trường giữa đảo;
 // cầu = các đường V46R.lines. Mọi thứ còn lại là trời. Ba móc: v46Paint (nướng nền), v46Walk (chặn rơi), v46Deco (bỏ cây lơ lửng).
 // Lõi do Claude viết · Anti/Codex/OpenCode KHÔNG sửa file này; chỉ thêm qua V94.hook (xem đề).
-const V94 = { on: !/[?&]nov94(&|$)/.test(location.search), PHI: 1.61803, PAD: 110, CAO: 68, GRID: 4,
+const V94 = { on: !/[?&]nov94(&|$)/.test(location.search), PHI: 1.61803, PAD: 110, CAO: 110, GRID: 4,
   khoi: [], cau: [], pl: null, san: null, grid: null, ready: false, hook: { sau: [], truoc: [] }, stat: { tile: 0, ms: 0 } };
 try { window.V94 = V94; } catch (e) {}
 const v94q = v => Math.round(v / V94.GRID) * V94.GRID;
@@ -55,16 +55,39 @@ function v94Troi(g, x0, y0, w, h, lod){
 }
 function v94Vach(g, b, lod){
   const H = V94.CAO, rnd = v94Rnd(((b.x0 * 73856093) ^ (b.y0 * 19349663)) >>> 0 || 7);
-  const w = b.x1 - b.x0, yv = b.y1;
-  g.fillStyle = '#5a3b2e'; g.fillRect(b.x0 + 8, yv - 6, w - 16, 14);                       // lớp đất sát mép cỏ
+  const w = b.x1 - b.x0, yv = b.y1, X0 = b.x0 + 12, X1 = b.x1 - 12, Y0 = yv + 8, Y1 = Y0 + H - 14, t = v94q(Math.min(w * 0.18, 56));
+  // bóng đổ xuống tầng mây phía dưới (trôi lệch xuống 1/φ độ dày): mảng xanh đậm, dither 8px
+  const sy = Y1 + 44; g.fillStyle = '#3b8bc7'; g.beginPath(); g.moveTo(X0 + t, sy); g.lineTo(X1 - t, sy); g.lineTo(X1 - t - 34, sy + 26); g.lineTo(X0 + t + 34, sy + 26); g.closePath(); g.fill();
+  if(lod === 0){ g.fillStyle = '#4aa3e0'; for(let x = X0 + t + 34; x < X1 - t - 34; x += 16) g.fillRect(x, sy + 26, 8, 8); }
+  g.fillStyle = '#5a3b2e'; g.fillRect(b.x0 + 8, yv - 6, w - 16, 14);                         // lớp đất sát mép cỏ
   g.fillStyle = '#84553a'; g.fillRect(b.x0 + 8, yv - 6, w - 16, 6);
-  g.fillStyle = '#6e7690'; g.fillRect(b.x0 + 12, yv + 8, w - 24, H - 14);                    // thân đá
-  g.fillStyle = '#4a5066'; g.fillRect(b.x0 + 12, yv + 8 + Math.round((H - 14) * 0.618), w - 24, Math.round((H - 14) * 0.382));
-  g.fillStyle = '#9aa2b8'; g.fillRect(b.x0 + 12, yv + 8, w - 24, 4);                         // viền sáng ngả ấm không cần: bậc sáng của đá
-  // măng đá thả xuống đáy, rộng 16–42, sâu 16–52
-  let x = b.x0 + 12; const yb = yv + 8 + H - 14; g.fillStyle = '#4a5066';
-  while(x < b.x1 - 20){ const bw = v94q(16 + rnd() * 26), bd = v94q(16 + rnd() * 36); g.beginPath(); g.moveTo(x, yb - 2); g.lineTo(x + bw, yb - 2); g.lineTo(x + bw / 2, yb + bd); g.closePath(); g.fill(); x += bw; }
-  if(lod === 0){ g.fillStyle = '#1f2433'; g.fillRect(b.x0 + 12, yb - 3, w - 24, 2); }
+  // thân đá thuôn dần xuống đáy (thấy rõ độ dày): hai tông 0,618 / 0,382, mặt trái sáng
+  g.fillStyle = '#6e7690'; g.beginPath(); g.moveTo(X0, Y0); g.lineTo(X1, Y0); g.lineTo(X1 - t, Y1); g.lineTo(X0 + t, Y1); g.closePath(); g.fill();
+  g.fillStyle = '#4a5066'; g.beginPath(); g.moveTo(X0 + (X1 - X0) * 0.618, Y0); g.lineTo(X1, Y0); g.lineTo(X1 - t, Y1); g.lineTo(X0 + t + (X1 - X0 - 2 * t) * 0.618, Y1); g.closePath(); g.fill();
+  g.fillStyle = '#9aa2b8'; g.fillRect(X0, Y0, w - 24, 4);
+  if(lod < 2){ g.fillStyle = '#4a5066'; for(let k = 1; k < 4; k++){ const yy = Y0 + Math.round(H * 0.24 * k) + ((rnd() * 8) | 0), ins = Math.round(t * (yy - Y0) / (Y1 - Y0)); g.fillRect(X0 + ins + 6 + ((rnd() * 20) | 0), yy, 30 + ((rnd() * 60) | 0), 4); }
+    g.fillStyle = '#9aa2b8'; for(let k = 0; k < 3; k++){ const yy = Y0 + 16 + ((rnd() * (H - 44)) | 0); g.fillRect(X0 + t / 2 + ((rnd() * (w - 70)) | 0), yy, 14, 4); } }
+  // măng đá thả xuống đáy
+  let x = X0 + t; const yb = Y1; g.fillStyle = '#4a5066';
+  while(x < X1 - t - 20){ const bw = v94q(16 + rnd() * 26), bd = v94q(16 + rnd() * 44); g.beginPath(); g.moveTo(x, yb - 2); g.lineTo(x + bw, yb - 2); g.lineTo(x + bw / 2, yb + bd); g.closePath(); g.fill(); x += bw; }
+  if(lod === 0){ g.fillStyle = '#1f2433'; g.fillRect(X0 + t, yb - 3, w - 24 - 2 * t, 2); }
+}
+// trời có chiều sâu: mây pixel 2 tầng + đảo xa, đặt theo ô lưới thế giới (cùng kết quả ở mọi ô vẽ)
+function v94Xa(g, x0, y0, w, h, lod){
+  if(lod > 1) return;
+  const hash = (a, b, c) => { let n = (a * 374761393 + b * 668265263 + c * 2147483647) >>> 0; n = (n ^ (n >>> 13)) * 1274126177 >>> 0; return (n ^ (n >>> 16)) >>> 0; };
+  for(const [C, tang, sang, toi] of [[1100, 1, '#8fd3f4', '#69b9e8'], [700, 2, '#c6e8f6', '#8fd3f4']]){
+    for(let cx = Math.floor((x0 - 400) / C); cx <= Math.floor((x0 + w + 400) / C); cx++) for(let cy = Math.floor((y0 - 400) / C); cy <= Math.floor((y0 + h + 400) / C); cy++){
+      const hh = hash(cx, cy, tang); if(hh % 100 < 38) continue;
+      const px = cx * C + (hh >>> 8) % (C - 200), py = cy * C + (hh >>> 16) % (C - 200), sw = v94q(120 + hh % 160);
+      if(tang === 1){   // đảo xa: mảng đá nhạt có chỏm cỏ, không viền đậm
+        g.fillStyle = toi; g.beginPath(); g.moveTo(px, py); g.lineTo(px + sw, py); g.lineTo(px + sw * 0.7, py + sw * 0.45); g.lineTo(px + sw * 0.5, py + sw * 0.75); g.lineTo(px + sw * 0.3, py + sw * 0.4); g.closePath(); g.fill();
+        g.fillStyle = sang; g.fillRect(px, py - 8, sw, 12);
+      } else {          // mây: ba cụm khối, mặt dưới tông tối
+        g.fillStyle = toi; g.fillRect(px + 8, py + 14, sw, 8); g.fillStyle = sang; g.fillRect(px, py, sw, 16); g.fillRect(px + 16, py - 12, sw * 0.5, 14); g.fillRect(px + sw * 0.55, py - 6, sw * 0.3, 10);
+      }
+    }
+  }
 }
 function v94Paint0(g, x0, y0, w, h, lod){
   const cv = g.canvas, T = g.getTransform(), m = v94Scratch(cv.width, cv.height), mg = m.getContext('2d'), x1 = x0 + w, y1 = y0 + h, P = V94.pl;
@@ -81,7 +104,7 @@ function v94Paint0(g, x0, y0, w, h, lod){
   // lớp trời + vách đá vẽ riêng (L), cắt bỏ chỗ có khối/cầu, rồi lót DƯỚI nền (nền cũ có thể còn lỗ chờ gạch v84w nên không được phủ trời lên cả ô)
   const L = v94Scratch(cv.width, cv.height, 1), lg = L.getContext('2d');
   lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, L.width, L.height); lg.setTransform(T);
-  v94Troi(lg, x0, y0, w, h, lod);
+  v94Troi(lg, x0, y0, w, h, lod); v94Xa(lg, x0, y0, w, h, lod);
   for(const b of V94.khoi){ if(v94Cut(b, x0, y0, x1, y1, 0)) continue; v94Vach(lg, b, lod); }
   lg.fillStyle = '#6e7690'; lg.fillRect(P.x - P.r, P.y, P.r * 2, V94.CAO);   // gốc đá quảng trường
   for(const f of V94.hook.truoc) try { f(lg, x0, y0, w, h, lod); } catch (e) {}
