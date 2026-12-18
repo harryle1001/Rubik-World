@@ -1,5 +1,5 @@
 {
- "luc": "2026-12-18T12:54:19.732Z",
+ "luc": "2026-12-18T18:06:01.150Z",
  "dat": true,
  "muc": [
   {
@@ -40,7 +40,7 @@
   {
    "ten": "Đồng hồ + sức nhỏ ở góc trên, đúng giờ game và đúng sức",
    "dat": true,
-   "so": "{\"chu\":\"19:53🌸 Xuân 1 🧧\",\"gio\":\"19:53\",\"suc_hud\":\"178\",\"suc\":178}"
+   "so": "{\"chu\":\"01:05🌸 Xuân 1 🧧\",\"gio\":\"01:05\",\"suc_hud\":\"178\",\"suc\":178}"
   },
   {
    "ten": "Không còn nút nổi cũ (cần điều khiển, nút nhảy, thanh ngang, nút zoom…)",
@@ -55,17 +55,17 @@
   {
    "ten": "Chạm 1 lần vào chỗ trống: nhân vật tự đi tới đúng chỗ (≥ 2 trong 3 hướng)",
    "dat": true,
-   "so": "(-68,110) đi 108/129 cos 0.99 · (110,68) đi 114/129 cos 0.99 · (178,-42) đi 183/183 cos 0.99"
+   "so": "(-68,110) đi 107/129 cos 0.99 · (110,68) đi 114/129 cos 0.99 · (178,-42) đi 183/183 cos 0.99"
   },
   {
    "ten": "Chạm vào người/vật: v92ChamToi nhận ra vật và đặt đích cạnh vật để tự tương tác",
    "dat": true,
-   "so": "{\"d\":250,\"vat\":\"Khám phá: Trạm vũ trụ quốc tế ISS\",\"dich\":[12226.928826060137,12363.222644479185]}"
+   "so": "{\"d\":244,\"vat\":\"Khám phá: Trạm vũ trụ quốc tế ISS\",\"dich\":[12226.88709205753,12363.307301780975]}"
   },
   {
    "ten": "Vuốt giữ vẫn đi theo hướng vuốt",
    "dat": true,
-   "so": "[260,-3]"
+   "so": "[263,-1]"
   },
   {
    "ten": "Chạm 2 lần nhanh vẫn nhảy, và không biến thành lệnh đi",
