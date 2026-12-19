@@ -4,7 +4,8 @@
 // tính nhẩm được), gói hiện GIÁ TIỀN THẬT (đồng) trước khi trả; người lớn trả trên trang của cổng MoMo/ZaloPay/VNPay (server/billing.js).
 import * as THREE from 'three';
 import { ITEM, ITEMS } from './catalog.js';
-import { wearImg } from './wear-art.js';   // đồ mặc/chổi: hình chụp từ model (mỗi món một kiểu)
+import { wearImg } from './wear-art.js';
+import { iconRush } from './loot-art.js';   // đồ mặc/chổi: hình chụp từ model (mỗi món một kiểu)
 import { ic, priceHtml, vnd } from './wallet.js';
 import { SPAWN } from '../layout.js';
 
@@ -59,8 +60,10 @@ export function createShop(ctx) {
     const dt = el.querySelector('.dt'); dt.innerHTML = detailHtml(); dt.hidden = !dt.innerHTML;
     const s = sel && bd.querySelector(`[data-id="${sel}"]`); if (s && open.scroll) { s.scrollIntoView({ block: 'center' }); open.scroll = false; }
   }
+  let icT = 0; addEventListener('eco:icon', () => { if (!el || icT) return; icT = setTimeout(() => { icT = 0; if (el) render(); }, 686); });   // hình vừa chụp xong → vẽ lại cửa hàng đang mở
   function open(t, id) {
     if (!acc.profile) { ctx.toast('🛒 Hãy đăng nhập hoặc chơi khách để mua sắm nhé!', 3000); return; }
+    if (ctx.iconWarm) ctx.iconWarm(); iconRush();   // hình món chưa chụp kịp: chụp gấp, xong món nào vẽ lại ('eco:icon')
     if (t === 'loot') t = 'wear'; if (t) tab = t; sel = id || null; open.scroll = !!id; msg = '';
     if (ctx.backpack && ctx.backpack.isOpen) ctx.backpack.close();
     if (!el) {

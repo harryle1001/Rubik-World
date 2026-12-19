@@ -314,6 +314,23 @@ function warm() {
   for (const t of T) renderer.initTexture(t);
   return pw;
 }
+// vẽ THẬT n khung khi màn che còn phủ (mỗi khung 1 lượt rAF) rồi mới mở màn: renderer.compile() không tạo shader của pass bóng đổ (MeshDepthMaterial),
+// pass hậu kỳ và vài biến thể toon chỉ sinh khi vẽ thật → trước đây chúng biên dịch ngay 1–2 khung đầu người chơi nhìn thấy (đo: đứng hình 1,5–2 s lúc vừa vào)
+function underVeil(n, done) {
+  const step = () => { try { renderer.shadowMap.needsUpdate = true; post.render(); } catch (e) {} if (--n > 0) requestAnimationFrame(step); else requestAnimationFrame(done); };
+  requestAnimationFrame(step);
+}
+// Chọn mức chất lượng theo MÁY ngay dưới màn che (điện thoại): vẽ thử 5 khung có gl.finish(), lấy trung vị. Máy chậm → vào thẳng mức 2/3.
+// Lý do (đo 12/12, CPU chậm 4×): trước đây máy yếu vào ở mức 1, tụt FPS → tự hạ dần 1→2→3 NGAY TRONG LÚC CHƠI; mỗi lần hạ dựng lại cỏ/bóng, riêng
+// xuống mức 3 biên dịch lại toàn bộ shader (đứng hình tổng ~20 s). Nay việc đó xong trước khi mở màn; mức đã chọn nhớ 8 ngày (localStorage island.qlv).
+function probeTier(done) {
+  if (!CFG.isMobile || ctx.qualityMode !== 'auto' || !ctx.probeQuality) return done();
+  const gl = renderer.getContext(), ts = []; let n = 5;
+  const step = () => { const t0 = performance.now(); try { post.render(); gl.finish(); } catch (e) {} ts.push(performance.now() - t0);
+    if (--n > 0) return requestAnimationFrame(step);
+    ts.sort((a, b) => a - b); if (ctx.probeQuality(ts[2])) warm().finally(() => underVeil(2, done)); else done(); };
+  requestAnimationFrame(step);
+}
 const detail = ctx.detailLayer = createDetailLayer(ctx); // lớp chi tiết đợt 2 theo mức chất lượng (detail-layer.js)
 createDetailN1(ctx, school); // dựng '<khu>-detail' cho B, C, D, K khi thị trấn sẵn sàng (detail/n1.js)
 createDetailN6(ctx, school); // dựng 'spawn-detail' + 'plaza-detail' khi thị trấn sẵn sàng (detail/n6.js)
@@ -386,7 +403,7 @@ function stepOneFrame(dt0) {   // một khung: vòng lặp thường + móc quay
   // làm ngay sau khi trường dựng xong + nhân vật đã nạp, khi màn che còn phủ (người chơi không thấy khựng), rồi mới mở màn che
   // biên dịch ĐÚNG biến thể: cảnh vẽ vào render target hậu kỳ (warm()). Sau đó: mỗi 1,6 s, nếu cảnh có vật mới (khu/model nạp thêm,
   // đèn đêm bật…) → biên dịch trước phần mới.
-  if (!ctx.warmed && school.ready && (player.hero || player.heroFailed) && (ctx.warmT = (ctx.warmT || 0) + dt) > 0.382) { ctx.warmed = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob); warm().finally(() => { loading.end(wj); requestAnimationFrame(() => requestAnimationFrame(() => loading.lift())); }); setTimeout(() => loading.lift(), 8000); }   // máy chậm: tối đa 8 s rồi mở màn che
+  if (!ctx.warmed && school.ready && (player.hero || player.heroFailed) && (ctx.warmT = (ctx.warmT || 0) + dt) > 0.382) { ctx.warmed = true; ctx.warmT = 0; const wj = loading.begin('Chuẩn bị hình ảnh'); loading.end(bootJob); warm().finally(() => { loading.end(wj); underVeil(3, () => probeTier(() => loading.lift())); }); setTimeout(() => loading.lift(), CFG.isMobile ? 34000 : 8000); }   // máy chậm: tối đa 8 s rồi mở màn che
   else if (ctx.warmed && (ctx.warmT += dt) > 1.618) { ctx.warmT = 0; const sig = scene.children.length + ':' + perf.list.length + ':' + (sky.state.night > 0.5); if (sig !== ctx.warmSig && !ctx.mgActive) { const full = ctx.warmSig && ctx.warmSig.split(':')[2] !== sig.split(':')[2]; ctx.warmSig = sig; ctx.prewarm(scene, full); } }   // chỉ phần CHƯA biên dịch, chia nhiều khung (smooth.js); đổi đêm/ngày: xét lại hết (đèn → biến thể mới)   // đang chơi mini game: không biên dịch đồ của game (thoát game dispose vật liệu giữa lúc compileAsync → lỗi isReady)
   // bóng đổ thưa (điện thoại): vẽ lại bản đồ bóng mỗi 2 khung (cây/nhà đứng yên; người/xe ở 30 Hz vẫn mượt) → pass bóng tốn ½
   if (ctx.shadowHold) renderer.shadowMap.autoUpdate = false;   // trong không gian kín (Đại sảnh phép): giữ nguyên bóng, không vẽ lại cả thế giới
@@ -443,15 +460,20 @@ function quality(dt) {
   if ((tq += dt) < 0.5) return; tq = 0;
   dts.sort((a, b) => a - b); const fps = 1000 / (dts[dts.length >> 1] || 16.7); dts.length = 0; ctx.fps = Math.round(fps);
   if (qLock || worldMap.open || document.hidden) return;
-  if (AQ.feed(fps, now / 1000)) applyQuality();
+  if (AQ.feed(fps, now / 1000)) { applyQuality(); qSave(); }
 }
 // gỡ lỗi/đo: __island.setQuality(L, khoá, k) — khoá = không tự đổi nữa
 ctx.setQuality = (L, lock = true, k = 0) => { Q.level = L; Q.k = k; qLock = lock; applyQuality(); };   // k: bậc độ phân giải động (0..8)
 // nút ☀️ (brightness.js): 'auto' · 'fast' ⚡ Mượt · 'pretty' ✨ Đẹp
 ctx.setQualityMode = m => { qLock = false; AQ.setMode(m, CFG.isMobile ? 1 : 0); ctx.qualityMode = m; applyQuality(); };
 ctx.qualityMode = 'auto';
+// điện thoại: nhớ mức đã ổn định lần trước (8 ngày) → lần sau vào thẳng mức đó, không phải dò lại
+const qSaved = (() => { try { const [l, t] = (localStorage.getItem('island.qlv') || '').split(':').map(Number); return CFG.isMobile && l >= 1 && l <= 3 && Date.now() - t < 8 * 864e5 ? l : 0; } catch (e) { return 0; } })();
+const qSave = () => { if (CFG.isMobile && !qLock && Q.mode === 'auto') try { localStorage.setItem('island.qlv', Q.level + ':' + Date.now()); } catch (e) {} };
+// probeTier (dưới màn che): ms = trung vị thời gian vẽ 1 khung ở mức hiện tại (chưa tính logic game ≈ bằng chừng ấy nữa) → > 21 ms: mức 3 · > 13 ms: mức 2
+ctx.probeQuality = ms => { ctx.probeMs = Math.round(ms); const L = ms > 21 ? 3 : ms > 13 ? 2 : Q.level; if (L <= Q.level || qLock) return false; Q.level = L; Q.k = 0; applyQuality(); qSave(); return true; };
 if (new URLSearchParams(location.search).has('low')) Q.level = 2; // ?low: bắt đầu ở chất lượng thấp
-else Q.level = CFG.isMobile ? 1 : 0; // điện thoại: bắt đầu ở mức 1 (không bloom, độ phân giải vừa) rồi tự lên/xuống theo FPS
+else Q.level = qSaved || (CFG.isMobile ? 1 : 0); // điện thoại: bắt đầu ở mức 1 (không bloom, độ phân giải vừa) rồi tự lên/xuống theo FPS
 applyQuality();
 
 // ---------- Cache để mở nhanh/offline ----------

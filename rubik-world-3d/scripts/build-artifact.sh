@@ -3,20 +3,28 @@
 # Dùng: bash scripts/build-artifact.sh <thư-mục-ra>. Model .glb đổi đuôi .wasm (artifact không phục vụ .glb), three.js lấy từ jsdelivr.
 set -e
 R=$(cd "$(dirname "$0")/.." && pwd); B=$1; CDN=https://cdn.jsdelivr.net/npm/three@0.169.0
-rm -rf $B; mkdir -p $B/js && cp -r $R/client/js/island $R/client/js/vendor $R/client/js/ocean.js $B/js/ && cp -r $R/client/icons $B/icons && cp -r $R/client/assets $B/ && cp $R/client/ocean.html $B/index.html
-cd $B
+rm -rf "$B"; mkdir -p "$B/js" && cp -r "$R/client/js/island" "$R/client/js/vendor" "$R/client/js/ocean.js" "$R/client/js/ui-icons.js" "$B/js/" && cp -r "$R/client/icons" "$B/icons" && cp -r "$R/client/assets" "$B/" && cp "$R/client/ocean.html" "$B/index.html"
+cd "$B"
+# mọi file ocean.js nhập trực tiếp phải có trong gói (thiếu 1 file = trang trắng, không vào được game)
+for f in $(grep -oE "^import [^;]*'\./[^']+'" js/ocean.js | grep -oE "\./[^']+"); do [ -e "js/$f" ] || { echo "LỖI: thiếu js/$f trong gói"; exit 1; }; done
 sed -i "/rel=\"preload\" href=\"\/assets\/models\//d" index.html
 sed -i "s#\"/lib/three/build/three.module.js\"#\"$CDN/build/three.module.js\"#; s#\"/lib/three/examples/jsm/\"#\"$CDN/examples/jsm/\"#; s#src=\"/js/ocean.js\"#src=\"js/ocean.js\"#" index.html
 sed -i "s#'/lib/three/examples/jsm/libs/draco/gltf/'#'$CDN/examples/jsm/libs/draco/gltf/'#" js/island/models.js
 # Gộp mọi model .glb thành vài gói ≤ 14 MB (artifact giới hạn số file và không phục vụ .glb), models.js đọc theo chỉ mục
+export BOOT_LIST="${BOOT_LIST:-$R/scripts/boot-models.txt}"
 python3 - <<'PY'
 import os, json
 root='assets/models'; files=sorted(os.path.join(d,f) for d,_,fs in os.walk(root) for f in fs if f.endswith('.glb'))
+# model cần NGAY lúc vào game (scripts/boot-models.txt, sinh bằng: node tools/do-lag.mjs --dir=<gói> --boot-list=scripts/boot-models.txt) xếp trước,
+# vào gói riêng → lúc vào chỉ tải gói đó (đo 12/12: trước đây tải cả 2 gói 14 MB = 28 MB mới vào được game); phần còn lại tải khi tới khu cần
+BL=os.environ.get('BOOT_LIST',''); boot=[l.strip() for l in open(BL,encoding='utf8') if l.strip() and l[0]!='#'] if BL and os.path.exists(BL) else []
+rank={n:i for i,n in enumerate(boot)}; key=lambda p: os.path.relpath(p,root)[:-4].replace(os.sep,'/')
+files.sort(key=lambda p:(rank.get(key(p),len(boot)),p)); nboot=sum(1 for p in files if key(p) in rank)
 idx={}; packs=[]; cur=bytearray(); LIM=14*1024*1024
-for p in files:
+for n,p in enumerate(files):
     b=open(p,'rb').read()
-    if cur and len(cur)+len(b)>LIM: packs.append(cur); cur=bytearray()
-    idx[os.path.relpath(p,root)[:-4]]=[len(packs),len(cur),len(b)]; cur+=b; os.remove(p)
+    if cur and (len(cur)+len(b)>LIM or n==nboot): packs.append(cur); cur=bytearray()
+    idx[key(p)]=[len(packs),len(cur),len(b)]; cur+=b; os.remove(p)
 if cur: packs.append(cur)
 for i,pk in enumerate(packs): open(f'{root}/pack{i}.wasm','wb').write(pk)
 json.dump(idx,open(f'{root}/pack.json','w'))
@@ -28,7 +36,7 @@ helper='''
 const PACK = { idx: null, bufs: {} };
 function packLoad(name, onLoad, _p, onErr) {
   (PACK.idx ||= fetch('assets/models/pack.json').then(r => r.json())).then(idx => {
-    const e = idx[name]; if (!e) throw new Error('không có ' + name);
+    const e = idx[name]; if (!e) throw new Error('không có ' + name); (globalThis.__packLog ||= []).push(name);
     return (PACK.bufs[e[0]] ||= fetch('assets/models/pack' + e[0] + '.wasm').then(r => r.arrayBuffer())).then(b => loader.parse(b.slice(e[1], e[1] + e[2]), '', onLoad, onErr));
   }).catch(onErr);
 }
