@@ -1,0 +1,9 @@
+# KET-QUA.md — v94b: rìa khối nổi (lan can, trụ đá, cột đèn, ánh sáng dither, cầu ván)
+
+- Nhánh `opencode/20261218-2330-thi-cong-v94b-ria` (worktree `E:/CLAUDE CODE/Rubik-World-oc-v94b-ria`): commit `36fadbc6` (thêm `js/ext/v94b-ria.js` + 1 dòng `FILES` trong `index.html`) và `ae79ebe0` (build `dist/` + `sw.js`). Không push/gộp/PR; không sửa `v94a-khoi.js`, `kiem-v94.mjs`, `chup-v94.mjs`, `cong/`.
+- `js/ext/v94b-ria.js`: 53 khối · 353 đoạn lan can · 2530 trụ (483 cột đèn) · 129 trụ góc · 483 điểm sáng dither · 1001 đoạn cầu ván · 117 mố/vòm đá; lod 2 chỉ mảng lớn; tắt theo `V94.on` (`?nov94`); màu chỉ từ `V90.BANG`.
+- Kiểm: `node tools/build/kiem-v94.mjs --cong http://localhost:8797` → **ĐẠT 13/13**; build sạch; `V94B.ready=true, err=0`, dựng chỉ mục 42 ms, hook vẽ 0,71 ms/ô 400×400.
+- Kết quả đo (3 lần chạy `do-chung.mjs`, số chốt lần 3 trên máy rảnh): `fps_pc 58,1` ĐẠT · `loi_build 0` · `lenh_thu_exit 0` · ảnh ghép 1920×540 ĐẠT · 4 ảnh game (dọc+ngang) · `DIEM: 9/10`.
+- Cổng `game-web` CHƯA QUA 5 mục nền game: `loi_console 4` (abort `title-9x16.mp4` ở bot mobile xoay màn), `test_dat_pct 0` (`phonecheck` `phone-portrait walked=0`; `v78p --budget` trượt `portrait/dem-baotuyet` 41/40 fps), `fps_dt 15,3` / `fps_dt_1low 1,7` / `giat_pct 10,63%` (10 bot mobile CPU×4 4G); v94c/v94d cùng đợt trượt tương tự.
+- Đã ghi `## CẦN CLAUDE` trong `BAO-CAO.md` (đề nghị: nới ngưỡng theo luật game ≥30/24 hoặc bỏ mobile CPU×4 khỏi TB; sửa overlay chặn `phone-portrait`; sửa `v78p` ca `dem-baotuyet`; xử lý abort `title-9x16.mp4`). `trang_thai` để `cho`, KHÔNG đặt `xong` vì cổng chưa QUA.
+- File nộp: `E:/CLAUDE CODE/antigravity-viec/ket-qua/20261218-2330-thi-cong-v94b-ria/` — `BAO-CAO.md` (4095 B), `DO-DAC.json`, `ANH-GHEP.jpg`, `man-1..4.png`, `log/`, `do/bay20/`, `do/anh/`. Không còn `[CẦN SỐ LIỆU]`.
