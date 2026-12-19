@@ -49,22 +49,22 @@
   {
    "ten": "trời thấy rõ (xanh trời 15–70% ảnh rộng)",
    "dat": true,
-   "so": "{\"tr\":0,\"xanh\":0.596,\"la\":0.242,\"ms\":61}"
+   "so": "{\"tr\":0,\"xanh\":0.596,\"la\":0.242,\"ms\":104}"
   },
   {
    "ten": "đất còn nhiều (xanh lá ≥ 20%)",
    "dat": true,
-   "so": "{\"tr\":0,\"xanh\":0.596,\"la\":0.242,\"ms\":61}"
+   "so": "{\"tr\":0,\"xanh\":0.596,\"la\":0.242,\"ms\":104}"
   },
   {
    "ten": "bản gốc không có trời (?nov94)",
    "dat": true,
-   "so": "{\"tr\":0,\"xanh\":0.083,\"la\":0.692,\"ms\":65}"
+   "so": "{\"tr\":0,\"xanh\":0.083,\"la\":0.692,\"ms\":77}"
   },
   {
    "ten": "vẽ nền không quá chậm (ms ảnh rộng < 4× bản gốc + 150)",
    "dat": true,
-   "so": "{\"bat\":61,\"tat\":65}"
+   "so": "{\"bat\":104,\"tat\":77}"
   },
   {
    "ten": "0 lỗi JS",
@@ -77,25 +77,25 @@
    "tr": 0,
    "xanh": 0.596,
    "la": 0.242,
-   "ms": 61
+   "ms": 104
   },
   "vuabat": {
    "tr": 0,
    "xanh": 0.329,
    "la": 0.378,
-   "ms": 43
+   "ms": 52
   },
   "rongtat": {
    "tr": 0,
    "xanh": 0.083,
    "la": 0.692,
-   "ms": 65
+   "ms": 77
   },
   "vuatat": {
    "tr": 0,
    "xanh": 0.008,
    "la": 0.733,
-   "ms": 46
+   "ms": 53
   }
  }
 }
