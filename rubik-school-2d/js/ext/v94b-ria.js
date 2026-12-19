@@ -27,6 +27,12 @@ const V94B = { on: typeof V94 === 'object' && V94.on === true, PHI: 1.61803, rea
     for(const b of L) if(x >= b.x0 - pad && x <= b.x1 + pad && y >= b.y0 - pad && y <= b.y1 + pad) return b;
     return null;
   }
+  // khối có bo góc bán kính R.tau (v94RR); tránh vẽ đè ra trời ở góc bo
+  function inRound(b, x, y, r){
+    const qx = x < b.x0 + r ? b.x0 + r - x : x > b.x1 - r ? x - (b.x1 - r) : 0;
+    const qy = y < b.y0 + r ? b.y0 + r - y : y > b.y1 - r ? y - (b.y1 - r) : 0;
+    return qx * qx + qy * qy <= r * r;
+  }
   function nearCau(x, y, e){
     if(!segH) return false; const L = segH.get(hk(Math.floor(x / 192), Math.floor(y / 192))); if(!L) return false;
     for(const s of L){ const dx = s.x2 - s.x1, dy = s.y2 - s.y1, d2 = dx*dx + dy*dy; let t = d2 ? ((x - s.x1)*dx + (y - s.y1)*dy) / d2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
@@ -81,11 +87,12 @@ const V94B = { on: typeof V94 === 'object' && V94.on === true, PHI: 1.61803, rea
             const run = { h: sd.h, a, b: bb, c: sd.c, ox: sd.ox, oy: sd.oy, len: bb - a };
             bd.runs.push(run);
             // trụ chính cách nhau 68 (cạnh ngắn) hoặc 110 (cạnh dài); hai đầu có trụ chặn
-            const S = run.len >= 420 ? R.pLong : R.pShort, cnt = Math.max(1, Math.floor(run.len / S)), rem = run.len - cnt * S;
+            const S = run.len >= 420 ? R.pLong : R.pShort, cnt = Math.floor(run.len / S), rem = run.len - cnt * S;
             const pt = (u) => ({ x: sd.h ? u : sd.c, y: sd.h ? sd.c : u });
             if(!nearDeco(pt(a).x, pt(a).y, 9)) bd.posts.push(Object.assign(pt(a), { s: R.endp }));
             if(!nearDeco(pt(bb).x, pt(bb).y, 9)) bd.posts.push(Object.assign(pt(bb), { s: R.endp }));
-            for(let k = 0; k <= cnt; k++){ const u = a + rem / 2 + k * S, p = pt(u); if(nearDeco(p.x, p.y, 9)) continue; bd.posts.push(Object.assign(p, { s: R.post })); }
+            // trụ giữa cách đúng S, căn giữa đoạn (không đặt trụ ra ngoài đoạn ngắn)
+            for(let k = 0; k < cnt; k++){ const u = a + rem / 2 + (k + 0.5) * S, p = pt(u); if(nearDeco(p.x, p.y, 9)) continue; bd.posts.push(Object.assign(p, { s: R.post })); }
             // cột đèn mỗi 178 px, ánh sáng hắt vào phía trong khối
             for(let u = a + 89; u <= bb - 20; u += R.lampStep){ const p = pt(u); if(nearDeco(p.x, p.y, 18)) continue; bd.posts.push(Object.assign(p, { s: R.endp, lamp: 1 }));
               const L = { x: p.x, y: p.y, ix: -sd.ox, iy: -sd.oy, b, lod: 0 }; V94B.lights.push(L); bd.lights = bd.lights || []; bd.lights.push(L); }
@@ -142,6 +149,7 @@ const V94B = { on: typeof V94 === 'object' && V94.on === true, PHI: 1.61803, rea
     // vòng chấm dither 3 bậc (trong ấm sáng → giữa vàng → ngoài cam), chỉ vẽ điểm nằm trong khối
     for(let gy = gy0; gy < y1; gy += D) for(let gx = gx0; gx < x1; gx += D){
       const mx = gx + D / 2, my = gy + D / 2; if(mx < x0 || mx > x1 || my < y0 || my > y1) continue;
+      if(!inRound(b, mx, my, R.tau)) continue;
       const dd = Math.hypot(mx - cx, my - cy); if(dd > Rr) continue;
       const bv = bay(gx, gy); let idx = -1, dens = 0;
       if(dd <= r1){ idx = P.warm; dens = lod ? 11 : 12; }
@@ -157,6 +165,8 @@ const V94B = { on: typeof V94 === 'object' && V94.on === true, PHI: 1.61803, rea
     for(let gy = Math.floor(s0y / D) * D; gy < s1y; gy += D) for(let gx = Math.floor(s0x / D) * D; gx < s1x; gx += D){
       const mx = gx + D / 2, my = gy + D / 2, dd = Math.hypot(mx - sx, my - sy); if(dd < sr0 || dd > sr || bay(gx + 2, gy) >= 5) continue;
       if(mx < s0x || mx > s1x || my < s0y || my > s1y) continue;
+      if(!inRound(b, mx, my, R.tau)) continue;
+      if(Math.hypot(mx - cx, my - cy) <= r1 + 4) continue; // không chấm tối đè lên lõi sáng ấm
       g.fillStyle = CG(P.stoneD); g.fillRect(gx, gy, D - 1, D - 1);
     }
   }
@@ -322,12 +332,14 @@ const V94B = { on: typeof V94 === 'object' && V94.on === true, PHI: 1.61803, rea
       if(bd.lights && !l2) for(const L of bd.lights){ if(L.x < x0 - 80 || L.x > x1 + 80 || L.y < y0 - 80 || L.y > y1 + 80) continue; glow(g, L, hi ? 1 : 0); }
       if(l2){
         // tầm xa: chỉ mảng lớn — dải đá mảnh ở cạnh + trụ góc
+        curPosts = bd.posts;
         for(const r of bd.runs) railRun(g, r, 1);
         for(const p of bd.piers) pier(g, p, 1);
+        curPosts = [];
         continue;
       }
-      for(const r of bd.runs) railRun(g, r, hi ? 1 : 0);
       curPosts = bd.posts;
+      for(const r of bd.runs) railRun(g, r, hi ? 1 : 0);
       for(const p of bd.posts) post(g, p, hi ? 1 : 0);
       curPosts = [];
       for(const p of bd.piers) pier(g, p, hi ? 1 : 0);
