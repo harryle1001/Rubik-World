@@ -1,6 +1,6 @@
 # KET-QUA.md — v94c: bầu trời, mây, đá trời xa (Rubik School 2D)
 
-- Nhánh `opencode/20261218-2330-thi-cong-v94c-troi`, worktree `E:/CLAUDE CODE/Rubik-World-oc-v94c-troi`, gốc `47c59d4c` (`origin/claude/v94-khoi-noi`), đầu nhánh `934dd977`; 6 commit, không push/gộp/PR. `trang_thai: cho` trong file việc (xem `## CẦN CLAUDE` của BAO-CAO).
+- Nhánh `opencode/20261218-2330-thi-cong-v94c-troi`, worktree `E:/CLAUDE CODE/Rubik-World-oc-v94c-troi`, gốc `47c59d4c` (`origin/claude/v94-khoi-noi`); 7 commit, không push/gộp/PR. `trang_thai: cho` trong file việc (xem `## CẦN CLAUDE` của BAO-CAO).
 - Chỉ thêm `rubik-school-2d/js/ext/v94c-troi.js` (323 dòng) + 1 dòng `'js/ext/v94c-troi.js',` trong `FILES` của `index.html`; build lại `dist/game.da0dc70152.js`, `sw.js`; `tools/build/v94-out` trả về `47c59d4c`. Không sửa `v94a-khoi.js`, `v60t-view.js`, `kiem-v94.mjs`, `chup-v94.mjs`, `cong/`, lõi game.
 - Nội dung: mây pixel 3 tầng (viền 1px cùng tông, dither Bayer 4×4, thang φ, màu `V90.BANG`), đá nổi xa, chim chữ V, diều giấy; lod 2 chỉ mảng lớn; tắt theo `V94.on` (`?nov94`); nướng sẵn qua `V94.hook.truoc`, 0 lệnh vẽ thêm mỗi khung hình (không parallax — đề ghi "nếu có").
 - Kiểm: `kiem-v94.mjs` **ĐẠT 14/14**, 0 lỗi JS (`ket-qua/.../kiem-v94/ket-qua.json`, `log/lenh-1.log`, chạy lại 2026-12-19 qua `gpu-chay.mjs`).
