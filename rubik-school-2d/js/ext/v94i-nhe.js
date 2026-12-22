@@ -480,16 +480,48 @@ try { window.V94I = V94I; } catch (e) {}
         if (!(b.x1 < x0 || b.x0 > x1 || b.y1 + V94.CAO + 76 < y0 || b.y1 + 4 > y1)) { needMask = true; break; }
       }
     }
-    let sg = g, sc = null;
+    const sg = g;
+    let clipped = false;
     if (needMask) {
-      const cv = g.canvas, T = g.getTransform();
+      // Cắt lỗ vùng vách đá bằng clip evenodd (giống hệt vùng destination-out của v94c) — không cần canvas nháp 512²/2048²
+      sg.save();
+      sg.beginPath();
+      sg.rect(x0 - 4, y0 - 4, w + 8, h + 8);
+      // Nếu <= 1 vách cắt qua tile thì dùng clip evenodd trực tiếp; nhiều vách chồng thì dùng canvas nháp nhưng chỉ clear/draw vùng (px0,py0,pw,ph)
+      let clipCnt = hasPlaza && V94.pl ? 1 : 0;
+      const rects = [];
+      for (const b of cliffs) {
+        if (b.x1 < x0 || b.x0 > x1 || b.y1 + V94.CAO + 76 < y0 || b.y1 + 4 > y1) continue;
+        rects.push([b.x0, b.y1 + 4, b.x1 - b.x0, V94.CAO + 72]);
+        clipCnt++;
+      }
+      if (clipCnt <= 1) {
+        for (const r of rects) sg.rect(r[0], r[1], r[2], r[3]);
+        if (hasPlaza && V94.pl) { const P = V94.pl; sg.rect(P.x - P.r, P.y, P.r * 2, V94.CAO + 72); }
+        sg.clip('evenodd');
+        needMask = false;
+        clipped = true;
+      } else {
+        sg.restore();
+      }
+    }
+    let sc = null, dstG = sg, T = null, px0 = 0, py0 = 0, pw = 0, ph = 0;
+    if (needMask) {
+      const cv = g.canvas; T = g.getTransform();
+      px0 = Math.max(0, Math.floor(T.a * x0 + T.e) - 1);
+      py0 = Math.max(0, Math.floor(T.d * y0 + T.f) - 1);
+      const px1 = Math.min(cv.width, Math.ceil(T.a * x1 + T.e) + 1);
+      const py1 = Math.min(cv.height, Math.ceil(T.d * y1 + T.f) + 1);
+      pw = Math.max(1, px1 - px0); ph = Math.max(1, py1 - py0);
       sc = v94cSc || (v94cSc = document.createElement('canvas'));
       if (sc.width !== cv.width || sc.height !== cv.height) { sc.width = cv.width; sc.height = cv.height; }
-      sg = sc.getContext('2d');
-      sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'source-over'; sg.clearRect(0, 0, sc.width, sc.height);
-      sg.setTransform(T);
+      dstG = sc.getContext('2d');
+      dstG.setTransform(1, 0, 0, 1, 0, 0); dstG.globalCompositeOperation = 'source-over'; dstG.clearRect(px0, py0, pw, ph);
+      dstG.setTransform(T);
     }
 
+    const outG = dstG;
+    // draw clouds/rocks/birds/kites onto outG
     const drawCloudsTier = (t, seed) => {
       const Cc = t.C, span = Math.max(G, Cc - t.wMax - 16), pal = PALS94C[t.pal];
       const cx0 = Math.floor((x0 - t.wMax - 16) / Cc), cx1 = Math.floor((x1 + 16) / Cc);
@@ -501,22 +533,22 @@ try { window.V94I = V94I; } catch (e) {}
         if (px + c.w < x0 - 4 || px > x1 + 4 || py + c.h < y0 - 4 || py > y1 + 4) continue;
         const S = c.slabs, sh = c.h;
         if (lod === 2) {
-          sg.fillStyle = pal.body; for (const s of S) sg.fillRect(px + s[0], py + s[1], s[2], s[3]);
+          outG.fillStyle = pal.body; for (const s of S) outG.fillRect(px + s[0], py + s[1], s[2], s[3]);
           const s0 = S[0], bh = Math.max(G, q4(s0[3] * 0.382));
-          sg.fillStyle = pal.sh; sg.fillRect(px + s0[0], py + s0[1] + s0[3] - bh, s0[2], bh);
+          outG.fillStyle = pal.sh; outG.fillRect(px + s0[0], py + s0[1] + s0[3] - bh, s0[2], bh);
         } else {
           const o = lod ? 2 : 1;
-          sg.fillStyle = pal.line; for (const s of S) sg.fillRect(px + s[0] - o, py + s[1] - o, s[2] + o * 2, s[3] + o * 2);
-          sg.fillStyle = pal.body; for (const s of S) sg.fillRect(px + s[0], py + s[1], s[2], s[3]);
-          if (pal.hi !== pal.body) { sg.fillStyle = pal.hi; for (let i = 1; i < S.length; i++) { const s = S[i]; sg.fillRect(px + s[0], py + s[1], s[2], G); } }
+          outG.fillStyle = pal.line; for (const s of S) outG.fillRect(px + s[0] - o, py + s[1] - o, s[2] + o * 2, s[3] + o * 2);
+          outG.fillStyle = pal.body; for (const s of S) outG.fillRect(px + s[0], py + s[1], s[2], s[3]);
+          if (pal.hi !== pal.body) { outG.fillStyle = pal.hi; for (let i = 1; i < S.length; i++) { const s = S[i]; outG.fillRect(px + s[0], py + s[1], s[2], G); } }
           for (const s of S) {
             if (s[1] + s[3] !== sh) continue;
             const bx = px + s[0], by = py + s[1], bw = s[2], bhS = s[3];
             const tSh = Math.min(bhS, Math.max(G, q4(bhS * 0.618))), dH = Math.min(tSh, Math.max(G, q4(tSh * 0.382))), sH = Math.max(0, tSh - dH);
-            sg.fillStyle = pal.deep; sg.fillRect(bx, by + bhS - dH, bw, dH);
-            if (sH > 0) { sg.fillStyle = pal.sh; sg.fillRect(bx, by + bhS - tSh, bw, sH); }
+            outG.fillStyle = pal.deep; outG.fillRect(bx, by + bhS - dH, bw, dH);
+            if (sH > 0) { outG.fillStyle = pal.sh; outG.fillRect(bx, by + bhS - tSh, bw, sH); }
             const dbH = Math.min(bhS - tSh, G * 2);
-            if (dbH > 0) { sg.fillStyle = pat8(pal.sh, 8); sg.fillRect(bx, by + bhS - tSh - dbH, bw, dbH); }
+            if (dbH > 0) { outG.fillStyle = pat8(pal.sh, 8); outG.fillRect(bx, by + bhS - tSh - dbH, bw, dbH); }
           }
         }
         if (typeof V94C === 'object') V94C.clouds++;
@@ -538,33 +570,33 @@ try { window.V94I = V94I; } catch (e) {}
         if (px + c.sw < x0 - 8 || px > x1 + 8 || py + c.sh < y0 - 8 || py > y1 + 8) continue;
         const S = c.slabs;
         if (lod === 2) {
-          sg.fillStyle = COL94C.line; for (const s of S) sg.fillRect(px + s[0], py + s[1], s[2], s[3]);
-          const t = S[0]; sg.fillStyle = COL94C.pale; sg.fillRect(px + t[0], py + t[1], t[2], t[3]);
-          const b = S[3]; sg.fillStyle = COL94C.rockS; sg.fillRect(px + b[0], py + b[1], b[2], b[3]);
+          outG.fillStyle = COL94C.line; for (const s of S) outG.fillRect(px + s[0], py + s[1], s[2], s[3]);
+          const t = S[0]; outG.fillStyle = COL94C.pale; outG.fillRect(px + t[0], py + t[1], t[2], t[3]);
+          const b = S[3]; outG.fillStyle = COL94C.rockS; outG.fillRect(px + b[0], py + b[1], b[2], b[3]);
         } else {
           const o = lod ? 2 : 1;
-          sg.fillStyle = COL94C.rockS;
-          for (const s of S) sg.fillRect(px + s[0] - o, py + s[1] - o, s[2] + o * 2, s[3] + o * 2);
-          for (const p of c.pebbles) sg.fillRect(px + p[0] - o, py + p[1] - o, p[2] + o * 2, p[3] + o * 2);
-          sg.fillStyle = COL94C.line;
-          for (const s of S) sg.fillRect(px + s[0], py + s[1], s[2], s[3]);
-          for (const p of c.pebbles) sg.fillRect(px + p[0], py + p[1], p[2], p[3]);
+          outG.fillStyle = COL94C.rockS;
+          for (const s of S) outG.fillRect(px + s[0] - o, py + s[1] - o, s[2] + o * 2, s[3] + o * 2);
+          for (const p of c.pebbles) outG.fillRect(px + p[0] - o, py + p[1] - o, p[2] + o * 2, p[3] + o * 2);
+          outG.fillStyle = COL94C.line;
+          for (const s of S) outG.fillRect(px + s[0], py + s[1], s[2], s[3]);
+          for (const p of c.pebbles) outG.fillRect(px + p[0], py + p[1], p[2], p[3]);
           const t = S[0], m = S[1];
-          sg.fillStyle = COL94C.pale;
-          sg.fillRect(px + t[0], py + t[1], q4(t[2] * 0.618), t[3]);
-          sg.fillRect(px + m[0], py + m[1], q4(m[2] * 0.382), Math.max(G, q4(m[3] * 0.382)));
-          sg.fillStyle = COL94C.rockS;
-          for (let i = 1; i < 4; i++) { const s = S[i], sw2 = Math.max(G, q4(s[2] * 0.196)); sg.fillRect(px + s[0] + s[2] - sw2, py + s[1], sw2, s[3]); }
-          const b = S[3]; sg.fillRect(px + b[0], py + b[1], b[2], b[3]);
-          const l2 = S[2]; sg.fillStyle = pat8(COL94C.rockS, 6); sg.fillRect(px + l2[0], py + l2[1], l2[2], l2[3]);
+          outG.fillStyle = COL94C.pale;
+          outG.fillRect(px + t[0], py + t[1], q4(t[2] * 0.618), t[3]);
+          outG.fillRect(px + m[0], py + m[1], q4(m[2] * 0.382), Math.max(G, q4(m[3] * 0.382)));
+          outG.fillStyle = COL94C.rockS;
+          for (let i = 1; i < 4; i++) { const s = S[i], sw2 = Math.max(G, q4(s[2] * 0.196)); outG.fillRect(px + s[0] + s[2] - sw2, py + s[1], sw2, s[3]); }
+          const b = S[3]; outG.fillRect(px + b[0], py + b[1], b[2], b[3]);
+          const l2 = S[2]; outG.fillStyle = pat8(COL94C.rockS, 6); outG.fillRect(px + l2[0], py + l2[1], l2[2], l2[3]);
           if (c.cap) {
             const cp = c.cap;
-            sg.fillStyle = COL94C.grass; sg.fillRect(px + cp[0], py, cp[1], G);
-            sg.fillStyle = COL94C.grassM; sg.fillRect(px + cp[0] + G, py + G, Math.max(G, cp[1] - G * 2), G);
-            sg.fillStyle = COL94C.grassD; sg.fillRect(px + cp[0], py + G * 2, G, G);
+            outG.fillStyle = COL94C.grass; outG.fillRect(px + cp[0], py, cp[1], G);
+            outG.fillStyle = COL94C.grassM; outG.fillRect(px + cp[0] + G, py + G, Math.max(G, cp[1] - G * 2), G);
+            outG.fillStyle = COL94C.grassD; outG.fillRect(px + cp[0], py + G * 2, G, G);
           }
-          sg.fillStyle = COL94C.pale;
-          for (const p of c.pebbles) sg.fillRect(px + p[0], py + p[1], p[2], Math.max(2, q4(p[3] * 0.382)));
+          outG.fillStyle = COL94C.pale;
+          for (const p of c.pebbles) outG.fillRect(px + p[0], py + p[1], p[2], Math.max(2, q4(p[3] * 0.382)));
         }
         if (typeof V94C === 'object') V94C.rocks++;
       }
@@ -574,7 +606,6 @@ try { window.V94I = V94I; } catch (e) {}
     drawCloudsTier(TIERS94C[2], 0x94c3);
 
     if (lod <= 1) {
-      // Birds & Kites
       const Cc = 1112, pad = 64, offs = [[0, 0], [24, -12], [-20, 8]];
       for (let cx = Math.floor((x0 - pad) / Cc); cx <= Math.floor((x1 + pad) / Cc); cx++) {
         for (let cy = Math.floor((y0 - pad) / Cc); cy <= Math.floor((y1 + pad) / Cc); cy++) {
@@ -582,11 +613,11 @@ try { window.V94I = V94I; } catch (e) {}
           const n = 1 + ((hh >>> 8) % 3), rnd = cRndOf(hh ^ 0x77aa1234);
           const bx = q4(cx * Cc + 24 + ((hh >>> 11) % (Cc - 80))), by = q4(cy * Cc + 24 + ((((hh >>> 20) & 1023) / 1024) * (Cc - 80)));
           if (bx + 36 < x0 || bx - 36 > x1 || by + 28 < y0 || by - 24 > y1) continue;
-          sg.fillStyle = ((hh >>> 3) & 1) ? COL94C.rockS : COL94C.rockD;
+          outG.fillStyle = ((hh >>> 3) & 1) ? COL94C.rockS : COL94C.rockD;
           for (let i = 0; i < n; i++) {
             const x = bx + offs[i][0] + q4((rnd() - 0.5) * 12), y = by + offs[i][1] + q4((rnd() - 0.5) * 8);
             if (x + 16 < x0 || x - 16 > x1 || y + 12 < y0 || y - 8 > y1) continue;
-            sg.fillRect(x - 8, y - 4, 4, 4); sg.fillRect(x - 4, y, 4, 4); sg.fillRect(x, y + 4, 4, 4); sg.fillRect(x + 4, y, 4, 4); sg.fillRect(x + 8, y - 4, 4, 4);
+            outG.fillRect(x - 8, y - 4, 4, 4); outG.fillRect(x - 4, y, 4, 4); outG.fillRect(x, y + 4, 4, 4); outG.fillRect(x + 4, y, 4, 4); outG.fillRect(x + 8, y - 4, 4, 4);
             if (typeof V94C === 'object') V94C.birds++;
           }
         }
@@ -599,16 +630,16 @@ try { window.V94I = V94I; } catch (e) {}
           const kx = q4(cx * KC + 40 + ((hh >>> 8) % (KC - 120))), ky = q4(cy * KC + 40 + ((((hh >>> 18) & 1023) / 1024) * (KC - 120)));
           if (kx + 24 < x0 || kx - 24 > x1 || ky + 48 < y0 || ky - 16 > y1) continue;
           const pal = KP[(hh >>> 5) % 3];
-          sg.fillStyle = pal[2];
-          sg.fillRect(kx + 3, ky + 10, 2, 10); sg.fillRect(kx - 3, ky + 20, 2, 10); sg.fillRect(kx + 2, ky + 30, 2, 10);
-          sg.fillStyle = pal[0]; sg.fillRect(kx + 2, ky + 14, 8, 4); sg.fillRect(kx - 8, ky + 24, 8, 4);
-          sg.fillStyle = pal[1]; sg.fillRect(kx + 4, ky + 34, 8, 4);
-          sg.fillStyle = pal[2];
-          for (let i = 0; i < 4; i++) { const r = rows[i], wR = r[0]; sg.fillRect(kx - wR / 2 - 1, ky - 8 + r[1] - 1, wR + 2, 6); }
+          outG.fillStyle = pal[2];
+          outG.fillRect(kx + 3, ky + 10, 2, 10); outG.fillRect(kx - 3, ky + 20, 2, 10); outG.fillRect(kx + 2, ky + 30, 2, 10);
+          outG.fillStyle = pal[0]; outG.fillRect(kx + 2, ky + 14, 8, 4); outG.fillRect(kx - 8, ky + 24, 8, 4);
+          outG.fillStyle = pal[1]; outG.fillRect(kx + 4, ky + 34, 8, 4);
+          outG.fillStyle = pal[2];
+          for (let i = 0; i < 4; i++) { const r = rows[i], wR = r[0]; outG.fillRect(kx - wR / 2 - 1, ky - 8 + r[1] - 1, wR + 2, 6); }
           for (let i = 0; i < 4; i++) {
             const r = rows[i], wR = r[0], xR = kx - wR / 2, yR = ky - 8 + r[1];
-            sg.fillStyle = i < 2 ? pal[0] : pal[1]; sg.fillRect(xR, yR, wR / 2, 4);
-            sg.fillStyle = i < 2 ? pal[1] : pal[0]; sg.fillRect(xR + wR / 2, yR, wR / 2, 4);
+            outG.fillStyle = i < 2 ? pal[0] : pal[1]; outG.fillRect(xR, yR, wR / 2, 4);
+            outG.fillStyle = i < 2 ? pal[1] : pal[0]; outG.fillRect(xR + wR / 2, yR, wR / 2, 4);
           }
           if (typeof V94C === 'object') V94C.kites++;
         }
@@ -616,14 +647,17 @@ try { window.V94I = V94I; } catch (e) {}
     }
 
     if (needMask) {
-      sg.globalCompositeOperation = 'destination-out';
+      outG.globalCompositeOperation = 'destination-out';
       for (const b of cliffs) {
         if (b.x1 < x0 || b.x0 > x1 || b.y1 + V94.CAO + 76 < y0 || b.y1 + 4 > y1) continue;
-        sg.fillRect(b.x0, b.y1 + 4, b.x1 - b.x0, V94.CAO + 72);
+        outG.fillRect(b.x0, b.y1 + 4, b.x1 - b.x0, V94.CAO + 72);
       }
-      if (hasPlaza && V94.pl) { const P = V94.pl; sg.fillRect(P.x - P.r, P.y, P.r * 2, V94.CAO + 72); }
-      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.drawImage(sc, 0, 0); g.restore();
+      if (hasPlaza && V94.pl) { const P = V94.pl; outG.fillRect(P.x - P.r, P.y, P.r * 2, V94.CAO + 72); }
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over';
+      g.drawImage(sc, px0, py0, pw, ph, px0, py0, pw, ph);
+      g.restore();
     }
+    if (clipped) sg.restore();
     if (typeof V94C === 'object') { V94C.tiles++; V94C.ms += performance.now() - t0; }
   }
 
@@ -899,10 +933,13 @@ try { window.V94I = V94I; } catch (e) {}
     if (!visB.length && !visP.length) return;
 
     const cv = g.canvas, T = g.getTransform();
+    const px0 = Math.max(0, Math.floor(T.a * x0 + T.e) - 1), py0 = Math.max(0, Math.floor(T.d * y0 + T.f) - 1);
+    const px1 = Math.min(cv.width, Math.ceil(T.a * x1 + T.e) + 1), py1 = Math.min(cv.height, Math.ceil(T.d * y1 + T.f) + 1);
+    const pw = Math.max(1, px1 - px0), ph = Math.max(1, py1 - py0);
     const sc = v94dSc || (v94dSc = document.createElement('canvas'));
     if (sc.width !== cv.width || sc.height !== cv.height) { sc.width = cv.width; sc.height = cv.height; }
     const sg = sc.getContext('2d');
-    sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'source-over'; sg.clearRect(0, 0, sc.width, sc.height);
+    sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'source-over'; sg.clearRect(px0, py0, pw, ph);
     sg.setTransform(T);
 
     const pavPat = getPavPat();
@@ -1038,7 +1075,7 @@ try { window.V94I = V94I; } catch (e) {}
     sg.fill();
     for (const hl of holes) { if (hl.x + hl.w < x0 || hl.x > x1 || hl.y + hl.h < y0 || hl.y > y1) continue; sg.fillRect(hl.x, hl.y, hl.w, hl.h); }
     sg.globalCompositeOperation = 'source-over';
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(sc, 0, 0); g.restore();
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(sc, px0, py0, pw, ph, px0, py0, pw, ph); g.restore();
     V94D.stat.hook++; V94D.stat.ms += performance.now() - t;
   }
 
@@ -1087,7 +1124,10 @@ try { window.V94I = V94I; } catch (e) {}
       }
 
       const cv = g.canvas, T = g.getTransform(), m = v94Scratch(cv.width, cv.height), mg = m.getContext('2d');
-      mg.setTransform(1, 0, 0, 1, 0, 0); mg.clearRect(0, 0, m.width, m.height); mg.setTransform(T);
+      const px0 = Math.max(0, Math.floor(T.a * x0 + T.e) - 1), py0 = Math.max(0, Math.floor(T.d * y0 + T.f) - 1);
+      const px1 = Math.min(cv.width, Math.ceil(T.a * x1 + T.e) + 1), py1 = Math.min(cv.height, Math.ceil(T.d * y1 + T.f) + 1);
+      const pw = Math.max(1, px1 - px0), ph = Math.max(1, py1 - py0);
+      mg.setTransform(1, 0, 0, 1, 0, 0); mg.clearRect(px0, py0, pw, ph); mg.setTransform(T);
       mg.fillStyle = '#fff'; mg.strokeStyle = '#fff'; mg.lineCap = 'round'; mg.lineJoin = 'round';
       const caus = info ? info.cau : V94.cau;
       const khois = info ? info.khoi : V94.khoi;
@@ -1107,10 +1147,10 @@ try { window.V94I = V94I; } catch (e) {}
       if (P && P.x + P.r > x0 && P.x - P.r < x1 && P.y + P.r > y0 && P.y - P.r < y1) {
         mg.beginPath(); mg.arc(P.x, P.y, P.r, 0, TAU); mg.fill();
       }
-      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0); g.restore();
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, px0, py0, pw, ph, px0, py0, pw, ph); g.restore();
 
       const L = v94Scratch(cv.width, cv.height, 1), lg = L.getContext('2d');
-      lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, L.width, L.height); lg.setTransform(T);
+      lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(px0, py0, pw, ph); lg.setTransform(T);
       fastTroi(lg, x0, y0, w, h, lod);
       v94Xa(lg, x0, y0, w, h, lod);
       for (const b of cliffs) {
@@ -1121,8 +1161,8 @@ try { window.V94I = V94I; } catch (e) {}
         lg.fillStyle = '#6e7690'; lg.fillRect(P.x - P.r, P.y, P.r * 2, V94.CAO);
       }
       for (const f of V94.hook.truoc) try { f(lg, x0, y0, w, h, lod); } catch (e) {}
-      lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = 'destination-out'; lg.drawImage(m, 0, 0); lg.globalCompositeOperation = 'source-over';
-      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over'; g.drawImage(L, 0, 0); g.restore();
+      lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = 'destination-out'; lg.drawImage(m, px0, py0, pw, ph, px0, py0, pw, ph); lg.globalCompositeOperation = 'source-over';
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over'; g.drawImage(L, px0, py0, pw, ph, px0, py0, pw, ph); g.restore();
       for (const f of V94.hook.sau) try { f(g, x0, y0, w, h, lod); } catch (e) {}
     } finally {
       curInfo = null;
@@ -1138,12 +1178,58 @@ try { window.V94I = V94I; } catch (e) {}
     if (V94I._hooked) return;
     V94I._hooked = true;
 
-    // A) Tắt các lớp vẽ biển/bờ/chim biển quanh đảo cũ (không tồn tại ở v94)
-    if (typeof v46Shore === 'function') v46Shore = function () {};
+    // A) Tắt các lớp vẽ biển/chim biển của v55s (không tồn tại ở v94), GIỮ NGUYÊN v46Shore vì v53c/v83n/v89b bọc vào đó!
     if (typeof v55sLayer === 'function') v55sLayer = function () {};
     if (typeof v55sTop === 'function') v55sTop = function () {};
     if (typeof v55sNight === 'function') v55sNight = function () {};
     if (typeof v55sSeaPaint === 'function') v55sSeaPaint = function () {};
+
+    // A2) Trong v94 không có biển ngoài đảo: v80aWaterZones chỉ kiểm hồ trong khu, tránh v80aWarp chạy sin() trên 90% ô
+    if (typeof v80aWaterZones === 'function' && typeof V80A_WATERZ !== 'undefined') {
+      v80aWaterZones = function (x0, y0, w, h) {
+        const r = [];
+        for (let i = 0; i < V80A_WATERZ.length; i++) {
+          const z = V46.ZI && V46.ZI[V80A_WATERZ[i]];
+          if (!z) continue;
+          const n = z.n;
+          if (n.x1 + 20 < x0 || n.x0 - 20 > x0 + w || n.y1 + 20 < y0 || n.y0 - 20 > y0 + h) continue;
+          r.push([n.x0 - 20, n.y0 - 20, n.x1 + 20, n.y1 + 20]);
+        }
+        return r.length ? { sea: false, R2: 1e18, cx: 0, cy: 0, r } : null;
+      };
+    }
+
+    // A3) Tăng tốc v80aRun: dải 128 hàng (giảm giật mỗi khung), ngân sách 4 ms (8 ms khi L0 < 4)
+    if (typeof v80aRun === 'function' && typeof v80aStrip === 'function') {
+      v80aRun = function (J) {
+        try {
+          const bud = (typeof V46T === 'object' && V46T.L0 && V46T.L0.size < 4) ? 8 : 4;
+          while (!J.done && V80A.spent < bud) {
+            const t = performance.now();
+            if (v80aStrip(J, 128)) v80aFinish(J);
+            V80A.spent += performance.now() - t;
+          }
+        } catch (e) { J.done = true; }
+      };
+    }
+
+    // Kiểm tra ô có dính nền cũ (V46.Z / quảng trường / landmark) cần v80aStrip không khi V84W đã bật
+    function tileHasOldGround(x0, y0, w, h) {
+      const x1 = x0 + w, y1 = y0 + h;
+      const L = V46L;
+      if (x1 > L.CX - 340 && x0 < L.CX + 340 && y1 > L.CY - 340 && y0 < L.CY + 340) return true;
+      for (const z of V46.Z) {
+        const n = z.n;
+        if (n.x1 + 8 >= x0 && n.x0 - 8 <= x1 && n.y1 + 8 >= y0 && n.y0 - 8 <= y1) return true;
+      }
+      if (typeof v53cIds === 'function' && typeof v53cGeo === 'function') {
+        for (const id of v53cIds()) {
+          const G = v53cGeo(id);
+          if (G.x1 + 24 >= x0 && G.x0 - 24 <= x1 && G.y1 + 44 >= y0 && G.y0 - 10 <= y1) return true;
+        }
+      }
+      return false;
+    }
 
     // B) Tăng nhẹ cap tile trên điện thoại (15 -> 24) để không bị đẩy cache khi đi dọc
     if (typeof v74lTier === 'function') {
@@ -1231,11 +1317,9 @@ try { window.V94I = V94I; } catch (e) {}
         g.setTransform(sc, 0, 0, sc, -i * span * sc, -j * span * sc);
         try { v84wPaintBase(g, i * span, j * span, span, span, lod); } catch (e) {}
       }
-      if (v46Paint._v94iBase) {
-        g.setTransform(sc, 0, 0, sc, -i * span * sc, -j * span * sc);
-        const prev = ctx; ctx = g;
-        try { v94iPaint0(g, i * span, j * span, span, span, lod, info); } finally { ctx = prev; }
-      }
+      g.setTransform(sc, 0, 0, sc, -i * span * sc, -j * span * sc);
+      const prev = ctx; ctx = g;
+      try { v94iPaint0(g, i * span, j * span, span, span, lod, info); } finally { ctx = prev; }
     };
 
     if (typeof v80aFinish === 'function') {
@@ -1325,6 +1409,12 @@ try { window.V94I = V94I; } catch (e) {}
       if (useV80 && V80A.newJob && V80A.newJob.g.canvas === tc) {
         const N = V80A.newJob; V80A.newJob = null;
         N.c = tc; N.map = M; N.ij = k; N.se = season; N.v94Info = info; N.v94I = i; N.v94J = j; N.v94Tagged = true;
+        // Nếu V84W đã tắt v46Paint cũ và ô không chứa V46.Z / quảng trường / landmark → không cần v80aStrip (getImageData)!
+        if (typeof V84W === 'object' && V84W.on && V84W.ok && !tileHasOldGround(x0, y0, span, span)) {
+          v80aFinish(N);
+          tileStore(M, lod, k, tc);
+          return tc;
+        }
         v80aRun(N);
         if (N.done) {
           finishTilePost(tc, lod, i, j, info);
