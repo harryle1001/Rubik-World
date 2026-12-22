@@ -1,0 +1,13 @@
+import { createRequire } from 'node:module';
+const require = createRequire('E:/CLAUDE CODE/Rubik-World/rubik-school-2d/tools/build/package.json');
+const { chromium } = require('playwright');
+const b = await chromium.launch({ args: ['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport:{width:844,height:390} });
+await p.route(u=>!u.href.startsWith('http://localhost:8794'),r=>r.abort());
+await p.goto('http://localhost:8794/');
+await p.waitForFunction(()=>typeof window.__dbg==='function'&&window.__dbg('typeof enterGame')==='function',null,{timeout:90000});
+await p.waitForTimeout(2500);
+await p.evaluate(()=>window.__dbg('PROF = newProfile("QA", Object.assign({}, PRESETS[0].look, {preset: PRESETS[0].n})); enterGame(); 1'));
+await p.waitForTimeout(5000);
+const r = await p.evaluate(()=>window.__dbg(`JSON.stringify((()=>{const z=V46.Z.map(z=>({id:z.id,n:z.n,w:Math.round(z.n.x1-z.n.x0),h:Math.round(z.n.y1-z.n.y0),walk:!!v94Walk((z.n.x0+z.n.x1)/2,(z.n.y0+z.n.y1)/2)}));return {nz:z.length,zones:z.map(a=>a.id+':'+a.w+'x'+a.h+(a.walk?'':' KHONG-DI-DUOC')),khoi:V94.khoi.length,f:(V83F.khu||[]).length,stat:V94.stat,maps:Object.keys(window).filter(k=>/^(INT|ROOM|MAP|V9\\d)/.test(k)).slice(0,30)}})())`));
+console.log(r); await b.close();
