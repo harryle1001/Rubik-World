@@ -50,27 +50,20 @@ try { window.V94H = V94H; } catch (e) {}
     harbor:     { roof: PAL.blueD, roofL: PAL.blueL, roofOut: PAL.ink, wall: PAL.stW, wallS: PAL.stH, wallOut: PAL.stD, trim: PAL.gold, style: 'maritime' }
   };
 
-  let bayerPat = null;
-  function getBayerPat(g, col, thr, cell) {
-    if (!bayerPat) bayerPat = {};
-    const k = col + '|' + thr + '|' + (cell || 4);
-    if (bayerPat[k]) return bayerPat[k];
-    const cs = cell || 4, sz = cs * 4;
-    const c = document.createElement('canvas'); c.width = c.height = sz;
-    const cg = c.getContext('2d');
-    cg.fillStyle = col;
-    for (let r = 0; r < 4; r++) {
-      for (let q = 0; q < 4; q++) {
-        if (BAYER[r * 4 + q] < thr) cg.fillRect(q * cs, r * cs, cs, cs);
-      }
-    }
-    return (bayerPat[k] = g.createPattern(c, 'repeat') || col);
-  }
-
   function bayerRect(g, x, y, w, h, col, thr, cell) {
     if (w <= 0 || h <= 0) return;
-    g.fillStyle = getBayerPat(g, col, thr, cell);
-    g.fillRect(x, y, w, h);
+    const cs = cell || 4, xr = x + w, yr = y + h;
+    g.fillStyle = col;
+    for (let by = Math.floor(y / cs) * cs; by < yr; by += cs) {
+      const ty = Math.max(by, y), th = Math.min(by + cs, yr) - ty;
+      if (th <= 0) continue;
+      const row = ((Math.floor(by / cs)) & 3) * 4;
+      for (let bx = Math.floor(x / cs) * cs; bx < xr; bx += cs) {
+        if (BAYER[row + ((Math.floor(bx / cs)) & 3)] >= thr) continue;
+        const tx = Math.max(bx, x), tw = Math.min(bx + cs, xr) - tx;
+        if (tw > 0) g.fillRect(tx, ty, tw, th);
+      }
+    }
   }
 
   function rectOverlap(ax0, ay0, ax1, ay1, bx0, by0, bx1, by1, pad) {
@@ -341,8 +334,8 @@ try { window.V94H = V94H; } catch (e) {}
     }
 
     if (lod === 0) {
-      bayerRect(g, px0 + 10, py1, pw, 10, PAL.stD, 7, 4);
-      bayerRect(g, px1, py0 + 10, 10, ph, PAL.stD, 7, 4);
+      bayerRect(g, px0 + 10, py1, pw, 10, PAL.stD, 7, 8);
+      bayerRect(g, px1, py0 + 10, 10, ph, PAL.stD, 7, 8);
     } else {
       g.fillStyle = PAL.stD;
       g.fillRect(px0 + 6, py1, pw, 6);
@@ -625,16 +618,14 @@ try { window.V94H = V94H; } catch (e) {}
     }
   }
 
-  const glowCache = [null, null];
-  function getGlowStamp(lod) {
-    const idx = lod ? 1 : 0;
-    if (glowCache[idx]) return glowCache[idx];
-    const D = 4, R2 = lod ? 16 : 26, sz = R2 * 2 + D;
-    const c = document.createElement('canvas'); c.width = c.height = sz;
-    const cg = c.getContext('2d'), mid = sz / 2;
-    for (let gy = 0; gy < sz; gy += D) {
-      for (let gx = 0; gx < sz; gx += D) {
-        const dd = Math.hypot(gx + 2 - mid, gy + 2 - mid);
+  function drawWarmGlow(g, lx, ly, lod) {
+    if (lod >= 2) return;
+    const D = 4, R2 = lod ? 16 : 22;
+    const x0 = Math.floor((lx - R2) / D) * D, x1 = Math.ceil((lx + R2) / D) * D;
+    const y0 = Math.floor((ly - R2) / D) * D, y1 = Math.ceil((ly + R2) / D) * D;
+    for (let gy = y0; gy < y1; gy += D) {
+      for (let gx = x0; gx < x1; gx += D) {
+        const dd = Math.hypot(gx + 2 - lx, gy + 2 - ly);
         if (dd > R2) continue;
         const bv = bay(gx, gy);
         let col = null, thr = 0;
@@ -642,18 +633,11 @@ try { window.V94H = V94H; } catch (e) {}
         else if (dd <= 16) { col = PAL.gold; thr = lod ? 5 : 7; }
         else if (!lod) { col = PAL.sunM; thr = 4; }
         if (col && bv < thr) {
-          cg.fillStyle = col;
-          cg.fillRect(gx, gy, D - 1, D - 1);
+          g.fillStyle = col;
+          g.fillRect(gx, gy, D - 1, D - 1);
         }
       }
     }
-    return (glowCache[idx] = { c, half: mid });
-  }
-
-  function drawWarmGlow(g, lx, ly, lod) {
-    if (lod >= 2) return;
-    const st = getGlowStamp(lod);
-    g.drawImage(st.c, q4(lx - st.half), q4(ly - st.half));
   }
 
   function paint(g, x0, y0, w, h, lod) {
